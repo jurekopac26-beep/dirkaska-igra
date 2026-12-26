@@ -397,8 +397,9 @@
   // gravel hills' ground has (three scales of the texture: 120 m, 23 m turned against the first - a texel 9 cm, what the camera behind the
   // car sees - and 5 m near the car): earth dark between pale clods and tufts, lit from the sun's side; the red earth bare with crisp,
   // ragged edges inside the vertex colours' soft patches
+  let lbGT = null;   // (this build's ground texture, for the paint and the soft patches too)
   function lbGround(m, ownTex) {
-    const t = ownTex(lbGTex()), nat = API.T.def.grassNat || 0;
+    const t = lbGT = ownTex(lbGTex()), nat = API.T.def.grassNat || 0;
     m.userData.grassLook = true;   // (the shared grassLook keeps off this material: its look is done here)
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uLbT = { value: t }; sh.uniforms.uLbN = { value: nat }; sh.uniforms.uPat = m.userData.uPat || (m.userData.uPat = { value: 1 });
@@ -601,9 +602,70 @@
       }
       for (let k = 0; k < C.count; k++) { const n = 0.92 + 0.16 * P.n3(A.getX(k) * 0.8, A.getZ(k) * 0.8 + 20); C.setXYZ(k, 1.1 * n, 1.02 * n, 0.95 * n); }   // (the run-offs' asphalt a warm dusty grey, as the belt round the circuit)
     }
-    const n0 = root.children.length; pg.addTo(root, new THREE.MeshLambertMaterial({ vertexColors: true }), false, true);
+    const n0 = root.children.length; pg.addTo(root, lbGrain(new THREE.MeshLambertMaterial({ vertexColors: true }), 'paint'), false, true);
     for (let k = n0; k < root.children.length; k++) root.children[k].name = 'lombok paint';
     return st;
+  }
+  // The ground texture's grain on a flat colour. 'paint': the painted asphalt with the stones showing through, worn and dusty in blotches;
+  // 'lisa' (a patch of bare earth or straw): the vertices' opacity cut by the grain, so a patch frays out into the ground and has no outline
+  function lbGrain(m, kind) {
+    const t = lbGT, soft = kind === 'lisa'; if (!t) return m;
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uLbT = { value: t };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vLbW; varying float vLbD;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvLbW = (modelMatrix * vec4(transformed, 1.0)).xz; vLbD = -mvPosition.z;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vLbW; varying float vLbD; uniform sampler2D uLbT;')
+        .replace('#include <color_fragment>', '#include <color_fragment>\n' + [
+          '{ vec4 lB = texture2D(uLbT, vec2(vLbW.x * 0.8 - vLbW.y * 0.6, vLbW.x * 0.6 + vLbW.y * 0.8) * 0.043), lC = texture2D(uLbT, vLbW * 0.19);',
+          '  float nearF = 1.0 - smoothstep(22.0, 70.0, vLbD);',
+        ].concat(soft ? [
+          '  float n = lB.g * 0.45 + lC.g * 0.35 + lB.a * 0.35;',
+          '  diffuseColor.a = smoothstep(0.0, 0.34, diffuseColor.a - n * 0.78) * 0.75;',
+          '  diffuseColor.rgb *= 0.82 + 0.22 * lB.b + 0.24 * mix(0.5, lC.b, nearF); }',
+        ] : [
+          '  float obr = smoothstep(0.5, 0.82, lB.a * 0.6 + lB.r * 0.25 + lC.a * 0.25);',
+          '  float L = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));',
+          '  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.5, 0.45, 0.4) * (0.7 + L), obr * 0.16);',
+          '  diffuseColor.rgb *= 0.8 + 0.2 * lB.b + 0.32 * mix(0.45, lC.r, nearF); }',
+        ]).join('\n'));
+    };
+    m.customProgramCacheKey = () => 'lbGrain' + kind;
+    return m;
+  }
+  // The shared patches of bare earth and straw (js/world-chase-bt46.js, bt59, bt79, js/world-realizem-bt3.js) are flat many-cornered pieces of
+  // one colour with a hard outline. Their triangles go out of the shared meshes into see-through ones with an opacity at each corner: full in
+  // a patch's middle, along a streak's axis, at the asphalt's edge and the fence's foot; none at the rim
+  // and at a strip's ends. The tufts stay where they are
+  function lbLise(root) {
+    if (!lbGT) return 0;
+    const CE = new Map(), all = [], PAS = [], KON = new Map(), kl = (B, v) => B.P[v * 3].toFixed(3) + ',' + B.P[v * 3 + 2].toFixed(3); let n = 0;
+    root.traverse((m) => { if (m.isMesh && !m.isInstancedMesh && !m.geometry.index && m.material && !m.material.map && m.material.vertexColors && !/^lombok/.test(m.name)) all.push(m); });
+    for (const m of all) {
+      const G = m.geometry, A = G.attributes.position, C = G.attributes.color, Q = G.attributes.normal; if (!A || !C || !Q || C.itemSize !== 3) continue;
+      const rob = !!m.userData.rob, c = C.array, q = Q.array, keep = []; let out = 0;
+      const same = (a, b) => Math.abs(c[a] - c[b]) + Math.abs(c[a + 1] - c[b + 1]) + Math.abs(c[a + 2] - c[b + 2]) < 1e-5;
+      const rim = (a, b) => Math.abs(c[b] - c[a] * 0.9 - 0.05) + Math.abs(c[b + 1] - c[a + 1] * 0.9 - 0.07) + Math.abs(c[b + 2] - c[a + 2] * 0.9 - 0.03) < 1e-4;   // (soil's rim: that builder's own sum)
+      for (let k = 0; k < A.count; k += 3) {
+        const a = k * 3, b = a + 3, d = a + 6; let o = null, pas = false;
+        if (q[a + 1] > 0.6) {
+          if (same(b, d) && rim(a, b)) o = [1, 0, 0];
+          else if (rob) { const e = same(a, b), f = same(a, d); if (e && f) o = null; else if (e || f) o = [0.72, e ? 0.72 : 0, f ? 0.72 : 0]; else if (same(b, d)) o = [0.72, 0, 0]; else { pas = true; o = [a, b, d].map((v) => c[v] > 0.49 ? 0.9 : 0); } }
+        }
+        if (!o) { keep.push(k); continue; }
+        const x = A.getX(k), z = A.getZ(k), key = Math.floor(x / 512) + ',' + Math.floor(z / 512); let B = CE.get(key); if (!B) CE.set(key, B = { P: [], N: [], C: [] });
+        for (let v = 0; v < 3; v++) { B.P.push(A.getX(k + v), A.getY(k + v), A.getZ(k + v)); B.N.push(0, 1, 0); const u = a + v * 3; B.C.push(c[u], c[u + 1], c[u + 2], o[v]); }
+        if (pas) for (let v = B.P.length / 3 - 3, e = v + 3; v < e; v++) { const t = kl(B, v); KON.set(t, (KON.get(t) || 0) + 1); PAS.push(B, v); }
+        out++;
+      }
+      if (!out) continue; n += out;
+      for (const nm of Object.keys(G.attributes)) { const T = G.attributes[nm], s = T.itemSize, arr = new T.array.constructor(keep.length * 3 * s); keep.forEach((k, i) => arr.set(T.array.subarray(k * s, (k + 3) * s), i * 3 * s)); G.setAttribute(nm, new THREE.BufferAttribute(arr, s, T.normalized)); }
+      G.computeBoundingSphere(); if (!keep.length) m.visible = false;
+    }
+    for (let k = 0; k < PAS.length; k += 2) if (KON.get(kl(PAS[k], PAS[k + 1])) < 3) PAS[k].C[PAS[k + 1] * 4 + 3] = 0;   // (a strip's two ends: corners of one piece only)
+    const mat = lbGrain(new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false }), 'lisa');   // (no polygon offset: the dirt at the asphalt's edge stays under the white line)
+    for (const B of CE.values()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(B.N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(B.C, 4)); g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, mat); m.name = 'lombok lise'; m.userData.rob = m.userData.lj = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); }
+    return n;
   }
   // The shared growth and patches at the track's edge (js/world-chase-bt46.js, bt59, bt79: meshes named 'rob') are coloured for watered lawns:
   // their greens go over to the dry season's straw and dust, save where the ground is green
@@ -800,5 +862,5 @@
       } },
   });
   World.keep('NR', 'lombok');   // (its grids kept between its builds; World.build frees the others')
-  World.ext.lombok = (scene, tex, opts) => API.extThen(World.ext.rbring(scene, tex, opts), (out) => { if (out && out.root) out.suho = lbSuho(out.root); return out; });   // (the shared builder: js/world-rbring.js)
+  World.ext.lombok = (scene, tex, opts) => API.extThen(World.ext.rbring(scene, tex, opts), (out) => { if (out && out.root) { out.lise = lbLise(out.root); out.suho = lbSuho(out.root); } return out; });   // (the shared builder: js/world-rbring.js)
 })();

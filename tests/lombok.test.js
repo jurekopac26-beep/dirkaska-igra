@@ -187,6 +187,10 @@ const race = (rain) => {
     `${(cm.intro || []).length}/${(cm.introOne || []).length}/${(cm.go || []).length} lines`);
   const w = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'world-lombok.js'), 'utf8');
   check('tropics: world-lombok.js sets noSnow (rain instead of snow in winter) and ownSeason (no autumn leaves)', /out\.noSnow\s*=\s*true/.test(w) && /out\.ownSeason\s*=\s*true/.test(w));
+  // (lbLise finds the shared builders' patches of bare ground by the colour of their rim: the same sum in both, or the hard outlines come back)
+  const vir = (f) => require('fs').readFileSync(require('path').join(__dirname, '..', 'js', f), 'utf8'), rob = 'rim = [col[0] * 0.9 + 0.05, col[1] * 0.9 + 0.07, col[2] * 0.9 + 0.03]';
+  check('soft patches: lbLise knows the rim colour of the shared patches (soil in world-chase-bt6.js and world-realizem-bt3.js)',
+    ['world-chase-bt6.js', 'world-realizem-bt3.js'].every(f => vir(f).includes(rob)) && w.includes('c[a] * 0.9 - 0.05') && w.includes('c[a + 1] * 0.9 - 0.07') && w.includes('c[a + 2] * 0.9 - 0.03') && /out\.lise = lbLise\(out\.root\)/.test(w));
   const pol = JSON.parse(w.match(/LB_POLJA = (\[\[.*?\]\])/)[1]), PT = new C.Track(def), roL = (s) => PT.gravL[PT.idx(PT.startS + s)];
   check('painted run-offs (LB_POLJA, Sentinel-2): four fields, each on an asphalt run-off left of the track along 90 % or more of its length',
     pol.length === 4 && pol.every(([a, b]) => { let on = 0, m = 0; for (let s = a; s < b; s += 2, m++) if (roL(s)) on++; return on >= 0.9 * m; }), JSON.stringify(pol));
