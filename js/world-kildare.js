@@ -276,11 +276,11 @@
   // their roller doors and a concrete apron to the pit lane, a green fascia under the roof's lip, the roof in sheets; the race-control tower by
   // the line (kdTower); the halls and big sheds in grey-green cladding, the paddock's other buildings white or cream render under a dark roof
   // (kdHouse; over 260 m2 a shed, not a house: OpenStreetMap)
-  function kdBuildings({ scen, exclPush, CR }, st, gs) {
+  function kdBuildings({ scen, exclPush, CR }, st, GS) {
     const T = API.T, b7 = (T.def.sk || {}).bld || [], R = rng(6217), GREEN = [0.1, 0.36, 0.24];
     const WALL = [[0.94, 0.93, 0.9], [0.9, 0.87, 0.78], [0.82, 0.82, 0.8]], ROOF = [[0.26, 0.27, 0.3], [0.34, 0.35, 0.37]];
     for (let k = 0; k < b7.length; k += 7) {
-      const [x, z, L, W, deg, h, kind] = b7.slice(k, k + 7), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot), g = scen.get(x, z);
+      const [x, z, L, W, deg, h, kind] = b7.slice(k, k + 7), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot), g = scen.get(x, z), gs = GS(x, z);
       const gr = (a, b, l, w) => nrGround(x + (a * l * c - b * w * s) / 2, z + (a * l * s + b * w * c) / 2);
       let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, gr(a, b, L, W));
       if (kind === 4) {   // the pit garages: a roller door every 4 m on the side to the road (blue-grey, one in five lighter), the apron in front
@@ -605,7 +605,9 @@
   // Called from the circuit's outermost own wrap of the extra (js/world-kildare-meje.js) with the builder's own object: a wrap between
   // (js/world-realizem15.js) hands kdExtra a copy, which the later packs never see.
   World.ext.kildareList = { kdCard, kdLeafMat, kdUnit, kdLow, KD_LU };   // (the hedges' leaves: js/world-kildare-meje.js)
-  World.ext.kildareLise = (o) => { if (o.out.kdAtlas) API.ownRnd(() => kdTrava(o, o.out.kdAtlas)); return kdLise(o); };   // (called last, by js/world-kildare-meje.js: the ways and yards are kept clear by then)
+  // (kildareLise is called last, by js/world-kildare-meje.js: the ways and yards are kept clear by then. Where our own tufts grow, the
+  // shared clumps along the verge (js/world.js verge, built later) stay out; the phone sows no tufts of ours and keeps the shared ones)
+  World.ext.kildareLise = (o) => { API.T.def.noTufts = !!(o.out.kdAtlas && API.ownRnd(() => kdTrava(o, o.out.kdAtlas))); return kdLise(o); };
   function kdLise(o) {
     const T = API.T, ex0 = o.excluded; if (!ex0 || !T || !T.sf || !T.br || !T.bl) return 0;
     o.excluded = (x, z, ...r) => {
@@ -994,7 +996,8 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
   }
   function kdExtra(o) {
     const T = API.T, st = { buildings: 0, garages: 0, tower: 0, bridge: 0, race: 0, prod: 0, pylons: 0, spans: 0, far: 0 };
-    const gs = new GB(true); kdBuildings(o, st, gs); kdHall(gs); kdBridge(o, st); kdRace(o, st); kdShingle(o, st); kdPosts(o);
+    const gs = [new GB(true), new GB(true), new GB(true)], GS = (x, z) => gs[x < -180 ? 0 : x > 40 && z > -80 ? 2 : 1];   // (the houses in three meshes by place, the paddock, the pits, the car park: only the near one is drawn and throws a shadow)
+    kdBuildings(o, st, GS); kdHall(GS(-67, -56)); kdBridge(o, st); kdRace(o, st); kdShingle(o, st); kdPosts(o);
     // (popis #2125) the animals of js/world-zivali.js keep off the other raceways (tarmac flat on the ground: its cells do not show it;
     // two sheep stood on one): a place's own room and 6 m more from a raceway's edge, a walk's or a hop's length
     const RW = (T.def.sk || {}).race || [], RH = KD_RACE_HW();
@@ -1009,7 +1012,8 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
     if (World.ext.kildareDan) st.dan = World.ext.kildareDan(o);   // the race day (js/world-kildare-dan.js)
     API.ownRnd(() => {   // (grass, leaves, houses; the grass itself is sown when the ways are known: World.ext.kildareLise)
       o.out.kdAtlas = kdAtlasTex(o); o.out.winMaps = (o.out.winMaps || []).concat(o.out.kdAtlas);   // (the houses' windows are lit in the evening: Render's litWindows)
-      const m = new THREE.Mesh(gs.geometry(), new THREE.MeshLambertMaterial({ map: o.out.kdAtlas, vertexColors: true })); m.name = 'kdHise'; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); o.root.add(m);
+      const mt = new THREE.MeshLambertMaterial({ map: o.out.kdAtlas, vertexColors: true });
+      for (const q of gs) { const m = new THREE.Mesh(q.geometry(), mt); m.name = 'kdHise'; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); o.root.add(m); }
     });
     KD_DR = { o, map: o.out.kdAtlas, L: [], key: new Map(), t: null };
     return st;
