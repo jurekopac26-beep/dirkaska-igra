@@ -105,7 +105,7 @@
       fans: [[0.8, 0.12, 0.12], [0.95, 0.95, 0.95], [0.92, 0.74, 0.18], [0.12, 0.26, 0.62], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.55, 0.62, 0.7]],
       cars: [[0.9, 0.9, 0.88], [0.5, 0.56, 0.62], [0.62, 0.64, 0.66], [0.14, 0.3, 0.55], [0.7, 0.16, 0.12], [0.8, 0.78, 0.72]],
       roofs: [[0.64, 0.36, 0.24], [0.58, 0.32, 0.21], [0.52, 0.5, 0.46], [0.68, 0.44, 0.3]],   // (the Boka's terracotta tiles, the stone)
-      sheep: 0, portal: 0, forest: 'med', treeline: 9000, shrubR: 110, bkCap: 4, cragSit: 1, view: 1,   // (bkCap: the walls between the legs at most 4 m, a steep bank of rock and scrub below; view: the viewpoints' wall, cars, people)
+      sheep: 0, portal: 0, forest: 'med', treeline: 9000, shrubR: 110, bkCap: 4, view: 1,   // (bkCap: the walls between the legs at most 4 m, a steep bank of rock and scrub below; view: the viewpoints' wall, cars, people)
       far: { lo: [0.4, 0.44, 0.31], hi: [0.64, 0.63, 0.6], dw: [0.26, 0.32, 0.2], snow: 9000, tree: [900, 350], fc: [0.19, 0.27, 0.15], rk: [800, 1500], dwb: [0, 150, 1300, 1000], wet: [0.09, 0.27, 0.36], hz: [0.3, 0.4] },
     },
     // Hải Vân (the Trường Sơn's spur to the sea, Vietnam): the old road over the pass, the steep slopes under a dense, bright tropical forest of

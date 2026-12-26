@@ -18,13 +18,9 @@
   // stands the wall on the lower leg's shelf, as on the other passes, and plants nothing between the legs. Kotor's alone: set here, not
   // in js/world-prelaz.js.
   LK.bkCap = 0;
-  LK.cragSit = 1; LK.bkEnd = 1; LK.wlEnd = 0.5; LK.footSteep = 1.2; LK.archFoot = 1;
+  LK.cragSit = 1; LK.bkEnd = 1; LK.wlEnd = 0.5;
   // (cragSit: a stone stands on the lowest ground under it, none hangs over the slope; bkEnd, wlEnd: a wall between the legs runs out into the
-  // ground at its ends; archFoot: a gantry's post and a finish flag's pole past a wall stand on the ground below it)
-  // (the user's decisions of 24. 12. 2026) railWall: along a high retaining wall that stands within 1.6 m of the low stone wall no low wall is
-  // drawn, as far as the high one is within 2.6 m; chevIn: the hairpins' arrows stand on the verge before the low wall, 0.45 m on the road's
-  // side of the barrier line. The look only: the barrier line stays, nothing meets the arrows
-  LK.railWall = [1.6, 2.6]; LK.chevIn = 0.45;
+  // ground at its ends)
   // The ground as the satellite sees it (Sentinel-2, 22. 7. 2025, the same colours the track carries): 8-90 m from the road it is 0.40 / 0.43 /
   // 0.33 on the flat, 0.43 / 0.46 / 0.37 on the slopes and 0.47 / 0.50 / 0.40 on the steep, one grey-green hue, the shared look's was a third darker (its scrub's dark mats, with the bushes themselves
   // standing on them again) and red-brown on the steep. shrub: the ground between the bushes; bank: the steep, grey stony earth; verge: the
