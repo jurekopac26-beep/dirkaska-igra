@@ -236,17 +236,29 @@
     };
     const key = 'gudauriTla|' + (verge ? 1 : 0) + (low ? 1 : 0); mat.customProgramCacheKey = () => key; mat.needsUpdate = true;
   }
+  // the road samples within r metres of a place, of those the shared vrNear() looks at (every second one and the last): walked in leaps, as long as the road needs at least to come near
+  function blizu(X, Z, r) {
+    const L = [], N = T.N, e = N - 2 + N % 2;
+    for (let j = 0; j < N;) { const d = Math.sqrt((T.px[j] - X) ** 2 + (T.pz[j] - Z) ** 2) - r; if (d < 0) L.push(j); j = j < e ? Math.min(e, j + Math.max(2, 2 * Math.floor(d / T.ds / 2.1))) : j + 1; }
+    return L;
+  }
+  // the same height as caGround(), straight from its grid of heights where they are known already
+  function tla() {
+    const G = API.VR.G, h = G.h, C = API.VRC, n = G.nx, mx = G.nx - 2, mz = G.nz - 2, cg = API.caGround;
+    return (x, z) => { const a = (x - G.x0) / C, b = (z - G.z0) / C, i = Math.floor(a), j = Math.floor(b); if (i < 0 || j < 0 || i > mx || j > mz) return cg(x, z);
+      const u = a - i, v = b - j, k = j * n + i, p = h[k + 1], q = h[k + n]; let r; if (u + v <= 1) { const c = h[k]; r = c + u * (p - c) + v * (q - c); } else { const c = h[k + n + 1]; r = c + (1 - u) * (q - c) + (1 - v) * (p - c); } return r === r ? r : cg(x, z); };
+  }
   // how far past the asphalt's edge each vertex of the verge lies (attribute gdO); the vertices stand on the road's cross-sections, in order along it
-  function vergeOff(geo, far) {
-    const p = geo.attributes.position, nr = geo.attributes.normal, a = new Float32Array(p.count); let i = 0;
-    for (let q = 0; q < p.count; q++) {
-      const x = p.getX(q), z = p.getZ(q); if (far) { a[q] = far; continue; }
-      if (!q) { let b = Infinity; for (let k = 0; k < T.N; k++) { const d = (x - T.px[k]) ** 2 + (z - T.pz[k]) ** 2; if (d < b) { b = d; i = k; } } }
-      let bi = i, bd = Infinity; for (let k = Math.max(0, i - 6); k <= Math.min(T.N - 1, i + 6); k++) { const dx = x - T.px[k], dz = z - T.pz[k], al = Math.abs(dx * T.tx[k] + dz * T.tz[k]) + 0.001 * Math.abs(dx * T.nx[k] + dz * T.nz[k]); if (al < bd) { bd = al; bi = k; } }
-      i = bi; a[q] = Math.max(0, Math.abs((x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]) - T.wAt(i));
-      const t = sstep(0.5, 1.5, a[q]); if (!nr || !t) continue;   // (where the strip dives under the terrain it is lit as the terrain is: its last narrow facet drew a pale or a dark line along the whole road)
-      let u = API.caGround(x - 1.5, z) - API.caGround(x + 1.5, z), v = 3, w = API.caGround(x, z - 1.5) - API.caGround(x, z + 1.5); const l = Math.hypot(u, v, w); u = lerp(nr.getX(q), u / l, t); v = lerp(nr.getY(q), v / l, t); w = lerp(nr.getZ(q), w / l, t);
-      const m = Math.hypot(u, v, w) || 1; nr.setXYZ(q, u / m, v / m, w / m);
+  function vergeOff(geo) {
+    const p = geo.attributes.position, nr = geo.attributes.normal, P = p.array, N = nr && nr.array, a = new Float32Array(p.count), { px, pz, tx, tz, nx, nz } = T, cg = tla(); let i = 0;
+    for (let q = 0, o = 0; q < p.count; q++, o += 3) {
+      const x = P[o], z = P[o + 2];
+      if (!q) { let b = Infinity; for (let k = 0; k < T.N; k++) { const d = (x - px[k]) ** 2 + (z - pz[k]) ** 2; if (d < b) { b = d; i = k; } } }
+      let bi = i, bd = Infinity; for (let k = Math.max(0, i - 6), e = Math.min(T.N - 1, i + 6); k <= e; k++) { const dx = x - px[k], dz = z - pz[k], al = Math.abs(dx * tx[k] + dz * tz[k]) + 0.001 * Math.abs(dx * nx[k] + dz * nz[k]); if (al < bd) { bd = al; bi = k; } }
+      i = bi; a[q] = Math.max(0, Math.abs((x - px[i]) * nx[i] + (z - pz[i]) * nz[i]) - T.wAt(i));
+      const t = sstep(0.5, 1.5, a[q]); if (!N || !t) continue;   // (where the strip dives under the terrain it is lit as the terrain is: its last narrow facet drew a pale or a dark line along the whole road)
+      let u = cg(x - 1.5, z) - cg(x + 1.5, z), v = 3, w = cg(x, z - 1.5) - cg(x, z + 1.5); const l = Math.sqrt(u * u + 9 + w * w); u = lerp(N[o], u / l, t); v = lerp(N[o + 1], v / l, t); w = lerp(N[o + 2], w / l, t);
+      const m = Math.sqrt(u * u + v * v + w * w) || 1; N[o] = u / m; N[o + 1] = v / m; N[o + 2] = w / m;
     }
     geo.setAttribute('gdO', new THREE.BufferAttribute(a, 1));
   }
@@ -257,7 +269,7 @@
     if (o.out.ownTex) o.out.ownTex.push(G.a.t, G.k.t); groundShader(o.tMat, G, false, low);
     const seen = new Set(); let n = 0;
     o.root.traverse((q) => { const M = q.isMesh && q.material; if (!M || M !== o.tMat && (M.map !== grit || M.transparent)) return; if (q.geometry.attributes.color) q.geometry.attributes.color.noSeason = true;   // (its autumn and its snow are the shader's own)
-      if (M === o.tMat) return; if (!seen.has(M)) { seen.add(M); groundShader(M, G, true, low); } vergeOff(q.geometry, 0); n++; });
+      if (M === o.tMat) return; if (!seen.has(M)) { seen.add(M); groundShader(M, G, true, low); } vergeOff(q.geometry); n++; });
     G.n = n;
     const W = wallPic(low ? 256 : 512); let nw = 0; if (o.out.ownTex) o.out.ownTex.push(W);
     o.root.traverse((q) => { const M = q.isMesh && !q.isInstancedMesh && q.material; if (M && M.map && M.map === wt) { M.map = W; M.needsUpdate = true; nw++; } }); G.walls = nw; return G;
@@ -331,6 +343,10 @@
     };
     const key = 'gudauriSop' + (low ? 1 : 0); m.customProgramCacheKey = () => key; return m;
   }
+  function odRoba(L, x, z) {   // how far a place lies past the asphalt's edge (L: the road samples around it), as vrNear() finds the nearest sample
+    let m = 1e9, mi = 0, ml = 0; for (const j of L) { const a = x - T.px[j], b = z - T.pz[j], al = Math.abs(a * T.tx[j] + b * T.tz[j]) - T.ds, lat = a * T.nx[j] + b * T.nz[j], d = lat * lat + (al > 0 ? al * al : 0); if (d < m) { m = d; mi = j; ml = lat; } }
+    return Math.abs(ml) - T.wAt(mi);
+  }
   function tufts(o, G) {   // standing clumps on the meadow beside the road: short and thin at the asphalt, tall herbs and seeding grass farther out
     const low = LOD.tier === 0, R = API.rng(7451), { root, out, excluded, inLake } = o, map = bladePic(low), mat = tuftMat(map, out.dyn && out.dyn.wind, low), tn = tint(G), grp = new THREE.Group(), M = [], slab = out.gudauriRoadside && out.gudauriRoadside.off || [];
     if (out.ownTex) out.ownTex.push(map); grp.name = 'gudauriTrava';
@@ -344,9 +360,9 @@
       for (let n = Math.round((i1 - i0) * T.ds * 2 * TUFT.reach * TUFT.per * (low ? 0.5 : 1)); n-- > 0;) {
         const f = i0 + R() * (i1 - i0), i = Math.floor(f), s = R() < 0.5 ? -1 : 1, e = 0.55 + TUFT.reach * Math.pow(R(), 1.25), r1 = R(), r2 = R(), r3 = R(), w = T.wAt(i) + e, t = f - i, m = 3 + Math.floor(4 * R());
         const X = lerp(T.px[i], T.px[i + 1], t) + T.nx[i] * s * w, Z = lerp(T.pz[i], T.pz[i + 1], t) + T.nz[i] * s * w, g = API.plGCol(X, Z), gb = g[1] - g[2], thin = sstep(0.05, 0.15, gb); if (thin < 0.12 + 0.6 * r3) { for (let k = 0; k < m * 5; k++) R(); continue; }   // (bare ground, rock)
-        const k = tn(X, Z), kind = r1 < 0.46 ? 0 : r1 < 0.66 ? 1 : r1 < 0.92 ? 2 : 3;
+        const B = blizu(X, Z, w + 2 * T.ds + 3), k = tn(X, Z), kind = r1 < 0.46 ? 0 : r1 < 0.66 ? 1 : r1 < 0.92 ? 2 : 3;
         for (let j = 0; j < m; j++) {
-          const a = R() * 6.283, d = 0.25 + 1.25 * R(), q1 = R(), q2 = R(), q3 = R(), x = X + Math.cos(a) * d, z = Z + Math.sin(a) * d, q = API.vrNear(x, z), off = Math.abs(q.lat) - T.wAt(q.i); if (off < 0.6 || excluded(x, z) || inLake && inLake(x, z) || slab.some(p => Math.hypot(x - p[0], z - p[1]) < p[2])) continue;
+          const a = R() * 6.283, d = 0.25 + 1.25 * R(), q1 = R(), q2 = R(), q3 = R(), x = X + Math.cos(a) * d, z = Z + Math.sin(a) * d, off = odRoba(B, x, z); if (off < 0.6 || excluded(x, z) || inLake && inLake(x, z) || slab.some(p => Math.hypot(x - p[0], z - p[1]) < p[2])) continue;
           const y = API.vergeTop(x, z); if (!(y > -1e5)) continue;
           const far = sstep(1.5, 5.5, off), kd = off < 2 || q3 < 0.45 ? 0 : kind, h = kd === 0 ? lerp(0.16 + 0.12 * q1, 0.26 + 0.2 * q1, far) : lerp(0.34, 0.5 + 0.36 * q1, far), wd = h * (kd === 0 ? 2.6 : 1.9) * (0.85 + 0.5 * q2);
           const v = (kd === 1 || kd === 3 ? 1.42 : kd === 2 ? 1.66 : 1.72) * (0.88 + 0.24 * q2), gr = kd === 1 || kd === 3 ? [0.86, 1, 0.9] : kd === 2 ? [1.03, 1, 1.02] : [0.97, 1, 0.97];
@@ -469,13 +485,12 @@
     return [id, Math.sqrt(sec) - Math.sqrt(best), tu, tv];
   };
   function drugje(i, s) {   // (x, z) -> is a place out from sample i, on side s, on the road itself or nearer to another piece of it? The same answer as the shared vrNear(), but only from the road samples that can matter there
-    const L = [], N = T.N, R = SKALE.reach, X = T.px[i] + T.nx[i] * s * R, Z = T.pz[i] + T.nz[i] * s * R, r = R + T.ds + 8;   // (nearer than sample i somewhere on the way out: nearer to its far end than that)
-    for (let j = 0; j < N;) { const d = Math.sqrt((T.px[j] - X) ** 2 + (T.pz[j] - Z) ** 2) - r; if (d < 0) L.push(j); j = j < N - 2 ? Math.min(N - 2 + N % 2, j + Math.max(2, 2 * Math.floor(d / T.ds / 2.1))) : j + 1; }
+    const R = SKALE.reach, L = blizu(T.px[i] + T.nx[i] * s * R, T.pz[i] + T.nz[i] * s * R, R + T.ds + 8);   // (nearer than sample i somewhere on the way out: nearer to its far end than that)
     return (x, z) => { let m = 1e9, mi = i, ml = 0; for (const j of L) { const a = x - T.px[j], b = z - T.pz[j], al = Math.abs(a * T.tx[j] + b * T.tz[j]) - T.ds, lat = a * T.nx[j] + b * T.nz[j], d = lat * lat + (al > 0 ? al * al : 0), w = (lat > 0 ? T.br[j] : T.bl[j]) + 0.5; if (d < w * w) return true; if (d < m) { m = d; mi = j; ml = lat; } }
       return Math.abs(mi - i) > 14 || ml * s < 0; };
   }
   function skale(o) {
-    const low = LOD.tier === 0, D = low ? 1.2 : SKALE.d, nR = Math.round(SKALE.rows * SKALE.d / D), { excluded, inLake } = o, top = API.vergeTop, cg = API.caGround, i0 = 2, i1 = T.N - 3; let sum = 0;
+    const low = LOD.tier === 0, D = low ? 1.2 : SKALE.d, nR = Math.round(SKALE.rows * SKALE.d / D), { excluded, inLake } = o, top = API.vergeTop, cg = tla(), i0 = 2, i1 = T.N - 3; let sum = 0;
     const flush = (B) => {
       if (!B.p.length) return; const g = new THREE.BufferGeometry(), n = B.p.length / 3; sum += n / 3;
       g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(B.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(B.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2)); g.setAttribute('steep', new THREE.Float32BufferAttribute(new Float32Array(n).fill(1), 1)); g.computeBoundingSphere(); g.attributes.color.noSeason = true;
