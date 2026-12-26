@@ -330,9 +330,10 @@
         G.triO([x - v * w, y - 0.02, z + u * w], [x + v * w, y - 0.02, z - u * w], [x + u * l, y + h, z + v * l], d, inn, d, t); } };
     const stone = ([x, y, z], k) => { const r = 0.07 + 0.13 * hash(k, 72), c = tone(pick(STONE, k), k), a0 = hash(k, 73) * TAU, E = (q) => { const a = a0 + q % 4 / 4 * TAU, l = r * (0.8 + 0.5 * hash(k + q % 4, 74)); return [x + Math.cos(a) * l, y - 0.02, z + Math.sin(a) * l]; };
       for (let q = 0; q < 4; q++) G.triO(E(q), E(q + 1), [x, y + r * 0.8, z], c, [x, y - 1, z]); };
-    const verge = (s, sd) => { for (let q = 0; q < 3; q++) { k += 60; const i = T.idx(s + hash(k, 80) * 4), e = T.wAt(i) + 0.9, b = (sd > 0 ? T.br[i] : T.bl[i]) + 1.7, o = e + (b - e) * Math.pow(hash(k, 81), 0.75), x = T.px[i] + T.nx[i] * sd * o, z = T.pz[i] + T.nz[i] * sd * o;
+    let kv = 900000;   // (a count of its own: the leaves, ferns, stumps and trunks stay where they were)
+    const verge = (s, sd) => { let k; for (let q = 0; q < 3; q++) { k = kv += 60; const i = T.idx(s + hash(k, 80) * 4), e = T.wAt(i) + 0.9, b = (sd > 0 ? T.br[i] : T.bl[i]) + 1.7, o = e + (b - e) * Math.pow(hash(k, 81), 0.75), x = T.px[i] + T.nx[i] * sd * o, z = T.pz[i] + T.nz[i] * sd * o;
         if (ctx.P.n4(x, z) * 0.7 + hash(k, 82) * 0.6 < 0.72) continue; const p = onVerge(i * T.ds, sd, o); if (p) { tuft(p, k); st.trava++; } }
-      if (s > T.startS + T.def.surf[0][0]) for (let q = 0; q < 5; q++) { k += 60; const i = T.idx(s + hash(k, 80) * 4), p = onVerge(i * T.ds, sd, T.wAt(i) + 0.8 + Math.pow(hash(k, 81), 2) * 2.2); if (p) { stone(p, k); st.kamenje++; } } };
+      if (s > T.startS + T.def.surf[0][0]) for (let q = 0; q < 5; q++) { k = kv += 60; const i = T.idx(s + hash(k, 80) * 4), p = onVerge(i * T.ds, sd, T.wAt(i) + 0.8 + Math.pow(hash(k, 81), 2) * 2.2); if (p) { stone(p, k); st.kamenje++; } } };
     const mat = new THREE.MeshLambertMaterial({ map: A.vrGritTex(), vertexColors: true });
     for (let s0 = 4; s0 < T.len - 8; s0 += 172) { G = new A.GB(true);
       for (let s = s0; s < Math.min(s0 + 172, T.len - 8); s += 4) for (const sd of [-1, 1]) for (let q = 0; q < 5; q++) { k += 60; place(s, sd); }
