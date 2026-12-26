@@ -143,19 +143,21 @@
     for (const g of RG.values()) { if (g.empty) continue; const m = new THREE.Mesh(g.geometry(), matV); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'reeds'; root.add(m); st.reedMeshes++; }
   }
 
-  // a building that reaches over the game's barrier (it stands farther out than the real one; OSM: the hut at 2391-2404 m): only its part
+  // a building that reaches over the game's barrier (it stands farther out than the real one; OSM: the hut at 2391-2404 m, the
+  // end of the long building at ~280 m): only its part
   // behind the barrier, in its true place, cut 0.5 m from it. beyond: metres past that line
   const beyond = (p) => { const n = API.nrNear(p[0], p[1]), T = API.T; return n.i < 0 ? 99 : Math.abs(n.lat) - (n.lat < 0 ? T.bl : T.br)[n.i] - 0.5; };
-  const HUT = 6;   // (its place in def.sk.bld)
+  const CUT = [6, 11];   // (their places in def.sk.bld)
   function hutCut(g, P, y, h, wc, rc) {
     const Q = []; P.forEach((a, k) => {
       const b = P[(k + 1) % P.length], va = beyond(a), vb = beyond(b); if (va >= 0) Q.push(a);
       if (va >= 0 !== vb >= 0) { let lo = 0, hi = 1; for (let q = 0; q < 20; q++) { const t = (lo + hi) / 2; if (beyond([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]) >= 0 === va >= 0) lo = t; else hi = t; } const t = va >= 0 ? lo : hi; Q.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
     });
-    if (Q.length < 3) return;
+    if (Q.length < 3) return null;
     let mx = 0, mz = 0; for (const [a, b] of Q) { mx += a / Q.length; mz += b / Q.length; }
     const inn = [mx, y + h / 2, mz];
     Q.forEach((a, k) => { const b = Q[(k + 1) % Q.length]; g.quadO([a[0], y - 0.4, a[1]], [b[0], y - 0.4, b[1]], [b[0], y + h, b[1]], [a[0], y + h, a[1]], wc, inn); g.triO([mx, y + h, mz], [a[0], y + h, a[1]], [b[0], y + h, b[1]], rc, inn); });
+    return Q;
   }
 
   // the woods' floor (the ground's colours over the grass picture, colMod below) and what grows on it: low mats of bilberry (fresh green)
@@ -198,7 +200,7 @@
   }
 
   function bkExtra(o) {
-    const { scen, exclPush, CR } = o, sk = API.T.def.sk || {}, R = rng(5737), st = { lakes: 0, reeds: 0, reedMeshes: 0, buildings: 0, floor: 0 };
+    const { scen, exclPush, CR } = o, sk = API.T.def.sk || {}, R = rng(5737), st = { lakes: 0, reeds: 0, reedMeshes: 0, buildings: 0, floor: 0, windows: 0, doors: 0 };
     for (const p of LOT_SKIP) exclPush(p[0], p[1], 11); LOT_SKIP.length = 0; lotN = 0;   // (the camp's lots left out: their cells stay clear)
     bkWater(o, st); bkReeds(o, st);
     o.out.dust = [0.7, 0.69, 0.66];   // (the traps are gravel, LK.sandProd: the cloud off them grey as the stones, not the game's sandy one; Render: world.dust)
@@ -210,7 +212,10 @@
       if ((API.rbLook.bikernieki.outlined || []).includes(k / 6)) continue;   // (drawn in its true outline: js/world-bikernieki-stavbe.js)
       if (!(API.rbLook.bikernieki.openRoofs || []).includes(k / 6)) {
         const P = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2]), g = scen.get(x, z);
-        if (k / 6 === HUT) hutCut(g, P, y, h, wc, rc); else box(g, x, y - 0.4, z, L, h + 0.4, W, rot, wc, rc, true);
+        let Q = P;
+        if (CUT.includes(k / 6)) Q = hutCut(g, P, y, h, wc, rc); else box(g, x, y - 0.4, z, L, h + 0.4, W, rot, wc, rc, true);
+        const f = Q && API.rbLook.bikernieki.facade;   // (its windows and door: js/world-bikernieki-stavbe.js; none on the face where it is cut)
+        if (f) { const n = f(g, Q, y, h, 1, '', (a, b) => Q !== P && beyond(a) < 0.2 && beyond(b) < 0.2); st.windows += n.windows; st.doors += n.doors; }
       }   // (an open roof stands on posts: js/world-bikernieki-ograje.js; the trees keep clear of it as before)
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
@@ -223,7 +228,7 @@
       pitBox: [-55, 75, -1], mow: BK_MOW,   // (the pit building on the left of the straight; fainter mowing stripes; no farms in the city's forest park)
       woods: BK_WOODS, extra: bkExtra, lotFar: bkLotFar, pad: bkPad, lane: true, fl: { lv: LV }, ck: 1.5,   // (ck: chunks half as big again: fewer draws where much of the circuit is in view; twice as big drew ~15 % more vertices on the phone for the same draws)
       flags: { stand: [{ lv: 0.75, tm: 0.25 }, { lv: 0.6, tm: 0.25, rb: 0.15 }], ga: { lv: 0.65, tm: 0.25, rb: 0.1 }, camp: { lv: 0.8, tm: 0.2 }, pole: 'lv', podium: 'lv' },
-      roof: [[0.93, 0.94, 0.95], [0.43, 0.41, 0.36], [0.85, 0.86, 0.88]], roofH: [0, 11.3, -2.2],   // (the covered stands' roofs: white, grey-brown below, over all the seats, falling towards the track: OSM)
+      roof: [[0.43, 0.41, 0.36], [0.43, 0.41, 0.36], [0.4, 0.38, 0.33]], roofH: [0, 11.3, -2.2],   // (the covered stands' roofs: grey-brown, OSM roof:colour #6E685C, over all the seats, falling towards the track: OSM)
       standFront: false,   // (no paving in front of the stands: grass and a gravel strip there, OSM; js/world-ljudje.js standAround)
       vid: [], poles: [-100, 100, 1], runoff: ['BIĶERNIEKI', 'RĪGA', 'LATVIJA'], straight: [-150, 120, 1],
       farm: { wall: [0.9, 0.88, 0.82], roof: [0.3, 0.31, 0.33], end: [0.88, 0.86, 0.8], barn: [0.5, 0.4, 0.3], barnRoof: [0.3, 0.31, 0.33], barnEnd: [0.48, 0.38, 0.28] },

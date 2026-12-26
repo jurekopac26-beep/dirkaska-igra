@@ -114,9 +114,47 @@
 
   const OUT = BLD.map(B => xy(B, 4));
 
+  // an outline's area sign: the outward normal of its edges
+  const sign = (P) => { let ar = 0; for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length]; ar += a[0] * b[1] - b[0] * a[1]; } return ar > 0 ? 1 : -1; };
+
+  // the openings in a building's walls: a row of windows on each floor (the floors: OSM building:levels), a door in the wall nearest the
+  // road; a hall or the back of a stand (use 'hall'): only its gates. None of them is in OSM: their size and spacing are assumed. Flat
+  // panes 6 cm off the wall, in the building's own chunk (no new draw); none on a wall over FAC_M m from the road, or shorter than a bay;
+  // skip(a, b): walls to leave bare
+  const FAC_M = 130, PANE = [0.2, 0.25, 0.3], FRAME = [0.9, 0.9, 0.88], DOOR = [0.36, 0.37, 0.39], GATE = [0.5, 0.52, 0.54];
+  LK.facade = function (g, P, y, h, lv, use, skip) {
+    const sg = sign(P), E = [], n = { windows: 0, doors: 0 };
+    for (let k = 0; k < P.length; k++) {
+      const a = P[k], b = P[(k + 1) % P.length], el = Math.hypot(b[0] - a[0], b[1] - a[1]), d = A.nrDist((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+      if (el >= 2.4 && d <= FAC_M && !(skip && skip(a, b))) E.push({ a, el, d, tx: (b[0] - a[0]) / el, tz: (b[1] - a[1]) / el });
+    }
+    if (!E.length) return n;
+    const pane = (e, m, w, y0, y1, col, off) => {
+      const nx = sg * e.tz, nz = -sg * e.tx, at = (t, yy) => [e.a[0] + e.tx * t + nx * off, yy, e.a[1] + e.tz * t + nz * off], c = at(m, (y0 + y1) / 2);
+      g.quadO(at(m - w / 2, y0), at(m + w / 2, y0), at(m + w / 2, y1), at(m - w / 2, y1), col, [c[0] - nx, c[1], c[2] - nz]);
+    };
+    const near = E.filter(e => e.el >= Math.min(6, Math.max(...E.map(q => q.el)))).sort((p, q) => p.d - q.d)[0];   // (the door's wall)
+    if (use === 'hall') {
+      for (const e of E) if (e.el > 8) { const c = Math.max(1, Math.floor(e.el / 14)); for (let k = 0; k < c; k++) { pane(e, e.el * (k + 0.5) / c, 3.6, y, y + 3.8, GATE, 0.07); n.doors++; } }
+      return n;
+    }
+    const fh = h / lv, big = h > 6, bay = big ? 3.6 : 3.2, ww = big ? 2.1 : 1.2, sill = big ? 1.1 : 1.05, wh = big ? Math.min(1.7, fh * 0.45) : 1;
+    for (const e of E) {
+      const c = Math.floor((e.el - 0.8) / bay); if (c < 1) continue;
+      const dk = e === near ? c >> 1 : -1;
+      for (let f = 0; f < lv; f++) for (let k = 0; k < c; k++) {
+        const m = e.el * (k + 0.5) / c, y0 = y + f * fh + sill, gr = f ? -1e9 : A.nrGround(e.a[0] + e.tx * m, e.a[1] + e.tz * m);
+        if (!f && k === dk) { { const yd = Math.min(Math.max(y, gr), y + h - 2.8); pane(e, m, big ? 2 : 1, yd, yd + (big ? 2.5 : 2.1), DOOR, 0.07); } n.doors++; continue; }
+        if (gr > y0 - 0.3) continue;   // (the ground rises to its sill: a slope)
+        pane(e, m, ww + 0.24, y0 - 0.12, y0 + wh + 0.12, FRAME, 0.05); pane(e, m, ww, y0, y0 + wh, PANE, 0.08); n.windows++;
+      }
+    }
+    return n;
+  };
+
   function lay(o) {
     const { root, scen, matV, exclPush, CR } = o, { Chunks, nrGround, nrNear, nrDist, inPoly, polyDist, lerp, cone, rng } = A;
-    const st = { buildings: 0, towers: 0, spans: 0, tufts: 0 };
+    const st = { buildings: 0, towers: 0, spans: 0, tufts: 0, windows: 0, doors: 0 };
     const keep = (x, z, r) => { exclPush(x, z, r); if (nrDist(x, z) < 60) CR.avoid(x, z, r); };
     const each = (P, step, f) => {   // the grid points inside an outline
       let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of P) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
@@ -124,8 +162,7 @@
     };
     // an outline's walls between two heights, outward
     const walls = (g, P, y0, y1, col, off) => {
-      let ar = 0; for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length]; ar += a[0] * b[1] - b[0] * a[1]; }
-      const sg = ar > 0 ? 1 : -1;
+      const sg = sign(P);
       for (let k = 0; k < P.length; k++) {
         const a = P[k], b = P[(k + 1) % P.length], el = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = sg * (b[1] - a[1]) / el, nz = -sg * (b[0] - a[0]) / el, ox = nx * off, oz = nz * off;
         g.quadO([a[0] + ox, y0, a[1] + oz], [b[0] + ox, y0, b[1] + oz], [b[0] + ox, y1, b[1] + oz], [a[0] + ox, y1, a[1] + oz], col, [(a[0] + b[0]) / 2 - nx, (y0 + y1) / 2, (a[1] + b[1]) / 2 - nz]);
@@ -141,6 +178,7 @@
         for (let k = 1; k < lv; k++) walls(g, P, y + hw * k / lv - 0.12, y + hw * k / lv + 0.12, JOINT, 0.04);
         walls(g, P, y + hw - 0.35, y + hw + 0.05, JOINT, 0.06);
       } else walls(g, P, y + hw - 0.2, y + hw + 0.05, ROOF2, 0.12);
+      { const f = LK.facade(g, P, y, hw, lv, h > 12 ? 'hall' : ''); st.windows += f.windows; st.doors += f.doors; }   // (over 12 m: the two halls and the backs of the covered stands)
       if (kind === 1 && P.length === 4) {   // a barrel roof along the longer side
         const L = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), Q = L(P[0], P[1]) > L(P[1], P[2]) ? [P[0], P[1], P[2], P[3]] : [P[1], P[2], P[3], P[0]], n = 8, r = h - hw;   // (Q0-Q1 and Q3-Q2 the long eaves)
         const at = (a, b, t) => [lerp(a[0], b[0], t), y + hw + r * Math.sin(Math.PI * t), lerp(a[1], b[1], t)], low = [x, y, z];
