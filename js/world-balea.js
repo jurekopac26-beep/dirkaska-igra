@@ -850,12 +850,15 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, texture2D( bgT, P.zx * 0.029 
     for (let k = 0; k < n * 3; k += 3) { const [x, y, z] = [V[F[k]], V[F[k + 1]], V[F[k + 2]]], u = [y[0] - x[0], y[1] - x[1], y[2] - x[2]], v = [z[0] - x[0], z[1] - x[1], z[2] - x[2]];
       const m = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...m) || 1; for (const p of [x, y, z]) { q.P.push(...p); q.N.push(m[0] / l, m[1] / l, m[2] / l); } }
   }
+  // the glades by the road where the flocks, the chamois and the bears graze: js/world-zivali.js chooses the places itself and leaves one empty when a second
+  // stone or a path's edge comes into it, so none of these outcrops lies there and the trodden path keeps to its own width (each still takes its random numbers: all the others stay where they are)
+  const GLADES = [[-96, -304, 16], [-114, -187, 13.2], [-172, -87, 10.5], [302, 83, 14]], glade = (x, z) => GLADES.some(g => Math.hypot(x - g[0], z - g[1]) < g[2]);
   function outcrops(scen, T, excluded, inLake, onSide) {
-    const R = rng(LOOK.seed + 131), G = caGround, P = PP, LOD = API.LOD;
+    const R = rng(LOOK.seed + 131), G = caGround, P = PP, LOD = API.LOD, none = new API.Chunks(160), at = (x, z) => (glade(x, z) ? none : scen).get(x, z);   // (none: never added to the scene)
     const grad = (x, z) => [G(x + 3, z) - G(x - 3, z), G(x, z + 3) - G(x, z - 3)];
     const ok = (x, z, r) => !(excluded(x, z, 1) || inLake(x, z) || vrNear(x, z).dd < r + 3 || pathNear(x, z) < r * 0.6 + 1);
     const put = (x, z, len, wid, hgt, ang) => {   // (no taller than half their length: the schist's outcrops low, layered)
-      if (!ok(x, z, len)) return false; crag(scen.get(x, z), x, z, len, wid, Math.min(hgt, len * 0.5), ang, tone(), R); return true; };
+      if (!ok(x, z, len)) return false; crag(at(x, z), x, z, len, wid, Math.min(hgt, len * 0.5), ang, tone(), R); return !glade(x, z); };
     const tone = () => schist(R);
     const contour = (x, z) => { const [gx, gz] = grad(x, z); return Math.atan2(gx, -gz) + (R() - 0.5) * 0.6; };
     // by the road: where the slope is steep or the land cover rock (as the shared crags, 8-88 m off the road)
@@ -874,7 +877,7 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, texture2D( bgT, P.zx * 0.029 
       const [gx, gz] = grad(x, z), sl = Math.hypot(gx, gz) / 6, c = API.vrLC(x, z); if (sl < 0.3 && c !== 4 && c !== 7) continue;
       for (let q = 0, n = 2 + Math.floor(R() * 5), sz = 0.25 + R() * R() * 0.9; q < n; q++, sz = 0.14 + R() * R() * 0.6) { const a = R() * 6.2832, d = q ? 0.5 + R() * 2.6 : 0, qx = x + Math.cos(a) * d, qz = z + Math.sin(a) * d;
         if (vrNear(qx, qz).dd < sz + 0.7 || excluded(qx, qz, 1) || inLake(qx, qz) || pathNear(qx, qz) < sz + 0.8) continue;
-        slab(scen.get(qx, qz), qx, G(qx, qz) - 0.03, qz, sz * 1.2, sz * (0.4 + R() * 0.5), sz * (0.7 + R() * 0.3), R() * 3.14, (R() - 0.5) * 0.8, tone(), R); st.blocks++; }
+        slab(at(qx, qz), qx, G(qx, qz) - 0.03, qz, sz * 1.2, sz * (0.4 + R() * 0.5), sz * (0.7 + R() * 0.3), R() * 3.14, (R() - 0.5) * 0.8, tone(), R); if (!glade(qx, qz)) st.blocks++; }
     }
     // the terrain's tiles over OpenStreetMap's rock and scree
     const Gt = P.G, Lt = API.VRC * API.VRT;
@@ -1205,7 +1208,8 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, texture2D( bgT, P.zx * 0.029 
             const mo = Math.max(w0 ? 1 - (D[i] - D[i0]) / (pr.a ? 12 : 24) : 0, w1 ? 1 - (D[i1] - D[i]) / (pr.a ? 12 : 24) : 0, 0), pale = pr.a ? 0 : mo;
             const fa = o0 ? Math.min(1, (D[i] - D[i0]) / Math.min(TAPER, len / 2)) : 1, fb = o1 ? Math.min(1, (D[i1] - D[i]) / Math.min(TAPER, len / 2)) : 1, f = (0.2 + 0.8 * Math.min(fa, fb)) * (1 + (pr.a ? 0.2 : 0.35) * mo);   // (a lane widens to the junction's asphalt, a track to its mouth, whose pale gravel wears off along it)
             const v0 = B.pos.length / 3;
-            for (let j = 0; j < n; j++) { const ex = x + nx * pr.o[j] * f, ez = z + nz * pr.o[j] * f; B.pos.push(ex, top(ex, ez) + (pr.y || 0.07), ez); B.col.push(...pr.c[j].map((v, q) => v + (PALE[q] - v) * pale)); B.uv.push(ex / 4, -ez / 4); if (pr.k) B.pu[v0 + j] = [pr.o[j] * f, pr.w * f, pr.k, pale]; }
+            const lim = pr.k && glade(x, z) ? pr.w * 1.15 : 9;   // (in a glade no wider than it is trodden)
+            for (let j = 0; j < n; j++) { const o = Math.max(-lim, Math.min(lim, pr.o[j])) * f, ex = x + nx * o, ez = z + nz * o; B.pos.push(ex, top(ex, ez) + (pr.y || 0.07), ez); B.col.push(...pr.c[j].map((v, q) => v + (PALE[q] - v) * pale)); B.uv.push(ex / 4, -ez / 4); if (pr.k) B.pu[v0 + j] = [o, pr.w * f, pr.k, pale]; }
             if (prev >= 0) { for (let j = 0; j + 1 < n; j++) B.idx.push(prev + j, prev + j + 1, v0 + j + 1, prev + j, v0 + j + 1, v0 + j); st.paths += D[i] - D[i - 1]; }
             prev = v0;
             if (pr.a) {   // (the lane's gravel shoulders, under it)

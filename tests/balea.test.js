@@ -160,6 +160,8 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   few('look: the turf and what grows in it: tufts, tussocks, the verge; dwarf pine, juniper, rhododendron', { tufts: 20000, tussocks: 25000, verge: 9000, mugo: 1800, juniper: 450, rose: 100 });
   few('look: the brook on its stony bed, the paths and the two farm tracks', { bedRocks: 1500, brookM: 20, paths: 9000, tracks: 2 });
   check('look: the bridges as OpenStreetMap has them: 15 decks of concrete', b.decks === 15, `${b.decks} decks, ${b.piers} piers`);
+  const life = out.lifeStats || { groups: 0, animals: 0, at: [] };   // (js/world-zivali.js looks for the places once the outcrops lie: too many stones or a wider path there and a herd is gone)
+  check('look: the herds by the road keep their open glades', life.groups >= 10, `${life.groups} herds, ${life.animals} animals at ${life.at.map(q => q[0]).join(', ')} m`);
   // nothing of it on the asphalt, from the start's grid to the end of the run-off: every vertex of the track's own meshes (the ground's picture in their
   // material) and every plant and stone, up to 3 m over the road
   const v = new THREE.Vector3(), M = new THREE.Matrix4(), on = []; let seen = 0;
