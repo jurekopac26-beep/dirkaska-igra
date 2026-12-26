@@ -17,7 +17,7 @@
 
   /* ---------------- 1. snovi ---------------- */
   // uBliz: kamera in domet prave oblike; uMere: R in H slike (izotropno), razmerje sxz : sy, premik vzorca sence proti luči (krošnja ne stoji v svoji stari senci); uVrW: čas vetra
-  const GLAVA = '#include <common>\nuniform vec4 uBliz;\nuniform vec4 uMere;\nuniform float uVrW;\nvarying float vVr;';
+  const GLAVA = '#include <common>\nuniform vec4 uBliz;\nuniform vec4 uMere;\nuniform float uVrW;\nvarying float vVr;\nvec3 vrKam() { return - ( vec4( viewMatrix[ 3 ].xyz, 0.0 ) * viewMatrix ).xyz; }';   // (three r128 pri Lambertovi snovi ne nastavi lege kamere: izračunana iz viewMatrix)
   const VRF = 'vec3 vrF = ( modelMatrix * vec4( instanceMatrix[ 3 ].xyz, 1.0 ) ).xyz;\nvVr = clamp( ( distance( vrF, uBliz.xyz ) - uBliz.w ) / 8.0 + 1.0, 0.0, 1.0 );';
   const SENCA = '#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHTS > 0\nworldPosition.xyz += inverseTransformDirection( directionalLights[ 0 ].direction, viewMatrix ) * uMere.w * length( instanceMatrix[ 0 ].xyz );\n#endif\n#include <shadowmap_vertex>';
   const PIKE = 'float vrT = fract( 52.9829189 * fract( dot( floor( gl_FragCoord.xy ), vec2( 0.06711056, 0.00583715 ) ) ) );\n';
@@ -29,7 +29,7 @@
     // kot: ogel šopa v smeri zaslona (desno, gor, proti kameri); 0 pri deblu in vejah
     sh.vertexShader = sh.vertexShader.replace('#include <common>', GLAVA + '\nattribute vec3 kot;').replace('#include <beginnormal_vertex>', ['#include <beginnormal_vertex>', VRF,
       'float vrX = length( instanceMatrix[ 0 ].xyz ), vrY = length( instanceMatrix[ 1 ].xyz );',
-      'vec3 vrN = normalize( cameraPosition - vrF - vec3( 0.0, 0.6 * uMere.y * vrY, 0.0 ) ), vrR = normalize( vec3( vrN.z + 1e-4, 0.0, - vrN.x ) ), vrK = ( vrR * kot.x + cross( vrN, vrR ) * kot.y + vrN * kot.z ) * vrY;'].join('\n'))
+      'vec3 vrN = normalize( vrKam() - vrF - vec3( 0.0, 0.6 * uMere.y * vrY, 0.0 ) ), vrR = normalize( vec3( vrN.z + 1e-4, 0.0, - vrN.x ) ), vrK = ( vrR * kot.x + cross( vrN, vrR ) * kot.y + vrN * kot.z ) * vrY;'].join('\n'))
       .replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\ntransformedNormal = normalize( transformedNormal ) + ( viewMatrix * vec4( vrK * 0.45 / max( length( vrK ), 1e-5 ), 0.0 ) ).xyz;')
       .replace('#include <begin_vertex>', ['#include <begin_vertex>', 'transformed += vec3( dot( vrK, instanceMatrix[ 0 ].xyz ) / ( vrX * vrX ), vrK.y / vrY, dot( vrK, instanceMatrix[ 2 ].xyz ) / ( vrX * vrX ) );',
       'float vrS = position.y * position.y / uMere.y * 0.011, vrP = vrF.x * 0.31 + vrF.z * 0.23, vrO = position.y / uMere.y * 2.5;',
@@ -37,7 +37,7 @@
     pike(sh, 'vrT < vVr');
   }
   function dalec(sh) {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', GLAVA).replace('#include <uv_vertex>', [VRF, 'vec3 vrC = cameraPosition - vrF;',
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', GLAVA).replace('#include <uv_vertex>', [VRF, 'vec3 vrC = vrKam() - vrF;',
       'float vrX = length( instanceMatrix[ 0 ].xyz ), vrY = length( instanceMatrix[ 1 ].xyz ), vrD = max( length( vrC.xz ), 0.01 ); vec2 vrH = vrC.xz / vrD;',
       'float vrE = clamp( atan( vrC.y - 0.5 * uMere.y * vrY, vrD ), 0.0, 1.35 );',
       'float vrK = vrE < 0.195 ? 0.0 : vrE < 0.51 ? 1.0 : vrE < 0.915 ? 2.0 : 3.0, vrL = vrE < 0.195 ? 0.05 : vrE < 0.51 ? 0.34 : vrE < 0.915 ? 0.68 : 1.15;',
