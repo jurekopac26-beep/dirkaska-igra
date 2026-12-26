@@ -2,7 +2,8 @@
    WORLD — Trebević, Bosnia and Herzegovina: what stands beside the road (docs/proge/trebevic.md, »Ob cesti«), on top of the pass's own world
    (js/world-trebevic.js; its hooks LOOK.pre and LOOK.extra wrapped, the base hook's own work first): the rest of the old concrete bobsleigh
    track within ~60 m of the road (the base draws only its finish, its double bend and its start), its two ruined start houses, the car
-   park by the viewpoint, the shelters, the benches, the waste basket, the guideposts, the information board, the bus stop's pole and the scree by the road. The third phase (the user's choices): a second car park, a footbridge, the rail on the left at 1454-1754 m. The roads that meet
+   park by the viewpoint, the shelters, the benches, the waste basket, the guideposts, the information board, the bus stop's pole and the scree by the road. The third phase (the user's choices): a second car park, a footbridge, the rail on the left at 1454-1754 m.
+   The third round of the looks: the paths and the steps of the map, the footbridge over the bobsleigh track, the second scree. The roads that meet
    this one are the shared builder's (def.stranske, World.cesta.stranske). Places, widths and surfaces from OpenStreetMap (© OpenStreetMap
    contributors, ODbL 1.0, read through the OpenStreetMap API 21. and 23. 12. 2026; docs/zasluge/trebevic.md; the ids by each list); heights and looks
    are not on the map: plain and generic, no names, letters or signs. Graphics only, into the scenery's chunks (no draw call of its own),
@@ -41,6 +42,16 @@
     [-35.8, 1078.4, -31.2, 1074.6, -29.5, 1076.2, -34, 1080.3, -35.8, 1078.4],
     [173.2, 1058.4, 175.5, 1065.3, 186.3, 1062.7, 183.9, 1055.6, 173.2, 1058.4],
   ];
+  // the other ruins by the road (building=ruins): the start house w750887236, the cooling plant w750679232, the long one w394926133, the
+  // houses w191220710, w191218500, w191218268. The shared builder drew them whole and with roofs: out of its list (LK.pre)
+  const RUINS = [
+    [-251.9, 980.6, -250.9, 976.5, -248.2, 977.2, -249.3, 981.4, -251.9, 980.6],
+    [-470.3, 823.9, -470.4, 834.4, -457.7, 834.7, -453.3, 829.3, -453.4, 824.3, -470.3, 823.9],
+    [-519.9, 792.9, -498.6, 796.4, -497.3, 791.4, -452.6, 798.9, -454.6, 812, -521, 800.3, -519.9, 792.9],
+    [-468.5, 625.2, -458.6, 619.8, -453.6, 628.8, -463.5, 634.2, -468.5, 625.2],
+    [-481.8, 576, -472.6, 579.5, -477.1, 591.3, -486.3, 587.9, -481.8, 576],
+    [-465.6, 557.2, -457.1, 560.4, -461.1, 570.8, -469.6, 567.6, -465.6, 557.2],
+  ];
   // the car park (amenity=parking, parking=surface): [outline, the parked cars at most]; w33883735, to ~45 m from the road (the strip
   // w759882888 at 1660-1710 m lies on the road's own verge, 2-9 m from its centre line: the verge as it is stands for it)
   const LOTS = [
@@ -71,9 +82,49 @@
   ];
   // the scree by the road at 2543-2619 m (natural=scree), w750888612
   const SCREE = [[200.9, 1063.1, 199, 1069.1, 187.4, 1065.7, 224.7, 1036, 254.1, 1025.8, 208.3, 1065.8]];
+  // the second scree (natural=scree), w750679228, between two legs of the road ~62 m from it: only coloured ground and stones, no mesh of its own
+  const SCREE2 = [-257.7, 988.3, -244.4, 947.5, -241.6, 973.5, -243.9, 981.4, -257.7, 988.3];
+  // the paths and the steps of the map near the road (highway=path, footway, steps; read 25. 12. 2026): [way, what it is laid with, half its width,
+  // its line]. Z trodden earth (no surface on the map, or surface=dirt, unpaved), M gravel (gravel), A old asphalt (asphalt), B concrete (concrete),
+  // S steps (highway=steps). The widths are ESTIMATES but for w1424470514 (width=1.25); the looks plain, no signs. Left out: what the map leads along the bobsleigh
+  // track's own floor or over the drawn footbridge (w1105903015, w1105903016)
+  const POTI = [
+    ['w1088012662', 'Z', 0.5, [-110.6, 179.2, -88.7, 177.7, -74.5, 172.9, -57, 160, -45.2, 146.3, -32.8, 127.8, -25, 113.2, -18.7, 102, -6.3, 93.3]],
+    ['w1088012664', 'Z', 0.45, [-110.6, 179.2, -99.3, 183.7, -90.2, 190.4, -83.7, 193.6, -74.5, 195.3, -63.6, 195.3, -57.1, 196.2, -49.1, 199.2, -35.9, 206, -29.8, 205.8]],
+    ['w1088012659', 'Z', 0.45, [-183, 335.4, -174.8, 330.6, -165.1, 324.6, -155.5, 319.4, -148.1, 313.8, -143.1, 308, -139.6, 299.6, -140.8, 289.5, -143.2, 278.3, -143.8, 272.7]],
+    ['w460911302', 'Z', 0.45, [-502.4, 596.3, -488.7, 596.5, -480.1, 595.1, -470.3, 585.3, -436.3, 546.8]],
+    ['w460911300', 'Z', 0.45, [-453.7, 789.8, -452.9, 807.1, -451.9, 822.6, -451.6, 833.2, -448.5, 836.3, -443.7, 837.8, -438, 837.8, -435.4, 838]],
+    ['w759882891', 'Z', 0.45, [-276.6, 765, -272.4, 775, -270.7, 782.7, -270.6, 791.5, -272, 799.3, -270.9, 805.3, -267.1, 815, -264, 824, -258.2, 834.3, -248.9, 847.6]],
+    ['w1443462196', 'Z', 0.45, [-232.6, 914.2, -176.1, 933.2]],
+    ['w1443462185', 'Z', 0.45, [-211.9, 1052, -211.8, 1047.7, -219, 1047.3, -224.3, 1047.1, -233.1, 1048.9, -238.7, 1051, -258.9, 1052.2]],
+    ['w1443462187', 'A', 0.7, [-199.9, 1053.5, -206.8, 1052.4, -211.9, 1052]],
+    ['w1443462184', 'A', 0.7, [-193.3, 1172.1, -200, 1166.8, -204.7, 1157.4, -205.5, 1145.1, -199.6, 1127.6, -192.8, 1106.8, -182.2, 1079.9, -180.5, 1070.2, -183.1, 1065.3, -187.3, 1060, -196.1, 1055.1]],
+    ['w956161870', 'A', 0.8, [-68.9, 1140.4, -84.9, 1140.4, -103.4, 1142.6, -120.2, 1145.1, -136.6, 1152.9, -149.5, 1164.9, -160.7, 1173.5, -177.7, 1185.9]],
+    ['w956161868', 'A', 0.8, [400.2, 1053.5, 389.3, 1052.2, 372.5, 1046.4, 350.8, 1041, 325.8, 1037.7, 319.5, 1038.4, 311.4, 1040.2, 295.7, 1045.7, 276.4, 1056.5, 250.1, 1067.7, 227.7, 1075, 207.4, 1084.5, 182, 1092.6, 151.6, 1091.6, 145.8, 1091.3, 122.1, 1094.4, 101, 1098.7, 62.6, 1092.2, 43.6, 1079.3, 24.2, 1074.1, 7.8, 1081, -9, 1090.9, -24.1, 1102.1, -40.5, 1119.3, -55.5, 1135.2]],
+    ['w759882889', 'M', 0.8, [-177.7, 1185.9, -179.3, 1196, -175.8, 1207.1, -166.9, 1220.6, -158.4, 1230.1]],
+    ['w1558924830', 'A', 0.8, [181, 1084.1, 164.5, 1087.2, 155.6, 1089.6, 151.6, 1091.6]],
+    ['w1558924831', 'B', 0.8, [162.9, 1080.4, 179.5, 1077.5, 198.7, 1074.1]],
+    ['w305847667', 'Z', 0.45, [695.8, 1050, 713.4, 1054.9, 722.9, 1055, 732.5, 1047, 734.1, 1045.7, 739.6, 1038.6]],
+    ['w1424470514', 'A', 0.625, [1239.2, 1092.3, 1217.1, 1099.7, 1204.3, 1105.1, 1193.2, 1109.6, 1175.3, 1110.2, 1158.8, 1109, 1147.4, 1113.9, 1136.3, 1114.7, 1115, 1124.1, 1100.8, 1126.9, 1091.4, 1126.6, 1080.9, 1126.4, 1052.1, 1132.9]],
+    ['w1059805591', 'Z', 0.6, [1303.3, 1060.3, 1292, 1075.9, 1255.6, 1088.8, 1239.2, 1092.3]],
+    ['w751161934', 'A', 1.1, [1502.9, 1670.3, 1471.9, 1652.7, 1460.2, 1642.8, 1448.8, 1623.1, 1444, 1608, 1440.6, 1586.1, 1440.6, 1559.8, 1450.9, 1532.7, 1455.7, 1523.7, 1455.3, 1512.5, 1450.1, 1489.7, 1449.2, 1458.7, 1448.4, 1428.2, 1446.6, 1404.9, 1440.6, 1391.2, 1429.4, 1375.7, 1424.6, 1369.7, 1412.7, 1361]],
+    ['w482303003', 'Z', 0.45, [-436.3, 851.2, -437, 852.5, -440, 861.9, -445.3, 870, -447.6, 888.2, -450.5, 903, -437.7, 912.9, -423.2, 925.6, -407.5, 934.7, -385.7, 938.7, -371.9, 940.2, -361.7, 943.1, -344.6, 949.7, -327.2, 956.6, -314.9, 959.9, -301.1, 958.6, -293.1, 949.1, -290.8, 935.3, -290.1, 904.4, -289.2, 893.7]],
+    ['w1443462194', 'Z', 0.45, [-255.1, 875.7, -254.8, 871.9, -264.5, 872.3, -273.2, 874.3, -281.3, 878.6, -286.6, 886.1, -289.2, 893.7]],
+    ['w1105903573', 'Z', 0.45, [-436.3, 851.2, -443.4, 847.7, -444.2, 844.5]],
+    ['w759882890', 'S', 0.7, [-186.4, 1149, -187.9, 1159.8, -188.4, 1170.3, -186.9, 1177.3, -183.5, 1182.2, -177.7, 1185.9]],
+    ['w1443462186', 'S', 0.7, [-199.9, 1053.5, -196.1, 1055.1]],
+    ['w956161869', 'S', 0.8, [-55.5, 1135.2, -68.9, 1140.4]],
+    ['w1558924832', 'S', 0.8, [162.9, 1080.4, 164.5, 1087.2]],
+    ['w1558924833', 'S', 0.8, [179.5, 1077.5, 181, 1084.1]],
+    ['w1558924835', 'S', 0.8, [198.7, 1074.1, 201.7, 1068.4]],
+    ['w1380339839', 'S', 0.6, [1339, 1645.3, 1348.6, 1638.5, 1353.1, 1628.3, 1353.1, 1618.2, 1353.4, 1607.7, 1357, 1607.3, 1364.3, 1617.1, 1370.4, 1618.4, 1378.1, 1612.8, 1384, 1609.1, 1394.5, 1605.2]],
+  ];
+  // the footbridge over the straight of the bobsleigh track at 1478 m (w482303004, bridge=yes, surface=paved, width=3) with its two flights of steps
+  // (w1443462198, w1443462197, width=3): the four ends in a row. ESTIMATES: the deck MOST_H above the ground, the steps' number, the railing
+  const MOST = [-435.4, 838, -435.6, 840, -436.1, 849, -436.3, 851.2], MOST_H = 1.75, MOST_W = 1.5, MOST_N = 9;
   const STONE = [0.5, 0.49, 0.45];
   const CONC = [0.6, 0.6, 0.57], CONC_T = [0.68, 0.68, 0.64], MOSS = [0.4, 0.44, 0.3], LEAF = [0.33, 0.31, 0.23], WOOD = [0.5, 0.36, 0.22], WOOD_T = [0.58, 0.43, 0.28];
-  const STEEL = [0.6, 0.61, 0.6], PANEL = [0.9, 0.9, 0.86], ROOF = [0.42, 0.32, 0.24], GRAVEL = [0.6, 0.57, 0.47];
+  const STEEL = [0.6, 0.61, 0.6], PANEL = [0.9, 0.9, 0.86], ROOF = [0.42, 0.32, 0.24], GRAVEL = [0.53, 0.51, 0.45];
   const STEP = 2.5, WIDE = 1.5, NARROW = 1.16, SIGN_LINE = 1.6, FAR = 60;
 
   // the nearest place on the road: its index, the side, the distance from the centre line, the barrier's line there
@@ -118,17 +169,19 @@
     const P = []; for (let k = 0; k <= BRV_N; k++) { const [x, z] = at(k / BRV_N, e); P.push({ x, z }); }
     return P;
   }
-  let RUNS = [], RAVNI = [], BRVP = null;
+  let RUNS = [], RAVNI = [], BRVP = null, MATV = null, POTG = null;   // (MATV: the scenery's material; POTG: the paths' own meshes until fold() below)
   const pre0 = LK.pre, extra0 = LK.extra;
   LK.pre = function (o) {
     if (pre0) pre0(o);
     LK.obMesta = null; LK.zlebRavno = LK.obcestje !== false;
     if (LK.obcestje === false) return;   // (the tests' switch: the world without this file)
     RUNS = runs(BOB); RAVNI = runs(RAVNO);
+    if (LK.gozd !== false) for (let k = o.blds.length - 1; k >= 0; k--) if ([...HOUSES, ...RUINS].some(H => inside(H, o.blds[k].x, o.blds[k].z))) o.blds.splice(k, 1);
     // where the small things will stand, [x, z, r]: the race day's bales, tape and marshals keep off them (js/world-trebevic-dan.js)
     LK.obMesta = [...ITEMS, ...ITEMS2].map(([what, x0, z0, side]) => { const [x, z] = place(x0, z0, side); return [x, z, what === 'shelter' ? 2.6 : what === 'bench' || what === 'stop' ? 1.1 : 0.6]; });
     const keep = (x, z, r) => { const n = near(x, z); if (n.d - r > n.bar + SIGN_LINE) o.exclPush(x, z, r); };
     for (const run of RUNS) run.forEach((p, k) => { if (k % 2 === 0 && !JOINTS.some(([x, z]) => Math.hypot(p.x - x, p.z - z) < 8)) keep(p.x, p.z, 2.6); });
+    if (LK.gozd !== false) for (const H of RUINS) { const [x0, z0, x1, z1] = bounds(H); for (let x = x0 + 2; x < x1; x += 4) for (let z = z0 + 2; z < z1; z += 4) if (inside(H, x, z)) keep(x, z, 3); }
     for (const H of HOUSES) for (let k = 0; k + 3 < H.length; k += 2) keep((H[k] + H[k + 2]) / 2, (H[k + 1] + H[k + 3]) / 2, 3.5);
     for (const [L] of LOTS) { const [x0, z0, x1, z1] = bounds(L); for (let x = x0 + 2; x < x1; x += 4) for (let z = z0 + 2; z < z1; z += 4) if (inside(L, x, z)) keep(x, z, 3); }
     for (const [what, x, z] of ITEMS) keep(x, z, what === 'shelter' ? 4 : 1.6);
@@ -148,6 +201,13 @@
     if (da >= 0) O.push(a); if ((da >= 0) !== (db >= 0)) { const t = da / (da - db); O.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } return O; }
 
   // the trough: its floor, the two walls rounded into it (the outer one of a bend higher), their outer faces down into the ground
+  // a nearly flat quad (its two triangles within ~6 degrees) with one normal: four points once welded, not six; any other as quadO makes it
+  function flat(g, a, b, c, d, col, inside) {
+    const nor = (p, q, r) => { const ux = q[0] - p[0], uy = q[1] - p[1], uz = q[2] - p[2], vx = r[0] - p[0], vy = r[1] - p[1], vz = r[2] - p[2], n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx], l = Math.hypot(...n) || 1; return n.map(v => v / l); };
+    const m = nor(a, b, c), k = nor(a, c, d); if (m[0] * k[0] + m[1] * k[1] + m[2] * k[2] < 0.995) { g.quadO(a, b, c, d, col, inside); return; }
+    let n = m.map((v, i) => v + k[i]); const e = (n[0] * (a[0] + c[0] - 2 * inside[0]) + n[1] * (a[1] + c[1] - 2 * inside[1]) + n[2] * (a[2] + c[2] - 2 * inside[2]) < 0 ? -1 : 1) / Math.hypot(...n); n = n.map(v => v * e);
+    g.triON(a, b, c, n, n, n, inside, col); g.triON(a, c, d, n, n, n, inside, col);
+  }
   function trough(scen, run, R) {
     const S = run.map((p) => { const nx = -p.tz, nz = p.tx, G = (o) => caGround(p.x + nx * o, p.z + nz * o); return { nx, nz, f: Math.max(G(0), G(p.w * 0.6), G(-p.w * 0.6)) + 0.08, gl: G(-p.w), gr: G(p.w) }; });
     const fl = S.map((s, k) => { let a = 0, n = 0; for (let q = Math.max(0, k - 2); q <= Math.min(S.length - 1, k + 2); q++) { a += S[q].f; n++; } return Math.max(s.f, a / n); });   // (level along, never under the ground)
@@ -160,19 +220,44 @@
       const A = rows[k], B = rows[k + 1], p = run[k], s = S[k], g = scen.get(p.x, p.z), old = R() < 0.35 ? MOSS : CONC;
       const nrm = [[-1, 0], [0, 1], [1, 0.2], [1, 1], [0, 1], [-1, 1], [-1, 0.2], [0, 1], [1, 0]];   // (each face's outward way: across, up)
       for (let j = 0; j < 9; j++) { const m = mid(A[j], A[j + 1], B[j], B[j + 1]), [o, u] = nrm[j];
-        g.quadO(A[j], A[j + 1], B[j + 1], B[j], vary(j === 4 ? LEAF : j === 1 || j === 7 ? CONC_T : j === 0 || j === 8 ? old : CONC, R, 0.05), [m[0] - s.nx * o, m[1] - u, m[2] - s.nz * o]); }
+        flat(g, A[j], A[j + 1], B[j + 1], B[j], vary(j === 4 ? LEAF : j === 1 || j === 7 ? CONC_T : j === 0 || j === 8 ? old : CONC, R, 0.05), [m[0] - s.nx * o, m[1] - u, m[2] - s.nz * o]); }
     }
+    if (LK.gozd !== false) { const Q = rng(LK.seed + 74 + rows.length); for (let k = 0; k + 1 < rows.length; k++) { const A = rows[k], B = rows[k + 1], p = run[k], g = scen.get(p.x, p.z), eye = [p.x, A[4][1] + 1, p.z];
+      API.trebevicGrafit(g, A[3], A[2], B[2], B[3], Q, eye); API.trebevicGrafit(g, A[6], A[7], B[7], B[6], Q, eye); } }
     for (const [k, q] of [[0, -1], [rows.length - 1, 1]]) {   // (the cut ends)
       const A = rows[k], p = run[k], g = scen.get(p.x, p.z), y = Math.min(A[0][1], A[9][1]);
       for (let j = 1; j < 8; j++) { const a = A[j], b = A[j + 1], m = mid(a, b, a, b); g.quadO(a, b, [b[0], y, b[2]], [a[0], y, a[2]], CONC, [m[0] - p.tx * q, (m[1] + y) / 2, m[2] - p.tz * q]); }
     }
   }
 
+  // a ruin without its roof: walls of blocks broken off at uneven heights (one line along their tops, no steps), the openings of its windows, rubble and young growth inside.
+  // The game's verge is wider than the real one: what of an outline reaches over the barrier's line has fallen
+  function ruin(scen, H, st, WALL = [0.58, 0.55, 0.49]) {
+    const R = rng(LK.seed + 75 + Math.round(H[0])), X = bounds(H), c = [(X[0] + X[2]) / 2, (X[1] + X[3]) / 2], lin = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
+    const DARK = [0.2, 0.2, 0.18];
+    for (let k = 0; k + 3 < H.length; k += 2) {
+      const dx = H[k + 2] - H[k], dz = H[k + 3] - H[k + 1], l = Math.hypot(dx, dz), n = Math.max(2, Math.round(l / 1.5)); let nx = -dz / l, nz = dx / l; if ((c[0] - H[k]) * nx + (c[1] - H[k + 1]) * nz < 0) { nx = -nx; nz = -nz; }   // (n: inwards)
+      const Q = []; let h = 1.6 + R() * 1.6;
+      for (let q = 0; q <= n; q++) { const x = H[k] + dx * q / n, z = H[k + 1] + dz * q / n; h = Math.max(0.5, Math.min(3.4, h + (R() - 0.5) * 1.5)); Q.push({ x, z, g: caGround(x, z), h: q % n ? h : Math.max(h, 2.2), c: vary(R() < 0.25 ? MOSS : WALL, R, 0.08), ok: API.clearance(x, z) > 1.2 }); if (Q[q].ok) st.places.push([x, z, 0.5]); }
+      for (let q = 0; q < n; q++) { const a = Q[q], b = Q[q + 1]; if (!a.ok || !b.ok) continue; const g = scen.get(a.x, a.z), P = (p, y, o) => [p.x + nx * o, p.g + y, p.z + nz * o], m = [(a.x + b.x) / 2 + nx * 0.17, a.g + 1, (a.z + b.z) / 2 + nz * 0.17], foot = (v) => v.map(t => t * 0.72);
+        for (const o of [0, 0.34]) g.quadO(P(a, -0.5, o), P(b, -0.5, o), P(b, b.h, o), P(a, a.h, o), a.c, m, null, [foot(a.c), foot(b.c), b.c, a.c]);
+        g.quadO(P(a, a.h, 0), P(b, b.h, 0), P(b, b.h, 0.34), P(a, a.h, 0.34), CONC_T, m);
+        for (const [e, w] of [[a, Q[q - 1]], [b, Q[q + 2]]]) if (w && !w.ok) g.quadO(P(e, -0.5, 0), P(e, -0.5, 0.34), P(e, e.h, 0.34), P(e, e.h, 0), foot(WALL), m);   // (the broken end)
+        if (q % 2 && Math.min(a.h, b.h) > 2.1) { const F = (t, y) => { const p = lin(P(a, y, -0.02), P(b, y, -0.02), t); return p; }; g.quadO(F(0.2, 0.9), F(0.8, 0.9), F(0.8, 1.9), F(0.2, 1.9), DARK, m); } }
+    }
+    for (let t = 0, n = 0; t < 60 && n < 9; t++) { const x = X[0] + R() * (X[2] - X[0]), z = X[1] + R() * (X[3] - X[1]), r = 0.3 + R() * 0.6; if (!inside(H, x, z) || API.clearance(x, z) < 1.8) continue; n++;
+      const leaf = n % 3 === 0; ico(scen.get(x, z), x, caGround(x, z) + r * (leaf ? 0.8 : 0.1), z, leaf ? r * 1.5 : r, leaf ? 1 : 0.5, vary(leaf ? [0.24, 0.36, 0.13] : WALL, R, 0.14), R, 0.4); }
+    st.ruins++;
+  }
+
   // a car park: gravel laid on the ground inside its outline, up to the barrier's line
-  function lot(scen, L) {
+  function lot(scen, L, col = GRAVEL) {
     const [x0, z0, x1, z1] = bounds(L), P = []; let n = 0; for (let k = 0; k < L.length; k += 2) P.push([L[k], L[k + 1]]);
-    const V = ([x, z]) => { const q = near(x, z), o = q.bar + 0.35; if (q.d < o) [x, z] = beside(q.i, q.sd, o); return [x, caGround(x, z) + 0.06, z]; };
-    const tone = ([x, , z]) => { const f = 0.93 + 0.05 * Math.sin(x * 0.31 + z * 0.17) + 0.04 * Math.sin(z * 0.43 - x * 0.23); return GRAVEL.map(v => v * f); };   // (worn patches, no squares)
+    const V = ([x, z]) => { const q = near(x, z), o = q.bar + 0.35; if (q.d < o) [x, z] = beside(q.i, q.sd, o); const h = caGround(x, z); let up = 0;
+      for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) up = Math.max(up, caGround(x + a, z + b) - (h + caGround(x + a * 2, z + b * 2)) / 2);   // (a crease of the ground between two corners: over it, so no strip of grass shows through)
+      return [x, h + 0.06 + up, z]; };
+    const soft = (x, z) => { const t = Math.max(0, Math.min(1, (edge(L, x, z) + 0.5 * wob(x, z)) / 2.6)); return t * t * (3 - 2 * t); };   // (the gravel thins out into the grass at its edge)
+    const tone = ([x, , z]) => { const f = 0.93 + 0.08 * Math.sin(x * 0.31 + z * 0.17) + 0.06 * Math.sin(z * 0.43 - x * 0.23) + 0.09 * Math.sin(x * 2.3 + Math.sin(z * 1.7) * 2) * Math.sin(z * 2.9 - x * 0.7); const a = soft(x, z), g = API.plGCol(x, z).slice(); return col.map((v, k) => g[k] * 0.8 + (v * f - g[k] * 0.8) * a); };   // (worn patches, no squares)
     for (let x = x0; x < x1; x += 2) for (let z = z0; z < z1; z += 2) {
       const c = cut(cut(cut(cut(P, 0, x, 1), 0, x + 2, -1), 1, z, 1), 1, z + 2, -1); if (c.length < 3) continue;
       const q = c.map(V), K = q.map(tone), g = scen.get(x, z); for (let k = 1; k + 1 < q.length; k++) g.triUp(q[0], q[k], q[k + 1], [K[0], K[k], K[k + 1]]); n++;
@@ -246,6 +331,61 @@
     m = Math.min(m, Math.hypot(L[k] + dx * t - x, L[k + 1] + dz * t - z)); } } return m; };
   const onRoad = (x, z, r0 = 4.5) => roadGap(x, z) < r0;
 
+  // a path: a strip on the ground that thins out into the grass at both edges, up to the barrier's line, not over the side roads, the car parks, the ruins or the
+  // bobsleigh track; steps: the same strip with a riser every ~0.9 m where it climbs
+  const LAID = { Z: [0.43, 0.36, 0.26], M: [0.56, 0.54, 0.48], A: [0.37, 0.37, 0.36], B: [0.58, 0.58, 0.55], S: [0.5, 0.48, 0.43] };
+  function path(scen, [id, what, w, L], R, st) {
+    const PT = []; let len = 0; for (let k = 0; k + 3 < L.length; k += 2) len += Math.hypot(L[k + 2] - L[k], L[k + 3] - L[k + 1]);
+    const step = what === 'S' ? Math.min(0.9, len / 6) : 2.4;
+    for (let k = 0; k + 3 < L.length; k += 2) { const dx = L[k + 2] - L[k], dz = L[k + 3] - L[k + 1], l = Math.hypot(dx, dz), n = Math.max(1, Math.round(l / step)); for (let q = 0; q < n; q++) PT.push([L[k] + dx * q / n, L[k + 1] + dz * q / n]); }
+    PT.push(L.slice(-2));
+    const M = PT.length - 1, P = PT.map((p, k) => k && k < M ? [0, 1].map(j => (PT[k - 1][j] + 2 * p[j] + PT[k + 1][j]) / 4) : p);   // (its corners rounded)
+    const soft = what === 'Z' || what === 'M' ? 0.55 : 0.18, O = [-w - soft, -w * 0.6, w * 0.6, w + soft], c0 = LAID[what], SEG = []; let prev = null, any = 0;
+    P.forEach(([x, z], k) => {
+      const a = P[Math.max(0, k - 1)], b = P[Math.min(M, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, t = 0.9 + R() * 0.2, j = (R() - 0.5) * 0.3 * (soft > 0.3 ? 1 : 0.3), q = near(x, z);
+      if (q.d < q.bar + w + soft + 0.3 || q.d > FAR || roadGap(x, z) < 2.6 + w || BLOCK.some(H => inside(H, x, z)) || onBob(x, z, w + 0.5)) { prev = null; return; }
+      const row = O.map((o, e) => { const X = x + nx * (o + j), Z = z + nz * (o + j); return [X, caGround(X, Z) + (e % 3 ? 0.07 : 0.015), Z]; }), C = row.map((v, e) => { const g = API.plGCol(v[0], v[2]); return e % 3 ? c0.map((h, i) => h * t * (what === 'Z' ? 0.8 : 0.9) + g[i] * (what === 'Z' ? 0.2 : 0.1)) : what === 'Z' || what === 'M' ? g.slice() : c0.map((h, i) => (h * 0.55 + g[i]) * 0.5); });
+      if (prev) {
+        const g = scen.get(x, z), A = prev.row, K = prev.C;
+        for (let e = 0; e < 3; e++) for (const t of [[[A, K, e], [A, K, e + 1], [row, C, e + 1]], [[A, K, e], [row, C, e + 1], [row, C, e]]]) SEG.push([g, t]);
+        if (what === 'S') box(g, x, caGround(x, z) - 0.2, z, 0.16, 0.34, w * 2, Math.atan2(-nx, nz), vary(CONC, R, 0.08), CONC_T, true);
+        st.potM += Math.hypot(x - prev.x, z - prev.z); any = 1;
+      }
+      st.places.push([x, z, w + soft]); prev = { row, C, x, z };
+    });
+    // (one normal a point, of all the triangles that meet there: the points of a strip are shared, four a piece instead of eighteen once welded)
+    const NN = new Map();
+    for (const [, t] of SEG) { const [a, b, c] = t.map(([w3, , e]) => w3[e]), ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2], m = uz * vx - ux * vz < 0 ? -1 : 1;
+      if (m < 0) t.reverse();
+      for (const [w3, , e] of t) { const p = w3[e]; let n = NN.get(p); if (!n) NN.set(p, n = [0, 0, 0]); n[0] += m * (uy * vz - uz * vy); n[1] += m * (uz * vx - ux * vz); n[2] += m * (ux * vy - uy * vx); } }
+    for (const n of NN.values()) { const l = Math.hypot(...n) || 1; for (let j = 0; j < 3; j++) n[j] /= l; }
+    for (const [g, t] of SEG) g.triN(...t.map(([w3, , e]) => w3[e]), ...t.map(([w3, , e]) => NN.get(w3[e])), ...t.map(([, K, e]) => K[e]));
+    st.potN += any; if (!any) st.brez.push(id);
+  }
+  const BLOCK = [LOT2, LOTS[0][0], ...HOUSES, ...RUINS];
+  const onBob = (x, z, r) => [...RUNS, ...RAVNI].some(run => run.some(p => Math.hypot(p.x - x, p.z - z) < p.w + r));
+
+  // the footbridge over the bobsleigh track: a concrete deck on a wall at each end, steps down to the ground on both sides, a steel railing
+  function most(scen, R, st) {
+    const [ax, az, bx, bz, cx, cz, dx, dz] = MOST, l = Math.hypot(cx - bx, cz - bz), tx = (cx - bx) / l, tz = (cz - bz) / l, nx = -tz, nz = tx, hd = Math.atan2(tz, tx), g = scen.get(bx, bz), y = Math.max(caGround(bx, bz), caGround(cx, cz), caGround((bx + cx) / 2, (bz + cz) / 2)) + MOST_H;
+    const q4 = [[ax, az], [bx, bz], [cx, cz], [dx, dz]]; if (q4.some(([x, z]) => { const q = near(x, z); return q.d < q.bar + 2.2; })) return;
+    box(g, (bx + cx) / 2, y - 0.28, (bz + cz) / 2, l, 0.28, MOST_W * 2, hd, CONC, CONC_T);
+    for (const [ex, ez, fx, fz, s] of [[bx, bz, ax, az, -1], [cx, cz, dx, dz, 1]]) {
+      const run = Math.hypot(fx - ex, fz - ez), yb = caGround(fx, fz), gy = caGround(ex, ez); box(g, ex - tx * s * 0.2, gy - 0.5, ez - tz * s * 0.2, 0.4, y - 0.28 - gy + 0.5, MOST_W * 2, hd, vary(CONC, R, 0.05), null, true);
+      const n = MOST_N, d = Math.max(run, (y - yb) * 1.25) / n;   // (no steeper than ~39 degrees: on lower ground the flight reaches a little further out than mapped)
+      for (let k = 0; k < n; k++) { const x = ex + tx * s * d * (k + 0.5), z = ez + tz * s * d * (k + 0.5), h = y - (y - yb) * (k + 1) / (n + 1), b = caGround(x, z) - 0.4; if (h > b) box(g, x, b, z, d + 0.01, h - b, MOST_W * 2, hd, k % 2 ? CONC : CONC.map(v => v * 0.95), CONC_T, true); }
+      st.places.push([ex, ez, MOST_W], [ex + tx * s * d * n, ez + tz * s * d * n, MOST_W]);
+      for (const o of [-1, 1]) { const u = o * (MOST_W - 0.08), T0 = [ex + nx * u, y + 0.95, ez + nz * u], T1 = [ex + tx * s * d * n + nx * u, yb + 0.95, ez + tz * s * d * n + nz * u];   // (the flight's handrail)
+        for (const e of [-3, 3]) g.quadO(T0, T1, [T1[0], T1[1] + 0.07, T1[2]], [T0[0], T0[1] + 0.07, T0[2]], RAIL, [(T0[0] + T1[0]) / 2 + nx * e, (T0[1] + T1[1]) / 2, (T0[2] + T1[2]) / 2 + nz * e]);
+        box(g, T1[0], yb - 0.3, T1[2], 0.07, 1.3, 0.07, hd, RAIL, null, true); }
+    }
+    for (const o of [-1, 1]) { const u = o * (MOST_W - 0.08), mx = (bx + cx) / 2 + nx * u, mz = (bz + cz) / 2 + nz * u;
+      for (const h of [0.5, 0.95]) box(g, mx, y + h, mz, l, 0.07, 0.06, hd, RAIL);
+      for (let k = 0; k <= 5; k++) box(g, bx + tx * l * k / 5 + nx * u, y, bz + tz * l * k / 5 + nz * u, 0.07, 0.95, 0.07, hd, RAIL, null, true); }
+    st.most = 1;
+  }
+  const RAIL = [0.46, 0.48, 0.49];
+
   const OBJ = {
     // (g, x, y the ground, z, hd the road's heading, sx, sz the way to the road)
     post(g, x, y, z, hd, R) { box(g, x, y - 0.3, z, 0.1, 2.9, 0.1, hd, WOOD, WOOD_T, true); for (const [h, a] of [[2.25, 0.4], [1.95, -0.7]]) box(g, x + Math.cos(hd + a) * 0.36, y + h, z + Math.sin(hd + a) * 0.36, 0.72, 0.2, 0.04, hd + a, PANEL); },
@@ -277,15 +417,18 @@
 
   LK.extra = function (o) {
     if (extra0) extra0(o);
+    MATV = o.matV; POTG = null;
     if (LK.obcestje === false) return;
-    const { scen, out } = o, R = rng(LK.seed + 71), st = { bobM: 0, runs: RUNS.length, houses: 0, lots: 0, cars: 0, items: 0, scree: 0, lot2: 0, brvM: 0, fence: 0, places: [] };
+    const { scen, out } = o, R = rng(LK.seed + 71), st = { bobM: 0, runs: RUNS.length, houses: 0, ruins: 0, lots: 0, cars: 0, items: 0, scree: 0, lot2: 0, brvM: 0, fence: 0, places: [] };
     for (const run of RUNS) { trough(scen, run, R); for (let k = 1; k < run.length; k++) st.bobM += Math.hypot(run[k].x - run[k - 1].x, run[k].z - run[k - 1].z); for (const p of run) st.places.push([p.x, p.z, p.w]); }
     st.bobM = Math.round(st.bobM);
     { const R2 = rng(LK.seed + 73); for (const run of RAVNI) { trough(scen, run, R2); for (const p of run) st.places.push([p.x, p.z, p.w]); } }
-    // the start houses: bare broken walls of concrete along their outlines, no roof
-    for (const H of HOUSES) { for (let k = 0; k + 3 < H.length; k += 2) { const dx = H[k + 2] - H[k], dz = H[k + 3] - H[k + 1], l = Math.hypot(dx, dz), n = Math.max(1, Math.round(l / 1.8)), hd = Math.atan2(dz, dx);
-      for (let q = 0; q < n; q++) { if (n > 2 && R() < 0.15) continue; const x = H[k] + dx * (q + 0.5) / n, z = H[k + 1] + dz * (q + 0.5) / n, y = caGround(x, z);
-        box(scen.get(x, z), x, y - 0.5, z, l / n + 0.02, 2.2 + R() * 1.2, 0.28, hd, vary(R() < 0.3 ? MOSS : CONC, R, 0.05), CONC_T, true); st.places.push([x, z, 1]); } } st.houses++; }
+    // the two start houses (OpenStreetMap: building=ruins, abandoned): ruins of concrete, as the houses at the road (the draws of chance of the boxes they
+    // were kept: the parked cars stay)
+    for (const H of HOUSES) { for (let k = 0; k + 3 < H.length; k += 2) { const dx = H[k + 2] - H[k], dz = H[k + 3] - H[k + 1], n = Math.max(1, Math.round(Math.hypot(dx, dz) / 1.8));
+      for (let q = 0; q < n; q++) { if (n > 2 && R() < 0.15) continue; R(); vary(R() < 0.3 ? MOSS : CONC, R, 0.05); st.places.push([H[k] + dx * (q + 0.5) / n, H[k + 1] + dz * (q + 0.5) / n, 1]); } }
+      ruin(scen, H, { places: [], ruins: 0 }, CONC); st.houses++; }
+    if (LK.gozd !== false) for (const H of RUINS) ruin(scen, H, st);
     for (const [L, cars] of LOTS) {
       if (lot(scen, L)) st.lots++;
       const [x0, z0, x1, z1] = bounds(L), put = [];
@@ -313,7 +456,60 @@
     if (LK.lot2 !== false) st.lot2 = lot(scen, LOT2);
     if (BRVP) brv(scen, BRVP, st);
     if (LK.fence !== false) fence(o, st);
+    // the paths, the steps, the footbridge over the bobsleigh track and the second scree (the third round), with draws of chance of their own, in meshes of
+    // their own that the animals' and the people's tests of a free place leave out (userData.rob, userData.lj): the trees, the animals and the things stay where they were
+    // (once those stand, fold() below puts them into the scenery's own meshes: no draw call of their own)
+    if (LK.poti !== false) { const sc = new API.Chunks(250), Q = rng(LK.seed + 76), P = { potM: 0, potN: 0, brez: [], places: st.places };
+      for (const p of POTI) path(sc, p, Q, P);
+      most(sc, Q, st); lot(sc, SCREE2, STONE); st.potM = Math.round(P.potM); st.potN = P.potN; st.potBrez = P.brez;
+      const [x0, z0, x1, z1] = bounds(SCREE2); for (let t = 0, n = 0; t < 300 && n < 40; t++) { const x = x0 + Q() * (x1 - x0), z = z0 + Q() * (z1 - z0), r = 0.15 + Q() * Q() * 0.55; if (!inside(SCREE2, x, z)) continue; ico(sc.get(x, z), x, caGround(x, z) + r * 0.2, z, r, 0.7, vary([0.64, 0.63, 0.59], Q, 0.12), Q, 0.35); n++; }
+      const grp = new THREE.Group(); sc.addTo(grp, o.matV, true, true); for (const m of grp.children) m.userData.rob = m.userData.lj = true; o.root.add(grp); POTG = grp; }
     out.trebevicOb = st;   // (what was built and where: the tests)
     RUNS = []; BRVP = null;
+  };
+
+  /* ---- the finished world made lighter, the picture the same: once the animals and the people stand (World.build done), the paths' triangles go into the
+     nearest meshes of the scenery (the same material and shadows), and in every one of those the vertices that are the same in place, normal and
+     colour are kept once, with an index. The geometries are changed in place: no new objects, so a seeded race draws the same numbers. ---- */
+  const AT = ['position', 'normal', 'color'];
+  const plain = (m) => m.isMesh && !m.isInstancedMesh && m.material === MATV && !m.geometry.index && !m.geometry.groups.length && Object.keys(m.geometry.attributes).join() === AT.join() && AT.every(n => m.geometry.attributes[n].itemSize === 3);
+  function weld(g, more) {   // more: the triangles put in, [geometry, first vertex]
+    const n0 = g.attributes.position.count, n = n0 + more.length * 3, V = new Float32Array(n * 9), I = new Int32Array(V.buffer);
+    AT.forEach((name, k) => { const a = g.attributes[name].array; for (let i = 0; i < n0; i++) for (let j = 0; j < 3; j++) V[i * 9 + k * 3 + j] = a[i * 3 + j];
+      more.forEach(([h, t], q) => { const b = h.attributes[name].array; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) V[(n0 + q * 3 + i) * 9 + k * 3 + j] = b[(t + i) * 3 + j]; }); });
+    let size = 1024; while (size < n * 2) size *= 2;
+    const tab = new Int32Array(size).fill(-1), ix = new Uint32Array(n); let used = 0;   // (used: the vertices kept, moved to the front of V)
+    for (let i = 0; i < n; i++) {
+      let h = 0; for (let j = 0; j < 9; j++) h = Math.imul(h ^ I[i * 9 + j], 0x9e3779b1) ^ (h >>> 15);
+      h = (h ^ (h >>> 16)) & (size - 1);
+      for (;; h = (h + 1) & (size - 1)) {
+        const u = tab[h]; if (u < 0) { tab[h] = used; if (used !== i) I.copyWithin(used * 9, i * 9, i * 9 + 9); ix[i] = used++; break; }
+        let j = 0; while (j < 9 && I[u * 9 + j] === I[i * 9 + j]) j++;
+        if (j === 9) { ix[i] = u; break; }
+      }
+    }
+    AT.forEach((name, k) => { const a = new Float32Array(used * 3); for (let i = 0; i < used; i++) for (let j = 0; j < 3; j++) a[i * 3 + j] = V[i * 9 + k * 3 + j]; g.setAttribute(name, new THREE.BufferAttribute(a, 3)); });
+    g.setIndex(new THREE.BufferAttribute(used > 65535 ? ix : new Uint16Array(ix), 1));
+    if (g.boundingBox) g.computeBoundingBox();
+    g.computeBoundingSphere();
+  }
+  function fold(root) {
+    const M = [], grp = POTG && POTG.parent === root ? POTG : null;
+    root.traverse(m => { if (plain(m) && m.parent !== grp && m.castShadow && m.receiveShadow && m.visible && !Object.keys(m.userData).length && m.matrix.equals(ONE)) M.push(m); });
+    if (!M.length) return;
+    const more = new Map(M.map(m => [m, []])), S = M.map(m => { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); return m.geometry.boundingSphere; });
+    if (grp) { for (const c of grp.children) { const P = c.geometry.attributes.position;
+        for (let t = 0; t < P.count; t += 3) { const x = (P.getX(t) + P.getX(t + 1) + P.getX(t + 2)) / 3, y = (P.getY(t) + P.getY(t + 1) + P.getY(t + 2)) / 3, z = (P.getZ(t) + P.getZ(t + 1) + P.getZ(t + 2)) / 3; let b = 0, bd = Infinity;
+          for (let k = 0; k < S.length; k++) { const q = S[k], d = Math.hypot(x - q.center.x, y - q.center.y, z - q.center.z) - q.radius; if (d < bd) { bd = d; b = k; } }   // (the deepest inside its sphere: the mesh hardly grows)
+          more.get(M[b]).push([c.geometry, t]); } }
+      root.remove(grp); }
+    for (const m of M) weld(m.geometry, more.get(m));
+    if (grp) for (const c of grp.children) c.geometry.dispose();
+  }
+  const ONE = new THREE.Matrix4(), build0 = World.build;
+  if (build0) World.build = function (scene, track) {
+    const w = build0.apply(this, arguments);
+    if (MATV && w && w.root && track && track.def && track.def.id === 'trebevic') fold(w.root);
+    MATV = POTG = null; return w;
   };
 })();
