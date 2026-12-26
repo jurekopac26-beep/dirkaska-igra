@@ -19,6 +19,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.13, coast: -0.077, thr: -0.015, liftP: 0, pwr: 0.03, out: 0.9, turn: 1.05, w: 1 },   // (the AWD layer, the LEV R's: steady; it straightens a little quicker out of a corner)
     stats: { power: 8, grip: 9, weight: 7, drift: 4 },
     price: 1000000, pk: 'open', field: ['gams'],
+    // (its panes, core.js PANE, #2098 K133: the windscreen, the rear window on the tailgate, each door's glass and the long side window behind it; a big knock breaks the one nearest to it, all of them broken before the car is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.18, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.89, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.1, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: 0.1, lz: 1, k: 'DR' },
+      { id: 'QL', g: 2, lx: -0.41, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: -0.41, lz: 1, k: 'QR' }],
     snd: { kind: 'i4', hz: 1.2, turbo: 1, loud: 1.15 },
     expect: { t100: [2.3, 2.62], vmax: [232, 250], latG: [2.35, 2.45], d100: [21.9, 23.9] },   // (measured: 2.41 s, 242 km/h, 2.40 g, 22.9 m)
     partNames: { scoop: 'roof scoop', flapL: 'left mudflap', flapR: 'right mudflap', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',

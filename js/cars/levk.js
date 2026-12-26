@@ -14,6 +14,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.15, coast: -0.09, thr: -0.03, liftP: 0, pwr: 0, out: 1.05, turn: 0.98, w: 1 },   // (the FF layer: a little softer than the LEV S)
     stats: { power: 6, grip: 7, weight: 8, drift: 4 },
     price: 24000, pk: 'ta1', field: ['levk'],
+    // (its one pane (the windscreen; the roof folded, the door windows down: no other glass on it); core.js PANE: a big knock breaks the one
+    // nearest to it, all of them broken before the vehicle is wrecked; where each is: measured on its body, #2098 K135)
+    sipe: [{ id: 'W', g: 0, lx: 0.35, lz: 0, k: 'W' }],
     snd: { kind: 'i4', hz: 1.05, turbo: 0, loud: 0.95 },
     expect: { t100: [3.04, 3.57], vmax: [210, 224], latG: [2.25, 2.35], d100: [22.7, 25.1] },
     partNames: { headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp', plate: 'number plate',

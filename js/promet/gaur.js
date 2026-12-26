@@ -19,6 +19,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
     csp: { bx: 0.14, coast: -0.044, thr: 0, liftP: 0.15, pwr: 0.1, out: 1.4, turn: 0.95, w: 1, tv: 1.15 },   // (the FR layer, BANTENG's)
     stats: { power: 3, grip: 4, weight: 3, drift: 3 },
     price: 0, pk: 'ta1',
+    sipe: [{ id: 'W', g: 0, lx: 0.36, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.96, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.17, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: 0.17, lz: 1, k: 'DR' }, { id: 'QL', g: 2, lx: -0.46, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: -0.46, lz: 1, k: 'QR' }],   // (šipe, core.js PANE, predloga P6: vetrobran, zadnje steklo, stekli v vratih, okni za vrati)
     snd: { kind: 'diesel', hz: 0.95, turbo: 0.6, loud: 0.9 },
     partNames: { headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',
       plate: 'number plate', grille: 'front grille', plateF: 'front number plate', wiperFront: 'windscreen wiper', wiperRear: 'rear wiper' },

@@ -23,6 +23,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.14, coast: -0.044, thr: 0, liftP: 0.16, pwr: 0.07, out: 1.1, turn: 1.2, w: 0.98, tv: 0.74 },   // (the MR layer: quick turn-in, lift rotation; its own liftP, pwr, out, turn, w, tv)
     stats: { power: 10, grip: 10, weight: 7, drift: 6 },
     price: 550000, pk: 'ppo', field: ['orel', 'tiger'],
+    // (its six panes (core.js PANE): the canopy's windscreen, the small upright rear window, each door's window and the quarter light behind it; a big knock breaks the one nearest to it, all of them broken before the car is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.35, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.35, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.05, lz: -0.75, k: 'DL' }, { id: 'DR', g: 3, lx: 0.05, lz: 0.75, k: 'DR' },
+      { id: 'QL', g: 2, lx: -0.2, lz: -0.75, k: 'QL' }, { id: 'QR', g: 3, lx: -0.2, lz: 0.75, k: 'QR' }],
     snd: { kind: 'v10', hz: 1.2, loud: 1.3 },
     expect: { t100: [2.7, 3.12], vmax: [258, 272], latG: [2.42, 2.53], d100: [19, 21.1] },   // (measured 2.91 / 265 / 2.47 / 20.0; the TIGER GT 2.92 / 256 / 2.61 / 21.1)
     partNames: { trunk: 'engine cover', splitter: 'front splitter', diffuser: 'diffuser', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',

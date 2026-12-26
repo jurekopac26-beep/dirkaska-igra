@@ -16,6 +16,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.12, coast: -0.08, thr: -0.015, liftP: 0, pwr: 0.03, out: 0.95, turn: 1.08, w: 0.98 },   // (the AWD layer: steady, straightens quickly; its own turn)
     stats: { power: 10, grip: 9, weight: 5, drift: 4 },
     price: 110000, pk: 'open', field: ['modras'],
+    // (its panes, core.js PANE, #2098 K133: the windscreen, the rear glass (the window and the glazed strips of the engine cover: one pane), each door's glass and the quarter window behind it; a big knock breaks the one nearest to it, all of them broken before the car is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.17, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.51, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.11, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: 0.11, lz: 1, k: 'DR' },
+      { id: 'QL', g: 2, lx: -0.23, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: -0.23, lz: 1, k: 'QR' }],
     snd: { kind: 'v10', hz: 1.1, loud: 1.1 },
     expect: { t100: [2.19, 2.57], vmax: [268, 284], latG: [2.35, 2.45], d100: [21, 23.2] },
     partNames: { headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamps', tailR: 'right tail lamps', wiperFront: 'windscreen wiper' },

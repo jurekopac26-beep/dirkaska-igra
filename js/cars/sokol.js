@@ -16,6 +16,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.14, coast: -0.044, thr: 0, liftP: 0.15, pwr: 0.1, out: 1.3, turn: 1, w: 1 },   // (the FR layer: lift-off and power rotation)
     stats: { power: 7, grip: 7, weight: 7, drift: 8 },
     price: 35000, pk: 'ta1', field: null,
+    // (its six panes (core.js PANE): the windscreen, the glass hatch, each door's window and the quarter light behind it; a big knock breaks the one nearest to it, all of them broken before the car is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.15, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.6, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: -0.1, lz: -0.85, k: 'DL' }, { id: 'DR', g: 3, lx: -0.1, lz: 0.85, k: 'DR' },
+      { id: 'QL', g: 2, lx: -0.45, lz: -0.85, k: 'QL' }, { id: 'QR', g: 3, lx: -0.45, lz: 0.85, k: 'QR' }],
     snd: { kind: 'rotary', hz: 1, turbo: 0.7, loud: 1 },
     expect: { t100: [3.27, 3.84], vmax: [231, 245], latG: [2.23, 2.33], d100: [22.9, 25.3] },
     partNames: { wing: 'ducktail', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamps', tailR: 'right tail lamps', plate: 'number plate',

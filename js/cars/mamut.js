@@ -14,6 +14,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.12, coast: -0.08, thr: -0.015, liftP: 0, pwr: 0.06, out: 1.2, turn: 0.75, w: 0.9, tv: 1.3 },
     stats: { power: 10, grip: 2, weight: 1, drift: 10 },
     price: 260000, pk: 'open', field: ['mamut'], fieldN: 7, fill: ['blisk', 'kolibri'],   // (as GOLJAT's: 7 of its own through the field)
+    // (its panes, core.js PANE, #2098 K133: the cab's windscreen high over the wheels, the tailgate's window, each door's glass and the long side window behind it; a big knock breaks the one nearest to it, all of them broken before the car is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.27, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -1, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.02, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: 0.02, lz: 1, k: 'DR' },
+      { id: 'QL', g: 2, lx: -0.54, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: -0.54, lz: 1, k: 'QR' }],
     expect: { t100: [4.4, 4.9], vmax: [151, 161], latG: [1.89, 1.99], d100: [28.5, 31.5] },   // (measured 4.64 / 156 / 1.94 / 30.0)
     snd: { kind: 'v8s', hz: 0.78, loud: 1.4 },
     partNames: { tailgate: 'rear hatch', headL: 'left head lamps', headR: 'right head lamps', tailL: 'left tail lamp', tailR: 'right tail lamp' },

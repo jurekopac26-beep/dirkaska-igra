@@ -16,6 +16,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.14, coast: -0.044, thr: 0, liftP: 0.15, pwr: 0.1, out: 1.35, turn: 0.96, w: 1, tv: 1.08 },   // (the FR layer: lift-off and power rotation; its own out, tv, turn)
     stats: { power: 5, grip: 4, weight: 7, drift: 10 },
     price: 40000, pk: 'ta1', field: ['jastreb'],
+    // (its six panes (core.js PANE): the windscreen, the fastback's glass in the tailgate, each door's window and the quarter light behind it; a big knock breaks the one nearest to it, all of them broken before the car is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.05, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.5, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: -0.15, lz: -0.8, k: 'DL' }, { id: 'DR', g: 3, lx: -0.15, lz: 0.8, k: 'DR' },
+      { id: 'QL', g: 2, lx: -0.4, lz: -0.8, k: 'QL' }, { id: 'QR', g: 3, lx: -0.4, lz: 0.8, k: 'QR' }],
     snd: { kind: 'i6', hz: 0.95, loud: 1 },
     expect: { t100: [3.32, 3.9], vmax: [202, 214], latG: [2.04, 2.14], d100: [25, 27.6] },
     partNames: { headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp', plate: 'number plate', wiperFront: 'windscreen wipers' },

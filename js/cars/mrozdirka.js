@@ -17,6 +17,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.14, coast: -0.04, thr: 0.02, liftP: 0.08, pwr: 0.12, out: 1.2, turn: 0.9, w: 0.95, tv: 1.3 },
     stats: { power: 10, grip: 8, weight: 1, drift: 9 },
     price: 88000, pk: 'open', field: ['mrozdirka'], fieldN: 9, fill: ['pescenjak'],   // (a bigger race: 9 of its own, the rest a shorter off-roader, as TUR's: 99 long pickups do not fit an open road's finish, tests/rivals-n.test.js)
+    // (its six panes (the windscreen, the window in the cab's back wall, each side's front door window and the cab's side glass behind it); core.js PANE: a big knock breaks the one
+    // nearest to it, all of them broken before the vehicle is wrecked; where each is: measured on its body, #2098 K135)
+    sipe: [{ id: 'W', g: 0, lx: 0.43, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.26, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.23, lz: -0.92, k: 'DL' }, { id: 'DR', g: 3, lx: 0.23, lz: 0.92, k: 'DR' }, { id: 'QL', g: 2, lx: -0.09, lz: -0.91, k: 'QL' }, { id: 'QR', g: 3, lx: -0.09, lz: 0.91, k: 'QR' }],
     snd: { kind: 'ev', hz: 0.75, loud: 1.0 },
     expect: { t100: [3.05, 3.45], vmax: [189, 203], latG: [2.25, 2.35], d100: [25.0, 26] },   // (measured 3.25 / 196 / 2.30 / 25.9)
     partNames: { tailgate: 'tailgate', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp' },

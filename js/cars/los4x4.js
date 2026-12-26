@@ -16,6 +16,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.15, coast: -0.045, thr: 0.02, liftP: 0.1, pwr: 0.13, out: 1.3, turn: 0.9, w: 0.95, tv: 1.5 },
     stats: { power: 10, grip: 5, weight: 1, drift: 10 },
     price: 58000, pk: 'open', field: ['los4x4'], fieldN: 5, fill: ['medved'],   // (a bigger race: 5 of its own through the field, the rest the MEDVED of its pace: 12 of its own crash into each other too much)
+    // (its panes, core.js PANE, #2098 K133: the windscreen, the tailgate's window, each side's door glass (the front and the rear door's: one pane, one picture) and the long side window of the load bay; a big knock breaks the one nearest to it, all of them broken before the car is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.28, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -1, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: -0.06, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: -0.06, lz: 1, k: 'DR' },
+      { id: 'QL', g: 2, lx: -0.73, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: -0.73, lz: 1, k: 'QR' }],
     expect: { t100: [2.8, 3.15], vmax: [180, 194], latG: [2.04, 2.14], d100: [23.5, 25.5] },   // (measured 2.96 / 187 / 2.09 / 24.5)
     snd: { kind: 'v8', hz: 0.8, loud: 1.25 },
     partNames: { tailgate: 'tailgate', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp' },

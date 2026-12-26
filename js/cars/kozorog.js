@@ -16,6 +16,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.15, coast: -0.095, thr: -0.03, liftP: 0, pwr: 0, out: 1, turn: 1.1, w: 1, tv: 0.85 },   // (the FF layer: pivots on the brakes, the throttle pulls it straight; its own turn, w, tv)
     stats: { power: 7, grip: 10, weight: 7, drift: 3 },
     price: 55000, pk: 'ppo', field: ['kozorog'],
+    sipe: [{ id: 'W', g: 0, lx: 0.19, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.57, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.05, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: 0.05, lz: 1, k: 'DR' }, { id: 'QL', g: 2, lx: -0.26, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: -0.26, lz: 1, k: 'QR' }],   // (šipe, core.js PANE, predloga P6: vetrobran, zadnje steklo, stekli v vratih, okni za vrati)
     snd: { kind: 'i4', hz: 1.2, turbo: 0.8, loud: 1.1 },
     expect: { t100: [2.61, 3.06], vmax: [225, 239], latG: [2.45, 2.55], d100: [20.9, 23.1] },
     partNames: { door2L: 'rear left door', door2R: 'rear right door', splitter: 'front splitter', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp', wiperFront: 'windscreen wiper' },

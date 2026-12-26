@@ -51,7 +51,7 @@ const ALL = C.MODELS.map(m => m.id), MOD = (id) => C.MODELS.find(m => m.id === i
   const side = (a, b) => Math.hypot(p[a * 3] - p[b * 3], p[a * 3 + 2] - p[b * 3 + 2]), L = p.length === 9 ? [side(0, 1), side(1, 2), side(2, 0)] : [];
   check('a piece of glass or paint on the road: every side 10-25 cm', at > 0 && L.length === 3 && L.every(q => q > 0.1 && q < 0.25), L.map(q => q.toFixed(3)).join(', '));
   const num = [...J.matchAll(/(?<!function )\bxShards\((.+?), wx \+/g)].map(q => q[1]).sort();
-  check('how many: a lamp 12, a pane 6 + 30 df, a mirror 3 + 8 df, the paint 4 + 40 of the blow, a bus\'s windscreen 30 and its side window 15 (xGlassFall: n); no black plastic', num.join(' | ') === ['12', 'Math.round(3 + 8 * df)', 'Math.round(4 + d.amt * 40)', 'Math.round(6 + 30 * df)', 'n'].join(' | ') && [...J.matchAll(/(?<!function )\bxGlassFall\(([^,]+),/g)].map(q => q[1]).join('|') === 'sd ? 30 : 15', num.join(' | '));
+  check('how many: a lamp 12, a pane 6 + 30 df, a mirror 3 + 8 df, the paint 4 + 40 of the blow, a bus\'s windscreen and tail window 15 at each of three places, the cab\'s side window 30, a passengers\' window 20 (xGlassFall: n); no black plastic', num.join(' | ') === ['12', 'Math.round(3 + 8 * df)', 'Math.round(4 + d.amt * 40)', 'Math.round(6 + 30 * df)', 'n'].join(' | ') && [...J.matchAll(/(?<!function )\bxGlassFall\(([^,]+),/g)].map(q => q[1]).join('|') === 'e ? 15 : k < RD_WR ? 30 : 20', num.join(' | '));
 }
 
 console.log(`\n${n - bad}/${n} checks passed`);

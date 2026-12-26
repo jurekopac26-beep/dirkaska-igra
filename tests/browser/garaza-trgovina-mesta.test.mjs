@@ -44,13 +44,16 @@ try {
   T.check('the wheel nuts by the rims\' menu\'s link: bought, paid for and on the car', C.link && C.m === 'matice' && C.paid === C.price && C.price > 0 && !!C.part, JSON.stringify(C));
 
   // 3. the KOLIBRI (all the places): each link opens the element's menu, whole on the phone
+  // (still(): the menu slides in for 0.22 s; a click on a button that still moves is tried again, and at the fourth try Playwright scrolls
+  //  #g-app to it by itself (9 px across, 30 px down) and leaves it so: every menu after it 9 px over the window's edge. So at rest first)
+  const still = () => page.waitForFunction(() => document.querySelector('#g-menu').getAnimations().length === 0, null, { timeout: 20000 });
   await page.evaluate(() => { __garage.pickCar('kolibri'); __garage.advance(3); __garage.closeMenu(); });
   const B = [];
   for (const [h, e] of await page.evaluate(() => Object.keys(GarageShop.EL).flatMap(h => __garage.relOf(h).map(e => [h, e])))) {
     await page.evaluate((h) => { __garage.closeMenu(); __garage.openMenu({ el: h, key: null, car: true }); }, h);
     const b = page.locator(`#g-menu button[data-mact="el:${e}"]`);
     if (!await b.count()) { B.push({ e, link: false }); continue; }
-    await b.click();
+    await still(); await b.click();
     B.push(await page.evaluate((e) => { const m = __garage.menu, tl = [...document.querySelectorAll('#g-menu .g-tl')], q = document.querySelector('#g-menu').getBoundingClientRect();
       return { e, link: true, el: m && m.el, tiles: tl.length, pics: tl.filter(t => t.querySelector('.pi svg, .pi img')).length, tabs: document.querySelectorAll('#g-menu .g-mt button').length,
         in: tl.every(t => { const r = t.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 0.5 && r.width > 120; }) && q.left === 0 && Math.round(q.right) === innerWidth && document.documentElement.scrollWidth <= innerWidth }; }, e));
@@ -68,7 +71,7 @@ try {
   for (const id in LINK) {
     await page.evaluate((id) => { __garage.closeMenu(); __garage.pickCar(id); __garage.advance(3); __garage.closeMenu(); }, id);
     for (const e of LINK[id].split(' ')) { await page.evaluate(() => { __garage.closeMenu(); __garage.openMenu({ el: 'gume', key: null, car: true }); });
-      const b = page.locator(`#g-menu button[data-mact="el:${e}"]`), n = await b.count();
+      await still(); const b = page.locator(`#g-menu button[data-mact="el:${e}"]`), n = await b.count();
       const inside = n === 1 && await b.evaluate(q => [...q.parentNode.children].every(x => { const r = x.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 0.5 && r.top >= 0; }));
       if (n === 1) await b.click();
       D.push(await page.evaluate(([id, e, n, inside]) => ({ id, e, n, inside, car: __garage.S.car, el: __garage.menu && __garage.menu.el }), [id, e, n, inside])); } }

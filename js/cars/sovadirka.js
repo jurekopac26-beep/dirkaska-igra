@@ -19,6 +19,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.14, coast: -0.044, thr: 0, liftP: 0.16, pwr: 0.12, out: 1.35, turn: 1.04, w: 0.97, tv: 1.05 },   // (the FR layer: lift-off and power rotation)
     stats: { power: 5, grip: 4, weight: 9, drift: 9 },
     price: 40000, pk: 'ppo', field: ['sovadirka'],
+    // (its three panes (the low windscreen and the small side screen at each of its ends; an open car, no door glass, no rear window); core.js PANE: a big knock breaks the one
+    // nearest to it, all of them broken before the vehicle is wrecked; where each is: measured on its body, #2098 K135)
+    sipe: [{ id: 'W', g: 0, lx: 0.1, lz: 0, k: 'W' }, { id: 'QL', g: 2, lx: 0.06, lz: -0.76, k: 'QL' }, { id: 'QR', g: 3, lx: 0.06, lz: 0.76, k: 'QR' }],
     snd: { kind: 'i6', hz: 1.05, loud: 1.15 },
     expect: { t100: [3.58, 3.98], vmax: [217, 233], latG: [2.01, 2.11], d100: [26.7, 28.5] },   // (measured 3.78 / 225 / 2.06 / 27.6)
     partNames: { headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp', fairing: 'headrest fairing', screen: 'aeroscreen' },

@@ -16,6 +16,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.14, coast: -0.044, thr: 0, liftP: 0.14, pwr: 0.07, out: 1.2, turn: 1.05, w: 1.02 },   // (the MR layer: quick turn-in, lift rotation; its own liftP, pwr, turn)
     stats: { power: 10, grip: 10, weight: 7, drift: 6 },
     price: 70000, pk: 'unl', field: ['superkombi'],
+    // (its six panes (the windscreen, the tailgate's window, each side's door window and the side window behind it, the small pane ahead of the door with it); core.js PANE: a big knock breaks the one
+    // nearest to it, all of them broken before the vehicle is wrecked; where each is: measured on its body, #2098 K135)
+    sipe: [{ id: 'W', g: 0, lx: 0.37, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.95, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.18, lz: -0.88, k: 'DL' }, { id: 'DR', g: 3, lx: 0.18, lz: 0.88, k: 'DR' }, { id: 'QL', g: 2, lx: -0.22, lz: -0.87, k: 'QL' }, { id: 'QR', g: 3, lx: -0.22, lz: 0.87, k: 'QR' }],
     snd: { kind: 'v10', hz: 1, loud: 1.2 },
     expect: { t100: [2.97, 3.48], vmax: [259, 275], latG: [2.39, 2.49], d100: [21.6, 23.9] },
     // (where the look has them: the short bonnet ahead of the windscreen, the tailgate at the tail, the wing over the roof's back edge, the

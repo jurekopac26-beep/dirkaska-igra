@@ -20,6 +20,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
     csp: { bx: 0.15, coast: -0.095, thr: -0.03, liftP: 0, pwr: 0, out: 1, turn: 1, w: 1.02 },
     stats: { power: 2, grip: 3, weight: 4, drift: 2 },
     price: 0, pk: 'ta1',
+    sipe: [{ id: 'W', g: 0, lx: 0.41, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.99, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.13, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: 0.13, lz: 1, k: 'DR' }, { id: 'QL', g: 2, lx: -0.53, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: -0.53, lz: 1, k: 'QR' }],   // (šipe, core.js PANE, predloga P6: vetrobran, zadnje steklo, stekli v vratih, okni za vrati)
     snd: { kind: 'diesel', hz: 0.85, turbo: 0.7, loud: 0.95 },
     partNames: { spoiler: 'roof lip', headL: 'left head lamp', headR: 'right head lamp', grille: 'front grille', tailL: 'left tail lamp', tailR: 'right tail lamp',
       plate: 'number plate', wiperFront: 'windscreen wiper', wiperRear: 'rear wiper', aerial: 'aerial' },
@@ -100,7 +101,11 @@ var PROMET_DEFS = PROMET_DEFS || [];
         LD.band([[0.81, 0.07], [0.85, 0.07], [0.85, 0.74], [0.81, 0.74]], B, null, 0.009);
         LD.band([[0.5, 0.86], [1.12, 0.07], [1.12, 1], [0.45, 1]], P, null, 0.01);
         LD.band([[-2.07, 0.6], [0.47, 0.6], [0.47, 1], [-2.07, 1]], P, null, 0.01);   // (the high roof's panel over the windows)
-        for (const x of [-1.62, -1.0]) LD.band([[x - 0.035, 0.07], [x + 0.035, 0.07], [x + 0.035, 0.6], [x - 0.035, 0.6]], B, null, 0.009);   // (the pillars between the windows)
+        // (the passenger part: each window in its own black frame, the pillars between them in paint: they stay when the panes break)
+        for (const [v0, v1] of [[0, 0.05], [0.565, 0.6]]) LD.band([[-2.07, v0], [XQ, v0], [XQ, v1], [-2.07, v1]], B, null, 0.009);
+        for (const [xa, xb] of [[-2.07, -2.03], [-1.68, -1.56], [-1.06, -0.94], [-0.36, XQ]]) LD.band([[xa, 0.05], [xb, 0.05], [xb, 0.565], [xa, 0.565]], B, null, 0.009);
+        for (const [xa, xb] of [[-1.65, -1.59], [-1.03, -0.97], [-0.33, XQ]]) LD.band([[xa, 0], [xb, 0], [xb, 0.6], [xa, 0.6]], P, null, 0.01);
+        LD.band([[XQ - 0.036, 0], [XQ - 0.024, 0], [XQ - 0.024, 0.6], [XQ - 0.036, 0.6]], D, null, 0.011);   // (the sliding door's edge on its pillar)
         for (const x of [XQ - 0.03, XS]) LD.band([[x - 0.006, 0], [x + 0.006, 0], [x + 0.006, 0.95], [x - 0.006, 0.95]], D, null, 0.007);
         LD.band([[XS - 0.006, 0.93], [XQ - 0.024, 0.93], [XQ - 0.024, 0.95], [XS - 0.006, 0.95]], D, null, 0.007);
         LD.band([[-2.06, 0.13], [XS, 0.13], [XS, 0.18], [-2.06, 0.18]], [0.2, 0.2, 0.21], null, 0.008);
@@ -228,7 +233,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
             K.plate([[x0 - 0.25, 0.47, z - 0.18], [x0 - 0.25, 0.47, z + 0.18], [x0 - 0.38, 1.08, z + 0.162], [x0 - 0.38, 1.08, z - 0.162]].map(Q), 0.1, SEAT, IN);
             K.plate([[x0 - 0.37, 1.0, z - 0.11], [x0 - 0.37, 1.0, z + 0.11], [x0 - 0.39, 1.12, z + 0.1], [x0 - 0.39, 1.12, z - 0.1]].map(Q), 0.08, SEAT2, IN);
             K.bar(Q([x0 - 0.33, 1.03, z + sd * 0.17]), Q([x0 + 0.08, 0.5, z - sd * 0.12]), 0.012, [0.32, 0.32, 0.34], inn({ n: 3 })); }
-          for (const x0 of [-0.75, -1.3, -1.85]) { K.box(x0, 0.5, 0, 0.42, 0.12, 1.5, 0, SEAT2, SEAT, true, IN); K.box(x0 - 0.21, 0.62, 0, 0.08, 0.52, 1.5, 0.12, SEAT, SEAT2, true, IN); }   // (three benches, the passengers' rows)
+          for (const x0 of [-0.75, -1.3, -1.75]) { K.box(x0, 0.5, 0, 0.42, 0.12, 1.5, 0, SEAT2, SEAT, true, IN); K.box(x0 - 0.21, 0.62, 0, 0.08, 0.52, 1.5, 0.12, SEAT, SEAT2, true, IN); }   // (three benches, the passengers' rows)
           K.face([[-0.54, 0.34, 0.8], [-0.54, 0.34, -0.8], [-2.08, 0.34, -0.8], [-2.08, 0.34, 0.8]], PL, IN);
           bx(0.18, 0.32, 0, 0.32, 0.1, 0.2, PL2, PL, IN);
           K.cyl(Q([0.2, 0.42, 0]), Q([0.2, 0.46, 0]), 0.05, PL, inn({ n: 5, r2: 0.022 }));

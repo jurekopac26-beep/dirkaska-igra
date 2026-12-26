@@ -325,6 +325,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   VEHICLE_DEFS.push({
     id: 'cisterna', name: 'TITAN CISTERNA', cat: 'tovornjaki', ord: 3, drive: 'FR',
     desc: 'TITAN s cisterno: prikolica se v ovinku lomi, pri zaviranju potiska in je težka.',
+    sipe: [{ id: 'W', g: 0, lx: 0.9, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: 0.22, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.69, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: 0.69, lz: 1, k: 'DR' }],   // (šipe kabine: vetrobransko, zadnje okno kabine, stekli v vratih; cisterna nima stekla)
     phys: { mass: 5300, a: 1.65, b: 2.05, kI: 1.6, kw: 820, redline: 2800, idle: 600, gears: [6, 4.7, 3.7, 2.95, 2.4, 1.95, 1.6, 1.33, 1.13, 1], final: 3.42, rw: 0.55, cDrag: 0.8, len: 5.9, wid: 2.5, steerMax: 0.55,
       tracK: 0.55, brakeK: 0.7, spinK: 0.4, dmgK: 0.6, vLim: 150, sway: 1.4, landV: 13 },
     arc: { amax: 1.0, kv: 1.8, rmin: 9 },   // (1.3 g: what its axles hold with the kingpin's push, tlHoldSet)

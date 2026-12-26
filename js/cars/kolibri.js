@@ -14,6 +14,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.15, coast: -0.095, thr: -0.03, liftP: 0, pwr: 0, out: 1, turn: 1, w: 1.02 },   // (the FF layer: pivots on the brakes, the throttle pulls it straight)
     stats: { power: 1, grip: 5, weight: 10, drift: 5 },
     price: 8000, pk: 'ta1', field: ['kolibri'],
+    // (its six panes, core.js PANE: the windscreen, the rear window on the tailgate, each side's door window and the one behind it; a big
+    // knock breaks the one nearest to it, all of them broken before the car is wrecked)
+    sipe: [{ id: 'W', g: 0, lx: 0.3, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.95, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.05, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: 0.05, lz: 1, k: 'DR' },
+      { id: 'QL', g: 2, lx: -0.55, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: -0.55, lz: 1, k: 'QR' }],
     snd: { kind: 'i3', hz: 1.25, turbo: 0.6, loud: 0.8 },
     expect: { t100: [4.91, 5.76], vmax: [149, 158], latG: [2.1, 2.2], d100: [22.7, 25.1] },
     partNames: { spoiler: 'roof spoiler', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',

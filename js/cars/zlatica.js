@@ -24,6 +24,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.14, coast: -0.08, thr: -0.02, liftP: 0, pwr: 0.03, out: 0.95, turn: 1.1, w: 1 },
     stats: { power: 7, grip: 8, weight: 7, drift: 5 },
     price: 500000, pk: 'open', field: ['zlatica'],
+    sipe: [{ id: 'W', g: 0, lx: 0.32, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.95, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.12, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: 0.12, lz: 1, k: 'DR' }, { id: 'QL', g: 2, lx: -0.44, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: -0.44, lz: 1, k: 'QR' }],   // (šipe, core.js PANE, predloga P6: vetrobran, zadnje steklo, stekli v vratih, okni za vrati)
     snd: { kind: 'i4', hz: 1.05, turbo: 0.86, loud: 1.1 },
     expect: { t100: [2.4, 3.1], vmax: [215, 240], latG: [2.25, 2.45], d100: [21.5, 25] },
     partNames: { headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp', plate: 'number plate',
