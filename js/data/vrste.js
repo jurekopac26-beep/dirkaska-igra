@@ -38,7 +38,6 @@ var VRSTE_DATA = {
     london: { f30v34: 'listavec' },
     luanda: { f28v28: 'tropsko', f86v258: 'baobab' }, mombasa: { f28v28: 'tropsko', f86v258: 'baobab' },
     lusail: { f60v180: null, f132v396: 'datlja', f36v108: 'datlja', f58v58: 'akacija', f26v78: 'akacija', f48v144: null, f20v12: 'grm' },
-    mapileng: { f152v308: 'trst', f56v168: 'trst', f40v120: 'trst' },
     medeu: { f65v42: 'listavec' },
     montreal: { f40v120: null, f118v88: 'listavec', f30v90: 'topol', f50v94: 'listavec' },
     ngorongoro: { f88v64: 'tropsko', f80v80: 'akacija', f142v310: 'kandelaber' },
