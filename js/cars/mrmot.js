@@ -77,7 +77,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     },
     look: {
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the small details at the end of build, the driver, the tyres in 64)
-      budget: { inner: 1400 }, budgetHi: { inner: 1750 },   // (the inner block with its cabin, its engine bay round the boxer and its underbody, each of the faces one can see only: drawn once a door or the bonnet opens or a part is off, and from below on the garage's lift)
+      budget: { inner: 1420 }, budgetHi: { inner: 1770 },   // (20 over every car's 1400 / 1750 for the rear doors' cards, the user's decision 24. 12.; the inner block with its cabin, its engine bay round the boxer and its underbody, each of the faces one can see only: drawn once a door or the bonnet opens or a part is off, and from below on the garage's lift)
       body: {
         //       x       w      yb     ybelt  wt     yt     cr     kind  tuck
         secs: [[-2.17, 0.81, 0.27, 0.84, 0.74, 0.95, 0.01, 'b', 0.1],       // the tail's face (the end cap): the lamps, the plate in the bumper
@@ -450,8 +450,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           // the front doors' flat panels (each leaves with its door): the pocket, the red pull strap
           for (const sd of [-1, 1]) { const z = sd * 0.8, oo = { dir: sd < 0 ? 'z' : '-z', inner: true, host: sd < 0 ? 'doorL' : 'doorR' };
             K.rect(0.3, 0.57, z, 0.94, 0.62, FL, oo); K.rect(0.42, 0.42, z - sd * 0.003, 0.42, 0.2, CF, oo); K.rect(0.02, 0.76, z - sd * 0.003, 0.17, 0.03, BELT, oo); }
-          // the rear doors' bare panels, the bulkhead behind the main hoop, the shelf under the rear glass
-          for (const sd of [-1, 1]) K.rect(-0.51, 0.57, sd * 0.8, 0.6, 0.62, FL, { dir: sd < 0 ? 'z' : '-z', inner: true });
+          // the rear doors' cards (the body's: these doors stay shut): the flat panel, a carbon plate low on it, the red pull strap; the
+          // bulkhead behind the main hoop, the shelf under the rear glass
+          for (const sd of [-1, 1]) { const z = sd * 0.8, oo = { dir: sd < 0 ? 'z' : '-z', inner: true };
+            K.rect(-0.51, 0.57, z, 0.6, 0.62, FL, oo); K.rect(-0.5, 0.42, z - sd * 0.003, 0.4, 0.2, CF, oo); K.rect(-0.36, 0.76, z - sd * 0.003, 0.17, 0.03, BELT, oo); }
           K.rect(-1.3, 0.59, 0, 1.2, 0.68, SH, Object.assign({ dir: 'x' }, IN));
           F([[-1.3, 0.93, -0.76], [-1.3, 0.93, 0.76], [-1.62, 0.93, 0.74], [-1.62, 0.93, -0.74]], SH, UP, IN); }
         const CG = [0.78, 0.79, 0.82], cy = 1.3, xh = -0.75;
