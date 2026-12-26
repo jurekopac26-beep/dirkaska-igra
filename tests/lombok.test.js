@@ -191,6 +191,9 @@ const race = (rain) => {
   const vir = (f) => require('fs').readFileSync(require('path').join(__dirname, '..', 'js', f), 'utf8'), rob = 'rim = [col[0] * 0.9 + 0.05, col[1] * 0.9 + 0.07, col[2] * 0.9 + 0.03]';
   check('soft patches: lbLise knows the rim colour of the shared patches (soil in world-chase-bt6.js and world-realizem-bt3.js)',
     ['world-chase-bt6.js', 'world-realizem-bt3.js'].every(f => vir(f).includes(rob)) && w.includes('c[a] * 0.9 - 0.05') && w.includes('c[a + 1] * 0.9 - 0.07') && w.includes('c[a + 2] * 0.9 - 0.03') && /out\.lise = lbLise\(out\.root\)/.test(w));
+  // (lbKupi finds the shared pass's smooth grass cones by the foot's colour from the tip's: the same shares in both, or the pyramids come back)
+  check('grass: lbKupi knows the shared cones by their colours (tuft in world-realizem-bt3.js)',
+    /0\.62[^\n]{0,60}0\.66[^\n]{0,60}0\.6\b/.test(vir('world-realizem-bt3.js')) && ['c[t] * 0.62', 'c[t + 1] * 0.66', 'c[t + 2] * 0.6)'].every(a => w.includes(a)) && /out\.kupi = lbKupi\(out\.root\)/.test(w));
   const pol = JSON.parse(w.match(/LB_POLJA = (\[\[.*?\]\])/)[1]), PT = new C.Track(def), roL = (s) => PT.gravL[PT.idx(PT.startS + s)];
   check('painted run-offs (LB_POLJA, Sentinel-2): four fields, each on an asphalt run-off left of the track along 90 % or more of its length',
     pol.length === 4 && pol.every(([a, b]) => { let on = 0, m = 0; for (let s = a; s < b; s += 2, m++) if (roL(s)) on++; return on >= 0.9 * m; }), JSON.stringify(pol));

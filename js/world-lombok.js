@@ -422,7 +422,9 @@
           '    gc *= 1.0 + lw * (lC.a - 0.5) * 0.22 * (1.0 - smoothstep(70.0, 160.0, vLbD));',
           '    if (uLbN > 0.0) { float L = dot(gc, vec3(0.3, 0.59, 0.11)); gc = mix(gc, mix(vec3(L), gc, 0.5) * vec3(1.06, 0.95, 0.82), lw * uLbN); } }',
           '  if (pale > siv) { float L = dot(gc, vec3(0.3, 0.59, 0.11)); gc = mix(gc, L * vec3(1.13, 1.0, 0.8), (pale - siv) * 0.9); }',   // (sand and rock: the grass picture's green out of them too)
-          '  if (siv > 0.0) { float L = dot(gc, vec3(0.3, 0.59, 0.11)) * (0.9 + 0.16 * lB.a + 0.1 * lC.r); gc = mix(gc, L * vec3(1.08, 1.0, 0.91), siv * 0.92); }',   // (the bare grey belt and the paved car parks: the grass picture's green taken out, dusty asphalt and gravel)
+          '  if (siv > 0.0) { float L = dot(gc, vec3(0.3, 0.59, 0.11)) * (0.9 + 0.16 * lB.a + 0.1 * lC.r), pr = smoothstep(0.45, 0.75, lB.a * 0.6 + lA.a * 0.25 + lC.a * 0.15);',
+          '    L *= 1.0 + (lB.r - 0.5) * 0.24 * nearM + ((lC.r - 0.5) * 0.3 + (lC.g - 0.3) * 0.34) * nearF;',
+          '    gc = mix(gc, L * mix(vec3(1.08, 1.0, 0.89), vec3(1.13, 1.01, 0.85), pr), siv * 0.92); }',   // (the bare grey belt and the paved car parks: the grass picture's green taken out, dusty asphalt and gravel)
           '  if (dry > 0.0) {',
           '    float bl = lB.a * 0.6 + lA.a * 0.4;',
           '    gc *= mix(1.0, 0.86 + 0.3 * bl, dry);',
@@ -441,7 +443,7 @@
           '  { vec3 lbL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; vec2 lbO = vec2( lbL.x, lbL.z ); float lbOl = length( lbO ); lbO /= max( lbOl, 1e-3 );',
           '    float eM = ( lB.g - texture2D( uLbT, lbUB + vec2( lbO.x * 0.8 - lbO.y * 0.6, lbO.x * 0.6 + lbO.y * 0.8 ) * 0.0045 ).g ) * 1.9 * nearM;',
           '    float eF = ( lC.g - texture2D( uLbT, vLbW * 0.19 + lbO * 0.012 ).g ) * 1.3 * nearF;',
-          '    lbE = ( eM + eF ) * min( lbOl / max( lbL.y, 0.2 ), 2.5 ) * ( dry * ( 1.0 - e ) + e * 0.4 ); }',
+          '    lbE = ( eM + eF ) * min( lbOl / max( lbL.y, 0.2 ), 2.5 ) * ( dry * ( 1.0 - e ) + e * 0.4 + siv * 0.45 ); }',
           '  #endif',
           '  diffuseColor.rgb = gc; }',
         ].join('\n'))
@@ -606,6 +608,9 @@
     for (let k = n0; k < root.children.length; k++) root.children[k].name = 'lombok paint';
     return st;
   }
+  // The circuit's asphalt a neutral, faintly warm grey (Sentinel-2: B:G 0.94 on it, 0.82 on the belt beside it), not the picture's bluish one:
+  // the colour of the shared material, so the dry line in the rain has it too
+  const LB_ASF = [1.09, 1.0, 0.91];
   // The ground texture's grain on a flat colour. 'paint': the painted asphalt with the stones showing through, worn and dusty in blotches;
   // 'lisa' (a patch of bare earth or straw): the vertices' opacity cut by the grain, so a patch frays out into the ground and has no outline
   function lbGrain(m, kind) {
@@ -667,6 +672,20 @@
       const m = new THREE.Mesh(g, mat); m.name = 'lombok lise'; m.userData.rob = m.userData.lj = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); }
     return n;
   }
+  // The shared realism pass's grass out on the plain (js/world-realizem-bt3.js) is smooth five-sided cones, brown pyramids among lbVeg's bladed
+  // clumps: out of the shared meshes (known by that builder's own sum: the foot's colour from the tip's)
+  function lbKupi(root) {
+    let n = 0;
+    root.traverse((m) => { if (!m.isMesh || m.isInstancedMesh || m.geometry.index || !m.material || m.material.map || !m.material.vertexColors || m.userData.rob || /^lombok/.test(m.name)) return;
+      const G = m.geometry, A = G.attributes.position, C = G.attributes.color; if (!A || !C || C.itemSize !== 3) return;
+      const c = C.array, p = A.array, keep = [], foot = (t, f) => Math.abs(c[f] - c[t] * 0.62) + Math.abs(c[f + 1] - c[t + 1] * 0.66) + Math.abs(c[f + 2] - c[t + 2] * 0.6) < 1e-4;
+      for (let k = 0; k < A.count; k += 3) { const a = k * 3, b = a + 3, d = a + 6, t = foot(b, a) && foot(b, d) ? b : foot(d, a) && foot(d, b) ? d : -1;
+        if (t < 0 || c[t] < c[t + 2] * 1.2 || p[t + 1] - p[a + 1] > 0.8) keep.push(k); }
+      const out = A.count / 3 - keep.length; if (!out) return; n += out;
+      for (const nm of Object.keys(G.attributes)) { const T = G.attributes[nm], s = T.itemSize, arr = new T.array.constructor(keep.length * 3 * s); keep.forEach((k, i) => arr.set(T.array.subarray(k * s, (k + 3) * s), i * 3 * s)); G.setAttribute(nm, new THREE.BufferAttribute(arr, s, T.normalized)); }
+      if (keep.length) G.computeBoundingSphere(); else m.visible = false; });
+    return n;
+  }
   // The shared growth and patches at the track's edge (js/world-chase-bt46.js, bt59, bt79: meshes named 'rob') are coloured for watered lawns:
   // their greens go over to the dry season's straw and dust, save where the ground is green
   function lbSuho(root) {
@@ -685,8 +704,8 @@
     for (let k = 0; k <= nb + 1; k++) {
       const o = side * pr[k][0], x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, v = 0.92 + 0.16 * P.n3(x * 1.6 + 300, z * 1.6);
       const g = sstep(0.42, 0.62, P.n3(x * 0.9 + 15, z * 0.9 + 70)) * (k < 2 ? 0.3 : 1), t = TL ? 0.7 * TL(x + T.nx[i] * side * 12, z + T.nz[i] * side * 12, 3) : 0;
-      const c = [lerp(1.5, 1.42, g), lerp(1.08, 1.2, g), lerp(1.8, 1.12, g)];
-      cols[k] = [lerp(c[0], 1.06, t) * v, lerp(c[1], 1.04, t) * v, lerp(c[2], 0.88, t) * v];
+      const c = [1.5, lerp(1.08, 1.15, g), lerp(1.8, 1.25, g)];
+      cols[k] = [lerp(c[0], 1.25, t) * v, lerp(c[1], 1.04, t) * v, lerp(c[2], 0.94, t) * v];
     }
   }
   // What stands by the grounds in OpenStreetMap and was not drawn (metres, game's frame): the fences (barrier=fence, ways 1041715025, ..26,
@@ -838,16 +857,18 @@
           const n = P.n5(x * 0.55 + 700, z * 0.55), m = P.n3(x * 1.6 + 300, z * 1.6), k = 0.95 + (n - 0.5) * 0.16 + (m - 0.5) * 0.1;
           const fm = nrLCf(x, z, 0), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3), far = sstep(-1, 3, dd == null ? 99 : dd), v = 0.92 + 0.12 * m;   // (dry from the barriers' foot on, as Sentinel-2 has it: green only by class 3 below)
           c[0] *= k; c[1] *= k; c[2] *= k * 0.96;
-          const dry = (0.7 + 0.3 * sstep(0.35, 0.7, P.n3(x * 0.7 + 90, z * 0.7 - 40))) * (fm + sc) * far;
+          const dry = (0.7 + 0.3 * sstep(0.35, 0.7, P.n3(x * 0.7 + 90, z * 0.7 - 40))) * (fm + sc);   // (also right behind the barriers and inside the tight corners, where the shared builder has its mown verge)
           if (dry > 0) { const q = sstep(0.3, 0.75, P.n1(x * 0.9 - 210, z * 0.9 + 75));   // (straw-green, paler and browner in patches)
             c[0] = lerp(c[0], lerp(1.45, 1.8, q) * v, dry); c[1] = lerp(c[1], lerp(1.18, 1.3, q) * v, dry); c[2] = lerp(c[2], lerp(1.05, 1.45, q) * v, dry); }
+          const fo = nrLCf(x, z, 1) * 0.92;   // (the land cover's trees: under and between them dry litter and brown grass as well, not the shared builder's lush floor)
+          if (fo > 0) { c[0] = lerp(c[0], 1.22 * v, fo); c[1] = lerp(c[1], 1.0 * v, fo); c[2] = lerp(c[2], 0.9 * v, fo); }
           const red = Math.max(TL ? TL(x, z, 2) * 0.75 : 0, sstep(0.64, 0.82, P.n1(x * 1.3 + 40, z * 1.3 - 510)) * (TL ? 0.18 : 0.75)) * fm * far;   // (the red earth where Sentinel-2 has it bare, a hint of it in patches elsewhere)
           if (red > 0) { c[0] = lerp(c[0], 1.95 * v, red); c[1] = lerp(c[1], 1.02 * v, red); c[2] = lerp(c[2], 0.95 * v, red); }
           if (sc > 0) { const t = sc * 0.5; c[0] = lerp(c[0], 1.2 * v, t); c[1] = lerp(c[1], 1.0 * v, t); c[2] = lerp(c[2], 0.9 * v, t); }
           if (se > 0) { const t = se * 0.85 * far; c[0] = lerp(c[0], 1.8 * v, t); c[1] = lerp(c[1], 1.24 * v, t); c[2] = lerp(c[2], 2.4 * v, t); }
           if (TL) {   // (Sentinel-2: the green ground, and the bare grey belt of asphalt or gravel round the circuit, from the barrier's foot on)
-            const gr = TL(x, z, 3) * 0.5 * far, gy = Math.min(1, TL(x, z, 1) * 1.15) * sstep(0, 3, dd == null ? 99 : dd) * 0.94, q = v * (0.93 + 0.14 * n);
-            if (gr > 0) { c[0] = lerp(c[0], 1.05 * v, gr); c[1] = lerp(c[1], 1.02 * v, gr); c[2] = lerp(c[2], 0.85 * v, gr); }
+            const gr = TL(x, z, 3) * 0.5, gy = Math.min(1, TL(x, z, 1) * 1.15) * sstep(0, 3, dd == null ? 99 : dd) * 0.94, q = v * (0.93 + 0.14 * n);
+            if (gr > 0) { c[0] = lerp(c[0], 1.16 * v, gr); c[1] = lerp(c[1], 1.0 * v, gr); c[2] = lerp(c[2], 0.86 * v, gr); }   // (a darker brown olive, no lawn: R:G:B 1.1 : 1 : 0.74 in its pixels 30 .. 60 m from the track)
             if (gy > 0) { c[0] = lerp(c[0], 1.5 * q, gy); c[1] = lerp(c[1], 1.06 * q, gy); c[2] = lerp(c[2], 1.85 * q, gy); } }
           if (CO) CO(x, z, cs); const rk = cs[1] * (0.75 + 0.25 * m) * far;   // (the cliffs' rock (OSM): grey-brown, the scrub thinned on it)
           if (rk > 0) { c[0] = lerp(c[0], 1.55 * v, rk); c[1] = lerp(c[1], 1.38 * v, rk); c[2] = lerp(c[2], 1.6 * v, rk); }
@@ -862,5 +883,5 @@
       } },
   });
   World.keep('NR', 'lombok');   // (its grids kept between its builds; World.build frees the others')
-  World.ext.lombok = (scene, tex, opts) => API.extThen(World.ext.rbring(scene, tex, opts), (out) => { if (out && out.root) { out.lise = lbLise(out.root); out.suho = lbSuho(out.root); } return out; });   // (the shared builder: js/world-rbring.js)
+  World.ext.lombok = (scene, tex, opts) => API.extThen(World.ext.rbring(scene, tex, opts), (out) => { if (out && out.root) { out.kupi = lbKupi(out.root); out.lise = lbLise(out.root); out.suho = lbSuho(out.root); if (out.asphaltMat) out.asphaltMat.color.setRGB(LB_ASF[0], LB_ASF[1], LB_ASF[2]); } return out; });   // (the shared builder: js/world-rbring.js)
 })();
