@@ -383,7 +383,7 @@
       g.dispose(); FAR.mesh.geometry = ng; FAR.P0 = P0; FAR.rim = rim;
     } else g.attributes.color.needsUpdate = true;
     // the chase camera looks down on the road and sees no ground past ~800 m: the cells within a kilometre of the road come first in the index, and
-    // only they are drawn while the horizon is above the picture (a tenth of the mesh); the opening flight sees them all
+    // only they are drawn while the horizon is above the picture (one fortieth of the mesh); the opening flight sees them all
     { const m = FAR.mesh.geometry, ix = m.index.array, a = [], b = []; for (let q = 0; q < ix.length; q += 3) (ix[q] >= n || dN[ix[q]] < 1000 ? a : b).push(ix[q], ix[q + 1], ix[q + 2]);
       m.setIndex(a.concat(b)); const dyn = ctx.out.dyn, prev = dyn.afterCam;
       dyn.afterCam = function (cam) { if (prev) prev.apply(this, arguments); const q = cam && cam.quaternion; if (!q) return;

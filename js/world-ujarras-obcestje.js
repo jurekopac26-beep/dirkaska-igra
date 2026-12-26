@@ -554,7 +554,7 @@
   }
 
   // ---- undergrowth: ferns, broad leaves, bushes and tall grass in drifts from the barrier outwards; low grass on the verge ----
-  const OFFS = [0.55, 1.2, 1.95, 2.8, 3.8, 5, 6.4, 8, 10, 12.4, 15.2, 18.5];
+  const OFFS = [0.55, 1.2, 1.95, 2.8, 3.8, 5, 6.4, 8, 10, 12.4, 15.2, 18.5], WILD = [14, 17, 20.5, 24, 28, 32.5, 37.5, 43, 49, 56];
   function under(ctx, T, mat, stats) {
     const { vrNear, vrGround, vrLCf } = API, { hash, patch, vergeY } = World.ujarrasObcestje, low = API.LOD.tier === 0, C = new Map(), sp = ctx.CR && ctx.CR.sp, mine = (World.ext.ujarrasDan && World.ext.ujarrasDan.mine) || [];
     const buf = (x, z, k) => { const key = k + Math.floor(x / 64) + ',' + Math.floor(z / 64); let b = C.get(key); if (!b) C.set(key, b = new Buf()); return b; };
@@ -601,11 +601,22 @@
           if (kind === 0) { const L = (0.75 + rn() * 0.7) * tall, c = vary(rn, [0.98, 1.04, 0.92], 0.3); if (nearby) rosette(b, rn, A.FROND, x, y, z, L * 1.15, L * 0.62, 7, 1.12, 0.05, c, 0.5, 1.14, 2); else tuft(b, rn, A.FERN, x, y, z, L * 1.9, L * 1.5, 3, 0.62, c, 0.55, 1.1); }
           else if (kind === 1) { const H = (1 + rn() * 1.1) * tall; tuft(b, rn, A.BIG, x, y, z, H * 1.05, H, nearby ? 4 : 3, 0.36, vary(rn, [1, 1.04, 0.95], 0.26), 0.55, 1.12); if (g2 > 0.7 && rn() < 0.4) tuft(b, rn, A.BLOOM, x, y + H * 0.45, z, H * 0.7, H * 0.55, 2, 0.4, [1, 1, 1], 0.8, 1.1); }
           else if (kind === 2) { const R0 = (0.62 + rn() * 0.75) * tall, c = vary(rn, [0.96, 1, 0.94], 0.36); crown(b, rn, x, y + R0 * 0.72, z, R0, R0 * 0.85, nearby ? 5 : 3, nearby ? 2 : 1, R0 * (nearby ? 1.15 : 1.5), rn() < 0.55 ? A.LEAF : A.FINE, c, 0.5); }
-          else if (kind === 3) { const H = (0.62 + rn() * 0.7) * tall;
-            for (let q = 0; q < (nearby ? 4 : 2); q++) band(b, rn, q & 1 ? A.TALL : A.SOD, x + (rn() - 0.5) * H * 1.5, y, z + (rn() - 0.5) * H * 1.5, dx, dz, H * (q & 1 ? 1 : 1.7), H * (q & 1 ? 1 : 0.72) * (0.8 + rn() * 0.3), 0.15 + 0.4 * rn(), fresh(like(q & 1 ? A.TALL : A.SOD, rn, x, z, 1.24, 0.34)), 0.62, 1.16); }
+          else if (kind === 3) { const H = (0.62 + rn() * 0.7) * tall * (wood > 0.4 ? 1 : 1.22);
+            for (let q = 0; q < (nearby ? 4 : 2); q++) band(b, rn, q & 1 ? A.TALL : A.SOD, x + (rn() - 0.5) * H * 1.5, y, z + (rn() - 0.5) * H * 1.5, dx, dz, H * (q & 1 ? 1 : 1.7), H * (q & 1 ? 1 : 0.72) * (0.8 + rn() * 0.3), 0.15 + 0.4 * rn(), fresh(like(q & 1 ? A.TALL : A.SOD, rn, x, z, 1.1, 0.34)), 0.6, 1.1); }
           else { const H = (0.36 + rn() * 0.36) * tall, c = vary(rn, [1, 1.05, 0.94], 0.26); for (let q = 0; q < (nearby ? 3 : 2); q++) band(b, rn, A.WEED, x + (rn() - 0.5) * H * 1.6, y, z + (rn() - 0.5) * H * 1.6, dx, dz, H * 1.7, H, 0.35 + 0.5 * rn(), c, 0.62, 1.1); }
           stats.bushes++;
         }
+      }
+      // the open slopes farther out: thickets with tall grass round them, single tufts in the pasture between
+      for (let j = 0; j < WILD.length; j++) {
+        const h3 = hash(i * 19 + j, side * 23 + 7), o = bar + WILD[j] + (hash(i * 19 + j, side * 23 + 5) - 0.5) * 4.6, al = (hash(i * 19 + j, side * 23 + 6) - 0.5) * T.ds * 1.5, x = T.px[i] + T.nx[i] * side * o + tx * al, z = T.pz[i] + T.nz[i] * side * o + tz * al, nr = vrNear(x, z);
+        if (nr.i < 0 || nr.dd < WILD[j] - 5 || vrLCf(x, z, 1) > 0.45 || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.3 || ctx.excluded(x, z)) continue;
+        const t = patch(x * 0.42 - 71, z * 0.42 + 23) + 0.2 * vrLCf(x, z, 2), core = t > 0.6; if (h3 > (core ? 0.72 : t > 0.48 ? 0.42 : 0.07) * (low ? 0.45 : 1) || !free(x, z, 1.4)) continue;
+        const rn = rng(Math.floor(hash(i * 19 + j, side * 23 + 8) * 2147483000) + 1), r = rn(), y = vrGround(x, z) - 0.08, b = buf(x, z, low ? 'q' : 'm');
+        if (r < (core ? 0.66 : 0.1)) { const R0 = (core ? 0.95 : 0.7) + rn() * 1.05; crown(b, rn, x, y + R0 * 0.7, z, R0 * 1.1, R0 * 0.85, 5, 1, R0 * 1.4, rn() < 0.6 ? A.LEAF : A.FINE, vary(rn, [0.94, 1, 0.9], 0.4), 0.46); }
+        else if (core && r < 0.76) tuft(b, rn, A.BIG, x, y, z, 1.7, 1.5 + rn() * 0.6, 3, 0.36, vary(rn, [1, 1.04, 0.95], 0.26), 0.55, 1.12);
+        else { const H = 0.75 + rn() * 0.75; for (let q = 0; q < 3; q++) band(b, rn, q & 1 ? A.SOD : A.TALL, x + (rn() - 0.5) * H * 2, y, z + (rn() - 0.5) * H * 2, dx, dz, H * (q & 1 ? 1.8 : 1.1), H * (q & 1 ? 0.7 : 1) * (0.8 + rn() * 0.35), 0.15 + 0.4 * rn(), fresh(like(q & 1 ? A.SOD : A.TALL, rn, x, z, 1.02, 0.34)), 0.56, 1.04); }
+        stats.wild = (stats.wild || 0) + 1;
       }
       // the floor under the trees and the overgrown banks: leaves, ferns and creepers that lie on the slope
       const nl = (T.hy[i + 1] - T.hy[i]) / dl, ox = T.nx[i] * side, oz = T.nz[i] * side;
@@ -625,7 +636,7 @@
         }
       }
     }
-    const L = []; for (const [k, b] of C) { const m = b.mesh(mat, k[0] === 'g' ? 'ujTrava' : 'ujPodrast', k[0] === 'p' && !low); ctx.root.add(m); L.push([m, k[0] === 'g' ? 90 : 115]); }
+    const L = []; for (const [k, b] of C) { const m = b.mesh(mat, k[0] === 'g' ? 'ujTrava' : 'ujPodrast', k[0] === 'p' && !low); ctx.root.add(m); L.push([m, k[0] === 'g' ? 90 : k[0] === 'm' ? 190 : 115]); }
     return L;
   }
 
