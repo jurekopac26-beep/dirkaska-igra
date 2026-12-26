@@ -174,8 +174,8 @@
       g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.P), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(this.N), 3, true));
       g.setAttribute('color', new THREE.BufferAttribute(Uint8Array.from(this.C, (v) => clamp(v, 0, 255)), 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(this.U), 2));
       g.setIndex(new THREE.BufferAttribute(n > 65535 ? new Uint32Array(I) : new Uint16Array(I), 1)); g.computeBoundingSphere();
-      const m = new THREE.Mesh(g, mat), C = g.boundingSphere, set = (near) => g.setDrawRange(near ? 0 : J.length, near ? J.length + B.length : B.length + F.length);
-      set(false); m.onBeforeRender = (_r, _s, cam) => { const e = cam.matrixWorld.elements; set(Math.hypot(e[12] - C.center.x, e[14] - C.center.z) < C.radius + R); };
+      g.computeBoundingBox(); const m = new THREE.Mesh(g, mat), X = g.boundingBox, set = (near) => g.setDrawRange(near ? 0 : J.length, near ? J.length + B.length : B.length + F.length);
+      set(false); m.onBeforeRender = (_r, _s, cam) => { const e = cam.matrixWorld.elements; set(Math.hypot(Math.max(X.min.x - e[12], e[12] - X.max.x, 0), Math.max(X.min.z - e[14], e[14] - X.max.z, 0)) < R); };
       m.onAfterRender = () => set(false);   // (the shadow pass before the next frame draws the simple shapes)
       m.name = 'so-ograja'; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; return m;
     }
@@ -417,8 +417,8 @@
     const KOT = tier ? 6 : 4, sklad = (g, S, dd, k, b, zad) => {
       const R = 0.305 + hs(k, 1) * 0.02, n = 5; let y = zad ? 0.76 : -0.02; const nag = (hs(k, 2) - 0.5) * 0.05;
       for (let q = zad ? 4 : 0; q < n; q++) { const h = 0.185 + hs(k * 5 + q, 3) * 0.012, off = (hs(k * 5 + q, 4) - 0.5) * 0.035 + nag * q / 4, od = Math.max(0, (hs(k * 5 + q, 5) - 0.4) * 0.03), u0 = hs(k * 5 + q, 6), bar = b && (q > 1 || k % 2), pr = 1.02 - q * 0.02 + (hs(k * 5 + q, 7) - 0.5) * 0.24, c = bar ? (b === 2 ? [0.72 * pr, 0.15 * pr, 0.12 * pr] : [0.95 * pr, 0.93 * pr, 0.9 * pr]) : bruto([1.05, 1.0, 0.92], pr), bn = bar ? 'pas' : 'guma', V = [];
-        for (let a = 0; a <= KOT; a++) { const f = (a / KOT - 0.5) * 3.5, ca = -Math.cos(f), sa = Math.sin(f), e = (r, yy, ny, t) => { const p = S.p(dd + od + ca * r, yy); p[0] += S.tx * (sa * r + off); p[2] += S.tz * (sa * r + off); return g.v(p, [S.nx * ca * (1 - ny * ny) + S.tx * sa, ny, S.nz * ca * (1 - ny * ny) + S.tz * sa], c, u0 + f * R / 8, vP(bn, t)); }; V.push([e(R - 0.03, y, -0.5, 0.02), e(R, y + h * 0.5, 0.1, 0.5), e(R - 0.03, y + h, 0.6, 0.98)]); }
-        for (let a = 0; a < KOT; a++) for (let e = 0; e < 2; e++) g.q(0, V[a][e], V[a + 1][e], V[a + 1][e + 1], V[a][e + 1]);
+        for (let a = 0; a <= KOT; a++) { const f = (a / KOT - 0.5) * 3.5, ca = -Math.cos(f), sa = Math.sin(f), e = (r, yy, ny, t) => { const p = S.p(dd + od + ca * r, yy); p[0] += S.tx * (sa * r + off); p[2] += S.tz * (sa * r + off); return g.v(p, [S.nx * ca * (1 - ny * ny) + S.tx * sa, ny, S.nz * ca * (1 - ny * ny) + S.tz * sa], c, u0 + f * R / 8, vP(bn, t)); }; V.push([e(R - 0.008, y, -0.5, 0.02), e(R - 0.008, y + h, 0.6, 0.98)]); }
+        for (let a = 0; a < KOT; a++) g.q(0, V[a][0], V[a + 1][0], V[a + 1][1], V[a][1]);
         y += h;
         if (q === n - 1) { const d = bar ? 6 + (k & 1) : Math.floor(hs(k, 8) * 6), H = PAS.krog[1], ce = g.v((() => { const p = S.p(dd + od, y - 0.015); p[0] += S.tx * off; p[2] += S.tz * off; return p; })(), [0, 1, 0], c, (d + 0.5) * H / 1024, vP('krog', 0.5)), K = []; for (let a = 0; a <= 9; a++) { const f = a / 9 * 6.2832, p = S.p(dd + od - Math.cos(f) * (R - 0.02), y); p[0] += S.tx * (Math.sin(f) * (R - 0.02) + off); p[2] += S.tz * (Math.sin(f) * (R - 0.02) + off); K.push(g.v(p, [0, 1, 0], c, (d + 0.5 + Math.sin(f) * 0.48) * H / 1024, vP('krog', 0.5 + Math.cos(f) * 0.48))); } for (let a = 0; a < 9; a++) g.t(0, ce, K[a], K[a + 1]); }
       } };

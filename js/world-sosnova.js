@@ -624,16 +624,16 @@
     r = lerp(r, lerp(L, r, 0.7) * 1.06, k * 0.85) * f; g = lerp(g, lerp(L, g, 0.7), k * 0.85) * f; b = lerp(b, lerp(L, b, 0.7) * 0.82, k * 0.85) * f;
     return [r, g, b, r * 0.299 + g * 0.587 + b * 0.114, (A[0] * 0.5 + B[1] * 0.5 - 0.5) * 0.9 + (C[1] - 0.5) * 0.4, sstep(0.62, 0.84, B[0] * 0.5 + C[1] * 0.5)];
   }
-  /* The mown grass beside the road and the meadow's near edge, tuft by tuft: two crossed cards each, in the ground's own colour at its place. One instanced mesh per 64 m; each tuft shows up
+  /* The mown grass beside the road and the meadow's near edge, tuft by tuft: two crossed cards each, in the ground's own colour at its place. One instanced mesh per 32 m (64 m at low detail); each tuft shows up
      to its own distance and sinks into the ground beyond it, so a mesh draws only as many as its distance from the camera asks for */
   function soSopi(root, S, gMat, tex) {
     const T = API.T, N = T.N, o = S.o, r = rng(5881), KB = soKerb(T), W = soWear(T), E = [-1, 1].map(sd => soPesekRob(T, sd)), av = (gMat.map && gMat.map.avgCol) || [0.35, 0.49, 0.22], vg = API.rbLook.sosnova.vg;
-    const LD = API.LOD || { tier: 2, dens: 1 }, dens = LD.dens, r0 = [13, 24, 30][LD.tier], r1 = [33, 56, 68][LD.tier], ch = new Map(), B = (v) => clamp(Math.round(v * 255), 0, 255);
+    const LD = API.LOD || { tier: 2, dens: 1 }, dens = LD.dens, r0 = [13, 24, 30][LD.tier], r1 = [33, 56, 68][LD.tier], CE = LD.tier ? 32 : 64, ch = new Map(), B = (v) => clamp(Math.round(v * 255), 0, 255);
     const free = (x, z, m) => !(API.soAsfalt && API.soAsfalt(x, z, m)) && !o.naCesti(x, z, m);
     const put = (x, y, z, w, h, vc, tall) => {
       const t = soTon(x, z, vc, av), gz = soGozdV(x, z); if (r() < t[5] * 0.8 || r() < gz * 0.8) return;
       const c = r(), dry = sstep(-0.1, 0.55, t[4] + (r() - 0.5) * 1.1) * 0.8, f = 1.3 * (0.8 + 0.4 * r()) * (1 - 0.3 * gz) * (1 - 0.3 * dry), L = t[3], cell = dry > 0.42 ? (tall && c < 0.4 ? 2 : 0) : tall && c < 0.22 ? 2 : c < 0.8 ? 1 : 5;
-      const key = Math.floor(x / 64) + ',' + Math.floor(z / 64); let q = ch.get(key); if (!q) ch.set(key, q = { p: [], b: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] });
+      const key = Math.floor(x / CE) + ',' + Math.floor(z / CE); let q = ch.get(key); if (!q) ch.set(key, q = { p: [], b: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] });
       q.p.push(x, y, z); q.b.push(B(lerp(t[0], L * 1.4, dry) * f), B(lerp(t[1], L * 1.24, dry) * f), B(lerp(t[2], L * 0.78, dry) * f), cell, B(r()), B(w / 1.2), B(h / 1.2), 0);
       [x, y, z].forEach((v, k) => { q.lo[k] = Math.min(q.lo[k], v); q.hi[k] = Math.max(q.hi[k], v); });
     };
@@ -678,7 +678,7 @@
       G.setAttribute('iP', new THREE.InstancedBufferAttribute(p, 3)); G.setAttribute('iC', new THREE.InstancedBufferAttribute(c, 4, true)); G.setAttribute('iQ', new THREE.InstancedBufferAttribute(d, 4, true));
       const C = q.lo.map((v, k) => (v + q.hi[k]) / 2), H = q.lo.map((v, k) => (q.hi[k] - v) / 2); G.boundingSphere = new THREE.Sphere(new THREE.Vector3(...C), Math.hypot(...H) + 1.2);
       const M = new THREE.Mesh(G, m); M.name = 'rob'; M.userData.rob = M.userData.lj = true; M.receiveShadow = true; M.matrixAutoUpdate = false; M.updateMatrix(); root.add(M);
-      M.onBeforeRender = (R, sc, cam) => { const e = cam.matrixWorld.elements, a = Math.hypot(Math.max(Math.abs(e[12] - C[0]) - H[0], 0), Math.max(Math.abs(e[14] - C[2]) - H[2], 0)); G.instanceCount = Math.ceil(n * clamp((r1 - a) / (r1 - r0), 0, 1)); };
+      M.onBeforeRender = (R, sc, cam) => { const e = cam.matrixWorld.elements, a = Math.hypot(...C.map((v, k) => Math.max(Math.abs(e[12 + k] - v) - H[k], 0))); G.instanceCount = Math.ceil(n * clamp((r1 - a) / (r1 - r0), 0, 1)); };
     }
   }
   /* The woods, tree by tree. One picture sheet, 4 x 4 cells: 0, 1 Scots pine, 2, 3 birch, 4, 5 oak, 6, 7 shrubs, 8 a dead branch, 9 fern, 10 bilberry, 11 a cut end; the last row bark: old pine,
