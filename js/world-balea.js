@@ -37,7 +37,7 @@
     // edgeL: the left edge line's colour when it is not white (a divided road's median edge: yellow in the Emirates; Jebel Hafeet)
     chev: ['#d8261c', '#ffffff'], warn: 'tri', rail: 'steel', shoulder: [0.5, 0.51, 0.49],
     cragSit: 1,   // (the shared builder's blocks at the foot of the cuts stand on the lowest ground under them, as Sa Calobra's)
-    cragFar: -1, blockFar: -1, gcol: (x, z, A, C, dd) => meadow(x, z, C, dd),   // (the shared builder's flat slabs and its blocks at the foot of the cuts off: the schist's own outcrops and slabs here, outcrops())
+    cragFar: -1, gcol: (x, z, A, C, dd) => meadow(x, z, C, dd),   // (the shared builder's flat slabs off: the schist's own outcrops here, outcrops(); its blocks at the foot of the cuts stay, in the schist's picture: blocksTo())
     verge: [0.5, 0.5, 0.46, 0], flowers: 0.35,   // (no grey over the whole verge: turf up to the gravel along the asphalt, tlaFrag)
     mostovi: 1,   // (the road's bridges, def.bridges: their decks drawn here, js/world-prelaz.js leaves out its retaining walls there)
     fans: [[0.84, 0.14, 0.14], [0.95, 0.95, 0.95], [0.12, 0.24, 0.62], [0.98, 0.82, 0.12], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.55, 0.62, 0.7]],
@@ -300,7 +300,7 @@
     for (const q of PATHS) if (q[0] === 4 || q[0] === 2) for (let k = 1; k + 3 < q.length; k += 2) { const dx = q[k + 2] - q[k], dz = q[k + 3] - q[k + 1], m = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 4));   // (nor on the lanes and the tracks in sight of the road)
       for (let i = 0; i < m; i++) { const x = q[k] + dx * i / m, z = q[k + 1] + dz * i / m; if (vrDist(x, z) < 120) exclPush(x, z, q[0] === 4 ? 2.8 : 1.6); } }
     for (const [s, sd] of LAYBYS) for (const u of [-8, -4, 0, 4, 8]) { const i = Math.round((T.startS + s + u) / T.ds); exclPush(T.px[i] + T.nx[i] * sd * (T.w + 2), T.pz[i] + T.nz[i] * sd * (T.w + 2), 3); }
-    st = { ropes: 0, tracks: 0, stones: 0, culverts: 0, spruce: 0, mugo: 0, juniper: 0, rose: 0, huts: 0, stalls: 0, big: 0, station: 0, chalets: 0, balconies: 0, kiosk: 0, parapet: 0, bridge: 0, boulders: 0,
+    st = { ropes: 0, tracks: 0, sharedBlocks: 0, stones: 0, culverts: 0, spruce: 0, mugo: 0, juniper: 0, rose: 0, huts: 0, stalls: 0, big: 0, station: 0, chalets: 0, balconies: 0, kiosk: 0, parapet: 0, bridge: 0, boulders: 0,
       meteo: 0, fencePosts: 0, masts: 0, tables: 0, brook: 0, cascade: 0, decks: 0, piers: 0,
       paths: 0, gravel: 0, tufts: 0, tussocks: 0, verge: 0, crags: 0, cragsRock: 0, cragsWall: 0, ribs: 0, blocks: 0, bedRocks: 0, brookM: 0, lcRock: 0, lcScree: 0, farRock: 0 };
     BEDS = []; P.gul = P.gul.filter(g => { const B = bedOf(g); if (B) BEDS.push(B); return !B; });
@@ -494,6 +494,7 @@
     let lc = [STN.c[0], STN.c[1] + 150];   // (the lake's middle: the balconies' side)
     if (lake) { let sx = 0, sz = 0, n = 0; for (let k = 1; k + 1 < lake.length; k += 2) { sx += lake[k]; sz += lake[k + 1]; n++; } lc = [sx / n, sz / n]; }
     const rks = new API.Chunks(160);   // (what is of schist: the plinths, the blocks in the brook's bed, the outcrops: one batch with the rock's picture)
+    blocksTo(scen, rks);   // (first: only the shared builder's own parts are in its batches yet)
     for (const b of own) {
       const g = scen.get(b.x, b.z), gS = rks.get(b.x, b.z), c = Math.cos(b.ang), s = Math.sin(b.ang), at = (u, v) => [b.x + c * u - s * v, b.z + s * u + c * v];
       let lo = 1e9, hi = -1e9; for (const [u, v] of [[-b.L / 2, -b.W / 2], [b.L / 2, -b.W / 2], [b.L / 2, b.W / 2], [-b.L / 2, b.W / 2], [0, 0]]) { const [x, z] = at(u, v), y = G(x, z); lo = Math.min(lo, y); hi = Math.max(hi, y); }
@@ -813,6 +814,39 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, texture2D( bgT, P.zx * 0.029 
       for (let q = 0; q < n; q++) { const l = 0.45 + R() * R() * 1.1, v = (R() - 0.5) * 1.1, px = x + c * (u + l) - s * v, pz = z + s * (u + l) + c * v; u += l * 2 + 0.1 + R() * 0.7;
         slab(g, px, G(px, pz) - 0.12, pz, l, 0.22 + l * (0.2 + R() * 0.3), l * (0.45 + R() * 0.3), ang + (R() - 0.5) * 0.5, tl, vary(col, R, 0.04), R); }
     };
+  }
+  // the shared builder's blocks at the foot of the cuts (js/world-prelaz.js; since the decision of 25. 12. 2026 they stand on the ground, none in
+  // the air): each stays where it stands, as big as it is, only out of the shared batches into the schist's, for its picture, its grey and its break. A
+  // block is what rock() draws: 33 faces one after another in its three shades (seven times two at the foot and two above them, five on top) of one of LOOK.rockCols
+  function blocksTo(scen, to) {
+    const SH = [...Array(28)].map((_, k) => k % 4 < 2 ? 0.84 : 0.98).concat([1.1, 1.1, 1.1, 1.1, 1.1]), W = [0.73, 0.75, 0.78], n = SH.length;   // (W, the bluer grey of the loose stones: no turf on its ledges, tlaFrag led)
+    const same = (a, b) => Math.abs(a - b) < 1e-6, ours = (r, g, b) => LOOK.rockCols.some(q => same(r * q[1], g * q[0]) && same(b * q[1], g * q[2]));
+    for (const g of scen.map.values()) {
+      const { P, N, C } = g, m = P.length / 9, runs = [];
+      for (let t = 0; t + n <= m; t++) { const o = t * 9, c = [C[o] / SH[0], C[o + 1] / SH[0], C[o + 2] / SH[0]]; if (!(c[0] > 0) || !ours(c[0], c[1], c[2])) continue;
+        let k = 0; for (; k < n * 9; k++) if (!same(C[o + k], c[k % 3] * SH[Math.floor(k / 9)])) break;
+        if (k === n * 9) { runs.push(t); t += n - 1; } }
+      if (!runs.length) continue;
+      const R = { P: [], N: [], C: [] }; let from = 0;
+      const stay = (a, b) => { for (let k = a * 9; k < b * 9; k++) { R.P.push(P[k]); R.N.push(N[k]); R.C.push(C[k]); } };
+      for (const t of runs) { stay(from, t); from = t + n; const o = t * 9, q = to.get(P[o], P[o + 2]); broken(P, o, n, q); for (let k = o; k < o + n * 9; k += 3) { const l = (C[k] + C[k + 1] + C[k + 2]) / 3; q.C.push(l * W[0], l * W[1], l * W[2]); } st.sharedBlocks++; }
+      stay(from, m); g.P = R.P; g.N = R.N; g.C = R.C;
+    }
+  }
+  // such a block as the schist breaks, its n faces from P[o] into q: five corners instead of seven (two of them drawn in to the edge between their
+  // neighbours), on top one cleavage plane, tilted and nearly as wide as the block. Its foot's ring only moves inwards, at its height: it stands as it stood
+  function broken(P, o, n, q) {
+    const V = [], id = new Map(), F = [];
+    for (let k = 0; k < n * 3; k++) { const p = [P[o + k * 3], P[o + k * 3 + 1], P[o + k * 3 + 2]], key = p.map(v => v.toFixed(3)).join(); if (!id.has(key)) { id.set(key, V.length); V.push(p); } F.push(id.get(key)); }
+    const rg = [0, 1, 2, 3, 4, 5, 6], B = rg.map(k => V[F[k * 12]]), M = rg.map(k => V[F[k * 12 + 6]]), U = rg.map(k => { const f = ((k + 6) % 7) * 12 + 6; return V[F[f + 1]] === M[k] ? V[F[f + 2]] : V[F[f + 1]]; });
+    const R = rng(Math.abs(Math.round(B[0][0] * 10) * 73856093 ^ Math.round(B[0][2] * 10) * 19349663)), avg = (g, i) => g.reduce((s, p) => s + p[i], 0) / 7, cx = avg(M, 0), cz = avg(M, 2), ym = avg(M, 1), yt = avg(U, 1), th = R() * 6.2832, tl = 0.35 + R() * 0.5, out = 0.5 + R() * 0.3;
+    const a = Math.floor(R() * 7), b = (a + 2 + Math.floor(R() * 3)) % 7, e = Math.max(...M.map(p => Math.hypot(p[0] - cx, p[2] - cz)));
+    for (let k = 0; k < 7; k++) { const f = out + (R() - 0.5) * 0.25; for (const i of [0, 2]) U[k][i] += (M[k][i] - U[k][i]) * f; }
+    for (const g of [B, M, U]) for (const k of [a, b]) { const l = g[(k + 6) % 7], r = g[(k + 1) % 7], f = 0.35 + R() * 0.3; for (const i of [0, 2]) g[k][i] = l[i] + (r[i] - l[i]) * f; }
+    const low = (p) => tl * (yt - ym) * (0.5 - ((p[0] - cx) * Math.cos(th) + (p[2] - cz) * Math.sin(th)) / (2 * e));   // (how far under its highest edge the cleavage plane lies here)
+    for (const p of U) p[1] = yt - low(p); for (const p of M) p[1] -= 0.7 * low(p);
+    for (let k = 0; k < n * 3; k += 3) { const [x, y, z] = [V[F[k]], V[F[k + 1]], V[F[k + 2]]], u = [y[0] - x[0], y[1] - x[1], y[2] - x[2]], v = [z[0] - x[0], z[1] - x[1], z[2] - x[2]];
+      const m = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...m) || 1; for (const p of [x, y, z]) { q.P.push(...p); q.N.push(m[0] / l, m[1] / l, m[2] / l); } }
   }
   function outcrops(scen, T, excluded, inLake, onSide) {
     const R = rng(LOOK.seed + 131), G = caGround, P = PP, LOD = API.LOD;
