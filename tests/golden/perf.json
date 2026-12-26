@@ -322,11 +322,11 @@
   "jsMs": 1.72
  },
  "cusco": {
-  "calls": 133,
-  "maxCalls": 149,
-  "kverts": 444,
-  "maxKverts": 526,
-  "jsMs": 2.46
+  "calls": 124,
+  "maxCalls": 135,
+  "kverts": 454,
+  "maxKverts": 552,
+  "jsMs": 1.72
  },
  "mombasa": {
   "calls": 140,
@@ -357,11 +357,11 @@
   "jsMs": 1.39
  },
  "isuna": {
-  "calls": 132,
-  "maxCalls": 142,
-  "kverts": 271,
-  "maxKverts": 363,
-  "jsMs": 0.97
+  "calls": 107,
+  "maxCalls": 116,
+  "kverts": 279,
+  "maxKverts": 394,
+  "jsMs": 2.09
  },
  "hiva": {
   "calls": 157,
