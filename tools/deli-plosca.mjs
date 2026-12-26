@@ -93,7 +93,8 @@ try {
   if (four) {   // (--stirje: the car's own and the three to buy, a row a car)
     const row = async (id, el) => { const E = DATA.find(e => e.id === el), t = []; if (!E || !E.stari) throw new Error('no four options: ' + el);
       car = id; M = await model(id); if (!M) throw new Error('no such vehicle: ' + id); if (!M.mounts.includes(el)) console.log(id + ' has no mount for ' + el);
-      for (const m of E.kategorije[0].moznosti) t.push({ src: await shot(el, m.n ? { [el]: m.n } : null), name: m.ime, price: m.n ? m.cena_eur.toLocaleString('de-DE') + ' €' : 'serijski', stat: m.kaj_nudi });
+      const imena = await page.evaluate(({ id, el }) => [0, 1, 2, 3].map(j => { const q = DELI.ime && DELI.ime(Core.MODELS.find(m => m.id === id), el, j); return q ? q[0] : null; }), { id, el });   // (a lorry's deflector is no wing)
+      for (const [j, m] of E.kategorije[0].moznosti.entries()) t.push({ src: await shot(el, m.n ? { [el]: m.n } : null), name: imena[j] || m.ime, price: m.n ? m.cena_eur.toLocaleString('de-DE') + ' €' : 'serijski', stat: m.kaj_nudi });
       return { id: table ? E.element : id, name: E.element, t }; };
     for (const one of table ? cars : els) { const rows = []; for (const o of table ? els : cars) rows.push(await row(table ? one : o, table ? o : one));
       const src = await page.evaluate(async ({ rows, head, all }) => { const TW = 400, TH = 236, HD = 44, CH = all ? 46 : 0, c = document.createElement('canvas'); c.width = 4 * TW; c.height = HD + rows.length * (TH + 4 + CH); const x = c.getContext('2d');

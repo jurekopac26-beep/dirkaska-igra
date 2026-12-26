@@ -96,6 +96,7 @@
   // (25. 12. 2026, the user: »vsak del ki ga lahko zamenjas na avtu ima samo 4 dele«: every element's menu is one row of four, as the light
   // drawers' since P861: the car's own (free, »✓ imaš«) and three to buy; no tabs. [name, English name, price, [0, j]]; the paint and the
   // service not)
+  const imeDela = (el, k, o) => DELI.ime && DELI.ime(M(), el, k) || o;   // (an option's name on this car: a lorry's deflector is no wing, js/deli/spojlerji.js)
   const D4 = {}; for (const el in EL) if (EL[el].c.length === 1) D4[el] = EL[el].c[0][1].map((o, j) => j ? [o[0], o[0][1], o[1], [0, j]] : [o[0]]);
   // (a part with no drawer or shelf of its own: the menus its link is in, the first of them the car shows; the tyres' and the rims' are on every car)
   const REL = { relijske_luci: ['zarometi', 'platisca'], matice: ['platisca'], vlecne_kljuke: ['zadnje_luci', 'gume'], lovilci_blata: ['gume'], soncni_pas: ['zatemnitev', 'gume'], zaluzije: ['zatemnitev', 'gume'], crte: ['nalepke', 'gume'], antena: ['ogledala', 'gume'] };
@@ -571,7 +572,7 @@
       html += '<div class="g-mh"><h3>' + esc(L2(E.n)) + '</h3></div><div class="g-mg">' + D4[el].map((q, k) => { const v = q[3] || null, st = !k;
         const fit = st ? !cur : !!cur && !!v && cur[0] === v[0] && cur[1] === v[1], sel = st ? m.stk : !m.stk && !!v && m.sel[0] === v[0] && m.sel[1] === v[1], mine = st || fit || (!!v && haveIt(c, el, v)), lock = k === 3 && raceLocked(c, el);
         const t = st ? 0 : v[0], j = st ? -1 : v[1], pic = partPic(el, t, j), n = st ? 1 : optN(el, v), pr = st ? 0 : price(el, t, j), was = st ? 0 : GarageShop.full(el, t, j, S.car);   // (n: the icon by the part's shape)
-        return '<button class="g-tl' + (sel ? ' sel' : '') + (fit ? ' fit' : '') + (lock ? ' lock' : '') + '" data-tile="' + t + ',' + j + '" data-d4="' + k + '"><span class="pi">' + (pic ? '<img class="pt" alt="" src="' + pic + '">' : ICON[el](n - 1 >> 2, n - 1 & 3, COLORS[c.color] && COLORS[c.color][0])) + '</span><div><b>' + esc(L2(q[0])) + '</b><small>' + esc(st ? tr('serijski del') : lock ? tr('🔒 najprej športni paket') : L2(opt(el, t, j)[2])) + '</small><i>' +
+        return '<button class="g-tl' + (sel ? ' sel' : '') + (fit ? ' fit' : '') + (lock ? ' lock' : '') + '" data-tile="' + t + ',' + j + '" data-d4="' + k + '"><span class="pi">' + (pic ? '<img class="pt" alt="" src="' + pic + '">' : ICON[el](n - 1 >> 2, n - 1 & 3, COLORS[c.color] && COLORS[c.color][0])) + '</span><div><b>' + esc(L2(imeDela(el, k, q[0]))) + '</b><small>' + esc(st ? tr('serijski del') : lock ? tr('🔒 najprej športni paket') : L2(opt(el, t, j)[2])) + '</small><i>' +
           (mine ? '<em class="own">' + esc(tr('✓ imaš')) + '</em>' : pr !== was ? '<s>' + eur(was) + '</s><em>' + eur(pr) + '</em>' : eur(pr)) + '</i></div></button>'; }).join('') + '</div>';
       if (m.stk) { ok = !cur; can = !!cur; buy = ok ? tr('NAMEŠČENO ✓') : tr('NAMESTI'); }
       else { const [st, sj] = m.sel, fitSel = !!cur && cur[0] === st && cur[1] === sj, mineSel = haveIt(c, el, [st, sj]), lockSel = sj === 3 && raceLocked(c, el);
@@ -645,7 +646,7 @@
     ppArm();   // (PREJ/POTEM: the car as it was, before this part)
     const c = C(), L0 = levels(c.parts), was = c.parts[el]; if (v && !isStock(el, v)) c.parts[el] = v; else delete c.parts[el]; const L1 = levels(c.parts), k = EL[el].k; save(); render();
     if (el === 'zarometi') lampsOut = c.parts[el] ? null : S.car;   // (K223, 24. 12.: back to the stock lamps: out when the show ends, lampsStock)
-    const name = L2(EL[el].n) + ' · ' + (v ? L2(opt(el, v[0], v[1])[0]) : tr('serijsko'));
+    const name = L2(EL[el].n) + ' · ' + (v ? L2(imeDela(el, v[1], opt(el, v[0], v[1])[0])) : tr('serijsko'));
     lastFit = name;
     // (a tyre or a rim: an arm puts it on, from the regal when it stands there, else off the trolley; KONČANO when it is on)
     // (D, mašina B: vsak del kratko, ≈ 2 s; dolge predstave z rokami ostanejo v garage3d za kasneje)

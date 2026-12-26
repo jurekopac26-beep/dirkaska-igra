@@ -517,5 +517,5 @@ var DELI = (function () {
     return e;
   }
 
-  return { DATA, element, option, near, nums, has, build, add, seg, wheel, mesh, effect, clean, split, key, lampLook, lampBox, SPOJ, mounts: (M) => (M && M.def && M.def.mounts) || null };
+  return { DATA, SER, element, option, near, nums, has, build, add, seg, wheel, mesh, effect, clean, split, key, lampLook, lampBox, SPOJ, mounts: (M) => (M && M.def && M.def.mounts) || null };
 })();

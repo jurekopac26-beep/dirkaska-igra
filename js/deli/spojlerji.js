@@ -409,6 +409,18 @@
       if (q.ys == null) q.ys = Math.min(q.yf || 9, q.yr || 9);
     });
   };
+  // the names of the upper rear spoiler's four by the kind of vehicle, [sl, en] (null: the element's own: no wing, a ducktail, a GT wing,
+  // a prototype's); a car with a wing of its own is never »without a wing«
+  const IME = {
+    visoko: [0, ['Dvignjeno krilo', 'Raised wing'], ['Široko krilo', 'Wide wing'], ['Karbonsko dirkalno', 'Carbon race wing']],
+    tovornjak: [['Brez usmernika', 'No deflector'], ['Strešni usmernik', 'Roof deflector'], ['Visoki usmernik', 'Tall deflector'], ['Karbonski s krilcem', 'Carbon with a winglet']],
+    teren: [['Brez spojlerja', 'No spoiler'], ['Strešni spojler', 'Roof spoiler'], ['Široki spojler', 'Wide spoiler'], ['Karbonski dvojni', 'Carbon twin']],
+    keson: [['Brez krila', 'No wing'], ['Krilo na stebričkih', 'Wing on pylons'], ['Široko krilo', 'Wide wing'], ['Karbonsko dvojno', 'Carbon twin wing']],
+  };
+  DELI.ime = (M, el, j) => {
+    const m = el === 'krilo' && DELI.mounts(M), v = m && m.krilo && m.krilo.v, up = v === 'formula' || v === 'lm', L = IME[up ? 'visoko' : v];
+    return !m ? null : !j && (up || DELI.SER[M.id]) ? ['Serijsko krilo', 'Stock wing'] : L && L[j] || null;
+  };
   DELI.rest = (K, M) => { const f = K.fitted, m = M && M.def && M.def.mounts; if (f && m) for (const id of TRI.concat('krilo')) if (f[id] && m[id]) K.deli(id, () => {}); };
   // (which of the four spoilers a point of the body's own paint belongs to (the garage's pick: js/garage3d.js), so that each opens its menu
   // with the stock one on too: low ahead of the front wheels, low behind the rear ones, low between them, the deck's rear edge. K: the
