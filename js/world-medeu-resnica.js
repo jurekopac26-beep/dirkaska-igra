@@ -11,8 +11,8 @@
 (() => { 'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK) return;
   const API = World.api, { TAU, cyl, ico, ouRod, caGround, clamp, rpHash, vrNear } = API, LK = API.PL_LOOK.medeu; if (!LK) return;
-  let T, LAMP = [], ROW = [], FACE = [], FOUNT = null, HOUSES = [];
-  API.sync.push(() => { ({ T } = API); LAMP = []; ROW = []; FACE = []; FOUNT = null; HOUSES = []; });   // (the last build's places freed at the next build)
+  let T, LAMP = [], ROW = [], RIBS = [], FOUNT = null, HOUSES = [];
+  API.sync.push(() => { ({ T } = API); LAMP = []; ROW = []; RIBS = []; FOUNT = null; HOUSES = []; });   // (the last build's places freed at the next build)
 
   /* ---- the data (game metres, x east, z south; s: metres along the course from its first point) ---- */
   const LIT = [[0, 2868], [3584, 5191]];                 // the stretches with lit=yes, metres after the start line (behind the dam there is none)
@@ -42,6 +42,14 @@
   const TREES = [[252.4, 1042.7, 326.1, 1040.1], [336.6, 1040.3, 371.7, 1038.8], [431.1, 1038.5, 383.1, 1038.6], [-176.7, -123.0, -188.9, -136.9, -336.1, -211.3]];
   const LONE = [[-166.9, -62.6], [-145.2, -48.8]];
   // the rock faces (natural=cliff) 1326228626, 1326228270, 1326228269
+  // bare rock (OpenStreetMap ways 171513673, 1340518136, 1367644171, 1367672047; ODbL), as game metres, simplified to 4 m
+  const BARE = [
+    [-14, 1105, -30, 1043, -22, 986, -32, 964, -48, 956, -46, 946, -37, 924, 0, 893, 69, 864, 73, 843, 101, 813, 105, 779, 90, 678, 63, 621, -7, 504, -20, 500, -49, 514, -73, 493, -54, 471, -8, 476, 20, 510,
+      131, 717, 179, 866, 178, 971, 163, 988, 152, 974, 147, 928, 143, 991, 127, 1028, 132, 1061, 139, 1061, 146, 1133, 141, 1145, 92, 1184, 6, 1282, -10, 1276, -26, 1254, -30, 1227, -55, 1207, -43, 1174, -30, 1173,
+      -25, 1166, -29, 1156, -9, 1147],
+    [-350, 282, -282, 293, -185, 333, -168, 345, -166, 369, -183, 363, -182, 346, -188, 340, -228, 321, -289, 309, -301, 312],
+    [-140, 1253, -161, 1208, -157, 1187, -137, 1182, -100, 1208, -68, 1250, -52, 1250, -24, 1274, -33, 1296, -60, 1309, -88, 1296, -87, 1282, -102, 1279, -128, 1339, -140, 1348, -162, 1348, -143, 1316, -121, 1301, -115, 1281, -121, 1249],
+    [185, 1661, 169, 1679, 167, 1703, 205, 1727, 207, 1750, 242, 1765]];
   const CLIFFS = [
     [-172.7, 402.5, -174.0, 392.2, -177.3, 383.7, -177.1, 372.1, -181.2, 360.4, -178.7, 352.3, -180.2, 343.6, -185.8, 336.7, -198.2, 333.0, -212.7, 325.5, -225.8, 317.6, -244.6, 314.7,
       -260.2, 313.0, -275.9, 308.6, -286.9, 305.9, -298.5, 309.5, -307.8, 304.7, -313.8, 296.4, -325.2, 295.3, -334.6, 297.6, -339.8, 303.8],
@@ -90,7 +98,10 @@
     for (const Q of TREES) for (const [x, z] of walk(Q, 6)) tree(x, z); for (const [x, z] of LONE) tree(x, z);
 
     FOUNT = null; { let [x, z, R] = FOUNTAIN; const n = near(x, z), d = R + OUT + 0.05 - past(x, z); if (n && d > 0 && d < 5) { x += T.nx[n.i] * n.sd * d; z += T.nz[n.i] * n.sd * d; } if (past(x, z) >= R + OUT - 0.2) { FOUNT = [x, z, R]; keep(x, z, R + 0.6); } }
-    FACE = CLIFFS.map((Q) => walk(Q, 4)); for (const Q of FACE) for (const [x, z] of Q) keep(x, z, 3);
+    for (const Q of CLIFFS) for (const [x, z] of walk(Q, 4)) keep(x, z, 3);
+    // the ribs of the bare rock by the road, off everything else
+    RIBS = []; { const R = API.rng(8852); for (const Q of BARE) { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let j = 0; j < Q.length; j += 2) { x0 = Math.min(x0, Q[j]); x1 = Math.max(x1, Q[j]); z0 = Math.min(z0, Q[j + 1]); z1 = Math.max(z1, Q[j + 1]); }
+      for (let X = x0; X < x1; X += 8) for (let Z = z0; Z < z1; Z += 8) { const x = X + R() * 8, z = Z + R() * 8, a = 1.4 + 3.4 * R() * R(), k = R(); if (k > 0.42 || !inPoly(Q, x, z)) continue; const m = past(x, z); if (m > 34 || m < a + 2.2 || !free(x, z, a)) continue; RIBS.push([x, z, a]); keep(x, z, a + 0.4); } } }
     for (const [, Q] of WALLS) for (const [x, z] of walk(Q, 2.5)) keep(x, z, 1.2);
     for (const Q of FENCES) for (const [x, z] of walk(Q, 2.5)) keep(x, z, 1);
     for (const [a, b, sd] of BYROAD) for (let s = a; s <= b; s += 2.5) { const p = byBar(T.startS + s, sd, 2.1); keep(p[0], p[1], 1); }
@@ -157,7 +168,7 @@
   // The ground's own colours by the road (LOOK.gcol, over the shared ones): the satellite's 10 m pixels are half asphalt there, so its share gives way to late-summer grass
   // (green, straw and lush by turns), the forest's floor under trees and bare earth on the steep. On the verge grit lies along the asphalt and gives way to the grass
   // before the barrier, somewhere sooner and somewhere (where cars stop) later; behind the barrier the slope goes on in the same colour. Rock, scree and snow stay.
-  const GC = { grass: [0.44, 0.465, 0.245], straw: [0.59, 0.515, 0.34], lush: [0.335, 0.425, 0.205], floor: [0.37, 0.36, 0.22], litter: [0.45, 0.355, 0.25], soil: [0.51, 0.435, 0.345], grit: [0.57, 0.535, 0.435] };
+  const GC = { grass: [0.44, 0.465, 0.245], straw: [0.59, 0.515, 0.34], lush: [0.335, 0.425, 0.205], floor: [0.37, 0.36, 0.22], litter: [0.45, 0.355, 0.25], soil: [0.51, 0.435, 0.345], grit: [0.57, 0.535, 0.435], rock: [0.6, 0.555, 0.505] };
   const ss = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, to = (C, q, k) => { C[0] += (q[0] - C[0]) * k; C[1] += (q[1] - C[1]) * k; C[2] += (q[2] - C[2]) * k; }, GQ = [0, 0, 0];
   LK.verge = [0.56, 0.55, 0.5, 0];
   LK.gcol = (x, z, A, C, dd) => {
@@ -165,9 +176,58 @@
     const n2 = P.n2(x, z), n4 = P.n4(x, z), n6 = P.n6(x, z), own = lc === 4 || lc === 5 || lc === 7 ? 0.25 : lc === 3 ? 0.45 : 0.78 - 0.4 * ss(20, 160, dd);
     if (lc === 1) { GQ[0] = GC.floor[0]; GQ[1] = GC.floor[1]; GQ[2] = GC.floor[2]; to(GQ, GC.litter, 0.6 * ss(0.5, 0.8, n4)); to(GQ, GC.lush, 0.5 * ss(0.5, 0.75, n2)); }
     else { GQ[0] = GC.grass[0]; GQ[1] = GC.grass[1]; GQ[2] = GC.grass[2]; to(GQ, GC.straw, 0.85 * ss(0.42, 0.75, n2 * 0.6 + n4 * 0.4)); to(GQ, GC.lush, 0.8 * ss(0.5, 0.78, P.c5(x, z) * 0.6 + P.c2(x, z) * 0.4)); }
-    to(GQ, GC.soil, 0.55 * ss(0.62, 0.85, n6 * 0.6 + n4 * 0.4)); to(C, GQ, own);
+    to(GQ, GC.soil, 0.55 * ss(0.62, 0.85, n6 * 0.6 + n4 * 0.4)); to(C, GQ, own); if (dd < 90 && BARE.some((Q) => inPoly(Q, x, z))) to(C, GC.rock, 0.3 + 0.65 * ss(0.36, 0.62, n4 * 0.5 + n6 * 0.5));   // (OpenStreetMap: bare rock, grass in its hollows)
     if (dd < 4) { const q = API.vrNear(x, z), e = q.i < 0 ? 9 : q.d - T.w; to(C, GC.grit, dd > 0 ? 0.35 * (1 - dd / 4) * ss(0.4, 0.8, n2) : e < 1 ? 1 : 0.12 + 0.6 * ss(0.5, 0.85, n2 * 0.65 + n4 * 0.35)); }
   };
+
+  /* ---- granite (25. 12.): broken faces along the mapped cliffs, ribs on the mapped bare rock, boulders at their foot ---- */
+  const STONE = [[0.8, 0.735, 0.67], [0.73, 0.68, 0.63], [0.87, 0.775, 0.695], [0.665, 0.625, 0.585]], TURF = [0.5, 0.53, 0.29], SUN = [-0.687, 0.64, 0.344];
+  // granite from a few metres (512 px = 7 m, seamless): blocks between wandering joints, finer cracks here and there, runs of water, rust and lichen, grain
+  function graTex() {
+    const S = 512, Q = API.rng(6127), lat = (n, m) => { const L = new Float32Array(n * m); for (let i = 0; i < n * m; i++) L[i] = Q(); return (u, v) => { const x = u * n, y = v * m, i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f *= f * (3 - 2 * f); g *= g * (3 - 2 * g); const q = (p, r) => L[((r % m + m) % m) * n + (p % n + n) % n]; return (q(i, j) * (1 - f) + q(i + 1, j) * f) * (1 - g) + (q(i, j + 1) * (1 - f) + q(i + 1, j + 1) * f) * g; }; };
+    const O = [0, 0]; const vor = (n, m) => { const X = new Float32Array(n * m), Y = new Float32Array(n * m), I = new Float32Array(n * m); for (let k = 0; k < n * m; k++) { X[k] = 0.1 + 0.8 * Q(); Y[k] = 0.1 + 0.8 * Q(); I[k] = Q(); }
+      return (u, v) => { const x = u * n, y = v * m, i = Math.floor(x), j = Math.floor(y); let a = 9, b = 9, id = 0; for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) { const k = (((j + q) % m + m) % m) * n + ((i + p) % n + n) % n, dx = i + p + X[k] - x, dy = j + q + Y[k] - y, d = dx * dx + dy * dy; if (d < a) { b = a; a = d; id = I[k]; } else if (d < b) b = d; } O[0] = Math.sqrt(b) - Math.sqrt(a); O[1] = id; }; };   // (how far from the joint, the block's own number)
+    const n5 = lat(5, 5), n11 = lat(11, 11), n30 = lat(30, 30), n30b = lat(30, 30), n80 = lat(80, 80), run = lat(34, 3), A = vor(5, 4), B = vor(15, 12), c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), im = x.createImageData(S, S), D = im.data;
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const u = i / S, v = j / S, w = n30(u, v) - 0.5, z = n30b(u, v) - 0.5, U = u + w * 0.035 + (n11(u, v) - 0.5) * 0.05, V = v + z * 0.035, big = n5(u, v), mid = n11(v, u), gr = Q() - 0.5; A(U, V); const ea = O[0], ia = O[1]; B(U, V); const eb = O[0], ib = O[1];
+      let L = 0.8 + 0.17 * (ia - 0.5) + 0.12 * (ib - 0.5) + 0.2 * (big - 0.5) + 0.12 * (mid - 0.5) + 0.1 * (n80(u, v) - 0.5) + 0.1 * gr + 0.1 * (ss(0.05, 0.11, ea) - ss(0.11, 0.3, ea)); L *= 1 - 0.62 * (1 - ss(0.008, 0.055, ea)); L *= 1 - 0.42 * (1 - ss(0.01, 0.1, eb)) * ss(0.36, 0.6, mid); L *= 1 - 0.24 * ss(0.58, 0.86, run(u, v)) * ss(0.3, 0.6, big);
+      const t = ss(0.45, 0.75, n11(u + 0.37, v + 0.11)), l = 0.5 * ss(0.56, 0.74, n30(v + 0.2, u) * 0.6 + n5(v, u + 0.3) * 0.4) * (gr > -0.2 ? 1 : 0.3), k = (j * S + i) * 4; D[k] = 255 * Math.min(1, L * (1 + 0.07 * t) * (1 - 0.1 * l)); D[k + 1] = 255 * Math.min(1, L * (1 - 0.01 * t) * (1 - 0.02 * l)); D[k + 2] = 255 * Math.min(1, L * (1 - 0.1 * t) * (1 - 0.36 * l)); D[k + 3] = 255; }
+    x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+  }
+  // a net of points V[row][column] as rock: flat faces split this way and that, one tint to a block, each point's shade K (cracks dark, edges light), turf where a face lies flat; what is turned from the sun is painted lighter and warmer, for the light the road and the slope opposite throw back at it
+  function net(G, V, K, ins, sd, wrap) {
+    for (let r = 0; r + 1 < V.length; r++) { const A = V[r], B = V[r + 1], n = A.length; for (let c = 0; c + (wrap ? 0 : 1) < n; c++) { const d = (c + 1) % n, P = [A[c], A[d], B[d], B[c]]; if (!P[0] || !P[1] || !P[2] || !P[3]) continue;
+      const g = G(P[0][0], P[0][2]), k = [K[r][c], K[r][d], K[r + 1][d], K[r + 1][c]], In = ins(c), s0 = STONE[(rpHash(sd + (c >> 1), (r >> 1) + 5) * 4) | 0], w = rpHash(sd + c, r + 90);
+      for (const [i, j, m] of w < 0.5 ? [[0, 1, 2], [0, 2, 3]] : [[0, 1, 3], [1, 2, 3]]) { const a = P[i], b = P[j], q = P[m], ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = q[0] - a[0], vy = q[1] - a[1], vz = q[2] - a[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, nl = Math.hypot(nx, ny, nz); if (nl < 1e-4) continue;
+        if ((a[0] - In[0]) * nx + (a[1] - In[1]) * ny + (a[2] - In[2]) * nz < 0) nl = -nl; nx /= nl; ny /= nl; nz /= nl;
+        const f = 0.85 * ss(0.66, 0.92, ny) * (0.35 + 0.65 * w), e = 1 + 0.6 * (1 - ss(-0.1, 0.55, nx * SUN[0] + ny * SUN[1] + nz * SUN[2])), C = [(s0[0] + (TURF[0] - s0[0]) * f) * e, (s0[1] + (TURF[1] - s0[1]) * f) * (0.05 + 0.95 * e), (s0[2] + (TURF[2] - s0[2]) * f) * (0.12 + 0.88 * e)], sh = (v) => [C[0] * v, C[1] * v, C[2] * v], top = Math.abs(ny) > 0.8, X = Math.abs(nx) > Math.abs(nz), uv = (p) => top ? [p[0] / 7, p[2] / 7] : [(X ? p[2] : p[0]) / 7, p[1] / 7];
+        g.triO(a, b, q, sh(k[i]), In, sh(k[j]), sh(k[m]), uv(a), uv(b), uv(q)); } } }
+  }
+  // one rock out of the ground: n points round in rings [reach, height]; each point stands on its own ground, lvl of it level with the rock's middle (the slope's lower side is the taller one)
+  function lump(G, x, z, a, b, h, rot, sd, n, RG, lvl) {
+    const y0 = caGround(x, z), c = Math.cos(rot), s = Math.sin(rot), V = [], K = [];
+    RG.forEach(([ro, hi], r) => { const A = [], B = []; for (let k = 0; k < n; k++) { const t = TAU * (k + 0.4 * (r & 1)) / n, ca = Math.cos(t), sa = Math.sin(t), j = rpHash(sd + k, sd * 3 + r * 7), m = ro * (1 + 0.4 * (rpHash(sd * 5 + k, 77) - 0.5) + 0.24 * (j - 0.5)) / Math.pow(Math.abs(ca * ca * ca) + Math.abs(sa * sa * sa), 1 / 3);
+      const u = ca * a * m, v = sa * b * m, px = x + u * c - v * s, pz = z + u * s + v * c, gy = ro ? caGround(px, pz) : y0; A.push([px, (r ? gy + (y0 - gy) * lvl : Math.min(gy, y0)) + hi * h * (ro ? 0.85 + 0.3 * rpHash(sd + k * 3, r + 11) : 1), pz]); B.push(0.7 + 0.34 * clamp(hi, 0, 1) + 0.16 * (j - 0.5)); } V.push(A); K.push(B); });
+    const In = [x, y0 - 0.2 * h, z]; net(G, V, K, () => In, sd, true);
+  }
+  const RIB = [[1.04, -0.35], [1, 0.32], [0.86, 0.74], [0.52, 0.97], [0, 1.02]], COB = [[0.95, -0.3], [1, 0.38], [0.66, 0.86], [0, 1]];
+  function granite(root, out, taken, st) {
+    const ch = new API.Chunks(160, true), G = (x, z) => ch.get(x, z), nA = API.valueNoise2(9301, 6), nB = API.valueNoise2(9302, 2.4), nH = API.valueNoise2(9303, 16), D = 1.2, R = 8;
+    CLIFFS.forEach((Q, l) => {
+      const S = walk(Q, D).map(([x, z]) => { const e = 4, gx = (caGround(x + e, z) - caGround(x - e, z)) / (2 * e), gz = (caGround(x, z + e) - caGround(x, z - e)) / (2 * e); return { x, z, gx, gz, ok: Math.hypot(gx, gz) > 0.25 && past(x, z) > 3 && !taken(x, z, 1) ? 1 : 0 }; }), n = S.length;
+      const sm = (k, f) => { let a = 0, w = 0; for (let d = -5; d <= 5; d++) { const m = 6 - Math.abs(d); if (S[k + d]) a += f(S[k + d]) * m; w += m; } return a / w; };   // (beyond its ends there is nothing: the face runs out)
+      const V = [], O = [], K = [], In = []; for (let r = 0; r <= R + 2; r++) { V.push([]); O.push([]); K.push([]); }
+      for (let k = 0; k < n; k++) { const q = S[k], gx = sm(k, (p) => p.gx), gz = sm(k, (p) => p.gz), gl = Math.hypot(gx, gz) || 1, ux = gx / gl, uz = gz / gl, y0 = caGround(q.x, q.z), rise = caGround(q.x + ux * 6, q.z + uz * 6) - y0, s = k * D, w = l * 57;
+        const h = clamp(rise * 1.05, 0, 5.2) * (0.66 + 0.6 * nH(s, w)) * ss(0.3, 0.9, sm(k, (p) => p.ok)), none = !q.ok || h < 0.6, l1 = 0.24 + 0.3 * nA(s, 60 + w), l2 = 0.62 + 0.25 * nA(s, 90 + w); In.push([q.x + ux * 5, y0 - 2, q.z + uz * 5]);
+        for (let r = 0; r <= R + 2; r++) { const t = Math.min(1, r / R); let y = y0 - 0.7 + (h + 0.7) * t, o = -0.6 + 0.26 * h * t + 1.5 * (Math.round(nA(s, y * 1.5 + w) * 5) / 5 - 0.5) + 0.7 * (nB(s, y * 1.6 + w) - 0.5) + 0.7 * ss(l1 - 0.07, l1 + 0.07, t) + 0.7 * ss(l2 - 0.07, l2 + 0.07, t); if (r > R) o += r === R + 1 ? 1.5 : 3;
+          const x = q.x + ux * o, z = q.z + uz * o; if (r > R) y = r === R + 1 ? Math.max(y - 0.1, caGround(x, z) + 0.25) : caGround(x, z) - 0.6; O[r].push(o); V[r].push(none ? null : [x, y, z]); } }
+      for (let r = 0; r <= R + 2; r++) for (let k = 0; k < n; k++) { const a = O[r], m = ((a[k - 1] ?? a[k]) + (a[k + 1] ?? a[k])) / 2, wet = ss(0.62, 0.85, nB(k * D * 1.4, 33 + l * 57)); K[r].push(clamp(0.84 + 0.24 * Math.min(1, r / R) - 0.42 * (a[k] - m) - 0.16 * wet + 0.12 * (rpHash(k, r + 400) - 0.5), 0.5, 1.16)); }
+      net(G, V, K, (c) => In[c], 71 + l * 13, false); st.faces += V[0].filter(Boolean).length;
+      for (let k = 1; k < n; k += 2) { if (!V[0][k] || rpHash(k, 610 + l) > 0.55) continue; const q = S[k], gl = Math.hypot(q.gx, q.gz) || 1, o = 0.9 + 2.4 * rpHash(k, 620 + l), x = q.x - q.gx / gl * o, z = q.z - q.gz / gl * o, r = 0.28 + 0.62 * Math.pow(rpHash(k, 630 + l), 2); if (past(x, z) < r + OUT || taken(x, z, r) || onLane(x, z, r + 0.5)) continue; lump(G, x, z, r, r * (0.7 + 0.3 * rpHash(k, 640)), r * (0.9 + 0.5 * rpHash(k, 650)), rpHash(k, 660) * TAU, 900 + k + l * 400, 7, COB, 0.4); st.stones++; }
+    });
+    RIBS.forEach(([x, z, a], k) => { const q = rpHash(k, 700), gx = caGround(x + 3, z) - caGround(x - 3, z), gz = caGround(x, z + 3) - caGround(x, z - 3); lump(G, x, z, a, a * (0.55 + 0.3 * q), a * (0.42 + 0.3 * rpHash(k, 701)), Math.atan2(gz, gx) + (rpHash(k, 702) - 0.5) * 1.6, 2000 + k * 17, 11, RIB, 0.55); st.ribs++;
+      for (let m = 0; m < 3; m++) { if (rpHash(k * 3 + m, 710) > 0.6) continue; const t = rpHash(k * 3 + m, 711) * TAU, d = a * (1.1 + 0.8 * rpHash(k * 3 + m, 712)), px = x + Math.cos(t) * d, pz = z + Math.sin(t) * d, r = 0.25 + 0.5 * Math.pow(rpHash(k * 3 + m, 713), 2); if (past(px, pz) < r + OUT || taken(px, pz, r) || onLane(px, pz, r + 0.5)) continue; lump(G, px, pz, r, r * 0.8, r * 1.1, t, 5000 + k * 9 + m, 7, COB, 0.4); st.stones++; } });
+    const t = graTex(); (out.ownTex = out.ownTex || []).push(t); for (const g of ch.map.values()) st.granite += g.P.length / 3; ch.addTo(root, new THREE.MeshLambertMaterial({ map: t, vertexColors: true }), true, true);
+  }
 
   const baseX = LK.extra;
   const onLane = (x, z, m) => ESCAPE.some((q) => dLine(q[1], x, z) < q[0] / 2 + m) || !!(LK.medeuOnWay && LK.medeuOnWay(x, z, m));
@@ -175,8 +235,8 @@
   LK.extra = function (o) { const r = baseX ? baseX.call(this, o) : undefined; if (!T) return r; o.out.medeuResnica = lay(o);
     o.out.medeuResnica.tla = tla(o); o.excluded = () => true; return r; };   // (the shared roadside patches and tufts, js/world-chase-bt20.js, -bt35.js, -bt80.js, stay off this road: its verges are drawn below, »Medeu, resnični kraj« 25. 12.)
 
-  function lay({ scen, out, P, excl, CR }) {
-    const st = { lamps: 0, low: 0, walls: 0, byroad: 0, rails: 0, fence: 0, fountain: 0, square: 0, escape: 0, trees: 0, faces: 0, verts: 0 }, count = () => { let v = 0; for (const g of scen.map.values()) v += g.P.length / 3; return v; }, v0 = count();
+  function lay({ scen, root, out, P, excl, CR }) {
+    const st = { lamps: 0, low: 0, walls: 0, byroad: 0, rails: 0, fence: 0, fountain: 0, square: 0, escape: 0, trees: 0, faces: 0, ribs: 0, stones: 0, granite: 0, verts: 0 }, count = () => { let v = 0; for (const g of scen.map.values()) v += g.P.length / 3; return v; }, v0 = count();
     const PF = out.propFloor, others = (excl || []).filter((e) => !e.mr), G = (x, z) => scen.get(x, z), pads = (P && P.pads) || [];
     const taken = (x, z, m) => others.some((e) => Math.hypot(x - e.x, z - e.z) < e.r + m), inPad = (x, z) => pads.some((p) => Math.hypot(x - p.x, z - p.z) < p.r - 0.5);
 
@@ -237,12 +297,7 @@
     let jt = 0; ROW.forEach(([x, z], k) => { if (taken(x, z, 0.3)) return; const y = caGround(x, z), g = G(x, z), h = 6.5 + 2.5 * rpHash(k, 51), c = LEAF[k % 3]; cyl(g, x, y - 0.3, z, 0.17, h * 0.5, 5, BARK, null, 0.11);
       for (let m = 0; m < 3; m++) { const a = m * 2.1 + k, d = m ? 0.8 : 0; ico(g, x + Math.cos(a) * d, y + h * (0.5 + 0.17 * m), z + Math.sin(a) * d, h * (0.25 - 0.035 * m), 1.15, c.map((v) => v * (0.9 + 0.12 * m)), () => rpHash(k * 7 + m, 60 + (jt++ % 12)), 0.3); } CR.avoid(x, z, 0.8); st.trees++; });
 
-    // the rock faces: along the mapped line a broken face up from it, then back into the slope behind; none where the ground is too flat for one
-    for (const Q of FACE) { const row = Q.map(([x, z], j) => { const e = 3, gx = (caGround(x + e, z) - caGround(x - e, z)) / (2 * e), gz = (caGround(x, z + e) - caGround(x, z - e)) / (2 * e), sl = Math.hypot(gx, gz); if (sl < 0.28 || past(x, z) < 3) return null;
-        const ux = gx / sl, uz = gz / sl, k = rpHash(j, Math.round(x)), rise = caGround(x + ux * 6, z + uz * 6) - caGround(x, z); if (rise < 1.4) return null; const h = clamp(rise * 0.95, 1.2, 4.2) * (0.75 + 0.35 * k), B = [x - ux * 0.5, 0, z - uz * 0.5]; B[1] = caGround(B[0], B[2]) - 0.5; const F = [x + ux * (0.5 + 0.7 * k), 0, z + uz * (0.5 + 0.7 * k)]; F[1] = caGround(x, z) + h * 0.6;
-        const C = [x + ux * (1.5 + k), 0, z + uz * (1.5 + k)]; C[1] = caGround(x, z) + h; const D = [x + ux * 6.5, 0, z + uz * 6.5]; D[1] = caGround(D[0], D[2]) - 0.3; C[1] = Math.max(C[1], caGround(C[0], C[2]) + 0.4); return [B, F, C, D]; });
-      for (let j = 0; j + 1 < row.length; j++) { const A = row[j], B = row[j + 1]; if (!A || !B || taken(Q[j][0], Q[j][1], 1)) continue; const g = G(A[1][0], A[1][2]), ins = [(A[3][0] + B[3][0]) / 2, Math.min(A[0][1], B[0][1]) - 1, (A[3][2] + B[3][2]) / 2];
-        for (let m = 0; m < 3; m++) { const c = ROCK[(rpHash(j, m + 40) * 4) | 0], q = m === 2 ? c.map((v) => v * 1.08) : c, c2 = q.map((v) => v * 0.92); if (j & 1) { g.triO(A[m], B[m], B[m + 1], q, ins); g.triO(A[m], B[m + 1], A[m + 1], c2, ins); } else { g.triO(A[m], B[m], A[m + 1], q, ins); g.triO(B[m], B[m + 1], A[m + 1], c2, ins); } } st.faces++; } }
+    granite(root, out, taken, st);
 
     st.verts = count() - v0; for (const k in st) st[k] = Math.round(st[k]); return st;
   }

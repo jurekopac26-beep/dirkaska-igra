@@ -22,7 +22,7 @@
     seed: 4730, bkSmooth: 1, cragSit: 1, board: 'MEDEU', sub: 'ILE ALATAU', banner: ['MEDEU', 'ILE ALATAU · 2 SERPENTINES'],
     grass: [0.42, 0.5, 0.25], grassDry: [0.62, 0.57, 0.33], grassLush: [0.32, 0.47, 0.2], shrub: [0.2, 0.3, 0.15],
     rock: [0.55, 0.52, 0.5], rockWarm: [0.62, 0.54, 0.49], lichen: [0.38, 0.38, 0.33], scree: [0.64, 0.61, 0.58],
-    noCrag: () => true, shoulderAt: () => 0, vergeN: 1,
+    noCrag: () => true, noRockLC: [0, 1, 2, 3, 4, 5, 6], shoulderAt: () => 0, vergeN: 1,
     sat: 0.5, satV: 1.3, snowLine: 3550, snowC: [1.0, 1.02, 1.06],
     rockCols: [[0.55, 0.52, 0.5], [0.6, 0.55, 0.52], [0.48, 0.47, 0.46], [0.64, 0.6, 0.57], [0.52, 0.48, 0.46], [0.45, 0.45, 0.43]],   // (the granite: grey, a little pink, lichened)
     centre: [0.95, 0.95, 0.92], dash: [3, 9], solidNear: 70,
