@@ -79,7 +79,7 @@
     }
     DT = new THREE.DataTexture(mips[0].data, NP, NP, THREE.RGBAFormat);
     DT.mipmaps = mips; DT.generateMipmaps = false; DT.wrapS = DT.wrapT = THREE.RepeatWrapping;
-    DT.magFilter = THREE.LinearFilter; DT.minFilter = THREE.LinearMipmapLinearFilter; DT.anisotropy = 4; DT.needsUpdate = true;
+    DT.magFilter = THREE.LinearFilter; DT.minFilter = THREE.LinearMipmapLinearFilter; DT.needsUpdate = true;
     return DT;
   }
 
