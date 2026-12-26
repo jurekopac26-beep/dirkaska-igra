@@ -132,7 +132,7 @@ Samo narisano, v `js/world-tapini.js` in `js/world-tapini-dan.js`. Potek, širin
 
 Prvo nalaganje je daljše, ker se slike krošenj, listja, blata in kamnov narišejo v kodi (brez datotek s slikami); ob ponovnem nalaganju so že narisane. Slika daljnih krošenj se na NIZKI ne riše, ker tam ni daljne strehe gozda.
 
-**Preverjanje** proti izhodišču: vseh 91 polj proge (os, višine, širina, rob trka, grbine) je enakih, vožnja v `tests/tapini.test.js` ima enak izpis (cilj v 33 s, 0 reševanj). `ograje.test.mjs` je zelen. `world.test.mjs` je rdeč samo pri prstnem odtisu sveta, ker je svet namenoma drugačen (274 mrež namesto 361). `memory.test.mjs` (štirje krogi menjave prog): število oblik na grafični kartici po prvem krogu ne raste. V poskusnem spoju z `grafika/cesta-b-2512` (relief čez cesto, ni na `main`) gre sloj ceste skupaj z voziščem, nič ne lebdi.
+**Preverjanje** proti izhodišču: vseh 91 polj proge (os, višine, širina, rob trka, grbine) je enakih, vožnja v `tests/tapini.test.js` ima enak izpis (cilj v 33 s, 0 reševanj). `ograje.test.mjs` je zelen. `world.test.mjs` je rdeč samo pri prstnem odtisu sveta, ker je svet namenoma drugačen (274 mrež namesto 361). `memory.test.mjs` (štirje krogi menjave prog): število oblik na grafični kartici po prvem krogu ne raste. V poskusnem spoju z `main` z dne 26. 12. (že z reliefom čez cesto, #2365) ni sporov, sloj ceste gre skupaj z voziščem in nič ne lebdi; vožnja je enaka zapisom na `main` (7 od 7), `perf.test.mjs` in `ograje.test.mjs` sta zelena: 138 (148) klicev, 516 (579) tisoč oglišč, sam `main` 138 (149) in 566 (601).
 
 **Golden ni posodobljen**; po združitvi sta potrebna `world` in `perf` za `tapini`. **Slike**: veja `slike/tapini-videz-2512`, `docs/kanali/slike/partyslo/tapini-videz-2512-*.webp`.
 
