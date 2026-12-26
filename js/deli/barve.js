@@ -131,7 +131,9 @@
 
   // ================================================================ crte: racing stripes over the top
   // each option: its bands across [z0, z1] (mirrored), the colour of each (S: the stripes' own), the sheen (DELI.dress: STRIPE_FIN)
-  function crte(K, n, m) {
+  const FINE = { kolibri: 1, raketa: 1, jastreb: 1, postri: 1, pokrogli: 1, pobli: 2, pmestni: 2 };   // (a finely cut body: the factory set's flash shorter, 2 without the chrome edge: under 300 triangles)
+  const NARROW = { gad: 0.056, jastreb: 0.056, hrosc: 0.05 };   // (the narrow pair wider on the cars with stripes of their own)
+  function crte(K, n, m, M) {
     // (16 patterns that tell apart at a glance: centre, outboard, offset, tapered, full-width, bonnet-only, chequered, along the sides,
     // diagonal; mounts.crte.z the outboard band beside the bonnet's scoop, the centre ones run over it)
     const Z = m.z || [0.27, 0.47], S = K.strp, ly = layer(K, m.up ? { up: m.up } : undefined), runs = m.x ? [].concat(...m.x.map(([a, b]) => paintRuns(K, a, b))) : paintRuns(K), X0 = runs.length ? runs[0][0] : -1.7, X1 = runs.length ? runs[runs.length - 1][1] : 1.7;
@@ -155,13 +157,13 @@
     const SX = m.sx || [-1.48, 1.45], DY = m.dy || 0, side = (y0, y1, col, x0, x1) => ly.side(rect(x0 == null ? SX[0] : x0, y0 + DY, x1 == null ? SX[1] : x1, y1 + DY), col, 0.006);   // (sx: the bands along the sides only that far; dy: on a tall side)
     const zo = Z[0], zi = Z[1];
     switch (n) {
-      case 1: band(0.07, 0.11, S); break;                                                       // ozki črti: a narrow pair in the middle
+      case 1: band(0.07, 0.07 + (NARROW[M && M.id] || 0.04), S); break;                                                       // ozki črti: a narrow pair in the middle
       case 2: band(zo + 0.02, zi - 0.04, S); break;                                             // široki črti: a wide pair outboard
       case 3: band(0.035, 0.05, BLK); band(0.05, 0.15, S); band(0.15, 0.165, BLK); break;     // črte z robom: a centre pair, black edges
       case 4: band(-0.16, 0.16, S, { one: true }); band(0.16, 0.19, BLK); break;               // dvobarvne: one broad band, black beside it
       case 5: band(-zi + 0.02, -zo, S, { one: true }); break;                                   // folija: one stripe off-centre, on the left
       case 6: band(-0.025, 0.025, S, { one: true }); band(0.07, 0.1, S); band(0.14, 0.155, S); break;   // folija z robom: three in the middle, the outer thinner
-      case 7: side(0.6, 0.66, S); side(0.68, 0.7, S); break;                                    // kovinska folija: two bands along the sides
+      case 7: { const h = Math.min(0.14, zi * 0.5); band(-h, h, S, { one: 1 }); band(h + 0.03, h + 0.055, S); break; }   // kovinska folija: one broad stripe down the middle, a thin line each side
       case 8: { const y1 = m.slash || 0.84, dx = m.slash ? 0.35 * (y1 - 0.55) / 0.29 : 0.35;   // (slash: their top lower, as steep: under a door's glass that starts at the belt)
         for (const [x0, w] of [[0.55, 0.12], [0.3, 0.06]]) ly.side([[x0, 0.55 + DY], [x0 + w, 0.55 + DY], [x0 + w - dx, y1 + DY], [x0 - dx, y1 + DY]], S, 0.006); band(0.07, 0.15, S, { x: [0.82, 9] }); break; }   // odsevna: diagonal slashes on the doors
       case 9: taper(0.2, 0.2, 0.04, S); break;                                                  // lakirani črti: a pair narrowing from the nose to the tail
@@ -173,14 +175,16 @@
         for (let i = 0; i < k; i++) for (let j = 0; j < 2; j++) ly.top(rect(runR[0] + i * d, -0.1 + j * 0.1, runR[0] + (i + 1) * d, j * 0.1), (i + j) % 2 ? BLK : WHT, 0.007);
         band(0.1, 0.115, S, { x: [runR[0], runR[1]] }); band(0.04, 0.12, S, { x: [0.82, 9] }); break; }
       case 15: band(0.12, 0.3, S, { one: true }); band(0.33, 0.37, S, { one: true }); break;   // večplastne: a wide and a narrow stripe off-centre, on the right
-      case 16: band(zo + 0.005, zo + 0.012, CHR); band(zo + 0.012, zi - 0.02, S); side(0.6, 0.64, S, -0.33, 0.77); break;   // tovarniške: a wide pair, a chrome line along its outer edge, a flash along the doors
+      case 16: { const a = Math.max(0.01, zo - 0.13), b = zi - 0.02; band(a, b - 0.012, S); const f = FINE[M && M.id] || 0; if (f < 2) band(b - 0.012, b, CHR, { x: [0.6, 9] });   // tovarniške: a pair twice as broad, edged in chrome on the bonnet, a broad flash along the whole sides
+        side(0.58, 0.68, S, f ? Math.max(SX[0], -0.8) : null, f ? Math.min(SX[1], 0.8) : null); break; }
     }
   }
 
   // ================================================================ nalepke: decals
   // each in two layers (a dark outline a little bigger under it, or flames' yellow cores over their red), cut clean, laid flat on the paint
   const grow = (P, k, cu, cv) => { const n = P.length, c = cu != null ? [cu, cv] : [P.reduce((a, q) => a + q[0], 0) / n, P.reduce((a, q) => a + q[1], 0) / n]; return P.map(([u, v]) => [c[0] + (u - c[0]) * k, c[1] + (v - c[1]) * k]); };
-  function nalepke(K, n, m) {
+  const STARS = { miska: 2, jastreb: 3, blisk: 2 };   // (stars along the sides too: cars with decals of their own)
+  function nalepke(K, n, m, M) {
     const ly = layer(K, m), S = K.strp, sd = m.side || [[-0.33, 0.77]], Y = m.y || [0.55, 0.84], H = m.hood, RF = m.roof, y0 = Y[0], y1 = Y[1], ym = (y0 + y1) / 2, yh = y1 - y0;
     const door = sd[0], fen = sd[1] || sd[0], qua = sd[2] || sd[0];
     const RD = [0.86, 0.14, 0.05], OR = [1, 0.5, 0.06], YE = [1, 0.88, 0.2];
@@ -199,9 +203,12 @@
       case 2: outlined(sideP, [[door[0] + 0.12, y1 - 0.02], [door[0] + 0.42, y1 - 0.02], [door[0] + 0.33, ym + 0.03], [door[0] + 0.5, ym + 0.03], [door[0] + 0.18, y0 + 0.01], [door[0] + 0.27, ym - 0.03], [door[0] + 0.1, ym - 0.03]], YE, 1.1); break;   // strela: a lightning bolt on each door
       case 3: { const u0 = fen[0] + 0.08; sideP(rect(u0 - 0.02, ym - 0.13, u0 - 0.008, ym + 0.11), BLK, 0.008); chq(sideP, u0, u0 + 0.26, ym - 0.02, ym + 0.11, 6, 3, 0.25); break; }   // mala šahovnica: a chequered flag on its pole
       case 4: fire(sideP, fen[0] + 0.02, fen[1] - 0.05, y0 + yh * 0.12, y1 - yh * 0.12, 3, 1); break;   // majhni plameni: flames out of the front wheel arches
-      case 5: hoodSide((x0, x1, z0, z1) => starO(topP, (x0 + x1) / 2, (z0 + z1) / 2, Math.min(x1 - x0, z1 - z0) * 0.42, Math.PI / 2, S)); break;   // zvezda: a big star each side of the scoop
+      case 5: hoodSide((x0, x1, z0, z1) => starO(topP, (x0 + x1) / 2, (z0 + z1) / 2, Math.min(x1 - x0, z1 - z0) * 0.42, Math.PI / 2, S));
+        for (const [a, b] of [door, fen, qua].slice(0, STARS[M && M.id] || 0)) starO(sideP, (a + b) / 2, ym, yh * 0.43, Math.PI / 2, S); break;   // zvezda: a big star each side of the scoop
       case 6: hoodSide((x0, x1, z0, z1) => fire(topP, x1, x0 + 0.15, z0 + 0.02, z1 - 0.01, 2, 2)); break;   // plameni: flames back from the bonnet's nose
-      case 7: hoodSide((x0, x1, z0, z1) => chq(topP, x1 - 0.16, x1 - 0.02, z0, z1, 3, 8)); break;   // šahovnica: a chequered band across the bonnet's nose
+      case 7:   // šahovnica: a chequered band across the bonnet's nose and one across the roof
+        hoodSide((x0, x1, z0, z1) => { const w = Math.min(0.24, x1 - x0 - 0.04); chq(topP, x1 - 0.02 - w, x1 - 0.02, z0, z1, 4, Math.max(2, Math.round((z1 - z0) / 0.06))); });
+        if (RF) { const w = Math.min(0.3, (RF.x[1] - RF.x[0]) * 0.6), c = (RF.x[0] + RF.x[1]) / 2; chq(ly.top, c - w / 2, c + w / 2, -0.32, 0.32, 4, 8); } break;
       case 8: hoodSide((x0, x1, z0, z1) => outlined(topP, [[x1 - 0.03, z0 + 0.02], [x1 - 0.03, z0 + 0.12], [(x0 + x1) / 2 + 0.04, z0 + 0.1], [(x0 + x1) / 2 + 0.06, z1 - 0.02], [x0 + 0.04, z1 - 0.03], [(x0 + x1) / 2 - 0.04, (z0 + z1) / 2 + 0.03], [(x0 + x1) / 2 - 0.06, z0 + 0.04]], YE, 1.08)); break;   // velika strela
       case 9: fire(sideP, door[1] - 0.02, door[0] + 0.02, y0 + 0.02, y1 - 0.02, 5, 1); break;   // plameni po bokih: flames along each side from the front of the door
       case 10: { const b = m.band || [qua[0] + 0.05, fen[1] - 0.05]; sideP(rect(b[0], y1 - 0.15, b[1], y1 - 0.14), S, 0.008); chq(sideP, b[0], b[1], y1 - 0.12, y1 - 0.04, 26, 2); break; }   // šahovnica po bokih: a chequered band, a line under it (m.band: its ends)
@@ -393,15 +400,17 @@
     12: { spec: 1.4, env: 1.2, jambs: true }, 13: { spec: 1.5, pearl: 1, env: 1.2 }, 14: { spec: 1.5, cham: 1.25, env: 1.2 }, 15: { spec: 1.8, env: 1.4 }, 16: { spec: 2, env: 1.5, metal: 0.3 } };
   // crte: the stripes' sheen (spec, metal, pearl, refl: they glow back at night)
   const SFIN = { 7: { spec: 1.3, metal: 0.8 }, 8: { refl: 1 }, 9: { spec: 1.3 }, 10: { spec: 1.3 }, 11: { spec: 1.4, metal: 0.9 }, 12: { spec: 1.4, pearl: 1 }, 13: { spec: 1.3 }, 15: { spec: 1.6 }, 16: { spec: 1.8, metal: 0.4 } };
-  // zatemnitev: the glass's tint colour and how much of it, mirror (its sky), cham (a hue turning with the angle)
-  const TINT = { 1: { c: [0.03, 0.035, 0.04], a: 0.35 }, 2: { c: [0.03, 0.035, 0.04], a: 0.65 }, 3: { c: [0.015, 0.015, 0.02], a: 0.9 }, 4: { c: [0.18, 0.34, 0.62], a: 0.6, mirror: 1 },
-    5: { c: [0.1, 0.1, 0.11], a: 0.4, mirror: 0.4 }, 6: { c: [0.06, 0.06, 0.07], a: 0.7, mirror: 0.4 }, 7: { c: [0.55, 0.57, 0.6], a: 0.65, mirror: 1.2 }, 8: { c: [0.02, 0.02, 0.025], a: 0.9, mirror: 0.4 },
-    9: { c: [0.04, 0.04, 0.04], a: 0.35 }, 10: { c: [0.03, 0.03, 0.03], a: 0.65 }, 11: { c: [0.01, 0.01, 0.012], a: 0.9 }, 12: { c: [0.32, 0.16, 0.42], a: 0.55, mirror: 0.6, cham: 1 },
+  // zatemnitev: the glass's tint colour and how much of it, mirror (its sky), cham (a hue turning with the angle), ext: how far the film
+  // goes (1 only the glass behind the front doors, 2 all but the windscreen, none: the whole car's glass): every level covers more
+  const TINT = { 1: { c: [0.03, 0.035, 0.04], a: 0.35 }, 2: { c: [0.012, 0.014, 0.018], a: 0.86, ext: 1 }, 3: { c: [0.015, 0.015, 0.02], a: 0.9 }, 4: { c: [0.18, 0.34, 0.62], a: 0.6, mirror: 1 },
+    5: { c: [0.1, 0.1, 0.11], a: 0.4, mirror: 0.4 }, 6: { c: [0.06, 0.06, 0.07], a: 0.7, mirror: 0.4 }, 7: { c: [0.74, 0.78, 0.84], a: 0.87, mirror: 0.01, ext: 2 }, 8: { c: [0.02, 0.02, 0.025], a: 0.9, mirror: 0.4 },
+    9: { c: [0.04, 0.04, 0.04], a: 0.35 }, 10: { c: [0.03, 0.03, 0.03], a: 0.65 }, 11: { c: [0.01, 0.01, 0.012], a: 0.9 }, 12: { c: [0.5, 0.08, 0.85], a: 0.86, cham: 0.9 },
     13: { c: [0.08, 0.1, 0.14], a: 0.12 }, 14: { c: [0.04, 0.05, 0.07], a: 0.35 }, 15: { c: [0.03, 0.035, 0.05], a: 0.65 }, 16: { c: [0.012, 0.014, 0.02], a: 0.9 } };
   // luc_pod_avtom: the colours (hex), the mode (steady, duo: front and rear, brake: brighter red when braking, breath, cycle, rainbow, run:
-  // the colours running round the car, blink: amber at the sides when it turns), rings (in the wheels too), k (how bright)
-  const GLOW = { 1: { c: [0x2a6dff] }, 2: { c: [0x18e0d0] }, 3: { c: [0xa040ff] }, 4: { c: [0xff2a2a] }, 5: { c: [0x20d0ff, 0xff30c0], mode: 'duo' }, 6: { c: [0x20d0ff, 0xff30c0], mode: 'duo', brake: true },
-    7: { c: [0x20d0ff, 0xff30c0], mode: 'duo', k: 1.15 }, 8: { c: [0xa040ff], mode: 'breath' }, 9: { mode: 'cycle' }, 10: { mode: 'rainbow' }, 11: { mode: 'run' }, 12: { c: [0x20d0ff], blink: true },
+  // the colours running round the car, blink: amber at the sides when it turns), rings (in the wheels too), k (how bright), w and x: how far
+  // the light reaches past the car's sides and past its ends (m; x under 0: only along the sills): every level a wider pool
+  const GLOW = { 1: { c: [0x2a6dff], w: 0.34, x: -0.4 }, 2: { c: [0x18e0d0] }, 3: { c: [0xa040ff] }, 4: { c: [0xff2a2a] }, 5: { c: [0x20d0ff, 0xff30c0], mode: 'duo', w: 0.75, x: 0.75, k: 1.15 }, 6: { c: [0x20d0ff, 0xff30c0], mode: 'duo', brake: true },
+    7: { c: [0x20d0ff, 0xff30c0], mode: 'duo', k: 1.15 }, 8: { c: [0xa040ff], mode: 'breath' }, 9: { mode: 'cycle' }, 10: { mode: 'rainbow' }, 11: { mode: 'run', w: 1.25, x: 1.3, k: 1.3, rings: true }, 12: { c: [0x20d0ff], blink: true },
     13: { c: [0x9fd4ff], k: 1.3 }, 14: { c: [0x2a6dff], rings: true }, 15: { c: [0xff2020], k: 1.3 }, 16: { mode: 'run', rings: true, brake: true, k: 1.2 } };
   DELI.look = { FIN, SFIN, TINT, GLOW };
 
@@ -424,7 +433,7 @@
           'if (uDlB.x * dlP > 0.0) diffuseColor.rgb = max(dlHue(diffuseColor.rgb, (dlF * 2.4 - 0.5) * uDlB.x), vec3(0.0));',
           'float dlM = uDlA.z * dlP + uDlS.y * dlS; diffuseColor.rgb *= mix(1.0, 1.28 - 0.62 * dlF, dlM);',
           'float dlPe = uDlA.w * dlP + uDlS.z * dlS; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.55 + vec3(0.45, 0.4, 0.47), clamp(dlPe * dlF * dlF * 1.6, 0.0, 1.0));',
-          '#ifdef USE_COLOR', 'float dlGl = 1.0 - step(0.05, min(distance(vColor.rgb, vec3(0.1, 0.13, 0.19)), distance(vColor.rgb, vec3(0.04, 0.05, 0.08))));', '#else', 'float dlGl = 0.0;', '#endif',
+          '#ifdef USE_COLOR', 'float dlGl = step(-0.5, vDl) * (1.0 - step(0.05, min(distance(vColor.rgb, vec3(0.1, 0.13, 0.19)), distance(vColor.rgb, vec3(0.04, 0.05, 0.08)))));', 'if (vDl < -0.5) diffuseColor.rgb *= (vDl > -1.5 ? vec3(0.1, 0.13, 0.19) : vec3(0.04, 0.05, 0.08)) / max(vColor.rgb, vec3(0.01));', '#else', 'float dlGl = 0.0;', '#endif',
           '{ vec3 gc = mix(diffuseColor.rgb, uDlG.rgb, uDlG.a); if (uDlG2.y > 0.0) gc = max(dlHue(gc, dlF * 3.0 * uDlG2.y), vec3(0.0)); diffuseColor.rgb = mix(diffuseColor.rgb, gc, dlGl); }'].join('\n'))
         .replace('#include <specularmap_fragment>', '#include <specularmap_fragment>\nspecularStrength *= mix(1.0, uDlA.x, dlP) * mix(1.0, uDlS.x, dlS) * mix(1.0, uDlG2.x > 0.0 ? 1.0 + uDlG2.x * 1.5 : 1.0 - 0.7 * uDlG.a, dlGl);\ncgD = max(cgD, uDlA.y * dlP);')
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * (uDlB.y * dlS + dlR) * uDlN * 0.7;');
@@ -433,13 +442,31 @@
     if (fin.env != null) mat.reflectivity = (mat.reflectivity || 0.2) * fin.env;
     return N;
   }
-  // the attribute aDl: 1 the paint's vertices, 0.66 the stripes', 0.33 a reflective decal's (its triangles: geo.userData.deli[id]); the
+  // the glass a tint leaves clear (its reach ext: 1 all but the panes behind the front doors, 2 the windscreen), by triangles: the panes by
+  // their colours as render.js' findGlass has them, a front door's by its range; a car with (almost) no glass behind the doors (a lorry's cab,
+  // a coupe): its side windows are tinted too
+  function clearGlass(geo, ext) {
+    const p = geo.attributes.position.array, c = geo.attributes.color && geo.attributes.color.array, RG = (geo.userData && geo.userData.ranges) || {}, F = [], out = [[], []]; if (!c) return [];
+    const is = (i, r, g, b) => Math.abs(c[i] - r) < 0.02 && Math.abs(c[i + 1] - g) < 0.02 && Math.abs(c[i + 2] - b) < 0.02, glass = (i) => is(i, 0.1, 0.13, 0.19) || is(i, 0.04, 0.05, 0.08);
+    for (const n of ['doorL', 'doorR']) if (RG[n]) for (const r of [RG[n].o, RG[n].i]) if (r && r[1] > r[0]) F.push(r);
+    let back = 0;
+    for (let t = 0; t < p.length / 9; t++) { const o = t * 9; if (!glass(o) || !glass(o + 3) || !glass(o + 6)) continue;
+      const ax = p[o + 3] - p[o], ay = p[o + 4] - p[o + 1], az = p[o + 5] - p[o + 2], bx = p[o + 6] - p[o], by = p[o + 7] - p[o + 1], bz = p[o + 8] - p[o + 2];
+      const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx, l = Math.hypot(nx, ny, nz) || 1, cx = (p[o] + p[o + 3] + p[o + 6]) / 3, d = F.some(r => t * 3 >= r[0] && t * 3 < r[1]);
+      if (d || (!F.length && Math.abs(nz / l) > 0.45)) out[1].push(t);
+      else if (Math.abs(nz / l) <= 0.45 && (Math.abs(nx / l) > 0.3 ? nx > 0 : cx > 0)) out[0].push(t);
+      else back += l / 2; }
+    return ext === 2 || back < 0.12 ? out[0] : out[0].concat(out[1]);
+  }
+  // the attribute aDl: 1 the paint's vertices, 0.66 the stripes', 0.33 a reflective decal's (its triangles: geo.userData.deli[id]), -1 and
+  // -2 the glass a tint leaves clear (in its two colours: the garage darkens every pane for a dark film (winTint), these keep their own); the
   // paint's shut faces (barva 12: the lining behind a painted panel, its twin) a shade of the paint
-  function dressGeo(geo, decals, jambs, color) {
+  function dressGeo(geo, decals, jambs, color, tint) {
     const U = geo.userData, nv = geo.attributes.position.count, a = new Float32Array(nv);
     for (const i of U.paint.i) if (i < nv) a[i] = 1;
     for (const i of U.strp.i) if (i < nv) a[i] = 0.66;
     for (const id of decals) for (const [s0, s1] of (U.deli && U.deli[id]) || []) for (let i = s0; i < s1 && i < nv; i++) a[i] = 0.33;
+    if (tint && tint.ext) for (const t of clearGlass(geo, tint.ext)) a[t * 3] = a[t * 3 + 1] = a[t * 3 + 2] = Math.abs(geo.attributes.color.array[t * 9] - 0.1) < 0.02 ? -1 : -2;
     geo.setAttribute('aDl', new THREE.BufferAttribute(a, 1));
     if (jambs && U.twin && U.outerN != null) { const P = new Set(U.paint.i), c = geo.attributes.color.array, k = [((color >> 16) & 255) / 255 * 0.72, ((color >> 8) & 255) / 255 * 0.72, (color & 255) / 255 * 0.72];
       for (let j = 0; j < U.twin.length; j++) { const t = U.twin[j]; if (t >= 0 && P.has(t)) { const o = (U.outerN + j) * 3; c[o] = k[0]; c[o + 1] = k[1]; c[o + 2] = k[2]; } }
@@ -448,10 +475,10 @@
   // the underglow: a soft ring of light on the ground round the car's footprint (additive, its colours per vertex: black is nothing), and
   // in the wheels (rings round the rims' lips) when the option has them
   function glowMesh(M, E, wf, wr, g) {
-    const N = 28, hl = M.len / 2, hwd = M.wid / 2, P = [], C = [], I = [], seg = [];
+    const N = 28, hl = M.len / 2, hwd = M.wid / 2, P = [], C = [], I = [], seg = [], rw = g.w || 0.55, rx = g.x || 0.6, ix = Math.min(hl * 0.82, hl + rx - 0.25);
     const sq = (a, kx, kz) => { const c = Math.cos(a), s = Math.sin(a), e = 0.25; return [Math.sign(c) * Math.pow(Math.abs(c), e) * kx, Math.sign(s) * Math.pow(Math.abs(s), e) * kz]; };   // (a squircle)
     P.push(0, 0.02, 0); C.push(0, 0, 0); seg.push(-1);
-    for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, p0 = sq(a, hl * 0.82, hwd * 0.78), p1 = sq(a, hl + 0.6, hwd + 0.55); P.push(p0[0], 0.02, p0[1], p1[0], 0.02, p1[1]); C.push(0, 0, 0, 0, 0, 0); seg.push(i, -2); }
+    for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, p0 = sq(a, ix, hwd * 0.78), p1 = sq(a, hl + rx, hwd + rw); P.push(p0[0], 0.02, p0[1], p1[0], 0.02, p1[1]); C.push(0, 0, 0, 0, 0, 0); seg.push(i, -2); }
     for (let i = 0; i < N; i++) { const j = (i + 1) % N, a0 = 1 + i * 2, a1 = 1 + j * 2; I.push(0, a1, a0, a0, a1, a1 + 1, a0, a1 + 1, a0 + 1); }
     if (g.rings) for (const w of wf.concat(wr)) { const base = P.length / 3, sd = Math.sign(w.position.z) || 1, zf = w.position.z + sd * ((E.W.w || M.rw * 0.68) / 2 + 0.006), rr = M.rw * 0.66, n = 16;
       for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; P.push(w.position.x + Math.cos(a) * rr, w.position.y + Math.sin(a) * rr, zf, w.position.x + Math.cos(a) * (rr + 0.035), w.position.y + Math.sin(a) * (rr + 0.035), zf); C.push(0, 0, 0, 0, 0, 0); seg.push(-3, -3); }
@@ -471,7 +498,7 @@
     const fin = D.barva ? FIN[D.barva] || {} : {}, sfin = D.crte ? SFIN[D.crte] || {} : {}, tint = D.zatemnitev ? TINT[D.zatemnitev] : null;
     const decals = []; if (D.soncni_pas === 13 || D.soncni_pas === 16) decals.push('soncni_pas');
     let night = null;
-    if (dirty && (D.barva || D.crte || D.zatemnitev || decals.length)) { night = dressMat(o.mat, fin, sfin, tint, decals); dressGeo(geo, decals, !!fin.jambs, o.car.color); }
+    if (dirty && (D.barva || D.crte || D.zatemnitev || decals.length)) { night = dressMat(o.mat, fin, sfin, tint, decals); dressGeo(geo, decals, !!fin.jambs, o.car.color, tint); }
     let G = null, gl = null;
     if (D.luc_pod_avtom && GLOW[D.luc_pod_avtom]) { G = GLOW[D.luc_pod_avtom]; gl = glowMesh(o.M, o.E, o.wf, o.wr.concat(o.wm || []), G); o.grp.add(gl.mesh); }
     const cols = G && G.c ? G.c.map(hex3) : null, col = gl ? gl.mesh.geometry.attributes.color : null;

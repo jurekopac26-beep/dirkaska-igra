@@ -78,51 +78,69 @@
       sheet(xa, xb, ...side(in0), 0.004, o.dark ? GT : GL);
       sheet(xa - L * 0.14, xa - L * 0.22, ...side(in0 + 0.07), 0.0048, o.dark ? [0.14, 0.16, 0.2] : GH); };   // (the glint)
     // sliding: the hole in front, the glass slid back over the roof on its rails
+    const KR = K.fitted.krilo && M && M.def.mounts && M.def.mounts.krilo;   // (a lorry's big wing: its feet reach further forward)
     const slide = (xm, zm, len, half, dark) => { if (sc) return pane(xm, zm, len, half, { dark }); zm *= q; half *= q; if (xm - len / 2 < XB) { const a = xm + len / 2; len = a - XB; xm = (a + XB) / 2; if (len < 0.06) return; }
-      const xa = xm + len / 2, xb = xm - len / 2, back = Math.min(len * 0.62, xb - (m.back != null ? XB : m.x0));   // (slid back no further than the roof: JASTREB's short one)
+      const xa = xm + len / 2, xb = xm - len / 2, back = Math.max(0, Math.min(len * 0.62, xb - (m.back != null && !K.fitted.krilo ? XB : Math.max(XB, m.x0 + 0.03, KR && KR.s ? KR.front + 0.24 : -9))));   // (slid back no further than the roof: JASTREB's short one)
       sheet(xa + 0.016, xb - 0.016, zm - half - 0.016, zm + half + 0.016, 0.002, RUB);
       sheet(xa, xb, zm - half, zm + half, 0.004, HOLE);
       pane(xm - back, zm / q, len, half / q, { dark, lift: 0.02 });
       for (const sd of [-1, 1]) { const z = zm + sd * (half + 0.008), y = (x) => K.topY(x, z); face(K, [[xa, y(xa) + 0.003, z], [xb - back, y(xb - back) + 0.003, z], [xb - back, y(xb - back) + 0.022, z], [xa - back, y(xa - back) + 0.022, z]], RUB, [0, 0, sd]); } };
-    const F = m.xf, at = (len) => F - len / 2, X0 = m.x0, X1 = m.x1;   // (a window's front edge over the front seats: its middle at(len); the roof from the spoiler's leading edge to the windscreen's top)
+    // a flat bar lying on the roof from xa back to xb between z0 and z1, h tall: its top and the walls round it
+    const bar = (xa, xb, z0, z1, h, col, wc) => { const P = sheet(xa, xb, z0, z1, h, col), low = (p) => [p[0], p[1] - h - 0.003, p[2]], w = (a, b, out) => face(K, [a, b, low(b), low(a)], wc, out), e = P.length - 1;
+      for (let i = 0; i < e; i++) { w(P[i][0], P[i + 1][0], [0, 0, -1]); w(P[i][P[i].length - 1], P[i + 1][P[i + 1].length - 1], [0, 0, 1]); }
+      for (const [r, d] of [[P[0], 1], [P[e], -1]]) for (let j = 0; j < r.length - 1; j++) w(r[j], r[j + 1], [d, 0, 0]); };
+    const LR = [9, 11, 12, 16].includes(K.fitted.relijske_luci) && M && M.def.mounts && M.def.mounts.relijske_luci, F = LR && LR.roof ? Math.min(m.xf, LR.roof[0] - 0.12) : m.xf, at = (len) => F - len / 2, X0 = m.x0, X1 = m.x1;   // (a window's front edge over the front seats: its middle at(len); the roof from the spoiler's leading edge to the windscreen's top)
     K.part(m.part || 'body', () => { switch (n) {   // (in the roof's part: the body's, never a door's, where a door's region reaches over the roof's edge)
       case 1: band(F, F - 0.2); break;
       case 2: band(F, F - 0.36); break;
       case 3: band(F, F - 0.6); break;
       case 4: band(F, F - 0.32); band(m.xr + 0.16, m.xr - 0.16); break;   // (over the front seats and over the rear bench)
-      case 5: pane(at(0.34), 0, 0.34, 0.17, { tilt: 0.03 }); break;
+      case 5: { const g = M && M.id === 'ris' ? 1.45 : 1; pane(at(0.36 * g), 0, 0.36 * g, 0.19 * g, { tilt: 0.045 * g, frame: AL }); } break;   // (one small square, tilted, in a metal frame)
       case 6: pane(at(0.38), 0, 0.38, 0.22, { tilt: 0.035 }); if (!sc) { const xa = F + 0.02, y = (z) => K.topY(xa, z);   // (the wind deflector: a black lip ahead of it)
         const d = 0.25 * q; face(K, [[xa, y(-d) + 0.002, -d], [xa, y(d) + 0.002, d], [xa + 0.012, y(d) + 0.03, d], [xa + 0.012, y(-d) + 0.03, -d]], RUB, [1, 0.3, 0]); } break;
       case 7: pane(at(0.38), 0, 0.38, 0.22, { tilt: 0.035, dark: true }); break;
       case 8: pane(at(0.5), 0, 0.5, 0.32, { tilt: 0.045 }); break;
       case 9: slide(at(0.36), 0, 0.36, 0.2); break;
       case 10: slide(at(0.46), 0, 0.46, 0.3); break;
-      case 11: for (const z of [-0.27, 0.27]) slide(at(0.34), z, 0.34, 0.13); break;
+      case 11: { const l = m.back != null ? Math.max(0.18, Math.min(0.42, (F - XB) * 0.48)) : 0.42; for (const z of [-0.255, 0.255]) slide(at(l), z, l, 0.2); } break;   // (two big ones side by side, slid open)
       case 12: slide(at(0.42), 0, 0.42, 0.26, true); break;
       case 13: case 14: band(X1 - 0.03, m.back != null ? XB : X0 + 0.42, { dark: n === 14 }); break;
       case 15: pane((X1 - 0.02 + X0 + 0.06) / 2, 0, X1 - 0.02 - (X0 + 0.06), 0.53); break;
-      case 16: { const r0 = Math.max(X0 + 0.25, XB + 0.035), xm = (X1 - 0.04 + r0) / 2, len = X1 - 0.04 - r0, CW = weave(CF, RF); if (len < 0.06) break;   // (a carbon frame, a carbon bow across its middle)
-        const a = 0.5 * q, b = 0.47 * q, c = 0.46 * q;
-        sheet(xm + len / 2 + 0.035, xm - len / 2 - 0.035, -a, a, 0.0015, CW(0, 0)); sheet(xm + len / 2 + 0.035, xm - len / 2 - 0.035, -a, -b, 0.0025, CW(0, 1)); sheet(xm + len / 2 + 0.035, xm - len / 2 - 0.035, b, a, 0.0025, CW(0, 1));
-        pane(xm, 0, len, 0.44, { frame: CF });
-        sheet(xm + 0.03, xm - 0.03, -c, c, 0.006, CW(1, 0)); break; }
+      case 16: { const xa = X1 - 0.03, xb = Math.max(m.back != null && !K.fitted.krilo ? -9 : X0 + 0.12, XB + 0.01), L = xa - xb; if (L < 0.12) break;   // (the whole roof of glass in a raised carbon frame: wide sides, bows across, a deflector on its front edge)
+        const h = 0.018, E = (x) => Math.min(0.57, RW(x) - 0.015), s = Math.min(0.075, L * 0.12), t = Math.min(0.07, L * 0.12), In = (d) => [(x) => d - E(x), (x) => E(x) - d], bows = L > 0.9 ? 2 : 1;
+        sheet(xa - 0.01, xb + 0.01, ...In(0.02), 0.006, GL);
+        for (let i = 0; i <= bows; i++) { const p = xa - t - (L - 2 * t) * (i + 0.18) / (bows + 1); sheet(p, p - 0.05, ...In(s + 0.03), 0.0068, GH); }   // (a glint on each pane)
+        bar(xa, xa - t, ...In(0), h, CF, RF); bar(xb + t, xb, ...In(0), h, CF, RF);
+        for (const sd of [-1, 1]) bar(xa - t, xb + t, (x) => sd > 0 ? E(x) - s : -E(x), (x) => sd > 0 ? E(x) : s - E(x), h, RF, CF);
+        for (let i = 1; i <= bows; i++) { const p = xa - L * i / (bows + 1); bar(p + 0.03, p - 0.03, ...In(s), h, CF, RF); }
+        if (!sc && ![9, 11, 12, 16].includes(K.fitted.relijske_luci)) { const d = Math.min(0.46, E(xa) - 0.06), y = K.topY(xa, 0), yd = K.topY(xa, d), f = 0.055;   // (the wind deflector)
+          face(K, [[xa - 0.012, yd + h - 0.002, -d], [xa - 0.012, y + h - 0.002, 0], [xa - 0.012, yd + h - 0.002, d], [xa - 0.045, yd + h + f * 0.7, d * 0.94], [xa - 0.045, y + h + f, 0], [xa - 0.045, yd + h + f * 0.7, -d * 0.94]], CF, [1, 0, 0]);
+          face(K, [[xa - 0.014, yd + h - 0.002, -d], [xa - 0.014, y + h - 0.002, 0], [xa - 0.014, yd + h - 0.002, d], [xa - 0.047, yd + h + f * 0.7, d * 0.94], [xa - 0.047, y + h + f, 0], [xa - 0.047, yd + h + f * 0.7, -d * 0.94]], RF, [-1, 0, 0]); }
+        break; }
     } });
   }
 
   // ================================================================ stresna_zajemalka: scoops on the roof's front, their mouths forward
   // (the user's: sixteen that differ, with one, two or three inlets)
+  const SPINE = { orel: { back: -1.12, edge: -0.71, w: 0.28, 2: 2.8, 11: 1.9 }, ris: { w2: 0.125, 2: 1.84, 11: 1.5 } };   // (its own duct down the spine over the rear window: the kit's as long; back: their end, n: the length's factor)
   function zajemalka(K, n, m, M) { m = laneOf(K, m, M);
     const P = K.paint, W = (k, e) => (k + e) % 2 ? CF : CF2;
     const rl = [9, 11, 12, 16].includes(K.fitted.relijske_luci) && M && M.def.mounts && M.def.mounts.relijske_luci, MX = rl && rl.roof ? Math.min(m.x, rl.roof[0] - 0.12) : m.x;   // (a light bar or a pod of lamps on the roof's front edge: the mouth behind its feet)
-    const LB = m.back != null ? MX - roofBack(K, m, M) : 9;   // (back: the room on the roof behind the mouth, a fin's ahead of it; a longer scoop shortened to it)
+    const am = M && M.def.mounts && M.def.mounts.antena, fx = K.fitted.antena && am && !am.lane && am.fin && Math.abs(am.fin[1]) < 0.3 ? DELI.finFront(K.fitted.antena, am, M) : null;
+    const sp = SPINE[M && M.id] || {}, kr = K.fitted.krilo === 16 && M && M.def.mounts && M.def.mounts.krilo;
+    const LB = Math.min(kr && kr.front == null && kr.x + 0.64 < MX - 0.3 ? MX - kr.x - 0.65 : 9, sp.back ? MX - sp.back : m.back != null ? MX - roofBack(K, m, M) : fx != null && fx < MX - 0.3 ? MX - fx - 0.03 : 9);   // (back: the room on the roof behind the mouth, a fin's ahead of it; a longer scoop shortened to it)
+    const wm = m.wr ? m.wr - 0.025 : 9, k = sp[n] || 1, rk = rl ? 0 : 1;   // (the narrow roof's room; behind the lamps the mouth stands upright)
     // one scoop: its mouth at x0 (default the mount's), len back, h tall, w its half width; t / hh / ww its rings back (fractions);
     // rake: the mouth's top forward of its foot (m per m up); col its shell, cap its mouth; mesh, flap in the mouth; split: the mouth
     // parted into that many inlets by thin walls
     const scoop = (o) => { if (o.len > LB) o = Object.assign({}, o, { len: LB });
       if (m.wr) { const w = Math.min(o.w, m.wr - 0.025), z = Math.sign(o.z || 0) * Math.min(Math.abs(o.z || 0), m.wr - 0.025 - w); o = Object.assign({}, o, { w, z }); }   // (wr: a narrow flat roof, the scoop on it)
-      const z0 = o.z || 0, x0 = o.x0 != null ? o.x0 : MX, T = o.t || [0, 0.14, 0.5, 1], H = o.hh || [1, 1, 0.82, 0.1], Wd = o.ww || [1, 1, 0.94, 0.8];
+      const z0 = o.z || 0, x0 = o.x0 != null ? o.x0 : MX, T0 = o.t || [0, 0.14, 0.5, 1], te = sp.edge ? (x0 - sp.edge) / o.len : 0;
+      const fine = (a) => sp.back ? a.flatMap((v, i) => { if (i < 2) return [v]; const u = [(T0[i - 1] + T0[i]) / 2, T0[i]]; if (te > T0[i - 1] && te < T0[i]) u.unshift(te); return u.sort((p, q) => p - q).map((t) => a[i - 1] + (v - a[i - 1]) * (t - T0[i - 1]) / (T0[i] - T0[i - 1])); }) : a;   // (down the spine more rings, one at the roof's edge: they follow the round glass)
+      const T = fine(T0), H = fine(o.hh || [1, 1, 0.82, 0.1]), Wd = fine(o.ww || [1, 1, 0.94, 0.8]);
       const ring = (t, i) => { const x = x0 - t * o.len, y = K.topY(x, z0), h = o.h * H[i], w = o.w * Wd[i], cw = Math.min(0.045, w * 0.32), f = i === 0 ? (o.rake || 0) : 0;
-        return [[x, y - 0.012, z0 - w], [x + f * h * 0.72, y + h * 0.72, z0 - w + 0.012], [x + f * h, y + h, z0 - w + cw], [x + f * h, y + h, z0 + w - cw], [x + f * h * 0.72, y + h * 0.72, z0 + w - 0.012], [x, y - 0.012, z0 + w]]; };
+        const yf = sp.back && x < MX - 0.04 ? y + 0.012 : y - 0.012;   // (over the glass just clear of it)
+        return [[x, yf, z0 - w], [x + f * h * 0.72, y + h * 0.72, z0 - w + 0.012], [x + f * h, y + h, z0 - w + cw], [x + f * h, y + h, z0 + w - cw], [x + f * h * 0.72, y + h * 0.72, z0 + w - 0.012], [x, yf, z0 + w]]; };
       K.skin(T.map(ring), o.col, o.cap || BLK, o.col === W ? CF : o.col);
       const y = K.topY(x0, z0), f = o.rake || 0, wc = o.col === W ? [0.3, 0.31, 0.34] : o.col === MAT || o.col === BLK ? [0.26, 0.26, 0.28] : o.col;   // (the walls lighter than the dark mouth)
       if (o.mesh) K.grille(x0 + f * o.h * 0.5 + 0.003, y + o.h * 0.48, z0, o.w * 1.7, o.h * 0.62, { slats: 3, col: DK, slatCol: [0.3, 0.3, 0.32] });
@@ -134,7 +152,7 @@
     const LONG = { t: [0, 0.07, 0.3, 0.6, 1], hh: [1, 1, 0.8, 0.42, 0.02], ww: [1, 1, 1.02, 0.92, 0.6] };   // (sculpted: a long fairing into the roof)
     K.part(m.part || 'body', () => { switch (n) {   // (the roof's part, as the sunroof's)
       case 1: scoop({ len: 0.34, h: 0.03, w: 0.17, col: MAT, cap: DK, ww: [1, 1, 0.9, 0.75] }); break;                                       // (stick-on: a low black wedge)
-      case 2: for (const z of [-0.12, 0.12]) scoop({ z, len: 0.24, h: 0.03, w: 0.075, col: P, cap: DK }); break;                              // (two small ones, body colour)
+      case 2: { const w = Math.min(sp.w2 || 0.105, wm / 2 - 0.012); for (const sd of [-1, 1]) scoop({ z: sd * (w + 0.03), len: 0.36 * k, h: 0.06, w, col: P, cap: DK }); } break;   // (two small ones side by side, body colour)
       case 3: scoop({ len: 0.42, h: 0.04, w: 0.1, col: W, cap: DK, t: [0, 0.12, 0.55, 1], hh: [1, 1, 0.75, 0.15], ww: [1, 1, 0.7, 0.18] }); break;   // (a carbon-look teardrop)
       case 4: scoop({ len: 0.3, h: 0.032, w: 0.22, col: MAT, cap: DK, mesh: true, split: 3 }); break;                                         // (three slots behind a mesh)
       case 5: scoop({ len: 0.38, h: 0.055, w: 0.15, col: P }); break;                                                                         // (the classic one)
@@ -143,13 +161,14 @@
       case 8: scoop({ len: 0.44, h: 0.065, w: 0.2, col: P, rake: 0.35, mesh: true, split: 2 }); break;                                        // (a twin mouth behind a mesh)
       case 9: scoop({ len: 0.5, h: 0.035, w: 0.23, col: W, rake: 0.7, ww: [1, 1, 0.85, 0.5] }); break;                                       // (low and wide, its lip sharp)
       case 10: scoop({ len: 0.4, h: 0.075, w: 0.14, col: W, rake: 0.4, split: 2 }); break;                                                    // (tall, its mouth split)
-      case 11: for (const z of [-0.36, 0.36]) scoop({ z, len: 0.36, h: 0.05, w: 0.075, col: W, rake: 0.3 }); break;                          // (two, out by the roof's edges)
+      case 11: scoop({ len: 0.58 * k, h: 0.115, w: Math.min(0.22, wm * 0.76), col: W, rake: 0.4 * rk, split: 2, t: [0, 0.16, 0.5, 0.8, 1], hh: [1, 1, 0.8, 0.42, 0.06], ww: [1, 1, 0.94, 0.8, 0.62] }); break;   // (one tall raked box, its mouth parted in two)
       case 12: scoop({ len: 0.46, h: 0.05, w: 0.27, col: W, rake: 0.5, split: 3, ww: [1, 1, 0.9, 0.6] }); break;                              // (three inlets)
       case 13: scoop({ len: 0.55, h: 0.12, w: 0.17, col: P, rake: 0.2, t: [0, 0.12, 0.45, 0.8, 1], hh: [1, 1, 0.85, 0.45, 0.06], ww: [1, 1, 0.95, 0.85, 0.75] });
         { const xe = MX - 0.05 - 0.4 * Math.min(1, LB / 0.55); for (const sd of [-1, 1]) K.endplate([[MX - 0.05, K.topY(MX, 0) + 0.12], [xe, K.topY(MX, 0) + 0.03], [xe, K.topY(MX, 0) - 0.004], [MX - 0.05, K.topY(MX, 0) - 0.004]], sd * 0.175, 0.008, P); } break;   // (big, for the engine; fins along its sides)
       case 14: scoop(Object.assign({ len: 0.95, h: 0.07, w: 0.21, col: P, rake: 0.25 }, LONG)); break;
       case 15: scoop(Object.assign({ len: 0.95, h: 0.07, w: 0.24, col: P, rake: 0.25, mesh: true, split: 2 }, LONG)); break;
-      case 16: scoop(Object.assign({ len: 1.0, h: 0.075, w: 0.26, col: W, rake: 0.3, split: 3 }, LONG)); break;
+      case 16: scoop(Object.assign({ len: 1.08, h: 0.085, w: Math.min(sp.w || 0.37, wm), col: W, rake: 0.3 * rk, split: 3 }, LONG));   // (sculpted into the roof: a wide low body, over its middle inlet a tall hump of its own)
+        scoop({ x0: MX - 0.03, len: Math.min(1, LB - 0.04), h: 0.17, w: Math.min(0.15, wm * 0.5), col: W, rake: 0.15 * rk, t: [0, 0.07, 0.3, 0.6, 1], hh: [1, 1, 0.86, 0.55, 0.03], ww: [1, 1, 0.96, 0.8, 0.35] }); break;
     } });
   }
 
