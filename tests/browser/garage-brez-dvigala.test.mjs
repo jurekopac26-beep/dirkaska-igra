@@ -35,10 +35,15 @@ try {
   // (where the camera is and how high the car stands: its frame over the table)
   const st = () => page.evaluate(() => { const c = Garage3D.camera, v = Garage3D.cur.v.bodyG.getWorldPosition(new THREE.Vector3()); return { cam: c.position.toArray(), y: v.y, menu: __garage.menu ? __garage.menu.el : null, dom: !document.querySelector('#g-menu').classList.contains('off') }; });
   const near = (a, b, d = 1e-3) => Math.hypot(...a.map((v, i) => v - b[i])) < d;
+  // (the picture at rest before a point of it is measured: a menu closed still slides out and the page, scrolled by the test's own browser to a
+  // button of it, slides back with it, up to 30 px; at rest = nothing of the menu moving and the canvas at one place for three frames)
+  const still = () => page.evaluate(async () => { const cv = Garage3D.renderer.domElement, m = document.getElementById('g-menu'), end = performance.now() + 30000; let was = null, n = 0;
+    while (n < 3) { if (performance.now() > end) throw new Error('the picture never came to rest'); await new Promise(r => requestAnimationFrame(r));
+      const q = cv.getBoundingClientRect(), now = [q.x, q.y, q.width, q.height].join(); n = now === was && !m.getAnimations().length ? n + 1 : 0; was = now; } });
   // (a point of the free picture whose tap is a wheel's: the middle one of them)
-  const wheelAt = () => page.evaluate(() => { const G = Garage3D, cv = G.renderer.domElement, q = cv.getBoundingClientRect(), l = [];
+  const wheelAt = () => still().then(() => page.evaluate(() => { const G = Garage3D, cv = G.renderer.domElement, q = cv.getBoundingClientRect(), l = [];
     for (let y = 10; y < q.height; y += 12) for (let x = 10; x < q.width; x += 12) { if (document.elementFromPoint(q.x + x, q.y + y) !== cv) continue; const h = G.pick(x, y); if (h && h.key === 'car:wheel') l.push({ x: q.x + x, y: q.y + y }); }
-    return l.length ? l[l.length >> 1] : null; });
+    return l.length ? l[l.length >> 1] : null; }));
 
   // 1. no lift, no way under the car
   {
