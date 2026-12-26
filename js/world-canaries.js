@@ -311,10 +311,13 @@
     for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU, ux = Math.cos(a), uz = Math.sin(a), px = -uz * wd, pz = ux * wd, mx = x + ux * L * 0.5, mz = z + uz * L * 0.5;
       leaf(g, [x, y, z], [mx + px, y + lift, mz + pz], [x + ux * L, y + lift - drop, z + uz * L], [mx - px, y + lift, mz - pz], k % 2 ? c1 : c2); }
   }
-  function treeFern(g, x, y, z, h, q) { box(g, x, y - 0.2, z, 0.2, h + 0.2, 0.2, q * 3, TRUNKF); crown(g, x, y + h, z, 7, 1.7 + 0.7 * q, 0.35, 0.75, 0.32, FERN, FERN2, q * 9); st.fern++; }
-  function wildBanana(g, x, y, z, h, q) { box(g, x, y - 0.2, z, 0.24, h + 0.2, 0.24, q * 3, WILDS); crown(g, x, y + h, z, 6, 1.9, 0.6, 0.9, 0.42, WILD, vary(WILD, rng(q * 1e4 | 0), 0.08), q * 7); st.wild++; }
+  // the plants themselves: js/world-vrste.js (whole plants) and js/world-podrast.js (the low cover); false (?vrste=0, ?podrast=0) = the blades below
+  const vrsta = (v, x, y, z, r, h, c) => !!(World.vrste && World.vrste.posadi && World.vrste.posadi(v, x, y, z, r, h, c));
+  const nizko = (vr, x, y, z, w, h, c, a) => !!(World.podrast && World.podrast.sop(vr, x, y, z, w, h, c, a));
+  function treeFern(g, x, y, z, h, q) { if (vrsta('praprot', x, y - 0.1, z, 1.7 + 0.7 * q, h + 0.4, FERN)) { st.fern++; return; } box(g, x, y - 0.2, z, 0.2, h + 0.2, 0.2, q * 3, TRUNKF); crown(g, x, y + h, z, 7, 1.7 + 0.7 * q, 0.35, 0.75, 0.32, FERN, FERN2, q * 9); st.fern++; }
+  function wildBanana(g, x, y, z, h, q) { if (vrsta('banana', x, y - 0.1, z, 1.7 + 0.4 * q, h + 0.6, WILD)) { st.wild++; return; } box(g, x, y - 0.2, z, 0.24, h + 0.2, 0.24, q * 3, WILDS); crown(g, x, y + h, z, 6, 1.9, 0.6, 0.9, 0.42, WILD, vary(WILD, rng(q * 1e4 | 0), 0.08), q * 7); st.wild++; }
   function heliconia(g, x, y, z, q) {   // a clump of upright paddle leaves from the ground, two hanging red bracts tipped yellow
-    for (let k = 0; k < 5; k++) { const a = q * 11 + k * 1.26, ux = Math.cos(a), uz = Math.sin(a), px = -uz * 0.24, pz = ux * 0.24, hb = 0.7 + 0.25 * k % 0.6, r0 = 0.1, r1 = 0.75;
+    if (!vrsta('banana', x, y - 0.3, z, 0.8 + 0.2 * q, 2.1 + 0.3 * q, HELI)) for (let k = 0; k < 5; k++) { const a = q * 11 + k * 1.26, ux = Math.cos(a), uz = Math.sin(a), px = -uz * 0.24, pz = ux * 0.24, hb = 0.7 + 0.25 * k % 0.6, r0 = 0.1, r1 = 0.75;
       leaf(g, [x + ux * r0, y - 0.12, z + uz * r0], [x + ux * 0.45 + px, y + hb + 0.6, z + uz * 0.45 + pz], [x + ux * r1, y + hb + 1.3, z + uz * r1], [x + ux * 0.45 - px, y + hb + 0.6, z + uz * 0.45 - pz], k % 2 ? HELI : FERN2); }
     for (let k = 0; k < 2; k++) { const a = q * 5 + k * 3.1, bx = x + Math.cos(a) * 0.3, bz = z + Math.sin(a) * 0.3, px = -Math.sin(a) * 0.12, pz = Math.cos(a) * 0.12;
       leaf(g, [bx - px, y + 1.75, bz - pz], [bx + px, y + 1.75, bz + pz], [bx + px * 0.4, y + 1.2, bz + pz * 0.4], [bx - px * 0.4, y + 1.2, bz - pz * 0.4], BRACT);
@@ -323,7 +326,7 @@
   }
   function shrub(g, x, y, z, q) {   // a garden's croton (its leaves red, yellow and green) or a hibiscus with its red flowers: two rosettes of leaves
     const hib = q < 0.4, col = hib ? HIB : CROTON[Math.floor(q * 97) % CROTON.length], col2 = hib ? FERN2 : vary(col, rng(q * 1e4 | 0), 0.14), w = 0.75 + q * 0.4;
-    crown(g, x, y + 0.05, z, 7, w, 0.45, -0.35, 0.26, col, col2, q * 9);
+    if (!vrsta('grm', x, y - 0.05, z, w * 0.85, 0.8 + 0.25 * q, col)) crown(g, x, y + 0.05, z, 7, w, 0.45, -0.35, 0.26, col, col2, q * 9),
     crown(g, x, y + 0.35, z, 5, w * 0.75, 0.45, -0.3, 0.22, col2, col, q * 9 + 0.6);
     if (hib) for (let k = 0; k < 4; k++) { const a = q * 13 + k * 1.6; box(g, x + Math.cos(a) * w * 0.6, y + 0.65 + 0.12 * (k % 2), z + Math.sin(a) * w * 0.6, 0.18, 0.12, 0.18, a, BRACT); }
     st.croton++;
@@ -336,13 +339,15 @@
       leaf1(g, [x, y, z], [mx + px, y + lift, mz + pz], [x + ux * L, y + lift - drop, z + uz * L], [mx - px, y + lift, mz - pz], k % 2 ? c1 : c2); }
   }
   function tallGrass(g, x, y, z, h, q) {   // a tussock of guinea grass (the verges' tall grass, 1-2.5 m): five broad arching blades
+    if (nizko(0, x, y, z, 0.4 + 0.3 * h, Math.min(0.9, h * 0.6), GRASS.map((c, i) => c + (GRASS2[i] - c) * (q % 1)), q * 7)) { st.grass++; return; }
     for (let k = 0; k < 5; k++) { const a = q * 7 + k * 1.26, ux = Math.cos(a), uz = Math.sin(a), px = -uz * 0.16, pz = ux * 0.16, r = (0.35 + 0.2 * (k % 3)) * h;
       leaf1(g, [x - px, y, z - pz], [x + ux * r * 0.4 + px * 1.5, y + h * 0.72, z + uz * r * 0.4 + pz * 1.5], [x + ux * r, y + h * (0.8 + 0.2 * (k % 2)), z + uz * r], [x + ux * r * 0.4 - px * 1.5, y + h * 0.72, z + uz * r * 0.4 - pz * 1.5], k % 2 ? GRASS : GRASS2); }
     st.grass++;
   }
-  function fernClump(g, x, y, z, q) { crown1(g, x, y + 0.05, z, 6, 1.1 + 0.4 * (q % 1), 0.5, 0.3, 0.24, SWORD, FERN2, q * 9); st.ferns++; }   // (a clump of sword fern on the bank)
+  function fernClump(g, x, y, z, q) { if (nizko(4, x, y, z, 0.9 + 0.4 * (q % 1), 0.6, SWORD, q * 9)) { st.ferns++; return; } crown1(g, x, y + 0.05, z, 6, 1.1 + 0.4 * (q % 1), 0.5, 0.3, 0.24, SWORD, FERN2, q * 9); st.ferns++; }   // (a clump of sword fern on the bank)
   function bushMound(g, x, y, z, sz, q) {   // the bush at the forest's edge (its shrubs and vines): a low mound of broad dark leaves
     const c2 = vary(BUSH2, rng(q * 1e4 | 0), 0.06);
+    if (vrsta('grm', x, y - 0.1, z, (0.8 + 0.3 * (q % 1)) * sz, (0.85 + 0.35 * (q * 3.7 % 1)) * sz, c2)) { st.bush++; return; }
     crown1(g, x, y + 0.1, z, 6, 1.3 * sz, 0.75 * sz, 0.15 * sz, 0.55 * sz, BUSH, c2, q * 9);
     crown1(g, x, y + 0.75 * sz, z, 4, 0.9 * sz, 0.55 * sz, 0.45 * sz, 0.5 * sz, c2, BUSH, q * 9 + 0.6);
     st.bush++;

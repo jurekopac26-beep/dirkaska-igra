@@ -64,7 +64,10 @@
   }
   // a coconut palm: a grey trunk in four segments, leaning away (angle a) and curving back up, a crown of ten long drooping fronds (the
   // lowest one or two dry), the bunch of nuts under it
+  // (the plant itself: js/world-vrste.js; the old shape then goes into a mesh nobody keeps, so that the draws from r_ stay in their order)
+  const vrsta = (v, x, y, z, r, h, c) => !!(World.vrste && World.vrste.posadi && World.vrste.posadi(v, x, y, z, r, h, c));
   function palm(g, x, y, z, h, a, lean, q, r_) {
+    if (vrsta('palma', x, y - 0.1, z, 4.2 + q, h + 1.1, PALM)) g = new API.GB();
     const ca = Math.cos(a), sa = Math.sin(a), ring = [];
     for (let k = 0; k <= 4; k++) {   // (the trunk's axis: out along a, most of the lean low down, the top coming back up; tapering)
       const f = k / 4, off = lean * (1 - (1 - f) * (1 - f));
@@ -85,10 +88,12 @@
     ico(g, px + 0.3, top - 0.4, pz, 0.34, 0.9, NUT, r_, 0.1);
   }
   function treeFern(g, x, y, z, h, r, q) {   // a tree fern: a thin dark trunk, a crown of seven fronds
+    if (vrsta('praprot', x, y - 0.1, z, r, h + 0.5, FERN)) return;
     cyl(g, x, y - 0.2, z, 0.11, h + 0.2, 4, TRUNK, null, 0.09);
     for (let k = 0; k < 7; k++) frond(g, x, y + h, z, (k + q) / 7 * 6.283, r * (0.85 + 0.3 * rpHash(k, q * 97)), 0.38, 0.25, r * 0.45, FERN, FERN2);
   }
   function banana(g, x, y, z, h, q, wild) {   // a banana plant: the green pseudostem, six long paddle leaves, one of them dry and torn
+    if (vrsta('banana', x, y - 0.1, z, 1.8 + 0.3 * rpHash(5, q * 31), h + 0.7, BAN)) return;
     cyl(g, x, y - 0.2, z, 0.13, h + 0.2, 4, STEM, null, 0.1);
     for (let k = 0; k < 6; k++) frond(g, x, y + h, z, (k + q) / 6 * 6.283 + q, 1.7 + 0.5 * rpHash(k, q * 31), 0.34, 0.45, 0.7,
       k === 5 && wild ? BANDRY : BAN, k === 5 && wild ? BANDRY : BAN2);
@@ -102,6 +107,11 @@
     const h = 7 + 3 * q;
     cyl(g, x, y - 0.2, z, 0.3, h * 0.6, 5, TRUNK, null, 0.22);
     ico(g, x, y + h * 0.72, z, 3.4 + q, 0.62, sh(TULIP, 0.95 + 0.15 * q), r_, 0.25);
+    const bl = World.vrste && !World.vrste.IZKLOP ? g : null; if (bl) g = new API.GB();
+    for (let k = 0; bl && k < 14; k++) {   // (on the leafy crown: many small clusters over its top and its sides)
+      const an = k * 2.4 + q * 6, f = 0.25 + 0.68 * rpHash(k, q * 37), R = 3.2 + q; let e = k * 7919 + 13;
+      ico(bl, x + Math.cos(an) * f * R, y + h * 0.72 + 0.55 * R * Math.sqrt(1 - f * f), z + Math.sin(an) * f * R, 0.2 + 0.2 * rpHash(k, q * 53), 0.7, FLOWER[k % 3], () => (e = (e * 16807) % 2147483647) / 2147483647, 0.5);
+    }
     for (let k = 0; k < 3; k++) {
       const an = k * 2.1 + q * 6, rr = 1.2 + 0.8 * rpHash(k, q * 41);
       ico(g, x + Math.cos(an) * rr, y + h * 0.72 + 1.4 + 0.4 * rpHash(k, q * 43), z + Math.sin(an) * rr, 1.1 + 0.3 * rpHash(k, q * 47), 0.5, FLOWER[k % 3], r_, 0.2);
