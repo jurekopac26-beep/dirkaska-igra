@@ -109,7 +109,7 @@
   // the trees' material: they sway with the wind, the leaves lie over the clumps from three sides (by the place in the world), and where a
   // clump turns away from the eye only the leaves that stick out are left, so its edge is a crown's and not a ball's
   function hvTreeMat(t, W) {
-    const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+    const m = new THREE.MeshLambertMaterial({ vertexColors: true, shadowSide: THREE.FrontSide });   // (the clumps have no floor: with their far sides, three's own choice, only crescents of them would fall on the ground)
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uWind = W; sh.uniforms.hvT = { value: t };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind; attribute vec4 hvL; varying vec4 hvP; varying vec3 hvN; varying vec3 hvV;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
