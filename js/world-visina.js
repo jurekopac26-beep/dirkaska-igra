@@ -173,8 +173,9 @@
     'varying vec3 vP;', 'varying vec3 vV;', 'varying vec3 vN;', 'varying vec3 vE;', '#include <fog_pars_fragment>',
     'vec2 turn( vec2 p ) { return vec2( p.x * uR.x + p.y * uR.y, p.y * uR.x - p.x * uR.y ); }',
     'void main() {',
-    '  float on = vE.y * smoothstep( 0.2, 4.2, vE.z ); if ( on < 0.004 ) discard;',
-    '  vec3 V = normalize( vV ), N = normalize( vN ); float s = max( abs( dot( V, N ) ), 0.5 );',
+    '  vec3 V = normalize( vV ), N = normalize( vN ); float s = abs( dot( V, N ) );',
+    '  float on = vE.y * smoothstep( 0.2, 4.2, vE.z ) * smoothstep( 0.07, 0.42, s ); if ( on < 0.004 ) discard;',   // (soft where it meets the ground and where it bends out of sight)
+    '  s = max( s, 0.5 );',
     '  vec2 go = V.xz / s * uK.z;',                                             // (the way over the ground through the whole layer, m)
     '  vec2 mid = vP.xz + go * 0.35;',
     '  float ga = texture2D( uT, mid * ' + (1 / D2).toFixed(6) + ' + uO.zw ).a, fi = texture2D( uT, turn( mid ) * ' + (1 / D3).toFixed(6) + ' + uO.xy * 3.0 ).r;',
