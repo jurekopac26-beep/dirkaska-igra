@@ -665,8 +665,10 @@
         if (h9 > (p0 + 0.5 * Math.min(1, Math.abs(so) * 0.9)) * kp || !free(x, z, 0.8)) continue;
         const y0 = dd < 1.6 ? vergeY(T, i, side, Math.min(o, bar + 1.9)) : vrGround(x, z);
         const rn = rng(Math.floor(hash(i * 29 + j, side * 13 + 8) * 2147483000) + 1), nx0 = -so * ox - nl * dx, nz0 = -so * oz - nl * dz, ln = Math.hypot(nx0, 1, nz0), nx = nx0 / ln, ny = 1 / ln, nz = nz0 / ln, b = buf(x, z, 'g'), steep = Math.abs(so) > 0.7, kd = g < 0.4 ? 0 : g < 0.62 ? 1 : 2;
-        for (let q = 0; q < (low || far ? 1 : 3); q++) {
-          const X = x + (rn() - 0.5) * 1.7, Z = z + (rn() - 0.5) * 1.7, Y = y0 - ((X - x) * nx + (Z - z) * nz) / ny - 0.05, r = rn(), w = (1 + rn() * 0.9) * (far ? 1.9 : 1);
+        // (a wooded bank that rises from the road is seen face on: as many plants as its face is long, not as it is wide on the map)
+        const up = !low && wood > 0.4 && so > 0.4, n = low ? 1 : up ? Math.round((far ? 3 : 2.6) * Math.hypot(1, so)) : far ? 1 : 3;
+        for (let q = 0; q < n; q++) {
+          const R0 = up && far && q ? 3.6 : 1.7, X = x + (rn() - 0.5) * R0, Z = z + (rn() - 0.5) * R0, Y = (up && q ? vrGround(X, Z) : y0 - ((X - x) * nx + (Z - z) * nz) / ny) - 0.05, r = rn(), w = (1 + rn() * 0.9) * (far ? 1.9 : up && q > 2 ? 1.3 : 1);
           if (steep && r < 0.45) shingle(b, rn, A.VINE, X, Y, Z, nx, ny, nz, dx, dz, w * 1.15, w * 1.2, 0.16 + 0.14 * rn(), true, vary(rn, [1.04, 1.08, 0.96], 0.34), 1.12, 0.72);
           else if (kd === 0 ? r < 0.75 : r < 0.25) shingle(b, rn, A.FERN, X, Y, Z, nx, ny, nz, dx, dz, w, w * 0.8, 0.35 + 0.45 * rn(), false, vary(rn, [1.02, 1.08, 0.94], 0.34), 0.6, 1.14);
           else if (kd === 2 && r < 0.8) shingle(b, rn, A.BIG, X, Y, Z, nx, ny, nz, dx, dz, w * 0.95, w * 0.8, 0.35 + 0.5 * rn(), false, vary(rn, [0.98, 1.02, 0.94], 0.34), 0.6, 1.12);
@@ -774,7 +776,7 @@
         'float ujH = texture2D( map, ujP * 0.041 + 0.57 ).a, ujF = vUjL.x * ( 1.0 - vUjL.y ) * smoothstep( 0.3, 0.52, ujH + 0.3 * ( 0.5 - ujA.g ) );',
         // (and low green plants over about two thirds of them: a moist wood's floor is not bare)
         'vec4 ujV = texture2D( map, ujP * 0.09 + 0.31 ); float ujQ = smoothstep( 0.36, 0.54, ujV.a + 0.45 * ( ujA.g - 0.5 ) );',
-        'vec3 ujO = mix( texture2D( ujLeaf, ujP * 0.3 ).rgb * vec3( 0.86, 0.88, 0.9 ) * ( 0.78 + 0.5 * ujG ), vec3( 0.21, 0.28, 0.1 ) * ( 0.3 + 0.9 * ujA.g + 0.6 * ujV.g ) * ( 0.6 + 0.7 * ujG ), 0.88 * ujQ );',
+        'vec3 ujO = mix( texture2D( ujLeaf, ujP * 0.3 ).rgb * vec3( 1.12, 1.12, 1.08 ) * ( 0.78 + 0.5 * ujG ), vec3( 0.29, 0.38, 0.15 ) * ( 0.3 + 0.9 * ujA.g + 0.6 * ujV.g ) * ( 0.6 + 0.7 * ujG ), 0.88 * ujQ ) * ( 1.0 + 0.3 * ujS );',   // (steep banks face away from the sky: lighter, or they are black holes in the shade)
         'ujC = mix( ujC, ujO, ujF * 0.92 );',
         'ujC = mix( ujC, vec3( 0.37, 0.29, 0.2 ) * ( 0.5 + ujA.g ) * ( 1.0 + 0.45 * ujS ), ujK * ( 0.75 - 0.6 * ujF ) );',
         // (an unpaved side road: the verge's packed earth, two paler wheel tracks, grass between them and in tongues over the edges)
