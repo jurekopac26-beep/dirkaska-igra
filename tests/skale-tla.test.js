@@ -7,7 +7,7 @@ const { loadCore } = require('./lib/core.js');
 const { seeded } = require('./lib/sim.js');
 const { buildWorld } = require('./lib/svet.js');
 
-const PROGE = ['izoard', 'portomoniz', 'balea', 'medeu', 'sacalobra'];
+const PROGE = ['izoard', 'portomoniz', 'balea', 'medeu', 'sacalobra', 'kotor'];
 const ZRAK = 0.3;   // m: a rock's foot is rough (rock()'s own jitter), less than this is not seen from the road
 const C = loadCore(), ids = process.argv.slice(2);
 let bad = 0, n = 0;

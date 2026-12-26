@@ -143,5 +143,44 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `dry ${M.cs.join('/')} s, wet ${M.wet.cs.join('/')} s, autopilot ${P.finishTime ? P.finishTime.toFixed(1) : '-'} s`);
 }
 
+// ---- the drawn ground (P307, 24. 12. 2026; the world built here, tests/lib/svet.js): the very steep fill at ~4120 m and the gully's walls at ~4806 m ----
+{
+  const { T: W, out, ctx } = require('./lib/svet.js').buildWorld(C, 'kotor'), A = ctx.World.api, VG = A.VR.G, n = A.VRT + 1, V = new Map(), tiles = out.ground.children.filter(m => m.isMesh);
+  let walls = 0, light = 0, rough = 0;
+  for (const m of tiles) { const a = m.geometry.attributes, p = a.position.array, c = a.color.array, N = a.normal.array, full = a.position.count === n * n || m.geometry.userData.kotorGully;
+    if (full && Math.abs(p[3] - p[0] - A.VRC) < 0.01) for (let q = 0; q < n * n; q++) V.set(Math.round((p[q * 3] - VG.x0) / A.VRC) + ',' + Math.round((p[q * 3 + 2] - VG.z0) / A.VRC), [p[q * 3 + 1], c[q * 3], c[q * 3 + 1], c[q * 3 + 2], N[q * 3], N[q * 3 + 1], N[q * 3 + 2]]);
+    if (m.geometry.userData.kotorGully) for (let q = n * n; q < a.position.count; q++) { const k = A.caGround(p[q * 3], p[q * 3 + 2]) - p[q * 3 + 1];   // (half-way down a wall, out from under the verge)
+      if (k > 0.9 && k < 1.6 && a.normal.array[q * 3 + 1] < 0.93 && c[q * 3] > 0.35) { walls++; rough += a.steep.array[q]; light += (c[q * 3] + c[q * 3 + 1] + c[q * 3 + 2]) / 3; } } }
+  const i = W.idx(W.startS + 4116), X = W.px[i] - W.nx[i] * 17, Z = W.pz[i] - W.nz[i] * 17; let jump = 0, turn = 0, cells = 0, mild = 0, mt = 0;
+  const ang = (o, v) => Math.acos(Math.min(1, o[4] * v[4] + o[5] * v[5] + o[6] * v[6])) * 180 / Math.PI, side = []; for (let m = 4100; m <= 4140; m += 2) { const q = W.idx(W.startS + m); side.push([m, W.px[q], W.pz[q], W.nx[q], W.nz[q]]); }
+  for (const [k, v] of V) { const [a, b] = k.split(',').map(Number), x = VG.x0 + a * A.VRC, z = VG.z0 + b * A.VRC; 
+    // the milder cells of the same face (9-12 m), left of the road's 4100-4140 m: where the threshold BROW.d0/d1 shows
+    const near = side.reduce((b, q) => { const d = Math.hypot(x - q[1], z - q[2]); return d < b[0] ? [d, q] : b; }, [1e9, null])[1], l = (near[1] - x) * near[3] + (near[2] - z) * near[4];
+    if (near[0] > 4100 && near[0] < 4140 && l > 0 && l < 40) for (const o of [V.get((a + 1) + ',' + b), V.get(a + ',' + (b + 1))]) if (o && Math.abs(o[0] - v[0]) >= 9 && Math.abs(o[0] - v[0]) < 12) { mild++; mt += ang(o, v); }
+    if (Math.hypot(x - X, z - Z) > 30) continue;
+    for (const o of [V.get((a + 1) + ',' + b), V.get(a + ',' + (b + 1))]) if (o && Math.abs(o[0] - v[0]) > 12) { cells++; jump = Math.max(jump, Math.abs(o[1] - v[1]), Math.abs(o[2] - v[2]), Math.abs(o[3] - v[3])); turn += ang(o, v); } }
+  check('the ground at ~4120 m, left: over a cell that falls more than 12 m the colour and the light run on (no hard edge), and no wall\'s contact shade lies at the foot of the terrain\'s own cells', cells > 5 && jump < 0.08 && turn / cells < 16 && tiles.every(m => m.userData.noAO), `${cells} cells, the largest step ${jump.toFixed(3)}, the light turns ${(turn / Math.max(1, cells)).toFixed(1)}° in the mean`);
+  check('... its threshold (BROW.d0, d1): the cells that fall 9-12 m are taken in too, and only that place\'s vertices change, not the level ground at the walls\' feet along the road (B822)', mild > 2 && mt / mild < 8.5 && out.marks.kotorBrows > 60 && out.marks.kotorBrows < 120, `${mild} cells, the light turns ${(mt / Math.max(1, mild)).toFixed(1)}°, ${out.marks.kotorBrows} vertices`);
+  check('the gullies: their walls in the pale limestone of the bed, no black holes in the shade', walls > 50 && light / walls > 0.5 && rough / walls < 0.4, `${walls} vertices, mean ${(light / Math.max(1, walls)).toFixed(2)}, the dark rock's share ${(rough / Math.max(1, walls)).toFixed(2)}`);
+  // the woods and the ground's colours (25. 12. 2026, js/world-kotor.js): hornbeam and oak, no Aleppo pines (kind 0) nor holm oaks (3); no red-brown earth on the steep
+  const L = A.PL_LOOK.kotor, far = W.idx(W.startS + 2500), at = m => { const q = W.idx(W.startS + m); return [W.px[q] + W.nx[q] * 8, W.pz[q] + W.nz[q] * 8]; };
+  const tr = (m, sp) => L.tree(...at(m), null, sp, 10, 9, [1, 1, 1], 0.5, 0.5, 0.5, 9), p0 = tr(2500, 0), p3 = tr(2500, 3), b1 = tr(60, 1);
+  check('the woods: a pine becomes a low broadleaf, the bushes stay, no crown over the vans past the start', far > 0 && p0 && p0[0] === 9 && p0[1] < 7 && p3 && p3[0] === 9 && p3[1] === 10 && b1 && b1[0] === 1 && tr(60, 0) === null && tr(60, 3) === null, JSON.stringify([p0, p3, b1]));
+  check('the ground: the steep earth, the scrub\'s ground and the verge pale and greyish as on the satellite picture (red over blue under 0.12)', [L.bank, L.shrub, L.verge].every(c => c[0] - c[2] < 0.12 && c[0] > 0.35), JSON.stringify([L.bank, L.shrub, L.verge]));
+  // the second round (25. 12. 2026): the limestone grey, not ochre; the view clear and the far land up to the corridor
+  const kam = [...L.rockCols, L.rock, L.rockWarm, L.lichen, L.scree], tla = [L.grass, L.grassDry, L.grassLush];
+  check('the stones, the rock and the open ground: grey limestone and grey-green grass as on the satellite picture (red never over green, over blue by 0.045 at most in the stone, 0.09 in the grass)',
+    kam.every(c => c[0] <= c[1] && c[0] - c[2] <= 0.045) && tla.every(c => c[0] <= c[1] && c[0] - c[2] <= 0.09), JSON.stringify([L.rockWarm, L.grassDry]));
+  const F = out.dyn.irFar, I = F.mesh.geometry.index.array, P = F.P0, rd = v => { let b = 1e9; for (let q = 0; q < W.N; q += 5) b = Math.min(b, Math.hypot(P[3 * v] - W.px[q], P[3 * v + 2] - W.pz[q])); return b; }, D0 = new Map();
+  let lo = 1e9, in470 = 0, rim = 0; for (const v of I) if (!D0.has(v)) { const d = rd(v); D0.set(v, d); lo = Math.min(lo, d); if (d < 470) in470++; rim = Math.max(rim, F.rim[v]); }
+  check('the far land: drawn from ~60 m off the road on (no blank wedge below the hairpins), never wholly lost in the haze, under everything nearer (its depth cleared); the view 1.4 x the stock haze\'s',
+    lo > 25 && lo < 200 && in470 > 20 && rim <= 0.41 && typeof F.mesh.onAfterRender === 'function' && out.fogAt(0, 0) === 1.4, `nearest node ${lo.toFixed(0)} m, ${in470} nodes within 470 m, haze at the rim ${rim.toFixed(2)}`);
+  // the third round (25. 12. 2026): the far land in the satellite picture's colours, no straw-yellow tufts by the road
+  const fc = F.mesh.geometry.attributes.color.array, shade = new Set(); let land = 0, warm = 0; for (let k = 0; k < fc.length; k += 3) { const [r, g, b] = [fc[k], fc[k + 1], fc[k + 2]]; if (g > r && r > b && g < 0.6) { land++; shade.add(Math.round(g * 25)); } if (r > g && r < 0.5 && b > 0.9 * g) warm++; }
+  check('the land beyond the corridor: many shades from the dark woods to the bare limestone (Sentinel-2), not one green', land > 1000 && shade.size >= 6 && warm < land * 0.05, `${land} vertices, ${shade.size} steps of green, ${warm} violet`);
+  let slama = 0, robV = 0; out.root.traverse(m => { const c = m.isMesh && m.name === 'rob' && m.geometry.attributes.color; if (!c) return; for (let k = 0; k < c.array.length; k += c.itemSize) { robV++; const [r, g, b] = [c.array[k], c.array[k + 1], c.array[k + 2]]; if (r >= g && g > 0.8 * r && b < 0.8 * r) slama++; } });
+  check('the dry grass and its tufts by the road: grey-green as on the satellite picture, none straw yellow', robV > 1000 && slama === 0, `${slama} of ${robV} vertices`);
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
