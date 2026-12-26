@@ -103,8 +103,6 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // their parts; the tail lamps, the number plate, the wipers and the aerial parts of their own; the start number on the roof
     look: {
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the small details at the end of build, and the tyres in 64)
-      // (its own modelled underside's parts that a finger may tap from below in the garage, as lines: the pipe, the silencer, the tail pipe)
-      podDeli: { auspuh: [[[1.08, 0.18, -0.05], [-0.12, 0.18, -0.05], [-0.855, 0.18, -0.42], [-1.27, 0.19, -0.42], [-1.64, 0.21, -0.42]]] },
       budget: { inner: 1400 }, budgetHi: { inner: 1750 },   // (its cabin: the dashboard with its dials, the wheel, the buckets, the doors' cards: the inner block over a car's 800 / 1200; drawn only once a door opens, a pane breaks or a part is off)
       body: { len: 3.39, wid: 1.47, door: [0.79, -0.35], bumpY: [0.535, 0.535],
         //       x      w      yb     ybelt   wt     yt     cr     kind  tuck
