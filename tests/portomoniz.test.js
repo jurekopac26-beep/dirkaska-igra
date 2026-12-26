@@ -137,5 +137,27 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `dry ${M.cs.join('/')} s, wet ${M.wet.cs.join('/')} s, autopilot ${P.finishTime ? P.finishTime.toFixed(1) : '-'} s`);
 }
 
+// 8b. the winter's medal times (def.medals.winter, in the snow .winter.wet): slower than the summer's, the snow the slowest; gold is the same car's own run x 1.01
+{
+  const M = def.medals, Z = M.winter, asc = (a) => Array.isArray(a) && a.length === 3 && a[0] < a[1] && a[1] < a[2];
+  const run = (rain) => {
+    const orig = Math.random; Math.random = seeded(3);
+    const r = new C.Race(T, opts({ tt: true, numAI: 0, playerGrid: 1, rain, winter: true })), P = r.player; r.start();
+    let t = 0, k = 0; while (!P.finished && t < 600) { Math.random = seeded(5000 + (++k)); C.aiControl(P, r, DT); r.step(DT); t += DT; if (P.stuckT > 3 || P.wrongT > 3) r.rescue(P); }
+    Math.random = orig; return P.finished ? P.finishTime : NaN;
+  };
+  const w = run(0), s = run(1);
+  check('winter medals: gold < silver < bronze, in winter and in the snow; slower than the summer\'s, the snow slowest; gold = the stock rally car\'s own run x 1.01',
+    !!Z && asc(Z.cs) && asc(Z.wet.cs) && Z.cs[0] > M.cs[0] && Z.wet.cs[0] > Z.cs[0] && Z.wet.cs[0] > M.wet.cs[0] && Math.abs(w * 1.01 - Z.cs[0]) < 1.5 && Math.abs(s * 1.01 - Z.wet.cs[0]) < 1.5,
+    Z ? `winter ${Z.cs.join('/')} s, snow ${Z.wet.cs.join('/')} s, autopilot ${w.toFixed(1)} / ${s.toFixed(1)} s` : 'no winter medals');
+}
+
+// 9. a descent (def.descent, as Sa Calobra): the time trial's own descent lines, none of a climb's (the start says SPUST, not VZPON)
+{
+  const cm = def.comm || {}, own = ['introDescTT', 'goDescTT', 'descRecord', 'descEven', 'descEnd'];
+  check('descent: def.descent, the commentator\'s own descent lines, no climb lines', def.descent === true && own.every(k => Array.isArray(cm[k]) && cm[k].length >= 2) &&
+    !['introPassTT', 'goPassTT', 'summitRecord', 'summitEven', 'summit'].some(k => k in cm), Object.keys(cm).join(' '));
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
