@@ -26,26 +26,16 @@
   const ORCH = [[505.8, 495.6], [456.9, 447.7], [437.4, 392], [441.3, 325.5], [469.7, 312.8], [503.9, 321.6], [500, 270.8], [461.8, 261], [411, 273.7], [399.3, 288.6], [366, 282], [350.4, 319.7], [367, 344.1], [396.3, 416], [417.8, 484.9], [432, 545], [444.7, 569.5]];
   const RIVER = [[469.3, 224.8], [440, 228.8], [404.3, 224.8], [384.2, 248.3], [370, 259.3], [343.2, 280.1], [329.5, 335.3], [325.6, 374.9], [354.9, 415.7], [367.6, 448.2], [377.6, 498.8], [390.6, 518.9], [421.4, 532.1], [436.8, 560.2], [436.5, 596.6], [244.4, 709.8], [109.5, 648.2], [37.1, 650.2], [-41, 706]];
 
-  // a house of the old village on the slope: a box from below the ground at its lowest corner to a little over its highest one (the houses step
-  // down the wall, each roof under the next one up), a low lip round its flat earthen roof; a ruin roofless: its dark inside within the lip.
-  // Dark openings on the three sides that are not against the slope (the frame's v > 0: down the slope)
-  function house(g, x, z, w, d, rot, hTop, col, ruin, R, gH) {
-    const c = Math.cos(rot), s = Math.sin(rot), P = (u, v) => [x + u * c - v * s, z + u * s + v * c], { box } = World.api;
+  // a house of the old village on the slope, noted for village(): its floor plan, from under the ground at its lowest corner to a little over its
+  // highest one (the houses step down the wall, each roof under the next one up)
+  function house(x, z, w, d, rot, hTop, col, ruin, R, gH, at) {
+    const c = Math.cos(rot), s = Math.sin(rot), P = (u, v) => [x + u * c - v * s, z + u * s + v * c];
     let lo = 1e9, hi = -1e9; for (const [u, v] of [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]]) { const [px, pz] = P(u, v), y = gH(px, pz); lo = Math.min(lo, y); hi = Math.max(hi, y); }
-    const y0 = lo - 1.2, y1 = hi + hTop, lip = ruin ? 0.9 + R() * 0.8 : 0.4, top = ruin ? y1 - lip + 0.25 : y1;
-    box(g, x, y0, z, w, top - y0, d, rot, col, ruin ? DARK2 : ROOF, true);
-    const lc = ruin ? col : STONE3;
-    for (const [u, v, L, rr] of [[0, -d / 2 + 0.17, w, 0], [0, d / 2 - 0.17, w, 0], [-w / 2 + 0.17, 0, d - 0.7, Math.PI / 2], [w / 2 - 0.17, 0, d - 0.7, Math.PI / 2]]) {
-      const [px, pz] = P(u, v), yb = ruin ? top - 0.2 : y1 - 0.05; box(g, px, yb, pz, L, (ruin ? y1 - (R() < 0.4 ? R() * lip * 0.7 : 0) : y1 + lip) - yb, 0.34, rot + rr, lc, ruin ? STONE2 : STONE3, true); }
-    // the openings: a doorway and a window on the side down the slope, now and then a window on an end
-    const inn = [x, (y0 + y1) / 2, z];
-    const hole = (u, v, nu, nv, wd, yb, ht) => { const [ax, az] = P(u - nv * wd / 2, v + nu * wd / 2), [bx, bz] = P(u + nv * wd / 2, v - nu * wd / 2);
-      const ox = (nu * c - nv * s) * 0.03, oz = (nu * s + nv * c) * 0.03;
-      g.quadO([ax + ox, yb, az + oz], [bx + ox, yb, bz + oz], [bx + ox, yb + ht, bz + oz], [ax + ox, yb + ht, az + oz], DARK, inn); };
-    const [fx, fz] = P(0, d / 2), yf = Math.max(y0 + 0.4, gH(fx, fz) - 0.2);
-    if (yf + 2.3 < y1) hole(R() < 0.5 ? -w * 0.2 : w * 0.2, d / 2, 0, 1, 1, yf, 1.9);
-    if (yf + 3.6 < y1) hole(R() < 0.5 ? w * 0.24 : -w * 0.26, d / 2, 0, 1, 0.7, yf + 2.6, 0.8);
-    for (const sd of [-1, 1]) if (R() < 0.5) { const [ex, ez] = P(sd * w / 2, d * 0.1), ye = gH(ex, ez) + 0.7; if (ye + 1.2 < y1) hole(sd * w / 2, d * 0.1, sd, 0, 0.6, ye, 0.8); }
+    const y1 = hi + hTop, [fx, fz] = P(0, d / 2), yf = Math.max(lo - 0.8, gH(fx, fz) - 0.2);
+    // (the draws of the first version's boxes, used up: every later house, cave and palm stays in its place)
+    if (ruin) { R(); for (let k = 0; k < 4; k++) if (R() < 0.4) R(); }
+    if (yf + 2.3 < y1) R(); if (yf + 3.6 < y1) R(); R(); R();
+    VAS.list.push(Object.assign({ x, z, w, d, rot, lo, hi, y1, yf, col, ruin }, at));
   }
 
   // a date palm: a leaning trunk (5 sides, darker at its foot), a crown of 8 arching fronds (each a creased blade, lit from above), a few dead ones hanging
@@ -149,14 +139,13 @@
     return n;
   }
 
-  /* the rest area's retaining wall: courses of the local stone from under the ground on its low side up to the car park's level, a low coping on it */
+  /* the rest area's retaining wall: rubble from under the ground on its low side up to the car park's level, a low coping of single stones on it */
   function wall(ctx) {
-    const { scen } = ctx, A = World.api, gH = A.vrGround, R = A.rng(4172), P = along(WALL, 3); let n = 0;
-    for (let k = 0; k + 1 < P.length; k++) { const [ax, az] = P[k], [bx, bz] = P[k + 1], l = Math.hypot(bx - ax, bz - az), x = (ax + bx) / 2, z = (az + bz) / 2, nx = -(bz - az) / l, nz = (bx - ax) / l;
-      if (![[ax, az], [bx, bz]].every(([u, v]) => clearOf(u, v, 0.6))) continue;
-      const top = Math.max(gH(x, z), gH(x - nx * 1.5, z - nz * 1.5)) + 0.45, lo = Math.min(gH(ax + nx, az + nz), gH(bx + nx, bz + nz), gH(x, z)) - 0.6, rot = Math.atan2(bz - az, bx - ax), j = (R() - 0.5) * 0.07, g = scen.get(x, z);
-      A.box(g, x, lo, z, l + 0.1, top - lo, 0.5, rot, STONE2.map(v => v + j), STONE3, true);
-      A.box(g, x, top, z, l + 0.12, 0.14, 0.66, rot, STONE3, STONE3, true); n++; }
+    const A = World.api, gH = A.vrGround, Q = A.rng(4172), P = along(WALL, 1.5), runs = [[]]; let n = 0;
+    P.forEach(([x, z], k) => { const [ax, az] = P[Math.max(0, k - 1)], [bx, bz] = P[Math.min(P.length - 1, k + 1)], l = Math.hypot(bx - ax, bz - az) || 1, nx = -(bz - az) / l, nz = (bx - ax) / l;
+      if (!clearOf(x, z, 0.6)) { runs.push([]); return; }
+      runs[runs.length - 1].push([x, z, Math.max(gH(x, z), gH(x - nx * 1.5, z - nz * 1.5)) + 0.42 + (Q() - 0.5) * 0.06, Math.min(gH(x + nx, z + nz), gH(x, z)) - 0.6]); });
+    for (const L of runs) if (L.length > 1) { dry(vasAt(L[0][0], L[0][1]), L, 0.55, WALLC, true, Q); n += L.length - 1; }
     return n;
   }
 
@@ -323,7 +312,7 @@
      assets/landmarks/): the old stone village on the canyon's wall. To swap it, replace this function's body with the model's placement; it returns the
      footprints it took ([x, z, r]) and keeps the scenery out of them with exclPush. Called first in extra (the random draws of the rest follow it). */
   function landmark(ctx, roadAt) {
-    const { scen, R, exclPush } = ctx, A = World.api, T = A.T, gH = A.vrGround;
+    const { R, exclPush } = ctx, A = World.api, T = A.T, gH = A.vrGround;
     /* the village: spots on the canyon's side of the road, 24-62 m out, 6-48 m under the road, on the wall (steep), clustered round the viewpoint */
     const S0 = T.startS + 465, S1 = T.startS + 735, placed = [];
     for (let s = S0; s < S1; s += 3.5) {
@@ -337,7 +326,7 @@
         // the house faces down the slope: its frame's v along the fall of the ground
         const gx = gH(x + 2, z) - gH(x - 2, z), gz = gH(x, z + 2) - gH(x, z - 2), ang = Math.atan2(-gz, -gx), k = R(), j = (R() - 0.5) * 0.06;
         const col = (k < 0.45 ? STONE : k < 0.8 ? STONE2 : STONE3).map(v => v + j);
-        house(scen.get(x, z), x, z, w, dd, ang - Math.PI / 2, 0.8 + R() * 1.8, col, R() < 0.4, R, gH);
+        house(x, z, w, dd, ang - Math.PI / 2, 0.8 + R() * 1.8, col, R() < 0.4, R, gH, { s, rd });
         placed.push([x, z, Math.max(w, dd) * 0.5]); exclPush(x, z, Math.max(w, dd) * 0.75);
       }
     }
@@ -349,7 +338,7 @@
      3-26 m under the road, on the steep ground. Each a dark opening in the slope facing down it, a stone lintel over it and a low
      walled front of the local stone beside it (a part of them only the bare opening). Assumed: the size, the number and the place of each */
   function caves(ctx, roadAt, placed) {
-    const { scen, R, exclPush } = ctx, A = World.api, T = A.T, gH = A.vrGround, { box } = A, got = [];
+    const { R, exclPush } = ctx, A = World.api, T = A.T, gH = A.vrGround, { box } = A, got = [];
     for (let s = T.startS + 610; s < T.startS + 735; s += 4) {
       const i = T.idx(s);
       for (const side of [-1, 1]) for (let d = 20 + R() * 3; d < 44; d += 5 + R() * 3) {
@@ -359,13 +348,14 @@
         if (placed.some(p => Math.hypot(p[0] - x, p[1] - z) < p[2] + 2.2) || got.some(p => Math.hypot(p[0] - x, p[1] - z) < 4.5)) continue;
         // down the slope (the opening looks out of it), and across it (the opening's width)
         let gx = gH(x + 1.5, z) - gH(x - 1.5, z), gz = gH(x, z + 1.5) - gH(x, z - 1.5); const gl = Math.hypot(gx, gz) || 1; gx /= -gl; gz /= -gl;
-        const ux = -gz, uz = gx, w = 1.4 + R() * 1.2, h = 1.5 + R() * 0.6, y = g0 + 0.1, o = 0.35, g = scen.get(x, z);
+        const ux = -gz, uz = gx, w = 1.4 + R() * 1.2, h = 1.5 + R() * 0.6, y = g0 + 0.1, o = 0.35, g = vasAt(x, z);
         const a = [x - ux * w / 2 + gx * o, y, z - uz * w / 2 + gz * o], b = [x + ux * w / 2 + gx * o, y, z + uz * w / 2 + gz * o];
-        g.quadO(a, b, [b[0], y + h, b[2]], [a[0], y + h, a[2]], DARK, [x - gx * 2, y + h / 2, z - gz * 2]);
+        g.dUV = UV[2][0]; g.quadO(a, b, [b[0], y + h, b[2]], [a[0], y + h, a[2]], DARK, [x - gx * 2, y + h / 2, z - gz * 2]);
         const rot = Math.atan2(uz, ux);
-        box(g, x + gx * (o + 0.15), y + h, z + gz * (o + 0.15), w + 0.6, 0.35, 0.45, rot, STONE2, STONE3, true);   // (the lintel)
+        box(g, x + gx * (o + 0.15), y + h, z + gz * (o + 0.15), w + 0.6, 0.3, 0.45, rot, WOOD, WOOD, true); g.dUV = UV[1][0];   // (the lintel)
         if (R() < 0.65) { const sd = R() < 0.5 ? -1 : 1, L = 0.9 + R() * 1.4, cx = x + ux * sd * (w / 2 + L / 2) + gx * (o + 0.1), cz = z + uz * sd * (w / 2 + L / 2) + gz * (o + 0.1);
-          box(g, cx, gH(cx, cz) - 0.6, cz, L, h + 0.6 + R() * 0.5, 0.5, rot, STONE, STONE3, true); }   // (the walled front beside it)
+          box(g, cx, gH(cx, cz) - 0.6, cz, L, h + 0.6 + R() * 0.5, 0.5, rot, WALLC, tone(WALLC, 1.15), true); }   // (the walled front beside it)
+        g.dUV = null;
         got.push([x, z]); exclPush(x, z, 2.5);
       }
     }
@@ -398,19 +388,23 @@
     const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v), t = (p, q) => NT[((q & 63) << 6) | (p & 63)];
     return (t(i, j) * (1 - a) + t(i + 1, j) * a) * (1 - b) + (t(i, j + 1) * (1 - a) + t(i + 1, j + 1) * a) * b;
   }
+  // two patterns that repeat over a square tile (u, v = 0..1): soft noise on an m x m grid, and jittered cells under a square measure turned by `turn`
+  // -> [distance, distance to the joint in metres (L: the tile), the cell's number 0..1, the way to its middle x, y in metres]
+  const tileNoise = (R, m) => { const t = new Float32Array(m * m); for (let k = 0; k < m * m; k++) t[k] = R();
+    return (u, v) => { const x = u * m, y = v * m, i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, p = a * a * (3 - 2 * a), q = b * b * (3 - 2 * b), w = k => ((k % m) + m) % m, i0 = w(i), i1 = w(i + 1), j0 = w(j) * m, j1 = w(j + 1) * m;
+      return (t[j0 + i0] * (1 - p) + t[j0 + i1] * p) * (1 - q) + (t[j1 + i0] * (1 - p) + t[j1 + i1] * p) * q; }; };
+  const tileCells = (R, m, turn, L) => { const px = [], pz = [], id = [], c = Math.cos(turn), s = Math.sin(turn), o = [0, 0, 0, 0, 0]; for (let k = 0; k < m * m; k++) { px.push(R()); pz.push(R()); id.push(R()); }
+    return (u, v) => { const x = u * m, y = v * m, i = Math.floor(x), j = Math.floor(y); let a = 9, b = 9, w = 0, wx = 0, wy = 0;
+      for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) { const k = ((j + q + m) % m) * m + ((i + p + m) % m), dx = i + p + 0.12 + 0.76 * px[k] - x, dy = j + q + 0.12 + 0.76 * pz[k] - y, e = Math.abs(dx * c + dy * s), f = Math.abs(dy * c - dx * s), h = Math.max(e, f) * 0.72 + Math.hypot(e, f) * 0.28;
+        if (h < a) { b = a; a = h; w = k; wx = dx; wy = dy; } else if (h < b) b = h; }
+      o[0] = a; o[1] = (b - a) / m * L; o[2] = id[w]; o[3] = wx / m * L; o[4] = wy / m * L; return o; }; };
   function rockTex() {
     if (GT) return GT;
     const A = World.api, R = A.rng(4181), ss = A.sstep, n = 512, L = 12, d = new Uint8Array(n * n * 4);
-    const oct = (m) => { const t = new Float32Array(m * m); for (let k = 0; k < m * m; k++) t[k] = R();
-      return (u, v) => { const x = u * m, y = v * m, i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, p = a * a * (3 - 2 * a), q = b * b * (3 - 2 * b), i0 = i % m, i1 = (i + 1) % m, j0 = (j % m) * m, j1 = ((j + 1) % m) * m;
-        return (t[j0 + i0] * (1 - p) + t[j0 + i1] * p) * (1 - q) + (t[j1 + i0] * (1 - p) + t[j1 + i1] * p) * q; }; };
+    const oct = m => tileNoise(R, m);
     const o4 = oct(4), o8 = oct(8), o16 = oct(16), o32 = oct(32), o64 = oct(64), o128 = oct(128);
     // slabs: jittered cells under a square measure turned by ~25 degrees (joints in two sets, as bedded rock breaks)
-    const cells = (m, turn) => { const px = [], pz = [], id = [], c = Math.cos(turn), s = Math.sin(turn), o = [0, 0, 0, 0, 0]; for (let k = 0; k < m * m; k++) { px.push(R()); pz.push(R()); id.push(R()); }
-      return (u, v) => { const x = u * m, y = v * m, i = Math.floor(x), j = Math.floor(y); let a = 9, b = 9, w = 0, wx = 0, wy = 0;
-        for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) { const k = ((j + q + m) % m) * m + ((i + p + m) % m), dx = i + p + 0.12 + 0.76 * px[k] - x, dy = j + q + 0.12 + 0.76 * pz[k] - y, e = Math.abs(dx * c + dy * s), f = Math.abs(dy * c - dx * s), h = Math.max(e, f) * 0.72 + Math.hypot(e, f) * 0.28;
-          if (h < a) { b = a; a = h; w = k; wx = dx; wy = dy; } else if (h < b) b = h; }
-        o[0] = a; o[1] = (b - a) / m * L; o[2] = id[w]; o[3] = wx / m * L; o[4] = wy / m * L; return o; }; };
+    const cells = (m, turn) => tileCells(R, m, turn, L);
     const big = cells(5, 0.44), mid = cells(12, 0.3), small = cells(34, 0.3);
     // a bed's face: courses 0.08-0.75 m, broken into blocks by upright joints, each block with its own tone, undercut at its foot
     const row = []; for (let y = 0; y < L - 0.05;) { const h = Math.min(L - y, R() < 0.4 ? 0.08 + R() * 0.14 : 0.26 + R() * 0.5), js = []; for (let x = R() * 0.5; x < L - 0.25; x += 0.3 + h * 0.9 + R() * 1.7) js.push(x); row.push({ y, h, t: R(), js, bt: js.map(() => R()) }); y += h; }
@@ -687,12 +681,149 @@
     FLORA.CH = null;
     return { verts: nv, meshes: nm };
   }
+  /* ---------------- the village (26. 12.): walls of the local stone bonded with earth, flat earthen roofs carried by palm trunks and branches, many
+     houses in ruin (docs/proge/ghoufi-raziskava.md). The places and the number of the houses are those of `landmark`; the stones' size, the upper
+     rooms, the ruins' shapes and which house is the tall communal store are assumptions.
+     - vasTex: 4 m a tile (r: the wall's courses of rubble, g: a stone's hue, b: the beaten earth of the roofs, a: loose stones seen from above);
+     - vasMat: picks by the face's direction: a wall gets the courses along its own length, a face that looks up the earth. A face's kind is in uv.x:
+       0 wall or roof by its direction, 1 loose stones on top (copings, rubble), 2 timber and dark openings, 3 paving. No mesh but one per 130 m ---------------- */
+  const VAS = { CH: null, tex: null, list: [] }, WOOD = [0.4, 0.32, 0.23], WALLC = [0.62, 0.5, 0.38], EARTHC = [0.68, 0.585, 0.46];
+  const UV = [0, 1, 2, 3].map(k => [[k, 0], [k, 0], [k, 0], [k, 0]]), tone = (c, f) => [c[0] * f, c[1] * f, c[2] * f];
+  const vasAt = (x, z) => { const k = Math.floor(x / 130) + ',' + Math.floor(z / 130); let g = VAS.CH.get(k); if (!g) VAS.CH.set(k, g = new World.api.GB(true)); return g; };
+  function vasTex() {
+    if (VAS.tex) return VAS.tex;
+    const A = World.api, R = A.rng(4187), ss = A.sstep, n = 512, L = 4, d = new Uint8Array(n * n * 4), oct = m => tileNoise(R, m);
+    const o4 = oct(4), o8 = oct(8), o8b = oct(8), o24 = oct(24), o24b = oct(24), o64 = oct(64), o128 = oct(128), big = tileCells(R, 10, 0.4, L), peb = tileCells(R, 30, 0.2, L);
+    const rows = []; for (let y = 0; y < L - 0.01;) { let h = 0.16 + R() * 0.19; if (L - y - h < 0.16) h = L - y; const st = [];
+      for (let x = 0; x < L - 0.01;) { let w = 0.2 + h * 0.4 + R() * R() * 0.6; if (L - x - w < 0.22) w = L - x; st.push({ x, w, l: R(), u: R() }); x += w; } rows.push({ y, h, o: R() * L, st }); y += h; }
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const u = (i + 0.5) / n, v = (j + 0.5) / n, k = (j * n + i) * 4, f1 = o24(u, v), f2 = o64(u, v), f3 = o128(u, v);
+      // the wall: rough courses, each stone with its own tone and hue, lit on its upper edge, dark in the joint under it
+      const yy = (v * L + (o8(u, v) - 0.5) * 0.15 + (f1 - 0.5) * 0.06 + L) % L; let r = 0; while (r < rows.length - 1 && yy >= rows[r].y + rows[r].h) r++; r = rows[r];
+      const xx = (u * L + (o8b(u, v) - 0.5) * 0.12 + (o24b(u, v) - 0.5) * 0.07 + r.o + L) % L; let s = 0; while (s < r.st.length - 1 && xx >= r.st[s].x + r.st[s].w) s++; s = r.st[s];
+      const p = xx - s.x, q = yy - r.y, ex = Math.min(p, s.w - p), ey = Math.min(q, r.h - q), c = 0.07, e = ex < c && ey < c ? c - Math.hypot(c - ex, c - ey) : Math.min(ex, ey);
+      const jw = 0.008 + 0.03 * o4(u, v), m = ss(jw, jw + 0.022, e), st = 0.6 + (s.l - 0.5) * 0.46 + (f1 - 0.5) * 0.14 + (f2 - 0.5) * 0.16 + (f3 - 0.5) * 0.12 + 0.13 * (1 - ss(0, 0.08, r.h - q)) - 0.2 * (1 - ss(0, 0.09, q));
+      const mo = 0.2 + 0.24 * o4(v, u) + (f2 - 0.5) * 0.12;
+      d[k] = 255 * A.clamp(mo + (st - mo) * m, 0, 1); d[k + 1] = 255 * A.clamp(0.5 + (s.u - 0.5) * m, 0, 1);
+      // the beaten earth: soft patches, small stones in it
+      const g = peb(u, v), pe = g[2] > 0.72 ? 1 - ss(0.025, 0.045, g[0] / 30 * L) : 0;
+      d[k + 2] = 255 * A.clamp(0.5 + (o8(v, u) - 0.5) * 0.34 + (f1 - 0.5) * 0.24 + (f2 - 0.5) * 0.2 + (f3 - 0.5) * 0.14 + pe * (g[2] > 0.86 ? 0.2 : -0.2), 0, 1);
+      // loose stones: rough blocks with dark gaps
+      const b = big(u + (f1 - 0.5) * 0.02, v + (o24b(u, v) - 0.5) * 0.02);
+      d[k + 3] = 255 * A.clamp((0.56 + (b[2] - 0.5) * 0.5 + (f2 - 0.5) * 0.16 + (f3 - 0.5) * 0.12 + (b[3] * 0.4 + b[4] * 0.6) * 0.5) * (0.3 + 0.7 * ss(0.006, 0.06, b[1])), 0, 1);
+    }
+    const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
+    return VAS.tex = t;
+  }
+  function vasMat() {
+    const m = new THREE.MeshLambertMaterial({ vertexColors: true }), X = vasTex();
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.vsT = { value: X };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vVp; varying vec3 vVn; varying float vVk;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vVp = ( modelMatrix * vec4( position, 1.0 ) ).xyz; vVn = normal; vVk = uv.x;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D vsT; varying vec3 vVp; varying vec3 vVn; varying float vVk;')
+        .replace('#include <color_fragment>', `#include <color_fragment>
+  {
+    vec3 n = normalize( vVn );
+    vec2 q = vec2( dot( vVp.xz, normalize( vec2( -n.z, n.x ) + 1e-4 ) ), vVp.y ) / 4.0;
+    vec4 w = texture2D( vsT, q ), t = texture2D( vsT, vVp.xz / 4.0 );
+    float s = texture2D( vsT, vec2( q.x * 0.31 + 0.2, q.y * 0.37 ) ).b, s2 = texture2D( vsT, vVp.xz * 0.061 ).b, up = smoothstep( 0.6, 0.85, n.y );
+    vec3 wall = mix( vec3( 1.15, 0.95, 0.79 ), vec3( 0.98, 1.02, 1.05 ), w.g ) * ( 0.2 + 1.36 * w.r ) * ( 0.7 + 0.6 * s );
+    vec3 earth = vec3( 1.02, 1.0, 0.97 ) * ( 0.52 + 0.96 * t.b ) * ( 0.66 + 0.68 * s2 );
+    vec3 loose = mix( vec3( 1.12, 0.96, 0.83 ), vec3( 1.0, 1.02, 1.04 ), t.g ) * ( 0.24 + 1.42 * t.a );
+    vec3 k = mix( wall, vVk < 0.5 ? earth : vVk < 1.5 ? loose : mix( earth, loose, 0.55 ), up );
+    if ( vVk > 1.5 && vVk < 2.5 ) k = vec3( 0.75 + 0.5 * s );
+    diffuseColor.rgb *= k;
+  }`);
+    };
+    m.customProgramCacheKey = () => 'ghoufi-vas';
+    return m;
+  }
+
+  /* one room: four walls of uneven height round a flat roof, or round a ruin's floor of rubble. P(u, v): the house's frame -> [x, z]; b = [u0, u1, v0, v1];
+     yf: the walls' foot (under the ground), yr: the roof's level, top(k, t): the wall's height over it on side k (0 up the slope, 1 at +u, 2 down the
+     slope, 3 at -u) at the share t of its length; seg: the longest piece of a wall */
+  function room(g, P, b, yf, yr, top, seg, wc, rc, ruin, Q) {
+    const [u0, u1, v0, v1] = b, uc = (u0 + u1) / 2, vc = (v0 + v1) / 2, th = 0.36, BAT = 0.05, j = () => (Q() - 0.5) * 0.26;
+    const C = [[u0 + j(), v0 + j()], [u1 + j(), v0 + j()], [u1 + j(), v1 + j()], [u0 + j(), v1 + j()]], I = C.map(([u, v]) => [u + (u < uc ? th : -th), v + (v < vc ? th : -th)]), N = [];
+    const mix = (a, c, t) => [a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t], at = (p, y) => { const [x, z] = P(p[0], p[1]); return [x, y, z]; };
+    for (let k = 0; k < 4; k++) { const a = C[k], c = C[(k + 1) % 4], n = Math.max(1, Math.round(Math.hypot(a[0] - c[0], a[1] - c[1]) / (k === 2 && !ruin ? 9 : seg)));
+      for (let i = 0; i < n; i++) N.push({ o: mix(a, c, i / n), i: mix(I[k], I[(k + 1) % 4], i / n), h: yr + top(k, i / n) }); }
+    const mid = at([uc, vc], (yf + yr) / 2), foot = p => [p[0] + (p[0] - uc) * BAT, p[1] + (p[1] - vc) * BAT], cap = tone(wc, 1.16), lo = tone(wc, 0.62), hi = tone(wc, 0.95);
+    for (let k = 0; k < N.length; k++) { const a = N[k], c = N[(k + 1) % N.length], f = 0.94 + Q() * 0.12, m = mix(a.o, c.o, 0.5);
+      g.quadO(at(foot(a.o), yf), at(foot(c.o), yf), at(c.o, c.h), at(a.o, a.h), tone(wc, f), mid, UV[0]);
+      g.quadO(at(a.o, a.h), at(c.o, c.h), at(c.i, c.h), at(a.i, a.h), tone(cap, f), [mid[0], yf - 9, mid[2]], UV[1]);
+      const out = at([m[0] * 3 - uc * 2, m[1] * 3 - vc * 2], yr);
+      if (Math.max(a.h, c.h) > yr + 0.12) g.quadO(at(a.i, yr - 0.1), at(c.i, yr - 0.1), at(c.i, c.h), at(a.i, a.h), wc, out, UV[0], [lo, lo, hi, hi]); }
+    const dn = [mid[0], yf - 9, mid[2]];
+    if (!ruin) { const c0 = at([uc, vc], yr - 0.03), e = tone(rc, 0.82), q = I.map(p => at(p, yr)); for (let k = 0; k < 4; k++) g.triO(c0, q[k], q[(k + 1) % 4], tone(rc, 1.05), dn, e, e, UV[0][0], UV[0][0], UV[0][0]); }
+    else {   // (the fallen roof and walls: a floor of rubble, heaped to one corner)
+      const n = 3, H = [], cu = Q() < 0.5 ? 0 : 1, cv = Q() < 0.5 ? 0 : 1; for (let q = 0; q <= n; q++) for (let p = 0; p <= n; p++) { const w = Math.max(0, 1 - Math.hypot(p / n - cu, q / n - cv)); H.push([mix(mix(I[0], I[1], p / n), mix(I[3], I[2], p / n), q / n), yr + w * 0.9 + Q() * 0.3 - 0.1]); }
+      for (let q = 0; q < n; q++) for (let p = 0; p < n; p++) { const v = [H[q * (n + 1) + p], H[q * (n + 1) + p + 1], H[(q + 1) * (n + 1) + p + 1], H[(q + 1) * (n + 1) + p]].map(a => at(a[0], a[1])); g.quadO(v[0], v[1], v[2], v[3], tone(rc, 0.72 + Q() * 0.2), dn, UV[1]); }
+      for (let k = 0, m = 1 + Math.floor(Q() * 3); k < m; k++) { const t = 0.15 + Q() * 0.7, s = Math.min(0.9, Math.max(0.1, t + (Q() - 0.5) * 0.5)), y0 = yr + 0.5 + Q() * 0.5, fall = Q() < 0.5; beam(g, at(mix(I[0], I[1], t), y0 + 0.25), at(mix(I[3], I[2], s), fall ? yr + 0.1 : y0 + Q() * 0.3), 0.09 + Q() * 0.04); }
+    }
+    // an opening on side k at the share t, its foot at y: dark, a timber lintel over it
+    return (k, t, y, w, h) => { const a = C[k], c = C[(k + 1) % 4], L = Math.hypot(a[0] - c[0], a[1] - c[1]) || 1, nu = (c[1] - a[1]) / L, nv = -(c[0] - a[0]) / L, sg = nu * (a[0] - uc) + nv * (a[1] - vc) < 0 ? -1 : 1;
+      const S = (s, yy, o) => { const p = mix(a, c, t + s / L), f = 1 + BAT * A01((yr - yy) / Math.max(0.5, yr - yf)); return at([uc + (p[0] - uc) * f + nu * sg * o, vc + (p[1] - vc) * f + nv * sg * o], yy); };
+      g.quadO(S(-w / 2, y, 0.04), S(w / 2, y, 0.04), S(w / 2, y + h, 0.04), S(-w / 2, y + h, 0.04), DARK, mid, UV[2]);
+      g.quadO(S(-w / 2 - 0.2, y + h, 0.09), S(w / 2 + 0.2, y + h, 0.09), S(w / 2 + 0.2, y + h + 0.17, 0.09), S(-w / 2 - 0.2, y + h + 0.17, 0.09), WOOD, mid, UV[2]); };
+  }
+  const A01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+  // a trunk or a branch used as a beam: three faces of it, from a to b
+  function beam(g, a, b, r) {
+    const dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1, px = -dz / l * r, pz = dx / l * r, mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - r, (a[2] + b[2]) / 2];
+    const at = (p, s, y) => [p[0] + px * s, p[1] + y, p[2] + pz * s];
+    g.quadO(at(a, -0.6, r), at(b, -0.6, r), at(b, 0.6, r), at(a, 0.6, r), tone(WOOD, 1.15), mid, UV[2]);
+    for (const s of [-1, 1]) g.quadO(at(a, s * 0.6, r), at(b, s * 0.6, r), at(b, s, -r), at(a, s, -r), tone(WOOD, 0.8), mid, UV[2]);
+  }
+  /* a free wall of dry stone along the points L ([x, z, top, foot]), th thick, with a row of single coping stones on it if cop */
+  function dry(g, L, th, col, cop, Q) {
+    const n = L.length, D = L.map((p, k) => { const a = L[Math.max(0, k - 1)], b = L[Math.min(n - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l * th / 2, (b[0] - a[0]) / l * th / 2]; });
+    const at = (k, s, y) => [L[k][0] + D[k][0] * s, y, L[k][1] + D[k][1] * s];
+    for (let k = 0; k + 1 < n; k++) { const f = tone(col, 0.94 + Q() * 0.12), mid = [(L[k][0] + L[k + 1][0]) / 2, (L[k][2] + L[k][3]) / 2, (L[k][1] + L[k + 1][1]) / 2];
+      for (const s of [-1, 1]) g.quadO(at(k, s * 1.08, L[k][3]), at(k + 1, s * 1.08, L[k + 1][3]), at(k + 1, s, L[k + 1][2]), at(k, s, L[k][2]), f, mid, UV[0]);
+      if (!cop) g.quadO(at(k, -1, L[k][2]), at(k + 1, -1, L[k + 1][2]), at(k + 1, 1, L[k + 1][2]), at(k, 1, L[k][2]), tone(f, 1.14), [mid[0], mid[1] - 9, mid[2]], UV[1]);
+      else for (let l = Math.hypot(L[k + 1][0] - L[k][0], L[k + 1][1] - L[k][1]), s = 0; s < l - 0.05;) { let w = 0.38 + Q() * 0.4; if (l - s - w < 0.3) w = l - s; const p = i => [L[k][0] + (L[k + 1][0] - L[k][0]) * i / l, L[k][1] + (L[k + 1][1] - L[k][1]) * i / l, L[k][2] + (L[k + 1][2] - L[k][2]) * i / l], c = p(s + w / 2), r = Math.atan2(L[k + 1][1] - L[k][1], L[k + 1][0] - L[k][0]) + (Q() - 0.5) * 0.05;
+        World.api.box(g, c[0], c[2] - 0.02, c[1], w - 0.05, 0.12 + Q() * 0.07, th + 0.12 + (Q() - 0.5) * 0.08, r, tone(col, 0.98), tone(col, 1.08 + Q() * 0.26), true); s += w; } }
+    for (const k of [0, n - 1]) { const q = k ? n - 2 : 1, i = [L[q][0], (L[k][2] + L[k][3]) / 2, L[q][1]]; g.quadO(at(k, -1.08, L[k][3]), at(k, 1.08, L[k][3]), at(k, 1, L[k][2]), at(k, -1, L[k][2]), tone(col, 0.95), i, UV[0]); }
+  }
+  // the houses of the list (js: house): most with a lip round the roof, some with a room on it, the ruins open to the sky
+  function village(ctx) {
+    const A = World.api, T = A.T, Q = A.rng(4188), gH = A.vrGround; let nR = 0, nU = 0, st = null, sb = 0;
+    // the tall communal store in the middle of the village: the largest standing house near the viewpoint
+    for (const h of VAS.list) { const dv = Math.hypot(h.x - VX, h.z - VZ); if (!h.ruin && dv > 22 && dv < 75 && h.rd < 48 && h.w * h.d > sb) { sb = h.w * h.d; st = h; } }
+    for (const h of VAS.list) {
+      const { x, z, w, d, rot, lo, hi, ruin, yf } = h, g = vasAt(x, z), c = Math.cos(rot), s = Math.sin(rot), P = (u, v) => [x + u * c - v * s, z + u * s + v * c], wc = WALLC.map((v, k) => v + (h.col[k] - STONE[k]) * 0.55 + (Q() - 0.5) * 0.03), rc = tone(EARTHC, 0.94 + Q() * 0.12);
+      const y0 = lo - 1.2, y1 = h.y1 + (h === st ? 5.2 : 0), b = [-w / 2, w / 2, -d / 2, d / 2];
+      if (ruin) { nR++;
+        const lip = 1.1 + Q() * 1.1, br = Math.floor(Q() * 4), bt = 0.2 + Q() * 0.6, ph = Q() * 9, H = [0, 0, 0, 0].map(() => 0.6 + Q() * 0.6);
+        room(g, P, b, y0, y1 - lip, (k, t) => { const e = t === 0 ? 1.05 : 0.82, n = 0.5 + 0.5 * Math.sin(ph + (k + t) * 7.3) * Math.sin(ph * 2 + (k + t) * 17.1), f = (H[k] * (1 - t) + H[(k + 1) % 4] * t) * e * (0.62 + 0.55 * n) * (k === br && Math.abs(t - bt) < 0.3 ? 0.25 : 1); return Math.max(0.05, Math.round(lip * f / 0.22) * 0.22); }, 0.75, wc, EARTHC, true, Q)
+          (Q() < 0.5 ? 1 : 3, 0.35 + Q() * 0.3, Math.max(gH(...P(w / 2, 0)), gH(...P(-w / 2, 0))) + 0.3, 0.8, 1.2);
+        if (Q() < 0.6) { const sd = Q() < 0.5 ? -1 : 1, m = 2 + Math.floor(Q() * 3), v = (Q() - 0.3) * d * 0.6, L = []; for (let k = 0; k <= m; k++) { const [px, pz] = P(sd * (w / 2 - 0.1 + k * 1.05), v + (Q() - 0.5) * 0.3), y = gH(px, pz); L.push([px, pz, y + (0.9 - 0.7 * k / m) * (0.6 + Q() * 0.6), y - 0.8]); } dry(g, L, 0.5, wc, false, Q); }
+        continue; }
+      const lp = 0.3 + Q() * 0.16, open = room(g, P, b, y0, y1, () => lp + (Q() - 0.5) * 0.16, 1.7, wc, rc, false, Q);
+      if (yf + 2.3 < y1) open(2, 0.3 + Q() * 0.4, yf, 1, 1.9);
+      for (const k of [1, 3]) { const [px, pz] = P(k === 1 ? w / 2 : -w / 2, 0), ye = gH(px, pz) + 0.6; if (ye + 1.3 < y1) open(k, 0.3 + Q() * 0.4, ye, 0.6, 0.75);
+        if (h === st) for (let y = ye + 2.1; y + 1.1 < y1; y += 1.9) for (const t of [0.27, 0.7]) open(k, t, y, 0.5, 0.65); }
+      if (h === st) { for (let y = hi + 1; y + 1 < y1; y += 1.9) for (const t of [0.27, 0.7]) open(0, t, y, 0.5, 0.65); }
+      else if (w > 3.9 && Q() < 0.36) { nU++;   // (a room on the roof, at the end away from the coming car, its door to the roof's free part)
+        const i = T.idx(h.s), far = c * T.tx[i] + s * T.tz[i] > 0 ? 1 : -1, m = w * (0.42 + Q() * 0.12), r = far > 0 ? [w / 2 - m, w / 2 - 0.05, -d / 2 + 0.05, d / 2 - 0.05] : [-w / 2 + 0.05, -w / 2 + m, -d / 2 + 0.05, d / 2 - 0.05], yt = y1 + 1.9 + Q() * 0.5, l2 = 0.16 + Q() * 0.14;
+        const o2 = room(g, P, r, y1 - 0.2, yt, () => l2 + (Q() - 0.5) * 0.1, 1.9, tone(wc, 1.04), tone(rc, 1.03), false, Q); o2(far > 0 ? 3 : 1, 0.35 + Q() * 0.3, y1 + 0.05, 0.8, 1.5); }
+    }
+    return { ruins: nR, upper: nU, store: st ? 1 : 0 };
+  }
+  function vasMeshes(ctx) {
+    const mat = vasMat(); let n = 0, m = 0;
+    for (const g of VAS.CH.values()) { if (g.empty) continue; const o = new THREE.Mesh(g.geometry(), mat); o.name = 'vas'; o.castShadow = o.receiveShadow = true; o.userData.lj = true; ctx.out.root.add(o); n += g.P.length / 3; m++; }
+    return { verts: n, meshes: m };
+  }
   function extra(ctx, tex) {
     const { scen, R, exclPush } = ctx, A = World.api, T = A.T, gH = A.vrGround;
     // the road's height and distance near (x, z): the nearest of the track's samples
     const roadAt = (x, z) => { let bd = 1e9, bi = 0; for (let i = 0; i < T.N; i += 2) { const d = Math.hypot(T.px[i] - x, T.pz[i] - z); if (d < bd) { bd = d; bi = i; } } return [bd, T.hy[bi], bi]; };
 
-    const placed = landmark(ctx, roadAt), nCaves = caves(ctx, roadAt, placed);
+    VAS.CH = new Map(); VAS.list = [];
+    const placed = landmark(ctx, roadAt), nCaves = caves(ctx, roadAt, placed), nVas = village(ctx);
     const nCliff = cliffs(ctx, placed), nWall = wall(ctx);
     const nRiver = river(ctx, tex);
     const nPow = power(ctx);
@@ -710,15 +841,19 @@
 
     /* the viewpoint: a plain terrace on the rim and its low parapet on the canyon's side; no benches, no furniture (no source for any: 24. 12. 2026) */
     {
-      const [, ry, bi] = roadAt(VX, VZ), { box } = A, g = scen.get(VX, VZ);
+      const [, ry, bi] = roadAt(VX, VZ), g = vasAt(VX, VZ);
       // the canyon's side: away from the road's sample
       const ax = VX - T.px[bi], az = VZ - T.pz[bi], al = Math.hypot(ax, az) || 1, ox = ax / al, oz = az / al, rot = Math.atan2(oz, ox) + Math.PI / 2, c = Math.cos(rot), s = Math.sin(rot);
       // (the terrace's frame: u along the road, v towards it, so the canyon is at -v; the floor 5 cm over the highest ground under it)
       let y = ry - 1.2; for (let u = -5.5; u <= 5.5; u += 0.5) for (let v = -3.25; v <= 3.25; v += 0.5) y = Math.max(y, gH(VX + u * c - v * s, VZ + u * s + v * c));
       y += 0.05;
-      box(g, VX, y - 3, VZ, 11, 3, 6.5, rot, STONE2, PAVE, true);
-      for (const [u, v, L, rr] of [[0, -3.05, 11, 0], [-5.3, 0, 6.1, Math.PI / 2], [5.3, 0, 6.1, Math.PI / 2]]) {
-        box(g, VX + u * c - v * s, y, VZ + u * s + v * c, L, 0.85, 0.5, rot + rr, STONE, STONE3, true); }
+      // (its edge a wall of rubble, the floor slabs trodden full of earth; the parapet of dry stone, 0.85 m with its uneven coping, open to the road)
+      const Q = A.rng(4189), F = (u, v, h) => [VX + u * c - v * s, y + h, VZ + u * s + v * c], n = 6;
+      for (let q = 0; q < 4; q++) for (let p = 0; p < n; p++) { const u = k => -5.5 + 11 * k / n, v = k => -3.25 + 6.5 * k / 4, sh = (p, q) => tone(PAVE, q === 0 || p === 0 || p === n ? 0.72 : 0.9 + ((p * 7 + q * 3) % 5) * 0.03);
+        g.quadUp(F(u(p), v(q), 0), F(u(p + 1), v(q), 0), F(u(p + 1), v(q + 1), 0), F(u(p), v(q + 1), 0), [sh(p, q), sh(p + 1, q), sh(p + 1, q + 1), sh(p, q + 1)], UV[3]); }
+      const E = [[-5.5, -3.25], [5.5, -3.25], [5.5, 3.25], [-5.5, 3.25]]; E.forEach(([u, v], k) => { const [a, b] = E[(k + 1) % 4]; g.quadO(F(u, v, -3), F(a, b, -3), F(a, b, 0), F(u, v, 0), WALLC, F(0, 0, -1.5), UV[0]); });
+      const L = []; for (const [a, b, m] of [[[-5.24, 3.05], [-5.24, -2.98], 5], [[-5.24, -2.98], [5.24, -2.98], 9], [[5.24, -2.98], [5.24, 3.05], 5]]) for (let k = L.length ? 1 : 0; k <= m; k++) { const [x, , z] = F(a[0] + (b[0] - a[0]) * k / m, a[1] + (b[1] - a[1]) * k / m, 0); L.push([x, z, y + 0.69 + (Q() - 0.5) * 0.05, y - 0.05]); }
+      dry(g, L, 0.46, WALLC, true, Q);
       exclPush(VX, VZ, 10);
     }
     ctx.out.ghoufi = { houses: placed.length, caves: nCaves, cliffs: nCliff, wall: nWall, parks: nRiver.parks, stream: nRiver.stream, rn31: nRiver.rn31, service: nRiver.service, pylons: nPow.towers, wires: nPow.wires, palms: np, river: RL ? RL.length : 0, riverMeshes: nRiver.meshes };
@@ -726,7 +861,7 @@
     // the rock last: every place taken is known by now
     const G0 = ctx.out.ground.children[0], SK = skin(ctx, placed), nSt = stones(ctx, SK); rims(SK); vergeMat(ctx); FLORA.CH = new Map(); const nPl = plants(ctx);
     if (G0) rockMat(G0.material, false);
-    Object.assign(ctx.out.ghoufi, { stones: nSt, plants: nPl, rock: rockMeshes(ctx, SK, rockMat(World.api.pkGroundMat(), true)), flora: floraMeshes(ctx) });
+    Object.assign(ctx.out.ghoufi, { stones: nSt, plants: nPl, rock: rockMeshes(ctx, SK, rockMat(World.api.pkGroundMat(), true)), flora: floraMeshes(ctx), village: Object.assign(nVas, vasMeshes(ctx)) });
   }
 
   World.ext.ghoufi = (scene, tex, opts) => World.gore.build(scene, tex, opts, {
