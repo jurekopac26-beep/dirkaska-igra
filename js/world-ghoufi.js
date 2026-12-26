@@ -574,7 +574,7 @@
       f0(sh, r);
       const mean = ((/pkG = mix\( pkG, mix\( pkR, ([\d.]+)/.exec(sh.fragmentShader) || [])[1]) || '0.9';
       sh.uniforms.ghT = { value: X.t }; sh.uniforms.ghS = { value: X.s }; if (!sk) sh.uniforms.ghZ = { value: X.w };
-      sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D ghT; uniform sampler2D ghS;' + (sk ? '' : ' uniform sampler2D ghZ;'))
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\n#define GHSUN vec3( -0.496, 0.744, -0.449 )\nuniform sampler2D ghT; uniform sampler2D ghS;' + (sk ? '' : ' uniform sampler2D ghZ;'))
         .replace('clamp( 1.0 + pkE, 0.4, 1.7 )', 'clamp( 1.0 + pkE, 0.12, 2.2 )')
         .replace('#include <color_fragment>', `#include <color_fragment>
 #ifdef USE_MAP
@@ -582,6 +582,10 @@
   float ghM = clamp( - vSteep, 0.0, 1.0 ); pkSt = max( pkSt, 0.0 );   // (below zero: ${sk ? 'a slope of marl' : 'the skin cuts the beds here, none are painted'})
   vec2 ghP = vUv * 10.0;   // metres: x, -z
   vec4 ghA = texture2D( ghT, ghP / 12.0 ), ghB = texture2D( ghT, ghP * 0.0131 + 0.37 ), ghC = texture2D( ghT, ghP * 0.043 );
+  float ghOn = 1.0;   // how much of the day's sun there is: 1 by day, about a half in the evening, 0 in the rain, at dawn (from the other side) and at night
+  #if NUM_DIR_LIGHTS > 0
+    ghOn = smoothstep( 0.1, 0.75, dot( pkL, GHSUN ) * dot( directionalLights[ 0 ].color, vec3( 0.3, 0.59, 0.11 ) ) );
+  #endif
   vec3 ghV = vColor.rgb * ${mean};
   float ghSl = ${sk ? 'max( pkSt, ghM )' : '1.0 - smoothstep( 0.8, 0.95, ghN.y )'};
   float ghW = ghB.b * 0.55 + ghC.b * 0.45;   // the wide patches: earth and bare rock
@@ -612,10 +616,13 @@
       pkE = mix( pkE, clamp( ghE, -0.45, 0.36 ) + ( ghF - 0.5 ) * 0.6 * ghD.g, ghSl * 0.85 * ( 1.0 - ghM ) );
     #endif`}
   }
+  // the light of the day's sun is in the vertices' colours (lit(): full sun softer, the shade lit from the sunlit ground); without that sun it comes off again
+  float ghLs = dot( ghN, GHSUN );
+  diffuseColor.rgb *= mix( 0.865 / ( ( 1.0 - ${sk ? 'mix( 0.34, 0.46, step( 0.5, pkSt ) )' : '0.34'} * smoothstep( 0.55, 1.0, ghLs ) ) * ( 1.34 - 0.34 * smoothstep( 0.02, 0.5, ghLs ) ) ), 1.0, ghOn );
 #endif`)
         .replace('#include <lightmap_fragment>', `#include <lightmap_fragment>
 #ifdef USE_MAP
-  reflectedLight.indirectDiffuse *= 1.0 + ${sk ? 'max( 0.75 * pkSt, 0.35 * ( 1.0 - smoothstep( 0.8, 0.95, ghN.y ) ) )' : '0.35 * ghSl'};   // (the sunlit wall across lights the faces in the shade)
+  reflectedLight.indirectDiffuse *= 1.0 + mix( 0.12, 1.0, ghOn ) * ${sk ? 'max( 0.75 * pkSt, 0.35 * ( 1.0 - smoothstep( 0.8, 0.95, ghN.y ) ) )' : '0.35 * ghSl'};   // (the sunlit wall across lights the faces in the shade)
 #endif`);
     };
     m.customProgramCacheKey = () => (sk ? 'pkGround2-ghoufi-s' : 'pkGround2-ghoufi');
