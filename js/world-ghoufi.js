@@ -122,26 +122,70 @@
     P.forEach(([x, z], k) => { const [ax, az] = P[Math.max(0, k - 1)], [bx, bz] = P[Math.min(P.length - 1, k + 1)], l = Math.hypot(bx - ax, bz - az) || 1, nx = -(bz - az) / l, nz = (bx - ax) / l;
       if (!clearOf(x, z, 0.6)) { runs.push([]); return; }
       runs[runs.length - 1].push([x, z, Math.max(gH(x, z), gH(x - nx * 1.5, z - nz * 1.5)) + 0.42 + (Q() - 0.5) * 0.06, Math.min(gH(x + nx, z + nz), gH(x, z)) - 0.6]); });
-    for (const L of runs) if (L.length > 1) { dry(vasAt(L[0][0], L[0][1]), L, 0.55, WALLC, true, Q); n += L.length - 1; }
+    for (const L of runs) if (L.length > 1) { dry(vasAt(L[0][0], L[0][1]), L, 0.55, tone(WALLC, 0.84), true, Q); n += L.length - 1; }
     return n;
   }
 
   /* the car parks: their OSM outlines as trodden gravel laid on the ground, cell by cell (2.5 m, the terrain's cells halved), cut to
      the outline and to the road's edge, a little paler than the ground round them (worn by the tyres), the outline's own edge fading into it. Their level ground is the builder's (def.pulls) */
-  function parks(ctx, g) {
-    const { P } = ctx, A = World.api, gH = A.vrGround, C = 2.5; let n = 0;
-    const cut = (Q, ax, c, sg) => { const o = []; for (let i = 0; i < Q.length; i++) { const a = Q[i], b = Q[(i + 1) % Q.length], da = sg * (a[ax] - c), db = sg * (b[ax] - c); if (da >= 0) o.push(a); if ((da > 0 && db < 0) || (da < 0 && db > 0)) { const t = da / (da - db); o.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } return o; };
-    for (const L of PARKS) {
-      const Q = L.slice(0, -1), X = Q.map(p => p[0]), Z = Q.map(p => p[1]), x0 = P.G.x0 + Math.floor((Math.min(...X) - P.G.x0) / C) * C, z0 = P.G.z0 + Math.floor((Math.min(...Z) - P.G.z0) / C) * C;
-      for (let x = x0; x < Math.max(...X); x += C) { const col = cut(cut(Q, 0, x, 1), 0, x + C, -1); if (col.length < 3) continue;
-        for (let z = z0; z < Math.max(...Z); z += C) { const c = cut(cut(col, 1, z, 1), 1, z + C, -1); if (c.length < 3) continue;
-          const f = ([u, v]) => { const m = A.vrNear(u, v); return m.i < 0 ? 9 : m.dd - 0.6; }, E = [];   // (the part beyond the road's edge)
-          for (let i = 0; i < c.length; i++) { const a = c[i], b = c[(i + 1) % c.length], fa = f(a), fb = f(b); if (fa >= 0) E.push(a); if (fa * fb < 0) { const t = fa / (fa - fb); E.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } }
-          if (E.length < 3) continue;
-          const V = E.map(([u, v]) => [u, gH(u, v) + 0.07, v]), uv = E.map(([u, v]) => [u / 10, -v / 10]), below = [V[0][0], V[0][1] - 20, V[0][2]];
-          const cc = E.map(([u, v]) => { const w = 0.15 + 0.4 * Math.min(1, nearLine(L, u, v) / 3), G = ctx.gColAt(u, v); return G.map((q, i) => (q + (PAVE[i] - q) * w) * 0.88); });
-          for (let k = 1; k + 1 < V.length; k++) g.triO(V[0], V[k], V[k + 1], cc[0], below, cc[k], cc[k + 1], uv[0], uv[k], uv[k + 1]); n++; } }
+  /* signed distance past the barrier line on the point's own side of the road (metres; below 0 where a car drives) */
+  const past = (x, z) => { const T = World.api.T, n = World.api.vrNear(x, z); return n.i < 0 ? 99 : Math.abs(n.lat) - (n.lat > 0 ? T.br[n.i] : T.bl[n.i]); };
+  let PAD = null; const ss = (a, b, v) => World.api.sstep(a, b, v);
+  function padPlan() {
+    PAD = PARKS.map((Q) => { const E = [], X = Q.map(p => p[0]), Z = Q.map(p => p[1]);
+      for (let i = 0; i + 1 < Q.length; i++) if (past((Q[i][0] + Q[i + 1][0]) / 2, (Q[i][1] + Q[i + 1][1]) / 2) > 1.6) E.push([Q[i], Q[i + 1]]);
+      return { Q, E, b: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)] }; });
+  }
+  // how much of a car park's gravel lies at a point, 0 ... 1 (the rock, the stones and the plants keep off it); PADE: how far in from the outline
+  let PADE = 0;
+  function padAt(x, z) {
+    PADE = 0; if (!PAD) return 0;
+    for (const { Q, E, b } of PAD) {
+      if (x < b[0] || x > b[1] || z < b[2] || z > b[3] || past(x, z) < -0.6) continue;
+      const drop = World.api.vrGround(x, z) - World.api.T.hy[World.api.vrNear(x, z).i]; let inn = false;
+      for (let i = 0, j = Q.length - 2; i < Q.length - 1; j = i++) if ((Q[i][1] > z) !== (Q[j][1] > z) && x < (Q[j][0] - Q[i][0]) * (z - Q[i][1]) / (Q[j][1] - Q[i][1]) + Q[i][0]) inn = !inn;
+      if (!inn) continue;
+      PADE = 1e9; for (const L of E) PADE = Math.min(PADE, nearLine(L, x, z));
+      return ss(0, 1.8, PADE) * ss(-1.5, -0.6, drop);
     }
+    return 0;
+  }
+  function parks(ctx) {
+    const A = World.api, T = A.T, gH = A.vrGround, W = [-0.5, 0.35, 1.2, 2.2, 3.4, 4.8, 6.4, 8, 9.6, 11.2, 12.8, 14.4, 16, 17.6, 19.2, 20.8, 22.4], p = [], c = [], u = [], I = []; let n = 0;
+    const put = (x, y, z, col, a) => { p.push(x, y, z); c.push(col[0], col[1], col[2], a); u.push(x / 10, -z / 10); return p.length / 3 - 1; };
+    for (const { Q } of PAD) {
+      const m = A.vrNear((Q[0][0] + Q[3][0]) / 2, (Q[0][1] + Q[3][1]) / 2), i0 = m.i, sd = m.lat > 0 ? 1 : -1, st = Math.max(1, Math.round(1.6 * T.N / T.len)), rows = [];
+      const at = (i, q) => { const o = sd * ((sd > 0 ? T.br[i] : T.bl[i]) + q); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o]; };
+      // (its height: the ground's, and next to the road filled up to the road's own)
+      const hgt = (i, x, z, q, e) => { const g = gH(x, z) + 0.07; return g + Math.max(0, T.hy[i] + 0.02 - 0.02 * Math.max(0, q) - g) * (1 - ss(2, 8, q)) * ss(0, 2.4, e); };
+      for (let i = Math.max(0, i0 - st * 32); i <= Math.min(T.N - 1, i0 + st * 32); i += st) {
+        let any = 0; const row = W.map((q) => { const [x, z] = at(i, q), a = padAt(x, z), e = PADE; any = Math.max(any, a); const G = ctx.gColAt(x, z), k = 1.0 + 0.07 * (vn(x / 7, z / 7) - 0.5); return { x, z, a: a * ss(-0.5, 0.35, q), y: hgt(i, x, z, q, e), c: G.map((g, j) => (g * 0.5 + PAVE[j] * 0.5) * [1.0, 1.01, 1.04][j] * k) }; });
+        rows.push(any > 0.02 ? { i, V: row.map(v => put(v.x, v.y, v.z, v.c, v.a)), a: row.map(v => v.a) } : null);
+      }
+      for (let r = 0; r + 1 < rows.length; r++) { const a = rows[r], b = rows[r + 1]; if (!a || !b) continue;
+        for (let k = 0; k + 1 < W.length; k++) { if (a.a[k] + a.a[k + 1] + b.a[k] + b.a[k + 1] < 0.02) continue; const q = [a.V[k], a.V[k + 1], b.V[k + 1], b.V[k]]; if (sd < 0) I.push(q[0], q[2], q[1], q[0], q[3], q[2]); else I.push(q[0], q[1], q[2], q[0], q[2], q[3]); n++; } }
+      // the wheels' tracks: in from the road, round and out again, paler where the dust is packed
+      const R = rows.filter(Boolean); if (R.length < 8) continue;
+      for (const [f0, f1, dq] of [[0.06, 0.94, 3.2], [0.2, 0.86, 6.6]]) for (const w of [-0.78, 0.78]) { let L = null;
+        for (let r = Math.round(f0 * (R.length - 1)), r1 = Math.round(f1 * (R.length - 1)), ra = r; r <= r1; r++) { const t = (r - ra) / (r1 - ra), q = -0.2 + dq * Math.pow(Math.sin(Math.PI * t), 0.7) + w, i = R[r].i;
+          const V = [-0.34, 0, 0.34].map((d) => { const [x, z] = at(i, q + d), a = padAt(x, z), e = PADE, G = ctx.gColAt(x, z); return put(x, hgt(i, x, z, q + d, e) + 0.02, z, G.map((g, j) => (g * 0.35 + PAVE[j] * 0.65) * 1.18), d ? 0 : 0.72 * a * ss(-0.5, 0.8, q)); });
+          if (L) for (let k = 0; k < 2; k++) { const s = [L[k], L[k + 1], V[k + 1], V[k]]; if (sd < 0) I.push(s[0], s[2], s[1], s[0], s[3], s[2]); else I.push(s[0], s[1], s[2], s[0], s[2], s[3]); }
+          L = V; } }
+    }
+    if (!I.length) return 0;
+    const g = new THREE.BufferGeometry(), X = rockTex(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 4)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(I); g.computeVertexNormals();
+    const mat = new THREE.MeshLambertMaterial({ map: A.vrGritTex(), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+    mat.onBeforeCompile = (sh) => { sh.uniforms.ghT = { value: X.t };
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D ghT;').replace('#include <color_fragment>', `#include <color_fragment>
+#ifdef USE_MAP
+  vec2 ghP = vUv * 10.0;   // metres: x, -z
+  vec4 ghA = texture2D( ghT, ghP / 7.0 + 0.13 ), ghB = texture2D( ghT, ghP * 0.037 + 0.61 ), ghE = texture2D( ghT, ghP / 2.9 );
+  float ghS = diffuseColor.a;
+  diffuseColor.a = smoothstep( 0.44, 0.6, ghS * 1.5 + ( ghA.b - 0.5 ) * 0.9 + ( ghE.b - 0.5 ) * 0.4 ) * smoothstep( 0.0, 0.16, ghS );
+  diffuseColor.rgb *= 1.0 + 0.42 * ( ghB.b - 0.5 ) + 0.3 * ( ghA.b - 0.5 ) + 0.34 * ( ghE.r - 0.45 );
+#endif`); };
+    mat.customProgramCacheKey = () => 'ghoufi-prod';
+    const o = new THREE.Mesh(g, mat); o.name = 'prod'; o.receiveShadow = true; o.renderOrder = 1; o.matrixAutoUpdate = false; ctx.root.add(o);
     return n;
   }
 
@@ -188,7 +232,7 @@
     for (const L of CLIFFS) for (const [x, z] of along(L, 6)) push(x, z, 5);
     for (const [x, z] of along(WALL, 3)) push(x, z, 2);
     for (const [x, z] of along(STREAM, 3)) push(x, z, STREAM_W / 2 + 0.8);
-    for (const L of PARKS) for (const [x, z] of along(L, 4)) push(x, z, 3);
+    padPlan(); for (const L of PARKS) for (const [x, z] of along(L, 3)) if (padAt(x, z) > 0 || PADE > 0) push(x, z, 1.5);
     for (const [x, z] of along(SERVICE, 3)) if (clearOf(x, z, SERVICE_W / 2 + 2)) push(x, z, SERVICE_W / 2 + 0.8);
     for (const [x, z] of POWER) if (clearOf(x, z, 4)) push(x, z, 3);
     for (const [w0, L] of RN) for (const [x, z] of along(L, 4)) { const w = w0 || 2 * World.api.T.w; if (offRoad(x, z, w / 2 + 2)) push(x, z, w / 2 + 1); }
@@ -351,7 +395,7 @@
         return { p: [u, gH(u, v) + (e ? 0.04 : 0.12), v], c: e ? G : TRACKCOL.map((t, i) => (t * 0.6 + G[i] * 0.4) * k + jit(u, v) * 0.05), u: [u / 10, -v / 10] }; });
       if (V0) { for (let j = 0; j < 6; j++) bed.quadUp(V0[j].p, V0[j + 1].p, Q[j + 1].p, Q[j].p, [V0[j].c, V0[j + 1].c, Q[j + 1].c, Q[j].c], [V0[j].u, V0[j + 1].u, Q[j + 1].u, Q[j].u]); nSv++; }
       V0 = Q; }
-    const nP = parks(ctx, bed);   // (the car parks in the same mesh: the same gravel's texture, no draw call of their own)
+    const nP = parks(ctx);
     const off = (f) => ({ polygonOffset: true, polygonOffsetFactor: f, polygonOffsetUnits: f * 2 });
     const bMat = new THREE.MeshLambertMaterial(Object.assign({ map: A.vrGritTex(), vertexColors: true }, off(-2))); let nm = floorMeshes(ctx, tex);
     for (const g of bed.M.values()) nm += add(g, bMat);
@@ -587,12 +631,12 @@
     // the beds wave, and break back unevenly from one block (a cell of the 2.5 m grid) to the next
     const J = new Float32Array(4096), rj = A.rng(4190), jt = (i, j) => J[((j & 63) << 6) | (i & 63)]; for (let k = 0; k < 4096; k++) J[k] = rj() - 0.5;
     const jag = (x, z) => { const u = (x - G.x0) / CS * 2, v = (z - G.z0) / CS * 2, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j; return (jt(i, j) * (1 - a) + jt(i + 1, j) * a) * (1 - b) + (jt(i, j + 1) * (1 - a) + jt(i + 1, j + 1) * a) * b; };
-    const warp = (x, z) => (vn(x / 31, z / 31) - 0.5) * 1.8 + (vn(x / 5 + 17, z / 5 + 5) - 0.5) * 0.45 + jag(x, z) * 1.1 * cl(A.vrSlope(x, z) * 1.5, 0.15, 1);
+    const warp = (x, z) => (vn(x / 31, z / 31) - 0.5) * 1.8 + (vn(x / 5 + 17, z / 5 + 5) - 0.5) * 0.45 + jag(x, z) * 1.1 * cl(A.vrSlope(x, z) * 1.5, 0.38, 1);
     const amp = (k, x, z) => cl((vn(x / 21 + 7.3 * k, z / 21 + 3.1 * k) - 0.18) * 1.9, 0, 1) * 0.88 * B[k].s;
     const near = placed.filter(p => p), reach = (x, z) => {   // how much of the steps there is at (x, z)
       const n = A.vrNear(x, z); if (n.i < 0) return 0; const dd = n.dd;
       let a = ss(2.4, 8.5, dd) * ss(0.16, 0.4, A.vrSlope(x, z)) * (1 - ss(44, 55, dd)); if (a <= 0) return 0;
-      if (ctx.excluded(x, z)) return 0; if (RL) a *= ss(2, 7, bedOut(x, z));
+      if (ctx.excluded(x, z) || padAt(x, z) > 0) return 0; if (RL) a *= ss(2, 7, bedOut(x, z));
       for (const p of near) { const q = Math.hypot(p[0] - x, p[1] - z) - p[2]; if (q < 5) a *= ss(1.2, 5, q); }
       return a; };
     SKIN.h = (x, z) => { const y = gH(x, z), a = reach(x, z); if (a <= 0) return y; const g = y + warp(x, z), k = bedIdx(g), b = B[k], f = (g - Math.floor(g / BEDP) * BEDP - b.b) / b.h; return y + a * amp(k, x, z) * b.h * (Math.min(1, f / b.r) - f); };
@@ -604,18 +648,19 @@
       V.set(key, v); return v; };
     const KEYS = ['x', 'z', 'y', 'g', 'a', 'gx', 'gz', 'hx', 'hz', 'r', 'gr', 'b'], mix = (u, v, t) => { const o = {}; for (const k of KEYS) o[k] = u[k] + (v[k] - u[k]) * t; return o; };
     const chunk = (x, z) => { const key = Math.floor(x / 130) + ',' + Math.floor(z / 130); let c = CH.get(key); if (!c) CH.set(key, c = { p: [], n: [], c: [], u: [], s: [] }); return c; };
-    const vert = (C, x, y, z, nx, ny, nz, r, g, b, s) => { const q = 1 - 0.34 * ss(0.55, 1, -0.496 * nx + 0.744 * ny - 0.449 * nz); r *= q; g *= q; b *= q; C.p.push(x, y, z); C.n.push(nx, ny, nz); C.c.push(r, g, b); C.u.push(x / 10, -z / 10); C.s.push(s); };
+    const sunny = (nx, ny, nz) => -0.496 * nx + 0.744 * ny - 0.449 * nz;   // how squarely the afternoon sun meets a face
+    const vert = (C, x, y, z, nx, ny, nz, r, g, b, s) => { const q = 1 - (s > 0.5 ? 0.46 : 0.34) * ss(0.55, 1, sunny(nx, ny, nz)); r *= q; g *= q; b *= q; C.p.push(x, y, z); C.n.push(nx, ny, nz); C.c.push(r, g, b); C.u.push(x / 10, -z / 10); C.s.push(s); };
     const emit = (poly, k, base, part) => {
       const bd = B[k]; if (!bd.s) return; { let e = 0; for (const v of poly) e = Math.max(e, v.a * amp(k, v.x, v.z)); if (e * bd.h < 0.12) return; }   // (no step here: the terrain itself, in the same material, is the slope of marl)
       const N = poly.length, C = chunk(poly[0].x, poly[0].z), Q = [], hue = [1.11 - 0.06 * bd.u, 0.95 + 0.08 * bd.u, 0.84 + 0.17 * bd.u];
       for (const v of poly) {
-        const f = cl((v.g - base - bd.b) / bd.h, 0, 1), e = v.a * amp(k, v.x, v.z), y = v.y + e * bd.h * (Math.min(1, f / bd.r) - f) + 0.02, far = part ? Math.max(ss(0.5, 2.4, (f - bd.r) * bd.h / Math.max(0.2, Math.hypot(v.gx, v.gz))), ss(0.35, 1, (f - bd.r) / (1 - bd.r))) : 0, m = e * (part ? -0.6 + 0.48 * far : 1 / bd.r - 1), on = cl(e * bd.h / 0.6, 0, 1), t = part ? on * 0.4 * (1 - far) : on;
-        const sh = part ? A.lerp(1, 0.84, ss(0.62, 1, f) * e * B[(k + 1) % B.length].s) : A.lerp(1 - 0.36 * e, 1.08, cl(f / bd.r, 0, 1)), l = (1 + (bd.l - 1) * t) * sh;
-        Q.push([v.x, y, v.z, -(v.gx + m * v.hx), 1, -(v.gz + m * v.hz), v.r * l * (1 + (hue[0] - 1) * t), v.gr * l * (1 + (hue[1] - 1) * t), v.b * l * (1 + (hue[2] - 1) * t), part ? (on * (1 - far) - 1) * ss(0.33, 0.75, Math.hypot(v.gx, v.gz)) : cl(e / 0.3, 0, 1)]);
+        const f = cl((v.g - base - bd.b) / bd.h, 0, 1), e = v.a * amp(k, v.x, v.z), y = v.y + e * bd.h * (Math.min(1, f / bd.r) - f) + 0.02, far = part ? Math.max(ss(0.5, 2.4, (f - bd.r) * bd.h / Math.max(0.2, Math.hypot(v.gx, v.gz))), ss(0.35, 1, (f - bd.r) / (1 - bd.r))) : 0, m = e * (part ? -0.6 + 0.48 * far : 1 / bd.r - 1), on = cl(e * bd.h / 0.6, 0, 1), gl = part ? 1 : ss(0.55, 1.3, Math.hypot(v.gx + m * v.hx, v.gz + m * v.hz)), t = part ? on * 0.4 * (1 - far) : on * gl;   // (gl: a face too gentle to be bare rock stays ground)
+        const sh = part ? A.lerp(1, 0.84, ss(0.62, 1, f) * e * B[(k + 1) % B.length].s) : A.lerp(1, A.lerp(1 - 0.36 * e, 1.08, cl(f / bd.r, 0, 1)), gl), l = (1 + (bd.l - 1) * t) * sh;
+        Q.push([v.x, y, v.z, -(v.gx + m * v.hx), 1, -(v.gz + m * v.hz), v.r * l * (1 + (hue[0] - 1) * t), v.gr * l * (1 + (hue[1] - 1) * t), v.b * l * (1 + (hue[2] - 1) * t), part ? (on * (1 - far) - 1) * ss(0.33, 0.75, Math.hypot(v.gx, v.gz)) : cl(e / 0.3, 0, 1) * gl, gl]);
       }
       for (let q = 1; q + 1 < N; q++) {
         const a = Q[0], b = Q[q], c = Q[q + 1]; const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], wx = c[0] - a[0], wy = c[1] - a[1], wz = c[2] - a[2]; let nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx; const l = Math.hypot(nx, ny, nz); if (l < 1e-5) continue; nx /= l; ny /= l; nz /= l;
-        for (const v of [a, b, c]) { const h = Math.hypot(v[3], 1, v[5]), w = part ? 0 : 0.65; let px = v[3] / h * (1 - w) + nx * w, py = (1 - w) / h + ny * w, pz = v[5] / h * (1 - w) + nz * w; { const m = Math.hypot(px, py, pz) || 1; px /= m; py /= m; pz /= m; } vert(C, v[0], v[1], v[2], px, py, pz, v[6], v[7], v[8], v[9]); }
+        for (const v of [a, b, c]) { const h = Math.hypot(v[3], 1, v[5]), w = part ? 0 : 0.65 * v[10]; let px = v[3] / h * (1 - w) + nx * w, py = (1 - w) / h + ny * w, pz = v[5] / h * (1 - w) + nz * w; { const m = Math.hypot(px, py, pz) || 1; px /= m; py /= m; pz /= m; } vert(C, v[0], v[1], v[2], px, py, pz, v[6], v[7], v[8], v[9]); }
       }
     };
     const cut = (poly, L, lo, hi) => { for (let q = 0; q < poly.length; q++) { const u = poly[q], v = poly[(q + 1) % poly.length]; if (u.g <= L) lo.push(u); if (u.g >= L) hi.push(u); if ((u.g < L && v.g > L) || (u.g > L && v.g < L)) { const m = u.g < v.g ? mix(u, v, (L - u.g) / (v.g - u.g)) : mix(v, u, (L - v.g) / (u.g - v.g)); m.g = L; lo.push(m); hi.push(m); } } };
@@ -638,7 +683,10 @@
       }
     }
     // the terrain under the skin: no painted beds there (steep below zero, see rockMat)
-    for (const m of ctx.out.ground.children) { const g = m.geometry, p = g.attributes.position, st = g.attributes.steep; if (!st) continue; for (let q = 0; q < p.count; q++) { const nr = A.vrNear(p.getX(q), p.getZ(q)); if (nr.i < 0) continue; const f = 1 - ss(44, 55, nr.dd); if (f > 0) st.setX(q, -f); } st.needsUpdate = true; }
+    for (const m of ctx.out.ground.children) { const g = m.geometry, p = g.attributes.position, st = g.attributes.steep, cc = g.attributes.color, nn = g.attributes.normal; if (!st) continue;
+      for (let q = 0; q < p.count; q++) { const nr = A.vrNear(p.getX(q), p.getZ(q)), dd = nr.i < 0 ? 99 : nr.dd, f = 1 - ss(44, 55, dd); if (f > 0) st.setX(q, -f);
+        const e = 1 - 0.34 * ss(1.5, 5, dd) * ss(0.55, 1, sunny(nn.getX(q), nn.getY(q), nn.getZ(q))); cc.setXYZ(q, cc.getX(q) * e, cc.getY(q) * e, cc.getZ(q) * e); }   // (the slopes between the beds in the skin's own tone, see vert)
+      st.needsUpdate = cc.needsUpdate = true; }
     return { CH, chunk, vert };
   }
   /* Angular blocks and stones: broken out of the beds, lying at their feet and along the road's edge, thicker in patches; the ground's own colour in the four
@@ -662,7 +710,7 @@
       for (let q = 0; q < 5; q++) {
         if (R() > 0.07 + many * 0.5) { R(); continue; }
         const o = bar + 2.1 + Math.pow(R(), 1.7) * 26, x = T.px[i] + T.nx[i] * side * o + (R() - 0.5) * 1.6 * T.tx[i], z = T.pz[i] + T.nz[i] * side * o + (R() - 0.5) * 1.6 * T.tz[i];
-        const nr = A.vrNear(x, z); if (nr.i < 0 || nr.dd < 1.9 || ctx.excluded(x, z) || (RL && bedOut(x, z) < 0.5)) continue;
+        const nr = A.vrNear(x, z); if (nr.i < 0 || nr.dd < 1.9 || ctx.excluded(x, z) || padAt(x, z) > 0.1 || (RL && bedOut(x, z) < 0.5)) continue;
         const far = A.sstep(3, 12, nr.dd), big = R() < 0.05 + 0.13 * far, s0 = big ? 0.75 + R() * (0.35 + 1.5 * far) : 0.22 + Math.pow(R(), 1.7) * 0.56;
         if (s0 < 0.2 + nr.dd * 0.013) continue;   // (too small to be seen from the road)
         put(x, z, s0, s0 * (0.34 + R() * 0.42)); if (big) for (let e = 0, m = 2 + Math.floor(R() * 5); e < m; e++) { const a = R() * 6.28, r = s0 * (0.65 + R() * 1.5), X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r, v = Math.max(0.24, s0 * (0.18 + R() * R() * 0.5)); if (A.vrNear(X, Z).dd > 1.9 && !ctx.excluded(X, Z)) put(X, Z, v, v * (0.4 + R() * 0.35)); }
@@ -777,7 +825,7 @@
   }
   function plants(ctx) {
     const A = World.api, T = A.T, R = A.rng(4186), W = [1, 1, 1], DRY = [1.16, 1.09, 0.96]; let n = 0;
-    const free = (x, z) => { const nr = A.vrNear(x, z); return nr.i >= 0 && nr.dd > 2.1 && !ctx.excluded(x, z) && !(RL && bedOut(x, z) < 1) && A.vrSlope(x, z) < 0.8 ? nr.dd : -1; };
+    const free = (x, z) => { const nr = A.vrNear(x, z); return nr.i >= 0 && nr.dd > 2.1 && !ctx.excluded(x, z) && padAt(x, z) < 0.05 && !(RL && bedOut(x, z) < 1) && A.vrSlope(x, z) < 0.8 ? nr.dd : -1; };
     for (let s = T.startS - 70; s < T.finishS + 110 && s < T.len - 4; s += 2.4) for (const side of [-1, 1]) {
       const i = T.idx(s), bar = side > 0 ? T.br[i] : T.bl[i], many = A.sstep(0.3, 0.72, vn(s / 21 + side * 7, 9.3));
       for (let q = 0; q < 4; q++) {
