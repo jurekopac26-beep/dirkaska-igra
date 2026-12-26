@@ -447,14 +447,14 @@
   const GOLD = 2.39996, vary = (rn, c, d) => { const l = 1 + (rn() - 0.5) * d, w = (rn() - 0.5) * d * 0.7; return [c[0] * (l + w), c[1] * l, c[2] * (l - w * 0.6)]; };
   // a crown: n puffs of m cards on an ellipsoid round (x, y, z), the cards s across; lo: how light its underside is
   function crown(b, rn, x, y, z, rx, ry, n, m, s, cell, col, lo) {
-    const oy = y - ry * 0.55;
+    const oy = y - ry * 0.55, jit = n < 8 ? 0.4 : 0.7;   // (a far crown has few clumps: they keep together, or one hangs in the air beside the tree)
     for (let j = 0; j < n; j++) {
       const cy = 1 - 1.5 * (j + 0.5) / n, a = j * GOLD + rn() * 0.9, q = Math.sqrt(Math.max(0, 1 - cy * cy)), f = 0.58 + rn() * 0.26, dx = Math.cos(a) * q, dz = Math.sin(a) * q;
       for (let k = 0; k < m; k++) {
         let nx = dx + (rn() - 0.5) * 1.2, ny = cy * 0.8 + 0.4 + (rn() - 0.5), nz = dz + (rn() - 0.5) * 1.2; const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
         let ux = nz, uz = -nx; const ul = Math.hypot(ux, uz); if (ul < 0.05) { ux = 1; uz = 0; } else { ux /= ul; uz /= ul; }
         const vx = ny * uz, vy = nz * ux - nx * uz, vz = -ny * ux, r = rn() * TAU, c = Math.cos(r), e = Math.sin(r), h = s * (0.42 + rn() * 0.2);
-        const X = x + dx * rx * f + (rn() - 0.5) * s * 0.7, Y = y + cy * ry * f + (rn() - 0.5) * s * 0.45, Z = z + dz * rx * f + (rn() - 0.5) * s * 0.7, l = lo + (1.14 - lo) * clamp((Y - y + ry) / (2 * ry), 0, 1);
+        const X = x + dx * rx * f + (rn() - 0.5) * s * jit, Y = y + cy * ry * f + (rn() - 0.5) * s * 0.45, Z = z + dz * rx * f + (rn() - 0.5) * s * jit, l = lo + (1.14 - lo) * clamp((Y - y + ry) / (2 * ry), 0, 1);
         b.card(cell, X, Y, Z, (ux * c + vx * e) * h, vy * e * h, (uz * c + vz * e) * h, (vx * c - ux * e) * h, vy * c * h, (vz * c - uz * e) * h, x, oy, z, col, l, l, rn() < 0.5);
       }
     }
@@ -516,11 +516,11 @@
       return;
     }
     if (near) b.tube([[x - lx * 0.1, y - 0.5, z - lz * 0.1], [x, y + 0.9, z], wa, top], [r0 * 1.75, r0, r0 * 0.8, r0 * 0.55], 5, tone, 0.62, 0.95); else b.tube([[x, y - 0.5, z], top], [r0, r0 * 0.55], 3, tone, 0.6, 0.85);
-    const col = vary(rn, kind === 1 ? [0.84, 0.92, 0.9] : kind === 4 ? [1, 1, 1] : [0.96, 0.98, 0.94], 0.36), cell = kind === 4 ? A.BLOOM : kind === 1 || rn() < 0.42 ? A.FINE : A.LEAF, cx = x + lx * 1.2, cz = z + lz * 1.2;
+    const col = vary(rn, kind === 1 ? [0.84, 0.92, 0.9] : kind === 4 ? [1.24, 1.2, 1.1] : [0.96, 0.98, 0.94], kind === 4 ? 0.16 : 0.36), cell = kind === 4 ? A.BLOOM : kind === 1 || rn() < 0.42 ? A.FINE : A.LEAF, cx = x + lx * 1.2, cz = z + lz * 1.2;
     if (near) {
       for (let j = 0; j < 4; j++) { const a = j * 1.571 + rn() * 1.1, q = rx * (0.45 + rn() * 0.2); b.tube([[top[0], top[1] - ry * 0.25 * j, top[2]], [cx + Math.cos(a) * q, y + cy + ry * (rn() * 0.5 - 0.1), cz + Math.sin(a) * q]], [r0 * 0.42, r0 * 0.16], 3, tone, 0.75, 0.9); }
       crown(b, rn, cx, y + cy, cz, rx, ry, kind === 1 ? 11 : 10, 3, Math.min(3.3, rx * 0.86), cell, col, 0.5);
-    } else crown(b, rn, cx, y + cy, cz, rx, ry, 5, 2, rx * 1.12, cell, col, 0.54);
+    } else crown(b, rn, cx, y + cy, cz, rx, ry, 5, 2, rx * 1.24, cell, col, 0.54);
   }
 
   // ---- the trees stand where the gore builder would have planted its own ----
@@ -727,7 +727,10 @@
           'float ujD = texture2D( map, ujP * 0.0625 + 0.13 ).a, ujK = smoothstep( 0.68, 0.8, ujD + 0.24 * ( 0.5 - ujA.g ) + 0.2 * ujS ) * ( 1.0 - 0.85 * vUjL.w * step( vUjL.y, 0.004 ) );'].join('\n'),   // (bare earth: small blotches with grass over their edges, more of them on the banks)
         // (under the crowns: fallen leaves, with seedlings and moss through them)
         'float ujH = texture2D( map, ujP * 0.041 + 0.57 ).a, ujF = vUjL.x * ( 1.0 - vUjL.y ) * smoothstep( 0.3, 0.52, ujH + 0.3 * ( 0.5 - ujA.g ) );',
-        'ujC = mix( ujC, texture2D( ujLeaf, ujP * 0.3 ).rgb * ( 0.78 + 0.5 * ujG ), ujF * 0.92 );',
+        // (and low green plants over about two thirds of them: a moist wood's floor is not bare)
+        'vec4 ujV = texture2D( map, ujP * 0.09 + 0.31 ); float ujQ = smoothstep( 0.36, 0.54, ujV.a + 0.45 * ( ujA.g - 0.5 ) );',
+        'vec3 ujO = mix( texture2D( ujLeaf, ujP * 0.3 ).rgb * vec3( 0.86, 0.88, 0.9 ) * ( 0.78 + 0.5 * ujG ), vec3( 0.21, 0.28, 0.1 ) * ( 0.3 + 0.9 * ujA.g + 0.6 * ujV.g ) * ( 0.6 + 0.7 * ujG ), 0.88 * ujQ );',
+        'ujC = mix( ujC, ujO, ujF * 0.92 );',
         'ujC = mix( ujC, vec3( 0.37, 0.29, 0.2 ) * ( 0.5 + ujA.g ) * ( 1.0 + 0.45 * ujS ), ujK * ( 0.75 - 0.6 * ujF ) );',
         // (an unpaved side road: the verge's packed earth, two paler wheel tracks, grass between them and in tongues over the edges)
         'float ujU = abs( vUjL.z - 0.5 ) * 8.0, ujT = 1.0 - smoothstep( 0.22, 0.6, abs( ujU - 0.85 + 0.5 * ( ujH - 0.5 ) ) );',
