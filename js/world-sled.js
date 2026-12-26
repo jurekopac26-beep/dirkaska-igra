@@ -76,6 +76,7 @@
         const l = Math.hypot(V[o], V[o + 1], V[o + 2]) || 1; V[o] /= l; V[o + 1] /= l; V[o + 2] /= l; }
       gv.geometry = function () { const g = geo.call(this); g.setAttribute('sled', new THREE.BufferAttribute(A, 1)); return g; };   // (on every chunk, also one without open ground: js/perf-gore.js joins only meshes with the same attributes)
     };
+    const nic = (g) => { const geo = g.geometry; g.geometry = function () { const q = geo.call(this); q.setAttribute('sled', new THREE.BufferAttribute(new Float32Array(q.attributes.position.count), 1)); return q; }; };   // (another mesh of the same material, as before: with the ribbon's attributes the two can be joined)
     const CE = 16, CS = new Map(), ck = (x, z) => Math.floor(x / CE) * 65536 + Math.floor(z / CE);
     for (let i = 0; i < N; i++) { const k = ck(T.px[i], T.pz[i]), c = CS.get(k); if (c) c.push(i); else CS.set(k, [i]); }
     const zap = (x, z, r) => {
@@ -88,7 +89,7 @@
       const rob = 0.5 + 0.7 * rpHash(b, 417 + sd), k = clamp((dd - rob) / (1.25 * r), 0.55, 1), o = rob + 1.25 * r * k - dd; if (o <= 0) return null;
       return [x + sd * T.nx[b] * o, z + sd * T.nz[b] * o, r * k];
     };
-    const r = { w, prof, tla, mat, zap }; OD.set(T, r); return r;
+    const r = { w, prof, tla, nic, mat, zap }; OD.set(T, r); return r;
   }
 
   Object.assign(API, { sled, sledOd: (T) => OD.get(T) || null, sledProf: (T, i, side, p) => { const s = OD.get(T); return s ? s.prof(i, side, p) : p; }, sledZap: (x, z, r) => { const s = API.T && OD.get(API.T); return s ? s.zap(x, z, r) : null; } });

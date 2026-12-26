@@ -779,13 +779,13 @@
        rim road before the start the red-brown murram, ruts in it (120 m chunks, culled) ---- */
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
     const setT = ngSettTex(), aMat = new THREE.MeshLambertMaterial({ map: setT, vertexColors: true }); aMat.userData.wear = true; out.asphaltMat = aMat;   // (wear: the rain darkens it as a road)
-    const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true }), mMat = gMat.clone(); mMat.userData.wet = true;   // (the murram its own material, darker in the rain, js/render.js applyRoad; the verges' grass stays as the land beside it)
+    const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), SL = API.sled(T, { ground: caGround, gCol: ngGCol }), gMat = SL ? SL.mat() : new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true }), mMat = gMat.clone(); mMat.userData.wet = true;   // (the murram its own material, darker in the rain, js/render.js applyRoad; the verges' grass stays as the land beside it)
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const sw = 0.45, iSet = T.idx(sStart - 2);
     const vProf = (i, side) => { const bar = side > 0 ? T.br[i] : T.bl[i], e = w;
       const y = T.hy[i], gAt = (o) => { const q = side * o; return caGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; }, lift = (o, h) => [o, Math.max(h, gAt(o) + 0.05)];
       if (gAt(bar + 0.45) < -2.6) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, gAt(bar + 0.42) - 0.08], [bar + 1.15, gAt(bar + 1.15) + 0.03], [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (a retaining wall: its top flush with the verge)
-      return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };
+      const p = [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; return SL ? SL.prof(i, side, p) : p; };   // (js/world-sled.js: no ditch and no edge on the barrier's line where no barrier stands)
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
     // on the inside of a sharp bend the samples' points crowd together, each at its own height of the falling road: drawn as they are, the quads between
     // them stand up in a fan of dark creases. calm: a value along the line at offset off(i), averaged over the samples whose points lie closer than the
@@ -793,7 +793,7 @@
     const calm = (side, off, val, same) => { const r = T.ds * 0.95, px = [], pz = [], a = []; for (let i = 0; i < N; i++) { const o = side * off(i); px.push(T.px[i] + T.nx[i] * o); pz.push(T.pz[i] + T.nz[i] * o); }
       for (let i = 0; i < N; i++) { let q = 1, v = val(i); for (let j = Math.max(0, i - 16); j <= Math.min(N - 1, i + 16); j++) { if (j === i || (same && !same(i, j))) continue; const u = 1 - Math.hypot(px[j] - px[i], pz[j] - pz[i]) / r; if (u > 0) { q += u; v += u * val(j); } } a.push(v / q); } return a; };
     const vd = [-1, 1].map((side, si) => { const p = vp[si], same = (i, j) => (p[i][2][1] < -2.6) === (p[j][2][1] < -2.6);   // (the verge as drawn: vp with the heights calmed; ngProps and the side roads keep vp)
-      const ys = [0, 1, 2, 3, 4].map(k => (k ? calm(side, (i) => p[i][k][0], (i) => T.hy[i] + p[i][k][1], same) : null)); return p.map((q, i) => q.map(([o, y], k) => [o, k ? ys[k][i] - T.hy[i] : y])); });
+      const ys = [0, 1, 2, 3, 4].map(k => (k ? calm(side, (i) => p[i][k][0], (i) => T.hy[i] + p[i][k][1], same) : null)); return p.map((q, i) => { const r = q.map(([o, y], k) => [o, k ? ys[k][i] - T.hy[i] : y]); return SL ? SL.prof(i, side, r) : r; }); });
     const vn = [-1, 1].map((side, si) => { const a = [];   // (and its flat's normals, smooth along the road: flat-shaded, the narrow triangles of the fan are streaks)
       for (let i = 0; i < N; i++) { const q = vd[si][i], e = Pt(i, side * q[0][0], q[0][1]), m = Pt(i, side * q[1][0], q[1][1]), p = Pt(Math.max(0, i - 2), side * (w + sw), 0), f = Pt(Math.min(N - 1, i + 2), side * (w + sw), 0);
         const ux = f[0] - p[0], uy = f[1] - p[1], uz = f[2] - p[2], vx = m[0] - e[0], vy = m[1] - e[1], vz = m[2] - e[2], n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx], l = Math.hypot(...n) * (n[1] < 0 ? -1 : 1) || 1; a.push(n.map(c => c / l)); }
@@ -827,6 +827,7 @@
               else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
           }
         }
+        if (SL) SL.tla(gv, vd, c0, Math.min(c0 + 60, N - 1));
         addM(gr, aMat); addM(gm, mMat); addM(gv, gMat);
       }
       const gq = new GB(true), gw2 = new GB(), uM = Math.round(w * 2 / 0.8) / 16, W1 = [1, 1, 1], wht = [0.94, 0.93, 0.88];   // chequered start and finish lines, a white line at each checkpoint
