@@ -98,7 +98,12 @@ try {
     let teeth = 0, teethAt = 0; for (const [m0, m1, sd] of [[450, 540, 1], [4900, 5060, -1], [5550, 5650, -1]]) for (let m = m0; m <= m1; m += 10) { let tv = 0, h0 = null, h1 = null;
       for (let k = 0; k <= 15; k++) { const i = Tr.idx(Tr.startS + m + k * 2), o = sd * ((sd > 0 ? Tr.br[i] : Tr.bl[i]) + 8), h = A.vrGround(Tr.px[i] + Tr.nx[i] * o, Tr.pz[i] + Tr.nz[i] * o) - Tr.hy[i]; if (h1 == null) h0 = h; else tv += Math.abs(h - h1); h1 = h; }
       const sw = tv - Math.abs(h1 - h0); if (sw > teeth) { teeth = sw; teethAt = m; } }
-    return { S, over, teeth, teethAt, gaps: W.marks.railGaps || [], hpV, hpR, hpBad, nThings: things && things.at ? things.at.length : 0, thOn, hdOff, sig, thBad, plants, cut, thin: W.thinned || 0, far, onRoad, badF, badR, onRail, badB, open, ends: ends.length, nBld: W.bldBoxes.length, bOn, bFar, bBad, bGone, bSteep, bPlinth, tiles, tileFar, dK, dH, water, bridge, via, foot, foot2,
+    // the river's bed beside the road, 660-1010 m: how many of the 36 places have ground 4 m or more under the road within 40 m past a barrier line; the tied arches and
+    // the old road's gallery (W.marks.dodelava), the railway's truss over the valley (W.marks.dejama)
+    let bed = 0; for (let m = 660; m <= 1010; m += 10) { const i = Tr.idx(at(m)); let lo = 0;
+      for (const sd of [-1, 1]) for (let o = 4; o <= 40; o += 3) { const q = sd * ((sd > 0 ? Tr.br[i] : Tr.bl[i]) + o); lo = Math.min(lo, A.vrGround(Tr.px[i] + Tr.nx[i] * q, Tr.pz[i] + Tr.nz[i] * q) - Tr.hy[i]); } if (lo < -4) bed++; }
+    const dj = W.marks.dejama, dod = W.marks.dodelava || {}, znam = { bed, loki: dod.loki, galerija: dod.galerija, dejama: dj ? Math.round(Math.hypot(dj.x1 - dj.x0, dj.z1 - dj.z0)) : 0 };
+    return { S, znam, over, teeth, teethAt, gaps: W.marks.railGaps || [], hpV, hpR, hpBad, nThings: things && things.at ? things.at.length : 0, thOn, hdOff, sig, thBad, plants, cut, thin: W.thinned || 0, far, onRoad, badF, badR, onRail, badB, open, ends: ends.length, nBld: W.bldBoxes.length, bOn, bFar, bBad, bGone, bSteep, bPlinth, tiles, tileFar, dK, dH, water, bridge, via, foot, foot2,
       fuji: fuji ? { depthTest: fuji.material.depthTest, ro: fuji.renderOrder, tris: fuji.geometry.index.count / 3, culled: fuji.frustumCulled } : null, farTris, farN };
   });
   const S = r.S;
@@ -112,6 +117,8 @@ try {
     `${S.trees} + ${S.fill} trees (${S.cedars} cedars), ${S.sasa} sasa, ${r.plants} drawn (${r.cut} taken out for the glades, ${r.thin} left out by the road's thinning, W.thinned); ${r.far} beyond 64 m ${JSON.stringify(r.badF)}, ${r.onRoad} on the road ${JSON.stringify(r.badR)}, ${r.onRail} on the railway ${JSON.stringify(r.badB)}`);
   T.check('the mountain railway: ~5.8 km of it (all its data, out to ~170 m from the road), the one level crossing, within 300 m of Kowakidani, hydrangeas along it, the stations\' platforms',
     S.railM > 5000 && S.crossings === 1 && r.dK < 300 && S.hydrangeas > 500, `${S.railM} m, ${S.crossings} crossings (${Math.round(r.dK)} m from Kowakidani), ${S.hydrangeas} hydrangeas`);
+  T.check('the landmarks by the road as they stand: the ribs of the two tied-arch bridges (two each), the old road\'s gallery, the railway\'s truss (~60 m) over the valley, the river\'s bed metres under the road at 660-1010 m',
+    r.znam.loki === 4 && r.znam.galerija === 1 && r.znam.dejama > 50 && r.znam.dejama < 70 && r.znam.bed >= 28, JSON.stringify(r.znam));
   T.check('the railway is whole beside the road (7.5 km and 26.3 km to the start line, right): only the rails across the level crossing are left out, and the ground nowhere covers the track there',
     r.gaps.length > 0 && r.gaps.every(g => Math.abs(g[0] - 7662) < 12) && r.over < 0.25, `left out at ${[...new Set(r.gaps.map(g => g[0]))].join(', ')} m; the ground at most ${r.over.toFixed(2)} m over a track`);
   T.check('the railway finished: every free end of a line has a buffer stop (by the road) or a tunnel\'s portal in a hill (farther out), none ends in the open',
