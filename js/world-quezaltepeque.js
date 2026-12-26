@@ -370,9 +370,10 @@
       const key = a * KEY + b; let v = bush.get(key); if (v !== undefined) return v; v = null;
       const x = (a + 0.5 + (hash3(a, b, 11) - 0.5) * 0.8) * G, z = (b + 0.5 + (hash3(a, b, 12) - 0.5) * 0.8) * G, n = nrNear(x, z), dd = n.i < 0 ? 99 : n.dd, lv = lava ? qzRockAt(x, z) : 0;
       if (dd > 2.6 && dd < 58) {
-        const m = P.n2(x * 1.2 + 60, z * 1.2 - 20), near = sstep(2.6, 9, dd), hs = sstep(0.35, 0.75, nrLCf(x, z, 2)) * (1 - lv) * lerp(0.4, 1, near) * (1 - sstep(36, 46, dd)) * lerp(0.45, 1, sstep(0.3, 0.55, m));
+        const m = P.n2(x * 1.2 + 60, z * 1.2 - 20), near = sstep(2.6, 9, dd), cv = tr.cov(x, z), foot = cv > 0.55 ? 0 : 0.66 * sstep(0.03, 0.25, Math.max(cv, tr.cov(x + 1.8, z), tr.cov(x - 1.8, z), tr.cov(x, z + 1.8), tr.cov(x, z - 1.8)));   // (foot: round the trees at the edges, from their crowns down to the grass)
+        const hs = Math.max(foot, sstep(0.35, 0.75, nrLCf(x, z, 2)) * lerp(0.45, 1, sstep(0.3, 0.55, m))) * (1 - lv) * lerp(0.4, 1, near) * (1 - sstep(36, 46, dd));
         const ls = lv * lerp(0.15, 1, near) * (1 - sstep(48, 58, dd)) * lerp(0.1, 0.8, sstep(0.45, 0.68, m)), h5 = hash3(a, b, 13);
-        if (h5 < Math.max(hs, ls) && !excluded(x, z) && !(naCesti && naCesti(x, z, 1.6)) && !qzPit(x, z) && !(dd > 9 && tr.cov(x, z) > 0.55)) {   // (under the trees' crowns nobody sees them)
+        if (h5 < Math.max(hs, ls) && !excluded(x, z) && !(naCesti && naCesti(x, z, 1.6)) && !qzPit(x, z) && !(dd > 9 && cv > 0.55)) {   // (under the trees' crowns nobody sees them)
           const big = hash3(a, b, 14), k = lerp(0.6, 1, near) * (ls > hs ? 0.72 : 1);
           v = [x, z, lerp(1.5, 2.35, hash3(a, b, 15)) * (0.6 + 0.4 * k), lerp(1.5, 3.5, big * big * 0.6 + big * 0.4) * k, LEAF[Math.floor(hash3(a, b, 16) * LEAF.length)], 0.86 + 0.28 * hash3(a, b, 17)];
         }
@@ -495,8 +496,26 @@
   }
   /* the trees in two meshes to a square of 160 m. The foliage: a body of leaves (an uneven dome with qzLeafTex's picture, light on top, dark and
      ragged at its lower rim) and on it bunches of leaves of uneven size, light in the middle, darker at their ragged rims. The wood, at the thickets'
-     edges by the road: the trunk, the branches out into the crown and within the crown the core that casts its shadow. The trees inside the thickets
-     and away from the road show only their tops: no wood, fewer bunches, the crown down into the shrubs */
+     edges by the road: the trunk, the branches out into the crown. The trees inside the thickets and away from the road show only their tops: no wood,
+     fewer bunches, the crown down into the shrubs.
+     A crown's shade (qzShade): one square in the middle of it for the map of the shadows alone (for the camera its corners lie in one point). The depth
+     material turns it towards the sun, to the outline of the crown seen from there (half-axes across and up: color.r, color.g), and cuts its rim with
+     qzLeafTex: leafy shade for two triangles. normal.xy: the corner, color.b: its place in the picture, color.a: below 0 (the wood: 1) */
+  const qzShade = () => {
+    const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: qzLeafTex(), alphaTest: 0.3, vertexColors: true });
+    m.onBeforeCompile = (s) => {
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vKr;').replace('#include <project_vertex>', `#include <project_vertex>
+        vKr = vec3(normal.xy, color.a);
+        if (color.a < 0.0) {
+          vec2 u = modelViewMatrix[1].xy; float c = dot(u, u); u = c > 1e-4 ? u / sqrt(c) : vec2(0.0, 1.0);
+          vec2 d = normal.x * color.r * vec2(u.y, -u.x) + normal.y * sqrt(color.r * color.r * (1.0 - c) + color.g * color.g * c) * u;
+          mvPosition.xy += d; mvPosition.z -= 0.2 * color.r; gl_Position = projectionMatrix * mvPosition; vUv = d / 4.2 + color.b;
+        }`);
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vKr;').replace('#include <map_fragment>',
+        'if (vKr.z < 0.0) diffuseColor.a = 0.5 * (texture2D(map, vUv).a + texture2D(map, vUv * 0.17).a) * (1.25 - 0.95 * length(vKr.xy));');
+    };
+    return m;
+  };
   function qzTrees({ root }, st, tr) {
     const parts = new Map(), UV = 1 / 4.2, LF = [[0.62, 0.86, 0.47], [0.53, 0.78, 0.42], [0.67, 0.86, 0.48], [0.48, 0.73, 0.42], [0.68, 0.82, 0.45]].map((c) => qzLeaf(c, 'tree')), BK = [[0.42, 0.37, 0.31], [0.5, 0.46, 0.4], [0.34, 0.29, 0.25]];
     const limb = (g, A, B, ra, rb, m, c) => {
@@ -506,19 +525,19 @@
         g.p.push(A[0] + nx * ra, A[1] + ny * ra, A[2] + nz * ra, B[0] + nx * rb, B[1] + ny * rb, B[2] + nz * rb); g.n.push(nx, ny, nz, nx, ny, nz); g.c.push(c[0], c[1], c[2], 1, c[0] * 0.6, c[1] * 0.6, c[2] * 0.6, 1); g.i.push(j, e, e + 1, j, e + 1, j + 1);
       }
     };
-    const core = (g, x, y, z, R, V, m, out) => {   // (alpha 0: the camera does not see it, the map of the shadows does)
-      const i0 = g.p.length / 3; g.p.push(x, y + V, z, x, y - V, z); g.n.push(0, 1, 0, 0, -1, 0); g.c.push(0, 0, 0, 0, 0, 0, 0, 0);
-      for (let k = 0; k < m; k++) { const w = k / m * TAU, s = Math.cos(w), t = Math.sin(w), o = R * out(w), a = i0 + 2 + k, b = i0 + 2 + (k + 1) % m; g.p.push(x + o * s, y, z + o * t); g.n.push(s, 0, t); g.c.push(0, 0, 0, 0); g.i.push(i0, b, a, i0 + 1, a, b); }
+    const shade = (g, x, y, z, R, V, o) => {
+      const i0 = g.p.length / 3; for (const [a, b] of [[-1.1, -1.1], [-1.1, 1.1], [1.1, 1.1], [1.1, -1.1]]) { g.p.push(x, y, z); g.n.push(a, b, 0); g.c.push(R, V, o, -1); }
+      g.i.push(i0, i0 + 1, i0 + 2, i0, i0 + 2, i0 + 3);   // (seen from the sun clockwise: the map of the shadows takes the back sides)
     };
-    const body = (g, x, y, z, R, V, m, c, k, out, H, id, low) => {   // (the picture laid from the top down along the arc)
-      const i0 = g.p.length / 3, ou = H(id + 15), ov = H(id + 23), v = (e, w, q, s, al) => {
+    const body = (g, x, y, z, R, V, m, c, k, out, H, id, low) => {   // (the picture: from the top down along the arc, on the sides round them)
+      const i0 = g.p.length / 3, p = i0 + 1 + m, q = p + m + 1, ou = H(id + 15), ov = H(id + 23), v = (e, w, q, s, al, side) => {
         const a = Math.cos(e), b = Math.sin(e), o = R * a * out(w) * q, cw = Math.cos(w), sw = Math.sin(w), nx = a * cw / R, ny = (b + 0.7) / V, nz = a * sw / R, l = Math.hypot(nx, ny, nz), arc = (Math.PI / 2 - e) * (R + V) / 2 * q * UV;
-        g.p.push(x + o * cw, y + V * b * q, z + o * sw); g.n.push(nx / l, ny / l, nz / l); g.c.push(c[0] * k * s, c[1] * k * s, c[2] * k * s, al); g.u.push(ou + cw * arc, ov + sw * arc);
+        g.p.push(x + o * cw, y + V * b * q, z + o * sw); g.n.push(nx / l, ny / l, nz / l); g.c.push(c[0] * k * s, c[1] * k * s, c[2] * k * s, al); if (side) g.u.push(ou + w * R * 0.9 * UV, ov + arc); else g.u.push(ou + cw * arc, ov + sw * arc);
       };
       v(Math.PI / 2, 0, 1, 1, 1);
-      for (let j = 0; j < m; j++) v(0.7, (j + 0.6 * H(id + j)) / m * TAU, 0.86 + 0.26 * H(id + 8 + j), 0.84, 1);
-      for (let j = 0; j < m; j++) v(low, (j + 0.5 + 0.6 * H(id + 16 + j)) / m * TAU, 0.86 + 0.26 * H(id + 24 + j), 0.5, 0.24);
-      for (let j = 0; j < m; j++) { const e = (j + 1) % m, p = i0 + 1, q = p + m; g.i.push(i0, p + e, p + j, p + j, p + e, q + j, p + e, q + e, q + j); }
+      for (const s of [0, 1]) for (let j = 0; j < m + s; j++) v(0.7, (j + 0.6 * H(id + j % m)) / m * TAU, 0.86 + 0.26 * H(id + 8 + j % m), 0.84, 0.66, s);
+      for (let j = 0; j <= m; j++) v(low, (j + 0.5 + 0.6 * H(id + 16 + j % m)) / m * TAU, 0.86 + 0.26 * H(id + 24 + j % m), 0.5, 0.28, 1);
+      for (let j = 0; j < m; j++) g.i.push(i0, i0 + 1 + (j + 1) % m, i0 + 1 + j, p + j, p + j + 1, q + j, p + j + 1, q + j + 1, q + j);
     };
     const tuft = (g, x, y, z, nx, ny, nz, R, c, k, m, H, id) => {   // (radius R, facing n)
       const q = Math.hypot(nx, nz), ax = q > 1e-3 ? nz / q : 1, az = q > 1e-3 ? -nx / q : 0, bx = ny * az, by = nz * ax - nx * az, bz = -ny * ax, i0 = g.p.length / 3, up = 0.42 * R, ou = H(id), ov = H(id + 1), t0 = ou * 9;
@@ -545,14 +564,16 @@
           tuft(g.L, x + X, Y, z + Z, nx, ny, nz, S, leaf, sh * lerp(0.76, 1.08, sstep(-0.2, 0.8, se)) * (0.88 + 0.24 * H(id + 6)), lod ? 5 : 6, H, id + 7);
           if (!lod && k >= n - (two ? 2 : 3)) limb(g.W, F, [x + X * 0.8, Y - 0.2 * S, z + Z * 0.8], tw * 0.6, tw * 0.22, 3, bark);
         }
-        if (!lod) core(g.W, bx, by, bz, R * 0.86, V * 0.74, 5, out);
+        if (lod < 2) shade(g.W, bx, by, bz, R * 1.04, V * 0.96, H(id + 7));
       }
     }
-    const wood = new THREE.MeshLambertMaterial({ vertexColors: true, alphaTest: 0.5 }), leaves = new THREE.MeshLambertMaterial({ map: qzLeafTex(), vertexColors: true, alphaTest: 0.3 });
+    const wood = new THREE.MeshLambertMaterial({ vertexColors: true }), sun = qzShade(), leaves = new THREE.MeshLambertMaterial({ map: qzLeafTex(), vertexColors: true, alphaTest: 0.3 });
+    wood.addEventListener('dispose', () => sun.dispose());   // (the world's teardown frees the meshes' own materials only)
     for (const g of parts.values()) for (const [q, mat, name] of [[g.W, wood, 'quezaltepeque drevesa les'], [g.L, leaves, 'quezaltepeque drevesa']]) {
       if (!q.i.length) continue;
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(q.p, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(q.n, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(q.c, 4)); if (q.u) geo.setAttribute('uv', new THREE.Float32BufferAttribute(q.u, 2)); geo.setIndex(q.i);
-      const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; m.castShadow = !q.u; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = name; root.add(m);
+      const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = name; root.add(m);
+      if (mat === wood) { m.castShadow = true; m.customDepthMaterial = sun; geo.computeBoundingSphere(); geo.boundingSphere.radius += 6; }   // (the squares reach out from the crowns' middles)
     }
     st.drevesa = tr.list.length;
   }
