@@ -44,7 +44,80 @@
   // ================================================================ zadnje_luci: both tail lamps of option n
   // The lit parts are the tail mesh's (K.tailLamp: dark red, bright when braking); the glass round them, the rings and the details the body's,
   // in the lamps' parts (hosts): a lamp knocked out takes them with it. The band across the tail (bar) in its own part
-  function zadnjeLuci(K, n, m) {
+  // The four levels' 5, 8 and 13 (docs/deli-stirje.md) are housings of their own over the stock lamp's place, each bigger and deeper than the one before (tail):
+  // 5 a chrome ring round a bright red lens with an outline of light, 8 a dark glossy one with a C of light and a strip from lamp to lamp, 13 a deep
+  // silver frame round slanted tiles of light and a band of them across the tail.
+  // TROOM: how far the tail stays flat round the stock lamp (cm [in, out, up, down]; none: 9 each); TBAND: the strip's room above and under its middle
+  // (cm; none: 9 each), then the tail's own x and the middle's y there on the cars whose mount has no place for it
+  const TROOM = { miska: [9, 2, 0, 2], kolibri: [9, 0.5, -2, 0], raketa: [9, 0, 9, 9], jezek: [0, 8, 9, 9], sokol: [9, 4.5, -0.5, 9], panter: [0, 6, 1, 8.5], jelen: [9, 2.5, 6.5, 9], lisica: [9, 4.5, 3.5, 9], perun: [4, 9, 9, 9],
+    modras: [9, 1.5, 2, 9], jastreb: [9, 6.5, 1, 2], lev: [0, 0, 0, 1.5], zmaj: [2, 2, 2.5, 2.5], hrosc: [0, -0.5, 0, 0], gozdar: [9, 4, 1, 9], bizon: [8.5, 9, 4.5, 9], titan: [5, 6, 0.5, 4], cisterna: [5, 6, 0.5, 4],
+    kamen: [9, 9, 0, 0], superkombi: [9, 3, 4, 9], levs: [8, 0, 0, 0.5], levk: [9, 3, 3, 1.5], osa: [9, 2.5, 2.5, -0.5], tur: [4, 5.5, 9, 9], los4x4: [5, 7.5, 9, 9], nosorogmt: [2.5, 9, 9, 5.5], sakal: [9, 3.5, 3, 9], gams: [9, 2.5, 2.5, 9], orel: [9, 2.5, 5.5, 9], merjasec: [9, 0, 1.5, 9], kuna: [9, 4, 5, 9],
+    ris: [9, 3, 1, 9], vidra: [9, 0, 0, 9], zrcalni: [0, 0, 5, 0], kondor: [9, 0, 1, 9], mrmot: [9, 3, 3.5, 9], mrozdirka: [4, 5, 3.5, 9], sovadirka: [9, 2.5, 3, 9], hudournik: [0, 1, 2.5, 2.5], srsen: [0, 1, 2.5, 2.5], pdruzinski: [9, 9, 0, 9],
+    pterenec: [9, 5, 5, 9], pokrogli: [1.5, 5, 6.5, 2] };
+  const TBAND = { kolibri: [3.5, 9], jezek: [3.5, 9], panter: [9, 2.5], lev: [9, 2.5], medved: [2, 2], hrosc: [4.5, 0.5], vran: [3.5, 2], los4x4: [2.5, 9], pokrogli: [9, 0.5], slonmt: [9, 9, -2.48],
+    skorpijon: [9, 9, -2.358, 0.745], pescenjak: [9, 9, -2.314, 0.83], kozorog: [9, 9, -2.17, 0.86], tiger: [9, 9, -2.35, 0.86], tornado: [9, 9, -2.53, 0.8], bizon: [7, 9, -2.107, 0.53], titan: [5, 8, -2.92, 1], cisterna: [5, 8, -2.92, 1],
+    kamen: [9, 9, -3.105, 1.7], sakal: [9, 9, -2.26, 0.78], orel: [9, 9, -2.132, 0.78], zrcalni: [8, 6, -3.052, 1.1] };
+  const STRIP = { levk: 0.05, skorpijon: 0.09, osa: 0.09, merjasec: 0.06, kondor: 0.06 };   // (their stock lamps have a strip across, too: 5 keeps one as tall, 8's and 13's taller)
+  const TBACK = { lev: 0.024, levs: 0.02 };   // (their tails lie so much farther in behind the lamp's face)
+  // a quadrilateral [inner foot, outer foot, outer top, inner top] with its foot, outer, top and inner edges moved out by d (minus: in)
+  const grow = (Q, d) => { const E = Q.map((p, i) => { const q = Q[(i + 1) % 4], a = q[0] - p[0], b = q[1] - p[1], l = Math.hypot(a, b) || 1; return [p[0] + b / l * d[i], p[1] - a / l * d[i], a, b]; });
+    return E.map((e, i) => { const f = E[(i + 3) % 4], t = ((e[0] - f[0]) * e[3] - (e[1] - f[1]) * e[2]) / (f[2] * e[3] - f[3] * e[2]); return [f[0] + f[2] * t, f[1] + f[3] * t]; }); };
+  const all4 = (Q, d) => grow(Q, [d, d, d, d]);
+  // where they stand: Q the housing's outline round (zc, yc), band the strip's { x (the tail's face), y0, y1, w (half its width) } or null
+  function tailPlan(K, L, m, M) {
+    const id = M.id, s = m.s || 1, hw = m.w * s / 2, hh = m.h * s / 2, P = (m.shape || [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]]).slice().sort((a, b) => a[0] - b[0]);
+    const I = [P[0], P[1]].sort((a, b) => a[1] - b[1]), O = [P[2], P[3]].sort((a, b) => a[1] - b[1]), Q = [I[0], O[0], O[1], I[1]];
+    const zi = m.zc + Math.min(I[0][0], I[1][0]), zo = m.zc + Math.max(O[0][0], O[1][0]), y0 = m.yc + Math.min(I[0][1], O[0][1]), y1 = m.yc + Math.max(I[1][1], O[1][1]);
+    const g = Math.min(1.6, Math.max(0.7, Math.sqrt((zo - zi) * (y1 - y0)) / 0.2)), want = [[0.9, 0.9, 0.9, 0.9], [3, 1.6, 2, 2], [6.5, 3, 4, 4]][L].map(v => v * g / 100);
+    const room = (TROOM[id] || [9, 9, 9, 9]).map(v => (v + 1) / 100); room[0] = zi < 0.03 ? 0 : Math.min(room[0], zi - 0.02);
+    // the rear blinkers beside them (fitted: DELI.blinkBox)
+    const Z = M.def.mounts.zmigavci, R = Z && Z.rear, q = R ? (DELI.blinkBox(K, M) || {}).r || { z0: R.z - 0.035, z1: R.z + 0.035, y0: R.y - 0.013, y1: R.y + 0.013 } : null;
+    if (q) { const d = [zi - q.z1, q.z0 - zo, q.y0 - y1, y0 - q.y1], i = d.indexOf(Math.max(...d)); room[i] = Math.max(-0.03, Math.min(room[i], d[i] - 0.004)); }
+    const T = TBAND[id] || [9, 9], B = m.bar; let band = null, meet = false;
+    if ((L || STRIP[id]) && (B || T.length > 3)) {
+      const x = T[2] != null ? T[2] : B.x + 0.006, y = T[3] != null ? T[3] : B.y, H = Math.max([0, 0.055, 0.1][L], (STRIP[id] || 0) + [0, 0.015, 0.04][L]), beside = B && B.w <= zi - want[0]; let [up, dn] = [T[0] / 100, T[1] / 100], w = B ? B.w : 0;
+      if (!beside && y < y0) up = Math.min(up, y0 - y - 0.004); else if (!beside && y > y1) dn = Math.min(dn, y - y1 - 0.004); else meet = y > y0 && y < y1 && (!B || zi - want[0] - B.w < 0.1);
+      const a = Math.min(H / 2, dn), c = Math.min(H - a, up); band = { x, y0: y - Math.min(H - c, dn), y1: y + c, w };
+      if (!beside && band.y1 < y0) room[3] = Math.min(room[3], y0 - band.y1 - 0.003); else if (!beside && band.y0 > y1) room[2] = Math.min(room[2], band.y0 - y1 - 0.003);
+    }
+    const G = want.map((v, i) => Math.min(v, room[i])), J = G.map((v, i) => Math.min(room[i], v + want[i ^ 1] - G[i ^ 1])), A = grow(Q, [J[3], J[1], J[2], J[0]]);   // (what one side lacks its opposite takes)
+    if (meet) { const at = (y) => { const k = Math.min(1, Math.max(0, (y - m.yc - A[0][1]) / (A[3][1] - A[0][1]))); return m.zc + A[0][0] + (A[3][0] - A[0][0]) * k; }; band.w = Math.max(at(band.y0), at(band.y1)) + 0.004; }
+    if (band && q && band.y0 < q.y1 + 0.004 && band.y1 > q.y0 - 0.004) band.w = Math.min(band.w, q.z0 - 0.005);
+    if (band && band.w < 0.05) band = null;
+    return { Q: A, band, g };
+  }
+  function tail(K, L, m, M) {
+    const { Q, band, g } = tailPlan(K, L, m, M), X = m.x - 0.018 - [0.012, 0.024, 0.038][L], XG = X + [0.005, 0.006, 0.012][L], XB = m.x + 0.004 + (TBACK[M.id] || 0);
+    const LEN = [0.5, 0.04, 0.045], PAN = [0.055, 0.05, 0.055], LIT = [0.86, 0.06, 0.05], rim = [CHR, [0.1, 0.1, 0.11], AL][L], w = Math.hypot(Q[1][0] - Q[0][0], Q[1][1] - Q[0][1]), h = Math.hypot(Q[3][0] - Q[0][0], Q[3][1] - Q[0][1]), t = Math.min([0.009, 0.011, 0.009][L] * Math.max(1, g), Math.min(w, h) * 0.12);
+    const Q1 = all4(Q, -t), Q2 = all4(Q1, -[0.001, 0.003, 0.011][L]), th = Math.min(0.022, Math.max(0.008, Math.min(w, h) * 0.12));
+    for (const sd of [-1, 1]) {
+      const o = { host: m.hosts ? m.hosts[sd < 0 ? 0 : 1] : undefined }, p = (x, q) => [x, m.yc + q[1], sd * (m.zc + q[0])], at = (q, a, b) => [0, 1].map(i => (q[0][i] * (1 - a) + q[1][i] * a) * (1 - b) + (q[3][i] * (1 - a) + q[2][i] * a) * b);
+      for (let i = 0; i < 4; i++) { const j = (i + 1) % 4, a = Q[j][0] - Q[i][0], b = Q[j][1] - Q[i][1], out = [0, -a, sd * b];
+        faceOut(K, [p(X, Q[i]), p(X, Q[j]), p(X, Q1[j]), p(X, Q1[i])], rim, [-1, 0, 0], o);
+        faceOut(K, [p(X, Q[i]), p(X, Q[j]), p(XB, Q[j]), p(XB, Q[i])], L === 2 ? AL2 : L ? PAN : rim, out, o);
+        faceOut(K, [p(X, Q1[i]), p(X, Q1[j]), p(XG, Q2[j]), p(XG, Q2[i])], L === 2 ? AL2 : rim, [-0.2, a, -sd * b], o); }
+      const cell = (a0, a1, b0, b1, k = 0) => [at(Q2, a0, b0), at(Q2, a1, b0), at(Q2, a1 + k, b1), at(Q2, a0 + k, b1)], flat = (q, x, col) => faceOut(K, q.map(v => p(x, v)), col, [-1, 0, 0], o);
+      const lit = (q, x, d = 0.008) => K.tailLamp(x + 0.008 + d / 2, m.yc, sd * m.zc, 0.1, 0.1, { host: o.host, d, pts: q.map(v => [sd * v[0], v[1]]) });
+      const line = (e, k, x, sides) => { const a = all4(Q2, -e), b = all4(a, -k); for (const i of sides) { const j = (i + 1) % 4; lit([a[i], a[j], b[j], b[i]], x); } };   // (light along the sides 0 foot, 1 outer, 2 top, 3 inner)
+      flat(Q2, XG, L ? PAN : LEN);
+      if (L === 0) { flat(cell(0.8, 1, 0, 1), XG - 0.001, [0.95, 0.5, 0.07]); flat(cell(0, 0.16, 0, 1), XG - 0.001, [0.84, 0.85, 0.88]); line(0.004, th, XG - 0.004, [0, 1, 2, 3]); lit(cell(0.2, 0.76, 0.42, 0.58), XG - 0.004); }
+      else if (L === 1) { const v = band ? ((band.y0 + band.y1) / 2 - m.yc - Q2[0][1]) / (Q2[3][1] - Q2[0][1]) : 0.5, b = v > 0.3 && v < 0.7 ? v : 0.5, k = th / 2 / h; line(0.006, th, XG - 0.004, [0, 1, 2]); lit(cell(0, 0.72, b - k * 1.3, b + k * 1.3), XG - 0.004); }
+      else { const ar = w / h, [nx, ny] = ar > 3 ? [7, 1] : ar > 1.5 ? [4, 2] : ar > 0.7 ? [3, 3] : [2, 4], sk = 0.3 / nx, u = (1 - 0.06 - sk) / nx;
+        for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const up = ny > 1 && j < ny / 2, a = 0.03 + u * i + (up ? sk : 0), b = 0.04 + j * 0.92 / ny; lit(cell(a + u * 0.09, a + u * 0.91, b + 0.04 / ny, b + 0.88 / ny, up ? -sk : sk), XG - 0.005); } }
+      if (!band) continue;
+      // its half of the strip: on the mount's own part (its lid), else on the lamp's
+      const c = m.bar ? { part: m.bar.part } : o, XS = band.x - [0.008, 0.014, 0.024][L], z = (v) => sd * v, bx = (x, ya, yb, za, zb, col, k = 0) => faceOut(K, [[x, ya, z(za)], [x, ya, z(zb)], [x, yb, z(zb + k)], [x, yb, z(za + k)]], col, [-1, 0, 0], c), H = band.y1 - band.y0, e = L === 2 ? 0.009 : 0;
+      const side = [CHR, PAN, AL2][L]; bx(XS, band.y0, band.y1, 0, band.w, L ? PAN : LEN);
+      for (const [y, d] of [[band.y0, -1], [band.y1, 1]]) faceOut(K, [[XS, y, 0], [XS, y, z(band.w)], [band.x + 0.02, y, z(band.w)], [band.x + 0.02, y, 0]], side, [0, d, 0], c);
+      faceOut(K, [[XS, band.y0, z(band.w)], [XS, band.y1, z(band.w)], [band.x + 0.02, band.y1, z(band.w)], [band.x + 0.02, band.y0, z(band.w)]], side, [0, 0, sd], c);
+      if (!L) for (const y of [band.y0, band.y1 - 0.009]) bx(XS - 0.001, y, y + 0.009, 0, band.w, CHR);
+      else if (L === 1) { const y = (band.y0 + band.y1) / 2; bx(XS - 0.001, y - H * 0.24, y + H * 0.24, 0, band.w - 0.004, LIT); bx(XS - 0.002, y - H * 0.07, y + H * 0.07, 0, band.w - 0.004, [1, 0.42, 0.34]); }
+      else { bx(XS - 0.001, band.y0, band.y0 + e, 0, band.w, AL); bx(XS - 0.001, band.y1 - e, band.y1, 0, band.w, AL);
+        const k = Math.min(6, Math.max(2, Math.round(band.w / Math.max(0.05, H * 0.9)))), u = (band.w - 0.01) / k, sl = Math.min(u * 0.35, H * 0.4); for (let i = 0; i < k; i++) bx(XS - 0.001, band.y0 + e + 0.006, band.y1 - e - 0.006, u * i + u * 0.05, u * (i + 1) - sl - u * 0.05, LIT, sl); }
+    }
+  }
+  function zadnjeLuci(K, n, m, M) {
+    const lv = [5, 8, 13].indexOf(n); if (lv >= 0 && M) return tail(K, lv, m, M);
     const s = m.s || 1, W = m.w, H = m.h, F = m.x - 0.023, SP = F + 0.003, DP = F - 0.002;   // (F: the lit face; SP: the glass round it; DP: details in front)
     const SMK = [0.1, 0.085, 0.09], LENS = [0.17, 0.025, 0.03], CLR = [0.84, 0.85, 0.88], AMB = [1, 0.58, 0.08], AMBD = [0.36, 0.2, 0.06], HOUS = [0.05, 0.05, 0.055];
     for (const sd of [-1, 1]) {
@@ -202,7 +275,11 @@
   // ================================================================ prtljaznik: the lid (a hatch: the tailgate) over the stock one's paint
   // The lid's skin laid on the main loft's top a few mm out (K.topY): from its rear edge x0 to x1, across its width; the window above it (a
   // hatch's: glass) framed, edged, its lexan's border; the lid's own lip spoiler at x1; quick-release pins; the garnish (the stock's dark band)
-  function prtljaznik(K, n, m) {
+  const WLID = { panter: 1, perun: 1, zmaj: 1, kozorog: 1, tiger: 1, tornado: 1, sakal: 1, orel: 1, ris: 1, mrmot: 1, skobec: 1, sokol: 1 };   // (their stock wing stands on the lid's rear edge: the lid's own spoiler at its front one)
+  // the fitted tail lamps' inner edge and height (null: the car's own lamps): the lid's spoiler ends beside them
+  DELI.tailIn = (K, M) => { const L = [5, 8, 13].indexOf(K.fitted && K.fitted.zadnje_luci), t = M && M.def.mounts.zadnje_luci; if (L < 0 || !t) return null;
+    const R = tailPlan(K, L, t, M), q = R.Q; return { b: R.band, z: t.zc + Math.min(...q.map(p => p[0])), y0: t.yc + Math.min(...q.map(p => p[1])), y1: t.yc + Math.max(...q.map(p => p[1])) }; };
+  function prtljaznik(K, n, m, M) {
     const X0 = m.x[0], X1 = m.x[1], XG = m.glass, W = m.w, P = K.paint, F = m.face;
     // a point of the top at t (0: X0 .. 1: X1; 1 .. 2 the window up to XG) and z, lifted along the surface's normal (face: t 0 .. 1 up the
     // upright panel, facing back; its 'up' along the surface, as the top's, toward t 0)
@@ -249,6 +326,51 @@
     const big = (col) => { if (m.under && K.fitted[m.under]) return;   // (under: the element fitted over the lid, MODRAS's louvres on its engine cover: no ducktail up through it)
       if (m.wing && K.fitted && K.fitted.krilo) return;
       lip(col, true); for (const sd of [-1, 1]) { const p = pt(0.97, sd * (W - 0.012), 0.002); K.box(p[0] - 0.035, p[1], p[2], 0.07, 0.07, 0.008, 0, col); } };   // (a ducktail with endplates)
+    // ---- the three to buy (5, 10, 16). The spoiler: h out of the lid, a wedge between two feet on it; a deck's stands up at its rear edge (with a
+    // wing there at its front one), an upright lid's juts back at its upper edge; ends: endplates; narrower beside the fitted tail lamps
+    const LV = [5, 10, 16].indexOf(n), fit = K.fitted || {}, q0 = pt(0.02, 0), q1 = pt(0.98, 0), LEN = Math.hypot(q1[0] - q0[0], q1[1] - q0[1]) / 0.96, deck = !F && !XG && q1[0] - q0[0] > Math.abs(q1[1] - q0[1]);
+    const T = DELI.tailIn(K, M), clash = (y0, y1) => T && T.y1 > y0 && T.y0 < y1, band = (y0, y1) => T && T.b && !deck && T.b.y1 > y0 && T.b.y0 < y1;
+    // the carbon lid in squares; the fitted tail lamps and the band between them stay free
+    const sheet = () => { for (let i = 0; i < 5; i++) { const a = 0.03 + 0.188 * i, b = a + 0.188, ya = pt(a, 0)[1], yb = pt(b, 0)[1], lo = Math.min(ya, yb), hi = Math.max(ya, yb), at = (y) => a + (b - a) * (y - ya) / (yb - ya);
+      const w = !deck && clash(lo - 0.004, hi + 0.004) ? Math.min(W - 0.012, T.z - 0.012) : W - 0.012, ps = band(lo, hi) ? [[a, Math.min(b, at(T.b.y0 - 0.006))], [Math.max(a, at(T.b.y1 + 0.006)), b]] : [[a, b]];
+      for (const [t0, t1] of ps) if (t1 - t0 > 0.02) for (let j = 0; j < 8; j++) patch(t0, t1, -w + w * j / 4, -w + w * (j + 1) / 4, (i + j) % 2 ? CF : [0.17, 0.175, 0.19]); } };
+    const over = !!(m.under && fit[m.under]);
+    const duck = (h, ends, col) => { const kw = fit.krilo && M && M.def.mounts.krilo; if (over || (m.wing && fit.krilo) || (deck ? fit.krilo > 2 : fit.krilo === 2 && Math.abs(kw.x - q1[0]) < 0.3)) return; if (deck && fit.krilo) h = Math.min(h, 0.05);   // (a fitted wing's own feet)
+      const rear = deck && !fit.krilo && !WLID[M && M.id]; let ta = 0.975, flat = !!fit.zaluzije;
+      const foot = () => ta - Math.min(0.5, (deck ? 0.08 : 0.1) / LEN); let tb = rear ? 0.025 : foot(); if (rear) ta = tb + Math.min(0.6, 0.12 / LEN);
+      if (T && T.b && !deck) { const ya = pt(0, 0)[1], yb = pt(1, 0)[1], at = (y) => (y - ya) / (yb - ya), yA = pt(ta, 0)[1];   // beside the fitted lamps' band: over it, or flat under it
+        if (T.b.y1 + 0.014 < yA) tb = Math.max(tb, at(T.b.y1 + 0.006)); else if (T.b.y0 < yA + 0.1) { flat = true; if (T.b.y0 - 0.008 < yA) { ta = at(T.b.y0 - 0.008); tb = foot(); } } }
+      const ue = T && T.b && flat ? -0.004 : 0.03, D = deck ? [-0.28, 1] : flat ? [-1, 0.16] : [-0.8, 0.6];
+      let w = W - 0.012; const y0 = pt(tb, w)[1] - 0.02, y1 = pt(ta, w)[1] + D[1] * h; if (clash(y0, y1)) w = Math.min(w, T.z - 0.02);
+      const prof = (z, e) => { const a = pt(ta, z, 0.001), b = pt(tb, z, 0.001), o = rear ? b : deck ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] : a, t = [o[0] + D[0] * h * e, o[1] + D[1] * h * e];
+        return [a, t, deck ? [t[0] - 0.014, t[1] - 0.004] : [t[0] + 0.002, t[1] - 0.014], b].map(p => [p[0], p[1], z]); };
+      const zb = Math.min(m.crease || 0.38 * W, w - 0.08);
+      K.skin([[-w, ends ? 1 : 0.45], [-w + 0.06, 1], [-zb, 1], [zb, 1], [w - 0.06, 1], [w, ends ? 1 : 0.45]].map(([z, e]) => prof(z, e)), (k, e) => e === 1 ? ends || [0.2, 0.205, 0.22] : col, col, col);
+      if (ends) for (const s of [-1, 1]) { const [a, t, , b] = prof(s * (w + 0.004), 1); K.plate(deck ? [a, [t[0] + 0.05, t[1] + 0.022, t[2]], [t[0] - 0.03, t[1] + 0.022, t[2]], b] : [[a[0], a[1] + ue, a[2]], [t[0] - 0.015, t[1] + ue, t[2]], [t[0] - 0.015, t[1] - 0.05, t[2]], b], 0.01, ends); } };
+    // a strip between two lifts (its edge toward t0 at l0, toward t1 at l1), in pieces where the crown bends
+    const slant = (t0, l0, t1, l1, z0, z1, col) => { const zb = m.crease || 0.38 * W, zs = [z0, ...[-zb, zb].filter(z => z > z0 + 0.01 && z < z1 - 0.01), z1], nn = nrm((t0 + t1) / 2);
+      for (let i = 0; i < zs.length - 1; i++) faceOut(K, [pt(t0, zs[i], l0), pt(t0, zs[i + 1], l0), pt(t1, zs[i + 1], l1), pt(t1, zs[i], l1)], col, [nn[0], nn[1], 0]); };
+    // a louvre standing out of the lid, open to the rear (an upright lid's: down): its hood, its dark mouth
+    const vent = (t, z0, z1, h, col) => { const d = Math.min(0.12, 0.06 / LEN), nn = nrm(t), up = [-nn[1], nn[0], 0]; slant(t, h, t + d, 0.005, z0, z1, col);
+      faceOut(K, [pt(t, z0, 0.003), pt(t, z1, 0.003), pt(t, z1, h), pt(t, z0, h)], HOLE, up);
+      for (const [z, s] of [[z0, -1], [z1, 1]]) faceOut(K, [pt(t, z, 0.003), pt(t, z, h), pt(t + d, z, 0.004)], col, [0, 0, s]); };
+    if (LV >= 0) return K.part(m.part || 'trunk', () => { const k = K.rw > 0.5 ? 1.35 : 1;
+      if (!LV) {   // aluminijast: a sheet riveted inside the lid's edge, pressed ribs across it
+        const e = Math.min(0.07, W * 0.12), fin = fit.krilo === 16 && deck; for (const [za, zb] of fin ? [[-W + e, -0.02], [0.02, W - e]] : [[-W + e, W - e]]) patch(0.1, 0.9, za, zb, AL);   // (a slot for the prototype wing's fin)
+        garnish(DK);
+        for (let i = 0; i < 4; i++) { const t = 0.23 + i * 0.18, d = Math.min(0.05, 0.022 / LEN + 0.01), wr = W - e - 0.04;
+          for (const [za, zb] of fin ? [[-wr, -0.04], [0.04, wr]] : [[-wr, wr]]) { slant(t - d, 0.005, t, 0.016, za, zb, AL2); slant(t, 0.016, t + d, 0.005, za, zb, [0.86, 0.87, 0.9]); } }
+        for (const s of [-1, 1]) for (const t of [0.15, 0.4, 0.62, 0.85]) { const p = pt(t, s * (W - e - 0.02), 0.007); faceOut(K, [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const u = pt(t, s * (W - e - 0.02) + a * 0.007, 0.007), nn = nrm(t); return [u[0] + nn[1] * b * 0.007, u[1] - nn[0] * b * 0.007, u[2]]; }), DK, [nrm(t)[0], nrm(t)[1], 0]); }
+        return; }
+      sheet(); garnish(LV > 1 ? RED : DK);
+      if (LV === 1) { frame(CF, 0.05); duck(0.08 * k, null, CF); return; }   // karbonski s spojlerjem
+      // motošport: the window blanked but for a slot, louvres, a tall ducktail between endplates, quick-release pins on red straps
+      if (XG) { patch(1.0, 2.0, -W + 0.004, W - 0.004, CF, 0.0045); patch(1.5, 1.86, -W * 0.5, W * 0.5, [0.3, 0.36, 0.44], 0.0055); if (!fit.zaluzije) for (const s of [-1, 1]) for (const t of [1.3, 1.55, 1.8]) vent(t, s > 0 ? W * 0.58 : -W * 0.92, s > 0 ? W * 0.92 : -W * 0.58, 0.022, [0.24, 0.245, 0.26]); }
+      else if (!over) for (const s of [-1, 1]) for (const t of deck ? [0.4, 0.55, 0.7] : [0.25, 0.42]) if (!band(pt(t, 0)[1] - 0.06, pt(t, 0)[1] + 0.03)) vent(t, s > 0 ? W * 0.14 : -W * 0.72, s > 0 ? W * 0.72 : -W * 0.14, fit.krilo ? 0.012 : 0.019 * k, [0.24, 0.245, 0.26]);
+      duck((deck ? 0.21 : 0.17) * k, RED, CF);
+      for (const t of XG && !F ? fit.zaluzije ? [0.14] : [0.14, 1.9] : [0.16, 0.86]) for (const s of [-1, 1]) { const yp = pt(t, 0)[1]; if (band(yp - 0.05, yp + 0.02)) continue; const z = s * (!deck && clash(yp - 0.06, yp + 0.03) ? Math.min(W - 0.05, T.z - 0.04) : W - 0.05), nn = nrm(t), q = (r, l, kk) => Array.from({ length: kk }, (_, i) => { const a = i / kk * Math.PI * 2 + Math.PI / kk, u = pt(t, z + Math.cos(a) * r, l); return [u[0] + nn[1] * Math.sin(a) * r, u[1] - nn[0] * Math.sin(a) * r, u[2]]; });
+        faceOut(K, q(0.026, 0.008, seg(K, 8)), CHR, [nn[0], nn[1], 0]); const p = pt(t, z, 0.011); faceOut(K, [[-1, 0.3], [1, 0.3], [1, -4], [-1, -4]].map(([a, b]) => [p[0] + nn[1] * b * 0.012, p[1] - nn[0] * b * 0.012, z + a * 0.009]), RED, [nn[0], nn[1], 0]); }
+    });
     K.part(m.part || 'trunk', () => {
       switch (n) {
         case 1: iron([0.45, 0.46, 0.48]); garnish(DK); break;                                                       // jekleni: bare iron, welded
@@ -272,7 +394,56 @@
   }
 
   // ================================================================ vlecne_kljuke: the tow points, front and / or rear
+  // ---- tow points (1, 9, 16) ----
+  const ORA2 = [0.95, 0.4, 0.06], GR2 = [0.3, 0.31, 0.34];
+  // 1: a loop of red webbing hanging out of the rear bumper. 9: folding steel eyes, each on a hinged plate, folded down against the face, front and
+  // rear. 16: a race car's: big orange eyes held out on brackets at both ends, the yellow arrow on its sticker over each, a wide strap beside the
+  // rear one.
+  const TOWB = { pescenjak: 1, kozorog: 1, zmaj: 1, titan: 1, gozdar: 1, cisterna: 1, zrcalni: 2, kamen: 2 };   // (cars that leave the works with hooks at both ends: the straps too; 2: with four big ones, theirs bigger still)
+  const towArrow = (K, m, x0, y, z, d, k) => { k = k || 1;
+    if (d > 0 && m.underLamps && K.fitted && DELI.noseLamps && DELI.noseLamps(K.fitted.relijske_luci)) return;   // (underLamps: none in front with them)
+    if (d > 0 && m.arrowTop) { const [xa, xb] = m.arrowTop, Y = (x, zz, l) => [x, K.topY(x, zz) + l, zz];   // (lying on a low nose's top, either side of its ridge)
+      for (const sd of [-1, 1]) { faceOut(K, [Y(xa - 0.012, 0, 0.003), Y(xb + 0.012, 0, 0.003), Y(xb + 0.012, sd * 0.04, 0.003), Y(xa - 0.012, sd * 0.04, 0.003)], WHT, [0, 1, 0]);
+        faceOut(K, [Y(xb, 0, 0.005), Y(xa, 0, 0.005), Y(xa, sd * 0.03, 0.005)], YEL, [0, 1, 0]); } return; }
+    const x = m.tube ? m.tube[d > 0 ? 0 : 1] : x0; if (x == null) return;
+    K.rect(x + d * 0.002, y + 0.05 * k, z, 0.115 * k, 0.078 * k, WHT, { dir: d > 0 ? 'x' : '-x' });
+    faceOut(K, [[x + d * 0.003, y + 0.056 * k, z], [x + d * 0.003, y + 0.122 * k, z - 0.046 * k], [x + d * 0.003, y + 0.122 * k, z + 0.046 * k]], YEL, [d, 0, 0]); };
+  function hooks(K, L, m, M) {
+    const T = TOWB[M && M.id] || 0, k = T > 1 ? 2.1 : K.rw > 0.5 ? 1.4 : K.rw > 0.4 ? 1.15 : K.rw < 0.2 ? 0.55 : 1, F = K.fitted || {}, MM = M ? M.def.mounts : {}, A = MM.aero, ma = MM.auspuh, lamp = F.relijske_luci;
+    const noF = (lamp && ((m.underPod && DELI.podLamps && DELI.podLamps(lamp)) || (m.behindLamps && DELI.noseLamps && DELI.noseLamps(lamp)))) || (m.behindLip && DELI.frontLip && DELI.frontLip(F.aero)) || (DELI.spotRail && DELI.spotRail(lamp, M));   // (the lamps' tube across a lorry's bumper)
+    // a point of its own end, moved clear of what else is fitted there: w half its width, up and dn what it takes over and under itself; over the kit's
+    // valance or panel, beside the exhaust's tips, the grille and the bowls. lo: the lowest it may reach
+    const spot = (end, w, up, dn, side) => { const p = end > 0 ? (noF ? null : m.f) : m.r; if (!p) return null; let [x, y, z] = p, lo = -1; if (side) z += side; const bad = [], bar = (z0, z1, y0, y1) => { if (y1 + 0.008 > y - dn && y0 - 0.008 < y + up) bad.push([z0 - 0.01 - w, z1 + 0.01 + w]); };
+      if (A && (F.aero === 7 || F.aero === 16)) { lo = end > 0 ? A.yf + 0.012 : Math.max(A.yr + 0.035, A.valY != null ? A.valY + 0.05 : 0); y = Math.max(y, Math.min(y + 0.13, lo + dn)); }
+      if (end < 0 && ma && F.auspuh) for (const [tz, rx, ry = rx] of DELI.tips(F.auspuh, ma, M.id)) bar(tz - rx, tz + rx, ma.y - ry, ma.y + ry);
+      if (end > 0 && A && [1, 7, 16].includes(F.aero)) for (const s of [-1, 1]) bar(s * A.w - 0.03, s * A.w + 0.03, A.yf - 0.15, A.yf + 0.1);   // (the front kit's ends)
+      const both = (q, g) => { if (q) { bar(q[0] - g, q[1] + g, q[2] - g, q[3] + g); bar(-q[1] - g, -q[0] + g, q[2] - g, q[3] + g); } };
+      const BB = M && DELI.blinkBox && DELI.blinkBox(K, M), b = BB && (end > 0 ? BB.f : BB.r); if (b) both([b.z0, b.z1, b.y0, b.y1], 0.002);
+      if (end > 0 && M && DELI.lampBox && [9, 5, 6].includes(F.zarometi)) both(DELI.lampBox(M), [0.05, 0.075, 0.1][[9, 5, 6].indexOf(F.zarometi)]);
+      if (end > 0 && M) { const G = DELI.grilleBox && DELI.grilleBox(K, M), R = DELI.spotBox && DELI.spotBox(K, M); if (G) bar(-G.a, G.a, G.y0, G.y1);
+        both(R, 0); }
+      const free = (v) => !bad.some(([a, b]) => v > a && v < b), zs = [z, ...bad.flatMap(([a, b]) => [a - 1e-4, b + 1e-4])].filter(v => free(v) && Math.abs(v) <= Math.max(Math.abs(z), k > 1.2 ? 0.87 : 0.62)).sort((a, b) => Math.abs(a - z) - Math.abs(b - z));
+      return end > 0 && !zs.length ? null : [x, y, zs.length ? zs[0] : z, lo, zs.length > 0]; };   // (none in front where the bowls or the grille leave it no room)
+    const at = (end, w, up, dn, fn, side) => { const p = spot(end, w * k, up * k, dn * k, side); if (p && (p[4] || !side)) K.part(end > 0 ? m.partF || 'bumperF' : m.partR || 'bumperR', () => fn(p[0], p[1], p[2], end, p[3])); };
+    // webbing folded flat, hanging from the point (not under lo); its stitching, its plate
+    const strap = (x, y, z, d, w, len, lo) => { const y0 = Math.max(y - len, Math.min(lo, y - 0.05)); K.box(x + d * 0.009, y0, z, 0.012, y + 0.02 - y0, w, 0, RED, RED);
+      K.rect(x + d * 0.0156, y - 0.005, z, w + 0.004, 0.012, WHT, { dir: d > 0 ? 'x' : '-x' }); K.box(x - d * 0.022, y - 0.012, z, 0.064, 0.03, w + 0.02, 0, BLK); };
+    // an eye on its hinge: R to the middle of its bar, th half the bar, a the angle down from lying flat out
+    const eye = (x, y, z, d, R, th, a, col) => { const c = Math.cos(a), s = Math.sin(a), nn = T > 1 && L < 2 ? 6 : K.hi ? 10 : 8, u = R + th + 0.002; K.sweep([[-th, -th], [th, -th], [th, th], [-th, th]],
+      Array.from({ length: nn + 1 }, (_, i) => { const b = i / nn * Math.PI * 2, r = u + Math.cos(b) * R; return [x + d * r * c, y - r * s, z + Math.sin(b) * R]; }), col); };
+    const base = (x, y, z, d, h, w, t, col) => { K.box(x + d * (t / 2 - 0.008), y - h / 2, z, t + 0.016, h, w, 0, col, col);
+      if (T < 2 || L > 1) for (const a of [-1, 1]) for (const b of [-1, 1]) K.discX(x + d * (t + 0.001), y + a * h * 0.34, z + b * w * 0.36, 0.006 * k, 5, GR2, d); };
+    if (!L) { for (const e of T ? [1, -1] : [-1]) at(e, 0.035, 0.02, 0.1, (x, y, z, d, lo) => { for (const s of T > 1 ? [1, -1] : [1]) strap(x, y, z * s, d, (T > 1 ? 0.056 : 0.045) * k, (T > 1 ? 0.13 : 0.1) * k, lo); }); return; }
+    if (L === 1) { for (const e of [1, -1]) at(e, 0.043, 0.04, 0.095, (x, y, z0, d) => { for (const z of T > 1 ? [z0, -z0] : [z0]) { base(x, y, z, d, 0.08 * k, 0.086 * k, 0.01, AL);
+      K.bar([x + d * 0.017, y - 0.008 * k, z - 0.03 * k], [x + d * 0.017, y - 0.008 * k, z + 0.03 * k], 0.009 * k, GR2, { n: 6 }); eye(x + d * 0.017, y - 0.008 * k, z, d, (T > 1 ? 0.046 : 0.034) * k, 0.0062 * k, 1.27, STEEL); } }); return; }
+    for (const e of [1, -1]) at(e, 0.058, 0.13, 0.085, (x, y, z, d) => { base(x, y - 0.002, z, d, 0.09 * k, 0.1 * k, 0.012, STEEL); const h = x + d * 0.042 * k;
+      for (const s of [-1, 1]) K.endplate([[x - d * 0.004, y + 0.036 * k], [h + d * 0.008, y + 0.004], [h + d * 0.008, y - 0.012 * k], [x - d * 0.004, y - 0.038 * k]], z + s * 0.03 * k, 0.009 * k, ORA2);
+      K.bar([h - d * 0.004, y - 0.003, z - 0.038 * k], [h - d * 0.004, y - 0.003, z + 0.038 * k], 0.008 * k, CHR, { n: 6 }); eye(h - d * 0.004, y - 0.003, z, d, 0.047 * k, 0.0095 * k, 0.6, ORA2); towArrow(K, m, x, y, z, d, k); });
+    // the strap: inward of the rear eye, clear of the tips
+    const e = spot(-1, 0.058 * k, 0.13 * k, 0.085 * k); if (e) at(-1, 0.05, 0.02, 0.15, (x, y, z, d, lo) => { if (Math.abs(z - e[2]) > 0.105 * k) strap(x, y, z, d, 0.075 * k, 0.15 * k, lo); }, e[2] - m.r[2] - (Math.sign(e[2]) || 1) * 0.115 * k);
+  }
   function vlecneKljuke(K, n, m, M) {
+    const lv = [1, 9, 16].indexOf(n); if (lv >= 0) return hooks(K, lv, m, M);
     const q = seg(K, 10), ma = M && M.def.mounts && M.def.mounts.auspuh;
     // the rear one in from a twin exhaust's tip on its side (between it and the middle: auspuh's mount z less 0.17); one already out past
     // the tip stays (MIŠKA's, on an overrider beside its tips near the middle)

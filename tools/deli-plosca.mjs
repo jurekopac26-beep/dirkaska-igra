@@ -27,7 +27,7 @@ const VIEWS = {
   zarometi: { p: [3.55, 1.08, 1.75], t: [1.66, 0.67, 0.06], fov: 17 },
   streha: { p: [-3.3, 3.3, 2.3], t: [-0.6, 1.3, 0], fov: 30 },   // (sklop 2 · streha: js/deli/streha.js)
   stresna_zajemalka: { p: [3.0, 2.0, 1.3], t: [-0.15, 1.42, 0], fov: 14 },
-  antena: { p: [-3.0, 2.4, 2.0], t: [-0.8, 1.42, 0.12], fov: 16 },
+  antena: { p: [-3.7, 2.5, 2.4], t: [-1.05, 1.74, 0.08], fov: 22 },
   zaluzije: { p: [-4.3, 1.75, 1.7], t: [-1.62, 1.1, 0], fov: 18 },
   ogledala: { p: [1.75, 1.02, 2.4], t: [0.76, 0.93, 0.76], fov: 15 },
   vrata: { p: [-1.6, 1.3, 3.0], t: [0.2, 0.85, 0.72], fov: 30 },
@@ -72,15 +72,18 @@ const srv = await serve(ROOT), browser = await launch();
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, carDet: 'high' }, { width: 960, height: 540 }, { seed: 11 });
   await page.evaluate(async () => { window.__game.onAction('to-car'); await new Promise(r => setTimeout(r, 400)); });   // (the showroom exists)
-  const model = (id) => page.evaluate((id) => { const m = Core.MODELS.find(m => m.id === id); return m && { len: m.len, wid: m.wid, ht: Render.kitInfo(id) ? Render.kitInfo(id).bbox.max[1] : { formula: 1.06, lm: 1.16, truck: 1.95 }[id] || 1.4, mounts: Object.keys((m.def && m.def.mounts) || {}), roof: m.def && m.def.mounts && m.def.mounts.krilo && m.def.mounts.krilo.v === 'tovornjak' && m.def.mounts.krilo.x, wing: m.def && m.def.mounts && (a => a && a.rods && /^fender/.test(a.part || '') ? [a.x, a.z] : null)(m.def.mounts.antena), lamp: m.def && m.def.mounts && m.def.mounts.zarometi ? [m.def.mounts.zarometi.x, m.def.mounts.zarometi.yc] : null, cap: m.def && m.def.mounts && m.def.mounts.zamasek || null }; }, id);
+  const model = (id) => page.evaluate((id) => { const m = Core.MODELS.find(m => m.id === id); return m && { len: m.len, wid: m.wid, ht: Render.kitInfo(id) ? Render.kitInfo(id).bbox.max[1] : { formula: 1.06, lm: 1.16, truck: 1.95 }[id] || 1.4, mounts: Object.keys((m.def && m.def.mounts) || {}), roof: m.def && m.def.mounts && m.def.mounts.krilo && m.def.mounts.krilo.v === 'tovornjak' && m.def.mounts.krilo.x, wing: m.def && m.def.mounts && (a => a && a.rods && /^fender/.test(a.part || '') ? [a.x, a.z] : null)(m.def.mounts.antena), lamp: m.def && m.def.mounts && m.def.mounts.zarometi ? [m.def.mounts.zarometi.x, m.def.mounts.zarometi.yc] : null, cap: m.def && m.def.mounts && m.def.mounts.zamasek || null, tail: (a => a ? [a.x, a.yc, a.zc] : null)(m.def && m.def.mounts && m.def.mounts.zadnje_luci), tow: (a => a ? [a.f, a.r] : null)(m.def && m.def.mounts && m.def.mounts.vlecne_kljuke) }; }, id);
   let M = await model(car); if (!M) throw new Error('no such vehicle: ' + car);
   const K = { len: 3.7, wid: 1.65, ht: 1.36 }, sc = (v) => [v[0] * M.len / K.len, v[1] * M.ht / K.ht, v[2] * M.wid / K.wid];   // (KOLIBRI's size: its cameras on another car)
   const cam = (el) => { const v = VIEWS[VIEW] || VIEWS[GHOST[el] || el] || VIEWS[REAR.includes(el) ? 'car34r' : 'car34f'], f = (v) => { const p = sc(v.p), t = sc(v.t);
       if (el === 'krilo' && Number.isFinite(M.roof)) { const h = Math.min(M.ht, 3.1); return { p: [M.roof + 6.4, h + 1.7, 4.7], t: [M.roof + 0.5, h + 0.05, 0], fov: 29 }; }   // (a lorry's deflector: on its cab's roof)
-      if (el === 'antena' && M.wing) { const [x, z] = M.wing, s = Math.sign(z) || 1, y = 0.62 * M.ht; return { p: [x + 2.1, y + 0.75, z + s * 2.3], t: [x - 0.08, y + 0.22, z], fov: 19 }; }   // (the aerial on a front wing, MEDVED's: aimed at its foot, from its own side)
+      if (el === 'antena' && M.wing) { const [x, z] = M.wing, s = Math.sign(z) || 1, y = 0.62 * M.ht; return { p: [x + 2.1, y + 0.75, z + s * 2.3], t: [x - 0.08, y + 0.5, z], fov: 29 }; }   // (the aerial on a front wing, MEDVED's: aimed at its foot, from its own side)
       if (el === 'zamasek' && M.cap) { const c = M.cap, s = Math.sign(c.z) || 1; return c.top ? { p: [c.x - 0.9, c.y + 1.1, c.z + 0.9], t: [c.x, c.y, c.z], fov: 15 } : { p: [c.x + 0.4, c.y + 0.21, c.z + s * 1.67], t: [c.x - 0.02, c.y, c.z], fov: 15 }; }   // (aimed at the car's own cap, from its side)
       if (el === 'relijske_luci' && M.ht > 2.4) return { p: [p[0] * 1.06, p[1], p[2] * 1.06], t: [t[0], t[1] * 0.78, 0], fov: 37 };   // (a lorry: down to its bumper)
       if (el === 'zarometi' && M.lamp) { const d = [M.lamp[0] - t[0], M.lamp[1] - t[1], 0]; return { p: p.map((q, i) => q + d[i]), t: t.map((q, i) => q + d[i]), fov: v.fov, brake: v.brake }; }   // (aimed at the car's lamps: their face's x, their height)
+      if (el === 'zadnje_luci' && M.tail) { const [x, y, z] = M.tail; if (M.ht > 2.4) return { p: [x - 3.1, y + 0.45, z + 1.5], t: [x, y, z - 0.06], fov: 15, brake: v.brake };   // (a lorry: at its own tail lamps, low on the frame)
+        const d = [x - t[0], y - t[1], z - t[2]]; return { p: p.map((q, i) => q + d[i]), t: t.map((q, i) => q + d[i]), fov: v.fov, brake: v.brake }; }
+      if (el === 'vlecne_kljuke' && M.tow) { const d = Math.sign(t[0]), a = M.tow[d > 0 ? 0 : 1], s = a && Math.sign(a[2]) || 1, k = M.ht > 2.4 ? 1.4 : 1; if (a) return { p: [a[0] + d * 1.5 * k, a[1] + 0.3 * k, a[2] + s * 1.15 * k], t: [a[0], a[1] - 0.02, a[2] - s * 0.05], fov: 20 }; }   // (at the car's own points, from their side)
       return { p, t, fov: v.fov, brake: v.brake }; };
     return Array.isArray(v) ? v.map(f) : [f(v)]; };
   const shot = (view, deli) => page.evaluate(({ car, color, cs, deli, ghost }) => {   // (a view of two cameras: two halves side by side)
