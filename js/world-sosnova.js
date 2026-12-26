@@ -782,12 +782,12 @@
   const soKerb = (T) => T._soKerb || (T._soKerb = [-1, 1].map(side => { const a = new Uint8Array(T.N); for (let i = 0; i < T.N; i++) if (T.curb[i] && (side * T.k[i] > 0 || Math.abs(T.k[i]) > 1 / 70)) a[i] = 1; return a; }));   // (where the builder draws a kerb: js/world-rbring.js)
   /* the strip: grains and dry blades over the asphalt's outer edge where no kerb closes it, trodden soil behind a kerb. Only a look: the asphalt keeps its width */
   function soEdge(soft, vergeAt, gapped) {
-    const T = API.T, N = T.N, P = API.NR, W = soWear(T), KB = soKerb(T);
+    const T = API.T, N = T.N, P = API.NR, W = soWear(T), KB = soKerb(T), KE = soKonec(T);
     for (const side of [-1, 1]) {
       const cu = (i) => KB[side > 0 ? 1 : 0][i], wr = W[side > 0 ? 1 : 0], E = soPesekRob(T, side); let pr = -1, pg = null;
       const row = (g, i) => { const w = T.w, k = cu(i), cw = k ? T.curbW : 0, x0 = T.px[i], z0 = T.pz[i], n = P.n3(x0 * 0.9 + 33, z0 * 0.9 + side * 40), a = clamp(0.62 + wr[i] * 0.35 + (n - 0.5) * 0.5, 0.25, 1);
         const e = w + cw, O = k ? [e - 0.3, e - 0.04, e + 0.1, e + 0.5 + wr[i] * 0.5, e + 1.15 + wr[i] * 1.0] : [w - 0.8 - wr[i] * 0.5, w - 0.24, w + 0.03, w + 0.36 + wr[i] * 0.45, w + 0.95 + wr[i] * 1.1], A = [0, 0.13 + wr[i] * 0.16 + (n - 0.5) * 0.12, 0.5 + a * 0.12, 0.55 + a * 0.4, 0], Q = [0, 0, k ? 0.3 : 0.55, 1, 1];
-        const pts = O.map((o, q) => [x0 + T.nx[i] * side * o, T.hy[i] + (q < 2 ? (k ? 0.1 : 0.036) : q === 2 ? (k ? 0.05 : 0.04) : vergeAt(i, side, o) + 0.03), z0 + T.nz[i] * side * o]), v = 0.92 + n * 0.16, col = O.map((o, q) => soTla(v, A[q], Q[q])), U = pts.map(soft.uv);
+        const pts = O.map((o, q) => [x0 + T.nx[i] * side * o, T.hy[i] + (q < 2 ? (k ? (KE[side > 0 ? 1 : 0][i] ? 0.048 : 0.1) : 0.036) : q === 2 ? (k ? 0.05 : 0.04) : vergeAt(i, side, o) + 0.03), z0 + T.nz[i] * side * o]), v = 0.92 + n * 0.16, col = O.map((o, q) => soTla(v, A[q], Q[q])), U = pts.map(soft.uv);
         return side > 0 ? g.row(pts, col, U) : g.row(pts.reverse(), col.reverse(), U.reverse()); };
       for (let i = 0; i <= N; i++) { const a = i % N, b = (i + 1) % N; if (E[a] || E[b] || gapped(a, side) || gapped(b, side) || cu(a) !== cu(b)) { pr = -1; continue; }
         const g = soft.get(T.px[a], T.pz[a], 'r'); if (pr < 0 || pg !== g) pr = row(g, a); if (i === N) break; const q = row(g, b); g.link(pr, q, 0, 4); pr = q; pg = g; }
@@ -802,12 +802,12 @@
     return out;
   }
   function soPesek(soft, vergeAt) {   // the sand lies there after the orthophoto; how it ends: washed and thrown out into the grass (assumed), not a line
-    const T = API.T, N = T.N, P = API.NR, KB = soKerb(T);
+    const T = API.T, N = T.N, P = API.NR, KB = soKerb(T), KE = soKonec(T);
     for (const side of [-1, 1]) {
       const E = soPesekRob(T, side); let pr = -1, pg = null;
       const row = (g, i) => { const e = E[i], x0 = T.px[i], z0 = T.pz[i], n = P.n3(x0 * 0.7 + 90, z0 * 0.7 + side * 20), f = P.n3(x0 * 0.23 + 40, z0 * 0.23), b = T.w + T.curbW, v = 0.94 + n * 0.14, m = Math.max(b + 0.12, e + 0.03), k = KB[side > 0 ? 1 : 0][i];
         const O = [b - 0.42 - f * 0.5, b - 0.05, b + 0.05, lerp(b, m, 0.35), lerp(b, m, 0.7), m, e + 0.35 + n * 0.6, e + 0.9 + f * 1.8], A = [0, 0.16 + n * 0.16, 0.96, 1, 1, 0.94, 0.5, 0], col = O.map((o, q) => soTla(v, A[q], o - T.w, 1));
-        const pts = O.map((o, q) => [x0 + T.nx[i] * side * o, T.hy[i] + (q < 2 ? (k ? 0.1 : 0.04) : Math.max(vergeAt(i, side, o) + 0.065, q < 6 ? 0.062 : -9)), z0 + T.nz[i] * side * o]), U = pts.map(soft.uv);   // (the shared sand lies level with the road: this lies on it, some of it thrown over the kerb)
+        const pts = O.map((o, q) => [x0 + T.nx[i] * side * o, T.hy[i] + (q < 2 ? (k ? (KE[side > 0 ? 1 : 0][i] ? 0.05 : 0.1) : 0.04) : Math.max(vergeAt(i, side, o) + 0.065, q < 6 ? 0.062 : -9)), z0 + T.nz[i] * side * o]), U = pts.map(soft.uv);   // (the shared sand lies level with the road: this lies on it, some of it thrown over the kerb)
         return side > 0 ? g.row(pts, col, U) : g.row(pts.reverse(), col.reverse(), U.reverse()); };
       for (let i = 0; i <= N; i++) { const a = i % N, b = (i + 1) % N; if (!E[a] || !E[b]) { pr = -1; continue; }
         const g = soft.get(T.px[a], T.pz[a], 'r'); if (pr < 0 || pg !== g) pr = row(g, a); if (i === N) break; const q = row(g, b); g.link(pr, q, 0, 7); pr = q; pg = g; }
@@ -818,10 +818,65 @@
     const T = API.T, s = i * T.ds; for (const v of T.def.verge || []) if (v[side > 0 ? 3 : 2] === 'asphalt' && s >= v[0] - 2 && s <= v[1] + 2) return true;
     if (!API.soAsfalt) return false; const o = T.w + (soKerb(T)[side > 0 ? 1 : 0][i] ? T.curbW : 0) + 0.7; return API.soAsfalt(T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o, 0.6);
   }
+  /* ---- kerbs and the painted lines: painted concrete in 1 m blocks (their place, width and height are Core's and the shared builder's). One sheet
+     1.5 m across and 8 m along: chipped paint, joints, cracks, grain; the rest by the place: each block's own tone, rubber on the road's side, soil and moss
+     on the outer lip. The wear is an assumption (docs/proge/sosnova.md) ---- */
+  function soRobnikTex() {
+    const S = API.LOD && !API.LOD.tier ? 1 : 2, W = 128 * S, H = 512 * S, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const c = cv.getContext('2d'), im = c.createImageData(W, H), D = im.data, r = rng(5150), n1 = soPn(16, 71), n2 = soPn(64, 72), n3 = soPn(200, 73), n4 = soPn(6, 74), q = 1.5 / 8;
+    const BET = [150, 146, 136], RD = [176, 44, 34], BE = [226, 222, 211];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const u = (x + 0.5) / W, v = 1 - (y + 0.5) / H, m = v * 8, k = Math.floor(m), f = m - k, a = u * q, A = n1(a, v), B = n2(a, v), G = n3(a, v), V = n4(a, v), e = Math.min(f, 1 - f), P = k % 2 ? RD : BE;   // (k odd: red, as on the shared sheet)
+      const rob = Math.max(0, 1 - u / 0.13) * 0.17 + Math.max(0, 1 - e / 0.07) * 0.16 + Math.max(0, (u - 0.86) / 0.14) * 0.1, w = sstep(0.6, 0.68, A * 0.34 + B * 0.42 + G * 0.24 + rob + (V - 0.5) * 0.24);
+      const pt = (0.84 + 0.2 * A + 0.1 * (G - 0.5)) * (1 - 0.16 * sstep(0.5, 0.8, B)), bt = 0.62 + 0.5 * G + 0.2 * (B - 0.5), fuga = 1 - 0.74 * (1 - sstep(0.008, 0.02, e + (B - 0.5) * 0.008)), z = (r() - 0.5) * 12, o = (y * W + x) * 4;
+      for (let t = 0; t < 3; t++) D[o + t] = clamp(lerp(P[t] * pt, BET[t] * bt, w) * fuga + z, 0, 255); D[o + 3] = 255;
+    }
+    c.putImageData(im, 0, 0);
+    c.lineCap = 'round';   // (cracks across a block, chipped along)
+    for (let k = 0; k < 15; k++) { let x = r() < 0.5 ? 0 : W * r() * 0.6, y = H * r(); c.strokeStyle = `rgba(38,34,30,${0.5 + r() * 0.4})`; c.lineWidth = (0.7 + r() * 0.9) * S / 2 + 0.3; c.beginPath(); c.moveTo(x, y); for (let j = 0, n = 5 + r() * 9; j < n; j++) { x += W * (0.05 + r() * 0.08); y += (r() - 0.5) * 9 * S; c.lineTo(x, y); } c.stroke(); }
+    const t = soTexOf(cv); t.repeat.set(1, 0.25); return t;   // (the builder's v: metres / 2)
+  }
+  // a kerb does not end square: its last row laid down to the road and the soil
+  const soKonec = (T) => T._soKonec || (T._soKonec = soKerb(T).map(K => K.map((v, i) => v && (!K[(i + 1) % T.N] || !K[(i + T.N - 1) % T.N]) ? 1 : 0)));
+  function soRobniki(root, S) {
+    const T = API.T, E = soKonec(T), lok = (m, key, frag) => { if (m.userData.so) return; m.userData.so = 1; m.onBeforeCompile = (sh) => soWorld(sh, frag); m.customProgramCacheKey = () => key; m.needsUpdate = true; };
+    const kd = [], K = root.children, OFF = [-0.02, 0.14, T.curbW - 0.12, T.curbW + 0.02], Y = [0.032, 0.036, 0.034, -0.03];
+    for (const h of [0, 1]) for (let i = 0; i < T.N; i++) if (E[h][i]) kd.push([i, h ? 1 : -1]);
+    let crte = null;
+    for (let q = 0; q < K.length; q++) { const o = K[q], m = o.material; if (!o.isMesh || !m) continue;
+      if (m === S.out.asphaltMat && !crte) { const n = K[q + 1]; if (n && n.isMesh && n.material && !n.material.map && n.material.vertexColors) crte = n.material; }
+      if (!m.map || !m.map.userData || !m.map.userData.soRobnik) continue;
+      lok(m, 'soRobnik', `{
+        float soL = vUv.y * 8.0, soK = floor(soL), soU = vUv.x;
+        vec4 nA = texture2D(uSoN, vSoW * 0.031), nB = texture2D(uSoN, vSoW * 0.21 + nA.rg * 0.15), nC = texture2D(uSoN, vSoW * 1.07), zz = texture2D(uSoZ, vSoW * 0.476);
+        float h1 = fract(sin(soK * 12.9898) * 4375.85), h2 = fract(sin(soK * 78.233) * 1254.31), nS = texture2D(uSoN, vec2(soU * 0.42 + nA.b * 0.2, vUv.y * 0.31)).r, nT = texture2D(uSoN, vec2(soU * 1.3, vUv.y * 0.73)).g;
+        vec3 c = diffuseColor.rgb * (0.8 + 0.26 * h1);
+        c = mix(c, vec3(dot(c, vec3(0.3, 0.55, 0.15))) * vec3(1.1, 1.0, 0.92), 0.08 + 0.4 * h2 * nA.r);   // (faded, one block more than the next)
+        c *= mix(vec3(1.0), vec3(0.72, 0.68, 0.6), smoothstep(0.45, 0.8, nB.b * 0.7 + nC.g * 0.3) * 0.75);   // (dirt)
+        c = mix(c, vec3(0.105, 0.1, 0.098), 0.82 * smoothstep(0.95, 0.12, soU) * smoothstep(0.4, 0.66, nS * 0.56 + nT * 0.26 + (nA.g - 0.5) * 0.7 + 0.08));   // (rubber: along the road)
+        c = mix(c, vec3(0.16, 0.145, 0.125), 0.7 * smoothstep(0.075, 0.0, soU));
+        float ze = smoothstep(0.66, 0.98, soU + (nB.r - 0.5) * 0.7 + (nC.r - 0.5) * 0.22);
+        c = mix(c, zz.rgb * vec3(0.98, 0.86, 0.66), ze * 0.86);
+        c = mix(c, vec3(0.2, 0.24, 0.1) * (0.7 + 0.6 * nC.b), smoothstep(0.62, 0.8, nB.g + (soU - 0.8) * 0.5) * smoothstep(0.35, 0.8, soU) * 0.62);
+        diffuseColor.rgb = c;
+      }`);
+      const p = o.geometry.attributes.position, A = p.array; let ch = false;
+      for (const [i, sd] of kd) { const x0 = T.px[i], z0 = T.pz[i]; for (let v = 0; v < p.count; v++) { const dx = A[v * 3] - x0, dz = A[v * 3 + 2] - z0; if (Math.abs(dx) > 10 || Math.abs(dz) > 10) continue;
+        const d = (dx * T.nx[i] + dz * T.nz[i]) * sd - T.w; if (Math.abs(dx * T.tx[i] + dz * T.tz[i]) > 0.06 || d < -0.1 || d > T.curbW + 0.1) continue;
+        let b = 0; for (let j = 1; j < 4; j++) if (Math.abs(d - OFF[j]) < Math.abs(d - OFF[b])) b = j; A[v * 3 + 1] = T.hy[i] + Y[b]; ch = true; } }
+      if (ch) p.needsUpdate = true;
+    }
+    // the white lines: worn through to the asphalt, soiled
+    if (crte) lok(crte, 'soCrte', `{
+      vec4 nA = texture2D(uSoN, vSoW * 0.027), nB = texture2D(uSoN, vSoW * 0.31 + nA.rg * 0.2), nC = texture2D(uSoN, vSoW * 1.9);
+      float w = smoothstep(0.47, 0.62, nA.r * 0.3 + nB.g * 0.36 + nC.b * 0.34 + 0.02) * 0.8;
+      diffuseColor.rgb = mix(diffuseColor.rgb * vec3(0.92, 0.9, 0.85) * (0.78 + 0.3 * nB.b), vec3(0.4, 0.39, 0.375) * (0.74 + 0.5 * nC.r), w);
+    }`);
+  }
   API.soObris = (P) => { if (soSoil && API.T === soSoil.T) soSoil.soft.obris(P); };   // (asked by js/world-sosnova-stavbe.js while the scenery is built)
   function soAfter({ root, gMat }) {   // (after the terrain, the verges and every roadside layer)
     const B = API.chaseBt; if (B) for (const k of ['mehka', 'snop', 'bush']) if (B[k] && B[k].so) B[k] = null; const S = soSoil, Gz = soGozd; soSoil = soGozd = null; if (!S) return;
-    ownRnd(() => { soGozdFill(); if (Gz && Gz.T === API.T) soDrevesa(root, S, Gz.D); S.soft.done(root, gMat); const g = soTravaTex(); S.out.ownTex.push(g); soRob(S.tr, S.o); S.tr.done(root, g); soSopi(root, S, gMat, g); if (API.soOgraje) API.soOgraje({ root, out: S.out, vergeAt: S.o.vergeAt }); });
+    ownRnd(() => { soGozdFill(); if (Gz && Gz.T === API.T) soDrevesa(root, S, Gz.D); S.soft.done(root, gMat); const g = soTravaTex(); S.out.ownTex.push(g); soRob(S.tr, S.o); S.tr.done(root, g); soSopi(root, S, gMat, g); soRobniki(root, S); if (API.soOgraje) API.soOgraje({ root, out: S.out, vergeAt: S.o.vergeAt }); });
   }
 
   // LK.extra: the streams, the power lines, the buildings round the paddock and by the circuit (OSM outlines as boxes: plaster
@@ -856,7 +911,7 @@
   }
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
-    sosnova: { ban: SO_BAN, at: SO_AT, nums: 0, shirts: SO_SHIRTS, smoke: false, camps: 0, seC: [1.08, 1.04, 0.88], gravel: true, gravelClip: true, noVid: true, mow: 0.001, vg: [0.93, 0.98, 0.82], ground: soGround, verge: soVerge, after: soAfter,   // (mow: no stripes; 0 would mean the builder's own)
+    sosnova: { ban: SO_BAN, at: SO_AT, nums: 0, shirts: SO_SHIRTS, smoke: false, camps: 0, seC: [1.08, 1.04, 0.88], gravel: true, gravelClip: true, noVid: true, mow: 0.001, vg: [0.93, 0.98, 0.82], ground: soGround, verge: soVerge, after: soAfter, curbTex: () => { let t = null; ownRnd(() => { t = soRobnikTex(); t.userData = { soRobnik: 1 }; }); return t; },   // (mow: no stripes; 0 would mean the builder's own)
       woods: SO_WOODS, extra: soExtra, pad: soPad, fl: { cz: CZ }, ck: 2, air: false, tableEnkrat: true,   // (ck: chunks twice as big: from most places much of the short circuit is in view; tableEnkrat: one set of braking boards a corner, none across another: its eleven slow corners stand closer than 300 m)
       flags: { stand: [{ cz: 0.7, tm: 0.2, rb: 0.1 }, { cz: 0.6, tm: 0.25, rb: 0.15 }], ga: { cz: 0.65, tm: 0.25, rb: 0.1 }, camp: { cz: 0.8, tm: 0.2 }, pole: 'cz', podium: 'cz' },
       vid: [], poles: [-100, 60, -1], runoff: ['SOSNOVÁ', 'ČESKÁ LÍPA', 'ČESKO'], straight: [-90, 50, 1],
