@@ -70,7 +70,7 @@ Podatke proge pripravi `tools/proga-podatki.py` (nastavitve v `tools/ngorongoro/
 - **Tla, skale in venec zidu** (25. 12. 2026, veja `proge/ngorongoro-videz2-2512`; samo videz, samo `js/world-ngorongoro.js`; potek, širine, fizika, lega zidu in gostota grmovja nespremenjeni):
   - *Tla pod grmovjem*: namesto gole sive površine slamnata trava, zeleno podrastje in odprta rdeče-rjava vulkanska prst ([raziskava](ngorongoro-raziskava.md): IUGS Geoheritage, GEO ExPro); razmerja barv trave in podrastja po Sentinel-2 za sušno dobo (`js/world-realizem5.js`). Šopi suhe trave v grmišču segajo na naklon do 1,5 (prej 1,1). Razpored krp in gostota trave sta **ocena**.
   - *Skale*: namesto oglatih kosov zaobljeni bloki s porezanimi ploskvami (`ngStone`), sivo-rjavi kot bazaltne in trahitne lave stene; mesta in velikosti skal so ostali. Natančna oblika je **ocena**.
-  - *Venec suhozida*: v ovinkih nič več belih kamnov, ves venec je iz kamna zidu; za belo barvo ni najdenega vira. Bela različica je vprašanje A/B za uporabnika.
+  - *Venec suhozida*: v ovinkih nič več belih kamnov, ves venec je iz kamna zidu; za belo barvo ni najdenega vira. Bela različica je vprašanje A/B za uporabnika. (Odločeno: beli kamni, spodaj.)
   - *Listje grmov*: drobnejše in manj rumeno-zeleno. *Strma stena*: mehkejše senčenje dlje od ceste, brez ostrih gub v vsaki celici terena.
   - *Risanje* (telefon, `perf.test.mjs`): 129 klicev na sličico (največ 146), 435 tisoč oglišč (največ 496 tisoč); meja proge 157 klicev in 515 tisoč.
   - Golden: po združitvi je treba osvežiti posnetke proge `ngorongoro` (samo `golden.yml`, Združevanje).
@@ -80,4 +80,11 @@ Podatke proge pripravi `tools/proga-podatki.py` (nastavitve v `tools/ngorongoro/
   - *Daljni teren*: bled štirikotnik z ostrim robom desno nad serpentino (300 m) je bila luknja v mreži daljnega terena, katere oglišča niso bila v polni meglici. Zdaj so (`hole` v `ngFar`); to odpravi »rahel obris ene celice« iz prejšnjih krogov.
   - *Ostane*: OpenStreetMap ima za tlak `smoothness=bad`, za velikost neravnin pa ni vira, zato tlak ni spremenjen.
   - *Risanje* (telefon, `perf.test.mjs`): povprečje 129 klicev (največ 146) in 435 tisoč oglišč (največ 496), enako kot prejšnji krog.
+  - Golden: po združitvi je treba osvežiti posnetke proge `ngorongoro` (samo `golden.yml`, Združevanje).
+- **Izbire uporabnika: makadam A, venec B, grmi B** (25. 12. 2026, veja `proge/ngorongoro-videz4-2512`; samo videz, samo `js/world-ngorongoro.js`; potek, širine, fizika in lega zidu nespremenjeni):
+  - *Makadam (A)*: ostane izmerjena barva Sentinel-2 iz prejšnjega kroga, brez temnejšega dela pred startom; v kodi ni spremembe.
+  - *Venec zidu (B)*: v ovinkih je spet vsak drugi 2 m dolg kos venca bel. Za belo barvo ni najdenega vira, je **izbira uporabnika**.
+  - *Grmi (B)*: v grmišču (ESA WorldCover 2021) druga setev istih grmov (`NG_BUSH`): 7.461 → 20.251 grmov na telefonu, **2,7-krat gosteje**, kolikor gre pod mejo proge. Meja naklona 3,4 je ista, druge rastline ostanejo na svojih mestih. Velikosti in razpored so **ocena**.
+  - *Lahka oblika grma*: velja že od 16 m od osi (prej 26 m), dodatni grmi od 10 m. Namesto gladkega telesa ima sedem prekrivajočih se šopov listja (42 oglišč, prej 54). Lahka oblika ne meče sence, zato so sence grmov na steni samo še do 16 m od osi (prej do 26 m).
+  - *Risanje* (telefon, `perf.test.mjs`): 129 klicev na sličico (največ 147), 446 tisoč oglišč (največ 510 tisoč); prej 129 (146) in 435 (496) tisoč; meja proge 157 klicev in 515 tisoč, ni dvignjena.
   - Golden: po združitvi je treba osvežiti posnetke proge `ngorongoro` (samo `golden.yml`, Združevanje).

@@ -346,6 +346,8 @@
       x.restore(); }
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return (ngLeafT = t);
   }
+  const NG_NEAR = 16;   // (the shrubs' full shape this near the road, m; past it the light one, a fifth of its vertices)
+  const NG_BUSH = 0.95;   // (the second sowing of the bush: its spacing over the first's, 4 m; as close as the phone's budget lets it, tests/browser/perf.test.mjs)
   function ngTreeGeo(kind) {   // unit plants (height 1; the instances scale and tint them): 0 a tree of the rim's forest (round dark crowns on a short trunk), 1 an
     // umbrella acacia (a wide flat crown on a leaning trunk), 2 a candelabra euphorbia (a thick stem branching into upright dull-green candles), 3 a
     // shrub (an olive mound), 4 a tuft of grass (blades with straw tips)
@@ -357,11 +359,12 @@
     // a leafy clump: a round body with the leaves' picture on it (ngLeafTex) and n sprays of leaves standing out of it, lit as one crown (darker
     // below, paler on top), so the plant's outline is ragged; UV: the picture's coordinates, the rest of the plant on its white corner
     const UV = [], white = () => { while (UV.length / 2 < g.P.length / 3) UV.push(0.75, 0.25); };
-    const clump = (cx, cy, cz, r, sy, col, n) => { white(); const O = [cx, cy, cz], V = [[1, 0, 0], [0, 1, 0], [-1, 0, 0], [0, -1, 0]].map((_, k) => { const a = k * TAU / 4 + R(), q = r * (0.72 + R() * 0.16); return [cx + Math.cos(a) * q, cy + (R() - 0.5) * r * 0.2, cz + Math.sin(a) * q]; }), top = [cx, cy + r * sy * 0.8, cz], bot = [cx, cy - r * sy * 0.8, cz];
-      for (let k = 0; k < 4; k++) for (const e of [top, bot]) { const A = V[k], B = V[(k + 1) % 4], nz = (p) => [(p[0] - cx) / r, (p[1] - cy) / r + 0.2, (p[2] - cz) / r], sh = (p) => { const v = 0.86 + 0.18 * (p[1] - cy) / (r * sy); return col.map(c => c * v); }; g.triON(A, B, e, nz(A), nz(B), nz(e), O, sh(A), sh(B), sh(e)); }
+    // (loose: only the sprays, larger and closer together, for the light shapes)
+    const clump = (cx, cy, cz, r, sy, col, n, loose) => { white(); const O = [cx, cy, cz], V = [[1, 0, 0], [0, 1, 0], [-1, 0, 0], [0, -1, 0]].map((_, k) => { const a = k * TAU / 4 + R(), q = r * (0.72 + R() * 0.16); return [cx + Math.cos(a) * q, cy + (R() - 0.5) * r * 0.2, cz + Math.sin(a) * q]; }), top = [cx, cy + r * sy * 0.8, cz], bot = [cx, cy - r * sy * 0.8, cz];
+      if (!loose) for (let k = 0; k < 4; k++) for (const e of [top, bot]) { const A = V[k], B = V[(k + 1) % 4], nz = (p) => [(p[0] - cx) / r, (p[1] - cy) / r + 0.2, (p[2] - cz) / r], sh = (p) => { const v = 0.86 + 0.18 * (p[1] - cy) / (r * sy); return col.map(c => c * v); }; g.triON(A, B, e, nz(A), nz(B), nz(e), O, sh(A), sh(B), sh(e)); }
       while (UV.length / 2 < g.P.length / 3) { const a = R() * TAU, u = 0.25 + (R() - 0.5) * 0.18, v = 0.25 + (R() - 0.5) * 0.18; for (let q = 0; q < 3; q++) UV.push(u + Math.cos(a + q * TAU / 3) * 0.14, v + Math.sin(a + q * TAU / 3) * 0.14); }
-      for (let k = 0; k < n; k++) { const y = 0.96 - (k + 0.5) / n * 1.4, q = Math.sqrt(Math.max(0, 1 - y * y)), a = k * 2.39996 + R() * 0.6, d = [Math.cos(a) * q, y, Math.sin(a) * q], c = [cx + d[0] * r * 0.84, cy + y * r * sy * 0.84, cz + d[2] * r * 0.84];
-        const t = [-Math.sin(a), 0, Math.cos(a)], u = [-Math.cos(a) * y, q, -Math.sin(a) * y], w = R() * TAU, L = r * (0.74 + R() * 0.24), tilt = r * (R() - 0.5) * 0.9, lc = (e) => { const v = 0.92 + 0.26 * ((y + e * 0.4) * 0.5 + 0.5); return [col[0] * v, col[1] * v, col[2] * v]; };
+      for (let k = 0; k < n; k++) { const y = 0.96 - (k + 0.5) / n * (loose ? 1.1 : 1.4), s = loose ? 0.62 : 0.84, q = Math.sqrt(Math.max(0, 1 - y * y)), a = k * 2.39996 + R() * 0.6, d = [Math.cos(a) * q, y, Math.sin(a) * q], c = [cx + d[0] * r * s, cy + y * r * sy * s, cz + d[2] * r * s];
+        const t = [-Math.sin(a), 0, Math.cos(a)], u = [-Math.cos(a) * y, q, -Math.sin(a) * y], w = R() * TAU, L = r * (loose ? 0.98 + R() * 0.2 : 0.74 + R() * 0.24), tilt = r * (R() - 0.5) * 0.9, lc = (e) => { const v = 0.92 + 0.26 * ((y + e * 0.4) * 0.5 + 0.5); return [col[0] * v, col[1] * v, col[2] * v]; };
         const pt = (b, o) => { const x = Math.cos(w + b) * L, z = Math.sin(w + b) * L; return [c[0] + t[0] * x + u[0] * z + d[0] * o, c[1] + (t[1] * x + u[1] * z) * sy + d[1] * o * sy, c[2] + t[2] * x + u[2] * z + d[2] * o]; };
         const nn = [d[0] * 0.85, d[1] * 0.85 + 0.25, d[2] * 0.85], A = pt(0, tilt), B = pt(TAU / 4, tilt), C = pt(TAU / 2, -tilt), D = pt(TAU * 0.75, -tilt), inn = [cx, cy, cz], cA = lc(R() - 0.5), cC = lc(R() - 0.5), u0 = R() < 0.5 ? 0 : 0.5, n0 = g.P.length;
         g.triON(A, B, C, nn, nn, nn, inn, cA, cA, cC); g.triON(A, C, D, nn, nn, nn, inn, cA, cC, cC);
@@ -388,8 +391,8 @@
     } else if (kind === 6) {   // (the forest tree away from the road, with fewer clumps and sprays)
       API.ROCK_SMOOTH = true; cyl(g, 0, -0.02, 0, 0.04, 0.4, 3, [0.36, 0.31, 0.26], null, 0.03);
       clump(0.05, 0.6, 0.03, 0.38, 0.85, [0.34, 0.45, 0.24], 9); clump(-0.17, 0.52, -0.1, 0.28, 0.85, [0.3, 0.41, 0.22], 5); clump(0.08, 0.8, 0.02, 0.22, 0.75, [0.38, 0.48, 0.27], 3);
-    } else if (kind === 5) {   // (the same shrub away from the road, with fewer sprays)
-      API.ROCK_SMOOTH = true; clump(0, 0.4, 0, 0.6, 0.84, [0.45, 0.475, 0.31], 5);
+    } else if (kind === 5) {   // (the same shrub away from the road, seven larger sprays overlapping, without the round body inside)
+      API.ROCK_SMOOTH = true; clump(0, 0.4, 0, 0.6, 0.84, [0.45, 0.475, 0.31], 7, true);
     } else {
       const gc = [[0.52, 0.52, 0.28], [0.6, 0.57, 0.32]], gt = [0.76, 0.68, 0.44];
       for (let k = 0; k < 7; k++) { const a = k / 7 * TAU + R() * 0.5; frond(0, 0, 0, a, 0.28 + R() * 0.12, 0.62, -0.3, 0.035, gc[k % 2], gt); }
@@ -1084,12 +1087,12 @@
        (knockable where it fits: ngProps); chevrons on the outside of the hairpin; the boards ---- */
     let nRail = 0;
     {
-      const mkPosts = [], need = [new Uint8Array(N), new Uint8Array(N)];
-      for (const c of T.corners) if (c.sev >= 2) { const sd = -c.dir > 0 ? 1 : 0; for (let k = Math.max(0, c.i0 - 8); k <= Math.min(N - 1, c.i1 + 8); k++) need[sd][k] = 1; }
+      const mkPosts = [], need = [new Uint8Array(N), new Uint8Array(N)], hp = new Uint8Array(N);
+      for (const c of T.corners) if (c.sev >= 2) { const sd = -c.dir > 0 ? 1 : 0; for (let k = Math.max(0, c.i0 - 8); k <= Math.min(N - 1, c.i1 + 8); k++) { need[sd][k] = 1; hp[k] = 1; } }
       for (let i = 0; i < N; i += 2) for (const side of [-1, 1]) { const bar = side > 0 ? T.br[i] : T.bl[i];
         for (const d of [4, 8, 13, 19, 26]) { const o = side * (bar + d);
           if (API.caGroundRail(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
-      const iS0 = T.idx(sStart + 30), iS1 = T.idx(sFin - 30), stone = [0.44, 0.4, 0.35], back = [0.36, 0.33, 0.3];
+      const iS0 = T.idx(sStart + 30), iS1 = T.idx(sFin - 30), white = [0.9, 0.89, 0.85], stone = [0.44, 0.4, 0.35], back = [0.36, 0.33, 0.3];
       for (const side of [-1, 1]) {
         const si = side > 0 ? 1 : 0, nd = need[si], bar = side > 0 ? T.br : T.bl;
         for (let i = 0; i < N; i++) if (i < iS0 || i > iS1) nd[i] = 0;
@@ -1101,12 +1104,12 @@
         for (let i = 0; i < N - 1; i++) {
           if (nd[i] && nd[i + 1]) {
             const g = scen.get(T.px[i], T.pz[i]), blk = Math.floor(i * T.ds / 2), q = 0.9 + 0.16 * rpHash(blk, 83 + si), fc = [stone[0] * q, stone[1] * q, stone[2] * q];
-            const tc = [stone[0] * q * 1.15, stone[1] * q * 1.15, stone[2] * q * 1.15];
+            const tc = hp[i] && blk % 2 ? white : [stone[0] * q * 1.15, stone[1] * q * 1.15, stone[2] * q * 1.15];   // (in the bends every other stretch of the coping painted white: the user's choice, no source for it)
             const a = Q(i, -0.6), b = Q(i + 1, -0.6), c = Q(i + 1, 0.55), d = Q(i, 0.55);
             const a2 = Q(i, -0.6, 0.5), b2 = Q(i + 1, -0.6, 0.5), c2 = Q(i + 1, 0.55, 0.5), d2 = Q(i, 0.55, 0.5), inn = Q(i, 0.2, 0.25);
             // the face in two courses of rough stones, each its own shade, a joint's shadow under the coping (the top as before)
             const m0 = Q(i, 0.14), m1 = Q(i + 1, 0.14), e0 = Q(i, 0.44), e1 = Q(i + 1, 0.44), sh = (k) => { const h = 0.8 + 0.42 * rpHash(i * 3 + k, 89 + si), w = (rpHash(i * 3 + k, 97) - 0.5) * 0.05; return [stone[0] * h + w, stone[1] * h, stone[2] * h - w]; };
-            g.quadO(a, b, m1, m0, sh(0), inn); g.quadO(m0, m1, e1, e0, sh(1), inn); g.quadO(e0, e1, c, d, [fc[0] * 0.78, fc[1] * 0.78, fc[2] * 0.78], inn);
+            g.quadO(a, b, m1, m0, sh(0), inn); g.quadO(m0, m1, e1, e0, sh(1), inn); g.quadO(e0, e1, c, d, tc === white ? white : [fc[0] * 0.78, fc[1] * 0.78, fc[2] * 0.78], inn);
             g.quadO(a2, b2, c2, d2, back, inn); g.quadO(d, c, c2, d2, tc, inn);
             if (!nd[i - 1]) g.quadO(a, a2, d2, d, fc, Q(i + 1, 0, 0.25)); if (!nd[i + 2]) g.quadO(b, b2, c2, c, fc, inn);   // (the wall's ends closed)
           } else if (!nd[i] && i % 25 === 0 && i > 2 && i < iE - 2) { const o1 = side * (bar[i] + 0.42), o2 = side * (w + 1.4);   // (none on a side road)
@@ -1150,7 +1153,7 @@
        by the streams; none on the bare rock ---- */
     const leafT = ngLeafTex(), tMatT = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, map: leafT, alphaTest: 0.42 }), cut), leafD = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafT, alphaTest: 0.42 });   // (leafD: the leaves' own shadows)
     const tk = [0, 1, 2, 3, 4, 5, 6].map(k => new IChunks(ngTreeGeo(k), tMatT, 96));
-    let nTrees = 0, nShrubs = 0, nRim = 0;
+    let nTrees = 0, nShrubs = 0, nRim = 0, nBush = 0;
     {
       const G = P.G, Lt = VRC * VRT, maxT = Math.round(50000 * dens), RT = rng(4841), SP = 4 / Math.sqrt(dens), base = P.D.base;
       grid: for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
@@ -1180,10 +1183,27 @@
           else if (sp === 1) { hgt = 5 + r4 * 4; wid = hgt * 1.35; col = [0.94 + r2 * 0.12, 1, 0.94]; }
           else if (sp === 2) { hgt = 3.5 + r4 * 3.5; wid = hgt * 0.95; col = [0.95 + r2 * 0.1, 1, 0.95]; nShrubs++; }
           else if (sp === 3) { const big = c === 2 && r1 < 0.12 ? 1.5 : 1, dry = sstep(0.62, 0.95, r4); hgt = (0.9 + r4 * 1.4) * big; wid = (1.5 + r2 * 1.8) * big * (far ? 1.3 : 1);   // (most dull olive, one in a few half bare and brown at the end of the dry season; a tall thicket here and there)
-            col = [0.9 + r2 * 0.14 + dry * 0.1, 0.97 + r4 * 0.06 - dry * 0.1, 0.95 + dry * 0.1]; nShrubs++; }
+            col = [0.9 + r2 * 0.14 + dry * 0.1, 0.97 + r4 * 0.06 - dry * 0.1, 0.95 + dry * 0.1]; nShrubs++; if (c === 2) nBush++; }
           else { hgt = 0.35 + r4 * 0.4; wid = 0.6 + r2 * 0.5; col = [0.92 + r3 * 0.18, 0.95 + r4 * 0.1, 0.9]; nShrubs++; }
-          tk[sp === 3 && hd > 26 ? 5 : sp === 0 && hd > 26 ? 6 : sp].add(x, y - 0.1, z, r1 * 70, wid, hgt, col);
+          tk[sp === 3 && hd > NG_NEAR ? 5 : sp === 0 && hd > 26 ? 6 : sp].add(x, y - 0.1, z, r1 * 70, wid, hgt, col);
           if (++nTrees >= maxT) break grid;
+        }
+      }
+      // the bush closed up (the land cover has the wall as bush nearly everywhere): more of the same shrubs in the shrubland only, sown by
+      // themselves so that every other plant stays where it was; past 10 m the light shape in the chunks already there (no more draw calls)
+      const RB2 = rng(4843), S2 = SP * NG_BUSH;
+      for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
+        if (!G.on[tj * G.ntx + ti]) continue;
+        const xa = G.x0 + ti * Lt, za = G.z0 + tj * Lt;
+        for (let zz = za; zz < za + Lt - 0.01; zz += S2) for (let xx = xa; xx < xa + Lt - 0.01; xx += S2) {
+          const x = xx + (RB2() - 0.5) * S2 * 0.9, z = zz + (RB2() - 0.5) * S2 * 0.9, r2 = RB2(), r3 = RB2(), r4 = RB2();
+          if (vrLC(x, z) !== 2) continue; const hd = vrDist(x, z), far = hd > 55; if (hd > LOD.radius(240)) continue;
+          if (hd > 26 && r3 > (far ? 0.7 : 1) * (LOD.tier > 0 ? 1 : 0.68)) continue;
+          const sl = caSlope(x, z); if (sl > 3.4 || (sl > 2.85 && r2 < (sl - 2.85) / 0.55)) continue;
+          const nn = vrNear(x, z); if (nn.i >= 0 && nn.dd < 3.2) continue; if (excluded(x, z) || segD(PA, x, z) < 1.2) continue;
+          const dry = sstep(0.62, 0.95, r4), hgt = 0.8 + r4 * 1.2;
+          tk[hd > 10 ? 5 : 3].add(x, caGround(x, z) - 0.1, z, r3 * 70, (1.5 + r2 * 1.7) * (far ? 1.3 : 1), hgt, [0.9 + r2 * 0.14 + dry * 0.1, 0.97 + r4 * 0.06 - dry * 0.1, 0.95 + dry * 0.1]);
+          nTrees++; nShrubs++; nBush++;
         }
       }
       for (const [x, z] of def.trees || []) { if (excluded(x, z) || vrNear(x, z).dd < 3) continue; tk[1].add(x, caGround(x, z) - 0.1, z, 1.3, 9, 7, [1, 1, 0.95]); nTrees++; }   // (the map's lone tree: an old acacia)
@@ -1255,7 +1275,7 @@
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: ngAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: ngAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
-    out.stats = { trees: nTrees, shrubs: nShrubs, rimTrees: nRim, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), lay: !!lay, far: !!FAR,
+    out.stats = { trees: nTrees, shrubs: nShrubs, bush: nBush, rimTrees: nRim, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), lay: !!lay, far: !!FAR,
       dan, herds: FAR ? FAR.herds : 0, specks: FAR ? FAR.specks : 0, animals: life.animals, groups: life.groups, species: life.species, crossers: life.crossers };   // (read by the tests)
     out.life = life.L;   // (the animals' state: the tests drive it)
     return out;
