@@ -98,7 +98,8 @@
      foot; where the bank is gentle the steppe's grass and bare grit in patches, the fescue's tufts, the caragana's and juniper's low bushes. */
   const KT_PROF = (T, gT) => (i, sd) => {   // (js/world-katu.js vProf, without its side roads' mouths: ex is the ground as the strips draw it)
     const w = T.wAt ? T.wAt(i) : T.w, bar = sd > 0 ? T.br[i] : T.bl[i], y = T.hy[i], ex = (o) => gT(T.px[i] + T.nx[i] * sd * o, T.pz[i] + T.nz[i] * sd * o) - y, L = Math.max(w + 1.2, bar - 0.7);
-    return [[w + 0.6, -0.03], [L, clamp(ex(L) + 0.05, -0.12, 0.3)], [bar + 0.45, clamp(ex(bar + 0.45) - 0.25, -1, -0.42)], [bar + 1.15, clamp(ex(bar + 1.15) + 0.03, -1.3, 0.8)]]; };
+    const p = [[w + 0.6, -0.03], [L, clamp(ex(L) + 0.05, -0.12, 0.3)], [bar + 0.45, clamp(ex(bar + 0.45) - 0.25, -1, -0.42)], [bar + 1.15, clamp(ex(bar + 1.15) + 0.03, -1.3, 0.8)], [bar + 1.9, ex(bar + 1.9) + 0.03]];
+    return API.sledProf(T, i, sd, p).slice(0, 4); };   // (js/world-sled.js: filled as the builder's own)
   const KTV = (lc) => ({ step: 3.2, share: 0.6, foot: 0.08,
     e0: () => 0, e1: (i, bar) => bar - 0.35,
     patch: (R, i, x, z) => { const r = R(), wood = lc && lc(x, z) === 1;

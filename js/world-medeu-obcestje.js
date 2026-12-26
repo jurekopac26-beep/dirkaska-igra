@@ -276,7 +276,8 @@
   // to 0.2 m; the rim is taken from the builder's own profile: js/world-prelaz.js, vProf)
   function floorAt(d, i) { const y = PF({ d, i, s: -1 }, true), sd = d >= 0 ? 1 : -1, o = Math.abs(d) - bar(i, sd); if (!(o > 0.45 && o < 1.9)) return y;
     const g = (q) => { const c = sd * (bar(i, sd) + q); return caGround(T.px[i] + T.nx[i] * c, T.pz[i] + T.nz[i] * c) - T.hy[i]; }, g0 = g(0.45); if (g0 < -2.6) return y;   // (a retaining wall there, no ditch)
-    const f = Math.min(-0.42, g0 - 0.25), rim = Math.max(-0.3, g(1.15) + 0.05), e = g(1.9) + 0.03; return Math.max(y, o < 1.15 ? f + (rim - f) * (o - 0.45) / 0.7 : rim + (e - rim) * (o - 1.15) / 0.75); }
+    const e = g(1.9) + 0.03, b = bar(i, sd), pr = API.sledProf(T, i, sd, [[0, 0], [b - 0.7, -0.12], [b + 0.45, Math.min(-0.42, g0 - 0.25)], [b + 1.15, Math.max(-0.3, g(1.15) + 0.05)], [b + 1.9, e]]), f = pr[2][1], rim = pr[3][1];   // (js/world-sled.js: no ditch where no barrier stands)
+    return Math.max(y, o < 1.15 ? f + (rim - f) * (o - 0.45) / 0.7 : rim + (e - rim) * (o - 1.15) / 0.75); }
   function verge(lat, s) { if (!PF) return 0; const f0 = s / T.ds, i = Math.max(0, Math.min(T.N - 2, Math.floor(f0))), f = f0 - i;
     const sd = lat >= 0 ? 1 : -1, b0 = bar(i, sd), b1 = bar(i + 1, sd), b = b0 + (b1 - b0) * f, k = Math.max(0, Math.min(1, (Math.abs(lat) - (b - 2)) / 1.3)) * sd;
     return floorAt(lat + (b0 - b) * k, i) * (1 - f) + floorAt(lat + (b1 - b) * k, i + 1) * f; }
