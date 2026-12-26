@@ -357,11 +357,11 @@
   "jsMs": 1.5
  },
  "isuna": {
-  "calls": 132,
-  "maxCalls": 142,
-  "kverts": 271,
-  "maxKverts": 363,
-  "jsMs": 1.9
+  "calls": 107,
+  "maxCalls": 116,
+  "kverts": 279,
+  "maxKverts": 394,
+  "jsMs": 2.09
  },
  "hiva": {
   "calls": 157,
