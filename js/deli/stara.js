@@ -81,4 +81,18 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
     filter_zraka: { x: -0.75, y: 0.8, z: 0 }, akumulator: { x: -0.9, y: 0.2, z: 0.2 }, turbo: { x: -1.6, y: 0.35, z: 0 }, cip: { x: -0.5, y: 0.3, z: 0.25 },
     vzmeti: { in: 0.2, top: 0.5, seat: 0.3 }, amortizerji: { in: 0.2, top: 0.5 }, stabilizatorji: { in: 0.2, floor: 0.12 },
   } });
+
+  // TITAN and its sister CISTERNA (a lorry's cab: no bonnet, its stacks behind the cab): the places of a lorry's own aero kit, front flap and
+  // stacks (aeroTruck, haubaHatch: js/deli/spredaj.js; auspuhStacks: js/deli/zadaj.js), given here, not in the cars' files; a place of the car's
+  // own wins (getters: read once every car is loaded)
+  const LORRY = {
+    aero: { truck: { lip: [2.75, 0.33, 1.15], face: 2.95, side: 1.24, skirt: [-0.36, 2.12, 0.38, 1.12, 1.2, 0.05] }, partF: 'bumperF', parts: ['skirtL', 'skirtR'] },
+    hauba: { hatch: { x: 2.803, y: [1.895, 1.962], low: [1.175, 1.262], w: 0.9 }, part: 'grille' },
+    auspuh: { stacks: { x: 0.5, zs: 0.98, r: 0.075, top: 3.0 }, part: 'body' } };
+  for (const id of ['titan', 'cisterna']) {
+    const own = () => VEHICLE_DEFS.find((d) => d && d.id === id && !d.patch) || {};
+    VEHICLE_DEFS.push({ id, patch: true,
+      get mounts() { return Object.assign({}, LORRY, own().mounts); },
+      get look() { const L = own().look; return L && Object.assign({}, L, { build(K) { L.build.call(this, K); for (const el of Object.keys(LORRY)) K.deli(el, () => {}); } }); } });
+  }
 })();

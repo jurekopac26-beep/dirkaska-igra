@@ -208,20 +208,51 @@
     if (n === 16) { s.rx = Math.max(q ? 0.118 : 0.1, m.r * 1.9); s.ry = Math.max(q ? 0.066 : 0.057, m.r * 1.15); s.z = [Math.max(Z - 0.02, s.rx + 0.012)]; return s; }
     s.r = n === 3 ? Math.max(0.036, m.r * 1.06) : Math.max(0.041, m.r * (q ? 1.17 : 1)); const zo = Math.max(Z + 0.25 * s.r, 3.1 * s.r + 0.008); s.z = n === 10 || q ? [zo, zo - 2.1 * s.r] : [Math.max(Z, s.r + 0.008)]; return s; };
   // how far out (|z|) option n reaches at x on a car's (id) mount m (its tips, silencer, pipes): the mud flaps keep clear of it
-  DELI.exhaustAt = (n, m, id, x) => { if (n !== 3 && n !== 10 && n !== 16) return Math.max(0, ...DELI.tips(n, m, id).map(([z, r]) => Math.abs(z) + r));
+  DELI.exhaustAt = (n, m, id, x) => { if (m.stacks) return 0; if (n !== 3 && n !== 10 && n !== 16) return Math.max(0, ...DELI.tips(n, m, id).map(([z, r]) => Math.abs(z) + r));
     const s = xSize(n, m, id), X1 = m.x + m.len, PX = m.pipeX != null ? m.pipeX : 0.6, t = (PX - x) / (PX - X1);
     return Math.max(x < X1 + 0.03 ? s.z[0] + (s.rx || s.r) : 0, Math.abs(x - s.dx) < s.can[0] + 0.02 ? s.can[2] : 0, s.pipe && t > 0 && t < 1 ? Math.abs(m.z) * (0.4 + 0.6 * t) + s.pipe : 0); };
   // (the silencer of the three on sale: [its back edge's x, its top])
-  DELI.canEnd = (n, m, id) => { if (n !== 3 && n !== 10 && n !== 16) return null; const s = xSize(n, m, id); return [s.dx - s.can[0], s.can[3]]; };
+  DELI.canEnd = (n, m, id) => { if (m.stacks) return null; if (n !== 3 && n !== 10 && n !== 16) return null; const s = xSize(n, m, id); return [s.dx - s.can[0], s.can[3]]; };
   // option n's tips (0: the stock one) on a car's (id) mount m: [[z, r]] (z across, its sign the side, the centre exits' near 0; r: its radius,
   // an oval's half width) for the kit round them (aero's diffuser and rear lips clear of them); as the switch below draws them: keep in step
-  DELI.tips = (n, m, id) => { if (n === 3 || n === 10 || n === 16) { const s = xSize(n, m, id); return s.z.flatMap((z) => [[-z, s.rx || s.r, s.ry || s.r], [z, s.rx || s.r, s.ry || s.r]]); }
+  DELI.tips = (n, m, id) => { if (m.stacks) return []; if (n === 3 || n === 10 || n === 16) { const s = xSize(n, m, id); return s.z.flatMap((z) => [[-z, s.rx || s.r, s.ry || s.r], [z, s.rx || s.r, s.ry || s.r]]); }
     const L_ = -m.z, R_ = m.z, C = m.mid ? -m.mid : 0, T = { 0: [[L_, m.r]], 1: [[L_, m.r * 0.95]], 2: [[L_, 0.042]], 4: [[L_, 0.05], [R_, 0.05]],
     5: [[L_, 0.055]], 6: [[L_, 0.046]], 7: [[L_, 0.065]], 8: [[L_, 0.046]], 9: [[L_, 0.05]], 11: [[L_, 0.058], [R_, 0.058]],
     12: [[C - 0.08, 0.045], [C + 0.08, 0.045]], 13: [[L_, 0.045], [R_, 0.045]], 14: [[L_ * 0.86, 0.032], [L_ * 1.14, 0.032], [R_ * 0.86, 0.032], [R_ * 1.14, 0.032]],
     15: [[C, 0.068]] }; return T[n || 0] || []; };
   DELI.centreCut = (n) => n === 12 ? 0.16 : n === 15 ? 0.12 : 0;   // (a centre exit's cut-out round its tips: its half width; aero's diffuser parts beside it; none off the middle, mid)
+  // A lorry's stacks behind its cab (m.stacks: its own pair, which stays inside the new ones: x, zs = |z|, r, top). 3: a pair of thicker chrome
+  // stacks, their ends turned back; 10: twice as thick and taller, a silencer at the foot of each, a slotted heat shield, a flared end; 16: four of
+  // titanium, the tallest, two on a collector on each side, burnt blue under slanted carbon ends. Under a wing on the deflector they end lower
+  function auspuhStacks(K, n, m) {
+    const { x, zs, top } = m.stacks, W = K.fitted && K.fitted.krilo, CH = K.chrome, q = 10;
+    const ring = (cx, y, cz, r, k = q, sl = 0) => Array.from({ length: k }, (_, i) => { const a = (i + 0.5) / k * Math.PI * 2, c = Math.cos(a) * r; return [cx + c, y + sl * c, cz + Math.sin(a) * r]; });
+    const end = (y) => W === 16 ? Math.min(y, 2.79) : W === 10 ? Math.min(y, 2.89) : y;
+    K.part(m.part || 'body', () => { for (const sd of [-1, 1]) { const z = sd * zs;
+      if (n < 10) {
+        const y1 = end(top - 0.03), D = 0.16, r = 0.102, up = [0, 0.55, 1.1], at = (t, k = 1, o = 0) => Array.from({ length: q }, (_, i) => { const a = (i + 0.5) / q * Math.PI * 2, c = D + Math.cos(a) * r * k;
+          return [x - D + Math.cos(t) * c - Math.sin(t) * o, y1 + Math.sin(t) * c + Math.cos(t) * o, z + Math.sin(a) * r * k]; });
+        K.skin([ring(x, 1.2, z, r), ...up.map(t => at(t))], CH, CH, CH);
+        faceOut(K, at(1.1, 0.86, 0.002), HOLE, [-Math.sin(1.1), Math.cos(1.1), 0]);
+        K.box(x + 0.125, 2.56, z, 0.07, 0.06, 0.1, 0, STEEL);
+      } else if (n < 16) {
+        const y1 = end(top + 0.32), r = 0.145, d = r * Math.cos(Math.PI / q) + 0.002, h = r * Math.sin(Math.PI / q) * 0.68;
+        K.skin([ring(x - 0.035, 0.93, z, 0.185), ring(x - 0.035, 1.5, z, 0.185), ring(x - 0.01, 1.6, z, r)], AL2, AL2);
+        K.skin([ring(x - 0.01, 1.6, z, r), ring(x - 0.01, y1 - 0.13, z, r), ring(x - 0.01, y1, z, 0.178)], CH);
+        faceOut(K, ring(x - 0.01, y1 - 0.008, z, 0.172), HOLE, [0, 1, 0]);
+        for (const g of [108, 144, 180, 216]) for (let i = 0; i < 4; i++) { const a = sd * g * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), y = 1.78 + i * 0.13;
+          faceOut(K, [[-h, 0], [h, 0], [h, 0.055], [-h, 0.055]].map(([t, v]) => [x - 0.01 + c * d - s * t, y + v, z + s * d + c * t]), DK, [c, 0, s]); }
+      } else {
+        K.box(x - 0.01, 0.96, sd * 0.82, 0.3, 0.26, 0.62, 0, TI);
+        for (const [cz, y1, k] of [[zs, end(top + 0.4), q], [0.66, W ? 2.79 : top + 0.6, 8]]) { const c = sd * cz, r = 0.125, xc = x - 0.01;
+          K.skin([ring(xc, 1.2, c, r, k), ring(xc, y1 - 0.62, c, r, k), ring(xc, y1 - 0.36, c, r, k)], (i) => i ? TIB : TI);
+          K.skin([ring(xc, y1 - 0.4, c, 0.129, k), ring(xc, y1 - 0.08, c, 0.158, k, 0.7)], (i, e) => weave(e));
+          faceOut(K, ring(xc, y1 - 0.084, c, 0.154, k, 0.7), HOLE, [-0.57, 0.82, 0]); }
+        K.box(x + 0.14, 2.42, sd * 0.82, 0.05, 0.06, 0.5, 0, STEEL);
+      } } });
+  }
   function auspuh(K, n, m, M) {
+    if (m.stacks) return auspuhStacks(K, n, m);
     const X = m.x, Y = m.y, Z = m.z, r0 = m.r, L = m.len, q = seg(K, 14), lv3 = n === 3 || n === 10 || n === 16;
     K.part(m.part || 'body', () => {
       // a tip at z: radius r, its outer colour, the rim (its end) and, inside, a second wall (inner: its colour) a little out of it
@@ -409,7 +440,7 @@
     K.rect(x + d * 0.002, y + 0.05 * k, z, 0.115 * k, 0.078 * k, WHT, { dir: d > 0 ? 'x' : '-x' });
     faceOut(K, [[x + d * 0.003, y + 0.056 * k, z], [x + d * 0.003, y + 0.122 * k, z - 0.046 * k], [x + d * 0.003, y + 0.122 * k, z + 0.046 * k]], YEL, [d, 0, 0]); };
   function hooks(K, L, m, M) {
-    const T = TOWB[M && M.id] || 0, k = T > 1 ? 2.1 : K.rw > 0.5 ? 1.4 : K.rw > 0.4 ? 1.15 : K.rw < 0.2 ? 0.55 : 1, F = K.fitted || {}, MM = M ? M.def.mounts : {}, A = MM.aero, ma = MM.auspuh, lamp = F.relijske_luci;
+    const T = TOWB[M && M.id] || 0, k = T > 1 ? 2.1 : K.rw > 0.5 ? 1.4 : K.rw > 0.4 ? 1.15 : K.rw < 0.2 ? 0.55 : 1, F = K.fitted || {}, MM = M ? M.def.mounts : {}, A = MM.aero && !MM.aero.truck ? MM.aero : null, ma = MM.auspuh, lamp = F.relijske_luci;
     const noF = (lamp && ((m.underPod && DELI.podLamps && DELI.podLamps(lamp)) || (m.behindLamps && DELI.noseLamps && DELI.noseLamps(lamp)))) || (m.behindLip && DELI.frontLip && DELI.frontLip(F.aero)) || (DELI.spotRail && DELI.spotRail(lamp, M));   // (the lamps' tube across a lorry's bumper)
     // a point of its own end, moved clear of what else is fitted there: w half its width, up and dn what it takes over and under itself; over the kit's
     // valance or panel, beside the exhaust's tips, the grille and the bowls. lo: the lowest it may reach
@@ -509,7 +540,7 @@
   const OWNF = { pescenjak: 1, zrcalni: 1, kamen: 1, skobec: 1, medved: 1, tur: 1, pterenec: 1, lev: 1, zlatica: 1, zmaj: 1, gams: 1, ris: 1, mrmot: 1 };
   const DEEPF = { orel: 0.05, skobec: 0.02 };   // (the widest flaps' stays and bar shorter where the body round the wheels is deep, m)
   function lovilciBlata(K, n, m, M) {
-    const own = !!OWNF[M && M.id], all = n >= 11 || own, P = K.paint, S = K.strp, D = M && M.def.mounts || {}, ma = D.aero;
+    const own = !!OWNF[M && M.id], all = n >= 11 || own, P = K.paint, S = K.strp, D = M && M.def.mounts || {}, ma = D.aero && !D.aero.truck ? D.aero : null;
     const sk = DELI.skirts && DELI.skirts(K.fitted.aero) && ma && ma.sill, xF = sk ? Math.max(m.x[0], ma.sill[1] + 0.02) : m.x[0];   // (the front ones ahead of the aero kit's skirts)
     const tipZ = D.auspuh && K.fitted.auspuh ? DELI.exhaustAt(K.fitted.auspuh, D.auspuh, M.id, m.x[1]) + 0.012 : 0, kit = ma && K.fitted.aero;   // (the rear ones out past a fitted exhaust; beside an aero kit's skirts and lips they reach in less)
     // (parts: [front left, front right, rear left, rear right], each flap in a part of its own as the car's stock ones, rubber: no dents)

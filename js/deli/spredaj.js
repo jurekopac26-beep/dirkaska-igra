@@ -64,7 +64,41 @@
   const LIPS = { zmaj: [[1.84, 2.16, 0.12, 0.93], [-2.09, 0.16, 0.13, 0.05, 0.68]], sakal: [null, [-2.2, 0.24, 0.2, 0.09, 0.88]], merjasec: [[2.19, 2.49, 0.24, 0.98], [-2.46, 0.15, 0.14, 0.14, 1.4]], ris: [[1.97, 2.27, 0.23, 0.95], [-2.19, 0.16, 0.22, 0.14, 1.6]], kondor: [[2.16, 2.44, 0.15, 0.95], [-2.34, 0.15, 0.14, 0.14, 1.4]],
     skorpijon: [[1.9, 2.38, 0.13, 0.82], [-2.12, 0.142, 0.448, 0.02, 1.5, 0.205]], postri: [null, [-1.97, 0.17, 0.26, 0.06, 1.1], [-0.92, 0.68, 0.16, 0.08, 0.845, 0.05]], gams: [[1.96, 2.16, 0.2, 0.87]], kuna: [[1.82, 2.06, 0.22, 0.88]] };
   const FLW = { panter: 0.045 };   // (the rear arches' flares narrower: a window comes down beside them)
+  // A lorry's own kit (m.truck: face = the bumper's front, side = its half width, skirt = its own skirts' [middle x, length, foot, top, z, thickness]). 1: a chin under
+  // the bumper, in the body's colour; 7: a deeper one on a splitter, a mouth in it, the skirts down to a blade, fairings behind the cab's sides, a small diffuser; 16: all in
+  // carbon and the largest: the splitter between end plates, fins at the bumper's corners, skirts on a shelf, fairings to the roof, a deep diffuser with strakes
+  function aeroTruck(K, n, m) {
+    const P = K.paint, { face, side, skirt: [sx, sl, sy, , sz] } = m.truck, big = n >= 16, C = big ? CF2 : P, wv = (i) => i % 2 ? CF : CF2;
+    const nose = (y, d, e, xr) => { const h = [[xr, side + e], [face - 0.105 + d * 0.4, side + e], [face - 0.012 + d * 0.85, side - 0.06 + e * 0.6 + d * 0.15], [face + 0.005 + d, side - 0.22]];
+      return [...h.map(([x, z]) => [x, y, z]), ...h.reverse().map(([x, z]) => [x, y, -z])]; };
+    const [y0, d0, e0] = n < 7 ? [0.22, 0.07, 0.02] : big ? [0.14, 0.05, 0.04] : [0.18, 0.08, 0.03];
+    K.part(m.partF || 'bumperF', () => {
+      K.skin([nose(0.47, 0.004, 0.006, 2.46), nose(y0, d0, e0, 2.46)], big ? (k, e) => wv(e) : P, null, n < 7 ? DK : null);
+      if (n < 7) return;
+      const at = (y) => face + 0.013 + (d0 - 0.004) * (0.47 - y) / (0.47 - y0), mouth = (za, zb, ya, yb) => fc(K, [[at(ya), ya, za], [at(ya), ya, zb], [at(yb), yb, zb], [at(yb), yb, za]], BP, [1, 0, 0]);
+      if (big) for (const s of [-1, 0, 1]) mouth(s * 0.62 - 0.27, s * 0.62 + 0.27, 0.2, 0.43); else mouth(-0.62, 0.62, 0.24, 0.4);
+      K.plate(nose(y0, big ? 0.32 : 0.2, big ? 0.09 : 0.05, 2.42), 0.035, DK);
+      if (big) for (const s of [-1, 1]) {
+        K.endplate([[2.44, y0 - 0.03], [face + 0.27, y0 - 0.03], [face + 0.2, y0 + 0.24], [2.72, y0 + 0.2]], s * (side + 0.095), 0.022, CF);
+        K.plate([[2.46, 0.58, s * (side - 0.02)], [2.9, 0.7, s * (side - 0.05)], [2.84, 0.7, s * (side + 0.15)], [2.46, 0.58, s * (side + 0.15)]], 0.022, CF);
+      }
+    });
+    if (n < 7) return;
+    for (const s of [-1, 1]) {
+      K.part(s < 0 ? 'skirtL' : 'skirtR', () => { const f = big ? 0.15 : 0.21, out = big ? 0.2 : 0.11;
+        K.box(sx, f, s * (sz + 0.004), sl, sy - f + 0.02, 0.046, 0, C, null, true); K.box(sx, f - 0.024, s * (sz - 0.02 + out / 2), sl + 0.03, 0.026, out, 0, DK);
+        const x = sx - sl / 2 + 0.16; if (big) K.endplate([[x - 0.15, f], [x + 0.15, f], [x + 0.05, f + 0.2], [x - 0.15, f + 0.2]], s * (sz + out - 0.04), 0.02, CF); });
+      K.part('body', () => { const xr = big ? 0.12 : 0.4, yt = big ? 2.6 : 2.3, f = big ? 0.075 : 0.02, z0 = 1.252, zt = (y) => z0 - Math.max(0, y - 1.96) * 0.106, xt = xr + (big ? 0.16 : 0.08);
+        K.plate([[0.96, 1.22, s * z0], [xr, 1.22, s * (z0 + f)], [xr, 1.96, s * (z0 + f)], [0.96, 1.96, s * z0]], 0.022, C);
+        K.plate([[0.96, 1.96, s * z0], [xr, 1.96, s * (z0 + f)], [xt, yt, s * (zt(yt) + f)], [0.96, yt, s * zt(yt)]], 0.022, C); });
+    }
+    K.part('bumperR', () => { const w = big ? 0.76 : 0.6, xa = big ? -2.42 : -2.6, xb = big ? -3.08 : -2.98, ya = big ? 0.22 : 0.3, yb = big ? 0.39 : 0.37;
+      K.plate([[xa, ya, -w], [xb, yb, -w], [xb, yb, w], [xa, ya, w]], 0.024, DK);
+      for (const s of [-1, 1]) K.box(-2.84, 0.33, s * 0.45, big ? 0.1 : 0.06, 0.36, 0.03, 0, DK);
+      if (big) for (const z of [-w, -0.27, 0.27, w]) K.endplate([[xa, ya - 0.02], [xb + 0.02, ya + 0.02], [xb, yb + 0.02], [xa, ya + 0.02]], z, 0.02, CF); });
+  }
   function aero(K, n, m, M) {
+    if (m.truck) return aeroTruck(K, n, m);
     const P = K.paint, xf = m.xf, xr = m.xr, W = m.w, yf = m.yf, yr = m.yr, s0 = m.sill ? m.sill[0] : 0, s1 = m.sill ? m.sill[1] : 0, ws = m.ws, ys = m.ys;
     // the exhaust's tips (the fitted one's, else the stock one: exh): a centre exit's cut-out (cx, its half width: the diffuser's gap), the side ones
     const ex = K.fitted && K.fitted.auspuh, ma = M && M.def.mounts && M.def.mounts.auspuh, TP = ex && ma && DELI.tips ? DELI.tips(ex, ma, M.id) : m.exh ? [[m.exh[0], m.exh[1]]] : [];
@@ -201,7 +235,31 @@
   // ================================================================ hauba: the bonnet's top in its own material, its vents, scoops and pins
   // (in place of the stock scoop; in the bonnet's part, it opens and flies off with it)
   const BULG = { jelen: [0.1, 0.38], jastreb: [0.15, 0.4], slonmt: [0.16, 0.38] };   // (level 2's bulge [h, half width in W] on the cars whose own bonnet carries a big one: never smaller)
+  // A lorry's front flap (m.hatch: x = the cab's face, y = the panel over its grille, low = the one under it, w = their half width). 2: a raised louvred strip over and under the grille;
+  // 7: a scoop over it, louvres beside it and under it; 16: a carbon frame round the grille, a duct with three mouths over its whole width, four quick pins
+  function haubaHatch(K, n, m) {
+    const P = K.paint, { x, w } = m.hatch, big = n >= 16, g = { 3: 0.012, 6: 0.042, 16: 0.072 }[K.fitted && K.fitted.maska] || 0;   // (g: how far the fitted grille's frame reaches over and under the cab's own)
+    const ya = m.hatch.y[0] + g, yb = Math.max(m.hatch.y[1], ya + 0.05), lb = m.hatch.low[1] - g, la = Math.min(m.hatch.low[0], lb - 0.06);
+    const louvre = (y0, y1, z0, z1, out, k, col) => { const xf = x - 0.005 + out, p = (z1 - z0) / k, h = y1 - y0; K.box(x - 0.005 + out / 2, y0, (z0 + z1) / 2, out, h, z1 - z0, 0, col);
+      for (let i = 0; i < k; i++) { const c = z0 + p * (i + 0.5), b = p * 0.39, t = y0 + h * 0.8, q = big ? 0.006 : 0.024; K.rect(xf + 0.002, y0 + h * 0.5, c, 2 * b, h * 0.6, BP);
+        fc(K, [[xf, t, c - b], [xf, t, c + b], [xf + q, y0 + h * 0.45, c + b], [xf + q, y0 + h * 0.45, c - b]], col, [1, 0.5, 0]); } };
+    const duct = (rows, col, mouths) => { K.skin(rows.map(([dx, y0, y1, a, b]) => [[x + dx, y0, -a], [x + dx, y0, a], [x + dx, y1, b], [x + dx, y1, -b]]), col, null, col);
+      const [dx, y0, y1, a] = rows[rows.length - 1], p = 2 * a / mouths; for (let i = 0; i < mouths; i++) K.rect(x + dx + 0.002, (y0 + y1) / 2, -a + p * (i + 0.5), p - 0.07, y1 - y0 - 0.035, BP); };
+    K.part(m.part || 'grille', () => {
+      if (n < 7) { louvre(ya, yb, -w, w, 0.03, 6, P); louvre(la, lb, -w, w, 0.03, 6, P); }
+      else if (!big) {
+        duct([[0, ya, 2.07, 0.7, 0.64], [0.12, ya, 2.085, 0.68, 0.62], [0.23, ya + 0.01, 2.045, 0.6, 0.56]], P, 1);
+        for (const s of [-1, 1]) louvre(ya, yb, Math.min(s * 0.72, s * w), Math.max(s * 0.72, s * w), 0.045, 1, P);
+        louvre(la, lb, -w, w, 0.07, 6, P);
+      } else {
+        duct([[0, ya, 2.09, 1.0, 0.95], [0.17, ya, 2.1, 0.99, 0.94], [0.3, ya + 0.01, 2.05, 0.9, 0.86]], CF2, 3);
+        louvre(Math.max(1.125, la - 0.02), lb, -1.02, 1.02, 0.15, 5, CF2);
+        for (const s of [-1, 1]) { K.box(x + 0.025, lb, s * 1.062, 0.16, ya - lb, 0.16, 0, CF2);
+          for (const y of [lb + 0.09, ya - 0.09]) K.cyl([x + 0.1, y, s * 1.062], [x + 0.13, y, s * 1.062], 0.034, AL, { n: 6, capA: null }); }
+      } });
+  }
   function hauba(K, n, m, M) {
+    if (m.hatch) return haubaHatch(K, n, m);
     const P = m.paint ? m.paint(K) : K.paint, X0 = m.x0, X1 = m.x1, W = m.w, up = [0, 1, 0];   // (paint: a vehicle in a colour of its own, not the player's: ZRCALNI VLAK's black tractor)
     // (top: the bonnet a loft of its own, not the main one (a truck's tilting front): its top's rows [x, wt, yt, cr] from the cowl to the nose)
     const own = (x, z) => { const R = m.top; let i = 0; while (i < R.length - 2 && x > R[i + 1][0]) i++; const a = R[i], b = R[i + 1], t = Math.max(0, Math.min(1, (x - a[0]) / (b[0] - a[0]))), v = (k) => a[k] + (b[k] - a[k]) * t;
@@ -350,7 +408,7 @@
   // [width, height, how much higher its middle, its corners' share].
   const MASKR = { kuna: [1.28, 0.21], zmaj: [0.88, 0.225], blisk: [0.25, 0.37, 0, 1.6], lisica: [0.66, 0.125], goljat: [1.24, 0.4], plimuzina: [0.77, 0.12], skorpijon: [0.44, 0.115], panter: [0.67, 0.038] };
   // its size: a, b the half width and height, yc its middle's height, d how far it stands out; an aero kit's top edge takes room from below
-  const kitTop = (K, M) => M && M.def.mounts.aero && [1, 7, 16].includes(K.fitted.aero) ? M.def.mounts.aero.yf + 0.03 : -9;
+  const kitTop = (K, M) => M && M.def.mounts.aero && !M.def.mounts.aero.truck && [1, 7, 16].includes(K.fitted.aero) ? M.def.mounts.aero.yf + 0.03 : -9;
   const gsize = (K, L, m, M) => { const [RW, RH, up, cs] = (M && MASKR[M.id]) || [m.w, m.h], big = Math.min(2, Math.max(1, RH / 0.3)), b = RH / 2 + [0.007, 0.022, 0.037][L] * big;
     const c = m.yc + (up || 0), F = M && M.def.mounts.zmigavci && M.def.mounts.zmigavci.front, fz = F && F.y - F.h / 2 > c + 0.05 ? F.z - F.w / 2 : 9, low = fz < RW / 2 ? F.y - F.h / 2 - 0.004 : 9;   // (the front blinkers beside its upper corners, ZMAJ's, or over it, KUNA's)
     const a = Math.min(RW / 2 + [0.008, 0.015, 0.022][L] * big, fz < RW / 2 || F && F.y - F.h / 2 > c + b ? 9 : fz - 0.003);
