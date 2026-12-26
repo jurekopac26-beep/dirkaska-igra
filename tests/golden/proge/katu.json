@@ -1,11 +1,11 @@
 {
  "sim": {
   "katu/race/cs": {
-   "digest": "2e026fb4b8e57e6f51b12ebe",
-   "lead": 2004,
+   "digest": "862c7790732b17ebbfad9b92",
+   "lead": 2003,
    "car0": [
-    949.24,
-    157.69
+    949.86,
+    158.55
    ],
    "cover": {
     "dmg": 0,
@@ -15,11 +15,11 @@
    }
   },
   "katu/demo/cs": {
-   "digest": "1afd5907c17d73c3b353add2",
-   "lead": 1990.3,
+   "digest": "06b800c666a43eaa2cf06fb3",
+   "lead": 1988.2,
    "car0": [
-    957.57,
-    170.15
+    958.7,
+    171.88
    ],
    "cover": {
     "dmg": 0,
@@ -29,11 +29,11 @@
    }
   },
   "katu/upg/cs": {
-   "digest": "3bac477afd0cef2370e7fd3f",
-   "lead": 1990.7,
+   "digest": "725145224e11ed67e1737a5e",
+   "lead": 1988,
    "car0": [
-    956.88,
-    168.92
+    958.29,
+    171.17
    ],
    "cover": {
     "dmg": 0,
@@ -43,11 +43,11 @@
    }
   },
   "katu/crash/cs": {
-   "digest": "c2a4bbe3004512fccb3a99c3",
-   "lead": 1834.9,
+   "digest": "ef303051792d79d79c7acda6",
+   "lead": 1833.1,
    "car0": [
-    975.97,
-    233.9
+    974.48,
+    232.8
    ],
    "cover": {
     "dmg": 0.73,
@@ -57,11 +57,11 @@
    }
   },
   "katu/formula/cs": {
-   "digest": "2ac7d165f0b17f7f0748b2de",
-   "lead": 1696,
+   "digest": "a244eb816e94372887a6f926",
+   "lead": 1694.1,
    "car0": [
-    881.35,
-    135.01
+    880.06,
+    133.69
    ],
    "cover": {
     "dmg": 0.53,
@@ -71,11 +71,11 @@
    }
   },
   "katu/lm/cs": {
-   "digest": "d6afdc33553ced229bf4f818",
-   "lead": 1642.9,
+   "digest": "0bc45618daaccdc0287fab88",
+   "lead": 1642.1,
    "car0": [
-    843.18,
-    98.61
+    842.62,
+    98.11
    ],
    "cover": {
     "dmg": 0.44,
@@ -85,11 +85,11 @@
    }
   },
   "katu/car/cs": {
-   "digest": "2116b21d47f12a2065150660",
-   "lead": 1874.4,
+   "digest": "f162bca198310a4768f74e35",
+   "lead": 1873.3,
    "car0": [
-    1005.09,
-    254.86
+    1004.75,
+    254.84
    ],
    "cover": {
     "dmg": 0.75,
@@ -103,74 +103,74 @@
   "katu/cs": {
    "finished": 1,
    "cars": 1,
-   "winner": 131.84,
+   "winner": 131.96,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "7d51316c35de4aa7ef663f55"
+   "digest": "b66d676bbdd54d71f38e35fb"
   },
   "katu/cs/rain": {
    "finished": 1,
    "cars": 1,
-   "winner": 158.25,
+   "winner": 158.54,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "4ab1ac64c96a8a6d3bf2b5bc"
+   "digest": "5da6dc143b99c0a2b36b1d40"
   },
   "katu/cs/formula": {
    "finished": 1,
    "cars": 1,
-   "winner": 135.79,
+   "winner": 135.98,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "226c378044d855b22bffe9e9"
+   "digest": "4ec88fd429c4ed5edbdf74d2"
   },
   "katu/cs/lm": {
    "finished": 1,
    "cars": 1,
-   "winner": 136.71,
+   "winner": 136.82,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "d1939c4b096f1892eb827c91"
+   "digest": "c8a1fc32b0f45ffe9e18a0f8"
   },
   "katu/cs/car": {
    "finished": 1,
    "cars": 1,
-   "winner": 129.79,
+   "winner": 129.97,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "5d34f0b1373a5c7e956b7e9e"
+   "digest": "661ad4f34f5a002d82cf5a9a"
   }
  },
  "world": {
   "katu": {
    "meshes": 1857,
-   "verts": 1395347,
+   "verts": 1417838,
    "instances": 17300,
    "props": 124,
    "crowd": 142,
-   "world": "2d4bf784",
+   "world": "c45bef28",
    "propsHash": "4f7c62f6",
    "floor": "375ea2dc/10304",
    "groups": {
-    "-:MeshLambertMaterial": "4482809c",
+    "-:MeshLambertMaterial": "38e2f197",
     "roadStrip:MeshLambertMaterial": "dc5b9348",
-    "-:MeshPhongMaterial": "d5149ef2",
+    "-:MeshPhongMaterial": "256ffd1b",
     "-:MeshBasicMaterial": "4d8f072f",
     "rapids:MeshLambertMaterial": "a65a0a4d",
     "crowd:MeshLambertMaterial": "9e2a6fcf",
-    "katuLaybys:MeshPhongMaterial": "1ef1acb9",
-    "katuWays:MeshLambertMaterial": "b4022e96",
-    "rob:MeshLambertMaterial": "7d6e8773",
+    "katuLaybys:MeshPhongMaterial": "984ccc42",
+    "katuWays:MeshLambertMaterial": "6d6d9c77",
+    "rob:MeshLambertMaterial": "e9208d7b",
     "dolina:MeshLambertMaterial": "4922e07b",
     "flags:MeshLambertMaterial": "41eb7c9d",
     "ao:MeshBasicMaterial": "dd0f2f05",

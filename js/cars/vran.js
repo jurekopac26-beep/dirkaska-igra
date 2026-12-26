@@ -40,8 +40,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         hood: { lx: 0.63, y: 1.25 }, bumperF: { lx: 0.98, y: 0.5 }, bumperR: { lx: -0.9, y: 0.42 },
         fenderL: { h: 0.13 }, fenderR: { h: 0.13 }, quarterL: { h: 0.14 }, quarterR: { h: 0.14 } } },
     // where the garage's parts go (js/deli.js, look units): the head lamps in the place of the slim lamps in the nose (every option in
-    // their outline, SLIM), in the lamps' parts; the rims. No wing (krilo: a box of a hardtop that lifts off, no lid under a wing's feet) and no
-    // boot lid (prtljaznik: the tailgate opens sideways with the spare wheel on it); no skirts in the aero kit (the rock sliders are there)
+    // their outline, SLIM), in the lamps' parts; the rims. The wing (krilo) over the hardtop's rear edge and the
+    // boot lid (prtljaznik) a panel on the tailgate's face under its window (it opens sideways with the spare wheel on it); no skirts in the aero kit (the rock sliders are there)
     mounts: {
       zarometi: { x: 2.262, y0: 0.99, lean: 0, zc: 0.64, yc: 0.99, s: 0.42, hosts: ['headL', 'headR'], shape: SLIM, bulge: 0, ringW: 0.008 },
       platisca: {},
@@ -55,6 +55,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       relijske_luci: { bumper: [2.414, 0.58, 0.78], nose: [2.288, 0.92], intake: [2.42, 0.52, 0.84, 0.05], roof: [0.42, 0.86], pod: [2.258, 0.78, 1.02, 0.34], foot: 0.69, feet: 0.3 },
       // the tail: the slim lamps in their black surrounds (the light strip over the rear window), the exhaust under the bumper's left end,
       // the tow points in the shackles' places, the flaps behind the wheels, the slats over the tailgate's window
+      krilo: { x: -2.02, w: 0.8, part: 'body', s: 1.3 },   // (over the hardtop's rear edge, above the tailgate's window)
+      prtljaznik: { x: [-2.1, -2.08], w: 0.78, part: 'tailgate', face: [-2.104, 0.74, 1.42] },   // (the tailgate's face under its window, behind the spare wheel)
       zadnje_luci: { x: -2.084, zc: 0.76, yc: 0.95, w: 0.08, h: 0.24, hosts: ['tailL', 'tailR'], bar: { x: -2.103, y: 1.87, w: 0.6, h: 0.03, part: 'tailgate' } },
       auspuh: { x: -2.2, y: 0.34, z: 0.55, r: 0.045, len: 0.16, part: 'body', drum: 0.567, pipe: 0.5, valve: true, hang: 0.622 },
       vlecne_kljuke: { f: [2.42, 0.6, 0.56], r: [-2.22, 0.52, 0.62] },
@@ -63,7 +65,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // the flat roof behind the light bar: the sunroof, the scoop, the aerials (the hardtop's)
       streha: { x0: -2.0, x1: 0.36, xf: 0.32, xr: -1.4, part: 'body' },
       stresna_zajemalka: { x: 0.22, z: 0, part: 'body' },
-      antena: { x: -1.85, z: 0.6, fin: [-1.95, 0], front: [0.24, 0.62], whip: -0.6, part: 'body' },
+      antena: { x: -1.85, z: 0.6, fin: [-1.95, 0], finW: -1.8, front: [0.24, 0.62], whip: -0.6, part: 'body' },   // (finW: with the garage's wing over the hardtop's rear edge the rear aerials ahead of its blade, between its feet)
       // the sides: the mirrors, the doors (both of a side one part; the front one's window frame), the filler's cap on the right quarter
       ogledala: { x: 0.72, y: 1.33, z: 0.98, w: 0.07, h: 0.14, d: 0.1, z0: 0.918 },
       vrata: { x: [-0.95, 0.75], y: [0.66, 1.2], handle: [0.5, 1.1, 0.937, 0.12, 0.03], win: [[-0.07, 0.01], [0.49, 0.01], [0.49, 0.99], [-0.07, 0.99]], frame: [-0.08, -0.04, 0.95, 1.0], rub: 0.84, crease: [0.74, 0.98], rubSide: true },
@@ -186,7 +188,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.part('tailgate', () => {
           K.rect(-2.103, 1.64, 0, 1.2, 0.4, G, { dir: '-x' });
           K.rect(-2.102, 1.1, 0.62, 0.12, 0.04, B, { dir: '-x' });
+          K.deli('prtljaznik', () => {});   // (stock: none; the garage's panel on the tailgate's face: mounts.prtljaznik)
         }, { hinge: [[-2.1, 0.72, -0.86], [-2.1, 1.85, -0.86]] });
+        K.part('body', () => K.deli('krilo', () => {}));   // (stock: none; the garage's wing over the hardtop's rear edge: mounts.krilo)
         K.part('tailgate', () => {
           K.tyre(-2.245, 0.98, 0, { axis: 'x', face: -1, w: 0.28 });
         }, { sub: 'spare' });

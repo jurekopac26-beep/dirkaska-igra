@@ -33,19 +33,27 @@
     'float k3Rock( vec2 p, float warm, float dist ) {',   // p: along the face (m), height (m); a brightness around 1
     '  float near = 1.0 - smoothstep( 40.0, 150.0, dist ), mid = 1.0 - smoothstep( 100.0, 300.0, dist );',
     // the sandstone: thin beds, pale and dark; ledges every 3-4 m (not all of them), joints across them here and there, not straight
-    '  float b = p.y * 2.1 + 0.5 * sin( p.x * 0.07 + p.y * 0.05 ), c = p.y * 0.27 + 0.3 * sin( p.x * 0.05 ), C = floor( c ), cf = c - C;',
+    // (the beds of unequal thickness, 0.3-0.9 m, with thin laminae inside them, each bed's top edge in a soft shade and its tone drifting along the face: beds
+    // of one thickness and one flat tone each read from the chase camera at the finish as wide flat-shaded stripes)
+    '  float b = p.y * 2.1 + 0.5 * sin( p.x * 0.07 + p.y * 0.05 ) + 0.55 * sin( p.y * 1.7 + 0.4 * sin( p.x * 0.09 ) ), c = p.y * 0.27 + 0.3 * sin( p.x * 0.05 ), C = floor( c ), cf = c - C, bi = floor( b ), bf = b - bi;',
+    '  float b2 = p.y * 7.3 + 1.1 * sin( p.x * 0.13 + p.y * 0.21 ), lam = mix( 1.0, mix( 0.94, 1.05, k3H( floor( b2 ) + 57.0 ) ), near );',
+    '  float bed = mix( 0.86, 1.12, k3H( bi ) ) * lam * ( 1.0 - 0.12 * smoothstep( 0.8, 1.0, bf ) * near ) * mix( 0.94, 1.05, 0.5 + 0.5 * sin( p.x * 0.23 + 2.0 * sin( p.y * 0.31 + p.x * 0.05 ) ) );',
     '  float ledge = 1.0 - ( 0.34 * smoothstep( 0.86, 0.97, cf ) - 0.12 * ( 1.0 - smoothstep( 0.0, 0.08, cf ) ) ) * step( 0.35, k3H( C + 11.0 ) ) * near;',
     '  float jx = p.x * 0.2 + 0.25 * sin( p.y * 0.8 ) + k3H( C ) * 7.0, J = floor( jx ); vec2 jh = k3H2( vec2( C, J ) );',
-    '  float sand = mix( 1.0, mix( 0.8, 1.16, k3H( floor( b ) ) ) * mix( 0.92, 1.08, jh.y ), mid ) * ledge * ( 1.0 - 0.32 * smoothstep( 0.93, 0.99, jx - J ) * step( 0.45, jh.x ) * near );',
-    // the granite: massive, in blocks wider than they are tall (the sheet joints), of all shapes: cells of three kinds, the joint between two of a
-    // kind only a hairline, so most blocks are two or three cells; the joints dark, the rock just under one in its shade, just over one lit
-    '  vec2 q = p * vec2( 0.18, 0.34 ), qi = floor( q ), qf = q - qi, c1 = vec2( 0.0 ), c2 = vec2( 0.0 ); float d1 = 8.0, d2 = 8.0, g1 = 0.0, g2 = 0.0;',
-    '  for ( int j = -1; j <= 1; j++ ) for ( int i = -1; i <= 1; i++ ) {',
-    '    vec2 o = vec2( float( i ), float( j ) ), h = k3H2( qi + o ), r = o + h - qf; float d = dot( r, r ), g = floor( fract( h.x * 13.7 + h.y * 7.3 ) * 3.0 );',
-    '    if ( d < d1 ) { d2 = d1; c2 = c1; g2 = g1; d1 = d; c1 = r; g1 = g; } else if ( d < d2 ) { d2 = d; c2 = r; g2 = g; }',
-    '  }',
-    '  float e = sqrt( d2 ) - sqrt( d1 ), jt = g1 == g2 ? 0.15 : 1.0, ny = normalize( c2 - c1 + 1e-4 ).y;',
-    '  float gran = mix( 1.0, ( 1.0 - jt * ( 0.34 * ( 1.0 - smoothstep( 0.0, 0.07, e ) ) + 0.14 * ny * ( 1.0 - smoothstep( 0.0, 0.45, e ) ) ) ) * mix( 0.88, 1.1, k3H( g1 + 3.0 ) ), near * 0.85 + 0.15 );',
+    '  float sand = mix( 1.0, bed * mix( 0.92, 1.08, jh.y ), mid ) * ledge * ( 1.0 - 0.32 * smoothstep( 0.93, 0.99, jx - J ) * step( 0.45, jh.x ) * near );',
+    // the granite: massive, in blocks wider than they are tall between its sheet joints; the joints dark (the face's coordinates are warped so that no
+    // joint runs straight; in patches the joints fade out, the rock there massive, and its tone drifts a little from patch to patch)
+    '  vec2 pw = p + vec2( 1.5 * sin( p.y * 0.37 + 1.4 * sin( p.x * 0.13 ) ) + 0.3 * sin( p.y * 1.3 + p.x * 0.4 ), 0.55 * sin( p.x * 0.21 + 1.1 * sin( p.y * 0.19 ) ) + 0.12 * sin( p.x * 1.1 - p.y * 0.6 ) );',
+    '  float jf = 0.5 + 0.5 * sin( p.x * 0.085 + 2.1 * sin( p.y * 0.12 + 0.7 ) ) * sin( p.y * 0.16 + 1.6 * sin( p.x * 0.06 ) ), mo = 0.5 + 0.5 * sin( p.x * 0.31 + 2.3 * sin( p.y * 0.23 ) ) * sin( p.y * 0.41 + 1.9 * sin( p.x * 0.17 + 1.0 ) );',
+    // (the joints as granite's are: sheet joints lying along the face 2-5 m apart, wavering, and steep joints across the sheets, in about half the places a block
+    // could end, each sheet's leaning its own way and shifted against the next; the blocks 5-9 m long. Cells with joints all round them, as it was, read from the
+    // chase camera as cracked mud. The rock just under a sheet joint in its shade, just over it lit.)
+    '  float gy = pw.y * 0.3 + 0.55 * sin( pw.y * 0.21 + p.x * 0.031 ), R = floor( gy ), fy = gy - R, sx = mix( 0.11, 0.19, k3H( R + 5.0 ) );',
+    '  float gx = pw.x * sx + k3H( R ) * 9.0 + fy * ( k3H( R + 2.0 ) - 0.5 ) * 0.7, Cc = floor( gx ), fx = gx - Cc, vb = fx < 0.5 ? Cc : Cc + 1.0;',
+    '  float eH = min( fy, 1.0 - fy ) * 3.3, eV = min( fx, 1.0 - fx ) / sx, jH = ( 1.0 - smoothstep( 0.0, 0.09, eH ) ) * mix( 0.2, 1.0, smoothstep( 0.35, 0.65, jf ) );',
+    '  float jV = ( 1.0 - smoothstep( 0.0, 0.07, eV ) ) * step( 0.5, k3H( vb * 7.1 + R * 13.3 ) ) * mix( 0.3, 1.0, smoothstep( 0.3, 0.6, jf ) );',
+    '  float lip = 0.1 * smoothstep( 0.8, 1.0, fy ) - 0.05 * ( 1.0 - smoothstep( 0.0, 0.15, fy ) );',
+    '  float gran = mix( 1.0, ( 1.0 - 0.3 * max( jH, jV ) - lip * mix( 0.3, 1.0, jf ) ) * mix( 0.93, 1.06, k3H( Cc * 3.7 + R * 5.1 + 3.0 ) ) * mix( 0.93, 1.05, mo ), near * 0.85 + 0.15 );',
     '  return mix( gran * 1.05, sand * 1.03, warm );',
     '}',
     // in the rain: water running down the face below its joints and ledges, darker: in about half the 2.4 m columns a streak 0.2-1 m wide,
@@ -82,7 +90,8 @@
       mat.onBeforeCompile = function (sh, r) {
         prev.call(this, sh, r); const M = sh.fragmentShader.match(K3_STEEP); if (!M) return;   // (the material changed: leave it as it is)
         sh.uniforms.k3Wet = K3W;
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + K3_ROCK).replace(K3_STEEP, k3Steep(M[1])).replace('#include <color_fragment>', K3_DARK);
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + K3_ROCK).replace(K3_STEEP, k3Steep(M[1])).replace('#include <color_fragment>', K3_DARK)
+          .replace('#include <lightmap_fragment>', '#include <lightmap_fragment>\nreflectedLight.indirectDiffuse *= 1.0 + 0.6 * pkSt * ( 1.0 - pkW );');   // (a cut face out of the sun is lit by the sky, the sea and the road before it: with the ground's ambient light alone the face at 1.1-1.5 km stood nearly black beside the sunlit verge)
       };
       mat.customProgramCacheKey = () => 'pkGround2k3'; mat.needsUpdate = true; n++;
     }
@@ -106,7 +115,7 @@
   const wetHook = (out, K3W) => {
     if (!out.dyn || out.dyn.wet) return false;   // (a world with its own: leave it)
     const nop = { setScalar() {}, setHex() {} };
-    out.dyn.wet = { puddles: {}, road: { color: nop, specular: nop }, ground: { color: { setScalar: (v) => { K3W.value = Math.min(1, Math.max(0, (1 - v) / 0.2)); } } }, base: { sh: 0, sp: 0 } };
+    out.dyn.wet = { puddles: {}, road: { color: nop, specular: nop }, ground: { color: { setScalar: (v) => { K3W.value = Math.min(1, Math.max(0, (1 - v) / 0.2)); if (out.dyn.seaWet) out.dyn.seaWet(K3W.value); } } }, base: { sh: 0, sp: 0 } };
     return true;
   };
 

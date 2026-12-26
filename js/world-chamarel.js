@@ -21,25 +21,27 @@
   const LOOK = API.PL_LOOK.chamarel = {
     seed: 7810, bkSmooth: 1, board: 'CHAMAREL', sub: 'MAURITIUS', banner: ['CASE NOYALE · CHAMAREL', '34 M → 373 M · 5.0 KM'], trop: 1,
     grass: [0.3, 0.5, 0.18], grassDry: [0.46, 0.5, 0.26], grassLush: [0.2, 0.45, 0.14], shrub: [0.12, 0.28, 0.1],
-    rock: [0.3, 0.29, 0.28], rockWarm: [0.5, 0.33, 0.24], lichen: [0.32, 0.34, 0.27], scree: [0.52, 0.36, 0.26],
-    sat: 0.55, satV: 1.28, snowLine: 9000, snowC: [1.0, 1.02, 1.06], bank: [0.55, 0.32, 0.22],   // (the banks: the red-brown earth of the weathered basalt)
-    rockCols: [[0.28, 0.28, 0.28], [0.34, 0.33, 0.32], [0.24, 0.24, 0.25], [0.5, 0.34, 0.26], [0.32, 0.31, 0.3], [0.44, 0.3, 0.24]],   // (basalt, reddened by the soil)
+    rock: [0.3, 0.29, 0.28], rockWarm: [0.33, 0.275, 0.24], lichen: [0.32, 0.34, 0.27], scree: [0.38, 0.3, 0.24],
+    sat: 0.55, satV: 1.28, snowLine: 9000, snowC: [1.0, 1.02, 1.06], bank: [0.4, 0.29, 0.2],   // (the banks: the red-brown earth of the weathered basalt)
+    rockCols: [[0.28, 0.28, 0.28], [0.34, 0.33, 0.32], [0.24, 0.24, 0.25], [0.29, 0.255, 0.235], [0.32, 0.31, 0.3], [0.27, 0.24, 0.22]],   // (basalt, reddened by the soil)
     centre: [0.95, 0.95, 0.92], dash: [3, 9], solidNear: 70,   // (white centre line, World.cesta's default: the country's markings not in its table (no source))
-    shoulder: [0.52, 0.4, 0.32],
+    shoulder: [0.42, 0.36, 0.275],
     fans: [[0.84, 0.14, 0.14], [0.12, 0.3, 0.62], [0.98, 0.84, 0.12], [0.2, 0.5, 0.32], [0.95, 0.95, 0.95], [0.95, 0.5, 0.14], [0.4, 0.66, 0.82], [0.55, 0.62, 0.7]],
     cars: [[0.9, 0.9, 0.88], [0.62, 0.64, 0.66], [0.2, 0.36, 0.62], [0.66, 0.14, 0.12], [0.78, 0.74, 0.64], [0.36, 0.56, 0.74]],   // (no black or very dark cars)
     roofs: [[0.54, 0.56, 0.58], [0.62, 0.24, 0.18], [0.24, 0.38, 0.52], [0.32, 0.46, 0.32], [0.74, 0.74, 0.72]],   // (corrugated iron: bare, red, blue, green; the flat concrete)
     wallRound: [0.6, 40],   // (one wall at a hairpin's exit, the user's choice, 23. 12. 2026: the wall between the legs runs on round the inside of the bend
     // while the ground behind the rail lies more than 0.6 m below the road, 40 m at most; before, a second, dark face of earth stood there at a sharp corner to it)
+    fansK: 0.45,   // (few spectators at the hairpins and along the road)
     sheep: 0, portal: 0, far: { lo: [0.14, 0.3, 0.12], hi: [0.26, 0.38, 0.22], dw: [0.1, 0.24, 0.1], snow: 9000 },
   };
 
   // the shoulder by the asphalt (the user's choice, 23. 12. 2026): the red-brown earth bare in places only (patches of ~5 to 40 m, about a
   // quarter of the length; where exactly is not in a source), the verge's grass in between. How bare the earth is at the road's point i on this side, 0 to 1
-  LOOK.shoulderAt = (i, side) => {
-    const s = i * T.ds, f = Math.sin(s * 0.071 + side * 1.3) + 0.6 * Math.sin(s * 0.193 + side * 2.1) + 0.4 * Math.sin(s * 0.047 + 0.7), t = clamp((f - 0.6) / 0.3, 0, 1);
+  const bareAt = (s, side) => {
+    const f = Math.sin(s * 0.071 + side * 1.3) + 0.6 * Math.sin(s * 0.193 + side * 2.1) + 0.4 * Math.sin(s * 0.047 + 0.7), t = clamp((f - 0.45) / 0.7, 0, 1);
     return t * t * (3 - 2 * t);
   };
+  LOOK.shoulderAt = () => 0;   // (the shared builder's strip has one width and square ends: the patches are drawn by shoulder() below, ragged and thinning out)
 
   /* ---- the race day (def.danDirke: 0 off, 1 the closures and the marshals only (A), 2 also the controls, the hairpins and the viewpoint (B,
      the default), 3 also a few spectators by the cane (C); ?dan=0-3 in the address overrides it, for the pictures of the options) ---- */
@@ -68,6 +70,7 @@
 
   /* ---- before the terrain: the viewpoint's level plot on the side the ground falls away ---- */
   LOOK.pre = function ({ P, exclPush, blds }) {
+    PP = P;
     marks.length = 0;
     {   // the village church (OpenStreetMap: the footprint ~25 m off the road by the junction for Plaine Champagne, s ~3667): out of the shared
       // houses, drawn here as a church (generic: white walls, a red iron roof, a small bell tower at the end; no name, no sign)
@@ -119,6 +122,80 @@
     for (const [x, y, z, r] of [[0, 0.42, 0, 0.62], [0.55, 0.3, 0.2, 0.45], [-0.4, 0.3, -0.35, 0.48]]) ico(g, x, y, z, r, 0.85, vary([0.17, 0.33, 0.12], R, 0.1), R, 0.22);
     API.ROCK_SMOOTH = rs; const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
+
+  /* ---- the forest (js/world-prelaz.js L.treeGeo, L.tree): the country's own shapes in place of the shared broadleaf and the dwarf shrubs. The height
+     of every tree from the canopy height map (High Resolution Canopy Height Maps, Meta and World Resources Institute, 2024, CC BY 4.0: the mean of its
+     cells of 2 m and more on a 40 m grid, one letter a metre, A none; tools/chamarel/chm.png): the slope's dry forest and thicket 3 to 11 m,
+     the highest 16 to 22 m, half of the shared builder's. What grows there (Wikipedia, "Mascarene forests", "Wildlife of Mauritius", "Psidium
+     cattleianum", CC BY-SA 4.0): the lowland's dry forest much overgrown by brought-in species, low trees with several thin stems, the dense thickets
+     of the guava (2 to 4 m), lantana, here and there a palm, a screw pine or a traveller's tree ---- */
+  const CHM = { x0: -170, z0: -380, nx: 80, nz: 40, cell: 40, v: null, s: 'A29,MMJA5,SSA66,GIIJONJLOAWPPSWVA62,FFFHGGJKLPNNUSOSTQQA54,FFIEA3,CFDHEDDGIIHHKHMNLLNA50,DFEFGFKGFHFADGGGEFEGFJKNLJIKLNA49,FGEFFGJHFGFCDHHFFEGGGEJHKJIIKKLA40,GEHGGA3,FFGFEIFFDEDDDFFEEEGJGIIIJIKIJLLNA40,EEGFHIHEIFEFEEEFEGHIDGHFEFFKGGHJKMOLLMLMA39,DFEEEHHHFHGFFFEEEACEJJILGFEJJGEELLKKIIMJIMA38,DAFEFFEEFEGFGFDFEADEILLMIJGMAMEDHHIHHJKLJLLA39,IGJHEDCGGDA6,FFEHIJIIKAJJEEHKGGGJIHIIKKA36,FHEFEFFDEEGFIFEEHHFFEJLKKIAALMJGHIEGHIIIIIIJA36,HFGHEDFDDGIFLMJGAOLHFEIMKA3,QOOJEFDEFHGIIJHA38,CGKJIJKKIIGHA5,IJIHJLA4,ONOJHIEEGHJHGIJA39,HKKJKKIFGIA8,JIA7,QPKGFGEFHIGGGA67,SNGFHFGIIGGHGA69,JFFFGHIGHHA70,MIFFGGIHA72,MMIEGIJMA71,QLONGIKKLMLGA68,SKKHFLNONLIDA69,NKEEMMIHLJGA69,POKJIHDCEHFEA68,ONOLECDEGGDFA3,FA21,IKDAFJHGA36,MKJHFHIKGFFCACIA18,IFAJJAHIIGKKA36,HDEDHHJKICDCGICFLA14,FGAAJMHHJIKMKMA38,DEHIIKEEAJGDFKIHA12,HHGADJKGIOONNMA38,EGFJKFDHAGAFIIGGMA10,HMOGCFCJIOKJLMHA43,CDHDGEIIEEHKA9,EIPLDDGFCGHKKHHIA43,DDDHGEIGCDEA9,KLIJGFGIDAPPMJGLA45,GEIDEEMHDA3,CA5,DEEJHDAJIFHKLIKIJA47,CHGEJDFAACCA8,EFCGLJEEHAAJA50,FFKHEECADA7,CADDAGIGA58,OFEEADDA4,CCADACAHJA66,EGEDACACAADAIKJA65,FIEHFACACDMCKIA66,EHFIGFAACGNGA68,FJIFEACADJMA175,' };
+  function canopy(x, z) {   // the canopy's height at a point, metres (bilinear; 0 where the map has none)
+    if (!CHM.v) { CHM.v = []; CHM.s.replace(/A(\d+),|([A-Z])/g, (m, n, c) => { if (n) for (let k = 0; k < +n; k++) CHM.v.push(0); else CHM.v.push(c.charCodeAt(0) - 65); return ''; }); }
+    const u = (x - CHM.x0) / CHM.cell - 0.5, v = (z - CHM.z0) / CHM.cell - 0.5, i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j; let a = 0, b = 0;
+    for (const [di, dj, w] of [[0, 0, (1 - fu) * (1 - fv)], [1, 0, fu * (1 - fv)], [0, 1, (1 - fu) * fv], [1, 1, fu * fv]]) {
+      const p = i + di, q = j + dj; if (p < 0 || q < 0 || p >= CHM.nx || q >= CHM.nz) continue; const h = CHM.v[q * CHM.nx + p]; if (h) { a += h * w; b += w; } }
+    return b > 0.01 ? a / b : 0;
+  }
+  // a crown: soft lumps [x, y, z, radius, flattening] and, over them, loose sprays of leaves that break their outline (lo: octahedra and fewer sprays)
+  function crown(g, R, L, col, tip, n, len, lo) {
+    const rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true; for (const [x, y, z, r, sy] of L) (lo ? oct : ico)(g, x, y, z, r, sy, vary(col, R, 0.16), R, 0.34); API.ROCK_SMOOTH = rs;
+    const from = g.P.length / 3;
+    for (let k = 0; k < (lo ? n * 0.45 : n); k++) {
+      const [x, y, z, r, sy] = L[k % L.length], a = R() * TAU, e = Math.asin(R() * 1.25 - 0.25), c = Math.cos(e), px = x + Math.cos(a) * c * r * 0.86, py = y + Math.sin(e) * r * sy * 0.86, pz = z + Math.sin(a) * c * r * 0.86;
+      const l = len * (0.7 + R() * 0.7) * (lo ? 1.3 : 1), w = l * 0.42, b = a + (R() - 0.5) * 1.4, ox = -Math.sin(b) * w, oz = Math.cos(b) * w, t = 0.72 + 0.5 * clamp((py - 0.3) / 0.6, 0, 1), v = 0.86 + R() * 0.28;
+      leaf(g, [px - ox, py - w * 0.3 * R(), pz - oz], [px + ox, py + w * 0.3 * R(), pz + oz], [px + Math.cos(b) * l * 0.8, py + l * (0.55 * Math.sin(e) - 0.1 + R() * 0.4), pz + Math.sin(b) * l * 0.8], col.map(q => q * t * v), tip.map(q => q * t * v));
+    }
+    return from;
+  }
+  const stems = (g, A, col) => { for (const [x, z, X, Y, Z, w] of A) { const d = Math.hypot(X - x, Z - z) || 1, ox = -(Z - z) / d * w, oz = (X - x) / d * w; leaf(g, [x - ox, 0, z - oz], [x + ox, 0, z + oz], [X, Y, Z], col, col); } };
+  function woodGeo(lo) {   // the slope's tree (height 1, the crown ~1 across): two or three thin pale stems, a loose broken crown from a third of its height up
+    const g = new GB(), R = rng(7841), bark = [0.36, 0.32, 0.26], few = LOD.tier === 0;   // (few: NIZKA, the phone's budget)
+    const L = few ? [[0.02, 0.7, 0, 0.27, 0.86], [0.24, 0.56, 0.1, 0.22, 0.78], [-0.2, 0.52, 0.17, 0.23, 0.8], [-0.06, 0.55, -0.25, 0.22, 0.78]]
+      : [[0.02, 0.74, 0.02, 0.22, 0.84], [0.25, 0.6, 0.08, 0.18, 0.8], [-0.2, 0.62, 0.15, 0.19, 0.8], [-0.05, 0.6, -0.24, 0.19, 0.78], [0.13, 0.52, 0.27, 0.17, 0.76], [-0.29, 0.5, -0.06, 0.16, 0.76], [0.21, 0.5, -0.2, 0.17, 0.74]];
+    const from = crown(g, R, L, [0.17, 0.28, 0.1], [0.27, 0.39, 0.15], few ? 22 : 63, few ? 0.13 : 0.085, lo);
+    stems(g, [[0.02, 0, 0.16, 0.6, 0.06, 0.028], [-0.03, 0.02, -0.18, 0.55, 0.1, 0.024], [0, -0.03, -0.04, 0.6, -0.18, 0.024]], bark);
+    return litUp(g.geometry(), from);
+  }
+  function thicketGeo(lo) {   // the guava's and the lantana's thicket (height 1, ~1 across): leaves down to the ground, an uneven top
+    const g = new GB(), R = rng(7853), few = LOD.tier === 0;
+    const L = few ? [[0.08, 0.46, 0.03, 0.32, 1.15], [-0.24, 0.33, 0.14, 0.27, 1.05], [0.05, 0.28, -0.27, 0.26, 1]]
+      : [[0.08, 0.52, 0.03, 0.26, 1.15], [-0.24, 0.38, 0.14, 0.23, 1.1], [0.05, 0.32, -0.27, 0.22, 1.05], [0.28, 0.27, 0.16, 0.19, 1], [-0.2, 0.25, -0.2, 0.18, 1]];
+    const from = crown(g, R, L, [0.17, 0.29, 0.11], [0.3, 0.42, 0.16], few ? 16 : 45, few ? 0.18 : 0.11, lo);
+    return litUp(g.geometry(), from);
+  }
+  function palmGeo(lo) {   // a palm or a screw pine, from behind the car the same: one thin grey stem, a head of long arching leaves
+    const g = new GB(), R = rng(7867), foot = [0.15, 0.26, 0.09], tip = [0.33, 0.44, 0.17], n = lo ? 9 : 15; cyl(g, 0, 0, 0, 0.022, 0.74, 5, [0.44, 0.41, 0.36]);
+    const from = g.P.length / 3;
+    for (let k = 0; k < n; k++) {
+      const a = k / n * TAU * 2 + R() * 0.5, up = k % 3 === 0 ? 0.24 : k % 3 === 1 ? 0.13 : 0.02, r = 0.26 + R() * 0.06, w = lo ? 0.075 : 0.055, c = Math.cos(a), s = Math.sin(a), mx = c * r, mz = s * r, my = 0.74 + up;
+      leaf(g, [mx + s * w, my, mz - c * w], [mx - s * w, my, mz + c * w], [0, 0.73, 0], tip, foot);
+      leaf(g, [mx + s * w, my, mz - c * w], [mx - s * w, my, mz + c * w], [c * (r + 0.2), my - 0.14 - R() * 0.08, s * (r + 0.2)], tip, tip);
+    }
+    return litUp(g.geometry(), from);
+  }
+  LOOK.treeGeo = () => [woodGeo(), thicketGeo(), palmGeo()];   // (the kinds own, own + 1, own + 2 of LOOK.tree)
+  let PP = null;   // (the build under way: the shared builder's P, its noise)
+  LOOK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
+    const h0 = canopy(x, z), sh = PP.n2(x * 0.045 - 7, z * 0.045 + 11), dry = PP.n2(x * 0.013 + 23, z * 0.013 - 5), n = vrNear(x, z), dd = n.i < 0 ? 99 : n.dd;   // (sh: the patches of the canopy, dry: the wider drier stretches)
+    const tint = (k) => { const v = k * (0.8 + sh * 0.36 + (r3 - 0.5) * 0.2), d = clamp((dry - 0.4) * 1.6, 0, 1) * (0.5 + r2 * 0.5); return [v * (1 + 0.34 * d), v * (1 + 0.06 * d), v * (0.94 - 0.08 * d)]; };
+    if (sp === 0) {
+      const m = h0 || 5, alt = caGround(x, z) + PP.D.base, home = houses.length && houses.some(b => Math.abs(b.x - x) < 38 && Math.abs(b.z - z) < 38);
+      if (r3 < (home ? 0.14 : alt < 200 ? 0.035 : 0.014)) return [own + 2, clamp(m * (0.9 + r4 * 0.5), 5, 12), 4.6 + r2 * 1.6, tint(1.05)];
+      const h = clamp(m * (r4 > 0.93 ? 1.55 : 0.72 + r4 * 0.6), 3.2, 20), w = Math.min(clamp(h * (1.1 + r2 * 0.4), 6, 15), Math.max(3.6, 2 * dd + 0.6));   // (no crown over the road)
+      return [own, h, w, tint(1)];
+    }
+    // the undergrowth and the scrub: under the trees and at the forest's edge 1.4 to 3.4 m, in the open lower and wider apart in height
+    const h = c === 1 ? 1.5 + r4 * 1.9 : 0.9 + r4 * r4 * 2.6, w = Math.min(h * (1.35 + r2 * 0.7) + 0.7, Math.max(2, 2 * dd));
+    return [own + 1, h, w, tint(1.04)];
+  };
+  // the ground: under the trees not the pasture's green but the forest's floor, dry leaves and earth with low green in patches; the open grass
+  // at the dry season's end uneven, straw-coloured in places
+  LOOK.gcol = (x, z, A, C, dd) => {
+    const f = API.vrLCf(x, z, 1) + 0.6 * API.vrLCf(x, z, 2), e = clamp((dd - 0.6) / 2.6, 0, 1), a = PP.n2(x * 0.16 + 5, z * 0.16 - 9), b = PP.n2(x * 0.035 - 3, z * 0.035 + 14), k = clamp(f * 1.15, 0, 1) * e;
+    if (k > 0) { const g = clamp(a * 1.3 - 0.2, 0, 1), F = [0.25 - 0.08 * g, 0.21 + 0.03 * g, 0.13 - 0.03 * g], q = 0.82 * k; for (let j = 0; j < 3; j++) C[j] += (F[j] * (0.86 + b * 0.3) - C[j]) * q; }
+    const o = (1 - k) * clamp(a * 0.7 + b * 0.8 - 0.4, 0, 1) * 0.75; if (o > 0) { const l = (C[0] + C[1]) * 0.5; C[0] += (l * 1.12 - C[0]) * o; C[1] += (l * 1.02 - C[1]) * o; C[2] += (l * 0.6 - C[2]) * o * 0.5; }
+  };
 
   /* ---- the verges (def's barrier stands wide of the road): mown by the asphalt over three quarters of the way to the barrier (the user's choice, 23. 12. 2026: a wider strip; half before), tall grass over the outer quarter up to the barrier and past it,
      low bushes behind it at the forest's edge (the bank of grass and shrubs of a tropical roadside; the width of the mown strip is not in a source). Soft
@@ -253,6 +330,29 @@
     });
   }
 
+  /* ---- the bare earth by the asphalt (bareAt): one mesh over the verge's grass, up to ~1 m wide, its outer edge ragged and thinning out to nothing,
+     the ends of a patch too; none at the side roads' mouths, the car parks and the paved footway ---- */
+  function shoulder(root, out, vergeAt, excluded, st) {
+    const pos = [], nor = [], col = [], idx = [], w = T.w, E = LOOK.shoulder, dI = LOD.tier === 0 ? 2 : 1, mouths = out.cestaRob || [], n1 = (x, k) => Math.sin(x * 1.9 + k) * 0.5 + Math.sin(x * 0.83 + k * 2.3) * 0.5;
+    for (const sd of [-1, 1]) {
+      let last = -2;
+      for (let i = Math.ceil(14 / T.ds); i < T.N - 14 / T.ds; i += dI) {
+        const s = i * T.ds, a = s - T.startS, bar = sd > 0 ? T.br[i] : T.bl[i], mid = w + 0.5;
+        const off = mouths.some(u => u[2] === sd && s > u[0] - 1 && s < u[1] + 1) || (sd > 0 && a > PAVE.s0 - 2 && a < PAVE.s1 + 2) || excluded(T.px[i] + T.nx[i] * sd * mid, T.pz[i] + T.nz[i] * sd * mid);
+        const t = off ? 0 : bareAt(s, sd); if (t < 0.02) continue;
+        const wd = Math.min(bar - w - 0.3, (0.3 + 0.75 * t) * (1 + 0.4 * n1(s, sd * 2 + 3))), v = 0.92 + 0.12 * n1(s * 0.7, sd + 9), al = Math.min(1, t * 1.6);
+        [[-0.05, 0], [0.04, 0.95], [wd * 0.45, 0.8], [wd, 0]].forEach(([d, A]) => { const o = w + d, y = Math.max(d < 0.45 ? 0.012 - 0.07 * Math.max(0, d) : -9, d > 0 ? vergeAt(i, sd, o) : -9);
+          pos.push(T.px[i] + T.nx[i] * sd * o, T.hy[i] + y + 0.022, T.pz[i] + T.nz[i] * sd * o); nor.push(0, 1, 0); col.push(E[0] * v, E[1] * v, E[2] * v, A * al); });
+        if (last === i - dI) { const b = pos.length / 3 - 8; for (let e = 0; e < 3; e++) sd > 0 ? idx.push(b + e, b + 1 + e, b + 4 + e, b + 1 + e, b + 5 + e, b + 4 + e) : idx.push(b + e, b + 4 + e, b + 1 + e, b + 1 + e, b + 4 + e, b + 5 + e); st.shoulder = (st.shoulder || 0) + T.ds * dI; }
+        last = i;
+      }
+    }
+    const geo = new THREE.BufferGeometry(); [['position', pos, 3], ['normal', nor, 3], ['color', col, 4]].forEach(([k, a, m]) => geo.setAttribute(k, new THREE.Float32BufferAttribute(a, m)));
+    geo.setIndex(idx); geo.computeBoundingSphere();
+    const me = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }));
+    me.receiveShadow = true; me.matrixAutoUpdate = false; me.renderOrder = 1; root.add(me);
+  }
+
   /* ---- the paved footway by the village (the user's choice, 23. 12. 2026: a narrow paved footway beside the road, level with the ground, no
      collision). OpenStreetMap has a 47 m way of paving stones on the right at s ~4389 to 4435, 5 to 6 m from the centre line, with no width:
      drawn 1.2 m wide (an estimate) along the map's line, kept between the shoulder and the barrier, on the verge's own drawn height (vergeAt);
@@ -302,12 +402,14 @@
       } else if (what === 'church') {   // the church: a plinth to the lowest corner, white walls, a gable roof of red iron, a bell tower at one end
         const L = Math.min(bl, 24), W = Math.min(bw, 14), ca = Math.cos(hd), sa = Math.sin(hd); let lo = 1e9, hi = -1e9;
         for (const [u, v] of [[-L / 2, -W / 2], [L / 2, -W / 2], [L / 2, W / 2], [-L / 2, W / 2]]) { const y = G(x + ca * u - sa * v, z + sa * u + ca * v); lo = Math.min(lo, y); hi = Math.max(hi, y); }
-        const y0 = hi + 0.3, wall = [0.94, 0.93, 0.88], tx = x + ca * (L / 2 - 1.6), tz = z + sa * (L / 2 - 1.6);
+        const y0 = hi + 0.3, wall = [1.36, 1.13, 1.02], roof = [0.48, 0.25, 0.2], pane = [0.2, 0.24, 0.27], tx = x + ca * (L / 2 - 1.6), tz = z + sa * (L / 2 - 1.6);
         box(g, x, lo - 0.4, z, L + 0.4, y0 - lo + 0.4, W + 0.4, hd, basalt, basaltT, true);   // (the plinth of basalt)
         box(g, x, y0, z, L, 6, W, hd, wall, null, true);
-        gable(g, x, y0 + 6, z, L + 1, W + 1, 3.6, hd, [0.62, 0.24, 0.18], wall);
+        gable(g, x, y0 + 6, z, L + 1, W + 1, 3.6, hd, roof, wall);
         box(g, tx, y0 + 6, tz, 3.2, 6.5, 3.2, hd, wall, wall);   // (the bell tower over the front)
-        gable(g, tx, y0 + 12.5, tz, 3.6, 3.6, 1.6, hd, [0.62, 0.24, 0.18], wall);
+        gable(g, tx, y0 + 12.5, tz, 3.6, 3.6, 1.6, hd, roof, wall);
+        for (let k = 0; k < 5; k++) { const u = -L / 2 + 2 + k * (L - 6.5) / 4; for (const v of [-1, 1]) box(g, x + ca * u - sa * v * (W / 2 + 0.02), y0 + 1.7, z + sa * u + ca * v * (W / 2 + 0.02), 1.1, 2.6, 0.08, hd, pane, null, true); }   // (the windows, their number and size an estimate)
+        box(g, x + ca * (L / 2 + 0.02), y0, z + sa * (L / 2 + 0.02), 0.08, 3, 1.8, hd, [0.36, 0.24, 0.16], null, true);   // (the door)
         st.churches++;
       }
       out.marks[what] = (out.marks[what] || 0) + 1;
@@ -328,6 +430,7 @@
       tc.addTo(root, true);
     }
     verges(root, out, matV, excluded, st);
+    shoulder(root, out, vergeAt, excluded, st);
     carParks(scen, root, out, pulls, st);
     footway(root, out, vergeAt, st);
     st.dan = danLevel(); if (st.dan) raceDay(scen, out, CR, excluded, st.dan, st);
@@ -473,6 +576,7 @@
     const ref = new Map(), mk = (key, fn) => { if (!ref.has(key)) ref.set(key, API.ownRnd(fn)); return ref.get(key); };   // (World's own numbers: the seeded race as it was)
     const KINDS = [['t0', () => plant(0, false), () => plant(0, true), FAR.tree], ['t1', () => plant(1, false), () => plant(1, true), FAR.shrub],
       ['t2', () => plant(2, false), () => plant(2, true), FAR.shrub], ['p1', () => API.btPlantGeo(1), () => API.btPlantGeo(1, true), FAR.low], ['p3', () => API.btPlantGeo(3), () => API.btPlantGeo(3, true), FAR.low]];
+    KINDS.push(['own0', () => woodGeo(), () => woodGeo(true), FAR.tree], ['own1', () => thicketGeo(), () => thicketGeo(true), FAR.shrub], ['own2', () => palmGeo(), () => palmGeo(true), FAR.tree]);
     const L = [];
     for (const m of root.children) {
       if (!m.isInstancedMesh || !m.instanceColor || !m.count) continue;
