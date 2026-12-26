@@ -11,10 +11,10 @@ const Vzmetenje = (function () {
   // ---- the relief: a table over a tile of 48 m that meets itself on every side (whole waves only), computed once a page load
   // [shortest, longest wave (m), height (m, root mean square), how many, direction (rad), its spread]
   const BANDS = {
-    grass: [[9, 17, 0.028, 8], [4, 8, 0.018, 9], [2, 3.6, 0.008, 9], [1.2, 1.7, 0.0035, 8]],
-    snow: [[9, 17, 0.030, 8], [4, 7, 0.015, 8], [1.8, 2.6, 0.004, 8]],
-    sand: [[7, 14, 0.020, 7], [1.3, 2.1, 0.016, 10, 0.5, 0.35], [0.8, 1.1, 0.004, 6, 0.7, 0.5]],
-    soil: [[6, 13, 0.014, 7], [2.2, 4.5, 0.012, 9], [0.9, 1.6, 0.005, 9]]
+    grass: [[9, 17, 0.030, 8], [4, 8, 0.027, 10], [2, 3.6, 0.011, 9], [1.2, 1.7, 0.0035, 8]],
+    snow: [[9, 17, 0.030, 8], [4, 7, 0.022, 9], [1.8, 2.6, 0.005, 8]],
+    sand: [[4.5, 11, 0.030, 10], [1.3, 2.1, 0.016, 10, 0.5, 0.35], [0.8, 1.1, 0.004, 6, 0.7, 0.5]],
+    soil: [[5, 11, 0.020, 9], [2.2, 4.5, 0.014, 9], [0.9, 1.6, 0.005, 9]]
   };
   const SEED = { grass: 2612, snow: 1226, sand: 7331, soil: 4157 };
   const KINDS = ['grass', 'sand', 'soil'];                      // the texture's three channels; in winter the first one is the snow's
@@ -69,7 +69,7 @@ const Vzmetenje = (function () {
   // ---- the ground's look: one texture, its three channels the light on the three reliefs for the race's sun; a material takes them by its vertices' weights (aVz)
   let tex = null, data = null, sunK = null;
   const uni = { uVzT: { value: null }, uVzK: { value: 1 } };
-  const STEEP = 4.2, DEEP = 1.6;   // (the slopes drawn steeper than they are: from the camera behind the car, 40 m off, the true ones would hardly be seen)
+  const STEEP = 3.0, DEEP = 1.5;   // (the slopes drawn steeper than they are: from the camera behind the car, 40 m off, the true ones would hardly be seen)
   function bake(sx, sy, sz) {
     data = data || new Uint8Array(N * N * 4); const l = STEEP / Math.max(sy, 0.45), m = N - 1;
     for (let p = 0; p < 3; p++) {
@@ -198,6 +198,23 @@ const Vzmetenje = (function () {
     const soft = clamp((M.sway || 1) - 1, 0, 1.5), D = deli || {}, am = clamp((D.amortizerji || 0) / 16, 0, 1), vz = clamp((D.vzmeti || 0) / 16, 0, 1), B = KINDS_V[M.cat] || ROAD;
     return { w: TAU * B[0] * (1 - 0.12 * soft) * (1 + 0.15 * vz), z: B[1] + 0.35 * am, up: B[2] * (1 + 0.5 * soft) * (1 - 0.15 * vz), dn: B[3] * (1 + 0.5 * soft) };
   }
+  // a simple car's rear wheels are part of its body's mesh (render.js rearWheel): each of their vertices knows its wheel (aVw: 1 left, 2 right) and
+  // the car's own paint material lifts it by uVw, how far the wheel lies from its place in the body: no mesh and no draw more
+  function mark(v) {
+    const g = v.body.geometry, a = new Uint8Array(g.attributes.position.count); for (const e of g.userData.wr || []) a.fill(e.z < 0 ? 1 : 2, e.a, e.b);
+    g.setAttribute('aVw', new THREE.BufferAttribute(a, 1)); v.vzw.g = g;
+  }
+  function fit(v) {   // (once, as the car's view is made: its material is not drawn yet)
+    const g = v.body && v.body.geometry, m = v.body && v.body.material; if (!g || !m || !m.userData || v.vzw || v.wr.length || v.wm.length || !(g.userData.wr || []).length) return;
+    const u = { value: new THREE.Vector2(0, 0) }, ob = m.onBeforeCompile, key = m.customProgramCacheKey;
+    m.onBeforeCompile = function (sh, r) {
+      ob.call(this, sh, r); sh.uniforms.uVw = u;
+      sh.vertexShader = 'attribute float aVw;\nuniform vec2 uVw;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.y += aVw > 1.5 ? uVw.y : aVw > 0.5 ? uVw.x : 0.0;');
+    };
+    m.customProgramCacheKey = function () { return 'vzw|' + key.call(this); };
+    v.vzw = { u: u.value, g: null, x: [0, 0], z: [0, 0] }; for (const e of g.userData.wr) { const i = e.z < 0 ? 0 : 1; v.vzw.x[i] = e.x; v.vzw.z[i] = e.z; }
+    mark(v);
+  }
   // one frame of the four springs: b the body's height over each wheel, s its speed, g the ground under the wheel (all m, from the plane driven on); g1 the ground now
   function step(S, P, g1, dt) {
     const n = Math.max(1, Math.min(12, Math.ceil(dt * 120))), e = dt / n;
@@ -224,7 +241,7 @@ const Vzmetenje = (function () {
   }
   function state(v, c) { const P = params(c.m, c.deli), E = v.kit && v.kit.E, gap = E && E.W && E.W.gap; if (gap > 0) P.up = Math.min(P.up, Math.max(0.015, gap)); return { P, g: [0, 0, 0, 0], b: [0, 0, 0, 0], s: [0, 0, 0, 0], x: 1e9, z: 0, y: 0, vy: 0, air: false, on: false, mean: 0 }; }
   const base = (w) => w.userData.vy0 === undefined ? w.userData.vy0 = w.position.y : w.userData.vy0;
-  function still(v) { const S = v.vz; if (!S || !S.on) { if (S) S.x = 1e9; return; } S.on = false; S.x = 1e9; S.mean = 0; for (const L of [v.wf, v.wr, v.wm]) for (const w of L) w.position.y = base(w); }
+  function still(v) { const S = v.vz; if (!S || !S.on) { if (S) S.x = 1e9; return; } S.on = false; S.x = 1e9; S.mean = 0; for (const L of [v.wf, v.wr, v.wm]) for (const w of L) w.position.y = base(w); if (v.vzw) v.vzw.u.set(0, 0); }
   function car(v, c, T, x, y, z, h, dt, off) {
     if (off || !T) return still(v);
     const S = v.vz || (v.vz = state(v, c)), P = S.P, M = c.m;
@@ -241,19 +258,24 @@ const Vzmetenje = (function () {
       else step(S, P, _g1, dt);
     }
     if (dt > 0) S.vy = air ? (y - S.y) / dt : 0; S.x = x; S.z = z; S.y = y; S.air = air; S.on = true;
-    const rigid = !v.wr.length && !v.wm.length, B = S.b; if (rigid) { B[2] = S.g[2]; B[3] = S.g[3]; S.s[2] = S.s[3] = 0; }   // (a simple car's rear wheels are part of its body)
+    const rw = v.vzw, rigid = !rw && !v.wr.length && !v.wm.length, B = S.b; if (rigid) { B[2] = S.g[2]; B[3] = S.g[3]; S.s[2] = S.s[3] = 0; }   // (rear wheels nothing can move: the body's back stays on them)
     const nY = c.nvY || 0, nP = c.nvP || 0, nR = c.nvR || 0, at = (k, lx, lz) => Math.max(S.g[k], B[k] - P.dn) - (nY + nP * lx - nR * lz);
     for (const w of v.wf) { const s = w.position.z; w.position.y = base(w) + at(s < 0 ? 0 : 1, w.position.x, s); }
     for (const w of v.wr) { const s = w.position.z; w.position.y = base(w) + at(s < 0 ? 2 : 3, w.position.x, s); }
     for (const w of v.wm) { const s = w.position.z; w.position.y = base(w) + at(s < 0 ? 2 : 3, w.position.x, s); }
     const L = M.a + M.b, pitch = ((B[0] + B[1]) - (B[2] + B[3])) / 2 / L, roll = -((B[1] + B[3]) - (B[0] + B[2])) / 2 / (2 * tw), mid = (B[2] + B[3]) / 2 + pitch * M.b;
     v.bodyG.position.y += mid - nY; v.bodyG.rotation.z += pitch - nP; v.bodyG.rotation.x += roll - nR;
+    if (rw) {
+      if (rw.g !== v.body.geometry) mark(v);   // (a crash gave it another body)
+      const b = v.bodyG, y0 = b.position.y, rz = Math.sin(b.rotation.z), rx = Math.sin(b.rotation.x), d = (i) => at(2 + i, rw.x[i], rw.z[i]) - (y0 + rz * rw.x[i] - rx * rw.z[i]);
+      rw.u.set(d(0), d(1));
+    }
     S.mean = (S.g[0] + S.g[1] + S.g[2] + S.g[3]) / 4;
   }
   // how much lower or higher than the plane driven on the ground under a car lies (its soft shadow goes with it)
   const mean = (v) => v.vz && v.vz.on ? v.vz.mean : 0;
 
-  const api = { N, TILE, KINDS, SINK, table, height, place, half, bake, light, wrap, ground, top, params, step, car, still, mean, under, plane, uni, get G() { return G; }, get hard() { return topHard; }, get winter() { return winter; }, set winter(v) { winter = !!v; }, get data() { return data; } };
+  const api = { N, TILE, KINDS, SINK, table, height, place, half, bake, light, wrap, ground, top, params, step, fit, car, still, mean, under, plane, uni, get G() { return G; }, get hard() { return topHard; }, get winter() { return winter; }, set winter(v) { winter = !!v; }, get data() { return data; } };
   if (typeof Render !== 'undefined' && Render.ext) Render.ext.vzmetenje = api;
   return api;
 })();
