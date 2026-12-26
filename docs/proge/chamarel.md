@@ -23,8 +23,8 @@ Okolica: skupna okolica prelazov `buildPrelaz` (`js/world-prelaz.js`) z videzom 
   - razgledišče na vrhu vzpona: tlakovano postajališče z nizkim zidcem iz bazalta na strani, kjer teren pada proti obali;
   - sladkorni trs v gostih vrstah samo na njivah iz vira (celice ESA WorldCover 2021 ob vasi, ~3850 do 4000 m); vrsta posevka v viru ni zapisana, trs je izbran kot značilen za okoliš;
   - pokošen pas ob asfaltu, proti ograji in za njo višja trava, ob robu gozda nizko grmovje (širina pokošenega pasu v viru ni določena);
-  - vaška cerkev pri križišču proti Plaine Champagne (obris iz OpenStreetMap): bela, z rdečo pločevinasto streho in nizkim zvonikom, brez imena in napisov;
-  - hiše iz obrisov 53 stavb iz OpenStreetMap, pod valovito pločevino (siva, rdeča, modra, zelena) ali ravnimi betonskimi strehami, generične in brez napisov; velika stavba pri ~4286 m (2195 m²) je sestavljena iz devetih kril po svojem obrisu.
+  - vaška cerkev pri križišču proti Plaine Champagne (obris iz OpenStreetMap, tloris križa): bela, z rdečo pločevinasto streho in nizkim zvonikom, brez imena in napisov;
+  - hiše po odprtih obrisih (45 v vasi iz Overture Maps, druge iz OpenStreetMap), pod ravnimi betonskimi strehami ali valovito pločevino (siva, rjasto rdeča, zelenkasta, modrikasta), generične in brez napisov; velika stavba pri ~4286 m (2195 m²) je sestavljena iz devetih kril po svojem obrisu.
 - **Obzorje**: pravi teren ~9 km naokoli (Copernicus DEM) z oceanom in meglico pod pobočjem.
 - **Cesta**: bela prekinjena sredinska črta (privzeta, ker za oznake ni vira), črno-rumene smerne table in jeklene ograje. Nobenih imen podjetij ali znakov služb.
 - **Odcepi in parkirišči** (OpenStreetMap, 21. 12. 2026): 13 stranskih cest na pravih mestih (712 do 4368 m), vsaka z zaporo; od 23. 12. 2026 tudi tlakovana pot desno pri 3066 m in razcep druge regionalne ceste desno pri 3091 m (plitev kot, zato je krak v podatkih začet 12 m prej na skupnem vozišču, `def.ustje`; zapora stoji počez na kraku). Manjše parkirišče (~3030 m) in večje (~4414 m, uvoz z odcepa pri 4368 m) z nekaj avti. Večje ima natančen obris iz OpenStreetMap. Material površine in črte v viru niso določeni (OpenStreetMap, 23. 12. 2026: parkirišči in dovozi nimajo oznake `surface`): narisan je asfalt s teksturo ceste, od 23. 12. 2026 z belimi črtami parkirnih mest (tretja faza), z obrabljenim robom in mehkim prehodom na dovoz.
@@ -78,6 +78,24 @@ Spremenjena je samo datoteka videza `js/world-chamarel.js`; trasa, širina, ogra
 
 Pogled na morje: kamera za avtom gleda navzdol in obzorja ne pokaže, zato morja s ceste ni mogoče videti drugače kot čez rob; tu ni spremembe.
 
-Meritev na telefonu (`perf.test.mjs`): povprečno 155 in največ 174 klicev risanja, povprečno 619 in največ 825 tisoč oglišč (meja 300 in 900 tisoč). Na najnižji stopnji grafike so krošnje preprostejše.
+## Videz: prvi in drugi krog (25. in 26. 12. 2026, veji `proge/chamarel-videz-2512` in `proge/chamarel-videz2-2512`)
+
+Spremenjena je samo datoteka videza `js/world-chamarel.js`; trasa, širina, ograja, fizika, kamere in `js/tracks/chamarel.js` so enake. Predmetov, v katere se avto lahko zaleti, je 122, na istih mestih kot v prvem krogu.
+
+**Prvi krog**: devet usekov, zid iz kamnitih košev v lasnicah, 45 hiš po odprtih obrisih, cerkev s tlorisom križa, zidan zid na razgledišču, koš (2898 m), zabojnik za plastenke (3600 m) in stojnici (3654 in 3662 m).
+
+**Drugi krog** (odgovor na vprašanje 691: »Še bolj podrobno: trava ob cesti, skale in strehe hiš naj bodo bolj podobne resničnim.«):
+
+- **Trava ob cesti**: listi namesto enakomernih pik. Pokošeni pas ima svojo teksturo in šope tankih bilk, visoka trava pahljače listov in snope z latjem. Rob ni več raven: bilke ležejo čez rob asfalta in čez rob gole prsti. Prejšnje odločitve veljajo: gola prst na istih mestih (313), visoka trava samo v zunanji četrtini in kjer je ograja vsaj 5 m od asfalta (`chamarel-pas` C), barva trave (659 A).
+- **Skale**: useki imajo plasti, police z zemljo in travo, razpoke in svetle robove proti soncu; strma tla tekstura skale namesto barvne ploskve; balvani razpoke. Zidovi iz bazalta in kamniti koši imajo posamezne kamne. Strmi kosi skupne bankine v usekih (zeleni pokončni trakovi, npr. pri 1680 m) se rišejo kot skala.
+- **Strehe**: betonske plošče z robnim zidcem, stiki, trakovi strešne lepenke, odkapnim robom in sledmi luž; pločevina s preklopi plošč, slemensko kapo, kapmi in žlebovi. Na delu ravnih streh vodni zbiralnik, sončni grelnik vode ali nastavki stebrov. Streha cerkve ima preklope, sleme, žlote in žlebove.
+- **Stene**: okna z globino in steklenimi lamelami, podzidki iz bazalta, na manjših prizidkih neometani zidaki, na nekaj najmanjših hišah pločevina, na stojnicah deske.
+- **Drevesa**: krošnje ob cesti niso več ozke stožčaste, odtenkov zelene je več. Nad cesto ne sega nobena (683).
+
+**Po virih**: obrisi hiš in cerkve (Overture Maps, OpenStreetMap), kamnina (star vulkanski bazalt, rdeča zemlja iz njegovega preperevanja), kamniti koši in mreže ob obnovi klanca. Popisni obrazec stanovanj 2011 pozna betonsko ploščo in pločevino kot strehi, zidake, pločevino in les kot stene ter sprašuje po zbiralniku vode na strehi in sončnem grelniku; deležev ne pove.
+
+**Domneve, brez vira za ta kraj**: etaže, vrsta in barva strehe posamezne hiše, robni zidci, lepenka, zbiralniki, grelniki, nastavki stebrov, lamele oken in obloge sten; plasti, police in višina usekov; vrsta visoke trave (gvinejska trava, »fataque«); mesta kamnitih košev; videz stojnic, koša in zabojnika. Fotografij kraja z odprto licenco iz delovnega okolja ni bilo mogoče odpreti, zato videz z njimi ni primerjan.
+
+Meritev na telefonu (`perf.test.mjs`, 26. 12. 2026): povprečno 164 in največ 223 klicev risanja, povprečno 606 in največ 803 tisoč oglišč (meja te proge 235 in 871 tisoč, splošna 300 in 900 tisoč). Na najnižji stopnji grafike so krošnje preprostejše.
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py chamarel --zapisi`, nastavitve v `tools/proga/proge.json`). Vire glej v `README.md` pod »Zasluge«.
