@@ -530,7 +530,7 @@
   // game's wider road and its bank cover the way, nor on ground too steep to be the way's own (the terrain model has the cutting's slope there);
   // at a side road the way stops at its edge, the cleared snow run down flat (way 185009325 ends at the car park's road)
   function footpaths(scen, A, vergeY) {
-    const T = A.T, MID = [0.57, 0.59, 0.64]; let len = 0;
+    const T = A.T, MID = [0.74, 0.77, 0.84]; let len = 0;
     const at = (x, z) => { const q = A.vrNear(x, z), g = A.vrGround(x, z); return q.i >= 0 && q.dd < 3.6 ? Math.max(g, vergeY(q.i, q.lat > 0 ? 1 : -1, Math.abs(q.lat))) : g; };
     for (const pl of OSM.paths) {
       const pts = along(pl, 3), D = pts.map((p, k) => { const a = pts[Math.max(0, k - 1)], b = pts[Math.min(pts.length - 1, k + 1)], h = Math.atan2(b[1] - a[1], b[0] - a[0]); return [-Math.sin(h), Math.cos(h)]; });
@@ -570,7 +570,7 @@
   const lineD = (list, x, z) => { let d = 1e9; for (const pl of list) for (let k = 0; k + 1 < pl.length; k++) d = Math.min(d, segD(x, z, [pl[k][0], pl[k][1], pl[k + 1][0], pl[k + 1][1]])); return d; };
   // trodden snow as footpaths() draws it, the way's own width; on the snowy strip flat, with no edges
   function walks(scen, A, vergeY) {
-    const T = A.T, MID = [0.57, 0.59, 0.64]; let len = 0; const Q = {};
+    const T = A.T, MID = [0.74, 0.77, 0.84]; let len = 0; const Q = {};
     const at = (x, z) => { const q = A.vrNear(x, z), g = A.vrGround(x, z); return q.i >= 0 && q.dd < 3.6 ? Math.max(g, vergeY(q.i, q.lat > 0 ? 1 : -1, Math.abs(q.lat))) : g; };
     const plane = (x, z) => { const q = A.vrNear(x, z); return T.yAt(T.queryLook(x, z, q.i, Q)) + 0.1 + 0.006 * Math.abs(q.lat); };   // (the strip's snow lies 0.05-0.14 m over the road's plane, higher further out)
     for (const { hw, pts } of WALK || []) {
@@ -710,7 +710,7 @@
      and Ylä-Koli's. Outlines, storeys and the flat roof: OpenStreetMap (ways in docs/proge/koli.md). Each whole house is moved off the road by the
      least that clears the barrier (d: metres x, z), the two big ones past the finish stay in place with the corner by the road cut back.
      The colours, the windows and the gables are an estimate. Looks only, all behind the barrier ---- */
-  const OCHRE = [0.8, 0.62, 0.3], RED = [0.55, 0.17, 0.12], PLASTER = [0.8, 0.78, 0.73], TIMBER = [0.5, 0.4, 0.31], ROOF = [0.84, 0.88, 0.95];   // (ROOF: the snow of a flat roof a shade bluer than the ground's, or the roof is lost in it)
+  const OCHRE = [0.5, 0.38, 0.2], RED = [0.36, 0.11, 0.08], PLASTER = [0.8, 0.78, 0.73], TIMBER = [0.5, 0.4, 0.31], ROOF = [0.84, 0.88, 0.95];   // (ROOF: the snow of a flat roof a shade bluer than the ground's, or the roof is lost in it)
   const HOUSES = [
     { d: [-2.8, -2.8], h: 3.6, col: OCHRE, p: [[-275.8, 187.2], [-282.6, 192.3], [-287.6, 185.7], [-292.3, 189.2], [-300.8, 177.9], [-289.3, 169.3]] },
     { d: [3.2, 2.4], h: 3, col: RED, p: [[-268.2, 198.8], [-258.1, 212.5], [-263.2, 216.2], [-273.3, 202.6]] },
@@ -722,8 +722,10 @@
     { d: [0, 0], h: 4.4, col: TIMBER, p: [[1044.8, 2266.3], [1038.5, 2269.8], [1039.7, 2295.7], [1049.1, 2297.6], [1053.4, 2294.6], [1057.2, 2292], [1061.4, 2286.7], [1063, 2281], [1061.5, 2277], [1058.5, 2274.4], [1049.4, 2268.6]] },
   ];
   for (const H of HOUSES) { H.q = H.p.map(p => [p[0] + H.d[0], p[1] + H.d[1]]); if (H.q.reduce((s, p, i) => { const q = H.q[(i + 1) % H.q.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) < 0) H.q.reverse(); }
+  // (way 399346589, building=ruins, 7 m from the barrier at 356 m left: the game's shoulder takes its road end, so it stands 3 m farther back)
+  const RUIN = { q: [[-290.9, 213], [-284.3, 208.4], [-275.8, 220.6], [-282.4, 225.2]].map(([x, z]) => [x + 1.7, z + 2.5]) }, STAND = [...HOUSES, RUIN];
   const segD = (x, z, s) => { const vx = s[2] - s[0], vz = s[3] - s[1], l2 = vx * vx + vz * vz || 1, t = Math.max(0, Math.min(1, ((x - s[0]) * vx + (z - s[1]) * vz) / l2)); return Math.hypot(x - s[0] - vx * t, z - s[1] - vz * t); };
-  const inHouse = (x, z, r) => HOUSES.some(({ q }) => { let ins = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) { const a = q[i], b = q[j]; if (segD(x, z, [a[0], a[1], b[0], b[1]]) < r) return true; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) ins = !ins; } return ins; });
+  const inHouse = (x, z, r) => STAND.some(({ q }) => { let ins = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) { const a = q[i], b = q[j]; if (segD(x, z, [a[0], a[1], b[0], b[1]]) < r) return true; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) ins = !ins; } return ins; });
 
   function house(scen, A, { q: pl, h, fl: storeys = 1, col, log }) {   // (log: bare log walls, the windows boarded over)
     const n = pl.length, gs = pl.map(p => A.vrGround(p[0], p[1])).sort((a, b) => a - b), lo = gs[0] - 0.4, fl = Math.max(gs[n >> 2] + 0.25, gs[n - 1] - 2.4), y1 = fl + h;
@@ -756,6 +758,33 @@
     }
     return win;
   }
+
+  // the sixth round (26. 12. 2026): the houses the builder has room for but knows no height of (def.bld, kind 0). It gave them 2-4 storeys at random;
+  // the only storeys the map has on the houses along the road are 1 (ways 628041076, 185010165, 185010013) and 2 (the hotel 185010010), so they get
+  // one storey under a snowy gable (an estimate, as are the colours: the map has none). A house whose outline is no rectangle is drawn wing by wing
+  // (WINGS, the corners from the map; 1555420306 without its 1.7 m link)
+  const WINGS = {
+    '254.4,1949.5': [[[248.6, 1949.3], [255.9, 1949.4], [255.8, 1958.4], [248.4, 1958.2]], [[252.9, 1940.7], [260.4, 1940.8], [260.2, 1950.4], [252.7, 1950.3]]],   // 253763486, the house at 2384 m
+    '-60.7,1585.6': [[[-68.8, 1577.8], [-61.8, 1573.2], [-49.6, 1591.4], [-56.6, 1596]], [[-60.2, 1590.7], [-63.2, 1592.6], [-66.9, 1587.1], [-63.9, 1585.1]]],   // 185009481
+    '-403.9,353.9': [[[-413.4, 351.3], [-402.9, 344.1], [-398.6, 350.4], [-409.1, 357.6]], [[-400.9, 352], [-396.7, 358.2], [-402.6, 362.2], [-406.8, 356]]],   // 185010011
+    '-284.5,1022.6': [[[-284.6, 1017], [-279.7, 1016.4], [-279.3, 1020.3], [-284.1, 1020.8]], [[-290.2, 1021.8], [-284.6, 1021], [-283.6, 1028.1], [-289.2, 1028.9]]],   // 1555420306
+    '-326,262.9': [[[-332, 263], [-326.1, 256.9], [-321.1, 261.7], [-327, 267.8]], [[-321.1, 261.7], [-319.9, 262.8], [-322.3, 265.3], [-323.5, 264.2]]],   // 628041077
+  };
+  const VASCOL = [RED, OCHRE, TIMBER, [0.66, 0.65, 0.61], RED, [0.42, 0.42, 0.41]], VAS = new Map();
+  const ring = (p) => (p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) < 0 ? p.slice().reverse() : p);
+  // (the builder asks this of each building that stands clear of the road and the side roads; the others are HOUSES or left out)
+  function ownVas(x, z) {
+    const A = World.api, k = A.T.def.bld.findIndex(b => b[0] === x && b[1] === z), [, , L, W, ang, , kind] = A.T.def.bld[k]; if (kind !== 0) return false;
+    const c = Math.cos(ang), s = Math.sin(ang), q = [[-L / 2, -W / 2], [L / 2, -W / 2], [L / 2, W / 2], [-L / 2, W / 2]].map(([u, v]) => [x + c * u - s * v, z + s * u + c * v]), id = x + ',' + z;
+    VAS.set(id, { x, z, col: VASCOL[k % VASCOL.length], q: (WINGS[id] || [q]).map(ring) }); return true;
+  }
+  function ruin(scen, A, q) {   // (walls 0.5-1.3 m high, broken off unevenly, and the snow between them)
+    const n = q.length, g = scen.get(q[0][0], q[0][1]), gy = q.map(p => A.vrGround(p[0], p[1])), W = [0.4, 0.33, 0.27];
+    q.forEach((a, k) => { const b = q[(k + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.max(2, Math.round(L / 2.4)), h = Math.atan2(b[1] - a[1], b[0] - a[0]);
+      for (let j = 0; j < m; j++) { const t = (j + 0.5) / m, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t, H = 0.5 + 0.8 * Math.abs(Math.sin(k * 2.3 + j * 1.7)); A.box(g, x, A.vrGround(x, z) - 0.3, z, L / m, H + 0.3, 0.3, h, W, SNOWC); } });
+    const P = q.map((p, k) => [p[0], gy[k] + 0.35, p[1]]); g.quadUp(P[0], P[1], P[2], P[3], [SNOWC, SNOWC, SNOWC, SNOWC]); return q;
+  }
+  function vas(scen, A) { const L = [...VAS.values()]; VAS.clear(); for (const H of L) { for (const q of H.q) house(scen, A, { q, h: 3, col: H.col }); } return L; }
 
   // a spruce under tykky: a stack of white rime-snow blobs tapering up a leaning column, a narrow green core just showing between them, a white cap
   function tykky(g, x, y, z, h, R, A) {
@@ -906,7 +935,7 @@ float koliN( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 -
     midPoles().forEach((mid, k) => { const [i, j] = OSM.spans[k], P = [OSM.poles[i], ...mid, j === 'trafo' ? OSM.trafo : OSM.poles[j]]; for (let q = 0; q + 1 < P.length; q++) cable.push([P[q][0], P[q][1], P[q + 1][0], P[q + 1][1]]); });
     const wireOff = (x, z) => cable.some(c => segD(x, z, c) < 3) || Math.hypot(x - OSM.trafo[0], z - OSM.trafo[1]) < 13;   // (and a small clearing about the transformer, an estimate)
     // (the houses' own ground, circles over the outline: no person, vehicle, sign or tent of the race day in a house)
-    for (const { q } of HOUSES) { const xs = q.map(p => p[0]), zs = q.map(p => p[1]); for (let x = Math.min(...xs); x <= Math.max(...xs); x += 2) for (let z = Math.min(...zs); z <= Math.max(...zs); z += 2) if (inHouse(x, z, 0.8)) push(x, z, 2.4); }
+    for (const { q } of STAND) { const xs = q.map(p => p[0]), zs = q.map(p => p[1]); for (let x = Math.min(...xs); x <= Math.max(...xs); x += 2) for (let z = Math.min(...zs); z <= Math.max(...zs); z += 2) if (inHouse(x, z, 0.8)) push(x, z, 2.4); }
     PULL = []; WALK = walkPlan(A);
     P.lamps = lampPlan(A, (x, z, sd) => A.vrNear(x, z).dd > 0.4 && clear(x, z, 0.5) && offSide(x, z, 1.5) && !inHouse(x, z, 1.5) && !cable.some(c => segD(x, z, c) < 1.2) && ![...OSM.stops, ...OSM.board, ...OSM.zebra, ...OSM.zebraSide, ...OSM.poles].some(q => Math.hypot(q[0] - x, q[1] - z) < 4));
     P.wireOff = (x, z) => wireOff(x, z) || inHouse(x, z, 2) || pathD(x, z) < 1.9 || walkD(x, z) < 0.9 || lineD(OSM.flights, x, z) < 1.5 || lineD(OSM.skiLit, x, z) < 3 || lineD([OSM.kolintie], x, z) < 4.6 || P.lamps.some(l => Math.hypot(l[0] - x, l[1] - z) < 1.6);   // (nor a tree in or against a house drawn from the map, on a foot way or against a lamp)
@@ -1041,7 +1070,7 @@ float koliN( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 -
       steps: OSM.steps.reduce((a, st) => a + stairs(scen, A, st, roadOff), 0),
       stopnice: OSM.flights.reduce((a, pl) => a + pl.slice(1).reduce((b, p, k) => b + stairs(scen, A, [pl[k], p, 999, 1], roadOff), 0), 0), hoja: walks(scen, A, ctx.vergeY), kolintie: kolintie(scen, A), smucine: skiTracks(scen, A, roadOff, OSM.skiLit, 4), zebra: zebra(scen, A), bikes: bikes(scen, A), wall: wall(scen, A), board: boards(scen, A), stops: stops(scen, A), tap: tap(scen, A), poles: poles(scen, A),
       ski: skiTracks(scen, A, roadOff, OSM.ski, 4) + skiTracks(scen, A, roadOff, OSM.nordic, 2.5), rock: P.osmRock || 0, cliff: (P.cliff || []).length,
-      pot: footpaths(scen, A, ctx.vergeY), luci: lamps(ctx, A, P.lamps || []), cerkev: CHURCH.reduce((a, H) => a + house(scen, A, H), 0), drobno: small(scen, A), bori: P.pines || 0 };
+      pot: footpaths(scen, A, ctx.vergeY), luci: lamps(ctx, A, P.lamps || []), cerkev: CHURCH.reduce((a, H) => a + house(scen, A, H), 0), vas: vas(scen, A), rusevina: ruin(scen, A, RUIN.q), drobno: small(scen, A), bori: P.pines || 0 };
     out.koli = { outcrops: P.rock.length, slabs, tykky: P.tyk.length, birches: P.bir.length, osm, brezina: face.faces, sneznaPlast: snowSheet(ctx, A) };
     // the answers of 23. 12. 2026: the belt of spruces behind the barrier (gozd 2), the snowy strip's young spruces, bushes and stones (pas 2)
     const RT = A.rng(23122); A.ROCK_SMOOTH = true;
@@ -1053,7 +1082,7 @@ float koliN( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 -
     for (const [x, z, h] of P.scrub || []) bush(scen.get(x, z), x, gH(x, z), z, h, RM, A);
     out.koli.barje = (P.bog || []).length; out.koli.grmovje = (P.scrub || []).length; out.koli.sneznaCesta = snowRoad(out.asphaltMat);
     A.ROCK_SMOOTH = rs;
-    World.ext.koli.face = face; World.ext.koli.plan = P; World.ext.koli.hoja = WALK; World.ext.koli.osm = osm; World.ext.koli.houses = HOUSES.map(H => H.q); World.ext.koli.cars = PULL.map(p => [p[0], p[1], inHouse(p[0], p[1], 2.5)]);   // (for the checks: tests/browser)
+    World.ext.koli.face = face; World.ext.koli.plan = P; World.ext.koli.hoja = WALK; World.ext.koli.osm = osm; World.ext.koli.houses = HOUSES.map(H => H.q); World.ext.koli.vas = osm.vas; World.ext.koli.cars = PULL.map(p => [p[0], p[1], inHouse(p[0], p[1], 2.5)]);   // (for the checks: tests/browser)
     if (World.ext.koliDan) World.ext.koliDan.build(ctx);   // (the race day: js/world-koli-dan.js)
     // (the roadside ground from the chase camera, js/world-chase-bt*.js: Koli's look under an id of its own, so the grey and blue patches on the
     // ploughed bank and the far band of js/world-chase-bt52.js, which draws them for the id 'koli' only, stay away: krpe 3, a clean white edge)
@@ -1105,9 +1134,9 @@ float koliN( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 -
     trees: { kinds: ['fir', 'pine'], forest: 0.4, h: [9, 19], omit: (x, z) => { const o = !!(PLAN && PLAN.wireOff(x, z)); if (o) PLAN.omitted = (PLAN.omitted || 0) + 1; return o; } },
     bld: { walls: [[0.55, 0.16, 0.12], [0.8, 0.62, 0.3], [0.88, 0.87, 0.83], [0.5, 0.42, 0.34], [0.7, 0.7, 0.68], [0.6, 0.2, 0.15]],
       roofs: [[0.28, 0.29, 0.31], [0.4, 0.18, 0.14], [0.5, 0.52, 0.54]] },
-    skiers: 50, nets: true, snowbanks: true, bankRound: 9,
+    skiers: 50, nets: false, snowbanks: true, bankRound: 9,
     animals: [],
-    ownHouse: isChurch,   // (the church keeps its collision block; drawn in extra)
+    ownHouse: (x, z) => isChurch(x, z) || ownVas(x, z),   // (the church and the plain houses keep their collision blocks; drawn in extra)
     pullCar,
     keepOut: (push) => { PLAN = plan(push); },
     extra,

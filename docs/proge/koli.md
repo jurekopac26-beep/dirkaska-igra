@@ -303,3 +303,27 @@ Samo videz: potek, širina in vožnja so nespremenjeni.
 **Slike** prej in potem: veja `slike/koli-videz5-2612`, mapa `koli-videz5/`; uporabnikov »ok« še ni potrjen.
 
 **Testi** (oddaja K638): `test:related` 25 od 25; `koli`, `cesta`, `sever`, `ograje`, `perf`, `world2`, `ljudje` zeleni; `golden --only=koli` 7 od 7 enakih. `world` je rdeč samo proti goldnu (861 mrež), pričakovano. `gfx` zahteva `koli` v `NO_WEAR` (`tests/browser/gfx.test.mjs`), ker na snegu ni obrabljenega asfalta.
+
+## Videz6: hiše po obrisih, ruševina, brez smučarskih mrež (26. 12. 2026, naloga K694)
+
+Samo videz: potek, širina in vožnja so nespremenjeni. Vir vseh vrstic: OSM © OpenStreetMap contributors, ODbL.
+
+| kaj | vir | zdaj v igri |
+|---|---|---|
+| rdeča stena pri 2400 m levo | way 253763486 (`building=yes`, brez višine, nadstropij in barve) | pritlična hiša z dvema zamaknjenima kriloma in snežno streho; prej 3 naključna nadstropja v živo rdeči |
+| 68 navadnih hiš v naselju in ob cesti | obrisi `building`; hiše z oznako ob cesti imajo `building:levels=1` (way 628041076, 185010165, 185010013), hotel 2 (185010010) | eno nadstropje, dvokapnica s snegom, 5 hiš po krilih; prej naključno 2–4 nadstropja. Višina 3 m in ena etaža pri neoznačenih sta **ocena** |
+| barve hiš | v viru jih ni | zamolkla rdeča, oker, les, siva: **ocena** |
+| ruševina pri 356 m levo | way 399346589 (`building=ruins`) | nizki podrti zidovi brez strehe, sneg med njimi; prej je ni bilo. V igri 3 m dlje od ceste, ker bankina seže v obris; višina zidov (0,5–1,3 m) je **ocena** |
+| oranžne varovalne mreže | ob cesti so samo tekaške proge (`piste:type=nordic`: way 335423501, 880346239, 50436999, 330713292, 330713291); smučišča (`downhill`) so od pregrade najmanj ~35 m | mrež ni več (prej na 10 mestih, npr. 1900 in 3050 m). Mreža za gledalce pri 3450 m je del dneva dirke in ostane |
+| pešpoti in kolesarske poti | iste poti kot prej | sredina steze svetla kot shojen sneg, ne siva kot asfalt; odtenek je **ocena** |
+
+| meritev (telefon, grafika NIZKA) | prejšnji krog | ta veja |
+|---|---|---|
+| največ klicev risanja | 261 | 260 |
+| največ oglišč | 749 tisoč | 749 tisoč |
+| povprečje klicev | 144 | 142 |
+| povprečje oglišč | 531 tisoč | 530 tisoč |
+
+**Ostaja**: videz cerkve, naravoslovni center pri 3910 m, redkejši gozd, ustje Kolintie; v skupnih datotekah oglate krošnje dreves in tanki konci snežnih nasipov.
+
+**Slike** prej in potem (350, 1900, 2400 m, za avtom): veja `slike/koli-videz6-2612`, mapa `koli-videz6/`; uporabnikov »ok« še ni potrjen.

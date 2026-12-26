@@ -40,6 +40,12 @@ try {
   const hs = await page.evaluate(() => World.ext.koli.houses.map(q => { let m = 1e9; q.forEach((p, k) => { const e = q[(k + 1) % q.length], n = Math.ceil(Math.hypot(e[0] - p[0], e[1] - p[1]) * 2);
     for (let j = 0; j < n; j++) { const v = World.api.vrNear(p[0] + (e[0] - p[0]) * j / n, p[1] + (e[1] - p[1]) * j / n); if (v.i >= 0) m = Math.min(m, v.dd); } }); return +m.toFixed(2); }));
   T.check(`the ${hs.length} houses stand at least 1.5 m behind the barrier (${hs.join(', ')} m)`, hs.length === 8 && hs.every(d => d >= 1.5));
+  // the sixth round: the plain houses of the map (VAS): each wing behind the barrier, one ruin, and no ski-run nets (only cross-country tracks come to the road)
+  const vas = await page.evaluate(() => [...World.ext.koli.vas, { q: [World.ext.koli.osm.rusevina], ruin: true }].map(H => { let m = 1e9; for (const q of H.q) q.forEach((p, k) => { const e = q[(k + 1) % q.length], n = Math.ceil(Math.hypot(e[0] - p[0], e[1] - p[1]) * 2);
+    for (let j = 0; j < n; j++) { const v = World.api.vrNear(p[0] + (e[0] - p[0]) * j / n, p[1] + (e[1] - p[1]) * j / n); if (v.i >= 0) m = Math.min(m, v.dd); } }); return { m, ruin: !!H.ruin, wings: H.q.length, bad: H.q.some(q => q.length !== 4) }; }));
+  T.check(`the ${vas.length - 1} plain houses and the ruin stand at least 1.5 m behind the barrier (the nearest ${Math.min(...vas.map(v => v.m)).toFixed(2)} m)`, vas.length > 20 && vas.every(v => v.m >= 1.5 && !v.bad));
+  T.check('five of them are drawn wing by wing, one is a ruin', vas.filter(v => v.wings === 2).length === 5 && vas.filter(v => v.ruin).length === 1);
+  T.check('no ski-run nets beside the cross-country tracks', await page.evaluate(() => Render.world.stats.nets === 0));
   const cars = await page.evaluate(() => World.ext.koli.cars);
   T.check(`none of the ${cars.length} parked cars stands in a house`, cars.length > 5 && !cars.some(c => c[2]), JSON.stringify(cars.filter(c => c[2])));
   // the second round: the pines made over, the lamps on the lit stretches (one of them at the most 60 m from the next), the foot ways, the church
