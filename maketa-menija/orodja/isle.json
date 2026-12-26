@@ -1097,5 +1097,96 @@
    "pad": 1.0,
    "skirt": false
   }
+ ],
+ [
+  "dades",
+  "top",
+  "isle-dades",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true,
+   "skirt": false
+  }
+ ],
+ [
+  "hafit",
+  "top",
+  "isle-hafit",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true,
+   "skirt": false
+  }
+ ],
+ [
+  "kudowa",
+  "top",
+  "isle-kudowa",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true,
+   "skirt": false
+  }
+ ],
+ [
+  "london",
+  "top",
+  "isle-london",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0,
+   "skirt": false
+  }
+ ],
+ [
+  "rio",
+  "top",
+  "isle-rio",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0,
+   "skirt": false
+  }
+ ],
+ [
+  "sipka",
+  "top",
+  "isle-sipka",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true,
+   "skirt": false
+  }
+ ],
+ [
+  "sogeri",
+  "top",
+  "isle-sogeri",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true,
+   "skirt": false
+  }
+ ],
+ [
+  "zurich",
+  "top",
+  "isle-zurich",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0,
+   "skirt": false
+  }
  ]
 ]

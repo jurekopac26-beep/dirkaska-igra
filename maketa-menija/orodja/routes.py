@@ -14,6 +14,7 @@ try:
 except ImportError: FF0 = 'ffmpeg'
 FF = os.environ.get('FFMPEG', FF0)
 OUT = os.path.join(SITE, 'assets', 'maps')
+JS = os.path.join(SITE, 'routes.js') if os.path.exists(os.path.join(SITE, 'routes.js')) or not os.path.isdir(os.path.join(SITE, 'js')) else os.path.join(SITE, 'js', 'routes.js')   # (the game keeps it in js/)
 os.makedirs(OUT, exist_ok=True)
 TRACKS = [j[0] for j in json.load(open('maps.json'))]   # (every track with a map from above, in maps.json's order)
 ROADS = ('vrsic', 'pikes')   # the open roads (the others' corners, by number, name the places of a track that has no names of its own)
@@ -108,7 +109,7 @@ def fly(t, R, L):   # the flyover (map version 1) of a track whose map R (its pl
         R['fly'] = dict({ 'fps': F['fps'], 'W': F['W'], 'H': F['H'] }, **({ 'loop': 1 } if F.get('loop') else {}), places=F['places'], frames=fr)
 
 def old_routes():
-    p = os.path.join(SITE, 'routes.js')
+    p = JS
     if not os.path.exists(p): return {}
     s = open(p, encoding='utf-8').read(); return json.loads(s[s.index('{'):s.rstrip().rindex(';')])
 OLD = old_routes() if ONLY else {}
@@ -118,7 +119,7 @@ for t in TRACKS:
         if t in OLD: data[t] = OLD[t]
         continue
     if FLY:
-        if t not in OLD: print(t, 'not in', SITE + '/routes.js yet'); continue
+        if t not in OLD: print(t, 'not in', JS, 'yet'); continue
         R = OLD[t]; fly(t, R, R['len']); data[t] = R; print(t, 'flyover', 'fly' in R); continue
     R = {}
     if not os.path.exists(os.path.join(RAW, 'top-%s.json' % t)): print(t, 'no map yet'); continue
@@ -152,7 +153,7 @@ for t in TRACKS:
 
 for t in OLD:   # (a track not in maps.json here: kept as it was)
     if t not in data: data[t] = OLD[t]
-with open(os.path.join(SITE, 'routes.js'), 'w') as f:
+with open(JS, 'w', encoding='utf-8') as f:
     f.write('/* The tracks: routes over the maps, heights, places and flyover frames (made by routes.py, do not edit). */\n')
     f.write('window.ROUTES = ' + json.dumps(data, separators=(',', ':'), ensure_ascii=False) + ';\n')
-print('routes.js', os.path.getsize(os.path.join(SITE, 'routes.js')) // 1024, 'KB')
+print('routes.js', os.path.getsize(JS) // 1024, 'KB')

@@ -14,6 +14,7 @@ from scipy import ndimage
 from geo_lib import RAW, HERE, Geo, track, at_s, fit_similarity
 
 SITE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..')
+JS = os.path.join(SITE, 'intro-data.js') if os.path.exists(os.path.join(SITE, 'intro-data.js')) or not os.path.isdir(os.path.join(SITE, 'js')) else os.path.join(SITE, 'js', 'intro-data.js')   # (the game keeps it in js/)
 ONLY = sys.argv[2].split(',') if len(sys.argv) > 2 else None   # (python3 intro_data.py <site> vrsic,spa: only these again, the others kept from <site>/intro-data.js)
 MAPS = os.path.join(HERE, 'raw', 'maps')
 P = json.load(open(os.path.join(RAW, 'places.json')))['tracks']
@@ -23,7 +24,7 @@ NO_FLIGHT = set(['medeu', 'tapini', 'zandvoort', 'baldy', 'bangsaen', 'beartooth
 MUSIC = {'Slovenia': 'slovenia', 'USA': 'usa', 'Finland': 'finland', 'Japan': 'japan', 'Monaco': 'monaco', 'Austria': 'austria', 'Belgium': 'belgium', 'Germany': 'germany', 'Australia': 'australia', 'South Africa': 'southafrica', 'Morocco': 'morocco', 'Canada': 'canada', 'Chile': 'chile', 'Brazil': 'brazil', 'Russia': 'russia', 'China': 'china', 'Thailand': 'thailand', 'Ireland': 'ireland', 'Switzerland': 'switzerland', 'Turkey': 'turkey', 'Kenya': 'kenya', 'Spain': 'spain', 'Denmark': 'denmark', 'Mexico': 'mexico', 'Tanzania': 'tanzania', 'Armenia': 'armenia', 'Mauritius': 'mauritius', 'Bosnia and Herzegovina': 'bosnia', 'Egypt': 'egypt'}
 
 def old_intro():
-    p = os.path.join(SITE, 'intro-data.js')
+    p = JS
     if not os.path.exists(p): return {}
     s = open(p, encoding='utf-8').read(); return json.loads(s[s.index('{'):s.rstrip().rindex(';')])
 OLD = old_intro() if ONLY else {}
@@ -131,7 +132,7 @@ for tid, pl in P.items():
         json.dump(o, open(os.path.join(SITE, 'assets', 'maps', 'heli-%s.json' % tid), 'w'), separators=(',', ':'), ensure_ascii=False)
         print(tid, 'heli path', len(C), 'frames,', os.path.getsize(os.path.join(SITE, 'assets', 'maps', 'heli-%s.json' % tid)) // 1024, 'KB')
 
-with open(os.path.join(SITE, 'intro-data.js'), 'w') as f:
+with open(JS, 'w', encoding='utf-8') as f:
     f.write('/* The intro before a race: each track\'s map placed on the Earth, its country (flag, music), its summit\'s name and the places marked over\n   the helicopter\'s flight (made by intro_data.py from landmarks.json, do not edit). */\n')
     f.write('window.INTRO = ' + json.dumps(out, separators=(',', ':'), ensure_ascii=False) + ';\n')
-print('intro-data.js', os.path.getsize(os.path.join(SITE, 'intro-data.js')) // 1024, 'KB')
+print('intro-data.js', os.path.getsize(JS) // 1024, 'KB')

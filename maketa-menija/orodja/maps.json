@@ -1025,5 +1025,88 @@
    "wet": true,
    "pad": 1.0
   }
+ ],
+ [
+  "dades",
+  "top",
+  "top-dades",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "hafit",
+  "top",
+  "top-hafit",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "kudowa",
+  "top",
+  "top-kudowa",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "london",
+  "top",
+  "top-london",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "rio",
+  "top",
+  "top-rio",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "sipka",
+  "top",
+  "top-sipka",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "sogeri",
+  "top",
+  "top-sogeri",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "zurich",
+  "top",
+  "top-zurich",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
  ]
 ]
