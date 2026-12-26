@@ -168,3 +168,12 @@ Viri: © OpenStreetMap contributors (ODbL 1.0), prek Overture Maps in neposredno
 - **Bele črte na cesti** (krasnahorka-crte-2512 = B): robni črti in sredinska, prekinjena (4 m črta, 8 m presledka), skozi ostrejše ovinke dvojna polna. So na vsem asfaltu dirke, tudi na cesti h gradu, ne na makadamu od 3330 m; prekinjene so v ustjih stranskih cest. OSM črt nima, zato je to izbira uporabnika, ne podatek iz vira.
 - **Strehe gradu** (krasnahorka-strehe-2512 = B): nova žgana opeka, rdeče-oranžna, namesto temnih streh kot pred požarom 2012; obnova je omenjena zgoraj, odtenek je ocena. Kapelica pod gradom ostane s temno streho, konica stolpa je kovinska.
 - Gozdni rob ostane (krasnahorka-rob = A).
+
+**Peti krog (26. 12. 2026**, biketraveler; samo videz bankine in tal ob njej, potek, širina in fizika so nespremenjeni):
+- **bankina po rabi tal** (prej enoten peščen ton od asfalta do gozda): pod drevjem odpadlo listje ob asfaltu in ob robu gozda, vmes in ob travnikih trava v lisah;
+- **nizki šopi trave** (0,24–0,44 m), redkejši tik ob asfaltu; ni jih na poteh, v priključkih, ob startu, cilju in kontrolnih točkah;
+- **posamezno apnenčasto kamenje** ob makadamu na koncu proge (od ~3330 m).
+
+Vir lege ceste, poti in rabe tal (`landuse=forest`, travniki): © prispevalci OpenStreetMap (ODbL); razporeditev barv in šopov upošteva tudi ESA WorldCover. **Odtenki bankine, listja, trave in kamenja ter lege posameznih šopov in kamnov so ocena, nepreverjena po fotografijah** (OSM jih nima).
+
+Poraba (`tests/browser/perf.test.mjs`): največ 126 klicev (meja proge 138) in 655 tisoč oglišč (meja proge 658 tisoč; pred petim krogom največ 639 tisoč), povprečno 118 klicev in 577 tisoč oglišč. Meja ni dvignjena, rezerve je samo ~3 tisoč oglišč: naslednji krog mora najprej kaj odvzeti.
