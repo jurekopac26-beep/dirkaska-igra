@@ -565,6 +565,7 @@
   // (The builder keeps its own `excluded` for the crowds and the trees: only the packs chained on LK.extra after this one see this.)
   // Called from the circuit's outermost own wrap of the extra (js/world-kildare-meje.js) with the builder's own object: a wrap between
   // (js/world-realizem15.js) hands kdExtra a copy, which the later packs never see.
+  World.ext.kildareList = { kdCard, kdLeafMat, kdUnit, kdLow, KD_LU };   // (the hedges' leaves: js/world-kildare-meje.js)
   World.ext.kildareLise = (o) => { if (o.out.kdAtlas) API.ownRnd(() => kdTrava(o, o.out.kdAtlas)); return kdLise(o); };   // (called last, by js/world-kildare-meje.js: the ways and yards are kept clear by then)
   function kdLise(o) {
     const T = API.T, ex0 = o.excluded; if (!ex0 || !T || !T.sf || !T.br || !T.bl) return 0;
