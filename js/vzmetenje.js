@@ -1,0 +1,259 @@
+// The ground beside the road and the cars' springs, drawing only (26. 12.): grass, sand, gravel, earth and snow lie gently uneven, and the wheels
+// follow exactly the ground the picture shows. One function of the place, height(kind, x, z), makes both: its slopes against the sun are the shading
+// of the ground (a small texture multiplied into the ground's own colour), its heights are what every wheel stands on. Each wheel moves up into its
+// arch and down again by itself; the body follows on four damped springs, as long and as soft as the vehicle's are. The physics never sees any of it:
+// nothing here writes to a car (c) or a track (T), and nothing draws from Math.random.
+const Vzmetenje = (function () {
+  'use strict';
+  const N = 512, TILE = 48, CELL = TILE / N, RANGE = 0.6, TAU = Math.PI * 2;
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
+
+  // ---- the relief: a table over a tile of 48 m that meets itself on every side (whole waves only), computed once a page load
+  // [shortest, longest wave (m), height (m, root mean square), how many, direction (rad), its spread]
+  const BANDS = {
+    grass: [[9, 17, 0.028, 8], [4, 8, 0.018, 9], [2, 3.6, 0.008, 9], [1.2, 1.7, 0.0035, 8]],
+    snow: [[9, 17, 0.030, 8], [4, 7, 0.015, 8], [1.8, 2.6, 0.004, 8]],
+    sand: [[7, 14, 0.020, 7], [1.3, 2.1, 0.016, 10, 0.5, 0.35], [0.8, 1.1, 0.004, 6, 0.7, 0.5]],
+    soil: [[6, 13, 0.014, 7], [2.2, 4.5, 0.012, 9], [0.9, 1.6, 0.005, 9]]
+  };
+  const SEED = { grass: 2612, snow: 1226, sand: 7331, soil: 4157 };
+  const KINDS = ['grass', 'sand', 'soil'];                      // the texture's three channels; in winter the first one is the snow's
+  const SINK = { grass: 0.015, snow: 0.04, sand: 0.035, soil: 0.005 };   // how deep a tyre stands in it (m)
+  const tables = {};
+  let winter = false;
+  let uu = 71993; const own = (fn) => { const r = Math.random; Math.random = () => (uu = (uu * 48271) % 2147483647) / 2147483647; try { return fn(); } finally { Math.random = r; } };   // (three.js names its objects with Math.random: a seeded race counts those calls)
+  const kindOf = (p) => p === 0 && winter ? 'snow' : KINDS[p];
+  function gen(a) { return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function table(name) {
+    if (tables[name]) return tables[name];
+    const h = new Float32Array(N * N), r = gen(SEED[name]), sx = new Float32Array(N), cx = new Float32Array(N), sz = new Float32Array(N), cz = new Float32Array(N);
+    for (const [lo, hi, rms, n, dir, spread] of BANDS[name]) for (let w = 0; w < n; w++) {
+      const lam = lo * Math.pow(hi / lo, (w + r()) / n), a = dir == null ? r() * TAU : dir + (r() * 2 - 1) * spread, A = rms * Math.sqrt(2 / n), p = r() * TAU;
+      let kx = Math.round(TILE / lam * Math.cos(a)); const kz = Math.round(TILE / lam * Math.sin(a)); if (!kx && !kz) kx = 1;
+      for (let i = 0; i < N; i++) { const u = TAU * kx * i / N + p, t = TAU * kz * i / N; sx[i] = Math.sin(u) * A; cx[i] = Math.cos(u) * A; sz[i] = Math.sin(t); cz[i] = Math.cos(t); }
+      for (let j = 0, o = 0; j < N; j++) { const a1 = cz[j], b1 = sz[j]; for (let i = 0; i < N; i++, o++) h[o] += sx[i] * a1 + cx[i] * b1; }
+    }
+    let s = 0; for (let o = 0; o < h.length; o++) s += h[o] * h[o];
+    const low = 1.5 * Math.sqrt(s / h.length); for (let o = 0; o < h.length; o++) h[o] -= low;   // (its crests about at the drawn surface, its hollows under it: a wheel stands in the grass, never over it)
+    return tables[name] = h;
+  }
+  // the relief's height (m) at a place, kind 0 grass or snow, 1 sand, 2 earth and gravel
+  function height(p, x, z) {
+    const tb = table(kindOf(p)), u = x / CELL, v = z / CELL, i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j, m = N - 1;
+    const i0 = i & m, i1 = (i + 1) & m, j0 = (j & m) * N, j1 = ((j + 1) & m) * N;
+    return (tb[j0 + i0] * (1 - fu) + tb[j0 + i1] * fu) * (1 - fv) + (tb[j1 + i0] * (1 - fu) + tb[j1 + i1] * fu) * fv;
+  }
+
+  // ---- what lies at a place of the track: out.p its kind (-1: asphalt, a kerb, paving, setts: flat), out.k how much of the relief (0 at the asphalt's edge, all of it 1.2 m on)
+  const DUNES = new Set(['sakhir', 'lusail', 'giza']);   // (def.offSurface 'gravel' that is a sandy desert: the wind's ripples)
+  function half(T, q) {
+    const wa = T.wa, b = T.open ? Math.min(T.N - 1, q.a + 1) : (q.a + 1) % T.N; let w = wa ? lerp(wa[q.a], wa[b], q.t) : T.w;
+    if (T.walk) w += T.walk[q.d > 0 ? 1 : 0][q.a];
+    return w;
+  }
+  function place(T, q, out) {
+    const code = T.surface(q, 'look'), si = q.d > 0 ? 1 : 0; out.code = code; out.p = -1; out.k = 0;
+    if (code !== 2 && code !== 3 && code !== 5 && code !== 6 && code !== 9) return out;
+    const w = half(T, q), kb = (T.curbS ? T.curbS[si] : T.curb0 || T.curb || [])[q.a] ? T.curbW || 0 : 0, e = Math.abs(q.d) - w;
+    const mown = T.gmown && T.gmown[si][q.a], makadam = T.def.roadSurface === 'makadam';
+    if (code === 5 || code === 6) out.p = 2;
+    else if (code === 3) {
+      const trap = T.gravW ? T.gravW[si][q.a] : (q.d > 0 ? T.gravR : T.gravL || [])[q.a];
+      out.p = mown ? 0 : T.def.runoffEarth ? 2 : makadam ? 2 : T.def.offSurface === 'gravel' && !trap && !(T.sand) && !DUNES.has(T.def.id) ? 2 : 1;
+    } else out.p = 0;
+    if (e <= 0) { out.k = code === 5 || code === 6 ? 0.45 : 0; return out; }
+    const k = clamp((e - kb - 0.1) / 1.1, 0, 1); out.k = makadam ? 0.45 + 0.55 * k : k;
+    return out;
+  }
+
+  // ---- the ground's look: one texture, its three channels the light on the three reliefs for the race's sun; a material takes them by its vertices' weights (aVz)
+  let tex = null, data = null, sunK = null;
+  const uni = { uVzT: { value: null }, uVzK: { value: 1 } };
+  const STEEP = 4.2, DEEP = 1.6;   // (the slopes drawn steeper than they are: from the camera behind the car, 40 m off, the true ones would hardly be seen)
+  function bake(sx, sy, sz) {
+    data = data || new Uint8Array(N * N * 4); const l = STEEP / Math.max(sy, 0.45), m = N - 1;
+    for (let p = 0; p < 3; p++) {
+      const h = table(kindOf(p)); let mean = 0; for (let o = 0; o < h.length; o += 7) mean += h[o]; mean /= Math.ceil(h.length / 7);
+      for (let j = 0, o = 0; j < N; j++) {
+        const up = ((j - 1) & m) * N, dn = ((j + 1) & m) * N, r = j * N;
+        for (let i = 0; i < N; i++, o++) {
+          const gx = (h[r + ((i + 1) & m)] - h[r + ((i - 1) & m)]) / (2 * CELL), gz = (h[dn + i] - h[up + i]) / (2 * CELL);
+          data[o * 4 + p] = clamp(Math.round(127.5 + 127.5 * clamp(-(gx * sx + gz * sz) * l + (h[o] - mean) * DEEP, -RANGE, RANGE) / RANGE), 0, 255);
+        }
+      }
+    }
+    for (let o = 3; o < data.length; o += 4) data[o] = 255;
+  }
+  // the race's light (render.js, once a frame: it bakes only when the sun or the season has changed): off the way to the sun [x, y, z], k how strongly it draws the relief
+  function light(off, k) {
+    uni.uVzK.value = k; const n = Math.hypot(off[0], off[1], off[2]) || 1, x = off[0] / n, y = off[1] / n, z = off[2] / n;
+    if (tex && sunK && sunK[3] === winter && sunK[0] * x + sunK[1] * y + sunK[2] * z > 0.998) return;
+    sunK = [x, y, z, winter]; bake(x, y, z);
+    if (!tex) {
+      tex = own(() => new THREE.DataTexture(data, N, N, THREE.RGBAFormat)); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.generateMipmaps = true; tex.anisotropy = 2; uni.uVzT.value = tex;
+    }
+    tex.needsUpdate = true;
+  }
+  const VH = 'attribute vec3 aVz; varying vec3 vVz; varying vec2 vVzP;\n', VB = 'vVz = aVz; vVzP = position.xz * ' + (1 / TILE).toFixed(8) + ' + ' + (0.5 / N).toFixed(8) + ';\n}';
+  const FH = 'uniform sampler2D uVzT; uniform float uVzK; varying vec3 vVz; varying vec2 vVzP;\n';
+  // (in a shadow the sky alone lights the ground from all sides: there the relief is softer, under half of what the sun makes of it)
+  const FB = 'if (vVz.x + vVz.y + vVz.z > 0.004) { float vzD = dot(reflectedLight.directDiffuse, vec3(1.0)); gl_FragColor.rgb *= 1.0 + uVzK * ' + RANGE.toFixed(2) + ' * mix(0.42, 1.0, clamp(1.7 * vzD / (vzD + dot(reflectedLight.indirectDiffuse, vec3(1.0)) + 1e-4), 0.0, 1.0)) * dot(vVz, texture2D(uVzT, vVzP).rgb * 2.0 - 1.0); }\n#include <fog_fragment>';
+  function wrap(m) {
+    if (m.userData.vzm) return; m.userData.vzm = true;
+    const prev = m.onBeforeCompile, key = 'vzm|' + m.customProgramCacheKey();
+    m.onBeforeCompile = (sh, r) => {
+      prev.call(m, sh, r); sh.uniforms.uVzT = uni.uVzT; sh.uniforms.uVzK = uni.uVzK;
+      sh.vertexShader = VH + sh.vertexShader.replace(/\}\s*$/, VB); sh.fragmentShader = FH + sh.fragmentShader.replace('#include <fog_fragment>', FB);
+    };
+    m.customProgramCacheKey = () => key; m.needsUpdate = true;
+  }
+
+  // ---- the drawn ground of a new world: every opaque, near level surface beside the road gets its weights, and its triangles an index by place (top)
+  let G = null;   // { T, head: Map cell -> first entry, next, tri, geo (typed, growing), n, geos: [{ p, i }] }
+  const CG = 6, NEAR = 45, GC = 45, now = () => typeof performance !== 'undefined' ? performance.now() : Date.now();
+  const ck = (a, b) => (a + 32768) * 65536 + b + 32768;
+  function grow(g) { const f = (A, C) => { const B = new C(A.length * 2); B.set(A); return B; }; g.next = f(g.next, Int32Array); g.tri = f(g.tri, Uint32Array); g.geo = f(g.geo, Uint16Array); }
+  const _q = {}, _b = {}, _o = {};
+  const plane = (T, q) => T.yAt(q) + (T.bank ? T.bankAt(q.s, q.d, _b).dy : 0);
+  const real = (def) => !!def && !def.test && !def.pending;
+  const groundMat = (m, sheet) => !!m && !Array.isArray(m) && (m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.isMeshStandardMaterial) && (!m.transparent || sheet) && !(m.alphaTest > 0) && !(m.userData && m.userData.noVz);
+  // what stands beside the road is not ground (people, steps, boards, buildings); a surface of asphalt outside the track is, but flat and hard
+  const PROP = new Set(['people', 'standSteps', 'sceneThings', 'life', 'brakeBoards', 'zaslon-okvir']);
+  const prop = (o) => PROP.has(o.name) || !!(o.userData && (o.userData.noVz || o.userData.crowdUV || o.userData.stand || o.userData.stavbe));
+  const sheet = (o) => o.name === 'runoff-gravel' || !!(o.userData && o.userData.rob);   // (a layer with soft edges laid on the ground: gravel, a verge)
+  const soft = (o) => !!(o.material.userData.grassLook || o.userData.rob || o.userData.zameti || o.name === 'zameti' || o.name === 'rob' || o.name === 'runoff-gravel');
+  const paved = (m, T) => !!m.userData.asLook || (m.isMeshPhongMaterial && T.def.roadSurface !== 'makadam');
+  function* ground(world, T, winterOn) {
+    winter = !!winterOn; G = null;
+    const g = { T, head: new Map(), next: new Int32Array(4096), tri: new Uint32Array(4096), geo: new Uint16Array(4096), n: 0, geos: [] };
+    const cells = new Map(), look = real(T.def) && !T.free, st = g.st = { meshes: 0, verts: 0, tris: 0, ms: 0 };
+    for (let i = 0; i < T.N; i++) { const k = ck(Math.floor(T.px[i] / GC), Math.floor(T.pz[i] / GC)), L = cells.get(k); if (L) L.push(i); else cells.set(k, [i]); }
+    const close = (x, z) => {   // the road's nearest sample, -1 past 45 m
+      const a = Math.floor(x / GC), b = Math.floor(z / GC); let bi = -1, bd = NEAR * NEAR;
+      for (let u = a - 1; u <= a + 1; u++) for (let v = b - 1; v <= b + 1; v++) { const L = cells.get(ck(u, v)); if (L) for (let n = 0; n < L.length; n++) { const i = L[n], dx = x - T.px[i], dz = z - T.pz[i], d = dx * dx + dz * dz; if (d < bd) { bd = d; bi = i; } } }
+      return bi;
+    };
+    const list = [], seen = new Set();
+    if (world.root) world.root.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && o.geometry && groundMat(o.material, sheet(o)) && !prop(o) && !seen.has(o.geometry)) { seen.add(o.geometry); list.push(o); } });
+    let t0 = now(); const t1 = t0;
+    for (const o of list) {
+      if (o.matrixAutoUpdate) o.updateMatrix(); const e = o.matrix.elements, P = o.geometry.attributes.position, Nn = o.geometry.attributes.normal;
+      if (!P || !Nn || P.isInterleavedBufferAttribute || e[0] !== 1 || e[5] !== 1 || e[10] !== 1 || e[12] || e[13] || e[14]) continue;
+      if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+      const bs = o.geometry.boundingSphere; if (!(bs.radius > 0)) continue;
+      const pa = P.array, na = Nn.array, ps = P.itemSize, ns = Nn.itemSize, n = P.count, nq = na instanceof Float32Array ? 1 : na instanceof Int8Array ? 127 : 32767, rel = new Float32Array(n).fill(9), hard = paved(o.material, T), whole = soft(o); let w = null, any = false;
+      for (let v = 0; v < n; v++) {
+        if (na[v * ns + 1] < 0.6 * nq) continue;
+        const x = pa[v * ps], y = pa[v * ps + 1], z = pa[v * ps + 2], hi = close(x, z); if (hi < 0) continue;
+        const q = T.query(x, z, hi, _q), r = y - plane(T, q); if (!(r > -3 && r < 2)) continue;
+        rel[v] = r; any = true;
+        if (look && !hard) {
+          const pl = place(T, q, _o); if (pl.p < 0) continue;
+          const k = pl.k * clamp((NEAR - Math.abs(q.d)) / 20, 0, 1) * (whole ? clamp((3 - Math.abs(r)) / 2, 0, 1) : clamp((0.35 - r) / 0.2, 0, 1) * clamp((1.5 + r) / 0.8, 0, 1)); if (k <= 0) continue;   // (a mesh of paths and things in one: only what lies on the ground)
+          w = w || new Uint8Array(n * 4); w[v * 4 + pl.p] = Math.round(k * 255);
+        }
+        if ((v & 255) === 255 && now() - t0 > 8) { yield; t0 = now(); }
+      }
+      st.verts += n;
+      if (!any) continue;
+      if (w) { o.geometry.setAttribute('aVz', new THREE.BufferAttribute(w, 4, true)); wrap(o.material); st.meshes++; }
+      // its triangles that lie close to the plane the cars drive on, by cells of 6 m
+      const ix = o.geometry.index, ia = ix ? ix.array : null, m = (ix ? ix.count : n) / 3, gi = g.geos.length; let put = false;
+      if (gi > 65000) continue;
+      for (let t = 0; t < m; t++) {
+        const a = ia ? ia[t * 3] : t * 3, b = ia ? ia[t * 3 + 1] : t * 3 + 1, c = ia ? ia[t * 3 + 2] : t * 3 + 2;
+        if (rel[a] > 2 || rel[b] > 2 || rel[c] > 2 || Math.max(rel[a], rel[b], rel[c]) < -0.7 || Math.min(rel[a], rel[b], rel[c]) > 0.3) continue;
+        const ax = pa[a * ps], az = pa[a * ps + 2], bx = pa[b * ps], bz = pa[b * ps + 2], cx = pa[c * ps], cz = pa[c * ps + 2];
+        const x0 = Math.floor(Math.min(ax, bx, cx) / CG), x1 = Math.floor(Math.max(ax, bx, cx) / CG), z0 = Math.floor(Math.min(az, bz, cz) / CG), z1 = Math.floor(Math.max(az, bz, cz) / CG);
+        if ((x1 - x0 + 1) * (z1 - z0 + 1) > 400) continue;
+        for (let u = x0; u <= x1; u++) for (let v = z0; v <= z1; v++) {
+          if (g.n === g.next.length) grow(g);
+          const k = ck(u, v), h = g.head.get(k); g.next[g.n] = h === undefined ? -1 : h; g.tri[g.n] = t; g.geo[g.n] = gi; g.head.set(k, g.n++); put = true;
+        }
+        if ((t & 511) === 511 && now() - t0 > 8) { yield; t0 = now(); }
+      }
+      if (put) g.geos.push({ pa, ps, ia, hard });
+      if (now() - t0 > 8) { yield; t0 = now(); }
+    }
+    g.next = g.next.slice(0, g.n); g.tri = g.tri.slice(0, g.n); g.geo = g.geo.slice(0, g.n); st.tris = g.n; st.ms = now() - t1; G = g;
+  }
+  // the drawn ground's own height at a place, relative to y (the plane driven on there): the highest surface within -0.7 .. +0.2 m of it, null where none is drawn
+  let topHard = false;   // (top: the surface it found is asphalt)
+  function top(T, x, z, y) {
+    topHard = false; if (!G || G.T !== T) return null; let i = G.head.get(ck(Math.floor(x / CG), Math.floor(z / CG))), best = null; if (i === undefined) return null;
+    for (; i >= 0; i = G.next[i]) {
+      const o = G.geos[G.geo[i]], t = G.tri[i] * 3, p = o.pa, s = o.ps, a = (o.ia ? o.ia[t] : t) * s, b = (o.ia ? o.ia[t + 1] : t + 1) * s, c = (o.ia ? o.ia[t + 2] : t + 2) * s;
+      const ax = p[a] - x, az = p[a + 2] - z, bx = p[b] - x, bz = p[b + 2] - z, cx = p[c] - x, cz = p[c + 2] - z;
+      const wa = bx * cz - cx * bz, wb = cx * az - ax * cz, wc = ax * bz - bx * az, sum = wa + wb + wc; if (sum === 0) continue;
+      const e = -1e-4 * Math.abs(sum); if (sum > 0 ? wa < e || wb < e || wc < e : wa > -e || wb > -e || wc > -e) continue;
+      const r = (p[a + 1] * wa + p[b + 1] * wb + p[c + 1] * wc) / sum - y; if (r > -0.7 && r < 0.2 && (best === null || r > best)) { best = r; topHard = o.hard; }
+    }
+    return best;
+  }
+
+  // ---- the springs. By the kind of vehicle: [how fast it rocks (Hz), damping, up into the arch, down out of it (m)]
+  const KINDS_V = { dirkalni: [3.4, 0.5, 0.028, 0.03], super: [2.3, 0.36, 0.04, 0.05], sportni: [1.9, 0.32, 0.05, 0.06], reli: [1.7, 0.3, 0.08, 0.1], teren: [1.35, 0.23, 0.11, 0.14], tovornjaki: [1.45, 0.23, 0.08, 0.1], posebni: [1.5, 0.26, 0.08, 0.1] }, ROAD = [1.7, 0.28, 0.055, 0.07];
+  function params(M, deli) {
+    const soft = clamp((M.sway || 1) - 1, 0, 1.5), D = deli || {}, am = clamp((D.amortizerji || 0) / 16, 0, 1), vz = clamp((D.vzmeti || 0) / 16, 0, 1), B = KINDS_V[M.cat] || ROAD;
+    return { w: TAU * B[0] * (1 - 0.12 * soft) * (1 + 0.15 * vz), z: B[1] + 0.35 * am, up: B[2] * (1 + 0.5 * soft) * (1 - 0.15 * vz), dn: B[3] * (1 + 0.5 * soft) };
+  }
+  // one frame of the four springs: b the body's height over each wheel, s its speed, g the ground under the wheel (all m, from the plane driven on); g1 the ground now
+  function step(S, P, g1, dt) {
+    const n = Math.max(1, Math.min(12, Math.ceil(dt * 120))), e = dt / n;
+    for (let k = 0; k < 4; k++) {
+      const g0 = S.g[k], gv = dt > 0 ? (g1[k] - g0) / dt : 0, gd = clamp(gv, -1, 1); let b = S.b[k], s = S.s[k];
+      for (let i = 1; i <= n; i++) {
+        const g = g0 + gv * e * i; s += (P.w * P.w * (g - b) + 2 * P.z * P.w * (gd - s)) * e; b += s * e;
+        if (g - b > P.up) { b = g - P.up; if (s < gd) s = gd; }   // (at the bump stop: the wheel lifts the body with it)
+      }
+      S.b[k] = b; S.s[k] = s; S.g[k] = g1[k];
+    }
+  }
+
+  // ---- a car's wheels and body in this frame (render.js updateCars, after its own pose: the body's lean and dive stay as they are, this comes on top)
+  const _w = [{}, {}, {}, {}], _g1 = [0, 0, 0, 0], _pl = {};
+  function under(T, c, k, x, z) {   // the ground a wheel stands on at a place, from the plane driven on
+    const q = T.query(x, z, c.wq && c.wq[k] && c.wq[k].a >= 0 ? c.wq[k].a : c.q ? c.q.a : -1, _w[k]), pl = place(T, q, _pl), code = pl.code;
+    if (code === 0 || code === 7 || code === 8) return 0;
+    const t = top(T, x, z, plane(T, q));
+    if (code === 4) return clamp(t === null ? 0 : t, 0, 0.05);
+    if (code === 1) return clamp(t === null ? 0.05 : t, 0, 0.1) + 0.006 * Math.sin((q.s || 0) * TAU / 0.9);   // (a kerb: its own height and its teeth, by the place)
+    const base = clamp(t === null ? (pl.p === 1 ? 0.03 : -0.05) * pl.k : t, -0.25, 0.12);
+    return pl.p < 0 || (t !== null && topHard) ? base : base + pl.k * (height(pl.p, x, z) - SINK[kindOf(pl.p)]);
+  }
+  function state(v, c) { const P = params(c.m, c.deli), E = v.kit && v.kit.E, gap = E && E.W && E.W.gap; if (gap > 0) P.up = Math.min(P.up, Math.max(0.015, gap)); return { P, g: [0, 0, 0, 0], b: [0, 0, 0, 0], s: [0, 0, 0, 0], x: 1e9, z: 0, y: 0, vy: 0, air: false, on: false, mean: 0 }; }
+  const base = (w) => w.userData.vy0 === undefined ? w.userData.vy0 = w.position.y : w.userData.vy0;
+  function still(v) { const S = v.vz; if (!S || !S.on) { if (S) S.x = 1e9; return; } S.on = false; S.x = 1e9; S.mean = 0; for (const L of [v.wf, v.wr, v.wm]) for (const w of L) w.position.y = base(w); }
+  function car(v, c, T, x, y, z, h, dt, off) {
+    if (off || !T) return still(v);
+    const S = v.vz || (v.vz = state(v, c)), P = S.P, M = c.m;
+    const ch = Math.cos(h), sh = Math.sin(h), tw = M.wid * 0.43, go = Math.hypot(x - S.x, z - S.z), jump = go > 4, air = !!c.air, hang = air ? Math.min(0, (c.roadY == null ? c.y : c.roadY) - c.y) : 0;
+    const f = jump ? 1 : 1 - Math.exp(-(go + 0.02) / 0.22);
+    for (let k = 0; k < 4; k++) {
+      const lx = k < 2 ? M.a : -M.b, lz = k & 1 ? tw : -tw, g = under(T, c, k, x + lx * ch - lz * sh, z + lx * sh + lz * ch) + hang;
+      _g1[k] = S.g[k] + (g - S.g[k]) * (air ? 1 : f);
+    }
+    if (jump) for (let k = 0; k < 4; k++) { S.b[k] = S.g[k] = _g1[k]; S.s[k] = 0; }
+    else {
+      if (S.air && !air) for (let k = 0; k < 4; k++) S.s[k] = clamp(S.vy * 0.45, -1.6, 0);   // (just down: the body goes on into its springs)
+      if (air) for (let k = 0; k < 4; k++) { const b = S.b[k] * Math.exp(-dt * 6); S.b[k] = b; S.s[k] = 0; S.g[k] = _g1[k]; }   // (in the air: the springs out, the wheels hanging)
+      else step(S, P, _g1, dt);
+    }
+    if (dt > 0) S.vy = air ? (y - S.y) / dt : 0; S.x = x; S.z = z; S.y = y; S.air = air; S.on = true;
+    const rigid = !v.wr.length && !v.wm.length, B = S.b; if (rigid) { B[2] = S.g[2]; B[3] = S.g[3]; S.s[2] = S.s[3] = 0; }   // (a simple car's rear wheels are part of its body)
+    const nY = c.nvY || 0, nP = c.nvP || 0, nR = c.nvR || 0, at = (k, lx, lz) => Math.max(S.g[k], B[k] - P.dn) - (nY + nP * lx - nR * lz);
+    for (const w of v.wf) { const s = w.position.z; w.position.y = base(w) + at(s < 0 ? 0 : 1, w.position.x, s); }
+    for (const w of v.wr) { const s = w.position.z; w.position.y = base(w) + at(s < 0 ? 2 : 3, w.position.x, s); }
+    for (const w of v.wm) { const s = w.position.z; w.position.y = base(w) + at(s < 0 ? 2 : 3, w.position.x, s); }
+    const L = M.a + M.b, pitch = ((B[0] + B[1]) - (B[2] + B[3])) / 2 / L, roll = -((B[1] + B[3]) - (B[0] + B[2])) / 2 / (2 * tw), mid = (B[2] + B[3]) / 2 + pitch * M.b;
+    v.bodyG.position.y += mid - nY; v.bodyG.rotation.z += pitch - nP; v.bodyG.rotation.x += roll - nR;
+    S.mean = (S.g[0] + S.g[1] + S.g[2] + S.g[3]) / 4;
+  }
+  // how much lower or higher than the plane driven on the ground under a car lies (its soft shadow goes with it)
+  const mean = (v) => v.vz && v.vz.on ? v.vz.mean : 0;
+
+  const api = { N, TILE, KINDS, SINK, table, height, place, half, bake, light, wrap, ground, top, params, step, car, still, mean, under, plane, uni, get G() { return G; }, get hard() { return topHard; }, get winter() { return winter; }, set winter(v) { winter = !!v; }, get data() { return data; } };
+  if (typeof Render !== 'undefined' && Render.ext) Render.ext.vzmetenje = api;
+  return api;
+})();

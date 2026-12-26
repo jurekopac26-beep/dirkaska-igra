@@ -3680,6 +3680,7 @@ const Render = (function () {
     lookDef = track.def || null;   // (the light by the latitude of a real track with measurements: js/world-rastje.js, in applyTheme)
     applyTheme((track.def && track.def.theme) || 'lake'); wet = wetW = -1;   // (the weather again on the new world's road)
     curTrack = track; seasonWorld(); farShow(); floodlights(); pitLights(); litWindows(); asphaltWorld();   // (the season and the time of day on the new world; the asphalt's sheen)
+    if (EXT.vzmetenje) yield* EXT.vzmetenje.ground(world, track, atmos.season === 'winter');   // (the uneven ground beside the road, its look and what the wheels stand on: js/vzmetenje.js)
     if (dryLn) { scene.remove(dryLn); dryLn.geometry.dispose(); dryLn.material.dispose(); dryLn = null; }
     if (pud) { scene.remove(pud); pud.geometry.dispose(); pud.material.dispose(); pud = null; } splash.clear();
     birds.reset(!!(track.def && (track.def.sea || track.def.theme === 'monaco')), (track.def && !track.def.test && !track.def.pending && BIRD_KIND[track.def.ptice]) || null, !!(track.def && (track.def.test || track.def.pending)));   // (gulls by the sea; the kind of the track's country, its ptice; a frozen track's birds as they were)
@@ -8238,7 +8239,7 @@ const Render = (function () {
       v.grp.rotation.set(v.broll + (c.nvR || 0), -h, v.gpitch + (jk ? crew.liftP : 0) + (c.nvP || 0), 'YZX');   // whole car (incl. separate front wheels) follows the slope (and the bank)
       if (vis && v.beam && v.beam.visible) beamFit(v, c, h, y);   // (the night beam's rows on the road ahead)
       const lowB = v.dl ? v.dl.low : 0, pf = c.rl || fb ? 1 : poseFit(v, v.roll, v.pitch, lowB), rollB = v.roll * pf;   // (pf: a low body leans and dives only as far as the road lets it, poseFit)
-      const by = Math.abs(rollB) * 0.4 + (c.onCurb ? Math.sin(time * 60) * 0.015 : 0) - lowB;
+      const by = Math.abs(rollB) * 0.4 + (c.onCurb && !EXT.vzmetenje ? Math.sin(time * 60) * 0.015 : 0) - lowB;
       if (lazy) { v.lazy = true; v.poseY = by; v.poseF = pf; }   // (poseF: the share of its lean and dive the road lets it, kept for carPose)
       else { v.lazy = false; v.bodyG.rotation.set(rollB, 0, v.pitch * pf); v.bodyG.position.set(0, by, 0); }   // (all of it: the sag below turns the whole offset each frame)
       if (c.rl && !fb) xRollPose(v, c, h, dt); else { if (v.xRB) { v.xRB = false; if (v.blob) v.blob.visible = true; } if (v.xUnd && v.xUnd.visible) v.xUnd.visible = false; }   // (Razbijanje · nov način: rolling over, the core's c.rl; its black underside only then)
@@ -8249,6 +8250,7 @@ const Render = (function () {
       v.spin += c.vl * dt / M.rw;
       const bd = wheelBend(v, c);   // (P3: a bent wheel, both damage modes that show it: leaning out up to 12°, toed out up to 6°, its rim wobbling 2° as it turns; kept up out of the view too: v.bend, its sag)
       if (!lazy) wheelPose(v, c.delta, bd); else v.poseD = c.delta;
+      if (EXT.vzmetenje) { EXT.vzmetenje.car(v, c, curRace && curRace.track, x, y, z, h, dt, lazy || !!fb || !!c.rl || !!(jk && (crew.lift || crew.liftP)) || !!(v.far && v.far.on)); if (v.blob) v.blob.position.y += EXT.vzmetenje.mean(v); }   // (the wheels on the ground under them, the body on its springs)
       if (fb) fallPose(v, c, fb, u, dt);
       if (c.kt || v.ktHot != null) ktGlow(v, c);   // (the KOLIBRI's tyre on fire: that wheel a little red)
       if ((v.noHead || (v.fp && v.fp.lm)) && c.ty) { const tk = c.ty.k + (c.ty.c || ''); if (v.tyreK !== tk) {   // new tyres after a pit stop: their band on the sidewalls
@@ -11755,6 +11757,7 @@ const Render = (function () {
     if (camera.near !== near) { camera.near = near; camera.updateProjectionMatrix(); }
     camera.position.set(px, py, pz); camera.lookAt(tx, ty, tz); if (roll) camera.rotateZ(roll); cam.vcx = tx; cam.vcz = tz; cam.vd = vd || Math.hypot(px - tx, py - ty, pz - tz);   // (the camera before the start: the chase view's own reach, vd, for what is drawn in detail: the props round the view, the rivals near the camera)
     { let dC = shot ? shot.fogD : Math.min(fogCap, Math.hypot(px - tx, py - ty, pz - tz)); if (!shot && pw > 0 && dC < 30) dC += (30 - dC) * pw; dC *= shot ? 1 : ((THEMES[themeId] || {}).fogK || 1) * (world && world.fogAt ? world.fogAt(px, pz) : 1); const r = Math.max(0, wet); scene.fog.near = dC * (1.35 - 0.4 * r); scene.fog.far = dC * (5.5 - 1.6 * r); }   // (rain: a closer haze; theme.fogK: a clear day's longer view; world.fogAt: a longer view at a place of its own, the sea at Canaries' start; fogCap: the camera before the start; pw: the pit stop's side view, a 30 m view's haze)
+    if (EXT.vzmetenje) EXT.vzmetenje.light(sunOff, atmos.tod === 'night' || wetW > 0.1 ? 0.8 : 1);   // (the light on the uneven ground beside the road)
     if (EXT.megla) EXT.megla.frame(atmos.season === 'winter' ? null : curTrack, sunOff, sun.color, scene.fog);   // (a real track's height fog, on top of this one: js/render-megla.js)
     if (world && (world.farClip || fogCap < Infinity)) { const f = Math.min(700, scene.fog.far + 40); if (Math.abs(camera.far - f) > 6) { camera.far = f; camera.updateProjectionMatrix(); } }   // long corridor worlds (and the camera before the start, on every world): nothing past the fog is drawn
     else if (world && camera.far !== 700 && !shot) { camera.far = 700; camera.updateProjectionMatrix(); }   // (the flight over: the world's own far plane again)
