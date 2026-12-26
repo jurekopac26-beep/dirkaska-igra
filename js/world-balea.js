@@ -290,7 +290,7 @@
     for (const [s, sd] of LAYBYS) for (const u of [-8, -4, 0, 4, 8]) { const i = Math.round((T.startS + s + u) / T.ds); exclPush(T.px[i] + T.nx[i] * sd * (T.w + 2), T.pz[i] + T.nz[i] * sd * (T.w + 2), 3); }
     st = { culverts: 0, spruce: 0, mugo: 0, juniper: 0, rose: 0, huts: 0, stalls: 0, big: 0, station: 0, chalets: 0, balconies: 0, kiosk: 0, parapet: 0, bridge: 0, boulders: 0,
       meteo: 0, fencePosts: 0, masts: 0, tables: 0, brook: 0, cascade: 0, decks: 0, piers: 0,
-      paths: 0, gravel: 0, tufts: 0, tussocks: 0, verge: 0, crags: 0, cragsRock: 0, cragsWall: 0, blocks: 0, lcRock: 0, lcScree: 0, farRock: 0 };
+      paths: 0, gravel: 0, tufts: 0, tussocks: 0, verge: 0, crags: 0, cragsRock: 0, cragsWall: 0, blocks: 0, bedRocks: 0, brookM: 0, lcRock: 0, lcScree: 0, farRock: 0 };
     BEDS = []; P.gul = P.gul.filter(g => { const B = bedOf(g); if (B) BEDS.push(B); return !B; });
     { const was = P.hfix; P.hfix = (x, z, h, dd) => bedFix(x, z, slopeFix(P, x, z, was ? was(x, z, h, dd) : h, dd), dd); }
     // (the terrain grid is filled lazily and the shared builder has read some of it already: those cells around the beds and the slope are read again)
@@ -329,7 +329,7 @@
     const R = rng(seed), p = [], nn = [], cc = [];
     for (let k = 0; k < n; k++) { const f = (k + 0.5) / n, t = k * 2.39996 + R() * 0.6, c = Math.cos(t), s = Math.sin(t), r = 0.03 + 0.09 * R(), l = 0.14 + 0.32 * Math.sqrt(f), h = (1 - 0.7 * f) * (0.8 + 0.3 * R()), w = 0.1 + 0.05 * R(), q = 0.86 + 0.28 * R(), dry = R() < 0.42;
       p.push(c * r - s * w, -0.14, s * r + c * w, c * r + s * w, -0.14, s * r - c * w, c * (r + l), h, s * (r + l));
-      const a = unit([c * 0.4, 1, s * 0.4]), b = unit([c * 0.7, 1, s * 0.7]), F = dry ? [0.25, 0.23, 0.15] : [0.15, 0.19, 0.11], E = (dry ? [0.78, 0.71, 0.5] : [0.5, 0.57, 0.34]).map(v => v * q); nn.push(...a, ...a, ...b); cc.push(...F, ...F, ...E); }
+      const a = unit([c * 0.4, 1, s * 0.4]), b = unit([c * 0.7, 1, s * 0.7]), F = dry ? [0.25, 0.23, 0.15] : [0.15, 0.19, 0.11], E = (dry ? [0.68, 0.65, 0.48] : [0.48, 0.55, 0.35]).map(v => v * q); nn.push(...a, ...a, ...b); cc.push(...F, ...F, ...E); }
     return geoOf(p, nn, cc);
   }
   // the shared tufts and flower cushions in these shapes, and more tussocks in clumps along both sides of the road, where the camera sees the ground from near
@@ -341,7 +341,7 @@
     if (!wM) return; wM.side = THREE.DoubleSide;
     const R = rng(LOOK.seed + 433), few = API.LOD.tier === 0, ic = new API.IChunks(tuftGeo(9, 67), wM, 64), grp = new THREE.Group(), pads = (PP && PP.pads) || [];
     // (h: the height, w: the width; dv: how far beyond the asphalt's edge on the verge, 0: beyond the barrier)
-    const one = (x, z, w, h, d, e, on) => { const lc = API.vrLC(x, z), v = vrNear(x, z), off = v.d - T.w, dd = v.dd;
+    const one = (x, z, w, h, d, e, on) => { const lc = API.vrLC(x, z), v = vrNear(x, z), off = v.d - T.w, dd = on && v.i >= 0 ? v.d - (v.lat > 0 ? T.br[v.i] : T.bl[v.i]) : v.dd;
       if (on ? off < 0.55 || dd > -0.1 : dd < 0.15) return; if (((lc === 4 || lc === 7) && d < 0.7) || inLake(x, z) || pathNear(x, z) < 0.6 || excluded(x, z, 0) || pads.some(p => Math.hypot(x - p.x, z - p.z) < p.r + 0.6)) return;
       const sl = Math.hypot(caGround(x + 1.5, z) - caGround(x - 1.5, z), caGround(x, z + 1.5) - caGround(x, z - 1.5)) / 3; if (sl > 0.95) return;
       const y = top(x, z); ic.add(x, y - 0.02, z, d * 97, w, h, [0.84 + 0.3 * d, 0.9 + 0.14 * e, 0.84 + 0.12 * e]); st.tussocks++; if (on) st.verge++; };
@@ -582,10 +582,10 @@
           rock(scen.get(x, z), x, G(x, z) + ry * 0.15, z, rx, ry, rz, rot, vary(col, RB, 0.04), RB, 0.25); st.boulders++; }
         carry = (carry - len) % 11; if (carry < 0) carry += 11; } }
     decks(scen);
-    brook(root, out, scen);
+    const rks = new API.Chunks(160); brook(root, out, scen, rks);
     ground(root, out, tMat);   // (before the paths: their gravel keeps its own picture)
     paths(root, P, inLake, topOf(T, vergeAt), vergeAt);
-    const rks = new API.Chunks(160), rockMat = tlaMat(new THREE.MeshLambertMaterial({ vertexColors: true }), 1); outcrops(rks, T, excluded, inLake, onSide);
+    const rockMat = tlaMat(new THREE.MeshLambertMaterial({ vertexColors: true }), 1); outcrops(rks, T, excluded, inLake, onSide);
     plants(root, T, excluded, inLake, onSide, topOf(T, vergeAt));
     // the shared roadside (js/world-chase-bt8.js, js/world-chase-bt26.js) comes after this: its ribs of rock go into this file's rock (and its
     // colour), its flat patches and faceted tufts are not shown: the ground's picture and the tussocks above draw both. It has random numbers of its own, so nothing else moves
@@ -848,20 +848,50 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, texture2D( bgT, P.zx * 0.029 
      its shape alone would tell a waterfall there; OpenStreetMap maps no waterfall by the road). Under the road's bridges it goes on (where the
      ground is 1.6 m and more below the deck), elsewhere it ends at the road (its culverts, none within 12 m of a bridge); not in the
      lake, only within 600 m of the road (the near terrain); clear grey-green over the schist, whiter where it falls steeply ---- */
-  function brook(root, out, scen) {
+  // the brook's bed and water: across the ribbon (bk.x: metres from its line) the ragged edge of the bed, its schist blocks (the ground's picture), dry
+  // outside, dark and wet by the water; the water clear over the dark stones, the higher ones standing out of it, white where it falls (bk.z)
+  function brookMat(U) {
+    const m = new THREE.MeshPhongMaterial({ map: TEX.water, shininess: 60, specular: 0x55605f, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }), t = tlaMap();
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.bgT = { value: t }; sh.uniforms.uT = U.uT; sh.uniforms.uWHor = API.WSKY.hor;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 bk;\nvarying vec3 bkV;\nvarying vec2 bkP;').replace('#include <begin_vertex>', '#include <begin_vertex>\n\tbkV = bk; bkP = ( modelMatrix * vec4( position, 1.0 ) ).xz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D bgT;\nuniform float uT;\nuniform vec3 uWHor;\nvarying vec3 bkV;\nvarying vec2 bkP;')
+        .replace('#include <map_fragment>', `
+	vec4 k0 = texture2D( bgT, bkP * 0.043 + 0.17 ), k1 = texture2D( bgT, bkP * 0.145 ), k2 = texture2D( bgT, bkP * 0.37 + 0.4 );
+	float fa = bkV.z, u = bkV.x + ( k0.a - 0.5 ) * 1.2 + ( k1.a - 0.5 ) * 0.6, au = abs( u );
+	if ( au > 1.6 + ( k0.r - 0.35 ) * 1.4 + ( k1.g - 0.3 ) * 1.6 + ( k2.g - 0.3 ) * 0.7 ) discard;
+	float hs = k1.g * 0.8 + k2.g * 0.4, dp = 1.0 - au / ( 1.02 + ( k1.a - 0.5 ) * 0.5 );   // (the stones' height; the water's depth, 0 at its edge)
+	float wa = smoothstep( - 0.05, 0.05, dp - max( hs - 0.36, 0.0 ) * 1.7 );
+	float sp = 0.6 + 1.8 * fa, t1 = bkV.y - uT * sp, n1 = texture2D( bgT, vec2( u * 0.2, t1 * 0.052 ) ).a, n2 = texture2D( bgT, vec2( u * 0.6 + 0.3, ( bkV.y - uT * sp * 1.4 ) * 0.13 ) ).a;
+	float fo = smoothstep( mix( 0.86, 0.5, fa ), mix( 1.12, 0.86, fa ), n1 * 0.62 + n2 * 0.5 + k1.g * 0.5 ) * wa;
+	vec3 sto = mix( vec3( 0.46, 0.46, 0.44 ), vec3( 0.35, 0.37, 0.27 ), smoothstep( 0.45, 0.75, k0.a ) * 0.6 ) * ( 0.42 + 1.5 * hs ) * mix( 0.52, 1.0, smoothstep( 0.05, 0.6, - dp ) );
+	vec3 wat = mix( vec3( 0.25, 0.27, 0.235 ) * ( 0.5 + 1.5 * k2.g ), vec3( 0.12, 0.165, 0.155 ), smoothstep( 0.1, 0.8, dp ) * 0.75 );
+	diffuseColor.rgb = mix( mix( sto, wat, wa ), vec3( 0.78, 0.81, 0.82 ), fo * 0.92 );`)
+        .replace('#include <specularmap_fragment>', '#include <specularmap_fragment>\n\tspecularStrength = mix( 0.12, 1.0, wa ) * ( 1.0 - 0.8 * fo );')
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+	{ vec2 rq = vec2( u * 0.33, t1 * 0.16 ); float r0 = texture2D( bgT, rq ).a, r1 = texture2D( bgT, rq + vec2( 0.014, 0.0 ) ).a, r2 = texture2D( bgT, rq + vec2( 0.0, 0.014 ) ).a;
+	normal = normalize( normal + ( viewMatrix * vec4( r0 - r1, 0.0, r0 - r2, 0.0 ) ).xyz * 2.2 * wa ); }`)
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += uWHor * ( 0.02 + 0.98 * pow( 1.0 - clamp( dot( normalize( vViewPosition ), normal ), 0.0, 1.0 ), 5.0 ) ) * wa * ( 1.0 - fo ) * 0.7;');
+    };
+    m.customProgramCacheKey = () => 'balea-brook'; return m;
+  }
+  function brook(root, out, scen, rks) {
     if (!TEX || !TEX.water || !(T.def.streams || []).length) return;
     const lakes = (T.def.lakes || []).map(l => { const p = []; for (let k = 1; k + 1 < l.length; k += 2) p.push([l[k], l[k + 1]]); return p; });
     const inLake = (x, z) => lakes.some(p => { let c = false;
       for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c;
       return c; });
-    const HW = 1.1, STEP = 3, NEW = 1431, CLEAR = [0.3, 0.42, 0.42], FOAM = [0.6, 0.68, 0.7];
-    const pos = [], col = [], uv = [], idx = [];
+    // (across: the water's half width HW, the stony bed's BW; the pieces up to ~300 m, by cells: a mesh each, so that only the near ones are drawn)
+    const HW = 1.1, BW = 2.4, OFF = [-BW, -HW, 0, HW, BW], STEP = 3, NEW = 1431, runs = [], R = rng(LOOK.seed + 977), few = API.LOD.tier === 0; let run = null;
+    const sec = (q, fine) => { const [x, z, nx, nz, f, v] = q, a = run.p.length / 3, h = OFF.map((o, j) => caGround(x + nx * o, z + nz * o) + (j % 4 ? 0.1 : 0.03)); if (!fine) h[2] = (h[1] + h[3]) / 2;
+      OFF.forEach((o, j) => { const ex = x + nx * o, ez = z + nz * o; run.p.push(ex, h[j], ez); run.k.push(o, v, f); run.u.push(ex / 14, -ez / 14); }); return a; };
+    const join = (a, b) => { for (let j = 0; j < 4; j++) run.i.push(a + j, a + j + 1, b + j + 1, a + j, b + j + 1, b + j); };
     for (const s of T.def.streams) {
       const q = s.p, pts = [];
       for (let k = 0; k + 3 < q.length; k += 2) { const ax = q[k], az = q[k + 1], bx = q[k + 2], bz = q[k + 3], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / STEP));
         for (let i = k ? 1 : 0; i <= n; i++) pts.push([ax + (bx - ax) * i / n, az + (bz - az) * i / n]); }
       const y = pts.map(([x, z]) => caGround(x, z));
-      let prev = -1, last = -1, cut = false, run0 = 0, first = 0, from = false;
+      let prev = -1, last = -1, cut = false, first = 0, from = false, was = null, way = 0;
       // (the nearest road at one of its bridges, m metres round it)
       const atBridge = (n, m) => { if (n.i < 0) return false; const r = n.i * T.ds - T.startS; return (T.def.bridges || []).some(([a, b]) => r > a - m && r < b + m); };
       const under = (x, z) => { const n = vrNear(x, z); return atBridge(n, 1) && (n.dd > 0 || T.hy[n.i] - caGround(x, z) > 1.6); };
@@ -869,38 +899,39 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, texture2D( bgT, P.zx * 0.029 
       for (let i = 0; i < pts.length; i++) {
         const [x, z] = pts[i], d = vrDist(x, z), road = d < 7 || (d < 40 && vrNear(x, z).dd < 3.6);   // (the road, its verge and barrier: 1.9 m past the barrier line, the ribbon's half width beyond)
         if ((road && !BEDS.some(B => Math.hypot(x - B.cx, z - B.cz) < B.half + 4) && !under(x, z)) || d > 600 || inLake(x, z)) {   // (under a bridge it goes on)
-          if (road && from && prev >= 0 && (last - first) * STEP < 9 && atBridge(vrNear(x, z), 12)) { idx.length = run0; prev = -1; }   // (a scrap under 9 m between two barriers by a bridge: left out)
+          if (road && from && prev >= 0 && (last - first) * STEP < 9 && atBridge(vrNear(x, z), 12)) { runs.pop(); prev = -1; }   // (a scrap under 9 m between two barriers by a bridge: left out)
           if (road && prev >= 0 && last > 0) mouth(last, last - 1);   // (the run ends at the road: a culvert's inlet)
           cut = road; prev = -1; continue; }
-        if (prev < 0) { run0 = idx.length; first = i; from = cut; }
+        if (prev < 0) { runs.push(run = { p: [], k: [], u: [], i: [], x, z }); first = i; from = cut; }
         if (prev < 0 && cut && i + 1 < pts.length) mouth(i, i + 1);   // (it comes out from under the road: the outlet)
         cut = false; last = i;
         const a = Math.max(0, i - 3), b = Math.min(pts.length - 1, i + 3), dl = Math.hypot(pts[b][0] - pts[a][0], pts[b][1] - pts[a][1]) || 1;   // (the fall over ~18 m)
         const e = pts[Math.min(pts.length - 1, i + 1)], w = pts[Math.max(0, i - 1)], el = Math.hypot(e[0] - w[0], e[1] - w[1]) || 1, nx = -(e[1] - w[1]) / el, nz = (e[0] - w[0]) / el;
-        const f = Math.min(1, Math.max(0, (Math.abs(y[b] - y[a]) / dl - 0.25) / 0.3)), c = [0, 1, 2].map(k => CLEAR[k] + (FOAM[k] - CLEAR[k]) * f);
-        const v0 = pos.length / 3;
-        for (const sd of [1, -1]) { const ex = x + nx * HW * sd, ez = z + nz * HW * sd; pos.push(ex, caGround(ex, ez) + 0.1, ez); col.push(...c); uv.push(ex / 14, -ez / 14); }
-        if (prev >= 0) {
-          // (by the road's first NEW metres four pieces between two points, with a middle vertex, each on its own ground: over a break of slope the terrain
-          // stood out of a straight 3 m piece and cut the water; its line, width and colour are the same. The brook further up stays: the user's decision of 23 December)
-          const n = vrNear(x, z);
-          if (n.i >= 0 && n.i * T.ds - T.startS < NEW) {
-            const mix = (A, w, t, o, j) => { const at = v => A[v * w + j] * (1 - o) + A[(v + 1) * w + j] * o; return at(prev) * (1 - t) + at(v0) * t; };
-            const u0 = pos.length / 3;
-            for (let k = 0; k <= 4; k++) for (const o of [0, 0.5, 1]) { const ex = mix(pos, 3, k / 4, o, 0), ez = mix(pos, 3, k / 4, o, 2);
-              pos.push(ex, caGround(ex, ez) + 0.1, ez); col.push(...[0, 1, 2].map(j => mix(col, 3, k / 4, o, j))); uv.push(ex / 14, -ez / 14); }
-            for (let k = 0; k < 4; k++) for (let o = 0; o < 2; o++) { const u = u0 + k * 3 + o; idx.push(u, u + 1, u + 4, u, u + 4, u + 3); }
-          } else idx.push(prev, prev + 1, v0 + 1, prev, v0 + 1, v0);
-          st.brook += STEP; if (f > 0.5) st.cascade += STEP; }
-        prev = v0;
+        const f = Math.min(1, Math.max(0, (Math.abs(y[b] - y[a]) / dl - 0.25) / 0.3)), n = vrNear(x, z), fine = n.i >= 0 && n.i * T.ds - T.startS < NEW, near = n.i >= 0 && n.dd > 1.4;
+        if (i) way += Math.hypot(x - pts[i - 1][0], z - pts[i - 1][1]);
+        const at = [x, z, nx, nz, f, way];
+        if (prev < 0) prev = sec(at, fine);
+        else {
+          // (by the road's first NEW metres four pieces between two points, each on its own ground: over a break of slope the terrain stood out of a
+          // straight 3 m piece and cut the water. The brook further up keeps its line, its pieces and its width: the user's decision of 23 December)
+          const m = fine ? 4 : 1; for (let k = 1; k <= m; k++) { const v = sec(k === m ? at : at.map((e, j) => was[j] + (e - was[j]) * k / m), fine); join(prev, v); prev = v; }
+          st.brook += STEP; if (f > 0.5) st.cascade += STEP;
+          if (run.i.length > (fine ? 9600 : 2400)) { runs.push(run = { p: [], k: [], u: [], i: [], x, z }); prev = sec(at, fine); } }
+        was = at;
+        // the blocks in the bed and along it, where the camera comes near: schist slabs, larger where it falls steeply
+        if (near) for (let k = 0, m = (few ? 1 : 2) + Math.floor(R() * 2.4); k < m; k++) { const q = R(), o = (q < 0.2 ? q * 3.5 : 0.75 + 1.5 * R()) * (R() < 0.5 ? -1 : 1), l = (R() - 0.5) * STEP, bx = x + nx * o + nz * l, bz = z + nz * o - nx * l, w = (0.2 + 0.5 * R() * R()) * (1 + 0.45 * f);
+          const wet = Math.abs(o) < 1.1 ? 0.62 : 0.86, g = (0.33 + 0.1 * R()) * wet; if (vrNear(bx, bz).dd < 0.8) continue;
+          slab(rks.get(bx, bz), bx, caGround(bx, bz), bz, w, w * (0.45 + 0.6 * R()), w * (0.55 + 0.4 * R()), R() * 6.2832, (R() - 0.5) * 0.5, [g, g * 1.01, g * 0.98], R); st.bedRocks++; }
       }
     }
-    if (!idx.length) return;
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
-    const mat = new THREE.MeshPhongMaterial({ map: TEX.water, vertexColors: true, shininess: 70, specular: 0x2a3a44, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
-    const m = new THREE.Mesh(geo, mat); m.name = 'brook'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m);
+    const cells = new Map(), U = { uT: { value: 0 } }; for (const r of runs) { if (!r.i.length) continue; const k = Math.floor(r.x / 320) + ',' + Math.floor(r.z / 320); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(r); }
+    if (!cells.size) return;
+    const mat = brookMat(U);
+    for (const L of cells.values()) {
+      const P = [], K = [], V = [], I = []; for (const r of L) { const o = P.length / 3; for (const v of r.p) P.push(v); for (const v of r.k) K.push(v); for (const v of r.u) V.push(v); for (const v of r.i) I.push(v + o); }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('bk', new THREE.Float32BufferAttribute(K, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(V, 2)); geo.setIndex(I); geo.computeVertexNormals();
+      const m = new THREE.Mesh(geo, mat); m.name = 'brook'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); st.brookM++; }
+    out.dyn.brook = U;   // (World.update makes it flow, downstream: OpenStreetMap draws the streams that way)
     out.dyn.water = TEX.water;
   }
 
