@@ -160,22 +160,23 @@
       x.fillStyle = col(t * 1.14, 1, h); x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(mx - sa * w, my + ca * w, ex, ey); x.quadraticCurveTo(mx, my, px, py); x.fill();
     };
     const line = (P, w, t, h) => { x.strokeStyle = col(t, 1, h); x.lineWidth = w; x.beginPath(); x.moveTo(P[0], P[1]); for (let i = 2; i < P.length; i += 2) x.lineTo(P[i], P[i + 1]); x.stroke(); };
-    // the blue gum: thin twigs from the top, long sickle leaves hanging from them
+    // the blue gum: a domed bunch, thin twigs from the top and long sickle leaves hanging from them
     const gum = (n) => { for (let t = 0; t < 3; t++) for (let k = 0; k < n; k++) {
-      const sx = 128 + rr(-84, 84), sy = rr(26, 128) + Math.abs(sx - 128) * 0.35, m = 6 + Math.floor(R() * 4), v = [0.36, 0.6, 0.88][t]; line([128, 10, (128 + sx) / 2, sy * 0.45, sx, sy], 2.2, 0.55, 0.12);
-      for (let i = 0; i < m; i++) { const f = i / m; leaf(lerp(128, sx, 0.45 + f * 0.6), lerp(10, sy, 0.45 + f * 0.6), PI / 2 + (sx - 128) * 0.004 + rr(-0.55, 0.55), rr(46, 78), rr(9, 13), v * rr(0.8, 1.2), rr(0.4, 0.62), rr(-0.17, 0.17)); }
+      const u = rr(-1, 1), sx = 128 + u * 92, sy = 24 + u * u * 74 + rr(0, 92) * (1 - u * u * 0.6), m = 6 + Math.floor(R() * 5), v = [0.34, 0.58, 0.88][t] * rr(0.9, 1.1); line([128, 12, (128 + sx) / 2, lerp(12, sy, 0.3), sx, sy], 1.8, 0.5, 0.12);
+      for (let i = 0; i < m; i++) leaf(sx + rr(-15, 15), sy + rr(-12, 26), PI / 2 + u * 0.22 + rr(-0.6, 0.6), rr(30, 52), rr(6, 8.6), v * rr(0.8, 1.2), rr(0.4, 0.62), rr(-0.2, 0.2));
     } };
-    into(0, 0, () => gum(7)); into(1, 0, () => gum(9));
-    // a cushion of leaves seen from outside, whorl over whorl in three layers, its edge ragged; tip: how yellow the young leaves on top
-    const cushion = (r0, n, l, w, tip) => { for (let t = 0; t < 3; t++) for (let k = 0; k < n; k++) {
-      const a = R() * TAU, d = Math.sqrt(R()) * r0 * (1 - t * 0.06), px = 128 + Math.cos(a) * d, py = 128 + Math.sin(a) * d, m = 6 + Math.floor(R() * 4), a0 = R() * TAU, v = [0.3, 0.54, 0.86][t] * rr(0.85, 1.15);
-      for (let i = 0; i < m; i++) leaf(px, py, a0 + i / m * TAU + rr(-0.35, 0.35), l * rr(0.7, 1.15), w * rr(0.8, 1.2), v * rr(0.8, 1.2), 0.5 + (t === 2 ? tip * R() : 0), rr(-0.12, 0.12));
-    } };
-    into(2, 0, () => cushion(82, 15, 36, 14, 0.2)); into(0, 1, () => cushion(84, 19, 30, 10, 0.42));
+    into(0, 0, () => gum(15)); into(1, 0, () => gum(20));
+    // a cushion of leaves seen from outside: whorls round a few hubs, so it is lumpy with a gap here and there, in three layers; tip: how yellow the young leaves on top
+    const cushion = (n, l, w, tip) => { const hub = [[128, 128, 46]]; for (let k = 0; k < 7; k++) { const a = k / 7 * TAU + rr(-0.3, 0.3), d = rr(48, 68); hub.push([128 + Math.cos(a) * d, 128 + Math.sin(a) * d, rr(24, 40)]); }
+      for (let t = 0; t < 3; t++) for (let k = 0; k < n; k++) {
+        const h = hub[k % 8], a = R() * TAU, d = Math.sqrt(R()) * h[2] * (1 - t * 0.12), px = h[0] + Math.cos(a) * d, py = h[1] + Math.sin(a) * d, m = 6 + Math.floor(R() * 4), a0 = R() * TAU, v = [0.28, 0.54, 0.88][t] * rr(0.82, 1.18) * (1.12 - 0.3 * d / h[2]);
+        for (let i = 0; i < m; i++) leaf(px, py, a0 + i / m * TAU + rr(-0.35, 0.35), l * rr(0.7, 1.15), w * rr(0.8, 1.2), v * rr(0.8, 1.2), 0.5 + (t === 2 ? tip * R() : 0), rr(-0.12, 0.12));
+      } };
+    into(2, 0, () => cushion(48, 21, 8.4, 0.2)); into(0, 1, () => cushion(58, 18, 6, 0.42));
     // a branch from below with side twigs, leaves along both sides of each
-    into(3, 0, () => { line([128, 250, 126, 150, 128, 44], 4, 0.42, 0.1); for (let t = 0; t < 2; t++) for (let k = 0; k < 13; k++) {
-      const f = k / 12, y = 238 - f * 178, sd = k % 2 ? 1 : -1, L = (1 - f * 0.55) * 98 * rr(0.72, 1.08), a = -PI / 2 + sd * rr(0.6, 1.15), qx = 128 + Math.cos(a) * L, qy = y + Math.sin(a) * L; line([128, y, qx, qy], 2.4, 0.4, 0.1);
-      for (let i = 0; i < 6; i++) { const g = 0.24 + i * 0.15, v = (t ? 0.8 : 0.44) * rr(0.78, 1.25); for (const s of [1, -1]) leaf(lerp(128, qx, g), lerp(y, qy, g), a + s * rr(0.35, 1), 30 * rr(0.75, 1.15), 12, v, rr(0.45, 0.62), rr(-0.1, 0.1)); }
+    into(3, 0, () => { line([128, 250, 126, 150, 128, 44], 4, 0.42, 0.1); for (let t = 0; t < 2; t++) for (let k = 0; k < 17; k++) {
+      const f = k / 16, y = 238 - f * 182, sd = k % 2 ? 1 : -1, L = (1 - f * 0.55) * 98 * rr(0.72, 1.08), a = -PI / 2 + sd * rr(0.6, 1.15), qx = 128 + Math.cos(a) * L, qy = y + Math.sin(a) * L; line([128, y, qx, qy], 2.4, 0.4, 0.1);
+      for (let i = 0; i < 10; i++) { const g = 0.16 + i * 0.094, v = (t ? 0.84 : 0.44) * rr(0.76, 1.24); for (const s of [1, -1]) leaf(lerp(128, qx, g), lerp(y, qy, g), a + s * rr(0.35, 1.1), 21 * rr(0.75, 1.15), 7.6, v, rr(0.45, 0.62), rr(-0.1, 0.1)); }
     } });
     // the tree heath: plumes of fine needles, upright and spreading, the ones behind dark
     const plumes = (n) => { for (let t = 0; t < 3; t++) for (let k = 0; k < n; k++) {
@@ -212,7 +213,7 @@
     into(2, 3, () => { for (const [px, py, r] of [[84, 92, 66], [178, 104, 58], [122, 184, 62], [204, 196, 40], [48, 198, 38]]) for (let g = 0; g < 4; g++) { const n = 17 - g * 3, l = r * (1 - g * 0.22);
       for (let i = 0; i < n; i++) { const a = i / n * TAU + g * 0.3; leaf(px, py, a, l, l * 0.62, (0.5 + g * 0.15) * rr(0.9, 1.1), 0.6 + g * 0.08); } } });
     // bark, solid: pale, in long strips
-    into(3, 3, () => { x.fillStyle = col(0.62, 1, 0.5); x.fillRect(0, 0, AC, AC); for (let k = 0; k < 150; k++) { const px = rr(0, AC), py = rr(-60, AC), L = rr(40, 170); line([px, py, px + rr(-5, 5), py + L * 0.5, px + rr(-7, 7), py + L], rr(1.5, 7), rr(0.42, 0.82), R() < 0.24 ? 0.12 : 0.46); } });
+    into(3, 3, () => { x.fillStyle = col(0.62, 1, 0.5); x.fillRect(0, 0, AC, AC); for (let k = 0; k < 150; k++) { const px = rr(0, AC), py = rr(-60, AC), L = rr(40, 170); line([px, py, px + rr(-5, 5), py + L * 0.5, px + rr(-7, 7), py + L], rr(1.5, 7), rr(0.42, 0.82), R() < 0.2 ? 0.16 : 0.5); } });
     AT = new THREE.CanvasTexture(c); AT.name = 'pmAtlas'; AT.anisotropy = 2; return AT;
   }
   // the plant's shape in metres (w, h: one unit of its instances' scales in the middle of their sizes); every corner lit as a part of the crown
@@ -263,7 +264,7 @@
     }
   }
   function eucGeo() {   // the blue gum: a tall pale trunk shedding its bark, a few long branches, airy bunches of hanging leaves at their ends (~165 faces)
-    const b = new Cards(10.6, 22), R = rng(5317), bark = [0.7, 0.655, 0.57], col = [0.335, 0.425, 0.32];
+    const b = new Cards(10.6, 22), R = rng(5317), bark = [0.8, 0.79, 0.735], col = [0.32, 0.415, 0.315];
     b.tube([[0, -0.6, 0, 0.42, 0.62], [0.22, 6.5, 0.1, 0.3, 0.92], [-0.1, 13.5, -0.12, 0.2, 1], [0.12, 19.6, 0.05, 0.06, 0.9]], 6, bark);
     const ends = [[0.12, 20.2, 0.05, 1.2]];
     for (let i = 0; i < 7; i++) {
@@ -277,14 +278,14 @@
     return b.geometry();
   }
   function laurelGeo() {   // the laurel and the til of the old woods, the fruit trees by the houses: a short trunk that forks under a dense crown of several domes (~140 faces)
-    const b = new Cards(9.4, 10), R = rng(5319), col = [0.16, 0.232, 0.122], bark = [0.37, 0.31, 0.25];
+    const b = new Cards(9.4, 10), R = rng(5319), col = [0.16, 0.232, 0.122], bark = [0.33, 0.305, 0.27];
     b.tube([[0, -0.4, 0, 0.32, 0.7], [0.12, 2.6, 0.08, 0.22, 0.9], [0.5, 5, 0.3, 0.1, 0.7]], 5, bark); b.tube([[0.1, 2.2, 0.06, 0.15, 0.85], [-1.3, 4.6, -0.7, 0.07, 0.7]], 3, bark);
     b.core(0, 5.2, 0, 2.7, 2.7, 6, col, 0.5);
     crown(b, [[0, 6.5, 0, 2.75, 2.5], [2.25, 5.1, 0.9, 1.95, 1.75], [-2.1, 5.3, -1.1, 2.05, 1.8], [0.4, 4.8, -2.4, 1.85, 1.6], [-1.5, 5.6, 2.1, 1.8, 1.65], [2.3, 6.6, -1.5, 1.35, 1.25]], 50, 1.12, CE.laur, col, R, 2.7, 9);
     return b.geometry();
   }
   function lowGeo(kind) {   // the low forest's trees, leafy to the ground: 0 the faya and the laurel, 1 the tree heath on its thin twisted stems (~75 faces); 2 either far from the road (~35)
-    const b = new Cards(4, 4), R = rng(5327 + kind), heath = kind === 1, col = heath ? [0.235, 0.275, 0.145] : [0.178, 0.25, 0.128], bark = [0.36, 0.29, 0.23];
+    const b = new Cards(4, 4), R = rng(5327 + kind), heath = kind === 1, col = heath ? [0.235, 0.275, 0.145] : [0.178, 0.25, 0.128], bark = [0.33, 0.29, 0.25];
     if (kind === 2) { b.core(0, 1.7, 0, 1.25, 1.75, 5, col, 0.5); crown(b, [[0.1, 2.2, 0, 1.45, 1.6], [-0.7, 1.5, 0.6, 1.15, 1.2]], 9, 1.18, CE.faya, col, R, 0.5, 3.9); return b.geometry(); }
     if (!heath) { b.core(0, 1.65, 0, 1.15, 1.6, 5, col, 0.46); crown(b, [[0.15, 2.45, -0.1, 1.3, 1.35], [-0.85, 1.7, 0.55, 1.1, 1.15], [0.8, 1.45, 0.7, 1, 1.1], [0.2, 1.4, -1, 1, 1.1]], 27, 0.74, CE.faya, col, R, 0.35, 3.8); return b.geometry(); }
     for (let i = 0; i < 3; i++) { const a = i * 2.1 + 0.4; b.tube([[Math.cos(a) * 0.14, -0.3, Math.sin(a) * 0.14, 0.075, 0.7], [Math.cos(a) * 0.75, 2.1, Math.sin(a) * 0.75, 0.04, 0.8]], 3, bark); }
@@ -307,11 +308,12 @@
     const tex = atlasTex(), m = API.ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), out.dyn.ouCut), first = m.onBeforeCompile; if (!out.ownTex.includes(tex)) out.ownTex.push(tex);
     m.onBeforeCompile = (sh, r) => {
       first(sh, r); sh.uniforms.pmAt = { value: tex };
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vPmU;').replace('#include <project_vertex>', '#include <project_vertex>\nvPmU = uv;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D pmAt;\nvarying vec2 vPmU;')
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vPmU;\nvarying vec3 vPmP;').replace('#include <project_vertex>', '#include <project_vertex>\nvPmU = uv; vPmP = mvPosition.xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D pmAt;\nvarying vec2 vPmU;\nvarying vec3 vPmP;')
         .replace('#include <color_fragment>', ['#include <color_fragment>',
           'vec4 pmT = texture2D( pmAt, vPmU ); vec2 pmX = dFdx( vPmU ) * ' + AN.toFixed(1) + ', pmY = dFdy( vPmU ) * ' + AN.toFixed(1) + ';',
           'float pmA = pmT.g * ( 1.0 + 0.28 * max( 0.0, 0.5 * log2( max( dot( pmX, pmX ), dot( pmY, pmY ) ) ) ) );',
+          'vec3 pmN = normalize( cross( dFdx( vPmP ), dFdy( vPmP ) ) ); if ( pmT.g < 0.995 || pmA > 1.2 ) pmA *= smoothstep( 0.05, 0.3, abs( dot( pmN, normalize( vPmP ) ) ) );',   // (a card seen from its edge fades, so none stands out as a blade)
           'pmA = clamp( ( pmA - 0.5 ) / max( fwidth( pmA ), 0.001 ) + 0.5, 0.0, 1.0 ); if ( pmA < 0.2 ) discard; diffuseColor.a = pmA;',
           'diffuseColor.rgb *= pmT.r / ' + AMEAN.toFixed(3) + ' * ( pmT.b < 0.5 ? mix( vec3( 1.5, 0.98, 0.72 ), vec3( 1.0 ), pmT.b * 2.0 ) : mix( vec3( 1.0 ), vec3( 1.5, 1.22, 0.7 ), pmT.b * 2.0 - 1.0 ) );'].join('\n'))
         .replace('reflectedLight.indirectDiffuse += ( gl_FrontFacing ) ? vIndirectFront : vIndirectBack;', 'reflectedLight.indirectDiffuse += max( vIndirectFront, vIndirectBack ) * 1.15;')
