@@ -252,6 +252,7 @@
         '  e = smoothstep(0.38, 0.72, e + (gNoise(vGw * 0.42 + 17.0) * 0.4 + b * 0.4 + c * 0.2 - 0.5) * 1.9 * smoothstep(0.0, 0.3, e) * (1.0 - 0.85 * smoothstep(1.0, 1.9, q)));',   // (how much of it is verge: tongues of grass and of gravel, a metre or two long)
         '  vec3 gv = vec3(1.02, 1.0, 0.975) * L * (0.88 + 0.1 * a + 0.1 * d0 + (a2 - 0.5) * 0.12 * nr), ve = mix(vec3(1.16, 1.12, 0.96) * L, vColor.rgb, vk) * (0.95 + nr * ((t - 0.5) * 0.18 + (t - t2) * 0.26));',   // (a: streaks along the road, as the wheels and the water leave them)
         '  gv = mix(gv, vec3(1.07, 1.04, 0.985) * L, smoothstep(0.6, 0.9, d0) * 0.2);',   // (dust)
+        '  gv *= 1.0 - max(L - 1.13, 0.0) * 0.7 / L;',   // (the sunny sides of the ruts, which the gravel's relief, js/makadam-relief.js, draws up to 1.5 times as light: dry gravel in the sun, not burnt out to white; without the relief no gravel here is over 1.13)
         '  diffuseColor.rgb *= mix(gv, ve, e) / max(vColor.rgb, vec3(0.01)); }', '#include <color_fragment>'].join('\n')); };   // (the shared line stays, and multiplies by the vertex colour itself: the game's own gravel, js/world-cesta.js, hangs on it)
     m.customProgramCacheKey = () => key + 'ktRoad';
     return m;
@@ -1018,8 +1019,10 @@
           g.C[c + 2] = lerp(g.C[c + 2], g.C[c + 1] * 1.15, (1 - sstep(3, 9, u)) * (1 - sstep(0.04, 0.09, 1 - g.C[c + 2] / Math.max(g.C[c + 1], 0.01))));
           const dy = (T.hy[i + 1] - T.hy[i - 1]) / (2 * T.ds), N3 = [-dy * T.tx[i], 1, -dy * T.tz[i]].map((q, k) => lerp(g.N[c + k], q, f * 0.7)), l = Math.hypot(N3[0], N3[1], N3[2]) || 1; for (let k = 0; k < 3; k++) g.N[c + k] = N3[k] / l; }
         for (let v = n0; v < n; v += 3) if (Math.max(U[v - n0], U[v - n0 + 1], U[v - n0 + 2]) < 3) for (let k = v; k < v + 3; k++) { g.U[k * 2] = g.P[k * 3] / tileL; g.U[k * 2 + 1] = -g.P[k * 3 + 2] / tileL; } };
+      // (gr: the road and its shoulders, gv: the verges, gu: the mouths and the side roads, the same gravel in a mesh of their own. The gravel's relief, js/makadam-relief.js, cuts finer only a mesh
+      // that has three tenths of its points on the road: with two side roads in it a chunk had 28.6 %, stayed uncut and lay up to 10 cm off the surface that the wheels feel)
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
-        const gr = new GB(true), gv = new GB(true);
+        const gr = new GB(true), gv = new GB(true), gu = new GB(true);
         for (let i = c0; i < Math.min(c0 + 60, N - 1); i++) {
           const j = i + 1, v0 = i * T.ds / tileL, v1 = j * T.ds / tileL, oi = cols(i), oj = cols(j);
           for (let c = 0; c < oi.length - 1; c++) { const a0 = oi[c], a1 = oi[c + 1], b0 = oj[c], b1 = oj[c + 1];
@@ -1027,13 +1030,13 @@
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j], ei = edge[si][i], ej = edge[si][j], ni = vn[si][i], nj = vn[si][j], mo = mG[si][i] || mG[si][j];
             const A = [[w, 0.01]].concat(qi), B = [[w, 0.01]].concat(qj);
-            for (let k = 0; k < 5; k++) { if (k === 1 && mo) { mouthV(gr, i, j, side, qi, qj, ei, ej); continue; }
+            for (let k = 0; k < 5; k++) { if (k === 1 && mo) { mouthV(gu, i, j, side, qi, qj, ei, ej); continue; }
               const a = Pt(i, side * A[k][0], A[k][1]), b = Pt(i, side * A[k + 1][0], A[k + 1][1]), c = Pt(j, side * B[k + 1][0], B[k + 1][1]), d = Pt(j, side * B[k][0], B[k][1]), on = k < 2, uv = on ? ruv : wuv, C = on ? ei : ci, D = on ? ej : cj, e = on ? k : k - 1;
               (on ? gr : gv).quadON(a, b, c, d, ni[k], ni[k + 1], nj[k + 1], nj[k], [(a[0] + c[0]) / 2, Math.min(a[1], b[1], c[1], d[1]) - 5, (a[2] + c[2]) / 2], C[e], C[e + 1], D[e + 1], D[e], [uv(a), uv(b), uv(c), uv(d)]); }
           }
         }
-        const n0 = gr.P.length / 3; SB.emit(c0, c0 + 60, gr, gr, new GB()); zlij(gr, n0);   // (the side roads whose junctions are in this chunk: gravel, as the road)
-        addM(gr, rMat); addM(gv, gMat);
+        const n0 = gu.P.length / 3; SB.emit(c0, c0 + 60, gu, gu, new GB()); zlij(gu, n0);   // (the side roads whose junctions are in this chunk: gravel, as the road)
+        addM(gr, rMat); addM(gu, rMat); addM(gv, gMat);
       }
       // a white line of lime across the road at the start and at the flying finish, a thinner one at each checkpoint
       const gl = new GB(), wht = [0.96, 0.96, 0.94];
@@ -1449,7 +1452,7 @@
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: ktAtlas(cpAlt), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: ktAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
-    if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'katu', { gH: ktGround, near: ktNear, vp: ktVp, gr: (x, z) => ktToR(ktGCol(x, z)), bad: (x, z) => ktRiv(x, z) > -4 });   // (js/world-katu-obcestje.js takes this call: the lines beside the road and the stones on its edges, none of the shared roadside layers)
+    if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'katu', { gH: ktGround, slope: ktSlope, lc: ktLC, near: ktNear, vp: ktVp, gr: (x, z) => ktToR(ktGCol(x, z)), bad: (x, z) => ktRiv(x, z) > -4 });   // (js/world-katu-obcestje.js takes this call: the lines beside the road and the stones on its edges, none of the shared roadside layers; slope and lc are for those layers, where this file is loaded last and its hook is gone: tests/lib/svet.js)
     ktVp = null;
     out.stats = { trees: nTrees, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), foam: nFoam, sideRoads: out.stubStats.n };   // (read by the tests)
     if (KTR) out.rastje = { moc: World.rastje.MOC, tla: KTR.tla, golo: KTR.golo, drevesa: lt };   // (Realizem G: the hue multipliers of this build)
