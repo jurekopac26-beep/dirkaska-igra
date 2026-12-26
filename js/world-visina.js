@@ -89,12 +89,12 @@
     for (let i = i0; i <= i1 && i < n; i++) { const y = T.hy[i]; if (y > hi) hi = y; if (y < lo) lo = y; }
     x0 = Math.floor((x0 - REACH) / CELL) * CELL; z0 = Math.floor((z0 - REACH) / CELL) * CELL;
     const nx = Math.ceil((x1 + REACH - x0) / CELL) + 1, nz = Math.ceil((z1 + REACH - z0) / CELL) + 1, NN = nx * nz, B = out.bounds;
-    // how far the road is and how high there
-    const D = new Float32Array(NN).fill(1e9), RY = new Float32Array(NN), rc = Math.ceil(REACH / CELL), every = Math.max(1, Math.round(6 / T.ds));
+    // how far the road is and how high there; RB, a surface that falls gently from every piece of the road
+    const D = new Float32Array(NN).fill(1e9), RY = new Float32Array(NN), RB = new Float32Array(NN).fill(-1e9), rc = Math.ceil(REACH / CELL), every = Math.max(1, Math.round(6 / T.ds));
     for (let i = 0; i < n; i += every) {
       const x = T.px[i], z = T.pz[i], ci = Math.round((x - x0) / CELL), cj = Math.round((z - z0) / CELL), y = T.hy[i];
       for (let j = Math.max(0, cj - rc), je = Math.min(nz - 1, cj + rc); j <= je; j++) for (let c = Math.max(0, ci - rc), ce = Math.min(nx - 1, ci + rc), k = j * nx + c, dz = z0 + j * CELL - z, dz2 = dz * dz; c <= ce; c++, k++) {
-        const dx = x0 + c * CELL - x, d = dx * dx + dz2; if (d < D[k]) { D[k] = d; RY[k] = y; }
+        const dx = x0 + c * CELL - x, d = dx * dx + dz2, b = y - 0.55 * Math.max(0, Math.sqrt(d) - 10); if (d < D[k]) { D[k] = d; RY[k] = y; } if (b > RB[k]) RB[k] = b;
       }
     }
     const R2 = REACH * REACH, G = new Float32Array(NN).fill(NaN);
@@ -103,13 +103,12 @@
       if (B && (x < B.minX || x > B.maxX || z < B.minZ || z > B.maxZ)) continue;
       const y = gH(x, z); if (isFinite(y)) G[k] = y;
     }
-    // the surface the clouds lie on: the ground without its folds (three box means of 72 m, about a Gauss of 36 m), never under the ground
-    const O = V.oblaki, from = O.od == null ? -1e9 : O.od - base, to = O.do == null ? 1e9 : O.do - base, soft = O.mehko || 45, rA = clamp(O.cesta == null ? 0.18 : O.cesta, 0, ROADA), topY = lo + (hi - lo) * (O.vrh == null ? 0.72 : O.vrh);
-    const lift = O.dvig || 3.5, g = (i, j, d) => { const v = i < 0 || j < 0 || i >= nx || j >= nz ? NaN : G[j * nx + i]; return v === v ? v : d; };
-    let F = G.slice(); for (let q = 0; q < 3; q++) F = mean(F, G, nx, nz, 4);
-    const H = new Float32Array(NN), H2 = new Float32Array(NN).fill(NaN);
-    for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { const h = G[k]; if (h !== h) continue; let m = h; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const v = (h + g(i + a, j + b, h)) / 2; if (v > m) m = v; } H[k] = Math.max(F[k] + lift, m + 2); }
-    for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { if (G[k] !== G[k]) continue; let a = 0, w = 0; for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) { if (g(i + x, j + y, NaN) !== g(i + x, j + y, NaN)) continue; a += H[k + y * nx + x]; w++; } H2[k] = Math.max(H[k] - 0.8, a / w); }
+    // the surface the clouds lie on: the ground without its folds (three box means of 56 m, about a Gauss of 28 m) and nowhere under the road. It hangs over the
+    // hollows and the gaps between the road's legs and goes under a ridge or a bank: the cloud dies out where the ground comes up to it (the clearance, third number of aE)
+    const O = V.oblaki, from = O.od == null ? -1e9 : O.od - base, to = O.do == null ? 1e9 : O.do - base, soft = O.mehko || 45, rA = clamp(O.cesta == null ? 0.18 : O.cesta, 0, ROADA), topY = lo + (hi - lo) * (O.vrh == null ? 0.72 : O.vrh), lift = O.dvig || 4.5;
+    let F = G.slice(); for (let q = 0; q < 3; q++) F = mean(F, G, nx, nz, 3);
+    for (let k = 0; k < NN; k++) if (G[k] === G[k]) F[k] = Math.max(F[k] + lift, RB[k] + 3.2);
+    const H2 = mean(F, G, nx, nz, 1), GR = (k) => D[k] < 170 && RY[k] > G[k] ? RY[k] : G[k];
     // what stands before the road for the camera behind the car (30 m and 36 m off, 36 and 39 degrees down), 150 m of it: there only the thin wisp
     const M = new Float32Array(NN).fill(1e9), mark = (k) => { M[k] = M[k + 1] = M[k + nx] = M[k + nx + 1] = 0; }, CAM = [[15.8, 18.6], [15, 23.7]], st = Math.max(1, Math.round(8 / T.ds)), ah = Math.round(150 / T.ds);
     for (let k = 0; k < NN; k++) if (D[k] < 49) M[k] = 0;
@@ -133,20 +132,20 @@
     const R1 = CELL, R3 = CELL * Math.SQRT2;   // (the way to the nearest such cell, two sweeps)
     for (let j = 1; j < nz - 1; j++) for (let i = 1, k = j * nx + 1; i < nx - 1; i++, k++) M[k] = Math.min(M[k], M[k - 1] + R1, M[k - nx] + R1, M[k - nx - 1] + R3, M[k - nx + 1] + R3);
     for (let j = nz - 2; j > 0; j--) for (let i = nx - 2, k = j * nx + i; i > 0; i--, k--) M[k] = Math.min(M[k], M[k + 1] + R1, M[k + nx] + R1, M[k + nx + 1] + R3, M[k + nx - 1] + R3);
-    const E = new Float32Array(NN), A = new Float32Array(NN), u = (i, j, d) => { const v = i < 0 || j < 0 || i >= nx || j >= nz ? NaN : H2[j * nx + i]; return v === v ? v : d; };
+    const E = new Float32Array(NN), A = new Float32Array(NN), Y = new Float32Array(NN), u = (i, j, d) => { const v = i < 0 || j < 0 || i >= nx || j >= nz ? NaN : H2[j * nx + i]; return v === v ? v : d; };
     for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) {
-      const h = G[k]; if (h !== h) continue;
+      if (G[k] !== G[k]) continue;
       const y = H2[k], band = sst(from - soft, from + soft, y) * (1 - sst(to - soft, to + soft, y)); if (band <= 0) continue;
-      const sl = Math.hypot(u(i + 1, j, y) - u(i - 1, j, y), u(i, j + 1, y) - u(i, j - 1, y)) / (2 * CELL), over = sst(topY - 14, topY + 8, RY[k]);
-      E[k] = band * (0.55 + 0.45 * sst(3, 9, y - h)) * (1 - sst(0.7, 1.5, sl)) * (1 - sst(REACH - 45, REACH - 8, Math.sqrt(D[k])));   // (the hollows first; none on a steep face)
-      A[k] = rA * over + (1 - rA * over) * sst(1, 17, M[k]);
+      const sl = Math.hypot(u(i + 1, j, y) - u(i - 1, j, y), u(i, j + 1, y) - u(i, j - 1, y)) / (2 * CELL), c = Y[k] = clamp(y - GR(k), -12, 24), o = rA * (0.35 + 0.65 * sst(topY - 14, topY + 8, RY[k]));
+      E[k] = band * (0.8 + 0.2 * sst(4, 12, c)) * (1 - sst(0.8, 1.35, sl)) * (1 - sst(REACH - 45, REACH - 8, Math.sqrt(D[k])));   // (the hollows first; none on a steep face)
+      A[k] = c < -6 ? 0 : o + (1 - o) * sst(0, 11, M[k]);
     }
     const vi = new Int32Array(NN).fill(-1), P = [], Nn = [], EA = [], Q = [], QC = [], ox = Math.round(x0 + nx * CELL / 2), oz = Math.round(z0 + nz * CELL / 2);
     const vtx = (k) => {
       if (vi[k] >= 0) return vi[k];
       const i = k % nx, j = (k - i) / nx, h = (a, b) => { const q = (j + b) * nx + i + a; return i + a < 0 || i + a >= nx || j + b < 0 || j + b >= nz || G[q] !== G[q] ? H2[k] : H2[q]; };
       const a = h(-1, 0) - h(1, 0), b = h(0, -1) - h(0, 1), l = 1 / Math.hypot(a, 2 * CELL, b);
-      P.push(x0 + i * CELL - ox, H2[k], z0 + j * CELL - oz); Nn.push(a * l, 2 * CELL * l, b * l); EA.push(E[k], A[k]);
+      P.push(x0 + i * CELL - ox, H2[k], z0 + j * CELL - oz); Nn.push(a * l, 2 * CELL * l, b * l); EA.push(E[k], A[k], Y[k]);
       return (vi[k] = P.length / 3 - 1);
     };
     for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) {
@@ -156,49 +155,48 @@
     }
     if (!Q.length) return null;
     const geo = new THREE.BufferGeometry(), most = Math.min(Q.length, Math.ceil(Math.PI * (SHOW + CELL) * (SHOW + CELL) / (CELL * CELL)) * 6), ix = new THREE.BufferAttribute(P.length / 3 > 65535 ? new Uint32Array(most) : new Uint16Array(most), 1);
-    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(Nn), 3)); geo.setAttribute('aE', new THREE.BufferAttribute(new Float32Array(EA), 2));
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(Nn), 3)); geo.setAttribute('aE', new THREE.BufferAttribute(new Float32Array(EA), 3));
     ix.setUsage(THREE.DynamicDrawUsage); geo.setIndex(ix); geo.setDrawRange(0, 0);
     return { geo, Q: new Uint32Array(Q), QC: new Float32Array(QC), ox, oz };
   }
 
   const VS = [
-    'uniform vec4 uF;', 'attribute vec2 aE;', 'varying vec3 vP;', 'varying vec3 vV;', 'varying vec3 vN;', 'varying vec2 vE;', '#include <fog_pars_vertex>',
+    'uniform vec4 uF;', 'attribute vec3 aE;', 'varying vec3 vP;', 'varying vec3 vV;', 'varying vec3 vN;', 'varying vec3 vE;', '#include <fog_pars_vertex>',
     'void main() {',
     '  vec4 w = modelMatrix * vec4( position, 1.0 ); vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;',
     '  vP = position; vN = normal; vV = cameraPosition - w.xyz;',
     '  float c = length( vV );',
-    '  vE = vec2( aE.x, aE.y * smoothstep( uF.w * 0.35, uF.w, c ) * ( 1.0 - smoothstep( uF.z - 42.0, uF.z - 6.0, distance( position.xz, uF.xy ) ) ) );',   // (nothing just before the lens; the far edge fades out)
+    '  vE = vec3( aE.x, aE.y * smoothstep( uF.w * 0.35, uF.w, c ) * ( 1.0 - smoothstep( uF.z - 42.0, uF.z - 6.0, distance( position.xz, uF.xy ) ) ), aE.z );',   // (nothing just before the lens; the far edge fades out)
     '  #include <fog_vertex>', '}'].join('\n');
   const FS = [
     'uniform sampler2D uT;', 'uniform vec4 uO;', 'uniform vec4 uK;', 'uniform vec4 uC;', 'uniform vec3 uL;', 'uniform vec3 uS;', 'uniform vec3 uN;', 'uniform vec2 uR;',
-    'varying vec3 vP;', 'varying vec3 vV;', 'varying vec3 vN;', 'varying vec2 vE;', '#include <fog_pars_fragment>',
+    'varying vec3 vP;', 'varying vec3 vV;', 'varying vec3 vN;', 'varying vec3 vE;', '#include <fog_pars_fragment>',
     'vec2 turn( vec2 p ) { return vec2( p.x * uR.x + p.y * uR.y, p.y * uR.x - p.x * uR.y ); }',
     'void main() {',
-    '  if ( vE.y < 0.004 ) discard;',
-    '  vec3 V = normalize( vV ), N = normalize( vN ); float s = max( dot( V, N ), 0.24 );',
+    '  float on = vE.y * smoothstep( 0.2, 4.2, vE.z ); if ( on < 0.004 ) discard;',
+    '  vec3 V = normalize( vV ), N = normalize( vN ); float s = max( abs( dot( V, N ) ), 0.5 );',
     '  vec2 go = V.xz / s * uK.z;',                                             // (the way over the ground through the whole layer, m)
     '  vec2 mid = vP.xz + go * 0.35;',
     '  float ga = texture2D( uT, mid * ' + (1 / D2).toFixed(6) + ' + uO.zw ).a, fi = texture2D( uT, turn( mid ) * ' + (1 / D3).toFixed(6) + ' + uO.xy * 3.0 ).r;',
-    '  float bias = ga * ' + (1 - MIX).toFixed(2) + ' - ( 1.0 - vE.x ) * 0.42 - uK.x - ( fi - 0.5 ) * 0.085;',
+    '  float bias = ga * ' + (1 - MIX).toFixed(2) + ' - ( 1.0 - vE.x ) * 0.42 - uK.x - ( fi - 0.5 ) * 0.1;',
     '  float thin = 1.0, lit = 0.0, sum = 0.0, dl = uK.w * uK.z / ( s * float( STEPS ) );',
     '  for ( int i = 0; i < STEPS; i ++ ) {',
     '    float h = 1.0 - ( float( i ) + 0.5 ) / float( STEPS );',
     '    vec4 n = texture2D( uT, turn( vP.xz + go * h ) * ' + (1 / D1).toFixed(6) + ' + uO.xy );',
     '    float up = clamp( ( n.r * ' + MIX.toFixed(2) + ' + bias ) / uK.y, 0.0, 1.0 );',                        // (how high the cloud stands here, 0..1)
-    '    float d = smoothstep( h - 0.34, h + 0.3, up ) * smoothstep( 0.0, 0.22, up );',
+    '    float d = smoothstep( h - 0.4, h + 0.25, up ) * smoothstep( 0.0, 0.3, up );',
     '    float a = 1.0 - exp( - d * dl );',
-    '    vec2 sl = ( n.gb - 0.5 );',
-    '    float l = 0.42 + 0.42 * h - dot( turn( uN.xz ), sl ) * uC.x;',
+    '    float l = 0.5 + 0.45 * h - dot( turn( uN.xz ), n.gb - 0.5 ) * uC.x;',
     '    lit += thin * a * clamp( l, 0.0, 1.0 ); sum += thin * a; thin *= 1.0 - a;',
     '  }',
-    '  float al = ( 1.0 - thin ); lit = al > 0.001 ? lit / sum : 0.5;',
-    '  al = min( al, uC.y ) * vE.y;',
+    '  float al = 1.0 - thin; lit = al > 0.001 ? lit / sum : 0.5;',
+    '  al = min( al, uC.y ) * on;',
     '  gl_FragColor = vec4( mix( uS, uL, lit ), al );',
     '  #include <fog_fragment>',
     '  float sh = 0.0;',
     '  #ifdef SHADE',
     '    float us = texture2D( uT, turn( vP.xz + uN.xz / uN.y * uC.w ) * ' + (1 / D1).toFixed(6) + ' + uO.xy ).r;',
-    '    sh = smoothstep( 0.0, 1.0, ( us * ' + MIX.toFixed(2) + ' + bias ) / uK.y ) * uC.z * vE.y;',
+    '    sh = smoothstep( 0.0, 1.0, ( us * ' + MIX.toFixed(2) + ' + bias ) / uK.y ) * uC.z * on;',
     '    #ifdef USE_FOG', '      sh *= 1.0 - fogFactor;', '    #endif',
     '  #endif',
     '  gl_FragColor = vec4( gl_FragColor.rgb * al, al + ( 1.0 - al ) * sh );', '}'].join('\n');
@@ -208,7 +206,7 @@
     const U = THREE.UniformsUtils.merge([THREE.UniformsLib.fog]), ang = 0.6;
     Object.assign(U, {
       uT: { value: noiseTex(out) }, uO: { value: new THREE.Vector4() }, uF: { value: new THREE.Vector4(0, 0, SHOW, 24) }, uR: { value: new THREE.Vector2(Math.cos(ang), Math.sin(ang)) },
-      uK: { value: new THREE.Vector4(1, 0.34, O.debelina || 9, 0.13) }, uC: { value: new THREE.Vector4(1.2, 0.72, 0.2, 5) },
+      uK: { value: new THREE.Vector4(1, 0.45, O.debelina || 5, 0.34) }, uC: { value: new THREE.Vector4(1.5, 0.8, 0.2, 5) },
       uL: { value: new THREE.Color(1, 1, 1) }, uS: { value: new THREE.Color(0.7, 0.75, 0.82) }, uN: { value: new THREE.Vector3(0, 1, 0) }
     });
     const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VS, fragmentShader: FS, fog: true, transparent: true, premultipliedAlpha: true, depthWrite: false, side: THREE.DoubleSide, defines: { STEPS: tier === 0 ? 2 : tier === 1 ? 3 : 4 } });
@@ -227,9 +225,10 @@
     if (sun) { N.copy(sun.position); if (sun.target) N.sub(sun.target.position); if (N.lengthSq() < 1e-6) N.set(0, 1, 0); N.normalize(); N.y = Math.max(N.y, 0.25); }
     c1.setRGB(0, 0, 0); if (sun) c1.copy(sun.color).multiplyScalar(0.55 * sun.intensity); c2.setRGB(0.5, 0.55, 0.6); if (sky) c2.copy(sky.color).multiplyScalar(0.6 * sky.intensity);
     L.copy(c1).add(c2); const mx = Math.max(L.r, L.g, L.b, 1e-3); if (mx > 1) { L.multiplyScalar(1 / mx); c2.multiplyScalar(1 / mx); }
+    const y = L.r * 0.3 + L.g * 0.59 + L.b * 0.11, w = 0.6; L.r += (y * 0.97 - L.r) * w; L.g += (y * 0.98 - L.g) * w; L.b += (y - L.b) * w;   // (white water, only a part of the light's own colour)
     L.r = Math.max(L.r, 0.16); L.g = Math.max(L.g, 0.19); L.b = Math.max(L.b, 0.27);
-    S.copy(L).multiplyScalar(0.6); S.r = Math.max(S.r, c2.r * 1.15); S.g = Math.max(S.g, c2.g * 1.15); S.b = Math.max(S.b, c2.b * 1.2);
-    if (scene.fog && scene.fog.color) { S.lerp(scene.fog.color, 0.3); L.lerp(scene.fog.color, 0.1 + 0.55 * C.rain); }
+    S.setRGB(L.r * 0.74, L.g * 0.77, L.b * 0.82);
+    if (scene.fog && scene.fog.color) { S.lerp(scene.fog.color, 0.2); L.lerp(scene.fog.color, 0.06 + 0.55 * C.rain); }
   }
 
   const DAY = { day: 1, dusk: 0.9, dawn: 0.8, night: 0.7 };
