@@ -54,9 +54,9 @@
     const ba = Math.max(vrLCf(x, z, 4), sstep(0.7, 0.9, m) * 0.25); R = lerp(R, 0.42, ba); G = lerp(G, 0.4, ba); B = lerp(B, 0.37, ba);
     R += (f - 0.5) * 0.07; G += (f - 0.5) * 0.07; B += (f - 0.5) * 0.04;
     const sc = sstep(0.8, 0.92, P.n4(x * 1.7 + 31, z * 1.7 - 17)) * sstep(0.975, 0.9, ny) * (1 - fo) * 0.8; R = lerp(R, 0.47, sc); G = lerp(G, 0.33, sc); B = lerp(B, 0.23, sc);   // (the small red-brown scars of bare earth on the open slopes)
-    const st = sstep(0.7, 0.42, ny) * (dd < 30 ? 0.9 : 0.5) * (1 - 0.55 * fo);   // the steep faces: red earth of the cuts, the grey rock showing through
+    const st = sstep(0.62, 0.36, ny) * (dd < 30 ? 0.9 : 0.5) * (1 - 0.85 * fo);   // the steep faces: red earth of the cuts, the grey rock showing through
     if (st > 0) { const gn = sstep(0.5, 0.8, P.c3(x, z)), k = 0.9 + 0.12 * P.n2(x * 2, z * 2);
-      R = lerp(R, lerp(0.48, 0.4, gn) * k, st); G = lerp(G, lerp(0.31, 0.38, gn) * k, st); B = lerp(B, lerp(0.22, 0.35, gn) * k, st); }
+      R = lerp(R, lerp(0.47, 0.4, gn) * k, st); G = lerp(G, lerp(0.345, 0.38, gn) * k, st); B = lerp(B, lerp(0.245, 0.35, gn) * k, st); }
     if (dd < 6) {   // the verge outwards from the asphalt: trodden earth with crushed stone in a strip of uneven width (here and there none), low grass, then what grows there
       const r = P.n4(x * 5 + 7, z * 5 - 3), g = sstep(6, 1.6, dd) * 0.8 * (1 - st), t = sstep(0.3 + 2.2 * r, 0, dd) * sstep(0.1, 0.28, r) * 0.95;
       R = lerp(lerp(R, 0.29, g), 0.47, t); G = lerp(lerp(G, 0.37, g), 0.37, t); B = lerp(lerp(B, 0.17, g), 0.265, t); }
@@ -487,8 +487,8 @@
     for (let k = 0; k < 3; k++) { const w = k / 3 * TAU + 0.5; e.push(b.v(p[0] + Math.cos(w) * r, p[1], p[2] + Math.sin(w) * r, Math.cos(w), 0.2, Math.sin(w), [c[0] * 0.8, c[1] * 0.8, c[2] * 0.8])); }
     for (let k = 0; k < 3; k++) b.t(a, e[k], e[(k + 1) % 3], m);
   }
-  function eCore(b, y, r, h, c) {   // the dark inside of a crown behind the gaps: eight faces
-    const v = [[0, h, 0], [r, 0, 0], [0, 0, r], [-r, 0, 0], [0, 0, -r], [0, -h, 0]].map((q) => { const l = Math.hypot(q[0], q[1], q[2]); return b.v(q[0], y + q[1], q[2], q[0] / l, q[1] / l, q[2] / l, c); });
+  function eCore(b, U, y, r, h, c) {   // the shaded leaves inside a crown behind the gaps: eight faces
+    const v = [[0, h, 0], [r, 0, 0], [0, 0, r], [-r, 0, 0], [0, 0, -r], [0, -h, 0]].map((q, i) => { const l = Math.hypot(q[0], q[1], q[2]), e = b.v(q[0], y + q[1], q[2], q[0] / l, q[1] / l, q[2] / l, c), o = [[0, 0], [-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]][i]; U[2 * e] = 1.25 + o[0] * 0.25; U[2 * e + 1] = 0.75 + o[1] * 0.25; return e; });
     for (let k = 0; k < 4; k++) { b.t(v[0], v[1 + k], v[1 + (k + 1) % 4], [0, y, 0]); b.t(v[5], v[1 + k], v[1 + (k + 1) % 4], [0, y, 0]); }
   }
   function eTreeGeo(kind) {   // unit plants (height 1; the instances scale and tint them). Of boughs of painted leaves (eSpray, for eSprayMat): 0 a broadleaf tree of the forest (a jak
@@ -525,7 +525,7 @@
       const cs = [0.25, 0.325, 0.14], bk = [0.36, 0.3, 0.23], m = [0, 0.55, 0, 0.42, 0.5];
       aTrunk(b, 0, -0.02, 0, 0.034, 0.52, 5, bk, 0.022);
       for (let k = 0; k < 3; k++) { const a = k / 3 * TAU + 0.3 + R() * 0.7; eLimb(b, [0, 0.34 + k * 0.05, 0], [Math.cos(a) * 0.26, 0.6, Math.sin(a) * 0.26], 0.017, bk); }
-      eCore(b, 0.6, 0.24, 0.17, [0.05, 0.075, 0.032]);
+      eCore(b, U, 0.63, 0.23, 0.14, [0.215, 0.285, 0.125]);
       eSpray(b, U, [0.03, 0.86, -0.02], [0.12, 1, 0.06], 0.5, 0.19, 0.18, 0.09, 0, sh(cs, 1.1), m, 0.6, 1.25);
       for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + R() * 0.7, u = Math.cos(a), v = Math.sin(a), d = 0.18 + R() * 0.06; eSpray(b, U, [u * d, 0.73 + R() * 0.07, v * d], [u * 0.6, 1, v * 0.6], R() * TAU, 0.16 + R() * 0.04, 0.16 + R() * 0.04, 0.08, 0, vr(cs), m, 0.6, 1.25); }
       for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + 0.4 + R() * 0.6, u = Math.cos(a), v = Math.sin(a), d = 0.3 + R() * 0.08; eSpray(b, U, [u * d, 0.56 + R() * 0.09, v * d], [u, 1, v], R() * TAU, 0.14 + R() * 0.04, 0.14 + R() * 0.04, 0.08, 0, vr(cs), m, 0.6, 1.25); }
@@ -550,9 +550,9 @@
       eSpray(b, U, [0.02, 0.62, 0.03], [0.1, 1, 0.05], 0.8, 0.36, 0.34, 0.24, 3, sh(cs, 1.06), m, 0.6, 1.2);
       for (let k = 0; k < 4; k++) { const a = k / 4 * TAU + R() * 0.7, u = Math.cos(a), v = Math.sin(a), d = 0.36 + R() * 0.14; eSpray(b, U, [u * d, 0.3 + R() * 0.2, v * d], [u * 0.8, 1, v * 0.8], R() * TAU, 0.32 + R() * 0.08, 0.3 + R() * 0.08, 0.2, k & 1 ? 3 : 0, vr(cs), m, 0.6, 1.2); }
     } else if (kind === 12) {   // a low herb of the verge (10 vertices, 8 faces)
-      const cs = [0.25, 0.32, 0.135], m = [0, 0.2, 0, 0.05, 0.9];
-      eSpray(b, U, [0.12, 0.52, 0.05], [0.3, 1, 0.1], 0.8, 0.5, 0.44, 0.3, 3, sh(cs, 1.05), m, 0.6, 1.2);
-      eSpray(b, U, [-0.2, 0.42, -0.1], [-0.4, 1, -0.2], 2.6, 0.48, 0.42, 0.3, 0, cs, m, 0.6, 1.2);
+      const cs = [0.21, 0.325, 0.125], m = [0, 0.2, 0, 0.05, 0.9];
+      eSpray(b, U, [0.14, 0.42, 0.05], [0.25, 1, 0.1], 0.8, 0.58, 0.5, 0.2, 3, sh(cs, 1.05), m, 0.7, 1.15);
+      eSpray(b, U, [-0.24, 0.34, -0.12], [-0.3, 1, -0.15], 2.6, 0.54, 0.48, 0.2, 0, cs, m, 0.7, 1.15);
     } else if (kind === 13) {   // the growth of the low tier (15 vertices, 12 faces)
       const cs = [0.25, 0.32, 0.135], m = [0, 0.2, 0, 0.05, 0.9];
       eSpray(b, U, [0.02, 0.6, 0.03], [0.1, 1, 0.05], 0.8, 0.42, 0.4, 0.26, 3, sh(cs, 1.06), m, 0.6, 1.2);
@@ -1268,7 +1268,7 @@
        gneiss under it. How high a cut stands is reckoned, not surveyed (OSM and the height model hold no cuts): the hillside's own fall over 5 m, half the real road with its shoulder and drain, 3.2 m at most.
        Beyond the ditch only (bar + 1.9 m and more), nothing here collides. From its foot up: fallen earth, the steep face, the dark zone of the roots, the lip of grass, the top that runs into the slope ---- */
     const M2 = 2 * N - 1, bGrd = new Chunks(120, true), nzA = valueNoise2(5861, 7.3), nzB = valueNoise2(5862, 2.6), nzC = valueNoise2(5863, 17), BKX = new Set(), nBank = [0, 0];
-    const er = [0.48, 0.31, 0.22], gn = [0.47, 0.41, 0.335], hu = [0.37, 0.26, 0.175], fe = [0.22, 0.35, 0.13], mul = (a, f) => [a[0] * f, a[1] * f, a[2] * f],   // (red earth, weathered gneiss, the soil under the roots, fern)
+    const er = [0.47, 0.345, 0.245], gn = [0.47, 0.41, 0.335], hu = [0.37, 0.26, 0.175], fe = [0.22, 0.35, 0.13], mul = (a, f) => [a[0] * f, a[1] * f, a[2] * f],   // (red earth, weathered gneiss, the soil under the roots, fern)
       mix = (a, b, f) => { f = clamp(f, 0, 1); return [lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)]; };
     const BP = [-1, 1].map((side) => {   // (by half stations, 1 m: eight points across the bank, metres from the axis and heights over the road)
       const si = side > 0 ? 1 : 0, B = si ? T.br : T.bl, z0 = side * 400, H = new Float32Array(M2), yF = new Float32Array(M2), foot = new Float32Array(M2), E = new Float32Array(M2), out_ = new Array(M2).fill(null);
@@ -1296,7 +1296,7 @@
         let o = put(b + 0.8 * t * w + 0.1 + nb(90) * 0.55 * u, t * h);   // (the fallen earth's top, the face's lower and upper ledge, under the roots, the lip)
         o = put(o + 0.1 * w + a2, lerp(t, 1, 0.36) * h); o = put(o + 0.07 * w + nb(150) * 0.5 * u, lerp(t, 1, 0.7) * h); o = put(o + 0.04 * w - a2 * 0.4, 0.95 * h); o = put(o + 0.2, h);
         const oE = Math.max(E[k - 1] || 0, E[k], E[k + 1] || 0, o + 0.5), yE = gF(k, oE) - 0.08; P[0][1] = y - 0.06; put((o + oE) / 2, h / 2 + (yE - y) / 2 + 0.06 * u); P.push([oE, yE]);
-        out_[k] = { h, s, P, ov: sstep(0.39, 0.57, nzC(s, z0 + 60)), gr: sstep(0.4, 0.62, nzC(s, z0 + 330)) }; nBank[si] += h > 0 ? T.ds / 2 : 0;
+        out_[k] = { h, s, P, ov: sstep(0.39, 0.57, nzC(s, z0 + 60)), gr: sstep(0.3, 0.52, nzC(s, z0 + 330)) }; nBank[si] += h > 0 ? T.ds / 2 : 0;
         for (const d of [0, 6, 13]) { const q = PtF(k / 2, side * (b + d), 0), a = Math.floor(q[0] / 12), e = Math.floor(q[2] / 12); for (let da = -1; da <= 1; da++) for (let de = -1; de <= 1; de++) BKX.add((a + da) * 65536 + e + de); } }
       const col = (k) => { const e = out_[k]; if (e.C) return e; const { s, h, P, ov, gr: g0 } = e, W = e.W = P.map(p => PtF(k / 2, side * p[0], p[1])), nb = (q) => nzB(s, z0 + q) - 0.5;
         const m = sstep(0.42, 0.6, nzC(s, z0)) * sstep(0.9, 2, h), low = 1 - sstep(0.3, 1, h), wet = sstep(0.5, 0.75, nzA(s, z0 + 210)), v = 0.92 + 0.2 * nzB(s, z0 + 170);
@@ -1488,14 +1488,15 @@
       // a block round (x, z) on height y, half sizes rx, rz and height ry, turned by rot; prof: rings [height, width]; bed: how far it leans with its beds
       const rSl = rng(5895), eStr = 0.55, eDip = 0.5;   // (the run of the beds and their dip, rad: one direction for all, as on the photographs; which one is an estimate)
       const eSlab = (g, x, z, su, sv, up, rot, dip, c) => {   // a slab tilted with its beds: a flat top, broken edges down into the ground (18 faces)
-        const cr = Math.cos(rot), sr = Math.sin(rot), n = 6, td = Math.tan(dip), y = bkGround(x, z) + up, tone = 0.9 + 0.2 * rSl(), of = rSl() * 9, W = (u, v) => [x + u * cr - v * sr, z + u * sr + v * cr], O = [];
+        let y = bkGround(x, z) + up; const cr = Math.cos(rot), sr = Math.sin(rot), n = 6, td = Math.tan(dip), tone = 0.9 + 0.2 * rSl(), of = rSl() * 9, W = (u, v) => [x + u * cr - v * sr, z + u * sr + v * cr], O = [];
         for (let i = 0; i < n; i++) { const a = (i + 0.4 * (rSl() - 0.5)) / n * TAU + 0.5, ca = Math.cos(a), sa = Math.sin(a), k = Math.pow(Math.abs(ca) ** 4 + Math.abs(sa) ** 4, -0.25) * (0.84 + 0.26 * rSl()); O.push([ca * k * su, sa * k * sv]); }
         for (const [u, v] of O) { const [px, pz] = W(u, v), q = vrNear(px, pz); if (q.i < 0 || q.dd < 1.2 || excluded(px, pz) || bankAt(px, pz).face) return 0; }
+        y -= Math.max(0, Math.max(...O.map(([u, v]) => { const [px, pz] = W(u, v); return y + td * v - bkGround(px, pz); })) - 1.1);   // (no edge stands higher than 1.1 m out of the slope)
         const tp = O.map(([u, v]) => { const [px, pz] = W(u, v); return [px, y + td * v + 0.05 * (rSl() - 0.5), pz]; }), ft = tp.map((p) => [p[0] + (p[0] - x) * 0.05, Math.min(p[1] - 0.1, bkGround(p[0], p[2]) - 0.15), p[2] + (p[2] - z) * 0.05]);
         const mid = ft.map((a, i) => { const b = ft[(i + 1) % n], m = bkGround((a[0] + b[0]) / 2, (a[2] + b[2]) / 2), d = (a[1] + b[1]) / 2 - m + 0.05; if (d > 0) { a[1] -= d; b[1] -= d; } return m; });   // its foot reaches into the ground all round, on the steep side too
         mid.forEach((m, i) => { rockAir = Math.max(rockAir, (ft[i][1] + ft[(i + 1) % n][1]) / 2 - m); });
-        const ln = Math.hypot(td, 1), nt = [td * sr / ln, 1 / ln, -td * cr / ln], cen = [x, y, z], inn = [x, y - 0.5 - Math.abs(td) * sv, z], ct = mul(c, 1.06 * tone), ce = mul(c, 0.86 * tone), cs = mul(c, 0.6 * tone), cf = mix(mul(c, 0.5), soil, 0.6), ut = ([u, v]) => [u / 7 + of, v / 7];
-        for (let i = 0; i < n; i++) { const e = (i + 1) % n, A = tp[i], B = tp[e], C = ft[e], D = ft[i], dx = B[0] - A[0], dz = B[2] - A[2], L = Math.hypot(dx, dz) || 1, o = dz * (A[0] - x) - dx * (A[2] - z) < 0 ? -1 : 1, ns = [o * dz / L, 0.12, -o * dx / L], u0 = i * 0.37 + of;
+        const ln = Math.hypot(td, 1), nt = [td * sr / ln, 1 / ln, -td * cr / ln], cen = [x, y, z], inn = [x, y - 0.5 - Math.abs(td) * sv, z], ct = mul(c, 1.06 * tone), ce = mul(c, 0.95 * tone), cs = mul(c, 0.82 * tone), cf = mix(mul(c, 0.62), soil, 0.5), ut = ([u, v]) => [u / 7 + of, v / 7];
+        for (let i = 0; i < n; i++) { const e = (i + 1) % n, A = tp[i], B = tp[e], C = ft[e], D = ft[i], dx = B[0] - A[0], dz = B[2] - A[2], L = Math.hypot(dx, dz) || 1, o = dz * (A[0] - x) - dx * (A[2] - z) < 0 ? -1 : 1, ns = [o * dz / L, 0.4, -o * dx / L], u0 = i * 0.37 + of;
           g.triON(A, B, cen, nt, nt, nt, inn, ce, ce, ct, ut(O[i]), ut(O[e]), [of, 0]);
           g.quadON(A, B, C, D, ns, ns, ns, ns, inn, cs, cs, cf, cf, [[u0, 0], [u0 + L / 14, 0], [u0 + L / 14, (B[1] - C[1]) / 2.2], [u0, (A[1] - D[1]) / 2.2]]); }
         return 1; };
