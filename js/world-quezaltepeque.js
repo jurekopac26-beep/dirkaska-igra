@@ -392,7 +392,7 @@
       if (ni >= 0) { const T = API.T; ax = T.tx[ni] + sd * T.nx[ni]; az = T.tz[ni] + sd * T.nz[ni]; const q = 0.7 / Math.hypot(ax, az); ax *= q; az *= q; }   // (the way the sides seen from the road rise)
       if (B) { h += (hash3(a, b, 24) - 0.5) * 0.7 * Math.min(1, h); nx += (hash3(a, b, 25) - 0.5) * 0.9; nz += (hash3(a, b, 26) - 0.5) * 0.9; }   // (lumps: crowns are not balls)
       y += B ? h : -0.5;
-      const l = Math.hypot(nx, 1, nz), dk = lerp(0.36, 1.06, sstep(0.1, 0.85, B ? h / B[3] : 0)) * (B ? B[5] : 1) * (0.92 + 0.16 * hash3(a, b, 23)) * (1 - 0.6 * tr.cov(x, z));   // (in the trees' shade darker)
+      const l = Math.hypot(nx, 1, nz), dk = lerp(0.36, 1.06, sstep(0.1, 0.85, B ? h / B[3] : 0)) * (B ? B[5] : 1) * (0.92 + 0.16 * hash3(a, b, 23)) * (1 - 0.35 * tr.cov(x, z));   // (in the trees' shade darker)
       nodes.set(key, v = [x, y, z, B, nx / l, 1 / l, nz / l, dk, (x + (y - gr) * ax) / 2.6, (z + (y - gr) * az) / 2.6, B ? lerp(0.15, 1, sstep(0, 1.6, h)) : 0]); return v;   // (the height in the picture's place too, so that it is not drawn out down those sides)
     };
     st.scrub = 0;
@@ -428,14 +428,14 @@
     return lerp(lerp(qzCh[k], qzCh[k + 1], u), lerp(qzCh[k + nx], qzCh[k + nx + 1], u), v);
   };
   // the outlines: k = the crown's radius over the height; its parts b = [aside (of the radius), aside, middle, half its height (of the height), its share of the radius]
-  const QZ_KR = [{ k: 0.4, b: [[0, 0, 0.64, 0.34, 1]] }, { k: 0.5, b: [[0, 0, 0.72, 0.26, 1]] }, { k: 0.28, b: [[0, 0, 0.59, 0.4, 1]] }, { k: 0.4, b: [[0.24, 0.1, 0.74, 0.25, 0.76], [-0.42, -0.2, 0.5, 0.21, 0.6]] }];
+  const QZ_KR = [{ k: 0.44, b: [[0, 0, 0.64, 0.34, 1]] }, { k: 0.55, b: [[0, 0, 0.72, 0.26, 1]] }, { k: 0.32, b: [[0, 0, 0.59, 0.4, 1]] }, { k: 0.45, b: [[0.24, 0.1, 0.74, 0.25, 0.76], [-0.42, -0.2, 0.5, 0.21, 0.6]] }];
   // how tall a tree may stand (m over the ground, cells of 3 m) for the camera behind the car (landscape and portrait: js/render.js, chasePose) to see both edges of
   // the road before it, from the middle and both halves of the road, looking along the road and as it looked 9 m earlier (it turns in after the car)
   function qzCeil() {
     const T = API.T, { x0, z0, nx, nz } = QZ_CHM, C = 3, w = Math.ceil(nx * 10 / C), hh = Math.ceil(nz * 10 / C), top = new Float32Array(w * hh).fill(99), gy = new Float32Array(w * hh).fill(NaN);
     const N = T.N, ds = T.ds, step = Math.max(1, Math.round(6 / ds)), lag = Math.round(9 / ds), by = new Uint8Array(N);
     for (let i = 0; i < N; i += step) for (const o of [-45, -30, -18, 18, 30, 45]) if (qzChm(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) >= 2) { for (let k = -Math.round(100 / ds); k <= Math.round(40 / ds); k++) by[(i + k + N) % N] = 1; break; }
-    for (const [D, p, a0, R, cf] of [[30, 0.63, 8.5, 84, 0.72], [36.1, 0.686, 13, 108, 0.9]]) {
+    for (const [D, p, a0, R, cf] of [[30, 0.63, 8.5, 125, 0.72], [36.1, 0.686, 13, 130, 0.9]]) {
       const back = D * Math.cos(p) - a0, eh = D * Math.sin(p);
       for (let i = 0; i < N; i += step) if (by[i]) for (const lat of [-3.5, 3.5]) for (const q of [i, (i - lag + N) % N]) {
         const fx = T.tx[q], fz = T.tz[q], ex = T.px[i] + T.nx[i] * lat - fx * back, ez = T.pz[i] + T.nz[i] * lat - fz * back, ey = T.hy[i] + eh;
@@ -465,7 +465,7 @@
   }
   // where they stand, and how much of the sky their crowns take over (x, z)
   function qzTreeList({ naCesti, excluded }) {
-    const { x0, z0, nx, nz } = QZ_CHM, D = 3.3, C = 1.5, W = nx * 10, Z = nz * 10, cw = Math.ceil(W / C), ch = Math.ceil(Z / C), cv = new Uint8Array(cw * ch), cand = [], list = [], hood = new Map(), top = qzCeil();
+    const { x0, z0, nx, nz } = QZ_CHM, D = 2.4, C = 1.5, W = nx * 10, Z = nz * 10, cw = Math.ceil(W / C), ch = Math.ceil(Z / C), cv = new Uint8Array(cw * ch), cand = [], list = [], hood = new Map(), top = qzCeil();
     for (let b = 0; b * D < Z; b++) for (let a = 0; a * D < W; a++) {
       const x = x0 + (a + (b & 1) * 0.5 + 0.15 + 0.7 * hash3(a, b, 61)) * D, z = z0 + (b + 0.15 + 0.7 * hash3(a, b, 62)) * D, m = qzChm(x, z);
       if (m < 3 || (m < 4.5 && hash3(a, b, 63) > (m - 2.4) / 2.6) || nrLCf(x, z, 2) < 0.4 || qzLava(x, z) > 0.3) continue;   // (towards the edges fewer and lower, into the shrubs)
@@ -474,11 +474,11 @@
     cand.sort((p, q) => p[0] - q[0]);
     for (const [, x, z, m, a, b] of cand) {
       const n = nrNear(x, z), dd = n.i < 0 ? 64 : n.dd, v = hash3(a, b, 65), sh = v < 0.4 ? 0 : v < 0.6 ? 1 : v < 0.78 ? 2 : 3, k = QZ_KR[sh].k;
-      let h = (m < 4.5 ? 3.7 + 0.35 * (m - 3) : 1.3 * m + 0.5) * (0.84 + 0.32 * hash3(a, b, 66)), r = Math.min(4.6, Math.max(1.3, h * k), dd - 1.2);   // (a mean over 10 m is lower than the tops)
+      let h = (m < 4.5 ? 3.7 + 0.35 * (m - 3) : 1.25 * m + 1.6) * (0.84 + 0.32 * hash3(a, b, 66)), r = Math.min(5.2, Math.max(1.3, h * k), dd - 1.2);   // (a mean over 10 m is lower than the tops)
       if (r < 1.3 || excluded(x, z) || (naCesti && naCesti(x, z, r * 0.7 + 0.6)) || qzPit(x, z)) continue;
       h = Math.min(h, r / 0.23, top(x, z, r)); if (h < 3.6) continue; r = Math.min(r, h * k * 1.25);
       const p = Math.floor(x / 10), q = Math.floor(z / 10); let ok = true;
-      for (let j = -1; j <= 1 && ok; j++) for (let i = -1; i <= 1 && ok; i++) for (const t of hood.get((p + i) * KEY + q + j) || []) if (Math.hypot(t.x - x, t.z - z) < 0.62 * (t.r + r)) { ok = false; break; }
+      for (let j = -1; j <= 1 && ok; j++) for (let i = -1; i <= 1 && ok; i++) for (const t of hood.get((p + i) * KEY + q + j) || []) if (Math.hypot(t.x - x, t.z - z) < 0.54 * (t.r + r)) { ok = false; break; }
       if (!ok) continue;
       const t = { x, z, y: nrGround(x, z), h, r, sh, dd, m, a, b }, key = p * KEY + q; list.push(t); if (hood.has(key)) hood.get(key).push(t); else hood.set(key, [t]);
       const R = r + 1.2, i0 = Math.max(0, Math.floor((x - R - x0) / C)), i1 = Math.min(cw - 1, Math.floor((x + R - x0) / C)), j0 = Math.max(0, Math.floor((z - R - z0) / C)), j1 = Math.min(ch - 1, Math.floor((z + R - z0) / C));
@@ -498,7 +498,7 @@
      edges by the road: the trunk, the branches out into the crown and within the crown the core that casts its shadow. The trees inside the thickets
      and away from the road show only their tops: no wood, fewer bunches, the crown down into the shrubs */
   function qzTrees({ root }, st, tr) {
-    const parts = new Map(), UV = 1 / 4.2, LF = [[0.5, 0.68, 0.42], [0.42, 0.61, 0.37], [0.56, 0.7, 0.45], [0.38, 0.57, 0.37], [0.59, 0.68, 0.42]].map((c) => qzLeaf(c, 'tree')), BK = [[0.42, 0.37, 0.31], [0.5, 0.46, 0.4], [0.34, 0.29, 0.25]];
+    const parts = new Map(), UV = 1 / 4.2, LF = [[0.62, 0.86, 0.47], [0.53, 0.78, 0.42], [0.7, 0.88, 0.5], [0.48, 0.73, 0.42], [0.73, 0.86, 0.47]].map((c) => qzLeaf(c, 'tree')), BK = [[0.42, 0.37, 0.31], [0.5, 0.46, 0.4], [0.34, 0.29, 0.25]];
     const limb = (g, A, B, ra, rb, m, c) => {
       const ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2], l = Math.hypot(ux, uy, uz) || 1, q = Math.hypot(ux, uz), ax = q > 1e-3 ? uz / q : 1, az = q > 1e-3 ? -ux / q : 0, bx = uy * az / l, by = (uz * ax - ux * az) / l, bz = -uy * ax / l, i0 = g.p.length / 3;
       for (let k = 0; k < m; k++) {
@@ -510,14 +510,14 @@
       const i0 = g.p.length / 3; g.p.push(x, y + V, z, x, y - V, z); g.n.push(0, 1, 0, 0, -1, 0); for (const k of [0.4, 0.15]) g.c.push(c[0] * k, c[1] * k, c[2] * k);
       for (let k = 0; k < m; k++) { const w = k / m * TAU, s = Math.cos(w), t = Math.sin(w), o = R * out(w), a = i0 + 2 + k, b = i0 + 2 + (k + 1) % m; g.p.push(x + o * s, y, z + o * t); g.n.push(s, 0, t); g.c.push(c[0] * 0.25, c[1] * 0.25, c[2] * 0.25); g.i.push(i0, b, a, i0 + 1, a, b); }
     };
-    const body = (g, x, y, z, R, V, m, c, k, out, H, id) => {
-      const i0 = g.p.length / 3, v = (e, w, q, s, al) => {
-        const a = Math.cos(e), b = Math.sin(e), o = R * a * out(w) * q, cw = Math.cos(w), sw = Math.sin(w), X = x + o * cw, Y = y + V * b * q, Z = z + o * sw, nx = a * cw / R, ny = (b + 0.35) / V, nz = a * sw / R, l = Math.hypot(nx, ny, nz);
-        g.p.push(X, Y, Z); g.n.push(nx / l, ny / l, nz / l); g.c.push(c[0] * k * s, c[1] * k * s, c[2] * k * s, al); g.u.push((X + Y) * UV, (Z - Y) * UV);
+    const body = (g, x, y, z, R, V, m, c, k, out, H, id, low) => {   // (the picture laid from the top down along the arc)
+      const i0 = g.p.length / 3, ou = H(id + 15), ov = H(id + 23), v = (e, w, q, s, al) => {
+        const a = Math.cos(e), b = Math.sin(e), o = R * a * out(w) * q, cw = Math.cos(w), sw = Math.sin(w), nx = a * cw / R, ny = (b + 0.7) / V, nz = a * sw / R, l = Math.hypot(nx, ny, nz), arc = (Math.PI / 2 - e) * (R + V) / 2 * q * UV;
+        g.p.push(x + o * cw, y + V * b * q, z + o * sw); g.n.push(nx / l, ny / l, nz / l); g.c.push(c[0] * k * s, c[1] * k * s, c[2] * k * s, al); g.u.push(ou + cw * arc, ov + sw * arc);
       };
       v(Math.PI / 2, 0, 1, 1, 1);
       for (let j = 0; j < m; j++) v(0.7, (j + 0.6 * H(id + j)) / m * TAU, 0.86 + 0.26 * H(id + 8 + j), 0.84, 1);
-      for (let j = 0; j < m; j++) v(-0.3, (j + 0.5 + 0.6 * H(id + 16 + j)) / m * TAU, 0.86 + 0.26 * H(id + 24 + j), 0.45, 0.24);
+      for (let j = 0; j < m; j++) v(low, (j + 0.5 + 0.6 * H(id + 16 + j)) / m * TAU, 0.86 + 0.26 * H(id + 24 + j), 0.5, 0.24);
       for (let j = 0; j < m; j++) { const e = (j + 1) % m, p = i0 + 1, q = p + m; g.i.push(i0, p + e, p + j, p + j, p + e, q + j, p + e, q + e, q + j); }
     };
     const tuft = (g, x, y, z, nx, ny, nz, R, c, k, m, H, id) => {   // (radius R, facing n)
@@ -536,7 +536,7 @@
       for (const [ox, oz, cy, vy, s] of K.b) {
         const R = r * s, V = vy * h * (lod ? 1.2 : 1), bx = x + (ox * cr - oz * sr) * r, by = y + cy * h - (lod ? 0.2 * vy * h : 0), bz = z + (ox * sr + oz * cr) * r, p1 = H(id) * TAU, p2 = H(id + 1) * TAU, out = (w) => 1 + 0.18 * Math.sin(2 * w + p1) + 0.12 * Math.sin(3 * w + p2);
         const n = Math.max(1, Math.round([8, 5, 3, 1][lod] * (two ? 0.62 : 1))), s0 = lod ? 0.1 : -0.15, S0 = [0.5, 0.55, 0.62, 0.62][lod] * Math.pow(R, 0.65) * Math.pow(V, 0.35); id += 2;
-        body(g.L, bx, by, bz, R * 0.84, V * 0.86, [7, 6, 5, 5][lod], leaf, sh, out, H, id); id += 32;
+        body(g.L, bx, by, bz, R * 0.84, V * 0.86, [7, 6, 5, 5][lod], leaf, sh, out, H, id, lod ? -0.3 : -0.62); id += 32;
         for (let k = 0; k < n; k++, id += 24) {
           const se = lerp(0.95, s0, (k + 0.2 + 0.6 * H(id)) / n), ce = Math.sqrt(1 - se * se), w = p1 + k * 2.4 + (H(id + 1) - 0.5) * 0.9, q = lerp(0.74, 0.9, H(id + 2)), cw = Math.cos(w), sw = Math.sin(w);
           let nx = ce * cw / R, ny = se / V, nz = ce * sw / R, l = Math.hypot(nx, ny, nz); nx = nx / l + (H(id + 3) - 0.5) * 0.6; ny = ny / l + 0.2; nz = nz / l + (H(id + 4) - 0.5) * 0.6; l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l;
