@@ -78,3 +78,13 @@ Okolica:
   - **Ocena ali domneva**: velikost plasti in razpok, podrobnosti vzorca skale in delež vidnega apnenca (presoja, ne meritev), širina struge in videz vode (brez vira).
   - **Meritev iz pregleda** (telefon, nizke podrobnosti): klicev risanja 200 (največ 253), oglišč 705 tisoč (največ 862 tisoč); prej 199 (največ 252) in 703 tisoč (največ 860 tisoč). Test: `tests/tianmen-videz.test.js`.
   - **Ostane**: redka drevesa na pobočju (~2060 in 4100 m), gladke zelenkaste skale (4100–4200 m), enakomeren pas trate ob ograji, razgledišče pri ~1140 m (brez mer). Slika strmih ploskev iz `js/world-realizem1.js` se prepozna po širini 512 px; če se ta spremeni, popravek ne prime in test to javi.
+- **Šesti krog videza** (videz6, 26. 12. 2026, veja `proge/tianmen-videz6-2612`, iz `proge/tianmen-videz5-2612`; samo videz: cesta, širine, višine in fizika so nedotaknjene; spremenjena sta `js/world-tianmen.js` in `tests/tianmen-videz.test.js`):
+  - **Pas med sivo bankino in ograjo** (vsa proga): namesto enakomerne trate s pikami gozdna tla z nizkim rastjem, listjem in zemljo; rob proti sivemu pasu je nazobčan (`tmGozdTla`).
+  - **Skale** (najbolj vidne pri 4100–4200 m D): namesto gladkih zelenkastih ploskev apnenec s plastmi in razpokami, mah samo na ravnejših delih (`tmPecina`).
+  - **Tla med drevesi na položnejših pobočjih** (~2060, 2200, 2700 in 4200 m): podrast in listje namesto gladke zelene (`tmStrme`, `tmLicaMat`).
+  - **Daljne gore**: vzorec krošenj in sestojev, ostrejše skalne ploskve, manj navpičnih lis (`tmDaljave`).
+  - **Praproti in šopi ob cesti**: temnejši, na pol poti k izmerjenemu odtenku gozda (`tmPodrast`).
+  - **Viri**: raba tal in odtenek gozda ESA WorldCover (CC BY 4.0; številke so že v `js/world-tianmen.js`: 84,7 % gozda), oblika pobočij Copernicus DEM, gozd OpenStreetMap (ODbL). Novih virov in fotografij ni: Wikimedia Commons iz okolja seje ni bil dosegljiv.
+  - **Ocena ali domneva**: delež listja in zemlje, velikost šopov, razporeditev mahu, plasti v skali in temnost podrasti (presoja, ne meritev). Ali je ob pravi ograji res povsod gozdno tlo, v virih ni.
+  - **Meritev** (telefon, nizke podrobnosti): klicev risanja 200 (največ 253), oglišč 705 tisoč (največ 862 tisoč); enako kot v petem krogu. Test: `tests/tianmen-videz.test.js`.
+  - **Ostane**: blede ploskve v dolini in na obzorju pri ~900, 1700, 2200, 2400 in 3500 m (`js/world-dolina-bt.js`); vznožja zidov in luknja v serpentini pri 1910 in 2400 m, kratki mostički (`js/world-realizem1.js`); oglate krošnje dreves; na bližnji gori pri 3000 m je še nekaj podolgovatih lis.
