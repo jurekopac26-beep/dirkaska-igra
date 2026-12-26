@@ -380,6 +380,206 @@
     return got.length;
   }
 
+  /* ---------------- the rock (26. 12.): bedded limestone and soft sandstone with bands of marl (docs/proge/ghoufi-raziskava.md; the sources give the
+     bedding and its ochre, red and pale bands, not the beds' thickness: 0.9-3.6 m is an assumption). Three parts, all generated:
+     - rockTex: ghT, 12 m a tile (r: bare rock from above in slabs with open joints, g: its height, b: soft noise, a: a bed's face from the side) and
+       ghS, the column of beds over 102.4 m of height (r: light, g: how much of a riser, b: pale or red, a: the shade under the bed above);
+     - rockMat: the shared ground material with that rock, its earth and its bands on top (no draw call, no vertex);
+     - skin: on the slopes within ~60 m of the road the same beds as real steps, cut out of the terrain's own surface ---------------- */
+  const BEDP = 102.4; let BEDS = null, BEDI = null, GT = null, NT = null;
+  function beds() {   // the column: { b: foot, h: thickness, r: the riser's share, s: hardness, l: light, u: 0 red .. 1 pale }
+    if (BEDS) return BEDS;
+    const R = World.api.rng(4182); BEDS = []; let y = 0, was = false;
+    while (y < BEDP - 2.4) {
+      const soft = !was && R() < 0.36, h = soft ? 0.9 + R() * 1.1 : 1.4 + R() * 2.2; was = soft;
+      BEDS.push({ b: y, h, r: soft ? 0.5 : 0.16 + R() * 0.14, s: soft ? 0.3 : 1, l: soft ? 0.84 + R() * 0.12 : 0.93 + R() * 0.2, u: soft ? 0.1 + R() * 0.2 : R() < 0.35 ? 0.15 : 0.55 + R() * 0.45 }); y += h;
+    }
+    BEDS.push({ b: y, h: BEDP - y, r: 0.2, s: 1, l: 1.02, u: 0.7 });
+    BEDI = new Uint8Array(1024); for (let q = 0, k = 0; q < 1024; q++) { while (k < BEDS.length - 1 && q / 10 >= BEDS[k].b + BEDS[k].h) k++; BEDI[q] = k; }
+    return BEDS;
+  }
+  const bedIdx = (g) => { const q = g - Math.floor(g / BEDP) * BEDP; let k = BEDI[Math.min(1023, Math.floor(q * 10))]; if (k < BEDS.length - 1 && q >= BEDS[k].b + BEDS[k].h) k++; return k; };
+  function vn(x, z) {   // smooth value noise, 0..1
+    if (!NT) { const R = World.api.rng(4184); NT = new Float32Array(4096); for (let k = 0; k < 4096; k++) NT[k] = R(); }
+    const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v), t = (p, q) => NT[((q & 63) << 6) | (p & 63)];
+    return (t(i, j) * (1 - a) + t(i + 1, j) * a) * (1 - b) + (t(i, j + 1) * (1 - a) + t(i + 1, j + 1) * a) * b;
+  }
+  function rockTex() {
+    if (GT) return GT;
+    const A = World.api, R = A.rng(4181), ss = A.sstep, n = 512, L = 12, d = new Uint8Array(n * n * 4);
+    const oct = (m) => { const t = new Float32Array(m * m); for (let k = 0; k < m * m; k++) t[k] = R();
+      return (u, v) => { const x = u * m, y = v * m, i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, p = a * a * (3 - 2 * a), q = b * b * (3 - 2 * b), i0 = i % m, i1 = (i + 1) % m, j0 = (j % m) * m, j1 = ((j + 1) % m) * m;
+        return (t[j0 + i0] * (1 - p) + t[j0 + i1] * p) * (1 - q) + (t[j1 + i0] * (1 - p) + t[j1 + i1] * p) * q; }; };
+    const o4 = oct(4), o8 = oct(8), o16 = oct(16), o32 = oct(32), o64 = oct(64), o128 = oct(128);
+    // slabs: jittered cells under a square measure turned by ~25 degrees (joints in two sets, as bedded rock breaks)
+    const cells = (m, turn) => { const px = [], pz = [], id = [], c = Math.cos(turn), s = Math.sin(turn), o = [0, 0, 0, 0, 0]; for (let k = 0; k < m * m; k++) { px.push(R()); pz.push(R()); id.push(R()); }
+      return (u, v) => { const x = u * m, y = v * m, i = Math.floor(x), j = Math.floor(y); let a = 9, b = 9, w = 0, wx = 0, wy = 0;
+        for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) { const k = ((j + q + m) % m) * m + ((i + p + m) % m), dx = i + p + 0.12 + 0.76 * px[k] - x, dy = j + q + 0.12 + 0.76 * pz[k] - y, e = Math.abs(dx * c + dy * s), f = Math.abs(dy * c - dx * s), h = Math.max(e, f) * 0.72 + Math.hypot(e, f) * 0.28;
+          if (h < a) { b = a; a = h; w = k; wx = dx; wy = dy; } else if (h < b) b = h; }
+        o[0] = a; o[1] = (b - a) / m * L; o[2] = id[w]; o[3] = wx / m * L; o[4] = wy / m * L; return o; }; };
+    const big = cells(5, 0.44), mid = cells(12, 0.3), small = cells(34, 0.3);
+    // a bed's face: courses 0.08-0.75 m, broken into blocks by upright joints, each block with its own tone, undercut at its foot
+    const row = []; for (let y = 0; y < L - 0.05;) { const h = Math.min(L - y, R() < 0.4 ? 0.08 + R() * 0.14 : 0.26 + R() * 0.5), js = []; for (let x = R() * 0.5; x < L - 0.25; x += 0.3 + h * 0.9 + R() * 1.7) js.push(x); row.push({ y, h, t: R(), js, bt: js.map(() => R()) }); y += h; }
+    const rowOf = (y) => { let k = 0; while (k < row.length - 1 && y >= row[k].y + row[k].h) k++; return row[k]; };
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const u = (i + 0.5) / n, v = (j + 0.5) / n, k = (j * n + i) * 4, f0 = o16(u, v), f1 = o32(u, v), f2 = o64(u, v), f3 = o128(u, v), so = o4(u, v) * 0.4 + o8(u, v) * 0.3 + f0 * 0.18 + f1 * 0.12;
+      // from above: big slabs, some of them broken again; a joint is open here, closed there
+      const wu = u + (f0 - 0.5) * 0.022 + (f1 - 0.5) * 0.012, wv = v + (o16(v, u) - 0.5) * 0.022 + (f2 - 0.5) * 0.006, op = ss(0.3, 0.72, o8(u, v)), g = big(wu, wv), e1 = g[1], id = g[2], til = g[3] * (id - 0.5) * 0.3 + g[4] * (((id * 7.3) % 1) - 0.5) * 0.3;
+      const q = mid(wu, wv), e2 = q[1], qi = q[2], br = id > 0.3 ? 1 : 0.2, s3 = small(wu, wv);
+      const j1 = (1 - ss(0.015, 0.05 + 0.09 * op, e1)) * (0.55 + 0.45 * op), j2 = (1 - ss(0.01, 0.03 + 0.07 * (1 - op), e2)) * br * (0.25 + 0.6 * qi), j3 = s3[2] > 0.62 ? (1 - ss(0.005, 0.03, s3[1])) * 0.35 : 0, jo = 1 - Math.max(j1, j2), pit = ss(0.66, 0.85, f2 * 0.6 + f3 * 0.4);
+      const al = 0.5 + (id - 0.5) * 0.12 + (qi - 0.5) * 0.17 * br + (f0 - 0.5) * 0.14 + (f1 - 0.5) * 0.16 + (f2 - 0.5) * 0.16 + (f3 - 0.5) * 0.16 - pit * 0.1;
+      d[k] = 255 * A.clamp(al * (0.66 + 0.34 * jo) * (1 - 0.4 * j3), 0, 1);
+      d[k + 1] = 255 * A.clamp((0.5 + (id - 0.5) * 0.3 + (qi - 0.5) * 0.34 * br + til * 0.35 + (f0 - 0.5) * 0.2 + (f1 - 0.5) * 0.12 + (f2 - 0.5) * 0.08) * (0.12 + 0.88 * jo) - 0.1 * j3 + (f3 - 0.5) * 0.05 - pit * 0.05, 0, 1);
+      d[k + 2] = 255 * A.clamp(0.5 + (so - 0.5) * 1.5, 0, 1);
+      const yy = ((v * L + (f0 - 0.5) * 0.12 + (f1 - 0.5) * 0.07) % L + L) % L, r = rowOf(yy), y = yy - r.y, x = u * L + (f0 - 0.5) * 0.16 + (f2 - 0.5) * 0.06; let e = 9, bl = r.js.length - 1; for (let w = 0; w < r.js.length; w++) { const h = Math.abs(x - r.js[w]); if (h < e) e = h; if (x >= r.js[w]) bl = w; } if (x < r.js[0]) bl = r.js.length - 1;
+      const seam = ss(0, 0.03 + r.h * 0.12, y) * (0.75 + 0.25 * ss(0, 0.03, r.h - y)), jt = ss(0.004, 0.03 + 0.03 * op, e), pf = ss(0.6, 0.8, f1 * 0.5 + f2 * 0.5);
+      d[k + 3] = 255 * A.clamp((0.52 + (r.t - 0.5) * 0.2 + (r.bt[bl] - 0.5) * 0.24 + (f0 - 0.5) * 0.18 + (f1 - 0.5) * 0.2 + (f2 - 0.5) * 0.2 + (f3 - 0.5) * 0.16 - pf * 0.14 + 0.1 * (y / r.h - 0.5)) * (0.45 + 0.55 * seam) * (0.55 + 0.45 * jt), 0, 1);
+    }
+    const mk = (dat, w, h) => { const t = new THREE.DataTexture(dat, w, h, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t; };
+    const B = beds(), e = new Uint8Array(512 * 4);
+    for (let q = 0; q < 512; q++) { const y = (q + 0.5) / 512 * BEDP, b = B[bedIdx(y)], f = (y - b.b) / b.h, ri = f < b.r + 0.12 ? b.s : 0;
+      e[q * 4] = 255 * A.clamp((b.l - 0.7) / 0.6, 0, 1); e[q * 4 + 1] = 255 * ri; e[q * 4 + 2] = 255 * b.u; e[q * 4 + 3] = 255 * (f < b.r + 0.12 ? A.lerp(0.35, 1, f / (b.r + 0.12)) : A.lerp(1, 0.55, ss(0.55, 1, f))); }
+    return (GT = { t: mk(d, n, n), s: mk(e, 512, 1) });
+  }
+  /* The shared ground material (js/world-pikes.js pkGroundMat, untouched) with this track's rock on top; sk: the skin's own variant (its beds are in its
+     vertex colours and its steps), else the terrain and the verge. Never cameraPosition here (Lambert in r128 keeps it at 0). */
+  function rockMat(m, sk) {
+    const f0 = m.onBeforeCompile, X = rockTex();
+    m.onBeforeCompile = (sh, r) => {
+      f0(sh, r);
+      const mean = ((/pkG = mix\( pkG, mix\( pkR, ([\d.]+)/.exec(sh.fragmentShader) || [])[1]) || '0.9';
+      sh.uniforms.ghT = { value: X.t }; sh.uniforms.ghS = { value: X.s };
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D ghT; uniform sampler2D ghS;')
+        .replace('clamp( 1.0 + pkE, 0.4, 1.7 )', 'clamp( 1.0 + pkE, 0.12, 2.2 )')
+        .replace('#include <color_fragment>', `#include <color_fragment>
+#ifdef USE_MAP
+  vec3 ghN = normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz );
+  vec2 ghP = vUv * 10.0;   // metres: x, -z
+  vec4 ghA = texture2D( ghT, ghP / 12.0 ), ghB = texture2D( ghT, ghP * 0.0131 + 0.37 ), ghC = texture2D( ghT, ghP * 0.043 );
+  vec3 ghV = vColor.rgb * ${mean};
+  float ghSl = ${sk ? 'pkSt' : '1.0 - smoothstep( 0.8, 0.95, ghN.y )'};
+  float ghW = ghB.b * 0.55 + ghC.b * 0.45;   // the wide patches: earth and bare rock
+  diffuseColor.rgb *= mix( vec3( 1.02, 0.96, 0.9 ), vec3( 1.05, 1.05, 1.03 ), smoothstep( 0.3, 0.7, ghB.b ) ) * ( 0.98 + 0.5 * ( ghC.b - 0.5 ) );
+  float ghK = smoothstep( 0.52, 0.6, ghW * 0.7 + ghA.g * 0.36 + ${sk ? '0.05' : '0.1 * ghSl'} );   // (the higher slabs come out of the earth first)
+  vec3 ghR = ghV * vec3( 1.09, 1.05, 0.98 ) * ( 0.48 + 1.1 * ghA.r ) * ( 0.94 + 0.3 * ( ghC.b - 0.5 ) );
+  diffuseColor.rgb = mix( diffuseColor.rgb, ghR, ghK );
+  #if NUM_DIR_LIGHTS > 0
+    pkE = mix( pkE, ( ghA.g - texture2D( ghT, ( ghP + pkO / max( pkOl, 1e-3 ) * 0.09 ) / 12.0 ).g ) * 2.4 * min( pkOl / max( pkL.y, 0.2 ), 2.0 ), ghK * ( 1.0 - pkSt ) );
+  #endif
+  if ( ghSl > 0.01 ) {
+    float ghX = abs( ghN.x ) / ( abs( ghN.x ) + abs( ghN.z ) + 1e-4 ); ghX = smoothstep( 0.35, 0.65, ghX );
+    float ghF = mix( texture2D( ghT, vec2( ghP.x, vPkY ) / 12.0 ).a, texture2D( ghT, vec2( ghP.y + 3.7, vPkY ) / 12.0 ).a, ghX );
+    ${sk ? `diffuseColor.rgb = mix( diffuseColor.rgb, ghV * vec3( 1.06, 1.01, 0.94 ) * ( 0.4 + 1.24 * ghF ) * ( 0.8 + 0.4 * ghC.b ), pkSt );
+    #if NUM_DIR_LIGHTS > 0
+      pkE = mix( pkE, ( ghF - 0.5 ) * 0.6, pkSt );
+    #endif` : `float ghH = vPkY + ( ghB.b - 0.5 ) * 2.6 + ( ghC.b - 0.5 ) * 0.5 + ( ghA.b - 0.5 ) * 0.16;
+    vec4 ghD = texture2D( ghS, vec2( ghH / ${BEDP.toFixed(1)}, 0.5 ) );
+    ghD.g *= 0.35 + 0.65 * smoothstep( 0.3, 0.55, ghC.b * 0.6 + ghA.b * 0.4 );   // (a bed comes and goes along the slope)
+    vec3 ghU = mix( vec3( 1.13, 0.96, 0.82 ), vec3( 1.07, 1.05, 0.99 ), ghD.b ) * ( 0.7 + 0.6 * ghD.r );
+    diffuseColor.rgb = mix( diffuseColor.rgb * mix( vec3( 1.0 ), ghU, ghSl ), ghV * ghU * ( 0.34 + 1.32 * ghF ), ghSl * ghD.g ) * mix( 1.0, ghD.a, ghSl );
+    #if NUM_DIR_LIGHTS > 0
+      vec2 ghG = normalize( ghN.xz + vec2( 1e-4 ) ); float ghQ = max( dot( ghN, pkL ), 0.12 );
+      float ghE = mix( max( pkL.y, 0.0 ), max( dot( normalize( vec3( ghG.x, 0.35, ghG.y ) ), pkL ), 0.0 ), ghD.g ) / ghQ - 1.0;
+      pkE = mix( pkE, clamp( ghE, -0.75, 0.8 ) + ( ghF - 0.5 ) * 0.6 * ghD.g, ghSl * 0.85 );
+    #endif`}
+  }
+#endif`)
+        .replace('#include <lightmap_fragment>', `#include <lightmap_fragment>
+#ifdef USE_MAP
+  reflectedLight.indirectDiffuse *= 1.0 + ${sk ? '0.75 * pkSt' : '0.35 * ghSl'};   // (the sunlit wall across lights the faces in the shade)
+#endif`);
+    };
+    m.customProgramCacheKey = () => (sk ? 'pkGround2-ghoufi-s' : 'pkGround2-ghoufi');
+    m.needsUpdate = true; return m;
+  }
+
+  /* The steps: every triangle of the terrain's surface (a 2.5 m grid, 5 m from ~30 m out, split the way the terrain is) cut at the foot and the lip of each
+     bed it crosses; between them the ground runs up fast (the riser), then nearly level (the tread). Never under the terrain, level with it at each bed's
+     foot, so the terrain below stays as it is. From 2.4 m past the barrier line on, so nothing of it is in a car's reach. */
+  const SKIN = { h: null };
+  function skin(ctx, placed) {
+    const A = World.api, { P } = ctx, G = P.G, gH = A.vrGround, CS = A.VRC, B = beds(), nx2 = G.nx * 2, V = new Map(), CH = new Map(), ss = A.sstep, cl = A.clamp;
+    const warp = (x, z) => (vn(x / 25, z / 25) - 0.5) * 1.8 + (vn(x / 6.4 + 17.3, z / 6.4 + 5.1) - 0.5) * 0.8;
+    const amp = (k, x, z) => cl((vn(x / 21 + 7.3 * k, z / 21 + 3.1 * k) - 0.18) * 1.9, 0, 1) * B[k].s;
+    const near = placed.filter(p => p), reach = (x, z) => {   // how much of the steps there is at (x, z)
+      const n = A.vrNear(x, z); if (n.i < 0) return 0; const dd = n.dd;
+      let a = ss(2.4, 8.5, dd) * ss(0.16, 0.4, A.vrSlope(x, z)) * (1 - ss(44, 55, dd)); if (a <= 0) return 0;
+      if (ctx.excluded(x, z)) return 0; if (RL) a *= ss(2, 7, bedOut(x, z));
+      for (const p of near) { const q = Math.hypot(p[0] - x, p[1] - z) - p[2]; if (q < 5) a *= ss(1.2, 5, q); }
+      return a; };
+    SKIN.h = (x, z) => { const y = gH(x, z), a = reach(x, z); if (a <= 0) return y; const g = y + warp(x, z), k = bedIdx(g), b = B[k], f = (g - Math.floor(g / BEDP) * BEDP - b.b) / b.h; return y + a * amp(k, x, z) * b.h * (Math.min(1, f / b.r) - f); };
+    const corner = (i, j) => {
+      const key = j * nx2 + i; let v = V.get(key); if (v) return v;
+      const x = G.x0 + i * CS / 2, z = G.z0 + j * CS / 2, y = gH(x, z), a = reach(x, z), w = warp(x, z), gx = (gH(x + 1.25, z) - gH(x - 1.25, z)) / 2.5, gz = (gH(x, z + 1.25) - gH(x, z - 1.25)) / 2.5;
+      let r = 0, g = 0, b = 0; if (a > 0) { const c = ctx.gCol(x, z, y, 1 / Math.hypot(gx, 1, gz), 20); r = c[0]; g = c[1]; b = c[2]; }
+      v = { x, z, y, g: y + w, a, gx, gz, hx: gx + (warp(x + 1, z) - w), hz: gz + (warp(x, z + 1) - w), r, gr: g, b }; if (a <= 0) { const c = ctx.gCol(x, z, y, 1 / Math.hypot(gx, 1, gz), 20); v.r = c[0]; v.gr = c[1]; v.b = c[2]; }
+      V.set(key, v); return v; };
+    const KEYS = ['x', 'z', 'y', 'g', 'a', 'gx', 'gz', 'hx', 'hz', 'r', 'gr', 'b'], mix = (u, v, t) => { const o = {}; for (const k of KEYS) o[k] = u[k] + (v[k] - u[k]) * t; return o; };
+    const chunk = (x, z) => { const key = Math.floor(x / 130) + ',' + Math.floor(z / 130); let c = CH.get(key); if (!c) CH.set(key, c = { p: [], n: [], c: [], u: [], s: [] }); return c; };
+    const vert = (C, x, y, z, nx, ny, nz, r, g, b, s) => { C.p.push(x, y, z); C.n.push(nx, ny, nz); C.c.push(r, g, b); C.u.push(x / 10, -z / 10); C.s.push(s); };
+    const emit = (poly, k, base, part) => {
+      const bd = B[k], N = poly.length, C = chunk(poly[0].x, poly[0].z), Q = [], hue = [1.11 - 0.06 * bd.u, 0.95 + 0.08 * bd.u, 0.84 + 0.17 * bd.u];
+      for (const v of poly) {
+        const f = cl((v.g - base - bd.b) / bd.h, 0, 1), e = v.a * amp(k, v.x, v.z), y = v.y + e * bd.h * (Math.min(1, f / bd.r) - f) + 0.01, m = e * (part ? -1 : 1 / bd.r - 1), t = Math.min(1, v.a * 1.6);
+        const sh = part ? A.lerp(1.1, 0.72, ss(0.45, 1, f) * e) : A.lerp(1 - 0.42 * e, 1.06, cl(f / bd.r, 0, 1)), l = (1 + (bd.l - 1) * t) * sh;
+        Q.push([v.x, y, v.z, -(v.gx + m * v.hx), 1, -(v.gz + m * v.hz), v.r * l * (1 + (hue[0] - 1) * t), v.gr * l * (1 + (hue[1] - 1) * t), v.b * l * (1 + (hue[2] - 1) * t), part ? 0 : cl(e / 0.3, 0, 1)]);
+      }
+      for (let q = 1; q + 1 < N; q++) {
+        const a = Q[0], b = Q[q], c = Q[q + 1]; const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], wx = c[0] - a[0], wy = c[1] - a[1], wz = c[2] - a[2]; let nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx; const l = Math.hypot(nx, ny, nz); if (l < 1e-5) continue; nx /= l; ny /= l; nz /= l;
+        for (const v of [a, b, c]) { const h = Math.hypot(v[3], 1, v[5]), w = part ? 0 : 0.4; let px = v[3] / h * (1 - w) + nx * w, py = (1 - w) / h + ny * w, pz = v[5] / h * (1 - w) + nz * w; { const m = Math.hypot(px, py, pz) || 1; px /= m; py /= m; pz /= m; } vert(C, v[0], v[1], v[2], px, py, pz, v[6], v[7], v[8], v[9]); }
+      }
+    };
+    const cut = (poly, L, lo, hi) => { for (let q = 0; q < poly.length; q++) { const u = poly[q], v = poly[(q + 1) % poly.length]; if (u.g <= L) lo.push(u); if (u.g >= L) hi.push(u); if ((u.g < L && v.g > L) || (u.g > L && v.g < L)) { const m = u.g < v.g ? mix(u, v, (L - u.g) / (v.g - u.g)) : mix(v, u, (L - v.g) / (u.g - v.g)); m.g = L; lo.push(m); hi.push(m); } } };
+    const tri = (p, q, r) => {
+      if (p.a + q.a + r.a < 0.03) return;
+      let poly = [p, q, r]; const lo = Math.min(p.g, q.g, r.g), top = Math.max(p.g, q.g, r.g); let base = Math.floor(lo / BEDP) * BEDP, k = bedIdx(lo), part = lo - base < B[k].b + B[k].r * B[k].h ? 0 : 1;
+      for (let guard = 0; guard < 40; guard++) {
+        const L = base + B[k].b + (part ? B[k].h : B[k].r * B[k].h);
+        if (L >= top - 1e-4) { emit(poly, k, base, part); return; }
+        const a = [], b = []; cut(poly, L, a, b); if (a.length > 2) emit(a, k, base, part); poly = b; if (poly.length < 3) return;
+        if (part) { part = 0; if (++k >= B.length) { k = 0; base += BEDP; } } else part = 1;
+      }
+    };
+    for (let j = 1; j < G.nz - 2; j++) for (let i = 1; i < G.nx - 2; i++) {
+      const o = j * G.nx + i, dd = Math.min(G.dd[o], G.dd[o + 1], G.dd[o + G.nx], G.dd[o + G.nx + 1]); if (dd > 55) continue;
+      const st = dd < 30 ? 1 : 2;
+      for (let b = 0; b < 2; b += st) for (let a = 0; a < 2; a += st) {
+        const c00 = corner(2 * i + a, 2 * j + b), c10 = corner(2 * i + a + st, 2 * j + b), c01 = corner(2 * i + a, 2 * j + b + st), c11 = corner(2 * i + a + st, 2 * j + b + st);
+        tri(c00, c01, c10); tri(c10, c01, c11);
+      }
+    }
+    return { CH, chunk, vert };
+  }
+  /* Angular blocks and stones: broken out of the beds, lying at their feet and along the road's edge, thicker in patches; the ground's own colour in the four
+     ochres of card 309. Own random numbers. */
+  function stones(ctx, SK) {
+    const A = World.api, T = A.T, R = A.rng(4183), { chunk, vert } = SK; let n = 0;
+    const TINT = [[1.08, 1.0, 0.9], [0.96, 0.9, 0.82], [1.16, 1.1, 1.02], [0.9, 0.8, 0.68]];
+    const put = (x, z, s, hgt) => {
+      const y = SKIN.h(x, z), C = chunk(x, z), m = s > 0.45 ? 6 : 5, rot = R() * 6.28, sq = 0.6 + R() * 0.4, c0 = ctx.gColAt(x, z), k = TINT[Math.floor(R() * 4)], l = 0.92 + R() * 0.22, lo = [], hi = [], tx = (R() - 0.5) * 0.35, tz = (R() - 0.5) * 0.35, c = Math.cos(rot), sn = Math.sin(rot);
+      for (let q = 0; q < m; q++) { const a = (q + (R() - 0.5) * 0.55) / m * 6.283, r = s * (0.42 + R() * 0.16), u = Math.cos(a) * r, v = Math.sin(a) * r * sq, X = u * c - v * sn, Z = u * sn + v * c, t = 0.62 + R() * 0.26; lo.push([x + X * 1.05, y - 0.12 - s * 0.12, z + Z * 1.05]); hi.push([x + X * t, y + hgt * (0.86 + R() * 0.2) + X * tx + Z * tz, z + Z * t]); }
+      const f = (a, b, d, sh, st) => { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], wx = d[0] - a[0], wy = d[1] - a[1], wz = d[2] - a[2]; let nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx; const h = Math.hypot(nx, ny, nz) || 1; nx /= h; ny /= h; nz /= h; for (const p of [a, b, d]) { const q = p[1] > y + hgt * 0.4 ? sh : sh * 0.7; vert(C, p[0], p[1], p[2], nx, ny, nz, c0[0] * k[0] * l * q, c0[1] * k[1] * l * q, c0[2] * k[2] * l * q, st); } };
+      for (let q = 0; q < m; q++) { const e = (q + 1) % m; f(lo[q], hi[q], hi[e], 1.18, 0.3); f(lo[q], hi[e], lo[e], 1.18, 0.3); if (q > 0 && q < m - 1) f(hi[0], hi[q + 1], hi[q], 1.2, 0.1); }
+      n++;
+    };
+    for (let s = T.startS - 60; s < T.finishS + 90 && s < T.len - 4; s += 1.6) for (const side of [-1, 1]) {
+      const i = T.idx(s), bar = side > 0 ? T.br[i] : T.bl[i], pa = vn(s / 14 + side * 9, 3.7), many = A.sstep(0.35, 0.8, pa);
+      for (let q = 0; q < 3; q++) {
+        if (R() > 0.12 + many * 0.6) { R(); continue; }
+        const o = bar + 2.1 + Math.pow(R(), 1.7) * 26, x = T.px[i] + T.nx[i] * side * o + (R() - 0.5) * 1.6 * T.tx[i], z = T.pz[i] + T.nz[i] * side * o + (R() - 0.5) * 1.6 * T.tz[i];
+        const nr = A.vrNear(x, z); if (nr.i < 0 || nr.dd < 1.9 || ctx.excluded(x, z) || (RL && bedOut(x, z) < 0.5)) continue;
+        const far = A.sstep(3, 12, nr.dd), big = R() < 0.05 + 0.12 * far, s0 = big ? 0.6 + R() * (0.4 + 0.8 * far) : 0.16 + Math.pow(R(), 2) * 0.42;
+        put(x, z, s0, s0 * (0.34 + R() * 0.42)); if (big) for (let e = 0; e < 3; e++) { const a = R() * 6.28, r = s0 * (0.7 + R() * 0.8); if (A.vrNear(x + Math.cos(a) * r, z + Math.sin(a) * r).dd > 1.9) put(x + Math.cos(a) * r, z + Math.sin(a) * r, s0 * (0.18 + R() * 0.25), s0 * (0.1 + R() * 0.14)); }
+      }
+    }
+    return n;
+  }
+  function rockMeshes(ctx, SK, mat) {
+    let nv = 0, nm = 0;
+    for (const c of SK.CH.values()) { if (!c.p.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(c.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(c.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(c.u, 2)); g.setAttribute('steep', new THREE.Float32BufferAttribute(c.s, 1)); g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, mat); m.name = 'skala'; m.receiveShadow = true; m.castShadow = false; m.matrixAutoUpdate = false; m.userData.noAO = true; m.userData.lj = true; ctx.root.add(m); nv += c.p.length / 3; nm++; }
+    return { verts: nv, meshes: nm };
+  }
   function extra(ctx, tex) {
     const { scen, R, exclPush } = ctx, A = World.api, T = A.T, gH = A.vrGround;
     // the road's height and distance near (x, z): the nearest of the track's samples
@@ -416,18 +616,21 @@
     }
     ctx.out.ghoufi = { houses: placed.length, caves: nCaves, cliffs: nCliff, wall: nWall, parks: nRiver.parks, stream: nRiver.stream, rn31: nRiver.rn31, service: nRiver.service, pylons: nPow.towers, wires: nPow.wires, palms: np, river: RL ? RL.length : 0, riverMeshes: nRiver.meshes };
     if (World.ext.ghoufiDan) World.ext.ghoufiDan(ctx);   // the race day beside the road (js/world-ghoufi-dan.js)
-    if (World.ext.goreRob) World.ext.goreRob(ctx, 'ghoufi');   // (the roadside ground from the chase camera: js/world-chase-bt11.js)
+    // the rock last: every place taken is known by now
+    const G0 = ctx.out.ground.children[0], SK = skin(ctx, placed), nSt = stones(ctx, SK);
+    if (G0) rockMat(G0.material, false);
+    Object.assign(ctx.out.ghoufi, { stones: nSt, rock: rockMeshes(ctx, SK, rockMat(World.api.pkGroundMat(), true)) });
   }
 
   World.ext.ghoufi = (scene, tex, opts) => World.gore.build(scene, tex, opts, {
     seed: 1717, snow: 'none',
     road: { line: 'none' },
-    ground: { grass: [0.62, 0.52, 0.37], forest: [0.46, 0.42, 0.3], shrub: [0.52, 0.47, 0.33], built: [0.6, 0.53, 0.42], rock: [0.66, 0.53, 0.39], dry: [0.72, 0.62, 0.46] },
+    ground: { grass: [0.63, 0.55, 0.42], forest: [0.46, 0.42, 0.3], shrub: [0.55, 0.49, 0.37], built: [0.6, 0.54, 0.44], rock: [0.66, 0.55, 0.43], dry: [0.71, 0.63, 0.49] },
     trees: { kinds: ['broad'], forest: 0, open: 0 },
     rockCols: [[0.66, 0.54, 0.4], [0.6, 0.48, 0.35], [0.7, 0.58, 0.44], [0.56, 0.45, 0.33]],   // (card 309, 23. 12. 2026: the boulders ochre, as the ground round them; no source gives a single rock's colour)
     poles: null,   // (no snow poles beside a road at 720 m on the edge of the Sahara)
     skiers: 0, nets: false, snowbanks: false,
-    animals: [],
+    animals: [], rocks: false,   // (its own angular blocks: stones())
     fans: 0.1,
     keepOut,
     extra: (ctx) => extra(ctx, tex),
