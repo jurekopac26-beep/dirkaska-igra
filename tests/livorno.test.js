@@ -121,7 +121,7 @@ check('track: the centre line does not cross itself (no level crossing anywhere 
 // of a known class and width, streams, the coast, two graveyards and the footbridge; all of it near the road; the script loaded after the world ----
 {
   const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-livorno-okolica.js'), 'utf8');
-  const D = new Function(src.slice(src.indexOf('// ---- DATA'), src.indexOf('// ---- END DATA')) + 'return { OBRIS, POTI, POTOKI, OBALA, GROB, BRV };')();
+  const D = new Function(src.slice(src.indexOf('// ---- DATA'), src.indexOf('// ---- END DATA')) + 'return { OBRIS, POTI, POTOKI, OBALA, GROB, BRV, STREHE };')();
   const off = (x, z) => { const i = T.nearestIdx(x, z); return Math.hypot(T.px[i] - x, T.pz[i] - z); };
   const lenOf = (W, q0) => { let l = 0; for (let q = q0; q + 3 < W.length; q += 2) l += Math.hypot(W[q + 2] - W[q], W[q + 3] - W[q + 1]); return l; };
   // the nearest point of each line to the road (a building or a stream may run on away from it)
@@ -143,6 +143,14 @@ check('track: the centre line does not cross itself (no level crossing anywhere 
     worst = Math.max(worst, Math.abs(sum - s.area) / s.area);
   }
   check('roofs: the slopes cover every outline (to 3 %) and meet in ridges (no level piece over an eighth of a roof)', worst < 0.03 && flat < 0.125, `off by up to ${(worst * 100).toFixed(1)} %, largest level piece ${(flat * 100).toFixed(1)} % (building ${wH})`);
+  // the roofs' shapes and the bridges' pavements as OpenStreetMap has them
+  const vir = fs.readFileSync(path.join(__dirname, '..', 'js', 'data', 'livorno.js'), 'utf8');
+  const nB = JSON.parse(vir.match(/"bld":(\[\[.*?\]\])/)[1]).length, SH = D.STREHE, vseh = SH.flat();
+  check('roofs: OSM\'s shapes (gabled, hipped, flat) for over 200 houses, each house once and in the track\'s list',
+    SH.length === 3 && vseh.length > 200 && new Set(vseh).size === vseh.length && vseh.every(k => Number.isInteger(k) && k >= 0 && k < nB), `${SH.map(l => l.length).join(' + ')} of ${nB}`);
+  const svet = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-livorno.js'), 'utf8'), MOST = new Function('return ' + svet.match(/const LV_MOST = (\[\[.*?\]\]);/)[1])(), BR = JSON.parse(vir.match(/"bridges":(\[\[.*?\]\])/)[1]);
+  check('bridges: every pavement (LV_MOST) lies on one of the lap\'s bridges, 4 m past its ends at most',
+    MOST.length === 6 && MOST.every(([a, b, sd]) => b > a && Math.abs(sd) === 1 && BR.some(([p, q]) => a >= p - 4 && b <= q + 4)), MOST.map(m => m.join(' ')).join(', '));
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), iW = html.indexOf('js/world-livorno.js'), iO = html.indexOf('js/world-livorno-okolica.js');
   check('surroundings: the script comes after js/world-livorno.js in index.html', iW > 0 && iO > iW, `${iW} < ${iO}`);
 }

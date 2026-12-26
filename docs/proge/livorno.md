@@ -79,3 +79,15 @@ Samo videz v `js/world-livorno-okolica.js` in `js/world-livorno.js` ter nov test
 - **Obremenitev** (perf test, telefon): povprečno 149 klicev (največ 193), 422 tisoč oglišč (največ 588 tisoč); pred krogom 417 tisoč (589 tisoč).
 - **Vir:** © OpenStreetMap, ODbL 1.0 (okolica in `natural=tree_row` iz API 0.6, 26. 12. 2026); glej »Zasluge« v `README.md`. S fotografijami ni bilo primerjave.
 - **Kar ostane:** bež ploskev pri 12,540–12,600 m levo je kamniti podstavek stavbe po očrtanem pravokotniku namesto po obrisu OSM (`js/world-livorno.js`, ni iz tega kroga); parkirišča brez črt (OSM jih nima).
+
+## Videz6: pločniki in beton na mostovih, oblike streh, podstavki (26. 12. 2026)
+
+Samo videz v `js/world-livorno.js` in `js/world-livorno-okolica.js` ter dva nova preizkusa v `tests/livorno.test.js`; podatki proge, ograje, trki in fizika so nespremenjeni.
+
+- **Pločniki na mostovih** (`LV_MOST`), kjer ima OSM na mostu pešpot: 986–1015 m desno (1443979293), 12,447–12,588 km na obeh straneh (653726464, 653726469), 15,417–15,452 km levo (1204731264), 15,489–15,543 km levo (1204731266), 17,477–17,491 km levo (1119053106). Prej je bil tam raven pas v barvi asfalta. Pločnik je 0,13 m nad cesto in sega od robnika do zidca. **Približek:** širina sledi ograji v igri (3,2 m, kjer se ograja odmakne tudi več), po OSM so mostovi ožji (pri 12,5 km je zunanji rob 5,6–6,6 m od sredine ceste); višina robnika je ocena.
+- **Beton ob vozišču** na mostovih brez pešpoti v OSM (4,257, 11,986, 13,961, 15,080 km) in na strani brez nje je svetlo siv in se loči od asfalta. OSM barve nima: **ocena**.
+- **Oblike streh po OSM** (`roof:shape`): 227 hiš (124 dvokapnih, 79 štirikapnih ali piramidnih, 24 ravnih), ujemanje težišča do 3 m. Kjer OSM oblike nima, je pri večjih hišah s pravokotnim tlorisom razmerje dvokapnih in štirikapnih 3 : 2 (prej 45 : 55), kot med označenimi: **ocena**. **Kar ostane:** 5 dvokapnih hiš z nepravokotnim obrisom ima še poševnine na vseh straneh.
+- **Podstavek stavbe na pobočju** sledi obrisu iz OSM, ne očrtanemu pravokotniku (bež ploskev pri 12,540–12,600 km levo je izginila).
+- **Obremenitev** (perf test, telefon): povprečno 149 klicev (največ 193), 423 tisoč oglišč (največ 589 tisoč); pred krogom 149 (193), 422 tisoč (588 tisoč).
+- **Vir:** © OpenStreetMap, ODbL 1.0 (API 0.6, 26. 12. 2026); glej »Zasluge« v `README.md`. S fotografijami ni bilo primerjave (Wikimedia Commons iz okolja ni dosegljiv).
+- **Kar ostane:** most pri 12,5 km je po OSM ločni (`bridge:structure=arch`), v igri so stebri; s kamere za avtom se ne vidi. Ob zidcih mostov so na betonu temni pravokotniki (bili so že prej, vzrok ni ugotovljen).

@@ -94,6 +94,9 @@
      in js/data/livorno.js); bunker [[x, z, ...]]: the footprints of the two bunker ruins by the coast road. Generated: do not edit by hand. */
   const LV_OBC = {ploc:[[0,5,-1,0],[50,185,-1,0],[50,185,1,0],[865,990,1,0],[1045,1115,1,0],[17417,17482,-1,0],[17757,18947,-1,1],[18202,18322,1,0],[19047,19092,-1,0]],op:[[955.3,3830.2,0,0],[960.1,3987.8,0,0],[977.6,3807.0,0,0],[1000.6,3866.7,0,0],[1004.0,4072.1,0,0],[1009.1,3945.4,1,1],[1011.5,3834.2,0,0],[1019.2,4175.1,0,0],[1035.1,3824.4,1,1],[1065.9,4350.3,0,0],[1066.8,4304.0,0,0],[1071.1,3636.3,1,1],[1133.5,4232.9,1,1],[1170.3,4321.6,1,1],[1335.5,4498.7,1,1],[1425.2,4594.8,1,1],[2193.1,5159.1,1,1],[2236.7,5172.5,1,1],[2251.0,5202.0,0,0],[2258.3,5237.9,-1,0],[2264.9,5149.0,0,0],[2271.1,5179.0,1,1],[2531.1,5148.5,1,1],[2879.2,5107.1,1,1],[3102.2,5192.5,1,1],[3129.5,5203.2,-1,1],[3132.1,5205.2,-1,1],[3169.4,5015.2,1,1],[3176.7,5202.1,1,1],[3181.1,4952.5,1,1],[3195.1,4883.7,1,1],[3202.3,4831.6,1,1],[3262.5,5196.1,1,1],[3276.0,4587.3,1,1],[3342.7,5207.9,1,1],[3472.7,4035.5,0,1],[3489.2,3949.2,0,1],[3529.1,3883.8,0,1],[3599.9,3770.9,0,1],[3648.4,3693.6,0,1],[3688.9,3625.8,0,1],[3722.2,3573.2,0,1],[4099.4,3595.5,0,0],[4104.6,3625.3,0,0]],zice:[[960.1,3987.8,1000.6,3866.7,0],[977.6,3807.0,955.3,3830.2,0],[1000.6,3866.7,1011.5,3834.2,0],[1004.0,4072.1,960.1,3987.8,0],[1011.5,3834.2,977.6,3807.0,0],[1019.2,4175.1,1004.0,4072.1,0],[1035.1,3824.4,1009.1,3945.4,1],[1065.9,4350.3,1066.8,4304.0,0],[1066.8,4304.0,1019.2,4175.1,0],[1071.1,3636.3,1035.1,3824.4,1],[1133.5,4232.9,1170.3,4321.6,1],[1170.3,4321.6,1335.5,4498.7,1],[1335.5,4498.7,1425.2,4594.8,1],[2193.1,5159.1,2236.7,5172.5,1],[2236.7,5172.5,2251.0,5202.0,0],[2236.7,5172.5,2264.9,5149.0,0],[2236.7,5172.5,2271.1,5179.0,1],[2251.0,5202.0,2258.3,5237.9,0],[2271.1,5179.0,2531.1,5148.5,1],[2879.2,5107.1,3102.2,5192.5,1],[3102.2,5192.5,3129.5,5203.2,1],[3132.1,5205.2,3176.7,5202.1,1],[3169.4,5015.2,3181.1,4952.5,1],[3176.7,5202.1,3262.5,5196.1,1],[3181.1,4952.5,3195.1,4883.7,1],[3195.1,4883.7,3202.3,4831.6,1],[3202.3,4831.6,3276.0,4587.3,1],[3262.5,5196.1,3342.7,5207.9,1],[3472.7,4035.5,3489.2,3949.2,1],[3489.2,3949.2,3529.1,3883.8,1],[3529.1,3883.8,3599.9,3770.9,1],[3599.9,3770.9,3648.4,3693.6,1],[3648.4,3693.6,3688.9,3625.8,1],[3688.9,3625.8,3722.2,3573.2,1],[4104.6,3625.3,4099.4,3595.5,0]],luci:[[-42.0,-178.3],[-25.6,-199.3],[24.1,529.2],[31.0,516.5],[35.7,548.1],[41.6,570.4],[48.6,590.1],[56.7,610.8],[304.5,1677.1],[491.3,-461.5],[492.6,-437.4],[511.7,-225.3],[518.3,1584.2],[520.9,1573.0],[526.5,-223.3],[538.3,-209.1],[538.9,-235.4],[558.4,-187.6],[621.8,-56.3],[624.6,-29.6],[633.3,-191.0],[638.2,1876.0],[642.2,-23.3],[646.9,-197.6],[652.5,-9.8],[664.9,2180.6],[681.9,2218.3],[748.9,2411.3],[754.9,2424.6],[756.9,2189.5],[758.2,2436.0],[764.3,2402.3],[773.2,2431.7],[781.9,2480.1],[805.1,2492.4],[1926.5,1429.9],[1934.9,1442.8]],bunker:[[1156.2,4415.8,1155.7,4416.3,1155.4,4417.1,1155.5,4417.8,1155.9,4418.2,1156.3,4418.6,1157.1,4418.8,1157.7,4418.7,1158.4,4417.8,1158.6,4417.2,1158.4,4416.5,1159.1,4412.8,1156.8,4412.5],[1282.5,4540.5,1281.8,4540.4,1280.9,4540.8,1280.5,4541.3,1280.4,4541.9,1280.3,4542.5,1280.7,4543.3,1281.1,4543.7,1282.4,4543.7,1283.0,4543.4,1283.4,4542.8,1286.9,4540.8,1285.6,4538.8]]};
 
+  // The bridges' pavements, OpenStreetMap (ODbL 1.0, 26. 12. 2026): [d0, d1, side] where a footway runs over the lap's bridge beside the road
+  // (ways 1443979293, 653726464, 653726469, 1204731264, 1204731266, 1119053106); the other bridges have none
+  const LV_MOST = [[983, 1019, 1], [12444, 12591, 1], [12444, 12591, -1], [15414, 15455, -1], [15485, 15546, -1], [17474, 17491, -1]];
   const LV_OBOKI = [1000, 1180];   // the railway's viaduct with the stone arches, where it crosses the road (metres after the start)
 
   function* buildLivorno(scene, tex, opts) {
@@ -442,13 +445,14 @@
     const secRow = (gr, f, side, k) => (k ? [wallRow(gr, f, side, k), 3] : [railRow(gr, f, side), RAIL.length - 1]);   // (the barrier's ribbon at a station: [row, quads across])
     const secLink = (gr, A, B) => gr.link(A[0], B[0], 0, A[1]);
     /* ---- the pavements (LV_OBC.ploc: only where OpenStreetMap has one): a slab 0.13 m over the road's edge and 1.8 m wide, behind the kerb's
-       line; not on the bridges nor across the side roads' mouths. In the barrier's ribbon (no draw call of its own); the look alone.
+       line; on the bridges where OSM has one (LV_MOST), from the kerb to the parapet; not across the side roads' mouths. In the barrier's ribbon (no draw call of its own); the look alone.
        With a cycleway beside it (17.757-18.947 km, left; the user's choice, 23. 12. 2026): the slab's road side in reddish asphalt, a white line,
        the pavement outside it. OSM gives neither the colour nor the split of the width: an estimate ---- */
     const plc = [new Uint8Array(N), new Uint8Array(N)];
     for (const [d0, d1, sd, cy] of LV_OBC.ploc) for (let d = d0; d <= d1; d += ds / 2) plc[sd > 0 ? 1 : 0][T.idx(sAt(d))] = cy ? 2 : 1;   // (2: with the cycleway)
+    for (const [d0, d1, sd] of LV_MOST) for (let d = d0; d <= d1; d += ds / 2) { const i = T.idx(sAt(d)); if (bridgeAt[i]) plc[sd > 0 ? 1 : 0][i] = 3; }   // (3: on a bridge, the slab reaches the parapet)
     const plcOk = (i, side) => {
-      const si = side > 0 ? 1 : 0; if (!plc[si][i] || bridgeAt[i] || (SC && SC.rez[si][i] & 1)) return false;
+      const si = side > 0 ? 1 : 0; if (!plc[si][i] || (bridgeAt[i] && plc[si][i] !== 3) || (SC && SC.rez[si][i] & 1)) return false;
       const w = T.wAt(i); if ((side > 0 ? T.br[i] : T.bl[i]) - w < 1.2) return false;
       const j = (i + 1) % N, o = side * (w + 0.22), o2 = side * (T.wAt(j) + 0.22), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;
       if ((T.px[j] + T.nx[j] * o2 - x) * T.tx[i] + (T.pz[j] + T.nz[j] * o2 - z) * T.tz[i] < 0.3 * ds) return false;   // (the inside of a bend tighter than the slab's offset: the edge would fold back)
@@ -457,7 +461,7 @@
     const plocnik = (gr, c0, cE) => {
       const pv = [0.62, 0.61, 0.59], pvE = [0.7, 0.69, 0.67], pvF = [0.48, 0.47, 0.45], kol = [0.5, 0.31, 0.26], crta = [0.84, 0.84, 0.8];
       for (const side of [-1, 1]) {
-        const offs = (i) => { const w = T.wAt(i); return [w + 0.22, Math.min(w + 2.02, (side > 0 ? T.br[i] : T.bl[i]) - 0.15)]; };
+        const offs = (i) => { const w = T.wAt(i), bar = side > 0 ? T.br[i] : T.bl[i]; return [w + 0.22, plc[side > 0 ? 1 : 0][i] === 3 ? bar + 0.12 : Math.min(w + 2.02, bar - 0.15)]; };
         const cap = (i) => { const [o0, o1] = offs(i); gr.link(gr.row([Pt(i, side * o0, -0.2), Pt(i, side * o1, -0.2)], [pvF, pvF]), gr.row([Pt(i, side * o0, 0.13), Pt(i, side * o1, 0.13)], [pvF, pvF]), 0, 1); };
         let prev = -1, prevCy = false;
         for (let q = c0; q <= cE; q++) {
@@ -545,7 +549,10 @@
       let clash = false, y0 = 1e9, yHi = -1e9, sea = false; for (const [cx, cz] of corners.concat([[bx, bz]])) { const n = nrNear(cx, cz); if (n.i >= 0 && n.dd < 1.2) clash = true; const gy = nrGround(cx, cz); y0 = Math.min(y0, gy); yHi = Math.max(yHi, gy); if (seaD(cx, cz) > 2) sea = true; }
       if (clash || sea || Lb < 2.2 || Wb < 2.2) continue;
       const yLo = y0, grad = castleAt(bx, bz) === 'castle'; if (!grad) y0 += Math.max(0, yHi - yLo - 2.5);   // (on a slope: the uphill side at most 2.5 m in the ground, not the whole house under the hillside)
-      if (y0 - yLo > 0.3) box(scen.get(bx, bz), bx, yLo - 0.5, bz, Lb + 0.3, y0 - yLo + 0.5, Wb + 0.3, ang, [0.6, 0.56, 0.5], null, true);   // (its stone footing down the slope)
+      if (y0 - yLo > 0.3) { const gp = scen.get(bx, bz), c = [0.6, 0.56, 0.5];
+        if (!obr) box(gp, bx, yLo - 0.5, bz, Lb + 0.3, y0 - yLo + 0.5, Wb + 0.3, ang, c, null, true);
+        else for (let q = 0, n = obr.length; q < n; q++) { const a = obr[q], b = obr[(q + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ex = (b[1] - a[1]) / l * 0.04, ez = (a[0] - b[0]) / l * 0.04;   // (under the walls of the real outline, not its bounding rectangle, whose corners stood out as a slab)
+          gp.quadO([a[0] + ex, yLo - 0.5, a[1] + ez], [b[0] + ex, yLo - 0.5, b[1] + ez], [b[0] + ex, y0, b[1] + ez], [a[0] + ex, y0, a[1] + ez], c, [(a[0] + b[0]) / 2 - ex * 25, y0, (a[1] + b[1]) / 2 - ez * 25]); } }   // (its stone footing down the slope)
       const g = scen.get(bx, bz), hk = crH(bx, bz, 11), area = Lb * Wb, ck = castleAt(bx, bz);
       const kind = ck === 'castle' ? 3 : ck === 'tower' ? 2 : k0 === 0 && area > 240 ? 9 : k0;
       nBld++; CR.block(bx, bz, Lb, Wb, ang); BLD.push([bx, bz, Lb / 2, Wb / 2, ca, sa]);
@@ -944,7 +951,7 @@
     {
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let k = 0; k < tiles.length; k += 3) { if (k && k % (3 * Math.ceil(tiles.length / 9)) === 0) yield; const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
-      const vg = [0.94, 0.9, 0.74], dirt = [0.98, 0.86, 0.7], conc = [0.6, 0.61, 0.66];
+      const vg = [0.94, 0.9, 0.74], dirt = [0.98, 0.86, 0.7], conc = [0.86, 0.88, 0.95];   // (conc: a bridge's deck beside the asphalt, light concrete)
       // the verge's colour from the asphalt's edge (u 0: the dust the tyres carry out) to the land behind the barrier (u 1): the land's own colour comes
       // in with the distance, in patches; under the woods the needles and the leaf litter, in the open the dry grass
       const robBarva = (x, z, u, vw) => { const gc = API.nrGCol(x, z).slice(), fo = nrLCf(x, z, 1), q = P.n4(x, z), m = P.n3(x * 1.8, z * 1.8), t = u >= 1 ? 1 : clamp(u + (m - 0.5) * 0.7 * u * (1 - u) * 4 + fo * 0.16, 0, 1);

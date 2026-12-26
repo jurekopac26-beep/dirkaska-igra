@@ -568,6 +568,8 @@
   const BRV = [
     [3075.2,5338.7,3088.6,5322.2]
   ];
+  // the roofs' shapes as OpenStreetMap has them (roof:shape; the ODbL 1.0, 26. 12. 2026): the houses' numbers in the track's list (gabled; hipped and pyramidal; flat)
+  const STREHE = [[80,141,243,272,285,301,302,305,306,308,313,331,332,333,362,371,372,375,424,445,459,475,499,500,511,527,529,540,547,548,549,550,554,560,561,562,563,564,565,566,567,700,740,756,757,758,777,778,779,784,785,786,796,802,804,815,816,817,821,828,829,836,841,842,852,853,854,865,866,868,874,878,879,880,891,895,897,900,901,902,915,922,923,931,944,950,951,953,1092,1093,1094,1096,1099,1101,1110,1111,1117,1119,1126,1176,1187,1188,1189,1192,1213,1216,1218,1219,1230,1236,1241,1278,1279,1286,1301,1312,1320,1321,1326,1339,1341,1413,1418,1464], [60,61,62,107,142,311,312,329,348,349,351,368,432,433,434,435,436,437,438,439,440,441,442,461,507,513,514,515,516,517,519,520,523,524,525,526,657,738,789,790,792,794,795,818,822,881,926,930,934,935,1011,1074,1084,1170,1178,1194,1198,1199,1206,1209,1210,1232,1233,1235,1259,1284,1288,1290,1297,1308,1309,1317,1324,1325,1327,1329,1334,1386,1463], [10,292,293,303,304,480,482,483,484,485,486,508,509,510,512,522,528,530,559,599,600,1131,1193,1287]];
   // ---- END DATA
   /* OSM's rows of trees within 70 m of the road (api.openstreetmap.org, 26. 12. 2026, © OpenStreetMap, ODbL):
      DREVOREDI [kind, x0, z0, x1, z1, ...]: 1 no species in OSM (a broad crown), 2 Cupressus sempervirens, 4 Chamaerops humilis (a dwarf palm:
@@ -704,6 +706,8 @@
     const { RB, box, gable, crH, nrGround, nrNear, nrLump, rng } = A;
     const st = { obris: 0, okna: 0, balkoni: 0, potiM: 0, stopnice: 0, potokiM: 0, kamni: 0, grobovi: 0, brv: 0, slemena: 0, dimniki: 0, stopnisca: 0, drevoredi: 0 };
     out.okolica = st;
+    const OBLIKA = new Map(); STREHE.forEach((l, t) => l.forEach(k => OBLIKA.set(k, t + 1)));   // (1 gabled, 2 hipped, 3 flat; no entry: OSM does not say)
+    const ravna = (k, flats) => { const t = OBLIKA.get(k); return t ? t === 3 : flats; };
     const OUT = new Map(OBRIS.map(r => [r[0], clean(pairs(r, 1))]));
 
     /* ---- the buildings ---- */
@@ -770,7 +774,7 @@
       const b = LD.bld[k], k0 = b[6], P = OUT.get(k) || [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([u, v]) => { const c = Math.cos(b[4]), s = Math.sin(b[4]); return [b[0] + c * u * b[2] / 2 - s * v * b[3] / 2, b[1] + s * u * b[2] / 2 + c * v * b[3] / 2]; });
       EAVE.set(k, null); if (k0 === 1 || k0 === 2 || k0 === 3 || k0 === 7 || k0 === 8 || b[2] < 2.2 || b[3] < 2.2) return null;
       let y0 = 1e9, hi = -1e9; for (const [x, z] of P.concat([[b[0], b[1]]])) { const n = nrNear(x, z), y = nrGround(x, z); if (n.i >= 0 && n.dd < 1.2) return null; y0 = Math.min(y0, y); hi = Math.max(hi, y); }
-      const e = size(b, k0); e.y0 = y0 + Math.max(0, hi - y0 - 2.5); e.rise = e.flats ? 0.55 : Math.min(2.8, b[3] * 0.24 + 0.2); e.js = [];
+      const e = size(b, k0); e.y0 = y0 + Math.max(0, hi - y0 - 2.5); e.rise = ravna(k, e.flats) ? 0.55 : Math.min(2.8, b[3] * 0.24 + 0.2); e.js = [];
       if (nrNear(b[0], b[1]).dd < 85) for (let j = 0; j < LD.bld.length; j++) { const q = LD.bld[j]; if (j !== k && Math.abs(q[0] - b[0]) + Math.abs(q[1] - b[1]) < 70 && touch(b, q)) e.js.push(j); }
       for (const j of e.js) {
         const q = LD.bld[j], a = q[2] * q[3]; if (a < e.area || (a === e.area && j > k)) continue;   // (the bigger one first: it keeps its height)
@@ -823,7 +827,7 @@
       const fl = kind === 9 ? 3 + Math.floor(hk * 3) : flats ? 2 + Math.floor(hk * 2) : small ? 1 : 2, h0 = Hb || (flats ? fl * 3.1 : small ? 3 + hk : 5.8 + hk * 1.6), ev = eave(k), hh = ev ? Math.min(h0, ev.hh) : h0, F = Hb || hh < h0 - 0.5 ? Math.max(1, Math.round(hh / 3.1)) : fl;
       let P = OUT.get(k); const own = !!P;
       if (!P) P = clean([[Lb / 2, Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2], [Lb / 2, -Wb / 2]].map(([u, v]) => [bx + ca * u - sa * v, bz + sa * u + ca * v])); else st.obris++;
-      const n = P.length, base = mul(wc, 0.8);
+      const n = P.length, base = mul(wc, 0.8), rt = OBLIKA.get(k), fr = ravna(k, flats);   // (fr: a flat roof)
       for (let i = 0; i < n; i++) {
         const a = P[i], c = P[(i + 1) % n], l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1, inn = [(a[0] + c[0]) / 2 - (c[1] - a[1]) / l, y0 + hh / 2, (a[1] + c[1]) / 2 + (c[0] - a[0]) / l];
         g.quadO([a[0], y0 - 0.5, a[1]], [c[0], y0 - 0.5, c[1]], [c[0], y0 + 0.55, c[1]], [a[0], y0 + 0.55, a[1]], base, inn);   // (the plinth)
@@ -831,7 +835,8 @@
       }
       const S = { flats, small, shop: kind === 5, wall: wc, shut: SHUT[Math.floor(crH(bx, bz, 13) * SHUT.length)], doorC: DOOR[Math.floor(h2 * DOOR.length)], odd: hk > 0.5 ? 1 : 0, rail: h2 < 0.5 ? mul(wc, 0.95) : [0.46, 0.48, 0.47], done: false };
       if (!small || area > 20) for (let i = 0; i < n; i++) facade(g, P[i], P[(i + 1) % n], y0, hh, F, S);
-      if (!own && !flats && (small || h2 < 0.45)) {   // (the eaves 0.3 m out, but not on a side that stands against a higher house)
+      if (!own && !fr && (rt ? rt === 1 : small || h2 < 0.6)) {   // (OSM's shape; where it has none, gabled and hipped as 3 to 2, their share among the tagged houses here)
+          // (the eaves 0.3 m out, but not on a side that stands against a higher house)
         const over = (u, v) => { const x = bx + ca * u - sa * v, z = bz + sa * u + ca * v; return ev && ev.js.some(j => { const f = eave(j); return f && f.y0 + f.hh > y0 + hh && rect(LD.bld[j], 0.4, x, z); }) ? -0.02 : 0.3; };
         const e0 = over(-Lb / 2, 0), e1 = over(Lb / 2, 0), f0 = over(0, -Wb / 2), f1 = over(0, Wb / 2), u = (e1 - e0) / 2, v = (f1 - f0) / 2;
         const h = Math.min(1.5, Wb * 0.24), hs = f0 < 0 ? -1 : 1, tall = (f0 < 0) !== (f1 < 0) && Wb < 7 && ev.js.some(j => { const f = eave(j); return f && f.y0 + f.hh > y0 + hh + h && rect(LD.bld[j], 0.4, bx - sa * hs * Wb / 2, bz + ca * hs * Wb / 2); });
@@ -841,12 +846,12 @@
           for (const a of [-l, l]) g.quadO(Q(a, -w, ye), Q(a, w, ye), Q(a, w, ye + h), Q(a, w * 0.98, ye + h * 0.99), wc, inn);
           g.quadO(Q(-l, w, ye), Q(l, w, ye), Q(l, w, ye + h), Q(-l, w, ye + h), wc, inn);
         } else gable(g, bx + ca * u - sa * v, y0 + hh, bz + sa * u + ca * v, Lb + e0 + e1, Wb + f0 + f1, Math.min(2.6, Wb * 0.24), ang, rc, wc);
-      } else if (!own && !flats) {   // a hipped roof on a rectangular villa: four slopes to a short ridge
+      } else if (!own && !fr) {   // a hipped roof on a rectangular villa: four slopes to a short ridge
         const L2 = Lb / 2 + 0.4, W2 = Wb / 2 + 0.4, r = Math.max(0.05, L2 - W2), h = Math.min(2.8, W2 * 0.42), ye = y0 + hh - 0.06, Q = (u, v, y) => [bx + ca * u - sa * v, y, bz + sa * u + ca * v];
         const a = Q(-L2, -W2, ye), c = Q(L2, -W2, ye), d = Q(L2, W2, ye), e = Q(-L2, W2, ye), r0 = Q(-r, 0, ye + h), r1 = Q(r, 0, ye + h), c1 = mul(rc, 0.95), c2 = mul(rc, 1.05), c3 = mul(rc, 0.9);
         g.quadUp(a, c, r1, r0, [c1, c1, c1, c1]); g.quadUp(d, e, r0, r1, [c2, c2, c2, c2]); g.triUp(c, d, r1, [c3, c3, c3]); g.triUp(e, a, r0, [c3, c3, c3]);
-      } else roof(g, P, y0 + hh, flats, rc, wc, 16);
-      if (nrNear(bx, bz).dd < 80 && !(small && area < 30)) naStrehi(g, P, y0 + hh, flats, own, b, wc, rc, hk, h2);
+      } else roof(g, P, y0 + hh, fr, rc, wc, 16);
+      if (nrNear(bx, bz).dd < 80 && !(small && area < 30)) naStrehi(g, P, y0 + hh, fr, own, b, wc, rc, hk, h2);
       exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 2);
       return true;
     }
