@@ -41,21 +41,82 @@
     115, 45, 8, 115, 65, 8, 115, 35, 4, 113, 74, 5, -82, -355, 3, 115, 15, 4, -75, -355, 5, 115, 5, 4, 15, -265, 5, 125, 55, 7, -65, -355, 4,
     125, 45, 7, 125, 65, 5, 125, 35, 4, 125, 75, 5, 125, 25, 3, -125, 175, 3, 125, 85, 3, -75, -365, 4, -65, -365, 3, 135, 55, 7, 135, 45, 9,
     135, 65, 3, 135, 35, 3, -165, 145, 4, 145, 75, 4, 145, 125, 6, 155, 105, 5, 155, 115, 3];
-  // unit trees, height 1 (the soft trees' kit, docs/drevesa-a.md): 0 the broadleaf of the farmland, a slim trunk and a crown from the lower third
-  // up (js/world.js's beech is a tall forest tree: from behind the car only its bare trunks showed), 1 the bush, its crown from the ground up,
-  // 2 the broadleaf far from the road (one lump). The sources give the trees' places and heights; the crowns' shape is a guess by eye
-  function kdTreeGeo(kind) {
-    const b = new API.AB(), R = rng(640 + kind), be = (k) => [0.2 * k, 0.35 * k, 0.13 * k];
-    if (kind === 0) {
-      API.aTrunk(b, 0, -0.02, 0, 0.026, 0.6, 4, [0.42, 0.4, 0.36]);
-      API.aPuff(b, 0, 0.64, 0, 0.34, 1, be(1), R, 0.24, 0.6, 1.35); API.aPuff(b, 0.2, 0.43, 0.1, 0.25, 0.95, be(1.07), R, 0.24, 0.55, 1.2, -0.5);
-      API.aPuff(b, -0.18, 0.41, -0.13, 0.24, 0.95, be(0.94), R, 0.24, 0.55, 1.2, -0.5);
-    } else if (kind === 1) { API.aPuff(b, -0.08, 0.5, 0, 0.38, 1.22, be(0.95), R, 0.26, 0.5, 1.25); API.aPuff(b, 0.24, 0.32, 0.1, 0.27, 1.1, be(1.05), R, 0.26, 0.5, 1.15); }
-    else API.aPuff(b, 0, 0.52, 0, 0.4, 1.12, be(1), R, 0.25, 0.5, 1.3);
-    return b.geometry();
+  // unit trees, height 1 (question 689, the trees in more detail). 0 the ash of Kildare's hedgerows (half of the trees in the county's hedges,
+  // docs/proge/kildare-raziskava.md): a slim trunk, rising boughs and a light, domed crown with gaps in it; 1 the hawthorn, a bush with its crown
+  // from the ground up; 2 the ash far from the road. A crown is a clump of twigs on the end of each bough: a dark heart of leaves and cards of
+  // leafy twigs standing out of it, cut out along their leaves (the atlas, kdAtlasPix), lit as one round crown, dark at the bottom and inside.
+  // The sources give the trees' places and heights; the kind of each tree and the crowns' shape are assumed
+  const KD_LU = (q, u, v) => [(q * 256 + 4 + u * 248) / KD_A, (132 + v * 248) / KD_A];   // (the atlas: a place in the cell q of the leaves)
+  const KD_PL = [1008 / 1024, 1008 / 1024];   // (its plain patch: faces with a colour of their own only)
+  const kdLow = (n) => { if (n[1] <= 0.78) return n; const k = 0.6258 / (Math.hypot(n[0], n[2]) || 1); return [n[0] * k, 0.78, n[2] * k]; };   // (the seasons paint a face that looks straight up as ground)
+  const kdUnit = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, kdCrs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  // a card of leaves: its middle, its plane's direction, half its size, the atlas cell, how it is turned (R), the colour at a corner (col), the normal at a corner (nor)
+  function kdCard(g, c, n, s, q, R, col, nor) {
+    const u = kdUnit(kdCrs(n, Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])), v = kdCrs(n, u), t = R() * 6.283, ca = Math.cos(t) * s, sa = Math.sin(t) * s, m = R() < 0.5;
+    const V = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const p = a * ca - b * sa, r = a * sa + b * ca; return [c[0] + u[0] * p + v[0] * r, c[1] + u[1] * p + v[1] * r, c[2] + u[2] * p + v[2] * r]; });
+    const U = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([a, b]) => KD_LU(q, m ? 1 - a : a, b)), N = V.map(nor), C = V.map(col);
+    g.triN(V[0], V[1], V[2], N[0], N[1], N[2], C[0], C[1], C[2], U[0], U[1], U[2]); g.triN(V[0], V[2], V[3], N[0], N[2], N[3], C[0], C[2], C[3], U[0], U[2], U[3]);
   }
+  function kdTreeGeo(kind) {
+    const g = new GB(true), R = rng(640 + kind), tier = API.LOD.tier, BARK = [0.42, 0.39, 0.33], LEAF = kind === 1 ? [0.33, 0.52, 0.19] : [0.4, 0.6, 0.25];
+    const at = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+    const limb = (a, b, r0, r1, n) => {
+      const d = kdUnit([b[0] - a[0], b[1] - a[1], b[2] - a[2]]), u = kdUnit(kdCrs(d, Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])), v = kdCrs(d, u), dir = (t) => [0, 1, 2].map(e => u[e] * Math.cos(t) + v[e] * Math.sin(t)), c1 = BARK.map(q => q * 0.7);
+      for (let k = 0; k < n; k++) {
+        const p = dir(k / n * 6.2832), q = dir((k + 1) / n * 6.2832), A = at(a, p, r0), B = at(a, q, r0), C = at(b, q, r1), E = at(b, p, r1), np = kdLow(p), nq = kdLow(q);
+        g.triON(A, B, C, np, nq, nq, at(a, d, 0.01), BARK, BARK, c1, KD_PL, KD_PL, KD_PL); g.triON(A, C, E, np, nq, np, at(a, d, 0.01), BARK, c1, c1, KD_PL, KD_PL, KD_PL);
+      }
+    };
+    // the clumps: x, y, z, their radius
+    const L = [[[0, 0.79, 0.02, 0.2], [0.2, 0.66, 0.1, 0.19], [-0.19, 0.68, -0.07, 0.19], [0.05, 0.62, -0.24, 0.18], [-0.07, 0.6, 0.24, 0.18], [0.29, 0.46, -0.09, 0.14], [-0.28, 0.46, 0.12, 0.15], [0.02, 0.5, 0, 0.17]],
+      [[-0.12, 0.6, 0.02, 0.28], [0.2, 0.48, 0.13, 0.25], [0.07, 0.42, -0.25, 0.23], [-0.24, 0.32, 0.17, 0.21], [0.28, 0.24, -0.08, 0.18]],
+      [[0, 0.74, 0, 0.25], [0.19, 0.53, 0.11, 0.23], [-0.18, 0.55, -0.12, 0.23]]][kind];
+    const f = [0.01, kind === 1 ? 0.1 : 0.32, -0.01], top = [0, kind === 1 ? 0.4 : 0.5, 0], round = (p) => kdLow(kdUnit([p[0], (p[1] - top[1]) * 0.9 + 0.12, p[2]]));
+    limb([0, -0.03, 0], f, 0.026, 0.02, kind === 2 || tier < 1 ? 3 : 5);
+    for (const [x, y, z, r] of L) limb(f, [x * 0.8, y - r * 0.25, z * 0.8], 0.013, 0.005, 3);
+    // how light a place in the crown is: more towards the top and the outside of its clump
+    const lit = (p, c) => { const o = Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2]) / c[3], h = clamp((p[1] - 0.2) / 0.75, 0, 1); return (0.5 + 0.34 * h + 0.2 * clamp(o - 0.35, 0, 1)) * (0.84 + 0.3 * clamp((p[1] - c[1]) / c[3] * 0.5 + 0.5, 0, 1)); };
+    const P = kdIco(), nc = [[6, 9, 11], [8, 12, 14], [5, 7, 9]][kind][tier];
+    for (const c of L) {
+      const [x, y, z, r] = c, hue = 0.94 + R() * 0.12, tint = (k) => [LEAF[0] * k * hue, LEAF[1] * k, LEAF[2] * k * (2 - hue)];
+      // the heart: leaves with no gaps, dark
+      for (const T of P.f) {
+        const V = T.map(i => { const p = P.p[i]; return [x + p[0] * r * 0.74, y + p[1] * r * 0.66, z + p[2] * r * 0.74]; }), N = V.map(round), C = V.map(p => tint(0.3 + 0.42 * clamp((p[1] - y) / r * 0.5 + 0.5, 0, 1) * lit(p, c) / 0.8));
+        g.triON(V[0], V[1], V[2], N[0], N[1], N[2], [x, y, z], C[0], C[1], C[2], KD_LU(3, 0.1, 0.15), KD_LU(3, 0.62, 0.2), KD_LU(3, 0.35, 0.72));
+      }
+      // the twigs: round the clump, most of them on its upper side
+      for (let i = 0; i < nc; i++) {
+        const v = 1 - 1.62 * (i + 0.5) / nc, t = i * 2.39996 + R() * 0.5 + x * 9, w = Math.sqrt(Math.max(0, 1 - v * v)), o = [Math.cos(t) * w, v, Math.sin(t) * w], d = r * (0.66 + R() * 0.24);
+        const p = [x + o[0] * d, y + o[1] * d * 0.92, z + o[2] * d], n = kdUnit([o[0] * 0.8 + (R() - 0.5) * 1.2, o[1] * 0.7 + 0.35 + (R() - 0.5) * 0.8, o[2] * 0.8 + (R() - 0.5) * 1.2]), k = 0.94 + R() * 0.2;
+        kdCard(g, p, n, r * (0.56 + R() * 0.16), kind === 1 ? 2 : i & 1, R, (e) => tint(k * lit(e, c)), round);
+      }
+    }
+    const geo = g.geometry(), A = geo.attributes.position; let h = 0; for (let i = 0; i < A.count; i++) h = Math.max(h, A.getY(i));
+    for (let i = 0; i < A.count; i++) if (A.getY(i) > 0) A.setY(i, A.getY(i) / h);   // (its top is at the height the source gives)
+    geo.computeBoundingSphere(); geo.computeBoundingBox(); geo.userData.treeH = KD_TH[kind];
+    return geo;
+  }
+  const KD_TH = [0.978, 0.794, 0.803];   // (the heights the shared thinning reckons with, those of the shapes before: the same trees stand)
+  let kdIcoC = null;
+  function kdIco() {   // a ball of 20 faces
+    if (kdIcoC) return kdIcoC; const t = 1.618034, p = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]].map(kdUnit);
+    return (kdIcoC = { p, f: [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]] });
+  }
+  // the leaves' material: cut out along them, lit alike on both sides of a card, a slight sway at the top in the wind
+  function kdLeafMat(map, W, key) {
+    const mat = new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });
+    mat.onBeforeCompile = (sh) => {
+      sh.uniforms.uWind = W;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat wPh = instanceMatrix[3].x * 0.21 + instanceMatrix[3].z * 0.17, wK = position.y * position.y * 0.011;\ntransformed.x += wK * sin(uWind * 1.1 + wPh + position.z * 5.0);\ntransformed.z += wK * 0.8 * sin(uWind * 0.87 + wPh * 1.3 + position.x * 5.0);\n#endif');
+      sh.fragmentShader = sh.fragmentShader.replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront').replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront');
+    };
+    mat.customProgramCacheKey = () => key || 'kdLeaf';
+    return mat;
+  }
+  const kdLeafDepth = (map) => new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.5, side: THREE.DoubleSide });
   const KD_WOODS = {
-    n: 2, geo: (k) => (k < 3 ? kdTreeGeo(k) : API.hjTreeGeo(0, true)), cr: [0.4, 0.36], p: [0, 0.9, 0.006, 0.02],
+    n: 2, geo: (k) => (k < 3 ? kdStub() : API.hjTreeGeo(0, true)), cr: [0.4, 0.36], p: [0, 0.9, 0.006, 0.02],
     near: 150, at(R) {
       const out = [];
       for (let k = 0; k < KD_CROWNS.length; k += 3) {
@@ -65,17 +126,40 @@
           out.push([x + off + (R() - 0.5) * 2.4, z - off * 0.6 + (R() - 0.5) * 2.4, bush ? 1 : 0, t, low ? 4.6 + R() * 1.6 : t * (0.95 + R() * 0.25)]);
         }
       }
+      if (KD_DR) for (const t of out) KD_DR.key.set(t[0] + '|' + t[1], t);
       return out;
     },
+    skip(x, z) {   // (true: the builder leaves this one out, it is planted below)
+      const D = KD_DR; if (!D) return false; const k = D.key.get(x + '|' + z), t = k ? [k[2], k[3], k[4]] : D.t; if (!t || (!k && t[0] === 1)) return false;
+      D.L.push([x, z, t[0], t[1], t[2]]); API.nrShade(x, z, t[2] * KD_WOODS.cr[t[0]], 1); return true;
+    },
+    done() { const D = KD_DR; KD_DR = null; if (D) API.ownRnd(() => kdDrevesa(D)); },
     pick(cl, R, far, x, z) {   // (beyond 150 m: the woods broadleaf, the Sitka spruce planted in blocks of their own, the noise)
       const P = API.NR, r = R(), r2 = R(); let sp, h;
       if (cl === 1) { const blk = P.n1(x * 0.6 + 260, z * 0.6 - 410); sp = blk < 0.3 && r > 0.1 ? 1 : 0; h = sp === 0 ? 13 + r2 * 8 : 15 + r2 * 7; }
       else if (cl === 3) { sp = 0; h = 8 + r2 * 6; }
       else { sp = r < 0.92 ? 0 : 1; h = sp === 0 ? 9 + r2 * 7 : 11 + r2 * 6; }
       if (far) h *= 1.08;
-      return [sp, h, h * (sp === 0 ? 0.9 + r2 * 0.25 : 0.46 + r2 * 0.12)];
+      const t = [sp, h, h * (sp === 0 ? 0.9 + r2 * 0.25 : 0.46 + r2 * 0.12)]; if (KD_DR) KD_DR.t = t;
+      return t;
     },
   };
+  // The trees stand where the shared builder would put them, by its draws (KD_WOODS.at and pick); it asks before each whether to leave the place
+  // out (skip) and here they are taken over, to be planted at its end (done) with leaves of their own. The Sitka spruce far out stay the builder's
+  let KD_DR = null;
+  function kdDrevesa(D) {
+    const { o, map, L } = D, tier = API.LOD.tier, W = o.out.dyn.wind || (o.out.dyn.wind = { value: 0 }), R = rng(9041), mat = kdLeafMat(map, W), grp = new THREE.Group(); grp.name = 'kdDrevesa'; o.root.add(grp);
+    const near = [0, 1].map(k => new API.IChunks(kdTreeGeo(k), mat, 128)), far = new API.IChunks(kdTreeGeo(2), mat, 192);
+    for (const [x, z, sp, h, w] of L) {
+      const t = 0.88 + R() * 0.24, c = [t * (0.95 + R() * 0.1), t, t * (0.92 + R() * 0.12)], a = R() * 6.283, d = nrDist(x, z);
+      (sp === 1 ? near[1] : d <= 70 ? near[0] : far).add(x, nrGround(x, z) - 0.1, z, a, w, h, c);
+    }
+    for (const t of near) t.addTo(grp, tier > 0);
+    far.addTo(grp, false);
+    grp.traverse(m => { if (m.isInstancedMesh && m.castShadow) m.customDepthMaterial = D.depth || (D.depth = kdLeafDepth(map)); });
+    return L.length;
+  }
+  const kdStub = () => { const g = new GB(); g.tri([0, 0, 0], [0.01, 0, 0], [0, 0.01, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]); const q = g.geometry(); q.userData.treeH = 0; return q; };   // (the builder's own shapes for them, never planted)
 
   // a building on its outline (L by W, the ridge along L, h up to the ridge): a plinth, the walls with their doors and windows, a gable roof
   // out over the eaves with its fascia. A hall (hall): sheeted walls, roller doors, a strip of glass under the eaves, the roof in sheets
@@ -481,7 +565,7 @@
   // (The builder keeps its own `excluded` for the crowds and the trees: only the packs chained on LK.extra after this one see this.)
   // Called from the circuit's outermost own wrap of the extra (js/world-kildare-meje.js) with the builder's own object: a wrap between
   // (js/world-realizem15.js) hands kdExtra a copy, which the later packs never see.
-  World.ext.kildareLise = kdLise;
+  World.ext.kildareLise = (o) => { if (o.out.kdAtlas) API.ownRnd(() => kdTrava(o, o.out.kdAtlas)); return kdLise(o); };   // (called last, by js/world-kildare-meje.js: the ways and yards are kept clear by then)
   function kdLise(o) {
     const T = API.T, ex0 = o.excluded; if (!ex0 || !T || !T.sf || !T.br || !T.bl) return 0;
     o.excluded = (x, z, ...r) => {
@@ -630,7 +714,7 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
   //   128-384   four sprays of leaves, 256 px each: ash, hawthorn, sycamore, a hedge's face
   // The cut-outs' clear pixels carry their row's mean colour (no dark rims), and each smaller level of the picture keeps the row's share
   // of solid pixels at the material's cut (alphaTest 0.5), so the grass and the leaves do not thin out with the distance.
-  const KD_A = 1024, KD_AR = [[0, 128, 1], [128, 384, 1], [384, 1024, 0]];
+  const KD_A = 1024, KD_AR = [[0, 128, 1, 0, 1024], [128, 384, 1, 0, 768], [128, 384, 0, 768, 1024], [384, 1024, 0, 0, 1024]];
   function kdAtlasPix(S) {
     const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d', { willReadFrequently: true }), R = rng(8811);
     g.scale(S / KD_A, S / KD_A);
@@ -661,13 +745,46 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
       }
       g.restore();
     }
+    // the leaves, y 128..384, four cells of 256: two sprays of ash (a leaf is four or five pairs of leaflets and one at its end), a twig of
+    // hawthorn, and leaves with no gap between them, the same at its left and right edge (the inside of a crown, the body of a hedge)
+    const leaf = (x, y, a, l, w, t, h) => {   // (a lens of two curves)
+      const ca = Math.cos(a), sa = Math.sin(a), p = (u, v) => [x + ca * u - sa * v, y + sa * u + ca * v], e = p(l, 0), q = p(l * 0.42, w), r = p(l * 0.42, -w);
+      g.fillStyle = css(t, h); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(q[0], q[1], e[0], e[1]); g.quadraticCurveTo(r[0], r[1], x, y); g.closePath(); g.fill();
+    };
+    const hue = () => [0.84 + R() * 0.12, 1, 0.66 + R() * 0.16], cell = (q, fn) => { g.save(); g.beginPath(); g.rect(q * 256 + 3, 131, 250, 250); g.clip(); fn(q * 256 + 128, 256); g.restore(); };
+    for (const q of [0, 1]) cell(q, (cx, cy) => {
+      for (const [t, n] of [[0.46, 15], [0.68, 15], [0.9, 12]]) for (let k = 0; k < n; k++) {
+        const a0 = R() * 6.283, d = Math.sqrt(R()) * 76, x = cx + Math.cos(a0) * d, y = cy + Math.sin(a0) * d, a = a0 + (R() - 0.5) * 1.7, l = 50 + R() * 26, m = R() < 0.5 ? 5 : 4, h = hue(), b = t * (0.9 + R() * 0.22), ca = Math.cos(a), sa = Math.sin(a);
+        g.strokeStyle = css(b * 0.8, [0.9, 1, 0.6]); g.lineWidth = 1.7; g.beginPath(); g.moveTo(x, y); g.lineTo(x + ca * l * 0.9, y + sa * l * 0.9); g.stroke();
+        for (let i = 0; i < m; i++) { const u = (0.18 + 0.64 * i / (m - 1)) * l; for (const s of [-1, 1]) leaf(x + ca * u, y + sa * u, a + s * (1.05 - i * 0.1), 19 + R() * 4, 6.6, b * (s > 0 ? 1.06 : 0.9), h); }
+        leaf(x + ca * l * 0.84, y + sa * l * 0.84, a, 21, 6.8, b * 1.05, h);
+      }
+    });
+    cell(2, (cx, cy) => {
+      for (let k = 0; k < 9; k++) { const a = k * 0.698 + R() * 0.4; g.strokeStyle = 'rgb(92,80,62)'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * 92, cy + Math.sin(a) * 92); g.stroke(); }
+      for (const [t, n] of [[0.42, 130], [0.64, 140], [0.88, 95]]) for (let k = 0; k < n; k++) {
+        const a0 = R() * 6.283, d = Math.sqrt(R()) * (92 + 16 * Math.sin(a0 * 5 + 1)), h = hue();
+        const x = cx + Math.cos(a0) * d, y = cy + Math.sin(a0) * d, a = R() * 6.283, l = 12 + R() * 6, b = t * (0.88 + R() * 0.26);
+        leaf(x, y, a, l, 5.4, b, h); leaf(x, y, a + 0.75, l * 0.72, 3.6, b * 0.96, h); leaf(x, y, a - 0.75, l * 0.72, 3.6, b * 1.04, h);   // (a lobed leaf)
+      }
+    });
+    g.save(); g.beginPath(); g.rect(768, 128, 256, 256); g.clip(); g.fillStyle = css(0.26, [0.8, 1, 0.66]); g.fillRect(768, 128, 256, 256);
+    for (let k = 0; k < 640; k++) {
+      const x = 768 + R() * 256, y = 124 + R() * 260, a = R() * 6.283, l = 15 + R() * 13, w = 4.6 + R() * 2.4, b = (0.34 + 0.6 * k / 640) * (0.86 + R() * 0.28), h = hue();
+      for (const e of [-256, 0, 256]) if (x + e > 736 && x + e < 1056) leaf(x + e, y, a, l, w, b, h);
+    }
+    g.restore();
+    // --- hiše ---
+    g.fillStyle = '#fff'; g.fillRect(992, 992, 32, 32);   // a plain patch: faces with a colour of their own only
     const d0 = g.getImageData(0, 0, S, S).data, L = [{ data: new Uint8Array(d0.buffer.slice(0)), width: S, height: S }];
-    const cover = (d, w, a, b, s) => { let n = 0; for (let k = a * w; k < b * w; k++) if (d[k * 4 + 3] * s >= 127.5) n++; return n / Math.max(1, (b - a) * w); };
-    const base = KD_AR.map(([a, b, cut]) => {   // the mean colour of a cut-out row's solid pixels under its clear ones
-      const d = L[0].data, y0 = Math.round(a * S / KD_A), y1 = Math.round(b * S / KD_A); if (!cut) return null;
-      const m = [0, 0, 0]; let n = 0; for (let k = y0 * S; k < y1 * S; k++) if (d[k * 4 + 3] > 200) { m[0] += d[k * 4]; m[1] += d[k * 4 + 1]; m[2] += d[k * 4 + 2]; n++; }
-      for (let k = y0 * S; k < y1 * S; k++) if (d[k * 4 + 3] < 8) { d[k * 4] = m[0] / (n || 1); d[k * 4 + 1] = m[1] / (n || 1); d[k * 4 + 2] = m[2] / (n || 1); }
-      return cover(d, S, y0, y1, 1);
+    const rc = ([a, b, , l, r], w) => [a, b, l, r].map(v => Math.round(v * w / KD_A));
+    const cover = (d, w, [y0, y1, x0, x1], s) => { let n = 0; for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) if (d[(j * w + i) * 4 + 3] * s >= 127.5) n++; return n / Math.max(1, (y1 - y0) * (x1 - x0)); };
+    const each = (w, [y0, y1, x0, x1], fn) => { for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) fn((j * w + i) * 4); };
+    const base = KD_AR.map((e) => {   // the mean colour of a cut-out part's solid pixels under its clear ones
+      const d = L[0].data, q = rc(e, S), m = [0, 0, 0]; let n = 0; if (!e[2]) return null;
+      each(S, q, k => { if (d[k + 3] > 200) { m[0] += d[k]; m[1] += d[k + 1]; m[2] += d[k + 2]; n++; } });
+      each(S, q, k => { if (d[k + 3] < 8) { d[k] = m[0] / (n || 1); d[k + 1] = m[1] / (n || 1); d[k + 2] = m[2] / (n || 1); } });
+      return cover(d, S, q, 1);
     });
     for (let w = S >> 1; w >= 1; w >>= 1) {
       const p = L[L.length - 1], s = p.data, W = p.width, d = new Uint8Array(w * w * 4);
@@ -678,10 +795,10 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
       }
       L.push({ data: d, width: w, height: w });
     }
-    for (let e = 1; e < L.length; e++) KD_AR.forEach(([a, b, cut], q) => {   // each level's alpha raised until as much of the row is solid as in the first
-      const w = L[e].width, y0 = Math.round(a * w / KD_A), y1 = Math.round(b * w / KD_A), d = L[e].data; if (!cut || y1 <= y0) return;
-      let lo = 0.5, hi = 6; for (let k = 0; k < 9; k++) { const m = (lo + hi) / 2; if (cover(d, w, y0, y1, m) < base[q]) lo = m; else hi = m; }
-      for (let k = y0 * w; k < y1 * w; k++) d[k * 4 + 3] = Math.min(255, d[k * 4 + 3] * hi);
+    for (let e = 1; e < L.length; e++) KD_AR.forEach((r, i) => {   // each level's alpha raised until as much of the part is solid as in the first
+      const w = L[e].width, q = rc(r, w), d = L[e].data; if (!r[2] || q[1] <= q[0] || q[3] <= q[2]) return;
+      let lo = 0.5, hi = 6; for (let k = 0; k < 9; k++) { const m = (lo + hi) / 2; if (cover(d, w, q, m) < base[i]) lo = m; else hi = m; }
+      each(w, q, k => { d[k + 3] = Math.min(255, d[k + 3] * hi); });
     });
     return L;
   }
@@ -695,14 +812,14 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
   // --- the grass that stands up from the lawn (question 689) ---
   // Tufts of bent blades over the lawn past the mown band by the road, taller and thicker along the barrier's foot (the mower does not
   // reach there) and in the pasture behind it. Ireland's roadside and pasture grasses with white clover, daisies and buttercups; which of
-  // them grows where is assumed. A tuft is three cards leaning out from its middle, so that the camera, high behind the car, sees the
+  // them grows where is assumed. A tuft is two cards leaning out from its middle, so that the camera, high behind the car, sees the
   // blades and not their edges; the wind bends them as it does the shared tufts (js/world.js tuftWindMat), each keeps to one of the four
   // pictures by its place, and its colour is the ground's under it.
   const KD_BLADE = 'vec3(0.51, 0.57, 0.43)';   // the picture's blades, their mean tone
   function kdTuftGeo() {
     const P = [], N = [], U = [], C = [], H = [0, 0, 0];
-    for (let k = 0; k < 3; k++) {
-      const a = k * 2.094 + 0.4, c = Math.cos(a), s = Math.sin(a), w = 0.62, l = 0.34, b = 0.05;   // (the card's direction outwards, half its width, how far its top leans out, its foot from the middle)
+    for (let k = 0; k < 2; k++) {
+      const a = k * 3.1416 + 0.4, c = Math.cos(a), s = Math.sin(a), w = 0.66, l = 0.26, b = 0.07;   // (the card's direction outwards, half its width, how far its top leans out, its foot from the middle)
       const V = [[-w, 0, b], [w, 0, b], [w, 1, b + l], [-w, 1, b + l]].map(([u, y, r]) => [c * r - s * u, y, s * r + c * u]), uv = [[0, 126 / KD_A], [0.25, 126 / KD_A], [0.25, 1 / KD_A], [0, 1 / KD_A]];
       for (const q of [0, 1, 2, 0, 2, 3]) { P.push(...V[q]); N.push(0, 1, 0); U.push(...uv[q]); C.push(1, 1, 1); }
     }
@@ -722,7 +839,7 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vKdY;')
         .replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront').replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront')
         .replace('#include <color_fragment>', `{ float kdF = smoothstep(0.02, 0.06, diffuseColor.r - diffuseColor.g * 0.93);   // (the flowers and the seed heads keep their own colours, the blades take the ground's)
-          vec3 kdB = vColor * clamp(diffuseColor.rgb / ${KD_BLADE}, 0.45, 1.75) * mix(0.72, 1.16, clamp(vKdY, 0.0, 1.0));   // darker down between the blades, lighter at their tips
+          const vec3 kdL = vec3(0.3, 0.59, 0.11); vec3 kdB = vColor * clamp(dot(diffuseColor.rgb, kdL) / dot(${KD_BLADE}, kdL), 0.74, 1.14) * mix(0.6, 1.03, smoothstep(0.0, 0.8, vKdY));   // the ground's own hue: dark down between the blades, as light as the lawn at their tips
           diffuseColor.rgb = mix(kdB, diffuseColor.rgb * 0.92, kdF); }`);
     };
     mat.customProgramCacheKey = () => 'kdTuft';
@@ -731,7 +848,7 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
   // Where they stand: over the lawn inside the barriers, thick and tall at the barrier's foot where no mower gets, and over the pasture
   // behind it, thinner with the distance. A chunk draws all of its tufts close by and fewer with the distance (they lie in it in no order),
   // none beyond KD_TR: past that a tuft is a pixel or two. None on the phone's tier.
-  const KD_TC = 0.78, KD_TB = 30, KD_TR = 120, KD_TN = 34;   // the grid (m), how far behind the barrier, the farthest drawn, all of them drawn up to there
+  const KD_TC = 0.78, KD_TB = 30, KD_TR = 88, KD_TN = 28;   // the grid (m), how far behind the barrier, the farthest drawn, all of them drawn up to there
   function kdOnRace(x, z, r) {   // (within r of one of the other raceways' edges)
     const RW = (API.T.def.sk || {}).race || [], d2 = (KD_RACE_HW() + r) ** 2;
     for (const [, pts] of RW) for (let k = 0; k + 3 < pts.length; k += 2) { const ax = pts[k], az = pts[k + 1], dx = pts[k + 2] - ax, dz = pts[k + 3] - az, dd = dx * dx + dz * dz || 1e-6;
@@ -752,7 +869,7 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
       let y, c;
       if (b < 0) { if (T.surface(T.query(x, z, ri, q), 'look') !== 2) continue; const u = o.vergeAt ? o.vergeAt(ri, sd, a) : -9; if (u < -8) { y = nrGround(x, z); c = nrGCol(x, z); } else { y = T.hy[ri] + u; c = VG; } }
       else { if (road(x, z, 0.7) || kdOnRace(x, z, 0.8) || nrLCf(x, z, 3) > 0.25 || ex(x, z)) continue; y = nrGround(x, z); c = nrGCol(x, z); }
-      const h = (b < 1.5 ? 0.15 + v * 0.1 + foot * 0.3 : 0.24 + v * 0.24) * (0.8 + crH(i, j, 74) * 0.5), t = 0.95 + crH(i, j, 75) * 0.2;
+      const h = (b < 1.5 ? 0.15 + v * 0.1 + foot * 0.42 : 0.24 + v * 0.24) * (0.8 + crH(i, j, 74) * 0.5), t = 0.95 + crH(i, j, 75) * 0.2 + foot * 0.18;
       L.push([crH(i, j, 78), x, y - 0.03, z, crH(i, j, 76) * 6.283, (0.36 + h * 0.8) * (0.85 + crH(i, j, 77) * 0.4), h, [c[0] * avg[0] * t, c[1] * avg[1] * t, c[2] * avg[2] * t]]);
     }
     L.sort((a, b) => a[0] - b[0]); for (const [, x, y, z, r, s, h, c] of L) tu.add(x, y, z, r, s, h, c);
@@ -781,7 +898,8 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
     if (API.soPower) API.soPower(o, st, KD_POLE, 4);   // (4: a far span's wires in 4 segments, not 8)
     if (T.def.far && API.rsFar) { o.out.dyn.far = API.rsFar(o.root, T.def.far, 'summer', 6, kdFarCol); st.far = 1; }   // (World.update: no car, back where it was built)
     if (World.ext.kildareDan) st.dan = World.ext.kildareDan(o);   // the race day (js/world-kildare-dan.js)
-    const at = kdAtlasTex(o); st.trava = kdTrava(o, at);
+    API.ownRnd(() => { o.out.kdAtlas = kdAtlasTex(o); });   // (grass, leaves, houses; the grass itself is sown when the ways are known: World.ext.kildareLise)
+    KD_DR = { o, map: o.out.kdAtlas, L: [], key: new Map(), t: null };
     return st;
   }
 
