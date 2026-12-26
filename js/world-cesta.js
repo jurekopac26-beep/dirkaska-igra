@@ -142,6 +142,17 @@
      tracks stay as they were: `test` and `pending`, and MIRUJE (their files carry no flag) ---- */
   const MIRUJE = { london: 1, koli: 1 }, NEVT = [0.58, 0.55, 0.48], GRUSC = [0.56, 0.5, 0.42];   // (NEVT dry dust with no soil's colour; GRUSC the shared gravel picture's mean, 0.60, 0.50, 0.39, by its tone in js/render-cesta.js)
   const staro = (def) => !!(def.test || def.pending || MIRUJE[def.id]);
+  /* STANJE: how worn each live track's road is (the second round, 26. 12. 2026): 0 new or concrete, 0.3 a permanent circuit resurfaced now
+     and then, 0.6 an old circuit or a well kept road, 0.8-1 an old mountain road, 1.2 the most broken. The table of docs/cesta-razpoke-barva.md
+     (the roads' kinds and ages by general knowledge: a guess, »domneva«); a track not listed: its own def.roadWear, else 0.8 open, 0.35 a
+     circuit. By it: how many cracks are open, how much is patched, how deep the wheels' tracks and the dust are, how far the edge is broken */
+  const STANJE = { aguascalientes: 0.3, batangas: 0.8, bathurst: 0.6, bikernieki: 0.6, buriram: 0.2, envalira: 0, hakone: 0.6, hiva: 0.8, kagerod: 0.35, kildare: 0.9, livorno: 0.5, lombok: 0.8, lusail: 0.15, montreal: 0.7,
+    nring: 0.8, pembrey: 0.5, quezaltepeque: 1, rbring: 0.25, riohondo: 0.35, sakhir: 0.2, sepang: 0.3, silkeborg: 0.35, sosnova: 0.65, spa: 0.45, tuzla: 0.9, zandvoort: 0.3,
+    balea: 1.05, canaries: 1, caracoles: 0.9, chamarel: 1.15, chapman: 0.6, cusco: 1, eljem: 0.85, ella: 1, ghoufi: 0.85, giza: 0.6, gudauri: 1.1, isalo: 0.85, isuna: 0.9, izoard: 0.95, kanaba: 0.8, koror: 1.1, kotor: 1, krasnahorka: 0.9,
+    llogara: 1.05, luanda: 1.1, mapileng: 1, medeu: 0.9, mombasa: 1, pikes: 0.6, portobelo: 1, portomoniz: 0.8, rastro: 0, sacalobra: 0.8, santoantao: 0.85, savusavu: 1.15, seoul: 0.5, sipka: 0.95, tapini: 1.05, tatev: 1.1, tianmen: 0.3, trebevic: 1.2, ujarras: 1, vaoala: 1.2 };
+  const stanje = (def, open) => (def.id in STANJE ? STANJE[def.id] : def.roadWear != null ? clamp(def.roadWear, 0, 1.2) : open ? 0.8 : 0.35);
+  const poStanju = (c, st) => P(c, c.vrsta === 'dirka' ? { kRaz: st, kPrah: c.kPrah * (0.9 + 0.3 * st), kLise: c.kLise * (1 + 0.5 * st), kOdsek: c.kOdsek * (1 + 0.6 * st) }
+    : { kRaz: st, kPrah: Math.min(0.85, c.kPrah * (0.9 + 0.35 * st)), kLise: c.kLise * (1 + 0.4 * st), kOdsek: c.kOdsek * (1 + 0.5 * st), kKol: c.kKol ? 0.12 + 0.14 * st : 0, rob: c.rob * (0.85 + 0.45 * st), robV: c.robV ? c.robV * (0.9 + 0.2 * st) : 0, kRobV: Math.min(1, c.kRobV * (0.8 + 0.45 * st)), ...(c.samo && st >= 0.85 ? { lomi: 1, rob: 0.2 + 0.06 * st, robV: 0.52, kRobV: 0.5 + 0.2 * st } : {}) });
   const nastavitve = (def, open) => (def.id in PROGE ? PROGE[def.id] : staro(def) || def.roadSurface === 'makadam' ? null
     : open ? P(CESTA, { samo: 1, prah: NEVT, kOlje: 0.12, kKol: 0.1, rob: 0.2, robV: 0, kRobV: 0 }) : P(DIRKA, { samo: 1, prah: [0.56, 0.54, 0.47], kPrah: 0.42 }));
 
@@ -171,52 +182,92 @@
     return (NOISE = t);
   }
 
-  /* ---- the cracks (the live tracks, V.raz): one 256 x 256 RGBA tile of 6.4 x 6.4 m (2.5 cm a texel; it wraps, with mipmaps), laid by
-     the road's own metres, made once, seeded. R the net tired asphalt breaks into under the wheels (cells of about 0.4 m, some of their
-     sides missing), G the cracks along the road, B those across it (between a fifth and four fifths of the tile: the shader leaves out
-     whole tiles), A small pits where stones have come out ---- */
-  let RAZ = null;
-  const RAZ_M = 6.4;
-  function razpokeTex() {
-    if (RAZ) return RAZ;
-    const S = 256, D = new Uint8Array(S * S * 4), R = Core.rng(25128), M = 16, jx = new Float32Array(M * M), jy = new Float32Array(M * M), H = new Float32Array(1024);
-    for (let k = 0; k < M * M; k++) { jx[k] = 0.12 + 0.76 * R(); jy[k] = 0.12 + 0.76 * R(); }
-    for (let k = 0; k < 1024; k++) H[k] = R();
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-      const fx = x / S * M, fy = y / S * M, cx = Math.floor(fx), cy = Math.floor(fy); let a = 9, b = 9, ka = 0, kb = 0;
-      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
-        const k = ((cy + j + M) % M) * M + (cx + i + M) % M, dx = cx + i + jx[k] - fx, dy = cy + j + jy[k] - fy, d = dx * dx + dy * dy;
-        if (d < a) { b = a; kb = ka; a = d; ka = k; } else if (d < b) { b = d; kb = k; }
+  /* ---- the wear's atlas (the live tracks, V.raz; second round, 26. 12. 2026): one RGBA picture, made once per detail level, seeded.
+     A tile is 25.6 m of road along (x) and its whole width across (y; 6.4 m), two different tiles one above the other; the shader lays
+     them one after the other by the road's own metres and turns each over along, across or both (8 looks, no two neighbours alike by a
+     rule). Nothing but a crack or a trench straight across comes within 0.3 m of a tile's ends, so the join is plain asphalt. It holds
+     distances, not colours: an edge stays as sharp as the screen's pixels up close and melts into its share of the pixel far off.
+       R  the nearest crack: its rank (which ones come first as a road ages) + 3 x the distance to it, 0-0.5 m: along the wheels' tracks,
+          the middle joint and the edge, straight across, and the net tired asphalt breaks into (cells of 0.12-0.3 m)
+       G  the nearest patch or sealed crack: 0.5 + the depth inside its edge / 0.5 m (a seal's band is 0.1 m wide, so never above 0.6)
+       B  whose edge that is: one value per patch (all round it, halfway to the next one)
+       A  how low the surface lies: sunk patches and shallow dips under the wheels (where the rain's water stays) ---- */
+  const OB_L = 25.6, OB_W = 6.4, OBR = [];
+  function obrabaTex(lite) {
+    const kk = lite ? 1 : 0; if (OBR[kk]) return OBR[kk];
+    const q = lite ? 0.05 : 0.025, X = Math.round(OB_L / q), Y = Math.round(OB_W / q), D = new Uint8Array(X * Y * 8);
+    for (let v = 0; v < 2; v++) {
+      const R = Core.rng(25226 + 13 * v), u = (a, b) => a + (b - a) * R(), C = new Float32Array(X * Y).fill(0.5), A = new Float32Array(X * Y), F = [];
+      // a crack's point: rank r0 (m), the ground round it within 0.17 m
+      const pika = (x, y, r0) => { const rr = (0.5 - r0) / 3, x0 = Math.max(0, Math.ceil((x - rr) / q - 0.5)), x1 = Math.min(X - 1, Math.floor((x + rr) / q - 0.5)), y0 = Math.max(0, Math.ceil((y - rr) / q - 0.5)), y1 = Math.min(Y - 1, Math.floor((y + rr) / q - 0.5));
+        for (let b = y0; b <= y1; b++) for (let a = x0; a <= x1; a++) { const dx = (a + 0.5) * q - x, dy = (b + 0.5) * q - y, d = r0 + 3 * Math.sqrt(dx * dx + dy * dy), k = b * X + a; if (d < C[k]) C[k] = d; } };
+      // a walk from (x, y) on the course h for len metres: wild = how much it wanders; every 5 cm a point
+      const hod = (x, y, h, len, wild, f) => { let a = h; const n = Math.round(len / 0.05); for (let k = 0; k <= n; k++) { f(x, y, k / n, a); a += (R() - 0.5) * wild + (h - a) * 0.14; x += 0.05 * Math.cos(a); y += 0.05 * Math.sin(a); if (x < 0.3 || x > OB_L - 0.3 || y < -0.1 || y > OB_W + 0.1) break; } };
+      const crta = (x, y, h, len, rang, veje) => { const w = u(0, 6); hod(x, y, h, len, 0.75, (px, py, t, a) => {
+        pika(px, py, Math.max(0.004, rang + 0.014 * Math.sin(t * len * 1.9 + w) + 0.07 * Math.pow(Math.abs(2 * t - 1), 6)));
+        if (R() < veje * 0.05) hod(px, py, a + (R() < 0.5 ? -1 : 1) * u(0.5, 1.3), u(0.25, 1.1), 0.9, (qx, qy, s) => pika(qx, qy, rang + 0.022 + 0.06 * s)); }); };
+      // the net: the borders between scattered points (their true distance), fading out towards the rim of its rectangle
+      const mreza = (x0, y0, lx, ly, c, rang) => {
+        const nx = Math.ceil(lx / c) + 2, ny = Math.ceil(ly / c) + 2, P = []; for (let b = 0; b < ny; b++) for (let a = 0; a < nx; a++) P.push(x0 + (a - 0.5 + u(-0.62, 0.62)) * c, y0 + (b - 0.5 + u(-0.62, 0.62)) * c);
+        const w1 = u(0, 6), w2 = u(0, 6);
+        for (let b = Math.max(0, Math.floor(y0 / q)); b < Math.min(Y, (y0 + ly) / q); b++) for (let a = Math.floor(x0 / q); a < Math.min(X, (x0 + lx) / q); a++) {
+          const x = (a + 0.5) * q, y = (b + 0.5) * q, ca = Math.floor((x - x0) / c + 0.5), cb = Math.floor((y - y0) / c + 0.5); let d1 = 1e9, i1 = -1, m = 1e9;
+          for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const n = cb + j, e = ca + i; if (n < 0 || e < 0 || n >= ny || e >= nx) continue; const k = (n * nx + e) * 2, d = Math.hypot(x - P[k], y - P[k + 1]); if (d < d1) { d1 = d; i1 = k; } }
+          for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const n = cb + j, e = ca + i; if (n < 0 || e < 0 || n >= ny || e >= nx) continue; const k = (n * nx + e) * 2; if (k === i1) continue;
+            const ex = P[k] - P[i1], ey = P[k + 1] - P[i1 + 1], l = Math.hypot(ex, ey) || 1, d = ((P[i1] + P[k]) / 2 - x) * ex / l + ((P[i1 + 1] + P[k + 1]) / 2 - y) * ey / l + 0.022 * ((i1 * k * 7 + (i1 + k) * 13) % 101) / 101; if (d < m) m = d; }
+          const r = Math.min(Math.min(x - x0, x0 + lx - x) / 0.7, Math.min(y - y0, y0 + ly - y) / 0.26) + 0.34 * Math.sin(x * 3.1 + y * 1.7 + w1) + 0.24 * Math.sin(x * 8.3 - y * 5 + w2) - 0.1, d = rang + 0.13 * Math.pow(clamp(1 - r, 0, 1), 1.5) + 3 * Math.max(0, m), k = b * X + a;
+          if (d < C[k]) C[k] = d; } };
+      /* the marks of repairs: f(x, y) = metres inside the edge */
+      const zaplata = (x, y, lx, ly, seda) => { const a = u(-0.02, 0.02), c = Math.cos(a), s = Math.sin(a), w1 = u(0, 6);
+        F.push({ seda, d: (px, py) => { const dx = px - x, dy = py - y, p = Math.abs(dx * c + dy * s) - lx / 2, r = Math.abs(dy * c - dx * s) - ly / 2 + 0.012 * Math.sin(px * 7 + w1); return -(Math.max(p, r) > 0 ? Math.hypot(Math.max(p, 0), Math.max(r, 0)) : Math.max(p, r)); } }); };
+      const krpa = (x, y, r, dolg) => { const a1 = u(0, 6), a2 = u(0, 6), a3 = u(0, 6);
+        F.push({ seda: 0.5, d: (px, py) => { const dx = (px - x) / dolg, dy = py - y, t = Math.atan2(dy, dx); return r * (1 + 0.16 * Math.sin(2 * t + a1) + 0.12 * Math.sin(3 * t + a2) + 0.07 * Math.sin(5 * t + a3)) - Math.hypot(dx, dy); } }); };
+      const zalivka = (x, y, h, len, wild) => { const P = []; hod(x, y, h, len, wild, (px, py) => P.push(px, py)); F.push({ seda: 0, P }); };
+      const K = [0.8, 2.4, 4.0, 5.6];   // (the wheels' tracks across the tile: two lanes)
+      if (v === 0) {   // cracked along and in nets, one long patch in a lane, a trench across
+        crta(0.6, K[3] + 0.1, 0, 9.5, 0.012, 0.5); crta(9, K[0] - 0.12, 0, 7, 0.035, 0.6); crta(13.5, K[2] + 0.15, 0, 6, 0.05, 0.4); crta(1.2, 3.22, 0, 11, 0.022, 0.15); crta(15, 3.18, 0, 9.5, 0.045, 0.15);
+        crta(3, 6.05, 0.05, 3.4, 0.03, 0.8); crta(19, 0.4, -0.04, 4.5, 0.02, 0.8);
+        crta(4.6, 0, Math.PI / 2, 6.6, 0.028, 0.5); crta(12.4, 6.4, -Math.PI / 2, 3.6, 0.04, 0.5); crta(17.4, 0, Math.PI / 2 + 0.08, 6.6, 0.055, 0.4); crta(23.2, 6.4, -Math.PI / 2, 3.4, 0.015, 0.7);
+        mreza(5.6, K[3] - 0.55, 4.6, 1.05, 0.19, 0.022); mreza(18.6, K[2] - 0.45, 3.2, 0.95, 0.16, 0.05); mreza(1.2, 0.05, 3.0, 0.8, 0.22, 0.04); mreza(12.0, K[0] - 0.5, 7.2, 1.05, 0.2, 0.032); mreza(20.2, K[1] - 0.45, 4.4, 0.95, 0.17, 0.045); mreza(0.6, K[1] - 0.5, 4.6, 0.95, 0.21, 0.056);
+        for (const [x, y, h, l, g] of [[2.4, 3.2, 1.5, 3.2, 0.05], [7.4, 3.2, -1.6, 3.2, 0.06], [9.8, 0.1, 1.5, 3.2, 0.066], [14.4, 3.2, 1.62, 3.2, 0.058], [19.6, 3.2, -1.5, 3.2, 0.064], [21.4, 3.2, 1.55, 3.2, 0.048], [6, 2.1, 0.1, 5.5, 0.062], [16.5, 5.0, -0.08, 6.5, 0.066]]) crta(x, y, h, l, g, 0.3);
+        zaplata(15.6, 1.75, 6.4, 2.5, 0.8); zaplata(10.9, 3.2, 0.75, 6.9, 1); zaplata(21.6, 5.0, 2.2, 1.35, 0.5); krpa(3.2, 4.1, 0.42, 1.5); krpa(7.6, 1.0, 0.34, 1.2); krpa(19.9, 2.6, 0.5, 1.3);
+        zalivka(0.8, 2.6, 0, 7.5, 0.4); zalivka(12.6, 4.6, 0.02, 9, 0.4); zalivka(6.4, -0.05, Math.PI / 2, 3.3, 0.45); zalivka(24.2, 6.45, -Math.PI / 2, 6.6, 0.4); zalivka(9.2, 3.1, 0.03, 10.5, 0.3); zalivka(18.3, 3.15, -Math.PI / 2, 3.3, 0.5); zalivka(2.6, 5.4, 0.04, 5.2, 0.5);
+      } else {   // cracked across, repaired in small pieces
+        crta(0.8, K[1] - 0.1, 0, 6, 0.04, 0.5); crta(12, K[1] + 0.12, 0, 10.5, 0.014, 0.5); crta(5, K[3] - 0.15, 0, 8, 0.03, 0.5); crta(7, 3.2, 0, 13, 0.03, 0.12); crta(16.5, 5.95, 0.06, 4.8, 0.02, 0.8); crta(7.4, 0.38, -0.05, 3.6, 0.035, 0.8);
+        crta(2.2, 6.4, -Math.PI / 2, 6.6, 0.02, 0.5); crta(8.4, 0, Math.PI / 2 - 0.06, 6.6, 0.045, 0.6); crta(14.6, 6.4, -Math.PI / 2 + 0.05, 6.6, 0.012, 0.6); crta(20.4, 0, Math.PI / 2, 3.3, 0.05, 0.6); crta(23.9, 6.4, -Math.PI / 2, 6.6, 0.034, 0.4);
+        mreza(13, K[1] - 0.5, 5.2, 1.0, 0.17, 0.03); mreza(20.6, 5.55, 3.6, 0.82, 0.21, 0.02); mreza(3.2, K[2] - 0.4, 2.6, 0.8, 0.15, 0.055); mreza(6.3, K[0] - 0.5, 6.4, 1.05, 0.19, 0.036); mreza(15.4, K[3] - 0.55, 4.6, 1.0, 0.2, 0.026); mreza(9.2, K[2] - 0.5, 4.8, 1.0, 0.18, 0.05);
+        for (const [x, y, h, l, g] of [[4.6, 3.2, -1.55, 3.2, 0.052], [6.6, 3.2, 1.6, 3.2, 0.064], [10.8, 3.2, 1.5, 3.2, 0.058], [12.6, 0.1, 1.55, 3.1, 0.06], [17.6, 3.2, -1.6, 3.2, 0.048], [22.2, 3.2, 1.55, 3.2, 0.064], [1, 5.0, 0.05, 6, 0.06], [17, 2.0, 0.06, 6.5, 0.066]]) crta(x, y, h, l, g, 0.3);
+        zaplata(5.6, 5.0, 3.6, 2.45, 0.7); zaplata(11.3, 1.0, 1.7, 1.5, 0.6); zaplata(18.8, 4.35, 1.3, 1.5, 0.9); zaplata(22.6, 1.6, 2.7, 2.6, 0.8); krpa(9.5, 4.0, 0.46, 1.4); krpa(1.5, 1.2, 0.38, 1.5); krpa(16.2, 5.6, 0.36, 1.1); krpa(15.3, 0.85, 0.55, 1.5);
+        zalivka(10.2, 4.4, 0, 7, 0.4); zalivka(3, 2.9, 0, 4.6, 0.45); zalivka(13.3, -0.05, Math.PI / 2, 6.6, 0.4); zalivka(20.0, 6.45, -Math.PI / 2, 3.2, 0.45); zalivka(14.2, 3.25, -0.02, 10.2, 0.3); zalivka(7.8, 6.45, -Math.PI / 2, 3.1, 0.5); zalivka(17.2, 1.1, 0.03, 4.6, 0.5);
       }
-      const e = (Math.sqrt(b) - Math.sqrt(a)) * S / M, h = H[(Math.min(ka, kb) * 31 + Math.max(ka, kb) * 17) & 1023];   // (e: twice the texels to the side between the two cells)
-      D[(y * S + x) * 4] = Math.round(255 * clamp(1.5 - 0.62 * e, 0, 1) * clamp((h - 0.22) * 2.2, 0, 1));
+      // shallow dips under the wheels and by the edge: [x, y, half length, half width, depth]
+      const J = []; for (let k = 0; k < 9; k++) J.push([2 + k * 2.6 + u(-0.7, 0.7), k % 3 === 2 ? (R() < 0.5 ? 0.35 : OB_W - 0.35) : K[Math.floor(R() * 4)] + u(-0.15, 0.15), u(0.8, 2.4), u(0.28, 0.55), u(0.55, 1)]);
+      // whose ground: the nearest repair (every 0.1 m; a seal by every fourth of its points), and the depth inside it (every texel near it)
+      const nf = F.length, zone = (px, py) => { let b = 0, bd = -1e9; for (let f = 0; f < nf; f++) { const e = F[f]; let d; if (e.P) { d = 1e9; for (let k = 0; k < e.P.length; k += 8) d = Math.min(d, Math.hypot(e.P[k] - px, e.P[k + 1] - py)); d = 0.05 - d; } else d = e.d(px, py); if (d > bd) { bd = d; b = f; } } return b; };
+      const G = new Float32Array(X * Y).fill(-0.25), Zq = Math.round(0.1 / q), ZX = X / Zq, ZY = Y / Zq, Z = new Uint8Array(ZX * ZY);
+      for (let b = 0; b < ZY; b++) for (let a = 0; a < ZX; a++) Z[b * ZX + a] = zone((a + 0.5) * 0.1, (b + 0.5) * 0.1);
+      for (const e of F) if (e.P) { const r = Math.ceil(0.3 / q); for (let k = 0; k < e.P.length; k += 2) { const ca = Math.floor(e.P[k] / q), cb = Math.floor(e.P[k + 1] / q);
+        for (let b = Math.max(0, cb - r); b <= Math.min(Y - 1, cb + r); b++) for (let a = Math.max(0, ca - r); a <= Math.min(X - 1, ca + r); a++) { const d = 0.05 - Math.hypot((a + 0.5) * q - e.P[k], (b + 0.5) * q - e.P[k + 1]), i = b * X + a; if (d > G[i]) G[i] = d; } } }
+      for (let b = 0; b < Y; b++) for (let a = 0; a < X; a++) { const i = b * X + a, f = F[Z[Math.floor(b / Zq) * ZX + Math.floor(a / Zq)]], x = (a + 0.5) * q, y = (b + 0.5) * q; let h = 0;
+        if (!f.P) { const d = f.d(x, y); if (d > G[i]) G[i] = d; h = f.seda * sstep(0.02, 0.4, d); }
+        for (const e of J) { const dx = (x - e[0]) / e[2], dy = (y - e[1]) / e[3], d = dx * dx + dy * dy; if (d < 1) h = Math.max(h, e[4] * (1 - d)); }
+        A[i] = h;
+        const o = ((v * Y + b) * X + a) * 4; D[o] = Math.round(clamp(C[i] * 2, 0, 1) * 255); D[o + 1] = Math.round(clamp(0.5 + G[i] * 2, 0, 1) * 255); D[o + 2] = Math.round((Z[Math.floor(b / Zq) * ZX + Math.floor(a / Zq)] + 0.5) / nf * 255); D[o + 3] = Math.round(clamp(h, 0, 1) * 255); }
     }
-    const crta = (c, p0) => {   // (one wandering crack: its place across, p0 (texels), wanders by sines and a jagged walk, its strength comes and goes)
-      const A = [], J = new Float32Array(65), W = new Float32Array(17);
-      for (let k = 1; k <= 7; k++) A.push([k, (4 + 5 * R()) / k, R() * 6.283]);
-      for (let k = 0; k < 64; k++) J[k] = (R() * 2 - 1) * 1.7; J[64] = J[0];
-      for (let k = 0; k < 16; k++) W[k] = clamp(R() * 1.7 - 0.25, 0, 1); W[16] = W[0];
-      for (let q = 0; q < S; q++) {
-        let p = p0; for (const [k, am, f] of A) p += am * Math.sin(k * q / S * 6.28319 + f);
-        const j = q / 4, j0 = Math.floor(j), w = q / 16, w0 = Math.floor(w); p += lerp(J[j0], J[j0 + 1], j - j0); const st = lerp(W[w0], W[w0 + 1], w - w0);
-        for (let d = -3; d <= 3; d++) { const t = Math.round(p) + d, v = Math.round(255 * st * clamp(1.45 - Math.abs(t - p) * 0.95, 0, 1)), o = (c === 1 ? q * S + ((t % S) + S) % S : ((t % S) + S) % S * S + q) * 4 + c; if (v > D[o]) D[o] = v; }
-      }
-    };
-    crta(1, 38); crta(1, 121); crta(1, 204); crta(2, 88); crta(2, 171);
-    for (let k = 0; k < 1500; k++) { const x = Math.floor(R() * S), y = Math.floor(R() * S), v = 90 + Math.floor(R() * 165); D[(y * S + x) * 4 + 3] = v; if (R() < 0.3) D[(y * S + (x + 1) % S) * 4 + 3] = v; }
-    const t = new THREE.DataTexture(D, S, S, THREE.RGBAFormat);
+    const t = new THREE.DataTexture(D, X, 2 * Y, THREE.RGBAFormat);
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
-    return (RAZ = t);
+    return (OBR[kk] = t);
   }
 
   /* ---- the road along the lap, for the shader: NP texels, each [the racing line's offset, how hard the cars brake there (0-1), the tone
      of the asphalt's stretch left and right (4 bits each), the half width]. Read unfiltered: a stretch's joint is a straight line across
      the road. With an edge (rob: robData's) twice the texels and a second row: [the shoulder's tint there (RGB, / TMAX), how broken the
      asphalt's edge is left and right (4 bits each; 0: the edge as the builder's)]: over a texel's samples the tint's mean and the least
-     broken (a bridge shorter than a texel keeps its clean edge), eased in and out over 4 texels ---- */
+     broken (a bridge shorter than a texel keeps its clean edge), eased in and out over 4 texels. On a live track one row more, the
+     water's (prostorVode in finish): [by the left edge, by the right one, in the wheels' tracks and the dips] ---- */
   const TMAX = 1.5;
-  function profil(T, cfg, seed, rob) {
-    const NP = rob ? 2 * NP1 : NP1, N = T.N, ds = T.ds, len = T.len, open = T.open, H = rob ? 2 : 1, D = new Uint8Array(NP * 4 * H), at = (k) => (open ? clamp(k, 0, N - 1) : ((k % N) + N) % N);
+  function profil(T, cfg, seed, rob, voda) {
+    const NP = rob ? 2 * NP1 : NP1, N = T.N, ds = T.ds, len = T.len, open = T.open, H = voda ? (rob ? 4 : 2) : rob ? 2 : 1, D = new Uint8Array(NP * 4 * H), at = (k) => (open ? clamp(k, 0, N - 1) : ((k % N) + N) % N);
     // braking: where the pace falls (the speed profile World's roadWear reads the racing line's rubber from), m/s2, smoothed over 24 m
     const v = T.speedProfile(16.5, 13, 85), a8 = Math.max(1, Math.round(8 / ds)), m12 = Math.max(1, Math.round(12 / ds)), raw = new Float32Array(N), brk = new Float32Array(N);
     for (let i = 0; i < N; i++) { const v0 = v[i], v1 = v[at(i + a8)]; raw[i] = sstep(2.5, 9, (v0 * v0 - v1 * v1) / (2 * a8 * ds)); }
@@ -247,6 +298,7 @@
         for (let si = 0; si < 2; si++) for (let d = -3; d <= 3; d++) if (!raw[si][tk(k + d)]) e[si] = Math.min(e[si], Math.round(Math.abs(d) / 4 * 15));
         D[(NP + k) * 4 + 3] = e[0] * 16 + e[1]; }
     }
+    if (voda) for (let k = 0, q = (rob ? 2 : 1) * NP * 4; k < NP; k++, q += 4) { const e = voda(at(Math.round((k + 0.5) / NP * len / ds))); for (let c = 0; c < 3; c++) D[q + c] = Math.round(clamp(e[c], 0, 1) * 255); }
     const t = new THREE.DataTexture(D, NP, H, THREE.RGBAFormat);
     t.wrapS = open ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true;
     return { tex: t, data: D, brk };
@@ -264,17 +316,19 @@
      shoulder's own gravel (the builders' shoulder texture laid on as theirs is beside the road, in the shoulder's tint there: the
      profile's second row), the asphalt's rim a little darker. No vertex moves: the cars drive on the mesh as before. Soft over a pixel
      or so (vCeZ: the distance) ---- */
+  // (the profile picture's rows: the asphalt; the edge's, with one; on a live track the water's; a picture is 1, 2 or 4 rows high: WebGL1)
+  const vrsta = (V, k) => String((k + 0.5) / (V.raz ? (V.rob ? 4 : 2) : V.rob ? 2 : 1));
   const HEAD = (V) => `
   float ceS = vCe.x;
-  vec4 ceP = texture2D( uCeP, vec2( ceS * uCeA.x, ${V.rob ? '0.25' : '0.5'} ) );
+  vec4 ceP = texture2D( uCeP, vec2( ceS * uCeA.x, ${vrsta(V, 0)} ) );
   float ceW = ceP.a * ${WMAX.toFixed(1)}, ceO = vCe.y - ceW, ceAo = abs( ceO ), ceRl = ( ceP.r - 0.5 ) * ${(2 * RLMAX).toFixed(1)};
   float ceT = floor( ceP.b * 255.0 + 0.5 ), ceTl = floor( ceT / 16.0 );
   ceT = ( ( ceO < 0.0 ? ceTl : ceT - ceTl * 16.0 ) - 7.5 ) / 7.5;
   vec4 ceN1 = texture2D( uCeN, vec2( ceO, ceS ) / 9.7 );
   vec4 ceN2 = texture2D( uCeN, vec2( ceO / 7.3 + 0.31, ceS / 47.0 ) );
-  vec4 ceN3 = texture2D( uCeN, vec2( ceO / 2.3 + 0.5, ceS / 6.1 ) );`;
-  const EDGE = `
-  vec4 ceQ = texture2D( uCeP, vec2( ceS * uCeA.x, 0.75 ) );
+  vec4 ceN3 = ${V.lite ? 'ceN1.gbra' : 'texture2D( uCeN, vec2( ceO / 2.3 + 0.5, ceS / 6.1 ) )'};`;
+  const EDGE = (V) => `
+  vec4 ceQ = texture2D( uCeP, vec2( ceS * uCeA.x, ${vrsta(V, 1)} ) );
   float ceEm = floor( ceQ.a * 255.0 + 0.5 ), ceEl = floor( ceEm / 16.0 );
   ceEm = ( ceO < 0.0 ? ceEl : ceEm - ceEl * 16.0 ) / 15.0;
   float ceEd = ceW - ceAo;
@@ -284,22 +338,38 @@
   float ceE = ceEm * ( uCeE.x * clamp( 0.2 + 0.3 * ceEb + 0.55 * ceEc * ( 0.45 + 0.55 * ceEb ) + 0.55 * ( ceN1.g - 0.5 ), 0.06, 1.0 ) + uCeF.x * ceEv * ( 0.85 + 0.4 * ( ceN3.g - 0.5 ) ) );`;
   /* the cracks: the net in the wheels' tracks and along an open road's edge, more of it on the older (lighter) stretches; a crack across
      in some of the tiles; the paver's seam beside the middle of an open road */
-  const RAZPOKE = `
-  vec4 ceC = texture2D( uCeR, vec2( ceO, ceS ) / ${RAZ_M.toFixed(1)} + ( ceN1.rg - 0.5 ) * 0.07 );
-  float ceOl = smoothstep( -0.6, 0.9, ceT + ( ceN1.r - 0.5 ) * 1.4 );
-  float ceEg = ( 1.0 - uCeA.y ) * ( 1.0 - smoothstep( 0.25, 1.0, ceW - ceAo ) );
-  float ceWl = ( 1.0 - uCeA.y ) * exp( - ceWt * ceWt / 0.14 );
-  float ceC1 = ceC.r * smoothstep( 0.56, 0.78, 0.5 * ceN1.b + 0.42 * ceN2.r + 0.2 * max( ceWl, ceEg ) );
-  float ceC2 = ceC.g * smoothstep( 0.42, 0.66, ceN2.g + 0.14 * ceEg );
-  float ceC3 = ceC.b * step( 0.52, fract( sin( floor( ceS / ${RAZ_M.toFixed(1)} ) * 78.233 ) * 437.585 ) );
-  ceK *= 1.0 - uCeX.x * ( 0.3 + 0.7 * ceOl ) * max( ceC1, max( ceC2, ceC3 ) );
-  ceK *= 1.0 - 0.45 * uCeX.x * ceC.a * smoothstep( 0.45, 0.8, ceN2.r + 0.3 * max( ceEg, ceWl ) );
-  float ceSw = 0.012 + 0.0018 * vCeZ;
-  ceK *= 1.0 - uCeX.z * ( 0.5 + 0.5 * ceN2.a ) * ( 0.02 / ceSw ) * ( 1.0 - smoothstep( ceSw * 0.5, ceSw * 1.6, abs( ceO - 0.14 ) ) );
+  /* the wear a road shows from the driver's place (the live tracks, V.raz; the second round, 26. 12. 2026): the atlas's tile (obrabaTex),
+     each one turned over its own way. uCeX: how worn the road is (STANJE), one lane or two, the middle joint, how much of it is patched;
+     uCeY: tiles along the lap, across, where across the first one starts. A crack opens where its rank is under what this stretch has
+     seen (uCeX.x by the stretch's age and a broad field), its edge as soft as the pixel is wide there, and thins out where a pixel is
+     wider than the crack; the asphalt under a patch is whole again, the patch darker (new) or paler (old) than the road, round it the
+     bitumen's dark rim. ceVoda (rain only): where the water stays: by the low edge, in the wheels' tracks and in the dips, as much as the
+     water's row says (profil: from the road's own slopes). uCeV is js/render-cesta.js's own (the wetness; the frame's, one for all) */
+  const OBRABA = (V) => `
+  vec2 ceU = vec2( ceS * uCeY.x, ceO * uCeY.y + uCeY.z ), ceI = floor( ceU );
+  float ceH = fract( sin( dot( ceI, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
+  vec3 ceFl = step( 0.5, fract( ceH * vec3( 7.13, 31.7, 113.3 ) ) );
+  ceU = mix( ceU - ceI, 1.0 - ceU + ceI, ceFl.xy );
+  vec4 ceC = texture2D( uCeR, vec2( ceU.x, ( ceU.y + ceFl.z ) * 0.5 ) + ( ceN1.rg - 0.5 ) * vec2( 0.006, 0.01 ) );
+  float ceAg = uCeX.x * clamp( 0.95 + 0.35 * ceT + 1.6 * ( ceN2.g - 0.5 ), 0.2, 1.45 );
+  float cePx = 0.005 + 0.0011 * vCeZ, ceTh = 0.112 * ceAg;
+  float ceCr = ( 1.0 - smoothstep( ceTh - 2.5 * cePx, ceTh + 2.5 * cePx, ceC.r * 0.5 ) ) * min( 1.0, 0.045 / cePx ) * smoothstep( 0.0, 0.15, ceAg );
+  float ceSd = ( ceC.g - 0.5 ) * 0.5, ceIz = smoothstep( 0.0, 0.05, uCeX.w * ( 0.55 + 0.6 * ceAg ) - abs( fract( ceC.b + ceH * 5.3 ) * 2.0 - 1.0 ) );
+  float ceIn = smoothstep( 0.06 - cePx, 0.06 + cePx, ceSd ) * ceIz, ceZa = smoothstep( - cePx, cePx, ceSd ) * ceIz - ceIn;
+  float ceTo = 0.5 + 0.5 * sin( 6.283 * ( ceC.b * 3.0 + ceH * 7.7 ) );
+  ceK = mix( ceK, mix( 0.56, 1.16, smoothstep( 0.4, 0.6, ceTo ) ) * ( 1.0 + 0.5 * ( ceK - 1.0 ) ), ceIn );
+  ceK *= ( 1.0 - 0.72 * ceCr * ( 1.0 - 0.85 * ceIn ) ) * ( 1.0 - 0.62 * ceZa );
+  float ceSw = 0.014 + 0.0018 * vCeZ;
+  ceK *= 1.0 - uCeX.z * ( 0.5 + 0.5 * ceN2.a ) * ( 0.022 / ceSw ) * ( 1.0 - smoothstep( ceSw * 0.5, ceSw * 1.6, abs( ceO - 0.14 ) ) ) * ( 1.0 - ceIn );
+  if ( uCeV.x > 0.01 ) {
+    vec4 ceVd = texture2D( uCeP, vec2( ceS * uCeA.x, ${vrsta(V, V.rob ? 2 : 1)} ) );
+    float ceVr = ceW - 0.25 - ceAo;
+    ceVoda = max( ( ceO < 0.0 ? ceVd.r : ceVd.g ) * exp( - ceVr * ceVr / 0.4 ) * ( 0.45 + 0.9 * ceN2.a ), ceVd.b * max( ceC.a * ( 0.4 + 0.6 * ceIz ), 0.75 * ceKol * smoothstep( 0.3, 0.7, ceN2.r ) ) );
+  }
 `;
   const roadFrag = (V) => `
 float ceKol = 0.0;   // (how much of a wheel's track is here, 0-1: js/render-cesta.js lays the rain's water in it)
-{${HEAD(V)}
+${V.raz ? 'float ceVoda = 0.0;   // (how much of the rain stays here, 0-1: the same)\n' : ''}{${HEAD(V)}
   float ceK = 1.0 + uCeB.y * ceT + uCeB.z * ( ceN1.r - 0.5 ) * 2.0 + uCeB.w * ( ceN2.a - 0.5 ) * 2.0;
   float ceLane = ${V.raz ? 'mix( ceAo - ceW * 0.5, ceAo, uCeX.y )' : 'ceAo - ceW * 0.5'};
   float ceLat = mix( ceLane, ceO - ceRl, uCeA.y );
@@ -310,32 +380,35 @@ float ceKol = 0.0;   // (how much of a wheel's track is here, 0-1: js/render-ces
   ceKol = ( 1.0 - uCeA.y ) * exp( - ceWt * ceWt / 0.1 );
   ceK *= 1.0 - uCeA.w * ( 1.0 + 0.6 * ceP.g ) * exp( - ceLane * ceLane / 0.22 ) * ( 0.35 + 0.65 * ceN2.a );
   ceK *= 1.0 + uCeC.w * exp( - ceWt * ceWt / 0.07 ) * ( 0.4 + 0.6 * ceN2.r );
-${V.raz ? RAZPOKE : ''}${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= mix( 1.0, ceK, ceA0 );' : '  diffuseColor.rgb *= ceK;'}
+${V.raz ? OBRABA(V) : ''}${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= mix( 1.0, ceK, ceA0 );' : '  diffuseColor.rgb *= ceK;'}
   float ceDw = uCeC.x * ( 0.4 + 1.1 * ceN2.a ) * mix( 1.0, clamp( ( ceW - sign( ceO ) * ceRl ) / ceW, 0.35, 2.2 ), uCeA.y );
   float ceDu = 1.0 - smoothstep( 0.0, ceDw, ceW - ceAo );
   ceDu *= 0.35 + 0.65 * ceDu;
   ceDu = max( ceDu, uCeC.y * exp( - ceO * ceO / 0.3 ) * ceN2.a );
   ceDu *= 0.45 + 0.55 * ceN3.g;
   float ceWet = dot( diffuse, vec3( 1.0 ) ) * uCeD.w;
-  diffuseColor.rgb = mix( diffuseColor.rgb, uCeD.rgb * ceWet * ceWet, uCeA.z * ceDu${V.paint ? ' * ceA0' : ''} );${V.rob ? EDGE + `
+  diffuseColor.rgb = mix( diffuseColor.rgb, uCeD.rgb * ceWet * ceWet, uCeA.z * ceDu${V.paint ? ' * ceA0' : ''} );${V.rob ? EDGE(V) + `
   float ceEs = 0.006 + 0.0016 * vCeZ;
   float ceSh = ( 1.0 - smoothstep( ceE - ceEs, ceE + ceEs, ceEd ) ) * step( 0.03, ceEm );
   diffuseColor.rgb *= 1.0 - 0.3 * ceEm * ( 1.0 - smoothstep( ceE, ceE + 0.05, ceEd ) );
-  diffuseColor.rgb = mix( diffuseColor.rgb, texture2D( uCeM, vec2( - ceEd * uCeE.z, ceS * uCeE.w ) ).rgb * ceQ.rgb * ( uCeE.y * ceWet ), ceSh );` : ''}
+  diffuseColor.rgb = mix( diffuseColor.rgb, texture2D( uCeM, vec2( - ceEd * uCeE.z, ceS * uCeE.w ) ).rgb * ceQ.rgb * ( uCeE.y * ceWet ), ${V.raz ? 'max( ceSh, step( 0.03, ceEm ) * uCeX.x * ( 0.85 - 0.004 * vCeZ ) * smoothstep( 0.44, 0.62, 0.42 * ceN3.g + 0.3 * ceN1.g + 0.34 * ceN2.r + 0.16 * exp( - ceEd / 0.3 ) - 0.16 * ceEd ) )' : 'ceSh'} );` : ''}
 }`;
+  const mokro = () => (typeof Render !== 'undefined' && Render.ext && Render.ext.cesta ? Render.ext.cesta.U.P : { value: new THREE.Vector4() });   // (js/render-cesta.js: the frame's wetness, rain, clock)
   function roadMat(base, T, cfg, P, V) {
-    const m = base.clone(), dirka = cfg.vrsta === 'dirka' ? 1 : 0, prev = base.onBeforeCompile, key = 'cesta' + (V.rob ? 'R' : '') + (V.paint ? 'P' : '') + (V.raz ? 'Z' : '') + '|' + base.customProgramCacheKey(), frag = roadFrag(V);
+    const m = base.clone(), dirka = cfg.vrsta === 'dirka' ? 1 : 0, prev = base.onBeforeCompile, key = 'cesta' + (V.rob ? 'R' : '') + (V.paint ? 'P' : '') + (V.raz ? 'Z' : '') + (V.lite ? 'L' : '') + '|' + base.customProgramCacheKey(), frag = roadFrag(V);
     const U = { uCeN: { value: noiseTex() }, uCeP: { value: P.tex }, uCeA: { value: new THREE.Vector4(1 / T.len, dirka, cfg.kPrah, cfg.kOlje) },
       uCeB: { value: new THREE.Vector4(cfg.kMadez, cfg.kOdsek, cfg.kLise, cfg.kProge || 0) }, uCeC: { value: new THREE.Vector4(cfg.sPrah, dirka ? 0 : 0.35, dirka ? 0 : 0.2, cfg.kKol || 0) }, uCeD: { value: new THREE.Vector4(cfg.prah[0], cfg.prah[1], cfg.prah[2], 1 / Math.max(0.01, base.color.r + base.color.g + base.color.b)) } };
     if (V.rob) { U.uCeM = { value: V.rob.tex }; U.uCeE = { value: new THREE.Vector4(cfg.rob, TMAX, V.rob.uv[0], V.rob.uv[1]) };
       U.uCeF = { value: new THREE.Vector4(Math.max(0, (cfg.robV || 0) - cfg.rob), cfg.kRobV > 0 && cfg.robV > cfg.rob ? 0.8 - 0.2 * cfg.kRobV : 2, 0, 0) }; }
-    if (V.raz) { U.uCeR = { value: razpokeTex() }; U.uCeX = { value: new THREE.Vector4(V.raz.k, V.raz.pas, dirka ? 0 : V.raz.stik, 0) }; }
+    if (V.raz) { const n = Math.max(1, Math.round(T.len / OB_L)), R = V.raz;
+      U.uCeR = { value: obrabaTex(V.lite) }; U.uCeX = { value: new THREE.Vector4(R.k, R.pas, dirka ? 0 : R.stik, R.zap) };
+      U.uCeY = { value: new THREE.Vector4(n / T.len, R.pol > 0 ? 1 / R.pol : 1 / OB_W, R.pol > 0 ? 0 : 0.5, 0) }; U.uCeV = mokro(); }
     m.onBeforeCompile = (sh, r) => {
       prev.call(m, sh, r);   // (whatever the builder's material has in its shader already)
       Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vCe;' + (V.rob || V.raz ? '\nvarying float vCeZ;' : '')).replace('#include <project_vertex>', `#include <project_vertex>\nvCe = vec2( uv.y * ${TILE.toFixed(1)}, uv.x * ${TILE.toFixed(1)} );`);
       if (V.rob || V.raz) sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvCeZ = - mvPosition.z;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uCeN, uCeP; uniform vec4 uCeA, uCeB, uCeC, uCeD; varying vec2 vCe;' + (V.rob ? '\nuniform sampler2D uCeM; uniform vec4 uCeE, uCeF;' : '') + (V.raz ? '\nuniform sampler2D uCeR; uniform vec4 uCeX;' : '') + (V.rob || V.raz ? '\nvarying float vCeZ;' : ''))
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uCeN, uCeP; uniform vec4 uCeA, uCeB, uCeC, uCeD; varying vec2 vCe;' + (V.rob ? '\nuniform sampler2D uCeM; uniform vec4 uCeE, uCeF;' : '') + (V.raz ? '\nuniform sampler2D uCeR; uniform vec4 uCeX, uCeY, uCeV;' : '') + (V.rob || V.raz ? '\nvarying float vCeZ;' : ''))
         .replace('#include <color_fragment>', '#include <color_fragment>' + frag);
     };
     m.customProgramCacheKey = () => key; m.userData.cesta = 'asfalt'; m.userData.ceU = U;
@@ -355,20 +428,20 @@ ${V.raz ? RAZPOKE : ''}${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n
   float ceWr = smoothstep( 0.4, 0.74, ceA ) * ( 0.4 + 0.6 * ceB ) + 0.3 * smoothstep( 0.55, 0.8, ceB );
   diffuseColor.rgb = mix( diffuseColor.rgb * mix( 1.0, 0.84 + 0.16 * ceB, ceM ), uCeU, ceM * min( 0.92, uCeL * ceWr ) );
 }`;
-  const PAINT_EDGE = `
-{${HEAD({ rob: true })}${EDGE}
+  const PAINT_EDGE = (V) => `
+{${HEAD(V)}${EDGE(V)}
   if ( ceE > 0.001 && ceEd < ceE ) discard;
 }`;
-  function paintMat(base, cfg, under, R) {
+  function paintMat(base, cfg, under, R, V) {
     const m = base.clone(), U = { uCeN: { value: noiseTex() }, uCeU: { value: new THREE.Vector3(under[0], under[1], under[2]) }, uCeL: { value: cfg.barva } };
-    const prev = base.onBeforeCompile, key = 'cestaBarva' + (R ? 'R' : '') + '|' + base.customProgramCacheKey();
+    const prev = base.onBeforeCompile, key = 'cestaBarva' + (R ? 'R' + (V.raz ? 'Z' : '') + (V.lite ? 'L' : '') : '') + '|' + base.customProgramCacheKey();
     if (R) for (const k of ['uCeP', 'uCeA', 'uCeE', 'uCeF']) U[k] = R[k];
     m.onBeforeCompile = (sh, r) => {
       prev.call(m, sh, r);
       Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vCeW;' + (R ? '\nattribute vec2 ceSO; varying vec2 vCe;' : '')).replace('#include <project_vertex>', '#include <project_vertex>\nvCeW = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;' + (R ? '\nvCe = ceSO;' : ''));
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uCeN; uniform vec3 uCeU; uniform float uCeL; varying vec2 vCeW;' + (R ? '\nuniform sampler2D uCeP; uniform vec4 uCeA, uCeE, uCeF; varying vec2 vCe;' : ''))
-        .replace('#include <color_fragment>', '#include <color_fragment>' + (R ? PAINT_EDGE : '') + PAINT_FRAG);
+        .replace('#include <color_fragment>', '#include <color_fragment>' + (R ? PAINT_EDGE(V) : '') + PAINT_FRAG);
     };
     m.customProgramCacheKey = () => key; m.userData.cesta = 'barva'; m.userData.ceU = U;
     return m;
@@ -378,7 +451,7 @@ ${V.raz ? RAZPOKE : ''}${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n
 
   /* ---- at the end of a world's build (World's finish): the track's road and paint take their worn materials ---- */
   function finish(o, tex, T) {
-    const cfg = T && T.def && nastavitve(T.def, !!T.open); o.cesta = null;
+    let cfg = T && T.def && nastavitve(T.def, !!T.open); if (cfg && !staro(T.def)) cfg = poStanju(cfg, stanje(T.def, !!T.open)); o.cesta = null;
     if (!cfg || !o || !o.root || !o.asphaltMat || !o.asphaltMat.isMeshLambertMaterial || !tex || !tex.asphalt || o.asphaltMat.map !== tex.asphalt) return;
     if (cfg.samo && Object.prototype.hasOwnProperty.call(o.asphaltMat, 'onBeforeCompile')) return;   // (a builder with a street's shader of its own)
     const N = T.N, ds = T.ds, open = T.open, HY = (i) => T.hy[i];
@@ -516,19 +589,28 @@ ${V.raz ? RAZPOKE : ''}${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n
       return L.length < 12 ? cfg.rob : L.sort((a, b) => a - b)[Math.floor(L.length * 0.04)] - 0.03; };
     let rob = cfg.rob > 0 && tex.makadam ? robData() : null;
     if (cfg.samo && rob) {
-      cfg.rob = Math.min(cfg.rob, prostor());
+      if (!cfg.lomi) cfg.rob = Math.min(cfg.rob, prostor());   // (lomi: a road so worn that its edge breaks off with the line, like the confirmed rows)
       if (rob.shoulders) cfg.prah = NEVT.map((c, k) => clamp(0.5 * c + 0.5 * GRUSC[k] * rob.bankina[k], 0, 1));   // (the dust off the shoulder's own gravel, half of it)
       if (!rob.shoulders || cfg.rob < 0.07) { rob = null; info.rob = 0; }
     }
     // the cracks: not on a road whose builder wants none (def.roadWear 0, o.wearBare most of the way: World's roadWear leaves it alone too)
     const golo = T.def.roadWear === 0 || (!!o.wearBare && [0.1, 0.3, 0.5, 0.7, 0.9].filter((f) => o.wearBare(f * T.len)).length > 2);
     const ozka = [0.1, 0.3, 0.5, 0.7, 0.9].map((f) => T.wAt(Math.floor(f * (N - 1)))).sort((a, b) => a - b)[2] < 2.5;   // (one lane: the wheels run either side of the road's middle)
-    const V = { paint: road.some(m => !!m.geometry.attributes.paint), rob, raz: staro(T.def) ? null : { k: golo ? 0 : cfg.kRaz, pas: cfg.samo && ozka ? 1 : 0, stik: golo || ozka ? 0 : 0.3 } };
-    const P = profil(T, cfg, seed, V.rob), rm = roadMat(o.asphaltMat, T, cfg, P, V); if (o.ownTex) o.ownTex.push(P.tex);
-    const R = V.rob && !cfg.samo;   // (the paint breaks off with the edge: only where the edge goes deeper than the line)
+    const live = !staro(T.def), sir = [0.1, 0.3, 0.5, 0.7, 0.9].map((f) => 2 * T.wAt(Math.floor(f * (N - 1)))).sort((a, b) => a - b)[2];   // (sir: the road's usual width; the atlas's tile across it: one, or two on a wide circuit)
+    const V = { paint: road.some(m => !!m.geometry.attributes.paint), rob, lite: live && !!(World.api && World.api.LOD && World.api.LOD.tier === 0),
+      raz: live ? { k: golo ? 0 : cfg.kRaz, pas: cfg.samo && ozka ? 1 : 0, stik: golo || ozka || !cfg.kRaz ? 0 : 0.32, zap: golo || !cfg.kRaz ? 0 : cfg.vrsta === 'dirka' ? 0.4 * cfg.kRaz : 0.1 + 0.42 * cfg.kRaz, pol: ozka ? 0 : sir > 9 ? sir / 2 : sir } : null };
+    /* where the rain stays, sample by sample: from the surface as built (a banked bend's or a crowned road's lower side) and the road's fall
+       along; where the model is flat across, a road's usual shape: straight on a crown (both edges low), in a bend its inside low (a guess,
+       »domneva«). On a slope the water runs off: less of it from 2 % on, a third from 7 %; in a dip of the road (its height against 24 m
+       either way) it gathers */
+    const prostorVode = (i) => { const w = T.wAt(i), a = roadY(i, -0.9 * w), b = roadY(i, 0.9 * w), m = Math.max(1, Math.round(24 / ds)), j = (q) => (open ? clamp(q, 0, N - 1) : (q + N) % N), c = (b - a) / (1.8 * w), kr = T.k ? clamp(T.k[i] * 45, -1, 1) : 0;   // (c > 0: the left side is the lower)
+      const n = clamp(c * 22 + (Math.abs(c) < 0.008 ? -kr : 0), -1, 1), g = Math.abs(T.hy[j(i + m)] - T.hy[j(i - m)]) / (2 * m * ds), stoji = 1 - 0.68 * sstep(0.02, 0.07, g), kot = sstep(0.12, 0.7, (T.hy[j(i + m)] + T.hy[j(i - m)]) / 2 - T.hy[i]);
+      return [clamp((0.62 + 0.38 * n) * stoji + 0.4 * kot, 0, 1), clamp((0.62 - 0.38 * n) * stoji + 0.4 * kot, 0, 1), clamp((1 - 0.55 * sstep(0.02, 0.06, Math.abs(c))) * stoji + 0.4 * kot, 0, 1)]; };
+    const P = profil(T, cfg, seed, V.rob, live ? prostorVode : null), rm = roadMat(o.asphaltMat, T, cfg, P, V); if (o.ownTex) o.ownTex.push(P.tex);
+    const R = V.rob && (!cfg.samo || cfg.lomi);   // (the paint breaks off with the edge: only where the edge goes deeper than the line)
     for (const m of road) { m.material = rm; info.asfalt++; }
     for (const m of lines) {
-      const mt = m.material; let c = pm.get(mt); if (!c) pm.set(mt, c = paintMat(mt, cfg, under, R ? rm.userData.ceU : null));
+      const mt = m.material; let c = pm.get(mt); if (!c) pm.set(mt, c = paintMat(mt, cfg, under, R ? rm.userData.ceU : null, V));
       if (R) soAttr(m.geometry);
       m.material = c; info.barva++;
     }
