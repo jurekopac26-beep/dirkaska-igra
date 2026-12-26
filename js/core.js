@@ -1371,14 +1371,14 @@ const Core = (function () {
     // trunks of trees, lamp posts, the legs of an arch. Only within a car's reach, none on the asphalt or less than 0.5 m from it. The trees stand
     // in other places on every level of detail, so st names the drawn world: the tier (0 to 2) and an r with the thinner forest ('2', '1r' ...);
     // the game says it where it builds the world, everything else gets the full one. ovr: a Map of 8 m squares (x, z) with the things a car whose
-    // middle is in that square could touch; null with no entry, or with one measured on another count of samples. Realistična only (wallCollide)
+    // middle is in that square could touch (t: a tree, not a post); null with no entry, or with one measured on another count of samples. Realistična only (wallCollide)
     ovire(st) {
       this.ovr = null;
       const D = typeof OVIRE_DATA !== 'undefined' && OVIRE_DATA.proge, e = D && Object.prototype.hasOwnProperty.call(D, this.def.id) ? D[this.def.id] : null;
       if (!e || e.n !== this.N) return;
-      const L = (e.o || []).concat(e.d && e.d[st] || []); if (!L.length) return;
+      const o = e.o || [], L = o.concat(e.d && e.d[st] || []); if (!L.length) return;
       const M = this.ovr = new Map();
-      for (const [a, b, r] of L) { const R = { x: a / 100, z: b / 100, r: r / 100 }, q = 6 + R.r;
+      for (let n = 0; n < L.length; n++) { const [a, b, r] = L[n], R = { x: a / 100, z: b / 100, r: r / 100, t: n >= o.length }, q = 6 + R.r;
         for (let i = Math.floor((R.x - q) / 8); i <= Math.floor((R.x + q) / 8); i++) for (let j = Math.floor((R.z - q) / 8); j <= Math.floor((R.z + q) / 8); j++) { const k = i * 65536 + j, m = M.get(k); if (m) m.push(R); else M.set(k, [R]); } }
     }
 

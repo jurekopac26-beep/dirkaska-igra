@@ -236,6 +236,16 @@
     { "naprej": 31, "desno": -4.9, "kot": 62, "kmh": 0 },
     { "naprej": 34, "desno": 4.9, "kot": -70, "kmh": 0 }
    ]
+  },
+  "drevo60": {
+   "naslov": "Drevo ob cesti, 60 km/h", "opis": "topol 5 m od asfalta, naravnost v deblo", "proga": "killar", "cakaj": 3,
+   "m": 3561, "casi": [0, 0.05, 0.5, 2], "dotik_ob": 2.25,
+   "igralec": { "desno": 0, "kot": 20, "kmh": 60 }
+  },
+  "drevo100": {
+   "naslov": "Drevo ob cesti, 100 km/h", "opis": "topol 5 m od asfalta, naravnost v deblo", "proga": "killar", "cakaj": 3,
+   "m": 3561, "casi": [0, 0.05, 0.5, 2], "dotik_ob": 1.342,
+   "igralec": { "desno": 0, "kot": 20, "kmh": 100 }
   }
  }
 }

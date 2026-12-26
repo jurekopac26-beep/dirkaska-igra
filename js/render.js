@@ -6157,13 +6157,13 @@ const Render = (function () {
       const nx = q.nx, nz = q.nz, fn = fx * nx + fz * nz, ln = lx * nx + lz * nz, L = M.len * 0.5, H = M.wid * 0.5, e = L * Math.abs(fn) + H * Math.abs(ln);
       const gR = q.br - (q.d + e), gL = q.bl - (-q.d + e), side = gR < gL ? 1 : -1, gap = Math.min(gR, gL);
       if ((gap < 0.12 && !hillOn(T, q, side)) || (c.fxWall > 0 && c.fxWall <= 2.5)) {   // (a hill behind the line: no rail there to rub, hillOn)
-        const sx = Math.sign(fn * side) * L, sz = Math.sign(ln * side) * H, px = X + fx * sx + lx * sz + nx * side * Math.max(0, gap), pz = Z + fz * sx + lz * sz + nz * side * Math.max(0, gap);
+        const ov = c.fxWall > 0 && ovHit(c), sx = Math.sign(fn * side) * L, sz = Math.sign(ln * side) * H, px = ov ? c.wallX : X + fx * sx + lx * sz + nx * side * Math.max(0, gap), pz = ov ? c.wallZ : Z + fz * sx + lz * sz + nz * side * Math.max(0, gap);   // (ov: a light knock at a tree or a post, there and not on the barrier's line behind it)
         const nw = XC.dust && v.xOn, mt = nw ? barMat(c) : 1, sm = sparkP.mute, gm = glows.mute;
         if (nw && gap < 0.15 && T && !(q.k >= 0)) {   // (the scrape lies on the barrier's own line beside that corner, at the road's height there: the gap beside the car's middle is another one where the barrier closes in or leads away)
           const N = T.N, B = side > 0 ? T.br : T.bl, u = q.a + q.t + ((px - X) * nz - (pz - Z) * nx) / T.ds, fl = Math.floor(u), t = u - fl, j = ((fl % N) + N) % N, k = (j + 1) % N, oj = side * (B[j] - 0.025), ok = side * (B[k] - 0.025);
           rubWall(v, c, f, (T.px[j] + T.nx[j] * oj) * (1 - t) + (T.px[k] + T.nx[k] * ok) * t, (T.pz[j] + T.nz[j] * oj) * (1 - t) + (T.pz[k] + T.nz[k] * ok) * t, T.hy ? T.hy[j] * (1 - t) + T.hy[k] * t : gy, mt, live);
         }
-        if (mt > 1) sparkP.mute = glows.mute = true;   // (Razbijanje · nov način: tyres, bales and timber give no spark; the numbers drawn all the same)
+        if ((nw && ov ? hitMat(c) : mt) > 1) sparkP.mute = glows.mute = true;   // (Razbijanje · nov način: tyres, bales and timber give no spark, nor does a tree; the numbers drawn all the same)
         f.sc += (c.fxWall > 0 ? 8 : 0) + clamp(spd / 18, 0.3, 1.6) * 110 * dt;
         while (f.sc >= 1) { f.sc -= 1; sparkP.emit(px, gy + 0.35 + R() * 0.3, pz, c.vx * 0.55 + (R() - 0.5) * 3 - nx * side * R() * 2, 1 + R() * 3, c.vz * 0.55 + (R() - 0.5) * 3 - nz * side * R() * 2, 0.2 + R() * 0.3, 0.85, 0.2, 1, 0.72 + R() * 0.2, 0.3, 1, 11, 1.2, gy); }
         glows.add(px, gy + 0.5, pz, 1.4, 1, 0.7, 0.3, 0.3 + 0.3 * night); sparkP.mute = sm; glows.mute = gm;
@@ -11719,7 +11719,7 @@ const Render = (function () {
       particles.cap = Infinity;
     }
     // sparks
-    const kn = XC.dust && v.xOn && Core.TX.cv === 6, hm = kn ? barMat(c) : 1, sm = sparkP.mute;   // (kn: Razbijanje · nov način with the knocks Realistična: by what was hit, KNOCK; no bright flash: the user's)
+    const kn = XC.dust && v.xOn && Core.TX.cv === 6, hm = kn ? hitMat(c) : 1, sm = sparkP.mute;   // (kn: Razbijanje · nov način with the knocks Realistična: by what was hit, KNOCK; no bright flash: the user's)
     if (c.fxWall > 2.5) { if (hm > 1) sparkP.mute = true; sparks(c.wallX, c.wallZ, c.fxWall, yb, !kn); sparkP.mute = sm; }   // (off tyres, bales and timber no sparks: their random numbers drawn all the same)
     if (c.fxCar > 3 && !c.fxQ) { sparks(c.contactX, c.contactZ, c.fxCar * 0.7, yb, !kn && (c.fxCar > 7 || Core.TX.cv === 5)); }   // (c.fxQ: Trki med avti: Iskre izklop, a knock between cars without sparks or dust; the bright flash only in a hard knock, over 7 m/s: the user's, a touch does not light up; Stara, the old knock: as before, at every knock)
     if (kn) { if (c.fxWall > 3 || (c.fxCar > 3 && !c.fxQ)) knockFx(v, c, hm); }
@@ -11732,7 +11732,7 @@ const Render = (function () {
     // one draw call, the renderer's own random numbers; rain: a thinner, darker cloud)
     if (XC.dust && Core.TX.cv === 6 && c.fxWall > 8 && !(c.fxCar > c.fxWall && !c.fxQ) && world && world.barKind && curTrack && !curTrack.free && !curTrack.def.test && !curTrack.def.pending && c.q && c.q.i >= 0 && !(c.q.k >= 0)) {
       const T = curTrack, qi = c.q.i, sd = c.q.d > 0 ? 1 : -1;
-      if (world.barKind(qi, sd) === 1) { const k = clamp((c.fxWall - 8) / 22, 0, 1), px = c.wallX, pz = c.wallZ, gy = c.roadY || 0, bx = -sd * T.nx[qi], bz = -sd * T.nz[qi], wet = wetW > 0.1;
+      if (world.barKind(qi, sd) === 1 && !ovHit(c)) { const k = clamp((c.fxWall - 8) / 22, 0, 1), px = c.wallX, pz = c.wallZ, gy = c.roadY || 0, bx = -sd * T.nx[qi], bz = -sd * T.nz[qi], wet = wetW > 0.1;
         for (let i = 0, n = (wet ? 5 : 10) + (wet ? 8 : 18) * k; i < n; i++) { const a = rRnd() * Math.PI * 2, sp = 0.6 + rRnd() * 2.4, bk = (1.5 + rRnd() * 4) * (0.5 + k), sh = (wet ? 0.62 : 0.84) + rRnd() * 0.16;
           particles.emit(px + Math.cos(a) * 0.35, gy + 0.15 + rRnd() * 0.75, pz + Math.sin(a) * 0.35, Math.cos(a) * sp + bx * bk + c.vx * 0.15, 0.3 + rRnd() * 1.5, Math.sin(a) * sp + bz * bk + c.vz * 0.15, 1.4 + rRnd() * 1.4, 0.4, (2.3 + rRnd() * 2.1) * (0.7 + 0.5 * k), 0.8 * sh, 0.78 * sh, 0.74 * sh, wet ? 0.4 : 0.62, 0.3, 2.1, gy); }
         for (let i = 0, n = 14 + 36 * k; i < n; i++) { const a = rRnd() * Math.PI * 2, sp = (1 + rRnd() * 5) * (0.5 + 0.6 * k), bk = (2 + rRnd() * 7) * (0.5 + 0.6 * k), sh = 0.6 + rRnd() * 0.22, sz = 0.12 + rRnd() * 0.16;
@@ -11776,14 +11776,22 @@ const Render = (function () {
     const sd = q.d > 0 ? 1 : -1, o = sd > 0 ? T.ogr : T.ogl, b = world && world.barKind ? world.barKind(q.i, sd) : o ? o[q.a] : 1;
     return b < 0 ? -1 : o ? T.snov(q, sd) : b;
   }
+  // the tree or the post beside the road (Track.ovr) that car c's last knock was at, null at a barrier. hitMat: what the knock was into: a trunk
+  // is timber, a thin post steel, a thick one concrete, else what the barrier there is made of
+  function ovHit(c) {
+    const M = curTrack && Core.TX.cv === 6 && curTrack.ovr, L = M && c.wallX != null && M.get(Math.floor(c.wallX / 8) * 65536 + Math.floor(c.wallZ / 8));
+    if (L) for (const R of L) if (Math.hypot(c.wallX - R.x, c.wallZ - R.z) < R.r + 0.35) return R;
+    return null;
+  }
+  function hitMat(c) { const R = c.fxWall > 0 && ovHit(c); return R ? R.t ? 4 : R.r < 0.2 ? 0 : 1 : barMat(c); }
   // a knock's dust and bits by what was hit (Razbijanje · nov način, Realistična), how many by how fast it was (m/s into it), not by the
   // car's damage. dust: r, g, b, alpha, size; bit: r, g, b of the barrier's own crumbs, own: the share of the bits that are the car's paint
   // (car to car: all of them, and each of the two throws its own colour), g their weight, n how many, t how long they fly; lay: what stays
-  // lying on the road (xShards, no draw call more): from v m/s on, n + k a m/s, max at most, col, lg long thin ones (torn strips, splinters)
+  // lying on the road (xShards, no draw call more): from v m/s on, n + k a m/s, max at most (steel and concrete the same), col, lg long thin ones (torn strips, splinters)
   const KNOCK = {
     '-1': { dust: [0.74, 0.7, 0.64, 0.36, 0.9], bit: [0.5, 0.48, 0.44], own: 0.7, g: 10, n: 0.8, t: 1 },
-    0: { dust: [0.6, 0.57, 0.52, 0.3, 0.75], bit: [0.72, 0.72, 0.7], own: 0.7, g: 10, n: 1, t: 1, lay: { v: 10, n: 2, k: 0.25, max: 6, lg: 1.5, col: new THREE.Color(0x9a9c9e) } },
-    1: { dust: [0.83, 0.81, 0.76, 0.46, 1.1], bit: [0.68, 0.67, 0.63], own: 0.3, g: 12, n: 1.1, t: 1, lay: { v: 8, n: 2, k: 0.35, max: 9, col: new THREE.Color(0xb4b0a6) } },
+    0: { dust: [0.6, 0.57, 0.52, 0.3, 0.75], bit: [0.72, 0.72, 0.7], own: 0.7, g: 10, n: 1, t: 1, lay: { v: 9, n: 2, k: 0.3, max: 8, lg: 1.5, col: new THREE.Color(0x9a9c9e) } },
+    1: { dust: [0.83, 0.81, 0.76, 0.46, 1.1], bit: [0.68, 0.67, 0.63], own: 0.3, g: 12, n: 1.1, t: 1, lay: { v: 9, n: 2, k: 0.3, max: 8, col: new THREE.Color(0xb4b0a6) } },
     2: { dust: [0.46, 0.45, 0.43, 0.38, 0.9], bit: [0.5, 0.49, 0.47], own: 0.5, g: 9, n: 0.5, t: 1 },
     3: { dust: [0.84, 0.75, 0.52, 0.36, 1.05], bit: [0.88, 0.76, 0.42], own: 0, g: 2.6, n: 2.2, t: 2.2, lay: { v: 5, n: 5, k: 0.5, max: 16, lg: 1.4, col: new THREE.Color(0xd8bc6a) } },
     4: { dust: [0.6, 0.5, 0.39, 0.32, 0.8], bit: [0.64, 0.48, 0.3], own: 0.2, g: 10, n: 1.4, t: 1.1, lay: { v: 6, n: 3, k: 0.4, max: 10, lg: 1.6, col: new THREE.Color(0x9b7a50) } },
@@ -11792,8 +11800,8 @@ const Render = (function () {
   function knockFx(v, c, mt) {
     const car = c.fxCar > c.fxWall && !c.fxQ, px = car ? c.contactX : c.wallX, pz = car ? c.contactZ : c.wallZ, w = car ? c.fxCar : c.fxWall, K = KNOCK[car ? 5 : mt] || KNOCK[1], gy = c.roadY || 0; if (px == null) return;
     const D = K.dust, B = K.bit, P = v.pc || (v.pc = colArr(c.color || 0x888888)), wet = wetW > 0.1, nd = Math.min(15, 2 + w * 0.85) * (wet ? 0.45 : 1), nb = Math.min(38, (2 + w * 1.15) * K.n), sp0 = 3.5 + Math.min(8, w * 0.4);
-    // away from what was hit: off a barrier towards the road, off another car towards this one
-    let ox = 0, oz = 0; if (!car && c.q && c.q.i >= 0 && !(c.q.k >= 0) && curTrack && !curTrack.free) { const sd = c.q.d > 0 ? -1 : 1; ox = sd * curTrack.nx[c.q.i]; oz = sd * curTrack.nz[c.q.i]; } else { ox = c.x - px; oz = c.z - pz; const l = Math.hypot(ox, oz) || 1; ox /= l; oz /= l; }
+    // away from what was hit: off a barrier towards the road, off another car, a tree or a post towards this one
+    let ox = 0, oz = 0; if (!car && !ovHit(c) && c.q && c.q.i >= 0 && !(c.q.k >= 0) && curTrack && !curTrack.free) { const sd = c.q.d > 0 ? -1 : 1; ox = sd * curTrack.nx[c.q.i]; oz = sd * curTrack.nz[c.q.i]; } else { ox = c.x - px; oz = c.z - pz; const l = Math.hypot(ox, oz) || 1; ox /= l; oz /= l; }
     for (let k = 0; k < nd; k++) { const a = rRnd() * Math.PI * 2, sp = 0.6 + rRnd() * (1.4 + w * 0.12), sh = 0.92 + rRnd() * 0.12;
       particles.emit(px + Math.cos(a) * 0.4, gy + 0.25 + rRnd() * 0.5, pz + Math.sin(a) * 0.4, Math.cos(a) * sp + ox * w * 0.08 + c.vx * 0.2, 0.3 + rRnd(), Math.sin(a) * sp + oz * w * 0.08 + c.vz * 0.2, 0.7 + rRnd() * 0.7, 0.7 * D[4], (2.4 + rRnd() * 2) * D[4], D[0] * sh, D[1] * sh, D[2] * sh, D[3] * (wet ? 0.7 : 1), -0.05, 2, gy); }
     for (let k = 0; k < nb; k++) { const C = !B || rRnd() < K.own ? P : B, sz = 0.09 + rRnd() * 0.09, sh = 0.88 + rRnd() * 0.18;

@@ -1,5 +1,5 @@
 // What a knock throws up and leaves behind, by what was hit and how fast (js/render.js: barMat, KNOCK, knockFx, rubWall, Skids.wall, sparks):
-// the functions themselves, taken out of render.js, on stand-in pools. Steel, concrete, tyres, bales, timber and another car each give their own
+// the functions themselves, taken out of render.js, on stand-in pools. Steel, concrete, tyres, bales, timber (a tree too) and another car each give their own
 // dust and bits, more the faster the knock; off tyres, bales and timber no spark flies and nothing metal is left; bales leave straw, concrete
 // its crumbs, steel thin strips on the road; car to car each throws its own paint; a rub leaves one unbroken scrape as long as the slide on the
 // barrier's face, in the skid marks' own buffer and never in a time trial's log. No new Math.random, nothing written into the race's car.
@@ -20,7 +20,7 @@ const colArr = (h) => [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255
 const pool = (L) => ({ mute: false, emit(...a) { if (!this.mute) L.push(a); } }), particles = pool(dust), sparkP = pool(fire), xShards = (n, x, y, z, out, vx, vz, col, sl, lg) => laid.push({ n, x, z, out: out.slice(), col, lg });
 ${skidsSrc}
 const skids = new Skids(400); ${code}
-return { barMat, KNOCK, knockFx, rubWall, sparks, skids, dust, fire, laid, sparkP, wet: (w) => { wetW = w; }, world: (w) => { world = w; }, tod: (k) => { todK = k; } };`);
+return { barMat, hitMat, KNOCK, knockFx, rubWall, sparks, skids, dust, fire, laid, sparkP, wet: (w) => { wetW = w; }, world: (w) => { world = w; }, tod: (k) => { todK = k; } };`);
 const R = mk(Core, THREE, M, T, 100);
 const car = (o) => Object.assign({ color: 0xc02030, x: 0, z: 3, vx: 20, vz: 0, speed: 20, roadY: 0, fxWall: 0, fxCar: 0, fxQ: 0, wallX: 1, wallZ: 5, contactX: 1, contactZ: 4, q: { a: 0, i: 0, k: -1, d: 4, t: 0 } }, o);
 const knock = (mt, w, o) => { R.dust.length = R.laid.length = 0; const c = Object.freeze(car(Object.assign({ fxWall: mt === 5 ? 0 : w, fxCar: mt === 5 ? w : 0 }, o))); R.knockFx({}, c, mt); return { dust: R.dust.slice(), laid: R.laid.slice() }; };
@@ -35,6 +35,14 @@ const IME = ['steel', 'concrete', 'tyres', 'bales', 'timber', 'car'];
   ok('nothing on the line -1, without data the world\'s answer, else concrete', n === -1 && w === 0 && R.barMat(c) === 1 && R.barMat(car({ q: { a: 0, i: 0, k: 2, d: 4 } })) === 1);
   T.ogr = [0]; T.ogl = [0];
 }
+// 1b. a tree or a post in front of the barrier (Track.ovr): what it is made of itself, and what flies off it flies towards the car
+{
+  const cv = Core.TX.cv, at = (r, t, o) => { T.ovr = new Map([[0, [{ x: 1, z: 5 + r, r, t }]]]); return R.hitMat(car(Object.assign({ fxWall: 10 }, o))); };
+  Core.TX.cv = 6; const a = [at(0.3, true), at(0.06, false), at(0.39, false), at(0.3, true, { wallX: 3 }), at(0.3, true, { fxWall: 0 })], own = (at(0.3, true), knock(4, 20, { x: 4, z: 5 }).laid[0].out);
+  T.ovr = null; const off = knock(4, 20, { x: 4, z: 5 }).laid[0].out; Core.TX.cv = 5; const old = at(0.3, true); Core.TX.cv = cv; T.ovr = null;
+  ok('a trunk is timber, a thin post steel, a thick one concrete; beside it, without a knock and in the older crashes the barrier\'s own', a.join() === '4,0,1,0,0' && old === 0, `${a} ${old}`);
+  ok('off a trunk the splinters fly towards the car, off a barrier towards the road', own[0] > 0.99 && Math.abs(own[1]) < 0.01 && off[1] === -1, `${own} ${off}`);
+}
 // 2. every material its own dust and bits, more the faster the knock
 {
   const F = IME.map((n, k) => knock(k, 14)), S = IME.map((n, k) => knock(k, 5));
@@ -48,6 +56,7 @@ const IME = ['steel', 'concrete', 'tyres', 'bales', 'timber', 'car'];
 {
   const L = IME.map((n, k) => knock(k, 20).laid[0]), none = IME.map((n, k) => knock(k, 4).laid.length);
   ok('concrete its lumps, steel strips, bales straw, timber splinters; tyres and another car nothing of their own', L[0] && L[0].lg > 1 && L[1] && !L[1].lg && !L[2] && L[3] && L[4] && L[4].lg > 1 && !L[5], L.map((x, k) => `${IME[k]} ${x ? x.n : 0}`).join(', '));
+  ok('steel and concrete leave as many pieces at every speed', [9, 12, 16, 20, 30, 50].every(w => knock(0, w).laid[0].n === knock(1, w).laid[0].n));
   ok('a slow knock leaves nothing on the road', none.every(x => !x)); ok('on the road\'s side of the barrier', L[1].out[1] < -0.9 && L[1].z < 5);
   T.def.test = true; const f = IME.some((n, k) => knock(k, 20).laid.length); T.def.test = false; ok('nothing laid on a frozen track', !f);
 }
