@@ -209,7 +209,8 @@
         if (K.lo) { const xz = new Float32Array(m.count * 2); let cx = 0, cz = 0, rr = 0, sy = 0;
           for (let k = 0; k < m.count; k++) { cx += xz[k * 2] = a[k * 16 + 12] + e[12]; cz += xz[k * 2 + 1] = a[k * 16 + 14] + e[14]; sy = Math.max(sy, a[k * 16 + 5]); }
           cx /= m.count; cz /= m.count; for (let k = 0; k < m.count; k++) rr = Math.max(rr, Math.hypot(xz[k * 2] - cx, xz[k * 2 + 1] - cz));
-          L.push({ m, full: g, lo: twin(K.lo, g), xz, cx, cz, rr, d: K.top * sy < 3 ? LITE.dLow : LITE.d }); }
+          L.push({ m, full: g, lo: twin(K.lo, g), xz, cx, cz, rr, d: K.top * sy < 3 ? LITE.dLow : LITE.d });
+          const c = L[L.length - 1]; m.addEventListener('dispose', () => { c.full.dispose(); c.lo.dispose(); }); }   // (a change of track frees only the shape the mesh wears at that moment)
         if (K.sh && m.castShadow) { const s = new THREE.InstancedMesh(twin(K.sh, g), shMat, m.count); s.instanceMatrix = m.instanceMatrix; s.position.copy(m.position); s.updateMatrix(); s.matrixAutoUpdate = false; s.castShadow = true; s.receiveShadow = false; s.visible = false; m.castShadow = false; root.add(s); SH.push([s, m]); }
       }
       root.add(hold); out.llogara.lite = [L.length, SH.length];
