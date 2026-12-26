@@ -90,8 +90,8 @@
     if ((x - T.px[e]) * T.tx[e] + (z - T.pz[e]) * T.tz[e] > 0 && Math.hypot(x - T.px[e], z - T.pz[e]) < 90) return true; return clearOf(x, z, m); }
 
   /* a cliff on the smooth terrain (GLO-30 spreads its drop over a slope; the ground is not dug): along the OSM line the rock runs level from the
-     line out to its low side and breaks off there down to the ground, so its height is the terrain's own fall over that reach (1.2 m or more, else
-     no rock there; at most 7 m). In two beds, the lower one standing out, its edge uneven; its random numbers its own (the rest of the scenery stays) */
+     line out to its low side and breaks off there down to the ground, so its height is the terrain's own fall over that reach (0.9 m or more, else
+     no rock there). In three beds, each lower one standing out, its edge uneven; its random numbers its own (the rest of the scenery stays) */
   const RIMS = [];   // (its sections in pairs, drawn by rims() in the skin's mesh: the same rock, texture and light as the slope round it)
   function cliffs(ctx, placed) {
     const A = World.api, gH = A.vrGround, R = A.rng(4171); let n = 0;
@@ -754,7 +754,7 @@
       const m = new THREE.Mesh(g, mat); m.name = sh ? 'kamni' : 'skala'; m.receiveShadow = true; m.castShadow = sh; m.matrixAutoUpdate = false; m.userData.noAO = true; m.userData.lj = true; ctx.root.add(m); nv += c.p.length / 3; nm++; }
     return { verts: nv, meshes: nm };
   }
-  /* The rim's rock along the two OSM cliffs (cliffs() below has laid out its sections): its top, its broken edge and its beds in the skin's mesh */
+  /* The rim's rock along the two OSM cliffs (cliffs() above has laid out its sections): its top, its broken edge and its beds in the skin's mesh */
   function rims(SK) {
     const { chunk, vert } = SK;
     const tri = (a, b, c, ca, cb, cc, inn, st) => {
@@ -791,7 +791,7 @@
       o.material = mat; n++; });
     return n;
   }
-  /* Own plants: one texture drawn here (blades, twigs, leaves, fronds), one mesh per 130 m. Sources name the kinds of the Aures' southern slope (esparto grass, white wormwood, Phoenician juniper) and of its oases (oleander, tamarisk, fruit trees), not their places at Ghoufi: number and places are an assumption. */
+  /* Own plants: one texture drawn here (blades, twigs, leaves, fronds), one mesh per 130 m. Sources name the kinds of the Aures' southern slope (esparto grass, white wormwood, Phoenician juniper) and of its oases (oleander, tamarisk, fruit trees), not their places at Ghoufi: number and places are an assumption (on the canyon's floor their density follows the satellite: GREEN). */
   let FT = null; const FW = 512;
   const FL = { alfa: [0, 0, 128, 128], alfa2: [128, 0, 128, 128], armoise: [256, 0, 128, 128], sec: [384, 0, 128, 128], laurier: [0, 128, 128, 128], tamaris: [128, 128, 128, 128], fruit: [256, 128, 128, 128], genevrier: [384, 128, 128, 128], palme: [0, 256, 512, 96], seche: [0, 352, 512, 64], tronc: [0, 416, 256, 96] };
   function floraTex() {
