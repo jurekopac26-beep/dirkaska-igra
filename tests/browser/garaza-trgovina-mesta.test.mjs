@@ -43,11 +43,16 @@ try {
     const c = S.cars[id]; __garage.closeMenu(); return { link: true, id, m, paid: m0 - S.money, price: __garage.price('matice', 0, 0), part: c.parts && c.parts.matice }; });
   T.check('the wheel nuts by the rims\' menu\'s link: bought, paid for and on the car', C.link && C.m === 'matice' && C.paid === C.price && C.price > 0 && !!C.part, JSON.stringify(C));
 
+  // (a link is clicked once its menu stands: while it still comes in it takes no tap (css/garage.css .g-menu without .on), and Playwright's
+  // next try scrolls what is around it, #g-app too (the » button's picture reaches over its edge): every menu after it stood 9 px to the left)
+  const stands = () => page.waitForFunction(() => { const M = document.querySelector('#g-menu'); return M.classList.contains('on') && getComputedStyle(M).pointerEvents === 'auto' && !M.getAnimations().length; }, null, { timeout: 30000 });
+
   // 3. the KOLIBRI (all the places): each link opens the element's menu, whole on the phone
   await page.evaluate(() => { __garage.pickCar('kolibri'); __garage.advance(3); __garage.closeMenu(); });
   const B = [];
   for (const [h, e] of await page.evaluate(() => Object.keys(GarageShop.EL).flatMap(h => __garage.relOf(h).map(e => [h, e])))) {
     await page.evaluate((h) => { __garage.closeMenu(); __garage.openMenu({ el: h, key: null, car: true }); }, h);
+    await stands();
     const b = page.locator(`#g-menu button[data-mact="el:${e}"]`);
     if (!await b.count()) { B.push({ e, link: false }); continue; }
     await b.click();
@@ -68,6 +73,7 @@ try {
   for (const id in LINK) {
     await page.evaluate((id) => { __garage.closeMenu(); __garage.pickCar(id); __garage.advance(3); __garage.closeMenu(); }, id);
     for (const e of LINK[id].split(' ')) { await page.evaluate(() => { __garage.closeMenu(); __garage.openMenu({ el: 'gume', key: null, car: true }); });
+      await stands();
       const b = page.locator(`#g-menu button[data-mact="el:${e}"]`), n = await b.count();
       const inside = n === 1 && await b.evaluate(q => [...q.parentNode.children].every(x => { const r = x.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 0.5 && r.top >= 0; }));
       if (n === 1) await b.click();
