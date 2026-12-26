@@ -164,11 +164,11 @@
       }
       for (let r = 0; r + 1 < rows.length; r++) { const a = rows[r], b = rows[r + 1]; if (!a || !b) continue;
         for (let k = 0; k + 1 < W.length; k++) { if (a.a[k] + a.a[k + 1] + b.a[k] + b.a[k + 1] < 0.02) continue; const q = [a.V[k], a.V[k + 1], b.V[k + 1], b.V[k]]; if (sd < 0) I.push(q[0], q[2], q[1], q[0], q[3], q[2]); else I.push(q[0], q[1], q[2], q[0], q[2], q[3]); n++; } }
-      // the wheels' tracks: in from the road, round and out again, paler where the dust is packed
+      // the wheels' tracks: in from the road, round and out again, a little paler where the dust is packed, broken up by the shader's grain
       const R = rows.filter(Boolean); if (R.length < 8) continue;
       for (const [f0, f1, dq] of [[0.06, 0.94, 3.2], [0.2, 0.86, 6.6]]) for (const w of [-0.78, 0.78]) { let L = null;
         for (let r = Math.round(f0 * (R.length - 1)), r1 = Math.round(f1 * (R.length - 1)), ra = r; r <= r1; r++) { const t = (r - ra) / (r1 - ra), q = -0.2 + dq * Math.pow(Math.sin(Math.PI * t), 0.7) + w, i = R[r].i;
-          const V = [-0.34, 0, 0.34].map((d) => { const [x, z] = at(i, q + d), a = padAt(x, z), e = PADE, G = ctx.gColAt(x, z); return put(x, hgt(i, x, z, q + d, e) + 0.02, z, G.map((g, j) => (g * 0.35 + PAVE[j] * 0.65) * 1.18), d ? 0 : 0.72 * a * ss(-0.5, 0.8, q)); });
+          const V = [-0.42, 0, 0.42].map((d) => { const [x, z] = at(i, q + d), a = padAt(x, z), e = PADE, G = ctx.gColAt(x, z); return put(x, hgt(i, x, z, q + d, e) + 0.02, z, G.map((g, j) => (g * 0.4 + PAVE[j] * 0.6) * 1.13), d ? 0 : 0.58 * a * ss(-0.5, 0.8, q)); });
           if (L) for (let k = 0; k < 2; k++) { const s = [L[k], L[k + 1], V[k + 1], V[k]]; if (sd < 0) I.push(s[0], s[2], s[1], s[0], s[3], s[2]); else I.push(s[0], s[1], s[2], s[0], s[2], s[3]); }
           L = V; } }
     }
