@@ -1,7 +1,7 @@
 // Kanaba: an open road over the Kanaba gap in the Kigezi highlands (Uganda) with four ways to drive it on one card, as Limalimo (def.modes: the
 // race, the time trial, the duel in the traffic and the run from the police). The road: the real line of the Kisoro road over the gap at full
 // scale and about 5 km: from ~2313 m along the ridge, through a dip, up to the gap (~2343 m, the highest point) and down the bends of the western
-// slope to ~2195 m; one hairpin (a left, ~175 degrees). They drive on the left (def.leftHand). The drop beside the road has a guardrail and the
+// slope to ~2174 m; one hairpin (a left, ~175 degrees). They drive on the left (def.leftHand). The drop beside the road has a guardrail and the
 // track's wall behind it: no car falls over the edge (falling is Killar's alone). Its data as tools/proga/proga.py wrote it and the shared world
 // of the passes (js/world-prelaz.js) reads it: the terrain's rows, the land cover's run-length code, the satellite colours, the far view's grid;
 // no lake, no cable car. The open road's traffic is its own mix (def.traffic): minibuses and motorbikes most, lorries, few private cars. A whole
@@ -23,7 +23,7 @@ const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 9 m wide, on the left, named "Kraj, Država"',
   def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 4.5 && def.leftHand && def.name === 'Kanaba, Uganda' && def.en.name === 'Kanaba, Uganda',
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt.join('-')} m, modes ${(def.modes || []).join(',')}`);
-check('track: from ~2313 m over the gap down to ~2195 m, 4.9-5.1 km', Math.abs(def.alt[0] - 2313) < 10 && Math.abs(def.alt[1] - 2195) < 10 && T.raceLen > 4900 && T.raceLen <= 5100 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1,
+check('track: from ~2313 m over the gap down to ~2174 m, 4.9-5.1 km', Math.abs(def.alt[0] - 2313) < 10 && Math.abs(def.alt[1] - 2174) < 10 && T.raceLen > 4900 && T.raceLen <= 5100 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m`);
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('kanaba'));
 check('track: no drop to fall into (falling over the edge is Killar\'s alone: the guardrail and the wall stop every car)', !def.dropAt && !T.def.dropAt);

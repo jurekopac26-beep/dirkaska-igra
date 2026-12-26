@@ -1,7 +1,7 @@
 {
  "sim": {
   "furka/race/cs": {
-   "digest": "64b9aa46119e64366e3c60fa",
+   "digest": "ad3798587bab8d70d2b7aa76",
    "lead": 2065.6,
    "car0": [
     -605.75,
@@ -15,7 +15,7 @@
    }
   },
   "furka/demo/cs": {
-   "digest": "34ad586066b108d9ead89147",
+   "digest": "b791faef62fe41ac570b060b",
    "lead": 2165.6,
    "car0": [
     -727.64,
@@ -29,7 +29,7 @@
    }
   },
   "furka/upg/cs": {
-   "digest": "3c1bcc9bc7e11956441bd081",
+   "digest": "ded17d2667d6a1ecbfb01333",
    "lead": 2157.8,
    "car0": [
     -736.69,
@@ -43,7 +43,7 @@
    }
   },
   "furka/crash/cs": {
-   "digest": "0ddee880882da681a2ccb23e",
+   "digest": "fa7fbbf39331cf2552e861f2",
    "lead": 2066.3,
    "car0": [
     -594.54,
@@ -57,7 +57,7 @@
    }
   },
   "furka/formula/cs": {
-   "digest": "9f4079d8ee216cf3747de0ab",
+   "digest": "908eef2bfd6d9994fefb2186",
    "lead": 2271.1,
    "car0": [
     -648.64,
@@ -71,7 +71,7 @@
    }
   },
   "furka/lm/cs": {
-   "digest": "c4bad79ebff448b432d526d0",
+   "digest": "4af5384bcd3e305b02429f30",
    "lead": 2229.3,
    "car0": [
     -686.06,
@@ -85,7 +85,7 @@
    }
   },
   "furka/car/cs": {
-   "digest": "ee67c509da7be5f06a77d735",
+   "digest": "644399ca88762d1769966970",
    "lead": 2065.6,
    "car0": [
     -593.87,
@@ -108,7 +108,7 @@
    "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "1138ce6031a52f310d9a4587"
+   "digest": "9b3b9b3b10d2842fe4ab2943"
   },
   "furka/cs/rain": {
    "finished": 13,
@@ -118,7 +118,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "e4b5a328817077a742e9a093"
+   "digest": "2d7682f639c563e08a3820cf"
   },
   "furka/cs/formula": {
    "finished": 13,
@@ -128,7 +128,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "64274dd90677bfb54e41dd4a"
+   "digest": "1f353a7732d1d3c889683dcf"
   },
   "furka/cs/lm": {
    "finished": 13,
@@ -138,7 +138,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "f3df4cf6d169e46be68e6b92"
+   "digest": "e8423f00f152ec9903d5024c"
   },
   "furka/cs/car": {
    "finished": 13,
@@ -148,7 +148,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "cedfa5488f2232402256dfea"
+   "digest": "f985495e7d9d264c09eb1168"
   }
  },
  "world": {

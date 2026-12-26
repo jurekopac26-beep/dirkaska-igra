@@ -152,6 +152,9 @@ jobs:
       # del po SECS (tests/run.js --shard) ne preseže 20 min ali, če je en sam test daljši, najdaljšega dela pri osmih. Potisk na main in
       # vsaka napaka: 8 delov. 12 delov (23. 12. 2026, izbris 35 prog #1756: 76 min pri osmih, posel ima 60), v obeh primerih: kadar je
       # najdaljši del pri osmih nad 30 min in pri dvanajstih vsaj 5 min krajši (en sam dolg test se ne razdeli: ostane po starem).
+      # 20 delov (24. 12. 2026, garaža #2312: 49 min pri dvanajstih, na počasnih strojih je posel pri 60 min dvakrat prekinilo): kadar je
+      # najdaljši del pri dvanajstih nad 40 min in pri dvajsetih vsaj 5 min krajši. 30 delov, kadar je pri dvajsetih še vedno nad 40 min
+      # (veliki sveženj prog #2309: 45 min).
       - id: d
         name: Deli Hitrega kroga
         env:
@@ -168,6 +171,8 @@ jobs:
             if [ "$meja" -gt 30 ]; then meja12=$(najdaljsi 12) || meja12=; fi
             if [ -n "$meja12" ] && [ "$((meja12 + 5))" -le "$meja" ]; then
               delov=12
+              if [ "$meja12" -gt 40 ]; then meja20=$(najdaljsi 20) || meja20=; if [ -n "$meja20" ] && [ "$((meja20 + 5))" -le "$meja12" ]; then delov=20; fi; fi
+              if [ "$delov" = 20 ] && [ "$meja20" -gt 40 ]; then meja30=$(najdaljsi 30) || meja30=; if [ -n "$meja30" ] && [ "$((meja30 + 5))" -le "$meja20" ]; then delov=30; fi; fi
             elif [ "$DOGODEK" = pull_request ]; then
               if [ "$meja" -lt 20 ]; then meja=20; fi
               for n in 1 2 3 4 5 6 7; do
@@ -301,7 +306,7 @@ jobs:
           TEST_JOBS: 2
 
   kratek-brskalnik:
-    name: Kratek krog (brskalnik ${{ matrix.shard }}/3)
+    name: Kratek krog (brskalnik ${{ matrix.shard }}/4)
     needs: koda
     if: ${{ !cancelled() && needs.koda.result == 'success' && needs.koda.outputs.preverjeno != 'true' && needs.koda.outputs.vrsta == 'proge' }}
     runs-on: ubuntu-24.04
@@ -309,7 +314,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]   # (štirje od 25. 12. 2026: s pravima časoma testov poškodb, SECS, bi bili trije po ~33 min, meja je 30)
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -318,7 +323,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps --only-shell chromium || { sudo grep -l packages.microsoft.com /etc/apt/sources.list.d/* | xargs -r sudo rm -f; npx playwright install --with-deps --only-shell chromium; }   # (12. 12. 2026: apt 403 na packages.microsoft.com, vira ne rabimo: ob napaki ga odstrani in poskusi še enkrat)
-      - run: node tests/run.js --kratek "$PROGE" --files "$DATOTEKE" browser --shard ${{ matrix.shard }}/3
+      - run: node tests/run.js --kratek "$PROGE" --files "$DATOTEKE" browser --shard ${{ matrix.shard }}/4
         env:
           PROGE: ${{ needs.koda.outputs.proge }}
           DATOTEKE: ${{ needs.koda.outputs.datoteke }}
@@ -333,7 +338,7 @@ jobs:
     # v osmih delih (11. 12. 2026, main 65ad11e, #1252 Furka: 38 povezanih testov na enem stroju ~140 min, dvakrat prekinjeno pri 90 min; spremenjena skupna
     # koda (index.html, js/sfx.js, js/world-prelaz.js) požene world, gfx in menu na vseh progah): --shard po SECS, vsak del do ~23 min na GitHubu
     # (hitri krog največ 30 min); del brez testov ne namešča ničesar. Od 22. 12. 2026 ima pull request toliko delov, kot jih rabi (1–8,
-    # posel Koda, korak »Deli Hitrega kroga«), potisk na main 8; oba 12, kadar je najdaljši del pri osmih nad 30 min. Spremenjene samo datoteke avtov (js/cars/<id>.js) in dokumenti: testi čez
+    # posel Koda, korak »Deli Hitrega kroga«), potisk na main 8; oba 12, kadar je najdaljši del pri osmih nad 30 min, in 20 (30), kadar je pri dvanajstih (dvajsetih) nad 40 min. Spremenjene samo datoteke avtov (js/cars/<id>.js) in dokumenti: testi čez
     # vse avte (deli, vozila, garaža) samo za te avte (AVTI, tests/lib/avti.js; izbere tests/run.js), vsi avti ponoči; ena proga: posli »proge«
     name: Hitri krog (povezani testi ${{ matrix.shard }}/${{ needs.koda.outputs.delov || 8 }})
     needs: koda

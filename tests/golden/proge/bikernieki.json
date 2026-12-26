@@ -1,7 +1,7 @@
 {
  "sim": {
   "bikernieki/race/cs": {
-   "digest": "ee31654d98d7f71271802434",
+   "digest": "f34b099660f228d89c6a255f",
    "lead": 2386.2,
    "car0": [
     -577.16,
@@ -15,7 +15,7 @@
    }
   },
   "bikernieki/demo/cs": {
-   "digest": "9a7038445087ee5f05f77411",
+   "digest": "b6a9da66fde1eb857ef0cfe2",
    "lead": 2500.9,
    "car0": [
     -446.69,
@@ -29,7 +29,7 @@
    }
   },
   "bikernieki/upg/cs": {
-   "digest": "87a6a9b78225738d98462e11",
+   "digest": "1ce86886c0fac25ab220f76d",
    "lead": 2540.6,
    "car0": [
     -413.91,
@@ -43,7 +43,7 @@
    }
   },
   "bikernieki/crash/cs": {
-   "digest": "bd19b119dfe6f814d434acbb",
+   "digest": "06e4da08f1c688a82a1ee07e",
    "lead": 5692.2,
    "car0": [
     -174.03,
@@ -57,7 +57,7 @@
    }
   },
   "bikernieki/formula/cs": {
-   "digest": "3b1ae7c9162b3ca31c9b9086",
+   "digest": "3abe56a90583068867c21728",
    "lead": 7275.2,
    "car0": [
     -547.68,
@@ -71,7 +71,7 @@
    }
   },
   "bikernieki/lm/cs": {
-   "digest": "bf3dc33a5d1a0c48c771e1be",
+   "digest": "3d8a03b3030254d3dc1dc0e8",
    "lead": 7172.1,
    "car0": [
     -501.89,
@@ -85,7 +85,7 @@
    }
   },
   "bikernieki/car/cs": {
-   "digest": "18c6b0f8540ad341760c60fa",
+   "digest": "83f5563b2e887e8f1c20a0eb",
    "lead": 6130,
    "car0": [
     -473.15,
@@ -108,7 +108,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "1074e6ee2a4f3d172d320458"
+   "digest": "b7a93e83d42c14e07be931f7"
   },
   "bikernieki/cs/rain": {
    "finished": 13,
@@ -118,7 +118,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "6980f2b29ed8631d48c4b201"
+   "digest": "eef427621e0dff63a5a9f2a4"
   },
   "bikernieki/cs/formula": {
    "finished": 13,
@@ -128,7 +128,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "4ef5497580a14919afd79d98"
+   "digest": "6d365dcf83cd5ed32da6869d"
   },
   "bikernieki/cs/lm": {
    "finished": 13,
@@ -138,7 +138,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "ae926b8594bc6476fd6d5150"
+   "digest": "524943cbd25004bdcb5cdf63"
   },
   "bikernieki/cs/car": {
    "finished": 13,
@@ -148,41 +148,40 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "87712d78074c636c89a44c39"
+   "digest": "b018ceb728b924ee2fe34af1"
   }
  },
  "world": {
   "bikernieki": {
-   "meshes": 867,
-   "verts": 880688,
-   "instances": 16692,
-   "props": 56,
+   "meshes": 840,
+   "verts": 749065,
+   "instances": 16671,
+   "props": 62,
    "crowd": 30,
-   "world": "f3354bc1",
-   "propsHash": "1c5c9d8",
+   "world": "4ea9cfd3",
+   "propsHash": "568e801a",
    "floor": "71243260/7308",
    "groups": {
-    "-:MeshLambertMaterial": "bf02026d",
+    "-:MeshLambertMaterial": "ee8695bb",
     "-:MeshBasicMaterial": "40b47310",
     "ograje:MeshLambertMaterial": "5bd18f79",
     "poti:MeshLambertMaterial": "c1e62718",
-    "roadside-asphalt:MeshLambertMaterial": "39a9f847",
+    "roadside-asphalt:MeshLambertMaterial": "acbb9533",
     "-:MeshPhongMaterial": "bec99e5",
+    "reeds:MeshLambertMaterial": "e1af94b5",
     "osmWays:MeshLambertMaterial": "dd22f817",
     "rob:MeshLambertMaterial": "4df6f1c7",
     "crowd:MeshLambertMaterial": "95dc60b4",
     "jet smoke:MeshBasicMaterial": "684b759b",
-    "flags:MeshLambertMaterial": "fb91abb",
-    "ao:MeshBasicMaterial": "a78dabc8",
+    "flags:MeshLambertMaterial": "d807bade",
+    "ao:MeshBasicMaterial": "721c9544",
     "roadwear:MeshLambertMaterial": "1201cefa",
     "worn:MeshLambertMaterial": "bdb7ad24",
-    "brakeBoards:MeshLambertMaterial": "4682b06c",
-    "life:MeshLambertMaterial": "b3c768c0",
-    "lifeShadow:MeshBasicMaterial": "8cd6f13e",
-    "life:MeshBasicMaterial": "ca5ccef2",
+    "brakeBoards:MeshLambertMaterial": "a934c6cc",
+    "life:MeshLambertMaterial": "37969780",
     "people:MeshLambertMaterial": "3ceba737",
     "umbrellas:MeshLambertMaterial": "80253bfd",
-    "standSteps:MeshLambertMaterial": "2aac1e5b",
+    "standSteps:MeshLambertMaterial": "14d98c89",
     "zaslon-okvir:MeshLambertMaterial": "599a93eb",
     "zaslon-slika:MeshBasicMaterial": "bb4a9af7"
    }

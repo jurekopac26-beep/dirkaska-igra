@@ -56,6 +56,8 @@ PIT = [14, -200, 165, 25]
 PIT_ROW = [-40, 80]
 PIT_BOX = [-40, 90, 1]   # (the garages: World's RB_LOOK.silkeborg.pitBox)
 WALLS = [[-200, 165, 1, 2.5]]
+# the barrier's shift [from, to, side, metres, ease]: on the left it comes in before the building by the back section (its corner 17 m from the centre line at 1156 m)
+WIDE = [[1156, 1160, -1, -12.5, 36]]
 # grandstands [from, to, side, rows, roof, sections, orange, name]: the two by the double left and the four along the run to the grandstand corner (OSM)
 STANDS = [[195, 240, 1, 7, 0, 2, 0, 'SKELLERUP'], [535, 600, 1, 7, 0, 4, 0, 'HÅRUP']]
 SECTORS = [750, 1500]
@@ -118,8 +120,9 @@ def scenery():
     pl = lambda fl: [round(v * 2) / 2 for v in fl]
     sand = [pl(sh[1]) for sh in J['shore'] if sh[0] == 'sand']
     # the burial mounds (OSM: historic=archaeological_site, tumulus): [x, z, radius, height]; Bronze Age barrows here are 15-25 m across and 2-3 m high
+    # (the one by Barrow corner 15 m across: its centre is 8.5 m behind the barrier, and wider the dome would stand in the tyre wall)
     mounds = []
-    for lat, lon, r, h in [(56.1735831, 9.6605211, 9, 2.2), (56.1721177, 9.6648402, 10, 2.6), (56.1708988, 9.6594236, 9, 2.0)]:
+    for lat, lon, r, h in [(56.1735831, 9.6605211, 9, 2.2), (56.1721177, 9.6648402, 7.5, 2.6), (56.1708988, 9.6594236, 9, 2.0)]:
         la = math.radians(J['lat0']); a = 6378137.0; e2 = 6.69437999014e-3
         Mr = a * (1 - e2) / (1 - e2 * math.sin(la) ** 2) ** 1.5; Nr = a / math.sqrt(1 - e2 * math.sin(la) ** 2)
         x = math.radians(lon - J['lon0']) * Nr * math.cos(la); z = -math.radians(lat - J['lat0']) * Mr
@@ -196,6 +199,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     pit: %(pit)s,   // pit lane on the right of the finish straight: [centre offset to the right, from, to, the player's box] (metres from the start line)
     pitRow: %(row)s,   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.silkeborg.pitBox)
     walls: %(walls)s,   // the pit wall 2.5 m past the road's edge along the lane
+    wide: %(wide)s,   // the barrier on the left comes in before the building by the back section (OSM: its corner 17 m from the centre line at 1156 m), eased over 36 m (1120-1196 m): the run-off narrower there
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: by the double left and along the run to the grandstand corner
     stands: %(stands)s,
     zaslon: { d: 84, side: -1, off: 17.5 },   // the big screen (js/world-zaslon.js) on the left by the start (across from the pits), turned towards the cars coming (node tools/zaslon-mesto.mjs silkeborg)
@@ -207,7 +211,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   });
 })();
 ''' % dict(km='%.2f' % (LEN / 1000), skh=skh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN), real=REAL_KM, names='\n'.join(names), turns=turns,
-           pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), stands=js(STANDS).replace(',', ', ').replace('[[', '[[').replace('], [', '], ['),
+           pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), wide=json.dumps(WIDE), stands=js(STANDS).replace(',', ', ').replace('[[', '[[').replace('], [', '], ['),
            sectors=json.dumps(SECTORS), dem=js(D), lc=js(LC), sk=js(SK), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'silkeborg.js'); open(path, 'w').write(src)
     print('wrote', path, len(src.encode()) // 1024, 'KB;', NP, 'points, %.1f m;' % LEN, len(hk), 'heights; dem', D['nx'], 'x', D['nz'], '; lc', LC['nx'], 'x', LC['nz'],

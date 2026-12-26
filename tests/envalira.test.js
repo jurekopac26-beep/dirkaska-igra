@@ -143,6 +143,21 @@ const race = (rain, ice) => {
   check('surroundings: one building stands on its OSM outline, an L (a corner turned inwards, well smaller than its bounding box), built as a prism and not a box',
     sk.bldP.length === 1 && n >= 6 && reflex >= 1 && Math.abs(area) / 2 < 0.9 * bl[2] * bl[3] && Math.abs(area) / 2 > 0.4 * bl[2] * bl[3] && boxes === st.buildings - 2 && R.tri > 0,
     `building ${sk.bldP[0][0]}: ${n} corners, ${reflex} turned inwards, ${(Math.abs(area) / 2).toFixed(0)} m2 of the ${(bl[2] * bl[3]).toFixed(0)} m2 box; ${boxes} of ${st.buildings} buildings are boxes`);
+
+  // the car park at 303-442 m on the left (sk.berm): its bank 0.5 m high and an 8 m opening by its access, where neither its own bank nor the
+  // access road's (on the car park's side) stands; the road's other bank and the other car park's (0.9 m) stay
+  const [bi, bh, ox, oz, ow] = sk.berm[0], lot = pairs(sk.park[bi], 0), far = pairs(sk.park[1 - bi], 0), bank = R.quadUp.filter((q) => same(q[4][0], [0.96, 0.97, 1.0]));
+  const e = lot.map((a, k) => [a, lot[(k + 1) % lot.length]]).sort((p, q) => Math.hypot((p[0][0] + p[1][0]) / 2 - ox, (p[0][1] + p[1][1]) / 2 - oz) - Math.hypot((q[0][0] + q[1][0]) / 2 - ox, (q[0][1] + q[1][1]) / 2 - oz))[0];
+  const eL = Math.hypot(e[1][0] - e[0][0], e[1][1] - e[0][1]), ux = (e[1][0] - e[0][0]) / eL, uz = (e[1][1] - e[0][1]) / eL;
+  const mid = [lot.reduce((a, v) => a + v[0], 0) / 4, lot.reduce((a, v) => a + v[1], 0) / 4], inw = Math.sign((mid[1] - oz) * ux - (mid[0] - ox) * uz);
+  const loc = (x, z) => [(x - ox) * ux + (z - oz) * uz, inw * ((z - oz) * ux - (x - ox) * uz)];   // ([along the edge from the opening's middle, into the car park])
+  const segD = (P, x, z) => Math.min(...P.map((a, k) => { const b = P[(k + 1) % P.length], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz); }));
+  const topOf = (P, skip) => Math.max(...bank.flatMap((q) => q.slice(0, 4)).filter((v) => segD(P, v[0], v[2]) < 1.1 && !(skip && skip(v))).map((v) => v[1] - gy(v[0], v[2])));
+  const hLot = topOf(lot, (v) => loc(v[0], v[2])[1] < 3), hFar = topOf(far), cen = bank.map((q) => loc((q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4, (q[0][2] + q[1][2] + q[2][2] + q[3][2]) / 4));
+  const inGap = cen.filter(([u, v]) => Math.abs(u) < ow / 20 - 0.3 && v > -3 && v < 6).length, beside = cen.filter(([u, v]) => Math.abs(u) > ow / 20 + 0.3 && Math.abs(u) < eL / 2 && v > -3 && v < 6).length, over = cen.filter(([u, v]) => Math.abs(u) < ow / 20 && v < -4 && v > -9).length;
+  check('surroundings: the car park beside the ring (303-442 m on the left) has a bank 0.5 m high with an 8 m opening by its access, the road opposite and the other car park keep theirs',
+    sk.berm.length === 1 && bh === 5 && ow === 80 && Math.abs(hLot - 0.5) < 0.01 && Math.abs(hFar - 0.9) < 0.01 && inGap === 0 && beside > 4 && over > 0,
+    `bank ${hLot.toFixed(2)} m, the other car park's ${hFar.toFixed(2)} m; in the opening ${inGap} pieces of bank, beside it ${beside}, across the road ${over}`);
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

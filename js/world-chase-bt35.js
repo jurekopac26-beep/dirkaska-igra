@@ -67,8 +67,8 @@
         : { col: vary([0.62, 0.57, 0.55], R, 0.015), r: (0.9 + R() * 0.9) * k }; } };   // (grey-pink grit, rock coming through)
   if (LK && LK.medeu) chain(LK.medeu, (ctx) => {
     if (!ctx.out) return;
-    const gT = API.caGround || API.vrGround, ex = ctx.excluded || (() => false), tmp = ctx.root ? new THREE.Group() : null;
-    ctx.out.robBt35 = verge(tmp, ctx.matV, gT, 35101, muted(MDV));
+    const gT = API.caGround || API.vrGround, lane = LK.medeu.medeuOnLane || (() => false), ex0 = ctx.excluded || (() => false), ex = (x, z) => ex0(x, z) || lane(x, z, 1.6), tmp = ctx.root ? new THREE.Group() : null;
+    ctx.out.robBt35 = verge(tmp, ctx.matV, gT, 35101, muted(MDV), (x, z) => lane(x, z, 1.3));   // (its patches lay on the escape lane by the finish and on the side streets)
     ctx.out.bregBt35 = bank(tmp, ctx.matV, gT, ex, 35102, muted(MDB));
     ctx.out.pasBt35 = band(tmp, ctx.matV, gT, API.vrNear, ex, 35103, muted(Object.assign({ tuft: () => [0, 0, 0] }, MDF)));
     if (tmp) mdMerge(ctx.root, tmp);

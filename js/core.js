@@ -75,7 +75,10 @@ const Core = (function () {
 
   // the braking boards' plate (Track.brakeBoards, World's brakeBoards): width, height (m), its lower edge above the road on the verge (y0) and over
   // a barrier (y1: above the cars by the wall and the spectators behind it)
-  const BB = { w: 2.0, h: 1.5, y0: 0.5, y1: 1.9 };
+  // w2, h2: the smaller plate for a narrow verge (1.9 to 3.15 m of it between the kerb and the barrier); loose: the tracks whose boards all stand
+  // inside the barriers beside the road, where a car can knock them over (user, 23 Dec 2026), also those of their own builders (Track.looseBoard)
+  const BB = { w: 2.0, h: 1.5, y0: 0.5, y1: 1.9, w2: 1.4, h2: 1.05, loose: new Set(['aguascalientes', 'batangas', 'bathurst', 'bikernieki', 'buriram', 'hiva', 'kagerod', 'kildare', 'lombok',
+    'nring', 'pembrey', 'quezaltepeque', 'rbring', 'riohondo', 'sakhir', 'sepang', 'silkeborg', 'sosnova', 'spa', 'tuzla', 'zandvoort']) };
 
   // the marbles (Race mb, a race with tyres): the bits of rubber the tyres shed, swept off the racing line to the outside of the corners
   // (Track.marbles). The band: gap m beside the line, wd m wide at most, edge m short of the road's edge; in a bend of the line tighter than
@@ -248,6 +251,12 @@ const Core = (function () {
       if (def.wide) for (const [a, b, sd, m, e0] of def.wide) { const e = e0 || 30; for (let d = a - e; d <= b + e; d += ds) {   // (e: the ease, default 30 m; a junction's mouth on a street circuit: a few metres)
         const i = this.idx(this.startS + d), f = Math.min(sstep(a - e, a, d), sstep(b + e, b, d)); if (sd < 0) this.bl[i] += m * f; else this.br[i] += m * f;
       } }
+      // def.noGravel as rows [from, to (m after the start line), side]: grass there, however far the barrier stands (Bathurst's climb)
+      if (Array.isArray(def.noGravel)) for (const [a, b, sd] of def.noGravel) for (let d = a; d <= b; d += ds) (sd > 0 ? this.gravR : this.gravL)[this.idx(this.startS + d)] = 0;
+      // the barrier's own line on a stretch (def.rob = [[side (-1 left, 1 right), [d, offset, d, offset, ...]], ...], metres after the start line in
+      // rising order, may be negative; the offset in metres from the road's middle, linear between two points; closed circuits: Nürburg's pit wall)
+      if (def.rob && !open) for (const [sd, q] of def.rob) { const bar = sd < 0 ? this.bl : this.br, i0 = Math.ceil((this.startS + q[0]) / ds), i1 = Math.floor((this.startS + q[q.length - 2]) / ds);
+        for (let i = i0, k = 0; i <= i1; i++) { const d = i * ds - this.startS; while (k + 4 < q.length && d > q[k + 2]) k += 2; bar[((i % N) + N) % N] = q[k + 1] + (q[k + 3] - q[k + 1]) * (d - q[k]) / (q[k + 2] - q[k]); } }
       // gravel strips (def.gravelStrips = [[from, to, side, width], ...], metres after the start line, side -1 left / 1 right; closed
       // circuits): a band of gravel from the kerb's outer edge outwards, as the strips the Styria circuit laid at the exits of Turns 9 and
       // 10 in 2024 against running wide (see surface: gravel there even where the run-off beyond it is asphalt). An optional fifth value: the
@@ -266,6 +275,26 @@ const Core = (function () {
       if (def.mown) {
         const m = this.gmown = [new Uint8Array(N), new Uint8Array(N)];
         for (const [a, b, side] of def.mown) for (let d = a; d <= b; d += ds / 2) m[side > 0 ? 1 : 0][this.idx(this.startS + d)] = 1;
+      }
+      // gravel traps on their real outlines (def.traps = [[side, [[d, inner, outer], ...]], ...], d in metres after the start line, side -1 left /
+      // 1 right, inner and outer in metres from the centre line; closed circuits): trI / trO [left, right] hold the edges per sample, cut 0.7 m
+      // before the barrier (0, 0: no trap). For the 'nova' physics the gravel is there only (see surface), grass before and past it; the 'cs' physics keeps the flags (gravW); gravL / gravR say where a trap
+      // is, but for def.mown, whose strips keep the flags they had. The barrier's line is not touched; without the field nothing changes
+      if (def.kerbs && !open) {   // def.kerbs: the kerbs where the map has them [[from, to, side], ...] (m from the finish line, side -1 left, 1 right): kerbLR [left, right] per sample, curb where either side has one; curb0: the rule's own, for the pit lane's ends (pitJ) and the boards
+        const K = this.kerbLR = [new Uint8Array(N), new Uint8Array(N)]; this.curb0 = this.curb; this.curb = new Uint8Array(N);
+        for (const [a, b, sd] of def.kerbs) for (let j = Math.ceil(a / ds), e = Math.floor(b / ds); j <= e; j++) { const i = ((this.startIdx + j) % N + N) % N; K[sd > 0 ? 1 : 0][i] = this.curb[i] = 1; }
+      }
+      this.trI = this.trO = this.gravW = null;
+      if (def.traps && !open) {
+        this.gravW = [this.gravL.slice(), this.gravR.slice()];   // (the flags as without the field: what stands by them, the knockable props and the builder's fences, stays put)
+        const I = this.trI = [new Float32Array(N), new Float32Array(N)], O = this.trO = [new Float32Array(N), new Float32Array(N)];
+        for (const [side, P] of def.traps) { const h = side > 0 ? 1 : 0, bar = h ? this.br : this.bl;
+          for (let i = 0, k; i < N; i++) { const d = ((i * ds - this.startS) % this.len + this.len) % this.len;
+            if (d < P[0][0] || d > P[P.length - 1][0]) continue;
+            for (k = 1; k < P.length - 1 && P[k][0] < d; k++);
+            const a = P[k - 1], b = P[k], t = (d - a[0]) / (b[0] - a[0]), n = lerp(a[1], b[1], t), o = Math.min(lerp(a[2], b[2], t), bar[i] - 0.7);
+            if (o - n > 0.5) { I[h][i] = n; O[h][i] = o; } } }
+        for (let h = 0; h < 2; h++) { const g = h ? this.gravR : this.gravL; for (let i = 0; i < N; i++) if (!(this.gmown && this.gmown[h][i])) g[i] = O[h][i] > 0 ? 1 : 0; }
       }
       // DRS zones (def.drs = [[turn, detection, activation, next turn], ...], metres relative to the turns of def.turns, or to a corner of
       // def.names by its label; closed circuits): { det, act, end } in metres after the start line, the zone closing 60 m before the next turn
@@ -397,6 +426,10 @@ const Core = (function () {
       // side roads (def.sideRoads; open roads: the streets, service roads and forest roads that meet Vršič): see _buildStubs
       this.stubs = null; this.stubAt = null; this.stubNear = null; this.gap = null;
       if (def.sideRoads && def.sideRoads.length && open) this._buildStubs(def.sideRoads);
+      if (def.prehodi && !open) this._buildStubs(def.prehodi);   // (a circuit on public roads: the openings in its walls for the driveways, Bathurst; rows as def.sideRoads)
+      if (def.sand) this._buildSand(def.sand);
+      // (def.odcepi: the same on a closed circuit, the rows as def.sideRoads': short dead-end exits the barrier is open at. Well inside the lap: the search round a junction does not wrap at N)
+      if (def.odcepi && def.odcepi.length && !open) this._buildStubs(def.odcepi);
       // the run-off's real surfaces (def.roSurf with def.barrier: Medvode): see _buildRunoff, made when first asked for (roM, roPv: a track built for
       // the menu's list never needs its atlas)
       this._roDef = def.roSurf && def.barrier ? def.roSurf : null; this._roM = this._roDef ? undefined : null; this._roPv = null;
@@ -534,6 +567,20 @@ const Core = (function () {
     // the mouth's blend from the road's height (at the asphalt's edge) into a side road's own: done this far from the centre line (2 m past
     // the barrier, 12 m past the edge at least: a gentle bank where they differ)
     _stubRamp(bar) { return Math.max(bar + 2, this.w + 12); }
+    // def.sand: sand traps inside the barriers by their outlines ([[from, to (m), side, [x, z, ...]]]): on each side at each sample how far from the
+    // centre line the sand begins and ends (sand[side][2 i], [2 i + 1]; begins = ends: none), closed to a point at its two ends. surface()
+    // answers gravel there (3); js/world-rbring.js draws the same figures
+    _buildSand(list) {
+      const N = this.N, g = this.sand = [new Float32Array(2 * N), new Float32Array(2 * N)];
+      const inP = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 2; i < P.length; j = i, i += 2) if ((P[i + 1] > z) !== (P[j + 1] > z) && x < (P[j] - P[i]) * (z - P[i + 1]) / (P[j + 1] - P[i + 1]) + P[i]) c = !c; return c; };
+      for (const [a, b, side, P] of list) {
+        const G = g[side > 0 ? 1 : 0], i0 = this.idx(this.startS + a), n = Math.round((b - a) / this.ds), on = [];
+        for (let k = 0; k <= n; k++) { const i = (i0 + k) % N, bar = (side > 0 ? this.br : this.bl)[i]; let lo = -1, hi = -1;
+          for (let o = this.w + this.curbW; o <= bar + 1e-3; o += 0.1) if (inP(P, this.px[i] + this.nx[i] * side * o, this.pz[i] + this.nz[i] * side * o)) { if (lo < 0) lo = o; hi = o; }
+          if (hi > lo) { G[2 * i] = lo; G[2 * i + 1] = hi; on.push(i); } }
+        if (on.length) for (const [i, j] of [[on[0], (on[0] + N - 1) % N], [on[on.length - 1], (on[on.length - 1] + 1) % N]]) G[2 * j] = G[2 * j + 1] = (G[2 * i] + G[2 * i + 1]) / 2;
+      }
+    }
     // a side road's half width at t along it, on the side of u (u < 0 its left, > 0 its right; none: the wider): its own, widened at the mouth by
     // the corner's arc (_stubE)
     stubHw(S, t, u) { return S.hw + (u === undefined ? Math.max(this._stubE(S, 0, t - S.tv[0]), this._stubE(S, 1, t - S.tv[1])) : this._stubE(S, u < 0 ? 0 : 1, t - S.tv[u < 0 ? 0 : 1])); }
@@ -1264,6 +1311,9 @@ const Core = (function () {
           for (let d = a - e; d <= b + e; d += ds) { const i = open ? clamp(i0 + Math.round(d / ds), 0, N - 1) : ((i0 + Math.round(d / ds)) % N + N) % N, f = Math.min(sstep(a - e, a, d), sstep(b + e, b, d)); arr[i] = lerp(arr[i], (wa ? wa[i] : w) + off, f); } }
       }
       this.bl = BL; this.br = BR;
+      // def.solids = [[x, z, heading, length, width], ...] (Šipka's stone wall across the verge, js/world-sipka.js WALLS): fixed boxes in the game's metres that stand
+      // inside the barriers, where a car can get to them; solid for the cars (solidCollide: boxCollide). No track without def.solids is touched
+      this.solids = this.def.solids ? this.def.solids.map(b => [b[0], b[1], b[2], b[3], b[4], Math.hypot(b[3], b[4]) / 2]) : null;
       // the roundabouts (def.rings: c, r the ring's centre-line radius, hw its road's half width; zr: the zone round it where the route's barrier
       // does not hold, ri: the island's solid radius): inside the zone a car goes where it likes, both ways round the island, which is the only
       // thing in the way (wallCollide); the wrong-way count is off within wz of its centre (the cars' wrong-way test)
@@ -1285,6 +1335,9 @@ const Core = (function () {
         R.shut = (r.shut || []).map(t => ({ ux: Math.cos(t), uz: Math.sin(t), h: 0.25, r0: R.rs - 0.5, r1: R.zr + 12 }));
         return R; });
       this._tall = this.rings.filter(R => R.tall); if (!this._tall.length) this._tall = null;   // (Track.surface: the tall grass's islands)
+      // def.pillars [[x, z, radius], ...]: fixed round posts on the ground the cars drive on (Biķernieki: the open roof's four in the run-off); solid
+      // as a tall island's middle (wallCollide), nothing else of an island
+      this._pillars = (this.def.pillars || []).map(p => ({ x: p[0], z: p[1], mid: p[2] })); this._round = (this._tall || []).concat(this._pillars); if (!this._round.length) this._round = null;
       if (this.def.ringH) this._buildRingH();
       // curbs where curvature is meaningful (both sides), dilated — but not on makadam (rally) roads
       const cb = new Uint8Array(N);
@@ -1294,13 +1347,13 @@ const Core = (function () {
       if (this.def.roadSurface === 'makadam') curb.fill(0); // rally roads: no curbs
       if (this.def.roadSurface === 'makadam') curb.fill(0);   // dirt rally road: no kerbs
       if (this.sf) for (let i = 0; i < N; i++) if (this.sf[i] === 5) curb[i] = 0;   // (a road of tarmac and gravel, def.surf: none on its gravel, Kildare's rallycross; the others with def.surf have def.noCurbs)
-      this.curb = curb;
+      this.curb = curb; this.kerbLR = this.curb0 = null;
       if (this.def.curbAt) { curb.fill(0); const cs = this.curbS = [new Uint8Array(N), new Uint8Array(N)]; for (const [a, b, sd] of this.def.curbAt) for (let s = a; s < b; s += this.ds) { const i = ((Math.round(s / this.ds) % N) + N) % N; curb[i] = 1; cs[sd > 0 ? 1 : 0][i] = 1; } }   // (the kerbs where the map has them, [from, to, side] in metres, each on its own side: Pembrey, raceway=kerb in OSM)
       this.curbW = 1.5;
       // gravel: side where barrier far away
       const gl = new Uint8Array(N), gr = new Uint8Array(N);
       for (let i = 0; i < N; i++) { const wi = wa ? wa[i] : w; gl[i] = BL[i] > wi + 11 ? 1 : 0; gr[i] = BR[i] > wi + 11 ? 1 : 0; }
-      if (this.def.roadSurface === 'makadam' || this.def.noGravel) { gl.fill(0); gr.fill(0); } // rally stage: grass/forest verge, no gravel traps
+      const nG = this.def.noGravel; if (this.def.roadSurface === 'makadam' || nG && !Array.isArray(nG)) { gl.fill(0); gr.fill(0); } // rally stage: grass/forest verge, no gravel traps
       if (this.def.gravelAt) { gl.fill(0); gr.fill(0); for (const [a, b, sd] of this.def.gravelAt) for (let s = a; s < b; s += this.ds) (sd > 0 ? gr : gl)[((Math.round(s / this.ds) % N) + N) % N] = 1; }   // (the run-offs where the map has them, [from, to, side] in metres: Pembrey, raceway=run-off in OSM)
       this.gravL = gl; this.gravR = gr;
       // (Trki C1, #1627) what stands on each barrier line, a sample and a side: the world's own answer (world.barKind) kept as data, js/data/ograje.js
@@ -1490,7 +1543,8 @@ const Core = (function () {
     // bend or the start line, moved up to 8 m along the road, else on the other side. The plate (BB.w x BB.h, its face to the cars coming)
     // on two legs on the verge, BB.y0 above the road, its inner edge 0.9 m or more past the asphalt and the kerb, 0.25 m clear of the
     // barrier; where that does not fit (a street circuit's walls), over the barrier (kind 1: its legs in the barrier line, the plate BB.y1
-    // above the road, never over the asphalt). -> [{ s (the entry, m from sample 0), d0 (m after the start line), dir (1: a right-hander), v0, v1
+    // above the road, never over the asphalt). On the tracks of BB.loose every board stands inside the barrier, so a car can knock it over: the
+    // other side where it fits there, else the smaller plate (BB.w2 x BB.h2, PROPK.bboards). -> [{ s (the entry, m from sample 0), d0 (m after the start line), dir (1: a right-hander), v0, v1
     // (m/s: the approach, the corner), boards: [{ d (its number), s, i, side, lat (the plate's centre), kind, x, z, y (the road's height), hd,
     // pw, ph, py (the plate's width, height, its lower edge above the road) }] }]
     brakeBoards() {
@@ -1499,20 +1553,13 @@ const Core = (function () {
       if (this.open || def.test || def.rally || def.descent || def.brakeBoards === false) return out;
       const v = this.speedProfile(CSK.aiLatA, CSK.aiBrakeA, 85, CSK.aiWmax, 0, 0.9), vl = this.speedProfile(CSK.aiLatA, 1e9, 85, CSK.aiWmax, 0, 0.9);   // (vl: the corners' own limit, no braking)
       const dS = (s) => ((s - this.startS) % L + L) % L;
-      const conflict = (s, side) => {
-        const i = this.idx(s), d = dS(s);
-        if (d < 14 || d > L - 14 || Math.abs(k[i]) > 1 / 160) return true;   // (the start line's gantry; a bend)
-        if (def.pit) { const p = this.pitAt(s); if ((p && p.sd === side && p.gap) || (!p && this.pitLead(s) >= 0 && side === (def.pit[0] < 0 ? -1 : 1))) return true; }   // (where the pit lane leaves or joins the circuit, its deceleration and acceleration lanes: pitJ)
-        if (this.gap && this.gap[side > 0 ? 1 : 0][i]) return true;   // (a side road's mouth)
-        for (const c of this.cross || []) for (const f of [c.lo, c.up]) { const dd = Math.abs(i - f); if (Math.min(dd, N - dd) * ds < 30) return true; }   // (a bridge)
-        return false;
+      const conflict = (s, side) => Math.abs(k[this.idx(s)]) > 1 / 160 || this._bbNo(s, side), board = (d, s, side) => this._bbAt(d, s, side);   // (a bend; where none may stand)
+      const zone = (e, D, own) => {   // the boards before the entry; BB.loose: a set with a board over the barrier all on the other side, if it stands on the verge there
+        const z = zone1(e, D, own); if (!z || !BB.loose.has(def.id) || z.boards.every(b => !b.kind)) return z;
+        const o = z.boards.map(b => { for (const sh of [0, 4, -4, 8, -8]) { const s = ((z.s - b.d + sh) % L + L) % L; if (!conflict(s, z.dir)) return board(b.d, s, z.dir); } return null; });
+        return o.every(b => b && !b.kind) ? Object.assign(z, { boards: o }) : z;
       };
-      const board = (d, s, side) => {
-        const i = this.idx(s), bar = side > 0 ? this.br[i] : this.bl[i], e = this.wAt(i) + (this.curb[i] ? this.curbW : 0), kind = bar - e >= BB.w + 1.15 ? 0 : 1;   // (e: the asphalt's and the kerb's edge)
-        const lat = side * (kind ? Math.max(bar + 0.35, e + 0.3 + BB.w / 2) : Math.min(e + 0.9 + BB.w / 2 + 1, bar - 0.25 - BB.w / 2));
-        return { d, s, i, side, lat, kind, x: this.px[i] + this.nx[i] * lat, z: this.pz[i] + this.nz[i] * lat, y: this.hasElev ? this.hy[i] : 0, hd: this.hd[i], pw: BB.w, ph: BB.h, py: kind ? BB.y1 : BB.y0 };
-      };
-      const zone = (e, D, own) => {   // the boards before the entry at sample e (null: one of them fits nowhere)
+      const zone1 = (e, D, own) => {   // the boards before the entry at sample e (null: one of them fits nowhere)
         let cs = 0; for (let m = 0; m <= 30; m++) cs += k[W(e + m)];
         const dir = cs > 0 ? 1 : -1, sE = e * ds, B = [];
         for (const d of D) {
@@ -1546,6 +1593,38 @@ const Core = (function () {
       Z.sort((a, b) => (b.v0 - b.v1) - (a.v0 - a.v1) || a.s - b.s);
       out.push(...Z.slice(0, 8).sort((a, b) => a.d0 - b.d0));
       return out;
+    }
+
+    // where no braking board may stand on that side at s: the start line's gantry, the pit lane's way in or out, a side road's mouth, a bridge
+    _bbNo(s, side) {
+      const def = this.def, N = this.N, L = this.len, i = this.idx(s), d = ((s - this.startS) % L + L) % L;
+      if (d < 14 || d > L - 14) return true;
+      if (def.pit) { const p = this.pitAt(s); if ((p && p.sd === side && p.gap) || (!p && this.pitLead(s) >= 0 && side === (def.pit[0] < 0 ? -1 : 1))) return true; }   // (where the pit lane leaves or joins the circuit, its deceleration and acceleration lanes: pitJ)
+      if (this.gap && this.gap[side > 0 ? 1 : 0][i]) return true;
+      for (const c of this.cross || []) for (const f of [c.lo, c.up]) { const dd = Math.abs(i - f); if (Math.min(dd, N - dd) * this.ds < 30) return true; }
+      return false;
+    }
+    // a braking board with the number d at s on that side: on the verge (kind 0) or over the barrier (kind 1); on the BB.loose tracks the
+    // smaller plate where the verge is too narrow for the big one, 0.3 m from the barrier (0.25 m or more past the kerb)
+    _bbAt(d, s, side) {
+      const i = this.idx(s), bar = side > 0 ? this.br[i] : this.bl[i], e = this.wAt(i) + ((this.curb0 || this.curb)[i] || (this.kerbLR && this.kerbLR[side > 0 ? 1 : 0][i]) ? this.curbW : 0), room = bar - e;   // (e: the asphalt's and the kerb's edge)
+      const sm = room < BB.w + 1.15 && room >= BB.w2 + 0.5 - 1e-6 && BB.loose.has(this.def.id), kind = room >= BB.w + 1.15 || sm ? 0 : 1, pw = sm ? BB.w2 : BB.w;
+      const lat = side * (kind ? Math.max(bar + 0.35, e + 0.3 + pw / 2) : sm ? bar - Math.min(0.3, (room - pw) / 2) - pw / 2 : Math.min(e + 0.9 + pw / 2 + 1, bar - 0.25 - pw / 2));
+      return { d, s, i, side, lat, kind, x: this.px[i] + this.nx[i] * lat, z: this.pz[i] + this.nz[i] * lat, y: this.hasElev ? this.hy[i] : 0, hd: this.hd[i], pw, ph: sm ? BB.h2 : BB.h, py: kind ? BB.y1 : BB.y0 };
+    }
+    // a scenery builder's own braking board (js/world-rbring.js, js/world-nring.js) on a BB.loose track, moved from behind the barrier onto the
+    // verge at the same place along the road (up to 8 m off where none may stand): the board as brakeBoards gives them, dup: the same number
+    // of brakeBoards stands there already (within 25 m); null: not such a track, or no room (it stays behind the barrier). Beside a paved run-off
+    // too (def.runoffTarmac): close to the road on the run-off's edge, not out by the barrier, so a car running wide there can knock it over (O-23-17)
+    looseBoard(d, s, side) {
+      const L = this.len; if (!BB.loose.has(this.def.id)) return null;
+      for (const sh of [0, 4, -4, 8, -8]) {
+        const q = ((s + sh) % L + L) % L; if (this._bbNo(q, side)) continue;
+        const b = this._bbAt(d, q, side); if (b.kind) continue;
+        b.dup = this.brakeBoards().some(z => z.boards.some(o => o.d === d && o.side === side && !o.kind && Math.abs(((o.s - q) % L + L * 1.5) % L - L / 2) < 25));
+        return b;
+      }
+      return null;
     }
 
     // the HUD's corner signs (game.js updateNote, #h-note), built once (game.js asks at the race start): T.corners as they are (the arrows),
@@ -1723,7 +1802,8 @@ const Core = (function () {
       const P = this.def && this.def.pit; if (!P) return null;
       const L = this.len; let d = s - this.startS; d = ((d % L) + L) % L; if (d > L / 2) d -= L;
       if (d < P[1] || d > P[2]) return null;
-      const f = (((s % L) + L) % L) / this.ds, i = Math.floor(f) % this.N, j = (i + 1) % this.N, sd = P[0] < 0 ? -1 : 1, B = sd > 0 ? this.br : this.bl, br = lerp(B[i], B[j], f - Math.floor(f));
+      const f = (((s % L) + L) % L) / this.ds, i = Math.floor(f) % this.N, j = (i + 1) % this.N, sd = P[0] < 0 ? -1 : 1, B = sd > 0 ? this.br : this.bl; let br = lerp(B[i], B[j], f - Math.floor(f));
+      if (this.def.pitWall) br = Math.min(br, this.def.pitWall);   // (def.pitWall: the pit wall's line (m from the centre) where the track's own wall still stands far out beside the way in: Bathurst)
       const full = Math.max(P[0] * sd, br + 5), t = Math.min(sstep(P[1], P[1] + (P[4] || 60), d), sstep(P[2], P[2] - 30, d)), o = lerp(this.w + 3.6, full, t);   // a long, gentle way in
       const S = this.pitStands, e = S ? Math.min(sstep(S[0] - 26, S[0] - 1, d), sstep(S[1] + 26, S[1] + 1, d)) : 0, wall = br + 0.25, lin = o - 3.5;
       return { d, o, t, br, sd, gap: o - 3.5 < br + 0.8, wall, lin, lout: o + 3.5, inner: wall + 0.12 + Math.max(0, lin - 0.3 - wall - 0.12) * e };
@@ -1739,7 +1819,7 @@ const Core = (function () {
     pitJ() {
       if (this._pj !== undefined) return this._pj;
       const P = this.def.pit; if (!P || this.open || this.def.test) return (this._pj = null);   // (the test tracks, def.test: their pit lanes as they were)
-      const S0 = this.startS, bend = (d) => { const i = this.idx(S0 + d); return Math.abs(this.k[i]) > 1 / 120 || !!this.curb[i]; };
+      const S0 = this.startS, bend = (d) => { const i = this.idx(S0 + d); return Math.abs(this.k[i]) > 1 / 120 || !!(this.curb0 || this.curb)[i]; };
       const room = (from, dir, want) => { let e = 0; while (e < want + 4 && !bend(from + dir * e)) e++; e -= 4; return Math.max(PIT_LANE.min, e < 12 ? 0 : Math.min(want, e)); };
       const W = this.def.pitLanes || [PIT_LANE.len, PIT_LANE.len], li = room(P[1], -1, W[0]), lo = room(P[2], 1, W[1]), tap = (l) => Math.min(l, PIT_LANE.taper, Math.max(PIT_LANE.min, l * 0.6));
       let ga = P[1]; while (ga < P[2] && this.pitAt(S0 + ga).gap) ga += 0.5;
@@ -1885,11 +1965,19 @@ const Core = (function () {
     }
 
     // surface at a query result: 0 asphalt, 1 curb, 2 grass, 3 gravel (def.runoffTarmac: the wide run-off areas are asphalt, 4 as paving;
+    // def.runoffEarth: driven as earth, 5, with the new physics only (nova: Car.stepNova and the trailer behind such a car), else as without it;
     // def.runoffGrass: grass, 2; def.gravelStrips: gravel past the kerb), 5 makadam; 6 a puddle on it (in the rain, inRain: def.rain's puddles); 7 cobbles
     // (def.setts), 8 cobbles in the rain; 9 a roundabout's island of dense tall grass (def.rings isl 'tall': grass, slower; Car.ws and so the rest of the
     // game, the sound, the marks, the dirt, the commentary, the network, see it as grass, 2); a road of several kinds (_buildSections): the width, the road's
     // surface and the verge's at the query's sample. A side road (q.k >= 0, past the road's own asphalt): asphalt, or makadam on a forest road, the gravel of the verge past its edge
-    surface(q, nova) {   // (nova: asked by the 'nova' physics, Car.stepNova: only there def.mown's verges are grass, see below)
+    // def.traps: is the point ad metres from the centre line on side h (0 left, 1 right), between the samples i and i + 1 at t, in a gravel trap: its
+    // edges run straight from sample to sample, at an end to a point (as js/world-rbring.js draws them)
+    _inTrap(h, i, t, ad) {
+      const I = this.trI[h], O = this.trO[h], j = (i + 1) % this.N, a = O[i] > 0, b = O[j] > 0; if (!a && !b) return false;
+      const m = a ? (I[i] + O[i]) / 2 : (I[j] + O[j]) / 2;
+      return ad >= lerp(a ? I[i] : m, b ? I[j] : m, t) && ad <= lerp(a ? O[i] : m, b ? O[j] : m, t);
+    }
+    surface(q, nova) {   // (nova: true asked by the 'nova' physics, Car.stepNova: only there def.mown's verges are grass, def.runoffEarth's run-off is earth and def.traps and def.kerbs hold, the 'cs' physics has the track without those fields; 'look': by the world's builder, def.traps and def.kerbs as drawn, def.mown's flags and def.runoffEarth's as they were)
       if (this._tall) for (const R of this._tall) { const dx = q.x - R.x, dz = q.z - R.z; if (dx * dx + dz * dz < R.ie * R.ie) return 9; }
       const wa = this.wa, d = q.d, ad = Math.abs(d), w = wa ? lerp(wa[q.a], wa[this.open ? Math.min(this.N - 1, q.a + 1) : (q.a + 1) % this.N], q.t) : this.w;
       if (this.free && ad > w + 0.3) return 5;   // (NEW VERSION · TEST 1: off the road the new map's packed gravel and sand, driven as makadam, not a run-off's gravel trap; its paved ways: track.surf2, Car.stepCS)
@@ -1903,17 +1991,20 @@ const Core = (function () {
       }
       if (this.def.barrier && !q.deep) {   // (def.barrier: out to the barrier a race circuit's run-off, its real surfaces (def.roSurf: roClass; light paving drives as asphalt, gravel and bare earth as makadam); without them asphalt, beside a gravel road gravel)
         if (this.roM) return RO_SF[this.roClass(q)]; return this.sf && this.sf[q.a] === 5 ? 5 : 0; }
-      if (q.k >= 0) { const S = this.stubs[q.k]; return Math.abs(q.u) <= this.stubHw(S, q.st, q.u) ? (S.grav ? 5 : 0) : 3; }
+      // (def.odcepi: along the road its own curb and verge stay, only the exit's own strip past the curb is asphalt)
+      if (q.k >= 0 && (!this.def.odcepi || q.deep || (Math.abs(d) > w + this.curbW && Math.abs(q.u) <= this.stubHw(this.stubs[q.k], q.st, q.u)))) { const S = this.stubs[q.k], on = Math.abs(q.u) <= this.stubHw(S, q.st, q.u); if (on || !this.def.prehodi) return on ? (S.grav ? 5 : 0) : 3; if (q.deep) return 2; }   // (def.prehodi: past a driveway's edge the verge as anywhere)
       if (this.def.pit && !this.open) {   // the pit road (the lane, the deceleration and acceleration lanes, the gore): asphalt; the apron: paving (_pave)
         const V = this._pv || this._pave(), a = 3 * q.a, b = 3 * ((q.a + 1) % this.N), t = q.t, dl = this.def.pit[0] < 0 ? -d : d;
         if (dl > 0 && dl >= V[a] + (V[b] - V[a]) * t) { if (dl <= V[a + 1] + (V[b + 1] - V[a + 1]) * t) return 0; if (dl <= V[a + 2] + (V[b + 2] - V[a + 2]) * t) return 4; }
       }
       const i = q.a;
-      if ((this.curbS ? this.curbS[d > 0 ? 1 : 0][i] : this.curb[i]) && ad <= w + this.curbW) return 1;   // (curbS: def.curbAt, only on its side)
+      if ((nova && this.kerbLR ? this.kerbLR[d > 0 ? 1 : 0] : this.curbS ? this.curbS[d > 0 ? 1 : 0] : this.curb0 || this.curb)[i] && ad <= w + this.curbW) return 1;   // (kerbLR: def.kerbs, curbS: def.curbAt, each only on its side)
       if (this.gstrip) { const si = d > 0 ? 1 : 0, g = this.gstrip[si][i]; if (g > 0 && ad <= w + this.curbW + g && !(this.gstrip0 && ad < w + this.curbW + this.gstrip0[si][i])) return 3; }
-      const grav = (d > 0 ? this.gravR[i] : this.gravL[i]) && !(nova && this.gmown && this.gmown[d > 0 ? 1 : 0][i]);   // (def.mown: a mown verge, grass to the 'nova' physics; the 'cs' physics and the world's builders as before)
+      if (this.sand) { const G = this.sand[d > 0 ? 1 : 0], a = 2 * i, b = 2 * ((i + 1) % this.N), t = q.t; if (ad > G[a] + (G[b] - G[a]) * t && ad < G[a + 1] + (G[b + 1] - G[a + 1]) * t && G[a + 1] > 0 && G[b + 1] > 0) return 3; }   // (def.sand)
+      if (nova && this.trI && !(this.gmown && this.gmown[d > 0 ? 1 : 0][i])) return this._inTrap(d > 0 ? 1 : 0, i, q.t, ad) ? 3 : 2;   // (def.traps: gravel on the traps' own outlines, grass elsewhere)
+      const grav = (this.gravW ? this.gravW[d > 0 ? 1 : 0][i] : d > 0 ? this.gravR[i] : this.gravL[i]) && !(nova === true && this.gmown && this.gmown[d > 0 ? 1 : 0][i]);   // (def.mown: a mown verge, grass to the 'nova' physics; the 'cs' physics and the world's builders as before)
       if (this.vg && !grav) return this.vg[d > 0 ? 1 : 0][i];
-      return grav ? (this.def.runoffTarmac ? 4 : this.def.runoffGrass ? 2 : 3) : this.def.offSurface === 'paving' ? 4 : this.def.offSurface === 'gravel' ? 3 : 2;
+      return grav ? (nova === true && this.def.runoffEarth ? 5 : this.def.runoffTarmac ? 4 : this.def.runoffGrass ? 2 : 3) : this.def.offSurface === 'paving' ? 4 : this.def.offSurface === 'gravel' ? 3 : 2;
     }
   }
 
@@ -2557,14 +2648,27 @@ const Core = (function () {
     comb: 1.1,         // friction ellipse: the drive / brake force that leaves an axle no side grip, x its side peak
     brkF: 0.04,        // brakes: the front axle's share is its share of the load and this much more (plus the assist's NA.bb: the rear never locks first)
     lockX: 0.05,       // full lock: this much more front slip than the demand needs (rad)
-    capK: 0.94,        // full lock asks for this share of the steady limit (a margin: the tail slides from the pedals, a kerb or a knock, not from the steer)
+    capK: 1.0,         // full lock asks for this share of the steady limit (cs's own: the same turn at full lock; the yaw follow below keeps the tail)
+    lag: 1.6, lagD: 16, lagV: 0.3, lagO: 0.85, lagOl: 1.25, leadO: 0.06, leadT: 0.02, knW: 0.05, knT: 0.6, knA: 0.3, knM: 0.45,   // the player's turn asked for builds and unwinds by cs's own times (CSK.tIn, tOutK x tau_v, tRev, rateN/rateB), so the
+                       // same press gives the same turn: in by lag x tIn at a crawl to lagV x at 120 km/h and over (the tyres' own build-up comes on top),
+                       // out by lagO x (lagOl x at a crawl), a falling ask leading as cs's does (CSK.leadOut on the ask's rate, smoothed over leadT s: the
+                       // autopilot that drives the player's car easing off the wheel is followed as in cs); the AI's is at once (its lines and gaps are tuned to that).
+                       // A knock (the yaw rate changed from outside by over knW rad/s): for knT s the nose shows the car's own turn and its slide into the
+                       // path's (knA s x the path rate, up to knM rad), not the eased turn of the wheel
+    scrub: 0.3,        // the slide scrubs the speed as cs's does (CSK.scrub; the tyres' own drag is the rest)
     stMax: 0.6,        // the wheels' most lock (rad)
     vLo: 2.5, vHi: 7,  // below vLo the car turns kinematically (parking), blended into the tyres' forces up to vHi
     rMax: 3.2,         // yaw rate cap (rad/s)
-    attT: 0.3, attLag: 0.05, attMax: 0.45,   // the body's slide in a corner (the reference video: ~0.3 deg per deg/s of the view's turn, mostly the car's
-                       // own slide, in phase with the turn): the body turned into the corner by attT x the path rate (s; <= attMax rad), lagging it by
-                       // attLag s, on top of the tyres' own slip (Car.nvA; the tyres' forces work in the frame turned back by it, so the grip, the
-                       // steer and the assists stay as tuned)
+    slipX: 1.5,        // the wheels are not turned past this x the front tyres' peak slip (on the brakes or sliding wide more lock only pushes the nose on)
+    yawTb: 0.15, yawTw: 0.05, yawAcc: 8, yawPw: 0.5,   // the yaw follow (cs's own law: the body turns with the path and toward the slide the steer asks for): the slide
+                       // closed in yawTb s, the yaw rate in yawTw s, by a yaw torque of up to yawAcc rad/s^2 (x the assist's ys while the wheel is turned); not on the handbrake,
+                       // in the air or spun past ~30 deg; below the highest assist, the wheel turned, it lets go as the drive passes yawPw of the rear's grip (NA.yp;
+                       // not on loose ground: there every assist follows as the highest one does)
+    brkS: 1.0,         // on the brakes with the steer on, this share of the front's extra brake share (brkF, NA.bb) is given back: the nose keeps its side grip
+    tlI: 1.5, tlMax: 0.6, tlLag: 1.3, attD: [0.12, 0.35], attC: 0.4, attLag: 0.05, attLo: 0.1, dragK: 1, brP: 2,   // the body's slide in a corner (the reference video: ~0.3 deg per deg/s of the view's turn, mostly the car's
+                       // own slide, in phase with the turn): the seen slide is cs's own law (Car.nvAt, in _nova), followed in attLag s, on top of the
+                       // tyres' own slip (Car.nvA; the tyres' forces work in the frame turned back by it, so the grip, the steer and the assists
+                       // stay as tuned); its yaw rate eased in attC s
     slide: { attT: 0.8, attMax: 0.75, balR: 1.0 },   // the sliding style (the player's choice, Car.nvSl; the reference video's other car: ~45 deg against the view
                        // in a quick corner, ahead of the turn): the body turned by attT x the turn the steer asks for, so it leads the path, up to
                        // attMax; the rear axle no stronger than the front (balR), the tail goes first on the pedals
@@ -2582,9 +2686,13 @@ const Core = (function () {
     carE: 0.4, carMu: 0.35, carYaw: 1,   // car contacts: restitution (cs 0.1: here they bounce apart), the bodies' friction (a side swipe turns them), the knock's turn
     slick: 0.7,        // slicks (model.loose) on loose ground keep their side grip but for this share of what cs takes away (the formula and the
                        // prototype on the gravel stages as quick as in cs: the tyres' forces need it for the corners and the brakes)
-    grassD: 0.55, grB: 0.6, grH: 0.03, grK: 0.35,   // the grass (the reference video: ~0.1-0.15 g more slowing with two wheels on it, the car fidgeting 1.4-1.85x
-                       // as much): its drag x grassD of cs's; its bumps (a fixed field, ~9 m apart, grK) knock each wheel on it sideways by up to
-                       // grB x its weight and lift it by up to grH m (render.js: the body's heave and roll)
+    grassD: 0.55, grassS: [0.03, 0.12], grSc: 1.3, hbPath: 0.8, grB: 0.6, grH: 0.03, grK: 0.35, grT: 0.3, turnT: 0.1, turnA: 0.5,   // the grass (the reference video: ~0.1-0.15 g more slowing with two wheels on it, the car fidgeting 1.4-1.85x
+                       // as much): its drag x grassD of cs's, all of cs's once the car is seen sliding (grassS rad: full lock on it loses the speed as
+                       // cs's); its bumps (a fixed field, ~9 m apart, grK) knock each wheel on it sideways by up to grB x its weight and lift it by
+                       // up to grH m (render.js: the body's heave and roll); on them the drive and the scrub take the turn the wheel asks for, the
+                       // scrub by at most grSc x the turn there is (the bumps shake the turn off: the car would keep its speed and run wide);
+                       // grT: the steer and the assists feel the bumps' share of the grip evened out over grT s;
+                       // hbPath: the handbrake let go, this share of its slide goes to the travel, not back into the nose (cs's path comes round)
     kerbH: 0.05, kerbW: 24, kerbZ: 0.3, kerbKick: 0.016, kerbLat: 0.93, kerbG: 1.2,   // a kerb lifts its wheel 5 cm on a spring (24 rad/s, damping 0.3; the video: the body rolls 2-5 deg),
                        // kicked up at the entry by the speed (m/s per m/s, <= 0.45 m/s); its side grip share; a wheel going up loses kerbG of its grip per m/s
                        // (<= 35 %); render.js shows the lift (c.nvY, nvR, nvP)
@@ -2594,11 +2702,15 @@ const Core = (function () {
   // tc the traction control: the drive may take this share of what the cornering leaves the driven axle (more than 1: the tail steps out
   // on the throttle), ts: past this share of their peak slip the rear tyres' drive is cut back; sp: the driven wheels' side grip lost per
   // unit of wheelspin (Car.spin); bb: the brakes' front share above the load's (K.brkF); yf the yaw follow: the wheels turned
-  // further (or back) by this share of the yaw rate still missing against the path rate asked for
+  // further (or back) by this share of the yaw rate still missing against the path rate asked for; ys the share of the yaw follow's
+  // torque (K.yawTb); yp the drive in a corner as cs's (1: the side grip whole until the drive takes more than the circle leaves, the
+  // traction control to that circle, the yaw follow on under power; 0: the tyre's own ellipse, the tail steps out on the throttle).
+  // On loose ground (LOOSE) every level has the high one's tc, ts, sp, ys and yp, by the share of the wheels on it: cs corners there as hard
+  // at every level, and a heavy car on the grass would otherwise all but stop turning on the throttle; cs, att, k, bb and yf stay the level's.
   const NVASSIST = [
-    { cs: 0.35, att: 0.3, k: 35, tc: 1.6, ts: 2.0, sp: 0.12, bb: 0.04, yf: 0.3 },  // nizka
-    { cs: 0.65, att: 0.2, k: 45, tc: 1.25, ts: 1.3, sp: 0.06, bb: 0.05, yf: 0.6 }, // srednja
-    { cs: 0.9, att: 0.1, k: 60, tc: 1.0, ts: 0.9, sp: 0, bb: 0.06, yf: 1.0 },      // visoka (the AI's)
+    { cs: 0.35, att: 0.3, k: 35, tc: 1.6, ts: 2.0, sp: 0.03, bb: 0.04, yf: 0.3, ys: 0.5, yp: 0 },  // nizka
+    { cs: 0.65, att: 0.2, k: 45, tc: 1.25, ts: 1.3, sp: 0, bb: 0.05, yf: 0.6, ys: 0.75, yp: 0.5 }, // srednja
+    { cs: 0.9, att: 0.1, k: 60, tc: 1.0, ts: 0.9, sp: 0, bb: 0.06, yf: 1.0, ys: 1, yp: 1 },      // visoka (the AI's)
   ];
   // the side grip at slip angle al >= 0 (share of the peak): a quarter sine up to the peak pk, then down toward NVK.fall; and the slip angle
   // that gives share f (0..1) on the rising part
@@ -2734,6 +2846,7 @@ const Core = (function () {
   // (Realistična with a friend online, trki/c10-splet-jedro: one phone decides a touch for both cars, js/trki/splet.js; false: a friend's car exactly as
   // before, each phone its own knock. Asked only where Realistična is in use (krOn of both cars); online the version is the default one until
   // js/game.js testOf says otherwise, trki/c11)
+  const POT = typeof TRKI_POTISK !== 'undefined' ? TRKI_POTISK : null;   // (js/trki/potisk.js: a long push turns a car less than the blow it began with; a page without it: every step's push whole, as before)
   const KR_NET = typeof TRKI_SPLET !== 'undefined';   // (a page that loads the core without js/trki/splet.js, maketa-delov: off)
   // (a trailer's body, tlMake, is exempt with its tractor: the lane's mark is copied onto it (tlStep: inPit) and so is the chase's (ckT: the tractor's
   // c.ck or null, under a name of its own: the body's contacts and mass stay its own, crashMass; an object or null, which the tests' state lines skip))
@@ -3256,14 +3369,14 @@ const Core = (function () {
       this.drsA = this.drsEv = this.fall = this.falls = this.fenceN = this.fenceT = this.fl = this.flat = this.flt = this.flyA = this.flyG0 = this.flyP = 0;
       this.flyTg = this.fuel = this.fuelD = this.fuelF = this.fuelK = this.fuelKg = this.fuelPm = this.glassK = this.glassN = this.glassReq = this.goodS = 0;
       this.grid = this.hl = this.hopH = this.hopN = this.hopT = this.hunter = this.kt = this.lamp1 = this.latR = this.lch = this.logT = this.man = 0;
-      this.mxBx = this.mxBz = this.mxSl = this.net = this.netOf = this.netPG = this.num = this.nvA = this.nvG = this.nvH = this.nvKb = this.nvP = this.nvR = 0;
+      this.mxBx = this.mxBz = this.mxSl = this.net = this.netOf = this.netPG = this.num = this.nvA = this.nvAn = this.nvAr = this.nvAt = this.nvBf = this.nvBr = this.nvG = this.nvH = this.nvHb = this.nvKb = this.nvKt = this.nvP = this.nvQ = this.nvR = this.nvTi = this.nvW = this.nvWd = this.nvWo = this.nvWr = 0;
       this.nvSl = this.nvY = this.nvZ = this.offN = this.offT = this.parkD = this.parkQ = this.parkS = this.parked = this.passing = this.pitAP = 0;
       this.pitApT = this.pitBoxT = this.pitCfT = this.pitCmp = this.pitDodge = this.pitEv = this.pitG = this.pitGT = this.pitPlan = this.pitWant = this.plx = 0;
       this.pol = this.police = this.pos = this.propKnock = this.propKnockV = this.propSnd = this.propSndV = this.relT = this.rescued = this.revNo = this.rl = 0;
       this.rpPit = this.rpmTarget = this.rubber = this.sc = this.sec = this.secEv = this.secN = this.secPB = this.secS = this.secT = this.skCap = this.st = 0;
       this.stripe = this.stripeCol = this.tankKg = this.tfEdge = this.tfFol = this.tfHi = this.tfLo = this.tfPen = this.tfStk = this.tfVg = this.tfVgS = 0;
       this.tlK = this.tow = this.ty = this.uLim = this.uRl = this.uT = this.vprof = this.wedgeT = this.wings = this.wreck = this.xrK = this.zbOut = this.zbT = 0;
-      this.cSr = this.color = this.csKs = this.ogrT = this.vAngP = 0;
+      this.cSr = this.color = this.csKs = this.ogrT = this.potN = this.vAngP = 0;
       for (const k of Object.keys(this)) this[k] = undefined;
       // The numbers that are, sooner or later, not whole (same day, same page). A field first written with a small integer is an integer
       // field to the engine, and the first fraction stored into it re-makes the car's hidden class from that key to the last: every car moves
@@ -3372,7 +3485,7 @@ const Core = (function () {
     get speed() { return Math.hypot(this.vx, this.vz); }
 
     place(x, z, h) {
-      this.x = this.px = x; this.z = this.pz = z; this.h = this.ph = h; if (this.nvA) this.nvA = 0; if (this.ogrT) this.ogrT = 0;
+      this.x = this.px = x; this.z = this.pz = z; this.h = this.ph = h; if (this.nvA) this.nvA = 0; if (this.ogrT) this.ogrT = 0; if (this.potN) this.potN = 0; if (this.nvAt !== undefined) this.nvAn = this.nvAr = this.nvAt = this.nvBf = this.nvBr = this.nvHb = this.nvKt = this.nvQ = this.nvTi = this.nvW = this.nvWd = this.nvWo = this.nvWr = 0;   // (nova's own: nothing of the turn before is carried over; a car of cs's never gets them, the keys stay undefined)
       this.y = this.py = 0; this.vy = 0; this.air = 0; this.airT = 0; this.landT = 0;
       this.vx = this.vz = this.w = 0; this.gear = 1; this.rpm = this.m.idle; this.q.i = -1; this.cSx = this.cSz = 0; this.cSr = null; this.xgl = 0; this.xglT = 0; if (this.xgK) this.xgK = 0;   // (a knock's slide and lost grip gone: kTake; xgK: kTakeN's mark, a field only of a car it marked)
       this.wPath = 0; this.vAngP = null; this.csS = 0; this.csWd = 0; this.csB = 0; this.csBx = 0; this.csCo = 0; this.csLt = 0; this.csLp = 0; this.csThrP = 0; this.csK = 0; this.csKc = 0; this.csKs = null; this.csAn = 0; this.csAT = 0; this.csWcap = 1;
@@ -3649,7 +3762,7 @@ const Core = (function () {
     }
     _nova(dt, trk) {
       const M = this.m, P = this.arc || ARC[M.id] || ARC.kaze, A = this.assist, K = NVK, KC = CSK, lv = ASSISTS.indexOf(A);
-      const CA = CSASSIST[lv] || CSASSIST[2], NA = NVASSIST[lv] || NVASSIST[2], CP = CSP[M.id] || CSP.kaze, SL = this.nvSl ? K.slide : null, balR = SL ? SL.balR : K.balR;
+      const CA = CSASSIST[lv] || CSASSIST[2], NH = NVASSIST[2], NA = NVASSIST[lv] || NH, CP = CSP[M.id] || CSP.kaze, SL = this.nvSl ? K.slide : null, balR = SL ? SL.balR : K.balR;
       if (trk.hasElev) { trk.query(this.x, this.z, this.q.i, this.q); const e = trk.elevAt(this.q.s, _elv); this.roadY = trk.def.barrier ? trk.elevAt(trk.hs(this.q), _elv2).y : e.y; this.gradeNow = e.grade; this.curvNow = e.curv;   // (as cs: def.barrier, the height continuous over the run-off)
         if (this.q.k >= 0 && this.q.fb > 0) { this.roadY = this.q.y; this.gradeNow = this.q.g; this.curvNow *= 1 - this.q.fb; }   // (as cs: a side road's own height)
         if (trk.def.ringH) this.roadY = trk.ringY(this.x, this.z, this.roadY); }   // (as cs: round a roundabout, its zone's own surface)
@@ -3660,7 +3773,9 @@ const Core = (function () {
       if (trk.hill && trk.hasElev) hillGround(this, trk);   // (Chapman's Peak: on a hill's foot behind the barrier line, Track.hill)
       if (this.rl) { this.xRollStep(dt); return; }
       if (this.csKc) { this.w += this.csKc * K.kick; this.csKc = 0; }   // (cs's attitude kick from the traffic, debris or the police: a turn of the yaw here)
-      if (this.nvH !== this.h) this.nvA = 0;   // (the heading set from outside, e.g. put back on the road: no slide carried over)
+      if (this.nvAt === undefined) { this.nvAn = this.nvAr = this.nvAt = this.nvBf = this.nvBr = this.nvHb = this.nvKt = this.nvQ = this.nvTi = this.nvW = this.nvWd = this.nvWr = 0; this.nvWo = this.w; }   // (nova's own state starts here, at its first step: the constructor leaves the keys undefined, so a car of cs's never carries them; place() zeroes them only once they are)
+      if (!this.tl && Math.abs(this.w - this.nvWo) > K.knW) this.nvKt = K.knT;   // (the yaw rate changed from outside: a knock. Not with a semi-trailer, whose hitch turns the tractor every step)
+      if (this.nvH !== this.h) { this.nvA = this.nvAn = this.nvAt = 0; this.nvAr = this.w; }   // (the heading set from outside, e.g. put back on the road: no slide carried over)
       const nA = this.nvA || 0, ch = Math.cos(this.h - nA), sh = Math.sin(this.h - nA);   // (the tyres' frame: the body turned back by its slide nA)
       const cb = Math.cos(this.h), sb = Math.sin(this.h);
       const vl = this.vx * ch + this.vz * sh, vt = -this.vx * sh + this.vz * ch;
@@ -3673,31 +3788,35 @@ const Core = (function () {
       // ---- per-wheel surfaces (as cs): each axle's drive and side grip, the drag on each side; a wheel kicked up off a kerb grips less ----
       const Z = this.nvZ || (this.nvZ = [0, 0, 0, 0, 0, 0, 0, 0]);   // (the kerbs' lift of each wheel, m, and its rate, m/s: below)
       const tw = this.tw, wpos = _wpos; wpos[0][0] = a; wpos[0][1] = -tw; wpos[1][0] = a; wpos[1][1] = tw; wpos[2][0] = -b; wpos[2][1] = -tw; wpos[3][0] = -b; wpos[3][1] = tw;
-      let muF = 0, muR = 0, curb = 0, kb = 0, dragC0 = 0, dragC1 = 0, latF = 0, latB = 0, dragP = 0, dragN = 0, gb = 0, gF = 0, gR = 0, skB = 0, skG = 0, dgL = 0, dgH = 0;
+      let muF = 0, muR = 0, curb = 0, kb = 0, dragC0 = 0, dragC1 = 0, latF = 0, latB = 0, dragP = 0, dragN = 0, gb = 0, gF = 0, gR = 0, skB = 0, skG = 0, dgL = 0, dgH = 0, bmF = 0, bmR = 0, lsn = 0;
       const gn = this.nvG || (this.nvG = [0, 0, 0, 0]);   // (the grass's bumps under each wheel, -1..1: below)
       const kg = this.kt ? ktGrip(this) : null;   // (the Kolibri's own tyres, Car.kt, as cs: each wheel's wear, cold after a stop; a tyre on fire)
       for (let k = 0; k < 4; k++) {
         const wx = this.x + wpos[k][0] * cb - wpos[k][1] * sb, wz = this.z + wpos[k][0] * sb + wpos[k][1] * cb;   // (the wheels where the body has them)
         const q = trk.query(wx, wz, this.wq[k].i >= 0 ? this.wq[k].i : this.q.i, this.wq[k]);
-        const sf0 = trk.surface(q, true), sf = sf0 === 5 && trk.surf2 ? trk.surf2(wx, wz, this.y) : sf0, off = LOOSE[sf] && !(this.inPit && M.loose > 1), fl = this.flat & (1 << k), pf = this.flt && this.flt.pw === k ? this.flt.pk : 0, wl = this.wreck ? this.wreck.wl & (1 << k) : 0; this.ws[k] = sf === 9 ? 2 : sf; if (sf === 2 || sf === 3 || sf === 9) dgL++; else if (!LOOSE[sf]) dgH++;   // (as cs: the tall grass is grass to the rest of the game)
+        const sf0 = trk.surface(q, true), sf = sf0 === 5 && trk.surf2 ? trk.surf2(wx, wz, this.y) : sf0, off = LOOSE[sf] && !(this.inPit && M.loose > 1), fl = this.flat & (1 << k), pf = this.flt && this.flt.pw === k ? this.flt.pk : 0, wl = this.wreck ? this.wreck.wl & (1 << k) : 0; this.ws[k] = sf === 9 ? 2 : sf; if (sf === 2 || sf === 3 || sf === 9) dgL++; else if (!LOOSE[sf]) dgH++; if (LOOSE[sf]) lsn += 0.25;   // (as cs: the tall grass is grass to the rest of the game)
         const snw = trk.snowK && (sf === 5 || sf === 6), sk = snw ? trk.snowK / this.wx.r : 1; skG += sk * 0.25; skB += (snw ? trk.snowK / this.wx.rb : 1) * 0.25;   // (winter gravel packed with snow: its share of the grip, and of the brakes below; the rain's share taken out, snow on snow)
         const S = CSSURF[sf], lk = (M.loose && off ? M.loose : 1) * (wl ? LOSTW.tr : fl ? FLAT.tr : 1 - (1 - PUNC_TR) * pf) * sk * (kg ? kg[k] : 1) * (this.dTy ? deliTyre(this.dTy, sf, trk, this.wet, this.wx) : 1), tr = S.tr * lk;
-        const lt = S.lat * lk * (kg ? kg[4] : 1) * (M.loose && off ? (1 - (1 - M.loose) * K.slick) / M.loose : 1) * (sf === 1 ? K.kerbLat : 1) * (1 - clamp(Z[4 + k] * K.kerbG, 0, 0.35));   // (slicks on loose ground: K.slick of cs's side grip lost)
+        const bmp = 1 - clamp(Z[4 + k] * K.kerbG, 0, 0.35); if (k < 2) bmF += bmp * 0.5; else bmR += bmp * 0.5;   // (a wheel going up over a kerb or a bump grips less)
+        const lt = S.lat * lk * (kg ? kg[4] : 1) * (M.loose && off ? (1 - (1 - M.loose) * K.slick) / M.loose : 1) * (sf === 1 ? K.kerbLat : 1) * bmp;   // (slicks on loose ground: K.slick of cs's side grip lost)
         if (k < 2) muF += tr * 0.5; else muR += tr * 0.5; if (sf === 1) { curb++; kb |= 1 << k; }
         if (sf === 2 || sf === 9) { const n = Math.sin(K.grK * (1.9 * wx + 0.7 * wz)) * Math.sin(K.grK * (1.3 * wz - 0.4 * wx) + 1.7); gn[k] = n; gb |= 1 << k; if (k < 2) gF += n; else gR += n; }   // (the grass, the tall grass too: a bumpy field, the same bumps in the same place)
-        const ld = (M.looseDrag && off ? M.looseDrag : 1) * (sf === 2 || sf === 9 ? K.grassD : 1);   // (the tall grass: cs's own drag for it, as much more than the grass's as in cs)
+        const ld = (M.looseDrag && off ? M.looseDrag : 1) * (sf === 2 || sf === 9 ? K.grassD + (1 - K.grassD) * sstep(K.grassS[0], K.grassS[1], Math.abs(this.nvA || 0)) : 1);   // (the grass: K.grassD of cs's drag, all of it in a seen slide, K.grassS; the tall grass: cs's own drag for it, as much more than the grass's as in cs)
         const c0 = wl ? S.c0 * ld + LOSTW.c0 : fl ? S.c0 * ld + FLAT.c0 : S.c0 * ld + FLAT.c0 * pf, c1 = wl ? S.c1 * ld + LOSTW.c1 : fl ? S.c1 * ld + FLAT.c1 : S.c1 * ld + FLAT.c1 * pf;
         const dk = (c0 * Math.min(1, spd / 3) + c1 * spd) * 0.25;
         dragC0 += c0 * 0.25; dragC1 += c1 * 0.25;
         if (k < 2) latF += lt * 0.5; else latB += lt * 0.5;
         if (k & 1) dragP += dk; else dragN += dk;
       }
+      const nTc = NA.tc + (NH.tc - NA.tc) * lsn, nTs = NA.ts + (NH.ts - NA.ts) * lsn, nSp = NA.sp * (1 - lsn), nYs = NA.ys + (NH.ys - NA.ys) * lsn, nYp = NA.yp + (NH.yp - NA.yp) * lsn;   // (the drive's part of the assists: on loose ground every level has the high one's, NVASSIST)
       this.onCurb = curb;
       const gd = grounded ? dirtGrip(this, dgL, dgH, spd * dt) : 1;   // (earth on the tyres after grass or sand)
       const wg = this.wet * (this.glassK || 1), muSurf = (muF + muR) * 0.5 * wg;
       const wB = this.wx.b * skB * gd, muBrk = muSurf / (this.wx.k * skG);   // (the brakes, as cs: the road's own grip softened, times the weather's share of the brakes)
       const muDrv = (M.drive === 'FF' ? muF * wg : M.drive === 'AWD' ? muSurf : muR * wg) * gd;
       latF *= wg * gd; latB *= wg * gd;
+      let lFd = latF, lBd = latB;   // (what the steer and the assists reckon with: on the grass its bumps' share of the grip evened out over K.grT s, not step by step; the tyres feel each bump)
+      if (gb) { const e = Math.min(1, dt / K.grT); this.nvBf = (this.nvBf || 1) + (bmF - (this.nvBf || 1)) * e; this.nvBr = (this.nvBr || 1) + (bmR - (this.nvBr || 1)) * e; lFd *= this.nvBf / bmF; lBd *= this.nvBr / bmR; } else if (this.nvBf) this.nvBf = this.nvBr = 0;
       const fwd = vl > 0.5;
       const beta = spd > 1.5 && fwd ? Math.atan2(vt, vl) : 0;   // (in the tyres' frame; the body's is beta - nA)
       const ab = Math.abs(beta);
@@ -3770,36 +3889,66 @@ const Core = (function () {
       const kq = this.tl ? tlKing(this) : 0, xk = kq ? this.tl.D.kp[0] : 0;   // (a semi-trailer's kingpin presses its axles down too, the rear most: tlKing)
       const capF = kq ? mu0 * latF * G * (m * lF + kq * (xk + b) / L) : mu0 * latF * m * G * lF, capR = kq ? mu0 * latB * G * (m * lR + kq * (a - xk) / L) * balR : mu0 * latB * m * G * lR * balR;   // each axle's side peak (N)
       const kvU = ARC[M.id] ? P.kv / ARC[M.id].kv : 1;
-      const aLs = mu0 * G * Math.min(latF, latB * balR) * K.capK;                       // the lateral acceleration full lock asks for (m/s^2)
+      const aLs = mu0 * G * Math.min(lFd, lBd * balR) * K.capK;                       // the lateral acceleration full lock asks for (m/s^2)
       const wCap = Math.min(aLs / v, KC.wMax * CP.w * kvU, v / (this.tl ? TLK.rMin : KC.rMin)) * CA.lock;   // (a semi-trailer behind: a wider turn, TLK.rMin, as cs)
       this.csWcap = wCap;
       const lo = sstep(K.vLo, K.vHi, spd), sA = Math.min(1, Math.abs(s));                 // lo 0: parking (kinematic), 1: the tyres
-      const wD = s * wCap, aD = Math.abs(wD) * v, sg = Math.sign(wD);
-      const alFn = nvSlip(aD / Math.max(0.1, mu0 * latF * G), K.aPk), alRn = nvSlip(aD / Math.max(0.1, mu0 * latB * G * balR), K.aPkR);
+      const kB = fwd ? Math.min(1, Math.sqrt(Math.max(0.04, K.comb * K.comb - (fb / m / Math.max(0.1, mu0 * G * Math.min(lFd, lBd * balR))) ** 2))) : 1;   // (the side grip the brakes leave: the friction ellipse, as cs's aN)
+      const tv = clamp(KC.tv0 * Math.pow(v / 27.78, KC.tvE), KC.tvLo, KC.tvHi) * (1 + KC.tvLoose * (1 - Math.min(1, latF, latB))) * (CP.tv || 1), cpT = P.tz ? CP.turn * P.tz : CP.turn;   // (cs's tau_v and turn-in share)
+      const loC = sstep(2.5, 8, spd), c7 = 0.7 * KC.ceil, c3 = 0.3 * KC.ceil, tO = KC.tOutK * CP.out * CA.out * tv;   // (cs's: the slide's share by the speed, its soft ceiling, the time it goes out in)
+      let kC = 1;   // (cs's soft ceiling of the slide, KC.ceil: past 0.7 of it the nose and with it the travel turn less than the steer asks for; the same share here)
+      if (fwd && grounded) { const aU = Math.abs(tv * s * wCap * loC + (this.csBx || 0) + Math.sign(s) * sA * (CP.coast * (this.csCo || 0) + CP.thr * thr) * loC); if (aU > c7) kC = 1 - loC * (1 - (c7 + c3 * Math.tanh((aU - c7) / c3)) / aU); }
+      const wD1 = clamp(s * wCap * kC, -aLs * kB / v, aLs * kB / v);   // (on the brakes the turn asked for is what they leave)
+      // (the turn asked for builds and unwinds as cs's slide does, by cs's own times: in over tIn, out over ~0.8 tau_v, a quick flick to the other side; K.lag)
+      let wF = this.nvW || 0;
+      { const dR = this.nvWr = (this.nvWr || 0) + ((wD1 - (this.nvWd || 0)) / dt - (this.nvWr || 0)) * Math.min(1, dt / K.leadT); this.nvWd = wD1;
+        const wT = wD1 * dR < 0 && this.isPlayer ? wD1 + clamp(KC.leadOut * dR, -0.8 * Math.abs(wD1), 0.8 * Math.abs(wD1)) : wD1;   // (a falling demand leads, as cs's does: KC.leadOut)
+        const er = wT - wF, bld = wT * wF >= 0 && Math.abs(wT) > Math.abs(wF), kR = clamp(-wT * Math.sign(wF) * tv / 0.05, 0, 1), rt = (bF > 0.3 ? KC.rateB : KC.rateN) * cpT / tv;
+        const tlL = this.tl ? K.tlLag : 1, lg = clamp(K.lagD / v, K.lagV, K.lag) * tlL, dW = clamp(bld ? er * cpT / (KC.tIn * lg) : er / ((tO + (KC.tRev - tO) * kR) * (K.lagO + (K.lagOl - K.lagO) * (1 - sstep(11, 22, v)))), -rt, rt) * dt, w0 = wF;   // (K.tlLag: a semi-trailer behind, the turn builds slower, as cs's does)
+        wF = !fwd || spd < K.vLo || !grounded || !this.isPlayer ? wD1 : Math.abs(dW) >= Math.abs(er) ? wT : wF + dW; this.nvW = wF;
+        if (wF * w0 > 0 && Math.abs(wF) < Math.abs(w0)) wF = clamp(wF + K.leadO * sstep(22, 44, v) * (wF - w0) / dt, Math.min(wD1, wF), Math.max(wD1, wF)); }   // (unwinding at speed: ahead by what the tyres take to follow, K.leadO)
+      const wD = wF, aD = Math.abs(wD) * v, sg = Math.sign(wD);
+      const alRn = nvSlip(aD / Math.max(0.1, mu0 * lBd * G * balR * kB), K.aPkR);
       const bSS = b * wD / v - sg * alRn;                                                  // the steady body slip that goes with it
-      let dl = lo * (L * wD / v + sg * (alFn - alRn + K.lockX * sstep(0.8, 1, sA))) + (1 - lo) * Math.atan(L * wD / v);
+      this.nvQ = (this.nvQ || 0) + ((Math.abs(wD) > 0.02 ? (1 - clamp(this.wPath / wD, 0, 1)) * sstep(0, K.turnA, aD / Math.max(0.1, aLs)) : 0) - (this.nvQ || 0)) * Math.min(1, dt / K.turnT);   // (the share of the turn asked for that the car is not making, evened out over K.turnT s; none as the wheel goes back to the middle)
+      const bSA = b * wD * (1 - this.nvQ) / v - sg * alRn;                                  // the one of the turn the car is really in (a heavy car losing its turn at low speed was held straight by the asked one's)
       const gl = this.ck ? this.ck.gl : (this.xgl || 0);   // (a crash in the run from the police, Razbijanje's knock: the grip lost for a moment)
       const gK = gl > 0 && this.xgK && !this.ck ? gl : 0;   // (Realistična's knock from a car, kTakeN: its share of the two helpers below goes with the grip; 0 without a knock)
-      if (fwd && spd > 3) dl += gK > 0 ? lo * (NA.cs * (beta - bSS) + NA.yf * L * (wD - this.w) / v) * (1 - gK) : lo * (NA.cs * (beta - bSS) + NA.yf * L * (wD - this.w) / v);   // the drift assist: toward the travel by its share of the excess slide; the yaw follow
-      dl = clamp(dl, -K.stMax, K.stMax);
-      // ---- the tyres: slip angles, the drive and brakes on the axles, the friction ellipse, the side forces ----
-      const vlA = Math.max(vl, 1);
-      const alF = Math.atan2(vt + a * this.w, vlA) - dl, alR = Math.atan2(vt - b * this.w, vlA);
+      // ---- the drive on the axles (before the wheels are turned: what the front ones pull into the turn is theirs) ----
+      const vlA = Math.max(vl, 1), alR = Math.atan2(vt - b * this.w, vlA);
       const dF = M.drive === 'FF' ? 1 : M.drive === 'AWD' ? 0.4 : 0;
       const exF = Math.max(1, capF * K.comb), exR = Math.max(1, capR * K.comb);
+      const kD = K.dragK * lo * (1 - sstep(K.attD[0], K.attD[1], Math.abs(bSA - beta)));   // (while the tyres grip their side forces take no speed and the slide that is seen scrubs it as cs's: K.dragK; past that the tyres' own drag)
+      const F0 = F; let xF = 0;
       if (F > 0 && fwd && grounded) {   // traction control (the drift assist's tc): the drive gets what the cornering leaves its axle(s), as in cs
-        const aY = Math.max(aD, Math.abs(this.csAn)), left = (cap, ex, l0) => ex * Math.sqrt(Math.max(0, 1 - Math.min(1, m * aY * l0 / Math.max(1, cap)) ** 2)) * NA.tc;
+        const aY = Math.max(aD, Math.abs(this.csAn)), left = (cap, ex, l0) => { const e = ex * Math.sqrt(Math.max(0, 1 - Math.min(1, m * aY * l0 / Math.max(1, cap)) ** 2)); return (e + (Math.sqrt(Math.max(0, ex * ex - Math.min(cap, m * aY * l0) ** 2)) - e) * nYp) * nTc; };
         if (dF < 1) F = Math.min(F, left(capR, exR, lR0) / (1 - dF));
         if (dF > 0) F = Math.min(F, left(capF, exF, lF0) / dF);
-        const sR = Math.abs(alR) / K.aPkR;   // (and the rear tyres' slip: past NA.ts of their peak the drive is cut back, the tail does not run away)
-        if (dF < 1 && sR > NA.ts) F *= 1 - lo * (1 - Math.max(0.1, 1 - (sR - NA.ts) / 0.4));   // (not when parking or pulling away: lo)
+        const sR = Math.abs(alR) / K.aPkR;   // (and the rear tyres' slip: past ts (NVASSIST) of their peak the drive is cut back, the tail does not run away)
+        if (dF < 1 && sR > nTs) F *= 1 - lo * (1 - Math.max(0.1, 1 - (sR - nTs) / 0.4));   // (not when parking or pulling away: lo)
       }
-      const bS = clamp(lF + K.brkF + NA.bb, 0.5, 0.9);   // (the brakes' front share follows the load: on the brakes it moves forward)
+      if (F0 > 0 && fwd && grounded && kD > 0) { const aC = KC.comb * aLs, aN = Math.min(aLs, Math.max(aD, Math.abs(this.csAn), gb ? Math.abs(s) * wCap * spd : 0)), cb = Math.cos(Math.min(1.2, Math.abs(beta - nA))); xF = kD * (Math.min(F0, m * Math.sqrt(Math.max(0, aC * aC - aN * aN))) * cb - F); F += Math.min(0, xF); xF = Math.max(0, xF); }   // (while they grip the drive is cs's: what the whole car's turn leaves, along the body as it is seen; on the grass's bumps the turn the wheel asks for, K.grSc; what the driven axle cannot take of it, xF, goes to the speed)
+      const uF = aD / Math.max(0.1, mu0 * lFd * G * kB), dl0 = Math.min(K.stMax, L * aD / (v * v) + Math.max(0, nvSlip(uF, K.aPk) - alRn));
+      const alFn = nvSlip(Math.max(0, uF - (F > 0 && fwd && grounded ? lo * F * dF * Math.sin(dl0) / Math.max(1, capF * kB) : 0)), K.aPk);   // (driven front wheels pull the car into the turn by their own share: the tyres are asked for that much less, the turn stays the one asked for)
+      let dl = lo * (L * wD / v + sg * (alFn - alRn + K.lockX * sstep(0.8, 1, sA) * sstep(0.93, 1, kC) * sstep(0.85, 1, aD / Math.max(0.1, aLs * kB)))) + (1 - lo) * Math.atan(L * wD / v);
+      if (this.tl) {   // (a semi-trailer on the kingpin holds the tractor's turn back: what is missing of the turn asked for is steered in, K.tlI; down to K.vLo, where lo has let it go: let go at once at K.vHi it jerked)
+        const mx = K.tlMax * Math.abs(wD);
+        this.nvTi = fwd && spd > K.vLo && grounded && !this.tl.fall ? clamp((this.nvTi || 0) + (wD - this.wPath) * K.tlI * dt, -mx, mx) : 0;
+        dl += lo * L * this.nvTi / v;
+      }
+      if (fwd && spd > K.vLo && grounded && bF > 0 && !this.tl) dl += lo * K.brP * Math.min(1, bF / 0.3) * L * sg * Math.min(0, sg * (wD - this.wPath)) / v;   // (on the brakes the travel swings round faster than the turn asked for as the speed falls: steered back to it, K.brP)
+      if (fwd && spd > 3) dl += lo * (NA.cs * (beta - bSS) + NA.yf * L * (wD - this.w) / v) * (1 - gK);   // the drift assist: toward the travel by its share of the excess slide; the yaw follow
+      if (fwd && spd > 3) { const a0 = Math.atan2(vt + a * this.w, vlA), sx = K.slipX * K.aPk + (1 - lo) * K.stMax; dl = clamp(dl, a0 - sx, a0 + sx); }   // (not past the front tyres' peak: K.slipX)
+      dl = clamp(dl, -K.stMax, K.stMax);
+      // ---- the tyres: slip angles, the drive and brakes on the axles, the friction ellipse, the side forces ----
+      const alF = Math.atan2(vt + a * this.w, vlA) - dl;
+      const bS = clamp(lF + (K.brkF + NA.bb) * (1 - K.brkS * sA), 0.5, 0.9);   // (the brakes' front share follows the load: on the brakes it moves forward)
       const FxF = clamp(F * dF - (fwd ? fb : 0) * bS, -exF, exF), FxR = clamp(F * (1 - dF) - (fwd ? fb : 0) * (1 - bS), -exR, exR);
       const yK = lo * (1 - gl);
-      const wsp = F > 0 && fwd ? clamp(spin * NA.sp, 0, 0.45) : 0;   // (the driven wheels spinning: their side grip goes too; the low assists only)
-      const FyF = -Math.sign(alF) * capF * Math.sqrt(Math.max(0, 1 - (FxF / exF) ** 2)) * nvCurve(Math.abs(alF), K.aPk) * yK * (1 - wsp * dF);
-      const FyR = -Math.sign(alR) * capR * Math.sqrt(Math.max(0, 1 - (FxR / exR) ** 2)) * nvCurve(Math.abs(alR), K.aPkR) * yK * (1 - wsp * (1 - dF));
+      const wsp = F > 0 && fwd ? clamp(spin * nSp, 0, 0.45) : 0;   // (the driven wheels spinning: their side grip goes too; the low assists only)
+      const nvEl = (cap, ex, Fx, cv) => { const e = Math.min(cap * cv, Math.sqrt(Math.max(0, ex * ex - Fx * Fx))); return Fx > 0 && nYp < 1 ? e + (cap * Math.sqrt(Math.max(0, 1 - (Fx / ex) ** 2)) * cv - e) * (1 - nYp) : e; };   // (the friction ellipse; on the brakes as cs's: the side peak whole until they take more than the circle of comb x it leaves; the drive by nYp)
+      const FyF = -Math.sign(alF) * nvEl(capF, exF, FxF, nvCurve(Math.abs(alF), K.aPk)) * yK * (1 - wsp * dF);
+      const FyR = -Math.sign(alR) * nvEl(capR, exR, FxR, nvCurve(Math.abs(alR), K.aPkR)) * yK * (1 - wsp * (1 - dF));
       // ---- forces (body frame) and the yaw torque ----
       let Fx = 0, Fy = 0, Mz = 0;
       const ux = spd > 0.05 ? vl / spd : 1, uy = spd > 0.05 ? vt / spd : 0, cd = Math.cos(dl), sd = Math.sin(dl);
@@ -3807,9 +3956,12 @@ const Core = (function () {
         Fx += FxF * cd - FyF * sd + FxR; Fy += FxF * sd + FyF * cd + FyR;
         Mz += a * (FxF * sd + FyF * cd) - b * FyR;
       } else { Fx += F; if (fb > 0) { Fx -= ux * fb; Fy -= uy * fb; } }
+      if (xF > 0) { Fx += ux * xF; Fy += uy * xF; }
+      if (fwd && grounded && kD > 0) { const Dy = (-FyF * sd) * ux + (FyF * cd + FyR) * uy; if (Dy < 0) { Fx -= ux * Dy * kD; Fy -= uy * Dy * kD; } }
       if (gb && fwd && grounded) { const fb2 = K.grB * m * G * 0.25 * Math.min(1, spd / 10); Fy += (gF + gR) * fb2; Mz += (a * gF - b * gR) * fb2; }   // (the grass's bumps knock the wheels on it sideways: the car fidgets, K.grB)
+      if (fwd && grounded && spd > 1.5) { const sc = m * (K.scrub + (KC.scrub - K.scrub) * kD) * Math.max(Math.abs(this.csAn), gb ? Math.min(aLs, Math.abs(s) * wCap * spd, K.grSc * Math.abs(this.csAn)) : 0) * Math.min(2, Math.tan(Math.min(1.1, Math.abs(beta - nA)))); Fx -= ux * sc; Fy -= uy * sc; }   // (the slide scrubs the speed, as cs's: K.scrub; on the grass's bumps by the turn asked for, at most K.grSc x the turn there is)
       const lowGrip = 1 - lo;
-      if ((lowGrip > 0 || !fwd) && grounded) Fy += clamp(-vt * m / dt, -G * m * 1.5, G * m * 1.5) * (fwd ? lowGrip : 1);
+      if ((lowGrip > 0 || !fwd) && grounded) Fy += clamp(((fwd ? b * this.w : 0) - vt) * m / dt, -G * m * 1.5, G * m * 1.5) * (fwd ? lowGrip : 1);   // (the rear axle rolls, the middle goes round it: held at the middle the rear tyres dragged sideways and a full lock on the grass stalled the car)
       if (gl > 0 && grounded && fwd) Fy += clamp(-vt * m / dt, -G * m * CRASH.slide, G * m * CRASH.slide) * gl * lo;   // (the tyres scrub the slide)
       // ---- air + rolling + surface drag, slope, bank (cs's shared blocks); the drag of one side's wheels pulls the car round ----
       const cdA = m * SW_DRAG * (M.cDrag / 0.42) * (this.drs ? DRS_DRAG : 1) * (this.tow ? 1 - TOW_DRAG * this.tow : 1);
@@ -3830,8 +3982,11 @@ const Core = (function () {
         Fx += fl; Fy += m * (-wx * sh + wz * ch); Fgrav += fl; }
       if (this.hl && this.hl.on && grounded) { const hl = this.hl, k = -m * G / Math.sqrt(1 + hl.lat * hl.lat + hl.lon * hl.lon); Fx += k * hl.lon; Fy += k * hl.lat; Fgrav += k * hl.lon; }   // (down a hill's slope, hillGround)
       // ---- the stability aid (the drift assist): past its slide angle a yaw torque back, while the slide still grows ----
-      const att = bSS - beta;   // (the slide beyond the steady one the steer asks for)
-      if (fwd && grounded && spd > 4) { const ex = Math.abs(att) - NA.att; if (ex > 0 && this.w * att > 0) Mz -= gK > 0 ? Math.sign(att) * NA.k * ex * this.I * lo * (1 - gK) : Math.sign(att) * NA.k * ex * this.I * lo; }
+      const att = bSA - beta;   // (the slide beyond the steady one of the turn the car is in)
+      const sT = Math.min(1, sA * 4);   // (below the highest assist the yaw follow eases off, ys and yp, only as far as the wheel is turned: with it back in the middle
+                                        // it follows whole, or a car let go of on the throttle kept its slide and went round in a circle)
+      if (fwd && grounded && spd > 4) { const ex = Math.abs(att) - NA.att; if (ex > 0 && this.w * att > 0) Mz -= Math.sign(att) * NA.k * ex * this.I * lo * (1 - gK);
+        Mz += clamp((this.wPath - att / K.yawTb - this.w) / K.yawTw, -K.yawAcc, K.yawAcc) * this.I * lo * (1 - (1 - nYs) * sT) * (1 - hb) * (1 - gl) * (1 - sstep(0.5, 1, ab)) * (1 - (1 - nYp) * sT * sstep(K.yawPw, K.yawPw + 0.2, FxR / exR)); }   // (the yaw follow, K.yawTb)
       // ---- yaw: the torque; parking: the kinematic turn; reversing as cs; in the air the spin dies away ----
       if (!grounded) this.w *= Math.exp(-dt / KC.airYawT);
       else if (!fwd) { const rT = (vl < -0.5 ? -stIn : 0) * Math.min(Math.abs(vl) / P.rmin, 1.6); this.w += (rT - this.w) * Math.min(1, dt / KC.tR); }
@@ -3841,11 +3996,35 @@ const Core = (function () {
       const ax = (Fx * ch - Fy * sh) / m, az = (Fx * sh + Fy * ch) / m;
       this.vx += ax * dt; this.vz += az * dt;
       this.x += this.vx * dt; this.z += this.vz * dt; this.h += this.w * dt;
-      // ---- the body's slide in a corner (K.attT): into the turn with the path rate, in phase with it; none when parking, reversing or spinning ----
-      const aM = Math.max(0, (SL ? SL.attMax : K.attMax) + 0.2 - ab);   // (less of it the more the tyres slide themselves)
-      const aT = !grounded ? nA : fwd ? clamp((SL ? SL.attT * wD : K.attT * this.wPath), -aM, aM) * sstep(5, 12, spd) * (1 - sstep(0.5, 1, ab)) : 0;   // (the sliding style: by the turn asked for, ahead of the path)
-      const nA2 = nA + (aT - nA) * Math.min(1, dt / K.attLag);
-      this.h += nA2 - nA; this.nvA = nA2; this.nvH = this.h;
+      // ---- the body's slide in a corner: cs's own attitude law, so the nose turns as cs's does (the camera follows it). The nose leads the
+      // travel by tau_v x the turn asked for, the brakes', the lift's and the throttle's share on top (CSP), in over tIn and out over
+      // ~0.8 tau_v (Car.nvAt). The tyres' own small slip is taken out of it (the nose is cs's, not cs's plus the tyres'); a real slide,
+      // past K.attD of the steady one, shows on top; none when parking, reversing or spinning ----
+      let nA2 = nA, nLo = 0;
+      if (SL) { const aM = Math.max(0, SL.attMax + 0.2 - ab), aT = !grounded ? nA : fwd ? clamp(SL.attT * wD, -aM, aM) * sstep(5, 12, spd) * (1 - sstep(0.5, 1, ab)) : 0;   // (the sliding style: by the turn asked for)
+        nA2 = nA + (aT - nA) * Math.min(1, dt / K.attLag); this.nvAt = nA2; }
+      else if (grounded) { const dir = s > 0.01 ? 1 : s < -0.01 ? -1 : 0, wA = s * wCap, dwA = (wA - this.csWd) / dt; this.csWd = wA;
+        const bxT = CP.bx * CA.bx * (this.isPlayer ? 1 : KC.aiBx) * Math.min(1, bF / KC.bxFull) * sA * sstep(8, 16, spd) * dir;
+        this.csBx += (bxT - this.csBx) * Math.min(1, dt / (Math.abs(bxT) > Math.abs(this.csBx) ? KC.bxOn : KC.bxOff));
+        this.csCo += ((thr < 0.1 && bF < 0.05 ? 1 : 0) - this.csCo) * Math.min(1, dt / KC.coastT);
+        const aSS = tv * wA * loC, lIn = wA * dwA > 0 ? tv * KC.lead * dwA * loC : 0, lOut = wA * dwA < 0 ? clamp(tv * KC.leadOut * dwA, -0.8 * Math.abs(aSS), 0.8 * Math.abs(aSS)) * loC : 0;
+        const hbT = fwd ? KC.hbX * hb * clamp(2 * s, -1, 1) : 0, hbB = hbT * this.nvHb >= 0 && Math.abs(hbT) >= Math.abs(this.nvHb), hbO = hbB ? 0 : (this.nvHb - hbT) * Math.min(1, dt / tO);
+        this.nvHb = hbB ? hbT : this.nvHb - hbO;   // (cs's handbrake share of the slide, KC.hbX; let go, it goes out over cs's tOut and the travel comes round to the nose, K.hbPath, as cs's path does: the nose does not swing back)
+        const rotX = CP.pwr * CA.layer * (this.isPlayer ? 1 : KC.aiBx) * thr * Math.min(1, this.spin * 1.5) * sA * dir * (1 - sstep(22, 30, spd));   // (cs's power rotation: the driven wheels spinning in a turn swing the tail out)
+        const aU = fwd ? aSS + lOut + this.csBx + dir * sA * (CP.coast * this.csCo + CP.thr * thr) * loC + lIn + (1 - KC.kPath) * rotX + this.nvHb : 0;   // (and cs's handbrake share)
+        const aT = Math.abs(aU) < c7 ? aU : Math.sign(aU) * (c7 + c3 * Math.tanh((Math.abs(aU) - c7) / c3)), a0 = this.nvAt, er = aT - a0, bld = aT * a0 >= 0 && Math.abs(aT) > Math.abs(a0);
+        const rt = (bF > 0.3 ? KC.rateB : KC.rateN) * cpT, kR = clamp(-aT * Math.sign(a0) / 0.05, 0, 1), dA = clamp(bld ? er * cpT / KC.tIn : er / (tO + (KC.tRev - tO) * kR), -rt, rt) * dt;
+        this.nvAt = Math.abs(dA) >= Math.abs(er) ? aT : a0 + dA;
+        const nT = fwd ? (this.nvAt + (bSA - att * (1 - sstep(K.attD[0], K.attD[1], Math.abs(att)))) * sstep(K.vLo, K.vHi, spd)) * (1 - sstep(0.5, 1, ab)) : 0;
+        const rA = (bF > 0.3 ? KC.rAccB : KC.rAcc) * dt, rT = this.w + (nT - this.nvAn) / dt + (this.nvAn - nA) / K.attC, r1 = this.nvAr + clamp((rT - this.nvAr) * Math.min(1, dt / KC.tR), -rA, rA);   // (the nose's yaw rate follows as cs's does: tR, rAcc; what that leaves behind closes gently, K.attC)
+        nA2 = nA + (r1 - this.w) * dt; this.nvAr = r1; this.nvAn = nT;
+        if (fwd && hbO && !hbT) { const d = clamp(hbO * K.hbPath, -Math.abs(this.nvAt), Math.abs(this.nvAt)) * (hbO * this.nvAt > 0 ? 1 : 0); nLo += d; this.nvAt -= d; this.nvAn -= d; }
+        if (fwd && spd < K.vHi) { const f = Math.min(1, (1 - sstep(K.vLo, K.vHi, spd)) * dt / K.attLo); const d = this.nvAt * f; nLo += d; this.nvAt -= d; this.nvAn -= d; } }   // (at a crawl the travel comes round to the nose, as cs's: the slide shown goes into the heading and the travel, K.attLo)
+      if (SL || !grounded) { this.nvAr = this.w; this.nvAn = nA2; }
+      else if (this.nvKt > 0) { const aM = Math.max(0, K.knM + 0.2 - ab), aT = fwd ? clamp(K.knA * this.wPath, -aM, aM) * sstep(5, 12, spd) * (1 - sstep(0.5, 1, ab)) : 0;   // (knocked: for K.knT the nose goes where the knock turns the car and slides into the turn of its path, K.knA s x the path rate up to K.knM, as before; a knock is not a turn of the wheel to ease into)
+        this.nvKt -= dt; nA2 = nA + (aT - nA) * Math.min(1, dt / K.attLag); nLo = 0; this.nvAr = this.w + (nA2 - nA) / dt; this.nvAn = nA2; }
+      this.h += nA2 - nA; this.nvA = nA2 - nLo; this.nvH = this.h; this.nvWo = this.w;
+      if (nLo) { const c = Math.cos(nLo), sn = Math.sin(nLo), x = this.vx; this.vx = x * c - this.vz * sn; this.vz = x * sn + this.vz * c; if (this.vAngP != null) this.vAngP += nLo; }   // (K.attLo: the travel turned to the nose, not a turn of the path the yaw is to follow)
       if (trk.hasElev || trk.ground2) {
         if (this.air) {
           this.airT += dt; this.vy -= JUMP_G * dt; this.y += this.vy * dt;
@@ -3893,7 +4072,7 @@ const Core = (function () {
       if (F.brT > BRK_FADE[0] && !F.brH) { F.brH = true; F.ev = 'brakes'; } else if (F.brT < BRK_FADE[0] - 120) F.brH = false;
       if (F.enT > ENG_HOT[0] && !F.enH) { F.enH = true; F.ev = 'engine'; } else if (F.enT < ENG_HOT[0] - 15) F.enH = false;
     }
-    step(dt, trk) { const r = this.phys === 'nova' ? this.stepNova(dt, trk) : this.stepCS(dt, trk); if (this.tl) tlStep(this, dt, trk); return r; }   // (a semi-trailer behind it: its own step on the kingpin, tlStep)
+    step(dt, trk) { if (this.potN > 0) POT.korak(this, dt); const r = this.phys === 'nova' ? this.stepNova(dt, trk) : this.stepCS(dt, trk); if (this.tl) tlStep(this, dt, trk); return r; }   // (a semi-trailer behind it: its own step on the kingpin, tlStep)
   }
   // a breakable vehicle's destruction state as new (Car.wreck; repairCar: all but the retirement and the refit counter)
   const wreck0 = (W) => { if (W.rule) W.rule.burn = 0; return Object.assign(W, { wl: 0, nL: 0, fix: W.fix || 0, seq: null, st: 0, at: null, hold: 0, lt: 0, dnf: !!W.dnf, dnfT: W.dnfT != null ? W.dnfT : null, side: W.side || 0,
@@ -4384,10 +4563,10 @@ const Core = (function () {
   // sliding fast is knocked away as before
   const DEB_RUN = { v: 3, k: 0.002, kMax: 0.025, m: 3, len: 2 };
   // broken glass on the road (Razbijanje: šipe, XR.glass; never online): where a knock broke a pane (applyDamage: a knock of GLASS.amt or
-  // more, a car's GLASS.perCar panes) a patch of glass r m round; a car on it grips GLASS.mu less (20 %: it slides more, in a corner too),
+  // more, a car's GLASS.perCar panes) a patch of glass r m round; a car on it grips GLASS.mu less (5 %, with damage Vklop only, P5: it slides more, in a corner too),
   // as much less as is left of it: each car driven over it scatters it, k x GLASS.pass, gone under GLASS.min (as the renderer scatters its
   // pieces, xShardsRun). At most GLASS.n patches (the oldest go first)
-  const GLASS = { amt: 0.04, perCar: 6, r: 2, mu: 0.2, pass: 0.75, min: 0.15, n: 40, v: 2 };
+  const GLASS = { amt: 0.04, perCar: 6, r: 2, mu: 0.05, pass: 0.75, min: 0.15, n: 40, v: 2 };
   function debrisGone(c, d) { if (d.on) { const j = d.on.indexOf(c); if (j >= 0) d.on.splice(j, 1); } }   // (the car off the piece: a new pass next time)
   function debrisHit(c, d) {
     const dx = d.x - c.x, dz = d.z - c.z, R = c.circles[c.circles.length - 1] + c.rad + d.r * 0.7 + 0.1;   // (beyond the car's reach: nothing to touch)
@@ -4521,9 +4700,10 @@ const Core = (function () {
       // slides a few metres (vmax: its speed across the ground when hit) instead of flying off; lying, it rests on a plate (the ridge's
       // contacts 0.55 m in from its ends: never left standing on an end). home: the world's own mesh draws it (one draw call for all the
       // boards; Render moves its part of that mesh from where it stood, Race.setProps: b.home)
-      bboard:  (() => { const hw = BB.w / 2, e = BB.h * 0.5, h0 = 1, y0 = BB.y0 - h0, yR = BB.y0 + BB.h * Math.cos(Math.PI / 6) - h0, la = hw - 0.18, rz = hw - 0.55;
-        return { m: 16, rh: 1.0, rb: 1.35, h0, e: 0.1, mu: 0.8, lift: 0.25, I: 10, dmg: 1, vmax: 8, home: true,
-          pts: [[0, -h0, -la], [0, -h0, la], [-e, y0, -hw], [-e, y0, hw], [e, y0, -hw], [e, y0, hw], [0, yR, -rz], [0, yR, rz]] }; })(),
+      // bboards: the smaller one (BB.w2 x BB.h2, on a narrow verge)
+      ...Object.fromEntries([['bboard', BB.w, BB.h, 16, 1.0, 1.35, 10], ['bboards', BB.w2, BB.h2, 10, 0.7, 1.1, 5]].map(([kind, w, h, m, rh, rb, I]) => { const hw = w / 2, e = h * 0.5, h0 = 1, y0 = BB.y0 - h0, yR = BB.y0 + h * Math.cos(Math.PI / 6) - h0, la = hw - 0.18, rz = hw - 0.55 * hw;
+        return [kind, { m, rh, rb, h0, e: 0.1, mu: 0.8, lift: 0.25, I, dmg: 1, vmax: 8, home: true,
+          pts: [[0, -h0, -la], [0, -h0, la], [-e, y0, -hw], [-e, y0, hw], [e, y0, -hw], [e, y0, hw], [0, yR, -rz], [0, yR, rz]] }]; })),
     };
     KK.bsign = KK.msign;   // (Medvode's bus stop sign: the same pole and board, another picture)
     // the roadside equipment of the real open roads (World's roadside): the plastic delineator (heavier than the old post: a little more speed lost,
@@ -4865,7 +5045,8 @@ const Core = (function () {
     }
     // a tall island's middle (def.rings isl 'tall': R.mid across, the stone in its ring of tyres, narrower than a car is long): the car's body as its circles along it
     // (as carCollide's), not only its corners, so that it cannot slide over it sideways
-    if (trk._tall && c.circles) for (const R of trk._tall) {   // (c.circles: a car; a bare probe (the tests' points) meets the middle at its corners above, R.rs)
+    // (trk._round: those and def.pillars, the fixed round posts)
+    if (trk._round && c.circles) for (const R of trk._round) {   // (c.circles: a car; a bare probe (the tests' points) meets the middle at its corners above, R.rs)
       const dx0 = c.x - R.x, dz0 = c.z - R.z, reach = R.mid + c.rad + Math.max(Math.abs(c.circles[0]), Math.abs(c.circles[c.circles.length - 1])); if (dx0 * dx0 + dz0 * dz0 > reach * reach) continue;
       for (let i = 0; i < c.circles.length; i++) {
         const ox = ch * c.circles[i], oz = sh * c.circles[i], ex = c.x + ox - R.x, ez = c.z + oz - R.z, d = Math.hypot(ex, ez) || 1e-6, pen = R.mid + c.rad - d; if (pen <= 0) continue;
@@ -4896,6 +5077,16 @@ const Core = (function () {
   let KTCH = 0;
   // the old knock (Trki med avti: Stara; and in the pit lane, but for Realistična with KR_PIT, carCollide): the cars as three circles each, the classic's bounce CSK.carE and its turn as an
   // attitude kick (CSK.tapT), the new physics' NVK.carE, carMu, carYaw; as it was before the versions
+  // the source of a car's strongest knock against a car since the renderer last took its sparks (fxCar): that car's paint, fxKOf(c) (null: no
+  // paint of its own, the traffic, a trailer, a rider, a log: the renderer then asks the contact point as before). Called before fxCar is
+  // raised, with what it is raised to: the stronger contact holds, of two the same the first. Bookkeeping for the marks only (render.js,
+  // xSrcCar): nothing here reads it. An entry is tied to the strength it was set at: once fxCar is anything else (cleared without a take,
+  // set by hand, put back by a replay) fxKOf says undefined, nothing known, never an older knock's paint; null is only ever a knock without paint
+  // (kept beside the car, not on it, as _aiS: the recorded state of a race, every plain field of every car, stays as it was)
+  const _fxK = new WeakMap();
+  function fxSrc(c, o, fx) { if (fx > (c.fxCar || 0)) _fxK.set(c, { k: o && o.color != null ? o.color : null, fx }); }   // (k null: the strongest was a thing without paint, or a car without a colour; fx: what fxCar is raised to, the entry holds only while fxCar is that; no entry: nothing known)
+  function fxKOf(c, take) { const e = _fxK.get(c), k = e && e.fx === c.fxCar ? e.k : undefined; if (take) _fxK.delete(c); return k; }   // (take: the renderer, with the sparks; undefined: nothing known: no entry, a contact set by hand, or fxCar cleared or raised since without fxSrc, a stale entry never names a car)
+  function fxKFrom(c, o) { const e = _fxK.get(o); if (e && e.fx === o.fxCar) _fxK.set(c, e); else _fxK.delete(c); }   // (a trailer's knock, taken by its tractor: called with c.fxCar set to the trailer's, right before the trailer's is cleared, its entry with it)
   function carCollide(a, b) {
     if (KC && ((KR && KR_PIT) || (!a.inPit && !b.inPit))) return kCollide(a, b, KC);   // (Trki med avti: the version's knock; the pit lane as it was: the crews' work and the way in; Realistična with KR_PIT: its own knock there too)
     const dx0 = b.x - a.x, dz0 = b.z - a.z, R = a.circles[a.circles.length - 1] + a.rad + b.circles[b.circles.length - 1] + b.rad + 0.1;   // (the two cars' reach)
@@ -5008,10 +5199,11 @@ const Core = (function () {
     const rna = rax * nz - raz * nx, rnb = rbx * nz - rbz * nx, J = (1 + e) * vn / (tot + rna * rna / Ia + rnb * rnb / Ib);
     const tx = -nz, tz = nx, vt = vrx * tx + vrz * tz, rta = rax * tz - raz * tx, rtb = rbx * tz - rbz * tx, mu = K.mu * (K.muL + (1 - K.muL) * sstep(K.muV, K.muV + 1, vn));
     const Jt = clamp(-vt / (tot + rta * rta / Ia + rtb * rtb / Ib), -mu * J, mu * J), Px = J * nx + Jt * tx, Pz = J * nz + Jt * tz;
-    let ka, kb;
+    let ka, kb, fpa, fpb;   // (fpa, fpb: Realistična, the share of the turn a car takes of a push that has gone on for a while, js/trki/potisk.js; undefined: the whole. Not online: one push a touch there)
+    if (POT && !S) { if (!a.net && krOn(a)) fpa = POT.sunek(a, b, vn); if (!b.net && krOn(b)) fpb = POT.sunek(b, a, vn); }
     if (KR && (S || (!a.net && !b.net))) {   // (Realistična: the two cars never leave the knock with more energy than they came with, kTurnR; S, kNet: the friend's car too, its share goes to its phone)
       const dax = Px / ma, daz = Pz / ma, dbx = -Px / mb, dbz = -Pz / mb, dwa = (rax * Pz - raz * Px) / Ia * K.yaw * (a.isPlayer ? K.yawP : 1), dwb = (rbz * Px - rbx * Pz) / Ib * K.yaw * (b.isPlayer ? K.yawP : 1);
-      const ta = kTurnR(a, dax, daz, dwa, K, b), tb = kTurnR(b, dbx, dbz, dwb, K, a);
+      const ta = kTurnR(a, dax, daz, dwa, K, b, fpa), tb = kTurnR(b, dbx, dbz, dwb, K, a, fpb);
       const dE = ma * (dax * (a.vx + 0.5 * dax) + daz * (a.vz + 0.5 * daz)) + mb * (dbx * (b.vx + 0.5 * dbx) + dbz * (b.vz + 0.5 * dbz)) + Ia * ta * (a.w + 0.5 * ta) + Ib * tb * (b.w + 0.5 * tb);
       if (dE > 1e-6) {   // (NaN, a car outside the rule: not this either)
         const wa = a.w + ta, ra = dwa - ta, xa = wa * ra < 0 ? (Math.abs(ra) <= Math.abs(wa) ? ra : -wa) : 0, wb = b.w + tb, rb = dwb - tb, xb = wb * rb < 0 ? (Math.abs(rb) <= Math.abs(wb) ? rb : -wb) : 0;
@@ -5019,11 +5211,11 @@ const Core = (function () {
         if (xa) ka = (ta + l * xa) / dwa; if (xb) kb = (tb + l * xb) / dwb;
       }
     }
-    if (!a.net) kTake(a, Px, Pz, rax, raz, ma, Ia, K, b, ka);
-    if (!b.net) kTake(b, -Px, -Pz, rbx, rbz, mb, Ib, K, a, kb);
+    if (!a.net) kTake(a, Px, Pz, rax, raz, ma, Ia, K, b, ka, fpa);
+    if (!b.net) kTake(b, -Px, -Pz, rbx, rbz, mb, Ib, K, a, kb, fpb);
     if (S) { if (a.net) TRKI_SPLET.udarec(S, Px, Pz, rax, raz, vn, ka); else TRKI_SPLET.udarec(S, -Px, -Pz, rbx, rbz, vn, kb); }   // (kNet: the friend's car's share, to its phone)
     const imp = carKnockFx(a, b, vn, J, rna, rnb, Ia, Ib, false, px, pz), fx = Math.max(vn, Math.abs(vt) * 0.5 * sstep(20, 200, J));   // (two flanks grinding past each other throw sparks too, pressed hard enough)
-    a.fxCar = Math.max(a.fxCar || 0, fx); b.fxCar = Math.max(b.fxCar || 0, fx);
+    fxSrc(a, b, fx); fxSrc(b, a, fx); a.fxCar = Math.max(a.fxCar || 0, fx); b.fxCar = Math.max(b.fxCar || 0, fx);
     return imp;
   }
   // Realistična with a friend's car online (KR_NET; js/trki/splet.js, docs/trki-realizem.md odstopanje 8): one of the two is this phone's car, the
@@ -5054,11 +5246,14 @@ const Core = (function () {
   // grip goes for a moment (xgl, back in glT s: the travel no longer follows the nose, it spins on with the yaw rate the knock gave it and slides):
   // a hard tap on a rear quarter spins it. The player's turn and grip by yawP and glP, the others' grip by glA (o the other car: a rival's, glR of it).
   // kMin (Realistična, kCollide's guard, kTurnR): at least that share of the turn into the yaw rate
-  function kTake(c, Px, Pz, rx, rz, m, I, K, o, kMin) {
+  function kTake(c, Px, Pz, rx, rz, m, I, K, o, kMin, fp) {
     const pl = !!c.isPlayer, dvx = Px / m, dvz = Pz / m, dw = (rx * Pz - rz * Px) / I * K.yaw * (pl ? K.yawP : 1);
-    if (c.phys === 'nova') { if (krOn(c) && !c.air && !c.rl) kTakeN(c, dvx, dvz, dw, K, o); c.vx += dvx; c.vz += dvz; c.w += dw; return; }
+    if (c.phys === 'nova') { if (krOn(c) && !c.air && !c.rl) kTakeN(c, dvx, dvz, dw, K, o, fp);
+      if (fp < 1 && !c.air && !c.rl && c.vAngP != null && Math.hypot(c.vx, c.vz) > 2) c.vAngP += (1 - fp) * wrapPi(Math.atan2(c.vz + dvz, c.vx + dvx) - Math.atan2(c.vz, c.vx));   // (a push that goes on: the sidestep of a softened knock is, by the part softened, not a turn of the path the yaw and the nose are to follow, _nova; a knock of its own, fp 1, as before)
+      c.vx += dvx; c.vz += dvz; c.w += fp < 1 && !c.air && !c.rl ? POT.zasuk(c.w, dw, fp) : dw; return;
+    }
     if (c.air || c.rl) { c.vx += dvx; c.vz += dvz; if (kMin > 0) c.w += dw * Math.min(1, kMin); return; }   // (no tyres on the road; kMin: Realistična, of the turn that slows its spin, kCollide)
-    if (krOn(c)) return kTakeR(c, dvx, dvz, dw, K, o, kMin);   // (Realistična, krOn: the turn anywhere on the car, kTakeR; in the run from the police too, KR_CK: the grip it writes moves to ck.gl, ckGrip; the pit lane comes here only in Realistična, carCollide)
+    if (krOn(c)) return kTakeR(c, dvx, dvz, dw, K, o, kMin, fp);   // (Realistična, krOn: the turn anywhere on the car, kTakeR; in the run from the police too, KR_CK: the grip it writes moves to ck.gl, ckGrip; the pit lane comes here only in Realistična, carCollide)
     const ch = Math.cos(c.h), sh = Math.sin(c.h), lt = dvz * ch - dvx * sh;
     c.vx += dvx; c.vz += dvz; c.cSx = (c.cSx || 0) - sh * lt; c.cSz = (c.cSz || 0) + ch * lt;   // (the push across kept apart: stepCS takes it out of the speed for the drift law and scrubs it)
     { const sm = Math.hypot(c.cSx, c.cSz); c.cSr = sm > 1e-9 ? (c.vx * c.cSx + c.vz * c.cSz) / sm : null; }   // (the speed that way now: what a wall takes of it before the next step comes off the push, stepCS)
@@ -5084,16 +5279,17 @@ const Core = (function () {
   // longer); the turn into the yaw rate by as much as the tyres have let go (kw, at every knock, not only a new loss; at most wMax), the rest
   // a swing of the nose as kTake (csKc)
   // kMin (kCollide's guard, kTurnR): at least that share of the turn into the yaw rate, the grip as it is
-  function kTakeR(c, dvx, dvz, dw, K, o, kMin) {
+  // fp (js/trki/potisk.js): a push that goes on: that share of the turn (but the whole of what slows its spin) and of the grip lost
+  function kTakeR(c, dvx, dvz, dw, K, o, kMin, fp) {
     const pl = !!c.isPlayer, ch = Math.cos(c.h), sh = Math.sin(c.h), lt = dvz * ch - dvx * sh, V0 = Math.hypot(c.vx, c.vz);
     c.vx += dvx; c.vz += dvz; c.cSx = (c.cSx || 0) - sh * lt; c.cSz = (c.cSz || 0) + ch * lt;
     { const sm = Math.hypot(c.cSx, c.cSz); c.cSr = sm > 1e-9 ? (c.vx * c.cSx + c.vz * c.cSz) / sm : null; }
     const V1 = Math.hypot(c.vx, c.vz), tm = CSK.tapMax;
-    const G2 = kGripR(c, lt, dw, V0, V1, K, pl ? K.glP : K.glA * (o && !o.isPlayer && !o.net ? K.glR : 1)), g = G2[0];
-    const g0 = c.xgl || 0, gN = Math.max(g0, g), kw0 = gN > 0.02 ? Math.min(1, gN * K.wI) : 0, kw = kMin > kw0 ? Math.min(1, kMin) : kw0;
+    const G2 = kGripR(c, lt, dw, V0, V1, K, pl ? K.glP : K.glA * (o && !o.isPlayer && !o.net ? K.glR : 1)), g = fp < 1 ? G2[0] * fp : G2[0];
+    const g0 = c.xgl || 0, gN = Math.max(g0, g), kw0 = gN > 0.02 ? Math.min(1, gN * K.wI) : 0, dp = fp < 1 ? POT.zasuk(c.w, dw, fp) : dw, kg = fp < 1 ? kMin * Math.abs(dw) > kw0 * Math.abs(dp) : kMin > kw0, kw = kg ? Math.min(1, kMin) : kw0;
     if (g > 0.02 && g >= g0) { c.xgl = g; c.xglT = K.glT * (1 + K.glX * clamp((G2[1] - 0.3) / 0.6, 0, 1)); }
-    if (kw > 0) c.w = clamp(c.w + dw * kw, -K.wMax, K.wMax);
-    const sw = dw * (1 - kw) * clamp(RB_TAPT * V1, RB_TAP0, RB_TAP1);
+    if (kw > 0) c.w = clamp(c.w + (kg ? dw : dp) * kw, -K.wMax, K.wMax);
+    const sw = dp * (1 - kw) * clamp(RB_TAPT * V1, RB_TAP0, RB_TAP1);
     c.csKc = clamp(sw * c.csKc > 0 ? (Math.abs(sw) > Math.abs(c.csKc) ? sw : c.csKc) : c.csKc + sw, -tm, tm);
   }
   // kTakeN: Realistična's knock on a car of the physics Nova (C8). The car takes the whole push as before (kTake); what is new is the grip
@@ -5101,9 +5297,9 @@ const Core = (function () {
   // shares): Car.xgl, back in NVK.hitT s (longer for a harder pushed axle, KV.real.glX), and the mark xgK: this grip went by a car's knock.
   // _nova reads both: the tyres' side force and the two helpers (the drift assist's steer, the stability aid) go by that share, so the yaw
   // the knock gave turns the car further before it catches. The same for a knock by the traffic's vehicle (_hitVehR, o null). Without a knock nothing here runs
-  function kTakeN(c, dvx, dvz, dw, K, o) {
+  function kTakeN(c, dvx, dvz, dw, K, o, fp) {
     const ch = Math.cos(c.h), sh = Math.sin(c.h), lt = dvz * ch - dvx * sh;
-    const G2 = kGripR(c, lt, dw, Math.hypot(c.vx, c.vz), Math.hypot(c.vx + dvx, c.vz + dvz), K, c.isPlayer ? K.glP : K.glA * (o && !o.isPlayer && !o.net ? K.glR : 1)), g = G2[0];
+    const G2 = kGripR(c, lt, dw, Math.hypot(c.vx, c.vz), Math.hypot(c.vx + dvx, c.vz + dvz), K, c.isPlayer ? K.glP : K.glA * (o && !o.isPlayer && !o.net ? K.glR : 1)), g = fp < 1 ? G2[0] * fp : G2[0];
     if (g > 0.02 && g >= (c.xgl || 0)) { c.xgl = g; c.xglT = NVK.hitT * (1 + K.glX * clamp((G2[1] - 0.3) / 0.6, 0, 1)); c.xgK = 1; }
   }
   // kTurnR: the turn a car would take of a knock's dw by kTake as it stands (kTakeR's own share kw, the same numbers; the new physics the whole; a
@@ -5113,14 +5309,14 @@ const Core = (function () {
   // the two cars' energy would grow so, the cars whose spin the knock slows take more of that turn (at most the whole or until the spin stops),
   // both by the same part l of it, only as much as brings the growth to nothing (all of it where that is not enough: the two then leave with no
   // more than two rigid bodies would). Every other knock as before, to the last digit
-  function kTurnR(c, dvx, dvz, dw, K, o) {
-    if (c.phys === 'nova') return dw;
+  function kTurnR(c, dvx, dvz, dw, K, o, fp) {
+    if (c.phys === 'nova') return fp < 1 && !c.air && !c.rl ? POT.zasuk(c.w, dw, fp) : dw;
     if (c.air || c.rl) return 0;
     if (!krOn(c)) return NaN;
     const ch = Math.cos(c.h), sh = Math.sin(c.h), lt = dvz * ch - dvx * sh;
     const g = kGripR(c, lt, dw, Math.hypot(c.vx, c.vz), Math.hypot(c.vx + dvx, c.vz + dvz), K, c.isPlayer ? K.glP : K.glA * (o && !o.isPlayer && !o.net ? K.glR : 1))[0];
-    const gN = Math.max(c.xgl || 0, g), kw = gN > 0.02 ? Math.min(1, gN * K.wI) : 0;
-    return kw > 0 ? clamp(c.w + dw * kw, -K.wMax, K.wMax) - c.w : 0;
+    const gN = Math.max(c.xgl || 0, fp < 1 ? g * fp : g), kw = gN > 0.02 ? Math.min(1, gN * K.wI) : 0;
+    return kw > 0 ? clamp(c.w + (fp < 1 ? POT.zasuk(c.w, dw, fp) : dw) * kw, -K.wMax, K.wMax) - c.w : 0;
   }
   // kSlideR: stepCS's scrub of the push across (aS, the grip the corner leaves) for Realistična: a push of sm m/s past s0 (sl0, or slA of the
   // speed spd), or a car without its grip (gl, xgl), slides on the road's sliding friction (CRASH.slide g) instead; a small push as before
@@ -5177,7 +5373,7 @@ const Core = (function () {
       c.xgl = Math.min(0.9, Math.max(c.xgl || 0, clamp((imp - 4) / 10, 0, 0.55) + 0.35 * behind)); }
     a.hitCar = Math.max(a.hitCar, imp); b.hitCar = Math.max(b.hitCar, imp); grudgeHit(a, b, imp, bpx, bpz);
     if (imp > 3.5) for (const c of [a, b]) { if (c.net) continue; const dx = bpx - c.x, dz = bpz - c.z, ch = Math.cos(c.h), sh = Math.sin(c.h); knock(c, (imp - 3.5) * 0.016, dx * ch + dz * sh, -dx * sh + dz * ch); puncture(c, dx * ch + dz * sh, -dx * sh + dz * ch, imp); }
-    a.fxCar = Math.max(a.fxCar || 0, imp); b.fxCar = Math.max(b.fxCar || 0, imp);
+    fxSrc(a, b, imp); fxSrc(b, a, imp); a.fxCar = Math.max(a.fxCar || 0, imp); b.fxCar = Math.max(b.fxCar || 0, imp);
     if (KC && !KC.fx) a.fxQ = b.fxQ = 1;   // (Trki med avti: Iskre izklop: the renderer throws no sparks and no dust for it; the scrape marks stay)
     a.contactX = b.contactX = bpx; a.contactZ = b.contactZ = bpz;
     if (XR.roll && imp > 9 && !a.net && !b.net) for (const c of [a, b]) {   // (Razbijanje · nov način: a knock on its side rolls it over, away from the knock)
@@ -5277,7 +5473,7 @@ const Core = (function () {
     const imp = -vrel;
     a.hitCar = Math.max(a.hitCar, imp); b.hitCar = Math.max(b.hitCar, imp); grudgeHit(a, b, imp, bpx, bpz);
     for (let n = 0; n < 2; n++) { const c = n ? b : a, dv = n ? dvb : dva; if (dv > CRASH.dv0) { const dx = bpx - c.x, dz = bpz - c.z, ch = Math.cos(c.h), sh = Math.sin(c.h); knock(c, (dv - CRASH.dv0) * CRASH.dmg, dx * ch + dz * sh, -dx * sh + dz * ch); } }
-    const fx = Math.max(imp, Math.abs(vt) * 0.5); a.fxCar = Math.max(a.fxCar || 0, fx); b.fxCar = Math.max(b.fxCar || 0, fx);   // (grinding throws sparks too)
+    const fx = Math.max(imp, Math.abs(vt) * 0.5); fxSrc(a, b, fx); fxSrc(b, a, fx); a.fxCar = Math.max(a.fxCar || 0, fx); b.fxCar = Math.max(b.fxCar || 0, fx);   // (grinding throws sparks too)
     a.contactX = b.contactX = bpx; a.contactZ = b.contactZ = bpz;
     return imp;
   }
@@ -5296,6 +5492,20 @@ const Core = (function () {
     c.hitWall = Math.max(c.hitWall, -vn); c.fxWall = Math.max(c.fxWall || 0, -vn); c.contactX = o.px; c.contactZ = o.pz;
     if (-vn > 2.5) { const ch = Math.cos(c.h), sh = Math.sin(c.h); knock(c, (-vn - 2.5) * 0.028, rx * ch + rz * sh, -rx * sh + rz * ch); }
     return -vn;
+  }
+
+  // a car against the track's fixed boxes (Track.solids, def.solids): each one near enough, as boxCollide
+  function solidCollide(c, trk) {
+    for (const S of trk.solids) { const dx = c.x - S[0], dz = c.z - S[1], r = S[5] + c.m.len; if (dx * dx + dz * dz < r * r) boxCollide(c, S[0], S[1], S[2], S[3], S[4]); }
+  }
+  // a semi-trailer against them (Race._tlStep, only on a track with def.solids): as a car; how far the box put it back along its own length is the
+  // kingpin's way too (tlJoin turns the trailer about the kingpin and puts it back on it, so a push straight along it would be lost and the
+  // trailer left in the stone): the car it hangs on (and the tractor before a road train's first tank) is moved by as much. Across: tlJoin's turn
+  function tlSolid(R, trk, c, c0) {
+    const x0 = R.x, z0 = R.z; solidCollide(R, trk);
+    const dx = R.x - x0, dz = R.z - z0; if (!dx && !dz) return;
+    const ch = Math.cos(R.h), sh = Math.sin(R.h), a = dx * ch + dz * sh, ax = a * ch, az = a * sh;
+    c.x += ax; c.z += az; if (c0) { c0.x += ax; c0.z += az; }
   }
 
   /* ---------------------------------------------------------------------
@@ -5511,7 +5721,7 @@ const Core = (function () {
     const wl = T.wa ? lerp(T.wa[i0], T.wa[i1], ft) : T.w;
     let lim = wl - (M.aiEdge || 1.25);   // (M.aiEdge: the formula keeps further in; a road of several widths: its width at the look-ahead)
     const kerbOut = txv('aiKerb', 0, NVK.aiKerb, c);   // (the new physics' rivals, or by the setting Tekmeci: robniki, over the kerbs at the apex and the exit (the reference video): where the line runs along the asphalt's edge, out by up to kerbOut, never nearer a barrier than half the car and 0.6 m)
-    if (kerbOut > 0 && T.curb && T.curb[i0] && T.br && !c.inPit && !c.pitWant && !c.pitG) {
+    if (kerbOut > 0 && T.curb && (T.kerbLR && c.phys === 'nova' ? T.kerbLR[rlv > 0 ? 1 : 0] : T.curb0 || T.curb)[i0] && T.br && !c.inPit && !c.pitWant && !c.pitG) {
       const lin = (T.wa ? T.wa[i0] : T.w) - 1.7, near = clamp((Math.abs(rlv) - lin + 0.8) / 0.8, 0, 1);
       if (near > 0) { const sd = rlv > 0 ? 1 : -1, room = clamp((sd > 0 ? T.br[i0] : T.bl[i0]) - M.wid * 0.5 - 0.6 - lin, 0, kerbOut); rlv += sd * room * near; lim = Math.max(lim, Math.abs(rlv)); }
     }
@@ -5722,6 +5932,9 @@ const Core = (function () {
   // hit that hard this near a wheel's middle (m) takes the wheel off
   const PM_FULL = 12, PM_FAR = 120, PM_IMP = 3.5, PM_U0 = PM_IMP / 2, PM_UT = 11, PM_WRECK = 0.75, PM_WHEEL = 0.9;
   const pmAmt = (imp, ms, mo) => clamp((imp * imp * 0.5 * mo / (ms + mo) - PM_U0 * PM_U0) / (PM_UT * PM_UT), 0, 1.6);
+  // a bus or a truck struck by a car takes next to nothing of it by its weight (at 50 km/h a semi 0.01), so nothing would show: the dent in
+  // its face to the eye (m), by the closing speed alone: none to 30 km/h, 0.45 at 50, 0.9 at most (from 70); the renderer's only (v.ud, _dentSeen)
+  const pmSeen = (imp) => clamp((imp * 3.6 - 30) * 0.0225, 0, 0.9);
   // the traffic's vans, buses and trucks have no models of their own (one shell of each kind for every track: js/render.js, RD_PART). PM_GEN:
   // what a full Car of one needs (_dent), by its figures (TFK's index, v.p): its axles and wheels and the parts of its shell that come off,
   // in the part tables' format (expandParts; the wheels as every kit's). th, cth: against the zone's 1.7 x pmAmt, the weights already in it:
@@ -6142,6 +6355,7 @@ const Core = (function () {
     // PM_FAR; that one keeps its v.dmg and v.dz), else it goes on without a Car. A wheel off: a wreck. None of the race's or the traffic's
     // random numbers drawn
     _dent(v, imp, px, pz, mo) {
+      if ((v.p === 2 || v.p > 4) && !v.pm) this._dentSeen(v, imp, px, pz);
       const amt = pmAmt(imp, v.mass, mo || 1300); if (!(amt > 0)) return;
       const ch = Math.cos(v.h), sh = Math.sin(v.h), dx = px - v.x, dz = pz - v.z, lx = dx * ch + dz * sh, lz = -dx * sh + dz * ch;
       let c = v.car; const M = v.pm || PM_GEN[v.p];
@@ -6169,6 +6383,17 @@ const Core = (function () {
         v.dmg = Math.min(1, (v.dmg || 0) + amt); D[zone] = Math.min(1, D[zone] + amt * 1.7); }
       if (v.dmg >= PM_WRECK && !v.wreck) { if (v.st === 0) this._knock(v); v.wreck = 1; }
     }
+    // a bus or a truck struck in its face (the user's choice: the low half of its front stove in, seen from the chase camera too, its
+    // windscreen crazed, on the side struck the front side window too): the dent there to the eye (pmSeen), v.ud: how deep (m) and on which
+    // side (-1 left .. 1 right); in Realistična (KR) 1: a hard knock breaks
+    // that glass out (else crazed only), and which panes the renderer has let fall; the deepest knock stays. Only drawn (js/render.js, updateRoad):
+    // nothing in the Core reads it. Its side and its tail: by the damage alone
+    _dentSeen(v, imp, px, pz) {
+      const u = pmSeen(imp); if (!(u > 0)) return;
+      const ch = Math.cos(v.h), sh = Math.sin(v.h), dx = px - v.x, dz = pz - v.z, lx = dx * ch + dz * sh, lz = -dx * sh + dz * ch;
+      if (lx * v.wid < Math.abs(lz) * v.len) return;
+      const U = v.ud || (v.ud = [0, 0, 0, 0]); if (u > U[0]) { U[0] = u; U[1] = clamp(lz / (v.wid / 2), -1, 1); U[2] = KR ? 1 : 0; }
+    }
     _pmSync(v) {   // its Car where the vehicle is (the last place as its previous one: the renderer draws it between the two); its pieces off onto the road
       const c = v.car; if (!c) return;
       c.px = c.x; c.pz = c.z; c.py = c.y; c.ph = c.h;
@@ -6176,7 +6401,7 @@ const Core = (function () {
       if (c.detach.length) { if (this.race.spawnDebris) for (const n of c.detach) this.race.spawnDebris(c, n, this.RD); c.detach.length = 0; }
     }
     // a vehicle put back on the road (_recycle, _winPlace): whole again, its full Car (_dent) given up
-    _whole(v) { if (v.car) { const k = this.pmCars.indexOf(v); if (k >= 0) this.pmCars.splice(k, 1); v.car = null; } v.wreck = 0; v.hb = 0; v.dmg = 0; if (v.dz) v.dz.fill(0); }
+    _whole(v) { if (v.car) { const k = this.pmCars.indexOf(v); if (k >= 0) this.pmCars.splice(k, 1); v.car = null; } v.wreck = 0; v.hb = 0; v.dmg = 0; if (v.dz) v.dz.fill(0); if (v.ud) v.ud.fill(0); }
     // a vehicle knocked loose (st 1): out of its group; a moment without contacts when it was knocked out of a car's way (nc s)
     _knock(v, nc) { v.st = 1; v.t = 0; v.yl = 0; v.ind = 0; v.hb = 0; v.nc = nc || 0; if (v.grp) { const m = v.grp.m, k = m.indexOf(v); if (k >= 0) m.splice(k, 1); v.grp = null; } }
     // off the far end (or a wreck left far behind): back at the other end, when it is clear there and out of sight of the race cars; a
@@ -6318,7 +6543,7 @@ const Core = (function () {
       if (v.st === 0 && (dvb > 1.4 || (v.kind >= 3 && dvb > 0.6))) { this._knock(v); v.w = 0; if (v.kind >= 3) this._throwRider(v, c.vx, c.vz, c); }
       if (v.st === 1) { v.vx -= J * bnx * ib; v.vz -= J * bnz * ib; v.w -= rnb * J / Ib; }
       else if (v.st === 0) { const tx = this.T.tx[v.i], tz = this.T.tz[v.i]; v.v = Math.max(0, v.v - (J * bnx * ib * tx + J * bnz * ib * tz) * v.dir); }   // (one standing there knocked, st 2: moved out of the car's way above, no speed of its own)
-      c.hitCar = Math.max(c.hitCar, imp); c.fxCar = Math.max(c.fxCar || 0, imp); c.contactX = bpx; c.contactZ = bpz;
+      c.hitCar = Math.max(c.hitCar, imp); fxSrc(c, null, imp); c.fxCar = Math.max(c.fxCar || 0, imp); c.contactX = bpx; c.contactZ = bpz;
       this._dent(v, imp, bpx, bpz, ma);
       if (imp > 3.5 && v.kind < 4 && !c.net) { const dx = bpx - c.x, dz = bpz - c.z; knock(c, (imp - 3.5) * 0.016 * clamp(mb / 1300, 0.4, 1.8), dx * cha + dz * sha, -dx * sha + dz * cha); }
       if (imp > 3 && v.kind < 3) this._event('crash', c, bpx, bpz);
@@ -6373,7 +6598,7 @@ const Core = (function () {
       if (free) { v.vx += dbx; v.vz += dbz; v.w += dwb; }
       else if (v.st === 0) v.v = Math.max(0, v.v + dl * v.dir);
       const imp = vn;
-      c.hitCar = Math.max(c.hitCar, imp); c.fxCar = Math.max(c.fxCar || 0, imp); c.contactX = px; c.contactZ = pz;
+      c.hitCar = Math.max(c.hitCar, imp); fxSrc(c, null, imp); c.fxCar = Math.max(c.fxCar || 0, imp); c.contactX = px; c.contactZ = pz;
       this._dent(v, imp, px, pz, ma);
       if (imp > 3.5 && v.kind < 4) { const dx = px - c.x, dz = pz - c.z, ch = Math.cos(c.h), sh = Math.sin(c.h); knock(c, (imp - 3.5) * 0.016 * clamp(mb / 1300, 0.4, 1.8), dx * ch + dz * sh, -dx * sh + dz * ch); }
       if (imp > 3 && v.kind < 3) this._event('crash', c, px, pz);
@@ -6415,7 +6640,7 @@ const Core = (function () {
       knock(c, 0.02 + 0.001 * sp, Math.max(lx, c.m.len * 0.3), lz);
       this._knock(v, 0.8); this._dent(v, vn, px, pz, ma); R(); v.w = wb; v.vx = bx; v.vz = bz;   // (the spin by the push alone, none when the touch does not close; the number drawn stays, so the traffic's count matches cv 1)
       this._throwRider(v, vx, vz, c, true);
-      c.fxCar = Math.max(c.fxCar || 0, 2.5); c.contactX = px; c.contactZ = pz;
+      fxSrc(c, null, 2.5); c.fxCar = Math.max(c.fxCar || 0, 2.5); c.contactX = px; c.contactZ = pz;
       return sp - Math.hypot(c.vx, c.vz);
     }
     // ... in the run from the police (a car with c.ck): the two boxes, no bounce, the bodies grinding, the push at the true contact point, both
@@ -6447,7 +6672,7 @@ const Core = (function () {
       if (v.st === 2 && dvb > 0.15) { v.st = 1; v.t = 0; }   // (a knocked one standing there: shoved, it slides again)
       if (v.st === 1) { v.vx -= Px * ib; v.vz -= Pz * ib; v.w -= (rnb * J + rtb * Jt) / Ib; if (dvb > 6 || imp > 9) v.wreck = 1; }
       else if (v.st === 0) { v.v = Math.max(0, v.v - (Px * ib * T.tx[v.i] + Pz * ib * T.tz[v.i]) * v.dir); }
-      c.hitCar = Math.max(c.hitCar, imp); c.fxCar = Math.max(c.fxCar || 0, imp, Math.abs(vt) * 0.5); c.contactX = bpx; c.contactZ = bpz;
+      c.hitCar = Math.max(c.hitCar, imp); fxSrc(c, null, Math.max(imp, Math.abs(vt) * 0.5)); c.fxCar = Math.max(c.fxCar || 0, imp, Math.abs(vt) * 0.5); c.contactX = bpx; c.contactZ = bpz;
       if (dva > CRASH.dv0 && v.kind < 4) { const dx = bpx - c.x, dz = bpz - c.z, ch = Math.cos(c.h), sh = Math.sin(c.h); knock(c, (dva - CRASH.dv0) * CRASH.dmg, dx * ch + dz * sh, -dx * sh + dz * ch); }
       if (imp > 3 && v.kind < 3) this._event('crash', c, bpx, bpz);
       v.horn = Math.max(v.horn, v.kind < 4 ? 1.5 : 0);
@@ -6472,7 +6697,7 @@ const Core = (function () {
       if (!c.net) knock(c, 0.02 + 0.001 * sp, Math.max(lx, c.m.len * 0.3), lz);
       this._knock(v, 0.8); this._dent(v, sp, px, pz, c.m.mass); v.w = (R() - 0.5) * 9; v.vx = vx * 0.5 - sh * sd * k; v.vz = vz * 0.5 + ch * sd * k;
       this._throwRider(v, vx, vz, c, true);
-      c.fxCar = Math.max(c.fxCar || 0, 2.5); c.contactX = px; c.contactZ = pz;
+      fxSrc(c, null, 2.5); c.fxCar = Math.max(c.fxCar || 0, 2.5); c.contactX = px; c.contactZ = pz;
       return sp * (1 - f);
     }
 
@@ -6668,7 +6893,7 @@ const Core = (function () {
           const sp = c.speed, f = 1 - Math.min(sp, 0.06 * sp + 0.4) / sp, vx = c.vx * f, vz = c.vz * f;
           if (!c.net) { c.vx = vx; c.vz = vz; } if (!c.air) { const kc = clamp((c.csKc || 0) + (this.R() - 0.5) * 0.12, -CSK.tapMax, CSK.tapMax); if (!c.net) c.csKc = kc; }   // (a friend's car online: its own phone slows it; the same draws as there)
           this._runOver(p, vx, vz, 0.35);
-          c.fxCar = Math.max(c.fxCar || 0, 2);
+          fxSrc(c, null, 2); c.fxCar = Math.max(c.fxCar || 0, 2);
           this._event(p.kind === 3 ? 'bike' : 'ped', c, p.x, p.z); if (p.kind !== 3) this._penalty(c);
           break;
         }
@@ -6694,7 +6919,7 @@ const Core = (function () {
       if (!c.air) this.R();   // (the old rule's draw, so the traffic's numbers stay in step; the turn comes from where they stood: kTake)
       this._runOver(p, c.vx * f, c.vz * f, 0.35);
       kTake(c, -TF_PED * p.vx, -TF_PED * p.vz, rx, rz, ma, Ia, K, null);
-      c.fxCar = Math.max(c.fxCar || 0, 2);
+      fxSrc(c, null, 2); c.fxCar = Math.max(c.fxCar || 0, 2);
       this._event(p.kind === 3 ? 'bike' : 'ped', c, p.x, p.z); if (p.kind !== 3) this._penalty(c);
     }
 
@@ -6975,7 +7200,7 @@ const Core = (function () {
   // any of them (one searching, one parked at a strip or a roadblock, an ambush, the unmarked car), the chase is on again. The helicopter
   // (from the heat POL_DIFF.heli on; heliT s over them, then it flies off to refuel and is not back for heliCool s) follows the player from
   // above: nobody hides from it. Ambushes: patrol cars waiting with their lights off by the huts (POL_DIFF.amb of them), after the player as
-  // soon as they come by. The unmarked car (from the heat POL_DIFF.uc on): a dark saloon driving up the road ahead of the player like the
+  // soon as they come by. The unmarked car (from the heat POL_DIFF.uc on): a grey saloon driving up the road ahead of the player like the
   // traffic, its hidden lights and siren on once they come up behind it (then it brakes in front of them). Log piles by the road in the
   // woods (def.logs [metres after the start, side]): the player knocking over the stake that holds one sends the logs rolling across the
   // road behind them; a car over a log is jolted and slowed (a patrol car's tyres burst). Everything by the game's difficulty: POL_DIFF.
@@ -7064,7 +7289,7 @@ const Core = (function () {
     _car(s, d, rot, mode, delay, kind) {
       const T = this.T, race = this.race, i = T.idx(s), o = race.opts, K = kind || 'car', moto = K === 'moto', van = K === 'van';
       const M = moto ? POL_MOTO : van ? POL_VAN : MODELS.find(m => m.id === 'vortex');
-      const c = new Car(M, { id: 100 + (++this.nid), name: 'POLICIJA', color: K === 'uc' ? 0x22262d : 0xf2f4f6, skill: moto ? 1.08 : 1.05, assist: CSK.aiAssist, phys: o.phys, upg: van ? null : POL_UPG, teza: o.teza });
+      const c = new Car(M, { id: 100 + (++this.nid), name: 'POLICIJA', color: K === 'uc' ? 0x979ea8 : 0xf2f4f6, skill: moto ? 1.08 : 1.05, assist: CSK.aiAssist, phys: o.phys, upg: van ? null : POL_UPG, teza: o.teza });
       c.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, T.hd[i] + rot); if (T.hasElev) { c.y = c.py = T.hy[i]; c.roadY = c.y; }
       c.police = true; c.pol = { mode, kind: K, t: 0, delay: delay || 0, spike: null, unit: van ? 0 : ++this.unit, side: this.R() < 0.5 ? -1 : 1, v0: 0, hitP: -1 };
       c.skCap = moto ? 1.16 : this.D.pace; c.rubber = 1; c.dmgMode = o.damage == null ? 2 : o.damage; c.dmgK = moto ? 0.5 : 0.3; c.wet = race.cars[0] ? race.cars[0].wet : 1; if (race.cars[0]) c.wx = race.cars[0].wx;   // (the weather of the race's cars: its grip and its brakes)
@@ -7083,13 +7308,13 @@ const Core = (function () {
     // a side road (Track.stubs) whose junction lies 100-330 m ahead of the player, out of their sight, long enough to hide a car and with no
     // patrol car in it yet: the nearest one of them now and then a farther one; -1: none
     _stubAhead(P) {
-      const T = this.T, L = T.def.sideClosed ? [] : T.stubs || []; let best = -1, bs = 1e9;   // (def.sideClosed: none, their mouths are closed)
+      const T = this.T, L = T.def.sideClosed || T.def.odcepi ? [] : T.stubs || []; let best = -1, bs = 1e9;   // (def.sideClosed: none, their mouths are closed)
       for (const S of L) { const g = S.s0 - P.q.s; if (g < 100 || g > 330 || S.L < S.tb + 14 || this.cars.some(c => c.pol.mode !== 'gone' && ((c.pol.stub && c.pol.stub.k === S.k) || c.q.k === S.k))) continue;   // (one patrol car to a side road)
         const sc = g + this.R() * 120; if (sc < bs) { bs = sc; best = S.k; } }
       return best;
     }
     // the side road nearest to s within r m (long enough to hide a car), -1 none
-    _stubNear(s, r) { const L = this.T.def.sideClosed ? [] : this.T.stubs || []; let best = -1, bd = r; for (const S of L) { const d = Math.abs(S.s0 - s); if (d < bd && S.L >= S.tb + 14) { bd = d; best = S.k; } } return best; }
+    _stubNear(s, r) { const L = this.T.def.sideClosed || this.T.def.odcepi ? [] : this.T.stubs || []; let best = -1, bd = r; for (const S of L) { const d = Math.abs(S.s0 - s); if (d < bd && S.L >= S.tb + 14) { bd = d; best = S.k; } } return best; }
     // a patrol car down side road k facing out towards the road (pol.stub: it waits there until the player is near, then drives out, see polControl)
     _stubCar(k, mode) {
       const T = this.T, S = T.stubs[k], c = this._car(S.s0, 0, 0, mode, 0, 'car');
@@ -7222,7 +7447,7 @@ const Core = (function () {
             if (!(p.cool > 0) && (imp > 6 || now - p.pushT > this.D.pit)) p.cool = this.D.cool + this.R() * this.D.coolR; }
           else if (p.block && imp > 4) this.st.eur += POL_EUR.block; } }
         for (let j = i + 1; j < pc.length; j++) crashCollide(pc[i], pc[j]);
-        wallCollide(pc[i], T);
+        wallCollide(pc[i], T); if (T.solids) solidCollide(pc[i], T);
       }
       if (G) for (const W of G.walls) { const P = this.race.player; if (P && Math.abs(P.q.s - G.s) < 30) boxCollide(P, W[0], W[1], W[2], W[3], W[4]); for (const c of pc) if (Math.abs(c.q.s - G.s) < 30) boxCollide(c, W[0], W[1], W[2], W[3], W[4]); }
       if (KR && KR_CK) { for (const c of cars) ckGrip(c); for (const c of pc) ckGrip(c); }   // (Realistična: a barrier's, a prop's knock on the run's cars: their grip is ck.gl)
@@ -7503,7 +7728,7 @@ const Core = (function () {
             if (ex * ex + ez * ez > (g.r + 0.3) * (g.r + 0.3)) continue;
             const sp = c.speed, kk = clamp(0.05 + sp * 0.004, 0.05, 0.2); c.vx *= 1 - kk; c.vz *= 1 - kk; c.logT = 0.14;
             c.csKc = clamp((c.csKc || 0) + (R() - 0.5) * 0.35, -CSK.tapMax, CSK.tapMax);
-            c.fxCar = Math.max(c.fxCar || 0, 3 + sp * 0.12); c.contactX = wx; c.contactZ = wz;
+            fxSrc(c, null, 3 + sp * 0.12); c.fxCar = Math.max(c.fxCar || 0, 3 + sp * 0.12); c.contactX = wx; c.contactZ = wz;
             if (c.police) { c.dmg = Math.min(1, c.dmg + 0.04 + sp * 0.005); if (sp > 9 && R() < 0.5) c.flat = (c.flat || 0) | (1 << k); this.st.logHits++; this.st.eur += POL_EUR.log; this._event('logHit', wx, wz, c); }
             else knock(c, 0.01 + sp * 0.0008);
             break; } } }
@@ -7756,15 +7981,21 @@ const Core = (function () {
   /* ---------------------------------------------------------------------
      RACE
      --------------------------------------------------------------------- */
-  const DRIVER_NAMES = ['M. Kovač', 'T. Hayashi', 'L. Rossi', 'J. Novak', 'K. Weber', 'A. Silva', 'R. Horvat', 'S. Tanaka', 'P. Dubois', 'N. Petek', 'E. Lindqvist', 'G. Moretti', 'D. Zupan', 'H. Kimura', 'F. Keller', 'O. Nieminen', 'B. Kranjc', 'C. Duarte', 'I. Kowalski', 'V. Andersen',
+  // the AI drivers: made-up nicknames of one word (the user's choice 23. 12. 2026), each with its own first three letters (the timing tower's code)
+  const DRIVER_NAMES = ['Plazma', 'Kometar', 'Bliskavec', 'Švigar', 'Vrtinec', 'Meteor', 'Gusar', 'Žarek', 'Kvazar', 'Smukač', 'Čarodej', 'Utrinek', 'Nindža', 'Dirko', 'Samorog', 'Grmko', 'Hopko', 'Izstrelek', 'Zvezdnik', 'Netopir',
     // (the bigger fields: 21 rivals in a race, 99 at the Nordschleife; appended only, so a field of 20 or fewer has the drivers it always had)
-    'J. Lesjak', 'E. Costa', 'R. Felmstad', 'Y. Ogawa', 'P. Laurent', 'M. Jorvang', 'A. Gruber', 'L. Mertens', 'T. Hribar', 'S. Brandt', 'K. Nakaroshi', 'D. Oliveira', 'F. Ricci', 'V. Popescu',
-    'H. Larsen', 'N. Vidmar', 'G. Conti', 'B. Wagner', 'J. Svoboda', 'O. Hansen', 'I. Mazur', 'C. Fontaine', 'E. Bergström', 'T. Ito', 'M. Teixeira', 'S. Golob', 'R. Meier', 'Z. Dvořák',
-    'L. Girard', 'P. Rinaldi', 'K. Virtanen', 'D. Ueda', 'F. Kos', 'E. Rousseau', 'G. Nagy', 'H. Lehmann', 'J. Pirc', 'M. Esposito', 'T. Holm', 'V. Marin', 'B. Castro', 'C. Greco',
-    'I. Sokolov', 'N. Hall', 'O. Dahl', 'K. Mlakar', 'R. Barros', 'S. Weiss', 'A. Zorman', 'L. Okafor', 'P. Jankowski', 'D. Quintero', 'M. Hoffmann', 'E. Vasquez', 'Y. Tamura', 'G. Pellegrini',
-    'T. Becker', 'F. Almeida', 'H. Eriksen', 'J. Kuhar', 'R. Dumont', 'K. Hirano', 'N. Romano', 'B. Schmid', 'S. Turk', 'A. Jovanović', 'L. Hughes', 'V. Galli', 'O. Lund', 'M. Szabo',
-    'C. Doyle', 'I. Vogel', 'D. Pavlin', 'E. Kato', 'G. Santos', 'P. Keane', 'T. Rebolj', 'J. Carvelos', 'R. Moser',
-    'U. Ferlan'];   // (the 100th: the menu's Opponents goes up to 100)
+    'Frkolin', 'Cikcak', 'Škrat', 'Galeb', 'Vampir', 'Robotek', 'Lunko', 'Čmrlj', 'Snežko', 'Jeklenko', 'Nevihtnik', 'Trobentač', 'Domino', 'Pingvin', 'Krokar', 'Veverko',
+    'Akrobat', 'Satelit', 'Žvižgač', 'Vitez', 'Drsalec', 'Zobnik', 'Bumbar', 'Ropot', 'Potepin', 'Hrček', 'Orjak', 'Tobogan', 'Cekin', 'Gumko', 'Meglenko', 'Svizec',
+    'Ščipalec', 'Palček', 'Žongler', 'Dimko', 'Volkec', 'Kljukec', 'Jadrnik', 'Biser', 'Regrat', 'Vodomec', 'Čebelar', 'Flisko', 'Mlinček', 'Skiro', 'Tačko', 'Urček',
+    'Balonar', 'Hitrko', 'Dihur', 'Škorec', 'Peresnik', 'Žabec', 'Navihan', 'Zvitko', 'Lokvanj', 'Copatek', 'Murenček', 'Vesoljček', 'Bobenček', 'Duhec', 'Stržek', 'Čopko',
+    'Rjovko', 'Tulipan', 'Medenjak', 'Gizdalin', 'Fižolček', 'Kužek', 'Pikec', 'Zajko', 'Dežnik', 'Smeško', 'Orešček', 'Viličar', 'Cvrček', 'Mrk', 'Drobiž', 'Podlasek'];   // (the 100th: the menu's Opponents goes up to 100)
+  // the names the same drivers had before (made up too), in the same order: a championship kept with them goes on (nameNow, js/game.js)
+  const DRIVER_OLD = `M. Kovač|T. Hayashi|L. Rossi|J. Novak|K. Weber|A. Silva|R. Horvat|S. Tanaka|P. Dubois|N. Petek|E. Lindqvist|G. Moretti|D. Zupan|H. Kimura|F. Keller|O. Nieminen|B. Kranjc|C. Duarte|I. Kowalski|V. Andersen|
+    J. Lesjak|E. Costa|R. Felmstad|Y. Ogawa|P. Laurent|M. Jorvang|A. Gruber|L. Mertens|T. Hribar|S. Brandt|K. Nakaroshi|D. Oliveira|F. Ricci|V. Popescu|H. Larsen|N. Vidmar|G. Conti|B. Wagner|J. Svoboda|O. Hansen|
+    I. Mazur|C. Fontaine|E. Bergström|T. Ito|M. Teixeira|S. Golob|R. Meier|Z. Dvořák|L. Girard|P. Rinaldi|K. Virtanen|D. Ueda|F. Kos|E. Rousseau|G. Nagy|H. Lehmann|J. Pirc|M. Esposito|T. Holm|V. Marin|
+    B. Castro|C. Greco|I. Sokolov|N. Hall|O. Dahl|K. Mlakar|R. Barros|S. Weiss|A. Zorman|L. Okafor|P. Jankowski|D. Quintero|M. Hoffmann|E. Vasquez|Y. Tamura|G. Pellegrini|T. Becker|F. Almeida|H. Eriksen|J. Kuhar|
+    R. Dumont|K. Hirano|N. Romano|B. Schmid|S. Turk|A. Jovanović|L. Hughes|V. Galli|O. Lund|M. Szabo|C. Doyle|I. Vogel|D. Pavlin|E. Kato|G. Santos|P. Keane|T. Rebolj|J. Carvelos|R. Moser|U. Ferlan`.split(/\|\s*/);
+  const nameNow = (n) => { const k = DRIVER_OLD.indexOf(n); return k < 0 ? n : DRIVER_NAMES[k]; };
   // each driver's character (opts.chars), the same in every race: [agg 0 careful .. 1 aggressive, err 0 cool .. 1 cracks under pressure]
   const DRIVER_CHAR = [[0.8, 0.2], [0.3, 0.1], [0.9, 0.65], [0.2, 0.3], [0.5, 0.2], [0.85, 0.35], [0.6, 0.55], [0.25, 0.15], [0.55, 0.75], [0.7, 0.4],
     [0.35, 0.2], [0.75, 0.6], [0.4, 0.45], [0.3, 0.25], [0.65, 0.3], [0.5, 0.65], [0.8, 0.5], [0.45, 0.35], [0.6, 0.25], [0.2, 0.55],
@@ -7777,11 +8008,11 @@ const Core = (function () {
     [0.4, 0.1], [0.3, 0.35], [0.25, 0.5], [0.55, 0.6], [0.75, 0.15], [0.35, 0.6], [0.5, 0.25], [0.75, 0.5], [0.4, 0.35], [0.25, 0.35],
     [0.7, 0.35], [0.65, 0.45], [0.65, 0.25], [0.5, 0.75], [0.8, 0.4], [0.75, 0.25], [0.8, 0.45], [0.6, 0.3], [0.65, 0.35]];
   const driverChar = (k) => { const d = DRIVER_CHAR[((k % DRIVER_CHAR.length) + DRIVER_CHAR.length) % DRIVER_CHAR.length]; return { agg: d[0], err: d[1] }; };
-  const AI_COLORS = [0xe8e8ee, 0x1c5fd6, 0xf2c230, 0x1a1a1f, 0x2fa84f, 0xf07a1a, 0x9a2bd8, 0x19b7c7, 0xd81f45, 0xc9c3b0, 0x6b8e23, 0xff5fa2, 0x3b3fa8, 0x8a1c2b, 0x0f5e4e, 0x8ec9e8, 0xb87333, 0x6b737c, 0xb4dc2c, 0xc2187a,
-    0x1dc980, 0x73257e, 0xd2ef39, 0x4d85b3, 0x6c132a, 0x7cde80, 0x551dc9, 0x7e5c25, 0x39efde, 0xb34d9e, 0x406c13, 0x7c91de, 0xc92a1d, 0x257e46, 0xb139ef, 0xb3ae4d, 0x13576c, 0xde7caa, 0x3ac91d, 0x2f257e,
-    0xef8439, 0x4db394, 0x6c136c, 0xc2de7c, 0x39ef56, 0x7b4db3, 0x6c5613, 0x7cdbde, 0x477e25, 0x3949ef, 0xb3614d, 0xca7cde, 0xbbc91d, 0x255d7e, 0xef3976, 0x51b34d, 0x29136c, 0xdeb17c, 0x1dc9ac, 0xa3ef39,
-    0x4d6ab3, 0x811dc9, 0x7e7325, 0x39d1ef, 0x807cde, 0xc9561d, 0xe039ef, 0x13406c, 0x1dc92b, 0x4db3ae, 0xa9de7c, 0x1d39c9, 0x7e3025, 0x39ef85, 0x954db3, 0x6c6c13, 0x5839ef, 0xb37b4d, 0x8fc91d, 0x25467e,
-    0xef3948, 0xdeca7c, 0x7e255d, 0x75ef39, 0x4d50b3, 0x6c2a13, 0x7cdeb2, 0xad1dc9, 0x39a2ef, 0xb34d6a, 0x136c14, 0xc9821d, 0x257e74, 0xef39d0, 0x83b34d, 0x13296c, 0xde817c, 0x1dc957, 0xefe139];   // (one for each driver: no two alike, none like the one before it on the grid)
+  const AI_COLORS = [0xe8e8ee, 0x1c5fd6, 0xf2c230, 0x5c6168, 0x2fa84f, 0xf07a1a, 0x9a2bd8, 0x19b7c7, 0xd81f45, 0xc9c3b0, 0x7fa829, 0xff5fa2, 0x8b93c5, 0xdf6273, 0x1ba771, 0x8ec9e8, 0xb87333, 0x919ca8, 0xb4dc2c, 0xc2187a,
+    0x1dc980, 0xb384c8, 0xd2ef39, 0x4d85b3, 0xad1e43, 0x7cde80, 0xaa70ea, 0xa87b31, 0x39efde, 0xb34d9e, 0x5fa01c, 0x7c91de, 0xc92a1d, 0x31a85d, 0xb139ef, 0xb3ae4d, 0x1e90a8, 0xde7caa, 0x3ac91d, 0x6a55cd,
+    0xef8439, 0x4db394, 0xa01ca0, 0xc2de7c, 0x39ef56, 0x7b4db3, 0xa07f1c, 0x7cdbde, 0x5fa831, 0x3949ef, 0xb3614d, 0xca7cde, 0xbbc91d, 0x399fc1, 0xef3976, 0x51b34d, 0x834de0, 0xdeb17c, 0x1dc9ac, 0xa3ef39,
+    0x4d6ab3, 0xc65ae7, 0xa89931, 0x39d1ef, 0x807cde, 0xc9561d, 0xe039ef, 0x227bbf, 0x1dc92b, 0x4db3ae, 0xa9de7c, 0x4858e5, 0xbd4438, 0x39ef85, 0x954db3, 0xa0a01c, 0x5839ef, 0xb37b4d, 0x8fc91d, 0x3e68c6,
+    0xef3948, 0xdeca7c, 0xcc5290, 0x75ef39, 0x4d50b3, 0xa03e1c, 0x7cdeb2, 0xad1dc9, 0x39a2ef, 0xb34d6a, 0x1ca01e, 0xc9821d, 0x31a89b, 0xef39d0, 0x83b34d, 0x4083dd, 0xde817c, 0x1dc957, 0xefe139];   // (one for each driver: no two alike, none like the one before it on the grid; none dark but the fourth, graphite: user 23. 12. 2026; tests/barve-avtov.test.js)
   const CAR_NUMS = [7, 3, 11, 21, 5, 44, 9, 16, 27, 8, 12, 33, 2, 55, 14, 23, 31, 46, 63, 77, 88]; for (let n = 1; n <= 101; n++) if (CAR_NUMS.indexOf(n) < 0) CAR_NUMS.push(n);   // by grid slot (the player's own number replaces the one of its slot); then the rest of 1..101 in order, every car of a 101-car field its own (the menu's Opponents: up to 100 and the player)
   // the AI drivers in grid order (the fastest first): name, car and colour are the same in every race (a championship's standings follow them).
   // Their cars (aiModel, the one place that picks them): the field of the player's vehicle (pm.field: ids; left out: a retired model, and
@@ -8217,7 +8448,8 @@ const Core = (function () {
         let c;
         if (g === playerGrid) {
           c = new Car(opts.playerModel || MODELS[0], { id: g, isPlayer: true, phys: opts.phys, name: 'TI', color: opts.playerColor, assist: opts.assist, upg: opts.playerUpg, setup: opts.playerSetup, slide: opts.playerSlide, deli: opts.playerDeli, teza: opts.teza });
-          if (opts.playerLook) dressOnly(c, opts.playerDeli ? { stripe: opts.playerLook.stripe, sc: opts.playerLook.sc } : opts.playerLook);   // (the garage's look without its effects: a championship's, online; with the parts fitted only the stripes)
+          if (opts.playerVidez) c.deli = c.dLower = c.dTint = undefined;   // (the look drawn is another garage's than the parts fitted: a test profile's, js/game.js vidCar; the effects above stay)
+          if (opts.playerLook) dressOnly(c, opts.playerDeli && !opts.playerVidez ? { stripe: opts.playerLook.stripe, sc: opts.playerLook.sc } : opts.playerLook);   // (the garage's look without its effects: a championship's, online; with the parts fitted only the stripes)
           this.player = c; if (launch) c.lch = lch(-1);   // (the player's reaction: measured at the press, _launch)
           if (opts.playerPolice) patrolCar(c);   // (online, beg s prijatelji: I drive the patrol car)
         } else if (remoteAt.has(g)) {
@@ -8476,6 +8708,21 @@ const Core = (function () {
     // a car's box: the player's def.pit[3], an AI car's its crew's (_aiBox); none for the safety car or a friend's car online
     _boxD(c) { const P = this.track.def.pit; return !P || c.sc || c.net || (c.fl && c.fl.rq && !this._inStop(c)) ? null : c.isPlayer ? (P[3] != null ? P[3] : null) : this._aiBox(c); }   // (the red flag's queue: no box, a stop under way finished first)
     _inStop(c) { return !!c.inPit && (c.pitState === 'stop' || c.pitState === 'repair' || !!c.pitDone); }   // (a stop under way: braking into the box, at work, done and not out of the lane yet)
+
+    // a shared box (a field over 13: more AI cars than crews): how far behind its box an AI car waits, a car's length and 0.3 m for every
+    // car of the same box ahead of it in the lane (on its way in, at work, or done and not pulled out yet), whatever brought either in: two
+    // cars never stand in one box, ghosts as they are on the pit road (0.3: the boxes are 10 m apart, a metre more and its tail stood in the car in the
+    // next box behind; docs/boks-zasedenost.md)
+    _boxWait(c, bd) {
+      if ((this._gridN || 0) <= 13 || c.isPlayer) return 0;
+      const T = this.track, x = T.boxX(c.q.s, bd); let w = 0, sh = 0;   // (sh: how far short of the box the one at it stands)
+      for (const o of this.cars) {
+        if (o === c || o.isPlayer || !o.inPit || dnf(o) || this._boxD(o) !== bd) continue;
+        const g = (c.m.len + o.m.len) * 0.5 + 0.3, xo = T.boxX(o.q.s, bd);
+        if (xo < g && (o.pitState === 'repair' || o.pitDone || xo > x || (xo === x && o.grid < c.grid))) { w += g; if (o.pitState === 'repair' || o.pitDone) sh = Math.max(sh, -xo); }
+      }
+      return w && w + sh;
+    }
 
     // speed profile for the AI (on the racing line); an upgraded player's autopilot brakes later with better brakes (its own profile).
     // Rain and winter: the corners as much slower as the grip is lower, the braking as the brakes (see Car, wxB). A formula race: the formula's profile (its
@@ -8967,6 +9214,7 @@ const Core = (function () {
         else if (c.isPlayer || c.pitWant || c.inPit || c.pitG) { const was = !!c.inPit; this.pitStep(c, dt, true); if (!!c.inPit !== was) this._pitLane(c); }   // (107: the time in the pit lane)
       }
       for (let ci = 0; ci < cars.length; ci++) { const c = cars[ci]; if (!c.net && !c.fall && !(ST && !ST[ci])) wallCollide(c, T, true, this, dt, SD ? SD[ci] : dt); }   // (SD: the time a far rival's step covered, for the time of its slide along a barrier only)
+      if (T.solids) for (let ci = 0; ci < cars.length; ci++) { const c = cars[ci]; if (!c.net && !c.fall && !(ST && !ST[ci])) solidCollide(c, T); }   // (def.solids: a wall inside the barriers)
       if (T.unf) for (let ci = 0; ci < cars.length; ci++) { const c = cars[ci]; if (!c.net && !c.fall && !(ST && !ST[ci])) this._offRoad(c, SD ? SD[ci] : dt); }   // (def.unfenced: over the edge, or too far off the road: back on it)
       this._tlStep(dt, lv);   // (the semi-trailers: their knocks and walls, on the kingpin again)
       if (this.pol && KR && KR_CK) for (const c of cars) ckGrip(c);   // (Realistična in the run from the police: the barrier's knock of this step is the car's grip from its next step on, as in a race: Police.collide ran before the walls)
@@ -9075,7 +9323,7 @@ const Core = (function () {
         if (c.wedgeT > 2) { const y = c.y, i = q.i; c.place(c.x, c.z, Math.atan2(q.tz, q.tx)); c.y = c.py = y; c.q.i = i; c.wedgeT = 0; }   // (where it stands: its height and its road sample kept, the autopilot steers from it before the next step)
         // stuck detection (AI auto-rescue)
         if (!c.locked && (!c.pitState || (c.ty && !c.isPlayer && c.pitState === 'done')) && c.speed < 1.2 && (this.state === 'racing' || this.state === 'done') && !(T.open && c.finished) && !(c.fl && c.fl.rw)) c.stuckT += cdt; else c.stuckT = Math.max(0, c.stuckT - cdt);   // (an AI car that came in for tyres: also when stuck on its way out; pulled up past the finish of an open road: not stuck)
-        if (!c.isPlayer && (c.stuckT > (c.inPit && c.fuel != null ? 30 : c.ty && c.inPit ? 12 : 3.5) || c.wrongT > 3) && !(T.open && c.finished) && !(c.wreck && (c.wreck.dnf || c.wreck.hold > 0))) this.rescue(c);   // (in for tyres: waiting in the pit lane behind a car at its box is no reason, behind one filling up longer still; not a car pulled up past the finish of an open road, nor a retired one or one the marshals are fixing)
+        if (!c.isPlayer && (c.stuckT > (c.inPit && c.fuel != null ? 30 : c.ty && c.inPit ? 12 : 3.5) || c.wrongT > 3) && !(T.open && c.finished) && !(c.wreck && (c.wreck.dnf || c.wreck.hold > 0))) this.rescue(c, !this.pol && !c.inPit && !(c.wrongT > 3) && !(c.wreck && c.wreck.wl));   // (in for tyres: waiting in the pit lane behind a car at its box is no reason, behind one filling up longer still; not a car pulled up past the finish of an open road, nor a retired one or one the marshals are fixing)
       }
       if (this._bp) this._bp.bd = null;   // (the cars sorted by dist: built again when asked for, _byDist)
       if (this._rq.length) this._serveRespawn();
@@ -9129,7 +9377,7 @@ const Core = (function () {
           k = Math.max(k, p.k);
           if (j < 0) { p.on.push(c); p.run = c.speed > GLASS.v; }
         }
-        if (k || c.glassK) c.glassK = 1 - GLASS.mu * k;
+        if (k || c.glassK) c.glassK = 1 - (c.dmgMode === 2 ? GLASS.mu : 0) * k;   // (P5: the glass takes grip only with damage Vklop, 5 %; Samo videz drives as before)
       }
     }
     // a ghost from the pit road back on the circuit: solid again once no other car overlaps it (a car rejoining beside another is not thrown
@@ -9157,7 +9405,7 @@ const Core = (function () {
       if (pre) {
         const pw = c.pitWant;   // (before an exit below clears an AI car's)
         if (!pz) { if (c.inPit) { c.inPit = false; c.pitEv = 'exit'; if (!c.isPlayer) c.pitWant = false; } c.pitDone = false; c.pitState = null; if (c.pitG) this._pitGhostOff(c, dt); return; }
-        if (pz.gap) { const was = c.inPit; c.inPit = q.d * pz.sd > pz.wall; if (c.inPit && !was) c.pitEv = 'enter'; else if (!c.inPit && was) { c.pitEv = 'exit'; c.pitDone = false; c.pitState = null; if (!c.isPlayer) c.pitWant = false; } }   // (an AI car out of the lane: on with the race)
+        if (pz.gap) { const was = c.inPit; c.inPit = q.d * pz.sd > pz.wall && (was || !T.def.pitWall || q.d * pz.sd < pz.lout + 1); if (c.inPit && !was) c.pitEv = 'enter'; else if (!c.inPit && was) { c.pitEv = 'exit'; c.pitDone = false; c.pitState = null; if (!c.isPlayer) c.pitWant = false; } }   // (an AI car out of the lane: on with the race; def.pitWall: the sand beyond the lane is not the pit road)
         else if (!c.isPlayer && !c.inPit && pz.d < 0) c.pitWant = false;   // (an AI car that missed the way in: the next lap)
         // the pit road (c.pitG): from where the car leaves the circuit's asphalt into the way in (a car coming in: pitWant; the player's own
         // driving from the pit wall's line, where the autopilot takes it: not one that only runs wide at the way in or out) until it is back on
@@ -9194,10 +9442,13 @@ const Core = (function () {
       if (!c.pitDone && bd != null) {   // pull up at the box: a braking curve that ends right at it (the player's box, or the AI car's own)
         const L = T.len; let ds = (T.startS + bd) - q.s; ds = ((ds % L) + L) % L; if (ds > L / 2) ds -= L;
         if (ds < 60 && ds > -5) vmax = Math.min(vmax, Math.sqrt(BAY.v * BAY.v + 13 * Math.max(0, ds - BAY.inL)));   // (the box on the apron: down to BAY.v for the S onto it)
-        if (ds < 40 && ds > -5) {
-          vmax = Math.min(vmax, Math.sqrt(2 * 6.5 * Math.max(0, ds - 0.2)));
+        const bw = ds < 60 && ds > -5 ? this._boxWait(c, bd) : 0;   // (its box taken: pulled up behind it until the car there has gone)
+        if (ds < 40 + bw && ds > -5) {
+          vmax = Math.min(vmax, Math.sqrt(2 * 6.5 * Math.max(0, ds - bw - 0.2)));
           if (!c.pitState) { c.pitState = 'stop'; c.pitEv = 'box'; }
-          if (sp < 1.5 && Math.abs(ds) < 4 && (q.d * pz.sd > pz.lout + Math.min(1, T.bayDim().o * 0.5) || sp < 0.3)) {   // (its drive holds ~0.9 m/s against the stop curve at part throttle; in the box on the apron, or stopped short of it)
+          if (bw) { c.boxW = true; if (ds - bw < 0.5 && sp < 1.5) { c.vx = c.vz = 0; c.w = 0; } }
+          else if (sp < 1.5 && Math.abs(ds) < (c.boxW ? 1 : 4) && (q.d * pz.sd > pz.lout + Math.min(1, T.bayDim().o * 0.5) || sp < 0.3)) {   // (its drive holds ~0.9 m/s against the stop curve at part throttle; in the box on the apron, or stopped short of it)
+            if (c.boxW) c.boxW = false;   // (it waited: all the way up to its box, not from where it stood)
             c.pitState = 'repair'; c.pitT = 0; c.pitDur = stopDur(c, this, c.pitPlan); c.vx = c.vz = 0; c.w = 0; c.pitEv = 'repair';
           }
         }
@@ -9874,11 +10125,13 @@ const Core = (function () {
         const c = cars[A[k]], R = c.tl; if (c.net || c.fall || R.fall) continue;
         wallCollide(R, T, true, this, dt); if (R.rl) R.rl = null;
         if (R.fall) { R.torn = 1; R.vy = Math.max(0, R.vy || 0); if (c.dmgMode) applyDamage(c, 0.04, -c.m.len * 0.4, 0); if (R.next && !R.next.fall) { R.next.fall = { t: 0 }; R.next.vy = R.vy; } continue; }   // (over the edge: torn off the kingpin, a jerk at the tractor's tail; the second tank with it)
+        if (T.solids) tlSolid(R, T, c, null);   // (def.solids: the trailer against a wall inside the barriers, as the cars)
         tlJoin(c, R, dt);
         const R2 = R.next; if (!R2 || R2.fall) continue;   // (the second tank: back on the dolly where the first one is now, its walls, on the dolly again)
         tlSnap(R, R2);
         wallCollide(R2, T, true, this, dt); if (R2.rl) R2.rl = null;
         if (R2.fall) { R2.torn = 1; R2.vy = Math.max(0, R2.vy || 0); continue; }
+        if (T.solids) tlSolid(R2, T, R, c);
         tlJoin(R, R2, dt);
       }
       for (let k = 0; k < A.length; k++) { const c = cars[A[k]], R = c.tl; if (R.fall && !c.fall && R.fall.t >= TLK.fallT) { c.falls = (c.falls || 0) + 1; applyDamage(c, 0.2); this.rescue(c); } else if (R.next && R.next.fall && !R.fall && !c.fall && R.next.fall.t >= TLK.fallT) { c.falls = (c.falls || 0) + 1; applyDamage(c, 0.2); this.rescue(c); } }
@@ -9888,13 +10141,13 @@ const Core = (function () {
           if (krOn(c) && (c.hitCar > 0 || c.hitWall > 0 || R.hitCar > 0 || R.hitWall > 0 || (R2 && (R2.hitCar > 0 || R2.hitWall > 0)))) c.tlK = KC.glT * (1 + KC.glX); else if (c.tlK > 0) c.tlK = Math.max(0, c.tlK - dt); }
         if (R.hitWall > c.hitWall) c.hitWall = R.hitWall; if (R.hitCar > c.hitCar) c.hitCar = R.hitCar;
         if (R.fxWall > (c.fxWall || 0)) { c.fxWall = R.fxWall; c.wallX = R.wallX; c.wallZ = R.wallZ; }
-        if (R.fxCar > (c.fxCar || 0)) { c.fxCar = R.fxCar; c.contactX = R.contactX; c.contactZ = R.contactZ; if (R.fxQ) c.fxQ = R.fxQ; }
-        R.hitWall = R.hitCar = R.fxWall = R.fxCar = R.fxQ = 0; R.speed = Math.hypot(R.vx, R.vz);
+        if (R.fxCar > (c.fxCar || 0)) { c.fxCar = R.fxCar; fxKFrom(c, R); c.contactX = R.contactX; c.contactZ = R.contactZ; if (R.fxQ) c.fxQ = R.fxQ; }
+        R.hitWall = R.hitCar = R.fxWall = R.fxCar = R.fxQ = 0; _fxK.delete(R); R.speed = Math.hypot(R.vx, R.vz);
         const R2 = R.next; if (!R2) continue;   // (the second tank's knocks the tractor's too)
         if (R2.hitWall > c.hitWall) c.hitWall = R2.hitWall; if (R2.hitCar > c.hitCar) c.hitCar = R2.hitCar;
         if (R2.fxWall > (c.fxWall || 0)) { c.fxWall = R2.fxWall; c.wallX = R2.wallX; c.wallZ = R2.wallZ; }
-        if (R2.fxCar > (c.fxCar || 0)) { c.fxCar = R2.fxCar; c.contactX = R2.contactX; c.contactZ = R2.contactZ; if (R2.fxQ) c.fxQ = R2.fxQ; }
-        R2.hitWall = R2.hitCar = R2.fxWall = R2.fxCar = R2.fxQ = 0; R2.speed = Math.hypot(R2.vx, R2.vz);
+        if (R2.fxCar > (c.fxCar || 0)) { c.fxCar = R2.fxCar; fxKFrom(c, R2); c.contactX = R2.contactX; c.contactZ = R2.contactZ; if (R2.fxQ) c.fxQ = R2.fxQ; }
+        R2.hitWall = R2.hitCar = R2.fxWall = R2.fxCar = R2.fxQ = 0; _fxK.delete(R2); R2.speed = Math.hypot(R2.vx, R2.vz);
       }
     }
     _fall(c, dt) {
@@ -9940,19 +10193,30 @@ const Core = (function () {
     // when a car was last put somewhere else at once (rescue, the marshals' refit beside the road): the replay's recording marks it (game.js
     // recStep), so Orodje za napake does not take it for a jump. A Map, not a car's own number: the race's state as it was (tests/golden)
     putBack(c) { (this.putT || (this.putT = new Map())).set(c, this.time); }
-    rescue(c) {
+    // a rival stuck in a jam: 10 m back along the road (up to 20 when a car is there), where it has the room to steer round what stopped it (on the
+    // same spot it would only stop again). Never over the start/finish line nor the lower end of an open road; no room: 0, put back where it stands
+    _jamBack(c) {
+      const T = this.track, s = c.q.s, lap = d => Math.floor(d / T.len);
+      for (let b = 10; b <= 20; b += 2) {
+        if (lap(c.dist - b - 3) !== lap(c.dist) || (T.open && T.idx(s - b) < 4)) return 0;
+        if (this._tlFree(c, s - b, T.rl[T.idx(s - b)] * 0.5)) return b;
+      }
+      return 0;
+    }
+    rescue(c, jam) {
       const T = this.track; if (this._bp) this._bp.bd = null;
       if (c.ty && !c.isPlayer) c.pitWant = false;   // (an AI car in for tyres: it tries again from the next lap)
       if (c.fall) { c.fall = null; c.air = 0; c.vy = 0; }   // (put back while falling off a drop)
       if (c.rl) c.rl = undefined;   // (Razbijanje · nov način: put back while rolling over: on its wheels)
-      const s = c.q.s, s0d = c.q.d || 0;
-      let i = T.idx(s);
+      const s = c.q.s, s0d = c.q.d || 0, jb = jam ? this._jamBack(c) : 0;
+      let i = T.idx(s - jb);
       if (T.open) i = clamp(i, 3, T.N - 4);   // not into the wall at an end of the road
       const off = T.rl[i] * 0.5;
       c.place(T.px[i] + T.nx[i] * off, T.pz[i] + T.nz[i] * off, T.hd[i]); if (T.hasElev) { c.y = c.py = T.hy[i]; if (T.open) c.roadY = c.y; }
       c.locked = false;
       c.q = T.query(c.x, c.z, i, c.q); c.sPrev = c.q.s;
       if (T.open && Number.isFinite(s) && Number.isFinite(c.dist)) c.dist += c.q.s - s;   // open road: the distance follows the car back to the sample (checkpoints / finish stay exact)
+      else if (jb) { const ds = c.q.s - s; c.dist += ds > T.len * 0.5 ? ds - T.len : ds < -T.len * 0.5 ? ds + T.len : ds; }   // (put back out of a jam: the metres are lost)
       c.stuckT = 0; c.wrongT = 0; c.rescued = 1.2; this.putBack(c); c.inPit = false; c.pitState = null; c.pitDone = false; if (c.pitG) { c.pitG = false; c.pitGT = 0; }   // (back on the circuit, not in the pit lane)
       // a breakable vehicle on a track without pits: the marshals put its lost wheels back on, beside the road (off its side's edge, clear of
       // the barrier); it stands for the 6 s that takes (Race._wreckStep), then drives back on. W.fix counts the refits (a partial repair:
@@ -10168,6 +10432,7 @@ const Core = (function () {
     const W = c.wreck, PT = partsOf(c.m), Q = W && W.rule; if (Q) W.rule = null;   // (the wheel rule's random wheels: not here, the same every time)
     for (let n = 0; n < 16 && c.dmgMode && (c.dmg < 1 || Math.min(...c.dz, ...c.cd) < 1); n++) for (const [x, z] of pts) applyDamage(c, 0.25, x, z);
     if (W && W.seq) while (W.seq.length) { const n = W.seq.shift(); if (!c.lost[n] && PT[n]) detachPart(c, n, PT[n]); }
+    if (Q && !c.m.parts && c.dmgMode === 2) for (const n of WHEELS) if (!c.lost[n]) detachPart(c, n);   // (an older car under the rule: its wheels are not in its table, oldWheel)
     if (Q) { W.rule = Q; if (W.nL) ruleFire(Q, 2); }   // (the wheel rule's car wrecked, its wheels gone: the whole car on fire at once, as a hard hit's)
     return c;
   }
@@ -10191,7 +10456,7 @@ const Core = (function () {
     dmgK: [0.3, 2], knockK: [0.1, 1], roof0: [0, 0.9], vLim: [20, 400], aiGap: [2, 10], aiPass: [2, 8], aiEdge: [0.5, 4], aiLat: [1, 8], aiFol: [1, 6], circ: [3, 9] };
   const DEF_REQ = ['id', 'name', 'cat', 'drive', 'desc', 'phys', 'arc', 'csp', 'stats', 'price', 'pk', 'snd', 'parts'];
   const DEF_OPT = ['ord', 'field', 'fieldN', 'fill', 'num', 'expect', 'partNames', 'glb', 'credit', 'retired', 'look', 'tank', 'mounts', 'trailer', 'traffic', 'paint'];
-  const PATCH_KEYS = ['cat', 'ord', 'desc', 'stats', 'price', 'pk', 'field', 'fieldN', 'fill', 'snd', 'expect', 'partNames', 'parts', 'glb', 'credit', 'retired', 'look', 'tank', 'mounts', 'lupina'];
+  const PATCH_KEYS = ['cat', 'ord', 'desc', 'stats', 'price', 'pk', 'field', 'fieldN', 'fill', 'snd', 'expect', 'partNames', 'parts', 'glb', 'credit', 'retired', 'look', 'tank', 'mounts'];
   const isNum = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
   const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
   // the checks of a def's fields ('' when fine); a patch def's fields get the same
@@ -10219,7 +10484,6 @@ const Core = (function () {
     look: (v) => v === null || isObj(v) ? '' : 'look: null or an object',
     tank: (v) => isNum(v, 0, 1000) ? '' : 'tank: the fuel it carries full, 0..1000 kg (fuelTank: by its category and mass when it has none)',
     mounts: (v) => isObj(v) && Object.keys(v).every(k => /^[a-z_]{2,24}$/.test(k) && isObj(v[k])) ? '' : 'mounts: { element id (js/data/deli.js): { where its parts go } }',
-    lupina: (v) => isObj(v) && Object.keys(v).every(k => k === 'secs' || k === 'wz') && (v.secs === undefined || Array.isArray(v.secs)) ? '' : 'lupina: { secs?, wz? }, an old body\'s outline for its fitted parts (js/deli/stara.js; a patch only)',
     trailer: (v) => tlDefBad(v),   // (a semi-trailer on its fifth wheel: the TITAN CISTERNA's tank, Car.tl)
   };
   function physBad(P) {
@@ -10316,80 +10580,6 @@ const Core = (function () {
     }
   }
   registerVehicles();
-  // ---- OLD_MOUNTS begin: the garage's places (def.mounts, js/deli.js) of the four old loft bodies, which have no def of their own: BURJA R7 (rally), VIHAR V8
-  // (muscle), STRELA EV (ev), KAZE RS (kaze). In the units of their sections (js/render.js BODIES.<body>), from the body's own landmarks (the nose, the
-  // cowl, the roof, the tail, the axles where the old wheels stand), to the measure of KOLIBRI's. What a car cannot have is left out,
-  // with its reason in docs/deli/<id>.md: rally and muscle no bonnet yet (their own, awaits the user's answer; KAZE has one), ev no exhaust, no air filter and
-  // no turbo (an electric: no intake, no exhaust gas). Drawn in the garage (js/garage3d.js oldMountFit, Render.oldMountDeli)
-  const OLD_MOUNTS = {
-    rally: {
-      krilo: {x: -1.45, w: 0.75, part: 'trunk'}, zarometi: {x: 1.9, y0: 0.5, lean: 0, zc: 0.5, yc: 0.5, s: 1}, platisca: {},
-      aero: {xf: 1.9, xr: -1.9, w: 0.86, yf: 0.32, yr: 0.36, sill: [-0.688, 0.651], ws: 0.89, ys: 0.3, lipF: [1.84, 0.28, 0.13, 0.05, 1.548], lipR: [-1.84, 0.32, 0.13, 0.045, 1.47], exh: [-0.42, 0.03]},
-      maska: {x: 1.9, y0: 0.5, lean: 0, yc: 0.5, w: 0.6, h: 0.14},
-      zmigavci: {front: {x: 1.903, y: 0.46, z: 0.645, w: 0.16, h: 0.045, part: 'bumperF'}, side: {x: 1.451, y: 0.692, z: 0.92, host: 'body'}, rear: {x: -1.904, y: 0.5, z: 0.63, part: 'bumperR'}},
-      relijske_luci: {bumper: [1.9, 0.4, 0.36], nose: [1.88, 0.66], intake: [1.903, 0.38, 0.92, 0.1], roof: [0.29, 0.712], pod: [1.89, 0.58, 0.79, 0.66], part: 'bumperF'}, zadnje_luci: {x: -1.886, zc: 0.63, yc: 0.655, w: 0.3, h: 0.12},
-      auspuh: {x: -1.93, y: 0.33, z: 0.462, r: 0.035, len: 0.22, part: 'body'}, prtljaznik: {x: [-1.87, -1.865], glass: -1.84, w: 0.741, part: 'trunk'}, vlecne_kljuke: {f: [1.903, 0.38, 0.516], r: [-1.903, 0.44, 0.504]},
-      lovilci_blata: {x: [0.661, -1.418], z: [0.716, 0.916], y: [0.32, 0.075], sill: [-0.698, 0.641, 0.31, 0.89], part: 'body'}, streha: {x0: -1.33, x1: 0.33, xf: 0.29, xr: -1.1}, stresna_zajemalka: {x: 0.25, z: 0},
-      antena: {x: -1.2, z: 0.45, fin: [-1.3, 0], front: [0.21, 0.525]}, zaluzije: {x0: -1.84, y0: 1, x1: -1.45, y1: 1.35, w: 0.69},
-      ogledala: {x: 0.64, y: 0.864, z: 0.968, w: 0.1, h: 0.085, d: 0.13, fwd: 0.08, up: 0.02, sail: [[0.76, 0], [0.52, 0], [0.58, 0.25], [0.72, 0.12]]},
-      vrata: {x: [-0.628, 0.611], y: [0.4, 0.81], handle: [-0.518, 0.74, 0.9, 0.13, 0.026], win: [[-0.598, 0.07], [0.581, 0.07], [0.37, 0.9], [-0.598, 0.9]], frame: [-0.628, -0.598, 0.9, 0.975]}, zavore: {s: 1.148},
-      matice: {k: 5, r: 0.23}, barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {}, crte: {z: [0.12, 0.34]},
-      nalepke: {side: [[-0.608, 0.591], [1.391, 1.65], [-1.7, -1.428]], y: [0.55, 0.79], hood: {x: [0.8, 1.5], z: [0.3, 0.68]}, roof: {x: [-1.3, 0.29]}}, soncni_pas: {x: [0.35, 0.428]},
-      zamasek: {x: -1.038, y: 0.72, z: 0.906, r: 0.045}, celjusti: {r: [0.086, 0.161], a: [70, 125]}, filter_zraka: {x: 1.05, y: 0.58, z: -0.43}, akumulator: {x: 1, y: 0.44, z: 0.46}, turbo: {x: 1.45, y: 0.44, z: 0.2},
-      cip: {x: 0.82, y: 0.68, z: 0.15}, vzmeti: {in: 0.13, top: 0.7}, amortizerji: {in: 0.13, top: 0.7}, stabilizatorji: {in: 0.13, floor: 0.33}, dim_gum: {},
-    },
-    muscle: {
-      krilo: {x: -2.24, w: 0.859, part: 'trunk'}, zarometi: {x: 2.36, y0: 0.68, lean: 0, zc: 0.64, yc: 0.68, s: 1}, platisca: {},
-      aero: {xf: 2.36, xr: -2.36, w: 0.88, yf: 0.35, yr: 0.36, sill: [-0.998, 1.017], ws: 0.93, ys: 0.29, lipF: [2.3, 0.31, 0.13, 0.05, 1.584], lipR: [-2.3, 0.32, 0.13, 0.045, 1.505], exh: [-0.42, 0.03]},
-      maska: {x: 2.36, y0: 0.68, lean: 0, yc: 0.68, w: 0.768, h: 0.14},
-      zmigavci: {front: {x: 2.363, y: 0.49, z: 0.66, w: 0.16, h: 0.045, part: 'bumperF'}, side: {x: 1.877, y: 0.74, z: 0.927, host: 'body'}, rear: {x: -2.364, y: 0.5, z: 0.645, part: 'bumperR'}},
-      relijske_luci: {bumper: [2.36, 0.43, 0.36], nose: [2.34, 0.76], intake: [2.363, 0.41, 0.92, 0.1], roof: [-0.18, 0.646], pod: [2.35, 0.68, 0.79, 0.66], part: 'bumperF'},
-      zadnje_luci: {x: -2.376, zc: 0.41, yc: 0.705, w: 0.3, h: 0.12}, auspuh: {x: -2.39, y: 0.33, z: 0.473, r: 0.035, len: 0.22, part: 'body'}, prtljaznik: {x: [-2.33, -2.325], glass: -1.98, w: 0.798, part: 'trunk'},
-      vlecne_kljuke: {f: [2.363, 0.41, 0.528], r: [-2.363, 0.44, 0.516]}, lovilci_blata: {x: [1.027, -1.788], z: [0.74, 0.94], y: [0.31, 0.075], sill: [-1.008, 1.007, 0.3, 0.93], part: 'body'},
-      streha: {x0: -0.9, x1: -0.14, xf: -0.18, xr: -0.67}, stresna_zajemalka: {x: -0.22, z: 0}, antena: {x: -0.77, z: 0.42, fin: [-0.87, 0], front: [-0.26, 0.476]}, zaluzije: {x0: -1.98, y0: 0.92, x1: -1.02, y1: 1.22, w: 0.644},
-      ogledala: {x: 0.54, y: 0.91, z: 1, w: 0.1, h: 0.085, d: 0.13, fwd: 0.08, up: 0.02, sail: [[0.66, 0], [0.42, 0], [0.48, 0.25], [0.62, 0.12]]},
-      vrata: {x: [-0.82, 0.6], y: [0.39, 0.84], handle: [-0.71, 0.77, 0.934, 0.13, 0.026], win: [[-0.79, 0.07], [0.57, 0.07], [-0.1, 0.9], [-0.79, 0.9]], frame: [-0.82, -0.79, 0.9, 0.975]}, zavore: {s: 1.15}, matice: {k: 5, r: 0.252},
-      barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {}, crte: {z: [0.12, 0.34]},
-      nalepke: {side: [[-0.8, 0.58], [1.817, 2.11], [-2.16, -1.798]], y: [0.54, 0.82], hood: {x: [0.7, 2.07], z: [0.3, 0.714]}, roof: {x: [-0.87, -0.18]}}, soncni_pas: {x: [-0.12, 0.035]},
-      zamasek: {x: -1.378, y: 0.746, z: 0.932, r: 0.045}, celjusti: {r: [0.094, 0.176], a: [70, 125]}, filter_zraka: {x: 1.15, y: 0.6, z: -0.43}, akumulator: {x: 1.1, y: 0.46, z: 0.46}, turbo: {x: 1.55, y: 0.46, z: 0.2},
-      cip: {x: 0.72, y: 0.7, z: 0.15}, vzmeti: {in: 0.13, top: 0.73}, amortizerji: {in: 0.13, top: 0.73}, stabilizatorji: {in: 0.13, floor: 0.32}, dim_gum: {},
-    },
-    ev: {
-      krilo: {x: -2.19, w: 0.929, part: 'trunk'}, zarometi: {x: 2.31, y0: 0.465, lean: 0, zc: 0.62, yc: 0.465, s: 1}, platisca: {},
-      aero: {xf: 2.31, xr: -2.31, w: 0.88, yf: 0.28, yr: 0.3, sill: [-1.01, 1.101], ws: 0.965, ys: 0.25, lipF: [2.25, 0.24, 0.13, 0.05, 1.584], lipR: [-2.25, 0.26, 0.13, 0.045, 1.575], exh: [-0.42, 0.03]},
-      hauba: {x0: 1.15, x1: 1.76, w: 0.792}, maska: {x: 2.31, y0: 0.465, lean: 0, yc: 0.465, w: 0.744, h: 0.14},
-      zmigavci: {front: {x: 2.313, y: 0.42, z: 0.66, w: 0.16, h: 0.045, part: 'bumperF'}, side: {x: 1.981, y: 0.586, z: 0.936, host: 'body'}, rear: {x: -2.314, y: 0.44, z: 0.675, part: 'bumperR'}},
-      relijske_luci: {bumper: [2.31, 0.36, 0.36], nose: [2.29, 0.5], intake: [2.313, 0.34, 0.92, 0.1], roof: [0.28, 0.551], pod: [2.3, 0.36, 0.56, 0.45], part: 'bumperF'}, zadnje_luci: {x: -2.321, zc: 0.7, yc: 0.712, w: 0.3, h: 0.12},
-      prtljaznik: {x: [-2.28, -2.275], glass: -1.28, w: 0.608, part: 'trunk'}, vlecne_kljuke: {f: [2.313, 0.34, 0.528], r: [-2.313, 0.38, 0.54]},
-      lovilci_blata: {x: [1.111, -1.82], z: [0.77, 0.97], y: [0.276, 0.075], sill: [-1.02, 1.091, 0.26, 0.965], part: 'body'}, streha: {x0: -0.18, x1: 0.32, xf: 0.28, xr: 0.05}, stresna_zajemalka: {x: 0.24, z: 0},
-      antena: {x: -0.05, z: 0.348, fin: [-0.15, 0], front: [0.2, 0.406]}, zaluzije: {x0: -1.28, y0: 0.97, x1: -0.3, y1: 1.13, w: 0.534},
-      ogledala: {x: 1.02, y: 0.77, z: 1.039, w: 0.1, h: 0.085, d: 0.13, fwd: 0.08, up: 0.02, sail: [[1.14, 0], [0.9, 0], [0.96, 0.25], [1.1, 0.12]]},
-      vrata: {x: [-0.1, 1.061], y: [0.35, 0.7], handle: [0.01, 0.63, 0.969, 0.13, 0.026], win: [[-0.07, 0.07], [1.031, 0.07], [0.36, 0.9], [-0.07, 0.9]], frame: [-0.1, -0.07, 0.9, 0.975]}, zavore: {s: 1.15}, matice: {k: 5, r: 0.259},
-      barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {}, crte: {z: [0.12, 0.34]},
-      nalepke: {side: [[-0.08, 1.041], [1.921, 2.06], [-2.11, -1.83]], y: [0.5, 0.68], hood: {x: [1.18, 1.73], z: [0.3, 0.748]}, roof: {x: [-0.15, 0.28]}}, soncni_pas: {x: [0.34, 0.5], in: 0.074}, zamasek: {x: -0.8, y: 0.6, z: 0.987, r: 0.045},
-      celjusti: {r: [0.097, 0.181], a: [70, 125]}, akumulator: {x: 1.25, y: 0.28, z: 0.46}, cip: {x: 1.2, y: 0.52, z: 0.15}, vzmeti: {in: 0.13, top: 0.69}, amortizerji: {in: 0.13, top: 0.69}, stabilizatorji: {in: 0.13, floor: 0.28},
-      dim_gum: {},
-    },
-    kaze: {
-      krilo: {x: -2.0, w: 0.79, part: 'trunk'}, zarometi: {x: 2.18, y0: 0.485, lean: 0, zc: 0.55, yc: 0.485, s: 1}, platisca: {},
-      aero: {xf: 2.18, xr: -2.18, w: 0.82, yf: 0.33, yr: 0.32, sill: [-0.9, 0.853], ws: 0.89, ys: 0.27, lipF: [2.12, 0.29, 0.13, 0.05, 1.476], lipR: [-2.12, 0.28, 0.13, 0.045, 1.512], exh: [-0.42, 0.03]},
-      hauba: {x0: 1.0, x1: 2.15, w: 0.7, rel: true, cells: 2, bulge: 0.7, knees: [1.75], top: [[0.98, 0.8, 0.84, 0.03], [1.75, 0.8, 0.76, 0.03], [2.18, 0.72, 0.62, 0.01]], ribs: [[0.98, 0.304], [1.75, 0.304], [2.18, 0.274]]},
-      maska: {x: 2.18, y0: 0.435, lean: 0, yc: 0.435, w: 0.6, h: 0.14},
-      zmigavci: {front: {x: 2.183, y: 0.375, z: 0.62, w: 0.16, h: 0.045, part: 'bumperF'}, side: {x: 1.624, y: 0.64, z: 0.884, host: 'body'}, rear: {x: -2.184, y: 0.42, z: 0.64, part: 'bumperR'}},
-      relijske_luci: {bumper: [2.18, 0.4, 0.36], nose: [2.16, 0.625], intake: [2.183, 0.37, 0.92, 0.1], roof: [0.26, 0.64], pod: [2.17, 0.485, 0.7, 0.58], part: 'bumperF'}, zadnje_luci: {x: -2.24, zc: 0.504, yc: 0.575, w: 0.3, h: 0.12},
-      auspuh: {x: -2.21, y: 0.3, z: 0.46, r: 0.035, len: 0.22, part: 'body'}, prtljaznik: {x: [-2.15, -2.145], glass: -1.02, w: 0.76, part: 'trunk'}, vlecne_kljuke: {f: [2.183, 0.37, 0.492], r: [-2.183, 0.4, 0.504]},
-      lovilci_blata: {x: [0.863, -1.61], z: [0.69, 0.89], y: [0.28, 0.075], sill: [-0.91, 0.843, 0.27, 0.89], part: 'body'}, streha: {x0: -0.3, x1: 0.3, xf: 0.26, xr: -0.07}, stresna_zajemalka: {x: 0.22, z: 0},
-      antena: {x: -0.17, z: 0.42, fin: [-0.24, 0], front: [0.18, 0.47]}, zaluzije: {x0: -1.02, y0: 0.88, x1: -0.3, y1: 1.25, w: 0.64},
-      ogledala: {x: 0.75, y: 0.81, z: 0.95, w: 0.1, h: 0.085, d: 0.13, fwd: 0.08, up: 0.02, sail: [[0.87, 0], [0.63, 0], [0.69, 0.25], [0.83, 0.12]]},
-      vrata: {x: [-0.34, 0.8], y: [0.36, 0.72], handle: [-0.23, 0.66, 0.89, 0.13, 0.026], win: [[-0.31, 0.07], [0.77, 0.07], [0.34, 0.9], [-0.29, 0.9]], frame: [-0.34, -0.31, 0.9, 0.975]}, zavore: {s: 1.148}, matice: {k: 5, r: 0.23},
-      barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {}, crte: {z: [0.12, 0.28]},
-      nalepke: {side: [[-0.32, 0.78], [1.564, 1.93], [-1.95, -1.61]], y: [0.5, 0.7], hood: {x: [1.02, 1.95], z: [0.3, 0.68]}, roof: {x: [-0.27, 0.27]}}, soncni_pas: {x: [0.33, 0.45]}, zamasek: {x: -1.12, y: 0.66, z: 0.89, r: 0.045},
-      celjusti: {r: [0.086, 0.161], a: [70, 125]}, filter_zraka: {x: 1.3, y: 0.56, z: -0.43}, akumulator: {x: 1.25, y: 0.42, z: 0.46}, turbo: {x: 1.65, y: 0.42, z: 0.2}, cip: {x: 1.05, y: 0.66, z: 0.15},
-      vzmeti: {in: 0.13, top: 0.68}, amortizerji: {in: 0.13, top: 0.68}, stabilizatorji: {in: 0.13, floor: 0.3}, dim_gum: {},
-    },
-  };
-  for (const id in OLD_MOUNTS) { const M = MODELS.find(m => m.id === id); if (M && !M.kit && !(M.def && M.def.mounts)) M.def = Object.assign({ id: M.id, name: M.name }, M.def, { mounts: OLD_MOUNTS[id] }); }
-  // ---- OLD_MOUNTS end
   /* ---------------------------------------------------------------------
      TRAFFIC-ONLY VEHICLES (docs/promet-juzna-amerika.md): js/promet/<id>.js, loaded before this file as the cars. Each pushes one def onto
      PROMET_DEFS: a vehicle def as a car's (the same checks, defBad: its physics, part table, look) with traffic: 'ja' (the set: 'ja' the
@@ -10472,8 +10662,8 @@ const Core = (function () {
     return q;
   }
 
-  return { ways, EN, Endless, setCrash, XR, setTest, TX, TRKI_SPLET: KR_NET ? TRKI_SPLET : null, netTake: kNetTake, PM: { FULL: PM_FULL, WRECK: PM_WRECK, amt: pmAmt, GEN: PM_GEN }, KV, KV_IDS, krPit, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
-    aiDriver, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK,
+  return { ways, fxSrc, fxKOf, EN, Endless, setCrash, XR, setTest, TX, TRKI_SPLET: KR_NET ? TRKI_SPLET : null, netTake: kNetTake, PM: { FULL: PM_FULL, WRECK: PM_WRECK, amt: pmAmt, seen: pmSeen, GEN: PM_GEN }, KV, KV_IDS, krPit, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
+    aiDriver, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, DRIVER_OLD, nameNow, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK,
     TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, applyDamage, HITS, hitsOf, rawOf, knockK, AIF, careerWear, wreckOf, wreckWear, detachPart, DEB, KT, ktGrip, ktWear, wreckCar, maskHeld, partDz, aiModel, fieldSize, statsOf, ARC, heirOf, heirGarage, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
     MAN, manRev, DRAG, PWR_MULT, SW_DRAG };
 })();

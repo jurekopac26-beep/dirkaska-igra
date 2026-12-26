@@ -31,7 +31,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     look: { fog: 0xc4d4d8, sun: 0xfff2da, sunI: 1.22, sky: 0x94bfe8, gnd: 0x48663a, hemiI: 0.66, tint: [1.0, 1.01, 0.98], sat: 1.08, sunOff: [80, 84, 26], split: [[0.96, 1.0, 1.04], [1.04, 1.01, 0.95]] },   // Ella: a bright, humid morning in the hills, the sun from the east-south-east behind the cars going up to the north-west, a pale blue-green haze over the valleys
     say: 'Ella', rainP: 0.3,
     cloudTh: 0.22,   // the cloud shadows over the hills: the north-east monsoon's cumulus over the Uva hills most afternoons (the default 0.2, as Spa and the Nürburgring a little darker)
-    zivali: { a: ['macaque', 'buffalo', 'egret'], t: ['shrine'] },
+    zivali: { a: ['macaque', 'buffalo', 'egret'], t: ['shrine'], gost: 2 },
     id: 'ella', name: 'Ella, Šrilanka', theme: 'ella', open: true, leftHand: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5,
     maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the narrow road past the line (~260 m)
     desc: 'Cesta A23 v gričevju na jugovzhodu Šrilanke: 4 km od zaselka Pattiyakumbura na 681 m skozi gozd pod goro Ella Rock, čez potok s slapa Kital Ella in po treh serpentinah do mesta Ella na 992 m. Travnata pobočja, polja, vrtovi s palmami in bananovci, čajni vrtovi na pobočjih. Vozi se po levi. Dirka s tekmeci, vožnja proti uri, dvoboj v prometu in beg pred policijo.',

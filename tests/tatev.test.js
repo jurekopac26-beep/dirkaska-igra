@@ -1,7 +1,7 @@
 // Tatev: an open road with four ways to drive it on one card, as Mã Pí Lèng and Wadi Mujib (def.modes: the race, the time trial, the duel
 // in the traffic and the run from the police). The road: the real line of the H-46 in the Vorotan gorge (Syunik, Armenia), at full scale and
-// about 7.2 km: from the gorge's western rim (~1215 m) down the slope to the natural rock bridge over the river (~1013 m, the road's lowest
-// point), along the river past the warm spring and up the hairpins of the eastern wall towards Tatev (~1440 m). Its data as
+// about 7.2 km: from the gorge's eastern rim (~1215 m) down the slope to the natural rock bridge over the river (~1013 m, the road's lowest
+// point), along the river past the warm spring and up the hairpins of the western wall towards Tatev (~1440 m). Its data as
 // tools/kratke/build.py wrote it and the short roads' world (js/world-kratke.js) reads it: the terrain's rows, the land cover's run-length
 // code (7 classes), the information board, the café by the road, the far view's grid. A whole race (12 AI + the player on
 // autopilot): every car finishes and pulls up in its own slot past the line; a whole duel in the traffic on autopilot: both reach the finish

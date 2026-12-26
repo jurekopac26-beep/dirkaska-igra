@@ -46,7 +46,7 @@ def main():
             n += 1
         out += bytes([0, n]); k += n
     b64 = base64.b64encode(bytes(out)).decode()
-    line = "  const HZ = { x0: -12700, z0: -11000, n: %d, cell: 100, ci: %d, cj: %d, r: %d, b64: '%s' };" % (N, CI, CJ, R, b64)
+    line = "  const HZ = { x0: -12930, z0: -10900, n: %d, cell: 100, ci: %d, cj: %d, r: %d, b64: '%s' };" % (N, CI, CJ, R, b64)
     if '--check' in sys.argv:
         src = open(os.path.join(HERE, '..', 'js', 'world-koror.js'), encoding='utf-8').read()
         m = re.search(r"^  const HZ = .*$", src, re.M)

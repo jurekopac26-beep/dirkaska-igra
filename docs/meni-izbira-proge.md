@@ -103,7 +103,7 @@ Velja pred točkama 2 in 3 zgoraj, kjer se razlikuje. Vrstica in okna so na `mai
 - **Koda** (uporabnik 12. 11. 2026: »Sedaj je boljši meni, naredi ga v kodi«): veja `meni/vrstica-okna` na vrhu #650 (iste datoteke), na `main` takoj za #650.
 - **Rating:** povprečje ocen prog (★ 4,3); dotik odpre okno ocene čez ves spodnji del pod sliko, napis *Done* oz. *Close* na sredini gumba (`docs/svetovna-lestvica.md`, »Ocene prog«).
 - **Zgoraj levo v sliki** (okvir grafa višine): samo **dolžina** (npr. 4.03 km) in graf višine; vzpon pove graf. Višina grafa po višinski razliki proge (polna pri 300 m in več), barva odseka po strmini: zelena pod 3 %, rumena 3–6 %, oranžna 6–9 %, rdeča nad 9 %. Ravna proga je nizka zelena črta.
-- Odprto (privzeto, dokler uporabnik ne reče drugače): *Street race* je sedanji *Traffic duel*, *Police chase* sedanji beg pred policijo, *Endless traffic* sedanji *Endless*; zaslon z načini ostane za ostale načine. *Super hard* je zdaj samo za beg pred policijo (`raceDiff` v `js/game.js`): v dirki šteje kot *Hard*. Fizika vožnje se ne spreminja.
+- Odprto (privzeto, dokler uporabnik ne reče drugače): *Street race* je sedanji *Traffic duel*, *Police chase* sedanji beg pred policijo, *Endless traffic* sedanji *Endless*; zaslon z načini ostane za ostale načine. *Super hard* ima svoje vrednosti pri policiji (beg in stran *Police*) in v neskončni vožnji; v dirki šteje kot *Hard* (`raceDiff` v `js/game.js`). Fizika vožnje se ne spreminja.
 
 ## Izboljšave makete (uporabnik 7. 11. 2026: »Začni vse razen 7 in 10«)
 

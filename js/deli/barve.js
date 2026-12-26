@@ -11,9 +11,12 @@
                    sx: [x0, x1] the bands along the sides (7, 13) only that far (none: -1.48 to 1.45; SKAKAČ's sides under its wings),
                    up: with a garage bonnet fitted, the bands on the top that much higher (none: 0; a bonnet whose skin lies higher than a kit's: SAMUM's) }
        nalepke     decals on the sides, the bonnet beside its scoop and the roof (liveries); mounts.nalepke { side: [[x0, x1] ...] the
-                   flat side's free stretches, y: [y0, y1] above the stripe, hood: { x: [x0, x1], z: [z0, z1] }, roof: { x: [x0, x1] }, up: as the stripes' }
+                   flat side's free stretches, y: [y0, y1] above the stripe, hood: { x: [x0, x1], z: [z0, z1] }, roof: { x: [x0, x1] },
+                   band: [x0, x1] the ends of option 10's chequered band (none: from the rear stretch + 0.05 to the front one - 0.05; a
+                   band that would be cut by one section of the shell more than its triangles allow: MEDVED's, at its rear door),
+                    up: as the stripes' }
        soncni_pas  a band across the windscreen's top, edge to edge (texts in a 5 x 7 pixel font: generic or fictional);
-                   mounts.soncni_pas { x: [top, foot], in: its ends in from the top's crease (rails along a canopy's edges), lift: more over a windscreen whose glass panels bulge over the top's line; pane:
+                   mounts.soncni_pas { x: [top, foot], lift: more over a windscreen whose glass panels bulge over the top's line; pane:
                    [top inner, top corner, base inner, base corner], a windscreen that is a pane of its own (its right half), part: its part,
                    w: its half width (none: out to the top's crease, wt; a pane in a frame narrower than the loft's top, GAD's) }
        zamasek     the fuel cap on the side, in place of the stock one (flaps, aluminium, racing, carbon caps); mounts.zamasek { x, y, z, r, tilt, top: true (the filler on the car's top: x, z its middle, y the top's height there; in part) }
@@ -201,7 +204,7 @@
       case 7: hoodSide((x0, x1, z0, z1) => chq(topP, x1 - 0.16, x1 - 0.02, z0, z1, 3, 8)); break;   // šahovnica: a chequered band across the bonnet's nose
       case 8: hoodSide((x0, x1, z0, z1) => outlined(topP, [[x1 - 0.03, z0 + 0.02], [x1 - 0.03, z0 + 0.12], [(x0 + x1) / 2 + 0.04, z0 + 0.1], [(x0 + x1) / 2 + 0.06, z1 - 0.02], [x0 + 0.04, z1 - 0.03], [(x0 + x1) / 2 - 0.04, (z0 + z1) / 2 + 0.03], [(x0 + x1) / 2 - 0.06, z0 + 0.04]], YE, 1.08)); break;   // velika strela
       case 9: fire(sideP, door[1] - 0.02, door[0] + 0.02, y0 + 0.02, y1 - 0.02, 5, 1); break;   // plameni po bokih: flames along each side from the front of the door
-      case 10: { sideP(rect(qua[0] + 0.05, y1 - 0.15, fen[1] - 0.05, y1 - 0.14), S, 0.008); chq(sideP, qua[0] + 0.05, fen[1] - 0.05, y1 - 0.12, y1 - 0.04, 26, 2); break; }   // šahovnica po bokih: a chequered band, a line under it
+      case 10: { const b = m.band || [qua[0] + 0.05, fen[1] - 0.05]; sideP(rect(b[0], y1 - 0.15, b[1], y1 - 0.14), S, 0.008); chq(sideP, b[0], b[1], y1 - 0.12, y1 - 0.04, 26, 2); break; }   // šahovnica po bokih: a chequered band, a line under it (m.band: its ends)
       case 11: {   // dirkalni vzorec: a swoosh tapering back along each side, three speed lines at its nose, a wedge on the bonnet
         sideP([[fen[1] - 0.04, ym + 0.07], [qua[0] + 0.15, ym + 0.01], [qua[0] + 0.15, ym - 0.01], [fen[1] - 0.04, ym - 0.06]], S, 0.008);
         for (let i = 0; i < 3; i++) sideP([[fen[1] - 0.06 - i * 0.07, y1 - 0.03], [fen[1] - 0.1 - i * 0.07, y1 - 0.03], [fen[1] - 0.17 - i * 0.07, ym + 0.1], [fen[1] - 0.13 - i * 0.07, ym + 0.1]], BLK, 0.008);
@@ -257,7 +260,7 @@
     // (the band from the windscreen's top edge down, over its whole width to the A-pillars: at each x out to the top's crease, wt)
     const o = SUN[n]; if (!o) return; const ly = m.pane ? paneLayer(K, m.pane, m.part) : layer(K), LD = ly.LD, X = m.x || [0.16, 0.31], c = (q) => q === 's' ? K.strp : q, x0 = X[0], x1 = X[1], d = x1 - x0;
     const up = m.lift || 0;   // (lift: over a windscreen whose glass panels bulge over the top's line, MIŠKA's one panel from the roof to the cowl)
-    const W = (x) => m.w != null ? m.w : LD.prop(x, 'wt') + 0.004 - (m.in || 0), band = (xa, xb, col, lift) => ly.top([[xa, -W(xa)], [xb, -W(xb)], [xb, W(xb)], [xa, W(xa)]], col, (lift || 0.006) + up), Wm = W(x0);
+    const W = (x) => m.w != null ? m.w : LD.prop(x, 'wt') + 0.004, band = (xa, xb, col, lift) => ly.top([[xa, -W(xa)], [xb, -W(xb)], [xb, W(xb)], [xa, W(xa)]], col, (lift || 0.006) + up), Wm = W(x0);
     if (o.rainbow) { const RB = [[0.85, 0.12, 0.1], [0.95, 0.55, 0.08], [0.95, 0.85, 0.1], [0.15, 0.6, 0.25], [0.15, 0.35, 0.85]]; RB.forEach((col, i) => band(x0 + d * i / 5, x0 + d * (i + 1) / 5, col)); return; }
     if (o.fade) { band(x0, x0 + d * 0.55, c(o.c)); band(x0 + d * 0.55, x0 + d * 0.78, K.shade(c(o.c), 0.7)); band(x0 + d * 0.78, x1, K.shade(c(o.c), 0.45)); return; }
     if (o.perf) { band(x0, x0 + d * 0.4, c(o.c)); const k = K.hi ? 22 : 14; for (let r = 0; r < 3; r++) for (let i = 0; i < k; i++) { const xs = x0 + d * (0.45 + r * 0.19), z = -Wm + (i + 0.5 + (r % 2) * 0.5) * 2 * Wm / (k + 0.5);
@@ -283,15 +286,9 @@
     const disc = (R, l, col, k, cu, cv) => { const q = K.hi ? k : Math.max(6, Math.round(k * 0.6)), pts = []; for (let i = 0; i < q; i++) { const a = i / q * Math.PI * 2; pts.push(P((cu || 0) + Math.cos(a) * R, (cv || 0) + Math.sin(a) * R, l)); }
       K.face(sd > 0 ? pts : pts.slice().reverse(), col, host); };
     const quad = (u0, v0, u1, v1, l, col) => { const pts = [P(u0, v0, l), P(u1, v0, l), P(u1, v1, l), P(u0, v1, l)]; K.face(sd > 0 ? pts : pts.slice().reverse(), col, host); };
-    // (a mount standing 6 mm to 4 cm off the main loft's side, a car whose side falls away under it: a dark neck from the body out to the
-    // flap or the ring, so neither hangs in the air; a mount on the side: none)
-    let neck = 0; try { const LD = K.mainDecal(), g = (k) => LD.prop(x, k), w = g('w'), yl = g('ybelt'), off = Math.abs(z0) - (y <= yl ? w : w + (g('wt') - w) * Math.min(1, (y - yl) / Math.max(0.01, g('yt') - yl)));
-      if (off > 0.006 && off < 0.04) neck = off + 0.003; } catch (e) { neck = 0; }
-    const collar = (uv, col) => { if (neck) uv.forEach((a, i) => { const b = uv[(i + 1) % uv.length], pts = [P(a[0], a[1], -neck), P(b[0], b[1], -neck), P(b[0], b[1], 0.0015), P(a[0], a[1], 0.0015)]; K.face(sd > 0 ? pts : pts.slice().reverse(), col, host); }); };
     if (o.flap) {   // (a flap: a rounded square over the filler, a thin dark gap round it, a lock's barrel)
-      const h = r * 1.15; collar([[-h - 0.006, -h - 0.006], [h + 0.006, -h - 0.006], [h + 0.006, h + 0.006], [-h - 0.006, h + 0.006]], BLK); quad(-h - 0.006, -h - 0.006, h + 0.006, h + 0.006, 0.0015, BLK); quad(-h, -h, h, h, 0.003, c(o.flap));
+      const h = r * 1.15; quad(-h - 0.006, -h - 0.006, h + 0.006, h + 0.006, 0.0015, BLK); quad(-h, -h, h, h, 0.003, c(o.flap));
       if (o.lock) disc(r * 0.28, 0.0045, CHR, 10, h * 0.5, 0); return; }
-    collar(Array.from({ length: K.hi ? 16 : 10 }, (_, i) => { const t = i / (K.hi ? 16 : 10) * Math.PI * 2; return [Math.cos(t) * r * 1.25, Math.sin(t) * r * 1.25]; }), K.shade(c(o.ring), 0.6));
     disc(r * 1.25, 0.0015, c(o.ring), 16); disc(r, o.flush ? 0.003 : 0.008, c(o.cap), 16);
     if (!o.flush) for (let i = 0; i < (K.hi ? 8 : 6); i++) { const a0 = i / (K.hi ? 8 : 6) * Math.PI * 2, a1 = (i + 1) / (K.hi ? 8 : 6) * Math.PI * 2;   // (the cap's raised edge)
       const pts = [P(Math.cos(a0) * r, Math.sin(a0) * r, 0.0015), P(Math.cos(a1) * r, Math.sin(a1) * r, 0.0015), P(Math.cos(a1) * r, Math.sin(a1) * r, 0.008), P(Math.cos(a0) * r, Math.sin(a0) * r, 0.008)]; K.face(sd > 0 ? pts : pts.slice().reverse(), K.shade(c(o.cap), 0.7), host); }
@@ -406,7 +403,7 @@
     P.push(0, 0.02, 0); C.push(0, 0, 0); seg.push(-1);
     for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, p0 = sq(a, hl * 0.82, hwd * 0.78), p1 = sq(a, hl + 0.6, hwd + 0.55); P.push(p0[0], 0.02, p0[1], p1[0], 0.02, p1[1]); C.push(0, 0, 0, 0, 0, 0); seg.push(i, -2); }
     for (let i = 0; i < N; i++) { const j = (i + 1) % N, a0 = 1 + i * 2, a1 = 1 + j * 2; I.push(0, a1, a0, a0, a1, a1 + 1, a0, a1 + 1, a0 + 1); }
-    if (g.rings) for (const w of wf.concat(wr)) { const base = P.length / 3, sd = Math.sign(w.position.z) || 1, zf = w.position.z + sd * (((E && E.W && E.W.w) || M.rw * 0.68) / 2 + 0.006), rr = M.rw * 0.66, n = 16;
+    if (g.rings) for (const w of wf.concat(wr)) { const base = P.length / 3, sd = Math.sign(w.position.z) || 1, zf = w.position.z + sd * ((E.W.w || M.rw * 0.68) / 2 + 0.006), rr = M.rw * 0.66, n = 16;
       for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; P.push(w.position.x + Math.cos(a) * rr, w.position.y + Math.sin(a) * rr, zf, w.position.x + Math.cos(a) * (rr + 0.035), w.position.y + Math.sin(a) * (rr + 0.035), zf); C.push(0, 0, 0, 0, 0, 0); seg.push(-3, -3); }
       for (let i = 0; i < n; i++) { const j = (i + 1) % n, a0 = base + i * 2, a1 = base + j * 2; I.push(a0, a1, a1 + 1, a0, a1 + 1, a0 + 1, a0, a1 + 1, a1, a0, a0 + 1, a1 + 1); } }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); geo.setIndex(I);
@@ -415,13 +412,23 @@
     return { mesh, seg, N };
   }
 
-  // the underglow of one car: its mesh (added to o.grp) and its light each frame, lit(dt, car, tt, nk, braking); o { M, E (a kit's entry or
-  // null: an old body), grp, wf, wr, wm, show }
-  function glowOf(o, G) {
-    const gl = glowMesh(o.M, o.E, o.wf, o.wr.concat(o.wm || []), G); o.grp.add(gl.mesh);
-    const cols = G.c ? G.c.map(hex3) : null, col = gl.mesh.geometry.attributes.color;
-    let brk = 0;
-    return { mesh: gl.mesh, lit(dt, car, tt, nk, braking) {
+  // the dress of a car with parts (render.js makeCarMesh): o { car, M, E (its kit entry), grp, bodyG, body, mat, dec, wf, wr, wm (wheels.mid's), show }
+  DELI.dress = function (o) {
+    const D = DELI.clean(o.car.deli, o.M); if (!Object.keys(D).length) return null;
+    const out = { low: 0, step: null, smoke: null }, geo = o.body.geometry, dirty = !!(o.mat && o.mat.userData && o.mat.userData.dirt);   // (the shared matCar (noDirt): never touched)
+    for (const id of Object.keys(D)) { const e = DELI.effect(id, D[id]); if (e && e.lower) out.low += e.lower; }
+    if (out.low) o.bodyG.position.y = -out.low;   // (the showroom's; a race's every frame, updateCars)
+    const fin = D.barva ? FIN[D.barva] || {} : {}, sfin = D.crte ? SFIN[D.crte] || {} : {}, tint = D.zatemnitev ? TINT[D.zatemnitev] : null;
+    const decals = []; if (D.soncni_pas === 13 || D.soncni_pas === 16) decals.push('soncni_pas');
+    let night = null;
+    if (dirty && (D.barva || D.crte || D.zatemnitev || decals.length)) { night = dressMat(o.mat, fin, sfin, tint, decals); dressGeo(geo, decals, !!fin.jambs, o.car.color); }
+    let G = null, gl = null;
+    if (D.luc_pod_avtom && GLOW[D.luc_pod_avtom]) { G = GLOW[D.luc_pod_avtom]; gl = glowMesh(o.M, o.E, o.wf, o.wr.concat(o.wm || []), G); o.grp.add(gl.mesh); }
+    const cols = G && G.c ? G.c.map(hex3) : null, col = gl ? gl.mesh.geometry.attributes.color : null;
+    let tt = 0, brk = 0;
+    out.step = (dt, car, t, nk, braking) => {
+      tt = Number.isFinite(t) ? t : tt + (dt || 0); if (night) night.value = Math.max(0, Math.min(1, nk || 0));   // (the race's time: its lights run with it, paused or stepped)
+      if (!gl) return;
       brk += ((braking ? 1 : 0) - brk) * Math.min(1, (dt || 0) * 10);
       const I = (G.k || 1) * (o.show ? 0.9 : 0.42 + 0.7 * Math.max(0, Math.min(1, nk || 0))), A = col.array, s = (car && car.delta) || 0;
       for (let v = 0; v < gl.seg.length; v++) {
@@ -438,39 +445,6 @@
         A[v * 3] = c[0] * I * k; A[v * 3 + 1] = c[1] * I * k; A[v * 3 + 2] = c[2] * I * k;
       }
       col.needsUpdate = true;
-    } };
-  }
-  // the underglow alone, on a car with no kit (BURJA R7, VIHAR V8, STRELA EV: the garage's, js/garage3d.js oldDeliFit): o { n (the option),
-  // M, grp, wf, wr, wm, show }; returns { mesh, step(dt, car, t, night, braking) } as DELI.dress's, or null: none fitted
-  DELI.glow = function (o) {
-    const G = GLOW[o.n]; if (!G) return null;
-    const gl = glowOf({ M: o.M, E: null, grp: o.grp, wf: o.wf, wr: o.wr, wm: o.wm, show: o.show }, G); let tt = 0;
-    const step = (dt, car, t, nk, braking) => { tt = Number.isFinite(t) ? t : tt + (dt || 0); gl.lit(dt, car, tt, nk, braking); };
-    step(0, null, 0, 0, false); return { mesh: gl.mesh, step };
-  };
-
-  // the finish and the tint alone, in the material of a car with no kit (KAZE RS: render.js oldFinish, which writes aDl on its meshes): o
-  // { deli (clean), mat (its own, dirtyCarMat's) }; returns the night's uniform (its value 0..1), or null: neither fitted
-  DELI.finish = function (o) {
-    const D = o.deli, U = o.mat && o.mat.userData; if (!U || !U.dirt || !(D.barva || D.crte || D.zatemnitev || D.soncni_pas === 13 || D.soncni_pas === 16)) return null;
-    return dressMat(o.mat, D.barva ? FIN[D.barva] || {} : {}, D.crte ? SFIN[D.crte] || {} : {}, D.zatemnitev ? TINT[D.zatemnitev] : null, []);
-  };
-
-  // the dress of a car with parts (render.js makeCarMesh): o { car, M, E (its kit entry), grp, bodyG, body, mat, dec, wf, wr, wm (wheels.mid's), show }
-  DELI.dress = function (o) {
-    const D = DELI.clean(o.car.deli, o.M); if (!Object.keys(D).length) return null;
-    const out = { low: 0, step: null, smoke: null }, geo = o.body.geometry, dirty = !!(o.mat && o.mat.userData && o.mat.userData.dirt);   // (the shared matCar (noDirt): never touched)
-    for (const id of Object.keys(D)) { const e = DELI.effect(id, D[id]); if (e && e.lower) out.low += e.lower; }
-    if (out.low) o.bodyG.position.y = -out.low;   // (the showroom's; a race's every frame, updateCars)
-    const fin = D.barva ? FIN[D.barva] || {} : {}, sfin = D.crte ? SFIN[D.crte] || {} : {}, tint = D.zatemnitev ? TINT[D.zatemnitev] : null;
-    const decals = []; if (D.soncni_pas === 13 || D.soncni_pas === 16) decals.push('soncni_pas');
-    let night = null;
-    if (dirty && (D.barva || D.crte || D.zatemnitev || decals.length)) { night = dressMat(o.mat, fin, sfin, tint, decals); dressGeo(geo, decals, !!fin.jambs, o.car.color); }
-    const G = D.luc_pod_avtom && GLOW[D.luc_pod_avtom] ? GLOW[D.luc_pod_avtom] : null, gl = G ? glowOf(o, G) : null;
-    let tt = 0;
-    out.step = (dt, car, t, nk, braking) => {
-      tt = Number.isFinite(t) ? t : tt + (dt || 0); if (night) night.value = Math.max(0, Math.min(1, nk || 0));   // (the race's time: its lights run with it, paused or stepped)
-      if (gl) gl.lit(dt, car, tt, nk, braking);
     };
     out.step(0, null, 0, 0, false);
     if (D.dim_gum && DELI.dim) { const S = DELI.dim(D.dim_gum); out.smoke = (k, t) => S.at(k, t); }

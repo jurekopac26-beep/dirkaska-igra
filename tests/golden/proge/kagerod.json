@@ -1,7 +1,7 @@
 {
  "sim": {
   "kagerod/race/cs": {
-   "digest": "8186a10f8ddb3bdac55ba7e7",
+   "digest": "b06157fe800ca4193c632e91",
    "lead": 1890.4,
    "car0": [
     244.48,
@@ -15,7 +15,7 @@
    }
   },
   "kagerod/demo/cs": {
-   "digest": "e9ab97b806b91a0d4e53acb0",
+   "digest": "2dcec6567997e7a4be0b9e2b",
    "lead": 2047.7,
    "car0": [
     11.16,
@@ -29,7 +29,7 @@
    }
   },
   "kagerod/upg/cs": {
-   "digest": "e8cf166ed82c67108880d78f",
+   "digest": "7c48ade1cf009eac9adfa27e",
    "lead": 2030,
    "car0": [
     77.31,
@@ -43,7 +43,7 @@
    }
   },
   "kagerod/crash/cs": {
-   "digest": "03a32deecc3fa95ea7c13ea3",
+   "digest": "5cd6e0fde4eb039563ebf1e6",
    "lead": 2972.7,
    "car0": [
     -7.17,
@@ -57,7 +57,7 @@
    }
   },
   "kagerod/formula/cs": {
-   "digest": "ebf594820d7332089b9d5235",
+   "digest": "898f3e87edc7c4bd3c04b461",
    "lead": 3674.3,
    "car0": [
     -270.07,
@@ -71,7 +71,7 @@
    }
   },
   "kagerod/lm/cs": {
-   "digest": "14ac474d4c02dd4b572fda0d",
+   "digest": "96a48560010ae24b3a5c1499",
    "lead": 3633.6,
    "car0": [
     -188.22,
@@ -85,7 +85,7 @@
    }
   },
   "kagerod/car/cs": {
-   "digest": "78de267606f013dac624e049",
+   "digest": "c207dd7d71d31bcb681a1932",
    "lead": 3288.8,
    "car0": [
     -177.45,
@@ -108,7 +108,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "67c58e3dc1c1b19e69300f15"
+   "digest": "e6badf832da699b7a5b8c770"
   },
   "kagerod/cs/rain": {
    "finished": 13,
@@ -118,7 +118,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "1d19b4b031e5ec64d79da197"
+   "digest": "de6cd313b9e49b96e2975f04"
   },
   "kagerod/cs/formula": {
    "finished": 13,
@@ -128,7 +128,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "155c0216eec42d76b3f00ecd"
+   "digest": "0f2827d0d7d5d4e2191a64b5"
   },
   "kagerod/cs/lm": {
    "finished": 13,
@@ -138,7 +138,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "12a08ce73ff3ea7037962138"
+   "digest": "9d33db25c37df21bcc199a2d"
   },
   "kagerod/cs/car": {
    "finished": 13,
@@ -148,42 +148,40 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "7020adab08303f683a852290"
+   "digest": "817b1bd8c56584e6937d7f56"
   }
  },
  "world": {
   "kagerod": {
-   "meshes": 363,
-   "verts": 478993,
-   "instances": 3167,
-   "props": 53,
-   "crowd": 34,
-   "world": "70c1c11e",
-   "propsHash": "643062ed",
-   "floor": "cac85513/4116",
+   "meshes": 348,
+   "verts": 509720,
+   "instances": 3157,
+   "props": 61,
+   "crowd": 36,
+   "world": "6df05a3a",
+   "propsHash": "6bb17ae0",
+   "floor": "58b82de5/4116",
    "groups": {
-    "-:MeshLambertMaterial": "72e69d13",
+    "-:MeshLambertMaterial": "fe311e8b",
     "-:MeshBasicMaterial": "f99af5c9",
     "runoff-gravel:MeshLambertMaterial": "41e4d379",
-    "roadside-ways:MeshLambertMaterial": "9d200786",
-    "river-bank:MeshLambertMaterial": "b91c60ee",
-    "rob:MeshLambertMaterial": "f5650ee9",
-    "crowd:MeshLambertMaterial": "d8f4fd27",
+    "roadside-ways:MeshLambertMaterial": "bb17109d",
+    "river-bank:MeshLambertMaterial": "307ef715",
+    "rob:MeshLambertMaterial": "4b675a6e",
+    "crowd:MeshLambertMaterial": "d0861560",
     "jet smoke:MeshBasicMaterial": "684b759b",
-    "flags:MeshLambertMaterial": "9d0a6f3",
-    "apron-ends:MeshLambertMaterial": "910d81df",
-    "ao:MeshBasicMaterial": "a07e9ace",
+    "flags:MeshLambertMaterial": "1071fcc3",
+    "apron-ends:MeshLambertMaterial": "f4ce0f63",
+    "ao:MeshBasicMaterial": "b09407ac",
     "roadwear:MeshLambertMaterial": "89b9da59",
-    "worn:MeshLambertMaterial": "db888d00",
-    "brakeBoards:MeshLambertMaterial": "cafaf759",
-    "life:MeshLambertMaterial": "940c95f1",
-    "lifeShadow:MeshBasicMaterial": "adac622e",
-    "life:MeshBasicMaterial": "9659032a",
-    "people:MeshLambertMaterial": "8fa65f51",
+    "worn:MeshLambertMaterial": "480832c3",
+    "brakeBoards:MeshLambertMaterial": "a6a7706f",
+    "life:MeshLambertMaterial": "38e364c0",
+    "people:MeshLambertMaterial": "ce3825ae",
     "umbrellas:MeshLambertMaterial": "80253bfd",
-    "standSteps:MeshLambertMaterial": "79e5fc63",
-    "zaslon-okvir:MeshLambertMaterial": "a4755fdc",
-    "zaslon-slika:MeshBasicMaterial": "aa7c11d1"
+    "standSteps:MeshLambertMaterial": "58aa09b5",
+    "zaslon-okvir:MeshLambertMaterial": "95efd062",
+    "zaslon-slika:MeshBasicMaterial": "18aade5f"
    }
   }
  }

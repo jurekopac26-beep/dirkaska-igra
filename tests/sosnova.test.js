@@ -80,6 +80,23 @@ const turnIn = (s0, s1) => { let a = 0; for (let d = s0; d <= s1; d += T.ds) a +
   check('run-offs: the barriers more than 3 m past the asphalt all round, the paddock\'s side of the straight 4 m past it; no barrier folding back on itself (one stretch at most, 2-6 m)',
     wide === all && min >= 3.4 && pad < 0.1 && folds.length <= 2, `nearest ${min.toFixed(1)} m, the paddock's side ${(4 + pad).toFixed(1)} m; folds: ${folds.join(', ') || 'none'}`);
 }
+// 4b. the run-offs' ground, from the state orthophoto (the user's choice, 23 Dec): sand only at the four places on the left (def.gravelStrips),
+// grass in every other run-off; wide asphalt on the right by the start (def.verge, def.wide), the barrier there not reaching the next leg's;
+// the grandstand on the left, 14-44 m after the line, behind the barrier
+{
+  const SAND = [[505, 610], [718, 755], [918, 985], [1548, 1590]], surf = (d, l) => { const i = T.idx(T.startS + d); return T.surface(T.query(T.px[i] + T.nx[i] * l, T.pz[i] + T.nz[i] * l, i, {})); };
+  const off = T.w + T.curbW + 1, wrong = [];
+  let sand = 0; for (let d = 0; d < T.len; d += 5) for (const sd of [-1, 1]) {
+    const i = T.idx(T.startS + d), inS = (m) => sd < 0 && SAND.some(([a, b]) => d > a - m && d < b + m), wide = (m) => sd > 0 && (d < 90 + m || d > 1632 - m);
+    if (inS(4) !== inS(-4) || wide(4) !== wide(-4) || (sd > 0 ? T.br : T.bl)[i] < off + 0.3) continue;   // (not by their ends)
+    const q = surf(d, sd * off), want = inS(0) ? 3 : wide(0) ? 0 : 2; if (q === 3) sand++; if (q !== want) wrong.push(`${sd < 0 ? 'left' : 'right'} ${d} m: ${q}`); }
+  check('run-offs: sand only on the left at 505-610, 718-755, 918-985 and 1548-1590 m, wide asphalt on the right at 1632-1691 and 0-90 m, grass elsewhere', sand > 30 && !wrong.length, `${sand} places on sand; wrong: ${wrong.slice(0, 5).join(', ') || 'none'}`);
+  let gap = 1e9; const edge = (i, sd) => [T.px[i] + T.nx[i] * sd * (sd > 0 ? T.br : T.bl)[i], T.pz[i] + T.nz[i] * sd * (sd > 0 ? T.br : T.bl)[i]];
+  for (let d = 1640; d < T.len + 40; d += T.ds) for (let e = 1360; e < 1500; e += T.ds) for (const sd of [-1, 1]) { const a = edge(T.idx(T.startS + d), 1), b = edge(T.idx(T.startS + e), sd); gap = Math.min(gap, Math.hypot(a[0] - b[0], a[1] - b[1])); }
+  const [sa, sb, side, , , , , , front] = def.stands[0]; let bar = 0; for (let d = sa; d <= sb; d += T.ds) bar = Math.max(bar, T.bl[T.idx(T.startS + d)]);
+  check('the start: its barrier on the right at least 1 m from the next leg\'s; the grandstand on the left, 14-44 m after the line, behind the barrier', gap > 1 && side === -1 && sa === 14 && sb === 44 && front > bar + 2,
+    `the barriers ${gap.toFixed(1)} m apart; the grandstand ${front} m from the centre line, the barrier ${bar.toFixed(1)} m`);
+}
 // 5. the scenery data (tools/sosnova/build.py): terrain and land cover round the track, the grandstand (named after the village); the
 // streams (OSM): the open one under the circuit once (in a culvert by the esses), the piped one under the long right; the power lines
 // (OSM): three of them over the circuit, ten times or more (the 400 kV one twice), their poles in the run-offs only in the wide one on the left

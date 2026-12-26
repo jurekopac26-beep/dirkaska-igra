@@ -2,8 +2,8 @@
 // and the run from the police). The road: the real line of the old road from Kotor up towards Lovćen (the Kotor serpentine, Montenegro), at
 // full scale and about 5 km: from 609 m up thirteen hairpins (def.curves, the game's numbering from the bottom) over the Bay of Kotor to the
 // top of the hairpins (862 m), the legs short and stacked on the steep slope. Its data as tools/proga/proga.py wrote it and the shared world of
-// the passes (js/world-prelaz.js, its look 'kotor': the retaining walls between the legs with a scrubby bank under them, the stone parapets,
-// the viewpoints) reads it: the terrain's rows, the land cover's run-length code (8 classes: the karst's shrubs the most of it, forest,
+// the passes (js/world-prelaz.js, its look 'kotor': the retaining walls between the legs, masonry the whole height down to the lower leg, the stone
+// parapets, the viewpoints) reads it: the terrain's rows, the land cover's run-length code (8 classes: the karst's shrubs the most of it, forest,
 // grass, scree, no water), the satellite colours (one RGB 5-6-5 per terrain cell near the road), the two viewpoints by the hairpins (OSM),
 // the far view's grid with the bay in it. The open road's traffic is its own mix (def.traffic): a summer road up from the bay, no lorries.
 // A whole race up (12 AI + the player on autopilot): every car finishes and pulls up in its own slot past the line, before the end of the

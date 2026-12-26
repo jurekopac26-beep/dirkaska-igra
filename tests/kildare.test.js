@@ -34,10 +34,10 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
 // line (the west hairpin), the nearest legs of the lap apart; the corners' apexes (def.turns) in their order
 {
   const want = { 'Desni na makadamu': [-1, 100], 'Hitri levi': [1, 25], 'Zahodna lasnica': [-1, 100], 'Ostri desni': [-1, 60], 'Levi na makadam': [1, 45], 'Severna lasnica': [-1, 100] };
-  const order = ['Desni na makadamu', 'Hitri levi', 'Južna ravnina', 'Zahodna lasnica', 'Ostri desni', 'Levi na makadam', 'Makadamska ravnina', 'Severna lasnica', 'Ciljna ravnina'];
+  const order = ['Brv čez progo', 'Tribuna', 'Desni na makadamu', 'Hitri levi', 'Južna ravnina', 'Zahodna lasnica', 'Ostri desni', 'Levi na makadam', 'Makadamska ravnina', 'Severna lasnica', 'Garaže boksov', 'Ciljna ravnina', 'Stolp ob ciljni črti'];
   const turn = (s) => { let a = 0; for (let d = -50; d <= 50; d += T.ds) a += T.k[T.idx(s + d)] * T.ds; return -a * 180 / Math.PI; };   // (Track.k > 0: a right-hander; here + left)
   const at = def.names.map(([nm, x, z]) => { const q = near(x, z); return { nm, d: q.d, off: q.off, deg: turn(q.i * T.ds) }; });
-  check('corners: the 9 named places in their order round the lap (the double right on the gravel ... the finish straight), each on the road, the commentator\'s lines for each',
+  check('corners: the 13 named places in their order round the lap (the footbridge, the grandstand, the double right on the gravel ... the pit garages, the finish straight, the tower), each on the road, the commentator\'s lines for each',
     at.map(c => c.nm).join('|') === order.join('|') && at.every((c, k) => c.off < 6 && (k === 0 || c.d > at[k - 1].d)) && def.names.every(c => Array.isArray(c[3]) && c[3].length >= 2),
     at.map(c => `${c.nm} ${Math.round(c.d)} m`).join(', '));
   const io = (def.comm && def.comm.introOne) || [];
@@ -51,6 +51,15 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   check('track: no bend under a 9 m radius (the west hairpin the tightest); the legs of the lap at least 40 m apart', 1 / kmax >= 9 && legs >= 40, `tightest radius ${(1 / kmax).toFixed(1)} m, nearest legs ${legs.toFixed(1)} m`);
   check('track: the 8 corners\' apexes (def.turns: the TV towers, the photographers and the recovery by them) each on the road, in their order round the lap',
     def.turns.length === 8 && def.turns.map(([x, z]) => near(x, z)).every((q, k, a) => q.off < 6 && (k === 0 || q.d > a[k - 1].d)));
+}
+// 2b. the facts and the commentator (docs/proge/kildare-raziskava.md): 90 m above the sea, no flyover (a lap: it
+// would stand still), the race's own intro and start lines with the shared placeholders only
+{
+  const C = def.comm || {};
+  check('facts: alt 90 m; no def.fly; comm.intro and comm.go of their own ({track} {laps} {cars} {grid} only)',
+    def.alt && def.alt[0] === 90 && !def.fly
+    && ['intro', 'go'].every(k => Array.isArray(C[k]) && C[k].length >= 3 && C[k].every(l => (l.match(/\{\w+\}/g) || []).every(p => ['{track}', '{laps}', '{cars}', '{grid}'].includes(p)))),
+    `${(C.intro || []).length} intro, ${(C.go || []).length} go lines`);
 }
 // 3. the heights: the plain of Kildare, almost flat: within 5 m all round, the steepest grade under 4 %
 {
@@ -72,7 +81,7 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
 // start line to past it; the run-offs grass (def.noGravel), the barriers more than 3 m past the asphalt along more than 80 % of the lap
 // (both sides); nowhere the barrier folds back on itself (def.walls on the insides of the five tight bends)
 {
-  const pw = def.walls.find(w => w[2] === 1 && w[3] === 1.2);
+  const pws = def.walls.filter(w => w[2] === 1 && w[3] === 1.2), pw = pws.length && [Math.min(...pws.map(w => w[0])), Math.max(...pws.map(w => w[1]))];   // (in two pieces, each with its own ease)
   let wallOk = !!pw; if (pw) for (let d = pw[0] + 2; d <= pw[1] - 2; d += T.ds) if (Math.abs(T.br[T.idx(T.startS + d)] - T.w - 1.2) > 0.05) wallOk = false;
   check('pits: none (no def.pit, a rallycross race has no stops); the pit wall on the right of the finish straight 1.2 m past the road\'s edge, from 200 m and more before the line to past it',
     !def.pit && !!pw && pw[0] <= -200 && pw[1] > 0 && wallOk, pw ? `${pw[0]} .. ${pw[1]} m` : 'no pit wall');
@@ -93,11 +102,11 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   const sk = def.sk, b7 = sk.bld, F = def.far, bin = Buffer.from(F.b64, 'base64'), H = (k, a) => F.lo + bin[k * F.na + a] * F.step;
   const inGrid = (g) => { const x1 = g.x0 + g.nx * g.cell, z1 = g.z0 + g.nz * g.cell; for (let i = 0; i < T.N; i++) if (T.px[i] < g.x0 + 300 || T.px[i] > x1 - 300 || T.pz[i] < g.z0 + 300 || T.pz[i] > z1 - 300) return false; return true; };
   const kind = (k) => { const out = []; for (let j = 0; j < b7.length; j += 7) if (b7[j + 6] === k) out.push(near(b7[j], b7[j + 1])); return out; };
-  const gar = kind(4), tow = kind(6), st = def.stands[0];
-  check('scenery: terrain and land cover 300 m and more round the whole track; 1 grandstand (KILDARE) on the left from 45 m on; the pit garages right of the finish straight, the tower right by the line',
-    inGrid(def.dem) && inGrid(def.lc) && def.stands.length === 1 && st[7] === 'KILDARE' && st[2] === -1 && st[0] >= 45 && b7.length % 7 === 0
+  const gar = kind(4), tow = kind(6), sd = sk.stand || [], st = sd.length === 5 ? near(sd[0], sd[1]) : { d: -1, lat: 0 };
+  check('scenery: terrain and land cover 300 m and more round the whole track; 1 grandstand (one straight building by its OSM outline, sk.stand, none in def.stands) on the left past 45 m; the pit garages right of the finish straight, the tower right by the line',
+    inGrid(def.dem) && inGrid(def.lc) && def.stands.length === 0 && sd.length === 5 && sd[2] > 35 && sd[3] > 10 && st.lat < -15 && st.d >= 45 && st.d < 80 && b7.length % 7 === 0
       && gar.length === 1 && gar[0].lat > 15 && gar[0].d > 900 && tow.length === 1 && tow[0].lat > 15 && (tow[0].d > T.len - 40 || tow[0].d < 20),
-    `${b7.length / 7} buildings, the grandstand from ${st[0]} m, the garages at ${gar.map(q => Math.round(q.d)).join()} m, the tower at ${tow.map(q => Math.round(q.d)).join()} m`);
+    `${b7.length / 7} buildings, the grandstand at ${Math.round(st.d)} m (${Math.round(st.lat)} m), the garages at ${gar.map(q => Math.round(q.d)).join()} m, the tower at ${tow.map(q => Math.round(q.d)).join()} m`);
   const [x0, z0, x1, z1] = sk.foot[0]; let fb = { off: 1e9 }; for (let t = 0; t <= 1; t += 0.01) { const q = near(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t); if (q.off < fb.off) fb = q; }
   let grav = null; for (const [sf, p] of sk.race) if (sf === 5) for (let k = 0; k < p.length; k += 2) { const q = near(p[k], p[k + 1]); if (!grav || q.off < grav.off) grav = q; }
   let pole = 1e9; for (const [, p] of sk.power) for (let k = 0; k < p.length; k += 3) pole = Math.min(pole, near(p[k], p[k + 1]).off);

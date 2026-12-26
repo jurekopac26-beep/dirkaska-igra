@@ -1,6 +1,6 @@
-// @run with ^js/deli/|^js/data/deli\.js$|^js/render\.js$|^js/core\.js$|^docs/deli/(formula|lm|truck)\.md$
-/* The garage's parts on the three old bodies (K110; js/deli/stara.js, docs/deli/formula.md, lm.md, truck.md): FORMULA ORKAN, TAIFUN LM,
- * SAMUM 4x4 have no kit; their mounts are a patch of their models and Render.oldDeli lays the fitted parts over the old body, in the
+// @run with ^js/deli/|^js/data/deli\.js$|^js/render\.js$|^js/core\.js$|^docs/deli/(formula|lm|truck|kaze)\.md$
+/* The garage's parts on the old bodies (K110; js/deli/stara.js, docs/deli/formula.md, lm.md, truck.md, kaze.md): FORMULA ORKAN, TAIFUN LM,
+ * SAMUM 4x4, KAZE RS have no kit; their mounts are a patch of their models and Render.oldDeli lays the fitted parts over the old body, in the
  * garage alone.
  *   1. each has its mounts (the outline lupina and the elements its record lists: the counts below), and stays without a kit
  *   2. every mounted element has a builder; DELI.key of each of its 16 options is not empty
@@ -17,19 +17,19 @@ const t0 = Date.now(); let n = 0, bad = 0;
 const check = (name, ok, info) => { n++; if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${info ? ' [' + info + ']' : ''}`); };
 const C = loadCore(), X = loadRender(C), R = X.Render, D = X.DELI;
 
-const STARA = { formula: 10, lm: 16, truck: 27 };   // (elements with a mount: docs/deli/<id>.md)
+const STARA = { formula: 10, lm: 16, truck: 27, kaze: 29 };   // (elements with a mount: docs/deli/<id>.md)
 const HIDDEN = ['filter_zraka', 'cip', 'turbo', 'akumulator', 'vzmeti', 'amortizerji', 'stabilizatorji'];
 // (over 300 at the Normal detail, measured 24. 12. 2026: the builder's own count, the same on the cars with a kit; the garage's one car only)
 const VEC = { 'truck nalepke': 344 };
 // (never on an old body: the wheels' parts are the kit wheels', the paint and the glass's tint the kit's material, the glow the kit's)
-const NIKOLI = ['platisca', 'zavore', 'matice', 'celjusti', 'gume', 'barva', 'zatemnitev', 'luc_pod_avtom', 'dim_gum', 'prtljaznik'];
-const SVOJE = { formula: ['krilo', 'aero', 'hauba', 'ogledala', 'maska', 'zarometi', 'zadnje_luci', 'streha', 'vrata', 'auspuh', 'vlecne_kljuke', 'zamasek'],
-  lm: ['krilo', 'aero', 'hauba', 'ogledala', 'zaluzije', 'maska', 'zarometi', 'zadnje_luci', 'streha', 'vrata'], truck: ['aero'] };
+const NIKOLI = ['platisca', 'zavore', 'matice', 'celjusti', 'gume', 'barva', 'zatemnitev', 'luc_pod_avtom', 'dim_gum'];
+const SVOJE = { formula: ['prtljaznik', 'krilo', 'aero', 'hauba', 'ogledala', 'maska', 'zarometi', 'zadnje_luci', 'streha', 'vrata', 'auspuh', 'vlecne_kljuke', 'zamasek'],
+  lm: ['prtljaznik', 'krilo', 'aero', 'hauba', 'ogledala', 'zaluzije', 'maska', 'zarometi', 'zadnje_luci', 'streha', 'vrata'], truck: ['prtljaznik', 'aero'], kaze: [] };
 
 const warns = [], warn = console.warn; console.warn = (m) => warns.push(String(m));
 for (const id of Object.keys(STARA)) {
   const M = C.MODELS.find(m => m.id === id), mo = (M && M.def && M.def.mounts) || {}, els = Object.keys(mo).filter(k => D.has(k));
-  check(`${id}: without a kit, ${STARA[id]} elements with a mount, the outline (def.lupina) no element and not among the mounts`, !!M && !M.kit && !!M.def.lupina && !('lupina' in mo) && !D.has('lupina') && els.length === STARA[id], `${els.length}`);
+  check(`${id}: without a kit, ${STARA[id]} elements with a mount, the outline (lupina) no element`, !!M && !M.kit && !!mo.lupina && !D.has('lupina') && els.length === STARA[id], `${els.length}`);
   const nob = els.filter(e => !D.element(e)), nokey = [], fails = [], over = [], inner = []; let top = ['', 0];
   for (const el of els) for (let k = 1; k <= 16; k++) {
     if (!D.key(D.clean({ [el]: k }, M), M)) { nokey.push(el + k); continue; }

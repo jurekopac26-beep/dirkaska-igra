@@ -168,11 +168,12 @@ check('track: not in the big championship (an open road is no circuit); the menu
 // the ground (no ditch) and a hill takes the car past the barrier line (def.hills, tools/sacalobra-hribi.mjs; Track.hill), as Chapman's Peak's
 // (tests/chapman.test.js, 7.). The user's word that evening: a wall on both sides nearly everywhere, none only under a steep hill (at the report's
 // place a wall now stands). Driven into a hill (10/20/30 m/s, 10/30/60°, three places): past the line, never past the soft
-// limit, no wall's knock and no damage, never rolled over, no stop at once; on along it, or stuck and put back (the button)
+// limit, no wall's knock and no damage, never rolled over, no stop at once (the left place in the middle of its hill, 2860-2900 m: until the
+// road went down on 23. 12. 2026 that hill was 2856-2936 m and the place 2890; within ~12 m of any hill's end the wall behind it stops a car); on along it, or stuck and put back (the button)
 {
   const H = T.hill, on = (sR, si) => !!(H && H.on[si][T.idx(T.startS + sR)]), len = (si) => H ? H.on[si].reduce((a, b) => a + b, 0) * T.ds : 0;
   check('hills: only under steep hills (a wall elsewhere, also at the report\'s place, 1141 m right: tests/browser/world.test.mjs), both sides',
-    !on(1141, 1) && on(1250, 1) && on(2890, 0) && on(3550, 1) && len(0) > 400 && len(0) < 1200 && len(1) > 400 && len(1) < 1200, H ? `left ${len(0).toFixed(0)} m, right ${len(1).toFixed(0)} m of ${T.raceLen.toFixed(0)} m` : 'no hills');
+    !on(1141, 1) && on(1250, 1) && on(2878, 0) && on(3550, 1) && len(0) > 400 && len(0) < 1200 && len(1) > 400 && len(1) < 1200, H ? `left ${len(0).toFixed(0)} m, right ${len(1).toFixed(0)} m of ${T.raceLen.toFixed(0)} m` : 'no hills');
   const drive = (sR, side, deg, v, secs) => {
     const orig = Math.random; Math.random = seeded(7);
     const r = new C.Race(T, opts({ tt: true, numAI: 0, playerGrid: 1 })), P = r.player, i = T.idx(T.startS + sR), bar = side > 0 ? T.br[i] : T.bl[i], off = side * (bar - 2.5), h = T.hd[i] + side * deg * Math.PI / 180;
@@ -193,7 +194,7 @@ check('track: not in the big championship (an open road is no circuit); the menu
   };
   if (H) {
     const all = [], f = (x, k) => x.toFixed(k == null ? 1 : k);
-    for (const [sR, side, where] of [[1250, 1, '1250 m right'], [2890, -1, '2890 m left'], [3550, 1, '3550 m right']]) for (const v of [10, 20, 30]) for (const deg of [10, 30, 60]) all.push(Object.assign(drive(sR, side, deg, v, 6), { where, v, deg }));
+    for (const [sR, side, where] of [[1250, 1, '1250 m right'], [2878, -1, '2878 m left'], [3550, 1, '3550 m right']]) for (const v of [10, 20, 30]) for (const deg of [10, 30, 60]) all.push(Object.assign(drive(sR, side, deg, v, 6), { where, v, deg }));
     const worst = (k) => all.reduce((a, x) => x[k] > a[k] ? x : a), say = (x) => `${x.where}, ${x.v} m/s at ${x.deg}°`;
     check('hills: driven into the hill (three places, 10/20/30 m/s, 10/30/60°) a car goes past the barrier line, never past the soft limit',
       all.every(x => x.past > 0.5 && x.over < 0.05), `the least past ${f(all.reduce((a, x) => Math.min(a, x.past), 9), 2)} m, the most over the limit ${f(worst('over').over, 3)} m (${say(worst('over'))})`);

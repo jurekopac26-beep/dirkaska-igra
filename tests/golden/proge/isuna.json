@@ -1,7 +1,7 @@
 {
  "sim": {
   "isuna/race/cs": {
-   "digest": "8c7fd1b157316ca511cbed53",
+   "digest": "80ef477aeb55f1337e2f0c98",
    "lead": 2553,
    "car0": [
     -2232.25,
@@ -15,7 +15,7 @@
    }
   },
   "isuna/demo/cs": {
-   "digest": "c454f850416f0f1b9fe1037d",
+   "digest": "200d24aca4c0979075ce4477",
    "lead": 2756.7,
    "car0": [
     -2407.72,
@@ -29,7 +29,7 @@
    }
   },
   "isuna/upg/cs": {
-   "digest": "1f2e6d75f3124b9656e003c5",
+   "digest": "fd6e35a2e710e2df424c8707",
    "lead": 2796,
    "car0": [
     -2436.57,
@@ -43,7 +43,7 @@
    }
   },
   "isuna/crash/cs": {
-   "digest": "1ad80c75c5352f29a736e774",
+   "digest": "d5d85de6ecfa26d2953587b1",
    "lead": 2524.6,
    "car0": [
     -2163.54,
@@ -57,7 +57,7 @@
    }
   },
   "isuna/formula/cs": {
-   "digest": "4f35f1750785c3a0b826aec5",
+   "digest": "cfff05f8c28c05dbfea366bb",
    "lead": 3105.5,
    "car0": [
     -2645.49,
@@ -71,7 +71,7 @@
    }
   },
   "isuna/lm/cs": {
-   "digest": "bb1e784c7533c2b3848b29b6",
+   "digest": "a6d063dd6021672800a4b1dd",
    "lead": 3058.8,
    "car0": [
     -2594.7,
@@ -85,7 +85,7 @@
    }
   },
   "isuna/car/cs": {
-   "digest": "0377f92b839abb2939d9eb96",
+   "digest": "edc56d5ad517f2bfeb339ce7",
    "lead": 2512.2,
    "car0": [
     -2050.68,
@@ -108,7 +108,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "04bd928181e27319d10dda1b"
+   "digest": "277c758dca6ce0c467eb6f3c"
   },
   "isuna/cs/rain": {
    "finished": 13,
@@ -118,7 +118,7 @@
    "walls": 4,
    "rescues": 0,
    "nan": false,
-   "digest": "19263863ee95a434f3fea083"
+   "digest": "6f32aa809f7a3f701afaaa9f"
   },
   "isuna/cs/formula": {
    "finished": 13,
@@ -128,7 +128,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "8ee3ba194dbed92a8e811ce5"
+   "digest": "b899ba103ba8d353550a3128"
   },
   "isuna/cs/lm": {
    "finished": 13,
@@ -138,7 +138,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "97980ae7dde8762a0e6bc7ac"
+   "digest": "ac23f5507d6456f274cccda9"
   },
   "isuna/cs/car": {
    "finished": 13,
@@ -148,33 +148,34 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "19054629a03d9d0989ff9403"
+   "digest": "95e81668d323b5096f6daf8f"
   }
  },
  "world": {
   "isuna": {
-   "meshes": 1169,
-   "verts": 1114986,
-   "instances": 2169,
+   "meshes": 1163,
+   "verts": 1162768,
+   "instances": 4926,
    "props": 181,
    "crowd": 157,
-   "world": "751c86a2",
+   "world": "dc398505",
    "propsHash": "fd857844",
-   "floor": "13486c0e/9016",
+   "floor": "3318c4cd/9016",
    "groups": {
-    "-:MeshLambertMaterial": "c6217b88",
-    "-:MeshPhongMaterial": "ef6477f5",
+    "-:MeshLambertMaterial": "5a381e73",
+    "-:MeshPhongMaterial": "5d8f4f4c",
     "-:MeshBasicMaterial": "809290f6",
-    "rob:MeshLambertMaterial": "f2b0c112",
-    "roadside-ways:MeshLambertMaterial": "38986e0b",
-    "stream:MeshPhongMaterial": "6f8fc092",
-    "crowd:MeshLambertMaterial": "7cf4abf3",
-    "flags:MeshLambertMaterial": "cee405f1",
-    "ao:MeshBasicMaterial": "163183f",
+    "rob:MeshLambertMaterial": "b9ca5ab",
+    "roadside-ways:MeshLambertMaterial": "cf7575d3",
+    "mouths:MeshLambertMaterial": "f806ec81",
+    "njive:MeshLambertMaterial": "a31b864a",
+    "river:MeshPhongMaterial": "c5bea99d",
+    "stream:MeshPhongMaterial": "4715ebb4",
+    "crowd:MeshLambertMaterial": "fcc2fc87",
+    "flags:MeshLambertMaterial": "2af2b470",
+    "ao:MeshBasicMaterial": "de7ad494",
     "tyremarks:MeshBasicMaterial": "27c8ef6a",
-    "roadwear:MeshLambertMaterial": "55594b10",
-    "life:MeshLambertMaterial": "bdd5114b",
-    "life:MeshBasicMaterial": "afc924ee"
+    "roadwear:MeshLambertMaterial": "55594b10"
    }
   }
  }

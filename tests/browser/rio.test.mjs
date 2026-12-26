@@ -1,4 +1,4 @@
-// Rio de Janeiro's world round the circuit: the kart track by Turn 3 (its karts lapping it), the convention centre in the west (its
+// Rio de Janeiro's world round the circuit: no kart track in the infield (not in the open data), the convention centre in the west (its
 // halls from OpenStreetMap, drawn where they really stand on the screen though past the view's reach), boats on the lagoon and egrets at its
 // edge, cormorants over it, the mountains on the skyline in four bands with the town at their foot and mirrored in the lagoon, people on
 // the pit building's roof and on the banks, the samba group on its stage by the main stand (heard near it, not far off); the helicopter
@@ -22,19 +22,18 @@ try {
     const inP = (P, x, z) => { let c = false; for (let a = 0, b = P.length - 1; a < P.length; b = a++) { const [xa, za] = P[a], [xb, zb] = P[b]; if ((za > z) !== (zb > z) && x < (xb - xa) * (z - za) / (zb - za) + xa) c = !c; } return c; };
     const near = (x, z) => { let d = 1e9; for (let i = 0; i < Tr.N; i++) d = Math.min(d, Math.hypot(Tr.px[i] - x, Tr.pz[i] - z)); return d; };
     const m4 = new THREE.Matrix4(), v = new THREE.Vector3(), at = (im, k) => { im.getMatrixAt(k, m4); return v.setFromMatrixPosition(m4).toArray(); };
-    World.update(W, 0, null); const k0 = at(D.karts.im, 0).slice(); World.update(W, 2, null); const k1 = at(D.karts.im, 0);
-    const onLine = (p) => Math.min(...D.karts.U.map(([x, z]) => Math.hypot(x - p[0], z - p[2])));
+    World.update(W, 0, null); World.update(W, 2, null);
     const boats = D.boats.B.map((b, k) => at(D.boats.im, k)), wet = boats.filter(p => inP(L, p[0], p[2])).length;
     const birds = [...Array(D.birds.n)].map((q, k) => at(D.birds.im, k)), over = birds.filter(p => inP(L, p[0], p[2])).length;
     let water = null; W.root.traverse(o => { if (o.isMesh && o.material && o.material.customProgramCacheKey && /^water\|/.test(o.material.customProgramCacheKey()) && !water) water = o.material.customProgramCacheKey(); });
     const C = def.conv, west = C.halls.every(([hh, poly]) => poly.every(([x]) => x < -1000));
-    return { st, kart: { len: st.kart, d: Math.hypot(k1[0] - k0[0], k1[2] - k0[2]), on: onLine(k1), clear: near(D.karts.U[0][0], D.karts.U[0][1]) }, boats: boats.length, wet, birds: birds.length, over,
+    return { st, kart: { len: st.kart, tyres: st.tyres, karts: !!D.karts }, boats: boats.length, wet, birds: birds.length, over,
       water, sky: W.dyn.skyline.meshes.length, conv: { halls: C.halls.length, lot: C.lot.length, west, mesh: !!D.conv }, samba: W.samba, sambaD: W.samba ? near(W.samba[0], W.samba[1]) : null,
       start: [Tr.px[Tr.idx(Tr.startS)], Tr.pz[Tr.idx(Tr.startS)]] };
   });
   const s = w.st;
-  T.check('the kart track by Turn 3: a loop of 0.5-0.7 km clear of the circuit, its tyre walls, five karts lapping it (on its line, ~27 m in 2 s)',
-    s.kart > 500 && s.kart < 700 && w.kart.clear > 9 && s.tyres > 20 && w.kart.d > 20 && w.kart.d < 32 && w.kart.on < 0.6, `${s.kart} m, ${s.tyres} tyre stacks, a kart ${w.kart.d.toFixed(1)} m in 2 s, ${w.kart.on.toFixed(2)} m off its line, ${w.kart.clear.toFixed(0)} m from the circuit`);
+  T.check('no kart track in the infield (its shape and place are not in the open data: the user\'s decision of 24. 12. 2026): no loop, no tyre walls, no karts',
+    w.kart.len === undefined && w.kart.tyres === undefined && !w.kart.karts, JSON.stringify(w.kart));
   T.check('the convention centre in the west (1-2 km out): its five halls and car park from OpenStreetMap, drawn',
     w.conv.halls === 5 && w.conv.lot > 8 && w.conv.west && w.conv.mesh && s.conv === 5, JSON.stringify(w.conv));
   T.check('the lagoon: boats on the water, egrets at its edge, cormorants flying over it', w.boats >= 5 && w.wet === w.boats && s.egrets >= 10 && w.birds === 7 && w.over >= 4,

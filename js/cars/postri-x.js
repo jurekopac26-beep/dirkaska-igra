@@ -18,10 +18,10 @@
   if (d.mounts) { const m = d.mounts;
     m.aero.lipF = [N - 0.075, clr + 0.04, 0.21, 0.03, 1.4];
     m.zamasek = { x: -0.86, y: 0.72, z: w + 0.012, r: 0.045 };
-    m.antena = Object.assign({}, m.antena, { x: -1.18, z: 0.3, fin: [-1.42, 0], scoop: 0.3 });
+    m.antena = Object.assign({}, m.antena, { x: -1.18, z: 0.3, fin: [-1.42, 0] });
     m.zarometi.s = 0.55;   // (the lamps' details within its low lamps)
     m.relijske_luci.nose[0] = N - 0.012; m.relijske_luci.pod[0] = N - 0.014;
-    m.krilo = { x: T + 0.1, w: w - 0.14, part: 'trunk', front: T + 0.4, lok: 0.6, zal: 0.52, zalX: T + 0.125 };   // (on the tail, where its own wing stands)
+    m.krilo = { x: T + 0.1, w: w - 0.14, part: 'trunk', front: T + 0.4, lok: 0.6 };   // (on the tail, where its own wing stands)
     const r3 = (v) => Math.round(v * 1000) / 1000; m.vlecne_kljuke.behindLamps = true; m.vlecne_kljuke.behindLip = true; m.vlecne_kljuke.r[1] = r3(m.aero.yr + 0.09); m.aero.archIn = 0; }
   d.look.build = function (K) {
     b0.call(this, K); const on = K.deliOn || {};
@@ -73,10 +73,7 @@
       K.rect(T - 0.012, 0.76, sd * 0.56, 0.24, 0.008, [0.35, 0.05, 0.04], { dir: '-x', host }); }
     // the roof's antenna (a short fin over the hatch), the doors' locks
     // its own wing on the tail (the row: wing 0, deliOwn krilo): the garage's wing in its place, in the hatch's part
-    // (the lid spoilers, krilo 1 and 2, stand where a lid's own ducktail does (prtljaznik 2, 6, 8, 10, 14, 16: the lid is 5 cm long, its front edge
-    // the tail's): the ducktail takes its place, as a wing takes the roof's blade)
-    if (K.fitted && (K.fitted.krilo === 1 || K.fitted.krilo === 2) && [2, 6, 8, 10, 14, 16].indexOf(K.fitted.prtljaznik) >= 0) on.krilo = K.fitted.krilo;
-    else K.part('trunk', () => { on.krilo = K.deli('krilo', () => { for (const sd of [-1, 1]) K.endplate([[T + 0.12, 0.86 + 0.03], [T + 0.3, 0.86 + 0.03], [T + 0.2, 0.86 + 0.15], [T + 0.08, 0.86 + 0.15]], sd * (w - 0.18), 0.02, BL);
+    K.part('trunk', () => { on.krilo = K.deli('krilo', () => { for (const sd of [-1, 1]) K.endplate([[T + 0.12, 0.86 + 0.03], [T + 0.3, 0.86 + 0.03], [T + 0.2, 0.86 + 0.15], [T + 0.08, 0.86 + 0.15]], sd * (w - 0.18), 0.02, BL);
       K.wingPlank(T + 0.24, 0.86 + 0.15, T + 0.03, 0.86 + 0.17, 0.03, -(w - 0.12), w - 0.12, BL); }); });
     if (!on.antena) { const xa = -1.3, y0 = K.topY(xa, 0);
       K.endplate([[xa - 0.12, y0 - 0.005], [xa + 0.1, y0 - 0.005], [xa - 0.04, y0 + 0.06], [xa - 0.1, y0 + 0.055]], 0, 0.035, K.shade(P, 0.9), { part: 'body' }); }
@@ -131,8 +128,8 @@
     // the B-pillar's posts (the roof stands on them once the shell is stripped)
     for (const sd of [-1, 1]) K.bar([xB - 0.05, Bl, sd * (w - 0.05)], [xB - 0.12, H - 0.06, sd * 0.53], 0.035, ST, { n: 4, inner: true, part: 'body' });
     // the bay: the battery, the air filter's drum, the strut tops, the coolant's tank
-    if (!on.akumulator) K.box(0.98, clr + 0.25, 0.5, 0.2, 0.17, 0.14, 0, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], true, IN);   // (the garage's battery and filter in their places)
-    if (!on.filter_zraka) K.cyl([1.0, clr + 0.33, -0.45], [1.0, clr + 0.48, -0.45], 0.085, [0.1, 0.1, 0.11], inn({ n: 6, capA: null, capB: PL3 }));
+    K.box(0.98, clr + 0.25, 0.5, 0.2, 0.17, 0.14, 0, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], true, IN);
+    K.cyl([1.0, clr + 0.33, -0.45], [1.0, clr + 0.48, -0.45], 0.085, [0.1, 0.1, 0.11], inn({ n: 6, capA: null, capB: PL3 }));
     K.box(1.72, clr + 0.45, 0.5, 0.1, 0.1, 0.1, 0, [0.9, 0.86, 0.7], [0.15, 0.15, 0.16], true, IN);
     // behind the front bumper: the support panel (the body's steel, darker), the radiator with its fins, the crash bar, the cross member
     K.rect(N - 0.22, 0.44, 0, 1.2, 0.34, K.shade(P, 0.62), inn({ dir: 'x' }));

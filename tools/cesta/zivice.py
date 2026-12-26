@@ -33,7 +33,7 @@ REACH, PAD = 60.0, 150.0                      # what is kept (m from the centre 
 OFF_ROAD, OFF_CIRCUIT, MIN_RUN, SIMPL = 1.5, 4.0, 3.0, 0.3
 # the tracks whose own modules draw OSM's hedges and walls already: kept only beyond the band they draw (m; REACH: none kept)
 OWN = {'cusco': REACH, 'harju': REACH, 'isuna': REACH, 'izoard': REACH, 'luanda': REACH, 'lusail': REACH, 'portomoniz': REACH,
-       'quezaltepeque': REACH, 'sacalobra': REACH, 'sakhir': REACH, 'seoul': REACH, 'silkeborg': REACH, 'sosnova': REACH,
+       'quezaltepeque': REACH, 'rastro': REACH, 'sacalobra': REACH, 'sakhir': REACH, 'seoul': REACH, 'silkeborg': REACH, 'sosnova': REACH,
        'eljem': 30.0, 'hiva': 30.0, 'livorno': 30.0, 'mombasa': 30.0, 'portobelo': 30.0, 'chapman': 15.0}
 
 def kind_of(t):

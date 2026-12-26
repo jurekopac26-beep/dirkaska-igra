@@ -2,7 +2,7 @@
    As the reports of the race weekends describe it (sources: docs/proge/sakhir.md, »Dan dirke«): the volunteer marshals in orange overalls at
    every post (fire, recovery and medical crews among them), red fire extinguishers by the posts, white shade canopies against the desert
    sun, red fire-and-rescue pick-ups and a fire tender behind the big corners, white ambulances with a red band, the medical helicopter on
-   its pad by Turn 12 (OSM), red and white water-filled barriers and cones by the service gates. Very few spectators (option C: twenty by five canopies behind Turn 1). No
+   its pad before Turn 11 (OSM), red and white water-filled barriers and cones by the service gates. Very few spectators (option C: twenty by five canopies behind Turn 1). No
    lettering, no emblems. Everything is static scenery in the builder's chunks (no new material, no new draw call), beyond the barrier
    line and clear of the builder's own posts, towers and trucks (excluded): out of the cars' reach, nothing here collides. The people go
    into the builder's instanced crowd as staff. Own random stream: the builder's is not drawn from. */
@@ -58,10 +58,13 @@
     };
     const water = (p, k) => { const g = scen.get(p.x, p.z), cc = k % 2 ? WHITE : RED; box(g, p.x, p.y - 0.04, p.z, 1.96, 0.55, 0.5, p.rot, cc, null, true); box(g, p.x, p.y + 0.5, p.z, 1.96, 0.3, 0.3, p.rot, cc, lite(cc, 1.05), true); st.water++; };
     const tcone = (p) => { const g = scen.get(p.x, p.z); box(g, p.x, p.y, p.z, 0.36, 0.04, 0.36, p.rot, ORANGE, null, true); cone(g, p.x, p.y + 0.03, p.z, 0.15, 0.68, 6, ORANGE, ORANGE, 0); cyl(g, p.x, p.y + 0.3, p.z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); st.cones++; };
-    const helicopter = (x, y, z, rot) => {   // the medical helicopter on its pad: white, a red band, dark glass, skids, the rotor at rest
+    const pad = (x, y, z, rot, b) => {   // a helipad: a round of concrete with a white rim and an H (y: its top's ground, b: how far down its side goes)
       const g = scen.get(x, z), c = Math.cos(rot), s = Math.sin(rot), at = (d, w) => [x + c * d - s * (w || 0), z + s * d + c * (w || 0)];
-      cyl(g, x, y - 0.1, z, 10.5, 0.16, 20, [0.95, 0.95, 0.94], WHITE); cyl(g, x, y - 0.1, z, 9.8, 0.19, 20, PAD, PAD);
-      for (const [a, b, l, w] of [[0, -2.2, 6, 0.9], [0, 2.2, 6, 0.9], [0, 0, 0.9, 3.5]]) { const [px, pz] = at(a, b); box(g, px, y + 0.06, pz, w, 0.04, l, rot, WHITE, null, true); }   // the pad's H
+      cyl(g, x, y - b, z, 9.1, b + 0.06, 20, [0.95, 0.95, 0.94], WHITE); cyl(g, x, y - b, z, 8.5, b + 0.09, 20, PAD, PAD);
+      for (const [a, b, l, w] of [[0, -2.2, 0.9, 6], [0, 2.2, 0.9, 6], [0, 0, 3.5, 0.9]]) { const [px, pz] = at(a, b); box(g, px, y + 0.06, pz, w, 0.04, l, rot, WHITE, null, true); }   // the pad's H
+    };
+    const helicopter = (x, y, z, rot) => {   // the medical helicopter (its pad: pad): white, a red band, dark glass, skids, the rotor at rest
+      const g = scen.get(x, z), c = Math.cos(rot), s = Math.sin(rot), at = (d, w) => [x + c * d - s * (w || 0), z + s * d + c * (w || 0)];
       for (const w of [-1.1, 1.1]) { const [px, pz] = at(0.4, w); box(g, px, y + 0.09, pz, 3.6, 0.1, 0.12, rot, [0.3, 0.31, 0.34], null, true); }
       { const [px, pz] = at(0.5); box(g, px, y + 0.5, pz, 4.2, 1.7, 2.0, rot, WHITE, WHITE, true); box(g, px, y + 1.05, pz, 4.22, 0.35, 2.02, rot, RED, null, true);
         const [gx, gz] = at(2.2); box(g, gx, y + 0.75, gz, 0.6, 1.0, 1.7, rot, GLASS, null, true); }
@@ -103,13 +106,16 @@
       for (let w = 0; w < 3; w++) { const q = pt(s, side, 1.1, 6 + w * 1.6); if (!excluded(q.x, q.z) && nrNear(q.x, q.z).dd >= 0.3) tcone(q); }
     });
 
-    /* ---- the medical helicopter on one of the two helipads in OSM: right of Turn 12, 3556-3582 m after the line (js/tracks/sakhir.js says so too) ---- */
-    for (const d of [3570, 3556, 3584, 3540, 3600]) {
-      let done = false;
-      for (const ex of [14, 20, 26, 34, 44]) { const p = pt(sAt(d), 1, ex); if (!free(p, 13, 12)) continue;
-        if (Math.abs(nrGround(p.x + 9, p.z) - nrGround(p.x - 9, p.z)) > 0.6 || Math.abs(nrGround(p.x, p.z + 9) - nrGround(p.x, p.z - 9)) > 0.6) continue;
-        claim(p, 13, 11); helicopter(p.x, p.y, p.z, p.rot + 0.6); const m = pt(sAt(d), 1, ex - 12, 2); marshal(m.x, m.z, p.ox, p.oz); done = true; break; }
-      if (done) break;
+    /* ---- the medical helicopter on one of the two helipads right of the straight before Turn 11 (OSM aeroway=helipad: their centres in the
+       game's metres, 3160 and 3185 m after the line, 65 m from the road); the other pad empty ---- */
+    let heli = false;
+    for (const [x, z] of [[121.9, 234.3], [121, 259.3]]) {
+      const p = { x, z, y: nrGround(x, z) }; if (!free(p, 11, 12)) continue;
+      let lo = p.y, hi = p.y; for (let q = 0; q < 24; q++) { const r = q < 12 ? 9.1 : 5, y = nrGround(x + Math.cos(q * PI / 6) * r, z + Math.sin(q * PI / 6) * r); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+      if (hi - lo > 1.2) continue; p.y = hi + 0.05;   // (level: on the highest ground under it, its side down to the lowest)
+      const i = T.nearestIdx(x, z), rot = T.hd[i] + 0.6;   // (nrNear's grid ends before the pads: its i is -1 there)
+      claim(p, 11, 10.6); pad(x, p.y, z, rot, p.y - lo + 0.1); if (heli) continue;
+      helicopter(x, p.y, z, rot); heli = true; const q = Math.hypot(T.px[i] - x, T.pz[i] - z), ox = (T.px[i] - x) / q, oz = (T.pz[i] - z) / q; marshal(x + ox * 12, z + oz * 12, -ox, -oz);
     }
 
     /* ---- C: a few more white canopies and people by the fan area behind Turn 1 ---- */

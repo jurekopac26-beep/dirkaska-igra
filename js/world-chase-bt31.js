@@ -63,7 +63,7 @@
      tufts and low cushions (C.bush), on the steep faces up to C.maxSl only C.rock's patches (lying on the face) and at a face's foot a few
      stones (C.stone); not where the ground falls away from the road, not where another leg is nearer. C.h(x, z, i) the height there. */
   const face = (root, matV, T, near, gT, slope, bad, seed, C) => {
-    const st = { breg: 0, skala: 0, sopi: 0, grmi: 0, kamni: 0 }, R = rng(seed), soft = softScen(root, matV), N = T.px.length, rock = API.rock;
+    const st = { breg: 0, skala: 0, sopi: 0, grmi: 0, kamni: 0 }, R = rng(seed), soft = softScen(root, matV), N = T.px.length, rock = API.rock, lay = C.fit && BT.soilFit || soil;   // (C.fit: the patches smaller where the ground is creased)
     for (let i = 0; i < N; i += Math.max(1, Math.round(C.step / T.ds))) for (const sd of [-1, 1]) {
       const bar = sd > 0 ? T.br[i] : T.bl[i], o0 = C.o0(bar);
       for (let k = 0; k < C.n; k++) {
@@ -77,11 +77,11 @@
         if (sl > C.maxSl) continue;
         const g = C.h ? (xx, zz) => C.h(xx, zz, i) : gT;
         if (sl > C.steep) {   // a steep face: the rock's own patches, larger, and at its foot a few stones
-          if (r0 < C.rockShare) { const Pp = C.rock(R, sl, i); soil(soft, g, x, z, Pp.r, Pp.col, R, 0.06); st.skala++; }
+          if (r0 < C.rockShare) { const Pp = C.rock(R, sl, i); lay(soft, g, x, z, Pp.r, Pp.col, R, 0.06); st.skala++; }
           if (rock && C.stone && r3 < C.stoneShare && o < o0 + 3) { const s = 0.14 + R() * 0.22; rock(soft.get(x, z), x, y + s * 0.3, z, s * 1.2, s * 0.7, s, R() * 6.283, C.stone(R), R, 0.2); st.kamni++; }
           continue;
         }
-        if (r0 < C.share) { const Pp = C.patch(R, sl, i, x, z); soil(soft, g, x, z, Pp.r, Pp.col, R, 0.05); st.breg++; }
+        if (r0 < C.share) { const Pp = C.patch(R, sl, i, x, z); lay(soft, g, x, z, Pp.r, Pp.col, R, 0.05); st.breg++; }
         else if (C.bush && sl < C.sl && r3 < C.bushShare && (!C.bushAt || C.bushAt(x, z))) { const h = R(); cushion(soft.get(x, z), x, y, z, 0.45 + h * 0.45, 0.3 + h * 0.3, C.bush(R, x, z), R); st.grmi++; }
         else { const h = R(); tuft(soft.get(x, z), x, y, z, 0.24 + h * 0.18, 0.28 + h * 0.26, C.tuft(R, x, z), R, 5); st.sopi++; }
       }
@@ -108,7 +108,7 @@
         : r < 0.78 ? P(R, [0.76, 0.71, 0.62], [0.8, 0.74, 0.65], 0.5, 0.6)   // (the pale dust)
         : P(R, [0.6, 0.58, 0.36], [0.7, 0.63, 0.43], 0.6, 0.7); },   // (dry steppe grass from the edge)
     tuft: (R) => T_(R, [0.62, 0.6, 0.34], [0.82, 0.72, 0.46]) });
-  const KTB = (lc) => ({ step: 4.2, n: 2, reach: 12, share: 0.85, maxSl: 3.2, steep: 1.0, rockShare: 0.75, stoneShare: 0.04, sl: 0.8, bushShare: 0.1,
+  const KTB = (lc) => ({ fit: true, step: 4.2, n: 2, reach: 12, share: 0.85, maxSl: 3.2, steep: 1.0, rockShare: 0.75, stoneShare: 0.04, sl: 0.8, bushShare: 0.1,
     o0: (bar) => bar + 2.0,
     rock: (R, sl) => { const r = R();
       return r < 0.4 ? P(R, [0.56, 0.49, 0.4], [0.6, 0.53, 0.43], 1.0, 1.1)   // (grey-brown schist)

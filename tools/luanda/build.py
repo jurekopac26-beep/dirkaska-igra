@@ -172,7 +172,8 @@ HEAD = """/* Luanda (theme 'luanda'): the scenery data for js/world-luanda.js (m
    1 retaining, 2 hedge, 3 fence, 4 guard rail, [x, z, ...]]; coast (the land on the left of each line); cliffs (the lower side on the right);
    rail [bridge, tunnel, [x, z, ...]]; marks [label, kind, s, d, outline]; trees [x, z, kind]; bridges [s0, s1] (the road on a bridge);
    onRoad [d after the start, kind, x]: OSM's nodes on the lap's own ways (kind 0 a marked pedestrian crossing, x 1 on a primary or secondary road; 1 a stop
-   sign, 2 a give-way sign, x the lane the line lies across: 1 the lap's own, -1 the oncoming one). Data: © OpenStreetMap contributors (ODbL 1.0: the
+   sign, 2 a give-way sign, x the lane the line lies across: 1 the lap's own, -1 the oncoming one); zel [kind, [x, z, ...]]: OSM's
+   lawns (1), parks (2) and woods (3) within 90 m of the road. Data: © OpenStreetMap contributors (ODbL 1.0: the
    derived data here under the ODbL 1.0); Copernicus DEM GLO-30 (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence
    and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved); ESA WorldCover 2021 (CC BY 4.0); Meta and
    World Resources Institute, High Resolution Canopy Height Maps (CC BY 4.0). Only geographic and descriptive labels. */
@@ -202,23 +203,25 @@ def lanes():
 
 def opposite():
     """the road's other carriageway (J['roads']: a primary or tertiary road one way against the race): every 10 m the crossing of the line's
-    normal with it, runs of [s, offset (- = left), lanes], the points that lie on a straight line between their neighbours left out"""
+    normal with it, runs of [s, offset (- = left), lanes], the points that lie on a straight line between their neighbours left out; a run goes
+    from one way of OSM on to another only where the two meet"""
     cand = [(np.array(r[8], float).reshape(-1, 2), int(r[1] or 0)) for r in J['roads'] if r[0] in ('primary', 'tertiary')]
-    runs, run, last = [], [], None
+    runs, run, last, way = [], [], None, None
+    meet = lambda a, b: a == b or min(np.hypot(*(p - q)) for p in cand[a][0][[0, -1]] for q in cand[b][0][[0, -1]]) < 0.5
     for s in np.arange(0, L, 10.0):
         i = min(NP - 2, max(1, sidx(s))); p = LINE[i]; t = LINE[i + 1] - LINE[i - 1]; t = t / np.hypot(*t); n = np.array([-t[1], t[0]]); hit = []
-        for c, ln in cand:
+        for w_, (c, ln) in enumerate(cand):
             for a, b in zip(c[:-1], c[1:]):
                 d = b - a; det = n[1] * d[0] - n[0] * d[1]
                 if abs(det) < 1e-9 or (d @ t) > -0.7 * np.hypot(*d): continue
                 w = a - p; u = (w[1] * d[0] - w[0] * d[1]) / det; v = (n[0] * w[1] - n[1] * w[0]) / det
-                if 0 <= v <= 1 and -38 < u < -5: hit.append((u, ln))
+                if 0 <= v <= 1 and -38 < u < -5: hit.append((u, ln, w_))
         best = min(hit, key=lambda h: abs(h[0] - last) if last is not None else -h[0]) if hit else None
-        if best is None or (last is not None and abs(best[0] - last) > 6):
+        if best is None or (last is not None and (abs(best[0] - last) > 6 or not meet(way, best[2]))):
             if len(run) > 4: runs.append(run)
             run = []; last = None
             if best is None: continue
-        run.append([float(s), round(float(best[0]), 1), best[1]]); last = best[0]
+        run.append([float(s), round(float(best[0]), 1), best[1]]); last, way = best[0], best[2]
     if len(run) > 4: runs.append(run)
     out = []
     for r in runs:
@@ -229,12 +232,57 @@ def opposite():
         out.append(k + [r[-1]])
     return out
 
+def opposite_ends(runs):
+    """where the other carriageway leaves the lap (a run's end that is not the lap's own): the rest of it as OSM has it, from the run's end on, to
+    where luanda.json's roads end (80 m from the line): [run, 0 its start / 1 its end, [x, z, lanes, ...]]"""
+    cand = [(np.array(r[8], float).reshape(-1, 2), int(r[1] or 0)) for r in J['roads'] if r[0] == 'primary']; out = []
+    for k, run in enumerate(runs):
+        for e, (s, o, _) in ((0, run[0]), (1, run[-1])):
+            if s < S0 or s > S1: continue
+            i = sidx(s); t = LINE[i + 1] - LINE[i - 1]; t = t / np.hypot(*t); p = LINE[i] + o * np.array([-t[1], t[0]]); best = None
+            for w, (c, _) in enumerate(cand):
+                for j, (a, b) in enumerate(zip(c[:-1], c[1:])):
+                    d = b - a; v = min(1, max(0, (p - a) @ d / (d @ d))); q = np.hypot(*(p - a - v * d))
+                    if q < 1 and (best is None or q < best[0]): best = (q, w, j)
+            if best is None: continue
+            _, w, j = best; seen = {w}   # (the road runs against the race: past a run's end is back along the way, before its start on along it)
+            c, ln = cand[w]; pts = [[*q, ln] for q in (c[j + 1:] if e == 0 else c[:j + 1][::-1])]
+            while pts:
+                nx = next((w for w, (c, _) in enumerate(cand) if w not in seen and np.hypot(*(c[0 if e == 0 else -1] - pts[-1][:2])) < 0.5), None)
+                if nx is None: break
+                seen.add(nx); c, ln = cand[nx]; pts += [[*q, ln] for q in (c[1:] if e == 0 else c[:-1][::-1])]
+            if pts: out.append([k, e, [v for x, z, ln in pts for v in (round(float(x), 1), round(float(z), 1), ln)]])
+    return out
+
+def bridge_ends(runs):
+    """the road bridge the other carriageway comes down from (DEC['mostovi']: OSM's bridge=yes ways that end by the lap): where a run's end lies on one,
+    [run, 0 its start / 1 its end, metres from the bridge's end by the lap to the run's end, [x, z, lanes, ...] the rest of the bridge from the run's
+    end on, [[metres from the bridge's end by the lap, highway of the way that goes under], ...], OSM's way]. OSM has no height for it."""
+    out = []
+    for wid, ln, fl, under in DEC.get('mostovi', []):
+        c0 = np.array(fl, float).reshape(-1, 2)
+        for k, run in enumerate(runs):
+            for e, (s, o, _) in ((0, run[0]), (1, run[-1])):
+                if s < S0 or s > S1: continue
+                i = sidx(s); t = LINE[i + 1] - LINE[i - 1]; t = t / np.hypot(*t); p = LINE[i] + o * np.array([-t[1], t[0]])
+                c = c0 if e == 0 else c0[::-1]; cum = np.concatenate([[0], np.cumsum(np.hypot(*(c[1:] - c[:-1]).T))]); best = None
+                for j, (a, b) in enumerate(zip(c[:-1], c[1:])):
+                    d = b - a; v = min(1, max(0, (p - a) @ d / (d @ d))); q = np.hypot(*(p - a - v * d))
+                    if q < 1.5 and (best is None or q < best[0]): best = (q, j, cum[j] + v * (cum[j + 1] - cum[j]))
+                if best is None: continue
+                _, j, u0 = best; und = sorted([round(m if e == 0 else cum[-1] - m, 1), h] for m, h in under)
+                out.append([k, e, round(float(u0), 1), [v for x, z in c[j + 1:] for v in (round(float(x), 1), round(float(z), 1), ln)], und, wid])
+    return out
+
 def car_parks():
     """OSM's car parks by the road (DEC['parkirisca']: outlines within 45 m of the line)"""
     return [[round(v, 1) for v in np.array(xy, float).ravel()] for _, xy in DEC['parkirisca']]
 
 # the row of concrete blocks between the two carriageways (OSM barrier=block, ways 530916963 and 530916950), metres along the road's line
 BLOCKS = DEC['bloki']
+
+LONG_BLD = [4, 0]   # (luanda.json's bld: OSM way 371901332, building=office, 86 m; and the building at the footbridge's other end, 151 m)
+
 
 def build_world():
     P = LINE; M = 800
@@ -267,6 +315,7 @@ def build_world():
     FAR = dict(x0=gf['x0'], z0=gf['z0'], n=n2, cell=gf['cell'] * 2, lo=0, step=2, b64=b64bytes(np.clip(np.round(fh / 2), 0, 255)))
     pl = lambda fl: [round(v, 1) for v in fl]
     KIND_W = {'wall': 0, 'city_wall': 0, 'retaining_wall': 1, 'hedge': 2, 'fence': 3, 'railing': 3, 'handrail': 3, 'guard_rail': 4, 'jersey_barrier': 4}
+    nas = opposite()
     data = {
         'dem': D, 'lc': LC, 'far': FAR,
         'bld': [[b[0], b[1], b[2], b[3], round(b[4], 2), b[5], b[6]] for b in J['bld']],
@@ -279,9 +328,13 @@ def build_world():
         'bridges': [[round(a_, 1), round(b_, 1)] for a_, b_ in J['bridges']],
         'onRoad': on_road(),
         'cannons': CANNONS,
-        'pas': lanes(), 'nas': opposite(), 'loc': BLOCKS,
+        'pas': lanes(), 'nas': nas, 'nasK': opposite_ends(nas), 'most': bridge_ends(nas), 'loc': BLOCKS,
         'sem': [r[0] for r in DEC['naCesti'] if r[1] == 'traffic_signals'],
-        'park': car_parks(),
+        'park': car_parks(), 'zel': [[k, [round(v, 1) for v in xy]] for k, _, xy in DEC['zelenje']],
+        # the user's decision luanda-brv C (23. 12. 2026): trg: the square's outline (OSM place=square, the pedestrian area's outer ring; its lawns are in zel);
+        # brv: the footbridge between two buildings [x, z, x, z]; dol: the two buildings it joins, both longer than 70 m [index in bld, outline or 0 (a rectangle)]
+        'trg': [xy for _, xy in DEC.get('trgi', [])], 'brv': [xy for _, xy in DEC.get('brvi', [])],
+        'dol': [[i, next((pl(o[1]) for o in J['bldOutline'] if o[0] == i), 0)] for i in LONG_BLD],
     }
     src = HEAD + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
     path = os.path.join(ROOT, 'js', 'data', 'luanda.js'); open(path, 'w').write(src)

@@ -154,7 +154,8 @@
   /* ---- before the terrain: the shared builder's and the road's own trees, houses and verges kept off the furniture's places ---- */
   const basePre = LK.pre;
   LK.pre = function (o) {
-    const r = basePre.call(this, o); if (!T) return r; const { exclPush } = o;
+    const r = basePre.call(this, o); if (!T) return r;
+    const room = [], exclPush = (x, z, q) => { room.push([x, z, q]); return o.exclPush(x, z, q); };   // (the furniture's places, also for the houses moved back)
     for (const [x, z] of BINS) { const n = near(x, z); if (!n) continue; const p = out1(x, z, n, 0.7); exclPush(p[0], p[1], 0.9); }
     exclPush(VIEW3[0], VIEW3[1], 5);
     cells(BED, false, (x, z) => exclPush(x, z, 0.9));
@@ -169,6 +170,7 @@
     for (const [x, z, L] of POOLS) exclPush(x, z, L / 2 + 1.5);
     exclPush(CHARGE[0], CHARGE[1], 1);
     if (SQUARE_B) { for (const Q of [SQUARE, COBBLE]) cells(Q, true, (x, z) => exclPush(x, z, 0.8)); for (let k = 0; k < STEPS.length; k += 2) exclPush(STEPS[k], STEPS[k + 1], 1.5); }
+    if (LK.housesBack) LK.housesBack(o.P, o.exclPush, room);   // (last: after all that must stay clear of them)
     return r;
   };
   // a point out past the road's barrier when it lies within the road's room (o: metres beyond it), as the road's own file places its landmarks

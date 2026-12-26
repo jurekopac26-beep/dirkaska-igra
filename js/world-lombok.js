@@ -73,22 +73,52 @@
 
   // the service roads and the dirt tracks round the circuit (def.sk.svc, sk.trk: OSM's highway=service and =track): plain asphalt 5 m wide
   // and compacted red-brown earth 3.5 m wide on the ground, three points across every 4 m (the terrain under it), 8 cm over it and drawn over
-  // it; not inside the barriers nor within 4 m past them (the run-offs are the builder's), the trees and the people off them
+  // it, right up to the barriers and never inside them (no gates: OSM maps none), the trees and the people off them
+  const LB_WG = 0.2;   // (the asphalt ends this far past the barrier's line, m)
+  function lbInside(x, z) {   // between the barriers' own lines (nrNear's metres past them run up to 3 m short where a run-off widens fast)
+    const T = API.T, N = T.N, tri = (ax, az, bx, bz, cx, cz) => { const p = (bx - ax) * (z - az) - (bz - az) * (x - ax), q = (cx - bx) * (z - bz) - (cz - bz) * (x - bx), r = (ax - cx) * (z - cz) - (az - cz) * (x - cx); return (p >= 0 && q >= 0 && r >= 0) || (p <= 0 && q <= 0 && r <= 0); };
+    for (let i = 0; i < N; i++) {
+      if (Math.abs(x - T.px[i]) > 60 || Math.abs(z - T.pz[i]) > 60) continue;
+      const j = (i + 1) % N, a = -T.bl[i] - LB_WG, b = T.br[i] + LB_WG, c = -T.bl[j] - LB_WG, d = T.br[j] + LB_WG;
+      const ax = T.px[i] + T.nx[i] * a, az = T.pz[i] + T.nz[i] * a, bx = T.px[i] + T.nx[i] * b, bz = T.pz[i] + T.nz[i] * b, cx = T.px[j] + T.nx[j] * c, cz = T.pz[j] + T.nz[j] * c, dx = T.px[j] + T.nx[j] * d, dz = T.pz[j] + T.nz[j] * d;
+      if (tri(ax, az, bx, bz, dx, dz) || tri(ax, az, dx, dz, cx, cz)) return true;
+    }
+    return false;
+  }
   function lbWays({ root, exclPush, CR }, S, HW, col, map, name, st, more) {   // (more: other slabs into the same mesh)
     const rb = new RB(true);
     for (let k = 0; k < S.length;) {
       const n = S[k], p = []; for (let q = 0; q < n; q++) p.push([S[k + 1 + q * 2], S[k + 2 + q * 2]]); k += 1 + n * 2;
       const pts = []; for (let q = 0; q + 1 < n; q++) { const [ax, az] = p[q], [bx, bz] = p[q + 1], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 4)); for (let t = 0; t < m; t++) pts.push([lerp(ax, bx, t / m), lerp(az, bz, t / m)]); }
       pts.push(p[n - 1]);
-      let prev = -1, along = 0;
-      for (let q = 0; q < pts.length; q++) {
-        const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
-        if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
-        const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 4 + HW) { prev = -1; continue; }
-        const nx = -dz / dl, nz = dx / dl, row = [-HW, 0, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
-        const r = rb.row(row, [col, col, col], row.map((e, j) => [j * HW / 4, along / 4]));
+      // (rows every 4 m, every metre by the barriers: there a row's points inside them are drawn back onto the barrier's line, and the last row lies along it)
+      const free = (x, z) => { const nn = nrNear(x, z); return nn.i < 0 || nn.dd > LB_WG || !lbInside(x, z); };
+      const cut = (x, z, nx, nz) => {   // (a row's three offsets across, clipped at the barrier; null: all of it inside)
+        const o = [-HW, 0, HW], f = o.map((e) => free(x + nx * e, z + nz * e)); if (f[0] && f[1] && f[2]) return o;
+        if (!f[0] && !f[1] && !f[2]) return null;
+        const j = f[1] ? 1 : f[0] ? 0 : 2;
+        return o.map((e, i) => { if (f[i]) return e; let u = o[j], v = e; for (let t = 0; t < 7; t++) { const w = (u + v) / 2; if (free(x + nx * w, z + nz * w)) u = w; else v = w; } return u; });
+      };
+      const at = pts.map(([x, z], q) => { const a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1, nn = nrNear(x, z); return [x, z, -dz / dl, dx / dl, nn.i >= 0 && nn.dd < 5 + HW]; });   // ((nx, nz): the way's right)
+      const mix = (a, b, t) => { const nx = lerp(a[2], b[2], t), nz = lerp(a[3], b[3], t), l = Math.hypot(nx, nz) || 1; return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), nx / l, nz / l]; };
+      let prev = -1, along = 0, last = null, off = null, mark = -9;
+      const put = (c, o, s, m) => {   // (one row: the point and its right, the offsets, the metres along the way; m: keep the trees and the people off it)
+        const r = rb.row(o.map((e) => { const px = c[0] + c[2] * e, pz = c[1] + c[3] * e; return [px, nrGround(px, pz) + 0.08, pz]; }), [col, col, col], o.map((e) => [(e + HW) / 4, s / 4]));
         if (prev >= 0) rb.link(prev, r, 0, 2); prev = r;
-        if (q % 2 === 0) { exclPush(x, z, HW + 1.5); if (nn.i >= 0 && nn.dd < 70) CR.avoid(x, z, HW + 0.5); }
+        if (m || s - mark >= 3) { exclPush(c[0], c[1], HW + 1.5); st.way.push(c[0], c[1], HW); mark = s; }   // (every 4 m: circles 8 m apart left gaps, with trees on the way in them)
+      };
+      const edge = (a, b, s, l) => {   // (between a row outside, a, and one inside, b: the last one with anything of it outside)
+        let u = 0, v = 1; for (let t = 0; t < 7; t++) { const w = (u + v) / 2, c = mix(a, b, w); if (cut(c[0], c[1], c[2], c[3])) u = w; else v = w; }
+        const c = mix(a, b, u); put(c, cut(c[0], c[1], c[2], c[3]) || [0, 0, 0], s + l * u, true); };
+      for (let q = 0; q < at.length; q++) {
+        const A = at[Math.max(0, q - 1)], B = at[q], l = Math.hypot(B[0] - A[0], B[1] - A[1]), m = q && (A[4] || B[4]) ? Math.max(1, Math.ceil(l)) : 1;
+        for (let t = 1; t <= m; t++) {
+          const c = t === m ? B : mix(A, B, t / m), o = cut(c[0], c[1], c[2], c[3]), s = along + l * t / m, d = l / m;
+          if (o && last && !off) { prev = -1; edge(c, last, s, -d); put(c, o, s); } else if (o) put(c, o, s, t === m); else { if (off) edge(last, c, s - d, d); prev = -1; }
+          last = c; off = o;
+        }
+        along += l; if (!off) continue;
+        const nn = nrNear(B[0], B[1]); if (q % 2 === 0 && nn.i >= 0 && nn.dd < 70) CR.avoid(B[0], B[1], HW + 0.5);
         st.road += 4;
       }
     }
@@ -485,7 +515,7 @@
   // LK.extra: the service roads and the dirt tracks, the building past the pit lane (an OSM outline as a box: white render, a grey roof), the
   // sea, the horizon, the low growth; before the crowds and the trees, which keep clear of them
   function lbExtra(o) {
-    const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(7337), st = { road: 0, parks: 0, buildings: 0, sea: 0, far: 0, str: 0, culverts: 0, bridges: 0, bushes: 0, tufts: 0, tuftChunks: 0, mud: 0 };
+    const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(7337), st = { road: 0, parks: 0, buildings: 0, sea: 0, far: 0, str: 0, culverts: 0, bridges: 0, bushes: 0, tufts: 0, tuftChunks: 0, mud: 0, way: [] };
     lbWays(o, sk.svc || [], 2.5, [0.9, 0.9, 0.92], tex.asphalt, 'lombok service roads', st, (rb) => lbParkSlabs(o, rb, st));
     lbWays(o, sk.trk || [], 1.75, [0.98, 0.8, 0.66], tex.sand, 'lombok dirt tracks', st);
     const b6 = sk.bld || [], WALL = [[0.94, 0.93, 0.9], [0.9, 0.88, 0.82]], ROOF = [[0.5, 0.52, 0.54], [0.38, 0.4, 0.42]];
@@ -522,6 +552,9 @@
     if (World.ext.lombokDan) st.dan = World.ext.lombokDan(o);   // the race day beside the circuit: js/world-lombok-dan.js (before the low growth, which keeps clear of it)
     lbVeg(o, st);
     if (API.T.def.far && API.rsFar) { out.dyn.far = lbFar(root); st.far = 1; }   // (World.update: no car, back where it was built)
+    // the animals of the clearings (js/world-zivali.js) not on the service roads, the dirt tracks or the car parks, which the cells' heights do not show
+    const way = st.way, inPark = lbParks(); delete st.way; st.wayPts = way.length / 3;
+    out.lifeAvoid = (x, z, r) => { if (inPark(x, z)) return true; for (let k = 0; k < way.length; k += 3) { const d = r + way[k + 2] + 1.5; if ((way[k] - x) ** 2 + (way[k + 1] - z) ** 2 < d * d) return true; } return false; };
     out.noSnow = true; out.ownSeason = true;   // (8.9 degrees south: no snow, rain in winter (render.js snowy()); no autumn leaves, as built in every season)
     return st;
   }
@@ -529,7 +562,7 @@
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     lombok: { ban: LB_BAN, at: LB_AT, nums: 17, numC: ['#ce1126', '#fff', '#fff'], shirts: LB_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.12, 1.02, 0.86], gravel: false, noVid: true,
       pitBox: [-217, 120, -1], mow: 0.25,   // (the pit building on the left of the main straight, its garages along OSM's building (-216.7 .. 120.9 m), its paddock half: LK.extra; fainter mowing stripes; no farms by the circuit)
-      woods: LB_WOODS, extra: lbExtra, ground: lbGround, lane: true, fl: { id: ID }, ck: 2,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
+      woods: LB_WOODS, extra: lbExtra, ground: lbGround, lane: true, fl: { id: ID }, ck: 2, tableEnkrat: true,   // (tableEnkrat: one set of braking boards a corner, none across another; ck: chunks twice as big: fewer draws where much of the circuit is in view)
       pad: lbPad, padTrees: (x, z) => !!lbPad0 && lbPad0(x, z, 0) === 0,   // (the streams' swales cut into the plain; trees on their banks, not on the pit complex's pad)
       flags: { stand: [{ id: 0.8, rb: 0.2 }, { id: 0.7, tm: 0.15, rb: 0.15 }], ga: { id: 0.8, tm: 0.2 }, camp: { id: 0.85, tm: 0.15 }, pole: 'id', podium: 'id' },
       vid: [], poles: [-240, 130, 1], runoff: ['LOMBOK', 'KUTA', 'INDONESIA'], straight: [-300, 140, 1],

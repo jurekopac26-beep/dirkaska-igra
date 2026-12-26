@@ -75,6 +75,16 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
       && sk.mounds.length === 3 && mounds.every(m => m.h >= 2 && m.h <= 3) && !!byCorner && sk.bld.length / 6 >= 8 && sk.fence.length >= 8,
     `${sk.sand.length} sand outlines, mounds ${mounds.map(m => Math.round(m.off) + ' m off at ' + Math.round(m.d) + ' m').join(', ')}, ${sk.bld.length / 6} buildings, ${sk.fence.length} fences`);
 }
+// 4b. the barrier before the building by the back section (wide: chosen by the user, a gentle transition): 15-16 m from the centre line at the building's
+// corner, back on its own line before 1120 m and after 1196 m, nowhere there more than 36 degrees to the road; the axis and the right edge untouched
+{
+  const T0 = new C.Track({ ...def, wide: undefined }), at = (s) => T.idx(T.startS + s), ch = []; let turn = 0, other = 0;
+  for (let i = 0; i < T.N; i++) { if (Math.abs(T.bl[i] - T0.bl[i]) > 1e-6) ch.push(dS(i * T.ds)); if (T.br[i] !== T0.br[i] || T.px[i] !== T0.px[i] || T.pz[i] !== T0.pz[i]) other++; }
+  const P = (i) => [T.px[i] - T.nx[i] * T.bl[i], T.pz[i] - T.nz[i] * T.bl[i]];
+  for (let s = 1115; s < 1200; s += T.ds) { const i = at(s), [x0, z0] = P(i), [x1, z1] = P((i + 1) % T.N), c = Math.cos(T.hd[i]), q = Math.sin(T.hd[i]), dx = x1 - x0, dz = z1 - z0; turn = Math.max(turn, Math.abs(Math.atan2(dz * c - dx * q, dx * c + dz * q)) * 180 / Math.PI); }
+  check('the barrier by the building (1156 m, left): 15-16 m off the centre line there, eased in and out between 1120 and 1196 m, at most 36 degrees to the road, nothing else moved',
+    T.bl[at(1156)] > 15 && T.bl[at(1156)] < 16 && Math.min(...ch) >= 1119 && Math.max(...ch) <= 1197 && turn < 36 && !other, `${T.bl[at(1156)].toFixed(1)} m, ${Math.min(...ch).toFixed(0)}-${Math.max(...ch).toFixed(0)} m, ${turn.toFixed(1)} degrees, other samples ${other}`);
+}
 // 5b. off the lap (tools/silkeborg/okolica.py, OpenStreetMap): the circuit's asphalt inside it (pads) with both ends of its short cuts at the lap,
 // the dirt tracks and paths and the fences within the 62 m strip, none of them through a building or a mound; the gate on the side road
 {

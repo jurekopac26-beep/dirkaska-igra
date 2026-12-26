@@ -5,6 +5,8 @@
 // from stock: the same as the garage's; a level bought: that price taken, the next levels cheaper by it. The garage again: every level
 // bought in the game, one after another with the garage opened in between: the parts the car gets are never worth more than was paid,
 // the levels the game's; a car with a level's old parts (dearer than was paid, saved before B665) keeps them.
+// The four small parts (B859: battery, springs, dampers, anti-roll bars) in the garage's menu for the three cars: the tile, the button and the coins
+// taken the same price; a car saved with such parts keeps them, the coins as they were.
 //   node tests/browser/cene-nadgradenj.test.mjs
 // @run with ^js/(garage-shop|garage|game)\.js$|^js/data/deli\.js$
 import { serve, launch, checker } from './lib.mjs';
@@ -77,6 +79,39 @@ try {
   await career({ levs: { motor: 3, gume: 0, zavore: 0, aero: 3 } }, { levs: old }); await garage();
   const o1 = await own('levs');
   T.check('a car saved before B665 (the chip, the turbo kit, the RACE kit): its parts and levels as they were', JSON.stringify(o1.have) === JSON.stringify(old.have) && JSON.stringify(o1.parts) === '{"cip":[1,1],"turbo":[2,0],"aero":[2,0]}' && o1.lv.motor === 3 && o1.lv.aero === 3, JSON.stringify(o1));
+
+  // 5. the four small parts (B859), dearer on a dear car: the tile, the button, the coins taken; then the save read again: nothing paid, all kept
+  const SMALL = [['akumulator', 1, 0], ['vzmeti', 0, 1], ['amortizerji', 1, 0], ['stabilizatorji', 1, 0]], L0 = { motor: 0, gume: 0, zavore: 0, aero: 0 };
+  await career({ levs: L0, titan: L0, skorpijon: L0 }, {}); await garage();
+  const sm = await page.evaluate(([SMALL, CARS]) => { const g = __garage, num = (s) => +String(s).replace(/\D/g, ''), idle = () => { for (let i = 0; i < 900 && g.G.busy; i++) g.G.frame(1 / 30, true); }, o = {};
+    for (const id of CARS) { g.pickCar(id); idle(); o[id] = SMALL.map(([el, t, j]) => { g.openMenu({ el, tab: t, sel: [t, j] }); g.tile(t, j);
+      const tile = num(document.querySelector('.g-tl[data-tile="' + t + ',' + j + '"] i').textContent), btn = num(document.querySelector('.g-mb .buy').firstChild.textContent), m = g.S.money; g.buyMenu(); idle();
+      return [tile, btn, m - g.S.money, JSON.stringify(g.S.cars[id].parts[el]) === JSON.stringify([t, j]) ? 1 : 0].join(); }); }
+    o.money = g.S.money; o.career = JSON.parse(localStorage.getItem('tdgp-career')).money; return o; }, [SMALL, CARS]);
+  const want = { levs: [320, 130, 700, 300], titan: [670, 270, 1450, 620], skorpijon: [960, 390, 2100, 900] }, spent = Object.values(want).flat().reduce((a, b) => a + b, 0);
+  T.check('battery, springs, dampers, anti-roll bars bought in the menu (LEV S, TITAN, ŠKORPIJON H): the tile, the button and the coins taken the same price, dearer on a dear car, fitted; the career has the rest',
+    CARS.every(id => want[id].every((p, i) => sm[id][i] === [p, p, p, 1].join())) && sm.money === 100000 - spent && sm.career === sm.money, JSON.stringify(sm));
+  const old4 = { deli: { akumulator: 5, vzmeti: 16, amortizerji: 5, stabilizatorji: 5 }, have: { akumulator: [5], vzmeti: [2, 16], amortizerji: [5], stabilizatorji: [5] } };   // (bought before B859 at the shop's price)
+  await career({ levs: L0, skorpijon: L0 }, { skorpijon: old4 }); await garage();
+  const o4 = await own('skorpijon'), m4 = await page.evaluate(() => { const g = __garage; g.pickCar('skorpijon'); for (let i = 0; i < 900 && g.G.busy; i++) g.G.frame(1 / 30, true);
+    g.openMenu({ el: 'vzmeti', tab: 0, sel: [0, 1] }); g.tile(0, 1); const buy = document.querySelector('.g-mb .buy').textContent; g.buyMenu(); return { buy, money: g.S.money, parts: g.S.cars.skorpijon.parts.vzmeti }; });
+  T.check('a ŠKORPIJON H saved with the four small parts bought before B859: all kept, no coins taken; its other springs (taken off) NAMESTI, fitted again free',
+    JSON.stringify(o4.have) === JSON.stringify(old4.have) && JSON.stringify(o4.parts) === '{"akumulator":[1,0],"vzmeti":[3,3],"amortizerji":[1,0],"stabilizatorji":[1,0]}' && m4.buy === 'NAMESTIže kupljeno' && m4.money === 100000 && JSON.stringify(m4.parts) === '[0,1]', JSON.stringify({ o4, m4 }));
+
+  // 6. a level once bought, its parts taken off in the garage, back in the game: free (d14-cene-ponovno, A, 25. 12. 2026); another car: the full price
+  await career({ levs: L0, titan: L0 }, { levs: { deli: {}, have: {} } });
+  const game = async () => { await page.goto(srv.base + '/index.html'); await page.waitForFunction(() => window.__game && __game.screen === 'title', null, { timeout: 180000 }); await page.waitForTimeout(500); };
+  const pick = (id, n) => page.evaluate(([id, n]) => { const g = __game; g.S.car = Core.MODELS.findIndex(m => m.id === id); g.onAction('to-upg'); if (n) document.querySelector('#upg-list .upg-seg[data-upg="motor"] button[data-lv="' + n + '"]').click();
+    const c = JSON.parse(localStorage.getItem('tdgp-career')), o = { money: c.money, lv: c.upg[id].motor, k: c.garage.cars[id] || null, toast: (document.getElementById('toast') || {}).textContent, pr: [...document.querySelectorAll('#upg-list .upg-seg[data-upg="motor"] button')].map(b => { const p = b.querySelector('.pr'); return p ? p.textContent : ''; }) }; g.onAction('upg-done'); return o; }, [id, n]);
+  await game(); const r1 = await pick('levs', 2);
+  await garage(); const r2 = await page.evaluate(() => { const g = __garage, idle = () => { for (let i = 0; i < 900 && g.G.busy; i++) g.G.frame(1 / 30, true); }, c = () => g.S.cars.levs, on = Object.entries(c().parts); g.pickCar('levs'); idle();
+    for (const [el, v] of on) { g.openMenu({ el, tab: v[0], sel: v }); document.querySelector('#g-menu [data-mact="stock"], .g-mx [data-mact="stock"]').click(); idle(); }
+    const [el, v] = on[0]; g.openMenu({ el, tab: v[0], sel: v }); const buy = document.querySelector('.g-mb .buy').textContent; Lang.set('en'); g.openMenu({ el, tab: v[0], sel: v }); const en = document.querySelector('.g-mb .buy').textContent; Lang.set('sl'); g.closeMenu();
+    return { parts: c().parts, have: c().have, money: g.S.money, buy, en }; });
+  await game(); const r3 = await pick('levs', 0), r4 = await pick('titan', 0), r5 = await pick('levs', 2); await garage(); const r6 = await own('levs');
+  T.check('the LEV S\'s engine level 2 bought in the game at the full price, its parts taken off in the garage (no coins back; NAMESTI, že kupljeno; English FIT, already bought): in the game level 2 marked ✓ imaš and fitted free, the TITAN\'s at the full price; the garage opens it with the same parts',
+    r1.money === 100000 - gar.motor[2] && r1.lv === 2 && !Object.keys(r2.parts).length && r2.money === r1.money && r2.buy === 'NAMESTIže kupljeno' && r2.en === 'FITalready bought'
+      && r3.lv === 0 && r3.pr[2] === '✓ imaš' && num(r3.pr[3]) === gar.motor[3] - gar.motor[2] && num(r4.pr[2]) === gars.titan.motor[2] && r5.money === r1.money && r5.lv === 2 && JSON.stringify(r6.have) === JSON.stringify(r2.have) && r6.lv.motor === 2, JSON.stringify({ r1, r2, r3, r4, r5, r6 }));
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
 } finally { await browser.close(); await srv.close(); }
 T.done();

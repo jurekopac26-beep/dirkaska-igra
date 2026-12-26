@@ -152,6 +152,31 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     D.SWAMP.length > 6 && D.PLAY.length > 6 && D.CUTS.length === 3 && D.TREEH.rows.length > 40 && iS > iO && iD > iS,
     `${D.BLD.length} buildings, the nearest ${low.toFixed(1)} m, ${D.POWER.length / 4} towers, the nearest ${tow.toFixed(0)} m`);
 }
+// 5f. the open roof in the right run-off (OSM building=roof, 2,860-2,868 m; the user's choice 23. 12. 2026: drawn where it is, its posts solid):
+// def.pillars are the corners of ROOFS[1] 5 % towards its middle, all on the ground the cars drive on (past the asphalt, well inside the barrier);
+// a car coasting at 15 m/s straight at a post is stopped by it (without def.pillars it rolls through); nothing else of the track is a round solid
+{
+  const fs = require('fs'), path = require('path'), src = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-bikernieki-ograje.js'), 'utf8');
+  const P = new Function(src.slice(src.indexOf('// ---- DATA'), src.indexOf('// ---- END DATA')) + 'return ROOFS;')()[1], cx = (P[0] + P[4]) / 2, cz = (P[1] + P[5]) / 2;
+  const posts = def.pillars || [], same = posts.length === 4 && posts.every((p, k) => Math.hypot(p[0] - (P[2 * k] + (cx - P[2 * k]) * 0.05), p[1] - (P[2 * k + 1] + (cz - P[2 * k + 1]) * 0.05)) < 0.02 && p[2] > 0.04 && p[2] <= 0.15);
+  const at = posts.map(p => { const q = near(p[0], p[1]); return { d: q.d, lat: q.lat, in: T.br[q.i] - q.lat }; });
+  const drive = (trk) => {
+    const orig = Math.random; Math.random = seeded(3);
+    try {
+      const r = new C.Race(trk, { numAI: 0, playerGrid: 0, laps: 2, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1 });
+      r.start(); const c = r.player, p = posts[0], i = trk.nearestIdx(p[0], p[1]), tx = trk.tx[i], tz = trk.tz[i];
+      c.x = p[0] - tx * 12; c.z = p[1] - tz * 12; c.h = Math.atan2(tz, tx); c.vx = tx * 15; c.vz = tz * 15; c.w = 0;
+      let hit = 0, past = false;
+      for (let t = 0; t < 2.5; t += DT) { r.step(DT); hit = Math.max(hit, c.hitWall || 0); if ((c.x - p[0]) * tx + (c.z - p[1]) * tz > 4) past = true; }
+      return { hit, past };
+    } finally { Math.random = orig; }
+  };
+  const bare = Object.assign({}, def); delete bare.pillars;
+  const A0 = same ? drive(new C.Track(bare)) : { hit: -1 }, A1 = same ? drive(T) : { hit: -1 };
+  check('open roof in the right run-off: its four posts (def.pillars) at the corners of the OSM outline, 2,855-2,872 m, 7-15 m right of the middle, at least 9 m inside the barrier; a car at 15 m/s is stopped by one (without them it rolls through)',
+    same && at.every(q => q.d > 2855 && q.d < 2872 && q.lat > T.w + 1.5 && q.lat < 15 && q.in > 9) && T._pillars.length === 4 && T._round.length === 4 && A0.past && A0.hit === 0 && !A1.past && A1.hit > 8,
+    `${at.map(q => `${q.d.toFixed(0)} m/${q.lat.toFixed(1)} m`).join(', ')}; without: hit ${A0.hit.toFixed(1)}, through ${A0.past}; with: hit ${A1.hit.toFixed(1)} m/s, through ${A1.past}`);
+}
 // 6. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md)
 const race = (rain) => {
   const orig = Math.random; Math.random = seeded(3);

@@ -204,10 +204,12 @@
       const top = g + Math.min(7, Math.max(4.6, hyS(T.nearestIdx(mx, mz) * T.ds) + 0.9 - g)), CO = [0.72, 0.7, 0.66], CD = [0.6, 0.58, 0.55], DK = [0.04, 0.04, 0.045];
       const P = (u, y, b) => [mx + px * u + dx * b, y, mz + pz * u + dz * b], g0 = scen.get(mx, mz);
       const face = (u0, u1, y0, y1, b, col, out) => g0.quadO(P(u0, y0, b), P(u1, y0, b), P(u1, y1, b), P(u0, y1, b), col, P((u0 + u1) / 2, (y0 + y1) / 2, b - out));
-      for (const [u0, u1] of [[-4.6, -2.6], [2.6, 4.6]]) { face(u0, u1, g - 0.3, top, 0, CO, 1); face(u0, u1, g - 0.3, top, -0.6, CD, -1); }
-      face(-2.6, 2.6, g + 3.7, top, 0, CO, 1); face(-2.6, 2.6, g + 3.7, top, -0.6, CD, -1);
-      g0.quadO(P(-4.6, top, 0), P(4.6, top, 0), P(4.6, top, -0.6), P(-4.6, top, -0.6), [0.78, 0.76, 0.72], P(0, top - 1, -0.3));   // the cap
-      face(-2.6, 2.6, g - 0.3, g + 3.7, -3, DK, 1); face(-2.6, 2.6, g - 0.3, g + 3.7, -3, DK, -1);   // the dark inside, a few metres in (seen from both ends)
+      for (const [u0, u1] of [[-4.6, -2.6], [2.6, 4.6]]) face(u0, u1, g - 0.3, top, 0, CO, 1);
+      face(-2.6, 2.6, g + 3.7, top, 0, CO, 1);
+      g0.quadO(P(-4.6, top, 0), P(4.6, top, 0), P(4.6, top, -3), P(-4.6, top, -3), [0.78, 0.76, 0.72], P(0, top - 1, -1.5));   // the roof
+      face(-2.6, 2.6, g - 0.3, g + 3.7, -2.7, DK, 1);   // the dark inside, a few metres in
+      face(-4.6, 4.6, Math.min(g, nrGround(mx - dx * 3, mz - dz * 3)) - 0.3, top, -3, CD, -1);   // closed towards the track: the back and both sides of the concrete, down to the ground
+      for (const u of [-4.6, 4.6]) { const lo = (b) => { const q = P(u, 0, b); return Math.min(g, nrGround(q[0], q[2])) - 0.3; }; g0.quadO(P(u, lo(0), 0), P(u, lo(-3), -3), P(u, top, -3), P(u, top, 0), CD, P(0, g + 2, -1.5)); }
       for (const u of [-2.6, 2.6]) g0.quadO(P(u, g - 0.3, 0), P(u, g - 0.3, -3), P(u, g + 3.7, -3), P(u, g + 3.7, 0), CD, P(u * 1.5, g + 2, -1.5));   // the reveals
       g0.quadO(P(-2.6, g + 3.7, 0), P(2.6, g + 3.7, 0), P(2.6, g + 3.7, -3), P(-2.6, g + 3.7, -3), DK, P(0, g + 5, -1.5));   // the soffit
       for (const sg of [-1, 1]) {   // the wing walls, sloping down from the top to the ground over ~7 m, splayed out
@@ -255,22 +257,24 @@
   // Here the same asphalt on a 1 m grid as far as the wall, its edges fading into the grass over 1.3 m along the whole of the loops, and a
   // closed gate of grey tubes in the wall where they meet it (AG_VRATA). Only to be seen: the strip before the wall stays grass (one draw call)
   function agStik(K) {
-    const { root, nrGround, nrNear, scen, atSf, T, hyS } = K, pos = [], col = [], uv = [], idx = [], src = root.children.find((m) => m.material && m.material.polygonOffsetFactor === -1 && m.material.polygonOffsetUnits === -2 && m.material.map);
+    const { root, nrGround, nrNear, scen, atSf, T, hyS } = K, NR = API.NR, pos = [], col = [], uv = [], idx = [], src = root.children.find((m) => m.material && m.material.polygonOffsetFactor === -1 && m.material.polygonOffsetUnits === -2 && m.material.map);
     for (const [ov, p] of K.def.pads || []) {
       const hw = ov ? 7 : 5, k = ov ? 1 : 0.74, pts = []; let v = 0;
       for (let j = 0; j + 3 < p.length; j += 2) { const dx = p[j + 2] - p[j], dz = p[j + 3] - p[j + 1], n = Math.max(1, Math.ceil(Math.hypot(dx, dz))); for (let q = j ? 1 : 0; q <= n; q++) pts.push([p[j] + dx * q / n, p[j + 1] + dz * q / n]); }
       const O = [-hw - 1.3]; for (let o = -hw; o <= hw + 0.01; o += 1) O.push(o); O.push(hw + 1.3);
+      // (on the pits' levelled ground the shared ribbon is left out: there the whole width too, 6 m past it at both ends)
+      const level = (j, nx, nz) => { for (let d = -6; d <= 6; d += 3) { const p = pts[Math.max(0, Math.min(pts.length - 1, j + d))]; for (const o of [-hw, 0, hw]) if (NR.pad(p[0] + nx * o, p[1] + nz * o, 0) !== 0) return true; } return false; };
       let pr = null;
       pts.forEach(([x, z], j) => {
         const a = pts[Math.max(0, j - 1)], b = pts[Math.min(pts.length - 1, j + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L;
         if (j) v += Math.hypot(x - pts[j - 1][0], z - pts[j - 1][1]) / 8;
-        const c = nrNear(x, z), near = c.i >= 0 && c.dd < hw + 4;
+        const c = nrNear(x, z), near = c.i >= 0 && c.dd < hw + 4, cel = near || level(j, nx, nz);
         if (!near && j % 3 && pr && !pr.near) return;
         const free = (o) => { const n = nrNear(x + nx * o, z + nz * o); return n.i < 0 || n.dd >= 0.1; }, ok = near ? O.filter(free) : O; if (!ok.length) { pr = null; return; }
         const cut = (o) => { if (!near || free(o)) return o; let a = o, b = ok.reduce((m, v) => Math.abs(v - o) < Math.abs(m - o) ? v : m); for (let h = 0; h < 7; h++) { const m = (a + b) / 2; if (free(m)) b = m; else a = m; } return b; };   // (the edge follows the wall)
         const end = Math.min(1, j / 3, (pts.length - 1 - j) / 3), row = { near, at: O.map((o0, q) => {   // (the loose ends fade too)
           const o = cut(o0), px = x + nx * o, pz = z + nz * o, e = q === 0 || q === O.length - 1, n = nrNear(px, pz);
-          if (!near && q > 2 && q < O.length - 3) return -1;
+          if (!cel && q > 2 && q < O.length - 3) return -1;
           if (n.i >= 0 && n.dd < 0.05) return -1;
           const w = 0.93 + 0.07 * Math.min(1, Math.abs(o) / hw), kk = k * w;
           pos.push(px, nrGround(px, pz) + (e ? 0.05 : 0.1), pz); col.push(kk, kk, kk * 1.02, e && o === o0 ? 0 : end); uv.push((o + hw) / 8, v); return pos.length / 3 - 1; }) };
@@ -366,8 +370,8 @@
     return c.map((v, k) => lerp(v, [0.76, 0.8, 0.86][k], f));
   }
   World.keep('NR', 'aguascalientes');   // (its grids kept between its builds, as the other worlds on the shared builder)
-  World.ext.aguascalientes = (scene, tex, opts) => {   // the shared builder (js/world-rbring.js), and the horizon on top
-    const out = World.ext.rbring(scene, tex, opts), F = API.T && API.T.def && API.T.def.far;
+  World.ext.aguascalientes = (scene, tex, opts) => API.extThen(World.ext.rbring(scene, tex, opts), (out) => {   // the shared builder (js/world-rbring.js, a generator), and the horizon on top
+    const F = API.T && API.T.def && API.T.def.far;
     if (F && API.rsFar && out && out.root) out.dyn.far = API.rsFar(out.root, F, 'summer', 6, agFarCol);
     if (out) out.air = null;   // (no jets' intro over the grid on so short an oval: the camera's own flights before the start; the helicopter's pass stays, dyn.air)
     // winter without snow (render.js's snowy(): out.noSnow, as js/world-chapman.js): the plain's winter is its dry season, sunny with frosty
@@ -375,5 +379,5 @@
     // the airport: one day with snow that year), so a winter's race here has the dry plain, and what falls is rain
     if (out) out.noSnow = true;
     return out;
-  };
+  });
 })();

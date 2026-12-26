@@ -22,7 +22,8 @@
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api, BT = API.chaseBt, { vary, rng } = API;
   if (!BT || !BT.soil || !BT.softScen || !BT.tuft || !BT.mix3 || !BT.chain || !rng || !vary) return;
-  const { soil: soil7, tuft, softScen, mix3, chain } = BT;
+  const { soil: soil7, tuft: tuft0, softScen, mix3, chain } = BT;
+  let tuft = tuft0;   // (Tuzla's »zaplate 1« draws none: see the chain at the end)
   const TAU = Math.PI * 2;
   /* (as the sixth group's soil, with k corners: Lusail's patches with five, its busiest place being near CLAUDE.md's vertex budget) */
   const soilK = (k) => (scen, gH, gx, gz, rr, col, R, lift) => {
@@ -72,7 +73,7 @@
     const pit = (i, sd) => !!pd && sd === PSD && pitI(i);
     const badP = (x, z) => { if (excluded(x, z)) return true; if (!PSD) return false; const q = nrNear(x, z); return q.i >= 0 && Math.sign(q.lat) === PSD && pitI(q.i); };
     const prof = (i, sd) => { const bar = sd > 0 ? T.br[i] : T.bl[i], y = T.hy[i], bk = (o) => bankY(i, sd * o), lift = (o, h) => [o, Math.max(h, nrGround(T.px[i] + T.nx[i] * sd * o, T.pz[i] + T.nz[i] * sd * o) + 0.06 - y - bk(o))];
-      return [[w, 0.0], [w + 1.2, -0.04], lift(Math.max(w + 1.8, bar - 0.4), -0.1), lift(bar + 0.8, -0.16), lift(bar + 3.2, -0.4)]; };
+      return [[w, 0.0], [w + 1.2, -0.04], lift(Math.max(w + 1.8, bar - 0.4), -0.1), lift(bar + 0.8, -0.16), lift(bar + 3.2, T.robDno == null ? -0.4 : T.robDno)]; };
     const hAt = (i, sd, o) => { const Q = prof(i, sd); let k = 0; while (k < Q.length - 2 && Q[k + 1][0] < o) k++; const a = Q[k], b = Q[k + 1];
       return T.hy[i] + bankY(i, sd * o) + a[1] + (b[1] - a[1]) * clamp((o - a[0]) / Math.max(1e-3, b[0] - a[0]), 0, 1); };
     const at = (i, sd, o, a) => [T.px[i] + T.nx[i] * sd * o + T.tx[i] * a, T.pz[i] + T.nz[i] * sd * o + T.tz[i] * a];
@@ -142,7 +143,7 @@
     const [st, badP] = v, { nrGround, nrLC, nrNear } = API, skipLC = (c) => c === 3;
     const lawn = (dE) => 1 - clamp((dE - 14) / 10, 0, 1);   // (the watered lawn by the track: green to ~14 m past the road's edge, straw from ~24 m, as the look's colMod)
     // past the fences to ~24 m: the lawn's greener and yellowed patches, at its end the straw coming in; a few tufts where it is dry
-    const breg = outer(ctx.root, ctx.matV, nrGround, nrNear, nrLC, badP, 45202, { step: 4.0, n: 2, share: 0.72, from: 3.2, to: 24, pw: 1.15, drop: 2.5, maxSl: 1.1, skipLC,
+    const breg = outer(ctx.root, ctx.matV, nrGround, nrNear, nrLC, badP, 45202, { step: 4.8, n: 2, share: 0.72, from: 3.2, to: 24, pw: 1.15, drop: 2.5, maxSl: 1.1, skipLC,
       put: (soft, gT, x, y, z, o, R, c, dE) => { const u = R(), l = lawn(dE);
         if (R() < l) { const Pp = u < 0.42 ? P2(R, TZ.grassD, 0.9, 1.3) : u < 0.78 ? P2(R, TZ.grass, 0.9, 1.3) : P2(R, TZ.dry, 0.8, 1.0);
           soil(soft, gT, x, z, Pp.r, Pp.col, R, 0.05); return 'trata'; }
@@ -155,10 +156,19 @@
         const u = R(), k = 1 + 0.5 * Math.min(1, (o - 16) / 39);
         const Pp = c === 2 ? P2(R, TZ.maq, 1.4 * k, 1.2 * k) : u < 0.35 ? P2(R, TZ.pale, 1.6 * k, 1.6 * k) : u < 0.7 ? P2(R, TZ.brown, 1.6 * k, 1.6 * k) : u < 0.88 ? P2(R, TZ.gold, 1.6 * k, 1.6 * k) : P2(R, TZ.earth, 1.2 * k, 1.0 * k);
         soil(soft, gT, x, z, Pp.r, Pp.col, R, 0.06); return 'pas'; } }, {});
+    if (tuft !== tuft0) { st.sopi = 0; delete breg.bregSopi; }   // (»zaplate 1«: none drawn)
     if (ctx.out) { ctx.out.robBt45 = st; ctx.out.bregBt45 = breg; ctx.out.pasBt45 = pas; }
   };
 
   const L = API.rbLook || {};
-  if (L.lusail) chain(L.lusail, (ctx) => { try { soil = soilK(5); lusail(ctx); } catch (e) { console.error('chase-bt45 (lusail):', e); } });
-  if (L.tuzla) chain(L.tuzla, (ctx) => { try { soil = soil7; tuzla(ctx); } catch (e) { console.error('chase-bt45 (tuzla):', e); } });
+  if (L.lusail) chain(L.lusail, (ctx) => { try {   // (its patches with a soft edge, no pentagons on the plain; the same corners and random draws)
+    const F = BT.fadeSoil && ctx.root ? BT.fadeSoil(ctx.root, 512) : null; soil = F ? (scen, gH, gx, gz, rr, col, R, lift) => F.add(gH, gx, gz, rr, col, R, lift, 5) : soilK(5);
+    lusail(ctx); if (F) F.done(); } catch (e) { console.error('chase-bt45 (lusail):', e); } });
+  /* Tuzla's look says zaplate: 1 (the user's choice on #1627: »zaplate 1 (manjše, brez kupčkov)«): its patches seven tenths the size and
+     with the sixth group's soft edge (fadeSoil: the same random draws as soil), its tufts not drawn (their one draw still taken), so
+     every place stays where it was. Lusail and a Tuzla without the flag: as before */
+  if (L.tuzla) chain(L.tuzla, (ctx) => { const tla = L.tuzla.zaplate === 1 && BT.fadeSoil && ctx.root ? BT.fadeSoil(ctx.root) : null;
+    try { soil = tla ? (scen, gH, gx, gz, rr, col, R, lift) => { if (L.tuzla.tlak && L.tuzla.tlak(gx, gz)) for (let q = 0; q < 8; q++) R(); else tla.add(gH, gx, gz, rr * 0.7, col, R, lift); } : soilK(5);   // (none on the paving before a stand: its eight draws still taken)
+      if (tla) tuft = (g, x, y, z, w, h, col, R) => { R(); };
+      tuzla(ctx); if (tla) tla.done(); } catch (e) { console.error('chase-bt45 (tuzla):', e); } finally { tuft = tuft0; } });
 })();

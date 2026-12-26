@@ -39,7 +39,9 @@ const LAYOUT = ([drive, taps]) => {
 
 for (const [w, h] of SIZES) {
   const tag = `${w}x${h}`;
-  const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', {}, { width: w, height: h }, { menu: true, touch: true, context: { isMobile: true } });
+  // (an open road, named: its flying start hands the car over at speed. A circuit has
+  // the race weekend's calendar first (menu-2 5a) and a standing start, on which the wheels spin at full throttle for seconds)
+  const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { track: 'ghoufi' }, { width: w, height: h }, { menu: true, touch: true, context: { isMobile: true } });
   const cdp = await ctx.newCDPSession(page);
   const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], i) => ({ x, y, id: i + 1, radiusX: 8, radiusY: 8, force: 1 })) });
   const mid = (b) => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
@@ -53,6 +55,10 @@ for (const [w, h] of SIZES) {
     const sel = `[data-act="${act}"] >> visible=true`;
     try {
       await page.waitForSelector(sel, { timeout: 30000 });
+      // (the screen slides into place: measured once its entrance is over, not on the way)
+      await page.locator(sel).first().evaluate(async (el) => {
+        for (let n = el; n; n = n.parentElement) await Promise.all(n.getAnimations().filter(a => isFinite(a.effect.getComputedTiming().endTime)).map(a => a.finished.catch(() => {})));
+      });
       const b = await page.locator(sel).first().boundingBox();
       if (!b || b.x < 0 || b.y < 0 || b.x + b.width > w + 1 || b.y + b.height > h + 1) { menuOk = false; menuWhy.push(act + ' off the screen ' + JSON.stringify(b)); }
       await page.tap(sel, { timeout: 30000 }); await page.waitForTimeout(400);

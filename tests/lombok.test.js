@@ -116,6 +116,11 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     for (let q = 0; q < m && !cul; q++) { const qq = near(S[k + 2 + q * 2], S[k + 3 + q * 2]); if (Math.abs(qq.lat) < (qq.lat > 0 ? T.br[qq.i] : T.bl[qq.i])) st.inb++; } k += 2 + m * 2; }
   check('scenery: 10 or more streams (OSM waterway=stream), each of 2 points or more, 5 or more of them in culverts under the roads, no open stream inside the barriers; 1 or more bridges (bridge=yes), each of 2 points or more',
     st.nr >= 10 && !st.short && st.cul >= 5 && !st.inb && bg.nr >= 1 && !bg.short, `${st.nr} streams, ${st.cul} in culverts, ${st.inb} open points inside the barriers, ${bg.nr} bridges`);
+  const open = []; for (let k = 0; k < S.length; k += 2 + S[k] * 2) if (!S[k + 1]) for (let q = 0; q + 1 < S[k]; q++) open.push([0, 1, 2, 3].map(j => S[k + 2 + q * 2 + j]));   // (the open streams' pieces)
+  const Z = def.zivali, eg = (Z.prizori || []).map(e => { const i = T.idx((T.startS || 0) + e.m), o = e.side * ((e.side > 0 ? T.br[i] : T.bl[i]) + e.b), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;
+    return Math.min(...open.map(([ax, az, bx, bz]) => { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - ax - dx * t, z - az - dz * t); })); });
+  check('animals: none by the track but the egrets: one flock or more, each within 3 m of an open stream, 3-20 m past the barrier',
+    !Z.a.length && eg.length >= 1 && Z.prizori.every(e => e.kind === 'egret' && !e.with && e.n >= 3 && e.b >= 3 && e.b <= 20) && eg.every(d => d <= 3), eg.map((d, j) => `${Z.prizori[j].n} at ${Z.prizori[j].m} m, ${d.toFixed(1)} m from the stream`).join('; '));
   const words = JSON.stringify([def.name, def.desc, def.en, def.names, def.stands.map(s => s[7])]);
   check('names: only places and plain descriptions (no name of the circuit, its area, its races or sponsors)', !/mandalika|pertamina|formula|grand prix|\bgp\b|motogp|superbike|sirkuit/i.test(words));
 }

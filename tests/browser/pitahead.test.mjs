@@ -1,7 +1,7 @@
 // The car ahead in for its stop on the team radio (104; Bathurst, Avstralija, a long race: 4 laps, the rivals' strategies; the player on
 // autopilot): when the car right ahead of the player (here within 5 s, the rivals the hardest; the engineer tells it within 6 s) will stop at its next way in (its
 // plan: Core Race.pitNext; here it is asked in, as its strategy would), the engineer says so once, while it is still short of its way in:
-// "Avto pred tabo (K. Weber) gre v tem krogu v bokse." (English: "Car ahead (K. Weber) boxing this lap."; his voice: "Car ahead boxing
+// "Avto pred tabo (Vrtinec) gre v tem krogu v bokse." (English: "Car ahead (Vrtinec) boxing this lap."; his voice: "Car ahead boxing
 // this lap."), with the overcut's hint when staying out a lap would gain the place (Core Race.pitDuel); that car then stops at that way
 // in. The engineer's voice asked for each such line (Comm: radioAhead, radioAheadOver). With the team radio off (Nastavitve · Radio
 // ekipe): nothing.
@@ -43,7 +43,7 @@ try {
       }
       return { A: A && A.name, q0, said, lapIn, n: nA, nAll: (g.teamRadio.log || []).filter(x => /^Avto pred tabo/.test(x)).length, keys: kA ? kA.k : [], kAll: kA ? kA.all : 0, mk: !!R.mk, me, end: { t: Math.round(R.time), lap: P.lap, pos: P.pos } };
     });
-    const en = await page.evaluate(() => { Lang.set('en'); const tr = Lang.tr, a = tr('Avto pred tabo ({0}) gre v tem krogu v bokse.', 'K. Weber'), b = tr('Ostani zunaj še en krog: overcut bi ti moral prinesti mesto.'), c = tr('Avto pred tabo ({0}) gre v naslednjem krogu v bokse. Pridi v bokse v tem krogu za undercut.', 'K. Weber'); Lang.set('sl'); return [a, b, c]; });
+    const en = await page.evaluate(() => { Lang.set('en'); const tr = Lang.tr, a = tr('Avto pred tabo ({0}) gre v tem krogu v bokse.', 'Vrtinec'), b = tr('Ostani zunaj še en krog: overcut bi ti moral prinesti mesto.'), c = tr('Avto pred tabo ({0}) gre v naslednjem krogu v bokse. Pridi v bokse v tem krogu za undercut.', 'Vrtinec'); Lang.set('sl'); return [a, b, c]; });
     await ctx.close();
     return Object.assign(out, { en, errors });
   };
@@ -51,7 +51,7 @@ try {
   T.check('the car right ahead asked in on its lap: the engineer says so once, while it is still short of its way in', !!on.A && !!on.said && on.said.ahead && on.n === 1 && on.said.to >= 150,
     JSON.stringify({ A: on.A, q0: on.q0, said: on.said, n: on.n, me: on.me, end: on.end }));
   T.check('... and that car stops on that lap', on.lapIn != null && Math.abs(on.lapIn) < 120, JSON.stringify({ q0: on.q0, lapIn: on.lapIn }));
-  T.check('in English: "Car ahead boxing this lap." (and the hints)', on.en[0] === 'Car ahead (K. Weber) boxing this lap.' && /overcut/.test(on.en[1]) && /undercut/.test(on.en[2]), on.en.join(' | '));
+  T.check('in English: "Car ahead boxing this lap." (and the hints)', on.en[0] === 'Car ahead (Vrtinec) boxing this lap.' && /overcut/.test(on.en[1]) && /undercut/.test(on.en[2]), on.en.join(' | '));
   T.check('the engineer\'s voice asked for the line (Comm.teamRadio radioAhead or radioAheadOver)', on.keys.length >= 1 && on.keys.every(k => /^radioAhead(Over)?$/.test(k)), on.keys.join(','));
   const off = await run(0);
   T.check('the team radio off: nothing said', !!off.A && !off.said && off.nAll === 0 && !off.keys.length, JSON.stringify({ A: off.A, n: off.n, me: off.me, end: off.end }));

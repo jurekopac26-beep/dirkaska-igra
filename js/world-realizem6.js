@@ -111,21 +111,24 @@
   }
 
   /* ---------------- Tuzla (OSM under ODbL, its ways by number; the ground the track's own: Copernicus WorldDEM-30) ----------------
-     the pit building's two towers (building:part, height=37: w1505790332 at its west end, w1505790333 at its east end), the four bleachers
-     round the circuit (leisure=bleachers: w1505764620, w1118611038, w1505764624, w1505764627; OSM gives them no height nor rows), the three
+     the pit building's two towers (building:part, height=37: w1505790332 at its west end, w1505790333 at its east end), the eight bleachers
+     round the circuit (leisure=bleachers: w1505764620, w1118611038, w1505764624, w1505764627; since 22. 12. 2026 w1505790330 and
+     w1505790331 outside Turn 1, w1505764625 by the one at Turn 9, w1505764617 by the drift course; OSM gives them no height nor rows), the three
      concrete helipads 0.9 km on, by the circuit's outside (aeroway=helipad, surface=concrete: w1545229367, w1545229368, w1545229369).
      The outlines as x, z (m: east, south of the start line's middle); a bleacher's from its edge to the track */
   const TZ6 = {
     tower: [[-258.6, -10.0, -226.5, -15.1, -221.5, 15.9, -253.7, 21.0], [85.8, -43.3, 116.2, -49.5, 109.6, -81.8, 80.8, -75.4, 79.2, -75.1]],
     stand: [[-548.3, 17.6, -482.4, 140.4, -503.6, 153.2, -570.7, 27.6], [809.4, -418.6, 883.5, -450.8, 892.0, -431.4, 817.9, -399.3],
-      [147.5, -955.8, 211.8, -876.4, 194.5, -862.6, 130.2, -941.9], [957.2, -1205.0, 875.8, -1264.6, 888.7, -1282.1, 970.1, -1222.5]],
+      [147.5, -955.8, 211.8, -876.4, 194.5, -862.6, 130.2, -941.9], [957.2, -1205.0, 875.8, -1264.6, 888.7, -1282.1, 970.1, -1222.5],
+      [277.3, -134.6, 313.7, -85.1, 330.1, -98.6, 294.9, -147.6], [314.7, -83.3, 322.8, -44.7, 343.3, -49.4, 335.0, -88.8],
+      [242.9, -1077.4, 168.8, -1049.1, 160.3, -1068.9, 234.4, -1097.5], [842.1, -806.3, 887.9, -767.6, 874.1, -751.4, 828.3, -790.1]],
     heli: [[638.0, -244.6, 649.6, -251.1, 652.9, -263.0, 645.6, -274.0, 633.9, -277.2, 623.0, -271.0, 619.8, -259.1, 626.0, -248.3],
       [675.0, -266.0, 686.5, -272.1, 689.6, -283.8, 683.3, -295.3, 670.1, -298.2, 660.7, -292.8, 656.8, -280.7, 663.3, -268.7],
       [653.5, -303.2, 664.8, -309.1, 668.1, -320.9, 661.5, -332.4, 649.0, -335.5, 638.1, -329.4, 635.9, -316.3, 642.4, -305.4]]
   };
   chain('tuzla', (K) => {
     for (const f of TZ6.tower) { tower(K, f, 37); keepOff(K, pts(f), 6); }
-    for (const f of TZ6.stand) { bleacher(K, f); keepOff(K, pts(f), 7); }
+    for (const f of TZ6.stand) { bleacher(K, f); keepOff(K, pts(f), 7); (K.out.paveOff || (K.out.paveOff = [])).push(pts(f)); }   // (paveOff: the paving round the builder's stands ends at them, js/world-ljudje.js: w1505764625 by MARMARA)
     for (const f of TZ6.heli) { pad(K, f); keepOff(K, pts(f), 5); }
   });
 

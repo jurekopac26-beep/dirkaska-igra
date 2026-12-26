@@ -7,7 +7,7 @@
    gives; the tyres none, their tab says it), 1 if it stands in the garage (the regal). An option's number in the list (docs/deli.md:
    1 .. 16) is its tab × 4 + its place + 1. Read by js/garage.js.
    The prices of the game's four upgrade levels too (B488, the user's choice 23. 12. 2026: the garage's prices everywhere; B665, 24. 12.:
-   the parts of the four upgrades dearer on a dear car, carK; B718, 24. 12.: the looks too, by the same carK; a level bought in the game fits parts worth no more than was paid,
+   the parts of the four upgrades dearer on a dear car, carK; B718, 24. 12.: the looks too, by the same carK; B859, 25. 12.: the small parts too; a level bought in the game fits parts worth no more than was paid,
    levelSet): price, levelPrice, upgPrice below, read by js/garage.js and by the game's upgrade screen (js/game.js).
    ========================================================================= */
 (function () {
@@ -24,6 +24,8 @@
     hauba: [['Hauba', 'Bonnet'], ''], vrata: [['Vrata', 'Doors'], ''], prtljaznik: [['Pokrov prtljažnika', 'Boot lid'], ''], ogledala: [['Ogledala', 'Mirrors'], ''],
     // (the windows: a tap on a door's window, A2 #382 15. 12.; looks only)
     zatemnitev: [['Šipe', 'Windows'], ''],
+    // (the roof's two, tapped on the car's roof: the scoop on its front, the sunroof behind it; looks only. K154, 24. 12.)
+    streha: [['Strešno okno', 'Sunroof'], ''], stresna_zajemalka: [['Strešna zajemalka', 'Roof scoop'], ''],
     // (the rest of a car's mounts, tapped at their place on the car (js/garage3d.js spotsOf), the wheel nuts out of the rims' menu: looks only;
     // the user's wish 24. 12. 2026, »menjaš vse elemente na vseh vozilih«. A car without the mount: no menu (shows, js/garage.js))
     relijske_luci: [['Relijske luči', 'Rally lights'], ''], vlecne_kljuke: [['Vlečne kljuke', 'Tow hooks'], ''], lovilci_blata: [['Lovilci blata', 'Mud flaps'], ''], antena: [['Antena', 'Antenna'], ''],
@@ -33,16 +35,6 @@
   const EL = {}, DATA = typeof DELI_DATA !== 'undefined' ? DELI_DATA : { elementi: [] };
   for (const e of DATA.elementi) { const S = SHOWN[e.id]; if (!S) continue;
     EL[e.id] = { n: S[0], k: S[1], c: e.kategorije.map(k => [[k.ime, k.ime_en], k.moznosti.map(m => { const o = [[m.ime, m.ime_en], m.cena_eur, [m.kaj_nudi || '', m.kaj_nudi_en || ''], pct(m.kaj_nudi)]; if (m.na_regalu) o.push(1); return o; })]) }; }
-  // THE PARTS IN THE AIR (odločitev 24. 12.: the garage's wind tunnel plays when such a part is bought, js/garage.js): ONE list for every
-  // element of the game's list of parts (the ones the garage does not sell yet too, and what is added to it later) and every vehicle.
-  // A row: the element ('*': any of them), the words in an option's Slovenian name and what it gives (none: every option of the element):
-  // the wings and the spoilers, the aero kits (the front spoiler, the sills, the diffuser, the bumpers), the roof scoops, a bonnet with
-  // vents or a scoop, a grille with slats; of any element an option with a spoiler, a diffuser, a deflector, sills, a bumper or less drag
-  const ZRAK = [['krilo'], ['aero'], ['stresna_zajemalka'], ['hauba', /zajemalk|(^|[^a-zčšž])rež/], ['maska', /(^|[^a-zčšž])rež/],
-    ['*', /spojler|difuzor|deflektor|manj upora|\b(prag|pragi|pragovi)\b|odbijač(?![a-zčšž])/]];
-  const AIR = {}; for (const e of DATA.elementi) AIR[e.id] = e.kategorije.map(k => k.moznosti.map(m => { const s = ((m.ime || '') + ' · ' + (m.kaj_nudi || '')).toLowerCase();
-    return ZRAK.some(([id, w]) => (id === '*' || id === e.id) && (!w || w.test(s))); }));
-  const zrak = (el, t, j) => !!(AIR[el] && AIR[el][t] && AIR[el][t][j]);   // (el: the element, t: its tab, j: its place)
   // the service's four (the menu's tiles): [sl, en] name, what it is ([sl, en])
   const SERVICE = [[['Pranje', 'Wash'], ['Pena, voda, vosek', 'Foam, water, wax']], [['Karoserija', 'Bodywork'], ['Praske in udrtine', 'Scratches and dents']],
     [['Motor in olje', 'Engine and oil'], ['Olje, filtri, svečke', 'Oil, filters, spark plugs']], [['Popoln servis', 'Full service'], ['Vse troje, −15 %', 'All three, −15 %']]];
@@ -60,9 +52,10 @@
   const forCar = (p, id) => { const f = carK(id); return f > 1 ? Math.max(p, round(p * f)) : p; };
   // an option's price in the shop (el: the element, t: its tab, j: its place) for the car id; full: without the offer. Every part grows with
   // the car: the parts of the four upgrades (B665) and the looks (rims, lights, decals ...: B718, the user's choice 24. 12. 2026, »Deli samo
-  // za videz: dražji pri dražjih avtih«), by the same carK. FLAT: the four that are neither (no look on the car, no upgrade's level: the
-  // battery's kilograms, the suspension's grip) keep the shop's price on every car, as before
-  const FLAT = { akumulator: 1, vzmeti: 1, amortizerji: 1, stabilizatorji: 1 };
+  // za videz: dražji pri dražjih avtih«) and the four small ones that are neither (the battery, the springs, the dampers, the anti-roll
+  // bars: B859, the user's choice 25. 12. 2026), all by the same carK. FLAT: the elements that keep the shop's price on every
+  // car: none
+  const FLAT = {};
   const full = (el, t, j, id) => { const p = EL[el].c[t][1][j][1]; return FLAT[el] ? p : forCar(p, id); };
   const price = (el, t, j, id) => { const p = full(el, t, j, id); return el === 'gume' && EL[el].c[t][1][j][4] ? round(p * PROMO) : p; };
   // the cheapest parts of the shop that give exactly level n (1 .. 3) of an upgrade (motor, gume, zavore, aero) on the car id: { cost, parts:
@@ -105,5 +98,56 @@
     return { parts: b, out };
   }
   // (globalThis: the page's window; the tests' sandbox that loads index.html's scripts before the core has none)
-  globalThis.GarageShop = { EL, SERVICE, ZRAK, zrak, PROMO, LV, FLAT, round, carK, forCar, full, price, levelPrice, upgPrice, levelSet };
+  globalThis.GarageShop = { EL, SERVICE, PROMO, LV, FLAT, round, carK, forCar, full, price, levelPrice, upgPrice, levelSet };
+})();
+/* The parts a car already has, in the game's upgrade screen (the user's answer d14-cene-ponovno, A, 25. 12. 2026: a part or an upgrade once
+   bought, taken off and put back, is fitted free; the first purchase at the full price). Which parts are the car's: the garage's list of
+   that car (js/garage.js: have), kept in the career (career.garage.cars[id] = { deli, have }), so each car has its own; a save without the
+   list: the parts and levels on the car now. A part given in exchange for a dearer level (levelSet: out) was paid back in that level's
+   price, so it is off the list and not free again. A car here: { parts: { element: [t, j] }, have: { element: [1 .. 16] } } */
+(function () {
+  'use strict';
+  const S = globalThis.GarageShop, EL = S.EL, isO = (o) => !!o && typeof o === 'object' && !Array.isArray(o), num = (v) => v[0] * 4 + v[1] + 1, at = (n) => [n - 1 >> 2, n - 1 & 3];
+  const known = (el, n) => Object.prototype.hasOwnProperty.call(EL, el) && Number.isInteger(n) && n >= 1 && n <= 16 && !!(EL[el].c[n - 1 >> 2] && EL[el].c[n - 1 >> 2][1][n - 1 & 3]);
+  const has = (car, el, v) => !!(car.have[el] && car.have[el].includes(num(v)));
+  const add = (car, parts) => { for (const el in parts) if (!has(car, el, parts[el])) (car.have[el] || (car.have[el] = [])).push(num(parts[el])); };
+  // the parts of the upgrade k on the car
+  const partsOf = (car, k) => { const o = {}; for (const el in car.parts) if (EL[el].k === k) o[el] = car.parts[el]; return o; };
+  const levelOf = (car, k) => { const P = partsOf(car, k); if (k === 'gume') return P.gume ? P.gume[0] : 0; let s = 0; for (const el in P) s += EL[el].c[P[el][0]][1][P[el][1]][3]; return S.LV[k].filter(v => s >= v).length; };
+  // the car's own parts that give exactly level n (1 .. 3) of the upgrade k, the fewest on it changed; null: it has none
+  function ownSet(car, k, n) {
+    const on = partsOf(car, k), same = (el, n) => on[el] ? num(on[el]) === n : !n;
+    if (k === 'gume') { const L = (car.have.gume || []).filter(q => at(q)[0] === n); return L.length ? { gume: at(L.find(q => same('gume', q)) || L[0]) } : null; }
+    let st = new Map([[0, { ch: 0, parts: {} }]]);   // (the numbers' sum, in tenths → the parts that give it)
+    for (const el in EL) { if (EL[el].k !== k) continue; const nx = new Map();
+      for (const [sum, a] of st) for (const q of [0].concat(car.have[el] || [])) { const v = q ? at(q) : null, s = sum + (v ? Math.round(EL[el].c[v[0]][1][v[1]][3] * 10) : 0), ch = a.ch + (same(el, q) ? 0 : 1), w = nx.get(s);
+        if (!w || ch < w.ch) nx.set(s, { ch, parts: v ? Object.assign({}, a.parts, { [el]: v }) : a.parts }); }
+      st = nx; }
+    let best = null; const lo = S.LV[k][n - 1] * 10, hi = n < 3 ? S.LV[k][n] * 10 : Infinity;
+    for (const [s, a] of st) if (s >= lo && s < hi && (!best || a.ch < best.ch)) best = a;
+    return best && best.parts;
+  }
+  const put = (car, k, parts, out) => { for (const el in partsOf(car, k)) delete car.parts[el]; Object.assign(car.parts, parts); add(car, parts);
+    for (const [el, v] of out || []) { car.have[el] = (car.have[el] || []).filter(n => n !== num(v)); if (!car.have[el].length) delete car.have[el]; } };
+  // the car as the garage would open it (js/garage.js fromCareer): g what the career keeps of it (or none), U its four levels
+  function ownCar(g, U, id) {
+    const car = { parts: {}, have: {} }, D = isO(g) && isO(g.deli) ? g.deli : {}, H = isO(g) && isO(g.have) ? g.have : {};
+    for (const el in D) if (known(el, D[el])) car.parts[el] = at(D[el]);
+    for (const el in H) if (Array.isArray(H[el])) for (const n of H[el]) if (known(el, n)) add(car, { [el]: at(n) });
+    add(car, car.parts);
+    for (const k in U) { const lv = levelOf(car, k); if (lv === U[k]) continue;
+      const q = U[k] > 0 ? S.levelSet(k, lv, U[k], id, partsOf(car, k), (el, t, j) => has(car, el, [t, j])) : { parts: {}, out: [] }; put(car, k, q.parts, q.out); }
+    return car;
+  }
+  // level `to` of the upgrade k (over the one on the car): { price, own (the car has it: free), parts, out }. From the highest level the car's
+  // own parts give up to it: what it costs over that one
+  function ownLevel(car, k, to, id) {
+    let from = levelOf(car, k), on = partsOf(car, k);
+    for (let n = to; n > from; n--) { const q = ownSet(car, k, n); if (q) { from = n; on = q; } }
+    if (from === to) return { price: 0, own: true, parts: on, out: [] };
+    return Object.assign({ price: S.upgPrice(k, from, to, id), own: false }, S.levelSet(k, from, to, id, on, (el, t, j) => has(car, el, [t, j])));
+  }
+  // and fitted: what the career keeps of the car (g) changed to it, its other parts and the rest as they were
+  function ownFit(g, car, k, q) { put(car, k, q.parts, q.out); g.deli = {}; for (const el in car.parts) g.deli[el] = num(car.parts[el]); g.have = car.have; }
+  Object.assign(S, { ownCar, ownLevel, ownFit });
 })();

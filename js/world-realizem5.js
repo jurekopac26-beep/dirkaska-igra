@@ -220,7 +220,7 @@
     const gm = out.ground && out.ground.children.length ? out.ground.children[0].material : null; if (!gm) return;
     const v = new THREE.Vector3();
     const tint = (m) => {
-      const g = m.geometry, C = g.attributes.color, P = g.attributes.position; if (!C || !P || C.itemSize !== 3) return;
+      const g = m.geometry, C = g.attributes.color, P = g.attributes.position; if (!C || !P || (C.itemSize !== 3 && !m.material.userData.tla)) return;
       m.updateMatrixWorld(true);
       for (let i = 0; i < C.count; i++) {
         const r = C.getX(i), gg = C.getY(i), b = C.getZ(i); if (r <= 0 || gg <= 0) continue;
@@ -233,7 +233,7 @@
       }
       C.needsUpdate = true;
     };
-    out.root.traverse(o => { if (o.isMesh && !o.isInstancedMesh && o.material === gm) tint(o); });
+    out.root.traverse(o => { if (o.isMesh && !o.isInstancedMesh && (o.material === gm || (o.material.userData && o.material.userData.tla))) tint(o); });
   });
 
   /* ---- Ngorongoro (Tanzania): the road over the crater's rim in the dry season. OSM has nothing more by it than the game already has (the

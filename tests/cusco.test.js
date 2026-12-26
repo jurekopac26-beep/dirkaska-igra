@@ -31,4 +31,35 @@ const G = goreTrack('cusco', [2900, 3050]);
   const bt = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-dolina-bt.js'), 'utf8');
   G.check('the valley under the road: cusco in js/world-dolina-bt.js', /const IDS = \[[^\]]*'cusco'/.test(bt));
 }
+{
+  // only Cusco has the soft-edged patches and the boulders sunk in the slope: the shared files' switches, set in js/world-cusco.js alone
+  const js = path.join(__dirname, '..', 'js'), rd = f => fs.readFileSync(path.join(js, f), 'utf8');
+  const users = re => fs.readdirSync(js).filter(f => /^world.*\.js$/.test(f) && re.test(rd(f))).join();
+  G.check('the shared switches (rocksIn, mehka) are set by js/world-cusco.js only', users(/rocksIn: true/) === 'world-cusco.js' && users(/\.mehka = /) === 'world-cusco.js' && /B\.mehka = null/.test(rd('world-cusco.js')),
+    users(/rocksIn: true/) + ' | ' + users(/\.mehka = /));
+  G.check('no rock reaches onto a path (rockOff): js/world-cusco-obcestje.js only; the paths stop before the terraces (naTerasi)', users(/rockOff,/) === 'world-cusco-obcestje.js' && /RE\.naTerasi\(x, z, hw\)/.test(rd('world-cusco-obcestje.js')) && users(/stats: null, naTerasi/) === 'world-cusco-realizem.js', users(/rockOff,/));
+  G.check('the side roads\' mouths in small triangles (mouthFine): js/world-cusco.js only', users(/mouthFine: true/) === 'world-cusco.js', users(/mouthFine: true/));
+  // the earth paths of 23. 12. 2026 (OSM): each that leaves the road begins on it or by its edge
+  const W = rd('world-cusco-obcestje.js'), far = ['w691120617', 'w691120616', 'w1184905365', 'w1039912211', 'w1185064183', 'w1039906929'].map(id => {
+    const a = new RegExp('\\[3, ([-\\d.]+), ([-\\d.]+),[^\\]]*\\],? *\\]?;? *// ' + id).exec(W); if (!a) return 1e9;
+    let b = 1e9; for (let i = 0; i < G.T.px.length; i++) b = Math.min(b, Math.hypot(G.T.px[i] - a[1], G.T.pz[i] - a[2])); return b; });
+  G.check('the earth paths begin at the road (within 8 m of its middle)', far.every(v => v < 8), far.map(v => v.toFixed(1)).join(', '));
+  // the volleyball courts, from OSM: seven, each about 5.6 x 11.2 m; four have a corner 3.3-4.6 m from the road's middle (the game's
+  // asphalt is 3.8 m to a side), so three are drawn
+  const T = G.T, m = rd('world-cusco-realizem.js').match(/const COURTS = (\[[\s\S]*?\]) *\];/), C = m ? JSON.parse(m[1].replace(/\/\/.*$/gm, '') + ']') : [];
+  const d = C.map(c => Math.min(...[0, 2, 4, 6].map(q => { let b = 1e9; for (let i = 0; i < T.px.length; i++) b = Math.min(b, Math.hypot(T.px[i] - c[q], T.pz[i] - c[q + 1])); return b; })));
+  G.check('courts: seven, 5-6 x 10.5-12 m, three of them clear of the asphalt', C.length === 7 && d.filter(v => v > 4.8).length === 3 && C.every(c => { const a = Math.hypot(c[2] - c[0], c[3] - c[1]), b = Math.hypot(c[4] - c[2], c[5] - c[3]); return a > 5 && a < 6 && b > 10.5 && b < 12; }),
+    d.map(v => v.toFixed(1)).join(', ') + ' m from the middle');
+  // the third phase, 23. 12. 2026 (the user's choices): the shoulder grey as Tianmen's (the tint against the gravel texture's brown), and the tree
+  // row w1039912209 moved out past the barrier line, over the stretch OSM has it on
+  G.check('the shoulder is tinted grey (bluer than red, against the brown texture)', /road: \{[^}]*shoulder: \[0\.86, 1\.02, 1\.26\]/.test(rd('world-cusco.js')));
+  const ro = /const ROWOUT = \[(\d+), (\d+), 1, ([\d.]+)\]/.exec(rd('world-cusco-realizem.js'));
+  G.check('the tree row w1039912209: 2367-2529 m, right, 1-3 m past the barrier line', !!ro && +ro[1] === 2367 && +ro[2] === 2529 && +ro[3] >= 1 && +ro[3] <= 3, ro ? ro.slice(1).join(', ') : 'none');
+  // the answers of 23. 12. 2026: the edge lines white beside the yellow middle line (a switch only Cusco sets), and inside the hairpin at
+  // 2394 m, where under 1 m is left past both arms' barrier lines, one tree of the row instead of none
+  G.check('the edge lines are white, the middle line yellow (edgeC: js/world-cusco.js only)', /road: \{ line: 'yellow', edgeC: 'white'/.test(rd('world-cusco.js')) && users(/edgeC: '/) === 'world-cusco.js', users(/edgeC: '/));
+  { const i0 = T.idx(T.startS + 2367), nb = [1e9, 0]; for (let m = 2367; m <= 2423; m += 8) { const i = T.idx(T.startS + m); for (let j = 0; j < T.px.length; j++) if (Math.abs(j - i) > 12) { const d = Math.hypot(T.px[j] - T.px[i], T.pz[j] - T.pz[i]); if (d < nb[0]) { nb[0] = d; nb[1] = T.br[i] + T.bl[j]; } } }
+    G.check('the hairpin at 2394 m: the arms\' barrier lines all but meet on the inside (why 7 of the row\'s 21 trees are left out)', i0 >= 0 && nb[0] < nb[1] + 2 && /const ROWIN = 0\.7;/.test(rd('world-cusco-realizem.js')), nb.map(v => v.toFixed(1)).join(' m apart, barriers '));
+  }
+}
 G.done();

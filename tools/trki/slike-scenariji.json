@@ -11,7 +11,8 @@
   "nacet (0..1): škoda avta pred trkom, razporejena po vsem avtu; udarci: prejšnji udarci v točko avta { naprej, desno: deleža polovice dolžine in širine od sredine, skoda }. Kar ti udarci odbijejo, v tem trku ni več na avtu.",
   "skoda: nastavitev Škoda (1 Samo videz, privzeto v igri; 2 Vklop: kolesa odpadejo samo tako). avto: igralčev avto (tekmec vozi, kar določa njegov razred: tiger -> TIGER GT, ki ima kolesa med deli).",
   "izrez [x0, y0, x1, y1]: del slike igre, ki ga slika pokaže (deleži; z večjo --velikost je to bližnji pogled iste kamere). pripis: dodatek v podnaslov. casi in cakaj lahko določi tudi scenarij.",
-  "Svež avto v privzeti škodi ob prvem trku ne izgubi skoraj nič (sprednji in zadnji deli držijo do 70 % škode), zato je tekmec v teh scenarijih že načet (nacet 0.85): izgubi 5 delov pri 60, 120 in 200 km/h. Svež (svez100, svez200) pri 20° izgubi do 90 km/h nič, od 100 do 200 km/h samo desno ogledalo."
+  "Svež avto v privzeti škodi ob prvem trku ne izgubi skoraj nič (sprednji in zadnji deli držijo do 70 % škode), zato je tekmec v teh scenarijih že načet (nacet 0.85): izgubi 5 delov pri 60, 120 in 200 km/h. Svež (svez100, svez200) pri 20° izgubi do 90 km/h nič, od 100 do 200 km/h samo desno ogledalo.",
+  "Mejnik M2 (6. 12. 2026): scenarija kolo in kolosam kažeta odpadlo kolo. Korak K paketa P (odpadlo kolo) pride z mejnikom M3; do takrat tečeta po dosedanjem pravilu koles in se za slike zdaj/potem mejnika M2 ne uporabljata."
  ],
  "privzeto": { "proga": "spa", "casi": [0, 0.3, 0.9, 1.8], "cakaj": 3 },
  "scenariji": {

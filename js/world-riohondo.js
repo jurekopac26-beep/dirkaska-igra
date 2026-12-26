@@ -69,20 +69,42 @@
     },
   };
 
-  // the service roads round the circuit (def.sk.svc: OSM's highway=service and =unclassified): plain asphalt 5 m wide on the ground, its two
-  // edges every 4 m (the terrain under them), 8 cm over it and drawn over it; not inside the barriers nor within 4 m past them (the
-  // run-offs are the builder's), the trees and the people off them
-  function rhWays({ root, exclPush, CR }, S, HW, col, map, name, st) {
-    const rb = new RB(true);
+  // the lines of the service roads (def.sk.svc) every 4 m, HW half their width: OSM's, but where the game's run-off (wider than the real
+  // one) reaches them moved out past its barrier, the near edge RH_WAY_OFF m beyond it (the lap's verge ends 3.2 m out), swinging out and
+  // back over 32 m either side: the road whole, as on the map (the user's choice; there it is not quite where OSM has it)
+  const RH_WAY_OFF = 3;
+  function rhWayPts(S, HW) {
+    const T = API.T, W = 8, ways = [];
     for (let k = 0; k < S.length;) {
       const n = S[k], p = []; for (let q = 0; q < n; q++) p.push([S[k + 1 + q * 2], S[k + 2 + q * 2]]); k += 1 + n * 2;
       const pts = []; for (let q = 0; q + 1 < n; q++) { const [ax, az] = p[q], [bx, bz] = p[q + 1], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 4)); for (let t = 0; t < m; t++) pts.push([lerp(ax, bx, t / m), lerp(az, bz, t / m)]); }
       pts.push(p[n - 1]);
+      for (let round = 0; round < 3; round++) {
+        const need = pts.map(([x, z]) => {   // [how far to move it out, the way out]
+          const nn = nrNear(x, z), i = nn.i; if (i < 0) return null;
+          const sd = nn.lat > 0 ? 1 : -1, past = nn.dd > 0 ? nn.dd : Math.abs(nn.lat) - (sd > 0 ? T.br[i] : T.bl[i]), a = RH_WAY_OFF + HW - past;
+          return a > 0.02 ? [a, T.nx[i] * sd, T.nz[i] * sd] : null; });
+        if (!need.some(Boolean)) break;
+        const N = pts.length, at = (q) => Math.max(0, Math.min(N - 1, q)), top = need.map((e, q) => {   // (the most within W points, its way out: then the mean over as many is never less than needed)
+          let b = null; for (let t = -W; t <= W; t++) { const f = need[at(q + t)]; if (f && (!b || f[0] > b[0])) b = f; } return b; });
+        const mv = pts.map((e, q) => { let x = 0, z = 0; for (let t = -W; t <= W; t++) { const f = top[at(q + t)]; if (f) { x += f[0] * f[1]; z += f[0] * f[2]; } } return [x / (2 * W + 1), z / (2 * W + 1)]; });
+        for (let q = 0; q < N; q++) if (mv[q][0] || mv[q][1]) pts[q] = [pts[q][0] + mv[q][0], pts[q][1] + mv[q][1]];
+      }
+      ways.push(pts);
+    }
+    return ways;
+  }
+
+  // the service roads round the circuit (def.sk.svc: OSM's highway=service and =unclassified): plain asphalt 5 m wide on the ground, its two
+  // edges every 4 m (the terrain under them), 8 cm over it and drawn over it, whole (rhWayPts), the trees and the people off them
+  function rhWays({ root, exclPush, CR }, ways, HW, col, map, name, st) {
+    const rb = new RB(true);
+    for (const pts of ways) {
       let prev = -1, along = 0;
       for (let q = 0; q < pts.length; q++) {
         const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
-        const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 4 + HW) { prev = -1; continue; }
+        const nn = nrNear(x, z);
         const nx = -dz / dl, nz = dx / dl, row = [-HW, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
         const r = rb.row(row, [col, col], row.map((e, j) => [j * HW / 2, along / 4]));
         if (prev >= 0) rb.link(prev, r, 0, 1); prev = r;
@@ -125,10 +147,25 @@
     return c.map((v, k) => lerp(v, [1.0, 1.0, 0.97][k], f));
   };
 
+  // where the animals of js/world-zivali.js may not stand: flat asphalt, which its cells (things over 0.5 m high) do not show: on the pits' side
+  // the lane, the apron before the garages and the paddock behind them (js/world-rbring.js: up to 62 m behind the garages' front), and the service roads
+  function rhLifeAvoid(ways) {
+    const T = API.T, D = T.def, sd = Math.sign(D.pit[0]), pb = D.pitBuilding || [-230, 70], q0 = Math.min(D.pit[1], pb[0] - 20), q1 = Math.max(D.pit[2], pb[1] + 60), deep = Math.abs(D.pit[0]) + 12.5 + 62, ax = [], way = [];
+    for (let q = q0; q <= q1; q += 4) { const i = T.idx(T.startS + q); ax.push([T.px[i], T.pz[i], T.nx[i] * sd, T.nz[i] * sd]); }
+    for (const p of ways) for (let q = 0; q + 1 < p.length; q++) way.push([p[q][0], p[q][1], p[q + 1][0], p[q + 1][1]]);
+    return (x, z, r) => {
+      for (const [px, pz, nx, nz] of ax) { const dx = x - px, dz = z - pz, o = dx * nx + dz * nz; if (o > 0 && o < deep + r && Math.abs(dx * nz - dz * nx) < 3 + r) return true; }
+      for (const [xa, za, xb, zb] of way) { const ex = xb - xa, ez = zb - za, t = Math.max(0, Math.min(1, ((x - xa) * ex + (z - za) * ez) / (ex * ex + ez * ez || 1))); if (Math.hypot(x - xa - ex * t, z - za - ez * t) < 2.5 + r) return true; }
+      return false;
+    };
+  }
+
   // LK.extra: the service roads, the lake, the horizon; before the crowds and the trees, which keep clear of them
   function rhExtra(o) {
     const { root, out, tex } = o, sk = API.T.def.sk || {}, st = { road: 0, lake: 0, far: 0 };
-    rhWays(o, sk.svc || [], 2.5, [0.9, 0.9, 0.92], tex.asphalt, 'riohondo service roads', st);
+    const ways = rhWayPts(sk.svc || [], 2.5);
+    out.lifeAvoid = rhLifeAvoid(ways);
+    rhWays(o, ways, 2.5, [0.9, 0.9, 0.92], tex.asphalt, 'riohondo service roads', st);
     rhLake(o, st);
     if (API.T.def.far && API.rsFar) { out.dyn.far = API.rsFar(root, API.T.def.far, 'summer', 6, rhFarCol); st.far = 1; }   // (World.update: no car, back where it was built)
     if (World.ext.riohondoDan) st.dan = World.ext.riohondoDan(o);   // the race day (js/world-riohondo-dan.js)
@@ -149,7 +186,7 @@
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     riohondo: { ban: RH_BAN, at: RH_AT, nums: 14, numC: ['#5b97cf', '#fff', '#fff'], shirts: RH_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.12, 1.04, 0.9], gravel: false, noVid: true,
       pitBox: [-140, 150, -1], mow: 0.4,   // (the pit garages on the left of the main straight; faint mowing stripes; no farms by the circuit)
-      woods: RH_WOODS, extra: rhExtra, lane: true, fl: { ar: AR }, ck: 2, postSh: false, mowStep: 2, wearCell: 512, lineCh: 2,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view; postSh, mowStep: the phone's budget, js/world-rbring.js)
+      woods: RH_WOODS, extra: rhExtra, lane: true, fl: { ar: AR }, ck: 2, tableEnkrat: true, postSh: false, mowStep: 2, wearCell: 512, lineCh: 2, roEnd: 14,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view; postSh, mowStep: the phone's budget; tableEnkrat: one set of braking boards a corner, not a second beside Track.brakeBoards; roEnd: the run-offs' ends slant into the grass over so many metres and close up to the track at a kerb's end, js/world-rbring.js)
       flags: { stand: [{ ar: 0.8, tm: 0.2 }, { ar: 0.7, tm: 0.15, rb: 0.15 }], ga: { ar: 0.8, tm: 0.2 }, camp: { ar: 0.85, tm: 0.15 }, pole: 'ar', podium: 'ar' },
       vid: [], poles: [-200, 160, 1], runoff: ['RÍO HONDO', 'ARGENTINA', 'SANTIAGO'], straight: [-210, 170, 1],
       farm: { wall: [0.93, 0.9, 0.84], roof: [0.55, 0.32, 0.24], end: [0.9, 0.87, 0.8], barn: [0.55, 0.45, 0.35], barnRoof: [0.6, 0.62, 0.64], barnEnd: [0.52, 0.42, 0.32] },
@@ -161,11 +198,11 @@
           const m = P.n3(x * 1.6 + 300, z * 1.6), v = 0.92 + 0.12 * m, k = 0.95 + (P.n5(x * 0.55 + 700, z * 0.55) - 0.5) * 0.14 + (m - 0.5) * 0.1;
           c[0] *= k; c[1] *= k; c[2] *= k * 0.97;
           const gr = nrLCf(x, z, 0), mt = nrLCf(x, z, 1), fd = nrLCf(x, z, 2), se = nrLCf(x, z, 3), far = sstep(6, 22, dd);
-          const lawn = gr * sstep(40, 12, dd) * 0.7;   // (the lawns by the track: kept green within a few metres of the barriers)
+          const lawn = gr * sstep(17, 8, dd) * 0.7;   // (the lawns by the track: green to some 12 m past the barriers, straw beyond, as the user chose)
           if (lawn > 0) { c[0] = lerp(c[0], 1.02 * v, lawn); c[1] = lerp(c[1], 1.05 * v, lawn); c[2] = lerp(c[2], 0.82 * v, lawn); }
-          const dry = gr * far * (1 - lawn) * (0.7 + 0.3 * sstep(0.35, 0.7, P.n3(x * 0.7 + 90, z * 0.7 - 40)));   // (the plain's grass: straw-green, paler and browner in patches)
+          const dry = gr * sstep(8, 17, dd) * (0.88 + 0.12 * sstep(0.35, 0.7, P.n3(x * 0.7 + 90, z * 0.7 - 40)));   // (the plain's grass: straw-green, paler and browner in patches)
           if (dry > 0) { const q = sstep(0.3, 0.75, P.n1(x * 0.9 - 210, z * 0.9 + 75));
-            c[0] = lerp(c[0], lerp(1.34, 1.66, q) * v, dry); c[1] = lerp(c[1], lerp(1.17, 1.26, q) * v, dry); c[2] = lerp(c[2], lerp(0.92, 1.14, q) * v, dry); }
+            c[0] = lerp(c[0], lerp(1.72, 1.96, q) * v, dry); c[1] = lerp(c[1], lerp(1.08, 1.17, q) * v, dry); c[2] = lerp(c[2], lerp(1.42, 1.7, q) * v, dry); }
           const bare = sstep(0.62, 0.8, P.n1(x * 1.2 + 40, z * 1.2 - 510)) * (gr + mt) * far * 0.7;   // (the pale grey-brown earth of the plain bare in patches)
           if (bare > 0) { c[0] = lerp(c[0], 1.72 * v, bare); c[1] = lerp(c[1], 1.36 * v, bare); c[2] = lerp(c[2], 1.3 * v, bare); }
           if (mt > 0) { const t = mt * 0.6 * far; c[0] = lerp(c[0], 1.08 * v, t); c[1] = lerp(c[1], 1.0 * v, t); c[2] = lerp(c[2], 0.78 * v, t); }   // (the monte's floor: dust and fallen leaves under the thorny scrub)

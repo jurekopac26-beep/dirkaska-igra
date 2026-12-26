@@ -169,6 +169,7 @@ ROADS = [(779308403, 0), (779306646, 0), (250003483, 0), (28833924, 0), (2883392
          (275123428, 2), (779304309, 2), (779304308, 2),
          (25014777, 1)] + [(w, 2) for w in range(779303232, 779303243)]   # (the second read: the way and the driveways by the fuel station and the hotel)
 PARKS = [330829776, 381187215]   # the car parks (amenity=parking): ploughed
+BERM = {330829776: (5, 0, 80)}   # a car park's bank of snow: its height (dm), the edge with the opening by its access and the opening's width (dm): ESTIMATES (neither is in OSM)
 PISTES = [143736262, 758397020, 758397024, 758404116, 758404117, 758404119, 758404120, 758404121, 779303231]   # the pistes (piste:type=downhill)
 POWER = [(1479410052, 0), (174888964, 1), (174888985, 1), (174888986, 1)]   # the 110 kV line (3 cables) and the lighter lines by the pass
 CANOPY = [240501145, 240501143]   # the fuel stations' roofs over the pumps (building=roof; layer 1 over the covered driveways)
@@ -187,6 +188,10 @@ def okolica():
                 n = int(t.get('lanes', 2)); fw = int(t.get('lanes:forward', n // 2)); mark.append([len(road), fw, int(t.get('lanes:backward', n - fw))])
             road.append([kind, wd] + flat(r))
     park = [flat(opts(w)[:-1]) for w in PARKS]
+    # (sk.berm: [index in sk.park, the bank's height (dm), the opening's middle x, z (the middle of its edge), its width (dm)])
+    berm = []
+    for w, (h, e, wd) in BERM.items():
+        a, b = opts(w)[e:e + 2]; berm.append([PARKS.index(w), h, round((a[0] + b[0]) / 2, 1), round((a[1] + b[1]) / 2, 1), wd])
     DIF = {'novice': 0, 'easy': 1, 'intermediate': 2, 'advanced': 3, 'expert': 3}
     pist = []
     for w in PISTES:
@@ -214,7 +219,7 @@ def okolica():
     for w in SIDE:
         pts = [p for p in opts(w) if ring_d(*p) > 8.0]
         if len(pts) > 1: side.append(flat(pts))
-    return dict(road=road, mark=mark, park=park, pist=pist, pow=pw, can=can, fuel=fuel, side=side), more
+    return dict(road=road, mark=mark, park=park, berm=berm, pist=pist, pow=pw, can=can, fuel=fuel, side=side), more
 
 def build_track():
     hk = H[::2]; skh = ','.join(str(int(round((v - H0) * 10))) for v in hk)   # every 10 m from the start line, decimetres above it
@@ -241,7 +246,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // Scenery data for the world builder (js/world-envalira.js on js/world-rbring.js): terrain (dem: the same model, 16 m cells, heights above the
   // start line in 1.5 m steps), land cover (lc, 16 m cells: 0 open, 3 built-up and car parks: OSM, ESA WorldCover), and sk: the buildings by
   // the ring ([x, z, length, width, angle (deg), height]: OSM outlines as boxes; bldP: an outline that is no box), and round it the roads (road;
-  // mark: the pass road's lanes), car parks, pistes, power lines, the fuel stations' roofs (can; fuel: a station's roof and kiosk) and side ways.
+  // mark: the pass road's lanes), car parks (berm: a bank's height and opening), pistes, power lines, the fuel stations' roofs (can; fuel: a station's roof and kiosk) and side ways.
   // The names: plain descriptions only (no names of people, firms, events or the circuit).
   // Data: the OSM-derived data in this file under the ODbL 1.0; the heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and
   // © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved; the land cover:

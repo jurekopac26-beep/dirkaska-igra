@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What OpenStreetMap has round the Sepang circuit within 70 m of the centre line that tools/sepang/build.py does not export: the two
+"""What OpenStreetMap has round the Sepang circuit within 70 m of the centre line (the buildings: 100 m) that tools/sepang/build.py does not export: the two
 link roads of the short circuits, the helipads, the fences, the footpaths, and the service roads, buildings and trees mapped since.
 
   (track.json: the game's centre line and data, through tests/lib/core.js: loadCore, new Track(def))
@@ -17,7 +17,7 @@ Data: (c) OpenStreetMap contributors, ODbL 1.0. Names are never read."""
 import sys, os, re, json, glob, math
 import xml.etree.ElementTree as ET
 
-LAT0, LON0, NEAR = 2.76076, 101.73835, 70.0
+LAT0, LON0, NEAR, NEAR_BLD = 2.76076, 101.73835, 70.0, 100.0   # (the buildings farther out: at 70 m the line cut rows of equal ones in two)
 A, F = 6378137.0, 1 / 298.257223563
 E2 = F * (2 - F); _s = math.sin(math.radians(LAT0)); _w = 1 - E2 * _s * _s
 M, KX = A * (1 - E2) / _w ** 1.5, A / math.sqrt(_w) * math.cos(math.radians(LAT0))
@@ -81,7 +81,7 @@ def rect(P):   # the smallest rectangle round an outline: its middle, sides (the
 def main():
     J = json.load(open(sys.argv[1])); C = J['c']; sk = J['sk']; N, W, T = read(sys.argv[2])
     dist = lambda p: min(math.hypot(c[0] - p[0], c[1] - p[1]) for c in C)
-    near = lambda P: any(dist(p) <= NEAR for p in dense(P, 10))
+    near = lambda P, m=NEAR: any(dist(p) <= m for p in dense(P, 10))
     o = {k: [] for k in ('link', 'heli', 'fence', 'path', 'svc', 'bld', 'tr')}; cnt = dict.fromkeys(o, 0)
     def line(key, P): o[key].extend([len(P)] + [round(v, 1) for p in P for v in p]); cnt[key] += 1
     have = [q for P in lines(sk['svc']) for q in dense(P, 2.0)] + [q for r in J['str'] for q in dense(list(zip(r[6][::2], r[6][1::2])), 2.0)]
@@ -94,7 +94,7 @@ def main():
     for r in link: line('link', r)
     lk = [q for r in link for q in dense(r, 2.0)]
     for i, (P, t) in sorted(W.items()):
-        if len(P) < 2 or not near(P): continue
+        if len(P) < 2 or not near(P, NEAR_BLD if 'building' in t else NEAR): continue
         if t.get('aeroway') == 'helipad':
             x, z, l, w, _ = rect(P); o['heli'] += [round(x, 1), round(z, 1), round((l + w) / 4, 1)]; cnt['heli'] += 1
         elif t.get('barrier') == 'fence': line('fence', thin(P))

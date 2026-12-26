@@ -1,4 +1,4 @@
-// The bonnet of STRELA EV (ev) and SAMUM 4x4 (truck) opens with the race's state kept on the car (the review of 24. 12. 2026: with a state from
+// The bonnet of STRELA EV (ev), SAMUM 4x4 (truck) and KAZE RS (kaze) opens with the race's state kept on the car (the review of 24. 12. 2026: with a state from
 // the race, even only dirt, Render.garageState gave the body a copy of its own and the bonnet no longer opened; the race's bonnet panel then
 // stayed over the open bay). For each car, in the garage:
 //  1. clean: the bonnet opens and shuts, the body exactly as before
@@ -22,7 +22,7 @@ try {
     localStorage.setItem('apex-garage', JSON.stringify({ v: 2, g: 1, mode: 'game', car: 'ev', lang: 'sl', sound: false, demo: false, guide: 1, flag: '' })); });
   await page.goto(srv.base + '/garaza.html?car=ev');
   await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 240000 });
-  for (const id of ['ev', 'truck']) {
+  for (const id of ['ev', 'truck', 'kaze']) {
     const r = await page.evaluate((id) => {
       const G = __garage.G, s0 = G.cur.spec, M = Core.MODELS.find(m => m.id === id), L = M.len / 2, W = M.wid / 2, out = {};
       const pos = () => Array.from(G.cur.v.body.geometry.attributes.position.array), raz = (a, b) => { let mx = a.length === b.length ? 0 : 9; for (let i = 0; i < a.length && i < b.length; i++) mx = Math.max(mx, Math.abs(a[i] - b[i])); return mx; };
@@ -61,6 +61,12 @@ try {
     T.check(id + ': repaired with the bonnet up, then shut: exactly the clean body, the bonnet opens again and shuts clean', p.again && p.shut2 && p.own2 && p.cel === 0 && p.open3 && p.cel3 === 0, JSON.stringify({ again: p.again, cel: p.cel, open3: p.open3, cel3: p.cel3 }));
     T.check(id + ': the bonnet lost in the race does not open', r.brez.vis === false && r.brez.ok === false && r.brez.same === 0, JSON.stringify(r.brez));
   }
+  // 6. KAZE RS, the shop's stickers on the bonnet (the overlay on the old body): they turn with it, all as before when it is shut
+  { const q = await page.evaluate(() => { const G = __garage.G, s0 = G.cur.spec, M = Core.MODELS.find(m => m.id === 'kaze'); G.show(Object.assign({}, s0, { M, deli: { nalepke: 6 }, wreck: null, cond: null, skoda: null })); __garage.advance(0.1);
+      const o = G.cur.v.oldDeli.body, P = () => Array.from(o.geometry.attributes.position.array), a = P(), ok = Garage3D.openPart('hood'); __garage.advance(1.2); const b = P(); Garage3D.openPart(null); __garage.advance(1.5); const c = P();
+      let on = 0, up = 0, off = 0; for (let i = 0; i < a.length; i += 3) { if (a[i] > 1.1 && a[i] < 2 && Math.abs(a[i + 2]) < 0.7 && a[i + 1] > 0.6) { on++; if (b[i + 1] > a[i + 1] + 0.02) up++; } else if (a[i] < 0.9 && b[i + 1] !== a[i + 1]) off++; }
+      G.show(s0); __garage.advance(0.1); return { ok, on, up, off, same: a.every((x, i) => x === c[i]) }; });
+    T.check('kaze: the stickers on the bonnet turn with it, the others stay; all as before when it is shut', q.ok && q.on > 0 && q.up === q.on && !q.off && q.same, JSON.stringify(q)); }
   T.check('no errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   await page.close();
 } finally { await browser.close(); srv.close(); }

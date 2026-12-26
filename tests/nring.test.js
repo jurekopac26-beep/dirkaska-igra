@@ -132,5 +132,29 @@ const race = (o) => {
   console.log(`INFO race in the rain: off the road ${w.outs.length} times${w.outs.length ? ': ' + w.outs.join('; ') : ''} (not counted: the wet race's excursions, see #1338)`);
 }
 
+// 7. the three short exits on the right (def.odcepi, from OpenStreetMap: 6.07, 7.81 and 8.06 km): the barrier (its distance as without them) is open
+// only there, on the right; a car driven into each (Core.stubDrive) reaches the rail at its end and comes back onto the road, no wall between
+{
+  const T0 = new C.Track(Object.assign({}, def, { odcepi: null })), S = T.stubs, op = []; let same = !T0.stubs, left = 0;
+  for (let i = 0; i < T.N; i++) { if (T.bl[i] !== T0.bl[i] || T.br[i] !== T0.br[i]) same = false; if (T.gap[0][i]) left++; if (T.gap[1][i]) { const d = dS(i * T.ds), o = op[op.length - 1]; if (o && d - o[1] < 5) o[1] = d; else op.push([d, d]); } }
+  check('exits: the barrier as without them, open on the right only, at the three exits', same && !left && S.length === 3 && op.length === 3 && op.every(([a, b], k) => b - a > 15 && b - a < 50 && Math.abs(b - dS(S[k].s0)) < 15), op.map(o => o.map(Math.round).join('-') + ' m').join(', '));
+  const res = S.map(St => {
+    const o2 = Math.random; Math.random = seeded(77);
+    const r = new C.Race(T, { numAI: 0, playerGrid: 1, tt: true, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1 }), P = r.player; r.start(); P.locked = false;
+    const i = T.idx(St.s0 + 16), d = St.side * 2.5; P.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, T.hd[i] + Math.PI); P.y = P.py = T.hy[i]; P.roadY = P.y; P.vx = Math.cos(P.h) * 5; P.vz = Math.sin(P.h) * 5;   // (they leave the road backwards, 145° to the race's direction)
+    let ph = 'in', t = 0, wall = 0, far = 0, back = false;
+    for (let k = 0; k < 120 * 90 && !back; k++) {
+      if (ph === 'in') { if (C.stubDrive(P, r, St.k, 1)) { ph = 'rail'; t = 0; } }
+      else if (ph === 'rail') { t += DT; P.inSteer = 0; P.inBrk = 0; P.inThr = t < 2.5 ? 1 : 0; P.inHand = t < 2.5 ? 0 : 1; if (t > 3.5) ph = 'out'; }
+      else if (C.stubDrive(P, r, St.k, -1)) C.aiControl(P, r, DT);
+      P.hitWall = 0; r.step(DT); const Q = P.q; if (Q.k === St.k) far = Math.max(far, Q.st);
+      if (P.hitWall > 0.3 && !(Q.k === St.k && Q.st > St.L - 6)) wall++;
+      back = ph === 'out' && Q.k < 0 && Math.abs(Q.d) < T.w;
+    }
+    Math.random = o2; return { ok: back && !wall && far > St.L - 5, txt: `${Math.round(dS(St.s0))} m: ${far.toFixed(0)} of ${St.L.toFixed(0)} m in, ${back ? 'out again' : 'NOT out'}, walls ${wall}` };
+  });
+  check('exits: a car drives into each, to the rail at its end, and out again', res.every(r => r.ok), res.map(r => r.txt).join('; '));
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;

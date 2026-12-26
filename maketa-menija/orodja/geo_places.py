@@ -95,7 +95,7 @@ CFG = {
     'mombasa': dict(kind='real', start='Mombasa', finish='Likoni Channel', country='Kenya', region='Coast', l1='kenyacoast'),
     'ngorongoro': dict(kind='real', start='Windy Gap', finish='Ngorongoro Crater', country='Tanzania', region='Arusha', l1='tanzania'),
     'pembrey': dict(kind='real', start='Pembrey', country='Wales', region='Carmarthenshire', l1='wales'),
-    'portobelo': dict(kind='real', start='Portobelo Bay', finish='Portobelo', country='Panama', region='Colón', l1='panama'),
+    'portobelo': dict(kind='real', start='Portobelo Bay', finish='Cascajal Valley', country='Panama', region='Colón', l1='panama'),
     'portomoniz': dict(kind='real', start='Santa', finish='Porto Moniz', country='Portugal', region='Madeira', l1='madeira'),
     'quezaltepeque': dict(kind='real', start='Quezaltepeque', country='El Salvador', region='La Libertad', l1='salvador'),
     # (croatiadata, kamere serija 3, 9. 12.)

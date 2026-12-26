@@ -268,6 +268,11 @@
   const P2 = [[-919.2, 1002.5], [-959.6, 1096.3], [-971.6, 1097.7], [-931.9, 999.9]];
   const P2O = [[-919.2, 1002.5], [-959.6, 1096.3], [-962.4, 1095.1], [-969, 1098.7], [-971.6, 1097.7], [-940.4, 1024.6], [-942.1, 1023.8], [-931.9, 999.9], [-927.4, 1001.8], [-922, 1001]];
   const HUT = [-928.6, 993.05, 6.7, 4.4, 1.17];
+  // the building at 3150 m (way 71833360, def.bld's first): its size and angle are OSM's, its place is NOT the real one: the game's road is twice as
+  // wide as the real one and the builder leaves it out, so it stands 13.9 m further from the road (the user's choice, 23. 12. 2026), past the
+  // barrier line. OSM has no height: two storeys, the windows, the door and the colours are assumed. The circle keeps the trees off it (as the
+  // builder's own for a building) and holds only while they are planted, so that nothing else's draw moves
+  const STAVBA = [-1144.5, 1323, 15, 11.9, 0.555]; let stExcl = null;
   // two traffic signs (OSM traffic_sign nodes 3105381468, SK:B1 with SK:E12, and 356429786, IP5; no inscriptions). Both nodes lie on the road's middle: the
   // first stands where the way with the limits begins for the traffic coming the other way (1214398630), so on its right, our left, its back to us; the second assumed the same
   const NOVEH = [-797.3, 786.8], BLUE = [-791.2, 826.5];
@@ -321,6 +326,7 @@
         if (s >= S0 + AH) A.VR.pads.push({ x, z, r: hw + 1.5, b: 7, h: G(s - AH) }); }); }
     for (const [x, z] of SURVEY) excl(x, z, 1.5);
     danExcl = excl(...DANCAR);
+    stExcl = excl(STAVBA[0], STAVBA[1], Math.hypot(STAVBA[2], STAVBA[3]) / 2 + 3.2);
     excl(ADIT[0], ADIT[1], 4); excl(HUT[0], HUT[1], 6);
     for (const [x, z, dirs] of VIEWS) { excl(x, z, 6); for (const [dx, dz] of dirs) for (let d = 8; d <= 40; d += 6) excl(x + dx * d, z + dz * d, 3 + d * 0.12); }
   }
@@ -364,24 +370,56 @@
         const tx = Math.cos(T.hd[i]), tz = Math.sin(T.hd[i]), f = tx * (x - T.px[i]) + tz * (z - T.pz[i]), sg = -tz * (far[0] - T.px[i]) + tx * (far[1] - T.pz[i]) < 0 ? -1 : 1, w = T.wAt(i) + EDGE;
         return [T.px[i] + tx * f - tz * sg * w, T.pz[i] + tz * f + tx * sg * w, 1]; };
       // its surface: the ground, on the race road's verge that; across the verge's ditch at the fence line (13…19 m from the axis) level from one to the other
-      const surf = (x, z) => { const q = A.vrNear(x, z), a = Math.abs(q.lat); if (q.i < 0 || a > 19) return gH(x, z); const y = top(x, z); if (a < 13) return y;   // (beyond the verge `top` is not the ground: it keeps to the ditch's level)
+      // (the ground as it is drawn: beyond 190 m from the race road the terrain's tiles are coarse, every other grid vertex, and stand up to 0.9 m off
+      // groundH there; a full tile's edge to a coarse one runs straight between every other vertex. World.gore's tileGeo, the same two triangles a cell)
+      const G = A.VR.G, VT = A.VRT, VC = A.VRC, full = (ti, tj) => ti >= 0 && tj >= 0 && ti < G.ntx && tj < G.ntz && G.on[tj * G.ntx + ti] === 1;
+      const drawnH = (x, z) => { const gx = Math.max(0, Math.min(G.nx - 1.001, (x - G.x0) / VC)), gz = Math.max(0, Math.min(G.nz - 1.001, (z - G.z0) / VC)), ti = Math.floor(gx / VT), tj = Math.floor(gz / VT), st = full(ti, tj) ? 1 : 2;
+        const i = Math.floor(gx / st) * st, j = Math.floor(gz / st) * st, u = (gx - i) / st, v = (gz - j) / st;
+        const H = (a, b) => { if (st === 1) { const da = a - ti * VT, db = b - tj * VT;
+            if (da & 1 && ((db === 0 && !full(ti, tj - 1)) || (db === VT && !full(ti, tj + 1)))) return (A.vrGH(a - 1, b) + A.vrGH(a + 1, b)) / 2;
+            if (db & 1 && ((da === 0 && !full(ti - 1, tj)) || (da === VT && !full(ti + 1, tj)))) return (A.vrGH(a, b - 1) + A.vrGH(a, b + 1)) / 2; }
+          return A.vrGH(a, b); };
+        if (u + v <= 1) { const a = H(i, j); return a + u * (H(i + st, j) - a) + v * (H(i, j + st) - a); }
+        const d = H(i + st, j + st); return d + (1 - u) * (H(i, j + st) - d) + (1 - v) * (H(i + st, j) - d); };
+      const surf = (x, z) => { const q = A.vrNear(x, z), a = Math.abs(q.lat); if (q.i < 0 || a > 19) return drawnH(x, z); const y = top(x, z); if (a < 13) return y;   // (beyond the verge `top` is not the ground: it keeps to the ditch's level)
         const i = q.i, f = (Math.cos(T.hd[i]) * (x - T.px[i]) + Math.sin(T.hd[i]) * (z - T.pz[i])) / T.ds, j = T.idx((i + (f < 0 ? -1 : 1)) * T.ds), k = Math.min(1, Math.abs(f));
         return Math.max(y, T.hy[i] * (1 - k) + T.hy[j] * k - 0.09 - 0.21 * (a - 13) / 6); };
-      let prev = null;
-      for (let k = 0; k < n; k++) { const [x, z] = MAIN[k], [nx, nz] = nrm(k), s = MAINS[k], hw = mainHalf(s), al = fade(s), pts = [], cols = [], uvs = [], on = [];
+      // rows across it every 2 m, 11 points each. The terrain's own mesh has 5 or 10 m cells: where one of its creases crosses a quad it stands above
+      // the quad's two triangles (grass over the asphalt). `over` measures that for every quad (41 points of it); the rows around it are lifted
+      // by as much (the largest within two rows and columns, then evened out over one: never less than
+      // the quad's own), so the asphalt lies on the creases; no lift where it meets the race's asphalt
+      const rows = MAIN.map(([x, z], k) => { const [nx, nz] = nrm(k), s = MAINS[k], hw = mainHalf(s), al = fade(s), pts = [], cols = [], uvs = [], on = [];
         for (let j = 0; j <= NC; j++) { const f = -hw + 2 * hw * j / NC, [px, pz, o] = snap(x + nx * f, z + nz * f), t = 0.97 + 0.06 * hash(Math.round(px * 2), Math.round(pz * 2));
-          pts.push([px, surf(px, pz) + 0.085, pz]); cols.push([col[0] * t, col[1] * t, col[2] * t, al]); uvs.push([f / U, s / U]); on.push(o); }
-        const cur = { pts, cols, uvs, on, al, i: new Map() };
-        if (prev) { const rb = prev.al < 1 || al < 1 ? fading : solid, id = (r) => { if (!r.i.has(rb)) r.i.set(rb, rb.row(r.pts, r.cols, r.uvs)); return r.i.get(rb); }, a = id(prev), b = id(cur);
-          for (let j = 0; j < NC; j++) if (!(prev.on[j] && prev.on[j + 1] && on[j] && on[j + 1])) rb.link(a, b, j, j + 1); }
-        prev = cur; if (k % 3 === 0) ctx.CR.avoid(x, z, hw + 0.3);
-      }
+          pts.push([px, surf(px, pz), pz]); cols.push([col[0] * t, col[1] * t, col[2] * t, al]); uvs.push([f / U, s / U]); on.push(o); }
+        return { pts, cols, uvs, on, al, s, hw, i: new Map() }; });
+      const drawn = (k, j) => !(rows[k - 1].on[j] && rows[k - 1].on[j + 1] && rows[k].on[j] && rows[k].on[j + 1]);
+      const over = (k, j) => { const a = rows[k - 1].pts[j], b = rows[k - 1].pts[j + 1], c = rows[k].pts[j + 1], d = rows[k].pts[j]; let e = 0;
+        for (let v = 0; v <= 8; v++) for (let u = 0; u <= 4; u++) { if ((v === 0 || v === 8) && (u === 0 || u === 4)) continue;
+          const p = u / 4, q = v / 8, lo = p + q <= 1, o = lo ? a : c, e1 = lo ? b : d, e2 = lo ? d : b, f1 = lo ? p : 1 - p, f2 = lo ? q : 1 - q;
+          const at = (m) => o[m] + f1 * (e1[m] - o[m]) + f2 * (e2[m] - o[m]); e = Math.max(e, surf(at(0), at(2)) - at(1)); }
+        return e; };
+      const need = rows.map(() => new Float64Array(NC + 1));
+      for (let k = 1; k < n; k++) for (let j = 0; j < NC; j++) if (drawn(k, j)) { const e = over(k, j); if (e > 0) for (const [r, c] of [[k - 1, j], [k - 1, j + 1], [k, j], [k, j + 1]]) need[r][c] = Math.max(need[r][c], e); }
+      const box = (F, R, max) => F.map((_, k) => Float64Array.from({ length: NC + 1 }, (_, j) => { let v = 0, m = 0;
+        for (let a = Math.max(0, k - R); a <= Math.min(n - 1, k + R); a++) for (let b = Math.max(0, j - R); b <= Math.min(NC, j + R); b++) { v = max ? Math.max(v, F[a][b]) : v + F[a][b]; m++; }
+        return max ? v : v / m; }));
+      const lift = box(box(need, 2, true), 1, false);
+      rows.forEach((r, k) => r.pts.forEach((p, j) => { p[1] += 0.085 + (r.on[j] ? 0 : lift[k][j]); }));
+      for (let k = 1; k < n; k++) { const prev = rows[k - 1], cur = rows[k], rb = prev.al < 1 || cur.al < 1 ? fading : solid, id = (r) => { if (!r.i.has(rb)) r.i.set(rb, rb.row(r.pts, r.cols, r.uvs)); return r.i.get(rb); }, a = id(prev), b = id(cur);
+        for (let j = 0; j < NC; j++) if (drawn(k, j)) rb.link(a, b, j, j + 1); }
+      for (let k = 0; k < n; k += 3) ctx.CR.avoid(MAIN[k][0], MAIN[k][1], rows[k].hw + 0.3);
+      // the asphalt's height s along and f across (between two rows at the same share of the width)
+      const roadY = (s, f) => { let k = 1; while (k < n - 1 && MAINS[k] < s) k++; const t = Math.max(0, Math.min(1, (s - MAINS[k - 1]) / (MAINS[k] - MAINS[k - 1])));
+        const y = (r) => { const g = Math.max(0, Math.min(NC - 1e-6, (f + r.hw) / (2 * r.hw) * NC)), j = Math.floor(g); return r.pts[j][1] + (g - j) * (r.pts[j + 1][1] - r.pts[j][1]); };
+        return y(rows[k - 1]) * (1 - t) + y(rows[k]) * t; };
       // the lines: [across (to the left of the way's direction; the lane towards the castle's side is the one away from the junction), broken, from, to]
       const at = (s, f) => { let k = 1; while (k < n - 1 && MAINS[k] < s) k++; const t = (s - MAINS[k - 1]) / (MAINS[k] - MAINS[k - 1]), [nx, nz] = nrm(k), x = MAIN[k - 1][0] + (MAIN[k][0] - MAIN[k - 1][0]) * t + nx * f, z = MAIN[k - 1][1] + (MAIN[k][1] - MAIN[k - 1][1]) * t + nz * f; return [x, z]; };
       const clear = ([x, z]) => { const q = A.vrNear(x, z); return q.i < 0 || Math.abs(q.lat) > T.wAt(q.i) + 1.2; }, LW = 0.075, WH = [0.84, 0.84, 0.82];
-      const piece = (fAt, s0, s1) => { let pi = -1; for (let s = s0; s < s1 + 0.01; s += Math.min(2, Math.max(0.5, s1 - s) || 2)) { const f = fAt(s), a = at(s, f - LW), b = at(s, f + LW);
-        if (!clear(a) || !clear(b)) { pi = -1; continue; }
-        const c = [WH[0], WH[1], WH[2], fade(s) * 0.92], i = lines.row([a, b].map(([x, z]) => [x, surf(x, z) + 0.1, z]), [c, c]); if (pi >= 0) lines.link(pi, i, 0, 1); pi = i; } };
+      // (a row of a line at each of the asphalt's rows, 15 mm over it: between the rows both are straight)
+      const piece = (fAt, s0, s1) => { let pi = -1; const S = [s0, ...MAINS.filter(m => m > s0 + 0.05 && m < s1 - 0.05), s1];
+        for (const s of S) { const f = fAt(s), a = at(s, f - LW), b = at(s, f + LW);
+          if (!clear(a) || !clear(b)) { pi = -1; continue; }
+          const c = [WH[0], WH[1], WH[2], fade(s) * 0.92], i = lines.row([[a, f - LW], [b, f + LW]].map(([[x, z], g]) => [x, roadY(s, g) + 0.015, z]), [c, c]); if (pi >= 0) lines.link(pi, i, 0, 1); pi = i; } };
       for (const sd of [-1, 1]) piece((s) => sd * (mainHalf(s) - 0.4), 0, Lm);
       piece((s) => 1.75 * mainLane3(s), 0, MAIN3 + 20);
       for (let s = MAIN3 + 23; s + 3 < Lm; s += 9) piece(() => 0, s, s + 3);
@@ -425,6 +463,26 @@
       ctx.CR.block(x - fx * 1.6, z - fz * 1.6, 5, 5, a); } }
   }
 
+  // the building at 3150 m: plastered walls on a stone base down to the slope's lowest corner, a tiled gable roof as the village's below the
+  // castle; the windows in two rows, the door in the long wall towards the road (blank: no sign on it)
+  function stavba(ctx) {
+    const A = World.api, { box, gable } = A, T = A.T, gH = ctx.out.groundH, [x, z, L, W, a] = STAVBA, c = Math.cos(a), s = Math.sin(a), g = ctx.scen.get(x, z);
+    const at = (u, v) => [x + c * u - s * v, z + s * u + c * v]; let lo = 1e9, hi = -1e9;
+    for (let p = -4; p <= 4; p++) for (let q = -4; q <= 4; q++) { const y = gH(...at(p / 8 * L, q / 8 * W)); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+    const y0 = hi + 0.25, H = 5.6, wall = [0.91, 0.86, 0.74], st = [0.6, 0.58, 0.54], glass = [0.2, 0.23, 0.27], fr = [0.95, 0.94, 0.91];
+    box(g, x, lo - 0.4, z, L + 0.06, y0 - lo + 0.4, W + 0.06, a, st, st, true);
+    box(g, x, y0 - 0.4, z, L, H + 0.4, W, a, wall, wall, true);   // (sunk into the base and up into the roof: no sun through the joints)
+    gable(g, x, y0 + H - 0.25, z, L + 0.2, W + 0.8, 4.2, a, [0.5, 0.27, 0.21], wall);
+    // a pane on a wall: the wall's outward direction (du, dv), t along it, y from the floor, half its width, its height
+    const pane = (du, dv, t, y, hw, h, e, col) => { const o = (du ? L : W) / 2 + e, P = (k, yy) => { const [px, pz] = at(du ? du * o : t + k * hw, dv ? dv * o : t + k * hw); return [px, y0 + yy, pz]; };
+      g.quadO(P(-1, y), P(1, y), P(1, y + h), P(-1, y + h), col, [x, y0 + y + h / 2, z]); };
+    const n = A.vrNear(x, z), door = n.i >= 0 && (T.px[n.i] - x) * -s + (T.pz[n.i] - z) * c < 0 ? -1 : 1;   // (the long wall nearer the road)
+    for (const [du, dv, ts] of [[0, 1, [-5.6, -2.8, 0, 2.8, 5.6]], [0, -1, [-5.6, -2.8, 0, 2.8, 5.6]], [1, 0, [-3.6, 0, 3.6]], [-1, 0, [-3.6, 0, 3.6]]]) for (const t of ts) for (const y of [0.95, 3.75]) {
+      if (dv === door && t === 0 && y < 1) { pane(du, dv, t, 0, 0.62, 2.25, 0.03, fr); pane(du, dv, t, 0, 0.5, 2.12, 0.05, [0.36, 0.25, 0.17]); const [px, pz] = at(0, dv * (W / 2 + 0.6)); box(g, px, lo - 0.4, pz, 1.8, y0 - lo + 0.4, 1.2, a, st, st, true); continue; }
+      pane(du, dv, t, y, 0.62, 1.35, 0.03, fr); pane(du, dv, t, y + 0.1, 0.52, 1.15, 0.05, glass); }
+    ctx.CR.block(x, z, L + 1, W + 1, a);
+  }
+
   World.ext.krasnahorka = (scene, tex, opts) => World.gore.build(scene, tex, opts, {
     seed: 1717, snow: 'none',
     // the castle's limestone in the verges and on the unpaved roads (the texture is brown: the colours only turn it pale); no snow poles: the road is
@@ -442,6 +500,7 @@
     bldOmit: (x, z) => Math.hypot(x - DX - CX, z - DZ - CZ) < 58 || Math.hypot(x - HUT[0], z - HUT[1]) < 5,   // (the castle's own, the chapel below the gate and the building by P2: castle(), okolica() and poti() draw them)
     keepOut, pullCar,
     tileR2: 400,   // (the coarse terrain out to the village below the castle: its houses stand 225–370 m from the road)
-    extra: (ctx) => { castle(ctx); okolica(ctx); poti(ctx, tex); if (danExcl) danExcl.r = 0; if (World.ext.krasnahorkaDan) World.ext.krasnahorkaDan(ctx); },   // (the race day: js/world-krasnahorka-dan.js)
+    fine: MAIN.filter((_, k) => k % 10 === 0 || k === MAIN.length - 1).map(([x, z]) => [x, z, 15]),   // (the full 5 m terrain all along the main road, the user's choice of 23. 12. 2026: past 190 m from the race road the 10 m tiles stood up to 0.9 m off the ground it lies on, so its edge had to ride over them)
+    extra: (ctx) => { castle(ctx); okolica(ctx); poti(ctx, tex); stavba(ctx); if (danExcl) danExcl.r = 0; if (stExcl) stExcl.r = 0; if (World.ext.krasnahorkaDan) World.ext.krasnahorkaDan(ctx); },   // (the race day: js/world-krasnahorka-dan.js)
   });
 })();

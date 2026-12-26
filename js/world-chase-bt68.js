@@ -39,7 +39,7 @@
   const QZD = Object.assign({}, QZ, { lawn: qzT(QZ.lawn, QZG), green: qzT(QZ.green, QZG), pale: qzT(QZ.pale, QZG), scrub: qzT(QZ.scrub, QZS),
     tuft: [qzT([QZ.tuft[0]], QZG)[0], QZ.tuft[1]], tuftW: qzT(QZ.tuftW, QZG) });
   const qzP = () => (API.qzDry && API.qzDry() ? QZD : QZ);
-  const LQZ = { seed: 68101, step: 4.0, share: 0.75, foot: 0.08, farStep: 5, farShare: 0.85, from: 10, to: 60, drop: 8,
+  const LQZ = { seed: 68101, step: 4.0, share: 0.75, foot: 0.08, farStep: 5, farShare: 0.85, vergeK: 6, farK: 5, from: 10, to: 60, drop: 8,
     verge: (R, o, e0, e1, c, x, z) => { const u = R(), lip = o > e1 - 1.2, QZ = qzP();
       if (qzLava(x, z) > 0.5) return u < 0.5 ? P(R, QZ.ash, 1, 0.6, 0.8) : P(R, QZ.dust, 1, 0.5, 0.7);
       return lip && u < 0.12 ? P(R, QZ.dust, 1, 0.45, 0.5) : u < 0.32 ? P(R, QZ.green, 1, 0.8, 1.2) : u < 0.62 ? P(R, QZ.pale, 1, 0.8, 1.2) : u < 0.86 ? P(R, QZ.dry, 1, 0.7, 1.1) : P(R, QZ.lawn, 1, 0.8, 1.0); },

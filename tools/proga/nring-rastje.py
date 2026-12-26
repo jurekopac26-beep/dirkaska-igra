@@ -5,7 +5,9 @@
 # in je celica v skupini vsaj dveh gozdnih celic (nova ali stara, 8 sosedov). Grmovje, naselje, stavbe (bld do 20 m) ostanejo.
 # Georeferenca js/geo.js (nring), poravnava na OSM raceway (tools/cesta/osm.py fit) in lokalni zamik proge (lokalno). Potrebuje: numpy, scipy, tifffile, imagecodecs; OSM ploščice
 # (tools/cesta/crte.js nring > crte.json; tools/cesta/osm.py ... raw/).
-#   python3 tools/proga/nring-rastje.py <crte.json> <osm-raw mapa> [--pisi]
+# --grmovje (tretja faza, odločitev uporabnika): isti pogoji za celice grmovja in naselja (razreda 2 in 3) namesto odprtih: gozd postanejo,
+# kjer ga WorldCover vidi na vsaj 7 od 9 točk in do 20 m ni stavbe.
+#   python3 tools/proga/nring-rastje.py <crte.json> <osm-raw mapa> [--grmovje] [--pisi]
 import sys, os, re, json, math, glob
 import xml.etree.ElementTree as ET
 import numpy as np
@@ -51,7 +53,7 @@ def lokalno(P, Qg, okno=40, meja=25.0):
     return out
 
 def main():
-    C = json.load(open(sys.argv[1]))['nring']; raw = sys.argv[2]; pisi = '--pisi' in sys.argv
+    C = json.load(open(sys.argv[1]))['nring']; raw = sys.argv[2]; pisi = '--pisi' in sys.argv; grm = '--grmovje' in sys.argv
     g = C['geo']; geo = osm.Geo(g['lat0'], g['lon0'], g['rot'], g.get('scale', 1.0)); P = np.column_stack([C['px'], C['pz']])
     nodes, Q = {}, []
     for f in sorted(glob.glob(os.path.join(raw, '*'))):
@@ -72,7 +74,7 @@ def main():
     cls = dec(old, nx * nz).reshape(nz, nx); assert ''.join(enc(r) for r in cls) == old, 'kodiranje se ne ujema'
     J, I = np.mgrid[0:nz, 0:nx]; X = x0 + (I + 0.5) * cell; Z = z0 + (J + 0.5) * cell
     d = cKDTree(P).query(np.column_stack([X.ravel(), Z.ravel()]))[0].reshape(nz, nx)
-    band = (d > 8) & (d < MAX); cand = band & (d >= MIN) & (cls == 0)
+    band = (d > 8) & (d < MAX); cand = band & (d >= MIN) & ((cls >= 2) if grm else (cls == 0))
     G = np.column_stack([X[cand], Z[cand]]); G = G + V[cKDTree(P).query(G)[1]]   # + lokalni zamik proge (igra proti OSM)
     O = (G - t) @ R   # igra -> OSM xz
     W = np.array([lib.worldcover(*geo.to_ll(O[:, 0] + dx, O[:, 1] + dz)) for dx in (-5, 0, 5) for dz in (-5, 0, 5)])
