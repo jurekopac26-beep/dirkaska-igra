@@ -157,6 +157,25 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
   check('the browser fleet, garage and crash tests\' parts: each a file of its own in its suite that runs its part, none missing or too many; every block of one part (DEL === n) in a part there is', res.every(q => q.ok), res.map(q => q.s).join('; '));
 }
 
+// 5c. the browser smoke test in parts (tests/lib/smoke-deli.js; smoke.test.mjs, smoke2.test.mjs …: a part each, SMOKE_DEL): every real track in
+// exactly one part, none longer than ~20 min at 60 s a track (its other checks counted as tracks, DODATEK, a minute to start); every part a file
+// in the browser suite that runs its part, with its time in SECS and nothing left to do in the short round (PROGA_SECS), none too many
+{
+  const { DELI, DODATEK, mojDel } = require('./lib/smoke-deli.js'), C = require('./lib/core.js').loadCore(), P = (C.Core || C).TRACKS.filter(d => !d.test).map(d => d.id);
+  const v = Array.from({ length: DELI }, (e, i) => mojDel(P, i + 1)), del = v.flat(), krat = P.filter(id => del.filter(q => q === id).length !== 1);
+  check(`the browser smoke test in ${DELI} parts: every real track (${P.length}) in exactly one, none empty`, P.length > 50 && !krat.length && del.length === P.length && v.every(l => l.length),
+    krat.length ? 'not in one part: ' + krat.map(id => `${id} ${del.filter(q => q === id).length}x`).join(', ') : v.map(l => l.length).join(' + '));
+  const min = v.map((l, i) => 1 + l.length + (DODATEK[i + 1] || 0));
+  check('the browser smoke test\'s parts: each within ~20 min on a slow GitHub machine (60 s a track); longer: more parts (DELI)', Math.max(...min) <= 20, min.join(', ') + ' min');
+  const src = fs.readFileSync(RUN, 'utf8'), telo = fs.readFileSync(path.join(__dirname, 'browser', 'smoke.test.mjs'), 'utf8'), want = v.map((l, i) => `browser/smoke${i ? i + 1 : ''}.test.mjs`);
+  const vrsta = (ime) => (new RegExp(`const ${ime} = \\{([\\s\\S]*?)\\};`).exec(src) || [])[1] || '';
+  const seznam = lines(run('browser', '--list')).filter(f => /^browser\/smoke\d*\.test\.mjs$/.test(f)), slabo = want.filter((f, i) => !fs.existsSync(path.join(__dirname, f))
+    || (i && !new RegExp(`^process\\.env\\.SMOKE_DEL = '${i + 1}';\\nawait import\\('\\./smoke\\.test\\.mjs'\\);`, 'm').test(fs.readFileSync(path.join(__dirname, f), 'utf8')))
+    || !vrsta('SECS').includes(`'${f}': `) || !vrsta('PROGA_SECS').includes(`'${f}': [`));
+  check('the browser smoke test\'s parts: each a file of its own in the browser suite that runs its part (SMOKE_DEL), with its times (SECS, PROGA_SECS), none missing or too many; the test takes its tracks from mojDel',
+    seznam.sort().join() === want.slice().sort().join() && !slabo.length && /mojDel\(sel, \+DEL\)/.test(telo), `${seznam.length} files${slabo.length ? ', not right: ' + slabo.join(', ') : ''}`);
+}
+
 // 6. --quiet: a passing test prints only its one progress line (OK [n/N] name (s)), the summary how many passed
 {
   const r = run('--related', '--files', 'tools/stamp.js', '--quiet'), out = r.stdout;
