@@ -10,8 +10,8 @@
 // runs and every world draws its old frame:
 //   a  an aluminium truss with a cloth hung on it (a circuit: a full-width steel lattice gantry with the name on it)
 //   b  two guyed poles with the cloth on ropes between them (a circuit: an arm from one side, two lamps in a case)
-//   c  a bare truss with the lamps at the start, boards beside the road at the checkpoints, an inflatable arch at the
-//      finish (a circuit: one round tube on two lattice towers, five black cases on it)
+//   c  a bare truss with the lamps at the start, at a checkpoint one lattice mast behind the barrier with a metal board
+//      on its arm, an inflatable arch at the finish (a circuit: one round tube on two lattice towers, five black cases)
 //
 // A track joins with one entry in KIND; its builder calls on() once and frame() at each place. finish() then makes one
 // texture for the track and one mesh for each place (one draw call while it is in view), and a coarse copy that only
