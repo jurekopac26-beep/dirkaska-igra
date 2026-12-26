@@ -124,10 +124,10 @@ vec3 prBarva(vec3 c0, vec3 C, vec3 go) {
     // the land's colour in bins of ~10 m on each side
     const B = Math.max(1, Math.round(10 / ds)), nb = Math.ceil(N / B), viri = [];
     for (const c of raba) { if (c.rama) continue; for (let q = 0; q < c.I.length; q++) if (c.I[q] >= 0 && c.Fv[q] > 0.6 && c.Ev[q] > 0.3 && c.Ev[q] < 7) viri.push(c, q); }
-    const R = { k, B, nb, open, sea: 'summer', KR, robovi: [], G: new Float32Array(nb * 6), W: [new Float32Array(N), new Float32Array(N)], raba, info: { materiali: 0, mrez: 0, vir: viri.length / 2 } };
-    R.barve = () => {
+    const R = { k, B, nb, open, sea: 'summer', KR, robovi: [], slike: [], G: new Float32Array(nb * 6), W: [new Float32Array(N), new Float32Array(N)], raba, info: { materiali: 0, mrez: 0, vir: viri.length / 2 } };
+    R.barve = () => { for (const c of raba) c.sr = null;   // (under snow the grass has another picture)
       const S = new Float32Array(nb * 2), G = R.G; G.fill(0); const vs = [0, 0, 0]; let nv = 0;
-      for (let j = 0; j < viri.length; j += 2) { const c = viri[j], q = viri[j + 1], C = c.m.geometry.attributes.color, a = c.sr || (c.sr = sredina(c.mt)), mc = c.mt.color, b = Math.floor((c.I[q] >> 1) / B) * 2 + (c.I[q] & 1), r = C.getX(q) * a[0] * mc.r, g = C.getY(q) * a[1] * mc.g, u = C.getZ(q) * a[2] * mc.b;
+      for (let j = 0; j < viri.length; j += 2) { const c = viri[j], q = viri[j + 1], C = (c.g || c.m.geometry).attributes.color, o = c.o || 0, a = c.sr || (c.sr = sredina(c.mt)), mc = c.mt.color, b = Math.floor((c.I[q] >> 1) / B) * 2 + (c.I[q] & 1), r = C.getX(q + o) * a[0] * mc.r, g = C.getY(q + o) * a[1] * mc.g, u = C.getZ(q + o) * a[2] * mc.b;
         S[b]++; G[b * 3] += r; G[b * 3 + 1] += g; G[b * 3 + 2] += u; vs[0] += r; vs[1] += g; vs[2] += u; nv++; }
       const sr = nv ? vs.map((x) => x / nv) : [0.45, 0.42, 0.33];
       for (let si = 0; si < 2; si++) { const F = new Float32Array(nb * 3), ok = new Uint8Array(nb);
@@ -164,11 +164,11 @@ vec3 prBarva(vec3 c0, vec3 C, vec3 go) {
       g.setAttribute('aPr', new THREE.BufferAttribute(A, 2, true)); R.info.mrez++; mats.set(m.material, c.rama);
       if (c.rama) { c.aC = new THREE.BufferAttribute(new Uint8Array(n * 4), 4, true); g.setAttribute('aPc', c.aC); }
     }
-    R.rame = () => { for (const c of R.raba.concat(R.robovi)) if (c.aC) { const D = c.aC.array; for (let q = 0; q < c.I.length; q++) { if (c.I[q] < 0) continue; for (let j = 0; j < 3; j++) D[q * 4 + j] = Math.round(Math.min(1, R.pri(c.I[q] >> 1, c.I[q] & 1, j)) * 255); } c.aC.needsUpdate = true; } };
+    R.rame = () => { for (const c of R.raba.concat(R.robovi)) if (c.aC) { const aC = c.g && c.g.attributes.aPc || c.aC, D = aC.array, o = c.o || 0; for (let q = 0; q < c.I.length; q++) { if (c.I[q] < 0) continue; for (let j = 0; j < 3; j++) D[(q + o) * 4 + j] = Math.round(Math.min(1, R.pri(c.I[q] >> 1, c.I[q] & 1, j)) * 255); } aC.needsUpdate = true; } };
     R.rame();
     const N0 = sumTex();
     mats.forEach((rama, mt) => {
-      if (mt.userData.prehod) return; const sr = sredina(mt), uT = { value: new THREE.Vector3(sr[0], sr[1], sr[2]) }; R.info.materiali++;
+      if (mt.userData.prehod) return; const sr = sredina(mt), uT = { value: new THREE.Vector3(sr[0], sr[1], sr[2]) }; R.info.materiali++; R.slike.push(() => uT.value.fromArray(sredina(mt)));
       zavij(mt, 'prehod' + (rama ? 'R' : '') + (lite ? 'L' : ''), (s) => {
         s.uniforms.uPrN = { value: N0 }; s.uniforms.uPrV = U; s.uniforms.uPrT = uT;
         VS('attribute vec2 aPr; varying vec4 vPr;' + (rama ? PC(1) : ''), `vPr = vec4(aPr.x * ${DOSEG}., aPr.y * ${SIR}., ${SVET});` + (rama ? ' vPc = aPc.xyz;' : ''))(s);
@@ -212,7 +212,22 @@ vec3 prBarva(vec3 c0, vec3 C, vec3 go) {
   }
 
   // the season repaints the ground after the build: the shoulder's copy of the land's colour follows (js/render-cesta.js calls it when it changes)
-  const barve = (w) => { const R = w && w.prehod; if (!R || !R.rame || R.sea === w.seasonKey) return; R.sea = w.seasonKey; R.barve(); R.rame(); for (const v of R.vrste) v.pisi(); };
+  // On the lowest level still meshes are joined after this survey (js/telefon-spoj.js): each surveyed mesh is looked up in the world as it
+  // now stands, by the place of its first vertex — c.g the geometry that is drawn, c.o its first vertex there. (Without this the winter's
+  // colours were read from meshes no longer in the world: a green edge on a snowy road.)
+  const najdi = (w, R) => {
+    const vsi = R.raba.concat(R.robovi), iz = new Map(), mats = new Set(), v = (m) => { while (m && m !== w.root) m = m.parent; return !!m; };
+    for (const c of vsi) { c.g = c.m.geometry; c.o = 0; if (v(c.m)) continue; const x = c.g.attributes.position.getX(0); if (!iz.has(x)) iz.set(x, []); iz.get(x).push(c); mats.add(c.m.material); }
+    if (iz.size) w.root.traverse((m) => {
+      if (!m.isMesh || !mats.has(m.material)) return; const g = m.geometry, P = g.attributes.position;
+      for (let q = 0; q < P.count;) {
+        const L = iz.get(P.getX(q)); let n = 1;
+        if (L) for (const c of L) { const Q = c.m.geometry.attributes.position; if (c.m.material === m.material && Q.getY(0) === P.getY(q) && Q.getZ(0) === P.getZ(q) && q + Q.count <= P.count) { c.g = g; c.o = q; n = Q.count; } }
+        q += n;
+      }
+    });
+  };
+  const barve = (w) => { const R = w && w.prehod; if (!R || !R.rame || R.sea === w.seasonKey) return; R.sea = w.seasonKey; najdi(w, R); R.barve(); R.rame(); for (const f of R.slike) f(); for (const v of R.vrste) v.pisi(); };
 
   const F0 = World.cesta.finish; let TX = null;
   World.cesta.finish = function (o, tex, T) { TX = tex; if (T && T.def) popis(o, T, tex); return F0.apply(this, arguments); };
