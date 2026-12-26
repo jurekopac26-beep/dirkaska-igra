@@ -142,7 +142,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.part('bumperF', () => {
           K.box(2.88, 0.62, 0, 0.18, 0.2, 1.96, 0, DK);
           K.deli('maska', () => K.grille(2.97, 0.66, 0, 1.0, 0.1, { slats: 2 }));
-          K.box(2.84, 0.46, 0, 0.3, 0.04, 1.2, 0, ST);
+          if (!(K.fitted && K.fitted.spojler_spredaj)) K.box(2.84, 0.46, 0, 0.3, 0.04, 1.2, 0, ST);   // (the skid plate: a front spoiler takes its place)
           K.box(2.84, 0.49, 0, 0.2, 0.14, 1.1, 0, DK);   // (the skid plate's mount, up into the bumper)
         }, { hinge: [[2.8, 0.66, -0.9], [2.8, 0.66, 0.9]] });
         // the roof rails, each on three feet
