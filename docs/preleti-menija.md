@@ -33,12 +33,12 @@ testnih prog (`tests/golden/testne-proge.json`) gredo v igro samo po izrecni pro
 na sliki (mediana okoli 48 sličic), pri novih sta enaki nastavitvi. »Točka« je polmer sija v slikovnih pikah pri višini slike 432.
 
 <!-- popis:začetek -->
-Prog v meniju: **78**. Kamero 1 jih ima **70**, kamero 2 **70**. Za izris (manjka, svoja kamera, stara proga ali nov krog): **19**. S točko po starem (velikost odvisna od razdalje): 70.
+Prog v meniju: **78**. Kamero 1 jih ima **76**, kamero 2 **70**. Za izris (manjka, svoja kamera, stara proga ali nov krog): **19**. S točko po starem (velikost odvisna od razdalje): 70.
 
 | Proga | `id` | Dolžina | Kamera 1 | Kamera 2 | Nastavitev | Višina | Razdalja | Hitrost | Točka | Prej (26. 12. 2026) | Opomba |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Aguascalientes, Mehika | `aguascalientes` | 1,3 km | da | da | 115/175/90 | 117 m | 211 m | 130 m/s | 138 px | 115/175/90, 130 m/s, 138 px | prelet ima svojo kamero |
-| Bâlea, Romunija | `balea` | 3,5 km | stara (4,0 km) | stara (4,0 km) | 263/411/206 | 244 m | 447 m | 326 m/s | 65 px | 263/411/206, 326 m/s, 65 px, 4,0 km | prelet kaže staro progo (4,0 km) |
+| Aguascalientes, Mehika | `aguascalientes` | 1,3 km | da | da | 115/175/90 | 117 m | 211 m | 130 m/s | 138 px | 115/175/90, 130 m/s, 138 px | video ima svojo kamero |
+| Bâlea, Romunija | `balea` | 3,5 km | stara (4,0 km) | stara (4,0 km) | 263/411/206 | 244 m | 447 m | 326 m/s | 65 px | 263/411/206, 326 m/s, 65 px, 4,0 km | video kaže staro progo (4,0 km) |
 | Batangas, Filipini | `batangas` | 3,6 km | da | da | 263/411/206 | 262 m | 480 m | 326 m/s | 61 px | 263/411/206, 326 m/s, 61 px |  |
 | Bathurst, Avstralija | `bathurst` | 6,2 km | da | da | 263/411/206 | 262 m | 480 m | 326 m/s | 61 px | 263/411/206, 326 m/s, 61 px |  |
 | Biķernieki, Latvija | `bikernieki` | 3,7 km | da | da | 263/411/206 | 241 m | 440 m | 326 m/s | 66 px | 263/411/206, 326 m/s, 66 px |  |
@@ -48,13 +48,13 @@ Prog v meniju: **78**. Kamero 1 jih ima **70**, kamero 2 **70**. Za izris (manjk
 | Chamarel, Mavricij | `chamarel` | 5,0 km | da | da | 263/411/206 | 254 m | 465 m | 326 m/s | 63 px | 263/411/206, 326 m/s, 63 px |  |
 | Chapman's Peak, Južna Afrika | `chapman` | 4,7 km | da | da | 263/411/206 | 262 m | 480 m | 326 m/s | 61 px | 263/411/206, 326 m/s, 61 px |  |
 | Cusco, Peru | `cusco` | 2,9 km | da | da | 263/411/206 | 260 m | 476 m | 326 m/s | 61 px | 263/411/206, 326 m/s, 61 px |  |
-| Dadès, Maroko | `dades` | 3,2 km | **ne** | **ne** |  |  |  |  |  | brez obeh kamer | zamrznjena (`pending`); nima preleta |
-| El Jem, Tunizija | `eljem` | 4,5 km | stara (1,5 km) | stara (1,5 km) | 115/175/90 | 134 m | 241 m | 130 m/s | 121 px | 115/175/90, 130 m/s, 121 px, 1,5 km | prelet ima svojo kamero |
+| Dadès, Maroko | `dades` | 3,2 km | da | **ne** |  |  |  |  |  | brez obeh kamer | zamrznjena (`pending`); nima videa |
+| El Jem, Tunizija | `eljem` | 4,5 km | stara (1,5 km) | stara (1,5 km) | 115/175/90 | 134 m | 241 m | 130 m/s | 121 px | 115/175/90, 130 m/s, 121 px, 1,5 km | video ima svojo kamero |
 | Ella, Šrilanka | `ella` | 4,0 km | da | da | 263/411/206 | 269 m | 492 m | 326 m/s | 59 px | 263/411/206, 326 m/s, 59 px |  |
 | Envalira, Andora | `envalira` | 0,7 km | da | da | 263/411/206 | 504 m | 922 m | 326 m/s | 32 px | 263/411/206, 326 m/s, 32 px | kamera je skupna; rumen sij na belem snegu je komaj viden, zato sta izmerjena točka in višina nezanesljivi |
 | Ghoufi, Alžirija | `ghoufi` | 2,8 km | da | da | 263/411/206 | 286 m | 523 m | 326 m/s | 56 px | 263/411/206, 326 m/s, 56 px | daljša proga z obema kamerama čaka na veji `popravek/ghoufi-zemljevid` |
 | Gudauri, Gruzija | `gudauri` | 4,8 km | da | da | 263/411/206 | 284 m | 519 m | 326 m/s | 56 px | 263/411/206, 326 m/s, 56 px |  |
-| Džebel Hafit, Združeni arabski emirati | `hafit` | 4,8 km | **ne** | **ne** |  |  |  |  |  | brez obeh kamer | zamrznjena (`pending`); nima preleta |
+| Džebel Hafit, Združeni arabski emirati | `hafit` | 4,8 km | da | **ne** |  |  |  |  |  | brez obeh kamer | zamrznjena (`pending`); nima videa |
 | Hakone, Japonska | `hakone` | 26,7 km | da | da | 263/411/206 | 242 m | 444 m | 326 m/s | 66 px | 263/411/206, 326 m/s, 66 px |  |
 | Hiva, Uzbekistan | `hiva` | 3,0 km | da | da | 263/411/206 | 281 m | 514 m | 326 m/s | 57 px | 263/411/206, 326 m/s, 57 px |  |
 | Isalo, Madagaskar | `isalo` | 2,5 km | da | da | 263/411/206 | 308 m | 564 m | 326 m/s | 52 px | 263/411/206, 326 m/s, 52 px | daljša proga (4,8 km) z obema kamerama čaka na veji `popravek/isalo-meni` |
@@ -69,21 +69,21 @@ Prog v meniju: **78**. Kamero 1 jih ima **70**, kamero 2 **70**. Za izris (manjk
 | Koror, Palau | `koror` | 3,8 km | da | da | 263/411/206 | 239 m | 437 m | 326 m/s | 67 px | 263/411/206, 326 m/s, 67 px |  |
 | Kotor, Črna gora | `kotor` | 5,0 km | da | da | 263/411/206 | 267 m | 488 m | 326 m/s | 60 px | 263/411/206, 326 m/s, 60 px |  |
 | Krásna Hôrka, Slovaška | `krasnahorka` | 3,4 km | da | da | 263/411/206 | 260 m | 476 m | 326 m/s | 61 px | 263/411/206, 326 m/s, 61 px |  |
-| Kudowa-Zdrój, Poljska | `kudowa` | 7,5 km | **ne** | **ne** |  |  |  |  |  | brez obeh kamer | zamrznjena (`pending`); nima preleta |
+| Kudowa-Zdrój, Poljska | `kudowa` | 7,5 km | da | **ne** |  |  |  |  |  | brez obeh kamer | zamrznjena (`pending`); nima videa |
 | Livorno, Italija | `livorno` | 19,1 km | da | da | 263/411/206 | 230 m | 421 m | 326 m/s | 69 px | 263/411/206, 326 m/s, 69 px |  |
 | Llogara, Albanija | `llogara` | 7,5 km | da | da | 263/411/206 | 244 m | 447 m | 326 m/s | 65 px | 263/411/206, 326 m/s, 65 px |  |
 | Lombok, Indonezija | `lombok` | 4,3 km | da | da | 263/411/206 | 297 m | 543 m | 326 m/s | 54 px | 263/411/206, 326 m/s, 54 px |  |
-| London, Anglija | `london` | 6,6 km | **ne** | **ne** |  |  |  |  |  | brez obeh kamer | nima preleta |
+| London, Anglija | `london` | 6,6 km | da | **ne** |  |  |  |  |  | brez obeh kamer | nima videa |
 | Luanda, Angola | `luanda` | 4,3 km | da | da | 263/411/206 | 269 m | 492 m | 326 m/s | 59 px | 263/411/206, 326 m/s, 59 px |  |
 | Lusail, Katar | `lusail` | 5,4 km | da | da | 263/411/206 | 289 m | 528 m | 326 m/s | 55 px | 263/411/206, 326 m/s, 55 px |  |
-| Mã Pí Lèng, Vietnam | `mapileng` | 3,0 km | stara (1,0 km) | stara (1,0 km) | 263/411/206 | 260 m | 476 m | 326 m/s | 61 px | 263/411/206, 326 m/s, 61 px, 1,0 km | prelet kaže staro progo (1,0 km) |
+| Mã Pí Lèng, Vietnam | `mapileng` | 3,0 km | stara (1,0 km) | stara (1,0 km) | 263/411/206 | 260 m | 476 m | 326 m/s | 61 px | 263/411/206, 326 m/s, 61 px, 1,0 km | video kaže staro progo (1,0 km) |
 | Medeu, Kazahstan | `medeu` | 5,0 km | da | da | 263/411/206 | 250 m | 457 m | 326 m/s | 64 px | 263/411/206, 326 m/s, 64 px |  |
 | Mombasa, Kenija | `mombasa` | 3,4 km | da | da | 263/411/206 | 248 m | 454 m | 326 m/s | 64 px | 263/411/206, 326 m/s, 64 px |  |
-| Monte Carlo, Monako | `monaco` | 3,3 km | da | da | 140/220/110 | 199 m | 365 m | 165 m/s | 80 px | 140/220/110, 165 m/s, 80 px | zamrznjena (`test`); prelet ima svojo kamero |
+| Monte Carlo, Monako | `monaco` | 3,3 km | da | da | 140/220/110 | 199 m | 365 m | 165 m/s | 80 px | 140/220/110, 165 m/s, 80 px | zamrznjena (`test`); video ima svojo kamero |
 | Montréal, Kanada | `montreal` | 4,4 km | da | da | 263/411/206 | 248 m | 454 m | 326 m/s | 64 px | 263/411/206, 326 m/s, 64 px |  |
 | Ngorongoro, Tanzanija | `ngorongoro` | 3,0 km | da | da | 263/411/206 | 239 m | 437 m | 326 m/s | 67 px | 263/411/206, 326 m/s, 67 px |  |
 | Nürburg, Nemčija | `nring` | 20,7 km | da | da | 263/411/206 | 248 m | 454 m | 326 m/s | 64 px | 263/411/206, 326 m/s, 64 px |  |
-| Ouninpohja, Finska | `ouninpohja` | 9,7 km | da | da | 270/420/210 | 257 m | 469 m | 380 m/s | 62 px | 270/420/210, 380 m/s, 62 px | zamrznjena (`test`); prelet ima svojo kamero |
+| Ouninpohja, Finska | `ouninpohja` | 9,7 km | da | da | 270/420/210 | 257 m | 469 m | 380 m/s | 62 px | 270/420/210, 380 m/s, 62 px | zamrznjena (`test`); video ima svojo kamero |
 | Pembrey, Wales | `pembrey` | 2,3 km | da | da | 263/411/206 | 274 m | 501 m | 326 m/s | 58 px | 263/411/206, 326 m/s, 58 px |  |
 | Pikes Peak, ZDA | `pikes` | 6,1 km | da | da | 263/411/206 | 281 m | 514 m | 326 m/s | 57 px | 263/411/206, 326 m/s, 57 px |  |
 | Portobelo, Panama | `portobelo` | 3,9 km | da | da | 263/411/206 | 244 m | 447 m | 326 m/s | 65 px | 263/411/206, 326 m/s, 65 px |  |
@@ -91,28 +91,28 @@ Prog v meniju: **78**. Kamero 1 jih ima **70**, kamero 2 **70**. Za izris (manjk
 | Quezaltepeque, Salvador | `quezaltepeque` | 3,2 km | da | da | 263/411/206 | 276 m | 505 m | 326 m/s | 58 px | 263/411/206, 326 m/s, 58 px |  |
 | Rio do Rastro, Brazilija | `rastro` | 4,2 km | da | da | 263/411/206 | 258 m | 472 m | 326 m/s | 62 px | 263/411/206, 326 m/s, 62 px |  |
 | Štajerska, Avstrija | `rbring` | 4,3 km | da | da | 263/411/206 | 262 m | 480 m | 326 m/s | 61 px | 263/411/206, 326 m/s, 61 px |  |
-| Rio de Janeiro, Brazilija | `rio` | 4,9 km | **ne** | **ne** |  |  |  |  |  | brez obeh kamer | zamrznjena (`test`); nima preleta |
+| Rio de Janeiro, Brazilija | `rio` | 4,9 km | **ne** | **ne** |  |  |  |  |  | brez obeh kamer | zamrznjena (`test`); nima videa |
 | Termas de Río Hondo, Argentina | `riohondo` | 4,8 km | da | da | 263/411/206 | 289 m | 528 m | 326 m/s | 55 px | 263/411/206, 326 m/s, 55 px |  |
 | Sa Calobra, Španija | `sacalobra` | 4,9 km | da | da | 263/411/206 | 233 m | 427 m | 326 m/s | 68 px | 263/411/206, 326 m/s, 68 px |  |
 | Sakhir, Bahrajn | `sakhir` | 5,4 km | da | da | 263/411/206 | 294 m | 538 m | 326 m/s | 54 px | 263/411/206, 326 m/s, 54 px |  |
 | Santo Antão, Zelenortski otoki | `santoantao` | 5,0 km | da | da | 263/411/206 | 267 m | 488 m | 326 m/s | 60 px | 263/411/206, 326 m/s, 60 px |  |
-| Savusavu, Fidži | `savusavu` | 3,3 km | stara (2,5 km) | stara (2,5 km) | 263/411/206 | 250 m | 457 m | 326 m/s | 64 px | 263/411/206, 326 m/s, 64 px, 2,5 km | prelet kaže staro progo (2,5 km) |
+| Savusavu, Fidži | `savusavu` | 3,3 km | stara (2,5 km) | stara (2,5 km) | 263/411/206 | 250 m | 457 m | 326 m/s | 64 px | 263/411/206, 326 m/s, 64 px, 2,5 km | video kaže staro progo (2,5 km) |
 | Seul, Južna Koreja | `seoul` | 3,0 km | da | da | 263/411/206 | 258 m | 472 m | 326 m/s | 62 px | 263/411/206, 326 m/s, 62 px |  |
 | Sepang, Malezija | `sepang` | 5,5 km | da | da | 263/411/206 | 284 m | 519 m | 326 m/s | 56 px | 263/411/206, 326 m/s, 56 px |  |
 | Silkeborg, Danska | `silkeborg` | 2,3 km | da | da | 263/411/206 | 267 m | 488 m | 326 m/s | 60 px | 263/411/206, 326 m/s, 60 px |  |
-| Šipka, Bolgarija | `sipka` | 4,8 km | **ne** | **ne** |  |  |  |  |  | brez obeh kamer | nima preleta |
-| Sogeri, Papua Nova Gvineja | `sogeri` | 2,0 km | **ne** | **ne** |  |  |  |  |  | brez obeh kamer | zamrznjena (`test`); nima preleta |
-| Sosnová, Češka | `sosnova` | 1,7 km | da | da | 130/200/100 | 124 m | 225 m | 150 m/s | 129 px | 130/200/100, 150 m/s, 129 px | prelet ima svojo kamero |
+| Šipka, Bolgarija | `sipka` | 4,8 km | da | **ne** |  |  |  |  |  | brez obeh kamer | nima videa |
+| Sogeri, Papua Nova Gvineja | `sogeri` | 2,0 km | **ne** | **ne** |  |  |  |  |  | brez obeh kamer | zamrznjena (`test`); nima videa |
+| Sosnová, Češka | `sosnova` | 1,7 km | da | da | 130/200/100 | 124 m | 225 m | 150 m/s | 129 px | 130/200/100, 150 m/s, 129 px | video ima svojo kamero |
 | Spa, Belgija | `spa` | 7,0 km | da | da | 263/411/206 | 248 m | 454 m | 326 m/s | 64 px | 263/411/206, 326 m/s, 64 px |  |
-| Suzuka, Japonska | `suzuka` | 5,8 km | da | da | 190/300/150 | 216 m | 398 m | 230 m/s | 73 px | 190/300/150, 230 m/s, 73 px | zamrznjena (`test`); prelet ima svojo kamero |
+| Suzuka, Japonska | `suzuka` | 5,8 km | da | da | 190/300/150 | 216 m | 398 m | 230 m/s | 73 px | 190/300/150, 230 m/s, 73 px | zamrznjena (`test`); video ima svojo kamero |
 | Tapini, Papua Nova Gvineja | `tapini` | 1,0 km | da | da | 263/411/206 | 260 m | 476 m | 326 m/s | 61 px | 263/411/206, 326 m/s, 61 px |  |
 | Tatev, Armenija | `tatev` | 7,2 km | da | da | 263/411/206 | 297 m | 543 m | 326 m/s | 54 px | 263/411/206, 326 m/s, 54 px |  |
 | Tianmen, Kitajska | `tianmen` | 4,2 km | da | da | 263/411/206 | 269 m | 492 m | 326 m/s | 59 px | 263/411/206, 326 m/s, 59 px |  |
 | Trebević, Bosna in Hercegovina | `trebevic` | 4,3 km | da | da | 263/411/206 | 250 m | 457 m | 326 m/s | 64 px | 263/411/206, 326 m/s, 64 px |  |
 | Tuzla, Turčija | `tuzla` | 5,3 km | da | da | 263/411/206 | 318 m | 581 m | 326 m/s | 50 px | 263/411/206, 326 m/s, 50 px |  |
-| Ujarrás, Kostarika | `ujarras` | 3,5 km | stara (0,7 km) | stara (0,7 km) | 85/130/66 | 81 m | 146 m | 80 m/s | 199 px | 85/130/66, 80 m/s, 199 px, 0,7 km | prelet ima svojo kamero |
+| Ujarrás, Kostarika | `ujarras` | 3,5 km | stara (0,7 km) | stara (0,7 km) | 85/130/66 | 81 m | 146 m | 80 m/s | 199 px | 85/130/66, 80 m/s, 199 px, 0,7 km | video ima svojo kamero |
 | Vaoala, Samoa | `vaoala` | 1,9 km | da | da | 263/411/206 | 252 m | 461 m | 326 m/s | 63 px | 263/411/206, 326 m/s, 63 px | daljša proga (3,3 km) z obema kamerama čaka na veji `popravek/vaoala-zemljevid-zvok` |
-| Vršič, Slovenija | `vrsic` | 12,3 km | da | da | 330/520/260 | 339 m | 625 m | 400 m/s | 47 px | 330/520/260, 400 m/s, 47 px | zamrznjena (`test`); prelet ima svojo kamero |
+| Vršič, Slovenija | `vrsic` | 12,3 km | da | da | 330/520/260 | 339 m | 625 m | 400 m/s | 47 px | 330/520/260, 400 m/s, 47 px | zamrznjena (`test`); video ima svojo kamero |
 | Zandvoort, Nizozemska | `zandvoort` | 4,3 km | da | da | 263/411/206 | 279 m | 510 m | 326 m/s | 57 px | 263/411/206, 326 m/s, 57 px |  |
-| Zürich, Švica | `zurich` | 7,0 km | **ne** | **ne** |  |  |  |  |  | brez obeh kamer | nima preleta |
+| Zürich, Švica | `zurich` | 7,0 km | da | **ne** |  |  |  |  |  | brez obeh kamer | nima videa |
 <!-- popis:konec -->

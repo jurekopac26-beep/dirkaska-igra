@@ -36,7 +36,7 @@ BEACH = {'bangsaen', 'mombasa', 'portobelo'}   # (a beach between the road and t
 QUAY = {'london', 'zurich'}   # (a town on a river or a lake: the island goes on to the water as at a beach, its quays and bridges stay; the painted water keeps its own height)
 SEA_BARE = {'portobelo'}   # (the land cover's bare cells joined to the sea are sea: WorldCover's strips along the shore, under the seabed's depths)
 H_SMOOTH = {'rastro': 5.0, 'tianmen': 6.0, 'bangsaen': 2.0, 'balea': 6.0, 'tapini': 8.0}   # (output pixels: where the heights are coarse for the tile's scale, their steps would show in the shading)
-COLOUR = {'dades': 1.0}   # (how much of the island's colour each kind of land takes, else 0.6: the bare red-brown slopes of the Dadès are "grassland" in the land cover, painted green)
+COLOUR = {'dades': {30: 1.0, 60: 0.25}}   # (how much of the island's colour each kind of land takes, else 0.6: the bare red-brown slopes of the Dadès are "grassland" (30) in the land cover, painted green; its bare land (60) is painted as light sand and came out pink)
 THEME = {'vrsic': 'vrsic', 'pikes': 'pikes', 'ouninpohja': 'ouni', 'nring': 'nring', 'spa': 'spa', 'rbring': 'rbring', 'suzuka': 'suzuka', 'monaco': 'monaco', 'riviera': 'city'}
 # the sun of each theme (routemap_page.js: THEMES sunOff, default [-80, 96, 70]; x east, y up, z south), its strength and the sky light
 SUN = {'ouni': ([-88, 72, 58], 1.18, 0.56), 'vrsic': ([-84, 70, 56], 1.16, 0.58), 'pikes': ([104, 48, -60], 1.58, 0.75), 'nring': ([-80, 76, 70], 1.1, 0.6),
@@ -207,7 +207,7 @@ def match_to_island(bg_t, isle, m, F, lc_t, alb_t):
     for k in np.unique(lc_t):
         mk = (lc_t == k) & inside
         if mk.sum() < 4000: continue
-        r = (ii[mk].sum(0) / np.maximum(bg_t[mk].sum(0), eps)).astype(np.float32); r = np.clip(chroma_led(r, COLOUR.get(F.tid, 0.6)), 0.45 * g_l, 2.2 * g_l)
+        r = (ii[mk].sum(0) / np.maximum(bg_t[mk].sum(0), eps)).astype(np.float32); r = np.clip(chroma_led(r, COLOUR.get(F.tid, {}).get(int(k), 0.6)), 0.45 * g_l, 2.2 * g_l)
         w = ndimage.gaussian_filter((lc_t == k).astype(np.float32), 2.0); G += w[..., None] * r; wsum += w; used.append((int(k), int(mk.sum()), np.round(r, 2).tolist()))
     g_free = float(np.clip(g_l, 0.7, 1.35))   # (a kind of land the island has none of: only a little of the brightness change)
     G = G + np.clip(1 - wsum, 0, 1)[..., None] * g_free
