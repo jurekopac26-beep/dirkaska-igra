@@ -2128,6 +2128,7 @@ const Render = (function () {
     if (!kx.std) kitStdRegions(kx);   // (the bumper heights and the like, for the loft's ends)
     if (typeof look.build !== 'function') kitFail('look.build(K) missing');
     yield; look.build(K); yield;
+    if (typeof DELI !== 'undefined' && DELI.rest) DELI.rest(K, M);   // (the spoilers a vehicle's own build(K) does not ask for, js/deli/spojlerji.js)
     if ((kx.mainHoles || []).some(h => h[2] === 'r')) {   // (an open top: the main loft's roof, kind 'r', with a top panel null: the defaults assume a roof over the driver)
       const b = look.body || {};
       if (!(b.eye && Number.isFinite(b.eye.y) && KIT_EYES.indexOf(b.eye.style) >= 0)) kitFail('an open top (the main loft\'s roof has a top panel null): give body.eye { x, y, style } (the default eye, roofY - 0.22, is under a roof)');

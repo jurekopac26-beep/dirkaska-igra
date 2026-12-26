@@ -1,0 +1,223 @@
+// THE FOUR SPOILERS (docs/deli-stirje.md, the user's wish of 26 December 2026): every vehicle has four places to tap, each with four
+// choices (the stock one and three more, each bigger, better and dearer): the front spoiler (spojler_spredaj), the side spoiler (spojler_strani:
+// the left and the right one purchase), the lower rear one (spojler_zadaj: the diffuser) and the upper rear one (krilo: js/deli.js). The
+// first three were one kit (aero) until then. The stages look alike on all four: 1 black plastic with a thin aluminium strip; 7 in the car's paint (off
+// the road: aluminium) with a black blade; 16 carbon with a red edge, stays and fins.
+//
+// DELI.mesta(M): the places of the four on a vehicle (js/core.js calls it for every model once): those of the old kit (mounts.aero), and what MESTA
+// says of a vehicle that had none. DELI.rest(K, M): draws the fitted ones that the vehicle's own build does not ask for (js/render.js, after its build).
+'use strict';
+(() => {
+  const CF = [0.075, 0.078, 0.085], CF2 = [0.105, 0.11, 0.12], AL = [0.74, 0.76, 0.8], ALB = [0.58, 0.6, 0.64], DK = [0.09, 0.09, 0.1], BP = [0.06, 0.06, 0.065], RED = [0.66, 0.05, 0.045], GR = [0.16, 0.16, 0.17];
+  const TRI = ['spojler_spredaj', 'spojler_strani', 'spojler_zadaj'], st = (n) => n < 7 ? 0 : n < 16 ? 1 : 2;   // (the stage 0-2 of an option)
+  const fc = (K, pts, col, out, o) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    const nn = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; K.face(nn[0] * out[0] + nn[1] * out[1] + nn[2] * out[2] < 0 ? pts.slice().reverse() : pts, col, o); };
+  const LIPS = { zmaj: [[1.84, 2.16, 0.12, 0.93], [-2.09, 0.16, 0.13, 0.05, 0.68]], sakal: [null, [-2.2, 0.24, 0.2, 0.09, 0.88]], merjasec: [[2.19, 2.49, 0.24, 0.98], [-2.46, 0.15, 0.14, 0.14, 1.4]], ris: [[1.97, 2.27, 0.23, 0.95], [-2.19, 0.16, 0.22, 0.14, 1.6]], kondor: [[2.16, 2.44, 0.15, 0.95], [-2.34, 0.15, 0.14, 0.14, 1.4]],
+    skorpijon: [[1.9, 2.38, 0.13, 0.82], [-2.12, 0.142, 0.448, 0.02, 1.5, 0.205]], postri: [null, [-1.97, 0.17, 0.26, 0.06, 1.1], [-0.92, 0.68, 0.16, 0.08, 0.845, 0.05]], gams: [[1.96, 2.16, 0.2, 0.87]], kuna: [[1.82, 2.06, 0.22, 0.88]] };
+  const FLW = { panter: 0.045 };   // (the rear arches' flares narrower: a window comes down beside them)
+
+  // ---- cars (el 0 the front, 1 the sides, 2 the rear) ----
+  function avto(K, n, m, M, el) {
+    const P = K.paint, xf = m.xf, xr = m.xr, W = m.w, yf = m.yf, yr = m.yr, s0 = m.sill ? m.sill[0] : 0, s1 = m.sill ? m.sill[1] : 0, ws = m.ws, ys = m.ys;
+    // the exhaust's tips (the fitted one's, else the stock one: exh): a centre exit's cut-out (cx, its half width: the diffuser's gap), the side ones
+    const ex = K.fitted && K.fitted.auspuh, ma = M && M.def.mounts && M.def.mounts.auspuh, TP = ex && ma && DELI.tips ? DELI.tips(ex, ma) : m.exh ? [[m.exh[0], m.exh[1]]] : [];
+    // (tips near the middle, |z| under 0.15: a centre exit, the diffuser's gap round them; JASTREB's twin pipes under the plate, stock or fitted there)
+    const cx = Math.max(ex && ma && !ma.mid && DELI.centreCut ? DELI.centreCut(ex) : 0, ...TP.filter(t => Math.abs(t[0]) < 0.15).map(t => Math.abs(t[0]) + t[1] + 0.01)), sideT = TP.filter(t => Math.abs(t[0]) >= 0.15);
+    const oF = { part: m.partF || 'bumperF' }, oR = { part: m.partR || 'bumperR' }, oS = { part: 'body' }, ez = m.exh && Math.abs(m.exh[0]) >= 0.15 ? Math.abs(m.exh[0]) - m.exh[1] - 0.03 : W;   // (ez: the rear's middle pieces end short of a side exhaust)
+    const LI = m.lipIn != null ? m.lipIn : 0.12;
+    // the rear: the lips at its corners (clear of the exhaust), a diffuser in its middle with k fins
+    // (the lip on the stock exhaust's side from just in of it (KOLIBRI's: the tip through it); a tip at its end: the lip short of it)
+    const rearLips = (col) => { for (const sd of [-1, 1]) { let zb = W * 0.985;
+      for (const [z, r] of sideT) if (Math.sign(z) === sd && Math.abs(z) - r - 0.01 < zb && Math.abs(z) + r + 0.01 > zb) zb = Math.abs(z) - r - 0.01;
+      const za = sd < 0 && m.exh && m.exh[0] < 0 && ez + 0.05 < zb ? ez + 0.02 : 0.36, ring = (z) => [[xr + 0.12, yr + 0.004], [xr - 0.004, yr + 0.03], [xr - 0.028, yr - 0.02], [xr - 0.02, yr - 0.045], [xr + 0.12, yr - 0.04]].map(([x, y]) => [x, y, sd * z]);
+      if (zb - za >= 0.03) K.skin([ring(za), ring(zb)], col, col, col, oR); } };
+    const LP = LIPS[M && M.id] || [], GY = 0.035, l0 = LP[0] || (m.lipF ? [m.lipF[0] - m.lipF[2] / 2, m.lipF[0] + m.lipF[2] / 2, m.lipF[1], m.lipF[4] / 2] : [xf, xf, yf, W]);
+    const LF = [l0[1] - xf, l0[2], l0[3]], WF = Math.max(W, LF[2] + 0.005), xB = Math.min(xf - LI, l0[0]);   // (the stock lip: out in front, its foot, its half width; xB: the kits' back edge; GY: the lowest foot over the road)
+    const HX = Math.min(0.15, Math.max(0, yf - 0.3) * 0.45), foot = (h) => Math.max(GY, Math.min(yf - h - HX, LF[1] - h * 0.3)), foot2 = (h) => Math.min(ys - 0.012, Math.max(GY, ys - h)), LB = LI * 0.75;
+    // a chin under the bumper from its face down and out to the edge, the ends drawn back; a fence at each end of it, up past the bumper's foot
+    const apron = (col, d, y0) => { const ring = (z, k) => [[xf - LI, yf + 0.004], [xf + 0.004, yf + 0.03], [xf + d * k, y0 + (yf - y0) * 0.42], [xf + d * k + 0.006, y0], [xB, y0 + 0.008]].map(([x, y]) => [x, y, z]);
+      K.skin([[-WF, 0.6], [-WF * 0.82, 1], [WF * 0.82, 1], [WF, 0.6]].map(([z, k]) => ring(z, k)), col, col, col, oF); };
+    // an air dam straight down from the bumper, a flat lip out in front along its foot
+    const dam = (col, d, y0) => { const ring = (z, k) => [[xf - LI, yf + 0.004], [xf + 0.006, yf + 0.03], [xf + 0.016, y0 + 0.016], [xf + d * k, y0 + 0.013], [xf + d * k, y0], [xB, y0 + 0.004]].map(([x, y]) => [x, y, z]);
+      K.skin([[-WF, 0.62], [-WF * 0.84, 1], [WF * 0.84, 1], [WF, 0.62]].map(([z, k]) => ring(z, k)), col, col, col, oF); };
+    const fences = (col, d, y0, up, z, th) => { for (const sd of [-1, 1]) K.endplate([[xf - LB, y0], [xf + d, y0], [xf + d - 0.03, y0 + (yf + up - y0) * 0.45], [xf - LB, yf + up]], sd * z, th, col, oF); };
+    // a skirt of the section pr [out past the side, up from the sill's foot], its foot at y0; a line along its edge; the fin on it ahead of the rear arch
+    const skirt2 = (pr, y0, col, line, fin) => { if (!m.sill) return; for (const sd of [-1, 1]) { const Z = (o) => sd * (ws + o), sec = pr.concat([[-0.06, y0 + 0.004 - ys]]);
+      K.skin([s0, s1].map(x => sec.map(([o, u]) => [x, ys + u, Z(o)])), col, col, col, oS);
+      if (line) { const z = Z(line.o + 0.0012); fc(K, [[s0 + 0.02, line.y, z], [s1 - 0.02, line.y, z], [s1 - 0.02, line.y + line.h, z], [s0 + 0.02, line.y + line.h, z]], line.col, [0, 0, sd], oS); }
+      if (fin) K.endplate([[s0 + 0.01, fin.y], [s0 + fin.l, fin.y], [s0 + 0.03, fin.y + fin.h]], Z(fin.o), 0.012, fin.col, oS); } };
+    // the diffuser: the valance, the plate from under the floor up and out behind the bumper (out), its strakes standing under it (wedges, thin in front), k of them on each side of the middle's gap
+    const ezT = Math.min(W - 0.02, ...sideT.map(t => Math.abs(t[0]) - t[1] - 0.03)), diff2 = (col, fin, D0, out, dep, k, low, edge) => { const D = Math.max(0.16, Math.min(D0, ezT)), g = cx && cx + 0.006 < D - 0.05 ? cx + 0.006 : 0, V = W - 0.075, xa = xr + 0.2, xb = xr - out, ya = Math.max(GY + low, yr - dep), yb = yr + 0.012, at = (x) => ya + (yb - ya) * (xa - x) / (xa - xb);
+      const v0 = m.valY != null ? m.valY : yr - 0.015, val = Math.min(v0, at(xr) - 0.006), vh = v0 + 0.045 - val;   // (the valance reaches down to the plate)
+      if (g && m.valY == null) for (const sd of [-1, 1]) K.box(xr + 0.06, val, sd * (V + g) / 2, 0.13, vh, V - g, 0, BP, null, true, oR); else K.box(xr + 0.06, val, 0, 0.13, vh, 2 * V, 0, BP, null, true, oR);
+      for (const [z0, z1] of g ? [[-D, -g], [g, D]] : [[-D, D]]) { fc(K, [[xa, ya, z0], [xa, ya, z1], [xb, yb, z1], [xb, yb, z0]], col, [0, 1, 0], oR); fc(K, [[xa, ya - 0.01, z0], [xa, ya - 0.01, z1], [xb, yb - 0.01, z1], [xb, yb - 0.01, z0]], K.shade(col, 0.8), [0, -1, 0], oR); fc(K, [[xb, yb, z0], [xb, yb, z1], [xb, yb - 0.01, z1], [xb, yb - 0.01, z0]], edge || fin, [-1, 0, 0], oR); }
+      const strake = (z, y1) => { const t = 0.007, xf0 = xr + 0.16, yt = at(xf0), a = [xf0, yt, z], b = [xf0, yt - 0.02, z]; for (const s of [-1, 1]) fc(K, [a, b, [xb + 0.012, y1, z + s * t], [xb - 0.004, yb, z + s * t]], fin, [0, 0, s], oR); fc(K, [[xb + 0.012, y1, z - t], [xb + 0.012, y1, z + t], [xb - 0.004, yb, z + t], [xb - 0.004, yb, z - t]], fin, [-1, 0, 0], oR); };
+      const z0 = g ? g + 0.006 : 0; for (let i = 0; i < k; i++) { const z = z0 + (D - 0.008 - z0) * (g ? i / (k - 1) : (i + 0.5) / (k - 0.5)), y1 = Math.max(GY, (i === k - 1 ? ya - low : ya - low * 0.55)); strake(z, y1); strake(-z, y1); } };
+    // the arches' flares: a filler cap on the side (the fitted one) keeps its room beside them
+    const cap = K.fitted && K.fitted.zamasek && M && M.def.mounts && M.def.mounts.zamasek && DELI.capBox ? DELI.capBox(M, M.def.mounts.zamasek, K.fitted.zamasek) : null;
+    const flares2 = (col, out, wide) => { for (const A of K.arches) { const wa = A.x > 0 ? (m.wsF != null ? m.wsF : ws) : (m.wsR != null ? m.wsR : ws), r0 = A.r - (m.archIn != null ? m.archIn : 0.012); let r1 = A.r + (A.x < 0 && M && FLW[M.id] || wide);
+      if (cap) r1 = Math.max(A.r + 0.02, Math.min(r1, Math.hypot(Math.max(0, Math.abs(cap[0] - A.x) - cap[2]) * K.sx, Math.max(0, Math.abs(cap[1] - (A.y != null ? A.y : K.rw)) - cap[3])) - 0.008));
+      for (const sd of [-1, 1]) K.flare(A.x, r0, r1, sd * (wa - 0.004), sd * (wa + out), col, { n: 5, y: A.y, part: 'body' }); } };
+    if (el === 0) {
+      if (n < 7) {   // a low black lip with an aluminium line
+        const y0 = foot(0.06), d = Math.max(0.075, LF[0] + 0.03), we = WF * 0.84, xe = xf + d + 0.001;
+        dam(BP, d, y0); fences(GR, d * 0.95, y0, 0.07, WF - 0.004, 0.014);
+        fc(K, [[xe, y0, -we], [xe, y0, we], [xe, y0 + 0.013, we], [xe, y0 + 0.013, -we]], AL, [1, 0, 0], oF);
+      } else if (n < 16) {   // a painted apron on a black blade
+        const y0 = foot(0.075), d = Math.max(0.1, LF[0] + 0.045), xo = xf + d + 0.05;
+        apron(P, d, y0); K.plate([[xB, y0 - 0.004, -WF - 0.012], [xB, y0 - 0.004, WF + 0.012], [xo, y0 - 0.004, WF * 0.86], [xo, y0 - 0.004, -WF * 0.86]], 0.012, BP, oF);
+        fences(BP, d * 0.85, y0, 0.11, WF + 0.004, 0.012);
+      } else {   // a carbon splitter with a red edge, stays, fences, two blades on each corner
+        const y0 = foot(0.085), d = Math.max(0.21, LF[0] + 0.14), Wz = WF + 0.03, xe = xf + d + 0.001, xw = xf + 0.002;
+        K.plate([[xB, y0, -Wz], [xB, y0, Wz], [xf + d, y0, Wz], [xf + d, y0, -Wz]], 0.014, CF, oF);
+        fc(K, [[xe, y0 - 0.0065, -Wz], [xe, y0 - 0.0065, Wz], [xe, y0 + 0.0065, Wz], [xe, y0 + 0.0065, -Wz]], RED, [1, 0, 0], oF);
+        fc(K, [[xw, y0 + 0.006, -W + 0.02], [xw, y0 + 0.006, W - 0.02], [xw, yf + 0.006, W - 0.02], [xw, yf + 0.006, -W + 0.02]], BP, [1, 0, 0], oF);
+        fences(CF2, d - 0.004, y0, 0.17, Wz - 0.007, 0.012);
+        for (const sd of [-1, 1]) {
+          const zs = sd * W * 0.62; fc(K, [[xw, yf + 0.12, zs - 0.008], [xw, yf + 0.12, zs + 0.008], [xf + d - 0.035, y0 + 0.006, zs + 0.008], [xf + d - 0.035, y0 + 0.006, zs - 0.008]], AL, [0.5, 1, 0], oF);
+          for (let i = 0; i < 2; i++) { const y = (m.canY != null ? m.canY : 0.3) + i * 0.08; blade(K, xf, y, sd, W, oF); }
+        }
+      }
+    } else if (el === 1) {
+      if (n < 7) { const y1 = foot2(0.03); skirt2([[-0.012, 0.1], [0.04, 0.07], [0.046, y1 - ys + 0.014], [0.036, y1 - ys]], y1, BP, { o: 0.046, y: y1 + 0.018, h: 0.012, col: AL }); }
+      else if (n < 16) { const y1 = foot2(0.05), o = 0.08; skirt2([[-0.012, 0.12], [o * 0.7, 0.092], [o, 0.03], [o - 0.006, y1 - ys]], y1, P, { o: o - 0.003, y: y1 + 0.004, h: 0.022, col: BP }, { o: o * 0.7 - 0.012, y: ys + 0.088, l: 0.26, h: 0.11, col: BP }); }
+      else { const y1 = foot2(0.06), o = 0.125; skirt2([[-0.024, 0.1], [0.006, y1 + 0.02 - ys], [o, y1 + 0.017 - ys], [o, y1 - ys]], y1, CF, { o, y: y1 + 0.001, h: 0.016, col: RED }, { o: o - 0.008, y: y1 + 0.014, l: 0.36, h: Math.max(0.2, ys + 0.15 - y1), col: CF2 }); flares2(CF, 0.095, 0.08); }
+    } else if (n < 7) { rearLips(BP); diff2(BP, GR, 0.36, 0.02, 0.05, 2, 0.02, AL); }   // (two fins: with one a centre exit would divide by zero)
+    else if (n < 16) { rearLips(P); diff2(BP, GR, 0.5, 0.05, 0.075, 3, 0.03); }
+    else diff2(CF, CF2, 0.64, 0.13, 0.1, 3, 0.05, RED);
+  }
+  // a blade on the front's corner (a carbon triangle, both faces and its outer edge)
+  function blade(K, xf, y, sd, W, o) {
+    const a = [xf + 0.004, y, sd * (W - 0.07)], b = [xf + 0.004, y + 0.004, sd * (W + 0.085)], c = [xf - 0.17, y + 0.065, sd * (W + 0.03)], c0 = [c[0], c[1] - 0.012, c[2]];
+    fc(K, [a, b, c], CF2, [0, 1, 0], o); fc(K, [a, b, c0], CF, [0, -1, 0], o); fc(K, [b, c0, c], CF2, [0, 0, sd], o);
+  }
+
+  // ---- off the road: skid plates and rock sliders ----
+  // a skid plate from the bumper's edge (x, y) down and back under the body (dir 1 the front, -1 the rear), a tube over it (2, 3)
+  function smuci(K, x, dir, y, W, s, o, lim) {
+    const h = Math.min([0.09, 0.15, 0.21][s], y - 0.12), d = [0.03, 0.07, 0.12][s], L = [0.2, 0.28, 0.36][s], w = Math.min(W * [0.7, 0.86, 1][s], lim), c = [BP, AL, CF][s], X = (u) => x + dir * u;
+    const ring = (z, k) => [[X(-0.1), y + 0.004], [X(0.005), y + 0.05], [X(d * k), y + 0.01], [X(d * k - L), y - h * k]].map(([a, b]) => [a, b, z]);
+    K.skin([[-w, 0.6], [-w * 0.84, 1], [w * 0.84, 1], [w, 0.6]].map(([z, k]) => ring(z, k)), c, c, c, o);
+    const xe = X(d + 0.002), v = w * 0.84; fc(K, [[xe, y + 0.012, -v], [xe, y + 0.012, v], [xe, y - 0.008, v], [xe, y - 0.008, -v]], [AL, GR, RED][s], [dir, 0, 0], o);
+    if (!s) return;
+    for (const z of [-0.6, -0.2, 0.2, 0.6]) { const u = s === 1 ? 0.035 : 0.015, q = (t, e) => [X(d - L * t) + dir * 0.002, y + 0.01 - (h + 0.01) * t - 0.003, z * w + e]; fc(K, [q(0.28, -u), q(0.28, u), q(0.72, u), q(0.72, -u)], s === 1 ? DK : AL, [dir, -1, 0], o); }
+    const bx = X(d + 0.035), by = y + 0.075, r = [0, 0.024, 0.034][s];
+    K.bar([bx, by, -w * 0.72], [bx, by, w * 0.72], r, s === 1 ? GR : CF2, o); for (const sd of [-1, 1]) K.bar([X(-0.02), by, sd * w * 0.5], [bx, by, sd * w * 0.5], 0.02, GR, o);
+    if (s === 2) for (const sd of [-1, 1]) K.endplate([[X(d - 0.02), y], [X(d - L), y - h], [X(d - L), y - h - 0.05], [X(d * 0.5), y - 0.06]], sd * w * 0.4, 0.012, CF2, o);
+  }
+  function teren(K, n, m, M, el) {
+    const s = st(n);
+    if (el === 0) return smuci(K, m.xf, 1, m.yf, m.w, s, { part: m.partF || 'bumperF' }, 9);
+    if (el === 2) {   // (clear of the exhaust's tips)
+      const ex = K.fitted && K.fitted.auspuh, ma = M && M.def && M.def.mounts.auspuh, T = ex && ma && DELI.tips ? DELI.tips(ex, ma) : m.exh ? [m.exh] : [];
+      return smuci(K, m.xr, -1, m.yr, m.w, s, { part: m.partR || 'bumperR' }, Math.min(9, ...T.filter(t => Math.abs(t[0]) >= 0.15).map(t => Math.abs(t[0]) - t[1] - 0.03)));
+    }
+    // rock sliders: a step board on brackets, a tube along its edge (2, 3), a red line (3)
+    const [a, b] = m.sill, out = [0.07, 0.11, 0.17][s], yb = m.ys - [0.05, 0.07, 0.09][s], t = [0.03, 0.035, 0.04][s], c = [BP, AL, CF][s], o = { part: 'body' };
+    for (const sd of [-1, 1]) {
+      const Z = (q) => sd * (m.ws + q), z = Z(out + 0.001);
+      K.box((a + b) / 2, yb, Z(out / 2 - 0.02), b - a, t, out + 0.04, 0, c, null, false, o); fc(K, [[a, yb, z], [b, yb, z], [b, yb + t, z], [a, yb + t, z]], [AL, GR, RED][s], [0, 0, sd], o);
+      for (const k of [0.15, 0.5, 0.85]) K.box(a + (b - a) * k, yb + t, Z(-0.03), 0.06, Math.max(0.02, m.ys - yb - t + 0.02), 0.05, 0, GR, null, true, o);
+      if (s) K.bar([a + 0.03, yb + t + 0.02, Z(out)], [b - 0.03, yb + t + 0.02, Z(out)], s === 1 ? 0.026 : 0.034, s === 1 ? GR : CF2, o);
+    }
+  }
+
+  // ---- trucks and tankers: an air dam under the bumper, fairings between the axles, a deflector under the tail ----
+  function tovornjak(K, n, m, M, el) {
+    const P = K.paint, s = st(n), c = [BP, P, CF][s], e = [AL, BP, RED][s];
+    if (el === 1) {
+      const [a, b] = m.sill, y0 = m.ys - [0.05, 0.1, 0.15][s], y1 = m.ys + [0.2, 0.34, 0.48][s], out = [0.03, 0.05, 0.08][s], o = { part: 'body' };
+      for (const sd of [-1, 1]) {
+        const Z = (q) => sd * (m.ws + q), z = Z(out + 0.0015), q = (x0, x1, ya, yb, col) => fc(K, [[x0, ya, z], [x1, ya, z], [x1, yb, z], [x0, yb, z]], col, [0, 0, sd], o);
+        K.skin([a, b].map(x => [[-0.03, y1], [out, y1 - 0.04], [out, y0 + 0.02], [out - 0.02, y0], [-0.08, y0 + 0.004]].map(([w, y]) => [x, y, Z(w)])), c, c, c, o);
+        q(a + 0.03, b - 0.03, y0 + 0.03, y0 + [0.05, 0.07, 0.06][s], e); for (let i = 0; i < [0, 3, 5][s]; i++) { const x = b - 0.2 - i * 0.13; q(x - 0.08, x, y1 - 0.22, y1 - 0.08, s === 1 ? BP : AL); }
+      }
+      return;
+    }
+    const F = el === 0, dir = F ? 1 : -1, x = F ? m.xf : m.xr, y = F ? m.yf : m.yr, W = m.w, o = { part: F ? m.partF || 'bumperF' : m.partR || 'bumperR' }, X = (u) => x + dir * u;
+    const h = Math.min([0.12, 0.23, 0.34][s], (y - 0.05) * [0.34, 0.66, 0.96][s]), d = [0.03, 0.06, 0.1][s], y0 = y - h, W9 = W * 0.9, xe = X(d + 0.002);
+    const ring = (z, k) => [[X(-0.06), y + 0.01], [X(0.008), y + 0.05], [X(d * k), y0 + 0.03], [X(d * k), y0], [X(-0.06), y0 + 0.01]].map(([a, b]) => [a, b, z]);
+    K.skin([[-W, 0.4], [-W9, 1], [W9, 1], [W, 0.4]].map(([z, k]) => ring(z, k)), c, c, c, o);
+    if (!s) return fc(K, [[xe, y0 + 0.004, -W9], [xe, y0 + 0.004, W9], [xe, y0 + 0.026, W9], [xe, y0 + 0.026, -W9]], e, [dir, 0, 0], o);
+    const D = d + [0, 0.07, 0.16][s], Wb = W + [0, 0.01, 0.05][s], slab = (u0, v0, u1, v1, w, t, col) => K.plate([[X(u0), v0, -w], [X(u0), v0, w], [X(u1), v1, w], [X(u1), v1, -w]], t, col, o);
+    if (F) {   // a blade along the foot, dark intakes over it; (3) stays and end fences
+      slab(-0.12, y0, D, y0, Wb, 0.016, s === 1 ? BP : CF);
+      const t = 0.5, xi = X(0.008 + (d - 0.008) * t + 0.012); for (const z of [-0.55, 0, 0.55]) fc(K, [[xi, y0 + h * 0.34, z * W - 0.17], [xi, y0 + h * 0.34, z * W + 0.17], [xi, y0 + h * 0.72, z * W + 0.17], [xi, y0 + h * 0.72, z * W - 0.17]], s === 1 ? BP : GR, [dir, 0, 0], o);
+      if (s === 2) for (const sd of [-1, 1]) {
+        K.bar([X(0.004), y + 0.12, sd * W * 0.72], [X(D - 0.04), y0 + 0.01, sd * W * 0.72], 0.012, AL, o);
+        K.endplate([[X(D), y0], [X(-0.02), y0], [X(-0.02), y + 0.16], [X(D * 0.55), y + 0.05]], sd * Wb, 0.016, CF2, o);
+      }
+    } else {   // a plate that sweeps up behind the tail, fins under it
+      const N = s === 1 ? 4 : 6, up = [0, 0.05, 0.1][s];
+      slab(-0.4, y0 - 0.02, D, y0 + up, W * 0.96, 0.016, s === 1 ? BP : CF);
+      for (let i = 0; i < N; i++) K.endplate([[X(D - 0.01), y0 + up], [X(-0.3), y0 - 0.01], [X(-0.24), y0 - 0.09], [X(D - 0.05), y0 - [0, 0.07, 0.1][s]]], (i / (N - 1) * 2 - 1) * W * 0.94, 0.014, s === 1 ? GR : CF2, o);
+    }
+    const yb = F ? y0 : y0 + [0, 0.05, 0.1][s], xb = X(D + 0.0015), wb = F ? Wb : W * 0.96;   // (the blade's edge)
+    fc(K, [[xb, yb - 0.008, -wb], [xb, yb - 0.008, wb], [xb, yb + 0.008, wb], [xb, yb + 0.008, -wb]], s === 1 ? GR : RED, [dir, 0, 0], o);
+  }
+
+  // ---- the open-wheeled FORMULA: more front wing, vanes and floor edges, a longer diffuser with a beam wing ----
+  function formula(K, n, m, M, el) {
+    const s = st(n), P = K.paint;
+    if (el === 0) {
+      const o = { part: 'bumperF' };
+      for (const sd of [-1, 1]) {
+        const w = (z0, z1) => [Math.min(sd * z0, sd * z1), Math.max(sd * z0, sd * z1)], pl = (x0, y0, x1, y1, th, z0, z1, col) => K.wingPlank(x0, y0, x1, y1, th, ...w(z0, z1), col, o);
+        if (s === 0) {   // a third flap, a foot on the end plate
+          pl(2.2, 0.31, 2.08, 0.375, 0.016, 0.42, 0.925, BP); pl(2.079, 0.366, 2.075, 0.384, 0.012, 0.42, 0.925, AL);
+          K.endplate([[2.73, 0.06], [2.08, 0.06], [2.06, 0.4], [2.2, 0.36]], sd * 0.935, 0.016, BP, o);
+        } else if (s === 1) {   // painted: taller end plates, a third and a fourth flap, a black foot plate
+          pl(2.2, 0.31, 2.08, 0.375, 0.016, 0.36, 0.93, P); pl(2.12, 0.4, 2.01, 0.48, 0.016, 0.42, 0.93, BP);
+          K.endplate([[2.76, 0.06], [2.02, 0.06], [1.99, 0.5], [2.14, 0.5], [2.5, 0.26]], sd * 0.945, 0.02, P, o); pl(2.74, 0.055, 2.06, 0.055, 0.016, 0.9, 1.02, BP);
+        } else {   // carbon: tall end plates with a red edge, three flaps, a cascade of two over them, a lip ahead
+          pl(2.2, 0.31, 2.08, 0.375, 0.016, 0.3, 0.93, CF2); pl(2.12, 0.4, 2.01, 0.48, 0.016, 0.34, 0.93, CF2); pl(2.03, 0.505, 1.97, 0.585, 0.016, 0.42, 0.93, RED);
+          K.endplate([[2.86, 0.05], [2.0, 0.05], [1.95, 0.6], [2.12, 0.62], [2.62, 0.3]], sd * 0.95, 0.02, CF, o); fc(K, [[2.12, 0.625, sd * 0.94], [2.12, 0.625, sd * 0.962], [2.62, 0.305, sd * 0.962], [2.62, 0.305, sd * 0.94]], RED, [0.5, 1, 0], o);
+          pl(2.62, 0.27, 2.46, 0.33, 0.014, 0.62, 0.94, CF2); pl(2.5, 0.36, 2.34, 0.43, 0.014, 0.62, 0.94, CF2); pl(2.84, 0.055, 2.04, 0.055, 0.016, 0.9, 1.05, CF);
+        }
+      }
+      if (s === 2) { K.wingPlank(2.86, 0.062, 2.6, 0.07, 0.016, -0.95, 0.95, CF, o); fc(K, [[2.862, 0.053, -0.95], [2.862, 0.053, 0.95], [2.862, 0.071, 0.95], [2.862, 0.071, -0.95]], RED, [1, 0, 0], o); }
+    } else if (el === 1) {
+      const o = { part: 'body' };
+      for (const sd of [-1, 1]) {
+        const ep = (pts, z, th, col) => K.endplate(pts, sd * z, th, col, o), bx = (x0, x1, y, h, z, w, col) => K.box((x0 + x1) / 2, y, sd * z, x1 - x0, h, w, 0, col, null, false, o);
+        if (s === 0) { bx(-1.05, 0.34, 0.07, 0.07, 0.755, 0.03, BP); bx(-1.05, 0.34, 0.14, 0.012, 0.757, 0.034, AL); ep([[1.0, 0.08], [0.72, 0.08], [0.68, 0.36], [0.84, 0.34]], 0.62, 0.016, BP); }
+        else if (s === 1) { bx(-1.08, 0.4, 0.05, 0.03, 0.8, 0.14, BP); bx(-1.08, 0.36, 0.08, 0.13, 0.765, 0.03, P); ep([[1.05, 0.08], [0.7, 0.08], [0.64, 0.46], [0.88, 0.44]], 0.62, 0.018, P); ep([[0.92, 0.08], [0.6, 0.08], [0.56, 0.4], [0.76, 0.38]], 0.73, 0.018, BP); }
+        else {
+          bx(-1.1, 0.5, 0.05, 0.026, 0.84, 0.22, CF); fc(K, [[-1.1, 0.052, sd * 0.952], [0.5, 0.052, sd * 0.952], [0.5, 0.074, sd * 0.952], [-1.1, 0.074, sd * 0.952]], RED, [0, 0, sd], o);
+          ep([[1.1, 0.08], [0.72, 0.08], [0.62, 0.56], [0.9, 0.56]], 0.58, 0.018, CF); ep([[0.98, 0.08], [0.62, 0.08], [0.54, 0.5], [0.8, 0.5]], 0.7, 0.018, CF2); ep([[0.84, 0.08], [0.5, 0.08], [0.44, 0.42], [0.68, 0.42]], 0.82, 0.018, CF);
+          fc(K, [[0.9, 0.565, sd * 0.568], [0.9, 0.565, sd * 0.592], [0.62, 0.565, sd * 0.592], [0.62, 0.565, sd * 0.568]], RED, [0, 1, 0], o);
+          for (let i = 0; i < 4; i++) { const x = 0.12 - i * 0.32; ep([[x, 0.074], [x - 0.24, 0.074], [x - 0.24, 0.24], [x - 0.14, 0.24]], 0.93, 0.014, CF2); }
+        }
+      }
+    } else {
+      const o = { part: 'body' }, ramp = (xb, yb, w, th, col) => K.plate([[-1.98, 0.17, -w], [-1.98, 0.17, w], [xb, yb, w], [xb, yb, -w]], th, col, o), fins = (N, xb, yb, w, low, col) => { for (let i = 0; i < N; i++) K.endplate([[xb, yb], [-1.9, 0.1], [-1.95, 0.05], [xb + 0.03, low]], (i / (N - 1) * 2 - 1) * w, 0.014, col, o); };
+      if (s === 0) { ramp(-2.47, 0.375, 0.5, 0.014, BP); fins(3, -2.46, 0.37, 0.5, 0.12, BP); K.box(-2.473, 0.364, 0, 0.012, 0.024, 1.0, 0, AL, null, false, o); }
+      else if (s === 1) { ramp(-2.56, 0.4, 0.55, 0.016, BP); fins(5, -2.55, 0.395, 0.54, 0.08, GR); K.wingPlank(-2.28, 0.52, -2.5, 0.6, 0.02, -0.5, 0.5, P, o); for (const sd of [-1, 1]) K.endplate([[-2.24, 0.42], [-2.52, 0.4], [-2.56, 0.64], [-2.26, 0.56]], sd * 0.51, 0.016, P, o); }
+      else {
+        ramp(-2.68, 0.43, 0.57, 0.016, CF); fins(7, -2.67, 0.425, 0.56, 0.05, CF2); K.box(-2.685, 0.42, 0, 0.012, 0.022, 1.14, 0, RED, null, false, o);
+        K.wingPlank(-2.26, 0.52, -2.5, 0.6, 0.02, -0.53, 0.53, CF, o); K.wingPlank(-2.44, 0.65, -2.62, 0.74, 0.02, -0.53, 0.53, CF2, o); for (const sd of [-1, 1]) K.endplate([[-2.22, 0.42], [-2.66, 0.42], [-2.68, 0.78], [-2.4, 0.72], [-2.24, 0.56]], sd * 0.54, 0.018, CF, o);
+      }
+    }
+  }
+
+  // ---- where they go on a vehicle that had no kit (or whose kit had no sills). v: whose shapes (cars when missing); 0-2 the three places' own numbers ----
+  const MESTA = {
+    titan: { v: 'tovornjak', 0: { xf: 2.95, w: 1.22, yf: 0.33 }, 1: { sill: [-1.38, 0.98], ws: 1.23, ys: 0.38 }, 2: { xr: -2.95, w: 1.2, yr: 0.65 } },
+    formula: { v: 'formula', 0: {}, 1: {}, 2: {} },
+  };
+  const RIS = { avto, teren, tovornjak, formula };
+  DELI.mesta = (M) => {
+    const X = MESTA[M.id] || {}, d = M.def; if (!d || !d.mounts) return;
+    const m = d.mounts = Object.assign({}, d.mounts), a = m.aero;
+    for (const k of ['lupina', 'krilo']) if (X[k] && !m[k]) m[k] = X[k];
+    TRI.forEach((id, i) => {
+      if (m[id] || !a && !X[i]) return;
+      const q = m[id] = Object.assign({ v: X.v || 'avto' }, a, X[i]);
+      if (!q.sill) q.sill = [-M.b + M.rw + 0.12, M.a - M.rw - 0.12];
+      if (q.ys == null) q.ys = Math.min(q.yf || 9, q.yr || 9);
+    });
+  };
+  DELI.rest = (K, M) => { const f = K.fitted, m = M && M.def && M.def.mounts; if (f && m) for (const id of TRI.concat('krilo')) if (f[id] && m[id]) K.deli(id, () => {}); };
+  DELI.skirts = DELI.frontLip = (n) => !!n;   // (js/deli/zadaj.js: a fitted side or front spoiler takes the place of its own small lip)
+  TRI.forEach((id, el) => DELI.add(id, (K, n, m, M) => { (RIS[m.v] || avto)(K, n, m, M, el); }));
+})();

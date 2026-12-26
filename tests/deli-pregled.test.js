@@ -19,7 +19,7 @@
 //    (Visoki + 8000: what an intact car draws), its inner block (drawn once panels come off) + 300 for each hidden part
 //  - nothing warned (no part fell back)
 // Another vehicle with mounts (the same measures and accepted cases; the part ids for breaking KOLIBRI's and those its mounts name: krilo.part,
-// zarometi.hosts, zadnje_luci.hosts and bar.part, aero's partF / partR, zmigavci's, a part: / parts: of its own; docs/avti-kolibri.md):
+// zarometi.hosts, zadnje_luci.hosts and bar.part, the spoilers' partF / partR, zmigavci's, a part: / parts: of its own; docs/avti-kolibri.md):
 //   node tests/deli-pregled.test.js [vehicle id]
 'use strict';
 const { loadCore } = require('./lib/core.js');
@@ -34,7 +34,7 @@ const HID = ['filter_zraka', 'cip', 'turbo', 'akumulator', 'vzmeti', 'amortizerj
 const EPS = 0.006, LAYER = 0.013, DEEP = 0.1, DIRS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 const GLASS_OK = ['krilo', 'ogledala', 'zaluzije'];
 // the stock part ids each element's triangles may be in ('body': the shell that stays; must: every option has some in each of these)
-const PARTS = { krilo: ['spoiler'], zarometi: ['headL', 'headR', 'body'], aero: ['bumperF', 'bumperR', 'body'], hauba: ['hood'], maska: ['body', 'bumperF'],
+const PARTS = { krilo: ['spoiler'], zarometi: ['headL', 'headR', 'body'], spojler_spredaj: ['bumperF', 'body'], spojler_strani: ['body'], spojler_zadaj: ['bumperR', 'body'], hauba: ['hood'], maska: ['body', 'bumperF'],
   zmigavci: ['body', 'bumperF', 'bumperR', 'mirrorL', 'mirrorR'], relijske_luci: ['bumperF', 'body'], zadnje_luci: ['tailL', 'tailR', 'trunk'], auspuh: ['body'],
   prtljaznik: ['trunk'], vlecne_kljuke: ['bumperF', 'bumperR'], lovilci_blata: ['body'], streha: ['body'], stresna_zajemalka: ['body'], antena: ['aerial'],
   zaluzije: ['trunk'], ogledala: ['mirrorL', 'mirrorR', 'doorL', 'doorR'], vrata: ['doorL', 'doorR'], soncni_pas: ['body'], zamasek: ['body'], celjusti: ['body'] };
@@ -131,7 +131,7 @@ const cross = (A, B, under) => {   // A's edges through B's triangles: the highe
   return h; };
 const sub = (P, ranges) => { const ts = []; for (const [a, b] of ranges || []) for (let v = a; v < b; v += 3) ts.push(v / 3);
   const Q = new Float32Array(ts.length * 9); ts.forEach((t, i) => Q.set(P.subarray(t * 9, t * 9 + 9), i * 9)); const tris = ts.map((_, i) => i); return { P: Q, tris, box: tris.length ? L.boxOf(L.corners(Q, tris)) : null }; };
-const VIS = ELS.filter(id => !hid(id) && alone[id].some(Boolean)), CUT = { 'aero|auspuh': 0.03, 'aero|vlecne_kljuke': 0.03 };   // (through the diffuser: cut-outs)
+const VIS = ELS.filter(id => !hid(id) && alone[id].some(Boolean)), CUT = { 'auspuh|spojler_zadaj': 0.03, 'spojler_zadaj|vlecne_kljuke': 0.03 };   // (through the diffuser: cut-outs; the aero kit is three elements since 26. 12. 2026: its rear one)
 const underOf = (P, U, ids) => {   // a cut-out under the car as fitted: its shell (without the two parts) above the point, nothing below
   const mine = new Uint8Array(P.length / 9); for (const k of ids) for (const [a, b] of U.deli[k] || []) for (let v = a; v < b; v += 3) mine[v / 3] = 1;
   const runs = []; let a0 = -1; for (let t = 0; t <= U.outerN / 3; t++) { const off = t === U.outerN / 3 || mine[t]; if (!off && a0 < 0) a0 = t; if (off && a0 >= 0) { runs.push([a0 * 3, t * 3]); a0 = -1; } }

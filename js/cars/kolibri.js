@@ -217,7 +217,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         });
         K.deli('zmigavci', () => { for (const sd of [-1, 1]) { K.rect(1.703, 0.46, sd * 0.52, 0.16, 0.045, AMB, { part: 'bumperF' });
           K.rect(1.3, 0.7, sd * 0.733, 0.06, 0.024, AMB, { dir: fz(sd), host: 'body' }); } });
-        K.deli('aero', () => { K.box(1.64, 0.19, 0, 0.13, 0.05, 1.28, 0, B, null, false, { part: 'bumperF' }); K.box(-1.63, 0.2, 0, 0.13, 0.045, 1.24, 0, B, null, false, { part: 'bumperR' }); });
+        K.deli('spojler_spredaj', () => K.box(1.64, 0.19, 0, 0.13, 0.05, 1.28, 0, B, null, false, { part: 'bumperF' }));
+        K.deli('spojler_zadaj', () => K.box(-1.63, 0.2, 0, 0.13, 0.045, 1.24, 0, B, null, false, { part: 'bumperR' }));
         // ---- the bonnet's scoop (the intercooler under it): a box rising from the bonnet, its black mouth facing forward (the garage's
         //      bonnet in its place: K.deli, mounts.hauba) ----
         K.part('hood', () => K.deli('hauba', () => {   // (rounded shoulders, its top falling into the bonnet; a mesh in its black mouth)

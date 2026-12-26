@@ -1,5 +1,5 @@
 // The garage's parts (js/deli.js, js/data/deli.js; docs/deli.md) in Node:
-//  - the list: 40 elements, four options each (25. 12. 2026: the car's own, free, and three to buy, each dearer and no worse, the last far
+//  - the list: 42 elements (26. 12. 2026: the aero kit is three, the front, the side and the lower rear spoiler), four options each (25. 12. 2026: the car's own, free, and three to buy, each dearer and no worse, the last far
 //    the dearest; the paint, the numbers and the service 16), DELI.option / element / nums / near; out of range: null
 //  - DELI.effect: every option's kaj_nudi read into numbers (finite; every part of it with a number understood: kg, moč %, oprijem %,
 //    km/h, % zavorne moči, nižje / višje za cm, prepusti % svetlobe, the tyres' suho / mokro / sneg / makadam), a few by hand
@@ -37,7 +37,7 @@ const D = (() => { const ctx = { console, Math, JSON, Object, Array, Number, Str
   for (const f of ['js/data/deli.js', 'js/deli.js'].concat(GROUPS)) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f });
   return vm.runInContext('DELI', ctx); })();
 const EL = D.DATA.elementi;
-check('the list: 40 elements with unique ids', EL.length === 40 && new Set(EL.map(e => e.id)).size === 40, EL.length + ' elements');
+check('the list: 42 elements with unique ids (the aero kit three of them since 26. 12. 2026)', EL.length === 42 && new Set(EL.map(e => e.id)).size === 42, EL.length + ' elements');
 const OLD16 = ['barva', 'stevilke', 'servis'], KN = Array.from({ length: 16 }, (_, i) => i + 1), NS = (id) => D.nums(id);
 const four = (e) => { const c = e.kategorije, m = c[0].moznosti, N = NS(e.id); return c.length === 1 && m.length === 4 && m[0].n === 0 && m[0].cena_eur === 0 && !m[0].kaj_nudi && N.length === 3 && new Set(N).size === 3 && N.every(n => n >= 1 && n <= 16) &&
   m[1].cena_eur > 0 && m[2].cena_eur > m[1].cena_eur && m[3].cena_eur >= 2.4 * m[2].cena_eur && new Set(m.map(o => o.ime)).size === 4 && m.every(o => o.ime && o.ime_en); };
