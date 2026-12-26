@@ -70,7 +70,7 @@
     const ex = K.fitted && K.fitted.auspuh, ma = M && M.def.mounts && M.def.mounts.auspuh, TP = ex && ma && DELI.tips ? DELI.tips(ex, ma, M.id) : m.exh ? [[m.exh[0], m.exh[1]]] : [];
     // (tips near the middle, |z| under 0.15: a centre exit, the diffuser's gap round them; JASTREB's twin pipes under the plate, stock or fitted there)
     // (of the fitted ones those a diffuser 32 cm wide would not fit in between, too: twin pipes close to the middle)
-    const mid = (t) => ex && ma ? Math.min(...TP.filter(u => u[0] * t[0] > 0).map(u => Math.abs(u[0]) - u[1])) < 0.19 : Math.abs(t[0]) < 0.15;
+    const mid = (t) => ex && ma ? Math.min(...TP.filter(u => u[0] * t[0] >= 0).map(u => Math.abs(u[0]) - u[1])) < 0.19 : Math.abs(t[0]) < 0.15;
     const cx = Math.max(ex && ma && !ma.mid && DELI.centreCut ? DELI.centreCut(ex) : 0, ...TP.filter(mid).map(t => Math.abs(t[0]) + t[1] + 0.01)), sideT = TP.filter(t => !mid(t));
     // (a piece across the tail between the heights y0 and y1 leaves the fitted tips out: its stretches of z0…z1 beside them)
     const clear = (z0, z1, y0, y1) => { let L = [[z0, z1]]; if (ex && ma) for (const [z, r, q = r] of TP) if (ma.y + q + 0.004 > y0 && ma.y - q - 0.004 < y1) L = L.flatMap(([a, b]) => z + r + 0.01 <= a || z - r - 0.01 >= b ? [[a, b]] : [[a, z - r - 0.01], [z + r + 0.01, b]]); return L.filter(([a, b]) => b - a >= 0.03); };
@@ -146,10 +146,14 @@
       const z0 = g ? g + 0.006 : 0; for (let i = 0; i < k; i++) { const z = z0 + (D - 0.008 - z0) * (g ? i / (k - 1) : (i + 0.5) / (k - 0.5)), y1 = Math.max(GY, (i === k - 1 ? ya - low : ya - low * 0.55)); strake(z, y1); strake(-z, y1); } };
     // the arches' flares: a filler cap on the side (the fitted one) keeps its room beside them
     const BB = blinkBox(K, M), GB = grilleBox(K, M), RL = K.fitted.relijske_luci === 1 && M && M.def.mounts.relijske_luci ? bowl(K, M, M.def.mounts.relijske_luci) : null;   // (the blinkers, the grille and the bowls fitted beside the kit)
-    const caps = [K.fitted.zamasek && M && M.def.mounts.zamasek && DELI.capBox ? DELI.capBox(M, M.def.mounts.zamasek, K.fitted.zamasek) : null, BB && BB.s].filter(Boolean);
+    const mz = K.fitted.zamasek && M && M.def.mounts.zamasek, capZ = mz && DELI.capBox ? DELI.capBox(M, mz, K.fitted.zamasek) : null, caps = [capZ, BB && BB.s].filter(Boolean);
     const flares2 = (col, out, wide) => { for (const A of K.arches) { const wa = A.x > 0 ? (m.wsF != null ? m.wsF : ws) : (m.wsR != null ? m.wsR : ws), r0 = A.r - (m.archIn != null ? m.archIn : 0.012); let r1 = A.r + (A.x < 0 && M && FLW[M.id] || wide);
-      for (const cap of caps) r1 = Math.max(A.r + 0.02, Math.min(r1, Math.hypot(Math.max(0, Math.abs(cap[0] - A.x) - cap[2]) * K.sx, Math.max(0, Math.abs(cap[1] - (A.y != null ? A.y : K.rw)) - cap[3])) - 0.008));
-      for (const sd of [-1, 1]) K.flare(A.x, r0, r1, sd * (wa - 0.004), sd * (wa + out), col, { n: 5, y: A.y, part: 'body' }); } };
+      const ay = A.y != null ? A.y : K.rw, room = (c) => Math.hypot(Math.max(0, Math.abs(c[0] - A.x) - c[2]) * K.sx, Math.max(0, Math.abs(c[1] - ay) - c[3])), cut = capZ && room(capZ) < A.r + 0.045;   // (a filler cap right over the arch: the flare on its side is cut out for it)
+      for (const cap of caps) if (!cut || cap !== capZ) r1 = Math.max(A.r + 0.02, Math.min(r1, room(cap) - 0.008));
+      const arc = (sd, a0, a1, n) => { if (a1 - a0 > 0.12) K.flare(A.x, r0, r1, sd * (wa - 0.004), sd * (wa + out), col, { n, y: A.y, a0, a1, part: 'body' }); }, E = 0.16, F = Math.PI - 0.16;
+      for (const sd of [-1, 1]) { if (!cut || sd !== (mz.z < 0 ? -1 : 1)) { arc(sd, E, F, 5); continue; }
+        const an = [-1, 1].flatMap(u => [-1, 1].map(v => Math.atan2(capZ[1] + v * capZ[3] - ay, (capZ[0] + u * capZ[2] - A.x) * K.sx))), g = 0.012 / A.r;
+        arc(sd, E, Math.min(...an) - g, 3); arc(sd, Math.max(...an) + g, F, 3); } } };
     const kit1 = () => { const y0 = foot(0.06), d = Math.max(0.075, LF[0] + 0.03); dam(BP, d, y0); fences(GR, d * 0.95, y0, 0.07, WF - 0.004, 0.014); const we = WF * 0.84, xe = xf + d + 0.001;
       fc(K, [[xe, y0, -we], [xe, y0, we], [xe, y0 + 0.013, we], [xe, y0 + 0.013, -we]], AL, [1, 0, 0], oF); keepR();   // (a metal strip along its edge)
       if (LP[1]) { const b = LP[1], u = b[5]; if (!u) stock(b, oR); else K.plate([[1, -1, 0], [1, 1, 0], [-1, 1, u], [-1, -1, u]].map(([s, z, y]) => [b[0] + s * b[2] / 2, b[1] + b[3] / 2 + y, z * b[4] / 2]), b[3], BP, oR); }
