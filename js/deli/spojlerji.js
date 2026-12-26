@@ -44,7 +44,7 @@
       if (!(ex && ma)) for (const [z, r] of sideT) if (Math.sign(z) === sd && Math.abs(z) - r - 0.01 < zb && Math.abs(z) + r + 0.01 > zb) zb = Math.abs(z) - r - 0.01;
       if (sd < 0 && m.exh && m.exh[0] < 0 && ez + 0.05 < zb) za = ez + 0.02;
       const ring = (z) => [[xr + 0.12, yr + 0.004], [xr - 0.004, yr + 0.03], [xr - 0.028 * q, yr - 0.02 * q], [xr - 0.02 * q, yr - 0.045 * q], [xr + 0.12, yr - 0.04 * q]].map(([x, y]) => [x, y, z]);
-      for (const [a, b] of zb - za >= 0.03 ? clear(Math.min(sd * za, sd * zb), Math.max(sd * za, sd * zb), yr - 0.045 * q, yr + 0.03) : []) K.skin([ring(sd * a), ring(sd * b)], col, col, col, oR); } };
+      for (const [a, b] of zb - za >= 0.03 ? clear(Math.min(sd * za, sd * zb), Math.max(sd * za, sd * zb), yr - 0.045 * q, yr + 0.03) : []) K.skin([ring(a), ring(b)], col, col, col, oR); } };
     const LP = LIPS[M && M.id] || [], GY = 0.035, l0 = LP[0] || (m.lipF ? [m.lipF[0] - m.lipF[2] / 2, m.lipF[0] + m.lipF[2] / 2, m.lipF[1], m.lipF[4] / 2] : [xf, xf, yf, W]);
     const SG = signals(M), SF = SG.f, LF = [l0[1] - xf, l0[2], l0[3]], xB = Math.min(xf - LI, l0[0]); let WF = Math.max(W, LF[2] + 0.005);
     if (SF && SF.y0 - 0.005 - yf < 0.06 && SF.z0 < WF && SF.z1 > WF - 0.03 && SF.z1 < WF + 0.04) WF = SF.z1 + 0.016;   // (the stock lip: out in front, its foot, its half width; xB: the kits' back edge; GY: the lowest foot over the road)
@@ -70,11 +70,22 @@
     const ezT = Math.min(W - 0.02, ...sideT.map(t => Math.abs(t[0]) - t[1] - 0.03)), diff2 = (col, fin, D0, out, dep, k, low, edge) => { const D = Math.max(0.1, Math.min(ex && ma ? Math.max(D0, cx + 0.18) : D0, ezT)), c = Math.max(cx, m.gap || 0), g = c && c + 0.006 < D - 0.05 ? c + 0.006 : 0, V = W - 0.075, xb = xr - out, ya = Math.max(GY + low, yr - dep), yb = yr + 0.012, can = ex && ma && DELI.canEnd ? DELI.canEnd(ex, ma, M.id) : null;
       const xa = can && can[1] > ya - 0.02 ? Math.max(xr + 0.06, Math.min(xr + 0.2, can[0] - 0.012)) : xr + 0.2, at = (x) => ya + (yb - ya) * (xa - x) / (xa - xb);   // (it begins behind a fitted silencer as low as it)
       const vx = m.valX || 0.06, v0 = m.valY != null ? m.valY : yr - 0.015, low1 = Math.min(v0, at(xr) - 0.006), cut = sideT.length && v0 - low1 > 0.015, val = cut ? v0 : low1, vh = v0 + 0.045 - val;   // (the valance reaches down to the plate, past the tips only over the plate itself)
-      if (cut) K.box(xr + vx, low1, 0, 0.13, v0 - low1 + 0.002, 2 * D, 0, BP, null, true, oR);
+      if (cut) for (const [z0, z1] of clear(-D, D, low1, v0)) K.box(xr + vx, low1, (z0 + z1) / 2, 0.13, v0 - low1 + 0.002, z1 - z0, 0, BP, null, true, oR);
       for (const [a, b] of g && m.valY == null ? [[-V, -g], [g, V]] : [[-V, V]]) for (const [z0, z1] of clear(a, b, val, val + vh)) K.box(xr + vx, val, (z0 + z1) / 2, 0.13, vh, z1 - z0, 0, BP, null, true, oR);
       for (const [z0, z1] of g ? [[-D, -g], [g, D]] : [[-D, D]]) { fc(K, [[xa, ya, z0], [xa, ya, z1], [xb, yb, z1], [xb, yb, z0]], col, [0, 1, 0], oR); fc(K, [[xa, ya - 0.01, z0], [xa, ya - 0.01, z1], [xb, yb - 0.01, z1], [xb, yb - 0.01, z0]], K.shade(col, 0.8), [0, -1, 0], oR); fc(K, [[xb, yb, z0], [xb, yb, z1], [xb, yb - 0.01, z1], [xb, yb - 0.01, z0]], edge || fin, [-1, 0, 0], oR); }
       const strake = (z, y1) => { const t = 0.007, xf0 = xa - 0.04, yt = at(xf0), a = [xf0, yt, z], b = [xf0, yt - 0.02, z]; for (const s of [-1, 1]) fc(K, [a, b, [xb + 0.012, y1, z + s * t], [xb - 0.004, yb, z + s * t]], fin, [0, 0, s], oR); fc(K, [[xb + 0.012, y1, z - t], [xb + 0.012, y1, z + t], [xb - 0.004, yb, z + t], [xb - 0.004, yb, z - t]], fin, [-1, 0, 0], oR); };
-      const z0 = g ? g + 0.006 : 0; for (let i = 0; i < k; i++) { const z = z0 + (D - 0.008 - z0) * (g ? i / (k - 1) : (i + 0.5) / (k - 0.5)), y1 = Math.max(GY, (i === k - 1 ? ya - low : ya - low * 0.55)); strake(z, y1); strake(-z, y1); } };
+      const z0 = g ? g + 0.006 : 0; for (let i = 0; i < k; i++) { const z = z0 + (D - 0.008 - z0) * (g ? i / (k - 1) : (i + 0.5) / (k - 0.5)), y1 = Math.max(GY, (i === k - 1 ? ya - low : ya - low * 0.55)); strake(z, y1); strake(-z, y1); } return D; };
+    // the fourth stage's corners, from beside the diffuser (D: its half width) out to the bumper's sides: a carbon board with a red edge, an upright
+    // plate at its end; every side tip, stock or fitted, stays out of it
+    const corners = (D) => { const zo = W * 0.985 + 0.014, xo = xr - 0.075, yl = Math.max(GY, yr - 0.11), yt = yr + 0.03, xi = xr + 0.12, sg = M && M.def.mounts && M.def.mounts.zmigavci && M.def.mounts.zmigavci.rear;
+      const yh = sg && Math.abs(sg.z - zo) < 0.13 ? Math.max(yr + 0.025, Math.min(yr + 0.1, sg.y - 0.045)) : yr + 0.1;   // (its top under the rear turn signal)
+      const past = (a, b) => ex && ma ? clear(a, b, yl, yt) : sideT.reduce((L, [z, r]) => L.flatMap(([p, q]) => z + r + 0.012 <= p || z - r - 0.012 >= q ? [[p, q]] : [[p, z - r - 0.012], [z + r + 0.012, q]]), [[a, b]]).filter(([p, q]) => q - p >= 0.03);
+      const ring = (z) => [[xi, yr + 0.004, z], [xr - 0.004, yt, z], [xo, yr - 0.045, z], [xo + 0.012, yl, z], [xi, yl + 0.012, z]];
+      if (zo - D < 0.06) return;
+      for (const sd of [-1, 1]) { let end = false; for (const [a, b] of past(Math.min(sd * (D + 0.012), sd * zo), Math.max(sd * (D + 0.012), sd * zo))) { K.skin([ring(a), ring(b)], CF, CF, CF, oR); if (Math.max(-a, a, -b, b) > zo - 0.002) end = true;
+          fc(K, [[xo - 0.002, yr - 0.045, a], [xo - 0.002, yr - 0.045, b], [xo + 0.002, yr - 0.069, b], [xo + 0.002, yr - 0.069, a]], RED, [-1, 0, 0], oR); }
+        if (end) { K.endplate([[xi + 0.02, yl], [xo - 0.075, yl], [xo - 0.075, yr + 0.02], [xo - 0.02, yh], [xi - 0.06, yh], [xi + 0.02, yr + 0.02]], sd * zo, 0.014, CF2, oR);
+          fc(K, [[xi + 0.02, yl, sd * (zo + 0.009)], [xo - 0.075, yl, sd * (zo + 0.009)], [xo - 0.075, yl + 0.024, sd * (zo + 0.009)], [xi + 0.02, yl + 0.024, sd * (zo + 0.009)]], RED, [0, 0, sd], oR); } } };
     // the arches' flares. What stands on the side over an arch keeps its room (the fitted filler cap on its side, the front arch's largest signal
     // on both): the flare narrower beside it, or cut out round it when it is right over the arch
     const mz = K.fitted && K.fitted.zamasek && M && M.def.mounts && M.def.mounts.zamasek, cap = mz && DELI.capBox ? DELI.capBox(M, mz, K.fitted.zamasek) : null;
@@ -114,7 +125,7 @@
       else { const y1 = foot2(0.06), o = 0.16; skirt2([[-0.024, 0.115], [0.01, y1 + 0.026 - ys], [o, y1 + 0.026 - ys], [o, y1 - ys]], y1, CF, { o, y: y1 + 0.001, h: 0.024, col: RED }, { o: o - 0.008, y: y1 + 0.02, l: 0.48, h: Math.max(0.27, ys + 0.21 - y1), col: CF2 }); flares2(CF, 0.12, 0.085); }
     } else if (n < 7) { rearLips(BP); diff2(BP, GR, 0.36, 0.02, 0.05, 2, 0.02, AL); }   // (two fins: with one a centre exit would divide by zero)
     else if (n < 16) { rearLips(P, 1.6); diff2(BP, GR, 0.54, 0.1, 0.09, 3, 0.035); }
-    else diff2(CF, CF2, 0.72, 0.2, 0.13, 3, 0.07, RED);
+    else corners(diff2(CF, CF2, W < 0.45 || m.gap && W < 0.6 ? 0.72 : Math.min(0.72, W - 0.12), 0.2, 0.13, 3, 0.07, RED));
   }
   // a blade on the front's corner (a carbon triangle, both faces and its outer edge)
   function blade(K, xf, y, sd, W, o, l = 0.17) {
