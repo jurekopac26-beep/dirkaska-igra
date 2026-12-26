@@ -227,10 +227,12 @@
   // the start lamps in one dark panel, its lower edge at p, its face at zp
   const panel = (g, E, p, zp, w = 5.5, H = 1.06) => { g.box(0, p, zp + 0.13, w, H, 0.26, DARK, { bot: true, top: DARK2 }); for (const [u, v] of [[p, p + 0.05], [p + H - 0.05, p + H]]) g.quad([-w / 2, u, zp - 0.004], [w / 2, u, zp - 0.004], [w / 2, v, zp - 0.004], [-w / 2, v, zp - 0.004], [0, 0, -1], ALU2); lampsAt(g, E, p + H / 2, zp - 0.02, 0.35, 1.04, 0.15); };
 
+  // the cloth over the road: its half-width, clear of the legs where the road is narrow
+  const half = (E) => Math.min(6.4, -E.aL - 0.5, E.aR - 0.5);
   const LOOK = {
     // ------------------------------------------------ a: an aluminium truss, the cloth hung on it
     a: (g, E) => {
-      const W = E.aR - E.aL > 24 ? 0.56 : 0.44, h = W / 2, y0 = 6.1, yT = y0 + W, lo = E.lo, c0 = 6.4, u0 = 4.32, u1 = yT - 0.04, zf = h + 0.07;
+      const W = E.aR - E.aL > 24 ? 0.56 : 0.44, h = W / 2, y0 = 6.1, yT = y0 + W, lo = E.lo, c0 = half(E), u0 = 4.32, u1 = yT - 0.04, zf = h + 0.07;
       portal(g, E, W, y0, c0, ALU, ALU2);
       g.cloth(-c0, c0, u0, u1, -zf, -1, E.cell, lo ? 6 : 28, lo ? 1 : 3, 0.07, E.i); g.cloth(-c0, c0, u0, u1, zf, 1, E.cell, lo ? 1 : 10, 1, 0.05, E.i + 2);
       g.tube([-c0 - 0.1, u0 + 0.02, -zf], [c0 + 0.1, u0 + 0.02, -zf], 0.035, ALU2, 4);   // the pole in the lower hem, tied to the towers
@@ -242,7 +244,7 @@
     },
     // ------------------------------------------------ b: two round poles held by guy ropes, the cloth between them on ropes
     b: (g, E) => {
-      const lo = E.lo, L = E.aR - E.aL, S = clamp(0.03 * L, 0.45, 0.85), c0 = 6.4, H = 2.2, hc = 4.38 + H + S, hr = hc + 1.5, hp = (E.k ? hc : hr) + 0.16, dip = (a) => { const t = (a - E.aL) / L; return S * 4 * t * (1 - t); };
+      const lo = E.lo, L = E.aR - E.aL, S = clamp(0.03 * L, 0.45, 0.85), c0 = half(E), H = 2.2, hc = 4.38 + H + S, hr = hc + 1.5, hp = (E.k ? hc : hr) + 0.16, dip = (a) => { const t = (a - E.aL) / L; return S * 4 * t * (1 - t); };
       for (const a of [E.aL, E.aR]) { const sd = a < 0 ? -1 : 1, b = foot(g, E, a, 0.66, 0.66);
         g.tube([a, b, 0], [a, hp, 0], 0.1, ALU, lo ? 5 : 8, 0.08); g.box(a, hp - 0.01, 0, 0.2, 0.05, 0.2, ALU2); if (!lo) g.tube([a, b, 0], [a, b + 0.55, 0], 0.15, STEEL2, 8);   // the pole in its socket
         for (const z of [-1, 1]) { g.box(a + sd * 0.04, b, z * 0.42, 0.52, 0.36, 0.34, CONC2, { rot: 0.1 * z * sd, low: CONC });
@@ -280,9 +282,9 @@
       E.low = Math.min(bL, bR); E.sh.push(['box', aL, 0, 1.7, u], ['box', aR, 0, 1.7, u], ['beam', aL + 0.6, aR - 0.6, u - 0.85, 1.7, 1.7]);
     },
   };
-  LOOK.a.cells = (f) => [{ key: f.k, W: 1280, H: 220, q: 0.8, k: f.k - 2, paint: PAINT[f.k === 0 ? 'start' : f.k === 1 ? 'finish' : 'cp'] }];
-  LOOK.b.cells = (f) => [{ key: f.k, W: 1280, H: 220, q: 0.8, k: f.k - 2, paint: PAINT[f.k === 0 ? 'startB' : f.k === 1 ? 'finishB' : 'cpB'] }, { key: 'l' + f.k, W: 230, H: 98, q: 0.9, k: f.k - 2, paint: PAINT.low }].concat(f.k < 2 ? [{ key: 'r' + f.k, W: 80, H: 80, q: 1.5, k: f.k, paint: PAINT.round }] : []);
-  LOOK.c.cells = (f, L) => [f.k === 0 ? { key: 0, W: 340, H: 170, q: 1.4, paint: PAINT.startC } : f.k === 1 ? { key: 1, W: Math.round((L + 2 * ARCH.out - 2 * ARCH.ch) * 100), H: 207, q: 0.85, paint: PAINT.arch } : { key: f.k, W: 400, H: 230, q: 1.4, k: f.k - 2, paint: PAINT.cpC }];
+  LOOK.a.cells = (f) => [{ key: f.k, W: Math.round(200 * half(f)), H: 220, q: 0.8, k: f.k - 2, paint: PAINT[f.k === 0 ? 'start' : f.k === 1 ? 'finish' : 'cp'] }];
+  LOOK.b.cells = (f) => [{ key: f.k, W: Math.round(200 * half(f)), H: 220, q: 0.8, k: f.k - 2, paint: PAINT[f.k === 0 ? 'startB' : f.k === 1 ? 'finishB' : 'cpB'] }, { key: 'l' + f.k, W: 230, H: 98, q: 0.9, k: f.k - 2, paint: PAINT.low }].concat(f.k < 2 ? [{ key: 'r' + f.k, W: 80, H: 80, q: 1.5, k: f.k, paint: PAINT.round }] : []);
+  LOOK.c.cells = (f, L) => [f.k === 0 ? { key: 0, W: 340, H: 170, q: 1.4, paint: PAINT.startC } : f.k === 1 ? { key: 1, W: Math.round((L + 2 * ARCH.out - 2 * ARCH.ch) * 100), H: 207, q: Math.min(0.85, 20.4 / (L + 2 * ARCH.out - 2 * ARCH.ch)), paint: PAINT.arch } : { key: f.k, W: 400, H: 230, q: 1.4, k: f.k - 2, paint: PAINT.cpC }];
 
   // on a permanent circuit the same three letters mean its own three kinds
   const X3 = [1, 0, 0], Y3 = [0, 1, 0], Z3 = [0, 0, 1];
