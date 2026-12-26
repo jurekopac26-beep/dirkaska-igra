@@ -84,7 +84,8 @@
   // car, with a mount for them or without: their effect and the garage's own look of the level (js/garage3d.js partsFor))
   // (24. 12. 2026, the user: »menjaš vse elemente na vseh vozilih«: the rims on the three and the wing on the two that have no mount for it too,
   // as before their mounts; and on every car a part it already has, mount or not: to change it or take it off, owned())
-  const VEDNO = { formula: ['gume', 'zavore', 'aero', 'platisca', 'krilo'], lm: ['gume', 'zavore', 'aero', 'platisca', 'krilo'], truck: ['gume', 'zavore', 'aero', 'platisca'] };
+  // (K278, 25. 12. 2026: a tap on the calipers opens their menu on every car, so the calipers on the three too, as before their mounts)
+  const VEDNO = { formula: ['gume', 'zavore', 'celjusti', 'aero', 'platisca', 'krilo'], lm: ['gume', 'zavore', 'celjusti', 'aero', 'platisca', 'krilo'], truck: ['gume', 'zavore', 'celjusti', 'aero', 'platisca'] };
   const owned = (el, id) => { const k = S.cars[id || S.car]; return !!(k && k.parts && k.parts[el]); };
   const place = (el, id) => { const Mm = model(id || S.car); if (Mm && VEDNO[Mm.id] && VEDNO[Mm.id].includes(el)) return true; if (!Mm || typeof DELI === 'undefined' || !DELI.has(el)) return true; const mt = DELI.mounts(Mm); if (!Mm.kit && !(mt && mt.lupina)) return true; return !!(mt && mt[el]); };
   const shows = (el, id) => place(el, id) || owned(el, id);
