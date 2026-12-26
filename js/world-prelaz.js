@@ -1747,6 +1747,7 @@
       for (let k = 0; k < q.length; k += ca.itemSize) if (q[k + 1] > q[k]) { q[k] *= PLT[0]; q[k + 1] *= PLT[1]; q[k + 2] *= PLT[2]; } ca.needsUpdate = true; }
     if (PLT || lt) out.rastje = { moc: World.rastje.MOC, tla: PLT, drevesa: lt };
     for (const t of pk) t.addTo(root, false);
+    if (L.plantLodHi && LOD.tier > 0) { const n = out.treeLod; out.treeLodHi = L.plantLodHi; treeLod(root, out, pMat, true); out.treeLod += n; out.treeLodHi = L.treeLodHi; }   // (L.plantLodHi, Llogara's: the cushions, the boulders and the stones above NIZKA with the light shape from so many metres on, as the trees)
 
     /* ---- the slopes: blocks at the foot of the cuts, crags and slabs where the slope rises steep beside the road, old snow in the shady gullies high up ---- */
     let nSnow = 0;
@@ -1767,7 +1768,6 @@
       }
       if (L.cragDraws) { RV = rng(L.seed + 81); for (let k = 0, n = L.cragDraws[LOD.tier]; k < n; k++) RV(); }   // (L.cragDraws: the crags' numbers start where they did when the blocks above drew that many: a pass's crags stay where they stood when its ground changed under a few blocks, Gudauri's; by the graphics tier, NIZKA first: the blocks' reach, and with it their draws, is the tier's)
       for (let s = 16; s < T.len - 16; s += 14) for (const side of [-1, 1]) {   // crags and slabs where the slope is steep (the schist: flatter, tilted slabs)
-    if (L.plantLodHi && LOD.tier > 0) { const n = out.treeLod; out.treeLodHi = L.plantLodHi; treeLod(root, out, pMat, true); out.treeLod += n; out.treeLodHi = L.treeLodHi; }   // (L.plantLodHi, Llogara's: the cushions, the boulders and the stones above NIZKA with the light shape from so many metres on, as the trees)
         if (RV() < 0.4) continue;
         const [x, z] = onSide(s, side, 8 + RV() * 80); if (excluded(x, z, 1) || vrNear(x, z).dd < 6 || vrDist(x, z) > Math.min(LOD.cap(110), L.cragFar || Infinity)) continue;   // (L.cragFar: a pass's own reach, Furka's; L.blend: on its steeper slope a crag as tall as the slope is steep, no slab hanging over it)
         const sl = caSlope(x, z); if (sl < 0.6 && vrLC(x, z) !== 4) continue;

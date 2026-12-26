@@ -55,6 +55,11 @@ try {
       for (let k = 0; k < 2; k++) await new Promise(r => requestAnimationFrame(r));   // (a frame of the new world drawn first: what follows the camera is set, e.g. Pikes Peak's shadow casters and haze, however long its first frame took)
       const W = Render.world, race = window.__game.race, Tr = race.track;
       World.update(W, 0, null);   // animated scenery (boats on the lake, water) to its pose at time 0, so the fingerprint does not depend on timing
+      // (a look's own LOD distance above NIZKA, L.treeLodHi / L.plantLodHi, js/world-prelaz.js treeLod: which chunks have their light shape goes with the
+      // camera, and where it is after the frames above with their timing, so a chunk at the limit fell now this way, now that (Llogara). For the fingerprint
+      // the camera at one place, 10 m behind the start line; first far away, so that what holds its shape near a limit starts from the same one)
+      if (W.treeLodHi && W.dyn.afterCam) { const k = Tr.idx(Tr.startS - 10), at = (x, y, z) => ({ position: { x, y, z } });
+        for (const c of [at(1e6, 0, 1e6), at(Tr.px[k], Tr.hy[k] + 3, Tr.pz[k])]) W.dyn.afterCam(c, null); }
       Render.setStartLights(0, false);   // (the start lights change colour a moment after the race starts)
       const fnv = (h, u32) => { for (let i = 0; i < u32.length; i++) { h ^= u32[i]; h = Math.imul(h, 16777619) >>> 0; } return h; };
       const u32 = (a) => {   // any array as 32-bit words
@@ -69,11 +74,6 @@ try {
       const groups = {}; let h = 2166136261, meshes = 0, verts = 0, inst = 0, bbM = 0, bbCast = false;
       W.root.updateMatrixWorld(true);
       W.root.traverse(o => {
-      // (a look's own LOD distance above NIZKA, L.treeLodHi / L.plantLodHi, js/world-prelaz.js treeLod: which chunks have their light shape goes with the
-      // camera, and where it is after the frames above with their timing, so a chunk at the limit fell now this way, now that (Llogara). For the fingerprint
-      // the camera at one place, 10 m behind the start line; first far away, so that what holds its shape near a limit starts from the same one)
-      if (W.treeLodHi && W.dyn.afterCam) { const k = Tr.idx(Tr.startS - 10), at = (x, y, z) => ({ position: { x, y, z } });
-        for (const c of [at(1e6, 0, 1e6), at(Tr.px[k], Tr.hy[k] + 3, Tr.pz[k])]) W.dyn.afterCam(c, null); }
         if (!o.isMesh && !o.isLine && !o.isPoints) return;
         if (o.name === 'brakeBoards') { bbM++; bbCast = bbCast || o.castShadow; }
         const g = o.geometry, pos = g && g.attributes && g.attributes.position; if (!pos) return;
