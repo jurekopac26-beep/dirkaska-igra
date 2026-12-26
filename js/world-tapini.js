@@ -109,11 +109,14 @@
     const dot = (i, j, c, q, k) => { const n = (j * N + i) * 4, o = 1 - k; q *= k; F[n] = F[n] * o + c[0] * q; F[n + 1] = F[n + 1] * o + c[1] * q; F[n + 2] = F[n + 2] * o + c[2] * q; F[n + 3] = F[n + 3] * o + k; };
     // a leaf: its foot at (x, y), along the angle a, L long, W wide; one half lighter than the other, darker at the foot, a light midrib
     const leaf = (x, y, a, L, W, c) => { x *= K; y *= K; L *= K; W *= K;
-      const ca = Math.cos(a), sa = Math.sin(a), m = W * 0.55 + 1, x2 = x + ca * L, y2 = y + sa * L, i1 = Math.min(w1, Math.ceil(Math.max(x, x2) + m)), j1 = Math.min(h1, Math.ceil(Math.max(y, y2) + m)), rib = W * 0.05 + 0.2;
-      for (let j = Math.max(h0, Math.floor(Math.min(y, y2) - m)); j <= j1; j++) for (let i = Math.max(w0, Math.floor(Math.min(x, x2) - m)); i <= i1; i++) {
-        const dx = i + 0.5 - x, dy = j + 0.5 - y, u = dx * ca + dy * sa; if (u <= 0 || u >= L) continue;
+      const ca = Math.cos(a), sa = Math.sin(a), m = W * 0.55 + 1, x2 = x + ca * L, y2 = y + sa * L, i1 = Math.min(w1, Math.ceil(Math.max(x, x2) + m)), j1 = Math.min(h1, Math.ceil(Math.max(y, y2) + m)), rib = W * 0.05 + 0.2, i0 = Math.max(w0, Math.floor(Math.min(x, x2) - m));
+      for (let j = Math.max(h0, Math.floor(Math.min(y, y2) - m)); j <= j1; j++) { const dy = j + 0.5 - y, X = x - 0.5; let e0 = i0, e1 = i1;   // (e0 to e1: this row's points between the leaf's ends and on its strip)
+        if (ca) { const p = -dy * sa / ca, q = p + L / ca; e0 = Math.max(e0, Math.floor(X + Math.min(p, q))); e1 = Math.min(e1, Math.ceil(X + Math.max(p, q))); }
+        if (sa) { const p = (dy * ca - m) / sa, q = (dy * ca + m) / sa; e0 = Math.max(e0, Math.floor(X + Math.min(p, q))); e1 = Math.min(e1, Math.ceil(X + Math.max(p, q))); }
+        for (let i = e0; i <= e1; i++) {
+        const dx = i + 0.5 - x, u = dx * ca + dy * sa; if (u <= 0 || u >= L) continue;
         const t = u / L, s = dy * ca - dx * sa, as = Math.abs(s), k = W * 1.3 * Math.sqrt(t) * (1 - t) - as + 0.5; if (k <= 0) continue;
-        dot(i, j, c, (s > 0 ? 1.12 : 0.86) * (0.7 + 0.42 * t) + (as < rib ? 0.16 : 0), k < 1 ? k : 1); } };
+        dot(i, j, c, (s > 0 ? 1.12 : 0.86) * (0.7 + 0.42 * t) + (as < rib ? 0.16 : 0), k < 1 ? k : 1); } } };
     // a blade, a stem: a curve that thins out from w to wt; c at its foot, c2 at its tip; it bends by 'bend' over its length
     const blade = (x, y, a, L, w, wt, c, c2, bend) => { const n = Math.max(2, Math.ceil(L * K / 1.6)), d = L * K / n; let px = x * K, py = y * K;
       for (let k = 0; k <= n; k++) { const t = k / n, r = Math.max(0.35, lerp(w, wt, t) * K * 0.5), col = mix3(c, c2, t);
@@ -426,14 +429,16 @@
   let kroT = null;
   function krosnje() {   // rgb the crowns from above, alpha their height: where two projections meet on a steep slope, the higher crown covers the lower one
     if (kroT) return kroT;
-    const N = 512, M = 72, PX = N / M, R = rng(50651), Z = new Float32Array(N * N), C = new Float32Array(N * N * 3), L = new Float32Array(N * N).fill(0.8), D = new Uint8Array(N * N * 4), W = (v) => ((v % N) + N) % N;
+    const N = 512, M = 72, PX = N / M, R = rng(50651), Z = new Float32Array(N * N), C = new Float32Array(N * N * 3), L = new Float32Array(N * N).fill(0.8), D = new Uint8Array(N * N * 4), W = (v) => v & (N - 1), KU = [];
     for (let k = 0; k < N * N; k++) { C[k * 3] = 0.032; C[k * 3 + 1] = 0.052; C[k * 3 + 2] = 0.026; }
-    const dome = (cx, cy, r, top, c, p1) => { for (let y = Math.floor(cy - r * 1.15); y <= cy + r * 1.15; y++) for (let x = Math.floor(cx - r * 1.15); x <= cx + r * 1.15; x++) {
-      const dx = x + 0.5 - cx, dy = y + 0.5 - cy, q = Math.hypot(dx, dy) / (r * (1 + 0.13 * Math.sin(Math.atan2(dy, dx) * 5 + p1))); if (q >= 1) continue;
-      const h = top - r * (1 - Math.sqrt(1 - q * q)), k = W(y) * N + W(x); if (h <= Z[k]) continue; Z[k] = h; const g = 0.58 + 0.42 * Math.pow(1 - q, 0.5); for (let i = 0; i < 3; i++) C[k * 3 + i] = c[i] * g; } };
+    const dome = ([cx, cy, r, top, c, p1]) => { for (let y = Math.floor(cy - r * 1.15); y <= cy + r * 1.15; y++) for (let x = Math.floor(cx - r * 1.15); x <= cx + r * 1.15; x++) {
+      const dx = x + 0.5 - cx, dy = y + 0.5 - cy, k = W(y) * N + W(x), w = 1 - (dx * dx + dy * dy) / (1.2769 * r * r); if (w <= 0 || top - r * (1 - Math.sqrt(w)) <= Z[k]) continue;   // (off the dome at its widest, 1.13 r, or under a higher one: most of them)
+      const q = Math.hypot(dx, dy) / (r * (1 + 0.13 * Math.sin(Math.atan2(dy, dx) * 5 + p1))); if (q >= 1) continue;
+      const h = top - r * (1 - Math.sqrt(1 - q * q)); if (h <= Z[k]) continue; Z[k] = h; const g = 0.58 + 0.42 * Math.pow(1 - q, 0.5); for (let i = 0; i < 3; i++) C[k * 3 + i] = c[i] * g; } };
     for (let j = 0; j < 430; j++) { const r = (1.7 + 4.2 * Math.pow(R(), 1.7)) * PX, w = R(), l = 0.78 + R() * 0.5, pale = R() < 0.03, cx = R() * N, cy = R() * N, top = r + R() * 4 * PX, c = pale ? [0.155 * l, 0.2 * l, 0.1 * l] : [lerp(0.085, 0.135, w) * l, lerp(0.158, 0.186, w) * l, lerp(0.08, 0.068, w) * l];   // (a crown: a dome of lumps, the upper ones lighter)
-      for (let k = 0, n = 7 + Math.round(r * 0.5); k < n; k++) { const a = R() * TAU, u = Math.sqrt(R()) * 0.78, up = Math.sqrt(1 - u * u), t = 0.6 + 0.55 * up * up; dome(cx + Math.cos(a) * u * r, cy + Math.sin(a) * u * r, r * (0.3 + R() * 0.16), top - r * (1 - up) + r * 0.1, [c[0] * t, c[1] * t, c[2] * t], R() * TAU); } }
-    for (let j = 0; j < 30000; j++) { const r = 1.6 + 2.6 * R() * R(), cx = R() * N, cy = R() * N, t = 0.62 + R() * 0.3; for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) { const q = Math.hypot(x + 0.5 - cx, y + 0.5 - cy) / r; if (q < 1) L[W(y) * N + W(x)] = t + 0.62 * Math.sqrt(1 - q * q); } }   // (tufts of leaves, each light in its middle)
+      for (let k = 0, n = 7 + Math.round(r * 0.5); k < n; k++) { const a = R() * TAU, u = Math.sqrt(R()) * 0.78, up = Math.sqrt(1 - u * u), t = 0.6 + 0.55 * up * up; KU.push([cx + Math.cos(a) * u * r, cy + Math.sin(a) * u * r, r * (0.3 + R() * 0.16), top - r * (1 - up) + r * 0.1, [c[0] * t, c[1] * t, c[2] * t], R() * TAU]); } }
+    KU.sort((a, b) => b[3] - a[3]).forEach(dome);
+    for (let j = 0; j < 30000; j++) { const r = 1.6 + 2.6 * R() * R(), cx = R() * N, cy = R() * N, t = 0.62 + R() * 0.3; for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, w = 1 - (dx * dx + dy * dy) / (r * r); if (w > 0) L[W(y) * N + W(x)] = t + 0.62 * Math.sqrt(w); } }   // (tufts of leaves, each light in its middle)
     let zm = 0; for (let k = 0; k < N * N; k++) zm = Math.max(zm, Z[k]);
     for (let k = 0; k < N * N; k++) { for (let i = 0; i < 3; i++) D[k * 4 + i] = clamp(Math.round(C[k * 3 + i] * L[k] * 255), 0, 255); D[k * 4 + 3] = clamp(Math.round((Z[k] / zm) * 255), 0, 255); }
     return (kroT = API.ownRnd(() => { const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return { t, M }; }));
@@ -460,11 +465,7 @@
     return (x, z) => { let b = 1e9; for (const q of O) b = Math.min(b, (q[0] - x) ** 2 + (q[1] - z) ** 2); return 1 - sstep(20, 24, Math.sqrt(b)); };
   }
   function dalec(ctx) {
-    const { root, out } = ctx, low = API.LOD.tier === 0, G = API.VR.G, st = World.ext.tapini.dalec = { tris: 0, meshes: 0 }, { t, M } = krosnje(), m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true }); m.userData.wet = true;
-    m.onBeforeCompile = (sh) => {   // (uv.x: turns of the picture per metre; three projections, for a slope of any steepness)
-      sh.vertexShader = 'varying vec3 vKP; varying vec3 vKN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvKP = position * uv.x; vKN = normal;');
-      sh.fragmentShader = 'varying vec3 vKP; varying vec3 vKN;\n' + sh.fragmentShader.replace('#include <map_fragment>', 'vec3 kn = normalize(vKN); kn *= kn; vec4 ka = texture2D(map, vKP.xz), kb = texture2D(map, vKP.zy + 0.37), kc = texture2D(map, vKP.xy + 0.71); vec3 kh = (vec3(ka.a, kb.a, kc.a) + 0.2) * vec3(kn.y * 1.5, kn.x, kn.z);\ndiffuseColor.rgb *= mix(vec3(1.0), kh.x > max(kh.y, kh.z) ? ka.rgb : kh.y > kh.z ? kb.rgb : kc.rgb, vColor.a);').replace('#include <color_fragment>', 'diffuseColor.rgb *= vColor.rgb;'); };
-    m.customProgramCacheKey = () => 'tapiniDalec';
+    const { root, out } = ctx, low = API.LOD.tier === 0, G = API.VR.G, st = World.ext.tapini.dalec = { tris: 0, meshes: 0 };
     const hs = (a, b) => rpHash(a * 3 + 911, b * 5 - 377);
     // a net of K m, od(x, z, d) metres past its beginning and at most D1 m off the road, up(o, r, f, d, x, z) metres over the ground (o: od, r: chance, f: the forest's share); its material, whether it takes
     // shadows, and bar(x, z, f, d, i, j): a vertex's uv and four colour numbers
@@ -486,7 +487,11 @@
     if (low) return;
     // the crowns (a forest ends with a step, not a ramp; over the shared mist sheets, which lie 2, 6 and 10 m over the ground: a sloping roof cut them into pale shards)
     // (open land within the mist's reach lies as high as the crowns for the same reason; over the river's open pieces the roof goes under the ground)
-    const odp = reka(root);
+    const odp = reka(root), { t, M } = krosnje(), m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true }); m.userData.wet = true;
+    m.onBeforeCompile = (sh) => {   // (uv.x: turns of the picture per metre; three projections, for a slope of any steepness)
+      sh.vertexShader = 'varying vec3 vKP; varying vec3 vKN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvKP = position * uv.x; vKN = normal;');
+      sh.fragmentShader = 'varying vec3 vKP; varying vec3 vKN;\n' + sh.fragmentShader.replace('#include <map_fragment>', 'vec3 kn = normalize(vKN); kn *= kn; vec4 ka = texture2D(map, vKP.xz), kb = texture2D(map, vKP.zy + 0.37), kc = texture2D(map, vKP.xy + 0.71); vec3 kh = (vec3(ka.a, kb.a, kc.a) + 0.2) * vec3(kn.y * 1.5, kn.x, kn.z);\ndiffuseColor.rgb *= mix(vec3(1.0), kh.x > max(kh.y, kh.z) ? ka.rgb : kh.y > kh.z ? kb.rgb : kc.rgb, vColor.a);').replace('#include <color_fragment>', 'diffuseColor.rgb *= vColor.rgb;'); };
+    m.customProgramCacheKey = () => 'tapiniDalec';
     streha(12, (x, z, d) => d - DALEC - 2, 660, (o, r, f, d, x, z) => lerp(lerp(-3, lerp(10.8 - 10 * sstep(280, 330, d), (d > 130 ? 11.5 : 10.8) + 6 * r, sstep(0.3, 0.6, f)), sstep(0, 24, o)), -6, odp(x, z)), m, false,
       (x, z, f, d, i, j) => { const q = 0.88 + 0.24 * hs(i * 12 >> 5, j * 12 >> 5); return [1 / M, 0, lerp(0.66, 1, f) * q, lerp(0.76, 1, f) * q, lerp(0.4, 1, f) * q, lerp(0.75, 1, f)]; });
     out.fogAt = () => 3.4;

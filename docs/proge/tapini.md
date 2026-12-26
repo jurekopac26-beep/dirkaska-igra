@@ -127,6 +127,10 @@ Samo narisano, v `js/world-tapini.js` in `js/world-tapini-dan.js`. Potek, širin
 |---|---|---|---|
 | NIZKA, `PERF_ONLY=tapini node tests/browser/perf.test.mjs` | 137 (148) klicev, 560 (596) tisoč oglišč | 137 (147) klicev, 496 (558) tisoč oglišč | 300, 900 tisoč |
 | višja kakovost, 1280×720, 6 mest | 194 (215) klicev, 1586 (1910) tisoč oglišč | 190 (262) klicev, 811 (1055) tisoč oglišč | ni testa |
+| gradnja proge ob nalaganju, prvič (ponovno), VISOKA | 0,5 (0,4) s | 1,5 (0,6) s | ni testa |
+| isto, NIZKA | 0,5 (0,4) s | 0,8 (0,5) s | ni testa |
+
+Prvo nalaganje je daljše, ker se slike krošenj, listja, blata in kamnov narišejo v kodi (brez datotek s slikami); ob ponovnem nalaganju so že narisane. Slika daljnih krošenj se na NIZKI ne riše, ker tam ni daljne strehe gozda.
 
 **Preverjanje** proti izhodišču: vseh 91 polj proge (os, višine, širina, rob trka, grbine) je enakih, vožnja v `tests/tapini.test.js` ima enak izpis (cilj v 33 s, 0 reševanj). `ograje.test.mjs` je zelen. `world.test.mjs` je rdeč samo pri prstnem odtisu sveta, ker je svet namenoma drugačen (274 mrež namesto 361). `memory.test.mjs` (štirje krogi menjave prog): število oblik na grafični kartici po prvem krogu ne raste. V poskusnem spoju z `grafika/cesta-b-2512` (relief čez cesto, ni na `main`) gre sloj ceste skupaj z voziščem, nič ne lebdi.
 
