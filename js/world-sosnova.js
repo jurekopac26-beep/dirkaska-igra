@@ -317,7 +317,7 @@
       #ifdef USE_FOG
       soNe = fogColor;
       #endif
-      float soFr = 0.05 + 0.95 * pow(1.0 - clamp(normalize((vec4(vSoV, 0.0) * viewMatrix).xyz).y, 0.0, 1.0), 4.0);`;
+      float soFr = 0.05 + 0.95 * pow(1.0 - clamp(normalize((vec4(vSoV, 0.0) * viewMatrix).xyz).y, 0.0, 1.0), 4.0); soFr = min(soFr, 0.07 + 0.5 * soFr);`;
   const soMokro = (sh, k) => { sh.uniforms.uSoM = SO_MOK; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uSoM;').replace('#include <alphatest_fragment>', 'diffuseColor.rgb *= 1.0 - ' + k + ' * uSoM;\n#include <alphatest_fragment>'); };
   const soDez = (out) => { SO_MOK.value = 0; if (!out.dyn || out.dyn.wet) return; const nop = { setScalar() {}, setHex() {} };
     out.dyn.wet = { puddles: {}, road: { color: nop, specular: nop }, ground: { color: { setScalar: (v) => { SO_MOK.value = clamp((1 - v) / 0.2, 0, 1); } } }, base: { sh: 0, sp: 0 } }; };
@@ -359,7 +359,7 @@
         float sg = so * (1.0 - gz), lu = smoothstep(0.61, 0.66, nC.b * 0.5 + nB.g * 0.42 + 0.1 * sg + (0.3 - zz.a) * 0.22) * smoothstep(0.55, 0.95, sg) * uSoM;
         diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(0.8, 0.86, 0.84), vec3(0.54, 0.51, 0.48), max(sg, gz * 0.8)), uSoM);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.1, 0.09, 0.07), lu * 0.75);
-        totalEmissiveRadiance += soNe * soFr * (lu * 1.4 + uSoM * (0.16 * sg + 0.3 * hi * hi * (1.0 - sg)));
+        totalEmissiveRadiance += soNe * soFr * (lu * 2.6 + uSoM * (0.16 * sg + 0.3 * hi * hi * (1.0 - sg)));
       }
     }`);
     m.customProgramCacheKey = () => 'soGround4';
@@ -431,7 +431,7 @@
             ${soLuza}
             float lu = k < 0.5 ? smoothstep(0.62, 0.67, nC.b * 0.5 + nB.g * 0.3 + a * 0.2 + (0.3 - zz.a) * 0.25) * smoothstep(0.45, 0.8, a) * uSoM : 0.0;
             diffuseColor.rgb = mix(diffuseColor.rgb * mix(vec3(1.0), k < 0.5 ? vec3(0.56, 0.53, 0.5) : vec3(0.68, 0.66, 0.63), uSoM), vec3(0.1, 0.09, 0.07), lu * 0.75);
-            totalEmissiveRadiance += soNe * soFr * (lu * 1.4 + uSoM * (k < 0.5 ? 0.18 : 0.5 * zz.a));
+            totalEmissiveRadiance += soNe * soFr * (lu * 2.6 + uSoM * (k < 0.5 ? 0.18 : 0.5 * zz.a));
           }
         }`);
         mat.customProgramCacheKey = () => 'soSoft3';
@@ -591,8 +591,8 @@
     for (const { x, z, rot, b } of API.soJambori || []) {   // under a lattice pylon, where the mower does not reach: tall seeding grass, docks, knapweed
       const c = Math.cos(rot), s = Math.sin(rot), r = b + 0.5, m = Math.round(r * r * 4 * 2.4 * go);
       for (let q = 0; q < m; q++) {
-        const h1 = H(x + q * 1.7, z, 81), h2 = H(x + q * 1.7, z, 82), h3 = H(x + q * 1.7, z, 83), h4 = H(x + q * 1.7, z, 84), u = (h1 * 2 - 1) * r, v = (h2 * 2 - 1) * r, X = x + c * u - s * v, Z = z + s * u + c * v, n = 0.8 + 0.36 * h3, w = h4 < 0.16;
-        if (nrDist(X, Z) < 90) tr.add(X, Z, h3 * 19, 0.65 + h1 * 0.4, (w ? 0.6 : 0.5) + h3 * 0.45, h4 < 0.09 ? 6 : w ? 7 : h4 < 0.62 ? 2 : 1, w ? [0.7 * n, 0.7 * n, 0.66 * n] : h4 < 0.62 ? [0.6 * n, 0.57 * n, 0.34 * n] : [0.36 * n, 0.44 * n, 0.18 * n]);
+        const h1 = H(x + q * 1.7, z, 81), h2 = H(x + q * 1.7, z, 82), h3 = H(x + q * 1.7, z, 83), h4 = H(x + q * 1.7, z, 84), u = (h1 * 2 - 1) * r, v = (h2 * 2 - 1) * r, X = x + c * u - s * v, Z = z + s * u + c * v, n = 0.74 + 0.36 * h3, w = h4 < 0.1;
+        if (nrDist(X, Z) < 90 && Math.max(Math.abs(u), Math.abs(v)) < r * (0.62 + 0.38 * h4)) tr.add(X, Z, h3 * 19, 0.65 + h1 * 0.4, (w ? 0.55 : 0.4) + h3 * 0.4, h4 < 0.05 ? 6 : w ? 7 : h4 < 0.42 ? 2 : 1, w ? [0.7 * n, 0.7 * n, 0.66 * n] : h4 < 0.42 ? [0.52 * n, 0.52 * n, 0.3 * n] : [0.36 * n, 0.46 * n, 0.18 * n]);
       }
     }
     for (const { pts, nrm, ok } of API.soTok || []) for (let k = 0; k < pts.length - 1; k++) {
@@ -603,7 +603,7 @@
         if (nrDist(x, z) > 90 || (nn.i >= 0 && nn.dd < 1) || !free(x, z, 0.4)) continue;   // (not `excluded` here: the stream excludes itself)
         const g = soGruce(x, z, 3, 71), c = soGruce(x, z, 5, 51), n = 0.78 + 0.4 * h3, a = h2 * 19, y = nrGround(x, z) + soBreg(e, hw) - 0.05;
         if (v === 0) { if (g > 0.36) tr.add(x, z, a, 0.75 + h2 * 0.5, 0.45 + h3 * 0.4, 5, [0.36 * n, 0.45 * n, 0.19 * n], y); }
-        else if (v === 1) { if (c > 0.47) tr.add(x, z, a, 0.75 + h2 * 0.45, 1.05 + h1 * 0.8, 4, [0.62 * n, 0.67 * n, 0.46 * n], y); else if (h3 < 0.7) { const d = h2 < 0.08; tr.add(x, z, a, 0.6 + h2 * 0.4, 0.5 + h1 * 0.5, d ? 6 : h2 < 0.5 ? 2 : 1, d ? [0.62 * n, 0.62 * n, 0.58 * n] : h2 < 0.5 ? [0.52 * n, 0.5 * n, 0.3 * n] : [0.31 * n, 0.39 * n, 0.16 * n], y); } }
+        else if (v === 1) { if (c > 0.5 && h3 < 0.35 + (c - 0.5) * 6) tr.add(x, z, a, 0.75 + h2 * 0.45, 1.05 + h1 * 0.8, 4, [0.62 * n, 0.67 * n, 0.46 * n], y); else if (h3 < 0.7) { const d = h2 < 0.08; tr.add(x, z, a, 0.6 + h2 * 0.4, 0.5 + h1 * 0.5, d ? 6 : h2 < 0.5 ? 2 : 1, d ? [0.62 * n, 0.62 * n, 0.58 * n] : h2 < 0.5 ? [0.52 * n, 0.5 * n, 0.3 * n] : [0.31 * n, 0.39 * n, 0.16 * n], y); } }
         else if (h3 < 0.62 - 0.3 * h1) tr.add(x, z, a, 0.7 + h2 * 0.5, 0.32 + h2 * 0.3, h2 < 0.4 ? 2 : 1, h2 < 0.4 ? [0.54 * n, 0.52 * n, 0.31 * n] : [0.34 * n, 0.42 * n, 0.18 * n], y);
       }
     }
