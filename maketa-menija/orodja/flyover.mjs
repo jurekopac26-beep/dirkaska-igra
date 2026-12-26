@@ -88,7 +88,7 @@ if (process.env.FLY_PART || process.env.PREVIEW) {
     const tiles = await page.evaluate((r) => window.DR.flyTiles(r), opt.plantR);
     planted = await page.evaluate((o) => window.DR.plantLand(o), Object.assign({ lc, far: Object.assign({}, far, { h: undefined, lc: undefined }), tiles, houses: true }, Hc.plantO || {}));
   }
-  console.log(track, 'part', w, 'ready', JSON.stringify({ land: land.land, info, planted: planted && { tiles: planted.tiles, trees: planted.trees, bushes: planted.bushes, houses: planted.houses, keep: planted.keep, wet: planted.wet } }), ((Date.now() - t0) / 1000).toFixed(0) + ' s');
+  console.log(track, 'part', w, 'ready', JSON.stringify({ land: land.land, info, planted: planted && { tiles: planted.tiles, trees: planted.trees, bushes: planted.bushes, houses: planted.houses, keep: planted.keep, wet: planted.wet, boxes: planted.boxes, low: planted.low, lowBy: planted.lowBy } }), ((Date.now() - t0) / 1000).toFixed(0) + ' s');
   if (info.cw !== W || info.ch !== H) console.log(track, 'the game draws', info.cw, 'x', info.ch, 'not', W, 'x', H);
   if (process.env.PREVIEW) {   // a look at a few frames
     fs.mkdirSync(path.join(HERE, 'prev'), { recursive: true });

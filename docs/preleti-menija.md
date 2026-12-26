@@ -32,6 +32,8 @@ enaki dolžini). Z novim zemljevidom ukaz obnovi še njegovo lego na krogli meni
 Tudi krog `--vse` se po prekinitvi nadaljuje z istim ukazom: nov krog se začne šele, ko je prejšnji končan (zamrznjene proge, ki čakajo na
 uporabnikovo dovoljenje, ga ne ustavijo). Kroga obeh kamer se štejeta ločeno: `--vse --samo 1` nariše vse zemljevide, videov ne. Izbrane
 proge na novo nariše `<proge> --znova`. Cel krog obeh kamer za vseh 78 prog je pri 263 m približno 190 minut in 107 MB videov.
+Prvič (v novem vsebniku) pride zraven še okolica prog iz odprtih podatkov: približno 23 minut (4 proge hkrati, okoli minute na progo). Na disku potrebuje celoten postopek
+približno 0,9 GB. Okolico lahko pripraviš vnaprej z `--vse --teren`.
 
 Vsak izris zapiše v `maketa-menija/orodja/posneto.json`: kamero, dolžino proge, število sličic, čas in velikost datoteke. Datoteke zamrznjenih
 testnih prog (`tests/golden/testne-proge.json`) gredo v igro samo po izrecni prošnji uporabnika (`--zamrznjene <id>`).
@@ -46,9 +48,10 @@ Na uporabnikov odgovor čakata kartici 709 (skupna višina kamere 2) in 710 (še
 2. **Zamrznjene testne proge.** `tests/testne-proge.test.js` zavrne nove datoteke za `sogeri` in `rio` ter zamenjane videe za `monaco`, `suzuka`, `ouninpohja`
    in `vrsic`. Šele po izrecnem »da« uporabnika: v `js/menu-data.js` dodaj `wideMaps` (`sogeri` 300, `rio` 240) in `routeMaps` (`sogeri` »Laloki Gorge«, »Sogeri
    Plateau«, `alt` 293 in 410; `rio` `base` 5), poženi ukaz z `--zamrznjene <id,id>`, nato varovalo z `--dovoli` za vsako dovoljeno progo.
-3. **Po izrisu.** Izprazni sezname `WAITS` v `tests/preleti-menija.test.js`, poženi `preleti.mjs --popis`, `node tools/menu-lens.js`, `node tools/stamp.js
+3. **Po izrisu.** Izprazni sezname `WAITS` v `tests/preleti-menija.test.js` (`dot` = število videov s staro točko), poženi `preleti.mjs --popis`, `node tools/menu-lens.js`, `node tools/stamp.js
    --check` in povezane teste.
-4. **Po koncu krogov grafike** (okoli 4. 1. 2027): `node maketa-menija/orodja/preleti.mjs --vse`.
+4. **Po koncu krogov grafike** (okoli 4. 1. 2027): `node maketa-menija/orodja/preleti.mjs --vse`, za dovoljene zamrznjene proge še `--zamrznjene <id,id>`.
+   Potem imajo vsi videi isto kamero in enako veliko točko, vsi seznami `WAITS` so prazni in `dot` je 0.
 
 Najdeno ob strani in ni spremenjeno: v `js/geo.js` je Krásna Hôrka 8,2 km stran od prave lege (48.652166, 20.511742; v datoteki proge 48.670543,
 20.619917); `alt` v `routeMaps` se ne ujema z igro pri progah `krasnahorka` (450/283, v igri 622/469), `killar` (2454/2466, v igri 2402/2412) in `tapini`

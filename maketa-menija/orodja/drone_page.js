@@ -79,8 +79,9 @@ window.DR = (function () {
     const WY = new Float32Array(nx * nz); let wy = 0;   // (the water's level in each water cell)
     const SY = new Float32Array(nx * nz).fill(NaN), gH = W.groundH ? (x, z) => W.groundH(x, z) : () => NaN;   // (the lowest point of the world's buildings in each cell)
     // (the world's ground wins over its water: a sea plane runs on under the town; water only where there is no ground over it)
-    const put = (k) => { if (val === 1) M[k] = 1; else if (!M[k]) { M[k] = 2; WY[k] = wy; } };
-    const mark = (x, z) => { const i = Math.floor((x - x0) / c), j = Math.floor((z - z0) / c); if (i >= 0 && j >= 0 && i < nx && j < nz) put(j * nx + i); };
+    const GY = new Float32Array(nx * nz).fill(NaN);   // (how high the world's ground is DRAWN in each cell, the highest of its meshes there)
+    const put = (k, y) => { if (val === 1) { M[k] = 1; if (!(GY[k] >= y)) GY[k] = y; } else if (!M[k]) { M[k] = 2; WY[k] = wy; } };
+    const mark = (x, z, y) => { const i = Math.floor((x - x0) / c), j = Math.floor((z - z0) / c); if (i >= 0 && j >= 0 && i < nx && j < nz) put(j * nx + i, y); };
     for (const pass of [1, 2]) W.root.traverse(o => {
       if (!o.isMesh || o.isInstancedMesh || !o.geometry || !o.geometry.attributes.position) return;   // (hidden ones too: the world shows only the tiles near its camera)
       if ((pass === 2) !== !!(wtex && o.material && o.material.map === wtex)) return;
@@ -106,11 +107,11 @@ window.DR = (function () {
           nG++;
         }
         const lx = Math.min(ax, bx, cx), hx = Math.max(ax, bx, cx), lz = Math.min(az, bz, cz), hz = Math.max(az, bz, cz);
-        if (hx - lx < c * 2 && hz - lz < c * 2) { mark((ax + bx + cx) / 3, (az + bz + cz) / 3); mark(ax, az); mark(bx, bz); mark(cx, cz); continue; }
+        if (hx - lx < c * 2 && hz - lz < c * 2) { mark((ax + bx + cx) / 3, (az + bz + cz) / 3, (Y[a] + Y[b] + Y[cc]) / 3); mark(ax, az, Y[a]); mark(bx, bz, Y[b]); mark(cx, cz, Y[cc]); continue; }
         const den = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz); if (Math.abs(den) < 1e-6) continue;   // (a big triangle: every cell centre inside it)
         for (let j = Math.max(0, Math.floor((lz - z0) / c)); j <= Math.min(nz - 1, Math.floor((hz - z0) / c)); j++) for (let i = Math.max(0, Math.floor((lx - x0) / c)); i <= Math.min(nx - 1, Math.floor((hx - x0) / c)); i++) {
           const px = x0 + (i + 0.5) * c, pz = z0 + (j + 0.5) * c, l1 = ((bz - cz) * (px - cx) + (cx - bx) * (pz - cz)) / den, l2 = ((cz - az) * (px - cx) + (ax - cx) * (pz - cz)) / den;
-          if (l1 >= -0.02 && l2 >= -0.02 && l1 + l2 <= 1.02) put(j * nx + i);
+          if (l1 >= -0.02 && l2 >= -0.02 && l1 + l2 <= 1.02) put(j * nx + i, l1 * Y[a] + l2 * Y[b] + (1 - l1 - l2) * Y[cc]);
         }
       }
       if (pass === 1 && nT && nG / nT > 0.4) { groundMeshes.add(o); groundList.push(o); }   // (the world's ground: never left out far off, our land is under it there)
@@ -130,11 +131,21 @@ window.DR = (function () {
     const level = (x, z) => { const i = Math.floor((x - x0) / c), j = Math.floor((z - z0) / c); if (i < 0 || j < 0 || i >= nx || j >= nz) return NaN; let y = NaN; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const ii = i + a, jj = j + b; if (ii >= 0 && jj >= 0 && ii < nx && jj < nz && M[jj * nx + ii] === 2) y = Number.isFinite(y) ? Math.min(y, WY[jj * nx + ii]) : WY[jj * nx + ii]; } return y; };
     wl.sort((p, q) => q.area - p.area);
     const base = (x, z) => { const i = Math.floor((x - x0) / c), j = Math.floor((z - z0) / c); if (i < 0 || j < 0 || i >= nx || j >= nz) return NaN; let y = NaN; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const ii = i + a, jj = j + b; if (ii >= 0 && jj >= 0 && ii < nx && jj < nz && SY[jj * nx + ii] === SY[jj * nx + ii]) y = y === y ? Math.min(y, SY[jj * nx + ii]) : SY[jj * nx + ii]; } return y; };
+    // the height at which the world's ground is drawn at (x, z): its height function's g where the drawn ground round there agrees with it,
+    // else the drawn one (far from the road the function runs on with made-up heights, while a coarse far land is drawn there)
+    const real = (x, z, g) => {
+      const i = Math.floor((x - x0) / c), j = Math.floor((z - z0) / c); if (i < 1 || j < 1 || i >= nx - 1 || j >= nz - 1) return g;
+      let lo = 1e9, hi = -1e9; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const y = GY[(j + b) * nx + i + a]; if (y === y) { lo = Math.min(lo, y); hi = Math.max(hi, y); } }
+      if (lo > hi || (g >= lo - 15 && g <= hi + 15)) return g;
+      const u = (x - x0) / c - 0.5, v = (z - z0) / c - 0.5, ii = Math.floor(u), jj = Math.floor(v), fu = u - ii, fv = v - jj, k = jj * nx + ii;
+      const y = (GY[k] * (1 - fu) + GY[k + 1] * fu) * (1 - fv) + (GY[k + nx] * (1 - fu) + GY[k + nx + 1] * fu) * fv;
+      return y === y ? y : GY[j * nx + i] === GY[j * nx + i] ? GY[j * nx + i] : (lo + hi) / 2;
+    };
     // the mask our land is not drawn under: the world's ground, one cell in from its edge (a thin band of both at the edge, no gap)
     const MK = new Uint8Array(nx * nz);
     for (let j = 1; j < nz - 1; j++) for (let i = 1; i < nx - 1; i++) { const k = j * nx + i; if (N2[k] && N2[k - 1] && N2[k + 1] && N2[k - nx] && N2[k + nx] && N2[k - nx - 1] && N2[k - nx + 1] && N2[k + nx - 1] && N2[k + nx + 1]) MK[k] = 255; }
     const maskTex = new THREE.DataTexture(MK, nx, nz, THREE.LuminanceFormat, THREE.UnsignedByteType); maskTex.magFilter = maskTex.minFilter = THREE.NearestFilter; maskTex.generateMipmaps = false; maskTex.flipY = false; maskTex.needsUpdate = true;
-    return { at, water, level, base, share: cnt / N2.length, waters: wl, box: cnt ? [bx0, bz0, bx1, bz1] : null, maskTex, maskBox: [x0, z0, nx * c, nz * c] };
+    return { at, water, level, base, real, share: cnt / N2.length, waters: wl, box: cnt ? [bx0, bz0, bx1, bz1] : null, maskTex, maskBox: [x0, z0, nx * c, nz * c] };
   }
   function farLand(F, theme) {
     if (land) return { n: land.n };
@@ -452,6 +463,21 @@ window.DR = (function () {
     const W = Render.world, g = W && W.groundH ? W.groundH(x, z) : NaN, f = land ? land.h(x, z) : NaN, m = Math.max(Number.isFinite(g) ? g : -1e9, Number.isFinite(f) ? f : -1e9);
     return m > -1e8 ? m : y0;
   }
+  // the height of what is really DRAWN there, for what is planted and for the flyover's camera: the world's own ground as its meshes show
+  // it, out of it the land round it (ground() believes the world's height function everywhere, and our land also where it is not drawn,
+  // under the world: at Tianmen the woods stood 400-600 m over the valley)
+  function drawn(x, z, y0) {
+    if (!wcov) return ground(x, z, y0);
+    const W = Render.world, f = land ? land.h(x, z) : NaN, y = wcov.at(x, z) > 0 && Number.isFinite(f) ? f : wcov.real(x, z, W && W.groundH ? W.groundH(x, z) : NaN);
+    return Number.isFinite(y) ? y : ground(x, z, y0);
+  }
+  // a plain box: every vertex in a corner of its bounding box (a block of a town, a crate, a wall: never a tree)
+  function isBox(g) {
+    const P = g.attributes.position, b = g.boundingBox, on = (v, lo, hi) => Math.abs(v - lo) < 1e-3 || Math.abs(v - hi) < 1e-3;
+    if (Math.min(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z) < 1e-3) return false;
+    for (let i = 0; i < P.count; i++) if (!on(P.getX(i), b.min.x, b.max.x) || !on(P.getY(i), b.min.y, b.max.y) || !on(P.getZ(i), b.min.z, b.max.z)) return false;
+    return true;
+  }
   // where the camera is and looks in a shot at t (0..1), before keeping it clear of the land (pose)
   function pose0(S, t) {
     const u = ease(t), fov = S.fov || 50;
@@ -637,11 +663,13 @@ window.DR = (function () {
     if (!lcAt) return { err: 'no land cover ' + o.lc };
     // the game's own kinds: each instanced geometry with its material, how many the world has, samples of its instances (scale, colour)
     const kinds = new Map(), m4 = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(), col = new THREE.Color();
+    let boxes = 0;   // (the world's instanced boxes, left out of the kinds)
     W.root.updateMatrixWorld(true);
     W.root.traverse(ob => {
       if (!ob.isInstancedMesh || !ob.count) return;
       const g = ob.geometry, key = g.attributes.position.count + ':' + (ob.material.uuid || '');
       if (!g.boundingBox) g.computeBoundingBox();
+      if (isBox(g)) { boxes += ob.count; return; }
       let K = kinds.get(g.attributes.position.count); if (!K) kinds.set(g.attributes.position.count, K = { geo: g, mat: ob.material, n: 0, sam: [], bbH: g.boundingBox.max.y - g.boundingBox.min.y, near: [] });
       K.n += ob.count;
       for (let i = 0; i < ob.count; i += Math.max(1, Math.floor(ob.count / 12))) { ob.getMatrixAt(i, m4); m4.premultiply(ob.matrixWorld); m4.decompose(p, q, s); if (ob.instanceColor) ob.getColorAt(i, col); else col.setRGB(1, 1, 1); if (K.sam.length < 600) K.sam.push([s.x, s.y, s.z, col.r, col.g, col.b, p.x, p.z]); }
@@ -704,7 +732,8 @@ window.DR = (function () {
         else if (cl === 90 || cl === 95) what = r < 0.25 ? 'bush' : r < 0.32 ? 'tree' : null;
         if (!what) continue;
         const dr = distRoad(x, z); if (dr < keep || (dr < keep + 60 && hash(i, j, 4) > (dr - keep) / 60)) continue;
-        const y = ground(x, z, NaN); if (!Number.isFinite(y)) continue;
+        const y = drawn(x, z, NaN); if (!Number.isFinite(y)) continue;
+        const dy = Math.abs(ground(x, z, y) - y); if (dy > 15) { out.low = (out.low || 0) + 1; out.lowBy = Math.max(out.lowBy || 0, Math.round(dy)); }   // (what would have hovered, or stood under the ground)
         if (y < seaY + 0.3) { wet++; continue; }   // (not in the sea: a coastal world's own ground runs on under its sea plane, as its bed)
         if (what === 'house') {
           if (!o.houses) continue;
@@ -736,7 +765,7 @@ window.DR = (function () {
       tiles.push({ cx: X0 + TILE / 2, cz: Z0 + TILE / 2, meshes }); out.tiles++;
     }
     const forest = (x, z) => { const cl = lcAt(x, z); return cl === 10 && distRoad(x, z) > keep && !(wcov && o.inWorld === false && wcov.at(x, z) < 20) ? 16 : 0; };
-    plant = { tiles, top: forest, lcAt, keep }; if (wet) out.wet = wet;
+    plant = { tiles, top: forest, lcAt, keep }; if (wet) out.wet = wet; if (boxes) out.boxes = boxes;
     return out;
   }
   // the tiles to plant: those round where the helicopter looks over the shot (within `R` m of it, inside its view and a margin)
@@ -998,14 +1027,14 @@ window.DR = (function () {
       C[0].push(at(sx, u) - c * o.back * lift); C[1].push(at(sy, u) + o.up * lift); C[2].push(at(sz, u) - s * o.back * lift);
     }
     const AX = gauss(A[0], sg), AY = gauss(A[1], sg), AZ = gauss(A[2], sg);
-    const fl = C[1].map((_, k) => ground(C[0][k], C[2][k], -1e9) + o.clear), FS = gauss(runMax(fl, Math.round(o.fps * 0.6)), o.fps / 3);
-    let raised = 0; for (let k = 0; k < M; k++) if (FS[k] > C[1][k]) { C[1][k] = FS[k]; if (k >= P && k < P + N) raised++; }
+    const fl = C[1].map((_, k) => drawn(C[0][k], C[2][k], -1e9) + o.clear), FS = gauss(runMax(fl, Math.round(o.fps * 0.6)), o.fps / 3);
+    let raised = 0, raisedBy = 0; for (let k = 0; k < M; k++) if (FS[k] > C[1][k]) { if (k >= P && k < P + N) { raised++; raisedBy = Math.max(raisedBy, Math.round(FS[k] - C[1][k])); } C[1][k] = FS[k]; }
     const cut = (a) => P ? a.slice(P, P + N) : a;   // (the lap itself)
     // the race's cars put away (nothing races in the flyover); the camera upright (no bank); the trees not faded towards a followed car
     for (const c of R.cars) { c.x = c.px = c.y = c.py = c.z = c.pz = -1e5; }
     if (Render.camera) Render.camera.up.set(0, 1, 0);
     FL = { o, pts, n, ds, ring, ribbon, nrm, trailN: Math.min(o.trail, 0.6 * (b0 - a0)) / ds, dot, places, runF, endF, N, U: cut(U), AX: cut(AX), AY: cut(AY), AZ: cut(AZ), CX: cut(C[0]), CY: cut(C[1]), CZ: cut(C[2]) };
-    return { frames: N, n, fps: o.fps, W: o.W, H: o.H, raceLen: Math.round(open ? T.raceLen : T.len), loop: o.loop ? 1 : 0, raised, cw: cv.width, ch: cv.height };
+    return { frames: N, n, fps: o.fps, W: o.W, H: o.H, raceLen: Math.round(open ? T.raceLen : T.len), loop: o.loop ? 1 : 0, raised, raisedBy, cw: cv.width, ch: cv.height };
   }
   // the tiles of land to plant: those within rad m of the camera over the flight, inside its view and a margin
   function flyTiles(rad) {
@@ -1043,7 +1072,7 @@ window.DR = (function () {
     if (W) W.farClip = false;
     if (cam && Math.abs(cam.far - far) > 1) { cam.far = far; cam.updateProjectionMatrix(); }
     cullFar(o.cull, px, py, pz); plantCull(px, pz, o.plantR);
-    const near = Math.max(2, Math.min(0.45 * (py - ground(px, pz, py - 100)), 0.3 * Math.hypot(px - tx, py - ty, pz - tz)));
+    const near = Math.max(2, Math.min(0.45 * (py - drawn(px, pz, py - 100)), 0.3 * Math.hypot(px - tx, py - ty, pz - tz)));
     Render.setShot({ px, py, pz, tx, ty, tz, fov: o.fov, near, fogD: o.fogD, sky: true, blur: 0 });
     Render.frame(0, 1, target, 'iso', {});   // (no time passes: the same world in every frame)
     const v3 = new THREE.Vector3(), pr = (P) => { v3.set(P.x, P.y + 4, P.z).project(cam); return [Math.round((v3.x + 1) / 2 * o.W), Math.round((1 - v3.y) / 2 * o.H), v3.z < 1 && Math.abs(v3.x) < 1.4 && Math.abs(v3.y) < 1.4 ? 1 : 0]; };
