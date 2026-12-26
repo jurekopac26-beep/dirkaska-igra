@@ -403,7 +403,7 @@
           'vec4 kl = texture2D( tL, ( vKW.xz + kj - uLc.xy ) * uLc.zw ), kl0 = texture2D( tL, ( k0 + kj - uLc.xy ) * uLc.zw );',
           'float kwa = smoothstep( 0.42, 0.56, kl.b ), kro = smoothstep( 0.3, 0.7, kl.g + ( kp.g - 0.5 ) * 0.4 );',
           'float kf1 = smoothstep( 0.2, 0.75, kl.r ) * ( 1.0 - 0.85 * kst ) * ( 1.0 - kwa ), kf0 = smoothstep( 0.2, 0.75, kl0.r ) * ( 1.0 - 0.85 * kst ), kH = 0.0, kid = 0.0, kfm = kf1;',
-          'kGx = dFdx( vKW.xz ) / 128.0; kGy = dFdy( vKW.xz ) / 128.0;',
+          W2 ? 'kGx = dFdx( vKW.xz ) / 128.0; kGy = dFdy( vKW.xz ) / 128.0;' : '',   // (textureGrad alone uses them; WebGL1 has no derivatives without an extension)
           'if ( kf0 + kf1 > 0.03 ) {',
           ...(ST ? ['  float kpg = 0.0;', '  for ( int i = 1; i <= ' + ST + '; i ++ ) {', '    float ks = float( i ) / ' + ST + '.0, kf = mix( kf0, kf1, ks ); vec2 kc2 = kCr( k0 + kd * ks );', '    float kgap = kTree( kc2, kf ) - ( 1.0 - ks ) * ktm * kse / 27.0;',
             '    if ( kgap > 0.0 ) { ks -= clamp( kgap / ( kgap - kpg ), 0.0, 1.0 ) / ' + ST + '.0; kq = k0 + kd * ks; kH = max( 0.02, ( 1.0 - ks ) * ktm * kse / 27.0 ); kid = kc2.y; kfm = kf; break; }', '    kpg = kgap;', '  }']
