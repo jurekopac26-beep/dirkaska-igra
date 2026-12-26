@@ -204,3 +204,14 @@ Samo videz; potek, širine, trki, fizika in mesta robnikov so nespremenjeni. Spr
 - **Robniki** (izbira uporabnika `nring-robniki-2512` = B): rdeče-beli kot prej, a malo zbledeli in umazani: sledi gum ob asfaltu, zemlja ob travi, okrušena barva in stiki kosov. Lastna slika proge (`robnikTex`) se ponovi na 16 m, ne na 2 m. Barva v OSM ni zapisana, zato so obledelost, lega in količina umazanije **ocena**. Skupna slika robnika (`js/tex.js`) ostane za druge proge enaka.
 - **Krpe na asfaltu** (izbira `nring-krpe` = A): ostanejo.
 - **Robnik v dežju in po letnih časih** (K518): lastna slika potemni v dežju za 22 % kot skupna slika robnika (videz4 je to izgubil), tudi če se letni čas zamenja med dežjem; jesen in zima barve robnika ne spremenita.
+
+### Peti krog (26. 12.)
+
+Samo videz; potek, širine, trki, fizika in mesta robnikov so nespremenjeni. Spremenjen je samo `js/world-nring.js`.
+
+- **Zemlja ob asfaltu**: rjav pas je ob koncu vsakega robnika skočil za širino robnika v travo in tekel tam kot ločena črta, tudi kjer robnika ni (npr. 1,25 in 17,25 km levo). Zdaj teče tik ob asfaltu oziroma ob narisanem robniku, se za koncem robnika v 8 m zoži in se mehko izgubi v travo. Lega sledi osi proge (OSM) in narisanim robnikom; širina in barva pasu sta **ocena** kot prej.
+- **Suhe smreke** (lubadar): krošnje so bile vijolične, zdaj so sivorjave. Odtenek je **ocena**; mesta in število so enaki.
+- **Predlog, ni v igri: žične mreže za jekleno ograjo.** Po odločitvi »mreže 2« jih ne vračamo brez nove izbire uporabnika. OSM (`barrier=fence`, © OpenStreetMap contributors, ODbL, dostop 26. 12. 2026) jih ima ob progi v 27 kosih, skupaj 8,0 km (do 12,5 m za ograjo, brez ravnine od 18,08 km); višina 3 m je zapisana samo pri 7,12–7,97 km desno (way 683006913, 1547319749), drugje bi bili 2 m **ocena**. Slike in popravek kode (`mreze.patch`) so na veji `slike/nring-videz5-2612`.
+- **Popis brez popravka**: posamezni 2 m dolgi robniki (npr. 1,25, 6,25, 17,25 km levo; vezani na trke in vožnjo); topi konci makadamskih poti (`js/world-stavbe.js`); krošnje in izkop podvoza 18,72 km (`js/world.js`); jez pri 8,4 km in oporniki mostu 19,7 km (brez podatkov v OSM).
+- **Skupna datoteka** (partyslo): `curbAt` v `js/world-chase-bt77.js` ne upošteva, kje proga robnik res nariše, zato pas skače tudi na drugih progah s to skupino.
+- **Meritve** (telefon): 158 klicev na sliko (največ 175; prej 163 / 181), 418 tisoč oglišč (največ 459; prej 420 / 460), v okviru proge v testu (213 / 462). `test:related`: 24 od 24. `world.test.mjs` pade pri referenci v istih štirih skupinah kot že četrti krog; osveži jo `golden.yml`.

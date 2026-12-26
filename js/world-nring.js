@@ -51,7 +51,7 @@
   /* The bare, littered and shaded patches of the roadside ground (soil of js/world-chase-bt6.js, laid by the chase groups' files) with no outline:
      instead of untextured polygons with a hard rim, the ground's own grass picture and colour, tinted towards the patch's colour and thinning out
      to nothing at the rim. On while this track's roadside is laid; the same places and random draws. */
-  function mehkeKrpe(root, gMat, hide) {   // (hide(x, z, m): within m of asphalt, a car park or a public road: no patch over it, its random draws made)
+  function mehkeKrpe(root, gMat, hide, kerb) {   // (hide(x, z, m): within m of asphalt, a car park or a public road: no patch over it, its random draws made; kerb: this track's drawn kerbs, [left, right][station])
     const B = API.chaseBt, Ch = API.Chunks, map = new Map(), seen = new Set(), CELL = 512, REF = [0.4, 0.5, 0.25];   // (REF: the groups' plain meadow colour, which leaves the ground as it is)
     if (!B) return () => {};
     const cell = (c) => { const key = Math.floor(c[0] / CELL) + ',' + Math.floor(c[2] / CELL); let g = map.get(key); if (!g) map.set(key, g = new RB(true, true)); return g; }, uv = (p) => [p[0] / 14, -p[2] / 14];
@@ -68,9 +68,32 @@
     /* the seventy-seventh group's wide patches (js/world-chase-bt77.js, patch: fans of two rings straight into the plants' mesh): each starts
        with a triangle of one colour over a point 5 m under its middle, the next ones share that colour; the middle and the inner ring keep it, the outer ring thins out */
     let last = null;
+    /* the same group's worn strip along the asphalt: it stepped out by the kerb's width in one go, also where this track draws no kerb (a brown line
+       alone in the grass). Its places, widths and colours are kept (rob), the strip itself is laid by robCeste along the kerbs as drawn */
+    const T = API.T, N = T.N, rob = [new Map(), new Map()], sosed = (a, c, ref) => Math.abs(ref[1] + 5 - c[1]) < 1e-6 && ref[0] === c[0] && ref[2] === c[2] && a !== c;
+    const zapisi = (A, B, cA, cB) => { const n = nrNear(A[0], A[2]); if (n.i >= 0) rob[n.lat > 0 ? 1 : 0].set(n.i, [Math.hypot(B[0] - A[0], B[2] - A[2]), cA, cB]); };
+    const tla = (p, col) => ton(p, col).map((v, k) => v * [1.05, 0.9, 0.9][k]);   // (the grit by the asphalt: a shade browner than ton leaves it)
+    const robCeste = () => {
+      const w1 = T.curbW || 1, K = Math.round(8 / T.ds), P = (i, o) => { const w = T.wAt(i), a = Math.abs(o); return [T.px[i] + T.nx[i] * o, T.hy[i] + nrBankY(i, o) + (a <= w ? 0 : -0.04 * Math.min(2, (a - w) / 1.2)) + 0.022, T.pz[i] + T.nz[i] * o]; };
+      for (const si of [0, 1]) { const sg = si ? 1 : -1, M = rob[si], kr = kerb[si]; let pg = null, pr = -1, pi = -9, pk = 0;
+        const stik = (i) => { for (let d = -K - 1; d <= K + 1; d++) if (kr[(i + d + N) % N] !== kr[i]) return true; return false; };
+        const vrsta = (g, i, k) => { const [wd, cA, cB] = M.get(i), w = T.wAt(i); let f = k; for (let d = 1; d <= K && !k; d++) if (kr[(i + d) % N] || kr[(i - d + N) % N]) { f = 1 - d / K; break; }   // (k: on a kerb; past its end the worn ground narrows over 8 m)
+          const Q = [w + (k ? w1 : 0) + 0.02, w + f * w1 + 0.02 + wd * 0.55, w + f * w1 + 0.1 + wd * 1.35].map(o => P(i, sg * o));
+          return g.row(Q, [[...tla(Q[0], cA), 0.95], [...ton(Q[1], cB), 0.7], [...ton(Q[2], cB), 0]], Q.map(uv)); };
+        for (const i of [...M.keys()].sort((a, b) => a - b)) {
+          const k = kr[i], ka = Math.abs(T.k[i]), naj = ka < 1 / 400 ? 8 : ka < 1 / 100 ? 4 : 2; if (i - pi < naj && M.has(i + 2) && M.has(i - 2) && !stik(i)) continue;   // (away from a kerb's end the straighter parts need fewer rows: every 8 or 16 m)
+          const g = cell(P(i, sg * T.wAt(i)));
+          if (pi >= 0 && M.has(i - 2)) { const q = pg === g ? pr : vrsta(g, pi, pk), h = vrsta(g, i, pk);   // (a kerb's quad runs from its station to the next one)
+            for (let z = 0; z < 2; z++) if (sg > 0) g.I.push(q + z, q + z + 1, h + z, q + z + 1, h + z + 1, h + z); else g.I.push(q + z, h + z, q + z + 1, q + z + 1, h + z, h + z + 1);
+            pr = k === pk ? h : vrsta(g, i, k); } else pr = vrsta(g, i, k);
+          pg = g; pi = i; pk = k;
+        } }
+    };
     const wide = (g) => { if (seen.has(g)) return g; seen.add(g); const triO = g.triO;
       g.triO = function (a, b, c, col, ref, cb, cc, ...r) {
         if (col && cb === col && cc === col && ref[1] === a[1] - 5 && ref[0] === a[0] && ref[2] === a[2]) { if (!last || last.col !== col) last = { col, ctr: a, skip: hide(a[0], a[2], rad(a, [b, c]) * 1.7), c: ton(a, col), ix: new Map() }; }
+        else if ((!last || last.col !== col) && sosed(a, c, ref)) { zapisi(c, b, cc, cb); return; }   // (the strip's second triangle: from here back)
+        else if ((!last || last.col !== col) && Math.abs(ref[1] + 5 - c[1]) < 1 && cb !== cc && Math.hypot(ref[0] - c[0], ref[2] - c[2]) < 2.5 && Math.hypot(b[0] - c[0], b[2] - c[2]) < 4) { zapisi(a, b, col, cb); return; }   // (its first one)
         else if (!last || last.col !== col) return triO.call(this, a, b, c, col, ref, cb, cc, ...r);
         if (last.skip) return;
         const G = cell(last.ctr), v = (p, q) => { let k = last.ix.get(p); if (k === undefined) last.ix.set(p, k = G.row([p], [[...last.c, q !== col ? 0 : p === last.ctr ? 0.75 : 0.6]], [uv(p)])); return k; };
@@ -79,6 +102,7 @@
     API.Chunks = class extends Ch { get(x, z) { return wide(super.get(x, z)); } };
     return () => {
       B.mehka = null; API.Chunks = Ch; for (const g of seen) delete g.triO;
+      if (kerb) robCeste();
       if (!map.size) return;
       const mat = gMat.clone(), grp = new THREE.Group(); mat.transparent = true; mat.depthWrite = false; mat.polygonOffset = true; mat.polygonOffsetFactor = -1; mat.polygonOffsetUnits = -2;
       for (const g of map.values()) { const m = new THREE.Mesh(g.geometry(), mat); m.name = 'rob'; m.userData.rob = m.userData.lj = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); }
@@ -896,7 +920,7 @@
       const tint = (sp, x, z, c) => {   // stand colours (hashed: no draws from R)
         if (sp === 0) { const h = crH(x, z, 3);
           if (P.n6(x, z) > 0.74 && h < 0.7) { c[0] *= 1.4; c[1] *= 1.24; c[2] *= 0.84; }   // larch
-          else if (h < 0.02 || (P.n5(x * 1.7 + 900, z * 1.7) > 0.82 && h < 0.25)) { c[0] *= 2.6; c[1] *= 1.3; c[2] *= 1.85; return 0.45; } }   // dead spruce (bark beetle): thin silver-grey crowns
+          else if (h < 0.02 || (P.n5(x * 1.7 + 900, z * 1.7) > 0.82 && h < 0.25)) { c[0] *= 2.5; c[1] *= 1.62; c[2] *= 1.75; return 0.45; } }   // dead spruce (bark beetle): thin silver-grey crowns
         else if (sp === 1) { const f = P.n6(x + 700, z); c[0] *= lerp(1.14, 0.9, f); c[1] *= lerp(1.1, 0.94, f); c[2] *= lerp(0.8, 1.02, f); }   // fresher or darker beech
         return 1; };
       const clear = (x, z, r) => !excluded(x + r, z) && !excluded(x - r, z) && !excluded(x, z + r) && !excluded(x, z - r);   // (low crowns keep off the spectators, not only their trunks)
@@ -986,7 +1010,7 @@
     }
     yield;
 
-    const krpe = mehkeKrpe(root, gMat, (x, z, m) => naSpodnji(x, z, m) || naPark(x, z, m) || naBoksih(x, z, m) || !!(OK && OK.on(x, z, m)));
+    const krpe = mehkeKrpe(root, gMat, (x, z, m) => naSpodnji(x, z, m) || naPark(x, z, m) || naBoksih(x, z, m) || !!(OK && OK.on(x, z, m)), kerb);
     try {
       if (World.ext && World.ext.goreRob && World.ext.goreRob.LOOK && World.ext.goreRob.LOOK.nring) World.ext.goreRob({ excluded: (x, z) => excluded(x, z) || naMivki(x, z) || naKraku(x, z, 1.2), root, out }, 'nring', { gH: nrGround, slope: nrSlope, lc: nrLC, near: nrNear, bad: (x, z) => naPark(x, z, 0.5) || naBoksih(x, z, 0.5), hide: (x, z) => naSpodnji(x, z, 0.8) || !!(OK && OK.on(x, z, 0.8)) });   // (the roadside ground: js/world-chase-bt17.js; hide: drawn but not shown on the roads under the track and on the asphalt round the houses, so that the plants elsewhere stay where they are)
     } finally { krpe(); G.col = null; }   // (build only)
