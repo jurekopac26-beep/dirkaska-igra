@@ -157,7 +157,15 @@
   };
 
   // ---------------------------------------------------------------- the parts the looks share
-  const foot = (g, E, a, sa, sl, c = CONC) => {   // a base: the plate level on the highest corner of its ground, blocks down to the lowest; returns the plate's top
+  // over a drop right behind the barrier (no post reaches down a cliff) a frame stands on a steel shelf at the road's level: a deck on beams let into the road's edge, struts from the wall under it
+  const DROP = -2.5, shelf = (g, E, sd, w = 2.1) => {
+    const b = E.bar(sd, 0); if (E.ring || E.edge[sd] || E.gr(sd * (b + 0.95), 0) > DROP) return;
+    const lo = E.lo, L = 2.4, a1 = b + w, y = clamp(E.gr(sd * (b - 0.15), 0), -0.35, -0.04), c = sd * (b + w / 2); for (const z of [-1.6, 0, 1.6]) { const n = Math.min(a1 - 1, Math.max(E.bar(sd, z - 0.8), E.bar(sd, z + 0.8))); g.box(sd * (n + a1) / 2, y - 0.07, z, a1 - n, 0.07, 1.6, ALU2, { bot: true }); }   // three plates, each up to the barrier
+    for (const z of lo ? [-1.7, 1.7] : [-2.2, 0, 2.2]) { g.box(c - sd * 0.2, y - 0.26, z, w + 0.4, 0.19, 0.12, STEEL2, { bot: true }); g.tube([sd * (a1 - 0.15), y - 0.2, z], [sd * (E.bar(sd, z) - 0.25), y - 0.2 - w, z], 0.06, STEEL2, 4); }
+    if (!lo) { const x = sd * (a1 - 0.06); for (const z of [-L, 0, L]) g.tube([x, y - 0.05, z * 0.97], [x, y + 1.08, z * 0.97], 0.028, ALU2); for (const u of [0.55, 1.05]) { g.tube([x, y + u, -L], [x, y + u, L], 0.026, ALU2); for (const z of [-L, L]) g.tube([x, y + u, z * 0.97], [sd * (b + 0.45), y + u, z * 0.97], 0.026, ALU2); } for (const z of [-L, L]) g.tube([sd * (b + 0.45), y - 0.05, z * 0.97], [sd * (b + 0.45), y + 1.08, z * 0.97], 0.028, ALU2); }   // its railing
+    E.edge[sd] = { l: L, a0: b, a1, y };
+  };
+  const foot = (g, E, a, sa, sl, c = CONC) => { shelf(g, E, a < 0 ? -1 : 1);   // a base: the plate level on the highest corner of its ground, blocks down to the lowest; returns the plate's top
     let hi = -1e9, lo = 1e9; for (const x of [-0.5, 0.5]) for (const z of [-0.5, 0, 0.5]) { const h = E.gr(a + x * sa, z * sl); hi = Math.max(hi, h); lo = Math.min(lo, h); }
     if (hi - lo > 0.05) { g.box(a, lo - 0.12, 0, sa * 0.82, hi - lo + 0.13, sl * 0.88, c, { low: [c[0] * 0.7, c[1] * 0.7, c[2] * 0.68] }); }
     else g.box(a, lo - 0.12, 0, sa * 0.8, hi - lo + 0.13, sl * 0.86, c);
@@ -170,11 +178,11 @@
   const pane = (g, A, B, C, D, n, cell) => { const a = g.vert(A, n, WHITE, cell.u0, cell.v0, 1), b = g.vert(B, n, WHITE, cell.u1, cell.v0, 1), c = g.vert(C, n, WHITE, cell.u1, cell.v1, 1), d = g.vert(D, n, WHITE, cell.u0, cell.v1, 1); g.tri(a, b, c); g.tri(a, c, d); };
   const chain = (g, at, n, r, c) => { let p = at(0); for (let k = 1; k <= n; k++) { const q = at(k / n); g.tube(p, q, r, c, 3); p = q; } };   // a rope along the curve at(0..1)
   // a photocell on its tripod, or the mirror across the road from it
-  const tripod = (g, E, l, sd) => { const a = E.out(0, l, 0.44, sd), h = Math.max(1.0, E.gr(a, l) + 0.95); if (E.gr(a, l) < -1.2) g.tube([a, h, l], [a, E.min(a, l, 0.2) - 0.1, l], 0.04, ALU2, 4); else for (const f of [0.5, 2.6, 4.7]) { const x = a + Math.cos(f) * 0.38, z = l + Math.sin(f) * 0.38; g.tube([a, h, l], [x, E.gr(x, z) - 0.03, z], 0.022, ALU2, 3); }
+  const tripod = (g, E, l, sd) => { const a = E.out(0, l, 0.44, sd), h = Math.max(1.0, E.gr(a, l) + 0.95); if (E.gr(a, l) < DROP) { g.tube([a, h, l], [a, -0.3, l], 0.04, ALU2, 4); g.tube([a, -0.24, l], [a - sd * 0.75, -0.24, l], 0.04, ALU2, 4); } else if (E.gr(a, l) < -1.2) g.tube([a, h, l], [a, E.min(a, l, 0.2) - 0.1, l], 0.04, ALU2, 4); else for (const f of [0.5, 2.6, 4.7]) { const x = a + Math.cos(f) * 0.38, z = l + Math.sin(f) * 0.38; g.tube([a, h, l], [x, E.gr(x, z) - 0.03, z], 0.022, ALU2, 3); }
     g.box(a, h - 0.02, l, 0.24, 0.2, 0.17, sd < 0 ? DARK2 : ALU, { bot: true }); g.box(a - sd * 0.13, h + 0.02, l, 0.02, 0.12, 0.11, sd < 0 ? RED : WHITE); };
   // a control sign: a round plate on a post with a cross foot, the atlas's round picture on the side towards the driver
   const sign = (g, E, a, l, cell) => {
-    const b = E.gr(a, l), u = Math.max(b, 0) + 1.55, r = 0.4, n = E.lo ? 8 : 14, um = (cell.u0 + cell.u1) / 2, vm = (cell.v0 + cell.v1) / 2, c0 = g.vert([a, u, l], [0, 0, -1], WHITE, um, vm, 1), c1 = g.vert([a, u, l + 0.03], [0, 0, 1], ALU2), p = [], q = [];
+    const b = E.gr(a, l); if (b < DROP) return; const u = Math.max(b, 0) + 1.55, r = 0.4, n = E.lo ? 8 : 14, um = (cell.u0 + cell.u1) / 2, vm = (cell.v0 + cell.v1) / 2, c0 = g.vert([a, u, l], [0, 0, -1], WHITE, um, vm, 1), c1 = g.vert([a, u, l + 0.03], [0, 0, 1], ALU2), p = [], q = [];
     for (let k = 0; k < n; k++) { const f = k / n * TAU, x = Math.cos(f), y = Math.sin(f); p.push(g.vert([a + x * r, u + y * r, l], [0, 0, -1], WHITE, mix(um, cell.u1, x), mix(vm, cell.v1, y), 1)); q.push(g.vert([a + x * r, u + y * r, l + 0.03], [0, 0, 1], ALU2)); }
     for (let k = 0; k < n; k++) { const j = (k + 1) % n; g.tri(c0, p[k], p[j]); g.tri(c1, q[k], q[j]); }
     g.tube([a, b - 0.05, l + 0.06], [a, u + 0.3, l + 0.06], 0.03, ALU2); for (const s of [-1, 1]) g.tube([a - 0.45, b + 0.05, l + 0.06 - 0.4 * s], [a + 0.45, b + 0.05, l + 0.06 + 0.4 * s], 0.03, ALU2); g.box(a, b, l + 0.06, 0.36, 0.2, 0.3, CONC2, { rot: 0.7 });
@@ -190,7 +198,7 @@
   // a board on a weighted stand behind the barrier, turned a little towards the driver, the same on its back
   const stand = (g, E, sd, l, w, h, cell, off = 0.35) => {   // (off: its near edge that far behind the barrier)
     const bar = Math.abs(sd < 0 ? E.aL : E.aR) - 0.95, rho = 0.16, cs = Math.cos(rho), sn = Math.sin(rho), ca = sd * (bar + off + w / 2 * cs), P = (x, y, o) => [ca + cs * x - sd * sn * o, y, l - sd * sn * x - cs * o], n = [-sd * sn, 0, -cs], xs = [-w * 0.36, w * 0.36], g2 = (x, o) => { const p = P(x, 0, o); return E.gr(p[0], p[2]); };
-    const gd = xs.map(x => [g2(x, -0.08), g2(x, -1.35)]), u = Math.max(1.15, g2(-w / 2, 0) + 0.45, g2(w / 2, 0) + 0.45), q = P(0, u, 0);
+    const gd = xs.map(x => [g2(x, -0.08), g2(x, -1.35)]); if (Math.min(...gd[0], ...gd[1]) < DROP) return; const u = Math.max(1.15, g2(-w / 2, 0) + 0.45, g2(w / 2, 0) + 0.45), q = P(0, u, 0);
     g.box(q[0], u, q[2], w, h, 0.06, ALU2, { rot: sd * rho, bot: true, top: ALU }); pane(g, P(-w / 2, u, 0.036), P(w / 2, u, 0.036), P(w / 2, u + h, 0.036), P(-w / 2, u + h, 0.036), n, cell); pane(g, P(w / 2, u, -0.036), P(-w / 2, u, -0.036), P(-w / 2, u + h, -0.036), P(w / 2, u + h, -0.036), [sd * sn, 0, cs], cell);
     xs.forEach((x, j) => { const [b, c] = gd[j]; g.tube(P(x, Math.min(b, E.min(P(x, 0, -0.08)[0], P(x, 0, -0.08)[2], 0.15)) - 0.1, -0.08), P(x, u + h - 0.05, -0.08), 0.045, ALU); g.tube(P(x, u + h * 0.62, -0.1), P(x, c + 0.04, -1.35), 0.036, ALU2); g.tube(P(x, b + 0.05, 0.3), P(x, c + 0.05, -1.45), 0.04, ALU2);
       const k = P(x, c, -1.2), m = P(x, b, 0.16), kl = E.min(k[0], k[2], 0.34) - 0.1, ml = E.min(m[0], m[2], 0.28) - 0.1; g.box(k[0], kl, k[2], 0.62, c + 0.38 - kl, 0.42, CONC2, { rot: sd * rho, low: CONC }); if (!E.lo) g.box(m[0], ml, m[2], 0.5, b + 0.18 - ml, 0.3, CONC2, { rot: sd * rho + 0.08, low: CONC }); });
@@ -248,7 +256,7 @@
       for (const a of [E.aL, E.aR]) { const sd = a < 0 ? -1 : 1, b = foot(g, E, a, 0.66, 0.66);
         g.tube([a, b, 0], [a, hp, 0], 0.1, ALU, lo ? 5 : 8, 0.08); g.box(a, hp - 0.01, 0, 0.2, 0.05, 0.2, ALU2); if (!lo) g.tube([a, b, 0], [a, b + 0.55, 0], 0.15, STEEL2, 8);   // the pole in its socket
         for (const z of [-1, 1]) { g.box(a + sd * 0.04, b, z * 0.42, 0.52, 0.36, 0.34, CONC2, { rot: 0.1 * z * sd, low: CONC });
-          let x = a + sd * 2.3, w = z * 1.8, y = E.gr(x, w); if (y > b + 1.2 || y < b - 2.6 || E.bank(sd)) { w = z * 3.4; x = E.out(a + sd * 0.1, w, 0.12); y = E.gr(x, w); }   // a stay's peg: outwards, along the road where the ground falls away or rises there
+          let x = a + sd * 2.3, w = z * 1.8, y = E.gr(x, w); if (E.edge[sd]) { x = a + sd * 0.9; w = z * 2.1; y = E.edge[sd].y; } else if (y > b + 1.2 || y < b - 2.6 || E.bank(sd)) { w = z * 3.4; x = E.out(a + sd * 0.1, w, 0.12); y = E.gr(x, w); }   // a stay's peg: outwards, along the road where the ground falls away or rises there
           const d = [x - a, y - hp + 0.15, w]; g.tube([a, hp - 0.15, 0], [x, y, w], 0.02, ROPE, 3); if (lo) continue;
           g.box(x, y - 0.12, w, 0.08, 0.34, 0.08, STEEL2); for (const [s0, s1, c] of [[0.8, 0.86, RED], [0.86, 0.92, WHITE]]) g.tube([a + d[0] * s0, hp - 0.15 + d[1] * s0, d[2] * s0], [a + d[0] * s1, hp - 0.15 + d[1] * s1, d[2] * s1], 0.04, c, 3); } }
       const up = (h0) => (t) => { const a = mix(E.aL, E.aR, t); return [a, h0 - dip(a), 0]; }, u1 = hc - 0.05, u0 = u1 - H, sag = (s) => dip(mix(-c0, c0, s));
@@ -263,10 +271,11 @@
     // ------------------------------------------------ c: at a checkpoint one mast with an arm and a board over half of the road, the start a bare truss with the lamps, the finish an inflatable arch
     c: (g, E) => {
       const lo = E.lo; if (!lo) for (const sd of [-1, 1]) tripod(g, E, E.k > 1 ? -2 : E.k ? -1.6 : -1.35, sd);
-      if (E.k > 1) { const cost = (sd) => { const am = Math.abs(sd < 0 ? E.aL : E.aR); return Math.abs(E.see(sd * (Math.max(0.7, am - 11.5) + 2.2), 30)) + 0.3 * am + (E.bank(sd) ? 1e3 : 0); }; hang(g, E, cost(-1) < cost(1) ? -1 : 1, 4, 2.3, E.cell); return; }   // the side whose board a driver sees more nearly ahead, not the side of a wall
+      if (E.k > 1) { const cost = (sd) => { const am = Math.abs(sd < 0 ? E.aL : E.aR); return Math.abs(E.see(sd * (Math.max(0.7, am - 11.5) + 2.2), 30)) + 0.3 * am + (E.bank(sd) ? 1e3 : E.gr(sd * am, 0) < DROP ? 100 : 0); }; hang(g, E, cost(-1) < cost(1) ? -1 : 1, 4, 2.3, E.cell); return; }   // the side whose board a driver sees more nearly ahead, not the side of a wall or a drop
       if (E.k === 0) { const W = 0.56; portal(g, E, W, 5.7, 0, STEEL, STEEL2); panel(g, E, 5.42, -W / 2 - 0.34, 5.6, 1.12); if (!lo) for (const a of [-2.4, -0.8, 0.8, 2.4]) for (const u of [5.73, 6.23]) g.tube([a, u, -W / 2 - 0.1], [a, u, -W / 2 + 0.05], 0.04, STEEL2);
         for (const sd of [-1, 1]) if (!E.bank(sd)) stand(g, E, sd, 0.1, 3.4, 1.7, E.cell, 1.9); E.sh.push(['cloth', -2.8, 2.8, 5.42, 6.54]); return; }
       // the arch: a tube blown up from below, sewn of short pieces (a seam draws it in), its feet weighted and tied down
+      for (const sd of [-1, 1]) shelf(g, E, sd, 2.5);
       const { r, out, ch, u } = ARCH, aL = E.aL - out, aR = E.aR + out, q = E.cell, low1 = (a) => E.min(a, 0, 0.9) - 0.15, bL = low1(aL), bR = low1(aR), K = Math.SQRT1_2, SK = 1.0824, REDL = [0.78, 0.09, 0.11];
       const ring = [], put = (a, y, wa, wu, s, t, seam) => ring.push([a, y, wa, wu, s, t, seam]), leg = (a, b, sd, dn) => { const n = lo ? 1 : 4, y1 = u - ch; for (let j = 0; j <= 2 * n; j++) { if (lo && j === 1) continue; const f = dn ? 1 - j / (2 * n) : j / (2 * n); put(a, mix(b, y1, f), sd, 0, 1, undefined, !(j % 2)); } };
       leg(aL, bL, -1); ring[ring.length - 1].splice(2, 3, -Math.cos(Math.PI / 8), Math.sin(Math.PI / 8), SK); put(aL + ch, u, -Math.sin(Math.PI / 8), Math.cos(Math.PI / 8), SK, 0, true);
@@ -277,7 +286,7 @@
       for (let j = 0; j + 1 < ring.length; j++) { const A = ring[j], B = ring[j + 1], beam = A[5] !== undefined && B[5] !== undefined;
         for (const [P, side] of [[FR, 0], [BK, 1], [LW, 2]]) for (let k = 0; k + 1 < P.length; k++) { const id = []; for (const [R, ph] of [[A, P[k]], [B, P[k]], [B, P[k + 1]], [A, P[k + 1]]]) { const [p, m] = at(R, ph), sh = (R[6] && !lo ? 0.8 : 1) * (side === 2 ? 0.7 : 1), w = beam && side < 2; id.push(g.vert(p, m, w ? [sh, sh, sh] : [REDL[0] * sh, REDL[1] * sh, REDL[2] * sh], w ? mix(q.u0, q.u1, side ? 1 - R[5] : R[5]) : undefined, w ? tex(ph, side) : undefined, w ? 0.95 : 0.7)); } g.tri(id[0], id[1], id[2]); g.tri(id[0], id[2], id[3]); } }
       for (const [a, b, sd] of [[aL, bL, -1], [aR, bR, 1]]) for (const z of [-1, 1]) { g.box(a, E.gr(a, z * 1.12) - 0.1, z * 1.12, 0.9, 0.46, 0.4, DARK2, { rot: 0.07 * z, top: [0.24, 0.24, 0.26] }); if (lo) continue;   // bags of ballast on the skirt, a rope to a peg
-        const x = E.out(a, z * 3.3, 0.12), y = E.gr(x, z * 3.3); g.tube([a, 3.7, z * r * 0.97], [x, y, z * 3.3], 0.022, ROPE, 3); g.box(x, y - 0.12, z * 3.3, 0.08, 0.32, 0.08, STEEL2); g.box(a, 3.62, z * r * 0.98, 0.3, 0.2, 0.04, DARK2); }
+        const w = z * (E.edge[sd] ? 2.25 : 3.3), x = E.out(a, w, 0.12), y = E.gr(x, w); g.tube([a, 3.7, z * r * 0.97], [x, y, w], 0.022, ROPE, 3); g.box(x, y - 0.12, w, 0.08, 0.32, 0.08, STEEL2); g.box(a, 3.62, z * r * 0.98, 0.3, 0.2, 0.04, DARK2); }
       if (!lo) { const x = aR + 0.3, z = 1.95, y = E.gr(x, z); g.box(x, y, z, 0.62, 0.55, 0.5, [0.8, 0.62, 0.12], { top: DARK2 }); g.tube([x, y + 0.28, z - 0.2], [x - 0.15, y + 0.3, r * 0.9], 0.13, DARK2, 6); }   // the blower
       E.low = Math.min(bL, bR); E.sh.push(['box', aL, 0, 1.7, u], ['box', aR, 0, 1.7, u], ['beam', aL + 0.6, aR - 0.6, u - 0.85, 1.7, 1.7]);
     },
@@ -371,8 +380,8 @@
     const A = atlas(cells, O, lo); o.ownTex.push(A.t);
     const lampC = [0, 1, 2, 3, 4].map(() => new THREE.Color(0x2a0606)), U = { uTbLamp: { value: [...lampC, new THREE.Color(0, 0, 0)] }, uTbMin: { value: 0.8 }, uTbWet: { value: 0 }, uTbSnow: { value: 0 } }, mat = material(A.t, U), sm = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
     const LP = [], FP = [], info = { mode: m, kind, frames: 0, tris: 0, shadow: 0 };
-    for (const f of tb.fr) { const i = f.i, F = f.p.F, gr = (a, l) => f.p.gr(O, a, l);
-      const E = { F, i, k: f.k, lo, ring, aL: f.aL, aR: f.aR, wall: f.wall || 0, wd: f.wd, mid: f.mid || 0, cell: A.at[f.k], at: A.at, gr, min: (a, l, r) => { let m = 1e9; for (const x of [-r, 0, r]) for (const z of [-r, 0, r]) m = Math.min(m, gr(a + x, l + z)); return m; }, out: f.p.out, see: f.p.see, lamps: [], fl: [], sh: [] }; E.bank = (sd) => bank(E, T, i, sd);
+    for (const f of tb.fr) { const i = f.i, F = f.p.F, edge = {}, gr = (a, l) => { const s = edge[a < 0 ? -1 : 1], d = Math.abs(a); return s && Math.abs(l) <= s.l && d >= s.a0 && d <= s.a1 ? s.y : f.p.gr(O, a, l); };
+      const E = { F, i, k: f.k, lo, ring, aL: f.aL, aR: f.aR, wall: f.wall || 0, wd: f.wd, mid: f.mid || 0, cell: A.at[f.k], at: A.at, gr, min: (a, l, r) => { let m = 1e9; for (const x of [-r, 0, r]) for (const z of [-r, 0, r]) m = Math.min(m, gr(a + x, l + z)); return m; }, out: f.p.out, bar: f.p.bar, edge, see: f.p.see, lamps: [], fl: [], sh: [] }; E.bank = (sd) => bank(E, T, i, sd);
       const g = kit(F, A.wu, A.wv); look(g, E); const mesh = new THREE.Mesh(g.geo(), mat); mesh.matrixAutoUpdate = false; mesh.castShadow = false; mesh.receiveShadow = true; o.root.add(mesh);
       const s = new THREE.Mesh(shade(E), sm); s.castShadow = true; s.receiveShadow = false; s.visible = false; s.matrixAutoUpdate = false; o.root.add(s); if (o.shadowLo) o.shadowLo.push([s, mesh]);
       const W = (p) => ({ x: F.x + F.nx * p[0] + F.tx * p[2], y: F.y + p[1], z: F.z + F.nz * p[0] + F.tz * p[2] });
