@@ -232,6 +232,12 @@ Samo narisano. Drevesa in breze se poti in svetilkam umaknejo, nizko grmovje gra
 
 **Ostane**: videz cerkve po prenovi, center narave pri 3910 m (čaka odločitev), redkejši gozd.
 
+### Popravek po pregledu: pešpot in stranska cesta (K476)
+
+Pri (−157, 1311) je čez stransko cesto pri 1511 m ležal poteptan trak pešpoti z robovoma odmetanega snega. To je kolesarska pot (OSM way 185009325), ne smučina: smučine tam ni. V OSM se pot konča pri uvozu parkirišča (vozlišče 1859345655), naprej gre po uvozu (way 185010016); stranska cesta v igri je isti uvoz, zamaknjen za okoli 9 m proti progi, zato jo je pot sekala.
+
+Zdaj se vsaka pešpot in vsaka smučina konča ob robu stranske ceste (0,3 m pred njim), robova snega pešpoti se tam spustita na tla. Za cesto se nadaljuje samo, če je tam še vsaj 20 m poti; pri 1511 m je ni, tako kot v OSM. Na sami cesti ni ničesar. Potek, širine, podlaga in fizika so nespremenjeni. Preverjanje `cesta` na Koliju: oglišč nad stransko cesto 0 (prej 18); 10 cest namesto pričakovanih 9 ostane, enako je na `main`.
+
 ## Tretji krog: prehodi, Kolintie, poti, stopnice, smučini (25. 12. 2026, naloga K454)
 
 Vir za lege in lastnosti: OSM © OpenStreetMap contributors, ODbL (stanje 25. 12. 2026). Fotografij iz seje ni bilo mogoče odpreti, zato so velikosti in barve, kjer jih zemljevid nima, ocena.
@@ -254,6 +260,6 @@ Samo narisano: potek, širine, podlaga in fizika so nespremenjeni. Točke poti, 
 | največ klicev risanja | 262 | 262 | 304 |
 | največ oglišč | 738 tisoč | 752 tisoč | 799 tisoč |
 
-**Testi**: `tests/koli.test.js` 14 od 14 preverjanj, `tests/browser/koli.test.mjs` 13 od 13, `perf` za Koli v mejah; `test:related` 117 od 118. Pade `golden` (7 voženj na Koliju); prstni odtisi vseh 7 so enaki kot na izhodišču `dc7568e0d`. V brskalniku na Koliju padeta še `world` (primerjava z golden, rdeča že v drugem krogu) in `cesta`: 10 stranskih cest namesto pričakovanih 9 in 18 oglišč smučine pri (−157, 1311) nad stransko cesto, na izhodišču enako.
+**Testi**: `tests/koli.test.js` 14 od 14 preverjanj, `tests/browser/koli.test.mjs` 13 od 13, `perf` za Koli v mejah; `test:related` 117 od 118. Pade `golden` (7 voženj na Koliju); prstni odtisi vseh 7 so enaki kot na izhodišču `dc7568e0d`. V brskalniku na Koliju padeta še `world` (primerjava z golden, rdeča že v drugem krogu) in `cesta`: 10 stranskih cest namesto pričakovanih 9 in 18 oglišč pešpoti (ne smučine) pri (−157, 1311) nad stransko cesto, na izhodišču enako; oglišča so odpravljena v popravku spodaj.
 
 **Ostane**: videz cerkve po prenovi, center narave pri 3910 m in zid (čakajo odločitev); ustje Kolintie med cesto in ograjo (podlaga igre je tam sneg), pot 628041080 in pločnik nad ~3536 m (med cesto in ograjo ni prostora), stopnice 835590514, zabojnik na stranski cesti pri ~118 m (node 13108452304), redkejši gozd.

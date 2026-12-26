@@ -484,8 +484,14 @@
     return 1;
   }
 
+  // the map's roads that meet this one (def.stranske), drawn as ploughed strips: how far (x, z) is from the nearest one's edge, under 0 on it;
+  // sideFree: a band across the way (its normal nx, nz; from o0 to o1) that keeps clear of them. A foot way or a ski track stops at a road's
+  // edge, nothing of it lies on the road
+  const sideD = (T, x, z) => { let d = 1e9; for (const s of T.def.stranske || []) { const p = s[6] || []; for (let k = 0; k + 3 < p.length; k += 2) d = Math.min(d, segD(x, z, [p[k], p[k + 1], p[k + 2], p[k + 3]]) - (s[3] || 3.5) / 2); } return d; };
+  const sideFree = (T, x, z, nx, nz, o0, o1) => { for (let k = 0; k <= 4; k++) { const o = o0 + (o1 - o0) * k / 4; if (sideD(T, x + nx * o, z + nz * o) < 0.3) return false; } return true; };
+
   // the groomed ski tracks: a skating lane of combed snow and beside it the two grooves of the classic track, on the ground along the OSM line
-  // (only 4-60 m from the road)
+  // (only 4-60 m from the road, not on a side road)
   function skiTracks(scen, A, roadOff, list, near) {
     const gH = A.vrGround; let n = 0;
     for (const pl of list) {
@@ -494,6 +500,7 @@
         const a = pts[k], b = pts[k + 1], ra = roadOff(a[0], a[1]), rb = roadOff(b[0], b[1]);
         if (Math.min(ra, rb) < near || Math.max(ra, rb) > 60) continue;
         const h = Math.atan2(b[1] - a[1], b[0] - a[0]), nx = -Math.sin(h), nz = Math.cos(h), ya = gH(a[0], a[1]) + 0.07, yb = gH(b[0], b[1]) + 0.07, g = scen.get(a[0], a[1]);
+        if (!sideFree(A.T, a[0], a[1], nx, nz, -2.2, 2.4) || !sideFree(A.T, b[0], b[1], nx, nz, -2.2, 2.4)) continue;
         const strip = (o0, o1, col) => g.quadUp([a[0] + nx * o0, ya, a[1] + nz * o0], [a[0] + nx * o1, ya, a[1] + nz * o1], [b[0] + nx * o1, yb, b[1] + nz * o1], [b[0] + nx * o0, yb, b[1] + nz * o0], [col, col, col, col]);
         strip(-2.2, 0.2, LANE);
         for (const o of [0.7, 1.25, 1.75, 2.3]) strip(o, o + 0.1, GROOVE);
@@ -508,18 +515,28 @@
   const pathD = (x, z) => { let d = 1e9; for (const pl of OSM.paths) for (let k = 0; k + 1 < pl.length; k++) d = Math.min(d, segD(x, z, [pl[k][0], pl[k][1], pl[k + 1][0], pl[k + 1][1]])); return d; };
 
   // the foot and cycle ways where they run past the barrier: a 2 m band of trodden snow between two low edges of cleared snow; nothing where the
-  // game's wider road and its bank cover the way, nor on ground too steep to be the way's own (the terrain model has the cutting's slope there)
+  // game's wider road and its bank cover the way, nor on ground too steep to be the way's own (the terrain model has the cutting's slope there);
+  // at a side road the way stops at its edge, the cleared snow run down flat (way 185009325 ends at the car park's road)
   function footpaths(scen, A, vergeY) {
     const T = A.T, MID = [0.57, 0.59, 0.64]; let len = 0;
     const at = (x, z) => { const q = A.vrNear(x, z), g = A.vrGround(x, z); return q.i >= 0 && q.dd < 3.6 ? Math.max(g, vergeY(q.i, q.lat > 0 ? 1 : -1, Math.abs(q.lat))) : g; };
     for (const pl of OSM.paths) {
-      const pts = along(pl, 3), R = pts.map(([x, z], k) => {
-        const q = A.vrNear(x, z), a = pts[Math.max(0, k - 1)], b = pts[Math.min(pts.length - 1, k + 1)], h = Math.atan2(b[1] - a[1], b[0] - a[0]), nx = -Math.sin(h), nz = Math.cos(h);
-        if (q.i < 0 || q.dd < 1.9 || q.dd > 45 || A.vrSlope(x, z) > 0.35 || inHouse(x, z, 1.2)) return null;
-        const l = at(x + nx, z + nz), r = at(x - nx, z - nz), y = Math.max(l, r, at(x, z)) + 0.06, P = (o, dy) => [x + nx * o, y + dy, z + nz * o];
-        return [P(-1.55, -0.3), P(-1.2, 0.16), P(-1, 0), P(1, 0), P(1.2, 0.16), P(1.55, -0.3)]; });
-      for (let k = 0, j; k < R.length; k = j + 1) { for (j = k; j < R.length && R[j]; j++); if (j - k < 7) R.fill(null, k, j); }   // (no scraps under 20 m)
-      for (let k = 0; k + 1 < R.length; k++) { const a = R[k], b = R[k + 1]; if (!a || !b) continue; const g = scen.get(pts[k][0], pts[k][1]); len += Math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1]);
+      const pts = along(pl, 3), D = pts.map((p, k) => { const a = pts[Math.max(0, k - 1)], b = pts[Math.min(pts.length - 1, k + 1)], h = Math.atan2(b[1] - a[1], b[0] - a[0]); return [-Math.sin(h), Math.cos(h)]; });
+      const row = (x, z, nx, nz, e) => { const y = Math.max(at(x + nx, z + nz), at(x - nx, z - nz), at(x, z)) + 0.06, P = (o, dy) => [x + nx * o, y + dy, z + nz * o]; return [P(-1.55, -0.3), P(-1.2, e), P(-1, 0), P(1, 0), P(1.2, e), P(1.55, -0.3)]; };
+      const R = pts.map(([x, z], k) => { const q = A.vrNear(x, z); return q.i < 0 || q.dd < 1.9 || q.dd > 45 || A.vrSlope(x, z) > 0.35 || inHouse(x, z, 1.2) ? null : row(x, z, D[k][0], D[k][1], 0.16); });
+      const whole = () => { for (let k = 0, j; k < R.length; k = j + 1) { for (j = k; j < R.length && R[j]; j++); if (j - k < 7) R.fill(null, k, j); } };   // (no scraps under 20 m)
+      whole();
+      // (on a side road nothing; the last row before it and the first behind it moved to the road's edge)
+      const free = pts.map(([x, z], k) => sideFree(T, x, z, D[k][0], D[k][1], -1.55, 1.55)), G = R.map((r, k) => free[k] ? r : null);
+      for (let k = 0; k < R.length; k++) for (const j of [k - 1, k + 1]) {
+        if (free[k] || !R[k] || G[k] || !G[j] || !free[j]) continue;
+        const [nx, nz] = D[j], p = (t) => [pts[j][0] + (pts[k][0] - pts[j][0]) * t, pts[j][1] + (pts[k][1] - pts[j][1]) * t]; let lo = 0, hi = 1;
+        for (let m = 0; m < 6; m++) { const t = (lo + hi) / 2, c = p(t); if (sideFree(T, c[0], c[1], nx, nz, -1.55, 1.55)) lo = t; else hi = t; }
+        const c = p(lo); G[k] = row(c[0], c[1], nx, nz, 0.02); G[k].konec = true;
+      }
+      for (let k = 0; k < G.length; k++) R[k] = G[k];
+      whole();
+      for (let k = 0; k + 1 < R.length; k++) { const a = R[k], b = R[k + 1]; if (!a || !b || (a.konec && b.konec)) continue; const g = scen.get(pts[k][0], pts[k][1]); len += Math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1]);
         for (let m = 0; m < 5; m++) { const c = m === 2 ? MID : m === 1 || m === 3 ? RIME : SNOWC; g.quadUp(a[m], a[m + 1], b[m + 1], b[m], [c, c, c, c]); } }
     }
     return Math.round(len);
