@@ -312,7 +312,10 @@
     const R = rng(3311), N = T.N, w = T.w, dens = opts.density || 1, def = T.def, PI = Math.PI;
     const root = new THREE.Group(); scene.add(root);
     const out = { root, dyn: {}, groundH: caGround, camFloor: caGround, props: [], farClip: true, ownTex: [], dust: [0.55, 0.42, 0.32] };
-    vrPrep(); API.VR.hfix = rrRob;   // (before any of the ground is read)
+    vrPrep(); const hGrid0 = API.VR.G.h.slice(); API.VR.hfix = rrRob;   // (before any of the ground is read)
+    const slope0 = (x, z) => {   // the slope as it was before the plateau's rim was raised (a grid of its own), for the places of the rocks: their random sequence runs on along the whole track, so none of them moves
+      if (x < -610 || x > -485 || z < -394 || z > -46) return caSlope(x, z);
+      const G = API.VR.G, h = G.h; G.h = hGrid0; API.VR.hfix = null; try { return caSlope(x, z); } finally { G.h = h; API.VR.hfix = rrRob; } };
     const P = API.VR, iE = N - 1, sStart = T.startS, sFin = T.finishS, base = P.D.base;
     P.c1 = valueNoise2(811, 150); P.c2 = valueNoise2(812, 64); P.c3 = valueNoise2(813, 210); P.c4 = valueNoise2(814, 120); P.c5 = valueNoise2(815, 26);
     P.fin = [T.px[T.finishIdx], T.pz[T.finishIdx]];
@@ -842,17 +845,18 @@
       for (let s = 10; s < T.len - 10; s += 7) for (const side of [-1, 1]) {   // rocks at the foot of the cuts
         const i = T.idx(s); if (RV() > 0.3) continue;
         const o = 1.6 + Math.pow(RV(), 1.5) * 30, [x, z] = onSide(s, side, o), sz = 0.5 + RV() * 1.2; if (vrNear(x, z).dd < sz + 0.6 || excluded(x, z, 1) || vrDist(x, z) > LOD.cap(90)) continue;
-        const y = caGround(x, z), sl = caSlope(x, z); if (sl < 0.4) continue;
-        rocks.push([x, z, sz * 1.3 + 0.2]); rrCrag(excluded(x, z) ? off : scen.get(x, z), x, y + sz * 0.3, z, sz * 1.2, sz, sz, RV() * TAU, vary(rockC(T.hy[i] + base), RV, 0.1), RV, 0.3);
+        const y = caGround(x, z), sl = slope0(x, z); if (sl < 0.4) continue;
+        const flat = sl !== caSlope(x, z) && caSlope(x, z) < 0.4;   // (on the raised level ground now: not drawn)
+        if (!flat) rocks.push([x, z, sz * 1.3 + 0.2]); rrCrag(flat || excluded(x, z) ? off : scen.get(x, z), x, y + sz * 0.3, z, sz * 1.2, sz, sz, RV() * TAU, vary(rockC(T.hy[i] + base), RV, 0.1), RV, 0.3);
       }
       for (let s = 16; s < T.len - 16; s += 14) for (const side of [-1, 1]) {   // crags where the slope is steep
         if (RV() < 0.35) continue;
         const [x, z] = onSide(s, side, 8 + RV() * 120); if (excluded(x, z, 1) || vrNear(x, z).dd < 6 || vrDist(x, z) > LOD.cap(90)) continue;
-        const sl = caSlope(x, z); if (sl < 0.85) continue;
-        const y = caGround(x, z), g = excluded(x, z) ? off : scen.get(x, z), n = 2 + Math.floor(RV() * 3), b0 = vary(rockC(y + base), RV, 0.08);
+        const sl = slope0(x, z); if (sl < 0.85) continue;
+        const flat = sl !== caSlope(x, z) && caSlope(x, z) < 0.85, y = caGround(x, z), g = flat || excluded(x, z) ? off : scen.get(x, z), n = 2 + Math.floor(RV() * 3), b0 = vary(rockC(y + base), RV, 0.08);
         const mv = (def.skalePremik || []).find((e) => e[0] === s && e[1] === side);   // (def.skalePremik: [s, side, dx, dz]: this crag moved, its numbers drawn as before, so nothing after it re-rolls)
         for (let q = 0; q < n; q++) { const r0 = 2.2 + RV() * 4; let qx = x + (RV() - 0.5) * 9, qz = z + (RV() - 0.5) * 9; if (vrNear(qx, qz).dd < r0 + 1) continue;
-          if (mv) { qx += mv[2]; qz += mv[3]; } const qy = caGround(qx, qz); rocks.push([qx, qz, r0 * 1.2 + 0.2]);
+          if (mv) { qx += mv[2]; qz += mv[3]; } const qy = caGround(qx, qz); if (!flat) rocks.push([qx, qz, r0 * 1.2 + 0.2]);
           rrCrag(g, qx, qy + r0 * 0.15, qz, r0 * 1.15, r0 * (0.65 + RV() * 0.45), r0 * (0.7 + RV() * 0.4), RV() * TAU, vary(b0, RV, 0.08), RV, 0.35); }
       }
     }
@@ -880,7 +884,7 @@
     if (World.ext && World.ext.goreRob) out.mehko = rrMehko(root, (x, z) => {   // (the roadside ground for the chase camera: js/world-chase-bt15.js, its shapes made natural: rrMehko)
       const q = vrNear(x, z), o = Math.abs(q.lat), si = q.lat > 0 ? 1 : 0, p = q.i >= 0 && vcR ? vp[si][q.i] : null; if (!p || o > p[4][0]) return rrGCol(x, z);
       const c = vcR[si][q.i]; for (let k = 1; k < 5; k++) if (o <= p[k][0]) { const a = c[k - 1], b = k === 1 ? c[5] : c[k], t = clamp((o - p[k - 1][0]) / (p[k][0] - p[k - 1][0] || 1), 0, 1); return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }
-      return c[4]; }, base, () => World.ext.goreRob({ excluded, root, out }, 'rastro', { gH: caGround, slope: caSlope, near: vrNear, lc: vrLC, prof: (i, sd) => vp[sd > 0 ? 1 : 0][i] }));
+      return c[4]; }, base, () => World.ext.goreRob({ excluded, root, out }, 'rastro', { gH: caGround, slope: slope0, near: vrNear, lc: vrLC, prof: (i, sd) => vp[sd > 0 ? 1 : 0][i] }));
     /* ---- the night's street lamps (OSM lit=yes on the whole road but the bridge; the user's choices rastro-luci 1 and rastro-razmik-luci 1 of 23. 12. 2026:
        every ~35 m on the outside of the bends, none on the bridge). Drawn by Render at night only, as the other tracks' (js/render.js, floodlights: this
        list in place of its poles every 30 m); no prop, nothing to hit. The post stands against the outer face of the roadside wall or a little behind
