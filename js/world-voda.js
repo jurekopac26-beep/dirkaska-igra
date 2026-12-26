@@ -68,16 +68,17 @@
     const [a1, a2, a3] = PLASTI.map((p) => p[3] * q.A);
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uWTop = W.top; sh.uniforms.uWHor = W.hor; sh.uniforms.uWB = T; sh.uniforms.uWN = { value: valovi() };
+      sh.uniforms.uWC = { get value() { return m.userData.c0 || m.color; } };   // (its colour as built: js/render.js's winter and autumn change m.color, see finish)
       sh.uniforms.uWT = { get value() { return tex.water ? tex.water.offset.x : 0; } };   // (the waves' clock: the old picture's drift)
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWw;\nvarying float vWt;\nuniform float uWT;' + (q.band ? '\nattribute float shore;' : '') + (band ? '\nvarying float vWs;' : ''))
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWw = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;\nvWt = uWT;' + (band ? '\nvWs = ' + (q.band ? 'shore' : 'uv.x * 3.0') + ';' : ''));
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', ['#include <common>', 'varying vec3 vWw;', 'varying float vWt;', band ? 'varying float vWs;' : '', 'uniform vec3 uWTop;', 'uniform vec3 uWHor;', 'uniform vec3 uWB;', 'uniform sampler2D uWN;',
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', ['#include <common>', 'varying vec3 vWw;', 'varying float vWt;', band ? 'varying float vWs;' : '', 'uniform vec3 uWTop;', 'uniform vec3 uWHor;', 'uniform vec3 uWB;', 'uniform vec3 uWC;', 'uniform sampler2D uWN;',
         'float wHash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }',
         'float wNoise( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( wHash( i ), wHash( i + vec2( 1.0, 0.0 ) ), f.x ), mix( wHash( i + vec2( 0.0, 1.0 ) ), wHash( i + vec2( 1.0, 1.0 ) ), f.x ), f.y ); }',
         // one layer: along the direction e, s its side's inverse, c its drift: the slopes along x and z, the height, the square of the slopes the mip level lost
         'vec4 wLay( vec2 p, vec2 e, float s, float c ) { vec4 t = texture2D( uWN, vec2( dot( p, e ), dot( p, vec2( - e.y, e.x ) ) ) * s - vec2( c, 0.0 ) ); vec2 g = ( t.xy - 0.5 ) * ' + f4(OBSEG) + ';',
         '  return vec4( g.x * e + g.y * vec2( - e.y, e.x ), ( t.z - 0.5 ) * 8.0, max( t.w * ' + f4(OBSEG * OBSEG / 2) + ' - dot( g, g ), 0.0 ) ); }'].join('\n'))
-        .replace('#include <map_fragment>', ['diffuseColor.rgb *= uWB;',
+        .replace('#include <map_fragment>', ['diffuseColor.rgb = uWC * uWB;',
           'vec4 wA = ' + lay[0] + ', wB = ' + lay[1] + ', wC = ' + lay[2] + ';',
           'float wM = ( texture2D( uWN, vWw.xz * 0.0047 + vec2( 0.37 - vWt, 0.11 ), 2.0 ).z - 0.5 ) * 8.0;',   // the wind's patches
           'float wW = clamp( 1.0 + 0.4 * wM, 0.35, 1.7 ), wT = clamp( wC.z * 0.6 + wB.z * 0.45, -1.6, 2.2 );',
@@ -165,17 +166,20 @@
 
   // the streams of the live tracks (js/world.js's brookMat and the ones made from it): MeshLambertMaterial, for which three.js r128 does not set cameraPosition (0, so the water
   // was the pale mirror of a flat view from everywhere, damped by hand). The camera from the view matrix: from above the stream's own colour, far along it the sky, its
-  // share by the angle alone.
-  const KAM = 'normalize(cameraPosition - vBw)', ODSEV = /\* fr \* 0\.\d+ \* \(1\.0 - foam\)/;
+  // share by the angle alone, added up as light is (squares, as in shade).
+  const KAM = 'normalize(cameraPosition - vBw)', ODSEV = /totalEmissiveRadiance \+= (.+?) \* fr \* 0\.\d+ \* \(1\.0 - foam\) \+/;
   function potok(m) {
     const on = m.onBeforeCompile, key = m.customProgramCacheKey; m.userData.potok = true;
-    m.onBeforeCompile = function (sh, r) { on.call(this, sh, r); sh.fragmentShader = sh.fragmentShader.replace(KAM, 'normalize((vec4(-viewMatrix[3].xyz, 0.0) * viewMatrix).xyz - vBw)').replace(ODSEV, '* fr * (1.0 - foam)'); };
+    m.onBeforeCompile = function (sh, r) { on.call(this, sh, r);
+      sh.fragmentShader = sh.fragmentShader.replace(KAM, 'normalize((vec4(-viewMatrix[3].xyz, 0.0) * viewMatrix).xyz - vBw)').replace(ODSEV, 'wOd = $1; wOd *= wOd * (fr * (1.0 - foam)); totalEmissiveRadiance +=')
+        .replace('#include <common>', '#include <common>\nvec3 wOd = vec3(0.0);').replace('#include <envmap_fragment>', '#include <envmap_fragment>\noutgoingLight = sqrt(outgoingLight * outgoingLight + wOd);'); };
     m.customProgramCacheKey = function () { return key.call(this) + '|voda'; };   // (a program of its own: a test track's stream keeps the old one)
   }
 
   // the older plain waters of the live tracks (tex.water under the vertices' colours, which hold the depth: Koror's lagoon, mountain lakes, rivers): the same
   // waves and sky on them. Not the ones with a shader of their own, nor the see-through films. Once a world is built (World.build, as js/render-megla.js).
   const STARA = [0.64, 0.76, 0.72], MORJE = [0.45, 0.50, 0.52];   // (their colours were lighter, for the blue picture they lay under)
+  const LED = { balea: 1, caracoles: 1 };   // (the mountain lakes that lie under ice and snow in winter)
   function finish(o, tex, T) {
     const d = T && T.def, done = new Set(), sea = o.sea != null; if (!d || d.test || d.pending || !o.root) return;
     const stara = (m) => {
@@ -189,7 +193,9 @@
     o.root.traverse((x) => { const m = x.material; if (!m || Array.isArray(m)) return;
       if (m.userData.voda) razdeli(x, T);
       if (!done.has(m)) { done.add(m); stara(m); if (m.isMeshLambertMaterial && !m.userData.potok && /(^|\|)brook/.test(m.customProgramCacheKey())) potok(m); }
-      const q = m.userData.voda; if (q && !m.transparent) x.renderOrder = q.band ? 1 : 2; });   // (after the ground that hides most of it, the water under the shallows last: nothing shaded in vain)
+      // open water keeps its colour in every season: js/render.js's winter took a brown or a green one for soil and grass and painted it as snow, its autumn as straw
+      const q = m.userData.voda, c = (m.userData.potok || q && !(q.old && LED[d.id])) && x.geometry.attributes.color; if (c) c.noSeason = true;
+      if (q && !m.transparent) x.renderOrder = q.band ? 1 : 2; });   // (after the ground that hides most of it, the water under the shallows last: nothing shaded in vain)
   }
 
   const build = World.build;
