@@ -31,7 +31,7 @@
   // materials alone in every season)
   const ICE = [2.3, 2.36, 2.44];   // (over the ice's picture, kept as dark as the asphalt's: brighter than 1)
   // the ice's own picture (8 m a tile, tileable) in the asphalt's place: grey-white ice, clearer and greyer in some patches, snow dust lying in
-  // others, a fine grain. No scratches of tyres (the user's open question V2, docs/proge/envalira.md)
+  // others, a fine grain (the scratches of the tyres lie over it: scratches)
   function iceTex() {
     const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), img = x.createImageData(S, S), d = img.data, r = rng(6143), TAU = Math.PI * 2, W = [];
     for (let k = 0; k < 26; k++) { const a = Math.round((r() - 0.5) * 10), b = Math.round((r() - 0.5) * 10); W.push([a || 1, b, r() * TAU, 1 / Math.sqrt(1 + a * a + b * b)]); }   // (whole waves across the tile)
@@ -40,6 +40,50 @@
       const u = i / S, v = j / S, dust = sstep(-1.6, 1.8, wv(0, 13, u, v)), clear = sstep(-0.3, 2.2, wv(13, 26, u, v)), k = 95 + 9 * dust - 7 * clear + (r() - 0.5) * 8, o = (j * S + i) * 4;
       d[o] = k - 2 * clear; d[o + 1] = k + 0.5; d[o + 2] = k + 2 + 2 * clear; d[o + 3] = 255; }
     x.putImageData(img, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+  }
+
+  // the white scratches of the winter tyres along the racing line, there from the start (the user's choice V2 = B, 25. 12. 2026,
+  // docs/proge/envalira.md; their pattern is assumed): one ribbon SCR.w wide on Track's line over the whole lap (one draw, about 720
+  // vertices), its picture fine streaks along the road, denser in the two wheel tracks, each broken off here and there. Lit as the ice
+  // (dark in the shadows and at night), nothing the cars feel
+  const SCR = { w: 3.4, tile: 24, edge: 0.45 };   // (m: its width, its picture's length along the lap, what stays free inside the road's edge)
+  function scratchTex() {
+    const W = 256, H = 1024, A = new Float32Array(W * H), d = new Uint8Array(W * H * 4), r = rng(2512), TAU = Math.PI * 2;
+    for (let k = 0; k < 150; k++) {
+      const tr = k % 5 ? (k % 2 ? -0.75 : 0.75) + (r() + r() + r() - 1.5) * 0.62 : (r() - 0.5) * 2.9, x0 = (tr / SCR.w + 0.5) * W, a0 = 0.28 + 0.6 * r() * r(), wd = 0.6 + 0.7 * r();
+      const f1 = r() * TAU, f2 = r() * TAU, m1 = 5 * r(), m2 = 2 * r(), y0 = Math.floor(r() * H), L = Math.floor(H * (0.25 + 0.7 * r()));
+      for (let q = 0; q < L; q++) {
+        const y = (y0 + q) % H, x = x0 + m1 * Math.sin(TAU * y / H + f1) + m2 * Math.sin(2 * TAU * y / H + f2), a = a0 * Math.min(1, q / 90, (L - q) / 90) * (0.75 + 0.25 * r());
+        for (let i = Math.max(0, Math.floor(x - 2)); i <= Math.min(W - 1, Math.ceil(x + 2)); i++) { const o = y * W + i; A[o] += (1 - A[o]) * a * Math.max(0, Math.min(1, wd + 0.5 - Math.abs(i - x))); }
+      }
+    }
+    for (let o = 0; o < W * H; o++) { const i = o % W; d[o * 4] = 250; d[o * 4 + 1] = 252; d[o * 4 + 2] = 255; d[o * 4 + 3] = Math.round(255 * A[o] * Math.min(1, i / 12, (W - 1 - i) / 12)); }
+    const t = new THREE.DataTexture(d, W, H, THREE.RGBAFormat);   // (a DataTexture: a canvas premultiplies the alpha and leaves dark fringes)
+    t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t;
+  }
+  // the ribbon's rows [left, right, alpha, along (tiles)] round the lap, the last one on the first: its middle on the racing line, moved in where it would reach the road's edge
+  function scratchRows(T) {
+    const N = T.N, line = T.gl || T.rl, n = Math.round(T.len / 2), hw = SCR.w / 2, rep = Math.round(T.len / SCR.tile), rows = [], bk = { dy: 0, sl: 0 };
+    for (let k = 0; k <= n; k++) {
+      const i = Math.round(k / n * N) % N, u = i / N * Math.PI * 2, lim = (T.wAt ? T.wAt(i) : T.w) - SCR.edge - hw, o = Math.max(-lim, Math.min(lim, line[i] + 0.12 * Math.sin(u * 23)));
+      const at = (q) => [T.px[i] + T.nx[i] * q, (T.hasElev ? T.hy[i] : 0) + 0.03 + (T.bank ? T.bankAt(i * T.ds, q, bk).dy : 0), T.pz[i] + T.nz[i] * q];
+      rows.push([at(o - hw), at(o + hw), 0.82 + 0.1 * Math.sin(u * 7 + 1) + 0.08 * Math.sin(u * 17), k / n * rep]);
+    }
+    return rows;
+  }
+  // the two triangles between the rows k - 1 and k (corners: row * 2 left, + 1 right), facing up: the other way round they are not drawn
+  function scratchFaces(rows, k) {
+    const [l, r] = rows[k - 1], n = rows[k][0], b = k * 2 - 2, up = (r[2] - l[2]) * (n[0] - l[0]) - (r[0] - l[0]) * (n[2] - l[2]) > 0;
+    return up ? [b, b + 1, b + 2, b + 1, b + 3, b + 2] : [b, b + 2, b + 1, b + 1, b + 2, b + 3];
+  }
+  function scratches(T, ownTex) {
+    const rows = scratchRows(T), P = [], C = [], U = [], Q = [], I = [];
+    rows.forEach(([l, r, a, v], k) => { P.push(...l, ...r); C.push(1, 1, 1, a, 1, 1, 1, a); U.push(0, v, 1, v); Q.push(0, 1, 0, 0, 1, 0);
+      if (k) I.push(...scratchFaces(rows, k)); });
+    const g = new THREE.BufferGeometry(), F = (a, n) => new THREE.BufferAttribute(new Float32Array(a), n), col = F(C, 4); col.noSeason = true;   // (noSeason: the render's winter leaves its colours)
+    g.setAttribute('position', F(P, 3)); g.setAttribute('normal', F(Q, 3)); g.setAttribute('uv', F(U, 2)); g.setAttribute('color', col); g.setIndex(I);
+    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: new THREE.Color(1.3, 1.3, 1.3), map: ownTex(scratchTex()), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
+    m.name = 'icescratches'; m.renderOrder = 1; m.receiveShadow = true; m.matrixAutoUpdate = false; return m;   // (renderOrder 1: the baked tyre marks' place, js/world.js ROAD DECAL ORDER)
   }
 
   // the snow's own picture on the ground (256 px = 14 m, tileable; LK.ground), in the meadow's place: wind-packed snow, soft low waves with no
@@ -402,6 +446,7 @@
         c[0] = lerp(c[0], 0.93 * v, 0.97); c[1] = lerp(c[1], 0.95 * v, 0.97); c[2] = lerp(c[2], 1.0 * v, 0.97);
       } },
   });
+  API.envaliraScratch = { SCR, rows: scratchRows, faces: scratchFaces };   // (tests/envalira.test.js)
   World.keep('NR', 'envalira');   // (its grids kept between its builds; World.build frees the others')
   World.ext.envalira = (scene, tex, opts) => API.extThen(World.ext.rbring(scene, tex, opts), (out) => {   // (the shared builder: js/world-rbring.js, a generator)
     if (out) {
@@ -410,6 +455,7 @@
       out.forceSeason = 'winter';   // (snow all year: js/render.js seasonWorld)
       if (out.asphaltMat && out.asphaltMat.color) { const t = iceTex(); if (out.ownTex) out.ownTex.push(t); out.asphaltMat.map = t; out.asphaltMat.userData.wear = true; }   // (wear: darker in the rain and the sun's glint on it, as the asphalt: js/render.js)
       if (out.asphaltMat && out.asphaltMat.color) out.asphaltMat.color.setRGB(ICE[0], ICE[1], ICE[2]);
+      if (out.root && API.T.rl) out.root.add(scratches(API.T, (t) => { if (out.ownTex) out.ownTex.push(t); return t; }));
     }
     return out;
   });

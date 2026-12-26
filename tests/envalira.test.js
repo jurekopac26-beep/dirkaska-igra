@@ -171,6 +171,15 @@ const race = (rain, ice) => {
   const onWay = (x, z) => Math.min(...ways.map(([hw, P]) => Math.min(...P.slice(1).map((b, k) => { const a = P[k], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz); })) - hw));
   const crest = bank.flatMap((q) => q.slice(0, 4)).filter((v) => v[1] - gy(v[0], v[2]) > 0.15), cut = crest.map((v) => onWay(v[0], v[2])), low = Math.min(...cut);
   check('surroundings: no bank of ploughed snow stands on a road or a service road (junctions, sharp bends)', crest.length > 200 && low > 0.2, `${crest.length} corners of crests, the nearest ${low.toFixed(2)} m from a way's edge`);
+  { const { SCR, rows, faces } = World.api.envaliraScratch, RW = rows(T), mid = RW.map(([l, r]) => [(l[0] + r[0]) / 2, (l[2] + r[2]) / 2]), line = T.gl || T.rl;
+    const at = mid.map(([x, z]) => { const q = near(x, z), i = q.i, o = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; return [o, line[i], T.wAt ? T.wAt(i) : T.w]; });
+    const over = Math.max(...at.map(([o, , w]) => Math.abs(o) + SCR.w / 2 - w)), off = Math.max(...at.map(([o, l, w]) => { const m = w - SCR.edge - SCR.w / 2; return Math.abs(o - Math.max(-m, Math.min(m, l))); })), a = RW[0], b = RW[RW.length - 1];
+    const step = Math.max(...mid.slice(1).map((m, k) => Math.hypot(m[0] - mid[k][0], m[1] - mid[k][1])));
+    const cor = RW.flatMap(([l, r]) => [l, r]), down = RW.slice(1).flatMap((_, k) => { const f = faces(RW, k + 1); return [f.slice(0, 3), f.slice(3)]; }).filter((t) => { const [p, q, r] = t.map((i) => cor[i]); return (q[2] - p[2]) * (r[0] - p[0]) - (q[0] - p[0]) * (r[2] - p[2]) <= 0; }).length;
+    check('look: the scratches face up (turned down they are not drawn)', down === 0, `${down} triangles face down`);
+    check('look: white scratches of winter tyres lie on the ice from the start (V2 = B): one ribbon round the whole lap on the racing line, inside the road, closed at the line, in few vertices',
+      over < -0.3 && off < 0.35 && same(a[0], b[0]) && same(a[1], b[1]) && Number.isInteger(b[3]) && step < 3 && RW.length < 500 && RW.every((r) => r[2] > 0.5 && r[2] <= 1) && /out\.root\.add\(scratches\(API\.T/.test(src),
+      `${RW.length} rows, ${(-over).toFixed(2)} m inside the road's edge, to ${off.toFixed(2)} m from the line`); }
   check('look: the ground wears its own snow picture (LK.ground: no herringbone of the shared one), no television towers by the corners',
     /ground: \(m, ownTex\) => \{ const t = snowTex\(\)/.test(src) && /if \(LK\.ground\) LK\.ground\(gMat, ownTex\)/.test(read('js/world-rbring.js')) && def.turns.every((_, k) => new RegExp(`tvSkip: \\[[^\\]]*\\b${k}\\b`).test(src)));
   check('look: no wear of asphalt on the ice (roadWear 0, noWear), no mowing stripes on the snow (mowB 0), the night glow on the ring\'s own floodlights only (floodMasts)',
