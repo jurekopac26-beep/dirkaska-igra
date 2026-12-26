@@ -131,7 +131,7 @@
     // look c: metal boards on stands, the band of cloth round the arch
     startC: (g, W, H, R, O) => { board(g, W, H, SRED); const t = O.words.start, s = t.length > 8 ? t.split(' ') : [t]; if (s.length > 1) { const j = Math.ceil(s.length / 2); text(g, s.slice(0, j).join(' '), W / 2, H * 0.31, H * 0.3, W - 50, '#fff'); text(g, s.slice(j).join(' '), W / 2, H * 0.69, H * 0.3, W - 50, '#fff'); } else text(g, t, W / 2, H / 2, H * 0.46, W - 50, '#fff'); sheet(g, W, H, R, 1, 113.4); },
     cpC: (g, W, H, R, O, k) => { const t = (O.alts || [])[k]; board(g, W, H, BLUE); text(g, 'CP' + (k + 1), W / 2, H * (t ? 0.33 : 0.5), t ? 100 : 124, W - 50, '#fff'); if (t) { g.fillStyle = '#fff'; g.fillRect(28, H * 0.615 - 3, W - 56, 5); text(g, t, W / 2, H * 0.79, 60, W - 50, '#fff'); } sheet(g, W, H, R, 1, 133.4); },
-    arch: (g, W, H, R, O) => { g.fillStyle = '#c71820'; g.fillRect(0, 0, W, H); const s = H / 6; for (const x of [s * 0.5, W - 2.5 * s]) chequer(g, x, 0, 2, 6, s); text(g, O.words.finish, W / 2, 101, 112, W - 7 * s, '#fff'); worn(g, W, H, R, 0.7, 0); },
+    arch: (g, W, H, R, O) => { g.fillStyle = '#c71820'; g.fillRect(0, 0, W, H); const s = H / 6; for (const x of [s * 0.5, W - 2.5 * s]) chequer(g, x, 0, 2, 6, s); text(g, O.words.finish, W / 2, 107, 130, W - 7 * s, '#fff'); worn(g, W, H, R, 0.7, 0); },
     name: (g, W, H, R, O) => { const [t, bg, fg, st] = O.name; g.fillStyle = bg; g.fillRect(0, 0, W, H); if (st) { g.fillStyle = st; g.fillRect(0, H * 0.88, W, H * 0.12); } text(g, t, W / 2, H * (st ? 0.45 : 0.5), H * 0.6, W - 120, fg); sheet(g, W, H, R, 1, 245); },
   };
   const atlas = (cells, O, lo) => {   // shelves of cells; whatever does not fit is made a little smaller
@@ -151,7 +151,7 @@
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aTb; uniform vec3 uTbLamp[6]; varying vec3 vTbEm; varying float vTbBd; varying float vTbUp;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vTbEm = aTb > 1.5 ? uTbLamp[int(aTb - 1.5)] : vec3(0.0); vTbBd = aTb < 1.5 ? aTb : 0.0; vTbUp = normal.y;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTbMin; uniform float uTbWet; uniform float uTbSnow; varying vec3 vTbEm; varying float vTbBd; varying float vTbUp;')
-        .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb *= 1.0 - 0.16 * uTbWet; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.95, 0.98), uTbSnow * smoothstep(0.5, 0.85, vTbUp));')
+        .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb *= 1.0 - 0.16 * uTbWet; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.95, 0.98), uTbSnow * smoothstep(0.5 + 0.38 * vTbBd, 0.85 + 0.11 * vTbBd, vTbUp));')
         .replace('#include <envmap_fragment>', '  outgoingLight = max(outgoingLight, diffuseColor.rgb * uTbMin * vTbBd) + vTbEm;\n#include <envmap_fragment>'); };
     m.customProgramCacheKey = () => 'table'; return m;
   };
@@ -181,7 +181,7 @@
   };
   // a low cloth panel in a tube frame just behind the barrier, along the road from l0 to l1, facing it
   const low = (g, E, sd, l0, l1, cell) => {
-    const a0 = E.out(0, l0, 0.34, sd), a1 = E.out(0, l1, 0.34, sd), h = 0.98, y0 = E.gr(a0, l0) + 0.1, y1 = E.gr(a1, l1) + 0.1; if (Math.min(y0, y1) < -0.9) return;   // (behind a wall over a drop nobody would see it)
+    const a0 = E.out(0, l0, 0.34, sd), a1 = E.out(0, l1, 0.34, sd), h = 0.98, up0 = E.lo ? -0.06 : 0.1, y0 = E.gr(a0, l0) + up0, y1 = E.gr(a1, l1) + up0; if (Math.min(y0, y1) < -0.9) return;   // (behind a wall over a drop nobody would see it)
     const p = (l, y, d) => [mix(a0, a1, (l - l0) / (l1 - l0)) - sd * d, y, l], lf = sd > 0 ? [l1, y1] : [l0, y0], rt = sd > 0 ? [l0, y0] : [l1, y1];
     pane(g, p(lf[0], lf[1], 0.03), p(rt[0], rt[1], 0.03), p(rt[0], rt[1] + h, 0.03), p(lf[0], lf[1] + h, 0.03), [-sd, 0, 0], cell);
     if (E.lo) return; g.quad(p(l0, y0, -0.01), p(l1, y1, -0.01), p(l1, y1 + h, -0.01), p(l0, y0 + h, -0.01), [sd, 0, 0], CONC2);
