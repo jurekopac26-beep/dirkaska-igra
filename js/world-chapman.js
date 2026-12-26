@@ -760,7 +760,7 @@
     /* ---- what OpenStreetMap maps beside the road (def.osm): the picnic sites' tables, litter bins, benches and boards, the street cabinets, the wooden
        footbridge beyond the toll plaza, East Fort's ruins, steps and zebra crossings. The game's road is wider than the real one (def.halfWidth), so what
        stands close to it moves straight out past the barrier line (and past the hill the cars can drive onto) ---- */
-    const osmAt = [], osmStats = { mize: 0, kosi: 0, klopi: 0, table: 0, omare: 0, zid: 0, brv: 0 };
+    const osmAt = [], osmStats = { mize: 0, kosi: 0, klopi: 0, table: 0, omare: 0, zid: 0, brv: 0 }, ruins = [];
     {
       const RO = rng(3047), conc = [0.7, 0.68, 0.63], wood = [0.42, 0.375, 0.32], steel = [0.5, 0.52, 0.52];   // (timber weathered grey by the sea air)
       const onStub = (x, z, r) => { for (const S of T.stubs || []) for (let j = 0; j < S.n; j++) if (Math.hypot(x - S.x[j], z - S.z[j]) < T.stubHw(S, j * S.Lend / Math.max(1, S.n - 1), 0) + S.lim + r) return true; return false; };
@@ -808,8 +808,8 @@
         const yTop = Math.max.apply(null, q.map(([x, z]) => chGround(x, z))) + 1.1;   // (one top line for the whole wall, the downhill side stands taller)
         strip(q.concat([q[0]]), 1.3, (x, z, L, a) => { if (!farOk(x, z, 0.9)) return; const yc = chGround(x, z), top = Math.min(yTop, yc + 3) - yc, h = round ? 0.8 : RO() < 0.14 ? Math.max(0.4, top - 1.1) : Math.max(0.9, top - 0.3 + RO() * 0.3), col = vary([0.68, 0.65, 0.59], RO, 0.08), y = lohi(x, z, 0.4);
           if (y[1] - y[0] > 1.6) return;   // (a cut the terrain model has here, no ground for a wall)
-          const H = Math.max(h * 0.6 + y[1], h + yc) - y[0] + 0.4, hc = round || H < 1.5 ? H : H * (0.5 + 0.2 * RO()), c2 = col.map(v => v * (0.86 + 0.2 * RO()));   // (two courses of stone, the upper one set back a little and of another shade)
-          box(scen.get(x, z), x, y[0] - 0.4, z, L + 0.05, hc, 0.62, a, col, col.map(v => v * 1.1), true); if (hc < H) box(scen.get(x, z), x, y[0] - 0.4 + hc, z, L * 0.9, H - hc, 0.5, a, c2, c2.map(v => v * 1.12), true); exclPush(x, z, 0.9); CR.avoid(x, z, 0.8); osmStats.zid++; }); });
+          const H = Math.max(h * 0.6 + y[1], h + yc) - y[0] + 0.4; for (let k = round || H < 1.5 ? 3 : 4; k; k--) RO();   // (as many draws as ever, so that what follows stays where it was)
+          ruins.push([x, y[0] - 0.4, z, L + 0.05, H, a, col[1]]); exclPush(x, z, 0.9); CR.avoid(x, z, 0.8); osmStats.zid++; }); });
       for (const q of OSM.stopnice || []) strip(q, 0.45, (x, z, L, a) => { if (farOk(x, z, 0.8)) { box(scen.get(x, z), x, chGround(x, z) - 0.5, z, L * 0.9, 0.62, 1.3, a, [0.56, 0.5, 0.42], [0.68, 0.63, 0.54], true); exclPush(x, z, 0.9); } });
       if (OSM.brv) {   // the footbridge: a deck of planks on posts, a handrail on each side
         const pt = []; strip(OSM.brv, 1.5, (x, z) => { const n = vrNear(x, z); if (n.i >= 0) { const i = n.i, sd = n.lat > 0 ? 1 : -1, need = Math.max(0.9, hillOut(i, sd > 0 ? 1 : 0) + 0.5) + 1; if (n.dd < need) { const o = sd * ((sd > 0 ? T.br[i] : T.bl[i]) + need); x = T.px[i] + T.nx[i] * o; z = T.pz[i] + T.nz[i] * o; } } if (!onStub(x, z, 1) && !sea(x, z)) pt.push([x, lohi(x, z, 0.8)[1] + 0.3, z]); });
@@ -851,6 +851,17 @@
         if (k === n - 2) g.quadO(V(k + 1, w, g0[k + 1] - 0.5), V(k + 1, -w, g0[k + 1] - 0.5), V(k + 1, -w, tp[k + 1]), V(k + 1, w, tp[k + 1]), col, inn, [[0, 0], [w / 5, 0], [w / 5, 0.1], [0, 0.1]]);
       }
     };
+    // the fort's ruins (def.osm.razvaline): the walls' masonry again, 0.6 m thick, the top broken off unevenly (the outlines are mapped, their height and masonry a guess)
+    ruins.forEach(([x, y, z, len, H, a, sh], q) => {
+      const g = kz.get(x, z), c = Math.cos(a), s = Math.sin(a), n = LOD.tier > 1 ? 4 : 2, t = sh * (1.25 + 0.3 * rpHash(q, 151)), col = [0.6 * t, 0.545 * t, 0.455 * t], cu = col.map(v => v * 1.06), tp = [];
+      for (let k = 0; k <= n; k++) tp.push(H * (0.76 + 0.24 * rpHash(q * 8 + k, 152)));
+      const V = (k, e, h) => { const f = (k / n - 0.5) * len; return [x + c * f - s * e, y + h, z + s * f + c * e]; }, uv = (k, h) => [(q + k / n) * 0.13, h / 10], mid = V(n / 2, 0, 0.4);
+      for (let k = 0; k < n; k++) {
+        for (const e of [0.3, -0.3]) g.quadO(V(k, e, 0), V(k + 1, e, 0), V(k + 1, e, tp[k + 1]), V(k, e, tp[k]), col, mid, [uv(k, 0), uv(k + 1, 0), uv(k + 1, tp[k + 1]), uv(k, tp[k])]);
+        g.quadO(V(k, 0.3, tp[k]), V(k + 1, 0.3, tp[k + 1]), V(k + 1, -0.3, tp[k + 1]), V(k, -0.3, tp[k]), cu, V(k + 0.5, 0, -1), [uv(k, 3.1), uv(k + 1, 3.1), uv(k + 1, 3.7), uv(k, 3.7)]);
+      }
+      for (const k of [0, n]) g.quadO(V(k, 0.3, 0), V(k, -0.3, 0), V(k, -0.3, tp[k]), V(k, 0.3, tp[k]), col, mid, [[0, 0], [0.06, 0], [0.06, tp[k] / 10], [0, tp[k] / 10]]);
+    });
     /* ---- the view points' lay-bys: a gravel plot beside the road behind a low stone wall, parked cars, people looking out (the benches and tables: def.osm) ---- */
     {
       const RV = rng(3031);
@@ -1128,12 +1139,12 @@
       const hs = (a, b, c) => { const v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return v - Math.floor(v); };
       const side = (x, z) => { for (const O of T.stubs || []) for (let j = 0; j < O.n; j++) if (Math.hypot(x - O.x[j], z - O.z[j]) < T.stubHw(O, j * O.Lend / Math.max(1, O.n - 1), 0) + O.lim + 3) return true; return false; };
       const HUE = [[0.33, 0.37, 0.235], [0.225, 0.275, 0.165], [0.4, 0.385, 0.215], [0.385, 0.41, 0.34], [0.29, 0.33, 0.17]];
-      const nodes = new Map(), node = (a, b) => {   // the conditions at a point of the terrain's grid
+      const WF = [0, 3, 6, 9].flatMap(d => [-5, 0, 5].map(o => [o, d])), nodes = new Map(), node = (a, b) => {   // the conditions at a point of the terrain's grid
         const key = b * 8192 + a; let c = nodes.get(key); if (c !== undefined) return c; c = null;
         const x = G.x0 + a * VRC, z = G.z0 + b * VRC, nn = vrNear(x, z);
         if (nn.i >= 0 && nn.dd < FAR + VRC) {
           const si = nn.lat > 0 ? 1 : 0, e = nn.dd - Math.max(0.9, hillOut(nn.i, si) + 0.5);
-          if (e > -2 * VRC) { const y = chGround(x, z), sl = chSlope(x, z), lc = vrLC(x, z), free = (lc === 1 || lc === 2) && y + base > 5 && !sea(x, z) && !side(x, z) && SK.y(nn) === null;
+          if (e > -2 * VRC) { const y = chGround(x, z), sl = chSlope(x, z), lc = vrLC(x, z), free = (lc === 1 || lc === 2) && y + base > 5 && !sea(x, z) && !side(x, z) && SK.y(nn) === null && (si || !WF.some(([o, d]) => SK.y({ i: nn.i + o, lat: nn.lat - d }) !== null));   // (on the mountain's side none before a rock wall's foot and between two of its pieces)
             c = { e, i: nn.i, si, m: free ? sstep(0.18, 0.36, sl) * (si ? sstep(1.6, 1.15, sl) : sstep(1.3, 0.95, sl)) * sstep(FAR, FAR - 8, nn.dd) : 0, c: chCol(x, z, y, 1 / Math.hypot(1, sl), G.dd[clamp(b, 0, G.nz - 1) * G.nx + clamp(a, 0, G.nx - 1)]) }; }
         }
         nodes.set(key, c); return c; };
