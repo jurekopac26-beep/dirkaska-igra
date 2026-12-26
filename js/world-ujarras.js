@@ -210,7 +210,9 @@
       // each face from the eave up to the ridge in rows of tiles (the long sides quads, the hip ends triangles), a timber ceiling under it all
       const faces = [[E[0], E[1], r0, r1], [E[1], E[2], r1, r1], [E[2], E[3], r1, r0], [E[3], E[0], r0, r0]], NR = 11;
       for (const [ea, eb, ra, rb] of faces) {
-        const A = [ea[0], yE, ea[1]], B = [eb[0], yE, eb[1]];
+        const A = [ea[0], yE, ea[1]], B = [eb[0], yE, eb[1]], under = [A, B, rb, ra].map(([x, y, z]) => PL([x, y - 0.04, z]));
+        // (a closed dark layer under the rows: without it the floor showed through the steps between them)
+        g.quadO(under[0], under[1], under[2], under[3], [0.17, 0.085, 0.06], ins);
         // (each row a little proud of the one above it, in half-metre pieces of their own shade: burnt clay, darker with lichen here and there)
         for (let k = 0; k < NR; k++) { const f0 = k / NR, f1 = (k + 1) / NR, a0 = lerp3(A, ra, f0), b0 = lerp3(B, rb, f0), a1 = lerp3(A, ra, f1), b1 = lerp3(B, rb, f1), n = Math.max(1, Math.round(Math.hypot(b0[0] - a0[0], b0[2] - a0[2]) / 0.5));
           a0[1] += 0.055; b0[1] += 0.055;
