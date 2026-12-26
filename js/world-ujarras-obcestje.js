@@ -591,6 +591,8 @@
           let kind;   // 0 fern, 1 broad leaves, 2 bush, 3 tall grass, 4 weeds
           if (wood > 0.4) kind = g2 < 0.36 ? (r < 0.62 ? 0 : r < 0.8 ? 4 : r < 0.92 ? 1 : 2) : g2 < 0.58 ? (r < 0.42 ? 2 : r < 0.66 ? 1 : r < 0.86 ? 0 : 3) : (r < 0.4 ? 3 : r < 0.66 ? 4 : r < 0.84 ? 2 : 0);
           else kind = g2 < 0.4 ? (r < 0.62 ? 3 : r < 0.9 ? 4 : 2) : g2 < 0.62 ? (r < 0.45 ? 4 : r < 0.84 ? 3 : 2) : (r < 0.42 ? 2 : r < 0.6 ? 0 : r < 0.72 ? 1 : 3);
+          // (the front of the shrubs wanders in and out: planted along the barrier line they stood in a row)
+          if ((kind === 1 || kind === 2) && nr.dd < 0.4 + (wood > 0.4 ? 2.6 : 5) * patch(x * 0.55 + 11, z * 0.55 - 29)) kind = r * 7 % 1 < 0.55 ? 3 : 4;
           const big = kind === 2 || kind === 1; if (!free(x, z, big ? 0.9 : 0.5)) continue;
           if (look && big && (x - look[0]) ** 2 + (z - look[1]) ** 2 < 22 * 22) continue;
           if (kind === 0) { const L = (0.75 + rn() * 0.7) * tall, c = vary(rn, [0.98, 1.04, 0.92], 0.3); if (nearby) rosette(b, rn, A.FROND, x, y, z, L * 1.15, L * 0.62, 7, 1.12, 0.05, c, 0.5, 1.14, 2); else tuft(b, rn, A.FERN, x, y, z, L * 1.9, L * 1.5, 3, 0.62, c, 0.55, 1.1); }
@@ -722,11 +724,16 @@
     for (const m of root.children) { const q = m.material; if (!m.isMesh || !q || q.transparent || q.polygonOffset) continue; if (!vm && q.isMeshLambertMaterial && grit && q.map === grit && q.vertexColors) vm = q; if (!sm && q.isMeshPhongMaterial && q.bumpMap && q.vertexColors) sm = q; }
     const seen = new Set(), c3 = [0, 0, 0], floor = (x, z) => { const nr = vrNear(x, z); return clamp((API.vrLCf(x, z, 1) - 0.35) * 2.2, 0, 1) * (nr.i < 0 ? 1 : clamp((nr.dd - 0.6) / 2.4, 0, 1)); };   // (leaves lie under the trees, not on the verge)
     const paint = (m, f) => { const g = m.geometry, p = g.attributes.position, c = g.attributes.color; if (!c || seen.has(g)) return; seen.add(g); const w = new Uint8Array(p.count); for (let i = 0; i < p.count; i++) w[i] = Math.round(255 * floor(p.getX(i), p.getZ(i))); g.setAttribute('ujWood', new THREE.BufferAttribute(w, 1, true)); for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); c3[0] = c.getX(i); c3[1] = c.getY(i); c3[2] = c.getZ(i); f(x, z, c3); c.setXYZ(i, c3[0], c3[1], c3[2]); } c.needsUpdate = true; };
+    // The verge's profile dips to a ditch behind the barrier line that the terrain covers; all that shows of it is a strip a hand wide on its outer
+    // flank, turned from the sun: a dark line ruled through the lawns. The flanks take the terrain's own light there.
+    const level = (m) => { const g = m.geometry, p = g.attributes.position, n = g.attributes.normal, G = API.vrGround; if (!n || !G || g.userData.ujLevel) return; g.userData.ujLevel = true;
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), q = vrNear(x, z); if (q.i < 0 || q.dd < -0.9) continue; const h = G(x, z), a = h - G(x + 1, z), b = h - G(x, z + 1), l = Math.hypot(a, 1, b) || 1; n.setXYZ(i, a / l, 1 / l, b / l); } n.needsUpdate = true; };
     if (out.ground) out.ground.traverse((m) => { if (!m.isMesh || !m.geometry.attributes.steep) return; paint(m, (x, z, c) => tone(x, z, c, 0)); m.material = mat; stats.tla = (stats.tla || 0) + 1; });
     for (const m of root.children.slice()) { if (!m.isMesh || (m.material !== vm && m.material !== sm) || (m.userData && m.userData.stranska)) continue;
-      // the verge: the terrain's grass, worn to earth beside the asphalt, darker and damper in the ditch behind the barrier line
+      // the verge: the terrain's grass, worn to earth beside the asphalt
       paint(m, (x, z, c) => { const nr = vrNear(x, z), G = [c[0], c[1], c[2]]; if (nr.i < 0) return; const e = T.wAt ? T.wAt(nr.i) : T.w, u = Math.abs(nr.lat) - e, gc = ctx.gColAt ? ctx.gColAt(x, z) : G; c[0] = gc[0]; c[1] = gc[1]; c[2] = gc[2]; tone(x, z, c, 0);
-        const wear = clamp(1.15 - u / (0.55 + 1.1 * patch(x * 1.7, z * 1.7)), 0, 1) * 0.62, dip = clamp(1 - Math.abs(nr.dd - 0.5) / 0.9, 0, 1) * 0.22, E = [0.4, 0.33, 0.22]; for (let k = 0; k < 3; k++) c[k] = (c[k] + (E[k] - c[k]) * wear) * (1 - dip); });
+        const wear = clamp(1.15 - u / (0.55 + 1.1 * patch(x * 1.7, z * 1.7)), 0, 1) * 0.62, E = [0.4, 0.33, 0.22]; for (let k = 0; k < 3; k++) c[k] += (E[k] - c[k]) * wear; });
+      level(m);
       m.material = mat; stats.bankina = (stats.bankina || 0) + 1; }
   }
 
