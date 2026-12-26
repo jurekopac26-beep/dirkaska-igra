@@ -514,10 +514,10 @@
     for (let c = 0; c < 4; c++) { m[c] = 127.5 - m[c] / (S * S); for (let k = c; k < D.length; k += 4) D[k] = u8(D[k] + m[c]); }
     const t = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
   }
-  const WAY_GLSL = ['#include <color_fragment>', '{',
+  const WAY_GLSL = ['#include <color_fragment>', 'float wS = 1.0 - smoothstep( 0.62, 0.8, min( vColor.r, min( vColor.g, vColor.b ) ) );', '{',
     'float wK = floor( vWy.w + 0.25 ), wU = clamp( ( vWy.w - wK ) * 2.1, 0.0, 1.0 ), wE = vWy.z - abs( vWy.x );',   // the kind, how far the edge stands over the ground, metres to the edge
     'vec4 wA = texture2D( mdWay, vWy.xy * 0.125, -0.5 ), wB = texture2D( mdWay, vec2( vWy.x * 0.83 + vWy.y * 0.56, vWy.y * 0.83 - vWy.x * 0.56 ) * 0.047 + 0.37 );',
-    'float wN = ( wA.b - 0.5 ) * 0.9 + ( wB.b - 0.5 ) * 0.9, wS = 1.0 - smoothstep( 0.76, 0.9, min( vColor.r, min( vColor.g, vColor.b ) ) );',   // the blotches; 0 under snow
+    'float wN = ( wA.b - 0.5 ) * 0.9 + ( wB.b - 0.5 ) * 0.9;',   // the blotches (wS: 0 under snow)
     'vec3 wC = diffuseColor.rgb, wG = vec3( 0.57, 0.53, 0.44 ) * ( 1.0 + ( wA.g - 0.5 ) * 1.5 );',
     'if ( wK < 0.5 ) {', 'if ( wE < ( 0.1 + wN * 0.55 ) * ( 1.0 - wU ) ) discard;',
     'wC *= 1.0 + ( wA.r - 0.5 ) * 1.5 + ( wB.b - 0.5 ) * 0.3; wC = mix( wC, wG, 0.8 * ( 1.0 - smoothstep( 0.06, 0.6, wE + wN * 0.7 ) ) );',
@@ -527,13 +527,13 @@
     '} else {', 'float wM = abs( vWy.x ), wT = step( 1.4, vWy.z );',
     'if ( wE < ( 0.16 + wN * 0.75 ) * ( 1.0 - wU ) * mix( 0.8, 1.0, wT ) ) discard; if ( wT * ( 1.0 - wU ) > 0.5 && wM < 0.3 + wN * 0.7 ) discard;',
     'wC *= 1.0 + ( wA.g - 0.5 ) * 1.55 + ( wB.b - 0.5 ) * 0.35; wC *= 1.0 + 0.13 * mix( 1.0 - smoothstep( 0.15, 0.75, wM / vWy.z ), 1.0 - smoothstep( 0.1, 0.38, abs( wM - 0.85 ) ), wT );', '}',
-    'diffuseColor.rgb = mix( diffuseColor.rgb, wC, wS );', '}'].join('\n');
+    'diffuseColor.rgb = mix( diffuseColor.rgb * vec3( 0.74, 0.745, 0.76 ) * ( 1.0 + ( wA.g - 0.5 ) * 0.35 + ( wB.b - 0.5 ) * 0.3 ), wC, wS );', '}'].join('\n');
   function wayMat(out) {
     const t = wayTex(), m = new THREE.MeshLambertMaterial({ vertexColors: true }); (out.ownTex = out.ownTex || []).push(t);
     m.onBeforeCompile = (sh) => { sh.uniforms.mdWay = { value: t };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aWy; varying vec4 vWy;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWy = aWy;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdWay; varying vec4 vWy;').replace('#include <color_fragment>', WAY_GLSL); if (LK.medeuWarm) LK.medeuWarm(sh); };
-    m.customProgramCacheKey = () => 'medeuPoti2'; return m;
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdWay; varying vec4 vWy;').replace('#include <color_fragment>', WAY_GLSL); if (LK.medeuWarm) LK.medeuWarm(sh, 'wS'); };
+    m.customProgramCacheKey = () => 'medeuPoti3'; return m;
   }
 
   function lay({ scen, root, out, P, pulls, padF }) {

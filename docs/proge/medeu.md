@@ -53,6 +53,7 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
 | Termalna kopel | odprta kopel ob žveplenem vročem vrelcu pri 4536–4556 m (1239564555: `bath:open_air=yes`, `natural=hot_spring`) | navadna hiša | kamnite terase z bazeni (razpored: domneva) |
 | Ograje, zidovi | `guard_rail` 828–840 in 2076–2444 m, zid 2952–3336 m (1524302609, 1524302610) | kot v »Ob cesti« | nespremenjeno, ker ograje štejejo k trkom |
 | Jez, dolina, gore, svetloba | jez 2468–3044 m (539549262, zgrajen 1966), pozno poletje | kot v »Dolina pozno poleti« | oblika nespremenjena; s kamere za avtom se vrhovi v ozadju ne vidijo |
+| Zima v igri | videz ceste pozimi ni v nobenem viru (domneva) | bel sneg brez vzorca, na soncu presvetel | napihan sneg z modrikastimi sencami, siv granit, rjave zaplate suhe trave, zasnežene poti; poletna slika enaka |
 
 - **Pravno**: samo zemljepisna imena (Medeu, Kiši Almati, Gorelnik, Zailijski Alatau). Brez imena drsališča, ulice (po osebah), kavarn, hotelov in smučarskega središča; spomeniki brez imen in napisov.
 

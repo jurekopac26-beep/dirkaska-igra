@@ -141,9 +141,9 @@
   }
   const meanR = (t) => { try { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); x.drawImage(t.image, 0, 0, 32, 32); const d = x.getImageData(0, 0, 32, 32).data; let m = 0; for (let k = 0; k < d.length; k += 4) m += d[k]; return m / 1024 / 255; } catch (e) { return 0.75; } };
   // On the steep (side: the terrain, which knows its height) the picture is seen from the side, so that it is not smeared, and the steepest of it is broken granite with grass on its ledges.
-  LK.medeuWarm = (sh) => { sh.fragmentShader = sh.fragmentShader.replace(AMB, AMW); };   // (the same warm shade for the ways of js/world-medeu-obcestje.js)
+  LK.medeuWarm = (sh, k) => { sh.fragmentShader = sh.fragmentShader.replace(AMB, k ? AMB.replace('diffuseColor.rgb', 'diffuseColor.rgb * mix( vec3( 0.94, 1.0, 1.08 ), vec3( 1.2, 1.07, 0.9 ), ' + k + ' )') : AMW); };   // (the same warm shade for the ways of js/world-medeu-obcestje.js)
   const TLA_GLSL = (mean, side) => ['#include <color_fragment>', '#ifdef USE_COLOR', '{',
-    'float mdL = max( vColor.r + vColor.g, 1e-3 ), mdK = ( 1.0 - pkSc ) * ( 1.0 - pkW );',
+    'float mdL = max( vColor.r + vColor.g, 1e-3 ), mdK = 1.0 - pkSc;',   // (pkW, the snow of the shared shader, is only there in the winter: its colour is worked out below, its glitter stays)
     'if ( mdK > 0.01 ) {',
     '  vec4 mdA = texture2D( mdTla, vUv, -0.5 ), mdB = texture2D( mdTla, mat2( 0.79, 0.61, -0.61, 0.79 ) * vUv * 0.31 + vec2( 0.17, 0.63 ) );',
     side ? [
@@ -159,23 +159,25 @@
     '  vec3 mdV = max( vColor + ( mdH - mdG ) * vec3( -0.11, -0.05, -0.4 ) * mdL * 0.5, vec3( 0.03 ) );',
     '  float mdL2 = clamp( mdA.r * 0.72 + mdB.r * 0.5 - 0.11, 0.0, 1.0 ), mdQ = mix( 1.0 + ( mdA.g - 0.5 ) * 0.95 + ( mdB.g - 0.5 ) * 0.5, 1.0, mdH ); mdV *= mix( vec3( 1.0 ), mix( vec3( 0.6, 0.63, 0.58 ), vec3( 1.38, 1.34, 1.52 ), mdL2 ), mdH );',
     '  mdV *= mix( vec3( 1.0 + ( mdB.b - 0.5 ) * 0.25 ), vec3( 1.0 ) + ( mdB.b * 0.5 + mdC * 0.5 - 0.5 ) * vec3( 0.62, 0.34, 0.2 ) + ( mdA.b - 0.5 ) * 0.22, mdH ) * mdQ;',   // straw and green by turns
-    side ? '  mdRo = smoothstep( 0.42, 0.56, mdSt * 0.66 + ( mdN - 0.5 ) * 0.75 + ( mdRk.r - 0.7 ) * 0.5 - 0.1 * mdG ); mdV = mix( mdV, mdRk * vec3( 0.7, 0.665, 0.625 ), mdRo ); mdRok = mdRo * mdK;' : '',
+    '  float mdMn = min( vColor.r, min( vColor.g, vColor.b ) ), mdWi = smoothstep( 0.53, 0.57, mdMn ) * ' + (side ? '1.0' : 'step( 0.62, mdMn )') + ', mdSn = mdWi * smoothstep( 0.3, 0.62, ( mdMn - 0.6 ) * 3.4 + mdN * 0.8 );',   // the snow of the winter (js/render.js paints it into the vertex colours; in the other seasons no ground is this light)
+    '  if ( mdWi > 0.0 ) { mdV = mix( mdV, dot( mdV, vec3( 0.4, 0.45, 0.15 ) ) * vec3( 0.66, 0.6, 0.5 ), mdWi ); float mdD = ( mdC - 0.5 ) * 0.5 + ( mdB.b - 0.5 ) * 0.34; mdV = mix( mdV, vColor * ( vec3( 0.82, 0.82, 0.83 ) + mdD * vec3( 0.8, 0.7, 0.52 ) ) * ( 1.0 + ( mdA.g - 0.5 ) * 0.24 ), mdSn ); mdSno = mdSn * mdK; }',   // wind-blown: bluish hollows, whiter ridges
+    side ? '  mdRo = smoothstep( 0.42, 0.56, mdSt * 0.66 + ( mdN - 0.5 ) * 0.75 + ( mdRk.r - 0.7 ) * 0.5 - 0.1 * mdG ); mdV = mix( mdV, mdRk * mix( vec3( 0.7, 0.665, 0.625 ), vec3( 0.42, 0.44, 0.47 ), mdWi ), mdRo ); mdSno *= 1.0 - mdRo; mdRok = mdRo * mdK;' : '',
     '  diffuseColor.rgb = mix( diffuseColor.rgb, diffuse * ' + mean + ' * mdV, mdK );',
     '  #if NUM_DIR_LIGHTS > 0',
     '    vec3 mdS = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; vec2 mdO = vec2( mdS.x, -mdS.z ); float mdM = length( mdO ); vec2 mdE = mdA.rg - texture2D( mdTla, vUv + mdO / max( mdM, 1e-3 ) * 0.008, -0.5 ).rg;',
-    '    pkE = mix( pkE, mix( mdE.y, mdE.x * 0.7, mdH ) * 0.9 * min( mdM / max( mdS.y, 0.2 ), 2.5 )' + (side ? ' * ( 1.0 - mdSt )' : '') + ', mdK );',
+    '    pkE = mix( pkE, mix( mdE.y, mdE.x * 0.7, mdH ) * ( 0.9 - 0.5 * mdSn ) * min( mdM / max( mdS.y, 0.2 ), 2.5 )' + (side ? ' * ( 1.0 - mdSt )' : '') + ', mdK );',
     '  #endif',
     '} }', '#endif'].join('\n');
   const AMB = 'reflectedLight.indirectDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb );', AMW = AMB.replace('diffuseColor.rgb', 'diffuseColor.rgb * vec3( 1.2, 1.07, 0.9 )');   // (the shaded ground gets some of the warmth of the sunlit slope opposite)
   const DIR = 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();';
   function tla({ root, tMat, out }) {
     const t = tlaTex(), gr = out.medeuGranit, mean = meanR(tMat.map).toFixed(3), u = (sh) => { sh.uniforms.mdTla = { value: t }; }, had = tMat.onBeforeCompile, G = TLA_GLSL(mean); (out.ownTex = out.ownTex || []).push(t);
-    tMat.onBeforeCompile = function (sh, r) { had.call(this, sh, r); u(sh); sh.uniforms.mdGra = { value: gr }; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdTla, mdGra; float mdRok = 0.0;').replace('#include <color_fragment>', TLA_GLSL(mean, true)).replace(AMB, AMB.replace('diffuseColor.rgb', 'diffuseColor.rgb * mix( vec3( 1.2, 1.07, 0.9 ), vec3( 1.45, 1.26, 1.03 ), mdRok )')); };   // (the granite is painted for the sun, so its shade gets as much more)
-    tMat.customProgramCacheKey = () => 'medeuTla4'; tMat.needsUpdate = true; root.traverse((m) => { if (m.isMesh && m.material === tMat) m.renderOrder = 5; });   // (drawn last of the opaque: not worked out under trees, ways and houses)
+    tMat.onBeforeCompile = function (sh, r) { had.call(this, sh, r); u(sh); sh.uniforms.mdGra = { value: gr }; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdTla, mdGra; float mdRok = 0.0, mdSno = 0.0;').replace('#include <color_fragment>', TLA_GLSL(mean, true)).replace(AMB, AMB.replace('diffuseColor.rgb', 'diffuseColor.rgb * mix( mix( vec3( 1.2, 1.07, 0.9 ), vec3( 0.94, 1.0, 1.08 ), mdSno ), vec3( 1.45, 1.26, 1.03 ), mdRok )')); };   // (the granite is painted for the sun, so its shade gets as much more)
+    tMat.customProgramCacheKey = () => 'medeuTla5'; tMat.needsUpdate = true; root.traverse((m) => { if (m.isMesh && m.material === tMat) m.renderOrder = 5; });   // (drawn last of the opaque: not worked out under trees, ways and houses)
     const grit = API.vrGritTex(), done = new Set(); root.traverse((m) => { const q = m.isMesh && m.material; if (!q || Array.isArray(q) || q.map !== grit || q.transparent || !q.vertexColors || !q.isMeshLambertMaterial || done.has(q)) return; done.add(q);
-      q.onBeforeCompile = (sh) => { u(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdTla;')
-        .replace('#include <map_fragment>', 'float pkE = 0.0, pkSt = 0.0, pkSc = 0.0, pkW = smoothstep( 0.76, 0.9, min( vColor.r, min( vColor.g, vColor.b ) ) );\ndiffuseColor.rgb *= ' + mean + ';').replace('#include <color_fragment>', G).replace(AMB, AMW).replace(DIR, DIR.replace('getShadowMask()', 'getShadowMask() * clamp( 1.0 + pkE, 0.4, 1.7 )')); };
-      q.customProgramCacheKey = () => 'medeuTla4R'; q.needsUpdate = true; });
+      q.onBeforeCompile = (sh) => { u(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdTla; float mdSno = 0.0;')
+        .replace('#include <map_fragment>', 'float pkE = 0.0, pkSt = 0.0, pkSc = 0.0, pkW = smoothstep( 0.76, 0.9, min( vColor.r, min( vColor.g, vColor.b ) ) );\ndiffuseColor.rgb *= ' + mean + ';').replace('#include <color_fragment>', G).replace(AMB, AMB.replace('diffuseColor.rgb', 'diffuseColor.rgb * mix( vec3( 1.2, 1.07, 0.9 ), vec3( 0.94, 1.0, 1.08 ), mdSno )')).replace(DIR, DIR.replace('getShadowMask()', 'getShadowMask() * clamp( 1.0 + pkE, 0.4, 1.7 )')); };
+      q.customProgramCacheKey = () => 'medeuTla5R'; q.needsUpdate = true; });
     return done.size;
   }
 
