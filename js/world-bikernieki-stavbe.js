@@ -97,7 +97,12 @@
     '.................................................',
   ] };
   // ---- END DATA
-  LK.stavbeData = { BLD, BOXES, PLAY, SWAMP, CLEAR, CUTS, POWER, TREEH };
+  // the ditches (OSM waterway=ditch, m from the start line's middle: w740734010 ~20 m right of the road at 1,561 m, w739406712 and w739406775 in
+  // the woods on the left) and the bird feeder by the road at 1,486 m (n11405342797). Their width, what grows on them and the feeder's
+  // look: none in OSM, assumed
+  const DITCH = [[-360.2, -469.7, -414.6, -327.7], [-300.3, 393.3, -280.8, 308.1, -252.3, 271.7, -232.8, 250.7], [-135.7, -782.2, -135, -610.3]];
+  const FEEDER = [1486, -1];
+  LK.stavbeData = { DITCH, FEEDER, BLD, BOXES, PLAY, SWAMP, CLEAR, CUTS, POWER, TREEH };
 
   LK.outlined = BOXES;   // (js/world-bikernieki.js leaves these boxes of def.sk.bld out)
   LK.openRoofs = OPEN;   // (and draws no walls for these: open roofs, js/world-bikernieki-ograje.js)
@@ -221,8 +226,37 @@
       each(P, 5, (x0, z0) => { const x = x0 + (R() - 0.5) * 4, z = z0 + (R() - 0.5) * 4, r = R(), h = 0.6 + R() * 0.6; if (r < 0.3 || nrDist(x, z) > 80 || !inPoly(P, x, z)) return;
         const y = nrGround(x, z), g = scen.get(x, z), a = R() * 6.28; for (let k = 0; k < 3; k++) cone(g, x + Math.cos(a + k * 2.1) * 0.5, y - 0.1, z + Math.sin(a + k * 2.1) * 0.5, 0.45, h * (0.8 + k * 0.15), 4, WET, [0.5, 0.52, 0.28], a + k); st.tufts++; }); }
 
-    power();
+    ditches(); feeder(); power();
     return st;
+
+    // a ditch: its wet bottom, dark, between two banks of rank grass, laid on the ground (the ground itself is not dug), tufts along them;
+    // only within 80 m of the road and behind the barrier
+    function ditches() {
+      const R = rng(5753), BANK = [0.42, 0.47, 0.22], BED = [0.27, 0.26, 0.17];
+      for (const F of DITCH) { const P = xy(F);
+        for (let k = 0; k + 1 < P.length; k++) {
+          const [ax, az] = P[k], [bx, bz] = P[k + 1], l = Math.hypot(bx - ax, bz - az), n = Math.ceil(l / 3), nx = -(bz - az) / l, nz = (bx - ax) / l;
+          for (let q = 0; q < n; q++) {
+            const end = (t) => Math.min(1, 0.15 + (k ? 9 : t * l / 4), 0.15 + (k + 2 < P.length ? 9 : (1 - t) * l / 4)), at = (t, u) => { u *= end(t); return [lerp(ax, bx, t) + nx * u, lerp(az, bz, t) + nz * u]; },   // (its ends run out)
+              t0 = q / n, t1 = (q + 1) / n, m = at((t0 + t1) / 2, 0), e = nrNear(m[0], m[1]);
+            if (nrDist(m[0], m[1]) > 80 || (e.i >= 0 && e.dd < 2)) continue;
+            const y = (p, up) => [p[0], nrGround(p[0], p[1]) + up, p[1]], g = scen.get(m[0], m[1]);
+            for (const [u0, u1, c, h0, h1] of [[-1.2, -0.4, BANK, 0.06, 0.12], [-0.4, 0.4, BED, 0.07, 0.07], [0.4, 1.2, BANK, 0.12, 0.06]])
+              { const a = y(at(t0, u0), h0), b = y(at(t1, u0), h0), d = y(at(t0, u1), h1), f = y(at(t1, u1), h1); g.triUp(a, b, f, [c, c, c]); g.triUp(a, f, d, [c, c, c]); }
+            for (const sd of [-1, 1, -1, 1]) { const p = at(t0 + R() * (t1 - t0), sd * (0.8 + R() * 0.5)), h = 0.45 + R() * 0.45; cone(g, p[0], nrGround(p[0], p[1]) - 0.1, p[1], 0.4, h, 4, [0.24, 0.32, 0.13], [0.5, 0.54, 0.28], R() * 6.28); st.tufts++; }
+            keep(m[0], m[1], 2); st.ditch = (st.ditch || 0) + l / n;
+          }
+        } }
+    }
+    // the bird feeder: a post, a tray and a little pitched roof; behind the barrier, as near to its place as that allows
+    function feeder() {
+      const T = A.T, i = T.idx(T.startS + FEEDER[0]), sd = FEEDER[1], off = Math.max(10.6, (sd < 0 ? T.bl : T.br)[i] + 1.2), x = T.px[i] + T.nx[i] * sd * off, z = T.pz[i] + T.nz[i] * sd * off;
+      const y = nrGround(x, z), g = scen.get(x, z), hd = T.hd[i], W = [0.46, 0.34, 0.22], c = Math.cos(hd), s = Math.sin(hd), at = (u, h, v) => [x + c * u - s * v, y + h, z + s * u + c * v];
+      A.box(g, x, y - 0.3, z, 0.09, 1.8, 0.09, hd, W); A.box(g, x, y + 1.5, z, 0.5, 0.05, 0.4, hd, W);
+      for (const u of [-0.2, 0.2]) A.box(g, ...at(u, 1.55, 0), 0.04, 0.3, 0.04, hd, W);
+      for (const v of [-1, 1]) for (const col of [[0.3, 0.24, 0.18]]) g.quadO(at(-0.32, 2.05, 0), at(0.32, 2.05, 0), at(0.32, 1.8, v * 0.32), at(-0.32, 1.8, v * 0.32), col, at(0, 1.5, 0));
+      LK.feeder = [x, z, off];
+    }
 
     // the 330 kV line: the towers (a square lattice shaft, its arms across the line) and the wires between them
     function power() {

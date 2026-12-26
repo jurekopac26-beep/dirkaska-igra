@@ -149,10 +149,24 @@
   const beyond = (p) => { const n = API.nrNear(p[0], p[1]), T = API.T; return n.i < 0 ? 99 : Math.abs(n.lat) - (n.lat < 0 ? T.bl : T.br)[n.i] - 0.5; };
   const CUT = [6, 11];   // (their places in def.sk.bld)
   function hutCut(g, P, y, h, wc, rc) {
-    const Q = []; P.forEach((a, k) => {
-      const b = P[(k + 1) % P.length], va = beyond(a), vb = beyond(b); if (va >= 0) Q.push(a);
-      if (va >= 0 !== vb >= 0) { let lo = 0, hi = 1; for (let q = 0; q < 20; q++) { const t = (lo + hi) / 2; if (beyond([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]) >= 0 === va >= 0) lo = t; else hi = t; } const t = va >= 0 ? lo : hi; Q.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
+    // (its walls in 1 m steps: the barrier curves, so a long wall with both corners behind it can still reach over it in between)
+    const S = []; P.forEach((a, k) => { const b = P[(k + 1) % P.length], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])); for (let q = 0; q < n; q++) S.push([a[0] + (b[0] - a[0]) * q / n, a[1] + (b[1] - a[1]) * q / n]); });
+    let Q = []; const cuts = []; S.forEach((a, k) => {
+      const b = S[(k + 1) % S.length], va = beyond(a), vb = beyond(b); if (va >= 0) Q.push(a);
+      if (va >= 0 !== vb >= 0) { let lo = 0, hi = 1; for (let q = 0; q < 20; q++) { const t = (lo + hi) / 2; if (beyond([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]) >= 0 === va >= 0) lo = t; else hi = t; } const t = va >= 0 ? lo : hi, p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; Q.push(p); cuts.push([p, va >= 0]); }
     });
+    // (the new wall between two cuts is straight, the barrier may bulge past it: the wall moved back, whole, by as much as it reaches over)
+    for (let k = 0; k < cuts.length; k++) {
+      const [a, out] = cuts[k], [b] = cuts[(k + 1) % cuts.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!out || l < 0.5) continue;   // (from where the outline goes over the barrier to where it comes back)
+      let nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, back = 0; const side = (p) => (p[0] - a[0]) * nx + (p[1] - a[1]) * nz;
+      if (Q.reduce((s, p) => s + side(p), 0) < 0) { nx = -nx; nz = -nz; }
+      for (let q = 0; q <= l; q += 0.5) back = Math.max(back, -beyond([a[0] + (b[0] - a[0]) * q / l, a[1] + (b[1] - a[1]) * q / l]));
+      if (back < 0.02) continue;
+      const R = []; Q.forEach((p, j) => { const e = Q[(j + 1) % Q.length], u = side(p) - back, v = side(e) - back; if (u >= 0) R.push(p); if (u >= 0 !== v >= 0) R.push([p[0] + (e[0] - p[0]) * u / (u - v), p[1] + (e[1] - p[1]) * u / (u - v)]); }); Q = R;
+    }
+    // (and the points on one straight wall left out again: whole walls for the windows, no more triangles than its shape needs)
+    const off = (a, b, c) => { const l = Math.hypot(c[0] - a[0], c[1] - a[1]); return l < 1e-6 ? 0 : Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / l; };
+    for (let k = 0; k < Q.length && Q.length > 3;) { if (off(Q[(k + Q.length - 1) % Q.length], Q[k], Q[(k + 1) % Q.length]) < 0.01) Q.splice(k, 1); else k++; }
     if (Q.length < 3) return null;
     let mx = 0, mz = 0; for (const [a, b] of Q) { mx += a / Q.length; mz += b / Q.length; }
     const inn = [mx, y + h / 2, mz];
@@ -264,6 +278,52 @@
       M.customProgramCacheKey = function () { return key.call(this) + '-bk'; }; M.needsUpdate = true;
     });
   }
+  // the covered stands' own colours (OSM: their three parts roof:colour #FAA0A9 on a slope 5.5 m high under the roof: read as the rows of
+  // seats; the roofs' relations roof:colour white, a rim round the grey-brown sheets): all their seats that one colour, not the game's by
+  // lot, the front of the first row the same, darker (assumed), and the roof's front edge white. Only colours in the stands' own meshes
+  const SEAT = [0xfa / 255, 0xa0 / 255, 0xa9 / 255], RIM = [0.93, 0.93, 0.91];
+  function standCols(root, T) {
+    const K = Tex.STAND_KIT, st = { seats: 0, front: 0, rim: 0, edge: 0 }, R = (T.def.stands || []).filter(q => q[4]);
+    const band = (v, b) => v > 1 - b[1] / K.H - 1e-6 && v < 1 - b[0] / K.H + 1e-6;
+    const covered = (x, z) => {
+      const i = T.nearestIdx(x, z), lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; let d = (((i * T.ds - T.startS) % T.len) + T.len) % T.len; d -= d > T.len / 2 ? T.len : 0;
+      return Math.abs(lat) < 60 && R.some(q => q[2] * lat > 0 && d > q[0] - 3 && d < q[1] + 3);
+    };
+    // the rim from above: along the outer edges of the roofs' sheets (an edge of one triangle only) a white strip RIM_W wide, 3 cm over them
+    const E = new Map(), key = (p) => p.map(v => Math.round(v * 20)).join(), RIM_W = 0.5;
+    root.traverse(m => {
+      if (m.name !== 'standSteps' || !m.geometry.attributes.aSeat) return;
+      { const { position: P, normal: N, uv: U } = m.geometry.attributes;
+        for (let k = 0; k + 2 < P.count; k += 3) {
+          if (N.getY(k) < 0.7 || ![0, 1, 2].every(q => band(U.getY(k + q), K.roof)) || !covered(P.getX(k), P.getZ(k))) continue;
+          const t = [0, 1, 2].map(q => [P.getX(k + q), P.getY(k + q), P.getZ(k + q)]);
+          for (let q = 0; q < 3; q++) { const a = t[q], b = t[(q + 1) % 3], ka = key(a), kb = key(b); if (ka === kb) continue; const id = ka < kb ? ka + '|' + kb : kb + '|' + ka; E.set(id, E.has(id) ? null : { m, a, b, c: t[(q + 2) % 3] }); }
+        } }
+      const { position: P, uv: U, aSeat: S, color: C } = m.geometry.attributes;
+      for (let k = 0; k + 2 < P.count; k += 3) {   // (a triangle at a time: not indexed)
+        const v = (U.getY(k) + U.getY(k + 1) + U.getY(k + 2)) / 3, seat = (band(v, K.pan) || band(v, K.back)) && S.getX(k) + S.getY(k) + S.getZ(k) > 0;
+        const front = !seat && band(v, K.riser) && Math.max(C.getX(k), C.getY(k), C.getZ(k)) - Math.min(C.getX(k), C.getY(k), C.getZ(k)) > 0.05, rim = band(v, K.fascia);
+        if (!(seat || front || rim) || !covered(P.getX(k), P.getZ(k))) continue;
+        for (let q = k; q < k + 3; q++) if (seat) S.setXYZ(q, ...SEAT); else if (rim) C.setXYZ(q, ...RIM); else C.setXYZ(q, SEAT[0] * 0.62, SEAT[1] * 0.62, SEAT[2] * 0.62);
+        st[seat ? 'seats' : rim ? 'rim' : 'front']++;
+      }
+      S.needsUpdate = C.needsUpdate = true;
+    });
+    const add = new Map();
+    for (const e of E.values()) {
+      if (!e) continue;
+      const { m, a, b, c } = e, l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), u = b.map((v, k) => (v - a[k]) / l), w = c.map((v, k) => v - a[k]), h = w[0] * u[0] + w[1] * u[1] + w[2] * u[2];
+      const n = w.map((v, k) => v - u[k] * h), nl = Math.hypot(...n); if (l < 0.05 || nl < RIM_W) continue;
+      const L = (p, o) => [p[0] + n[0] / nl * o, p[1] + n[1] / nl * o + 0.03, p[2] + n[2] / nl * o], A = L(a, 0), B = L(b, 0), D = L(b, RIM_W), F = L(a, RIM_W);
+      const up = (B[2] - A[2]) * (D[0] - A[0]) - (B[0] - A[0]) * (D[2] - A[2]) > 0, g = add.get(m) || add.set(m, []).get(m); g.push(...(up ? [A, B, D, A, D, F] : [A, D, B, A, F, D])); st.edge += l;
+    }
+    for (const [m, V] of add) {   // (into the stands' own mesh: no new draw)
+      const g = m.geometry, plain = 1 - (K.plain[0] + K.plain[1]) / 2 / K.H, val = { position: (v) => v, normal: () => [0, 1, 0], color: () => RIM, aSeat: () => [0, 0, 0], uv: () => [0.5, plain] };
+      for (const name of Object.keys(g.attributes)) { const A = g.attributes[name], n = new Float32Array(A.array.length + V.length * A.itemSize); n.set(A.array); V.forEach((v, k) => n.set(val[name](v), A.array.length + k * A.itemSize)); g.setAttribute(name, new THREE.Float32BufferAttribute(n, A.itemSize)); }
+      g.computeBoundingSphere();
+    }
+    API.rbLook.bikernieki.standStats = st;
+  }
   World.ext.bikernieki = (scene, tex, opts) => {   // (the shared builder: js/world-rbring.js)
     API.rbLook.bikernieki.mow = BK_MOW;   // (set again as it is built: js/world-chase-bt60.js, loaded later, has them at 1)
     return World.ext.rbring(scene, tex, opts);
@@ -273,7 +333,7 @@
     const base = World.peopleSteps;
     World.peopleSteps = function* (o) {
       const r = yield* base.call(this, o), T = World.api && World.api.T;
-      if (o && o.root && T && T.def && T.def.id === 'bikernieki') calmRoofs(o.root);
+      if (o && o.root && T && T.def && T.def.id === 'bikernieki') { calmRoofs(o.root); standCols(o.root, T); }
       return r;
     };
   }
