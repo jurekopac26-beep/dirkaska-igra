@@ -471,7 +471,7 @@ ${V.raz ? '  ceNz = ceN1;' + OBRABA(V) : ''}${V.paint ? '  float ceA0 = 1.0 - st
      tracks and the relief's hollows (ceVoda: js/render-cesta.js draws it, muddy), less of it on a grade. Off under winter's snow, by
      js/render-cesta.js's own switch (K.prod.uT.w). How bad a road is (PROD): »domneva«, by the kind of road in
      docs/cesta-razpoke-barva.md; the wheel track (2 x 0.78 m) is a car's ---- */
-  const PROD = { killar: 1.15, tapini: 1.05, krasnahorka: 0.8, katu: 0.75, kildare: 0.6, harju: 0.6, pikesg: 0.5 };
+  const PROD = { killar: [1.2], tapini: [1.1], krasnahorka: [0.9], katu: [0.85], kildare: [0.65], harju: [0.6], pikesg: [0.55, 1.3, 0.6] };   // (potholes; the road's tone against its picture's: Pikes' own shader paints it 1.3 times as bright; the tracks' strength: Pikes has its own ruts too)
   const PR_L = 12.8, PR_W = 6.4, PRT = [];
   function prodTex(lite) {
     const kk = lite ? 1 : 0; if (PRT[kk]) return PRT[kk];
@@ -481,7 +481,7 @@ ${V.raz ? '  ceNz = ceN1;' + OBRABA(V) : ''}${V.paint ? '  float ceA0 = 1.0 - st
     const okoli = (x, y, r, f) => { const x0 = Math.floor((x - r) / q), x1 = Math.ceil((x + r) / q), y0 = Math.floor((y - r) / q), y1 = Math.ceil((y + r) / q);
       for (let b = y0; b <= y1; b++) for (let a = x0; a <= x1; a++) f((((b % Y) + Y) % Y * X + ((a % X) + X) % X) * 4, (a + 0.5) * q - x, (b + 0.5) * q - y); };
     const J = [], wrap = (d, l) => { d = Math.abs(d); return Math.min(d, l - d); };
-    for (let t = 0; t < 2000 && J.length < 30; t++) { const c = R(), h = { x: u(0, PR_L), y: u(0, PR_W), r: 0.16 + 0.3 * c * c, a: u(0, 6), b: u(0, 6) }; if (J.every((g) => Math.hypot(wrap(g.x - h.x, PR_L), wrap(g.y - h.y, PR_W)) > (g.r + h.r) * 1.3 + 0.2)) J.push(h); }
+    for (let t = 0; t < 2000 && J.length < 32; t++) { const c = R(), h = { x: u(0, PR_L), y: u(0, PR_W), r: 0.24 + 0.34 * c * c, a: u(0, 6), b: u(0, 6) }; if (J.every((g) => Math.hypot(wrap(g.x - h.x, PR_L), wrap(g.y - h.y, PR_W)) > (g.r + h.r) * 1.3 + 0.2)) J.push(h); }
     J.forEach((h, n) => okoli(h.x, h.y, h.r * 1.4 + 0.08, (k, dx, dy) => {
       const l = Math.hypot(dx, dy), w = Math.atan2(dy, dx), d = 1 - l / (h.r * (1 + 0.17 * Math.sin(2 * w + h.a) + 0.11 * Math.sin(3 * w + h.b) + 0.05 * Math.sin(7 * w + 2 * h.a)));
       if (l < h.r * 1.4 + 0.08) D[k + 2] = Math.round(255 * (n + 0.5) / J.length); if (d > 0) { const e = Math.min(1, d * 2.2); D[k + 1] = Math.round(255 * e * e * (3 - 2 * e)); } }));
@@ -492,30 +492,31 @@ ${V.raz ? '  ceNz = ceN1;' + OBRABA(V) : ''}${V.paint ? '  float ceA0 = 1.0 - st
     return (PRT[kk] = t);
   }
   const PROD_FRAG = (lite) => `
-float ceKol = 0.0, ceVoda = 0.0; vec3 ceBla = vec3( 0.4 ); vec4 ceNz = texture2D( uCeN, vec2( vCgO.x * 16.0, vCgS ) / 9.7 );
+float ceKol = 0.0; float ceVoda = 0.0; vec3 ceBla = vec3( 0.4 ); float ceNeb = 1.0; vec4 ceNz = texture2D( uCeN, vec2( vCgO.x * 16.0, vCgS ) / 9.7 );
 {
   float cgOn = smoothstep( 0.0, 0.03, vCgE.z ) * uCgT.w, cgO = vCgO.x * 16.0, cgR = vCgO.y * 16.0, cgB = vCgE.z * 8.0 - 0.45;
   vec4 cgN = texture2D( uCeN, vec2( cgO / 7.3 + 0.31, vCgS / 47.0 ) );
-  float cgL = cgO + 0.55 * ( cgN.r - 0.5 ) + 0.18 * ( ceNz.g - 0.5 ), cgA = abs( cgL ) - 0.78, cgC = abs( cgL + 1.9 * cgR ) - 0.78;
-  float cgZ = ( 0.7 + 0.6 * cgN.a ) * smoothstep( 0.0, 0.5, cgB ), cgY = 0.7 * smoothstep( 0.4, 2.0, abs( cgR ) ) * ( 0.4 + 1.2 * cgN.g ) * smoothstep( 0.0, 0.5, cgB );
+  float cgL = cgO + 0.55 * ( cgN.r - 0.5 ) + 0.18 * ( ceNz.g - 0.5 ), cgA = abs( cgL ) - 0.78, cgC = abs( cgL + 1.9 * cgR ) - 0.78, cgF = 0.3 * ( ceNz.a - 0.5 );
+  float cgZ = uCgK.z * ( 0.45 + 1.1 * cgN.a ) * smoothstep( 0.0, 0.5, cgB ), cgY = 0.7 * uCgK.z * smoothstep( 0.4, 2.0, abs( cgR ) ) * ( 0.4 + 1.2 * cgN.g ) * smoothstep( 0.0, 0.5, cgB );
   vec2 cgT = vCgE.xy * 2.0 - 1.0, cgX = vec2( dot( uCgS.xz, cgT ), dot( uCgS.xz, vec2( - cgT.y, cgT.x ) ) ) / max( uCgS.y, 0.35 );
-  ceKol = cgOn * min( 1.0, max( cgZ * ( 1.0 - smoothstep( 0.16, 0.48, abs( cgA ) ) ), cgY * ( 1.0 - smoothstep( 0.14, 0.5, abs( cgC ) ) ) ) );
+  ceKol = cgOn * min( 1.0, max( cgZ * ( 1.0 - smoothstep( 0.12, 0.5, abs( cgA ) + cgF ) ), cgY * ( 1.0 - smoothstep( 0.1, 0.5, abs( cgC ) + cgF ) ) ) );
   float cgQ = cgZ * sign( cgA * cgL ) * max( 0.0, 1.0 - abs( abs( cgA ) - 0.32 ) / 0.2 ) + cgY * sign( cgC * ( cgL + 1.9 * cgR ) ) * max( 0.0, 1.0 - abs( abs( cgC ) - 0.32 ) / 0.22 );
   float cgG0 = clamp( ( 0.22 + 0.6 * ( 1.0 - smoothstep( 0.1, 1.6, cgB ) ) + 0.4 * exp( - cgL * cgL / 0.13 ) ) * ( 0.3 + 1.4 * ceNz.r ) * ( 1.0 - 0.88 * ceKol ), 0.0, 1.0 ), cgD = 1.0 - 0.7 * cgOn * cgG0;
   vec2 cgU = vec2( vCgS / ${PR_L.toFixed(1)}, ( cgO + 0.185 * vCgS ) / ${PR_W.toFixed(1)} );
   vec4 cgM = texture2D( uCgM, cgU );
-  float cgJ = cgOn * smoothstep( -0.05, 0.05, uCgK.x * clamp( 2.2 * cgN.r - 0.6, 0.0, 1.0 ) * ( 0.22 + 0.78 * ceKol ) - cgM.b ), cgH = cgM.g * cgJ;
+  float cgJ = cgOn * smoothstep( -0.05, 0.05, uCgK.x * clamp( 2.2 * cgN.r - 0.4, 0.0, 1.0 ) * ( 0.22 + 0.78 * ceKol ) - cgM.b ), cgH = cgM.g * cgJ;
   float cgS = smoothstep( 0.0, 0.16, cgM.r - cgD );
-  vec3 cgG = diffuse * vColor.rgb * uCgA;
+  vec3 cgE3 = vec3( 0.3, 0.59, 0.11 ), cgG = diffuseColor.rgb * ( uCgK.y * dot( diffuse * vColor.rgb * uCgA, cgE3 ) / max( dot( diffuseColor.rgb, cgE3 ), 0.03 ) );   // (the packed tone: the picture's mean brightness in this very pixel's hue, whatever the builder's shader has made of it)
   diffuseColor.rgb = mix( diffuseColor.rgb * ( 1.0 + 0.2 * cgOn * ( ceNz.r - 0.5 ) ), cgG * ( 1.2 + 0.2 * ( ceNz.g - 0.5 ) ), 0.8 * ceKol );
   diffuseColor.rgb *= 1.0 - cgOn * ( 0.12 * cgG0 + 0.13 * cgQ * clamp( cgX.y, -1.6, 1.6 ) * ( 1.0 - 0.6 * uCeV.x ) );
-  diffuseColor.rgb = mix( diffuseColor.rgb, cgG * 0.8, 0.75 * cgH );
+  diffuseColor.rgb = mix( diffuseColor.rgb, cgG * 0.66, 0.85 * cgH );
   diffuseColor.rgb = mix( diffuseColor.rgb, mix( cgG, vec3( dot( cgG, vec3( 0.333 ) ) ), 0.5 ) * ( 0.62 + 0.85 * cgM.a ), 0.85 * cgS );${lite ? '' : `
   cgX *= 0.035 / max( length( cgX ), 0.2 );
   vec4 cgW = texture2D( uCgM, cgU + vec2( cgX.x / ${PR_L.toFixed(1)}, ( cgX.y + 0.185 * cgX.x ) / ${PR_W.toFixed(1)} ) );
-  diffuseColor.rgb *= 1.0 + ( 1.0 - 0.6 * uCeV.x ) * clamp( 0.5 * ( cgS - smoothstep( 0.0, 0.16, cgW.r - cgD ) ) + 2.0 * cgJ * ( cgW.g - cgM.g ), -0.6, 0.5 );`}
-  ceBla = cgG * 0.72;
-  ceVoda = cgOn * max( max( 1.2 * cgH, 0.95 * ceKol * smoothstep( 0.3, 0.75, cgN.r ) ) * min( 1.0, 2.0 * vCgE.w ), 1.1 * smoothstep( 0.55, 0.95, vCgE.w ) );
+  diffuseColor.rgb *= 1.0 + ( 1.0 - 0.6 * uCeV.x ) * clamp( 0.5 * ( cgS - smoothstep( 0.0, 0.16, cgW.r - cgD ) ) + 3.0 * cgJ * ( cgW.g - cgM.g ), -0.6, 0.5 );`}
+  float cgI = 1.3 * cgH * min( 1.0, 0.5 + vCgE.w ), cgV = max( 0.95 * ceKol * smoothstep( 0.3, 0.72, cgN.r ) * min( 1.0, 2.0 * vCgE.w ), 1.1 * smoothstep( 0.55, 0.95, vCgE.w ) );
+  ceNeb = smoothstep( 0.2, 0.4, cgV ); ceBla = cgG * ( 0.46 + 0.24 * ceNeb );
+  ceVoda = cgOn * max( cgI, cgV );
 }`;
   // the mean of the gravel's picture (js/tex.js tints it per track): the tone of what has no grain
   function ton(t) {
@@ -549,7 +550,7 @@ float ceKol = 0.0, ceVoda = 0.0; vec3 ceBla = vec3( 0.4 ); vec4 ceNz = texture2D
       const B = THREE.BufferAttribute; m.geometry.setAttribute('aCgS', new B(S, 1)); m.geometry.setAttribute('aCgO', new B(O, 2, true)); m.geometry.setAttribute('aCgE', new B(E, 4, true)); mats.add(m.material);
     }
     if (!mats.size) return;
-    const rc = typeof Render !== 'undefined' && Render.ext && Render.ext.cesta, U = { uCeN: { value: noiseTex() }, uCgM: { value: prodTex(lite) }, uCgK: { value: new THREE.Vector4(PROD[T.def.id] != null ? PROD[T.def.id] : 0.7, 0, 0, 0) }, 
+    const K = PROD[T.def.id] || [0.7], rc = typeof Render !== 'undefined' && Render.ext && Render.ext.cesta, U = { uCeN: { value: noiseTex() }, uCgM: { value: prodTex(lite) }, uCgK: { value: new THREE.Vector4(K[0], K[1] || 1, K[2] || 1, 0) }, 
       uCgT: rc && rc.K && rc.K.prod ? rc.K.prod.uT : { value: new THREE.Vector4(1, 1, 1, 1) }, uCgS: rc ? rc.U.S : { value: new THREE.Vector3(0.3, 0.8, 0.5) }, uCeV: mokro() }, frag = PROD_FRAG(lite);
     for (const m of mats) {
       const prev = m.onBeforeCompile, tn = { value: ton(m.map) }, key = 'cestaProd' + (lite ? 'L' : '') + '|' + m.customProgramCacheKey();

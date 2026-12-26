@@ -126,7 +126,7 @@
      runs under them. film: the road between is this file's as well (else js/world-dez.js's, with its rings) */
   const LUZE = (film, bla) => 'if ( uCqP.x > 0.01 ) {\n' +
     '  vec3 cqV = cqEye() - vAsW; float cqL = length( cqV ); cqV /= cqL;\n' +
-    '  float cqD = ceVoda * ( 0.75 + 0.8 * ( cqA.a - 0.5 ) ) + 0.34 * ( cqB.a - 0.5 ) + 0.26 * ( cqA.a - 0.5 ) + 0.05 * ( cqA.r - 0.5 );\n' +
+    '  float cqD = ceVoda * ( 0.75 + ' + (bla ? '0.3' : '0.8') + ' * ( cqA.a - 0.5 ) ) + 0.34 * ( cqB.a - 0.5 ) + ' + (bla ? '0.1' : '0.26') + ' * ( cqA.a - 0.5 ) + 0.05 * ( cqA.r - 0.5 );\n' +
     '  float cqT = 0.375 - 0.14 * uCqP.x, cqS = 0.012 + 0.0011 * cqL, cqU = uCqT.w * smoothstep( 0.1, 0.6, uCqP.x );\n' +
     '  float cqP = smoothstep( cqT, cqT + cqS, cqD ) * cqU, cqE = smoothstep( cqT - 0.09 - cqS, cqT - 0.02, cqD ) * cqU * ( 1.0 - cqP ), cqZ = smoothstep( 0.0, 0.16, cqD - cqT );\n' +
     '  vec3 cqM = dot( vCqN, vCqN ) < 0.1 ? vec3( 0.0, 1.0, 0.0 ) : normalize( vCqN ); if ( cqM.y < 0.0 ) cqM = - cqM;\n' +
@@ -134,9 +134,9 @@
       '  cqM = normalize( cqM + vec3( cqA.g - 0.5, 0.0, cqA.b - 0.5 ) * uCqW.z * ( 1.0 - cqP ) );\n' : '') +
     '  float cqC = clamp( dot( cqM, cqV ), 0.0, 1.0 ), cqF = 1.0 - cqC; cqF = 0.02 + 0.98 * cqF * cqF * cqF * cqF * cqF;\n' +
     '  vec3 cqO = reflect( - cqV, cqM ), cqY = mix( uCqH, uCqZ, smoothstep( 0.0, 0.6, cqO.y ) ) * ( 1.0 + 0.9 * cqP * ( texture2D( uCqD, cqO.xz / max( cqO.y, 0.2 ) * 0.17 ).a - 0.5 ) );\n' +
-    '  float cqG = clamp( mix( cqF * ' + (film ? 'uCqK.w' : '0.0') + ', ( 0.13 + 0.87 * cqF ) * ( 0.6 + 0.4 * cqZ ), cqP )' + (film ? ' + cqR * uCqW.y * ( 0.11 + 0.12 * cqP )' : '') + ', 0.0, 1.0 ) * smoothstep( 0.0, 0.5, uCqP.x )' + (film ? '' : ' * 0.8') + ';\n' +
-    (bla ? '  outgoingLight = mix( outgoingLight, outgoingLight / max( diffuseColor.rgb, vec3( 0.04 ) ) * ceBla, 0.7 * cqP );\n' : '') +   // (gravel's water is muddy: the stones under it do not show)
-    '  outgoingLight *= 1.0 - ( ( 0.3 + 0.25 * cqZ ) * cqP' + (bla ? ' * 0.6' : '') + ' + 0.3 * cqE ) * uCqP.x;\n' +
+    '  float cqG = clamp( mix( cqF * ' + (film ? 'uCqK.w' : '0.0') + ', ( ' + (bla ? '( 0.02 + 0.055 * ceNeb ) + 0.92' : '0.13 + 0.87') + ' * cqF ) * ( 0.6 + 0.4 * cqZ ), cqP )' + (film ? ' + cqR * uCqW.y * ( 0.11 + 0.12 * cqP )' : '') + ', 0.0, 1.0 ) * smoothstep( 0.0, 0.5, uCqP.x )' + (film ? '' : ' * 0.8') + ';\n' +
+    (bla ? '  outgoingLight = mix( outgoingLight, outgoingLight / max( diffuseColor.rgb, vec3( 0.04 ) ) * ceBla, 0.8 * cqP );\n' : '') +   // (gravel's water is muddy: the stones under it do not show, and less of the sky in it than on the dark asphalt)
+    '  outgoingLight *= 1.0 - ( ( 0.3 + 0.25 * cqZ ) * cqP' + (bla ? ' * 0.5' : '') + ' + ' + (bla ? '0.45' : '0.3') + ' * cqE ) * uCqP.x;\n' +
     '  outgoingLight = sqrt( mix( outgoingLight * outgoingLight, cqY * cqY * uCqW.x * uCqW.x, cqG ) );\n' +
     '}\n';
 
