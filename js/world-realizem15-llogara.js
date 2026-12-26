@@ -84,16 +84,18 @@
   // room cut it
   function draw(scen, runs, R) {
     const sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k], mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
-    const stone = mix(EARTH, L.scree, 0.55), side = mix(EARTH, L.grass, 0.5), F = [-1, -0.5, 0, 0.5, 1];
+    const stone = mix(EARTH, L.scree, 0.55), side0 = mix(EARTH, L.grass, 0.5), F = [-1, -0.5, 0, 0.5, 1];
     for (const { id, pts, hw, t0, t1 } of runs) {
-      const base = PAVED.includes(id) ? SLAB : EARTH;
       const n = pts.length, S = [], W = [], D = [];
       for (let k = 0; k <= n * STEP / 3 + 1; k++) { W.push(0.88 + R() * 0.24); D.push(0.93 + R() * 0.14); }   // (the width and the shade: a new value every 3 m)
       for (let k = 0; k < n; k++) {
         const q = pts[k], a = pts[Math.max(0, k - 1)], b = pts[Math.min(n - 1, k + 1)], l = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = -(b.z - a.z) / l, nz = (b.x - a.x) / l;
         const i = Math.floor(k * STEP / 3), f = k * STEP / 3 - i, d = lerp(D[i], D[i + 1], f);
         const t = Math.min(1, t0 ? 0.15 + k * STEP / t0 : 1, t1 ? 0.15 + (n - 1 - k) * STEP / t1 : 1), w = hw * lerp(W[i], W[i + 1], f) * t, e = w + 0.45 * t;
+        // (surface=dirt or ground is the soil of the place: on the bare limestone, told by the ground's own grey, up to 0.6 of the ground's colour in the earth)
+        const gc = API.plGCol(q.x, q.z), bare = PAVED.includes(id) ? 0 : 0.6 * Math.max(0, Math.min(1, (gc[2] / gc[0] - 0.68) / 0.18)), base = PAVED.includes(id) ? SLAB : mix(EARTH, gc, bare);
         const at = (u, dy) => { const x = q.x + nx * u, z = q.z + nz * u; return [x, caGround(x, z) + dy, z]; };
+        const side = mix(side0, gc, bare);
         S.push({ x: q.x, z: q.z, p: F.map(v => at(v * w, 0.09 - 0.03 * Math.abs(v))), lo: at(-e, -0.08), ro: at(e, -0.08),
           c: F.map(v => { const c = sh(R() < 0.12 ? stone : base, d * (0.97 + R() * 0.06)); return Math.abs(v) === 1 ? mix(c, side, 0.4) : c; }), cb: sh(side, d * (0.97 + R() * 0.06)) });
       }
