@@ -3,7 +3,7 @@
 Kamera za avtom, na obeh slikah isto mesto in isti čas. Ležeče slike: zgoraj prej, spodaj potem. Pokončne (telefon): levo prej, desno potem.
 
 - Prej: `main` @ `b4d5c62bf45ca9f16b4712dc2885fcf51c9e8a1e`
-- Potem: `proge/bathurst-videz-2512` @ `f561368495948375c02c93acc0db981814b6283f`
+- Potem: `proge/bathurst-videz-2512` @ `06623ab72e404d9c849a9aa1b1deb5e0358858a2`
 
 Slike so iz igre. Zemljepisni podatki: © OpenStreetMap contributors (ODbL 1.0); teren: Copernicus DEM GLO-30; raba tal: © ESA WorldCover 2021 (CC BY 4.0). Vse zasluge: `docs/zasluge/bathurst.md` v glavni veji.
 
