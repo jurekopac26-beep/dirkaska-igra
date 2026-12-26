@@ -225,12 +225,12 @@
     const done = (b) => { const g = b.geometry(), n = g.attributes.position.count, a = new Float32Array(n * 4), L = b.lf || []; for (let i = 0; i < n; i++) if (L[i]) a.set(L[i], i * 4); g.setAttribute('aLf', new THREE.BufferAttribute(a, 4)); return g; };
     // the clumps [x, y, z, r, sy] of a crown round (0, cy, 0): dark inside and underneath, warm and light on the outside and on top; g: the grain of the leaves, from vertex to vertex
     function crown(b, L, col, R, fine, cy, jit, g, cut, lv) {
-      for (const [x, y, z, r, sy] of L) {
-        const { V, F } = ICO[fine], id = [], tone = 0.9 + 0.2 * R(), warm = 0.94 + 0.12 * R();
+      for (const [x, y, z, r0, sy] of L) {
+        const r = r0 * 1.09, { V, F } = ICO[fine], id = [], tone = 0.9 + 0.2 * R(), warm = 0.94 + 0.12 * R();
         for (const v of V) {
           const k = 1 + (R() - 0.5) * jit, px = x + v[0] * r * k, py = y + v[1] * r * sy * k, pz = z + v[2] * r * k, o = nrm(px, (py - cy) * 0.9 + 0.1, pz);
           const n = nrm(v[0] * 0.6 + o[0] * 0.5, v[1] / sy * 0.6 + o[1] * 0.5 + 0.22, v[2] * 0.6 + o[2] * 0.5), up = v[1] * 0.5 + 0.5, ou = clamp((v[0] * o[0] + v[1] * o[1] + v[2] * o[2]) * 0.5 + 0.5, 0, 1);
-          const s = (0.56 + 0.62 * (0.5 * up * up + 0.5 * ou * ou)) * tone * (1 + (R() - 0.5) * g), t = up * ou;
+          const s = (0.6 + 0.56 * (0.5 * up * up + 0.5 * ou * ou)) * tone * (1 + (R() - 0.5) * g), t = up * ou;
           id.push(lf(b, b.v(px, py, pz, n[0], n[1], n[2], [col[0] * s * (0.94 + 0.2 * t) * warm, col[1] * s, col[2] * s * (1.04 - 0.22 * t)]), [v[0], v[1] / sy, v[2]], lv || 1));
         }
         for (const f of F) if (cut == null || (V[f[0]][1] + V[f[1]][1] + V[f[2]][1]) / 3 >= cut) b.t(id[f[0]], id[f[1]], id[f[2]], [x, y, z]);
@@ -260,10 +260,10 @@
       crown(b, [[0, 0.42, 0, 0.36, 0.95], ...ring(6, 0.35, 0.24, 0.2, 1.0, R, 0.2), ...ring(4, 0.24, 0.55, 0.2, 0.95, R, 0.9), [0.1, 0.78, -0.07, 0.17, 1.0], [-0.13, 0.7, 0.1, 0.15, 1.1]], col, R, fine, 0.26, 0.42, 0.34, -0.72, 2.3); return done(b);
     }
     function spruce() {   // a spruce: ten drooping tiers, their twigs' tips light, the gaps between them dark
-      const b = new API.AB(), R = rng(6625), n = 9, K = 10, TIP = [0.2, 0.295, 0.21], IN = [0.1, 0.165, 0.122]; limb(b, [[0, -0.02, 0, 0.03], [0, 0.3, 0, 0.02]], 5, [[0.33, 0.27, 0.21], [0.38, 0.3, 0.23]]);
+      const b = new API.AB(), R = rng(6625), n = 9, K = 10, TIP = [0.192, 0.262, 0.15], IN = [0.086, 0.128, 0.08]; limb(b, [[0, -0.02, 0, 0.03], [0, 0.3, 0, 0.02]], 5, [[0.33, 0.27, 0.21], [0.38, 0.3, 0.23]]);
       for (let q = 0; q < K; q++) {
-        const u = q / (K - 1), y = 0.08 + 0.81 * Math.pow(u, 0.94), r = lerp(0.5, 0.06, Math.pow(u, 0.86)) * (0.93 + 0.14 * R()), h = lerp(0.21, 0.11, u), a0 = R() * TAU, inn = [0, y + h * 0.3, 0], id = [], v0 = 0.92 + 0.16 * R(), tip = lf(b, b.v(0, y + h, 0, 0, 1, 0, IN.map(v => v * 1.25)), [0, 0, 0], -1.5);
-        for (let k = 0; k < 2 * n; k++) { const a = a0 + (k + (R() - 0.5) * 0.5) / (2 * n) * TAU, lo = k % 2 === 0, rr = r * (lo ? 0.9 + 0.2 * R() : 0.76 + 0.06 * R()), c = Math.cos(a), s = Math.sin(a), N = nrm(c, lo ? 0.8 : 0.6, s), v = v0 * (0.9 + 0.2 * R()); id.push(lf(b, b.v(c * rr, y - (lo ? 0.032 : -0.006) * (1.2 - u), s * rr, N[0], N[1], N[2], (lo ? TIP : IN).map((w, m) => (lo ? w : lerp(w, TIP[m], 0.35)) * v)), [0, 1, 0], -1.5)); }
+        const u = q / (K - 1), y = 0.08 + 0.81 * Math.pow(u, 0.94), r = lerp(0.5, 0.06, Math.pow(u, 0.86)) * (0.93 + 0.14 * R()), h = lerp(0.21, 0.11, u), a0 = R() * TAU, inn = [0, y + h * 0.3, 0], id = [], v0 = 0.92 + 0.16 * R(), tip = lf(b, b.v(0, y + h, 0, 0, 1, 0, IN.map(v => v * 1.25)), [0, 0, 0], -2.6);
+        for (let k = 0; k < 2 * n; k++) { const a = a0 + (k + (R() - 0.5) * 0.5) / (2 * n) * TAU, lo = k % 2 === 0, rr = r * (lo ? 0.9 + 0.2 * R() : 0.76 + 0.06 * R()), c = Math.cos(a), s = Math.sin(a), N = nrm(c, lo ? 0.8 : 0.6, s), v = v0 * (0.9 + 0.2 * R()); id.push(lf(b, b.v(c * rr, y - (lo ? 0.032 : -0.006) * (1.2 - u), s * rr, N[0], N[1], N[2], (lo ? TIP : IN).map((w, m) => (lo ? w : lerp(w, TIP[m], 0.35)) * v)), [0, 1, 0], -2.6)); }
         for (let k = 0; k < 2 * n; k++) b.t(id[k], id[(k + 1) % (2 * n)], tip, inn);
       }
       return done(b);
@@ -282,11 +282,11 @@
             '  vLfP = position * lfS + instanceMatrix[ 3 ].xyz * vec3( 0.37, 0.0, 0.61 ); if ( aLf.w > 0.0 ) vLf.xyz = normalMatrix * ( mat3( instanceMatrix ) * ( aLf.xyz / ( lfS * lfS ) ) ) * lfS.x;', '#endif'].join('\n'));
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D skC; varying vec4 vLf; varying vec3 vLfP, vLfN, vLfE;')
           .replace('#include <color_fragment>', ['#include <color_fragment>', 'if ( abs( vLf.w ) > 0.5 ) {', '  vec3 lw = abs( vLfN ); vec2 lu = ( lw.y > max( lw.x, lw.z ) ? vLfP.xz : lw.x > lw.z ? vLfP.zy : vLfP.xy ) * abs( vLf.w );',
-            '  vec2 l1 = texture2D( skC, lu * 0.105 ).rg, l2 = texture2D( skC, lu.yx * 0.31 + 0.37 ).rg; float lt = ( 0.66 * l1.r + 0.34 * l2.r ) / ' + mean + ';',
+            '  vec2 l1 = texture2D( skC, lu * 0.105 ).rg, l2 = texture2D( skC, lu.yx * 0.27 + 0.37 ).rg; float lt = ( 0.6 * l1.r + 0.4 * l2.r ) / ' + mean + ', lb = texture2D( skC, lu * 0.021 + 0.13, 1.0 ).r / ' + mean + ';',
             '  float rim = vLf.w > 0.0 ? 1.0 - abs( dot( normalize( vLf.xyz ), normalize( vLfE ) ) ) : vLf.y * vLf.y;',
-            '  if ( lt < 1.06 * smoothstep( 0.3, 1.0, rim ) ) discard;',
-            '  diffuseColor.rgb *= ( 0.3 + 0.72 * lt ) * mix( vec3( 1.0 ), vec3( 1.16, 1.03, 0.8 ), ( l1.g - 0.35 ) * 0.8 );', '}'].join('\n'))
-          .replace('#include <aomap_fragment>', 'if ( abs( vLf.w ) > 0.5 ) reflectedLight.indirectDiffuse *= 1.4;\n#include <aomap_fragment>');
+            '  if ( lt < 1.12 * smoothstep( 0.14, 0.68, rim ) ) discard;',
+            '  diffuseColor.rgb *= ( 0.28 + 0.74 * lt ) * ( 0.62 + 0.38 * lb ) * mix( vec3( 1.0 ), vec3( 1.1, 1.02, 0.85 ), ( l1.g - 0.35 ) * 0.8 );', '}'].join('\n'))
+          .replace('#include <aomap_fragment>', 'if ( abs( vLf.w ) > 0.5 ) reflectedLight.indirectDiffuse *= 1.75;\n#include <aomap_fragment>');
       };
       const k0 = mat.customProgramCacheKey ? mat.customProgramCacheKey() : ''; mat.customProgramCacheKey = () => k0 + '|sipkaKrosnje'; mat.needsUpdate = true;
     }
@@ -324,10 +324,10 @@
     const w = VIDEZ.vn(x / 46 + 3, z / 46 + 9);   // (the shade of the leaves changes from patch to patch of the forest, not only from tree to tree)
     if (c === 1 && sp === 0) {
       if (PP && PP.n2(x * 0.4 + 210, z * 0.4 - 90) + (r4 - 0.5) * 0.25 > 0.68) { st.conifer++; const h = Math.max(hgt, 13 + r4 * 9); return [own + 4, h, h * (0.34 + r2 * 0.1), [0.86 + r2 * 0.22, 0.9 + r4 * 0.16, 0.9 + w * 0.2]]; }
-      st.beech++; const h = 18 + r4 * 12, v = 0.84 + r4 * 0.24; return [VIDEZ.byRoad(x, z) ? own + 2 : own, h, h * (0.5 + r2 * 0.16), [v * (0.86 + 0.34 * w), v * (0.95 + 0.1 * r2), v * (1.0 - 0.18 * w)]];
+      st.beech++; const h = 18 + r4 * 12, v = 0.84 + r4 * 0.24; return [VIDEZ.byRoad(x, z) ? own + 2 : own, h, h * (0.5 + r2 * 0.16), [v * (0.82 + 0.24 * w), v * (0.95 + 0.1 * r2), v * (1.04 - 0.14 * w)]];
     }
     if (c === 0 && r2 < 0.05) { const v = r2 / 0.05; st.edge++; const h = 10 + r4 * 8; return [own + 1, h, h * (0.75 + v * 0.2), [0.9 + v * 0.2, 0.93 + r4 * 0.1, 0.86]]; }
-    if (sp === 1 || sp === 2) { const h = sp === 1 ? 0.9 + hgt * 0.85 : 0.6 + hgt * 0.9; return [own + 3, h, h * (1.15 + r2 * 0.75), [0.82 + r4 * 0.3 + w * 0.12, 0.9 + r2 * 0.16, 0.8 + r3 * 0.3]]; }   // (hazel, thorn and young beech in place of the shared builder's dwarf pine and juniper)
+    if (sp === 1 || sp === 2) { const h = sp === 1 ? 0.9 + hgt * 0.85 : 0.6 + hgt * 0.9; return [own + 3, h, h * (1.15 + r2 * 0.75), [0.76 + r4 * 0.2 + w * 0.08, 0.86 + r2 * 0.16, 0.84 + r3 * 0.26]]; }   // (hazel, thorn and young beech in place of the shared builder's dwarf pine and juniper)
     if (sp === 0) return [own + 4, hgt, hgt * (0.34 + r2 * 0.1), [0.86 + r2 * 0.22, 0.9 + r4 * 0.16, 0.9 + w * 0.2]];
     return [sp, hgt, wid, col];
   };
