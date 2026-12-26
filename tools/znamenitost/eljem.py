@@ -25,7 +25,7 @@ if PTS[0] == PTS[-1]: PTS = PTS[:-1]
 X0, Z0, ST, NX, NZ, H = D['x0'], D['z0'], D['st'], D['nx'], D['nz'], D['h']
 
 # (albedo; in the day's light a sunlit face comes out about 1.3 times as light, less in blue)
-STONE, PALE, OLD, SAND, DARK = (.82, .70, .66), (.90, .775, .73), (.75, .64, .59), (.80, .685, .60), (.19, .155, .135)
+STONE, PALE, OLD, SAND, DARK = (.81, .70, .72), (.89, .775, .79), (.74, .64, .645), (.79, .685, .655), (.19, .155, .135)
 UP = (0, 1, 0)
 
 

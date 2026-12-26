@@ -20,33 +20,102 @@
   let T;   // (World's, for the build under way)
   API.sync.push(() => { ({ T } = API); });
 
-  // ---- the trees (unit height 1, instanced): 0 a palm (a slender leaning trunk, a crown of fronds), 1 an olive (a round grey-green crown;
-  //      squat and sunk: the bushes of the dry scrub), 2 an old olive (a short gnarled trunk, a wide grey-green crown) ----
+  // ---- the trees (unit height 1, instanced, each with its own picture of leaves): 0 a date palm (a ringed trunk, arched feathered fronds, the
+  //      lowest ones dry), 1 an olive (a short forked trunk, a crown of several grey-green lobes with sprays of leaves breaking the outline),
+  //      2 an old olive (a thick trunk, a wider and flatter crown), 3 a low dry shrub, 4 a plain olive for those far from the road ----
   function ejTreeGeo(kind) {
-    const g = new GB(), R = rng(2895 + kind), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
-    const bark = [0.52, 0.44, 0.34];
+    const g = new GB(true), R = rng(2895 + kind), fine = !(API.LOD && API.LOD.tier === 0) && kind !== 4;
+    const limb = (a, b, ra, rb, n, ca, cb, v0, v1) => {   // (a round piece of trunk from a to b; u stays in the picture's left half: the palm's bark)
+      const P = (p, r, m) => [p[0] + r * Math.cos(m / n * TAU), p[1], p[2] + r * Math.sin(m / n * TAU)], N = (m) => [Math.cos(m / n * TAU), 0.1, Math.sin(m / n * TAU)], U = (m, v) => [0.02 + 0.46 * m / n, v];
+      for (let k = 0; k < n; k++) { const A = P(a, ra, k), B = P(a, ra, k + 1), C = P(b, rb, k + 1), D = P(b, rb, k), n0 = N(k), n1 = N(k + 1);
+        g.triN(A, D, C, n0, n0, n1, ca, cb, cb, U(k, v0), U(k, v1), U(k + 1, v1)); g.triN(A, C, B, n0, n1, n1, ca, cb, ca, U(k, v0), U(k + 1, v1), U(k + 1, v0)); } };
     if (kind === 0) {
-      const lf = [0.3, 0.52, 0.2], lfD = [0.22, 0.42, 0.16], lean = 0.08;
-      // (one leaning trunk: each ring of five points is the end of one piece and the start of the next, bending out to the crown)
-      const TR = [[0, -0.02, 0.025], [0.018, 0.32, 0.022], [0.045, 0.64, 0.02], [lean, 0.95, 0.018]], ring = ([x, y, r]) => [0, 1, 2, 3, 4].map(i => [x + Math.cos(i / 5 * TAU) * r, y, Math.sin(i / 5 * TAU) * r]);
-      for (let k = 0; k + 1 < TR.length; k++) { const a = ring(TR[k]), b = ring(TR[k + 1]), inn = [(TR[k][0] + TR[k + 1][0]) / 2, (TR[k][1] + TR[k + 1][1]) / 2, 0]; for (let i = 0; i < 5; i++) g.quadO(a[i], b[i], b[(i + 1) % 5], a[(i + 1) % 5], bark, inn); }
-      const n = 8, tx = lean, ty = 0.95;
-      for (let k = 0; k < n; k++) {
-        const a = k / n * TAU + R() * 0.3, Lf = 0.24 + R() * 0.06, w = 0.045, c = k % 2 ? lf : lfD;
-        const mid = [tx + Math.cos(a) * Lf * 0.5, ty + 0.05, Math.sin(a) * Lf * 0.5], tip = [tx + Math.cos(a) * Lf, ty - 0.12 - R() * 0.06, Math.sin(a) * Lf];
-        const pl = [mid[0] - Math.sin(a) * w, mid[1], mid[2] + Math.cos(a) * w], pr = [mid[0] + Math.sin(a) * w, mid[1], mid[2] - Math.cos(a) * w], base = [tx, ty, 0], up = [tx, ty - 1, 0];
-        g.triO(base, pl, mid, c, up); g.triO(base, mid, pr, c, up); g.triO(pl, tip, mid, c, up); g.triO(mid, tip, pr, c, up);
+      const n = fine ? 7 : 4, at = (f) => [0.07 * f * f, 0.95 * f - 0.02, 0.02 * Math.sin(f * 5)], c0 = [0.62, 0.52, 0.42], c1 = [0.8, 0.68, 0.55];
+      for (let k = 0; k < n; k++) { const q = (f) => lerp(0.026, 0.018, f); limb(at(k / n), at((k + 1) / n), q(k / n), q((k + 1) / n), fine ? 7 : 5, c0, c1, k / n * 6, (k + 1) / n * 6); }
+      const nF = fine ? 26 : 13, nS = fine ? 5 : 3, top = at(1);
+      for (let k = 0; k < nF; k++) {
+        const q = (k + 0.5) / nF, az = k * 2.39996 + R() * 0.3, dry = q > 0.86, cx = Math.cos(az), cz = Math.sin(az), len = (dry ? 0.2 : 0.29 + 0.05 * R()) / nS, t = 0.85 + 0.35 * R();
+        const G0 = dry ? [0.66, 0.54, 0.34] : [0.4 * t, 0.5 * t, 0.27 * t], G1 = G0.map(v => Math.min(1, v * 1.35)), w0 = dry ? 0.04 : 0.075;
+        let el = lerp(1.2, -0.95, q) + (R() - 0.5) * 0.2, p = top, wp = 0.012;
+        for (let j = 0; j < nS; j++) {
+          const c = Math.cos(el), b = [p[0] + cx * c * len, p[1] + Math.sin(el) * len, p[2] + cz * c * len], w = j + 1 === nS ? 0.004 : w0 * Math.sin(Math.PI * (j + 1.35) / (nS + 0.6));
+          for (const s of [-1, 1]) {   // (one half of the blade, hanging a little from its rib)
+            const e = (m, r) => [m[0] - cz * r * s, m[1] - r * 0.5, m[2] + cx * r * s], nn = [cx * 0.25 - cz * 0.4 * s, 0.88, cz * 0.25 + cx * 0.4 * s], a1 = e(p, wp), b1 = e(b, w), v = j / nS * 2, v1 = (j + 1) / nS * 2, T3 = (a, m, f, ca, cm, cf, ua, um, uf) => { if ((m[2] - a[2]) * (f[0] - a[0]) - (m[0] - a[0]) * (f[2] - a[2]) >= 0) g.triN(a, m, f, nn, nn, nn, ca, cm, cf, ua, um, uf); else g.triN(a, f, m, nn, nn, nn, ca, cf, cm, ua, uf, um); };
+            T3(p, b, b1, G0, G0, G1, [0.52, v], [0.52, v1], [0.98, v1]); if (j) T3(p, b1, a1, G0, G1, G1, [0.52, v], [0.98, v1], [0.98, v]); }
+          p = b; wp = w; el -= 0.95 / nS * (0.5 + j / nS);
+        }
       }
-    } else if (kind === 1) {
-      cyl(g, 0, -0.02, 0, 0.035, 0.42, 4, bark, null, 0.026);
-      ico(g, 0, 0.64, 0, 0.42, 0.72, [0.42, 0.48, 0.32], R, 0.22);
     } else {
-      cyl(g, 0, -0.02, 0, 0.07, 0.5, 6, [0.5, 0.45, 0.38], null, 0.05);
-      for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + R() * 0.5; cyl(g, Math.cos(a) * 0.1, 0.5, Math.sin(a) * 0.1, 0.022, 0.2, 4, [0.58, 0.51, 0.44], null, 0.014); }
-      ico(g, 0, 0.74, 0, 0.44, 0.34, [0.44, 0.5, 0.34], R, 0.3); nrLump(g, 0.2, 0.78, -0.12, 0.24, 0.45, [0.38, 0.44, 0.3], R, 0.2);
+      const leaf = kind === 3 ? [0.52, 0.565, 0.39] : [0.5, 0.56, 0.42], m = fine ? 6 : 5, E = fine ? [0.95, 0.2, -0.6] : [0.75, -0.3];
+      const lobe = (x, y, z, r, sy, t, n) => {   // (one lobe: an uneven ball, its leaves in the picture, darker below; n sprays of leaves out of it)
+        const ph = R() * TAU, jit = () => 1 + (R() - 0.5) * 0.36, sh = (h) => { const k = t * (0.72 + 0.34 * h); return leaf.map(v => Math.min(1, v * k)); };
+        const pt = (a, e, q, u) => { const d = [Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)]; return { p: [x + d[0] * r * q, y + d[1] * r * sy * q, z + d[2] * r * q], n: [d[0], d[1] / sy, d[2]], c: sh(d[1]), u: [u * 3 + x * 3, e * 0.75 + z * 3] }; };
+        const T = (a, b, c) => g.triON(a.p, b.p, c.p, a.n, b.n, c.n, [x, y, z], a.c, b.c, c.c, a.u, b.u, c.u);
+        const rows = E.map((e, j) => { const q = Array.from({ length: m }, jit); return Array.from({ length: m + 1 }, (_, k) => pt(ph + (k + (j & 1) * 0.5) / m * TAU, e, q[k % m], k / m)); }), tp = pt(0, Math.PI / 2, jit(), 0.5), bt = pt(0, -Math.PI / 2, 0.8, 0.5);
+        for (let k = 0; k < m; k++) { T(tp, rows[0][k], rows[0][k + 1]); for (let j = 0; j + 1 < E.length; j++) { const a = rows[j], b = rows[j + 1]; T(a[k], b[k], b[k + 1]); T(a[k], b[k + 1], a[k + 1]); } if (fine) T(rows[E.length - 1][k], rows[E.length - 1][k + 1], bt); }
+        for (; n > 0; n--) { const a = R() * TAU, e = -0.3 + 1.45 * R(), w = r * (0.16 + 0.12 * R()), l = r * (0.3 + 0.25 * R()), o = pt(a, e, 0.94, R()), tx = -Math.sin(a), tz = Math.cos(a), d = [Math.cos(a) * Math.cos(e), Math.sin(e) * 0.7 + 0.15, Math.sin(a) * Math.cos(e)], c = sh(0.9);
+          const A = [o.p[0] - tx * w, o.p[1] - w * 0.5, o.p[2] - tz * w], B = [o.p[0] + tx * w, o.p[1] - w * 0.3, o.p[2] + tz * w], C = [o.p[0] + d[0] * l + tx * w * 0.4, o.p[1] + d[1] * l, o.p[2] + d[2] * l + tz * w * 0.4];
+          g.triON(A, B, C, d, d, d, [x, y, z], o.c, o.c, c, o.u, [o.u[0] + 0.12, o.u[1]], [o.u[0] + 0.06, o.u[1] + 0.2]); }
+      };
+      if (kind === 3) { const n = fine ? 4 : 2; for (let k = 0; k < n; k++) { const a = k / n * TAU + R(); lobe(0.2 * Math.cos(a), 0.24 + 0.1 * R(), 0.2 * Math.sin(a), 0.25 + 0.07 * R(), 0.95, 0.9 + 0.25 * R(), fine ? 7 : 2); } }
+      else {
+        const old = kind === 2, y0 = old ? 0.2 : 0.28, r0 = old ? 0.085 : 0.045, k0 = [0.6, 0.54, 0.46], k1 = [0.74, 0.67, 0.58], nL = fine ? (old ? 6 : 5) : 3, fork = [0.02, y0, -0.015];
+        limb([0, -0.03, 0], fork, r0 * 1.25, r0 * 0.8, fine ? 7 : 4, k0, k1, 0, 1);
+        for (let k = 0; k < nL; k++) {
+          const a = (k + 0.35 * R()) / nL * TAU, ro = (old ? 0.3 : 0.23) * (0.8 + 0.35 * R()), ly = (old ? 0.52 : 0.58) + 0.12 * R(), x = Math.cos(a) * ro, z = Math.sin(a) * ro;
+          if (fine) limb(fork, [x * 0.75, ly - 0.06, z * 0.75], r0 * 0.5, r0 * 0.25, 4, k1, k0, 0, 1);
+          lobe(x, ly, z, (fine ? 0.2 : 0.235) * (0.88 + 0.3 * R()), 0.86, 0.88 + 0.26 * R(), fine ? 7 : 2);
+        }
+        lobe(0.02, old ? 0.72 : 0.78, 0.02, fine ? 0.2 : 0.22, 0.85, 1.08, fine ? 8 : 2);
+      }
     }
-    API.ROCK_SMOOTH = rs;
-    const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+    const geo = g.geometry(); geo.userData.treeH = 1; geo.computeBoundingSphere(); return geo;
+  }
+  const ejPlatno = (w, h) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; return [cv, cv.getContext('2d')]; };
+  const ejSlika = (cv) => { const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; };
+  // the olives' and the shrubs' leaves (256 px, tileable, multiplied by the crown's own colour): thousands of narrow leaves over a dark inside, some with their silver undersides up
+  function ejListje() {
+    const K = 256, [cv, c] = ejPlatno(K, K), R = rng(2931), n = 3400; c.fillStyle = 'rgb(78,80,68)'; c.fillRect(0, 0, K, K);
+    for (let k = 0; k < n; k++) {
+      const x = R() * K, y = R() * K, a = R() * TAU, l = 4 + R() * 6, w = 1.1 + R() * 1.2, v = 105 + 150 * k / n * (0.65 + 0.35 * R()), s = R() < 0.2; c.fillStyle = 'rgb(' + (s ? [v, v, v * 0.98] : [v * 0.93, v * 0.97, v * 0.8]).map(q => Math.min(255, Math.round(q * (s ? 1.12 : 1)))).join(',') + ')';
+      for (const ox of x < 12 ? [0, K] : x > K - 12 ? [0, -K] : [0]) for (const oy of y < 12 ? [0, K] : y > K - 12 ? [0, -K] : [0]) { c.beginPath(); c.ellipse(x + ox, y + oy, l, w, a, 0, TAU); c.fill(); }
+    }
+    return ejSlika(cv);
+  }
+  // the palm's (256 px): left half the trunk with the scars of its cut fronds, right half one side of a blade, its leaflets slanting out from the rib at the left
+  function ejPalma() {
+    const K = 256, H = K / 2, [cv, c] = ejPlatno(K, K), R = rng(2932); c.fillStyle = 'rgb(120,112,102)'; c.fillRect(0, 0, H, K); c.fillStyle = 'rgb(74,80,62)'; c.fillRect(H, 0, H, K);
+    for (let r = 0; r < 8; r++) for (let k = -1; k < 5; k++) { const x = k * 32 + (r & 1) * 16, y = r * 32, v = 165 + 70 * R(); c.fillStyle = 'rgb(' + [v, v * 0.97, v * 0.92].map(Math.round).join(',') + ')'; c.save(); c.beginPath(); c.rect(0, 0, H, K); c.clip(); c.beginPath(); c.moveTo(x, y + 4); c.lineTo(x + 32, y + 4); c.lineTo(x + 24, y + 27); c.lineTo(x + 8, y + 27); c.fill(); c.restore(); }
+    c.save(); c.beginPath(); c.rect(H, 0, H, K); c.clip(); c.lineCap = 'round';
+    for (let k = -8; k < 40; k++) { const y = k * 8 + R() * 3, v = 170 + 85 * R(); c.strokeStyle = 'rgb(' + [v * 0.96, v, v * 0.82].map(Math.round).join(',') + ')'; c.lineWidth = 3.4 + R() * 1.6; c.beginPath(); c.moveTo(H, y); c.lineTo(K, y - 62 - 8 * R()); c.stroke(); }
+    c.fillStyle = 'rgb(236,226,176)'; c.fillRect(H, 0, 7, K); c.restore(); return ejSlika(cv);
+  }
+  // the barrier's concrete (512 px = 6 m along, two elements of 3 m; upwards the wall's profile, lower half the plain elements, upper half the whitewashed wall): joints, runs of dirt from the top, dust at the foot
+  function ejBeton() {
+    const W = 512, H = 128, [cv, c] = ejPlatno(W, H * 2), R = rng(2933);
+    for (const bel of [0, 1]) {
+      const Y = bel ? 0 : H, tal = Y + H * (1 - 0.5 / (bel ? 2.05 : 1.75)), rob = Y + H * 0.4 / (bel ? 2.05 : 1.75);   // (tal: the ground's line, rob: the top's outer edge)
+      for (let e = 0; e < 2; e++) { const t = (bel ? 236 : 194) + 14 * R(), x = e * 256; c.fillStyle = 'rgb(' + (bel ? [t, t * 0.985, t * 0.95] : [t, t * 0.965, t * 0.91]).map(Math.round).join(',') + ')'; c.fillRect(x, Y, 256, H); }
+      for (let k = 0; k < 420; k++) { const x = R() * W, y = Y + R() * H, a = 0.05 + 0.1 * R(); c.fillStyle = R() < 0.55 ? 'rgba(70,60,50,' + a + ')' : 'rgba(255,250,240,' + a + ')'; c.beginPath(); c.ellipse(x, Math.min(Y + H - 5, Math.max(Y + 5, y)), 1 + R() * 7, 1 + R() * 3, 0, 0, TAU); c.fill(); }
+      for (let k = 0; k < (bel ? 26 : 44); k++) { const x = R() * W, l = 12 + R() * 58, g = c.createLinearGradient(0, rob, 0, rob + l), a = (bel ? 0.12 : 0.2) + 0.16 * R(); g.addColorStop(0, 'rgba(78,66,54,' + a + ')'); g.addColorStop(1, 'rgba(78,66,54,0)'); c.fillStyle = g; c.fillRect(x, rob, 2 + R() * 8, Math.min(l, Y + H - rob)); }
+      const p = c.createLinearGradient(0, tal - 26, 0, tal); p.addColorStop(0, 'rgba(178,140,100,0)'); p.addColorStop(1, 'rgba(178,140,100,0.75)'); c.fillStyle = p; c.fillRect(0, tal - 26, W, 26); c.fillStyle = 'rgba(178,140,100,0.75)'; c.fillRect(0, tal, W, Y + H - tal);
+      if (!bel) for (const x of [0, 256]) { c.fillStyle = 'rgba(255,250,240,0.35)'; c.fillRect(x + 3, Y, 3, H); c.fillRect((x + W - 6) % W, Y, 3, H); c.fillStyle = 'rgb(66,58,50)'; c.fillRect(x, Y, 3, H); c.fillRect((x + W - 2) % W, Y, 2, H); }
+    }
+    return ejSlika(cv);
+  }
+  // the square's paving (512 px = 4.8 m, tileable): stone slabs of 0.6 m, each of its own tone, worn joints, dust, one course of small setts
+  function ejTlak() {
+    const K = 512, [cv, c] = ejPlatno(K, K), R = rng(2934); c.fillStyle = 'rgb(150,140,126)'; c.fillRect(0, 0, K, K);
+    for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const m = i === 7 || j === 7 ? 2 : 1, d = 64 / m; for (let a = 0; a < m; a++) for (let b = 0; b < m; b++) { const t = (m > 1 ? 188 : 214) + 30 * R(), k = R() * 0.03; c.fillStyle = 'rgb(' + [t, t * (0.985 - k), t * (0.95 - k)].map(Math.round).join(',') + ')'; c.fillRect(i * 64 + a * d + 1, j * 64 + b * d + 1, d - 2, d - 2); c.fillStyle = 'rgba(255,255,255,0.16)'; c.fillRect(i * 64 + a * d + 1, j * 64 + b * d + 1, d - 2, 2); } }
+    for (let k = 0; k < 260; k++) { const x = R() * K, y = R() * K; c.fillStyle = R() < 0.6 ? 'rgba(120,96,72,' + (0.05 + 0.1 * R()).toFixed(2) + ')' : 'rgba(255,248,236,0.1)'; c.beginPath(); c.ellipse(x, y, 2 + R() * 14, 2 + R() * 9, R() * TAU, 0, TAU); c.fill(); }
+    return ejSlika(cv);
+  }
+  // the park's grass (256 px = 3 m, tileable): short blades in tufts over dry soil
+  function ejTrava() {
+    const K = 256, [cv, c] = ejPlatno(K, K), R = rng(2935); c.fillStyle = 'rgb(196,170,132)'; c.fillRect(0, 0, K, K); c.lineCap = 'round';
+    for (let q = 0; q < 210; q++) { const X = R() * K, Y = R() * K, r = 5 + R() * 15; for (let k = 0; k < 34; k++) { const a = R() * TAU, d = r * Math.sqrt(R()), x = X + Math.cos(a) * d, y = Y + Math.sin(a) * d, v = 130 + 115 * R(), s = R() < 0.24, l = 3 + 4 * R(), e = R() * TAU; c.strokeStyle = 'rgb(' + (s ? [v, v * 0.9, v * 0.62] : [v * 0.76, v * 0.86, v * 0.5]).map(Math.round).join(',') + ')'; c.lineWidth = 1 + R();
+      for (const ox of [0, K, -K]) for (const oy of [0, K, -K]) { const xx = x + ox, yy = y + oy; if (xx < -9 || yy < -9 || xx > K + 9 || yy > K + 9) continue; c.beginPath(); c.moveTo(xx, yy); c.lineTo(xx + Math.cos(e) * l, yy + Math.sin(e) * l); c.stroke(); } } }
+    return ejSlika(cv);
   }
   // The amphitheatre's stone (512 px = 8 m, tileable; multiplied by the model's own colours): courses of half a metre, blocks 0.8 to 1.4 m
   // long, each of its own tone, a light upper edge, worn joints, pits and dark runs (the courses read off the interior photo, their sizes assumed)
@@ -351,8 +420,8 @@
        fence and the crowd behind it; a barrier across the road at both its ends ---- */
     const startArea = (i) => { const d = dS(i * ds); return d < 140 || d > dFin - 100; };
     const kindAt = (i) => (startArea(i) ? 1 : 0);   // 0 concrete, 1 white wall and fence
-    const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
-    const conc = [0.84, 0.82, 0.78], concD = [0.64, 0.62, 0.58], concT = [0.9, 0.88, 0.84], wh = [0.92, 0.92, 0.9], whD = [0.74, 0.74, 0.72];
+    const rMat = new THREE.MeshLambertMaterial({ map: ownTex(ejBeton()), vertexColors: true, side: THREE.DoubleSide });
+    const conc = [0.96, 0.94, 0.9], concD = [0.86, 0.82, 0.76], concT = [0.74, 0.72, 0.69], wh = [0.96, 0.95, 0.92], whD = [0.84, 0.82, 0.78], whT = [0.7, 0.69, 0.67];
     // (does the barrier's line at i run backwards from where it was at j: its step against the road's)
     const back = (j, i, side) => { const oj = side * ((side > 0 ? T.br[j] : T.bl[j]) + 0.1), oi = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.1);
       const dx = T.px[i] + T.nx[i] * oi - T.px[j] - T.nx[j] * oj, dz = T.pz[i] + T.nz[i] * oi - T.pz[j] - T.nz[j] * oj;
@@ -360,13 +429,13 @@
     const zidZ = [-1, 1].map(side => zanke(side, (i) => (side > 0 ? T.br[i] : T.bl[i]) + 0.1));
     const wallRow = (gr, f, side, k) => {
       const i = Math.floor(f), bar = barF(f, side), o = side * (bar + 0.1), o2 = side * (bar + 0.5), h = k === 1 ? 1.15 : 0.85, tone = 0.94 + crH(i >> 3, side, 71) * 0.1;
-      const c0 = k === 1 ? whD : concD.map(v => v * tone), c1 = k === 1 ? wh : conc.map(v => v * tone), c2 = k === 0 ? concT : wh;
-      let p = [PtF(f, o, -0.5), PtF(f, o, h - 0.08), PtF(f, o, h), PtF(f, o2, h)], c = [c0, c1, c2, c2];
-      if (side < 0) { p = p.reverse(); c = c.slice().reverse(); }
-      return gr.row(p, c);
+      const c0 = k === 1 ? whD : concD.map(v => v * tone), c1 = k === 1 ? wh : conc.map(v => v * tone), c2 = k === 0 ? concT : whT, u = f * ds / 6;
+      let p = [PtF(f, o, -0.5), PtF(f, o, h - 0.08), PtF(f, o, h), PtF(f, o2, h)], c = [c0, c1, c2, c2], t = [0, h + 0.42, h + 0.5, h + 0.9].map(v => [u, (k ? 0.5 : 0) + 0.006 + 0.488 * v / (h + 0.9)]);
+      if (side < 0) { p = p.reverse(); c = c.slice().reverse(); t = t.reverse(); }
+      return gr.row(p, c, t);
     };
     for (let c0 = 0; c0 < N - 1; c0 += RC) {
-      const gr = new RB();
+      const gr = new RB(true);
       for (const side of [-1, 1]) for (const run of tek(side > 0 ? 1 : 0, 1, c0, Math.min(c0 + RC, N - 1))) {
         let prev = -1, pk = -1, li = -1;
         for (const f of run) {
@@ -583,17 +652,17 @@
     const naPl = (x, z) => PLO.some(o => inPoly(o.pts, x, z));
     let nPlo = 0;
     {
-      const plC = new Chunks(256), n1 = valueNoise2(2901, 9), n2 = valueNoise2(2902, 2.6);
+      const plC = new Chunks(256, true), zeC = new Chunks(256, true), n1 = valueNoise2(2901, 9), n2 = valueNoise2(2902, 2.6);
       const yP = (x, z) => { const n = nrNear(x, z), sd = n.lat > 0 ? 1 : -1, i = n.i, dd = n.dd; let y = nrGround(x, z) + 0.06; if (i >= 0 && dd < 3.2) { const v = n.hn + vergeAt(i, sd, dd > 0 ? (sd > 0 ? T.br[i] : T.bl[i]) + dd : n.d); y = dd > 0 ? Math.max(y, v) : v; } return y + 0.07; };
       const rezi = (pl, f) => { const o = []; for (let k = 0; k < pl.length; k++) { const a = pl[k], b = pl[(k + 1) % pl.length], fa = f(a), fb = f(b); if (fa >= 0) o.push(a); if ((fa >= 0) !== (fb >= 0)) { const t = fa / (fa - fb); o.push([lerp(a[0], b[0], t), lerp(a[1], b[1], t)]); } } return o; };   // (the part of a polygon where f >= 0)
-      const KERB = [0.74, 0.7, 0.62];
+      const KERB = [0.64, 0.61, 0.55];
       for (const { kind, pts, ang } of PLO) {
         const ca = Math.cos(ang), sa = Math.sin(ang), [cx, cz] = pts[0], cell = kind ? 2 : 1.5;
         const L = pts.map(([x, z]) => [(x - cx) * ca + (z - cz) * sa, -(x - cx) * sa + (z - cz) * ca]), W = (u, v) => [cx + u * ca - v * sa, cz + u * sa + v * ca];
         const us = L.map(q => q[0]), vs = L.map(q => q[1]);
         const barva = (x, z, iu, iv) => {
-          if (kind) { const m = n1(x, z), q = n2(x, z), t = sstep(0.35, 0.8, m) * 0.6; return [lerp(0.38, 0.6, t) + (q - 0.5) * 0.1, lerp(0.4, 0.52, t) + (q - 0.5) * 0.1, lerp(0.22, 0.33, t) + (q - 0.5) * 0.06]; }   // (watered grass, dry in patches)
-          const pas = iu % 5 === 0 || iv % 5 === 0, k = (pas ? 0.78 : 1) * (0.94 + crH(iu, iv, 31) * 0.1 + (n1(x, z) - 0.5) * 0.1); return [0.66 * k, 0.6 * k, 0.51 * k]; };   // (pale slabs, a darker course every 7.5 m)
+          if (kind) { const m = n1(x, z), q = n2(x, z), t = sstep(0.3, 0.72, m) * 0.85, w = 0.96 + (q - 0.5) * 0.26; return [lerp(0.56, 0.84, t) * w, lerp(0.62, 0.72, t) * w, lerp(0.36, 0.56, t) * w]; }   // (watered grass, dry in patches)
+          const k = 0.97 + crH(iu, iv, 31) * 0.04 + (n1(x, z) - 0.5) * 0.1; return [0.76 * k, 0.73 * k, 0.72 * k]; };   // (pale slabs: ejTlak)
         for (let iu = Math.floor(Math.min(...us) / cell); iu * cell < Math.max(...us); iu++) for (let iv = Math.floor(Math.min(...vs) / cell); iv * cell < Math.max(...vs); iv++) {
           const u0 = iu * cell, v0 = iv * cell;
           let pl = L; for (const f of [q => q[0] - u0, q => u0 + cell - q[0], q => q[1] - v0, q => v0 + cell - q[1]]) if (pl.length) pl = rezi(pl, f);
@@ -601,21 +670,21 @@
           pl = rezi(pl.map(q => W(q[0], q[1])), q => { const n = nrNear(q[0], q[1]); return n.i < 0 ? 1 : n.d - T.wAt(n.i) - 0.9; }); if (pl.length < 3) continue;
           let mx = 0, mz = 0; for (const q of pl) { mx += q[0] / pl.length; mz += q[1] / pl.length; }
           if (naSR(mx, mz)) continue;
-          const g = plC.get(mx, mz), V = pl.map(q => [q[0], yP(q[0], q[1]), q[1]]), c0 = barva(mx, mz, iu, iv), C = V.map(q => kind ? barva(q[0], q[2]) : c0);
-          for (let k = 1; k + 1 < V.length; k++) { g.triUp(V[0], V[k], V[k + 1], [C[0], C[k], C[k + 1]]); nPlo++; }
+          const g = (kind ? zeC : plC).get(mx, mz), m1 = 1 / (kind ? 3 : 4.8), uv = (q) => [((q[0] - cx) * ca + (q[2] - cz) * sa) * m1, (-(q[0] - cx) * sa + (q[2] - cz) * ca) * m1], V = pl.map(q => [q[0], yP(q[0], q[1]), q[1]]), c0 = barva(mx, mz, iu, iv), C = V.map(q => kind ? barva(q[0], q[2]) : c0);
+          for (let k = 1; k + 1 < V.length; k++) { g.triUp(V[0], V[k], V[k + 1], [C[0], C[k], C[k + 1]], [uv(V[0]), uv(V[k]), uv(V[k + 1])]); nPlo++; }
         }
         if (kind) for (let k = 0; k < pts.length; k++) {   // the low stone kerb round the green
           const a = pts[k], b = pts[(k + 1) % pts.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.ceil(len / 3);
           for (let j = 0; j < m; j++) { const x = lerp(a[0], b[0], (j + 0.5) / m), z = lerp(a[1], b[1], (j + 0.5) / m), n = nrNear(x, z); if ((n.i >= 0 && n.dd < 1) || naSR(x, z)) continue;
-            box(plC.get(x, z), x, yP(x, z) - 0.3, z, len / m + 0.04, 0.42, 0.22, Math.atan2(b[1] - a[1], b[0] - a[0]), KERB, KERB.map(v => v * 1.06), true); }
+            box(scen.get(x, z), x, yP(x, z) - 0.3, z, len / m + 0.04, 0.42, 0.22, Math.atan2(b[1] - a[1], b[0] - a[0]), KERB, KERB.map(v => v * 1.06), true); }
         }
       }
-      plC.addTo(root, matV, false, true);
+      const plM = (t) => new THREE.MeshLambertMaterial({ map: ownTex(t), vertexColors: true }); plC.addTo(root, plM(ejTlak()), false, true); zeC.addTo(root, plM(ejTrava()), false, true);
     }
 
     /* ---- the trees, within 60 m of the road only: the olive groves in their rows on the plain, palms, bushes on the scrub,
        palms and olives between the houses; the ground under the crowns turns to leaf litter (G.cov) ---- */
-    const tMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    const tMat = new THREE.MeshLambertMaterial({ map: ownTex(ejListje()), vertexColors: true }), pMat = new THREE.MeshLambertMaterial({ map: ownTex(ejPalma()), vertexColors: true });
     const WIND = { value: 0 }; out.dyn.wind = WIND;
     tMat.onBeforeCompile = (sh) => {
       sh.uniforms.uWind = WIND;
@@ -623,14 +692,13 @@
         '#ifdef USE_INSTANCING\nfloat wPh = instanceMatrix[3].x * 0.07 + instanceMatrix[3].z * 0.05;\n#else\nfloat wPh = 0.0;\n#endif\n' +
         'float wK = position.y * position.y * 0.018;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );');
     };
-    tMat.customProgramCacheKey = () => 'ejTreeWind';
-    const TK = [new IChunks(ejTreeGeo(0), tMat, 256), new IChunks(ejTreeGeo(1), tMat, 256), new IChunks(ejTreeGeo(2), tMat, 256)];
+    pMat.onBeforeCompile = tMat.onBeforeCompile; tMat.customProgramCacheKey = pMat.customProgramCacheKey = () => 'ejTreeWind';
+    const TK = [0, 1, 2, 3, 4].map(k => new IChunks(ejTreeGeo(k), k ? tMat : pMat, 256)), dalj = !(API.LOD && API.LOD.tier === 0);
     let nTrees = 0;
     const NEAR = 60;
     const plant = (sp, x, z, hgt, wid, c) => {   // sp: 0 palm, 1 olive, 2 old olive, 3 a bush (sunk)
       const y = nrGround(x, z) - 0.1, rot = crH(x, z, 21) * TAU;
-      if (sp === 3) TK[1].add(x, y - 0.42 * hgt, z, rot, wid * 1.3, hgt * 1.3, c);
-      else TK[sp].add(x, y, z, rot, wid, hgt, c);
+      TK[dalj && sp === 1 && nrDist(x, z) > 45 ? 4 : sp].add(x, y, z, rot, wid, hgt, c, sp !== 0);   // (keep: an olive stands in its row; the palms by the road are thinned as every tree)
       nrShade(x, z, wid * (sp === 0 ? 0.25 : sp === 3 ? 0.4 : 0.42), sp === 3 ? 0.6 : 1); nTrees++; };
     {
       const Lt = NRC * 32, maxT = Math.round(60000 * (opts.density || 1));
@@ -651,19 +719,27 @@
           if (cl === 1) sp = hs < 0.3 ? 0 : hs < 0.85 ? 1 : 2;
           else if (cl === 2) sp = hs < 0.7 ? 3 : hs < 0.85 ? 2 : 1;
           else sp = hs < 0.5 ? 0 : hs < 0.9 ? 1 : 2;
-          const hgt = sp === 0 ? 9 + hq * 6 : sp === 1 ? 4 + hq * 2.5 : sp === 2 ? 5 + hq * 2 : 1.3 + hq * 1.6;
-          const wid = sp === 0 ? hgt * 0.9 : sp === 1 ? hgt * (0.9 + hs * 0.2) : sp === 2 ? hgt * (1.3 + hs * 0.2) : hgt * 1.2;
+          const hgt = sp === 0 ? 5.5 + hq * 4 : sp === 1 ? 4 + hq * 2.5 : sp === 2 ? 5 + hq * 2 : 1.3 + hq * 1.6;
+          const wid = sp === 0 ? hgt * 0.7 + 3 : sp === 1 ? hgt * (0.9 + hs * 0.2) : sp === 2 ? hgt * (1.3 + hs * 0.2) : hgt * 1.2;
           if (ni >= 0 && ndd < 3 + wid * 0.3 && sp !== 3) continue;   // (no crown over the barriers)
           plant(sp, x, z, hgt, wid, col);
         }
-        // the olive groves of the open plain: rows 20 m apart, about 4 trees a hectare, up to 6 m high, no palms (the canopy height map, 1 m: 3-7 crowns a hectare)
-        for (let zz = Math.ceil(za / 20) * 20; zz < za + Lt; zz += 20) for (let xx = Math.ceil(xa / 20) * 20; xx < xa + Lt; xx += 20) {
-          if (crH(xx, zz, 24) > 0.16) continue;
-          const x = xx + (crH(xx, zz, 22) - 0.5) * 2.4, z = zz + (crH(xx, zz, 23) - 0.5) * 2.4; if (nrDist(x, z) > NEAR || nrLC(x, z) !== 0) continue;
-          const old = crH(x, z, 26) > 0.75, hq = crH(x, z, 25), hgt = old ? 4.2 + hq * 1.8 : 3.4 + hq * 2.2, wid = hgt * (old ? 1.35 : 1), nn = nrNear(x, z), cv = 0.86 + crH(x, z, 27) * 0.28;
-          if ((nn.i >= 0 && nn.dd < 3 + wid * 0.3) || excluded(x, z) || naPl(x, z) || seaD(x, z) > -2 || inFort(x, z, 6)) continue;
-          plant(old ? 2 : 1, x, z, hgt, wid, [cv * (0.95 + hq * 0.1), cv, cv * 0.98]);
-        }
+      }
+      // the olive groves of the open plain, row by row in their parcels (PAR: 6 x 4 trees 24 m apart in 144 x 96 m, a fifth of the places empty; over the whole plain about
+      // 4 a hectare, as the canopy height map has them) and loose old trees on the fallow; none on the ploughed land and the stubble
+      const oljka = (x, z, old) => {
+        if (nrDist(x, z) > NEAR || nrLC(x, z) !== 0) return;
+        const hq = crH(x, z, 25), hgt = old ? 4.2 + hq * 1.8 : 3.4 + hq * 2.2, wid = hgt * (old ? 1.35 : 1.1), nn = nrNear(x, z), cv = 0.86 + crH(x, z, 27) * 0.28;
+        if ((nn.i >= 0 && nn.dd < 3 + wid * 0.3) || excluded(x, z) || naPl(x, z) || seaD(x, z) > -2 || inFort(x, z, 6)) return;
+        plant(old ? 2 : 1, x, z, hgt, wid, [cv * (0.95 + hq * 0.1), cv, cv * 0.98]); };
+      const kot = [0, 1, 2, 3].map(k => [G.x0 + (k & 1) * G.ntx * Lt, G.z0 + (k >> 1) * G.ntz * Lt]), U = kot.map(([x, z]) => x * PAR.c + z * PAR.q), V = kot.map(([x, z]) => z * PAR.c - x * PAR.q);
+      for (let j = Math.floor(Math.min(...V) / PAR.B); j * PAR.B < Math.max(...V); j++) for (let i = Math.floor(Math.min(...U) / PAR.A) - 1; i * PAR.A < Math.max(...U) + PAR.A; i++) {
+        const [mx, mz] = PAR.nazaj(i, j, PAR.A / 2, PAR.B / 2); if (nrDist(mx, mz) > NEAR + 90) continue;
+        const k = PAR.pri(mx, mz).k, stara = crH(i, j, 81) > 0.6; if (k !== 0 && k !== 3) continue;
+        for (let b = 0; b < 4; b++) for (let a = 0; a < 6; a++) {
+          if (crH(i * 6 + a, j * 4 + b, 82) > (k ? 0.2 : 0.8)) continue;
+          const r = k ? 18 : 1.6, [x, z] = PAR.nazaj(i, j, 12 + 24 * a + (crH(i * 6 + a, j * 4 + b, 83) - 0.5) * r, 12 + 24 * b + (crH(i * 6 + a, j * 4 + b, 84) - 0.5) * r);
+          oljka(x, z, k === 3 || stara !== (crH(i * 6 + a, j * 4 + b, 85) > 0.85)); }
       }
       for (const [x, z] of LD.trees) {   // OSM's single trees (palms and olives in the town)
         const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 2.5) continue; if (excluded(x, z)) continue;
@@ -671,7 +747,7 @@
       }
       for (const o of PLO) for (const [x, z, sp] of o.sadi || []) {   // the few olives, palms and bushes on the garden's and the park's grass
         const nn = nrNear(x, z), h = crH(x, z, 28); if ((nn.i >= 0 && nn.dd < (sp === 3 ? 1.5 : 3.5)) || excluded(x, z)) continue;
-        const hgt = sp === 0 ? 9 + h * 4 : sp === 1 ? 4 + h * 2 : sp === 2 ? 5 + h : 1.3 + h; plant(sp, x, z, hgt, sp === 0 ? hgt * 0.9 : sp === 2 ? hgt * 1.35 : hgt, [0.95, 1, 0.95]);
+        const hgt = sp === 0 ? 6 + h * 3 : sp === 1 ? 4 + h * 2 : sp === 2 ? 5 + h : 1.3 + h; plant(sp, x, z, hgt, sp === 0 ? hgt * 0.7 + 3 : sp === 2 ? hgt * 1.35 : hgt, [0.95, 1, 0.95]);
       }
     }
     for (const t of TK) t.addTo(root, true);
