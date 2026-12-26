@@ -184,6 +184,56 @@
   // a frost-split block of this track's scree (rock's arguments and the same random draws, so nothing after it moves): a ball cut by eleven
   // planes, their edges worn a little (the normals of the planes that meet there are mixed), each face its own shade, the foot dusty
   const BLOK = {};
+  // the surfaces' own relief, drawn in the shader (no vertices, no draw calls). caNoise: smooth noise in the plane and in space
+  const caNoise = 'float cH( vec3 p ) { p = fract( p * vec3( 0.1031, 0.103, 0.0973 ) ); p += dot( p, p.yzx + 33.33 ); return fract( ( p.x + p.y ) * p.z ); }\n' +
+    'float cN( vec3 p ) { vec3 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); vec2 e = vec2( 0.0, 1.0 );\n' +
+    '  return mix( mix( mix( cH( i ), cH( i + e.yxx ), f.x ), mix( cH( i + e.xyx ), cH( i + e.yyx ), f.x ), f.y ), mix( mix( cH( i + e.xxy ), cH( i + e.yxy ), f.x ), mix( cH( i + e.xyy ), cH( i + e.yyy ), f.x ), f.y ), f.z ); }\n';
+  // the scenery's material (ouCutMat's), and on the boulders and crags (blok: their normals are half as long, that is their mark) broken rock: beds,
+  // joints, a rough grain. It fades with the distance, its mean brightness is 1
+  function caRockMat(m) {
+    const ob = m.onBeforeCompile;
+    m.onBeforeCompile = (sh, q) => { ob(sh, q);
+      // (three's Lambert is lit at the vertices and gets no camera position: the distance and the sun's direction come from the vertex shader)
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vCaR;\nvarying float vCaD;\nvarying vec3 vCaL;')
+        .replace('void main() {', 'void main() {\n vCaR = step( dot( normal, normal ), 0.5 ); vCaL = vec3( 0.4, 0.8, 0.4 );\n#if NUM_DIR_LIGHTS > 0\n vCaL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz;\n#endif')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvCaD = - mvPosition.z;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCaR;\nvarying float vCaD;\nvarying vec3 vCaL;\n' + caNoise +
+          // the rock's height at a point: beds, lumps, and two sets of joints
+          'float caJ( float d, float m ) { return ( 1.0 - smoothstep( 0.0, 0.045, abs( fract( d ) - 0.5 ) ) ) * smoothstep( 0.42, 0.56, m ); }\n' +
+          'float caRk( vec3 p ) { vec3 w = p + 0.22 * vec3( cN( p * 1.7 ), cN( p * 1.7 + 17.0 ), cN( p * 1.7 + 41.0 ) ); float y = w.y + 0.32 * w.x - 0.14 * w.z;\n' +
+          '  float j = max( caJ( ( w.x * 0.86 - w.y * 0.28 + w.z * 0.42 ) * 0.62, cN( p * 0.7 + 3.0 ) ), max( caJ( ( w.z * 0.9 - w.x * 0.38 + w.y * 0.2 ) * 0.55, cN( p * 0.7 + 23.0 ) ), 0.8 * caJ( y * 0.8, cN( p * 0.6 + 53.0 ) ) ) );\n' +
+          '  return 0.5 * cN( vec3( w.x * 0.4, y * 3.2, w.z * 0.4 ) ) + 0.5 * cN( w * 2.6 ) - 0.45 * j; }')
+        .replace('#include <color_fragment>', '#include <color_fragment>\nif ( vCaR > 0.99 ) { float f = 1.0 - smoothstep( 60.0, 190.0, vCaD ), nf = 1.0 - smoothstep( 14.0, 45.0, vCaD ), h = caRk( vOuW ), s = h - caRk( vOuW + normalize( vCaL ) * 0.09 );\n' +
+          '  float g = cN( vOuW * 8.0 ) - 0.5, g2 = cN( vOuW * 25.0 ) - 0.5;\n' +
+          '  diffuseColor.rgb *= mix( 1.0, clamp( ( 0.86 + 0.32 * h + 0.9 * s + 0.16 * g + 0.2 * nf * g2 ), 0.4, 1.35 ), f ); }'); };
+    m.customProgramCacheKey = () => 'ouCutCaR';
+    return m;
+  }
+  // the verge's material, and on the retaining walls' faces (their uv's y is the height over the sea: nothing else in it has that) a cast wall: panels of
+  // 5 m, lifts of 1.25 m, the drains' holes with the wet run under them, streaks down from the coping. The sizes are assumptions (OpenStreetMap has no walls)
+  function caWallMat(m) {
+    m.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCaW;\nvarying vec2 vCaU;\nvarying float vCaD;').replace('#include <project_vertex>', '#include <project_vertex>\nvCaW = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vCaU = uv * 10.0; vCaD = - mvPosition.z;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCaW;\nvarying vec2 vCaU;\nvarying float vCaD;\n' + caNoise)
+        .replace('#include <color_fragment>', '#include <color_fragment>\nif ( abs( vCaU.y - vCaW.y ) < 0.02 ) { vec2 q = vCaU; float f = 1.0 - smoothstep( 60.0, 200.0, vCaD );\n' +
+          '  vec2 aw = max( fwidth( q ), vec2( 0.004 ) ), k = vec2( abs( fract( q.x / 5.0 ) - 0.5 ) * 5.0, abs( fract( q.y / 1.25 ) - 0.5 ) * 1.25 ), e = vec2( 2.5, 0.625 ) - k;\n' +
+          '  float jx = ( 1.0 - smoothstep( 0.02, 0.03 + aw.x, e.x ) ) * min( 1.0, 0.05 / aw.x ), jy = ( 1.0 - smoothstep( 0.01, 0.02 + aw.y, e.y ) ) * min( 1.0, 0.03 / aw.y );\n' +
+          '  float pan = cH( vec3( floor( q.x / 5.0 ), floor( q.y / 1.25 ), 3.0 ) ), st = cN( vec3( q.x * 2.3, q.y * 0.16, 1.0 ) ), s2 = cN( vec3( q.x * 7.0, q.y * 0.3, 9.0 ) ), bl = cN( vec3( q * 0.45, 5.0 ) );\n' +
+          '  vec2 h = vec2( ( fract( q.x / 5.0 ) - 0.5 ) * 5.0, fract( q.y / 3.75 ) * 3.75 - 2.9 ); float hole = 1.0 - smoothstep( 0.03, 0.06 + aw.x, length( h ) ), run = step( h.y, 0.0 ) * ( 1.0 - smoothstep( 0.04, 0.2, abs( h.x + 0.06 * ( s2 - 0.5 ) ) ) ) * exp( h.y * 1.1 );\n' +
+          '  float c = ( 0.88 + 0.2 * pan ) * ( 0.8 + 0.3 * st + 0.06 * s2 ) * ( 0.92 + 0.16 * bl ) * ( 1.0 - 0.45 * jx ) * ( 1.0 - 0.25 * jy ) * ( 1.0 - 0.3 * run ) * ( 1.0 - 0.55 * hole );\n' +
+          '  diffuseColor.rgb *= mix( 1.0, c * 1.06, f ); }'); };
+    m.customProgramCacheKey = () => 'caWall1';
+    return m;
+  }
+  // the streams' water: js/world.js's brookMat, its edge broken up among the stones (the bed's wet gravel shows through), silt in the flow
+  function caWater(U) {
+    const m = brookMat(U), ob = m.onBeforeCompile;
+    m.onBeforeCompile = (sh, q) => { ob(sh, q);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n{ float u = abs( fract( vBr.x * 0.5 ) * 4.0 - 1.0 ), a = bn( vBw.xz * 1.3 ), b = bn( vBw.xz * 4.1 + 7.0 );\n' +
+        '  if ( u > 0.5 + 0.5 * a + 0.3 * ( b - 0.5 ) || ( b > 0.86 && a > 0.55 ) ) discard;\n  diffuseColor.rgb *= 0.86 + 0.28 * bn( vec2( u * 3.0, vBr.y * 0.4 - uT * 0.5 ) ); }'); };
+    m.customProgramCacheKey = () => 'brookCa1';
+    return m;
+  }
   function blokMesh(n) {   // the directions of an octahedron split n times on each edge: { v, f }
     if (BLOK[n]) return BLOK[n];
     const v = [], f = [], id = new Map(), at = (x, y, z) => { const l = Math.hypot(x, y, z), k = [x, y, z].map(q => Math.round(q / l * 1e4)).join(); if (!id.has(k)) { id.set(k, v.length); v.push([x / l, y / l, z / l]); } return id.get(k); };
@@ -200,7 +250,7 @@
       let nx = 0, ny = 0, nz = 0, k = 0, w = 0; q.forEach((t, j) => { const e = Math.exp(-(t - r) / 0.012); nx += pl[j][0] * e; ny += pl[j][1] * e; nz += pl[j][2] * e; k += pl[j][4] * e; w += e; });
       if (w < 0.05) { nx += d[0]; ny += d[1]; nz += d[2]; k += 1; w += 1; }
       nx /= rx; ny /= ry; nz /= rz; const l = Math.hypot(nx, ny, nz) || 1, y = d[1] * r, m = (k / w) * (0.94 + 0.12 * R()) * (0.8 + 0.3 * API.sstep(-0.5, 0.35, y));
-      return { y, p: [cx + (d[0] * r * rx) * c - (d[2] * r * rz) * s, cy + y * ry, cz + (d[0] * r * rx) * s + (d[2] * r * rz) * c], n: [(nx * c - nz * s) / l, ny / l, (nx * s + nz * c) / l], c: [col[0] * m, col[1] * m, col[2] * m] }; });
+      return { y, p: [cx + (d[0] * r * rx) * c - (d[2] * r * rz) * s, cy + y * ry, cz + (d[0] * r * rx) * s + (d[2] * r * rz) * c], n: [(nx * c - nz * s) / l, ny / l, (nx * s + nz * c) / l].map(e => e * 0.5), c: [col[0] * m, col[1] * m, col[2] * m] }; });
     for (const [a, b, e] of M.f) { const A = vs[a], B = vs[b], C = vs[e]; if (A.y < -0.45 && B.y < -0.45 && C.y < -0.45) continue; g.triON(A.p, B.p, C.p, A.n, B.n, C.n, [cx, cy, cz], A.c, B.c, C.c); }   // (none of the faces in the ground)
   }
   function caIzmera(C, k, hue, m) {   // the colour at C[k..k+2] pulled by m to a measured hue (0xrrggbb or a colour [r, g, b]), its own brightness kept
@@ -417,7 +467,7 @@
     const padS = padBeside(sStart - 70, 0, 13); P.pads.push(padS);
     out.bounds = { minX: P.bx0 - 170, maxX: P.bx1 + 170, minZ: P.bz0 - 170, maxZ: P.bz1 + 170 };
     const cut = out.dyn.ouCut = { uCam: { value: new THREE.Vector3() }, uCar: { value: new THREE.Vector3(1e6, 0, 1e6) } };   // (the buildings and boulders between the camera and the car fade out)
-    const matV = API.ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut); out.matV = matV;
+    const matV = caRockMat(API.ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut)); out.matV = matV;
     const excl = [], eh = new Map(), EHC = 32;   // exclusion circles (buildings, crowds, plots) for the plants and the boulders, hashed
     const exclPush = (x, z, r) => { const e = { x, z, r }; excl.push(e); for (let a = Math.floor((x - r) / EHC); a <= Math.floor((x + r) / EHC); a++) for (let b = Math.floor((z - r) / EHC); b <= Math.floor((z + r) / EHC); b++) { const k = a + ',' + b; let L = eh.get(k); if (!L) eh.set(k, L = []); L.push(e); } return e; };
     const excluded = (x, z, hard) => { const L = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!L) return false; for (let k = 0; k < L.length; k++) { const e = L[k], dx = x - e.x, dz = z - e.z; if (!(hard && e.late) && dx * dx + dz * dz < e.r * e.r) return true; } return false; };   // (hard: without the late circles, see the railway bridge's ramps)
@@ -486,7 +536,7 @@
           const v = 0.9 + 0.2 * rpHash(i + si * 31, 137);
           const o0 = e[0] - m * tp, o1 = e[1] + m * tp, L = at(o0, 0.03), R = at(o1, 0.03), C = at(0, 0.1), on = (o) => { const [E, u] = o < 0 ? [L, o / o0] : [R, o / o1]; return [lerp(C[0], E[0], u), lerp(C[1], E[1], u) + 0.07, lerp(C[2], E[2], u)]; };   // (the water on the bed's own two planes: they never cross)
           const sl = 2 * Math.min(9, Math.round(10 * f));   // (brookMat's uv: the place across, 0 .. 1, plus the steepness; the metres along)
-          return { sl, bed: [L, C, R], wat: [on(e[0]), on(0), on(e[1])], e: [caGCol(L[0], L[2]).slice(), caGCol(R[0], R[2]).slice()], c: cW.map((c, k) => lerp(c, cF[k], f)), b: (kind === 2 ? cD : cB).map(c => c * v) }; });
+          return { sl, bed: [L, C, R], wat: [on(e[0]), on(0), on(e[1])], e: [caGCol(L[0], L[2]).slice(), caGCol(R[0], R[2]).slice()], c: cW.map((c, k) => lerp(c, cF[k], f)), b: (kind === 2 ? cD : cB).map(c => c * v * (kind === 2 ? 1 : 0.74)) }; });
         for (let i = 0; i + 1 < S.length; i++) if (ok[i] && ok[i + 1]) { const A = S[i], B = S[i + 1], uv = (p) => [p[0] / 10, -p[2] / 10], v0 = i * step, v1 = v0 + step;
           for (const k of [0, 1]) { const Q = [A.bed[k], A.bed[k + 1], B.bed[k + 1], B.bed[k]], V = [A.wat[k], A.wat[k + 1], B.wat[k + 1], B.wat[k]];   // (the bed's edges in the ground's own colour: it fades into the scree)
             gB.quadUp(...Q, k ? [A.b, A.e[1], B.e[1], B.b] : [A.e[0], A.b, B.b, B.e[0]], Q.map(uv));
@@ -494,7 +544,7 @@
         for (const [i, j] of [[cut0, cut0 + 1], [cut1, cut1 - 1]]) if (i >= 0 && pts[j]) { const l = Math.hypot(pts[j][0] - pts[i][0], pts[j][1] - pts[i][1]) || 1; mouths.push([pts[i][0], pts[i][1], (pts[j][0] - pts[i][0]) / l, (pts[j][1] - pts[i][1]) / l]); }
         if (kind < 2) for (let i = 0; i < pts.length; i++) if (ok[i]) wets.push([pts[i][0], pts[i][1], kind ? 1 : 2.4]);
       });
-      out.dyn.brook = { uT: { value: 0 } }; const wM = brookMat(out.dyn.brook); Object.assign(wM, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
+      out.dyn.brook = { uT: { value: 0 } }; const wM = caWater(out.dyn.brook); Object.assign(wM, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
       for (const [gB, gW] of GG) for (const [g, mat, name] of [[gB, gMat, 'struge'], [gW, wM, 'brook']]) {   // (four pieces up the valley, each drawn only where it is in view)
         const m = new THREE.Mesh(g.geometry(), mat); m.name = name; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); }
       out.dyn.water = tex.water; out.marks.struge = mouths.map(m => m.slice(0, 2));
@@ -506,7 +556,7 @@
        out to the walls (120 m chunks, culled) ---- */
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
     const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }); out.asphaltMat = aMat;
-    const lMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), vMat = caWallMat(new THREE.MeshLambertMaterial({ map: gMat.map, vertexColors: true }));
     const sMat = new THREE.MeshPhongMaterial({ map: tex.makadam, bumpMap: tex.makadamBump, bumpScale: 0.04, shininess: 5, specular: 0x14110d, vertexColors: true });
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const onBr = new Uint8Array(N), sw = 0.6;
@@ -536,7 +586,9 @@
       const tla = (C, i, si, k) => { const t = sstep(0.38, 0.72, 0.65 * nz1(i, 9, 121 + si) + 0.35 * nz1(i, 3, 131 + si * 7 + k)), q = [0.45, 0.8, 1, 0.7][k] * t, u = 0.95 + 0.1 * nz1(i, 4, 151 + si * 7 + k), G = [0.4, 0.388, 0.37]; return C.map((v, m) => lerp(v, G[m], q * 0.65) * u); };
       const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const bar = side > 0 ? T.br[i] : T.bl[i];
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
-          if (onBr[i]) return k < 3 ? deck : [0.52, 0.51, 0.49];
+          if (onBr[i]) { if (k > 2) return [0.52, 0.51, 0.49];
+            let e = 0; while (e < 8 && onBr[i - e] && onBr[i + e]) e++;   // (the gravel carried from the verge out over the deck's ends and along its parapets: it was a hard line across)
+            const t = Math.max(sstep(7, 0, e - 1 + 4 * (nz1(i, 2, 161 + si) - 0.5)), [0.15, 0.45, 0.45][k] * nz1(i, 3, 171 + si)), C = tla(caCol(x, z, T.hy[i], 1, 0, 0).slice(), i, si, k); return deck.map((v, m) => lerp(v, C[m], 0.95 * t)); }
           if (galAt[i]) return k < 2 ? [0.56, 0.55, 0.52] : conc;
           const wl = vp[si][i][2][1] < -2.6; if (wl && (k === 1 || k === 2)) { const q = 0.92 + 0.12 * rpHash(i >> 2, 41 + si); return k === 1 ? [0.66 * q, 0.64 * q, 0.59 * q] : [0.58 * q, 0.555 * q, 0.505 * q]; }   // (the retaining wall's coping, its weathered foot)
           if (k === 4) return caGCol(x, z);
@@ -579,7 +631,7 @@
           }
         }
         SB.emit(c0, c0 + 60, gr, gs, gl);   // (the side roads whose junctions are in this chunk)
-        addM(gr, aMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat);
+        addM(gr, aMat); addM(gl, lMat); addM(gs, sMat); addM(gv, vMat);
       }
       // chequered start and finish lines, a white line at each checkpoint
       const gq = new GB(true), gw = new GB(), uM = Math.round(w * 2 / 0.8) / 16, W1 = [1, 1, 1];
