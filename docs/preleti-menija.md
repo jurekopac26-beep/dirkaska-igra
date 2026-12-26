@@ -36,6 +36,24 @@ proge na novo nariše `<proge> --znova`. Cel krog obeh kamer za vseh 78 prog je 
 Vsak izris zapiše v `maketa-menija/orodja/posneto.json`: kamero, dolžino proge, število sličic, čas in velikost datoteke. Datoteke zamrznjenih
 testnih prog (`tests/golden/testne-proge.json`) gredo v igro samo po izrecni prošnji uporabnika (`--zamrznjene <id>`).
 
+## Kaj še čaka
+
+Na uporabnikov odgovor čakata kartici 709 (skupna višina kamere 2) in 710 (šest zamrznjenih testnih prog). Do takrat celih videov ne izrisujemo.
+
+1. **Višina.** Izbrano vpiši v `maketa-menija/orodja/kamera.json` (`up`/`back`/`ahead`: A 263/411/206, B 200/313/157, C 150/234/117; hitrost ostane 326,
+   ker je ista kot v `js/menu.js`) in poženi ukaz brez dodatkov. Pri 263 m nariše 14 videov (manjkajo, imajo svojo kamero ali kažejo staro progo), pri nižji
+   višini vse. Videi, ki ostanejo stari, imajo točko do približno 10 pik večjo ali manjšo, dokler se ne izrišejo znova.
+2. **Zamrznjene testne proge.** `tests/testne-proge.test.js` zavrne nove datoteke za `sogeri` in `rio` ter zamenjane videe za `monaco`, `suzuka`, `ouninpohja`
+   in `vrsic`. Šele po izrecnem »da« uporabnika: v `js/menu-data.js` dodaj `wideMaps` (`sogeri` 300, `rio` 240) in `routeMaps` (`sogeri` »Laloki Gorge«, »Sogeri
+   Plateau«, `alt` 293 in 410; `rio` `base` 5), poženi ukaz z `--zamrznjene <id,id>`, nato varovalo z `--dovoli` za vsako dovoljeno progo.
+3. **Po izrisu.** Izprazni sezname `WAITS` v `tests/preleti-menija.test.js`, poženi `preleti.mjs --popis`, `node tools/menu-lens.js`, `node tools/stamp.js
+   --check` in povezane teste.
+4. **Po koncu krogov grafike** (okoli 4. 1. 2027): `node maketa-menija/orodja/preleti.mjs --vse`.
+
+Najdeno ob strani in ni spremenjeno: v `js/geo.js` je Krásna Hôrka 8,2 km stran od prave lege (48.652166, 20.511742; v datoteki proge 48.670543,
+20.619917); `alt` v `routeMaps` se ne ujema z igro pri progah `krasnahorka` (450/283, v igri 622/469), `killar` (2454/2466, v igri 2402/2412) in `tapini`
+(637/537, v igri 606/515), zato meni pri njih kaže napačni višini starta in cilja.
+
 ## Popis
 
 »Nastavitev« je višina/razdalja nazaj/pogled naprej v metrih. »Višina« in »Razdalja« (do točke) sta pri starih posnetkih izmerjeni iz velikosti točke
