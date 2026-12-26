@@ -421,6 +421,8 @@
     extra: (ctx) => {
       const { scen, out } = ctx;
       const far = farView(ctx);
+      // the view into the valley: the haze starts at ~170 m and closes at ~690 m here instead of 57 and 231 m, so the slopes below the road are seen (the ground there: js/world-ujarras-obcestje.js, valley)
+      out.fogAt = () => 3;
       out.ujarras = { lookout: lookout(scen), far, ruins: ruins(scen, far && far.gh) };
       // never snow (render.js snowy(), js/world-sneg.js, js/world-dez.js; as js/world-chapman.js): at 9.8 deg N and 1026-1314 m frost and snow
       // come only to Costa Rica's highest peaks (Chirripo, over ~3000 m); the game's winter (December to February) is here the dry season,

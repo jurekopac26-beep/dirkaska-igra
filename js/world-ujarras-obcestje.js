@@ -737,13 +737,121 @@
       m.material = mat; stats.bankina = (stats.bankina || 0) + 1; }
   }
 
+  // ---- the valley: the shared ground ends ~290 m from the road and the far view begins at ~470-640 m; between them the slopes and the floor of the
+  // Orosi valley as the chase camera sees them (13 to 25 degrees below the horizon): the ground of the track's own heights (Copernicus GLO-30), its woods,
+  // pastures and villages by the land cover (ESA WorldCover 2021, 16 m cells). The woods are rows of crowns turned to the road, the houses plain roofs ----
+  const DW = 512, DB = 128;   // the valley's own atlas: three endless bands of treetops (64 m long, 16 m high), then two lone trees, a mottled ground, plain white
+  let DT = null;
+  function valleyTex() {
+    if (DT) return DT;
+    const o = new Uint8Array(DW * DW * 4), rn = rng(8231), ra = (a, b) => a + (b - a) * rn(), M = DB / 16;   // texels per metre
+    const grain = new Float32Array(4096); for (let i = 0; i < 4096; i++) grain[i] = rn();
+    // a ball of leaves at (x, y) texels in the band y0, r texels, colour c, light l at its lit side; its rim ragged
+    const ball = (x, y, r, c, l, y0, wrap, x0, x1) => {
+      const R0 = Math.ceil(r * 1.15), Y = Math.round(y), X = Math.round(x);
+      for (let v = -R0; v <= R0; v++) { const yy = Y + v; if (yy < y0 + 5 || yy >= y0 + DB) continue;
+        for (let u = -R0; u <= R0; u++) { let xx = X + u; if (wrap) xx = (xx + DW) % DW; else if (xx < x0 + 3 || xx > x1 - 4) continue;
+          const g = grain[(xx * 7 + yy * 131) & 4095], g2 = grain[((xx >> 1) * 13 + (yy >> 1) * 67) & 4095], d = Math.hypot(u, v) / r, e = d + (g2 - 0.5) * 0.45; if (e > 1) continue;
+          const nx = u / r, ny = -v / r, nz = Math.sqrt(Math.max(0, 1 - d * d)), li = Math.max(0, nx * -0.42 + ny * 0.8 + nz * 0.42), k = l * (0.42 + 0.72 * li) * (0.8 + 0.4 * g), q = (yy * DW + xx) * 4;
+          o[q] = clamp(c[0] * k, 0, 255); o[q + 1] = clamp(c[1] * k, 0, 255); o[q + 2] = clamp(c[2] * k, 0, 255); o[q + 3] = 255; } } };
+    // a crown: its balls from the back and the foot to the front and the top; the lower ones in the shade of the upper
+    const crownAt = (x, top, rx, ry, c, l, y0, wrap, x0, x1) => {
+      const n = Math.round(16 + rx * ry * 1.5), B = []; for (let i = 0; i < n; i++) { const a = rn() * TAU, t = Math.sqrt(rn()), h = 1 - 2 * Math.pow(rn(), 1.35); B.push([Math.cos(a) * t * Math.sqrt(Math.max(0.05, 1 - h * h * 0.8)), h, rn()]); }
+      B.sort((p, q) => p[1] * 0.75 + p[2] * 0.6 - q[1] * 0.75 - q[2] * 0.6);
+      for (const b of B) ball(x + b[0] * rx * M, y0 + DB - (top - ry + b[1] * ry * 0.92) * M, ra(0.6, 1.15) * M * (0.55 + rx * 0.09), c, l * (0.62 + 0.3 * (b[1] * 0.5 + 0.5) + 0.16 * b[2]), y0, wrap, x0, x1); };
+    const HUE = [[96, 118, 62], [84, 106, 58], [110, 126, 66], [120, 128, 74], [88, 112, 70], [104, 116, 56], [78, 98, 52]];
+    for (let b = 0; b < 3; b++) {
+      const y0 = b * DB; for (let y = y0 + 58; y < y0 + DB; y++) for (let x = 0; x < DW; x++) { const q = (y * DW + x) * 4, g = 0.7 + 0.6 * grain[(x * 31 + y * 57) & 4095]; o[q] = 34 * g; o[q + 1] = 44 * g; o[q + 2] = 25 * g; o[q + 3] = 255; }   // (the shade under the crowns)
+      for (const [row, l] of [[0, 0.8], [1, 0.98], [2, 0.9]]) { let x = ra(0, 5); while (x < 63.5) { const rx = ra(2.4, b === 1 && row < 2 ? 5.6 : 4.6), h = [ra(11, 14.9), ra(8, 12.4), ra(4.2, 7.4)][row]; crownAt((x + rx * 0.6) * M, h, rx, rx * ra(0.55, 0.85), HUE[Math.floor(rn() * HUE.length)], l * ra(0.86, 1.12), y0, true); x += rx * ra(row === 2 ? 1.5 : 1.15, row === 2 ? 2.6 : 1.6); } }
+    }
+    for (let k = 0; k < 2; k++) { const x0 = k * DB, y0 = 3 * DB, cx = x0 + DB / 2;
+      for (let y = y0 + DB * 0.55; y < y0 + DB; y++) for (let x = Math.round(cx - 3); x <= cx + 3; x++) { const q = (Math.round(y) * DW + x) * 4; o[q] = 74; o[q + 1] = 64; o[q + 2] = 48; o[q + 3] = 255; }
+      crownAt(cx, k ? 14 : 14.4, k ? 6 : 5.4, k ? 3.4 : 5, HUE[k * 2], 1, y0, false, x0, x0 + DB); crownAt(cx + (k ? 12 : -9), k ? 11.4 : 11, k ? 4 : 4.4, 3, HUE[k * 2 + 1], 1.02, y0, false, x0, x0 + DB); }
+    // the ground: tussocks, trodden and lush spots (drawn mirrored cell by cell, so it needs no seam)
+    const lat = (m) => { const g = new Float32Array((m + 1) * (m + 1)); for (let i = 0; i < g.length; i++) g[i] = rn(); return (u, v) => { u *= m; v *= m; const i = Math.min(m - 1, u | 0), j = Math.min(m - 1, v | 0), a = u - i, c = v - j; return (g[j * (m + 1) + i] * (1 - a) + g[j * (m + 1) + i + 1] * a) * (1 - c) + (g[(j + 1) * (m + 1) + i] * (1 - a) + g[(j + 1) * (m + 1) + i + 1] * a) * c; }; }, n1 = lat(5), n2 = lat(14), n3 = lat(40);
+    for (let y = 0; y < DB; y++) for (let x = 0; x < DB; x++) { const q = ((3 * DB + y) * DW + 2 * DB + x) * 4, f = 200 * (0.72 + 0.26 * n1(x / DB, y / DB) + 0.22 * n2(x / DB, y / DB) + 0.18 * n3(x / DB, y / DB)); o[q] = clamp(f, 0, 255); o[q + 1] = clamp(f, 0, 255); o[q + 2] = clamp(f, 0, 255); o[q + 3] = 255;
+      const w = q + DB * 4; o[w] = o[w + 1] = o[w + 2] = o[w + 3] = 255; }
+    // the mean colour of the bands' treetops and of the lone trees and the ground; clear texels take the mean (no dark rims in the smaller pictures)
+    const mean = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], part = (x, y) => (y < 3 * DB ? 0 : x < 2 * DB ? 1 : 2);
+    for (let y = 0; y < DW; y++) for (let x = 0; x < DW; x++) { const q = (y * DW + x) * 4, m = mean[part(x, y)]; if (o[q + 3] && !(y < 3 * DB && y % DB > 90) && !(y >= 3 * DB && x >= 3 * DB)) { m[0] += o[q]; m[1] += o[q + 1]; m[2] += o[q + 2]; m[3]++; } }
+    for (const m of mean) for (let i = 0; i < 3; i++) m[i] /= Math.max(1, m[3]) * 255;
+    for (let y = 0; y < DW; y++) for (let x = 0; x < DW; x++) { const q = (y * DW + x) * 4; if (o[q + 3]) continue; const m = mean[part(x, y)]; for (let i = 0; i < 3; i++) o[q + i] = m[i] * 255 * 0.9; }
+    const t = API.ownRnd(() => new THREE.DataTexture(o, DW, DW, THREE.RGBAFormat)); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 2; t.needsUpdate = true;
+    return DT = { t, mean };
+  }
+  // the river Paez and the two unpaved roads down there (OpenStreetMap, ODbL; x east, z south, metres)
+  const PAEZ = [[-1694, 223], [-1638, 207], [-1617, 228], [-1615, 255], [-1627, 295], [-1607, 330], [-1598, 382], [-1558, 398], [-1541, 375], [-1538, 353], [-1513, 335], [-1505, 287], [-1473, 260], [-1450, 195], [-1394, 156], [-1295, 138], [-1237, 152], [-1189, 175], [-1150, 179], [-1121, 165], [-1087, 168], [-1044, 188], [-1002, 224], [-973, 271], [-604, 462], [-599, 520], [-579, 550], [-530, 568], [-434, 584], [-403, 600], [-310, 615], [-292, 604], [-270, 562], [-246, 548], [-212, 559], [-191, 575], [-158, 582], [-89, 582], [-61, 552], [33, 559], [40, 549], [36, 505], [43, 490], [106, 450], [134, 446], [161, 429], [180, 404], [217, 384], [260, 384], [295, 364], [348, 378], [383, 366], [413, 313], [432, 301], [512, 289]];
+  const WAYS = [[[-1987, 1002], [-1896, 1026], [-1849, 1022], [-1821, 1011], [-1725, 930], [-1661, 894], [-1597, 867], [-1530, 855], [-1372, 875], [-1226, 932], [-1156, 935], [-1126, 930], [-1095, 911], [-1054, 867], [-1049, 844], [-1059, 777], [-1054, 753], [-1033, 715], [-998, 683], [-990, 667], [-995, 520], [-1004, 463], [-1022, 417], [-1066, 332], [-1084, 318], [-1096, 272], [-1135, 223]],
+    [[-1260, -49], [-1336, -23], [-1382, 11], [-1398, 41], [-1400, 61], [-1392, 85], [-1401, 112], [-1448, 118], [-1471, 135], [-1515, 225], [-1540, 249], [-1586, 272], [-1611, 272]]];
+  const SEE = 780;   // no ground farther from the road than this lies below the upper edge of the chase camera's picture (13 degrees under the horizon)
+  // the 100 m tiles that can be seen from the road: more than 9.6 degrees below the horizon and no hill between; [ti, tj, distance from the road, direction to the viewer x, z]
+  function valleyTiles(T) {
+    const G = API.VR.G, L = 100, cams = [], o = [];
+    for (let s = 0; s < T.finishS - T.startS; s += 40) { const i = Math.min(T.N - 3, Math.round((T.startS + s) / T.ds)), dx = T.px[i + 2] - T.px[i], dz = T.pz[i + 2] - T.pz[i], l = Math.hypot(dx, dz) || 1; cams.push([T.px[i], T.hy[i] + 5, T.pz[i], dx / l, dz / l]); }
+    for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
+      const x = G.x0 + (ti + 0.5) * L, z = G.z0 + (tj + 0.5) * L, d = API.vrDist(x, z); if (d < 190 || d > SEE) continue;
+      let lo = 1e9, vx = 0, vz = 0, w = 0; for (const [a, b] of [[0, 0], [-40, -40], [40, -40], [-40, 40], [40, 40]]) lo = Math.min(lo, API.vrGround(x + a, z + b));
+      for (const c of cams) {
+        const dx = x - c[0], dz = z - c[2], l = Math.hypot(dx, dz); if (l > SEE + 40 || (c[1] - lo - 4) / l < 0.17) continue;
+        let ok = true; for (let k = 1; k < 10 && ok; k++) { const u = 0.08 + 0.084 * k; if (API.vrGround(c[0] + dx * u, c[2] + dz * u) > c[1] + (lo + 10 - c[1]) * u + 5) ok = false; }
+        if (!ok) continue; const f = dx * c[3] + dz * c[4] > 0.45 * l ? 1 : 0.02; vx -= dx / l * f; vz -= dz / l * f; w += f;   // (seen while driving forward: these decide where the crowns turn)
+      }
+      if (w) { const l = Math.hypot(vx, vz) || 1; o.push([ti, tj, d, vx / l, vz / l]); }
+    }
+    return o;
+  }
+  const oneSided = (sh) => { sh.fragmentShader = sh.fragmentShader.split('( gl_FrontFacing ) ? vLightFront : vLightBack').join('vLightFront').split('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack').join('vIndirectFront'); };
+  function valley(ctx, T, stats) {
+    const G = API.VR.G, L = 100, tiles = valleyTiles(T); if (!tiles.length) return [];
+    const D = valleyTex(), P = new Map(), set = new Set(tiles.map((t) => t[0] * 1000 + t[1])), LC = API.vrLCf, H = API.vrGround, st = stats.valley = { tiles: tiles.length, cards: 0, lone: 0, fields: 0, houses: 0 };
+    const has = (x, z) => set.has(Math.floor((x - G.x0) / L) * 1000 + Math.floor((z - G.z0) / L)), buf = (x, z) => { const k = Math.floor((x - G.x0) / 400) * 1000 + Math.floor((z - G.z0) / 400); let b = P.get(k); if (!b) P.set(k, b = new Buf()); return b; };
+    const wood = (x, z) => LC(x, z, 1) + LC(x, z, 6) + 0.6 * LC(x, z, 2), flat = [], houses = [], lin = [];
+    for (const [k, Q] of [[8, PAEZ], [6, WAYS[0]], [6, WAYS[1]]]) for (let i = 0; i < Q.length - 1; i++) { const l = Math.hypot(Q[i + 1][0] - Q[i][0], Q[i + 1][1] - Q[i][1]), m = Math.max(1, Math.round(l / 8)); for (let q = 0; q < m; q++) lin.push([Q[i][0] + (Q[i + 1][0] - Q[i][0]) * q / m, Q[i][1] + (Q[i + 1][1] - Q[i][1]) * q / m, k, (Q[i + 1][0] - Q[i][0]) / l, (Q[i + 1][1] - Q[i][1]) / l]); }
+    const onLine = (x, z, r) => { for (const p of lin) { const a = p[0] - x, b = p[1] - z, q = p[2] + r; if (a * a + b * b < q * q) return p; } return null; };
+    const U = (x, y) => [x / DW, y / DW], SOL = U(3.5 * DB, 3.5 * DB), gm = D.mean[2][0];
+    const quad = (b, p, n, c, k) => b.q(...p.map((q) => b.v(q[0], q[1], q[2], n[0], n[1], n[2], c, k, SOL[0], SOL[1])));
+    // the ground's colour: the pasture's own, the shade under the crowns, trodden earth among the houses
+    const land = (x, z) => { const c = soil ? soil(x, z).slice() : [0.2, 0.22, 0.14], w = API.sstep(0.35, 0.75, wood(x, z)) * 0.75, t = LC(x, z, 3) * 0.3; return [0, 1, 2].map((i) => { const v = c[i] + ([0.06, 0.075, 0.045][i] - c[i]) * w; return (v + ([0.3, 0.27, 0.21][i] - v) * t) / gm; }); };
+    // houses first (the crowns keep clear of them): on about every third built-up cell, along the road or the slope; place, size and colour are not from a source
+    for (const [ti, tj, d, vx, vz] of tiles) { const rn = rng(9100 + ti * 131 + tj * 7);
+      for (let j = 0; j < 6; j++) for (let i = 0; i < 6; i++) { const x = G.x0 + ti * L + (i + 0.25 + rn() * 0.5) * L / 6, z = G.z0 + tj * L + (j + 0.25 + rn() * 0.5) * L / 6, r1 = rn(), r2 = rn(), r3 = rn(), r4 = rn();
+        if (LC(x, z, 3) < 0.55 || r1 > 0.42 || onLine(x, z, 6) || ctx.blds.some((q) => Math.hypot(q.x - x, q.z - z) < 16)) continue;
+        const e = 6, gx = H(x + e, z) - H(x - e, z), gz = H(x, z + e) - H(x, z - e), p = onLine(x, z, 40), a = p ? Math.atan2(p[4], p[3]) : Math.hypot(gx, gz) > 0.8 ? Math.atan2(gx, -gz) : ti * 0.4; houses.push([x, z, a + (r2 > 0.6 ? Math.PI / 2 : 0) + (r3 - 0.5) * 0.2, 7.5 + r3 * 5, 6 + r4 * 2.6, 2.7 + r2 * 0.6, Math.floor(r4 * 97), d]); } }
+    for (const [x, z, a, l, w, h, k] of houses) {
+      const b = buf(x, z), ca = Math.cos(a), sa = Math.sin(a), hs = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([s, t]) => H(x + ca * s * l / 2 - sa * t * w / 2, z + sa * s * l / 2 + ca * t * w / 2)), y0 = Math.min(...hs) - 0.3, y = Math.max(...hs) + h, pk = y + w * 0.17, at = (s, t, yy) => [x + ca * s - sa * t, yy, z + sa * s + ca * t];
+      const W = [[0.8, 0.77, 0.69], [0.8, 0.8, 0.76], [0.76, 0.66, 0.52], [0.6, 0.7, 0.64], [0.72, 0.56, 0.46]][k % 5], Rf = [[0.4, 0.2, 0.15], [0.62, 0.63, 0.63], [0.44, 0.26, 0.19], [0.55, 0.55, 0.54], [0.5, 0.41, 0.34], [0.3, 0.38, 0.33]][(k * 7) % 6], lx = l / 2, wx = w / 2, ex = lx + 0.6, ez = wx + 0.7, yl = y - 0.7 * 0.34;
+      quad(b, [at(-lx, wx, y0), at(lx, wx, y0), at(lx, wx, y), at(-lx, wx, y)], [-sa, 0.1, ca], W, 1); quad(b, [at(lx, -wx, y0), at(-lx, -wx, y0), at(-lx, -wx, y), at(lx, -wx, y)], [sa, 0.1, -ca], W, 1);
+      for (const s of [1, -1]) { quad(b, [at(s * lx, s * wx, y0), at(s * lx, -s * wx, y0), at(s * lx, -s * wx, y), at(s * lx, s * wx, y)], [ca * s, 0.1, sa * s], W, 0.96); quad(b, [at(s * lx, s * wx, y), at(s * lx, -s * wx, y), at(s * lx, 0, pk), at(s * lx, 0, pk)], [ca * s, 0.1, sa * s], W, 0.96); }
+      for (const s of [1, -1]) quad(b, [at(-s * ex, s * ez, yl), at(s * ex, s * ez, yl), at(s * ex, 0, pk + 0.06), at(-s * ex, 0, pk + 0.06)], [-sa * s * 0.33, 1, ca * s * 0.33], Rf, 1);
+      st.houses++;
+    }
+    for (const [ti, tj, d, vx, vz] of tiles) {
+      const x0 = G.x0 + ti * L, z0 = G.z0 + tj * L, b = buf(x0 + 50, z0 + 50), rn = rng(7000 + ti * 131 + tj * 17), a0 = Math.atan2(vx, vz);
+      if (d >= 290) {   // the ground where the shared one has ended, on the same 10 m nodes
+        const at = b.p.length / 3; for (let j = 0; j <= 10; j++) for (let i = 0; i <= 10; i++) { const x = x0 + i * 10, z = z0 + j * 10, y = H(x, z), uv = U(2 * DB + (i % 2 ? DB - 4 : 4), 3 * DB + (j % 2 ? DB - 4 : 4)); b.v(x, y, z, H(x - 6, z) - H(x + 6, z), 12, H(x, z - 6) - H(x, z + 6), land(x, z), 1, uv[0], uv[1]); }
+        for (let j = 0; j < 10; j++) for (let i = 0; i < 10; i++) { const q = at + j * 11 + i; b.q(q, q + 11, q + 12, q + 1); }
+      }
+      // the woods: rows of treetops, one card to about 200 m2, turned to the viewer
+      for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) {
+        const x = x0 + (i + rn()) * L / 7, z = z0 + (j + rn()) * L / 7, r = [rn(), rn(), rn(), rn(), rn(), rn()], w = wood(x, z); if (onLine(x, z, 1) || houses.some((h) => Math.abs(h[0] - x) < 15 && Math.abs(h[1] - z) < 15 && Math.hypot(h[0] - x, h[1] - z) < 13)) continue;
+        const lone = w < 0.5; if (lone && r[0] > (LC(x, z, 3) > 0.4 ? 0.34 : 0.1)) continue;
+        const a = a0 + (r[1] - 0.5) * 1.1, hw = lone ? 6 + r[2] * 2.4 : 11 + r[2] * 6, hh = lone ? hw * 2 : 13 + r[3] * 5, sx = Math.cos(a) * hw, sz = -Math.sin(a) * hw, y = H(x, z) - (lone ? 0.4 : 1.6), bd = Math.floor(r[4] * 3), u0 = lone ? (r[4] < 0.5 ? 0 : 0.25) + 0.004 : r[5], u1 = lone ? u0 + 0.242 : u0 + hw * 2 / 64, v0 = lone ? (3 * DB + 2) / DW : (bd * DB + 4) / DW, v1 = lone ? 0.998 : ((bd + 1) * DB - 3) / DW;
+        const m = D.mean[lone ? 1 : 0], c = [0.25 / m[0], 0.275 / m[1], 0.18 / m[2]], k = 0.86 + r[5] * 0.28, nx = Math.sin(a) * 0.4, nz = Math.cos(a) * 0.4;
+        b.q(b.v(x - sx, y, z - sz, nx, 0.9, nz, c, k * 0.72, u0, v1), b.v(x + sx, y, z + sz, nx, 0.9, nz, c, k * 0.72, u1, v1), b.v(x + sx, y + hh, z + sz, nx, 0.9, nz, c, k, u1, v0), b.v(x - sx, y + hh, z - sz, nx, 0.9, nz, c, k, u0, v0)); st[lone ? 'lone' : 'cards']++;
+      }
+    }
+    const out = [], mat = valleyMat(D.t); for (const b of P.values()) if (b.p.length) { const m = b.mesh(mat, 'ujDolina', false); ctx.root.add(m); out.push([m, SEE]); }
+    return out;
+  }
+  function valleyMat(map) { const m = API.ownRnd(() => new THREE.MeshLambertMaterial({ map, color: new THREE.Color(LIT, LIT, LIT), vertexColors: true, alphaTest: CUT, side: THREE.DoubleSide })); m.onBeforeCompile = oneSided; m.customProgramCacheKey = () => 'ujDolina'; return m; }
+
   R.extra = (ctx) => {
     const T = API.T, out = ctx.out, mat = leafMat(out); if (!mat) { places = []; return null; }
     const stats = R.stats = { trees: 0, near: 0, bushes: 0, tufts: 0, edge: 0 };
     out.ownSeason = true;   // (a rain forest at 10 degrees north: no autumn)
     soil = ctx.gColAt ? (x, z) => { const g = ctx.gColAt(x, z), c = [g[0], g[1], g[2]]; tone(x, z, c, 0); sat(x, z, c); c[2] *= BLUE; return c; } : null; R.soil = soil;
     ground(ctx, T, stats);
-    const L = [...trees(ctx, T, mat, stats), ...under(ctx, T, mat, stats), ...edge(ctx, T, mat, stats)];
+    const L = [...trees(ctx, T, mat, stats), ...under(ctx, T, mat, stats), ...edge(ctx, T, mat, stats), ...valley(ctx, T, stats)];
     // far pieces are not drawn: distance from the car to the piece's edge
     const prev = out.dyn.afterCam;
     out.dyn.afterCam = function (cam, car) { if (prev) prev.apply(this, arguments); const p = cam && cam.position; if (!p) return; for (const [m, d] of L) { const s = m.geometry.boundingSphere, c = s.center; m.visible = Math.hypot(c.x - p.x, c.z - p.z) - s.radius < d; } };
