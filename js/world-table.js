@@ -113,12 +113,25 @@
     for (let x = 12; x < W; x += step / 3) for (const y of [5, H - 5]) { g.fillStyle = 'rgba(12,14,18,0.55)'; g.beginPath(); g.arc(x, y + 0.7, 2, 0, TAU); g.fill(); g.fillStyle = '#b9bdc2'; g.beginPath(); g.arc(x, y, 1.6, 0, TAU); g.fill(); }
     g.strokeStyle = 'rgba(12,14,20,0.5)'; g.lineWidth = 1.6; g.strokeRect(0.8, 0.8, W - 1.6, H - 1.6);
   };
-  const BLUE = '#17479b', INK = '#14161a', PAPER = '#f3f3ef', SRED = '#c4161f';
+  const BLUE = '#17479b', INK = '#14161a', PAPER = '#f3f3ef', SRED = '#c4161f', AMB = '#f2b90f';
+  const board = (g, W, H, c) => { g.fillStyle = c; g.fillRect(0, 0, W, H); g.strokeStyle = '#f2f2ee'; g.lineWidth = 7; g.strokeRect(11, 11, W - 22, H - 22); };
+  const ARCH = { r: 0.95, out: 0.4, ch: 1.1, u: 5.55 };   // the inflatable arch: its tube, how far outside the posts' place it stands, its cut corners, the middle of its beam
   const PAINT = {
     start: (g, W, H, R, O) => { g.fillStyle = PAPER; g.fillRect(0, 0, W, H); const s = H / 6; chequer(g, 0, 0, 3, 6, s); chequer(g, W - 3 * s, 0, 3, 6, s); text(g, O.words.start, W / 2, H / 2, H * 0.62, W - 6 * s - 50, SRED); worn(g, W, H, R, 1, 82); },
     finish: (g, W, H, R, O) => { g.fillStyle = PAPER; g.fillRect(0, 0, W, H); const s = H / 6; chequer(g, 0, 0, 6, 6, s); chequer(g, W - 6 * s, 0, 6, 6, s); text(g, O.words.finish, W / 2, H / 2, H * 0.62, W - 12 * s - 40, INK); worn(g, W, H, R, 1, 82); },
-    cp: (g, W, H, R, O, k) => { const b = W * 0.385; g.fillStyle = PAPER; g.fillRect(0, 0, W, H); g.fillStyle = BLUE; g.fillRect(0, 0, b, H); g.fillStyle = '#e8b21c'; g.fillRect(b, 0, 12, H);
-      text(g, 'CP' + (k + 1), b / 2, H / 2, H * 0.62, b - 50, '#fff'); text(g, O.alts[k], b + 12 + (W - b - 12) / 2, H / 2, H * 0.56, W - b - 72, INK); worn(g, W, H, R, 1, 82); },
+    cp: (g, W, H, R, O, k) => { const t = (O.alts || [])[k], b = t ? W * 0.385 : W; g.fillStyle = PAPER; g.fillRect(0, 0, W, H); g.fillStyle = BLUE; g.fillRect(0, 0, b, H); g.fillStyle = '#e8b21c'; g.fillRect(b, 0, 12, H);
+      text(g, 'CP' + (k + 1), b / 2, H / 2, H * 0.62, b - 50, '#fff'); if (t) text(g, t, b + 12 + (W - b - 12) / 2, H / 2, H * 0.56, W - b - 72, INK); worn(g, W, H, R, 1, 82); },
+    // look b: whole-coloured cloths, small ones for the panels at the road's edge, the round control signs (a plain flag at the start, a chequered one at the finish)
+    startB: (g, W, H, R, O) => { g.fillStyle = SRED; g.fillRect(0, 0, W, H); g.fillStyle = PAPER; for (const y of [0, H - 17]) g.fillRect(0, y, W, 17); text(g, O.words.start, W / 2, H / 2, H * 0.6, W - 120, '#fff'); worn(g, W, H, R, 1, 82); },
+    finishB: (g, W, H, R, O) => { g.fillStyle = PAPER; g.fillRect(0, 0, W, H); const s = H / 10; for (const y of [0, H - 2 * s]) chequer(g, 0, y, Math.ceil(W / s), 2, s); text(g, O.words.finish, W / 2, H / 2, H * 0.48, W - 120, INK); worn(g, W, H, R, 1, 82); },
+    cpB: (g, W, H, R, O, k) => { const t = (O.alts || [])[k], b = t ? W * 0.37 : W; g.fillStyle = AMB; g.fillRect(0, 0, W, H); g.fillStyle = INK; for (const y of [0, H - 11]) g.fillRect(0, y, W, 11); if (t) g.fillRect(b - 5, 24, 10, H - 48);
+      text(g, 'CP' + (k + 1), b / 2, H / 2, H * 0.6, b - 60, INK); if (t) text(g, t, b + (W - b) / 2, H / 2, H * 0.55, W - b - 80, INK); worn(g, W, H, R, 1, 82); },
+    low: (g, W, H, R, O, k) => { g.fillStyle = k < -1 ? SRED : k < 0 ? PAPER : AMB; g.fillRect(0, 0, W, H); if (k === -1) chequer(g, 0, H / 2 - 28, Math.ceil(W / 14), 4, 14); else text(g, k < 0 ? O.words.start : 'CP' + (k + 1), W / 2, H / 2, 46, W - 40, k < 0 ? '#fff' : INK); worn(g, W, H, R, 1.2, 44); },
+    round: (g, W, H, R, O, k) => { g.fillStyle = '#c2151d'; g.fillRect(0, 0, W, H); const s = W / 80; g.strokeStyle = '#f0efea'; g.lineWidth = 3 * s; g.beginPath(); g.arc(W / 2, H / 2, 36 * s, 0, TAU); g.stroke(); g.fillStyle = INK; g.fillRect(22 * s, 17 * s, 4 * s, 47 * s); g.fillRect(26 * s, 19 * s, 33 * s, 25 * s); if (k) chequer(g, 27.5 * s, 20.5 * s, 5, 4, 6 * s * 0.92, '#f4f4f2', INK); worn(g, W, H, R, 0.5, 0); },
+    // look c: metal boards on stands, the band of cloth round the arch
+    startC: (g, W, H, R, O) => { board(g, W, H, SRED); const t = O.words.start, s = t.length > 8 ? t.split(' ') : [t]; if (s.length > 1) { const j = Math.ceil(s.length / 2); text(g, s.slice(0, j).join(' '), W / 2, H * 0.31, H * 0.3, W - 50, '#fff'); text(g, s.slice(j).join(' '), W / 2, H * 0.69, H * 0.3, W - 50, '#fff'); } else text(g, t, W / 2, H / 2, H * 0.46, W - 50, '#fff'); sheet(g, W, H, R, 1, 113.4); },
+    cpC: (g, W, H, R, O, k) => { const t = (O.alts || [])[k]; board(g, W, H, BLUE); text(g, 'CP' + (k + 1), W / 2, H * (t ? 0.345 : 0.5), 114, W - 50, '#fff'); if (t) { g.fillStyle = '#fff'; g.fillRect(28, H * 0.655 - 3, W - 56, 5); text(g, t, W / 2, H * 0.805, 48, W - 50, '#fff'); } sheet(g, W, H, R, 1, 113.4); },
+    arch: (g, W, H, R, O) => { g.fillStyle = '#c71820'; g.fillRect(0, 0, W, H); const s = H / 6; for (const x of [s * 0.5, W - 2.5 * s]) chequer(g, x, 0, 2, 6, s); text(g, O.words.finish, W / 2, 101, 112, W - 7 * s, '#fff'); worn(g, W, H, R, 0.7, 0); },
     name: (g, W, H, R, O) => { const [t, bg, fg, st] = O.name; g.fillStyle = bg; g.fillRect(0, 0, W, H); if (st) { g.fillStyle = st; g.fillRect(0, H * 0.88, W, H * 0.12); } text(g, t, W / 2, H * (st ? 0.45 : 0.5), H * 0.6, W - 120, fg); sheet(g, W, H, R, 1, 245); },
   };
   const atlas = (cells, O, lo) => {   // shelves of cells; whatever does not fit is made a little smaller
@@ -130,16 +143,16 @@
   };
 
   // ---------------------------------------------------------------- the material: one for the whole track
-  // aTb: 0 a plain part, 1 a board (never darker than uTbMin of its own colours: a printed cloth lets the light through, and it is lit at night),
+  // aTb: 0 a plain part, up to 1 a board (never darker than uTbMin of its own colours: a printed cloth lets the light through, and it is lit at night),
   // 2..6 a start lamp, 7 a floodlight's glass (uTbLamp: the light each gives)
   const material = (tex, U) => {
     const m = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, side: THREE.DoubleSide });
     m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aTb; uniform vec3 uTbLamp[6]; varying vec3 vTbEm; varying float vTbBd; varying float vTbUp;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vTbEm = aTb > 1.5 ? uTbLamp[int(aTb - 1.5)] : vec3(0.0); vTbBd = (aTb > 0.5 && aTb < 1.5) ? 1.0 : 0.0; vTbUp = normal.y;');
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vTbEm = aTb > 1.5 ? uTbLamp[int(aTb - 1.5)] : vec3(0.0); vTbBd = aTb < 1.5 ? aTb : 0.0; vTbUp = normal.y;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTbMin; uniform float uTbWet; uniform float uTbSnow; varying vec3 vTbEm; varying float vTbBd; varying float vTbUp;')
         .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb *= 1.0 - 0.16 * uTbWet; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.95, 0.98), uTbSnow * smoothstep(0.5, 0.85, vTbUp));')
-        .replace('#include <envmap_fragment>', '  outgoingLight = mix(outgoingLight, max(outgoingLight, diffuseColor.rgb * uTbMin), vTbBd) + vTbEm;\n#include <envmap_fragment>'); };
+        .replace('#include <envmap_fragment>', '  outgoingLight = max(outgoingLight, diffuseColor.rgb * uTbMin * vTbBd) + vTbEm;\n#include <envmap_fragment>'); };
     m.customProgramCacheKey = () => 'table'; return m;
   };
 
@@ -151,55 +164,162 @@
     g.box(a, hi, 0, sa, 0.06, sl, ALU2); E.low = Math.min(E.low === undefined ? 1e9 : E.low, lo); return hi + 0.06;
   };
   const lampsAt = (g, E, u, l, r, step, deep) => { for (let k = 0; k < 5; k++) { const a = (k - 2) * step; g.lamp(a, u, l, r, k, E.lo ? 8 : 14, deep); E.lamps.push([a, u, l - 0.1, k]); } };
-  const flood = (g, E, a, u, l) => { g.tube([a, u, l], [a, u + 0.22, l - 0.85], 0.03, ALU2, 3); g.box(a, u + 0.14, l - 0.95, 0.5, 0.16, 0.26, DARK2, { bot: true }); g.quad([a - 0.2, u + 0.13, l - 1.05], [a + 0.2, u + 0.13, l - 1.05], [a + 0.2, u + 0.13, l - 0.85], [a - 0.2, u + 0.13, l - 0.85], [0, -1, 0], GLASS, 7); E.fl.push([a, u + 0.1, l - 0.95]); };
+  const flood = (g, E, a, u, l) => { g.tube([a, u - 0.03, l], [a, u + 0.16, l - 0.5], 0.05, ALU2); g.box(a, u + 0.07, l - 0.58, 0.52, 0.18, 0.28, DARK2, { bot: true }); g.quad([a - 0.21, u + 0.06, l - 0.7], [a + 0.21, u + 0.06, l - 0.7], [a + 0.21, u + 0.06, l - 0.48], [a - 0.21, u + 0.06, l - 0.48], [0, -1, 0], GLASS, 7); E.fl.push([a, u + 0.04, l - 0.58]); };
   const ALL = [[0], [1], [2], [3]];
+  // a flat board by its corners as its reader sees them: lower left, lower right, upper right, upper left
+  const pane = (g, A, B, C, D, n, cell) => { const a = g.vert(A, n, WHITE, cell.u0, cell.v0, 1), b = g.vert(B, n, WHITE, cell.u1, cell.v0, 1), c = g.vert(C, n, WHITE, cell.u1, cell.v1, 1), d = g.vert(D, n, WHITE, cell.u0, cell.v1, 1); g.tri(a, b, c); g.tri(a, c, d); };
+  const chain = (g, at, n, r, c) => { let p = at(0); for (let k = 1; k <= n; k++) { const q = at(k / n); g.tube(p, q, r, c, 3); p = q; } };   // a rope along the curve at(0..1)
+  // a photocell on its tripod, or the mirror across the road from it
+  const tripod = (g, E, a, l, sd) => { const h = Math.max(1.0, E.gr(a, l) + 0.95); for (const f of [0.5, 2.6, 4.7]) { const x = a + Math.cos(f) * 0.38, z = l + Math.sin(f) * 0.38; g.tube([a, h, l], [x, E.gr(x, z) - 0.03, z], 0.022, ALU2, 3); }
+    g.box(a, h - 0.02, l, 0.24, 0.2, 0.17, sd < 0 ? DARK2 : ALU, { bot: true }); g.box(a - sd * 0.13, h + 0.02, l, 0.02, 0.12, 0.11, sd < 0 ? RED : WHITE); };
+  // a control sign: a round plate on a post with a cross foot, the atlas's round picture on the side towards the driver
+  const sign = (g, E, a, l, cell) => {
+    const b = E.gr(a, l), u = Math.max(b, 0) + 1.55, r = 0.4, n = E.lo ? 8 : 14, um = (cell.u0 + cell.u1) / 2, vm = (cell.v0 + cell.v1) / 2, c0 = g.vert([a, u, l], [0, 0, -1], WHITE, um, vm, 1), c1 = g.vert([a, u, l + 0.03], [0, 0, 1], ALU2), p = [], q = [];
+    for (let k = 0; k < n; k++) { const f = k / n * TAU, x = Math.cos(f), y = Math.sin(f); p.push(g.vert([a + x * r, u + y * r, l], [0, 0, -1], WHITE, mix(um, cell.u1, x), mix(vm, cell.v1, y), 1)); q.push(g.vert([a + x * r, u + y * r, l + 0.03], [0, 0, 1], ALU2)); }
+    for (let k = 0; k < n; k++) { const j = (k + 1) % n; g.tri(c0, p[k], p[j]); g.tri(c1, q[k], q[j]); }
+    g.tube([a, b - 0.05, l + 0.06], [a, u + 0.3, l + 0.06], 0.03, ALU2); for (const s of [-1, 1]) g.tube([a - 0.45, b + 0.05, l + 0.06 - 0.4 * s], [a + 0.45, b + 0.05, l + 0.06 + 0.4 * s], 0.03, ALU2); g.box(a, b, l + 0.06, 0.36, 0.2, 0.3, CONC2, { rot: 0.7 });
+  };
+  // a low cloth panel in a tube frame just behind the barrier, along the road from l0 to l1, facing it
+  const low = (g, E, sd, l0, l1, cell) => {
+    const a = sd * (Math.abs(sd < 0 ? E.aL : E.aR) - 0.55), h = 0.98, y0 = E.gr(a, l0) + 0.1, y1 = E.gr(a, l1) + 0.1, p = (l, y, d) => [a - sd * d, y, l], lf = sd > 0 ? [l1, y1] : [l0, y0], rt = sd > 0 ? [l0, y0] : [l1, y1];
+    pane(g, p(lf[0], lf[1], 0.03), p(rt[0], rt[1], 0.03), p(rt[0], rt[1] + h, 0.03), p(lf[0], lf[1] + h, 0.03), [-sd, 0, 0], cell);
+    if (E.lo) return; g.quad(p(l0, y0, -0.01), p(l1, y1, -0.01), p(l1, y1 + h, -0.01), p(l0, y0 + h, -0.01), [sd, 0, 0], CONC2);
+    g.tube(p(l0, y0 + h, 0), p(l1, y1 + h, 0), 0.028, ALU2); g.tube(p(l0, y0, 0), p(l1, y1, 0), 0.028, ALU2); for (const [l, y] of [[l0, y0], [l1, y1]]) { g.tube(p(l, y - 0.14, 0), p(l, y + h, 0), 0.028, ALU2); g.tube(p(l, y - 0.06, 0.24), p(l, y - 0.06, -0.42), 0.028, ALU2); g.tube(p(l, y + h * 0.7, 0), p(l, y - 0.06, -0.42), 0.022, ALU2); }
+  };
+  // a board on a weighted stand behind the barrier, turned a little towards the driver, the same on its back
+  const stand = (g, E, sd, l, w, h, cell) => {
+    const bar = Math.abs(sd < 0 ? E.aL : E.aR) - 0.95, rho = 0.16, cs = Math.cos(rho), sn = Math.sin(rho), ca = sd * (bar + 0.35 + w / 2 * cs), P = (x, y, o) => [ca + cs * x - sd * sn * o, y, l - sd * sn * x - cs * o], n = [-sd * sn, 0, -cs], xs = [-w * 0.36, w * 0.36], g2 = (x, o) => { const p = P(x, 0, o); return E.gr(p[0], p[2]); };
+    const gd = xs.map(x => [g2(x, -0.08), g2(x, -1.35)]), u = Math.max(1.15, g2(-w / 2, 0) + 0.45, g2(w / 2, 0) + 0.45), q = P(0, u, 0);
+    g.box(q[0], u, q[2], w, h, 0.06, ALU2, { rot: sd * rho, bot: true, top: ALU }); pane(g, P(-w / 2, u, 0.036), P(w / 2, u, 0.036), P(w / 2, u + h, 0.036), P(-w / 2, u + h, 0.036), n, cell); pane(g, P(w / 2, u, -0.036), P(-w / 2, u, -0.036), P(-w / 2, u + h, -0.036), P(w / 2, u + h, -0.036), [sd * sn, 0, cs], cell);
+    xs.forEach((x, j) => { const [b, c] = gd[j]; g.tube(P(x, b - 0.1, -0.08), P(x, u + h - 0.05, -0.08), 0.045, ALU); g.tube(P(x, u + h * 0.62, -0.1), P(x, c + 0.04, -1.35), 0.036, ALU2); g.tube(P(x, b + 0.05, 0.3), P(x, c + 0.05, -1.45), 0.04, ALU2);
+      const k = P(x, c, -1.2), m = P(x, b, 0.16); g.box(k[0], c - 0.12, k[2], 0.62, 0.5, 0.42, CONC2, { rot: sd * rho, low: CONC }); if (!E.lo) g.box(m[0], b - 0.12, m[2], 0.5, 0.3, 0.3, CONC2, { rot: sd * rho + 0.08, low: CONC }); });
+    if (!E.lo) g.tube(P(xs[0], Math.max(gd[0][0], gd[1][0]) + 0.45, -0.08), P(xs[1], Math.max(gd[0][0], gd[1][0]) + 0.45, -0.08), 0.03, ALU2);
+    E.low = Math.min(E.low === undefined ? 1e9 : E.low, gd[0][0], gd[1][0]); const e0 = P(-w / 2, 0, 0), e1 = P(w / 2, 0, 0); E.sh.push(['pane', e0, e1, u, u + h]); for (const x of xs) { const p = P(x, 0, -0.08); E.sh.push(['box', p[0], p[2], 0.1, u + 0.1]); }
+  };
+  // two lattice towers on weighted plates and the beam between them; c0: that far to each side of the middle a cloth hides the beam's front
+  const portal = (g, E, W, y0, c0, c, c2) => {
+    const h = W / 2, yT = y0 + W, lo = E.lo, X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1];
+    for (const a of [E.aL, E.aR]) { const sd = a < 0 ? -1 : 1, b = foot(g, E, a, 1.0, 1.7);
+      g.truss([a, b, 0], Y, yT - b, X, Z, W, W, 0.036, lo ? 1.9 : 0.86, lo ? [[2], [3]] : ALL, c, c2);
+      for (const z of [-1, 1]) { g.box(a, b, z * (h + 0.32), 0.62, 0.46, 0.5, CONC2, { rot: 0.04 * z * sd, low: CONC, top: [0.74, 0.73, 0.7] });   // concrete weights on the plate
+        if (!lo) { const e = 2.0, f = E.gr(a, z * e); g.tube([a + sd * 0.1, b + 2.15, z * h], [a + sd * 0.1, f + 0.05, z * e], 0.032, c2); g.box(a + sd * 0.1, f - 0.08, z * e, 0.34, 0.12, 0.34, WOOD); } }   // stays along the road, their feet on boards
+      if (!lo) for (let t = b + 2.4; t < yT - 1; t += 2.4) for (const x of [-1, 1]) for (const z of [-1, 1]) if (z < 0 || x === sd) g.tube([a + x * h, t - 0.09, z * h], [a + x * h, t + 0.09, z * h], 0.06, c2);   // the joints of its pieces
+      g.box(a, yT - 0.02, 0, W + 0.1, 0.05, W + 0.1, c2); }
+    const L = E.aR - E.aL - W, x0 = E.aL + h; g.truss([x0, y0 + h, 0], X, L, Y, Z, W, W, 0.036, lo ? 1.9 : 0.86, lo ? [[0]] : [[0], [2], c0 ? [3, -c0 - x0, c0 - x0] : [3]], c, c2);
+    if (!lo) for (let t = 2.6; t < L - 1; t += 2.6) for (const z of [-1, 1]) g.tube([x0 + t - 0.1, yT, z * h], [x0 + t + 0.1, yT, z * h], 0.062, c2);
+    E.sh.push(['box', E.aL, 0, 0.26, yT], ['box', E.aR, 0, 0.26, yT], ['beam', E.aL, E.aR, y0 + 0.06, W - 0.12, 0.26]);
+  };
+  // the start lamps in one dark panel, its lower edge at p, its face at zp
+  const panel = (g, E, p, zp, w = 5.5, H = 1.06) => { g.box(0, p, zp + 0.13, w, H, 0.26, DARK, { bot: true, top: DARK2 }); for (const [u, v] of [[p, p + 0.05], [p + H - 0.05, p + H]]) g.quad([-w / 2, u, zp - 0.004], [w / 2, u, zp - 0.004], [w / 2, v, zp - 0.004], [-w / 2, v, zp - 0.004], [0, 0, -1], ALU2); lampsAt(g, E, p + H / 2, zp - 0.02, 0.35, 1.04, 0.15); };
 
   const LOOK = {
     // ------------------------------------------------ a: an aluminium truss, the cloth hung on it
     a: (g, E) => {
-      const wide = E.aR - E.aL > 24, W = wide ? 0.56 : 0.44, h = W / 2, y0 = 6.1, yT = y0 + W, lo = E.lo, X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1];
-      for (const a of [E.aL, E.aR]) { const sd = a < 0 ? -1 : 1, b = foot(g, E, a, 1.0, 1.7);
-        g.truss([a, b, 0], Y, yT - b, X, Z, W, W, 0.036, lo ? 1.9 : 0.86, lo ? [[2], [3]] : ALL, ALU, ALU2);
-        for (const z of [-1, 1]) { g.box(a, b, z * (h + 0.32), 0.62, 0.46, 0.5, CONC2, { rot: 0.04 * z * sd, low: CONC, top: [0.74, 0.73, 0.7] });   // concrete weights on the plate
-          if (!lo) { const e = 2.0, f = E.gr(a, z * e); g.tube([a + sd * 0.1, b + 2.15, z * h], [a + sd * 0.1, f + 0.05, z * e], 0.032, ALU2); g.box(a + sd * 0.1, f - 0.08, z * e, 0.34, 0.12, 0.34, WOOD); } }   // stays along the road, their feet on boards
-        if (!lo) for (let t = b + 2.4; t < yT - 1; t += 2.4) for (const x of [-1, 1]) for (const z of [-1, 1]) if (z < 0 || x === sd) g.tube([a + x * h, t - 0.09, z * h], [a + x * h, t + 0.09, z * h], 0.06, ALU2);   // the joints of its pieces
-        g.box(a, yT - 0.02, 0, W + 0.1, 0.05, W + 0.1, ALU2); }
-      const L = E.aR - E.aL - W, c0 = 6.4, x0 = E.aL + h; g.truss([x0, y0 + h, 0], X, L, Y, Z, W, W, 0.036, lo ? 1.9 : 0.86, lo ? [[0]] : [[0], [2], [3, -c0 - x0, c0 - x0]], ALU, ALU2);
-      if (!lo) for (let t = 2.6; t < L - 1; t += 2.6) for (const z of [-1, 1]) g.tube([x0 + t - 0.1, yT, z * h], [x0 + t + 0.1, yT, z * h], 0.062, ALU2);
-      const u0 = 4.32, u1 = yT - 0.04, zf = h + 0.07;
+      const W = E.aR - E.aL > 24 ? 0.56 : 0.44, h = W / 2, y0 = 6.1, yT = y0 + W, lo = E.lo, c0 = 6.4, u0 = 4.32, u1 = yT - 0.04, zf = h + 0.07;
+      portal(g, E, W, y0, c0, ALU, ALU2);
       g.cloth(-c0, c0, u0, u1, -zf, -1, E.cell, lo ? 6 : 28, lo ? 1 : 3, 0.07, E.i); g.cloth(-c0, c0, u0, u1, zf, 1, E.cell, lo ? 1 : 10, 1, 0.05, E.i + 2);
       g.tube([-c0 - 0.1, u0 + 0.02, -zf], [c0 + 0.1, u0 + 0.02, -zf], 0.035, ALU2, 4);   // the pole in the lower hem, tied to the towers
       if (!lo) for (const sd of [-1, 1]) { const a = sd < 0 ? E.aL + h : E.aR - h; if (Math.abs(a) > c0 + 0.4) g.strip([sd * c0, u0 + 0.03, -zf], [a, u0 + 0.25, -h], 0.03, [0, 0.3, -0.95], ROPE); }
       if (!lo && E.k) for (const a of [-4.3, 0, 4.3]) flood(g, E, a, yT, -h);
-      if (E.k === 0) {   // the start lamps: a dark panel on the beam
-        const p = yT + 0.16, zp = -0.34; for (const a of [-2.3, 0, 2.3]) for (const z of [-h, h]) g.tube([a, yT - 0.02, z], [a, p + 0.7, z < 0 ? zp + 0.1 : zp + 0.16], 0.035, ALU2);
-        g.box(0, p, zp + 0.13, 5.5, 1.06, 0.26, DARK, { bot: true, top: DARK2 }); for (const [u, v] of [[p, p + 0.05], [p + 1.01, p + 1.06]]) g.quad([-2.75, u, zp - 0.004], [2.75, u, zp - 0.004], [2.75, v, zp - 0.004], [-2.75, v, zp - 0.004], [0, 0, -1], ALU2);
-        lampsAt(g, E, p + 0.53, zp - 0.02, 0.35, 1.04, 0.15);
-      }
-      E.sh.push(['box', E.aL, 0, 0.26, yT - 0.0], ['box', E.aR, 0, 0.26, yT], ['beam', E.aL, E.aR, y0 + 0.06, W - 0.12, 0.26], ['cloth', -c0, c0, u0, u1]);
+      if (!lo) for (const sd of [-1, 1]) tripod(g, E, sd < 0 ? E.aL + 0.5 : E.aR - 0.5, -1.35, sd);
+      if (E.k === 0) { const p = yT + 0.16, zp = -0.34; for (const a of [-2.3, 0, 2.3]) for (const z of [-h, h]) g.tube([a, yT - 0.02, z], [a, p + 0.7, z < 0 ? zp + 0.1 : zp + 0.16], 0.035, ALU2); panel(g, E, p, zp); }   // the start lamps: a dark panel on the beam
+      E.sh.push(['cloth', -c0, c0, u0, u1]);
+    },
+    // ------------------------------------------------ b: two round poles held by guy ropes, the cloth between them on ropes
+    b: (g, E) => {
+      const lo = E.lo, L = E.aR - E.aL, S = clamp(0.03 * L, 0.45, 0.85), c0 = 6.4, H = 2.2, hc = 4.38 + H + S, hr = hc + 1.5, hp = (E.k ? hc : hr) + 0.16, dip = (a) => { const t = (a - E.aL) / L; return S * 4 * t * (1 - t); };
+      for (const a of [E.aL, E.aR]) { const sd = a < 0 ? -1 : 1, b = foot(g, E, a, 0.66, 0.66);
+        g.tube([a, b, 0], [a, hp, 0], 0.1, ALU, lo ? 5 : 8, 0.08); g.box(a, hp - 0.01, 0, 0.2, 0.05, 0.2, ALU2); if (!lo) g.tube([a, b, 0], [a, b + 0.55, 0], 0.15, STEEL2, 8);   // the pole in its socket
+        for (const z of [-1, 1]) { g.box(a + sd * 0.04, b, z * 0.42, 0.52, 0.36, 0.34, CONC2, { rot: 0.1 * z * sd, low: CONC });
+          let x = a + sd * 2.3, w = z * 1.8, y = E.gr(x, w); if (y > b + 2.2 || y < b - 2.6) { x = a + sd * 0.25; w = z * 3.4; y = E.gr(x, w); }   // a stay's peg: outwards, along the road where the ground falls away or rises there
+          const d = [x - a, y - hp + 0.15, w]; g.tube([a, hp - 0.15, 0], [x, y, w], 0.02, ROPE, 3); if (lo) continue;
+          g.box(x, y - 0.12, w, 0.08, 0.34, 0.08, STEEL2); for (const [s0, s1, c] of [[0.8, 0.86, RED], [0.86, 0.92, WHITE]]) g.tube([a + d[0] * s0, hp - 0.15 + d[1] * s0, d[2] * s0], [a + d[0] * s1, hp - 0.15 + d[1] * s1, d[2] * s1], 0.04, c, 3); } }
+      const up = (h0) => (t) => { const a = mix(E.aL, E.aR, t); return [a, h0 - dip(a), 0]; }, u1 = hc - 0.05, u0 = u1 - H, sag = (s) => dip(mix(-c0, c0, s));
+      chain(g, up(hc), lo ? 4 : 12, 0.022, ROPE);
+      g.cloth(-c0, c0, u0, u1, 0, -1, E.cell, lo ? 6 : 28, lo ? 1 : 3, 0.12, E.i, sag); g.cloth(-c0, c0, u0, u1, 0.03, 1, E.cell, lo ? 6 : 14, 1, 0.12, E.i, sag);
+      for (const sd of [-1, 1]) { const a = sd < 0 ? E.aL : E.aR, y = u0 - dip(sd * c0); if (Math.abs(a) > c0 + 0.3) { g.tube([sd * c0, y + 0.03, 0], [a, y + 0.3, 0], 0.02, ROPE, 3); if (!lo) g.tube([sd * c0, y + H - 0.04, 0], [sd * c0, y + 0.03, 0], 0.03, ALU2, 4); } }
+      if (E.k === 0) { const p = hr - dip(0) - 0.14 - 0.94; chain(g, up(hr), lo ? 4 : 12, 0.022, ROPE); panel(g, E, p, -0.13, 5.4, 0.94);   // the lamps hang between two ropes
+        for (const a of [-2.5, -0.9, 0.9, 2.5]) { g.tube([a, p + 0.9, 0], [a, hr - dip(a), 0], 0.022, STEEL2, 3); if (Math.abs(a) > 2) g.tube([a, p + 0.05, 0], [a, hc - dip(a), 0], 0.022, STEEL2, 3); } E.sh.push(['cloth', -2.7, 2.7, p, p + 0.94]); }
+      const c = E.at['l' + E.k]; for (const sd of [-1, 1]) { for (const [l0, l1] of [[-3.1, -0.8], [0.8, 3.1]]) low(g, E, sd, l0, l1, c); const a = sd < 0 ? E.aL + 0.5 : E.aR - 0.5; if (!lo) tripod(g, E, a, 0, sd); if (E.k < 2) sign(g, E, a, -4.1, E.at['r' + E.k]); }
+      const m = dip(3); E.sh.push(['box', E.aL, 0, 0.17, hp], ['box', E.aR, 0, 0.17, hp], ['cloth', -c0, c0, u0 - m, u1 - m]);
+    },
+    // ------------------------------------------------ c: nothing overhead at a checkpoint (two boards beside the road), the start a bare truss with the lamps, the finish an inflatable arch
+    c: (g, E) => {
+      const lo = E.lo; if (!lo) for (const sd of [-1, 1]) tripod(g, E, sd < 0 ? E.aL + 0.5 : E.aR - 0.5, E.k === 1 ? -1.6 : E.k ? 0 : -1.35, sd);
+      if (E.k > 1) { for (const sd of [-1, 1]) stand(g, E, sd, 0.6, 3.4, 2.5, E.cell); return; }
+      if (E.k === 0) { const W = 0.56; portal(g, E, W, 5.7, 0, STEEL, STEEL2); panel(g, E, 5.42, -W / 2 - 0.34, 5.6, 1.12); if (!lo) for (const a of [-2.4, -0.8, 0.8, 2.4]) for (const u of [5.73, 6.23]) g.tube([a, u, -W / 2 - 0.1], [a, u, -W / 2 + 0.05], 0.04, STEEL2);
+        for (const sd of [-1, 1]) stand(g, E, sd, -4.3, 3.4, 1.7, E.cell); E.sh.push(['cloth', -2.8, 2.8, 5.42, 6.54]); return; }
+      // the arch: a tube blown up from below, sewn of short pieces (a seam draws it in), its feet weighted and tied down
+      const { r, out, ch, u } = ARCH, aL = E.aL - out, aR = E.aR + out, q = E.cell, low1 = (a) => Math.min(E.gr(a, 0), E.gr(a, -0.8), E.gr(a, 0.8), E.gr(a - 0.8, 0), E.gr(a + 0.8, 0)) - 0.15, bL = low1(aL), bR = low1(aR), K = Math.SQRT1_2, SK = 1.0824, REDL = [0.78, 0.09, 0.11];
+      const ring = [], put = (a, y, wa, wu, s, t, seam) => ring.push([a, y, wa, wu, s, t, seam]), leg = (a, b, sd, dn) => { const n = lo ? 1 : 4, y1 = u - ch; for (let j = 0; j <= 2 * n; j++) { if (lo && j === 1) continue; const f = dn ? 1 - j / (2 * n) : j / (2 * n); put(a, mix(b, y1, f), sd, 0, 1, undefined, !(j % 2)); } };
+      leg(aL, bL, -1); ring[ring.length - 1].splice(2, 3, -Math.cos(Math.PI / 8), Math.sin(Math.PI / 8), SK); put(aL + ch, u, -Math.sin(Math.PI / 8), Math.cos(Math.PI / 8), SK, 0, true);
+      const n = lo ? 1 : Math.round((aR - aL - 2 * ch) / 1.3); for (let j = 1; j < 2 * n; j++) { if (lo) continue; put(mix(aL + ch, aR - ch, j / (2 * n)), u, 0, 1, 1, j / (2 * n), !(j % 2)); }
+      put(aR - ch, u, Math.sin(Math.PI / 8), Math.cos(Math.PI / 8), SK, 1, true); const k0 = ring.length; leg(aR, bR, 1, true); ring[k0].splice(2, 3, Math.cos(Math.PI / 8), Math.sin(Math.PI / 8), SK);
+      const D = Math.PI / 180, FR = lo ? [-35, 27, 90] : [-35, -10, 15, 40, 65, 90], BK = FR.map(f => 180 - f).reverse(), LW = lo ? [215, 270, 325] : [215, 242, 270, 298, 325], tex = (ph, back) => mix(q.v0, q.v1, back ? (215 - ph) / 125 : (ph + 35) / 125);
+      const at = (R, ph) => { const s = Math.sin(ph * D), c = -Math.cos(ph * D), rr = r * (R[6] && !lo ? 0.955 : 1); return [[R[0] + R[2] * s * rr * R[4], R[1] + R[3] * s * rr * R[4], c * rr], [R[2] * s, R[3] * s, c]]; };
+      for (let j = 0; j + 1 < ring.length; j++) { const A = ring[j], B = ring[j + 1], beam = A[5] !== undefined && B[5] !== undefined;
+        for (const [P, side] of [[FR, 0], [BK, 1], [LW, 2]]) for (let k = 0; k + 1 < P.length; k++) { const id = []; for (const [R, ph] of [[A, P[k]], [B, P[k]], [B, P[k + 1]], [A, P[k + 1]]]) { const [p, m] = at(R, ph), sh = (R[6] && !lo ? 0.8 : 1) * (side === 2 ? 0.7 : 1), w = beam && side < 2; id.push(g.vert(p, m, w ? [sh, sh, sh] : [REDL[0] * sh, REDL[1] * sh, REDL[2] * sh], w ? mix(q.u0, q.u1, side ? 1 - R[5] : R[5]) : undefined, w ? tex(ph, side) : undefined, 0.7)); } g.tri(id[0], id[1], id[2]); g.tri(id[0], id[2], id[3]); } }
+      for (const [a, b, sd] of [[aL, bL, -1], [aR, bR, 1]]) for (const z of [-1, 1]) { g.box(a, E.gr(a, z * 1.12) - 0.1, z * 1.12, 0.9, 0.46, 0.4, DARK2, { rot: 0.07 * z, top: [0.24, 0.24, 0.26] }); if (lo) continue;   // bags of ballast on the skirt, a rope to a peg
+        const y = E.gr(a, z * 3.3); g.tube([a, 3.7, z * r * 0.97], [a, y, z * 3.3], 0.022, ROPE, 3); g.box(a, y - 0.12, z * 3.3, 0.08, 0.32, 0.08, STEEL2); g.box(a, 3.62, z * r * 0.98, 0.3, 0.2, 0.04, DARK2); }
+      if (!lo) { const x = aR + 0.3, z = 1.95, y = E.gr(x, z); g.box(x, y, z, 0.62, 0.55, 0.5, [0.8, 0.62, 0.12], { top: DARK2 }); g.tube([x, y + 0.28, z - 0.2], [x - 0.15, y + 0.3, r * 0.9], 0.13, DARK2, 6); }   // the blower
+      E.low = Math.min(bL, bR); E.sh.push(['box', aL, 0, 1.7, u], ['box', aR, 0, 1.7, u], ['beam', aL + 0.6, aR - 0.6, u - 0.85, 1.7, 1.7]);
     },
   };
+  LOOK.a.cells = (f) => [{ key: f.k, W: 1280, H: 220, q: 0.8, k: f.k - 2, paint: PAINT[f.k === 0 ? 'start' : f.k === 1 ? 'finish' : 'cp'] }];
+  LOOK.b.cells = (f) => [{ key: f.k, W: 1280, H: 220, q: 0.8, k: f.k - 2, paint: PAINT[f.k === 0 ? 'startB' : f.k === 1 ? 'finishB' : 'cpB'] }, { key: 'l' + f.k, W: 230, H: 98, q: 0.9, k: f.k - 2, paint: PAINT.low }].concat(f.k < 2 ? [{ key: 'r' + f.k, W: 80, H: 80, q: 1.5, k: f.k, paint: PAINT.round }] : []);
+  LOOK.c.cells = (f, L) => [f.k === 0 ? { key: 0, W: 340, H: 170, q: 1.4, paint: PAINT.startC } : f.k === 1 ? { key: 1, W: Math.round((L + 2 * ARCH.out - 2 * ARCH.ch) * 100), H: 207, q: 0.85, paint: PAINT.arch } : { key: f.k, W: 340, H: 250, q: 1.4, k: f.k - 2, paint: PAINT.cpC }];
+
   // on a permanent circuit the same three letters mean its own three kinds
+  const X3 = [1, 0, 0], Y3 = [0, 1, 0], Z3 = [0, 0, 1];
+  const tower = (g, E, a, w, d, y1) => {   // one leg: a steel lattice on a concrete footing, or on the pit wall
+    const on = E.wall === (a < 0 ? -1 : 1), lo = E.lo, b = on ? -0.3 : Math.min(E.gr(a, 0), E.gr(a, -0.6), E.gr(a, 0.6)), f = on ? b : b + 0.34;
+    if (!on) { g.box(a, b - 0.25, 0, w + 0.7, 0.55, d + 0.74, CONC, { top: CONC2 }); g.box(a, b + 0.3, 0, w + 0.25, 0.05, d + 0.34, STEEL2); }
+    g.truss([a, f, 0], Y3, y1 - f, X3, Z3, on ? 0.44 : w, d, 0.06, lo ? 2 : 1.05, lo ? [[2], [3]] : ALL, STEEL, STEEL2, 0.075);
+  };
+  const plate = (g, a0, a1, u0, u1, zf, cell) => { g.cloth(a0, a1, u0, u1, zf, -1, cell, 1, 1, 0); g.box((a0 + a1) / 2, u0 - 0.02, zf + 0.05, a1 - a0 + 0.08, u1 - u0 + 0.04, 0.08, STEEL2, { top: STEEL, bot: true }); };   // the name on a metal board
   const RING = {
     // ------------------------------------------------ a: a steel lattice gantry over the whole track, the name on it, the lamps under its middle
     a: (g, E) => {
-      const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1], y0 = 6.4, H = 1.34, D = 1.1, yT = y0 + H, lo = E.lo;
-      for (const a of [E.aL, E.aR]) { const on = E.wall === (a < 0 ? -1 : 1), w = on ? 0.44 : 0.8, b = on ? -0.3 : Math.min(E.gr(a, 0), E.gr(a, -0.6), E.gr(a, 0.6));
-        if (!on) { g.box(a, b - 0.25, 0, 1.5, 0.55, 1.7, CONC, { top: CONC2 }); g.box(a, b + 0.3, 0, 1.05, 0.05, 1.3, STEEL2); }
-        const f = on ? b : b + 0.34; g.truss([a, f, 0], Y, yT - f, X, Z, w, 0.96, 0.06, lo ? 2 : 1.05, lo ? [[2], [3]] : ALL, STEEL, STEEL2, 0.075); }
+      const y0 = 6.4, H = 1.34, D = 1.1, yT = y0 + H, lo = E.lo; for (const a of [E.aL, E.aR]) tower(g, E, a, 0.8, 0.96, yT);
       const x0 = E.aL, L = E.aR - E.aL, wd = E.wd, mid = E.mid, c0 = wd / 2 - 1;
-      g.truss([x0, y0 + H / 2, 0], X, L, Y, Z, H, D, 0.065, lo ? 2.4 : 1.2, lo ? [[0]] : [[0], [2], [3, mid - c0 - x0, mid + c0 - x0]], STEEL, STEEL2, 0.075);
-      const zf = D / 2 + 0.08, b0 = y0 + 0.06, b1 = b0 + 1.22;
-      g.cloth(mid - c0, mid + c0, b0, b1, -zf, -1, E.cell, 1, 1, 0); g.box(mid, b0 - 0.02, -zf + 0.05, 2 * c0 + 0.08, 1.26, 0.08, STEEL2, { top: STEEL });
-      const p0 = y0 - 1.2, zp = -zf - 0.1; for (const a of [-2.2, 0, 2.2]) g.tube([a, y0 + 0.3, zp + 0.16], [a, p0 + 0.9, zp + 0.16], 0.045, STEEL2);   // the panel hangs under the board
+      g.truss([x0, y0 + H / 2, 0], X3, L, Y3, Z3, H, D, 0.065, lo ? 2.4 : 1.2, lo ? [[0]] : [[0], [2], [3, mid - c0 - x0, mid + c0 - x0]], STEEL, STEEL2, 0.075);
+      const zf = D / 2 + 0.08, b0 = y0 + 0.06, p0 = y0 - 1.2, zp = -zf - 0.1; plate(g, mid - c0, mid + c0, b0, b0 + 1.22, -zf, E.cell);
+      for (const a of [-2.2, 0, 2.2]) g.tube([a, y0 + 0.3, zp + 0.16], [a, p0 + 0.9, zp + 0.16], 0.045, STEEL2);   // the panel hangs under the board
       g.box(0, p0, zp + 0.12, 5.2, 1.12, 0.22, DARK, { bot: true, top: DARK2 }); lampsAt(g, E, p0 + 0.56, zp, 0.36, 1.0, 0.15);
       E.sh.push(['box', E.aL, 0, 0.4, yT], ['box', E.aR, 0, 0.4, yT], ['beam', E.aL, E.aR, y0 + 0.1, 1.1, 0.7]);
     },
+    // ------------------------------------------------ b: an arm from one side, the lamps in pairs in five upright cases
+    b: (g, E) => {
+      const lo = E.lo, sd = armSide(E), am = sd < 0 ? E.aL : E.aR, tip = E.mid - sd * 3.3, y0 = 6.6, H = 0.84, D = 0.56, x0 = Math.min(am, tip), L = Math.abs(am - tip), b = Math.min(E.gr(am, 0), E.gr(am, -0.8), E.gr(am, 0.8)), q0 = Math.min(tip, am - sd * 1.1), q1 = Math.max(tip, am - sd * 1.1);
+      g.box(am, b - 0.3, 0, 1.9, 0.72, 1.9, CONC, { top: CONC2 }); g.box(am, b + 0.42, 0, 1.12, 0.06, 1.12, STEEL2); g.tube([am, b + 0.46, 0], [am, y0 + H + 0.12, 0], 0.34, STEEL, lo ? 6 : 12, 0.29); g.tube([am, y0 + H + 0.12, 0], [am, y0 + H + 0.17, 0], 0.29, STEEL2, lo ? 6 : 12, 0.01);
+      if (!lo) for (const x of [-0.45, 0.45]) for (const z of [-0.45, 0.45]) g.tube([am + x, b + 0.46, z], [am + x, b + 0.6, z], 0.05, STEEL2);   // the bolts of the foot plate
+      g.truss([x0, y0 + H / 2, 0], X3, L, Y3, Z3, H, D, 0.06, lo ? 2.2 : 1.1, lo ? [[0]] : [[0], [2], [3, q0 - x0 - 0.2, q1 - x0 + 0.2]], STEEL, STEEL2, 0.07); g.box(tip, y0 - 0.03, 0, 0.06, H + 0.06, D + 0.06, STEEL2, { bot: true });
+      g.tube([am - sd * 0.2, y0 - 1.75, 0], [am - sd * 2.1, y0 + 0.02, 0], 0.1, STEEL2, lo ? 4 : 8); for (const u of [y0 + 0.02, y0 + H - 0.14]) g.box(am, u, 0, 0.86, 0.12, 0.86, STEEL2, { bot: true });   // the prop under the arm, the collars on the mast
+      plate(g, q0, q1, y0 - 0.06, y0 + 0.94, -D / 2 - 0.09, E.cell);
+      for (let k = 0; k < 5; k++) { const a = E.mid + (k - 2) * 1.02, p = y0 - 1.42; g.box(a, p, -0.12, 0.7, 1.28, 0.32, DARK, { bot: true, top: DARK2 }); g.tube([a, p + 1.2, -0.02], [a, y0 + 0.02, -0.02], 0.05, STEEL2);
+        for (const u of [p + 0.33, p + 0.95]) { g.lamp(a, u, -0.29, 0.26, k, lo ? 8 : 14, 0.13); E.lamps.push([a, u, -0.4, k]); } }
+      E.low = b; E.sh.push(['box', am, 0, 0.6, y0 + H], ['beam', x0, x0 + L, y0, 0.9, 0.5], ['cloth', E.mid - 2.4, E.mid + 2.4, y0 - 1.4, y0 - 0.1]);
+    },
+    // ------------------------------------------------ c: one thick round tube on two towers, a rounded black case hanging from it for each lamp, the name standing on it
+    c: (g, E) => {
+      const lo = E.lo, y0 = 6.95, r = 0.27, n = lo ? 8 : 14, c0 = Math.min(E.wd / 2 - 1, 6.5), A = E.aL - 0.5, B = E.aR + 0.5, mid = E.mid, b0 = y0 + r + 0.2;
+      for (const a of [E.aL, E.aR]) { tower(g, E, a, 0.66, 0.66, y0 - r - 0.05); g.box(a, y0 - r - 0.06, 0, 0.92, 0.07, 0.92, STEEL2, { bot: true }); if (!lo) for (const x of [-0.28, 0.28]) g.box(a + x, y0 - r, 0, 0.05, 0.3, 0.66, STEEL2); }   // the saddles it lies in
+      g.tube([A, y0, 0], [B, y0, 0], r, STEEL, n); g.tube([A, y0, 0], [A - 0.02, y0, 0], r, STEEL2, n, 0.01); g.tube([B, y0, 0], [B + 0.02, y0, 0], r, STEEL2, n, 0.01);
+      if (!lo) for (const f of [0.26, 0.74]) { const a = mix(A, B, f); for (const d of [-0.05, 0.05]) { g.tube([a + d - 0.025, y0, 0], [a + d + 0.025, y0, 0], r + 0.08, STEEL2, n); g.tube([a + d + 0.025 * Math.sign(d), y0, 0], [a + d + 0.03 * Math.sign(d), y0, 0], r + 0.08, STEEL2, n, r); } }   // the bolted flanges between its pieces
+      for (let k = 0; k < 5; k++) { const a = mid + (k - 2) * 1.06, p = y0 - r - 0.12 - 0.92; g.box(a, p + 0.1, -0.1, 0.8, 0.72, 0.36, DARK, { top: DARK }); g.box(a, p, -0.1, 0.62, 0.92, 0.36, DARK, { bot: true, top: DARK2 });
+        g.lamp(a, p + 0.46, -0.29, 0.33, k, lo ? 8 : 16, 0.17); E.lamps.push([a, p + 0.46, -0.45, k]); if (!lo) { g.tube([a - 0.06, y0, 0], [a + 0.06, y0, 0], r + 0.025, DARK2, n); } g.box(a, p + 0.9, -0.02, 0.16, 0.18, 0.16, DARK2); }
+      plate(g, mid - c0, mid + c0, b0, b0 + 1.1, -0.1, E.cell); for (let a = -c0 + 0.7; a < c0; a += (2 * c0 - 1.4) / 4 - 1e-6) { g.box(mid + a, y0 + r - 0.05, 0.04, 0.09, 1.25, 0.09, STEEL2); if (!lo) g.tube([mid + a, b0 + 0.75, 0.08], [mid + a, y0 + r * 0.6, 0.3], 0.03, STEEL2); }
+      E.sh.push(['box', E.aL, 0, 0.36, y0 - r], ['box', E.aR, 0, 0.36, y0 - r], ['beam', A, B, y0 - r, 2 * r, 2 * r], ['cloth', mid - c0, mid + c0, b0, b0 + 1.1], ['cloth', mid - 2.5, mid + 2.5, y0 - r - 1, y0 - r - 0.15]);
+    },
   };
+  const armSide = (E) => E.wall ? -E.wall : 1;
+  RING.a.cells = (f) => { const W = (f.wd - 2) * 100; return [{ key: f.k, W, H: 122, q: 2048 / W, paint: PAINT.name }]; };
+  RING.b.cells = (f) => { const sd = armSide(f), W = Math.round((Math.abs((sd < 0 ? f.aL : f.aR) - ((f.mid || 0) - sd * 3.3)) - 1.1) * 100); return [{ key: f.k, W, H: 100, q: Math.min(1.5, 2048 / W), paint: PAINT.name }]; };
+  RING.c.cells = (f) => { const W = 200 * Math.min(f.wd / 2 - 1, 6.5); return [{ key: f.k, W, H: 110, q: Math.min(1.5, 2048 / W), paint: PAINT.name }]; };
 
   const shade = (E) => {   // the coarse copy for the shadow alone: posts, the beam, the cloth
     const g = kit(E.F, 0, 0), b = E.low === undefined ? -0.4 : E.low;
-    for (const s of E.sh) if (s[0] === 'box') g.box(s[1], b, s[2], s[3], s[4] - b, s[3], DARK, { bot: true }); else if (s[0] === 'beam') g.box((s[1] + s[2]) / 2, s[3], 0, s[2] - s[1], s[4], s[5], DARK, { bot: true }); else g.quad([s[1], s[3], s[5] || 0], [s[2], s[3], s[5] || 0], [s[2], s[4], s[5] || 0], [s[1], s[4], s[5] || 0], [0, 0, 1], DARK);
+    for (const s of E.sh) if (s[0] === 'box') g.box(s[1], b, s[2], s[3], s[4] - b, s[3], DARK, { bot: true }); else if (s[0] === 'pane') g.quad([s[1][0], s[3], s[1][2]], [s[2][0], s[3], s[2][2]], [s[2][0], s[4], s[2][2]], [s[1][0], s[4], s[1][2]], [0, 0, 1], DARK); else if (s[0] === 'beam') g.box((s[1] + s[2]) / 2, s[3], 0, s[2] - s[1], s[4], s[5], DARK, { bot: true }); else g.quad([s[1], s[3], s[5] || 0], [s[2], s[3], s[5] || 0], [s[2], s[4], s[5] || 0], [s[1], s[4], s[5] || 0], [0, 0, 1], DARK);
     return g.geo();
   };
 
@@ -212,7 +332,7 @@
   const finish = (o, T) => {
     const tb = o.table; if (!tb || !tb.fr.length) return;
     const { O, m, kind } = tb, lo = O.tier === 0, ring = kind === 'steza', look = (ring ? RING : LOOK)[m] || (ring ? RING : LOOK).a;
-    const cells = tb.fr.map(f => ring ? { key: f.k, W: (f.wd - 2) * 100, H: 122, q: 2048 / ((f.wd - 2) * 100), paint: PAINT.name } : { key: f.k, W: 1280, H: 220, q: 0.8, k: f.k - 2, paint: f.k === 0 ? PAINT.start : f.k === 1 ? PAINT.finish : PAINT.cp });
+    const cells = []; for (const f of tb.fr) cells.push(...look.cells(f, (f.aR === undefined ? T.br[f.i] + 0.95 : f.aR) - (f.aL === undefined ? -(T.bl[f.i] + 0.95) : f.aL))); cells.sort((p, q) => q.H * q.q - p.H * p.q);
     const A = atlas(cells, O, lo); o.ownTex.push(A.t);
     const lampC = [0, 1, 2, 3, 4].map(() => new THREE.Color(0x2a0606)), U = { uTbLamp: { value: [...lampC, new THREE.Color(0, 0, 0)] }, uTbMin: { value: 0.8 }, uTbWet: { value: 0 }, uTbSnow: { value: 0 } }, mat = material(A.t, U), sm = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
     const LP = [], FP = [], info = { mode: m, kind, frames: 0, tris: 0, shadow: 0 };
