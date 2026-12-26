@@ -101,13 +101,26 @@
       clump(b, x, y, z, r, sy, vary(col, R, 0.2), R, { len: 0.85, w: 0.5, sag: 0.22, up: 0.2 });
     return b.geometry();
   }
-  function reedGeo() {   // a stool of elephant grass (Pennisetum purpureum, planted along the terrace banks): long blades arching out from one foot (unit height)
-    const b = new API.AB(), R = rng(5431), n = 20, root = b.v(0, -0.04, 0, 0, 1, 0, [0.17, 0.24, 0.08]);
+  function reedGeo() {   // a stool of elephant grass (Pennisetum purpureum, planted along the terrace banks): stiff shoots in the middle, long blades bending over round them (unit height)
+    const b = new API.AB(), R = rng(5431), n = 24;
     for (let k = 0; k < n; k++) {
-      const a = (k + R() * 0.8) / n * TAU * 3, q = k / n, out = 0.2 + q * 0.42 + R() * 0.08, h = 1.04 - q * 0.42 + (R() - 0.5) * 0.12, w = 0.034 + R() * 0.014, c = Math.cos(a), s = Math.sin(a), dry = R() < 0.18 ? 1 : 0;
-      const m = [0.3 + dry * 0.22, 0.42 + dry * 0.05, 0.14 + dry * 0.08], tp = [0.5 + dry * 0.14, 0.58, 0.24 + dry * 0.1], nx = c * 0.35, nz = s * 0.35, ny = 0.94, mr = out * 0.46, inn = [c * (mr + 0.4), 0, s * (mr + 0.4)];
-      const l = b.v(c * mr - s * w, h * 0.72, s * mr + c * w, nx, ny, nz, m), r = b.v(c * mr + s * w, h * 0.72, s * mr - c * w, nx, ny, nz, [m[0] * 0.88, m[1] * 0.88, m[2] * 0.88]), t = b.v(c * out, h * (1 - q * 0.18), s * out, nx, ny, nz, tp);
-      b.t(root, l, r, inn); b.t(l, t, r, inn); b.t(root, l, r, [0, h, 0]);   // (its upper face; below, where it stands steep, the outer one too)
+      const a = k * 2.4 + R() * 0.8, q = (k + 0.5) / n, out = 0.13 + q * 0.5 + R() * 0.12, h = 1 - q * 0.3 + (R() - 0.5) * 0.2, w = 0.028 + R() * 0.014, c = Math.cos(a), s = Math.sin(a), dry = q > 0.5 && R() < 0.3 ? 1 : 0, f = R() * 0.12, p = R() * TAU;
+      const m = [0.19 + dry * 0.25, 0.31 + dry * 0.08, 0.095 + dry * 0.1], tp = [0.33 + dry * 0.22, 0.46 + dry * 0.02, 0.17 + dry * 0.12], nx = c * 0.4, nz = s * 0.4, ny = 0.9, mr = out * 0.52, inn = [c * (mr + 0.4), 0, s * (mr + 0.4)], fx = Math.cos(p) * f, fz = Math.sin(p) * f;
+      const o = b.v(fx, -0.04, fz, nx, ny, nz, [0.12, 0.17, 0.06]), l = b.v(fx + c * mr - s * w, h, fz + s * mr + c * w, nx, ny, nz, m), r = b.v(fx + c * mr + s * w, h, fz + s * mr - c * w, nx, ny, nz, [m[0] * 0.82, m[1] * 0.82, m[2] * 0.82]), t = b.v(fx + c * out, h * (1.08 - q * 0.62), fz + s * out, nx, ny, nz, tp);
+      b.t(o, l, r, inn); b.t(l, t, r, [c * mr * 0.4, -4, s * mr * 0.4]); b.t(o, l, r, [0, h, 0]);   // (its upper face; below, where it stands steep, the outer one too)
+    }
+    return b.geometry();
+  }
+  function grmGeo() {   // a roadside bush (unit height): a dark heart and single leaves over it, lighter to the top, a few young ones yellowish
+    const b = new API.AB(), R = rng(5443);
+    for (const [cx, cy, cz, r, sy, n] of [[0, 0.5, 0, 0.4, 1.1, 30], [0.36, 0.33, 0.1, 0.29, 0.95, 17], [-0.27, 0.3, -0.24, 0.3, 0.9, 17]]) {
+      const inn = [cx, cy, cz], d = [0.06, 0.105, 0.035], q = [[1, 0, 0], [0, 0, 1], [-1, 0, 0], [0, 0, -1]].map(([x, y, z]) => b.v(cx + x * r * 0.8, cy - r * 0.1, cz + z * r * 0.8, x, 0.3, z, d)), up = b.v(cx, cy + r * sy * 0.82, cz, 0, 1, 0, [0.09, 0.15, 0.05]), dn = b.v(cx, cy - r * sy * 0.9, cz, 0, -1, 0, d);
+      for (let k = 0; k < 4; k++) { b.t(q[k], q[(k + 1) % 4], up, inn); b.t(q[k], q[(k + 1) % 4], dn, inn); }
+      for (let k = 0; k < n; k++) { const v = 0.98 - (k + 0.5) / n * 1.35, e = Math.sqrt(Math.max(0, 1 - v * v)), a = k * 2.4 + R() * 0.5, x = Math.cos(a) * e, z = Math.sin(a) * e, px = cx + x * r * 0.9, py = cy + v * r * sy * 0.92, pz = cz + z * r * 0.9;
+        const g = (0.72 + 0.42 * Math.max(0, v)) * (0.8 + R() * 0.45), y = R() < 0.14 ? 1 : 0, c0 = [(0.12 + y * 0.06) * g, 0.2 * g, 0.065 * g], c1 = [(0.27 + y * 0.16) * g, (0.42 + y * 0.04) * g, 0.14 * g];
+        const t = a + (R() - 0.5) * 1.6, L = 0.2 + R() * 0.12, w = 0.055 + R() * 0.03, c = Math.cos(t), s = Math.sin(t), dy = 0.05 - (1 - v) * 0.05, nx = x * 0.7, ny = 0.75, nz = z * 0.7, m = [(c0[0] + c1[0]) / 2, (c0[1] + c1[1]) / 2, (c0[2] + c1[2]) / 2];
+        const f = b.v(px, py, pz, nx, ny, nz, c0), l = b.v(px + c * L * 0.5 - s * w, py + dy + 0.03, pz + s * L * 0.5 + c * w, nx, ny, nz, m), u = b.v(px + c * L * 0.5 + s * w, py + dy + 0.03, pz + s * L * 0.5 - c * w, nx, ny, nz, m), o = b.v(px + c * L, py + dy - 0.05, pz + s * L, nx, ny, nz, c1), below = [px - x * 0.3, py - 0.9, pz - z * 0.3];
+        b.t(f, l, u, below); b.t(l, o, u, below); }
     }
     return b.geometry();
   }
@@ -287,6 +300,7 @@
     st.viewpoint = 1;
   }
   LOOK.pre = ({ P, exclPush, blds }) => { PP = P; plots = blds || []; st = { eucalyptus: 0, wattle: 0, hagenia: 0, rapanea: 0, bamboo: 0, bushes: 0, reeds: 0, kiosks: 0, terraces: 0, viewpoint: 0 }; if (T && exclPush) { kioskPlan(exclPush); viewPlan(exclPush, blds); } };
+  LOOK.trop = true;   // (plastered walls down to the ground under iron sheet, as in Kigezi: docs/proge/kanaba.md, »Videz«; no timber and stone houses of the Alps)
   LOOK.flowers = 0; LOOK.noRockLC = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];   // (the shared builder's alpine flower cushions, boulders and crag blocks: not on these deep-soiled hills, docs/proge/kanaba.md, »Videz«)
   LOOK.treeGeo = () => [eucGeo(), broadGeo(), bambooGeo(), bushGeo(), reedGeo()];   // (the kinds own to own + 4 of LOOK.tree)
 
@@ -331,10 +345,10 @@
     const f = b.v(x, -0.04, z, ...n, c0), l = b.v(mx - s * w, hm, mz + c * w, ...n, m), r = b.v(mx + s * w, hm, mz - c * w, ...n, m), t = b.v(x + c * L, ht, z + s * L, ...n, c1);
     b.t(f, l, r, dn); b.t(l, t, r, dn);
   }
-  function grassGeo() {   // a loose patch of rough grass (unit height): blades from many feet over a disc, a fifth of them dry, so it never stands as a tussock
-    const b = new API.AB(), R = rng(5437);
-    for (let k = 0; k < 16; k++) { const q = Math.sqrt((k + 0.5) / 16) * 0.62, p = k * 2.4 + R() * 0.5, dry = R() < 0.22, h = 0.6 + R() * 0.5;
-      blade(b, Math.cos(p) * q, Math.sin(p) * q, p + (R() - 0.5) * 2.4, 0.2 + R() * 0.28, h * 0.68, h, 0.045 + R() * 0.02, dry ? [0.3, 0.3, 0.15] : [0.14, 0.22, 0.08], dry ? [0.6, 0.54, 0.32] : [0.34, 0.46, 0.18]); }
+  function grassGeo() {   // a loose patch of rough grass (unit height): long blades from many feet over a disc, bending over, a fifth of them dry, so it never stands as a tussock
+    const b = new API.AB(), R = rng(5437), n = 18;
+    for (let k = 0; k < n; k++) { const q = Math.sqrt((k + 0.5) / n) * 0.6, p = k * 2.4 + R() * 0.5, dry = R() < 0.22, h = 0.55 + R() * 0.5, g = 0.75 + R() * 0.55;
+      blade(b, Math.cos(p) * q, Math.sin(p) * q, p + (R() - 0.5) * 3.4, 0.3 + R() * 0.34, h, h * (0.62 + R() * 0.35), 0.042 + R() * 0.03, dry ? [0.26, 0.25, 0.12] : [0.09, 0.15, 0.05], dry ? [0.64, 0.56, 0.34] : [0.33 * g, 0.45 * g, 0.165 * g]); }
     return b.geometry();
   }
   function podrastGeo() {   // the undergrowth of the forest's edge (unit height): five rosettes of arching leaves
@@ -354,22 +368,25 @@
       else if (n === 297 || n === 207) { drop.add(m); sh.add(m.instanceMatrix); } });
     root.traverse((m) => { if (m.isInstancedMesh && sh.has(m.instanceMatrix)) drop.add(m); });
     for (const m of drop) if (m.parent) m.parent.remove(m);
-    const K = [[gr, wind], [podrastGeo(), wind], [bushGeo(), cut], [reedGeo(), cut]].map(([g, m]) => new API.IChunks(g, m, 64)), cnt = [0, 0, 0, 0];
-    const put = (k, x, z, wid, h) => { const a = R(); K[k].add(x, top(x, z) - 0.03, z, R() * TAU, wid, h, [0.84 + a * 0.3, 0.86 + a * 0.2 + R() * 0.06, 0.8 + R() * 0.26], true); cnt[k]++; };
+    const K = [[gr, wind], [podrastGeo(), wind], [grmGeo(), cut], [reedGeo(), cut]].map(([g, m]) => new API.IChunks(g, m, 64)), cnt = [0, 0, 0, 0];
+    const n2 = (x, z) => (PP ? PP.n2(x, z) : 0.5), put = (k, x, z, wid, h, y) => { const a = R(); K[k].add(x, (y === undefined ? top(x, z) : y) - 0.03, z, R() * TAU, wid, h, [0.84 + a * 0.3, 0.86 + a * 0.2 + R() * 0.06, 0.8 + R() * 0.26], true); cnt[k]++; };
     for (let i = 4; i < T.N - 4; i++) for (const sd of [-1, 1]) {
       const bar = sd > 0 ? T.br[i] : T.bl[i], w = T.wAt ? T.wAt(i) : T.w, at = (o, a) => [T.px[i] + T.nx[i] * o * sd + T.tx[i] * a, T.pz[i] + T.nz[i] * o * sd + T.tz[i] * a];
-      if (bar - w > 2.6) for (let k = 0; k < (lo ? 1 : 2); k++) {   // on the verge: low, denser outwards
-        const u = Math.sqrt(R()), [x, z] = at(w + 1.6 + u * (bar - w - 1.9), (R() - 0.5) * 2), kind = R(); if (R() > 0.75 || excluded(x, z)) continue;
-        const c = API.vrLC(x, z), wood = c === 1 || c === 2;
-        if (wood && kind < 0.4 * u) put(1, x, z, 0.6 + R() * 0.45, 0.26 + R() * 0.16); else put(0, x, z, 0.55 + R() * 0.5, 0.15 + R() * 0.16); }
+      // from the worn edge of the asphalt over the drain to the ground beyond the barrier line: one low cover, higher and denser outwards, in patches (so no line shows where a barrier would stand)
+      const o0 = w + 1.1, o1 = bar + 1.95, nv = Math.max(0, o1 - o0) * 2 * (lo ? 0.3 : 0.62);
+      for (let k = 0; k < nv; k++) { if (nv - k < 1 && R() > nv - k) break;
+        const u = Math.pow(R(), 0.7), [x, z] = at(o0 + u * (o1 - o0), (R() - 0.5) * 2), kind = R(), p = n2(x * 1.7 + 11, z * 1.7 - 37); if (R() > 0.2 + 0.45 * u + p * 0.6 || excluded(x, z)) continue;
+        const y = top(x, z), c = API.vrLC(x, z), m = 0.7 + p * 0.65; if (Math.abs(y - T.hy[i]) > 1.7 || (c === 3 && kind > 0.4)) continue;
+        if ((c === 1 || c === 2) && kind < 0.12 + 0.45 * u) put(1, x, z, 0.65 + R() * 0.5, (0.2 + 0.2 * u) * m, y); else put(0, x, z, 0.75 + R() * 0.6, (0.13 + 0.24 * u) * m, y); }
       for (let k = 0; k < (lo ? 4 : 8); k++) {   // past the barrier line: by the land cover
         const d = 1.8 + Math.pow(R(), 1.4) * 18, [x, z] = at(bar + d, (R() - 0.5) * 2), kind = R(), q = vrNear(x, z);
         if (q.i < 0 || q.dd < 1.7 || Math.abs(q.i - i) > 12 || crop(x, z) || excluded(x, z) || (inLake && inLake(x, z))) continue;
         const c = API.vrLC(x, z);
         if (c === 1 || c === 2) { if (kind < 0.15 && d > 2.6) { const h = 1.1 + R() * 1.7; put(2, x, z, h * (1 + R() * 0.4), h); } else if (kind < 0.72) put(1, x, z, 1 + R() * 0.7, 0.45 + R() * 0.5); else put(0, x, z, 0.8 + R() * 0.5, 0.35 + R() * 0.35); }
         else if (c === 3) { if (kind < 0.35) put(0, x, z, 0.55 + R() * 0.4, 0.14 + R() * 0.14); }
-        else if (c === 0 || c === 7) { const n = PP ? PP.n2(x * 0.8 + 40, z * 0.8 - 90) : 0;
-          if (d > 2.8 && n > 0.62 && kind < 0.4) { const h = 1.3 + R() * 1.3; put(3, x, z, h * (0.9 + R() * 0.3), h); } else if (d > 2.6 && kind > 0.95) { const h = 0.9 + R() * 1.2; put(2, x, z, h * (1.05 + R() * 0.4), h); }
+        else if (c === 0 || c === 7) { const n = n2(x * 0.8 + 40, z * 0.8 - 90);
+          if (d > 2.8 && q.dd > 3 && n > 0.6 && kind < 0.1) { const m = 4 + Math.floor(R() * 4), h0 = 1.8 + R() * 1.1;   // (elephant grass: a short row of stools along the contour)
+            for (let j = 0; j < m; j++) { const [gx, gz] = at(bar + d + (R() - 0.5) * 0.9, (j - (m - 1) / 2) * 0.8 + (R() - 0.5) * 0.4), h = h0 * (0.72 + R() * 0.45); if (!excluded(gx, gz) && !crop(gx, gz)) put(3, gx, gz, h * (0.85 + R() * 0.3), h); } } else if (d > 2.6 && kind > 0.95) { const h = 0.9 + R() * 1.2; put(2, x, z, h * (1.05 + R() * 0.4), h); }
           else if (kind < 0.8) put(0, x, z, 0.75 + R() * 0.6, 0.28 + R() * 0.36); } }
     }
     const G = new THREE.Group(); G.name = 'kanabaRob'; K.forEach((k, j) => k.addTo(G, j > 1)); root.add(G);
@@ -378,6 +395,7 @@
   // the last step of the finished chain (every js/world-*.js is loaded by the first build): what the shared passes added is taken out again, the own plants go in
   API.sync.push(() => { if (LOOK.zadnji) return; LOOK.zadnji = true; const all = LOOK.extra;
     LOOK.extra = function (o) { const n0 = o.root.children.length, r = all.call(this, o);
+      if (o.prosto) { const ex = o.prosto, on = o.naCesti; o.excluded = typeof on === 'function' ? (x, z) => !!ex(x, z) || on(x, z, 0) : ex; }   // (shut for the shared passes: the end of js/world-kanaba-dan.js)
       for (let k = o.root.children.length - 1; k >= n0; k--) { const g = o.root.children[k]; let rob = false; g.traverse((m) => { if (m.isMesh && m.userData.rob) rob = true; });
         if (rob) { g.traverse((m) => { if (m.geometry) m.geometry.dispose(); }); o.root.remove(g); } }
       if (T) API.ownRnd(() => robBuild(o)); return r; }; });

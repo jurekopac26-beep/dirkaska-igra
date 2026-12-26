@@ -318,6 +318,10 @@
       const a = R() * Math.PI * 2, L = 7 + R() * 15, dx = Math.cos(a), dy = Math.sin(a), b0 = 0.12 + R() * 0.3, b1 = b0 + 0.2 + R() * 0.38; let x = R() * S, y = R() * S;
       const bend = (R() - 0.5) * 0.06; let ux = dx, uy = dy;
       for (let i = 0; i < L; i++) { const k = i / L, p = (Math.floor(y) & M) * S + (Math.floor(x) & M); G[p] = G[p] * 0.2 + (b0 + (b1 - b0) * k) * 0.8; const nx = ux - uy * bend; uy += ux * bend; ux = nx; x += ux; y += uy; } }
+    for (let q = 0; q < 460; q++) {   // (tufts: bold blades from one foot, so the cover reads as rough grass and not as a lawn)
+      const X = R() * S, Y = R() * S, m = 6 + Math.floor(R() * 5), top = 0.5 + R() * 0.45;
+      for (let j = 0; j < m; j++) { const a = (j + R() * 0.8) / m * Math.PI * 2, L = 12 + R() * 20, dx = Math.cos(a), dy = Math.sin(a), bn = (R() - 0.5) * 0.05; let ux = dx, uy = dy, x = X, y = Y;
+        for (let i = 0; i < L; i++) { const k = i / L, v = 0.06 + (top - 0.06) * Math.pow(k, 0.8), n = k < 0.6 ? 2 : 1; for (let e = 0; e < n; e++) { const p = (Math.floor(y + ux * e) & M) * S + (Math.floor(x - uy * e) & M); G[p] = e ? v * 0.7 : v; } const nx = ux - uy * bn; uy += ux * bn; ux = nx; x += ux; y += uy; } } }
     for (let q = 0; q < 1900; q++) {   // (stones in the earth: a lit side, a dark rim)
       const r = 1 + R() * R() * 4.2, cx = R() * S, cy = R() * S, b = 0.5 + R() * 0.3, n = Math.ceil(r + 1);
       for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) { const d = Math.hypot(i, j) / r; if (d > 1.35) continue; const p = ((Math.floor(cy) + j) & M) * S + ((Math.floor(cx) + i) & M);
@@ -329,20 +333,21 @@
 
   const TLA_F = 'varying vec3 vKv;\n' +
     'vec3 kSoil( vec4 a, vec4 b ) { return mix( vec3( 0.32, 0.205, 0.14 ), vec3( 0.47, 0.325, 0.23 ), b.b ) * ( 0.5 + a.g ); }\n' +
-    'vec3 kGrass( vec3 c, vec4 a, vec4 b ) { vec3 g = c * ( 0.42 + 1.2 * a.r ) * ( 0.8 + 0.4 * b.b ); return mix( g, g.g * vec3( 1.15, 1.0, 0.56 ), smoothstep( 0.55, 0.75, b.b ) * 0.4 ); }\n';
+    'vec3 kGrass( vec3 c, vec4 a, vec4 b ) { vec3 g = c * ( 0.42 + 1.2 * a.r ) * ( 0.8 + 0.4 * b.b ); return mix( g, g.g * vec3( 1.15, 1.0, 0.56 ), smoothstep( 0.55, 0.75, b.b ) * 0.4 ); }\n' +
+    'vec3 kClump( vec3 g, float c, float far ) { float t = smoothstep( 0.44, 0.62, c ); return mix( g * vec3( 1.16, 1.08, 0.98 ), g * vec3( 0.6, 0.7, 0.62 ), t * far ); }\n';   // (short trodden grass, paler; taller dark clumps in it)
   const TLA_V = (v) => v.replace('#include <common>', '#include <common>\nattribute vec3 kv;\nvarying vec3 vKv;').replace('void main() {', 'void main() {\n\tvKv = kv;');
   function vergeMat(m, t) {
     m.map = t; m.customProgramCacheKey = () => 'kanabaVerge';
     m.onBeforeCompile = (sh) => { sh.vertexShader = TLA_V(sh.vertexShader);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + TLA_F).replace('#include <map_fragment>', '')
         .replace('#include <color_fragment>', [
-          'vec4 ka = texture2D( map, vUv * 2.0 ), kb = texture2D( map, vUv * 0.262 + vec2( 0.37, 0.11 ) ); float kn = ( ka.b + kb.b * 1.4 - 1.2 ) * 0.7;',
+          'vec4 ka = texture2D( map, vUv * 2.0 ), kb = texture2D( map, vUv * 0.262 + vec2( 0.37, 0.11 ) ), kc = texture2D( map, vUv * 0.77 + vec2( 0.13, 0.59 ) ); float kn = ( ka.b + kb.b * 1.4 - 1.2 ) * 0.7;',
           'float ke = 1.0 - smoothstep( -0.28, 0.28, vKv.x - 0.8 - vKv.z * 1.5 - kn * 2.2 );',             // worn earth beside the asphalt
           'ke = max( ke, 0.85 * smoothstep( 0.14, 0.42, kn + vKv.z * 0.5 - 0.2 ) );',                              // bare patches
           'ke = max( ke, ( 1.0 - smoothstep( -0.25, 0.25, abs( vKv.y - 0.5 ) - 0.45 - kn * 0.9 ) ) * smoothstep( 0.0, 0.25, kb.b - 0.5 + vKv.z * 0.35 ) );',   // the earth drain behind the barrier line, overgrown in places
           'ke = max( ke, smoothstep( -0.12, 0.12, vKv.z - 1.5 + kn * 0.8 ) );',                             // the face of a cut
           'float kw = smoothstep( 0.76, 0.9, min( vColor.r, min( vColor.g, vColor.b ) ) );',                // (snow keeps its colour)
-          'diffuseColor.rgb *= mix( mix( kGrass( vColor.rgb, ka, kb ), kSoil( ka, kb ), ke ), vColor.rgb * 0.92, kw );'].join('\n')); };
+          'diffuseColor.rgb *= mix( mix( kClump( kGrass( vColor.rgb, ka, kb ), kc.b, smoothstep( 0.6, 2.4, vKv.x ) ), kSoil( ka, kb ), ke ), vColor.rgb * 0.92, kw );'].join('\n')); };
     m.needsUpdate = true;
   }
   function groundMat(m, t) {
@@ -350,9 +355,9 @@
     m.onBeforeCompile = function (sh, rr) { if (was) was.call(m, sh, rr); sh.uniforms.kTex = { value: t }; sh.vertexShader = TLA_V(sh.vertexShader);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D kTex;\n' + TLA_F)
         .replace('#include <color_fragment>', '#include <color_fragment>\n' + [
-          'vec4 ka = texture2D( kTex, vUv * 2.0 ), kb = texture2D( kTex, vUv * 0.262 + vec2( 0.37, 0.11 ) ); float kn = ( ka.b + kb.b * 1.4 - 1.2 ) * 0.7;',
+          'vec4 ka = texture2D( kTex, vUv * 2.0 ), kb = texture2D( kTex, vUv * 0.262 + vec2( 0.37, 0.11 ) ), kc = texture2D( kTex, vUv * 0.77 + vec2( 0.13, 0.59 ) ); float kn = ( ka.b + kb.b * 1.4 - 1.2 ) * 0.7;',
           'if ( vSteep < 1.5 ) { float ke = smoothstep( -0.12, 0.12, vKv.z - 0.5 + kn * 0.9 );',
-          'diffuseColor.rgb = mix( diffuse * mix( kGrass( vColor.rgb, ka, kb ), kSoil( ka, kb ), ke ), diffuseColor.rgb, pkW ); pkE *= pkW; }'].join('\n')); };
+          'diffuseColor.rgb = mix( diffuse * mix( kClump( kGrass( vColor.rgb, ka, kb ), kc.b, 1.0 ), kSoil( ka, kb ), ke ), diffuseColor.rgb, pkW ); pkE *= pkW; }'].join('\n')); };
     m.needsUpdate = true;
   }
   const bare = (s, sd) => { const a = vn(s, 34, sd > 0 ? 1 : 2); return 0.1 + 0.42 * a * a; };
@@ -366,18 +371,21 @@
       if (!gm) gm = M; if (M === gm) ver.push(g); });
     const homes = BLDS.filter((b) => { const q = near(b.x, b.z); return q && Math.abs(q.lat) < 40; });
     const home = (x, z) => { let k = 0; for (const b of homes) { const d = Math.hypot(b.x - x, b.z - z); if (d < 26) k = Math.max(k, sst(26, 12, d)); } return k; };
-    for (const g of ver) { const p = g.attributes.position, C = g.attributes.color, A = new Float32Array(p.count * 3); let lx = 1e9, lz = 1e9, v = null; const seen = new Map();
+    for (const g of ver) { const p = g.attributes.position, C = g.attributes.color, N = g.attributes.normal, A = new Float32Array(p.count * 3); let v = null; const seen = new Map();
       for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), key = Math.round(x * 50) * 1e6 + Math.round(z * 50);
         v = seen.get(key); if (!v) { const q = near(x, z), al = q ? Math.abs(q.lat) : 0, b = q ? al - bar(q.i, q.sd) : 99;
           v = q && b < 4 ? [al - wAt(q.i), b, bare(q.s, q.sd) + 0.6 * home(x, z)] : [99, 99, 0.25];
           v.push(q ? sst(0.35, 0.8, API.vrLCf(x, z, 1) + API.vrLCf(x, z, 2)) * sst(1, 3, al - wAt(q.i)) : 0); seen.set(key, v); }   // (v[3]: the forest's and the shrubs' darker ground, up to the road)
         A[i * 3] = v[0]; A[i * 3 + 1] = v[1]; A[i * 3 + 2] = v[2];
-        if (v[3] > 0) C.setXYZ(i, C.getX(i) * (1 - 0.4 * v[3]), C.getY(i) * (1 - 0.32 * v[3]), C.getZ(i) * (1 - 0.4 * v[3])); }
+        if (v[3] > 0) C.setXYZ(i, C.getX(i) * (1 - 0.3 * v[3]), C.getY(i) * (1 - 0.26 * v[3]), C.getZ(i) * (1 - 0.26 * v[3]));
+        const k = v[1] < 90 ? 0.7 * sst(-1.6, -0.4, v[1]) : 0;   // (the drain's two faces: worn round, no lit and dark line along the road)
+        if (k > 0 && N) { const nx = N.getX(i) * (1 - k), ny = N.getY(i) * (1 - k) + k, nz = N.getZ(i) * (1 - k), L = Math.hypot(nx, ny, nz) || 1; N.setXYZ(i, nx / L, ny / L, nz / L); } }
       g.setAttribute('kv', new THREE.BufferAttribute(A, 3)); }
-    for (const g of ter) { const p = g.attributes.position, n = g.attributes.normal, A = new Float32Array(p.count * 3);
+    for (const g of ter) { const p = g.attributes.position, n = g.attributes.normal, C = g.attributes.color, A = new Float32Array(p.count * 3);
       for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); let e = 0; const q = near(x, z);
-        if (q) { const b = Math.abs(q.lat) - bar(q.i, q.sd), up = p.getY(i) - T.hy[q.i]; if (b < 45) e = sst(0.3, 0.9, up) * sst(0.93, 0.76, n.getY(i)) * Math.max(sst(13, 5, b) * (0.62 + 0.5 * vn(q.s, 47, 3)), sst(42, 22, b) * (0.2 + 0.3 * vn(q.s, 61, 4))); e = Math.max(e, 0.75 * home(x, z) * sst(0.82, 0.94, n.getY(i))); }
-        A[i * 3] = A[i * 3 + 1] = 99; A[i * 3 + 2] = e; }
+        if (q) { const b = Math.abs(q.lat) - bar(q.i, q.sd), up = p.getY(i) - T.hy[q.i]; if (b < 45) e = sst(0.3, 0.9, up) * sst(0.93, 0.76, n.getY(i)) * Math.max(sst(13, 5, b) * (0.62 + 0.5 * vn(q.s, 47, 3)), sst(36, 18, b) * (0.04 + 0.24 * vn(q.s, 61, 4))); e = Math.max(e, 0.75 * home(x, z) * sst(0.82, 0.94, n.getY(i))); }
+        A[i * 3] = A[i * 3 + 1] = 99; A[i * 3 + 2] = e;
+        if (C && C.count === p.count) { const f = 0.17 * sst(0.35, 0.8, API.vrLCf(x, z, 1) + API.vrLCf(x, z, 2)); if (f > 0) C.setXYZ(i, C.getX(i) * (1 - f), C.getY(i) * (1 - f), C.getZ(i) * (1 - f)); } }   // (leaf litter and shade: as dark as the verge in the forest)
       g.setAttribute('kv', new THREE.BufferAttribute(A, 3)); }
     if (gm) vergeMat(gm, t); groundMat(tMat, t); out.kanabaTla = { verge: ver.length, ground: ter.length };
   }
