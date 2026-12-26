@@ -353,7 +353,7 @@ Slike (levo prej, desno potem): asfalt podnevi [600 m](../slike/pikes-demo-5/asf
 V oklepaju je največji premik na odseku v metrih; drugod je do 0,2 m. Avto zdaj zapelje največ 3,97 m čez črto (prej 4,14 m).
 
 - **Zakaj**: meja se ustavi 0,55 m pred vsem, kar je višje od 0,45 m. Desno pri 712 m je prej 2,84 m za črto stalo nekaj visokega 0,5 m, zdaj tam ni ničesar; levo pri 2448 m zdaj na makadamu 3,52 m za črto stoji nekaj visokega 0,7 m.
-- **Čaka na potrditev**: naloga navaja premik do 1,06 m. Naprej je večji na petih mestih (desno 712, 1830 in 5944 m, levo 4384 in 4750 m), največ 1,55 m; [slika prej in zdaj](../slike/pikes-demo-6/meja-v-hribu.webp). Premik je v svojem commitu (`81de0eb7a`); brez njega je pregled `def.hills` v `world.test.mjs` spet rdeč.
+- **Potrjeno** (uporabnik, stran Odločitve, 693, 25. 12. 2026): naloga navaja premik do 1,06 m. Naprej je večji na petih mestih (desno 712, 1830 in 5944 m, levo 4384 in 4750 m), največ 1,55 m; [slika prej in zdaj](../slike/pikes-demo-6/meja-v-hribu.webp). Premik je v svojem commitu (`81de0eb7a`); brez njega je pregled `def.hills` v `world.test.mjs` spet rdeč.
 - **Vožnja v brežine** (`tests/pikes.test.js`, 1116 voženj, 10, 20 in 30 m/s, 10°, 30° in 60°): nobenega udarca ali škode, nikjer pod terenom, nikjer obtičal.
 - **Videz po spoju `main`**: na vseh 17 potrjenih mestih enak (razlikuje se 0,04–0,15 % slikovnih točk, ob zadnjih lučeh avta in ponoči na koncu snopa žarometov).
 - **Meritev** (nastavitev telefona): asfalt povprečno 159 klicev risanja in 585 tisoč oglišč (največ 196 in 788 tisoč), makadam 160 in 644 tisoč (največ 181 in 826 tisoč).
