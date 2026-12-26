@@ -130,3 +130,46 @@ Viri: **[Z]** pogled iz zraka »El Djem Amphitheater aerial view.jpg«, **[S]** 
 | Ločilna ograja | ostane, kjer je in kakršna je (odločitev 24. 11.) | gladka svetla ploskev |
 
 Kamere, potek, širina in fizika ostanejo, kot so.
+
+### Kaj je spremenjeno (25. in 26. 12. 2026; `js/world-eljem.js`, `tools/znamenitost/eljem.py`)
+
+| Kaj | Zdaj v igri | Osnova |
+|---|---|---|
+| Amfiteater | nov model: elipsa, prilegana obrisu (sredina 554,3, −701,8 m, polosi 73,8 × 63,5 m, zasuk −10,2°), 64 osi po 6,75 m, trije redi obokov s polstebri, vrste klesancev po 0,5 m, slika kamna; podrta stran na severu, druga manjša vrzel na zahodu-severozahodu, med njima kos polne višine. Prej je stal približno 5,6 m preveč južno in bil brez vira podrt na zahodu | [OSM], [Z], [S], [N]; strani podrtja so prebrane z dveh fotografij, natančnost približno 15° |
+| Tla | svetla peščena tla z drobnim zrnom, lisami, kamenjem in šopi suhe trave namesto oranžnih ploskev in svetlih klinov ob robu | barve po [Z]; razpored **domneva** |
+| Polja | parcele 144 × 96 m z omejki: oljčnik na obdelani zemlji 30 %, preorano 30 %, strnišče 22 %, praha 18 % | **domneva**: [OSM] tam nima parcel |
+| Oljke | nasadi 6 × 4 drevesa na 24 m, petina mest praznih, posamezna stara drevesa na prahi, na oranju in strnišču nobenega; povprečno približno 4 na hektar. Krošnje iz neenakih kep z vejicami ozkih listov namesto krogel | gostota [CH] in prejšnja odločitev; oblika drevesa **domneva** |
+| Palme | deblo in povešeni listi s sliko, 5,5–9,5 m | **domneva** |
+| Hiše | omet, okna, modra vrata, ravne strehe z zidcem; tlorisi ostanejo (312 stavb), praznih mest ne zapolnjujem | tlorisi [OSM]; okna, vrata in barve ometa **domneva** |
+| Džamija | kamnit podstavek, šilasta okna z mrežo, venec, streha z zidcem in malo kupolo, minaret z galerijo in svetilnico; stene 7 m, minaret približno 23 m; brez imena | obris [OSM]; višine in odprtine **domneva** |
+| Ograja ob cesti | betonski elementi po 3 m s stiki, madeži in prahom, ob startu in cilju pobeljen zid; mesto in višina nespremenjena | videz **domneva** |
+| Trg, vrt, park | tlakovci 0,6 m, suha trava | obris [OSM], svetel tlak [S]; velikost plošč **domneva** |
+
+**Katera stran je podrta.** Na [Z] padajo sence proti gledalcu, zato gledalec stoji na severu in gleda proti jugu; daljša os stavbe teče od leve proti desni. Okrogel vrt levo spredaj se ujema z vrtom iz [OSM] pri d ≈ 674–704 m. Podrta stran je torej severna, proti cesti: cesta gre mimo nje med d ≈ 590 in 750 m, oddaljena približno 35–60 m.
+
+Model od blizu ima 39.843 oglišč in 22.689 trikotnikov (934 KB), daljni od 420 m naprej 5.847 oglišč in 3.454 trikotnikov (139 KB). Vejice z listi so prosojne samo na višjih stopnjah podrobnosti; na stopnji NIZKA so krošnje polne in imajo manj kep.
+
+Na `js/world-eljem.js` se zdaj ne navezujejo več deli za El Jem v `js/world-realizem-bt4.js` in `js/world-chase-bt38.js`, `-bt56.js`, `-bt81.js` (`World.ext.eljemRob` nima več klica). Datoteke so skupne, zato ostanejo nespremenjene.
+
+### Meritve (26. 12. 2026)
+
+Klici risanja in oglišča na sliko, povprečje šestih mest kroga (v oklepaju največ); meja je približno 300 klicev in 900 tisoč oglišč. Vse je izmerjeno s programskim risanjem v brskalniku, ne na telefonu.
+
+| Stopnja (`tests/browser/perf.test.mjs`) | Prej | Potem |
+|---|---|---|
+| NIZKA, 844 × 390, klici | 121 (133) | 98 (109) |
+| NIZKA, 844 × 390, oglišča | 260 tisoč (408 tisoč) | 248 tisoč (439 tisoč) |
+| NIZKA, čas JS na sliko | 1,70 ms | 1,72 ms |
+| VISOKA, 1600 × 900, klici | 144 (154) | 120 (138) |
+| VISOKA, 1600 × 900, oglišča | 284 tisoč (452 tisoč) | 345 tisoč (602 tisoč) |
+| Cel svet proge (`world.test.mjs`): kosi in oglišča | 510 in 740.533 | 407 in 794.589 |
+
+- NIZKA prej je merjena z že prenesenimi stranskimi ulicami faze 3, VISOKA prej na `main` `556d820ff`.
+- Vožnja je nespremenjena: `PROGE=eljem node tests/golden.test.js` se v vseh sedmih primerih ujema z referenco.
+- `PROGE=eljem node tests/browser/znamenitost-asfalt.test.mjs`: nobeno oglišče amfiteatra ni nad cesto.
+- `PROGE=eljem node tests/browser/world.test.mjs` javi razliko do shranjene reference, ker je svet proge nov; referenca (`tests/golden/proge/eljem.json`) se osveži po združitvi.
+- `PROGE=eljem node tests/browser/ograje.test.mjs` javi 43 razlik v zapisu ograj. Povzročijo jih stranske ulice faze 3, ne videz: skupna datoteka `js/data/ograje.js` potrebuje `node tools/trki/barkind.mjs --zapisi eljem`. Veja faze 3 ta zapis že ima.
+
+Slike prej in potem (dan, večer, dež, pokonci) so na veji `slike/eljem-videz-2512`, mapa `eljem/`.
+
+Vpis treh fotografij ([Z], [S], [N]) v `docs/zasluge/eljem.md` in `README.md` gre v ločen PR (pravilo O-19-4). Licence posameznih slik še niso preverjene, ker strani Wikimedia Commons 26. 12. 2026 iz seje niso bile dosegljive; slike so bile samo predloga in niso v igri.
