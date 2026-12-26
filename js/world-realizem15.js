@@ -162,7 +162,7 @@
     // the circuit's own part first, without its boxes for the two buildings drawn by their outlines here (their keep-off circles stay)
     let off = null, hit = 0;
     const scen = Object.assign(Object.create(o.scen), { get(x, z) {
-      for (const b of OLD) if (Math.abs(x - b[0]) < 0.05 && Math.abs(z - b[1]) < 0.05) { hit++; return off || (off = new GB()); }
+      for (const b of OLD) if (Math.abs(x - b[0]) < 0.05 && Math.abs(z - b[1]) < 0.05) { hit++; return off || (off = Object.assign(new GB(), { skip: true })); }   // (skip: kdBuildings draws no house there)
       return o.scen.get(x, z); } });
     const st = prev(Object.assign({}, o, { scen })) || {};
     st.osmSwapped = hit;

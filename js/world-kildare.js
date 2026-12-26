@@ -304,8 +304,8 @@
       } else if (kind === 6) { kdTower(gs, y, h, GREEN); st.tower++; }
       else {
         const hall = kind === 5 || L * W > 260, wc = kind === 5 ? [0.55, 0.6, 0.57] : WALL[Math.floor(R() * 3)], rc = kind === 5 ? [0.4, 0.43, 0.42] : ROOF[Math.floor(R() * 2)];
-        const i = T.nearestIdx(x, z), tu = !hall && L < W * 1.15 && Math.abs(T.tx[i] * c + T.tz[i] * s) < 0.7;   // (a nearly square one: its ridge along the lap, as its neighbours')
-        kdHouse(gs, x, y, z, tu ? W : L, tu ? L : W, rot + (tu ? Math.PI / 2 : 0), h, hall ? [0.55, 0.6, 0.57] : wc, hall ? [0.4, 0.43, 0.42] : rc, hall, k / 7);
+        const i = T.nearestIdx(x, z), tu = !hall && L < W * 1.15 && Math.abs(T.tx[i] * c + T.tz[i] * s) < 0.7;   // (a nearly square one: its ridge along the lap, as its neighbours'; skip: the carport and the flat hall, js/world-realizem15.js)
+        if (!g.skip) kdHouse(gs, x, y, z, tu ? W : L, tu ? L : W, rot + (tu ? Math.PI / 2 : 0), h, hall ? [0.55, 0.6, 0.57] : wc, hall ? [0.4, 0.43, 0.42] : rc, hall, k / 7);
       }
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
@@ -770,7 +770,7 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
   // --- the circuit's one picture for what stands up from the ground: the grass, the leaves, the houses' surfaces ---
   // Drawn here (no photo, no file), 1024 x 1024 (512 on the phone's tier), v down the picture as the pixels lie. Rows:
   //   0-128     four tufts of grass, 256 px each: blades, blades with seed heads, clover and daisies, buttercups
-  //   128-384   four sprays of leaves, 256 px each: ash, hawthorn, sycamore, a hedge's face
+  //   128-384   four sprays of leaves, 256 px each: ash twice, hawthorn, leaves with no gap (the inside of a crown, a hedge)
   // The cut-outs' clear pixels carry their row's mean colour (no dark rims), and each smaller level of the picture keeps the row's share
   // of solid pixels at the material's cut (alphaTest 0.5), so the grass and the leaves do not thin out with the distance.
   const KD_A = 1024, KD_AR = [[0, 128, 1, 0, 1024], [128, 384, 1, 0, 768], [128, 384, 0, 768, 1024], [384, 1024, 0, 0, 1024]];
