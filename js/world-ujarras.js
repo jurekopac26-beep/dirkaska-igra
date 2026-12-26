@@ -39,7 +39,7 @@
     // the floor: terracotta tiles in 1.5 m squares, each its own shade, a pale border round the edge
     const NU = 10, NV = 6, du = W / NU, dv = D / NV;
     for (let a = 0; a < NU; a++) for (let b = 0; b < NV; b++) {
-      const u0 = -W / 2 + a * du, v0 = -D / 2 + b * dv, k = 0.92 + R() * 0.12, c = [0.68 * k, 0.42 * k, 0.31 * k];
+      const u0 = -W / 2 + a * du, v0 = -D / 2 + b * dv, k = 0.92 + R() * 0.12, c = [0.55 * k, 0.36 * k, 0.28 * k];
       g.quadUp(P(u0, top, v0), P(u0 + du, top, v0), P(u0 + du, top, v0 + dv), P(u0, top, v0 + dv), [c, c, c, c]);
     }
     // the retaining wall round it, in 1.5 m panels down into the ground (rough grey stone, the valley side the tallest)
@@ -71,19 +71,21 @@
       const o = 0.7, a0 = u0 - o, a1 = u1 + o, b0 = v0 - o, b1 = v1 + o, yE = y1 + 0.15, rise = 1.7, half = Math.min(a1 - a0, b1 - b0) / 2;
       const r0 = [a0 + half, yE + rise, (b0 + b1) / 2], r1 = [a1 - half, yE + rise, (b0 + b1) / 2];   // (the ridge: along u)
       const E = [[a0, b0], [a1, b0], [a1, b1], [a0, b1]], ins = P(um, yE, vm);
-      const tile = (k) => { const t = k & 1 ? 0.92 : 1.0, w = 0.95 + R() * 0.08; return [0.66 * t * w, 0.3 * t * w, 0.2 * t * w]; };
+      const tile = () => { const w = 0.78 + R() * 0.34, d = (R() - 0.5) * 0.05; return [0.45 * w + d, 0.235 * w + d * 0.6, 0.165 * w + d * 0.5]; };
       const lerp3 = (p, q, f) => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, p[2] + (q[2] - p[2]) * f];
       const PL = ([u, y, v]) => P(u, y, v);
       // each face from the eave up to the ridge in rows of tiles (the long sides quads, the hip ends triangles), a timber ceiling under it all
-      const faces = [[E[0], E[1], r0, r1], [E[1], E[2], r1, r1], [E[2], E[3], r1, r0], [E[3], E[0], r0, r0]], NR = 6;
+      const faces = [[E[0], E[1], r0, r1], [E[1], E[2], r1, r1], [E[2], E[3], r1, r0], [E[3], E[0], r0, r0]], NR = 11;
       for (const [ea, eb, ra, rb] of faces) {
         const A = [ea[0], yE, ea[1]], B = [eb[0], yE, eb[1]];
-        for (let k = 0; k < NR; k++) { const f0 = k / NR, f1 = (k + 1) / NR;
-          g.quadO(PL(lerp3(A, ra, f0)), PL(lerp3(B, rb, f0)), PL(lerp3(B, rb, f1)), PL(lerp3(A, ra, f1)), tile(k), ins); }
+        // (each row a little proud of the one above it, in half-metre pieces of their own shade: burnt clay, darker with lichen here and there)
+        for (let k = 0; k < NR; k++) { const f0 = k / NR, f1 = (k + 1) / NR, a0 = lerp3(A, ra, f0), b0 = lerp3(B, rb, f0), a1 = lerp3(A, ra, f1), b1 = lerp3(B, rb, f1), n = Math.max(1, Math.round(Math.hypot(b0[0] - a0[0], b0[2] - a0[2]) / 0.5));
+          a0[1] += 0.055; b0[1] += 0.055;
+          for (let q = 0; q < n; q++) g.quadO(PL(lerp3(a0, b0, q / n)), PL(lerp3(a0, b0, (q + 1) / n)), PL(lerp3(a1, b1, (q + 1) / n)), PL(lerp3(a1, b1, q / n)), tile(), ins); }
       }
       g.quadO(P(a0, yE - 0.02, b0), P(a1, yE - 0.02, b0), P(a1, yE - 0.02, b1), P(a0, yE - 0.02, b1), [0.52, 0.38, 0.25], P(um, yE + 5, vm));
       // a ridge tile along the top
-      { const q0 = PL(r0), q1 = PL(r1), L = Math.hypot(q1[0] - q0[0], q1[2] - q0[2]) + 0.3; BOX((r0[0] + r1[0]) / 2, yE + rise - 0.05, r0[2], L, 0.14, 0.22, [0.56, 0.24, 0.16]); }
+      { const q0 = PL(r0), q1 = PL(r1), L = Math.hypot(q1[0] - q0[0], q1[2] - q0[2]) + 0.3; BOX((r0[0] + r1[0]) / 2, yE + rise - 0.05, r0[2], L, 0.14, 0.24, [0.4, 0.2, 0.14]); }
       // the picnic tables in its shade (a top on two legs, a bench each side)
       for (const u of [u0 + 1.3, u1 - 1.3]) for (const v of [vm]) {
         const tw = [0.5, 0.35, 0.22]; BOX(u, top + 0.72, v, 0.85, 0.06, 2.0, tw); BOX(u, top, v - 0.7, 0.7, 0.72, 0.08, tw); BOX(u, top, v + 0.7, 0.7, 0.72, 0.08, tw);
@@ -98,24 +100,15 @@
     { const u = W / 2 - 1.9, v = -D / 2 + 2.4, w = 2.6, d = 2.2, h = 2.4, pl = [0.94, 0.84, 0.52];
       BOX(u, top, v, w, h, d, pl, pl); BOX(u - w / 2 - 0.01, top + 1.0, v, 0.02, 0.8, 1.4, [0.16, 0.14, 0.12]); BOX(u - w / 2 - 0.25, top + 0.95, v, 0.5, 0.06, 1.6, [0.62, 0.6, 0.56]);
       for (let k = 0; k < 6; k++) BOX(u - w / 2 - 0.3 + (k + 0.5) * (w + 0.6) / 6, top + h + 0.04 + 0.1 * (1 - (k + 0.5) / 6), v, (w + 0.6) / 6 + 0.02, 0.06, d + 0.6, k & 1 ? [0.62, 0.64, 0.66] : [0.7, 0.72, 0.74]); }
-    // the bougainvillea in planters either side of the entrance (towards the road) and a hedge of it along the road side
-    const BOUG = [[0.78, 0.18, 0.48], [0.86, 0.3, 0.56], [0.7, 0.16, 0.42]];
+    // the bougainvillea in planters either side of the entrance (towards the road); two flowering trees and two palms on the lawn round the
+    // terrace (the plants themselves are drawn with the track's trees, js/world-ujarras-obcestje.js)
+    const own = (World.ujarrasRastje && World.ujarrasRastje.own) || [], set = (kind, u, v, h, r) => own.push({ kind, x: X(u, v), z: Z(u, v), h, r });
     for (const u of [-W / 2 + 0.8, -3.0, 3.0, W / 2 - 4.0]) {
-      BOX(u, top, -D / 2 + 0.55, 1.4, 0.45, 0.7, [0.7, 0.66, 0.6]);
-      const q = P(u, 0, -D / 2 + 0.55); for (let k = 0; k < 3; k++) puff(g, q[0] + (R() - 0.5) * 0.9, top + 0.75 + R() * 0.3, q[2] + (R() - 0.5) * 0.4, 0.45 + R() * 0.15, 0.8, BOUG[k], R, 0.35, 0.7, 1.15);
+      const v = -D / 2 + 0.55; BOX(u, top, v, 1.5, 0.45, 0.7, [0.62, 0.58, 0.52]); BOX(u, top + 0.42, v, 1.36, 0.05, 0.56, [0.24, 0.18, 0.13]);
+      for (const k of [-0.4, 0.35]) own.push({ kind: 'boug', x: X(u + k, v), z: Z(u + k, v), y: top + 0.42, h: 0.8 + R() * 0.3, r: 0.5 + R() * 0.12 });
     }
-    // two flowering trees (the orange crowns of the dry season) and a palm on the lawn round the terrace
-    const flower = (x, z, h, col) => { const y = vrGround(x, z); cyl(g, x, y - 0.3, z, 0.22, h * 0.55 + 0.3, 6, [0.4, 0.33, 0.26], null, 0.16);
-      for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + R(), r = k ? h * 0.22 : 0; puff(g, x + Math.cos(a) * r, y + h * (k ? 0.68 : 0.82), z + Math.sin(a) * r, h * (k ? 0.22 : 0.27), 0.7, k === 2 ? [0.32, 0.42, 0.2] : col, R, 0.3, 0.7, 1.15); } };
-    const palm = (x, z, h) => { const y = vrGround(x, z), tr = [0.56, 0.5, 0.42];
-      for (let k = 0; k < 4; k++) cyl(g, x + k * 0.12, y - 0.3 + k * h / 4, z, 0.2 - k * 0.02, h / 4 + 0.05, 6, tr, null, 0.18 - k * 0.02);
-      const tx0 = x + 0.48, ty = y + h - 0.2;
-      for (let k = 0; k < 8; k++) { const a = k / 8 * TAU, ca = Math.cos(a), sa = Math.sin(a), L = 2.6, c = [0.24 + R() * 0.06, 0.4 + R() * 0.06, 0.16];
-        const mid = [tx0 + ca * L * 0.55, ty + 0.5, z + sa * L * 0.55], tip = [tx0 + ca * L, ty - 0.5, z + sa * L], w = [-sa * 0.45, 0, ca * 0.45];
-        g.quadO([tx0, ty, z], [mid[0] + w[0], mid[1], mid[2] + w[2]], tip, [mid[0] - w[0], mid[1], mid[2] - w[2]], c, [tx0, ty - 3, z]); } };
-    { const q = P(-W / 2 - 3.5, 0, 2.0); flower(q[0], q[2], 8.5, [0.95, 0.5, 0.14]); }
-    { const q = P(W / 2 + 3.0, 0, 1.0); flower(q[0], q[2], 7.5, [0.92, 0.42, 0.12]); }
-    { const q = P(W / 2 + 1.6, 0, -D / 2 - 1.2); palm(q[0], q[2], 7.0); }
+    set(4, -W / 2 - 4.2, 2.0, 7.6, 3.4); set(4, W / 2 + 4.0, 2.4, 6.8, 3.2);
+    set('palm', W / 2 + 1.8, -D / 2 - 1.0, 6.4); set('palm', -W / 2 - 2.4, -D / 2 + 0.4, 5.4);
     // a few rocks where the wall meets the slope below
     for (let k = 0; k < 6; k++) { const u = -W / 2 + R() * W, v = D / 2 + 0.6 + R() * 1.2, q = P(u, 0, v); rock(g, q[0], vrGround(q[0], q[2]) - 0.2, q[2], 0.5 + R() * 0.6, 0.3 + R() * 0.3, 0.5 + R() * 0.5, R() * TAU, [0.5, 0.48, 0.44], R, 0.25); }
     return { x: cx, z: cz, top, lo, d: dC };

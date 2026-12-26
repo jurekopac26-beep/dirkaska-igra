@@ -285,7 +285,7 @@
   if (typeof World === 'undefined' || !World.api || !World.ujarrasObcestje) return;
   const API = World.api, { TAU, rng, clamp } = API;
   const AT = 1024, CE = 256, CUT = 0.4;   // the atlas, its cells, the alpha a leaf is cut at
-  const A = { LEAF: 0, FINE: 1, BIG: 2, PALM: 3, FROND: 4, FERN: 5, TALL: 6, SOD: 7, BLOOM: 8, COFFEE: 9, WEED: 10, EDGE: 11, BARK: 12, VINE: 13, BANANA: 14, SOLID: 15 };
+  const A = { LEAF: 0, FINE: 1, BIG: 2, PALM: 3, FROND: 4, FERN: 5, TALL: 6, SOD: 7, BLOOM: 8, BOUG: 9, WEED: 10, EDGE: 11, BARK: 12, VINE: 13, BANANA: 14, SOLID: 15 };
   const R = World.ujarrasRastje = { A, atlas: null, leafMat, take: null, extra: null, stats: null };
 
   // ---- the atlas ----
@@ -313,9 +313,9 @@
     cell(A.LEAF, () => bough(330, 112, 24, 40, 0.42, GR, true));
     cell(A.FINE, () => bough(560, 114, 13, 24, 0.46, YG, false));
     cell(A.BLOOM, () => { bough(170, 104, 20, 34, 0.5, GR, false); for (let k = 0; k < 230; k++) { const a = rn() * TAU, q = Math.sqrt(rn()) * 104, x = 128 + Math.cos(a) * q, y = 122 + Math.sin(a) * q; leaf(x, y, ra(-1.2, 1.2), ra(12, 22), ra(4, 7), [[0.95, 0.42, 0.12], [0.98, 0.52, 0.16], [0.86, 0.3, 0.1]][Math.floor(rn() * 3)], 0.55 + 0.5 * k / 230, false); } });
-    cell(A.COFFEE, () => {   // the coffee bush: glossy dark leaves in pairs along level branches, a few ripe cherries
-      for (let r = 0; r < 46; r++) { const t = r / 46, y = ra(24, 236), wd = 108 * Math.sqrt(clamp(1 - Math.pow((y - 150) / 132, 2), 0.05, 1)), s = rn() < 0.5 ? -1 : 1;
-        for (let q = 0.1; q < 1; q += 0.13) { const x = 128 + s * q * wd, yy = y + q * q * 14; for (const u of [-1, 1]) leaf(x, yy, s * 1.45 + u * 0.75, ra(22, 34), ra(8, 12), [[0.2, 0.36, 0.14], [0.17, 0.32, 0.13], [0.26, 0.42, 0.17]][Math.floor(rn() * 3)], 0.42 + 0.7 * t, t > 0.5); if (t > 0.45 && rn() < 0.16) { c.fillStyle = css([0.74, 0.14, 0.1], 0.8 + rn() * 0.3); c.beginPath(); c.arc(x, yy + 2, 3.2, 0, TAU); c.fill(); } } } });
+    cell(A.BOUG, () => {   // the bougainvillea: arching twigs, small leaves, and the coloured bracts over most of it
+      bough(190, 108, 12, 22, 0.5, GR, false);
+      for (let k = 0; k < 420; k++) { const a = rn() * TAU, q = Math.sqrt(rn()) * 108, x = 128 + Math.cos(a) * q, y = 126 + Math.sin(a) * q; leaf(x, y, ra(-1.4, 1.4), ra(10, 18), ra(6, 10), [[0.86, 0.2, 0.52], [0.93, 0.36, 0.62], [0.74, 0.14, 0.44]][Math.floor(rn() * 3)], 0.62 + 0.42 * k / 420, false); } });
     const blade = (x, y, a, l, w, bend, col, k) => {   // a blade of grass from (x, y), bending over by bend
       const tx = x + Math.sin(a) * l + bend * l * 0.45, ty = y - Math.cos(a) * l + Math.abs(bend) * l * 0.2, mx = x + Math.sin(a) * l * 0.55, my = y - Math.cos(a) * l * 0.62;
       c.fillStyle = css(col, k); c.beginPath(); c.moveTo(x - w / 2, y); c.quadraticCurveTo(mx - w * 0.6, my, tx, ty); c.quadraticCurveTo(mx + w * 0.6, my, x + w / 2, y); c.closePath(); c.fill(); };
@@ -454,6 +454,11 @@
       b.card(cell, x + c * sl * H, y + cl * H, z + s * sl * H, -s * W, 0, c * W, c * sl * H, cl * H, s * sl * H, x - c * h * 0.5, y - h * 1.3, z - s * h * 0.5, col, k0, k1, rn() < 0.5);
     }
   }
+  // one card across the way (dx, dz), leaning along it: the camera follows the road, so a band of grass is always seen from its broad side
+  function band(b, rn, cell, x, y, z, dx, dz, w, h, lean, col, k0, k1) {
+    const q = (rn() - 0.5) * 1.1, c = Math.cos(q), s = Math.sin(q), X = dx * c - dz * s, Z = dx * s + dz * c, sl = Math.sin(lean) * h / 2, cl = Math.cos(lean) * h / 2, W = w / 2;
+    b.card(cell, x + X * sl, y + cl, z + Z * sl, -Z * W, 0, X * W, X * sl, cl, Z * sl, x - X * h * 0.6, y - h * 1.6, z - Z * h * 0.6, col, k0, k1, rn() < 0.5);
+  }
   // arching fronds from one foot (ferns, tree ferns, bananas): L long, W wide, rising at e0 and falling to e1
   function rosette(b, rn, cell, x, y, z, L, W, n, e0, e1, col, k0, k1, sg) {
     const a0 = rn() * TAU;
@@ -486,17 +491,32 @@
 
   // ---- the trees stand where the gore builder would have planted its own ----
   let places = [];
+  // plants set one by one (the lookout in js/world-ujarras.js): { kind: a tree's kind, 'palm' or 'boug', x, z, h[, y, r] }
+  const own = R.own = [];
   R.take = (x, z) => { places.push(x, z); return true; };
-  R.begin = () => { places = []; return R.take; };
+  R.begin = () => { places = []; own.length = 0; return R.take; };
+  function planted(b, rn, o) {
+    const y = o.y !== undefined ? o.y : API.vrGround(o.x, o.z) - 0.1;
+    if (o.kind === 'boug') { crown(b, rn, o.x, y + o.h * 0.5, o.z, o.r, o.h * 0.5, 7, 3, Math.min(0.75, o.r * 0.95), A.BOUG, [1, 1, 1], 0.55); return; }
+    if (o.kind !== 'palm') { tree(b, rn, o.kind, o.x, y, o.z, o.h, o.r || 9, true); return; }
+    // a palm: a slender ringed stem, slightly bent, a head of arching fronds and a few dry ones hanging under it
+    const a = rn() * TAU, l = o.h * 0.12, c = Math.cos(a) * l, s = Math.sin(a) * l, q = [o.x + c, y + o.h, o.z + s];
+    b.tube([[o.x, y - 0.4, o.z], [o.x + c * 0.18, y + o.h * 0.4, o.z + s * 0.18], [o.x + c * 0.55, y + o.h * 0.75, o.z + s * 0.55], q], [0.22, 0.15, 0.13, 0.12], 7, PALE, 0.7, 1);
+    rosette(b, rn, A.FROND, q[0], q[1], q[2], 3.1, 1.35, 9, 1.15, -0.55, [1.02, 1.04, 0.92], 0.62, 1.12, 4);
+    rosette(b, rn, A.FROND, q[0], q[1] - 0.05, q[2], 3.0, 1.3, 8, 0.6, -1.0, [0.96, 1, 0.9], 0.56, 1.05, 4);
+    rosette(b, rn, A.FROND, q[0], q[1] - 0.15, q[2], 2.2, 0.9, 4, -0.7, -1.4, [1.25, 1, 0.7], 0.6, 0.85, 2);
+  }
   function trees(ctx, T, mat, stats) {
-    const { vrNear, vrGround, vrLCf } = API, low = API.LOD.tier === 0, C = new Map(), cut = low ? 16 : 30, mine = (World.ext.ujarrasDan && World.ext.ujarrasDan.mine) || [];
+    const { vrNear, vrGround, vrLCf } = API, low = API.LOD.tier === 0, C = new Map(), cut = low ? 16 : 30, mine = (World.ext.ujarrasDan && World.ext.ujarrasDan.mine) || [], eye = World.ujarrasOgled;
     for (let q = 0; q < places.length; q += 2) {
       const x = places[q], z = places[q + 1], nr = vrNear(x, z), dd = nr.i < 0 ? 200 : nr.dd, axis = nr.i < 0 ? 200 : Math.abs(nr.lat), rn = rng(Math.floor(World.ujarrasObcestje.hash(Math.round(x * 8), Math.round(z * 8)) * 2147483000) + 1), near = dd < cut, r = rn(), wood = vrLCf(x, z, 1);
       if (mine.some((m) => (x - m[0]) ** 2 + (z - m[1]) ** 2 < (m[2] + 1.4) ** 2)) continue;
+      if (eye && (x - eye[0]) ** 2 + (z - eye[1]) ** 2 < 17 * 17) continue;   // (the lookout: only its own plants)
       const kind = wood > 0.5 ? (r < 0.44 ? 0 : r < 0.68 ? 1 : r < 0.79 ? 2 : r < 0.95 && dd < 45 ? 3 : 0) : (r < 0.68 ? 0 : r < 0.8 ? 4 : r < 0.9 ? 2 : 1);
       const h = kind === 3 ? 2.2 + rn() * 3.2 : kind === 1 ? 14 + rn() * 7 : kind === 2 ? 8 + rn() * 5 : kind === 4 ? 7 + rn() * 4 : 8 + rn() * 7.5, key = (near ? 'n' : 'f') + Math.floor(x / 96) + ',' + Math.floor(z / 96);
       let b = C.get(key); if (!b) C.set(key, b = new Buf()); tree(b, rn, kind, x, vrGround(x, z) - 0.1, z, h, Math.max(1.8, axis - 4.6), near); stats.trees++; if (near) stats.near++;
     }
+    { const rn = rng(77); for (const o of own) { const key = 'n' + Math.floor(o.x / 96) + ',' + Math.floor(o.z / 96); let b = C.get(key); if (!b) C.set(key, b = new Buf()); planted(b, rn, o); } }
     const L = []; for (const [k, b] of C) { const m = b.mesh(mat, k[0] === 'n' ? 'ujDrevje' : 'ujGozd', k[0] === 'n'); ctx.root.add(m); L.push([m, 430]); }
     places = []; return L;
   }
@@ -513,13 +533,13 @@
       const bar = side > 0 ? T.br[i] : T.bl[i], e = T.wAt ? T.wAt(i) : T.w, tx = T.nz[i], tz = -T.nx[i];
       if (!(bar > e)) continue;
       // the verge: tufts of grass between the asphalt and the barrier, taller towards the barrier
-      const nv = low ? 2 : 5;
+      const wide = bar - e - 0.4, nv = clamp(Math.round(wide * (low ? 1.2 : 4.6)), 2, low ? 8 : 34), dl = Math.hypot(T.px[i + 1] - T.px[i], T.pz[i + 1] - T.pz[i]) || 1, dx = (T.px[i + 1] - T.px[i]) / dl, dz = (T.pz[i + 1] - T.pz[i]) / dl;
       for (let j = 0; j < nv; j++) {
-        const u = hash(i * 11 + j, side * 71 + 5), o = e + 0.28 + (bar - e - 0.5) * Math.pow(u, 0.75), al = (hash(i * 11 + j, side * 71 + 6) - 0.5) * 2.2, x = T.px[i] + T.nx[i] * side * o + tx * al, z = T.pz[i] + T.nz[i] * side * o + tz * al, f = patch(x * 2.2, z * 2.2);
-        if (f < 0.34 || ctx.excluded(x, z) || people(x, z)) continue;
-        const nr = vrNear(x, z); if (nr.i < 0 || nr.dd > 0.1 || Math.abs(nr.lat) < e + 0.15) continue;
-        const rn = rng(Math.floor(hash(i * 13 + j, side * 5 + 9) * 2147483000) + 1), t = clamp((o - e) / Math.max(1, bar - e), 0, 1), h = (0.13 + 0.24 * t) * (0.7 + 0.6 * rn()) * (0.6 + f), dry = patch(x * 0.7 + 90, z * 0.7);
-        tuft(buf(x, z, 'g'), rn, rn() < 0.22 ? A.WEED : A.SOD, x, vergeY(T, i, side, o) - 0.03, z, h * (2.6 + rn()), h, low ? 2 : 3, 0.5, vary(rn, dry > 0.6 ? [1.16, 1.02, 0.86] : [0.94, 1.04, 0.86], 0.26), 0.62, 1.1); stats.tufts++;
+        const u = (j + hash(i * 37 + j, side * 71 + 5)) / nv, o = e + 0.34 + wide * u, al = (hash(i * 37 + j, side * 71 + 6) - 0.5) * 2.1, x = T.px[i] + T.nx[i] * side * o + tx * al, z = T.pz[i] + T.nz[i] * side * o + tz * al, f = patch(x * 2.2, z * 2.2);
+        if (hash(i * 37 + j, side * 71 + 7) > f * 1.9 - 0.25 || ctx.excluded(x, z) || people(x, z)) continue;
+        const nr = vrNear(x, z); if (nr.i < 0 || nr.dd > 0.1 || Math.abs(nr.lat) < e + 0.2) continue;
+        const rn = rng(Math.floor(hash(i * 41 + j, side * 5 + 9) * 2147483000) + 1), t = clamp((o - e) / 3.4, 0, 1), h = (0.17 + 0.2 * t) * (0.7 + 0.6 * rn()) * (0.62 + 0.8 * f), dry = patch(x * 0.7 + 90, z * 0.7), weed = f > 0.55 && rn() < 0.2;
+        band(buf(x, z, 'g'), rn, weed ? A.WEED : A.SOD, x, vergeY(T, i, side, o) - 0.03, z, dx, dz, (weed ? 0.5 : 0.75) + 0.6 * rn(), h * (weed ? 1.15 : 1), 0.25 + 0.5 * rn(), vary(rn, dry > 0.56 ? [1.2, 1.04, 0.92] : [1, 1.04, 0.9], 0.24), 0.8, 1.14); stats.tufts++;
       }
       for (let j = 0; j < OFFS.length; j++) {
         const st = j ? OFFS[j] - OFFS[j - 1] : 0.7, per = T.ds / st, n = Math.floor(per + hash(i * 17 + j, side * 3 + 1));
@@ -538,8 +558,9 @@
           if (kind === 0) { const L = (0.75 + rn() * 0.7) * tall, c = vary(rn, [0.98, 1.04, 0.92], 0.3); if (nearby) rosette(b, rn, A.FROND, x, y, z, L * 1.15, L * 0.62, 7, 1.12, 0.05, c, 0.5, 1.14, 2); else tuft(b, rn, A.FERN, x, y, z, L * 1.9, L * 1.5, 3, 0.62, c, 0.55, 1.1); }
           else if (kind === 1) { const H = (1 + rn() * 1.1) * tall; tuft(b, rn, A.BIG, x, y, z, H * 1.05, H, nearby ? 4 : 3, 0.36, vary(rn, [1, 1.04, 0.95], 0.26), 0.55, 1.12); }
           else if (kind === 2) { const R0 = (0.62 + rn() * 0.75) * tall, c = vary(rn, [0.96, 1, 0.94], 0.36); crown(b, rn, x, y + R0 * 0.72, z, R0, R0 * 0.85, nearby ? 5 : 3, nearby ? 2 : 1, R0 * (nearby ? 1.15 : 1.5), rn() < 0.55 ? A.LEAF : A.FINE, c, 0.5); }
-          else if (kind === 3) { const H = (0.7 + rn() * 0.8) * tall, dry = patch(x * 0.6 - 30, z * 0.6 + 60); tuft(b, rn, A.TALL, x, y, z, H * 0.95, H, 3, 0.34, vary(rn, dry > 0.62 ? [1.14, 1.04, 0.9] : [0.96, 1.05, 0.88], 0.26), 0.55, 1.14); }
-          else { const H = (0.38 + rn() * 0.4) * tall; tuft(b, rn, A.WEED, x, y, z, H * 1.9, H, 3, 0.6, vary(rn, [1, 1.05, 0.94], 0.3), 0.55, 1.1); }
+          else if (kind === 3) { const H = (0.62 + rn() * 0.7) * tall, dry = patch(x * 0.6 - 30, z * 0.6 + 60), c = dry > 0.62 ? [1.12, 1.03, 0.9] : [0.95, 1.03, 0.87];
+            for (let q = 0; q < (nearby ? 4 : 2); q++) band(b, rn, q & 1 ? A.TALL : A.SOD, x + (rn() - 0.5) * H * 1.5, y, z + (rn() - 0.5) * H * 1.5, dx, dz, H * (q & 1 ? 1 : 1.7), H * (q & 1 ? 1 : 0.72) * (0.8 + rn() * 0.3), 0.15 + 0.4 * rn(), vary(rn, c, 0.24), 0.6, 1.12); }
+          else { const H = (0.36 + rn() * 0.36) * tall, c = vary(rn, [1, 1.05, 0.94], 0.26); for (let q = 0; q < (nearby ? 3 : 2); q++) band(b, rn, A.WEED, x + (rn() - 0.5) * H * 1.6, y, z + (rn() - 0.5) * H * 1.6, dx, dz, H * 1.7, H, 0.35 + 0.5 * rn(), c, 0.62, 1.1); }
           stats.bushes++;
         }
       }
