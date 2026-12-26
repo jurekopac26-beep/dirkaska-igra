@@ -550,7 +550,7 @@
   // element. ce uporabnik klikne na haubo se odpre menu. ce uporabnik klikne karkoli drugega gre kamera nazaj na svojo startno pozicijo
   // in hauba se zapre.«: hoodView: the bonnet up and the camera over the bay with no menu; a part or the bonnet tapped: its menu)
   let hoodView = false;
-  function hoodOff() { if (!hoodView) return; hoodView = false; if (!menu) G.bayCam(false); }   // (#1766, 19. 12.: the camera back, the bonnet stays up till tapped)
+  function hoodOff() { if (!hoodView) return; hoodView = false; if (G.cabTilts) G.openPart('hood', false); if (!menu) G.bayCam(false); }   // (#1766, 19. 12.: the camera back, the bonnet stays up till tapped)
   // (24. 12. 2026: a menu's first laying out takes several times the next ones' time (its styles, its fonts, each word's shape): done
   // ahead once the garage stands still, one part's words a step (G.work, resting while the finger turns the car), in a stand-in not seen
   // and not read out)
@@ -733,7 +733,7 @@
   let svcChip = null;
   // POPRAVI: the bodywork service straight from the car's view, while it stands there with the damage of a race (none to pay for: just gone)
   function popravi() { const c = C(); if (!skodaJe(c)) { if (umazanJe(c)) { pustiSkodo(c, GO().oprano(c.skoda)); save(); render(); if (G.cur) { GO().skoda(THREE, G.cur, c.skoda || null); G.setCond(); } } return; }   // (setCond: the model's dirt and scratches anew, the wash seen at once)
-    if (imam(c) && svcCost(c, ['body']).list.length) doService(['body']); else { const w = !!c.wreck && !(GO() && GO().dirkaOf(c.skoda)); delete c.wreck; pustiSkodo(c, GO() ? GO().popravljeno(c.skoda) : null); karOut(S.car, 0); save(); render(); if (w) G.reshow(spec(S.car)); else if (GO() && G.cur) { GO().skoda(THREE, G.cur, c.skoda || null); G.setCond(); } } }
+    if (imam(c) && svcCost(c, ['body']).list.length) doService(['body']); else { const w = !!c.wreck && !(GO() && GO().dirkaOf(c.skoda)); delete c.wreck; pustiSkodo(c, GO() ? GO().popravljeno(c.skoda) : null); karOut(S.car, 0); save(); render(); if (w || G.cabUp) { hoodOff(); G.reshow(spec(S.car)); } else if (GO() && G.cur) { GO().skoda(THREE, G.cur, c.skoda || null); G.setCond(); } } }
   function pustiSkodo(c, s) { if (s) c.skoda = s; else delete c.skoda; }
   function doService(ids) {
     const c = C(); if (!imam(c)) return;
@@ -747,6 +747,7 @@
     if (c.kar) { karOut(S.car, p); if (p > 0) { G.sfx('coin'); toast(tr('Plačano iz kariere: {0}.', eur(p))); } }
     svcChip = { a, b: condPc(c), left: list.length };   // (its end on the chip: the state before → after, as the power after an upgrade)
     save(); render();
+    if (G.cabTilts) { hoodOff(); G.openPart('hood', false); }   // (B742: a cab over its engine down before the service)
     G.service(list.map(s => s.id), { clean: 1, body: 1, engine: 1 });
   }
   // (a car not bought: the colour picked is the player's, saved also when it is the one shown already or the factory's: the menu and the race draw it, B860)
@@ -791,7 +792,12 @@
   // out), a maquette (its car onto the table), the SERVICE button,
   // a colour circle (the paint in that colour), the lift (the car up, seen from below; again: down), the car (its wheels: the tyres; its body: the
   // aero kits); elsewhere: the menu closed
+  // (B858, the user's decision of 25. 12., d14-kabina: a quick second tap on a truck's cab that is just tipping met the shelf behind it, the
+  // camera on its way: till the cab is up (cabTilt, ~1 s) a tap at the same place does nothing; one elsewhere, or after it, works at once)
+  const TIP_PX = 40; let tipAt = null;   // (the same place: within 40 CSS px of the tap that tipped the cab, a finger's double tap)
   function onTap(x, y) {
+    if (tipAt && G.cabTilts && G.isOpen('hood') && G.cabUp < 1 && Math.hypot(x - tipAt[0], y - tipAt[1]) <= TIP_PX) return;
+    tipAt = null;
     const h = G.pick(x, y); G.sound(S.sound);
     if (h && h.kind === 'pod') { closeMenu(); return; }   // (seen from below, no part by the finger: nothing but an open menu shut; the view stays)
     if (!h) { closeMenu(); return; }
@@ -807,7 +813,7 @@
     const hoodMenu = h.key === 'car:hood' && hoodView && !menu && shows('hauba');
     if (!hoodMenu && (h.key === 'car:hood' || h.key === 'car:door' || h.key === 'car:trunk') && h.part && G.isOpen && G.isOpen(h.part)) { G.openPart(h.part, false); closeMenu(); G.bayCam(false); hoodView = false; return; }
     if (h.key === 'car:hood' && h.part === 'hood' && !hoodView && !(menu && menu.part === 'hood')) {   // (N20: the bonnet up, the camera over the bay, no menu)
-      closeMenu(); G.markOff(); if (G.openPart('hood') && G.bayCam(true)) { hoodView = true; return; } G.openPart('hood', false); }
+      closeMenu(); G.markOff(); if (G.openPart('hood') && G.bayCam(true)) { hoodView = true; if (G.cabTilts) tipAt = [x, y]; return; } G.openPart('hood', false); }
     let m = null;
     if (h.kind === 'mq') { const id = cabinet()[h.i]; closeMenu(); if (id) pickCar(id); return; }   // (a maquette: its car onto the table)
     if (h.lamp != null && EL.zarometi) m = { el: 'zarometi', key: null, car: true };   // (a lit head lamp: the lamps' menu, not the paint (Kolibri, A1, 15. 12.))

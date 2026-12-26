@@ -51,17 +51,18 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         rear: { x: -2.922, y: 0.98, z: 0.42, part: 'body' } },
       relijske_luci: { bumper: [2.944, 0.56, 0.25], nose: [2.8, 1.36], intake: [2.803, 1.58, 1.86, 0.62], roof: [2.535, 0.6], pod: [2.78, 1.86, 1.36, 0.6], foot: 1.18, part: 'bumperF' },
       // (sklop 2 · streha) none: the deflector covers the cab's roof from the windscreen's top to the rear wall (a sunroof, a scoop or the
-      // aerials would be in it); no rear window for the louvres
+      // aerials would be in it). The louvres over the cab's rear window (upright, between the stacks): a truck's guard over the glass behind the driver
+      zaluzije: { x0: 0.655, y0: 2.04, x1: 0.655, y1: 2.36, w: 0.65, part: 'body' },
       // (sklop 2 · zadaj) the tail lamps in place of the stock ones in their black panels (on their side: the room's long way across); no
       // exhaust of the garage's (the stacks behind the cab) and no boot; the tow points in place of the towing eye and on the rear bar's tube;
       // the flaps behind the front wheels and on the rear bar (the rear mudguards end over the tyre's back: the bar's tube holds them)
       zadnje_luci: { x: -2.902, zc: 0.72, yc: 1.0, w: 0.14, h: 0.3, s: 0.9, shape: [[-0.17, -0.06], [-0.17, 0.06], [0.17, 0.06], [0.17, -0.06]], hosts: ['tailL', 'tailR'] },
       vlecne_kljuke: { f: [2.95, 0.54, 0], r: [-2.95, 0.72, 0.3], tube: [2.95, null] },
       lovilci_blata: { x: [1.04, -2.815], z: [0.84, 1.2], y: [0.79, 0.3], parts: ['body', 'body', 'bumperR', 'bumperR'] },
-      // (sklop 2 · bok) the car's mirrors on the A-pillars (in place of the big stock ones on their arms), the doors (no glass of the garage's:
-      // the stock ones' in the loft), the brakes, the nuts
+      // (sklop 2 · bok) the car's mirrors on the A-pillars (in place of the big stock ones on their arms), the doors (their glass for the
+      // window net and the light glass, inside its black frame; the frame itself stays the stock one), the brakes, the nuts
       ogledala: { x: 2.54, y: 2.2, z: 1.29, w: 0.07, h: 0.12, d: 0.18, z0: 1.215 },
-      vrata: { x: [1.0, 2.49], y: [1.16, 1.96], handle: [1.12, 1.72, 1.256, 0.16, 0.035], win: null, rub: 1.36, crease: [1.36, 1.4], rubSide: true },
+      vrata: { x: [1.0, 2.49], y: [1.16, 1.96], handle: [1.12, 1.72, 1.256, 0.16, 0.035], win: [[1.62, 0.06], [2.43, 0.06], [2.43, 0.92], [1.62, 0.92]], netIn: 0.006, rub: 1.36, crease: [1.36, 1.4], rubSide: true },
       zavore: { s: 1 }, matice: { k: 10, r: 0.24 },
       // (sklop 3 · barve) no stripes and no decals (the roof under the deflector, no bonnet: their bonnet's options would have no place);
       // the sun strip across the windscreen's top; the fuel cap on the fuel cell's right side over the skirt; the calipers
@@ -78,6 +79,14 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // skirts, the stacks, the mirrors, the bare chassis behind the cab with its rear bumper bar, in their parts. The livery: the cab in the
     // paint, the bumper, deflector and skirts' stripes in the stripe colour; the start number on the deflector and on both doors (K.number)
     look: {
+      // (B664, the user 24. 12.: »Cela kabina se nagne naprej, vidi se motor«: the garage turns the whole cab forward on the hinge across
+      // its front foot (garage3d.js cabTilt; the CISTERNA has its own, B712). The cab: all of the body
+      // from its rear wall (x0) at or over its foot (y0), but the bumper's parts (keep) and the engine's pieces that stand up into the
+      // cab (stay: the radiator, its two hoses' ends, the parts between the seats); box: where a separate mesh counts as the cab's)
+      cabTilt: { hinge: [2.78, 1.2], deg: 46, sec: 1.1, x0: 0.65, y0: 1.145, keep: ['bumperF', 'headL', 'headR', 'fogL', 'fogR', 'lipF', 'splitter'],
+        stay: [[2.6, 2.76, 1.19, 1.92, -0.87, 0.87], [2.05, 2.76, 1.1, 1.27, 0.04, 0.58], [2.4, 2.76, 1.1, 1.27, -0.58, -0.15], [1.2, 1.8, 1.19, 1.46, -0.26, 0.3]],
+        parts: { cab: { krilo: 1, zaluzije: 1, stresna_zajemalka: 1, relijske_luci: [5, 16] }, frame: { turbo: 1, cip: 1, filter_zraka: 1, akumulator: 1 } },
+        box: [0.66, 3.1, 1.3, 3.2], floor: 0x5a6068, cam: { at: [2.0, 1.45, 0], back: 1, side: -0.2, pitch: 0.5, wide: 1.6, high: 1.9, dist: 4.0 } },
       body: { len: 5.9, wid: 2.5, roofY: 2.69, wz: 0.2,
         //       x     w     yb    ybelt  wt    yt    cr    kind  tuck
         // (soft edges, the user's: the cab's four upright corners round from the roof down (in plan, r 0.18 at the rear, 0.24 at the
@@ -127,6 +136,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         }
         for (const z of [-0.55, 0.45]) K.bar([2.79, 2.02, z - 0.5], [2.78, 2.06, z + 0.5], 0.014, B, { n: 4, part: 'wiperFront' });   // the wipers
         K.rect(0.655, 2.2, 0, 1.3, 0.32, G, { dir: '-x', part: 'body' });                     // the rear window
+        K.part('body', () => K.deli('zaluzije', () => {}));                                   // (the garage's louvres over it: mounts.zaluzije; none stock)
         // ---- the grille: the front face (the cap) with a big black grille, chrome bars, and the place of a badge (none) ----
         K.part('grille', () => {
           K.deli('maska', () => K.grille(2.803, 1.58, 0, 1.86, 0.62, { slats: 5, slatCol: [0.55, 0.56, 0.6], frame: CH, frameH: 0.03 }));   // (the garage's grille in its place: mounts.maska)
