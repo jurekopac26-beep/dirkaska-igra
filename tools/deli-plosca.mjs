@@ -16,7 +16,7 @@ import { serve, launch, openGame } from '../tests/browser/lib.mjs';
 const ROOT = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2), flag = (k) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : null; };
 const compact = args.includes('--compact') ? (args.splice(args.indexOf('--compact'), 1), true) : false, ask = (flag('--ask') || '').split('|').filter(Boolean);
-const four = args.includes('--stirje') ? (args.splice(args.indexOf('--stirje'), 1), true) : false, outDir = flag('--out');
+const four = args.includes('--stirje') ? (args.splice(args.indexOf('--stirje'), 1), true) : false, outDir = flag('--out'), VIEW = flag('--view');   // (--view car34r: another camera of VIEWS for every element)
 let car = flag('--car') || 'kolibri'; const cars = car.split(','); car = cars[0]; const title = flag('--title'), color = parseInt(flag('--color') || '0x2f6fd6'), NS = (flag('--ns') || '').split(',').filter(Boolean).map(Number);
 const els = (args[0] || '').split(',').filter(Boolean);
 if (!els.length || NS.some(n => !(n >= 1 && n <= 16))) { console.log('usage: node tools/deli-plosca.mjs <element[,element …]> [--car kolibri] [--ns 1,6,11,16] [--title "…"] [--color 0xRRGGBB]'); process.exit(2); }
@@ -74,7 +74,7 @@ try {
   const model = (id) => page.evaluate((id) => { const m = Core.MODELS.find(m => m.id === id); return m && { len: m.len, wid: m.wid, ht: Render.kitInfo(id) ? Render.kitInfo(id).bbox.max[1] : 1.4, mounts: Object.keys((m.def && m.def.mounts) || {}), wing: m.def && m.def.mounts && (a => a && a.rods && /^fender/.test(a.part || '') ? [a.x, a.z] : null)(m.def.mounts.antena), lamp: m.def && m.def.mounts && m.def.mounts.zarometi ? [m.def.mounts.zarometi.x, m.def.mounts.zarometi.yc] : null, cap: m.def && m.def.mounts && m.def.mounts.zamasek || null }; }, id);
   let M = await model(car); if (!M) throw new Error('no such vehicle: ' + car);
   const K = { len: 3.7, wid: 1.65, ht: 1.36 }, sc = (v) => [v[0] * M.len / K.len, v[1] * M.ht / K.ht, v[2] * M.wid / K.wid];   // (KOLIBRI's size: its cameras on another car)
-  const cam = (el) => { const v = VIEWS[GHOST[el] || el] || VIEWS[REAR.includes(el) ? 'car34r' : 'car34f'], f = (v) => { const p = sc(v.p), t = sc(v.t);
+  const cam = (el) => { const v = VIEWS[VIEW] || VIEWS[GHOST[el] || el] || VIEWS[REAR.includes(el) ? 'car34r' : 'car34f'], f = (v) => { const p = sc(v.p), t = sc(v.t);
       if (el === 'antena' && M.wing) { const [x, z] = M.wing, s = Math.sign(z) || 1, y = 0.62 * M.ht; return { p: [x + 2.1, y + 0.75, z + s * 2.3], t: [x - 0.08, y + 0.22, z], fov: 19 }; }   // (the aerial on a front wing, MEDVED's: aimed at its foot, from its own side)
       if (el === 'zamasek' && M.cap) { const c = M.cap, s = Math.sign(c.z) || 1; return c.top ? { p: [c.x - 0.9, c.y + 1.1, c.z + 0.9], t: [c.x, c.y, c.z], fov: 15 } : { p: [c.x + 0.4, c.y + 0.21, c.z + s * 1.67], t: [c.x - 0.02, c.y, c.z], fov: 15 }; }   // (aimed at the car's own cap, from its side)
       if (el === 'zarometi' && M.lamp) { const d = [M.lamp[0] - t[0], M.lamp[1] - t[1], 0]; return { p: p.map((q, i) => q + d[i]), t: t.map((q, i) => q + d[i]), fov: v.fov, brake: v.brake }; }   // (aimed at the car's lamps: their face's x, their height)

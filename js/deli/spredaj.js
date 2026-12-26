@@ -418,7 +418,52 @@
 
   // ================================================================ zmigavci: the indicators (front, the fenders' repeaters; the mirrors' and
   // the rear's on the options that have them), in place of the stock amber lenses
-  function zmigavci(K, n, m) {
+  // the room round the lens in cm, rows only where it is short of the usual [14, 9, 5, 5] and [9, 9, 3, 3]: f the front's and r the rear's
+  // [inward, outward, down, up], s the repeater's [back, forward, down, up]; yaw: how the face falls away outward (JASTREB's round wing)
+  const BLR = {
+    f: { miska: [11, 9, 5, 3], raketa: [14, 3, 5, 5], skorpijon: [14, 6, 2, 4], modras: [14, 6, 5, 5], jastreb: [4, 4, 4, 5], gad: [3, 5, 5, 4], zmaj: [1, 10, 6, 6], medved: [14, 0, 0, 0],
+      hrosc: [14, 7, 0, 5], kamen: [11, 3, 0, 6], superkombi: [14, 3, 6, 6], osa: [14, 2, 6, 6], gams: [14, 6, 5, 5], tur: [14, 9, 0, 0], zrcalni: [11, 3, 0, 6], skobec: [14, 9, 1, 5],
+      sovadirka: [3, 5, 5, 4], los4x4: [0, 9, 0, 0], mamut: [0, 9, 0, 0], nosorogmt: [0, 9, 0, 0], pmestni: [14, 1, 5, 5], pterenec: [14, 4, 6, 6] },
+    s: { panter: [9, 4, 3, 3], skorpijon: [0, 9, 0, 0], modras: [9, 3, 3, 3], pescenjak: [6, 3, 3, 3], hrosc: [2, 0, 0, 1], kozorog: [9, 2, 1, 3], tiger: [9, 0, 0, 0], kamen: [9, 1, 3, 3],
+      superkombi: [9, 2, 2, 3], osa: [9, 2, 2, 3], sakal: [4, 9, 3, 3], gams: [4, 9, 3, 3], zrcalni: [9, 1, 3, 3], mrozdirka: [9, 0, 0, 3], mamut: [0, 9, 0, 3], slonmt: [3, 9, 2, 3],
+      pkompaktnix: [6, 3, 3, 3], pmalix: [6, 3, 3, 3], postri: [0, 0, 3, 3], pkupex: [6, 3, 3, 3] },
+    r: { miska: [0, 4, 3, 3], raketa: [9, 2, 3, 3], skorpijon: [9, 3, 3, 3], jastreb: [9, 9, 3, 0], hrosc: [0, 0, 0, 3], kamen: [9, 9, 0, 0], vran: [9, 3, 3, 2], los4x4: [9, 6, 3, 3] },
+    yaw: { jastreb: -0.72 } };
+  // the three that are sold (2, 5, 9; L 0, 1, 2), each a block of its own, growing from the stock lens's size: a clear glass in a chrome ring with
+  // the amber bulb in it; a long dark block, a white line over a row of LEDs; the longest, a wedge that widens to a point outward, with
+  // chevrons running to it. Every one has its lamp at the rear too (m.rear), so that the chase camera sees it
+  function blink(K, L, m, M) {
+    const F = m.front, S = m.side, R = m.rear, id = M.id, CH = K.chrome, t = [0.24, 0.6, 1][L], pr = [0.007, 0.011, 0.015][L], yw = BLR.yaw[id] || 0, yn = 1 / Math.hypot(1, yw);
+    // w x h the stock lens, W x H the dearest one's, room [a, b, down, up]; at(u, v, d): a point of the face, u along it (outward; forward on a side), d off it
+    const block = (w, h, W, H, room, dp, at, out, o) => {
+      const [ra, rb, rd, ru] = room.map(v => v / 100), eu = Math.min(Math.max(0, W - w), ra + rb), ev = Math.min(Math.max(0, H - h), rd + ru);
+      const a = Math.min(ra, Math.max(eu * 0.62, eu - rb)), d = Math.min(rd, Math.max(ev * 0.5, ev - ru));
+      const u0 = -w / 2 - t * a, u1 = w / 2 + t * (eu - a), v0 = -h / 2 - t * d, v1 = h / 2 + t * (ev - d), uc = (u0 + u1) / 2, vc = (v0 + v1) / 2, W1 = u1 - u0, H1 = v1 - v0;
+      const slab = (P, col) => K.plate(P.map(([u, v]) => at(u, v, (pr - dp) / 2)), pr + dp, col, o), pane = (P, col, k) => fc(K, P.map(([u, v]) => at(u, v, pr + k * 0.0014)), col, out, o);
+      const box4 = (c, e, b, f) => [[c - b, e - f], [c + b, e - f], [c + b, e + f], [c - b, e + f]];
+      const pill = (b, f, c) => [[-b, -f + c], [-b + c, -f], [b - c, -f], [b, -f + c], [b, f - c], [b - c, f], [-b + c, f], [-b, f - c]].map(([x, y]) => [uc + x, vc + y]);
+      if (L === 0) { const q = Math.min(W1, H1), c = q * 0.32, r = q * 0.27, k = K.hi ? 10 : 6;
+        slab(pill(W1 / 2, H1 / 2, c), CH); pane(pill(W1 / 2 - 0.006, H1 / 2 - 0.006, c * 0.8), [0.9, 0.92, 0.95], 1);
+        pane(Array.from({ length: k }, (_, i) => [uc + r * Math.cos(2 * Math.PI * i / k), vc + r * Math.sin(2 * Math.PI * i / k)]), AMB, 2); return; }
+      if (L === 1) { const k = Math.max(3, Math.min(6, Math.round(W1 / H1 * 1.2)));
+        slab(box4(uc, vc, W1 / 2, H1 / 2), [0.13, 0.13, 0.14]); pane(box4(uc, vc + H1 * 0.34, W1 / 2 - 0.006, H1 * 0.075), WHITE, 1);
+        for (let i = 0; i < k; i++) pane(box4(u0 + 0.004 + (W1 - 0.008) * (i + 0.5) / k, vc - H1 * 0.11, (W1 - 0.008) / k * 0.39, H1 * 0.27), AMB, 1); return; }
+      // the wedge: tip its point, y(u) its half height there
+      const tip = Math.min(H1 * 0.42, W1 * 0.2), y = (u) => H1 / 2 * (0.6 + 0.4 * (u - u0) / (W1 - tip)), ue = u1 - tip, k = Math.max(3, Math.min(6, Math.round(W1 / H1))), wd = (W1 - 0.012) / k;
+      const wedge = (e) => [[u0 + e, vc - y(u0) + e], [ue - e * 0.3, vc - H1 / 2 + e], [u1 - e * 1.3, vc], [ue - e * 0.3, vc + H1 / 2 - e], [u0 + e, vc + y(u0) - e]];
+      slab(wedge(0), ALB); pane(wedge(0.006), [0.1, 0.1, 0.11], 1);
+      for (let i = 0; i < k; i++) { const p = (i + 1) / k, ca = u0 + 0.007 + wd * i, cw = wd * 0.52, cs = Math.min(wd * 0.42, tip * 0.8), f = (y(ca + wd * 0.3) - 0.006) * 0.86, col = AMB2.map((v, j) => v + (AMB[j] - v) * p * p);
+        for (const s of [-1, 1]) pane([[ca, vc + s * f], [ca + cw, vc + s * f], [ca + cw + cs, vc], [ca + cs, vc]], col, 2); } };
+    const RF = BLR.f[id] || [14, 9, 5, 5], RS = BLR.s[id] || [9, 9, 3, 3], RB = BLR.r[id] || [9, 9, 3, 3];
+    for (const sd of [-1, 1]) { const i = sd < 0 ? 0 : 1;
+      const at1 = (u, v, d) => [F.x + u * yw + d * yn, F.y + v, sd * (F.z + u - d * yw * yn)], at2 = (u, v, d) => [S.x + u, S.y + v, sd * (S.z + d)], at3 = (u, v, d) => [R.x - d, R.y + v, sd * (R.z + u)];
+      const o1 = { part: F.parts ? F.parts[i] : F.part }, o2 = { host: S.hosts ? S.hosts[i] : S.host };
+      K.at(F.x, F.y, sd * F.z, () => block(F.w, F.h, F.w * 1.55 + 0.1, F.h * 1.4 + 0.018, RF, 0.05, at1, [1, 0, 0]), o1);
+      K.at(S.x, S.y, sd * S.z, () => block(0.065, 0.026, 0.17, 0.05, RS, 0.028, at2, [0, 0, sd]), o2);
+      if (R) K.at(R.x, R.y, sd * R.z, () => block(0.07, 0.026, 0.3, 0.056, [RB[0] + 4, RB[1] + 4, RB[2], RB[3]], 0.05, at3, [-1, 0, 0]), R.hosts ? { host: R.hosts[i] } : { part: R.part }); }
+  }
+  function zmigavci(K, n, m, M) {
+    if (n === 2 || n === 5 || n === 9) return blink(K, [2, 5, 9].indexOf(n), m, M);
     const F = m.front, S = m.side, R = m.rear, MI = m.mirror, CH = K.chrome;
     const CLEAR = [0.9, 0.91, 0.93], SMK = [0.2, 0.2, 0.22];
     // a lamp on a face: dir 'x' (the front), '-x' (the rear), 'z' / '-z' (a side): its lens a rounded rectangle w x h (r its corners),
@@ -437,11 +482,11 @@
       else if (L.leds) { const k = L.leds; for (let i = 0; i < k; i++) at(-w / 2 + w * (i + 0.5) / k, 0, Math.min(h * 0.5, w / k * 0.6), h * 0.5, L.dot || AMB); }
       else if (L.bulb) at(w * 0.1, 0, h * 0.62, h * 0.62, L.bulb);
       if (L.drl) at(0, h * 0.3, w * 0.94, h * 0.2, WHITE); };
-    // the option: the front's look, the repeater's (on the fenders, or on the mirrors), the rear's (k: segments; null: none)
+    // the other options (null: blink's own): the front's look, the repeater's (on the fenders, or on the mirrors), the rear's (k: segments; null: none)
     const looks = [
-      { lens: AMB, rib: true }, { lens: CLEAR, bulb: AMB }, { lens: SMK, bulb: AMB2 }, { lens: AMB, frame: CH },
-      { lens: CLEAR, leds: 4 }, { lens: SMK, leds: 4 }, { lens: CLEAR, leds: 4, mirror: true }, { lens: CLEAR, leds: 4, frame: CH },
-      { lens: [0.14, 0.14, 0.15], seq: 5 }, { lens: SMK, seq: 5 }, { lens: [0.14, 0.14, 0.15], seq: 5, rear: true }, { lens: [0.14, 0.14, 0.15], seq: 6, drl: true },
+      { lens: AMB, rib: true }, null, { lens: SMK, bulb: AMB2 }, { lens: AMB, frame: CH },
+      null, { lens: SMK, leds: 4 }, { lens: CLEAR, leds: 4, mirror: true }, { lens: CLEAR, leds: 4, frame: CH },
+      null, { lens: SMK, seq: 5 }, { lens: [0.14, 0.14, 0.15], seq: 5, rear: true }, { lens: [0.14, 0.14, 0.15], seq: 6, drl: true },
       { lens: CLEAR, leds: 5, rear: true }, { lens: [0.14, 0.14, 0.15], seq: 6, rear: true }, { lens: [0.14, 0.14, 0.15], seq: 6, drl: true, rear: true }, { lens: SMK, seq: 6, drl: true, rear: true, mirror: true, frame: CH }];
     const L = looks[n - 1]; if (!L) return;
     const seqLike = L.seq || L.leds, fw = seqLike ? F.w * 1.12 : F.w, fh = L.drl ? F.h * 1.2 : seqLike ? F.h * 0.8 : F.h;
