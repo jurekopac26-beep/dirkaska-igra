@@ -62,15 +62,15 @@ Meja nikjer ni črta: premikajo jo trije šumi (približno 6 m, 1,3 m in 0,3 m).
 
 | Cesta | Širina golega pasu | Kako |
 |---|---|---|
-| odprta, zelena pokrajina | približno 0,5 m | trava pride skoraj do asfalta |
-| odprta, suha pokrajina | do 1 m | širok prašen pas, malo trave |
+| odprta ali krog po javnih cestah (Hakone, Hiva Oa), zelena pokrajina | približno 0,5 m | trava pride skoraj do asfalta |
+| enako, suha pokrajina | do 1 m | širok prašen pas, malo trave |
 | mesto ali vas (Seul, Livorno, Luanda, Mombasa, Kotor, Portobelo, Tuzla) | 0,2 do 0,6 m | ozko, prah ob robu |
 | dirkališče | 0,1 m | ozek, urejen šiv; ob robnikih in njihovih koncih nič |
 | makadam na dirkališču (Kildare, Harju, Krásna Hôrka) | 0,6 m | rob proda in trave |
 | makadamska gorska cesta (Katu, Killar, Tapini, Pikes prod) | do 1 m | nasut prod se razredči v zemljo; kolesnice in kamenje ostanejo |
 | lasten tlak z robnim pasom (Santo Antão, Ngorongoro) | do 1 m | zemlja in trava prekrijeta svetli robni pas, kamni ponekod gledajo iz nje |
 
-Čisto ostane: mostovi, galerije, mesta z robnikom, zidom ali lastnim robom (`cestaRob`, `cestaCelo`), ustja stranskih cest (`World.cesta.cisto`), zamrznjene proge, London in Koli. Zürich je do pročelij tlakovan, zato prehoda nima.
+Čisto ostane: mostovi, galerije, mesta z robnikom, zidom ali lastnim robom (`cestaRob`, `cestaCelo`), ustja stranskih cest (`World.cesta.cisto`), zamrznjene proge, London in Koli. Zürich je do pročelij tlakovan, zato prehoda nima. Vozišče samo ni nikoli tla: ne beton na progi Rastro ne nasuti odsek na Hiva Oa, ki je narisan z istim materialom kot tla okrog njega.
 
 **Stopnje za izbiro:** `?prehod=0` brez, `?prehod=1` zmerno, `?prehod=2` močno (privzeto; `PRIVZETO` v `js/world-prehod.js`).
 

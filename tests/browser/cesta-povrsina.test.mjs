@@ -161,6 +161,20 @@ try {
   const ra = await build('rastro');
   T.check('Rastro: the land stays off the concrete (the user\'s even grey of 23. 12.), it only comes over its edge', ra.tla > 5 && ra.tlaCesta === 0 && ra.prehod > 0.4 && ra.raz === 0, JSON.stringify([ra.tla, ra.tlaCesta, ra.prehod, ra.raz]));
   T.check('Rastro: the concrete is concrete and gets wet with the road', !!ra.beton && ra.beton.look && ra.beton.dez && /cq[dp]\|/.test(ra.beton.key), JSON.stringify(ra.beton));
+  // (a stretch of Hiva Oa's road is unpaved, drawn in the ground's own material: the land comes up to its edge, not over the road)
+  const hi = await build('hiva'), hiTla = await page.evaluate(() => {
+    const t = window.__t, near = World.cesta.bliznji(t), v = new THREE.Vector3(), r = { cesta: 0, pokrita: 0, rob: 0 };
+    Render.world.root.traverse((o) => {
+      const a = o.isMesh && o.geometry.attributes; if (!a || !a.aPr) return; o.updateWorldMatrix(true, false);
+      for (let q = 0; q < a.position.count; q++) {
+        v.fromBufferAttribute(a.position, q).applyMatrix4(o.matrixWorld); const i = near(v.x, v.y, v.z); if (i < 0) continue;
+        const e = Math.abs((v.x - t.px[i]) * t.nx[i] + (v.z - t.pz[i]) * t.nz[i]) - t.wAt(i), dy = v.y - t.hy[i], ima = a.aPr.getY(q) > 0;
+        if (e < -0.6 && dy > 0 && dy < 0.6) { r.cesta++; if (ima) r.pokrita++; } else if (ima) r.rob++;
+      }
+    });
+    return r;
+  });
+  T.check('Hiva Oa: the unpaved stretch is road, not land', hi.prehod > 0.4 && hiTla.cesta > 300 && hiTla.pokrita === 0 && hiTla.rob > 500, JSON.stringify([hi.prehod, hiTla]));
 
   console.log('-- Santo Antao: a paving of its own, with a border built beside it');
   const sa = await build('santoantao'), robSa = await diff(0.5, 0, BREZ_ROBA('aPo'));

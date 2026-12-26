@@ -20,6 +20,7 @@
   const stopnja = () => { try { const m = /[?&]prehod=([0-2])/.exec(location.search); return m ? +m[1] : PRIVZETO; } catch (e) { return PRIVZETO; } };
   const DOSEG = 64, SIR = 4;   // (the attribute's scales, metres: Int16 normalised)
   const MESTO = { seoul: 0.3, livorno: 0.3, luanda: 0.45, mombasa: 0.5, kotor: 0.4, portobelo: 0.6, zurich: 0, tuzla: 0.2 };   // (towns: the verge's width by hand, metres; domneva)
+  const JAVNA = new Set(['hakone', 'hiva']);   // (closed loops of ordinary roads: the verge of an open road, not the neat one of a circuit)
   const LIN = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
   // the noise: r 4, g 16, b 32, a 64 waves a tile, each spread evenly over 0..1; no mipmaps (it is read inside a branch: WebGL1)
@@ -114,7 +115,7 @@ vec3 prBarva(vec3 c0, vec3 C, vec3 go) {
         let x = P.getX(q), y = P.getY(q), z = P.getZ(q); if (!enota) { v.set(x, y, z).applyMatrix4(m.matrixWorld); x = v.x; y = v.y; z = v.z; }
         const i = near(x, y, z); if (i < 0) { I[q] = -1; Ev[q] = 30; continue; }
         const dx = x - T.px[i], dz = z - T.pz[i], oo = dx * T.nx[i] + dz * T.nz[i], al = dx * T.tx[i] + dz * T.tz[i], e = Math.abs(oo) - T.wAt(i) - KR[oo < 0 ? 0 : 1][i], dy = y - (T.hasElev ? T.hy[i] : 0), ny = A.normal.getY(q);
-        I[q] = i * 2 + (oo < 0 ? 0 : 1); Ev[q] = e; if (e > 14 || Math.abs(al) > ds * 2 + e) continue;
+        I[q] = i * 2 + (oo < 0 ? 0 : 1); Ev[q] = e; if (e > 14 || (e < -0.6 && dy > -0.01) || Math.abs(al) > ds * 2 + e) continue;   // (ground on top of the road is the road itself: an unpaved stretch, a crossing)
         const pod = Math.abs(dy) - 0.35 * Math.max(0, e); Fv[q] = LIN(0.5, 0.8, ny) * (1 - LIN(0.35, 1.1, pod));
         if (e > -0.3 && e < 3) { blizu++; if (Fv[q] > 0.7) ravno++; }
       }
@@ -141,7 +142,7 @@ vec3 prBarva(vec3 c0, vec3 C, vec3 go) {
        width / 2 m; 0 where the edge is a kerb or stays clean] */
     R.vrste = []; R.vrsti = (D, NP, r0, t) => { const P = { t, pisi() { for (let k = 0; k < NP; k++) { const i = Math.min(N - 1, Math.floor((k + 0.5) / NP * N)); for (let si = 0; si < 2; si++) { const q = ((r0 + si) * NP + k) * 4; for (let c = 0; c < 3; c++) D[q + c] = Math.round(Math.min(1, R.pri(i, si, c)) * 255); D[q + 3] = KR[si][i] > 0 ? 0 : Math.round(Math.min(1, R.W[si][i] / 2) * 255); } } if (P.t) P.t.needsUpdate = true; } }; R.vrste.push(P); P.pisi(); return P; };
     // the verge's width: dry land wide, green narrow
-    const krog = !open, mesto = d.prehod != null ? d.prehod : MESTO[d.id], prod = (i) => T.sf && T.sf[i] === 5;
+    const krog = !open && !JAVNA.has(d.id), mesto = d.prehod != null ? d.prehod : MESTO[d.id], prod = (i) => T.sf && T.sf[i] === 5;
     for (let si = 0; si < 2; si++) { const W0 = new Float32Array(N), W = R.W[si];
       for (let i = 0; i < N; i++) { const t = (Math.min(nb - 1, Math.floor(i / B)) * 2 + si) * 3, g = R.G[t + 1], zel = (g - Math.max(R.G[t], R.G[t + 2])) / Math.max(0.05, g), suho = 1 - LIN(-0.02, 0.15, zel);
         W0[i] = clean[si][i] ? 0 : k * (mesto != null ? mesto : krog ? (prod(i) ? 0.6 : 0.1) : 0.5 + 0.55 * suho); }
