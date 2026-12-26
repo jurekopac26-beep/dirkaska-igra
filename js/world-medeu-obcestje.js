@@ -17,7 +17,7 @@
   const API = World.api, LK = API.PL_LOOK.medeu;
   if (!LK) return;
   const { box, cyl, caGround, vrNear } = API;
-  let T; API.sync.push(() => { ({ T } = API); SATC = null; PATHS = []; SPOT = null; BLD = []; BLDS = []; PF = null; PADS = []; });   // (free the last build's grids at the next build, whichever world it is: O-1-31, 5)
+  let T; API.sync.push(() => { ({ T } = API); SATC = null; PATHS = []; SPOT = null; BLD = []; BLDS = []; PF = null; PADS = []; HIS = []; });   // (free the last build's grids at the next build, whichever world it is: O-1-31, 5)
 
   // the ways from the road: [OSM way, kind (0 street, 1 service road or drive, 2 footway, 3 path or track, 4 steps, 5 boardwalk or footbridge),
   // surface (0 asphalt, 1 paving or concrete, 3 gravel, 4 dirt, 5 wood, 6 metal), width (dm), x, z, ...], out to ~60 m from the road (the rest
@@ -254,13 +254,13 @@
   LK.pre = function (o) {
     const r = basePre ? basePre.call(this, o) : undefined; if (!T) return r;
     const { exclPush, blds } = o;
-    BLDS = blds || []; PADS = (o.P && o.P.pads) || []; PATHS = paths(); MOVED = []; for (const b of BLDS) offWay(b, exclPush); SPOT = spots(); BLD = [];
+    BLDS = (blds || []).slice(); PADS = (o.P && o.P.pads) || []; PATHS = paths(); MOVED = []; for (const b of BLDS) offWay(b, exclPush); takeHouses(blds, exclPush); SPOT = spots(); BLD = [];
     for (const pa of PATHS) { const Q = pa.P; let acc = 99;
       for (let j = 1; j < Q.length; j++) { acc += Math.hypot(Q[j][0] - Q[j - 1][0], Q[j][1] - Q[j - 1][1]); if (acc < 2.5) continue; acc = 0;
         const [x, z] = Q[j], rr = keep(exclPush, x, z, pa.W / 2 + 0.8);
         if (rr < pa.W / 2 + 0.5) { const a = Q[j - 1], L = Math.hypot(x - a[0], z - a[1]) || 1, cx = -(z - a[1]) / L, cz = (x - a[0]) / L;
           for (const sg of [-1, 1]) keep(exclPush, x + cx * sg * pa.W / 2, z + cz * sg * pa.W / 2, 1.1); } }
-      if (blds && pa.P.some((p) => blds.some((b) => inBld(b, p[0], p[1])))) BLD.push(pa.id); }
+      if (pa.P.some((p) => BLDS.some((b) => inBld(b, p[0], p[1])))) BLD.push(pa.id); }
     const R = { bench: 1.3, bin: 0.6, guide: 1, board: 1.2, gate: 3.5, bike: 2 };
     for (const k in R) for (const q of SPOT[k]) keep(exclPush, q.x, q.z, R[k]);
     return r;
@@ -268,7 +268,7 @@
 
   /* ---- the furniture: laid after the road's own landmarks (out.medeuRoadside: what was built, the tests) ---- */
   const baseX = LK.extra;
-  LK.extra = function (o) { const r = baseX ? baseX.call(this, o) : undefined; if (!T || !PATHS.length) return r; PF = o.out.propFloor || null; o.out.medeuRoadside = lay(o); return r; };
+  LK.extra = function (o) { const r = baseX ? baseX.call(this, o) : undefined; if (!T || !PATHS.length) return r; PF = o.out.propFloor || null; HIS.forEach(level); o.out.medeuRoadside = lay(o); o.out.medeuHis = hise(o); return r; };
 
   // the verge's own top at a point within the road's room (between the two samples about it, as its mesh is drawn: the ditch and its rim follow the
   // barrier's line from sample to sample, so from the barrier's foot on each sample is asked at the same distance past its own barrier)
@@ -657,9 +657,216 @@
         box(g, hx, y + 0.75, hz, 0.05, 0.05, 0.85, hd, STEEL); }
       st.bikes++; }
 
+    // about each house along the road: paving a stride wide (trodden earth about the sheds) on the ground, the flat roofs' and the bath's own surface
+    const yard = (b) => { const p = b.pl; if (!p) return; const e = p.shed ? 1.3 : p.big ? 2.4 : 1.6, kd = p.wood && !b.bath ? 4 : 1, W = wayAt(b.x, b.z);
+      const tick = (l) => { const a = [-l - e - 0.5, -l - e * 0.55, -l], n = Math.max(1, Math.ceil((2 * l - 1.2) / 1.6)); for (let i = 0; i <= n; i++) a.push(-l + 0.6 + (2 * l - 1.2) * i / n); a.push(l, l + e * 0.55, l + e + 0.5); return a; }, A = tick(p.l), Z = tick(p.w);
+      const rows = Z.map((v) => A.map((u) => { const q = p.pt(u, v, 0), h = hAt(q[0], q[2], 0.05); return [q[0], h.y, q[2], h.b, h.hid, false, e - Math.hypot(Math.max(0, Math.abs(u) - p.l), Math.max(0, Math.abs(v) - p.w)), u, v]; }));
+      st.lifted += drape(rows, 4); const ix = rows.map((R) => R.map(() => -1));
+      const V = (j, i) => { if (ix[j][i] < 0) { const r = rows[j][i], gx = (caGround(r[0] + 0.8, r[2]) - caGround(r[0] - 0.8, r[2])) / 1.6, gz = (caGround(r[0], r[2] + 0.8) - caGround(r[0], r[2] - 0.8)) / 1.6, l = Math.hypot(1, gx, gz), X = r[7] + 96; ix[j][i] = W.w(r, [-gx / l, 1 / l, -gz / l], SURF[kd], [X, r[8] + 96, X + r[6], kd]); } return ix[j][i]; };
+      for (let j = 0; j + 1 < rows.length; j++) for (let i = 0; i + 1 < A.length; i++) { const C = [rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]], x = (C[0][0] + C[2][0]) / 2, z = (C[0][2] + C[2][2]) / 2;
+        if (C.every((r) => r[6] <= 0) || C.every((r) => Math.abs(r[7]) < p.l - 0.3 && Math.abs(r[8]) < p.w - 0.3)) continue;
+        if (C.some((r) => r[4]) || inPad(x, z) || inRoom(x, z) || !clearOfWays(x, z, 0.05) || BLDS.some((h) => h !== b && inBld(h, x, z))) continue;
+        const dn = [x, C[0][1] - 9, z], a = V(j, i), c = V(j, i + 1), d = V(j + 1, i + 1), g = V(j + 1, i); W.t(a, c, d, dn); W.t(a, d, g, dn); }
+      const slab = (u0, u1, v0, v1, y, k, col) => { const q = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([u, v]) => W.w(p.pt(u, v, y), [0, 1, 0], col, [u + 96, v + 96, u + 105, k])), dn = [b.x, y - 9, b.z]; W.t(q[0], q[1], q[2], dn); W.t(q[0], q[2], q[3], dn); };
+      if (p.flat) slab(0.25 - p.l, p.l - 0.25, 0.25 - p.w, p.w - 0.25, p.yT + 0.07, 0, [0.37, 0.36, 0.345]); for (const q of p.cells || []) slab(q[0], q[1], q[2], q[3], q[4] + 0.02, 1, SURF[1]); };
+    for (const b of HIS) yard(b);
     if (WC.size) { const wm = wayMat(out); for (const b of WC.values()) { if (!b.I.length) continue; const q = new THREE.Mesh(b.geometry(), wm); q.receiveShadow = true; q.matrixAutoUpdate = false; root.add(q); st.verts += b.P.length / 3; } }
     st.inHouse = ['bench', 'bin', 'guide', 'board', 'gate', 'bike'].flatMap((k) => SPOT[k].filter((q) => inB(q.x, q.z)).map(() => k));
     for (const g of scen.map.values()) st.verts += g.P.length / 3; st.verts -= v0;
+    return st;
+  }
+
+  /* ---- the houses along the road (25. 12. 2026) ----
+     Within HR m of the road the map's houses are drawn here and not by the builder: rendered or boarded walls with framed windows, a door with steps
+     on the road's side, a plinth, roofs of ribbed sheet or tile with eaves, flat roofs with a parapet on the deep ones, paving or trodden earth about them.
+     From the map (OpenStreetMap): place, outline, the storeys where given, the open-air hot-spring bath. The look of walls and roofs is an assumption
+     (docs/proge/medeu.md). */
+  const HR = 95, BATH = [730, 2038.7], HV = (r, f) => (r * 128 + 3 + f * 122) / 1024;   // HV: the atlas' v in row r, f 0 at its top .. 1 at its foot (3 m)
+  let HIS = [];
+  LK.medeuHouses = () => HIS;
+
+  // before the ground is laid: the houses near the road out of the builder's list, with the map's own outline as far as the road, the ways and the neighbours leave room
+  function takeHouses(blds, exclPush) {
+    HIS = []; if (!blds) return;
+    for (let i = blds.length - 1; i >= 0; i--) if (API.vrDist(blds[i].x, blds[i].z) < HR) HIS.unshift(blds.splice(i, 1)[0]);
+    for (const b of HIS) {
+      let q = null, dq = 40;
+      for (const r of (T.def && T.def.bld) || []) if (r[4] === b.ang && r[6] === b.kind && Math.abs(Math.min(r[2], 34) - b.L) < 0.01) { const d = Math.hypot(b.x - r[0], b.z - r[1]); if (d < dq) { dq = d; q = r; } }
+      const L0 = b.L, W0 = b.W, L1 = q ? q[2] : L0, W1 = q ? q[3] : W0, c = Math.cos(b.ang), s = Math.sin(b.ang);
+      b.fl = q && q[5] > 0 ? Math.max(1, Math.round(q[5] / 3)) : 0; b.bath = !!q && Math.hypot(q[0] - BATH[0], q[1] - BATH[1]) < 0.5;
+      const ok = (L, W) => { const n = Math.ceil(L / 2), m = Math.ceil(W / 2);
+        for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { if (i > 0 && j > 0 && i < n && j < m) continue;
+          const u = L * (i / n - 0.5), v = W * (j / m - 0.5), x = b.x + c * u - s * v, z = b.z + s * u + c * v, e = near(x, z);
+          if ((e && Math.abs(e.lat) < bar(e.i, e.sd) + 3) || !clearOfWays(x, z, 0.4) || BLDS.some((h) => h !== b && inBld(h, x, z))) return false; }
+        return true; };
+      if (L1 > L0 || W1 > W0) {
+        let f = 1; while (f > 0 && !ok(L0 + (L1 - L0) * f, W0 + (W1 - W0) * f)) f -= 0.125;
+        f = Math.max(0, f); b.L = L0 + (L1 - L0) * f; b.W = W0 + (W1 - W0) * f;
+        const R0 = Math.hypot(L0, W0) / 2, n = Math.ceil(b.L / 5), m = Math.ceil(b.W / 5);
+        for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const u = b.L * (i / n - 0.5), v = b.W * (j / m - 0.5); if (Math.hypot(u, v) > R0) keep(exclPush, b.x + c * u - s * v, b.z + s * u + c * v, 4.5); }
+      }
+    }
+  }
+
+  // on the finished ground: the floor's level, the storeys, what kind of house it is
+  function level(b) {
+    const c = Math.cos(b.ang), s = Math.sin(b.ang), l = b.L / 2, w = b.W / 2, pt = (u, v, y) => [b.x + c * u - s * v, y, b.z + s * u + c * v], gr = (u, v) => caGround(b.x + c * u - s * v, b.z + s * u + c * v);
+    let lo = gr(0, 0), hi = lo; const n = Math.max(1, Math.ceil(b.L / 6)), m = Math.max(1, Math.ceil(b.W / 6));
+    for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) if (!i || !j || i === n || j === m) { const g = gr(b.L * (i / n - 0.5), b.W * (j / m - 0.5)); lo = Math.min(lo, g); hi = Math.max(hi, g); }
+    const q = API.rpHash(Math.round(b.x), Math.round(b.z)), q2 = API.rpHash(Math.round(b.z) + 7, Math.round(b.x) + 3), area = b.L * b.W, shed = !b.bath && (b.kind === 1 || area < 24);
+    const y0 = shed || b.bath ? hi + 0.12 : Math.max(lo, hi - 0.75) + 0.25, nF = shed ? 1 : b.fl || (area < 70 ? 1 : 2), fh = shed ? 2.5 : 3;
+    b.pl = { c, s, l, w, pt, gr, lo, hi, q, q2, area, shed, y0, nF, fh, yT: y0 + fh * nF, flat: !shed && !b.bath && b.W > 14, big: area > 330, wood: shed || (area < 120 && q < 0.35) };
+    if (b.bath) { const C = b.pl.cells = []; for (let k = 0; k < 6; k++) { const u0 = -l + 2 * l * (k >> 1) / 3, v0 = k & 1 ? 0 : -w; let y = -1e9;   // (its terraces: each on the highest ground under it)
+      for (let i = 0; i < 16; i++) y = Math.max(y, gr(u0 + 2 * l / 9 * (i % 4), v0 + w / 3 * (i >> 2))); C.push([u0, u0 + 2 * l / 3, v0, v0 + w, y + 0.14]); } }
+  }
+
+  class HB extends API.AB {
+    constructor() { super(); this.U = []; }
+    // a flat polygon seen from the side of n: corners V, one colour or one per corner, the atlas' u (12 m) and v
+    q(V, n, c, u) {
+      const k = this.P.length / 3, [A, B, C] = V, e = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], f = [C[0] - A[0], C[1] - A[1], C[2] - A[2]], one = typeof c[0] === 'number';
+      const d = (e[1] * f[2] - e[2] * f[1]) * n[0] + (e[2] * f[0] - e[0] * f[2]) * n[1] + (e[0] * f[1] - e[1] * f[0]) * n[2];
+      V.forEach((p, i) => { this.v(p[0], p[1], p[2], n[0], n[1], n[2], one ? c : c[i]); this.U.push(u[i][0], u[i][1]); });
+      for (let i = 1; i + 1 < V.length; i++) if (d > 0) this.I.push(k, k + i, k + i + 1); else this.I.push(k, k + i + 1, k + i);
+    }
+    geometry() { const g = super.geometry(); g.setAttribute('aHi', new THREE.Float32BufferAttribute(this.U, 2)); return g; }
+  }
+
+  // the atlas: 128 px = 3 m, four bays a row; alpha = how far the vertex colour tints it (walls and roofs wholly, frames in part, glass not at all).
+  // Rows: 0 plaster, 1 plaster with windows, 2 the same with a door in bay 1, 3 wide windows, 4 boards with windows, 5 boards, 6 ribbed sheet, 7 tiles
+  function hisTex() {
+    const W = API.LOD.tier === 0 ? 256 : 512, H = W * 2, R = API.rng(4417), mk = (f) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.scale(W / 512, W / 512); g.fillStyle = f; g.fillRect(0, 0, 512, 1024); return g; };
+    const C = mk('#f0f0f0'), A = mk('#fff'), G = (v) => { const k = Math.max(0, Math.min(255, Math.round(v))); return 'rgb(' + k + ',' + k + ',' + k + ')'; }, ink = (v, a) => 'rgba(' + v + ',' + a.toFixed(3) + ')';
+    const re = (g, f, x, y, w, h) => { g.fillStyle = f; g.fillRect(x, y, w, h); }, bo = (f, a, x, y, w, h) => { re(C, f, x, y, w, h); re(A, G(a), x, y, w, h); };
+    const plaster = (r) => { const y = r * 128; C.save(); C.beginPath(); C.rect(0, y, 512, 128); C.clip();
+      for (let i = 0; i < 50; i++) { const x = R() * 512, z = y + R() * 128, q = 12 + R() * 34, v = R() < 0.55 ? '60,52,40' : '255,255,255', a = 0.05 + R() * 0.07;
+        for (const d of [-512, 0, 512]) { const g = C.createRadialGradient(x + d, z, 0, x + d, z, q); g.addColorStop(0, ink(v, a)); g.addColorStop(1, ink(v, 0)); re(C, g, x + d - q, z - q, 2 * q, 2 * q); } }
+      for (let i = 0; i < 800; i++) re(C, ink(R() < 0.55 ? '50,44,36' : '255,255,255', 0.04 + R() * 0.07), R() * 512, y + R() * 128, 1.5 + R() * 3, 1.5 + R() * 2);
+      for (let i = 0; i < 22; i++) { const h = 24 + R() * 80, g = C.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, ink('70,60,46', 0.07 + R() * 0.1)); g.addColorStop(1, ink('70,60,46', 0)); re(C, g, R() * 512, y, 2 + R() * 7, h); }
+      C.restore(); };
+    const boards = (r) => { const y = r * 128, w = 512 / 48; for (let i = 0; i < 48; i++) { re(C, G(196 + R() * 56), i * w, y, w + 0.5, 128); re(C, ink('24,15,8', 0.6), i * w, y, 1.7, 128); for (let j = 0; j < 4; j++) re(C, ink('40,24,10', 0.05 + R() * 0.12), i * w + 2 + R() * 6, y + R() * 100, 1 + R(), 14 + R() * 40); } };
+    const win = (x, y, w, h, n, frame) => { const g = (w - 4 * (n + 1)) / n;
+      re(C, ink('36,30,24', 0.4), x - 3, y - 4, w + 6, 5); bo(frame, 120, x, y, w, h);
+      for (let i = 0; i < n; i++) { const a = x + 4 + i * (g + 4), b = y + 4, d = h - 8, k = C.createLinearGradient(a, b, a + g * 0.4, b + d); k.addColorStop(0, '#93a6b4'); k.addColorStop(0.4, '#515f6b'); k.addColorStop(1, '#2b343c');
+        re(C, k, a, b, g, d); re(A, G(0), a, b, g, d); if (R() < 0.65) re(C, ink('208,198,180', 0.6), i % 2 ? a + g * 0.62 : a, b, g * 0.38, d); re(C, ink('10,14,18', 0.55), a, b, g, 5); }
+      bo('#dad6cc', 150, x - 5, y + h, w + 10, 5); re(C, ink('46,40,32', 0.42), x - 4, y + h + 5, w + 8, 3);
+      for (const k of [x - 3, x + w - 1]) { const s = C.createLinearGradient(0, y + h + 8, 0, y + h + 34); s.addColorStop(0, ink('70,60,46', 0.26)); s.addColorStop(1, ink('70,60,46', 0)); re(C, s, k, y + h + 8, 4, 26); } };
+    for (const r of [0, 1, 2, 3]) plaster(r);
+    for (const r of [4, 5]) boards(r);
+    for (let i = 0; i < 4; i++) { const x = i * 128; win(x + 36, 128 + 28, 56, 60, 2, '#ecebe6'); if (i !== 1) win(x + 36, 256 + 28, 56, 60, 2, '#ecebe6'); win(x + 13, 384 + 26, 102, 66, 3, '#e4e4e0'); win(x + 40, 512 + 34, 48, 52, 2, '#e6dcc4'); }
+    re(C, ink('36,30,24', 0.4), 164, 256 + 29, 56, 5); bo('#e2ded4', 130, 166, 256 + 32, 52, 96); bo('#6d4b35', 95, 171, 256 + 37, 42, 91); bo('#4a5762', 95, 178, 256 + 44, 28, 28); re(C, ink('30,18,10', 0.5), 178, 256 + 80, 28, 36); re(C, '#d8d2c4', 206, 256 + 82, 4, 6);   // the door: frame, leaf, pane, panel, handle
+    for (let i = 0; i < 24; i++) { const x = i * 512 / 24, y = 768; re(C, G(222 + R() * 26), x, y, 22, 128); re(C, G(255), x + 1, y, 3.4, 128); re(C, ink('0,0,0', 0.42), x + 4.4, y, 3.6, 128); }
+    for (let i = 0; i < 60; i++) re(C, ink(R() < 0.6 ? '60,42,26' : '255,255,255', 0.04 + R() * 0.09), R() * 512, 768 + R() * 40, 3 + R() * 9, 40 + R() * 80);
+    re(C, ink('0,0,0', 0.3), 0, 768 + 124, 512, 3);
+    for (let j = 0; j < 8; j++) for (let i = -1; i < 48; i++) { const w = 512 / 48, x = (i + (j % 2) * 0.5) * w, y = 896 + j * 16; re(C, G(196 + R() * 58), x, y, w + 0.4, 16); re(C, ink('0,0,0', 0.2), x, y, 1.4, 16); re(C, ink('0,0,0', 0.4), x, y + 12.6, w + 0.4, 3.4); }
+    const a = C.getImageData(0, 0, W, H).data, m = A.getImageData(0, 0, W, H).data, D = new Uint8Array(W * H * 4); for (let i = 0; i < D.length; i += 4) { D[i] = a[i]; D[i + 1] = a[i + 1]; D[i + 2] = a[i + 2]; D[i + 3] = m[i]; }
+    const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+  }
+  function hisMat(out) {
+    const t = hisTex(), N = { value: 0 }, m = new THREE.MeshLambertMaterial({ vertexColors: true }), nk = out.nightK;
+    (out.ownTex = out.ownTex || []).push(t); out.nightK = (k) => { N.value = k; if (nk) nk(k); };   // (the evening's windows: js/render.js, litWindows)
+    m.onBeforeCompile = (sh) => { sh.uniforms.mdHis = { value: t }; sh.uniforms.mdHin = N;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aHi; varying vec2 vHi;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHi = aHi;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdHis; uniform float mdHin; varying vec2 vHi;')
+        .replace('#include <color_fragment>', 'vec4 hT = texture2D( mdHis, vHi );\ndiffuseColor.rgb *= hT.rgb * mix( vec3( 1.0 ), vColor, hT.a );')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat hH = fract( sin( floor( vHi.x * 4.0 ) * 12.9898 + floor( vHi.y * 8.0 ) * 78.233 ) * 43758.5453 );\ntotalEmissiveRadiance += mdHin * step( 0.45, hH ) * ( 1.0 - smoothstep( 0.05, 0.3, hT.a ) ) * vec3( 1.0, 0.7, 0.36 ) * ( 0.35 + 0.9 * hT.r );');
+      if (LK.medeuWarm) LK.medeuWarm(sh); };
+    m.customProgramCacheKey = () => 'medeuHise'; return m;
+  }
+
+  function hise({ root, out, CR }) {
+    const st = { n: 0, doors: 0, flat: 0, gable: 0, sheds: 0, bath: 0, verts: 0 }, BS = new Map(); if (!HIS.length) return st;
+    const tn = (c, k) => [c[0] * k, c[1] * k, c[2] * k], mx = (a, b, k) => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * k), pick = (a, q) => a[Math.min(a.length - 1, Math.floor(q * a.length))];
+    const WALL = [[0.86, 0.83, 0.77], [0.83, 0.78, 0.67], [0.79, 0.79, 0.77], [0.85, 0.77, 0.63], [0.77, 0.69, 0.61]], TIMB = [[0.56, 0.42, 0.29], [0.47, 0.35, 0.25], [0.6, 0.49, 0.36]], FOOT = [0.5, 0.48, 0.45], STONE = [[0.62, 0.57, 0.52], [0.55, 0.54, 0.52], [0.66, 0.58, 0.52], [0.5, 0.49, 0.47], [0.58, 0.54, 0.5]], COPE = [0.7, 0.69, 0.66], EAVE = [0.42, 0.33, 0.25];
+    const ROOF = (LK.roofs || [[0.3, 0.33, 0.36]]).map((c) => mx(c, [0.36, 0.36, 0.36], c[2] > c[0] + 0.2 ? 0.6 : 0.35));
+    HIS.forEach((b, id) => {
+      const p = b.pl; if (!p) return; st.n++;
+      const { c, s, l, w, pt, gr, y0, yT, nF, fh } = p, U0 = 1 + (id * 7) % 40, key = Math.floor(b.x / 220) + ':' + Math.floor(b.z / 220); if (!BS.has(key)) BS.set(key, new HB());
+      const B = BS.get(key), dir = (u, v, y) => [c * u - s * v, y || 0, s * u + c * v], wall = p.wood ? pick(TIMB, p.q2) : pick(WALL, p.q2), roof = pick(ROOF, (p.q * 7.3) % 1), plain = p.wood ? 5 : 0, wins = p.wood ? 4 : p.big ? 3 : 1;
+      const SD = [[-l, -w, l, -w, 0, -1], [l, w, -l, w, 0, 1], [-l, w, -l, -w, -1, 0], [l, -w, l, w, 1, 0]], on = (S, t) => [S[0] + (S[2] - S[0]) * t, S[1] + (S[3] - S[1]) * t], len = (S) => Math.hypot(S[2] - S[0], S[3] - S[1]);
+      const bx = (u0, u1, v0, v1, ya, yb, col, top, R) => { const r = R || 0, h = Math.min(1, (yb - ya) / 3);   // a closed box in the house's axes
+        for (const [ua, va, ub, vb, nu, nv] of [[u0, v0, u1, v0, 0, -1], [u1, v1, u0, v1, 0, 1], [u0, v1, u0, v0, -1, 0], [u1, v0, u1, v1, 1, 0]]) { const n = Math.hypot(ub - ua, vb - va) / 12;
+          B.q([pt(ua, va, ya), pt(ub, vb, ya), pt(ub, vb, yb), pt(ua, va, yb)], dir(nu, nv), col, [[U0, HV(r, 1)], [U0 + n, HV(r, 1)], [U0 + n, HV(r, 1 - h)], [U0, HV(r, 1 - h)]]); }
+        const uv = [[U0, HV(0, 0)], [U0 + 0.1, HV(0, 0)], [U0 + 0.1, HV(0, 0.5)], [U0, HV(0, 0.5)]], Q = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
+        B.q(Q.map((a) => pt(a[0], a[1], yb)), [0, 1, 0], top || col, uv); B.q(Q.map((a) => pt(a[0], a[1], ya)), [0, -1, 0], tn(col, 0.7), uv); };
+      const by = (S, t, h, d0, d1, ya, yb, col, top, R) => { const a = on(S, t), f = S[5] ? [a[1] + S[5] * d0, a[1] + S[5] * d1] : [a[0] + S[4] * d0, a[0] + S[4] * d1], m = Math.min(f[0], f[1]), M = Math.max(f[0], f[1]);   // a box on a side: its middle at t, half its length h, from d0 to d1 m before the wall
+        if (S[5]) bx(a[0] - h, a[0] + h, m, M, ya, yb, col, top, R); else bx(m, M, a[1] - h, a[1] + h, ya, yb, col, top, R); };
+      const SUV = [[U0, HV(0, 0.3)], [U0 + 0.1, HV(0, 0.3)], [U0 + 0.1, HV(0, 0.2)], [U0, HV(0, 0.2)]];
+      const stones = (ua, va, ub, vb, nu, nv, ya, yb, off) => {   // granite blocks in courses on a wall's face
+        const LN = Math.hypot(ub - ua, vb - va), H = yb - ya, nR = Math.max(1, Math.round(H / (LN > 22 ? 0.62 : 0.48))), L0 = LN > 22 ? 1.5 : 0.95, o = dir(nu, nv); if (LN < 0.6 || H < 0.35) return;
+        const at = (t, y) => pt(ua + (ub - ua) * t + nu * off, va + (vb - va) * t + nv * off, y), g = 0.025 / LN;
+        for (let j = 0; j < nR; j++) { const a = ya + H * j / nR + 0.025, d = ya + H * (j + 1) / nR - 0.025;
+          for (let t = 0, i = 0; t < 1 && i < 90; i++) { let t1 = t + L0 * (0.65 + 0.9 * API.rpHash(i * 7 + j * 13 + id, j * 5 + Math.round(ua * 3 + va) + 90)) / LN; if (t1 > 1 - 0.35 / LN) t1 = 1;
+            const m = (t + t1) / 2; if (d > gr(ua + (ub - ua) * m + nu * 0.3, va + (vb - va) * m + nv * 0.3) - 0.2) { const c = tn(STONE[(i * 3 + j * 5 + id) % STONE.length], 0.84 + 0.3 * API.rpHash(i + 3, j * 11 + id)); B.q([at(t + g, a), at(t1 - g, a), at(t1 - g, d), at(t + g, d)], o, [tn(c, 0.86), tn(c, 0.86), c, c], SUV); }
+            t = t1; } } };
+      const e = near(b.x, b.z), tr = e ? [T.px[e.i] - b.x, T.pz[e.i] - b.z] : [0, 0], tl = Math.hypot(tr[0], tr[1]) || 1;
+      CR.block(b.x, b.z, b.L + 1, b.W + 1, b.ang);
+      if (b.bath) { bath(); st.bath++; return; }
+      // the door: on the side that looks at the road best, where the ground is near the floor's level
+      const bay = (S) => { const N = Math.max(1, Math.round(len(S) / 3)); return { N, m: Math.floor((N - 1) / 2) }; }, mid = (S) => { const { N, m } = bay(S); return (m + 0.5) / N; };
+      let dS = null, dB = -9;
+      for (const S of SD) { if (len(S) < 2.4) continue; const a = on(S, mid(S)), g = gr(a[0] + S[4] * 1.2, a[1] + S[5] * 1.2); if (Math.abs(g - y0) > 0.95) continue; const n = dir(S[4], S[5]), k = (n[0] * tr[0] + n[2] * tr[1]) / tl + (S[5] ? 0.3 : 0); if (k > dB) { dB = k; dS = S; } }
+      for (const S of SD) {
+        const LN = len(S), { N, m } = bay(S), n = dir(S[4], S[5]), gs = [0, 0.25, 0.5, 0.75, 1].map((t) => { const a = on(S, t); return gr(a[0] + S[4] * 0.2, a[1] + S[5] * 0.2); }), gx = Math.max(...gs), gm = Math.min(...gs, p.lo);
+        const dn = p.shed ? 0 : Math.max(0, Math.min(2, Math.floor((y0 - gx - 0.3) / 3)));   // (storeys below the floor where the ground falls away)
+        for (let f = -dn; f < nF; f++) {
+          const ya = y0 + f * fh, R = LN < 2.2 || p.shed || gx > ya + 0.85 ? plain : wins, lowest = f === -dn, last = f === nF - 1, hs = [[0, lowest ? 0.78 : 1], ...(lowest ? [[0.18, 1]] : []), ...(last ? [[0.83, 1]] : []), [1, last ? 0.72 : 1]];
+          const quad = (t0, t1, r, u0) => { if (t1 - t0 < 0.001) return; const a = on(S, t0), d = on(S, t1), u1 = u0 + (t1 - t0) * N / 4;
+            for (let h = 0; h + 1 < hs.length; h++) { const [f0, k0] = hs[h], [f1, k1] = hs[h + 1], v0 = HV(r, 1 - fh / 3 * f0), v1 = HV(r, 1 - fh / 3 * f1), c0 = tn(wall, k0), c1 = tn(wall, k1);
+              B.q([pt(a[0], a[1], ya + fh * f0), pt(d[0], d[1], ya + fh * f0), pt(d[0], d[1], ya + fh * f1), pt(a[0], a[1], ya + fh * f1)], n, [c0, c0, c1, c1], [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]); } };
+          if (S === dS && !f) { quad(0, m / N, R, U0); quad(m / N, (m + 1) / N, p.wood ? 5 : 2, U0 + 0.25); quad((m + 1) / N, 1, R, U0 + (m + 1) / 4); }
+          else quad(0, 1, R, U0 + (f + 2) * 4);
+        }
+        const yb = y0 - dn * fh, high = !p.shed && yb - gm > 1.1; by(S, 0.5, LN / 2 + 0.07, -0.05, 0.07, gm - 0.5, yb + 0.02, high ? tn(FOOT, 0.7) : FOOT);
+        if (high) { stones(...S, gm - 0.1, yb, 0.1);   // (on a slope: granite blocks, and a storey with windows in the bays where the ground lies a storey lower)
+          for (let i = 0; i < N; i++) { const a = on(S, (i + 0.5) / N), A = on(S, i / N), D = on(S, (i + 1) / N), u0 = U0 + 9 + i / 4, o = 0.14; if (LN < 2.2 || yb - gr(a[0] + S[4] * 0.4, a[1] + S[5] * 0.4) < 3.2) continue;
+            B.q([pt(A[0] + S[4] * o, A[1] + S[5] * o, yb - 3), pt(D[0] + S[4] * o, D[1] + S[5] * o, yb - 3), pt(D[0] + S[4] * o, D[1] + S[5] * o, yb), pt(A[0] + S[4] * o, A[1] + S[5] * o, yb)], n, tn(wall, 0.9), [[u0, HV(wins, 1)], [u0 + 0.25, HV(wins, 1)], [u0 + 0.25, HV(wins, 0)], [u0, HV(wins, 0)]]); } }
+      }
+      if (dS) { st.doors++;
+        const t = mid(dS), a = on(dS, t), g = gr(a[0] + dS[4] * 1.2, a[1] + dS[5] * 1.2), up = y0 - g, LN = len(dS);
+        if (p.wood) by(dS, t, 0.52, 0, 0.08, y0, y0 + 2.1, [0.4, 0.27, 0.18]);
+        if (p.big) { by(dS, t, 3, -0.05, 2.6, y0 + 2.72, y0 + 2.98, COPE); for (const k of [-2.6, 2.6]) by(dS, t + k / LN, 0.13, 2.2, 2.46, g - 0.4, y0 + 2.72, STEEL); by(dS, t, 3.2, 0, 2.7, g - 0.5, y0 - 0.02, CONC, CONC_T); }
+        else if (!p.shed) by(dS, t, 1.1, -0.05, 1.15, y0 + 2.42, y0 + 2.55, tn(roof, 0.8), roof);
+        if (up > 0.1) { const nS = Math.min(6, Math.ceil(up / 0.17)), d0 = p.big ? 2.7 : 0.9, h = p.big ? 3.2 : p.shed ? 0.7 : 1; if (!p.big) by(dS, t, h, 0, d0, g - 0.4, y0 - 0.02, CONC, CONC_T); for (let i = 1; i < nS; i++) by(dS, t, h, d0 + 0.32 * (i - 1), d0 + 0.32 * i, g - 0.4, y0 - 0.02 - up * i / nS, CONC, CONC_T); }
+      }
+      if (p.flat) { st.flat++; const y1 = yT + 0.55, o = 0.12, i = 0.22;
+        bx(-l - o, l + o, -w - o, -w + i, yT - 0.12, y1, wall, COPE); bx(-l - o, l + o, w - i, w + o, yT - 0.12, y1, wall, COPE); bx(-l - o, -l + i, -w + i, w - i, yT - 0.12, y1, wall, COPE); bx(l - i, l + o, -w + i, w - i, yT - 0.12, y1, wall, COPE);
+        const su = l * 0.35 * (p.q < 0.5 ? 1 : -1), sv = w * 0.2 * (p.q2 < 0.5 ? 1 : -1); bx(su - 1.9, su + 1.9, sv - 1.4, sv + 1.4, yT, yT + 2.4, wall, [0.4, 0.39, 0.375]); bx(su - 2.05, su + 2.05, sv - 1.55, sv + 1.55, yT + 2.4, yT + 2.55, COPE);
+        const nU = Math.max(1, Math.min(6, Math.round(p.area / 260))), rg = API.rng(977 + id * 31);
+        for (let k = 0; k < nU; k++) { const u = (rg() - 0.5) * (2 * l - 5), v = (rg() - 0.5) * (2 * w - 4); if (Math.abs(u - su) < 3.4 && Math.abs(v - sv) < 2.9) continue; const a = 0.6 + rg() * 0.5, d = 0.45 + rg() * 0.35, h = 0.8 + rg() * 0.6; bx(u - a, u + a, v - d, v + d, yT + 0.2, yT + 0.2 + h, [0.62, 0.63, 0.62], [0.7, 0.71, 0.7]); bx(u - a + 0.1, u + a - 0.1, v - 0.1, v + 0.1, yT, yT + 0.2, [0.35, 0.35, 0.35]); }
+      } else { if (p.shed) st.sheds++; else st.gable++;
+        const ov = p.shed ? 0.4 : 0.6, og = p.shed ? 0.3 : 0.45, rise = p.shed ? w * 0.56 : Math.min(b.W, 12) * 0.32, k = rise / w, yR = yT + rise + 0.12, yE = yT - k * ov + 0.12, q1 = Math.hypot(1, k), W1 = w + ov, L1 = l + og, sl = W1 * q1, n = Math.max(1, Math.ceil(sl / 3)), R = p.wood || p.q2 < 0.6 ? 6 : 7;
+        for (const g of [-1, 1]) {
+          for (let i = 0; i < n; i++) { const a = i / n, d = (i + 1) / n, c0 = tn(roof, 1.05 - 0.13 * a), c1 = tn(roof, 1.05 - 0.13 * d), h = sl / n / 3, ya = yR + (yE - yR) * a, yb = yR + (yE - yR) * d;
+            B.q([pt(-L1, g * W1 * a, ya), pt(L1, g * W1 * a, ya), pt(L1, g * W1 * d, yb), pt(-L1, g * W1 * d, yb)], dir(0, g * k / q1, 1 / q1), [c0, c0, c1, c1], [[U0, HV(R, 0)], [U0 + L1 / 6, HV(R, 0)], [U0 + L1 / 6, HV(R, h)], [U0, HV(R, h)]]); }
+          B.q([pt(-L1, g * W1, yE - 0.18), pt(L1, g * W1, yE - 0.18), pt(L1, g * W1, yE), pt(-L1, g * W1, yE)], dir(0, g), EAVE, [[U0, HV(0, 0.1)], [U0 + 1, HV(0, 0.1)], [U0 + 1, HV(0, 0)], [U0, HV(0, 0)]]);
+          for (const h of [-1, 1]) B.q([pt(h * L1, 0, yR), pt(h * L1, 0, yR - 0.24), pt(h * L1, g * W1, yE - 0.22), pt(h * L1, g * W1, yE)], dir(h, 0), EAVE, [[U0, HV(0, 0)], [U0, HV(0, 0.1)], [U0 + 0.4, HV(0, 0.1)], [U0 + 0.4, HV(0, 0)]]);
+          B.q([pt(g * l, -w, yT), pt(g * l, w, yT), pt(g * l, 0, yT + rise)], dir(g, 0), [tn(wall, 0.98), tn(wall, 0.98), tn(wall, 0.8)], [[U0, HV(plain, 1)], [U0 + w / 6, HV(plain, 1)], [U0 + w / 12, HV(plain, Math.max(0, 1 - rise / 3))]]);
+        }
+        B.q([pt(-L1, -W1, yE - 0.12), pt(L1, -W1, yE - 0.12), pt(L1, W1, yE - 0.12), pt(-L1, W1, yE - 0.12)], [0, -1, 0], tn(EAVE, 0.9), [[U0, HV(5, 0)], [U0 + 1, HV(5, 0)], [U0 + 1, HV(5, 1)], [U0, HV(5, 1)]]);   // (the ceiling under the eaves: it also casts the roof's shadow)
+        bx(-L1 - 0.02, L1 + 0.02, -0.17, 0.17, yR - 0.09, yR + 0.05, tn(roof, 0.8));
+        if (!p.shed && p.q < 0.8) { const u = l * 0.4 * (p.q2 < 0.5 ? 1 : -1), v = w * 0.35 * (p.q < 0.4 ? 1 : -1); bx(u - 0.38, u + 0.38, v - 0.38, v + 0.38, yR - k * Math.abs(v) - 0.7, yR + 0.65, [0.56, 0.4, 0.32], [0.3, 0.28, 0.27]); bx(u - 0.46, u + 0.46, v - 0.46, v + 0.46, yR + 0.52, yR + 0.64, COPE, [0.32, 0.3, 0.29]); }
+      }
+
+      // the open-air hot-spring bath: stone terraces up the slope, a stone-edged pool on each of the three lower ones, a timber cabin on the top one, steps beside them (their layout is an assumption)
+      function bath() {
+        const C = p.cells, EDGE = [0.64, 0.61, 0.56], WAT = [0.5, 0.64, 0.61], n = 20, uv = [[U0, HV(0, 0.1)], [U0 + 0.05, HV(0, 0.1)], [U0 + 0.05, HV(0, 0.25)], [U0, HV(0, 0.25)]];
+        C.forEach((q, k) => { const [u0, u1, v0, v1, y] = q; bx(u0, u1, v0, v1, p.lo - 0.5, y, tn(FOOT, 0.65), CONC_T);
+          for (const [ua, va, ub, vb, nu, nv, o] of [[u0, v0, u1, v0, 0, -1, k & 1 ? k - 1 : -1], [u1, v1, u0, v1, 0, 1, k & 1 ? -1 : k + 1], [u0, v1, u0, v0, -1, 0, k - 2], [u1, v0, u1, v1, 1, 0, k + 2 < 6 ? k + 2 : -1]]) {
+            const g = o >= 0 ? C[o][4] : gr((ua + ub) / 2 + nu * 0.4, (va + vb) / 2 + nv * 0.4); if (g > y - 0.1) continue; stones(ua, va, ub, vb, nu, nv, o >= 0 ? g : p.lo - 0.2, y, 0.03);
+            const e0 = nu ? [Math.min(ua - nu * 0.3, ua + nu * 0.08), Math.max(ua - nu * 0.3, ua + nu * 0.08), v0, v1] : [u0, u1, Math.min(va - nv * 0.3, va + nv * 0.08), Math.max(va - nv * 0.3, va + nv * 0.08)]; bx(e0[0], e0[1], e0[2], e0[3], y - 0.06, y + 0.12, EDGE);
+            if (y - g < 0.9) continue; const LN = Math.hypot(ub - ua, vb - va), m = Math.round(LN / 1.6), S = [ua, va, ub, vb, nu, nv]; for (let i = 0; i <= m; i++) by(S, i / m, 0.06, -0.2, -0.08, y, y + 1, TIMB[1]); for (const h of [0.5, 0.94]) by(S, 0.5, LN / 2, -0.18, -0.1, y + h, y + h + 0.09, TIMB[2]); } });
+        for (const k of [0, 1, 2]) { const q = C[k], u = (q[0] + q[1]) / 2 + 0.15, v = (q[2] + q[3]) / 2 + (k === 1 ? 0.1 : 0.05), a = l / 3 - 0.95, d = w / 2 - 0.9, y = q[4], yE = y + 0.36, yW = y + 0.2;
+          const P = (i, r, h) => { const t = i / n * Math.PI * 2; return pt(u + Math.cos(t) * (a + r), v + Math.sin(t) * (d + r), h); };
+          for (let i = 0; i < n; i++) { const t = (i + 0.5) / n * Math.PI * 2, o = dir(Math.cos(t), Math.sin(t)), j = i + 1, col = tn(EDGE, 0.86 + 0.24 * API.rpHash(i, k * 9 + 50)), wa = tn(WAT, 0.94 + 0.1 * API.rpHash(i, 91 + k));
+            B.q([P(i, 0.4, y - 0.05), P(j, 0.4, y - 0.05), P(j, 0.4, yE), P(i, 0.4, yE)], o, tn(col, 0.85), uv); B.q([P(i, 0.4, yE), P(j, 0.4, yE), P(j, 0, yE), P(i, 0, yE)], [0, 1, 0], col, uv);
+            B.q([P(i, 0, yE), P(j, 0, yE), P(j, 0, y), P(i, 0, y)], [-o[0], 0, -o[2]], tn(col, 0.6), uv); B.q([P(i, 0, yW), P(j, 0, yW), pt(u, v, yW)], [0, 1, 0], [tn(wa, 0.86), tn(wa, 0.86), tn(wa, 1.12)], uv.slice(0, 3)); } }
+        { const q = C[5], u0 = q[1] - 3.7, u1 = q[1] - 0.5, v0 = q[3] - 3.9, v1 = q[3] - 0.5, y = q[4]; bx(u0, u1, v0, v1, y, y + 2.4, TIMB[0], TIMB[1], 5); bx(u0 - 0.4, u1 + 0.3, v0 - 0.4, v1 + 0.3, y + 2.4, y + 2.58, tn(ROOF[2] || roof, 0.9), ROOF[2] || roof); bx(u0 - 0.06, u0 + 0.04, (v0 + v1) / 2 - 0.45, (v0 + v1) / 2 + 0.45, y, y + 2, [0.38, 0.26, 0.18]); }
+        for (const k of [3, 4]) { const q = C[k], u = (q[0] + q[1]) / 2, v = (q[2] + q[3]) / 2, y = q[4]; bx(u - 0.9, u + 0.9, v - 0.4, v + 0.4, y + 0.68, y + 0.76, TIMB[2]); bx(u - 0.7, u + 0.7, v - 0.08, v + 0.08, y, y + 0.68, TIMB[1]); for (const g of [-0.95, 0.95]) bx(u - 0.9, u + 0.9, v + g - 0.17, v + g + 0.17, y + 0.1, y + 0.46, TIMB[2]); }
+        for (let i = 0, m = 24; i < m; i++) { const u0 = -l + 2 * l * i / m, u1 = u0 + 2 * l / m, g = Math.max(gr(u0, -w - 0.2), gr(u1, -w - 0.2), gr(u0, -w - 1.6), gr(u1, -w - 1.6)); bx(u0, u1, -w - 1.6, -w - 0.1, g - 0.7, g + 0.1, tn(EDGE, 0.86), tn(EDGE, i % 2 ? 1 : 0.92)); }
+      }
+    });
+    const mat = hisMat(out); for (const B of BS.values()) { if (!B.I.length) continue; const q = new THREE.Mesh(B.geometry(), mat); q.castShadow = q.receiveShadow = true; q.matrixAutoUpdate = false; root.add(q); st.verts += B.P.length / 3; }
     return st;
   }
 })();

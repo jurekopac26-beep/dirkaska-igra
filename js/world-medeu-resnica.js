@@ -79,7 +79,7 @@
   LK.pre = function (o) {
     const taken = [], rec = (x, z, r) => { taken.push([x, z, r]); return o.exclPush(x, z, r); };
     const r = basePre ? basePre.call(this, Object.assign({}, o, { exclPush: rec })) : undefined; if (!T) return r;
-    const pads = (o.P && o.P.pads) || [], blds = o.blds || [], own = (T.def.bld || []).map((b) => ({ x: b[0], z: b[1], L: b[2], W: b[3], ang: b[4] }));
+    const pads = (o.P && o.P.pads) || [], blds = (o.blds || []).concat(LK.medeuHouses ? LK.medeuHouses() : []), own = (T.def.bld || []).map((b) => ({ x: b[0], z: b[1], L: b[2], W: b[3], ang: b[4] }));
     HOUSES = blds.concat(own);
     const roads = (T.def.stranske || []).map((q) => [q[3] || 5, q[q.length - 1]]).filter((q) => Array.isArray(q[1]) && q[1].length >= 4);   // (side roads in the course's data, should it have them)
     const keep = (x, z, rr) => { for (; rr >= 0.45; rr *= 0.8) { let ok = true; for (let k = 0; k < 8 && ok; k++) if (past(x + Math.cos(k * TAU / 8) * rr, z + Math.sin(k * TAU / 8) * rr) < SIGN_LINE) ok = false; if (ok) { const e = o.exclPush(x, z, rr); if (e) e.mr = 1; return true; } } return false; };
