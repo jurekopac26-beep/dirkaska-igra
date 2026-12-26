@@ -1,7 +1,8 @@
 // Kotor on the phone (844 x 390, normal quality, NIZKA, shadows, the chase camera): at 3900-4050 m, where the clear day shows the lower legs
-// and the world draws the most, no more than CLAUDE.md's 300 draw calls and 900 thousand vertices, by day and by night, at the zoom 1.2 and
-// the game's default 1.4 (perf.test.mjs drives past: none of its six places is there). The car stands on the ideal line, alone on the road.
-// The factor of the haze (JASNO, js/world-kotor.js) decides it: 1.4 up to 823 thousand, 1.6 904, 2.2 1079 (by night, zoom 1.4, 4000 m).
+// and the world draws the most, no more than CLAUDE.md's 300 draw calls and 900 thousand vertices, by day and by night, at the zoom 1.2,
+// the game's default 1.4 and 1.7, where the haze stands farther off still (perf.test.mjs drives past: none of its six places is there). The car stands on the ideal line, alone on the road.
+// The factor of the haze (JASNO, js/world-kotor.js) decides it: 1.4 up to 823 thousand, 1.6 904, 2.2 1079 (by night, zoom 1.4, 4000 m);
+// at 1.7 922 before the far small things were left out (farOff there, K567), 815 with it.
 //   node tests/browser/kotor.test.mjs
 // @run 60 s
 // @run with ^js/(world-(kotor|prelaz)|tracks/kotor)\.js$
@@ -26,7 +27,7 @@ try {
         const i = W.idx(W.startS + m), off = W.rl ? W.rl[i] : 0;
         P.place(W.px[i] + W.nx[i] * off, W.pz[i] + W.nz[i] * off, W.hd[i]); P.y = P.py = W.hy[i]; P.q = W.query(P.x, P.z, i, P.q); P.sPrev = P.q.s;
         for (let k = 0; k < 60; k++) { P.vx = P.vz = P.w = 0; P.inThr = 0; P.inBrk = 1; P.inSteer = 0; R.step(1 / 120); }   // (it settles on its wheels)
-        for (const zoom of [1.2, 1.4]) {
+        for (const zoom of [1.2, 1.4, 1.7]) {
           g.S.zoom = zoom; Render.cam.userZoom = zoom; Render.resetCam(); for (let k = 0; k < 10; k++) Render.frame(1 / 60, 1, P, 'chase', {});
           const c = __gl.calls, v = __gl.verts; Render.frame(1 / 60, 1, P, 'chase', {});
           out.push({ m, zoom, calls: __gl.calls - c, kverts: Math.round((__gl.verts - v) / 1000) });
@@ -34,7 +35,7 @@ try {
       }
       return out;
     });
-    for (const zoom of [1.2, 1.4]) {
+    for (const zoom of [1.2, 1.4, 1.7]) {
       const z = rows.filter(r => r.zoom === zoom);
       T.check(`${tod}, zoom ${zoom}: at most 300 draw calls and 900k vertices`, z.length === 4 && z.every(r => r.calls > 50 && r.calls <= 300 && r.kverts > 100 && r.kverts <= 900), z.map(r => `${r.m} m ${r.calls} / ${r.kverts}k`).join(', '));
     }

@@ -250,9 +250,30 @@
   const SUHO = [0.47, 0.485, 0.4], suho = (a, k) => { const r = a[k], g = a[k + 1], b = a[k + 2]; if (!(r >= g && g > 0.8 * r && b < 0.86 * r)) return;
     const l = (r + g + b) / 1.35 * 0.86; for (let e = 0; e < 3; e++) a[k + e] = SUHO[e] * l; };
 
+  /* ---- what is far off, on NIZKA alone (the phones; K567): from the hairpins the clear air shows half of the road and all its small things at once.
+     Past 60 m the stones and the boulders take the light shape the trees have there (API.treeLod); beyond FAR_D m the tufts and the ribs of stone along
+     the road, the tyres' marks and the contact shade of the walls are not drawn (there a pixel high at most, in the haze). ---- */
+  const FAR_D = 240, FAR_N = { rob: 1, tyremarks: 1, ao: 1 };
+  function farOff(out) {
+    const root = out.root, unit = API.ownRnd(() => API.btPlantGeo(2)).attributes.position.array;
+    const stone = root.children.find(m => { if (!m.isInstancedMesh || !m.count) return false; const p = m.geometry.attributes.position.array; return p.length === unit.length && p.every((v, k) => Math.abs(v - unit[k]) < 1e-5); });
+    if (stone) { const n = out.treeLod; API.treeLod(root, out, stone.material); if (n) out.treeLod += n; }
+    const prev = out.dyn.afterCam; let far = null, kids = -1;   // (after treeLod: it hangs its own step there)
+    out.dyn.afterCam = (cam, car) => {
+      if (prev) prev(cam, car);
+      if (kids !== root.children.length) {   // (the marks and the shade come after this build: js/world.js, finish)
+        kids = root.children.length; far = [];
+        root.traverse(m => { if (!m.isMesh || m.isInstancedMesh || !FAR_N[m.name]) return; if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); far.push([m, m.geometry.boundingSphere]); });
+      }
+      for (const [m, b] of far) m.visible = b.center.distanceTo(cam.position) - b.radius < FAR_D;
+    };
+    if (out.stats) out.stats.daljava = !!stone;
+  }
+
   World.ext.kotor = (scene, tex, opts) => {
     const out = API.buildPrelaz(scene, tex, opts, LK), FAR = out && out.dyn && out.dyn.irFar;
     if (out && out.root && API.ownRnd) { const s = API.ownRnd(() => lighter(out)); if (out.stats) Object.assign(out.stats, { kosi: s }); }
+    if (out && out.root && out.dyn && API.ownRnd && opts && opts.tier === 0) farOff(out);
     if (FAR && BAY && API.T && API.T.def.farDem) {
       const s = bay(FAR, API.T, API.VR.D.base, opts && opts.tier === 0);
       FAR.mesh.onAfterRender = (r) => r.clearDepth();   // (drawn right after the sky, before all else: whatever is nearer covers it, it never covers the road)
