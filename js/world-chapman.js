@@ -1051,7 +1051,7 @@
           const h = c.h = new Float32Array(QN + 1); let m = -1e9; for (let q = 0; q <= QN; q++) h[q] = m = Math.max(m, g(q * QS));
           let j0 = -1, gap = 0; for (let q = 0; q < QN - 1; q++) { const sl = (h[q + 2] - h[q]) / (2 * QS); if (j0 < 0) { if (q * QS > 8) break; if (sl > 0.85) j0 = q; } if (j0 >= 0) { if (sl > 0.65) { c.top = h[q + 2]; gap = 0; } else if (++gap > 3) break; } }
           c.top = Math.min(c.top, HM + 2.5 * Math.sin(c.u * 0.041 + 1.3 * si)); if (c.top < h[0] + 1.6) { c.no = true; continue; }
-          c.line = 110 + (P.c4(c.x + c.nx * c.o, c.z + c.nz * c.o) - 0.5) * 50 - base; }
+          c.line = 110 + (P.c4(c.x + c.nx * c.o, c.z + c.nz * c.o) - 0.5) * 50 - base; if (si && c.hy + c.h[0] + 2 > c.line) c.no = true; }   // (on the sea side only the granite: the beds on a low bank with nothing behind it read as a built wall)
         for (let a = 0; a < n;) { if (L[a].no) { a++; continue; } let b = a, m = 0; while (b < n && !L[b].no) { m = Math.max(m, L[b].top - L[b].h[0]); b++; }   // (no short pieces, they stood there like ruins; towards its ends the wall goes down into the slope)
           const no = L[b - 1].u - L[a].u < (si ? 20 : 12) || m < (si ? 3.6 : 2.6); for (let k = a; k < b; k++) { const c = L[k]; if (no) c.no = true; else c.top = Math.min(c.top, c.h[0] + 0.8 + 0.7 * Math.min(c.u - L[a].u, L[b - 1].u - c.u)); } a = b; }
         { const a = run(0, 2, c => c.top); L.forEach((c, k) => { c.top = Math.min(c.top, a[k]); }); }
@@ -1138,8 +1138,8 @@
           const c = vrLC(x, z), y0 = chGround(x, z), A = y0 + base, sl = chSlope(x, z);
           if (A < 4 || c === 4 || c === 5) continue;
           let kind = -1;
-          if (c === 2) kind = r1 < 0.16 ? 5 : r1 < 0.4 ? 1 : -1;
-          else if (c === 3) kind = r1 < 0.06 ? 5 : r1 < 0.12 ? 1 : -1;
+          if (c === 2) kind = r1 < 0.16 ? 5 : r1 < 0.4 ? 1 : hd > 55 || r1 > 0.8 ? -1 : r1 < 0.56 ? 0 : r1 < 0.7 ? 6 : 1;   // (close to the road the ground under the pines carries its undergrowth: painted on the slope alone it read, seen along the slope, as streaks)
+          else if (c === 3) kind = r1 < 0.06 ? 5 : r1 < 0.12 ? 1 : hd > 45 || r1 > 0.4 ? -1 : r1 < 0.26 ? 0 : 1;
           else if (c === 0) kind = r1 < 0.05 ? 3 : r1 < 0.1 ? 0 : -1;
           else { const pr = sstep(0.5, 0.8, P.c3(x * 1.6, z * 1.6)), er = sstep(0.6, 0.82, P.n5(x * 1.8 + 40, z * 1.8)), pc = sstep(0.62, 0.84, P.n3(x * 2.1 - 70, z * 2.1)), nr = sstep(70, 25, hd);   // (proteas, heaths and pincushions in patches; thicker by the road)
             kind = r1 < 0.24 ? 0 : r1 < 0.5 + 0.12 * nr ? 1 : r1 < 0.5 + 0.12 * nr + 0.16 * pr ? 2 : r1 < 0.62 + 0.12 * nr + 0.3 * er ? 6 : r1 < 0.7 + 0.12 * nr + 0.25 * pc ? 7 : r1 < 0.76 && A < 120 ? 3 : -1; }
