@@ -121,15 +121,21 @@
     }
     return litUp(g.geometry(), 36);   // (the leaves: after the body's six faces)
   }
-  function grassGeo(lo) {   // a clump of the verge's tall grass, ~1.4 m across (height 1; the instances scale and tint it): the leaves of several feet arch over each other to all sides, sheaves with panicles stand between them; darker at the foot
-    const g = new GB(true), R = rng(7823), foot = [0.29, 0.35, 0.19], tip = [0.5, 0.56, 0.33];
-    const fan = (q, r, a, lean, L, hw, c) => {
-      const x0 = Math.cos(q) * r, z0 = Math.sin(q) * r, x = Math.cos(a), z = Math.sin(a), o = Math.sin(lean) * L, h = Math.cos(lean) * L, P = (k, t) => [x0 + x * t * o + z * hw * k, t * h, z0 + z * t * o - x * hw * k];
-      g.tri(P(-1, 0), P(1, 0), P(1, 1), foot, foot, tip, [c[0], c[1]], [c[2], c[1]], [c[2], c[3]]); g.tri(P(-1, 0), P(1, 1), P(-1, 1), foot, tip, tip, [c[0], c[1]], [c[2], c[3]], [c[0], c[3]]);
+  function grassGeo(lo) {   // a clump of the verge's tall grass, ~1.3 m across (height 1; the instances scale and tint it): from above its leaves spread out of the tuft's heart to all sides, others arch out at its sides, thin stems with panicles stand over it; darker at the foot
+    const g = new GB(true), R = rng(7823), foot = [0.3, 0.41, 0.18], mid = [0.5, 0.65, 0.31], tip = [0.61, 0.76, 0.38];
+    const lit = (n, x, z) => { for (let k = g.N.length - n * 9; k < g.N.length; k += 3) { g.N[k] = x; g.N[k + 1] = 0.94; g.N[k + 2] = z; } };   // (leaves are lit from above, a side a little more or less than the other)
+    const fan = (r, a, lean, L, hw, c) => {
+      const x = Math.cos(a), z = Math.sin(a), o = Math.sin(lean) * L, h = Math.cos(lean) * L, P = (k, t) => [x * (r + t * o) + z * hw * k, t * h, z * (r + t * o) - x * hw * k];
+      g.tri(P(-1, 0), P(1, 0), P(1, 1), foot, foot, tip, [c[0], c[1]], [c[2], c[1]], [c[2], c[3]]); g.tri(P(-1, 0), P(1, 1), P(-1, 1), foot, tip, tip, [c[0], c[1]], [c[2], c[3]], [c[0], c[3]]); lit(2, x * 0.34, z * 0.34);
     };
-    for (let k = 0, n = lo ? 3 : 5; k < n; k++) { const q = 0.4 + k * 2.4; fan(q, 0.36 * Math.sqrt((k + 0.4) / n), q + (R() - 0.5) * 2.4, 0.85 + R() * 0.35, 0.68 + R() * 0.2, 0.42, FR.fan); }
-    for (let k = 0, n = lo ? 1 : 2; k < n; k++) fan(1.6 + k * 2.6, 0.16, 0.9 + k * 1.9, 0.25 + R() * 0.3, 1, 0.42, FR.sheaf);
-    return litUp(g.geometry());
+    const star = (c, r, y0, y1, a, m, e) => {   // the leaves from above: four faces from the heart down to the tips
+      const q = [[c[0], c[1]], [c[2], c[1]], [c[2], c[3]], [c[0], c[3]]], h = [(c[0] + c[2]) / 2, (c[1] + c[3]) / 2], p = (k) => [Math.cos(a + k * TAU / 4) * r * 1.414, y0, Math.sin(a + k * TAU / 4) * r * 1.414];
+      for (let k = 0; k < 4; k++) { const b = a + (k + 0.5) * TAU / 4; g.tri(p(k), p(k + 1), [0, y1, 0], e, e, m, q[k], q[(k + 1) % 4], h); lit(1, Math.cos(b) * 0.3, Math.sin(b) * 0.3); }
+    };
+    star(FR.star, 0.66, 0.2, 0.52, 0.3, mid, tip);
+    for (let k = 0, n = lo ? 2 : 4; k < n; k++) fan(0.06 + R() * 0.12, 0.5 + (k + (R() - 0.5) * 0.5) * TAU / n, 0.55 + (k & 1) * 0.3 + R() * 0.12, 0.8 + R() * 0.16, 0.46, FR.fan);
+    if (!lo) fan(-0.1, 2.1, 0.2, 1, 0.42, FR.sheaf);
+    const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
   function bushGeo() {   // a low bush of the forest's edge (height ~1, ~1.5 m across): leaves on small twigs down to the ground
     const g = new GB(true), R = rng(7829); g.dUV = WHITE; crown(g, R, [[0.06, 0.44, 0, 0.56, 0.9], [-0.42, 0.28, -0.2, 0.4, 0.9]], [0.4, 0.57, 0.24], LOD.tier === 0 ? 20 : 30, LOD.tier === 0 ? 0.36 : 0.32, 'B', 100); return done(g);
@@ -398,38 +404,41 @@
     lay(tMat, 'caTurfGround|', (s) => s.replace('#include <color_fragment>', '#include <color_fragment>\n' + part + '\ncaW *= ( 1.0 - pkSc ) * ( 1.0 - smoothstep( 0.08, 0.45, pkSt ) );\ndiffuseColor.rgb *= mix( vec3( 1.0 ), caG / max( pkG, 0.25 ), caW ); pkE *= 1.0 - caW;'));
   }
 
-  /* ---- the verge's grass, drawn blade by blade: two seamless rows of short grass from the side, four low tufts from above, a fan of tall leaves
+  /* ---- the verge's grass, drawn blade by blade: two seamless rows of short grass from the side, a tuft from above, a spray of tall leaves from the side
      and a standing sheaf with panicles (guinea grass, "fataque", the island's usual tall roadside grass); 512 x 512 units ---- */
-  const FR = { row: (k) => k * 0.125, fan: [0, 0.5, 0.5, 1, 4, 8], sheaf: [0.5, 0.5, 1, 1, 4, 8] };
+  const FR = { row: (k) => k * 0.125, star: [0, 0.25, 0.25, 0.5, 4, 4], fan: [0, 0.5, 0.5, 1, 4, 8], sheaf: [0.5, 0.5, 1, 1, 4, 8] };
   let fringeT = null;
   function fringeTex() {
     const q = LOD.tier === 0 ? 0.5 : 1, W = 512 * q; if (fringeT && fringeT.image.width === W) return fringeT;
-    const D = new Uint8Array(W * W * 4), R = rng(8311), put = pen(D, W, q, 0.42, 0.7), tall = pen(D, W, q, 0.3, 0.8), PI = Math.PI, dry = (p, a, b) => R() < p ? a + R() * b : R() * 0.05;
-    for (const [y0, n, seed] of [[0, 400, 8312], [64, 340, 8313]]) {
+    const D = new Uint8Array(W * W * 4), R = rng(8311), put = pen(D, W, q, 0.8, 0.26), tall = pen(D, W, q, 0.34, 0.74), PI = Math.PI, blade = (t) => Math.min(1, 0.4 + t * 4) * Math.sqrt(1 - t), dry = (p, a, b) => R() < p ? a + R() * b : R() * 0.05;
+    for (const [y0, n, seed] of [[0, 640, 8312], [64, 560, 8313]]) {
       const hg = lattice(seed, 9, 1), b = [0, y0, 512, y0 + 64];
       for (let k = 0; k < n; k++) {
-        const x = 512 * (k * 0.618034 % 1), l = (26 + 42 * R()) * (0.3 + 0.7 * hg(x / 512, 0)), a = PI / 2 + (R() - 0.5) * 1.2, c = (0.55 + 0.4 * k / n) * (0.9 + R() * 0.2);
-        for (const X of x < 48 ? [x, x + 512] : x > 464 ? [x, x - 512] : [x]) put(b, X, y0 - 6, a, l, 1.7 + (k % 7) * 0.16, c, k % 8 ? 0.02 : 0.24, (k % 5 - 2) * 5);
+        const x = 512 * (k * 0.618034 % 1), l = (24 + 44 * R()) * (0.42 + 0.58 * hg(x / 512, 0)), a = PI / 2 + (R() - 0.5) * 1.5, c = (0.44 + 0.58 * k / n) * (0.84 + R() * 0.32);
+        for (const X of x < 48 ? [x, x + 512] : x > 464 ? [x, x - 512] : [x]) put(b, X, y0 - 6, a, l, 1.05 + (k % 7) * 0.12, c, k % 8 ? 0.02 : 0.2, (k % 5 - 2) * 6);
       }
     }
-    for (let k = 0; k < 96; k++) {   // the fan: leaves arch out to both sides, the last drawn in front and lighter
-      const o = (R() + R() - 1) * 0.78, l = (150 + R() * 90) * (1 - 0.5 * Math.abs(o)); tall([0, 256, 256, 512], 128 + o * 26 + (R() - 0.5) * 22, 256, PI / 2 - o, l, 3.2 + R() * 2.4, (0.5 + 0.48 * k / 96) * (0.88 + R() * 0.24), dry(0.12, 0.1, 0.12), -Math.sign(o) * R() * 34);
+    for (let k = 0; k < 150; k++) {   // the tuft from above: thin leaves from its heart to all sides, the upper ones shorter and lighter
+      const t = k / 150, a = R() * TAU, r = R() * 12, l = (60 - r) * (1 - 0.5 * t) * (0.62 + R() * 0.38); tall([0, 128, 128, 256], 64 + Math.cos(a) * r, 192 + Math.sin(a) * r, a + (R() - 0.5) * 0.7, l, 1 + R() * 0.75, (0.46 + 0.52 * t) * (0.86 + R() * 0.28), dry(0.14, 0.06, 0.1), (R() - 0.5) * 20, blade);
     }
-    for (let k = 0; k < 46; k++) { const o = (R() - 0.5) * 0.7; tall([256, 256, 512, 512], 384 + o * 40 + (R() - 0.5) * 40, 256, PI / 2 - o, 110 + R() * 90, 3 + R() * 2.2, (0.5 + 0.42 * k / 46) * (0.9 + R() * 0.2), dry(0.15, 0.12, 0.14), -Math.sign(o) * R() * 24); }
+    for (let k = 0; k < 62; k++) {   // the spray from the side: thin leaves of all lengths, bowed outwards, apart from each other above the foot
+      const o = ((k * 0.618034 % 1) - 0.5) * 1.7, l = (110 + R() * 128) * (1 - 0.32 * Math.abs(o)); tall([0, 256, 256, 512], 128 + o * 22 + (R() - 0.5) * 26, 254, PI / 2 - o * 0.8, l, 1.9 + R() * 1.5, (0.5 + 0.48 * k / 62) * (0.86 + R() * 0.28), dry(0.14, 0.06, 0.1), -Math.sign(o) * (6 + R() * 40), blade);
+    }
+    for (let k = 0; k < 22; k++) { const o = (R() - 0.5) * 0.9; tall([256, 256, 512, 512], 384 + o * 40 + (R() - 0.5) * 30, 254, PI / 2 - o, 90 + R() * 90, 1.8 + R() * 1.4, (0.5 + 0.42 * k / 22) * (0.9 + R() * 0.2), dry(0.15, 0.06, 0.1), -Math.sign(o) * R() * 30, blade); }
     for (let k = 0; k < 9; k++) {   // stems with open panicles
-      const o = (k / 8 - 0.5) * 0.62 + (R() - 0.5) * 0.1, a = PI / 2 - o, l = 178 + R() * 46, x = 384 + o * 50, b = [256, 256, 512, 512]; tall(b, x, 256, a, l, 1.5, 0.82, 0.22, 0);
-      for (let j = 0; j < 13; j++) { const t = 0.64 + j * 0.028, sd = j & 1 ? 1 : -1; put(b, x + Math.cos(a) * l * t, 256 + Math.sin(a) * l * t, a + sd * (0.75 - j * 0.03), 27 - j * 1.3, 1.5, 0.98, 0.3, sd * 5); }
+      const o = (k / 8 - 0.5) * 0.7 + (R() - 0.5) * 0.12, a = PI / 2 - o, l = 170 + R() * 56, x = 384 + o * 50, b = [256, 256, 512, 512]; tall(b, x, 254, a, l, 1.3, 0.86, 0.1, 0);
+      for (let j = 0; j < 13; j++) { const t = 0.66 + j * 0.027, sd = j & 1 ? 1 : -1; put(b, x + Math.cos(a) * l * t, 254 + Math.sin(a) * l * t, a + sd * (0.72 - j * 0.03), 22 - j * 1.1, 1.2, 0.98, 0.13, sd * 4); }
     }
-    return fringeT = cutTex(D, W, W, [[0, 0, 1, 0.125], [0, 0.125, 1, 0.25], FR.fan, FR.sheaf], true);
+    return fringeT = cutTex(D, W, W, [[0, 0, 1, 0.125], [0, 0.125, 1, 0.25], FR.star, FR.fan, FR.sheaf], true);
   }
-  function edgeGeo(lo) {   // 1.3 m of the edge along z, the road on the +x side: rows of short blades that lean out over it
-    const g = new GB(true), L = 0.66, c = [0.47, 0.53, 0.37];
+  function edgeGeo(lo) {   // 1.3 m of the edge along z, the road on the +x side: the turf's own blades lie out over it, their feet in the turf
+    const g = new GB(true), L = 0.66, c = [0.5, 0.605, 0.4], e = [0.53, 0.64, 0.42];
     const row = (x0, y0, x1, y1, v, u) => {
       const A = [x0, y0, -L], B = [x0, y0, L], C = [x1, y1, L], E = [x1, y1, -L], u1 = u + 0.52, v0 = FR.row(v) + 0.002, v1 = v0 + 0.121;
-      g.tri(A, B, C, c, c, c, [u, v0], [u1, v0], [u1, v1]); g.tri(A, C, E, c, c, c, [u, v0], [u1, v1], [u, v1]);
+      g.tri(A, B, C, c, c, e, [u, v0], [u1, v0], [u1, v1]); g.tri(A, C, E, c, e, e, [u, v0], [u1, v1], [u, v1]);
     };
-    row(0, 0, 0.36, 0.1, 0, 0.1); row(-0.13, 0, 0.13, 0.2, 1, 0.45);
-    if (!lo) row(-0.34, 0, -0.16, 0.18, 0, 0.7);
+    row(-0.16, -0.02, 0.42, 0.05, 0, 0.1); row(-0.34, -0.02, 0.16, 0.13, 1, 0.45);
+    if (!lo) row(-0.52, -0.02, -0.08, 0.12, 0, 0.7);
     return litUp(g.geometry());
   }
   function verges(root, out, matV, excluded, vergeAt, st) {
@@ -437,7 +446,7 @@
     const mat = API.tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), wind = mat.onBeforeCompile; mat.map = fringeTex(); mat.alphaTest = CUT; out.ownTex.push(mat.map);   // (the tufts cut out of the leaves' picture)
     mat.onBeforeCompile = (sh) => { wind(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', crisp); }; mat.customProgramCacheKey = () => 'tuftWindLeaf';
     const tg = new IChunks(grassGeo(lo), mat, 160), tb = new IChunks(bushGeo(), matV, 160), mouths = out.cestaRob || [], step = 0.72 / Math.sqrt(dens);
-    const tint = () => { const a = R(), b = R(); return [0.86 + a * a * 0.2, 0.9 + b * 0.13, 0.84 + a * 0.04]; };   // (from green to straw)
+    const tint = () => { const a = R(), b = R(), k = 0.86 + b * 0.18, d = a * a * a; return [k * (1 + 0.17 * d), k * 1.02, k * (0.97 - 0.2 * d)]; };   // (from green to straw)
     for (let s = 14; s < T.len - 14; s += step) {
       const i = T.idx(s), hd = Math.atan2(T.nz[i], -T.nx[i]), on = (k) => s - i * T.ds + (k * 97.3 % 1 - 0.5) * step * 1.6;   // (hd: the road's direction, the clumps' strips stand across it; on: m from the road's sample, 2 m apart: a tuft stands between them)
       for (const sd of [-1, 1]) {
@@ -468,21 +477,21 @@
       if (b < [0.2, 0.3, 0.62][ledge]) { const k = 0.8 + d * 0.4, g = ledge > 1 ? 1.6 : 1; tb.add(p[0], p[1] - 0.18, p[2], c * TAU, (0.6 + d * 0.9) * g, (0.5 + c * 0.6) * g, [k, k, k * 0.95]); st.bushes++; }
       else { tg.add(p[0], p[1] - 0.1, p[2], h + (c - 0.5) * 1.6, 0.9 + d * 0.7, 0.5 + c * 0.5, tint()); st.grass++; }
     }
-    /* the soft edge: grass hangs over the asphalt's edge, except where the soil is bare, at the junctions and along the footway */
+    /* the soft edge: grass hangs over the asphalt's edge, where the soil is bare over the soil's; none at the junctions and along the footway */
     const E = rng(LOOK.seed + 1307), te = new IChunks(edgeGeo(lo), mat, 160), es = lo ? 1.6 : 1.12, wave = lattice(8321, Math.round(T.len / 7), 2), fine = lattice(8322, Math.round(T.len / 2.4), 2); st.edge = 0; st.tufts = 0;
     for (let s = 14; s < T.len - 14; s += es) {
       const i = T.idx(s), hd = Math.atan2(T.nz[i], -T.nx[i]), gr = (T.hy[Math.min(T.N - 1, i + 1)] - T.hy[i - 1]) / (2 * T.ds), a = s - T.startS;
       for (const sd of [-1, 1]) {
         const r = [E(), E(), E(), E(), E(), E(), E()], bar = sd > 0 ? T.br[i] : T.bl[i], f = s - i * T.ds + (r[0] - 0.5) * 0.3, at = (o) => [T.px[i] + T.nx[i] * sd * o + T.tx[i] * f, T.pz[i] + T.nz[i] * sd * o + T.tz[i] * f];
         const shut = mouths.some(u => u[2] === sd && s > u[0] - 1.2 && s < u[1] + 1.2) || (sd > 0 && a > PAVE.s0 - 2 && a < PAVE.s1 + 2), k = 0.84 + r[6] * 0.24;
-        if (!shut && r[2] > 0.05 + 1.05 * bareAt(s, sd) && !excluded(...at(w + 0.5))) {
-          const v = 0.65 * wave(s / T.len, sd * 0.25 + 0.25) + 0.35 * fine(s / T.len, sd * 0.25 + 0.25), [x, z] = at(w + 0.24 - 0.42 * v);
+        if (!shut && !excluded(...at(w + 0.5))) {
+          const v = 0.65 * wave(s / T.len, sd * 0.25 + 0.25) + 0.35 * fine(s / T.len, sd * 0.25 + 0.25), [x, z] = at(r[2] > 0.05 + 1.05 * bareAt(s, sd) ? w + 0.24 - 0.42 * v : w + 0.72 - 0.3 * v);   // (over the soil where it is bare)
           te.add(x, T.hy[i] + gr * f - 0.01, z, hd + (sd > 0 ? 0 : Math.PI) + (r[3] - 0.5) * 0.44, 0.8 + r[4] * 0.5, 0.7 + r[5] * 0.7, [k, k * 0.94 + 0.05, k]); st.edge++;
         }
-        for (let q = 0; q < (lo ? 0 : 2); q++) {   // low tufts: few in the mown grass, more towards the fence and on the slope past it
+        for (let q = 0; q < (lo ? 0 : 4); q++) {   // tufts: few and low in the mown grass, more towards the fence, taller where the grass is left to grow and on the slope past it
           const c = [E(), E(), E(), E()], o = w + 0.7 + (bar + 2.4 - w - 0.7) * Math.pow(c[0], 0.6), [x, z] = at(o); if (shut && o < bar || excluded(x, z)) continue;
           const n = vrNear(x, z), h = vergeAt(i, sd, o), y = h > -8 ? T.hy[i] + gr * f + h : G(x, z), t = clamp((o - w) / (bar - w), 0.2, 1.3); if (n.i >= 0 && Math.abs(n.i - i) * T.ds > 30 || y < T.hy[i] - 1.6) continue;
-          if (c[2] > 0.45 + 0.6 * t) continue; const j = 0.86 + c[3] * 0.2; tg.add(x, y - 0.03, z, c[1] * TAU, 0.45 + c[3] * 0.35 + t * 0.2, (0.1 + c[3] * 0.1) * (0.6 + t), c[1] < 0.12 ? [j * 1.08, j, j * 0.84] : [j, j, j * 0.95]); st.tufts++;
+          if (c[2] > (q < 2 ? 0.45 : 0) + 0.6 * t) continue; const j = 0.86 + c[3] * 0.2, up = o > bar + 0.2 || bar - w > 5 && t > 0.8; tg.add(x, y - 0.03, z, c[1] * TAU, 0.45 + c[3] * 0.35 + t * 0.2 + (up ? 0.25 : 0), up ? 0.26 + c[3] * 0.36 : (0.1 + c[3] * 0.1) * (0.6 + t), c[1] < 0.12 ? [j * 1.12, j * 1.04, j * 0.86] : [j * 1.03, j * 1.05, j * 0.97]); st.tufts++;
         }
       }
     }
@@ -900,11 +909,11 @@
     };
     // a roof of sheet iron, its ridge along the length, the walls' ends up to it; the ridge cap, the gables' flashing, the gutters (R: their colour, the rust 0..0.6)
     const gab = (F, L, W, y, h, ov, col, wall, R) => {
-      const a = L / 2 + ov, w = W / 2 + ov, d = h * ov / (W / 2), l = Math.hypot(w, h + d), sl = (h + d) / w, [trim, rust] = R || [col.map(c => c * 1.15), 0.25], Y = (t, o) => y + h - sl * t + o;
+      const a = L / 2 + ov, w = W / 2 + ov, d = h * ov / (W / 2), l = Math.hypot(w, h + d), sl = (h + d) / w, [trim, rust, H0 = 3] = R || [col.map(c => c * 1.15), 0.25], Y = (t, o) => y + h - sl * t + o;
       for (const q of [1, -1]) {
         const nv = q * (h + d) / l, N = [-nv * F.s, w / l, nv * F.c], lay = (U, t1, ya, t0, yb, n, c, kd) => put([at(F, -q * U, q * t1, ya), at(F, q * U, q * t1, ya), at(F, q * U, q * t0, yb), at(F, -q * U, q * t0, yb)], n, c, [[0, 0, 0.2], [2 * U, 0, 0.2], [2 * U, t1 - t0, 0.2], [0, t1 - t0, 0.2]], kd);
         put([at(F, -q * a, q * w, y - d), at(F, q * a, q * w, y - d), at(F, q * a, 0, y + h), at(F, -q * a, 0, y + h)], N, col, [[0, 0, l], [2 * a, 0, l], [2 * a, l, 0], [0, l, 0]], 3 + rust);
-        const E = at(F, q * L / 2, 0, y + h); put([at(F, q * L / 2, q * W / 2, y), at(F, q * L / 2, -q * W / 2, y), E, E], [q * F.c, 0, q * F.s], wall, [[W, 3, 9], [0, 3, 9], [W / 2, 3 + h, 9], [W / 2, 3 + h, 9]], 1);
+        const E = at(F, q * L / 2, 0, y + h); put([at(F, q * L / 2, q * W / 2, y), at(F, q * L / 2, -q * W / 2, y), E, E], [q * F.c, 0, q * F.s], wall, [[W, H0, 9], [0, H0, 9], [W / 2, H0 + h, 9], [W / 2, H0 + h, 9]], 1);
         lay(a + 0.02, 0.26, Y(0.26, 0.04), 0, y + h + 0.06, N, trim, 5.3); if (lo) continue;
         for (const e of [1, -1]) {
           const u0 = e * (a - 0.13), u1 = e * (a + 0.03), A0 = at(F, u0, q * w, Y(w, 0.045)), A1 = at(F, u1, q * w, Y(w, 0.045)), B0 = at(F, u0, 0, Y(0, 0.045)), B1 = at(F, u1, 0, Y(0, 0.045)), C0 = at(F, u1, 0, Y(0, -0.14)), C1 = at(F, u1, q * w, Y(w, -0.14)), U = [[0, 0, 0.2], [0.16, 0, 0.2], [0.16, l, 0.2], [0, l, 0.2]];
@@ -955,7 +964,7 @@
         round(F, L + 0.16, W + 0.16, y9 - 0.4, y0, y0 - y9 > 0.9 ? [0.4, 0.37, 0.35] : wall, y0 - y9 > 0.9 ? 4 : 1);
         const F2 = L >= W ? F : { x: F.x, z: F.z, c: -F.s, s: F.c }, a2 = Math.max(L, W), w2 = Math.min(L, W);
         if (iron) under(F2, a2, w2, y0, y1, wall); else round(F, L, W, y0, y1, wall, 1);
-        if (iron) gab(F2, a2, w2, y1, w2 * 0.19, 0.4, IRON[hi % IRON.length], wall, [trim, q5 * 0.6]);
+        if (iron) gab(F2, a2, w2, y1, w2 * 0.19, 0.4, IRON[hi % IRON.length], wall, [trim, q5 * 0.6, y1 - y0]);
         else { slab(F, L + 0.7, W + 0.7, y1, [0.05, 0.14, 0.22][Math.floor(q2 * 3)], trim, top, kd); if (N > 1) round(F, L + 0.24, W + 0.24, y0 + S - 0.1, y0 + S + 0.12, FRAME, 1, 1); }
         for (const e of lo ? [] : [1, -1]) { const u = e * (a2 / 2 - 0.25), v = e * w2 / 2; if (!inside(at(F2, u, v + e * 0.3, 0))) pipe(F2, u, v, 0, e, y0 - 0.1, y1 + 0.02, trim); }
         if (!k && !iron && L > 5 && W > 4.5) {   // what stands on a flat roof (assumed): a water tank, a solar water heater, the stubs of the columns for a storey to come
@@ -979,10 +988,10 @@
       const base = [[F, 21.3, 7.5], ...arms.map(([u, v, L, W]) => { const p = at(F, u, v, 0); return [{ x: p[0], z: p[2], c: -F.s, s: F.c }, L, W]; })];
       for (const [f, L, W] of base) for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const p = at(f, u * L / 2, v * W / 2, 0), y = G(p[0], p[2]); lo_ = Math.min(lo_, y); hi_ = Math.max(hi_, y); }
       const y0 = hi_ + 0.3, y1 = y0 + 5.2, D = frame(...((p) => [p[0], p[2]])(at(F, -10.65 + 1.7, 0, 0)), hd); bin('church'); sh = 0;
-      base.forEach(([f, L, W], k) => { round(f, L + 0.3, W + 0.3, lo_ - 0.4, y0, [0.4, 0.37, 0.35], 4); under(f, L, W, y0, y1, wall); gab(f, L, W, y1, W * 0.42, 0.35, roof, wall, [FRAME, 0.12]);
+      base.forEach(([f, L, W], k) => { round(f, L + 0.3, W + 0.3, lo_ - 0.4, y0, [0.4, 0.37, 0.35], 4); under(f, L, W, y0, y1, wall); gab(f, L, W, y1, W * 0.42, 0.35, roof, wall, [FRAME, 0.12, 5.2]);
         if (k) { const q = k > 1 ? 1 : -1; hole(f, q * L / 2, 0, q, 0, 0.95, y0 + 1.7, y0 + 4.2, PANE, FRAME); } });
       for (const u of [-6.2, -3.2, -0.2, 9]) for (const q of [1, -1]) hole(F, u, q * 3.75, 0, q, 0.95, y0 + 1.7, y0 + 4.2, PANE, FRAME);
-      under(D, 3.2, 3.2, y1, y1 + 5.4, wall); gab(D, 3.2, 3.2, y1 + 5.4, 1.5, 0.3, roof, wall, [FRAME, 0.12]);
+      under(D, 3.2, 3.2, y1, y1 + 5.4, wall); gab(D, 3.2, 3.2, y1 + 5.4, 1.5, 0.3, roof, wall, [FRAME, 0.12, 5.4]);
       for (const [nu, nv] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) hole(D, nu * 1.6, nv * 1.6, nu, nv, 0.9, y1 + 3.2, y1 + 4.8, PANE, FRAME);
       hole(F, -10.65, 0, -1, 0, 1.7, y0, y0 + 2.9, WOOD, FRAME); { const p = at(F, -11.4, 0, 0); block(frame(p[0], p[2], hd), 1.5, 3, lo_ - 0.4, y0 - 0.02, SLAB, SLAB, 2, 2); }
     }
