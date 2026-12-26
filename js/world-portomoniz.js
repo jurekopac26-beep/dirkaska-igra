@@ -325,16 +325,15 @@
   // the small plants of the banks and the verge: 0 grass with a fern, 1 a bush over ferns, 2 what hangs over the edge of a rock (its front to +z) with
   // grass on the edge and houseleeks below, 3 the low grass by the asphalt, 4 ferns on a steep face
   function tuftGeo(kind) {
-    const b = new Cards(1, 1), R = rng(5341 + kind), gr = [0.18, 0.272, 0.148], fe = [0.165, 0.234, 0.108], bu = [0.178, 0.25, 0.122];
+    const b = new Cards(1, 1), R = rng(5341 + kind), gr = [0.18, 0.272, 0.148], fe = [0.157, 0.215, 0.106], bu = [0.178, 0.25, 0.122];
     const put = (a, r, y, w, h, e, c, tl, s0 = 0.72, s1 = 1.12) => { const C = Math.cos(tl), X = Math.cos(a), Z = Math.sin(a); b.card([X * (r - h * Math.sin(tl)), y + h * C, Z * (r - h * Math.sin(tl))], [X * C, Math.sin(tl), Z * C], w, h, (R() - 0.5) * 0.16, e, vary(c, R, 0.1), s0, s1, [0, -0.8, 0], 0.5, R() < 0.5); };
-    if (kind === 0) { for (let i = 0; i < 3; i++) put(i * 2.09 + R(), 0.06, -0.06, 0.42 + R() * 0.1, 0.3 + R() * 0.12, CE.grass[i % 2], gr, -0.12 - R() * 0.3); put(4, 0.12, -0.05, 0.46, 0.26, CE.fern, fe, -0.55); }
+    if (kind === 0) { for (let i = 0; i < 3; i++) put(i * 2.09 + R(), 0.06, -0.06, 0.42 + R() * 0.1, 0.3 + R() * 0.12, CE.grass[i % 2], gr, -0.12 - R() * 0.3, 0.46, 1.34); put(4, 0.12, -0.05, 0.46, 0.26, CE.fern, fe, -0.55); }
     if (kind === 1) { for (let i = 0; i < 5; i++) put(i * 1.257 + R() * 0.4, 0.3, 0.02 + (i % 2) * 0.3, 0.62, 0.5, CE.shrub, bu, 0.25, 0.6, 1.1); put(1, 0, 0.55, 0.55, 0.4, CE.shrub, bu, 0.5, 0.9, 1.2); put(0.6, 0.5, -0.05, 0.5, 0.26, CE.fern, fe, -0.6); put(3.4, 0.5, -0.05, 0.5, 0.26, CE.fern, fe, -0.6); }
     if (kind === 2) {
       const f = (x, y, z, w, h, e, c, u, s0, s1) => b.card([x, y, z], [u, 0.12, 1], w, h, (R() - 0.5) * 0.12, e, vary(c, R, 0.08), s0, s1, [0, -0.4, -1.5], 0.25, R() < 0.5);
       f(-0.28, -0.52, 0.1, 0.62, 0.6, CE.hang[0], fe, -0.25, 0.8, 1.1); f(0.42, -0.4, 0.13, 0.5, 0.46, CE.hang[1], fe, 0.3, 0.8, 1.1); f(-0.3, 0.2, 0, 0.42, 0.28, CE.grass[0], gr, -0.4, 0.75, 1.1); f(0.35, 0.17, -0.05, 0.4, 0.25, CE.grass[1], gr, 0.5, 0.75, 1.1); f(0.16, -0.86, 0.17, 0.2, 0.2, CE.aeon, [0.27, 0.38, 0.17], 0, 0.95, 1.1);
     }
-    if (kind === 3) { put(0.4, 0, -0.04, 0.34, 0.17, CE.grass[0], gr, -0.15, 0.75, 1.1); put(2, 0, -0.04, 0.34, 0.15, CE.grass[1], gr, -0.15, 0.75, 1.1); }
-    if (kind === 4) { for (let i = 0; i < 4; i++) put(i * 1.57 + R() * 0.5, 0.05, -0.08, 0.5, 0.3 + R() * 0.08, CE.fern, fe, -0.45 - R() * 0.35); put(2.4, 0, -0.05, 0.38, 0.32, CE.grass[1], gr, -0.2); }
+    if (kind === 3) { for (let i = 0; i < 4; i++) put(i * 1.57 + R() * 0.5, 0.05, -0.08, 0.5, 0.3 + R() * 0.08, CE.fern, fe, -0.45 - R() * 0.35); put(2.4, 0, -0.05, 0.38, 0.32, CE.grass[1], gr, -0.2); }
     return b.geometry();
   }
   function shadeGeo(g) {   // a crown's shadow on the low details: three upright sprays and a flat one through the crown (8 faces)
@@ -960,6 +959,7 @@
       if (!q.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nr, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 4)); g.setIndex(q);
       const o = new THREE.Mesh(g, m); o.receiveShadow = true; o.renderOrder = -1; o.name = 'pmEdge'; o.matrixAutoUpdate = false; root.add(o); st.edge = (st.edge || 0) + q.length;
     }
+    return (i, side) => mouth(i, side) || walk(i, side);
   }
 
   LOOK.extra = function ({ scen, root, out, P, excluded, matV, tMat }) {
@@ -1137,29 +1137,39 @@
       tw.addTo(root, true); th.addTo(root, true); tf.addTo(root, false);
     }
 
-    // the small plants: by the asphalt a low tuft here and there, beyond the barrier grass, ferns and bushes in patches, denser by the road, ferns on the
-    // steep faces, on the rock ledges what hangs over the edge. Inside the barriers nothing over 35 cm. On their own numbers
+    // the small plants: on the verge clumps of low grass (nothing over 35 cm inside the barriers), beyond the barrier grass, ferns and bushes in
+    // patches, denser by the road, ferns on the steep faces, on the rock ledges what hangs over the edge. On their own numbers
     {
-      edges(root, out, st);
-      const K = [0, 1, 2, 3, 4].map(k => new IChunks(tuftGeo(k), matT, LOD.tier > 0 ? 128 : 176)), RG = rng(LOOK.seed + 113), RF = rng(LOOK.seed + 127), views = marks.filter(m => m[0] === 'view'), DS = 0.26 / dens, tone = (r) => { const k = 0.84 + r * 0.32; return [k * (0.94 + r * 0.16), k, k * 0.96]; };
+      const shut = edges(root, out, st);   // (a side road's mouth, a sidewalk)
+      const K = [0, 1, 2, 3].map(k => new IChunks(tuftGeo(k), matT, LOD.tier > 0 ? 128 : 176)), RG = rng(LOOK.seed + 113), RF = rng(LOOK.seed + 127), RV = rng(LOOK.seed + 131), views = marks.filter(m => m[0] === 'view'), DS = 0.26 / dens, tone = (r) => { const k = 0.84 + r * 0.32; return [k * (0.94 + r * 0.16), k, k * 0.96]; };
+      const hue = (x, z, r) => { const g = API.plGCol(x, z), k = 0.82 + r * 0.36; return [1.1, 0.98, 0.9].map((v, q) => k * v * (1 + (clamp(g[q] / LOOK.grass[q], 0.7, 1.35) - 1) * 0.6)); };   // (the grass takes the ground's own shade)
+      const verge = (i, side, s) => {   // a clump of low tufts between the asphalt and the barrier, denser by the asphalt and where the grass is lush, thin on bare ground
+        const a = RV(), b = RV(), c = RV(), n = 1 + Math.floor(RV() * 3), o0 = lerp(T.w + 0.5, (side > 0 ? T.br[i] : T.bl[i]) - 0.3, a * Math.sqrt(a)), bare = LOOK.shoulderAt(i, side);
+        for (let q = 0; q < n; q++) {
+          const u = RV(), v = RV(), w = RV(), o = o0 + (q ? (u - 0.5) * 0.9 : 0), t = (b - 0.5) * 2 + (q ? (v - 0.5) * 1.1 : 0), x = T.px[i] + T.nx[i] * side * o + T.tx[i] * t, z = T.pz[i] + T.nz[i] * side * o + T.tz[i] * t, m = vrNear(x, z), lat = Math.abs(m.lat);
+          if (m.i < 0 || Math.abs(m.i - i) * T.ds > 14 || lat < T.w + 0.45 || lat > (m.lat > 0 ? T.br[m.i] : T.bl[m.i]) - 0.2 || shut(i, side) || shut(m.i, side) || excluded(x, z)) continue;
+          if (patchAt(x, z, 7, 91) * 0.6 + patchAt(x, z, 2.6, 17) * 0.4 < 0.35 + 0.22 * bare + (s > 3500 ? 0.12 : 0)) continue;
+          K[0].add(x, API.vergeTop(x, z), z, w * TAU, 0.95 + u * 0.5, 0.36 + 0.13 * v * c, hue(x, z, w), true); st.low = (st.low || 0) + 1;
+        }
+      };
       for (let s = Math.max(4, T.startS - 110); s < Math.min(T.len - 5, sFin + 190); s += DS) {
         const i = T.idx(s);
         for (const side of [-1, 1]) {
           if (LOD.tier > 0 && RF() < 0.4) {   // further up the open slopes ferns and low scrub in clear patches (a pasture let go; which plants grow there is assumed)
             const f1 = RF(), f2 = RF(), f3 = RF(), f4 = RF(), o = (side > 0 ? T.br[i] : T.bl[i]) + 13 + 30 * f1, t = (f2 - 0.5) * 3, x = T.px[i] + T.nx[i] * side * o + T.tx[i] * t, z = T.pz[i] + T.nz[i] * side * o + T.tz[i] * t, n = vrNear(x, z);
             if (!(n.i >= 0 && n.dd < 9) && patchAt(x, z, 17, 53) * 0.62 + patchAt(x, z, 4.5, 29) * 0.38 > 0.6 && !excluded(x, z) && !inWood(x, z) && !views.some(m => Math.hypot(m[1] - x, m[2] - z) < 16)) {
-              const sl = caSlope(x, z); if (sl < 1.6) { const k = f4 < 0.42 ? 1 : f4 < 0.8 ? 4 : 0, b = 1.05 + f3 * 0.8; K[k].add(x, G(x, z) - 0.06 - Math.min(0.2, sl * 0.12), z, f2 * TAU, b, b * (0.8 + f3 * 0.3), tone(f4), true); st.far = (st.far || 0) + 1; }
+              const sl = caSlope(x, z); if (sl < 1.6) { const k = f4 < 0.42 ? 1 : f4 < 0.8 ? 3 : 0, b = 1.05 + f3 * 0.8; K[k].add(x, G(x, z) - 0.06 - Math.min(0.2, sl * 0.12), z, f2 * TAU, b, b * (0.8 + f3 * 0.3), k ? tone(f4) : hue(x, z, f3), true); st.far = (st.far || 0) + 1; }
             }
           }
-          const r0 = RG(), r1 = RG(), r2 = RG(), r3 = RG(), r4 = RG(), bar = side > 0 ? T.br[i] : T.bl[i], low = r0 < 0.3, o = low ? lerp(T.w + 0.35, bar - 0.25, r1 * r1) : bar + 0.4 + 15 * Math.pow(r1, 1.6), t = (r2 - 0.5) * 2;
+          const r0 = RG(), r1 = RG(), r2 = RG(), r3 = RG(), r4 = RG(), o = (side > 0 ? T.br[i] : T.bl[i]) + 0.4 + 15 * Math.pow(r1, 1.6), t = (r2 - 0.5) * 2;
+          if (r0 < 0.3) { if (LOD.tier > 0) verge(i, side, s); continue; }   // (the low details have no vertices left for the verge's clumps)
           const x = T.px[i] + T.nx[i] * side * o + T.tx[i] * t, z = T.pz[i] + T.nz[i] * side * o + T.tz[i] * t, n = vrNear(x, z);
-          if (n.i < 0 || Math.abs(n.i - i) * T.ds > 14 || (low ? n.dd > -0.2 || Math.abs(n.lat) < T.w + 0.25 : n.dd < 0.35)) continue;
-          const p = patchAt(x, z, 7, 91) * 0.6 + patchAt(x, z, 2.6, 17) * 0.4, y = API.vergeTop && n.dd < 8 ? API.vergeTop(x, z) : G(x, z), rot = r3 * TAU, k = 0.8 + r2 * 0.45;
-          if (low) { if (p < 0.42 + 0.3 * LOOK.shoulderAt(i, side) || (s > 3500 && r3 > 0.4)) continue; K[3].add(x, y, z, rot, k, k * 0.95, tone(r4), true); st.tufts = (st.tufts || 0) + 1; continue; }
+          if (n.i < 0 || Math.abs(n.i - i) * T.ds > 14 || n.dd < 0.35) continue;
+          const p = patchAt(x, z, 7, 91) * 0.6 + patchAt(x, z, 2.6, 17) * 0.4, y = API.vergeTop && n.dd < 8 ? API.vergeTop(x, z) : G(x, z), rot = r3 * TAU;
           if (excluded(x, z) || views.some(m => Math.hypot(m[1] - x, m[2] - z) < 9)) continue;
           const sl = caSlope(x, z), wood = inWood(x, z) || lcAt(x, z) === 1; if (sl > 2.6 || p < (wood || sl > 0.8 ? 0.3 : 0.5)) continue;
-          const kind = sl > 0.9 ? (r4 < 0.62 ? 4 : r4 < 0.8 ? 1 : 0) : wood ? (r4 < 0.3 ? 1 : r4 < 0.62 ? 4 : 0) : r4 < 0.16 ? 1 : r4 < 0.28 ? 4 : 0, big = kind === 1 ? 0.7 + r2 * 0.7 : 0.85 + r2 * 0.6;
-          K[kind].add(x, y - (kind === 1 ? 0.1 : 0) - Math.min(0.15, sl * 0.08), z, rot, big, big * (0.85 + r3 * 0.3), tone(r4), true); st.tufts = (st.tufts || 0) + 1;
+          const kind = sl > 0.9 ? (r4 < 0.62 ? 3 : r4 < 0.8 ? 1 : 0) : wood ? (r4 < 0.3 ? 1 : r4 < 0.62 ? 3 : 0) : r4 < 0.16 ? 1 : r4 < 0.28 ? 3 : 0, big = kind === 1 ? 0.7 + r2 * 0.7 : 0.85 + r2 * 0.6;
+          K[kind].add(x, y - (kind === 1 ? 0.1 : 0) - Math.min(0.15, sl * 0.08), z, rot, big, big * (0.85 + r3 * 0.3), kind ? tone(r4) : hue(x, z, r3), true); st.tufts = (st.tufts || 0) + 1;
         }
       }
       for (const [x, y, z, rot, h, r] of EDGE) { if (excluded(x, z)) continue; const k = clamp(h * 0.75, 0.55, 1.25) * (0.85 + r * 0.3); K[2].add(x, y, z, rot, 0.85 + r * 0.4, k, tone(r), true); st.tufts = (st.tufts || 0) + 1; }
