@@ -21,6 +21,23 @@
   let LOD, T;   // (World's, for the build under way)
   API.sync.push(() => { ({ LOD, T } = API); });
 
+  /* the kerbs: the same red and white 1 m blocks, a little faded and dirty (the user's choice B, 25. 12.; how faded and where the dirt lies are estimates, OSM maps no colour): RB_M metres of kerb in one picture, so that
+     the stains do not repeat in every pair of blocks; across from the road's edge (left: tyre marks) to the grass (right: earth). */
+  const RB_M = 16;
+  function robnikTex(an) {
+    const W = 64, P = 32, H = RB_M * P, R = rng(4881), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    const rgb = (q, k) => `rgb(${q.map(v => Math.round(v * k)).join(',')})`;
+    const spot = (u, v, ru, rv, col, a) => { for (const d of [-H, 0, H]) { x.save(); x.translate(u, v + d); x.scale(ru, rv); const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); x.fillStyle = g; x.fillRect(-1, -1, 2, 2); x.restore(); } };   // (over the picture's ends too: it repeats)
+    for (let k = 0; k < RB_M; k++) { x.fillStyle = k % 2 ? rgb([222, 216, 202], 0.94 + R() * 0.08) : rgb([190, 72, 60], 0.92 + R() * 0.14); x.fillRect(0, k * P, W, P); }
+    for (let k = 0; k < 70; k++) spot(R() * W, R() * H, 4 + R() * 12, 5 + R() * 20, R() < 0.6 ? '92,84,70' : '205,190,170', 0.08 + R() * 0.16);   // worn and dusty patches
+    for (let k = 0; k < 26; k++) spot(3 + R() * 24, R() * H, 1.5 + R() * 2, 24 + R() * 70, '38,36,35', 0.16 + R() * 0.2);   // tyre marks along the road's side
+    for (let k = 0; k < 34; k++) spot(W - R() * 9, R() * H, 4 + R() * 9, 8 + R() * 26, '84,76,52', 0.25 + R() * 0.3);   // earth from the grass
+    for (let k = 0; k < 220; k++) { x.fillStyle = `rgba(122,116,106,${0.25 + R() * 0.4})`; x.fillRect(Math.floor(R() * W), Math.floor(R() * H), 1 + Math.floor(R() * 3), 1 + Math.floor(R() * 2)); }   // chipped paint: the concrete
+    x.fillStyle = 'rgba(60,54,46,0.35)'; for (let k = 0; k < RB_M; k++) x.fillRect(0, k * P, W, 1);   // the joints
+    const g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.75, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.28)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = an; return t;
+  }
+
   // the forest by the road (ESA WorldCover: ~76 % of the 8-60 m band is woods, the land cover 66 % since tools/proga/nring-rastje.py): a tree's trunk no nearer than NR_T0 m past the barrier, a third of them
   // thinned out to NR_T1 m (the strip the road keepers clear behind the rails); the floor there litter and moss, not a mown lawn (nrForestFloor)
   const NR_T0 = 2.0, NR_T1 = 4.5;
@@ -128,7 +145,7 @@
     /* ---- road: asphalt, white edge lines, kerbs, grass verges out past the rails (256 m chunks, culled) ---- */
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y + nrBankY(i, o), T.pz[i] + T.nz[i] * o];
     const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }); out.asphaltMat = aMat;
-    const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), cMat = new THREE.MeshLambertMaterial({ map: tex.curb, vertexColors: true });
+    const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), cMat = new THREE.MeshLambertMaterial({ map: robnikTex(tex.asphalt.anisotropy || 4), vertexColors: true }); out.ownTex.push(cMat.map);
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     // kerbs: inside of every bend, outside only in the tighter ones; none on the inside of the banked bowls (concrete there)
     const bowl = (i) => T.bank && T.bank[i] > 0.08;
@@ -170,7 +187,7 @@
         for (const side of [-1, 1]) {
           const si = side > 0 ? 1 : 0;
           if (kerb[si][i]) {   // red/white kerb in 1 m blocks: a sloped inner edge, a flat top, a low outer lip
-            const cw = T.curbW, yo = T.gap && T.gap[si][i] ? 0.075 : 0.03, konec = yo < 0.05 && !(kerb[si][(i + N - 1) % N] && kerb[si][(i + 1) % N]), pf = [[w - 0.02, 0.035], [w + 0.14, konec ? lerp(0.035, yo, 0.1) : 0.078], [w + cw - 0.12, konec ? lerp(0.035, yo, 0.9) : 0.085], [w + cw + 0.02, yo]], v = ii * ds / 2;   // (yo: level with a closed road's asphalt in its mouth; konec: a kerb's first and last metres run down to the grass, not in a mouth)
+            const cw = T.curbW, yo = T.gap && T.gap[si][i] ? 0.075 : 0.03, konec = yo < 0.05 && !(kerb[si][(i + N - 1) % N] && kerb[si][(i + 1) % N]), pf = [[w - 0.02, 0.035], [w + 0.14, konec ? lerp(0.035, yo, 0.1) : 0.078], [w + cw - 0.12, konec ? lerp(0.035, yo, 0.9) : 0.085], [w + cw + 0.02, yo]], v = ii * ds / RB_M;   // (yo: level with a closed road's asphalt in its mouth; konec: a kerb's first and last metres run down to the grass, not in a mouth)
             const sh = [0.84, 1, 1, 0.78].map(k => [k, k, k]), us = [0, 0.1, 0.92, 1], o = side > 0 ? [0, 1, 2, 3] : [3, 2, 1, 0];
             const rk = gk.row(o.map(k => Pt(i, side * pf[k][0], pf[k][1])), o.map(k => sh[k]), o.map(k => [us[k], v]));
             if (pk[si] >= 0) gk.link(pk[si], rk, 0, 3); pk[si] = rk;

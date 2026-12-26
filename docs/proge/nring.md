@@ -196,3 +196,10 @@ Samo videz; potek, širine, trki, fizika, krpe in robniki so nespremenjeni. Spre
 - **Trije zadrževalni bazeni** pri 19,06–19,10 km desno (way 1365580973, 1365574113, 1365574110: `natural=water`, `water=basin`, `basin=retention`) in odprti jarki med njimi (`waterway=ditch`): prej je tam stal gozd, lesena ograja se zdaj prekine. Obrisi so iz OSM; gladina, nizek nasip, barva vode in širina jarkov so **ocena**.
 - **Video stena na drogu** pri 19,18 km desno (`man_made=video_wall`, `support=pole`): temna in prazna; velikost, višina in smer so **ocena**.
 - **Popis brez popravka**: zemeljski jez in akumulacija pri 8,4 km levo (way 1574340645, 233661684): višina krone in gladina v OSM nista zapisani, višinski model pa jezu ne pokaže; oporniki mostu 19,7 km (OSM ima samo `bridge:structure=beam`); drevored na Döttinger Höhe (opis; OSM ima posamezna drevesa samo pri 19,1–19,3 km); lovska opazovalnica 10,86 km, 30 m za ograjo v gozdu; tribuna pri 20,68 km (v igri bi segla v ograjo).
+
+### Četrti krog (26. 12.)
+
+Samo videz; potek, širine, trki, fizika in mesta robnikov so nespremenjeni. Spremenjen je samo `js/world-nring.js`.
+
+- **Robniki** (izbira uporabnika `nring-robniki-2512` = B): rdeče-beli kot prej, a malo zbledeli in umazani: sledi gum ob asfaltu, zemlja ob travi, okrušena barva in stiki kosov. Lastna slika proge (`robnikTex`) se ponovi na 16 m, ne na 2 m. Barva v OSM ni zapisana, zato so obledelost, lega in količina umazanije **ocena**. Skupna slika robnika (`js/tex.js`) ostane za druge proge enaka.
+- **Krpe na asfaltu** (izbira `nring-krpe` = A): ostanejo.
