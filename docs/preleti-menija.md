@@ -51,7 +51,7 @@ Prog v meniju: **78**. Kamero 1 jih ima **70**, kamero 2 **70**. Za izris (manjk
 | Dadès, Maroko | `dades` | 3,2 km | **ne** | **ne** |  |  |  |  |  | brez obeh kamer | zamrznjena (`pending`); nima preleta |
 | El Jem, Tunizija | `eljem` | 4,5 km | stara (1,5 km) | stara (1,5 km) | 115/175/90 | 134 m | 241 m | 130 m/s | 121 px | 115/175/90, 130 m/s, 121 px, 1,5 km | prelet ima svojo kamero |
 | Ella, Šrilanka | `ella` | 4,0 km | da | da | 263/411/206 | 269 m | 492 m | 326 m/s | 59 px | 263/411/206, 326 m/s, 59 px |  |
-| Envalira, Andora | `envalira` | 0,7 km | da | da | 263/411/206 | 504 m | 922 m | 326 m/s | 32 px | 263/411/206, 326 m/s, 32 px |  |
+| Envalira, Andora | `envalira` | 0,7 km | da | da | 263/411/206 | 504 m | 922 m | 326 m/s | 32 px | 263/411/206, 326 m/s, 32 px | kamera je skupna; rumen sij na belem snegu je komaj viden, zato sta izmerjena točka in višina nezanesljivi |
 | Ghoufi, Alžirija | `ghoufi` | 2,8 km | da | da | 263/411/206 | 286 m | 523 m | 326 m/s | 56 px | 263/411/206, 326 m/s, 56 px | daljša proga z obema kamerama čaka na veji `popravek/ghoufi-zemljevid` |
 | Gudauri, Gruzija | `gudauri` | 4,8 km | da | da | 263/411/206 | 284 m | 519 m | 326 m/s | 56 px | 263/411/206, 326 m/s, 56 px |  |
 | Džebel Hafit, Združeni arabski emirati | `hafit` | 4,8 km | **ne** | **ne** |  |  |  |  |  | brez obeh kamer | zamrznjena (`pending`); nima preleta |
