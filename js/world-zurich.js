@@ -266,6 +266,7 @@
     m.onBeforeCompile = (sh, rr) => { prev.call(m, sh, rr);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vZhN;').replace('#include <begin_vertex>', 'vZhN = mat3( modelMatrix ) * normal;\n#include <begin_vertex>');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vZhN;\n' +
+        '#ifndef TEXTURE_LOD_EXT\n#define texture2DLodEXT( s, u, l ) texture2D( s, u )\n#define texture2DGradEXT( s, u, x, y ) texture2D( s, u )\n#endif\n' +   // (WebGL1 without EXT_shader_texture_lod: the plain look-up, or the walls would not be drawn at all)
         'float zhH( vec3 p ) { return fract( sin( dot( p, vec3( 12.9898, 78.233, 37.719 ) ) ) * 43758.5453 ); }\n' +
         'bool zhIn( vec2 p, vec4 o, float r ) { return p.x > o.x && p.x < o.z && p.y > o.y && ( p.y < o.w - r || ( r > 0.0 && length( p - vec2( ( o.x + o.z ) * 0.5, o.w - r ) ) < r ) ); }')
         .replace('#include <color_fragment>', '').replace('#include <map_fragment>', [
@@ -1818,8 +1819,10 @@
       const dead = new Uint8Array(n), has = new Set(); for (const q of Q) has.add(q);
       const near = (a, m, b) => { const ax = P[a * 3], ay = P[a * 3 + 1], az = P[a * 3 + 2], dx = P[b * 3] - ax, dy = P[b * 3 + 1] - ay, dz = P[b * 3 + 2] - az, l2 = dx * dx + dz * dz; if (l2 < 1e-6) return false;
         const mx = P[m * 3] - ax, mz = P[m * 3 + 2] - az, t = (mx * dx + mz * dz) / l2; if (t <= 0 || t >= 1) return false; return Math.abs(mx * dz - mz * dx) < 0.01 * Math.sqrt(l2) && Math.abs(P[m * 3 + 1] - ay - dy * t) < 0.008; };
+      // (and where the pavers' sheet runs on: two streets' pieces in one line have each its own start on it)
+      const uvOn = (a, b) => !g.U || Math.abs(g.U[a * 2] - g.U[b * 2]) + Math.abs(g.U[a * 2 + 1] - g.U[b * 2 + 1]) < 4e-3;
       for (const q of Q) { if (dead[q.v]) continue; const mid = [[], []]; let end = q;
-        for (;;) { const nx = (at.get(kp(end[3]) + ';' + kp(end[2])) || []).find(o => o !== q && !dead[o.v] && g.C[o.v * w] === g.C[q.v * w] && g.C[o.v * w + 1] === g.C[q.v * w + 1] && g.C[o.v * w + 2] === g.C[q.v * w + 2] && g.N[o.v * 3 + 1] === g.N[q.v * 3 + 1] && g.N[o.v * 3] === g.N[q.v * 3]);
+        for (;;) { const nx = (at.get(kp(end[3]) + ';' + kp(end[2])) || []).find(o => o !== q && !dead[o.v] && g.C[o.v * w] === g.C[q.v * w] && g.C[o.v * w + 1] === g.C[q.v * w + 1] && g.C[o.v * w + 2] === g.C[q.v * w + 2] && g.N[o.v * 3 + 1] === g.N[q.v * 3 + 1] && g.N[o.v * 3] === g.N[q.v * 3] && uvOn(end[3], o[0]) && uvOn(end[2], o[1]));
           if (!nx || Math.hypot(P[nx[3] * 3] - P[q[0] * 3], P[nx[3] * 3 + 2] - P[q[0] * 3 + 2]) > 60) break;
           const a = mid[0].concat(end[3]), b = mid[1].concat(end[2]); if (!a.every(m => near(q[0], m, nx[3])) || !b.every(m => near(q[1], m, nx[2]))) break;
           mid[0] = a; mid[1] = b; end = nx; dead[nx.v] = 1; nJoin += 6; }
@@ -1843,10 +1846,12 @@
       const WHITE = [0.9, 0.9, 0.87], CONC = [0.62, 0.61, 0.58], DARK = [0.06, 0.06, 0.07], STEP = [0.66, 0.64, 0.6], NOSE = [0.44, 0.43, 0.41];
       const REACH = 230, FD = 165, FS = 30, UP = [0, 1, 0];   // (FS: beyond it from the race the side streets' fine parts are drawn in fewer pieces: the kerb as its granite alone, a tram's rail as its steel alone, every third nose of the steps; nothing of OSM's is left out)
       const surfOf = (sf) => (sf ? [gp, PCOL[sf], PUV] : [ga, ACOL, 1 / 8]);   // ([chunks, colour, UV per metre]: the asphalt's 8 m tile as the race's)
-      // an up-facing triangle with the up normal (the strips on a slope no longer shade in facets), its UVs the world's
+      // (the asphalt's sheet, zhWearTex, along a street's piece from (ax, az) on in the direction (tx, tz): s0 along it there, o0 across at its middle)
+      const uvAlong = (ax, az, tx, tz, s0, o0) => [tx, tz, o0 + ax * tz - az * tx, s0 - ax * tx - az * tz], uvOf = (us, p) => (us.length ? [(p[2] * us[0] - p[0] * us[1] + us[2]) / 8, (p[0] * us[0] + p[2] * us[1] + us[3]) / 8] : [p[0] * us, p[2] * us]);
+      // an up-facing triangle with the up normal (the strips on a slope no longer shade in facets), its UVs the world's or a street's
       const tUp = (g, a, b, c, ca, cb, cc, us) => {
         if ((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) < 0) { const t = b; b = c; c = t; const u = cb; cb = cc; cc = u; }
-        g.triN(a, b, c, UP, UP, UP, ca, cb, cc, us ? [a[0] * us, a[2] * us] : null, us ? [b[0] * us, b[2] * us] : null, us ? [c[0] * us, c[2] * us] : null); };
+        g.triN(a, b, c, UP, UP, UP, ca, cb, cc, us ? uvOf(us, a) : null, us ? uvOf(us, b) : null, us ? uvOf(us, c) : null); };
       const qUp = (g, P, c, us) => { tUp(g, P[0], P[1], P[2], c, c, c, us); tUp(g, P[0], P[2], P[3], c, c, c, us); };
       const st = [];
       SD.ways.forEach(([hw, lanes, wd, sf, fl, nb, pf, cr]) => {
@@ -1979,10 +1984,10 @@
       const LDS = [[9, 3], null, [3, 1.5]];   // (the lines, the bars and the rails 5-6 cm over the asphalt: its pieces' corners stand elsewhere than theirs, and 2 cm let it show through in patches; from the chase camera's height it lies flat)
       st.forEach((r, n) => {
         if (r.skip) return;
-        const [gS, col, us] = surfOf(r.sf), VN = r.VN = vnorm(r.pts), hf = yOf(r);
+        const [gS, col, us0] = surfOf(r.sf), VN = r.VN = vnorm(r.pts), hf = yOf(r); let ss = crH(r.pts[0][0], r.pts[0][1], 117) * 2000;
         for (let k = 0; k + 1 < r.pts.length; k++) {
           const [ax, az] = r.pts[k], [bx, bz] = r.pts[k + 1], len = Math.hypot(bx - ax, bz - az); if (len < 0.2) continue;
-          const tx = (bx - ax) / len, tz = (bz - az) / len, px = -tz, pz = tx;
+          const tx = (bx - ax) / len, tz = (bz - az) / len, px = -tz, pz = tx, us = r.sf ? us0 : uvAlong(ax, az, tx, tz, ss, r.W); ss += len;
           for (let t = 0, h = 4; t < len; t += h) { h = stepAt(ax + tx * t, az + tz * t); const t1 = Math.min(len, t + h + (h > 1 ? 0 : 0.1)), x0 = ax + tx * t, z0 = az + tz * t, x1 = ax + tx * t1, z1 = az + tz * t1, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
             const na = lerpN(VN[k], VN[k + 1], t / len), te = Math.min(len, t + h), nb = lerpN(VN[k], VN[k + 1], te / len), NN = [na[0], na[1], nb[0], nb[1]], dl = nrDist(mx, mz), ov = [tx * (t1 - te), tz * (t1 - te)];
             if (dl > REACH || (isWater(mx, mz) && !r.deckY)) continue;
@@ -2070,10 +2075,10 @@
       // the footways, the pavements, the cycle tracks (asphalt, or their paving) and the steps (stone, their noses), under the streets
       for (const [kd, wd, sf, pf] of SD.foot || []) {
         const pts = flat2(pf); if (pts.length < 2) continue;
-        const W = wd ? wd / 2 : kd === 2 ? 1.5 : kd === 1 ? 0.9 : 1.0, VN = vnorm(pts), [gS, col0, us] = surfOf(sf), col = sf ? col0 : FCOL; let ss = 0, drew = false;
+        const W = wd ? wd / 2 : kd === 2 ? 1.5 : kd === 1 ? 0.9 : 1.0, VN = vnorm(pts), [gS, col0, us0] = surfOf(sf), col = sf ? col0 : FCOL, sA = crH(pts[0][0], pts[0][1], 118) * 2000; let ss = 0, drew = false;
         for (let k = 0; k + 1 < pts.length; k++) {
           const [ax, az] = pts[k], [bx, bz] = pts[k + 1], len = Math.hypot(bx - ax, bz - az); if (len < 0.2) continue;
-          const tx = (bx - ax) / len, tz = (bz - az) / len;
+          const tx = (bx - ax) / len, tz = (bz - az) / len, us = sf ? us0 : uvAlong(ax, az, tx, tz, sA + ss, 1.7);
           for (let t = 0, h = 4; t < len; t += h) { const t1 = Math.min(len, t + h), x0 = ax + tx * t, z0 = az + tz * t, x1 = ax + tx * t1, z1 = az + tz * t1, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
             const dl = nrDist(mx, mz); if (dl > FD || isWater(mx, mz) || nrNear(mx, mz).dd < 3.5 || inBld(mx, mz) || (kd !== 2 && inSq(mx, mz))) continue;
             const na = lerpN(VN[k], VN[k + 1], t / len), nb = lerpN(VN[k], VN[k + 1], t1 / len), NN = [na[0], na[1], nb[0], nb[1]];
@@ -2536,7 +2541,7 @@
           'void main(){',
           '  vec3 w = iPos; vec2 d = cameraPosition.xz - iPos.xz; float D = max(length(d), 0.01); d /= D; float a = iA.z; vM = vec2(0.0);',
           '  if (iA.x < 0.5) { vec2 o = position.xy * iA.y; w += vec3(o.x, dot(o, iB.xy), -o.y); }',
-          '  else if (iA.x < 1.5) { vec4 v = viewMatrix * vec4(w, 1.0); v.xy += position.xy * iA.y; v.z += 0.4; w = (inverse(viewMatrix) * v).xyz; }',
+          '  else if (iA.x < 1.5) w += (vec4(position.xy * iA.y, 0.4, 0.0) * viewMatrix).xyz;',
           '  else if (iA.x > 3.5) { vec2 t = vec2(cos(iA.w), sin(iA.w)); float u = position.x * iA.y; w += vec3(t.x * u, iB.x * u + position.y * 1.24, t.y * u); }',
           '  else if (iA.x > 2.5) { vec2 n = vec2(cos(iA.w), sin(iA.w)), t = vec2(-n.y, n.x); float q = (position.y + 0.5) * 4.2, u = position.x * (iA.y + q * 0.5); w += vec3(t.x * u + n.x * q, iB.x * u + iB.y * q, t.y * u + n.y * q); }',
           '  else { float h = iPos.y - ' + LAKE.toFixed(3) + ', c = max(cameraPosition.y - ' + LAKE.toFixed(3) + ', 0.5), f = h / (h + c), t0 = D * f * 0.62, t1 = D * min(f * 1.75, 0.5 + f * 0.5);',
@@ -2646,7 +2651,7 @@
       // the pavements beside the race in OSM's surface (footway=sidewalk ways along the route, 0.5-9 m beyond the asphalt's edge, voted per
       // sample and side over +-15 m): asphalt in the race's asphalt (Zurich's pavements, OSM: almost all), setts (the hill's lanes, OSM:
       // s ~2000-2750 m), slabs, concrete in the ground's paving; where OSM maps none within 40 m, asphalt
-      const VSC = [[0.8, 0.8, 0.81], ...GCOL.slice(1)], VSU = [1 / 8, 1 / 14, 1 / 14, 1 / 14, 1 / 14];
+      const VSC = [[0.8, 0.8, 0.81], ...GCOL.slice(1)];
       const vsf = [new Uint8Array(N), new Uint8Array(N)];
       {
         const vote = [new Float32Array(N * 5), new Float32Array(N * 5)];
@@ -2673,8 +2678,9 @@
           const i = ii % N, ip = (ii - 1 + N) % N;
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, vr = vergeRow(i, side), pts = vr.map(([o, h]) => Pt(i, side * o, h)), ordered = side > 0 ? pts : pts.slice().reverse();
-            const put = (f) => { const g = f === 0 ? ga : gv, c = VSC[f], u = VSU[f], cols = vr.map((_, k) => k === 0 ? [c[0] * 0.88, c[1] * 0.88, c[2] * 0.88] : c);
-              return [g, g.row(ordered, side > 0 ? cols : cols.reverse(), ordered.map(p => [p[0] * u, -p[2] * u])), f]; };
+            const uA = vr.map(([o]) => [(side * o + T.wAt(i)) / tileL, ii * ds / tileL]);   // (the asphalt's sheet runs on from the road's: its seams along the kerb)
+            const put = (f) => { const g = f === 0 ? ga : gv, c = VSC[f], cols = vr.map((_, k) => k === 0 ? [c[0] * 0.88, c[1] * 0.88, c[2] * 0.88] : c);
+              return [g, g.row(ordered, side > 0 ? cols : cols.reverse(), f ? ordered.map(p => [p[0] / 14, -p[2] / 14]) : side > 0 ? uA : uA.slice().reverse()), f]; };
             const f = vsf[si][i], P = pv[si];
             if (P && P[2] !== f) { const r = put(P[2]); P[0].link(P[1], r[1], 0, 4); pv[si] = null; }   // (the old surface up to this sample, the new one on)
             const r = put(f); if (pv[si] && ii > c0 && vsf[si][ip] === f) r[0].link(pv[si][1], r[1], 0, 4); pv[si] = r;
