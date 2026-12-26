@@ -120,10 +120,13 @@
 
   function rows(ctx, st) {
     const geo = World.gore.treeGeo('gum', false);
+    // (js/world-vrste.js: a eucalypt of the same crown at the same place, as the hillside's own; false: the old shape)
+    const plant = (x, z, h1, h2, h3, wid, hgt) => { const g = ctx.scen.get(x, z), y = vrGround(x, z) - 0.15, t = [0.92 + h1 * 0.14, 0.94 + h2 * 0.1, 0.92 + h3 * 0.12];
+      if (!(World.vrste && World.vrste.posadi('evkalipt', x, y, z, wid / 2, hgt, [0.29 * t[0], 0.35 * t[1], 0.2 * t[2]]))) putGeo(g, geo, x, y, z, h2 * 70, wid, hgt, t); };
     ROWS.forEach((L, r) => { let k = 0;
       points(L, 8, (x0, z0) => { const q = ++k + r * 100, h1 = hash(q, 3), h2 = hash(q, 7), h3 = hash(q, 11), x = x0 + (h1 - 0.5) * 1.6, z = z0 + (h2 - 0.5) * 1.6, hgt = 7 + 4 * h3, wid = hgt * (0.85 + 0.25 * h1), n = vrNear(x, z);
         if ((n.i >= 0 && (n.dd < 1.5 || n.d - wid / 2 < 9)) || ctx.excluded(x, z) || (vrStubAt && vrStubAt(x, z, 2))) { st.rowsOut++; return; }
-        putGeo(ctx.scen.get(x, z), geo, x, vrGround(x, z) - 0.15, z, h2 * 70, wid, hgt, [0.92 + h1 * 0.14, 0.94 + h2 * 0.1, 0.92 + h3 * 0.12]); st.rows++; }); });
+        plant(x, z, h1, h2, h3, wid, hgt); st.rows++; }); });
     { const T = API.T, [m0, m1, side, out] = ROWOUT, put = []; let k = 0;   // the row moved out: by the road's metres, no nearer than OSM has it
       for (let m = m0; m <= m1; m += 8) { const i = T.idx(T.startS + m), q = ++k + 900, h1 = hash(q, 3), h2 = hash(q, 7), h3 = hash(q, 11), o = side * ((side > 0 ? T.br[i] : T.bl[i]) + out + h1 * 0.5),
         hgt = 7 + 4 * h3, wid = hgt * 0.6; let x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, n = vrNear(x, z);
@@ -133,7 +136,7 @@
           if (b < ROWIN || put.some(p => Math.hypot(p[0] - x, p[1] - z) < 6)) { st.rowsOut++; continue; } }
         if (ctx.excluded(x, z) || (vrStubAt && vrStubAt(x, z, 2))) { st.rowsOut++; continue; }
         put.push([x, z]);
-        putGeo(ctx.scen.get(x, z), geo, x, vrGround(x, z) - 0.15, z, h2 * 70, wid, hgt, [0.92 + h1 * 0.14, 0.94 + h2 * 0.1, 0.92 + h3 * 0.12]); st.rows++; st.rowMoved = (st.rowMoved || 0) + 1; } }
+        plant(x, z, h1, h2, h3, wid, hgt); st.rows++; st.rowMoved = (st.rowMoved || 0) + 1; } }
     geo.dispose();
   }
 

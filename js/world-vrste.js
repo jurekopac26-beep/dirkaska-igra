@@ -148,7 +148,7 @@
     Object.keys(Z).forEach((v) => { const L = Z[v];
       if (!L.length) return; const c = [0, 0, 0], g = new API.GB(); for (let i = 0; i < L.length; i++) if (i % 8 > 4) c[i % 8 - 5] += L[i] * 8 / L.length;
       API.ico(g, 0, 0.5, 0, 1, 0.5, c, () => 0.5, 0); const ic = new API.IChunks(g.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true }), 256); ic.vrsta = v;
-      for (let i = 0; i < L.length; i += 8) ic.add(L[i], L[i + 1], L[i + 2], API.crH(L[i], L[i + 2], 5) * 6.283, L[i + 3], L[i + 4], c.map((q, e) => L[i + 5 + e] / q * (v === 'praprot' ? 1 : 0.78)), true);   // (nizek grm senči sam sebe manj kot krošnja: LUC je zanj premočen)
+      for (let i = 0; i < L.length; i += 8) ic.add(L[i], L[i + 1], L[i + 2], API.crH(L[i], L[i + 2], 5) * 6.283, L[i + 3], L[i + 4], c.map((q, e) => L[i + 5 + e] / q * (v === 'grm' || v === 'makija' ? 0.78 : 1)), true);   // (nizek grm senči sam sebe manj kot krošnja: LUC je zanj premočen)
       ic.addTo(o.root, true);
     }); Z = { grm: [], makija: [] };
   }
