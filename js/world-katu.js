@@ -294,18 +294,28 @@
     m.customProgramCacheKey = () => key + 'ktRock' + (fine || '');
     return m;
   }
+  const KTKAM = [   // one stone (or tuft) in a cell of the ground, in a random place, size and turn: x how much of it is here, y its lit side, z the shade beside it, w its own lightness; q = share of the cells which have one
+    'vec4 ktKam(vec2 p, float q) { vec2 c = floor(p), f = fract(p) - 0.5; float h = gHash(c + 3.3), k = gHash(c + 19.7), on = step(gHash(c + 7.1), q), r = 0.13 + 0.25 * k * k;',
+    '  f -= (vec2(gHash(c + 11.9), h) - 0.5) * (0.9 - 2.0 * r); float cs = cos(h * 6.2832), sn = sin(h * 6.2832); mat2 R = mat2(cs, -sn, sn, cs);',
+    '  vec2 a = abs(R * f), b = abs(R * (f + vec2(0.09, 0.02))); a.y *= 1.45; b.y *= 1.45;',
+    '  float d = max(max(a.x, a.y), (a.x + a.y) * 0.74) / r, e = max(max(b.x, b.y), (b.x + b.y) * 0.74) / r, s = (1.0 - smoothstep(0.72, 1.08, d)) * on;',
+    '  return vec4(s, clamp(f.x / r, -1.0, 1.0), (1.0 - smoothstep(0.7, 1.2, e)) * on * (1.0 - s), k); }'].join('\n');
   function ktGrassLook(m) {
     const base = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
     m.onBeforeCompile = (sh, r) => { if (base) base(sh, r); sh.uniforms.uStr = { value: 0 }; sh.uniforms.uSd = { value: new THREE.Vector2(1, 0) };
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGw; varying float vGd;').replace('#include <project_vertex>', '#include <project_vertex>\nvGw = (modelMatrix * vec4(transformed, 1.0)).xz; vGd = -mvPosition.z;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + GRASS_GLSL).replace('#include <color_fragment>', '#include <color_fragment>\n' + [
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGw; varying float vGd; varying float vGu;').replace('#include <project_vertex>', '#include <project_vertex>\nvGw = (modelMatrix * vec4(transformed, 1.0)).xz; vGd = -mvPosition.z; vGu = normal.y;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGu;\n' + GRASS_GLSL + '\n' + KTKAM).replace('#include <color_fragment>', '#include <color_fragment>\n' + [
         '{ float gg = clamp((min(vColor.r, vColor.g) - vColor.b - 0.05) * 8.0, 0.0, 1.0);',   // (grass: yellow to green)
         '  if (gg > 0.0) { vec3 gc = diffuseColor.rgb; float n1 = gNoise(vGw * 0.025) * 0.65 + gNoise(vGw * 0.07 + 13.1) * 0.35, n2 = gNoise(vGw * 0.045 + 57.3), nr = 1.0 - smoothstep(60.0, 140.0, vGd);',
         '    gc *= mix(1.0, 0.85 + 0.2 * n1, gg); gc = mix(gc, gc * vec3(1.08, 1.03, 0.82), gg * smoothstep(0.62, 0.95, n2) * 0.5);',
         '    float ba = smoothstep(0.56, 0.74, gNoise(vGw * 0.17 + 21.0) * 0.6 + gNoise(vGw * 0.6 + 5.0) * 0.4);',   // (bare gritty places between the grass, without an outline)
         '    gc = mix(gc, vec3(1.07, 0.99, 0.87) * dot(gc, vec3(0.3, 0.59, 0.11)) * 1.06, gg * ba * 0.65);',
         '    if (nr > 0.0) { float t = gNoise(vGw * 1.9 + 3.7), t2 = gNoise(vGw * 1.9 + vec2(4.0, 3.76)); gc *= 1.0 + gg * (1.0 - ba) * nr * ((t - 0.5) * 0.3 + (t - t2) * 0.5); }',   // (the tussocks of the steppe grass, lit from one side)
-        '    diffuseColor.rgb = gc; } }'].join('\n')); };
+        '    diffuseColor.rgb = gc; }',
+        '  float bg = (1.0 - gg) * smoothstep(0.8, 0.95, vGu) * (1.0 - smoothstep(60.0, 130.0, vGd));',   // (flat bare ground up close: small dry tufts and broken stones between the grit, both lit from the same side as the tussocks)
+        '  if (bg > 0.0) { vec3 bc = diffuseColor.rgb; float L = dot(bc, vec3(0.3, 0.59, 0.11)), pa = gNoise(vGw * 0.11 + 5.0); vec4 a = ktKam(vGw * 1.25 + 40.0, 0.3 + 0.75 * pa), s = ktKam(vGw * 1.5, 0.95 - 0.65 * pa);',
+        '    bc = mix(bc, vec3(1.04, 0.99, 0.79) * L * (0.8 + 0.24 * a.y), a.x * 0.75); bc *= 1.0 - 0.3 * a.z;',
+        '    bc *= 1.0 - 0.34 * s.z; bc = mix(bc, vec3(1.05, 1.03, 1.0) * L * (0.92 + 0.34 * s.w + 0.16 * s.y), s.x * 0.85); diffuseColor.rgb = mix(diffuseColor.rgb, bc, bg); } }'].join('\n')); };
     m.customProgramCacheKey = () => key + 'ktGrass';
     return m;
   }
@@ -399,7 +409,8 @@
     r = lerp(r, 0.52 + m * 0.06, sh * 0.4); g = lerp(g, 0.51 + m * 0.05, sh * 0.4); b = lerp(b, 0.38, sh * 0.4);
     const ms = sstep(0.5, 0.78, P.n7(x * 1.7 + 90, z * 1.7)) * 0.6; r = lerp(r, lerp(0.42, 0.26, ms) + m * 0.06, fo); g = lerp(g, lerp(0.38, 0.34, ms) + m * 0.05, fo); b = lerp(b, lerp(0.22, 0.18, ms), fo);
     r = lerp(r, 0.62, cp * 0.45); g = lerp(g, 0.58, cp * 0.45); b = lerp(b, 0.47, cp * 0.45);
-    const st = Math.max(rk * 0.85, sstep(0.86, 0.6, ny) * 0.95, sstep(0.6, 0.85, P.n5(x * 1.4, z * 1.4)) * sstep(0.95, 0.84, ny) * 0.7);   // (and the rocky patches of the slopes)
+    const re = rk > 0 ? rk * sstep(0.93, 0.985, ny) * Math.min(1, 0.2 + 0.55 * sstep(0.42, 0.66, q * 0.6 + P.n6(x, z) * 0.4) + 0.35 * sstep(9, 1, dd)) : 0;   // (WorldCover's bare ground, where it is flat (the foot of the pass): sparse dry plants between the stones, more of them beside the road, where nobody drives)
+    const st = Math.max((rk - re * 0.5) * 0.85, sstep(0.86, 0.6, ny) * 0.95, sstep(0.6, 0.85, P.n5(x * 1.4, z * 1.4)) * sstep(0.95, 0.84, ny) * 0.7);   // (and the rocky patches of the slopes)
     r = lerp(r, 0.6 + m * 0.08, st); g = lerp(g, 0.565 + m * 0.07, st); b = lerp(b, 0.51 + m * 0.06, st);
     r = lerp(r, 0.74, wa * 0.7); g = lerp(g, 0.72, wa * 0.7); b = lerp(b, 0.67, wa * 0.7);
     if (dd < 4) { const t = sstep(4, 0.5, dd) * 0.22; r = lerp(r, 0.62, t); g = lerp(g, 0.58, t); b = lerp(b, 0.5, t); }
@@ -1357,10 +1368,10 @@
         if (crH(s, side, 5) < 0.18) continue;   // (gaps)
         const i = T.idx(s), bar = side > 0 ? T.br[i] : T.bl[i], o = bar + 1.6 + Math.pow(crH(s, side, 6), 1.6) * 7, x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
         let c = ktLC(x, z); if (KTR && c === 1 && ktKf(x, z) < 0.5) c = 2;   // (Realizem G: grass where def.lc's forest by the road is gone)
-        if ((c !== 0 && c !== 2) || excluded(x, z) || ktRiv(x, z) > -3) continue;
-        const sl = ktSlope(x, z); if (sl > 0.9) continue;
+        if ((c !== 0 && c !== 2 && c !== 4) || excluded(x, z) || ktRiv(x, z) > -3) continue;
+        const sl = ktSlope(x, z); if (sl > (c === 4 ? 0.22 : 0.9) || (c === 4 && crH(x, z, 14) > 0.6)) continue;   // (the bare flat ground: fewer)
         const y = ktGround(x, z) - 0.02, u = crH(x, z, 7), gc = ktCol(x, z, y, 1 / Math.hypot(sl, 1), o - bar), m = API.pkGMean * (0.95 + 0.2 * crH(x, z, 8));
-        tu.add(x, y, z, u * 26, 0.5 + 0.6 * crH(x, z, 9), 0.35 + 0.35 * crH(x, z, 10), [gc[0] * m, gc[1] * m, gc[2] * m]);
+        tu.add(x, y, z, u * 26, 0.5 + 0.6 * crH(x, z, 9), 0.35 + 0.35 * crH(x, z, 10), c === 4 ? [gc[0] * m * 1.1, gc[1] * m * 1.04, gc[2] * m * 0.76] : [gc[0] * m, gc[1] * m, gc[2] * m]);   // (on the bare ground dry, not in the colour of the stones)
         if (u < 0.22) { const f = 0.85 + 0.15 * crH(x, z, 11); fl.add(x + 0.2, y, z - 0.1, u * 41, 0.8 + 0.3 * crH(x, z, 12), 0.5 + 0.2 * crH(x, z, 13), [f, f, f]); }
       }
       const vgY = (i, side, off) => { const q = ktVp[side > 0 ? 1 : 0][i]; if (off > q[q.length - 1][0]) return null;   // (the height of the verge's surface off metres from the road's middle; null past its outer edge)
@@ -1368,9 +1379,9 @@
       for (let s = 3.7; s < T.len - 3; s += 1.4) for (const side of [-1, 1]) {   // smaller clumps nearer the road, where the gravel ends, in drifts
         if (crH(s, side, 15) > 0.3 + 0.45 * (0.5 + 0.5 * Math.sin(s * 0.083 + side * 2.1) * Math.sin(s * 0.031 + side))) continue;
         const i = T.idx(s), j = Math.min(N - 1, i + 1), bar = side > 0 ? T.br[i] : T.bl[i], wall = out.barKind(i, side) === 1, o = bar + (wall ? 0.6 : -0.6) + (wall ? 1.2 : 2.4) * crH(s, side, 16), al = crH(s, side, 17) * T.ds;
-        const x = T.px[i] + T.nx[i] * side * o + T.tx[i] * al, z = T.pz[i] + T.nz[i] * side * o + T.tz[i] * al, h = vgY(i, side, o); if (h === null || ktLC(x, z) > 2 || excluded(x, z) || ktRiv(x, z) > -3) continue;
+        const x = T.px[i] + T.nx[i] * side * o + T.tx[i] * al, z = T.pz[i] + T.nz[i] * side * o + T.tz[i] * al, h = vgY(i, side, o), c = ktLC(x, z); if (h === null || (c > 2 && (c !== 4 || ktSlope(x, z) > 0.22)) || excluded(x, z) || ktRiv(x, z) > -3) continue;
         const gc = ktCol(x, z, h, 0.95, o - bar), m = API.pkGMean * (0.92 + 0.22 * crH(x, z, 18));
-        tu.add(x, h + (T.hy[j] - T.hy[i]) * al / T.ds - 0.02, z, crH(x, z, 19) * TAU, 0.3 + 0.4 * crH(x, z, 20), 0.22 + 0.26 * crH(x, z, 21), [gc[0] * m, gc[1] * m, gc[2] * m]);
+        tu.add(x, h + (T.hy[j] - T.hy[i]) * al / T.ds - 0.02, z, crH(x, z, 19) * TAU, 0.3 + 0.4 * crH(x, z, 20), 0.22 + 0.26 * crH(x, z, 21), c === 4 ? [gc[0] * m * 1.1, gc[1] * m * 1.04, gc[2] * m * 0.76] : [gc[0] * m, gc[1] * m, gc[2] * m]);
       }
       const vgr = new THREE.Group(); vgr.name = 'verge'; root.add(vgr);
       out.nTufts = tu.addTo(vgr, false) + fl.addTo(vgr, false); vgr.traverse(m => { if (m.isInstancedMesh && m.instanceColor) m.instanceColor.ground = true; });   // (the seasons paint the clumps as grass)
