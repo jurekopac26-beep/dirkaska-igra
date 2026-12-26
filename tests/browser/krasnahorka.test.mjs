@@ -3,6 +3,7 @@
 // 2. the road and the ground beside it up to the barrier untouched by the pads
 // 3. the wood's edge (podrast, 25. 12. 2026): leaves and ferns along the road, all of them past the barrier's line, without shadows
 // 4. the road's white lines (the edges, the centre line) on the asphalt, none on the gravel; the castle's roofs of red-orange tiles (the user's choices, 25. 12. 2026)
+// 5. the verge (26. 12. 2026): its ribbons' colours laid anew, tufts of grass and loose stones on it, low, off the asphalt and out of the mouths
 //   node tests/browser/krasnahorka.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
@@ -20,8 +21,11 @@ try {
       return +off.toFixed(2);
     });
     let up = -1e9; for (let i = T.idx(T.finishS - 200); i < T.N; i++) for (let d = -T.w; d <= T.w; d += T.w / 4) up = Math.max(up, W.groundH(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d) - T.hy[i]);
-    const po = []; Render.scene.traverse(o => { if (o.name === 'podrast') po.push(o); }); let near = 1e9, cast = 0;
-    for (const m of po) { if (m.castShadow) cast++; const p = m.geometry.attributes.position.array; for (let k = 0; k < p.length; k += 3) { const n = World.api.vrNear(p[k], p[k + 2]); if (n.i >= 0) near = Math.min(near, n.dd); } }
+    const po = []; Render.scene.traverse(o => { if (o.name === 'podrast') po.push(o); }); let near = 1e9, cast = 0; const ve = { n: 0, on: 0, mouth: 0, tall: 0 };
+    for (const m of po) { if (m.castShadow) cast++; const p = m.geometry.attributes.position.array, first = m.userData.bankina * 3;
+      for (let k = first; k < p.length; k += 9) { ve.n++; ve.tall = Math.max(ve.tall, Math.max(p[k + 1], p[k + 4], p[k + 7]) - Math.min(p[k + 1], p[k + 4], p[k + 7]));
+        for (let j = k; j < k + 9; j += 3) { const n = World.api.vrNear(p[j], p[j + 2]); if (Math.abs(n.lat) < T.wAt(n.i) + 0.05) ve.on++; if (World.api.vrStubAt(p[j], p[j + 2], 0)) ve.mouth++; } }
+      for (let k = 0; k < first; k += 3) { const n = World.api.vrNear(p[k], p[k + 2]); if (n.i >= 0) near = Math.min(near, n.dd); } }
     // the lines: white vertices without a texture on the road's surface, by where they lie across it
     const li = { edge: 0, mid: 0, gravel: 0 }, roof = { red: 0, dark: 0 }, v = new THREE.Vector3();
     Render.scene.traverse(o => { const g = o.isMesh && !o.isInstancedMesh && o.geometry, C = g && g.attributes.color, P = g && g.attributes.position; if (!C || !P) return;
@@ -35,12 +39,14 @@ try {
         const from = T.startS + T.def.surf[0][0]; if (s > from + 8) { if (s < T.finishS - 15) li.gravel++; continue; }   // (the gravel's start: 3330 m)
         if (s < T.startS || s > from - 20) continue;
         if (a > w - 0.6) li.edge++; else if (a < 0.4) li.mid++; } });
-    return { li, roof, pads, up: +up.toFixed(2), po: { n: po.length, near: +near.toFixed(2), cast, st: W.podrast } };
+    return { li, roof, pads, up: +up.toFixed(2), po: { n: po.length, near: +near.toFixed(2), cast, st: W.podrast }, ve, rob: W.rob };
   });
   T.check('the ground under the castle is level at its three heights (within 2 m where the plots meet)', r.pads.every(v => v < 2), `off by up to ${r.pads.join(', ')} m`);
   T.check('the ground stays under the road by the castle', r.up < 0.05, `highest ${r.up} m over it`);
   T.check('the wood\'s edge: leaves, ferns, stumps and fallen trunks along the road', r.po.n > 10 && r.po.st && r.po.st.listje > 500 && r.po.st.praprot > 300 && r.po.st.stori > 5 && r.po.st.debla > 5, JSON.stringify(r.po));
   T.check('... all of it past the barrier\'s line, without shadows of its own', r.po.near > 1 && r.po.cast === 0, `nearest ${r.po.near} m, ${r.po.cast} with shadows`);
+  T.check('the verge: grass and loose stones on it, low, none on the asphalt or in a mouth', r.po.st.trava > 1000 && r.po.st.kamenje > 50 && r.ve.n > 4000 && r.ve.on === 0 && r.ve.mouth === 0 && r.ve.tall < 0.6, JSON.stringify([r.ve, r.po.st]));
+  T.check('... and its ribbons\' colours laid anew', r.rob && r.rob.trakovi > 10 && r.rob.oglisca > 20000, JSON.stringify(r.rob));
   T.check('white edge lines and a centre line on the asphalt, none on the gravel at the end', r.li.edge > 2000 && r.li.mid > 1000 && r.li.gravel === 0, JSON.stringify(r.li));
   T.check('the castle\'s roofs: red-orange tiles, not dark', r.roof.red > 100 && r.roof.dark < r.roof.red * 0.3, JSON.stringify(r.roof));
   T.check('no errors on the page', !errors.length, errors.slice(0, 3).join(' | '));

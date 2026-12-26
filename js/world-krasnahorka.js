@@ -254,12 +254,37 @@
     }
   }
 
+  /* ---- the road's verge (videz, the fifth round, 26. 12. 2026): it was one flat sandy tone from the asphalt to the wood. The colours of the verge's own
+     ribbons and of the terrain just past them are laid anew (no new geometry): under the trees (the land cover, OSM landuse=forest) fallen leaves
+     along the asphalt and at the wood's edge with grass between them, by the meadows (landuse=meadow) grass alone, in patches. Returns the tone
+     (x, z, the old colour) for what is laid on that ground afterwards. The shades are assumed: OSM has none. ---- */
+  function rob(ctx) {
+    const A = World.api, T = A.T, P = ctx.P, GR = [[0.3, 0.37, 0.17], [0.45, 0.46, 0.255]], LI = [[0.37, 0.28, 0.175], [0.29, 0.225, 0.145]], memo = new Map();
+    const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const at = (x, z) => { const key = Math.round(x * 20) + ',' + Math.round(z * 20); let r = memo.get(key); if (r !== undefined) return r; r = null;
+      const n = A.vrNear(x, z);
+      if (n.i >= 0 && n.dd < 9) { const e = Math.abs(n.lat) - T.wAt(n.i), sd = n.lat < 0 ? -1 : 1, ox = T.nx[n.i] * sd, oz = T.nz[n.i] * sd; let wood = 0;
+        for (const [u, v] of [[0, 0], [5, 0], [10, 0], [6, 7], [6, -7]]) wood += A.vrLC(x + ox * u - oz * v, z + oz * u + ox * v) === 1 ? 0.2 : 0;
+        const a = P.n4(x, z), b = P.n6(x, z), c = P.n2(x * 2.3, z * 2.3), g = mix(GR[0], GR[1], sm(0.3, 0.7, a * 0.6 + c * 0.4)), l = mix(LI[0], LI[1], b);
+        const near = 1 - sm(0.8, 2.6, e + (b - 0.5) * 1.6), far = sm(-0.5, 3.5, n.dd + (a - 0.5) * 5);
+        r = [mix(g, l, sm(0.3, 0.9, wood) * Math.min(0.92, near * 0.85 + far * 0.8)), 0.9 * (1 - sm(3.5, 9, n.dd))]; }
+      memo.set(key, r); return r; };
+    const ton = (x, z, c) => { const r = at(x, z); return r ? mix(c, r[0], r[1]) : c; }, grit = A.vrGritTex(), L = [];
+    ctx.root.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !o.name && o.material.map === grit && !o.material.transparent) L.push(o); }); const nv = L.length;
+    ctx.out.ground.traverse(o => { if (o.isMesh) L.push(o); });
+    let st = 0; for (const m of L) { const p = m.geometry.attributes.position, c = m.geometry.attributes.color;
+      for (let k = 0; k < p.count; k++) { const x = p.getX(k), z = p.getZ(k); if (!at(x, z)) continue; const q = ton(x, z, [c.getX(k), c.getY(k), c.getZ(k)]); c.setXYZ(k, q[0], q[1], q[2]); st++; } }
+    ctx.out.rob = { trakovi: nv, oglisca: st };   // (read by the tests)
+    return ton;
+  }
+
   // the wood's edge along the road (25. 12. 2026, the second round): between the barrier's line and the trunks no bare ground but patches of old oak and
   // hornbeam leaves, ferns, here and there a stump or a fallen trunk with moss on it. Only where the land cover has the wood at the place or 9 m further
   // out, past the verge. The leaves and the ferns in meshes of their own (170 m of the road each) with the terrain's texture, without shadows: a patch
   // ends in the ground's own colour, so it has no edge. After the race day's scenery and by hashes, so that nothing else moves; nothing on a way, a
   // person, a vehicle or a thing that stands there
   function podrast(ctx) {
+    const ton = rob(ctx), gCol = (x, z) => ton(x, z, ctx.gColAt(x, z));
     const A = World.api, T = A.T, C = ctx.CR, gH = ctx.out.groundH, TAU = Math.PI * 2;
     const LEAF = [[0.3, 0.235, 0.15], [0.25, 0.2, 0.135], [0.34, 0.27, 0.17], [0.2, 0.3, 0.11], [0.25, 0.36, 0.13]], FERN = [[0.24, 0.4, 0.13], [0.3, 0.45, 0.16], [0.2, 0.34, 0.13]], BARK = [0.33, 0.27, 0.21], CUT = [0.66, 0.53, 0.36], MOSS = [0.3, 0.4, 0.17];
     const tone = (c, k) => { const t = 0.86 + 0.28 * hash(k, 20); return [c[0] * t, c[1] * t, c[2] * t]; }, pick = (L, k) => L[(hash(k, 21) * L.length) | 0];
@@ -270,7 +295,7 @@
       return true; };
     const uv = (p) => [p[0] / 10, -p[2] / 10]; let G = null;
     const leaves = (x, z, r, k) => { const n = 8, P = [], K = [], c = tone(pick(LEAF, k), k), a0 = hash(k, 22) * TAU, Y = 0.04 + 0.03 * hash(k, 24), at = (px, pz) => [px, gH(px, pz) + Y, pz], m = at(x, z);
-      for (let q = 0; q < n; q++) { const a = a0 + q / n * TAU, l = r * (0.6 + 0.4 * hash(k + q, 23)), p = at(x + Math.cos(a) * l, z + Math.sin(a) * l); P.push(p); K.push(ctx.gColAt(p[0], p[2])); }
+      for (let q = 0; q < n; q++) { const a = a0 + q / n * TAU, l = r * (0.6 + 0.4 * hash(k + q, 23)), p = at(x + Math.cos(a) * l, z + Math.sin(a) * l); P.push(p); K.push(gCol(p[0], p[2])); }
       const nx = gH(x - 3, z) - gH(x + 3, z), nz = gH(x, z - 3) - gH(x, z + 3), l = Math.hypot(nx, 6, nz), c0 = G.N.length;   // (the slope's normal for the whole patch, as the terrain's)
       for (let q = 0; q < n; q++) { const j = (q + 1) % n; G.triO(m, P[q], P[j], c, [x, m[1] - 9, z], K[q], K[j], uv(m), uv(P[q]), uv(P[j])); }
       for (let q = c0; q < G.N.length; q += 3) { G.N[q] = nx / l; G.N[q + 1] = 6 / l; G.N[q + 2] = nz / l; } };
@@ -283,7 +308,7 @@
       const g = ctx.scen.get(x, z), p = [x - u, gH(x - u, z - v) + r * 0.7, z - v], q = [x + u, gH(x + u, z + v) + r * 0.7, z + v], mid = [x, (p[1] + q[1]) / 2, z], n = 6, b = tone(BARK, k);
       const E = (o, j) => { const c = Math.cos(j / n * TAU) * r, s = Math.sin(j / n * TAU) * r; return [o[0] - Math.sin(a) * c, o[1] + s, o[2] + Math.cos(a) * c]; };
       for (let j = 0; j < n; j++) { g.quadO(E(p, j), E(q, j), E(q, j + 1), E(p, j + 1), j === 1 ? MOSS : b, mid); g.triO(p, E(p, j), E(p, j + 1), CUT, mid); g.triO(q, E(q, j), E(q, j + 1), CUT, mid); } return 1; };
-    const st = { listje: 0, praprot: 0, stori: 0, debla: 0 }; let k = 50000;
+    const st = { listje: 0, praprot: 0, stori: 0, debla: 0, trava: 0, kamenje: 0 }; let k = 50000;
     const place = (s, sd) => {
       const i = T.idx(s + hash(k, 1) * 4), o = sd * ((sd > 0 ? T.br[i] : T.bl[i]) + 2.1 + Math.pow(hash(k, 2), 1.5) * 11), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, h = hash(k, 3);
       if (A.vrLC(x, z) !== 1 && A.vrLC(x + T.nx[i] * sd * 9, z + T.nz[i] * sd * 9) !== 1) return;
@@ -292,10 +317,27 @@
         for (let j = 0; j < m; j++) { const a = hash(k + j, 6) * TAU, l = j ? 0.6 + hash(k + j, 7) * 0.9 : 0, r = 0.4 + hash(k + j, 8) * 0.35, fx = x + Math.cos(a) * l, fz = z + Math.sin(a) * l; if (free(fx, fz, r)) { fern(fx, fz, r, k + j * 7); st.praprot++; } } }
       else if (h < 0.983) { if (free(x, z, 0.5)) { stump(x, z, k); st.stori++; } }
       else st.debla += log(x, z, T.hd[i] + (hash(k, 9) - 0.5) * 1.6, k); };
+    // grass on the verge itself, between the asphalt and the wood: tufts of long blades, low (a car drives through them), thicker away from the asphalt and in
+    // patches, none on the paths (WAYS), in the mouths, at the start, the finish and the checkpoints; beside the gravel at the end loose limestone
+    const GRASS = [[0.33, 0.5, 0.15], [0.41, 0.55, 0.19], [0.52, 0.56, 0.27], [0.27, 0.43, 0.13]], STONE = [[0.74, 0.73, 0.68], [0.64, 0.62, 0.56]], way = new Set(), cell = (x, z) => Math.floor(x) + ',' + Math.floor(z);
+    for (const W of WAYS) { const h = WAYC[W[0]][0] / 2 + 0.5; for (const [x, z] of dense(W, 1)) for (let a = -h; a <= h; a += 0.5) for (let b = -h; b <= h; b += 0.5) way.add(cell(x + a, z + b)); }
+    const quiet = [T.startS, T.finishS, ...T.cpS], onVerge = (s, sd, o) => { const i = T.idx(s), x = T.px[i] + T.nx[i] * sd * o, z = T.pz[i] + T.nz[i] * sd * o;
+      if (quiet.some(q => Math.abs(q - s) < 14) || way.has(cell(x, z)) || A.vrStubAt(x, z, 1.2) || Math.abs(A.vrNear(x, z).lat) < T.wAt(i) + 0.75) return null;
+      for (const b of C.blocks) if (Math.hypot(x - b.x, z - b.z) < 0.6 + Math.hypot(b.hw, b.hd)) return null;
+      return [x, ctx.vergeY(i, sd, o), z]; };
+    const tuft = ([x, y, z], k) => { const c = pick(GRASS, k), h = 0.24 + 0.2 * hash(k, 62), a0 = hash(k, 63) * TAU, inn = [x, y - 9, z];
+      for (let q = 0; q < 4; q++) { const a = a0 + (q + 0.6 * hash(k + q, 64)) / 4 * TAU, l = 0.3 + 0.3 * hash(k + q, 65), u = Math.cos(a), v = Math.sin(a), w = 0.12 + 0.06 * hash(k + q, 66), t = tone(c, k + q), d = [t[0] * 0.6, t[1] * 0.62, t[2] * 0.6];
+        G.triO([x - v * w, y - 0.02, z + u * w], [x + v * w, y - 0.02, z - u * w], [x + u * l, y + h, z + v * l], d, inn, d, t); } };
+    const stone = ([x, y, z], k) => { const r = 0.07 + 0.13 * hash(k, 72), c = tone(pick(STONE, k), k), a0 = hash(k, 73) * TAU, E = (q) => { const a = a0 + q % 4 / 4 * TAU, l = r * (0.8 + 0.5 * hash(k + q % 4, 74)); return [x + Math.cos(a) * l, y - 0.02, z + Math.sin(a) * l]; };
+      for (let q = 0; q < 4; q++) G.triO(E(q), E(q + 1), [x, y + r * 0.8, z], c, [x, y - 1, z]); };
+    const verge = (s, sd) => { for (let q = 0; q < 3; q++) { k += 60; const i = T.idx(s + hash(k, 80) * 4), e = T.wAt(i) + 0.9, b = (sd > 0 ? T.br[i] : T.bl[i]) + 1.7, o = e + (b - e) * Math.pow(hash(k, 81), 0.75), x = T.px[i] + T.nx[i] * sd * o, z = T.pz[i] + T.nz[i] * sd * o;
+        if (ctx.P.n4(x, z) * 0.7 + hash(k, 82) * 0.6 < 0.62) continue; const p = onVerge(i * T.ds, sd, o); if (p) { tuft(p, k); st.trava++; } }
+      if (s > T.startS + T.def.surf[0][0]) for (let q = 0; q < 5; q++) { k += 60; const i = T.idx(s + hash(k, 80) * 4), p = onVerge(i * T.ds, sd, T.wAt(i) + 0.8 + Math.pow(hash(k, 81), 2) * 2.2); if (p) { stone(p, k); st.kamenje++; } } };
     const mat = new THREE.MeshLambertMaterial({ map: A.vrGritTex(), vertexColors: true });
     for (let s0 = 4; s0 < T.len - 8; s0 += 172) { G = new A.GB(true);
       for (let s = s0; s < Math.min(s0 + 172, T.len - 8); s += 4) for (const sd of [-1, 1]) for (let q = 0; q < 5; q++) { k += 60; place(s, sd); }
-      if (!G.empty) { const m = new THREE.Mesh(G.geometry(), mat); m.name = 'podrast'; m.userData.rob = true; m.receiveShadow = true; m.matrixAutoUpdate = false; ctx.root.add(m); } }
+      const first = G.P.length / 3; for (let s = s0; s < Math.min(s0 + 172, T.len - 8); s += 4) for (const sd of [-1, 1]) verge(s, sd);
+      if (!G.empty) { const m = new THREE.Mesh(G.geometry(), mat); m.name = 'podrast'; m.userData.rob = true; m.userData.bankina = first; m.receiveShadow = true; m.matrixAutoUpdate = false; ctx.root.add(m); } }
     ctx.out.podrast = st;   // (read by the tests)
   }
 
