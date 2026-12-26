@@ -161,42 +161,68 @@
   }
   const kdStub = () => { const g = new GB(); g.tri([0, 0, 0], [0.01, 0, 0], [0, 0.01, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]); const q = g.geometry(); q.userData.treeH = 0; return q; };   // (the builder's own shapes for them, never planted)
 
-  // a building on its outline (L by W, the ridge along L, h up to the ridge): a plinth, the walls with their doors and windows, a gable roof
-  // out over the eaves with its fascia. A hall (hall): sheeted walls, roller doors, a strip of glass under the eaves, the roof in sheets
-  // 1.2 m wide; the others rendered, the roof in courses. OpenStreetMap has the outlines only (no roof, no door, no colour but for the tower
-  // and the hall by the finish straight), so these are estimates by the building's size and use (docs/proge/kildare.md)
-  function kdHouse(g, x, y, z, L, W, rot, h, wc, rc, hall) {
+  // a box of five faces (no bottom) from its corners V(i, j, k): i along, j up, k across, each 0 or 1; pic on its four sides
+  function kdBox(g, V, col, pic) {
+    const a = V(0, 0, 0), b = V(1, 1, 1), J = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], q = (c, d, e, f, m) => g.quadO(c, d, e, f, col, J, m || KD_H.plain);
+    for (const k of [0, 1]) { q(V(0, 0, k), V(1, 0, k), V(1, 1, k), V(0, 1, k), pic); q(V(k, 0, 0), V(k, 0, 1), V(k, 1, 1), V(k, 1, 0), pic); }
+    q(V(0, 1, 0), V(1, 1, 0), V(1, 1, 1), V(0, 1, 1));
+  }
+  let kdLit = 0;   // (every window in a cell of the texture of its own, so that Render's litWindows lights some of them in the evening, not all or none)
+  const kdPane = (pic) => { kdLit = (kdLit + 1) % 97; return pic.map(([u, v]) => [u + kdLit, v]); };
+
+  // a building on its outline (L by W, the ridge along L, h up to the ridge) in the atlas' pictures (g: the buildings' own mesh; question 689). The
+  // houses as the National Inventory of Architectural Heritage records the county's single-storey ones (docs/proge/kildare.md): a gable-ended
+  // slate roof, rendered walls, stone sills, a stack of yellow brick or render on the gable; with white frames, a coloured door, gutters,
+  // downpipes and a concrete path. A shed (under 30 m2): rendered, its roof in sheets, a roller door. A hall (hall): ribbed sheets, roller doors,
+  // a strip of glass under the eaves. OpenStreetMap has the outlines only (no roof, no door, no colour but for the tower and the hall by the
+  // finish straight), so all this is assumed by the building's size and use. no: its number, for what differs from house to house
+  function kdHouse(g, x, y, z, L, W, rot, h, wc, rc, hall, no) {
     const c = Math.cos(rot), s = Math.sin(rot), P = (a, u, b) => [x + a * c - b * s, y + u, z + a * s + b * c], A = L / 2, B = W / 2, I = P(0, 1, 0), mul = (v, k) => v.map(q => q * k);
-    const ev = h - Math.min(hall ? 0.9 : h * 0.3, W * 0.22), ov = hall ? 0.25 : 0.35, og = hall ? 0.25 : 0.15, dw = 0.06, yo = ev - ov * (h - ev) / B, DARK = [0.13, 0.15, 0.17], TRIM = mul(rc, 0.7);
-    const T = API.T, i = T.nearestIdx(x, z), f = (T.px[i] - x) * -s + (T.pz[i] - z) * c > 0 ? 1 : 0;   // (the doors on the long side that faces the lap)
-    const wall = (k, a0, a1, u0, u1, col, out) => {   // k 0 / 1 the long sides, 2 / 3 the gable ends, out m before the wall
-      const q = k < 2 ? (a, u) => P(a, u, (k ? 1 : -1) * (B + out)) : (b, u) => P((k > 2 ? 1 : -1) * (A + out), u, b); g.quadO(q(a0, u0), q(a1, u0), q(a1, u1), q(a0, u1), col, I); };
-    const PL = hall ? 0.5 : 0.25;
+    const shed = !hall && L * W < 30, rise = hall ? Math.min(0.9, W * 0.22) : shed ? Math.min(h * 0.3, W * 0.22) : Math.min(h - 2.5, W * 0.4), ev = h - rise;
+    const ov = hall ? 0.25 : 0.14, og = hall ? 0.25 : 0.1, dw = 0.06, yo = ev - ov * rise / B, WHITE = [0.97, 0.97, 0.95], STN = [0.64, 0.64, 0.62], PIPE = [0.14, 0.14, 0.15];
+    const T = API.T, i = T.nearestIdx(x, z), f = (T.px[i] - x) * -s + (T.pz[i] - z) * c > 0 ? 1 : 0, sg = (k) => k % 2 ? 1 : -1;   // (the doors on the long side that faces the lap)
+    const q4 = (a, b, e, d, col, pic, J) => g.quadO(a, b, e, d, col, J || I, pic || KD_H.plain), bx = (a0, a1, u0, u1, b0, b1, col, pic) => kdBox(g, (i, j, k) => P(i ? a1 : a0, j ? u1 : u0, k ? b1 : b0), col, pic);
+    // on the wall k (0 / 1 the long sides, 2 / 3 the gable ends): a piece of it, out m before it; a box standing d m out of it
+    const wall = (k, a0, a1, u0, u1, col, out, pic) => { const q = k < 2 ? (a, u) => P(a, u, sg(k) * (B + out)) : (b, u) => P(sg(k) * (A + out), u, b); q4(q(a0, u0), q(a1, u0), q(a1, u1), q(a0, u1), col, pic); };
+    const proud = (k, m, w, u0, u1, d, col) => { if (k < 2) bx(m - w / 2, m + w / 2, u0, u1, sg(k) * B, sg(k) * (B + d), col); else bx(sg(k) * A, sg(k) * (A + d), u0, u1, m - w / 2, m + w / 2, col); };
     for (let k = 0; k < 4; k++) {
-      const H = k < 2 ? A : B, n = hall ? Math.round(2 * H / 2.4) : 1; wall(k, -H, H, -0.4, PL, [0.36, 0.36, 0.35], 0.03);
-      for (let j = 0; j < n; j++) wall(k, lerp(-H, H, j / n), lerp(-H, H, (j + 1) / n), PL, ev - dw, mul(wc, j % 2 ? 0.9 : 1), 0);
+      const H = k < 2 ? A : B, n = Math.max(1, Math.round(2 * H / 2.4)), r0 = no * 3.7 + k * 5.3; wall(k, -H, H, -0.4, hall ? 0.4 : 0.2, [0.42, 0.42, 0.41], 0.03);
+      if (hall) for (let j = 0; j < n; j++) wall(k, lerp(-H, H, j / n), lerp(-H, H, (j + 1) / n), 0.4, ev - dw, mul(wc, 1.15), 0, KD_H.rib);
+      else wall(k, -H, H, 0.2, ev - dw, wc, 0, kdRend(r0, r0 + 2 * H, 0, k < 2 ? 1 : 0.84));
     }
     for (const e of [-1, 1]) {
-      g.triO(P(e * A, ev - dw, -B), P(e * A, ev - dw, B), P(e * A, h - dw, 0), wc, I);   // the gable (dw under the slope, else its edge shows through it)
-      const dn = (p) => [p[0], p[1] - 0.22, p[2]], a0 = -A - og, a1 = A + og, S = (a, t) => P(a, lerp(h, yo, t), e * (B + ov) * t), n = hall ? Math.max(2, Math.round((a1 - a0) / 1.2)) : Math.max(3, Math.round((B + ov) / 0.55));
-      for (let j = 0; j < n; j++) {   // the slope: sheets side by side, or courses one under the other
-        const t0 = j / n, t1 = (j + 1) / n, col = mul(rc, (e > 0 ? 1 : 0.94) * (hall ? (j % 2 ? 0.93 : 1.04) : (j % 2 ? 0.95 : 1.03)));
-        if (hall) g.quadO(S(lerp(a0, a1, t0), 0), S(lerp(a0, a1, t1), 0), S(lerp(a0, a1, t1), 1), S(lerp(a0, a1, t0), 1), col, I);
-        else g.quadO(S(a0, t0), S(a1, t0), S(a1, t1), S(a0, t1), col, I);
-      }
-      g.quadO(S(a0, 1), S(a1, 1), dn(S(a1, 1)), dn(S(a0, 1)), TRIM, I);   // its fascia, its edges on the gables
-      for (const a of [a0, a1]) g.quadO(S(a, 0), S(a, 1), dn(S(a, 1)), dn(S(a, 0)), TRIM, I);
+      const r0 = no * 3.7 + (e > 0 ? 3 : 2) * 5.3, uv = (b, v) => [(r0 + b) * 64 / KD_A, (830 - 188 * v) / KD_A];
+      if (hall) g.triO(P(e * A, ev - dw, -B), P(e * A, ev - dw, B), P(e * A, h - dw, 0), wc, I, wc, wc, ...KD_H.plain);   // the gable (dw under the slope, else its edge shows through it)
+      else g.triO(P(e * A, ev - dw, -B), P(e * A, ev - dw, B), P(e * A, h - dw, 0), wc, I, wc, wc, uv(0, 0.3), uv(W, 0.3), uv(B, 0.8));
+      const dn = (p, k) => [p[0], p[1] - k, p[2]], a0 = -A - og, a1 = A + og, S = (a, t) => P(a, lerp(h, yo, t), e * (B + ov) * t), len = Math.hypot(B + ov, h - yo), sheet = hall || shed, n = sheet ? Math.max(2, Math.round((a1 - a0) / 2.4)) : 1, r1 = no * 2.3 + (e > 0 ? 4 : 0);
+      for (let j = 0; j < n; j++) { const p = lerp(a0, a1, j / n), q = lerp(a0, a1, (j + 1) / n); q4(S(p, 1), S(q, 1), S(q, 0), S(p, 0), mul(rc, sheet ? 1.15 : 1.3), sheet ? KD_H.rib : kdSlate(r1, r1 + q - p, len)); }
+      const TR = hall ? mul(rc, 0.7) : WHITE, fd = hall ? 0.22 : 0.17; q4(S(a0, 1), S(a1, 1), dn(S(a1, 1), fd), dn(S(a0, 1), fd), TR);   // its fascia, its boards up the gables, the gutter
+      for (const a of [a0, a1]) q4(S(a, 0), S(a, 1), dn(S(a, 1), fd), dn(S(a, 0), fd), TR);
+      bx(a0, a1, yo - 0.11, yo, e * (B + ov), e * (B + ov + 0.11), PIPE);
     }
-    const open = (k, m, w, u0, u1, col, fr) => { wall(k, m - w / 2 - 0.1, m + w / 2 + 0.1, u0 - (u0 > 0.3 ? 0.1 : 0), u1 + 0.1, fr, 0.06); wall(k, m - w / 2, m + w / 2, u0, u1, col, 0.12); };
+    bx(-A - og, A + og, h - 0.06, h + 0.07, -0.12, 0.12, mul(rc, 0.95));   // the ridge
     if (hall) {
-      const n = Math.max(2, Math.floor(L / 10)); for (let j = 0; j < n; j++) open(f, lerp(-A, A, (j + 0.5) / n), 4, 0.05, Math.min(4.2, ev - 0.5), [0.5, 0.52, 0.53], DARK);
-      if (ev > 5.5) for (const k of [0, 1]) wall(k, -A + 1, A - 1, ev - 1.2, ev - 0.4, [0.2, 0.25, 0.29], 0.05);
-      open(3, 0, 1.1, 0.05, 2.2, DARK, [0.6, 0.6, 0.6]); return;
+      const n = Math.max(2, Math.floor(L / 10)), dh = Math.min(4.2, ev - 0.5), m = Math.max(1, Math.round((L - 2) / 2.4));
+      for (let j = 0; j < n; j++) { const a = lerp(-A, A, (j + 0.5) / n); wall(f, a - 2.15, a + 2.15, -0.1, dh + 0.15, [0.34, 0.36, 0.37], 0.03); wall(f, a - 2, a + 2, 0, dh, [0.62, 0.67, 0.7], 0.06, KD_H.roll); }
+      if (ev > 5.5) for (const k of [0, 1]) for (let j = 0; j < m; j++) wall(k, lerp(1 - A, A - 1, j / m), lerp(1 - A, A - 1, (j + 1) / m), ev - 1.25, ev - 0.35, WHITE, 0.05, kdPane(KD_H.glass));
+      wall(3, -0.62, 0.62, 0, 2.2, WHITE, 0.03); wall(3, -0.5, 0.5, 0, 2.08, [0.42, 0.48, 0.5], 0.06, KD_H.door); return;
     }
-    const FR = [0.78, 0.78, 0.76], GL = [0.17, 0.21, 0.25], top = Math.min(2.15, ev - 0.22), n = Math.max(1, Math.floor(L / 3.2)), dj = Math.floor(n / 2);
-    if (L * W < 30) { open(f, 0, Math.min(2.2, L * 0.4), 0.05, top, mul(rc, 0.9), FR); return; }   // a shed: one wide door
-    for (let j = 0; j < n; j++) { const m = lerp(-A, A, (j + 0.5) / n); if (j === dj) open(f, m, 1, 0.05, top, DARK, FR); else open(f, m, 1.3, 1, top, GL, FR); open(1 - f, m, 1.3, 1, top, GL, FR); }
-    for (const k of [2, 3]) open(k, 0, 1.2, 1, top, GL, FR);
+    const top = Math.min(2.1, ev - 0.25), DOOR = [[0.12, 0.36, 0.26], [0.52, 0.13, 0.11], [0.15, 0.26, 0.44]][no % 3], pic = no % 2 ? KD_H.sash : KD_H.win;
+    if (shed) { const w = Math.min(2.4, L * 0.5); wall(f, -w / 2 - 0.1, w / 2 + 0.1, -0.1, top + 0.1, WHITE, 0.02); wall(f, -w / 2, w / 2, 0, top, [0.36, 0.5, 0.44], 0.045, KD_H.roll); return; }
+    const win = (k, m, w, u0) => { wall(k, m - w / 2 - 0.1, m + w / 2 + 0.1, u0 - 0.04, top + 0.1, mul(wc, 1.1), 0.02); wall(k, m - w / 2, m + w / 2, u0, top, WHITE, 0.045, kdPane(pic)); proud(k, m, w + 0.26, u0 - 0.12, u0 - 0.02, 0.15, STN); };
+    const n = Math.max(1, Math.floor(L / 2.9)), dj = Math.floor(n / 2);
+    for (let j = 0; j < n; j++) {
+      const m = lerp(-A, A, (j + 0.5) / n); win(1 - f, m, 1.05, 1.02);
+      if (j !== dj) win(f, m, 1.25, 0.92); else { wall(f, m - 0.66, m + 0.66, -0.1, top + 0.14, WHITE, 0.02); wall(f, m - 0.5, m + 0.5, 0.1, top, DOOR, 0.045, KD_H.door); proud(f, m, 1.5, -0.3, 0.1, 0.55, STN); }
+    }
+    for (const k of [2, 3]) win(k, B * 0.4, 0.95, 1.02);
+    for (const e of L > 11 ? [-1, 1] : [1]) {   // the stacks inside the gables, their caps and clay pots
+      const a = e * (A - 0.4), br = no % 2; bx(a - 0.28, a + 0.28, h - 0.9, h + 0.7, -0.45, 0.45, br ? [0.9, 0.76, 0.52] : wc, br ? KD_H.brick : kdRend(no, no + 1, 0.3, 0.8));
+      bx(a - 0.36, a + 0.36, h + 0.7, h + 0.82, -0.53, 0.53, STN); for (const b of [-0.2, 0.2]) bx(a - 0.1, a + 0.1, h + 0.82, h + 1.15, b - 0.1, b + 0.1, [0.62, 0.36, 0.26]);
+    }
+    for (const e of [-1, 1]) { const a = e * (A - 0.14), b = sg(f) * B; bx(a - 0.045, a + 0.045, -0.2, yo - 0.08, b, b + sg(f) * 0.1, PIPE); }   // the downpipes
+    const G = (a, b) => { const p = P(a, 0, b); return [p[0], nrGround(p[0], p[2]) + 0.05, p[2]]; }, J = P(0, -60, 0), o = 0.85, CON = [0.6, 0.6, 0.57], m = Math.ceil(L / 3), at = (j) => lerp(-A - o, A + o, j / m);
+    for (const e of [-1, 1]) { for (let j = 0; j < m; j++) q4(G(at(j), e * B), G(at(j + 1), e * B), G(at(j + 1), e * (B + o)), G(at(j), e * (B + o)), CON, null, J); q4(G(e * A, -B), G(e * A, B), G(e * (A + o), B), G(e * (A + o), -B), CON, null, J); }   // the path round it
   }
 
   // the race-control tower on its own outline (OpenStreetMap way 88611275: 13 m by 6.4 m, its north end rounded, a step in by the line; four
@@ -206,17 +232,22 @@
   function kdTower(g, y, h, GREEN) {
     const n = KD_TOWER.length / 2; let cx = 0, cz = 0; for (let k = 0; k < n; k++) { cx += KD_TOWER[2 * k] / n; cz += KD_TOWER[2 * k + 1] / n; }
     const V = (k, out, u) => { const x = KD_TOWER[2 * (k % n)], z = KD_TOWER[2 * (k % n) + 1], q = 1 + out / Math.hypot(x - cx, z - cz); return [cx + (x - cx) * q, y + u, cz + (z - cz) * q]; };
-    const WALL = [0.93, 0.93, 0.91], GL = [0.17, 0.24, 0.3], RF = [0.36, 0.37, 0.39], fl = h / 4, I = [cx, y + h / 2, cz];
+    const WALL = [0.98, 0.98, 0.96], RF = [0.4, 0.41, 0.43], SH = [0.62, 0.63, 0.62], WH = [1, 1, 1], fl = h / 4, I = [cx, y + h / 2, cz], LOW = [cx, y - 60, cz];
     for (let k = 0; k < n; k++) {
-      const side = (out, u0, u1, col) => g.quadO(V(k, out, u0), V(k + 1, out, u0), V(k + 1, out, u1), V(k, out, u1), col, I);
-      side(0, -0.4, h, WALL); side(0.04, -0.4, 0.35, [0.36, 0.36, 0.35]);
-      const a = V(k, 0, 0), b = V(k + 1, 0, 0), m = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[2] - a[2]) / 1.6));
-      for (let f = 0; f < 4; f++) { const e = f === 3 ? 0.04 : 0.16, u0 = f * fl + (f === 3 ? 0.7 : 1), u1 = f * fl + (f === 3 ? 2.9 : 2.4);
-        const q = (t, u) => { const p = V(k, 0.06, u), r = V(k + 1, 0.06, u); return [lerp(p[0], r[0], t), p[1], lerp(p[2], r[2], t)]; };
-        for (let j = 0; j < m; j++) g.quadO(q((j + e) / m, u0), q((j + 1 - e) / m, u0), q((j + 1 - e) / m, u1), q((j + e) / m, u1), GL, I); }
-      side(0.3, h - 0.02, h + 0.34, GREEN); g.quadUp(V(k, 0.3, h + 0.34), V(k + 1, 0.3, h + 0.34), V(k + 1, -0.1, h + 0.34), V(k, -0.1, h + 0.34), [GREEN, GREEN, GREEN, GREEN]);
-      g.quadO(V(k, -0.1, h + 0.34), V(k + 1, -0.1, h + 0.34), V(k + 1, -0.1, h), V(k, -0.1, h), GREEN.map(v => v * 0.8), V(k, 3, h + 0.1));
-      g.triUp([cx, y + h, cz], V(k, -0.1, h), V(k + 1, -0.1, h), [RF, RF, RF]);
+      const side = (out, u0, u1, col, pic) => g.quadO(V(k, out, u0), V(k + 1, out, u0), V(k + 1, out, u1), V(k, out, u1), col, I, pic || KD_H.plain);
+      const flat = (o0, o1, u, col) => g.quadO(V(k, o0, u), V(k + 1, o0, u), V(k + 1, o1, u), V(k, o1, u), col, LOW, KD_H.plain);
+      const a = V(k, 0, 0), b = V(k + 1, 0, 0), l = Math.hypot(b[0] - a[0], b[2] - a[2]), m = Math.max(1, Math.round(l / 1.6)), r0 = k * 6.1;
+      side(0.04, -0.4, 0.35, [0.42, 0.42, 0.41]);
+      for (let f = 0; f < 4; f++) {
+        const e = f === 3 ? 0.03 : 0.14, u0 = f * fl + (f === 3 ? 0.7 : 1), u1 = f * fl + (f === 3 ? 2.95 : 2.45); side(0, f ? f * fl : -0.4, (f + 1) * fl, WALL, kdRend(r0 + f * 2.3, r0 + f * 2.3 + l, f ? 0.24 : 0, 0.84));
+        const q = (t, u, o) => { const p = V(k, o, u), r = V(k + 1, o, u); return [lerp(p[0], r[0], t), p[1], lerp(p[2], r[2], t)]; };
+        for (let j = 0; j < m; j++) { g.quadO(q((j + e) / m, u0, 0.05), q((j + 1 - e) / m, u0, 0.05), q((j + 1 - e) / m, u1, 0.05), q((j + e) / m, u1, 0.05), WH, I, kdPane(KD_H.glass));
+          if (f < 3) kdBox(g, (i, h1, d) => q((j + (i ? 1.05 - e : e - 0.05)) / m, h1 ? u0 : u0 - 0.1, d ? 0.16 : 0), SH); }
+        if (f) { side(0.09, f * fl - 0.1, f * fl + 0.1, SH); flat(0.09, 0, f * fl + 0.1, SH); }   // (the edge of each floor, the sills)
+      }
+      side(0.3, h - 0.02, h + 0.34, GREEN); flat(0.3, -0.1, h + 0.34, GREEN);
+      g.quadO(V(k, -0.1, h + 0.34), V(k + 1, -0.1, h + 0.34), V(k + 1, -0.1, h), V(k, -0.1, h), GREEN.map(v => v * 0.8), V(k, 3, h + 0.1), KD_H.plain);
+      g.triO([cx, y + h, cz], V(k, -0.1, h), V(k + 1, -0.1, h), RF, LOW, RF, RF, ...KD_H.plain);
     }
   }
 
@@ -224,16 +255,20 @@
   // roof on the outline: js/world-realizem15.js, the same corners): a window every 3.2 m, the door in the middle of its longest side
   const KD_HALL = [-61.8, -73.5, -50.3, -47.5, -62.6, -42.1, -68.4, -55.2, -64.6, -56.8, -67.5, -63.4, -81, -57.5, -83.8, -63.8];
   function kdHall(g) {
-    const n = KD_HALL.length / 2, X = (k) => KD_HALL[2 * (k % n)], Z = (k) => KD_HALL[2 * (k % n) + 1]; let hi = -1e9, ar = 0, lk = 0, lm = 0;
-    for (let k = 0; k < n; k++) { hi = Math.max(hi, nrGround(X(k), Z(k))); ar += X(k) * Z(k + 1) - X(k + 1) * Z(k); const l = Math.hypot(X(k + 1) - X(k), Z(k + 1) - Z(k)); if (l > lm) { lm = l; lk = k; } }
-    const FR = [0.78, 0.78, 0.76], GL = [0.17, 0.21, 0.25], LIP = [0.3, 0.33, 0.32], top = hi + 4.5;
+    const n = KD_HALL.length / 2, X = (k) => KD_HALL[2 * (k % n)], Z = (k) => KD_HALL[2 * (k % n) + 1]; let hi = -1e9, lo = 1e9, ar = 0, lk = 0, lm = 0;
+    for (let k = 0; k < n; k++) { const u = nrGround(X(k), Z(k)), l = Math.hypot(X(k + 1) - X(k), Z(k + 1) - Z(k)); hi = Math.max(hi, u); lo = Math.min(lo, u); ar += X(k) * Z(k + 1) - X(k + 1) * Z(k); if (l > lm) { lm = l; lk = k; } }
+    const WALL = [0.94, 0.92, 0.86], WHITE = [0.97, 0.97, 0.95], TRIM = [0.8, 0.79, 0.74], STN = [0.64, 0.64, 0.62], LIP = [0.3, 0.33, 0.32], top = hi + 4.5, sd = ar > 0 ? 1 : -1, LOW = [X(0), lo - 60, Z(0)];
     for (let k = 0; k < n; k++) {
-      const l = Math.hypot(X(k + 1) - X(k), Z(k + 1) - Z(k)), ux = (X(k + 1) - X(k)) / l, uz = (Z(k + 1) - Z(k)) / l, sg = ar > 0 ? 1 : -1, nx = uz * sg, nz = -ux * sg, m = Math.max(1, Math.floor(l / 3.2));
-      const face = (a0, a1, u0, u1, out, col) => { const q = (a, u) => [X(k) + ux * a + nx * out, u, Z(k) + uz * a + nz * out]; g.quadO(q(a0, u0), q(a1, u0), q(a1, u1), q(a0, u1), col, [X(k) + ux * l / 2 - nx, (u0 + u1) / 2, Z(k) + uz * l / 2 - nz]); };
-      for (let j = 0; j < m; j++) { const a = (j + 0.5) * l / m, d = k === lk && j === Math.floor(m / 2), w = d ? 0.9 : 0.75, u0 = d ? 0.02 : 1, u1 = 2.3;
-        face(a - w - 0.1, a + w + 0.1, hi + u0 - (d ? 0 : 0.1), hi + u1 + 0.1, 0.05, FR); face(a - w, a + w, hi + u0, hi + u1, 0.1, d ? [0.13, 0.15, 0.17] : GL); }
-      face(-0.12, l + 0.12, top - 0.28, top + 0.12, 0.12, LIP);
-      const q = (a, out) => [X(k) + ux * a + nx * out, top + 0.12, Z(k) + uz * a + nz * out]; g.quadUp(q(-0.12, 0.12), q(l + 0.12, 0.12), q(l + 0.12, -0.2), q(-0.12, -0.2), [LIP, LIP, LIP, LIP]);
+      const l = Math.hypot(X(k + 1) - X(k), Z(k + 1) - Z(k)), ux = (X(k + 1) - X(k)) / l, uz = (Z(k + 1) - Z(k)) / l, nx = uz * sd, nz = -ux * sd, m = Math.max(1, Math.floor(l / 3.2));
+      const q = (a, u, o) => [X(k) + ux * a + nx * o, u, Z(k) + uz * a + nz * o], J = q(l / 2, hi + 2, -1);
+      const face = (a0, a1, u0, u1, o, col, pic) => g.quadO(q(a0, u0, o), q(a1, u0, o), q(a1, u1, o), q(a0, u1, o), col, J, pic || KD_H.plain);
+      face(0, l, lo - 0.2, top, 0.03, WALL, kdRend(k * 5.3, k * 5.3 + l, 0, 1)); face(0, l, lo - 0.2, hi + 0.25, 0.06, [0.42, 0.42, 0.41]);
+      for (let j = 0; j < m; j++) {
+        const a = (j + 0.5) * l / m, d = k === lk && j === m >> 1, w = d ? 0.95 : 0.75, u0 = hi + (d ? 0.02 : 1), u1 = hi + 2.3; face(a - w - 0.12, a + w + 0.12, u0, u1 + 0.12, 0.06, TRIM);   // (a double door in the longest wall)
+        if (d) for (const e of [-1, 0]) face(a + e * w, a + (e + 1) * w, u0, u1, 0.09, [0.3, 0.42, 0.37], KD_H.door);
+        else { face(a - w, a + w, u0, u1, 0.09, WHITE, kdPane(j % 2 ? KD_H.sash : KD_H.win)); kdBox(g, (i, h, o) => q(a + (i ? 1 : -1) * (w + 0.14), h ? u0 : u0 - 0.1, o ? 0.2 : 0), STN); }
+      }
+      kdBox(g, (i, h, o) => q(i ? l + 0.12 : -0.12, h ? top + 0.12 : top - 0.28, o ? 0.12 : -0.2), LIP);   // the roof's edge
     }
   }
 
@@ -241,7 +276,7 @@
   // their roller doors and a concrete apron to the pit lane, a green fascia under the roof's lip, the roof in sheets; the race-control tower by
   // the line (kdTower); the halls and big sheds in grey-green cladding, the paddock's other buildings white or cream render under a dark roof
   // (kdHouse; over 260 m2 a shed, not a house: OpenStreetMap)
-  function kdBuildings({ scen, exclPush, CR }, st) {
+  function kdBuildings({ scen, exclPush, CR }, st, gs) {
     const T = API.T, b7 = (T.def.sk || {}).bld || [], R = rng(6217), GREEN = [0.1, 0.36, 0.24];
     const WALL = [[0.94, 0.93, 0.9], [0.9, 0.87, 0.78], [0.82, 0.82, 0.8]], ROOF = [[0.26, 0.27, 0.3], [0.34, 0.35, 0.37]];
     for (let k = 0; k < b7.length; k += 7) {
@@ -252,19 +287,23 @@
         box(g, x, y - 0.4, z, L, h + 0.4, W, rot, [0.86, 0.87, 0.86], [0.4, 0.41, 0.42], true);
         box(g, x, y + h, z, L + 0.3, 0.32, W + 0.6, rot, GREEN, [0.36, 0.37, 0.38]);
         const q = nrNear(x, z), sd = q.i >= 0 && ((T.px[q.i] - x) * -s + (T.pz[q.i] - z) * c) > 0 ? 1 : -1, nd = Math.max(1, Math.floor(L / 4));
-        for (let d = 0; d < nd; d++) { const u = (d + 0.5 - nd / 2) * (L / nd), fx = x + c * u - s * sd * (W / 2 + 0.03), fz = z + s * u + c * sd * (W / 2 + 0.03);
-          box(g, fx, y, fz, 3.2, Math.min(3.0, h - 0.6), 0.04, rot, d % 5 === 2 ? [0.62, 0.66, 0.7] : [0.42, 0.46, 0.52]); }
+        const F3 = (u, yy, v) => [x + c * u - s * sd * v, yy, z + s * u + c * sd * v], J = F3(0, y + 1, 0), dh = Math.min(3.0, h - 0.6), bw = L / nd;
+        const on = (u0, u1, y0, y1, o, col, pic) => gs.quadO(F3(u0, y0, W / 2 + o), F3(u1, y0, W / 2 + o), F3(u1, y1, W / 2 + o), F3(u0, y1, W / 2 + o), col, J, pic || KD_H.plain);
+        for (let d = 0; d < nd; d++) {   // a bay: render, the dark frame of the door, the roller door (one in five in another grey), a pier
+          const u = (d + 0.5 - nd / 2) * bw; on(u - bw / 2, u + bw / 2, y - 0.1, y + h, 0.02, [0.95, 0.95, 0.93], kdRend(d * 4.1, d * 4.1 + bw, 0, 1)); on(u - 1.74, u + 1.74, y, y + dh + 0.14, 0.05, [0.22, 0.23, 0.24]);
+          on(u - 1.6, u + 1.6, y + 0.02, y + dh, 0.08, d % 5 === 2 ? [0.8, 0.84, 0.87] : [0.54, 0.6, 0.67], KD_H.roll); kdBox(gs, (i, j, k) => F3(u + bw / 2 + (i ? 0.17 : -0.17), j ? y + h : y - 0.1, W / 2 + (k ? 0.16 : 0)), [0.83, 0.84, 0.82]);
+        }
         { const D = 3.6, n = 2 * nd, F = (u, v) => { const px = x + c * u - s * sd * v, pz = z + s * u + c * sd * v; return [px, nrGround(px, pz) + 0.05, pz]; }, CON = [0.7, 0.7, 0.68], cc = [CON, CON, CON, CON];   // (the apron: 5 cm over the ground, in 2 m pieces along its slope, so it does not stand over the pit lane where the ground falls away)
           for (let j = 0; j < n; j++) { const u0 = (j / n - 0.5) * L, u1 = ((j + 1) / n - 0.5) * L; g.quadUp(F(u0, W / 2), F(u1, W / 2), F(u1, W / 2 + D), F(u0, W / 2 + D), cc); } }
         { const Q = (u, v) => [x + c * u - s * sd * v, y + h + 0.35, z + s * u + c * sd * v], n = 2 * nd, w = W / 2 + 0.2;   // (the roof: a sheet every 2 m from front to back, the gutter along the back)
           for (let j = 0; j < n; j++) { const cl = [0.36, 0.37, 0.38].map(q => q * (j % 2 ? 0.96 : 1.03)); g.quadUp(Q((j / n - 0.5) * L, w), Q(((j + 1) / n - 0.5) * L, w), Q(((j + 1) / n - 0.5) * L, 0.3 - w), Q((j / n - 0.5) * L, 0.3 - w), [cl, cl, cl, cl]); }
           const cg = [0.17, 0.18, 0.19]; g.quadUp(Q(-L / 2, 0.3 - w), Q(L / 2, 0.3 - w), Q(L / 2, -w), Q(-L / 2, -w), [cg, cg, cg, cg]); }
         st.garages++;
-      } else if (kind === 6) { kdTower(g, y, h, GREEN); st.tower++; }
+      } else if (kind === 6) { kdTower(gs, y, h, GREEN); st.tower++; }
       else {
         const hall = kind === 5 || L * W > 260, wc = kind === 5 ? [0.55, 0.6, 0.57] : WALL[Math.floor(R() * 3)], rc = kind === 5 ? [0.4, 0.43, 0.42] : ROOF[Math.floor(R() * 2)];
         const i = T.nearestIdx(x, z), tu = !hall && L < W * 1.15 && Math.abs(T.tx[i] * c + T.tz[i] * s) < 0.7;   // (a nearly square one: its ridge along the lap, as its neighbours')
-        kdHouse(g, x, y, z, tu ? W : L, tu ? L : W, rot + (tu ? Math.PI / 2 : 0), h, hall ? [0.55, 0.6, 0.57] : wc, hall ? [0.4, 0.43, 0.42] : rc, hall);
+        kdHouse(gs, x, y, z, tu ? W : L, tu ? L : W, rot + (tu ? Math.PI / 2 : 0), h, hall ? [0.55, 0.6, 0.57] : wc, hall ? [0.4, 0.43, 0.42] : rc, hall, k / 7);
       }
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
@@ -716,6 +755,11 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
   // The cut-outs' clear pixels carry their row's mean colour (no dark rims), and each smaller level of the picture keeps the row's share
   // of solid pixels at the material's cut (alphaTest 0.5), so the grass and the leaves do not thin out with the distance.
   const KD_A = 1024, KD_AR = [[0, 128, 1, 0, 1024], [128, 384, 1, 0, 768], [128, 384, 0, 768, 1024], [384, 1024, 0, 0, 1024]];
+  // the buildings' pictures in the atlas (question 689): their corners lower left, lower right, upper right, upper left. rib: 2.4 m of ribbed sheet
+  const kdPic = (x0, y0, x1, y1) => [[x0, y1], [x1, y1], [x1, y0], [x0, y0]].map(p => [p[0] / KD_A, p[1] / KD_A]);
+  const KD_H = { win: kdPic(1, 833, 159, 991), sash: kdPic(161, 833, 319, 991), door: kdPic(321, 833, 415, 1023), roll: kdPic(417, 833, 607, 1023), rib: kdPic(609, 833, 735, 1023), brick: kdPic(737, 833, 863, 1023), glass: kdPic(865, 833, 991, 991), plain: kdPic(1002, 1002, 1014, 1014) };
+  const kdSlate = (a, b, len) => kdPic(a * 128, 386, b * 128, 386 + Math.min(252, len * 64));   // slates from a to b m along the ridge, len m down the slope
+  const kdRend = (a, b, v0, v1) => kdPic(a * 64, 830 - 188 * v1, b * 64, 830 - 188 * v0);   // render from a to b m along the wall, from v0 to v1 of its height (0 the foot, 1 under the eaves)
   function kdAtlasPix(S) {
     const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d', { willReadFrequently: true }), R = rng(8811);
     g.scale(S / KD_A, S / KD_A);
@@ -775,7 +819,54 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
       for (const e of [-256, 0, 256]) if (x + e > 736 && x + e < 1056) leaf(x + e, y, a, l, w, b, h);
     }
     g.restore();
-    // --- hiše ---
+    // the buildings' pictures, light and grey: the faces' own colours tint them (only the panes are bluish: Render's litWindows lights those)
+    g.fillStyle = '#c6c5c0'; g.fillRect(0, 384, 1024, 640);
+    const blot = (x, y, r, col, a) => { for (const e of [-1024, 0, 1024]) { if (x + e + r < 0 || x + e - r > 1024) continue; const f = g.createRadialGradient(x + e, y, 0, x + e, y, r); f.addColorStop(0, `rgba(${col},${a})`); f.addColorStop(1, `rgba(${col},0)`); g.fillStyle = f; g.fillRect(x + e - r, y - r, 2 * r, 2 * r); } };
+    const fade = (x, y0, w, y1, col, a0, a1) => { const f = g.createLinearGradient(0, y0, 0, y1); f.addColorStop(0, `rgba(${col},${a0})`); f.addColorStop(1, `rgba(${col},${a1})`); g.fillStyle = f; g.fillRect(x, y0, w, y1 - y0); };
+    // the slates, 8 m by 4 m: courses 20 cm apart, a slate 25 cm wide, each in a grey of its own, the joints half a slate on from course to course; lichen and damp
+    g.save(); g.beginPath(); g.rect(0, 384, 1024, 256); g.clip();
+    for (let j = 0; j < 20; j++) {
+      const y = 384 + j * 12.8, tn = []; for (let i = 0; i < 32; i++) tn.push(R());
+      for (let i = 0; i <= 32; i++) { const x = (i - (j % 2 ? 0.5 : 0)) * 32, v = tn[i % 32]; g.fillStyle = css(0.66 + 0.3 * v, [1, 1.01, 1.035 - 0.05 * v]); g.fillRect(x, y, 32, 12.9); g.fillStyle = 'rgba(0,0,0,0.34)'; g.fillRect(x, y, 1.3, 12.8); }
+      g.fillStyle = 'rgba(255,255,255,0.16)'; g.fillRect(0, y + 8.4, 1024, 1.8); g.fillStyle = 'rgba(0,0,0,0.46)'; g.fillRect(0, y + 10.4, 1024, 2.4);
+    }
+    for (let k = 0; k < 54; k++) { const w = R(); blot(R() * 1024, 384 + R() * 256, 12 + R() * 46, w < 0.4 ? '198,190,150' : w < 0.6 ? '128,140,96' : '34,36,42', 0.16 + R() * 0.16); }
+    g.restore();
+    // the render, 16 m by the wall's height: rough, weathered in patches and streaks, splashed at the foot, in the shade under the eaves
+    g.save(); g.beginPath(); g.rect(0, 640, 1024, 192); g.clip();
+    g.fillStyle = css(0.95, [1, 0.995, 0.98]); g.fillRect(0, 640, 1024, 192);
+    for (let k = 0; k < 40; k++) blot(R() * 1024, 640 + R() * 192, 24 + R() * 60, R() < 0.5 ? '70,72,62' : '255,255,250', 0.05 + R() * 0.07);
+    for (let k = 0; k < 6000; k++) { g.fillStyle = R() < 0.5 ? 'rgba(0,0,0,0.055)' : 'rgba(255,255,255,0.09)'; g.fillRect(R() * 1024, 640 + R() * 192, 1 + R() * 2, 1 + R() * 2); }
+    for (let k = 0; k < 46; k++) fade(R() * 1020, 640, 1.5 + R() * 3.5, 680 + R() * 120, '72,76,62', 0.12 + R() * 0.1, 0);
+    fade(0, 786, 1024, 832, '96,90,62', 0, 0.42); fade(0, 640, 1024, 670, '28,30,36', 0.46, 0);
+    g.restore();
+    // a pane: the sky in its top, the dark room in its bottom, a slanting reflection, the shade of the lintel; curtains drawn to its sides
+    const pane = (x, y, w, h, cur) => {
+      const f = g.createLinearGradient(0, y, 0, y + h); f.addColorStop(0, 'rgb(150,166,177)'); f.addColorStop(0.45, 'rgb(74,90,101)'); f.addColorStop(1, 'rgb(28,41,54)'); g.fillStyle = f; g.fillRect(x, y, w, h);
+      g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+      if (cur) { g.fillStyle = 'rgba(232,224,206,0.85)'; const s = cur > 0 ? x : x + w; g.beginPath(); g.moveTo(s, y); g.lineTo(s + cur * w * 0.46, y); g.quadraticCurveTo(s + cur * w * 0.3, y + h * 0.6, s + cur * w * 0.2, y + h); g.lineTo(s, y + h); g.closePath(); g.fill(); }
+      g.fillStyle = 'rgba(255,255,255,0.13)'; g.beginPath(); g.moveTo(x + w * 0.5, y); g.lineTo(x + w * 0.86, y); g.lineTo(x + w * 0.36, y + h); g.lineTo(x, y + h); g.closePath(); g.fill();
+      g.restore(); fade(x, y, w, y + Math.min(12, h * 0.3), '0,0,0', 0.5, 0);
+      g.strokeStyle = 'rgba(40,42,46,0.55)'; g.lineWidth = 1.6; g.strokeRect(x, y, w, h);
+    };
+    const FRW = '#f4f4ef';
+    g.fillStyle = FRW; g.fillRect(0, 832, 320, 160); pane(12, 844, 64, 136, 1); pane(86, 844, 62, 36, 0); pane(86, 890, 62, 90, -1);   // a casement window with its vent
+    pane(172, 844, 64, 60, 1); pane(246, 844, 62, 60, -1); pane(172, 914, 64, 66, 1); pane(246, 914, 62, 66, -1);   // a sash window, two panes over two
+    g.fillStyle = 'rgba(60,62,66,0.5)'; g.fillRect(160, 906, 160, 3);
+    // the door: two panes over four panels, its handle
+    g.fillStyle = '#ecebe6'; g.fillRect(320, 832, 96, 192); pane(332, 846, 32, 48, 0); pane(372, 846, 32, 48, 0);
+    for (const [x, y, h] of [[332, 906, 50], [372, 906, 50], [332, 968, 42], [372, 968, 42]]) { g.fillStyle = 'rgba(0,0,0,0.42)'; g.fillRect(x, y, 32, h); g.fillStyle = '#dddcd6'; g.fillRect(x + 3, y + 3, 29, h - 3); g.fillStyle = 'rgba(255,255,255,0.7)'; g.fillRect(x + 28, y + 3, 3, h - 3); }
+    dot(326, 934, 3.6, '#ffe9a0'); fade(320, 832, 96, 844, '0,0,0', 0.45, 0);
+    // a roller door of 24 slats between its guides, its bottom rail; ribbed sheets, 8 ribs; bricks
+    for (let k = 0; k < 24; k++) { fade(416, 832 + k * 8, 192, 838 + k * 8, '236,236,232', 1, 1); fade(416, 836 + k * 8, 192, 840 + k * 8, '70,72,74', 0.1, 0.75); }
+    g.fillStyle = 'rgba(40,42,44,0.75)'; g.fillRect(416, 1012, 192, 12); g.fillRect(416, 832, 5, 192); g.fillRect(603, 832, 5, 192); fade(416, 832, 192, 858, '0,0,0', 0.5, 0); fade(416, 960, 192, 1012, '80,72,52', 0, 0.26);
+    for (let k = 0; k < 8; k++) { const x = 608 + k * 16, f = g.createLinearGradient(x, 0, x + 16, 0); f.addColorStop(0, '#8f918f'); f.addColorStop(0.2, '#f2f2ee'); f.addColorStop(0.45, '#e2e2de'); f.addColorStop(0.6, '#c2c3c0'); f.addColorStop(1, '#bcbdba'); g.fillStyle = f; g.fillRect(x, 832, 16, 192); }
+    for (let k = 0; k < 14; k++) fade(608 + R() * 122, 832, 2 + R() * 4, 900 + R() * 120, '96,84,60', 0.18, 0);
+    fade(608, 976, 128, 1024, '84,80,58', 0, 0.3);
+    g.fillStyle = '#cfcabd'; g.fillRect(736, 832, 128, 192); for (let j = 0; j < 22; j++) for (let i = -1; i < 6; i++) { const x = 736 + (i + (j % 2) / 2) * 25.6; g.fillStyle = css(0.7 + 0.28 * R(), [1, 0.97, 0.93]); const l = Math.max(736, x + 1.2), r = Math.min(864, x + 24.4); if (r > l) g.fillRect(l, 832 + j * 8.73 + 1.1, r - l, 7); }
+    // office glass: two tall panes in grey aluminium, the blinds half down
+    g.fillStyle = '#d3d6d6'; g.fillRect(864, 832, 128, 160); for (const x of [870, 931]) { pane(x, 839, 55, 146, 0); g.fillStyle = 'rgba(226,226,220,0.9)'; g.fillRect(x + 1, 840, 53, 46); for (let k = 0; k < 9; k++) { g.fillStyle = 'rgba(90,94,98,0.5)'; g.fillRect(x + 1, 844 + k * 5, 53, 1.4); } }
+    g.fillStyle = '#d8d8d4'; g.fillRect(992, 832, 32, 160);
     g.fillStyle = '#fff'; g.fillRect(992, 992, 32, 32);   // a plain patch: faces with a colour of their own only
     const d0 = g.getImageData(0, 0, S, S).data, L = [{ data: new Uint8Array(d0.buffer.slice(0)), width: S, height: S }];
     const rc = ([a, b, , l, r], w) => [a, b, l, r].map(v => Math.round(v * w / KD_A));
@@ -886,7 +977,7 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
   // clear of them
   function kdExtra(o) {
     const T = API.T, st = { buildings: 0, garages: 0, tower: 0, bridge: 0, race: 0, prod: 0, pylons: 0, spans: 0, far: 0 };
-    kdBuildings(o, st); kdHall(o.scen.get(-66, -58)); kdBridge(o, st); kdRace(o, st); kdShingle(o, st);
+    const gs = new GB(true); kdBuildings(o, st, gs); kdHall(gs); kdBridge(o, st); kdRace(o, st); kdShingle(o, st);
     // (popis #2125) the animals of js/world-zivali.js keep off the other raceways (tarmac flat on the ground: its cells do not show it;
     // two sheep stood on one): a place's own room and 6 m more from a raceway's edge, a walk's or a hop's length
     const RW = (T.def.sk || {}).race || [], RH = KD_RACE_HW();
@@ -899,7 +990,10 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
     if (API.soPower) API.soPower(o, st, KD_POLE, 4);   // (4: a far span's wires in 4 segments, not 8)
     if (T.def.far && API.rsFar) { o.out.dyn.far = API.rsFar(o.root, T.def.far, 'summer', 6, kdFarCol); st.far = 1; }   // (World.update: no car, back where it was built)
     if (World.ext.kildareDan) st.dan = World.ext.kildareDan(o);   // the race day (js/world-kildare-dan.js)
-    API.ownRnd(() => { o.out.kdAtlas = kdAtlasTex(o); });   // (grass, leaves, houses; the grass itself is sown when the ways are known: World.ext.kildareLise)
+    API.ownRnd(() => {   // (grass, leaves, houses; the grass itself is sown when the ways are known: World.ext.kildareLise)
+      o.out.kdAtlas = kdAtlasTex(o); o.out.winMaps = (o.out.winMaps || []).concat(o.out.kdAtlas);   // (the houses' windows are lit in the evening: Render's litWindows)
+      const m = new THREE.Mesh(gs.geometry(), new THREE.MeshLambertMaterial({ map: o.out.kdAtlas, vertexColors: true })); m.name = 'kdHise'; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); o.root.add(m);
+    });
     KD_DR = { o, map: o.out.kdAtlas, L: [], key: new Map(), t: null };
     return st;
   }
