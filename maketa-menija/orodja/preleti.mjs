@@ -125,7 +125,7 @@ async function land(list) {
     if (ok) fs.writeFileSync(mark(t), sig(t)); else bad.push(t.id);
     console.log('teren', t.id, ok ? 'v redu' : 'NI USPEL', Math.round((Date.now() - t0) / 1000) + ' s', '(' + ++k + '/' + todo.length + ')');
   });
-  const H = json(here('heli.json')), lend = [...new Set(list.map(t => ((H[t.id] || {}).plantO || {}).borrow).filter(Boolean))];
+  const H = json(here('heli.json')), lend = [...new Set(list.map(t => ((H[t.id] || {}).plantO || {}).borrow).filter(Boolean).map(b => path.basename(b, '.json').replace('kinds-', '')))];   // (borrow is a file: raw/geo/kinds-<id>.json)
   for (const b of lend) if (!has(path.join(GEO, 'kinds-' + b + '.json')) && !await node('kinds-' + b, ['heli.mjs', b], { EXPORT: 1, PREVIEW: 1, AT: 0 })) throw new Error('heli.mjs EXPORT ' + b);
   return bad;
 }

@@ -29,11 +29,14 @@ SHADOW_K = 0.4   # how dark the sun's cast shadows are painted (the game's islan
 FEATHER = 18.0  # the island's soft edge: from opaque to clear over this many tile pixels
 RING_M = 150.0  # the made-up rim of ground-only cells round the island's trees, in metres: cut off before the soft edge starts
 RING_PX = {'monaco': 8, 'riviera': 18, 'montreal': 6, 'toronto': 8}   # (where the island is a whole town to the tile's edge, or narrow land between water: only a thin rim)
-WATER_OUT = {'monaco', 'riviera', 'newcastle', 'chapman', 'toronto', 'montreal', 'detroit', 'bangsaen', 'livorno', 'mombasa', 'portobelo'}   # (the game's sea or lake is a plane far wider than the harbour: the painted land's own water is used)
+WATER_OUT = {'london', 'zurich', 'monaco', 'riviera', 'newcastle', 'chapman', 'toronto', 'montreal', 'detroit', 'bangsaen', 'livorno', 'mombasa', 'portobelo'}   # (the game's sea or lake is a plane far wider than the harbour: the painted land's own water is used)
+WATER_RGB = {'london': (80, 45, 12)}   # (what counts as that water: blue at least, blue over red, over green; else 110, 45, 20. The Thames is darker than the seas)
 STRIP_M = {'chapman': 260, 'mombasa': 110, 'portobelo': 90, 'seoul': 130, 'luanda': 130}   # (a world whose own land fills the whole tile: only a strip this many metres either side of the road is the island)
 BEACH = {'bangsaen', 'mombasa', 'portobelo'}   # (a beach between the road and the sea: the island goes on to the shore there, no rim cut; the painted sea flat, no seabed in its shading)
+QUAY = {'london', 'zurich'}   # (a town on a river or a lake: the island goes on to the water as at a beach, its quays and bridges stay; the painted water keeps its own height)
 SEA_BARE = {'portobelo'}   # (the land cover's bare cells joined to the sea are sea: WorldCover's strips along the shore, under the seabed's depths)
 H_SMOOTH = {'rastro': 5.0, 'tianmen': 6.0, 'bangsaen': 2.0, 'balea': 6.0, 'tapini': 8.0}   # (output pixels: where the heights are coarse for the tile's scale, their steps would show in the shading)
+COLOUR = {'dades': 1.0}   # (how much of the island's colour each kind of land takes, else 0.6: the bare red-brown slopes of the Dadès are "grassland" in the land cover, painted green)
 THEME = {'vrsic': 'vrsic', 'pikes': 'pikes', 'ouninpohja': 'ouni', 'nring': 'nring', 'spa': 'spa', 'rbring': 'rbring', 'suzuka': 'suzuka', 'monaco': 'monaco', 'riviera': 'city'}
 # the sun of each theme (routemap_page.js: THEMES sunOff, default [-80, 96, 70]; x east, y up, z south), its strength and the sky light
 SUN = {'ouni': ([-88, 72, 58], 1.18, 0.56), 'vrsic': ([-84, 70, 56], 1.16, 0.58), 'pikes': ([104, 48, -60], 1.58, 0.75), 'nring': ([-80, 76, 70], 1.1, 0.6),
@@ -204,7 +207,7 @@ def match_to_island(bg_t, isle, m, F, lc_t, alb_t):
     for k in np.unique(lc_t):
         mk = (lc_t == k) & inside
         if mk.sum() < 4000: continue
-        r = (ii[mk].sum(0) / np.maximum(bg_t[mk].sum(0), eps)).astype(np.float32); r = np.clip(chroma_led(r, 0.6), 0.45 * g_l, 2.2 * g_l)
+        r = (ii[mk].sum(0) / np.maximum(bg_t[mk].sum(0), eps)).astype(np.float32); r = np.clip(chroma_led(r, COLOUR.get(F.tid, 0.6)), 0.45 * g_l, 2.2 * g_l)
         w = ndimage.gaussian_filter((lc_t == k).astype(np.float32), 2.0); G += w[..., None] * r; wsum += w; used.append((int(k), int(mk.sum()), np.round(r, 2).tolist()))
     g_free = float(np.clip(g_l, 0.7, 1.35))   # (a kind of land the island has none of: only a little of the brightness change)
     G = G + np.clip(1 - wsum, 0, 1)[..., None] * g_free
@@ -258,10 +261,11 @@ def build(tid):
     bg = np.clip(alb * sh[..., None], 0, 255).astype(np.float32)
     isle_d, a_d = island(tid, False); isle_w, a_w = island(tid, True)
     if tid in WATER_OUT:   # the sea plane: blue, smooth; the boats, piers and buildings on it stay
-        wat = (isle_d[..., 2] > 110) & (isle_d[..., 2] > isle_d[..., 0] + 45) & (isle_d[..., 2] > isle_d[..., 1] + 20)
+        lo, over_r, over_g = WATER_RGB.get(tid, (110, 45, 20))
+        wat = (isle_d[..., 2] > lo) & (isle_d[..., 2] > isle_d[..., 0] + over_r) & (isle_d[..., 2] > isle_d[..., 1] + over_g)
         wat = ndimage.binary_dilation(wat, iterations=1); a_d = a_d * (~wat)
     m = island_mask(a_d, F.mpp, RING_PX.get(tid))
-    if tid in BEACH:   # by the sea the island goes on to the shore (no rim cut there: its beach and its palms stay), fading back to the cut further off
+    if tid in BEACH or tid in QUAY:   # by the sea the island goes on to the shore (no rim cut there: its beach and its palms stay), fading back to the cut further off
         r1 = RING_M / F.mpp; w = np.clip((ndimage.distance_transform_edt(~wat) - r1) / 30.0, 0, 1)
         m = island_mask(a_d, F.mpp, 10) * (1 - w) + m * w   # (a rim of 10 pixels at least: a thinner one leaves a veil over the empty pixels)
     if tid in STRIP_M:   # the strip round the road: the route drawn on the tile, the distance from it, a soft edge

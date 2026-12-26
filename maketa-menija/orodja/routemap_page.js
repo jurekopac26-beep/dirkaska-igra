@@ -47,7 +47,7 @@ window.RM = (function () {
     bathurst: { fog: 0xcfdbe6, sun: 0xfff0d2, sunI: 1.22, sky: 0xc6dcf6, gnd: 0x6b6a3c, hemiI: 0.6, sunOff: [-74, 86, -56] },
   };
   const SEASONS = { vrsic: 'autumn' };
-  const KEEP_SEA = new Set(['newcastle', 'detroit', 'bangsaen', 'livorno']);   // (Livorno: the sea plane to the horizon stays, its far hills go: wide_map.py paints the real land and sea)
+  const KEEP_SEA = new Set(['newcastle', 'detroit', 'bangsaen', 'livorno', 'london', 'zurich']);   // (Livorno: the sea plane to the horizon stays, its far hills go: wide_map.py paints the real land and sea)
   const FAR_BLOCKS = new Set(['seoul']);   // (Seoul: the city's far blocks stand on its far ground, which is left out: on the made-up skirt (top) they go too, beyond 600 m from the road)
   const FAR_W = new Map([['portobelo', 5000]]);   // (a world whose far land is cut to the race cameras' reach (World.nrFarCut): narrower than the usual measure below, so it would stand in the made-up skirt as bare slabs; left out from this width in metres on: wider than the road's own meshes, narrower than the far land)
   let B = null, R = null, CV = null;
