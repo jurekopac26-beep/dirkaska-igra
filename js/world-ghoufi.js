@@ -5,9 +5,10 @@
    about 60 m of the road (the chase camera's band):
    - the old stone village on the canyon's wall below the road (s 465-735, about 17-26 % of the track, closest round the viewpoint at about 22 %):
      cubic houses of ochre stone stacked down the slope, flat roofs with a low lip, dark doorways and windows, some of them roofless ruins;
-   - the river Oued Labiod on the canyon's floor (OSM way 335697911, width 60 m): a gravel bed and its water laid on the terrain (never digging it),
+   - the river Oued Labiod on the canyon's floor (OSM way 335697911, width 60 m): a stream, its gravel and the gardens beside it,
+     painted on the terrain's own triangles (never digging it),
      on the terrain's lowest line near the OSM line (the DEM smooths the canyon: the OSM line lies on its slope in the game);
-   - the palms of the oasis on the canyon's floor (the orchard of OpenStreetMap, way 520836757, and along the river's bed);
+   - the oasis on the canyon's floor (the orchard of OpenStreetMap, way 520836757, and along the river's bed): palms, fruit trees, thickets;
    - the dwellings cut into the canyon's wall under the rim (caves);
    - the dry stream that comes down to the river past the start (OSM way 1130916934, waterway=stream, intermittent=yes);
    - the rock faces, the retaining wall and the two car parks beside the road, along their OSM lines (cliffs, wall, parks);
@@ -20,7 +21,6 @@
   'use strict';
   if (typeof World === 'undefined' || !World.gore) return;
   const STONE = [0.64, 0.54, 0.43], STONE2 = [0.56, 0.475, 0.385], STONE3 = [0.7, 0.61, 0.49], DARK = [0.12, 0.09, 0.07], PAVE = [0.68, 0.62, 0.52];
-  const TRUNK = [0.42, 0.34, 0.25], TRUNK2 = [0.33, 0.27, 0.2], FROND = [0.3, 0.42, 0.17], FROND2 = [0.42, 0.5, 0.2], DEAD = [0.55, 0.47, 0.3];
   const VX = 288.9, VZ = 491.7;   // (the viewpoint, in the track's metres: x east, z south)
   // the oasis on the canyon's floor (OSM: the orchard's outline near the road and the river's line)
   const ORCH = [[505.8, 495.6], [456.9, 447.7], [437.4, 392], [441.3, 325.5], [469.7, 312.8], [503.9, 321.6], [500, 270.8], [461.8, 261], [411, 273.7], [399.3, 288.6], [366, 282], [350.4, 319.7], [367, 344.1], [396.3, 416], [417.8, 484.9], [432, 545], [444.7, 569.5]];
@@ -36,29 +36,6 @@
     if (ruin) { R(); for (let k = 0; k < 4; k++) if (R() < 0.4) R(); }
     if (yf + 2.3 < y1) R(); if (yf + 3.6 < y1) R(); R(); R();
     VAS.list.push(Object.assign({ x, z, w, d, rot, lo, hi, y1, yf, col, ruin }, at));
-  }
-
-  // a date palm: a leaning trunk (5 sides, darker at its foot), a crown of 8 arching fronds (each a creased blade, lit from above), a few dead ones hanging
-  function palm(g, x, y, z, h, R) {
-    const lean = R() * 0.12, la = R() * Math.PI * 2, tx = x + Math.cos(la) * lean * h, tz = z + Math.sin(la) * lean * h, ty = y + h, n = 5, r0 = 0.32, r1 = 0.22;
-    for (let k = 0; k < n; k++) {
-      const a0 = k / n * Math.PI * 2, a1 = (k + 1) / n * Math.PI * 2;
-      const b0 = [x + Math.cos(a0) * r0, y - 0.3, z + Math.sin(a0) * r0], b1 = [x + Math.cos(a1) * r0, y - 0.3, z + Math.sin(a1) * r0];
-      const t0 = [tx + Math.cos(a0) * r1, ty, tz + Math.sin(a0) * r1], t1 = [tx + Math.cos(a1) * r1, ty, tz + Math.sin(a1) * r1];
-      g.quadO(b0, b1, t1, t0, TRUNK, [(x + tx) / 2, y + h / 2, (z + tz) / 2], null, [TRUNK2, TRUNK2, TRUNK, TRUNK]);
-    }
-    const top = [tx, ty + 0.3, tz], nf = 8, a00 = R() * Math.PI;
-    for (let k = 0; k < nf; k++) {
-      const a = a00 + k / nf * Math.PI * 2 + (R() - 0.5) * 0.4, L = h * (0.42 + R() * 0.12), ca = Math.cos(a), sa = Math.sin(a), wx = -sa * 0.55, wz = ca * 0.55;
-      const mid = [tx + ca * L * 0.55, ty + 0.9 + R() * 0.4, tz + sa * L * 0.55], tip = [tx + ca * L, ty - 0.6 - R() * 0.8, tz + sa * L];
-      const col = R() < 0.4 ? FROND2 : FROND, below = [mid[0], mid[1] - 3, mid[2]];
-      g.triO(top, [mid[0] + wx, mid[1] - 0.25, mid[2] + wz], mid, col, below, col, col);
-      g.triO(top, mid, [mid[0] - wx, mid[1] - 0.25, mid[2] - wz], col, below, col, col);
-      g.triO(mid, [mid[0] + wx, mid[1] - 0.25, mid[2] + wz], tip, col, below, col, col);
-      g.triO(mid, tip, [mid[0] - wx, mid[1] - 0.25, mid[2] - wz], col, below, col, col);
-    }
-    for (let k = 0; k < 2; k++) { const a = R() * Math.PI * 2, ca = Math.cos(a) * 0.5, sa = Math.sin(a) * 0.5;   // (the dead fronds, hanging down the trunk)
-      g.quadO([tx + ca - sa * 0.3, ty, tz + sa + ca * 0.3], [tx + ca + sa * 0.3, ty, tz + sa - ca * 0.3], [tx + ca * 2 + sa * 0.2, ty - 2.2, tz + sa * 2 - ca * 0.2], [tx + ca * 2 - sa * 0.2, ty - 2.2, tz + sa * 2 + ca * 0.2], DEAD, [tx, ty - 1, tz]); }
   }
 
   const inPoly = (x, z, P) => { let a = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) a = !a; return a; };
@@ -171,12 +148,11 @@
   /* THE RIVER (OSM way 335697911: waterway=river, width=60, the Oued Labiod), drawn on the game's terrain, never digging it. Copernicus GLO-30
      smooths the steep canyon: near the road the OSM line lies on the slope, the terrain's floor 60-100 m off it. So the river follows the lowest line
      of the terrain across the canyon near the OSM line (every 5 m the lowest ground within 120 m across, a small cost for the distance from the line;
-     a median, then smoothed over ~60 m), on the floor: the ground within 3.5 m of its lowest, at most the OSM width (60 m). On it a gravel bed and
-     the water, both laid on the terrain. ESA WorldCover 2021 (10 m) has no water on the canyon's floor (crops, grass and some bare ground along the
+     a median, then smoothed over ~60 m), on the floor: the ground within 3.5 m of its lowest, at most the OSM width (60 m). On it the painted
+     floor (floorMap below). ESA WorldCover 2021 (10 m) has no water on the canyon's floor (crops, grass and some bare ground along the
      OSM line, the oasis): the water is narrower than its cells, so it is a stream (WATER_W, an approximation: no source gives its width) along
-     the floor's lowest line, in a gravel bed of the OSM width (BED_W 60), narrower where the terrain's floor is; the orchard's palms beside it.
-     WATER_W 0: the water over the whole bed. */
-  const WATER_W = 8, BED_W = 60, BED_UP = 0.25, WATER_UP = 0.45, GRAVEL = [0.66, 0.62, 0.55], SHAL = [0.66, 0.6, 0.42], DEEP = [0.48, 0.43, 0.3];   // (a shallow stream of a half-dry land, its water the colour of its silt: docs/proge/ghoufi-raziskava.md)
+     the floor's lowest line, in a gravel bed of the OSM width (BED_W 60), narrower where the terrain's floor is; the gardens and palms beside it. */
+  const WATER_W = 8, BED_W = 60, GRAVEL = [0.66, 0.62, 0.55];   // (a shallow stream of a half-dry land, its water the colour of its silt: docs/proge/ghoufi-raziskava.md)
   const STREAM_W = 3;   // (no source gives the stream's width: an approximation, a narrow bed of gravel)
   let RL = null;   // this build's river (made in keepOut, before the trees; drawn in extra): rows { x, z, nx, nz, a, b } (the floor from a to b across)
   function riverLayout() {
@@ -217,25 +193,139 @@
     for (const [x, z] of POWER) if (clearOf(x, z, 4)) push(x, z, 3);
     for (const [w0, L] of RN) for (const [x, z] of along(L, 4)) { const w = w0 || 2 * World.api.T.w; if (offRoad(x, z, w / 2 + 2)) push(x, z, w / 2 + 1); }
   }
+  /* the canyon's floor: the stream winding in its gravel, bars and side arms, an older bank on either side with the gardens' plots under the
+     palms. One painted map (a point every ~0.55 m) on the terrain's own triangles, drawn a second time (the same corners, so it lies on them
+     exactly, on the coarse tiles too): r = metres inside the water, g = light and shade (in the water: how broken it is), b = how far inside the
+     painted floor (under 0.5: the terrain itself shows), a = gravel, earth, green. From the sources: the bed's width (OSM), the grove's outline
+     (OSM), palms and gardens along the stream; the stream's course in its bed, its width, the bars and the plots are an approximation */
+  const FLOOR = { N: 1024, plan: null, trees: [], t: null };
+  const hsh = (a, b, c) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); };
+  function floorPlan() {   // every metre along the stream: its middle c and half width w, the gravel from g0 to g1, the bed from a to b
+    const A = World.api, R = A.rng(4191), n = RL.length, S = 5 * (n - 1);
+    const wob = (L) => { const q = Array.from({ length: 64 }, R); return (s) => { const t = s / L, i = Math.floor(t), f = t - i, g = f * f * (3 - 2 * f); return q[i & 63] * (1 - g) + q[(i + 1) & 63] * g; }; };
+    const w1 = wob(61), w2 = wob(23), w3 = wob(34), w4 = wob(27), w5 = wob(31), F = {}; for (const k of ['x', 'z', 'nx', 'nz', 'a', 'b', 'c', 'w', 'g0', 'g1']) F[k] = new Float32Array(S + 2);
+    for (let s = 0; s < S + 2; s++) {
+      const q = Math.min(n - 1.001, s / 5), k = q | 0, t = q - k; for (const i of ['x', 'z', 'nx', 'nz', 'a', 'b']) F[i][s] = RL[k][i] + (RL[k + 1][i] - RL[k][i]) * t;
+      const w = F.w[s] = (0.5 + 0.62 * w3(s)) * WATER_W / 2, c = F.c[s] = Math.max(F.a[s] + w + 4, Math.min(F.b[s] - w - 4, 7.5 * (2 * w1(s) - 1) + 2.8 * (2 * w2(s) - 1)));
+      F.g0[s] = Math.max(F.a[s], c - w - 2.5 - 6.5 * w4(s)); F.g1[s] = Math.min(F.b[s], c + w + 2.5 + 6.5 * w5(s)); }
+    const arms = []; for (let s = 25 + R() * 40; s < S - 60; s += 95 + R() * 70) arms.push([s, 42 + R() * 60, R() < 0.5 ? -1 : 1, 5 + R() * 5, 0.55 + R() * 0.7]);
+    const g = (k, s) => { const q = Math.max(0, Math.min(S, s)), i = q | 0; return F[k][i] + (F[k][i + 1] - F[k][i]) * (q - i); };
+    const at = (s, o) => [g('x', s) + g('nx', s) * o, g('z', s) + g('nz', s) * o];
+    // the metre along the stream and the distance across it of a place
+    const so = (x, z) => { let e = 1e9, B = [0, 1e9]; for (let k = 0; k + 1 < n; k++) { const a = RL[k], dx = RL[k + 1].x - a.x, dz = RL[k + 1].z - a.z, u = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz))), px = x - a.x - dx * u, pz = z - a.z - dz * u, d = px * px + pz * pz; if (d < e) { e = d; B = [5 * (k + u), Math.sign(pz * dx - px * dz) * Math.sqrt(d)]; } } return B; };
+    // a garden's plot: rows of them beside the gravel, 6.4 m deep and about 11 m long; m = metres inside its border
+    const plots = new Map(), PD = 6.4, PL = 11;
+    const plot = (s, side, f) => { const t = Math.floor(f / PD), sh = 7 * hsh(t, side, 1), J = (i) => i + 0.4 * (hsh(i, t, side) - 0.5), u = s / PL + sh; let i = Math.floor(u); if (u < J(i)) i--; else if (u > J(i + 1)) i++;
+      const key = (i * 16 + t) * 2 + (side > 0 ? 1 : 0); let p = plots.get(key);
+      if (!p) { const sc = (i + 0.5 - sh) * PL, [x, z] = at(sc, side > 0 ? g('g1', sc) + PD * (t + 0.5) : g('g0', sc) - PD * (t + 0.5)), h = hsh(i, t, side + 5);
+        plots.set(key, p = { on: t < 5 && sc > 4 && sc < S - 4 && h < (inPoly(x, z, ORCH) ? 0.95 : 0.4) && A.vrSlope(x, z) < 0.42, kind: hsh(i, t, side + 9), tone: hsh(i, t, side + 13) }); }
+      p.m = Math.min((u - J(i)) * PL, (J(i + 1) - u) * PL, f - PD * t, PD * (t + 1) - f); return p; };
+    return FLOOR.plan = { F, S, arms, g, at, so, plot };
+  }
+  // what grows on the floor: [kind, x, z, size]; the palms of extra()'s loop are in the list already
+  function floorGround(ctx) {   // where the terrain goes on for 30 m all round: a tree on its very edge stands against nothing, as if in the sky
+    let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const r of RL) { x0 = Math.min(x0, r.x - 30); x1 = Math.max(x1, r.x + 30); z0 = Math.min(z0, r.z - 30); z1 = Math.max(z1, r.z + 30); }
+    const n = 160, W = Math.max(x1 - x0, z1 - z0), on = new Uint8Array(n * n), e = W / n; FLOOR.B = [x0, z0, W];
+    for (const m of ctx.out.ground.children) { const p = m.geometry.attributes.position.array, I = m.geometry.index.array, b = m.geometry.boundingSphere || (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere);
+      if (b.center.x + b.radius < x0 || b.center.x - b.radius > x0 + W || b.center.z + b.radius < z0 || b.center.z - b.radius > z0 + W) continue;
+      for (let k = 0; k < I.length; k += 3) { const [ax, az, bx, bz, cx, cz] = [I[k], I[k + 1], I[k + 2]].flatMap(i => [(p[i * 3] - x0) / e, (p[i * 3 + 2] - z0) / e]), D = (bx - ax) * (cz - az) - (cx - ax) * (bz - az); if (!D) continue;
+        for (let j = Math.max(0, Math.ceil(Math.min(az, bz, cz) - 0.5)); j < n && j + 0.5 <= Math.max(az, bz, cz); j++) for (let i = Math.max(0, Math.ceil(Math.min(ax, bx, cx) - 0.5)); i < n && i + 0.5 <= Math.max(ax, bx, cx); i++) {
+          const u = ((i + 0.5 - ax) * (cz - az) - (cx - ax) * (j + 0.5 - az)) / D, v = ((bx - ax) * (j + 0.5 - az) - (i + 0.5 - ax) * (bz - az)) / D; if (u >= -0.01 && v >= -0.01 && u + v <= 1.01) on[j * n + i] = 1; } } }
+    const at = (x, z) => { const i = Math.floor((x - x0) / e), j = Math.floor((z - z0) / e); return i >= 0 && j >= 0 && i < n && j < n && on[j * n + i] === 1; };
+    FLOOR.solid = (x, z) => { for (let q = 0; q < 8; q++) if (!at(x + 30 * Math.cos(q * 0.785), z + 30 * Math.sin(q * 0.785))) return false; return at(x, z); };
+  }
+  function grove() {
+    const A = World.api, gH = A.vrGround, R = A.rng(4192), P = FLOOR.plan, L = FLOOR.trees;
+    const put = (kind, want, tries, size, off, gap) => { let n = 0;
+      for (let k = 0; k < tries && n < want; k++) {
+        const s = R() * P.S, side = R() < 0.5 ? -1 : 1, f = off(R), o = side > 0 ? P.g('g1', s) + f : P.g('g0', s) - f, [x, z] = P.at(s, o), q = R(), h = size(R);
+        if (!FLOOR.solid(x, z) || Math.abs(o - P.g('c', s)) < P.g('w', s) + 1.2 || q > (inPoly(x, z, ORCH) ? 1 : 0.3) * (0.35 + 1.1 * vn(s / 17, side * 9.3)) || A.vrSlope(x, z) > 0.55) continue;
+        if (!L.every(t => Math.hypot(t[1] - x, t[2] - z) > Math.min(gap, t[0] === kind ? gap : 2.4))) continue;
+        L.push([kind, x, z, h]); n++; } return n; };
+    put(0, 130, 5000, (r) => 6.5 + 6.5 * r(), (r) => 0.6 + 17 * r() * r(), 3.6);
+    put(1, 130, 4000, (r) => 2.8 + 1.8 * r(), (r) => 1.5 + 19 * r(), 3.4);
+    put(2, 220, 5000, (r) => 0.9 + 1.5 * r() * r(), (r) => -3 + 7 * r(), 1.5);
+  }
+  function floorMap() {
+    if (FLOOR.t) return FLOOR.t;
+    const A = World.api, R = A.rng(4193), N = FLOOR.N, P = FLOOR.plan, F = P.F, n = RL.length, D = new Uint8Array(N * N * 4), DD = new Float32Array(N * N).fill(46 * 46), SS = new Float32Array(N * N), OO = new Float32Array(N * N);
+    const B = FLOOR.B, [x0, z0, W] = B, E = W / N, q01 = (v) => v < 0 ? 0 : v > 255 ? 255 : v;
+    for (let k = 0; k + 1 < n; k++) {   // the nearest place of the stream's line for every point within 46 m
+      const a = RL[k], b = RL[k + 1], dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz, i0 = Math.max(0, Math.floor((Math.min(a.x, b.x) - 46 - x0) / E)), i1 = Math.min(N - 1, Math.ceil((Math.max(a.x, b.x) + 46 - x0) / E)), j0 = Math.max(0, Math.floor((Math.min(a.z, b.z) - 46 - z0) / E)), j1 = Math.min(N - 1, Math.ceil((Math.max(a.z, b.z) + 46 - z0) / E));
+      for (let j = j0; j <= j1; j++) { const pz = z0 + (j + 0.5) * E - a.z; for (let i = i0; i <= i1; i++) { const px = x0 + (i + 0.5) * E - a.x; let u = (px * dx + pz * dz) / l2; u = u < 0 ? 0 : u > 1 ? 1 : u; const ex = px - dx * u, ez = pz - dz * u, d = ex * ex + ez * ez, q = j * N + i;
+        if (d < DD[q]) { DD[q] = d; SS[q] = 5 * (k + u); OO[q] = (ez * dx - ex * dz < 0 ? -1 : 1) * Math.sqrt(d); } } } }
+    for (let j = 0, q = 0; j < N; j++) for (let i = 0; i < N; i++, q++) {
+      if (DD[q] >= 2116) continue; const s = SS[q], o = OO[q], k = Math.min(P.S, s) | 0, t = s - k, a = F.a[k] + (F.a[k + 1] - F.a[k]) * t, b = F.b[k] + (F.b[k + 1] - F.b[k]) * t; if (o < a - 24 || o > b + 24) continue;
+      const x = x0 + (i + 0.5) * E, z = z0 + (j + 0.5) * E, c = F.c[k] + (F.c[k + 1] - F.c[k]) * t, w = F.w[k] + (F.w[k + 1] - F.w[k]) * t, g0 = F.g0[k] + (F.g0[k + 1] - F.g0[k]) * t, g1 = F.g1[k] + (F.g1[k + 1] - F.g1[k]) * t;
+      const n1 = vn(x / 2.7, z / 2.7), n2 = vn(x / 8 + 31, z / 8), n3 = R(), bar = vn(s / 15, (o - 0.7 * c) / 2.6 + 50);
+      let d = w - Math.abs(o - c) + (n1 - 0.5) * 1.2; for (const [s0, len, sd, sep, hw] of P.arms) if (s > s0 && s < s0 + len) d = Math.max(d, hw - Math.abs(o - c - sd * (w + sep * Math.pow(Math.sin((s - s0) / len * Math.PI), 0.7))) + (n1 - 0.5) * 0.8);
+      const side = o > c ? 1 : -1, f = side > 0 ? o - g1 : g0 - o, fn = f + (n2 - 0.5) * 2.4 + (n1 - 0.5) * 1.2; let cov = Math.min(o - a, b - o) + (n2 - 0.5) * 5 + (n1 - 0.5) * 2, g, e;
+      if (d > 0) { g = Math.max(0, 1 - Math.abs(vn(s / 9 + 1.6 * (n2 - 0.5), 3.3 + (o - c) / 6) - 0.64) / 0.13) * (0.15 + 1.1 * n1) + (d < 0.6 ? 0.2 : 0); e = 0; }   // (a riffle where the noise says so)
+      else {
+        g = 0.62 + (bar - 0.5) * 0.34 + (n3 - 0.5) * 0.16 + Math.sin((o - c) * 2.1 + n2 * 9) * 0.03; e = bar < 0.36 ? (0.36 - bar) * 1.3 : 0;   // bars of pale stones, silt between them
+        if (fn > 0) {   // over the cut bank
+          const p = f > 0 ? P.plot(s, side, f) : null; e = 0.24 + (n2 - 0.5) * 0.2; g = 0.6 + (n1 - 0.5) * 0.3 + (n3 - 0.5) * 0.14; if (n1 > 0.66 && n3 > 0.3) { e = 0.8; g = 0.42; }
+          if (p && p.on) { const m = p.m; cov = Math.max(cov, m + 0.4);
+            if (m < 0.42) { e = 0.2; g = 0.62 + (n3 - 0.5) * 0.24; } else if (m < 1) { e = 0.36; g = 0.36; }
+            else { const y = p.kind, l = Math.sin((y < 0.5 ? f : s) * 4.2); g = 0.52 + 0.16 * p.tone + (n3 - 0.5) * 0.12 + (n1 - 0.5) * 0.12; e = 0.42; if (y > 0.3) { e = y > 0.62 ? 0.78 + 0.2 * p.tone : 0.46 + 0.12 * p.tone; g += l * (y > 0.62 ? 0.06 : 0.11); } } }
+          if (fn < 0.75 && n2 > 0.3) { g *= 0.55; } } }
+      const r = q * 4; D[r] = q01(127.5 + d * 16); D[r + 1] = q01(g * 255); D[r + 2] = q01(127.5 + cov * 32); D[r + 3] = q01(e * 255); }
+    // single stones on the gravel: lit on the side of the day's sun, a shade behind them
+    const spot = (x, z, r, fn) => { const i0 = Math.max(0, Math.floor((x - r - x0) / E)), i1 = Math.min(N - 1, Math.ceil((x + r - x0) / E)), j0 = Math.max(0, Math.floor((z - r - z0) / E)), j1 = Math.min(N - 1, Math.ceil((z + r - z0) / E));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const u = (x0 + (i + 0.5) * E - x) / r, v = (z0 + (j + 0.5) * E - z) / r, m = u * u + v * v, q = (j * N + i) * 4; if (m < 1) fn(q, m, u, v); } };
+    for (let k = 0; k < 520; k++) { const s = R() * P.S, side = R() < 0.5 ? -1 : 1, c = P.g('c', s), w = P.g('w', s), o = c + side * (w + 0.4 + (R() * R()) * 9), [x, z] = P.at(s, o), r = 0.45 + R() * R() * 1.1;
+      spot(x + 0.7 * r, z + 0.62 * r, r * 1.1, (q) => { if (D[q] < 128) D[q + 1] *= 0.55; }); spot(x, z, r, (q, m, u, v) => { D[q] = Math.min(D[q], 96); D[q + 1] = q01(255 * (0.66 - 0.24 * (u * 0.74 + v * 0.67))); D[q + 3] = 16; }); }
+    for (const [kind, x, z, h] of FLOOR.trees) { const r = kind === 0 ? 3.1 : kind === 1 ? h * 0.75 : h * 1.1, y = kind === 0 ? h * 0.22 : h * 0.2; spot(x + 0.74 * y, z + 0.67 * y, r, (q, m) => { if (D[q] < 128) D[q + 1] *= 1 - 0.5 * (1 - m); }); }
+    const t = FLOOR.t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+  }
+  // stones, earth and green from the map; the water the colour of its silt (docs/proge/ghoufi-raziskava.md), streaks drawn along by the current (the
+  // shared water picture's own offset is the clock: World.update moves it; whole numbers of it, so that its wrap does not show), the sky on it
+  function floorMat(tex) {
+    const m = new THREE.MeshPhongMaterial({ map: tex.water, vertexColors: true, shininess: 70, specular: 0x6a675c, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), U = { ghR: { value: floorMap() }, ghT: { value: rockTex().t }, ghB: { value: new THREE.Vector3(...FLOOR.B) } };
+    m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U);
+      sh.vertexShader = 'uniform vec3 ghB;\nvarying vec2 vGm;\nvarying vec4 vGf;\nvarying vec2 vGw;\n' + sh.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>
+	vGm = ( position.xz - ghB.xy ) / ghB.z; vGw = position.xz;
+	vGf = vec4( 4.0 * uvTransform[ 2 ].x - uv.x / 27.0, uv.y / 6.5, 6.0 * uvTransform[ 2 ].x - uv.x / 16.0, uv.y / 4.1 );`);
+      sh.fragmentShader = 'uniform sampler2D ghR;\nuniform sampler2D ghT;\nvarying vec2 vGm;\nvarying vec4 vGf;\nvarying vec2 vGw;\n' + sh.fragmentShader
+        .replace('#include <map_fragment>', `vec4 gm = texture2D( ghR, vGm );
+	if ( gm.b < 0.5 ) discard;
+	float gd = ( gm.r - 0.5 ) * 15.94, gw = smoothstep( -0.14, 0.16, gd ), g1 = texture2D( ghT, vGf.xy ).b, g2 = texture2D( ghT, vGf.zw ).b, g3 = texture2D( ghT, vGw / 7.3 ).b;
+	vec3 gl = mix( vec3( 0.62, 0.56, 0.46 ), vec3( 0.52, 0.44, 0.325 ), smoothstep( 0.06, 0.42, gm.a ) );
+	gl = mix( gl, vec3( 0.36, 0.4, 0.215 ), smoothstep( 0.5, 0.95, gm.a ) ) * ( 0.36 + gm.g + 0.3 * ( g3 - 0.5 ) );
+	gl *= mix( 0.6, 1.0, smoothstep( 0.1, 1.5, - gd + 0.8 * ( g3 - 0.5 ) ) );
+	vec3 gv = mix( vec3( 0.43, 0.365, 0.25 ), vec3( 0.235, 0.2, 0.135 ), smoothstep( 0.0, 2.2, gd ) ) * ( 1.0 + 0.5 * ( g1 - 0.5 ) + 0.3 * ( g2 - 0.5 ) );
+	gv = mix( gv, vec3( 0.7, 0.66, 0.57 ), 0.7 * smoothstep( 0.28, 0.6, gm.g * ( 0.35 + 1.3 * g2 ) ) );
+	diffuseColor.rgb = mix( mix( vColor, gl, smoothstep( 0.5, 0.72, gm.b ) ), gv, gw );`)
+        .replace('#include <color_fragment>', '')
+        .replace('#include <specularmap_fragment>', 'float specularStrength = gw;')
+        .replace('#include <normal_fragment_maps>', 'normal = normalize( mix( normal, normalize( ( viewMatrix * vec4( 0.5 * ( g1 - 0.5 ), 1.0, 0.5 * ( g2 - 0.5 ), 0.0 ) ).xyz ), gw ) );')
+        .replace('#include <envmap_fragment>', `#ifdef USE_FOG
+	outgoingLight = mix( outgoingLight, mix( fogColor, vec3( 0.6, 0.67, 0.74 ), 0.4 ), gw * ( 0.12 + 0.88 * pow( 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 ), 4.0 ) ) );
+	#endif`); };
+    m.customProgramCacheKey = () => 'ghoufi-dno'; return m;
+  }
+  // the terrain's triangles under the painted floor, in pieces of 260 m along the stream
+  function floorMeshes(ctx, tex) {
+    const P = FLOOR.plan, mat = floorMat(tex), D = FLOOR.t.image.data, N = FLOOR.N, [x0, z0, W] = FLOOR.B, C = new Map(), cov = (x, z) => { const i = Math.floor((x - x0) / W * N), j = Math.floor((z - z0) / W * N); return i < 0 || j < 0 || i >= N || j >= N ? 0 : D[(j * N + i) * 4 + 2]; };
+    for (const m of ctx.out.ground.children) { const g = m.geometry, p = g.attributes.position.array, nn = g.attributes.normal.array, cc = g.attributes.color.array, I = g.index.array, b = g.boundingSphere, memo = new Map();
+      if (b.center.x + b.radius < x0 || b.center.x - b.radius > x0 + W || b.center.z + b.radius < z0 || b.center.z - b.radius > z0 + W) continue;
+      const uv = (i) => { let v = memo.get(i); if (!v) memo.set(i, v = P.so(p[i * 3], p[i * 3 + 2])); return v; };
+      for (let k = 0; k < I.length; k += 3) { const T = [I[k], I[k + 1], I[k + 2]], xs = T.map(i => p[i * 3]), zs = T.map(i => p[i * 3 + 2]), a0 = Math.min(...xs), a1 = Math.max(...xs), b0 = Math.min(...zs), b1 = Math.max(...zs);
+        if (a1 < x0 || a0 > x0 + W || b1 < z0 || b0 > z0 + W) continue; let on = false; for (let z = b0; z <= b1 && !on; z += 1) for (let x = a0; x <= a1; x += 1) if (cov(x, z) > 126) { on = true; break; }
+        if (!on) continue; const u = T.map(uv), key = Math.floor(u[0][0] / 260); let c = C.get(key); if (!c) C.set(key, c = { p: [], n: [], c: [], u: [] });
+        T.forEach((i, j) => { for (let q = 0; q < 3; q++) { c.p.push(p[i * 3 + q]); c.n.push(nn[i * 3 + q]); c.c.push(cc[i * 3 + q]); } c.u.push(u[j][0], u[j][1]); }); } }
+    let nm = 0; for (const c of C.values()) { const g = new THREE.BufferGeometry(); for (const [k, a, s] of [['position', c.p, 3], ['normal', c.n, 3], ['color', c.c, 3], ['uv', c.u, 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, s));
+      g.addEventListener('dispose', () => FLOOR.t.dispose()); const m = new THREE.Mesh(g, mat); m.name = 'struga'; m.receiveShadow = true; m.customDepthMaterial = new THREE.MeshDepthMaterial(); m.userData.noAO = m.userData.lj = true; m.matrixAutoUpdate = false; m.updateMatrix(); ctx.root.add(m); nm++; }
+    return nm;
+  }
   function river(ctx, tex) {
-    const { root, out, P } = ctx, A = World.api, gH = A.vrGround, n = RL.length, TL = A.VRC * A.VRT;
+    const { root, out, P } = ctx, A = World.api, gH = A.vrGround, TL = A.VRC * A.VRT;
     // only over the full terrain tiles (5 m cells: vrGround is exactly their surface; the coarse ring's 10 m cells would cover the ribbon)
     const full = (x, z) => A.vrTileOn(Math.floor((x - P.G.x0) / TL), Math.floor((z - P.G.z0) / TL)) === 1;
-    const near = RL.map(r => [r.a - 5, r.b + 5].every(o => full(r.x + r.nx * o, r.z + r.nz * o)) && full(r.x + r.nx * (r.a + r.b) / 2, r.z + r.nz * (r.a + r.b) / 2));
     const jit = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return s - Math.floor(s) - 0.5; };
-    const strip = (g, cols, up, col, uvS) => {   // a ribbon over the rows: cols(r) the offsets across, col(r, j, x, z) the colour
-      const row = (r) => cols(r).map((o, j) => { const x = r.x + r.nx * o, z = r.z + r.nz * o; return { p: [x, gH(x, z) + up, z], c: col(r, j, x, z), u: [x / uvS, -z / uvS] }; });
-      let P0 = row(RL[0]);
-      for (let k = 1; k < n; k++) { const P1 = row(RL[k]);
-        if (near[k] && near[k - 1]) for (let j = 0; j + 1 < P0.length; j++) g.quadUp(P0[j].p, P0[j + 1].p, P1[j + 1].p, P1[j].p, [P0[j].c, P0[j + 1].c, P1[j + 1].c, P1[j].c], [P0[j].u, P0[j + 1].u, P1[j + 1].u, P1[j].u]);
-        P0 = P1; }
-    };
-    const NB = 10, NG = 14, add = (g, mat) => { if (g.empty) return 0; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); return 1; };
-    // the bed: gravel (BED_W about the lowest line, at most the floor; a point every ~4 m across, on the terrain's 5 m cells), its outer 5 m blending into the terrain's own colour
-    // (in pieces of 160 m, so that only the river in view is drawn)
+    const add = (g, mat) => { if (g.empty) return 0; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); return 1; };
+    // the gravel of the dry stream, the car parks and the side roads, in pieces of 160 m
     const bed = { M: new Map(), at(p) { const k = Math.floor(p[0] / 160) + ',' + Math.floor(p[2] / 160); let g = this.M.get(k); if (!g) this.M.set(k, g = new A.GB(true)); return g; }, quadUp(...a) { this.at(a[0]).quadUp(...a); }, triO(...a) { this.at(a[0]).triO(...a); } };
-    strip(bed, (r) => [r.a - 5].concat(Array.from({ length: NG + 1 }, (_, j) => r.a + (r.b - r.a) * j / NG), [r.b + 5]), BED_UP,
-      (r, j, x, z) => j === 0 || j === NG + 2 ? ctx.gColAt(x, z) : GRAVEL.map(v => v + jit(x, z) * 0.08), 10);
     // the dry stream's bed: STREAM_W of gravel along the OSM line, 1 m on either side of it blending into the ground (laid on it, not dug; no water: intermittent)
     let nS = 0, Q0 = null;
     for (const [x, z, tx, tz] of along(STREAM, 2.5)) {
@@ -262,18 +352,10 @@
       if (V0) { for (let j = 0; j < 6; j++) bed.quadUp(V0[j].p, V0[j + 1].p, Q[j + 1].p, Q[j].p, [V0[j].c, V0[j + 1].c, Q[j + 1].c, Q[j].c], [V0[j].u, V0[j + 1].u, Q[j + 1].u, Q[j].u]); nSv++; }
       V0 = Q; }
     const nP = parks(ctx, bed);   // (the car parks in the same mesh: the same gravel's texture, no draw call of their own)
-    // the water: the whole bed (WATER_W 0) or WATER_W metres on the lowest line; shallow at its edges, deeper inside
-    const wat = new A.GB(true), wa = (r) => WATER_W ? Math.min(WATER_W, r.b - r.a - 2) : r.b - r.a - 2;
-    strip(wat, (r) => { const h = wa(r) / 2, m = Math.max(r.a + h + 1, Math.min(r.b - h - 1, 0)); return Array.from({ length: NB + 1 }, (_, j) => m - h + 2 * h * j / NB); }, WATER_UP,
-      (r, j) => { const t = Math.min(1, Math.min(j, NB - j) / (WATER_W ? 3 : 2)); return [0, 1, 2].map(i => SHAL[i] + (DEEP[i] - SHAL[i]) * t); }, 14);
     const off = (f) => ({ polygonOffset: true, polygonOffsetFactor: f, polygonOffsetUnits: f * 2 });
-    // the shared water texture is sea blue and would tint the silt to turquoise: only its ripples (the brightness) are used, the colour is SHAL and DEEP
-    const wMat = new THREE.MeshPhongMaterial(Object.assign({ map: tex.water, vertexColors: true, shininess: 50, specular: 0x24303a }, off(-4)));
-    wMat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.rgb *= sqrt(dot(texture2D(map, vUv).rgb, vec3(0.2126, 0.7152, 0.0722)) / 0.47);'); };
-    wMat.customProgramCacheKey = () => 'ghoufi-mulj';
-    const bMat = new THREE.MeshLambertMaterial(Object.assign({ map: A.vrGritTex(), vertexColors: true }, off(-2))); let nm = add(wat, wMat);
+    const bMat = new THREE.MeshLambertMaterial(Object.assign({ map: A.vrGritTex(), vertexColors: true }, off(-2))); let nm = floorMeshes(ctx, tex);
     for (const g of bed.M.values()) nm += add(g, bMat);
-    if (!wat.empty) out.dyn.water = tex.water;
+    if (nm) out.dyn.water = tex.water;   // (moved by World.update)
     return { meshes: nm, stream: nS, parks: nP, rn31: nRN, service: nSv };
   }
 
@@ -714,6 +796,27 @@
     }
     return n;
   }
+  // a date palm h tall: 13 fronds from its top, the inner ones upright and light, the outer ones arching down, dead ones hanging, the trunk two crossed pictures
+  function palm(x, y, z, h, R) {
+    const C = FLORA.chunk(x, z), a0 = R() * 6.28, la = R() * 6.28, le = R() * 0.09 * h, X = x + Math.cos(la) * le, Z = z + Math.sin(la) * le, Y = y + h, b = 0.84 + 0.28 * R(), q = R(), n = 13, tint = [0.92 + 0.16 * q, 0.86 + 0.06 * q, 0.98];
+    for (let i = 0; i < 2; i++) { const c = Math.cos(a0 + i * 1.57) * 0.25, s = Math.sin(a0 + i * 1.57) * 0.25; FLORA.quad(C, [x - c * 1.3, y - 0.3, z - s * 1.3], [X - c, Y, Z - s], [X + c, Y, Z + s], [x + c * 1.3, y - 0.3, z + s * 1.3], 'tronc', [0.62, 0.62, 0.62], [1, 1, 1], [c * 2.6, 0.5, s * 2.6]); }
+    const frond = (az, e, bend, L, w, k, lo, hi) => {
+      const ca = Math.cos(az), sa = Math.sin(az), r = (R() - 0.5) * 0.9, W = [-sa * Math.cos(r) * w, Math.sin(r) * w, ca * Math.cos(r) * w], N = [ca * 0.45, 0.8, sa * 0.45], go = (p, a) => [p[0] + ca * Math.cos(a) * L / 2, p[1] + Math.sin(a) * L / 2, p[2] + sa * Math.cos(a) * L / 2], at = (p, f) => [p[0] + W[0] * f, p[1] + W[1] * f, p[2] + W[2] * f];
+      const p0 = [X, Y, Z], p1 = go(p0, e), p2 = go(p1, e - bend); FLORA.quad(C, at(p0, -0.7), at(p1, -1), at(p1, 1), at(p0, 0.7), k, lo, hi, N, 0, 0.5); FLORA.quad(C, at(p1, -1), at(p2, -1), at(p2, 1), at(p1, 1), k, lo, hi, N, 0.5, 1); };
+    for (let i = 0; i < n; i++) { const t = i / (n - 1), f = b * (1.08 - 0.42 * t); frond(a0 + i * 2.4 + (R() - 0.5) * 0.3, 1.3 - 1.35 * t, 0.7 + 0.4 * t, 3.5 + 1.2 * R(), 0.62, 'palme', shade(tint, f * 0.74), shade(tint, f)); }
+    for (let i = 0; i < 3; i++) frond(a0 + i * 2.2 + R(), -1.15, 0.3, 1.7 + 0.6 * R(), 0.34, 'seche', [0.72, 0.7, 0.66], [0.92, 0.9, 0.86]);
+  }
+  // what grows on the canyon's floor (FLOOR.trees): palms, the gardens' fruit trees, thickets of oleander and tamarisk along the water
+  function oasis() {
+    const R = World.api.rng(4194), gH = World.api.vrGround, N = [0, 0, 0];
+    for (const [kind, x, z, h] of FLOOR.trees) { const y = gH(x, z); N[kind]++;
+      if (!kind) { palm(x, y, z, h, R); continue; }
+      const Q = { C: FLORA.chunk(x, z), x, z, y, dx: 0, dz: 0 }, q = R();
+      if (kind === 1) { const a = R() * 3.14; for (let i = 0; i < 2; i++) { const c = Math.cos(a + i * 1.57) * 0.13, s = Math.sin(a + i * 1.57) * 0.13; FLORA.quad(Q.C, [x - c, y - 0.2, z - s], [x - c, y + h * 0.55, z - s], [x + c, y + h * 0.55, z + s], [x + c, y - 0.2, z + s], 'tronc', [0.5, 0.5, 0.5], [0.8, 0.8, 0.8], [c * 5, 0.5, s * 5]); }
+        crown(Q, h * (0.4 + 0.12 * R()), h * 0.74, h * 0.2, 'fruit', [0.74 + 0.26 * q, 0.76 + 0.1 * q, 0.84], R, 9, 0.66); }
+      else crown(Q, h * (0.75 + 0.35 * R()), h, 0, q < 0.6 ? 'laurier' : 'tamaris', q < 0.6 ? [0.86, 0.88, 0.86] : [0.94, 0.94, 0.92], R, 7, 0.66); }
+    return N;
+  }
   function floraMeshes(ctx) {
     const map = floraTex(), mat = new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.3, side: THREE.DoubleSide }), dep = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.3, side: THREE.DoubleSide }); let nv = 0, nm = 0;
     // both sides of a leaf in the light of its one normal
@@ -868,19 +971,20 @@
     VAS.CH = new Map(); VAS.list = [];
     const placed = landmark(ctx, roadAt), nCaves = caves(ctx, roadAt, placed), nVas = village(ctx);
     const nCliff = cliffs(ctx, placed), nWall = wall(ctx);
-    const nRiver = river(ctx, tex);
     const nPow = power(ctx);
 
     /* the palms of the oasis: on the canyon's floor (over 50 m under the road), in the orchard or along the river's bed (not in it), within about
        150 m of the road */
-    let np = 0;
+    let np = 0; FLOOR.trees = []; FLOOR.t = null; floorPlan(); floorGround(ctx);
     for (let k = 0; k < 2600 && np < 260; k++) {
       const x = -24 + R() * 520, z = 210 + R() * 520;
       const inO = inPoly(x, z, ORCH), dr = RL ? bedOut(x, z) : 1e9; if ((!inO && dr > 20) || dr < 2) continue;
       const [rd, ry] = roadAt(x, z); if (rd > 150 || rd < 30) continue;
       const y = gH(x, z); if (y > ry - 45) continue;
-      palm(scen.get(x, z), x, y, z, 7 + R() * 7, R); np++;
+      const h = 7 + R() * 7; if (FLOOR.solid(x, z)) FLOOR.trees.push([0, x, z, h]); np++; for (let i = 0; i < 45; i++) R();   // (the draws of the palms' earlier shape: everything after them stays where it was)
     }
+    grove();
+    const nRiver = river(ctx, tex);   // (its map carries the trees' shade)
 
     /* the viewpoint: a plain terrace on the rim and its low parapet on the canyon's side; no benches, no furniture (no source for any: 24. 12. 2026) */
     {
@@ -902,9 +1006,9 @@
     ctx.out.ghoufi = { houses: placed.length, caves: nCaves, cliffs: nCliff, wall: nWall, parks: nRiver.parks, stream: nRiver.stream, rn31: nRiver.rn31, service: nRiver.service, pylons: nPow.towers, wires: nPow.wires, palms: np, river: RL ? RL.length : 0, riverMeshes: nRiver.meshes };
     if (World.ext.ghoufiDan) World.ext.ghoufiDan(ctx);   // the race day beside the road (js/world-ghoufi-dan.js)
     // the rock last: every place taken is known by now
-    const G0 = ctx.out.ground.children[0], SK = skin(ctx, placed), nSt = stones(ctx, SK); rims(SK); vergeMat(ctx); FLORA.CH = new Map(); const nPl = plants(ctx);
+    const G0 = ctx.out.ground.children[0], SK = skin(ctx, placed), nSt = stones(ctx, SK); rims(SK); vergeMat(ctx); FLORA.CH = new Map(); const nPl = plants(ctx), nTr = oasis();
     if (G0) rockMat(G0.material, false);
-    Object.assign(ctx.out.ghoufi, { stones: nSt, plants: nPl, rock: rockMeshes(ctx, SK, rockMat(World.api.pkGroundMat(), true)), flora: floraMeshes(ctx), village: Object.assign(nVas, vasMeshes(ctx)) });
+    Object.assign(ctx.out.ghoufi, { stones: nSt, plants: nPl, palms: nTr[0], fruit: nTr[1], thickets: nTr[2], rock: rockMeshes(ctx, SK, rockMat(World.api.pkGroundMat(), true)), flora: floraMeshes(ctx), village: Object.assign(nVas, vasMeshes(ctx)) });
   }
 
   World.ext.ghoufi = (scene, tex, opts) => World.gore.build(scene, tex, opts, {
