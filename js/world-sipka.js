@@ -31,7 +31,7 @@
     chev: ['#d8261c', '#ffffff'], warn: 'tri', rail: 'steel', shoulder: [0.52, 0.51, 0.48],
     fans: [[0.95, 0.95, 0.95], [0.16, 0.5, 0.3], [0.84, 0.14, 0.14], [0.98, 0.82, 0.14], [0.14, 0.3, 0.62], [0.95, 0.5, 0.14], [0.55, 0.62, 0.7], [0.5, 0.36, 0.22]],
     cars: [[0.9, 0.9, 0.88], [0.72, 0.73, 0.74], [0.18, 0.32, 0.6], [0.66, 0.16, 0.14], [0.55, 0.56, 0.58], [0.7, 0.66, 0.56]],   // (no black or very dark car: CLAUDE.md)
-    flowers: 0.02, roofs: [[0.43, 0.262, 0.2], [0.36, 0.36, 0.37], [0.48, 0.22, 0.15], [0.3, 0.3, 0.32]],
+    flowers: 0.02, roofs: [[0.43, 0.262, 0.2], [0.36, 0.36, 0.37], [0.46, 0.27, 0.225], [0.3, 0.3, 0.32]],
     sheep: 0, portal: 0, bankS: [4100, 5200], vergeN: 1, mouthLine: 1, cragK: 0.45, cragSeat: 1, scRoom: true, aoCell: 380,
     flatV: [[3296, 3474, 1], [3460, 3512, -1], [3558, 3604, 1]],   // (no ditch between the road and the three car parks by the saddle; the two farther up lie in bankS's stretch)
     // (the far slopes: the beech forest to ~1,400 m on the north side, the meadows of the ridge above it, the plain of Gabrovo hazy below)
@@ -647,6 +647,16 @@
     parks(X); const G = VIDEZ.ground(X); VIDEZ.crowns(X, G.l); trava = VIDEZ.tufts(X, G);
     out.sipka = st;   // (what was planted and built: the tests)
   };
+
+  /* ---- the houses at the pass: the shared builder of the houses (js/world-stavbe.js: windows, doors, eaves, chimneys) with Bulgaria's kit. On the
+     photograph of the saddle from the summit (docs/zasluge/sipka.md, »Shipka pass«) the walls are white and pale, the roofs light grey sheet metal
+     (one of them hipped) and tiles faded to a pale red. No stone finish: that one stands on a grey base, and no house does (the user, 24. 11. 2026). ---- */
+  if (World.stavbe) {
+    World.stavbe.PROGE.sipka = { raven: 3, d2: 34, d1: 64 };
+    if (!World.stavbe.KOMPLETI['Bolgarija']) World.stavbe.KOMPLETI['Bolgarija'] = { style: 'alp',
+      walls: [[4, [0.93, 0.92, 0.88], 0], [2, [0.88, 0.85, 0.78], 0], [2, [0.92, 0.9, 0.85], 1]],
+      roofs: [[3, [0.62, 0.65, 0.68], 1], [2, [0.66, 0.43, 0.37], 0], [1, [0.52, 0.34, 0.28], 0]], opts: { hip: 0.35, pitch: 0.6, noDrive: true } };
+  }
 
   World.ext.sipka = (scene, tex, opts) => {
     const out = API.buildPrelaz(scene, tex, opts, LOOK), F = out.dyn.irFar, G = trava; trava = null;
