@@ -405,7 +405,23 @@
           for (const sg of [-1, 1]) { put(u, sg * 0.72, y0 + 0.4, 1.7, 0.07, 0.28, top); put(u, sg * 0.72, y0, 1.1, 0.4, 0.12, leg, null, true); }
         }
       };
-      if (rancho) { shelter(); st.ranchos++; } else if (shed) { flat(fs, (RH() - 0.5) * L * 0.4, Math.min(1.1, L * 0.4), y0, y0 + 1.95, 0.04, [0.26, 0.21, 0.16]); st.sheds++; }
+      // a shed's walls: upright boards of uneven tone, or ribbed sheet with a lap joint and rust at the foot; posts at the corners, a framed plank door, a small opening
+      const boards = (td, dw) => {
+        const RB = rng(Math.abs(Math.round(b.x * 7 + b.z * 3)) + 91), tin = wall[2] > 0.5, post = mulc(wall, tin ? 0.78 : 1.32), door = [0.42, 0.34, 0.25], q1 = (fs + 1) & 3;
+        for (let q = 0; q < 4; q++) {
+          const len = q & 1 ? D : L, n = Math.max(3, Math.round(len / (tin ? 0.42 : 0.27))), w = len / n;
+          for (let k = 0; k < n; k++) {
+            const t = -len / 2 + w * (k + 0.5), c = mulc(wall, tin ? (k & 1 ? 0.84 : 1.08) * (0.96 + RB() * 0.08) : 0.76 + RB() * 0.5), r = RB() * 0.5;
+            if (tin) { flat(q, t, w, y0 + 0.02, y0 + 0.6, 0.02, [c[0] * 0.8, c[1] * (0.72 - r * 0.2), c[2] * (0.62 - r * 0.4)], c); flat(q, t, w, y0 + 0.6, yT, 0.02, c); } else flat(q, t, w - 0.03, y0 + 0.03, yT, 0.02, mulc(c, 0.7), c);
+          }
+          if (tin) flat(q, 0, len, y0 + 1.3, y0 + 1.35, 0.03, mulc(wall, 0.62));
+          for (const e of [-1, 1]) flat(q, e * (len / 2 - 0.06), 0.14, y0, yT, 0.035, post);
+        }
+        for (let k = 0; k < 4; k++) flat(fs, td - dw / 2 + dw * (k + 0.5) / 4, dw / 4 - 0.025, y0 + 0.03, y0 + 1.93, 0.055, mulc(door, 0.8 + RB() * 0.4));
+        for (const y of [0.4, 1.45]) flat(fs, td, dw * 0.92, y0 + y, y0 + y + 0.12, 0.07, mulc(door, 1.2)); for (const e of [-1, 1]) flat(fs, td + e * (dw / 2 + 0.05), 0.1, y0, y0 + 2.04, 0.06, post); flat(fs, td, dw + 0.2, y0 + 1.95, y0 + 2.05, 0.065, post);
+        if ((q1 & 1 ? D : L) > 1.8) { flat(q1, 0, 0.76, y0 + 1.12, y0 + 1.74, 0.05, post); flat(q1, 0, 0.58, y0 + 1.21, y0 + 1.65, 0.065, [0.09, 0.09, 0.08]); }
+      };
+      if (rancho) { shelter(); st.ranchos++; } else if (shed) { const td = (RH() - 0.5) * L * 0.4, dw = Math.min(1.1, L * 0.4); flat(fs, td, dw, y0, y0 + 1.95, 0.04, [0.26, 0.21, 0.16]); if (!low && dist < 120) boards(td, dw); st.sheds++; }
       else for (let q = 0; q < 4; q++) {
         const len = q & 1 ? D : L, back = q !== fs && !(q & 1), nW = Math.max(1, Math.round((len - 1.2) / (hall ? 4.6 : 3.1))), step = len / nW;
         const door = q === fs ? Math.floor(RH() * nW) : -1;
