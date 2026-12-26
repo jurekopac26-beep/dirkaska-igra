@@ -166,9 +166,9 @@ Odločitev uporabnika (stran Odločitve, kartica »prod«, #2098): cone, ki so p
 | 3.024 m | vrata med dvema ograjama | niso narisana; ograji ob njih na asfaltu v igri nista narisani, vrata bi stala sama |
 | 54 m in 90 m desno | dva stolpa (`man_made=tower`) | nista narisana; vrste in višine v OSM ni |
 | 2.415–2.446 m levo, 2.515–2.524 m desno | zid iz gum in podporni zid | samo del za odbojnikom (prej bi avto peljal skoznje) |
-| 967–1.316 m desno | travnik (`natural=grassland`) | pokošeni pasovi; o košnji in vodi jezer odloča uporabnik |
+| 967–1.316 m desno | travnik (`natural=grassland`) | še izraziti pokošeni pasovi; uporabnik je izbral blage (glej »Podlaga ob progi in košnja«) |
 | 565 m | oglasni pano (n8584166041), 67 m od osi | ni narisan; velikosti in smeri v OSM ni |
-| 2.520 m; 943 in 1.562 m | stebriček (n11304602038); jarka | stebriček leži tam, kjer vozijo avti; jarka čakata na odločitev o vodi |
+| 2.520 m; 943 in 1.562 m | stebriček (n11304602038); jarka | stebriček leži tam, kjer vozijo avti; jarka nista narisana; voda jezer ostane, kot je (odločitev 25. 12.) |
 
 ## Stopnice in vrata (tretji krog realizma, 25. 12. 2026)
 
@@ -178,3 +178,12 @@ Odločitev uporabnika (stran Odločitve, kartica »prod«, #2098): cone, ki so p
 - **Privzeto** (OSM nima mer): stopnice široke 1,2 m, globoke 0,35 m, ograja za roke 0,9 m, drog dolg 8 m, blok 0,8 m, vrata visoka 1,8 m in 2,2 m na vsako stran točke.
 - Potek, širine, trki in vožnja so nespremenjeni. Test: `tests/browser/bikernieki-stopnice.test.mjs`.
 - **Vir:** OpenStreetMap, © avtorji OpenStreetMap, ODbL. Primerjave s fotografijami ni bilo (Wikimedia Commons iz okolja ni dosegljiv).
+
+## Podlaga ob progi in košnja (četrti krog, 26. 12. 2026)
+
+Odločitve uporabnika na strani Odločitve (25. 12. 2026):
+
+- **`bikernieki-podlaga-2512` = A:** ob progi je trava, prod je samo v sedmih pasteh po obrisih OSM (`sand` in `runoffGrass` v `js/tracks/bikernieki.js`). To spremeni tudi podlago pod kolesi, kar je uporabnik izrecno izbral. Koda je bila na veji že pred odločitvijo (»Peščene cone«), zato v tem krogu ni spremenjena; varuje jo test `sand` v `tests/bikernieki.test.js`.
+- **`bikernieki-kosnja-2512` = B:** blagi, komaj vidni pasovi košnje. **Še ni narejeno:** moč pasov določa `LK.mow`, ki jo na 1 postavi skupna datoteka `js/world-chase-bt60.js` (vrstica 39, za Biķernieki), v definiciji proge zanjo ni polja. Predlog po poskusu: tam `L.mow = 0.4` (pri 0,2 in 0,3 pasov od zadaj skoraj ni več videti). Spremeni se samo barva; vožnja, oglišča in klici risanja ne.
+- **`bikernieki-voda` = A:** voda jezer ostane, kot je.
+- **Vir:** obrisi pasti OpenStreetMap, © avtorji OpenStreetMap, ODbL; za smer in moč košnje vira ni.
