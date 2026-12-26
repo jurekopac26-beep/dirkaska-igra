@@ -7,7 +7,7 @@
    And the far view (farView, World.irFar): the Orosi valley beyond the corridor out to 7.5 km (Copernicus GLO-30 on a 150 m grid, coloured by
    ESA WorldCover; OSM's orchards, the coffee by the reservoir, darker), the reservoir at its level and the ruins of the old church of Ujarrás by
    it (OSM's footprint; the heights and openings a likeness from a Commons photo, OSM has no height). And the ruins near (ruins): the same
-   footprint as a real model in the near world, seen from the road ~525 m off: walls, buttresses, the west front with its bell gable, a lawn,
+   footprint as a real model ~525 m off the road (in the lookout's and the flyover's view, not in the driving camera's): walls, buttresses, the west front with its bell gable, a lawn,
    a gravel path and shade trees.
    ========================================================================= */
 (function () {
@@ -178,7 +178,7 @@
     }
     // the east end (the chancel's wall, lower and broken), a small window high in it
     wallRun(g, at(L / 2, -W / 2), eV, neg(eU), t, t, W - t, yb, rag(t, W - t, 5.0, 6.2, 0.6), [{ a: W / 2 - 0.6, b: W / 2 + 0.6, y0: yF + 3.0, y1: yF + 4.6 }], colF);
-    // the lawn round it and inside (on the far view's own ground: the near terrain ends ~500 m off the road), the gravel path to the door
+    // the lawn round it and inside (on the far view's own ground: the near terrain ends ~290-340 m off the road), the gravel path to the door
     const M = 8, st = 2.5, P = (u, v, dy) => { const [x, z] = at(u, v); return [x, G(x, z) + dy, z]; };
     for (let u = -L / 2 - M; u < L / 2 + M - 0.01; u += st) for (let v = -W / 2 - M; v < W / 2 + M - 0.01; v += st) {
       const k = 0.92 + R() * 0.12, cg = [0.38 * k, 0.52 * k, 0.24 * k]; g.quadUp(P(u, v, 0.04), P(u + st, v, 0.04), P(u + st, v + st, 0.04), P(u, v + st, 0.04), [cg, cg, cg, cg]); }
@@ -222,7 +222,7 @@
   const WALLS = [[0.9, 0.87, 0.78], [0.9, 0.9, 0.86], [0.88, 0.74, 0.58], [0.86, 0.76, 0.5], [0.64, 0.79, 0.72], [0.68, 0.77, 0.83], [0.82, 0.6, 0.48], [0.72, 0.79, 0.6], [0.88, 0.85, 0.8]];
   const ROOFS = [[0.43, 0.2, 0.15], [0.7, 0.72, 0.73], [0.46, 0.25, 0.18], [0.64, 0.66, 0.66], [0.55, 0.46, 0.38], [0.3, 0.41, 0.34], [0.39, 0.19, 0.16], [0.73, 0.74, 0.73]];
   function houses(ctx) {
-    const { scen, out, root } = ctx, T = API.T, low = API.LOD.tier === 0, vault = World.ujarrasPrehod && World.ujarrasPrehod.vault, st = { n: 0, porch: 0, sheds: 0 };
+    const { scen, out, root } = ctx, T = API.T, low = API.LOD.tier === 0, vault = World.ujarrasPrehod && World.ujarrasPrehod.vault, inPark = World.ujarrasObcestje && World.ujarrasObcestje.inPark, st = { n: 0, porch: 0, sheds: 0, ranchos: 0 };
     const mulc = (c, f) => [c[0] * f, c[1] * f, c[2] * f], pieces = new Map();
     const roofBuf = (x, z) => { const k = Math.floor(x / 160) + ',' + Math.floor(z / 160); let b = pieces.get(k); if (!b) pieces.set(k, b = { p: [], n: [], u: [], c: [], i: [] }); return b; };
     for (const b of ctx.blds) {
@@ -231,6 +231,9 @@
       const L = b.L, D = b.W, area = L * D, at = (u, v) => [b.x + c * u - s * v, b.z + s * u + c * v], P = (u, v, y) => { const q = at(u, v); return [q[0], y, q[1]]; };
       let lo = 1e9, hi = -1e9; for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]]) { const q = at(u * L / 2, v * D / 2), y = vrGround(q[0], q[1]); lo = Math.min(lo, y); hi = Math.max(hi, y); }
       const nr = vrNear(b.x, b.z), fl = b.hgt ? Math.max(1, Math.min(3, Math.round(b.hgt / 2.9))) : 1, shed = area < 24 || (area < 42 && RH() < 0.35), hall = area > 420;
+      // the park at the lookout (its outline: OpenStreetMap): its small footprints are open shelters, a roof on posts (the footprint is the roof's, as measured
+      // from above; that they are shelters is inferred from their size and place, their shape is an assumption)
+      const rancho = !!inPark && fl === 1 && area < 80 && inPark(b.x, b.z);
       // the side of the road: +1 or -1 along v (the long walls), the porch and the door stand there
       const rx = nr.i >= 0 ? T.px[nr.i] - b.x : c, rz = nr.i >= 0 ? T.pz[nr.i] - b.z : s, F = -s * rx + c * rz >= 0 ? 1 : -1, dist = Math.hypot(rx, rz);
       const wall = shed ? (RH() < 0.5 ? [0.5, 0.42, 0.33] : [0.6, 0.61, 0.6]) : WALLS[Math.floor(RH() * WALLS.length)].map(v => v * (0.94 + RH() * 0.1)), roof = ROOFS[Math.floor(RH() * ROOFS.length)].map(v => v * (0.92 + RH() * 0.16));
@@ -247,7 +250,7 @@
           g.quadO(W0(t0, yt), W0(t1, yt), W0(t1, yT), W0(t0, yT), wall, mid, null, [A(k0, 1), A(k1, 1), A(k1, 0.7), A(k0, 0.7)]); k0 = k1;
         }
       };
-      const C4 = [[-L / 2, -D / 2], [L / 2, -D / 2], [L / 2, D / 2], [-L / 2, D / 2]]; for (let k = 0; k < 4; k++) face(C4[k], C4[(k + 1) & 3], k & 1 ? D : L);
+      const C4 = [[-L / 2, -D / 2], [L / 2, -D / 2], [L / 2, D / 2], [-L / 2, D / 2]]; if (!rancho) for (let k = 0; k < 4; k++) face(C4[k], C4[(k + 1) & 3], k & 1 ? D : L);
       // a flat piece on a wall: side 0/2 the long walls (v = -D/2, +D/2), 1/3 the ends; from t (m along it), its width, height range, offset off the wall
       const flat = (side, t, w, ya, yb, o, col, col2) => {
         const long = !(side & 1), sg = side === 0 ? -1 : side === 2 ? 1 : side === 1 ? 1 : -1, q = (e, y) => long ? P(e, sg * (D / 2 + o), y) : P(sg * (L / 2 + o), e, y);
@@ -256,7 +259,20 @@
       const glass = [0.13, 0.17, 0.19], glass2 = [0.3, 0.37, 0.4], frame = RH() < 0.55 ? [0.9, 0.9, 0.87] : [0.45, 0.4, 0.34];
       const window = (side, t, y, w, h) => { flat(side, t, w + 0.16, y - 0.08, y + h + 0.08, 0.03, frame); const n = low || w < 0.9 ? 1 : 2, pw = w / n; for (let k = 0; k < n; k++) flat(side, t - w / 2 + pw * (k + 0.5), pw - 0.05, y, y + h, 0.05, glass, glass2); if (!low) flat(side, t, w + 0.3, y - 0.17, y - 0.08, 0.09, mulc(wall, 0.8)); };
       const fs = F > 0 ? 2 : 0;
-      if (shed) { flat(fs, (RH() - 0.5) * L * 0.4, Math.min(1.1, L * 0.4), y0, y0 + 1.95, 0.04, [0.26, 0.21, 0.16]); st.sheds++; }
+      // an open shelter of the park: a concrete slab, posts under the eaves with a beam on them, a table and two benches
+      const shelter = () => {
+        const wood = [0.4, 0.29, 0.2], mulw = mulc(wood, 0.8), a = L / 2 - 0.35, d = D / 2 - 0.35, nL = Math.max(1, Math.round(2 * a / 3.2)), nD = Math.max(1, Math.round(2 * d / 3.6)), y1 = yT + 0.02, put = (u, v, y, sx, sy, sz, col, top, nb) => { const q = at(u, v); box(g, q[0], y, q[1], sx, sy, sz, b.ang, col, top, nb); };
+        put(0, 0, lo - 0.3, L - 0.3, y0 - lo + 0.3, D - 0.3, [0.5, 0.48, 0.44], [0.6, 0.57, 0.52], true);
+        for (let k = 0; k <= nL; k++) for (const v of [-d, d]) put(-a + 2 * a * k / nL, v, y0 - 0.02, 0.16, y1 - y0, 0.16, wood, null, true);
+        for (let k = 1; k < nD; k++) for (const u of [-a, a]) put(u, -d + 2 * d * k / nD, y0 - 0.02, 0.16, y1 - y0, 0.16, wood, null, true);
+        for (const v of [-d, d]) put(0, v, yT - 0.18, 2 * a + 0.16, 0.2, 0.12, mulw); for (const u of [-a, a]) put(u, 0, yT - 0.18, 0.12, 0.2, 2 * d + 0.16, mulw);
+        if (low || a < 1.2 || d < 0.9) return;
+        const n = Math.min(2, Math.max(1, Math.floor(2 * a / 3.4))); for (let k = 0; k < n; k++) {
+          const u = -a + 2 * a * (k + 0.5) / n, top = [0.62, 0.6, 0.55], leg = [0.5, 0.48, 0.45]; put(u, 0, y0 + 0.7, 1.7, 0.08, 0.72, top); put(u, 0, y0, 1.1, 0.7, 0.16, leg, null, true);
+          for (const sg of [-1, 1]) { put(u, sg * 0.72, y0 + 0.4, 1.7, 0.07, 0.28, top); put(u, sg * 0.72, y0, 1.1, 0.4, 0.12, leg, null, true); }
+        }
+      };
+      if (rancho) { shelter(); st.ranchos++; } else if (shed) { flat(fs, (RH() - 0.5) * L * 0.4, Math.min(1.1, L * 0.4), y0, y0 + 1.95, 0.04, [0.26, 0.21, 0.16]); st.sheds++; }
       else for (let q = 0; q < 4; q++) {
         const len = q & 1 ? D : L, back = q !== fs && !(q & 1), nW = Math.max(1, Math.round((len - 1.2) / (hall ? 4.6 : 3.1))), step = len / nW;
         const door = q === fs ? Math.floor(RH() * nW) : -1;
@@ -270,7 +286,7 @@
         if (fl > 1 && !hall && area % 1 < 0.5) for (let f = 1; f < fl; f++) flat(q, 0, len + 0.06, y0 + f * FLOOR - 0.16, y0 + f * FLOOR + 0.04, 0.05, mulc(wall, 0.86));
       }
       // ---- the roof: a body 14 cm thick (its shadow comes from its underside); the ribs run down the slope
-      const ov = shed ? 0.3 : 0.75, og = shed ? 0.25 : 0.55, mono = shed || (area < 60 && RH() < 0.35), hip = !mono && !hall && L / D < 2.2 && RH() < 0.38, tan = Math.tan((mono ? 8 + RH() * 5 : hall ? 11 : 13 + RH() * 7) * Math.PI / 180), th = 0.14;
+      const ov = rancho ? 0 : shed ? 0.3 : 0.75, og = rancho ? 0 : shed ? 0.25 : 0.55, mono = !rancho && (shed || (area < 60 && RH() < 0.35)), hip = rancho ? L / D < 1.7 : !mono && !hall && L / D < 2.2 && RH() < 0.38, tan = Math.tan((mono ? 8 + RH() * 5 : rancho ? 19 + RH() * 5 : hall ? 11 : 13 + RH() * 7) * Math.PI / 180), th = 0.14;
       const slope = (pts, dir) => {   // (pts [u, v, y] convex, dir [du, dv] down the slope)
         const up = pts.map(q => P(q[0], q[1], q[2])), n0 = rb.p.length / 3, e1 = [up[1][0] - up[0][0], up[1][1] - up[0][1], up[1][2] - up[0][2]], e2 = [up[2][0] - up[0][0], up[2][1] - up[0][1], up[2][2] - up[0][2]];
         let nx = e1[1] * e2[2] - e1[2] * e2[1], ny = e1[2] * e2[0] - e1[0] * e2[2], nz = e1[0] * e2[1] - e1[1] * e2[0]; const l = Math.hypot(nx, ny, nz) * (ny < 0 ? -1 : 1); nx /= l; ny /= l; nz /= l;
@@ -294,7 +310,7 @@
         box(g, b.x, yR - 0.02, b.z, U * 2, 0.07, 0.36, b.ang, mulc(roof, 0.9));
       }
       // the porch on the side of the road (dwellings with room for it): a slab, posts, a lean-to of the same sheet under the eaves or the upper windows
-      if (!shed && !hall && L > 5.5 && dist > 12 && RH() < 0.72) {
+      if (!shed && !hall && !rancho && L > 5.5 && dist > 12 && RH() < 0.72) {
         const w = Math.min(L - 0.6, 3.4 + RH() * (L * 0.8)), d = 1.9 + RH() * 0.6, u0 = (RH() - 0.5) * (L - w), v0 = F * D / 2, v1 = F * (D / 2 + d), far = [at(u0 - w / 2, v1), at(u0 + w / 2, v1)];
         if (far.every(q => { const n = vrNear(q[0], q[1]); return n.i < 0 || n.dd > 1.6; })) {
           const yW = y0 + (fl > 1 ? 2.62 : 2.42), yO = yW - d * 0.12, gy = Math.min(lo, ...far.map(q => vrGround(q[0], q[1]))), Q = [[u0 - w / 2 - 0.25, v0, yW], [u0 + w / 2 + 0.25, v0, yW], [u0 + w / 2 + 0.25, v1 + F * 0.3, yO], [u0 - w / 2 - 0.25, v1 + F * 0.3, yO]];
@@ -306,7 +322,7 @@
       }
       // the garden of a dwelling: a clump or two of bananas beside it or behind it, now and then a bougainvillea by the wall (assumption: both are
       // common in the gardens of these heights, there is no source for a single house); clear of the other houses, of the road and of the ways
-      if (!shed && !hall && dist < 110) {
+      if (!shed && !hall && !rancho && dist < 110) {
         const own = World.ujarrasRastje.own, free = (q, m) => { const n = vrNear(q[0], q[1]); return (n.i < 0 || n.dd > 2.4) && !(API.vrStubAt && API.vrStubAt(q[0], q[1], 1)) && ctx.blds.every(o => { const dx = q[0] - o.x, dz = q[1] - o.z, co = Math.cos(o.ang), si = Math.sin(o.ang); return Math.abs(dx * co + dz * si) > o.L / 2 + m || Math.abs(dz * co - dx * si) > o.W / 2 + m; }); };
         const sd = RH() < 0.5 ? 1 : -1, m = RH() < 0.72 ? 1 + (RH() < 0.45 ? 1 : 0) : 0;
         for (let k = 0; k < m; k++) {
@@ -345,7 +361,7 @@
     // the haze round the corridor's hole: a narrower band than irFar's (the valley floor a kilometre off is the lookout's view, not haze)
     const dN = new Float32Array(n), dr = (x, z) => { let m = 1e18; for (let q = 0; q < T.N; q += 5) { const dx = x - T.px[q], dz = z - T.pz[q], d = dx * dx + dz * dz; if (d < m) m = d; } return Math.sqrt(m); };
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) FAR.rim[j * nx + i] = API.sstep(640, 470, dN[j * nx + i] = dr(F.x0 + i * F.cell, F.z0 + j * F.cell));
-    // the ruins stand ~520 m off the road, past the near world's last tiles (~500 m) but in irFar's hole (a node of their cell within 470 m):
+    // the ruins stand ~520 m off the road, past the near world's last tiles (they end ~290-340 m off it) but in irFar's hole (a node of their cell within 470 m):
     // the cells within ~260 m of them back in (behind the near world, which covers what of them it reaches) and clear of the rim's haze there
     const RC = FD.ruins ? [0, 1].map((o) => FD.ruins.filter((v, q) => q % 2 === o).reduce((a, b) => a + b, 0) / (FD.ruins.length / 2)) : null, addI = [];
     if (RC) {

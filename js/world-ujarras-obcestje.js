@@ -16,7 +16,9 @@
      w326466776 (Calle El Rincón), its first 245 m, straight on where the road turns off by the railway; w374904051 (route 416, tertiary,
      lanes=2), its first 190 m, off the road 73 m behind the start line (23. 12. 2026).
    Where a way meets the road it stops at the asphalt's edge; its free ends and where it is not drawn further fade into the ground.
-   Not drawn: the track w1182074214 (over 330 m from the road), the park w705644685 (OSM tags nothing of its ground).
+   Not drawn: the track w1182074214 (over 330 m from the road).
+   The park at the lookout, w705644685 (leisure=park, on the left 1.8-2.05 km from the start): inside its outline a lawn without the wild growth of the
+   open slopes (ESA WorldCover: no trees on 62 % of its 5 m squares; that it is mown is an assumption), CO.inPark (26. 12. 2026).
    No new def.sideRoads, stubs or gaps: driving, physics and def.hills are unchanged.
    Data: © OpenStreetMap contributors, ODbL 1.0 (README.md, »Zasluge«), 22. 11. 2026; moved to the track's new origin 2. 12. 2026 and 9. 12. 2026
    =================================================================================================================================== */
@@ -47,7 +49,13 @@
   const WK = [[3.0, 0.45, [0.8, 0.8, 0.81], 1], [3.0, 0.45, [0.58, 0.53, 0.44], 0], [3.3, 0.45, [0.8, 0.8, 0.81], 1]];
   const FLARE = 9;   // ARM, LINK and RINCON leave the road at a slant: the asphalt's outer corner tapers back to the road's edge over so many metres
   const T0 = 86, FADE = 8, TILE = 400;
-  const CO = World.ujarrasObcestje = { chiral: 'a', keepOut, extra, stats: null };
+  const PARK = [-1310.9, -111.6, -1313.9, -95.3, -1175.1, -122.9, -1148.8, -129.3, -1105.7, -113.5, -1076.5, -121.4, -1073.5, -173.6, -1116.6, -193.8, -1137.7, -187.6, -1160.7, -157.8, -1195.9, -134.7];   // w705644685
+  function inPark(x, z) {
+    if (x < -1314 || x > -1073 || z < -194 || z > -95) return false;
+    let q = false; for (let a = 0, b = PARK.length - 2; a < PARK.length; b = a, a += 2) { const z0 = PARK[a + 1], z1 = PARK[b + 1]; if (z0 > z !== z1 > z && x < PARK[a] + (PARK[b] - PARK[a]) * (z - z0) / (z1 - z0)) q = !q; }
+    return q;
+  }
+  const CO = World.ujarrasObcestje = { chiral: 'a', keepOut, extra, inPark, stats: null };
   const ways = () => CO.chiral === 'b' ? WAYS.filter((W) => W !== CHIRAL) : WAYS;
 
   // ---- helpers (no rng: the world's own random sequence stays as it was) ----
@@ -556,7 +564,7 @@
   // ---- undergrowth: ferns, broad leaves, bushes and tall grass in drifts from the barrier outwards; low grass on the verge ----
   const OFFS = [0.55, 1.2, 1.95, 2.8, 3.8, 5, 6.4, 8, 10, 12.4, 15.2, 18.5], WILD = [14, 17, 20.5, 24, 28, 32.5, 37.5, 43, 49, 56];
   function under(ctx, T, mat, stats) {
-    const { vrNear, vrGround, vrLCf } = API, { hash, patch, vergeY } = World.ujarrasObcestje, low = API.LOD.tier === 0, C = new Map(), sp = ctx.CR && ctx.CR.sp, mine = (World.ext.ujarrasDan && World.ext.ujarrasDan.mine) || [];
+    const { vrNear, vrGround, vrLCf } = API, { hash, patch, vergeY, inPark } = World.ujarrasObcestje, low = API.LOD.tier === 0, C = new Map(), sp = ctx.CR && ctx.CR.sp, mine = (World.ext.ujarrasDan && World.ext.ujarrasDan.mine) || [];
     const buf = (x, z, k) => { const key = k + Math.floor(x / 64) + ',' + Math.floor(z / 64); let b = C.get(key); if (!b) C.set(key, b = new Buf()); return b; };
     const people = (x, z) => { if (!sp || !sp.size) return false; const a0 = Math.floor(x / 0.8), b0 = Math.floor(z / 0.8); for (let a = a0 - 1; a <= a0 + 1; a++) for (let b = b0 - 1; b <= b0 + 1; b++) if (sp.has(a + ',' + b)) return true; return false; };
     const free = (x, z, r) => !people(x, z) && !mine.some((m) => (x - m[0]) ** 2 + (z - m[1]) ** 2 < (m[2] + r) ** 2);
@@ -586,7 +594,7 @@
         for (let k = 0; k < n; k++) {
           const a = i * 41 + j * 7 + k, h1 = hash(a, side * 19 + 2), h2 = hash(a, side * 19 + 3), h3 = hash(a, side * 19 + 4);
           const o = bar + OFFS[j] + (h1 - 0.5) * st, al = (h2 - 0.5) * T.ds, x = T.px[i] + T.nx[i] * side * o + tx * al, z = T.pz[i] + T.nz[i] * side * o + tz * al, nr = vrNear(x, z);
-          if (nr.i < 0 || nr.dd < 0.32 || ctx.excluded(x, z) || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.5) continue;
+          if (nr.i < 0 || nr.dd < 0.32 || ctx.excluded(x, z) || (inPark(x, z) && nr.dd > 1.2) || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.5) continue;
           const wood = vrLCf(x, z, 1), g = patch(x * 0.9, z * 0.9), g2 = patch(x * 0.45 + 40, z * 0.45 - 17), p = wood > 0.4 ? 0.62 + 0.5 * g : 0.3 + 0.75 * g;
           if (h3 > p * (low ? 0.5 : 1)) continue;
           const rn = rng(Math.floor(hash(a + 5, side * 19 + 8) * 2147483000) + 1), r = rn(), y = (nr.dd < 1.6 ? vergeY(T, i, side, Math.min(o, bar + 1.9)) : vrGround(x, z)) - 0.06, nearby = nr.dd < 4.5 && !low, tall = clamp(0.45 + nr.dd * 0.16, 0.5, 1.15);
@@ -610,7 +618,7 @@
       // the open slopes farther out: thickets with tall grass round them, single tufts in the pasture between
       for (let j = 0; j < WILD.length; j++) {
         const h3 = hash(i * 19 + j, side * 23 + 7), o = bar + WILD[j] + (hash(i * 19 + j, side * 23 + 5) - 0.5) * 4.6, al = (hash(i * 19 + j, side * 23 + 6) - 0.5) * T.ds * 1.5, x = T.px[i] + T.nx[i] * side * o + tx * al, z = T.pz[i] + T.nz[i] * side * o + tz * al, nr = vrNear(x, z);
-        if (nr.i < 0 || nr.dd < WILD[j] - 5 || vrLCf(x, z, 1) > 0.45 || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.3 || ctx.excluded(x, z)) continue;
+        if (nr.i < 0 || nr.dd < WILD[j] - 5 || vrLCf(x, z, 1) > 0.45 || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.3 || ctx.excluded(x, z) || inPark(x, z)) continue;
         const t = patch(x * 0.42 - 71, z * 0.42 + 23) + 0.2 * vrLCf(x, z, 2), core = t > 0.6; if (h3 > (core ? 0.72 : t > 0.48 ? 0.42 : 0.07) * (low ? 0.45 : 1) || !free(x, z, 1.4)) continue;
         const rn = rng(Math.floor(hash(i * 19 + j, side * 23 + 8) * 2147483000) + 1), r = rn(), y = vrGround(x, z) - 0.08, b = buf(x, z, low ? 'q' : 'm');
         if (r < (core ? 0.66 : 0.1)) { const R0 = (core ? 0.95 : 0.7) + rn() * 1.05; crown(b, rn, x, y + R0 * 0.7, z, R0 * 1.1, R0 * 0.85, 5, 1, R0 * 1.4, rn() < 0.6 ? A.LEAF : A.FINE, vary(rn, [0.94, 1, 0.9], 0.4), 0.46); }
@@ -622,7 +630,7 @@
       const nl = (T.hy[i + 1] - T.hy[i]) / dl, ox = T.nx[i] * side, oz = T.nz[i] * side;
       for (let j = 0; j < (low ? 7 : 25); j++) {
         const far = j > 14, o = bar + (far ? 18.2 + (j - 15) * 2.3 : 0.8 + j * 1.15) + (hash(i * 23 + j, side * 13 + 5) - 0.5) * (far ? 2 : 0.9), al = (hash(i * 23 + j, side * 13 + 6) - 0.5) * T.ds, x = T.px[i] + ox * o + tx * al, z = T.pz[i] + oz * o + tz * al, nr = vrNear(x, z);
-        if (nr.i < 0 || nr.dd < 0.5 || ctx.excluded(x, z) || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.5) continue;
+        if (nr.i < 0 || nr.dd < 0.5 || ctx.excluded(x, z) || inPark(x, z) || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.5) continue;
         const y0 = nr.dd < 1.6 ? vergeY(T, i, side, Math.min(o, bar + 1.9)) : vrGround(x, z), so = clamp((vrGround(x + ox * 0.7, z + oz * 0.7) - vrGround(x - ox * 0.7, z - oz * 0.7)) / 1.4, -3, 3), wood = vrLCf(x, z, 1), g = patch(x * 1.3 + 17, z * 1.3 - 60), p = (wood > 0.4 ? 0.5 : -0.15) + 0.55 * g + 0.5 * Math.min(1, Math.abs(so) * 0.9);
         if (hash(i * 23 + j, side * 13 + 7) > p * (far ? 0.75 : 1) || !free(x, z, 0.8)) continue;
         const rn = rng(Math.floor(hash(i * 29 + j, side * 13 + 8) * 2147483000) + 1), nx0 = -so * ox - nl * dx, nz0 = -so * oz - nl * dz, ln = Math.hypot(nx0, 1, nz0), nx = nx0 / ln, ny = 1 / ln, nz = nz0 / ln, b = buf(x, z, 'g'), steep = Math.abs(so) > 0.7, kd = g < 0.4 ? 0 : g < 0.62 ? 1 : 2;
@@ -716,7 +724,7 @@
           'vec3 ujA = texture2D( map, ujP * 0.172 ).rgb, ujB = texture2D( map, vec2( 0.8 * ujP.x - 0.6 * ujP.y, 0.6 * ujP.x + 0.8 * ujP.y ) * 0.061 + 0.37 ).rgb;',
           'float ujG = texture2D( map, ujP * 0.0137 + 0.21 ).g;',   // (17 times as large: soft lighter and darker drifts)
           'vec3 ujC = vColor * 2.0 * ujA * ( 0.7 + 0.6 * ujB ) * ( 0.62 + 0.76 * ujG ) * ( 1.0 + 0.4 * ujS );',
-          'float ujD = texture2D( map, ujP * 0.0625 + 0.13 ).a, ujK = smoothstep( 0.68, 0.8, ujD + 0.24 * ( 0.5 - ujA.g ) + 0.2 * ujS );'].join('\n'),   // (bare earth: small blotches with grass over their edges, more of them on the banks)
+          'float ujD = texture2D( map, ujP * 0.0625 + 0.13 ).a, ujK = smoothstep( 0.68, 0.8, ujD + 0.24 * ( 0.5 - ujA.g ) + 0.2 * ujS ) * ( 1.0 - 0.85 * vUjL.w * step( vUjL.y, 0.004 ) );'].join('\n'),   // (bare earth: small blotches with grass over their edges, more of them on the banks)
         // (under the crowns: fallen leaves, with seedlings and moss through them)
         'float ujH = texture2D( map, ujP * 0.041 + 0.57 ).a, ujF = vUjL.x * ( 1.0 - vUjL.y ) * smoothstep( 0.3, 0.52, ujH + 0.3 * ( 0.5 - ujA.g ) );',
         'ujC = mix( ujC, texture2D( ujLeaf, ujP * 0.3 ).rgb * ( 0.78 + 0.5 * ujG ), ujF * 0.92 );',
@@ -739,15 +747,15 @@
     c[o] = r * k; c[o + 1] = g2 * k; c[o + 2] = h2 * k;
   }
   function ground(ctx, T, stats) {
-    const mat = groundMat(); if (!mat) return; const { root, out } = ctx, grit = typeof API.vrGritTex === 'function' ? API.vrGritTex() : null, { vrNear } = API, { hash, patch } = World.ujarrasObcestje; let vm = null, sm = null;
+    const mat = groundMat(); if (!mat) return; const { root, out } = ctx, grit = typeof API.vrGritTex === 'function' ? API.vrGritTex() : null, { vrNear } = API, { hash, patch, inPark } = World.ujarrasObcestje; let vm = null, sm = null;
     for (const m of root.children) { const q = m.material; if (!m.isMesh || !q || q.transparent || q.polygonOffset) continue; if (!vm && q.isMeshLambertMaterial && grit && q.map === grit && q.vertexColors) vm = q; if (!sm && q.isMeshPhongMaterial && q.bumpMap && q.vertexColors) sm = q; }
-    const seen = new Set(), c3 = [0, 0, 0], floor = (x, z) => { const nr = vrNear(x, z); return clamp((API.vrLCf(x, z, 1) - 0.35) * 2.2, 0, 1) * (nr.i < 0 ? 1 : clamp((nr.dd - 0.6) / 2.4, 0, 1)); };   // (leaves lie under the trees, not on the verge)
+    const seen = new Set(), c3 = [0, 0, 0], floor = (x, z) => { const nr = vrNear(x, z); return clamp((API.vrLCf(x, z, 1) - 0.35) * 2.2, 0, 1) * (nr.i < 0 ? 1 : clamp((nr.dd - 0.6) / 2.4, 0, 1)) * (inPark(x, z) ? 0.35 : 1); };   // (leaves lie under the trees, not on the verge; fewer in the park)
     // the unpaved side roads lie in the verge's own mesh (one at the start: OSM residential, surface unpaved): how much of the road is under a point,
     // how many metres from its middle, and whether it has narrowed to two wheel tracks
     const DIRT = (T.stubs || []).filter((S) => S.grav && T._stubProj && T.stubHw), sp = { t: 0, u: 0 }, way = [0, 0, 0];
     const dirt = (x, z) => { way[0] = way[1] = way[2] = 0; for (const S of DIRT) { sp.S = null; if (!T._stubProj(S, x, z, sp) || sp.t < -1 || sp.t > S.Lend) continue; const a = clamp(1 - (Math.abs(sp.u) - T.stubHw(S, sp.t, sp.u)) / S.lim, 0, 1) * clamp((S.Lend - 2 - sp.t) / 14, 0, 1); if (a > way[0]) { way[0] = a; way[1] = sp.u; way[2] = clamp((sp.t - 9) / 9, 0, 1); } } return way; };
     const paint = (m, f) => { const g = m.geometry, p = g.attributes.position, c = g.attributes.color; if (!c || seen.has(g)) return; seen.add(g); const w = new Uint8Array(p.count * 4);
-      for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), d = dirt(x, z); w[i * 4] = Math.round(255 * floor(x, z)); w[i * 4 + 1] = Math.round(255 * d[0]); w[i * 4 + 2] = Math.round(255 * clamp(d[1] / 8 + 0.5, 0, 1)); w[i * 4 + 3] = Math.round(255 * d[2]); }
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), d = dirt(x, z); w[i * 4] = Math.round(255 * floor(x, z)); w[i * 4 + 1] = Math.round(255 * d[0]); w[i * 4 + 2] = Math.round(255 * clamp(d[1] / 8 + 0.5, 0, 1)); w[i * 4 + 3] = d[0] > 0 ? Math.round(255 * d[2]) : inPark(x, z) ? 255 : 0; }   // (w: the wheel tracks; off the unpaved road the park's lawn)
       g.setAttribute('ujWood', new THREE.BufferAttribute(w, 4, true)); for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); c3[0] = c.getX(i); c3[1] = c.getY(i); c3[2] = c.getZ(i); f(x, z, c3); c.setXYZ(i, c3[0], c3[1], c3[2]); } c.needsUpdate = true; };
     // The verge's profile dips to a ditch behind the barrier line that the terrain covers; all that shows of it is a strip a hand wide on its outer
     // flank, turned from the sun: a dark line ruled through the lawns. The flanks take the terrain's own light there.
