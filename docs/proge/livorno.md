@@ -58,7 +58,7 @@ Samo `js/world-livorno.js` in `js/world-livorno-okolica.js`; potek, širine, pre
 - **Rt pri 13,4–14,5 km:** nizke blazine makije na odprtih tleh namesto golega rumenega pobočja (ESA WorldCover 2021: trava in golo, malo dreves). Velikost blazin je ocena.
 - **Peščenjak:** plasti samo na strmih ploskvah, neenakomerne in razpokane, brez vzorca zidakov.
 - **Oglišča:** senčilniki berejo lego po `gl_Position`, zato `js/perf-mesta.js` mreže spet reže na vidni del. Perf: povprečno 149 klicev (največ 193) in 417 tisoč oglišč (589 tisoč); pred tem krogom 151 (195) in 434 tisoč (605 tisoč).
-- **Kar ostane:** oglate krošnje, ravne strehe blokov brez podrobnosti, poti z ravnim robom (11,7 km), parkirišča brez črt, raven rob makije ob bankini (13,5–13,9 km).
+- **Kar ostane:** oglate krošnje, ravne strehe blokov brez podrobnosti (dodane 26. 12., glej videz5), poti z ravnim robom (11,7 km), parkirišča brez črt, raven rob makije ob bankini (13,5–13,9 km).
 
 ### Tretji krog
 
@@ -66,4 +66,16 @@ Samo `js/world-livorno.js` in `js/world-livorno-okolica.js`; potek, širine, pre
 - **Krošnje in grmi** imajo nazobčan rob iz listja namesto ravnih ploskev (odprti deli ob robu, brez novih oglišč). Lastnost drevesnih krošenj, brez posebnega vira.
 - **Poti in potoki** (potek OSM) imajo neraven rob in lisasto, zbito zemljo; tlakovane, asfaltne poti in stopnice ostanejo ravne.
 - **Stolp, grad in ruševine** (obrisi OSM) imajo vrste kamnitih blokov s fugami. Velikost blokov je ocena.
-- Ostaja: ravne strehe brez podrobnosti, parkirišča brez črt (OSM jih nima), skupni šopi trave in lise ob cesti ter mnogokotne sence dreves (skupna koda). S fotografijami ni bilo mogoče primerjati (omrežje sejam ne pusti do Wikimedia Commons).
+- Ostaja: ravne strehe brez podrobnosti (dodane 26. 12., glej videz5), parkirišča brez črt (OSM jih nima), skupni šopi trave in lise ob cesti ter mnogokotne sence dreves (skupna koda). S fotografijami ni bilo mogoče primerjati (omrežje sejam ne pusti do Wikimedia Commons).
+
+## Videz5: strehe, terase, drevoredi, kolesarska steza (26. 12. 2026)
+
+Samo videz v `js/world-livorno-okolica.js` in `js/world-livorno.js` ter nov test v `tests/livorno.test.js`; ta krog ne spreminja podatkov proge, ograj, trkov ali fizike.
+
+- **Opečne strehe nad obrisi iz OSM** se stikajo v slemenih (prej je bila na sredini velika ravna plošča). Previs 0,35 m, naklon 0,36 (pri širokih hišah nižji, da sleme ni višje od 2,8 m nad kapjo). Po OSM okolici: `roof:shape` 127 dvokapnih, 67 štirikapnih, 24 ravnih, `roof:material=roof_tiles` pri 564 stavbah. **Približek:** strehe nad obrisi imajo poševnine na vseh straneh, tudi kjer OSM pravi dvokapnica; naklon in previs sta **ocena**. Test: pobočja in ravni kosi pokrijejo vseh 169 obrisov (odstopanje pod 3 %, noben raven kos ne presega osmine strehe).
+- **Ravne strehe** imajo 0,55 m visok zidec z venčno ploščo in tla v štirih tonih; do 80 m od ceste še izstop stopnišča z anteno (na večjih) in dimnike. Dimniki so do 80 m od ceste tudi na opečnih strehah. OSM teh podrobnosti nima: število, velikost, lega in barve so **ocena**.
+- **Drevoredi** iz OSM (`natural=tree_row` do 70 m od ceste, 35 vrst dreves): 29 brez vrste (široka krošnja), 2 cipresi (*Cupressus sempervirens*), 3 nizke palme (*Chamaerops humilis*), 1 vrsta oljk. Lega in vrsta po OSM; razmik (2,5–7 m) in višina sta **ocena**, OSM ju nima. Kjer bi drevo stalo na cesti, v stavbi ali v morju, ga ni.
+- **Kolesarska steza** (17,757–18,947 m levo): živo rdeča je zamenjana z zbledelo, bela črta je manj bela. OSM ima samo `segregated=yes`, brez barve in podlage: **barva nima vira**, je ocena.
+- **Obremenitev** (perf test, telefon): povprečno 149 klicev (največ 193), 422 tisoč oglišč (največ 588 tisoč); pred krogom 417 tisoč (589 tisoč).
+- **Vir:** © OpenStreetMap, ODbL 1.0 (okolica in `natural=tree_row` iz API 0.6, 26. 12. 2026); glej »Zasluge« v `README.md`. S fotografijami ni bilo primerjave.
+- **Kar ostane:** bež ploskev pri 12,540–12,600 m levo je kamniti podstavek stavbe po očrtanem pravokotniku namesto po obrisu OSM (`js/world-livorno.js`, ni iz tega kroga); parkirišča brez črt (OSM jih nima).
