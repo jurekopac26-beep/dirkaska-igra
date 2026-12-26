@@ -1020,6 +1020,23 @@
             for (const [k0, k1, q0] of now) { const q = clamp(q0, 0, Math.max(0, lm(R, k0, k1) - 0.05)); for (let k = k0; k < k1; k++) if (R <= Math.min(L[k].R1, L[k + 1].R1)) L[k].q[R - ra] = q; }
             was = now; }
           SK.len += L[b].u - L[a].u; a = b; }
+        // the granite under the beds has no courses: one rough skin that leaves the slope and goes back into it, great joints aslant, hollows between them
+        { const HS = hi ? 1.05 : 1.9, vn = (a, b, s) => { const i = Math.floor(a), j = Math.floor(b), f = a - i, g = b - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g); return 2 * ((hs(i, j, s) * (1 - u) + hs(i + 1, j, s) * u) * (1 - v) + (hs(i, j + 1, s) * (1 - u) + hs(i + 1, j + 1, s) * u) * v) - 1; };
+          const gp = (k, j) => { const c = L[k], g = c.g, old = g.get(j); if (old) return old;
+            const f = c.hy + c.h[0], joins = c.hy + c.top > c.line + 0.6, t = joins ? c.line + 0.4 : c.hy + c.top, y = Math.max(f - 0.4, Math.min(j * HS + (hs(k, j, 40) - 0.5) * 0.5 * HS, joins ? t : 1e9)), u = c.u + (hs(k, j, 39) - 0.5) * 0.6 * DU;
+            const ce = Math.floor((u + 0.4 * y) / 4.4 + 0.7 * vn(u / 11, y / 9, 43)), ro = Math.floor((y + 0.3 * u) / 4.8 + hs(ce, 0, 44)), bl = hs(ce, ro, 45) - 0.5, fine = vn(u / 2.6, y / 2.2, 42);
+            let T = 1.1 + 1.6 * vn(u / 9, y / 7, 41) + 0.6 * fine + 1.2 * bl; if (!joins) T = Math.min(T, (t - y) * 0.8 - 0.4);
+            const l = lim(c, y); let q = Math.max(0.12 + (y - f) * (0.12 + 0.2 * hs(ce, 1, 46)) + 0.5 * (0.5 + bl) + 0.3 * (0.5 + 0.5 * fine), l - T); if (joins && y > c.line - 0.4) { const x = Q(Math.min(k, n - 2), Math.max(c.R0, c.Rl)); q = (x === x ? x : l) + 0.3; }
+            const o = c.o + q, d = u - c.u, r = { p: [c.x + c.nx * o + c.tx * d, y, c.z + c.nz * o + c.tz * d], y, q, u, T: l - q, m: clamp(0.94 + 0.13 * fine + 0.2 * bl, 0.66, 1.08) * (y < f + 0.5 ? 0.76 : 1), id: ce * 31 + ro }; g.set(j, r); return r; };
+          const gn = (k, j) => { const c = L[k], r = gp(k, j); if (r.n) return r.n; const a = gp(k > 0 && L[k - 1].g ? k - 1 : k, j).p, b = gp(L[k + 1] && L[k + 1].g ? k + 1 : k, j).p, d = gp(k, j - 1).p, e = gp(k, j + 1).p, X = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], V = [e[0] - d[0], e[1] - d[1], e[2] - d[2]];
+            let N = [X[1] * V[2] - X[2] * V[1], X[2] * V[0] - X[0] * V[2], X[0] * V[1] - X[1] * V[0]]; const s = N[0] * c.nx + N[2] * c.nz > 0 ? -1 : 1, l = Math.hypot(...N) || 1; return r.n = N.map(v => v * s / l); };
+          for (let k = 0; k < n; k++) { const c = L[k]; if ((wall(k) || wall(k - 1)) && c.hy + c.h[0] < c.line - 1) { c.g = new Map(); let R = c.R0; while (bed(R) <= c.line - 1) R++; c.Rl = R; c.j0 = Math.floor((c.hy + c.h[0]) / HS) - 1; c.j1 = Math.ceil(Math.min(c.hy + c.top, c.line + 0.4) / HS) + 1; } }
+          for (let k = 0; k < n - 1; k++) { const ca = L[k], cb = L[k + 1]; if (!wall(k) || !ca.g || !cb.g) continue; const M = chunk(ca, si);
+            for (let j = Math.min(ca.j0, cb.j0); j < Math.max(ca.j1, cb.j1); j++) { const A = gp(k, j), B = gp(k + 1, j), C = gp(k + 1, j + 1), D = gp(k, j + 1); if (Math.max(A.T, B.T, C.T, D.T) < 0 || (C.y - B.y < 0.02 && D.y - A.y < 0.02)) continue;
+              const E = [A, B, C, D], X = [B.p[0] - D.p[0], B.p[1] - D.p[1], B.p[2] - D.p[2]], V = [C.p[0] - A.p[0], C.p[1] - A.p[1], C.p[2] - A.p[2]]; let N = [X[1] * V[2] - X[2] * V[1], X[2] * V[0] - X[0] * V[2], X[0] * V[1] - X[1] * V[0]]; const s = N[0] * ca.nx + N[2] * ca.nz > 0 ? -1 : 1, l = Math.hypot(...N) || 1; N = N.map(v => v * s / l);
+              const k0 = chCol((A.p[0] + C.p[0]) / 2, (A.p[2] + C.p[2]) / 2, (A.y + C.y) / 2, 0.42, 999), st = hs(A.id, 2, 21), F = 0.93 + 0.14 * hs(A.id, 3, 23), w = st > 0.72 ? 0.5 : 0, col = [0.53, 0.5, 0.455].map((v, i) => (k0[i] + (v - k0[i]) * w) * F);
+              quad(M, E.map(r => r.p), [[k, j], [k + 1, j], [k + 1, j + 1], [k, j + 1]].map(([a, b]) => gn(a, b).map((v, i) => 0.45 * v + 0.55 * N[i])), col, E.map(r => r.m), E.map(r => [r.u, r.y]), 3); } }
+          for (const c of L) if (c.g && c.q) for (let e = 0; e < c.q.length; e++) if (bed(c.r0 + e) <= c.line - 1) c.q[e] = NaN; }
         // the faces
         for (let a = 0; a < n - 1; a++) { const ca = L[a]; if (!ca.q) continue;
           for (let R = ca.r0; R < ca.r0 + ca.q.length; R++) { const q = Q(a, R); if (q !== q || (a && Q(a - 1, R) === q && L[a - 1].b && L[a - 1].b[R] > a)) continue;
@@ -1045,7 +1062,7 @@
         g.setIndex(new THREE.BufferAttribute(nv > 65535 ? new Uint32Array(M.i) : new Uint16Array(M.i), 1)); g.computeBoundingSphere(); SK.idx += M.i.length;
         const m = new THREE.Mesh(g, tMat); m.name = 'chSkin'; m.renderOrder = -1; m.receiveShadow = true; m.castShadow = hi; m.matrixAutoUpdate = false; root.add(m); }
     }
-    SK.y = (nn) => { if (nn.i < 0) return null; const si = nn.lat > 0 ? 1 : 0, L = SK.C[si], k = SK.of[si][nn.i], c = L[k]; if (!c || !c.q) return null; const q = Math.abs(nn.lat) - c.o; if (q < -0.15) return null;   // (behind the topmost ledge the ground is seen again)
+    SK.y = (nn) => { if (nn.i < 0) return null; const si = nn.lat > 0 ? 1 : 0, L = SK.C[si], k = SK.of[si][nn.i], c = L[k]; if (!c || !c.q) return null; const q = Math.abs(nn.lat) - c.o; if (q < -0.15) return null; if (c.g) { let h = null; for (const r of c.g.values()) if (r.q <= q + 0.1 && r.T > 0.05 && (h === null || r.y > h)) h = r.y; if (h !== null) return h; }   // (behind the topmost ledge the ground is seen again)
       for (let e = c.q.length - 1; e >= 0; e--) { const x = c.q[e]; if (x === x && q >= x - 0.1) { const y = SK.Y(c, c.r0 + e + 1); return c.q[e + 1] === c.q[e + 1] || q < SK.lim(c, y) + 0.6 ? y : null; } } return null; };
 
     /* ---- the fynbos (instanced per 96 m chunk): restios and low shrubs everywhere on the slopes, proteas in clumps, granite boulders low down, stone
@@ -1130,6 +1147,8 @@
     {   // on the ledges of the rock walls tufts of restio, heaths and low shrubs; at their foot what fell from them
       const RL = rng(3083);
       for (const L of SK.C) for (const c of L) { if (!c.q) continue;
+        if (c.g) { const E = [...c.g.values()].filter(r => r.T > 0.05).sort((p, q) => p.y - q.y); for (let e = 0; e + 1 < E.length; e++) { const p = E[e], q = E[e + 1], r1 = RL(), r2 = RL(), r3 = RL(); if (q.y - p.y > 1.5 * (q.q - p.q) || r1 > 0.4 * dens) continue;   // (the granite: where its skin lies back)
+          const x = p.p[0] + (q.p[0] - p.p[0]) * r2, z = p.p[2] + (q.p[2] - p.p[2]) * r2, y = p.y + (q.y - p.y) * r2, sc = 0.42 + r3 * 0.5; if (excluded(x, z)) continue; pk[r3 < 0.35 ? 0 : r3 < 0.75 ? 1 : 6].add(x, y - 0.12, z, r1 * 97, sc, sc * (0.8 + r2 * 0.35), [0.9 + r2 * 0.2, 0.92 + r1 * 0.3, 0.88 + r3 * 0.18]); } }
         for (let e = 0; e < c.q.length; e++) { const q = c.q[e]; if (q !== q) continue; const y = SK.Y(c, c.r0 + e + 1), up = c.q[e + 1], d = (up === up ? up : SK.lim(c, y)) - q, r1 = RL(), r2 = RL(), r3 = RL(), r4 = RL(); if (d < 0.35 || r1 > (d > 1 ? 0.5 : 0.2) * Math.min(1.2, dens)) continue;
           const o = c.o + q + 0.2 + (d - 0.3) * r2, x = c.x + c.nx * o, z = c.z + c.nz * o, sc = 0.42 + r4 * 0.5; if (excluded(x, z) || chGround(x, z) > y + 0.6) continue;
           pk[r3 < 0.42 ? 0 : r3 < 0.7 ? 1 : r3 < 0.92 ? 6 : 7].add(x, y - 0.05, z, r1 * 97, sc, sc * (0.8 + r2 * 0.35), [0.9 + r2 * 0.2, 0.92 + r1 * 0.14, 0.88 + r4 * 0.18]); }
