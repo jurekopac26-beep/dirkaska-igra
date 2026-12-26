@@ -44,7 +44,8 @@ const Vzmetenje = (function () {
     return (tb[j0 + i0] * (1 - fu) + tb[j0 + i1] * fu) * (1 - fv) + (tb[j1 + i0] * (1 - fu) + tb[j1 + i1] * fu) * fv;
   }
 
-  // ---- what lies at a place of the track: out.p its kind (-1: asphalt, a kerb, paving, setts: flat), out.k how much of the relief (0 at the asphalt's edge, all of it 1.2 m on)
+  // ---- what lies at a place of the track: out.p its kind (-1: asphalt, a kerb, paving, setts: flat), out.k how much of the relief (0 at the asphalt's edge, all of it 1.2 m on),
+  // out.e how far past the road's edge and its kerb (m)
   const DUNES = new Set(['sakhir', 'lusail', 'giza']);   // (def.offSurface 'gravel' that is a sandy desert: the wind's ripples)
   function half(T, q) {
     const wa = T.wa, b = T.open ? Math.min(T.N - 1, q.a + 1) : (q.a + 1) % T.N; let w = wa ? lerp(wa[q.a], wa[b], q.t) : T.w;
@@ -52,9 +53,9 @@ const Vzmetenje = (function () {
     return w;
   }
   function place(T, q, out) {
-    const code = T.surface(q, 'look'), si = q.d > 0 ? 1 : 0; out.code = code; out.p = -1; out.k = 0;
+    const code = T.surface(q, 'look'), si = q.d > 0 ? 1 : 0; out.code = code; out.p = -1; out.k = 0; out.e = 0;
     if (code !== 2 && code !== 3 && code !== 5 && code !== 6 && code !== 9) return out;
-    const w = half(T, q), kb = (T.curbS ? T.curbS[si] : T.curb0 || T.curb || [])[q.a] ? T.curbW || 0 : 0, e = Math.abs(q.d) - w;
+    const w = half(T, q), kb = (T.curbS ? T.curbS[si] : T.curb0 || T.curb || [])[q.a] ? T.curbW || 0 : 0, e = Math.abs(q.d) - w; out.e = e - kb;
     const mown = T.gmown && T.gmown[si][q.a], makadam = T.def.roadSurface === 'makadam';
     if (code === 5 || code === 6) out.p = 2;
     else if (code === 3) {
@@ -173,21 +174,25 @@ const Vzmetenje = (function () {
         }
         if ((t & 511) === 511 && now() - t0 > 8) { yield; t0 = now(); }
       }
-      if (put) g.geos.push({ pa, ps, ia, hard });
+      if (put) { const K = o.geometry.attributes.color, col = K && !K.isInterleavedBufferAttribute ? K : null; g.geos.push({ pa, ps, ia, hard, ca: col && col.array, cs: col ? col.itemSize : 0 }); }
       if (now() - t0 > 8) { yield; t0 = now(); }
     }
     g.next = g.next.slice(0, g.n); g.tri = g.tri.slice(0, g.n); g.geo = g.geo.slice(0, g.n); st.tris = g.n; st.ms = now() - t1; G = g;
+    if (typeof SlediTal !== 'undefined') SlediTal.ready();   // (the tracks' mesh, js/sledi-tal.js: empty, its program ready behind the loading screen)
   }
   // the drawn ground's own height at a place, relative to y (the plane driven on there): the highest surface within -0.7 .. +0.2 m of it, null where none is drawn
-  let topHard = false;   // (top: the surface it found is asphalt)
+  let topHard = false, topDry = false, topGx = 0, topGz = 0;   // (top: the surface it found is asphalt; it is painted earth or dry grass, not green; its slope)
   function top(T, x, z, y) {
-    topHard = false; if (!G || G.T !== T) return null; let i = G.head.get(ck(Math.floor(x / CG), Math.floor(z / CG))), best = null; if (i === undefined) return null;
+    topHard = topDry = false; topGx = topGz = 0; if (!G || G.T !== T) return null; let i = G.head.get(ck(Math.floor(x / CG), Math.floor(z / CG))), best = null; if (i === undefined) return null;
     for (; i >= 0; i = G.next[i]) {
       const o = G.geos[G.geo[i]], t = G.tri[i] * 3, p = o.pa, s = o.ps, a = (o.ia ? o.ia[t] : t) * s, b = (o.ia ? o.ia[t + 1] : t + 1) * s, c = (o.ia ? o.ia[t + 2] : t + 2) * s;
       const ax = p[a] - x, az = p[a + 2] - z, bx = p[b] - x, bz = p[b + 2] - z, cx = p[c] - x, cz = p[c + 2] - z;
       const wa = bx * cz - cx * bz, wb = cx * az - ax * cz, wc = ax * bz - bx * az, sum = wa + wb + wc; if (sum === 0) continue;
       const e = -1e-4 * Math.abs(sum); if (sum > 0 ? wa < e || wb < e || wc < e : wa > -e || wb > -e || wc > -e) continue;
-      const r = (p[a + 1] * wa + p[b + 1] * wb + p[c + 1] * wc) / sum - y; if (r > -0.7 && r < 0.2 && (best === null || r > best)) { best = r; topHard = o.hard; }
+      const r = (p[a + 1] * wa + p[b + 1] * wb + p[c + 1] * wc) / sum - y; if (r > -0.7 && r < 0.2 && (best === null || r > best)) {
+        best = r; topHard = o.hard; if (o.ca) { const q = o.ca, i0 = a / s * o.cs, i1 = b / s * o.cs, i2 = c / s * o.cs; topDry = q[i0 + 1] + q[i1 + 1] + q[i2 + 1] < 1.04 * (q[i0] + q[i1] + q[i2]); }
+        topGx = ((bz - cz) * p[a + 1] + (cz - az) * p[b + 1] + (az - bz) * p[c + 1]) / sum; topGz = ((cx - bx) * p[a + 1] + (ax - cx) * p[b + 1] + (bx - ax) * p[c + 1]) / sum;
+      }
     }
     return best;
   }
@@ -229,16 +234,20 @@ const Vzmetenje = (function () {
   }
 
   // ---- a car's wheels and body in this frame (render.js updateCars, after its own pose: the body's lean and dive stay as they are, this comes on top)
-  const _w = [{}, {}, {}, {}], _g1 = [0, 0, 0, 0], _pl = {};
+  const _w = [{}, {}, {}, {}], _g1 = [0, 0, 0, 0], _pl = {}, U = [0, 1, 2, 3].map(() => ({ c: null, x: 0, z: 0, p: -1, e: 0, y: 0, gx: 0, gz: 0, hard: false, dry: false }));
   function under(T, c, k, x, z) {   // the ground a wheel stands on at a place, from the plane driven on
-    const q = T.query(x, z, c.wq && c.wq[k] && c.wq[k].a >= 0 ? c.wq[k].a : c.q ? c.q.a : -1, _w[k]), pl = place(T, q, _pl), code = pl.code;
+    const q = T.query(x, z, c.wq && c.wq[k] && c.wq[k].a >= 0 ? c.wq[k].a : c.q ? c.q.a : -1, _w[k]), pl = place(T, q, _pl), code = pl.code, u = U[k];
+    u.c = c; u.x = x; u.z = z; u.p = -1;
     if (code === 0 || code === 7 || code === 8) return 0;
-    const t = top(T, x, z, plane(T, q));
+    const y = plane(T, q), t = top(T, x, z, y);
+    u.p = pl.p; u.e = pl.e; u.y = y + (t === null ? -0.05 * pl.k : t); u.gx = topGx; u.gz = topGz; u.hard = t !== null && topHard; u.dry = t !== null && topDry;
     if (code === 4) return clamp(t === null ? 0 : t, 0, 0.05);
     if (code === 1) return clamp(t === null ? 0.05 : t, 0, 0.1) + 0.006 * Math.sin((q.s || 0) * TAU / 0.9);   // (a kerb: its own height and its teeth, by the place)
     const base = clamp(t === null ? (pl.p === 1 ? 0.03 : -0.05) * pl.k : t, -0.25, 0.12);
     return pl.p < 0 || (t !== null && topHard) ? base : base + pl.k * (height(pl.p, x, z) - SINK[kindOf(pl.p)]);
   }
+  // the ground drawn under a wheel, for the tracks it leaves there (js/sledi-tal.js): what lies there (p), how far past the road's edge (e), its height (y) and slope (gx, gz)
+  function spot(T, c, k, x, z) { const u = U[k]; if (u.c !== c || u.x !== x || u.z !== z) under(T, c, k, x, z); return u; }
   function state(v, c) { const P = params(c.m, c.deli), E = v.kit && v.kit.E, gap = E && E.W && E.W.gap; if (gap > 0) P.up = Math.min(P.up, Math.max(0.015, gap)); return { P, g: [0, 0, 0, 0], b: [0, 0, 0, 0], s: [0, 0, 0, 0], x: 1e9, z: 0, y: 0, vy: 0, air: false, on: false, mean: 0 }; }
   const base = (w) => w.userData.vy0 === undefined ? w.userData.vy0 = w.position.y : w.userData.vy0;
   function still(v) { const S = v.vz; if (!S || !S.on) { if (S) S.x = 1e9; return; } S.on = false; S.x = 1e9; S.mean = 0; for (const L of [v.wf, v.wr, v.wm]) for (const w of L) w.position.y = base(w); if (v.vzw) v.vzw.u.set(0, 0); }
@@ -275,7 +284,7 @@ const Vzmetenje = (function () {
   // how much lower or higher than the plane driven on the ground under a car lies (its soft shadow goes with it)
   const mean = (v) => v.vz && v.vz.on ? v.vz.mean : 0;
 
-  const api = { N, TILE, KINDS, SINK, table, height, place, half, bake, light, wrap, ground, top, params, step, fit, car, still, mean, under, plane, uni, get G() { return G; }, get hard() { return topHard; }, get winter() { return winter; }, set winter(v) { winter = !!v; }, get data() { return data; } };
+  const api = { N, TILE, KINDS, SINK, table, height, place, half, bake, light, wrap, ground, top, params, step, fit, car, still, mean, under, spot, plane, uni, get G() { return G; }, get sun() { return sunK; }, get hard() { return topHard; }, get winter() { return winter; }, set winter(v) { winter = !!v; }, get data() { return data; } };
   if (typeof Render !== 'undefined' && Render.ext) Render.ext.vzmetenje = api;
   return api;
 })();

@@ -3203,7 +3203,7 @@ const Render = (function () {
       p[o] = x0 - nx; p[o + 1] = ya; p[o + 2] = z0 - nz; p[o + 3] = x0 + nx; p[o + 4] = ya; p[o + 5] = z0 + nz;
       p[o + 6] = x1 - nx; p[o + 7] = yc; p[o + 8] = z1 - nz; p[o + 9] = x1 + nx; p[o + 10] = yc; p[o + 11] = z1 + nz;
       const c = this.col, q = i * 16;
-      for (let k = 0; k < 4; k++) { c[q + k * 4] = r; c[q + k * 4 + 1] = g; c[q + k * 4 + 2] = b; c[q + k * 4 + 3] = k < 2 ? a0 : a1; }
+      for (let k = 0; k < 4; k++) { c[q + k * 4] = r; c[q + k * 4 + 1] = g; c[q + k * 4 + 2] = b; c[q + k * 4 + 3] = this.hid ? 0 : k < 2 ? a0 : a1; }
       if (this.fade) { this.born[i] = this.now; this.al[i * 2] = a0; this.al[i * 2 + 1] = a1; }
       this.dirty = true;
       const L = this.log; if (L && !this.noLog && L.length < MK_LOG * 13) L.push(x0, z0, x1, z1, wd, r, g, b, a0, a1, y0 || 0, y1 == null ? (y0 || 0) : y1, this.off ? 1 : 0);   // (a time trial's run: every mark it lays and whether it is off the road, marksRec)
@@ -8298,7 +8298,7 @@ const Render = (function () {
       if (v.marker) { v.marker.visible = !!markerOn; v.marker.position.y = 4 + Math.sin(time * 5) * 0.3; v.marker.rotation.y = time * 2; }
       // --- effects ---
       if (v.xOn) { const w = c.fxWall || 0, k = c.fxCar || 0; if (!(c.dents && c.dents.length)) { v.xsW = v.xsC = 0; v.xsK = null; } else { if (w > (v.xsW || 0)) v.xsW = w; if (k > (v.xsC || 0)) { v.xsC = k; v.xsK = xSrcCar(c); } } }   // (P4: what this frame's knock was against, before emitFx clears it: xSrcCol; kept while its dents wait, xWait: the stronger contact holds, with its car's paint (xsK: taken now, the core's fxKOf(c): the strongest knock's car, also of two in one frame); a touch without a dent leaves nothing for the next knock; c.fxQ mutes the sparks only)
-      if (!opt || !opt.noFx) { if (fb) fallFx(v, c, fb); else { emitFx(v, c, dt, x, z, h); mudTrail(v, c, dt, x, z, h); } }
+      if (!opt || !opt.noFx) { if (fb) fallFx(v, c, fb); else { emitFx(v, c, dt, x, z, h); mudTrail(v, c, dt, x, z, h); if (EXT.sledi) EXT.sledi.car(v, c, curRace, x, z, h, dt, wetW); } }
       v.wasAir = !!c.air;
       if (v.xOn && !c.isPlayer && (!v.mrg || v.xLt)) { const s = xLtSig(v, c); if (s !== v.xLs || (c.dents && c.dents.length) || v.dRe || v.rep || c.pitState === 'repair') { v.xLs = s; v.xLtT = time; } if (v.dRe || v.rep || c.pitState === 'repair' || (c.detach && c.detach.length)) v.xLq = time; }   // (a pile-up, xLtCut: when something last happened to this rival's bodywork; a light one is taken apart again this frame, before its knock goes into its panels)
       // (a graze, XUN: a whole rival's dents under XUN.amt, the car's damage under XUN.dmg, leave it one mesh: its panels' 15 to 19 draws against 7 or 8 were
@@ -11338,7 +11338,7 @@ const Render = (function () {
       const skidOn = intens > 0.14 && spd > lv && !(rainy && onHard) && !runOff;   // (no rubber laid on a wet road)
       const off = offRoad(c, wi, surf), rut = !skidOn && ruts && spd > 2 && off && !runOff;   // (a time trial: off the road every wheel leaves its rut, fainter than a slide's)
       if (skidOn || rut) {
-        skids.off = off;
+        skids.off = off; skids.hid = off && !!EXT.sledi && EXT.sledi.on(v, wi);   // (hid: js/sledi-tal.js draws the wheel's track there, this mark is only logged for the time trial)
         const last = v.sk[k];
         if (last) {
           const d = Math.hypot(px - last[0], pz - last[1]);
@@ -11353,6 +11353,7 @@ const Render = (function () {
           } else if (d >= 4) v.sk[k] = [px, pz, yb];
         } else v.sk[k] = [px, pz, yb];
       } else v.sk[k] = null;
+      skids.hid = false;
       // smoke / dust (rain: spray, mud)
       if (front || k > 3) continue;
       if (rainy && onHard) {   // a wet road: a mist of spray off the rear tyres at speed, thicker in a slide (no tyre smoke)
