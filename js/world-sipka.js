@@ -225,8 +225,8 @@
     const done = (b) => { const g = b.geometry(), n = g.attributes.position.count, a = new Float32Array(n * 4), L = b.lf || []; for (let i = 0; i < n; i++) if (L[i]) a.set(L[i], i * 4); g.setAttribute('aLf', new THREE.BufferAttribute(a, 4)); return g; };
     // the clumps [x, y, z, r, sy] of a crown round (0, cy, 0): dark inside and underneath, warm and light on the outside and on top; g: the grain of the leaves, from vertex to vertex
     function crown(b, L, col, R, fine, cy, jit, g, cut, lv) {
-      for (const [x, y, z, r0, sy] of L) {
-        const r = r0 * 1.09, { V, F } = ICO[fine], id = [], tone = 0.9 + 0.2 * R(), warm = 0.94 + 0.12 * R();
+      for (const [x, y, z, r0, sy, fi] of L) {   // (fi: a clump of its own fineness)
+        const r = r0 * 1.09, { V, F } = ICO[fi == null ? fine : fi], id = [], tone = 0.9 + 0.2 * R(), warm = 0.94 + 0.12 * R();
         for (const v of V) {
           const k = 1 + (R() - 0.5) * jit, px = x + v[0] * r * k, py = y + v[1] * r * sy * k, pz = z + v[2] * r * k, o = nrm(px, (py - cy) * 0.9 + 0.1, pz);
           const n = nrm(v[0] * 0.6 + o[0] * 0.5, v[1] / sy * 0.6 + o[1] * 0.5 + 0.22, v[2] * 0.6 + o[2] * 0.5), up = v[1] * 0.5 + 0.5, ou = clamp((v[0] * o[0] + v[1] * o[1] + v[2] * o[2]) * 0.5 + 0.5, 0, 1);
@@ -248,19 +248,20 @@
       const b = new API.AB(), R = rng(6621), col = [0.25, 0.352, 0.15], n = fine ? 7 : 5;
       limb(b, fine ? [[0, -0.03, 0, 0.044], [0, 0.03, 0, 0.029], [0.004, 0.22, 0.003, 0.024], [0.002, 0.52, 0, 0.018]] : [[0, -0.02, 0, 0.032], [0, 0.5, 0, 0.019]], n, fine ? [MOSS, BARK2, BARK, BARK] : [BARK2, BARK]);
       if (fine) for (let q = 0; q < 6; q++) { const a = q * 2.4 + 0.5, y0 = 0.29 + q * 0.04, l = 0.2 + 0.05 * R(); limb(b, [[0, y0, 0, 0.013], [Math.cos(a) * l, y0 + 0.13, Math.sin(a) * l, 0.005]], 4, [BARK, BARK2]); }
-      const L = [[0, 0.62, 0, 0.27, 0.85], ...ring(5, 0.27, 0.47, 0.17, 0.5, R, 0.4), ...ring(4, 0.27, 0.63, 0.175, 0.52, R, 1.0), ...ring(3, 0.17, 0.79, 0.165, 0.52, R, 0.2), [0.02, 0.91, -0.01, 0.13, 0.6]];
-      crown(b, L, col, R, fine ? 1 : 0, 0.58, fine ? 0.26 : 0.3, fine ? 0.26 : 0.14, fine ? null : -0.62); return done(b);
+      const L = fine ? [[0, 0.62, 0, 0.27, 0.85, 0], ...ring(5, 0.27, 0.47, 0.17, 0.5, R, 0.4), ...ring(4, 0.27, 0.63, 0.175, 0.52, R, 1.0), ...ring(3, 0.17, 0.79, 0.165, 0.52, R, 0.2).map(a => [...a, 0]), [0.02, 0.91, -0.01, 0.13, 0.6, 0]]
+        : [[0, 0.62, 0, 0.29, 0.9], ...ring(4, 0.26, 0.48, 0.205, 0.5, R, 0.4), ...ring(3, 0.2, 0.71, 0.205, 0.54, R, 1.0), [0.02, 0.9, -0.01, 0.15, 0.62]];
+      crown(b, L, col, R, fine ? 1 : 0, 0.58, fine ? 0.26 : 0.3, fine ? 0.26 : 0.14, fine ? -0.5 : -0.4); return done(b);   // (the undersides, which no one sees from behind the car, left out)
     }
     function lone() {   // a deciduous tree on its own in the meadow: a short trunk, a broad low dome
       const b = new API.AB(), R = rng(6623), col = [0.262, 0.358, 0.155]; limb(b, [[0, -0.03, 0, 0.05], [0, 0.05, 0, 0.034], [0.01, 0.4, 0, 0.024]], 6, [MOSS, BARK2, BARK]);
-      crown(b, [[0, 0.58, 0, 0.3, 0.9], ...ring(6, 0.31, 0.4, 0.165, 0.7, R, 0.1), ...ring(5, 0.27, 0.6, 0.17, 0.72, R, 0.7), ...ring(3, 0.15, 0.78, 0.16, 0.72, R, 0.3), [0, 0.89, 0.02, 0.13, 0.7]], col, R, 0, 0.5, 0.3, 0.2, -0.7, 1.15); return done(b);
+      crown(b, [[0, 0.58, 0, 0.32, 0.9], ...ring(5, 0.3, 0.41, 0.19, 0.7, R, 0.1), ...ring(4, 0.25, 0.63, 0.19, 0.72, R, 0.7), [0.05, 0.84, 0.02, 0.18, 0.75]], col, R, 0, 0.5, 0.3, 0.2, -0.4, 1.15); return done(b);
     }
     function bush(fine) {   // a deciduous bush, wide and rounded, of many small clumps; its lowest leaves on the ground
       const b = new API.AB(), R = rng(6627), col = [0.272, 0.352, 0.165];
-      crown(b, [[0, 0.42, 0, 0.36, 0.95], ...ring(6, 0.35, 0.24, 0.2, 1.0, R, 0.2), ...ring(4, 0.24, 0.55, 0.2, 0.95, R, 0.9), [0.1, 0.78, -0.07, 0.17, 1.0], [-0.13, 0.7, 0.1, 0.15, 1.1]], col, R, fine, 0.26, 0.42, 0.34, -0.72, 2.3); return done(b);
+      crown(b, [[0, 0.42, 0, 0.36, 0.95], ...ring(5, 0.34, 0.24, 0.22, 1.0, R, 0.2), ...ring(3, 0.23, 0.57, 0.22, 0.95, R, 0.9), [0.08, 0.79, -0.05, 0.17, 1.0]], col, R, fine, 0.26, 0.42, 0.34, -0.4, 2.3); return done(b);
     }
-    function spruce() {   // a spruce: ten drooping tiers, their twigs' tips light, the gaps between them dark
-      const b = new API.AB(), R = rng(6625), n = 9, K = 10, TIP = [0.192, 0.262, 0.15], IN = [0.086, 0.128, 0.08]; limb(b, [[0, -0.02, 0, 0.03], [0, 0.3, 0, 0.02]], 5, [[0.33, 0.27, 0.21], [0.38, 0.3, 0.23]]);
+    function spruce() {   // a spruce: nine drooping tiers, their twigs' tips light, the gaps between them dark
+      const b = new API.AB(), R = rng(6625), n = 8, K = 9, TIP = [0.192, 0.262, 0.15], IN = [0.086, 0.128, 0.08]; limb(b, [[0, -0.02, 0, 0.03], [0, 0.3, 0, 0.02]], 5, [[0.33, 0.27, 0.21], [0.38, 0.3, 0.23]]);
       for (let q = 0; q < K; q++) {
         const u = q / (K - 1), y = 0.08 + 0.81 * Math.pow(u, 0.94), r = lerp(0.5, 0.06, Math.pow(u, 0.86)) * (0.93 + 0.14 * R()), h = lerp(0.21, 0.11, u), a0 = R() * TAU, inn = [0, y + h * 0.3, 0], id = [], v0 = 0.92 + 0.16 * R(), tip = lf(b, b.v(0, y + h, 0, 0, 1, 0, IN.map(v => v * 1.25)), [0, 0, 0], -2.6);
         for (let k = 0; k < 2 * n; k++) { const a = a0 + (k + (R() - 0.5) * 0.5) / (2 * n) * TAU, lo = k % 2 === 0, rr = r * (lo ? 0.9 + 0.2 * R() : 0.76 + 0.06 * R()), c = Math.cos(a), s = Math.sin(a), N = nrm(c, lo ? 0.8 : 0.6, s), v = v0 * (0.9 + 0.2 * R()); id.push(lf(b, b.v(c * rr, y - (lo ? 0.032 : -0.006) * (1.2 - u), s * rr, N[0], N[1], N[2], (lo ? TIP : IN).map((w, m) => (lo ? w : lerp(w, TIP[m], 0.35)) * v)), [0, 1, 0], -2.6)); }
@@ -294,9 +295,121 @@
       if (LOD.tier === 0) return 0; const seen = new Set();
       o.root.traverse((q) => { if (q.isInstancedMesh && q.geometry.attributes.aLf && !seen.has(q.material)) { seen.add(q.material); crownShader(q.material, P); } }); return seen.size;
     }
+    /* ---- what stands beside the road: the summer meadow of the pass (the photograph in docs/zasluge/sipka.md: green and straw grass, many white umbels, a few purple heads),
+       short at the asphalt, tall farther out; under the beeches ferns and beech seedlings, few. Each plant three crossed pictures, lit as the ground it stands on ---- */
+    const TRAVA = { ch: 80, far: 130, per: 0.1, reach: 14, uCvet: { value: 1 } }, SLIKE = [2.4, 2.4, 1.5, 1, 1.4, 2.1, 1.1, 1.7];   // stretch (m), sight (m), groups per m2, how far off the asphalt (m); each picture's width over its height
+    function bladePic(low) {   // eight pictures side by side: 0 short dry grass, 1 short green with broad leaves, 2 grass in seed, 3 white umbels, 4 herbs in flower, 5 fern, 6 beech seedlings, 7 tall dry grass
+      const S = low ? 64 : 128, k = S / 128, n = SLIKE.length, H = 128, c = document.createElement('canvas'), R = rng(7463); c.width = S * n; c.height = S; const x = c.getContext('2d'); x.lineCap = 'round';
+      const rgb = (r, g, b) => 'rgb(' + [r, g, b].map(v => Math.round(255 * clamp(v, 0, 1))).join(',') + ')';
+      SLIKE.forEach((asp, q) => {
+        const W = H * asp, lim = (v) => clamp(v, 4, W - 4), leaf = (px, py, a, b, rot, r, g, bl) => { x.fillStyle = rgb(r, g, bl); x.beginPath(); x.ellipse(lim(px), py, a, b, rot, 0, 6.3); x.fill(); };
+        x.setTransform(k / asp, 0, 0, k, q * S, 0);   // (drawn at its true width; the picture holds it pressed together)
+        const stalk = (bx, l, lean, w, r, g, bl, seed) => {   // a blade or a stem from the ground up, darker at its foot -> where it is at t
+          const X = (t) => lim(bx + lean * t * t), Y = (t) => H - l * (1.08 * t - 0.08 * t * t);
+          for (let i = 0; i < 6; i++) { const e = i / 6, f = (i + 1) / 6, s = 0.58 + 0.42 * e, h = seed && e > 0.6; x.strokeStyle = rgb(r * s * (h ? 1.05 : 1), g * s, bl * s * (h ? 0.95 : 1)); x.lineWidth = Math.max(1, h ? w * 1.5 : w * (1 - 0.62 * e)); x.beginPath(); x.moveTo(X(e), Y(e)); x.lineTo(X(f), Y(f)); x.stroke(); }
+          return (t) => [X(t), Y(t)];
+        };
+        const blades = (m, lo, hi, w, bow, seed) => { for (let j = 0; j < m; j++) { const u = (R() - 0.5) * 0.86, l = H * (lo + hi * R()) * (1 - 1.05 * u * u), v = 0.56 + 0.34 * j / m + 0.14 * (R() - 0.5); stalk(W * (0.5 + u), l, (u * 0.6 + (R() - 0.5) * bow) * l, w + 1.3 * R(), v * 1.03, v, v * 0.88, seed); } };
+        const umbel = (px, py, r, cr, cg, cb) => { for (let j = 0; j < 7; j++) { const u = -1 + j / 3; x.strokeStyle = rgb(0.6, 0.68, 0.5); x.lineWidth = 0.9; x.beginPath(); x.moveTo(px, py + r * 0.5); x.lineTo(lim(px + u * r), py + r * 0.12 * u * u); x.stroke(); }
+          for (let j = 0; j < 40; j++) { const u = (R() - 0.5) * 2, s = 0.86 + 0.14 * R(); leaf(px + u * r, py + r * (0.16 * u * u - 0.12 * R()), 1.5 + R(), 1.2 + 0.7 * R(), 0, cr * s, cg * s, cb * s); } };
+        if (q === 0) blades(84, 0.42, 0.5, 2.2, 0.5);
+        if (q === 1) { blades(44, 0.4, 0.5, 2.3, 0.5); for (let j = 0; j < 40; j++) { const v = 0.55 + 0.35 * j / 40; leaf(W * (0.08 + 0.84 * R()), H * (0.96 - 0.42 * R()), 9 + 5 * R(), 4.6, (R() - 0.5) * 2, v * 0.88, v, v * 0.8); } }
+        if (q === 2) { blades(46, 0.3, 0.34, 2, 0.5); blades(26, 0.62, 0.34, 1.7, 0.4, true); }
+        if (q === 7) { blades(70, 0.45, 0.45, 2, 0.8); blades(9, 0.75, 0.2, 1.6, 0.5, true); }
+        if (q === 3) {
+          blades(20, 0.28, 0.3, 2, 0.5);
+          for (let j = 0; j < 4; j++) { const p = stalk(W * (0.3 + 0.13 * j), H * [0.7, 0.93, 0.82, 0.6][j], (j - 1.5) * 9, 2.6, 0.74, 0.82, 0.6), dry = j === 2, [a, b] = p(1), [d, e] = p(0.62), s = j % 2 ? 1 : -1;
+            for (let i = 0; i < 7; i++) { const [f, g] = p(0.12 + 0.07 * i), v = 0.6 + 0.25 * R(); leaf(f + (i % 2 ? 9 : -9), g + 2, 9, 2.6, i % 2 ? -0.5 : 0.5, v * 0.88, v, v * 0.76); }
+            x.strokeStyle = rgb(0.68, 0.76, 0.55); x.lineWidth = 1.6; x.beginPath(); x.moveTo(d, e); x.lineTo(lim(d + s * 14), e - 20); x.stroke();
+            if (dry) { umbel(a, b, 14, 0.9, 0.84, 0.66); umbel(d + s * 14, e - 22, 9, 0.9, 0.84, 0.66); } else { umbel(a, b, 17, 0.94, 0.95, 0.95); umbel(d + s * 14, e - 22, 11, 0.92, 0.93, 0.93); } }
+        }
+        if (q === 4) {
+          blades(34, 0.3, 0.36, 2, 0.5);
+          for (let j = 0; j < 15; j++) { const p = stalk(W * (0.12 + 0.76 * R()), H * (0.5 + 0.42 * R()), (R() - 0.5) * 34, 2, 0.72, 0.8, 0.6); for (let i = 0; i < 6; i++) { const [a, b] = p(0.15 + 0.11 * i), v = 0.6 + 0.3 * R(); leaf(a + (i % 2 ? 6 : -6), b, 6.5, 2.4, i % 2 ? -0.6 : 0.6, v * 0.88, v, v * 0.76); }
+            const [a, b] = p(1); if (R() < 0.68) { leaf(a, b, 4.4, 3.8, 0, 0.6, 0.4, 0.72); leaf(a, b - 1.6, 2.6, 1.8, 0, 0.78, 0.56, 0.88); } else leaf(a, b, 3.4, 3, 0, 1, 0.84, 0.3); }
+        }
+        if (q === 5) for (let j = 0; j < 9; j++) {   // (fronds rising from one root and arching over, small towards the tip)
+          const d = (j % 2 ? 1 : -1) * (0.2 + 0.8 * R()), l = W * 0.47, top = H * (0.62 + 0.34 * R()) * (1 - 0.3 * Math.abs(d)), P = (t) => [W / 2 + d * l * t, H - top * Math.sin(2.15 * t)], v = 0.56 + 0.04 * j;
+          for (let t = 0.1; t < 1; t += 0.036) { const [a, b] = P(t), [e, f] = P(t + 0.02), m = Math.hypot(e - a, f - b) || 1, nx = -(f - b) / m, ny = (e - a) / m, z = 21 * Math.pow(Math.sin(Math.PI * Math.min(1, t * 0.93 + 0.1)), 0.8);
+            for (const s of [-1, 1]) { x.strokeStyle = rgb(v * 0.92, v * (1.02 + 0.1 * R()), v * 0.72); x.lineWidth = 4; x.beginPath(); x.moveTo(a, b); x.lineTo(lim(a + nx * s * z + (e - a) / m * z * 0.35), b + ny * s * z + (f - b) / m * z * 0.35); x.stroke(); } }
+          x.strokeStyle = rgb(v * 0.8, v * 0.82, v * 0.55); x.lineWidth = 1.5; x.beginPath(); for (let t = 0; t <= 1; t += 0.1) { const [a, b] = P(t); if (t) x.lineTo(a, b); else x.moveTo(a, b); } x.stroke();
+        }
+        if (q === 6) for (let j = 0; j < 4; j++) { const p = stalk(W * (0.3 + 0.13 * j), H * [0.72, 0.95, 0.6, 0.84][j], (j - 1.5) * 16, 2.6, 0.62, 0.56, 0.46);
+          for (let i = 0; i < 24; i++) { const t = 0.28 + 0.72 * i / 24, [a, b] = p(t), s = i % 2 ? 1 : -1, v = 0.6 + 0.36 * R(); leaf(a + s * (5 + 20 * R() * (1.2 - t)), b - 4 * R(), 8, 4.8, s * (0.15 + 0.5 * R()), v * 0.9, v, v * 0.7); } }
+      });
+      // as plain bytes, not as a canvas: where nothing is drawn the colour stays that of the grass (no black fringe), which a canvas forgets
+      const W = c.width, d = x.getImageData(0, 0, W, S).data, o = new Uint8Array(W * S * 4);
+      for (let y = 0; y < S; y++) for (let i = 0; i < W; i++) { const a = (y * W + i) * 4, b = ((S - 1 - y) * W + i) * 4, e = d[a + 3] > 24; o[b] = e ? d[a] : 122; o[b + 1] = e ? d[a + 1] : 122; o[b + 2] = e ? d[a + 2] : 104; o[b + 3] = d[a + 3]; }
+      const t = new THREE.DataTexture(o, W, S, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+    }
+    function tuftMat(map, W, far, low) {   // far off the plants sink into the ground and their pictures close up (thin blades fade in the smaller pictures); flowers keep their own colour until the autumn
+      const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide, alphaTest: 0.3 });
+      m.onBeforeCompile = (sh) => {
+        sh.uniforms.uWind = W || { value: 0 }; sh.uniforms.uCvet = TRAVA.uCvet;
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;\nattribute float tfU;\nvarying float vTfD;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvUv.x += tfU;').replace('#include <begin_vertex>', ['#include <begin_vertex>',
+          'vec4 tfO = modelMatrix * instanceMatrix * vec4( 0.0, 0.0, 0.0, 1.0 ); vTfD = length( ( viewMatrix * tfO ).xyz ); transformed.y *= 1.0 - smoothstep( ' + (far - 45).toFixed(1) + ', ' + (far - 8).toFixed(1) + ', vTfD );',
+          low ? '' : 'float tfP = tfO.x * 0.31 + tfO.z * 0.23; transformed.x += position.y * position.y * 0.09 * sin( uWind * 2.1 + tfP ); transformed.z += position.y * position.y * 0.06 * sin( uWind * 1.63 + tfP * 1.3 );'].join('\n'));
+        sh.fragmentShader = sh.fragmentShader.replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront').replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront').replace('#include <common>', '#include <common>\nuniform float uCvet;\nvarying float vTfD;')
+          .replace('#include <color_fragment>', 'vec3 tfT = diffuseColor.rgb;\n#include <color_fragment>\ndiffuseColor.rgb = mix( diffuseColor.rgb, tfT * 0.86, uCvet * max( smoothstep( 0.93, 1.0, tfT.b / max( tfT.g, 0.01 ) ), smoothstep( 1.1, 1.17, tfT.r / max( tfT.g, 0.01 ) ) ) );')
+          .replace('#include <alphatest_fragment>', 'if ( diffuseColor.a < mix( 0.36, 0.16, smoothstep( 10.0, 55.0, vTfD ) ) ) discard;');
+      };
+      const key = 'sipkaTrava' + (low ? 1 : 0) + far; m.customProgramCacheKey = () => key; return m;
+    }
+    function tint(G) {   // the ground shader's slow patches of green and dry grass, read here for the plants that stand on them
+      const { b, S } = G.a, at = (u, v) => b[(((Math.floor(v * S) % S) + S) % S) * S + ((Math.floor(u * S) % S) + S) % S];
+      return (x, z) => { const t = sstep(0.3, 0.72, at(z * 0.067 + 0.37, -x * 0.067 + 0.37) * 0.55 + at(x * 0.0113 + 0.11, z * 0.0113 + 0.11) * 0.45); return [lerp(0.84, 1.16, t), lerp(0.95, 1.03, t), lerp(0.84, 1, t)]; };
+    }
+    const NAJ = { i: 0, l: 0 };   // the road sample odRoba() found nearest, and how far to its side the place lies
+    function odRoba(L, x, z) {   // how far a place lies past the asphalt's edge; L: the road samples around it
+      let m = 1e9, mi = 0, ml = 0; for (const j of L) { const a = x - T.px[j], b = z - T.pz[j], al = Math.abs(a * T.tx[j] + b * T.tz[j]) - T.ds, lat = a * T.nx[j] + b * T.nz[j], d = lat * lat + (al > 0 ? al * al : 0); if (d < m) { m = d; mi = j; ml = lat; } }
+      NAJ.i = mi; NAJ.l = ml; return Math.abs(ml) - T.wAt(mi);
+    }
+    function vrh(vp, g, x, z) {   // the drawn top of the ground at the place odRoba() was just asked about: the verge (vp: its profile at every sample), or the terrain g where that lies higher
+      const i = NAJ.i, l = NAJ.l, d = Math.abs(l), f = ((x - T.px[i]) * T.tx[i] + (z - T.pz[i]) * T.tz[i]) / T.ds, j = clamp(i + (f < 0 ? -1 : 1), 0, T.N - 1), u = Math.min(1, Math.abs(f)), A = vp[l > 0 ? 1 : 0][i], B = vp[l > 0 ? 1 : 0][j];
+      for (let k = 1; k < A.length; k++) {
+        const b = lerp(A[k][0], B[k][0], u); if (d > b) continue; const a = lerp(A[k - 1][0], B[k - 1][0], u), e = clamp((d - a) / (b - a || 1), 0, 1);
+        return Math.max(g, lerp(T.hy[i], T.hy[j], u) + lerp(lerp(A[k - 1][1], B[k - 1][1], u), lerp(A[k][1], B[k][1], u), e));
+      }
+      return g;
+    }
+    const V0 = [[0.16, 0.17], [0.14, 0.14], [0.45, 0.35], [0.6, 0.4], [0.34, 0.26], [0.42, 0.34], [0.5, 0.7], [0.38, 0.3]];   // each kind's height: from, and how much more (m)
+    function tufts(o, G) {
+      const low = LOD.tier === 0, far = low ? 90 : TRAVA.far, R = rng(7487), { root, out, excluded, inLake } = o, cg = tla(), map = bladePic(low), mat = tuftMat(map, out.dyn && out.dyn.wind, far, low), tn = tint(G), grp = new THREE.Group(), M = []; let sum = 0;
+      if (out.ownTex) out.ownTex.push(map); grp.name = 'sipkaTrava';
+      const P = [], U = [], C = [], N = [], I = [], ku = 1 / SLIKE.length;
+      for (const a of [0.3, 1.347, 2.394]) { const cx = Math.cos(a) * 0.5, cz = Math.sin(a) * 0.5, v = P.length / 3; P.push(-cx, -0.05, -cz, cx, -0.05, cz, cx, 1, cz, -cx, 1, -cz); U.push(0.002, 0, ku - 0.002, 0, ku - 0.002, 1, 0.002, 1); for (let k = 0; k < 4; k++) { C.push(1, 1, 1); N.push(0, 1, 0); } I.push(v, v + 1, v + 2, v, v + 2, v + 3); }
+      const attr = { position: new THREE.Float32BufferAttribute(P, 3), uv: new THREE.Float32BufferAttribute(U, 2), color: new THREE.Float32BufferAttribute(C, 3), normal: new THREE.Float32BufferAttribute(N, 3) };
+      const step = Math.round(TRAVA.ch / T.ds), mx = new THREE.Matrix4(), q4 = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), ps = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
+      for (let i0 = 0; i0 < T.N - 1; i0 += step) {
+        const i1 = Math.min(T.N - 1, i0 + step), L = [], im = (i0 + i1) >> 1, x0 = T.px[im], z0 = T.pz[im], y0 = T.hy[im];
+        for (let n = Math.round((i1 - i0) * T.ds * 2 * TRAVA.reach * TRAVA.per * (low ? 0.5 : 1)); n-- > 0;) {
+          const f = i0 + R() * (i1 - i0), i = Math.min(T.N - 2, Math.floor(f)), s = R() < 0.5 ? -1 : 1, e = 0.5 + TRAVA.reach * Math.pow(R(), 1.35), r1 = R(), r3 = R(), w = T.wAt(i) + e, t = f - i, m0 = R();
+          const X = lerp(T.px[i], T.px[i + 1], t) + T.nx[i] * s * w, Z = lerp(T.pz[i], T.pz[i + 1], t) + T.nz[i] * s * w, g = API.plGCol(X, Z), wood = vrLCf(X, Z, 1) > 0.5, leaves = wood && e > 3.4, k = tn(X, Z);
+          if (leaves ? r3 < 0.45 : sstep(0.05, 0.12, g[1] - g[2]) < 0.12 + 0.6 * r3) continue;   // (few plants in the shade of the beeches, none on bare ground)
+          const dry = sstep(-0.05, 0.05, g[0] - g[1]), kind = leaves ? (r1 < 0.62 ? 5 : 6) : r1 < lerp(0.1, 0.4, dry) ? 0 : r1 < lerp(0.42, 0.48, dry) ? 1 : r1 < lerp(0.56, 0.72, dry) ? 2 : r1 < lerp(0.77, 0.83, dry) ? 3 : r1 < lerp(0.9, 0.88, dry) ? 4 : 7;
+          const B = blizu(X, Z, w + 2 * T.ds + 3), m = leaves ? 1 + Math.floor(2.4 * m0) : 3 + Math.floor(4 * m0);
+          for (let j = 0; j < m; j++) {
+            const a = R() * 6.283, d = 0.2 + 1.3 * R(), q1 = R(), q2 = R(), q3 = R(), x = X + Math.cos(a) * d, z = Z + Math.sin(a) * d, off = odRoba(B, x, z); if (off < 0.42 || excluded(x, z) || inLake && inLake(x, z)) continue;
+            const y = vrh(o.vp, cg(x, z), x, z); if (!(y > -1e5)) continue;
+            const kd = leaves ? kind : off < 2 || q3 < 0.4 ? (kind === 1 || kind === 3 || q3 < 0.12 ? 1 : 0) : kind, h = (V0[kd][0] + V0[kd][1] * q1) * (kd < 2 ? lerp(0.6, 1.25, sstep(0.4, 4, off)) : wood && !leaves ? 0.75 : 1), wd = h * SLIKE[kd] * (0.88 + 0.3 * q2);
+            const v = (kd < 1 || kd === 2 || kd === 7 ? 1.5 : 1.36) * (0.86 + 0.26 * q2), gr = kd === 1 || kd === 3 || kd === 4 ? 0.6 : 0, c = leaves ? HERB : g;
+            const cc = [0, 1, 2].map(p => (leaves ? c[p] * (kd === 5 ? 1.12 : 1.05) : lerp(c[p], GREEN[p], gr) * k[p]) * v); L.push([x - x0, y - y0, z - z0, a + q1, wd, h, cc[0], cc[1], cc[2], kd * ku]);
+          }
+        }
+        if (!L.length) continue;
+        const geo = new THREE.BufferGeometry(); for (const k in attr) geo.setAttribute(k, attr[k]); geo.setIndex(I); geo.setAttribute('tfU', new THREE.InstancedBufferAttribute(new Float32Array(L.map(a => a[9])), 1)); let rad = 0;
+        const m = new THREE.InstancedMesh(geo, mat, L.length); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(L.length * 3), 3); m.instanceColor.ground = true;   // (ground: in the autumn the painter turns them to straw with the meadow, not to red leaves)
+        L.forEach((a, k) => { q4.setFromAxisAngle(up, a[3]); mx.compose(ps.set(a[0], a[1], a[2]), q4, sc.set(a[4], a[5], a[4])); m.setMatrixAt(k, mx); m.setColorAt(k, col.setRGB(a[6], a[7], a[8])); rad = Math.max(rad, Math.hypot(a[0], a[1], a[2])); });
+        geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), rad + 1); m.position.set(x0, y0, z0); m.castShadow = false; m.receiveShadow = !low; m.name = 'sipkaTrava'; m.updateMatrix(); m.matrixAutoUpdate = false; grp.add(m); M.push({ m, r: rad }); sum += L.length;
+      }
+      root.add(grp);
+      // (cam null: no car, the pose the world test looks at: all there, whatever the camera saw last)
+      return { sum, upd(cam) { const key = out.seasonKey, snow = key === 'winter'; TRAVA.uCvet.value = key === 'autumn' ? 0 : 1; for (const { m, r } of M) { const q = m.position, p = cam && cam.position; m.visible = !snow && (!p || Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z) < far + r); } } };
+    }
+
     const trees = () => { const f = LOD.tier === 0 ? 0 : 1; return [beech(0), lone(), beech(f), bush(0), spruce()]; };   // (the kinds own .. own + 4 of LOOK.tree)
     const byRoad = (x, z) => API.vrDist(x, z) < 11;
-    return { gcol, ground, crowns, trees, byRoad, vn };
+    return { gcol, ground, crowns, tufts, trees, byRoad, vn };
   })();
 
   let PP = null, st = null;   // (the build's terrain (its noise) and what it planted and built: the tests)
@@ -464,6 +577,7 @@
     }
   }
 
+  let trava = null;   // the standing grass, for the frame's update below
   LOOK.extra = (X) => { const { scen, out } = X;
     const RL = rng(LOOK.seed + 71), [x, z] = TOWER, g = scen.get(x, z);
     let y = Infinity; for (const [u, v] of [[0, 0], [-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, caGround(x + u * TW / 2, z + v * TW / 2));
@@ -523,9 +637,13 @@
       [px, pz] = W(0, 0.38); box(gw, px, sy + 0.85, pz, 0.06, 0.06, 0.3, r, [0.5, 0.48, 0.4]);   // (the pipe)
       st.spring++;
     }
-    parks(X); const G = VIDEZ.ground(X); VIDEZ.crowns(X, G.l);
+    parks(X); const G = VIDEZ.ground(X); VIDEZ.crowns(X, G.l); trava = VIDEZ.tufts(X, G);
     out.sipka = st;   // (what was planted and built: the tests)
   };
 
-  World.ext.sipka = (scene, tex, opts) => API.buildPrelaz(scene, tex, opts, LOOK);
+  World.ext.sipka = (scene, tex, opts) => {
+    const out = API.buildPrelaz(scene, tex, opts, LOOK), F = out.dyn.irFar, G = trava; trava = null;
+    if (F && G) { const upd = F.upd || API.irFarUpdate; F.upd = (f, cam) => { upd(f, cam); G.upd(cam); }; }   // (the only call a frame makes into a road's own part: the far view's)
+    return out;
+  };
 })();
