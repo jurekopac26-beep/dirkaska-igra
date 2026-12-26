@@ -400,9 +400,9 @@
     // (what lies close by: turn signals, a tow hook, a rounder side)
     tiger: { 0: { canY: 0.2 } }, panter: { 0: { canY: 0.17 } }, sovadirka: { 2: { gap: 0.25 } }, srsen: { 2: { gap: 0.125, tail: 1 } }, hudournik: { 2: { gap: 0.13, tail: 1 } }, gad: { 2: { yr: 0.17, valY: 0.235, valX: 0.09 } }, jastreb: { 0: { canY: 0.19 }, 1: { ws: 0.82 }, 2: { valY: 0.31 } }, lisica: { 0: { yf: 0.22, canY: 0.215 } },
     // the open racers and the kart
-    strelica: { v: 'odprt', 0: { xf: 1.8, w: 0.15, wm: 0.62, yf: 0.2, ny: 0.28, nw: 0.15, sy: 0.235, partF: 'nose' }, 1: { sill: [-0.5, 0.5], ws: 0.31, zi: 0.2, ys: 0.12 }, 2: { xr: -1.79, w: 0.18, wm: 0.5, yr: 0.165, sy: 0.15, partR: 'body' } },
+    strelica: { v: 'odprt', 0: { xf: 1.8, w: 0.15, wm: 0.62, yf: 0.2, ny: 0.28, nw: 0.15, sy: 0.235, partF: 'nose' }, 1: { sill: [-0.5, 0.5], ws: 0.31, zi: 0.2, ys: 0.12 }, 2: { xr: -1.79, w: 0.18, wm: 0.5, yr: 0.165, sy: 0.15, partR: 'body', tp: [-1.79, 0.09, 0.06] } },
     blisk: { v: 'odprt', 0: { xf: 1.85, w: 0.25, wm: 0.6, yf: 0.25, ny: 0.4, nw: 0.185, zh: 0.27, partF: 'nose', hb: { 1: [[0.09, 0.1, 0.22, 0.4], [0.31, 0.32, 0.21, 0.32]], 7: [[0.09, 0.1, 0.22, 0.4]], 16: [[0.09, 0.1, 0.22, 0.4], [0.27, 0.62, 0.19, 0.46]] } }, 1: { sill: [-0.62, 0.82], ws: 0.33, zi: 0.2, ys: 0.27 }, 2: { xr: -1.85, w: 0.14, wm: 0.5, yr: 0.35, sy: 0.14, partR: 'tail' } },
-    mravlja: { v: 'odprt', 0: { xf: 0.94, w: 0.48, nw: 0.44, wm: 0.62, yf: 0.075, partF: 'nose' }, 1: { sill: [-0.26, 0.27], ws: 0.67, zi: 0.5, ys: 0.05, wo: 0.1 }, 2: { xr: -0.93, w: 0.5, wm: 0.64, yr: 0.08, partR: 'bumperR' } },
+    mravlja: { v: 'odprt', 0: { xf: 0.94, w: 0.48, nw: 0.44, wm: 0.62, yf: 0.075, partF: 'nose' }, 1: { sill: [-0.26, 0.27], ws: 0.67, zi: 0.5, ys: 0.05, wo: 0.1 }, 2: { xr: -0.93, w: 0.5, wm: 0.64, yr: 0.08, partR: 'bumperR', tp: 0 } },
     cisterna: { v: 'tovornjak', 0: { xf: 2.95, w: 1.22, yf: 0.33 }, 1: { sill: [-1.38, 0.98], ws: 1.23, ys: 0.38 }, 2: { xr: -2.95, w: 1.2, yr: 0.65 }, krilo: { v: 'tovornjak', xb: 2.2, w: 1.04 } },
     miska: { 0: { sty: 0 } },   // (a chrome bumper: no stays through it)
     pokrogli: { 0: { sty: 0 } },
@@ -456,16 +456,26 @@
     if (M.id in BOX) return BOX[M.id]; let b = null;
     try { b = Render.deliMesh(M, 'krilo', 2, undefined, true).children[0].geometry.boundingBox; } catch (_) { }
     return BOX[M.id] = b && [b.min.x, b.max.x, b.min.y, b.max.y]; };
+  const RIM = { zlatica: { r: 0.15 }, mrozdirka: { r: 0.15 }, pescenjak: { l: 0.05 }, gad: { l: 0.05 } };   // (r: how much of a roof with a small sunroof, l: a wider strip of a small lid)
   DELI.spoilerAt = (M, K, q, on) => {
-    const X = MESTA[M.id] || {}, f = (q.y - K.bottom) / (K.top - K.bottom), W = X.krz, m = (M.def && M.def.mounts || {}).krilo || {}, B = W || m.v === 'tovornjak' ? null : wingBox(M) || [K.deckX - 0.16, K.deckX + 0.12, K.deckY - 0.06, K.deckY];
+    const X = MESTA[M.id] || {}, f = (q.y - K.bottom) / (K.top - K.bottom), W = X.krz, m = (M.def && M.def.mounts || {}).krilo || {}, B = W || m.v === 'tovornjak' ? null : wingBox(M) || [K.deckX - 0.16, K.deckX + 0.12, K.deckY - 0.06, K.deckY], E = RIM[M.id] || {}, l = E.l || 0;
     const lid = (on === 'trunk' || on === 'hood') && B && B[0] < K.deckX + 0.1;   // (a lid with the wing on its rear edge: a strip of it)
-    const up = W ? q.x < W[0] && q.y > W[1] : !B ? q.y > K.top - 0.35 && Math.abs(q.x - m.xb) < 0.45 : lid ? q.x < Math.max(B[0] + 0.16, K.deckX + 0.07) && q.y > B[2] - 0.04 : q.x > B[0] - 0.08 && q.x < B[1] + 0.04 && q.y > B[2] - 0.08;
-    if (on === 'trunk' || on === 'roof') return up ? 'krilo' : null;
+    const up = W ? q.x < W[0] && q.y > W[1] : !B ? q.y > K.top - 0.35 && Math.abs(q.x - m.xb) < 0.45 : lid ? q.x < (X.v === 'odprt' ? B[1] : Math.max(B[0] + 0.16, K.deckX + 0.07) + l) && q.y > (B[2] - K.deckY < 0.3 ? Math.min(B[2], K.deckY) : B[2]) - 0.04 - l : q.x > B[0] - 0.08 && q.x < B[1] + 0.04 && q.y > B[2] - 0.08;
+    if (on === 'trunk') return up && !W ? 'krilo' : null;
+    if (on === 'roof') return up && (!E.r || q.x < B[0] + E.r) ? 'krilo' : null;   // (the rest of a roof is the sunroof's and the scoop's)
     if (up && on !== 'door' && on !== 'lamp') return 'krilo';
     if (q.x > K.wfx + 0.8 * K.wr) return f < (on === 'hood' ? 0.3 : 0.42) && on !== 'door' ? 'spojler_spredaj' : null;
     if (q.x < K.wrx - 0.8 * K.wr) return f < 0.42 && on !== 'door' ? 'spojler_zadaj' : null;
     return f < (on === 'door' ? 0.13 : X.fs || 0.2) && on !== 'hood' ? 'spojler_strani' : null;
   };
+  // (a small open racer, FORMULA: the lamps, springs and stickers lie so close that a finger would never reach these two: places of their own,
+  // el -> [x, y, z of one side], among the other small ones in js/garage3d.js spotsOf)
+  DELI.spoilerSpots = (M, K) => {
+    const X = MESTA[M.id] || {}; if (X.v !== 'odprt' && X.v !== 'formula') return null;
+    const r = X[2] || {}, b = X.krz ? null : wingBox(M), o = {};
+    if (r.tp !== 0) o.spojler_zadaj = r.tp || [r.xr || K.rear + 0.12, r.yr ? r.yr - 0.05 : K.bottom + 0.15, Math.min(r.w || 0.35, 0.35)];
+    if (b) o.krilo = [(b[0] + b[1]) / 2, b[2] + 0.04, 0.1];
+    return o; };
   DELI.skirts = DELI.frontLip = (n) => !!n;   // (js/deli/zadaj.js: a fitted side or front spoiler takes the place of its own small lip)
   TRI.forEach((id, el) => DELI.add(id, (K, n, m, M) => { (RIS[m.v] || avto)(K, n, m, M, el); }));
 })();

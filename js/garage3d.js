@@ -5080,7 +5080,8 @@ const Garage3D = (function () {
     for (const sd of [1, -1]) { const o = S[sd] = {};
       for (const el of ['maska', 'zmigavci', 'auspuh', 'zamasek', 'zadnje_luci']) { try { const q = partSpot(cv, el, sd); o[el] = G.worldToLocal(q.p.clone()); } catch (_) { } }
       const z = K.hw * sd, ya = 2 * K.wr + 0.07; o.vzmeti = new V3(K.wfx, ya, z); o.amortizerji = new V3(K.wrx, ya, z); o.nalepke = new V3(K.rear + 0.24 * L, hh(0.45), z);
-      o.luc_pod_avtom = new V3((K.wfx + K.wrx) / 2, K.bottom, z); o.stabilizatorji = new V3(K.wfx - K.wr * 1.7, K.bottom, z); o.dim_gum = new V3(K.wrx - K.wr * 1.45, 0.04, z); }
+      o.luc_pod_avtom = new V3((K.wfx + K.wrx) / 2, K.bottom, z); o.stabilizatorji = new V3(K.wfx - K.wr * 1.7, K.bottom, z); o.dim_gum = new V3(K.wrx - K.wr * 1.45, 0.04, z);
+      const t = typeof DELI !== 'undefined' && DELI.spoilerSpots ? DELI.spoilerSpots(cv.M, K) : null; for (const el in t) o[el] = new V3(t[el][0], t[el][1], t[el][2] * sd); }
     return S; }
   function spotAt(cv, x, y) {
     if (!cv || !cv.kit || !cv.v || !cv.v.grp) return null; const S = spotsOf(cv), G = cv.v.grp; G.updateMatrixWorld(true);
