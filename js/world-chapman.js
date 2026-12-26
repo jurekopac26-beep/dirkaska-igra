@@ -816,6 +816,32 @@
         if ((OSM.prehodi || []).length) addM(gz, lMat); }
     }
 
+    const kz = new Chunks(240, true), kzMat = new THREE.MeshLambertMaterial({ map: API.vrGritTex(), vertexColors: true }); kzMat.name = 'chZid'; kzMat.userData.k3Wall = true;   // (the low walls: a mesh of their own, their masonry in js/world-realizem3.js)
+    // coping stones on a wall's top between a and b (its middle line; nr: the horizontal normal, w: half the width): three to a length, each with a height, an overhang and a shade of its own
+    const cope = (g, a, b, nr, w, id, col) => {
+      const st = [0, 0.27 + 0.13 * rpHash(id, 171), 0.6 + 0.14 * rpHash(id, 172), 1];
+      for (let s = 0; s < 3; s++) {
+        const h = 0.05 + 0.1 * rpHash(id, 173 + s), o = w + 0.02 + 0.05 * rpHash(id, 176 + s), t = 0.8 + 0.38 * rpHash(id, 179 + s), cc = col.map(v => v * t), cu = cc.map(v => v * 1.12), u = (id * 0.37) % 7, p = st[s] + 0.008, q = st[s + 1] - 0.008;
+        const P = (f, e, y) => [a[0] + (b[0] - a[0]) * f + nr[0] * e, a[1] + (b[1] - a[1]) * f + y, a[2] + (b[2] - a[2]) * f + nr[1] * e], inn = P((p + q) / 2, 0, 0), U = v => [[u + p * 0.2, v], [u + q * 0.2, v], [u + q * 0.2, v + 0.012], [u + p * 0.2, v + 0.012]];
+        const A = P(p, o, -0.03), B = P(q, o, -0.03), C = P(q, o - 0.03, h), D = P(p, o - 0.03, h), A2 = P(p, -o, -0.03), B2 = P(q, -o, -0.03), C2 = P(q, 0.03 - o, h * 0.9), D2 = P(p, 0.03 - o, h * 0.9);
+        g.quadO(A, B, C, D, cc, inn, U(0.02)); g.quadO(A2, B2, C2, D2, cc, inn, U(0.06)); g.quadO(D, C, C2, D2, cu, inn, U(0.1)); g.quadO(A, A2, D2, D, cc, inn, U(0.14)); g.quadO(B, B2, C2, C, cc, inn, U(0.18));
+      }
+    };
+    // a free-standing length of masonry along the points pt ([x, z]): the foot in the ground, the top h over it and eased along the wall
+    const masonry = (pt, h, w, id) => {
+      const n = pt.length, L = [0], g0 = pt.map(q => chGround(q[0], q[1])), nr = pt.map((q, k) => { const a = pt[Math.max(0, k - 1)], b = pt[Math.min(n - 1, k + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return [-dz / l, dx / l]; });
+      for (let k = 1; k < n; k++) L[k] = L[k - 1] + Math.hypot(pt[k][0] - pt[k - 1][0], pt[k][1] - pt[k - 1][1]);
+      const tp = g0.map((y, k) => (y + g0[Math.max(0, k - 1)] + g0[Math.min(n - 1, k + 1)]) / 3 + h + 0.07 * (rpHash(id * 100 + k, 170) - 0.5));
+      const V = (k, e, y) => [pt[k][0] + nr[k][0] * e, y, pt[k][1] + nr[k][1] * e], uv = (k, y) => [L[k] / 10, (y - g0[0]) / 10];
+      for (let k = 0; k < n - 1; k++) {
+        const g = kz.get(pt[k][0], pt[k][1]), t = 0.88 + 0.24 * rpHash(id * 100 + k, 169), col = [0.6 * t, 0.545 * t, 0.455 * t], inn = V(k, 0, g0[k] + 0.3);
+        for (const e of [w, -w]) { const y0 = g0[k] - 0.5, y1 = g0[k + 1] - 0.5; g.quadO(V(k, e, y0), V(k + 1, e, y1), V(k + 1, e, tp[k + 1]), V(k, e, tp[k]), col, inn, [uv(k, y0), uv(k + 1, y1), uv(k + 1, tp[k + 1]), uv(k, tp[k])]); }
+        g.quadO(V(k, w, tp[k]), V(k + 1, w, tp[k + 1]), V(k + 1, -w, tp[k + 1]), V(k, -w, tp[k]), col.map(v => v * 1.05), V(k, 0, g0[k] - 1), [[L[k] / 10, 0.31], [L[k + 1] / 10, 0.31], [L[k + 1] / 10, 0.365], [L[k] / 10, 0.365]]);
+        if (LOD.tier > 1) cope(g, V(k, 0, tp[k]), V(k + 1, 0, tp[k + 1]), nr[k], w, id * 100 + k, col);
+        if (!k) g.quadO(V(0, w, g0[0] - 0.5), V(0, -w, g0[0] - 0.5), V(0, -w, tp[0]), V(0, w, tp[0]), col, V(1, 0, g0[0] + 0.3), [[0, 0], [w / 5, 0], [w / 5, 0.1], [0, 0.1]]);
+        if (k === n - 2) g.quadO(V(k + 1, w, g0[k + 1] - 0.5), V(k + 1, -w, g0[k + 1] - 0.5), V(k + 1, -w, tp[k + 1]), V(k + 1, w, tp[k + 1]), col, inn, [[0, 0], [w / 5, 0], [w / 5, 0.1], [0, 0.1]]);
+      }
+    };
     /* ---- the view points' lay-bys: a gravel plot beside the road behind a low stone wall, parked cars, people looking out (the benches and tables: def.osm) ---- */
     {
       const RV = rng(3031);
@@ -823,7 +849,9 @@
         const hh = T.hd[v.i], c = Math.cos(hh), sn = Math.sin(hh), nx = T.nx[v.i] * v.sd, nz = T.nz[v.i] * v.sd;
         for (let k = 0; k < 3; k++) { const a = (k - 1) * 5.2, px = v.x + c * a - nx * 1.5, pz = v.z + sn * a - nz * 1.5; if (vrNear(px, pz).dd < 1.2 || RV() < 0.3 || osmAt.some(([x, z]) => Math.hypot(px - x, pz - z) < 3.6)) continue;
           parkOn(caCar, chGround, 4.4, scen.get(px, pz), px, chGround(px, pz), pz, hh + PI / 2, carCols[Math.floor(RV() * carCols.length)]); }
-        { const g = scen.get(v.x, v.z); for (let u = -v.r; u < v.r; u += 2) { const px = v.x + c * u + nx * (v.r - 0.6), pz = v.z + sn * u + nz * (v.r - 0.6); box(g, px, chGround(px, pz) - 0.2, pz, 2.0, 0.85, 0.55, hh, vary([0.5, 0.45, 0.38], RV, 0.1), [0.52, 0.49, 0.44], true); } }   // the wall at the drop
+        for (let u = -v.r; u < v.r; u += 2) vary([0.5, 0.45, 0.38], RV, 0.1);   // (the old plain wall's draws: the people stay where they stood)
+        { const pt = []; for (let u = -v.r - 1; u <= v.r + 1.01; u += 1.8) { const e = Math.max(0, Math.abs(u) - v.r * 0.62), o = v.r - 0.6 - e * e * 0.11, px = v.x + c * u + nx * o, pz = v.z + sn * u + nz * o; if (vrNear(px, pz).dd > 0.6) pt.push([px, pz]); else if (pt.length > 1 && u > 0) break; else pt.length = 0; }
+          if (pt.length > 2) masonry(pt, 0.72, 0.24, 7 + views.indexOf(v)); }   // the wall at the drop: masonry, bent in towards the road at both ends
         for (let k = 0; k < 4; k++) { const u = (RV() - 0.5) * v.r * 1.4, px = v.x + c * u + nx * (v.r - 1.6), pz = v.z + sn * u + nz * (v.r - 1.6); if (vrNear(px, pz).dd < 1) continue; person(px, pz, Math.atan2(nz, nx) - PI / 2); }
       }
     }
@@ -834,7 +862,6 @@
     out.stubStats = stubProps({ scen, out, root, gH: chGround, loc: { closed: 'ROAD CLOSED', gate: 'CLOSED' }, posts: 'none' });
     const steelAt = (i, side) => ((def.osm && def.osm.odbojna) || []).some(([a, b, sd]) => sd === side && i >= T.idx(sStart + a) && i < T.idx(sStart + b));
     let nRail = 0, nWall = 0, nNet = 0;
-    const kz = new Chunks(240, true), kzMat = new THREE.MeshLambertMaterial({ map: API.vrGritTex(), vertexColors: true }); kzMat.name = 'chZid'; kzMat.userData.k3Wall = true;   // (the low walls: a mesh of their own, their masonry in js/world-realizem3.js)
     {
       const mkPosts = [], need = [new Uint8Array(N), new Uint8Array(N)];
       for (const c of T.corners) if (c.sev >= 2) { const sd = -c.dir > 0 ? 1 : 0; for (let k = Math.max(0, c.i0 - 6); k <= Math.min(N - 1, c.i1 + 6); k++) need[sd][k] = 1; }
@@ -856,13 +883,15 @@
         // the bumps and came up again in pieces with pointed ends. Only what is drawn: the barrier the cars meet is Track's own)
         const wT = new Float32Array(N).fill(0.75);
         { const g0 = new Float32Array(N); for (let i = 0; i < N; i++) if (nd[i]) { let m = -9; for (const e of [-0.05, 0.22, 0.5]) { const p = Q(i, 0, e); m = Math.max(m, chGround(p[0], p[2]) - T.hy[i]); } g0[i] = Math.min(2.2, Math.max(0.75, m + 0.55)); }
-          for (let i = 0; i < N; i++) if (nd[i]) { let m = 0, a = 0, c = 0; for (let k = Math.max(0, i - 2); k <= Math.min(N - 1, i + 2); k++) if (nd[k]) { let q = 0; for (let l = Math.max(0, k - 2); l <= Math.min(N - 1, k + 2); l++) if (nd[l]) q = Math.max(q, g0[l]); a += q; c++; } wT[i] = c ? a / c : 0.75; } }
+          for (let i = 0; i < N; i++) if (nd[i]) { let m = 0, a = 0, c = 0; for (let k = Math.max(0, i - 2); k <= Math.min(N - 1, i + 2); k++) if (nd[k]) { let q = 0; for (let l = Math.max(0, k - 2); l <= Math.min(N - 1, k + 2); l++) if (nd[l]) q = Math.max(q, g0[l]); a += q; c++; } wT[i] = c ? a / c : 0.75; }
+          for (let i = 0; i < N; i++) if (nd[i]) wT[i] += 0.09 * (rpHash(i, 160 + side) - 0.5); }   // (no two lengths laid to the same height)
         for (let i = 0; i < N - 1; i++) {
           const g = scen.get(T.px[i], T.pz[i]);
-          if (onBr[i] && onBr[i + 1]) {   // the bridge: a concrete parapet
-            const a = Q(i, -0.1, -0.05), b = Q(i + 1, -0.1, -0.05), c = Q(i + 1, 0.95, -0.05), d = Q(i, 0.95, -0.05), a2 = Q(i, -0.1, 0.4), b2 = Q(i + 1, -0.1, 0.4), c2 = Q(i + 1, 0.95, 0.4), d2 = Q(i, 0.95, 0.4), inn = Q(i, 0.4, 0.18);
-            const kb = 0.88 + 0.2 * rpHash(i, 83 + side), lo = [0.34 * kb, 0.34 * kb, 0.32 * kb], hi = [0.47 * kb, 0.475 * kb, 0.47 * kb], tp = [0.52 * kb, 0.52 * kb, 0.51 * kb];   // (weathered concrete: darker towards its foot, each cast a shade of its own)
-            g.quadO(a, b, c, d, hi, inn, null, [lo, lo, hi, hi]); g.quadO(a2, b2, c2, d2, hi, inn, null, [lo, lo, hi, hi]); g.quadO(d, c, c2, d2, tp, inn); nRail++;
+          if (onBr[i] && onBr[i + 1]) {   // the bridge: a parapet of the walls' masonry under a concrete coping slab (assumed: the sources say of the new walling only that it was built of stone to match)
+            const kb = 0.88 + 0.2 * rpHash(i, 83 + side), lo = [0.44 * kb, 0.415 * kb, 0.365 * kb], hi = [0.575 * kb, 0.545 * kb, 0.485 * kb], tp = [0.6 * kb, 0.595 * kb, 0.57 * kb], ts = tp.map(v => v * 0.82), bg = kz.get(T.px[i], T.pz[i]), u0 = i * T.ds / 10, u1 = (i + 1) * T.ds / 10;
+            const F = (y0, y1, e, c0, c1, v0) => bg.quadO(Q(i, y0, e), Q(i + 1, y0, e), Q(i + 1, y1, e), Q(i, y1, e), c1, Q(i, (y0 + y1) / 2, 0.18), [[u0, v0], [u1, v0], [u1, v0 + (y1 - y0) / 10], [u0, v0 + (y1 - y0) / 10]], [c0, c0, c1, c1]);
+            F(-0.1, 0.84, -0.05, lo, hi, 0); F(-0.1, 0.84, 0.4, lo, hi, 0); F(0.84, 0.97, -0.11, ts, tp, 0.31); F(0.84, 0.97, 0.46, ts, tp, 0.31);
+            bg.quadO(Q(i, 0.97, -0.11), Q(i + 1, 0.97, -0.11), Q(i + 1, 0.98, 0.46), Q(i, 0.98, 0.46), tp, Q(i, 0.4, 0.18), [[u0, 0.31], [u1, 0.31], [u1, 0.365], [u0, 0.365]]); nRail++;
           } else if (nd[i] && nd[i + 1] && steelAt(i, side)) {   // the steel crash barrier OpenStreetMap maps (def.osm.odbojna): a W-beam as high as the wall, a front, a back and a top face, a post every 4 m
             const a = Q(i, 0.42), b = Q(i + 1, 0.42), c = Q(i + 1, 0.75), d = Q(i, 0.75), a2 = Q(i, 0.42, 0.09), b2 = Q(i + 1, 0.42, 0.09), c2 = Q(i + 1, 0.75, 0.09), d2 = Q(i, 0.75, 0.09), inn = Q(i, 0.6, 0.045);
             g.quadO(a, b, c, d, [0.72, 0.74, 0.76], inn); g.quadO(a2, b2, c2, d2, [0.6, 0.62, 0.64], inn); g.quadO(d, c, c2, d2, [0.74, 0.76, 0.78], inn);
@@ -872,6 +901,7 @@
             const a = foot(i, -0.15, -0.05), b = foot(i + 1, -0.15, -0.05), c = Q(i + 1, wT[i + 1], -0.05), d = Q(i, wT[i], -0.05), a2 = foot(i, -0.6, 0.5), b2 = foot(i + 1, -0.6, 0.5), c2 = Q(i + 1, wT[i + 1], 0.5), d2 = Q(i, wT[i], 0.5), inn = Q(i, 0.3, 0.22);
             const kg = kz.get(T.px[i], T.pz[i]), u0 = i * T.ds / 10, u1 = (i + 1) * T.ds / 10, uy = (p, u) => [u, (p[1] - T.hy[i]) / 10], fc = (p, q, r, t, cc, w0, w1, o) => kg.quadO(p, q, r, t, cc, o, [uy(p, w0), uy(q, w1), uy(r, w1), uy(t, w0)]), es = side * 0.055;
             fc(a, b, c, d, col, u0, u1, inn); fc(a2, b2, c2, d2, col.map(v => v * 0.85), u0 + 0.13, u1 + 0.13, inn); kg.quadO(d, c, c2, d2, top, Q(i, -2, 0.22), [[u0 + 0.07, 0.31], [u1 + 0.07, 0.31], [u1 + 0.07, 0.365], [u0 + 0.07, 0.365]]);
+            if (LOD.tier > 1) cope(kg, Q(i, wT[i], 0.225), Q(i + 1, wT[i + 1], 0.225), [T.nx[i], T.nz[i]], 0.275, i * 2 + (side > 0 ? 1 : 0), col);
             if (!(i && nd[i - 1]) || steelAt(i - 1, side)) fc(a, a2, d2, d, col.map(v => v * 0.95), u0, u0 + es, Q(i + 1, 0.3, 0.22)); if (i + 2 >= N || !nd[i + 2] || steelAt(i + 1, side)) fc(b, b2, c2, c, col.map(v => v * 0.95), u1, u1 + es, inn);   // (closed square at both ends)
           } else if (!nd[i] && !onBr[i] && !vAt[i] && i % 25 === 0 && i > 2 && i < iE - 2 && !SB.mouthV[side > 0 ? 1 : 0][i]) mkPosts.push([i, side]);
         }
