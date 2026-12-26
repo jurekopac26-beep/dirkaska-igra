@@ -368,6 +368,40 @@
     return (FAS = { tex: t, v, white: [0.5, 1 - (b + 16) / PH] });
   };
 
+  /* a bare bank as cut by a road through a volcano's slope: brown earth in layers, runnels down it, angular andesite blocks (5-60 cm) bedded in it, their tops in the light
+     and the earth under them in the shade, moss here and there. 6 x 6 m, repeats both ways; the ground's material takes it on the steep faces (js/world-hakone.js) */
+  let SKA = null;
+  API.hkSkala = function () {
+    if (SKA) return SKA;
+    const { TAU, clamp, lerp, sstep } = API, S = 512, R = rng(4177), cv = document.createElement('canvas'); cv.width = cv.height = S; const cx = cv.getContext('2d'), img = cx.createImageData(S, S), d = img.data;
+    const net = (P, Q) => {   // (value noise over a lattice of P x Q cells that wraps round)
+      const L = Float32Array.from({ length: P * Q }, () => R()), kx = P / S, ky = Q / S;
+      return (x, y) => { const u = x * kx, v = y * ky, i = u | 0, j = v | 0, fu = u - i, fv = v - j, a = fu * fu * (3 - 2 * fu), b = fv * fv * (3 - 2 * fv), i0 = i % P, i1 = (i + 1) % P, j0 = (j % Q) * P, j1 = ((j + 1) % Q) * P;
+        return (L[i0 + j0] * (1 - a) + L[i1 + j0] * a) * (1 - b) + (L[i0 + j1] * (1 - a) + L[i1 + j1] * a) * b; }; };
+    const H = new Float32Array(S * S), E = new Uint8Array(S * S), N1 = new Float32Array(S * S), TN = new Float32Array(S * S), AO = new Float32Array(S * S).fill(1);   // (height in px, 1 on a stone, the earth's tone, the stone's tone, shade)
+    const big = net(5, 4), mid = net(17, 13), lay = net(4, 24), run = net(44, 4), fin = net(90, 90), gr = net(230, 230), belt = net(5, 7), ma = net(7, 9), mb = net(40, 40);
+    for (let y = 0, o = 0; y < S; y++) for (let x = 0; x < S; x++, o++) {
+      const m = mid(x, y), l = lay(x, y), f = fin(x, y), g = gr(x, y), rn = Math.max(0, run(x, y) - 0.58); H[o] = big(x, y) * 26 + m * 13 + l * 7 - rn * 34 + f * 4.5 + g * 2; N1[o] = 0.4 * l + 0.3 * m + 0.2 * f + 0.14 * g - rn * 0.5; }
+    for (let k = 0; k < 420; k++) {   // the blocks, angular: some big, most small, in belts
+      const r = 2.5 + 30 * Math.pow(R(), 3.6), X = Math.floor(R() * S), Y = Math.floor(R() * S); if (belt(X, Y) < 0.4 + 0.2 * R()) continue;
+      const n = 5 + Math.floor(R() * 3), a0 = R() * TAU, q = 0.6 + 0.35 * R(), tone = 0.72 + 0.42 * R(), gx = (R() - 0.5) * 0.7, gy = (R() - 0.35) * 0.7, m = Math.ceil(r * 1.6), sd = [];
+      for (let e = 0; e < n; e++) { const a = a0 + (e + (R() - 0.5) * 0.7) * TAU / n, w = r * (0.72 + 0.34 * R()); sd.push([Math.cos(a) / w, Math.sin(a) / (w * q)]); }
+      for (let j = -m; j <= m; j++) for (let i = -m; i <= m; i++) { let dd = 0; for (const e of sd) dd = Math.max(dd, i * e[0] + j * e[1]); if (dd > 1.3) continue;
+        const o = ((X + i + S) % S) + ((Y + j + S) % S) * S, wob = (fin(X + i + S, Y + j + S) - 0.5) * 0.22; dd += wob;
+        if (dd < 1) { E[o] = 1; TN[o] = tone; H[o] = H[o] * 0.4 + 9 + r * 0.42 * Math.min(1, (1 - dd) * 2.6) + (i * gx + j * gy) * 0.5; AO[o] = 1 - 0.3 * sstep(0.82, 1, dd); }
+        else if (!E[o]) AO[o] = Math.min(AO[o], 1 - (j > 0 ? 0.5 : 0.18) * sstep(1.3, 1, dd)); }
+    }
+    let m0 = 0;
+    for (let y = 0, o = 0; y < S; y++) for (let x = 0; x < S; x++, o++) {
+      const up = H[((y + 1) % S) * S + x] - H[((y + S - 1) % S) * S + x], si = H[y * S + (x + 1) % S] - H[y * S + (x + S - 1) % S], sh = (E[o] ? clamp(1 + up * 0.05 + si * 0.02, 0.6, 1.14) : clamp(1 + up * 0.085 + si * 0.03, 0.45, 1.5)) * AO[o], t = N1[o];
+      let c = E[o] ? [0.49 * TN[o], 0.465 * TN[o], 0.43 * TN[o]] : [lerp(0.27, 0.54, t), lerp(0.215, 0.45, t), lerp(0.16, 0.355, t)];
+      const mo = sstep(0.56, 0.74, ma(x, y) * 0.7 + mb(x, y) * 0.3) * 0.55; c = [lerp(c[0], 0.3, mo), lerp(c[1], 0.36, mo), lerp(c[2], 0.17, mo)];
+      for (let k = 0; k < 3; k++) { const v = clamp(c[k] * sh, 0, 1) * 255; d[o * 4 + k] = v; m0 += v; } d[o * 4 + 3] = 255; }
+    cx.putImageData(img, 0, 0);
+    const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
+    return (SKA = { tex: t, mean: m0 / (S * S * 3 * 255), cv });
+  };
+
   /* one slope of a roof: A, B the eave, C, D the upper edge over B and A; e = their places along the eave (m), sl = its length up the slope */
   const lerp3 = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t];
   function slope(F, FT, A, B, C, D, e, sl, bnd, col, ins) {

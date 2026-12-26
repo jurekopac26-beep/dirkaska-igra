@@ -54,23 +54,23 @@
     return lc;
   }
 
-  /* ---- the ground's colours (times the grey grit map): early summer's fresh grass (in patches drier or lusher), in autumn straw and pampas gold; under the forest by the road
-     its dark floor of ferns and sasa, farther out the canopy seen from above (mottled deep greens; autumn's reds and golds); sasa on the scrub,
+  /* ---- the ground's colours (times the grey grit map): early summer's rough grass (in patches drier or lusher), in autumn straw and pampas gold; under the forest by the road
+     its floor, brown litter and olive ferns and sasa in patches, farther out the canopy seen from above (mottled deep greens; autumn's reds and golds); sasa on the scrub,
      grey yards between the villages' gardens, grey-brown andesite and soil on the steep faces and the bare rock, the lakes' beds, a mown verge ---- */
   function hkCol(x, z, h, ny, dd) {
     const P = API.VR, m = P.n3(x, z), q = P.n4(x, z), su = HKS;
-    const fo = vrLCf(x, z, 1), sc = vrLCf(x, z, 2), se = vrLCf(x, z, 3), rk = vrLCf(x, z, 4), wa = vrLCf(x, z, 5);
+    const fo = sstep(0.04, 0.6, vrLCf(x, z, 1)), sc = vrLCf(x, z, 2), se = vrLCf(x, z, 3), rk = vrLCf(x, z, 4), wa = vrLCf(x, z, 5);
     let r, g, b;
-    if (su) { r = 0.3 + (m - 0.5) * 0.1 + (q - 0.5) * 0.07; g = 0.42 + (m - 0.5) * 0.09 + (q - 0.5) * 0.05; b = 0.16 + (m - 0.5) * 0.04;
+    if (su) { r = 0.285 + (m - 0.5) * 0.1 + (q - 0.5) * 0.07; g = 0.345 + (m - 0.5) * 0.08 + (q - 0.5) * 0.05; b = 0.155 + (m - 0.5) * 0.04;
       const dry = sstep(0.56, 0.82, P.n5(x * 0.55, z * 0.55)), lush = sstep(0.55, 0.8, P.n7(x * 0.7, z * 0.7));   // (patches of drier, yellower grass and of lusher, darker: the meadows not one green)
-      r += dry * 0.07 - lush * 0.05; g += dry * 0.035 - lush * 0.045; b -= lush * 0.025; }
+      r += dry * 0.09 - lush * 0.05; g += dry * 0.03 - lush * 0.035; b += dry * 0.02 - lush * 0.02; }
     else { r = 0.62 + (m - 0.5) * 0.12 + (q - 0.5) * 0.08; g = 0.52 + (m - 0.5) * 0.1; b = 0.27 + (m - 0.5) * 0.05; }
     if (fo > 0) {
-      const cn = Math.max(sstep(2.5, 15, dd), sstep(13, 34, vrDist(x, z))), t = P.n6(x, z);   // (the canopy from a little past the barrier line: under it the trees stand close)
-      let fr = su ? 0.16 + m * 0.05 : 0.36 + m * 0.08, fg = su ? 0.21 + m * 0.05 : 0.28 + m * 0.05, fb = su ? 0.1 : 0.13;
+      const cn = Math.max(sstep(7, 34, dd), sstep(20, 46, vrDist(x, z))), t = P.n6(x, z), lit = sstep(0.42, 0.66, P.n7(x * 2.3, z * 2.3));   // (the canopy grows out of the floor past the barrier line: there the trees stand close)
+      let fr = su ? lerp(0.16, 0.265, lit) + m * 0.045 : 0.36 + m * 0.08, fg = su ? lerp(0.195, 0.205, lit) + m * 0.035 : 0.28 + m * 0.05, fb = su ? lerp(0.09, 0.13, lit) : 0.13;
       if (cn > 0) {
         let cr, cg, cb;
-        if (su) { cr = 0.08 + 0.06 * t + 0.03 * q; cg = 0.17 + 0.09 * t + 0.05 * q; cb = 0.07 + 0.035 * t; }
+        if (su) { cr = 0.095 + 0.07 * t + 0.03 * q; cg = 0.16 + 0.085 * t + 0.04 * q; cb = 0.07 + 0.035 * t; }
         else { const red = sstep(0.56, 0.8, P.n7(x * 1.3, z * 1.3)), gold = sstep(0.5, 0.76, P.n5(x * 2, z * 2)) * 0.7;
           cr = lerp(lerp(0.2 + 0.08 * t, 0.62 + 0.1 * t, gold), 0.6 + 0.1 * t, red); cg = lerp(lerp(0.27 + 0.08 * t, 0.46 + 0.08 * t, gold), 0.2 + 0.06 * t, red); cb = 0.1; }
         fr = lerp(fr, cr, cn); fg = lerp(fg, cg, cn); fb = lerp(fb, cb, cn);
@@ -79,10 +79,12 @@
     }
     r = lerp(r, 0.26 + m * 0.05, sc * 0.85); g = lerp(g, 0.4 + m * 0.05, sc * 0.85); b = lerp(b, 0.13, sc * 0.85);
     if (se > 0) { const gs = sstep(0.4, 0.7, P.n2(x * 1.5, z * 1.5)); r = lerp(r, lerp(0.56, 0.36, gs), se * 0.75); g = lerp(g, lerp(0.55, 0.48, gs), se * 0.75); b = lerp(b, lerp(0.51, 0.22, gs), se * 0.75); }
-    const st = Math.max(rk * 0.9, sstep(0.78, 0.55, ny) * 0.9); r = lerp(r, 0.47 + m * 0.06, st); g = lerp(g, 0.43 + m * 0.05, st); b = lerp(b, 0.37 + m * 0.05, st);
+    const st = Math.max(rk * 0.9, sstep(0.78, 0.55, ny) * 0.9), so = st > 0 ? sstep(0.4, 0.68, P.n7(x * 1.7, z * 1.7)) : 0,   // (rock, in patches soil; in summer between them moss, ferns and sasa, less where it is steepest)
+      ug = su && st > 0 ? sstep(0.36, 0.58, P.n5(x * 2.3, z * 2.3)) * (0.55 + 0.35 * fo) * sstep(0.4, 0.66, ny) : 0;
+    r = lerp(r, lerp(lerp(0.47, 0.34, so), 0.2, ug) + m * 0.06, st); g = lerp(g, lerp(lerp(0.44, 0.285, so), 0.285, ug) + m * 0.06, st); b = lerp(b, lerp(lerp(0.385, 0.205, so), 0.105, ug) + m * 0.04, st);
     let wr = wa; if (wr > 0 && HKV) { const v = hkBed(x, z); if (v && h > v.y + 0.2) wr = 0; }   // (beside the dug river bed the land cover's 16 m water cells reach up its banks: those are land)
     r = lerp(r, 0.2, wr); g = lerp(g, 0.29, wr); b = lerp(b, 0.33, wr);   // (the water: Lake Ashi's surface in the corridor is the ground itself, levelled, hkFix)
-    if (dd < 4) { const t = sstep(4, 0.5, dd) * 0.45 * (1 - 0.9 * Math.min(1, fo + se)); r = lerp(r, su ? 0.37 : 0.5, t); g = lerp(g, su ? 0.45 : 0.47, t); b = lerp(b, su ? 0.2 : 0.3, t); }   // (mown only where the land is open)
+    if (dd < 4) { const t = sstep(4, 0.5, dd) * 0.45 * (1 - 0.9 * Math.min(1, fo + se)); r = lerp(r, su ? 0.35 : 0.5, t); g = lerp(g, su ? 0.4 : 0.47, t); b = lerp(b, su ? 0.19 : 0.3, t); }   // (mown only where the land is open)
     HKC[0] = r; HKC[1] = g; HKC[2] = b; return HKC;
   }
   function hkGCol(x, z) {   // the terrain mesh's own vertex colour at (x, z) (bilinear over the grid vertices, each coloured as in hkTileGeo)
@@ -625,7 +627,13 @@
 
     /* ---- terrain tiles ---- */
     let nFar = 0, nTiles = 0;
-    const tMat = pkGroundMat(), gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
+    const RKT = API.hkSkala(), tMat = pkGroundMat(), tWas = tMat.onBeforeCompile, gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
+    // (steep ground takes the picture of a bare bank, 6 x 6 m, laid on the slope's own plane, instead of the grit drawn out sideways; between the two the stones come through first; snow keeps the grit)
+    tMat.onBeforeCompile = (sh, rr) => { tWas(sh, rr); sh.uniforms.hkRk = { value: RKT.tex };
+      sh.fragmentShader = sh.fragmentShader.replace('varying float vSteep;', 'uniform sampler2D hkRk;\nvarying float vSteep;')
+        .replace('if ( pkSt > 0.01 ) {', 'vec3 hkR = vec3( 0.0 ); float hkM = 0.0;\n  if ( pkSt > 0.01 ) {')
+        .replace(/pkG = mix\( pkG, mix\( pkR,[^;]*;/, m => m + '\n    hkR = mix( texture2D( hkRk, vec2( vUv.x * 1.6667, vPkY * 0.16667 ) ).rgb, texture2D( hkRk, vec2( vUv.y * 1.6667 + 0.5, vPkY * 0.16667 ) ).rgb, smoothstep( 0.3, 0.7, pkWx ) ); hkM = smoothstep( 0.25, 0.75, pkSt + ( hkR.g - 0.33 ) * 0.9 ) * ( 1.0 - pkW ) * ( 1.0 - pkSc );')
+        .replace(/diffuseColor\.rgb \*= mix\( mix\( pkG,[^;]*;/, m => m + '\n  diffuseColor.rgb = mix( diffuseColor.rgb, hkR * mix( vColor, vec3( dot( vColor, vec3( 0.3333 ) ) ), mix( 0.6, 0.1, smoothstep( 0.0, 0.05, vColor.g - vColor.r ) ) ) * 3.0, hkM );'); };
     yield;
     {
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
@@ -705,7 +713,7 @@
         for (let i = 0; i < N; i++) { let a = 0, b = 0; for (let k = -4; k <= 4; k++) { a += f[W(i + k)]; b += h[W(i + k)]; } F[i] = a / 9; H[i] = b / 9; }
         return { F, H }; });
       const strip = (i, si, x, z) => { const P = API.VR, k = 1 + (P.n3(x, z) - 0.5) * 0.3, lt = sstep(0.35, 0.7, P.n6(x * 1.7, z * 1.7));   // the ground between the edge strip and the barrier (times the grit map)
-        const op = HKS ? [0.36 * k, 0.42 * k, 0.19 * k] : [0.56 * k, 0.48 * k, 0.28 * k], fl = HKS ? mixC([0.19, 0.24, 0.11], [0.31, 0.26, 0.17], lt) : mixC([0.3, 0.27, 0.14], [0.46, 0.31, 0.17], lt);
+        const op = HKS ? [0.36 * k, 0.42 * k, 0.19 * k] : [0.56 * k, 0.48 * k, 0.28 * k], fl = HKS ? mixC([0.19, 0.24, 0.11], [0.285, 0.26, 0.16], lt) : mixC([0.3, 0.27, 0.14], [0.46, 0.31, 0.17], lt);
         return mixC(mixC(op, fl, sstep(0.25, 0.7, zone[si].F[i])), [0.5 * k, 0.49 * k, 0.47 * k], sstep(0.3, 0.75, zone[si].H[i]) * 0.85); };
       const edgeC = (i, si) => mulC(EDGE, (0.93 + 0.1 * API.VR.n3(T.px[i] + si * 40, T.pz[i])) * (1 - 0.14 * zone[si].F[i]));   // (darker, mossier under the trees)
       const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const bar = side > 0 ? T.br[i] : T.bl[i];
@@ -716,9 +724,21 @@
           const sl = k === 2 ? vrSlope(x, z) : 0, c = hkCol(x, z, T.hy[i] + y, 1 / Math.sqrt(1 + sl * sl), Math.max(0, o - bar)).slice(); return k === 2 ? mixC(c, strip(i, si, x, z), 0.5) : c; })); } return a; });
       yield;   // (krog 6: the verge colours above, the road chunks below: in separate frames)
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
+      /* the steep faces right past the barrier line (between two legs of the hairpins, over a cutting): not the turf drawn out down them but a face of soil and
+         andesite in five rows, each point a little out of line, so its facets catch the light; turf hangs over the top edge, moss in the seams. How far
+         a sample's strip k is such a face: 0-1 (its points out of line by as much, so the strips beside it meet it without a gap) */
+      const faceA = (q, k) => { const dy = Math.abs(q[k + 1][1] - q[k][1]); return dy > 1.1 * (q[k + 1][0] - q[k][0]) ? clamp((dy - 0.7) / 0.9, 0, 1) : 0; };
+      const hsh = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+      const faceP = (i, side, q, cc, k, r, amp) => { const t = r / 5; let o = lerp(q[k][0], q[k + 1][0], t); const y = lerp(q[k][1], q[k + 1][1], t), out = q[k + 1][1] < q[k][1];
+        if (amp > 0 && t > 0 && t < 1) { const e = amp * (0.06 + 0.5 * hsh(i * 2 + (side > 0 ? 1 : 0), r + k * 7)), o1 = out ? o + e : Math.max(q[2][0] - 0.15, o - e * 0.7), nr = vrNear(T.px[i] + T.nx[i] * side * o1, T.pz[i] + T.nz[i] * side * o1); if (nr.i < 0 || nr.dd >= 0.3) o = o1; }
+        const p = Pt(i, side * o, y), P = API.VR, dt = out ? y - q[k][1] : y - q[k + 1][1], v = sstep(0.36, 0.62, P.n7(p[0] * 2.1 + p[1] * 1.3, p[2] * 2.1 - p[1])), u = 0.78 + 0.44 * hsh(i * 3 + side, r * 5 + k), mo = sstep(0.5, 0.78, P.n5(p[0] * 1.6 + p[1] * 1.7, p[2] * 1.6));
+        const c = mulC(mixC([0.46, 0.44, 0.41], [0.56, 0.56, 0.56], v), u); const e = mixC(c, HKS ? [0.31, 0.45, 0.17] : [0.5, 0.42, 0.22], Math.min(0.9, mo * 0.6 + sstep(-0.3 - 1.5 * hsh(i * 5 + side, 3), 0, dt))); return [p, t > 0 && t < 1 ? e : mixC(e, cc[t ? k + 1 : k], 0.6)]; };
+      const faceQ = (gk, i, j, side, qi, qj, ci, cj, k, ai, aj) => { const m = side * ((qi[k][0] + qi[k + 1][0]) / 2 + (qi[k + 1][1] < qi[k][1] ? -6 : 6)), ins = Pt(i, m, Math.min(qi[k][1], qi[k + 1][1]) - 3);
+        let A = faceP(i, side, qi, ci, k, 0, ai), B = faceP(j, side, qj, cj, k, 0, aj);
+        for (let r = 1; r <= 5; r++) { const C = faceP(j, side, qj, cj, k, r, aj), D = faceP(i, side, qi, ci, k, r, ai); gk.quadO(A[0], B[0], C[0], D[0], A[1], ins, [wuv(A[0]), wuv(B[0]), wuv(C[0]), wuv(D[0])], [A[1], B[1], C[1], D[1]]); A = D; B = C; } };
       for (let c0 = 0; c0 < N; c0 += 60) {
         if (c0 && (c0 / 60) % Math.ceil(N / 60 / 4) === 0) yield;   // (krog 6: the road chunks over a few frames)
-        const gr = new GB(true), gl = new GB(), gs = new GB(true), gv = new GB(true), cE = Math.min(c0 + 60, N);
+        const gr = new GB(true), gl = new GB(), gs = new GB(true), gv = new GB(true), gk = new GB(true), cE = Math.min(c0 + 60, N);
         for (let i = c0; i < cE; i++) {
           const j = W(i + 1), v0 = i * ds / tileL, v1 = (i + 1) * ds / tileL;   // (the lap closes: the last sample joins the first)
           for (let c = 0; c < offs.length - 1; c++) { const o0 = offs[c], o1 = offs[c + 1];
@@ -734,11 +754,12 @@
             if (wk && !mouth) gs.quadUp(Pt(i, side * (w + sw - 0.17), 0.028), Pt(i, side * (w + sw + 0.02), 0.028), Pt(j, side * (w + sw + 0.02), 0.028), Pt(j, side * (w + sw - 0.17), 0.028), [KERB, KERB, KERB, KERB], [uv(w + sw - 0.17, v0), uv(w + sw + 0.02, v0), uv(w + sw + 0.02, v1), uv(w + sw - 0.17, v1)]);
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
               if (k < nf) gs.quadUp(a, b, c, d, [ft, ft, ft, ft], [uv(qi[k][0], v0), uv(qi[k + 1][0], v0), uv(qj[k + 1][0], v1), uv(qj[k][0], v1)]);
-              else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
+              else { const ai = k > 1 && !br ? faceA(qi, k) : 0, aj = k > 1 && !br ? faceA(qj, k) : 0; if (ai + aj > 0) faceQ(gk, i, j, side, qi, qj, ci, cj, k, ai, aj); else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); } }
           }
         }
         if (SC) for (const [si, o0, o1] of [[1, w - 0.45, w - 0.3], [0, -(w - 0.3), -(w - 0.45)]]) for (const run of SC.tek(si, 2, c0, cE)) for (let k = 0; k + 1 < run.length; k++) gl.quadUp(PtF(run[k], o0, 0.036), PtF(run[k], o1, 0.036), PtF(run[k + 1], o1, 0.036), PtF(run[k + 1], o0, 0.036), [wht, wht, wht, wht]);
         addM(gr, aMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat);
+        const mk = addM(gk, tMat); if (mk) mk.geometry.setAttribute('steep', new THREE.BufferAttribute(new Float32Array(mk.geometry.attributes.position.count).fill(1), 1));
       }
       // the side roads' verges (each blends into the ground) and their asphalt, ~512 m to a mesh
       if (SC) { for (let b0 = 0; b0 < N; b0 += 256) { const gb = new RB(true); SC.robovi(gb, b0, Math.min(b0 + 256, N), hkGCol); addM(gb, gMat); } const sM = aMat.clone(); for (const g of SC.asfalt(RB, hkGCol)) { const m = addM(g, sM); if (m) m.userData.stranska = 1; } }
@@ -924,11 +945,14 @@
     let nHyd = 0, nCross = 0, nRailM = 0, nRailWall = 0, nStop = 0, nPortal = 0;
     yield;
     // the plants: one material of leaves (hkLeafTex), their shadows cut out like them
-    const leafT = hkLeafTex(); out.ownTex.push(leafT);
+    const leafT = hkLeafTex(); out.ownTex.push(leafT, RKT.tex);
     const leafMk = () => ouCutMat(new THREE.MeshLambertMaterial({ map: leafT, vertexColors: true, alphaTest: HKAT, side: THREE.DoubleSide }), cut), leafM = leafMk(), leafD = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafT, alphaTest: HKAT });
     const leafF = leafMk(), hyd = new IChunks(hkPlantGeo(4), leafF, 96);   // (a material of their own: out.treeMat is the trees')
     if (rail.length) {
       const bal = [0.42, 0.4, 0.38], balD = [0.34, 0.32, 0.3], top = [0.6, 0.6, 0.62], rust = [0.4, 0.3, 0.24], steel = [0.44, 0.47, 0.47], steelD = [0.3, 0.32, 0.32], conc = [0.68, 0.67, 0.64], mast = [0.5, 0.55, 0.52];
+      // (a wall that holds the bed: concrete cast in lifts of ~1.2 m, its joints, form ties and stains from the facade sheet, darker to the foot; ha, hb: how far the ground lies below A, B)
+      const wallC = (A, B, ha, hb, ins, u0) => { const V = FT.v.C, u1 = u0 / 7.28, u2 = u1 + Math.hypot(B[0] - A[0], B[2] - A[2]) / 7.28, F = fac.get((A[0] + B[0]) / 2, (A[2] + B[2]) / 2), h0 = Math.max(ha, 0) + 0.3, h1 = Math.max(hb, 0) + 0.3, n = clamp(Math.round(Math.max(h0, h1) / 1.2), 1, 8);
+        for (let r = 0; r < n; r++) { const s = r / n, t = (r + 1) / n, [c0, c1] = [s, t].map(e => [0.88 - 0.23 * e, 0.94 - 0.245 * e, 1 - 0.26 * e]); F.quadO([A[0], A[1] - h0 * s, A[2]], [B[0], B[1] - h1 * s, B[2]], [B[0], B[1] - h1 * t, B[2]], [A[0], A[1] - h0 * t, A[2]], c0, ins, [[u1, V[1]], [u2, V[1]], [u2, V[0]], [u1, V[0]]], [c0, c0, c1, c1]); } };
       /* the Deyama bridge over the Hayakawa (1917): the one span OpenStreetMap maps as a truss (way 242460443, 60 m). A through truss of the double Warren kind
          (two sets of diagonals, no posts), painted deep green (docs/proge/hakone.md); its depth is an estimate (clear of the overhead line). The other
          bridges of the line are plain girders: their colour is not known, so a neutral grey */
@@ -993,14 +1017,14 @@
             for (let j = 0; j < 3; j++) g.quadUp(Pm(a, sa[j][0], sa[j][1]), Pm(a, sa[j + 1][0], sa[j + 1][1]), Pm(b, sb[j + 1][0], sb[j + 1][1]), Pm(b, sb[j][0], sb[j][1]), [cb[j], cb[j + 1], cb[j + 1], cb[j]]);
             if (Math.min(a.dd, b.dd) < 18) for (const j of [0, 3]) {   // (as far as the even bank of hkBench)
               const A = Pm(a, sa[j][0], sa[j][1]), B = Pm(b, sb[j][0], sb[j][1]), ga = vrGround(A[0], A[2]), gb = vrGround(B[0], B[2]); if (ga > A[1] - 0.25 && gb > B[1] - 0.25) continue;
-              g.quadO(A, B, [B[0], Math.min(B[1], gb) - 0.3, B[2]], [A[0], Math.min(A[1], ga) - 0.3, A[2]], conc, inn); nRailWall += l;
+              wallC(A, B, A[1] - ga, B[1] - gb, inn, nRailM - l); nRailWall += l;
             }
             // (the wall's end where the bed stops: a bridge, the verge of the road, the end of a siding)
             const bed = (c, d) => !!d && c.g === 0 && Math.min(c.dd, d.dd) >= 0.3;
             for (const [P, sP, open, o] of [[a, sa, k === 0 || (q[k - 1].g !== 2 && !bed(q[k - 1], a)), b], [b, sb, b.g !== 2 && (k + 2 === q.length || !bed(b, q[k + 2])), a]]) {
               if (!open || P.dd > 18) continue; const A = Pm(P, sP[0][0], sP[0][1]), B = Pm(P, sP[3][0], sP[3][1]), C = Pm(P, sP[1][0], 0), E = Pm(P, sP[2][0], 0), ga = vrGround(A[0], A[2]), gb = vrGround(B[0], B[2]);
               if (Math.min(ga - A[1], gb - B[1]) > -0.25) continue;
-              g.quadO(A, B, [B[0], Math.min(B[1], gb) - 0.3, B[2]], [A[0], Math.min(A[1], ga) - 0.3, A[2]], conc, [o.x, A[1] - 0.5, o.z]); g.quadO(A, C, E, B, conc, [o.x, A[1] - 0.5, o.z]);
+              wallC(A, B, A[1] - ga, B[1] - gb, [o.x, A[1] - 0.5, o.z], 0); g.quadO(A, C, E, B, conc, [o.x, A[1] - 0.5, o.z]);
             }
             // hydrangeas along it, both sides (not by the road, not on the steep banks)
             if (vrDist(a.x, a.z) < 60) for (const sd of [-1, 1]) for (let f = 0; f < 1; f += 0.55) {
@@ -1304,7 +1328,10 @@
     // the shared packages draw the ferns, sasa and grass as bright faceted domes: here their greens come down to the plants' own (hkPlantGeo) and the facets' normals towards the vertical
     root.traverse(o => { if (!o.isMesh || o.name !== 'rob' || !o.userData.rob) return; const c = o.geometry.attributes.color, n = o.geometry.attributes.normal; if (!c || !n) return;
       for (let i = 0; i < c.count; i++) { const cr = c.getX(i), cg = c.getY(i), x = n.getX(i) * 0.4, y = n.getY(i) * 0.4 + 0.6, z = n.getZ(i) * 0.4, l = Math.hypot(x, y, z) || 1; n.setXYZ(i, x / l, y / l, z / l);
-        if (cg > cr * 1.05) c.setXYZ(i, cr * 0.74, cg * 0.6, c.getZ(i) * 0.8); } c.needsUpdate = n.needsUpdate = true; });
+        if (cg > cr * 1.25) c.setXYZ(i, cr * 0.74, cg * 0.6, c.getZ(i) * 0.8);
+        else if (y > 0.82 && cr < 0.62 && cr < cg * 1.4 && c.getZ(i) < cr * 0.86) { const p = o.geometry.attributes.position, G = hkGCol(p.getX(i) + o.position.x, p.getZ(i) + o.position.z); c.setXYZ(i, lerp(G[0] * 0.86, cr, 0.25), lerp(G[1] * 0.86, cg, 0.25), lerp(G[2] * 0.86, c.getZ(i), 0.25)); }
+        else if (cg > cr * 1.04) c.setXYZ(i, cr * 0.72, cg * 0.68, c.getZ(i) * 0.74); }   // (their flat polygons of dry grass and leaf litter: nearly the ground's own colour)
+      c.needsUpdate = n.needsUpdate = true; });
     out.stats = { trees: nTrees, fill: nFill, sasa: nSasa, tiles: nTiles, farTiles: nFar, rails: +(nRail / (2 * N)).toFixed(3), base, buildings: nBld, poles: nPoles, hydrangeas: nHyd, crossings: nCross, railM: Math.round(nRailM), railWallM: Math.round(nRailWall), stops: nStop, portals: nPortal, cedars: nCedar, paving: nPave, far: FAR ? FAR.P0.length / 3 : 0, boats: FAR ? FAR.boats.length : 0, fujiOver: !!(FAR && FAR.mesh2), stranske: SC ? SC.n : 0, stebricki: nStb };   // (read by the tests)
     return out;
   }
