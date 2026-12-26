@@ -78,34 +78,45 @@
       sheet(xa, xb, ...side(in0), 0.004, o.dark ? GT : GL);
       sheet(xa - L * 0.14, xa - L * 0.22, ...side(in0 + 0.07), 0.0048, o.dark ? [0.14, 0.16, 0.2] : GH); };   // (the glint)
     // sliding: the hole in front, the glass slid back over the roof on its rails
+    const KR = K.fitted.krilo && M && M.def.mounts && M.def.mounts.krilo;   // (a lorry's big wing: its feet reach further forward)
     const slide = (xm, zm, len, half, dark) => { if (sc) return pane(xm, zm, len, half, { dark }); zm *= q; half *= q; if (xm - len / 2 < XB) { const a = xm + len / 2; len = a - XB; xm = (a + XB) / 2; if (len < 0.06) return; }
-      const xa = xm + len / 2, xb = xm - len / 2, back = Math.min(len * 0.62, xb - (m.back != null ? XB : m.x0));   // (slid back no further than the roof: JASTREB's short one)
+      const xa = xm + len / 2, xb = xm - len / 2, back = Math.max(0, Math.min(len * 0.62, xb - (m.back != null && !K.fitted.krilo ? XB : Math.max(XB, m.x0 + 0.03, KR && KR.s ? KR.front + 0.24 : -9))));   // (slid back no further than the roof: JASTREB's short one)
       sheet(xa + 0.016, xb - 0.016, zm - half - 0.016, zm + half + 0.016, 0.002, RUB);
       sheet(xa, xb, zm - half, zm + half, 0.004, HOLE);
       pane(xm - back, zm / q, len, half / q, { dark, lift: 0.02 });
       for (const sd of [-1, 1]) { const z = zm + sd * (half + 0.008), y = (x) => K.topY(x, z); face(K, [[xa, y(xa) + 0.003, z], [xb - back, y(xb - back) + 0.003, z], [xb - back, y(xb - back) + 0.022, z], [xa - back, y(xa - back) + 0.022, z]], RUB, [0, 0, sd]); } };
-    const F = m.xf, at = (len) => F - len / 2, X0 = m.x0, X1 = m.x1;   // (a window's front edge over the front seats: its middle at(len); the roof from the spoiler's leading edge to the windscreen's top)
+    // a flat bar lying on the roof from xa back to xb between z0 and z1, h tall: its top and the walls round it
+    const bar = (xa, xb, z0, z1, h, col, wc) => { const P = sheet(xa, xb, z0, z1, h, col), low = (p) => [p[0], p[1] - h - 0.003, p[2]], w = (a, b, out) => face(K, [a, b, low(b), low(a)], wc, out), e = P.length - 1;
+      for (let i = 0; i < e; i++) { w(P[i][0], P[i + 1][0], [0, 0, -1]); w(P[i][P[i].length - 1], P[i + 1][P[i + 1].length - 1], [0, 0, 1]); }
+      for (const [r, d] of [[P[0], 1], [P[e], -1]]) for (let j = 0; j < r.length - 1; j++) w(r[j], r[j + 1], [d, 0, 0]); };
+    const LR = [9, 11, 12, 16].includes(K.fitted.relijske_luci) && M && M.def.mounts && M.def.mounts.relijske_luci, F = LR && LR.roof ? Math.min(m.xf, LR.roof[0] - 0.12) : m.xf, at = (len) => F - len / 2, X0 = m.x0, X1 = m.x1;   // (a window's front edge over the front seats: its middle at(len); the roof from the spoiler's leading edge to the windscreen's top)
     K.part(m.part || 'body', () => { switch (n) {   // (in the roof's part: the body's, never a door's, where a door's region reaches over the roof's edge)
       case 1: band(F, F - 0.2); break;
       case 2: band(F, F - 0.36); break;
       case 3: band(F, F - 0.6); break;
       case 4: band(F, F - 0.32); band(m.xr + 0.16, m.xr - 0.16); break;   // (over the front seats and over the rear bench)
-      case 5: pane(at(0.34), 0, 0.34, 0.17, { tilt: 0.03 }); break;
+      case 5: { const g = M && M.id === 'ris' ? 1.45 : 1; pane(at(0.36 * g), 0, 0.36 * g, 0.19 * g, { tilt: 0.045 * g, frame: AL }); } break;   // (one small square, tilted, in a metal frame)
       case 6: pane(at(0.38), 0, 0.38, 0.22, { tilt: 0.035 }); if (!sc) { const xa = F + 0.02, y = (z) => K.topY(xa, z);   // (the wind deflector: a black lip ahead of it)
         const d = 0.25 * q; face(K, [[xa, y(-d) + 0.002, -d], [xa, y(d) + 0.002, d], [xa + 0.012, y(d) + 0.03, d], [xa + 0.012, y(-d) + 0.03, -d]], RUB, [1, 0.3, 0]); } break;
       case 7: pane(at(0.38), 0, 0.38, 0.22, { tilt: 0.035, dark: true }); break;
       case 8: pane(at(0.5), 0, 0.5, 0.32, { tilt: 0.045 }); break;
       case 9: slide(at(0.36), 0, 0.36, 0.2); break;
       case 10: slide(at(0.46), 0, 0.46, 0.3); break;
-      case 11: for (const z of [-0.27, 0.27]) slide(at(0.34), z, 0.34, 0.13); break;
+      case 11: { const l = m.back != null ? Math.max(0.18, Math.min(0.42, (F - XB) * 0.48)) : 0.42; for (const z of [-0.255, 0.255]) slide(at(l), z, l, 0.2); } break;   // (two big ones side by side, slid open)
       case 12: slide(at(0.42), 0, 0.42, 0.26, true); break;
       case 13: case 14: band(X1 - 0.03, m.back != null ? XB : X0 + 0.42, { dark: n === 14 }); break;
       case 15: pane((X1 - 0.02 + X0 + 0.06) / 2, 0, X1 - 0.02 - (X0 + 0.06), 0.53); break;
-      case 16: { const r0 = Math.max(X0 + 0.25, XB + 0.035), xm = (X1 - 0.04 + r0) / 2, len = X1 - 0.04 - r0, CW = weave(CF, RF); if (len < 0.06) break;   // (a carbon frame, a carbon bow across its middle)
-        const a = 0.5 * q, b = 0.47 * q, c = 0.46 * q;
-        sheet(xm + len / 2 + 0.035, xm - len / 2 - 0.035, -a, a, 0.0015, CW(0, 0)); sheet(xm + len / 2 + 0.035, xm - len / 2 - 0.035, -a, -b, 0.0025, CW(0, 1)); sheet(xm + len / 2 + 0.035, xm - len / 2 - 0.035, b, a, 0.0025, CW(0, 1));
-        pane(xm, 0, len, 0.44, { frame: CF });
-        sheet(xm + 0.03, xm - 0.03, -c, c, 0.006, CW(1, 0)); break; }
+      case 16: { const xa = X1 - 0.03, xb = Math.max(m.back != null && !K.fitted.krilo ? -9 : X0 + 0.12, XB + 0.01), L = xa - xb; if (L < 0.12) break;   // (the whole roof of glass in a raised carbon frame: wide sides, bows across, a deflector on its front edge)
+        const h = 0.018, E = (x) => Math.min(0.57, RW(x) - 0.015), s = Math.min(0.075, L * 0.12), t = Math.min(0.07, L * 0.12), In = (d) => [(x) => d - E(x), (x) => E(x) - d], bows = L > 0.9 ? 2 : 1;
+        sheet(xa - 0.01, xb + 0.01, ...In(0.02), 0.006, GL);
+        for (let i = 0; i <= bows; i++) { const p = xa - t - (L - 2 * t) * (i + 0.18) / (bows + 1); sheet(p, p - 0.05, ...In(s + 0.03), 0.0068, GH); }   // (a glint on each pane)
+        bar(xa, xa - t, ...In(0), h, CF, RF); bar(xb + t, xb, ...In(0), h, CF, RF);
+        for (const sd of [-1, 1]) bar(xa - t, xb + t, (x) => sd > 0 ? E(x) - s : -E(x), (x) => sd > 0 ? E(x) : s - E(x), h, RF, CF);
+        for (let i = 1; i <= bows; i++) { const p = xa - L * i / (bows + 1); bar(p + 0.03, p - 0.03, ...In(s), h, CF, RF); }
+        if (!sc && ![9, 11, 12, 16].includes(K.fitted.relijske_luci)) { const d = Math.min(0.46, E(xa) - 0.06), y = K.topY(xa, 0), yd = K.topY(xa, d), f = 0.055;   // (the wind deflector)
+          face(K, [[xa - 0.012, yd + h - 0.002, -d], [xa - 0.012, y + h - 0.002, 0], [xa - 0.012, yd + h - 0.002, d], [xa - 0.045, yd + h + f * 0.7, d * 0.94], [xa - 0.045, y + h + f, 0], [xa - 0.045, yd + h + f * 0.7, -d * 0.94]], CF, [1, 0, 0]);
+          face(K, [[xa - 0.014, yd + h - 0.002, -d], [xa - 0.014, y + h - 0.002, 0], [xa - 0.014, yd + h - 0.002, d], [xa - 0.047, yd + h + f * 0.7, d * 0.94], [xa - 0.047, y + h + f, 0], [xa - 0.047, yd + h + f * 0.7, -d * 0.94]], RF, [-1, 0, 0]); }
+        break; }
     } });
   }
 
