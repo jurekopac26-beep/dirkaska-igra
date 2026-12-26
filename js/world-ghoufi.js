@@ -594,7 +594,7 @@
   vec3 ghR = ghV * vec3( 1.05, 1.04, 1.0 ) * ( 0.48 + 1.1 * ghA.r ) * ( 0.94 + 0.3 * ( ghC.b - 0.5 ) );
   diffuseColor.rgb = mix( diffuseColor.rgb, ghR, ghK );${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leaning face shows its broken top like the slabs around it, only an upright one its layers)' : ''}
   #if NUM_DIR_LIGHTS > 0
-    pkE = mix( pkE, ( ghA.g - texture2D( ghT, ( ghP + pkO / max( pkOl, 1e-3 ) * 0.09 ) / 12.0 ).g ) * 1.35 * min( pkOl / max( pkL.y, 0.2 ), 2.0 ), ghK * ( 1.0 - pkSt ) );
+    pkE = mix( pkE, ( ghA.g - texture2D( ghT, ( ghP + pkO / max( pkOl, 1e-3 ) * 0.09 ) / 12.0 ).g ) * 1.35 * min( pkOl / max( pkL.y, 0.2 ), 1.15 ), ghK * ( 1.0 - pkSt ) );   // (a low sun would make dried mud of the slabs)
   #endif
   if ( ghSl > 0.01 ) {
     float ghX = abs( ghN.x ) / ( abs( ghN.x ) + abs( ghN.z ) + 1e-4 ); ghX = smoothstep( 0.35, 0.65, ghX );
