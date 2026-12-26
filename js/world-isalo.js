@@ -521,7 +521,7 @@
       for (const [x, z] of pachy) { if (nrDist(x, z) < 6) continue; const hq = crH(x, z, 87), hgt = 0.7 + hq * 0.8; plant(3, x, z, hgt, hgt * 0.9, [1, 1, 1]); nPachy++; }
     }
     /* ---- the termite mounds of the savanna (Coarctotermes clepsydra, the only mound builder of the south-west, on the Horombe plateau and at Isalo): blunt
-       cones of bare reddish earth, 10-80 cm high (0.34 m on average) and 15-145 cm wide (0.59 m), 30-107 lived-in ones to the hectare (here about 50); the fire leaves them
+       cones of bare reddish earth, 10-80 cm high (0.34 m on average) and 15-145 cm wide (0.59 m), 30-107 lived-in ones to the hectare (here up to 50, the smallest left out where the grass hides them); the fire leaves them
        standing, so they show best on the burnt patches. Their places are an estimate (no map has them) ---- */
     let nMound = 0;
     for (let i = 0, st = Math.max(1, Math.round(10 / ds)); i < N; i += st) for (const side of [-1, 1]) for (let b = 0; b < 4; b++) {   // (a cell of 10 x 10 m, one mound at the most)
@@ -531,6 +531,7 @@
       const nn = nrNear(x, z); if (nn.i < 0 || nn.dd < 3 || nn.dd > 52 || kindAt(nn.i)) continue;
       if (naSR(x, z)) continue;
       const q = crH(x, z, 144), hgt = 0.18 + 0.62 * q * q * q + 0.06 * q, wid = Math.min(1.45, hgt * (1.45 + crH(x, z, 145) * 0.7)), k = 0.86 + crH(x, z, 146) * 0.2, gc = ggC(x, z, k);
+      if (hgt < 0.26 && !burnt(x, z)) continue;   // (hidden in the tall grass)
       TK[5].add(x, nrGround(x, z) - 0.02, z, crH(x, z, 147) * TAU, wid, hgt, [gc[0] * 0.92, gc[1] * 0.76, gc[2] * 0.7]); nMound++;
     }
     TK.forEach((t, k) => t.addTo(root, k !== 2));   // (the grass casts no shadow of its own: its foot is dark)
