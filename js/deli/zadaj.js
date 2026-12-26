@@ -275,7 +275,11 @@
   // ================================================================ prtljaznik: the lid (a hatch: the tailgate) over the stock one's paint
   // The lid's skin laid on the main loft's top a few mm out (K.topY): from its rear edge x0 to x1, across its width; the window above it (a
   // hatch's: glass) framed, edged, its lexan's border; the lid's own lip spoiler at x1; quick-release pins; the garnish (the stock's dark band)
-  function prtljaznik(K, n, m) {
+  const WLID = { panter: 1, perun: 1, zmaj: 1, kozorog: 1, tiger: 1, tornado: 1, sakal: 1, orel: 1, ris: 1, mrmot: 1, skobec: 1, sokol: 1 };   // (their stock wing stands on the lid's rear edge: the lid's own spoiler at its front one)
+  // the fitted tail lamps' inner edge and height (null: the car's own lamps): the lid's spoiler ends beside them
+  DELI.tailIn = (K, M) => { const L = [5, 8, 13].indexOf(K.fitted && K.fitted.zadnje_luci), t = M && M.def.mounts.zadnje_luci; if (L < 0 || !t) return null;
+    const R = tailPlan(K, L, t, M), q = R.Q; return { b: R.band, z: t.zc + Math.min(...q.map(p => p[0])), y0: t.yc + Math.min(...q.map(p => p[1])), y1: t.yc + Math.max(...q.map(p => p[1])) }; };
+  function prtljaznik(K, n, m, M) {
     const X0 = m.x[0], X1 = m.x[1], XG = m.glass, W = m.w, P = K.paint, F = m.face;
     // a point of the top at t (0: X0 .. 1: X1; 1 .. 2 the window up to XG) and z, lifted along the surface's normal (face: t 0 .. 1 up the
     // upright panel, facing back; its 'up' along the surface, as the top's, toward t 0)
@@ -322,6 +326,51 @@
     const big = (col) => { if (m.under && K.fitted[m.under]) return;   // (under: the element fitted over the lid, MODRAS's louvres on its engine cover: no ducktail up through it)
       if (m.wing && K.fitted && K.fitted.krilo) return;
       lip(col, true); for (const sd of [-1, 1]) { const p = pt(0.97, sd * (W - 0.012), 0.002); K.box(p[0] - 0.035, p[1], p[2], 0.07, 0.07, 0.008, 0, col); } };   // (a ducktail with endplates)
+    // ---- the three to buy (5, 10, 16). The spoiler: h out of the lid, a wedge between two feet on it; a deck's stands up at its rear edge (with a
+    // wing there at its front one), an upright lid's juts back at its upper edge; ends: endplates; narrower beside the fitted tail lamps
+    const LV = [5, 10, 16].indexOf(n), fit = K.fitted || {}, q0 = pt(0.02, 0), q1 = pt(0.98, 0), LEN = Math.hypot(q1[0] - q0[0], q1[1] - q0[1]) / 0.96, deck = !F && !XG && q1[0] - q0[0] > Math.abs(q1[1] - q0[1]);
+    const T = DELI.tailIn(K, M), clash = (y0, y1) => T && T.y1 > y0 && T.y0 < y1, band = (y0, y1) => T && T.b && !deck && T.b.y1 > y0 && T.b.y0 < y1;
+    // the carbon lid in squares; the fitted tail lamps and the band between them stay free
+    const sheet = () => { for (let i = 0; i < 5; i++) { const a = 0.03 + 0.188 * i, b = a + 0.188, ya = pt(a, 0)[1], yb = pt(b, 0)[1], lo = Math.min(ya, yb), hi = Math.max(ya, yb), at = (y) => a + (b - a) * (y - ya) / (yb - ya);
+      const w = !deck && clash(lo - 0.004, hi + 0.004) ? Math.min(W - 0.012, T.z - 0.012) : W - 0.012, ps = band(lo, hi) ? [[a, Math.min(b, at(T.b.y0 - 0.006))], [Math.max(a, at(T.b.y1 + 0.006)), b]] : [[a, b]];
+      for (const [t0, t1] of ps) if (t1 - t0 > 0.02) for (let j = 0; j < 8; j++) patch(t0, t1, -w + w * j / 4, -w + w * (j + 1) / 4, (i + j) % 2 ? CF : [0.17, 0.175, 0.19]); } };
+    const over = !!(m.under && fit[m.under]);
+    const duck = (h, ends, col) => { const kw = fit.krilo && M && M.def.mounts.krilo; if (over || (m.wing && fit.krilo) || (deck ? fit.krilo > 2 : fit.krilo === 2 && Math.abs(kw.x - q1[0]) < 0.3)) return; if (deck && fit.krilo) h = Math.min(h, 0.05);   // (a fitted wing's own feet)
+      const rear = deck && !fit.krilo && !WLID[M && M.id]; let ta = 0.975, flat = !!fit.zaluzije;
+      const foot = () => ta - Math.min(0.5, (deck ? 0.08 : 0.1) / LEN); let tb = rear ? 0.025 : foot(); if (rear) ta = tb + Math.min(0.6, 0.12 / LEN);
+      if (T && T.b && !deck) { const ya = pt(0, 0)[1], yb = pt(1, 0)[1], at = (y) => (y - ya) / (yb - ya), yA = pt(ta, 0)[1];   // beside the fitted lamps' band: over it, or flat under it
+        if (T.b.y1 + 0.014 < yA) tb = Math.max(tb, at(T.b.y1 + 0.006)); else if (T.b.y0 < yA + 0.1) { flat = true; if (T.b.y0 - 0.008 < yA) { ta = at(T.b.y0 - 0.008); tb = foot(); } } }
+      const ue = T && T.b && flat ? -0.004 : 0.03, D = deck ? [-0.28, 1] : flat ? [-1, 0.16] : [-0.8, 0.6];
+      let w = W - 0.012; const y0 = pt(tb, w)[1] - 0.02, y1 = pt(ta, w)[1] + D[1] * h; if (clash(y0, y1)) w = Math.min(w, T.z - 0.02);
+      const prof = (z, e) => { const a = pt(ta, z, 0.001), b = pt(tb, z, 0.001), o = rear ? b : deck ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] : a, t = [o[0] + D[0] * h * e, o[1] + D[1] * h * e];
+        return [a, t, deck ? [t[0] - 0.014, t[1] - 0.004] : [t[0] + 0.002, t[1] - 0.014], b].map(p => [p[0], p[1], z]); };
+      const zb = Math.min(m.crease || 0.38 * W, w - 0.08);
+      K.skin([[-w, ends ? 1 : 0.45], [-w + 0.06, 1], [-zb, 1], [zb, 1], [w - 0.06, 1], [w, ends ? 1 : 0.45]].map(([z, e]) => prof(z, e)), (k, e) => e === 1 ? ends || [0.2, 0.205, 0.22] : col, col, col);
+      if (ends) for (const s of [-1, 1]) { const [a, t, , b] = prof(s * (w + 0.004), 1); K.plate(deck ? [a, [t[0] + 0.05, t[1] + 0.022, t[2]], [t[0] - 0.03, t[1] + 0.022, t[2]], b] : [[a[0], a[1] + ue, a[2]], [t[0] - 0.015, t[1] + ue, t[2]], [t[0] - 0.015, t[1] - 0.05, t[2]], b], 0.01, ends); } };
+    // a strip between two lifts (its edge toward t0 at l0, toward t1 at l1), in pieces where the crown bends
+    const slant = (t0, l0, t1, l1, z0, z1, col) => { const zb = m.crease || 0.38 * W, zs = [z0, ...[-zb, zb].filter(z => z > z0 + 0.01 && z < z1 - 0.01), z1], nn = nrm((t0 + t1) / 2);
+      for (let i = 0; i < zs.length - 1; i++) faceOut(K, [pt(t0, zs[i], l0), pt(t0, zs[i + 1], l0), pt(t1, zs[i + 1], l1), pt(t1, zs[i], l1)], col, [nn[0], nn[1], 0]); };
+    // a louvre standing out of the lid, open to the rear (an upright lid's: down): its hood, its dark mouth
+    const vent = (t, z0, z1, h, col) => { const d = Math.min(0.12, 0.06 / LEN), nn = nrm(t), up = [-nn[1], nn[0], 0]; slant(t, h, t + d, 0.005, z0, z1, col);
+      faceOut(K, [pt(t, z0, 0.003), pt(t, z1, 0.003), pt(t, z1, h), pt(t, z0, h)], HOLE, up);
+      for (const [z, s] of [[z0, -1], [z1, 1]]) faceOut(K, [pt(t, z, 0.003), pt(t, z, h), pt(t + d, z, 0.004)], col, [0, 0, s]); };
+    if (LV >= 0) return K.part(m.part || 'trunk', () => { const k = K.rw > 0.5 ? 1.35 : 1;
+      if (!LV) {   // aluminijast: a sheet riveted inside the lid's edge, pressed ribs across it
+        const e = Math.min(0.07, W * 0.12), fin = fit.krilo === 16 && deck; for (const [za, zb] of fin ? [[-W + e, -0.02], [0.02, W - e]] : [[-W + e, W - e]]) patch(0.1, 0.9, za, zb, AL);   // (a slot for the prototype wing's fin)
+        garnish(DK);
+        for (let i = 0; i < 4; i++) { const t = 0.23 + i * 0.18, d = Math.min(0.05, 0.022 / LEN + 0.01), wr = W - e - 0.04;
+          for (const [za, zb] of fin ? [[-wr, -0.04], [0.04, wr]] : [[-wr, wr]]) { slant(t - d, 0.005, t, 0.016, za, zb, AL2); slant(t, 0.016, t + d, 0.005, za, zb, [0.86, 0.87, 0.9]); } }
+        for (const s of [-1, 1]) for (const t of [0.15, 0.4, 0.62, 0.85]) { const p = pt(t, s * (W - e - 0.02), 0.007); faceOut(K, [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const u = pt(t, s * (W - e - 0.02) + a * 0.007, 0.007), nn = nrm(t); return [u[0] + nn[1] * b * 0.007, u[1] - nn[0] * b * 0.007, u[2]]; }), DK, [nrm(t)[0], nrm(t)[1], 0]); }
+        return; }
+      sheet(); garnish(LV > 1 ? RED : DK);
+      if (LV === 1) { frame(CF, 0.05); duck(0.08 * k, null, CF); return; }   // karbonski s spojlerjem
+      // motošport: the window blanked but for a slot, louvres, a tall ducktail between endplates, quick-release pins on red straps
+      if (XG) { patch(1.0, 2.0, -W + 0.004, W - 0.004, CF, 0.0045); patch(1.5, 1.86, -W * 0.5, W * 0.5, [0.3, 0.36, 0.44], 0.0055); if (!fit.zaluzije) for (const s of [-1, 1]) for (const t of [1.3, 1.55, 1.8]) vent(t, s > 0 ? W * 0.58 : -W * 0.92, s > 0 ? W * 0.92 : -W * 0.58, 0.022, [0.24, 0.245, 0.26]); }
+      else if (!over) for (const s of [-1, 1]) for (const t of deck ? [0.4, 0.55, 0.7] : [0.25, 0.42]) if (!band(pt(t, 0)[1] - 0.06, pt(t, 0)[1] + 0.03)) vent(t, s > 0 ? W * 0.14 : -W * 0.72, s > 0 ? W * 0.72 : -W * 0.14, fit.krilo ? 0.012 : 0.019 * k, [0.24, 0.245, 0.26]);
+      duck((deck ? 0.21 : 0.17) * k, RED, CF);
+      for (const t of XG && !F ? fit.zaluzije ? [0.14] : [0.14, 1.9] : [0.16, 0.86]) for (const s of [-1, 1]) { const yp = pt(t, 0)[1]; if (band(yp - 0.05, yp + 0.02)) continue; const z = s * (!deck && clash(yp - 0.06, yp + 0.03) ? Math.min(W - 0.05, T.z - 0.04) : W - 0.05), nn = nrm(t), q = (r, l, kk) => Array.from({ length: kk }, (_, i) => { const a = i / kk * Math.PI * 2 + Math.PI / kk, u = pt(t, z + Math.cos(a) * r, l); return [u[0] + nn[1] * Math.sin(a) * r, u[1] - nn[0] * Math.sin(a) * r, u[2]]; });
+        faceOut(K, q(0.026, 0.008, seg(K, 8)), CHR, [nn[0], nn[1], 0]); const p = pt(t, z, 0.011); faceOut(K, [[-1, 0.3], [1, 0.3], [1, -4], [-1, -4]].map(([a, b]) => [p[0] + nn[1] * b * 0.012, p[1] - nn[0] * b * 0.012, z + a * 0.009]), RED, [nn[0], nn[1], 0]); }
+    });
     K.part(m.part || 'trunk', () => {
       switch (n) {
         case 1: iron([0.45, 0.46, 0.48]); garnish(DK); break;                                                       // jekleni: bare iron, welded
