@@ -133,9 +133,10 @@
     },
     skip(x, z) {   // (true: the builder leaves this one out, it is planted below)
       const D = KD_DR; if (!D) return false; const k = D.key.get(x + '|' + z), t = k ? [k[2], k[3], k[4]] : D.t; if (!t || (!k && t[0] === 1)) return false;
-      D.L.push([x, z, t[0], t[1], t[2]]); API.nrShade(x, z, t[2] * KD_WOODS.cr[t[0]], 1); return true;
+      D.L.push([x, z, t[0], t[1], t[2]]); return true;
     },
-    done() { const D = KD_DR; KD_DR = null; if (D) API.ownRnd(() => kdDrevesa(D)); },
+    // the trees, then the ground's colours once more (whatever asked for one before had it without the crowns' shade), then the grass in those colours
+    done() { const D = KD_DR; KD_DR = null; if (D) API.ownRnd(() => { kdDrevesa(D); API.NR.G.col.fill(NaN); kdTrava(D.o, D.map); }); },
     pick(cl, R, far, x, z) {   // (beyond 150 m: the woods broadleaf, the Sitka spruce planted in blocks of their own, the noise)
       const P = API.NR, r = R(), r2 = R(); let sp, h;
       if (cl === 1) { const blk = P.n1(x * 0.6 + 260, z * 0.6 - 410); sp = blk < 0.3 && r > 0.1 ? 1 : 0; h = sp === 0 ? 13 + r2 * 8 : 15 + r2 * 7; }
@@ -154,7 +155,7 @@
     const near = [0, 1].map(k => new API.IChunks(kdTreeGeo(k), mat, 128)), far = new API.IChunks(kdTreeGeo(2), mat, 192);
     for (const [x, z, sp, h, w] of L) {
       const t = 0.88 + R() * 0.24, c = [t * (0.95 + R() * 0.1), t, t * (0.92 + R() * 0.12)], a = R() * 6.283, d = nrDist(x, z);
-      (sp === 1 ? near[1] : d <= 70 ? near[0] : far).add(x, nrGround(x, z) - 0.1, z, a, w, h, c);
+      (sp === 1 ? near[1] : d <= 70 ? near[0] : far).add(x, nrGround(x, z) - 0.1, z, a, w, h, c); API.nrShade(x, z, w * KD_WOODS.cr[sp], 1);   // (none where add has just left the tree out)
     }
     for (const t of near) t.addTo(grp, tier > 0);
     far.addTo(grp, false);
@@ -609,7 +610,7 @@
   World.ext.kildareList = { kdCard, kdLeafMat, kdUnit, kdLow, KD_LU };   // (the hedges' leaves: js/world-kildare-meje.js)
   // (kildareLise is called last, by js/world-kildare-meje.js: the ways and yards are kept clear by then. Where our own tufts grow, the
   // shared clumps along the verge (js/world.js verge, built later) stay out; the phone sows no tufts of ours and keeps the shared ones)
-  World.ext.kildareLise = (o) => { API.T.def.noTufts = !!(o.out.kdAtlas && API.ownRnd(() => kdTrava(o, o.out.kdAtlas))); return kdLise(o); };
+  World.ext.kildareLise = (o) => { API.T.def.noTufts = !!o.out.kdAtlas && API.LOD.tier > 0; return kdLise(o); };
   function kdLise(o) {
     const T = API.T, ex0 = o.excluded; if (!ex0 || !T || !T.sf || !T.br || !T.bl) return 0;
     o.excluded = (x, z, ...r) => {
@@ -959,7 +960,7 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
   // Where they stand: over the lawn inside the barriers, thick and tall at the barrier's foot where no mower gets, and over the pasture
   // behind it, thinner with the distance. A chunk draws all of its tufts close by and fewer with the distance (they lie in it in no order),
   // none beyond KD_TR: past that a tuft is a pixel or two. None on the phone's tier.
-  const KD_TC = 0.78, KD_TB = 30, KD_TR = 88, KD_TN = 28;   // the grid (m), how far behind the barrier, the farthest drawn, all of them drawn up to there
+  const KD_TC = 0.78, KD_TB = 30, KD_TR = 88, KD_TN = 28, KD_TP = 4.4;   // the grid (m), how far behind the barrier, the farthest drawn, all of them drawn up to there, how far off the pit lane
   function kdOnRace(x, z, r) {   // (within r of one of the other raceways' edges)
     const RW = (API.T.def.sk || {}).race || [], d2 = (KD_RACE_HW() + r) ** 2;
     for (const [, pts] of RW) for (let k = 0; k + 3 < pts.length; k += 2) { const ax = pts[k], az = pts[k + 1], dx = pts[k + 2] - ax, dz = pts[k + 3] - az, dd = dx * dx + dz * dz || 1e-6;
@@ -977,9 +978,10 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
       const ri = r.i, sd = r.lat > 0 ? 1 : -1, a = Math.abs(r.lat), b = a - (sd > 0 ? T.br : T.bl)[ri]; if (b > KD_TB || a - T.w < 2.4) continue;
       const v = NR.n7(x, z) * 0.6 + NR.n4(x, z) * 0.4, foot = Math.max(0, 1 - Math.abs(b + 0.15) / 1.3), p = b < 1.5 ? 0.62 + v * 0.3 + foot * 0.4 : Math.max(0.12, 0.85 - b * 0.026) * (0.6 + v * 0.6);
       if (crH(i, j, 73) > p * LOD.dens) continue;
+      if (road(x, z, 0.7)) continue; const pit = T.pitAt(ri * T.ds); if (pit && pit.sd === sd && a < pit.lout + KD_TP) continue;
       let y, c;
       if (b < 0) { if (T.surface(T.query(x, z, ri, q), 'look') !== 2) continue; const u = o.vergeAt ? o.vergeAt(ri, sd, a) : -9; if (u < -8) { y = nrGround(x, z); c = nrGCol(x, z); } else { y = T.hy[ri] + u; c = VG; } }
-      else { if (road(x, z, 0.7) || kdOnRace(x, z, 0.8) || nrLCf(x, z, 3) > 0.25 || ex(x, z)) continue; y = nrGround(x, z); c = nrGCol(x, z); }
+      else { if (kdOnRace(x, z, 0.8) || nrLCf(x, z, 3) > 0.25 || ex(x, z)) continue; y = nrGround(x, z); c = nrGCol(x, z); }
       const h = (b < 1.5 ? 0.15 + v * 0.1 + foot * 0.42 : 0.24 + v * 0.24) * (0.8 + crH(i, j, 74) * 0.5), t = 0.95 + crH(i, j, 75) * 0.2 + foot * 0.18;
       L.push([crH(i, j, 78), x, y - 0.03, z, crH(i, j, 76) * 6.283, (0.36 + h * 0.8) * (0.85 + crH(i, j, 77) * 0.4), h, [c[0] * avg[0] * t, c[1] * avg[1] * t, c[2] * avg[2] * t]]);
     }
@@ -1027,7 +1029,7 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
     if (API.soPower) API.soPower(o, st, KD_POLE, 4);   // (4: a far span's wires in 4 segments, not 8)
     if (T.def.far && API.rsFar) { o.out.dyn.far = API.rsFar(o.root, T.def.far, 'summer', 6, kdFarCol); st.far = 1; }   // (World.update: no car, back where it was built)
     if (World.ext.kildareDan) st.dan = World.ext.kildareDan(o);   // the race day (js/world-kildare-dan.js)
-    API.ownRnd(() => {   // (grass, leaves, houses; the grass itself is sown when the ways are known: World.ext.kildareLise)
+    API.ownRnd(() => {   // (grass, leaves, houses; the grass itself is sown when the trees stand: KD_WOODS.done)
       o.out.kdAtlas = kdAtlasTex(o); o.out.winMaps = (o.out.winMaps || []).concat(o.out.kdAtlas);   // (the houses' windows are lit in the evening: Render's litWindows)
       const mt = kdSneg(new THREE.MeshLambertMaterial({ map: o.out.kdAtlas, vertexColors: true }));
       for (const q of gs) { const m = new THREE.Mesh(q.geometry(), mt); m.name = 'kdHise'; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); o.root.add(m); }
