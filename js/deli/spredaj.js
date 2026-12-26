@@ -124,7 +124,8 @@
     // an air dam straight down from the bumper, a flat lip out in front along its foot
     const dam = (col, d, y0) => { const ring = (z, k) => [[xf - LI, yf + 0.004], [xf + 0.006, yf + 0.03], [xf + 0.016, y0 + 0.016], [xf + d * k, y0 + 0.013], [xf + d * k, y0], [xB, y0 + 0.004]].map(([x, y]) => [x, y, z]);
       K.skin([[-WF, 0.62], [-WF * 0.84, 1], [WF * 0.84, 1], [WF, 0.62]].map(([z, k]) => ring(z, k)), col, col, col, oF); };
-    const fences = (col, d, y0, up, z, th) => { if (BB && z > BB.f.z0 - 0.01 && z < BB.f.z1 + 0.01) up = Math.max(0.01, Math.min(up, BB.f.y0 - 0.004 - yf)); for (const sd of [-1, 1]) K.endplate([[xf - LB, y0], [xf + d, y0], [xf + d - 0.03, y0 + (yf + up - y0) * 0.45], [xf - LB, yf + up]], sd * z, th, col, oF); };
+    const HL = DELI.lampBox(M), LG = [0.05, 0.075, 0.1][[9, 5, 6].indexOf(K.fitted.zarometi)] || 0.013;   // (the head lamps' box, and how far the fitted ones reach over it)
+    const fences = (col, d, y0, up, z, th) => { if (BB && z > BB.f.z0 - 0.01 && z < BB.f.z1 + 0.01) up = Math.max(0.01, Math.min(up, BB.f.y0 - 0.004 - yf)); if (HL && z > HL[0] - LG && z < HL[1] + LG) up = Math.max(0.01, Math.min(up, HL[2] - LG - 0.004 - yf)); for (const sd of [-1, 1]) K.endplate([[xf - LB, y0], [xf + d, y0], [xf + d - 0.03, y0 + (yf + up - y0) * 0.45], [xf - LB, yf + up]], sd * z, th, col, oF); };
     // a skirt of the section pr [out past the side, up from the sill's foot], its foot at y0; a line along its edge; the fin on it ahead of the rear arch
     const skirt2 = (pr, y0, col, line, fin) => { if (!m.sill) return; for (const sd of [-1, 1]) { const Z = (o) => sd * (ws + o), sec = pr.concat([[-0.06, y0 + 0.004 - ys]]);
       K.skin([s0, s1].map(x => sec.map(([o, u]) => [x, ys + u, Z(o)])), col, col, col, oS);
@@ -155,10 +156,11 @@
       K.plate([[xB, y0, -Wz], [xB, y0, Wz], [xf + d, y0, Wz], [xf + d, y0, -Wz]], 0.014, CF, oF); fc(K, [[xf + d + 0.001, y0 - 0.0065, -Wz], [xf + d + 0.001, y0 - 0.0065, Wz], [xf + d + 0.001, y0 + 0.0065, Wz], [xf + d + 0.001, y0 + 0.0065, -Wz]], RED, [1, 0, 0], oF);
       fc(K, [[xf + 0.002, y0 + 0.006, -W + 0.02], [xf + 0.002, y0 + 0.006, W - 0.02], [xf + 0.002, yf + 0.006, W - 0.02], [xf + 0.002, yf + 0.006, -W + 0.02]], BP, [1, 0, 0], oF);
       fences(CF2, d - 0.004, y0, 0.17, Wz - 0.007, 0.012);
-      // the stays beside the bowls, the blinkers and the grille; the canards one under and one over the blinkers
-      const free = (z) => (!RL || Math.abs(z - RL.z) > RL.r + 0.013) && (!BB || BB.f.y0 > yf + 0.115 || z < BB.f.z0 - 0.013 || z > BB.f.z1 + 0.013) && (!GB || GB.y0 > yf + 0.12 || z > GB.a + 0.013), zT = [0.62, 0.72, 0.8, 0.5, 0.9, 0.97, 0.38, 0.25].map(k => W * k).find(free);
-      const yc0 = m.canY != null ? m.canY : 0.3, bf = BB && BB.f.z1 > W - 0.078 && BB.f.z0 < W + 0.093 ? BB.f : null, up = M && BLR.yaw[M.id] ? 0.07 : 0.03, hit = (y) => y + up > bf.y0 && y - 0.004 < bf.y1;
-      const cys = !bf || !(hit(yc0) || hit(yc0 + 0.08)) ? [yc0, yc0 + 0.08] : bf.y0 - up - 0.006 > y0 + 0.06 ? [bf.y0 - up - 0.006, bf.y1 + 0.008] : [bf.y1 + 0.008, bf.y1 + 0.088];
+      // the stays beside the head lamps, the bowls, the blinkers and the grille; the canards one under and one over the blinkers
+      const free = (z) => (!HL || HL[2] - LG > yf + 0.12 || z < HL[0] - LG || z > HL[1] + LG) && (!RL || Math.abs(z - RL.z) > RL.r + 0.013) && (!BB || BB.f.y0 > yf + 0.115 || z < BB.f.z0 - 0.013 || z > BB.f.z1 + 0.013) && (!GB || GB.y0 > yf + 0.12 || z > GB.a + 0.013), zT = [0.62, 0.72, 0.8, 0.5, 0.9, 0.97, 0.38, 0.25].map(k => W * k).find(free);
+      const near = (z0, z1) => z1 > W - 0.078 && z0 < W + 0.093, lf = HL && LG > 0.02 && near(HL[0] - LG, HL[1] + LG) ? { y0: HL[2] - LG, y1: HL[3] + LG } : null, bl = BB && near(BB.f.z0, BB.f.z1) ? BB.f : null;
+      const yc0 = m.canY != null ? m.canY : 0.3, bf = bl && lf ? { y0: Math.min(bl.y0, lf.y0), y1: Math.max(bl.y1, lf.y1) } : bl || lf, up = lf || M && BLR.yaw[M.id] ? 0.07 : 0.03, hit = (y) => y + up > bf.y0 && y - 0.004 < bf.y1;
+      const lo = bf ? bf.y0 - up - 0.006 : 0, hi = bf ? bf.y1 + 0.008 : 0, cys = !bf || !(hit(yc0) || hit(yc0 + 0.08)) ? [yc0, yc0 + 0.08] : lf && lo - 0.08 > y0 + 0.06 ? [lo - 0.08, lo] : lo > y0 + 0.06 ? [lo, hi] : [hi, hi + 0.08];
       for (const sd of [-1, 1]) { const zs = sd * zT; if (zT) fc(K, [[xf + 0.002, yf + 0.12, zs - 0.008], [xf + 0.002, yf + 0.12, zs + 0.008], [xf + d - 0.035, y0 + 0.006, zs + 0.008], [xf + d - 0.035, y0 + 0.006, zs - 0.008]], AL, [0.5, 1, 0], oF);   // (the splitter's stays)
         for (let i = 0; i < 2; i++) { const y = cys[i], a = [xf + 0.004, y, sd * (W - 0.07)], b = [xf + 0.004, y + 0.004, sd * (W + 0.085)], c = [xf - 0.17, y + 0.065, sd * (W + 0.03)];   // (the canards on its corners)
           const c0 = [c[0], c[1] - 0.012, c[2]]; fc(K, [a, b, c], CF2, [0, 1, 0], oF); fc(K, [a, b, c0], CF, [0, -1, 0], oF); fc(K, [b, c0, c], CF2, [0, 0, sd], oF); } }
@@ -451,11 +453,15 @@
   const rooms = (K, m, M) => { const id = M && M.id, F = m.front, G = grilleBox(K, M), f = (BLR.f[id] || [14, 9, 5, 5]).slice();
     if (G && F.z - F.w / 2 < G.a && F.y - F.h / 2 > G.y1) f[2] = Math.max(0, Math.min(f[2], (F.y - F.h / 2 - G.y1 - 0.003) * 100));
     else if (G && F.y + F.h / 2 + 0.02 > G.y0 && F.y - F.h / 2 - 0.02 < G.y1) f[0] = Math.max(0, Math.min(f[0], (F.z - F.w / 2 - G.a - 0.005) * 100));
+    const H = DELI.lampBox(M);   // (nor over the head lamp beside it)
+    if (H) { const d = [F.z - F.w / 2 - H[1], H[0] - F.z - F.w / 2, F.y - F.h / 2 - H[3], H[2] - F.y - F.h / 2], i = d.indexOf(Math.max(...d)); f[i] = Math.max(0, Math.min(f[i], (d[i] - 0.012) * 100)); }
+    const t = kitTop(K, M), yb = F.y - F.h / 2; if (yb > t) f[2] = Math.max(0, Math.min(f[2], (yb - t - 0.003) * 100));   // (nor into the aero kit under it)
     return [f, BLR.s[id] || [9, 9, 3, 3], id === 'jastreb' && K.fitted.aero >= 7 ? [9, 9, 0, 0] : BLR.r[id] || [9, 9, 3, 3]]; };
   // the fitted ones' places for the parts beside them (null: the stock lenses): f the front's box, s the repeater's [x, y, half width, half height]
   const blinkBox = (K, M) => { const m = M && M.def.mounts.zmigavci, L = [2, 5, 9].indexOf(K.fitted.zmigavci); if (!m || L < 0) return null;
     const F = m.front, S = m.side, t = [0.24, 0.6, 1][L], [f, s] = rooms(K, m, M), [a0, a1, b0, b1] = reach(F.w, F.h, F.w * 1.55 + 0.1, F.h * 1.4 + 0.018, f, t), [c0, c1, d0, d1] = reach(0.065, 0.026, 0.17, 0.05, s, t);
     return { f: { z0: F.z + a0, z1: F.z + a1, y0: F.y + b0, y1: F.y + b1 }, s: [S.x + (c0 + c1) / 2, S.y + (d0 + d1) / 2, (c1 - c0) / 2, (d1 - d0) / 2] }; };
+  Object.assign(DELI, { grilleBox, blinkBox, kitTop });   // (js/deli.js: the head lamps beside them)
   // the three that are sold (2, 5, 9; L 0, 1, 2), each a block of its own, growing from the stock lens's size: a clear glass in a chrome ring with
   // the amber bulb in it; a long dark block, a white line over a row of LEDs; the longest, a wedge that widens to a point outward, with
   // chevrons running to it. Every one has its lamp at the rear too (m.rear), so that the chase camera sees it
@@ -553,10 +559,26 @@
     let z = T.z || Math.max(bz, r + 0.02), y0 = by - 0.078, y = y0 + r, dx = 0, arm = 0;
     if (kt > y0) { y0 = kt; y = Math.max(y, y0 + r * 0.5 + 0.012); }
     if (B && B.f.y1 > y - r && B.f.y0 < y + r && z + r > B.f.z0 - 0.006 && z - r < B.f.z1) z = Math.max(r + 0.012, B.f.z0 - r - 0.006);
+    // off the head lamp: toward the middle, or down where that is the shorter way
+    const H = DELI.lampBox(M); if (H && z + r > H[0] - 0.008 && z - r < H[1] && y + r > H[2] - 0.008 && y - r < H[3]) { const dz = z + r - H[0] + 0.008, dy = y + r - H[2] + 0.008;
+      if (dy < dz && y0 - dy >= kt && dy < r) { y0 -= dy; y -= dy; } else z = Math.max(r + 0.012, z - dz); }
     const lo = T.rail ? Math.min(y0, by - 0.05 - T.rail[1]) : y0;
     if (G && (T.rail || z - r < G.a) && y + r > G.y0 && lo < G.y1) { dx = Math.max(0, Math.max(G.x(Math.max(lo, G.y0)), G.x(Math.min(y + r, G.y1))) + 0.021 - bx);
       if (dx > 0) arm = z - 0.025 > G.a ? y0 + 0.03 : G.y0 - y0 > 0.014 ? Math.min(y0 + 0.03, G.y0 - 0.003) : 0; }
     return { r, z, y0, y, dx, arm }; };
+  // the works' pod over the nose: its foot yb, its height H, its half width W, p its back on the car's front (px)
+  const podAt = (K, M, m) => { const T = (M && RELT[M.id]) || {}, [px, py0, py1, pw] = m.pod, lorry = py0 > py1, G = grilleBox(K, M), B = blinkBox(K, M), yn = lorry ? 0 : K.topY(px - 0.1, 0), L = DELI.lampBox(M);
+    let H = T.pod ? T.pod[1] : 0.27, W = T.pod ? T.pod[0] : Math.min(Math.max(0.5, Math.min(0.66, pw)), prop(K, px - 0.1, 1) + 0.02), yb = lorry ? (py0 + py1 - H) / 2 : Math.max(py0, yn - 0.1), p = px;
+    // among the other fitted parts: over (a lorry's: before) a grille that stands out, over the blinkers and the head lamps or between them
+    if (!lorry) { let t = yb; if (G && G.y1 + 0.004 > yb && G.x(G.y1) > px - 0.06) t = G.y1 + 0.004;
+      if (B && B.f.y1 + 0.004 > t && B.f.y0 < t + H && B.f.z0 < W) { if (B.f.y1 + 0.004 - yb < 0.08) t = B.f.y1 + 0.004; else W = B.f.z0 - 0.005; }
+      if (L && L[0] < W + 0.016 && L[3] + 0.012 > t && L[2] < t + H) { if (L[3] + 0.012 - yb < 0.1 && L[3] + 0.012 < yn - 0.01) t = L[3] + 0.012; else if (L[0] > 0.4) W = L[0] - 0.016; }
+      H -= Math.min(t - yb, 0.04); yb = t; }
+    else if (G && yb < G.y1 && yb + H + 0.03 > G.y0) p = Math.max(px, G.x(Math.max(yb, G.y0)) + 0.008);
+    return { lorry, H, W, yb, p }; };
+  // the round lamps' and the pod's boxes for the head lamps beside them, [z0, z1, y0, y1] (null: not fitted)
+  const rally = (n, fn) => (K, M) => { const m = M && M.def.mounts.relijske_luci; return m && K.fitted.relijske_luci === n ? fn(K, M, m) : null; };
+  Object.assign(DELI, { spotBox: rally(1, (K, M, m) => { const { r, z, y } = bowl(K, M, m); return [z - r, z + r, y - r, y + r]; }), podBox: rally(16, (K, M, m) => { const q = podAt(K, M, m); return [-q.W, q.W, q.yb, q.yb + q.H + 0.03]; }) });
   function relijske(K, n, m, M) {
     const P = K.paint, o = { part: m.part || 'bumperF' }, ob = { part: 'body' }, fw = [1, 0, 0], CH = K.chrome;
     const WARM = [1, 0.96, 0.82], COOL = [0.9, 0.95, 1], YEL = [1, 0.82, 0.2], LED = [0.86, 0.92, 1];
@@ -622,14 +644,7 @@
       case 16: {   // tovarniški: a pod moulded in the body's paint on the bonnet's front edge, four deep lamps in it, and one of two on the roof's
         // a shell across the car, its rings at the half widths ws: [z, the ring's points (x, y)]
         const shell = (rings, cols, oo) => K.skin(rings.map(([z, pts]) => pts.map(q => [q[0], q[1], z])), (k, e) => cols[e], P, P, oo);
-        const lorry = py0 > py1, G = grilleBox(K, M), B = blinkBox(K, M), yn = lorry ? 0 : K.topY(px - 0.1, 0);
-        let H = T.pod ? T.pod[1] : 0.27, W = T.pod ? T.pod[0] : Math.min(clamp(pw, 0.5, 0.66), prop(K, px - 0.1, 1) + 0.02), yb = lorry ? (py0 + py1 - H) / 2 : Math.max(py0, yn - 0.1), p = px;
-        // among the other fitted parts: over (a lorry's: before) a grille that stands out, over the blinkers or between them
-        if (!lorry) { let t = yb; if (G && G.y1 + 0.004 > yb && G.x(G.y1) > px - 0.06) t = G.y1 + 0.004;
-          if (B && B.f.y1 + 0.004 > t && B.f.y0 < t + H && B.f.z0 < W) { if (B.f.y1 + 0.004 - yb < 0.08) t = B.f.y1 + 0.004; else W = B.f.z0 - 0.005; }
-          H -= Math.min(t - yb, 0.04); yb = t; }
-        else if (G && yb < G.y1 && yb + H + 0.03 > G.y0) p = Math.max(px, G.x(Math.max(yb, G.y0)) + 0.008);
-        const ya = yb + H, xf = p + 0.1;
+        const { lorry, H, W, yb, p } = podAt(K, M, m), ya = yb + H, xf = p + 0.1;
         const back = (x, z) => lorry ? [p - 0.005, ya + 0.02] : [x, K.topY(x, z) + 0.004], tail = K.fitted.hauba ? 0.2 : 0.3, foot = lorry ? 0.005 : 0.03;
         const full = (z) => [z, [[xf, yb], [xf, ya], [xf - 0.06, ya + 0.03], back(p - tail, z), [p - foot, yb]]],
           end = (z) => [z, [[p + 0.03, yb + 0.03], [p + 0.03, ya - 0.05], [p - 0.004, ya - 0.03], lorry ? [p - 0.006, ya - 0.04] : back(p - tail + 0.05, z), [p - foot, yb + 0.03]]];

@@ -263,16 +263,44 @@ var DELI = (function () {
   // shape: the car's own lamp outline (metres round zc, yc; every option takes it, s then sizes its details), bulge: that lens' dome,
   // ringW: its ring's width, tilt: the lens and its details lie on the leaning face (a steep nose: MODRAS; else they stand upright) }.
   // Each lamp: its lens (the sub-range that lights up at night) of its own outline, a ring round it, the details in front of the lens
-  function zarometi(K, n, m) {
+  function zarometi(K, n, m, M) {
     const s = m.s || 1, hosts = m.hosts || [undefined, undefined];
-    for (const sd of [-1, 1]) zaromet(K, n, sd, hosts[sd < 0 ? 0 : 1], m, s);
+    for (const sd of [-1, 1]) zaromet(K, n, sd, hosts[sd < 0 ? 0 : 1], m, s, M);
   }
-  function zaromet(K, n, sd, host, m, s) {
+  // how many cm the lamp's outline may grow in, out, up and down before the body falls away behind it (none written: 9 every way)
+  const LROOM = { kolibri: [9, 6, 1, 9], panter: [0, 0, 0, 0], lisica: [1, 1, 5, 3], skorpijon: [9, 9, 4, 3], jastreb: [0, 6, 2, 0], gad: [0, 0, 0, 0], lev: [9, 0, 0, 1],
+    medved: [9, 9, 9, 0], hrosc: [0, 0, 0, 0], kamen: [2, 4, 0, 9], zrcalni: [2, 4, 0, 9], levs: [0, 2, 7, 9], levk: [0, 3, 7, 9], vidra: [9, 7, 0, 9], tur: [0, 9, 9, 0],
+    kondor: [9, 9, 3, 9], zlatica: [9, 9, 4, 3], sovadirka: [0, 0, 0, 0], los4x4: [0, 9, 9, 6], nosorogmt: [0, 9, 9, 9], pobli: [0, 9, 8, 9] };
+  // the car's own lamp's box from its mount, one side's [z0, z1, y0, y1] (z from the middle out); null: a car without lamps of its own
+  const lampBox = (M) => { const m = M && M.def.mounts && M.def.mounts.zarometi; if (!m) return null;
+    const s = m.s || 1, P = m.shape || [[-0.18 * s, -0.12 * s], [0.18 * s, 0.12 * s]], u = P.map((q) => q[0]), v = P.map((q) => q[1]); return [m.zc + Math.min(...u), m.zc + Math.max(...u), m.yc + Math.min(...v), m.yc + Math.max(...v)]; };
+  // ... and before it meets the blinkers, the grille (the fitted ones, else the car's own), the fitted aero kit or rally lamps; b the lamp's
+  // box [z0, z1, y0, y1]. Under zero: it lies over that part by so much (.under: right behind the pod over the nose, it does not stand out)
+  function lampRoom(K, M, b) {
+    const N = M && M.def.mounts, R = [1, 1, 1, 1], Q = []; if (!N) return R;
+    const f = DELI.blinkBox && DELI.blinkBox(K, M), F = N.zmigavci && N.zmigavci.front, g = DELI.grilleBox && DELI.grilleBox(K, M), G = N.maska, p = DELI.podBox && DELI.podBox(K, M), t = DELI.spotBox && DELI.spotBox(K, M);
+    if (f) Q.push([f.f.z0, f.f.z1, f.f.y0, f.f.y1]); else if (F) Q.push([F.z - F.w / 2, F.z + F.w / 2, F.y - F.h / 2, F.y + F.h / 2]);
+    if (g) Q.push([-g.a, g.a, g.y0, g.y1]); else if (G) Q.push([-G.w / 2, G.w / 2, G.yc - G.h / 2, G.yc + G.h / 2]);
+    if (DELI.kitTop) Q.push([-9, 9, -9, DELI.kitTop(K, M)]);
+    if (p) Q.push(p); if (t) Q.push(t);
+    for (const q of Q) { const d = [b[0] - q[1], q[0] - b[1], q[2] - b[3], b[2] - q[3]], i = d.indexOf(Math.max(...d)); if (q === p && d[i] < -0.02) R.under = true; else R[i] = Math.min(R[i], d[i] - 0.004); }   // (the side it lies on)
+    return R;
+  }
+  function zaromet(K, n, sd, host, m, s, M) {
+    // (the three on sale: their room beside the other parts; over one of them the lamp moves off it, a few cm)
+    const LV = [9, 5, 6].indexOf(n); let Q = [1, 1, 1, 1], T = Q, flat = false;
+    if (LV >= 0 && M) {
+      const e = LV ? 0 : 0.01 * Math.max(1, s), box = () => { const b = lampBox(M), du = m.zc - M.def.mounts.zarometi.zc, dv = m.yc - M.def.mounts.zarometi.yc; return [b[0] + du - e, b[1] + du + e, b[2] + dv - e, b[3] + dv + e]; };
+      Q = lampRoom(K, M, box()); flat = !!Q.under; T = (LROOM[M.id] || [9, 9, 9, 9]).map((q) => q / 100);
+      const off = (a, b) => Math.max(-0.06, Math.min(0.06, Math.max(0, -a) - Math.max(0, -b))), du = off(Q[0], Q[1]), dv = off(Q[3], Q[2]);
+      if (du || dv) { m = Object.assign({}, m, { zc: m.zc + du, yc: m.yc + dv }); Q = lampRoom(K, M, box()); T = [T[0] + du, T[1] - du, T[2] - dv, T[3] + dv].map((q) => Math.max(0, q)); }
+      Q = Q.map((q, i) => flat && !(i & 1) ? 0 : Math.max(0, q));   // (behind the pod: neither toward the middle nor up through its top)
+    }
     const o = { host }, WARM = [0.96, 0.93, 0.84], COOL = [0.9, 0.95, 1], YEL = [1, 0.8, 0.16], SMOKE = [0.26, 0.27, 0.3], DARK = [0.14, 0.15, 0.18], AMB = [1, 0.6, 0.1], LAS = [0.22, 0.5, 1], WHITE = [1, 1, 1];
     const xAt = (y) => m.x - (y - m.y0) * m.lean;   // (the lamp face, leaning back)
     // the car's own lamp (m.shape: a convex outline in metres round (zc, yc), its lens bulging m.bulge: PANTER's triangles, JASTREB's round
     // lamps in their pods): every option takes its outline, the option's colour, ring and details inside it, on the dome
-    const SH = m.shape || null, BG = SH ? m.bulge || 0 : 0, SC = SH ? [SH.reduce((a, q) => a + q[0], 0) / SH.length, SH.reduce((a, q) => a + q[1], 0) / SH.length] : null;
+    const SH = m.shape || null, BG = SH && !flat && LV < 1 ? m.bulge || 0 : 0, SC = SH ? [SH.reduce((a, q) => a + q[0], 0) / SH.length, SH.reduce((a, q) => a + q[1], 0) / SH.length] : null;
     const tOut = (u, v) => { let t = 0; for (let i = 0; i < SH.length; i++) { const a = SH[i], b = SH[(i + 1) % SH.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
       let nx = (b[1] - a[1]) / l, ny = (a[0] - b[0]) / l, d = (a[0] - SC[0]) * nx + (a[1] - SC[1]) * ny; if (d < 0) { nx = -nx; ny = -ny; d = -d; }
       if (d > 1e-6) t = Math.max(t, ((u - SC[0]) * nx + (v - SC[1]) * ny) / d); } return t; };   // (the share of the way out from the outline's middle)
@@ -310,6 +338,51 @@ var DELI = (function () {
         else tri(P); }   // (the socket; the car's own outline: a fan from its middle, it may have a notch)
       K.headLamp(xAt(C[1]) + 0.006, C[1], sd * C[0], 0.08 * s, { polys: PS, col, ring, ringW: SH ? m.ringW || 0.008 : (ringW || 0.012) * s, ringD: m.depth, bulge: BG, host, d: 0.024, lean: TL * m.lean }); };
     const L = 0.0015;   // (the details: just in front of the lens)
+    // the three on sale (9, 5, 6), each bigger than the one before and with a shape of its own: 9 the whole outline behind smoked glass, big
+    // projectors in it and a strip of daytime light standing out along its lower edge; 5 a raised housing round it, its rim all light, rows of
+    // LED cubes; 6 a carbon panel with one or two big round yellow lamps in chrome buckets standing out of it, a stone guard over each. OL the
+    // outline (the car's own, or the option's in a box of 0.36 x 0.24 m), it grows as far as the body and the parts beside it let it
+    if (LV >= 0) {
+      let OL = SH; const X0 = xAt(m.yc) + 0.01, dep = flat ? 0.014 : Math.max(0.055, (m.depth || 0) + 0.015), big = Math.max(1, s), FO = flat ? 0.15 : 1;   // (FO: how far it stands out)
+      if (!OL) OL = [
+        [[-0.18, -0.06], [-0.14, -0.11], [0.12, -0.11], [0.18, -0.03], [0.18, 0.12], [-0.18, 0.08]],
+        [[-0.18, -0.12], [0.13, -0.12], [0.18, -0.06], [0.18, 0.12], [-0.13, 0.12], [-0.18, 0.06]],
+        [[-0.18, -0.08], [-0.14, -0.12], [0.14, -0.12], [0.18, -0.08], [0.18, 0.08], [0.14, 0.12], [-0.14, 0.12], [-0.18, 0.08]]][LV].map(([u, v]) => [u * s, v * s]);
+      { const g = Q.map((q, i) => Math.min(!SH && s < 0.6 ? 0.02 : 0.007 * big, q, Math.max(T[i], 0.012))); OL = OL.map(([u, v]) => [u < 0 ? u - g[0] : u + g[1], v > 0 ? v + g[2] : v - g[3]]); Q = Q.map((q, i) => q - g[i]); T = T.map((q, i) => q - g[i]); }   // (a little over the car's own, more on a small car's little lamps)
+      const us = OL.map((q) => q[0]), vs = OL.map((q) => q[1]), a0 = Math.min(...us), a1 = Math.max(...us), b0 = Math.min(...vs), b1 = Math.max(...vs), w = a1 - a0, h = b1 - b0;
+      const V = (u, v, x) => [x - TL * m.lean * v, m.yc + v, sd * (m.zc + u)], at3 = (P, x) => P.map(([u, v]) => V(u, v, x)), back = (P) => P.map(([u, v]) => [xAt(m.yc + v) - dep, m.yc + v, sd * (m.zc + u)]);
+      // how far the outline grows [in, out, up, down], gw and gh asked on each side (min: past the body too, the housing is closed behind); what one side lacks, the other takes
+      const room = (gw, gh, min) => [[gw, 0], [gh, 2]].flatMap(([g, i]) => { const [a, b] = [i, i + 1].map((j) => Math.min(Q[j], Math.max(T[j], min))), p = Math.min(a, g + Math.max(0, g - b)); return [p, Math.min(b, 2 * g - p)]; });
+      const grow = (P, [i, e, u, d]) => P.map(([a, b]) => [a0 - i + (a - a0) * (w + i + e) / w, b0 - d + (b - b0) * (h + u + d) / h]);
+      const glass = (polys, X, col, ring, rw, rd, dome) => K.headLamp(X - 0.004, m.yc, sd * m.zc, 0.08 * s, { polys, col, ring, ringW: rw, ringD: rd, bulge: dome ? BG : 0, host, d: 0.024, lean: TL * m.lean });
+      const dot = (P, X, col) => face(P.map(([u, v]) => [u / s, v / s]), col, X - X0 + L + BG * 0.2);   // (a detail on the glass at X)
+      const row = (v) => { let lo = 9, hi = -9; for (let i = 0; i < OL.length; i++) { const p = OL[i], q = OL[(i + 1) % OL.length]; if ((p[1] - v) * (q[1] - v) > 0 || p[1] === q[1]) continue; const u = p[0] + (q[0] - p[0]) * (v - p[1]) / (q[1] - p[1]); lo = Math.min(lo, u); hi = Math.max(hi, u); } return [lo, hi]; };   // (the outline's width at a height)
+      const mv = (b0 + b1) / 2, ICE = [0.95, 0.98, 1];
+      if (LV === 0) {
+        glass([OL], X0, SMOKE, K.black, 0.01 * big, m.depth || 0.02, true);
+        const [l, r] = row(mv), q = r - l, two = q > h * 1.35, rr = Math.min(h * 0.36, q * (two ? 0.2 : 0.36));
+        for (const u of two ? [l + q * 0.27, l + q * 0.73] : [(l + r) / 2]) { dot(ellipse(u, mv, rr, rr, sq(14)), X0, [0.86, 0.88, 0.92]); dot(ellipse(u, mv, rr * 0.7, rr * 0.7, sq(12)), X0 + 0.001, [0.62, 0.78, 1]); }
+        // (the strip: under the lower edges, over the upper ones where the blinkers sit close below)
+        const t = Math.max(0.012, Math.min(0.02, h * 0.14)) * big, dn = Q[3] >= t || Q[3] >= Q[2] ? -1 : 1, tt = Math.max(0.006, Math.min(t, Q[dn < 0 ? 3 : 2])), E = [], mu = (a0 + a1) / 2;
+        for (let i = 0; i < OL.length; i++) { const p = OL[i], z = OL[(i + 1) % OL.length], du = z[0] - p[0], dv = z[1] - p[1], l0 = Math.hypot(du, dv) || 1, out = ((p[0] + z[0]) / 2 - mu) * dv - ((p[1] + z[1]) / 2 - mv) * du > 0 ? 1 : -1; if (-du / l0 * out * dn > 0.35) E.push([p, z]); }
+        const g0 = 0.01 * big, X1 = X0 + 0.014 * big * FO, S = (P) => K.face(P, ICE, o), y1 = (q0, k) => q0[1] + dn * (g0 + tt * k);
+        for (const [p, z] of E) { const A = V(p[0], y1(p, 0), X1), B = V(z[0], y1(z, 0), X1), D = V(p[0], y1(p, 1), X1), F = V(z[0], y1(z, 1), X1), bk = (P, d) => [xAt(P[1]) - d, P[1], P[2]]; S([A, B, F, D]); S([D, F, bk(F, dep * 0.7), bk(D, dep * 0.7)]); S([A, B, bk(B, 0), bk(A, 0)]); }
+      } else if (LV === 1) {
+        const G = grow(OL, room(0.036 * big, 0.034 * big, 0.026)), X1 = X0 + 0.034 * big * FO;
+        K.skin([back(G), at3(G, X1 - 0.008 * FO), at3(OL, X1)], (k) => k ? ICE : DK, DK, null, { host });
+        glass([OL], X1, DARK, null, 0, 0, true);
+        for (const v of h > 0.075 ? [mv + h * 0.2, mv - h * 0.2] : [mv]) { const [l, r] = row(v), q = (r - l) * 0.84, k = Math.max(2, Math.min(5, Math.round(q / (h > 0.075 ? h * 0.36 : h * 1.1)))), e = Math.min(q / k * 0.36, h * (h > 0.075 ? 0.15 : 0.3));
+          for (let i = 0; i < k; i++) { const u = (l + r) / 2 - q / 2 + q * (i + 0.5) / k; dot([[u - e, v - e], [u + e, v - e], [u + e, v + e], [u - e, v + e]], X1, [0.86, 0.94, 1]); } }
+      } else {
+        const ex = (d) => Math.max(0.066 * big, (0.2 * big - d) / 2), R = room(ex(w), ex(h), 0.046), G = grow(OL, R), X1 = X0 + 0.012 * FO, X2 = X1 + 0.058 * big * FO;
+        const W = w + R[0] + R[1], H = h + R[2] + R[3], cu = (a0 - R[0] + a1 + R[1]) / 2, cv = (b0 - R[3] + b1 + R[2]) / 2, two = W > H * 1.45, r = (two ? Math.min(H, W * 0.49) : Math.min(H, W)) / 2 - 0.013 * big;   // (its chrome ring inside the panel)
+        K.skin([back(G), at3(G, X1)], CF, DK, CF, { host });
+        const us2 = two ? [cu - W * 0.25, cu + W * 0.25] : [cu], k = sq(14);
+        glass(us2.map((u) => ellipse(u, cv, r, r, k)), X2, YEL, K.chrome, 0.012 * big, X2 - X1 + 0.004, false);
+        for (const u of us2) for (const e of [-0.45, 0.45]) { const y = r * 0.88, t = 0.004 * big, q = r * e; K.face([V(u + q - t, cv - y, X2 + L), V(u + q + t, cv - y, X2 + L), V(u + q + t, cv + y, X2 + L), V(u + q - t, cv + y, X2 + L)], DK, o); }
+      }
+      return;
+    }
     switch (n) {
       case 1: {   // halogenski: a rounded rectangle, fluted glass, a chrome ring
         at0(-0.005, 0); lamp([rrect(0, 0, 0.26, 0.17, 0.04, 3)], WARM, K.chrome, 0.012);
@@ -430,5 +503,5 @@ var DELI = (function () {
     return e;
   }
 
-  return { DATA, element, option, near, nums, has, build, add, seg, wheel, mesh, effect, clean, key, lampLook, mounts: (M) => (M && M.def && M.def.mounts) || null };
+  return { DATA, element, option, near, nums, has, build, add, seg, wheel, mesh, effect, clean, key, lampLook, lampBox, mounts: (M) => (M && M.def && M.def.mounts) || null };
 })();
