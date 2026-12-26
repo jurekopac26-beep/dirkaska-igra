@@ -403,7 +403,7 @@
   // zatemnitev: the glass's tint colour and how much of it, mirror (its sky), cham (a hue turning with the angle), ext: how far the film
   // goes (1 only the glass behind the front doors, 2 all but the windscreen, none: the whole car's glass): every level covers more
   const TINT = { 1: { c: [0.03, 0.035, 0.04], a: 0.35 }, 2: { c: [0.012, 0.014, 0.018], a: 0.86, ext: 1 }, 3: { c: [0.015, 0.015, 0.02], a: 0.9 }, 4: { c: [0.18, 0.34, 0.62], a: 0.6, mirror: 1 },
-    5: { c: [0.1, 0.1, 0.11], a: 0.4, mirror: 0.4 }, 6: { c: [0.06, 0.06, 0.07], a: 0.7, mirror: 0.4 }, 7: { c: [0.6, 0.63, 0.67], a: 0.72, mirror: 1.2, ext: 2 }, 8: { c: [0.02, 0.02, 0.025], a: 0.9, mirror: 0.4 },
+    5: { c: [0.1, 0.1, 0.11], a: 0.4, mirror: 0.4 }, 6: { c: [0.06, 0.06, 0.07], a: 0.7, mirror: 0.4 }, 7: { c: [0.74, 0.78, 0.84], a: 0.87, mirror: 0.01, ext: 2 }, 8: { c: [0.02, 0.02, 0.025], a: 0.9, mirror: 0.4 },
     9: { c: [0.04, 0.04, 0.04], a: 0.35 }, 10: { c: [0.03, 0.03, 0.03], a: 0.65 }, 11: { c: [0.01, 0.01, 0.012], a: 0.9 }, 12: { c: [0.5, 0.08, 0.85], a: 0.86, cham: 0.9 },
     13: { c: [0.08, 0.1, 0.14], a: 0.12 }, 14: { c: [0.04, 0.05, 0.07], a: 0.35 }, 15: { c: [0.03, 0.035, 0.05], a: 0.65 }, 16: { c: [0.012, 0.014, 0.02], a: 0.9 } };
   // luc_pod_avtom: the colours (hex), the mode (steady, duo: front and rear, brake: brighter red when braking, breath, cycle, rainbow, run:
@@ -433,7 +433,7 @@
           'if (uDlB.x * dlP > 0.0) diffuseColor.rgb = max(dlHue(diffuseColor.rgb, (dlF * 2.4 - 0.5) * uDlB.x), vec3(0.0));',
           'float dlM = uDlA.z * dlP + uDlS.y * dlS; diffuseColor.rgb *= mix(1.0, 1.28 - 0.62 * dlF, dlM);',
           'float dlPe = uDlA.w * dlP + uDlS.z * dlS; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.55 + vec3(0.45, 0.4, 0.47), clamp(dlPe * dlF * dlF * 1.6, 0.0, 1.0));',
-          '#ifdef USE_COLOR', 'float dlGl = step(-0.5, vDl) * (1.0 - step(0.05, min(distance(vColor.rgb, vec3(0.1, 0.13, 0.19)), distance(vColor.rgb, vec3(0.04, 0.05, 0.08)))));', '#else', 'float dlGl = 0.0;', '#endif',
+          '#ifdef USE_COLOR', 'float dlGl = step(-0.5, vDl) * (1.0 - step(0.05, min(distance(vColor.rgb, vec3(0.1, 0.13, 0.19)), distance(vColor.rgb, vec3(0.04, 0.05, 0.08)))));', 'if (vDl < -0.5) diffuseColor.rgb *= (vDl > -1.5 ? vec3(0.1, 0.13, 0.19) : vec3(0.04, 0.05, 0.08)) / max(vColor.rgb, vec3(0.01));', '#else', 'float dlGl = 0.0;', '#endif',
           '{ vec3 gc = mix(diffuseColor.rgb, uDlG.rgb, uDlG.a); if (uDlG2.y > 0.0) gc = max(dlHue(gc, dlF * 3.0 * uDlG2.y), vec3(0.0)); diffuseColor.rgb = mix(diffuseColor.rgb, gc, dlGl); }'].join('\n'))
         .replace('#include <specularmap_fragment>', '#include <specularmap_fragment>\nspecularStrength *= mix(1.0, uDlA.x, dlP) * mix(1.0, uDlS.x, dlS) * mix(1.0, uDlG2.x > 0.0 ? 1.0 + uDlG2.x * 1.5 : 1.0 - 0.7 * uDlG.a, dlGl);\ncgD = max(cgD, uDlA.y * dlP);')
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * (uDlB.y * dlS + dlR) * uDlN * 0.7;');
@@ -458,15 +458,15 @@
       else back += l / 2; }
     return ext === 2 || back < 0.12 ? out[0] : out[0].concat(out[1]);
   }
-  // the attribute aDl: 1 the paint's vertices, 0.66 the stripes', 0.33 a reflective decal's (its triangles: geo.userData.deli[id]), -1 the
-  // glass a tint leaves clear; the
+  // the attribute aDl: 1 the paint's vertices, 0.66 the stripes', 0.33 a reflective decal's (its triangles: geo.userData.deli[id]), -1 and
+  // -2 the glass a tint leaves clear (in its two colours: the garage darkens every pane for a dark film (winTint), these keep their own); the
   // paint's shut faces (barva 12: the lining behind a painted panel, its twin) a shade of the paint
   function dressGeo(geo, decals, jambs, color, tint) {
     const U = geo.userData, nv = geo.attributes.position.count, a = new Float32Array(nv);
     for (const i of U.paint.i) if (i < nv) a[i] = 1;
     for (const i of U.strp.i) if (i < nv) a[i] = 0.66;
     for (const id of decals) for (const [s0, s1] of (U.deli && U.deli[id]) || []) for (let i = s0; i < s1 && i < nv; i++) a[i] = 0.33;
-    if (tint && tint.ext) for (const t of clearGlass(geo, tint.ext)) a[t * 3] = a[t * 3 + 1] = a[t * 3 + 2] = -1;
+    if (tint && tint.ext) for (const t of clearGlass(geo, tint.ext)) a[t * 3] = a[t * 3 + 1] = a[t * 3 + 2] = Math.abs(geo.attributes.color.array[t * 9] - 0.1) < 0.02 ? -1 : -2;
     geo.setAttribute('aDl', new THREE.BufferAttribute(a, 1));
     if (jambs && U.twin && U.outerN != null) { const P = new Set(U.paint.i), c = geo.attributes.color.array, k = [((color >> 16) & 255) / 255 * 0.72, ((color >> 8) & 255) / 255 * 0.72, (color & 255) / 255 * 0.72];
       for (let j = 0; j < U.twin.length; j++) { const t = U.twin[j]; if (t >= 0 && P.has(t)) { const o = (U.outerN + j) * 3; c[o] = k[0]; c[o + 1] = k[1]; c[o + 2] = k[2]; } }
