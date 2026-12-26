@@ -7,11 +7,12 @@
    barriers are not known sample by sample (the ribbon is then built exactly as before); else
      w(i, side)          the share of open ground at sample i: 0 at a barrier, 1 from two samples past its end
      prof(i, side, p)    the profile p ([offset, height over the road], outwards; its last four points are the trough) with the trough filled there:
-                         5 to 10 cm over the terrain, as the rest of the ribbon, so what stands on the terrain stands on it too. The offsets and
-                         the number of the points stay
+                         2 cm over the terrain, so what stands or lies on the terrain does so here too. The offsets and the number of the points stay
      tla(gv, vp, a, b)   before the ribbon's chunk gv (a GB with uv) becomes a mesh: from the verge's edge outwards its vertices at the samples a..b
                          take the terrain's colour, slope and grain, by a border that wanders (nothing runs parallel to the road)
      mat()               the ribbon's material: the grit map as before, the terrain's look (pkGroundMat) by the attribute 'sled'
+     zap(x, z, r)        a flat patch on the terrain (bare soil, radius r: js/world-chase-bt6.js) whose near rim would slip under the verge there and be
+                         cut off along the old line: [x, z, r] a little further out and at most 0.45 smaller, whole; null: it lies free as it is
    ground(x, z) and gCol(x, z): the height and the vertex colour of the terrain's mesh. Only what is drawn changes: the invisible limit, the
    terrain, the road and the physics never read the ribbon.
    ========================================================================= */
@@ -51,9 +52,9 @@
     const w = (i, side) => W[side < 0 ? 0 : 1][i];
     const prof = (i, side, p) => {
       const s = w(i, side), n = p.length; if (!s || n < 4 || p[n - 3][1] < GLOBOKO) return p;
-      const a = p[n - 4], e = p[n - 1], tal = (k) => { const [x, z] = xz(i, side * p[k][0]); return ground(x, z) - T.hy[i]; }; F.add(p);
+      const tal = (k) => { const [x, z] = xz(i, side * p[k][0]); return ground(x, z) - T.hy[i]; }; F.add(p);
       if (p[n - 3][1] > tal(n - 3) - 0.1) return p;   // (a level verge, nothing dug: its heights stay)
-      for (let k = n - 3; k < n - 1; k++) { const g = tal(k), h = clamp(lerp(a[1], e[1], (p[k][0] - a[0]) / (e[0] - a[0])), g + 0.05, g + 0.1); p[k] = [p[k][0], lerp(p[k][1], h, s)]; }
+      for (let k = n - 3; k < n - 1; k++) p[k] = [p[k][0], lerp(p[k][1], tal(k) + 0.02, s)];
       return p;
     };
     const key = (x, z) => Math.round(x * 64) * 4194304 + Math.round(z * 64);
@@ -73,8 +74,20 @@
         const l = Math.hypot(V[o], V[o + 1], V[o + 2]) || 1; V[o] /= l; V[o + 1] /= l; V[o + 2] /= l; }
       gv.geometry = function () { const g = geo.call(this); g.setAttribute('sled', new THREE.BufferAttribute(A, 1)); return g; };   // (on every chunk, also one without open ground: js/perf-gore.js joins only meshes with the same attributes)
     };
-    const r = { w, prof, tla, mat }; OD.set(T, r); return r;
+    const CE = 16, CS = new Map(), ck = (x, z) => Math.floor(x / CE) * 65536 + Math.floor(z / CE);
+    for (let i = 0; i < N; i++) { const k = ck(T.px[i], T.pz[i]), c = CS.get(k); if (c) c.push(i); else CS.set(k, [i]); }
+    const zap = (x, z, r) => {
+      let b = -1, sd = 0, dd = 1e9;
+      for (let a = -1; a < 2; a++) for (let c = -1; c < 2; c++) for (const i of CS.get(ck(x + a * CE, z + c * CE)) || []) {
+        const dx = x - T.px[i], dz = z - T.pz[i]; if (Math.abs(dx * T.tx[i] + dz * T.tz[i]) > T.ds) continue;
+        const lat = dx * T.nx[i] + dz * T.nz[i], d = Math.abs(lat) - (lat > 0 ? T.br[i] : T.bl[i]); if (d < dd) { dd = d; b = i; sd = lat > 0 ? 1 : -1; }
+      }
+      if (b < 0 || dd < 0 || w(b, sd) < 1) return null;   // (on the verge itself, or a barrier stands before it)
+      const rob = 0.5 + 0.7 * rpHash(b, 417 + sd), k = clamp((dd - rob) / (1.25 * r), 0.55, 1), o = rob + 1.25 * r * k - dd; if (o <= 0) return null;
+      return [x + sd * T.nx[b] * o, z + sd * T.nz[b] * o, r * k];
+    };
+    const r = { w, prof, tla, mat, zap }; OD.set(T, r); return r;
   }
 
-  Object.assign(API, { sled, sledOd: (T) => OD.get(T) || null });
+  Object.assign(API, { sled, sledOd: (T) => OD.get(T) || null, sledZap: (x, z, r) => { const s = API.T && OD.get(API.T); return s ? s.zap(x, z, r) : null; } });
 })();
