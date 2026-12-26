@@ -204,7 +204,7 @@
       }
     }
     API.ROCK_SMOOTH = rs;
-    const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+    const geo = g.geometry(); geo.computeBoundingSphere(); if (kind === 1 || kind === 2) { geo.sop = 0.6; geo.sopV = 1; geo.sopB = kind === 1 ? [0.46, 0.47, 0.32] : [0.31, 0.37, 0.16]; } return geo;
   }
   // a truck (a tractor and its semi-trailer, 16.5 m; x along it, the cab at +x): for the queues at the closed road (scenery)
   function caTruck(g, x, y, z, rot, cab, box_, tarp) {

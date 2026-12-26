@@ -422,8 +422,9 @@
       const y = nrGround(x, z) - 0.03, g = scen.get(x, z);
       if (r2 < mq / (dry + mq + 1e-6) * 0.8 || r2 < 0.2) {   // a low bush of the maquis: one or two soft lumps, dark olive
         const h = 0.7 + 0.8 * r3, c = [0.22 + 0.04 * r3, 0.28 + 0.03 * r3, 0.14];
-        nrLump(g, x, y + h * 0.35, z, h * 0.75, 0.75, c, R, 0.3);
-        if (r3 > 0.5) nrLump(g, x + 0.5 * h, y + h * 0.2, z - 0.3 * h, h * 0.5, 0.7, [c[0] * 1.08, c[1] * 1.05, c[2]], R, 0.3);
+        const gg = World.podrast && World.podrast.sop(1, x, y, z, h * 0.75, h * 0.85, c, r1 * 6.283) ? { triON() {} } : g;   // (js/world-podrast.js; the random calls of the lumps stay)
+        nrLump(gg, x, y + h * 0.35, z, h * 0.75, 0.75, c, R, 0.3);
+        if (r3 > 0.5) nrLump(gg, x + 0.5 * h, y + h * 0.2, z - 0.3 * h, h * 0.5, 0.7, [c[0] * 1.08, c[1] * 1.05, c[2]], R, 0.3);
         n[2]++;
       } else if (r2 < 0.36) { tzStalk(g, x, y, z, 1.1 + 0.8 * r3, R); n[1]++; }
       else { tzTussock(g, x, y, z, 0.85 + 0.6 * r3, R); n[0]++; }
