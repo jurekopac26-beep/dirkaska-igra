@@ -130,7 +130,7 @@
     round: (g, W, H, R, O, k) => { g.fillStyle = '#c2151d'; g.fillRect(0, 0, W, H); const s = W / 80; g.strokeStyle = '#f0efea'; g.lineWidth = 3 * s; g.beginPath(); g.arc(W / 2, H / 2, 36 * s, 0, TAU); g.stroke(); g.fillStyle = INK; g.fillRect(22 * s, 17 * s, 4 * s, 47 * s); g.fillRect(26 * s, 19 * s, 33 * s, 25 * s); if (k) chequer(g, 27.5 * s, 20.5 * s, 5, 4, 6 * s * 0.92, '#f4f4f2', INK); worn(g, W, H, R, 0.5, 0); },
     // look c: metal boards on stands, the band of cloth round the arch
     startC: (g, W, H, R, O) => { board(g, W, H, SRED); const t = O.words.start, s = t.length > 8 ? t.split(' ') : [t]; if (s.length > 1) { const j = Math.ceil(s.length / 2); text(g, s.slice(0, j).join(' '), W / 2, H * 0.31, H * 0.3, W - 50, '#fff'); text(g, s.slice(j).join(' '), W / 2, H * 0.69, H * 0.3, W - 50, '#fff'); } else text(g, t, W / 2, H / 2, H * 0.46, W - 50, '#fff'); sheet(g, W, H, R, 1, 113.4); },
-    cpC: (g, W, H, R, O, k) => { const t = (O.alts || [])[k]; board(g, W, H, BLUE); text(g, 'CP' + (k + 1), W / 2, H * (t ? 0.33 : 0.5), t ? 104 : 124, W - 50, '#fff'); if (t) { g.fillStyle = '#fff'; g.fillRect(28, H * 0.6 - 3, W - 56, 5); text(g, t, W / 2, H * 0.785, 62, W - 44, '#fff'); } sheet(g, W, H, R, 1, 113.4); },
+    cpC: (g, W, H, R, O, k) => { const t = (O.alts || [])[k]; board(g, W, H, BLUE); text(g, 'CP' + (k + 1), W / 2, H * (t ? 0.33 : 0.5), t ? 100 : 124, W - 50, '#fff'); if (t) { g.fillStyle = '#fff'; g.fillRect(28, H * 0.615 - 3, W - 56, 5); text(g, t, W / 2, H * 0.79, 60, W - 50, '#fff'); } sheet(g, W, H, R, 1, 133.4); },
     arch: (g, W, H, R, O) => { g.fillStyle = '#c71820'; g.fillRect(0, 0, W, H); const s = H / 6; for (const x of [s * 0.5, W - 2.5 * s]) chequer(g, x, 0, 2, 6, s); text(g, O.words.finish, W / 2, 101, 112, W - 7 * s, '#fff'); worn(g, W, H, R, 0.7, 0); },
     name: (g, W, H, R, O) => { const [t, bg, fg, st] = O.name; g.fillStyle = bg; g.fillRect(0, 0, W, H); if (st) { g.fillStyle = st; g.fillRect(0, H * 0.88, W, H * 0.12); } text(g, t, W / 2, H * (st ? 0.45 : 0.5), H * 0.6, W - 120, fg); sheet(g, W, H, R, 1, 245); },
   };
@@ -197,11 +197,19 @@
     if (!E.lo) g.tube(P(xs[0], Math.max(gd[0][0], gd[1][0]) + 0.45, -0.08), P(xs[1], Math.max(gd[0][0], gd[1][0]) + 0.45, -0.08), 0.03, ALU2);
     E.low = Math.min(E.low === undefined ? 1e9 : E.low, gd[0][0], gd[1][0]); const e0 = P(-w / 2, 0, 0), e1 = P(w / 2, 0, 0); E.sh.push(['pane', e0, e1, u, u + h]); for (const x of xs) { const p = P(x, 0, -0.08); E.sh.push(['box', p[0], p[2], 0.1, u + 0.1]); }
   };
-  const hang = (g, E, sd, w, h, cell) => {   // no room beside the road: the same board on the arm of a mast, high above its edge
-    const am = sd < 0 ? E.aL : E.aR, u0 = 4.5, X = (d) => am - sd * d, b = foot(g, E, am, 1.0, 1.0); g.tube([am, b, 0], [am, u0 + h + 0.1, 0], 0.1, STEEL, E.lo ? 4 : 8);
-    for (const u of [u0 + 0.35, u0 + h - 0.35]) g.tube([am, u, 0], [X(0.35 + w), u, 0], 0.05, STEEL2); const c = X(0.35 + w / 2), a0 = c - w / 2, a1 = c + w / 2; g.box(c, u0, -0.09, w, h, 0.06, ALU2, { bot: true, top: ALU });
-    pane(g, [a0, u0, -0.126], [a1, u0, -0.126], [a1, u0 + h, -0.126], [a0, u0 + h, -0.126], [0, 0, -1], cell); pane(g, [a1, u0, -0.054], [a0, u0, -0.054], [a0, u0 + h, -0.054], [a1, u0 + h, -0.054], [0, 0, 1], cell);
-    E.sh.push(['box', am, 0, 0.2, u0 + h], ['pane', [a0, 0, 0], [a1, 0, 0], u0, u0 + h]);
+  // a checkpoint's board on a one-sided mast: the mast behind the barrier, held down by concrete blocks, a lattice arm with a prop below it and two stays above it, the board under its end
+  const hang = (g, E, sd, w, h, cell) => {
+    const lo = E.lo, am = sd < 0 ? E.aL : E.aR, tip = sd * Math.max(0.7, Math.abs(am) - 11.5), L = Math.abs(am - tip), u0 = 4.5, W = 0.36, ya = u0 + h + 0.16, yT = ya + W + 1.25, X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1], b = foot(g, E, am, 1.1, 2.7);
+    g.truss([am, b, 0], Y, yT - b, X, Z, 0.44, 0.44, 0.04, lo ? 1.9 : 0.86, lo ? [[2], [3]] : ALL, ALU, ALU2); g.box(am, yT - 0.02, 0, 0.54, 0.05, 0.54, ALU2);
+    for (const z of [-1, 1]) for (let j = 0; j < (lo ? 1 : 2); j++) g.box(am + 0.03 * j * sd, b + 0.48 * j, z * (0.86 - 0.02 * j), 0.92, lo ? 0.96 : 0.47, 0.86, CONC2, { rot: (0.03 - 0.07 * j) * z, low: CONC, top: [0.74, 0.73, 0.7] });
+    g.truss([Math.min(am, tip), ya + W / 2, 0], X, L, Y, Z, W, W, 0.036, lo ? 1.9 : 0.86, lo ? [[0]] : [[0], [2], [3]], ALU, ALU2); g.box(tip, ya - 0.03, 0, 0.05, W + 0.06, W + 0.06, ALU2, { bot: true });
+    for (const z of [-0.13, 0.13]) g.tube([am - sd * 0.2, ya - 1.5, z], [am - sd * 1.75, ya + 0.02, z], 0.045, ALU2, lo ? 3 : 4);
+    for (const t of lo ? [0.92] : [0.5, 0.92]) g.tube([am, yT, 0], [am - sd * L * t, ya + W, 0], 0.024, STEEL2, 3);
+    const a0 = Math.min(tip + sd * 0.2, tip + sd * (0.2 + w)), a1 = a0 + w, c = (a0 + a1) / 2;
+    g.box(c, u0, 0, w, h, 0.06, ALU2, { bot: true, top: ALU }); pane(g, [a0, u0, -0.036], [a1, u0, -0.036], [a1, u0 + h, -0.036], [a0, u0 + h, -0.036], [0, 0, -1], cell);
+    for (const x of [-0.36, 0.36]) { g.tube([c + x * w, u0 + 0.12, 0.07], [c + x * w, ya + 0.06, 0.07], 0.04, ALU2, lo ? 3 : 4); if (!lo) g.box(c + x * w, ya - 0.05, 0.04, 0.12, 0.12, W + 0.1, STEEL2, { bot: true }); }   // its two uprights, clamped to the arm
+    if (!lo) for (const u of [u0 + 0.45, u0 + h - 0.45]) g.tube([a0 + 0.15, u, 0.06], [a1 - 0.15, u, 0.06], 0.03, ALU2, 3);
+    E.low = b; E.sh.push(['box', am, 0, 0.3, yT], ['beam', Math.min(am, tip), Math.max(am, tip), ya + 0.04, W - 0.08, 0.2], ['pane', [a0, 0, 0], [a1, 0, 0], u0, u0 + h]);
   };
   // two lattice towers on weighted plates and the beam between them; c0: that far to each side of the middle a cloth hides the beam's front
   const portal = (g, E, W, y0, c0, c, c2) => {
@@ -250,10 +258,10 @@
       const c = E.at['l' + E.k]; for (const sd of [-1, 1]) { for (const [l0, l1] of [[-3.1, -0.8], [0.8, 3.1]]) low(g, E, sd, l0, l1, c); if (!lo) tripod(g, E, 0, sd); if (E.k < 2) sign(g, E, E.out(0, -4.1, 0.5, sd), -4.1, E.at['r' + E.k]); }
       const m = dip(3); E.sh.push(['box', E.aL, 0, 0.17, hp], ['box', E.aR, 0, 0.17, hp], ['cloth', -c0, c0, u0 - m, u1 - m]);
     },
-    // ------------------------------------------------ c: nothing overhead at a checkpoint (two boards beside the road), the start a bare truss with the lamps, the finish an inflatable arch
+    // ------------------------------------------------ c: at a checkpoint one mast with an arm and a board over half of the road, the start a bare truss with the lamps, the finish an inflatable arch
     c: (g, E) => {
-      const lo = E.lo; if (!lo) for (const sd of [-1, 1]) tripod(g, E, E.k === 1 ? -1.6 : E.k ? 0 : -1.35, sd);
-      if (E.k > 1) { const free = [-1, 1].filter(sd => !E.bank(sd)); for (const sd of free) stand(g, E, sd, 0.6, 3.4, 2.5, E.cell); if (!free.length) hang(g, E, 1, 3.4, 2.5, E.cell); return; }
+      const lo = E.lo; if (!lo) for (const sd of [-1, 1]) tripod(g, E, E.k > 1 ? -2 : E.k ? -1.6 : -1.35, sd);
+      if (E.k > 1) { const cost = (sd) => { const am = Math.abs(sd < 0 ? E.aL : E.aR); return Math.abs(E.see(sd * (Math.max(0.7, am - 11.5) + 2.2), 30)) + 0.3 * am + (E.bank(sd) ? 1e3 : 0); }; hang(g, E, cost(-1) < cost(1) ? -1 : 1, 4, 2.3, E.cell); return; }   // the side whose board a driver sees more nearly ahead, not the side of a wall
       if (E.k === 0) { const W = 0.56; portal(g, E, W, 5.7, 0, STEEL, STEEL2); panel(g, E, 5.42, -W / 2 - 0.34, 5.6, 1.12); if (!lo) for (const a of [-2.4, -0.8, 0.8, 2.4]) for (const u of [5.73, 6.23]) g.tube([a, u, -W / 2 - 0.1], [a, u, -W / 2 + 0.05], 0.04, STEEL2);
         for (const sd of [-1, 1]) if (!E.bank(sd)) stand(g, E, sd, 0.1, 3.4, 1.7, E.cell, 1.9); E.sh.push(['cloth', -2.8, 2.8, 5.42, 6.54]); return; }
       // the arch: a tube blown up from below, sewn of short pieces (a seam draws it in), its feet weighted and tied down
@@ -274,7 +282,7 @@
   };
   LOOK.a.cells = (f) => [{ key: f.k, W: 1280, H: 220, q: 0.8, k: f.k - 2, paint: PAINT[f.k === 0 ? 'start' : f.k === 1 ? 'finish' : 'cp'] }];
   LOOK.b.cells = (f) => [{ key: f.k, W: 1280, H: 220, q: 0.8, k: f.k - 2, paint: PAINT[f.k === 0 ? 'startB' : f.k === 1 ? 'finishB' : 'cpB'] }, { key: 'l' + f.k, W: 230, H: 98, q: 0.9, k: f.k - 2, paint: PAINT.low }].concat(f.k < 2 ? [{ key: 'r' + f.k, W: 80, H: 80, q: 1.5, k: f.k, paint: PAINT.round }] : []);
-  LOOK.c.cells = (f, L) => [f.k === 0 ? { key: 0, W: 340, H: 170, q: 1.4, paint: PAINT.startC } : f.k === 1 ? { key: 1, W: Math.round((L + 2 * ARCH.out - 2 * ARCH.ch) * 100), H: 207, q: 0.85, paint: PAINT.arch } : { key: f.k, W: 340, H: 250, q: 1.4, k: f.k - 2, paint: PAINT.cpC }];
+  LOOK.c.cells = (f, L) => [f.k === 0 ? { key: 0, W: 340, H: 170, q: 1.4, paint: PAINT.startC } : f.k === 1 ? { key: 1, W: Math.round((L + 2 * ARCH.out - 2 * ARCH.ch) * 100), H: 207, q: 0.85, paint: PAINT.arch } : { key: f.k, W: 400, H: 230, q: 1.4, k: f.k - 2, paint: PAINT.cpC }];
 
   // on a permanent circuit the same three letters mean its own three kinds
   const X3 = [1, 0, 0], Y3 = [0, 1, 0], Z3 = [0, 0, 1];
@@ -339,7 +347,9 @@
     const bar = (sd, l) => { const r = line[sd < 0 ? 0 : 1]; for (let k = 1; k < r.length; k++) if (l <= r[k][0] || k === r.length - 1) { const [p, q] = [r[k - 1], r[k]]; return mix(p[1], q[1], clamp((l - p[0]) / Math.max(1e-6, q[0] - p[0]), 0, 1)); } };
     // a, or as far out as a thing of half-size r (along the road: rl) has to stand at l to stay behind the barrier
     const out = (a, l, r, sd = a < 0 ? -1 : 1, rl = r) => { let m = 0; for (const z of [-rl, -rl / 2, 0, rl / 2, rl]) m = Math.max(m, bar(sd, l + z)); return sd * Math.max(Math.abs(a), m + r + (rl === r ? 0.08 : 0)); };
-    return { F, gr, bar, out }; };
+    // how far to the side of the road's heading d metres before the frame its point a lies: what a driver sees of it
+    const see = (a, d) => { const j = ix(i - Math.round(d / T.ds)); return (F.x + F.nx * a - T.px[j]) * T.nx[j] + (F.z + F.nz * a - T.pz[j]) * T.nz[j]; };
+    return { F, gr, bar, out, see }; };
 
   // the world's builder asks once; null: this track keeps its old frames. O: { tier, words: { start, finish, cp }, alts, name, top(i, side, d): the drawn ground, absolute }
   // a slope or the wall of another leg of the road right behind the barrier: no room for a board on that side
@@ -360,7 +370,7 @@
     const lampC = [0, 1, 2, 3, 4].map(() => new THREE.Color(0x2a0606)), U = { uTbLamp: { value: [...lampC, new THREE.Color(0, 0, 0)] }, uTbMin: { value: 0.8 }, uTbWet: { value: 0 }, uTbSnow: { value: 0 } }, mat = material(A.t, U), sm = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
     const LP = [], FP = [], info = { mode: m, kind, frames: 0, tris: 0, shadow: 0 };
     for (const f of tb.fr) { const i = f.i, F = f.p.F, gr = (a, l) => f.p.gr(O, a, l);
-      const E = { F, i, k: f.k, lo, ring, aL: f.aL, aR: f.aR, wall: f.wall || 0, wd: f.wd, mid: f.mid || 0, cell: A.at[f.k], at: A.at, gr, min: (a, l, r) => { let m = 1e9; for (const x of [-r, 0, r]) for (const z of [-r, 0, r]) m = Math.min(m, gr(a + x, l + z)); return m; }, out: f.p.out, lamps: [], fl: [], sh: [] }; E.bank = (sd) => bank(E, T, i, sd);
+      const E = { F, i, k: f.k, lo, ring, aL: f.aL, aR: f.aR, wall: f.wall || 0, wd: f.wd, mid: f.mid || 0, cell: A.at[f.k], at: A.at, gr, min: (a, l, r) => { let m = 1e9; for (const x of [-r, 0, r]) for (const z of [-r, 0, r]) m = Math.min(m, gr(a + x, l + z)); return m; }, out: f.p.out, see: f.p.see, lamps: [], fl: [], sh: [] }; E.bank = (sd) => bank(E, T, i, sd);
       const g = kit(F, A.wu, A.wv); look(g, E); const mesh = new THREE.Mesh(g.geo(), mat); mesh.matrixAutoUpdate = false; mesh.castShadow = false; mesh.receiveShadow = true; o.root.add(mesh);
       const s = new THREE.Mesh(shade(E), sm); s.castShadow = true; s.receiveShadow = false; s.visible = false; s.matrixAutoUpdate = false; o.root.add(s); if (o.shadowLo) o.shadowLo.push([s, mesh]);
       const W = (p) => ({ x: F.x + F.nx * p[0] + F.tx * p[2], y: F.y + p[1], z: F.z + F.nz * p[0] + F.tz * p[2] });
