@@ -22,6 +22,10 @@ Na vsaki sliki od leve: `main` (2051c2605), prvi krog (c3ac40746), zdaj (drugi k
 
 ![Izoard 1900 m, asfalt, dež](izoard-dez-dan.webp)
 
+### Izoard 1900 m, asfalt, suho
+
+![Izoard 1900 m, asfalt, suho](izoard-suho-dan.webp)
+
 ### Katu-Jaryk 400 m, makadam, dež
 
 ![Katu-Jaryk 400 m, makadam, dež](katu-dez-dan.webp)
@@ -37,6 +41,14 @@ Na vsaki sliki od leve: `main` (2051c2605), prvi krog (c3ac40746), zdaj (drugi k
 ### Killar 1500 m, makadam, večer
 
 ![Killar 1500 m, makadam, večer](killar-suho-vecer.webp)
+
+### Rio do Rastro 800 m, beton, dež
+
+![Rio do Rastro 800 m, beton, dež](rastro-dez-dan.webp)
+
+### Rio do Rastro 800 m, beton, suho
+
+![Rio do Rastro 800 m, beton, suho](rastro-suho-dan.webp)
 
 ### Sa Calobra 1200 m, asfalt, večer
 
