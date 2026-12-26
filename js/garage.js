@@ -385,37 +385,41 @@
 
   /* ---------------- the IZBERI PROGO button: the flag of the selected track's country, no words (odlocitve 30. 10.); the country from the
      game (index.html opens the garage with &drzava=, kept in the profile); none known: a chequered flag ---------------- */
-  // (each a flag in 30 x 20: [its field, stretched over the button; its emblem, kept in proportion; where the emblem stands])
-  const hz = (...c) => c.map((f, i) => '<rect y="' + (i * 20 / c.length).toFixed(2) + '" width="30" height="' + (20 / c.length + 0.05).toFixed(2) + '" fill="' + f + '"/>').join('');
-  const vt = (...c) => c.map((f, i) => '<rect x="' + (i * 10) + '" width="10.05" height="20" fill="' + f + '"/>').join('');
-  const star = (cx, cy, r, f) => { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.4 : r; d += (i ? 'L' : 'M') + (cx + Math.cos(a) * q).toFixed(2) + ' ' + (cy + Math.sin(a) * q).toFixed(2); } return '<path d="' + d + 'Z" fill="' + f + '"/>'; };
+  // The menu's own drawings (assets/flags, to the official rules; until 26. 12. 2026 about 20 simplified ones here, the Slovenian arms wrong),
+  // whole and in their own proportions, the button's rest filled by thin slivers of the flag stretched: [the file; where: its share of the
+  // width (0 the hoist, 1 the far edge), the sliver's share of the rest, ...], always where the flag has plain stripes, so no emblem, cross
+  // or star is ever stretched. No places given: at the far edge (as the menu's buttons). MID: half at each end, the flag in the middle;
+  // VT: an upright tricolour, its three stripes alike
+  const MID = [0, 0.5, 1, 0.5], VT = [1 / 6, 1 / 3, 0.5, 1 / 3, 5 / 6, 1 / 3];
   const FLAGS = {
-    'Slovenija': [hz('#fff', '#0b4ea2', '#ed1c24'), '<g transform="translate(3 0)"><path d="M5.6 3.6h6.4v5.8c0 2.9-1.6 4.4-3.2 5.1-1.6-.7-3.2-2.2-3.2-5.1z" fill="#0b4ea2" stroke="#ed1c24" stroke-width=".7"/><path d="M6.1 10.4l1.3-2.2.9 1.3.5-.8 1.6 2.6c-.6 1.4-1.4 2.1-1.6 2.3-.4-.2-2.1-1.3-2.7-3.2z" fill="#fff"/><g fill="#ffd200"><circle cx="7" cy="5.2" r=".45"/><circle cx="8.8" cy="4.7" r=".45"/><circle cx="10.6" cy="5.2" r=".45"/></g></g>', 'xMinYMid'],
-    'Nemčija': [hz('#000', '#dd0000', '#ffce00')], 'Avstrija': [hz('#c8102e', '#fff', '#c8102e')], 'Rusija': [hz('#fff', '#0039a6', '#d52b1e')], 'Monako': [hz('#ce1126', '#fff')],
-    'Belgija': [vt('#000', '#fdda24', '#ef3340')], 'Peru': [vt('#d91023', '#fff', '#d91023')], 'Francija': [vt('#0055a4', '#fff', '#ef4135')], 'Italija': [vt('#009246', '#fff', '#ce2b37')],
-    'Kostarika': ['<rect width="30" height="20" fill="#002b7f"/><rect y="3.33" width="30" height="13.34" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#ce1126"/>'],
-    'Tajska': ['<rect width="30" height="20" fill="#a51931"/><rect y="3.33" width="30" height="13.34" fill="#f4f5f8"/><rect y="6.67" width="30" height="6.67" fill="#2d2a4a"/>'],
-    'Finska': ['<rect width="30" height="20" fill="#fff"/><rect y="7.25" width="30" height="5.5" fill="#002f6c"/>', '<rect x="8" width="5.5" height="20" fill="#002f6c"/>', 'xMinYMid'],
-    'Anglija': ['<rect width="30" height="20" fill="#fff"/><rect y="8" width="30" height="4" fill="#ce1124"/>', '<rect x="13" width="4" height="20" fill="#ce1124"/>', 'xMidYMid'],
-    'Japonska': ['<rect width="30" height="20" fill="#fff"/>', '<circle cx="15" cy="10" r="6" fill="#bc002d"/>', 'xMidYMid'],
-    'ZDA': ['<rect width="30" height="20" fill="#fff"/>' + Array.from({ length: 7 }, (_, i) => '<rect y="' + (i * 40 / 13).toFixed(2) + '" width="30" height="' + (20 / 13).toFixed(2) + '" fill="#b22234"/>').join(''),
-      '<rect width="12" height="10.77" fill="#3c3b6e"/>' + Array.from({ length: 20 }, (_, i) => '<circle cx="' + (1.2 + (i % 5) * 2.4 + ((i / 5 | 0) % 2) * 1.2).toFixed(1) + '" cy="' + (1.3 + (i / 5 | 0) * 2.6).toFixed(1) + '" r=".42" fill="#fff"/>').join(''), 'xMinYMin'],
-    'Kanada': ['<rect width="30" height="20" fill="#fff"/><rect width="7.5" height="20" fill="#d52b1e"/><rect x="22.5" width="7.5" height="20" fill="#d52b1e"/>',
-      '<path d="M15 4l1 2.2 1.2-.6-.4 3 2.2-1.6-.4 1.4 2 .4-1 1.4.6.6-3.2 2.2.4 1-2.1-.3V16h-.6v-2.3l-2.1.3.4-1-3.2-2.2.6-.6-1-1.4 2-.4-.4-1.4 2.2 1.6-.4-3 1.2.6z" fill="#d52b1e"/>', 'xMidYMid'],
-    'Avstralija': ['<rect width="30" height="20" fill="#012169"/>', '<rect width="15" height="10" fill="#012169"/><path d="M0 0L15 10M15 0L0 10" stroke="#fff" stroke-width="2"/><path d="M0 0L15 10M15 0L0 10" stroke="#c8102e" stroke-width=".8"/><path d="M7.5 0V10M0 5H15" stroke="#fff" stroke-width="3.3"/><path d="M7.5 0V10M0 5H15" stroke="#c8102e" stroke-width="2"/>'
-      + star(7.5, 15, 2.2, '#fff') + star(22.5, 15.8, 1, '#fff') + star(20, 9.2, 1, '#fff') + star(22.5, 4.2, 1, '#fff') + star(25.4, 8, 1, '#fff') + star(23.6, 11, 0.55, '#fff'), 'xMinYMid'],
-    'Brazilija': ['<rect width="30" height="20" fill="#009c3b"/>', '<path d="M15 2.2L27.6 10 15 17.8 2.4 10z" fill="#ffdf00"/><circle cx="15" cy="10" r="4.4" fill="#002776"/><path d="M10.8 9.2q4.6-1.4 8.6 1.6" stroke="#fff" stroke-width=".7" fill="none"/>', 'xMidYMid'],
-    'Čile': [hz('#fff', '#d52b1e'), '<rect width="10" height="10" fill="#0039a6"/>' + star(5, 5, 2.4, '#fff'), 'xMinYMin'],
-    'Južna Afrika': ['<rect width="30" height="10" fill="#e03c31"/><rect y="10" width="30" height="10" fill="#001489"/><rect y="7" width="30" height="6" fill="#fff"/><rect y="8.2" width="30" height="3.6" fill="#007749"/>',
-      '<path d="M0 0h4.6L14 7h.2v6H14l-9.4 7H0z" fill="#fff"/><path d="M0 0h2.6l10 8.2v3.6l-10 8.2H0z" fill="#007749"/><path d="M0 3.4L9 10 0 16.6z" fill="#ffb81c"/><path d="M0 5L7 10 0 15z" fill="#000"/>', 'xMinYMid'],
-    'Kitajska': ['<rect width="30" height="20" fill="#de2910"/>', star(5, 5, 3, '#ffde00') + star(10, 2, 1, '#ffde00') + star(12, 4, 1, '#ffde00') + star(12, 7, 1, '#ffde00') + star(10, 9, 1, '#ffde00'), 'xMinYMin'],
-    'Maroko': ['<rect width="30" height="20" fill="#c1272d"/>', '<path d="M15 5.2L17.8 13.9 10.4 8.5h9.2L12.2 13.9z" stroke="#006233" stroke-width=".8" fill="none" stroke-linejoin="round"/>', 'xMidYMid'],
+    'Albanija': ['albania', MID], 'Alžirija': ['algeria', MID], 'Andora': ['andorra', [0.16, 0.32, 0.36, 0.18, 0.64, 0.18, 0.84, 0.32]], 'Anglija': ['england', MID], 'Angola': ['angola', MID], 'Argentina': ['argentina', MID],
+    'Armenija': ['armenia'], 'Avstralija': ['australia'], 'Avstrija': ['austria'], 'Bahrajn': ['bahrain'], 'Belgija': ['belgium', VT], 'Bolgarija': ['bulgaria'], 'Bosna in Hercegovina': ['bosnia-and-herzegovina'],
+    'Brazilija': ['brazil', MID], 'Butan': ['bhutan', MID], 'Češka': ['czechia'], 'Čile': ['chile'], 'Črna gora': ['montenegro', [0.17, 0.5, 0.83, 0.5]], 'Danska': ['denmark'], 'Egipt': ['egypt', MID], 'Fidži': ['fiji'],
+    'Filipini': ['philippines', [0, 0.12, 1, 0.88]], 'Finska': ['finland'], 'Francija': ['france', VT], 'Gruzija': ['georgia', MID], 'Indija': ['india', MID], 'Indonezija': ['indonesia'], 'Irska': ['ireland', VT], 'Italija': ['italy', VT],
+    'Jamajka': ['jamaica', MID], 'Japonska': ['japan', MID], 'Južna Afrika': ['south-africa'], 'Južna Koreja': ['south-korea', MID], 'Kanada': ['canada', [0.12, 0.25, 0.28, 0.25, 0.72, 0.25, 0.88, 0.25]], 'Katar': ['qatar'],
+    'Kazahstan': ['kazakhstan', [0.24, 0.5, 0.88, 0.5]], 'Kenija': ['kenya', MID], 'Kitajska': ['china'], 'Kostarika': ['costa-rica'], 'Latvija': ['latvia'], 'Madagaskar': ['madagascar'], 'Malezija': ['malaysia'],
+    'Maroko': ['morocco', MID], 'Mavricij': ['mauritius'], 'Mehika': ['mexico', [1 / 6, 1 / 3, 0.354, 1 / 6, 0.645, 1 / 6, 5 / 6, 1 / 3]], 'Monako': ['monaco'], 'Nemčija': ['germany'], 'Nizozemska': ['netherlands'], 'Norveška': ['norway'],
+    'Palau': ['palau', MID], 'Panama': ['panama', MID], 'Papua Nova Gvineja': ['papua-new-guinea', MID], 'Peru': ['peru', VT], 'Poljska': ['poland'], 'Portugalska': ['portugal', [0.1, 0.4, 0.8, 0.6]], 'Romunija': ['romania', VT],
+    'Rusija': ['russia'], 'Salvador': ['el-salvador'], 'Samoa': ['samoa'], 'Slovaška': ['slovakia'], 'Slovenija': ['slovenia'], 'Sveta Lucija': ['saint-lucia', MID], 'Španija': ['spain'], 'Šrilanka': ['sri-lanka', [0.095, 0.25, 0.22, 0.25, 0.3229, 0.25, 0.959, 0.25]],
+    'Švedska': ['sweden'], 'Švica': ['switzerland', MID], 'Tajska': ['thailand'], 'Tanzanija': ['tanzania', MID], 'Tunizija': ['tunisia', MID], 'Turčija': ['turkey'], 'Uganda': ['uganda', MID], 'Uzbekistan': ['uzbekistan'],
+    'Vietnam': ['vietnam', MID], 'Wales': ['wales', MID], 'ZDA': ['usa'], 'Združeni arabski emirati': ['united-arab-emirates'], 'Zelenortski otoki': ['cape-verde'],
   };
-  const CHECK = ['<rect width="30" height="20" fill="#fff"/>' + Array.from({ length: 30 }, (_, i) => (i % 10 + (i / 10 | 0)) % 2 ? '' : '<rect x="' + (i % 10) * 3 + '" y="' + (i / 10 | 0) * 6.67 + '" width="3" height="6.67" fill="#111"/>').join('')];
+  const CHECK = '<svg class="fl" viewBox="0 0 30 20" preserveAspectRatio="none" aria-hidden="true"><rect width="30" height="20" fill="#fff"/>' + Array.from({ length: 30 }, (_, i) => (i % 10 + (i / 10 | 0)) % 2 ? '' : '<rect x="' + (i % 10) * 3 + '" y="' + (i / 10 | 0) * 6.67 + '" width="3" height="6.67" fill="#111"/>').join('') + '</svg>';
+  // (a flag's drawing cut at those places: its parts in their proportions, between them the slivers; inline, js/sence.js)
+  function flagCut(txt, at) {
+    const vb = /viewBox="([^"]+)"/.exec(txt)[1].trim().split(/[\s,]+/).map(Number), body = txt.slice(txt.indexOf('>', txt.indexOf('<svg')) + 1, txt.lastIndexOf('</svg>')).replace(/<title>[^]*?<\/title>|<!--[^]*?-->/g, '');
+    const [x, y, w, h] = vb, part = (a, b, css, cls) => '<svg class="' + cls + '" viewBox="' + [x + a * w, y, (b - a) * w, h].join(' ') + '" preserveAspectRatio="none" style="' + css + '">' + body + '</svg>';
+    let o = '', a = 0; const whole = (b) => { if (b - a > 0.01) o += part(a, b, 'aspect-ratio:' + (b - a) * w + '/' + h, 'w'); a = b; };
+    for (let i = 0; i < at.length; i += 2) { const c = Math.min(0.9975, Math.max(0.0025, at[i])); whole(c); o += '<span class="s" style="flex-grow:' + at[i + 1] + '">' + part(c - 0.0025, c + 0.0025, '', 'x') + '</span>'; }
+    whole(1); return '<span class="fl" aria-hidden="true">' + o + '</span>';
+  }
   function flagButton() {
     const b = $('g-track'), k = FLAGS[S.flag] ? S.flag : ''; b.setAttribute('aria-label', tr('Izberi progo')); b.title = tr('Izberi progo'); if (b.dataset.flag === k && b.firstElementChild) return;
-    const f = FLAGS[k] || CHECK; b.dataset.flag = k; b.classList.add('flag');
-    b.innerHTML = '<svg class="fl" viewBox="0 0 30 20" preserveAspectRatio="none" aria-hidden="true">' + f[0] + '</svg>' + (f[1] ? '<svg class="fl" viewBox="0 0 30 20" preserveAspectRatio="' + (f[2] || 'xMidYMid') + ' meet" aria-hidden="true">' + f[1] + '</svg>' : '');
+    b.dataset.flag = k; b.classList.add('flag');
+    if (!k) { b.innerHTML = CHECK; return; }
+    const put = (h) => { if (b.dataset.flag === k && b.classList.contains('flag')) b.innerHTML = h; };   // (another flag, or the words, meanwhile: theirs)
+    b.innerHTML = '<span class="fl"></span>';
+    fetch('assets/flags/' + FLAGS[k][0] + '.svg').then(r => (r.ok ? r.text() : Promise.reject())).then(t => put(flagCut(t, FLAGS[k][1] || [1, 1]))).catch(() => put(CHECK));
   }
 
   /* ---------------- the page's buttons: the money, the car's name, the cars before and after it, the go button ---------------- */
@@ -1066,7 +1070,7 @@
     // Matej 5. 12. 2026, garaza-dirka-0512)
     const gc = S.mode === 'game' ? (careerRead().garage || {}).cars : null, kept = !!(gc && gc[id] && Number.isInteger(gc[id].color));
     const hx = parseInt(P.get('color') || '', 16), ci = COLORS.findIndex(c => c[0] === hx); if (ci >= 0 && !kept) S.cars[id].color = ci;
-    const dz = (P.get('drzava') || '').trim(); if (FLAGS[dz]) S.flag = dz;   // (the selected track's country: its flag on IZBERI PROGO)
+    const dz = (P.get('drzava') || '').trim(); if (dz) S.flag = FLAGS[dz] ? dz : '';   // (the selected track's country: its flag on IZBERI PROGO; one unknown: the chequered one, not the last)
     save();
   }
 

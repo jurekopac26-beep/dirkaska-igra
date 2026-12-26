@@ -101,6 +101,9 @@ svg { display: block; }
 /* (a flag, no words: the selected track's country) */
 .g-track.flag { position: relative; overflow: hidden; padding: 0; background: #fff; border: 0; box-shadow: none; }   /* (no dark frame or plate round the flag, Matej 16. 12.) */
 .g-track .fl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+/* (js/garage.js flagCut: the flag's parts, w, in their own proportions; the stretched slivers, s, fill the rest, under the parts by 1 px: no seam) */
+.g-track span.fl { display: flex; width: calc(100% + 1px); }
+.g-track .fl .w { flex: none; height: 100%; width: auto; } .g-track .fl .s { position: relative; flex: 1 1 0; min-width: 0; height: 100%; margin: 0 -1px; overflow: hidden; } .g-track .fl .x { position: absolute; left: -2px; top: 0; width: calc(100% + 4px); height: 100%; opacity: .999; }   /* (.x: one layer, or its own edge lets the colours below through) */
 /* (a car not the player's: grey, words in place of the flag: buy or rent it first) */
 .g-track.not { padding: 0 10px; font-size: clamp(13px, 3.9vw, 18px); line-height: 1.05; white-space: normal; color: #c9d2e0; text-shadow: none; background: linear-gradient(180deg, #59627a, #424a5e);
   border-color: #79839a; box-shadow: 0 5px 0 #262b37; cursor: default; }
