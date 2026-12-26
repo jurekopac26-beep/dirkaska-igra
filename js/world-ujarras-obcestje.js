@@ -563,11 +563,11 @@
 
   // ---- the trees stand where the gore builder would have planted its own ----
   let places = [];
-  // plants set one by one (the lookout in js/world-ujarras.js): { kind: a tree's kind, 'palm' or 'boug', x, z, h[, y, r] }
+  // plants set one by one (the lookout in js/world-ujarras.js): { kind: a tree's kind or a name from planted(), x, z, h[, y, r, wild: not where spectators stand] }
   const own = R.own = [];
   // the lookout's buildings and their way (js/world-ujarras.js, entrance): rectangles [x, z, the u axis, half lengths along u and v]; nothing grows there
   const bare = R.bare = [];
-  R.inBare = (x, z, m) => { for (const r of bare) { const p = x - r[0], q = z - r[1]; if (Math.abs(p * r[2] + q * r[3]) < r[4] + m && Math.abs(q * r[2] - p * r[3]) < r[5] + m) return true; } return false; };
+  R.inBare = (x, z, m, wood) => { for (const r of bare) { if (wood && r[6]) continue; const p = x - r[0], q = z - r[1]; if (Math.abs(p * r[2] + q * r[3]) < r[4] + m && Math.abs(q * r[2] - p * r[3]) < r[5] + m) return true; } return false; };
   R.take = (x, z) => { places.push(x, z); return true; };
   R.begin = () => { places = []; own.length = 0; bare.length = 0; return R.take; };
   function planted(b, rn, o) {
@@ -577,6 +577,16 @@
       for (let k = 0; k < 5; k++) { const a = k * 2.4 + rn(), e = k ? 0.1 + rn() * 0.14 : 0, x = o.x + Math.cos(a) * e, z = o.z + Math.sin(a) * e, h = o.h * (0.7 + rn() * 0.4), c = vary(rn, [0.6, 0.76, 0.52], 0.22);
         rosette(b, rn, A.BANANA, x, y, z, h * 1.05, 0.17, 3, 1.4, 0.75, c, 0.6, 1.02, 2); rosette(b, rn, A.BANANA, x, y + h * 0.4, z, h * 0.62, 0.17, 4, 1.05, 0.1, c, 0.7, 1.12, 2); }
       return; }
+    if (o.kind === 'cane') {   // long arching grass at the brink (js/world-ujarras.js, brink): a fountain of blades
+      const c = like(A.TALL, rn, o.x, o.z, 1.3, 0.3), g = [c[0] * 0.94, c[1] * 1.08, c[2] * 0.8];
+      rosette(b, rn, A.TALL, o.x, y, o.z, o.h * 1.15, o.h * 0.5, 5, 1.45, 0.35, g, 0.62, 1.2, 3); rosette(b, rn, A.TALL, o.x, y, o.z, o.h * 1.1, o.h * 0.46, 6, 1.12, -0.75, g, 0.55, 1.12, 3); return; }
+    if (o.kind === 'stump') {   // an old dark stump, broken off, with bromeliads on it
+      const h = o.h, r = o.r, lx = (rn() - 0.5) * 0.35, lz = (rn() - 0.5) * 0.35, D = [0.52, 0.45, 0.37];
+      b.tube([[o.x, y - 0.35, o.z], [o.x + lx * 0.4, y + h * 0.5, o.z + lz * 0.4], [o.x + lx, y + h, o.z + lz]], [r * 1.35, r, r * 0.86], 7, D, 0.5, 0.95);
+      b.tube([[o.x - lx, y - 0.3, o.z - lz + r * 0.9], [o.x - lx * 1.4, y + h * 0.62, o.z - lz + r * 1.1]], [r * 0.62, r * 0.4], 5, D, 0.45, 0.9);
+      const c = vary(rn, [1.12, 1.2, 0.62], 0.16);
+      rosette(b, rn, A.BANANA, o.x + lx, y + h - 0.12, o.z + lz, 0.62, 0.12, 8, 1.3, 0.4, c, 0.6, 1.15, 2); rosette(b, rn, A.BANANA, o.x + lx, y + h - 0.1, o.z + lz, 0.52, 0.12, 7, 0.8, -0.3, c, 0.55, 1.05, 2);
+      rosette(b, rn, A.BANANA, o.x - lx * 1.4, y + h * 0.58, o.z - lz + r * 1.1, 0.42, 0.1, 7, 1.0, 0.1, vary(rn, [1.2, 1.12, 0.6], 0.16), 0.6, 1.1, 2); return; }
     if (o.kind === 'banana') {   // a clump of stems of unlike height, long leaves split by the wind, a dry one or two hanging down the stem
       for (let k = 0; k < (o.n || 4); k++) { const a = k * 2.4 + rn(), e = k ? 0.5 + rn() * 0.5 : 0, x = o.x + Math.cos(a) * e, z = o.z + Math.sin(a) * e, h = o.h * (k ? 0.45 + rn() * 0.5 : 1), lx = Math.cos(a) * 0.16 * h * (k ? 0.6 : 0.2), lz = Math.sin(a) * 0.16 * h * (k ? 0.6 : 0.2), l = 1.35 + 0.42 * h, c = vary(rn, [1, 1.04, 0.9], 0.24);
         b.tube([[x, y - 0.3, z], [x + lx * 0.4, y + h * 0.5, z + lz * 0.4], [x + lx, y + h, z + lz]], [0.17, 0.13, 0.08], 6, [0.86, 0.92, 0.52], 0.6, 1);
@@ -595,14 +605,14 @@
     const { vrNear, vrGround, vrLCf } = API, low = API.LOD.tier === 0, C = new Map(), cut = low ? 16 : 30, mine = (World.ext.ujarrasDan && World.ext.ujarrasDan.mine) || [], eye = World.ujarrasOgled;
     for (let q = 0; q < places.length; q += 2) {
       const x = places[q], z = places[q + 1], nr = vrNear(x, z), dd = nr.i < 0 ? 200 : nr.dd, axis = nr.i < 0 ? 200 : Math.abs(nr.lat), rn = rng(Math.floor(World.ujarrasObcestje.hash(Math.round(x * 8), Math.round(z * 8)) * 2147483000) + 1), near = dd < cut, r = rn(), wood = vrLCf(x, z, 1);
-      if (World.ujarrasRastje.inBare(x, z, 2.2)) continue;   // (the lookout's buildings)
+      if (World.ujarrasRastje.inBare(x, z, 2.2, true)) continue;   // (the lookout's buildings)
       if (mine.some((m) => (x - m[0]) ** 2 + (z - m[1]) ** 2 < (m[2] + 1.4) ** 2)) continue;
       if (eye && (x - eye[0]) ** 2 + (z - eye[1]) ** 2 < 17 * 17) continue;   // (the lookout: only its own plants)
       const kind = wood > 0.5 ? (r < 0.44 ? 0 : r < 0.68 ? 1 : r < 0.79 ? 2 : r < 0.95 && dd < 45 ? 3 : 0) : (r < 0.68 ? 0 : r < 0.8 ? 4 : r < 0.9 ? 2 : 1);
       const h = kind === 3 ? 2.2 + rn() * 3.2 : kind === 1 ? 14 + rn() * 7 : kind === 2 ? 8 + rn() * 5 : kind === 4 ? 7 + rn() * 4 : 8 + rn() * 7.5, key = (near ? 'n' : 'f') + Math.floor(x / 96) + ',' + Math.floor(z / 96);
       let b = C.get(key); if (!b) C.set(key, b = new Buf()); tree(b, rn, kind, x, vrGround(x, z) - 0.1, z, h, Math.max(1.8, axis - 4.6), near); stats.trees++; if (near) stats.near++;
     }
-    { const rn = rng(77); for (const o of own) { if (o.kind === 'banana' && mine.some((m) => (o.x - m[0]) ** 2 + (o.z - m[1]) ** 2 < (m[2] + 1.2) ** 2)) continue; const key = 'n' + Math.floor(o.x / 96) + ',' + Math.floor(o.z / 96); let b = C.get(key); if (!b) C.set(key, b = new Buf()); planted(b, rn, o); } }
+    { const rn = rng(77); for (const o of own) { if ((o.kind === 'banana' || o.wild) && mine.some((m) => (o.x - m[0]) ** 2 + (o.z - m[1]) ** 2 < (m[2] + 1.2) ** 2)) continue; const key = 'n' + Math.floor(o.x / 96) + ',' + Math.floor(o.z / 96); let b = C.get(key); if (!b) C.set(key, b = new Buf()); planted(b, rn, o); } }
     const L = []; for (const [k, b] of C) { const m = b.mesh(mat, k[0] === 'n' ? 'ujDrevje' : 'ujGozd', k[0] === 'n' ? 2 : 0); ctx.root.add(m); L.push([m, 430]); }
     places = []; return L;
   }

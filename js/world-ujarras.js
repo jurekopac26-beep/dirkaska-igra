@@ -148,6 +148,17 @@
     }
     return { yF, yS, vf, bays };
   }
+  // the brink of the drop 370-432 m after the start, on the left: long arching grass, old dark stumps with bromeliads and palms whose heads stand about
+  // level with the road, as on an openly licensed photograph taken there from this road (docs/proge/ujarras.md); which one stands where is an assumption
+  function brink() {
+    const RR = World.ujarrasRastje || {}, own = RR.own || [], bare = RR.bare || [], T = API.T, R = rng(4412), low = API.LOD.tier === 0, st = { cane: 0, stumps: 0, palms: 0 };
+    const at = (m, d) => { const s = (T.startS + m) / T.ds, i = Math.round(s), al = (s - i) * T.ds, o = -(T.bl[i] + d); return [T.px[i] + T.nx[i] * o + T.tx[i] * al, T.pz[i] + T.nz[i] * o + T.tz[i] * al]; };
+    for (let m = 370; m < 432; m += 6) { const q = at(m + 3, 2.15), i = Math.round((T.startS + m + 3) / T.ds); bare.push([q[0], q[1], -T.nz[i], T.nx[i], 3.6, 1.95, 1]); }   // (no broad-leaved undergrowth in the strip: only the grass)
+    for (let k = low ? 130 : 260; k > 0; k--) { const d = 0.45 + R() * 3.5, q = at(368 + R() * 66, d), h = (0.8 + d * 0.16 + R() * 0.5) * (R() < 0.16 ? 1.35 : 1); own.push({ kind: 'cane', x: q[0], z: q[1], h, wild: true }); st.cane++; }
+    for (const [m, d, h, r] of [[378, 1.2, 0.85, 0.3], [390, 0.9, 1.15, 0.36], [402, 0.95, 1.0, 0.4], [406, 1.7, 0.7, 0.3], [420, 1.1, 1.1, 0.33]]) { const q = at(m, d); own.push({ kind: 'stump', x: q[0], z: q[1], h, r, wild: true }); st.stumps++; }
+    for (const [m, d, up] of [[383, 5.2, 0.6], [398, 6.5, 0.2], [413, 4.6, 1.0]]) { const q = at(m, d), e = at(m, 0), h = Math.max(2.4, vrGround(e[0], e[1]) + up - vrGround(q[0], q[1])); own.push({ kind: 'palm', x: q[0], z: q[1], h, wild: true }); st.palms++; }
+    return st;
+  }
   const W = 15, D = 9;   // (the terrace: along the road, out towards the valley, m)
 
   // the lookout, in its own frame: u along the road, v out towards the valley (from the nearest point of the road to the viewpoint)
@@ -575,6 +586,7 @@
       out.ujarras.edge = whiteEdges(ctx);
       out.ujarras.houses = houses(ctx);
       out.ujarras.entrance = entrance(ctx);   // (after the houses: its plants come last in the list, the others keep their shapes)
+      out.ujarras.brink = brink();
       if (World.ext.ujarrasDan) World.ext.ujarrasDan(ctx);   // the race day beside the road (js/world-ujarras-dan.js)
       // the ground, the plants and the asphalt's edge (js/world-ujarras-obcestje.js), after the race day: the plants keep clear of it
       if (World.ujarrasRastje) out.ujarras.plants = World.ujarrasRastje.extra(ctx);
