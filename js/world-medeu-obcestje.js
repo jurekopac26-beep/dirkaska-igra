@@ -512,11 +512,11 @@
     for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const k = (j * S + i) * 4, b = n1(i, j) * 0.4 + n2(i, j) * 0.36 + n3(i, j) * 0.24, w = n4(i, j) - 0.5, q = [da[k] + w * 34 + (R() - 0.5) * 26 + (b - 0.5) * 40, dg[k] + (b - 0.5) * 50, 128 + (b - 0.5) * 420, ds[k] + w * 22 + (R() - 0.5) * 12];
       for (let c = 0; c < 4; c++) { D[k + c] = u8(q[c]); m[c] += D[k + c]; } }
     for (let c = 0; c < 4; c++) { m[c] = 127.5 - m[c] / (S * S); for (let k = c; k < D.length; k += 4) D[k] = u8(D[k] + m[c]); }
-    const t = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+    const t = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
   }
   const WAY_GLSL = ['#include <color_fragment>', '{',
     'float wK = floor( vWy.w + 0.25 ), wU = clamp( ( vWy.w - wK ) * 2.1, 0.0, 1.0 ), wE = vWy.z - abs( vWy.x );',   // the kind, how far the edge stands over the ground, metres to the edge
-    'vec4 wA = texture2D( mdWay, vWy.xy * 0.125 ), wB = texture2D( mdWay, vec2( vWy.x * 0.83 + vWy.y * 0.56, vWy.y * 0.83 - vWy.x * 0.56 ) * 0.047 + 0.37 );',
+    'vec4 wA = texture2D( mdWay, vWy.xy * 0.125, -0.5 ), wB = texture2D( mdWay, vec2( vWy.x * 0.83 + vWy.y * 0.56, vWy.y * 0.83 - vWy.x * 0.56 ) * 0.047 + 0.37 );',
     'float wN = ( wA.b - 0.5 ) * 0.9 + ( wB.b - 0.5 ) * 0.9, wS = 1.0 - smoothstep( 0.76, 0.9, min( vColor.r, min( vColor.g, vColor.b ) ) );',   // the blotches; 0 under snow
     'vec3 wC = diffuseColor.rgb, wG = vec3( 0.57, 0.53, 0.44 ) * ( 1.0 + ( wA.g - 0.5 ) * 1.5 );',
     'if ( wK < 0.5 ) {', 'if ( wE < ( 0.1 + wN * 0.55 ) * ( 1.0 - wU ) ) discard;',
@@ -533,7 +533,7 @@
     m.onBeforeCompile = (sh) => { sh.uniforms.mdWay = { value: t };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aWy; varying vec4 vWy;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWy = aWy;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdWay; varying vec4 vWy;').replace('#include <color_fragment>', WAY_GLSL); if (LK.medeuWarm) LK.medeuWarm(sh); };
-    m.customProgramCacheKey = () => 'medeuPoti'; return m;
+    m.customProgramCacheKey = () => 'medeuPoti2'; return m;
   }
 
   function lay({ scen, root, out, P, pulls, padF }) {
@@ -795,7 +795,7 @@
     re(C, ink('0,0,0', 0.3), 0, 768 + 124, 512, 3);
     for (let j = 0; j < 8; j++) for (let i = -1; i < 48; i++) { const w = 512 / 48, x = (i + (j % 2) * 0.5) * w, y = 896 + j * 16; re(C, G(196 + R() * 58), x, y, w + 0.4, 16); re(C, ink('0,0,0', 0.2), x, y, 1.4, 16); re(C, ink('0,0,0', 0.4), x, y + 12.6, w + 0.4, 3.4); }
     const a = C.getImageData(0, 0, W, H).data, m = A.getImageData(0, 0, W, H).data, D = new Uint8Array(W * H * 4); for (let i = 0; i < D.length; i += 4) { D[i] = a[i]; D[i + 1] = a[i + 1]; D[i + 2] = a[i + 2]; D[i + 3] = m[i]; }
-    const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+    const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
   }
   function hisMat(out) {
     const t = hisTex(), N = { value: 0 }, m = new THREE.MeshLambertMaterial({ vertexColors: true }), nk = out.nightK;

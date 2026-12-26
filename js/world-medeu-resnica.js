@@ -137,7 +137,7 @@
     const stat = (at, n) => { let m = 0, q = 0; for (let k = 0; k < n; k++) m += at(k); m /= n; for (let k = 0; k < n; k++) q += (at(k) - m) ** 2; return [m, Math.sqrt(q / n) || 1]; }, sa = stat((k) => da[k], S * S), sb = stat((k) => db[k * 4], S * S), sn = stat((k) => N[k], G * G);
     const out = cv(), x = out.getContext('2d'), im = x.createImageData(S, S), d = im.data, u8 = (v) => Math.max(0, Math.min(255, v * 255)), bil = (px, py) => { const u = px / S * G, v = py / S * G, i = u | 0, j = v | 0, f = u - i, g = v - j, i1 = (i + 1) % G, j1 = (j + 1) % G; return (N[j * G + i] * (1 - f) + N[j * G + i1] * f) * (1 - g) + (N[j1 * G + i] * (1 - f) + N[j1 * G + i1] * f) * g; };
     for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const k = (j * S + i) * 4; d[k] = u8(0.5 + (da[j * S + i] - sa[0]) / sa[1] * 0.17); d[k + 1] = u8(0.5 + (db[k] - sb[0]) / sb[1] * 0.13); d[k + 2] = u8(0.5 + (bil(i, j) - sn[0]) / sn[1] * 0.2); d[k + 3] = 255; }
-    x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(out); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+    x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(out); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
   }
   const meanR = (t) => { try { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); x.drawImage(t.image, 0, 0, 32, 32); const d = x.getImageData(0, 0, 32, 32).data; let m = 0; for (let k = 0; k < d.length; k += 4) m += d[k]; return m / 1024 / 255; } catch (e) { return 0.75; } };
   // On the steep (side: the terrain, which knows its height) the picture is seen from the side, so that it is not smeared, and the steepest of it is broken granite with grass on its ledges.
@@ -145,12 +145,14 @@
   const TLA_GLSL = (mean, side) => ['#include <color_fragment>', '#ifdef USE_COLOR', '{',
     'float mdL = max( vColor.r + vColor.g, 1e-3 ), mdK = ( 1.0 - pkSc ) * ( 1.0 - pkW );',
     'if ( mdK > 0.01 ) {',
-    '  vec4 mdA = texture2D( mdTla, vUv ), mdB = texture2D( mdTla, mat2( 0.79, 0.61, -0.61, 0.79 ) * vUv * 0.31 + vec2( 0.17, 0.63 ) );',
+    '  vec4 mdA = texture2D( mdTla, vUv, -0.5 ), mdB = texture2D( mdTla, mat2( 0.79, 0.61, -0.61, 0.79 ) * vUv * 0.31 + vec2( 0.17, 0.63 ) );',
     side ? [
-    '  vec3 mdNw = normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz ); float mdSt = 1.0 - smoothstep( 0.6, 0.84, mdNw.y ), mdRo = 0.0; vec3 mdRk = vec3( 0.0 );',
+    '  vec3 mdNw = normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz ); float mdSt = 1.0 - smoothstep( 0.6, 0.84, mdNw.y ), mdRo = 0.0; vec3 mdRk = vec3( 0.0 ); vec2 mdU = vec2( vUv.x, vPkY * 0.1 ), mdW = vec2( vUv.y, vPkY * 0.1 );',
     '  if ( mdSt > 0.01 ) {',
-    '    float mdWx = smoothstep( 0.35, 0.65, abs( mdNw.x ) / ( abs( mdNw.x ) + abs( mdNw.z ) + 1e-4 ) ); vec2 mdU = vec2( vUv.x, vPkY * 0.1 ), mdW = vec2( vUv.y, vPkY * 0.1 );',
-    '    mdA = mix( mdA, mix( texture2D( mdTla, mdU ), texture2D( mdTla, mdW ), mdWx ), mdSt ); mdRk = mix( texture2D( mdGra, mdU ), texture2D( mdGra, mdW ), mdWx ).rgb;',
+    '    float mdWx = smoothstep( 0.35, 0.65, abs( mdNw.x ) / ( abs( mdNw.x ) + abs( mdNw.z ) + 1e-4 ) ); vec4 mdT;',
+    '    if ( mdWx < 0.01 ) { mdT = texture2D( mdTla, mdU, -0.5 ); mdRk = texture2D( mdGra, mdU, -0.5 ).rgb; } else if ( mdWx > 0.99 ) { mdT = texture2D( mdTla, mdW, -0.5 ); mdRk = texture2D( mdGra, mdW, -0.5 ).rgb; }',   // (from the side it faces; both only on the corners)
+    '    else { mdT = mix( texture2D( mdTla, mdU, -0.5 ), texture2D( mdTla, mdW, -0.5 ), mdWx ); mdRk = mix( texture2D( mdGra, mdU, -0.5 ), texture2D( mdGra, mdW, -0.5 ), mdWx ).rgb; }',
+    '    mdA = mix( mdA, mdT, mdSt );',
     '  }'].join('\n') : '',
     '  float mdC = texture2D( mdTla, mat2( 0.34, -0.94, 0.94, 0.34 ) * vUv * 0.083 + vec2( 0.4, 0.1 ) ).b, mdN = mdA.b * 0.3 + mdB.b * 0.4 + mdC * 0.3;',
     '  float mdG = smoothstep( 0.1, 0.4, 1.0 - 2.0 * vColor.b / mdL ), mdH = smoothstep( -0.12, 0.12, mdG - 0.12 - 0.72 * mdN + ( mdA.r - 0.5 ) * 0.5 );',   // the share of grass, and the same as patches with a ragged edge
@@ -160,7 +162,7 @@
     side ? '  mdRo = smoothstep( 0.42, 0.56, mdSt * 0.66 + ( mdN - 0.5 ) * 0.75 + ( mdRk.r - 0.7 ) * 0.5 - 0.1 * mdG ); mdV = mix( mdV, mdRk * vec3( 0.7, 0.665, 0.625 ), mdRo ); mdRok = mdRo * mdK;' : '',
     '  diffuseColor.rgb = mix( diffuseColor.rgb, diffuse * ' + mean + ' * mdV, mdK );',
     '  #if NUM_DIR_LIGHTS > 0',
-    '    vec3 mdS = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; vec2 mdO = vec2( mdS.x, -mdS.z ); float mdM = length( mdO ); vec2 mdE = mdA.rg - texture2D( mdTla, vUv + mdO / max( mdM, 1e-3 ) * 0.008 ).rg;',
+    '    vec3 mdS = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; vec2 mdO = vec2( mdS.x, -mdS.z ); float mdM = length( mdO ); vec2 mdE = mdA.rg - texture2D( mdTla, vUv + mdO / max( mdM, 1e-3 ) * 0.008, -0.5 ).rg;',
     '    pkE = mix( pkE, mix( mdE.y, mdE.x * 0.7, mdH ) * 0.9 * min( mdM / max( mdS.y, 0.2 ), 2.5 )' + (side ? ' * ( 1.0 - mdSt )' : '') + ', mdK );',
     '  #endif',
     '} }', '#endif'].join('\n');
@@ -169,11 +171,11 @@
   function tla({ root, tMat, out }) {
     const t = tlaTex(), gr = out.medeuGranit, mean = meanR(tMat.map).toFixed(3), u = (sh) => { sh.uniforms.mdTla = { value: t }; }, had = tMat.onBeforeCompile, G = TLA_GLSL(mean); (out.ownTex = out.ownTex || []).push(t);
     tMat.onBeforeCompile = function (sh, r) { had.call(this, sh, r); u(sh); sh.uniforms.mdGra = { value: gr }; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdTla, mdGra; float mdRok = 0.0;').replace('#include <color_fragment>', TLA_GLSL(mean, true)).replace(AMB, AMB.replace('diffuseColor.rgb', 'diffuseColor.rgb * mix( vec3( 1.2, 1.07, 0.9 ), vec3( 1.45, 1.26, 1.03 ), mdRok )')); };   // (the granite is painted for the sun, so its shade gets as much more)
-    tMat.customProgramCacheKey = () => 'medeuTla3'; tMat.needsUpdate = true;
+    tMat.customProgramCacheKey = () => 'medeuTla4'; tMat.needsUpdate = true; root.traverse((m) => { if (m.isMesh && m.material === tMat) m.renderOrder = 5; });   // (drawn last of the opaque: not worked out under trees, ways and houses)
     const grit = API.vrGritTex(), done = new Set(); root.traverse((m) => { const q = m.isMesh && m.material; if (!q || Array.isArray(q) || q.map !== grit || q.transparent || !q.vertexColors || !q.isMeshLambertMaterial || done.has(q)) return; done.add(q);
       q.onBeforeCompile = (sh) => { u(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdTla;')
         .replace('#include <map_fragment>', 'float pkE = 0.0, pkSt = 0.0, pkSc = 0.0, pkW = smoothstep( 0.76, 0.9, min( vColor.r, min( vColor.g, vColor.b ) ) );\ndiffuseColor.rgb *= ' + mean + ';').replace('#include <color_fragment>', G).replace(AMB, AMW).replace(DIR, DIR.replace('getShadowMask()', 'getShadowMask() * clamp( 1.0 + pkE, 0.4, 1.7 )')); };
-      q.customProgramCacheKey = () => 'medeuTla2R'; q.needsUpdate = true; });
+      q.customProgramCacheKey = () => 'medeuTla4R'; q.needsUpdate = true; });
     return done.size;
   }
 
@@ -206,7 +208,7 @@
     for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const u = i / S, v = j / S, h0 = h(i, j), up = h(i, j - 1) - h(i, j + 1), si = h(i - 1, j) - h(i + 1, j), low = (h(i - 5, j) + h(i + 5, j) + h(i, j - 5) + h(i, j + 5)) / 4 - h0, far = (h(i - 14, j) + h(i + 14, j) + h(i, j - 14) + h(i, j + 14)) / 4 - h0, gr = Q() - 0.5, big = n4(u, v);
       let L = 0.78 + 0.23 * W[j * S + i] + Math.max(-0.3, Math.min(0.13, -1.2 * up - 0.55 * si)) - 0.5 * Math.max(0, Math.min(0.5, low)) - 0.22 * Math.max(-0.4, Math.min(0.6, far)) + 0.18 * (big - 0.5) + 0.09 * gr; L *= 1 - 0.2 * ss(0.6, 0.88, run(u, v)) * ss(0.35, 0.65, big);
       const t = ss(0.45, 0.78, n9(u + 0.37, v + 0.11)), l = 0.45 * ss(0.55, 0.74, n26(v + 0.2, u) * 0.55 + n4(v, u + 0.3) * 0.45) * (gr > -0.2 ? 1 : 0.3), k = (j * S + i) * 4; D[k] = 255 * Math.min(1, L * (1 + 0.06 * t) * (1 - 0.1 * l)); D[k + 1] = 255 * Math.min(1, L * (1 - 0.02 * t) * (1 - 0.02 * l)); D[k + 2] = 255 * Math.min(1, L * (1 - 0.1 * t) * (1 - 0.36 * l)); D[k + 3] = 255; }
-    x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+    x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
   }
   // a net of points V[row][column] as rock: flat faces split this way and that, one tint to a block, each point's shade K (cracks dark, edges light), turf where a face lies flat; what is turned from the sun is painted lighter and warmer, for the light the road and the slope opposite throw back at it
   function net(G, V, K, ins, sd, wrap) {
