@@ -399,21 +399,27 @@
   function leafMat(out) {
     const map = atlas(); if (!map) return null;
     const m = API.ownRnd(() => API.ouCutMat(new THREE.MeshLambertMaterial({ map, color: new THREE.Color(LIT, LIT, LIT), vertexColors: true, alphaTest: CUT, side: THREE.DoubleSide }), out.dyn.ouCut)), prev = m.onBeforeCompile;
-    m.onBeforeCompile = (sh, r) => { prev(sh, r); sh.fragmentShader = sh.fragmentShader.split('( gl_FrontFacing ) ? vLightFront : vLightBack').join('vLightFront').split('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack').join('vIndirectFront'); };
+    m.onBeforeCompile = (sh, r) => {
+      prev(sh, r); sh.fragmentShader = sh.fragmentShader.split('( gl_FrontFacing ) ? vLightFront : vLightBack').join('vLightFront').split('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack').join('vIndirectFront');
+      // a card of a crown (its normals are half as long: Buf.nk) that is seen from its edge dissolves: it would be a coloured stick in the air beside the tree
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 ujE;').replace('#include <project_vertex>', '#include <project_vertex>\nujE = vec4( mvPosition.xyz, 1.0 - step( 0.6, dot( normal, normal ) ) );');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 ujE;').replace('#include <alphatest_fragment>', '#if __VERSION__ >= 300 || defined( GL_OES_standard_derivatives )\nvec3 ujD = cross( dFdx( ujE.xyz ), dFdy( ujE.xyz ) );\ndiffuseColor.a *= mix( 1.0, smoothstep( 0.12, 0.34, abs( dot( ujD, ujE.xyz ) ) / max( length( ujD ) * length( ujE.xyz ), 1e-9 ) ), ujE.w );\n#endif\n#include <alphatest_fragment>');
+    };
+    m.extensions = { derivatives: true };   // (WebGL 1; WebGL 2 has them)
     m.customProgramCacheKey = () => 'ujLeaf';
     m.userData.depth = API.ownRnd(() => new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: CUT }));
     return m;
   }
 
   // ---- merged cards: 4 vertices each, one mesh per piece of land (typed arrays that double when full: as lists of numbers the plants took a second more to build) ----
-  function Buf() { this.n = 0; this.m = 0; this.P = new Float32Array(1536); this.N = new Int8Array(1536); this.C = new Uint8ClampedArray(1536); this.U = new Uint16Array(1024); this.X = new Uint32Array(1536); }
+  function Buf() { this.n = 0; this.m = 0; this.nk = 127; this.P = new Float32Array(1536); this.N = new Int8Array(1536); this.C = new Uint8ClampedArray(1536); this.U = new Uint16Array(1024); this.X = new Uint32Array(1536); }
   const twice = (a) => { const b = new a.constructor(a.length * 2); b.set(a); return b; };
   // in the shadow map only the first `half` indices, in the picture all of them (a function of its own: closures made inside mesh() would keep the lists of the whole build, some 100 MB, for as long as the track stands)
   function shadowPart(m, g, half) { g.setDrawRange(0, half); m.onBeforeRender = () => { g.drawRange.count = Infinity; }; m.onAfterRender = () => { g.drawRange.count = half; }; }
   Buf.prototype = {
     v(px, py, pz, nx, ny, nz, c, k, u, v) {
       const i = this.n++, a = i * 3, l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; if (a + 3 > this.P.length) { this.P = twice(this.P); this.N = twice(this.N); this.C = twice(this.C); this.U = twice(this.U); }
-      const P = this.P, N = this.N, C = this.C, U = this.U; P[a] = px; P[a + 1] = py; P[a + 2] = pz; N[a] = nx / l * 127; N[a + 1] = ny / l * 127; N[a + 2] = nz / l * 127;
+      const P = this.P, N = this.N, C = this.C, U = this.U; P[a] = px; P[a + 1] = py; P[a + 2] = pz; const nk = this.nk / l; N[a] = nx * nk; N[a + 1] = ny * nk; N[a + 2] = nz * nk;
       C[a] = c[0] * k * 255 / LIT; C[a + 1] = c[1] * k * 255 / LIT; C[a + 2] = c[2] * k * 255 / LIT; U[i * 2] = Math.round(u * 65535); U[i * 2 + 1] = Math.round(v * 65535); return i;   // (u, v: all within 0 to 1)
     },
     q(a, b, c, d) { const i = this.m; if (i + 6 > this.X.length) this.X = twice(this.X); const X = this.X; X[i] = a; X[i + 1] = b; X[i + 2] = c; X[i + 3] = a; X[i + 4] = c; X[i + 5] = d; this.m = i + 6; },
@@ -458,7 +464,7 @@
   const GOLD = 2.39996, vary = (rn, c, d) => { const l = 1 + (rn() - 0.5) * d, w = (rn() - 0.5) * d * 0.7; return [c[0] * (l + w), c[1] * l, c[2] * (l - w * 0.6)]; };
   // a crown: n puffs of m cards on an ellipsoid round (x, y, z), the cards s across; lo: how light its underside is
   function crown(b, rn, x, y, z, rx, ry, n, m, s, cell, col, lo) {
-    const oy = y - ry * 0.55, jit = n < 8 ? 0.4 : 0.7;   // (a far crown has few clumps: they keep together, or one hangs in the air beside the tree)
+    b.nk = 64; const oy = y - ry * 0.55, jit = n < 8 ? 0.4 : 0.7;   // (a far crown has few clumps: they keep together, or one hangs in the air beside the tree)
     for (let j = 0; j < n; j++) {
       const cy = 1 - 1.5 * (j + 0.5) / n, a = j * GOLD + rn() * 0.9, q = Math.sqrt(Math.max(0, 1 - cy * cy)), f = 0.58 + rn() * 0.26, dx = Math.cos(a) * q, dz = Math.sin(a) * q;
       for (let k = 0; k < m; k++) {
@@ -469,6 +475,7 @@
         b.card(cell, X, Y, Z, (ux * c + vx * e) * h, vy * e * h, (uz * c + vz * e) * h, (vx * c - ux * e) * h, vy * c * h, (vz * c - uz * e) * h, x, oy, z, col, l, l, rn() < 0.5);
       }
     }
+    b.nk = 127;
   }
   // cards round one foot, leaning outwards
   function tuft(b, rn, cell, x, y, z, w, h, n, lean, col, k0, k1) {
