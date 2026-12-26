@@ -604,10 +604,15 @@
     return out.propStats = roadsideProps(out.props, { spots, postEdge: [1.0, 1.4], exits: 0, apexes: 0, wallEdge: [1.4, 1.9], stacks: [5, 6], rows2: 0, maxLat: T.w + 2,
       floor: out.propFloor, skip: (i) => { const s = i * T.ds; return s < sA || s > sB; } });
   }
+  function ktDolina(out) {   // (the valley's mesh, js/world-dolina-bt.js, is laid on when this file is done: it comes through this door, and gets the haze of this place)
+    let V = null;
+    Object.defineProperty(out.dyn, 'irFar', { configurable: true, enumerable: true, get: () => V, set: (v) => { V = v; if (v && v.hz) v.bel = [0.4, -90, 40]; } });
+  }
   function buildKatu(scene, tex, opts) {
     const R = rng(7811), N = T.N, w = T.w, dens = opts.density || 1, def = T.def, PI = Math.PI;
     const root = new THREE.Group(); scene.add(root);
     const out = { root, dyn: {}, groundH: ktGround, camFloor: ktGround, props: [], farClip: true, ownTex: [] };
+    ktDolina(out);
     ktPrep(); vrStubs();   // (the side roads: the ground levelled under them, ktHx)
     const P = KT, iE = N - 1, sStart = T.startS, sFin = T.finishS, base = P.D.base, sTop = sStart + (def.top || 0), sBot = sStart + (def.bottom || 0);
     // the buildings (def.bld [x, z, length, width, angle, kind]; kind 0 log cabin or house, 1 yurt, 2 kiosk or cafe, 3 shed or privy): the ones clear of
