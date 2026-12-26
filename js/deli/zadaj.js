@@ -339,7 +339,7 @@
           }
         });
       }
-      if (n >= 15 && m.sill) for (const sd of [-1, 1]) { const [xa, xb, y, z] = m.sill;   // (the sills' guards: a black plate along each, between the flaps)
+      if (n >= 15 && m.sill && !(DELI.skirts && DELI.skirts(K.fitted.spojler_strani))) for (const sd of [-1, 1]) { const [xa, xb, y, z] = m.sill;   // (the sills' guards: a black plate along each, between the flaps; a fitted side spoiler is there instead)
         K.box((xa + xb) / 2, y, sd * z, xb - xa, 0.07, 0.012, 0, n === 16 ? [0.12, 0.12, 0.13] : BLK); }
     });
   }
