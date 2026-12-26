@@ -162,6 +162,25 @@
       const e = x.getImageData(0, 0, S, S).data;
       for (let k = 0; k < d.length; k += 4) { d[k] = clamp(d[k] / m * 127, 0, 255); d[k + 1] = e[k + 3]; d[k + 2] = e[k + 3] > 8 ? e[k] : 70; d[k + 3] = 255; }
       x.putImageData(im, 0, 0); });
+    const vergeT = tex(LOD.tier > 0 ? 1024 : 512, (x, S) => {   // 7.2 x 7.2 m of the verge, red: the bare earth with its gravel and straw litter; green: the grass over it, tussock by tussock; blue: how eagerly each tussock grows (0: none), so that a thinner sward loses whole tussocks
+      const r = rng(5231), z = S / 1024, n1 = noise(256, 14, 5232), im = x.createImageData(S, S), d = im.data, sh = S / 256, N1 = (X, Y) => n1[(Math.floor(Y / sh) & 255) * 256 + (Math.floor(X / sh) & 255)];
+      for (let j = 0, k = 0; j < S; j++) for (let i = 0; i < S; i++, k += 4) { d[k] = d[k + 1] = d[k + 2] = 84 + 34 * N1(i, j) + 34 * r(); d[k + 3] = 255; }
+      x.putImageData(im, 0, 0);
+      const at = (X, Y, R, f) => { for (const a of X < R ? [0, S] : X > S - R ? [0, -S] : [0]) for (const b of Y < R ? [0, S] : Y > S - R ? [0, -S] : [0]) { x.save(); x.translate(X + a, Y + b); f(); x.restore(); } }, gy = (v, a) => `rgba(${v | 0},${v | 0},${v | 0},${a})`;
+      x.lineCap = 'round';
+      for (let k = 0; k < 1300; k++) { const X = r() * S, Y = r() * S, l = z * (5 + r() * 15), a = r() * TAU; x.strokeStyle = gy(128 + r() * 50, 0.55); x.lineWidth = z * (0.9 + r() * 0.8); x.beginPath(); x.moveTo(X, Y); x.lineTo(X + Math.cos(a) * l, Y + Math.sin(a) * l); x.stroke(); }   // (broken straws)
+      for (let k = 0; k < 2600; k++) { const X = r() * S, Y = r() * S; if (N1(X, Y) < 0.5 && r() < 0.72) continue; const q = z * (1.3 + r() * r() * r() * 8.5), v = 104 + r() * 92, e = 0.62 + r() * 0.3, w = r() * 3.14;
+        at(X, Y, 14, () => { x.fillStyle = gy(34, 0.5); x.beginPath(); x.ellipse(q * 0.28, q * 0.34, q * 1.08, q * e * 1.05, w, 0, TAU); x.fill(); x.fillStyle = gy(v, 1); x.beginPath(); x.ellipse(0, 0, q, q * e, w, 0, TAU); x.fill(); if (q > 2.4) { x.fillStyle = gy(v * 1.2, 0.8); x.beginPath(); x.ellipse(-q * 0.2, -q * 0.22, q * 0.55, q * e * 0.5, w, 0, TAU); x.fill(); } }); }   // (gravel, in patches)
+      const so = x.getImageData(0, 0, S, S).data, L = []; x.clearRect(0, 0, S, S);
+      for (let k = 0; k < 1750; k++) { const u = r(); L.push([26 + 229 * r(), r() * S, r() * S, z * (10 + 24 * u * Math.sqrt(u)), 108 + r() * 38, 5400 + k]); } L.sort((a, b) => a[0] - b[0]);   // (the eager ones lie on top: whole at every density)
+      for (const [g, X, Y, R, t, sd] of L) at(X, Y, R * 1.7, () => { const q = rng(sd), W = R * (0.15 + q() * 0.4), wx = W * 0.9, wy = W * 0.5;   // (leaning with the wind)
+        x.fillStyle = `rgb(${t * 0.42 | 0},${g | 0},0)`; x.beginPath(); x.ellipse(wx * 0.3, wy * 0.3, R * 0.42, R * (0.26 + q() * 0.14), q() * 3.14, 0, TAU); x.fill();
+        for (let c = 0; c < 4; c++) { x.strokeStyle = `rgb(${Math.min(255, t * [0.6, 0.9, 1.22, 1.5][c]) | 0},${g | 0},0)`; x.lineWidth = z * [1.7, 1.4, 1.2, 1][c]; x.beginPath();
+          for (let b = 0; b < [9, 12, 11, 5][c]; b++) { const a = q() * TAU, l = R * (0.45 + q() * 0.8), bx = Math.cos(a), by = Math.sin(a), o = (q() - 0.5) * 0.7, s0 = R * q() * 0.22; x.moveTo(bx * s0, by * s0); x.quadraticCurveTo(bx * l * 0.55, by * l * 0.55, (bx - by * o) * l + wx, (by + bx * o) * l + wy); }
+          x.stroke(); } });
+      const e = x.getImageData(0, 0, S, S).data; let ms = 0, mg = 0, ng = 0; for (let k = 0; k < e.length; k += 4) { ms += so[k]; if (e[k + 3] > 127) { mg += e[k]; ng++; } } ms /= S * S; mg /= ng;
+      for (let k = 0; k < e.length; k += 4) { d[k] = clamp(so[k] / ms * 127, 0, 255); d[k + 1] = e[k + 3] > 12 ? clamp(e[k] / mg * 127, 0, 255) : 110; d[k + 2] = e[k + 3] / 255 * e[k + 1]; }
+      x.putImageData(im, 0, 0); });
     /* the setts and the road's edge: each stone drawn on its own (a squared oval, its rim worn round, a tone of its own), never a cell pattern */
     const wob = noise(256, 22, 5261), grit = noise(256, 90, 5262);
     const stone = (S, Sy, cx, cy, a, b, rot, wrap, put) => { const c = Math.cos(rot), s = Math.sin(rot), Bx = Math.ceil(Math.max(a, b * 0.6) * 1.12) + 3, By = Math.ceil(Math.max(b, a * 0.35) * 1.12) + 3, X0 = Math.floor(cx), Y0 = Math.floor(cy), m = Math.min(a, b);
@@ -189,15 +208,17 @@
       for (let k = 0; k < 520; k++) { const o = 4.68 + r() * r() * 1.05, a = (0.008 + r() * r() * r() * 0.05) * M; put(r() * S, o, a, a * (0.6 + r() * 0.35), r() * 3, 0.34 + r() * 0.26, r()); }   // (gravel and small stones, thinning out)
       const im = x.createImageData(S, Sy), d = im.data; for (let k = 0; k < S * Sy; k++) { d[k * 4] = clamp(255 * R[k], 0, 255); d[k * 4 + 1] = k >= S * (Sy - 1) ? 0 : 255 * G[k]; d[k * 4 + 2] = 255 * I[k]; d[k * 4 + 3] = 255; } x.putImageData(im, 0, 0); }, 256);
     edgeT.wrapT = THREE.ClampToEdgeWrapping; edgeT.flipY = false; edgeT.anisotropy = 8;
-    return (saTx = { rock: rockT, turf: turfT, clump: clumpT, wall: wallT, leaf: leafT, cob: cobT, edge: edgeT });
+    return (saTx = { rock: rockT, turf: turfT, clump: clumpT, wall: wallT, leaf: leafT, cob: cobT, edge: edgeT, verge: vergeT });
   }
   const SA_GLSL = `
-uniform sampler2D saRockT, saTurfT, saClumpT;
+uniform sampler2D saRockT, saTurfT, saClumpT, saVergeT;
 float saH1( float n ) { return fract( sin( n * 12.9898 ) * 43758.5453 ); }
 vec3 saLook( vec3 base, vec2 p, float y, vec3 n, float st, float dist ) {   // base: the vertex colour; p: world x, z (m); st: 0 gentle .. 1 a rock face
-  vec3 t1 = texture2D( saTurfT, p / 6.0 ).rgb * 2.0, t2 = texture2D( saTurfT, vec2( p.y, -p.x ) / 17.3 ).rgb * 2.0;
-  vec3 g = base * mix( vec3( 1.0 ), t1, 0.85 ) * mix( vec3( 1.0 ), t2, 0.55 );
-  vec3 nz = texture2D( saRockT, p / 61.0 ).rgb; float low = nz.b, away = smoothstep( 14.0, 34.0, dist );
+  vec3 nz = texture2D( saRockT, p / 61.0 ).rgb; float low = nz.b, away = smoothstep( 14.0, 34.0, dist ), nr = smoothstep( 64.0, 30.0, dist ), fc = smoothstep( 0.86, 0.72, n.y );
+  vec2 pf = vec2( abs( n.x ) > abs( n.z ) ? p.y : p.x, - y );   // (steep ground seen from the side: its grass is not drawn out down the slope)
+  vec3 t1 = mix( texture2D( saTurfT, p / 6.0 ).rgb, texture2D( saTurfT, pf / 6.0 ).rgb, fc ) * 2.0, t2 = texture2D( saTurfT, vec2( p.y, -p.x ) / 17.3 ).rgb * 2.0;
+  vec3 vg = mix( texture2D( saVergeT, vec2( p.y, -p.x ) / 7.2 + 0.37 ).rgb, texture2D( saVergeT, pf / 7.2 ).rgb, fc );
+  vec3 g = base * mix( mix( vec3( 1.0 ), t1, 0.85 ), vec3( 0.25 + 1.5 * vg.g ), nr ) * mix( vec3( 1.0 ), t2, 0.55 );   // (near the camera the verge's own tussocks and earth)
   vec3 cl = texture2D( saClumpT, p / 28.0 ).rgb; float green = smoothstep( -0.03, 0.03, base.g - base.r );
   float ax = smoothstep( 0.42, 0.58, abs( n.x ) / ( abs( n.x ) + abs( n.z ) + 1e-4 ) ), sl = smoothstep( 0.965, 0.86, n.y );
   vec2 gw = vec2( ( nz.g - 0.5 ) * 17.0, y * 0.42 + ( low - 0.5 ) * 24.0 );
@@ -208,7 +229,7 @@ vec3 saLook( vec3 base, vec2 p, float y, vec3 n, float st, float dist ) {   // b
   g *= mix( 1.0, min( 1.0, cl.r * 2.0 ), 0.7 * ( 1.0 - sh ) * away );
   g = mix( g, vec3( 0.28, 0.305, 0.18 ) * ( 0.45 + 1.15 * cl.r ) * mix( vec3( 1.0 ), t1, 0.35 ), sh * 0.85 );
   vec3 so = texture2D( saRockT, p / 2.9 ).rgb;   // (bare earth and stones between the grass, spots of a metre or two)
-  g = mix( g, mix( base, vec3( 0.47, 0.415, 0.345 ), 0.65 ) * ( 0.42 + 1.1 * so.r ), smoothstep( 0.55, 0.65, texture2D( saRockT, p.yx / 19.0 ).g * 0.7 + so.g * 0.3 + ( low - 0.5 ) * 0.16 ) * 0.72 * ( 1.0 - sh ) );
+  g = mix( g, mix( base, vec3( 0.47, 0.415, 0.345 ), 0.65 ) * ( 0.4 + 1.15 * mix( so.r, vg.r, nr ) ), smoothstep( 0.55, 0.65, texture2D( saRockT, p.yx / 19.0 ).g * 0.7 + so.g * 0.3 + ( low - 0.5 ) * 0.16 + ( 0.45 - vg.b ) * 0.24 * nr ) * 0.72 * ( 1.0 - sh ) );
   float hy = y + ( low - 0.5 ) * 10.0 + ( nz.g - 0.5 ) * 2.2, fl = hy / 4.1, id = floor( fl ), f = fl - id, h = saH1( id + 3.0 );
   float want = st * 1.3 + ( h - 0.5 ) * 0.45 + ( nz.g - 0.5 ) * 0.9 - 0.4, edge = 1.0 - want / 0.6;   // (a flow's face stands out in its upper part, the scree and the plants below it: rock where f > edge)
   float rk = smoothstep( 0.0, 0.07, f - edge ) * step( 0.004, st );
@@ -236,7 +257,7 @@ vec3 saLook( vec3 base, vec2 p, float y, vec3 n, float st, float dist ) {   // b
   function saGround(m) {   // the terrain's shared material (js/world-pikes.js pkGroundMat) with this track's look over its vertex colours
     const tx = saGroundTex(), base = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
     m.onBeforeCompile = (sh, r) => { base(sh, r); const mean = +(/pkG = mix\( pkG, mix\( pkR, ([\d.]+)/.exec(sh.fragmentShader) || [0, 0.8])[1];
-      sh.uniforms.saRockT = { value: tx.rock }; sh.uniforms.saTurfT = { value: tx.turf }; sh.uniforms.saClumpT = { value: tx.clump };
+      sh.uniforms.saRockT = { value: tx.rock }; sh.uniforms.saTurfT = { value: tx.turf }; sh.uniforms.saClumpT = { value: tx.clump }; sh.uniforms.saVergeT = { value: tx.verge };
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + SA_GLSL)
         .replace('#include <color_fragment>', `#include <color_fragment>\n  diffuseColor.rgb = mix( saLook( vColor * ${mean.toFixed(4)}, vec2( vUv.x, -vUv.y ) * 10.0, vPkY, normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz ), pkSt, length( vPkV ) ), diffuseColor.rgb, pkW );`)
         .replace('#include <aomap_fragment>', SA_FILL); };
@@ -276,18 +297,16 @@ vec3 saPave( vec3 c, vec2 p, float o ) {
      missing: an assumption) */
   function saVerge(m, wet) {
     const tx = saGroundTex();
-    m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, { saTurfT: { value: tx.turf }, saWallT: { value: tx.wall }, saRockT: { value: tx.rock }, saClumpT: { value: tx.clump }, saEdgeT: { value: tx.edge }, saWet: { value: wet } });
+    m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, { saTurfT: { value: tx.turf }, saWallT: { value: tx.wall }, saRockT: { value: tx.rock }, saClumpT: { value: tx.clump }, saEdgeT: { value: tx.edge }, saVergeT: { value: tx.verge }, saWet: { value: wet } });
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSaP, vSaN;\nvarying float vSaD;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSaP = position; vSaN = normal; vSaD = length( ( modelViewMatrix * vec4( position, 1.0 ) ).xyz );');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSaP, vSaN;\nvarying float vSaD;\nuniform sampler2D saWallT, saEdgeT;\nuniform vec3 saWet;' + SA_GLSL + SA_PAVE).replace('#include <map_fragment>', '').replace('#include <color_fragment>', `#include <color_fragment>
   if ( vUv.x > 1000.0 ) { vec2 q = vec2( vUv.x - 2000.0, vUv.y ) * 10.0; diffuseColor.rgb *= texture2D( saWallT, vec2( q.x / 8.0, q.y / 4.0 ) ).rgb * 2.0 * ( 0.78 + 0.44 * texture2D( saRockT, q / 37.0 ).b ); }
-  else { vec2 p = vSaP.xz; vec3 so = texture2D( saRockT, p / 2.9 ).rgb, md = texture2D( saRockT, p.yx / 19.0 ).rgb, cl = texture2D( saClumpT, p / 3.3 ).rgb;
-    float wt = texture2D( saRockT, p / 43.0 ).b, t = vUv.x < - 7500.0 ? abs( vUv.y ) : 0.0, rg = ( cl.g - 0.5 ) * 0.5 + ( md.g - 0.5 ) * 0.7;   // (t: the point of the section, 1 the ditch's near lip, 2 its bottom, 3 the top of the bank, 4 the slope)
-    vec3 g = mix( diffuseColor.rgb, dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) * vec3( 1.07, 0.99, 0.79 ), 0.6 );
-    vec3 tf = texture2D( saTurfT, p / 4.3 ).rgb * 2.0; tf = min( mix( vec3( dot( tf, vec3( 0.333 ) ) ), tf, 0.3 ), 1.42 );
-    g *= mix( vec3( 1.0 ), tf, 0.85 ) * mix( vec3( 1.0 ), texture2D( saTurfT, vec2( p.y, - p.x ) / 15.7 ).rgb * 2.0, 0.6 );
-    float dn = clamp( 0.66 + 1.7 * ( wt - 0.5 ) - 1.5 * ( md.g - 0.5 ), 0.0, 1.0 ) * ( 1.0 - 0.75 * exp( - ( t - 2.0 ) * ( t - 2.0 ) / 0.1 ) ), cv = smoothstep( 0.62 - 0.85 * dn, 0.9 - 0.8 * dn, cl.g );
-    g *= mix( vec3( 1.03, 1.01, 0.97 ), vec3( 0.9, 0.955, 0.9 ), smoothstep( 0.4, 0.68, wt + ( md.g - 0.5 ) * 0.35 + ( cl.g - 0.5 ) * 0.14 ) ) * ( 0.64 + 0.72 * cl.r );   // (bleached on the dry rises, greener where the water stays)
-    g = mix( vec3( 0.425, 0.386, 0.328 ) * ( 0.42 + 1.1 * so.r ) * ( 0.84 + 0.32 * md.r ), g, cv );   // (tussocks, the earth and small stones between them)
+  else { vec2 p = vSaP.xz; vec3 md = texture2D( saRockT, p.yx / 19.0 ).rgb, vg = mix( texture2D( saVergeT, p / 7.2 ).rgb, texture2D( saVergeT, vec2( p.y, - p.x ) / 7.2 + 0.37 ).rgb, smoothstep( 0.47, 0.53, texture2D( saRockT, p / 9.1 ).g ) );   // (the one picture laid two ways, so that it does not repeat: the earth, the grass, how eagerly each tussock grows)
+    float wt = texture2D( saRockT, p / 43.0 ).b, t = vUv.x < - 7500.0 ? abs( vUv.y ) : 0.0, rg = ( vg.b - 0.45 ) * 0.4 + ( md.g - 0.5 ) * 0.7, wd = 0.07 + 0.36 * smoothstep( 14.0, 80.0, vSaD );   // (t: the point of the section, 1 the ditch's near lip, 2 its bottom, 3 the top of the bank, 4 the slope)
+    float gn = smoothstep( 0.4, 0.68, wt + ( md.g - 0.5 ) * 0.35 ), hu = abs( fract( vg.b * 5.0 ) - 0.5 ) * 2.0;
+    vec3 g0 = mix( diffuseColor.rgb, dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) * vec3( 1.06, 0.99, 0.83 ), 0.84 ) * ( 0.28 + 1.44 * vg.g ) * ( 0.8 + 0.4 * md.b ) * mix( vec3( 1.02, 0.965, 0.87 ), vec3( 0.76, 0.85, 0.7 ), clamp( gn * 0.6 + ( hu - 0.5 ) * 0.4, 0.0, 1.0 ) );   // (bleached on the dry rises, greener where the water stays, each tussock a tone of its own)
+    float dn = clamp( 0.74 + 1.6 * ( wt - 0.5 ) - 1.4 * ( md.g - 0.5 ), 0.14, 1.0 ) * ( 1.0 - 0.75 * exp( - ( t - 2.0 ) * ( t - 2.0 ) / 0.1 ) );
+    vec3 er = mix( vec3( 0.452, 0.372, 0.3 ), vec3( 0.42, 0.376, 0.328 ), smoothstep( 0.42, 0.56, md.g ) ) * ( 0.3 + 1.4 * vg.r ) * ( 0.75 + 0.5 * wt ), g = mix( er * saWet, g0, smoothstep( 1.0 - dn - wd, 1.0 - dn + wd, vg.b ) );   // (thinner grass: fewer tussocks, the earth and its gravel between them)
     if ( t > 1.5 ) { float s = - 8000.0 - vUv.x; vec3 bk = texture2D( saRockT, vec2( s / 2.3, t / 3.1 ) ).rgb;
       vec3 bc = mix( vec3( 0.4, 0.335, 0.265 ), vec3( 0.47, 0.41, 0.34 ), wt ) * ( 0.36 + 1.2 * bk.r ) * mix( 1.0, 0.7, smoothstep( 2.5, 2.85, t ) );   // (the cut bank: earth and stones, darker under the sod)
       g = mix( g, bc, smoothstep( 2.0, 2.3, t + rg * 0.5 ) * ( 1.0 - smoothstep( 2.7, 2.95, t + rg * 0.7 ) ) * 0.9 );
@@ -295,15 +314,14 @@ vec3 saPave( vec3 c, vec2 p, float o ) {
     if ( vUv.x < - 1000.0 && t == 0.0 ) { float s = - 2000.0 - vUv.x, sd = step( 0.0, vUv.y ), o = abs( vUv.y );
       float run = texture2D( saRockT, vec2( s / 67.0 + sd * 0.37, 0.31 ) ).b, spot = texture2D( saRockT, vec2( s / 13.0, 0.77 - sd * 0.4 ) ).g, lost = smoothstep( 0.49, 0.62, run * 0.6 + spot * 0.4 );   // (stretches where the edge has gone)
       vec3 e = texture2D( saEdgeT, vec2( ( s + sd * 4.8 ) / 12.8, ( o - 4.2 ) / 1.6 ) ).rgb;
-      vec3 er = mix( vec3( 0.42, 0.372, 0.312 ), vec3( 0.4, 0.383, 0.352 ), smoothstep( 0.42, 0.56, md.g ) ) * ( 0.46 + 1.04 * so.r ) * ( 0.8 + 0.4 * spot ) * ( 0.5 + e.r ) * ( 0.62 + 0.76 * cl.r );   // (the earth at the edge, darker beside the stones and the tufts)
-      float kb = smoothstep( 4.45, 4.49, o ), th = mix( 1.02, mix( 0.62, 0.2, kb ), lost ), st = e.g * ( 1.0 - smoothstep( th - 0.04, th + 0.04, e.b ) );
-      float pm = 1.0 - smoothstep( 4.22, 4.3, o + ( so.g - 0.5 ) * 0.16 );
-      vec3 pv = saPave( mix( texture2D( map, vec2( ( vUv.y + 4.5 ) / 9.6, s / 9.6 ) ).rgb, vec3( e.r ), st * ( 1.0 - kb ) ), p, vUv.y ) * vec3( 0.9, 0.9, 0.918 );
-      vec3 c = mix( er, pv, max( pm, st * ( 1.0 - kb ) ) );
-      c = mix( c, mix( vec3( 1.0, 0.985, 0.95 ) * e.r, er, 0.16 + 0.3 * spot * md.g ), st * kb );
       float d = o - 4.6 + ( md.g - 0.5 ) * 1.5 - 0.85 * smoothstep( 0.5, 0.6, spot ) * ( 1.0 - lost ) + 0.3 * smoothstep( 0.52, 0.42, spot ) + lost * 0.42 + 3.0 * max( 0.0, o - 5.5 );   // (the bare strip: now a metre of dust and gravel, now none, the grass up to the stones)
-      float gw = clamp( cl.g * smoothstep( - 0.12, 0.4, d ) + smoothstep( 0.4, 1.3, d ), 0.0, 1.0 );
-      g = mix( c * saWet, g * mix( 0.6 + 0.8 * cl.r, 1.0, smoothstep( 0.7, 1.3, d ) ), gw ); }
+      vec3 ee = er * mix( ( 0.5 + e.r ) * ( 0.84 + 0.32 * spot ), 1.0, smoothstep( 0.5, 1.2, d ) );   // (the earth at the edge, darker beside the stones)
+      float kb = smoothstep( 4.45, 4.49, o ), th = mix( 1.02, mix( 0.62, 0.2, kb ), lost ), st = e.g * ( 1.0 - smoothstep( th - 0.04, th + 0.04, e.b ) );
+      float pm = 1.0 - smoothstep( 4.22, 4.3, o + ( vg.r - 0.5 ) * 0.2 );
+      vec3 pv = saPave( mix( texture2D( map, vec2( ( vUv.y + 4.5 ) / 9.6, s / 9.6 ) ).rgb, vec3( e.r ), st * ( 1.0 - kb ) ), p, vUv.y ) * vec3( 0.9, 0.9, 0.918 );
+      vec3 c = mix( ee, pv, max( pm, st * ( 1.0 - kb ) ) );
+      c = mix( c, mix( vec3( 1.0, 0.985, 0.95 ) * e.r, ee, 0.16 + 0.3 * spot * md.g ), st * kb );
+      float de = dn * smoothstep( - 0.3, 1.15, d ); g = mix( c * saWet, g0, smoothstep( 1.0 - de - wd, 1.0 - de + wd, vg.b ) ); }   // (towards the setts tussock after tussock gives up)
     diffuseColor.rgb = g; }`); };
     m.customProgramCacheKey = () => 'saVerge'; return saHaze(m);
   }
