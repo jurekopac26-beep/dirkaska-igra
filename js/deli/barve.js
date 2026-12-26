@@ -285,6 +285,8 @@
   // (4 a chromed flap on its hinge, 7 a wide anodised ring with a tall cap, 16 the endurance cars' panel: two dry-break valves, one to fill, one to vent)
   Object.assign(ZAM[4], { hinge: true }); Object.assign(ZAM[7], { bolts: 8, big: 1.45, tall: 0.022 });
   const ZAMY = { jelen: -0.03, zmaj: -0.04, vran: -0.02, pkompaktni: -0.05, predsednik: 0.03 };   // (moved down or up: the bigger ones clear of the window's sill, of the wheel's arch)
+  // the room it takes on the side: [x, y, half its length, half its height] (js/deli/spredaj.js: the arches' flares keep clear of it)
+  DELI.capBox = (M, m, n) => { const o = ZAM[n] || {}, r = (m.r || 0.045) * (o.big || 1); return [m.x, m.y + (ZAMY[M.id] || 0), o.twin ? r * 2.75 : o.hinge ? r * 1.15 + 0.016 : r * 1.27, o.twin ? r * 1.75 : r * 1.27]; };
   function zamasek(K, n, m, M) {
     const o = ZAM[n]; if (!o) return; const r = (m.r || 0.045) * (o.big || 1), sd = Math.sign(m.z) || 1, x = m.x, y = m.y + (M && ZAMY[M.id] || 0), z0 = m.z, c = (q) => q === 'p' ? K.paint : q === 's' ? K.strp : q;
     // (tilt: the side's dz/dx where it tapers in plan (z > 0 side): the cap laid on that plane, its layers out along its normal)
