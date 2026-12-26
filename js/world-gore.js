@@ -370,7 +370,7 @@
     const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }); out.asphaltMat = aMat;
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true });
     const sMat = new THREE.MeshPhongMaterial({ map: tex.makadam, bumpMap: tex.makadamBump, bumpScale: 0.04, shininess: 5, specular: 0x14110d, vertexColors: true });
-    const SL = API.sled(T, { ground: vrGround, gCol: gColAt });   // (the verge where no barrier stands: js/world-sled.js; null on the frozen tracks)
+    const SL = API.sled(T, { ground: vrGround, gCol: gColAt, stoji: S.stoji && S.stoji() });   // (the verge where no barrier stands: js/world-sled.js; null on the frozen tracks; style.stoji: the rails a track draws itself, Krásna Hôrka)
     const gMat = SL ? SL.mat() : new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
     const addM = (g, mat, cast, grp) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; (grp || root).add(m); return m; };
     const sw = 0.6, RD = S.road, lineC = RD.line === 'yellow' ? [0.93, 0.74, 0.12] : [0.95, 0.95, 0.92], wht = [0.95, 0.95, 0.92], edgeC = RD.edgeC === 'white' ? wht : lineC;   // (edgeC: the edge lines white beside a yellow middle line, Cusco)

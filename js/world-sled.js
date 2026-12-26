@@ -15,8 +15,9 @@
                          cut off along the old line: [x, z, r] a little further out and down to 0.55 of its radius, whole; null: it lies free
    API.sledProf(T, i, side, p) is prof for the roadsides that keep a copy of the profile (p itself where nothing changes).
    ground(x, z) and gCol(x, z): the height and the vertex colour of the terrain's mesh; og: [left, right], -1 where nothing stands, from a builder that
-   places its barriers itself (js/world-mapileng.js) instead of the data's. Only what is drawn changes: the invisible limit, the
-   terrain, the road and the cars' physics never read the ribbon (a post or a cone knocked over the line lands on the filled ground, as drawn:
+   places its barriers itself (js/world-mapileng.js) instead of the data's; stoji: [side, from, to] of each rail or parapet that a track's own scenery
+   draws and the data do not have (js/world-krasnahorka.js): the ground beside it stays as it was. Only what is drawn changes: the invisible limit,
+   the terrain, the road and the cars' physics never read the ribbon (a post or a cone knocked over the line lands on the filled ground, as drawn:
    world.propFloor).
    ========================================================================= */
 (function () {
@@ -45,9 +46,10 @@
     return m;
   }
 
-  function sled(T, { ground, gCol, rob, og = [T.ogl, T.ogr] }) {
+  function sled(T, { ground, gCol, rob, og = [T.ogl, T.ogr], stoji }) {
     const d = T.def, N = T.N; if (d.test || d.pending || d.id === 'koli' || !og[0] || !og[1]) return null;   // (Koli is not on the lists of the tracks being worked on: CLAUDE.md)
     const at = (i) => (T.open ? clamp(i, 0, N - 1) : ((i % N) + N) % N);
+    if (stoji) { og = og.map((k) => k.slice()); for (const [side, a, b] of stoji) for (let i = a; i <= b; i++) og[side < 0 ? 0 : 1][at(i)] = 0; }
     const W = og.map((k) => { const w = new Float32Array(N); for (let i = 0; i < N; i++) { let q = 0; while (q < PREHOD && k[at(i - q)] === -1 && k[at(i + q)] === -1) q++; w[i] = sstep(0, PREHOD, q); } return w; });
     const F = new WeakSet();   // the profiles whose trough was filled (a builder may put a wall's or a bank's section in their place later: that one is left alone)
     const xz = (i, o) => [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o];

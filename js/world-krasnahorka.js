@@ -127,6 +127,12 @@
   // the guard rail on the right after the first hairpins (OSM barrier=guard_rail, 97 m), the bridge over the brook (OSM bridge, 5 m)
   const RAIL = [[-289.5, -153.6], [-271.7, -155.7], [-264.7, -159.6], [-246.7, -162.6], [-237.2, -162.6], [-221.2, -166.1], [-212.9, -167.6], [-208.3, -167.6], [-203.2, -166.8], [-198.8, -165.3], [-194.9, -163.4]];
   const BRIDGE = [[-696.4, 398.6], [-695.4, 393.3]];
+  // the road's samples across from a line's points: [first, last, side]
+  const rail = (pts) => { let i0 = 1e9, i1 = -1, side = 1;
+    for (const [x, z] of pts) { const n = World.api.vrNear(x, z); if (n.i < 0) continue; i0 = Math.min(i0, n.i); i1 = Math.max(i1, n.i); side = n.lat > 0 ? 1 : -1; }
+    return [i0, i1, side]; };
+  // the rail and the bridge's two parapets as [side, from, to]: js/data/ograje.js has no barrier on this track, so the verge's builder learns of them here (style.stoji)
+  const stoji = () => { const [a, b, side] = rail(RAIL), [c, d] = rail(BRIDGE), m = Math.ceil(1 / World.api.T.ds); return [[side, a, b], [-1, c - m, d + m + 1], [1, c - m, d + m + 1]]; };
   // the small things on the verge (OSM nodes): the three STOP signs of the castle road (highway=stop, direction=backward: they face the traffic
   // coming down from the castle, so the race up sees their backs; [x, z, the point they face]), the nature board by the start (generic: no
   // text), the hiking guidepost below the castle (information=guidepost, ele 450: a post with blank white arrow boards, the marks of
@@ -154,9 +160,6 @@
     }
 
     // the guard rail: steel on posts at the barrier line, over the road's samples across from OSM's line
-    const rail = (pts) => { let i0 = 1e9, i1 = -1, side = 1;
-      for (const [x, z] of pts) { const n = near(x, z); if (n.i < 0) continue; i0 = Math.min(i0, n.i); i1 = Math.max(i1, n.i); side = n.lat > 0 ? 1 : -1; }
-      return [i0, i1, side]; };
     { const [i0, i1, side] = rail(RAIL), steel = [0.8, 0.82, 0.84], steelB = [0.56, 0.58, 0.6], postC = [0.56, 0.57, 0.6];
       const Q = (i, y, e) => { const p = edge(i, side, 0.12 + (e || 0)); return [p[0], T.hy[i] + y, p[1]]; };
       for (let i = i0; i < i1; i++) { const G = T.gap && T.gap[side > 0 ? 1 : 0]; if (G && (G[i] || G[i + 1])) continue;   // (none across a side road's mouth)
@@ -498,7 +501,7 @@
       .map(p => ({ ...p, x: p.x + DX, z: p.z + DZ, h: p.h + DY })),
     excl: [[CX + DX, CZ + DZ, 60]],
     bldOmit: (x, z) => Math.hypot(x - DX - CX, z - DZ - CZ) < 58 || Math.hypot(x - HUT[0], z - HUT[1]) < 5,   // (the castle's own, the chapel below the gate and the building by P2: castle(), okolica() and poti() draw them)
-    keepOut, pullCar,
+    keepOut, pullCar, stoji,
     tileR2: 400,   // (the coarse terrain out to the village below the castle: its houses stand 225–370 m from the road)
     fine: MAIN.filter((_, k) => k % 10 === 0 || k === MAIN.length - 1).map(([x, z]) => [x, z, 15]),   // (the full 5 m terrain all along the main road, the user's choice of 23. 12. 2026: past 190 m from the race road the 10 m tiles stood up to 0.9 m off the ground it lies on, so its edge had to ride over them)
     extra: (ctx) => { castle(ctx); okolica(ctx); poti(ctx, tex); stavba(ctx); if (danExcl) danExcl.r = 0; if (stExcl) stExcl.r = 0; if (World.ext.krasnahorkaDan) World.ext.krasnahorkaDan(ctx); },   // (the race day: js/world-krasnahorka-dan.js)
