@@ -1649,8 +1649,12 @@
         const I = [(A[0] + B[0]) / 2 - (B[1] - A[1]) / l * s, y0 + (hi.h(a) + lw.h(a)) / 2, (A[1] + B[1]) / 2 + (B[0] - A[0]) / l * s], mn = Math.min(da * s, db * s), P = (i, h) => [V[i][0], y0 + h, V[i][1]];
         const mx = Math.max(Math.abs(da), Math.abs(db)), fall = Math.abs(lw.h(a) - lw.h(b)) / l, tiled = !lw.fl && lw.gr > 0.25 && lw.gr < 2.5;
         // (on a pitched roof up to a storey high: a dormer. Its cheek runs down the slope and is clad as the roof is, its front lies along the eaves and has a window)
-        const cheek = mx < 3.4 && tiled && fall > lw.gr * 0.5, front = !cheek && mn > 0.7 && Math.abs(m) > 1.05 && mx < 3.4 && l > 0.9 && tiled;
-        const w = front || !cheek && mn > 1.9 && l > (hi.gr > 0.02 && hi.gr < 1.5 ? 2.2 : 0.9) && !(lw.slim && !lw.edge), cs = mx < 0.75 ? rs : cheek || mx < 3.4 && l < 0.9 && !lw.fl ? ck : cw, u = w ? Math.max(1, Math.round(l / (front ? 1.7 : mn < 2.2 ? 2.4 : bay))) : 0;
+        // (a strip under 9 m2 sunk in the roof: a loggia's floor or the ledge before a dormer. The wall behind it is glazed, those beside it are clad)
+        const strip = !tiled && lw.slim && lw.a < 9 && fall < 0.12 && mx < 3.4;
+        // (a mansard's steep face over the ledge behind the parapet: its dormers' fronts are glazed, the narrow folds between them clad)
+        const mans = lw.fl && lw.slim && lw.edge && hi.gr > 1.2 && mx < 3.4;
+        const cheek = mx < 3.4 && tiled && fall > lw.gr * 0.5, front = !cheek && mn > 0.7 && Math.abs(m) > 1.05 && mx < 3.4 && (tiled ? l > 0.9 : (strip || mans && mn > 1.5) && l > 1.6 && l < 4.5);
+        const w = front || !cheek && mn > 1.9 && l > (hi.gr > 0.02 && hi.gr < 1.5 ? 2.2 : 0.9) && !(lw.slim && !lw.edge), cs = mx < 0.75 ? rs : cheek || mx < 3.4 && (l < 0.9 && !lw.fl || (strip || mans) && l < 4.5 || tiled && mn < 0.1 && l < 4.5) ? ck : cw, u = w ? Math.max(1, Math.round(l / (front ? 1.7 : mn < 2.2 ? 2.4 : bay))) : 0;
         if (cheek) nCheek++; if (front) nFrontD++; const v = w ? Math.max(1, Math.round((da + db) * s / 2 / 3.2)) : 1;
         // (what is clad as the roof goes with the roofs, in their tiles: in the facades' material it would shine at night)
         const rf = cs !== cw && !w, G = rf ? rg : fg, uh = (x, h, d) => rf ? tu(x, h) : d;
@@ -2576,7 +2580,7 @@
         const w = addShore(root, band, sea.material, WB); w.renderOrder = 0.22;
         patchy(w.material, '|zhq', 'diffuseColor.rgb *= mix( vec3( 0.46, 0.5, 0.47 ), vec3( 1.0 ), smoothstep( 0.1, 1.9, wS + 0.7 * ( wNoise( vWw.xz * 0.8 ) - 0.5 ) ) );\n');
       }
-      if (LOD.tier > 0) nightMesh();
+      nightMesh();
     }
 
     /* ---- the far land beyond the corridor (200 m cells, ±12 km): the town on the hills round the lake ---- */
