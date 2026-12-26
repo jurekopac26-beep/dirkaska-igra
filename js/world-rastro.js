@@ -131,15 +131,21 @@
       for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { const X = px + ox, Y = py + oy; if (X < -9 || Y < -9 || X > S + 9 || Y > S + 9) continue; x.beginPath(); x.ellipse(X, Y, l, l * 0.45, a, 0, TAU); x.fill(); } }
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
+  const RRCVET = [1, 1, 1.3];   // (the tint that marks a tree in flower: bluer than any other's)
   function rrLeafMat(m, map) {
     const prev = m.onBeforeCompile, key = m.customProgramCacheKey();
     m.onBeforeCompile = (sh, rd) => { prev.call(m, sh, rd); sh.uniforms.rrLeaf = { value: map };
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRrN;').replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvRrN = objectNormal;\n#ifdef USE_INSTANCING\nvRrN = mat3( instanceMatrix ) * vRrN;\n#endif');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D rrLeaf;\nvarying vec3 vRrN;').replace('#include <color_fragment>', '#include <color_fragment>\n' +
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRrN;\nvarying float vRrF;').replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvRrN = objectNormal;\n#ifdef USE_INSTANCING\nvRrN = mat3( instanceMatrix ) * vRrN;\n#endif\nvRrF = 0.0;\n#ifdef USE_INSTANCING_COLOR\nvRrF = step( 1.2, instanceColor.b / max( instanceColor.g, 0.01 ) );\n#endif');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D rrLeaf;\nvarying vec3 vRrN;\nvarying float vRrF;').replace('#include <color_fragment>', '#include <color_fragment>\n' +
         '  float rrG = smoothstep( 0.02, 0.09, diffuseColor.g - max( diffuseColor.r, diffuseColor.b ) );\n' +
         '  vec3 rrA = abs( normalize( vRrN ) ); vec2 rrS = ( rrA.x > rrA.z ? vOuW.zy : vOuW.xy ) * 0.2 + 0.37;\n' +
         '  float rrT = mix( texture2D( rrLeaf, rrS ).r, texture2D( rrLeaf, vOuW.xz * 0.2 ).r, smoothstep( 0.45, 0.75, rrA.y ) );\n' +   // (from above or from the side, by the way the face looks: no streaks)
-        '  diffuseColor.rgb *= mix( 1.0, 0.42 + 1.12 * rrT, rrG );'); };
+        '  diffuseColor.rgb *= mix( 1.0, 0.42 + 1.12 * rrT, rrG );\n' +
+        // (a tree in flower, marked by its tint, RRCVET: the leaf map's lit patches are blossom, the same crown white, pink and purple as the manaca-da-serra's flowers age)
+        '  if ( vRrF > 0.5 ) { float rrH = texture2D( rrLeaf, vOuW.zx * 0.043 + vOuW.y * 0.05 ).r;\n' +
+        '    float rrB = mix( texture2D( rrLeaf, rrS * 2.7 ).r, texture2D( rrLeaf, vOuW.xz * 0.54 ).r, smoothstep( 0.45, 0.75, rrA.y ) );\n' +   // (finer: bunches of flowers among the leaves)
+        '    vec3 rrP = mix( mix( vec3( 0.5, 0.2, 0.5 ), vec3( 0.72, 0.36, 0.58 ), smoothstep( 0.25, 0.5, rrH ) ), vec3( 0.84, 0.72, 0.77 ), smoothstep( 0.5, 0.85, rrH ) );\n' +
+        '    diffuseColor.rgb = mix( diffuseColor.rgb, rrP * ( 0.6 + 0.55 * rrT ), rrG * smoothstep( 0.42, 0.72, 0.5 * rrT + 0.5 * rrB ) * smoothstep( -0.35, 0.3, vRrN.y ) * 0.88 ); }'); };
     m.customProgramCacheKey = () => key + '|rrLeaf';
     return m;
   }
@@ -405,6 +411,15 @@
           return [[0, 0.62 - 0.12 * n1, 0], [Math.min(0.45 + 0.9 * n1, h * 0.3), 0.7, 0], [h * (0.62 - 0.1 * n3), 0.63, 0.25 + 0.2 * n3], [Math.max(h * 0.7, h - 0.5 - 1.1 * n3), 0.5, 0.65], [h, 0.36, 0.9]].map(([o, v, m2]) => { const q = o / h, g = v * k;
             return { p: [lerp(t[0], f[0], q), t[1] - o, lerp(t[2], f[2], q)], c: [lerp(g, 0.27 * k, m2 * 0.8), lerp(g * 0.99, 0.34 * k, m2 * 0.8), lerp(g * 0.93, 0.2 * k, m2 * 0.8)], uv: [u, 1 - o / 6] }; }); });
         for (let q = 0; q < 4; q++) { const A = P[0][q], B = P[0][q + 1], C = P[1][q + 1], D = P[1][q]; gz.quadO(A.p, B.p, C.p, D.p, null, inn, [A.uv, B.uv, C.uv, D.uv], [A.c, B.c, C.c, D.c]); } };
+      // the gutter (canaleta) on the hill's side of the concrete road, past its shoulder: where the ground behind the barrier rises, off the bridge, the passing places and the side
+      // roads' mouths, in runs of 20 m or more; a strip laid on the verge, its hollow only in the colours (the model knows nothing of it), its floor dark with silt and moss
+      const KD = [0.04, 0.27, 0.55, 0.8].map(q => w + sw + q), kan = [-1, 1].map((side, si) => { const ok = new Uint8Array(N), bar = side > 0 ? T.br : T.bl, rz = SC ? SC.rez[si] : null;
+        for (let i = 0; i < iConc; i++) { const at = (e) => { const o = side * (bar[i] + e); return caGround(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) - T.hy[i]; };
+          ok[i] = bar[i] > KD[3] + 0.35 && !onBr[i] && !(rz && rz[i]) && Math.max(at(3), at(6)) > 0.5 && at(3) > -0.6 && !IZ.some(q => q.side === side && i >= q.a - 1 && i <= q.b + 1) ? 1 : 0; }
+        const runs = (v, max) => { for (let a = 0; a < iConc;) { if (ok[a] !== v) { a++; continue; } let b = a; while (b < iConc && ok[b] === v) b++; if ((b - a) * T.ds < max && (v || (a > 0 && b < iConc))) for (let k = a; k < b; k++) if (v || (bar[k] > KD[3] + 0.35 && !onBr[k] && !(rz && rz[k]) && !IZ.some(q => q.side === side && k >= q.a - 1 && k <= q.b + 1))) ok[k] = 1 - v; a = b; } };
+        runs(0, 12); runs(1, 20); return ok; });
+      out.kanaleta = [0, 1].map(si => { const r = []; for (let i = 0; i < iConc; i++) if (kan[si][i] && kan[si][i + 1]) { const l = r[r.length - 1]; if (l && l[1] === i) l[1] = i + 1; else r.push([i, i + 1]); } return r; });
+      const kanC = (i, si) => { const n = wNoise(i, si, 3, 4), m = wNoise(i, si, 4, 11), k = 0.82 + 0.2 * m, d = 0.75 + 0.35 * n, g = 0.35 + 0.5 * m; return [[0.86 * k, 0.85 * k, 0.79 * k], [lerp(0.46, 0.3, g) * d, lerp(0.44, 0.34, g) * d, lerp(0.38, 0.2, g) * d], [lerp(0.38, 0.27, g) * d, lerp(0.36, 0.31, g) * d, lerp(0.31, 0.18, g) * d], [0.8 * k, 0.8 * k, 0.72 * k]]; };
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
         const gr = new GB(true), grc = new GB(true), gl = new GB(), gs = new GB(true), gv = new GB(true), gz = new GB(true), cE = Math.min(c0 + 60, N - 1);
         for (const si of [0, 1]) { const o0 = si ? w - 0.45 : -(w - 0.3), o1 = si ? w - 0.3 : -(w - 0.45);   // (the white edge lines, open at the side roads' mouths)
@@ -418,6 +433,8 @@
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, br = onBr[i] && onBr[j], ci = vc[si][onBr[i] && !br ? j : i], cj = vc[si][onBr[j] && !br ? i : j], qi = vp[si][i], qj = vp[si][j], sc = br ? deck : gc;   // (the deck ends in a clean edge at the abutment: the piece before it has the verge's own colours)
             (br ? grc : gs).quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [sc, sc, sc, sc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
+            if (kan[si][i] && kan[si][j]) { const A = kanC(i, si), B = kanC(j, si), y = (m) => KD.map(d => vergeAt(m, side, d) + 0.03), yi = y(i), yj = y(j);
+              for (let k = 0; k < 3; k++) grc.quadUp(Pt(i, side * KD[k], yi[k]), Pt(i, side * KD[k + 1], yi[k + 1]), Pt(j, side * KD[k + 1], yj[k + 1]), Pt(j, side * KD[k], yj[k]), [A[k], A[k + 1], B[k + 1], B[k]], [[KD[k] / tileL, v0], [KD[k + 1] / tileL, v0], [KD[k + 1] / tileL, v1], [KD[k] / tileL, v1]]); }
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
               if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6)) { wallFace(gz, i, si, a, b, c, d, Pt(i, 0, Math.min(qi[2][1], qj[2][1]) * 0.5)); out.oporniZid += T.ds; }   // (the wall's face: out, towards the leg below)
               else (br && k < 2 ? grc : gv).quadUp(a, b, c, d, [ci[k], ci[k ? k + 1 : 5], cj[k ? k + 1 : 5], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
@@ -586,29 +603,37 @@
         for (let i = 0; i < N - 1; i++) { if (!(wz[i] && wz[i + 1]) || (i % 2 && str(i - 1))) continue; const j = !(i % 2) && str(i) ? i + 2 : i + 1, n = (j - i) * 8; let m = -0.23;
           for (let q = 0; q <= n; q++) { const u = q / n, f = i + u * (j - i), k = Math.min(j - 1, Math.floor(f)), t = f - k, b = lerp(bar[i], bar[j], u); m = Math.min(m, vergeF(si, k, t, b + 0.07), vergeF(si, k, t, b + 0.12 + lerp(zo[i], zo[j], u))); }
           zf[i] = Math.min(zf[i], m - 0.12); zf[j] = Math.min(zf[j], m - 0.12); }
+        // the wall's weathered concrete (colours at the corners only, no vertex more): green and dark at the damp foot, streaks and lichen that wander along the coping, the outer face, in the
+        // shade of the forest, greener. e: 0 the face to the road, 1 the outer face, 2 the coping's inner edge, 3 its outer edge; up: 1 the top, 0 the foot
+        const zN = (i, n, q) => { const f = i / n, k = Math.floor(f), t = f - k; return lerp(rpHash(k, 177 + side + q * 7), rpHash(k + 1, 177 + side + q * 7), t * t * (3 - 2 * t)); };
+        const zC = (i, e, up) => { const a = zN(i, 3, 0), b = zN(i, 13, 1), c = zN(i, 6, 2), v = [0.68, 0.58, 0.77, 0.7][e] * (0.86 + 0.2 * b) * (1 - 0.32 * sstep(0.6, 0.9, a)), m = up ? (e > 1 ? 0.6 * sstep(0.58, 0.9, c) : 0.05 + 0.2 * c) + (e === 3 ? 0.08 : 0) : (e === 1 ? 0.6 : 0.3 + 0.35 * c), k = up ? 1 : 0.76;
+          return [lerp(v, 0.33, m) * k, lerp(v * 0.985, 0.38, m) * k, lerp(v * 0.94, 0.23, m) * k]; };
+        const zS = (g, i, j, a, b, c, d, a2, b2, c2, d2, inn) => { g.quadO(a, b, c, d, null, inn, null, [zC(i, 0, 0), zC(j, 0, 0), zC(j, 0, 1), zC(i, 0, 1)]); g.quadO(a2, b2, c2, d2, null, inn, null, [zC(i, 1, 0), zC(j, 1, 0), zC(j, 1, 1), zC(i, 1, 1)]);
+          g.quadO(d, c, c2, d2, null, inn, null, [zC(i, 2, 1), zC(j, 2, 1), zC(j, 3, 1), zC(i, 3, 1)]); };   // (a piece from i to j: the road's face, the outer face, the coping)
         const Q = (i, y, e) => { const o = side * (bar[i] + 0.12 + (e || 0)); return [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o]; };
         for (let i = 0; i < N - 1; i++) {
           const g = scen.get(T.px[i], T.pz[i]), both = (a) => a[i] && a[i + 1];
           if (cut.has(i)) {   // (a piece cut where the legs meet: the wall or the W-beam to that point, the wall with its end face)
             const c = cut.get(i); if (!c) continue; const [u0, u1] = c, j = i + 1, P = (u, yi, yj, ei, ej) => { const p = Q(i, yi, ei), r = Q(j, yj, ej); return [lerp(p[0], r[0], u), lerp(p[1], r[1], u), lerp(p[2], r[2], u)]; };
-            if (both(wz)) { const q = 0.95 + 0.1 * rpHash(i >> 3, 77 + side), B = (u, o) => P(u, zf[i], zf[j], o ? zo[i] : -0.05, o ? zo[j] : -0.05), H = (u, o) => P(u, 1, 1, o ? zo[i] : -0.05, o ? zo[j] : -0.05), inn = P((u0 + u1) / 2, 0.4, 0.4, 0.1, 0.1), e = u1 < 1 ? u1 : u0;
-              g.quadO(B(u0), B(u1), H(u1), H(u0), [0.7 * q, 0.69 * q, 0.66 * q], inn); g.quadO(B(u0, 1), B(u1, 1), H(u1, 1), H(u0, 1), [0.6 * q, 0.59 * q, 0.56 * q], inn); g.quadO(H(u0), H(u1), H(u1, 1), H(u0, 1), [0.78 * q, 0.77 * q, 0.73 * q], inn);
-              g.quadO(B(e), B(e, 1), H(e, 1), H(e), [0.66 * q, 0.65 * q, 0.62 * q], inn);
+            if (both(wz)) { const vC = (u, e, up) => zC(u < 0.5 ? i : j, e, up), B = (u, o) => P(u, zf[i], zf[j], o ? zo[i] : -0.05, o ? zo[j] : -0.05), H = (u, o) => P(u, 1, 1, o ? zo[i] : -0.05, o ? zo[j] : -0.05), inn = P((u0 + u1) / 2, 0.4, 0.4, 0.1, 0.1), e = u1 < 1 ? u1 : u0;
+              for (const [A, D, e] of [[B(u0), H(u0), 0], [B(u0, 1), H(u0, 1), 1]]) g.quadO(A, B(u1, e), H(u1, e), D, null, inn, null, [vC(u0, e, 0), vC(u1, e, 0), vC(u1, e, 1), vC(u0, e, 1)]);
+              g.quadO(H(u0), H(u1), H(u1, 1), H(u0, 1), null, inn, null, [vC(u0, 2, 1), vC(u1, 2, 1), vC(u1, 3, 1), vC(u0, 3, 1)]);
+              g.quadO(B(e), B(e, 1), H(e, 1), H(e), vC(e, 0, 1), inn);
             } else { const a = P(u0, 0.45, 0.45), b = P(u1, 0.45, 0.45), k = P(u1, 0.8, 0.8), d = P(u0, 0.8, 0.8); g.quadO(a, b, k, d, steel, Q(i, 0.6, 3)); g.quadO(a, b, k, d, steelB, Q(i, 0.6, -3)); }
           } else if (both(onBr)) {   // the bridge: a concrete parapet
             const a = Q(i, -0.1, -0.05), b = Q(i + 1, -0.1, -0.05), c = Q(i + 1, 0.95, -0.05), d = Q(i, 0.95, -0.05), a2 = Q(i, -0.1, 0.4), b2 = Q(i + 1, -0.1, 0.4), c2 = Q(i + 1, 0.95, 0.4), d2 = Q(i, 0.95, 0.4), inn = Q(i, 0.4, 0.18);
-            g.quadO(a, b, c, d, [0.68, 0.67, 0.64], inn); g.quadO(a2, b2, c2, d2, [0.6, 0.59, 0.56], inn); g.quadO(d, c, c2, d2, [0.76, 0.74, 0.7], inn);
+            zS(g, i, i + 1, a, b, c, d, a2, b2, c2, d2, inn);
           } else if (wz[i] && wz[i + 1]) {   // the roadside wall: 1 m high, 0.3 m thick, its foot in the verge (two samples a piece where the road runs straight)
             if (i % 2 && str(i - 1)) continue; const j = !(i % 2) && str(i) ? i + 2 : i + 1;
-            const q = 0.95 + 0.1 * rpHash(i >> 3, 77 + side), a = Q(i, zf[i], -0.05), b = Q(j, zf[j], -0.05), c = Q(j, 1.0, -0.05), d = Q(i, 1.0, -0.05), a2 = Q(i, zf[i], zo[i]), b2 = Q(j, zf[j], zo[j]), c2 = Q(j, 1.0, zo[j]), d2 = Q(i, 1.0, zo[i]), inn = Q(i, 0.4, 0.1);
-            g.quadO(a, b, c, d, [0.7 * q, 0.69 * q, 0.66 * q], inn); g.quadO(a2, b2, c2, d2, [0.6 * q, 0.59 * q, 0.56 * q], inn); g.quadO(d, c, c2, d2, [0.78 * q, 0.77 * q, 0.73 * q], inn);
-            if (i === 0) g.quadO(a, a2, d2, d, [0.66 * q, 0.65 * q, 0.62 * q], Q(1, 0.4, 0.1));   // (its face at the road's very beginning)
+            const a = Q(i, zf[i], -0.05), b = Q(j, zf[j], -0.05), c = Q(j, 1.0, -0.05), d = Q(i, 1.0, -0.05), a2 = Q(i, zf[i], zo[i]), b2 = Q(j, zf[j], zo[j]), c2 = Q(j, 1.0, zo[j]), d2 = Q(i, 1.0, zo[i]), inn = Q(i, 0.4, 0.1);
+            zS(g, i, j, a, b, c, d, a2, b2, c2, d2, inn);
+            if (i === 0) g.quadO(a, a2, d2, d, zC(0, 0, 1), Q(1, 0.4, 0.1));   // (its face at the road's very beginning)
           } else if ((wz[i] && onBr[i + 1]) || (onBr[i] && wz[i + 1])) {   // the wall runs into the bridge's parapet: one piece from the one's section to the other's
             const k = wz[i] ? i : i + 1, F = zf[k], E = (m) => (m === k ? zo[k] : 0.4), H = (m) => (m === k ? 1.0 : 0.95), j = i + 1;
             const a = Q(i, F, -0.05), b = Q(j, F, -0.05), c = Q(j, H(j), -0.05), d = Q(i, H(i), -0.05), a2 = Q(i, F, E(i)), b2 = Q(j, F, E(j)), c2 = Q(j, H(j), E(j)), d2 = Q(i, H(i), E(i)), inn = Q(i, 0.4, 0.1);
-            g.quadO(a, b, c, d, [0.69, 0.68, 0.65], inn); g.quadO(a2, b2, c2, d2, [0.6, 0.59, 0.56], inn); g.quadO(d, c, c2, d2, [0.77, 0.75, 0.71], inn);
+            zS(g, i, j, a, b, c, d, a2, b2, c2, d2, inn);
           } else if (wz[i]) {   // the wall's end: its end face, and the W-beam out of it where one follows (its first post past the wall)
-            g.quadO(Q(i, zf[i], -0.05), Q(i, zf[i], zo[i]), Q(i, 1.0, zo[i]), Q(i, 1.0, -0.05), [0.66, 0.65, 0.62], Q(i - 1, 0.4, 0.1));
+            g.quadO(Q(i, zf[i], -0.05), Q(i, zf[i], zo[i]), Q(i, 1.0, zo[i]), Q(i, 1.0, -0.05), zC(i, 0, 1), Q(i - 1, 0.4, 0.1));
             if (nd[i + 1]) { const a = Q(i, 0.45), b = Q(i + 1, 0.45), c = Q(i + 1, 0.8), d = Q(i, 0.8); g.quadO(a, b, c, d, steel, Q(i, 0.6, 3)); g.quadO(a, b, c, d, steelB, Q(i, 0.6, -3)); }
           } else if (nd[i] && nd[i + 1]) {   // W-beam: a front and a back face, a post every 4 m
             const a = Q(i, 0.45), b = Q(i + 1, 0.45), c = Q(i + 1, 0.8), d = Q(i, 0.8), ins = Q(i, 0.6, 3), ino = Q(i, 0.6, -3);
@@ -744,7 +769,7 @@
        shrubs. Right up to the ditch, thinner and bigger farther out, none on the cliffs ---- */
     const leafT = rrLeafTex(); out.ownTex.push(leafT); const tMatT = rrLeafMat(ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut), leafT);
     const tk = [0, 1, 2, 3, 4, 5].map(k => new IChunks(rrTreeGeo(k), tMatT, 96));
-    let nTrees = 0, nArauc = 0;
+    let nTrees = 0, nArauc = 0, nCvet = 0;
     {
       const G = P.G, Lt = VRC * VRT, maxT = Math.round(100000 * dens), RT = rng(3341), SP = 4.5 / Math.sqrt(dens);
       grid: for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
@@ -780,7 +805,8 @@
           else if (sp === 4) { hgt = 14 + r4 * 12; wid = hgt * (0.85 + r2 * 0.2); col = [0.95 + r2 * 0.1, 0.97 + r4 * 0.06, 0.95]; nArauc++; }
           else { hgt = 2.2 + r4 * 2.6; wid = 2.4 + r2 * 2.4; col = [0.92 + r3 * 0.18, 0.98 + r4 * 0.1, 0.9]; }
           if (!(def.brezDreves || []).some(q => Math.abs(q[0] - x) < 0.1 && Math.abs(q[1] - z) < 0.1))   // (def.brezDreves: [x, z] of a tree left out, its numbers drawn and counted as before, so no other tree moves)
-            tk[sp].add(x, y - 0.15, z, r1 * 70, wid * far, hgt * far, col);
+            { if ((sp === 1 && r2 < 0.12) || (sp === 0 && rpHash(Math.round(x * 4), Math.round(z * 4)) < (vrNear(x, z).dd < 28 ? 0.08 : 0.03))) { col = RRCVET; nCvet++; }   // (in flower: a pioneer of open, disturbed ground on the humid slopes, so mostly along the road; the colour only, no random number drawn)
+            tk[sp].add(x, y - 0.15, z, r1 * 70, wid * far, hgt * far, col); }
           if (++nTrees >= maxT) break grid;
         }
       }
@@ -875,7 +901,7 @@
       for (const [x, z, a] of LP) { const n = vrNear(x, z), ax = Math.cos(a), az = Math.sin(a); if (n.i < 0) continue; L.glow.push([x + ax * 1.6, caGround(x, z) + 7.65, z + az * 1.6, 4.5]); if (n.dd < 6) pool(n.i, x + ax * 3.2, z + az * 3.2); }
       out.cestneLuci = L;
     }
-    out.stats = { trees: nTrees, araucarias: nArauc, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), falls: nFalls, mist: out.dyn.rrMist.L.length, stranske: SC ? SC.n : 0, stebricki: nStb, svetilke: nLamp, izogibalisca: IZ.length, vrata: nVrata };   // (read by the tests)
+    out.stats = { trees: nTrees, araucarias: nArauc, cvetoca: nCvet, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), falls: nFalls, mist: out.dyn.rrMist.L.length, stranske: SC ? SC.n : 0, stebricki: nStb, svetilke: nLamp, izogibalisca: IZ.length, vrata: nVrata };   // (read by the tests)
     return out;
   }
 

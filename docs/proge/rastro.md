@@ -70,3 +70,13 @@ Prepusti potokov pod cesto (OSM `tunnel=culvert`, deset) niso narisani: tla v ig
 - **izogibališča** (vseh devet, tudi pri 1700 m; riše jih ista koda): spet prejšnji zunanji rob in odtenek;
 - **ostane**: oporni zidovi, gozd, skale, araukarije ter vse iz videza 3 (planota, bankina, most, stolpa, heliport).
 - **poraba na telefonu** (26. 12. 2026, na svežem `main`, nizka stopnja): povprečje 184 klicev in 623 tisoč oglišč na sliko, največ 225 in 795 tisoč (prej povprečno 584, največ 736 tisoč), brez posebnega risanja dreves za telefon; števila oglišč pri prejšnjih videzih ne veljajo več.
+
+**Videz 5, 26. 12. 2026** (samo `js/world-rastro.js`; potek, širine, trki in fizika so isti):
+
+- **obcestni betonski zid** ni več enakomerno bel: temen in zelenkast pri vlažnem dnu, na vrhu neenakomerne temne lise in zeleni madeži, zunanja stran bolj zelena (samo barve v ogliščih, brez novih oglišč). Vir za zid: OSM `way 993360229` (`barrier=wall`, `material=concrete`, `height=1`);
+- **betonska kanaleta** za rdečim robom na strani pobočja, samo ob betonski cesti (do 2898 m), 18 odsekov, skupaj 2,4 km (od tega del pred štartom); ni je na mostu, ob izogibališčih in v ustjih stranskih cest. Je narisan pas na bankini, fizika zanjo ne ve. Vir: ob cesti redno čistijo odprte kanalete in prepuste ([OCP](https://ocp.news/geral/serra-do-rio-do-rastro-comeca-a-receber-servicos-de-manutencao), [Engeplus](https://www.engeplus.com.br/noticia/transito/2017/serra-do-rio-do-rastro-recebe-servicos-de-manutencao-e-conservacao));
+- **cvetoča drevesa**: 705 od 25.535 dreves (2,8 %), pogosteje ob cesti, ima bele, rožnate in vijolične cvetove na isti krošnji kot manacá-da-serra ([*Pleroma mutabile*](https://en.wikipedia.org/wiki/Pleroma_mutabile)), pionirsko drevo vlažnih pobočij do Santa Catarine. Mesta, število in velikost dreves so ostali.
+
+**Sklepi, ki jih vir ne pove**: mah in lise na zidu (iz vlage, megle in gozda), širina kanalete in odseki, na katerih je, ter to, da manacá raste prav ob tej cesti in koliko ga je. Članki so bili brani samo prek povzetkov iskanja.
+
+Poraba (`tools/obremenitev.mjs rastro`, 6 mest): povprečno 204 klici in 611 tisoč oglišč, največ 253 klicev in 774 tisoč oglišč (prej 203, 607, 253 in 770).
