@@ -117,13 +117,28 @@
     let lo = 9, hi = -9; for (let q = 0; q < a.length; q++) { const v = a[q] /= sum; if (v < lo) lo = v; if (v > hi) hi = v; }
     for (let q = 0; q < a.length; q++) a[q] = (a[q] - lo) / (hi - lo); return a;
   }
-  // a grey picture of S x S px drawn by f(put): put(x, y, r, fn) calls fn at every copy of (x, y) that touches the tile, so the picture has no seam
-  function tilePic(S, base, f) {
-    const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'); x.fillStyle = grey(base); x.fillRect(0, 0, S, S); x.lineCap = 'round';
-    f(x, (px, py, r, fn) => { for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const X = px + a * S, Y = py + b * S; if (X > -r && X < S + r && Y > -r && Y < S + r) fn(X, Y); } });
-    const d = x.getImageData(0, 0, S, S).data, o = new Float32Array(S * S); for (let q = 0; q < o.length; q++) o[q] = d[q * 4] / 255; return o;
+  // a grey picture of S x S px (a power of two) without a seam: what runs over one side comes in at the other. bilka: a stroke w wide along the curve (x0, y0), (x1, y1),
+  // (x2, y2), round at both ends; pega: a filled ellipse, half axes a and b, turned by k. Soft edges one pixel wide
+  function platno(S, base) {
+    const o = new Float32Array(S * S).fill(base), M = S - 1;
+    const bilka = (x0, y0, x1, y1, x2, y2, w, v) => {
+      const h = w / 2 + 0.5, top = Math.min(1, w), X = Math.abs(x2 - x0) > Math.abs(y2 - y0); let p0 = (X ? x0 : y0) - 0.5, p2 = (X ? x2 : y2) - 0.5, r0 = (X ? y0 : x0) - 0.5, r2 = (X ? y2 : x2) - 0.5; const p1 = (X ? x1 : y1) - 0.5, r1 = (X ? y1 : x1) - 0.5;
+      if (p2 < p0) { let c = p0; p0 = p2; p2 = c; c = r0; r0 = r2; r2 = c; }
+      const A = p0 - 2 * p1 + p2, B = p1 - p0, C = r0 - 2 * r1 + r2, D = r1 - r0;
+      for (let p = Math.ceil(p0 - h); p <= p2 + h; p++) {   // (one pixel at a time along the longer side, the few pixels across the stroke there)
+        const e = p < p0 ? p0 - p : p > p2 ? p - p2 : 0, l = p < p0 ? 0 : p > p2 ? p2 - p0 : p - p0, t = l / (B + Math.sqrt(Math.max(0, B * B + A * l)) || 1), r = r0 + (2 * D + C * t) * t, m = (D + C * t) / (B + A * t || 1), cs = 1 / Math.sqrt(1 + m * m), g = e ? h : h / cs;
+        for (let n = Math.ceil(r - g); n <= r + g; n++) { const y = n - r, c = h - (e ? Math.sqrt(e * e + y * y) : Math.abs(y) * cs); if (c > 0) { const q = X ? (n & M) * S + (p & M) : (p & M) * S + (n & M); o[q] += (v - o[q]) * (c < top ? c : top); } }
+      }
+    };
+    const pega = (x, y, a, b, k, v) => {
+      const c = Math.cos(k), s = Math.sin(k), r = Math.max(a, b) + 0.5, top = Math.min(1, 2 * a, 2 * b); x -= 0.5; y -= 0.5;
+      for (let j = Math.ceil(y - r); j <= y + r; j++) for (let i = Math.ceil(x - r); i <= x + r; i++) {
+        const u = ((i - x) * c + (j - y) * s) / a, w = ((j - y) * c - (i - x) * s) / b, q = Math.sqrt(u * u + w * w), g = Math.sqrt(u * u / (a * a) + w * w / (b * b)), d = 0.5 - (g > 1e-9 ? q * (q - 1) / g : -1);   // (q: 1 on the rim; the distance from it to first order)
+        if (d > 0) { const z = (j & M) * S + (i & M); o[z] += (v - o[z]) * (d < top ? d : top); }
+      }
+    };
+    return { o, bilka, pega };
   }
-  const grey = (v) => { const g = Math.round(255 * Math.max(0, Math.min(1, v))); return 'rgb(' + g + ',' + g + ',' + g + ')'; };
   function tex3(S, r, g, b) {   // three grey pictures in one texture -> { t, mean: [r, g, b] }
     const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), im = x.createImageData(S, S), D = im.data, m = [r, g, b].map((a) => { let s = 0; for (let q = 0; q < a.length; q++) s += a[q]; return s; });
     for (let q = 0, p = 0; q < S * S; q++, p += 4) { D[p] = 255 * r[q]; D[p + 1] = 255 * g[q]; D[p + 2] = 255 * b[q]; D[p + 3] = 255; }
@@ -132,18 +147,17 @@
   // r: the meadow from above (2.4 m to the tile: blades 6 to 18 cm long lying every way, dark between them, a few broad leaves), g: gravel and grit, b: noise
   function grassPic(S) {
     const R = API.rng(7411), k = S / 512;
-    const gr = tilePic(S, 0.2, (x, put) => {
-      const n = 15000; for (let q = 0; q < n; q++) {
-        const t = q / n, px = R() * S, py = R() * S, a = R() * 6.283, l = (13 + 25 * R()) * k, b = (R() - 0.5) * 0.9, v = 0.16 + 0.5 * t + (R() - 0.5) * 0.3;
-        x.strokeStyle = grey(v); x.lineWidth = (1.1 + 1.5 * R()) * k;
-        put(px, py, l, (X, Y) => { x.beginPath(); x.moveTo(X, Y); x.quadraticCurveTo(X + Math.cos(a) * l * 0.55, Y + Math.sin(a) * l * 0.55, X + Math.cos(a + b) * l, Y + Math.sin(a + b) * l); x.stroke(); });
-        if (q % 23 === 0) { const w = (2.4 + 3.2 * R()) * k; x.fillStyle = grey(v * 0.9); put(px, py, w * 2, (X, Y) => { x.beginPath(); x.ellipse(X, Y, w * 1.6, w, a, 0, 6.283); x.fill(); }); }
-      } });
-    const st = tilePic(S, 0.44, (x, put) => {
-      for (let q = 0; q < 7000; q++) { const w = (0.8 + 5.4 * Math.pow(R(), 4)) * k, e = 0.6 + 0.4 * R(), a = R() * 3.14, v = 0.3 + 0.5 * R(), px = R() * S, py = R() * S;
-        put(px, py, w * 2, (X, Y) => { x.fillStyle = grey(0.2); x.beginPath(); x.ellipse(X + w * 0.25, Y + w * 0.3, w * 1.12, w * e * 1.12, a, 0, 6.283); x.fill();
-          x.fillStyle = grey(v); x.beginPath(); x.ellipse(X, Y, w, w * e, a, 0, 6.283); x.fill(); }); } });
-    return tex3(S, gr, st, noiseTile(S, R, [[5, 1], [11, 0.8], [23, 0.55], [47, 0.35], [97, 0.2]]));
+    const gr = platno(S, 0.2), st = platno(S, 0.44), n = 15000;
+    for (let q = 0; q < n; q++) {
+      const t = q / n, x = R() * S, y = R() * S, a = R() * 6.283, l = (13 + 25 * R()) * k, b = (R() - 0.5) * 0.9, v = 0.16 + 0.5 * t + (R() - 0.5) * 0.3;
+      gr.bilka(x, y, x + Math.cos(a) * l * 0.55, y + Math.sin(a) * l * 0.55, x + Math.cos(a + b) * l, y + Math.sin(a + b) * l, (1.1 + 1.5 * R()) * k, v);
+      if (q % 23 === 0) { const w = (2.4 + 3.2 * R()) * k; gr.pega(x, y, w * 1.6, w, a, v * 0.9); }
+    }
+    for (let q = 0; q < 7000; q++) {
+      const w = (0.8 + 5.4 * Math.pow(R(), 4)) * k, e = 0.6 + 0.4 * R(), a = R() * 3.14, v = 0.3 + 0.5 * R(), x = R() * S, y = R() * S;
+      st.pega(x + w * 0.25, y + w * 0.3, w * 1.12, w * e * 1.12, a, 0.2); st.pega(x, y, w, w * e, a, v);
+    }
+    return tex3(S, gr.o, st.o, noiseTile(S, R, [[5, 1], [11, 0.8], [23, 0.55], [47, 0.35], [97, 0.2]]));
   }
   // irregular cells on a tile: cells(n, sx, sy, warp) -> (x, y, o) -> [the cell's own number, the tilt of its face, how far from the joint, how open the joint]
   function cellsOf(S, R, big, fine) {
@@ -343,12 +357,22 @@
     };
     const key = 'gudauriSop' + (low ? 1 : 0); m.customProgramCacheKey = () => key; return m;
   }
+  const NAJ = { i: 0, l: 0 };   // the road sample odRoba() found nearest, and how far to its side the place lies
   function odRoba(L, x, z) {   // how far a place lies past the asphalt's edge (L: the road samples around it), as vrNear() finds the nearest sample
     let m = 1e9, mi = 0, ml = 0; for (const j of L) { const a = x - T.px[j], b = z - T.pz[j], al = Math.abs(a * T.tx[j] + b * T.tz[j]) - T.ds, lat = a * T.nx[j] + b * T.nz[j], d = lat * lat + (al > 0 ? al * al : 0); if (d < m) { m = d; mi = j; ml = lat; } }
-    return Math.abs(ml) - T.wAt(mi);
+    NAJ.i = mi; NAJ.l = ml; return Math.abs(ml) - T.wAt(mi);
+  }
+  // the drawn top of the ground at the place odRoba() was just asked about: the verge (vp: its profile at every sample), or the terrain g where that lies higher; as the builder's vergeTop(), which would look for the nearest sample once more
+  function vrh(vp, g, x, z) {
+    const i = NAJ.i, l = NAJ.l, d = Math.abs(l), f = ((x - T.px[i]) * T.tx[i] + (z - T.pz[i]) * T.tz[i]) / T.ds, j = Math.max(0, Math.min(T.N - 1, i + (f < 0 ? -1 : 1))), u = Math.min(1, Math.abs(f)), A = vp[l > 0 ? 1 : 0][i], B = vp[l > 0 ? 1 : 0][j];
+    for (let k = 1; k < A.length; k++) {
+      const b = lerp(A[k][0], B[k][0], u); if (d > b) continue; const a = lerp(A[k - 1][0], B[k - 1][0], u), e = Math.max(0, Math.min(1, (d - a) / (b - a || 1)));
+      return Math.max(g, lerp(T.hy[i], T.hy[j], u) + lerp(lerp(A[k - 1][1], B[k - 1][1], u), lerp(A[k][1], B[k][1], u), e));
+    }
+    return g;
   }
   function tufts(o, G) {   // standing clumps on the meadow beside the road: short and thin at the asphalt, tall herbs and seeding grass farther out
-    const low = LOD.tier === 0, R = API.rng(7451), { root, out, excluded, inLake } = o, map = bladePic(low), mat = tuftMat(map, out.dyn && out.dyn.wind, low), tn = tint(G), grp = new THREE.Group(), M = [], slab = out.gudauriRoadside && out.gudauriRoadside.off || [];
+    const low = LOD.tier === 0, R = API.rng(7451), { root, out, excluded, inLake } = o, cg = tla(), map = bladePic(low), mat = tuftMat(map, out.dyn && out.dyn.wind, low), tn = tint(G), grp = new THREE.Group(), M = [], slab = out.gudauriRoadside && out.gudauriRoadside.off || [];
     if (out.ownTex) out.ownTex.push(map); grp.name = 'gudauriTrava';
     const P = [], U = [], C = [], N = [], I = [];
     for (const a of [0.3, 1.347, 2.394]) { const cx = Math.cos(a) * 0.5, cz = Math.sin(a) * 0.5, v = P.length / 3; P.push(-cx, -0.05, -cz, cx, -0.05, cz, cx, 1, cz, -cx, 1, -cz); U.push(0.004, 0, 0.246, 0, 0.246, 1, 0.004, 1); C.push(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1); N.push(0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0); I.push(v, v + 1, v + 2, v, v + 2, v + 3); }
@@ -363,7 +387,7 @@
         const B = blizu(X, Z, w + 2 * T.ds + 3), k = tn(X, Z), kind = r1 < 0.46 ? 0 : r1 < 0.66 ? 1 : r1 < 0.92 ? 2 : 3;
         for (let j = 0; j < m; j++) {
           const a = R() * 6.283, d = 0.25 + 1.25 * R(), q1 = R(), q2 = R(), q3 = R(), x = X + Math.cos(a) * d, z = Z + Math.sin(a) * d, off = odRoba(B, x, z); if (off < 0.6 || excluded(x, z) || inLake && inLake(x, z) || slab.some(p => Math.hypot(x - p[0], z - p[1]) < p[2])) continue;
-          const y = API.vergeTop(x, z); if (!(y > -1e5)) continue;
+          const y = vrh(o.vp, cg(x, z), x, z); if (!(y > -1e5)) continue;
           const far = sstep(1.5, 5.5, off), kd = off < 2 || q3 < 0.45 ? 0 : kind, h = kd === 0 ? lerp(0.16 + 0.12 * q1, 0.26 + 0.2 * q1, far) : lerp(0.34, 0.5 + 0.36 * q1, far), wd = h * (kd === 0 ? 2.6 : 1.9) * (0.85 + 0.5 * q2);
           const v = (kd === 1 || kd === 3 ? 1.42 : kd === 2 ? 1.66 : 1.72) * (0.88 + 0.24 * q2), gr = kd === 1 || kd === 3 ? [0.86, 1, 0.9] : kd === 2 ? [1.03, 1, 1.02] : [0.97, 1, 0.97];
           L.push([x - x0, y - y0, z - z0, a + q1, wd, h, g[0] * k[0] * v * gr[0], g[1] * k[1] * v * gr[1], g[2] * k[2] * v * gr[2], kd / 4]);
@@ -487,7 +511,7 @@
   function drugje(i, s) {   // (x, z) -> is a place out from sample i, on side s, on the road itself or nearer to another piece of it? The same answer as the shared vrNear(), but only from the road samples that can matter there
     const R = SKALE.reach, L = blizu(T.px[i] + T.nx[i] * s * R, T.pz[i] + T.nz[i] * s * R, R + T.ds + 8);   // (nearer than sample i somewhere on the way out: nearer to its far end than that)
     return (x, z) => { let m = 1e9, mi = i, ml = 0; for (const j of L) { const a = x - T.px[j], b = z - T.pz[j], al = Math.abs(a * T.tx[j] + b * T.tz[j]) - T.ds, lat = a * T.nx[j] + b * T.nz[j], d = lat * lat + (al > 0 ? al * al : 0), w = (lat > 0 ? T.br[j] : T.bl[j]) + 0.5; if (d < w * w) return true; if (d < m) { m = d; mi = j; ml = lat; } }
-      return Math.abs(mi - i) > 14 || ml * s < 0; };
+      NAJ.i = mi; NAJ.l = ml; return Math.abs(mi - i) > 14 || ml * s < 0; };
   }
   function skale(o) {
     const low = LOD.tier === 0, D = low ? 1.2 : SKALE.d, nR = Math.round(SKALE.rows * SKALE.d / D), { excluded, inLake } = o, top = API.vergeTop, cg = tla(), i0 = 2, i1 = T.N - 3; let sum = 0;
@@ -504,7 +528,7 @@
         for (let r = 0; r < nR && e < SKALE.reach; r++) {
           const x = X0 + (X1 - X0) * e, z = Z0 + (Z1 - Z0) * e; if (stran(x, z)) break;
           const gx = (cg(x + 1.4, z) - cg(x - 1.4, z)) / 2.8, gz = (cg(x, z + 1.4) - cg(x, z - 1.4)) / 2.8, g = Math.sqrt(gx * gx + gz * gz), l = Math.sqrt(g * g + 1), up = (gx * T.nx[i] + gz * T.nz[i]) * s, fall = up < -0.4;   // fall: the ground drops away from the road, a brow there stands in separate outcrops, not in one long strip
-          const strm = g >= 0.72, y = strm || fall ? top(x, z) : NaN; let k = -1, h = -0.35, sh = 0.7, rd = 0, c = 0;   // (on the gentle ground nothing stands: its height is asked for only where a face ends on it, in P())
+          const strm = g >= 0.72, y = strm || fall ? vrh(o.vp, cg(x, z), x, z) : NaN; let k = -1, h = -0.35, sh = 0.7, rd = 0, c = 0;   // (on the gentle ground nothing stands: its height is asked for only where a face ends on it, in P())
           if (strm && !excluded(x, z) && !(inLake && inLake(x, z))) { const lc = API.vrLC(x, z); c = sstep(0.78, 1.65, g); if (lc !== 3 && lc !== 5) k = c * 1.3 + (fall ? 1.7 * (soft(u / 13, 0.5, 13) - 0.5) - 1.33 : 0.75 * (soft(u / 11, y / 7, 11) - 0.5) - 0.57) + 0.7 * (soft(u / 3.6, y / 3, 12) - 0.5) - (lc === 1 ? 0.25 : 0); }
           if (k > 0) { const b = blok(u / 1.9 + 0.3 * soft(u / 2, y / 2, 5), y / 2.9), b2 = blok(u / 0.95 + 40, y / 1.3), j = sstep(0, 0.22, b[1]); h = Math.min(1, k / 0.3) * (0.1 + (0.35 + 0.75 * c) * (1.15 * b[0] + 0.3 * b[2] * (hs(b[0] * 99, 1, 4) - 0.5) * 2 + 0.28 * b2[0]) * (0.55 + 0.45 * j)); sh = (0.8 + 0.34 * hs(b[0] * 97, 2, 4)) * (0.74 + 0.26 * j); rd = sstep(0.56, 0.74, soft(u / 19, y / 9, 13)) * (0.5 + 0.5 * hs(b[0] * 89, 3, 4)); }
           L.push({ x, y, z, N: [-gx / l, 1 / l, -gz / l], h, k, sh, rd, jx: NaN, jy: k > 0 ? (hs(u, r, 7) - 0.5) * 0.5 * D : 0, u, r }); if (fall && y < T.hy[i] - 5) break;   // (what falls away from the road shows only its lip; from the leg below the face is drawn as one above it)
