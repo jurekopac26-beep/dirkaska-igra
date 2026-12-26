@@ -165,8 +165,8 @@
       for (const sd of [-1, 1]) {
         const w = (z0, z1) => [Math.min(sd * z0, sd * z1), Math.max(sd * z0, sd * z1)], pl = (x0, y0, x1, y1, th, z0, z1, col) => K.wingPlank(x0, y0, x1, y1, th, ...w(z0, z1), col, o);
         if (s === 0) {   // a third flap, a foot on the end plate
-          pl(2.2, 0.31, 2.08, 0.375, 0.016, 0.42, 0.925, BP); pl(2.079, 0.366, 2.075, 0.384, 0.012, 0.42, 0.925, AL);
-          K.endplate([[2.73, 0.06], [2.08, 0.06], [2.06, 0.4], [2.2, 0.36]], sd * 0.935, 0.016, BP, o);
+          pl(2.21, 0.305, 2.05, 0.4, 0.018, 0.3, 0.925, BP); pl(2.052, 0.388, 2.042, 0.42, 0.014, 0.3, 0.925, AL);
+          K.endplate([[2.76, 0.06], [2.04, 0.06], [2.01, 0.43], [2.16, 0.42], [2.56, 0.2]], sd * 0.935, 0.018, BP, o); K.box(2.42, 0.1, sd * 0.947, 0.5, 0.022, 0.008, 0, AL, null, false, o); pl(2.73, 0.055, 2.08, 0.055, 0.014, 0.9, 0.99, BP);
         } else if (s === 1) {   // painted: taller end plates, a third and a fourth flap, a black foot plate
           pl(2.2, 0.31, 2.08, 0.375, 0.016, 0.36, 0.93, P); pl(2.12, 0.4, 2.01, 0.48, 0.016, 0.42, 0.93, BP);
           K.endplate([[2.76, 0.06], [2.02, 0.06], [1.99, 0.5], [2.14, 0.5], [2.5, 0.26]], sd * 0.945, 0.02, P, o); pl(2.74, 0.055, 2.06, 0.055, 0.016, 0.9, 1.02, BP);
@@ -192,25 +192,63 @@
       }
     } else {
       const o = { part: 'body' }, ramp = (xb, yb, w, th, col) => K.plate([[-1.98, 0.17, -w], [-1.98, 0.17, w], [xb, yb, w], [xb, yb, -w]], th, col, o), fins = (N, xb, yb, w, low, col) => { for (let i = 0; i < N; i++) K.endplate([[xb, yb], [-1.9, 0.1], [-1.95, 0.05], [xb + 0.03, low]], (i / (N - 1) * 2 - 1) * w, 0.014, col, o); };
-      if (s === 0) { ramp(-2.47, 0.375, 0.5, 0.014, BP); fins(3, -2.46, 0.37, 0.5, 0.12, BP); K.box(-2.473, 0.364, 0, 0.012, 0.024, 1.0, 0, AL, null, false, o); }
-      else if (s === 1) { ramp(-2.56, 0.4, 0.55, 0.016, BP); fins(5, -2.55, 0.395, 0.54, 0.08, GR); K.wingPlank(-2.28, 0.52, -2.5, 0.6, 0.02, -0.5, 0.5, P, o); for (const sd of [-1, 1]) K.endplate([[-2.24, 0.42], [-2.52, 0.4], [-2.56, 0.64], [-2.26, 0.56]], sd * 0.51, 0.016, P, o); }
+      if (s === 0) { ramp(-2.52, 0.385, 0.52, 0.014, BP); fins(4, -2.51, 0.38, 0.51, 0.1, BP); K.box(-2.523, 0.366, 0, 0.014, 0.04, 1.04, 0, AL, null, false, o); }
+      else if (s === 1) { ramp(-2.6, 0.41, 0.55, 0.016, BP); fins(5, -2.59, 0.405, 0.54, 0.07, GR); K.wingPlank(-2.28, 0.52, -2.5, 0.6, 0.02, -0.5, 0.5, P, o); for (const sd of [-1, 1]) K.endplate([[-2.24, 0.42], [-2.52, 0.4], [-2.56, 0.64], [-2.26, 0.56]], sd * 0.51, 0.016, P, o); }
       else {
-        ramp(-2.68, 0.43, 0.57, 0.016, CF); fins(7, -2.67, 0.425, 0.56, 0.05, CF2); K.box(-2.685, 0.42, 0, 0.012, 0.022, 1.14, 0, RED, null, false, o);
+        ramp(-2.74, 0.445, 0.58, 0.016, CF); fins(7, -2.73, 0.44, 0.57, 0.05, CF2); K.box(-2.745, 0.432, 0, 0.012, 0.022, 1.14, 0, RED, null, false, o);
         K.wingPlank(-2.26, 0.52, -2.5, 0.6, 0.02, -0.53, 0.53, CF, o); K.wingPlank(-2.44, 0.65, -2.62, 0.74, 0.02, -0.53, 0.53, CF2, o); for (const sd of [-1, 1]) K.endplate([[-2.22, 0.42], [-2.66, 0.42], [-2.68, 0.78], [-2.4, 0.72], [-2.24, 0.56]], sd * 0.54, 0.018, CF, o);
       }
     }
   }
 
+  // ---- the upper rear spoiler of the vehicles a car's wing does not suit (js/deli.js krilo, m.v): three stages, each taller and longer ----
+  // a lorry's: an air deflector on the cab's roof. m: x the roof's rear edge, xb where it starts, w half width; the roof itself: K.topY (or m.top)
+  function usmernik(K, n, m) {
+    const s = n < 10 ? 0 : n < 16 ? 1 : 2, P = K.paint, c = [BP, P, CF][s], o = { part: m.part }, L = m.xb - m.x, W = m.w, r = (x) => { const T = m.top; if (!T) return K.topY(x, 0); const a = T[0], b = T[T.length - 1]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); };
+    const h = [0.26, 0.52, 0.8][s] * (m.h || 1), t = (u) => h * (u < 0.5 ? 1.32 * u : 0.66 + 0.68 * (u - 0.5)), X = (u) => m.xb - L * u, Y = (u, d) => r(X(u)) + d;
+    const US = K.hi ? [0, 0.18, 0.42, 0.7, 1] : [0, 0.3, 0.65, 1], sec = (u) => { const w = W * (0.86 + 0.14 * u), y = 0.03 + t(u), q = Math.min(0.1, y * 0.5); return [[-w, -0.05], [-w, y - q], [-w + q * 1.3, y], [w - q * 1.3, y], [w, y - q], [w, -0.05]].map(([z, d]) => [X(u), Y(u, d), z]); };
+    K.skin(US.map(sec), c, c, DK, o);   // (the curved front that lifts the air over the box; hollow and dark behind)
+    const y1 = Y(1, 0.03 + h), edge = (x, y, w, th, col) => K.wingPlank(x + 0.1, y - 0.03, x - [0.03, 0.1, 0.14][s], y + [0.004, 0.02, 0.035][s], th, -w, w, col, o);
+    edge(m.x, y1, W * 0.93, 0.022, [AL, BP, CF2][s]);
+    if (!s) return;
+    const g = (u0, u1, d0, d1, w, col) => { const q = (u, d) => [X(u), Y(u, 0.03 + t(u)) + d, 0]; const A = q(u0, d0), B = q(u1, d1); K.plate([[A[0], A[1], -w], [A[0], A[1], w], [B[0], B[1], w], [B[0], B[1], -w]], 0.012, col, o); };
+    g(0.44, 0.5, 0.008, 0.008, W * 0.62, s === 1 ? BP : RED);   // (a line across it)
+    for (const sd of [-1, 1]) {   // the side fins behind the cab: they close the gap to the box
+      const b = [0, 0.2, 0.3][s], z = sd * (W + 0.004), y0 = r(m.x);
+      K.endplate([[X(0.72), Y(0.72, 0.02)], [m.x - b, y0 + 0.02], [m.x - b * 1.1, y1 + [0, 0.02, 0.1][s]], [m.x + 0.06, y1 + [0, 0.01, 0.04][s]], [X(0.72), Y(0.72, t(0.72) - 0.02)]], z, 0.024, s === 1 ? BP : CF2, o);
+      if (s === 2) fc(K, [[m.x - 0.33, y1 + 0.132, z - 0.013], [m.x - 0.33, y1 + 0.132, z + 0.013], [m.x + 0.06, y1 + 0.072, z + 0.013], [m.x + 0.06, y1 + 0.072, z - 0.013]], RED, [0, 1, 0], o);
+    }
+    if (s === 2) {   // a wing over its edge, on two stays
+      K.wingPlank(m.x + 0.12, y1 + 0.13, m.x - 0.28, y1 + 0.2, 0.034, -W * 0.99, W * 0.99, CF, o); K.box(m.x - 0.285, y1 + 0.19, 0, 0.014, 0.03, W * 1.96, 0, RED, null, false, o);
+      for (const sd of [-1, 1]) K.endplate([[m.x + 0.06, y1 - 0.02], [m.x - 0.08, y1 - 0.02], [m.x - 0.14, y1 + 0.17], [m.x - 0.02, y1 + 0.15]], sd * W * 0.45, 0.02, AL, o);
+    }
+  }
+  // the FORMULA's and the LM's: round and over the wing they have (js/render.js bumperR). m: x its middle, w its half span, yt its top, yl the
+  // lower edge of its end plates (its upper flap opens: the new ones stay clear of it)
+  function visoko(K, n, m) {
+    const s = n < 10 ? 0 : n < 16 ? 1 : 2, P = K.paint, o = { part: 'bumperR' }, c = [BP, P, CF][s], x = m.x, w = m.w + [0.01, 0.05, 0.12][s], pl = (x0, y0, x1, y1, th, col) => K.wingPlank(x + x0, y0, x + x1, y1, th, -w, w, col, o);
+    const T = m.yt + [0.14, 0.28, 0.46][s], B = -[0.3, 0.38, 0.5][s], yl = m.yl;
+    for (const sd of [-1, 1]) {
+      K.endplate([[x + 0.28, yl + [0.14, 0.02, -0.04][s]], [x + B + 0.06, yl + [0.14, -0.02, -0.08][s]], [x + B, T - 0.16], [x + B, T], [x, T], [x + 0.28, T - 0.2]], sd * (w + 0.012), 0.022, c, o);
+      const z = sd * (w + 0.0245), q = (ya, yb, col) => fc(K, [[x + B + 0.03, ya, z], [x + 0.24, ya, z], [x + 0.24, yb, z], [x + B + 0.03, yb, z]], col, [0, 0, sd], o);
+      if (s === 0) q(yl + 0.42, yl + 0.44, AL); else if (s === 1) q(yl + 0.12, yl + 0.24, BP); else { q(yl + 0.12, yl + 0.15, RED); for (let i = 0; i < 3; i++) K.box(x + B + 0.2, yl + 0.26 + i * 0.09, z + sd * 0.004, 0.3, 0.03, 0.012, 0, AL, null, false, o); }
+    }
+    pl(-0.06, T - 0.09, B + 0.01, T - 0.025, 0.024, c); pl(B + 0.018, T - 0.045, B + 0.002, T + 0.012, 0.014, [AL, BP, RED][s]);   // (the added flap over the two, a gurney on its edge)
+    if (s) pl(0.16, T - 0.2, -0.12, T - 0.12, 0.024, s === 1 ? BP : CF2);
+    if (s === 2) { pl(0.26, T - 0.3, 0.1, T - 0.235, 0.022, CF2); pl(0.2, yl + 0.14, -0.22, yl + 0.22, 0.022, CF); for (const sd of [-1, 1]) K.endplate([[x + 0.2, yl + 0.16], [x + 0.04, yl + 0.16], [x - 0.22, T - 0.1], [x - 0.08, T - 0.1]], sd * w * 0.36, 0.018, AL, o); }
+  }
+  DELI.krila = { tovornjak: usmernik, formula: visoko, lm: visoko };
+
   // ---- where they go on a vehicle that had no kit (or whose kit had no sills). v: whose shapes (cars when missing); 0-2 the three places' own numbers ----
   const MESTA = {
-    titan: { v: 'tovornjak', 0: { xf: 2.95, w: 1.22, yf: 0.33 }, 1: { sill: [-1.38, 0.98], ws: 1.23, ys: 0.38 }, 2: { xr: -2.95, w: 1.2, yr: 0.65 } },
-    formula: { v: 'formula', krz: [-2.0, 0.42], fs: 0.35, 0: {}, 1: {}, 2: {} },
+    titan: { v: 'tovornjak', 0: { xf: 2.95, w: 1.22, yf: 0.33 }, 1: { sill: [-1.38, 0.98], ws: 1.23, ys: 0.38 }, 2: { xr: -2.95, w: 1.2, yr: 0.65 }, krilo: { v: 'tovornjak', xb: 2.2, w: 1.04 } },
+    formula: { v: 'formula', krz: [-2.0, 0.42], fs: 0.35, 0: {}, 1: {}, 2: {}, krilo: { v: 'formula', x: -2.4, w: 0.5, yt: 1.06, yl: 0.48, part: 'bumperR' } },
   };
   const RIS = { avto, teren, tovornjak, formula };
   DELI.mesta = (M) => {
     const X = MESTA[M.id] || {}, d = M.def; if (!d || !d.mounts) return;
     const m = d.mounts = Object.assign({}, d.mounts), a = m.aero;
-    for (const k of ['lupina', 'krilo']) if (X[k] && !m[k]) m[k] = X[k];
+    for (const k of ['lupina', 'krilo']) if (X[k]) m[k] = Object.assign({}, m[k], X[k]);
     TRI.forEach((id, i) => {
       if (m[id] || !a && !X[i]) return;
       const q = m[id] = Object.assign({ v: X.v || 'avto' }, a, X[i]);

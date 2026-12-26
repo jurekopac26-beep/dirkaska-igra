@@ -59,6 +59,7 @@ var DELI = (function () {
     postri: [0.27, 0.05, 0.77], pkupex: [0.13, 0.03, 0.615],
   };
   function krilo(K, n, m, M) {
+    if (m.v && DELI.krila[m.v]) return DELI.krila[m.v](K, n, m, M);   // (another kind of vehicle's own shapes: js/deli/spojlerji.js)
     const P = K.paint, X0 = m.x, W = m.w, k = m.s || 1, kz = W / 0.565, X = (a) => X0 + a * k, Yo = (b) => Y0 + b * k;   // (k: sizes along and up, kz: across)
     const TOP = m.top, at = (q, z) => q.length > 2 ? q[2] + q[3] * Math.min(1, Math.max(0, (q[1] - Math.abs(z || 0)) / (q[1] * 0.62))) : q[1];   // ([x, wt, yt, cr]: crowned across as a loft's section)
     const RY = (x, z) => { if (!TOP) return K.topY(x, z || 0); if (x <= TOP[0][0]) return at(TOP[0], z); for (let i = 1; i < TOP.length; i++) if (x <= TOP[i][0]) { const a = TOP[i - 1], b = TOP[i], ya = at(a, z); return ya + (at(b, z) - ya) * (x - a[0]) / (b[0] - a[0]); } return at(TOP[TOP.length - 1], z); };
