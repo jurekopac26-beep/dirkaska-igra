@@ -81,6 +81,10 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   const inGrid = (g) => { const x1 = g.x0 + g.nx * g.cell, z1 = g.z0 + g.nz * g.cell; for (let i = 0; i < T.N; i++) if (T.px[i] < g.x0 + 300 || T.px[i] > x1 - 300 || T.pz[i] < g.z0 + 300 || T.pz[i] > z1 - 300) return false; return true; };
   check('scenery: terrain and land cover 300 m and more round the whole track; 2 grandstands (KÅGERÖD, SKÅNE); 4 or more buildings',
     inGrid(def.dem) && inGrid(def.lc) && def.stands.length === 2 && def.stands.map(s => s[7]).join() === 'KÅGERÖD,SKÅNE' && sk.bld.length / 6 >= 4, `${sk.bld.length / 6} buildings`);
+  // (the outline's points every ~1/16 of a side, corners too, against the barrier at the nearest point of the road)
+  let bGap = 1e9, bAt = -1; for (let k = 0; k + 5 < sk.bld.length; k += 6) { const [x, z, L, W, deg] = sk.bld.slice(k, k + 5), r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+    for (let i = 0; i <= 16; i++) for (let j = 0; j <= 16; j++) { const u = (i / 8 - 1) * L / 2, v = (j / 8 - 1) * W / 2, n = near(x + c * u - s * v, z + s * u + c * v), g = Math.abs(n.lat) - (n.lat > 0 ? T.br[n.i] : T.bl[n.i]); if (g < bGap) { bGap = g; bAt = k / 6; } } }
+  check('every building by the circuit stands behind the barrier, at least 1.5 m', bGap >= 1.5, `nearest ${bGap.toFixed(1)} m past it (building ${bAt})`);
   check('the river: under the circuit twice (by the right over the river and the left by the river), along the finish straight on its left (100 m before the start line to 300 m after it), its middle at least 6 m past the barriers where it runs by the circuit',
     cross.length === 2 && cross.some(d => Math.abs(d - dxr) < 50) && cross.some(d => Math.abs(d - dxl) < 50) && alongL >= 100 && clear >= 6,
     `under the road at ${cross.map(Math.round).join(' and ')} m, ${alongL} points along the straight, nearest ${clear.toFixed(1)} m past the barrier`);
