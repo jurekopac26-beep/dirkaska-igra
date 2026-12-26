@@ -96,18 +96,20 @@
   function cliffs(ctx, placed) {
     const A = World.api, gH = A.vrGround, R = A.rng(4171); let n = 0;
     RIMS.length = 0;
-    // the edge runs smoothly along the line but is broken in blocks of 2-8 m (each with its own reach, height and ledges); every colour is that of the ground there
+    // the top is the slope above it running on a little flatter, in the ground's own colour, light and marl, so that it is no pale band beside it (decision 308); the
+    // edge runs smoothly along the line, a little broken in blocks of 2-8 m (each with its own reach, height and ledges), and only its last metre is bare rock
     const sm = (V, w) => V.map((_, k) => { let t = 0, m = 0; for (let j = Math.max(0, k - w); j <= Math.min(V.length - 1, k + w); j++) { t += V[j]; m++; } return t / m; });
     for (const L of CLIFFS) {
-      const P = along(L, 2), O = sm(P.map(() => 3.2 + R() * 4.4), 3), JA = sm(P.map(() => R()), 2), Q = []; let left = 0, bo = 0, bh = 0, b1 = 0.5, b2 = 0.5, bl = 1;
+      const P = along(L, 2), O = sm(P.map(() => 3.2 + R() * 4.4), 3), JA = sm(P.map(() => R()), 1), Q = []; let left = 0, bo = 0, bh = 0, b1 = 0.5, b2 = 0.5, bl = 1;
+      const GU = sm(P.map(([x, z, tx, tz]) => Math.min(1.1, Math.max(0, (gH(x + tz * 4, z - tx * 4) - gH(x - tz * 2, z + tx * 2)) / 6))), 2);   // how steeply the ground falls across the line
       P.forEach(([x, z, tx, tz], k) => {
-        if (left-- <= 0) { left = 1 + Math.floor(R() * 3.5); bo = (R() - 0.5) * 1.7; bh = (R() - 0.5) * 0.7; b1 = 0.2 + R() * 0.8; b2 = 0.2 + R() * 0.9; bl = 0.92 + R() * 0.18; }
-        const nx = -tz, nz = tx, o = O[k] + bo, far = o + 0.4 + b1 + b2, y0 = gH(x, z), lo = gH(x + nx * far, z + nz * far), h = Math.min(7, y0 - lo), top = lo + h + bh * Math.min(1, h / 4);
+        if (left-- <= 0) { left = 1 + Math.floor(R() * 3.5); bo = (R() - 0.5) * 1.1; bh = (R() - 0.5) * 0.36; b1 = 0.2 + R() * 0.8; b2 = 0.2 + R() * 0.9; bl = 0.93 + R() * 0.1; }
+        const nx = -tz, nz = tx, g = GU[k], o = O[k] + bo, far = o + 0.4 + b1 + b2, y0 = gH(x, z), lo = gH(x + nx * far, z + nz * far), T = (d) => y0 + bh - 0.55 * g * Math.max(0, d), e = T(o) - 0.22 - R() * 0.2, h = e - lo;
         const free = clearOf(x, z, 1) && clearOf(x + nx * far, z + nz * far, 1) && !placed.some(p => Math.hypot(p[0] - x - nx * o / 2, p[1] - z - nz * o / 2) < p[2] + o / 2 + 1);
-        const at = (d, y) => [x + nx * d, y, z + nz * d], G = (d) => { const c = ctx.gColAt(x + nx * d, z + nz * d); return [c[0] * bl, c[1] * bl, c[2] * bl]; }, c0 = G(0), c1 = G(o), c2 = G(far), cm = c1.map((v, i) => (v + c2[i]) / 2);
-        // from the back of its top over the edge down its three beds to its foot in the ground
-        Q.push({ ok: free && h > 1.2, in: at(-3, lo), v: [at(-0.7 + JA[k] * 2.2, top - 0.25), at(o * 0.55, top - 0.3 - R() * 0.2), at(o, top - 0.5 - R() * 0.3), at(o + 0.12, top - h * 0.38), at(o + 0.12 + b1, top - h * 0.4 - 0.1), at(o + 0.2 + b1, top - h * 0.72), at(o + 0.2 + b1 + b2, top - h * 0.75 - 0.1), at(far, lo - 0.9)],
-          c: [c0, c1, c1, cm, cm, cm, c2, c2], st: [0.1, 0.1, 1, 0.1, 1, 0.1, 1], k: [[1, 1.02], [1.02, 1.12], [1.12, 0.8], [0.86, 1.08], [1.08, 0.8], [0.86, 1.06], [1.06, 0.8]] });
+        const at = (d, y) => [x + nx * d, y, z + nz * d], G = (d, l) => { const c = ctx.gColAt(x + nx * d, z + nz * d); return [c[0] * l, c[1] * l, c[2] * l]; }, d0 = -0.9 + JA[k] * 1.9, c1 = G(o, bl), c2 = G(far, bl), cm = c1.map((v, i) => (v + c2[i]) / 2), ms = -A.sstep(0.33, 0.75, g);
+        // from the back of its top over the edge down its three beds to its foot in the ground; n: the light of the slope for the top's own points (its fall per metre), s: the ground's marl there, running out to the bare edge
+        Q.push({ ok: free && h > 0.9, in: at(-3, lo), nx, nz, v: [at(d0, T(d0) - 0.28), at(o * 0.5, T(o * 0.5) - R() * 0.1), at(o - 0.5, T(o - 0.5) - 0.04), at(o, e), at(o + 0.12, e - h * 0.38), at(o + 0.12 + b1, e - h * 0.4 - 0.1), at(o + 0.2 + b1, e - h * 0.72), at(o + 0.2 + b1 + b2, e - h * 0.75 - 0.1), at(far, lo - 0.9)],
+          n: [g, g * (0.86 + R() * 0.16), g * (0.76 + R() * 0.2)], s: [ms, ms * 0.8, 0.03], c: [G(d0, 1), G(o * 0.5, 0.5 + bl * 0.5), G(o - 0.5, bl), c1, cm, cm, cm, c2, c2], st: [0, 0, 0.08, 1, 0.1, 1, 0.1, 1], k: [[1, 1], [1, 1], [1, 0.96], [1.06, 0.8], [0.86, 1.04], [1.06, 0.8], [0.86, 1.03], [1.05, 0.8]] });
       });
       // a face at least 16 m long: a shorter one would be a loose slab on the slope
       for (let a = 0; a < Q.length; a++) { let b = a; while (b < Q.length && Q[b].ok) b++; if (b - a < 9) for (let k = a; k < b; k++) Q[k].ok = false; a = b; }
@@ -721,12 +723,16 @@
     const TINT = [[1.02, 0.98, 0.92], [0.9, 0.87, 0.83], [1.08, 1.05, 1.0], [0.88, 0.8, 0.71]];
     const put = (x, z, s, hgt) => {
       const y = SKIN.h(x, z), C = s > 0.6 ? own(x, z) : chunk(x, z), big = s > 0.85, m = s > 0.6 ? 6 : s > 0.42 ? 5 : 4, rot = R() * 6.28, sq = 0.56 + R() * 0.44, c0 = ctx.gColAt(x, z), k = TINT[Math.floor(R() * 4)], l = 0.98 + R() * 0.2, c = Math.cos(rot), sn = Math.sin(rot), tx = (R() - 0.5) * 0.5, tz = (R() - 0.5) * 0.5;
+      const e = 0.3 + s * 0.4, gx = (SKIN.h(x + e, z) - SKIN.h(x - e, z)) / e / 2, gz = (SKIN.h(x, z + e) - SKIN.h(x, z - e)) / e / 2;   // it leans with the slope, its foot follows the ground
       const A0 = [], R0 = []; for (let q = 0; q < m; q++) { A0.push((q + (R() - 0.5) * 0.6) / m * 6.283); R0.push(s * (0.4 + R() * 0.2)); }
-      const ring = (f, h, w) => A0.map((a, q) => { const r = R0[q] * f * (1 + (R() - 0.5) * w), u = Math.cos(a) * r, v = Math.sin(a) * r * sq, X = u * c - v * sn, Z = u * sn + v * c; return [x + X, y + (h < 0 ? h * (0.2 + s * 0.2) : hgt * h * (0.9 + R() * 0.2) + (X * tx + Z * tz) * h), z + Z]; });
+      const ring = (f, h, w) => A0.map((a, q) => { const r = R0[q] * f * (1 + (R() - 0.5) * w), u = Math.cos(a) * r, v = Math.sin(a) * r * sq, X = u * c - v * sn, Z = u * sn + v * c; return [x + X, h < 0 ? SKIN.h(x + X, z + Z) + h * (0.1 + s * 0.14) : y + (X * gx + Z * gz) * 0.6 + hgt * h * (0.9 + R() * 0.2) + (X * tx + Z * tz) * h, z + Z, h]; });
       const L = big ? [ring(1.06, -1, 0), ring(1.0, 0.58, 0.16), ring(0.64, 1, 0.3)] : [ring(1.04, -1, 0), ring(0.68, 1, 0.3)];
-      const f = (a, b, d, sh, st) => { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], wx = d[0] - a[0], wy = d[1] - a[1], wz = d[2] - a[2]; let nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx; const h = Math.hypot(nx, ny, nz) || 1; nx /= h; ny /= h; nz /= h; for (const p of [a, b, d]) { const q = p[1] > y + hgt * 0.3 ? sh : sh * 0.72; let ex = p[0] - x, ey = (p[1] - y - hgt * 0.25) * 1.4, ez = p[2] - z; const m = 0.45 / (Math.hypot(ex, ey, ez) || 1); vert(C, p[0], p[1], p[2], nx * 0.55 + ex * m, ny * 0.55 + ey * m, nz * 0.55 + ez * m, c0[0] * k[0] * l * q, c0[1] * k[1] * l * q, c0[2] * k[2] * l * q, st); } };
+      if (Math.hypot(gx, gz) > 1.15 || L[0].some((p) => Math.abs(p[1] - y - (p[0] - x) * gx - (p[2] - z) * gz) > 0.3 + s * 0.45)) return;   // (none on a bed's broken face or over its lip)
+      const f = (a, b, d, sh, st) => { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], wx = d[0] - a[0], wy = d[1] - a[1], wz = d[2] - a[2]; let nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx; const h = Math.hypot(nx, ny, nz) || 1; nx /= h; ny /= h; nz /= h; for (const p of [a, b, d]) { const q = p[3] > 0 ? sh : sh * 0.72; let ex = p[0] - x, ey = (p[1] - y - hgt * 0.25) * 1.4, ez = p[2] - z; const m = 0.45 / (Math.hypot(ex, ey, ez) || 1); vert(C, p[0], p[1], p[2], nx * 0.55 + ex * m, ny * 0.55 + ey * m, nz * 0.55 + ez * m, c0[0] * k[0] * l * q, c0[1] * k[1] * l * q, c0[2] * k[2] * l * q, st); } };
       for (let w = 0; w + 1 < L.length; w++) for (let q = 0; q < m; q++) { const e = (q + 1) % m, a = L[w], b = L[w + 1]; f(a[q], b[q], b[e], 1.14, 0.7); f(a[q], b[e], a[e], 1.14, 0.7); }
       const hi = L[L.length - 1]; for (let q = 1; q < m - 1; q++) f(hi[0], hi[q + 1], hi[q], 1.12, 0.1);
+      if (s > 0.42) { const G = chunk(x, z), nn = Math.hypot(gx, 1, gz), ms = -A.sstep(0.33, 0.75, Math.hypot(gx, gz)), rm = L[0].reduce((v, p) => v + Math.hypot(p[0] - x, p[2] - z), 0) / m, at = (p, w, u, d) => { const X = x + (p[0] - x) * w, Z = z + (p[2] - z) * w; return [X, SKIN.h(X, Z) + u, Z, d]; }, O = L[0].map((p) => at(p, Math.max(1.2, rm / Math.hypot(p[0] - x, p[2] - z) + 0.55), 0.025, 1)), I = L[0].map((p) => at(p, big ? 1 : 0.9, 0.04, 0.52));   // the shade at its foot, running out on the ground
+        for (let q = 0; q < m; q++) { const e = (q + 1) % m; for (const p of [I[q], I[e], O[q], O[q], I[e], O[e]]) vert(G, p[0], p[1], p[2], -gx / nn, 1 / nn, -gz / nn, c0[0] * p[3], c0[1] * p[3], c0[2] * p[3], ms); } }
       n++;
     };
     for (let s = T.startS - 60; s < T.finishS + 90 && s < T.len - 4; s += 1.6) for (const side of [-1, 1]) {
@@ -756,9 +762,12 @@
       const sg = nx * (a[0] - inn[0]) + ny * (a[1] - inn[1]) + nz * (a[2] - inn[2]) < 0 ? -1 : 1; nx *= sg / h; ny *= sg / h; nz *= sg / h; const C = chunk(a[0], a[2]);
       for (const [p, q] of sg > 0 ? [[a, ca], [b, cb], [c, cc]] : [[a, ca], [c, cc], [b, cb]]) vert(C, p[0], p[1], p[2], nx, ny, nz, q[0], q[1], q[2], st); };
     const lit = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
+    const soft = (q, p, w) => { const C = chunk(p.v[w][0], p.v[w][2]); for (const [u, k] of [[q, w], [p, w + 1], [p, w], [q, w], [q, w + 1], [p, w + 1]]) { const g = u.n[k], m = Math.hypot(g, 1), c = u.c[k]; vert(C, u.v[k][0], u.v[k][1], u.v[k][2], u.nx * g / m, 1 / m, u.nz * g / m, c[0], c[1], c[2], u.s[k]); } };
     for (const [q, p] of RIMS) {
       const top = [p.in[0], p.in[1] - 20, p.in[2]];
-      for (let w = 0; w + 1 < q.v.length; w++) { const s = q.st[w], a = lit(q.c[w], q.k[w][0]), b = lit(p.c[w], p.k[w][0]), c = lit(p.c[w + 1], p.k[w][1]), d = lit(q.c[w + 1], q.k[w][1]), inn = s > 0.5 ? p.in : top;
+      for (let w = 0; w + 1 < q.v.length; w++) {
+        if (w < 2) { soft(q, p, w); continue; }
+        const s = q.st[w], a = lit(q.c[w], q.k[w][0]), b = lit(p.c[w], p.k[w][0]), c = lit(p.c[w + 1], p.k[w][1]), d = lit(q.c[w + 1], q.k[w][1]), inn = s > 0.5 ? p.in : top;
         tri(q.v[w], p.v[w], p.v[w + 1], a, b, c, inn, s); tri(q.v[w], p.v[w + 1], q.v[w + 1], a, c, d, inn, s); }
     }
   }
