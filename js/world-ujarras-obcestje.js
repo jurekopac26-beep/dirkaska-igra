@@ -708,8 +708,8 @@
     const t = grassTex(); if (!t) return null; const low = API.LOD.tier === 0, m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true });
     m.onBeforeCompile = (sh) => {
       sh.uniforms.ujLeaf = { value: litterTex() };
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float ujWood;\nvarying float vUjL;\nvarying vec3 vUjW;\nvarying vec3 vUjN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvUjW = ( modelMatrix * vec4( position, 1.0 ) ).xyz; vUjN = normal; vUjL = ujWood;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D ujLeaf;\nvarying float vUjL;\nvarying vec3 vUjW;\nvarying vec3 vUjN;').replace('#include <map_fragment>', '').replace('#include <color_fragment>', [
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 ujWood;\nvarying vec4 vUjL;\nvarying vec3 vUjW;\nvarying vec3 vUjN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvUjW = ( modelMatrix * vec4( position, 1.0 ) ).xyz; vUjN = normal; vUjL = ujWood;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D ujLeaf;\nvarying vec4 vUjL;\nvarying vec3 vUjW;\nvarying vec3 vUjN;').replace('#include <map_fragment>', '').replace('#include <color_fragment>', [
         'vec3 ujN = normalize( vUjN ); float ujS = smoothstep( 0.24, 0.46, 1.0 - ujN.y ); vec2 ujP = vUjW.xz;',
         low ? 'vec3 ujA = texture2D( map, ujP * 0.172 ).rgb; vec3 ujC = vColor * 2.0 * ujA * ( 1.0 + 0.4 * ujS ); float ujK = 0.0, ujG = 0.5, ujD = 0.5;' : [
           'if ( ujS > 0.5 ) ujP = vec2( abs( ujN.x ) > abs( ujN.z ) ? vUjW.z : vUjW.x, vUjW.y * 1.15 );',   // (steep faces take the picture from the side)
@@ -718,9 +718,14 @@
           'vec3 ujC = vColor * 2.0 * ujA * ( 0.7 + 0.6 * ujB ) * ( 0.62 + 0.76 * ujG ) * ( 1.0 + 0.4 * ujS );',
           'float ujD = texture2D( map, ujP * 0.0625 + 0.13 ).a, ujK = smoothstep( 0.68, 0.8, ujD + 0.24 * ( 0.5 - ujA.g ) + 0.2 * ujS );'].join('\n'),   // (bare earth: small blotches with grass over their edges, more of them on the banks)
         // (under the crowns: fallen leaves, with seedlings and moss through them)
-        'float ujF = vUjL * smoothstep( 0.3, 0.52, texture2D( map, ujP * 0.041 + 0.57 ).a + 0.3 * ( 0.5 - ujA.g ) );',
+        'float ujH = texture2D( map, ujP * 0.041 + 0.57 ).a, ujF = vUjL.x * ( 1.0 - vUjL.y ) * smoothstep( 0.3, 0.52, ujH + 0.3 * ( 0.5 - ujA.g ) );',
         'ujC = mix( ujC, texture2D( ujLeaf, ujP * 0.3 ).rgb * ( 0.78 + 0.5 * ujG ), ujF * 0.92 );',
-        'diffuseColor.rgb = mix( ujC, vec3( 0.37, 0.29, 0.2 ) * ( 0.5 + ujA.g ) * ( 1.0 + 0.45 * ujS ), ujK * ( 0.75 - 0.6 * ujF ) );'].join('\n'));
+        'ujC = mix( ujC, vec3( 0.37, 0.29, 0.2 ) * ( 0.5 + ujA.g ) * ( 1.0 + 0.45 * ujS ), ujK * ( 0.75 - 0.6 * ujF ) );',
+        // (an unpaved side road: the verge's packed earth, two paler wheel tracks, grass between them and in tongues over the edges)
+        'float ujU = abs( vUjL.z - 0.5 ) * 8.0, ujT = 1.0 - smoothstep( 0.22, 0.6, abs( ujU - 0.85 + 0.5 * ( ujH - 0.5 ) ) );',
+        'float ujM = vUjL.w * ( 1.0 - smoothstep( 0.2, 0.5, ujU + 0.5 * ( ujA.g - 0.5 ) ) ) * smoothstep( 0.3, 0.55, ujH + 0.4 * ( ujA.g - 0.5 ) );',
+        'float ujR = smoothstep( 0.32, 0.62, vUjL.y + 0.5 * ( ujH - 0.5 ) + 0.7 * ( 0.5 - ujA.g ) ) * step( 0.004, vUjL.y );',
+        'diffuseColor.rgb = mix( ujC, vec3( 0.4, 0.33, 0.22 ) * ( 0.5 + ujA.g ) * ( 0.9 + 0.3 * ujT ), ujR * ( 1.0 - 0.8 * ujM ) );'].join('\n'));
     };
     m.customProgramCacheKey = () => 'ujTla' + (low ? 0 : 1); return m;
   }
@@ -737,7 +742,13 @@
     const mat = groundMat(); if (!mat) return; const { root, out } = ctx, grit = typeof API.vrGritTex === 'function' ? API.vrGritTex() : null, { vrNear } = API, { hash, patch } = World.ujarrasObcestje; let vm = null, sm = null;
     for (const m of root.children) { const q = m.material; if (!m.isMesh || !q || q.transparent || q.polygonOffset) continue; if (!vm && q.isMeshLambertMaterial && grit && q.map === grit && q.vertexColors) vm = q; if (!sm && q.isMeshPhongMaterial && q.bumpMap && q.vertexColors) sm = q; }
     const seen = new Set(), c3 = [0, 0, 0], floor = (x, z) => { const nr = vrNear(x, z); return clamp((API.vrLCf(x, z, 1) - 0.35) * 2.2, 0, 1) * (nr.i < 0 ? 1 : clamp((nr.dd - 0.6) / 2.4, 0, 1)); };   // (leaves lie under the trees, not on the verge)
-    const paint = (m, f) => { const g = m.geometry, p = g.attributes.position, c = g.attributes.color; if (!c || seen.has(g)) return; seen.add(g); const w = new Uint8Array(p.count); for (let i = 0; i < p.count; i++) w[i] = Math.round(255 * floor(p.getX(i), p.getZ(i))); g.setAttribute('ujWood', new THREE.BufferAttribute(w, 1, true)); for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); c3[0] = c.getX(i); c3[1] = c.getY(i); c3[2] = c.getZ(i); f(x, z, c3); c.setXYZ(i, c3[0], c3[1], c3[2]); } c.needsUpdate = true; };
+    // the unpaved side roads lie in the verge's own mesh (one at the start: OSM residential, surface unpaved): how much of the road is under a point,
+    // how many metres from its middle, and whether it has narrowed to two wheel tracks
+    const DIRT = (T.stubs || []).filter((S) => S.grav && T._stubProj && T.stubHw), sp = { t: 0, u: 0 }, way = [0, 0, 0];
+    const dirt = (x, z) => { way[0] = way[1] = way[2] = 0; for (const S of DIRT) { sp.S = null; if (!T._stubProj(S, x, z, sp) || sp.t < -1 || sp.t > S.Lend) continue; const a = clamp(1 - (Math.abs(sp.u) - T.stubHw(S, sp.t, sp.u)) / S.lim, 0, 1) * clamp((S.Lend - 2 - sp.t) / 14, 0, 1); if (a > way[0]) { way[0] = a; way[1] = sp.u; way[2] = clamp((sp.t - 9) / 9, 0, 1); } } return way; };
+    const paint = (m, f) => { const g = m.geometry, p = g.attributes.position, c = g.attributes.color; if (!c || seen.has(g)) return; seen.add(g); const w = new Uint8Array(p.count * 4);
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), d = dirt(x, z); w[i * 4] = Math.round(255 * floor(x, z)); w[i * 4 + 1] = Math.round(255 * d[0]); w[i * 4 + 2] = Math.round(255 * clamp(d[1] / 8 + 0.5, 0, 1)); w[i * 4 + 3] = Math.round(255 * d[2]); }
+      g.setAttribute('ujWood', new THREE.BufferAttribute(w, 4, true)); for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); c3[0] = c.getX(i); c3[1] = c.getY(i); c3[2] = c.getZ(i); f(x, z, c3); c.setXYZ(i, c3[0], c3[1], c3[2]); } c.needsUpdate = true; };
     // The verge's profile dips to a ditch behind the barrier line that the terrain covers; all that shows of it is a strip a hand wide on its outer
     // flank, turned from the sun: a dark line ruled through the lawns. The flanks take the terrain's own light there.
     const level = (m) => { const g = m.geometry, p = g.attributes.position, n = g.attributes.normal, G = API.vrGround; if (!n || !G || g.userData.ujLevel) return; g.userData.ujLevel = true;
