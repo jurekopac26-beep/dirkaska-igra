@@ -225,6 +225,63 @@ Hakone, London in Dadès so na odločanju in odpadejo. Paketi teh prog ne spremi
 
 V vrsti so pred novimi progami (vrstice v »Načrtovano«, `docs/vrsta.md`), E prvi. Predelave prog iz PR pridejo, ko so te proge na `main`.
 
+## Oblaki in sneg v višinah
+
+Skupni mehanizem za proge, ki gredo v hrib (`js/world-visina.js`, naloga 26. 12. 2026, #2308). Proga brez polja `visina` ostane enaka do slikovne pike, zamrznjene vnos prezrejo, Pikes Peak ima svoj zapis v `js/world-pikes.js`. Samo videz: fizika, cesta, kamera in megla se ne spremenijo. En klic risanja več.
+
+**Vnos** v `js/tracks/<id>.js`, ob `dem`:
+
+```js
+visina: { oblaki: { od: 1870, gostota: 0.4, cesta: 0.2 } },
+```
+
+- `od`, `do`: spodnji in zgornji rob oblakov v metrih nad morjem; `mehko`: širina prehoda (privzeto 45 m). `do` ni nujen. Višina 0 v igri je `dem.base`, brez njega začetek iz `alt`; če proga nima ne enega ne drugega, dodaj `visina.base`.
+- `gostota`: del tal v tem pasu, ki je podnevi brez dežja pod oblakom (0–0,9; privzeto 0,35); lahko po letnih časih `{ poleti, jeseni, pozimi }`, izpuščen letni čas je brez oblakov. Zvečer, ponoči in zjutraj jih je malo manj, v dežju več. Barvo dajo sonce, nebo in megla proge.
+- `cesta`: največ toliko barve ceste sme zakriti tanka koprena (privzeto 0,18, nikoli nad 0,22); `cesta: 0` pomeni prosto cesto. Kar stoji med kamero in naslednjimi 150 m ceste, je vedno samo ta koprena.
+- `vrh`: od katerega dela vzpona naprej je na cesti več kopren (0,72); `dvig` nad tlemi (4,5 m), `debelina` (5 m), `veter` `[x, z]` v m/s.
+- `od` izberi tako, da je v oblakih zgornji del proge, ne vsa. Kamera za avtom gleda navzdol in vidi do ~80 m ravnih tal: neba, obzorja in daljnih vrhov ni v sliki, zato sneg na oddaljenem vrhu ne pomaga, oblak ob pobočju pod cesto pa.
+
+**Predlog za 31 prog.** Oblačnost je izmerjena: delež oblakov v % v višini doline, ceste in vrhov v oknu 12 × 12 km okoli proge (povprečje uporabnih posnetkov 2024 in 2025, 35–96 na letni čas; poleti junij–avgust, jeseni september–november, na južni polobli december–februar in marec–maj). Vrednosti `od` in `gostota` so predlog po teh deležih in višinah ceste, **ne izmerjena višina oblakov**; v igri so preizkušene samo pri `balea`, `gudauri` in `killar`. Vnos doda in s slikami preveri seja proge.
+
+| Proga | Cesta (m) | Poleti: dolina/cesta/vrh | Jeseni | Oblaki | Sneg ob cesti (poleti, jeseni) | Vnos `oblaki` | Vir |
+|---|---|---|---|---|---|---|---|
+| `balea` | 1802–2034 | 31/52/54 | 68/56/57 | da | poleti ne ob cesti (krpe do sredine julija ob jezeru za ciljem); jeseni prvi sneg nad ~2060 m, v 6 od 25 jasnih oktobrskih posnetkov | `od: 1870, gostota: 0.4, cesta: 0.2` | A, B |
+| `gudauri` | 1953–2207 | 37/48/69 | 47/50/56 | da | ne (junij–september 0; oktober 2 od 19 jasnih posnetkov) | `od: 2020, gostota: 0.38, cesta: 0.2` | A, B |
+| `killar` | 2402–2412 | 44/43/67 | 22/22/28 | da, tanki | ne (junij, september, oktober 0; vrhovi od ~4000 m) | `od: 2250, gostota: 0.24, cesta: 0, dvig: 6` | A, B |
+| `isuna` | 2135–2174 | 48/47/77 | 26/26/52 | da | ne | `od: 2150, gostota: 0.3, cesta: 0.1` | A |
+| `cusco` | 3531–3686 | 63/69/87 | 49/54/73 | da | ne | `od: 3590, gostota: 0.35` | A, C |
+| `kanaba` | 2313–2174 | 65/68/68 | 59/68/70 | da | ne | `od: 2220, gostota: 0.35` | A |
+| `sipka` | 1063–1307 | 13/17/21 | 58/59/60 | samo jeseni | ne | `od: 1200, gostota: { poleti: 0, jeseni: 0.3 }` | A |
+| `medeu` | 1669–1966 | 31/33/57 | 39/37/35 | da | ne ob cesti (jeseni od ~2500 m) | `od: 1850, gostota: 0.3` | A |
+| `katu` | 1242–683 | 46/45/48 | 64/64/60 | rahlo, po želji | ne ob cesti (jeseni od ~1600 m) | `od: 1050, gostota: 0.2` | A |
+| `tatev` | 1215–1440 | neznano/38/neznano | neznano/41/neznano | neznano | ne | brez, dokler ni vira | A brez višin |
+| `ella` | 681–992 | 49/47/49 | 64/71/73 | že v igri | ne | brez (gozdna megla in oblak v dolini) | A, C |
+| `ujarras` | 1026–1314 | 71/73/78 | 72/73/82 | že v igri | ne | brez (gozdna megla) | A, C |
+| `tapini` | 606–515 | 68/68/58 | 61/61/52 | že v igri | ne | brez (gozdna megla) | A, C |
+| `santoantao` | 667–333 | neznano/neznano/23 | neznano/neznano/26 | že v igri | ne | brez (oblak na grebenu) | A, C |
+| `portomoniz` | 465–29 | 56/57/62 | 50/52/68 | da, zgoraj | ne | `od: 330, gostota: 0.3` | A |
+| `chamarel` | 34–373 | 52/57/65 | 50/52/59 | že v igri | ne | brez (gozdna megla) | A, C |
+| `hiva` | do 99 | 9/9/9 | 16/16/16 | ne | ne | brez | A |
+| `caracoles` | 2200–2866 | 1/2/7 | 25/24/24 | ne | ne ob cesti (vrhovi od ~4100 m) | brez | A |
+| `envalira` | v igri od 0 | 28/29/35 | 46/44/47 | rahlo, po želji | že v igri (vedno zima) | `base:` in `od:` določi seja proge, `gostota: 0.2` | A |
+| `tianmen` | 791–1218 | 64/77/81 | 63/65/67 | da | ne | `od: 950, gostota: 0.4` | A |
+| `trebevic` | 813–1114 | 26/28/28 | 63/57/55 | da, več jeseni | ne | `od: 980, gostota: { poleti: 0.15, jeseni: 0.35 }` | A |
+| `rastro` | 1097–1421 | 61/56/55 | 61/52/51 | že v igri | ne | brez (zaplate megle) | A, C |
+| `kotor` | 609–862 | 11/neznano/19 | 50/neznano/55 | samo jeseni | ne | `od: 740, gostota: { poleti: 0, jeseni: 0.3 }` | A |
+| `llogara` | 574–905 | 6/15/28 | 32/41/47 | da | ne | `od: 740, gostota: { poleti: 0.25, jeseni: 0.35 }` | A |
+| `koli` | 131–308 | 56/57/56 | 66/67/66 | ne | že v igri (pozimi 55 % jasnih tal pod snegom) | brez | A, C |
+| `ngorongoro` | 2169–1818 | 43/49/52 | 44/41/53 | da, rahlo | ne | `od: 2000, gostota: 0.3` | A |
+| `krasnahorka` | 622–469 | 47/47/47 | 59/58/58 | ne | ne | brez | A |
+| `vaoala` | 306–480 | 74/88/89 | 45/57/74 | da | ne | `od: 380, gostota: 0.4` | A |
+| `izoard` | 1969–2360 | 26/31/43 | 29/32/40 | da | ne ob cesti (od ~2800–2900 m) | `od: 2180, gostota: 0.28` | A |
+| `sacalobra` | 679–337 | 16/22/26 | 48/53/65 | rahlo, več jeseni | ne | `od: 520, gostota: { poleti: 0.15, jeseni: 0.3 }` | A |
+| `mapileng` | 1184–1105 | 81/86/88 | 50/55/59 | da | ne | `od: 1120, gostota: 0.4` | A |
+
+- **Vir A**: Sentinel-2 L2A (razredi oblakov in snega, »Contains modified Copernicus Sentinel data 2024–2025«) po višinah iz Copernicus DEM GLO-30. Omejitve: prelet je okoli 10.30, oblaki so gledani od zgoraj (tudi visoki), svetel oblak in sneg se včasih zamenjata, višine spodnjega roba oblakov ne pove. Za Armenijo javnega GLO-30 ni, zato je pri `tatev` znana samo oblačnost v krogu 1,5 km.
+- **Vir B**: snežni indeks (NDSI, mreža 20 m) istih posnetkov do 700 m od ceste: Bâlea 2018–2025, Gudauri in Killar 2022–2025.
+- **Vir C**: že zapisano pri progi: `docs/proge/ujarras.md`, `docs/proge/santoantao.md`, `docs/proge/koli-dodelava.md`, `docs/proge/rastro.md`, `js/render.js` (`CLOUD_FOREST`: gozdna megla na `tapini`, `ella`, `ujarras`, `chamarel`), `tools/realizem9/s2barve.py` (Cusco brez snega).
+- **Sneg**: ob nobeni od teh cest ga poleti in tipično jeseni ni, zato ga predlog ne dodaja. Zimski sneg in stare krpe po posnetkih (»Sneg 2«, 6. 12.) igra že ima. Rahlega naletavanja ni potrdil noben vir.
+
 ## Tveganja
 
 - **Obremenitev telefona.** Gozd do ceste in stavbe po meri dodajo oglišča, Razbijanje pa klice risanja (283 od ~300 pri 20 razbitih avtih). Zato so ravni podrobnosti, atlas in polno telo samo za najbližje avte. Vsaka proga gre skozi `perf.test.mjs`.
