@@ -406,6 +406,8 @@
 
   // ---- merged cards: 4 vertices each, one mesh per piece of land ----
   function Buf() { this.p = []; this.n = []; this.c = []; this.u = []; this.x = []; }
+  // in the shadow map only the first `half` indices, in the picture all of them (a function of its own: closures made inside mesh() would keep the lists of the whole build, some 100 MB, for as long as the track stands)
+  function shadowPart(m, g, half) { g.setDrawRange(0, half); m.onBeforeRender = () => { g.drawRange.count = Infinity; }; m.onAfterRender = () => { g.drawRange.count = half; }; }
   Buf.prototype = {
     v(px, py, pz, nx, ny, nz, c, k, u, v) { const l = Math.hypot(nx, ny, nz) || 1; this.p.push(px, py, pz); this.n.push(nx / l * 127, ny / l * 127, nz / l * 127); this.c.push(c[0] * k * 255 / LIT, c[1] * k * 255 / LIT, c[2] * k * 255 / LIT); this.u.push(u, v); return this.p.length / 3 - 1; },
     q(a, b, c, d) { this.x.push(a, b, c, a, c, d); },
@@ -434,11 +436,11 @@
     mesh(mat, name, cast) {
       return API.ownRnd(() => {
         const g = new THREE.BufferGeometry(), n = this.p.length / 3; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.p), 3));
-        g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(this.n), 3, true)); g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(new Uint8ClampedArray(this.c).buffer), 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(this.u), 2));
+        g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(this.n), 3, true)); g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(new Uint8ClampedArray(this.c).buffer), 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(Uint16Array.from(this.u, (v) => Math.round(v * 65535)), 2, true));   // (all within 0 to 1; 4 bytes a vertex instead of 8)
         // into the shadow map go the stems and every second card only (every `cast`-th; first in the index): the shadow hardly changes, its pass costs half
         let x = this.x, half = 0; if (cast) { const u = this.u, a = [], b = []; for (let j = 0; j < x.length; j += 6) { const p = x[j] * 2, to = j / 6 % cast === 0 || (u[p] < 0.25 && u[p + 1] > 0.75) ? a : b; for (let q = 0; q < 6; q++) to.push(x[j + q]); } x = a.concat(b); half = a.length; }
         g.setIndex(new THREE.BufferAttribute(n > 65535 ? new Uint32Array(x) : new Uint16Array(x), 1)); g.computeBoundingSphere();
-        const m = new THREE.Mesh(g, mat); m.name = name; m.castShadow = !!cast; m.receiveShadow = true; if (cast) { m.customDepthMaterial = mat.userData.depth; g.setDrawRange(0, half); m.onBeforeRender = () => { g.drawRange.count = Infinity; }; m.onAfterRender = () => { g.drawRange.count = half; }; } m.matrixAutoUpdate = false; m.updateMatrix(); return m;
+        const m = new THREE.Mesh(g, mat); m.name = name; m.castShadow = !!cast; m.receiveShadow = true; if (cast) { m.customDepthMaterial = mat.userData.depth; shadowPart(m, g, half); } m.matrixAutoUpdate = false; m.updateMatrix(); return m;
       });
     },
   };
