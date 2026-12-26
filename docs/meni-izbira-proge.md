@@ -85,7 +85,7 @@ Makete: `VRŠIČ` v vseh vremenih in 6 prog s 6 avti (seja 30. 10. 2026).
 | Kitajska | Guide | `#1450A0` / `#FFFFFF` | medium |
 | Tajska | Guide | `#006A3A` / `#FFFFFF` | low |
 
-**Pravna opomba:** posnetek preleta `assets/maps/fly-rbring.webm` in `.webp` (5. 10. 2026) na stavbi ob progi kaže napis z imenom znamke (starejša različica sveta; zdajšnji transparenti v `js/world-rbring.js` so zemljepisni: MURTAL, SPIELBERG, STEIERMARK). Pred objavo ga posnemi znova (sklop 4, kamere).
+**Pravna opomba:** posnetek preleta `assets/maps/fly-rbring.webm` in `.webp` (5. 10. 2026) na stavbi ob progi kaže napis z imenom znamke (starejša različica sveta; zdajšnji transparenti v `js/world-rbring.js` so zemljepisni: MURTAL, SPIELBERG, STEIERMARK). Pred objavo ga posnemi znova (sklop 4, kamere). Preverjeno 26. 12. 2026: sedanji video je že posnet z novimi napisi (na strehah piše MURTAL), znamke v njem ni več; z novo grafiko ga nariše `maketa-menija/orodja/preleti.mjs`.
 
 ## Vrstica podatkov, graf višine in ocena (odločitve uporabnika 12. 11. 2026, slike prek Mateja)
 
