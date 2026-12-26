@@ -9,7 +9,7 @@
  },
  "prej": {
   "aguascalientes": {"up":115,"back":175,"ahead":90,"speed":130,"loop":1,"m":1339,"slik":309,"kb":866,"tocka":138},
-  "balea": {"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":4030,"slik":325,"kb":912,"tocka":65},
+  "balea": {"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":3528,"slik":325,"kb":912,"tocka":65},
   "batangas": {"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":3598,"slik":331,"kb":935,"tocka":60.5},
   "bathurst": {"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":6194,"slik":570,"kb":1626,"tocka":60.5},
   "bikernieki": {"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":3654,"slik":336,"kb":948,"tocka":66},
@@ -80,12 +80,13 @@
   "zandvoort": {"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":4252,"slik":391,"kb":1102,"tocka":57}
  },
  "karte": {
+  "balea": {"krog":0,"m":3528,"kb":135,"s":48},
   "dades": {"krog":0,"m":3206,"kb":164,"s":45},
   "kudowa": {"krog":0,"m":7514,"kb":373,"s":53}
  },
  "proge": {
   "aguascalientes": {"krog":0,"up":115,"back":175,"ahead":90,"speed":130,"loop":1,"m":1339,"slik":309,"kb":866,"tocka":138},
-  "balea": {"krog":0,"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":4030,"slik":325,"kb":912,"tocka":65},
+  "balea": {"krog":0,"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":3528,"slik":325,"kb":912,"tocka":65},
   "batangas": {"krog":0,"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":3598,"slik":331,"kb":935,"tocka":60.5},
   "bathurst": {"krog":0,"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":6194,"slik":570,"kb":1626,"tocka":60.5},
   "bikernieki": {"krog":0,"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":3654,"slik":336,"kb":948,"tocka":66},

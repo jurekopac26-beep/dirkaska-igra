@@ -1,0 +1,66 @@
+// Every track the menu shows has both flyovers: camera 1 (the map from above, the point running along it) and camera 2 (the video), and
+// all the videos are shot by one and the same camera (the user, 26. 12. 2026: »naredi da imajo vse proge prelete kamera1 in kamera2 …
+// narejeni na vseh progah iz enake visine«): maketa-menija/orodja/kamera.json, no track with a height, a distance or a speed of its own.
+// What is missing or shot otherwise is drawn by one command: cd maketa-menija/orodja && node preleti.mjs (docs/preleti-menija.md).
+//   node tests/preleti-menija.test.js
+// @run 5 s
+// @run with ^js/tracks/|^js/(menu-data|menu|routes|game)\.js$|^assets/maps/|^maketa-menija/orodja/(kamera|flyovers|posneto)\.json$
+'use strict';
+const fs = require('fs'), path = require('path');
+const { loadCore, ROOT } = require('./lib/core.js');
+
+// Not done yet: they wait for the user's answer (the height of the one camera; may the frozen ones be drawn). A track that is done must
+// leave the list, the test says which, so the list only gets shorter; empty = every track of the menu has both.
+const WAITS = {
+  map: ['rio', 'sogeri'],
+  video: ['dades', 'hafit', 'kudowa', 'london', 'rio', 'sipka', 'sogeri', 'zurich'],
+  camera: ['aguascalientes', 'caracoles', 'eljem', 'monaco', 'ouninpohja', 'sosnova', 'suzuka', 'ujarras', 'vrsic'],
+};
+
+let bad = 0, n = 0;
+const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
+const file = (...p) => path.join(ROOT, ...p), read = (...p) => fs.readFileSync(file(...p), 'utf8'), json = (...p) => JSON.parse(read(...p));
+const map = (f) => file('assets', 'maps', f), has = (f) => fs.existsSync(map(f));
+const C = loadCore();
+global.window = global;
+require(file('js', 'menu-data.js')); require(file('js', 'routes.js'));
+const M = global.MENU, R = global.ROUTES, TOOLS = ['maketa-menija', 'orodja'];
+const camera = json(...TOOLS, 'kamera.json'), rows = new Map(json(...TOOLS, 'flyovers.json')), made = json(...TOOLS, 'posneto.json').proge;
+const ids = C.TRACKS.filter(d => !d.variantOf && M.stanje(d) === '').map(d => d.id);
+
+// `wrong(id)` says what is wrong with a track, '' when all is well; a track on the list `waits` must still be wrong.
+const every = (name, waits, list, wrong) => {
+  const w = list.map(id => [id, wrong(id)]), out = w.filter(([id, x]) => x && !waits.includes(id)), done = waits.filter(id => !w.some(([i, x]) => i === id && x));
+  check(`${name}: ${w.filter(([, x]) => !x).length} of ${list.length}${waits.length ? `, ${waits.length} wait` : ''}`, !out.length && !done.length,
+    [out.map(([id, x]) => `${id}: ${x}`).join('; '), done.length && `take off the list WAITS: ${done.join(', ')}`].filter(Boolean).join('; '));
+};
+
+every('camera 1, the map from above, dry and rain', WAITS.map, ids, (id) => {
+  if (!R[id] || !(R[id].len > 0) || !R[id].top) return 'not in js/routes.js';
+  return (M.wideMaps[id] !== undefined ? ['wide-', 'isle-'] : ['top-']).flatMap(p => [p + id + '.webp', p + id + '-rain.webp']).filter(f => !has(f)).map(f => 'no ' + f).join(', ');
+});
+every('camera 2, the video, its first picture and its frames', WAITS.video, ids, (id) =>
+  [...['webm', 'webp'].map(e => `fly-${id}.${e}`).filter(f => !has(f)), ...(R[id] && R[id].fly && R[id].fly.frames.length ? [] : ['frames in js/routes.js'])].map(x => 'no ' + x).join(', '));
+
+// One camera. What a video was shot with is written down by the command that drew it (posneto.json): its record must be of this very file.
+const KEYS = ['up', 'back', 'ahead', 'speed'], shot = ids.filter(id => R[id] && R[id].fly && has(`fly-${id}.webm`));
+every(`one camera for all the videos (${KEYS.map(k => k + ' ' + camera[k]).join(', ')})`, WAITS.camera, shot, (id) => {
+  const b = made[id];
+  if (!b) return 'not in posneto.json: draw it with preleti.mjs';
+  if (Math.abs(b.kb - fs.statSync(map(`fly-${id}.webm`)).size / 1024) > 1 || b.slik !== R[id].fly.frames.length) return 'another video than the one written down: node preleti.mjs ' + id;
+  return [...KEYS.filter(k => b[k] !== camera[k]).map(k => `${k} ${b[k]}`), b.start && 'a start of its own', b.loop === 0 && 'not a loop'].filter(Boolean).join(', ');
+});
+// The same, measured on the video itself: at the one speed it runs the whole track of the map (the point on the map goes by its frames).
+every('the video runs the whole map at the one speed', [], shot.filter(id => !WAITS.camera.includes(id)), (id) => {
+  const f = R[id].fly, m = f.frames.length / f.fps * camera.speed, off = Math.abs(m - R[id].len);
+  return off > Math.max(60, R[id].len * 0.02) ? `${Math.round(m)} m of video, ${Math.round(R[id].len)} m of map` : '';
+});
+
+const OWN = ['places', 'alt', 'kbps', 'season', 'keepWide'];   // (what a row may say: the places' names, their heights, the size of the file, the time of the year)
+const extra = [...rows].map(([id, r]) => [id, Object.keys(r || {}).filter(k => !OWN.includes(k))]).filter(([, k]) => k.length), none = ids.filter(id => !rows.has(id));
+check('flyovers.json: a row for every track of the menu, none with a camera of its own', !extra.length && !none.length, [extra.map(([id, k]) => `${id}: ${k.join(' ')}`).join('; '), none.length && 'no row: ' + none.join(', ')].filter(Boolean).join('; '));
+const run = /const RUN = \{ v: (\d+)/.exec(read('js', 'menu.js'));
+check('the point on a map without a video runs at the speed of the videos (js/menu.js: RUN.v)', !!run && +run[1] === camera.speed, run ? run[1] + ' m/s' : 'RUN not found');
+
+console.log(`${n - bad}/${n} passed`);
+process.exit(bad ? 1 : 0);

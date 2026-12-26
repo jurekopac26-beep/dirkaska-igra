@@ -33,12 +33,12 @@ testnih prog (`tests/golden/testne-proge.json`) gredo v igro samo po izrecni pro
 na sliki (mediana okoli 48 sličic), pri novih sta enaki nastavitvi. »Točka« je polmer sija v slikovnih pikah pri višini slike 432.
 
 <!-- popis:začetek -->
-Prog v meniju: **78**. Kamero 1 jih ima **76**, kamero 2 **70**. Za izris (manjka, svoja kamera, stara proga ali nov krog): **20**. S točko po starem (velikost odvisna od razdalje): 70.
+Prog v meniju: **78**. Kamero 1 jih ima **76**, kamero 2 **70**. Za izris (manjka, svoja kamera, stara proga ali nov krog): **19**. S točko po starem (velikost odvisna od razdalje): 70.
 
 | Proga | `id` | Dolžina | Kamera 1 | Kamera 2 | Nastavitev | Višina | Razdalja | Hitrost | Točka | Prej (26. 12. 2026) | Opomba |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Aguascalientes, Mehika | `aguascalientes` | 1,3 km | da | da | 115/175/90 | 117 m | 211 m | 130 m/s | 138 px | 115/175/90, 130 m/s, 138 px | video ima svojo kamero |
-| Bâlea, Romunija | `balea` | 3,5 km | stara (4,0 km) | stara (4,0 km) | 263/411/206 | 244 m | 447 m | 326 m/s | 65 px | 263/411/206, 326 m/s, 65 px, 4,0 km | video kaže staro progo (4,0 km) |
+| Bâlea, Romunija | `balea` | 3,5 km | da | da | 263/411/206 | 244 m | 447 m | 326 m/s | 65 px | 263/411/206, 326 m/s, 65 px |  |
 | Batangas, Filipini | `batangas` | 3,6 km | da | da | 263/411/206 | 262 m | 480 m | 326 m/s | 61 px | 263/411/206, 326 m/s, 61 px |  |
 | Bathurst, Avstralija | `bathurst` | 6,2 km | da | da | 263/411/206 | 262 m | 480 m | 326 m/s | 61 px | 263/411/206, 326 m/s, 61 px |  |
 | Biķernieki, Latvija | `bikernieki` | 3,7 km | da | da | 263/411/206 | 241 m | 440 m | 326 m/s | 66 px | 263/411/206, 326 m/s, 66 px |  |

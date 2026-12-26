@@ -96,7 +96,7 @@ function writeTable() {
 const env = (o) => Object.assign({}, process.env, { GAME }, o), kids = new Set();
 for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { for (const k of kids) k.kill(s); console.log('\nustavljeno; isti ukaz nadaljuje'); process.exit(130); });
 const run = (name, cmd, a, o = {}) => new Promise((res) => {
-  fs.mkdirSync(LOG, { recursive: true });
+  for (const d of [LOG, MAPS]) fs.mkdirSync(d, { recursive: true });
   const f = path.join(LOG, name + '.log'), fd = fs.openSync(f, 'w'), k = spawn(cmd, a, { cwd: HERE, env: env(o), stdio: ['ignore', fd, fd] });
   kids.add(k); k.on('close', (code) => { kids.delete(k); fs.closeSync(fd); if (code) console.log('NAPAKA', name, '(koda', code + '):', read(f).trim().split('\n').slice(-2).join(' | ').slice(0, 400), '->', path.relative(GAME, f)); res(code === 0); });
 });
@@ -148,18 +148,24 @@ const inTurn = (f) => (turn = turn.then(f, f)), WAITS = (t) => GUARD.has(t.id) &
 // ---- camera 1: the map from above ----
 // the game's picture of the whole track, dry and in the rain (top-), and its island without made-up land (isle-), into raw/maps
 const ROWS = { 'maps.json': json(here('maps.json')), 'isle.json': json(here('isle.json')) };
+// The seconds a drawing takes, over an interruption too: they stand in a file next to it, renewed every few seconds (`go`: a drawing begun earlier goes on).
+const took = (f) => has(f) ? +read(f) || 0 : 0;
+async function timed(f, go, work) {
+  const was = go ? took(f) : 0, t0 = Date.now(), put = () => fs.writeFileSync(f, String(Math.round(was + (Date.now() - t0) / 1000))), tick = setInterval(put, 3000);
+  try { return await work(); } finally { clearInterval(tick); put(); }
+}
 async function drawMap(t, H) {
-  const t0 = Date.now(), rows = Object.values(ROWS).map(R => R.find(r => r[0] === t.id)), mark = path.join(MAPS, 'top-' + t.id + '.sig');
+  const time = path.join(MAPS, 'top-' + t.id + '.s'), rows = Object.values(ROWS).map(R => R.find(r => r[0] === t.id)), mark = path.join(MAPS, 'top-' + t.id + '.sig');
   if (rows.some(r => !r)) { console.log('NAPAKA', t.id, 'nima vrstice v maps.json in isle.json (README, korak 6)'); return false; }
   const files = ['top-*.png', 'top-*.json', 'top-*-rain.png', 'isle-*.png', 'isle-*.json', 'isle-*-rain.png'].map(f => path.join(MAPS, f.replace('*', t.id)));
   const sig = sha(rows, H.code, read(path.join(GEO, t.id + '-track.json')), String(BOOK.krog), code('routemap.mjs', 'routemap_page.js'));
-  if (stamp(mark, sig) && files.every(has)) return { s: 0 };
+  if (stamp(mark, sig) && files.every(has)) return { s: took(time) };
   for (const f of files) fs.rmSync(f, { force: true });   // (what is there after the drawing was drawn now)
-  for (const f of Object.keys(ROWS)) if (!await node(f.replace('.json', '-') + t.id, ['routemap.mjs', f, t.id])) return false;
+  if (!await timed(time, false, async () => { for (const f of Object.keys(ROWS)) if (!await node(f.replace('.json', '-') + t.id, ['routemap.mjs', f, t.id])) return false; return true; })) return false;
   const miss = files.filter(f => !has(f));
   if (miss.length) { console.log('NAPAKA', t.id, 'ni narisano:', miss.map(f => path.basename(f)).join(' ')); return false; }
   fs.writeFileSync(mark, sig);
-  return { s: Math.round((Date.now() - t0) / 1000) };
+  return { s: took(time) };
 }
 // and into the game: its route, places and heights (js/routes.js) and top-, then the painted land round the island (wide-, isle-)
 async function putMap(t, drawn) {
@@ -174,20 +180,20 @@ async function putMap(t, drawn) {
 
 // ---- camera 2: the video ----
 async function drawFly(t, H) {
-  const t0 = Date.now(), name = path.join(MAPS, 'fly-' + t.id), row = json(here('flyovers.json')).find(r => r[0] === t.id), mark = path.join(name, 'preleti.sig'), done = name + '.sig';
+  const name = path.join(MAPS, 'fly-' + t.id), time = name + '.s', row = json(here('flyovers.json')).find(r => r[0] === t.id), mark = path.join(name, 'preleti.sig'), done = name + '.sig';
   if (!row) { console.log('NAPAKA', t.id, 'nima vrstice v flyovers.json (README, korak 8)'); return false; }
   const own = Object.keys(row[1] || {}).filter(k => !ROW.includes(k));
   if (own.length) { console.log('NAPAKA', t.id, 'ima v flyovers.json svoje nastavitve (' + own.join(' ') + '): dovoljene so ' + ROW.join(', ') + ', kamera je ena za vse proge (kamera.json)'); return false; }
   const far = path.join(GEO, t.id + '-far.sig'), sig = sha(CAMERA, row, H.code, read(path.join(GEO, t.id + '-track.json')), has(far) ? read(far) : '', String(BOOK.krog), code('drone_page.js', 'drones.json', 'heli.json'));
   if (!(stamp(done, sig) && ['.webm', '.json', '-poster.jpg'].every(e => has(name + e)))) {
-    if (has(name) && !stamp(mark, sig)) fs.rmSync(name, { recursive: true });   // (frames of another camera, track, round or game)
+    const go = stamp(mark, sig);
+    if (has(name) && !go) fs.rmSync(name, { recursive: true });   // (frames of another camera, track, round or game)
     fs.rmSync(done, { force: true }); fs.mkdirSync(name, { recursive: true }); fs.writeFileSync(mark, sig);
-    let ok = false;
-    for (let i = 0; i < 3 && !ok; i++) ok = await node('fly-' + t.id, ['flyover.mjs', 'flyovers.json', t.id], { PARALLEL: process.env.PARALLEL || '3' });   // (a browser that fell leaves frames out: the next try draws only those)
+    const ok = await timed(time, go, async () => { for (let i = 0; i < 3; i++) if (await node('fly-' + t.id, ['flyover.mjs', 'flyovers.json', t.id], { PARALLEL: process.env.PARALLEL || '3' })) return true; return false; });   // (a browser that fell leaves frames out: the next try draws only those)
     if (!ok) return false;
     fs.writeFileSync(done, sig); fs.rmSync(name, { recursive: true });
   }
-  return { s: Math.round((Date.now() - t0) / 1000), kb: Math.round(fs.statSync(name + '.webm').size / 1024), slik: json(name + '.json').frames.length };
+  return { s: took(time), kb: Math.round(fs.statSync(name + '.webm').size / 1024), slik: json(name + '.json').frames.length };
 }
 const putFly = (t, drawn) => inTurn(async () => {
   if (!await py('routes-fly-' + t.id, ['routes.py', GAME, t.id, '--fly'])) return false;
