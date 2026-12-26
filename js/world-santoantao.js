@@ -302,9 +302,17 @@ vec3 saRk( vec2 p, float y, vec3 n ) {
   float saK = floor( vSaU.y / 64.0 );
   if ( saK > 0.5 ) { vec3 saV = normalize( vSaN );
     if ( saK < 1.5 ) diffuseColor.rgb *= saRk( vOuW.xz, vOuW.y, saV );
-    else { vec2 saQ = saK < 3.5 ? vec2( vSaU.x, vSaU.y - saK * 64.0 - 8.0 ) : abs( saV.y ) > 0.7 ? vOuW.xz : vec2( dot( vOuW.xz, normalize( vec2( -saV.z, saV.x ) ) ), vOuW.y );
-      vec3 saW = texture2D( saWallT, vec2( saQ.x / 8.0, saQ.y / 4.0 ) ).rgb * 2.0, saB = texture2D( saRockT, vOuW.xz / 3.1 + saQ.y / 5.0 ).rgb; float saL = texture2D( saRockT, vOuW.xz / 47.0 ).b;
-      if ( saK > 2.5 && saK < 3.5 ) { float ch = smoothstep( 0.56, 0.7, saB.g + ( saL - 0.5 ) * 0.5 );   // (the whitewash worn off in places, the stones showing through it)
+    else { bool saM = saK < 3.5 || saK > 4.5; vec2 saQ = saM ? vec2( vSaU.x, vSaU.y - saK * 64.0 - 8.0 ) : abs( saV.y ) > 0.7 ? vOuW.xz : vec2( dot( vOuW.xz, normalize( vec2( -saV.z, saV.x ) ) ), vOuW.y );
+      vec3 saW = texture2D( saWallT, vec2( saQ.x / 8.0, saQ.y / 4.0 ) ).rgb * 2.0, saB = texture2D( saRockT, vOuW.xz / 3.1 + saQ.y / 5.0 ).rgb; float saL = texture2D( saRockT, vOuW.xz / 47.0 ).b, cj = 1.0;
+      if ( saM && saV.y > 0.7 ) {   // the coping: single flat stones, half a metre to 80 cm each, their joints and outer edges worn
+        float cu = saQ.x / 0.62, ci = floor( cu ), cf = cu - ci, j0 = 0.26 * saH1( ci ), j1 = 1.0 + 0.26 * saH1( ci + 1.0 );
+        if ( cf < j0 ) { ci -= 1.0; cf += 1.0; j0 = 0.26 * saH1( ci ); j1 = 1.0 + 0.26 * saH1( ci + 1.0 ); }
+        float ct = mod( saQ.y + 0.3, 1.1 ), ch0 = saH1( ci + 7.0 );
+        cj = smoothstep( 0.0, 0.06, min( cf - j0, j1 - cf ) + ( saB.r - 0.5 ) * 0.05 ) * ( 0.66 + 0.34 * smoothstep( 0.0, 0.03 + 0.06 * ch0, min( ct, 0.5 - ct ) + ( saB.r - 0.5 ) * 0.05 ) );
+        saW = vec3( ( 0.74 + 0.5 * ch0 ) * ( 0.7 + 0.6 * saB.r ) ) * mix( 0.4, 1.0, cj ); }
+      if ( saK > 2.5 && saK < 3.5 || saK > 4.5 ) { float ch = max( smoothstep( 0.56, 0.7, saB.g + ( saL - 0.5 ) * 0.5 ), ( 1.0 - cj ) * 0.8 );   // (the whitewash worn off in places, the stones showing through it)
+        if ( saK > 4.5 ) { ch = max( ch, smoothstep( 0.9, 1.04, abs( fract( saQ.x / 4.0 ) * 4.0 - 2.0 ) + ( saB.g - 0.5 ) * 0.4 ) );   // (2 m blocks painted by hand, down over the edge of the top stones)
+          if ( saV.y < 0.7 ) ch = max( ch, 1.0 - smoothstep( 0.6, 0.68, mod( saQ.y, 1.1 ) + ( saB.r - 0.5 ) * 0.25 ) ); }
         diffuseColor.rgb = mix( diffuseColor.rgb * ( 0.7 + 0.3 * min( saW.g, 1.25 ) ) * ( 0.86 + 0.28 * saB.b ), vec3( 0.56, 0.545, 0.51 ) * saW, ch ); }
       else diffuseColor.rgb *= saW * ( 0.78 + 0.44 * saL ); } }`); };
     m.customProgramCacheKey = () => 'ouCutsaScen'; return saHaze(m);
@@ -329,7 +337,8 @@ mat3 lfM = mat3( instanceMatrix ); vLfN = lfM * ( vLfN / vec3( dot( lfM[ 0 ], lf
   }
   // a block of basalt: its foot half a metre in the ground (dark where it goes in, so World's contact strips are not needed round it), an outline of
   // 5-7 uneven corners, steep sides, a low top; the light between its faces and a round stone's
-  function saBoulder(g, x, z, r, h, R) {
+  function saBoulder(g, x, z, r, h, R, gY) {   // (gY(x, z): the surface it lies on, the terrain if none)
+    const caGround = gY || API.caGround;
     const n = r > 0.6 ? 7 : r > 0.3 ? 6 : 5, a0 = R() * TAU, y0 = caGround(x, z), t = 0.8 + R() * 0.34, ex = 0.78 + R() * 0.44, ca = Math.cos(a0), sa = Math.sin(a0), ft = [], sh = [], tx = (R() - 0.5) * 0.35 * r, tz = (R() - 0.5) * 0.35 * r, inn = [x, y0, z];
     for (let k = 0; k < n; k++) { const a = (k + (R() - 0.5) * 0.75) / n * TAU, q = 0.8 + R() * 0.36, u = Math.cos(a) * q * ex, v = Math.sin(a) * q / ex, X = (u * ca - v * sa) * r, Z = (u * sa + v * ca) * r, w = 0.66 + R() * 0.26;
       const gy = caGround(x + X, z + Z), dy = clamp(gy - y0, -r, r) * 0.7;   // (it lies with the slope)
@@ -735,12 +744,14 @@ vec3 saFarLook( vec3 c ) {
     const lMat = saHaze(new THREE.MeshLambertMaterial({ vertexColors: true })), gMat = saVerge(new THREE.MeshLambertMaterial({ map: cob, vertexColors: true }), aMat.color);
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const sw = 0.45;
+    const along = (i, side, L, k) => { const t = i * T.ds / L + (side > 0 ? 41 : 0), a = Math.floor(t), f = t - a; return lerp(rpHash(a, k), rpHash(a + 1, k), f * f * (3 - 2 * f)); };   // (0..1, a slow change along the road, L metres to the step)
     const vProf = (i, side, plain) => {   // (plain: as if no wall to a leg below stood there, for the piece where such a wall ends)
       const bar = side > 0 ? T.br[i] : T.bl[i], e = w;
       const y = T.hy[i], gAt = (o) => { const q = side * o; return caGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; }, lift = (o, h) => [o, Math.max(h, gAt(o) + 0.05)];
       if (!plain && bk[side > 0 ? 1 : 0][i]) return [[e + sw, -0.02], [bar - 0.15, -0.04], [bar - 0.1, -0.03], [bar + 0.42, -0.08], [bar + 0.42, -0.08]];   // (a bank down to the leg below: the grass up to the wall's coping, 0.5 m of stones)
       if (gAt(bar + 0.45) < -2.6) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, gAt(bar + 0.42) - 0.08], [bar + 1.15, gAt(bar + 1.15) + 0.03], [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (a retaining wall: its top flush with the verge)
-      return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };
+      const A = along(i, side, 7, 91), B = along(i, side, 19, 92), C = along(i, side, 4.3, 93), o2 = bar + 0.25 + 0.4 * A;   // (a ditch dug by hand: its line, width and depth change, in places the earth has filled it)
+      return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.95 + 0.5 * C), -0.1), [o2, Math.min(-0.2 - 0.24 * B, gAt(o2) - 0.25)], lift(bar + 1.0 + 0.35 * C, -0.3 + 0.16 * (1 - B)), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
     let nWall = 0;
     {
@@ -756,7 +767,9 @@ vec3 saFarLook( vec3 c ) {
           const wl = prof[2][1] < -2.6; if (wl && (k === 1 || k === 2)) { const q = 0.92 + 0.12 * rpHash(i >> 2, 51 + si); return k === 1 ? straw(x, z, k) : [wallC[0] * 0.85 * q, wallC[1] * 0.85 * q, wallC[2] * 0.85 * q]; }
           if (k === 4) return saGCol(x, z);
           if (k < 2) return straw(x, z, k);
-          const sl = k === 2 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return saCol(x, z, T.hy[i] + y, 1 / l, Math.max(0, o - bar)).slice(); }); };
+          const sl = k === 2 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl), c = saCol(x, z, T.hy[i] + y, 1 / l, Math.max(0, o - bar)).slice();
+          if (k === 2) { const t = clamp((y + 1.2) / 0.5, 0, 1), q = clamp(1.05 + y * 0.9, 0.5, 0.95) * (0.8 + 0.4 * P.n6(x, z)); [0.4, 0.355, 0.28].forEach((e, m) => { c[m] = lerp(c[m], e * q, t); }); }   // (washed-in earth on the ditch's bottom)
+          return c; }); };
       const vc = [-1, 1].map((side, si) => vp[si].map((prof, i) => vCol(i, side, prof, !!bk[si][i])));
       /* where such a wall ends: its face goes on up to 5 sections further, into the slope beside it, till the ground there reaches the verge (the terrain's
          5 m grid climbs from the shelf to the slope over about that length, a wall cut off at the last section stood open at its end) */
@@ -770,6 +783,11 @@ vec3 saFarLook( vec3 c ) {
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
       const fuv = (q, p) => [2000 + q * T.ds / 10, p[1] / 10], cuv = (q, o) => [2000 + q * T.ds / 10, o / 10];   // (upright faces: along the road and up the height; seen from above, as the ground, 10 m of a wall got 0.4 of the picture and its grit stood as upright planks; + 2000: masonry, saVerge. cuv: a coping seen from above)
       const vn = (i) => { const a = Math.max(0, i - 1), b = Math.min(N - 1, i + 1), g = (T.hy[b] - T.hy[a]) / ((b - a) * T.ds), l = Math.hypot(g, 1); return [-T.tx[i] * g / l, 1 / l, -T.tz[i] * g / l]; };   // (the verge's normal: the road's grade)
+      const vnk = (i, side, q, k) => {   // the normal at point k of a section: the grade along the road, the section's own slope across it, at its outer end the terrain's
+        const o = side * q[k][0], x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; let X, Y = 1, Z;
+        if (k === 4) { X = (caGround(x - 1, z) - caGround(x + 1, z)) / 2; Z = (caGround(x, z - 1) - caGround(x, z + 1)) / 2; }
+        else { const g = vn(i), a = q[Math.max(0, k - 1)], b = q[k + 1], m = k ? side * (b[1] - a[1]) / Math.max(0.3, b[0] - a[0]) : 0; X = g[0] - m * T.nx[i]; Y = g[1]; Z = g[2] - m * T.nz[i]; }
+        const l = Math.hypot(X, Y, Z); return [X / l, Y / l, Z / l]; };
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
         const gr = new GB(true), gv = new GB(true), gw = new GB(true);
         for (let i = c0; i < Math.min(c0 + 60, N - 1); i++) {
@@ -783,6 +801,7 @@ vec3 saFarLook( vec3 c ) {
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
               if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6) && !(bi && bj)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[2][1], qj[2][1]) * 0.5), [fuv(i, a), fuv(i, b), fuv(j, c), fuv(j, d)], [copeC, ci[k + 1], cj[k + 1], copeC]);   // (the wall's face: out, over the drop)
               else if (k === 0) gv.quadON(a, b, c, d, vn(i), vn(i), vn(j), vn(j), Pt(i, side * (qi[0][0] + qi[1][0]) / 2, -5), ci[0], ci[1], cj[1], cj[0], [euv(i, side, qi[0][0]), euv(i, side, Math.max(6.2, qi[1][0])), euv(j, side, Math.max(6.2, qj[1][0])), euv(j, side, qj[0][0])]);   // (smooth: inside a tight bend the outer points meet in one place at different heights, flat triangles there are dark rays)
+              else if (!bi && !bj && qi[2][1] > -2.6 && qj[2][1] > -2.6) gv.quadON(a, b, c, d, vnk(i, side, qi, k), vnk(i, side, qi, k + 1), vnk(j, side, qj, k + 1), vnk(j, side, qj, k), Pt(i, side * (qi[k][0] + qi[k + 1][0]) / 2, -5), ci[k], ci[k + 1], cj[k + 1], cj[k], [wuv(a), wuv(b), wuv(c), wuv(d)]);   // (a rounded ditch and bank: of flat faces it was two straight dark lines)
               else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], bi && bj && k === 2 ? [cuv(i, qi[2][0]), cuv(i, qi[3][0]), cuv(j, qj[3][0]), cuv(j, qj[2][0])] : [wuv(a), wuv(b), wuv(c), wuv(d)]); }
             const xi = wx[si][i], xj = wx[si][j];   // the wall down to the leg below: its battered face from the coping to the shelf, the shelf out to the lower barrier
             if (xi && xj) { const top = (q, b2) => Pt(q, side * b2.p[0][0], b2.p[0][1]), foot = (q, b2) => Pt(q, side * b2.p[1][0], b2.p[1][1]), A = top(i, xi), B = top(j, xj), C = foot(j, xj), D = foot(i, xi);
@@ -940,15 +959,16 @@ vec3 saFarLook( vec3 c ) {
         for (let i = 1, last = -1; i < N; i++) { if (nd[i]) { if (last >= 0 && i - last > 1 && i - last < 12) for (let k = last; k < i; k++) nd[k] = 1; last = i; } }
         for (let i = 0; i < N;) { if (!nd[i]) { i++; continue; } let j = i; while (j < N && nd[j]) j++; if (j - i < 6) for (let k = i; k < j; k++) nd[k] = 0; i = j; }
         nRail += nd.reduce((a, b) => a + b, 0);
+        const topY = (k) => { let n = 0; while (n < 3 && nd[k - n - 1] && nd[k + n + 1]) n++; const r = rpHash(k, 87 + si); return n === 0 ? -0.12 : n === 1 ? 0.24 + 0.16 * r : n === 2 ? 0.46 + 0.1 * r : 0.6 + 0.07 * (along(k, side, 3.1, 88) - 0.5); };   // (broken down towards its ends, into the ground; its line never quite straight)
         const Q = (i, y, e) => { const o = side * (bar[i] + 0.15 + (e || 0)); return [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o]; };
         for (let i = 0; i < N - 1; i++) {
           if (nd[i] && nd[i + 1]) {   // the parapet: its face to the road in stones of a shade each, its top (whitewashed in 2 m blocks round the hairpins), the back
             const g = (noSh[si][i] ? scenN : scen).get(T.px[i], T.pz[i]), blk = Math.floor(i * T.ds / 2), q = 0.95 + 0.08 * rpHash(blk, 83 + si), u0 = (i * T.ds) % 64, u1 = u0 + T.ds, v0 = 1.1 * Math.floor(rpHash(Math.floor(i * T.ds / 48), 84 + si) * 3), fc = [stone[0] * q, stone[1] * q, stone[2] * q];
-            const tc = hp[i] && blk % 2 ? white : [stone[0] * q * 1.2, stone[1] * q * 1.2, stone[2] * q * 1.2];
-            const h0 = i > 0 && nd[i - 1] ? 0.6 : -0.12, h1 = i + 2 < N && nd[i + 2] ? 0.6 : -0.12;   // (its ends slope down into the ground)
+            const tc = hp[i] ? white : [stone[0] * q * 1.2, stone[1] * q * 1.2, stone[2] * q * 1.2], K = hp[i] ? 328 : 136, h0 = topY(i), h1 = topY(i + 1);   // (whitewashed in blocks: saScen's kind 5)
             const a = Q(i, -0.2), b = Q(i + 1, -0.2), c = Q(i + 1, h1), d = Q(i, h0);
             const a2 = Q(i, -0.6, 0.5), b2 = Q(i + 1, -0.6, 0.5), c2 = Q(i + 1, h1, 0.5), d2 = Q(i, h0, 0.5), inn = [0, 1, 2].map(q => (Q(i, -0.3, 0.25)[q] + Q(i + 1, -0.3, 0.25)[q]) / 2);
-            g.quadO(a, b, c, d, fc, inn, saMw(u0, u1, v0, v0 + h1 + 0.2)); g.quadO(a2, b2, c2, d2, back, inn, saMw(u0 + 3, u1 + 3, v0, v0 + h1 + 0.6)); g.quadO(d, c, c2, d2, tc, inn, saMw(u0, u1, v0 + 0.8, v0 + 1.3, tc === white));
+            const wv = (K, u, y, hi, hj) => [[u, K + y], [u + T.ds, K + y], [u + T.ds, K + y + hj], [u, K + y + hi]];
+            g.quadO(a, b, c, d, hp[i] ? white : fc, inn, wv(K, u0, v0, h0 + 0.2, h1 + 0.2)); g.quadO(a2, b2, c2, d2, back, inn, wv(136, u0 + 3, v0, h0 + 0.6, h1 + 0.6)); g.quadO(d, c, c2, d2, tc, inn, wv(K, u0, v0 + 0.8, 0.5, 0.5));
           } else if (!nd[i] && i % 25 === 0 && i > 2 && i < iE - 2 && !bk[si][i]) mkPosts.push([i, side]);
         }
       }
@@ -1012,6 +1032,11 @@ vec3 saFarLook( vec3 c ) {
         if (!v || v.o < w + 0.7 || excluded(x, z)) continue;
         const c = 0.33 + r2 * 0.1; rock(scen.get(x, z), x, v.y + sz * 0.15, z, sz * 1.4, sz, sz, r2 * TAU, [c, c * 0.97, c * 0.92], RV, 0.35);
       }
+      const vY = (x, z) => { const v = vergeAt(x, z); return v ? v.y : caGround(x, z); };
+      for (let i = 2; i < N - 2; i++) for (const side of [-1, 1]) if (out.barKind(i, side) === 1) for (const d of [-1, 1]) if (out.barKind(i + d, side) !== 1) {   // the stones fallen off a parapet's end, along its last metres and beyond it, on the slope's side
+        const bar = side > 0 ? T.br[i] : T.bl[i], cnt = Math.round((5 + 4 * RV()) * lo);
+        for (let q = 0; q < cnt; q++) { const s = d * (2.6 - 4.4 * RV() * RV()), o = side * (bar + 0.1 + 1.5 * RV()), r = 0.11 + 0.15 * RV() * RV(), x = T.px[i] + T.nx[i] * o + T.tx[i] * s, z = T.pz[i] + T.nz[i] * o + T.tz[i] * s;
+          if (!excluded(x, z)) saBoulder(scen.get(x, z), x, z, r, r * (0.8 + 0.5 * RV()), RV, vY); } }
     };
 
     /* ---- the plants (instanced per 96 m chunk): on the grassy slopes tufts of grass near the road, shrubs and agaves; in the shrubland the shrubs,
