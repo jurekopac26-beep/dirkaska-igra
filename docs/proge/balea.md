@@ -76,7 +76,7 @@ Naročilo uporabnika 25. 12.: veliko boljša grafika in realizem. Veja `proge/ba
 - **Potok** (`brookMat`): kamnita struga, temna bistra voda, pena na brzicah, bloki v strugi. Potek, širina in mesta, kjer ga teren prereže, so enaki (odločitev 23. 12.).
 - **Mostovi**: betonski krov s ploščami po 5 m in fugami, oporniki v plasteh, tanjši stebri. **Zidci stavb** iz lomljenega skrilavca.
 - **Poti in kolovozi**: neraven rob, zaobljeni vogali, kolovoza iz OSM (1.697 in 3.665 m) z dvema kolesnicama. **Vrvi žičnice** so pol tanjše.
-- **Znane razlike, ki ostanejo**: cesta je v igri široka 11 m (prava ~7 m, OSM širine ne navaja); daljnovod na stebrih žičnice (OSM, pot 460422143) ni narisan; tabla na startu kaže 40 km/h, OSM ima `maxspeed=50`; OSM ima `smoothness=intermediate` na 33 od 36 odsekov, asfalt v igri (skupni) je gladek.
+- **Znane razlike, ki ostanejo**: cesta je v igri široka 11 m (prava ~7 m, OSM širine ne navaja); daljnovod (OSM, pot 460422143; trije stebri do 60 m od ceste: 834, 2.144 in 4.585 m) ni narisan, ker vir ne pove, kakšni so stebri; tabla na startu kaže 40 km/h, OSM ima `maxspeed=50`; OSM ima `smoothness=intermediate` na 33 od 36 odsekov, asfalt v igri (skupni) je gladek.
 - **Obremenitev** (telefon, `tests/browser/perf.test.mjs`): povprečno 153 klicev in 535 tisoč oglišč, največ 176 in 656 tisoč (prej 171/580 tisoč, 206/722 tisoč).
 - **Domneve** (viri jih ne pokrijejo, fotografije z licenco niso bile dosegljive): oblika izdankov in blokov, rob grušča, videz krovov, opornikov in zidcev, barva struge, kolesnice, sneg na poteh.
 
