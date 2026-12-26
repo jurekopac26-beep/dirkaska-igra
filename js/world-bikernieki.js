@@ -19,6 +19,7 @@
   const BK_BAN = [['BIĶERNIEKI', '#9e3039', '#fff', '#fff'], ['RĪGA', '#1d3f6e', '#fff', '#9e3039'], ['STARTS · FINIŠS', '#16181c', '#fff', '#9e3039'], ['LATVIJA', '#9e3039', '#fff', '#fff'],
     ['MEŽCIEMS', '#245a3a', '#fff', '#fff'], ['PURVCIEMS', '#1d3f6e', '#fff', '#fff'], ['LINEZERS', '#245a3a', '#fff', '#9e3039'], ['VIDZEME', '#3a3f46', '#fff', '#9e3039']];
   const BK_AT = { num: 0, brake: 0, ban: 3, rbr: 3, spielberg: 4 };   // atlas cells: the braking boards (no turn numbers), the banners
+  const BK_MOW = 0.4;   // the mower's stripes, of the shared builder's own strength: mild, just visible from behind the car (docs/proge/bikernieki.md, »Košnja«)
   const BK_SHIRTS = [[0.62, 0.19, 0.22], [0.95, 0.95, 0.93], [0.12, 0.18, 0.36], [0.4, 0.42, 0.46], [0.14, 0.14, 0.16], [0.2, 0.48, 0.3], [0.3, 0.55, 0.85], [0.92, 0.92, 0.9],
     [0.56, 0.44, 0.32], [0.86, 0.32, 0.12], [0.98, 0.8, 0.12], [0.7, 0.12, 0.16]];   // the fans' shirts in summer: carmine and white, navy, grey and black, a few green, blue and bright ones
   const LV = [[0.62, 0.19, 0.22], [0.62, 0.19, 0.22], [0.95, 0.95, 0.94], [0.62, 0.19, 0.22], [0.62, 0.19, 0.22]];   // the Latvian flag: carmine, a white band, carmine (2 : 1 : 2)
@@ -219,7 +220,7 @@
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     bikernieki: { ban: BK_BAN, at: BK_AT, nums: 0, shirts: BK_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.08, 1.04, 0.9], gravel: true, sandVerge: true, sandProd: true, noVid: true,
-      pitBox: [-55, 75, -1], mow: 0.6,   // (the pit building on the left of the straight; fainter mowing stripes; no farms in the city's forest park)
+      pitBox: [-55, 75, -1], mow: BK_MOW,   // (the pit building on the left of the straight; fainter mowing stripes; no farms in the city's forest park)
       woods: BK_WOODS, extra: bkExtra, lotFar: bkLotFar, pad: bkPad, lane: true, fl: { lv: LV }, ck: 1.5,   // (ck: chunks half as big again: fewer draws where much of the circuit is in view; twice as big drew ~15 % more vertices on the phone for the same draws)
       flags: { stand: [{ lv: 0.75, tm: 0.25 }, { lv: 0.6, tm: 0.25, rb: 0.15 }], ga: { lv: 0.65, tm: 0.25, rb: 0.1 }, camp: { lv: 0.8, tm: 0.2 }, pole: 'lv', podium: 'lv' },
       roof: [[0.93, 0.94, 0.95], [0.43, 0.41, 0.36], [0.85, 0.86, 0.88]], roofH: [0, 11.3, -2.2],   // (the covered stands' roofs: white, grey-brown below, over all the seats, falling towards the track: OSM)
@@ -258,7 +259,10 @@
       M.customProgramCacheKey = function () { return key.call(this) + '-bk'; }; M.needsUpdate = true;
     });
   }
-  World.ext.bikernieki = (scene, tex, opts) => World.ext.rbring(scene, tex, opts);   // (the shared builder: js/world-rbring.js)
+  World.ext.bikernieki = (scene, tex, opts) => {   // (the shared builder: js/world-rbring.js)
+    API.rbLook.bikernieki.mow = BK_MOW;   // (set again as it is built: js/world-chase-bt60.js, loaded later, has them at 1)
+    return World.ext.rbring(scene, tex, opts);
+  };
   // (the stands' meshes come only at the end of the build, World.peopleSteps: the build calls it itself, in slices, and World.people runs it too)
   if (World.peopleSteps) {
     const base = World.peopleSteps;
