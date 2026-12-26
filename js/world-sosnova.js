@@ -70,40 +70,60 @@
   // the streams' water: js/world.js's brookMat, but a slow, dark meadow brook seen from above: its own brown-green shows, the sky only in small
   // moving glints (part of what it mirrors is the rank grass's green), hardly any foam (as js/world-kagerod.js's: a flat mirror of the sky read
   // as a grey strip lying on the grass)
-  function soWaterMat(U) {
+  function soWaterMat(U) {   // dark green-brown and slow (the user, 23. 12.: it does not mirror the whole sky). By the edges its bed shows through (mud, pebbles), weed floats beside the banks, the sky is a soft broken sheen
     const m = brookMat(U), ob = m.onBeforeCompile;
-    m.onBeforeCompile = (sh, r) => { ob(sh, r); const f = (a, b) => { sh.fragmentShader = sh.fragmentShader.replace(a, b); };
-      f('sky * fr * 0.6', 'mix(sky, vec3(0.14, 0.18, 0.1), 0.55) * fr * 0.25'); f('foam * 0.85', 'foam * 0.18');
-      f('vec3(0.9, 0.85, 0.75) * rip * 0.12', 'mix(sky, vec3(1.0), 0.25) * (smoothstep(0.6, 0.72, n2) * smoothstep(0.35, 0.65, n1) * 0.055 + 0.004 * n1)'); };
-    m.customProgramCacheKey = () => 'brook2so';
+    m.onBeforeCompile = (sh, r) => { ob(sh, r);   // (the view's direction from the vertex shader: r128 keeps cameraPosition at 0 in a Lambert material)
+      sh.vertexShader = 'varying vec3 vSoV;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vSoV = -mvPosition.xyz;');
+      sh.fragmentShader = 'varying vec3 vSoV;\n' + sh.fragmentShader.replace(/\{ float st = floor\(vBr\.x[\s\S]*?rip \* 0\.12; \}/, `{
+        float u = fract(vBr.x * 0.5) * 2.0, e = min(u, 1.0 - u) * 2.0, sg = floor(vBr.x * 0.5) / 10.0; vec2 q = vBw.xz; vec3 V = normalize((vec4(vSoV, 0.0) * viewMatrix).xyz);
+        float n0 = bn(q * 0.7), n1 = bn(q * 2.1 + 5.0), n2 = bn(q * 5.3 + 11.0), pe = bn(q * 11.0 + 3.0), gl = smoothstep(0.1, 0.8, e + (n0 - 0.5) * 0.6 + (n1 - 0.5) * 0.3);
+        vec3 dno = mix(vec3(0.24, 0.19, 0.11), vec3(0.38, 0.32, 0.21), n1) * (0.7 + 0.55 * n2); dno = mix(dno, vec3(0.5, 0.46, 0.37), smoothstep(0.66, 0.8, pe) * 0.75); dno = mix(dno, vec3(0.085, 0.09, 0.045), gl);
+        float ze = smoothstep(0.52, 0.6, bn(q * 1.25 + 20.0) * 0.62 + n2 * 0.38 - e * 0.13); dno = mix(dno, vec3(0.19, 0.3, 0.08) * (0.55 + 0.9 * pe), ze * 0.9);
+        vec2 p = q * 2.4 + vec2(bn(q * 0.6 + uT * 0.11), bn(q * 0.6 - uT * 0.09 + 9.0)) * 2.2; float h = bn(p + uT * 0.3), hx = bn(p + vec2(0.4, 0.0) + uT * 0.3), hz = bn(p + vec2(0.0, 0.4) + uT * 0.3), k = 0.3 + 0.8 * sg;
+        vec3 N = normalize(vec3((h - hx) * k, 1.0, (h - hz) * k)), Rz = reflect(-V, N); float fr = 0.035 + 0.965 * pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 5.0);
+        vec3 ne = mix(uWHor, uWTop, clamp(Rz.y * 1.15, 0.0, 1.0)), tb = vec3(0.17, 0.24, 0.09) * dot(uWHor, vec3(0.34)); float od = smoothstep(0.15, 0.7, e + (h - 0.5) * 0.9);
+        diffuseColor.rgb = dno * (1.0 - fr); totalEmissiveRadiance += mix(tb, ne, od) * (fr * 1.6 + 0.05 * smoothstep(0.55, 0.8, h)) * (1.0 - 0.8 * ze); }`); };
+    m.customProgramCacheKey = () => 'brook3so';
+    return m;
+  }
+  // The banks across (offset past the middle, over the ground, cover, 0 the water .. 1 the meadow): under the water's edge, a low bare slope,
+  // a lip, rank grass, out into the meadow. soBreg(e, hw): how high the bank stands over the ground e metres from the middle.
+  const SO_BREG = [[0.3, 0.02, 1, 0], [0.84, 0.05, 1, 0.14], [1, 0.2, 1, 0.32], [1.22, 0.29, 1, 0.5], [1.75, 0.22, 1, 0.66], [2.7, 0.11, 0.9, 0.84], [4.3, 0.04, 0, 1]];
+  const soBreg = (e, hw) => { const o = e < 1.22 * hw ? e / hw : e - 1.22 * hw + 1.22; for (let k = 1; k < SO_BREG.length; k++) if (o < SO_BREG[k][0]) { const a = SO_BREG[k - 1], b = SO_BREG[k]; return lerp(a[1], b[1], clamp((o - a[0]) / (b[0] - a[0]), 0, 1)); } return 0; };
+  function soBregMat() {
+    const m = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+    m.onBeforeCompile = (sh) => soWorld(sh, `{
+      vec4 nA = texture2D(uSoN, vSoW * 0.0079), nB = texture2D(uSoN, vSoW * 0.034 + nA.gb * 0.3), nC = texture2D(uSoN, vSoW * 0.15 + nB.rg * 0.12), nD = texture2D(uSoN, vSoW * 0.61 + nC.gb * 0.1);
+      vec4 b1 = texture2D(uSoB, vSoW * 0.385), b2 = texture2D(uSoB, mat2(0.79, 0.61, -0.61, 0.79) * vSoW * 0.121 + nC.rg * 0.05), zz = texture2D(uSoZ, vSoW * 0.476);
+      float e = vColor.r, li = b1.r * 0.56 + b2.r * 0.44, tr = smoothstep(0.31, 0.43, e + (nC.r - 0.5) * 0.4 + (nD.g - 0.5) * 0.24 + (b1.g - 0.5) * 0.14), mo = smoothstep(0.42, 0.08, e + (nC.g - 0.5) * 0.24);
+      vec3 zem = zz.rgb * vec3(1.5, 1.36, 1.1) * mix(vec3(0.56, 0.46, 0.33), vec3(0.27, 0.22, 0.15), mo) * (0.78 + 0.44 * nD.b); zem = mix(zem, vec3(0.5, 0.47, 0.4), smoothstep(0.7, 0.8, nD.r) * 0.5);
+      vec3 tra = mix(vec3(0.27, 0.36, 0.12), vec3(0.41, 0.4, 0.18), clamp(b1.b * 0.55 + nB.r * 0.5 - 0.1, 0.0, 1.0)) * (0.16 + li * 1.68);
+      diffuseColor.rgb = mix(zem, tra, tr) * (1.0 - 0.42 * smoothstep(0.12, 0.27, e) * smoothstep(0.5, 0.33, e)) * vColor.g;
+      diffuseColor.a = smoothstep(0.18, 0.62, vColor.a + (b1.g - 0.5) * 0.5 + (nC.b - 0.5) * 0.5) * step(0.004, vColor.a); }`);
+    m.customProgramCacheKey = () => 'soBreg1';
     return m;
   }
 
   // a concrete headwall where a stream goes into a pipe or comes out of one (x, z: the mouth; hd: the stream's way, from the pipe out; y the
   // water's level): the wall across, its wing walls, the pipe's dark round mouth in it
-  function soHead(g, x, y, z, hd, conc) {
-    const c = Math.cos(hd), s = Math.sin(hd);
-    box(g, x, y - 0.6, z, 0.35, 1.7, 3.6, hd, conc, [0.66, 0.66, 0.63]);
-    for (const sd of [-1, 1]) box(g, x - s * sd * 1.95 + c * 0.8, y - 0.6, z + c * sd * 1.95 + s * 0.8, 1.6, 1.4, 0.3, hd, conc, [0.66, 0.66, 0.63]);
-    box(g, x + c * 0.19, y - 0.2, z + s * 0.19, 0.02, 0.85, 0.85, hd, [0.07, 0.07, 0.07]);   // (the pipe: dark)
+  function soHead(g, x, y, z, hd, conc) {   // its place, for js/world-sosnova-stavbe.js; its foundation, under the bed, stays in the scenery (the same chunks as before: a seeded race runs as before)
+    box(g, x, y - 0.6, z, 0.3, 0.4, 3.4, hd, conc, conc); (API.soCela = API.soCela || []).push({ x, y, z, hd });
   }
 
   // the streams (def.sk.brooks, each piece from upstream to downstream): the open ones in their beds, the water brown-green and clear, level
   // across (a little over the bed's lowest point, eased along the course; the bed's sides cut it into its banks), flowing downstream
   // (js/world.js's brookMat: out.dyn.brook), their banks mud and rank grass in rows of their own, running out into the meadow with an uneven edge; under the circuit in a culvert (where the course is under the
   // road: within 3 m past its barriers) and where a piece meets a piped one, a concrete headwall; within 260 m of the road
-  function soBrooks({ root, tex, scen, exclPush, excluded, CR, out }, st) {
+  function soBrooks({ root, scen, exclPush, excluded, CR, out }, st) {
     const B = (API.T.def.sk || {}).brooks || []; if (!B.length) return;
     const wg = new Chunks(512, true), HW = 0.95, BW = 2.4, tea = [0.2, 0.2, 0.105], deep = [0.085, 0.115, 0.065], conc = [0.6, 0.6, 0.57];
     const under = (x, z) => { const q = nrNear(x, z); return q.i >= 0 && q.dd < 3; }, far = (x, z) => nrDist(x, z) > 260;
     const pipeEnds = []; for (const [piped, rv] of B) if (piped) pipeEnds.push([rv[0], rv[1]], [rv[rv.length - 2], rv[rv.length - 1]]);
     const atPipe = (x, z) => pipeEnds.some(([px, pz]) => (px - x) ** 2 + (pz - z) ** 2 < 1);
-    // a bank's row across (sd: its side): from under the water's edge up its mud to the rank grass and out into the meadow (offset past the
-    // middle, over the ground, how much of it covers the ground, colour)
-    const wet = [[0.33, 0.37, 0.33], [0.42, 0.5, 0.36], [0.46, 0.7, 0.34], [0.56, 0.9, 0.38]], BR = [[0.3, 0.04, 0.8, 0], [0.85, 0.05, 0.8, 0], [1.15, 0.07, 0.85, 1], [1.8, 0.07, 0.45, 2], [3.1, 0.06, 0, 3]], tiles = new Map();
-    const bank = (rb, pts, nrm, k, sd) => { const P = [], C = [], U = [];
-      for (const [o, up, al, c] of BR) { const e = o * (o < 2.5 ? pts.hw[k] : 1) + (o > 0.8 ? 0.12 * Math.sin(k * 0.9 + sd * 2) + 0.08 * Math.sin(k * 2.3 + sd) : 0) + (o > 1.5 ? 0.3 * Math.sin(k * 0.47 + sd * 3) : 0), x = pts[k][0] + nrm[k][0] * sd * e, z = pts[k][1] + nrm[k][1] * sd * e, f = 1 + 0.1 * Math.sin(k * 1.7 + o * 3);
-        P.push([x, nrGround(x, z) + up, z]); C.push([wet[c][0] * f, wet[c][1] * f, wet[c][2] * f, al]); U.push([x / 3, z / 3]); }
+    const tiles = new Map();   // a bank's row across (sd: its side), SO_BREG
+    const bank = (rb, pts, nrm, k, sd) => { const P = [], C = [], U = [], hw = pts.hw[k];
+      for (const [o, up, al, t] of SO_BREG) { const e = (o < 1.3 ? o * hw : o - 1.22 + 1.22 * hw) + (o > 0.7 ? 0.06 * Math.sin(k * 1.9 + sd * 2) + 0.05 * Math.sin(k * 3.1 + sd) : 0) + (o > 1.5 ? 0.25 * Math.sin(k * 0.47 + sd * 3) : 0), x = pts[k][0] + nrm[k][0] * sd * e, z = pts[k][1] + nrm[k][1] * sd * e;
+        P.push([x, nrGround(x, z) + up * (o > 0.9 && o < 2.5 ? 0.72 + 0.56 * soHash(k * 3.7, sd * 5.3, 3) : 1), z]); C.push([t, 0.9 + 0.2 * soHash(k * 1.7, sd * 9.1, 4), 0, al]); U.push([x / 3, z / 3]); }
       return sd > 0 ? rb.row(P, C, U) : rb.row(P.reverse(), C.reverse(), U.reverse()); };
     let any = false;
     for (const [piped, rv] of B) {
@@ -119,6 +139,7 @@
       const bed = pts.map(([x, z], k) => { let m = 1e9; for (const o of [-1, -0.5, 0, 0.5, 1]) m = Math.min(m, nrGround(x + nrm[k][0] * o, z + nrm[k][1] * o)); return m; });
       const lvS = bed.map((v, k) => { let s = 0, c = 0; for (let q = Math.max(0, k - 5); q <= Math.min(n - 1, k + 5); q++) { s += bed[q]; c++; } return s / c; });   // (the bed eased along the course)
       const lv = bed.map((v, k) => Math.max(lvS[k], v + 0.06) + 0.14);   // (the water's level: over the bed everywhere)
+      API.soTok.push({ pts, nrm, lv, ok: pts.map(([x, z]) => !far(x, z) && !under(x, z)) });   // (its course as drawn: plants, soRob; stones, js/world-sosnova-stavbe.js)
       // its ends at a pipe: the headwall, the stream's way out of it
       for (const [k, k2] of [[0, 1], [n - 1, n - 2]]) { const [x, z] = pts[k]; if (!atPipe(x, z) || far(x, z) || under(x, z)) continue;
         soHead(scen.get(x, z), x, Math.min(nrGround(x, z), lv[k]), z, Math.atan2(pts[k2][1] - z, pts[k2][0] - x), conc); exclPush(x, z, 3.5); CR.avoid(x, z, 3); st.pipes++; }
@@ -136,14 +157,14 @@
         const sp = clamp((lvS[k] - lvS[k + 1]) / l / 0.05, 0, 1) * 0.6, S2 = 2 * Math.round(sp * 10), d1 = d0 + l;   // (steeper: livelier water)
         g.quadUp(w0, m0, m1, w3, [tea, deep, deep, tea], [[S2, d0], [S2 + 0.5, d0], [S2 + 0.5, d1], [S2, d1]]); g.quadUp(m0, w1, w2, m1, [deep, tea, tea, deep], [[S2 + 0.5, d0], [S2 + 1, d0], [S2 + 1, d1], [S2 + 0.5, d1]]);
         const key = Math.floor(ax / 512) + ',' + Math.floor(az / 512); let rb = tiles.get(key); if (!rb) tiles.set(key, rb = new RB(true, true));
-        for (const sd of [-1, 1]) rb.link(bank(rb, pts, nrm, k, sd), bank(rb, pts, nrm, k + 1, sd), 0, BR.length - 1);
+        for (const sd of [-1, 1]) rb.link(bank(rb, pts, nrm, k, sd), bank(rb, pts, nrm, k + 1, sd), 0, SO_BREG.length - 1);
         if (k % 2 === 0) exclPush(ax, az, BW + 0.6);   // (no tree in the water)
         CR.block((ax + bx) / 2, (az + bz) / 2, l + 0.4, BW * 2 + 0.4, Math.atan2(bz - az, bx - ax));   // (nobody standing in it)
         st.brook += l; any = true;
       }
     }
     if (any) { out.dyn.brook = { uT: { value: 0 } }; wg.addTo(root, soWaterMat(out.dyn.brook), false, true);   // (World.update makes it flow)
-      ownRnd(() => { const bm = new THREE.MeshLambertMaterial({ map: tex.makadam, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+      ownRnd(() => { const bm = soBregMat();
       for (const rb of tiles.values()) { const m = new THREE.Mesh(rb.geometry(), bm); m.geometry.attributes.color.noSeason = true; m.receiveShadow = true; m.renderOrder = 1; m.name = 'brook-bank'; root.add(m); } }); }   // (World's own numbers for their names: a seeded race runs as before)
     st.brook = Math.round(st.brook);
     // (no trees on its banks across the infield: the canopy height model has none; reed and sedge, soRob)
@@ -543,17 +564,17 @@
         const d = Math.min(bar[i] - 0.2, e - 0.25 + h1 * h1 * 1.6), al = (h2 - 0.4) * 0.8, x = x0 + T.nx[i] * side * d + T.tx[i] * al, z = z0 + T.nz[i] * side * d + T.tz[i] * al; sop(x, z, 0.5 + 0.34 * g, T.hy[i] + o.vergeAt(i, side, d));
       }
     }
-    for (const [piped, rv] of (T.def.sk || {}).brooks || []) {
-      if (piped) continue;
-      for (let k = 0; k + 3 < rv.length; k += 2) {
-        const ax = rv[k], az = rv[k + 1], dx = rv[k + 2] - ax, dz = rv[k + 3] - az, l = Math.hypot(dx, dz); if (l < 0.3) continue; const ux = dx / l, uz = dz / l;
-        for (let t = 0.2; t < l; t += 0.4) for (const sd of [-1, 1]) {
-          const mx = ax + ux * t, mz = az + uz * t, h1 = H(mx, mz, 40 + sd), h2 = H(mx, mz, 43 + sd), h3 = H(mx, mz, 46 + sd), of = sd * (0.7 + h1 * h1 * 2.3), x = mx + ux * (h2 - 0.5) * 0.7 - uz * of, z = mz + uz * (h2 - 0.5) * 0.7 + ux * of, nn = nrNear(x, z);
-          if (nrDist(x, z) > 80 || (nn.i >= 0 && nn.dd < 1) || !free(x, z, 0.4)) continue; const c = soGruce(x, z, 5, 51), n = 0.9 + 0.2 * h3, a = h3 * 19, gc = [0.52 * n, 0.66 * n, 0.3 * n];   // (not `excluded` here: the stream excludes itself)
-          if (c > 0.44 && h1 < 0.75) tr.add(x, z, a, 0.8 + h2 * 0.5, 1.1 + h3 * 0.75, 4, [0.76 * n, 0.8 * n, 0.72 * n]);
-          else if (h1 < 0.6) tr.add(x, z, a, 1 + h2 * 0.6, 0.55 + h3 * 0.45, 5, gc);
-          else if (h3 < 0.62) { const w = h2 < 0.16; tr.add(x, z, a, 0.8 + h2 * 0.5, 0.42 + h3 * 0.5, w ? 6 : h2 < 0.6 ? 1 : 2, w ? [n * 0.85, n * 0.85, n * 0.85] : [gc[0] * 1.1, gc[1], gc[2]]); }
-        }
+    const go = API.LOD ? API.LOD.dens : 1;   // the stream's banks: tussocks of sedge over the water's edge, reed in clumps on the lip, seeding and rank grass out into the meadow, mud showing between
+    for (const { pts, nrm, ok } of API.soTok || []) for (let k = 0; k < pts.length - 1; k++) {
+      if (!ok[k] || !ok[k + 1]) continue; const [ax, az] = pts[k], [bx, bz] = pts[k + 1], m = Math.max(2, Math.round(Math.hypot(bx - ax, bz - az) / 0.34 * go));
+      for (let q = 0; q < m; q++) for (const sd of [-1, 1]) for (let v = 0; v < 3; v++) {
+        const t = (q + H(ax + q, az + sd * 3 + v, 41)) / m, hw = lerp(pts.hw[k], pts.hw[k + 1], t), cx = lerp(ax, bx, t), cz = lerp(az, bz, t), w = 43 + v * 3 + sd, h1 = H(cx, cz, w), h2 = H(cx, cz, w + 17), h3 = H(cx, cz, w + 34);
+        const e = v === 0 ? 0.92 * hw + 0.28 * h1 : v === 1 ? 1.12 * hw + 1.2 * h1 : 1.7 * hw + 3 * h1, x = cx + lerp(nrm[k][0], nrm[k + 1][0], t) * sd * e, z = cz + lerp(nrm[k][1], nrm[k + 1][1], t) * sd * e, nn = nrNear(x, z);
+        if (nrDist(x, z) > 90 || (nn.i >= 0 && nn.dd < 1) || !free(x, z, 0.4)) continue;   // (not `excluded` here: the stream excludes itself)
+        const g = soGruce(x, z, 3, 71), c = soGruce(x, z, 5, 51), n = 0.78 + 0.4 * h3, a = h2 * 19, y = nrGround(x, z) + soBreg(e, hw) - 0.05;
+        if (v === 0) { if (g > 0.36) tr.add(x, z, a, 0.75 + h2 * 0.5, 0.45 + h3 * 0.4, 5, [0.47 * n, 0.6 * n, 0.24 * n], y); }
+        else if (v === 1) { if (c > 0.47) tr.add(x, z, a, 0.75 + h2 * 0.45, 1.05 + h1 * 0.8, 4, [0.7 * n, 0.78 * n, 0.6 * n], y); else if (h3 < 0.7) { const d = h2 < 0.08; tr.add(x, z, a, 0.7 + h2 * 0.5, 0.45 + h1 * 0.45, d ? 6 : h2 < 0.5 ? 2 : 1, d ? [0.8 * n, 0.8 * n, 0.8 * n] : h2 < 0.5 ? [0.68 * n, 0.68 * n, 0.38 * n] : [0.46 * n, 0.6 * n, 0.23 * n], y); } }
+        else if (h3 < 0.62 - 0.3 * h1) tr.add(x, z, a, 0.7 + h2 * 0.5, 0.32 + h2 * 0.3, h2 < 0.4 ? 2 : 1, h2 < 0.4 ? [0.7 * n, 0.7 * n, 0.4 * n] : [0.5 * n, 0.62 * n, 0.26 * n], y);
       }
     }
     const as = API.soAsfalt;   // the grass creeps in over the edge of the asphalt beside the circuit
@@ -885,7 +906,7 @@
   function soExtra(o) {
     soGozd = null; const { scen, exclPush, CR } = o, T = API.T, sk = T.def.sk || {}, R = rng(5723), st = { brook: 0, culverts: 0, pipes: 0, pylons: 0, spans: 0, buildings: 0 };
     if (soNoise && API.chaseBt) { const soft = soSoft(), h = (c, P, col) => { if (API.T === T) soft.patch(c, P, col); else API.chaseBt.mehka = null; }; h.so = true; soEdge(soft, o.vergeAt, soPaved); soPesek(soft, o.vergeAt); API.chaseBt.mehka = h; soSoil = { T, soft, out: o.out, tr: soHooks(o, T), o }; }   // (the soft soil: the layers after this one lay their patches into it)
-    soBrooks(o, st); soPower(o, st);
+    API.soTok = []; API.soCela = []; soBrooks(o, st); soPower(o, st);
     const b7 = sk.bld || [], WALL = [[0.9, 0.86, 0.76], [0.85, 0.74, 0.5], [0.8, 0.8, 0.78], [0.92, 0.91, 0.88]], ROOF = [[0.56, 0.25, 0.17], [0.3, 0.3, 0.32], [0.62, 0.32, 0.2]];
     for (let k = 0; k < b7.length; k += 7) {
       const [x, z, L, W, deg, h, kind] = b7.slice(k, k + 7), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot), g = scen.get(x, z);

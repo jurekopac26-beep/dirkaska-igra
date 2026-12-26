@@ -350,7 +350,34 @@
       }
     } };
     for (const [b, dx, dz] of SB) { g = G[b.at[1] > 60 ? 0 : b.at[1] < 0 ? 1 : 2]; if (b.p) ravna(b, tloris(b, dx, dz)[0]); else dvorana(b, dx, dz); }
+    // the stream: headwalls of concrete (a round pipe with its depth, a capping, slanting wings sinking into the bank), stones in front of them and along the banks
+    const V = [new Og(), new Og(), new Og()], kje = (x) => V[x > -60 ? 0 : x > -200 ? 1 : 2], mixc = (a, b, t) => a.map((v, k) => v + (b[k] - v) * Math.min(1, Math.max(0, t)));
+    const kamen = (x, y, z, r, k, c) => {   // a stone: a low faceted block (y: the ground)
+      const n = 6, a0 = hs(k, 3) * 6.28, P = [0, 1].map((j) => Array.from({ length: n }, (_, i) => { const a = a0 + (i + j * 0.5) / n * 6.283, q = r * (j ? 0.68 : 1) * (0.74 + 0.5 * hs(k * 7 + i, 5 + j)); return [x + Math.cos(a) * q, y + r * (j ? 0.4 + 0.26 * hs(k * 3 + i, 9) : -0.4), z + Math.sin(a) * q]; })), vr = [x, y + r * (0.58 + 0.16 * hs(k, 11)), z];
+      const lice = (p, f) => { const a = p[0], b = p[1], d = p[2]; let nx = (b[1] - a[1]) * (d[2] - a[2]) - (b[2] - a[2]) * (d[1] - a[1]), ny = (b[2] - a[2]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[2] - a[2]), nz = (b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0]); const l = (Math.hypot(nx, ny, nz) || 1) * ((a[0] + b[0] + d[0] - 3 * x) * nx + (a[1] + b[1] + d[1] - 3 * y + r) * ny + (a[2] + b[2] + d[2] - 3 * z) * nz < 0 ? -1 : 1);
+        const i = p.map((e) => g.v(e, [nx / l, ny / l, nz / l], X(c, f * (e[1] < y + 0.05 ? 0.55 : 1)), (e[0] + e[2]) / 16, vS('omet', 0.3 + 0.2 * hs(k, 12)))); g.t(0, i[0], i[1], i[2]); if (i.length > 3) g.t(0, i[0], i[2], i[3]); };
+      for (let i = 0; i < n; i++) { const j = (i + 1) % n, f = 0.86 + 0.28 * hs(k * 5 + i, 13); lice([P[0][i], P[0][j], P[1][j], P[1][i]], f); lice([P[1][i], P[1][j], vr], f * 1.06); } };
+    const KAM = (k) => mixc([0.5, 0.45, 0.38], hs(k, 21) < 0.4 ? [0.36, 0.36, 0.36] : [0.62, 0.57, 0.47], hs(k, 22));
+    (A.soCela || []).forEach((h, k) => { g = kje(h.x);
+      const c = Math.cos(h.hd), s = Math.sin(h.hd), W = (f, r, y) => [h.x + c * f - s * r, y, h.z + s * f + c * r], Nn = (f, r) => [c * f - s * r, 0, s * f + c * r], yb = h.y - 0.6, yt = h.y + 1.05, F = 0.15, sp = h.y + 0.32, R1 = 0.4, K2 = 0.47, vl = [0.36, 0.37, 0.27], su = X(BET, 1.02);
+      const uv = (r, y) => [(r + 3 + k * 2.3) / 16, vS('omet', Math.min(1, Math.max(0, (y - yb) / 2.5)))], col = (r, y) => mixc(vl, su, (y - h.y - 0.12) / 0.5), st = (l, P, n) => Q(l, P.map(([f, r, y]) => W(f, r, y)), n, P.map(([f, r, y]) => uv(r + f, y)), P.map(([f, r, y]) => col(r, y)));
+      const plo = (r0, r1, y0, y1) => st(1, [[F, r0, y0], [F, r1, y0], [F, r1, y1], [F, r0, y1]], Nn(1, 0)); for (const [a, b] of [[-1.8, -K2], [K2, 1.8]]) { plo(a, b, yb, h.y + 0.5); plo(a, b, h.y + 0.5, yt); } plo(-K2, K2, sp + K2, yt);
+      const M = 16, kr = (i, q, f) => { const a = i / M * 6.2832; return [f, Math.cos(a) * q, sp + Math.sin(a) * q]; }, ro = (i) => { const a = i / M * 6.2832, q = K2 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))); return [F, Math.cos(a) * q, sp + Math.sin(a) * q]; };
+      for (let i = 0; i < M; i++) { const j = i + 1, a = (i + 0.5) / M * 6.2832, nz = (q) => { const v = Nn(0, Math.cos(a) * q); v[1] = Math.sin(a) * q; return v; }, pq = (l, P, n, cc) => Q(l, P.map((e) => W(...e)), n, P.map((e) => uv(e[1], e[2])), cc);
+        st(1, [kr(i, R1, F), kr(j, R1, F), ro(j), ro(i)], Nn(1, 0)); const b1 = X(BET, 1.12), b0 = X(BET, 0.7), te = [0.02, 0.02, 0.02];
+        pq(0, [kr(i, R1, F + 0.08), kr(j, R1, F + 0.08), kr(j, 0.5, F + 0.08), kr(i, 0.5, F + 0.08)], Nn(1, 0), b1); pq(0, [kr(i, 0.5, F), kr(j, 0.5, F), kr(j, 0.5, F + 0.08), kr(i, 0.5, F + 0.08)], nz(1), b0);
+        pq(0, [kr(i, R1, F + 0.08), kr(j, R1, F + 0.08), kr(j, R1, F - 0.18), kr(i, R1, F - 0.18)], nz(-1), [X(BET, 0.6), X(BET, 0.6), te, te]); pq(1, [kr(i, 0.01, F - 0.18), kr(j, 0.01, F - 0.18), kr(j, 0.44, F - 0.18), kr(i, 0.44, F - 0.18)], Nn(1, 0), te); }
+      const skr = (P, n, f, l = 1) => Q(l, P.map((e) => W(...e)), n, P.map(([f0, r, y]) => [(f0 + r + 4) / 16, vS('omet', 0.35 + 0.1 * (y - yt) + 0.06 * f0)]), X(BET, f)), yk = yt + 0.13, a = F - 0.38, b = F + 0.06, e = 1.88;   // the capping, the back
+      skr([[b, -e, yt], [b, e, yt], [b, e, yk], [b, -e, yk]], Nn(1, 0), 1.1); skr([[a, -e, yk], [b, -e, yk], [b, e, yk], [a, e, yk]], UP, 1.18); skr([[a, -e, yb], [a, e, yb], [a, e, yk], [a, -e, yk]], Nn(-1, 0), 0.9);
+      for (const sd of [-1, 1]) { skr([[a, sd * e, yt - 0.5], [b, sd * e, yt - 0.5], [b, sd * e, yk], [a, sd * e, yk]], Nn(0, sd), 0.95);
+        const S = [F, sd * 1.7], E = [F + 1.45, sd * 2.45], l = Math.hypot(1.45, 0.75), nf = 0.75 / l, nr = -sd * 1.45 / l, d = 0.22, y0 = yt - 0.03, y1 = Math.min(yt - 0.12, Math.max(h.y + 0.35, nrGround(...[0, 2].map((q) => W(E[0], E[1], 0)[q])) + 0.16)), S2 = [S[0] - nf * d, S[1] - nr * d], E2 = [E[0] - nf * d, E[1] - nr * d], ym = h.y + 0.45;
+        st(1, [[...S, yb], [...E, yb], [...E, Math.min(ym, y1)], [...S, ym]], Nn(nf, nr)); st(1, [[...S, ym], [...E, Math.min(ym, y1)], [...E, y1], [...S, y0]], Nn(nf, nr));
+        skr([[...S, y0], [...E, y1], [...E2, y1], [...S2, y0]], [0, 1, 0], 1.16); skr([[...E, yb], [...E2, yb], [...E2, y1], [...E, y1]], Nn(1.45 / l, sd * 0.75 / l), 0.98); skr([[...S2, yb], [...E2, yb], [...E2, y1], [...S2, y0]], Nn(-nf, -nr), 0.9); }
+      for (let i = 0; i < 17; i++) { const q = k * 40 + i, f = F + 0.35 + 2.9 * hs(q, 31), r = (hs(q, 32) - 0.5) * (2.2 + f * 0.9), p = W(f, r, 0), R2 = 0.13 + 0.2 * hs(q, 33) ** 1.5; kamen(p[0], Math.max(nrGround(p[0], p[2]), h.y + 0.16) + 0.02, p[2], R2, q, KAM(q)); } });
+    for (const { pts, nrm, lv, ok } of A.soTok || []) for (let k = 1; k < pts.length - 1; k++) { if (!ok[k] || !ok[k + 1]) continue;   // single stones by the water's edge
+      for (let i = 0; i < 3; i++) { const q = k * 5 + i + pts.length * 31; if (hs(q, 41) > 0.42) continue; const sd = hs(q, 42) < 0.5 ? -1 : 1, t = hs(q, 43), e = sd * pts.hw[k] * (0.72 + 0.4 * hs(q, 44)), x = pts[k][0] + (pts[k + 1][0] - pts[k][0]) * t + nrm[k][0] * e, z = pts[k][1] + (pts[k + 1][1] - pts[k][1]) * t + nrm[k][1] * e; g = kje(x); kamen(x, Math.max(nrGround(x, z), lv[k] - 0.05), z, 0.1 + 0.2 * hs(q, 45) ** 2, q, KAM(q)); } }
     for (const e of G) { const m = e.mesh(mat, [30, 70, 110][tier]); if (m) { m.name = 'so-stavbe'; root.add(m); } }
+    for (const e of V) { const m = e.mesh(mat, [24, 50, 80][tier]); if (m) { m.name = 'so-stavbe'; root.add(m); } }
   }
 
   A.soOgraje = ({ root, out, vergeAt }) => {
