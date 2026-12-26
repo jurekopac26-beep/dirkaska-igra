@@ -179,7 +179,8 @@
         (lo ? btStoneLo : rock)(g, Math.cos(a) * d, r * 0.2, Math.sin(a) * d, r, r * 0.7, r * 0.9, R() * TAU, [0.62, 0.6, 0.58], R, 0.3); }
     }
     API.ROCK_SMOOTH = rs;
-    const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+    const geo = g.geometry(); geo.computeBoundingSphere(); if (kind === 0) { geo.sop = 0.75; geo.sopB = [0.44, 0.5, 0.26]; }
+    return (kind === 1 && World.podrast && World.podrast.cvetje(false)) || geo;   // (js/world-podrast.js: clumps of grass for the pointed blades, small flowers in one for the mound)
   }
   // rock()'s chunky stone (flat shaded) with five sides for seven: 23 faces for 33; draws from r_ as rock() does (the next stone where it was)
   function btStoneLo(g, cx, cy, cz, rx, ry, rz, rot, col, r_, jit) {
