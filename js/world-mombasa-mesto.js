@@ -236,9 +236,11 @@
 
   /* The colours of one row of the shoulder, from the asphalt outwards (5 points: the asphalt's edge, +0.8 m, before the barrier, behind it,
      the ground), docs/proge/mombasa.md, »Videz, šesti krog«. In the town and along the paved promenade the strip between the asphalt and the
-     kerb, and the mouths the paving leaves out, are the grey dust of a paved street (OSM: surface=paved), not beach sand; beyond the town
-     the shoulder is what WorldCover has there, grass worn to sand only at the asphalt's edge and in patches. q: d, side (the sea's side of
-     the shore road), x, z, P (the noises), lc (nrLCf), gc (the ground's colours), p (the points). The tones are estimates. */
+     kerb, and the mouths the paving leaves out, are the grey dust of a paved street, not beach sand. OSM tags the carriageway as paved or
+     asphalt to ~291 m, at ~1190-1239 m and from ~1320 m on; at ~291-1190 m and ~1239-1320 m it has no surface tag and the grey is an estimate.
+     Beyond the town the shoulder is grass worn to sand only at the asphalt's edge and in patches: WorldCover has mostly grass only from ~2800 m,
+     up to there (built-up and trees) the grass is an estimate. q: d, side (the sea's side of the shore road), x, z, P (the noises), lc (nrLCf),
+     gc (the ground's colours), p (the points). The tones are estimates. */
   World.ext.mombasaBankina = function (q) {
     const mix = (a, b, t) => a.map((v, n) => v + (b[n] - v) * t), st = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
     const { d, x, z, P } = q, w = 0.2 + 0.6 * st(0.4, 0.85, P.n7(x, z)), pes = mix([0.92, 0.82, 0.68], [0.96, 0.78, 0.6], w), k = 0.94 + (P.n3(x, z) - 0.5) * 0.2;

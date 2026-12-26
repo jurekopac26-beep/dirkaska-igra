@@ -208,9 +208,9 @@ Viri (samo dejstva, prebrana v povzetkih iskanja, ne na celih straneh): [World A
 
 | Razlika | Vir | Popravek |
 |---|---|---|
-| peščen pas med asfaltom in robnikom v mestu in ob sprehajališču | OSM: ulice tu so tlakovane (`surface=paved`, `asphalt`) | siv, prašen pas brez krp zemlje (`mombasaBankina`, `naTlaku`); ton je **ocena** |
+| peščen pas med asfaltom in robnikom v mestu in ob sprehajališču | OSM: vozišče je tlakovano (`surface=paved`, `asphalt`) do ~291 m, na ~1190–1239 m in od ~1320 m naprej, tudi ob sprehajališču; na ~291–1190 m in ~1239–1320 m oznake `surface` ni, tam je siv pas **ocena** | siv, prašen pas brez krp zemlje (`mombasaBankina`, `naTlaku`); oznaka velja za vozišče, ne za pas ob njem; ton je **ocena** |
 | peščeni trikotniki, kjer je tlak pri križiščih odrezan | isto | isti sivi ton |
-| bankine zunaj mesta povsod peščene | pokrovnost tal (WorldCover): trava, naselje redkeje | trava, pesek samo ob robu asfalta in v krpah; delež je **ocena** |
+| bankine zunaj mesta povsod peščene | WorldCover (celice 10 m, vzorci 9 in 12 m od osi): trava prevladuje šele na ~2800–3400 m (približno polovica); na ~1350–2800 m so pretežno pozidano in drevesa, zato je trava tam **ocena** | trava, pesek samo ob robu asfalta in v krpah; delež je **ocena** povsod |
 | debla baobabov pretemna | World Agroforestry, SANBI: gladko sivo deblo | svetlejše sivo deblo |
 | nadstrešek pri 1224 m narisan kot zaprta hiša | OSM 1482048866, `building=roof`, 19,7 × 4,3 m | odprta streha na desetih stebrih (`mombasaNadstresek`); višina 2,8 m in razmik stebrov sta **oceni** |
 
