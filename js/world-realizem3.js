@@ -189,7 +189,7 @@
     'if ( vK3a.x > 1.5 ) k3C = vColor * k3Rock( k3P, vK3a.w, true );',
     'else { vec3 so = vec3( 0.0 ), ro = so; float af = 0.5; vec2 q = k3P; k3P = vec2( abs( vK3n.x ) > abs( vK3n.z ) ? - q.y : q.x, vK3a.y );',   // (one face, one projection: two blended draw a lattice; along +x or +z the painted sun falls from the side the real one does)
     '  if ( k3St < 0.97 ) { so = k3Soil( q, vK3a.z, k3D, vColor, vK3t.rgb ); af = k3Al; }',
-    '  if ( k3St > 0.03 ) { ro = vColor * k3Rock( k3P + vec2( 0.0, 0.5 * sin( k3P.x * 0.045 ) ), vK3a.w, false ); k3St = smoothstep( 0.38, 0.56, k3St + ( k3Al - af ) * 0.45 ); }',   // (where the rock ends and the ground begins: a ragged edge, not a long blend of the two)
+    '  if ( k3St > 0.03 ) { ro = vColor * k3Rock( k3P + vec2( 0.0, 0.5 * sin( k3P.x * 0.045 ) ), vK3a.w, false ); k3St = smoothstep( 0.5, 0.68, k3St + ( k3Al - af ) * 0.45 ); }',   // (where the rock ends and the ground begins: a ragged edge, not a long blend of the two)
     '  k3C = mix( so, ro, k3St ); }',
     '{ float f = smoothstep( 70.0, 260.0, k3D ) * ( 1.0 - k3St ); k3C = mix( k3C, dot( k3C, vec3( 0.3, 0.55, 0.15 ) ) * mix( vec3( 1.02, 1.0, 0.66 ), vec3( 1.2, 1.02, 0.72 ), vK3n.w ), 0.62 * f ); }',   // (the slopes across the bay: fynbos is olive and grey, in patches; one smooth bright green read as a lawn)
     'if ( k3Wet > 0.0 ) { if ( k3St > 0.03 ) k3S = k3Streak( k3P, k3D ); k3C *= 1.0 - k3Wet * mix( ' + k3f(K3_WET.slope) + ', mix( ' + k3f(K3_WET.granite) + ', ' + k3f(K3_WET.sand) + ', vK3a.w ) + ' + k3f(K3_WET.streak) + ' * k3S, k3St ); }',

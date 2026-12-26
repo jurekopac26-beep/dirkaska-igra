@@ -310,11 +310,11 @@
     } else if (kind === 2) {   // a protea: a dark green bush of upright leathery leaves, four pink and cream flower heads among them
       API.ROCK_SMOOTH = true; ico(g, 0, 0.38, 0, 0.42, 0.88, [0.24, 0.31, 0.19], R, 0.28); twigs(20, 0.38, 0.43, 0.4, 0.25, 0.055, [0.2, 0.265, 0.155], [0.41, 0.49, 0.3]);
       for (let k = 0; k < 4; k++) { const a = k / 4 * TAU + R(), d = 0.12 + R() * 0.2; dot(Math.cos(a) * d, 0.84 - d * 0.35 + R() * 0.08, Math.sin(a) * d, 0.07, k % 2 ? [0.78, 0.45, 0.5] : [0.8, 0.66, 0.6]); }
-    } else if (kind === 3) { API.ROCK_SMOOTH = true; rock(g, 0, 0.3, 0, 0.6, 0.55, 0.5, 0, [0.62, 0.61, 0.58], R, 0.18); }
+    } else if (kind === 3) { API.ROCK_SMOOTH = true; rock(g, 0, 0.3, 0, 0.6, 0.55, 0.5, 0, [0.53, 0.515, 0.47], R, 0.3); }
     else if (kind === 4) {   // three stones, sunk in the ground, each of another shape (three seven-sided lumps with a point on top read as the same
       // little pyramid everywhere): a rounded grey granite cobble, an angular block of ochre sandstone lying flat, a small round pebble
       const a1 = R() * TAU, a2 = a1 + 2 + R() * 1.4;   // (each five-sided and broken, in the ground: a box with sharp edges read as a plank)
-      stone(0, 0, 0.21, 0.15, 0.85, [0.53, 0.52, 0.49]); stone(Math.cos(a1) * 0.44, Math.sin(a1) * 0.44, 0.17, 0.1, 0.7, [0.5, 0.445, 0.375]); stone(Math.cos(a2) * 0.34, Math.sin(a2) * 0.34, 0.095, 0.07, 0.9, [0.47, 0.455, 0.435]);
+      stone(0, 0, 0.21, 0.13, 0.85, [0.43, 0.415, 0.375]); stone(Math.cos(a1) * 0.44, Math.sin(a1) * 0.44, 0.17, 0.1, 0.7, [0.42, 0.365, 0.3]); stone(Math.cos(a2) * 0.34, Math.sin(a2) * 0.34, 0.095, 0.07, 0.9, [0.4, 0.385, 0.35]);
     } else if (kind === 5) {   // a stone pine: a bent trunk that forks under the crown, a broad flat umbrella of five ragged lumps, each at its own height
       const limb = (a, b, ra, rb, n, c0, c1) => { const d = b.map((v, i) => v - a[i]), l = Math.hypot(...d) || 1, u = [d[1], -d[0], 0], lu = Math.hypot(...u) || 1, U = u.map(v => v / lu), V = [(d[1] * U[2] - d[2] * U[1]) / l, (d[2] * U[0] - d[0] * U[2]) / l, (d[0] * U[1] - d[1] * U[0]) / l];
         const at = (o, r, k) => { const t = k / n * TAU, c = Math.cos(t) * r, s = Math.sin(t) * r; return o.map((v, i) => v + U[i] * c + V[i] * s); }, m = a.map((v, i) => (v + b[i]) / 2); for (let k = 0; k < n; k++) g.quadO(at(a, ra, k), at(a, ra, k + 1), at(b, rb, k + 1), at(b, rb, k), null, m, null, [c0, c0, c1, c1]); };
@@ -349,9 +349,11 @@
     if (kind === 0) { const base = [0.36, 0.4, 0.2], tip = [0.6, 0.46, 0.26];
       const nS = very ? 2 : 4; for (let k = 0; k < nS; k++) { const a = k / nS * TAU + R() * 0.6, lean = 0.14 + R() * 0.14, hh = 0.78 + R() * 0.2, bx = Math.cos(a) * 0.05, bz = Math.sin(a) * 0.05, tx = Math.cos(a) * lean, tz = Math.sin(a) * lean, ox = -Math.sin(a) * (very ? 0.13 : 0.075), oz = Math.cos(a) * (very ? 0.13 : 0.075);
         g.triO([bx - ox, 0, bz - oz], [bx + ox, 0, bz + oz], [tx, hh, tz], base, [tx * 0.5, hh * 0.2, tz * 0.5], base, tip); g.triO([bx - ox, 0, bz - oz], [tx, hh, tz], [bx + ox, 0, bz + oz], base, [-tx, hh * 0.4, -tz], tip, base); }
-    } else if (kind === 4) { const C = [[0.56, 0.55, 0.52], [0.47, 0.41, 0.34], [0.55, 0.48, 0.4]], tent = (x, z, a, b, h, c0, c1) => { const p = [[-a, -b], [a, -b * 0.8], [a * 0.8, b], [-a * 0.9, b * 0.8]].map(([u, v]) => [x + u, -0.05, z + v]), t = p.map(q => [x + (q[0] - x) * 0.62, h * (0.85 + R() * 0.3), z + (q[2] - z) * 0.62]), inn = [x, 0, z];
-        for (let k = 0; k < 4; k++) { const j = (k + 1) % 4; g.quadO(p[k], t[k], t[j], p[j], c0, inn); } g.quadO(t[0], t[1], t[2], t[3], c1, inn); };   // (a cobble and the flat block at the places of the full shape's; the pebble is too small to see)
-      const Q = rng(764), w0 = 0.2 + Q() * 0.05, a1 = Q() * TAU; tent(0, 0, w0, w0 * 0.9, 0.16, [0.52, 0.51, 0.49], C[0]); tent(Math.cos(a1) * 0.44, Math.sin(a1) * 0.44, 0.17, 0.11, 0.14, C[1], C[2]);
+    } else if (kind === 4) {   // the two bigger stones, at the places of the full shape's: five uneven sides, a small tilted face on top (a flat top read as a cube)
+      const Q = rng(764), a1 = Q() * TAU, lump = (x, z, r, h, c0, c1) => { const f = Q() * TAU, at = (n, k, q, y) => { const a = f + (k + Q() * 0.5) / n * TAU, l = r * q * (0.75 + Q() * 0.5); return [x + Math.cos(a) * l, y, z + Math.sin(a) * l]; };
+        const B = [0, 1, 2, 3, 4].map(k => at(5, k, 1, -0.05)), T3 = [0, 1, 2].map(k => at(3, k, 0.5, h * (0.6 + Q() * 0.5))), inn = [x, 0, z], to = [0, 0, 1, 2, 2];
+        for (let k = 0; k < 5; k++) { const j = (k + 1) % 5; g.triO(B[k], B[j], T3[to[k]], c0, inn); if (to[k] !== to[j]) g.triO(B[j], T3[to[j]], T3[to[k]], c0, inn); } g.triO(T3[0], T3[1], T3[2], c1, inn); };
+      lump(0, 0, 0.23, 0.16, [0.4, 0.385, 0.35], [0.47, 0.455, 0.415]); lump(Math.cos(a1) * 0.44, Math.sin(a1) * 0.44, 0.18, 0.11, [0.345, 0.3, 0.245], [0.42, 0.37, 0.305]);
     } else {
       if (kind === 5) cyl(g, 0, 0, 0, 0.035, 0.62, 3, [0.36, 0.28, 0.22]);   // (very: a stone pine's trunk and one flat dome, beyond ~170 m on the highest detail only)
       // [the middle, its height above the foot, the half width, the half height, the leaves' colour, the crown's colour and how far down it comes]
@@ -602,7 +604,6 @@
             gr.quadUp(Pt(i, o0, 0.028), Pt(i, o1, 0.028), Pt(j, o1, 0.028), Pt(j, o0, 0.028), [pc, pc, pc, pc], [[(o0 + w) / tileL, v0], [(o1 + w) / tileL, v0], [(o1 + w) / tileL, v1], [(o0 + w) / tileL, v1]]); } }
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j], sc = onBr[i] ? deck : gc;
-            const sv = (q, e) => onBr[i] ? sc : sc.map((v, k) => v * (0.8 + 0.34 * rpHash(q, 141 + si + e) + (e ? [0.3, 0.24, 0.14][k] : 0)));   // (the shoulder's gravel: patchy, paler and sandier towards the verge)
             { const mix = (A, B) => A.map((v, k) => (v + B[k]) / 2), row = (q, c, id) => { const u = onBr[q] ? 0 : rpHash(id, 193 + si), e = 0.02 + 0.24 * u * u, m = 0.2 + 0.2 * rpHash(id, 195 + si), G = onBr[q] ? sc : [0.69, 0.625, 0.53].map(v => v * (0.93 + 0.17 * rpHash(id, 141 + si))), O = onBr[q] ? sc : c[0]; return [Pt(q, side * (w - e), 0.027), Pt(q, side * (w + m), -0.004), Pt(q, side * (w + sw), -0.02), G, G.map((v, k) => lerp(v, O[k], 0.35)), O]; };
               const L = [row(i, ci, 2 * i), row(j, cj, 2 * j)]; if (LOD.tier > 1) L.splice(1, 0, row(i, ci, 2 * i + 1).map((v, k) => mix(v, row(j, cj, 2 * i + 1)[k])));
               for (let t = 0; t + 1 < L.length; t++) for (let k = 0; k < 2; k++) { const A = L[t], B = L[t + 1]; gv.quadUp(A[k], A[k + 1], B[k + 1], B[k], [A[k + 3], A[k + 4], B[k + 4], B[k + 3]], [wuv(A[k]), wuv(A[k + 1]), wuv(B[k + 1]), wuv(B[k])]); } }
@@ -1156,7 +1157,7 @@
           else if (kind === 6) pk[6].add(x, y0 - 0.06, z, r2 * TAU, 0.9 + r3 * 1.0, 0.6 + r4 * 0.5, tint);
           else if (kind === 7) pk[7].add(x, y0 - 0.08, z, r2 * TAU, 0.9 + r3 * 0.7, 0.8 + r4 * 0.5, tint);
           else if (kind === 2) pk[2].add(x, y0 - 0.08, z, r2 * TAU, 0.9 + r3 * 0.8, 0.9 + r4 * 0.7, tint);
-          else if (kind === 3) { const k = 0.85 + r3 * 0.3, sb = 0.6 + r3 * 1.6; pk[3].add(x, y0 - 0.12 * sb, z, r4 * TAU, sb, sb * (0.75 + r4 * 0.6), [k, k, k * 0.98]); }   // (its height with its width: a wide boulder with a low one's height lay on the slope as a pale flat disc)
+          else if (kind === 3) { const k = 0.85 + r3 * 0.3, sb = 0.6 + r3 * 1.6; pk[3].add(x, y0 - 0.2 * sb, z, r4 * TAU, sb, sb * (0.75 + r4 * 0.6), [k, k, k * 0.98]); }   // (its height with its width: a wide boulder with a low one's height lay on the slope as a pale flat disc)
           else if (nn.i < 0 || nn.dd > 4) pk[5].add(x, y0 - 0.1, z, r2 * TAU, 5 + r3 * 5, 5 + r4 * 4, tint);
           if (++nPlants >= maxT) break grid;
         }
