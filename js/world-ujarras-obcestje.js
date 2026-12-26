@@ -504,7 +504,7 @@
   // ---- undergrowth: ferns, broad leaves, bushes and tall grass in drifts from the barrier outwards; low grass on the verge ----
   const OFFS = [0.55, 1.2, 1.95, 2.8, 3.8, 5, 6.4, 8, 10, 12.4, 15.2, 18.5];
   function under(ctx, T, mat, stats) {
-    const { vrNear, vrGround, vrLCf, vrWater } = API, { hash, patch, vergeY } = World.ujarrasObcestje, low = API.LOD.tier === 0, C = new Map(), sp = ctx.CR && ctx.CR.sp, mine = (World.ext.ujarrasDan && World.ext.ujarrasDan.mine) || [];
+    const { vrNear, vrGround, vrLCf } = API, { hash, patch, vergeY } = World.ujarrasObcestje, low = API.LOD.tier === 0, C = new Map(), sp = ctx.CR && ctx.CR.sp, mine = (World.ext.ujarrasDan && World.ext.ujarrasDan.mine) || [];
     const buf = (x, z, k) => { const key = k + Math.floor(x / 64) + ',' + Math.floor(z / 64); let b = C.get(key); if (!b) C.set(key, b = new Buf()); return b; };
     const people = (x, z) => { if (!sp || !sp.size) return false; const a0 = Math.floor(x / 0.8), b0 = Math.floor(z / 0.8); for (let a = a0 - 1; a <= a0 + 1; a++) for (let b = b0 - 1; b <= b0 + 1; b++) if (sp.has(a + ',' + b)) return true; return false; };
     const free = (x, z, r) => !people(x, z) && !mine.some((m) => (x - m[0]) ** 2 + (z - m[1]) ** 2 < (m[2] + r) ** 2);
@@ -550,15 +550,14 @@
 
   // ---- grass and earth creeping over the asphalt's edge, cut out leaf by leaf (outside the white line) ----
   function edge(ctx, T, mat, stats) {
-    const { vergeY, hash } = World.ujarrasObcestje, L = [], IN = 0.08, OUT = 0.95, LEN = 2.1;
+    const { vergeY, hash, patch } = World.ujarrasObcestje, L = [], IN = 0.08, OUT = 0.95;
     for (const side of [-1, 1]) for (let i0 = 1; i0 < T.N - 2; i0 += 40) {
-      const b = new Buf(), i1 = Math.min(T.N - 2, i0 + 40); let pa = null, u = 0;
+      const b = new Buf(), i1 = Math.min(T.N - 2, i0 + 40); let pa = null;
       for (let i = i0; i <= i1; i++) {
-        const e = T.wAt ? T.wAt(i) : T.w, bar = side > 0 ? T.br[i] : T.bl[i], w = 0.86 + 0.28 * hash(i, side + 77), P = [e - IN, e + 0.42, e + OUT * w].map((o, j) => [T.px[i] + T.nx[i] * side * o, (j ? vergeY(T, i, side, o) : T.hy[i]) + (j === 2 ? 0.012 : 0.035), T.pz[i] + T.nz[i] * side * o]), ok = bar > e + 1.1 && !ctx.excluded(P[2][0], P[2][2]);
+        const e = T.wAt ? T.wAt(i) : T.w, bar = side > 0 ? T.br[i] : T.bl[i], w = 0.5 + 0.8 * patch(T.px[i] * 1.4 + side * 40, T.pz[i] * 1.4) + 0.2 * hash(i, side + 77), P = [e - IN, e + 0.42, e + OUT * w].map((o, j) => [T.px[i] + T.nx[i] * side * o, (j ? vergeY(T, i, side, o) : T.hy[i]) + (j === 2 ? 0.012 : 0.035), T.pz[i] + T.nz[i] * side * o]), ok = bar > e + 1.1 && !ctx.excluded(P[2][0], P[2][2]);
         if (pa && ok) {
-          const n = 1; for (let k = 0; k < n; k++) { const fl = hash(i, side * 9 + 1) < 0.5, U = (t) => (A.EDGE % 4 + 0.012 + 0.976 * (fl ? 1 - t : t)) / 4, V = (t) => (Math.floor(A.EDGE / 4) + 0.45 + 0.54 * t) / 4, c = vary(rng(i * 2 + 7 + side), [0.98, 1, 0.92], 0.2);
+          { const fl = hash(i, side * 9 + 1) < 0.5, U = (t) => (A.EDGE % 4 + 0.012 + 0.976 * (fl ? 1 - t : t)) / 4, V = (t) => (Math.floor(A.EDGE / 4) + 0.45 + 0.54 * t) / 4, g = clamp(patch(T.px[i] * 0.8 - 70, T.pz[i] * 0.8 + side * 60) * 2.4 - 0.7, 0, 1), c = vary(rng(i * 2 + 7 + side), [0.8 - 0.22 * g, 0.62 + 0.04 * g, 0.62 - 0.02 * g], 0.16);
             for (let j = 0; j < 2; j++) { const v0 = V(j ? 0.52 : 0), v1 = V(j ? 1 : 0.52); b.q(b.v(...pa[j], 0, 1, 0, c, 1, U(0), v0), b.v(...P[j], 0, 1, 0, c, 1, U(1), v0), b.v(...P[j + 1], 0, 1, 0, c, 1, U(1), v1), b.v(...pa[j + 1], 0, 1, 0, c, 1, U(0), v1)); } }
-          u += LEN;
         }
         pa = ok ? P : null;
       }
@@ -567,9 +566,73 @@
     return L;
   }
 
+  // ---- the ground: one grass over the terrain, the verges and the shoulders, laid by the world's own coordinates (no seam between them, no
+  // repeat: the same picture a second time, turned and three times as large, runs under it); steep faces take it from the side ----
+  let GT = null;
+  function grassTex() {
+    if (GT) return GT; if (typeof ImageData === 'undefined') return null;
+    // (drawn straight into the picture's numbers: 60 thousand blades on a canvas take minutes without a graphics card; the edges run into each other)
+    const S = 1024, M = S - 1, d = new Float32Array(S * S * 3), rn = rng(8123);
+    const px = (x, y, c, a) => { const k = ((y & M) * S + (x & M)) * 3; d[k] += (c[0] - d[k]) * a; d[k + 1] += (c[1] - d[k + 1]) * a; d[k + 2] += (c[2] - d[k + 2]) * a; };
+    const spot = (x, y, ru, rv, an, c, a, soft) => { const R0 = Math.ceil(Math.max(ru, rv)), ca = Math.cos(an), sa = Math.sin(an); for (let v = -R0; v <= R0; v++) for (let u = -R0; u <= R0; u++) { const p = (u * ca + v * sa) / ru, q = (v * ca - u * sa) / rv, r = p * p + q * q; if (r < 1) px(Math.round(x + u), Math.round(y + v), c, soft ? a * (1 - r) * (1 - r) : a); } };
+    const blade = (x, y, an, l, c, w) => { const be = (rn() - 0.5) * 1.1, n = Math.ceil(l); let u = x, v = y; for (let i = 0; i < n; i++) { const a = an + be * i / n, f = 0.72 + 0.34 * i / n, cc = [c[0] * f, c[1] * f, c[2] * f], wi = i > n * 0.7 ? 1 : w; for (let k = 0; k < wi; k++) px(Math.round(u - Math.sin(a) * (k - 0.5)), Math.round(v + Math.cos(a) * (k - 0.5)), cc, 0.9); u += Math.cos(a); v += Math.sin(a); } };
+    for (let i = 0; i < S * S; i++) { d[i * 3] = 62; d[i * 3 + 1] = 82; d[i * 3 + 2] = 38; }
+    for (let i = 0; i < 260; i++) spot(rn() * S, rn() * S, 26 + rn() * 60, 20 + rn() * 50, rn() * 3, [[40, 58, 26], [92, 104, 50], [82, 74, 46], [58, 84, 40]][Math.floor(rn() * 4)], 0.55, true);
+    const PAL = [[34, 50, 20], [46, 66, 26], [62, 88, 34], [78, 108, 42], [98, 128, 52], [124, 146, 68], [146, 146, 80], [164, 146, 98]];
+    for (let L = 0; L < 3; L++) for (let i = 0, n = [2100, 1900, 1200][L]; i < n; i++) {
+      const x = rn() * S, y = rn() * S, m = 9 + Math.floor(rn() * 9), R0 = 10 + rn() * 15, hue = rn() < 0.12 ? 5 : L * 1.5 + rn() * 1.6;
+      for (let j = 0; j < m; j++) blade(x, y, rn() * TAU, R0 * (0.5 + 0.5 * rn()), PAL[Math.min(7, Math.floor(hue + rn() * 1.9))], rn() < 0.6 ? 2 : 1);
+    }
+    // low broad-leaved weeds among the grass
+    for (let i = 0; i < 420; i++) { const x = rn() * S, y = rn() * S, n = 4 + Math.floor(rn() * 4), R0 = 5 + rn() * 8, c = [[70, 104, 46], [86, 122, 58], [58, 92, 44]][Math.floor(rn() * 3)], a0 = rn() * TAU;
+      for (let j = 0; j < n; j++) { const a = a0 + j / n * TAU, u = x + Math.cos(a) * R0 * 0.62, v = y + Math.sin(a) * R0 * 0.62; spot(u + 1.4, v + 1.6, R0 * 0.6, R0 * 0.34, a, [24, 36, 16], 0.5); spot(u, v, R0 * 0.58, R0 * 0.32, a, c.map((q) => q * (0.88 + 0.06 * j)), 0.96); } }
+    // the mean of each colour to 0.5: the ground's own colour stays with the vertices
+    const m = [0, 0, 0], o = new Uint8Array(S * S * 4); for (let i = 0; i < S * S; i++) for (let c = 0; c < 3; c++) m[c] += d[i * 3 + c];
+    for (let c = 0; c < 3; c++) m[c] = 127.5 / (m[c] / (S * S)); for (let i = 0; i < S * S; i++) { for (let c = 0; c < 3; c++) { const v = d[i * 3 + c] * m[c]; o[i * 4 + c] = Math.min(255, v < 127.5 ? v : 127.5 + (v - 127.5) * 0.8); } }
+    // the fourth number: soft blotches of their own, where the grass opens to bare earth (three sizes, edges into each other as well)
+    const G = [14, 29, 61].map((n) => { const a = new Float32Array(n * n); for (let i = 0; i < n * n; i++) a[i] = rn(); return [n, a]; }), sm = (t) => t * t * (3 - 2 * t);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { let q = 0; for (let k = 0; k < 3; k++) { const [n, a] = G[k], u = x / S * n, v = y / S * n, i = Math.floor(u), j = Math.floor(v), fu = sm(u - i), fv = sm(v - j), i1 = (i + 1) % n, j1 = ((j + 1) % n) * n, j0 = j * n; q += [0.55, 0.3, 0.15][k] * ((a[j0 + i] * (1 - fu) + a[j0 + i1] * fu) * (1 - fv) + (a[j1 + i] * (1 - fu) + a[j1 + i1] * fu) * fv); } o[(y * S + x) * 4 + 3] = Math.round(q * 255); }
+    const t = new THREE.DataTexture(o, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return GT = t;
+  }
+  function groundMat() {
+    const t = grassTex(); if (!t) return null; const low = API.LOD.tier === 0, m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true });
+    m.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vUjW;\nvarying vec3 vUjN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvUjW = ( modelMatrix * vec4( position, 1.0 ) ).xyz; vUjN = normal;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vUjW;\nvarying vec3 vUjN;').replace('#include <map_fragment>', '').replace('#include <color_fragment>', [
+        'vec3 ujN = normalize( vUjN ); float ujS = smoothstep( 0.24, 0.46, 1.0 - ujN.y ); vec2 ujP = vUjW.xz;',
+        low ? 'vec3 ujA = texture2D( map, ujP * 0.172 ).rgb; vec3 ujC = vColor * 2.0 * ujA; float ujK = 0.0;' : [
+          'if ( ujS > 0.5 ) ujP = vec2( abs( ujN.x ) > abs( ujN.z ) ? vUjW.z : vUjW.x, vUjW.y * 1.15 );',   // (steep faces take the picture from the side)
+          'vec3 ujA = texture2D( map, ujP * 0.172 ).rgb, ujB = texture2D( map, vec2( 0.8 * ujP.x - 0.6 * ujP.y, 0.6 * ujP.x + 0.8 * ujP.y ) * 0.061 + 0.37 ).rgb;',
+          'float ujG = texture2D( map, ujP * 0.0137 + 0.21 ).g;',   // (17 times as large: soft lighter and darker drifts)
+          'vec3 ujC = vColor * 2.0 * ujA * ( 0.5 + ujB ) * ( 0.62 + 0.76 * ujG );',
+          'float ujK = smoothstep( 0.655, 0.725, texture2D( map, ujP * 0.0625 + 0.13 ).a + 0.24 * ( 0.5 - ujA.g ) + 0.15 * ujS );'].join('\n'),   // (bare earth: small blotches with grass over their edges, more of them on the banks)
+        'diffuseColor.rgb = mix( ujC, vec3( 0.37, 0.29, 0.2 ) * ( 0.5 + ujA.g ), ujK * 0.8 );'].join('\n'));
+    };
+    m.customProgramCacheKey = () => 'ujTla' + (low ? 0 : 1); return m;
+  }
+  // the grass's own drifts of colour: fresher and darker in the hollows, yellower where it is dry (factors on the ground's colour)
+  function tone(x, z, c, o) {
+    const { patch } = World.ujarrasObcestje, a = patch(x * 0.62 + 300, z * 0.62 - 120), b = patch(x * 0.21 - 55, z * 0.21 + 410), f = 0.78 + 0.44 * a, y = clamp((b - 0.52) * 2.6, 0, 1);
+    c[o] *= f * (1 + 0.2 * y); c[o + 1] *= f * (1 + 0.04 * y); c[o + 2] *= f * (1 - 0.1 * y);
+  }
+  function ground(ctx, T, stats) {
+    const mat = groundMat(); if (!mat) return; const { root, out } = ctx, grit = typeof API.vrGritTex === 'function' ? API.vrGritTex() : null, { vrNear } = API, { hash, patch } = World.ujarrasObcestje; let vm = null, sm = null;
+    for (const m of root.children) { const q = m.material; if (!m.isMesh || !q || q.transparent || q.polygonOffset) continue; if (!vm && q.isMeshLambertMaterial && grit && q.map === grit && q.vertexColors) vm = q; if (!sm && q.isMeshPhongMaterial && q.bumpMap && q.vertexColors) sm = q; }
+    const seen = new Set(), c3 = [0, 0, 0];
+    const paint = (m, f) => { const g = m.geometry, p = g.attributes.position, c = g.attributes.color; if (!c || seen.has(g)) return; seen.add(g); for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); c3[0] = c.getX(i); c3[1] = c.getY(i); c3[2] = c.getZ(i); f(x, z, c3); c.setXYZ(i, c3[0], c3[1], c3[2]); } c.needsUpdate = true; };
+    if (out.ground) out.ground.traverse((m) => { if (!m.isMesh || !m.geometry.attributes.steep) return; paint(m, (x, z, c) => tone(x, z, c, 0)); m.material = mat; stats.tla = (stats.tla || 0) + 1; });
+    for (const m of root.children.slice()) { if (!m.isMesh || (m.material !== vm && m.material !== sm) || (m.userData && m.userData.stranska)) continue;
+      // the verge: the terrain's grass, worn to earth beside the asphalt, darker and damper in the ditch behind the barrier line
+      paint(m, (x, z, c) => { const nr = vrNear(x, z), G = [c[0], c[1], c[2]]; if (nr.i < 0) return; const e = T.wAt ? T.wAt(nr.i) : T.w, u = Math.abs(nr.lat) - e, gc = ctx.gColAt ? ctx.gColAt(x, z) : G; c[0] = gc[0]; c[1] = gc[1]; c[2] = gc[2]; tone(x, z, c, 0);
+        const wear = clamp(1.15 - u / (0.55 + 1.1 * patch(x * 1.7, z * 1.7)), 0, 1) * 0.62, dip = clamp(1 - Math.abs(nr.dd - 0.5) / 0.9, 0, 1) * 0.22, E = [0.4, 0.33, 0.22]; for (let k = 0; k < 3; k++) c[k] = (c[k] + (E[k] - c[k]) * wear) * (1 - dip); });
+      m.material = mat; stats.bankina = (stats.bankina || 0) + 1; }
+  }
+
   R.extra = (ctx) => {
     const T = API.T, out = ctx.out, mat = leafMat(out); if (!mat) { places = []; return null; }
     const stats = R.stats = { trees: 0, near: 0, bushes: 0, tufts: 0, edge: 0 };
+    out.ownSeason = true;   // (a rain forest at 10 degrees north: no autumn)
+    ground(ctx, T, stats);
     const L = [...trees(ctx, T, mat, stats), ...under(ctx, T, mat, stats), ...edge(ctx, T, mat, stats)];
     // far pieces are not drawn: distance from the car to the piece's edge
     const prev = out.dyn.afterCam;
