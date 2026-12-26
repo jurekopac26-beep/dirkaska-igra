@@ -50,6 +50,7 @@ je pokazala štiri napake orodja, ki so popravljene: megla, namenjena kameri za 
 ## Kaj še čaka
 
 Na uporabnikov odgovor čakata kartici 709 (skupna višina kamere 2) in 710 (šest zamrznjenih testnih prog). Do takrat celih videov ne izrisujemo.
+Po ena sličica nove kamere 2 (263 m, sredina proge) za vseh 78 prog je na veji `slike/preleti-enaki-2612`, mapa `vse-proge/`; 26. 12. so bile pregledane vse.
 
 1. **Višina.** Izbrano vpiši v `maketa-menija/orodja/kamera.json` (`up`/`back`/`ahead`: A 263/411/206, B 200/313/157, C 150/234/117; hitrost ostane 326,
    ker je ista kot v `js/menu.js`) in poženi ukaz brez dodatkov. Pri 263 m nariše 14 videov (manjkajo, imajo svojo kamero ali kažejo staro progo), pri nižji

@@ -41,7 +41,7 @@ const { loadCore } = require(game('tests/lib/core.js'));
 const C = loadCore(); global.window = global; require(game('js/menu-data.js'));
 const routes = () => JSON.parse(read(game('js/routes.js')).match(/window\.ROUTES = (\{.*\});?\s*$/s)[1]);
 let ROUTES = routes();
-const TRACKS = C.TRACKS.filter(d => !d.variantOf && global.MENU.stanje(d) === '').map(d => {
+const TRACKS = C.TRACKS.filter(d => !d.variantOf && !d.hidden && global.MENU.stanje(d) === '').map(d => {
   const t = new C.Track(d), run = d.open ? t.raceLen : t.len, line = [];   // (line: the road that is raced, a point every ~10 m from the start)
   for (let k = 0, n = Math.ceil(run / 10); k <= n; k++) { const i = Math.round((t.startS + run * k / n) / t.ds), j = d.open ? Math.min(i, t.N - 1) : i % t.N; line.push([t.px[j], t.pz[j]]); }
   return { id: d.id, name: d.name, m: Math.round(run), frozen: d.test ? 'test' : d.pending ? 'pending' : '', line };

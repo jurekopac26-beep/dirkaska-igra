@@ -28,7 +28,7 @@ global.window = global;
 for (const f of ['menu-data', 'routes', 'intro-data']) require(file('js', f + '.js'));
 const M = global.MENU, R = global.ROUTES, TOOLS = ['maketa-menija', 'orodja'];
 const camera = json(...TOOLS, 'kamera.json'), rows = new Map(json(...TOOLS, 'flyovers.json')), made = json(...TOOLS, 'posneto.json').proge;
-const ids = C.TRACKS.filter(d => !d.variantOf && M.stanje(d) === '').map(d => d.id);
+const ids = C.TRACKS.filter(d => !d.variantOf && !d.hidden && M.stanje(d) === '').map(d => d.id);
 
 // `wrong(id)` says what is wrong with a track, '' when all is well; a track on the list `waits` must still be wrong.
 const every = (name, waits, list, wrong) => {
