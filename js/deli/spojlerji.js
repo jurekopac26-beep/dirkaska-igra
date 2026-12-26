@@ -27,9 +27,9 @@
     const LI = m.lipIn != null ? m.lipIn : 0.12;
     // the rear: the lips at its corners (clear of the exhaust), a diffuser in its middle with k fins
     // (the lip on the stock exhaust's side from just in of it (KOLIBRI's: the tip through it); a tip at its end: the lip short of it)
-    const rearLips = (col) => { for (const sd of [-1, 1]) { let zb = W * 0.985;
+    const rearLips = (col, q = 1) => { for (const sd of [-1, 1]) { let zb = W * 0.985;
       for (const [z, r] of sideT) if (Math.sign(z) === sd && Math.abs(z) - r - 0.01 < zb && Math.abs(z) + r + 0.01 > zb) zb = Math.abs(z) - r - 0.01;
-      const za = sd < 0 && m.exh && m.exh[0] < 0 && ez + 0.05 < zb ? ez + 0.02 : 0.36, ring = (z) => [[xr + 0.12, yr + 0.004], [xr - 0.004, yr + 0.03], [xr - 0.028, yr - 0.02], [xr - 0.02, yr - 0.045], [xr + 0.12, yr - 0.04]].map(([x, y]) => [x, y, sd * z]);
+      const za = sd < 0 && m.exh && m.exh[0] < 0 && ez + 0.05 < zb ? ez + 0.02 : 0.36, ring = (z) => [[xr + 0.12, yr + 0.004], [xr - 0.004, yr + 0.03], [xr - 0.028 * q, yr - 0.02 * q], [xr - 0.02 * q, yr - 0.045 * q], [xr + 0.12, yr - 0.04 * q]].map(([x, y]) => [x, y, sd * z]);
       if (zb - za >= 0.03) K.skin([ring(za), ring(zb)], col, col, col, oR); } };
     const LP = LIPS[M && M.id] || [], GY = 0.035, l0 = LP[0] || (m.lipF ? [m.lipF[0] - m.lipF[2] / 2, m.lipF[0] + m.lipF[2] / 2, m.lipF[1], m.lipF[4] / 2] : [xf, xf, yf, W]);
     const LF = [l0[1] - xf, l0[2], l0[3]], WF = Math.max(W, LF[2] + 0.005), xB = Math.min(xf - LI, l0[0]);   // (the stock lip: out in front, its foot, its half width; xB: the kits' back edge; GY: the lowest foot over the road)
@@ -48,9 +48,9 @@
       if (fin) K.endplate([[s0 + 0.01, fin.y], [s0 + fin.l, fin.y], [s0 + 0.03, fin.y + fin.h]], Z(fin.o), 0.012, fin.col, oS); } };
     // the diffuser: the valance, the plate from under the floor up and out behind the bumper (out), its strakes standing under it (wedges, thin in front), k of them on each side of the middle's gap
     const ezT = Math.min(W - 0.02, ...sideT.map(t => Math.abs(t[0]) - t[1] - 0.03)), diff2 = (col, fin, D0, out, dep, k, low, edge) => { const D = Math.max(0.1, Math.min(D0, ezT)), g = cx && cx + 0.006 < D - 0.05 ? cx + 0.006 : 0, V = W - 0.075, xa = xr + 0.2, xb = xr - out, ya = Math.max(GY + low, yr - dep), yb = yr + 0.012, at = (x) => ya + (yb - ya) * (xa - x) / (xa - xb);
-      const v0 = m.valY != null ? m.valY : yr - 0.015, low1 = Math.min(v0, at(xr) - 0.006), cut = sideT.length && v0 - low1 > 0.015, val = cut ? v0 : low1, vh = v0 + 0.045 - val;   // (the valance reaches down to the plate, past the tips only over the plate itself)
-      if (cut) K.box(xr + 0.06, low1, 0, 0.13, v0 - low1 + 0.002, 2 * D, 0, BP, null, true, oR);
-      if (g && m.valY == null) for (const sd of [-1, 1]) K.box(xr + 0.06, val, sd * (V + g) / 2, 0.13, vh, V - g, 0, BP, null, true, oR); else K.box(xr + 0.06, val, 0, 0.13, vh, 2 * V, 0, BP, null, true, oR);
+      const vx = m.valX || 0.06, v0 = m.valY != null ? m.valY : yr - 0.015, low1 = Math.min(v0, at(xr) - 0.006), cut = sideT.length && v0 - low1 > 0.015, val = cut ? v0 : low1, vh = v0 + 0.045 - val;   // (the valance reaches down to the plate, past the tips only over the plate itself)
+      if (cut) K.box(xr + vx, low1, 0, 0.13, v0 - low1 + 0.002, 2 * D, 0, BP, null, true, oR);
+      if (g && m.valY == null) for (const sd of [-1, 1]) K.box(xr + vx, val, sd * (V + g) / 2, 0.13, vh, V - g, 0, BP, null, true, oR); else K.box(xr + vx, val, 0, 0.13, vh, 2 * V, 0, BP, null, true, oR);
       for (const [z0, z1] of g ? [[-D, -g], [g, D]] : [[-D, D]]) { fc(K, [[xa, ya, z0], [xa, ya, z1], [xb, yb, z1], [xb, yb, z0]], col, [0, 1, 0], oR); fc(K, [[xa, ya - 0.01, z0], [xa, ya - 0.01, z1], [xb, yb - 0.01, z1], [xb, yb - 0.01, z0]], K.shade(col, 0.8), [0, -1, 0], oR); fc(K, [[xb, yb, z0], [xb, yb, z1], [xb, yb - 0.01, z1], [xb, yb - 0.01, z0]], edge || fin, [-1, 0, 0], oR); }
       const strake = (z, y1) => { const t = 0.007, xf0 = xr + 0.16, yt = at(xf0), a = [xf0, yt, z], b = [xf0, yt - 0.02, z]; for (const s of [-1, 1]) fc(K, [a, b, [xb + 0.012, y1, z + s * t], [xb - 0.004, yb, z + s * t]], fin, [0, 0, s], oR); fc(K, [[xb + 0.012, y1, z - t], [xb + 0.012, y1, z + t], [xb - 0.004, yb, z + t], [xb - 0.004, yb, z - t]], fin, [-1, 0, 0], oR); };
       const z0 = g ? g + 0.006 : 0; for (let i = 0; i < k; i++) { const z = z0 + (D - 0.008 - z0) * (g ? i / (k - 1) : (i + 0.5) / (k - 0.5)), y1 = Math.max(GY, (i === k - 1 ? ya - low : ya - low * 0.55)); strake(z, y1); strake(-z, y1); } };
@@ -84,7 +84,7 @@
       else if (n < 16) { const y1 = foot2(0.05), o = 0.08; skirt2([[-0.012, 0.12], [o * 0.7, 0.092], [o, 0.03], [o - 0.006, y1 - ys]], y1, P, { o: o - 0.003, y: y1 + 0.004, h: 0.022, col: BP }, { o: o * 0.7 - 0.012, y: ys + 0.088, l: 0.26, h: 0.11, col: BP }); }
       else { const y1 = foot2(0.06), o = 0.16; skirt2([[-0.024, 0.115], [0.01, y1 + 0.026 - ys], [o, y1 + 0.026 - ys], [o, y1 - ys]], y1, CF, { o, y: y1 + 0.001, h: 0.024, col: RED }, { o: o - 0.008, y: y1 + 0.02, l: 0.48, h: Math.max(0.27, ys + 0.21 - y1), col: CF2 }); flares2(CF, 0.12, 0.085); }
     } else if (n < 7) { rearLips(BP); diff2(BP, GR, 0.36, 0.02, 0.05, 2, 0.02, AL); }   // (two fins: with one a centre exit would divide by zero)
-    else if (n < 16) { rearLips(P); diff2(BP, GR, 0.5, 0.05, 0.075, 3, 0.03); }
+    else if (n < 16) { rearLips(P, 1.6); diff2(BP, GR, 0.54, 0.1, 0.09, 3, 0.035); }
     else diff2(CF, CF2, 0.72, 0.2, 0.13, 3, 0.07, RED);
   }
   // a blade on the front's corner (a carbon triangle, both faces and its outer edge)
@@ -95,8 +95,8 @@
 
   // ---- off the road: skid plates and rock sliders ----
   // a skid plate from the bumper's edge (x, y) down and back under the body (dir 1 the front, -1 the rear), a tube over it (2, 3)
-  function smuci(K, x, dir, y, W, s, o, lim, f = 1, lb = 9, so = 0) {   // (lb: how far back behind the bumper's face it may reach: the tyres' room; so: it stands off the bumper on two brackets that long, clear of the hook)
-    const h = Math.min([0.09, 0.15, 0.21][s] * f, y - 0.12), d = [0.03, 0.07, 0.12][s] * f, L = Math.min([0.2, 0.28, 0.36][s] * f, d + lb), w = Math.min(W * [0.7, 0.86, 1][s], lim), c = [BP, AL, CF][s], X = (u) => x + dir * u;
+  function smuci(K, x, dir, y, W, s, o, lim, f = 1, lb = 9, so = 0, fd = 0) {   // (lb: how far back behind the bumper's face it may reach: the tyres' room; so: it stands off the bumper on two brackets that long, clear of the hook)
+    const h = Math.min([0.09, 0.15, 0.21][s] * f, y - 0.12), d = [0.03, 0.07, 0.12][s] * f + fd, L = Math.min([0.2, 0.28, 0.36][s] * f, d + lb), w = Math.min(W * [0.7, 0.86, 1][s], lim), c = [BP, AL, CF][s], X = (u) => x + dir * u;
     const ring = (z, k) => [[X(-Math.min(0.1, lb + 0.05)), y + 0.004], [X(-0.004), y + 0.022], [X(d * k), y - 0.008], [X(Math.max(d * k - L, -lb)), y - 0.018 - h * k]].map(([a, b]) => [a, b, z]);
     K.skin([[-w, 0.6], [-w * 0.84, 1], [w * 0.84, 1], [w, 0.6]].map(([z, k]) => ring(z, k)), c, c, c, o);
     const r = [0, 0.026, 0.036][s], xe = X(s ? d + 2 * r - 0.007 : d + 0.002), v = w * [0.84, 0.7, 0.7][s]; fc(K, [[xe, y - 0.01, -v], [xe, y - 0.01, v], [xe, y - 0.028, v], [xe, y - 0.028, -v]], [AL, AL, RED][s], [dir, 0, 0], o);
@@ -108,18 +108,23 @@
   }
   function teren(K, n, m, M, el) {
     const s = st(n);
-    if (el === 0) return smuci(K, m.xf, 1, m.yf, m.w, s, { part: m.partF || 'bumperF' }, 9, m.k, m.lb);
+    if (el === 0) return smuci(K, m.xf, 1, m.yf, m.w, s, { part: m.partF || 'bumperF' }, 9, m.k, m.lb, 0, m.fd);
     if (el === 2) {   // (clear of the exhaust's tips)
       const ex = K.fitted && K.fitted.auspuh, ma = M && M.def && M.def.mounts.auspuh, T = ex && ma && DELI.tips ? DELI.tips(ex, ma) : m.exh ? [m.exh] : [];
       return smuci(K, m.xr, -1, m.yr, m.w, s, { part: m.partR || 'bumperR' }, Math.min(9, ...T.filter(t => Math.abs(t[0]) >= 0.15).map(t => Math.abs(t[0]) - t[1] - 0.03)), m.k, m.lb, m.so);
     }
     // rock sliders: a step board on brackets, a tube along its edge (2, 3), a red line (3)
-    const [a, b] = m.sill, out = [0.07, 0.11, 0.17][s], yb = m.ys - [0.05, 0.07, 0.09][s], t = [0.03, 0.035, 0.04][s], c = [BP, AL, CF][s], o = { part: 'body' }, bi = m.bi || 0;   // (bi: the brackets reach that much further in, where the sill lies behind the flares)
+    const [a, b] = m.sill, f = m.k || 1, out = [0.07, 0.11, 0.17][s] * f, yb = m.ys - [0.05, 0.085, 0.125][s] * f, t = [0.03, 0.035, 0.04][s] * f, c = [BP, AL, CF][s], o = { part: 'body' }, bi = m.bi || 0;   // (bi: the brackets reach that much further in, where the sill lies behind the flares)
     for (const sd of [-1, 1]) {
       const Z = (q) => sd * (m.ws + q), z = Z(out + 0.001);
       K.box((a + b) / 2, yb, Z(out / 2 - 0.02), b - a, t, out + 0.04, 0, c, null, false, o); fc(K, [[a, yb, z], [b, yb, z], [b, yb + t, z], [a, yb + t, z]], [AL, GR, RED][s], [0, 0, sd], o);
       for (const k of [0.15, 0.5, 0.85]) K.box(a + (b - a) * k, yb + t, Z(-0.055 - bi / 2), 0.06, Math.max(0.02, m.ys - yb - t + 0.06), 0.05 + bi, 0, GR, null, true, o);
-      if (s) K.bar([a + 0.03, yb + t + 0.02, Z(out)], [b - 0.03, yb + t + 0.02, Z(out)], s === 1 ? 0.026 : 0.034, s === 1 ? GR : CF2, o);
+      if (!s) continue;
+      K.bar([a + 0.03, yb + t + 0.02, Z(out)], [b - 0.03, yb + t + 0.02, Z(out)], s === 1 ? 0.026 : 0.034, s === 1 ? GR : CF2, o);
+      // (a plate from the board up to the sill: no gap over it any more; its ends slanted in)
+      const u = 0.06 * f, p = [[a + u, m.ys + 0.02, Z(0.004)], [b - u, m.ys + 0.02, Z(0.004)], [b, yb + t, Z(out * 0.62)], [a, yb + t, Z(out * 0.62)]], q = [Z(-0.05), yb + t];
+      fc(K, p, c, [0, 0.4, sd], o); for (const [i, j, x, dx] of [[0, 3, a, -1], [1, 2, b, 1]]) fc(K, [p[i], p[j], [x, q[1], q[0]], [p[i][0], p[i][1], q[0]]], K.shade(c, 0.8), [dx, 0, 0], o);
+      if (s === 2) fc(K, [[a + u, m.ys + 0.022, Z(0.008)], [b - u, m.ys + 0.022, Z(0.008)], [b - u * 0.8, m.ys, Z(0.014 + out * 0.1)], [a + u * 0.8, m.ys, Z(0.014 + out * 0.1)]], RED, [0, 0.4, sd], o);
     }
   }
 
@@ -254,7 +259,15 @@
   }
   // ---- TAIFUN LM's splitter (its sides and its diffuser as a car's): over its own slab, taller fences and more dive planes from stage to stage ----
   function lm(K, n, m, M, el) {
-    if (el) return avto(K, n, m, M, el);
+    if (el === 1) return avto(K, n, m, M, el);
+    if (el) {   // (under its own diffuser: a plank out behind the tail between end plates, longer, steeper and taller from stage to stage; under the exhaust and the tow hook)
+      const s = st(n), o = { part: m.partR || 'bumperR' }, xr = m.xr, W = m.w, L = [0.13, 0.27, 0.42][s], y0 = 0.1, y1 = [0.13, 0.23, 0.34][s], c = [BP, K.paint, CF][s], h = [0.05, 0.13, 0.25][s], zp = W + 0.012;
+      K.wingPlank(xr + 0.05, y0, xr - L, y1, 0.02, -W, W, c, o); K.wingPlank(xr - L + 0.014, y1 + 0.017, xr - L - 0.004, y1 + [0.026, 0.04, 0.05][s], 0.014, -W, W, [AL, BP, RED][s], o);
+      for (const sd of [-1, 1]) K.endplate([[xr + 0.1, y0 - 0.03], [xr - L - 0.02, y1 - 0.05], [xr - L - 0.02, y1 + h], [xr - 0.02, y0 + 0.13 + h], [xr + 0.1, y0 + 0.13 + h * 0.6]], sd * zp, 0.016, [BP, BP, CF2][s], o);
+      const Z = [[], [-0.32, 0.32], [-0.64, -0.32, 0, 0.32, 0.64]][s], at = (x) => y0 + (y1 - y0) * (xr + 0.05 - x) / (L + 0.05);
+      for (const z of Z) K.endplate([[xr - 0.04, at(xr - 0.04) + 0.004], [xr - L + 0.02, at(xr - L + 0.02) + 0.004], [xr - L + 0.02, at(xr - L + 0.02) - 0.07], [xr - 0.04, Math.max(0.05, at(xr - 0.04) - 0.04)]], z, 0.012, s === 2 ? RED : AL, o);
+      return;
+    }
     const s = st(n), P = K.paint, o = { part: 'bumperF' }, xe = [2.68, 2.76, 2.86][s], c = [BP, BP, CF][s], pl = (x0, y0, x1, y1, th, z0, z1, col) => K.wingPlank(x0, y0, x1, y1, th, Math.min(z0, z1), Math.max(z0, z1), col, o);
     pl(xe, 0.044, 2.3, 0.044, 0.018, -0.975, 0.975, c); fc(K, [[xe + 0.002, 0.046, -0.97], [xe + 0.002, 0.046, 0.97], [xe + 0.002, 0.06, 0.97], [xe + 0.002, 0.06, -0.97]], [AL, AL, RED][s], [1, 0, 0], o);
     for (const sd of [-1, 1]) {
@@ -323,7 +336,7 @@
     muscle: { 0: { xf: 2.36, w: 0.91, yf: 0.35 }, 1: { sill: [-0.87, 0.84], ws: 0.93, ys: 0.29 }, 2: { xr: -2.37, w: 0.91, yr: 0.36 }, krilo: { x: -2.2, w: 0.75, part: 'body', top: [[-2.2, 0.97], [-1.83, 1.02]] } },
     ev: { 0: { xf: 2.33, w: 0.9, yf: 0.21 }, 1: { sill: [-0.91, 0.95], ws: 0.97, ys: 0.25 }, 2: { xr: -2.34, w: 0.93, yr: 0.19 }, krilo: { x: -2.1, w: 0.72, part: 'body', top: [[-2.1, 0.88], [-1.76, 0.88]] } },
     // (what lies close by: turn signals, a tow hook, a rounder side)
-    tiger: { 0: { canY: 0.2 } }, panter: { 0: { canY: 0.17 } }, gad: { 2: { yr: 0.17, valY: 0.235 } }, jastreb: { 1: { ws: 0.82 } },
+    tiger: { 0: { canY: 0.2 } }, panter: { 0: { canY: 0.17 } }, gad: { 2: { yr: 0.17, valY: 0.235, valX: 0.09 } }, jastreb: { 0: { canY: 0.19 }, 1: { ws: 0.82 }, 2: { valY: 0.31 } }, lisica: { 0: { yf: 0.22, canY: 0.215 } },
     // the open racers and the kart
     strelica: { v: 'odprt', 0: { xf: 1.8, w: 0.15, wm: 0.62, yf: 0.2, ny: 0.28, nw: 0.15, sy: 0.235, partF: 'nose' }, 1: { sill: [-0.5, 0.5], ws: 0.31, zi: 0.2, ys: 0.12 }, 2: { xr: -1.79, w: 0.18, wm: 0.5, yr: 0.165, sy: 0.15, partR: 'body' } },
     blisk: { v: 'odprt', 0: { xf: 1.85, w: 0.25, wm: 0.6, yf: 0.25, ny: 0.4, nw: 0.185, zh: 0.27, partF: 'nose' }, 1: { sill: [-0.62, 0.82], ws: 0.33, zi: 0.2, ys: 0.27 }, 2: { xr: -1.85, w: 0.14, wm: 0.5, yr: 0.35, sy: 0.14, partR: 'tail' } },
@@ -337,7 +350,8 @@
     nosorogmt: { v: 'teren', 0: { xf: 2.57, w: 1.0, yf: 1.31, k: 1.4, lb: 0.02 }, 1: { sill: [-0.72, 0.76], ws: 1.14, ys: 1.3 }, 2: { xr: -2.55, w: 1.0, yr: 1.36, k: 1.4 } },
     slonmt: { v: 'teren', 0: { xf: 2.54, w: 1.0, yf: 1.305, k: 1.4, lb: 0.02 }, 1: { sill: [-0.72, 0.76], ws: 1.15, ys: 1.31 }, 2: { xr: -2.56, w: 1.0, yr: 1.36, k: 1.4, lb: 0 } },
     // off the road (their roof spoiler: krilo.x, y the roof's rear edge)
-    truck: { v: 'teren', 0: { xf: 2.63, w: 0.98, yf: 0.62 }, 1: { sill: [-0.92, 1.02], ws: 1.0, ys: 0.62 }, 2: { xr: -2.6, w: 0.98, yr: 0.64 } },
+    truck: { v: 'teren', 0: { xf: 2.63, w: 0.98, yf: 0.62, k: 1.5, fd: 0.06 }, 1: { sill: [-0.92, 1.02], ws: 1.0, ys: 0.62, k: 1.4 }, 2: { xr: -2.6, w: 0.98, yr: 0.64, k: 1.5 },   // (its wing on the cage's hoop over the bed)
+      krilo: { x: -2.2, w: 0.84, s: 1.15, front: -2.0, part: 'body', top: [[-2.4, 1.655], [-2, 1.655]] } },
     gozdar: { v: 'teren', 0: { yf: 0.62 }, 1: { ys: 0.64, ws: 1.02, bi: 0.1 } }, vran: { v: 'teren', 1: { ys: 0.58, ws: 1.06, bi: 0.06 }, 2: { w: 0.7, lb: 0.12 } }, pescenjak: { v: 'teren' },
     medved: { v: 'teren', 1: { ys: 0.41 }, krilo: { v: 'teren', x: -2.1, y: 1.82, w: 0.74, part: 'body' } },
     los4x4: { v: 'teren', 1: { ys: 0.54, ws: 1.04, bi: 0.06 }, krilo: { v: 'teren', x: -2.54, y: 1.91, w: 0.8, part: 'body' } },
