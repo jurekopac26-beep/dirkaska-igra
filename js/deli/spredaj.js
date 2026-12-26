@@ -46,9 +46,9 @@
     fc(K, Array.from({ length: k }, (_, i) => { const a = (i + 0.5) / k * Math.PI * 2, cs = Math.cos(a) * r, sn = Math.sin(a) * r; return [c[0] + e1[0] * cs + e2[0] * sn, c[1] + e1[1] * cs + e2[1] * sn, c[2] + e1[2] * cs + e2[2] * sn]; }), col, ax, o); };
   const add3 = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
   // a round lamp: its housing back from the front's middle c along -ax, the bezel (rim) and the lens on its front; on Visoki the reflector
-  // and the bulb in it. o: { part, host }; q: { d (the housing's depth), k (segments), cover (a cover's colour over the lens) }
+  // and the bulb in it. o: { part, host }; q: { d (the housing's depth), k (segments), cover (a cover's colour over the lens), open (no back: it is hidden) }
   const lamp = (K, c, ax, r, house, lens, rim, o, q) => { q = q || {}; const k = q.k || seg(K, 12);
-    K.cyl(add3(c, ax, -(q.d || 0.05)), add3(c, ax, -0.002), r, house, Object.assign({ n: k, capA: house, capB: null }, o));
+    K.cyl(add3(c, ax, -(q.d || 0.05)), add3(c, ax, -0.002), r, house, Object.assign({ n: k, capA: q.open ? null : house, capB: null }, o));
     disc(K, add3(c, ax, 0.0005), ax, r, k, rim, o);
     if (q.cover) { disc(K, add3(c, ax, 0.004), ax, r * 0.93, k, q.cover, o); return; }
     disc(K, add3(c, ax, 0.002), ax, r * 0.84, k, lens, o);
@@ -293,7 +293,52 @@
 
   // ================================================================ zmigavci: the indicators (front, the fenders' repeaters; the mirrors' and
   // the rear's on the options that have them), in place of the stock amber lenses
-  function zmigavci(K, n, m) {
+  // the room round the lens in cm, rows only where it is short of the usual [14, 9, 5, 5] and [9, 9, 3, 3]: f the front's and r the rear's
+  // [inward, outward, down, up], s the repeater's [back, forward, down, up]; yaw: how the face falls away outward (JASTREB's round wing)
+  const BLR = {
+    f: { miska: [11, 9, 5, 3], raketa: [14, 3, 5, 5], skorpijon: [14, 6, 2, 4], modras: [14, 6, 5, 5], jastreb: [4, 4, 4, 5], gad: [3, 5, 5, 4], zmaj: [1, 10, 6, 6], medved: [14, 0, 0, 0],
+      hrosc: [14, 7, 0, 5], kamen: [11, 3, 0, 6], superkombi: [14, 3, 6, 6], osa: [14, 2, 6, 6], gams: [14, 6, 5, 5], tur: [14, 9, 0, 0], zrcalni: [11, 3, 0, 6], skobec: [14, 9, 1, 5],
+      sovadirka: [3, 5, 5, 4], los4x4: [0, 9, 0, 0], mamut: [0, 9, 0, 0], nosorogmt: [0, 9, 0, 0], pmestni: [14, 1, 5, 5], pterenec: [14, 4, 6, 6] },
+    s: { panter: [9, 4, 3, 3], skorpijon: [0, 9, 0, 0], modras: [9, 3, 3, 3], pescenjak: [6, 3, 3, 3], hrosc: [2, 0, 0, 1], kozorog: [9, 2, 1, 3], tiger: [9, 0, 0, 0], kamen: [9, 1, 3, 3],
+      superkombi: [9, 2, 2, 3], osa: [9, 2, 2, 3], sakal: [4, 9, 3, 3], gams: [4, 9, 3, 3], zrcalni: [9, 1, 3, 3], mrozdirka: [9, 0, 0, 3], mamut: [0, 9, 0, 3], slonmt: [3, 9, 2, 3],
+      pkompaktnix: [6, 3, 3, 3], pmalix: [6, 3, 3, 3], postri: [0, 0, 3, 3], pkupex: [6, 3, 3, 3] },
+    r: { miska: [0, 4, 3, 3], raketa: [9, 2, 3, 3], skorpijon: [9, 3, 3, 3], jastreb: [9, 9, 3, 0], hrosc: [0, 0, 0, 3], kamen: [9, 9, 0, 0], vran: [9, 3, 3, 2], los4x4: [9, 6, 3, 3] },
+    yaw: { jastreb: -0.72 } };
+  // the three that are sold (2, 5, 9; L 0, 1, 2), each a block of its own, growing from the stock lens's size: a clear glass in a chrome ring with
+  // the amber bulb in it; a long dark block, a white line over a row of LEDs; the longest, a wedge that widens to a point outward, with
+  // chevrons running to it. Every one has its lamp at the rear too (m.rear), so that the chase camera sees it
+  function blink(K, L, m, M) {
+    const F = m.front, S = m.side, R = m.rear, id = M.id, CH = K.chrome, t = [0.24, 0.6, 1][L], pr = [0.007, 0.011, 0.015][L], yw = BLR.yaw[id] || 0, yn = 1 / Math.hypot(1, yw);
+    // w x h the stock lens, W x H the dearest one's, room [a, b, down, up]; at(u, v, d): a point of the face, u along it (outward; forward on a side), d off it
+    const block = (w, h, W, H, room, dp, at, out, o) => {
+      const [ra, rb, rd, ru] = room.map(v => v / 100), eu = Math.min(Math.max(0, W - w), ra + rb), ev = Math.min(Math.max(0, H - h), rd + ru);
+      const a = Math.min(ra, Math.max(eu * 0.62, eu - rb)), d = Math.min(rd, Math.max(ev * 0.5, ev - ru));
+      const u0 = -w / 2 - t * a, u1 = w / 2 + t * (eu - a), v0 = -h / 2 - t * d, v1 = h / 2 + t * (ev - d), uc = (u0 + u1) / 2, vc = (v0 + v1) / 2, W1 = u1 - u0, H1 = v1 - v0;
+      const slab = (P, col) => K.plate(P.map(([u, v]) => at(u, v, (pr - dp) / 2)), pr + dp, col, o), pane = (P, col, k) => fc(K, P.map(([u, v]) => at(u, v, pr + k * 0.0014)), col, out, o);
+      const box4 = (c, e, b, f) => [[c - b, e - f], [c + b, e - f], [c + b, e + f], [c - b, e + f]];
+      const pill = (b, f, c) => [[-b, -f + c], [-b + c, -f], [b - c, -f], [b, -f + c], [b, f - c], [b - c, f], [-b + c, f], [-b, f - c]].map(([x, y]) => [uc + x, vc + y]);
+      if (L === 0) { const q = Math.min(W1, H1), c = q * 0.32, r = q * 0.27, k = K.hi ? 10 : 6;
+        slab(pill(W1 / 2, H1 / 2, c), CH); pane(pill(W1 / 2 - 0.006, H1 / 2 - 0.006, c * 0.8), [0.9, 0.92, 0.95], 1);
+        pane(Array.from({ length: k }, (_, i) => [uc + r * Math.cos(2 * Math.PI * i / k), vc + r * Math.sin(2 * Math.PI * i / k)]), AMB, 2); return; }
+      if (L === 1) { const k = Math.max(3, Math.min(6, Math.round(W1 / H1 * 1.2)));
+        slab(box4(uc, vc, W1 / 2, H1 / 2), [0.13, 0.13, 0.14]); pane(box4(uc, vc + H1 * 0.34, W1 / 2 - 0.006, H1 * 0.075), WHITE, 1);
+        for (let i = 0; i < k; i++) pane(box4(u0 + 0.004 + (W1 - 0.008) * (i + 0.5) / k, vc - H1 * 0.11, (W1 - 0.008) / k * 0.39, H1 * 0.27), AMB, 1); return; }
+      // the wedge: tip its point, y(u) its half height there
+      const tip = Math.min(H1 * 0.42, W1 * 0.2), y = (u) => H1 / 2 * (0.6 + 0.4 * (u - u0) / (W1 - tip)), ue = u1 - tip, k = Math.max(3, Math.min(6, Math.round(W1 / H1))), wd = (W1 - 0.012) / k;
+      const wedge = (e) => [[u0 + e, vc - y(u0) + e], [ue - e * 0.3, vc - H1 / 2 + e], [u1 - e * 1.3, vc], [ue - e * 0.3, vc + H1 / 2 - e], [u0 + e, vc + y(u0) - e]];
+      slab(wedge(0), ALB); pane(wedge(0.006), [0.1, 0.1, 0.11], 1);
+      for (let i = 0; i < k; i++) { const p = (i + 1) / k, ca = u0 + 0.007 + wd * i, cw = wd * 0.52, cs = Math.min(wd * 0.42, tip * 0.8), f = (y(ca + wd * 0.3) - 0.006) * 0.86, col = AMB2.map((v, j) => v + (AMB[j] - v) * p * p);
+        for (const s of [-1, 1]) pane([[ca, vc + s * f], [ca + cw, vc + s * f], [ca + cw + cs, vc], [ca + cs, vc]], col, 2); } };
+    const RF = BLR.f[id] || [14, 9, 5, 5], RS = BLR.s[id] || [9, 9, 3, 3], RB = BLR.r[id] || [9, 9, 3, 3];
+    for (const sd of [-1, 1]) { const i = sd < 0 ? 0 : 1;
+      const at1 = (u, v, d) => [F.x + u * yw + d * yn, F.y + v, sd * (F.z + u - d * yw * yn)], at2 = (u, v, d) => [S.x + u, S.y + v, sd * (S.z + d)], at3 = (u, v, d) => [R.x - d, R.y + v, sd * (R.z + u)];
+      const o1 = { part: F.parts ? F.parts[i] : F.part }, o2 = { host: S.hosts ? S.hosts[i] : S.host };
+      K.at(F.x, F.y, sd * F.z, () => block(F.w, F.h, F.w * 1.55 + 0.1, F.h * 1.4 + 0.018, RF, 0.05, at1, [1, 0, 0]), o1);
+      K.at(S.x, S.y, sd * S.z, () => block(0.065, 0.026, 0.17, 0.05, RS, 0.028, at2, [0, 0, sd]), o2);
+      if (R) K.at(R.x, R.y, sd * R.z, () => block(0.07, 0.026, 0.3, 0.056, [RB[0] + 4, RB[1] + 4, RB[2], RB[3]], 0.05, at3, [-1, 0, 0]), R.hosts ? { host: R.hosts[i] } : { part: R.part }); }
+  }
+  function zmigavci(K, n, m, M) {
+    if (n === 2 || n === 5 || n === 9) return blink(K, [2, 5, 9].indexOf(n), m, M);
     const F = m.front, S = m.side, R = m.rear, MI = m.mirror, CH = K.chrome;
     const CLEAR = [0.9, 0.91, 0.93], SMK = [0.2, 0.2, 0.22];
     // a lamp on a face: dir 'x' (the front), '-x' (the rear), 'z' / '-z' (a side): its lens a rounded rectangle w x h (r its corners),
@@ -312,11 +357,11 @@
       else if (L.leds) { const k = L.leds; for (let i = 0; i < k; i++) at(-w / 2 + w * (i + 0.5) / k, 0, Math.min(h * 0.5, w / k * 0.6), h * 0.5, L.dot || AMB); }
       else if (L.bulb) at(w * 0.1, 0, h * 0.62, h * 0.62, L.bulb);
       if (L.drl) at(0, h * 0.3, w * 0.94, h * 0.2, WHITE); };
-    // the option: the front's look, the repeater's (on the fenders, or on the mirrors), the rear's (k: segments; null: none)
+    // the other options (null: blink's own): the front's look, the repeater's (on the fenders, or on the mirrors), the rear's (k: segments; null: none)
     const looks = [
-      { lens: AMB, rib: true }, { lens: CLEAR, bulb: AMB }, { lens: SMK, bulb: AMB2 }, { lens: AMB, frame: CH },
-      { lens: CLEAR, leds: 4 }, { lens: SMK, leds: 4 }, { lens: CLEAR, leds: 4, mirror: true }, { lens: CLEAR, leds: 4, frame: CH },
-      { lens: [0.14, 0.14, 0.15], seq: 5 }, { lens: SMK, seq: 5 }, { lens: [0.14, 0.14, 0.15], seq: 5, rear: true }, { lens: [0.14, 0.14, 0.15], seq: 6, drl: true },
+      { lens: AMB, rib: true }, null, { lens: SMK, bulb: AMB2 }, { lens: AMB, frame: CH },
+      null, { lens: SMK, leds: 4 }, { lens: CLEAR, leds: 4, mirror: true }, { lens: CLEAR, leds: 4, frame: CH },
+      null, { lens: SMK, seq: 5 }, { lens: [0.14, 0.14, 0.15], seq: 5, rear: true }, { lens: [0.14, 0.14, 0.15], seq: 6, drl: true },
       { lens: CLEAR, leds: 5, rear: true }, { lens: [0.14, 0.14, 0.15], seq: 6, rear: true }, { lens: [0.14, 0.14, 0.15], seq: 6, drl: true, rear: true }, { lens: SMK, seq: 6, drl: true, rear: true, mirror: true, frame: CH }];
     const L = looks[n - 1]; if (!L) return;
     const seqLike = L.seq || L.leds, fw = seqLike ? F.w * 1.12 : F.w, fh = L.drl ? F.h * 1.2 : seqLike ? F.h * 0.8 : F.h;
@@ -336,13 +381,27 @@
   }
 
   // ================================================================ relijske_luci: the extra lamps (none stock): two on the bumper, four
-  // in front of the grille, a light bar on the roof or in the lower intake, a pod over the nose
+  // in front of the grille, a light bar on the roof or in the lower intake, a pod over the nose. The three in the shop: 1 two chrome bowls
+  // behind stone guards on the bumper, 12 a bar of LEDs across the roof with a round lamp turned out at each end, 16 the works pod of four
+  // large lamps moulded on the bonnet's edge and a smaller one of two on the roof
   DELI.noseLamps = (n) => !!n && (n <= 8 || n >= 13);   // (the rally lamps in front of the nose, on the bumper or over it: vlecne_kljuke's underLamps, behindLamps)
   DELI.podLamps = (n) => !!n && n >= 13;   // (the pods over the bumper's face: vlecne_kljuke's underPod)
-  function relijske(K, n, m) {
+  // the cars with large lamps of their own (a lorry's roof bar, LEV's nose pod), which every bought one outgrows: rail (tubes across the bumper)
+  // [half width, radius, gap between the two (0: one)], r the round lamps, bar [half width, height, depth, end lamps' radius], pod [half width,
+  // height], top (the pod on the roof) [half width, height]
+  const LORRY = { rail: [1.04, 0.038, 0.2], r: 0.165, bar: [0.92, 0.2, 0.12, 0.14], pod: [0.8, 0.34], top: [0.62, 0.32] };
+  const BIG = { r: 0.17, z: 0.44, bar: [0.96, 0.17, 0.12, 0.13], pod: [0.8, 0.34], top: [0.62, 0.32] };   // the lorries without lamps of their own
+  const RELT = { zrcalni: LORRY, kamen: LORRY, mamut: Object.assign({}, LORRY, { rail: [0.92, 0.037, 0.2], bar: [0.84, 0.2, 0.12, 0.14], pod: [0.72, 0.34] }),
+    gams: { roof: 0.34 }, skorpijon: { roof: 0.29, tail: 0.1 }, vidra: { roof: 0.31, sink: 0.003 }, jezek: { tail: 0.14 }, pelektricni: { tail: 0.055 }, hrosc: { roof: 0.36, up: 0.1 }, titan: BIG, cisterna: BIG, goljat: BIG, miska: { roof: 0.4 }, mrmot: { roof: 0.46 },
+    tur: { rail: [0.75, 0.028, 0], r: 0.137, bar: [0.72, 0.14, 0.1, 0.1] }, lev: { rail: [0.45, 0.02, 0], r: 0.11, bar: [0.36, 0.1, 0.09, 0.085] } };
+  // the main loft's sections (look.body.secs rows: x, w, yb, ybelt, wt, yt, cr, kind): field i at x
+  const prop = (K, x, i) => { const Q = K.body.secs, L = Q.length - 1; if (x <= Q[0][0]) return Q[0][i]; if (x >= Q[L][0]) return Q[L][i];
+    for (let k = 0; k < L; k++) if (x <= Q[k + 1][0]) return Q[k][i] + (Q[k + 1][i] - Q[k][i]) * (x - Q[k][0]) / ((Q[k + 1][0] - Q[k][0]) || 1); return Q[L][i]; };
+  function relijske(K, n, m, M) {
     const P = K.paint, o = { part: m.part || 'bumperF' }, ob = { part: 'body' }, fw = [1, 0, 0], CH = K.chrome;
     const WARM = [1, 0.96, 0.82], COOL = [0.9, 0.95, 1], YEL = [1, 0.82, 0.2], LED = [0.86, 0.92, 1];
-    const [bx, by, bz] = m.bumper, [nx, ny] = m.nose, [ix, iy, iw, ih] = m.intake, [rx, rw, ry] = m.roof, [px, py0, py1, pw] = m.pod;
+    const [bx, by, bz] = m.bumper, [nx, ny] = m.nose, [ix, iy, iw, ih] = m.intake, [rx, rw, ry] = m.roof, [px, py0, py1, pw] = m.pod, T = (M && RELT[M.id]) || {};
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     // a lamp facing forward on a bracket down to the bumper (or the bar's tube): y0 the bracket's foot
     const front = (x, y, z, r, lens, rim, house, y0, q) => { lamp(K, [x, y, z], fw, r, house || BP, lens, rim, o, q);
       if (y0 != null) K.box(x - 0.03, y0, z, 0.03, y - r * 0.6 - y0, 0.025, 0, DK, null, false, o); };
@@ -362,8 +421,19 @@
       if (K.hi) for (const sd of [-1, 1]) K.rect(xb + 0.004, py1 - 0.01, sd * (pw - 0.06), 0.03, 0.02, DK, o); };   // (its straps over the bonnet's edge)
     const row = (k, y, w, r) => Array.from({ length: k }, (_, i) => [-w + 2 * w * i / (k - 1), y, r]);
     switch (n) {
-      case 1: case 2: case 3: case 4: {   // dve luči na odbijaču: halogen, brighter (chrome), LED (cool, black rim), yellow LED
-        const lens = n === 4 ? YEL : n === 3 ? LED : WARM, rim = n === 1 ? DK : n === 2 ? CH : BP, r = n >= 3 ? 0.07 : 0.078;
+      case 1: {   // dve okrogli, halogenski: a chrome bowl on a bracket down the bumper's face, its lens behind a stone guard
+        const r = T.r || 0.1, y = by - 0.078 + r, k = Math.max(10, seg(K, 14)), xl = bx + 0.1;
+        if (T.rail) for (const dy of T.rail[2] ? [0, T.rail[2]] : [0]) K.cyl([bx + T.rail[1], by - 0.05 + dy, -T.rail[0]], [bx + T.rail[1], by - 0.05 + dy, T.rail[0]], T.rail[1], CH, Object.assign({ n: 8, capA: CH, capB: CH }, o));
+        for (const sd of [-1, 1]) { const z = sd * (T.z || Math.max(bz, r + 0.02));
+          K.box(bx + 0.02, by - 0.078, z, 0.08, y - r * 0.5 - by + 0.078, 0.05, 0, DK, null, false, o);
+          K.cyl([bx + 0.004, y, z], [xl, y, z], r * 0.55, T.z ? BP : CH, Object.assign({ n: k, r2: r, capA: null, capB: null }, o));   // (a black bowl on a lorry's silver bumper)
+          disc(K, [xl + 0.0005, y, z], fw, r, k, T.z ? BP : CH, o); disc(K, [xl + 0.002, y, z], fw, r * 0.86, k, WARM, o);
+          if (K.hi) { disc(K, [xl + 0.0028, y, z], fw, r * 0.42, 8, [1, 0.99, 0.93], o); disc(K, [xl + 0.0034, y, z], fw, r * 0.14, 6, [1, 0.98, 0.9], o); }
+          for (const q of K.hi ? [-0.42, 0, 0.42] : [0]) { const l = 2 * r * Math.sqrt(1 - q * q) * 0.96;
+            K.rect(xl + 0.005, y + q * r, z, l, r * 0.09, CH, Object.assign({ dir: 'x' }, o)); K.rect(xl + 0.0056, y, z + q * r, r * 0.09, l, CH, Object.assign({ dir: 'x' }, o)); } }
+        break; }
+      case 2: case 3: case 4: {   // dve luči na odbijaču: brighter (chrome), LED (cool, black rim), yellow LED
+        const lens = n === 4 ? YEL : n === 3 ? LED : WARM, rim = n === 2 ? CH : BP, r = n >= 3 ? 0.07 : 0.078;
         for (const sd of [-1, 1]) front(bx + 0.056, by, sd * bz, r, lens, rim, null, by - 0.075); break; }   // (the housing's back on the bumper's face)
       case 5: case 6: case 7: case 8: {   // štiri pred masko na cevi (LED, yellow, covers)
         const lens = n === 7 ? YEL : n === 6 ? LED : WARM, rim = n === 5 ? CH : BP, y = ny, x = nx + 0.11, r = 0.08;
@@ -375,12 +445,36 @@
       case 9: roofBar(0.42, K.hi ? 10 : 6, LED); break;                                          // letev na strehi
       case 10: bar(ix + 0.012, iy - 0.025, iw * 0.38, 0.05, K.hi ? 12 : 8, LED, o); break;        // LED-letev v maski (the lower intake)
       case 11: roofBar(0.6, K.hi ? 14 : 8, LED); break;                                          // široka letev
-      case 12: { const y = roofBar(0.45, K.hi ? 10 : 6, LED);                                     // letev s stranskimi: lamps at its ends, turned out into the bend
-        for (const sd of [-1, 1]) { const a = 0.6, ax = [Math.cos(a), 0, sd * Math.sin(a)]; lamp(K, [rx + 0.03, y + 0.034, sd * 0.5], ax, 0.04, BP, LED, CH, ob, { d: 0.04 }); } break; }
+      case 12: {   // letev s stranskimi: two rows of LEDs across the whole roof, cooling ribs on the back, a round lamp turned out into the bend at each end
+        const B = T.bar || [Math.max(0.3, ry != null ? Math.min(rw, 0.6) - 0.08 : (T.roof || prop(K, rx, 4)) - 0.15), 0.1, 0.085, 0.082], [w, h, d, r] = B, y = topR(rx, 0) + (T.up || 0.03), xf = rx + 0.04, xk = xf - d;
+        for (const sd of [-1, 1]) { const z = sd * (m.roofFeet != null ? Math.min(w * 0.6, m.roofFeet) : w * 0.6), y0 = Math.min(topR(rx - 0.06, z), topR(rx - 0.02, z)); K.box(rx - 0.04, y0 - 0.002, z, 0.04, y - y0 + 0.006, 0.05, 0, AL, null, false, ob); }
+        K.box((xf + xk) / 2, y, 0, d, h, w * 2, 0, BP, GR, false, ob);
+        const c = K.hi ? 10 : 6, cw = (2 * w - 0.03) / c, ch = (h - 0.02) / 2;
+        for (let j = 0; j < 2; j++) for (let i = 0; i < c; i++) K.rect(xf + 0.001, y + 0.01 + ch * (j + 0.5), -w + 0.015 + cw * (i + 0.5), cw * 0.84, ch * 0.78, LED, Object.assign({ dir: 'x' }, ob));
+        for (let i = 0, k = K.hi ? 14 : 7; i < k; i++) K.rect(xk - 0.001, y + h / 2, -w + 2 * w * (i + 0.5) / k, w * 0.7 / k, h * 0.76, ALB, Object.assign({ dir: '-x' }, ob));
+        for (const sd of [-1, 1]) { const a = 0.6, ax = [Math.cos(a), 0, sd * Math.sin(a)];
+          K.box((xf + xk) / 2, y - 0.01, sd * (w + 0.007), d + 0.02, h + 0.02, 0.014, 0, AL, null, false, ob);
+          lamp(K, [xf + 0.012, y + h / 2, sd * (w + 0.014 + r * 0.75)], ax, r, BP, LED, CH, ob, { d: r * 0.95, k: Math.max(9, seg(K, 12)) }); }
+        break; }
       case 13: pod(BP, row(4, (py0 + py1) / 2, pw - 0.15, 0.09), 0.09, WARM, CH); break;          // relijski, 4 luči
       case 14: pod(BP, row(6, (py0 + py1) / 2, pw - 0.1, 0.07), 0.07, WARM, CH); break;          // relijski, 6 luči
       case 15: pod(BP, row(4, (py0 + py1) / 2, pw - 0.15, 0.09), 0.09, [1, 0.93, 0.78], BP, true); break;   // z ogrevanjem: the heater's wires on the lenses
-      case 16: pod(P, row(4, (py0 + py1) / 2, pw - 0.15, 0.095), 0.095, COOL, CH); break;         // tovarniški (in the body's paint)
+      case 16: {   // tovarniški: a pod moulded in the body's paint on the bonnet's front edge, four deep lamps in it, and one of two on the roof's
+        // a shell across the car, its rings at the half widths ws: [z, the ring's points (x, y)]
+        const shell = (rings, cols, oo) => K.skin(rings.map(([z, pts]) => pts.map(q => [q[0], q[1], z])), (k, e) => cols[e], P, P, oo);
+        const lorry = py0 > py1, H = T.pod ? T.pod[1] : 0.27, W = T.pod ? T.pod[0] : Math.min(clamp(pw, 0.5, 0.66), prop(K, px - 0.1, 1) + 0.02);
+        const yn = lorry ? 0 : K.topY(px - 0.1, 0), yb = lorry ? (py0 + py1 - H) / 2 : Math.max(py0, yn - 0.1), ya = yb + H, xf = px + 0.1;
+        const back = (x, z) => lorry ? [px - 0.005, ya + 0.02] : [x, K.topY(x, z) + 0.004], tail = K.fitted.hauba ? 0.2 : 0.3, foot = lorry ? 0.005 : 0.03;
+        const full = (z) => [z, [[xf, yb], [xf, ya], [xf - 0.06, ya + 0.03], back(px - tail, z), [px - foot, yb]]],
+          end = (z) => [z, [[px + 0.03, yb + 0.03], [px + 0.03, ya - 0.05], [px - 0.004, ya - 0.03], lorry ? [px - 0.006, ya - 0.04] : back(px - tail + 0.05, z), [px - foot, yb + 0.03]]];
+        shell([end(-W), full(-W + 0.1), full(W - 0.1), end(W)], [CF, P, P, P, BP], o);
+        const s1 = (W - 0.08) / 2, r1 = Math.min(0.125, s1 * 0.47, H / 2 - 0.012) * (T.pod ? 1.2 : 1), kl = Math.max(9, seg(K, 13));
+        for (const q of [-1.5, -0.5, 0.5, 1.5]) lamp(K, [xf + 0.035, (yb + ya) / 2, q * s1], fw, r1, BP, COOL, CH, o, { d: 0.034, k: kl, open: true });
+        const V = T.top || [Math.min(0.36, (T.roof || prop(K, rx, 4)) - 0.05), 0.235], yr = topR(rx, 0), r2 = Math.min(V[1] / 2 - 0.012, V[0] * 0.46), xb = rx - (K.fitted.stresna_zajemalka || K.fitted.streha || ry != null ? Math.min(0.08, T.tail || 1) : T.tail || 0.24), yf = yr + (ry != null ? 0 : 0.012), yk = ry != null ? -(T.sink || 0.012) : 0.002;
+        const over = (z, d, e) => [z, [[rx + 0.045 - d, yf], [rx + 0.045 - d, yr + V[1] - e], [rx - d, yr + V[1] + 0.015 - e], [xb + d, topR(xb + d, z) + yk]]];
+        shell([over(-V[0], 0.03, 0.04), over(-V[0] + 0.06, 0, 0), over(V[0] - 0.06, 0, 0), over(V[0], 0.03, 0.04)], [CF, P, P, BP], ob);
+        for (const sd of [-1, 1]) lamp(K, [rx + 0.08, yr + 0.01 + V[1] / 2, sd * V[0] * 0.48], fw, r2, BP, COOL, CH, ob, { d: 0.034, k: kl, open: true });
+        break; }
     }
   }
 
