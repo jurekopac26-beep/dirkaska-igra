@@ -927,10 +927,11 @@ window.DR = (function () {
   // narrowing to nothing), turn (s: how slowly the camera turns), aim (s: how gently it follows the point), back, up, ahead (m: the camera
   // behind the point, over it, and where it looks ahead of it), fogD (m: the haze, as for a camera this far from what it looks at:
   // Render.setShot), cull (m: the world's own things left out past this), plantR (m: the planted land drawn this far round the camera),
-  // clear (m: the camera at least this high over the land under it), alt (the real heights at the start and the finish), places
-  // ([{ n, d }]: the places named over the video)
+  // clear (m: the camera at least this high over the land under it), dot (the glowing point: its glow this part of the picture's height
+  // either side of it, the same in every frame of every track, however near the camera comes on a hairpin or over a steep slope), alt (the
+  // real heights at the start and the finish), places ([{ n, d }]: the places named over the video)
   function flyInit(o) {
-    o = Object.assign({ W: 704, H: 432, fps: 30, speed: 326, loop: true, ease: 0.12, start: 0, startK: 0.75, end: 2.4, trail: 1500, turn: 0.8, aim: 0.3, fov: 37, back: 411, up: 263, ahead: 206, fogD: 700, cull: 3400, plantR: 3400, clear: 70, places: [], alt: null }, o || {});
+    o = Object.assign({ W: 704, H: 432, fps: 30, speed: 326, loop: true, ease: 0.12, start: 0, startK: 0.75, end: 2.4, trail: 1500, turn: 0.8, aim: 0.3, fov: 37, back: 411, up: 263, ahead: 206, fogD: 700, cull: 3400, plantR: 3400, clear: 70, dot: 0.14, places: [], alt: null }, o || {});
     const open = T.finishS > T.startS, a0 = T.startS, b0 = open ? T.finishS : T.startS + T.len, ring = !!o.loop && !open, pts = [];
     // the road's points 6 m apart from the start to the finish; a circuit in a loop: evenly round the whole lap, the last one a step before
     // the start line, and whatever looks along the road goes on round it (at: a value at a place along the points, round the circuit or held
@@ -1029,8 +1030,10 @@ window.DR = (function () {
     const F = FL, o = F.o, u = F.U[k], i = F.ring ? Math.floor(u) % F.n : Math.min(F.n - 2, Math.floor(u)), f = F.ring ? u - Math.floor(u) : u - i, a = F.pts[i], b = F.pts[(i + 1) % F.n];
     const p = { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, z: a.z + (b.z - a.z) * f, d: F.ring ? (i + f) * F.ds : a.d + (b.d - a.d) * f };
     if (o.loop) flyTrail(F, u, p); else F.ribbon.geometry.setDrawRange(0, i * 6);
-    F.dot.position.set(p.x, p.y + 6, p.z); F.dot.scale.set(90, 90, 1);
     const px = F.CX[k], py = F.CY[k], pz = F.CZ[k], tx = F.AX[k], ty = F.AY[k], tz = F.AZ[k], W = Render.world, cam = Render.camera, far = o.fogD * 5.5 + 300;
+    // (as deep in the picture as the point is, so wide its sprite: always as large on the screen)
+    const depth = ((p.x - px) * (tx - px) + (p.y + 6 - py) * (ty - py) + (p.z - pz) * (tz - pz)) / Math.hypot(tx - px, ty - py, tz - pz), size = 4 * o.dot * Math.max(1, depth) * Math.tan(o.fov * Math.PI / 360);
+    F.dot.position.set(p.x, p.y + 6, p.z); F.dot.scale.set(size, size, 1);
     if (W) W.farClip = false;
     if (cam && Math.abs(cam.far - far) > 1) { cam.far = far; cam.updateProjectionMatrix(); }
     cullFar(o.cull, px, py, pz); plantCull(px, pz, o.plantR);
