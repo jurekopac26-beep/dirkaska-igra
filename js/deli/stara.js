@@ -1,11 +1,13 @@
-/* The garage's parts on the three old bodies (K110): FORMULA ORKAN, TAIFUN LM, SAMUM 4x4. They have no kit (no look, no file in
+/* The garage's parts on the old bodies: FORMULA ORKAN, TAIFUN LM, SAMUM 4x4 (K110); KAZE RS, BURJA R7, VIHAR V8 and STRELA EV have only
+   the four spoilers here (26. 12., the end of the file; the places: js/deli/spojlerji.js), their other parts as before. They have no kit (no look, no file in
    js/cars/): their shapes are render.js's own (formulaGeometry, lmGeometry, truckGeometry). Each gets its mounts here, as a patch of its
    model (core.js, registerVehicles): where a part of docs/deli.md goes on it, in metres (x forward, y up, z right; measured from the
    body's geometry). Only what such a vehicle has: what it has not is left out, with the reason in docs/deli/<id>.md.
 
    Who draws: the garage alone (js/garage3d.js, oldDeliFit): Render.oldDeli runs the kit's builders (js/deli/*.js) on a ghost of the
    body (mounts.lupina: the body's outline for K.topY and the decals; BODIES' sections when it gives none) and lays what they drew over
-   the old body as one mesh. The stock car and the race are as before.
+   the old body as one mesh. The stock car is as before; on the track an old body
+   shows only its four spoilers (oldFit in js/render.js, 26. 12.).
    lupina is no element (DELI.has: false): the menus never see it. */
 var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
 (function () {
@@ -81,4 +83,5 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
     filter_zraka: { x: -0.75, y: 0.8, z: 0 }, akumulator: { x: -0.9, y: 0.2, z: 0.2 }, turbo: { x: -1.6, y: 0.35, z: 0 }, cip: { x: -0.5, y: 0.3, z: 0.25 },
     vzmeti: { in: 0.2, top: 0.5, seat: 0.3 }, amortizerji: { in: 0.2, top: 0.5 }, stabilizatorji: { in: 0.2, floor: 0.12 },
   } });
+  for (const id of ['kaze', 'rally', 'muscle', 'ev']) VEHICLE_DEFS.push({ id, patch: true, mounts: { lupina: { vse: true } } });   // (vse: the rest of their parts as without mounts)
 })();

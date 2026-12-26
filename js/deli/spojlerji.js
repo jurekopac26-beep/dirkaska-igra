@@ -230,7 +230,7 @@
   // lower edge of its end plates (its upper flap opens: the new ones stay clear of it)
   function visoko(K, n, m) {
     const s = n < 10 ? 0 : n < 16 ? 1 : 2, P = K.paint, o = { part: m.part || 'bumperR' }, c = [BP, P, CF][s], x = m.x, w = m.w + [0.01, 0.05, 0.12][s], pl = (x0, y0, x1, y1, th, col) => K.wingPlank(x + x0, y0, x + x1, y1, th, -w, w, col, o);
-    const T = m.yt + [0.14, 0.28, 0.46][s], B = -[0.3, 0.38, 0.5][s], yl = m.yl;
+    const T = m.yt + [0.14, 0.28, 0.46][s] * (m.h || 1), B = -[0.3, 0.38, 0.5][s], yl = m.yl;
     for (const sd of [-1, 1]) {
       K.endplate([[x + 0.28, yl + [0.14, 0.02, -0.04][s]], [x + B + 0.06, yl + [0.14, -0.02, -0.08][s]], [x + B, T - 0.16], [x + B, T], [x, T], [x + 0.28, T - 0.2]], sd * (w + 0.012), 0.022, c, o);
       const z = sd * (w + 0.0245), q = (ya, yb, col) => fc(K, [[x + B + 0.03, ya, z], [x + 0.24, ya, z], [x + 0.24, yb, z], [x + B + 0.03, yb, z]], col, [0, 0, sd], o);
@@ -317,6 +317,13 @@
     titan: { v: 'tovornjak', 0: { xf: 2.95, w: 1.22, yf: 0.33 }, 1: { sill: [-1.38, 0.98], ws: 1.23, ys: 0.38 }, 2: { xr: -2.95, w: 1.2, yr: 0.65 }, krilo: { v: 'tovornjak', xb: 2.2, w: 1.04 } },
     formula: { v: 'formula', krz: [-2.0, 0.42], fs: 0.35, 0: {}, 1: {}, 2: {}, krilo: { v: 'formula', x: -2.4, w: 0.5, yt: 1.06, yl: 0.48, part: 'bumperR' } },
     lm: { v: 'lm', krz: [-1.9, 0.7], 0: { xf: 2.56, w: 0.97, yf: 0.06 }, 1: { sill: [-0.97, 1.07], ws: 0.98, ys: 0.06 }, 2: { xr: -2.44, w: 0.95, yr: 0.18 }, krilo: { v: 'lm', x: -2.24, w: 0.92, yt: 1.16, yl: 0.7, part: 'bumperR' } },
+    // (the other old bodies: 26. 12.; KAZE's and BURJA's own wing stays, the new one goes round and over it)
+    kaze: { 0: { xf: 2.2, w: 0.84, yf: 0.33 }, 1: { sill: [-0.87, 0.77], ws: 0.885, ys: 0.27 }, 2: { xr: -2.2, w: 0.86, yr: 0.32 }, krilo: { v: 'lm', x: -1.86, w: 0.82, yt: 1.17, yl: 0.95, h: 0.8, part: 'body' } },
+    rally: { 0: { xf: 2.0, w: 0.89, yf: 0.32 }, 1: { sill: [-0.82, 0.72], ws: 0.9, ys: 0.3 }, 2: { xr: -2.0, w: 0.89, yr: 0.36 }, krilo: { v: 'lm', x: -1.67, w: 0.95, yt: 1.6, yl: 1.36, h: 0.75, part: 'body' } },
+    muscle: { 0: { xf: 2.36, w: 0.91, yf: 0.35 }, 1: { sill: [-0.87, 0.84], ws: 0.93, ys: 0.29 }, 2: { xr: -2.37, w: 0.91, yr: 0.36 }, krilo: { x: -2.2, w: 0.75, part: 'body', top: [[-2.2, 0.97], [-1.83, 1.02]] } },
+    ev: { 0: { xf: 2.33, w: 0.9, yf: 0.21 }, 1: { sill: [-0.91, 0.95], ws: 0.97, ys: 0.25 }, 2: { xr: -2.34, w: 0.93, yr: 0.19 }, krilo: { x: -2.1, w: 0.72, part: 'body', top: [[-2.1, 0.88], [-1.76, 0.88]] } },
+    // (what lies close by: turn signals, a tow hook, a rounder side)
+    tiger: { 0: { canY: 0.2 } }, panter: { 0: { canY: 0.17 } }, gad: { 2: { yr: 0.17, valY: 0.235 } }, jastreb: { 1: { ws: 0.82 } },
     // the open racers and the kart
     strelica: { v: 'odprt', 0: { xf: 1.8, w: 0.15, wm: 0.62, yf: 0.2, ny: 0.28, nw: 0.15, sy: 0.235, partF: 'nose' }, 1: { sill: [-0.5, 0.5], ws: 0.31, zi: 0.2, ys: 0.12 }, 2: { xr: -1.79, w: 0.18, wm: 0.5, yr: 0.165, sy: 0.15, partR: 'body' } },
     blisk: { v: 'odprt', 0: { xf: 1.85, w: 0.25, wm: 0.6, yf: 0.25, ny: 0.4, nw: 0.185, zh: 0.27, partF: 'nose' }, 1: { sill: [-0.62, 0.82], ws: 0.33, zi: 0.2, ys: 0.27 }, 2: { xr: -1.85, w: 0.14, wm: 0.5, yr: 0.35, sy: 0.14, partR: 'tail' } },
