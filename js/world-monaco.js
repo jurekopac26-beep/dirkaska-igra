@@ -401,7 +401,7 @@
 
     /* ---- ulice in stopnice: trakovi po tleh (ne mečejo sence). Ulice: asfalt z robnima črtama, pri širših (od 6 m) še prekinjena sredinska;
        stopnice: kamen s črtami stopnic. Čez strmo brežino (višinski model s celico 30 m ne pozna opornih zidov) se ulica ne riše. Robniki ulic: spodaj. ---- */
-    const quay = new Chunks(170, true), QU = (p) => [p[0] / 4, p[2] / 4];   // obala in pomoli: beton s fugami na 4 m
+    const quay = new Chunks(170, true), QU = (p) => [p[0] / 4, p[2] / 4];   // obala in pomoli: kamnite plošče, ploščica 4 m
     const strC = new Chunks(170, true), rGrid = new Map(), rEdge = [], RG = 12; let rId = 0;
     const ribbon = (flat, w, col, lift, st) => { const pts = [], id = ++rId, L = [0];
       for (let k = 0; k + 3 < flat.length; k += 2) { const ax = flat[k] / 10, az = flat[k + 1] / 10, bx = flat[k + 2] / 10, bz = flat[k + 3] / 10, m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 3)); for (let q = k ? 1 : 0; q <= m; q++) pts.push([lerp(ax, bx, q / m), lerp(az, bz, q / m)]); }
@@ -478,7 +478,7 @@
       const free = (x, z) => !overTun(x, z, 38);
       for (const p of PV) { if (p.pts.length < 3) continue;
         if (p.k === 4) { drape(p.pts, 0.04, [0.74, 0.66, 0.52], [1 / 5, 0], asf, free, p.holes); continue; }   // (gradbišče po OSM: gola zemlja in gramoz, brez robnika)
-        if (p.k === 2) drape(p.pts, 0.05, vary([1.0, 0.98, 0.93], R, 0.04), [1 / 14, 0], pav, free, p.holes);
+        if (p.k === 2) drape(p.pts, 0.05, vary([1.0, 0.98, 0.93], R, 0.04), [1 / 6, 0], pav, free, p.holes);
         else if (p.k === 1) drape(p.pts, 0.06, vary([0.42, 0.42, 0.44], R, 0.05), [1 / 9, 0], asf, free, p.holes);
         else drape(p.pts, 0.06, [0.3, 0.5, 0.42], null, far, free, p.holes);
         kerb(p.pts.concat([p.pts[0]]), 0.3, 0.12, (x, z) => clr(x, z) > 2.9 && free(x, z) && !inBld(x, z, 0) && dg(x, z) < 220); }
@@ -859,8 +859,8 @@
     const SOIL = {
       // tla med stavbami: betonske plošče različnih tonov, madeži, zaplate, razpoke
       tla: 'vec2 q = mat2( 0.82, 0.572, -0.572, 0.82 ) * p; float u = 1.0 - smoothstep( 60.0, 190.0, dst ), l = dot( d, vec3( 0.3, 0.59, 0.11 ) ), ty = mcH( q / vec2( 46.0, 34.0 ) + 7.0 ), aA = step( ty, 0.42 ) * smoothstep( 0.93, 0.97, vMn.y ), aS = step( 0.74, ty ), sz = mix( 3.2, 1.15, aS );' +
-        ' d = mix( mix( d, vec3( l ) * vec3( 1.05, 1.0, 0.93 ), 0.65 ) * 1.22, vec3( l ) * vec3( 0.8, 0.81, 0.82 ), aA ); d *= mix( vec3( 1.0 ), vec3( 1.0, 0.95, 0.9 ), aS ); d *= 0.86 + 0.3 * mix( b1.r, b2.g, 0.3 ); d *= mix( vec3( 1.1, 1.02, 0.91 ), vec3( 1.0, 0.99, 0.99 ), smoothstep( 0.35, 0.65, b3.r ) );' +
-        ' d *= 1.0 - u * ( 1.0 - aA ) * 0.2 * ( mcH( q / sz ) - 0.5 ); d *= 1.0 - u * ( 1.0 - aA ) * ( 0.3 - 0.18 * aS ) * mcJ( q / sz, ( 0.038 + dst * 0.0022 ) / sz ); { vec2 z = floor( q / 3.2 ); float bd = ( 1.0 - aA ) * ( 1.0 - aS ) * max( step( 3.5, mod( z.y, 5.0 ) ), step( 6.5, mod( z.x, 8.0 ) ) ); d *= 1.0 - bd * ( 0.17 + 0.16 * u * ( mcH( q / 0.4 ) - 0.5 ) + 0.12 * u * ( 1.0 - smoothstep( 14.0, 45.0, dst ) ) * mcJ( q / 0.4, 0.09 + dst * 0.004 ) ); } { vec2 z = q / vec2( 7.0, 4.5 ) + 31.0; float h = step( 0.86, mcH( z ) ); d *= 1.0 - h * u * ( 0.16 + 0.24 * mcJ( z, 0.012 ) ); }' +
+        ' d = mix( mix( d, vec3( l ) * vec3( 1.05, 1.0, 0.93 ), 0.82 ) * 1.2, vec3( l ) * vec3( 0.8, 0.81, 0.82 ), aA ); d *= mix( vec3( 1.0 ), vec3( 1.0, 0.95, 0.9 ), aS ); d *= 0.86 + 0.3 * mix( b1.r, b2.g, 0.3 ); d *= mix( vec3( 1.1, 1.02, 0.91 ), vec3( 1.0, 0.99, 0.99 ), smoothstep( 0.35, 0.65, b3.r ) );' +
+        ' d *= 1.0 - u * ( 1.0 - aA ) * 0.2 * ( mcH( q / sz ) - 0.5 ); d *= 1.0 - u * ( 1.0 - aA ) * ( 0.3 - 0.18 * aS ) * mcJ( q / sz, ( 0.038 + dst * 0.0022 ) / sz ); { float uf = ( 1.0 - aA ) * ( 1.0 - aS ) * ( 1.0 - smoothstep( 22.0, 65.0, dst ) ); d *= 1.0 - uf * ( 0.16 * mcJ( q / 0.8, 0.03 + dst * 0.0024 ) + 0.1 * ( mcH( q / 0.8 ) - 0.5 ) ); } { vec2 z = floor( q / 3.2 ); float bd = ( 1.0 - aA ) * ( 1.0 - aS ) * max( step( 3.5, mod( z.y, 5.0 ) ), step( 6.5, mod( z.x, 8.0 ) ) ); d *= 1.0 - bd * ( 0.17 + 0.16 * u * ( mcH( q / 0.4 ) - 0.5 ) + 0.12 * u * ( 1.0 - smoothstep( 14.0, 45.0, dst ) ) * mcJ( q / 0.4, 0.09 + dst * 0.004 ) ); } { vec2 z = q / vec2( 7.0, 4.5 ) + 31.0; float h = step( 0.86, mcH( z ) ); d *= 1.0 - h * u * ( 0.16 + 0.24 * mcJ( z, 0.012 ) ); }' +
         ' d *= 1.0 - 0.3 * u * mcCr( b0, b2, b1.g, dst ); d *= 1.0 - 0.3 * u * mcJ( q / vec2( 46.0, 34.0 ), 0.005 ); d *= 1.0 - 0.2 * smoothstep( 0.45, 0.95, b2.g ) * b1.r; d *= 0.9 + 0.2 * mix( 0.5, b0.b, u ); d = mcL( d, p, 17.0, 0.6, dst );' + GRM.replace('GW', 'gs * 0.92') + ZID,
       asf: 'float u = 1.0 - smoothstep( 60.0, 190.0, dst ); d *= 0.78 + 0.36 * mix( b1.r, b2.g, 0.4 ); vec2 z = p / vec2( 9.0, 5.5 ); float h = mcH( z ); d *= 1.0 - 0.22 * step( 0.8, h ) + 0.1 * step( h, 0.1 ); d *= 1.0 - 0.3 * u * step( 0.8, h ) * mcJ( z, 0.02 ); d *= 1.0 - 0.3 * u * mcCr( b0, b2, b1.g, dst ); d = mcL( d, p, 19.0, 0.6, dst ); d *= 0.88 + 0.24 * mix( 0.5, b0.b, u );',
       str: 'float u = 1.0 - smoothstep( 60.0, 190.0, dst ); d *= 0.8 + 0.34 * mix( b1.r, b2.g, 0.45 ); d *= 1.0 - 0.28 * u * mcCr( b0, b2, b1.g, dst ); { vec2 z = p / vec2( 6.5, 11.0 ); float h = mcH( z ); d *= 1.0 - 0.13 * step( 0.78, h ) + 0.07 * step( h, 0.12 ); d *= 1.0 - 0.26 * u * step( 0.78, h ) * mcJ( z, 0.014 + dst * 0.0005 ); } d = mcL( d, p, 14.0, 0.7, dst ); d *= 0.8 + 0.18 * mix( 0.5, b0.b, u );',
@@ -880,7 +880,7 @@
       // robniki: zbledela barva, guma po temenu, umazanija
       plast: '', rob: 'float u = 1.0 - smoothstep( 60.0, 190.0, dst ), l = dot( d, vec3( 0.3, 0.59, 0.11 ) ); d = mix( d, vec3( l ) * vec3( 1.06, 1.0, 0.94 ), 0.2 + 0.2 * b1.r ); d *= 0.72 + 0.28 * mix( b2.g, b1.r, 0.4 ); d *= 1.0 - 0.4 * smoothstep( 0.45, 0.8, b0.g ) * ( 0.4 + 0.6 * b2.r ) * ( 0.5 + 0.5 * u ); d *= 0.9 + 0.2 * mix( 0.5, b0.b, u );',
       tlak: 'float u = 1.0 - smoothstep( 50.0, 170.0, dst ); d *= 0.78 + 0.34 * mix( b1.r, b2.g, 0.4 ); d *= mix( vec3( 1.05, 0.99, 0.92 ), vec3( 0.95, 0.98, 1.0 ), smoothstep( 0.35, 0.65, b3.r ) ); d *= 1.0 - 0.13 * u * ( mcH( p / 1.2 ) - 0.4 ); d *= 1.0 - 0.17 * smoothstep( 0.45, 0.95, b2.g ); d = mcL( d, p, 9.0, 0.5, dst );' + GRM.replace('GW', 'gs * 0.8') + ZID,
-      obala: 'float u = 1.0 - smoothstep( 60.0, 200.0, dst ); d *= 0.76 + 0.38 * mix( b1.r, b2.g, 0.45 ); d *= mix( vec3( 1.04, 1.0, 0.92 ), vec3( 0.95, 0.98, 1.0 ), smoothstep( 0.38, 0.62, b3.r ) ); d *= 1.0 - u * 0.17 * ( mcH( p / 4.0 ) - 0.35 ); d *= 1.0 - u * 0.2 * mcCr( b0, b2, b1.g, dst ); d = mcL( d, p, 16.0, 0.55, dst ); d *= 1.0 - 0.2 * smoothstep( 0.45, 0.95, b2.g ) * smoothstep( 0.2, 0.8, b1.r ); d *= 0.92 + 0.16 * mix( 0.5, b0.b, u );',
+      obala: 'float u = 1.0 - smoothstep( 60.0, 200.0, dst ); d *= 0.76 + 0.38 * mix( b1.r, b2.g, 0.45 ); d *= mix( vec3( 1.04, 1.0, 0.92 ), vec3( 0.95, 0.98, 1.0 ), smoothstep( 0.38, 0.62, b3.r ) ); d *= 1.0 - u * 0.09 * ( mcH( p / 4.0 ) - 0.35 ); d = mcL( d, p, 16.0, 0.55, dst ); { vec2 z = p / vec2( 5.0, 3.5 ) + 11.0; float h = step( 0.84, mcH( z ) ); d *= 1.0 - h * u * ( 0.13 + 0.2 * mcJ( z, 0.012 ) ); } d *= 1.0 - 0.2 * smoothstep( 0.45, 0.95, b2.g ) * smoothstep( 0.2, 0.8, b1.r ); d *= 0.92 + 0.16 * mix( 0.5, b0.b, u );',
       trava: 'float u = 1.0 - smoothstep( 40.0, 150.0, dst ), l = dot( d, vec3( 0.3, 0.59, 0.11 ) ); d = mix( d, vec3( l ) * vec3( 1.0, 1.06, 0.6 ), 0.72 ); d *= mix( vec3( 0.74, 0.86, 0.72 ), vec3( 1.16, 1.06, 0.84 ), smoothstep( 0.3, 0.72, b1.r * 0.6 + b2.g * 0.4 ) ); d *= 0.8 + 0.4 * mix( 0.5, b0.g, u ); d *= 0.86 + 0.28 * mix( 0.5, b0.b, u * 0.8 ); d = mix( d, vec3( 0.46, 0.39, 0.29 ) * ( 0.7 + 0.5 * b0.g ), 0.45 * smoothstep( 0.6, 0.95, b2.g ) );',
       // navpično in pobočja (brez slike): lise, curki po zidovih, drobno zrno
       kamen: 'float u = 1.0 - smoothstep( 30.0, 130.0, dst ); vec3 w = vMw; vec4 c1 = texture2D( mcN, vec2( ( w.x + w.z ) * 0.045, w.y * 0.011 ) ), c2 = texture2D( mcN, vec2( w.x + w.z * 0.7, w.y + w.z * 0.35 ) * 0.09 ); d *= 0.8 + 0.22 * b1.r + 0.18 * c2.g; d *= 1.0 - 0.26 * u * smoothstep( 0.5, 0.8, c1.g );' +
@@ -985,11 +985,12 @@
       for (let r = 0; r < 8; r++) { g2.fillStyle = '#9d978a'; g2.fillRect(128, r * 32, 128, 5); g2.fillStyle = '#f4efe4'; g2.fillRect(128, r * 32 + 5, 128, 2); }
       const t = new THREE.CanvasTexture(c); t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.RepeatWrapping; t.anisotropy = tex.paving.anisotropy; t.colorSpace = tex.paving.colorSpace; out.ownTex.push(t);
       const m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true }); m.userData.wet = true; soil(m, 'str'); add(strC, m, false, true); }
-    { const c = document.createElement('canvas'); c.width = c.height = 128; const g2 = c.getContext('2d'), Rt = rng(7717);   // beton obale in pomolov: plošče 4 m s fugo
-      g2.fillStyle = '#cfcbc2'; g2.fillRect(0, 0, 128, 128);
-      for (let k = 0; k < 2600; k++) { g2.fillStyle = Rt() < 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'; g2.fillRect(Rt() * 128, Rt() * 128, 1 + Rt() * 4, 1 + Rt() * 2); }
-      for (let k = 0; k < 14; k++) { g2.fillStyle = 'rgba(90,84,74,0.07)'; g2.fillRect(Rt() * 128, Rt() * 128, 6 + Rt() * 18, 4 + Rt() * 12); }
-      g2.fillStyle = '#8f8a80'; g2.fillRect(0, 0, 128, 2); g2.fillRect(0, 0, 2, 128); g2.fillStyle = 'rgba(255,255,255,0.25)'; g2.fillRect(2, 2, 126, 1); g2.fillRect(2, 2, 1, 126);
+    { const c = document.createElement('canvas'); c.width = c.height = 256; const g2 = c.getContext('2d'), Rt = rng(7717);   // obala: kamnite plošče (OSM: surface=paving_stones na pešpoteh ob pristanišču) 1 × 0,5 m v zamiku, na 4 m pas drobnih kock (vzorec: ocena); ploščica 4 m
+      g2.fillStyle = '#a39d92'; g2.fillRect(0, 0, 256, 256);
+      const st = (x, y, w, h, l) => { const q = Math.round(l + 12 * (Rt() - 0.5)); g2.fillStyle = `rgb(${q + 3},${q},${q - 7})`; for (const X of [x, x - 256]) g2.fillRect(X + 0.8, y + 0.8, w - 1.4, h - 1.4); };
+      for (let j = 0; j < 7; j++) for (let i = 0; i < 4; i++) st(i * 64 + (j % 2) * 32, 32 + j * 32, 64, 32, 205);
+      for (let j = 0; j < 4; j++) for (let i = 0; i < 32; i++) st(i * 8, j * 8, 8, 8, 176);
+      for (let k = 0; k < 5200; k++) { g2.fillStyle = Rt() < 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'; g2.fillRect(Rt() * 256, Rt() * 256, 1 + Rt() * 4, 1 + Rt() * 2); }
       const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = tex.paving.anisotropy; t.colorSpace = tex.paving.colorSpace; out.ownTex.push(t);
       const m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true }); m.userData.wet = true; soil(m, 'obala'); add(quay, m, false, true); }
     { // pročelja: en izrez z osmimi vrsticami po 256 px; ploščica = eno okno × eno nadstropje, vrstica = vrsta stavbe, stolpec = različica okna (polkna, zavese, cvetje, klima), ki jo senčilnik izbere po oknu.
