@@ -25,7 +25,7 @@ Ugotovljeno na slikah prvega kroga (`slike/cesta-2512`: Izoard, Seul, Zandvoort,
 
 **Makadam** (`PROD` v `js/world-cesta.js`): zbiti in svetlejši kolesnici, raztreseno kamenje med njima in ob robu, udarne jame, v dežju rjava kalna voda v jamah in odsev neba v kolesnicah. Pod steptanim snegom je plast izklopljena.
 
-**Beton** na Rastru ostane enakomerno siv, brez stikov in sledi (izbira 23. 12.), v dežju pa dobi plitve luže.
+**Beton** na Rastru ostane enakomerno siv, brez razpok, stikov in sledi (izbira 23. 12.); v dežju potemni in se svetlika, luž nima.
 
 **Nizke podrobnosti** (telefon): pol manjši ploščici in manj branj teksture, isti vzorec.
 
@@ -33,7 +33,7 @@ Ugotovljeno na slikah prvega kroga (`slike/cesta-2512`: Izoard, Seul, Zandvoort,
 
 | Stanje | Kakšna cesta | Proge |
 |---|---|---|
-| 0 | nova plast ali beton | Rastro, Envalira |
+| 0 | beton brez obrabe (izbira 23. 12.); krog na ledu | Rastro; Envalira |
 | 0,15–0,35 | stalna dirkališča in nove ceste | Lusail, Buriram, Sakhir, Red Bull Ring, Aguascalientes, Sepang, Zandvoort, Tianmen, Kagerod, Río Hondo, Silkeborg |
 | 0,45–0,7 | starejša dirkališča, vzdrževane ceste | Spa, Livorno, Pembrey, Seul, Bathurst, Biķernieki, Hakone, Chapman, Giza, Pikes, Sosnova, Montreal |
 | 0,8–1 | stare gorske in podeželske ceste | Nürburgring, Izoard, Sa Calobra, Kotor, Kanaba, Ella, Cusco, Šipka in druge |
@@ -46,6 +46,37 @@ Ugotovljeno na slikah prvega kroga (`slike/cesta-2512`: Izoard, Seul, Zandvoort,
 - Ameriška zvezna uprava za ceste (FHWA), »Distress Identification Manual for the LTPP Program«, FHWA-HRT-13-092, 2014: <https://www.fhwa.dot.gov/publications/research/infrastructure/pavements/ltpp/13092/>. Od tam so vrste: mrežaste razpoke od ponavljajoče se vožnje (v kolesnicah), bločne razpoke v približno pravokotnih kosih od 0,1 m² naprej, okrušen rob samo na cestah brez utrjene bankine, udarna jama kot skledasta vdolbina.
 - Vojska ZDA, TM 5-626 »Unsurfaced Road Maintenance Management«, 1995: <https://www.wbdg.org/FFC/ARMYCOE/COETM/tm_5_626.pdf>. Od tam sedem vrst poškodb makadama, med njimi jame, kolesnice in raztreseno kamenje.
 - Obe strani sta bili dostopni samo prek izvlečkov iskalnika; mreža seje ju ne dovoli. Slik iz njiju ni. **Domneva** so vse mere v kodi (širina razpok, velikost jam, globina, pogostost): nastavljene so po pogledu s kamere za avtom.
+
+## Prehod ceste v tla (`js/world-prehod.js`, 26. 12.)
+
+Naročilo: »Prehod med asfaltom in travo naj bo bolj naraven. Preveri, kaj lahko narediš na vseh progah.« Prej je bil rob mreže: ravna črta, trak enake širine in ene barve. Zdaj cesta prehaja v tla v plasteh z nepravilno širino:
+
+1. **okrušen rob asfalta** z ostanki zemlje in prahu,
+2. **prah in prod**, gostejši tik ob cesti,
+3. **redka trava z golo zemljo**, ki jo jeziki trave ponekod prekrijejo do asfalta in čezenj,
+4. **polna trava**.
+
+Meja nikjer ni črta: premikajo jo trije šumi (približno 6 m, 1,3 m in 0,3 m). Barve plasti se izračunajo iz tal ob cesti na istem mestu (barva oglišč in slika tal), zato ni traku druge barve. Pozimi in jeseni se preberejo znova, da je rob zasnežen ali rjav kot tla. V dežju je bankina temnejša in mokra.
+
+**Brez novih mrež, klicev risanja in oglišč:** mreže tal in bankine dobijo majhen podatek ob ogliščih (razdalja od roba asfalta, širina golega pasu), njihovi materiali pa nekaj vrstic senčilnika. Izjema je najnižja stopnja podrobnosti, kjer igra mirujoče mreže združuje: mreže z robom se združijo posebej (0 do 3 klice več).
+
+| Cesta | Širina golega pasu | Kako |
+|---|---|---|
+| odprta, zelena pokrajina | približno 0,5 m | trava pride skoraj do asfalta |
+| odprta, suha pokrajina | do 1 m | širok prašen pas, malo trave |
+| mesto ali vas (Seul, Livorno, Luanda, Mombasa, Kotor, Portobelo, Tuzla) | 0,2 do 0,6 m | ozko, prah ob robu |
+| dirkališče | 0,1 m | ozek, urejen šiv; ob robnikih in njihovih koncih nič |
+| makadam na dirkališču (Kildare, Harju, Krásna Hôrka) | 0,6 m | rob proda in trave |
+| makadamska gorska cesta (Katu, Killar, Tapini, Pikes prod) | do 1 m | nasut prod se razredči v zemljo; kolesnice in kamenje ostanejo |
+| lasten tlak z robnim pasom (Santo Antão, Ngorongoro) | do 1 m | zemlja in trava prekrijeta svetli robni pas, kamni ponekod gledajo iz nje |
+
+Čisto ostane: mostovi, galerije, mesta z robnikom, zidom ali lastnim robom (`cestaRob`, `cestaCelo`), ustja stranskih cest (`World.cesta.cisto`), zamrznjene proge, London in Koli. Zürich je do pročelij tlakovan, zato prehoda nima.
+
+**Stopnje za izbiro:** `?prehod=0` brez, `?prehod=1` zmerno, `?prehod=2` močno (privzeto; `PRIVZETO` v `js/world-prehod.js`).
+
+**Stikalo v datoteki proge** (ena vrstica, če skupna koda roba ne zadene dobro): `prehod: 0` izklopi, `prehod: 0.8` da širino golega pasu v metrih, `prehodCesta: true` je za cesto, ki ima vozišče in robni pas v eni mreži.
+
+Širine in barvne razlike so **domneva** (splošno znanje o cestah brez utrjene bankine), ne meritev. Širina ceste, meja oprijema, podlage in fizika so enaki kot prej. Bilke in kamenje ob cesti (`js/world-rob.js`, privzeto izklopljeno, `?rob=a|b|c`) ter sledi in valovitost tal zunaj ceste so ločene naloge; ta plast jih ne podvaja.
 
 ## Prvi krog (25. 12.): kaj je novo
 
@@ -89,6 +120,12 @@ Harju dobi zrno in film vode, obrabe pa ne: njegova cesta ima drugo mero tekstur
 
 - Suhi lesk asfalta (`asphaltLook` v `js/render.js`) je računal z lego kamere, ki je three r128 temu materialu ne nastavi. Nova plast lego kamere vzame iz pogleda, zato lesk zdaj leži proti soncu.
 - **Dolge ceste se spet rišejo samo na vidnem odseku.** `js/perf-mesta.js` izpusti odseke zunaj pogleda le, če senčilnik postavi točke enako kot three.js. Obraba je svojo vrstico vstavila pred `project_vertex`, zato so se ceste z obrabo (prej 20 prog iz `PROGE`, z novo plastjo skoraj vse) risale cele. Vrstica je zdaj za `project_vertex`; slika je enaka. Kdor senčilniku ceste kaj doda, naj to stori za `project_vertex`, sicer test pade.
+
+## Napaka »reading 'G'« iz prvega kroga: pojasnjena
+
+Ponovljena je na šestih progah (`ella`, `killar`, `caracoles`, `chapman`, `tuzla`, `isuna`), enako na `main` in v obeh krogih, torej ne pride od ceste. Nastane, kadar **skripta** med dirko sama kliče `Render.buildWorldSteps` za drugo progo: prvi korak gradnje (`buildG` v `js/world.js`) že sprosti mrežo tal stare proge, stari svet pa se riše naprej do zadnjega koraka. Kamera takrat vpraša za višino tal stare proge (`caGround`, `unGround`, `chGround`, `nrGround`, `vrGround`) in podatka ni več. Pri osmih korakih gradnje je to 7 premorov, vsakič po dve sličici, zato vedno 14 napak.
+
+V igri se to ne zgodi: med nalaganjem se sličica ne riše (`if (ldBusy)` v `js/game.js`). Zato v kodi ceste ni popravka; kdor bo gradnjo klical iz svoje skripte, naj risanje ta čas ustavi.
 
 ## Meritve
 
