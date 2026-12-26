@@ -261,9 +261,11 @@
   function chRings() {   // the catch fences' net: interlocked steel rings (30 cm, each through its four neighbours), 0.7 x 0.7 m of it
     if (chRingT) return chRingT;
     const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.clearRect(0, 0, 128, 128);
-    for (const [w, col] of [[5.5, 'rgba(96,100,106,1)'], [3, 'rgba(214,218,222,1)']]) { x.lineWidth = w; x.strokeStyle = col;   // (a bundle of wires, lit from above: a darker rim)
+    for (const [w, col] of [[4.6, 'rgba(112,115,119,1)'], [2.4, 'rgba(222,224,226,1)']]) { x.lineWidth = w; x.strokeStyle = col;   // (a bundle of wires, lit from above: a darker rim)
       for (let a = -1; a < 5; a++) for (let b = -1; b < 5; b++) if (((a + b) & 1) === 0) { x.beginPath(); x.arc(a * 32 + 16, b * 32 + 16, 27, 0, TAU); x.stroke(); } }
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return (chRingT = t);
+    // (the holes carry the wire's own grey, not the canvas's black: from afar the smaller pictures mix the two, and the net went into a dark sheet instead of a light haze)
+    const d = new Uint8Array(x.getImageData(0, 0, 128, 128).data); for (let k = 0; k < d.length; k += 4) if (d[k + 3] < 200) { d[k] = 176; d[k + 1] = 179; d[k + 2] = 182; }
+    const t = new THREE.DataTexture(d, 128, 128, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.needsUpdate = true; return (chRingT = t);
   }
   const CH_BOARDS = [['HOUT BAY', '#7d4a28'], ['EAST FORT', '#7d4a28'], ['NOORDHOEK  →', '#1f5a3a'], ['THE SENTINEL', '#7d4a28']];
   function chAtlas2() {   // the small signs: row 0, two chevrons (black and white) and the rockfall warning (a red triangle, falling rocks, no words); rows 4-5,
@@ -935,6 +937,13 @@
       const nMat = new THREE.MeshLambertMaterial({ map: chRings(), vertexColors: true, transparent: true, alphaTest: 0.02, side: THREE.DoubleSide, depthWrite: false }), ng = new GB(true), steel = [0.5, 0.51, 0.53], nc = [0.72, 0.74, 0.76];
       const want = [new Uint8Array(N), new Uint8Array(N)], steep = [new Float32Array(N), new Float32Array(N)];
       const rope = (a, b, ins) => scen.get(a[0], a[2]).quadO([a[0], a[1] - 0.025, a[2]], [b[0], b[1] - 0.025, b[2]], [b[0], b[1] + 0.025, b[2]], [a[0], a[1] + 0.025, a[2]], steel, ins);   // (a 5 cm ribbon, its face away from ins)
+      const hiN = LOD.tier > 1;
+      // a post: a rolled steel beam (two flanges and the web between them) from its concrete footing up to the net's top, leaning out over the slope's foot
+      const post = (k, side, a, b) => { const g = scen.get(a[0], a[2]); if (!hiN) { box(g, a[0] - T.nx[k] * side * 0.3, a[1], a[2] - T.nz[k] * side * 0.3, 0.16, 4.7, 0.16, T.hd[k], steel); return; }
+        const at = (p, u, v, y) => [p[0] + T.tx[k] * u + T.nx[k] * v, p[1] + (y || 0), p[2] + T.tz[k] * u + T.nz[k] * v], rust = [0.47, 0.42, 0.37];
+        const steel = [0.66, 0.67, 0.68]; for (const [U, v0, v1, e] of [[0.1, -0.1, -0.08, 4], [0.1, 0.08, 0.1, 4], [0.009, -0.08, 0.08, 0]]) { const q = [[-U, v0], [U, v0], [U, v1], [-U, v1]], m = at([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], 0, (v0 + v1) / 2);
+          for (let r = e ? 0 : 1; r < 4; r += e ? 1 : 2) { const A = q[r], B = q[(r + 1) % 4]; g.quadO(at(a, ...A), at(a, ...B), at(b, ...B, 0.16), at(b, ...A, 0.16), steel, m, null, [rust, rust, steel, steel]); } }
+        box(g, a[0], a[1] - 0.3, a[2], 0.62, 0.62, 0.5, T.hd[k], [0.6, 0.585, 0.55]); };
       for (let i = 0; i < N; i++) for (const side of [-1, 1]) { const bar = side > 0 ? T.br[i] : T.bl[i], at = (d) => { const o = side * (bar + d); return chGround(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) - T.hy[i]; };
         const h12 = at(12), h25 = at(25); if (h12 > 6 && h25 > 16) want[side > 0 ? 1 : 0][i] = 1; steep[side > 0 ? 1 : 0][i] = h12 / 12 + h25 / 25; }   // (the slope rising steeply right behind the road)
       // (drawn only over the steepest parts of those runs: the real road has ~1.6 km of nets, in sections, not one along the whole mountain side; the runs themselves stay whole
@@ -953,16 +962,19 @@
             const dr = drawn[side > 0 ? 1 : 0];
             for (let i2 = i; i2 < j;) { if (!dr[i2]) { i2++; continue; } let j2 = i2; while (j2 < j && dr[j2]) j2++; const i = i2; { const j = j2;
             // (its top edge straight from post to post along the rope, as the real mesh hangs on it, its foot on the ground: with every sample 4.3 m over the bumps the edge ran in teeth)
-            const nHd = (k) => { const p = Qn(k, 4.3); p[0] -= T.nx[k] * side * 0.6; p[2] -= T.nz[k] * side * 0.6; return p; }, nTop = (k) => { const p = i + ((k - i) >> 2) * 4, n = Math.min(j - 1, p + 4); if (k === p) return nHd(k); const A = nHd(p), B = nHd(n), u = (k - p) / (n - p); return [0, 1, 2].map(q => lerp(A[q], B[q], u)); };
-            for (let k = i; k < j - 1; k++) { const a = Qn(k, 0.1), b = Qn(k + 1, 0.1), c = nTop(k + 1), d = nTop(k), va = 6 * (d[1] - a[1]) / 4.2, vb = 6 * (c[1] - b[1]) / 4.2, a1 = a[1], b1 = b[1]; a[1] = Math.min(a1, d[1] - 0.4); b[1] = Math.min(b1, c[1] - 0.4);
-              ng.quadUp(a, b, c, d, [nc, nc, nc, nc], [[(k - i) * T.ds / 0.7, 6 - Math.max(va, 0.57)], [(k + 1 - i) * T.ds / 0.7, 6 - Math.max(vb, 0.57)], [(k + 1 - i) * T.ds / 0.7, 6], [(k - i) * T.ds / 0.7, 6]]); nNet++; }
-            if ((j - 1 - i) % 4) { const k = j - 1, a = Qn(k, -0.2); box(scen.get(a[0], a[2]), a[0] - T.nx[k] * side * 0.3, a[1], a[2] - T.nz[k] * side * 0.3, 0.16, 4.7, 0.16, T.hd[k], steel); }   // (a post at the section's very end too)
+            const nHd = (k) => { const p = Qn(k, 4.3); p[0] -= T.nx[k] * side * 0.6; p[2] -= T.nz[k] * side * 0.6; return p; }, nTop = (k) => { const p = i + ((k - i) >> 2) * 4, n = Math.min(j - 1, p + 4); if (k === p) return nHd(k); const A = nHd(p), B = nHd(n), u = (k - p) / (n - p), P = [0, 1, 2].map(q => lerp(A[q], B[q], u)); P[1] -= (0.2 + 0.25 * rpHash(p, 191)) * 4 * u * (1 - u); return P; };   // (the rope sags between two posts)
+            // the mesh hangs loose on its rope: a belly towards the road between two posts, the foot dragged out a little under the weight of what has fallen into it
+            const V = hiN ? [0, 0.22, 0.5, 1] : [0, 1], net = (k, v) => { const p = i + ((k - i) >> 2) * 4, n = Math.min(j - 1, p + 4), u = n > p ? (k - p) / (n - p) : 0, a = Qn(k, 0.1), d = nTop(k); a[1] = Math.min(a[1], d[1] - 0.4); const b = hiN ? 4 * u * (1 - u) * (0.6 + 0.8 * rpHash(p, 192)) * (0.36 * Math.sin(Math.PI * Math.pow(v, 0.7)) + 0.22 * (1 - v) * (1 - v)) : 0; return [lerp(a[0], d[0], v) - T.nx[k] * side * b, lerp(a[1], d[1], v), lerp(a[2], d[2], v) - T.nz[k] * side * b]; };
+            const vv = (k, v) => 6 - Math.max(0.57, 6 * (nTop(k)[1] - Qn(k, 0.1)[1]) / 4.2) * (1 - v);
+            for (let k = i; k < j - 1; k++) { nNet++; for (let r = 0; r < V.length - 1; r++) { const v0 = V[r], v1 = V[r + 1], c0 = nc.map(x => x * (0.8 + 0.2 * v0)), c1 = nc.map(x => x * (0.8 + 0.2 * v1)), x0 = (k - i) * T.ds / 0.7, x1 = (k + 1 - i) * T.ds / 0.7;   // (rust and dust towards the foot)
+              ng.quadUp(net(k, v0), net(k + 1, v0), net(k + 1, v1), net(k, v1), [c0, c0, c1, c1], [[x0, vv(k, v0)], [x1, vv(k + 1, v0)], [x1, vv(k + 1, v1)], [x0, vv(k, v1)]]); } }
+            if ((j - 1 - i) % 4) { const k = j - 1, a = Qn(k, -0.2); post(k, side, a, nHd(k)); }   // (a post at the section's very end too)
             for (let k = i; k < j; k += 3) fallen.push([k * T.ds + (rpHash(k, 7) - 0.5) * 4, side]);   // (stones come down through the nets: on the shoulder below)
-            for (let k = i; k < j; k += 4) { const a = Qn(k, -0.2), g = scen.get(a[0], a[2]); box(g, a[0] - T.nx[k] * side * 0.3, a[1], a[2] - T.nz[k] * side * 0.3, 0.16, 4.7, 0.16, T.hd[k], steel);
+            for (let k = i; k < j; k += 4) { const a = Qn(k, -0.2); post(k, side, a, nHd(k));
               const up = Qn(k, 0); exclPush(up[0], up[2], 1.4);
               // the steel ropes: along the net's top and foot to the next post, from the post's head back to an anchor in the slope
               const hd = (q, y) => { const p = Qn(q, y); p[0] -= T.nx[q] * side * 0.6 * (y / 4.3); p[2] -= T.nz[q] * side * 0.6 * (y / 4.3); return p; }, n = Math.min(j - 1, k + 4), o = side * (bar[k] + off + 4.5), ax = T.px[k] + T.nx[k] * o, az = T.pz[k] + T.nz[k] * o;
-              if (n > k) for (const y of [4.32, 0.14]) rope(hd(k, y), hd(n, y), [ax, a[1] + y, az]);
+              if (n > k) { rope(hd(k, 0.14), hd(n, 0.14), [ax, a[1] + 0.14, az]); for (let q = k; q < n; q += hiN ? 1 : 4) rope(nTop(q), nTop(Math.min(n, q + (hiN ? 1 : 4))), [ax, a[1] + 4.3, az]); }
               rope(hd(k, 4.4), [ax, chGround(ax, az) - 0.1, az], [ax + T.tx[k] * 5, a[1] + 2, az + T.tz[k] * 5]); }
             } i2 = j2; }
             const [wx, wz, wi] = onSide(i * T.ds - 30, -side, Math.max(0.9, hillOut(T.idx(i * T.ds - 30), -side > 0 ? 1 : 0) + 0.5)); if (!excluded(wx, wz)) { const wy = chGround(wx, wz); box(scen.get(wx, wz), wx, wy - 0.2, wz, 0.08, 2.2, 0.08, T.hd[wi], [0.6, 0.61, 0.63]); bannerQ(wx, wy + 1.3, wz, -T.tx[wi], -T.tz[wi], 0.9, 0.8, 7 / 8, 1, 2 / 8, 3 / 8, ban2); exclPush(wx, wz, 1.2); }
@@ -998,7 +1010,7 @@
       SK.Y = Y; SK.lim = (c, y) => lim(c, y);
       const ax = new Float32Array(N), az = new Float32Array(N);   // (the normals over +-8 m: on the inside of a bend the columns must not cross)
       for (let i = 0; i < N; i++) { let a = 0, b = 0; for (let k = -4; k <= 4; k++) { const j = clamp(i + k, 0, N - 1); a += T.nx[j]; b += T.nz[j]; } const l = Math.hypot(a, b) || 1; ax[i] = a / l; az[i] = b / l; }
-      const lim = (c, y) => { const h = c.h, t = y - c.hy; if (h[0] >= t) return 0; for (let q = 1; q <= QN; q++) if (h[q] >= t) return (q - 1 + (t - h[q - 1]) / (h[q] - h[q - 1])) * QS; return QN * QS; };   // (how far back the ground reaches the height y)
+      const lim = (c, y) => { const h = c.h, t = y - c.hy; if (h[0] >= t) return 0; for (let q = 1; q <= QN; q++) if (h[q] >= t) return (q - 1 + (t - h[q - 1]) / (h[q] - h[q - 1])) * QS; let q = QN; while (q && h[q - 1] >= h[QN]) q--; return q * QS; };   // (how far back the ground reaches the height y; it never does: as far as its crest, or the wall's top would stand out over the sea as a slab)
       const mesh = new Map(), chunk = (c, si) => { const k = Math.floor(c.s / CH) * 2 + si; let M = mesh.get(k); if (!M) mesh.set(k, M = { p: [], n: [], c: [], t: [], s: [], i: [] }); return M; };
       // a joint is not a plumb line: its place along the wall changes from parting to parting (uu: the same in the picture)
       const tw = (c, R) => (hs(c.k, R, 31) - 0.5) * DU * (bed(R) > c.line ? 0.5 : 0.85), uu = (c, R) => c.u + tw(c, R), pt = (c, q, y, R) => { const o = c.o + q, t = tw(c, R); return [c.x + c.nx * o + c.tx * t, y, c.z + c.nz * o + c.tz * t]; };
