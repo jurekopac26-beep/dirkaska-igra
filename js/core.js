@@ -3464,7 +3464,7 @@ const Core = (function () {
       this.dmg = 0; this.dz = [0, 0, 0, 0]; this.dents = []; this.dmgMode = 2;
       this.wet = 1;   // grip left in the rain (Race.setRain): 1 dry
       this.wx = { k: 1, b: 1, w: 0, r: 1, rb: 1 };   // the weather's share of it and of the brakes, the water under the car (wxSet; an object: the golden references digest only the plain fields)
-      this.ogd = { t: 0.5, g: 0.5, F: 0.5, w: 0.5, x: 0.5, z: 0.5, n: 0 }; this.ogd.t = this.ogd.g = this.ogd.F = this.ogd.w = this.ogd.x = this.ogd.z = 0;   // (the run after a knock on the barrier, js/trki/drsenje.js »odhod po udarcu«: t the seconds the tyres' own model still drives it, g those until it may open again, F and w its side force and yaw step, x and z the barrier's normal, n the tail's slaps; 0.5: doubles from the start, as dg)
+      this.ogd = { t: 0.5, g: 0.5, F: 0.5, w: 0.5, x: 0.5, z: 0.5, k: 0.5, n: 0 }; this.ogd.t = this.ogd.g = this.ogd.F = this.ogd.w = this.ogd.x = this.ogd.z = this.ogd.k = 0;   // (the run after a knock on the barrier, js/trki/drsenje.js »odhod po udarcu«: t the seconds the tyres' own model still drives it, g those until it may open again, F and w its side force and yaw step, x and z the barrier's normal, n the tail's slaps; 0.5: doubles from the start, as dg)
       this.dg = { k: 0.5 }; this.dg.k = 0;   // earth on its tyres after grass or sand (dirtGrip; first written as a fraction: a number field from the start)
       this.inPit = false; this.pitState = null; this.pitT = 0; this.pitDur = 0; this.pitDone = false; this.repairN = 0;   // pit lane: in it, stopping / repairing at the box
       this.cd = [0, 0, 0, 0]; this.lightOut = [0, 0, 0, 0]; this.lost = {}; this.detach = []; this.hitDebris = 0;

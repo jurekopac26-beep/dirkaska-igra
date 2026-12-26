@@ -46,6 +46,9 @@
    Ko je nos o0 do o1 stopinj stran od vzporednice, ko se vrti v ograjo (gume, volan vanjo) ali ko okno poteče, vozijo spet običajni
    zakoni (zvezen prehod). Okno se znova odpre šele, ko je avto G sekund prost ograje, zato je drsenje ob njej tako kot prej. Naključja
    ni, avto brez dotika ograje okna nima.
+   Počasen dotik okna ne odpre: pod vp m/s velja vse tako kot brez njega, do vk njegova moč zvezno naraste (tek jo med oknom samo še
+   manjša). Tam avto obrača geometrija koles, bočne sile je dovolj (izmerjeno v igri: poln volan da krog 4–6 m, bočni pospešek A doseže
+   šele pri 6–9 m/s). Brez te meje se je avto, ki se je ograje dotaknil s 5–15 km/h, z volanom stran in plinom obračal pol počasneje.
    Zgled (docs/trki-realizem.md: beton 20–25° pri 100 km/h izhod 3–10°, jeklo 5–20°, pri 5–10° 0–3°; dva sunka, udarec repa 0,15–0,3 s za
    udarcem nosu). Vrednosti so OCENA, izbrane z meritvijo ob dveh snoveh, 5–90° in 60–200 km/h v obeh fizikah, po fizikalnem razlogu:
    s0 (dirkaška guma ~20 na radian), st (statična rezerva 5–10 % medosja), vm (gumi naraste bočna sila s potjo 0,5–0,8 m, ne takoj),
@@ -104,21 +107,24 @@ var TRKI_DRSENJE = (function () {
   // st: statična rezerva (zadnja os drži toliko več); vol: kot prednjih koles ob polnem volanu (rad); zas: delež zasuka naslonjenega vogala;
   // prag, rk, eR, eTk: prvi udarec repa (delež praga udarca KC.wall.v0, ročica, dodana prožnost, delež KC.wall.eT); rw, rx: vrtenje, ki
   // po njem ostane (delež, največ rad/s); o0, o1: nos stopinj stran od vzporednice, med katerima okno prepusti vožnjo običajnim zakonom;
-  // wi: vrtenje nosu v ograjo (rad/s), od katerega vozijo običajni zakoni, dokler nos kaže vanjo (ob gumah se avto sicer zavrti)
-  var OD = { T: 0.9, T1: 0.2, T2: 0.4, G: 0.3, A: 9, s0: 0.05, prag: 0.2, vol: 0.12, st: 0.1, zas: 1, vz: 0.8, rk: 0.45, vm: 25, eR: 0.1, o0: 3, o1: 6, eTk: 0.2, rw: 0.25, rx: 0.1, wi: 0.3 };
+  // wi: vrtenje nosu v ograjo (rad/s), od katerega vozijo običajni zakoni, dokler nos kaže vanjo (ob gumah se avto sicer zavrti);
+  // vp, vk: hitrost avta (m/s), do katere okna ni in od katere ima vso moč
+  var OD = { T: 0.9, T1: 0.2, T2: 0.4, G: 0.3, A: 9, s0: 0.05, prag: 0.2, vol: 0.12, st: 0.1, zas: 1, vz: 0.8, rk: 0.45, vm: 25, eR: 0.1, o0: 3, o1: 6, eTk: 0.2, rw: 0.25, rx: 0.1, wi: 0.3, vp: 5, vk: 8 };
   // udarec ali hitrejši naslon enega vogala (nx, nz: pravokotnica ograje proti cesti; zadaj: zadnji vogal): odpre okno, če je avto prost
   function udarec(c, nx, nz, zadaj) {
     var o = c.ogd; if (!o) return;   // (avto brez tega stanja: goli avti v testih)
-    if (o.t > 0) { if (zadaj && o.n++ < 1 && o.t < OD.T2) o.t = OD.T2; } else { if (o.g > 0) return; o.t = OD.T; o.n = zadaj ? 1 : 0; }
+    if (o.t > 0) { if (zadaj && o.n++ < 1 && o.t < OD.T2) o.t = OD.T2; } else { if (o.g > 0 || !((o.k = hitro(c)) > 0)) return; o.t = OD.T; o.n = zadaj ? 1 : 0; }
     o.x = nx; o.z = nz;
   }
   function stik(c) { if (c.ogd) c.ogd.g = OD.G; }
   // -> ali avto po udarcu nosu še čaka na prvi udarec repa
-  function rep(c) { var o = c.ogd; return !!o && o.t > 0 && o.n < 1; }
+  function rep(c) { var o = c.ogd; return !!o && o.t > 0 && o.n < 1 && o.k > 0.5; }
   // en korak časa (jedro: Car.step, samo dokler kaj teče)
-  function tek(c, dt) { var o = c.ogd; if (o.g > 0) o.g -= dt; if (o.t > 0) { o.t -= dt; if (!(o.t > 0)) o.t = 0; } }
+  function tek(c, dt) { var o = c.ogd; if (o.g > 0) o.g -= dt; if (o.t > 0) { o.t -= dt; o.k = Math.min(o.k, hitro(c)); if (!(o.t > 0 && o.k > 0)) o.t = 0; } }
+  // -> moč okna po hitrosti avta: 0 do vp, 1 od vk (počasen avto ob ograji uboga volan kot sicer)
+  function hitro(c) { var a = (Math.sqrt(c.vx * c.vx + c.vz * c.vz) - OD.vp) / (OD.vk - OD.vp); return a > 0 ? (a < 1 ? a * a * (3 - 2 * a) : 1) : 0; }
   // -> koliko je okno odprto, 0–1 (iztek zadnjih T1 s)
-  function okno(c) { var o = c.ogd; return o.t > 0 ? (o.t >= OD.T1 ? 1 : o.t / OD.T1) : 0; }
+  function okno(c) { var o = c.ogd; return o.t > 0 ? (o.t >= OD.T1 ? 1 : o.t / OD.T1) * o.k : 0; }
   // -> delež vožnje, ki ga imata osi gum namesto krmilnih zakonov, 0–1
   function vozi(c) {
     var o = c.ogd, k = okno(c), h = c.h, u, a, i; if (!(k > 0)) return 0;

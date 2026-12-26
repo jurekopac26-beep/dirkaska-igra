@@ -4,7 +4,8 @@
 // fiziki pa ga je gume niso spustile. Meje so iz resničnih trkov (docs/trki-realizem.md: preizkusi pregrad, posnetki trkov pri poševnem
 // udarcu): beton 20-25° pri 100 km/h: ostane 72-88 % hitrosti, odhod 3-10°; jeklo: 45-70 %, dotik 0,3-0,6 s; 5-10°: odhod 0-3°; odhod
 // pod 60 % vpadnega kota; drugi sunek 0,15-0,3 s za prvim. Volan med odhodom deluje, pravokoten udarec, drugi načini trkov in stanje po
-// place() in popravilu ostanejo, kot so bili.
+// place() in popravilu ostanejo, kot so bili. Tudi počasen dotik ostane, kot je bil: pod 5 m/s okna ni, pri 10-15 km/h se avto z
+// volanom stran in plinom obrne od ograje skoraj enako hitro kot brez njega.
 //   node tests/odhod-od-ograje.test.js
 // @run 20 s
 // @run with ^js/trki/(drsenje|snovi)\.js$
@@ -28,7 +29,8 @@ function cesta(sn) { if (proge[sn]) return proge[sn];
   const T = new C.Track({ id: 'odhod-oval', name: 'Ravnina, Preizkus', halfWidth: 6, points: p, startX: 50, edgeBar: 4, walls: [[100, 1400, 1, -1.5, 20], [100, 1400, -1, -1.5, 20]] });
   T.ogl = new Int8Array(T.N).fill(sn); T.ogr = new Int8Array(T.N).fill(sn); return proge[sn] = T; }
 
-// en avto sam, v ograjo pod kotom kot (°) s hitrostjo kmh, brez plina in volana; volan: + stran od ograje, od prvega dotika naprej.
+// en avto sam, v ograjo pod kotom kot (°) s hitrostjo kmh, brez plina in volana; volan: + stran od ograje, od prvega dotika naprej;
+// plin: od prvega dotika naprej, pred njim polovica.
 // ost: delež hitrosti ob odhodu; izh: smer vožnje ob odhodu (° stran od ograje); nos: nos 0,1 s po odhodu (° stran od ograje); stik: čas ob
 // ograji (s); odhod: 0,45 s brez dotika; rep: čas drugega sunka, ki ga dajo zadnji vogali (s za prvim); prost: odmik najbližjega vogala po 2 s
 function trk(o) {
@@ -43,7 +45,7 @@ function trk(o) {
   const ax = -side * T.nx[i], az = -side * T.nz[i], tx = T.tx[i], tz = T.tz[i], q = {}, rec = []; let k0 = -1, v0 = 0;
   const prost = () => { const ch = Math.cos(c.h), sh = Math.sin(c.h); let m = 1e9; for (const p of c.corners) { const Q = T.query(c.x + p[0] * ch - p[1] * sh, c.z + p[0] * sh + p[1] * ch, c.q.i, q); m = Math.min(m, (side > 0 ? Q.br : Q.bl) - side * Q.d); } return m; };
   for (let k = 0; k < Math.round((o.sek || 3.2) / dt); k++) {
-    c.inSteer = k0 >= 0 ? -side * (o.volan || 0) : 0; c.steer += C.clamp(c.inSteer - c.steer, -10 * dt, 10 * dt);
+    c.inSteer = k0 >= 0 ? -side * (o.volan || 0) : 0; c.inThr = (o.plin || 0) * (k0 >= 0 ? 1 : 0.5); c.steer += C.clamp(c.inSteer - c.steer, -10 * dt, 10 * dt);
     c.step(dt, T); const p = Math.hypot(c.vx, c.vz), vn0 = c.vx * ax + c.vz * az, w0 = c.w; c.wallX = NaN; C.wallCollide(c, T, true); T.query(c.x, c.z, c.q.i, c.q);
     const dotik = !Number.isNaN(c.wallX); if (dotik && k0 < 0) { k0 = k; v0 = p; }
     // (rep: ograja da odmik in z njim zasuk nosu nazaj proti ograji, torej je sila za težiščem)
@@ -61,7 +63,7 @@ const opis = (r) => (r.odhod ? `${(r.ost * 100).toFixed(0)} %, ${f1(r.izh)}° po
 const brezOkna = (fn) => { const t = O.T; O.T = 0; try { return fn(); } finally { O.T = t; } };   // (isto jedro, okno po udarcu se nikoli ne odpre)
 
 // ---- modul: okno po udarcu
-{ const c = { ogd: { t: 0, g: 0, F: 0, w: 0, x: 0, z: 0, n: 0 } }, o = c.ogd;
+{ const nov = (v) => ({ vx: v, vz: 0, ogd: { t: 0, g: 0, F: 0, w: 0, x: 0, z: 0, k: 0, n: 0 } }), c = nov(30), o = c.ogd;
   check('modul: nastavitve odhoda so v razumnih mejah (okno 0,5-1 s, bočna sila gum do 1 g)', O.T >= 0.5 && O.T <= 1 && O.T1 > 0 && O.T1 < O.T && O.G > 0 && O.A > 0 && O.A <= 9.81 && O.o1 > O.o0);
   S.udarec(c, 0, 1, false); const a = o.t, zac = S.okno(c), caka = S.rep(c); S.stik(c);
   let pada = true, p = 1; for (let k = 0; k < Math.ceil(O.T * 120) + 2; k++) { S.tek(c, 1 / 120); S.stik(c); const u = S.okno(c); if (u > p + 1e-12) pada = false; p = u; if (k === 20) S.udarec(c, 0, 1, true); }
@@ -70,6 +72,10 @@ const brezOkna = (fn) => { const t = O.T; O.T = 0; try { return fn(); } finally 
   check('modul: drsenje ob ograji okna ne odpre znova, šele udarec po odhodu od nje', zaprto && o.t === O.T);
   for (let k = 0; k < Math.floor((O.T - 0.1) * 120); k++) S.tek(c, 1 / 120); const pred = o.t; S.udarec(c, 0, 1, true); const po = o.t; for (let k = 0; k < 12; k++) S.tek(c, 1 / 120); const p2 = o.t; S.udarec(c, 0, 1, true);
   check('modul: pozen prvi udarec repa okno podaljša na T2, naslednji ne več', pred < O.T2 && po === O.T2 && p2 < po && o.t === p2, `${f2(pred)} s -> ${f2(po)} s, nato ${f2(p2)} s -> ${f2(o.t)} s`);
+  const moc = [0, O.vp, (O.vp + O.vk) / 2, O.vk, 60].map(v => { const a = nov(v); S.udarec(a, 0, 1, false); return S.okno(a); });
+  check('modul: dotik do vp okna ne odpre, med vp in vk ga odpre delno, od vk vsega', O.vp > 0 && O.vk > O.vp && O.vk <= 10 && moc[0] === 0 && moc[1] === 0 && moc[2] > 0.2 && moc[2] < 0.8 && moc[3] === 1 && moc[4] === 1, moc.map(f2).join(' / '));
+  const pol = nov((O.vp + O.vk) / 2); S.udarec(pol, 0, 1, false); const m0 = S.okno(pol); pol.vx = 60; S.tek(pol, 1 / 120); const m1 = S.okno(pol); pol.vx = O.vp; S.tek(pol, 1 / 120);
+  check('modul: hitrejša vožnja odprtega okna ne okrepi, ustavljanje ga zapre', m0 > 0 && m1 === m0 && S.okno(pol) === 0 && pol.ogd.t === 0, `${f2(m0)} -> ${f2(m1)} -> ${f2(S.okno(pol))}`);
   const gol = {}; let ok = true; try { S.udarec(gol, 0, 1, true); S.stik(gol); ok = !S.rep(gol) && Object.keys(gol).length === 0; } catch (e) { ok = false; } check('modul: avto brez stanja odhoda ostane nedotaknjen', ok); }
 
 // ---- odhod, obe fiziki, tri snovi, 5 do 25°
@@ -98,6 +104,12 @@ for (const phys of ['cs', 'nova']) {
   check(`${ime}: leva ograja kot desna`, l.odhod && Math.abs(l.izh - d.izh) < 0.5 && Math.abs(l.ost - d.ost) < 0.01, `${f2(l.izh)}° : ${f2(d.izh)}°`);
   const k60 = trk({ sn: BETON, kot: 20, kmh: 100, phys, dt: 1 / 60 });
   check(`${ime}: 60 in 120 korakov na sekundo podobno (odhod na 2°, hitrost na 4 %)`, k60.odhod && Math.abs(k60.izh - d.izh) < 2 && Math.abs(k60.ost - d.ost) < 0.04, `${f1(k60.izh)}° ${(k60.ost * 100).toFixed(0)} % : ${f1(d.izh)}° ${(d.ost * 100).toFixed(0)} %`);
+  // počasen dotik: volan in plin peljeta avto stran kot brez okna
+  const poc = () => [JEKLO, BETON].map(sn => [5, 10].map(kmh => trk({ sn, kot: 15, kmh, phys, volan: 0.5, sek: 1.5 }).stanje).join()).join();
+  check(`${ime}: dotik s 5 in 10 km/h (pod 5 m/s) do zadnje števke kot brez okna`, poc() === brezOkna(poc));
+  const obrat = (r) => r.rec[r.k0 + Math.round(0.9 / DT)].nos - r.rec[r.k0].nos, pp = [[JEKLO, 10], [JEKLO, 15], [BETON, 10], [BETON, 15]], ob = () => pp.map(([sn, kmh]) => obrat(trk({ sn, kot: 15, kmh, phys, volan: 1, plin: 0.6, sek: 2.2 })));
+  const oz = ob(), ob0 = brezOkna(ob);
+  check(`${ime}: dotik z 10 in 15 km/h, volan stran in plin: po 0,9 s obrnjen od ograje vsaj 75 % toliko kot brez okna`, oz.every((v, j) => ob0[j] > 20 && v > 0.75 * ob0[j]), oz.map((v, j) => `${IME[pp[j][0]]} ${pp[j][1]}: ${f1(v)}° : ${f1(ob0[j])}°`).join(', '));
   // čelni udarec: odboj in ustavitev ostaneta
   const c1 = [60, 100].map(kmh => trk({ sn: BETON, kot: 90, kmh, phys, sek: 1.2 }).stanje).join(), c0 = brezOkna(() => [60, 100].map(kmh => trk({ sn: BETON, kot: 90, kmh, phys, sek: 1.2 }).stanje).join());
   check(`${ime}: pravokoten udarec pri 60 in 100 km/h do zadnje števke kot brez okna`, c1 === c0);
