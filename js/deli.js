@@ -54,15 +54,15 @@ var DELI = (function () {
   // or [[x, wt, yt, cr] ...] crowned across as a loft's sections (a lid that is a skin of its own, SKAKAČ's),
   // front: as far forward as the prototype's fin (16) may reach (the roof ahead of it the sunroof's, the scoop's, the aerials': MIŠKA's),
   // lok: the bow's legs (3, 4) no further out than this |z| (a top that rounds off to its sides before w: their feet on it, not over it) }
-  // SER: the stock wing or spoiler of the cars that have one: [its length, its top over the mount's deck, its half width] (metres). The four
+  // SER: the stock wing or spoiler of the cars that have one: [its length, its top over the mount's deck, its half width, the ducktail's chord if not 0.76 of the length] (metres). The four
   // options grow on every car, stock < 2 < 10 < 16 (docs/deli-stirje.md): each one's top, chord and span start from the stock one's
   // (GOZDAR's, GAMS's and VIDRA's stand behind the deck, lower: a taller top here, so that the ducktail outgrows them)
   // (tests/deli-stirje.test.js measures them)
   const SER = {
-    kolibri: [0.23, 0.02, 0.565], jezek: [0.14, 0.02, 0.58], sokol: [0.14, 0.08, 0.67], panter: [0.61, 0.22, 0.63], perun: [0.54, 0.22, 0.89], skorpijon: [0.33, 0.18, 0.82], modras: [0.29, 0.16, 0.87], lev: [0.5, 0.24, 0.55], zmaj: [0.48, 0.36, 0.88],
-    gozdar: [0.78, 0.22, 0.975], kozorog: [0.38, 0.29, 0.86], tiger: [0.46, 0.29, 0.905], tornado: [0.1, 0.2, 0.84], bizon: [0.67, 0.65, 0.84], superkombi: [0.55, 0.18, 0.92], levs: [0.17, 0.02, 0.545], osa: [0.34, 0.02, 0.66], sakal: [0.45, 0.37, 0.915],
-    gams: [0.6, 0.25, 0.82], orel: [0.68, 0.43, 0.925], merjasec: [0.21, 0.05, 0.84], kuna: [0.44, 0.23, 0.835], ris: [0.52, 0.37, 0.955], vidra: [0.19, 0.12, 0.82], kondor: [0.24, 0.06, 0.84], zlatica: [0.27, 0.06, 0.625], mrmot: [0.44, 0.33, 0.675],
-    skobec: [0.34, 0.26, 0.73], hudournik: [0.23, 0.15, 0.47], srsen: [0.21, 0.15, 0.48], slonmt: [0.13, 0.06, 1], pobli: [0.26, 0.01, 0.48], pkompaktnix: [0.26, 0.01, 0.52], pdruzinski: [0.26, 0.01, 0.6], pkompaktni: [0.26, 0.01, 0.51], pmalix: [0.27, 0.01, 0.51],
+    kolibri: [0.23, 0.02, 0.565], jezek: [0.14, 0.02, 0.58], sokol: [0.14, 0.08, 0.67], panter: [0.61, 0.22, 0.63, 0.63], perun: [0.54, 0.22, 0.89], skorpijon: [0.33, 0.18, 0.82], modras: [0.29, 0.16, 0.87], lev: [0.5, 0.24, 0.55], zmaj: [0.48, 0.36, 0.88],
+    gozdar: [0.78, 0.22, 0.975, 0.78], kozorog: [0.38, 0.29, 0.86], tiger: [0.46, 0.29, 0.905], tornado: [0.1, 0.2, 0.84], bizon: [0.67, 0.65, 0.84], superkombi: [0.55, 0.18, 0.92], levs: [0.17, 0.02, 0.545], osa: [0.34, 0.02, 0.66], sakal: [0.45, 0.37, 0.915],
+    gams: [0.6, 0.25, 0.82, 0.54], orel: [0.68, 0.43, 0.925], merjasec: [0.21, 0.05, 0.84], kuna: [0.44, 0.23, 0.835], ris: [0.52, 0.37, 0.955], vidra: [0.19, 0.12, 0.82], kondor: [0.24, 0.06, 0.84], zlatica: [0.27, 0.06, 0.625], mrmot: [0.44, 0.33, 0.675],
+    skobec: [0.34, 0.26, 0.73], hudournik: [0.23, 0.15, 0.47], srsen: [0.21, 0.15, 0.48, 0.2], slonmt: [0.13, 0.06, 1], pobli: [0.26, 0.01, 0.48], pkompaktnix: [0.26, 0.01, 0.52], pdruzinski: [0.26, 0.01, 0.6], pkompaktni: [0.26, 0.01, 0.51], pmalix: [0.27, 0.01, 0.51],
     postri: [0.27, 0.05, 0.77], pkupex: [0.13, 0.03, 0.615],
   };
   function krilo(K, n, m, M) {
@@ -72,8 +72,9 @@ var DELI = (function () {
     const RY = (x, z) => { if (!TOP) return K.topY(x, z || 0); if (x <= TOP[0][0]) return at(TOP[0], z); for (let i = 1; i < TOP.length; i++) if (x <= TOP[i][0]) { const a = TOP[i - 1], b = TOP[i], ya = at(a, z); return ya + (at(b, z) - ya) * (x - a[0]) / (b[0] - a[0]); } return at(TOP[TOP.length - 1], z); };
     const Y0 = RY(X(0.04), 0);
     // the four's sizes: the tops (h2 < h3 < h4) over the deck, the half spans, the chords' factor (a long stock wing: up to 1.4)
-    const [sL, sH, sW] = (M && SER[M.id]) || [0, 0, 0], h2 = Math.max(0.135 * k, sH + 0.05), h3 = h2 + 0.162 * k, h4 = h3 + 0.17 * k;
-    const w2 = Math.max(W, sW + 0.01), w3 = Math.max(W + 0.03 * kz, w2 + 0.02), w4 = Math.max(W + 0.095 * kz, w3 + 0.03), uc = Math.min(1.4, Math.max(1, sL / 0.42));
+    const [sL, sH, sW, sC] = (M && SER[M.id]) || [0, 0, 0], h2 = Math.max(0.135 * k, sH + 0.05), h3 = h2 + 0.18 * k, h4 = h3 + 0.2 * k;
+    const w2 = Math.max(W, sW + 0.01), w3 = Math.max(W + 0.05 * kz, w2 + 0.025), w4 = Math.max(Math.min(W + 0.16 * kz, M.wid / 2), w3 + 0.045);
+    const c2 = Math.max(0.23 * k, sC || 0.76 * sL), c3 = Math.max(0.38 * k, c2 + 0.08), c4 = Math.max(0.36 * k, 0.86 * c3), fwd = (a, c, c0) => Math.min(X(a) + 0.8 * (c - c0 * k), m.front != null ? Math.max(X(a), m.front + 0.15) : Infinity);   // (the chords: a long stock wing's or longer; the added length mostly forward)
     // an inverted airfoil (downforce): its leading edge (xl, yl), the chord c back (towards -x), its trailing edge a degrees up, t thick
     const foil = (xl, yl, c, a, t) => { const ca = Math.cos(rad(a)), sa = Math.sin(rad(a)), at = (s, nn) => [xl - ca * c * s + sa * nn * t, yl + sa * c * s + ca * nn * t];
       return [at(0, 0), at(0.06, 0.42), at(0.3, 0.55), at(0.65, 0.38), at(1, 0.06), at(1, -0.06), at(0.7, -0.55), at(0.35, -0.95), at(0.08, -0.72)]; };
@@ -95,7 +96,7 @@ var DELI = (function () {
     switch (n) {
       // ---- SPOJLERJI: on the roof's rear edge ----
       case 1: case 2: {   // rob na pokrovu (a slim lip), račji rep (a ducktail, kicked up, with the high brake lamp)
-        const big = n === 2, blade = big && (h2 > 0.18 * k || sW > W + 0.015 || k < 0.7), xf = X(big ? 0.22 : 0.12), xt = X(big ? -0.2 : -0.085), kick = big ? (blade ? 0.08 * k : h2) : 0.032 * k;   // (blade: over a tall stock wing's height a blade on the tail's two cheeks)
+        const big = n === 2, blade = big && (h2 > 0.18 * k || sW > W + 0.015 || k < 0.7), xf = X(big ? 0.13 : 0.12), xt = X(big ? -0.17 : -0.085), kick = big ? (blade ? 0.08 * k : h2) : 0.032 * k;   // (blade: over a tall stock wing's height a blade on the tail's two cheeks)
         const prof = (z, q) => { const y = (x) => RY(Math.max(x, X0), z);
           return [[xf, y(xf) + 0.003], [xf - (xf - xt) * 0.45, y(xf - (xf - xt) * 0.45) + 0.012 * k * q], [xt + 0.03 * k, y(X0) + kick * 0.72 * q], [xt, y(X0) + kick * q],
             [xt - 0.006 * k, y(X0) + kick * q - 0.022 * k], [X(-0.025), y(X0) - 0.012 * k], [X(0.05), y(X(0.05)) - 0.008 * k]].map(([x, yy]) => [x, yy, z]); };
@@ -103,7 +104,7 @@ var DELI = (function () {
         loft(K, zs.map((z, i) => prof(z, ks[i])), (q, e) => big && e === 2 ? CF : e === 4 ? K.shade(P, 0.55) : e === 5 ? DK : P, P);
         // (the brake lamp on the tail's face: its middle flat across at the rings' 0.3 kz, under a crowned roof's top)
         if (big) K.rect(xt - 0.007 * k, RY(X0, 0.3 * kz) + kick - 0.012 * k, 0, 0.32 * kz, 0.014 * k, K.rgb(0xb0100c), { dir: '-x' });
-        if (blade) { const c = 0.27 * uc * k, f = foil(X(0.06), Y0 + h2 - 0.139 * c - 0.012 * k, c, 8, 0.028 * k), zl = Math.min(W - 0.035 * kz, m.lok || Infinity);
+        if (blade) { const c = c2, f = foil(fwd(0.06, c, 0.23), Y0 + h2 - 0.139 * c - 0.012 * k, c, 8, 0.028 * k), zl = Math.min(W - 0.035 * kz, m.lok || Infinity);
           wing(f, w2, P); gurney(f, w2, CF);
           for (const sd of [-1, 1]) { const z = sd * zl, a = X(0.17), b = X(-0.02);
             plate([[a, RY(a, z) - 0.004], [b, RY(Math.max(b, X0), z) - 0.004], [f[4][0] + 0.07 * k, lowerAt(f, f[4][0] + 0.07 * k) + 0.008 * k], [f[0][0] - 0.02 * k, lowerAt(f, f[0][0] - 0.02 * k) + 0.008 * k]], z, P, 0.02 * k); } }
@@ -132,13 +133,13 @@ var DELI = (function () {
         break; }
       // ---- KARBONSKA ----
       case 9: case 10: case 12: {   // karbonsko krilo, GT krilo, GT široko (wider than the roof)
-        const gt = n !== 9, wide = n === 12, u = n === 10 ? uc : 1, span = wide ? W + 0.135 * kz : gt ? w3 : W, c = (gt ? 0.33 * u : 0.24) * k, h = wide ? 0.21 * k : gt ? h3 - 0.156 * c - 0.062 * k : 0.14 * k, f = foil(X(0.11), Y0 + h, c, gt ? 9 : 7, 0.03 * k);
+        const gt = n !== 9, wide = n === 12, span = wide ? W + 0.135 * kz : gt ? w3 : W, c = n === 10 ? c3 : (gt ? 0.33 : 0.24) * k, h = wide ? 0.21 * k : gt ? h3 - 0.156 * c - 0.062 * k : 0.14 * k, f = foil(n === 10 ? fwd(0.11, c, 0.38) : X(0.11), Y0 + h, c, gt ? 9 : 7, 0.03 * k);
         wing(f, span, CF);
         if (gt) gurney(f, span, wide ? RED : CF);
         const zp = (wide ? 0.3 : 0.28) * kz;   // (the pylons clear of KOLIBRI's aerial, z 0.36)
         for (const sd of [-1, 1]) { pylon(sd * zp, X(0.28), X(0.1), X(0.1), X(gt ? -0.1 : -0.07), f, gt ? AL : CF2, 0.016 * k);
-          const e0 = f[0][0] + 0.03 * k, e1 = f[4][0] - 0.035 * k, lo = (gt ? 0.1 : 0.06) * k;
-          plate(gt ? [[e0, f[0][1] - lo], [e1 + 0.02 * k, f[4][1] - lo - 0.03 * k], [e1, f[4][1] + 0.06 * k], [e0 - 0.02 * k, f[0][1] + 0.05 * k]]
+          const e0 = f[0][0] + 0.03 * k, e1 = f[4][0] - 0.035 * k, lo = (n === 10 ? 0.13 : gt ? 0.1 : 0.06) * k, hi = (n === 10 ? 0.085 : 0.06) * k;
+          plate(gt ? [[e0, f[0][1] - lo], [e1 + 0.02 * k, f[4][1] - lo - 0.03 * k], [e1, f[4][1] + hi], [e0 - 0.02 * k, f[0][1] + 0.05 * k]]
             : [[e0, f[0][1] - lo], [e1, f[4][1] - lo], [e1, f[4][1] + 0.04 * k], [e0 + 0.03 * k, f[0][1] + 0.035 * k]], sd * (span + 0.006 * k), wide ? CF2 : CF, 0.01 * k);
           if (wide) K.rect(e1 - 0.004 * k, f[4][1], sd * (span + 0.0115 * k), 0.008 * k, 0.1 * k, RED, { dir: side(sd) }); }
         break; }
@@ -155,16 +156,16 @@ var DELI = (function () {
         break; }
       // ---- DIRKALNA: two elements ----
       case 13: case 14: case 15: case 16: {   // dvojno (nastavljivo: its flap steeper, red endplates), dirkalno s ploščama, prototipno (on a fin)
-        const proto = n === 16, span = proto ? w4 : W, u = proto ? Math.min(1.3, uc) : 1, h = proto ? h4 - (0.133 * u + 0.078) * k : (n === 13 ? 0.15 : n === 14 ? 0.17 : 0.2) * k, col = n === 13 ? P : CF;
-        const f = foil(X(0.1), Y0 + h, (n >= 15 ? 0.27 * u : 0.23) * k, 7, 0.028 * k), te = f[4];
-        const g2 = foil(te[0] + 0.035 * k, te[1] + 0.028 * k, (n >= 15 ? 0.14 * u : 0.12) * k, n === 13 ? 24 : n === 14 ? 34 : 30, 0.02 * k), te2 = g2[4];
+        const proto = n === 16, span = proto ? w4 : W, c = proto ? c4 : (n === 15 ? 0.27 : 0.23) * k, h = proto ? h4 - 0.47 * c - 0.078 * k : (n === 13 ? 0.15 : n === 14 ? 0.17 : 0.2) * k, col = n === 13 ? P : CF;
+        const f = foil(proto ? fwd(0.1, c, 0.36) : X(0.1), Y0 + h, c, 7, (proto ? 0.036 : 0.028) * k), te = f[4];
+        const g2 = foil(te[0] + 0.035 * k, te[1] + 0.028 * k, proto ? 0.55 * c : (n === 15 ? 0.14 : 0.12) * k, n === 13 ? 24 : n === 14 ? 34 : 30, 0.02 * k), te2 = g2[4];
         wing(f, span, col); wing(g2, span, col);
-        if (proto) { const xf = m.front != null ? Math.min(X(0.635), m.front) : X(0.635), fy = RY(xf, 0) - 0.004, bx = X(-0.06), by = lowerAt(f, bx) + 0.006 * k;   // (a fin along the roof's middle carries it; front: as far forward as it may reach)
+        if (proto) { const xf = M.id === 'mravlja' && K.fitted && K.fitted.auspuh === 16 ? -0.815 : m.front != null ? Math.min(X(0.635), m.front) : X(0.635), fy = RY(xf, 0) - 0.004, bx = X(-0.06), by = lowerAt(f, bx) + 0.006 * k;   // (a fin along the roof's middle carries it; front: as far forward as it may reach; MRAVLJA: behind its big silencer)
           K.endplate([[xf, fy], [X(0.04), RY(X(0.04), 0) - 0.004], [bx, by], [X(0.095), Math.max(lowerAt(f, X(0.095)) + 0.006 * k, fy + (by - fy) * (X(0.095) - xf) / (bx - xf) + 0.001)]], 0, 0.014 * k, P);
           const xb = Math.min(X(0.18), xf - 0.06 * k); K.box(xb, RY(xb, 0) - 0.004 * k, 0, 0.12 * k, 0.014 * k, 0.05 * k, 0, DK); }
         else for (const sd of [-1, 1]) pylon(sd * 0.28 * kz, X(0.28), X(0.1), X(0.09), X(-0.08), f, n === 13 ? DK : AL, 0.016 * k);
         const epCol = n === 13 ? P : n === 14 ? RED : CF;
-        for (const sd of [-1, 1]) { const z = sd * (span + 0.007 * k), e0 = f[0][0] + 0.03 * k, e1 = te2[0] - 0.025 * k, lo = (n >= 15 ? 0.17 : 0.09) * k, hi = (n >= 15 ? 0.08 : 0.04) * k;
+        for (const sd of [-1, 1]) { const z = sd * (span + 0.007 * k), e0 = f[0][0] + 0.03 * k, e1 = te2[0] - 0.025 * k, lo = (proto ? 0.24 : n === 15 ? 0.17 : 0.09) * k, hi = (proto ? 0.12 : n === 15 ? 0.08 : 0.04) * k;
           plate(n >= 15 ? [[e0 + 0.06 * k, f[0][1] - lo], [e1, te2[1] - lo - 0.12 * k], [e1, te2[1] + hi], [e0 - 0.04 * k, f[0][1] + 0.05 * k]]
             : [[e0, f[0][1] - lo], [e1, te2[1] - lo - 0.08 * k], [e1, te2[1] + hi], [e0, f[0][1] + 0.04 * k]], z, epCol, 0.01 * k);
           if (n === 14) for (let i = 0; i < 3; i++) K.rect(te[0] - (0.01 + i * 0.022) * k, te[1] + (0.035 + i * 0.012) * k, z + sd * 0.0055 * k, 0.012 * k, 0.012 * k, AL, { dir: side(sd) });   // (the flap's adjusters)
