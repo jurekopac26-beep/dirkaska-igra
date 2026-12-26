@@ -187,6 +187,8 @@
  "tianmen": {
   "kbps": 550
  },
+ "london": {"sea": true, "seaReal": true, "ownFar": false, "edgeTint": true},
+ "zurich": {"sea": true, "ownFar": false, "edgeTint": true},
  "bangsaen": {
   "kbps": 550,
   "sea": true
@@ -196,7 +198,5 @@
   "ownFar": false
  },
  "portomoniz": {"sea": true},
- "lombok": {"sea": true},
- "london": {"sea": true, "seaReal": true, "ownFar": false, "edgeTint": true},
- "zurich": {"sea": true, "ownFar": false, "edgeTint": true}
+ "lombok": {"sea": true}
 }
