@@ -243,7 +243,8 @@
     };
     const NB = 10, NG = 14, add = (g, mat) => { if (g.empty) return 0; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); return 1; };
     // the bed: gravel (BED_W about the lowest line, at most the floor; a point every ~4 m across, on the terrain's 5 m cells), its outer 5 m blending into the terrain's own colour
-    const bed = new A.GB(true);
+    // (in pieces of 160 m, so that only the river in view is drawn)
+    const bed = { M: new Map(), at(p) { const k = Math.floor(p[0] / 160) + ',' + Math.floor(p[2] / 160); let g = this.M.get(k); if (!g) this.M.set(k, g = new A.GB(true)); return g; }, quadUp(...a) { this.at(a[0]).quadUp(...a); }, triO(...a) { this.at(a[0]).triO(...a); } };
     strip(bed, (r) => [r.a - 5].concat(Array.from({ length: NG + 1 }, (_, j) => r.a + (r.b - r.a) * j / NG), [r.b + 5]), BED_UP,
       (r, j, x, z) => j === 0 || j === NG + 2 ? ctx.gColAt(x, z) : GRAVEL.map(v => v + jit(x, z) * 0.08), 10);
     // the dry stream's bed: STREAM_W of gravel along the OSM line, 1 m on either side of it blending into the ground (laid on it, not dug; no water: intermittent)
@@ -281,8 +282,8 @@
     const wMat = new THREE.MeshPhongMaterial(Object.assign({ map: tex.water, vertexColors: true, shininess: 50, specular: 0x24303a }, off(-4)));
     wMat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.rgb *= sqrt(dot(texture2D(map, vUv).rgb, vec3(0.2126, 0.7152, 0.0722)) / 0.47);'); };
     wMat.customProgramCacheKey = () => 'ghoufi-mulj';
-    const nm = add(bed, new THREE.MeshLambertMaterial(Object.assign({ map: A.vrGritTex(), vertexColors: true }, off(-2))))
-      + add(wat, wMat);
+    const bMat = new THREE.MeshLambertMaterial(Object.assign({ map: A.vrGritTex(), vertexColors: true }, off(-2))); let nm = add(wat, wMat);
+    for (const g of bed.M.values()) nm += add(g, bMat);
     if (!wat.empty) out.dyn.water = tex.water;
     return { meshes: nm, stream: nS, parks: nP, rn31: nRN, service: nSv };
   }
@@ -511,7 +512,8 @@
     const chunk = (x, z) => { const key = Math.floor(x / 130) + ',' + Math.floor(z / 130); let c = CH.get(key); if (!c) CH.set(key, c = { p: [], n: [], c: [], u: [], s: [] }); return c; };
     const vert = (C, x, y, z, nx, ny, nz, r, g, b, s) => { C.p.push(x, y, z); C.n.push(nx, ny, nz); C.c.push(r, g, b); C.u.push(x / 10, -z / 10); C.s.push(s); };
     const emit = (poly, k, base, part) => {
-      const bd = B[k], N = poly.length, C = chunk(poly[0].x, poly[0].z), Q = [], hue = [1.11 - 0.06 * bd.u, 0.95 + 0.08 * bd.u, 0.84 + 0.17 * bd.u];
+      const bd = B[k]; { let e = 0, q = 0; for (const v of poly) { if (bd.s) e = Math.max(e, v.a * amp(k, v.x, v.z)); q = Math.max(q, Math.hypot(v.gx, v.gz)); } if (e * bd.h < 0.12 && q < 0.8) return; }   // (no step and no wall here: the terrain itself, in the same material, is the rock)
+      const N = poly.length, C = chunk(poly[0].x, poly[0].z), Q = [], hue = [1.11 - 0.06 * bd.u, 0.95 + 0.08 * bd.u, 0.84 + 0.17 * bd.u];
       for (const v of poly) {
         const f = cl((v.g - base - bd.b) / bd.h, 0, 1), e = v.a * amp(k, v.x, v.z), y = v.y + e * bd.h * (Math.min(1, f / bd.r) - f) + 0.02, m = e * (part ? -1 : 1 / bd.r - 1), t = Math.min(1, v.a * 1.6);
         const sh = part ? A.lerp(1.06, 0.84, ss(0.62, 1, f) * e) : A.lerp(1 - 0.36 * e, 1.08, cl(f / bd.r, 0, 1)), l = (1 + (bd.l - 1) * t) * sh;
@@ -535,7 +537,7 @@
     };
     for (let j = 1; j < G.nz - 2; j++) for (let i = 1; i < G.nx - 2; i++) {
       const o = j * G.nx + i, dd = Math.min(G.dd[o], G.dd[o + 1], G.dd[o + G.nx], G.dd[o + G.nx + 1]); if (dd > 55) continue;
-      const st = dd < 30 ? 1 : 2;
+      const st = dd < 20 ? 1 : 2;
       for (let b = 0; b < 2; b += st) for (let a = 0; a < 2; a += st) {
         const c00 = corner(2 * i + a, 2 * j + b), c10 = corner(2 * i + a + st, 2 * j + b), c01 = corner(2 * i + a, 2 * j + b + st), c11 = corner(2 * i + a + st, 2 * j + b + st);
         tri(c00, c01, c10); tri(c10, c01, c11);
@@ -550,7 +552,7 @@
     const own = (x, z) => { const k = Math.floor(x / 130) + ',' + Math.floor(z / 130); let c = SH.get(k); if (!c) SH.set(k, c = { p: [], n: [], c: [], u: [], s: [] }); return c; };
     const TINT = [[1.08, 1.0, 0.9], [0.96, 0.9, 0.82], [1.16, 1.1, 1.02], [0.9, 0.8, 0.68]];
     const put = (x, z, s, hgt) => {
-      const y = SKIN.h(x, z), C = s > 0.42 ? own(x, z) : chunk(x, z), big = s > 0.5, m = big ? 7 : s > 0.26 ? 5 : 4, rot = R() * 6.28, sq = 0.56 + R() * 0.44, c0 = ctx.gColAt(x, z), k = TINT[Math.floor(R() * 4)], l = 0.98 + R() * 0.2, c = Math.cos(rot), sn = Math.sin(rot), tx = (R() - 0.5) * 0.5, tz = (R() - 0.5) * 0.5;
+      const y = SKIN.h(x, z), C = s > 0.6 ? own(x, z) : chunk(x, z), big = s > 0.85, m = s > 0.6 ? 6 : s > 0.42 ? 5 : 4, rot = R() * 6.28, sq = 0.56 + R() * 0.44, c0 = ctx.gColAt(x, z), k = TINT[Math.floor(R() * 4)], l = 0.98 + R() * 0.2, c = Math.cos(rot), sn = Math.sin(rot), tx = (R() - 0.5) * 0.5, tz = (R() - 0.5) * 0.5;
       const A0 = [], R0 = []; for (let q = 0; q < m; q++) { A0.push((q + (R() - 0.5) * 0.6) / m * 6.283); R0.push(s * (0.4 + R() * 0.2)); }
       const ring = (f, h, w) => A0.map((a, q) => { const r = R0[q] * f * (1 + (R() - 0.5) * w), u = Math.cos(a) * r, v = Math.sin(a) * r * sq, X = u * c - v * sn, Z = u * sn + v * c; return [x + X, y + (h < 0 ? h * (0.2 + s * 0.2) : hgt * h * (0.9 + R() * 0.2) + (X * tx + Z * tz) * h), z + Z]; });
       const L = big ? [ring(1.06, -1, 0), ring(1.0, 0.58, 0.16), ring(0.64, 1, 0.3)] : [ring(1.04, -1, 0), ring(0.68, 1, 0.3)];
@@ -562,11 +564,12 @@
     for (let s = T.startS - 60; s < T.finishS + 90 && s < T.len - 4; s += 1.6) for (const side of [-1, 1]) {
       const i = T.idx(s), bar = side > 0 ? T.br[i] : T.bl[i], pa = vn(s / 14 + side * 9, 3.7), many = A.sstep(0.35, 0.8, pa);
       for (let q = 0; q < 5; q++) {
-        if (R() > 0.08 + many * 0.62) { R(); continue; }
+        if (R() > 0.07 + many * 0.5) { R(); continue; }
         const o = bar + 2.1 + Math.pow(R(), 1.7) * 26, x = T.px[i] + T.nx[i] * side * o + (R() - 0.5) * 1.6 * T.tx[i], z = T.pz[i] + T.nz[i] * side * o + (R() - 0.5) * 1.6 * T.tz[i];
         const nr = A.vrNear(x, z); if (nr.i < 0 || nr.dd < 1.9 || ctx.excluded(x, z) || (RL && bedOut(x, z) < 0.5)) continue;
         const far = A.sstep(3, 12, nr.dd), big = R() < 0.05 + 0.13 * far, s0 = big ? 0.75 + R() * (0.35 + 1.5 * far) : 0.22 + Math.pow(R(), 1.7) * 0.56;
-        put(x, z, s0, s0 * (0.34 + R() * 0.42)); if (big) for (let e = 0, m = 3 + Math.floor(R() * 6); e < m; e++) { const a = R() * 6.28, r = s0 * (0.65 + R() * 1.5), X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r, v = Math.max(0.2, s0 * (0.16 + R() * R() * 0.5)); if (A.vrNear(X, Z).dd > 1.9 && !ctx.excluded(X, Z)) put(X, Z, v, v * (0.4 + R() * 0.35)); }
+        if (s0 < 0.2 + nr.dd * 0.013) continue;   // (too small to be seen from the road)
+        put(x, z, s0, s0 * (0.34 + R() * 0.42)); if (big) for (let e = 0, m = 2 + Math.floor(R() * 5); e < m; e++) { const a = R() * 6.28, r = s0 * (0.65 + R() * 1.5), X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r, v = Math.max(0.24, s0 * (0.18 + R() * R() * 0.5)); if (A.vrNear(X, Z).dd > 1.9 && !ctx.excluded(X, Z)) put(X, Z, v, v * (0.4 + R() * 0.35)); }
       }
     }
     return n;
