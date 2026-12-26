@@ -704,9 +704,20 @@
     if (GT) return GT; if (typeof ImageData === 'undefined') return null;
     // (drawn straight into the picture's numbers: 60 thousand blades on a canvas take minutes without a graphics card; the edges run into each other)
     const S = 1024, M = S - 1, d = new Float32Array(S * S * 3), rn = rng(8123);
-    const px = (x, y, c, a) => { const k = ((y & M) * S + (x & M)) * 3; d[k] += (c[0] - d[k]) * a; d[k + 1] += (c[1] - d[k + 1]) * a; d[k + 2] += (c[2] - d[k + 2]) * a; };
-    const spot = (x, y, ru, rv, an, c, a, soft) => { const R0 = Math.ceil(Math.max(ru, rv)), ca = Math.cos(an), sa = Math.sin(an); for (let v = -R0; v <= R0; v++) for (let u = -R0; u <= R0; u++) { const p = (u * ca + v * sa) / ru, q = (v * ca - u * sa) / rv, r = p * p + q * q; if (r < 1) px(Math.round(x + u), Math.round(y + v), c, soft ? a * (1 - r) * (1 - r) : a); } };
-    const blade = (x, y, an, l, c, w) => { const be = (rn() - 0.5) * 1.1, n = Math.ceil(l); let u = x, v = y; for (let i = 0; i < n; i++) { const a = an + be * i / n, f = 0.6 + 0.52 * i / n, cc = [c[0] * f, c[1] * f, c[2] * f], wi = i > n * 0.7 ? 1 : w; for (let k = 0; k < wi; k++) px(Math.round(u - Math.sin(a) * (k - 0.5)), Math.round(v + Math.cos(a) * (k - 0.5)), cc, 0.9); u += Math.cos(a); v += Math.sin(a); } };
+    const spot = (x, y, ru, rv, an, c, a, soft) => {   // (row by row, only the pixels inside the ellipse)
+      const R0 = Math.ceil(Math.max(ru, rv)), ca = Math.cos(an), sa = Math.sin(an), X = Math.round(x), Y = Math.round(y), dp = ca / ru, dq = -sa / rv, A2 = dp * dp + dq * dq, r = c[0], g = c[1], b = c[2];
+      for (let v = -R0; v <= R0; v++) {
+        const p0 = v * sa / ru, q0 = v * ca / rv, B = dp * p0 + dq * q0, D = B * B - A2 * (p0 * p0 + q0 * q0 - 1); if (D <= 0) continue;
+        const s = Math.sqrt(D), u1 = Math.min(R0, Math.floor((s - B) / A2)), row = ((Y + v) & M) * S;
+        for (let u = Math.max(-R0, Math.ceil((-s - B) / A2)); u <= u1; u++) { const p = p0 + u * dp, q = q0 + u * dq, e = 1 - p * p - q * q; if (e <= 0) continue; const w = soft ? a * e * e : a, k = (row + ((X + u) & M)) * 3; d[k] += (r - d[k]) * w; d[k + 1] += (g - d[k + 1]) * w; d[k + 2] += (b - d[k + 2]) * w; }
+      }
+    };
+    const blade = (x, y, an, l, c, w) => {   // (the bend as one small turn at each step)
+      const be = (rn() - 0.5) * 1.1, n = Math.ceil(l), cd = Math.cos(be / n), sd = Math.sin(be / n); let u = x, v = y, ca = Math.cos(an), sa = Math.sin(an);
+      for (let i = 0; i < n; i++) { const f = 0.6 + 0.52 * i / n, r = c[0] * f, g = c[1] * f, b = c[2] * f, wi = i > n * 0.7 ? 1 : w;
+        for (let k = 0; k < wi; k++) { const q = ((Math.floor(v + ca * (k - 0.5) + 0.5) & M) * S + (Math.floor(u - sa * (k - 0.5) + 0.5) & M)) * 3; d[q] += (r - d[q]) * 0.9; d[q + 1] += (g - d[q + 1]) * 0.9; d[q + 2] += (b - d[q + 2]) * 0.9; }
+        u += ca; v += sa; const t = ca * cd - sa * sd; sa = sa * cd + ca * sd; ca = t; }
+    };
     for (let i = 0; i < S * S; i++) { d[i * 3] = 50; d[i * 3 + 1] = 62; d[i * 3 + 2] = 34; }
     for (let i = 0; i < 260; i++) spot(rn() * S, rn() * S, 26 + rn() * 60, 20 + rn() * 50, rn() * 3, [[34, 50, 24], [92, 98, 48], [86, 72, 48], [52, 78, 36]][Math.floor(rn() * 4)], 0.55, true);
     const PAL = [[32, 52, 20], [46, 76, 24], [64, 102, 30], [84, 128, 38], [108, 152, 50], [134, 166, 70], [156, 150, 84], [172, 148, 100]];
@@ -726,8 +737,11 @@
     let m = mean(); for (let i = 0; i < S * S; i++) { const q = i * 3, R0 = d[q] * m[0], g = d[q + 1] * m[1], l = 0.33 * R0 + 0.67 * g, x = R0 - l, dry = x > 0; d[q] = l + x * (dry ? 1.35 : 1.6); d[q + 1] = l - x * (dry ? 0.12 : 0.8); d[q + 2] = Math.max(l * 0.2, l - (dry ? 1.8 * x : -1.15 * x)); }
     m = mean(); for (let i = 0; i < S * S; i++) for (let c = 0; c < 3; c++) { const v = d[i * 3 + c] * m[c]; o[i * 4 + c] = clamp(v < 127.5 ? v : 127.5 + (v - 127.5) * 0.8, 0, 255); }
     // the fourth number: soft blotches of their own, where the grass opens to bare earth (three sizes, edges into each other as well)
-    const G = [14, 29, 61].map((n) => { const a = new Float32Array(n * n); for (let i = 0; i < n * n; i++) a[i] = rn(); return [n, a]; }), sm = (t) => t * t * (3 - 2 * t);
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { let q = 0; for (let k = 0; k < 3; k++) { const [n, a] = G[k], u = x / S * n, v = y / S * n, i = Math.floor(u), j = Math.floor(v), fu = sm(u - i), fv = sm(v - j), i1 = (i + 1) % n, j1 = ((j + 1) % n) * n, j0 = j * n; q += [0.55, 0.3, 0.15][k] * ((a[j0 + i] * (1 - fu) + a[j0 + i1] * fu) * (1 - fv) + (a[j1 + i] * (1 - fu) + a[j1 + i1] * fu) * fv); } o[(y * S + x) * 4 + 3] = Math.round(q * 255); }
+    const G = [14, 29, 61].map((n) => { const a = new Float32Array(n * n); for (let i = 0; i < n * n; i++) a[i] = rn(); return [n, a]; });
+    const sum = new Float32Array(S * S), I0 = new Uint16Array(S), I1 = new Uint16Array(S), F = new Float64Array(S);
+    for (let k = 0; k < 3; k++) { const [n, a] = G[k], w = [0.55, 0.3, 0.15][k]; for (let x = 0; x < S; x++) { const u = x / S * n, i = Math.floor(u), t = u - i; I0[x] = i; I1[x] = (i + 1) % n; F[x] = t * t * (3 - 2 * t); }
+      for (let y = 0; y < S; y++) { const j0 = I0[y] * n, j1 = I1[y] * n, fv = F[y]; for (let x = 0; x < S; x++) { const i = I0[x], i1 = I1[x], fu = F[x]; sum[y * S + x] += w * ((a[j0 + i] * (1 - fu) + a[j0 + i1] * fu) * (1 - fv) + (a[j1 + i] * (1 - fu) + a[j1 + i1] * fu) * fv); } } }
+    for (let i = 0; i < S * S; i++) o[i * 4 + 3] = Math.round(sum[i] * 255);
     const t = new THREE.DataTexture(o, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return GT = t;
   }
   function groundMat() {
@@ -759,35 +773,45 @@
     m.customProgramCacheKey = () => 'ujTla' + (low ? 0 : 1); return m;
   }
   // the grass's own drifts of colour: fresher and darker in the hollows, yellower where it is dry (factors on the ground's colour)
-  function tone(x, z, c, o) {
+  function tone(x, z, c, o, w1) {   // (w1: the wood's share there, if already known)
     const { patch } = World.ujarrasObcestje, a = patch(x * 0.62 + 300, z * 0.62 - 120), b = patch(x * 0.21 - 55, z * 0.21 + 410), f = 0.78 + 0.44 * a, y = clamp((b - 0.52) * 2.6, 0, 1);
     c[o] *= f * (0.85 + 0.2 * y); c[o + 1] *= f * (1.05 + 0.02 * y); c[o + 2] *= f * (0.76 - 0.04 * y);
     // among the houses (land cover "built") the shared tint does nothing: there the lawns get the grass's grey green here, a trace greener (assumption)
-    const n = typeof API.vrLCf === 'function' ? 1 - Math.min(1, API.vrLCf(x, z, 0) + API.vrLCf(x, z, 1)) : 0; if (n <= 0.01 || c[o] <= 0) return;
+    const n = typeof API.vrLCf === 'function' ? 1 - Math.min(1, API.vrLCf(x, z, 0) + (w1 === undefined ? API.vrLCf(x, z, 1) : w1)) : 0; if (n <= 0.01 || c[o] <= 0) return;
     const r = c[o], g = c[o + 1], h = c[o + 2], g2 = g + (Math.min(g, 1.13 * r) - g) * n, h2 = h + (Math.max(h, 0.76 * r) - h) * n, k = (0.3 * r + 0.59 * g + 0.11 * h) / (0.3 * r + 0.59 * g2 + 0.11 * h2);
     c[o] = r * k; c[o + 1] = g2 * k; c[o + 2] = h2 * k;
   }
   function ground(ctx, T, stats) {
-    const mat = groundMat(); if (!mat) return; const { root, out } = ctx, grit = typeof API.vrGritTex === 'function' ? API.vrGritTex() : null, { vrNear } = API, { hash, patch, inPark } = World.ujarrasObcestje; let vm = null, sm = null;
+    const mat = groundMat(); if (!mat) return; const { root, out } = ctx, grit = typeof API.vrGritTex === 'function' ? API.vrGritTex() : null, { vrNear } = API, { patch, inPark } = World.ujarrasObcestje; let vm = null, sm = null;
     for (const m of root.children) { const q = m.material; if (!m.isMesh || !q || q.transparent || q.polygonOffset) continue; if (!vm && q.isMeshLambertMaterial && grit && q.map === grit && q.vertexColors) vm = q; if (!sm && q.isMeshPhongMaterial && q.bumpMap && q.vertexColors) sm = q; }
-    const seen = new Set(), c3 = [0, 0, 0], floor = (x, z) => { const nr = vrNear(x, z); return clamp((API.vrLCf(x, z, 1) - 0.35) * 2.2, 0, 1) * (nr.i < 0 ? 1 : clamp((nr.dd - 0.6) / 2.4, 0, 1)) * (inPark(x, z) ? 0.35 : 1); };   // (leaves lie under the trees, not on the verge; fewer in the park)
+    // (a coarse map of the strip beside the road: farther out the nearest point of the road need not be looked up)
+    const CL = 8, near = new Set(), cell = (x, z) => (Math.floor(x / CL) + 4096) * 8192 + Math.floor(z / CL) + 4096;
+    for (let i = 0; i < T.N; i += 2) { const q = Math.ceil((Math.max(T.bl[i], T.br[i]) + 5) / CL) + 1, k = cell(T.px[i], T.pz[i]); for (let a = -q; a <= q; a++) for (let b = -q; b <= q; b++) near.add(k + a * 8192 + b); }
+    const seen = new Set(), away = new Map(), c3 = [0, 0, 0], E = [0.4, 0.33, 0.22];
     // the unpaved side roads lie in the verge's own mesh (one at the start: OSM residential, surface unpaved): how much of the road is under a point,
     // how many metres from its middle, and whether it has narrowed to two wheel tracks
     const DIRT = (T.stubs || []).filter((S) => S.grav && T._stubProj && T.stubHw), sp = { t: 0, u: 0 }, way = [0, 0, 0];
     const dirt = (x, z) => { way[0] = way[1] = way[2] = 0; for (const S of DIRT) { sp.S = null; if (!T._stubProj(S, x, z, sp) || sp.t < -1 || sp.t > S.Lend) continue; const a = clamp(1 - (Math.abs(sp.u) - T.stubHw(S, sp.t, sp.u)) / S.lim, 0, 1) * clamp((S.Lend - 2 - sp.t) / 14, 0, 1); if (a > way[0]) { way[0] = a; way[1] = sp.u; way[2] = clamp((sp.t - 9) / 9, 0, 1); } } return way; };
-    const paint = (m, f) => { const g = m.geometry, p = g.attributes.position, c = g.attributes.color; if (!c || seen.has(g)) return; seen.add(g); const w = new Uint8Array(p.count * 4);
-      for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), d = dirt(x, z); w[i * 4] = Math.round(255 * floor(x, z)); w[i * 4 + 1] = Math.round(255 * d[0]); w[i * 4 + 2] = Math.round(255 * clamp(d[1] / 8 + 0.5, 0, 1)); w[i * 4 + 3] = d[0] > 0 ? Math.round(255 * d[2]) : inPark(x, z) ? 255 : 0; }   // (w: the wheel tracks; off the unpaved road the park's lawn)
-      g.setAttribute('ujWood', new THREE.BufferAttribute(w, 4, true)); for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); c3[0] = c.getX(i); c3[1] = c.getY(i); c3[2] = c.getZ(i); f(x, z, c3); c.setXYZ(i, c3[0], c3[1], c3[2]); } c.needsUpdate = true; };
+    // ujWood: leaves under the trees (not on the verge; fewer in the park), the unpaved road, the metres from its middle, its wheel tracks (off it the park's lawn).
+    // The verge takes the terrain's grass, worn to earth beside the asphalt.
+    const paint = (m, verge) => { const g = m.geometry, p = g.attributes.position, c = g.attributes.color; if (!c || seen.has(g)) return; seen.add(g); const w = new Uint8Array(p.count * 4), D = verge ? new Float64Array(p.count) : null; if (D) away.set(g, D);
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), d = dirt(x, z), park = inPark(x, z), w1 = API.vrLCf(x, z, 1); let at = -1, dd = 0, lat = 0;
+        if (verge || (w1 > 0.35 && near.has(cell(x, z)))) { const nr = vrNear(x, z); at = nr.i; dd = nr.dd; lat = nr.lat; } if (D) D[i] = at < 0 ? NaN : dd;
+        w[i * 4] = Math.round(255 * (clamp((w1 - 0.35) * 2.2, 0, 1) * (at < 0 ? 1 : clamp((dd - 0.6) / 2.4, 0, 1)) * (park ? 0.35 : 1)));
+        w[i * 4 + 1] = Math.round(255 * d[0]); w[i * 4 + 2] = Math.round(255 * clamp(d[1] / 8 + 0.5, 0, 1)); w[i * 4 + 3] = d[0] > 0 ? Math.round(255 * d[2]) : park ? 255 : 0;
+        c3[0] = c.getX(i); c3[1] = c.getY(i); c3[2] = c.getZ(i);
+        if (!verge) tone(x, z, c3, 0, w1);
+        else if (at >= 0) { const u = Math.abs(lat) - (T.wAt ? T.wAt(at) : T.w), gc = ctx.gColAt ? ctx.gColAt(x, z) : null; if (gc) { c3[0] = gc[0]; c3[1] = gc[1]; c3[2] = gc[2]; } tone(x, z, c3, 0, w1);
+          const wear = clamp(1.15 - u / (0.55 + 1.1 * patch(x * 1.7, z * 1.7)), 0, 1) * 0.62; for (let k = 0; k < 3; k++) c3[k] += (E[k] - c3[k]) * wear; }
+        c.setXYZ(i, c3[0], c3[1], c3[2]); }
+      g.setAttribute('ujWood', new THREE.BufferAttribute(w, 4, true)); c.needsUpdate = true; };
     // The verge's profile dips to a ditch behind the barrier line that the terrain covers; all that shows of it is a strip a hand wide on its outer
     // flank, turned from the sun: a dark line ruled through the lawns. The flanks take the terrain's own light there.
-    const level = (m) => { const g = m.geometry, p = g.attributes.position, n = g.attributes.normal, G = API.vrGround; if (!n || !G || g.userData.ujLevel) return; g.userData.ujLevel = true;
-      for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), q = vrNear(x, z); if (q.i < 0 || q.dd < -0.9) continue; const h = G(x, z), a = h - G(x + 1, z), b = h - G(x, z + 1), l = Math.hypot(a, 1, b) || 1; n.setXYZ(i, a / l, 1 / l, b / l); } n.needsUpdate = true; };
-    if (out.ground) out.ground.traverse((m) => { if (!m.isMesh || !m.geometry.attributes.steep) return; paint(m, (x, z, c) => tone(x, z, c, 0)); m.material = mat; stats.tla = (stats.tla || 0) + 1; });
+    const level = (m) => { const g = m.geometry, p = g.attributes.position, n = g.attributes.normal, G = API.vrGround; if (!n || !G || g.userData.ujLevel) return; g.userData.ujLevel = true; const D = away.get(g);
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); let dd = D ? D[i] : NaN; if (!D) { const q = vrNear(x, z); if (q.i >= 0) dd = q.dd; } if (!(dd >= -0.9)) continue; const h = G(x, z), a = h - G(x + 1, z), b = h - G(x, z + 1), l = Math.hypot(a, 1, b) || 1; n.setXYZ(i, a / l, 1 / l, b / l); } n.needsUpdate = true; };
+    if (out.ground) out.ground.traverse((m) => { if (!m.isMesh || !m.geometry.attributes.steep) return; paint(m, false); m.material = mat; stats.tla = (stats.tla || 0) + 1; });
     for (const m of root.children.slice()) { if (!m.isMesh || (m.material !== vm && m.material !== sm) || (m.userData && m.userData.stranska)) continue;
-      // the verge: the terrain's grass, worn to earth beside the asphalt
-      paint(m, (x, z, c) => { const nr = vrNear(x, z), G = [c[0], c[1], c[2]]; if (nr.i < 0) return; const e = T.wAt ? T.wAt(nr.i) : T.w, u = Math.abs(nr.lat) - e, gc = ctx.gColAt ? ctx.gColAt(x, z) : G; c[0] = gc[0]; c[1] = gc[1]; c[2] = gc[2]; tone(x, z, c, 0);
-        const wear = clamp(1.15 - u / (0.55 + 1.1 * patch(x * 1.7, z * 1.7)), 0, 1) * 0.62, E = [0.4, 0.33, 0.22]; for (let k = 0; k < 3; k++) c[k] += (E[k] - c[k]) * wear; });
-      level(m);
+      paint(m, true); level(m);
       m.material = mat; stats.bankina = (stats.bankina || 0) + 1; }
   }
 
