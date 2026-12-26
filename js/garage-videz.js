@@ -41,7 +41,7 @@
         return b.max.y > H + 0.05 && b.max.y < 2 && (!p || (p.x > b.min.x && p.x < b.max.x && p.z > b.min.z && p.z < b.max.z));
       });
       const i = ch.indexOf(o.signs);
-      // (vrstni red v igri: napisi, barvni krožniki, lučke, trije sprajti, ključavnica, tablica dvigala)
+      // (vrstni red v igri: napisi, barvni krožniki, lučke, trije sprajti, ključavnica)
       o.glow = ch.slice(i + 1, i + 4).find((c) => c.isMesh && c.material.type === 'MeshBasicMaterial' && c.material.vertexColors && !c.material.map);
       const j = o.sprites.length ? ch.indexOf(o.sprites[o.sprites.length - 1]) : -1;
       o.lock = j >= 0 && ch[j + 1] && ch[j + 1].isMesh && ch[j + 1].material.type === 'MeshLambertMaterial' ? ch[j + 1] : null;
@@ -1093,8 +1093,8 @@
     P.needsUpdate = true; g.computeBoundingSphere();
   }
   // Base A: what is behind and above the back shelves (walls, ceiling, beams, lamps, sky, the buildings outside) one flat, unlit colour (17,25,50);
-  // the shelves, the wings on them, the lift's pillar, the floor and the ground stay as they are. Chosen by where a thing is, not by its index:
-  // high up (from 1 m, wider than 2 m: not the sign on the lift), very big (the sky, the box outside) or a wall at the room's edge (the back wall behind the shelves, the front and side walls).
+  // the shelves, the wings on them, the floor and the ground stay as they are. Chosen by where a thing is, not by its index:
+  // high up (from 1 m, wider than 2 m), very big (the sky, the box outside) or a wall at the room's edge (the back wall behind the shelves, the front and side walls).
   const BASE = new THREE.Color(17 / 255, 25 / 255, 50 / 255);       // (the renderer's output is linear: this is the pixel itself; opacity 0 on an opaque
   // material: alpha 0 in the room's target, so the picture's last pass (js/garage3d.js) leaves these pixels as drawn, without its grading and vignette)
   function baseA(keep) {

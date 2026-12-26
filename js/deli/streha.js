@@ -210,10 +210,8 @@
       if (n === 16) { whip(x + 0.03, y, z, 1.0, 0.16); whip(x - 0.06, y, z, 0.78, 0.13); return; }
       switch (n) {
         case 1: rod(x, z, 0.4, 14, 0.0065, 0.0045, BLK, BLK); break;
-        case 2: rod(x, z, 0.11, 14, 0.006, 0.005, BLK, K.chrome, K.chrome); break;
         case 3: rod(x, z, 0.16, 14, 0.007, 0.006, CF2, CF); break;
         case 4: rod(x, z, 0.62, 10, 0.0028, 0.002, ST, BLK, RED); break;
-        case 5: rod(x, z, 0.3, 18, 0.004, 0.003, BLK, BLK); break;
         case 6: rod(x, z, 0.09, 30, 0.01, 0.005, P, P); break;
         case 7: rod(x, z, 0.13, 30, 0.007, 0.004, K.chrome, K.chrome); break;
         case 8: rod(x, z, 0.075, 30, 0.012, 0.007, CF2, CF); break;
@@ -224,7 +222,6 @@
         case 13: rod(x, z, 0.12, 30, 0.009, 0.005, BLK, BLK); break;
         case 14: rod(x, z, 0.12, 30, 0.009, 0.005, P, P, P); break;
         case 15: rod(x, z, 0.15, 30, 0.008, 0.004, CF, CF2, CF2); break;
-        case 16: rod(x, z, 0.72, 8, 0.003, 0.002, ST, AL, WRAP); break;
       }
       return; }
     const wg = K.fitted.krilo, FX = wg && m.finW != null ? m.finW : m.fin[0], FZ = m.fin[1] + (wg === 16 && !m.side ? 0.2 : 0), F = m.front || [0.02, 0.44];   // (a wing behind: the long rods stand up clear of it; finW: the rear ones' x with a wing fitted, ahead of its blade where it stands over them, VRAN's on the hardtop's rear edge; the prototype's fin along the roof's middle: the rear ones off it, to the side; side: they stand beside the start number already)

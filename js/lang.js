@@ -139,6 +139,25 @@
     'Kopij še ni: prva nastane po naslednji končani dirki.': 'No copies yet: the first is made after your next finished race.', 'Kopije v tem brskalniku niso na voljo.': 'Copies are not available in this browser.',
     'Obnovim kopijo napredka: {0}? Trenutni napredek (nastavitve, rekordi, kariera, prvenstvo, dosežki) se zamenja, duhovi ostanejo.': 'Restore the copy of your progress: {0}? Your current progress (settings, records, career, championship, achievements) will be replaced; the ghosts stay.',
     'Kopije ni bilo mogoče obnoviti (premalo prostora).': 'The copy could not be restored (not enough space).',
+    // ŠOLA kariere (18. 12.: naloge na svojih progah, KS v game.js)
+    'Odpelji krog skozi 4 vrata iz stožcev': 'Drive a lap through 4 gates of cones', 'Speljí in se ustavi v rumenem okvirju': 'Drive off and stop inside the yellow box',
+    'Do 50 km/h, nato se ustavi pred belo črto': 'Up to 50 km/h, then stop before the white line', 'Slalom: 6 stožcev izmenično, nobenega ne zadeni': 'Slalom: 6 cones, one side then the other, touch none',
+    'Osmica: dvakrat okoli obeh stožcev, okoli vsakega v svojo smer': 'Figure of eight: twice round both cones, each its own way', 'Vzvratno parkiraj v prosti prostor med avtoma': 'Reverse into the free bay between the two cars',
+    'Vzporedno parkiraj ob robniku med avtoma': 'Park along the kerb between the two cars', 'Zavij desno na cesto, v svoj pas': 'Turn right onto the road, into your own lane',
+    'Do 80 km/h; ko se prižge rdeča tabla, se ustavi pred njo': 'Up to 80 km/h; when the red board lights up, stop before it', 'Enkrat okoli otoka (otok na levi), nato naprej': 'Once round the island (island on your left), then on',
+    'Pri 50 km/h med stožci v levi pas in nazaj': 'At 50 km/h between the cones into the left lane and back', 'Slalom, zaviranje do črte in parkiranje pri razgledišču': 'Slalom, braking to the line and parking at the viewpoint',
+    'STOŽEC +2 s': 'CONE +2 s', '(stožci +{0} s)': '(cones +{0} s)', 'stožcev': 'cones', 'do črte {0} m': 'line in {0} m', '{0} km/h': '{0} km/h', 'ZAVIRAJ': 'BRAKE', 'ZAVIRAJ!': 'BRAKE!',
+    'Naloga opravljena': 'Task done', 'Naloga ni opravljena': 'Task not done', 'OPRAVLJENO!': 'DONE!', 'Ponovi nalogo': 'Repeat the task',
+    'Dotik parkiranega avta.': 'You touched a parked car.', 'Prepočasi.': 'Too slow.', 'Prepočasi: {0} km/h, potrebnih je vsaj {1}.': 'Too slow: {0} km/h, at least {1} needed.',
+    'Prepočasi: do table je treba {0} km/h.': 'Too slow: {0} km/h needed before the board.', 'Mimo vrat iz stožcev.': 'You missed a gate of cones.', 'Slalom: stožec {0} na napačni strani.': 'Slalom: cone {0} on the wrong side.',
+    'Čez črto: zaviraj prej.': 'Over the line: brake sooner.', 'Ustavil si se {0} m pred črto, preveč.': 'You stopped {0} m before the line, too far.', 'Mimo okvirja: ustavi se v njem.': 'Outside the box: stop inside it.',
+    'Čez sredino ceste: ostani v svojem pasu.': 'Over the centre line: keep to your lane.', 'Avto ni poravnan s cesto.': 'The car is not lined up with the road.', 'Napačna smer: otok mora biti na levi.': 'Wrong way: keep the island on your left.',
+    'Čez rdečo tablo: zaviraj takoj.': 'Past the red board: brake at once.',
+    // the sheets CIRCUIT and OPEN ROADS (js/menu.js v25: the cards, the car picker)
+    'Kariera · {0} % · nadaljuj': 'Career · {0} % · continue', 'Nazaj na zemljevid kariere': 'Back to the career map', '{0} pokalov · {1} prog': '{0} cups · {1} tracks', '{0}/{1} pokalov': '{0}/{1} cups',
+    'mešano vreme': 'mixed weather', '1 avto': '1 car', 'izberi 2 avta': 'pick 2 cars', 'izberi 4 avte': 'pick 4 cars', 'NADALJUJ': 'CONTINUE', 'ZNOVA': 'AGAIN', 'ZAKLENJENO': 'LOCKED', 'še {0} ★': '{0} ★ to go',
+    'po ŠOLI · 1. stopnja': 'after SCHOOL · stage 1', 'po ŠOLI · 1. in 2. stopnja': 'after SCHOOL · stages 1 and 2', 'Izberi avte': 'Choose cars', 'Izberi 1 avto': 'Choose 1 car', 'Izberi 2 avta': 'Choose 2 cars', 'Izberi 4 avte': 'Choose 4 cars',
+    'Vozil boš en avto.': 'You will drive one car.', 'Dirke voziš po vrsti z izbranimi avti.': 'You drive the races in turn with the chosen cars.',
     // Prvič na cesti (the first start: the controls, the test drive, the first race, what comes next)
     'Prvič na cesti': 'First time on the road', 'Izberi upravljanje in ga preizkusi na kratki vožnji po progi Štajerska, Avstrija. Pozneje ga lahko spremeniš v Nastavitvah.': 'Choose your controls and try them on a short drive at Styria, Austria. You can change them later in the Settings.',
     'Levi palec: levo in desno. Desni: plin in zavora.': 'Left thumb: left and right. Right thumb: throttle and brake.', 'Volan na zaslonu spodaj levo, plin in zavora desno.': 'A wheel on the screen bottom left, throttle and brake on the right.',
@@ -178,7 +197,7 @@
     'Cesta': 'Road', 'Asfalt': 'Tarmac', 'Makadam': 'Gravel', 'Današnja asfaltna cesta': 'Today\u2019s paved road', 'Zgodovinska makadamska cesta (do 2011)': 'The historic gravel road (until 2011)',
     'Cesta: makadam (zgodovinska, do 2011)': 'Road: gravel (historic, until 2011)',
     'Prelet proge pred startom (Pikes Peak, Katu-Jaryk, Kotor)': 'Course flyover before the start (Pikes Peak, Katu-Yaryk, Kotor)', 'Pikes Peak: proti komu voziš (legenda: avtopilot z najhitrejšim avtom razreda, na zlati čas)': 'Pikes Peak: who you race against (the legend: the autopilot in the fastest car of the class, on the gold time)',
-    'GORIVO {0}%': 'FUEL {0}%', 'BATERIJA {0}%': 'BATTERY {0}%', 'Baterija je skoraj prazna: zapelji v bokse, mehaniki jo napolnijo.': 'The battery is nearly flat: come into the pits, the mechanics will charge it.', 'PRAZNA BATERIJA!': 'BATTERY FLAT!', 'Malo goriva: zapelji v bokse, mehaniki natočijo gorivo.': 'Low on fuel: come into the pits, the mechanics will fill the tank.', 'BREZ GORIVA!': 'OUT OF FUEL!', 'VEČER': 'EVENING', 'PADA NOČ': 'NIGHT FALLS',
+    'GORIVO {0}%': 'FUEL {0}%', 'BATERIJA {0}%': 'BATTERY {0}%', 'Baterija je skoraj prazna: zapelji v bokse, mehaniki jo napolnijo.': 'The battery is nearly flat: come into the pits, the mechanics will charge it.', 'PRAZNA BATERIJA!': 'BATTERY FLAT!', 'Malo goriva: zapelji v bokse, mehaniki natočijo gorivo.': 'Low on fuel: come into the pits, the mechanics will fill the tank.', 'BREZ GORIVA!': 'OUT OF FUEL!', 'Malo goriva — v boks!': 'Low on fuel — box now!', 'Malo baterije — v boks!': 'Battery low — box now!', 'VEČER': 'EVENING', 'PADA NOČ': 'NIGHT FALLS',
     'POLNO': 'TANK FULL', ' · POLNO': ' · TANK FULL', 'BATERIJA POLNA': 'BATTERY FULL', ' · BATERIJA POLNA': ' · BATTERY FULL',
     'Baterija ne bo zdržala do cilja.': 'The battery will not last to the finish.', 'Baterija za {0} kroga.': 'Battery for {0} laps.',
     'agresivna vožnja': 'aggressive driving', 'previdna vožnja': 'careful driving', 'uravnotežena vožnja': 'balanced driving', 'popušča pod pritiskom': 'cracks under pressure', 'mirna kri': 'cool under pressure',
@@ -443,7 +462,7 @@
     'Drugi': 'Second', ' Čakam, da prijatelj pripelje v cilj …': ' Waiting for your friend to finish …', ' Prijatelj je dirko zapustil.': ' Your friend left the race.', ' Razlika {0}.': ' Gap {0}.',
     'odšel': 'left', 'vozi …': 'driving …', 'Nazaj v sobo': 'Back to the room',
     'Igra na tej napravi teče počasi: od naslednjega premora ali dirke bo brez senc (vklopiš jih v Nastavitvah).': 'The game runs slowly on this device: from the next pause or race it goes without shadows (switch them on in the Settings).',
-    'Nova kariera: {0}.': 'New career: {0}.', 'Res začnem znova?': 'Really start again?', 'Tapni še enkrat, če res želiš začeti novo kariero (denar, avti in nadgradnje se izgubijo).': 'Tap again if you really want a new career (the money, cars and upgrades are lost).',
+    'Nova kariera: {0}.': 'New career: {0}.', 'Prava kariera.': 'Real career.', 'Res začnem znova?': 'Really start again?', 'Tapni še enkrat, če res želiš začeti novo kariero (denar, avti in nadgradnje se izgubijo).': 'Tap again if you really want a new career (the money, cars and upgrades are lost).',
     '{0}: kronometer {1}/{2}': '{0}: time trial {1}/{2}', ', končno {0} mesto.': ', {0} overall.', 'brez medalje': 'no medal', 'Ta pokal je še zaklenjen.': 'This cup is still locked.',
     'Za ta pokal izberi avto njegovega razreda.': 'For this cup choose a car of its class.', 'Najprej končaj ali opusti prvenstvo, ki ga voziš.': 'First finish or give up the championship you are driving.',
     'Ta avto še ni tvoj: izberi avto iz garaže ali ga kupi.': 'This car is not yours yet: choose a car from your garage or buy it.', 'Prvenstvo je opuščeno.': 'The championship is given up.',
@@ -625,7 +644,7 @@
     'Odprt dirkalnik iz leta 1970 z velikim motorjem in visokim krilom na nosilcih.': 'An open sports racer from 1970 with a big engine and a high wing on struts.',
     'Dirkalni tovornjak: kabina nad motorjem, strešni deflektor in omejilnik pri 160 km/h.': 'A racing truck: the cab over the engine, a roof deflector and a limiter at 160 km/h.',
     'TITAN s cisterno: prikolica se v ovinku lomi, pri zaviranju potiska in je težka.': 'The TITAN with a tanker: the trailer folds in bends, pushes on the brakes and is heavy.',
-    'Cestni vlak: črna kabina, dve zrcalni cisterni in dolly; dva zgiba, 28 metrov.': 'A road train: a black cab, two mirror tanks and a dolly; two joints, 28 metres long.',
+    'Cestni vlak: srebrna kabina, dve zrcalni cisterni in dolly; dva zgiba, 28 metrov.': 'A road train: a silver cab, two mirror tanks and a dolly; two joints, 28 metres long.',
     'Puščavski relijski tovornjak s kabino za motorjem, velikimi kolesi in rezervnimi kolesi.': 'A desert rally truck with the cab behind the engine, big wheels and spare wheels.',
     'Dirkalni kombi iz 80-ih in 90-ih z dirkalnim motorjem na sredini.': 'A racing van from the 80s and 90s with a race engine in the middle.',
     'Raztegnjena limuzina z zastavicama na blatnikih in obilo kroma.': 'A stretched limousine with two flags on the front wings and plenty of chrome.',
@@ -679,13 +698,13 @@
     'vsa štiri kolesa': 'all four wheels', 'spredaj': 'front', 'zadaj, motor spredaj': 'rear, engine in front', 'zadaj, motor v sredini': 'rear, mid engine',
     'zadaj, motor zadaj': 'rear, rear engine',
 
-    'Preizkus luči': 'Lamp test', 'Motor zaturira': 'The engine revs', 'Sušenje': 'Drying', 'Dvig': 'Lift', 'Snemanje': 'Removal', 'Nove gume': 'New tyres', 'Nova platišča': 'New rims', 'Montaža': 'Fitting', 'Tapni': 'Tap', 'Priprava': 'Prep',
+    'Preizkus luči': 'Lamp test', 'Motor zaturira': 'The engine revs', 'Sušenje': 'Drying', 'Snemanje': 'Removal', 'Nove gume': 'New tyres', 'Nova platišča': 'New rims', 'Montaža': 'Fitting', 'Tapni': 'Tap', 'Priprava': 'Prep',
     'Menjava': 'Swap', 'Hauba gor': 'Bonnet up', 'Preizkus moči': 'Power test', 'Roki dol': 'Arms down', 'Izberi barvo': 'Pick a colour', 'Komora dol': 'Booth down', 'Barvanje': 'Painting', 'Kupljeno · roki se zbudita': 'Bought · both arms wake up',
     'Voziček pripelje nov del': 'A trolley brings the new part', 'Hauba je gor, podpira jo drog': 'The bonnet is up, a prop holds it', 'Roka {0} sname stari del': 'Arm {0} takes the old part off',
     'Roka {0} vzame nov del z regala': 'Arm {0} takes the new part from the rack', 'Roka {0} vzame nov del z vozička': 'Arm {0} takes the new part from the trolley', 'Roka {0} namesti nov del': 'Arm {0} fits the new part',
     'Del zaskoči': 'The part clicks into place', 'Vijaki so priviti': 'The screws are tightened', 'Cevi so priklopljene': 'The hoses are connected',
     'Roka {0} postavi stari del na prazno mesto v regalu': 'Arm {0} puts the old part in an empty place on the rack', 'Roka {0} odloži stari del na voziček': 'Arm {0} puts the old part on the trolley',
-    'Avto dol · roki gresta počivat': 'The car comes down · both arms go to rest', 'Voziček odpelje': 'The trolley drives off', 'Kupljeno · avto gre na dvigalko, roki se zbudita': 'Bought · the car goes up on the lift, both arms wake up',
+    'Voziček odpelje': 'The trolley drives off', 
     'Vozička pripeljeta nova platišča': 'The trolleys bring the new rims', 'Vozička pripeljeta nove gume': 'The trolleys bring the new tyres', 'spredaj desno': 'front right', 'spredaj levo': 'front left', 'zadaj desno': 'rear right',
     'zadaj levo': 'rear left', 'Roka {0} sname {1}': 'Arm {0} takes off {1}', 'staro platišče': 'the old rim', 'staro gumo': 'the old tyre', 'novo platišče': 'a new rim', 'novo gumo': 'a new tyre',
     'Roka 1 sname staro gumo s platišča · kolo {0}/{1}': 'Arm 1 pulls the old tyre off the rim · wheel {0}/{1}', 'Enako še kolo {0}/{1} ({2})': 'The same for wheel {0}/{1} ({2})', 'Druga stran: kolo {0}/{1} ({2})': 'Other side: wheel {0}/{1} ({2})',
@@ -696,7 +715,7 @@
     'Roka 1 s prijemalom sname kolo s pesta': 'Arm 1 grips the wheel and pulls it off the hub', 'Roka 1 položi kolo na tla': 'Arm 1 lays the wheel on the floor', 'Roka 1 izvleče staro platišče iz gume': 'Arm 1 pulls the old rim out of the tyre',
     'Roka 2 vtisne novo platišče v gumo · roka 1 nese staro k regalu': 'Arm 2 presses the new rim into the tyre · arm 1 carries the old one to the rack', 'Roka 2 natakne kolo z novim platiščem, nato privije 5 matic · kolo {0}/{1}': 'Arm 2 puts the wheel with the new rim on, then tightens 5 nuts · wheel {0}/{1}',
     'Vsa 4 platišča zamenjana · roki gresta gor': 'All 4 rims changed · both arms go up', 'Vsa platišča zamenjana · roki gresta gor': 'All rims changed · both arms go up',
-    'Roka 1 postavi staro gumo na prazno mesto v regalu': 'Arm 1 puts the old tyre in an empty place on the rack', 'Kupljeno · roki se zbudita · avto gre gor': 'Bought · both arms wake up · the car goes up',
+    'Roka 1 postavi staro gumo na prazno mesto v regalu': 'Arm 1 puts the old tyre in an empty place on the rack', 
     'Roka {0} dvigne nov auspuh z regala': 'Arm {0} lifts the new exhaust from the rack', 'Roka {0} vzame nov auspuh z vozička': 'Arm {0} takes the new exhaust from the trolley',
     'Roka 1 z vijačnikom privije objemko': 'Arm 1 tightens the clamp with the wrench', 'Roka 2 z vijačnikom privije objemko': 'Arm 2 tightens the clamp with the wrench',
     'Roka 1 izvleče stari auspuh': 'Arm 1 draws the old exhaust out', 'Most se zavrti za pol kroga: stari auspuh k regalu, nov k avtu': 'The bridge turns half round: the old exhaust to the rack, the new one to the car',
@@ -1191,6 +1210,9 @@
     'TOVORNI DEPO': 'TRUCK DEPOT', 'LETALIŠČE': 'AIRFIELD', 'Helikopter ali letalo': 'Helicopter or plane', 'DIRKE S TOVORNJAKI': 'TRUCK RACES', 'Najprej prejšnja': 'Win the one before',
     'Depo posodi tovornjak. 1. mesto ★★★, 2. ★★.': 'The depot lends you a truck. 1st ★★★, 2nd ★★.', 'TV SNEMANJE': 'TV FILMING', 'Premor': 'Pause', 'PREMIK': 'MOVE', 'GOR': 'UP', 'DOL': 'DOWN',
     'TV NI KUPILA POSNETKA': 'TV DID NOT BUY THE FOOTAGE', 'Brez plačila · brez zvezdic': 'No pay · no stars', 'TV JE KUPILA POSNETEK': 'TV BOUGHT THE FOOTAGE', 'SNEMAJ ZNOVA': 'FILM AGAIN',
+    // Šola vožnje · vožnja skozi šolo (js/sola.js; its parts js/sola/*.js bring their own texts with Sola.add({ en }) → Lang.add)
+    'Vožnja skozi šolo': 'Drive through the school', 'Zapelji skozi vse kroge do cilja: parkirišče, dirkališče in mesto.': 'Drive through all the rings to the finish: the parking lot, the circuit and the town.',
+    'Parkirišče · steza · mesto': 'Parking lot · circuit · town', 'Vožnja skozi šolo je končana.': 'The drive through the school is over.',
   };
   for (const id of Object.keys(PROGE).sort()) if (!NAMED.has(id)) for (const k in PROGE[id]) if (!Object.prototype.hasOwnProperty.call(EN, k)) EN[k] = PROGE[id][k];   // a new track (not named above): its words after the rest, a text the dictionary has keeps its English
   // words that read the same in both languages (the page check in tests/lang.test.js lets them be)
@@ -1252,7 +1274,8 @@
     cur = lang === 'en' ? 'en' : 'sl';
     if (typeof document !== 'undefined') document.documentElement.lang = cur;
   }
-  const api = { tr, of, thou, dec, eur, COIN, ord, place, apply, set, EN, SAME, get cur() { return cur; }, get locale() { return cur === 'en' ? 'en-GB' : 'sl-SI'; } };
+  const add = (o) => { if (o && typeof o === 'object') for (const k in o) if (!Object.prototype.hasOwnProperty.call(EN, k) && typeof o[k] === 'string') EN[k] = o[k]; };   // (more English at run time: the parts of Šola vožnje, js/sola.js; a text already here stays)
+  const api = { tr, of, thou, dec, eur, COIN, ord, place, apply, set, add, EN, SAME, get cur() { return cur; }, get locale() { return cur === 'en' ? 'en-GB' : 'sl-SI'; } };
   if (typeof window !== 'undefined') window.Lang = api;
   if (typeof module !== 'undefined') module.exports = api;
 })();

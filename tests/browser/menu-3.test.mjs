@@ -569,6 +569,44 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await ctx.close();
   }
 
+  // 12b. CIRCUIT (js/kariera.js P.krog; the career on): its strip in the Career panel; tapped: its cards (22 tracks, 5 cups), a locked
+  //     card refused (the game's toast, no championship); a cup's tabs (info: the difficulty to pick; Tracks: one row a race); the
+  //     difficulty picked and the cup started: its championship with that difficulty and its 22 drivers. SCHOOL's stage 1 driven (sola): before it every card is locked (atlas-klik.test.mjs)
+  {
+    const { ctx, page, errors } = await open({}, { width: 390, height: 845 });
+    await ready(page);
+    await page.evaluate(() => localStorage.setItem('tdgp-career', JSON.stringify({ v: 1, on: true, money: 4200, cars: ['pico'], upg: {}, earned: 0, races: 3, wins: 1, pot: { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {}, sola: [100, 100, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0] } })));
+    await page.reload(); await ready(page);
+    await page.evaluate(() => { __game.S.car = Core.MODELS.findIndex(m => m.id === 'pico'); });
+    await click(page, 'career');
+    const k = await page.evaluate(() => __game.kariera().krog);
+    await page.click('[data-act="kkrog"]'); await page.waitForTimeout(300);
+    const ls = await ev(page, 'const s = root.querySelector(".sheet.krog"); return s && { cards: s.querySelectorAll(".kv-list .kv-card").length, ids: [...s.querySelectorAll(".kv-list .kv-card")].map(c => c.dataset.id), go: s.querySelectorAll(".kv-list .kv-card:not(.lkd) [data-act^=kkgo]").length, lk: s.querySelectorAll(".kv-list .kv-card.lkd").length };');   // (v25: the tall cards, kvCard)
+    const nLk = k.dogodki.filter(e => e.stanje === 'zaklenjen').length;
+    T.check('CIRCUIT: its strip tapped, a card an event (5 cups, 22 tracks), the locked ones locked', k && k.proge === 22 && k.pokali === 5 && ls && ls.cards === k.dogodki.length && JSON.stringify(ls.ids) === JSON.stringify(k.dogodki.map(e => e.id)) && ls.lk === nLk && ls.go === ls.cards - nLk && nLk > 0, JSON.stringify({ ls, n: k && k.dogodki.length, nLk }));
+    const lk = k.dogodki.find(e => e.stanje === 'zaklenjen');
+    await page.click(`[data-act="kkev:${lk.id}"]`); await page.waitForTimeout(200);
+    await page.evaluate(() => { document.getElementById('toast').textContent = ''; });
+    const r0 = await page.evaluate((id) => ({ ok: __game.karieraStart(id, 1), toast: document.getElementById('toast').textContent, champ: localStorage.getItem('tdgp-champ') }), lk.id);
+    T.check('a locked card refused: the game\'s toast, no championship', !r0.ok && /zaklenjen/.test(r0.toast) && !r0.champ, JSON.stringify(r0));
+    await page.click('[data-act="kkev:"]'); await page.waitForTimeout(200);
+    await page.click('[data-act="kkev:k-asia"]'); await page.waitForTimeout(200);
+    const info = await ev(page, 'const s = root.querySelector(".sheet.krog"); return { diff: s.querySelectorAll("[data-act^=\'kkdiff:\']").length, tab: s.querySelector(".kk-tabs [aria-selected=true]").textContent.trim(), avti: !!s.querySelector(".kk-avti .kk-ar") && window.__game.karieraAvti().length };');
+    await page.click('[data-act="kktab:proge"]'); await page.waitForTimeout(200);
+    const asia = k.dogodki.find(e => e.id === 'k-asia');
+    const tr = await ev(page, 'return root.querySelectorAll(".sheet.krog .kk-tr li").length;');
+    T.check('a cup: its window (v19t: the tab its name, the car picker of every class), no difficulty to pick (17. 12.: once after SCHOOL, then Nastavitve), Tracks one row a race', info.diff === 0 && info.tab === asia.name && info.avti >= 50 && tr === asia.dirke.length && tr > 1, JSON.stringify({ info, tr }));
+    await page.click('[data-act="kktab:info"]'); await page.waitForTimeout(150);
+    const dif = await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('tdgp-settings') || '{}').difficulty; return Number.isInteger(d) ? d : 1; });
+    await page.click('[data-act="kkgo:k-asia"]'); await page.waitForTimeout(300);
+    await page.click('[data-act="kav-go"]');   // (19. 12.: a cup first opens the car picker; the player's only car already chosen)
+    const ok = await raceOn(page, asia.dirke[0].track).then(() => true).catch(() => false);
+    const ch = await page.evaluate(() => JSON.parse(localStorage.getItem('tdgp-champ') || 'null'));
+    T.check('the cup started with the setting\'s difficulty: its championship with it, 22 drivers, its first race', ok && ch && ch.id === 'k-asia' && ch.diff === dif && ch.n === 21, JSON.stringify({ ok, ch }));
+    T.check('CIRCUIT: no page errors', !real(errors).length, real(errors).join(' | '));
+    await ctx.close();
+  }
+
   // 13. the career's valley (js/kariera-dolina.js, MenuDolina; here a stand-in with the same calls, the bridge's atlas and izid stood in
   //     too): the strip with the stars; tapped: the valley opened (no hub), one step in the history; the phone's Back closes it (the
   //     Career panel under it); closed by itself: its step out of the history; an event refused (the valley stays) or started (the history
