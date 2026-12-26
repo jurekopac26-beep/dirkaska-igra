@@ -259,8 +259,8 @@
   const FRESH = [0.98, 1.0, 1.04], OLD = [0.86, 0.87, 0.9], ZN = 16, NONE = 3e4;   // (new snow, last winter's; at most so many patches; a line that no ground reaches)
   const NVD = 'varying vec3 vViP;\nvarying vec3 vViN;\n', NVB = '  vViP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vViN = ( vec4( transformedNormal, 0.0 ) * viewMatrix ).xyz;\n';
   const nfs = (n) => [
-    '{ vec3 viN = normalize( vViN ); vec2 viQ = vViP.xz;',
-    '  float viA = texture2D( viT, viQ / 283.0 + 0.17 ).a, viB = texture2D( viT, viQ.yx / 71.0 + 0.41 ).r, viE = texture2D( viT, viQ / 9.7 ).r, viF = texture2D( viT, viQ.yx / 2.3 ).r;',
+    'if ( viOn > 0.5 ) { vec3 viN = normalize( vViN ); vec2 viQ = vViP.xz;',   // (a season without snow costs nothing)
+    '  vec4 viM = texture2D( viT, viQ / 149.0 + 0.17 ), viG = texture2D( viT, viQ / 9.7 ); float viA = viM.a, viB = viM.r, viE = viG.r, viF = viG.a;',
     '  float viS = smoothstep( - uViL.w, uViL.w, vViP.y + uViL.x - uViL.y - uViL.z * ( 120.0 + 300.0 * viN.z + 900.0 * max( viN.z, 0.0 ) ) - 520.0 * max( 0.74 - viN.y, 0.0 ) + ( viA - 0.5 ) * 110.0 + ( viB - 0.5 ) * 110.0 + ( viE - 0.5 ) * 62.0 );',
     '  viS = smoothstep( 0.0, 1.0, viS * 1.7 - 0.7 * viF ) * smoothstep( 0.26, 0.42, viN.y ); vec3 viC = vec3( ' + FRESH.map(v => v.toFixed(2)).join(', ') + ' );',
     n ? '  float viO = 0.0; for ( int i = 0; i < ' + n + '; i ++ ) viO = max( viO, 1.0 - smoothstep( 0.78, 0.9, length( viQ - uViZ[ i ].xy ) / uViZ[ i ].z + ( viB - 0.5 ) * 0.7 + ( viE - 0.5 ) * 0.22 ) );\n' +
@@ -276,7 +276,7 @@
       Object.assign(sh.uniforms, U);
       sh.vertexShader = vs.slice(0, end).replace('#include <common>', '#include <common>\n' + NVD) + NVB + vs.slice(end);
       const pk = /float pkE = /.test(sh.fragmentShader) ? 'pkE *= 1.0 - 0.8 * viS; pkW = max( pkW, viS );' : '';   // (js/world-pikes.js's ground: smoother, and it sparkles)
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + NVD + 'uniform sampler2D viT;\nuniform vec4 uViL;\n' + (n ? 'uniform vec3 uViZ[ ' + n + ' ];\n' : ''))
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + NVD + 'uniform sampler2D viT;\nuniform float viOn;\nuniform vec4 uViL;\n' + (n ? 'uniform vec3 uViZ[ ' + n + ' ];\n' : ''))
         .replace(at, nfs(n).replace('VI_REST', pk) + at);
     };
     m.customProgramCacheKey = () => key; m.needsUpdate = true;
@@ -288,14 +288,14 @@
     out.ground.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && m.isMeshLambertMaterial && m.id > id0 && !S.mats.includes(m)) S.mats.push(m); });
     if (!S.mats.length) return null;   // (only this build's own materials: one that other tracks use too would carry the snow to them)
     S.n = Math.max(A[0].Z.length, A[1].Z.length);
-    S.U = { viT: { value: tex() }, uViL: { value: new THREE.Vector4(base, NONE, W.lega == null ? 1 : W.lega, W.mehko || 24) } };
+    S.U = { viT: { value: tex() }, viOn: { value: 0 }, uViL: { value: new THREE.Vector4(base, NONE, W.lega == null ? 1 : W.lega, W.mehko || 24) } };
     if (S.n) S.U.uViZ = { value: Array.from({ length: S.n }, () => new THREE.Vector3()) };
     for (const m of S.mats) coat(m, S.U, S.n);
     lie(S, out); return S;
   }
   function lie(S, out) {   // the season's line and patches (the season may change on a living world: Render.setAtmos)
     const sea = seasonNow(out); if (S.sea === sea) return; S.sea = sea;
-    const A = S.by[sea]; S.U.uViL.value.y = A ? A.line : NONE;
+    const A = S.by[sea]; S.U.uViL.value.y = A ? A.line : NONE; S.U.viOn.value = A && (A.line < NONE || A.Z.length) ? 1 : 0;
     for (let i = 0; i < S.n; i++) { const q = A && A.Z[i]; S.U.uViZ.value[i].set(q ? q[0] : 0, q ? q[1] : 0, q ? q[2] : 0.01); }
   }
   function add(out, T, opts, id0) {

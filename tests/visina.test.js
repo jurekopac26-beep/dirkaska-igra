@@ -83,8 +83,9 @@ const S = X.sneg;
 check('the snow lies on the ground\'s own materials', S && S.mats.length > 0 && S.mats.every(q => q.isMeshLambertMaterial));
 if (S) {
   const line = () => S.U.uViL.value.y, r = () => S.U.uViZ.value[0].z, sea = (s) => { out.forceSeason = s; out.dyn.ext(99); };
-  sea('summer'); const su = [line(), r()]; sea('autumn'); const au = [line(), r()]; sea('winter'); const wi = [line(), r()]; delete out.forceSeason;
+  const on1 = () => S.U.viOn.value; sea('summer'); const su = [line(), r(), on1()]; sea('autumn'); const au = [line(), r(), on1()]; sea('winter'); const wi = [line(), r(), on1()]; delete out.forceSeason;
   check('its line in autumn only, the old patch in summer only, the winter without both', au[0] === LINE && au[1] < 1 && su[0] > 9000 && su[1] === PATCH[2] && wi[0] > 9000 && wi[1] < 1, JSON.stringify([su, au, wi]));
+  check('and its work in the shader off where the season has none', su[2] === 1 && au[2] === 1 && wi[2] === 0, JSON.stringify([su[2], au[2], wi[2]]));
   const on = new Set(); out.ground.traverse(o => { if (o.isMesh) for (const q of [].concat(o.material)) on.add(q); });
   let off = 0; scene.traverse(o => { if (o.isMesh) for (const q of [].concat(o.material)) if (q && !on.has(q) && /^visina/.test(q.customProgramCacheKey())) off++; });
   check('nothing but the ground has it', S.mats.every(q => on.has(q)) && !off);
@@ -92,7 +93,7 @@ if (S) {
     const sh = { uniforms: {}, vertexShader: THREE.ShaderLib.lambert.vertexShader, fragmentShader: THREE.ShaderLib.lambert.fragmentShader }; q.onBeforeCompile(sh, null);
     const fs1 = sh.fragmentShader, times = (s, a) => s.split(a).length - 1;
     check('its shader: patched once, before the lights, on top of what it had', times(fs1, 'float viS =') === 1 && fs1.indexOf('float viS =') < fs1.indexOf('#include <specularmap_fragment>') && times(sh.vertexShader, 'vViN = ') === 1 && sh.uniforms.uViL === S.U.uViL
-      && sh.uniforms.viT === S.U.viT && /^visina1\|./.test(q.customProgramCacheKey()) && !/VI_REST|undefined|NaN/.test(fs1), q.customProgramCacheKey().slice(0, 40));
+      && sh.uniforms.viT === S.U.viT && sh.uniforms.viOn === S.U.viOn && fs1.indexOf('if ( viOn > 0.5 )') > 0 && fs1.indexOf('if ( viOn > 0.5 )') < fs1.indexOf('texture2D( viT') && /^visina1\|./.test(q.customProgramCacheKey()) && !/VI_REST|undefined|NaN/.test(fs1), q.customProgramCacheKey().slice(0, 40));
   }
 }
 console.log(bad ? `\n${bad} of ${n} checks failed` : `\nall ${n} checks passed`);
