@@ -29,7 +29,7 @@
   const CEM = [-1412.9, -849.9, -1401.2, -824.7, -1384.1, -828.8, -1375.3, -797.2, -1400.0, -762.2, -1447.1, -722.4, -1468.2, -757.5, -1478.8, -787.9, -1491.2, -821.2];
   const GAUGE = 1.067, FADE = 14;
   const q0 = typeof location !== 'undefined' && /[?&]prehod=([123])\b/.exec(location.search || '');
-  const CO = World.ujarrasPrehod = { moznost: q0 ? +q0[1] : 1, keepOut, extra, stats: null };
+  const CO = World.ujarrasPrehod = { moznost: q0 ? +q0[1] : 1, keepOut, extra, vault: (x, z) => ownHouse(x, z), stats: null };   // (vault: is the measured building at x, z one of the cemetery's; the track's houses leave it out)
 
   // ---- helpers (no rng: the world's own random sequence stays as it was) ----
   const hash = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -174,7 +174,7 @@
     // the outline's corner reaches 5 m over the line the cars may drive to: there the wall stands just past that line instead
     const out = (x, z) => { const nr = vrNear(x, z); if (nr.i < 0) return [x, z]; const o = barAt(nr) + 1, d = o - Math.abs(nr.lat); if (d <= 0) return [x, z]; const s = nr.lat > 0 ? d : -d; return [x + T.nx[nr.i] * s, z + T.nz[nr.i] * s]; };
     // the measured buildings: the ones on the graves' ground (own, see ownHouse below) are drawn here, low and white; the wall stops at any it meets
-    const own = ctx.blds.filter(b => b.own && inPoly(P, b.x, b.z)), inB = (b, x, z, m) => { const c = Math.cos(b.ang), s = Math.sin(b.ang), dx = x - b.x, dz = z - b.z; return Math.abs(dx * c + dz * s) < b.L / 2 + m && Math.abs(dz * c - dx * s) < b.W / 2 + m; };
+    const own = ctx.blds.filter(b => b.own && ownHouse(b.x, b.z)), inB = (b, x, z, m) => { const c = Math.cos(b.ang), s = Math.sin(b.ang), dx = x - b.x, dz = z - b.z; return Math.abs(dx * c + dz * s) < b.L / 2 + m && Math.abs(dz * c - dx * s) < b.W / 2 + m; };
     const wallB = ctx.blds.filter(b => edgeD(P, b.x, b.z) < b.L / 2 + b.W / 2 + 1);
     for (const b of own) {
       const c = Math.cos(b.ang), s = Math.sin(b.ang), Y = [[0, 0], [-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => vrGround(b.x + (c * u * b.L - s * v * b.W) / 2, b.z + (s * u * b.L + c * v * b.W) / 2)), lo = Math.min(...Y), hi = Math.max(...Y);

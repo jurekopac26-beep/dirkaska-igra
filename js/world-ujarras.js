@@ -198,6 +198,131 @@
     return { x: C0[0], z: C0[1], y: yF, L, W, verts: g.P.length / 3 };
   }
 
+  /* ---- the houses along the road (def.bld, S.ownHouse): the measured footprints and the storeys the user chose, drawn as the plain houses of
+     the country: plastered walls, a low roof of ribbed metal sheet with wide eaves, a covered porch on the side of the road. The sheet is the
+     one thing a source gives (97 % of Costa Rica's roofs, MICS 2011, see docs/proge/ujarras.md, »Razlike«); the pitch, the colours, the
+     windows and the porch are an assumption, the sheds among the smallest footprints too. The cemetery's vaults stay the cemetery's
+     (js/world-ujarras-zeleznica.js) ---- */
+  const FLOOR = 2.75, SHEET = 8;   // (a storey's height; the metres one turn of the sheet's picture covers)
+  let sheetTex = null;
+  // the metal sheet: ribs every 25 cm down the slope, sheets 1 m wide of slightly different age, their laps, rust and dirt running down; written
+  // as numbers (a painted canvas is slow without a graphics card); the colour is the vertices', the mean of the picture is 0.8
+  function sheet() {
+    if (sheetTex || typeof ImageData === 'undefined') return sheetTex;
+    const Z = 512, M = Z / SHEET, D = new Uint8Array(Z * Z * 4), RS = rng(71), n = SHEET, tone = [], rust = [], lap = [], fl = new Float32Array(Z);
+    for (let k = 0; k < n; k++) { tone.push(0.9 + RS() * 0.2); rust.push(RS() < 0.45 ? 0.25 + RS() * 0.6 : RS() * 0.15); lap.push(Math.floor(RS() * Z)); }
+    for (let x = 0; x < Z; x++) fl[x] = RS();   // (one streak's strength per column, smoothed below)
+    const st = (x) => (fl[(x + Z - 1) % Z] + 2 * fl[x] + fl[(x + 1) % Z]) / 4, G = 16, lat = Array.from({ length: G * G }, () => RS());
+    const nz = (x, y) => { const u = x / Z * G, v = y / Z * G, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, L = (p, q) => lat[(q & (G - 1)) * G + (p & (G - 1))]; const s = a * a * (3 - 2 * a), t = b * b * (3 - 2 * b); return (L(i, j) * (1 - s) + L(i + 1, j) * s) * (1 - t) + (L(i, j + 1) * (1 - s) + L(i + 1, j + 1) * s) * t; };
+    for (let y = 0; y < Z; y++) for (let x = 0; x < Z; x++) {
+      const k = Math.floor(x / M) % n, rb = (x % 16) / 16, l = ((y - lap[k]) % (Z / 2) + Z / 2) % (Z / 2), q = (y * Z + x) * 4;
+      let v = tone[k] * (rb < 0.16 ? 1.16 : rb < 0.3 ? 0.72 : 0.96 + 0.05 * RS());                 // (a rib: its bright crest and its shadow)
+      if (x % M < 1.2) v *= 0.72; if (l < 2) v *= 0.7; else if (l < 5) v *= 1.06;                  // (the laps, along and across)
+      const r = Math.max(0, Math.min(1, (st(x) * 1.5 - 0.45) * (0.35 + 0.9 * nz(x, y)) * 1.6 * rust[k] + Math.max(0, nz(x + 90, y + 40) - 0.72) * 1.8 * rust[k] + (l < 26 ? (26 - l) / 26 * rust[k] * 0.55 : 0)));
+      v *= 0.8 * (0.9 + 0.2 * nz(x * 3, y));
+      D[q] = 255 * Math.min(1, v * (1 - r * 0.22)); D[q + 1] = 255 * Math.min(1, v * (1 - r * 0.5)); D[q + 2] = 255 * Math.min(1, v * (1 - r * 0.66)); D[q + 3] = 255;
+    }
+    const t = sheetTex = new THREE.DataTexture(D, Z, Z, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
+    return t;
+  }
+
+  const WALLS = [[0.9, 0.87, 0.78], [0.9, 0.9, 0.86], [0.88, 0.74, 0.58], [0.86, 0.76, 0.5], [0.64, 0.79, 0.72], [0.68, 0.77, 0.83], [0.82, 0.6, 0.48], [0.72, 0.79, 0.6], [0.88, 0.85, 0.8]];
+  const ROOFS = [[0.43, 0.2, 0.15], [0.7, 0.72, 0.73], [0.46, 0.25, 0.18], [0.64, 0.66, 0.66], [0.55, 0.46, 0.38], [0.3, 0.41, 0.34], [0.39, 0.19, 0.16], [0.73, 0.74, 0.73]];
+  function houses(ctx) {
+    const { scen, out, root } = ctx, T = API.T, low = API.LOD.tier === 0, vault = World.ujarrasPrehod && World.ujarrasPrehod.vault, st = { n: 0, porch: 0, sheds: 0 };
+    const mulc = (c, f) => [c[0] * f, c[1] * f, c[2] * f], pieces = new Map();
+    const roofBuf = (x, z) => { const k = Math.floor(x / 160) + ',' + Math.floor(z / 160); let b = pieces.get(k); if (!b) pieces.set(k, b = { p: [], n: [], u: [], c: [], i: [] }); return b; };
+    for (const b of ctx.blds) {
+      if (!b.own || (vault && vault(b.x, b.z))) continue;
+      const RH = rng(Math.abs(Math.round(b.x * 13 + b.z * 7)) + 5), c = Math.cos(b.ang), s = Math.sin(b.ang), g = scen.get(b.x, b.z), rb = roofBuf(b.x, b.z);
+      const L = b.L, D = b.W, area = L * D, at = (u, v) => [b.x + c * u - s * v, b.z + s * u + c * v], P = (u, v, y) => { const q = at(u, v); return [q[0], y, q[1]]; };
+      let lo = 1e9, hi = -1e9; for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]]) { const q = at(u * L / 2, v * D / 2), y = vrGround(q[0], q[1]); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+      const nr = vrNear(b.x, b.z), fl = b.hgt ? Math.max(1, Math.min(3, Math.round(b.hgt / 2.9))) : 1, shed = area < 24 || (area < 42 && RH() < 0.35), hall = area > 420;
+      // the side of the road: +1 or -1 along v (the long walls), the porch and the door stand there
+      const rx = nr.i >= 0 ? T.px[nr.i] - b.x : c, rz = nr.i >= 0 ? T.pz[nr.i] - b.z : s, F = -s * rx + c * rz >= 0 ? 1 : -1, dist = Math.hypot(rx, rz);
+      const wall = shed ? (RH() < 0.5 ? [0.5, 0.42, 0.33] : [0.6, 0.61, 0.6]) : WALLS[Math.floor(RH() * WALLS.length)].map(v => v * (0.94 + RH() * 0.1)), roof = ROOFS[Math.floor(RH() * ROOFS.length)].map(v => v * (0.92 + RH() * 0.16));
+      const y0 = hi + 0.12, H = shed ? 2.3 : hall ? Math.max(4.2, fl * FLOOR) : fl * FLOOR, yT = y0 + H, mid = P(0, 0, y0 + H / 2), trim = RH() < 0.6 ? [0.92, 0.92, 0.89] : mulc(roof, 0.85), base = [0.52, 0.5, 0.46];
+      // the walls: the concrete base down the slope, the splashed foot, the plaster in bays of slightly different age, the shade under the eaves
+      const face = (a, d, len) => {
+        const nB = Math.max(1, Math.min(6, Math.round(len / 3.4))), W0 = (t, y) => { const u = a[0] + (d[0] - a[0]) * t, v = a[1] + (d[1] - a[1]) * t; return P(u, v, y); };
+        g.quadO(W0(0, lo - 0.4), W0(1, lo - 0.4), W0(1, y0 + 0.02), W0(0, y0 + 0.02), base, mid, null, [mulc(base, 0.62), mulc(base, 0.62), base, base]);
+        let k0 = 0.96 + RH() * 0.06;
+        for (let k = 0; k < nB; k++) {
+          const t0 = k / nB, t1 = (k + 1) / nB, k1 = 0.93 + RH() * 0.1, A = (f, q) => [wall[0] * f * q, wall[1] * f * q * 0.995, wall[2] * f * q * 0.97], yb = y0 + 0.55, yt = yT - 0.45;
+          g.quadO(W0(t0, y0), W0(t1, y0), W0(t1, yb), W0(t0, yb), wall, mid, null, [A(k0, 0.7), A(k1, 0.66), A(k1, 0.97), A(k0, 0.97)]);
+          g.quadO(W0(t0, yb), W0(t1, yb), W0(t1, yt), W0(t0, yt), wall, mid, null, [A(k0, 0.97), A(k1, 0.97), A(k1, 1), A(k0, 1)]);
+          g.quadO(W0(t0, yt), W0(t1, yt), W0(t1, yT), W0(t0, yT), wall, mid, null, [A(k0, 1), A(k1, 1), A(k1, 0.7), A(k0, 0.7)]); k0 = k1;
+        }
+      };
+      const C4 = [[-L / 2, -D / 2], [L / 2, -D / 2], [L / 2, D / 2], [-L / 2, D / 2]]; for (let k = 0; k < 4; k++) face(C4[k], C4[(k + 1) & 3], k & 1 ? D : L);
+      // a flat piece on a wall: side 0/2 the long walls (v = -D/2, +D/2), 1/3 the ends; from t (m along it), its width, height range, offset off the wall
+      const flat = (side, t, w, ya, yb, o, col, col2) => {
+        const long = !(side & 1), sg = side === 0 ? -1 : side === 2 ? 1 : side === 1 ? 1 : -1, q = (e, y) => long ? P(e, sg * (D / 2 + o), y) : P(sg * (L / 2 + o), e, y);
+        g.quadO(q(t - w / 2, ya), q(t + w / 2, ya), q(t + w / 2, yb), q(t - w / 2, yb), col, mid, null, col2 ? [col, col, col2, col2] : undefined);
+      };
+      const glass = [0.13, 0.17, 0.19], glass2 = [0.3, 0.37, 0.4], frame = RH() < 0.55 ? [0.9, 0.9, 0.87] : [0.45, 0.4, 0.34];
+      const window = (side, t, y, w, h) => { flat(side, t, w + 0.16, y - 0.08, y + h + 0.08, 0.03, frame); const n = low || w < 0.9 ? 1 : 2, pw = w / n; for (let k = 0; k < n; k++) flat(side, t - w / 2 + pw * (k + 0.5), pw - 0.05, y, y + h, 0.05, glass, glass2); if (!low) flat(side, t, w + 0.3, y - 0.17, y - 0.08, 0.09, mulc(wall, 0.8)); };
+      const fs = F > 0 ? 2 : 0;
+      if (shed) { flat(fs, (RH() - 0.5) * L * 0.4, Math.min(1.1, L * 0.4), y0, y0 + 1.95, 0.04, [0.26, 0.21, 0.16]); st.sheds++; }
+      else for (let q = 0; q < 4; q++) {
+        const len = q & 1 ? D : L, back = q !== fs && !(q & 1), nW = Math.max(1, Math.round((len - 1.2) / (hall ? 4.6 : 3.1))), step = len / nW;
+        const door = q === fs ? Math.floor(RH() * nW) : -1;
+        for (let f = 0; f < (hall ? 1 : fl); f++) for (let k = 0; k < nW; k++) {
+          const t = -len / 2 + step * (k + 0.5), y = y0 + f * FLOOR, r = RH();
+          if (f === 0 && k === door) { flat(q, t, 1.12, y, y + 2.16, 0.03, frame); flat(q, t, 0.92, y, y + 2.08, 0.05, r < 0.5 ? [0.36, 0.22, 0.13] : [0.72, 0.72, 0.7]); continue; }
+          if (r < (back ? 0.35 : q & 1 ? 0.45 : 0.12)) continue;
+          if (r > 0.86 && !hall) window(q, t, y + 1.55, 0.6, 0.55); else window(q, t, y + 0.95, Math.min(step - 0.7, hall ? 2.2 : 1.1 + RH() * 0.6), 1.15);
+        }
+        // a string course between the storeys on some of the taller houses
+        if (fl > 1 && !hall && area % 1 < 0.5) for (let f = 1; f < fl; f++) flat(q, 0, len + 0.06, y0 + f * FLOOR - 0.16, y0 + f * FLOOR + 0.04, 0.05, mulc(wall, 0.86));
+      }
+      // ---- the roof: a body 14 cm thick (its shadow comes from its underside); the ribs run down the slope
+      const ov = shed ? 0.3 : 0.75, og = shed ? 0.25 : 0.55, mono = shed || (area < 60 && RH() < 0.35), hip = !mono && !hall && L / D < 2.2 && RH() < 0.38, tan = Math.tan((mono ? 8 + RH() * 5 : hall ? 11 : 13 + RH() * 7) * Math.PI / 180), th = 0.14;
+      const slope = (pts, dir) => {   // (pts [u, v, y] convex, dir [du, dv] down the slope)
+        const up = pts.map(q => P(q[0], q[1], q[2])), n0 = rb.p.length / 3, e1 = [up[1][0] - up[0][0], up[1][1] - up[0][1], up[1][2] - up[0][2]], e2 = [up[2][0] - up[0][0], up[2][1] - up[0][1], up[2][2] - up[0][2]];
+        let nx = e1[1] * e2[2] - e1[2] * e2[1], ny = e1[2] * e2[0] - e1[0] * e2[2], nz = e1[0] * e2[1] - e1[1] * e2[0]; const l = Math.hypot(nx, ny, nz) * (ny < 0 ? -1 : 1); nx /= l; ny /= l; nz /= l;
+        const shift = RH() * 8; pts.forEach((q, k) => { const dn = q[0] * dir[0] + q[1] * dir[1], ac = -q[0] * dir[1] + q[1] * dir[0], f = 1; rb.p.push(...up[k]); rb.n.push(nx, ny, nz); rb.u.push((ac + shift) / SHEET, dn * Math.hypot(1, tan) / SHEET); rb.c.push(roof[0] * f / 0.8, roof[1] * f / 0.8, roof[2] * f / 0.8); });
+        for (let k = 1; k + 1 < pts.length; k++) ny < 0 ? 0 : rb.i.push(n0, l < 0 ? n0 + k + 1 : n0 + k, l < 0 ? n0 + k : n0 + k + 1);
+        for (let k = 1; k + 1 < pts.length; k++) g.triO(...[0, k, k + 1].map(j => [up[j][0], up[j][1] - th, up[j][2]]), [0.3, 0.27, 0.24], [up[0][0], up[0][1] + 5, up[0][2]]);
+      };
+      const fascia = (a, d) => { const p = P(...a), q = P(...d), m = P(0, 0, (a[2] + d[2]) / 2); g.quadO([p[0], p[1] - th - 0.03, p[2]], [q[0], q[1] - th - 0.03, q[2]], [q[0], q[1] + 0.015, q[2]], [p[0], p[1] + 0.015, p[2]], trim, m); };
+      const U = L / 2 + og, V = D / 2 + ov, gab = (sg, A, yA) => g.triO(P(sg * L / 2, -D / 2, yT), P(sg * L / 2, D / 2, yT), P(sg * L / 2, A, yA), mulc(wall, 0.9), mid);
+      if (mono) {   // (one slope, high on the side of the road)
+        const yy = (v) => yT + th + 0.02 + (v * F + D / 2) * tan, Q = [[-U, -V], [U, -V], [U, V], [-U, V]].map(q => [q[0], q[1], yy(q[1])]); slope(Q, [0, -F]); for (let k = 0; k < 4; k++) fascia(Q[k], Q[(k + 1) & 3]);
+        for (const sg of [-1, 1]) gab(sg, F * D / 2, yT + D * tan); g.quadO(P(-L / 2, F * D / 2, yT), P(L / 2, F * D / 2, yT), P(L / 2, F * D / 2, yT + D * tan), P(-L / 2, F * D / 2, yT + D * tan), mulc(wall, 0.8), mid);
+      } else if (hip) {
+        const yE = yT + th + 0.02 - ov * tan, half = Math.min(U, V), yR = yE + half * tan, a = Math.max(0, U - V), d = Math.max(0, V - U), E = [[-U, -V, yE], [U, -V, yE], [U, V, yE], [-U, V, yE]], R1 = d > 0 ? [0, -d, yR] : [-a, 0, yR], R2 = d > 0 ? [0, d, yR] : [a, 0, yR];
+        if (d > 0) { slope([E[0], E[1], R1], [0, -1]); slope([E[1], E[2], R2, R1], [1, 0]); slope([E[2], E[3], R2], [0, 1]); slope([E[3], E[0], R1, R2], [-1, 0]); }
+        else { slope(a > 0 ? [E[0], E[1], R2, R1] : [E[0], E[1], R1], [0, -1]); slope([E[1], E[2], R2], [1, 0]); slope(a > 0 ? [E[2], E[3], R1, R2] : [E[2], E[3], R1], [0, 1]); slope([E[3], E[0], R1], [-1, 0]); }
+        for (let k = 0; k < 4; k++) fascia(E[k], E[(k + 1) & 3]);
+      } else {
+        const yE = yT + th + 0.02 - ov * tan, yR = yT + th + 0.02 + D / 2 * tan;
+        for (const sg of [-1, 1]) { const Q = [[-U, sg * V, yE], [U, sg * V, yE], [U, 0, yR], [-U, 0, yR]]; slope(Q, [0, sg]); fascia(Q[0], Q[1]); fascia(Q[1], Q[2]); fascia(Q[3], Q[0]); gab(sg, 0, yT + D / 2 * tan); }
+        box(g, b.x, yR - 0.02, b.z, U * 2, 0.07, 0.36, b.ang, mulc(roof, 0.9));
+      }
+      // the porch on the side of the road (dwellings with room for it): a slab, posts, a lean-to of the same sheet under the eaves or the upper windows
+      if (!shed && !hall && L > 5.5 && dist > 12 && RH() < 0.72) {
+        const w = Math.min(L - 0.6, 3.4 + RH() * (L * 0.8)), d = 1.9 + RH() * 0.6, u0 = (RH() - 0.5) * (L - w), v0 = F * D / 2, v1 = F * (D / 2 + d), far = [at(u0 - w / 2, v1), at(u0 + w / 2, v1)];
+        if (far.every(q => { const n = vrNear(q[0], q[1]); return n.i < 0 || n.dd > 1.6; })) {
+          const yW = y0 + (fl > 1 ? 2.62 : 2.42), yO = yW - d * 0.12, gy = Math.min(lo, ...far.map(q => vrGround(q[0], q[1]))), Q = [[u0 - w / 2 - 0.25, v0, yW], [u0 + w / 2 + 0.25, v0, yW], [u0 + w / 2 + 0.25, v1 + F * 0.3, yO], [u0 - w / 2 - 0.25, v1 + F * 0.3, yO]];
+          slope(Q, [0, F]); fascia(Q[2], Q[3]); fascia(Q[1], Q[2]); fascia(Q[3], Q[0]);
+          const m = P(u0, (v0 + v1) / 2, 0), nP = Math.max(2, Math.round(w / 3) + 1); box(g, m[0], gy - 0.4, m[2], w, y0 - 0.02 - gy + 0.4, d, b.ang, [0.56, 0.54, 0.5], [0.66, 0.55, 0.48], true);
+          for (let k = 0; k < nP; k++) { const q = at(u0 - w / 2 + 0.1 + (w - 0.2) * k / (nP - 1), v1 - F * 0.1); box(g, q[0], y0 - 0.04, q[1], 0.13, yO - y0 + 0.02, 0.13, b.ang, trim, null, true); }
+          st.porch++;
+        }
+      }
+      st.n++;
+    }
+    // the roofs: one mesh to a piece of 160 m
+    const map = sheet(), mat = new THREE.MeshPhongMaterial({ vertexColors: true, map, shininess: 26, specular: 0x2a2a2a });
+    st.roofs = 0; for (const q of pieces.values()) {
+      const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(q.p, 3)); ge.setAttribute('normal', new THREE.Float32BufferAttribute(q.n, 3)); ge.setAttribute('uv', new THREE.Float32BufferAttribute(q.u, 2)); ge.setAttribute('color', new THREE.Float32BufferAttribute(q.c, 3)); ge.setIndex(q.i);
+      const m = new THREE.Mesh(ge, mat); m.name = 'ujStrehe'; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); st.roofs++;
+    }
+    if (map) out.ownTex.push(map); sheetTex = null;
+    return st;
+  }
+
   // the lookout's view: the land beyond the corridor (def.farDem, irFar as Irohazaka's: the valley, the Cachí reservoir at its level, the ridges
   // round), each node coloured by its land cover (def.far.lc: ESA WorldCover, OpenStreetMap's orchards; the coffee by the reservoir), and the
   // ruins of the old church of Ujarrás on the valley's floor (def.far.ruins: OpenStreetMap's footprint; roofless stone walls 5-6 m high, the
@@ -282,10 +407,11 @@
     skiers: 0, nets: false, snowbanks: false, lifts: false, poles: null,
     boards: { start: 'START', finish: 'FINISH', banner: 'HILL CLIMB', cp: '#1d5c3a', closed: 'ROAD CLOSED', gate: 'CLOSED' },
     animals: [{ kind: 'parrot', n: 6 }],
-    // the houses along the road (def.bld): light plaster under sheet metal; no source gives their colours
+    // (the colours of the shared builder's houses; here every house is drawn by houses() above, so these stay unused)
     bld: { walls: [[0.9, 0.88, 0.82], [0.86, 0.8, 0.66], [0.8, 0.84, 0.82], [0.88, 0.76, 0.66], [0.78, 0.8, 0.74]], roofs: [[0.62, 0.64, 0.66], [0.52, 0.28, 0.22], [0.56, 0.58, 0.58], [0.46, 0.34, 0.28]] },
     clear: [[MIRADOR[0], MIRADOR[1], 16]],   // (no trees or rocks of the land cover on the lookout)
     ownBld: (x, z) => near(MIRADOR, x, z, 22),
+    ownHouse: () => true,   // (drawn in houses() below; the cemetery's vaults among them in js/world-ujarras-zeleznica.js)
     extra: (ctx) => {
       const { scen, out } = ctx;
       const far = farView(ctx);
@@ -295,6 +421,7 @@
       // so the render paints it as summer and the rain stays rain. The physics' cold tarmac of winter (def.medals.winter) is untouched.
       out.noSnow = true;
       out.ujarras.edge = whiteEdges(ctx);
+      out.ujarras.houses = houses(ctx);
       if (World.ext.ujarrasDan) World.ext.ujarrasDan(ctx);   // the race day beside the road (js/world-ujarras-dan.js)
       // the ground, the plants and the asphalt's edge (js/world-ujarras-obcestje.js), after the race day: the plants keep clear of it
       if (World.ujarrasRastje) out.ujarras.plants = World.ujarrasRastje.extra(ctx);
