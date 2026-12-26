@@ -17,7 +17,7 @@
   const AISLES = [-33, -16.5, 0, 16.5, 33], SEGS = [[-58, 20], [6, 17]];
   const LOT = { x0: -66, x1: 147, z0: -42, z1: 42 }, GATE = { x: 84, z: -43.2, w: 13 };
   const CL = { x: 84, z: 0, d: 19, rI: 5.2, r0: 5.9, r1: 11.0, n: 14 };
-  const TB = { x0: 128.6, x1: 146.4, z0: -39.2, pitch: 4.35, n: 18 };
+  const TB = { x0: 128.6, x1: 146.4, z0: -39.2, pitch: 4.12, n: 19 };
   const PAVE = { x0: -40, x1: 132, z0: 42, z1: 52 }, BLD = { x0: -30, x1: 124, z0: 53, z1: 85, h: 8.5 };
   const FENCE_H = 1.9;
   // soften toward white so the lot reads pastel like the mock-up

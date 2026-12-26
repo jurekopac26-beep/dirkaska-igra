@@ -29,7 +29,8 @@
     zlatica: [3.9, 1.77], mrmot: [4.34, 1.77], skobec: [4.35, 1.77], mrozdirka: [5.9, 2.1], sovadirka: [3.96, 1.73], hudournik: [5.6, 2], srsen: [5.1, 1.9],
     los4x4: [5, 2.15], mamut: [5, 3.2], nosorogmt: [5, 3.2], slonmt: [5, 3.2], pmestni: [3.6, 1.66], pobli: [3.95, 1.74], pkompaktnix: [4.23, 1.82],
     pdruzinski: [4.65, 1.86], pkompaktni: [4.65, 1.8], pmalix: [4.05, 1.77], postri: [4.2, 1.82], pkupex: [4.3, 1.77], pterenec: [4.3, 1.82],
-    pokrogli: [3.65, 1.7], pelektricni: [4.75, 1.92], plimuzina: [4.85, 1.84], bus: [10, 2.5], gasilsko: [7.4, 2.45]
+    pokrogli: [3.65, 1.7], pelektricni: [4.75, 1.92], plimuzina: [4.85, 1.84], avtovoz: [17.5, 2.5], vetrnica: [5.9, 2.5], hrast: [17.3, 2.5],
+    lastovka: [12.3, 2.5], gasilec: [6.3, 2.5], bus: [10, 2.5], gasilsko: [7.4, 2.45]
   };
   const ids = Object.keys(MERE), VELIKA = ids.filter(id => MERE[id][0] > 5.25 || MERE[id][1] > 2.35);
   const PARK = ids.filter(id => !VELIKA.includes(id)), MESTO = PARK.filter(id => MERE[id][0] <= 5 && MERE[id][1] <= 2 && MERE[id][0] > 2);
@@ -51,10 +52,11 @@
   }
   function copy(id, CELL) {
     const M = Core.MODELS.find(m => m.id === id), v = Render.garageCar(M, GREEN, 0, false);
-    // (a road train with its first trailer alone: with both it is longer than any bay)
-    if (M.trailer && Render.garageTrailer) Render.garageTrailer(v, M.trailer.next ? Object.assign({}, M, { trailer: Object.assign({}, M.trailer, { next: null }) }) : M);
+    // (real: garageCar makes a body too long for the garage's stand a scale model)
+    // (a road train with its first trailer alone: with both it is longer than any bay; the lorry of the long blade, 32 m, without its trailer)
+    if (M.trailer && !M.trailer.tail && Render.garageTrailer) Render.garageTrailer(v, M.trailer.next ? Object.assign({}, M, { trailer: Object.assign({}, M.trailer, { next: null }) }) : M);
     v.grp.updateMatrixWorld(true);
-    const inv = new THREE.Matrix4().copy(v.grp.matrixWorld).invert(), m4 = new THREE.Matrix4(), n3 = new THREE.Matrix3(), p = new THREE.Vector3(), q = new THREE.Vector3();
+    const real = 1 / (v.gk || 1), inv = new THREE.Matrix4().makeScale(real, real, real).multiply(new THREE.Matrix4().copy(v.grp.matrixWorld).invert()), m4 = new THREE.Matrix4(), n3 = new THREE.Matrix3(), p = new THREE.Vector3(), q = new THREE.Vector3();
     const skip = new Set([v.hull, v.tag, v.blob].concat(v.shadowOnly || [])), cell = new Map(), pos = [], key = new Map(), acc = [], tri = [];
     v.grp.traverse(o => {
       if (!o.isMesh || skip.has(o)) return;
