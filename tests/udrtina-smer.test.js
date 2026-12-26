@@ -40,18 +40,20 @@ const say = (h) => h ? `blow ${f2(h.ux)} ${f2(h.uz)}, face ${f2(h.nx)} ${f2(h.nz
 }
 
 // --- the drawing: the depth, the shape ------------------------------------------------------------------------------------------------
-const D = new Function('Core', `const clamp = Core.clamp, sstep = Core.sstep, XT_DENT = 0.02, XT_RMIN = 0, XT_RKN = 1, XT_RMK = 0; let _xHi = null, _xSp = 0;
-const xInit = (v) => v.xc, xRoofAdd = () => {}, xtPick = () => ({ row: {} }), xCrush = () => {}, xApply = () => {}, xBig = 0;
+const D = new Function('Core', `const clamp = Core.clamp, sstep = Core.sstep, XT_DENT = 0.02, XT_RMIN = 0, XT_RKN = 1, XT_RMK = 0; let _xHi = null, _xSp = 0, _xT = null;
+const xInit = (v) => v.xc, xRoofAdd = () => {}, xtPick = () => ({ row: {} }), xCrush = () => {}, xAfter = () => {}, xBig = 0, _xo0 = [0, 0, 0, 0, 0], _xo1 = [0, 0, 0, 0, 0];
 ${cut('  const X_KF = [', '  const _xo0 = [')}
+${cut('  function xApply(v, xc, old, K, ', '  // what follows the metal')}
+${cut('  let _xFr = null;', '\n  // a blow (the core')}
 ${cut('  function xDent(v, d) {', '\n  const X_SOFT = ')}
 ${cut('  const X_SOFT = ', '\n')}
-return { xWork, xFold, xPress, xPush, X_SOFT, X_REAR, dent: (v, d, hi) => { _xHi = hi; xDent(v, d); return v.xc.cl[v.xc.cl.length - 1]; } };`)(C);
+return { xWork, xFold, xPress, xPush, X_SOFT, X_REAR, X_PTS, xTogether, xFlush, xLater, pts: (n) => { xPts = n; xLwN = 0; }, dent: (v, d, hi) => { _xHi = hi; xDent(v, d); return v.xc.cl[v.xc.cl.length - 1]; } };`)(C);
 // a box car, 4.4 × 1.8 × 1.3 m from 0.2 m up: points on its outside, every 0.1 m
 const X0 = -2.2, X1 = 2.2, HW = 0.9, Y0 = 0.2, HH = 1.3, PTS = (() => { const P = []; for (let y = Y0; y <= Y0 + HH + 1e-9; y += 0.1) { for (let z = -HW; z <= HW + 1e-9; z += 0.1) P.push(X0, y, z, X1, y, z); for (let x = X0; x <= X1 + 1e-9; x += 0.1) P.push(x, y, -HW, x, y, HW); } return new Float32Array(P); })();
 function box(dmg) {
   const n = PTS.length / 3, rnd = seeded(5), r1 = new Float32Array(n), r2 = new Float32Array(n); for (let i = 0; i < n; i++) { r1[i] = rnd(); r2[i] = rnd(); }
   const car = Object.freeze({ m: Object.freeze({ len: 4.4, wid: 1.8 }), dmg: dmg || 0.2 });
-  return { car, xc: { cl: [], B: { x0: X0, x1: X1, y0: Y0, H: HH, hw: HW, hx: 2.2, capF: 1.2, capR: 0.9, capS: 0.378 }, rest: PTS, on: n, r1, r2, flat: null, rf: null, tab: false } };
+  return { car, body: { geometry: { attributes: { position: { array: new Float32Array(PTS) } } } }, xc: { am: new Float32Array(n), cr: new Float32Array(n), cl: [], B: { x0: X0, x1: X1, y0: Y0, H: HH, hw: HW, hx: 2.2, capF: 1.2, capR: 0.9, capS: 0.378 }, rest: PTS, on: n, r1, r2, flat: null, rf: null, tab: false } };
 }
 const put = (hi, amt, lx, lz, dmg) => { const v = box(dmg); return { v, K: D.dent(v, { lx, lz, amt }, hi) }; };
 const out = [0, 0, 0, 0, 0], at = (q, x, y, z) => { const m = D.xPush(q.K, q.v.xc, x, y, z, -1, out); return m ? out.slice() : [0, 0, 0, 0, 0]; };
@@ -82,6 +84,17 @@ try {
   // the folds: sheet pressed 0.3 m in buckles by centimetres, with edges; a graze does not
   const fold = (P) => { let lo = 0, hi = 0; for (let i = 0; i < PTS.length / 3; i++) { const j = i * 3, ex = PTS[j] - P.K.px, ez = PTS[j + 2] - P.K.pz; const a = P.K.d * D.xPress(P.K, ex, PTS[j + 1], ez); if (!(a > 0.015)) continue; const f = D.xFold(P.K, ex, PTS[j + 1], ez, 0.5, a); lo = Math.min(lo, f); hi = Math.max(hi, f); } return hi - lo; };
   const g1 = fold(side(60)), g2 = fold(side(5)), g3 = fold(tail(50)); ok('the pressed metal lies in folds of centimetres, a graze\'s are far smaller', g1 > 0.06 && g1 < 0.15 && g3 > 0.06 && g3 < 0.15 && g2 > 0.01 && g2 < 0.045, `flank ${f2(g1)}, tail ${f2(g3)}, graze ${f2(g2)} m`);
+  // a frame's knocks on one car pushed in together (xTogether, xFlush): the metal lies as knock by knock; two ends, a flank, one place twice
+  const HITS = [[HIT.wall(12), 0.05, 2.2, 0.2], [HIT.wall(20), 0.04, 2.2, -0.3], [HIT.tail(14), 0.05, -2.2, 0], [HIT.flank(10), 0.03, 0.2, 0.9], [HIT.wall(16), 0.05, 2.2, 0.1]];
+  const metal = (dmg, one) => { const v = box(dmg); if (!one) D.xTogether(); for (const [hi, amt, lx, lz] of HITS) D.dent(v, { lx, lz, amt }, hi); if (!one) D.xFlush(v); return v; };
+  for (const dmg of [0.2, 0.8]) {
+    const a = metal(dmg, true), b = metal(dmg, false), A = a.body.geometry.attributes.position.array, B = b.body.geometry.attributes.position.array; let far = 0, mv = 0; for (let i = 0; i < A.length; i++) { far = Math.max(far, Math.abs(A[i] - B[i])); mv = Math.max(mv, Math.abs(B[i] - PTS[i])); }
+    ok(`a frame's knocks together: the same metal as one by one (damage ${dmg})`, far < 1e-5 && mv > 0.1 && a.xc.cl.length === b.xc.cl.length, `apart at most ${far.toExponential(1)} m, pushed ${f2(mv)} m, ${b.xc.cl.length} dents of ${HITS.length} knocks`);
+  }
+  // a pile-up: past the frame's points the rivals' knocks wait three frames, then one goes, then two, then three; the player's never wait, nor anyone's while there is room
+  { const riv = () => ({ v: { xOn: true }, c: { dents: [{}] } }), Q = [1, 2, 3, 4, 5, 6].map(riv), me = { v: { xOn: true }, c: { dents: [{}], isPlayer: true } }, went = []; D.pts(0); const free = !D.xLater(Q[0].v, Q[0].c);
+    for (let f = 1; f <= 6; f++) { D.pts(D.X_PTS); if (D.xLater(me.v, me.c)) went.push('player waits'); for (const q of Q) if (q.c.dents.length && !D.xLater(q.v, q.c)) { q.c.dents = []; went.push(f); } }
+    ok('a pile-up: the rivals\' knocks wait three frames, then go one, two, three a frame; the player\'s never wait', free && went.join(' ') === '4 5 5 6 6 6', 'frames ' + went.join(' ')); }
   ok('the same blow twice: the same dent to the last bit', JSON.stringify(at(side(60), 0.3, y, HW)) === JSON.stringify(at(side(60), 0.3, y, HW)));
 } finally { Math.random = R0; }
 if (bad) { console.log(`FAIL ${bad}`); process.exit(1); }

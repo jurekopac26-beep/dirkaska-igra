@@ -8251,11 +8251,11 @@ const Render = (function () {
       if (xLz && !xNeed && c.dents && c.dents.length && !v.rep) { const xs = xSrcCol(v, c), sp = Math.max(v.xsW || 0, v.xsC || 0), L = v.dRe || (v.dRe = []);
         for (const d of c.dents) { L.push({ lx: d.lx, lz: d.lz, amt: d.amt, top: d.top, sc: d.sc, old: true, xcol: xs ? xs.getHex() : d.xcol, xsp: sp || d.xsp || 0, xhi: Core.dentHit(d) || d.xhi || null }); if (!d.old) { if (v.hitU && (d.top || !onFlank(v, d.lx, d.lz))) hitMark(v, d.lx, d.lz, HM.k0 + Math.min(HM.k1, d.amt * HM.kA)); if (v.scrS) xtScuff(v, d); } }
         v.xsW = v.xsC = 0; c.dents.length = 0; }
-      const xWant = xWants(v, c), xWait = xNeed ? (v.xLt ? ltRb >= XLT_N : unRb++ >= 1) : xWant && unRb++ >= 1;   // (xWant: its body dense first, xDenser) (a pile-up: one rival's first knock a frame (its panels, dents and parts ~15 ms), the others the frames after (their knocks wait in c.dents), not all in one frame)
+      const xLate = xLater(v, c), xWant = xWants(v, c), xWait = xNeed ? xLate || (v.xLt ? ltRb >= XLT_N : unRb++ >= 1) : xWant && (xLate || unRb++ >= 1);   // (xLate: the frame has bent enough metal; xWant: its body dense first, xDenser) (a pile-up: one rival's first knock a frame (its panels, dents and parts ~15 ms), the others the frames after (their knocks wait in c.dents), not all in one frame)
       if (xWant && !xWait) xDenser(v); else if (!v.xdA && xRival(v, c)) { const q = Math.hypot(x - camera.position.x, z - camera.position.z); if (!xAhV || q < xAhD) { xAhV = v; xAhD = q; } }   // (its model's dense body to be made ahead: the nearest one's, after the cars)
       if (xNeed && !xWait) unmerge(v);   // (Razbijanje · nov način: a rival one mesh while whole, its own panels again from its first knock)
-      if (v.dRe && !v.rep && !xWait && !(v.xOn && v.mrg)) { for (let n = 0; n < 8 && v.dRe.length; n++) { const d = v.dRe.shift(); if (v.xOn) { _xT = d.xcol != null ? _xsc.set(d.xcol) : null; _xSp = d.xsp || 0; _xHi = d.xhi || null; xDent(v, d); _xT = null; _xSp = 0; _xHi = null; } else applyDent(v, d); dLog(v, d); } if (!v.dRe.length) { v.dRe = null; if (v.xOn && v.xc && v.xc.rf && v.xc.rf.due) xRoofApply(v, v.xc); } }   // (the view built again mid-race, Nastavitve: its knocks' dents again, the dent only, with its mark and its crumple (P4, P6: the log's xcol, xsp), 8 a frame (dLog))
-      if (c.dents && c.dents.length && !v.rep && !xWait) { const xs = v.xOn ? xSrcCol(v, c) : null; for (const d of c.dents) { udLog(v, d); _xT = d.old ? null : xs; _xSp = d.old || !v.xOn ? 0 : Math.max(v.xsW || 0, v.xsC || 0); _xHi = v.xOn ? Core.dentHit(d) : null; dLog(v, d, _xT, _xSp, _xHi); if (d.old) { if (v.xOn) xDent(v, d); else applyDent(v, d); continue; } if (v.hitU && (d.top || !onFlank(v, d.lx, d.lz))) hitMark(v, d.lx, d.lz, HM.k0 + Math.min(HM.k1, d.amt * HM.kA)); if (v.xOn) { xDent(v, d); xChips(v, d, c, x, y, z, h); if (!v.xt) xMirror(v, d, c, x, y, z, h); } else { applyDent(v, d); if (XT_MIN.has(c.m.id)) xtRoofKnock(v, d); } if (v.xt) xTabHit(v, d, c, x, y, z, h); if (v.scrS) xtScuff(v, d); } if (v.xOn && v.xc && v.xc.rf && v.xc.rf.due) xRoofApply(v, v.xc); else if (v.xtR && v.xtR.rf.due) xRoofApply(v, v.xtR); _xT = null; _xSp = 0; _xHi = null; v.xsW = v.xsC = 0; c.dents.length = 0; }   // (d.old: the career's old knocks, Core.careerWear: the dent only; none taken while the crew repairs it: repairCar clears them; Razbijanje · nov način: xDent, the roof field; the Kolibri's table, xTabHit; its default body's roof field, xtRoof)
+      if (v.dRe && !v.rep && !xWait && !xLate && !(v.xOn && v.mrg)) { if (v.xOn && !v.xt) xTogether(); for (let n = 0; n < 8 && v.dRe.length; n++) { const d = v.dRe.shift(); if (v.xOn) { _xT = d.xcol != null ? _xsc.set(d.xcol) : null; _xSp = d.xsp || 0; _xHi = d.xhi || null; xDent(v, d); _xT = null; _xSp = 0; _xHi = null; } else applyDent(v, d); dLog(v, d); } xFlush(v); if (!v.dRe.length) { v.dRe = null; if (v.xOn && v.xc && v.xc.rf && v.xc.rf.due) xRoofApply(v, v.xc); } }   // (the view built again mid-race, Nastavitve: its knocks' dents again, the dent only, with its mark and its crumple (P4, P6: the log's xcol, xsp), 8 a frame (dLog))
+      if (c.dents && c.dents.length && !v.rep && !xWait && !xLate) { const xs = v.xOn ? xSrcCol(v, c) : null, xTg = v.xOn && !v.xt; if (xTg) xTogether(); for (const d of c.dents) { udLog(v, d); _xT = d.old ? null : xs; _xSp = d.old || !v.xOn ? 0 : Math.max(v.xsW || 0, v.xsC || 0); _xHi = v.xOn ? Core.dentHit(d) : null; dLog(v, d, _xT, _xSp, _xHi); if (d.old) { if (v.xOn) xDent(v, d); else applyDent(v, d); continue; } if (v.hitU && (d.top || !onFlank(v, d.lx, d.lz))) hitMark(v, d.lx, d.lz, HM.k0 + Math.min(HM.k1, d.amt * HM.kA)); if (v.xOn) { xDent(v, d); if (v.xt) xChips(v, d, c, x, y, z, h); } else { applyDent(v, d); if (XT_MIN.has(c.m.id)) xtRoofKnock(v, d); } if (v.xt) xTabHit(v, d, c, x, y, z, h); if (v.scrS) xtScuff(v, d); } if (xTg) { xFlush(v); for (const d of c.dents) if (!d.old) { xChips(v, d, c, x, y, z, h); xMirror(v, d, c, x, y, z, h); } } if (v.xOn && v.xc && v.xc.rf && v.xc.rf.due) xRoofApply(v, v.xc); else if (v.xtR && v.xtR.rf.due) xRoofApply(v, v.xtR); _xT = null; _xSp = 0; _xHi = null; v.xsW = v.xsC = 0; c.dents.length = 0; }   // (d.old: the career's old knocks, Core.careerWear: the dent only; none taken while the crew repairs it: repairCar clears them; Razbijanje · nov način: xDent, the roof field; the Kolibri's table, xTabHit; its default body's roof field, xtRoof)
       if (v.parts && !v.rep && !xWait) {   // (a view's first frame (a car drawn afresh in a race under way: Render.attachRace on it, the title demo after a race): what it had
         // lost and broken already is no news: no bits, shards and sparks again (the 11's Math.random still drawn for them, as ever))
         const mute = !!v.fresh || !vis; xQuiet = !!v.fresh; v.fresh = false; if (mute) particles.mute = sparkP.mute = true;
@@ -8273,7 +8273,7 @@ const Render = (function () {
       engineFx(v, c, dt, x, y, z, h, opt, now);   // the damaged engine's smoke, a burning one's fire, the char
       if (!vis || fxm) particles.mute = sparkP.mute = glows.mute = false;
     }
-    if (xAhV) { if (!unRb && !ltRb && !farRb && xAhead(xBase(xAhV), X_AH, xAhV)) xAhV.xdA = true; xAhV = null; }   // (the rivals' dense bodies made ahead of their knocks: xDenser)
+    if (xAhV) { if (!unRb && !ltRb && !farRb && xPts < X_PTS && xAhead(xBase(xAhV), X_AH, xAhV)) xAhV.xdA = true; xAhV = null; }   // (the rivals' dense bodies made ahead of their knocks: xDenser)
     if (pitL) pitGlow(wk);   // (the pits' lamps at dusk and at night)
     glows.end();
     if (wk && flood && flood.fp && flood.refl > 0) {   // (at night the floodlights too: those round the view; a real track's evening fainter, none where only their pools are drawn: floodLook's refl)
@@ -10099,8 +10099,8 @@ const Render = (function () {
   }
   const _xo0 = [0, 0, 0, 0, 0], _xo1 = [0, 0, 0, 0, 0];
   // a cluster changed (old: its numbers before, null: new): its old push taken back, its new one put on, on every point it reaches
-  function xApply(v, xc, old, K) {
-    const geo = v.body.geometry, a = geo.attributes.position.array, R = xc.rest, n = R.length / 3, dv = v.kit ? v.kit.deadV : null, nd = xc.nd, tris = new Set();
+  function xApply(v, xc, old, K, tris = new Set()) {   // (returns the triangles moved: xAfter)
+    const a = v.body.geometry.attributes.position.array, R = xc.rest, n = R.length / 3, dv = v.kit ? v.kit.deadV : null, nd = xc.nd; xPts += n;
     const xt = xc.tab ? 0.6 : 0, kx = K.px, kr = K.end ? Infinity : K.P ? K.kr : K.R * 1.15 + xt, ox = old ? old.px : 0, orr = old ? (old.end ? Infinity : old.P ? old.kr : old.R * 1.15 + xt) : -1;   // (an end's: its fold's full reach)   // (along the car beyond these, xPush reaches nothing: skipped at once; the Kolibri's ridge and V a little farther)
     // (till 70 %: no point of the body moved further than X_SOFT by the blows, however many overlap; xs: each point's offset by them, the
     // roof field's moves apart (xRoofApply), xf: how far out it is held as drawn, 0 not held. From 70 % the next blow there its full depth;
@@ -10115,15 +10115,37 @@ const Render = (function () {
       if (old && xPush(old, xc, x, y, z, i, _xo0)) { dx -= _xo0[0]; dy -= _xo0[1]; dz -= _xo0[2]; da -= _xo0[3]; dc -= _xo0[4]; hit = true; }
       if (xPush(K, xc, x, y, z, i, _xo1)) { dx += _xo1[0]; dy += _xo1[1]; dz += _xo1[2]; da += _xo1[3]; dc += _xo1[4]; hit = true; }
       if (!hit) continue;
-      const j = i * 3, s0 = S[j], s1 = S[j + 1], s2 = S[j + 2], q = F[i] ? F[i] / Math.hypot(s0, s1, s2) : 1;   // (its offset by the blows as drawn now)
+      const j = i * 3, s0 = S[j], s1 = S[j + 1], s2 = S[j + 2], q = F[i] ? F[i] / Math.sqrt(s0 * s0 + s1 * s1 + s2 * s2) : 1;   // (its offset by the blows as drawn now)
       if (kl > X_SOFT && kl > XL[i]) XL[i] = kl; const lm = XL ? XL[i] : X_SOFT;
       let tx = s0 + dx, ty = s1 + dy, tz = s2 + dz; S[j] = tx; S[j + 1] = ty; S[j + 2] = tz; F[i] = 0;
-      if (soft) { const el = Math.hypot(tx, ty, tz); if (el > lm) { const f = lm / el; tx *= f; ty *= f; tz *= f; F[i] = lm; } }
+      if (soft) { const el = Math.sqrt(tx * tx + ty * ty + tz * tz); if (el > lm) { const f = lm / el; tx *= f; ty *= f; tz *= f; F[i] = lm; } }
       a[j] += tx - s0 * q; a[j + 1] += ty - s1 * q; a[j + 2] += tz - s2 * q; xc.am[i] += da; xc.cr[i] += dc; tris.add((i / 3) | 0);
       if (_xT && da > 0 && xc.tw) { const t = xc.tw[i], f = da / (t + da); xc.tc[j] += (_xT.r - xc.tc[j]) * f; xc.tc[j + 1] += (_xT.g - xc.tc[j + 1]) * f; xc.tc[j + 2] += (_xT.b - xc.tc[j + 2]) * f; xc.tw[i] = t + da; }   // (P4: the knock's mark, xSrcCol)
     }
-    xTouched(v, xc, geo, tris);
+    return tris;
+  }
+  // what follows the metal: its normals and paint, a torn bonnet, the wheels, the tail and an older body's panels
+  function xAfter(v, xc, tris) {
+    xTouched(v, xc, v.body.geometry, tris);
     xTear(v, xc); xWheels(v, xc); if (v.kit) xTail(v, xc); else oldNose(v, xc);
+  }
+  // A frame's knocks on one car together (xTogether, its xDents, xFlush): a crash brings up to 8 a frame, most of them on one end, and each
+  // went over every point of the body, there and back. Now a cluster is pushed once, from its numbers before the frame's first knock on it to
+  // those after its last, and what follows the metal goes once after them all. The body comes out as knock by knock (the pushes add up). At
+  // once all the same: the metal before the crumple zone folds (xCrush works on the points as they lie), a mark of another car's paint
+  let _xFr = null;   // (the frame's: m: cluster -> its numbers before and the paint's colour, tris: moved; null: every knock on its own)
+  const xTogether = () => { _xFr = { m: new Map(), tris: new Set(), any: false }; };
+  function xPut(v, xc) { const T = _xT; for (const [K, q] of _xFr.m) { _xT = q.T; xApply(v, xc, q.old, K, _xFr.tris); } _xT = T; _xFr.m.clear(); }
+  function xFlush(v) { const F = _xFr; if (F && F.any) { xPut(v, v.xc); xAfter(v, v.xc, F.tris); } _xFr = null; }
+  /* The rivals' knocks spread over frames in a pile-up (a phone draws the same frame): once X_PTS points of bodies were pushed in a frame
+     (xApply: the player's own, or two rivals'), the other rivals' knocks wait in c.dents, as a first knock's do (xWait): three
+     frames, then one of them goes, in the next frame two, then three (of eleven at once the last is 7 frames late). By points, not by the
+     clock: the same on every machine */
+  const X_PTS = 12000; let xPts = 0, xLwN = 0;   // (frame() sets them back)
+  function xLater(v, c) {
+    if (xPts < X_PTS || !v.xOn || v.rep || c.isPlayer || !(c.dents && c.dents.length)) { v.xLw = 0; return false; }
+    if (v.xLw >= 3 + xLwN) { xLwN++; v.xLw = 0; return false; }
+    v.xLw = (v.xLw || 0) + 1; return true;
   }
   // a blow (the core's dent: lx, lz in the car's frame, its amount): into the nearest cluster within reach, or a cluster of its own
   function xDent(v, d) {
@@ -10132,7 +10154,8 @@ const Render = (function () {
     if (top) return;   // (a rollover's roof contact: the field's alone, no cluster)
     let K = null, best = 0.5; for (const q of xc.cl) { if (!!q.top !== top) continue; const e = Math.hypot(q.u - u, q.w - w); if (e < best) { best = e; K = q; } }
     if (!K && xc.cl.length >= 14) { best = Infinity; for (const q of xc.cl) { if (!!q.top !== top) continue; const e = Math.hypot(q.u - u, q.w - w); if (e < best) { best = e; K = q; } } }
-    const old = K ? Object.assign({}, K) : null, am = !K ? Math.max(d.amt, XT_DENT) : d.amt;   // (every car as the Kolibri, the user's 1. 12.: a blow on a new place a dent you see, XT_DENT at least; again there as hard as it was)
+    let fr = _xFr && K ? _xFr.m.get(K) : null; if (fr && !(fr.T ? _xT && fr.T.r === _xT.r && fr.T.g === _xT.g && fr.T.b === _xT.b : !_xT)) { xPut(v, xc); fr = null; }
+    const old = fr ? fr.old : K ? Object.assign({}, K) : null, am = !K ? Math.max(d.amt, XT_DENT) : d.amt;   // (every car as the Kolibri, the user's 1. 12.: a blow on a new place a dent you see, XT_DENT at least; again there as hard as it was)
     if (!K) { K = { u, w, A: 0, top }; xc.cl.push(K); } else { const s = K.A + am; K.u = (K.u * K.A + u * am) / s; K.w = (K.w * K.A + w * am) / s; }
     const hi = _xHi; if (hi) {   // (P7: how it was struck, its blows' mean by their size; the width of the hardest)
       const h0 = K.hA || 0, s = h0 + am; K.ux = ((K.ux || 0) * h0 + hi.ux * am) / s; K.uz = ((K.uz || 0) * h0 + hi.uz * am) / s; K.nx = ((K.nx || 0) * h0 + hi.nx * am) / s; K.nz = ((K.nz || 0) * h0 + hi.nz * am) / s;
@@ -10145,7 +10168,7 @@ const Render = (function () {
     // P7: the tail struck hard from behind goes in further (to X_SOFT + X_REAR from 100 km/h): a crumple zone as the front's, P6
     K.lim = K.end && K.dx > 0 && !xc.tab ? X_SOFT + X_REAR * sstep(14, 28, K.v || 0) : X_SOFT;
     if (!K.top && K.end && !((v.car.dmg || 0) >= X_SOFT_DMG) && K.d > K.lim) { K.d = K.lim; K.R = Math.min(2.8, 0.45 + 1.7 * K.d); if (K.P) xFace(xc, K); }
-    xApply(v, xc, old, K);
+    if (!_xFr) xAfter(v, xc, xApply(v, xc, old, K)); else { _xFr.any = true; if (!fr) _xFr.m.set(K, { old, T: _xT && { r: _xT.r, g: _xT.g, b: _xT.b } }); }
     if (_xSp >= 14 && K.end && K.dx < 0 && !xc.tab) xCrush(v, xc, K, _xSp);   // (P6: a frontal blow at speed, the crumple zone; not the Kolibri's: its table)
   }
   const X_SOFT = 0.3, X_SOFT_DMG = 0.7, X_REAR = 0.25;
@@ -10166,13 +10189,14 @@ const Render = (function () {
     const geo = v.body.geometry, U = geo.userData || {}, a = geo.attributes.position.array, R = xc.rest, n = R.length / 3, dv = v.kit ? v.kit.deadV : null, nd = xc.nd;
     const Q = xc.cz || (xc.cz = { L: 0, Lt: 0, pz: 0, off: 0, nw: 0, dx: new Float32Array(n), dy: new Float32Array(n) });
     if (Lt <= Q.L + 1e-3) return;   // (no deeper than it is)
+    if (_xFr) xPut(v, xc);
     Q.L = Lt; Q.Lt = Lt; Q.pz = K.pz; Q.off = sstep(0.2, 0.7, Math.abs(K.w)); Q.nw = K.P && K.wd > 0 && K.wd < 0.5 ? 1 : 0;
     // the bonnet: its points (outer and inner) and its length along the car
     const hood = new Uint8Array(n), HR = v.kit && U.ranges && (U.ranges.hood || U.ranges.bonnet); let h0 = Infinity, h1 = -Infinity;
     if (HR) { for (const q of [HR.o, HR.i]) if (q && q[1] > q[0]) for (let i = q[0]; i < Math.min(q[1], n); i++) { hood[i] = 1; const x = R[i * 3]; if (x < h0) h0 = x; if (x > h1) h1 = x; } }
     // (an older body without a kit: its bonnet is its own flat panel over the skin (buildParts), the skin under it does not bow: it would
     // stand through the panel, and the panes ahead of the firewall with it)
-    const hl = h1 - h0, tris = new Set();
+    const hl = h1 - h0, tris = _xFr ? _xFr.tris : new Set();
     for (let i = 0; i < n; i++) {
       if ((dv && dv[i]) || (nd && nd[i])) continue;
       const j = i * 3, t = xcAt(Q, B, R[j], R[j + 2]);
@@ -10180,10 +10204,10 @@ const Render = (function () {
       const ddx = Math.max(0, t - Math.max(Q.dx[i], R[j] - a[j])), ddy = Math.max(0, ty - Q.dy[i]); if (ddx < 1e-5 && ddy < 1e-5) continue;
       Q.dx[i] += ddx; Q.dy[i] += ddy; a[j] -= ddx; a[j + 1] += ddy; tris.add((i / 3) | 0);
     }
-    oldNose(v, xc);
+    if (!_xFr) oldNose(v, xc);
     if (!tris.size) return;
     if (v.lights && v.lights0) for (let k = 0; k < 2; k++) { const L0 = v.lights0[k], Lk = v.lights[k], lx = Q.lx || (Q.lx = [0, 0]); if (!L0 || !Lk) continue; const d = xcAt(Q, B, L0.x, L0.z) - lx[k]; if (d > 0) { Lk.x -= d; lx[k] += d; } }
-    xTouched(v, xc, geo, tris); xWheels(v, xc);
+    if (!_xFr) { xTouched(v, xc, geo, tris); xWheels(v, xc); }   // (else after the frame's last knock: xFlush)
   }
   // an older body without a kit: its panels are boxes laid over the skin (buildParts: the bonnet, the boot lid, the bumpers, the front wings,
   // the lenses, what is under them) and its tail lamps a mesh of their own, so they go where the metal under them went, not left standing out
@@ -12784,7 +12808,7 @@ const Render = (function () {
     updateCrew(cdt);   // (first: it sets how far the player's car is up on the jacks)
     updateFlags();
     rdPmViews(); rdHitPose();
-    farRb = 0; unRb = 0; ltRb = 0; updateCars(dt, alpha, opt);
+    farRb = 0; unRb = 0; ltRb = 0; xPts = 0; xLwN = 0; updateCars(dt, alpha, opt);
     hypeStep(Math.min(dt, 0.1));
     updateRoad(dt);
     syncDebris(); syncProps(); rsGlints(target);
