@@ -254,7 +254,7 @@
     const conc = [0.84, 0.82, 0.78], concD = [0.64, 0.62, 0.58], concT = [0.9, 0.88, 0.84], wh = [0.92, 0.92, 0.9], whD = [0.74, 0.74, 0.72];
     const wallRow = (gr, f, side, k) => {
       const b = barF(f, side), o = side * (b + 0.1), o2 = side * (b + 0.5), h = k === 1 ? 1.15 : 0.85, tone = 0.94 + crH(f >> 3, side, 71) * 0.1;
-      const c0 = k === 1 ? whD : concD.map(v => v * tone), c1 = k === 1 ? wh : conc.map(v => v * tone), c2 = k === 0 ? concT : wh;
+      const [ts, tt] = World.ext.mombasaOgrajaTon(f, side), c0 = k === 1 ? whD : concD.map((v, n) => v * tone * ts[n]), c1 = k === 1 ? wh : conc.map((v, n) => v * tone * ts[n]), c2 = k === 0 ? concT.map((v, n) => v * tt[n]) : wh;
       let p = [PtF(f, o, -0.5), PtF(f, o, h - 0.08), PtF(f, o, h), PtF(f, o2, h)], c = [c0, c1, c2, c2];
       if (side < 0) { p = p.reverse(); c = c.slice().reverse(); }
       return gr.row(p, c);
@@ -333,7 +333,8 @@
       const dv = dAt(bx, bz), modra = MB.modra(bx, bz, dv, wc);
       if (g !== off) TLO.push([bx, bz, Lb, Wb, ang]);
       box(g, bx, y0 - 0.5, bz, Lb, hh + 0.5, Wb, ang, wc, MB.streha(bx, bz, vary([0.72, 0.68, 0.62], Rh || R, 0.05)), true);
-      World.ext.mombasaOkna(g, bx, bz, Lb, Wb, ang, y0, hh, WIN[Math.floor(crH(bx, bz, 13) * WIN.length)]);   // (js/world-mombasa-mesto.js)
+      World.ext.mombasaOkna(g, bx, bz, Lb, Wb, ang, y0, hh, WIN[Math.floor(crH(bx, bz, 13) * WIN.length)], vidi, dv > 410 && dv < 1110 ? LES[Math.floor(crH(bx, bz, 66) * LES.length)] : null);   // (js/world-mombasa-mesto.js)
+      nMadez += World.ext.mombasaMadezi(g, bx, bz, Lb, Wb, ang, y0, hh, wc, vidi);
       // (the user's choice, card mombasa-2312, »hiše 3«: the flat roof's walled edge, balconies and a door on the face to the road)
       if (flat) World.ext.mombasaStresniRob(g, box, bx, bz, Lb, Wb, ang, y0 + hh, wc, modra);
       if (flat) World.ext.mombasaPlocevina(g, bx, bz, Lb, Wb, ang, y0 + hh, dv);
@@ -342,6 +343,10 @@
       if (flat) return;
       gable(g, bx, y0 + hh, bz, Lb + 0.6, Wb + 0.6, Math.min(2.4, Wb * 0.22), ang, ROOF[Math.floor(crH(bx, bz, 14) * ROOF.length)], wc);
     };
+    // is a wall at (x, z) with the outward normal (nx, nz) ever turned to the road (the camera stands behind the car, within 14 m of the axis)?
+    // near: a wall seen from less than 70 m, not from its edge (the shutters and the stains only there: farther off they are a pixel or two)
+    const vidi = (x, z, nx, nz, near) => { const m = near ? 2 : -14, r2 = near ? 4900 : 62500; for (let i = 0; i < N; i += 4) { const dx = T.px[i] - x, dz = T.pz[i] - z; if (dx * nx + dz * nz > m && dx * dx + dz * dz < r2) return true; } return false; };
+    const LES = [[0.42, 0.3, 0.2], [0.5, 0.36, 0.24], [0.36, 0.26, 0.18]]; let nMadez = 0; Object.assign(World.ext.mombasaOkna.st, { skrita: 0, polkna: 0 });
     const off = new GB();   // (what stands on a side road: drawn here and never shown, so that R runs on as before)
     const CUT = [], DELI = World.ext.mombasaDeli;   // (the buildings that reach into the road's corridor: cut back below)
     // the buildings that stand clear of the race road but reach onto the asphalt of the other carriageway (five of OSM's footprints on the left,
@@ -696,7 +701,7 @@
     const rob = World.ext.mombasaRob ? World.ext.mombasaRob({ scen, excluded, seaD, inFort, root, out }) : null;   // (the roadside ground from the camera behind the car: js/world-realizem-bt4.js)
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.tlorisi = TLO;
+    out.tlorisi = TLO; out.hise = { ...World.ext.mombasaOkna.st, madezi: nMadez };
     out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, clash: CUT.length, cut: nCut, cutOpp: nVoz, cutParts: nPart, cutNo, fill: nFill, fillOpp: nFillVoz, front: nFront, palmeObala: nPalm, stone: nStone, fans: nFans, rocks: out.rocks, rocksLedge: out.rocksLedge, rob };   // (read by the tests)
     out.stats.plocnik = PL;
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nPost });

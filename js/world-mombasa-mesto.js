@@ -2,7 +2,7 @@
    drive on stay as they are). Two pieces called by js/world-mombasa.js:
    - World.ext.mombasaPlocnik: the pavements of the town part: a strip of dust along the asphalt, a low concrete kerb and paving all the way to
      the barriers, open where the side roads and the roundabouts' rings come in. OpenStreetMap maps no pavements here: an approximation.
-   - World.ext.mombasaOkna: a house's windows one by one on its four walls (they were dark bands round the whole house).
+   - World.ext.mombasaOkna: a house's windows one by one on its four walls (they were dark bands round the whole house). In the old town with wooden shutters (les); none on the walls the road never sees (vidi).
    - World.ext.mombasaRez: a footprint cut back to what lies clear of the road; World.ext.mombasaDeli: the parts of the large building on the
      right at 345-398 m as OpenStreetMap maps them. */
 'use strict';
@@ -12,7 +12,7 @@
 
   World.ext.mombasaPlocnik = function (o) {
     const { OBALA, T, N, RC, dS, PtF, wAtF, barF, vergeAt, tek, stranske, naCesti, root, tex } = o, { RB, crH } = A, ds = T.ds;
-    const KERB = [1.0, 0.98, 0.94], KERB_D = [0.45, 0.43, 0.4], PAV = [0.7, 0.53, 0.47] /* (reddish paving blocks) */, UV = 5 /* (slabs of ~0.4 by 0.8 m) */;
+    const KERB = [1.0, 0.98, 0.94], KERB_D = [0.45, 0.43, 0.4], PAV = [0.7, 0.53, 0.47] /* (reddish paving blocks) */, UV = 1.7 /* (small blocks of ~0.2 by 0.3 m; before this slabs of ~0.6 by 0.9 m) */;
     const mat = new THREE.MeshLambertMaterial({ map: tex.paving, vertexColors: true }), st = { m: 0, meshes: 0, ends: 0 };
     const straight = (a, b, c) => [1, 4].every(k => Math.abs(a[k][0] + c[k][0] - 2 * b[k][0]) + Math.abs(a[k][1] + c[k][1] - 2 * b[k][1]) + Math.abs(a[k][2] + c[k][2] - 2 * b[k][2]) < 0.06);
     // the distance of a point to the nearest side road's edge (def.stranske: x, z along its middle)
@@ -68,17 +68,53 @@
     return st;
   };
 
-  // the windows of a house (its centre, length, width, angle, the ground's height, the height of its walls): 1.2 by 1.3 m, one every ~3.5 m
-  World.ext.mombasaOkna = function (g, bx, bz, Lb, Wb, ang, y0, hh, col) {
-    const ca = Math.cos(ang), sa = Math.sin(ang), inn = [bx, y0 + hh / 2, bz], fl = Math.round(hh / 3.1);
+  /* The windows of a house (its centre, length, width, angle, the ground's height, the height of its walls): 1.2 by 1.3 m, one every ~3.5 m.
+     vidi(x, z, nx, nz): a wall the road never sees gets none (its vertices pay for the shutters and the stains). les: the shutters' wood of an
+     old-town house (public descriptions: wooden shutters, half open for the daylight): most windows with a leaf on each side, some closed. */
+  World.ext.mombasaOkna = function (g, bx, bz, Lb, Wb, ang, y0, hh, col, vidi, les) {
+    const { crH } = A, ca = Math.cos(ang), sa = Math.sin(ang), inn = [bx, y0 + hh / 2, bz], fl = Math.round(hh / 3.1), st = World.ext.mombasaOkna.st;
     const P = (x, y, z) => [bx + x * ca - z * sa, y, bz + x * sa + z * ca];
     for (const [D, H, ax] of [[Lb, Wb / 2 + 0.05, 0], [Wb, Lb / 2 + 0.05, 1]]) {
       const n = Math.max(1, Math.floor(D / 3.5)), s = D / n, w = Math.min(1.2, s * 0.5) / 2;
-      for (const q of [-1, 1]) for (let f = 1; f <= fl; f++) for (let k = 0; k < n; k++) {
-        const u = -D / 2 + (k + 0.5) * s, y = y0 + f * 3.1 - 2.05, V = (t, h) => (ax ? P(q * H, h, t) : P(t, h, q * H));
-        g.quadO(V(u - w, y), V(u + w, y), V(u + w, y + 1.3), V(u - w, y + 1.3), col, inn);
+      for (const q of [-1, 1]) {
+        if (vidi && !(ax ? vidi(bx + q * H * ca, bz + q * H * sa, q * ca, q * sa) : vidi(bx - q * H * sa, bz + q * H * ca, -q * sa, q * ca))) { st.skrita++; continue; }
+        const V = (t, h, o) => (ax ? P(q * (H + (o || 0)), h, t) : P(t, h, q * (H + (o || 0)))), blizu = !les || (ax ? vidi(bx + q * H * ca, bz + q * H * sa, q * ca, q * sa, 1) : vidi(bx - q * H * sa, bz + q * H * ca, -q * sa, q * ca, 1));
+        for (let f = 1; f <= fl; f++) for (let k = 0; k < n; k++) {
+          const u = -D / 2 + (k + 0.5) * s, y = y0 + f * 3.1 - 2.05, zap = les && crH(u * 3 + bx, bz + f * 5 + q, 103) < 0.5, t = les ? 1.2 + crH(u + bz, bx + f, 104) * 0.35 : 1;
+          const dve = les && !zap && blizu, o = dve ? 0.06 : 0;   // (both leaves are one board behind the window, 6 cm deeper)
+          g.quadO(V(u - w, y, o), V(u + w, y, o), V(u + w, y + 1.3, o), V(u - w, y + 1.3, o), zap ? les.map(v => v * t) : col, inn);
+          if (dve) { const a = w + 0.5; g.quadO(V(u - a, y), V(u + a, y), V(u + a, y + 1.3), V(u - a, y + 1.3), les.map(v => v * t), inn); st.polkna += 2; }
+        }
       }
     }
+  };
+  World.ext.mombasaOkna.st = { skrita: 0, polkna: 0 };
+
+  /* The damp of the coast on the walls (Nation, docs/proge/mombasa.md: the houses along the coast, Mombasa's too, damp and streaked with
+     mould): dark streaks run down from the roof's edge between the windows, each one triangle fading out into the wall's own colour, on the
+     walls the road sees. How many and how dark: an estimate. No draws from the world's random numbers. */
+  const PLESEN = [0.5, 0.52, 0.47];
+  World.ext.mombasaMadezi = function (g, bx, bz, Lb, Wb, ang, y0, hh, wc, vidi) {
+    const { crH } = A, ca = Math.cos(ang), sa = Math.sin(ang), inn = [bx, y0 + hh / 2, bz], star = crH(bx, bz, 105); let m = 0;
+    const P = (x, y, z) => [bx + x * ca - z * sa, y, bz + x * sa + z * ca];
+    for (const [D, H, ax] of [[Lb, Wb / 2 + 0.05, 0], [Wb, Lb / 2 + 0.05, 1]]) for (const q of [-1, 1]) {
+      if (!(ax ? vidi(bx + q * H * ca, bz + q * H * sa, q * ca, q * sa, 1) : vidi(bx - q * H * sa, bz + q * H * ca, -q * sa, q * ca, 1))) continue;
+      const n = Math.max(1, Math.floor(D / 3.5)), s = D / n, V = (t, h) => (ax ? P(q * H, h, t) : P(t, h, q * H));
+      for (let k = 0; k <= n; k++) {
+        const h1 = crH(bx + k * 3.7, bz + q * 11 + ax * 5, 106); if (h1 > 0.2 + 0.5 * star) continue;
+        const w = 0.18 + crH(bx + k, bz + q, 107) * 0.27, u = Math.max(-D / 2 + w, Math.min(D / 2 - w, -D / 2 + k * s)), l = Math.min(hh - 0.4, 1.8 + crH(bx - k, bz + q, 108) * 4), y = y0 + hh, d = 0.35 + 0.4 * crH(bx + k, bz - q, 109);
+        const c = wc.map((v, i) => v * (1 - d + d * PLESEN[i])), e = (crH(bx, bz + k, 110) - 0.5) * w;
+        g.triO(V(u - w, y), V(u + w, y), V(u + e, y - l), c, inn, c, wc); m++;
+      }
+    }
+    return m;
+  };
+
+  // the low concrete barrier's tone at a row f (the same damp and the splashed dust: darker, greenish-grey lengths; an estimate): [side, top]
+  World.ext.mombasaOgrajaTon = function (f, side) {
+    const { crH } = A, sm = (q, n) => { const a = Math.floor(f / q), t = f / q - a, u = t * t * (3 - 2 * t); return crH(a, side, n) * (1 - u) + crH(a + 1, side, n) * u; };
+    const k = Math.min(1, Math.max(0, (0.6 * sm(9, 111) + 0.4 * sm(2.5, 112) - 0.3) * 1.9));
+    return [[1 - 0.5 * k, 1 - 0.46 * k, 1 - 0.55 * k], [1 - 0.42 * k, 1 - 0.38 * k, 1 - 0.47 * k]];
   };
 
   /* A footprint cut back to what may be built on (the buildings of OSM that reach into the road's corridor: not left out, cut back). The
@@ -170,7 +206,9 @@
     for (const q of [-1, 1]) {
       const b = q * (Wb - t) / 2, a = q * (Lb - t) / 2;
       box(g, bx - sa * b, y, bz + ca * b, Lb, h, t, ang, c, top, true);
-      box(g, bx + ca * a, y, bz + sa * a, t, h, Wb - 2 * t, ang, c, top, true);
+      const P = (u, v, k) => [bx + (a + u) * ca - v * sa, y + k, bz + (a + u) * sa + v * ca], v = Wb / 2 - t, e = t / 2, inn = P(0, 0, h / 2);   // (its ends stand against the other two walls: not drawn)
+      g.quadO(P(-e, -v, 0), P(-e, v, 0), P(-e, v, h), P(-e, -v, h), c, inn); g.quadO(P(e, -v, 0), P(e, v, 0), P(e, v, h), P(e, -v, h), c, inn);
+      g.quadO(P(-e, -v, h), P(e, -v, h), P(e, v, h), P(-e, v, h), top, inn);
     }
   };
 

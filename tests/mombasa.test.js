@@ -128,6 +128,12 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   // the trees: a palm's crown 8-9 m wide on a trunk of 10-15 m, a baobab's trunk at least a fifth of its height thick, and cheap enough for the phone
   const w = out.stats;
   check('look: the paving ends at the junctions with a kerb, the coral ledge lies along the shore between the rocks', w.plocnik.ends >= 20 && w.rocks > 100 && w.rocksLedge > 60, `kerbed ends ${w.plocnik.ends}, rocks ${w.rocks}, ledge slabs ${w.rocksLedge}`);
+  check('look: wooden shutters on the old town\'s windows, damp streaks under the roofs, no windows on the walls the road never sees',
+    out.hise.polkna > 1500 && out.hise.madezi > 1000 && out.hise.skrita > 50, `leaves ${out.hise.polkna}, streaks ${out.hise.madezi}, bare walls ${out.hise.skrita}`);
+  {
+    const on = ctx.World.ext.mombasaOgrajaTon, t = Array.from({ length: 1800 }, (_, f) => on(f, 1)[0][0]);
+    check('look: the concrete barriers are worn in lengths, not one tone, and without jumps from row to row', Math.min(...t) < 0.7 && Math.max(...t) > 0.95 && t.every((v, k) => !k || Math.abs(v - t[k - 1]) < 0.3), `tone ${Math.min(...t).toFixed(2)}..${Math.max(...t).toFixed(2)}`);
+  }
   const m4 = new ctx.THREE.Matrix4(), kinds = new Map();
   scene.traverse(o => { if (!o.isInstancedMesh || !o.instanceColor) return; const p = o.geometry.attributes.position; let r = 0, lo = 1e9, hi = -1e9, x0 = 1e9, x1 = -1e9;
     for (let k = 0; k < p.count; k++) { lo = Math.min(lo, p.getY(k)); hi = Math.max(hi, p.getY(k)); }
