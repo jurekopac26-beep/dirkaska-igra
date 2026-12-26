@@ -647,19 +647,21 @@
     '  c *= vec3(1.05, 0.985, 0.985) * (0.84 + 0.2 * big + 0.16 * mid) * (1.0 + (gNoise(p * 0.11 + 5.0) - gNoise((p + lh * 3.0) * 0.11 + 5.0)) * mix(0.55, 0.32, fa) + g1 * 0.42 + g2 * 0.4);',
     '  c = mix(c, vec3(0.33, 0.35, 0.21) * (0.8 + 0.4 * mid), 0.62 * smoothstep(0.62, 0.74, gNoise(p * 0.27 + 11.0) + g1 * 0.2) * (1.0 - fa) * (1.0 - 0.75 * sc));',
     '  float ro = smoothstep(0.25, 0.65, vVz.y + w1.y * 0.6); c *= 1.0 - ro * (0.34 * smoothstep(0.5, 0.72, gNoise(vec2(u * 0.2 + w2.y * 0.9, vVp.y * 0.05 + p.x * 0.01))) + 0.3 * f1 * smoothstep(0.5, 0.7, gNoise(vec2(u * 0.62 + w2.x, vVp.y * 0.13))));',
-    '  c = mix(c, vec3(0.6, 0.575, 0.53) * (0.84 + 0.3 * gNoise(vec2(u * 0.13 + w2.y * 0.5, vVp.y * 0.022 + 4.0))) * (1.0 + g1 * 0.4 + g2 * 0.62), sc * (0.9 - 0.45 * smoothstep(0.66, 0.8, gNoise(p * 0.06 + 31.0) + g1 * 0.3)));',
-    // the trees: along the look, from their tops down to the slope, at six heights the crown of the cell there (7 m, bent rows): each stands upright and hides what is behind it, and has its own light; far away only their mean
+    // (where the bare ground is flat (the valley floor): no streaks, soft patches of dry plants between the stones, as ktCol colours the near ground)
+    '  float fl = smoothstep(0.92, 0.98, n.y), sg = 1.0 - 0.6 * fl;',
+    '  c = mix(c, vec3(0.6, 0.575, 0.53) * mix(0.84 + 0.3 * gNoise(vec2(u * 0.13 + w2.y * 0.5, vVp.y * 0.022 + 4.0)), 0.87 + 0.18 * gNoise(p * 0.09 + 14.0), fl) * (1.0 + (g1 * 0.4 + g2 * 0.62) * sg), sc * mix(0.9 - 0.45 * smoothstep(0.66, 0.8, gNoise(p * 0.06 + 31.0) + g1 * 0.3), 0.82 - 0.42 * smoothstep(0.35, 0.65, gNoise(p * 0.05 + 31.0) * 0.6 + gNoise(p * 0.19 + 3.0) * 0.4), fl));',
+    // the trees: along the look, from their tops down to the slope, at seven heights the crown of the cell there (7 m, bent rows; 15 m on the open slopes, where a single tree must not be cut at its cell's edge; none on the bare ground): each stands upright and hides what is behind it, and has its own light; far away only their mean
     '  float gd = dot(n, l), tl = clamp((sI * 0.55 * smoothstep(-0.12, 0.2, gd) + hI) / (sI * max(gd, 0.0) + hI), 0.6, 2.0);',
     '  vec3 tc = vec3(0.0), tb = mix(c, vec3(0.36, 0.36, 0.21), 0.55 * wd) * mix(1.0, 0.5, wd), mc = tl * vec3(0.235, 0.27, 0.145) * (0.8 + 0.4 * big) * (1.0 + (gNoise(p * 0.13 + 2.0) - gNoise((p + lh * 3.5) * 0.13 + 2.0)) * 1.5 + 0.5 * w2.y);',
-    '  if (fa < 1.0) { float s1 = n.y / max(-dot(rd, n), 0.1), pr = mix(0.03, 0.97, wd) * mix(1.0, smoothstep(0.2, 0.45, big + 0.25 * mid), wd * 0.6), ac = 0.0, st = 2.1 * s1 * length(rd.xz), pw = 0.0012 * vVz.x; vec2 rh = normalize(rd.xz), w0 = (vec2(gNoise(p * 0.012 + 50.0), gNoise(p * 0.012 + 80.0)) - 0.5) * 16.0;',
-    '    for (int k = 0; k < 7; k++) { float hh = 14.2 - 2.1 * float(k); vec3 q = vVp - rd * (hh * s1); vec2 g = vec2(q.x * 0.857 - q.z * 0.515, q.x * 0.515 + q.z * 0.857) + w0; g.x += 7.2 * gHash(vec2(floor(g.y / 7.2), 5.0)); vec2 id = floor(g / 7.2); if (gHash(id + 71.0) > pr) continue;',
-    '      float a = gHash(id + 3.0), b = gHash(id + 17.0), e = gHash(id + 41.0), H = 6.0 + 10.0 * a * (0.4 + 0.6 * b); vec2 f = g - (id + 0.5) * 7.2 - (vec2(b, e) - 0.5) * 3.0; f = vec2(f.x * 0.857 + f.y * 0.515, f.y * 0.857 - f.x * 0.515);',
-    '      float t = clamp(-dot(f, rh), 0.0, st), r; f += rh * t; hh -= 2.1 * t / st; r = (1.7 + 1.9 * e) * (1.0 - hh / H); float al = clamp((r - length(f)) / pw, 0.0, 1.0) * (1.0 - ac); if (al <= 0.0) continue;',
-    '      tc += al * tl * mix(vec3(0.12, 0.15, 0.085), vec3(0.42, 0.46, 0.225), clamp(0.18 + 0.42 * dot(f / r, lh) + 0.5 * hh / H, 0.0, 1.0)) * (0.78 + 0.44 * b); ac += al; if (ac > 0.96) break; } tb *= 1.0 - ac; }',
+    '  if (fa < 1.0) { float s1 = n.y / max(-dot(rd, n), 0.1), pr = mix(0.03, 0.97, wd) * mix(1.0, smoothstep(0.2, 0.45, big + 0.25 * mid), wd * 0.6), ac = 0.0, st = 2.1 * s1 * length(rd.xz), pw = 0.0012 * vVz.x, cs = 7.2, lo = 0.0; vec2 rh = normalize(rd.xz), rg = vec2(0.0); if (wd < 0.35) { lo = 1.0; cs = 15.0; pr = 0.1 * (1.0 - sc); rg = vec2(rh.x * 0.857 - rh.y * 0.515, rh.x * 0.515 + rh.y * 0.857) * st * 0.5; } vec2 w0 = (vec2(gNoise(p * 0.012 + 50.0), gNoise(p * 0.012 + 80.0)) - 0.5) * 16.0;',
+    '    for (int k = 0; k < 7; k++) { float hh = 14.2 - 2.1 * float(k); vec3 q = vVp - rd * (hh * s1); vec2 g = vec2(q.x * 0.857 - q.z * 0.515, q.x * 0.515 + q.z * 0.857) + w0; float ry = floor((g.y + rg.y) / cs); g.x += cs * gHash(vec2(ry, 5.0)); vec2 id = vec2(floor((g.x + rg.x) / cs), ry); if (gHash(id + 71.0) > pr) continue;',
+    '      float a = gHash(id + 3.0), b = gHash(id + 17.0), e = gHash(id + 41.0), H = 6.0 + 10.0 * a * (0.4 + 0.6 * b); vec2 f = g - (id + 0.5) * cs - (vec2(b, e) - 0.5) * 3.0; f = vec2(f.x * 0.857 + f.y * 0.515, f.y * 0.857 - f.x * 0.515);',
+    '      float t = clamp(-dot(f, rh), 0.0, st), r; f += rh * t; hh -= 2.1 * t / st; float y = lo * fract(hh * 0.66 + b); r = (1.7 + 1.9 * e) * (1.0 - hh / H) * (1.0 + lo * 0.15 - 0.55 * y); float al = clamp((r - length(f)) / pw, 0.0, 1.0) * (1.0 - ac); if (al <= 0.0) continue;',
+    '      tc += al * tl * mix(vec3(0.12, 0.15, 0.085), vec3(0.42, 0.46, 0.225), clamp(0.18 + 0.42 * dot(f / r, lh) + 0.5 * hh / H, 0.0, 1.0)) * (0.78 + 0.44 * b) * (1.0 + lo * 0.15 - 0.5 * y); ac += al; if (ac > 0.96) break; } tb *= 1.0 - ac; }',
     '  tc += tb;',
     '  c = mix(tc, mix(c, mc, wd), fa);',
-    // the road and the river's pale margin; the water: darker in the deep, paler where it runs over the shallows, the sky in it at a low look
-    '  c = mix(c, mix(vec3(0.68, 0.66, 0.61), vec3(0.74, 0.71, 0.655), smoothstep(0.55, 0.9, m0.b)) * (1.0 + g1 * 0.3 + g2 * 0.4), smoothstep(0.16, 0.4, m0.b));',
+    // the road (level: lit as flat ground, not as the slope it is cut into) and the river's pale margin (with a little green in the picture); the water: darker in the deep, paler where it runs over the shallows, the sky in it at a low look
+    '  c = mix(c, mix(vec3(0.577, 0.547, 0.495) * (sI * max(l.y, 0.0) + hI) / (sI * max(gd, 0.0) + hI), vec3(0.68, 0.66, 0.61), smoothstep(0.04, 0.12, m0.g)) * (1.0 + g1 * 0.3 + g2 * 0.4), smoothstep(0.16, 0.4, m0.b));',
     '  float ru = gNoise(vec2(u * 0.05, dot(p, vec2(-0.571, 0.821)) * 0.22) + w1 * 2.0), wa = smoothstep(0.35, 0.62, m0.g);',
     '  vec3 wc = mix(mix(vec3(0.19, 0.38, 0.365), vec3(0.4, 0.55, 0.5), smoothstep(0.35, 0.95, ru + g1 * 0.5) + 0.35 * (1.0 - smoothstep(0.62, 0.95, m0.g))), vec3(0.74, 0.79, 0.76), (0.2 + 0.4 * smoothstep(0.45, 0.7, big)) * smoothstep(0.7, 0.86, ru + g1 * 0.35 + g2 * 0.3));',
     '  c = mix(c, mix(wc, uVh, pow(1.0 - max(-rd.y, 0.0), 5.0)), wa); diffuseColor.rgb = c; }'].join('\n');
@@ -688,7 +690,7 @@
     for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k += 4) { const x = KTV.x0 + i * 16 + 8, z = KTV.z0 + j * 16 + 8, a = Math.floor((x - V.lc.x0) / 16), b = Math.floor((z - V.lc.z0) / 16);
       const q = a < 0 ? ktLC(x, z) : b >= 0 && a < V.lc.nx && b < V.lc.nz ? lv[b * V.lc.nx + a] : 2; im.data[k] = q === 1 ? 255 : q === 4 ? 0 : 128; im.data[k + 3] = 255; }
     g.putImageData(im, 0, 0); g = c2.getContext('2d'); g.drawImage(c1, 0, 0, n, n); g.globalCompositeOperation = 'lighter'; g.setTransform(n / KTV.w, 0, 0, n / KTV.h, -KTV.x0 * n / KTV.w, -KTV.z0 * n / KTV.h);
-    g.fillStyle = '#0f0'; g.strokeStyle = '#007'; g.lineWidth = 9;
+    g.fillStyle = '#0f0'; g.strokeStyle = '#037'; g.lineWidth = 9;
     for (const a of T.def.river.polys.concat(V.voda)) { g.beginPath(); for (let k = 0; k < a.length; k += 2) g.lineTo(a[k], a[k + 1]); g.closePath(); g.fill(); g.stroke(); }
     g.strokeStyle = '#00f'; g.beginPath(); for (let i = 0; i < T.N; i += 2) g.lineTo(T.px[i], T.pz[i]); g.stroke();
     const tx = new THREE.CanvasTexture(c2); tx.flipY = false; tx.anisotropy = 4; out.ownTex.push(tx);
