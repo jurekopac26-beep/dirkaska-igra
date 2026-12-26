@@ -234,43 +234,6 @@
       m.onAfterRender = () => { g.index = full; }; }
     return lite.count / full.count;
   }
-  /* The roadside ground's plants and patches (js/world-chase-bt6.js, shared by many tracks) as on the Serra Geral, for this track only: while fn builds
-     them, its triangles pass through here. A patch of soil (a fan whose rim's colour is made from the middle's) melts into the ground: the rim takes the
-     drawn ground's colour, the middle keeps a part of its own. A tuft or a cushion (a cone of 5 or 6 sides, all sharing one apex) becomes a tussock of
-     leaning blades on the plateau's natural grassland (campos de altitude), where the grass grows in clumps (three in ten of the
-     wider cushions stay shrubs there), and at the forest's edge below it a low uneven bush. The places, the sizes and the random draws stay. tla(x, z): the drawn ground's colour there; base: the map's zero above the sea */
-  function rrMehko(root, tla, base, fn) {
-    const st = { krpe: 0, sopi: 0, grmi: 0 }, own = new Set(), m = API.pkGMean || 0.8, gnd = (p) => { const c = tla(p[0], p[2]); return [c[0] * m, c[1] * m, c[2] * m]; };
-    const mix = (a, b, t, k) => [lerp(a[0], b[0], t) * k, lerp(a[1], b[1], t) * k, lerp(a[2], b[2], t) * k];
-    const tussock = (g, x, y, z, w, h, c, gc, R) => {   // two rings of blades, each a single face seen from outside, its normals tipped up as the lawn's under it
-      const n = w > 0.45 ? 5 : 4, no = 3, a0 = R() * TAU, dry = R() < 0.45 ? 0.55 : 0.15, tc = mix(mix(gc, c, 0.4, 1), [0.62, 0.56, 0.3], dry, 1); for (let k = 0; k < n; k++) { const inn = k >= no, a = a0 + (inn ? (k - no) / (n - no) + 0.17 : k / no) * TAU + (R() - 0.5) * 0.5, ca = Math.cos(a), sa = Math.sin(a), b = w * 0.3, l = (inn ? 0.45 : 1.2) * w * (0.8 + R() * 0.45), t = h * (inn ? 1.25 : 0.85) * (0.75 + R() * 0.5), q = w * 0.38, v = 0.88 + R() * 0.24;
-        const f = mix(gc, c, 0.4, 0.55), e = mix(tc, tc, 0, 1.2 * v), nn = [ca * 0.35, 0.94, sa * 0.35], A = [x + ca * b * 0.6 - sa * q, y, z + sa * b * 0.6 + ca * q], B = [x + ca * b * 0.6 + sa * q, y, z + sa * b * 0.6 - ca * q], E = [x + ca * (b * 0.6 + l), y + t, z + sa * (b * 0.6 + l)];
-        g.triON(A, B, E, nn, nn, nn, [x - ca * 3, y + t + 0.6, z - sa * 3], f, f, e); } };
-    const bush = (g, x, y, z, w, h, c, gc, R) => {   // a low mound of an uneven outline with a short crooked ridge (two unlike tops): dark at the foot, sunlit on top; n + 2 faces
-      const n = w > 0.75 ? 5 : 4, a0 = R() * TAU, inn = [x, y + h * 0.2, z], d = mix(gc, c, 0.6, 0.62), P = [], T = [];
-      for (let k = 0; k < n; k++) { const a = a0 + (k + (R() - 0.5) * 0.4) / n * TAU, r = w * (0.74 + R() * 0.4), ca = Math.cos(a), sa = Math.sin(a); P.push([[x + ca * r, y, z + sa * r], [ca * 0.75, 0.66, sa * 0.75], mix(d, d, 0, 0.9 + R() * 0.25)]); }
-      const m = n >> 1, b0 = a0 + 0.5 * m / n * TAU;   // (the ridge lies between corner 0's side and corner m's)
-      for (let q = 0; q < 2; q++) { const a = b0 + q * Math.PI + (R() - 0.5) * 0.5, r = w * (0.26 + R() * 0.16), ca = Math.cos(a), sa = Math.sin(a); T.push([[x + ca * r, y + h * (q ? 0.62 + R() * 0.16 : 0.86 + R() * 0.1), z + sa * r], [ca * 0.3, 0.95, sa * 0.3], mix(gc, c, 0.6, 0.95 + R() * 0.16)]); }
-      const f = (A, B, C) => g.triON(A[0], B[0], C[0], A[1], B[1], C[1], inn, A[2], B[2], C[2]);
-      for (let k = 0; k < n; k++) f(P[k], P[(k + 1) % n], T[k < m ? 0 : 1]);
-      f(P[0], T[0], T[1]); f(P[m], T[1], T[0]); };
-    const wrap = (g) => {
-      if (own.has(g)) return g; own.add(g); const triO = g.triO; let last = null, kc = null, k0, kb, kq = 0;
-      g.triO = function (a, b, c, col, inn, cb, cc, ...uv) {
-        if (cb && cb === cc && Math.abs(cb[0] - col[0] * 0.9 - 0.05) + Math.abs(cb[1] - col[1] * 0.9 - 0.07) + Math.abs(cb[2] - col[2] * 0.9 - 0.03) < 1e-6) {   // (a patch: two of the fan's seven faces in one, its rim is the ground's own colour)
-          if (kc !== a) { kc = a; k0 = b; kq = 0; } if (!(kq++ & 1)) { kb = b; if (c !== k0) return undefined; }
-          st.krpe++; return triO.call(this, a, kb, c, mix(gnd(a), col, 0.42, 1), inn, gnd(kb), gnd(c), ...uv); }
-        if (b === last) return undefined;   // (the rest of a cone already drawn anew)
-        if (cb && cc === col && b[0] === inn[0] && b[2] === inn[2] && a[1] === c[1] && inn[1] > a[1] && b[1] > inn[1]) {
-          const w = Math.hypot(a[0] - b[0], a[2] - b[2]), ch = Math.hypot(a[0] - c[0], a[2] - c[2]) / w, h = b[1] - a[1];
-          if (ch > 0.9 && w < 2.2 && h < 2.2) { last = b; const R = rng((Math.abs(Math.round(b[0] * 53 + b[2] * 97)) % 99991) + 1), gc = gnd(b), hi = a[1] + base > 1355;
-            if ((hi && (ch > 1.05 || w < 0.5 || R() > 0.3)) || (ch > 1.05 && h > w)) { const k = hi ? 1.25 : 1; tussock(this, b[0], a[1], b[2], w * k, Math.min(h * k, 0.8), cb, gc, R); st.sopi++; } else { bush(this, b[0], a[1], b[2], w, h, cb, gc, R); st.grmi++; } return undefined; } }
-        return triO.call(this, a, b, c, col, inn, cb, cc, ...uv); };
-      return g; };
-    const Ch = API.Chunks; API.Chunks = class extends Ch { get(x, z) { return wrap(super.get(x, z)); } };
-    try { fn(); root.traverse(o => { if (o.name === 'rob') o.userData.noAO = true; }); } finally { API.Chunks = Ch; for (const g of own) delete g.triO; }   // (noAO: World's contact shading would lay a dark strip at every steep face of a bush)
-    return st;
-  }
   // the knockable roadside posts: white with a black top
   function rrProps(out, spots, prof) {
     out.propR = 150;
@@ -404,7 +367,6 @@
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
     // the roads of the map that meet this one, for the look only (package Realizem E, World.cesta.stranske; def.stranske): measured here,
     // drawn with the road's chunks and the scenery below. The model, the barrier's line and the cars know nothing of them
-    let vcR = null;   // (the verge's colours, as drawn: read by rrMehko)
     const vergeAt = (i, side, d) => { const pr = vp[side > 0 ? 1 : 0][i]; for (let k = 1; k < pr.length; k++) if (d <= pr[k][0]) return lerp(pr[k - 1][1], pr[k][1], clamp((d - pr[k - 1][0]) / (pr[k][0] - pr[k - 1][0] || 1), 0, 1)); return -9; };
     // (the verge as it is drawn between the samples i and i + 1, a share t along, d from the centre line: the profiles' points joined one to one)
     const vergeF = (si, i, t, d) => { const A = vp[si][i], B = vp[si][Math.min(N - 1, i + 1)]; let o0 = lerp(A[0][0], B[0][0], t), y0 = lerp(A[0][1], B[0][1], t);
@@ -434,7 +396,6 @@
           const sl = k === 2 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl), c = rrCol(x, z, T.hy[i] + y, 1 / l, wl ? Math.max(0, o - bar) : [0, 1.1, 1.6, 1.6][k]).slice();
           if (k !== 3 || wl) return c; const g = rrGCol(x, z); return [(c[0] + g[0]) / 2, (c[1] + g[1]) / 2, (c[2] + g[2]) / 2]; }));   // (the trodden red earth only by the shoulder, farther out grass to the barrier, as the map's grassland comes up to the road)
           const p1 = vp[si][i][1], x1 = T.px[i] + T.nx[i] * side * p1[0], z1 = T.pz[i] + T.nz[i] * side * p1[0]; a[i].push(!onBr[i] && vp[si][i][2][1] < -2.6 ? rrCol(x1, z1, T.hy[i] + p1[1], 1, 0).slice() : a[i][1]); } return a; });   // ([5]: the verge at the coping: earth and grass up to the wall, only the wall's face is concrete)
-      vcR = vc;
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
       // the wall's face in four bands from the coping (a, d) to the foot (b, c), so its joints lie level and the stains hang from the coping: the damp dirt under it,
       // the bare concrete, the greenish lower part, the mossy foot. The shades wander along the wall (hashed by the station), the texture runs along the road and down
@@ -468,13 +429,9 @@
       if (SC) { const sM = aMat.clone(); for (const g of SC.asfalt(RB, rrGCol)) { const m = addM(g, sM); if (m) m.userData.stranska = 1; } }   // (their strips: a clone of the asphalt's material)
       if (IZ.length) { const gi = new GB(true), iM = cMat.clone(); iM.polygonOffset = true; iM.polygonOffsetFactor = -1; iM.polygonOffsetUnits = -2;   // (the passing places: one mesh, a clone of the asphalt's material)
         const lay = (i, side, d) => Math.max(vergeAt(i, side, d) + 0.03, lerp(0.02, -0.06, (d - w) / 3));   // (a slight fall to the outside, never under the verge)
-        // (the outer edge a smooth curve through the samples' widths, four steps from one to the next; the concrete's own grey, a little dirtier outside)
-        const cr = (r, k, t) => { const g = (q) => r[clamp(q, 0, r.length - 1)][1], a = g(k - 1), b = g(k), c = g(k + 1), d = g(k + 2); return Math.max(0.02, b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)))); };
-        for (const { side, r } of IZ) for (let k = 0, h = 1 / 4; k + h / 2 < r.length - 1; k += h) {
-          const row = (u) => { const n = Math.floor(u + 1e-6), i0 = r[0][0] + u, i = r[n][0], q = cr(r, n, u - n), si = side > 0 ? 1 : 0, lf = (d) => u - n < 1e-4 ? lay(i, side, d) : Math.max(vergeF(si, i, u - n, d) + 0.03, lerp(0.02, -0.06, (d - w) / 3));
-            return [0, 1 / 3, 2 / 3, 1].map(t => { const d = w - 0.02 + q * t, b = shade(i, side * w), s = b[0] - (i < iConc ? (t === 1 ? 0.07 : 0.015 + 0.03 * rpHash(i >> 1, 91)) : t === 1 ? 0.12 : 0.07), kk = s / b[0], wn = t === 1 ? 0.96 : 0.985;
-              return { p: PtF(i0, side * d, lf(d)), c: [s, b[1] * kk * (1 + wn) / 2, b[2] * kk * wn], uv: [(side * d + w) / tileL, i0 * T.ds / tileL], f: PtF(i0, side * (d + 0.12), vergeF(si, i, u - n, d + 0.12) - 0.03) }; }); };
-          const A = row(k), B = row(k + h);
+        for (const { side, r } of IZ) for (let k = 0; k + 1 < r.length; k++) {
+          const row = ([i, q]) => [0, 1 / 3, 2 / 3, 1].map(t => { const d = w - 0.02 + q * t, y = lay(i, side, d), s = shade(i, side * w)[0] - (i < iConc ? (t === 1 ? 0.05 : 0.02) : t === 1 ? 0.12 : 0.07); return { p: Pt(i, side * d, y), c: [s, s, s * 1.02], uv: [(side * d + w) / tileL, i * T.ds / tileL], f: Pt(i, side * (d + 0.12), vergeAt(i, side, d + 0.12) - 0.03) }; });
+          const A = row(r[k]), B = row(r[k + 1]);
           for (let t = 0; t < 3; t++) gi.quadUp(A[t].p, A[t + 1].p, B[t + 1].p, B[t].p, [A[t].c, A[t + 1].c, B[t + 1].c, B[t].c], [A[t].uv, A[t + 1].uv, B[t + 1].uv, B[t].uv]);
           gi.quadUp(A[3].p, A[3].f, B[3].f, B[3].p, [A[3].c, A[3].c, B[3].c, B[3].c], [A[3].uv, A[3].uv, B[3].uv, B[3].uv]); }   // (the asphalt's broken outer edge down to the verge)
         addM(gi, iM); }
@@ -884,10 +841,7 @@
       out.dyn.rrMist = { L, root }; rrMist(out.dyn.rrMist, 0);
     }
     crowdFinish(CR, root, out);
-    if (World.ext && World.ext.goreRob) out.mehko = rrMehko(root, (x, z) => {   // (the roadside ground for the chase camera: js/world-chase-bt15.js, its shapes made natural: rrMehko)
-      const q = vrNear(x, z), o = Math.abs(q.lat), si = q.lat > 0 ? 1 : 0, p = q.i >= 0 && vcR ? vp[si][q.i] : null; if (!p || o > p[4][0]) return rrGCol(x, z);
-      const c = vcR[si][q.i]; for (let k = 1; k < 5; k++) if (o <= p[k][0]) { const a = c[k - 1], b = k === 1 ? c[5] : c[k], t = clamp((o - p[k - 1][0]) / (p[k][0] - p[k - 1][0] || 1), 0, 1); return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }
-      return c[4]; }, base, () => World.ext.goreRob({ excluded, root, out }, 'rastro', { gH: caGround, slope: slope0, near: vrNear, lc: vrLC, prof: (i, sd) => vp[sd > 0 ? 1 : 0][i] }));
+    if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'rastro', { gH: caGround, slope: slope0, near: vrNear, lc: vrLC, prof: (i, sd) => vp[sd > 0 ? 1 : 0][i] });   // (the roadside ground for the chase camera: js/world-chase-bt15.js)
     /* ---- the night's street lamps (OSM lit=yes on the whole road but the bridge; the user's choices rastro-luci 1 and rastro-razmik-luci 1 of 23. 12. 2026:
        every ~35 m on the outside of the bends, none on the bridge). Drawn by Render at night only, as the other tracks' (js/render.js, floodlights: this
        list in place of its poles every 30 m); no prop, nothing to hit. The post stands against the outer face of the roadside wall or a little behind

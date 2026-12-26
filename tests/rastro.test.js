@@ -139,17 +139,16 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     if (own.has(m.map) && (m.map.userData || {}).rrWall) { walls++; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; const u = g.attributes.uv.array, v = g.attributes.position.array; for (const x of [u, v]) for (const y of x) if (!Number.isFinite(y)) nan++; } });
   check('the retaining walls: hundreds of metres of faces with the cast concrete\'s own picture', out.oporniZid > 200 && walls > 3 && tris > 500 && !nan, `${Math.round(out.oporniZid)} m, ${walls} pieces, ${tris} triangles`);
   check('the crowns of the forest carry leaves', leaves > 0, `${leaves} meshes`);
-  // the second round: the roadside patches melt into the ground, the cones are grass tussocks and low bushes, the passing places in the concrete's own warm grey
-  const M = out.mehko || {}; check('the roadside patches melt into the ground, tussocks and low bushes stand for the cones', M.krpe > 1000 && M.sopi > 1000 && M.grmi > 500, JSON.stringify(M));
   // the third round: the plateau reaches the map's own line of the cliff (OpenStreetMap natural=cliff), so the viewpoint and the helipad stand on it, not over the slope
   const g = (x, z) => Math.round(out.groundH(x, z)), top = [[-545, -236], [-560, -240], [-560, -280], [-561, -125], [-550, -160]].map(q => g(...q)), foot = [[-480, -239], [-490, -300], [-490, -160]].map(q => g(...q));
   check('the plateau is level up to the map\'s cliff line by the viewpoint and falls away past it', top.every(h => h > 402 && h < 413) && foot.every(h => h < 370), `inside ${top.join('/')} m, 30-40 m past the line ${foot.join('/')} m`);
   const K = out.karta || {}; check('the towers and the helipad in its fence stand where the map has them', K.stolpi === 2 && K.heliport === 1 && K.ograja > 60, JSON.stringify(K));
   let cones = 0, bad3 = 0; scene.traverse(o => { if (o.name !== 'rob') return; const p = o.geometry.attributes.position.array; for (const y of p) if (!Number.isFinite(y)) bad3++;
-    // (a cone: five faces in a row round one apex, their feet level and all equally long; a bush's are uneven)
+    // (a cone: five faces in a row round one apex, their feet level and all equally long)
     const V = (k, v) => [p[k + v * 3], p[k + v * 3 + 1], p[k + v * 3 + 2]], foot = (k, r) => { const t = [0, 1, 2].map(v => V(k, v)), a = t.findIndex(q => Math.hypot(q[0] - r[0], q[1] - r[1], q[2] - r[2]) < 1e-6), b = t.filter((_, e) => e !== a); return a < 0 || Math.abs(b[0][1] - b[1][1]) > 1e-4 || r[1] - b[0][1] < 0.1 ? -1 : Math.hypot(b[0][0] - b[1][0], b[0][2] - b[1][2]); };
     for (let k = 0; k + 45 <= p.length; k += 9) if ([0, 1, 2].some(v => { const r = V(k, v), l = foot(k, r); return l > 0 && [1, 2, 3, 4].every(q => { const m = foot(k + q * 9, r); return m > 0 && Math.abs(m - l) < 1e-3; }); })) cones++; });
-  check('no bare cones are left on the roadside', cones === 0 && !bad3, `${cones} cones`);
+  // (the user's choice rastro-trava-2512 = B: the sharp patches and the pointed little bushes of js/world-chase-bt6.js as they are)
+  check('the pointed little bushes stand on the roadside', cones > 1000 && !bad3, `${cones} cones`);
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

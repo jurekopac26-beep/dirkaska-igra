@@ -65,3 +65,9 @@ Oblika šopov, grmov in vej je sklep iz opisov, ne posnetek; fotografij z odprto
 
 Vir za vse: OpenStreetMap prek Overture 2026-12-16.0 (ODbL); višine tal Copernicus DEM GLO-30. **Predpostavke, ki jih vir ne pove**: višina stolpov (30 in 24 m) in oblika paličja, višina ograje (2 m), oznaka H na heliportu, naklon stene pod robom in natančna višina ravnine (405–409 m nad štartom, po modelu 50 m od roba). Model je ob robu sam za 10–50 m nižji od te ravnine, ker rob zgladi; obveljala je črta pečine z zemljevida.
 Prepusti potokov pod cesto (OSM `tunnel=culvert`, deset) niso narisani: tla v igri tam nimajo struge in bi bile odprtine zakopane.
+
+**Videz 4, 26. 12. 2026** (odločitvi uporabnika na strani Odločitve: `rastro-trava-2512` = B, `rastro-videz` = A; samo `js/world-rastro.js`, potek, širine, trki in fizika so isti):
+
+- **trava ob cesti**: spet ostre barvne krpe tal in koničasti grmički kot pred videzom 2. Zapisa »krpe tal« in »zeleni stožci« pri videzu 2 ter »Manj oglišč ob cesti« ne veljata več;
+- **izogibališča** (vseh devet, tudi pri 1700 m; riše jih ista koda): spet prejšnji zunanji rob in odtenek;
+- **ostane**: oporni zidovi, gozd, skale, araukarije ter vse iz videza 3 (planota, bankina, most, stolpa, heliport).
