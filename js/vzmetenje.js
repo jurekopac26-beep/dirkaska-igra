@@ -5,7 +5,7 @@
 // nothing here writes to a car (c) or a track (T), and nothing draws from Math.random.
 const Vzmetenje = (function () {
   'use strict';
-  const N = 512, TILE = 48, CELL = TILE / N, RANGE = 0.6, TAU = Math.PI * 2;
+  const N = 512, TILE = 48, CELL = TILE / N, RANGE = 0.6, TAU = Math.PI * 2, TOP = 0.04;   // TOP: how far a crest may stand over the drawn ground, m
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
 
   // ---- the relief: a table over a tile of 48 m that meets itself on every side (whole waves only), computed once a page load
@@ -34,7 +34,7 @@ const Vzmetenje = (function () {
       for (let j = 0, o = 0; j < N; j++) { const a1 = cz[j], b1 = sz[j]; for (let i = 0; i < N; i++, o++) h[o] += sx[i] * a1 + cx[i] * b1; }
     }
     let s = 0; for (let o = 0; o < h.length; o++) s += h[o] * h[o];
-    const low = 1.5 * Math.sqrt(s / h.length); for (let o = 0; o < h.length; o++) h[o] -= low;   // (its crests about at the drawn surface, its hollows under it: a wheel stands in the grass, never over it)
+    const low = 1.5 * Math.sqrt(s / h.length); for (let o = 0; o < h.length; o++) { const v = h[o] - low; h[o] = v > 0 ? TOP * Math.tanh(v / TOP) : v; }   // (its crests about at the drawn surface, its hollows under it: a wheel stands in the grass, never over it)
     return tables[name] = h;
   }
   // the relief's height (m) at a place, kind 0 grass or snow, 1 sand, 2 earth and gravel
@@ -49,13 +49,18 @@ const Vzmetenje = (function () {
   const DUNES = new Set(['sakhir', 'lusail', 'giza']);   // (def.offSurface 'gravel' that is a sandy desert: the wind's ripples)
   function half(T, q) {
     const wa = T.wa, b = T.open ? Math.min(T.N - 1, q.a + 1) : (q.a + 1) % T.N; let w = wa ? lerp(wa[q.a], wa[b], q.t) : T.w;
-    if (T.walk) w += T.walk[q.d > 0 ? 1 : 0][q.a];
+    if (T.walk) { const k = T.walk[q.d > 0 ? 1 : 0]; w += lerp(k[q.a], k[b], q.t); }
     return w;
+  }
+  // the kerb's width at a place: where a kerb begins or ends it runs out over one sample of the track, so that the ground beside it has no step there
+  function kerb(T, q, si) {
+    const K = T.curbS ? T.curbS[si] : T.curb0 || T.curb; if (!K || !T.curbW) return 0;
+    return T.curbW * lerp(K[q.a] ? 1 : 0, K[T.open ? Math.min(T.N - 1, q.a + 1) : (q.a + 1) % T.N] ? 1 : 0, q.t);
   }
   function place(T, q, out) {
     const code = T.surface(q, 'look'), si = q.d > 0 ? 1 : 0; out.code = code; out.p = -1; out.k = 0; out.e = 0;
     if (code !== 2 && code !== 3 && code !== 5 && code !== 6 && code !== 9) return out;
-    const w = half(T, q), kb = (T.curbS ? T.curbS[si] : T.curb0 || T.curb || [])[q.a] ? T.curbW || 0 : 0, e = Math.abs(q.d) - w; out.e = e - kb;
+    const w = half(T, q), kb = kerb(T, q, si), e = Math.abs(q.d) - w; out.e = e - kb;
     const mown = T.gmown && T.gmown[si][q.a], makadam = T.def.roadSurface === 'makadam';
     if (code === 5 || code === 6) out.p = 2;
     else if (code === 3) {
@@ -252,6 +257,7 @@ const Vzmetenje = (function () {
       for (let i = 1; i <= n; i++) {
         const g = g0 + gv * e * i; s += (P.w * P.w * (g - b) + 2 * P.z * P.w * (gd - s)) * e; b += s * e;
         if (g - b > P.up) { b = g - P.up; if (s < gd) s = gd; }   // (at the bump stop: the wheel lifts the body with it)
+        else if (b - g > P.dn + 0.015) { b = g + P.dn + 0.015; if (s > gd) s = gd; }   // (the wheel hangs clear of the ground: the body drops after it)
       }
       S.b[k] = b; S.s[k] = s; S.g[k] = g1[k];
     }
