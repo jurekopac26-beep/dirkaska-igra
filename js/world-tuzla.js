@@ -871,7 +871,7 @@
       colMod: (P) => (x, z, c, dd) => {   // Istanbul at the end of the summer: the hills' grass burnt golden, in paler and browner patches; the circuit's watered lawns green by the track; the maquis dark olive
         const n = P.n5(x * 0.55 + 700, z * 0.55), m = P.n3(x * 1.6 + 300, z * 1.6), k = 0.94 + (n - 0.5) * 0.18 + (m - 0.5) * 0.1;
         const bx = tzBoksi(x, z, (n - 0.5) * 14); if (bx > 0) { c[0] = lerp(c[0], Math.min(c[0], c[1] * 0.94), bx); c[2] = lerp(c[2], Math.min(c[2], c[1] * 0.92), bx); }   // (the strip by the pit building: no hay meadow, no field of the shared ground in it; the verge's own green, js/world.js nrCol)
-        const fm = nrLCf(x, z, 0), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3), far = sstep(6, 40, (dd == null ? 99 : dd) + (n - 0.5) * 14) * (1 - bx), v = 0.92 + 0.12 * m;   // (far: the watered green fades into the straw over 6-40 m from the road, the line between them uneven)   // (the lawns by the track watered: green)
+        const fm = nrLCf(x, z, 0), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3), far = sstep(2, 16, (dd == null ? 99 : dd) + (n - 0.5) * 6) * (1 - bx), v = 0.92 + 0.12 * m;   // (far: the watered green fades into the straw over 2-16 m past the barrier (dd), the line between them uneven: the user's choice, tuzla-trata-2512 B)   // (the lawns by the track watered: green)
         c[0] *= k; c[1] *= k; c[2] *= k * 0.96;
         const dry = (0.9 + 0.1 * sstep(0.35, 0.7, P.n3(x * 0.7 + 90, z * 0.7 - 40))) * (fm + sc) * far;   // (the open hills and the ground between the maquis' bushes)
         if (dry > 0) { const q = sstep(0.2, 0.85, P.n1(x * 1.5 - 210, z * 1.5 + 75));   // (straw, paler and browner in patches: over the olive grass picture)
