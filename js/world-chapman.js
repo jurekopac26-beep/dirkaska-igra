@@ -309,9 +309,12 @@
       API.ROCK_SMOOTH = true; ico(g, 0, 0.05, 0, 0.2 + R() * 0.05, 0.62, C[0], R, 0.3);
       box(g, Math.cos(a1) * 0.44, -0.06, Math.sin(a1) * 0.44, 0.3 + R() * 0.1, 0.2, 0.2 + R() * 0.06, R() * TAU, [C[1][0] * 0.82, C[1][1] * 0.82, C[1][2] * 0.82], C[1], true);
       ico(g, Math.cos(a2) * 0.32, 0.02, Math.sin(a2) * 0.32, 0.1 + R() * 0.03, 0.65, C[2], R, 0.3);
-    } else if (kind === 5) {   // a stone pine: a leaning trunk, a broad flat crown of three lumps
-      API.ROCK_SMOOTH = true; cyl(g, 0, 0, 0, 0.035, 0.62, 4, [0.36, 0.28, 0.22]);
-      ico(g, 0.05, 0.76, 0.02, 0.31, 0.66, [0.3, 0.4, 0.21], R, 0.2); ico(g, -0.16, 0.71, -0.12, 0.24, 0.68, [0.25, 0.35, 0.18], R, 0.2); ico(g, -0.06, 0.7, 0.2, 0.2, 0.66, [0.27, 0.37, 0.19], R, 0.2);
+    } else if (kind === 5) {   // a stone pine: a bent trunk that forks under the crown, a broad flat umbrella of five ragged lumps, each at its own height
+      const limb = (a, b, ra, rb, n, c0, c1) => { const d = b.map((v, i) => v - a[i]), l = Math.hypot(...d) || 1, u = [d[1], -d[0], 0], lu = Math.hypot(...u) || 1, U = u.map(v => v / lu), V = [(d[1] * U[2] - d[2] * U[1]) / l, (d[2] * U[0] - d[0] * U[2]) / l, (d[0] * U[1] - d[1] * U[0]) / l];
+        const at = (o, r, k) => { const t = k / n * TAU, c = Math.cos(t) * r, s = Math.sin(t) * r; return o.map((v, i) => v + U[i] * c + V[i] * s); }, m = a.map((v, i) => (v + b[i]) / 2); for (let k = 0; k < n; k++) g.quadO(at(a, ra, k), at(a, ra, k + 1), at(b, rb, k + 1), at(b, rb, k), null, m, null, [c0, c0, c1, c1]); };
+      const B0 = [0.4, 0.33, 0.28], B1 = [0.33, 0.255, 0.205], K1 = [0.05, 0.3, 0.025], K2 = [0.015, 0.54, -0.005];
+      limb([0, -0.03, 0], K1, 0.036, 0.027, 5, B0, B0); limb(K1, K2, 0.027, 0.021, 4, B0, B1); for (const e of [[0.22, 0.71, 0.08], [-0.17, 0.7, 0.12], [-0.05, 0.69, -0.19]]) limb(K2, e, 0.016, 0.009, 3, B1, B1);
+      API.ROCK_SMOOTH = true; for (const [x, y, z, r, f, c] of [[0.03, 0.8, 0.01, 0.25, 0.5, [0.33, 0.4, 0.215]], [0.25, 0.735, 0.09, 0.185, 0.52, [0.29, 0.36, 0.19]], [-0.19, 0.745, 0.15, 0.2, 0.46, [0.31, 0.375, 0.2]], [-0.1, 0.725, -0.2, 0.19, 0.5, [0.265, 0.34, 0.175]], [0.15, 0.765, -0.17, 0.155, 0.5, [0.3, 0.38, 0.2]]]) ico(g, x, y, z, r, f, c, R, 0.32);
     } else if (kind === 6) {   // a heath (erica) in flower: a low wide mat, dark green, its top sprinkled with small sprays of dusty pink (six broad magenta heads lay on it like a sticker)
       API.ROCK_SMOOTH = true; ico(g, 0, 0.22, 0, 0.5, 0.5, [0.37, 0.43, 0.27], R, 0.2);
       const C = [[0.76, 0.42, 0.55], [0.62, 0.34, 0.47], [0.8, 0.54, 0.62], [0.68, 0.36, 0.55]];
@@ -346,7 +349,7 @@
     } else {
       if (kind === 5) cyl(g, 0, 0, 0, 0.035, 0.62, 3, [0.36, 0.28, 0.22]);   // (very: a stone pine's trunk and one flat dome, beyond ~170 m on the highest detail only)
       // [the middle, its height above the foot, the half width, the half height, the leaves' colour, the crown's colour and how far down it comes]
-      const [cx, cz, cy, rr, ry, C, F] = kind === 5 ? [-0.03, 0, 0.75, 0.38, 0.23, [0.28, 0.38, 0.2], null] : kind === 1 ? [0.08, 0.03, 0.4, 0.54, 0.4, [0.39, 0.44, 0.29], null] : kind === 2 ? [0, 0, 0.42, 0.48, 0.46, [0.26, 0.36, 0.2], [0.62, 0.46, 0.42]]
+      const [cx, cz, cy, rr, ry, C, F] = kind === 5 ? [0.01, 0, 0.75, 0.4, 0.17, [0.3, 0.375, 0.2], null] : kind === 1 ? [0.08, 0.03, 0.4, 0.54, 0.4, [0.39, 0.44, 0.29], null] : kind === 2 ? [0, 0, 0.42, 0.48, 0.46, [0.26, 0.36, 0.2], [0.62, 0.46, 0.42]]
         : kind === 6 ? [0, 0, 0.22, 0.5, 0.27, [0.24, 0.32, 0.18], [0.56, 0.37, 0.44]] : [0, 0, 0.36, 0.44, 0.38, [0.3, 0.4, 0.22], [0.72, 0.52, 0.18]];
       const ring = (y, k0, ph) => { const L = []; for (let k = 0; k < 5; k++) { const a = (k + ph) / 5 * TAU + (R() - 0.5) * 0.3, q = rr * k0 * (0.88 + R() * 0.24); L.push([cx + Math.cos(a) * q, cy + y * ry, cz + Math.sin(a) * q]); } return L; };
       const lo = ring(-0.75, 0.78, 0), mi = ring(0.3, 0.98, 0.5), top = [cx, cy + ry * 1.02, cz], inn = [cx, cy, cz];
@@ -593,12 +596,14 @@
             gr.quadUp(Pt(i, o0, 0.028), Pt(i, o1, 0.028), Pt(j, o1, 0.028), Pt(j, o0, 0.028), [pc, pc, pc, pc], [[(o0 + w) / tileL, v0], [(o1 + w) / tileL, v0], [(o1 + w) / tileL, v1], [(o0 + w) / tileL, v1]]); } }
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j], sc = onBr[i] ? deck : gc;
-            gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [sc, sc, sc, sc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
+            const sv = (q, e) => onBr[i] ? sc : sc.map((v, k) => v * (0.8 + 0.34 * rpHash(q, 141 + si + e) + (e ? [0.3, 0.24, 0.14][k] : 0)));   // (the shoulder's gravel: patchy, paler and sandier towards the verge)
+            gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [sv(i, 0), sv(i, 2), sv(j, 2), sv(j, 0)], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
             const W0 = pk[si][i], W1 = pk[si][j];
             if (W0 > 0 || W1 > 0) { /* a pull-in: no gutter (its gravel: the verge's colour, vc) */ }
-            else if (gut[si][i] && gut[si][j]) for (const [f0, f1, gk] of [[0.05, 0.45, 0.9], [0.45, 0.85, 0.7]]) {   // (on the mountain side a concrete gutter at the verge's foot: a V, its far half in shade)
-              const yv = (q, o) => q[0][1] + (q[1][1] - q[0][1]) * (o - q[0][0]) / Math.max(1e-3, q[1][0] - q[0][0]) + 0.045, o0 = w + sw + f0, o1 = w + sw + f1, kk = gk * (0.74 + 0.16 * rpHash(i >> 1, 83 + si)), cc = [0.72 * kk, 0.7 * kk, 0.65 * kk];
-              gl.quadUp(Pt(i, side * o0, yv(qi, o0)), Pt(i, side * o1, yv(qi, o1)), Pt(j, side * o1, yv(qj, o1)), Pt(j, side * o0, yv(qj, o0)), [cc, cc, cc, cc]); }
+            else if (gut[si][i] && gut[si][j]) {   // (on the mountain side a concrete gutter at the verge's foot: a V, its far half in shade; stained, sand lying in it, its rims broken, both its ends under the gravel)
+              const yv = (q, o) => q[0][1] + (q[1][1] - q[0][1]) * (o - q[0][0]) / Math.max(1e-3, q[1][0] - q[0][0]) + 0.045, on = (q) => (gut[si][q - 1] && gut[si][q + 1] ? 1 : 0.12) * (rpHash(q >> 2, 151 + si) < 0.13 ? 0.45 : 1);
+              const E = (q, V, c) => { const f = on(q), x = [0.05 + 0.1 * rpHash(q, 152 + si), 0.45, 0.45 + (0.32 + 0.16 * rpHash(q, 154 + si)) * f]; x[0] = 0.45 - (0.45 - x[0]) * f; return x.map((o, k) => { const kk = [0.9, 0.66, 0.78][k] * (0.72 + 0.24 * rpHash(q >> 1, 83 + si)), d = clamp([0.2, 0.55, 0.3][k] + 0.7 * (rpHash(q, 156 + k + si) - 0.4) + (1 - f), 0, 0.92); return [Pt(q, side * (w + sw + o), yv(V, w + sw + o)), [0.72, 0.7, 0.65].map((v, h) => lerp(v * kk, c[0][h], d))]; }); };
+              const A = E(i, qi, ci), D = E(j, qj, cj); for (let k = 0; k < 2; k++) { const a = A[k][0], b = A[k + 1][0], c = D[k + 1][0], d = D[k][0]; gv.quadUp(a, b, c, d, [A[k][1], A[k + 1][1], D[k + 1][1], D[k][1]], [wuv(a), wuv(b), wuv(c), wuv(d)]); } }
             for (let k = 0; k < 7; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
               if (k === 4 && (qi[5][1] < -2.6 || qj[5][1] < -2.6)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[5][1], qj[5][1]) * 0.5), [wuv(a), wuv(b), wuv(c), wuv(d)], [ci[k], ci[k + 1], cj[k + 1], cj[k]]);
               else if (onBr[i] || onBr[j]) gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]);
