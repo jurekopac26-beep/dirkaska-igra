@@ -107,14 +107,14 @@
      by a slow noise. Late summer, the end of August: the hue stays the satellite's (Sentinel-2, 31. 8. 2025, def.col) ---- */
   const TLA = { near: 0.41, mid: 0.067, wide: 0.0113, rock: 0.092, gravel: [0.44, 0.43, 0.405], lush: [0.86, 0.97, 0.9], dry: [1.13, 1.0, 0.98] };
   function noiseTile(S, R, oct) {   // a seamless noise, 0..1: value noise of oct[k] cells to the tile, each octave as strong as given
-    const a = new Float32Array(S * S); let sum = 0;
+    const a = new Float32Array(S * S), I0 = new Int32Array(S), I1 = new Int32Array(S), W = new Float64Array(S); let sum = 0;
     for (const [n, k] of oct) {
       const g = new Float32Array(n * n); for (let q = 0; q < g.length; q++) g[q] = R(); sum += k;
-      for (let y = 0; y < S; y++) { const v = y / S * n, j = Math.floor(v), tv = v - j, sv = tv * tv * (3 - 2 * tv), j0 = j % n * n, j1 = (j + 1) % n * n;
-        for (let x = 0; x < S; x++) { const u = x / S * n, i = Math.floor(u), tu = u - i, su = tu * tu * (3 - 2 * tu), i1 = (i + 1) % n;
-          a[y * S + x] += k * lerp(lerp(g[j0 + i], g[j0 + i1], su), lerp(g[j1 + i], g[j1 + i1], su), sv); } }
+      for (let x = 0; x < S; x++) { const u = x / S * n, i = Math.floor(u), f = u - i; I0[x] = i; I1[x] = (i + 1) % n; W[x] = f * f * (3 - 2 * f); }   // (a row's cells and weights: the same for every row, and for the columns)
+      for (let y = 0, o = 0; y < S; y++) { const j0 = I0[y] * n, j1 = I1[y] * n, sv = W[y];
+        for (let x = 0; x < S; x++, o++) { const i = I0[x], i1 = I1[x], su = W[x], p = g[j0 + i], q = g[j1 + i], A = p + (g[j0 + i1] - p) * su, B = q + (g[j1 + i1] - q) * su; a[o] += k * (A + (B - A) * sv); } }
     }
-    let lo = 9, hi = -9; for (let q = 0; q < a.length; q++) { a[q] /= sum; lo = Math.min(lo, a[q]); hi = Math.max(hi, a[q]); }
+    let lo = 9, hi = -9; for (let q = 0; q < a.length; q++) { const v = a[q] /= sum; if (v < lo) lo = v; if (v > hi) hi = v; }
     for (let q = 0; q < a.length; q++) a[q] = (a[q] - lo) / (hi - lo); return a;
   }
   // a grey picture of S x S px drawn by f(put): put(x, y, r, fn) calls fn at every copy of (x, y) that touches the tile, so the picture has no seam
@@ -125,8 +125,8 @@
   }
   const grey = (v) => { const g = Math.round(255 * Math.max(0, Math.min(1, v))); return 'rgb(' + g + ',' + g + ',' + g + ')'; };
   function tex3(S, r, g, b) {   // three grey pictures in one texture -> { t, mean: [r, g, b] }
-    const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), im = x.createImageData(S, S), m = [0, 0, 0];
-    for (let q = 0; q < S * S; q++) { [r, g, b].forEach((a, k) => { im.data[q * 4 + k] = Math.round(255 * a[q]); m[k] += a[q]; }); im.data[q * 4 + 3] = 255; }
+    const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), im = x.createImageData(S, S), D = im.data, m = [r, g, b].map((a) => { let s = 0; for (let q = 0; q < a.length; q++) s += a[q]; return s; });
+    for (let q = 0, p = 0; q < S * S; q++, p += 4) { D[p] = 255 * r[q]; D[p + 1] = 255 * g[q]; D[p + 2] = 255 * b[q]; D[p + 3] = 255; }
     x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.flipY = false; return { t, S, b, mean: m.map(v => v / (S * S)) };
   }
   // r: the meadow from above (2.4 m to the tile: blades 6 to 18 cm long lying every way, dark between them, a few broad leaves), g: gravel and grit, b: noise
@@ -147,11 +147,13 @@
   }
   // irregular cells on a tile: cells(n, sx, sy, warp) -> (x, y, o) -> [the cell's own number, the tilt of its face, how far from the joint, how open the joint]
   function cellsOf(S, R, big, fine) {
-    return (n, sx, sy, warp) => { const P = []; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) P.push([(i + 0.04 + 0.92 * R()) / n, (j + 0.04 + 0.92 * R()) / n, R(), R() * 6.283, 0.35 + 0.65 * R()]);
-      return (x, y, o) => { const u = (x + warp * (big[o] - 0.5) * S) / S, v = (y + warp * (fine[o] - 0.5) * S * 0.25) / S, ci = Math.floor(u * n), cj = Math.floor(v * n); let d1 = 9, d2 = 9, b = P[0], c2 = P[0], bx = 0, by = 0;
-        for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) { const c = P[((cj + q + 2 * n) % n) * n + (ci + p + 2 * n) % n], dx = (u - c[0] - Math.floor((ci + p) / n)) * n * sx, dy = (v - c[1] - Math.floor((cj + q) / n)) * n * sy, d = Math.hypot(dx, dy) * 0.6 + 0.4 * Math.max(Math.abs(dx), Math.abs(dy));
-          if (d < d1) { d2 = d1; c2 = b; d1 = d; b = c; bx = dx; by = dy; } else if (d < d2) { d2 = d; c2 = c; } }
-        return [b[2], Math.max(-1, Math.min(1, bx * Math.cos(b[3]) + by * Math.sin(b[3]))), d2 - d1, Math.min(b[4], c2[4])]; }; };
+    return (n, sx, sy, warp) => { const m = n * n, X = new Float64Array(m), Y = new Float64Array(m), num = new Float64Array(m), ca = new Float64Array(m), sa = new Float64Array(m), gap = new Float64Array(m), nx = n * sx, ny = n * sy, r = [0, 0, 0, 0];
+      for (let k = 0; k < m; k++) { X[k] = (k % n + 0.04 + 0.92 * R()) / n; Y[k] = (Math.floor(k / n) + 0.04 + 0.92 * R()) / n; num[k] = R(); const a = R() * 6.283; ca[k] = Math.cos(a); sa[k] = Math.sin(a); gap[k] = 0.35 + 0.65 * R(); }
+      return (x, y, o) => { const u = (x + warp * (big[o] - 0.5) * S) / S, v = (y + warp * (fine[o] - 0.5) * S * 0.25) / S, ci = Math.floor(u * n), cj = Math.floor(v * n); let d1 = 9, d2 = 9, b = 0, c2 = 0, bx = 0, by = 0;
+        for (let q = cj - 1; q < cj + 2; q++) { const fq = Math.floor(q / n), kq = (q - fq * n) * n;
+          for (let p = ci - 1; p < ci + 2; p++) { const fp = Math.floor(p / n), c = kq + p - fp * n, dx = (u - X[c] - fp) * nx, dy = (v - Y[c] - fq) * ny, ax = dx < 0 ? -dx : dx, ay = dy < 0 ? -dy : dy, d = Math.sqrt(dx * dx + dy * dy) * 0.6 + 0.4 * (ax > ay ? ax : ay);
+            if (d < d1) { d2 = d1; c2 = b; d1 = d; b = c; bx = dx; by = dy; } else if (d < d2) { d2 = d; c2 = c; } } }
+        r[0] = num[b]; r[1] = Math.max(-1, Math.min(1, bx * ca[b] + by * sa[b])); r[2] = d2 - d1; r[3] = Math.min(gap[b], gap[c2]); return r; }; };   // (the same list every time: read it before the next call)
   }
   // the lava's rock (dark grey massive andesite of the Gudauri flow): blocks parted by joints, big ones broken into smaller, each its own grey and tilted its own way,
   // some joints open, most only a line, the faces grained; r: the colour, g: how much of a crack is here, b: noise
@@ -170,10 +172,11 @@
   function wallPic(S) {
     const R = API.rng(7419), fine = noiseTile(S, R, [[31, 1], [67, 0.9], [S / 4 | 0, 0.8]]), big = noiseTile(S, R, [[2, 1], [5, 0.7], [11, 0.5]]), A = cellsOf(S, R, big, fine)(8, 0.74, 1.12, 0.07);
     const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), im = x.createImageData(S, S), D = im.data;
-    for (let v = 0; v < S; v++) for (let u = 0; u < S; u++) {
-      const o = v * S + u, a = A(u, v, o), f = fine[o], up = A(u, (v + S - Math.round(S / 90)) % S, ((v + S - Math.round(S / 90)) % S) * S + u), k = sstep(0.045, 0.1, a[2]), t = a[0], red = (t * 7.3) % 1 > 0.93 ? 1 : 0;
-      const l = (0.25 + 0.2 * ((t * 3.7) % 1)) * (0.78 + 0.44 * f) * (1 + 0.16 * a[1]) * (up[2] < 0.07 && k > 0.5 ? 1.22 : 1), m = (0.47 + 0.16 * (f - 0.5)) * (up[2] > 0.08 ? 0.72 : 1), w = 0.84 + 0.3 * big[o];   // (a lit upper edge, a shadow in the joint under each stone)
-      [[1, 1.12, 1], [0.99, 0.96, 0.985], [0.98, 0.86, 0.93]].forEach((q, i) => { D[o * 4 + i] = Math.round(255 * Math.min(1, w * lerp(m * q[2], l * (red ? q[1] : q[0]), k))); }); D[o * 4 + 3] = 255;
+    const num = new Float32Array(S * S), tilt = new Float32Array(S * S), gap = new Float32Array(S * S), dn = Math.round(S / 90); for (let v = 0, o = 0; v < S; v++) for (let u = 0; u < S; u++, o++) { const a = A(u, v, o); num[o] = a[0]; tilt[o] = a[1]; gap[o] = a[2]; }
+    for (let v = 0, o = 0; v < S; v++) for (let u = 0, h = (v + S - dn) % S * S; u < S; u++, o++, h++) {
+      const f = fine[o], up = gap[h], k = sstep(0.045, 0.1, gap[o]), t = num[o], red = (t * 7.3) % 1 > 0.93, w = 255 * (0.84 + 0.3 * big[o]);   // (a lit upper edge, a shadow in the joint under each stone)
+      const l = (0.25 + 0.2 * ((t * 3.7) % 1)) * (0.78 + 0.44 * f) * (1 + 0.16 * tilt[o]) * (up < 0.07 && k > 0.5 ? 1.22 : 1), m = (0.47 + 0.16 * (f - 0.5)) * (up > 0.08 ? 0.72 : 1), p = o * 4;
+      D[p] = w * lerp(m, l * (red ? 1.12 : 1), k); D[p + 1] = w * lerp(m * 0.985, l * (red ? 0.96 : 0.99), k); D[p + 2] = w * lerp(m * 0.93, l * (red ? 0.86 : 0.98), k); D[p + 3] = 255;
     }
     x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
@@ -465,6 +468,12 @@
     for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const p = a + i, q = b + j, X = u - p - 0.12 - 0.76 * hs(p, q, 1), Y = v - q - 0.12 - 0.76 * hs(p, q, 2), d = X * X + Y * Y; if (d < best) { sec = best; best = d; id = hs(p, q, 3); tu = X; tv = Y; } else if (d < sec) sec = d; }
     return [id, Math.sqrt(sec) - Math.sqrt(best), tu, tv];
   };
+  function drugje(i, s) {   // (x, z) -> is a place out from sample i, on side s, on the road itself or nearer to another piece of it? The same answer as the shared vrNear(), but only from the road samples that can matter there
+    const L = [], N = T.N, R = SKALE.reach, X = T.px[i] + T.nx[i] * s * R, Z = T.pz[i] + T.nz[i] * s * R, r = R + T.ds + 8;   // (nearer than sample i somewhere on the way out: nearer to its far end than that)
+    for (let j = 0; j < N;) { const d = Math.sqrt((T.px[j] - X) ** 2 + (T.pz[j] - Z) ** 2) - r; if (d < 0) L.push(j); j = j < N - 2 ? Math.min(N - 2 + N % 2, j + Math.max(2, 2 * Math.floor(d / T.ds / 2.1))) : j + 1; }
+    return (x, z) => { let m = 1e9, mi = i, ml = 0; for (const j of L) { const a = x - T.px[j], b = z - T.pz[j], al = Math.abs(a * T.tx[j] + b * T.tz[j]) - T.ds, lat = a * T.nx[j] + b * T.nz[j], d = lat * lat + (al > 0 ? al * al : 0), w = (lat > 0 ? T.br[j] : T.bl[j]) + 0.5; if (d < w * w) return true; if (d < m) { m = d; mi = j; ml = lat; } }
+      return Math.abs(mi - i) > 14 || ml * s < 0; };
+  }
   function skale(o) {
     const low = LOD.tier === 0, D = low ? 1.2 : SKALE.d, nR = Math.round(SKALE.rows * SKALE.d / D), { excluded, inLake } = o, top = API.vergeTop, cg = API.caGround, i0 = 2, i1 = T.N - 3; let sum = 0;
     const flush = (B) => {
@@ -474,26 +483,26 @@
     };
     for (const s of [-1, 1]) {
       const at = (f, e) => { const i = Math.floor(f), t = f - i; return [lerp(T.px[i], T.px[i + 1], t) + lerp(T.nx[i], T.nx[i + 1], t) * s * e, lerp(T.pz[i], T.pz[i + 1], t) + lerp(T.nz[i], T.nz[i + 1], t) * s * e]; };
-      let f = i0, u = s > 0 ? 5000 : 0, prev = null, before = null, B = { p: [], n: [], c: [], u: [] }, from = f;
+      const W = s > 0 ? T.br : T.bl; let nI = -1, stran = null, f = i0, u = s > 0 ? 5000 : 0, prev = null, before = null, B = { p: [], n: [], c: [], u: [] }, from = f;
       const column = () => {   // up the slope from the rail, a step of the mesh at a time
-        const i = Math.floor(f), w = Math.abs((s > 0 ? T.br : T.bl)[i]), L = []; let e = w + (o.out.barKind && o.out.barKind(i, s) === 1 ? 1.5 : 0.8);
+        const i = Math.floor(f), [X0, Z0] = at(f, 0), [X1, Z1] = at(f, 1), L = []; let e = W[i] + (o.out.barKind && o.out.barKind(i, s) === 1 ? 1.5 : 0.8); if (nI !== i) { nI = i; stran = drugje(i, s); }
         for (let r = 0; r < nR && e < SKALE.reach; r++) {
-          const [x, z] = at(f, e), q = API.vrNear(x, z); if (q.i < 0 || Math.abs(q.i - i) > 14 || q.dd < 0.5 || q.lat * s < 0) break;
-          const gx = (cg(x + 1.4, z) - cg(x - 1.4, z)) / 2.8, gz = (cg(x, z + 1.4) - cg(x, z - 1.4)) / 2.8, g = Math.hypot(gx, gz), y = top(x, z), l = Math.hypot(g, 1), lc = API.vrLC(x, z), up = (gx * T.nx[i] + gz * T.nz[i]) * s;
-          const c = sstep(0.78, 1.65, g), fall = up < -0.4;   // fall: the ground drops away from the road, a brow there stands in separate outcrops, not in one long strip
-          let k = c * 1.3 + (fall ? 1.7 * (soft(u / 13, 0.5, 13) - 0.5) - 1.33 : 0.75 * (soft(u / 11, y / 7, 11) - 0.5) - 0.57) + 0.7 * (soft(u / 3.6, y / 3, 12) - 0.5) - (lc === 1 ? 0.25 : 0); if (g < 0.72 || lc === 3 || lc === 5 || excluded(x, z) || inLake && inLake(x, z)) k = -1;
-          let h = -0.35, sh = 0.7, rd = 0;
+          const x = X0 + (X1 - X0) * e, z = Z0 + (Z1 - Z0) * e; if (stran(x, z)) break;
+          const gx = (cg(x + 1.4, z) - cg(x - 1.4, z)) / 2.8, gz = (cg(x, z + 1.4) - cg(x, z - 1.4)) / 2.8, g = Math.sqrt(gx * gx + gz * gz), l = Math.sqrt(g * g + 1), up = (gx * T.nx[i] + gz * T.nz[i]) * s, fall = up < -0.4;   // fall: the ground drops away from the road, a brow there stands in separate outcrops, not in one long strip
+          const strm = g >= 0.72, y = strm || fall ? top(x, z) : NaN; let k = -1, h = -0.35, sh = 0.7, rd = 0, c = 0;   // (on the gentle ground nothing stands: its height is asked for only where a face ends on it, in P())
+          if (strm && !excluded(x, z) && !(inLake && inLake(x, z))) { const lc = API.vrLC(x, z); c = sstep(0.78, 1.65, g); if (lc !== 3 && lc !== 5) k = c * 1.3 + (fall ? 1.7 * (soft(u / 13, 0.5, 13) - 0.5) - 1.33 : 0.75 * (soft(u / 11, y / 7, 11) - 0.5) - 0.57) + 0.7 * (soft(u / 3.6, y / 3, 12) - 0.5) - (lc === 1 ? 0.25 : 0); }
           if (k > 0) { const b = blok(u / 1.9 + 0.3 * soft(u / 2, y / 2, 5), y / 2.9), b2 = blok(u / 0.95 + 40, y / 1.3), j = sstep(0, 0.22, b[1]); h = Math.min(1, k / 0.3) * (0.1 + (0.35 + 0.75 * c) * (1.15 * b[0] + 0.3 * b[2] * (hs(b[0] * 99, 1, 4) - 0.5) * 2 + 0.28 * b2[0]) * (0.55 + 0.45 * j)); sh = (0.8 + 0.34 * hs(b[0] * 97, 2, 4)) * (0.74 + 0.26 * j); rd = sstep(0.56, 0.74, soft(u / 19, y / 9, 13)) * (0.5 + 0.5 * hs(b[0] * 89, 3, 4)); }
-          const jx = (hs(u, r, 6) - 0.5) * 0.5 * D, jy = k > 0 ? (hs(u, r, 7) - 0.5) * 0.5 * D : 0;
-          L.push({ x, y, z, N: [-gx / l, 1 / l, -gz / l], h, k, sh, rd, jx, jy, g }); if (fall && y < T.hy[i] - 5) break;   // (what falls away from the road shows only its lip; from the leg below the face is drawn as one above it)
-          e += D / Math.hypot(1, up);
+          L.push({ x, y, z, N: [-gx / l, 1 / l, -gz / l], h, k, sh, rd, jx: NaN, jy: k > 0 ? (hs(u, r, 7) - 0.5) * 0.5 * D : 0, u, r }); if (fall && y < T.hy[i] - 5) break;   // (what falls away from the road shows only its lip; from the leg below the face is drawn as one above it)
+          e += D / Math.sqrt(1 + up * up);
         }
         return L;
       };
       const put = (A, C, M) => {   // the strip between two columns; M = the column after, for the ends of its rows
         const n = Math.min(A.length, C.length); if (n < 3) return;
-        const P = (Q, r) => { const v = Q[r], ends = r === 0 || r >= n - 1 || M && r >= M.length - 1, h = ends ? -0.35 : v.h, a = T.tx[Math.floor(f)], b = T.tz[Math.floor(f)]; return { q: [v.x + v.N[0] * h + a * v.jx, v.y + v.N[1] * h + v.jy, v.z + v.N[2] * h + b * v.jx], h, v }; };
+        const tx = T.tx[Math.floor(f)], tz = T.tz[Math.floor(f)];
+        const P = (Q, r) => { const v = Q[r]; if (v.jx !== v.jx) { v.jx = (hs(v.u, v.r, 6) - 0.5) * 0.5 * D; if (v.y !== v.y) v.y = top(v.x, v.z); } const ends = r === 0 || r >= n - 1 || M && r >= M.length - 1, h = ends ? -0.35 : v.h; return { q: [v.x + v.N[0] * h + tx * v.jx, v.y + v.N[1] * h + v.jy, v.z + v.N[2] * h + tz * v.jx], h, v }; };
         for (let r = 0; r < n - 1; r++) {
+          if (!(A[r].k > 0 || C[r].k > 0 || C[r + 1].k > 0 || A[r + 1].k > 0)) continue;
           const a = P(A, r), b = P(C, r), c = P(C, r + 1), d = P(A, r + 1); if (Math.max(a.h, b.h, c.h, d.h) <= 0) continue;
           const dia = Math.abs(a.h - c.h) < Math.abs(b.h - d.h);
           for (const t of dia ? [[a, b, c], [a, c, d]] : [[a, b, d], [b, c, d]]) {
