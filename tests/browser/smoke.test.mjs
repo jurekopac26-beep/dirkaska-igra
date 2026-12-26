@@ -3,21 +3,25 @@
 // title demo runs, a Pikes Peak run, an Ouninpohja run, a Harju run and a Katu-Jaryk descent finish and their records are
 // saved (Ouninpohja also in the rain, apart), Vršič's four ways to drive it (the run from the police: the checkpoint, the
 // chase, the police radio, the arrows, the mission in the building at the top). Zero page errors allowed.
-//   node tests/browser/smoke.test.mjs            the first half of the tracks (every other one from the first), the settings (1-1c), file://
+//   node tests/browser/smoke.test.mjs            the first part of the tracks (tests/lib/smoke-deli.js), the settings (1-1c), file://
 //                                                and the slow device (7)
-//   node tests/browser/smoke2.test.mjs           the other half of the tracks (SMOKE_DEL=2), the title demo, the rain and the runs (5-6e):
-//                                                each part within GitHub's time limit (over 60 min with every track in one; tests/run.js SECS)
-//   SMOKE_DEL=vse node tests/browser/smoke.test.mjs  everything in one go (PROGE: all of it in the first part, the second has nothing)
+//   node tests/browser/smoke2.test.mjs           the second part (SMOKE_DEL=2): a few tracks, the title demo, the rain and the runs (5-6e)
+//   node tests/browser/smoke3.test.mjs … smoke6  the other tracks (SMOKE_DEL=3 … 6): each part within ~20 min on a slow GitHub machine
+//                                                (60 s a track; tests/run.js SECS)
+//   SMOKE_DEL=vse node tests/browser/smoke.test.mjs  everything in one go (PROGE: all of it in the first part, the others have nothing)
 //   SMOKE_SEME=<n>                               another seed for the 20 s races (3, the test mode) and the run from the police on Vršič (6d)
 import path from 'node:path';
 import url from 'node:url';
 import { ROOT, serve, launch, openGame, startTrack, trackIds, izbrane, simulate, checker } from './lib.mjs';
+import smokeDeli from '../lib/smoke-deli.js';
 
 const T = checker('smoke');
-const DEL = process.env.SMOKE_DEL || '1', PROGE = !!(process.env.PROGE || '').trim(), DRUGI = DEL === '2', VSE = DEL === 'vse';
-const ENA = !DRUGI, DVA = DEL !== '1' || PROGE;   // (the checks of the first part, of the second; both with SMOKE_DEL=vse or PROGE)
+const { DELI, mojDel } = smokeDeli;
+const DEL = process.env.SMOKE_DEL || '1', PROGE = !!(process.env.PROGE || '').trim(), VSE = DEL === 'vse';
+if (!VSE && !(/^\d+$/.test(DEL) && +DEL >= 1 && +DEL <= DELI)) throw new Error(`SMOKE_DEL=${DEL}: 1 … ${DELI} or vse`);
+const ENA = VSE || DEL === '1', DVA = VSE || DEL === '2' || PROGE;   // (the checks of the first part, of the second; both with SMOKE_DEL=vse or PROGE)
 const SEME = +process.env.SMOKE_SEME || 7;   // (the 20 s races repeatable, the game's test mode's seed (3), and the run from the police on Vršič: the dice its race's seed is drawn from at its start, 6d)
-if (DRUGI && PROGE) { T.check('the second half: PROGE\'s tracks and every other check in the first part (smoke.test.mjs)', true, ''); T.done(); process.exit(0); }
+if (PROGE && !ENA) { T.check(`part ${DEL}: PROGE's tracks and every other check in the first part (smoke.test.mjs)`, true, ''); T.done(); process.exit(0); }
 const srv = await serve();
 const browser = await launch();
 try {
@@ -76,8 +80,8 @@ try {
   const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html?proga=bathurst&seme=' + SEME, { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2 });
   await page.waitForFunction(() => window.__game.quick && window.__game.quick.done, null, { timeout: 120000 });
   const menu = await trackIds(page, true), all = await page.evaluate(() => Core.TRACKS.map(d => d.id));
-  const test = await page.evaluate(() => Core.TRACKS.filter(d => d.test).map(d => d.id)), real = menu.filter(id => !test.includes(id)), sel = izbrane(real), ids = VSE || PROGE ? sel : sel.filter((_, i) => i % 2 === (DRUGI ? 1 : 0));   // (the half of this part)
-  T.check('track menu lists every track of the game', [...menu].sort().join(',') === [...all].sort().join(',') && real.length >= 8, menu.join(','));   // (in the menu's order: a road variant, def.variantOf, is a choice on its track's card)
+  const test = await page.evaluate(() => Core.TRACKS.filter(d => d.test).map(d => d.id)), real = menu.filter(id => !test.includes(id)), sel = izbrane(real), ids = VSE || PROGE ? sel : mojDel(sel, +DEL);   // (this part's tracks)
+  if (ENA || DVA) T.check('track menu lists every track of the game', [...menu].sort().join(',') === [...all].sort().join(',') && real.length >= 8, menu.join(','));   // (in the menu's order: a road variant, def.variantOf, is a choice on its track's card)
   // the 20 s as simulate (lib.mjs) runs them (a second on autopilot, a drawn frame), and the player stuck or the wrong way out for more than
   // 3 s put back on the road after each second, like a player tapping Na progo: the autopilot has no reverse gear and the race rescues only
   // the rivals (Trki med avti, Simulacija: a rival's tap on a rear quarter spins the player; out of Tianmen's first hairpin the rival behind it on its left
