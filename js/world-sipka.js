@@ -47,22 +47,226 @@
   const CANNONS = [[913.6, 2453.9, 'out'], [878.7, 2447.2, 'out'], [1273.0, 2287.0, 'W'], [1274.9, 2265.5, 'W'], [1276.9, 2275.3, 'W'], [1275.7, 2281.9, 'W']];
   const MEMORIALS = [[1228.8, 2327.4], [1280.6, 2280.4]], SPRING = [997.8, 1026.5], SPRING_ROAD = [1004.3, 1025.9];
 
-  /* ---- the trees in the soft look of the game's trees (Drevesa A, docs/drevesa-a.md: AB, aPuff, aTrunk); unit height 1, the instances
-     scale and tint them ---- */
-  function beechGeo() {   // the beech of the high forest: a tall smooth grey trunk, bare to about half its height, under a tall oval crown of green clumps (74 vertices)
-    const b = new API.AB(), R = rng(6611), col = [0.2, 0.34, 0.13];
-    API.aTrunk(b, 0, -0.02, 0, 0.028, 0.62, 5, [0.62, 0.62, 0.58], 0.02);
-    for (const [x, y, z, r, sy] of [[0, 0.82, 0, 0.24, 0.85], [0.16, 0.7, 0.06, 0.2, 0.8], [-0.15, 0.71, -0.07, 0.2, 0.8], [0.04, 0.6, -0.17, 0.18, 0.8], [-0.05, 0.6, 0.17, 0.18, 0.8], [0, 0.95, 0, 0.14, 0.8]])
-      API.aPuff(b, x, y, z, r, sy, vary(col, R, 0.08), R, 0.3, 0.55, 1.12);
-    return b.geometry();
+  /* ==== the look of the real place (25. 12. 2026, #2308; docs/proge/sipka.md, "Videz kot v resnici"): the ground under the beeches, the dry ridge meadows, the
+     verge, the trees, the grass by the road. All of it this pass's own, laid over what the shared builder makes; own random streams, so nothing else moves ==== */
+  const VIDEZ = (() => {
+    const { vrLCf } = API, TAU = Math.PI * 2;
+    const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+    let T = null, LOD = null; API.sync.push(() => { ({ LOD, T } = API); });
+    const hash = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+    const vn = (x, z) => { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return lerp(lerp(hash(i, j), hash(i + 1, j), a), lerp(hash(i, j + 1), hash(i + 1, j + 1), a), b); };
+
+    /* ---- the ground's colours. Under the beeches (WorldCover: trees) last year's leaves with green patches; the open ridge a summer meadow half gone to straw, the
+       drier the higher (the photograph in docs/zasluge/sipka.md); the shader below reads from the colour what lies there: brown is leaves, green or straw grass, grey bare ---- */
+    const LEAVES = [0.47, 0.34, 0.215], LEAVES2 = [0.37, 0.262, 0.165], HERB = [0.27, 0.355, 0.15], GREEN = [0.365, 0.435, 0.195], STRAW = [0.64, 0.565, 0.335], BUSH = [0.31, 0.375, 0.165];
+    function gcol(x, z, A, C, dd) {
+      const wf = vrLCf(x, z, 1), ws = vrLCf(x, z, 2), w3 = vrLCf(x, z, 3), n1 = vn(x / 31 + 7, z / 31 - 3), n2 = vn(x / 8.5 - 11, z / 8.5 + 5);
+      const bare = 1 - sstep(0.2, 0.34, (C[1] - C[2]) / Math.max(0.05, C[1])), hi = sstep(1180, 1290, A), dry = clamp(0.3 + 0.32 * hi + 0.95 * (n1 - 0.5) + 0.5 * (n2 - 0.5), 0, 1);
+      const f = sstep(0.3, 0.7, wf + 0.25 * (n2 - 0.5)) * sstep(1.2, 4.2, dd + 2.6 * (n2 - 0.5)), h = sstep(0.55, 0.78, n1 * 0.6 + n2 * 0.4) * 0.8, k = 0.86 * (1 - bare * 0.85) * (1 - w3 * 0.6);
+      for (let q = 0; q < 3; q++) {
+        let m = lerp(lerp(GREEN[q], STRAW[q], dry), BUSH[q], clamp(ws * 0.7, 0, 1)); m = lerp(m, GREEN[q] * 0.94, sstep(0.3, 0.7, wf) * 0.6);
+        C[q] = lerp(C[q], m, k); C[q] = lerp(C[q], lerp(lerp(LEAVES[q], LEAVES2[q], n2), HERB[q], h), f * (1 - bare * 0.5));
+      }
+    }
+
+  function noiseTile(S, R, oct) {   // a seamless noise, 0..1: value noise of oct[k] cells to the tile, each octave as strong as given
+    const a = new Float32Array(S * S), I0 = new Int32Array(S), I1 = new Int32Array(S), W = new Float64Array(S); let sum = 0;
+    for (const [n, k] of oct) {
+      const g = new Float32Array(n * n); for (let q = 0; q < g.length; q++) g[q] = R(); sum += k;
+      for (let x = 0; x < S; x++) { const u = x / S * n, i = Math.floor(u), f = u - i; I0[x] = i; I1[x] = (i + 1) % n; W[x] = f * f * (3 - 2 * f); }   // (a row's cells and weights: the same for every row, and for the columns)
+      for (let y = 0, o = 0; y < S; y++) { const j0 = I0[y] * n, j1 = I1[y] * n, sv = W[y];
+        for (let x = 0; x < S; x++, o++) { const i = I0[x], i1 = I1[x], su = W[x], p = g[j0 + i], q = g[j1 + i], A = p + (g[j0 + i1] - p) * su, B = q + (g[j1 + i1] - q) * su; a[o] += k * (A + (B - A) * sv); } }
+    }
+    let lo = 9, hi = -9; for (let q = 0; q < a.length; q++) { const v = a[q] /= sum; if (v < lo) lo = v; if (v > hi) hi = v; }
+    for (let q = 0; q < a.length; q++) a[q] = (a[q] - lo) / (hi - lo); return a;
   }
-  function edgeGeo() {   // a beech on the forest's edge or on its own in the meadow: a short trunk under a wide low dome (66 vertices)
-    const b = new API.AB(), R = rng(6613), col = [0.22, 0.36, 0.14];
-    API.aTrunk(b, 0, -0.02, 0, 0.04, 0.38, 5, [0.6, 0.6, 0.56], 0.028);
-    for (const [x, y, z, r, sy] of [[0, 0.66, 0, 0.32, 0.6], [0.26, 0.54, 0.06, 0.24, 0.62], [-0.25, 0.55, -0.08, 0.24, 0.62], [0.05, 0.5, -0.26, 0.22, 0.65], [-0.07, 0.5, 0.25, 0.22, 0.65]])
-      API.aPuff(b, x, y, z, r, sy, vary(col, R, 0.09), R, 0.3, 0.55, 1.12);
-    return b.geometry();
+  // a grey picture of S x S px (a power of two) without a seam: what runs over one side comes in at the other. bilka: a stroke w wide along the curve (x0, y0), (x1, y1),
+  // (x2, y2), round at both ends; pega: a filled ellipse, half axes a and b, turned by k. Soft edges one pixel wide
+  function platno(S, base) {
+    const o = new Float32Array(S * S).fill(base), M = S - 1;
+    const bilka = (x0, y0, x1, y1, x2, y2, w, v) => {
+      const h = w / 2 + 0.5, top = Math.min(1, w), X = Math.abs(x2 - x0) > Math.abs(y2 - y0); let p0 = (X ? x0 : y0) - 0.5, p2 = (X ? x2 : y2) - 0.5, r0 = (X ? y0 : x0) - 0.5, r2 = (X ? y2 : x2) - 0.5; const p1 = (X ? x1 : y1) - 0.5, r1 = (X ? y1 : x1) - 0.5;
+      if (p2 < p0) { let c = p0; p0 = p2; p2 = c; c = r0; r0 = r2; r2 = c; }
+      const A = p0 - 2 * p1 + p2, B = p1 - p0, C = r0 - 2 * r1 + r2, D = r1 - r0;
+      for (let p = Math.ceil(p0 - h); p <= p2 + h; p++) {   // (one pixel at a time along the longer side, the few pixels across the stroke there)
+        const e = p < p0 ? p0 - p : p > p2 ? p - p2 : 0, l = p < p0 ? 0 : p > p2 ? p2 - p0 : p - p0, t = l / (B + Math.sqrt(Math.max(0, B * B + A * l)) || 1), r = r0 + (2 * D + C * t) * t, m = (D + C * t) / (B + A * t || 1), cs = 1 / Math.sqrt(1 + m * m), g = e ? h : h / cs;
+        for (let n = Math.ceil(r - g); n <= r + g; n++) { const y = n - r, c = h - (e ? Math.sqrt(e * e + y * y) : Math.abs(y) * cs); if (c > 0) { const q = X ? (n & M) * S + (p & M) : (p & M) * S + (n & M); o[q] += (v - o[q]) * (c < top ? c : top); } }
+      }
+    };
+    const pega = (x, y, a, b, k, v) => {
+      const c = Math.cos(k), s = Math.sin(k), r = Math.max(a, b) + 0.5, top = Math.min(1, 2 * a, 2 * b); x -= 0.5; y -= 0.5;
+      for (let j = Math.ceil(y - r); j <= y + r; j++) for (let i = Math.ceil(x - r); i <= x + r; i++) {
+        const u = ((i - x) * c + (j - y) * s) / a, w = ((j - y) * c - (i - x) * s) / b, q = Math.sqrt(u * u + w * w), g = Math.sqrt(u * u / (a * a) + w * w / (b * b)), d = 0.5 - (g > 1e-9 ? q * (q - 1) / g : -1);   // (q: 1 on the rim; the distance from it to first order)
+        if (d > 0) { const z = (j & M) * S + (i & M); o[z] += (v - o[z]) * (d < top ? d : top); }
+      }
+    };
+    return { o, bilka, pega };
   }
+  function tex3(S, r, g, b) {   // three grey pictures in one texture -> { t, mean: [r, g, b] }
+    const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), im = x.createImageData(S, S), D = im.data, m = [r, g, b].map((a) => { let s = 0; for (let q = 0; q < a.length; q++) s += a[q]; return s; });
+    for (let q = 0, p = 0; q < S * S; q++, p += 4) { D[p] = 255 * r[q]; D[p + 1] = 255 * g[q]; D[p + 2] = 255 * b[q]; D[p + 3] = 255; }
+    x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.flipY = false; return { t, S, b, mean: m.map(v => v / (S * S)) };
+  }
+  // r: the meadow from above (2.4 m to the tile: blades 6 to 18 cm long lying every way, dark between them, a few broad leaves), g: gravel and grit, b: noise
+  function grassPic(S) {
+    const R = API.rng(7411), k = S / 512;
+    const gr = platno(S, 0.2), st = platno(S, 0.44), n = 15000;
+    for (let q = 0; q < n; q++) {
+      const t = q / n, x = R() * S, y = R() * S, a = R() * 6.283, l = (13 + 25 * R()) * k, b = (R() - 0.5) * 0.9, v = 0.16 + 0.5 * t + (R() - 0.5) * 0.3;
+      gr.bilka(x, y, x + Math.cos(a) * l * 0.55, y + Math.sin(a) * l * 0.55, x + Math.cos(a + b) * l, y + Math.sin(a + b) * l, (1.1 + 1.5 * R()) * k, v);
+      if (q % 23 === 0) { const w = (2.4 + 3.2 * R()) * k; gr.pega(x, y, w * 1.6, w, a, v * 0.9); }
+    }
+    for (let q = 0; q < 7000; q++) {
+      const w = (0.8 + 5.4 * Math.pow(R(), 4)) * k, e = 0.6 + 0.4 * R(), a = R() * 3.14, v = 0.3 + 0.5 * R(), x = R() * S, y = R() * S;
+      st.pega(x + w * 0.25, y + w * 0.3, w * 1.12, w * e * 1.12, a, 0.2); st.pega(x, y, w, w * e, a, v);
+    }
+    return tex3(S, gr.o, st.o, noiseTile(S, R, [[5, 1], [11, 0.8], [23, 0.55], [47, 0.35], [97, 0.2]]));
+  }
+
+    // a second picture, 2 m to the tile: r the leaves of the beech, 6 to 9 cm long, lying one over another on dark soil, g each leaf's own shade, b fine noise
+    function leafPic(S) {
+      const R = rng(6631), k = S / 512, a = platno(S, 0.12), b = platno(S, 0.5), n = 5200;
+      for (let q = 0; q < n; q++) {
+        const x = R() * S, y = R() * S, l = (8 + 5 * R()) * k, w = l * (0.42 + 0.2 * R()), t = R() * 3.1416, v = 0.24 + 0.46 * q / n + 0.3 * (R() - 0.3), h = R();
+        a.pega(x + 1.6 * k, y + 2 * k, l * 1.05, w * 1.1, t, 0.1); a.pega(x, y, l, w, t, v); b.pega(x, y, l, w, t, h);
+        const c = Math.cos(t) * l * 0.9, s = Math.sin(t) * l * 0.9; a.bilka(x - c, y - s, x, y, x + c, y + s, 1.1 * k, v * 0.66);
+      }
+      return tex3(S, a.o, b.o, noiseTile(S, R, [[7, 1], [17, 0.8], [43, 0.6], [101, 0.5]]));
+    }
+    function groundShader(mat, G, verge, low) {   // onto a ground material (its map already in): the picture's grey gives way to grass, leaves, gravel or earth, per pixel
+      const prev = mat.onBeforeCompile, f3 = (v) => v.toFixed(3), [mG, mS] = G.a.mean, mL = G.l.mean[0];
+      mat.onBeforeCompile = (sh, r) => {
+        prev.call(mat, sh, r); sh.uniforms.skA = { value: G.a.t }; sh.uniforms.skL = { value: G.l.t };
+        const V = 'varying vec3 vSkP;\nvarying vec3 vSkN;\nvarying float vSkO;\n';
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + (verge ? 'attribute float gdO;\n' : '') + V)
+          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSkP = position; vSkN = normal; vSkO = ' + (verge ? 'gdO' : '9.0') + ';');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D skA;\nuniform sampler2D skL;\n' + V).replace('#include <color_fragment>', ['#include <color_fragment>', verge ? 'float gdE = 0.0;' : '',
+          '#ifdef USE_COLOR', '{',
+          '  vec2 gp = vSkP.xz; vec3 gn = normalize( vSkN ), gU = vColor;',
+          '  vec3 g1 = texture2D( skA, gp * 0.41 ).rgb, g2 = texture2D( skA, vec2( gp.y, -gp.x ) * 0.067 + 0.37 ).rgb, l1 = texture2D( skL, gp * 0.5 ).rgb;',
+          '  float gx = smoothstep( 0.35, 0.65, abs( gn.x ) / ( abs( gn.x ) + abs( gn.z ) + 1e-4 ) ), gv = smoothstep( 0.8, 0.6, gn.y );',
+          '  if ( gv > 0.01 ) {',   // (a steep bank takes its pictures from the side, from above they were drawn out into a curtain)
+          '    vec2 ga = vSkP.xy, gb = vSkP.zy + 0.31;',
+          '    g1 = mix( g1, mix( texture2D( skA, ga * 0.41 ).rgb, texture2D( skA, gb * 0.41 ).rgb, gx ), gv ); g2 = mix( g2, mix( texture2D( skA, ga.yx * 0.067 ).rgb, texture2D( skA, gb.yx * 0.067 ).rgb, gx ), gv );',
+          '    l1 = mix( l1, mix( texture2D( skL, ga * 0.5 ).rgb, texture2D( skL, gb * 0.5 ).rgb, gx ), gv );',
+          '  }',
+          '  float gw = texture2D( skA, gp * 0.0113 + 0.11 ).b, gN = g2.b * 0.55 + gw * 0.45, gg = max( gU.g, 0.05 ), ge = ( gU.g - gU.b ) / gg;',
+          '  float sn = smoothstep( -0.02, 0.03, gU.b - gU.r ) * smoothstep( 0.45, 0.6, gU.b );',   // (the winter's snow, as the season painter colours the ground)
+          '  float gl = smoothstep( 1.14, 1.27, gU.r / gg + 0.22 * ( g2.b - 0.5 ) ) * smoothstep( 0.2, 0.3, ge );',   // (leaves)
+          '  float gk = smoothstep( 0.24, 0.42, ge + 0.2 * ( g2.b - 0.5 ) + 0.08 * ( g1.b - 0.5 ) );',   // (grass, or bare ground)
+          '  gk *= 1.0 - 0.8 * smoothstep( 0.86, 0.66, gn.y ) * smoothstep( 0.46, 0.62, gN + 0.25 * ( g1.b - 0.5 ) );',   // (a steep bank: earth and grit through the turf)
+          '  float gs = smoothstep( 0.62, 0.05, vSkO + 0.75 * ( g2.b - 0.5 ) + 0.5 * ( g1.b - 0.5 ) );',   // (grit swept off the asphalt: a ragged hand's breadth to half a metre, then grass)
+          '  float gt = smoothstep( 2.6, 0.5, vSkO + 1.6 * ( g2.b - 0.5 ) );',   // (the strip by the road stands in the dust, dry and short)
+          '  vec3 gG = gU * mix( vec3( 0.84, 0.95, 0.84 ), vec3( 1.16, 1.03, 1.0 ), smoothstep( 0.3, 0.72, gN ) ); gG = mix( gG, vec3( 0.6, 0.53, 0.33 ) * ( 0.8 + 0.4 * g2.b ), gt * 0.55 );',
+          '  gG *= mix( vec3( 0.9, 0.98, 0.84 ), vec3( 1.1, 1.02, 1.04 ), g1.r ) * ( 0.2 + 0.8 * g1.r / ' + f3(mG) + ' ) * ( 0.55 + 0.45 * g2.r / ' + f3(mG) + ' ) * ( 0.84 + 0.32 * gw );',
+          '  vec3 gB = gU * mix( vec3( 0.8, 0.77, 0.74 ), vec3( 1.22, 1.17, 1.05 ), l1.g ) * ( 0.22 + 0.78 * l1.r / ' + f3(mL) + ' ) * ( 0.66 + 0.68 * g2.b ) * ( 0.8 + 0.4 * gw );',
+          '  vec3 gE = mix( mix( gU, vec3( 0.47, 0.41, 0.33 ), smoothstep( 0.1, 0.3, ge ) ), vec3( 0.5, 0.48, 0.44 ), gs );',   // (bare: earth on the banks, grey grit by the asphalt)
+          '  gE *= ( 0.25 + 0.75 * g1.g / ' + f3(mS) + ' ) * ( 0.78 + 0.44 * g2.b ) * mix( 1.0, clamp( 0.42 + 0.58 * g2.g / ' + f3(mS) + ', 0.55, 1.45 ), 0.85 - 0.6 * gs );',
+          '  float gK = max( gk, gl ) * ( 1.0 - gs ); vec3 gC = mix( gE, mix( gG, gB, gl ), gK );',
+          '  gC = mix( gC, gU * ( 0.9 + 0.12 * gw + 0.08 * g2.b ), sn );',
+          '  diffuseColor.rgb = diffuse * gC * ' + f3(G.mean) + ';',
+          low ? '' : ['  #if NUM_DIR_LIGHTS > 0',
+            '    vec3 gL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; float gq = length( gL.xz ); vec2 gd = gL.xz / max( gq, 1e-3 );',
+            '    vec3 g3 = texture2D( skA, ( gp + gd * 0.022 ) * 0.41 ).rgb; float l3 = texture2D( skL, ( gp + gd * 0.014 ) * 0.5 ).r;',
+            '    ' + (verge ? 'gdE' : 'pkE') + ' = mix( g1.g - g3.g, mix( g1.r - g3.r, l1.r - l3, gl ), gK ) * 1.1 * min( gq / max( gL.y, 0.2 ), 2.0 ) * ( 1.0 - gv ) * ( 1.0 - 0.9 * sn );',
+            '  #endif'].join('\n'),
+          '}', '#endif'].join('\n'));
+        if (verge) sh.fragmentShader = sh.fragmentShader.replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + gdE, 0.4, 1.7 );');
+      };
+      const key = 'sipkaTla|' + (verge ? 1 : 0) + (low ? 1 : 0); mat.customProgramCacheKey = () => key; mat.needsUpdate = true;
+    }
+    function ground(o) {
+      const low = LOD.tier === 0, S = low ? 256 : 512, grit = API.vrGritTex(), G = { a: grassPic(S), l: leafPic(S) }, gi = grit.image, d = gi.getContext('2d').getImageData(0, 0, gi.width, gi.height).data; let m = 0, n = 0;
+      for (let q = 0; q < d.length; q += 4) m += d[q]; G.mean = m / (d.length / 4) / 255; if (o.out.ownTex) o.out.ownTex.push(G.a.t, G.l.t); groundShader(o.tMat, G, false, low);
+      const seen = new Set(); o.root.traverse((q) => { const M = q.isMesh && q.material; if (!M || M === o.tMat || M.map !== grit || M.transparent) return; if (!seen.has(M)) { seen.add(M); groundShader(M, G, true, low); } vergeOff(q.geometry); n++; });
+      G.n = n; return G;
+    }
+
+  // the road samples within r metres of a place, of those the shared vrNear() looks at (every second one and the last): walked in leaps, as long as the road needs at least to come near
+  function blizu(X, Z, r) {
+    const L = [], N = T.N, e = N - 2 + N % 2;
+    for (let j = 0; j < N;) { const d = Math.sqrt((T.px[j] - X) ** 2 + (T.pz[j] - Z) ** 2) - r; if (d < 0) L.push(j); j = j < e ? Math.min(e, j + Math.max(2, 2 * Math.floor(d / T.ds / 2.1))) : j + 1; }
+    return L;
+  }
+  // the same height as caGround(), straight from its grid of heights where they are known already
+  function tla() {
+    const G = API.VR.G, h = G.h, C = API.VRC, n = G.nx, mx = G.nx - 2, mz = G.nz - 2, cg = API.caGround;
+    return (x, z) => { const a = (x - G.x0) / C, b = (z - G.z0) / C, i = Math.floor(a), j = Math.floor(b); if (i < 0 || j < 0 || i > mx || j > mz) return cg(x, z);
+      const u = a - i, v = b - j, k = j * n + i, p = h[k + 1], q = h[k + n]; let r; if (u + v <= 1) { const c = h[k]; r = c + u * (p - c) + v * (q - c); } else { const c = h[k + n + 1]; r = c + (1 - u) * (q - c) + (1 - v) * (p - c); } return r === r ? r : cg(x, z); };
+  }
+  // how far past the asphalt's edge each vertex of the verge lies (attribute gdO); the vertices stand on the road's cross-sections, in order along it
+  function vergeOff(geo) {
+    const p = geo.attributes.position, nr = geo.attributes.normal, P = p.array, N = nr && nr.array, a = new Float32Array(p.count), { px, pz, tx, tz, nx, nz } = T, cg = tla(); let i = 0;
+    for (let q = 0, o = 0; q < p.count; q++, o += 3) {
+      const x = P[o], z = P[o + 2];
+      if (!q) { let b = Infinity; for (let k = 0; k < T.N; k++) { const d = (x - px[k]) ** 2 + (z - pz[k]) ** 2; if (d < b) { b = d; i = k; } } }
+      let bi = i, bd = Infinity; for (let k = Math.max(0, i - 6), e = Math.min(T.N - 1, i + 6); k <= e; k++) { const dx = x - px[k], dz = z - pz[k], al = Math.abs(dx * tx[k] + dz * tz[k]) + 0.001 * Math.abs(dx * nx[k] + dz * nz[k]); if (al < bd) { bd = al; bi = k; } }
+      i = bi; a[q] = Math.max(0, Math.abs((x - px[i]) * nx[i] + (z - pz[i]) * nz[i]) - T.wAt(i));
+      const t = sstep(0.5, 1.5, a[q]); if (!N || !t) continue;   // (where the strip dives under the terrain it is lit as the terrain is: its last narrow facet drew a pale or a dark line along the whole road)
+      let u = cg(x - 1.5, z) - cg(x + 1.5, z), v = 3, w = cg(x, z - 1.5) - cg(x, z + 1.5); const l = Math.sqrt(u * u + 9 + w * w); u = lerp(N[o], u / l, t); v = lerp(N[o + 1], v / l, t); w = lerp(N[o + 2], w / l, t);
+      const m = Math.sqrt(u * u + v * v + w * w) || 1; N[o] = u / m; N[o + 1] = v / m; N[o + 2] = w / m;
+    }
+    geo.setAttribute('gdO', new THREE.BufferAttribute(a, 1));
+  }
+
+    /* ---- the trees: soft round clumps as everywhere in the game (docs/drevesa-a.md), here more and smaller ones, each lit as a part of its crown, so that a beech is a
+       domed crown of foliage and not six balls. By the road (within 11 m of its middle line) a finer one, with a trunk forking into its limbs ---- */
+    const nrm = (x, y, z) => { const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
+    const ICO = (() => {   // the unit icosahedron (12 vertices, 20 faces) and the same divided once (42, 80)
+      const t = (1 + Math.sqrt(5)) / 2, V = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]].map(v => nrm(...v));
+      const F = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]];
+      const V2 = V.slice(), F2 = [], M = new Map(), mid = (a, b) => { const k = a < b ? a * 64 + b : b * 64 + a; if (!M.has(k)) { M.set(k, V2.length); V2.push(nrm(V[a][0] + V[b][0], V[a][1] + V[b][1], V[a][2] + V[b][2])); } return M.get(k); };
+      for (const [a, c, d] of F) { const p = mid(a, c), q = mid(c, d), r = mid(d, a); F2.push([a, p, r], [p, c, q], [r, q, d], [p, q, r]); }
+      return [{ V, F }, { V: V2, F: F2 }];
+    })();
+    // the clumps [x, y, z, r, sy] of a crown round (0, cy, 0): dark inside and underneath, warm and light on the outside and on top; g: the grain of the leaves, from vertex to vertex
+    function crown(b, L, col, R, fine, cy, jit, g, cut) {
+      for (const [x, y, z, r, sy] of L) {
+        const { V, F } = ICO[fine], id = [], tone = 0.9 + 0.2 * R(), warm = 0.94 + 0.12 * R();
+        for (const v of V) {
+          const k = 1 + (R() - 0.5) * jit, px = x + v[0] * r * k, py = y + v[1] * r * sy * k, pz = z + v[2] * r * k, o = nrm(px, (py - cy) * 0.9 + 0.1, pz);
+          const n = nrm(v[0] * 0.6 + o[0] * 0.5, v[1] / sy * 0.6 + o[1] * 0.5 + 0.22, v[2] * 0.6 + o[2] * 0.5), up = v[1] * 0.5 + 0.5, ou = clamp((v[0] * o[0] + v[1] * o[1] + v[2] * o[2]) * 0.5 + 0.5, 0, 1);
+          const s = (0.42 + 0.78 * (0.5 * up * up + 0.5 * ou * ou)) * tone * (1 + (R() - 0.5) * g), t = up * ou;
+          id.push(b.v(px, py, pz, n[0], n[1], n[2], [col[0] * s * (0.94 + 0.2 * t) * warm, col[1] * s, col[2] * s * (1.04 - 0.22 * t)]));
+        }
+        for (const f of F) if (cut == null || (V[f[0]][1] + V[f[1]][1] + V[f[2]][1]) / 3 >= cut) b.t(id[f[0]], id[f[1]], id[f[2]], [x, y, z]);
+      }
+    }
+    // a limb or a trunk through the points [x, y, z, r], n-sided, the colours c along it
+    function limb(b, Q, n, c) {
+      const rg = Q.map(([x, y, z, r], q) => { const id = []; for (let k = 0; k < n; k++) { const a = k / n * TAU + 0.3, ca = Math.cos(a), sa = Math.sin(a), v = 1 - 0.1 * (k % 2); id.push(b.v(x + ca * r, y, z + sa * r, ca, 0.05, sa, [c[q][0] * v, c[q][1] * v, c[q][2] * v])); } return id; });
+      for (let q = 0; q + 1 < Q.length; q++) { const A = Q[q], B = Q[q + 1], inn = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2]; for (let k = 0; k < n; k++) { const j = (k + 1) % n; b.t(rg[q][k], rg[q][j], rg[q + 1][j], inn); b.t(rg[q][k], rg[q + 1][j], rg[q + 1][k], inn); } }
+    }
+    const BARK = [0.57, 0.56, 0.51], MOSS = [0.36, 0.385, 0.27], BARK2 = [0.5, 0.49, 0.44];   // (the beech's smooth grey bark, green at its foot)
+    const ring = (n, r, y, s, sy, R, a0) => { const L = []; for (let k = 0; k < n; k++) { const a = a0 + (k + (R() - 0.5) * 0.5) / n * TAU, q = r * (0.88 + 0.24 * R()); L.push([Math.cos(a) * q, y + (R() - 0.5) * 0.07, Math.sin(a) * q, s * (0.9 + 0.2 * R()), sy]); } return L; };
+    function beech(fine) {   // the high forest's beech: bare grey trunk to a third of its height or more, a tall dome over it
+      const b = new API.AB(), R = rng(6621), col = [0.245, 0.365, 0.135], n = fine ? 7 : 5;
+      limb(b, fine ? [[0, -0.03, 0, 0.044], [0, 0.03, 0, 0.029], [0.004, 0.22, 0.003, 0.024], [0.002, 0.52, 0, 0.018]] : [[0, -0.02, 0, 0.032], [0, 0.5, 0, 0.019]], n, fine ? [MOSS, BARK2, BARK, BARK] : [BARK2, BARK]);
+      if (fine) for (let q = 0; q < 5; q++) { const a = q * 2.4 + 0.5, y0 = 0.3 + q * 0.045, l = 0.17 + 0.04 * R(); limb(b, [[0, y0, 0, 0.013], [Math.cos(a) * l, y0 + 0.14, Math.sin(a) * l, 0.005]], 4, [BARK, BARK2]); }
+      const L = [[0, 0.68, 0, 0.21, 1.05], ...ring(4, 0.2, 0.52, 0.155, 0.82, R, 0.4), ...ring(3, 0.17, 0.72, 0.16, 0.86, R, 1.2), [0.02, 0.87, -0.01, 0.15, 0.9]];
+      crown(b, L, col, R, fine ? 1 : 0, 0.6, fine ? 0.24 : 0.28, fine ? 0.3 : 0.16, fine ? null : -0.62); return b.geometry();
+    }
+    function lone() {   // a deciduous tree on its own in the meadow: a short trunk, a broad low dome
+      const b = new API.AB(), R = rng(6623), col = [0.265, 0.375, 0.145]; limb(b, [[0, -0.03, 0, 0.05], [0, 0.05, 0, 0.034], [0.01, 0.4, 0, 0.024]], 6, [MOSS, BARK2, BARK]);
+      crown(b, [[0, 0.6, 0, 0.27, 0.95], ...ring(5, 0.27, 0.44, 0.17, 0.78, R, 0.1), ...ring(4, 0.2, 0.68, 0.17, 0.8, R, 0.7), [0, 0.85, 0.02, 0.16, 0.75]], col, R, 0, 0.52, 0.28, 0.2, -0.7); return b.geometry();
+    }
+    function bush(fine) {   // a deciduous bush, wide and rounded, its lowest leaves on the ground
+      const b = new API.AB(), R = rng(6627), col = [0.3, 0.395, 0.165];
+      crown(b, [[0, 0.5, 0, 0.36, 1.1], ...ring(5, 0.3, 0.3, 0.22, 1.05, R, 0.2), [0.12, 0.72, -0.08, 0.2, 1.05]], col, R, fine, 0.3, 0.34, 0.3, -0.75); return b.geometry();
+    }
+    function spruce() {   // a spruce: eight drooping tiers, their twigs' tips light, the gaps between them dark
+      const b = new API.AB(), R = rng(6625), n = 7, K = 8, TIP = [0.215, 0.335, 0.225], IN = [0.085, 0.16, 0.115]; limb(b, [[0, -0.02, 0, 0.03], [0, 0.3, 0, 0.02]], 5, [[0.33, 0.27, 0.21], [0.38, 0.3, 0.23]]);
+      for (let q = 0; q < K; q++) {
+        const u = q / (K - 1), y = 0.1 + 0.76 * Math.pow(u, 0.92), r = lerp(0.5, 0.08, Math.pow(u, 0.88)) * (0.93 + 0.14 * R()), h = lerp(0.24, 0.14, u), a0 = R() * TAU, inn = [0, y + h * 0.3, 0], id = [], v0 = 0.88 + 0.24 * R(), tip = b.v(0, y + h, 0, 0, 1, 0, IN.map(v => v * 1.3));
+        for (let k = 0; k < 2 * n; k++) { const a = a0 + (k + (R() - 0.5) * 0.4) / (2 * n) * TAU, lo = k % 2 === 0, rr = r * (lo ? 0.9 + 0.2 * R() : 0.62), c = Math.cos(a), s = Math.sin(a), N = nrm(c, lo ? 0.9 : 0.5, s), v = v0 * (0.9 + 0.2 * R()); id.push(b.v(c * rr, y + (lo ? -0.04 * (1.2 - u) : 0.035), s * rr, N[0], N[1], N[2], (lo ? TIP : IN).map(w => w * v))); }
+        for (let k = 0; k < 2 * n; k++) b.t(id[k], id[(k + 1) % (2 * n)], tip, inn);
+      }
+      return b.geometry();
+    }
+    const trees = () => { const f = LOD.tier === 0 ? 0 : 1; return [beech(0), lone(), beech(f), bush(0), spruce()]; };   // (the kinds own .. own + 4 of LOOK.tree)
+    const byRoad = (x, z) => API.vrDist(x, z) < 11;
+    return { gcol, ground, trees, byRoad, vn };
+  })();
 
   let PP = null, st = null;   // (the build's terrain (its noise) and what it planted and built: the tests)
   LOOK.pre = ({ P, exclPush }) => {
@@ -78,18 +282,21 @@
     exclPush(FLAG[0], FLAG[1], 3); exclPush(SPRING[0], SPRING[1], 3.5);
     exclPush((STEPS[0][0] + STEPS[1][0]) / 2, (STEPS[0][1] + STEPS[1][1]) / 2, 7);
   };
-  LOOK.treeGeo = () => [beechGeo(), edgeGeo()];   // (the kinds own, own + 1 of LOOK.tree)
+  LOOK.gcol = VIDEZ.gcol; LOOK.verge = [0.58, 0.52, 0.33, 0.35];
+  LOOK.treeGeo = VIDEZ.trees;   // (the kinds own .. own + 4 of LOOK.tree: the forest's beech, one alone in the meadow, the finer beech by the road, a bush, a spruce)
 
   /* ---- each tree the shared builder plants (its place by the land cover, its random numbers r2..r4): the forest's tall trees (lc 1) are
      beech, about one in seven of them left the shared conifers (the plantings of spruce and pine in patches, a slow noise); on the meadows
      (lc 0) a few lone beeches; the shrubs as the shared builder's ---- */
   LOOK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
+    const w = VIDEZ.vn(x / 46 + 3, z / 46 + 9);   // (the shade of the leaves changes from patch to patch of the forest, not only from tree to tree)
     if (c === 1 && sp === 0) {
-      const u = r3 / 0.7;   // (sp 0 in the forest: r3 < 0.7)
-      if (PP && PP.n2(x * 0.4 + 210, z * 0.4 - 90) + (r4 - 0.5) * 0.25 > 0.68) { st.conifer++; return [sp, hgt, wid, col]; }
-      st.beech++; const h = 18 + r4 * 12; return [own, h, h * (0.42 + r2 * 0.12), [0.88 + r2 * 0.16, 0.92 + r4 * 0.12, 0.86 + u * 0.12]];
+      if (PP && PP.n2(x * 0.4 + 210, z * 0.4 - 90) + (r4 - 0.5) * 0.25 > 0.68) { st.conifer++; const h = Math.max(hgt, 13 + r4 * 9); return [own + 4, h, h * (0.34 + r2 * 0.1), [0.86 + r2 * 0.22, 0.9 + r4 * 0.16, 0.9 + w * 0.2]]; }
+      st.beech++; const h = 18 + r4 * 12, v = 0.84 + r4 * 0.24; return [VIDEZ.byRoad(x, z) ? own + 2 : own, h, h * (0.5 + r2 * 0.16), [v * (0.86 + 0.34 * w), v * (0.95 + 0.1 * r2), v * (1.0 - 0.18 * w)]];
     }
-    if (c === 0 && r2 < 0.05) { const v = r2 / 0.05; st.edge++; const h = 10 + r4 * 8; return [own + 1, h, h * (0.75 + v * 0.2), [0.9 + v * 0.14, 0.93 + r4 * 0.1, 0.86]]; }
+    if (c === 0 && r2 < 0.05) { const v = r2 / 0.05; st.edge++; const h = 10 + r4 * 8; return [own + 1, h, h * (0.75 + v * 0.2), [0.9 + v * 0.2, 0.93 + r4 * 0.1, 0.86]]; }
+    if (sp === 1 || sp === 2) { const h = sp === 1 ? 0.9 + hgt * 0.85 : 0.6 + hgt * 0.9; return [own + 3, h, h * (1.15 + r2 * 0.75), [0.82 + r4 * 0.3 + w * 0.12, 0.9 + r2 * 0.16, 0.8 + r3 * 0.3]]; }   // (hazel, thorn and young beech in place of the shared builder's dwarf pine and juniper)
+    if (sp === 0) return [own + 4, hgt, hgt * (0.34 + r2 * 0.1), [0.86 + r2 * 0.22, 0.9 + r4 * 0.16, 0.9 + w * 0.2]];
     return [sp, hgt, wid, col];
   };
 
@@ -284,7 +491,7 @@
       [px, pz] = W(0, 0.38); box(gw, px, sy + 0.85, pz, 0.06, 0.06, 0.3, r, [0.5, 0.48, 0.4]);   // (the pipe)
       st.spring++;
     }
-    parks(X);
+    parks(X); VIDEZ.ground(X);
     out.sipka = st;   // (what was planted and built: the tests)
   };
 
