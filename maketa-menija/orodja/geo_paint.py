@@ -15,6 +15,8 @@ DETAIL = {0: (38, 74, 116), 10: (44, 70, 34), 20: (92, 100, 56), 30: (108, 132, 
 
 # the season of a track's land as the game shows it (the same on the globe, in the drone's far land): Vršič in October, the larches and
 # beeches turning, the first snow from about 1350 m (drones.json's snow line for its far land, there in the game's heights: + 800.8 m)
+# the built-up land round a big city: calmer, the colour of its world's own ground (the usual one, with the roofs' pink, is for towns)
+CITY = {'london': (130, 131, 124), 'zurich': (130, 131, 124)}
 SEASON = {'vrsic': {'autumn': 1.0, 'snow': (1480.0, 1570.0), 'game': True},
           'monterey': {'dry': 1.0}, 'mulholland': {'dry': 1.0}, 'palomar': {'dry': 0.8}, 'riverside': {'dry': 1.0},
           'baldy': {'dry': 0.6}, 'bigsur': {'dry': 0.6},
@@ -80,7 +82,7 @@ def paint(box, W, pal, dem_z, zfac=1.2, detail=0.0, mpp=None, lc_res=None, seed=
             elif k == 50:   # roofs and streets
                 n1 = vnoise((W, W), max(1.2, 9 / mpp), seed + 5); n2 = vnoise((W, W), max(1.2, 25 / mpp), seed + 6)
                 roof = np.stack([1.05 + 0.25 * (n2 > 0.62), 0.98 + 0.05 * (n2 > 0.62), 0.95 - 0.05 * (n2 > 0.62)], -1)
-                layer *= (0.75 + 0.45 * n1 * detail)[..., None] * (1 + (roof - 1) * detail)
+                layer *= (0.75 + 0.45 * n1 * detail)[..., None] * (1 + (roof - 1) * detail * pal.get('roofs', 1))   # ('roofs': how red they are)
             elif k in (60, 100):   # rock and scree
                 n1 = fbm((W, W), max(1.5, 20 / mpp), seed + 7, 4); layer *= (0.78 + 0.4 * n1 * detail)[..., None]
             elif k in (80, 0):   # water: darker away from the shore

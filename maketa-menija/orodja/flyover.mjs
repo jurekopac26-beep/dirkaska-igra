@@ -77,7 +77,7 @@ if (process.env.FLY_PART || process.env.PREVIEW) {
   await page.addScriptTag({ url: '/__proto/drone_page.js' });
   // the real land round the strip (its heights and painted picture, geo_far.py), its land cover (geo_lc.py), the snow line (drones.json)
   const farP = path.join(HERE, 'raw', 'geo', track + '-far.json'), far = Object.assign(fs.existsSync(farP) ? JSON.parse(fs.readFileSync(farP, 'utf8')) : { synth: true }, J.snow ? { snow: J.snow } : {});
-  if (Hc.sea) { far.sea = true; if (Hc.seaHouses === false) far.seaHouses = false; }
+  if (Hc.sea) { far.sea = true; if (Hc.seaHouses === false) far.seaHouses = false; if (Hc.seaReal) far.seaReal = true; }
   if (Hc.ownFar === false) far.ownFar = false;
   const lcF = 'raw/geo/' + track + '-far-lc.png', lc = fs.existsSync(path.join(HERE, lcF)) ? lcF : null;
   const land = await page.evaluate((o) => window.DR.setup(Object.assign(o, { theme: window.__game.demo.track.def.theme })), { mode: 'demo', fps, extra: 0, far, lc,
@@ -95,6 +95,8 @@ if (process.env.FLY_PART || process.env.PREVIEW) {
     for (const k of (process.env.AT || '0').split(',').map(Number)) {
       const t1 = Date.now(), r = await page.evaluate((k) => window.DR.flyFrame(k), Math.min(info.frames - 1, k));
       fs.writeFileSync(path.join(HERE, 'prev', 'fly_' + track + '_' + k + (process.env.SUF || '') + '.jpg'), Buffer.from(r.jpg.split(',')[1], 'base64'));
+      // (PROBE=x,y;x,y: what is seen at these points of the picture, for holes and odd patches)
+      if (process.env.PROBE) for (const h of await page.evaluate((q) => window.DR.rayAll(q), process.env.PROBE.split(';').map(q => q.split(',').map(Number)))) { console.log('  probe', h.px.join(','), JSON.stringify(h.hits)); if (h.hits[0]) console.log('  there', JSON.stringify(await page.evaluate((q) => window.DR.coverWho([q]), [h.hits[0].p[0], h.hits[0].p[2]]))); }
       console.log(track, 'preview frame', k, ((Date.now() - t1) / 1000).toFixed(2) + ' s', JSON.stringify([r.d, r.s, r.f, r.p]));
     }
     await browser.close(); server.close(); process.exit(0);

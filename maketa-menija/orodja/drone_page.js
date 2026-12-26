@@ -189,9 +189,12 @@ window.DR = (function () {
       // Not in a world whose houses all stand on land of its own, its ground and its backdrop (F.seaHouses false, heli.json): there the
       // things over its water are ships, bridges and shore overlays, and land under them shows as patches in the water)
       for (let k = 0; k < N; k++) {
-        const i = k % W1, j = (k / W1) | 0, x = x0 + i * cell, z = z0 + j * cell; if (WC.at(x, z) < 0 || !Number.isFinite(WC.level(x, z))) continue;
-        const gy = g(x, z), by = WC.base(x, z), cl = Cl ? Cl[k] : lcAt ? lcAt(x, z) : 0;
+        const i = k % W1, j = (k / W1) | 0, x = x0 + i * cell, z = z0 + j * cell, wd = WC.at(x, z), cl = Cl ? Cl[k] : lcAt ? lcAt(x, z) : 0;
+        if (F.seaReal && wd < 0 && wd > -2.5 * cell && cl !== 80 && cl !== 0) H[k] = Math.max(H[k], yw + 0.5);   // (just inside its ground too, or the slope down to under it is a strip of water along its edge)
+        if (wd < 0 || !Number.isFinite(WC.level(x, z))) continue;
+        const gy = g(x, z), by = WC.base(x, z);
         if (F.seaHouses !== false && Number.isFinite(by) && by > yw - 1) H[k] = Math.max(H[k], by - 0.5, yw + 1.0);   // (under its buildings)
+        else if (cl !== 80 && cl !== 0 && F.seaReal) H[k] = Math.max(H[k], yw + 1.5);   // (a world whose flat water plane lies under a whole city: only the real place's water is water, F.seaReal, heli.json)
         else if (cl !== 80 && cl !== 0 && Number.isFinite(gy) && gy >= yw + 3) H[k] = Math.max(H[k], gy - 0.5);   // (where the real place is land and its own heights say so too)
       }
       F.seaCells = nW; seaExtend(WC.waters[0], x0, z0, x0 + nx * cell, z0 + nz * cell);

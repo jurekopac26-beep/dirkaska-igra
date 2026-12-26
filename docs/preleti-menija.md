@@ -33,7 +33,7 @@ testnih prog (`tests/golden/testne-proge.json`) gredo v igro samo po izrecni pro
 na sliki (mediana okoli 48 sličic), pri novih sta enaki nastavitvi. »Točka« je polmer sija v slikovnih pikah pri višini slike 432.
 
 <!-- popis:začetek -->
-Prog v meniju: **78**. Kamero 1 jih ima **76**, kamero 2 **70**. Za izris (manjka, svoja kamera, stara proga ali nov krog): **19**. S točko po starem (velikost odvisna od razdalje): 70.
+Prog v meniju: **78**. Kamero 1 jih ima **76**, kamero 2 **70**. Za izris (manjka, svoja kamera, stara proga ali nov krog): **20**. S točko po starem (velikost odvisna od razdalje): 70.
 
 | Proga | `id` | Dolžina | Kamera 1 | Kamera 2 | Nastavitev | Višina | Razdalja | Hitrost | Točka | Prej (26. 12. 2026) | Opomba |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -44,7 +44,7 @@ Prog v meniju: **78**. Kamero 1 jih ima **76**, kamero 2 **70**. Za izris (manjk
 | Biķernieki, Latvija | `bikernieki` | 3,7 km | da | da | 263/411/206 | 241 m | 440 m | 326 m/s | 66 px | 263/411/206, 326 m/s, 66 px |  |
 | Buriram, Tajska | `buriram` | 4,5 km | da | da | 263/411/206 | 276 m | 505 m | 326 m/s | 58 px | 263/411/206, 326 m/s, 58 px |  |
 | Canaries, Sveta Lucija | `canaries` | 5,0 km | da | da | 263/411/206 | 258 m | 472 m | 326 m/s | 62 px | 263/411/206, 326 m/s, 62 px |  |
-| Los Caracoles, Čile | `caracoles` | 10,8 km | da | da | 263/411/206 | 289 m | 528 m | 326 m/s | 55 px | 263/411/206, 326 m/s, 55 px |  |
+| Los Caracoles, Čile | `caracoles` | 10,8 km | da | da | 263/411/206 | 289 m | 528 m | 326 m/s | 55 px | 263/411/206, 326 m/s, 55 px | video ima svojo kamero |
 | Chamarel, Mavricij | `chamarel` | 5,0 km | da | da | 263/411/206 | 254 m | 465 m | 326 m/s | 63 px | 263/411/206, 326 m/s, 63 px |  |
 | Chapman's Peak, Južna Afrika | `chapman` | 4,7 km | da | da | 263/411/206 | 262 m | 480 m | 326 m/s | 61 px | 263/411/206, 326 m/s, 61 px |  |
 | Cusco, Peru | `cusco` | 2,9 km | da | da | 263/411/206 | 260 m | 476 m | 326 m/s | 61 px | 263/411/206, 326 m/s, 61 px |  |

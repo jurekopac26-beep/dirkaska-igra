@@ -8,11 +8,12 @@ import json, math, os, sys
 import numpy as np
 from PIL import Image
 from geo_lib import RAW, DEM, Geo, track, landcover
-from geo_paint import paint, DETAIL, SEASON
+from geo_paint import paint, CITY, DETAIL, SEASON
 
 P = json.load(open(os.path.join(RAW, 'places.json')))['tracks']
 ids = sys.argv[1].split(',') if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else list(P)
 for tid in ids:
+    PAL = {**DETAIL, 50: CITY[tid], 'roofs': 0.2} if tid in CITY else DETAIL
     t = P[tid]; T = track(tid); pts = np.array(T['pts']); G = Geo(t['lat0'], t['lon0'], t['rot'])
     if t['kind'] != 'real':   # a shortened or made-up track: the game's own drawn hills, under the picture of the real place it stands for
         cx, cz = (pts[:, 0].min() + pts[:, 0].max()) / 2, (pts[:, 1].min() + pts[:, 1].max()) / 2
@@ -20,7 +21,7 @@ for tid in ids:
         n = int(math.ceil(2 * half / cell)); x0, z0 = cx - half, cz - half
         X, Z = np.meshgrid(x0 + np.arange(n + 1) * cell, z0 + np.arange(n + 1) * cell); la, lo = G.to_ll(X, Z)
         box = (float(la.min()), float(lo.min()), float(la.max()), float(lo.max()))
-        img, _, _ = paint(box, 4096, DETAIL, 13, zfac=1.0, detail=1.0, lc_res=2600, seed=5, season=SEASON.get(tid), relief=0.0)   # (no shading: the hills are not the real ones)
+        img, _, _ = paint(box, 4096, PAL, 13, zfac=1.0, detail=1.0, lc_res=2600, seed=5, season=SEASON.get(tid), relief=0.0)   # (no shading: the hills are not the real ones)
         Image.fromarray(img).save(os.path.join(RAW, tid + '-far.webp'), 'WEBP', quality=86, method=4)
         json.dump(dict(x0=round(x0, 1), z0=round(z0, 1), cell=cell, nx=n, nz=n, tex='raw/geo/%s-far.webp' % tid, ll=[round(v, 6) for v in box], geo=[t['lat0'], t['lon0'], t['rot']], synth=True),
                   open(os.path.join(RAW, tid + '-far.json'), 'w'), separators=(',', ':'))
@@ -49,7 +50,7 @@ for tid in ids:
     # shading in it (the game lights it again); the page lays it on by each point's latitude and longitude (geo: the world's placing)
     if '--notex' not in sys.argv:
         box = (float(la.min()), float(lo.min()), float(la.max()), float(lo.max()))
-        img, _, _ = paint(box, 4096, DETAIL, 13, zfac=1.1, detail=1.0, lc_res=2600, seed=5, season=SEASON.get(tid), relief=0.5)
+        img, _, _ = paint(box, 4096, PAL, 13, zfac=1.1, detail=1.0, lc_res=2600, seed=5, season=SEASON.get(tid), relief=0.5)
         Image.fromarray(img).save(os.path.join(RAW, tid + '-far.webp'), 'WEBP', quality=86, method=4)
         out.update(tex='raw/geo/%s-far.webp' % tid, ll=[round(v, 6) for v in box], geo=[t['lat0'], t['lon0'], t['rot']])
     json.dump(out, open(os.path.join(RAW, tid + '-far.json'), 'w'), separators=(',', ':'))

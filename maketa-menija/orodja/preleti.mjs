@@ -41,12 +41,14 @@ let ROUTES = routes();
 const TRACKS = C.TRACKS.filter(d => !d.variantOf && global.MENU.stanje(d) === '').map(d => { const t = new C.Track(d); return { id: d.id, name: d.name, m: Math.round(d.open ? t.raceLen : t.len), frozen: d.test ? 'test' : d.pending ? 'pending' : '' }; });
 const older = (made, now) => Math.abs(made - now) > Math.max(60, now * 0.02);
 const map1 = (id) => !!ROUTES[id] && (global.MENU.wideMaps[id] !== undefined ? ['wide-', 'isle-'] : ['top-']).every(p => has(game('assets/maps/' + p + id + '.webp')));
+// what a track's row in flyovers.json may set (its names, heights, season, file size; never the camera)
+const ROW = ['places', 'alt', 'kbps', 'season', 'keepWide'];
 const fly2 = (id) => !!(ROUTES[id] && ROUTES[id].fly) && ['webm', 'webp'].every(e => has(game('assets/maps/fly-' + id + '.' + e)));
 // why a track's flyover has to be drawn ('': it need not be)
 function why(t) {
   const b = BOOK.proge[t.id];
   if (!fly2(t.id) || !b) return 'nima';
-  if (KEYS.some(k => b[k] !== CAMERA[k]) || b.loop === 0) return 'kamera';
+  if (KEYS.some(k => b[k] !== CAMERA[k]) || b.loop === 0 || b.start) return 'kamera';   // (start: the first seconds from nearer)
   if (older(b.m, t.m)) return 'proga';
   return (b.krog || 0) < BOOK.krog ? 'krog' : '';
 }
@@ -174,8 +176,8 @@ async function putMap(t, drawn) {
 async function drawFly(t, H) {
   const t0 = Date.now(), name = path.join(MAPS, 'fly-' + t.id), row = json(here('flyovers.json')).find(r => r[0] === t.id), mark = path.join(name, 'preleti.sig'), done = name + '.sig';
   if (!row) { console.log('NAPAKA', t.id, 'nima vrstice v flyovers.json (README, korak 8)'); return false; }
-  const own = Object.keys(row[1] || {}).filter(k => k in CAMERA || k === 'loop');
-  if (own.length) { console.log('NAPAKA', t.id, 'ima v flyovers.json svojo kamero (' + own.join(' ') + '): kamera je ena za vse proge, kamera.json'); return false; }
+  const own = Object.keys(row[1] || {}).filter(k => !ROW.includes(k));
+  if (own.length) { console.log('NAPAKA', t.id, 'ima v flyovers.json svoje nastavitve (' + own.join(' ') + '): dovoljene so ' + ROW.join(', ') + ', kamera je ena za vse proge (kamera.json)'); return false; }
   const far = path.join(GEO, t.id + '-far.sig'), sig = sha(CAMERA, row, H.code, read(path.join(GEO, t.id + '-track.json')), has(far) ? read(far) : '', String(BOOK.krog), code('drone_page.js', 'drones.json', 'heli.json'));
   if (!(stamp(done, sig) && ['.webm', '.json', '-poster.jpg'].every(e => has(name + e)))) {
     if (has(name) && !stamp(mark, sig)) fs.rmSync(name, { recursive: true });   // (frames of another camera, track, round or game)

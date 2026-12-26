@@ -196,5 +196,7 @@
   "ownFar": false
  },
  "portomoniz": {"sea": true},
- "lombok": {"sea": true}
+ "lombok": {"sea": true},
+ "london": {"sea": true, "seaReal": true, "ownFar": false, "edgeTint": true},
+ "zurich": {"sea": true, "ownFar": false, "edgeTint": true}
 }
