@@ -221,6 +221,9 @@
     AT = new THREE.CanvasTexture(c); AT.name = 'pmAtlas'; AT.anisotropy = 2; return AT;
   }
   // the plant's shape in metres (w, h: one unit of its instances' scales in the middle of their sizes); every corner lit as a part of the crown
+  // the levels of a plant's shape above NIZKA (which has the shared builder's own): by its index, n = how many of its indices draw it in full, f = how many after them
+  // draw it from more than d metres away (0: nothing). levels() below picks them chunk by chunk; the far set casts the shadow too
+  const LV = new WeakMap();
   class Cards {
     constructor(w, h) { this.w = w; this.h = h; this.P = []; this.N = []; this.C = []; this.U = []; this.I = []; }
     v(x, y, z, nx, ny, nz, c, s, u, v) {
@@ -248,9 +251,11 @@
       for (let i = 0; i <= n; i++) { const a = i / n * TAU, X = Math.cos(a), Z = Math.sin(a), u = lerp(e[0], e[2], i / n); A.push(this.v(x + X * r, y - ry * 0.32, z + Z * r, X, 0.1, Z, c, s * 0.8, u, lerp(e[1], e[3], 0.32))); B.push(this.v(x + X * r * 0.8, y + ry * 0.55, z + Z * r * 0.8, X, 0.7, Z, c, s, u, lerp(e[1], e[3], 0.75))); }
       for (let i = 0; i < n; i++) this.I.push(bot, A[i], A[i + 1], A[i], B[i], B[i + 1], A[i], B[i + 1], A[i + 1], B[i], top, B[i + 1]);
     }
+    far(d) { this.n0 = this.I.length; this.d0 = d; }   // what follows is the same plant for more than d metres away: fewer and larger sprays (LV)
     geometry() {
       const g = new THREE.BufferGeometry(), F = (n, a, k) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, k));
-      F('position', this.P, 3); F('normal', this.N, 3); F('color', this.C, 3); F('uv', this.U, 2); g.setIndex(this.I); return g;
+      F('position', this.P, 3); F('normal', this.N, 3); F('color', this.C, 3); F('uv', this.U, 2); g.setIndex(this.I);
+      if (this.n0) LV.set(g.index, { n: this.n0, f: this.I.length - this.n0, d: this.d0 }); return g;
     }
   }
   // a dense crown: n sprays shared among its lobes [x, y, z, r, ry] by their size, on what of them is outside the others, each turned to the
@@ -279,13 +284,22 @@
       const a = a0 + j * 1.2566 + (R() - 0.5) * 0.5, tl = 0.25 + R() * 0.45, r = j ? 0.75 * k : 0.1, d = [Math.cos(a) * Math.cos(tl), Math.sin(tl), Math.sin(a) * Math.cos(tl)], s = (0.6 + 0.42 * f) * (0.9 + R() * 0.2);
       b.card([x + Math.cos(a) * r, y - 0.55 + (R() - 0.5) * 0.9, z + Math.sin(a) * r], d, 1.18 * k, 1.42 * k, (R() - 0.5) * 0.5, CE.euc[j % 2], vary(col, R, 0.08), s * 0.8, s * 1.12, [0, 13, 0], 0.3, R() < 0.5);
     } }
+    if (LOD.tier > 0) {   // (from afar: the trunk and two sprays a bunch, ~45 faces)
+      b.far(130); b.tube([[0, -0.6, 0, 0.42, 0.62], [0.1, 10, 0, 0.27, 0.96], [0.12, 19.6, 0.05, 0.06, 0.9]], 3, bark);
+      for (const [x, y, z, k] of ends) { const a0 = R() * TAU, f = clamp((y - 9) / 12, 0, 1); for (let j = 0; j < 2; j++) {
+        const a = a0 + j * Math.PI, tl = 0.35 + R() * 0.4, d = [Math.cos(a) * Math.cos(tl), Math.sin(tl), Math.sin(a) * Math.cos(tl)], s = 0.6 + 0.42 * f;
+        b.card([x + Math.cos(a) * 0.35 * k, y - 0.5, z + Math.sin(a) * 0.35 * k], d, 1.62 * k, 1.75 * k, (R() - 0.5) * 0.5, CE.euc[j], vary(col, R, 0.08), s * 0.8, s * 1.12, [0, 13, 0], 0.3, R() < 0.5);
+      } }
+    }
     return b.geometry();
   }
   function laurelGeo() {   // the laurel and the til of the old woods, the fruit trees by the houses: a short trunk that forks under a dense crown of several domes (~240 faces, on NIZKA ~170)
     const b = new Cards(9.4, 10), R = rng(5319), col = [0.178, 0.25, 0.136], bark = [0.33, 0.305, 0.27];
     b.tube([[0, -0.4, 0, 0.32, 0.7], [0.12, 2.6, 0.08, 0.22, 0.9], [0.5, 5, 0.3, 0.1, 0.7]], 5, bark); b.tube([[0.1, 2.2, 0.06, 0.15, 0.85], [-1.3, 4.6, -0.7, 0.07, 0.7]], 3, bark);
+    const lobes = [[0, 6.5, 0, 2.75, 2.5], [2.25, 5.1, 0.9, 1.95, 1.75], [-2.1, 5.3, -1.1, 2.05, 1.8], [0.4, 4.8, -2.4, 1.85, 1.6], [-1.5, 5.6, 2.1, 1.8, 1.65], [2.3, 6.6, -1.5, 1.35, 1.25], [0.2, 5.0, 0.6, 2.1, 1.9]];
     b.core(0, 5.4, 0, 2.35, 2.3, 6, col, 1.75);
-    crown(b, [[0, 6.5, 0, 2.75, 2.5], [2.25, 5.1, 0.9, 1.95, 1.75], [-2.1, 5.3, -1.1, 2.05, 1.8], [0.4, 4.8, -2.4, 1.85, 1.6], [-1.5, 5.6, 2.1, 1.8, 1.65], [2.3, 6.6, -1.5, 1.35, 1.25], [0.2, 5.0, 0.6, 2.1, 1.9]], LOD.tier > 0 ? 122 : 86, LOD.tier > 0 ? 0.72 : 0.85, CE.laur, col, R, 2.7, 9);   // (NIZKA: fewer and larger)
+    crown(b, lobes, LOD.tier > 0 ? 122 : 86, LOD.tier > 0 ? 0.72 : 0.85, CE.laur, col, R, 2.7, 9);   // (NIZKA: fewer and larger)
+    if (LOD.tier > 0) { b.far(130); b.tube([[0, -0.4, 0, 0.32, 0.7], [0.4, 4.6, 0.25, 0.14, 0.75]], 3, bark); b.core(0, 5.4, 0, 2.35, 2.3, 4, col, 1.75); crown(b, lobes, 26, 1.42, CE.laur, col, R, 2.7, 9); }   // (from afar: ~70 faces)
     return b.geometry();
   }
   // the scrub of the banks between the legs, for the shared builder's places and sizes (one unit wide): three or four bushes of their own height grown together, not
@@ -314,12 +328,17 @@
   }
   function lowGeo(kind) {   // the low forest's trees, leafy to the ground: 0 the faya and the laurel, 1 the tree heath on its thin twisted stems (~75 faces); 2 either far from the road (~35)
     const b = new Cards(4, 4), R = rng(5327 + kind), heath = kind === 1, col = heath ? [0.235, 0.275, 0.145] : [0.178, 0.25, 0.128], bark = [0.33, 0.29, 0.25];
-    if (kind === 2) { b.core(0, 1.7, 0, 1.25, 1.75, 5, col, 1.4); crown(b, [[0.1, 2.2, 0, 1.45, 1.6], [-0.7, 1.5, 0.6, 1.15, 1.2]], 9, 1.18, CE.faya, col, R, 0.5, 3.9); return b.geometry(); }
-    if (!heath) { b.core(0, 1.65, 0, 1.15, 1.6, 5, col, 1.4); crown(b, [[0.15, 2.45, -0.1, 1.3, 1.35], [-0.85, 1.7, 0.55, 1.1, 1.15], [0.8, 1.45, 0.7, 1, 1.1], [0.2, 1.4, -1, 1, 1.1]], 27, 0.74, CE.faya, col, R, 0.35, 3.8); return b.geometry(); }
+    const L2 = [[0.1, 2.2, 0, 1.45, 1.6], [-0.7, 1.5, 0.6, 1.15, 1.2]];
+    if (kind === 2) { b.core(0, 1.7, 0, 1.25, 1.75, 5, col, 1.4); crown(b, L2, 9, 1.18, CE.faya, col, R, 0.5, 3.9); if (LOD.tier > 0) { b.far(200); b.core(0, 1.7, 0, 1.25, 1.75, 3, col, 1.4); crown(b, L2, 5, 1.6, CE.faya, col, R, 0.5, 3.9); } return b.geometry(); }
+    if (!heath) { b.core(0, 1.65, 0, 1.15, 1.6, 5, col, 1.4); crown(b, [[0.15, 2.45, -0.1, 1.3, 1.35], [-0.85, 1.7, 0.55, 1.1, 1.15], [0.8, 1.45, 0.7, 1, 1.1], [0.2, 1.4, -1, 1, 1.1]], 27, 0.74, CE.faya, col, R, 0.35, 3.8);
+      if (LOD.tier > 0) { b.far(110); b.core(0, 1.65, 0, 1.15, 1.6, 4, col, 1.4); crown(b, L2, 9, 1.18, CE.faya, col, R, 0.5, 3.8); } return b.geometry(); }
     for (let i = 0; i < 3; i++) { const a = i * 2.1 + 0.4; b.tube([[Math.cos(a) * 0.14, -0.3, Math.sin(a) * 0.14, 0.075, 0.7], [Math.cos(a) * 0.75, 2.1, Math.sin(a) * 0.75, 0.04, 0.8]], 3, bark); }
     b.core(0, 2.05, 0, 0.8, 1.2, 5, col, 1.15);
     for (let i = 0; i < 21; i++) { const f = i / 20, a = i * 2.39996, r = 0.3 + (1 - f) * 1.15, y = 1.05 + f * 1.95 + (R() - 0.5) * 0.3, tl = 0.2 + R() * 0.5, d = [Math.cos(a) * Math.cos(tl), Math.sin(tl), Math.sin(a) * Math.cos(tl)], s = 0.56 + 0.52 * f;
       b.card([Math.cos(a) * r, y, Math.sin(a) * r], d, 0.78, 0.95, (R() - 0.5) * 0.7, CE.heath[i % 2], vary(col, R, 0.1), s * 0.7, s * 1.16, [0, 1.2, 0], 0.35, R() < 0.5); }
+    if (LOD.tier > 0) { b.far(110); b.core(0, 2.05, 0, 0.8, 1.2, 4, col, 1.15);
+      for (let i = 0; i < 9; i++) { const f = i / 8, a = i * 2.39996, r = 0.25 + (1 - f) * 0.95, y = 1.15 + f * 1.8, tl = 0.3 + R() * 0.4, s = 0.56 + 0.52 * f;
+        b.card([Math.cos(a) * r, y, Math.sin(a) * r], [Math.cos(a) * Math.cos(tl), Math.sin(tl), Math.sin(a) * Math.cos(tl)], 1.2, 1.18, (R() - 0.5) * 0.7, CE.heath[i % 2], vary(col, R, 0.1), s * 0.7, s * 1.16, [0, 1.2, 0], 0.35, R() < 0.5); } }
     return b.geometry();
   }
   // the small plants of the banks and the verge: 0 grass with a fern, 1 a bush over ferns, 2 what hangs over the edge of a rock (its front to +z) with
@@ -335,6 +354,30 @@
     }
     if (kind === 3) { for (let i = 0; i < 4; i++) put(i * 1.57 + R() * 0.5, 0.05, -0.08, 0.5, 0.3 + R() * 0.08, CE.fern, fe, -0.45 - R() * 0.35); put(2.4, 0, -0.05, 0.38, 0.32, CE.grass[1], gr, -0.2); }
     return b.geometry();
+  }
+  // the box of a chunk's plants (their feet, in the world); fit() then puts the chunk's bounds around the plants themselves, the shared ones being centred on its square:
+  // fewer chunks are drawn, in the picture and in the shadow map
+  const feet = (o) => { const M = o.instanceMatrix.array, O = [o.position.x, 0, o.position.z], B = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9];
+    for (let i = 0; i < o.count; i++) if (M[i * 16 + 5]) for (let k = 0; k < 3; k++) { const v = M[i * 16 + 12 + k] + O[k]; B[k] = Math.min(B[k], v); B[k + 3] = Math.max(B[k + 3], v); } return B; };
+  function fit(o, own) {
+    const g = o.geometry, p = g.attributes.position, M = o.instanceMatrix.array, B = feet(o); if (B[3] < B[0]) return;
+    if (!own.has(p)) { const t = new THREE.BufferGeometry(); t.setAttribute('position', p); t.computeBoundingSphere(); own.set(p, t.boundingSphere); }
+    const s = own.get(p), c = new THREE.Vector3((B[0] + B[3]) / 2 - o.position.x, (B[1] + B[4]) / 2 + s.center.y, (B[2] + B[5]) / 2 - o.position.z); let r = 0;
+    for (let i = 0; i < o.count; i++) { const j = i * 16, k = Math.max(Math.hypot(M[j], M[j + 1], M[j + 2]), Math.hypot(M[j + 4], M[j + 5], M[j + 6])); if (M[j + 5]) r = Math.max(r, Math.hypot(M[j + 12] - c.x, M[j + 13] + s.center.y * M[j + 5] - c.y, M[j + 14] - c.z) + k * (s.radius + Math.hypot(s.center.x, s.center.z))); }
+    if (r < g.boundingSphere.radius) g.boundingSphere = new THREE.Sphere(c, r);
+  }
+  // the plants' levels above NIZKA (LV), chunk by chunk and by the camera's distance to the nearest point of the chunk's box: each chunk has its own BufferGeometry over
+  // the shared arrays, so only its draw range changes; no shapes of its own, nothing left behind at a change of track
+  function levels(root, out) {
+    const L = [], prev = out.dyn.afterCam, e = (p, B, k) => Math.max(B[k] - p, 0, p - B[k + 3]);
+    root.traverse((o) => {
+      const q = o.isInstancedMesh && o.geometry.index && LV.get(o.geometry.index); if (!q || o.geometry.drawRange.start) return;
+      o.geometry.setDrawRange(0, q.n); L.push({ g: o.geometry, B: feet(o), q, on: true });
+    });
+    out.dyn.afterCam = (cam, car) => {
+      if (prev) prev(cam, car); const p = cam.position;
+      for (const c of L) { const on = Math.hypot(e(p.x, c.B, 0), e(p.y, c.B, 1), e(p.z, c.B, 2)) < c.q.d + (c.on ? 8 : 0); if (on !== c.on) { c.on = on; c.g.setDrawRange(on ? 0 : c.q.n, on ? c.q.n : c.q.f); } }
+    };
   }
   function shadeGeo(g) {   // a crown's shadow on the low details: three upright sprays and a flat one through the crown (8 faces)
     if (g.userData.pmShade) return g.userData.pmShade;
@@ -887,10 +930,13 @@
         }
         o.instanceMatrix.needsUpdate = true; if (K) o.instanceColor.needsUpdate = true; }); }
     if (CARD) {   // the cards' shadow: the leaves cut out of it too; on the low details the shared shadow copy of a tree (a diamond) gets four crossed sprays instead
-      const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaMap: AT, alphaTest: 0.4, side: THREE.DoubleSide }), cards = new Map(), card = CARD; CARD = null;
-      root.traverse((o) => { if (o.isInstancedMesh && o.material === card) { o.customDepthMaterial = dm; cards.set(o.instanceMatrix, o.geometry); } });
-      root.traverse((o) => { if (o.isInstancedMesh && o.material !== card && cards.has(o.instanceMatrix)) { o.geometry = shadeGeo(cards.get(o.instanceMatrix)); o.customDepthMaterial = dm; } });
+      const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaMap: AT, alphaTest: 0.4, side: THREE.DoubleSide }), cards = new Map(), card = CARD, own = new Map(); CARD = null;
+      root.traverse((o) => { if (o.isInstancedMesh && o.material === card) { fit(o, own); o.customDepthMaterial = dm; cards.set(o.instanceMatrix, o.geometry); } });
+      root.traverse((o) => { if (!o.isInstancedMesh || o.material === card || !cards.has(o.instanceMatrix)) return;
+        const g = cards.get(o.instanceMatrix), q = LV.get(g.index), h = q && q.f ? g : shadeGeo(g), n = new THREE.BufferGeometry(); for (const k of ['position', 'uv']) n.setAttribute(k, h.attributes[k]); n.setIndex(h.index); n.boundingSphere = g.boundingSphere;   // (the chunk's own bounds: one crown's would lose the shadows of the trees at its edge)
+        if (h === g) n.setDrawRange(q.n, q.f); o.geometry = n; o.customDepthMaterial = dm; });
     }
+    if (LOD.tier > 0) levels(root, out);
     for (const g of root.children.slice()) if (g.isGroup && g.children.length && g.children.every(m => m.name === 'rob' && m.userData.rob && m.userData.lj)) { root.remove(g); for (const m of g.children) m.geometry.dispose(); }
   };
   /* ---- the asphalt's edge. The passes end the road on a ruled line; an old mountain road has none: the edge crumbles, sand and small stones gather by it, the
@@ -939,17 +985,19 @@
     out.ownTex.push(ET); return ET;
   }
   function edges(root, out, st) {
-    const m = EM = new THREE.MeshLambertMaterial({ map: edgeTex(out), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), N = T.N - 1, RC = Math.max(8, Math.round(150 / T.ds)), w = T.w, off = [-EW, 0, 0.45, EO], ref = LOOK.grass, FL = T.tz[0] * T.nx[0] - T.tx[0] * T.nz[0] > 0; m.name = 'pmEdge';
+    const m = EM = new THREE.MeshLambertMaterial({ map: edgeTex(out), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), N = T.N - 1, RC = Math.max(8, Math.round(300 / T.ds)), w = T.w, off = [-EW, 0, 0.45, EO], ref = LOOK.grass, FL = T.tz[0] * T.nx[0] - T.tx[0] * T.nz[0] > 0; m.name = 'pmEdge';
     const mouth = (i, side) => (T.stubs || []).some(S => (S.side > 0) === (side > 0) && Math.abs(i - S.i0) * T.ds < S.hw + 2.6);   // (a side road runs into the road there)
     const SWK = LOOK.walks ? LOOK.walks() : null, walk = (i, side) => !!SWK && !!(SWK[side > 0 ? 1 : 0][i] && SWK[side > 0 ? 1 : 0][i + 1]);   // (a sidewalk has a kerb there: js/world-portomoniz-obcestje.js)
+    const even = (i) => Math.hypot(T.px[i + 1] - (T.px[i] + T.px[i + 2]) / 2, T.pz[i + 1] - (T.pz[i] + T.pz[i + 2]) / 2) < 0.06 && Math.abs(T.hy[i + 1] - (T.hy[i] + T.hy[i + 2]) / 2) < 0.012;   // (the middle sample can be left out)
     const run = (s, side, v) => clamp(0.82 + 0.28 * Math.sin(s * 0.113 + side * 2.3) + 0.22 * Math.sin(s * 0.293 + side * 1.1 + v) + 0.18 * Math.sin(s * 0.83 + side * 0.7 + v * 2), 0.3, 1), col = (i, side, sh, k, v) => { const a = (v ? sh : 1 - 0.85 * sh) * run(i * T.ds, side, v); if (k < 2) return [1, 1, 1, a]; const g = API.plGCol(T.px[i] + T.nx[i] * side * (w + off[k]), T.pz[i] + T.nz[i] * side * (w + off[k])), t = v ? 0.35 : 0.8; return [0, 1, 2].map(q => 1 + (clamp(g[q] / ref[q], 0.7, 1.3) - 1) * t).concat(a); };
     const pt = (i, side, k) => { const o = side * (w + off[k]), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; return [x, k < 2 ? T.hy[i] + 0.041 : k === 2 ? T.hy[i] - 0.004 : Math.max(API.vergeTop(x, z), T.hy[i] - 0.4) + 0.02, z]; };
     for (let c0 = 0; c0 < N; c0 += RC) {
       const p = [], u = [], c = [], q = [], nr = [];
-      for (const side of [-1, 1]) for (const v of [0, 1]) for (let i = c0; i < Math.min(c0 + RC, N); i++) {
-        const j = i + 1, si = LOOK.shoulderAt(i, side), sj = LOOK.shoulderAt(j, side); if (v && si + sj < 0.03 || mouth(i, side) || walk(i, side)) continue;
+      for (const side of [-1, 1]) for (const v of [0, 1]) for (let i = c0, j = i, e1 = Math.min(c0 + RC, N); i < e1; i = j) {
+        j = i + 1; if (mouth(i, side) || walk(i, side)) continue; if (LOD.tier === 0 && i + 2 <= e1 && even(i) && !mouth(j, side) && !walk(j, side)) j = i + 2;
+        const si = LOOK.shoulderAt(i, side), sj = LOOK.shoulderAt(j, side); if (v && si + sj < 0.03) continue;
         for (let k = 0; k < 3; k++) {
-          const a = pt(i, side, k), b = pt(i, side, k + 1), d = pt(j, side, k), e = pt(j, side, k + 1); if ((e[0] - b[0]) * T.tx[i] + (e[2] - b[2]) * T.tz[i] < 0.25 * T.ds) break;   // (a hairpin's inner side: the sections would cross)
+          const a = pt(i, side, k), b = pt(i, side, k + 1), d = pt(j, side, k), e = pt(j, side, k + 1); if ((e[0] - b[0]) * T.tx[i] + (e[2] - b[2]) * T.tz[i] < 0.25 * T.ds * (j - i)) break;   // (a hairpin's inner side: the sections would cross)
           const o = p.length / 3, V = (n) => (v + (EW + off[n]) / (EW + EO)) / 2, ph = side > 0 ? 0 : 0.37, U = (n) => { const s = n * T.ds; return (s + 1.5 * Math.sin(s * 0.137 + side) + 0.8 * Math.sin(s * 0.31 + 2 * side + v)) / 8 + ph; };   // (stretched unevenly along the road: no rhythm of tiles)
          
           p.push(...a, ...b, ...d, ...e); u.push(U(i), V(k), U(i), V(k + 1), U(j), V(k), U(j), V(k + 1)); c.push(...col(i, side, si, k, v), ...col(i, side, si, k + 1, v), ...col(j, side, sj, k, v), ...col(j, side, sj, k + 1, v)); nr.push(0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0);
@@ -1104,7 +1152,7 @@
       const RM = rng(LOOK.seed + 67);   // (the mapped trees, on their own numbers: the woods stay as they were)
       for (const [x, z] of mapped) { const r1 = RM(), r2 = RM(), h = 5.5 + RM() * 2.5, y = G(x, z); if (y < seaY + 1) continue;
         tl.add(x, y - 0.2, z, r1 * 40, h * (0.85 + r2 * 0.2), h, [0.9 + r1 * 0.2, 0.94 + r2 * 0.12, 0.9 + r1 * 0.1]); st.mapTrees = (st.mapTrees || 0) + 1; }
-      te.addTo(root, true); tl.addTo(root, true);
+      te.addTo(root, true, true); tl.addTo(root, true, true);   // (their shadows from the far set, LV)
     }
 
     // the low forest (WOODS) where the land cover has scrub or grass under the map's wood: laurels and tree heaths of 3-5 m, crown to crown by the
@@ -1134,14 +1182,14 @@
         const low = sl > 1.3 ? 0.62 : 1, k = 0.86 + r2 * 0.26;
         put(x, z, hd, r3, r1 * 40, 4.1 * (0.85 + r2 * 0.35) * low, (3 + r3 * 2) * low, [k * (r3 < 0.3 ? 1.06 : 1), k * 1.02, k * (0.9 + r3 * 0.2)]); st.bankTrees = (st.bankTrees || 0) + 1;
       }
-      tw.addTo(root, true); th.addTo(root, true); tf.addTo(root, false);
+      tw.addTo(root, true, true); th.addTo(root, LOD.tier > 0, true); tf.addTo(root, false);
     }
 
     // the small plants: on the verge clumps of low grass (nothing over 35 cm inside the barriers), beyond the barrier grass, ferns and bushes in
     // patches, denser by the road, ferns on the steep faces, on the rock ledges what hangs over the edge. On their own numbers
     {
       const shut = edges(root, out, st);   // (a side road's mouth, a sidewalk)
-      const K = [0, 1, 2, 3].map(k => new IChunks(tuftGeo(k), matT, LOD.tier > 0 ? 128 : 176)), RG = rng(LOOK.seed + 113), RF = rng(LOOK.seed + 127), RV = rng(LOOK.seed + 131), views = marks.filter(m => m[0] === 'view'), DS = 0.26 / dens, tone = (r) => { const k = 0.84 + r * 0.32; return [k * (0.94 + r * 0.16), k, k * 0.96]; };
+      const K = [0, 1, 2, 3].map(k => new IChunks(tuftGeo(k), matT, LOD.tier > 0 ? 176 : 256)), RG = rng(LOOK.seed + 113), RF = rng(LOOK.seed + 127), RV = rng(LOOK.seed + 131), views = marks.filter(m => m[0] === 'view'), DS = 0.26 / dens, tone = (r) => { const k = 0.84 + r * 0.32; return [k * (0.94 + r * 0.16), k, k * 0.96]; };
       const hue = (x, z, r) => { const g = API.plGCol(x, z), k = 0.82 + r * 0.36; return [1.1, 0.98, 0.9].map((v, q) => k * v * (1 + (clamp(g[q] / LOOK.grass[q], 0.7, 1.35) - 1) * 0.6)); };   // (the grass takes the ground's own shade)
       const verge = (i, side, s) => {   // a clump of low tufts between the asphalt and the barrier, denser by the asphalt and where the grass is lush, thin on bare ground
         const a = RV(), b = RV(), c = RV(), n = 1 + Math.floor(RV() * 3), o0 = lerp(T.w + 0.5, (side > 0 ? T.br[i] : T.bl[i]) - 0.3, a * Math.sqrt(a)), bare = LOOK.shoulderAt(i, side);
@@ -1173,7 +1221,7 @@
         }
       }
       for (const [x, y, z, rot, h, r] of EDGE) { if (excluded(x, z)) continue; const k = clamp(h * 0.75, 0.55, 1.25) * (0.85 + r * 0.3); K[2].add(x, y, z, rot, 0.85 + r * 0.4, k, tone(r), true); st.tufts = (st.tufts || 0) + 1; }
-      for (const t of K) t.addTo(root, false);
+      for (const t of K) { if (LOD.tier > 0) LV.set(t.base.index, { n: t.base.index.count, f: 0, d: 190 }); t.addTo(root, false); }   // (none beyond 190 m: a pixel or two there)
     }
 
     // the agapanthus along the verges (Madeira's roadside flower): clumps on both sides beyond the barrier, now and then a run of them
