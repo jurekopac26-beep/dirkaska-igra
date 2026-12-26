@@ -68,10 +68,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // (zadaj) the tail lamps in place of the stock ones in their black panels (on their side: the room's long way across); the exhaust
       // under the rear step; the boot's trims on the rear shutter; the tow points in place of the towing eye and under the rear step; the
       // flaps behind the front wheels and behind the rear ones
-      zadnje_luci: { x: X1 - 0.008, zc: 0.98, yc: 0.92, w: 0.14, h: 0.3, s: 0.9, shape: TAIL, hosts: ['tailL', 'tailR'] },
+      zadnje_luci: { x: X1 + 0.012, zc: 0.98, yc: 0.92, w: 0.14, h: 0.3, s: 0.9, shape: TAIL, hosts: ['tailL', 'tailR'] },
       vlecne_kljuke: { f: [3.15, 0.54, 0], r: [-3.07, 0.6, 0.3], tube: [3.15, null] },
-      auspuh: { x: -3.0, y: 0.37, z: 0.62, r: 0.05, len: 0.2, part: 'body', drum: 0.5, drumX: -2.62, pipe: 0.5, valve: true, hang: 0.46 },
-      prtljaznik: { x: [-2.95, -2.93], w: 0.8, face: [-2.965, 1.68, 2.26], part: 'body' },
+      auspuh: { x: -3.0, y: 0.37, z: 0.62, r: 0.05, len: 0.2, part: 'body', drum: 0.588, drumX: -2.79, pipe: 0.63, pipeX: -1.38, valve: true, hang: 0.78 },
+      prtljaznik: { x: [-2.95, -2.93], w: 0.8, face: [-2.957, 1.68, 2.26], part: 'body' },
       lovilci_blata: { x: [1.24, -2.78], z: [0.84, 1.2], y: [0.79, 0.3], parts: ['body', 'body', 'body', 'body'] },
       // (bok) the car's mirrors on the A-pillars (in place of the big stock ones on their arms), the doors (no glass of the garage's: the
       // stock ones' in the loft), the brakes, the nuts
@@ -88,7 +88,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // (skriti deli) the four on the engine's top under the cab; the springs and the dampers at the frame's rails over the axles, the
       // bars on them
       filter_zraka: { x: 1.8, y: 1.13, z: -0.15 }, akumulator: { x: 1.55, y: 1.2, z: 0.15 }, turbo: { x: 2.3, y: 1.2, z: 0.15, twin: [-0.12, 0.02] }, cip: { x: 2.1, y: 1.2, z: -0.15 },
-      vzmeti: { in: 0.55, top: 0.92, seat: 0.6 }, amortizerji: { in: 0.55, top: 0.92 }, stabilizatorji: { in: 0.5, floor: 0.94 }, dim_gum: {},
+      vzmeti: { in: 0.55, top: 0.92, seat: 0.6 }, amortizerji: { in: 0.55, top: 0.92 }, stabilizatorji: { at: [[1.81, 0.975, 0.49, 0.934], [-1.94, 0.75, 0.405]] }, dim_gum: {},
     },
     // the look (KIT API v1, render.js; look units = metres): two lofts, the cab (doors with their glass, the windscreen; its front face the
     // grille) and the low front module under it (the bumper with four lamps, the steps, the front wheel's arch); the equipment body, the

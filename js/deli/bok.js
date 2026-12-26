@@ -76,8 +76,9 @@
       K.skin(R, col, base(0, 0), ce, o);
       if (O.led) {   // (the indicator: an amber strip on its front's lower face (the profile's points 3 to 4) along its full section; 2: the puddle lamp under it)
         const on = (r, t) => { const A = R[r][3], B = R[r][4], dx = B[0] - A[0], dy = B[1] - A[1], l = Math.hypot(dx, dy) || 1; return [A[0] + dx * t - dy / l * 0.0015, A[1] + dy * t + dx / l * 0.0015, A[2]]; };
+        const lx = m.foot === false ? bx + w * 0.2 : x;   // (a tall housing hung on its arm: the lamp at its underside's rear, the lowest)
         faceOut(K, [on(1, 0.12), on(2, 0.12), on(2, 0.72), on(1, 0.72)], [1, 0.72, 0.2], [1, -0.6, 0], o);
-        if (O.led === 2) faceOut(K, [[x - w * 0.15, y - h / 2 - g - 0.001, z - d * 0.1], [x + w * 0.15, y - h / 2 - g - 0.001, z - d * 0.1], [x + w * 0.15, y - h / 2 - g - 0.001, z + d * 0.1], [x - w * 0.15, y - h / 2 - g - 0.001, z + d * 0.1]], WHT, [0, -1, 0], o);
+        if (O.led === 2) faceOut(K, [[lx - w * 0.15, y - h / 2 - g - 0.001, z - d * 0.1], [lx + w * 0.15, y - h / 2 - g - 0.001, z - d * 0.1], [lx + w * 0.15, y - h / 2 - g - 0.001, z + d * 0.1], [lx - w * 0.15, y - h / 2 - g - 0.001, z + d * 0.1]], WHT, [0, -1, 0], o);
       }
       // its foot (every option, as the race mirrors'): the sail, a plate over the door glass's front corner (the triangle by the A-pillar) in
       // the paint, the door's; a plate from it up to the housing's underside (the race ones' in their colour, else the paint: one with the car)

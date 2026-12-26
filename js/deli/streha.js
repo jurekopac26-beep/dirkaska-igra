@@ -47,10 +47,11 @@
   // roof under it; x: the stretch for them, z: a side pane's [inner, outer] beside the start number, num: the number's [x0, x1, half
   // width] they stay off): panes let into the top, fixed, tilting (the rear edge up), sliding (open, the pane back over the top), panoramic
   // (deck: true, no deflector: the main loft's own roof, the panes bent where it does; front: the front pane's own rear edge, ahead of a
-  // light bar)
-  function strehaDeck(K, n, m) {
-    const own = m.deck === true, [A, B] = own ? [] : m.deck, ty = own ? K.topY : (x) => A[1] + (B[1] - A[1]) * (x - A[0]) / (B[0] - A[0]), [X0, X1] = m.x, [Z0, Z1] = m.z, N = m.num, k = (n - 1) % 4, cat = (n - 1) >> 2;
-    const fx = m.front || N[1] + 0.05, mid = (N[0] + N[1]) / 2, sideS = [[mid - 0.2, mid + 0.2, Z0, Z1], [mid - 0.2, mid + 0.2, -Z1, -Z0]], sideL = [[X0, N[1], Z0, Z1], [X0, N[1], -Z1, -Z0]];
+  // light bar; with a fin fitted in the side panes' lane they start ahead of it)
+  function strehaDeck(K, n, m, M) {
+    const own = m.deck === true, [A, B] = own ? [] : m.deck, ty = own ? K.topY : (x) => A[1] + (B[1] - A[1]) * (x - A[0]) / (B[0] - A[0]), [XR, X1] = m.x, [Z0, Z1] = m.z, N = m.num, k = (n - 1) % 4, cat = (n - 1) >> 2;
+    const am = own && M && M.def.mounts && M.def.mounts.antena, ff = am && K.fitted.antena && am.fin && Math.abs(am.fin[1]) > Z0 && Math.abs(am.fin[1]) < Z1 ? DELI.finFront(K.fitted.antena, am) : null, X0 = ff != null ? Math.max(XR, ff + 0.03) : XR;
+    const fx = m.front || N[1] + 0.05, mid = Math.max((N[0] + N[1]) / 2, X0 + 0.2), sideS = [[mid - 0.2, mid + 0.2, Z0, Z1], [mid - 0.2, mid + 0.2, -Z1, -Z0]], sideL = [[X0, N[1], Z0, Z1], [X0, N[1], -Z1, -Z0]];
     const three = [0, 1, 2].map(i => X0 + (N[1] - X0) * i / 3).reduce((a, x) => a.concat([[x, x + (N[1] - X0) / 3 - 0.03, Z0, Z1], [x, x + (N[1] - X0) / 3 - 0.03, -Z1, -Z0]]), []);
     const panes = cat < 3 ? [sideS, sideL, [[fx, X1, -0.3, 0.3]], [[fx, X1, -Z1, Z1]]][k]
       : [sideL.concat([[fx, X1, -0.3, 0.3]]), sideL.concat([[fx, X1, -Z1, Z1]]), three.concat([[fx, X1, -Z1, Z1]]), three.concat([[fx, (fx + X1) / 2 - 0.015, -Z1, Z1], [(fx + X1) / 2 + 0.015, X1, -Z1, Z1]])][k];
@@ -66,7 +67,7 @@
       else quad(x0 + e, x1 - e, z0 + e, z1 - e, 0.0155, null, glass);
     } });
   }
-  function streha(K, n, m, M) { if (m.deck) return strehaDeck(K, n, m); m = laneOf(K, m, M);
+  function streha(K, n, m, M) { if (m.deck) return strehaDeck(K, n, m, M); m = laneOf(K, m, M);
     const k = (n - 1) % 4, cat = (n - 1) >> 2;   // (fixed glass, tilting, sliding, panoramic; four options each)
     const XB = roofBack(K, m, M);   // (back: no window past it; -9: none such)
     const sc = !!K.fitted.stresna_zajemalka;   // (a scoop over it: the window shut (not tilted, not slid back), its deflector off)
