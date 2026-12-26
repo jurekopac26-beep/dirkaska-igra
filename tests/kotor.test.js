@@ -180,6 +180,17 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('the land beyond the corridor: many shades from the dark woods to the bare limestone (Sentinel-2), not one green', land > 1000 && shade.size >= 6 && warm < land * 0.05, `${land} vertices, ${shade.size} steps of green, ${warm} violet`);
   let slama = 0, robV = 0; out.root.traverse(m => { const c = m.isMesh && m.name === 'rob' && m.geometry.attributes.color; if (!c) return; for (let k = 0; k < c.array.length; k += c.itemSize) { robV++; const [r, g, b] = [c.array[k], c.array[k + 1], c.array[k + 2]]; if (r >= g && g > 0.8 * r && b < 0.8 * r) slama++; } });
   check('the dry grass and its tufts by the road: grey-green as on the satellite picture, none straw yellow', robV > 1000 && slama === 0, `${slama} of ${robV} vertices`);
+  // the sixth round (26. 12. 2026): the shoreline cut along the coast, the parapets' tops, the crowns, the stones and tufts, the corridor's haze
+  // (the houses' feet go into the ground: warm colours, not counted)
+  const nD = def.farDem.nx * def.farDem.nz, mor = -A.VR.D.base, pod = new Set(), rob = new Set(); for (const v of I) if (v >= nD) { const y = P[3 * v + 1], sea = fc[3 * v + 2] > fc[3 * v + 1]; if (y < mor - 0.01) { if (fc[3 * v + 1] > fc[3 * v]) pod.add(v); } else if (Math.abs(y - mor) < 0.01 && !sea) rob.add(v); }
+  check('the shoreline: the land beyond the corridor ends at 0 m along the coast (the cells cut there), none of it goes on under the sea (saw teeth before)', rob.size > 300 && pod.size === 0, `${rob.size} vertices on the line, ${pod.size} under the sea`);
+  const tg = L.treeGeo()[0].attributes.color, m3 = [0, 0, 0]; let kr = 0; for (let k = 0; k < tg.count; k++) if (tg.getY(k) > tg.getX(k)) { kr++; m3[0] += tg.getX(k); m3[1] += tg.getY(k); m3[2] += tg.getZ(k); }
+  const kc = m3.map(q => q / kr), sk = out.stats.kosi;
+  check('the crowns: a pale grey-green nearer the satellite\'s woods (0.43 / 0.47 / 0.37), not near-black', kr > 100 && kc[1] > kc[0] && kc[0] > 0.27 && kc[1] > 0.32 && kc[1] < 0.5 && kc[2] > 0.19, kc.map(q => q.toFixed(2)).join(' / '));
+  check('the parapets\' tops take less light (no white ribbons), still paler than the asphalt; the crags\' corners and the tufts\' dark feet softened', sk.vrh > 0.15 && sk.vrh < 0.35 && sk.skale[0] > 1000 && sk.skale[1] > 1000, `tops -${Math.round(sk.vrh * 100)} %, ${sk.skale.join(' stone corners, ')} feet`);
+  let zav = 0, brez = 0; out.fogAt(0, 0); const vsi = new Set(); out.root.traverse(o => { for (const m of [].concat(o.material || [])) if (m.fog && !m.isShaderMaterial) vsi.add(m); });
+  for (const m of vsi) if (/kotorKapa/.test(m.customProgramCacheKey())) zav++; else brez++;
+  check('the haze over the corridor ends at the far land\'s (no white wedge below the hairpins): every hazed material of the world has it', zav > 5 && brez === 0, `${zav} materials, ${brez} without`);
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

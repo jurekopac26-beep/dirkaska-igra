@@ -48,18 +48,22 @@
   // The woods: the oriental hornbeam and the downy oak (Rusco-Carpinetum orientalis, the coastal mountains' wood above ~350 m, where the
   // evergreen oak ends), no Aleppo pines: low round crowns of a summer green on a short grey trunk in place of the pines and the holm oaks
   // (the shared holm oak's lumps, as many triangles; one kind drawn where there were two)
+  // (the sixth round, 26. 12. 2026: the crowns were near-black angular lumps on a pale slope. The satellite's cells of the woods read 0.43 / 0.47 / 0.37 with the ground
+  // between the crowns; the leaves take the darker, greener side of it, the lobes are rounder, and the light on them comes more from above: as many triangles)
+  const KROSNJA = [0.385, 0.445, 0.3];
   LK.treeGeo = () => {
     const g = new API.GB(), R = API.rng(4148), rs = API.ROCK_SMOOTH;
     API.cyl(g, 0, 0, 0, 0.045, 0.34, 5, [0.44, 0.42, 0.38], null, 0.035);
     API.ROCK_SMOOTH = true;
-    for (const [x, y, z, r, sy] of [[0, 0.56, 0, 0.36, 0.75], [0.2, 0.5, 0.12, 0.24, 0.8], [-0.18, 0.52, -0.1, 0.25, 0.8], [0.04, 0.78, 0, 0.22, 0.8]]) API.ico(g, x, y, z, r, sy, API.vary([0.29, 0.365, 0.22], R, 0.1), R, 0.55);
+    for (const [x, y, z, r, sy] of [[0, 0.56, 0, 0.36, 0.75], [0.2, 0.5, 0.12, 0.24, 0.8], [-0.18, 0.52, -0.1, 0.25, 0.8], [0.04, 0.78, 0, 0.22, 0.8]]) API.ico(g, x, y, z, r, sy, API.vary(KROSNJA, R, 0.1), R, 0.32);
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry();
     // (the crown's leaves: lobes less even than balls, every corner its own light, darker in the hollows between them; as many triangles, and the
     // corners the faces share stay shared: the light is a corner's place's)
     { const p = geo.attributes.position, c = geo.attributes.color; for (let k = 0; k < p.count; k++) { if (p.getY(k) < 0.36) continue;
         const h = Math.sin(p.getX(k) * 127.1 + p.getY(k) * 311.7 + p.getZ(k) * 74.7) * 43758.5453, d = Math.hypot(p.getX(k), (p.getY(k) - 0.58) * 1.2, p.getZ(k)), q = (0.68 + 0.6 * (h - Math.floor(h))) * (0.8 + 0.2 * sstep(0.12, 0.34, d));
-        c.setXYZ(k, c.getX(k) * q, c.getY(k) * q, c.getZ(k) * q); } } geo.computeBoundingSphere(); return [geo];
+        c.setXYZ(k, c.getX(k) * q, c.getY(k) * q, c.getZ(k) * q);
+        const N = geo.attributes.normal, nx = N.getX(k), ny = N.getY(k) + 0.45, nz = N.getZ(k), nl = Math.hypot(nx, ny, nz) || 1; N.setXYZ(k, nx / nl, ny / nl, nz / nl); } } geo.computeBoundingSphere(); return [geo];
   };
   LK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
     if (sp !== 0 && sp !== 3) return [sp, hgt, wid, col];   // (the bushes and the grass tussocks as they are)
@@ -121,6 +125,8 @@
     const raw = atob(B.b64), H = new Float32Array(n), wet = new Uint8Array(n);
     for (let k = 0; k < n; k++) H[k] = -50 + (raw.charCodeAt(2 * k) * 256 + raw.charCodeAt(2 * k + 1)) / 2;
     for (let k = 0, p = 0, v = 0; k < B.wet.length; k++) { if (v) wet.fill(1, p, p + B.wet[k]); p += B.wet[k]; v ^= 1; }
+    { const w0 = wet.slice(); for (let j = 1; j + 1 < nz; j++) for (let i = 1; i + 1 < nx; i++) { let s = 0; for (let e = -1; e <= 1; e++) for (let f = -1; f <= 1; f++) s += w0[(j + e) * nx + i + f];   // (a lone node of sea in the land, or of land in the sea: a stream's mouth or a mole narrower than the grid can hold, a long spike seen from the road; as its neighbours)
+      const k = j * nx + i; if (w0[k] ? s <= 3 : s >= 7) wet[k] = 1 - w0[k]; } }
     const cs = B.cell / D.cell, near = new Uint8Array((D.nx - 1) * (D.nz - 1)), cdr = new Float32Array(cn).fill(-1);
     const cdrAt = (i, j) => { const k = j * D.nx + i; if (cdr[k] < 0) cdr[k] = dr(D.x0 + i * D.cell, D.z0 + j * D.cell); return cdr[k]; };
     for (let k = 0; k < cn; k++) R[k] = RIM(cdrAt(k % D.nx, Math.floor(k / D.nx)));
@@ -138,20 +144,38 @@
       if (wet[k]) c = [0.3, 0.32, 0.3];   // (under the sea: hidden by it)
       P.push(x, y, z); Cl.push(c[0], c[1], c[2]); R.push(RIM(dr(x, z)));
     }
-    const st = lo ? 2 : 1;
+    const st = lo ? 2 : 1, sea = -base;
+    // The shoreline (the sixth round): the cells with both land and sea in them are cut along it, the land on one side and the sea on the other, on NIZKA too in the
+    // grid's own 62.5 m, not 125. Before, the sea lay over every such cell and the land under it rose through it cell by cell: a row of saw teeth. Which nodes are
+    // sea stays the coastline's; where between a dry and a wet one the line runs comes from the share of sea in the nine nodes round each (mor)
+    const mor = new Float32Array(n), vB = new Map(), vM = new Map();
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { let s = 0, q = 0; for (let e = -1; e <= 1; e++) for (let f = -1; f <= 1; f++) if (i + f >= 0 && j + e >= 0 && i + f < nx && j + e < nz) { q++; s += wet[(j + e) * nx + i + f]; }
+      const k = j * nx + i; mor[k] = wet[k] ? Math.max(0.53, s / q) : Math.min(0.47, s / q); }
+    const stanje = (i, j) => { let s = 0; for (let e = 0; e <= st; e++) for (let f = 0; f <= st; f++) s += wet[(j + e) * nx + i + f]; return s === 0 ? 0 : s === (st + 1) * (st + 1) ? 1 : 2; };   // (0 all land, 1 all sea, 2 the shore)
+    const vCut = (M, a, b, c) => { const p = Math.min(a, b), q = Math.max(a, b), key = p * n + q; let v = M.get(key); if (v !== undefined) return v; const t = (0.5 - mor[p]) / (mor[q] - mor[p]), A = 3 * (v0 + p), D_ = 3 * (v0 + q), e = 3 * (v0 + (wet[p] ? q : p));
+      v = P.length / 3; P.push(P[A] + (P[D_] - P[A]) * t, sea, P[A + 2] + (P[D_ + 2] - P[A + 2]) * t); const col = c || [Cl[e], Cl[e + 1], Cl[e + 2]]; Cl.push(col[0], col[1], col[2]); R.push(R[v0 + p] + (R[v0 + q] - R[v0 + p]) * t); M.set(key, v); return v; };
+    const breg = (...T3) => { const L = [], S = []; for (let q = 0; q < 3; q++) { const a = T3[q] - v0, b = T3[(q + 1) % 3] - v0; if (wet[a]) S.push(sIdx(a % nx, Math.floor(a / nx))); else L.push(v0 + a);
+        if (wet[a] !== wet[b]) { L.push(vCut(vB, a, b)); S.push(vCut(vM, a, b, SEA)); } }
+      for (let q = 1; q + 1 < L.length; q++) tri(L[0], L[q], L[q + 1]); for (let q = 1; q + 1 < S.length; q++) I.push(S[0], S[q], S[q + 1]); };
+    const sv = new Int32Array(n).fill(-1);
+    const sIdx = (i, j) => { const k = j * nx + i; if (sv[k] < 0) { const x = B.x0 + i * B.cell, z = B.z0 + j * B.cell, q = hash(j, i) - 0.5;
+      sv[k] = P.length / 3; P.push(x, sea, z); Cl.push(SEA[0] + q * 0.015, SEA[1] + q * 0.02, SEA[2] + q * 0.02); R.push(RIM(dr(x, z))); } return sv[k]; };
+    for (let k = 0; k < n; k++) if (!wet[k] && P[3 * (v0 + k) + 1] < sea + 0.5 && k % nx && k >= nx && k % nx !== nx - 1 && k < n - nx) fy[k] = P[3 * (v0 + k) + 1] = sea + 0.5;   // (a dry node is over the sea)
+    // (the middle node of a side that a cut cell shares with a whole one lies on that side, no gap between them)
+    if (st === 2) for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const h = i & 1, w = j & 1; if (h === w) continue;
+      const A = h ? [i - 1, j - 2] : [i - 2, j - 1], B2 = h ? [i - 1, j] : [i, j - 1], ok = ([a, b]) => a >= 0 && b >= 0 && a + 2 < nx && b + 2 < nz, s1 = ok(A) ? stanje(...A) : -1, s2 = ok(B2) ? stanje(...B2) : -1;
+      if ((s1 === 2) === (s2 === 2) || (s1 !== 0 && s2 !== 0)) continue; const k = v0 + j * nx + i, d = h ? 1 : nx; P[3 * k + 1] = (P[3 * (k - d) + 1] + P[3 * (k + d) + 1]) / 2; }
     for (let j = 0; j + st < nz; j += st) for (let i = 0; i + st < nx; i += st) {
       const ci = Math.floor((i + 0.5 * st) / cs + (B.x0 - D.x0) / D.cell), cj = Math.floor((j + 0.5 * st) / cs + (B.z0 - D.z0) / D.cell);
       if (Math.min(cdrAt(ci, cj), cdrAt(ci + 1, cj), cdrAt(ci, cj + 1), cdrAt(ci + 1, cj + 1)) < HOLE) continue;   // (the corridor's hole: as the far grid's own)
-      const a = v0 + j * nx + i, b = a + st, c = a + st * nx, d = c + st, k = j * nx + i;
-      if (wet[k] && wet[k + st] && wet[k + st * nx] && wet[k + st * nx + st]) continue;   // (all under the sea)
+      const a = v0 + j * nx + i, b = a + st, c = a + st * nx, d = c + st, w = stanje(i, j);
+      if (w === 1) continue;   // (all under the sea)
+      if (w === 2) { for (let q = 0; q < st * st; q++) { const e = v0 + (j + (q >> 1)) * nx + i + (q & 1); breg(e, e + nx, e + 1); breg(e + 1, e + nx, e + nx + 1); } continue; }
       tri(a, c, b); tri(b, c, d);
     }
-    // the sea: flat at 0 m over every cell with a wet corner; the land under it sinks away from the shore, so the shoreline is where they cross
-    const sv = new Int32Array(n).fill(-1), sea = -base;
-    const sIdx = (i, j) => { const k = j * nx + i; if (sv[k] < 0) { const x = B.x0 + i * B.cell, z = B.z0 + j * B.cell, q = hash(j, i) - 0.5;
-      sv[k] = P.length / 3; P.push(x, sea, z); Cl.push(SEA[0] + q * 0.015, SEA[1] + q * 0.02, SEA[2] + q * 0.02); R.push(RIM(dr(x, z))); } return sv[k]; };
+    // the sea: flat at 0 m over every cell wholly of it
     // (in strips along each row: a run of such cells is one quad)
-    for (let j = 0; j + st < nz; j += st) for (let i = 0; i + st < nx;) { const wc = (i) => { const k = j * nx + i; return wet[k] || wet[k + st] || wet[k + st * nx] || wet[k + st * nx + st]; };
+    for (let j = 0; j + st < nz; j += st) for (let i = 0; i + st < nx;) { const wc = (i) => stanje(i, j) === 1;
       if (!wc(i)) { i += st; continue; } let e = i + st; while (e + st < nx && wc(e)) e += st;
       const a = sIdx(i, j), b = sIdx(e, j), c = sIdx(i, j + st), d = sIdx(e, j + st); I.push(a, c, b, b, c, d); i = e; }
     const hAt = (x, z) => { const u = Math.min(nx - 1.001, Math.max(0, (x - B.x0) / B.cell)), w = Math.min(nz - 1.001, Math.max(0, (z - B.z0) / B.cell)), i = Math.floor(u), j = Math.floor(w), fu = u - i, fw = w - j, k = j * nx + i;
@@ -223,6 +247,9 @@
     ZT = new THREE.CanvasTexture(c); ZT.wrapS = ZT.wrapT = THREE.RepeatWrapping; ZT.anisotropy = 4; return ZT;
   }
   const KOS = [[1000, 8], [2000, 2]], ZID = 8000, ROB = 4000, STONE = [0.94, 0.97, 1.06];
+  // (the tops of the parapets and the copings, which take the whole sun: white ribbons along every leg of the road before. The satellite's bare limestone in the
+  // same sun reads 0.44 / 0.47 / 0.38, no brighter than the ground beside it: VRH is how much of their light they lose)
+  const VRH = 0.24;
   const plain = (m) => { if (!m || !m.isMesh || m.isInstancedMesh || !m.material || Array.isArray(m.material) || !m.geometry || m.geometry.index || m.children.length || m.position.lengthSq() || m.matrix.elements.some((e, k) => e !== (k % 5 ? 0 : 1))) return false;
     const A = m.geometry.attributes; return !!A.position && A.position.count >= 3 && A.position.count % 3 === 0 && Object.keys(A).every(k => A[k].array instanceof Float32Array && !A[k].isInterleavedBufferAttribute && A[k].count === A.position.count); };
   const alike = (a, b) => { const A = a.geometry.attributes, B = b.geometry.attributes, K = Object.keys(A);
@@ -271,6 +298,7 @@
     for (const m of ch) if (m.parent === root && plain(m) && V(m) > ZID * 2 && m.material.map && (out.ownTex || []).includes(m.material.map)) {
       { const t = kamen(), q = out.ownTex.indexOf(m.material.map); m.material.map = t; out.ownTex[q] = t; }
       const c = m.geometry.attributes.color; if (c) for (let k = 0; k < c.array.length; k += c.itemSize) { c.array[k] *= STONE[0]; c.array[k + 1] *= STONE[1]; c.array[k + 2] *= STONE[2]; }   // (the masonry's limestone a little greyer)
+      { const N = m.geometry.attributes.normal; if (c && N) for (let v = 0; v < c.count; v++) { const q = 1 - VRH * sstep(0.35, 0.9, N.getY(v)), k = v * c.itemSize; if (q < 1) { st.vrh = Math.max(st.vrh || 0, 1 - q); c.array[k] *= q; c.array[k + 1] *= q * 1.01; c.array[k + 2] *= q * 0.97; } } }
       const p = divide([m], ZID); swap([m], p); st.zid[0]++; st.zid[1] += p.length; }
     // the tufts (js/world-chase-bt*.js: 'rob'): those of one material and one shadow together, then in pieces
     const robs = [], sets = []; root.traverse(m => { if (m.name === 'rob' && m.userData.rob && plain(m)) robs.push(m); });
@@ -280,6 +308,7 @@
     // (the same dry grass and tufts of the mixes merged into the road's own pieces, js/world-chase-bt27.js: no name, no texture; only their straw hue)
     root.traverse(m => { const c = plain(m) && !m.material.map && m.geometry.attributes.color, a = c && c.array; if (!c || seen.has(a)) return; seen.add(a);
       for (let k = 0; k < a.length; k += c.itemSize) { const r = a[k], g = a[k + 1], b = a[k + 2]; if (r > 0.3 && g > 0.86 * r && g < 0.98 * r && b > 0.5 * r && b < 0.7 * r) suho(a, k); } });
+    st.skale = kamni(root, robs);
     for (const m of robs) { const s = sets.find(q => alike(q[0], m)); if (s) s.push(m); else sets.push([m]); }
     for (const s of sets) { const p = divide(s, ROB); swap(s, p); st.rob[0] += s.length; st.rob[1] += p.length; }
     return st;
@@ -292,6 +321,26 @@
   // a pale grey vertex of the ribs and the plates of stone along the road (red, green and blue near one another, over 0.48 bright) down to the crags' own grey: white plates before
   const kamen2 = (a, k) => { const r = a[k], g = a[k + 1], b = a[k + 2], m = (r + g + b) / 3; if (m < 0.48 || Math.max(r, g, b) - Math.min(r, g, b) > 0.16 * m) return;
     const q = (0.48 + (m - 0.48) * 0.35) / m; a[k] *= q; a[k + 1] *= q; a[k + 2] *= q; };
+
+  // The crags and the boulders of the slope, and the small tufts and stones along the road (the sixth round): faceted plates, white on the sunny side and black on
+  // the other. A stone's corners take the mean light of the faces that meet there (KROG: how much of it; the edges stay readable), its tone comes half-way to the
+  // ground's; the tufts, cones of three sides, take the light from above as the grass under them does, so none stands there as a black point.
+  // Normals and colours alone: not a corner moves, not a triangle more
+  const KROG = 0.7, TLA = 0.75;
+  function kamni(root, robs) {
+    const st = [0, 0], isRob = new Set(robs), done = new Set();
+    root.traverse(m => { if (!plain(m) || m.material.map || m.name && m.name !== 'rob') return; const G = m.geometry.attributes, c = G.color, N = G.normal; if (!c || !N || done.has(N.array)) return; done.add(N.array);
+      const P = G.position.array, n = N.array, C = c.array, z = c.itemSize, sum = new Map(), key = (v) => Math.round(P[v * 3] * 200) + ',' + Math.round(P[v * 3 + 1] * 200) + ',' + Math.round(P[v * 3 + 2] * 200);
+      const siv = (v) => { const r = C[v * z], g = C[v * z + 1], b = C[v * z + 2], M = Math.max(r, g, b); return M > 0.24 && M < 0.75 && M - Math.min(r, g, b) < 0.17 * M; };   // (the stone's grey)
+      if (isRob.has(m)) { for (let v = 0; v < c.count; v++) { const x = n[v * 3] * (1 - TLA), y = n[v * 3 + 1] * (1 - TLA) + TLA, w = n[v * 3 + 2] * (1 - TLA), l = Math.hypot(x, y, w) || 1; n[v * 3] = x / l; n[v * 3 + 1] = y / l; n[v * 3 + 2] = w / l;
+          const M = Math.max(C[v * z], C[v * z + 1], C[v * z + 2]); if (M > 0.05 && M < 0.36) { const q = 1 + 0.6 * (0.36 - M) / 0.36; for (let e = 0; e < 3; e++) C[v * z + e] *= q; st[1]++; } }   // (their dark feet lighter)
+        return; }
+      const K = new Array(c.count);
+      for (let v = 0; v < c.count; v++) { if (!siv(v)) continue; const k = K[v] = key(v); let a = sum.get(k); if (!a) sum.set(k, a = [0, 0, 0]); a[0] += n[v * 3]; a[1] += n[v * 3 + 1]; a[2] += n[v * 3 + 2]; }
+      for (let v = 0; v < c.count; v++) { const a = K[v] && sum.get(K[v]); if (!a) continue; const l = Math.hypot(a[0], a[1], a[2]); if (l < 1e-3) continue;
+        const x = n[v * 3] * (1 - KROG) + a[0] / l * KROG, y = n[v * 3 + 1] * (1 - KROG) + a[1] / l * KROG, w = n[v * 3 + 2] * (1 - KROG) + a[2] / l * KROG, q = Math.hypot(x, y, w) || 1; n[v * 3] = x / q; n[v * 3 + 1] = y / q; n[v * 3 + 2] = w / q; st[0]++; } });
+    return st;
+  }
 
   /* ---- what is far off, on NIZKA alone (the phones; K567): from the hairpins the clear air shows half of the road and all its small things at once.
      Past 60 m the stones and the boulders take the light shape the trees have there (API.treeLod); beyond FAR_D m the tufts and the ribs of stone along
@@ -313,6 +362,17 @@
     if (out.stats) out.stats.daljava = !!stone;
   }
 
+  // The haze over the road's corridor (the sixth round). The game's haze ends in its own colour, wholly, some 500 m off; the land beyond the corridor (bay) stands in
+  // a third to a half of it. So the nearer slope below the hairpins was a white wedge before the farther, greener one. Here the corridor's own haze goes no further
+  // than the land's behind it (KAP), in the rain wholly as before. A stored uniform, 1 again as soon as this world leaves the scene: a material shared with another track draws there as it did
+  const KAP = { value: 1 }, KAP0 = 0.46, SEN = new WeakSet();
+  const kapa = (root) => root.traverse(o => { for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) {
+    if (SEN.has(m) || !m.fog || m.isShaderMaterial) continue; SEN.add(m);
+    const f = m.onBeforeCompile, k = Object.prototype.hasOwnProperty.call(m, 'customProgramCacheKey') ? m.customProgramCacheKey : () => f.toString();
+    m.onBeforeCompile = function (sh, r) { f.call(this, sh, r); if (!sh.fragmentShader.includes('#include <fog_fragment>')) return; sh.uniforms.uKap = KAP;
+      sh.fragmentShader = sh.fragmentShader.replace('#include <fog_pars_fragment>', '#include <fog_pars_fragment>\nuniform float uKap;').replace('#include <fog_fragment>', THREE.ShaderChunk.fog_fragment.replace(/fogColor\s*,\s*fogFactor/, 'fogColor, min( fogFactor, uKap )')); };
+    m.customProgramCacheKey = function () { return k.call(this) + '|kotorKapa'; }; m.needsUpdate = true; } });
+
   World.ext.kotor = (scene, tex, opts) => {
     const out = API.buildPrelaz(scene, tex, opts, LK), FAR = out && out.dyn && out.dyn.irFar;
     if (out && out.root && API.ownRnd) { const s = API.ownRnd(() => lighter(out)); if (out.stats) Object.assign(out.stats, { kosi: s }); }
@@ -323,11 +383,14 @@
       if (out.stats) Object.assign(out.stats, { bayVerts: s.verts, bayHouses: s.houses }); }
     // the air (js/render.js asks every frame): a clear afternoon, the lower legs, the woods and the bay seen from the hairpins; in the rain
     // (Render.raining) the game's stock haze and the land beyond the corridor wholly in it as before, over some four seconds
-    if (out) { const rim = FAR && FAR.rim.slice(); let k = -1, n = 0;   // (n: the first second of frames: at once, the rain is not yet falling in the very first)
+    if (out) { const rim = FAR && FAR.rim.slice(); let k = -1, n = 0, kids = -1;   // (n: the first second of frames: at once, the rain is not yet falling in the very first)
       out.fogAt = () => { const to = typeof Render !== 'undefined' && Render.raining ? 1 : 0; n++;
+        if (out.root && kids !== out.root.children.length) { kids = out.root.children.length; kapa(out.root); }   // (what js/world.js adds after this build too)
         if (k !== to) { k = k < 0 || n < 60 ? to : to ? Math.min(1, k + 0.004) : Math.max(0, k - 0.004);
           if (FAR) { for (let q = 0; q < rim.length; q++) FAR.rim[q] = Math.min(1, rim[q] * (1 + 1.5 * k)); if (FAR.cx !== 1e9) FAR.cx = 1e8; } }
-        return JASNO + (1 - JASNO) * k; }; }
+        KAP.value = KAP0 + (1 - KAP0) * k;
+        return JASNO + (1 - JASNO) * k; };
+      if (out.root) out.root.addEventListener('removed', () => { KAP.value = 1; }); }
     return out;
   };
 })();
