@@ -78,7 +78,7 @@
       r = lerp(r, fr, fo); g = lerp(g, fg, fo); b = lerp(b, fb, fo);
     }
     r = lerp(r, 0.26 + m * 0.05, sc * 0.85); g = lerp(g, 0.4 + m * 0.05, sc * 0.85); b = lerp(b, 0.13, sc * 0.85);
-    if (se > 0) { const gs = sstep(0.4, 0.7, P.n2(x * 1.5, z * 1.5)); r = lerp(r, lerp(0.56, 0.36, gs), se * 0.75); g = lerp(g, lerp(0.55, 0.48, gs), se * 0.75); b = lerp(b, lerp(0.51, 0.22, gs), se * 0.75); }
+    if (se > 0) { const gs = sstep(0.4, 0.7, P.n2(x * 1.5, z * 1.5)); r = lerp(r, lerp(0.52, 0.34, gs), se * 0.75); g = lerp(g, lerp(0.53, 0.43, gs), se * 0.75); b = lerp(b, lerp(0.53, 0.21, gs), se * 0.75); }
     const st = Math.max(rk * 0.9, sstep(0.78, 0.55, ny) * 0.9), so = st > 0 ? sstep(0.4, 0.68, P.n7(x * 1.7, z * 1.7)) : 0,   // (rock, in patches soil; in summer between them moss, ferns and sasa, less where it is steepest)
       ug = su && st > 0 ? sstep(0.36, 0.58, P.n5(x * 2.3, z * 2.3)) * (0.55 + 0.35 * fo) * sstep(0.4, 0.66, ny) : 0;
     r = lerp(r, lerp(lerp(0.47, 0.34, so), 0.2, ug) + m * 0.06, st); g = lerp(g, lerp(lerp(0.44, 0.285, so), 0.285, ug) + m * 0.06, st); b = lerp(b, lerp(lerp(0.385, 0.205, so), 0.105, ug) + m * 0.04, st);
@@ -706,7 +706,7 @@
       const offs = [-w, -w * 0.5, 0, w * 0.5, w], tileL = 8;
       const shade = (i, o) => { const rl = T.rl[i]; let k = 0.86 - 0.13 * Math.exp(-((o - rl) * (o - rl)) / 5.5); if (Math.abs(o) > w * 0.88) k -= 0.04; return [k, k, k * 1.02]; };
       // (the tones over the asphalt map, whose mean is ~0.41: the edge strip a light neutral grey, a pavement of asphalt or of concrete, its kerb line, a bridge's deck)
-      const wht = [0.95, 0.95, 0.92], deck = [0.64, 0.63, 0.6], EDGE = [1.26, 1.2, 1.12], WALKA = [1.06, 1.03, 0.98], WALKB = [1.34, 1.29, 1.2], KERB = [1.64, 1.58, 1.47];
+      const wht = [0.95, 0.95, 0.92], deck = [0.64, 0.63, 0.6], EDGE = [1.26, 1.2, 1.12], WALKA = [1.06, 1.03, 0.98], WALKB = [1.34, 1.29, 1.2], KERB = [1.64, 1.58, 1.47], YARD = [1.03, 1.03, 1.02];
       const mixC = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)], mulC = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
       const zone = [-1, 1].map((side) => { const f = new Float32Array(N), h = new Float32Array(N), F = new Float32Array(N), H = new Float32Array(N);   // (the forest's and the built-up land's share 5 m past the barrier, over ~16 m of the road)
         for (let i = 0; i < N; i++) { const o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 5), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; f[i] = vrLCf(x, z, 1); h[i] = vrLCf(x, z, 3); }
@@ -714,7 +714,9 @@
         return { F, H }; });
       const strip = (i, si, x, z) => { const P = API.VR, k = 1 + (P.n3(x, z) - 0.5) * 0.3, lt = sstep(0.35, 0.7, P.n6(x * 1.7, z * 1.7));   // the ground between the edge strip and the barrier (times the grit map)
         const op = HKS ? [0.36 * k, 0.42 * k, 0.19 * k] : [0.56 * k, 0.48 * k, 0.28 * k], fl = HKS ? mixC([0.19, 0.24, 0.11], [0.285, 0.26, 0.16], lt) : mixC([0.3, 0.27, 0.14], [0.46, 0.31, 0.17], lt);
-        return mixC(mixC(op, fl, sstep(0.25, 0.7, zone[si].F[i])), [0.5 * k, 0.49 * k, 0.47 * k], sstep(0.3, 0.75, zone[si].H[i]) * 0.85); };
+        return mixC(mixC(op, fl, sstep(0.25, 0.7, zone[si].F[i])), [0.47 * k, 0.485 * k, 0.5 * k], sstep(0.3, 0.75, zone[si].H[i]) * 0.9); };
+      // (in the towns the ground up to the houses is paved, worn asphalt and concrete in patches, lighter than the road: the land cover knows only »built-up«, the kind of paving is assumed)
+      const paved = (i, si) => !onBr[i] && zone[si].H[i] > 0.42, yardC = (p) => { const P = API.VR; return mulC(YARD, 0.8 + 0.26 * P.n3(p[0] * 1.4, p[2] * 1.4) + 0.2 * sstep(0.52, 0.6, P.n6(p[0] * 0.9, p[2] * 0.9))); };
       const edgeC = (i, si) => mulC(EDGE, (0.93 + 0.1 * API.VR.n3(T.px[i] + si * 40, T.pz[i])) * (1 - 0.14 * zone[si].F[i]));   // (darker, mossier under the trees)
       const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const bar = side > 0 ? T.br[i] : T.bl[i];
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
@@ -748,12 +750,14 @@
           for (const [o0, o1] of ln) gl.quadUp(Pt(i, o0, 0.036), Pt(i, o1, 0.036), Pt(j, o1, 0.036), Pt(j, o0, 0.036), [wht, wht, wht, wht]);
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j], uv = (o, v) => [(side * o + w) / tileL, v];
-            const br = onBr[i] && onBr[j], wk = onWalk[si][i] && onWalk[si][j] ? onWalk[si][i] : 0, mouth = SC && ((SC.rez[si][i] | SC.rez[si][j]) & 1), nf = br ? 2 : wk && !mouth ? 1 : 0;   // (nf: the strips of deck or pavement)
+            const br = onBr[i] && onBr[j], wk = onWalk[si][i] && onWalk[si][j] ? onWalk[si][i] : 0, mouth = SC && ((SC.rez[si][i] | SC.rez[si][j]) & 1), tw = !br && !(wk && !mouth) && paved(i, si) && paved(j, si), nf = br ? 2 : wk && !mouth ? 1 : 0;   // (nf: the strips of deck or pavement)
             const ei = edgeC(i, si), ej = edgeC(j, si), ft = wk === 2 || (br && !wk) ? WALKB : WALKA;
             gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [ei, ei, ej, ej], [uv(w, v0), uv(w + sw, v0), uv(w + sw, v1), uv(w, v1)]);
             if (wk && !mouth) gs.quadUp(Pt(i, side * (w + sw - 0.17), 0.028), Pt(i, side * (w + sw + 0.02), 0.028), Pt(j, side * (w + sw + 0.02), 0.028), Pt(j, side * (w + sw - 0.17), 0.028), [KERB, KERB, KERB, KERB], [uv(w + sw - 0.17, v0), uv(w + sw + 0.02, v0), uv(w + sw + 0.02, v1), uv(w + sw - 0.17, v1)]);
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
               if (k < nf) gs.quadUp(a, b, c, d, [ft, ft, ft, ft], [uv(qi[k][0], v0), uv(qi[k + 1][0], v0), uv(qj[k + 1][0], v1), uv(qj[k][0], v1)]);
+              else if (tw && k < 1) { const n = Math.max(1, Math.min(4, Math.round((qi[1][0] - qi[0][0]) / 2.2))), L = (u, v, t) => [lerp(u[0], v[0], t), lerp(u[1], v[1], t), lerp(u[2], v[2], t)];
+                for (let q = 0; q < n; q++) { const A = L(a, b, q / n), B = L(a, b, (q + 1) / n), C = L(d, c, (q + 1) / n), D = L(d, c, q / n), ou = (h, t) => lerp(h[0][0], h[1][0], t); gs.quadUp(A, B, C, D, [yardC(A), yardC(B), yardC(C), yardC(D)], [uv(ou(qi, q / n), v0), uv(ou(qi, (q + 1) / n), v0), uv(ou(qj, (q + 1) / n), v1), uv(ou(qj, q / n), v1)]); } }
               else { const ai = k > 1 && !br ? faceA(qi, k) : 0, aj = k > 1 && !br ? faceA(qj, k) : 0; if (ai + aj > 0) faceQ(gk, i, j, side, qi, qj, ci, cj, k, ai, aj); else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); } }
           }
         }
