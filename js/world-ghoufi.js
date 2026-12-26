@@ -240,18 +240,32 @@
   /* the canyon's floor: the stream winding in its gravel, bars and side arms, an older bank on either side with the gardens' plots under the
      palms. One painted map (a point every ~0.55 m) on the terrain's own triangles, drawn a second time (the same corners, so it lies on them
      exactly, on the coarse tiles too): r = metres inside the water, g = light and shade (in the water: how broken it is), b = how far inside the
-     painted floor (under 0.5: the terrain itself shows), a = gravel, earth, green. From the sources: the bed's width (OSM), the grove's outline
-     (OSM), palms and gardens along the stream; the stream's course in its bed, its width, the bars and the plots are an approximation */
-  const FLOOR = { N: 1024, plan: null, trees: [], t: null };
+     painted floor (under 0.5: the terrain itself shows), a = gravel, earth, green. From the sources: the bed's width (OSM), where the floor is
+     green and where bare (GREEN below); the stream's course in its bed, its width, the bars and the plots' shapes are an approximation */
+  const FLOOR = { N: 1024, R: 58, plan: null, trees: [], t: null };
   const hsh = (a, b, c) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); };
+  /* where the floor is green: the share of the ground that plants cover, in tenths, for cells of 10 m (a letter: that many cells in a row with none).
+     Measured, not assumed: NDVI of the median of seven clear Sentinel-2 L2A scenes (summers 2024, 2025, 2026; 0.11 bare ground, 0.55 full cover; contains
+     modified Copernicus Sentinel data 2024, 2025, 2026). The gardens are a belt in the first bend, its widest part at the belt's end; the second bend is bare */
+  const GREEN = 'S1111101111/Q113323224422323/P12333343112223334/P45321221b12465/O4642010111c2553/O441011111321b124/O6301221013311110013/O53012211246522432/N411132212389935852/N30124211259996664321/N1033212226898543232/M3004312223479743223/M4003224432246532223/M2012248732343321/M1011245531222321/M1a122321113222/L121a32321122321/L141a24432122221/M4210027641122212/M3320014552342122/M24310025744522332/N3621014644322322/N5741002543222212/N463200245322221/O4212014532331/O311310554332001/O310110464322101/O411a375322111/P2220016753312201/P22200148852233211/P321a2696434332201/P22b24885444322023/Q21a14787896322334/R1b25899994335434/W14799998666423/W158998986884211/W189999869964231/Y7999976995623/Y4999975899843/Y2999569999732/n11H498389988833/i345631111001C144369977976/g3233221d11C12357755789/f2111m1z1265335889/e11b1k32z143246999/d2a1n11s1e11345899/c410011r11r11b1443687/b310011011011111j101r1c13377/00432022122222122111121g11011v2356/00220121123211111012221j1112a1q136/0221022112112111111212111i1111111n11002/2121021111111111111101111l1111011o1/10101101111011121110011o1110021h11/0110210111a1143100221q11011/020021001c1222101011q1353/0101211f1021b1o1028972d11/1001211g1k1h11499731b121a1/a1101c11z169932111101220011/0021011c11r1f4851122221122111/0011011a1u1f122111232211/a1111a32E11b111/c11L1011011';
+  let greenA = null;
+  function green(x, z) {   // 0 to 1, smooth between the cells
+    if (!greenA) { greenA = GREEN.split('/').map(r => { const o = new Float32Array(67); let i = 0; for (const c of r) { const k = c.charCodeAt(0); if (k < 58) o[i++] = (k - 48) / 10; else i += k > 96 ? k - 94 : k - 36; } return o; }); }
+    const u = (x + 75) / 10, v = (z - 195) / 10, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j; if (i < 0 || i > 65 || j < 0 || j > greenA.length - 2) return 0;
+    const p = greenA[j], q = greenA[j + 1]; return (p[i] * (1 - a) + p[i + 1] * a) * (1 - b) + (q[i] * (1 - a) + q[i + 1] * a) * b;
+  }
   function floorPlan() {   // every metre along the stream: its middle c and half width w, the gravel from g0 to g1, the bed from a to b
     const A = World.api, R = A.rng(4191), n = RL.length, S = 5 * (n - 1);
     const wob = (L) => { const q = Array.from({ length: 64 }, R); return (s) => { const t = s / L, i = Math.floor(t), f = t - i, g = f * f * (3 - 2 * f); return q[i & 63] * (1 - g) + q[(i + 1) & 63] * g; }; };
     const w1 = wob(61), w2 = wob(23), w3 = wob(34), w4 = wob(27), w5 = wob(31), F = {}; for (const k of ['x', 'z', 'nx', 'nz', 'a', 'b', 'c', 'w', 'g0', 'g1']) F[k] = new Float32Array(S + 2);
+    const b0 = new Float32Array(S + 2), b1 = new Float32Array(S + 2);
     for (let s = 0; s < S + 2; s++) {
       const q = Math.min(n - 1.001, s / 5), k = q | 0, t = q - k; for (const i of ['x', 'z', 'nx', 'nz', 'a', 'b']) F[i][s] = RL[k][i] + (RL[k + 1][i] - RL[k][i]) * t;
       const w = F.w[s] = (0.5 + 0.62 * w3(s)) * WATER_W / 2, c = F.c[s] = Math.max(F.a[s] + w + 4, Math.min(F.b[s] - w - 4, 7.5 * (2 * w1(s) - 1) + 2.8 * (2 * w2(s) - 1)));
-      F.g0[s] = Math.max(F.a[s], c - w - 2.5 - 6.5 * w4(s)); F.g1[s] = Math.min(F.b[s], c + w + 2.5 + 6.5 * w5(s)); }
+      const bare = (o) => 14 * Math.max(0, 1 - green(F.x[s] + F.nx[s] * o, F.z[s] + F.nz[s] * o) / 0.15);   // (no green beside the stream: a wide bed of gravel)
+      b0[s] = bare(c - w - 14); b1[s] = bare(c + w + 14); }
+    const soft = (V, s) => { let v = 0, m = 0; for (let j = Math.max(0, s - 24); j < Math.min(S + 2, s + 25); j++) { const q = 25 - Math.abs(j - s); v += V[j] * q; m += q; } return v / m; };   // (its width changes gradually)
+    for (let s = 0; s < S + 2; s++) { const c = F.c[s], w = F.w[s]; F.g0[s] = Math.max(F.a[s], c - w - 2.5 - 6.5 * w4(s) - soft(b0, s)); F.g1[s] = Math.min(F.b[s], c + w + 2.5 + 6.5 * w5(s) + soft(b1, s)); }
     const arms = []; for (let s = 25 + R() * 40; s < S - 60; s += 95 + R() * 70) arms.push([s, 42 + R() * 60, R() < 0.5 ? -1 : 1, 5 + R() * 5, 0.55 + R() * 0.7]);
     const g = (k, s) => { const q = Math.max(0, Math.min(S, s)), i = q | 0; return F[k][i] + (F[k][i + 1] - F[k][i]) * (q - i); };
     const at = (s, o) => [g('x', s) + g('nx', s) * o, g('z', s) + g('nz', s) * o];
@@ -261,14 +275,15 @@
     const plots = new Map(), PD = 6.4, PL = 11;
     const plot = (s, side, f) => { const t = Math.floor(f / PD), sh = 7 * hsh(t, side, 1), J = (i) => i + 0.4 * (hsh(i, t, side) - 0.5), u = s / PL + sh; let i = Math.floor(u); if (u < J(i)) i--; else if (u > J(i + 1)) i++;
       const key = (i * 16 + t) * 2 + (side > 0 ? 1 : 0); let p = plots.get(key);
-      if (!p) { const sc = (i + 0.5 - sh) * PL, [x, z] = at(sc, side > 0 ? g('g1', sc) + PD * (t + 0.5) : g('g0', sc) - PD * (t + 0.5)), h = hsh(i, t, side + 5);
-        plots.set(key, p = { on: t < 5 && sc > 4 && sc < S - 4 && h < (inPoly(x, z, ORCH) ? 0.95 : 0.4) && A.vrSlope(x, z) < 0.42, kind: hsh(i, t, side + 9), tone: hsh(i, t, side + 13) }); }
+      if (!p) { const sc = (i + 0.5 - sh) * PL, e = side > 0 ? g('g1', sc) : g('g0', sc), [x, z] = at(sc, e + side * PD * (t + 0.5)), h = hsh(i, t, side + 5);
+        const near = (2 * green(x, z) + green(x - 14, z) + green(x + 14, z) + green(x, z - 14) + green(x, z + 14)) / 6;   // (green round about too: a single tree makes no garden)
+        plots.set(key, p = { on: Math.abs(e + side * PD * (t + 1)) < FLOOR.R - 4 && sc > 4 && sc < S - 4 && h < (near - 0.2) * 3 && A.vrSlope(x, z) < 0.42, kind: hsh(i, t, side + 9), tone: hsh(i, t, side + 13) }); }
       p.m = Math.min((u - J(i)) * PL, (J(i + 1) - u) * PL, f - PD * t, PD * (t + 1) - f); return p; };
     return FLOOR.plan = { F, S, arms, g, at, so, plot };
   }
   // what grows on the floor: [kind, x, z, size]; the palms of extra()'s loop are in the list already
   function floorGround(ctx) {   // where the terrain goes on for 30 m all round: a tree on its very edge stands against nothing, as if in the sky
-    let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const r of RL) { x0 = Math.min(x0, r.x - 30); x1 = Math.max(x1, r.x + 30); z0 = Math.min(z0, r.z - 30); z1 = Math.max(z1, r.z + 30); }
+    let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const r of RL) { x0 = Math.min(x0, r.x - 48); x1 = Math.max(x1, r.x + 48); z0 = Math.min(z0, r.z - 48); z1 = Math.max(z1, r.z + 48); }
     const n = 160, W = Math.max(x1 - x0, z1 - z0), on = new Uint8Array(n * n), e = W / n; FLOOR.B = [x0, z0, W];
     for (const m of ctx.out.ground.children) { const p = m.geometry.attributes.position.array, I = m.geometry.index.array, b = m.geometry.boundingSphere || (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere);
       if (b.center.x + b.radius < x0 || b.center.x - b.radius > x0 + W || b.center.z + b.radius < z0 || b.center.z - b.radius > z0 + W) continue;
@@ -283,23 +298,23 @@
     const put = (kind, want, tries, size, off, gap) => { let n = 0;
       for (let k = 0; k < tries && n < want; k++) {
         const s = R() * P.S, side = R() < 0.5 ? -1 : 1, f = off(R), o = side > 0 ? P.g('g1', s) + f : P.g('g0', s) - f, [x, z] = P.at(s, o), q = R(), h = size(R);
-        if (!FLOOR.solid(x, z) || Math.abs(o - P.g('c', s)) < P.g('w', s) + 1.2 || q > (inPoly(x, z, ORCH) ? 1 : 0.3) * (0.35 + 1.1 * vn(s / 17, side * 9.3)) || A.vrSlope(x, z) > 0.55) continue;
+        if (q > (green(x, z) - 0.08) * 1.6 || !FLOOR.solid(x, z) || Math.abs(o - P.g('c', s)) < P.g('w', s) + 1.2 || A.vrSlope(x, z) > 0.55) continue;
         if (!L.every(t => Math.hypot(t[1] - x, t[2] - z) > Math.min(gap, t[0] === kind ? gap : 2.4))) continue;
         L.push([kind, x, z, h]); n++; } return n; };
-    put(0, 130, 5000, (r) => 6.5 + 6.5 * r(), (r) => 0.6 + 17 * r() * r(), 3.6);
-    put(1, 130, 4000, (r) => 2.8 + 1.8 * r(), (r) => 1.5 + 19 * r(), 3.4);
-    put(2, 220, 5000, (r) => 0.9 + 1.5 * r() * r(), (r) => -3 + 7 * r(), 1.5);
+    put(0, 214 - L.length, 16000, (r) => 6.5 + 6.5 * r(), (r) => 0.6 + 42 * r(), 3.6);
+    put(1, 130, 12000, (r) => 2.8 + 1.8 * r(), (r) => 1.5 + 42 * r(), 3.4);
+    put(2, 220, 14000, (r) => 0.9 + 1.5 * r() * r(), (r) => -3 + (r() < 0.6 ? 7 : 45) * r(), 1.5);
   }
   function floorMap() {
     if (FLOOR.t) return FLOOR.t;
-    const A = World.api, R = A.rng(4193), N = FLOOR.N, P = FLOOR.plan, F = P.F, n = RL.length, D = new Uint8Array(N * N * 4), DD = new Float32Array(N * N).fill(46 * 46), SS = new Float32Array(N * N), OO = new Float32Array(N * N);
+    const A = World.api, R = A.rng(4193), N = FLOOR.N, P = FLOOR.plan, F = P.F, n = RL.length, D = new Uint8Array(N * N * 4), DD = new Float32Array(N * N).fill(FLOOR.R * FLOOR.R), SS = new Float32Array(N * N), OO = new Float32Array(N * N);
     const B = FLOOR.B, [x0, z0, W] = B, E = W / N, q01 = (v) => v < 0 ? 0 : v > 255 ? 255 : v;
-    for (let k = 0; k + 1 < n; k++) {   // the nearest place of the stream's line for every point within 46 m
-      const a = RL[k], b = RL[k + 1], dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz, i0 = Math.max(0, Math.floor((Math.min(a.x, b.x) - 46 - x0) / E)), i1 = Math.min(N - 1, Math.ceil((Math.max(a.x, b.x) + 46 - x0) / E)), j0 = Math.max(0, Math.floor((Math.min(a.z, b.z) - 46 - z0) / E)), j1 = Math.min(N - 1, Math.ceil((Math.max(a.z, b.z) + 46 - z0) / E));
+    for (let k = 0; k + 1 < n; k++) {   // the nearest place of the stream's line for every point within R
+      const a = RL[k], b = RL[k + 1], dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz, i0 = Math.max(0, Math.floor((Math.min(a.x, b.x) - FLOOR.R - x0) / E)), i1 = Math.min(N - 1, Math.ceil((Math.max(a.x, b.x) + FLOOR.R - x0) / E)), j0 = Math.max(0, Math.floor((Math.min(a.z, b.z) - FLOOR.R - z0) / E)), j1 = Math.min(N - 1, Math.ceil((Math.max(a.z, b.z) + FLOOR.R - z0) / E));
       for (let j = j0; j <= j1; j++) { const pz = z0 + (j + 0.5) * E - a.z; for (let i = i0; i <= i1; i++) { const px = x0 + (i + 0.5) * E - a.x; let u = (px * dx + pz * dz) / l2; u = u < 0 ? 0 : u > 1 ? 1 : u; const ex = px - dx * u, ez = pz - dz * u, d = ex * ex + ez * ez, q = j * N + i;
         if (d < DD[q]) { DD[q] = d; SS[q] = 5 * (k + u); OO[q] = (ez * dx - ex * dz < 0 ? -1 : 1) * Math.sqrt(d); } } } }
     for (let j = 0, q = 0; j < N; j++) for (let i = 0; i < N; i++, q++) {
-      if (DD[q] >= 2116) continue; const s = SS[q], o = OO[q], k = Math.min(P.S, s) | 0, t = s - k, a = F.a[k] + (F.a[k + 1] - F.a[k]) * t, b = F.b[k] + (F.b[k + 1] - F.b[k]) * t; if (o < a - 24 || o > b + 24) continue;
+      if (DD[q] >= FLOOR.R * FLOOR.R) continue; const s = SS[q], o = OO[q], k = Math.min(P.S, s) | 0, t = s - k, a = F.a[k] + (F.a[k + 1] - F.a[k]) * t, b = F.b[k] + (F.b[k + 1] - F.b[k]) * t; if (o < a - 40 || o > b + 40) continue;
       const x = x0 + (i + 0.5) * E, z = z0 + (j + 0.5) * E, c = F.c[k] + (F.c[k + 1] - F.c[k]) * t, w = F.w[k] + (F.w[k + 1] - F.w[k]) * t, g0 = F.g0[k] + (F.g0[k + 1] - F.g0[k]) * t, g1 = F.g1[k] + (F.g1[k + 1] - F.g1[k]) * t;
       const n1 = vn(x / 2.7, z / 2.7), n2 = vn(x / 8 + 31, z / 8), n3 = R(), bar = vn(s / 15, (o - 0.7 * c) / 2.6 + 50);
       let d = w - Math.abs(o - c) + (n1 - 0.5) * 1.2; for (const [s0, len, sd, sep, hw] of P.arms) if (s > s0 && s < s0 + len) d = Math.max(d, hw - Math.abs(o - c - sd * (w + sep * Math.pow(Math.sin((s - s0) / len * Math.PI), 0.7))) + (n1 - 0.5) * 0.8);
@@ -1038,7 +1053,7 @@
       const inO = inPoly(x, z, ORCH), dr = RL ? bedOut(x, z) : 1e9; if ((!inO && dr > 20) || dr < 2) continue;
       const [rd, ry] = roadAt(x, z); if (rd > 150 || rd < 30) continue;
       const y = gH(x, z); if (y > ry - 45) continue;
-      const h = 7 + R() * 7; if (FLOOR.solid(x, z)) FLOOR.trees.push([0, x, z, h]); np++; for (let i = 0; i < 45; i++) R();   // (the draws of the palms' earlier shape: everything after them stays where it was)
+      const h = 7 + R() * 7; if (hsh(x, z, 3) < (green(x, z) - 0.08) * 1.6 && FLOOR.solid(x, z)) FLOOR.trees.push([0, x, z, h]); np++; for (let i = 0; i < 45; i++) R();   // (the draws of the palms' earlier shape: everything after them stays where it was)
     }
     grove();
     const nRiver = river(ctx, tex);   // (its map carries the trees' shade)
