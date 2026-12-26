@@ -1445,11 +1445,13 @@
     { const moon = new THREE.DirectionalLight(0xa4b8ff, 0); moon.position.set(-117, 52, -57); moon.name = 'chMoon'; root.add(moon); out.dyn.moon = moon;   // (west by north-west, 22 degrees up: the road's sea side looks between west and north here, so all its cuts but the one at 1.2 km face it)
       const mf = new THREE.DirectionalLight(0x8ea6e8, 0); mf.position.set(104, 58, 66); mf.name = 'chMoonFill'; root.add(mf);   // (that one, by night: the moonlight thrown back by the bay and the slopes across it, a third of the moon's own)
       const prev = out.dyn.afterCam, fc = new THREE.Color();
+      let dark = false;
       out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car);
         const f = scene.fog && scene.fog.color; if (!f) return;
         const h = fc.copy(f).getHex(), m = Math.max(h >> 16 & 255, h >> 8 & 255, h & 255) / 255, nk = sstep(0.3, 0.1, m), cl = out.dyn.clouds, rk = cl && cl.k0 > 0 ? 1 - cl.K.value / cl.k0 : 0;
         moon.intensity = 0.62 * nk * (1 - 0.35 * rk) + 0.4 * Math.max(0, 1 - 2 * nk) * (1 - 0.6 * rk); mf.intensity = 0.24 * nk * (1 - 0.1 * rk);
         if (nk > 0.25) { moon.color.setHex(0xa4b8ff); moon.position.set(-117, 52, -57); } else { moon.color.setHex(0xf0ece4); moon.position.set(92, 46, 60); }   // (by day the light thrown back by the sky and the bright sea, against the sun's own side: the cuts turned away from the sun were blue-black)
+        if (LOD.tier > 1 && (nk > 0.5) !== dark) { dark = nk > 0.5; root.traverse(m => { if (m.isMesh && m.name === 'chSkin') m.castShadow = !dark; }); }   // (by night the low moon would lay the wall's shadow over the whole verge, quite black)
         out.dyn.seaNight(nk); if (out.dyn.foam) out.dyn.foam.color.setScalar(1 - 0.72 * nk);   // (the foam is unlit: by night it glowed)
         const tn = out.dyn.tollNight; if (tn) { tn.visible = nk > 0.02; if (tn.visible && !tn.userData.laid) { tn.userData.laid = true; chLay(tn, root); } tn.material.color.setScalar(nk);
           const lm = out.dyn.tollLamps, q = out.dyn.tunnel.mat.opacity; lm.visible = tn.visible && q > 0.2; lm.material.opacity = nk * q; } }; }
@@ -1467,6 +1469,8 @@
       chRecut(root, 128, m => m.userData.rob);   // (the roadside layers, World.ext.goreRob: every pass had meshes of its own, 256 m)
       chRecut(root, 700, m => m === farLand); chHide(root, out, [tMat, gMat], [tMat, gMat, aMat, lMat, sMat, matV]); });
     API.ownRnd(() => chJoin(out.ground, [1, 2], tileS));   // (after the overhangs' ledges: World's own numbers, the seeded race as it was)
+    // the verge and then the hills are drawn last of everything solid: their shaders cost the most, and what stands before them (walls, bushes, cars, the road) then hides them first
+    root.traverse(m => { if (m.isMesh && m.name === 'chVerge') m.renderOrder = 1; }); for (const m of out.ground.children) if (m.isMesh) m.renderOrder = 2;
     SK.C = [[], []]; SK.of = [[], []];
     out.stats = { plants: nPlants, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, walls: +(nWall / (2 * N)).toFixed(3), parapet: nRail, nets: nNet, views: views.length, baboons: nBab, kelp: nKelp, boats: nBoat, overhangs: nOver, faces: { len: Math.round(SK.len), idx: SK.idx }, sideRoads: out.stubStats.n, osm: osmStats };   // (read by the tests)
     return out;
