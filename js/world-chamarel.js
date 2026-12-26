@@ -115,13 +115,14 @@
     }
     return litUp(g.geometry(), 36);   // (the leaves: after the body's six faces)
   }
-  function grassGeo(lo) {   // a clump of the verge's tall grass, ~1.3 m across (height 1; the instances scale and tint it): strips of blades one behind the other, turned across the road (local z along it: the camera always looks from behind the car), leaning a little, darker at the foot
-    const g = new GB(true), R = rng(7823), foot = [0.36, 0.44, 0.22], tip = [0.55, 0.62, 0.32], c = CELL.G;
-    for (let k = 0, n = lo ? 3 : 4; k < n; k++) {
-      const a = (R() - 0.5) * 0.8, x = (R() - 0.5) * 0.3, z = (k / (n - 1) - 0.5) * 0.62, w = 0.56 + R() * 0.12, h = 0.78 + R() * 0.22, ox = Math.cos(a) * w, oz = Math.sin(a) * w, lz = 0.25 + R() * 0.3;
-      const A = [x - ox, 0, z - oz], B = [x + ox, 0, z + oz], C = [x + ox, h, z + oz + lz], E = [x - ox, h, z - oz + lz], u0 = k & 1 ? c[2] : c[0], u1 = k & 1 ? c[0] : c[2];
-      g.tri(A, B, C, foot, foot, tip, [u0, c[1]], [u1, c[1]], [u1, c[3]]); g.tri(A, C, E, foot, tip, tip, [u0, c[1]], [u1, c[3]], [u0, c[3]]);
-    }
+  function grassGeo(lo) {   // a clump of the verge's tall grass, ~1.4 m across (height 1; the instances scale and tint it): the leaves of several feet arch over each other to all sides, sheaves with panicles stand between them; darker at the foot
+    const g = new GB(true), R = rng(7823), foot = [0.29, 0.35, 0.19], tip = [0.5, 0.56, 0.33];
+    const fan = (q, r, a, lean, L, hw, c) => {
+      const x0 = Math.cos(q) * r, z0 = Math.sin(q) * r, x = Math.cos(a), z = Math.sin(a), o = Math.sin(lean) * L, h = Math.cos(lean) * L, P = (k, t) => [x0 + x * t * o + z * hw * k, t * h, z0 + z * t * o - x * hw * k];
+      g.tri(P(-1, 0), P(1, 0), P(1, 1), foot, foot, tip, [c[0], c[1]], [c[2], c[1]], [c[2], c[3]]); g.tri(P(-1, 0), P(1, 1), P(-1, 1), foot, tip, tip, [c[0], c[1]], [c[2], c[3]], [c[0], c[3]]);
+    };
+    for (let k = 0, n = lo ? 3 : 5; k < n; k++) { const q = 0.4 + k * 2.4; fan(q, 0.36 * Math.sqrt((k + 0.4) / n), q + (R() - 0.5) * 2.4, 0.85 + R() * 0.35, 0.68 + R() * 0.2, 0.42, FR.fan); }
+    for (let k = 0, n = lo ? 1 : 2; k < n; k++) fan(1.6 + k * 2.6, 0.16, 0.9 + k * 1.9, 0.25 + R() * 0.3, 1, 0.42, FR.sheaf);
     return litUp(g.geometry());
   }
   function bushGeo() {   // a low bush of the forest's edge (height ~1, ~1.5 m across): leaves on small twigs down to the ground
@@ -168,16 +169,18 @@
      [u0, v0, u1, v1]) stays as full in each smaller copy as in the full one (averaged alpha would thin it out with the distance) */
   function cutTex(D, W, H, C, wrap) {
     const { ceil, max, min } = Math, M = [{ data: D, width: W, height: H }];
-    const lim = ceil(CUT * 255), hist = new Uint32Array(256), cover = C.map((c) => {
+    const part = (c) => { const nx = c[4] || 1, ny = c[5] || 1; return nx * ny < 2 ? [c] : Array.from({ length: nx * ny }, (_, k) => { const i = k % nx, j = (k - i) / nx, w = (c[2] - c[0]) / nx, h = (c[3] - c[1]) / ny; return [c[0] + i * w, c[1] + j * h, c[0] + (i + 1) * w, c[1] + (j + 1) * h]; }); };
+    const lim = ceil(CUT * 255), hist = new Uint32Array(256), F = C.map(part), cover = C.map((c) => {
       const x0 = c[0] * W, x1 = c[2] * W, y0 = c[1] * H, y1 = c[3] * H; let n = 0, a = 0, r = 0, g = 0, l = 0;
       for (let j = y0; j < y1; j++) for (let i = x0, k = (j * W + x0) * 4; i < x1; i++, k += 4) { n++; if (D[k + 3] >= lim) { a++; r += D[k]; g += D[k + 1]; l += D[k + 2]; } }
       r *= 0.8 / a; g *= 0.8 / a; l *= 0.8 / a; for (let j = y0; j < y1; j++) for (let i = x0, k = (j * W + x0) * 4; i < x1; i++, k += 4) if (!D[k + 3]) { D[k] = r; D[k + 1] = g; D[k + 2] = l; }
       return a / n; });
+    const covF = F.map(f => f.map((c) => { let n = 0, a = 0; for (let j = c[1] * H; j < c[3] * H; j++) for (let i = c[0] * W; i < c[2] * W; i++) { n++; if (D[(j * W + i) * 4 + 3] >= lim) a++; } return a / n; }));
     for (let w = W / 2, h = H / 2; w >= 1; w >>= 1, h >>= 1) {
       const P = M[M.length - 1], S = P.data, sw = P.width, hh = max(1, h), E = new Uint8Array(w * hh * 4), dn = P.height > 1 ? sw * 4 : 0;
       for (let j = 0, o = 0; j < hh; j++) for (let i = 0; i < w; i++, o += 4) { const k = (j * 2 * sw + i * 2) * 4, p = [k, k + 4, k + dn, k + dn + 4]; let r = 0, g = 0, l = 0, a = 0, n = 0; for (let z = 0; z < 4; z++) { const e = p[z], A = S[e + 3] + 1; r += S[e] * A; g += S[e + 1] * A; l += S[e + 2] * A; a += S[e + 3]; n += A; } E[o] = r / n; E[o + 1] = g / n; E[o + 2] = l / n; E[o + 3] = a / 4; }
-      if (h >= 8) C.forEach((c, m) => { if (cover[m] > 0.99) return; const x0 = c[0] * w, x1 = c[2] * w, y0 = c[1] * h, y1 = c[3] * h; hist.fill(0); for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) hist[E[(j * w + i) * 4 + 3]]++;
-        let left = cover[m] * (x1 - x0) * (y1 - y0), v = 255; while (v > 1 && (left -= hist[v]) > 0) v--; const f = min(4, lim / v); for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) { const k = (j * w + i) * 4 + 3; E[k] = min(255, E[k] * f); } });
+      if (h >= 8) C.forEach((c0, m0) => { const f0 = F[m0], fit = f0.length > 1 && (f0[0][2] - f0[0][0]) * w >= 2 && (f0[0][3] - f0[0][1]) * h >= 2; (fit ? f0 : [c0]).forEach((c, m) => { const cov = fit ? covF[m0][m] : cover[m0]; if (cov > 0.99) return; const x0 = c[0] * w, x1 = c[2] * w, y0 = c[1] * h, y1 = c[3] * h; hist.fill(0); for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) hist[E[(j * w + i) * 4 + 3]]++;
+        let left = cov * (x1 - x0) * (y1 - y0), v = 255; while (v > 1 && (left -= hist[v]) > 0) v--; const f = min(4, lim / v); for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) { const k = (j * w + i) * 4 + 3; E[k] = min(255, E[k] * f); } }); });
       M.push({ data: E, width: w, height: hh });
     }
     return API.ownRnd(() => { const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.mipmaps = M; t.generateMipmaps = false; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; if (wrap) t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true; return t; });
@@ -357,9 +360,9 @@
     const D = new Uint8Array(S * S * 4), R = rng(8301), put = pen(D, S, S / 512, 0.42, 0.72), B = [0, 0, 512, 512], wide = lattice(8302, 3, 3), fine = lattice(8303, 9, 9), hg = lattice(8304, 5, 5), n = 1500, sum = [0, 0, 0];
     for (let k = 0; k < D.length; k += 4) { D[k] = 82; D[k + 1] = 78; D[k + 2] = 56; D[k + 3] = 255; }
     for (let i = 0; i < n; i++) {   // (a later tuft stands over the earlier ones and is lighter; m blades round its middle)
-      const x = R() * 512, y = R() * 512, r = (13 + 15 * R()) * (0.7 + 0.65 * hg(x / 512, y / 512)), dry = R() < 0.13 ? 0.14 + R() * 0.22 : R() * 0.06, c = (0.5 + 0.44 * i / n) * (0.84 + R() * 0.32), m = 7 + Math.floor(R() * 6), a0 = R() * TAU;
+      const x = R() * 512, y = R() * 512, r = (13 + 15 * R()) * (0.7 + 0.65 * hg(x / 512, y / 512)), dry = R() < 0.12 ? 0.07 + R() * 0.12 : R() * 0.05, c = (0.46 + 0.48 * i / n) * (0.78 + R() * 0.44), m = 7 + Math.floor(R() * 6), a0 = R() * TAU;
       for (let j = 0; j < m; j++) {
-        const a = a0 + TAU * (j + R() * 0.8) / m, l = r * (0.65 + R() * 0.55), wd = 1.15 + R() * 0.75, be = (R() - 0.5) * r * 0.5, lt = c * (0.86 + R() * 0.28), ye = dry + (R() < 0.07 ? 0.16 : 0);
+        const a = a0 + TAU * (j + R() * 0.8) / m, l = r * (0.65 + R() * 0.55), wd = 1.15 + R() * 0.75, be = (R() - 0.5) * r * 0.5, lt = c * (0.86 + R() * 0.28), ye = dry + (R() < 0.06 ? 0.08 : 0);
         for (const X of x < 40 ? [x, x + 512] : x > 472 ? [x, x - 512] : [x]) for (const Y of y < 40 ? [y, y + 512] : y > 472 ? [y, y - 512] : [y]) put(B, X, Y, a, l, wd, lt, ye, be);
       }
     }
@@ -374,19 +377,57 @@
     const part = ['vec2 caQ = vec2( 0.83 * vUv.x - 0.56 * vUv.y, 0.56 * vUv.x + 0.83 * vUv.y );',
       'float caM = texture2D( caTurf, caQ * 0.41 ).a, caF = texture2D( caTurf, caQ * 1.3 + 0.2 ).a, caW = smoothstep( -0.03, 0.05, vColor.g - vColor.r );',
       'vec3 caG = mix( texture2D( caTurf, vUv * ' + f(k) + ', -0.6 ).rgb, texture2D( caTurf, caQ * ' + f(k * 0.72) + ' + 0.37, -0.6 ).rgb, smoothstep( 0.42, 0.58, caM ) ) * vec3( ' + turfM.map(v => f(g / v)).join(', ') + ' );',
-      'caG *= ( 0.8 + 0.4 * caF ) * mix( vec3( 1.08, 1.0, 0.82 ), vec3( 0.94, 1.01, 1.04 ), caM );'].join('\n');
+      'caG *= ( 0.8 + 0.4 * caF ) * mix( vec3( 1.04, 1.0, 0.86 ), vec3( 0.93, 1.0, 0.99 ), caM );'].join('\n');
     const lay = (m, name, fn) => { const was = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (sh, r) => { was.call(m, sh, r); sh.uniforms.caTurf = U; sh.fragmentShader = fn(sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D caTurf;')); }; m.customProgramCacheKey = () => name + key; m.needsUpdate = true; };
     const seen = new Set(); root.traverse((o) => { const m = o.material; if (o.isMesh && m && m.isMeshLambertMaterial && m.map === grit) seen.add(m); }); st.turf = seen.size;
     seen.forEach((m) => lay(m, 'caTurf|', (s) => s.replace('#include <map_fragment>', part + '\ndiffuseColor.rgb *= mix( texture2D( map, vUv ).rgb, caG, caW );')));
     lay(tMat, 'caTurfGround|', (s) => s.replace('#include <color_fragment>', '#include <color_fragment>\n' + part + '\ncaW *= ( 1.0 - pkSc ) * ( 1.0 - smoothstep( 0.08, 0.45, pkSt ) );\ndiffuseColor.rgb *= mix( vec3( 1.0 ), caG / max( pkG, 0.25 ), caW ); pkE *= 1.0 - caW;'));
   }
 
-  function verges(root, out, matV, excluded, st) {
+  /* ---- the verge's grass, drawn blade by blade: two seamless rows of short grass from the side, four low tufts from above, a fan of tall leaves
+     and a standing sheaf with panicles (guinea grass, "fataque", the island's usual tall roadside grass); 512 x 512 units ---- */
+  const FR = { row: (k) => k * 0.125, tuft: (k) => [k * 0.25, 0.25, k * 0.25 + 0.25, 0.5], fan: [0, 0.5, 0.5, 1, 4, 8], sheaf: [0.5, 0.5, 1, 1, 4, 8] };
+  let fringeT = null;
+  function fringeTex() {
+    const q = LOD.tier === 0 ? 0.5 : 1, W = 512 * q; if (fringeT && fringeT.image.width === W) return fringeT;
+    const D = new Uint8Array(W * W * 4), R = rng(8311), put = pen(D, W, q, 0.42, 0.7), tall = pen(D, W, q, 0.3, 0.8), PI = Math.PI, dry = (p, a, b) => R() < p ? a + R() * b : R() * 0.05;
+    for (const [y0, n, seed] of [[0, 400, 8312], [64, 340, 8313]]) {
+      const hg = lattice(seed, 9, 1), b = [0, y0, 512, y0 + 64];
+      for (let k = 0; k < n; k++) {
+        const x = 512 * (k * 0.618034 % 1), l = (26 + 42 * R()) * (0.3 + 0.7 * hg(x / 512, 0)), a = PI / 2 + (R() - 0.5) * 1.2, c = (0.55 + 0.4 * k / n) * (0.9 + R() * 0.2);
+        for (const X of x < 48 ? [x, x + 512] : x > 464 ? [x, x - 512] : [x]) put(b, X, y0 - 6, a, l, 1.7 + (k % 7) * 0.16, c, k % 8 ? 0.02 : 0.24, (k % 5 - 2) * 5);
+      }
+    }
+    for (let t = 0; t < 4; t++) {
+      const b = [t * 128, 128, t * 128 + 128, 256];
+      for (let k = 0; k < 66; k++) { const a = R() * TAU, c = (0.5 + 0.46 * k / 66) * (0.9 + R() * 0.2); put(b, t * 128 + 64 + Math.cos(a) * 3, 192 + Math.sin(a) * 3, a, 24 + R() * 34, 1.6 + R() * 0.9, c, dry(0.12, 0.2, 0), (R() - 0.5) * 18); }
+    }
+    for (let k = 0; k < 96; k++) {   // the fan: leaves arch out to both sides, the last drawn in front and lighter
+      const o = (R() + R() - 1) * 0.78, l = (150 + R() * 90) * (1 - 0.5 * Math.abs(o)); tall([0, 256, 256, 512], 128 + o * 26 + (R() - 0.5) * 22, 256, PI / 2 - o, l, 3.2 + R() * 2.4, (0.5 + 0.48 * k / 96) * (0.88 + R() * 0.24), dry(0.16, 0.18, 0.2), -Math.sign(o) * R() * 34);
+    }
+    for (let k = 0; k < 46; k++) { const o = (R() - 0.5) * 0.7; tall([256, 256, 512, 512], 384 + o * 40 + (R() - 0.5) * 40, 256, PI / 2 - o, 110 + R() * 90, 3 + R() * 2.2, (0.5 + 0.42 * k / 46) * (0.9 + R() * 0.2), dry(0.2, 0.18, 0.2), -Math.sign(o) * R() * 24); }
+    for (let k = 0; k < 9; k++) {   // stems with open panicles
+      const o = (k / 8 - 0.5) * 0.62 + (R() - 0.5) * 0.1, a = PI / 2 - o, l = 178 + R() * 46, x = 384 + o * 50, b = [256, 256, 512, 512]; tall(b, x, 256, a, l, 1.5, 0.82, 0.22, 0);
+      for (let j = 0; j < 13; j++) { const t = 0.64 + j * 0.028, sd = j & 1 ? 1 : -1; put(b, x + Math.cos(a) * l * t, 256 + Math.sin(a) * l * t, a + sd * (0.75 - j * 0.03), 27 - j * 1.3, 1.5, 0.98, 0.3, sd * 5); }
+    }
+    return fringeT = cutTex(D, W, W, [[0, 0, 1, 0.125], [0, 0.125, 1, 0.25], ...[0, 1, 2, 3].map(FR.tuft), FR.fan, FR.sheaf], true);
+  }
+  function edgeGeo(lo) {   // 1.3 m of the edge along z, the road on the +x side: rows of short blades that lean out over it
+    const g = new GB(true), L = 0.66, c = [0.47, 0.53, 0.37];
+    const row = (x0, y0, x1, y1, v, u) => {
+      const A = [x0, y0, -L], B = [x0, y0, L], C = [x1, y1, L], E = [x1, y1, -L], u1 = u + 0.52, v0 = FR.row(v) + 0.002, v1 = v0 + 0.121;
+      g.tri(A, B, C, c, c, c, [u, v0], [u1, v0], [u1, v1]); g.tri(A, C, E, c, c, c, [u, v0], [u1, v1], [u, v1]);
+    };
+    row(0, 0, 0.36, 0.1, 0, 0.1); row(-0.13, 0, 0.13, 0.2, 1, 0.45);
+    if (!lo) row(-0.34, 0, -0.16, 0.18, 0, 0.7);
+    return litUp(g.geometry());
+  }
+  function verges(root, out, matV, excluded, vergeAt, st) {
     const dens = Math.min(1, LOD.dens != null ? LOD.dens : 1), lo = LOD.tier === 0, R = rng(LOOK.seed + 1301), G = caGround, w = T.w;
-    const mat = API.tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), wind = mat.onBeforeCompile; mat.map = leafTex(); mat.alphaTest = CUT;   // (the tufts cut out of the leaves' picture)
+    const mat = API.tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), wind = mat.onBeforeCompile; mat.map = fringeTex(); mat.alphaTest = CUT; out.ownTex.push(mat.map);   // (the tufts cut out of the leaves' picture)
     mat.onBeforeCompile = (sh) => { wind(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', crisp); }; mat.customProgramCacheKey = () => 'tuftWindLeaf';
     const tg = new IChunks(grassGeo(lo), mat, 160), tb = new IChunks(bushGeo(), matV, 160), mouths = out.cestaRob || [], step = 0.72 / Math.sqrt(dens);
-    const tint = () => { const a = R(), b = R(); return [0.82 + a * 0.24, 0.86 + b * 0.16, 0.82 + a * 0.16]; };
+    const tint = () => { const a = R(), b = R(); return [0.86 + a * a * 0.2, 0.9 + b * 0.13, 0.84 + a * 0.04]; };   // (from green to straw)
     for (let s = 14; s < T.len - 14; s += step) {
       const i = T.idx(s), hd = Math.atan2(T.nz[i], -T.nx[i]), on = (k) => s - i * T.ds + (k * 97.3 % 1 - 0.5) * step * 1.6;   // (hd: the road's direction, the clumps' strips stand across it; on: m from the road's sample, 2 m apart: a tuft stands between them)
       for (const sd of [-1, 1]) {
@@ -399,11 +440,11 @@
           if (sd > 0 && s > T.startS + PAVE.s0 - 1 && s < T.startS + PAVE.s1 + 1 && o < PAVE.max + PAVE.w / 2 + 0.25) continue;   // (the paved footway)
           const f = on(r[q]), [x, z] = pos(o, f), n = vrNear(x, z); if (excluded(x, z) || n.dd > 0 || (n.i >= 0 && Math.abs(n.i - i) * T.ds > 30)) continue;
           const y = T.hy[i] + gr * f - 0.02 + (yv + 0.02) * clamp((o - w - 0.4) / Math.max(0.6, bar - 1.1 - w), 0, 1);
-          const k = 0.45 + 0.55 * (o - o0) / (o1 - o0); tg.add(x, y - 0.05, z, hd + (r[q] * 40 % 1 - 0.5) * 1.8, 1.25 + r[7 - q] * 0.45, (0.62 + r[7 - q] * 0.4) * k + 0.1, tint()); st.grass++;
+          const k = 0.45 + 0.55 * (o - o0) / (o1 - o0); tg.add(x, y - 0.05, z, r[q] * 40 % 1 * TAU, 0.9 + r[7 - q] * 0.75, (0.5 + r[7 - q] * 0.55) * k + 0.1, tint()); st.grass++;
         }
         if (r[3] < 0.8) {   // past it, over the ditch and the foot of the slope
           const [x, z] = pos(bar + 0.5 + r[0] * r[0] * (cut ? 1.5 : 3), on(r[1])), n = vrNear(x, z), y = G(x, z);
-          if (n.dd > 0.3 && (cut || !excluded(x, z)) && caSlope(x, z) < 0.9 && y > T.hy[i] - 1.4) { tg.add(x, y - 0.08, z, hd + (r[1] - 0.5) * 1.7, 0.95 + r[5] * 0.5, 0.45 + r[2] * 0.4, tint()); st.grass++; }
+          if (n.dd > 0.3 && (cut || !excluded(x, z)) && caSlope(x, z) < 0.9 && y > T.hy[i] - 1.4) { tg.add(x, y - 0.08, z, r[1] * 53 % 1 * TAU, 0.75 + r[5] * 0.85, 0.4 + r[2] * 0.5, tint()); st.grass++; }
         }
         if (r[4] < 0.13) {   // the bushes
           const [x, z] = pos(bar + (cut ? 1.1 + r[1] * 0.7 : 1.5 + r[1] * 3), on(r[2])), n = vrNear(x, z), y = G(x, z);
@@ -417,6 +458,25 @@
       if (b < [0.2, 0.3, 0.62][ledge]) { const k = 0.8 + d * 0.4, g = ledge > 1 ? 1.6 : 1; tb.add(p[0], p[1] - 0.18, p[2], c * TAU, (0.6 + d * 0.9) * g, (0.5 + c * 0.6) * g, [k, k, k * 0.95]); st.bushes++; }
       else { tg.add(p[0], p[1] - 0.1, p[2], h + (c - 0.5) * 1.6, 0.9 + d * 0.7, 0.5 + c * 0.5, tint()); st.grass++; }
     }
+    /* the soft edge: grass hangs over the asphalt's edge, except where the soil is bare, at the junctions and along the footway */
+    const E = rng(LOOK.seed + 1307), te = new IChunks(edgeGeo(lo), mat, 160), es = lo ? 1.6 : 1.12, wave = lattice(8321, Math.round(T.len / 7), 2), fine = lattice(8322, Math.round(T.len / 2.4), 2); st.edge = 0; st.tufts = 0;
+    for (let s = 14; s < T.len - 14; s += es) {
+      const i = T.idx(s), hd = Math.atan2(T.nz[i], -T.nx[i]), gr = (T.hy[Math.min(T.N - 1, i + 1)] - T.hy[i - 1]) / (2 * T.ds), a = s - T.startS;
+      for (const sd of [-1, 1]) {
+        const r = [E(), E(), E(), E(), E(), E(), E()], bar = sd > 0 ? T.br[i] : T.bl[i], f = s - i * T.ds + (r[0] - 0.5) * 0.3, at = (o) => [T.px[i] + T.nx[i] * sd * o + T.tx[i] * f, T.pz[i] + T.nz[i] * sd * o + T.tz[i] * f];
+        const shut = mouths.some(u => u[2] === sd && s > u[0] - 1.2 && s < u[1] + 1.2) || (sd > 0 && a > PAVE.s0 - 2 && a < PAVE.s1 + 2), k = 0.84 + r[6] * 0.24;
+        if (!shut && r[2] > 0.05 + 1.05 * bareAt(s, sd) && !excluded(...at(w + 0.5))) {
+          const v = 0.65 * wave(s / T.len, sd * 0.25 + 0.25) + 0.35 * fine(s / T.len, sd * 0.25 + 0.25), [x, z] = at(w + 0.24 - 0.42 * v);
+          te.add(x, T.hy[i] + gr * f - 0.01, z, hd + (sd > 0 ? 0 : Math.PI) + (r[3] - 0.5) * 0.44, 0.8 + r[4] * 0.5, 0.7 + r[5] * 0.7, [k, k * 0.94 + 0.05, k]); st.edge++;
+        }
+        for (let q = 0; q < (lo ? 0 : 2); q++) {   // low tufts: few in the mown grass, more towards the fence and on the slope past it
+          const c = [E(), E(), E(), E()], o = w + 0.7 + (bar + 2.4 - w - 0.7) * Math.pow(c[0], 0.6), [x, z] = at(o); if (shut && o < bar || excluded(x, z)) continue;
+          const n = vrNear(x, z), h = vergeAt(i, sd, o), y = h > -8 ? T.hy[i] + gr * f + h : G(x, z), t = clamp((o - w) / (bar - w), 0.2, 1.3); if (n.i >= 0 && Math.abs(n.i - i) * T.ds > 30 || y < T.hy[i] - 1.6) continue;
+          if (c[2] > 0.45 + 0.6 * t) continue; const j = 0.86 + c[3] * 0.2; tg.add(x, y - 0.03, z, c[1] * TAU, 0.45 + c[3] * 0.35 + t * 0.2, (0.1 + c[3] * 0.1) * (0.6 + t), c[1] < 0.12 ? [j * 1.08, j, j * 0.84] : [j, j, j * 0.95]); st.tufts++;
+        }
+      }
+    }
+    te.addTo(root, false);
     tg.addTo(root, false); tb.addTo(root, false);
   }
 
@@ -882,11 +942,20 @@
   /* ---- the verge at the walls: the shared pass shades it from the grass by the asphalt to the coping's pale stone at the wall, and the wall stands ~8 m out
      here: a light strip metres wide that ends as if cut off. Those points (the coping's colour, 0.62 : 0.6 : 0.56) take the grass's ---- */
   function grassToWall(root, st) {
-    st.toWall = 0;
+    st.toWall = 0; st.ditch = 0; const DIM = [0.86, 0.9, 0.84];
     for (const m of root.children) {
       const c = m.isMesh && !m.isInstancedMesh && m.material.map && m.geometry.attributes.color; if (!c) continue;
       const s = c.normalized ? 255 : 1, a = c.array;
       for (let k = 0; k < a.length; k += c.itemSize) { const r = a[k], q = r / s / 0.62; if (q > 0.88 && q < 1.06 && Math.abs(r / a[k + 1] - 0.62 / 0.6) < 0.008 && Math.abs(r / a[k + 2] - 0.62 / 0.56) < 0.012) { a[k] = 0.41 * q * s; a[k + 1] = 0.462 * q * s; a[k + 2] = 0.325 * q * s; st.toWall++; } }
+      if (m.material.map === API.vrGritTex()) {   // the ditch's bare earth grows over, and towards the fence the mown grass takes the darker tone of the ground, so that no straight seam shows where the two meet
+        const p = m.geometry.attributes.position.array;
+        for (let v = 0, k = 0; k < a.length; v += 3, k += c.itemSize) {
+          const r = a[k], q = r / s / 0.47, i = vrNear(p[v], p[v + 2]).i; if (i < 0) continue;
+          if (q > 0.85 && q < 1.1 && Math.abs(r / a[k + 1] - 0.47 / 0.45) < 0.008 && Math.abs(r / a[k + 2] - 0.47 / 0.42) < 0.012) { a[k] = 0.4 * q * s; a[k + 1] = 0.45 * q * s; a[k + 2] = 0.317 * q * s; st.ditch++; }
+          const l = (p[v] - T.px[i]) * T.nx[i] + (p[v + 2] - T.pz[i]) * T.nz[i], t = clamp((Math.abs(l) - (l > 0 ? T.br[i] : T.bl[i]) + 1.3) / 1.6, 0, 1), g = a[k + 1] / Math.max(1, a[k]) > 1.02 || s === 1 && a[k + 1] > a[k] * 1.02;
+          if (g && t > 0) for (let j = 0; j < 3; j++) a[k + j] *= 1 + (DIM[j] - 1) * t;
+        }
+      }
       c.needsUpdate = true;
     }
   }
@@ -920,7 +989,7 @@
       tc.addTo(root, true);
     }
     village(root, out, st, scen, church);
-    const bare = basaltPic(out); faces(root, tMat, bare, st); verges(root, out, matV, excluded, st); boulders(root, bare, st); grassToWall(root, st);
+    const bare = basaltPic(out); faces(root, tMat, bare, st); verges(root, out, matV, excluded, vergeAt, st); boulders(root, bare, st); grassToWall(root, st);
     shoulder(root, out, vergeAt, excluded, st);
     carParks(scen, root, out, pulls, st);
     footway(root, out, vergeAt, st);
