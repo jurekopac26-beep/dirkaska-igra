@@ -1402,7 +1402,10 @@
     // (wet asphalt and the sky it mirrors look the same in the sun and in the shade), only the sun's glint on the water is lit
     {
       const R = rng(6637), R2 = rng(6653), gw = new GB(false, true), lump = valueNoise2(6641, 7), wet = [new Float32Array(T.N), new Float32Array(T.N)], i0 = T.idx(s0 + 4400);
-      const WA = [0.06, 0.068, 0.085], SKY = [0.66, 0.73, 0.86], DEEP = [0.13, 0.16, 0.22], C = (c, a) => [c[0], c[1], c[2], a], pud = [];
+      // (the gravel road, def.roadSurface 'makadam': damp gravel is the same gravel, only darker: the film and the rivulets multiply what lies under them, down to
+      // ~0.64 of the dry tone, a little warmer; no near-black film, no mirror puddles lying flat over the gravel's relief)
+      const mkW = T.def.roadSurface === 'makadam';
+      const WA = [0.06, 0.068, 0.085], SKY = [0.66, 0.73, 0.86], DEEP = [0.13, 0.16, 0.22], C = mkW ? (c, a) => [1 - 0.47 * a, 1 - 0.5 * a, 1 - 0.53 * a, 1] : (c, a) => [c[0], c[1], c[2], a], pud = [];
       for (const e of K.excl) {
         if (e.r !== 3.2 || !K.crSoft.has(e)) continue;
         let bi = -1, bd = 1e9; for (let i = i0; i < T.N; i++) { const d = (e.x - T.px[i]) ** 2 + (e.z - T.pz[i]) ** 2; if (d < bd) { bd = d; bi = i; } }
@@ -1437,7 +1440,7 @@
       }
       // puddles in the film by about every third bank piece's stretch: long and lopsided along the edge, a dark wet rim, the water dark where it mirrors the
       // ground and pale with the sky towards its northern edge (the high cameras look north), a soft edge
-      for (let k = 0; k < pud.length; k += 2) {
+      for (let k = 0; k < pud.length && !mkW; k += 2) {
         if (R2() > 0.36) continue;
         const bi = pud[k], side = pud[k + 1] ? 1 : -1, i = clamp(bi + Math.round((R2() - 0.5) * 6 / ds), 1, T.N - 2), o = side * (w - 0.45 - R2() * 1.6), L = 1.4 + R2() * 1.8, Wd = 0.38 + R2() * 0.4;
         if (wet[pud[k + 1]][i] < 0.5) continue;
@@ -1449,7 +1452,10 @@
         for (let q = 0; q < n; q++) { const q1 = (q + 1) % n;
           gw.triO(mid, A[q], A[q1], C(mx(0.38), 0.64), [cx, y - 5, cz], sk(q), sk(q1)); gw.quadUp(A[q], B[q], B[q1], A[q1], [sk(q), cB, cB, sk(q1)]); gw.quadUp(B[q], D[q], D[q1], B[q1], [cB, cD, cD, cB]); }
       }
-      if (!gw.empty) {
+      if (!gw.empty && mkW) {
+        const mt = new THREE.MeshBasicMaterial({ vertexColors: true, blending: THREE.MultiplyBlending, transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+        const m = new THREE.Mesh(gw.geometry(), mt); m.renderOrder = 1; m.matrixAutoUpdate = false; root.add(m);
+      } else if (!gw.empty) {
         const mt = new THREE.MeshPhongMaterial({ vertexColors: true, transparent: true, depthWrite: false, shininess: 28, specular: 0x9aa3ae, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
         mt.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_fragment>', 'outgoingLight = diffuseColor.rgb + reflectedLight.directSpecular;'); };   // (unlit colour + the sun's glint)
         mt.customProgramCacheKey = () => 'pkWet';
@@ -4224,6 +4230,9 @@
       const jGap = pkJN().filter(J => J.sd).map(J => { const h = (J.W / 2 + J.fl) / Math.sin(J.a); return [J.sd, J.s - h, J.s + h]; });
       out.cestaRob = jGap.map(([sd, a, b]) => [a - 1, b + 1, sd]);   // (World.cesta: the asphalt's edge whole across the mouths)
       const jCut = (a, b, sd) => { let P = [[a, b]]; for (const [g, g0, g1] of jGap) if (g === sd && g1 > a && g0 < b) P = [].concat(...P.map(([x, y]) => [[x, Math.min(y, g0)], [Math.max(x, g1), y]].filter(([u, v]) => v - u > 0.05))); return P; };
+      // the gravel road's windrow: 5-10 cm high, its height and tone varying along it, flat across the side roads' mouths
+      const wrH = (i, sd) => { const s = i * T.ds; for (const [g, g0, g1] of jGap) if (g === sd && s > g0 - 3 && s < g1 + 3) return 0.012; return 0.05 + 0.05 * nF(s / 6, 90 + sd * 3); };
+      const wrC = (i, sd, f) => { const q = f * (0.93 + 0.14 * nF(i * T.ds / 9, 40 + sd)), e = shade(i, sd * w); return [e[0] * q, e[1] * q, e[2] * q]; };
       let gs = null;   // (the gravel strip: few vertices, chunks 4 times as long)
       for (let c0 = 0; c0 < N - 1; c0 += RC) {
         if (c0 && (c0 / RC) % Math.ceil(XN / 4) === 0) yield;   // (krog 6: the road chunks over a few frames)
@@ -4238,6 +4247,12 @@
           for (const side of [-1, 1]) {
             const ci = vc[side > 0 ? 1 : 0][i], cj = vc[side > 0 ? 1 : 0][j];
             const ga = gv(i, side), gb = gv(j, side), gai = [ga[0] * gIn[0] * 1.15, ga[1] * gIn[1] * 1.15, ga[2] * gIn[2] * 1.15], gbi = [gb[0] * gIn[0] * 1.15, gb[1] * gIn[1] * 1.15, gb[2] * gIn[2] * 1.15];   // (coarse: the texture's stones ~5-25 cm)
+            if (mk) {   // (the gravel: the grader's light windrow at the roadway's edge, a low ridge of the road's own loose gravel in the road's material, not a flat strip of coarse stones)
+              const oc = w + 0.4, hi = wrH(i, side), hj = wrH(j, side), ei = shade(i, side * w), ej = shade(j, side * w), ti = wrC(i, side, 1.07), tj = wrC(j, side, 1.07), di = wrC(i, side, 0.86), dj = wrC(j, side, 0.86);
+              const ru = (o) => (side * o + w) / tileL;
+              gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * oc, hi), Pt(j, side * oc, hj), Pt(j, side * w, 0.012), [ei, ti, tj, ej], [[ru(w), v0], [ru(oc), v0], [ru(oc), v1], [ru(w), v1]]);
+              gs.quadUp(Pt(i, side * oc, hi), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * oc, hj), [ti, di, dj, tj], [[ru(oc), v0], [ru(w + sw), v0], [ru(w + sw), v1], [ru(oc), v1]]);
+            } else
             gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [gai, ga, gb, gbi], [[0, s0 * 6 / 7], [sw / 7, s0 * 6 / 7], [sw / 7, s1 * 6 / 7], [0, s1 * 6 / 7]]);
             const qi = vp[side > 0 ? 1 : 0][i], qj = vp[side > 0 ? 1 : 0][j];
             for (let k = 0; k < 3; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
@@ -4253,7 +4268,7 @@
           g.setAttribute('position', new THREE.Float32BufferAttribute(cat(q => q.P), 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(cat(q => q.N), 3));
           g.setAttribute('color', new THREE.Float32BufferAttribute(cat(q => q.C), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(cat(q => q.U), 2)); g.setAttribute('paint', new THREE.BufferAttribute(paint, 1)); g.computeBoundingSphere();
           const m = new THREE.Mesh(g, mk ? gMat : aMat); m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); }
-        if ((c0 + RC) % (RC * 4) === 0 || c0 + RC >= N - 1) addM(gs, sMat);
+        if ((c0 + RC) % (RC * 4) === 0 || c0 + RC >= N - 1) addM(gs, mk ? gMat : sMat);
       }
       // chequered start and finish lines (a mesh each: drawn only there)
       const qMat = new THREE.MeshLambertMaterial({ map: tex.checker }), uM = Math.round(w * 2 / 0.8) / 16; tex.checker.repeat.set(1, 1);

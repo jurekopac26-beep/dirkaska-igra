@@ -15,15 +15,16 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   const base = def.look.build;
   def.look.build = function (K) {
     base.call(this, K);
+    const fit = K.deliOn || {};   // (the garage's parts fitted: their options in the place of this file's own pieces)
     const CH = K.chrome, DK = [0.09, 0.09, 0.1], PL = [0.14, 0.14, 0.15], PL2 = [0.22, 0.22, 0.23], IN = { inner: true, part: 'body' };
     // the nose: a taller chrome-framed grille over the slim one; in each head lamp two projector lenses and a daylight strip under them
-    K.grille(N + 0.002, hlY, 0, 0.56, 0.14, { slats: 4, frame: CH, frameH: 0.014 });
-    for (const sd of [-1, 1]) { const host = sd < 0 ? 'headL' : 'headR';
+    if (!fit.maska) K.grille(N + 0.002, hlY, 0, 0.56, 0.14, { slats: 4, frame: CH, frameH: 0.014 });
+    if (!fit.zarometi) for (const sd of [-1, 1]) { const host = sd < 0 ? 'headL' : 'headR';
       for (const dz of [-0.07, 0.07]) K.discX(N + 0.011, hlY + 0.008, sd * hlZ + dz, 0.026, 8, CH, 1, { host });
       K.rect(N + 0.0105, hlY - 0.04, sd * hlZ, 0.24, 0.012, K.lampHead, { host }); }
     // the tail: a chrome strip across the boot lid between the lamps; in each lamp a divider and the reversing lamp
     K.rect(T - 0.007, tlY, 0, 2 * (tlZ - 0.19) - 0.04, 0.03, CH, { dir: '-x', host: 'trunk' });
-    for (const sd of [-1, 1]) { const host = sd < 0 ? 'tailL' : 'tailR';
+    if (!fit.zadnje_luci) for (const sd of [-1, 1]) { const host = sd < 0 ? 'tailL' : 'tailR';
       K.rect(T - 0.012, tlY + 0.012, sd * tlZ, 0.33, 0.008, [0.36, 0.06, 0.06], { dir: '-x', host });
       K.rect(T - 0.012, tlY - 0.035, sd * (tlZ - 0.09), 0.1, 0.028, [0.93, 0.93, 0.92], { dir: '-x', host }); }
     // the sides: chrome rubbing strips on the doors
@@ -31,7 +32,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       K.rect((x0 + xB) / 2, y0 + 0.28, sd * (w + 0.012), x0 - xB - 0.08, 0.022, CH, { dir, host: sd < 0 ? 'doorL' : 'doorR' });
       K.rect((xB + xRD) / 2, y0 + 0.28, sd * (w + 0.012), xB - xRD - 0.08, 0.022, CH, { dir, host: 'body' }); }
     // the fin aerial on the roof's rear
-    K.part('aerial', () => { K.box(-1.16, 1.345, 0, 0.16, 0.035, 0.05, 0, K.paint); K.box(-1.14, 1.375, 0, 0.09, 0.03, 0.04, 0, K.paint); }, { noDent: true });
+    K.part('aerial', () => { const st = () => { K.box(-1.16, 1.345, 0, 0.16, 0.035, 0.05, 0, K.paint); K.box(-1.14, 1.375, 0, 0.09, 0.03, 0.04, 0, K.paint); };
+      if (def.mounts && def.mounts.antena) fit.antena = K.deli('antena', st); else st(); }, { noDent: true });
     // inside: the steering wheel (a rim round the column's axis, its face tilted back, two spokes, the hub, the column), the console with
     // the gear lever, the headrests, the third brake lamp on the parcel shelf
     { const C = [0.6, 0.9, -0.37], ax = [0.6, -0.8], R = 0.18, rr = 0.016, e2 = [-ax[1], ax[0]];
