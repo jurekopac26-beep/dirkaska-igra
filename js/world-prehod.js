@@ -151,7 +151,8 @@ vec3 prBarva(vec3 c0, vec3 C, vec3 go) {
       const K = KR[si], M = Math.ceil(7 / ds), F = new Float32Array(N).fill(1);
       for (let i = 0; i < N; i++) { const j = open ? Math.min(N - 1, i + 1) : (i + 1) % N; if ((K[i] > 0) === (K[j] > 0)) continue; for (let h = -M; h <= M + 1; h++) { const q = open ? i + h : (i + h + N) % N; if (q >= 0 && q < N) F[q] = Math.min(F[q], LIN(2.5, 7, Math.abs(h - 0.5) * ds)); } }
       for (let i = 0; i < N; i++) W[i] *= F[i]; }
-    return o.prehod = R;
+    // not among the world's own keys: js/perf-gore.js would take the ground and the shoulders for held by it, and leave their pieces unjoined
+    return Object.defineProperty(o, 'prehod', { value: R, enumerable: false, configurable: true, writable: true }).prehod;
   }
 
   // the ground and the shoulder, after everyone else has set their shaders (the grass, js/world.js grassLook)
