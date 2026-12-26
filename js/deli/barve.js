@@ -256,16 +256,20 @@
   const SUN = { 1: { c: BLK }, 2: { c: WHT }, 3: { c: YEL }, 4: { c: 's' }, 5: { c: [0.1, 0.25, 0.75], fade: true }, 6: { c: [0.08, 0.5, 0.2], fade: true }, 7: { c: [0.3, 0.31, 0.33], fade: true },
     8: { rainbow: true }, 9: { c: BLK, txt: '07', tc: WHT }, 10: { c: BLK, txt: 'DRIVER', tc: WHT }, 11: { c: WHT, txt: 'SLOVENIJA', tc: [0.1, 0.25, 0.75] }, 12: { c: BLK, txt: 'DRIVER CO-DRIVER', tc: YEL },
     13: { c: WHT, refl: true }, 14: { c: 's', print: true }, 15: { c: [0.16, 0.16, 0.17], perf: true }, 16: { c: 's', print: true, refl: true } };
-  function soncni_pas(K, n, m) {
+  // (how deep the band comes, by level: a narrow strip, the whole band, the deepest with its two ends drawn down along the pillars (the middle, the driver's view, stays free))
+  const SUND = { 1: 0.6, 8: 1, 16: 1.12 }, SUNE = { 16: 0.5 }, SUNL = { jezek: 0.005, zmaj: 0.005 };   // (SUNL: the deepest a little higher over a strongly crowned windscreen)
+  function soncni_pas(K, n, m, M) {
     // (the band from the windscreen's top edge down, over its whole width to the A-pillars: at each x out to the top's crease, wt)
-    const o = SUN[n]; if (!o) return; const ly = m.pane ? paneLayer(K, m.pane, m.part) : layer(K), LD = ly.LD, X = m.x || [0.16, 0.31], c = (q) => q === 's' ? K.strp : q, x0 = X[0], x1 = X[1], d = x1 - x0;
-    const up = m.lift || 0;   // (lift: over a windscreen whose glass panels bulge over the top's line, MIŠKA's one panel from the roof to the cowl)
+    const o = SUN[n]; if (!o) return; const ly = m.pane ? paneLayer(K, m.pane, m.part) : layer(K), LD = ly.LD, X = m.x || [0.16, 0.31], c = (q) => q === 's' ? K.strp : q, x0 = X[0], x1 = X[0] + (X[1] - X[0]) * (SUND[n] || 1), d = x1 - x0;
+    const up = (m.lift || 0) + (SUNE[n] && M && SUNL[M.id] || 0);   // (lift: over a windscreen whose glass panels bulge over the top's line, MIŠKA's one panel from the roof to the cowl)
     const W = (x) => m.w != null ? m.w : LD.prop(x, 'wt') + 0.004, band = (xa, xb, col, lift) => ly.top([[xa, -W(xa)], [xb, -W(xb)], [xb, W(xb)], [xa, W(xa)]], col, (lift || 0.006) + up), Wm = W(x0);
     if (o.rainbow) { const RB = [[0.85, 0.12, 0.1], [0.95, 0.55, 0.08], [0.95, 0.85, 0.1], [0.15, 0.6, 0.25], [0.15, 0.35, 0.85]]; RB.forEach((col, i) => band(x0 + d * i / 5, x0 + d * (i + 1) / 5, col)); return; }
     if (o.fade) { band(x0, x0 + d * 0.55, c(o.c)); band(x0 + d * 0.55, x0 + d * 0.78, K.shade(c(o.c), 0.7)); band(x0 + d * 0.78, x1, K.shade(c(o.c), 0.45)); return; }
     if (o.perf) { band(x0, x0 + d * 0.4, c(o.c)); const k = K.hi ? 22 : 14; for (let r = 0; r < 3; r++) for (let i = 0; i < k; i++) { const xs = x0 + d * (0.45 + r * 0.19), z = -Wm + (i + 0.5 + (r % 2) * 0.5) * 2 * Wm / (k + 0.5);
       ly.top(rect(xs, z - 0.012, xs + d * 0.1, z + 0.012), c(o.c), 0.006 + up); } return; }
-    band(x0, x1, c(o.c));
+    if (SUNE[n]) { band(x0, (x0 + x1) / 2, c(o.c)); band((x0 + x1) / 2, x1, c(o.c)); } else band(x0, x1, c(o.c));   // (the deepest in two, over the crown)
+    if (SUNE[n]) { const e = d * SUNE[n], w = W(x1), we = W(x1 + e); for (const s of [-1, 1]) { const q = [x1 + e / 2, s * (w * 0.4 + we) / 2], T = (f) => ly.top(s > 0 ? f : f.reverse(), c(o.c), 0.009 + up);   // (the slant in two, over the glass's crown)
+        T([[x1, s * w * 0.4], q, [x1, s * w]]); T([q, [x1 + e, s * we], [x1, s * w]]); } }
     if (o.print) for (let i = 0; i < 8; i++) { const z = -Wm + (i + 0.5) * 2 * Wm / 8; ly.top([[x0 + d * 0.15, z - 0.05], [x1 - d * 0.15, z], [x0 + d * 0.15, z + 0.05]], i % 2 ? BLK : WHT, 0.008 + up); }
     if (o.txt) { const G = glyphRects(o.txt), px = Math.min(d * 0.8 / 7, 2 * Wm * 0.9 / G.cols), zs = G.cols * px / 2, xt = x0 + (d - 7 * px) / 2;   // (read from the front: left to right is the car's right to left)
       for (const [c0, r0, c1, r1] of G.R) ly.top(rect(xt + r0 * px, zs - c1 * px, xt + r1 * px, zs - c0 * px), c(o.tc), 0.009 + up); }
@@ -277,24 +281,39 @@
     5: { cap: [0.72, 0.73, 0.76], ring: [0.5, 0.51, 0.54], grip: 6 }, 6: { cap: [0.72, 0.73, 0.76], ring: [0.5, 0.51, 0.54], bolts: 6 }, 7: { cap: [0.82, 0.12, 0.12], ring: [0.55, 0.06, 0.06], grip: 6 }, 8: { cap: [0.15, 0.35, 0.85], ring: [0.08, 0.18, 0.5], grip: 6 },
     9: { cap: 's', ring: BLK, grip: 4 }, 10: { cap: [0.78, 0.79, 0.82], ring: BLK, bolts: 8, lever: [0.82, 0.12, 0.12] }, 11: { cap: [0.68, 0.69, 0.72], ring: [0.86, 0.87, 0.9], lever: [0.15, 0.15, 0.16], big: 1.2 },
     12: { cap: [0.82, 0.83, 0.86], ring: [0.3, 0.31, 0.34], bolts: 8, flush: true, big: 1.25 }, 13: { cap: [0.08, 0.08, 0.09], ring: [0.16, 0.16, 0.17], grip: 8, weave: true }, 14: { cap: [0.08, 0.08, 0.09], ring: CHR, grip: 8, weave: true },
-    15: { cap: [0.55, 0.56, 0.6], ring: [0.36, 0.37, 0.4], bolts: 8 }, 16: { cap: [0.86, 0.6, 0.12], ring: BLK, bolts: 8, lever: BLK, big: 1.35, quick: true } };
-  function zamasek(K, n, m) {
-    const o = ZAM[n]; if (!o) return; const r = (m.r || 0.045) * (o.big || 1), sd = Math.sign(m.z) || 1, x = m.x, y = m.y, z0 = m.z, c = (q) => q === 'p' ? K.paint : q === 's' ? K.strp : q;
+    15: { cap: [0.55, 0.56, 0.6], ring: [0.36, 0.37, 0.4], bolts: 8 }, 16: { twin: true } };
+  // (4 a chromed flap on its hinge, 7 a wide anodised ring with a tall cap, 16 the endurance cars' panel: two dry-break valves, one to fill, one to vent)
+  Object.assign(ZAM[4], { hinge: true }); Object.assign(ZAM[7], { bolts: 8, big: 1.45, tall: 0.022 });
+  const ZAMY = { jelen: -0.03, zmaj: -0.04, vran: -0.02, pkompaktni: -0.05, predsednik: 0.03 };   // (moved down or up: the bigger ones clear of the window's sill, of the wheel's arch)
+  function zamasek(K, n, m, M) {
+    const o = ZAM[n]; if (!o) return; const r = (m.r || 0.045) * (o.big || 1), sd = Math.sign(m.z) || 1, x = m.x, y = m.y + (M && ZAMY[M.id] || 0), z0 = m.z, c = (q) => q === 'p' ? K.paint : q === 's' ? K.strp : q;
     // (tilt: the side's dz/dx where it tapers in plan (z > 0 side): the cap laid on that plane, its layers out along its normal)
     const ta = m.tilt ? Math.atan(m.tilt) : 0, tc = Math.cos(ta), ts = Math.sin(ta);
     const P = m.top ? (u, v, l) => [x + u, y + l, z0 - v] : m.tilt ? (u, v, l) => [x + u * tc - l * ts, y + v, z0 + sd * (u * ts + l * tc)] : (u, v, l) => [x + u, y + v, z0 + sd * l], host = { part: m.top && m.part || 'body' };   // (top: true, a filler on a deck or a scuttle, the cap lying on it face up: BLISK's, STRELICA's)
     const disc = (R, l, col, k, cu, cv) => { const q = K.hi ? k : Math.max(6, Math.round(k * 0.6)), pts = []; for (let i = 0; i < q; i++) { const a = i / q * Math.PI * 2; pts.push(P((cu || 0) + Math.cos(a) * R, (cv || 0) + Math.sin(a) * R, l)); }
       K.face(sd > 0 ? pts : pts.slice().reverse(), col, host); };
     const quad = (u0, v0, u1, v1, l, col) => { const pts = [P(u0, v0, l), P(u1, v0, l), P(u1, v1, l), P(u0, v1, l)]; K.face(sd > 0 ? pts : pts.slice().reverse(), col, host); };
+    // (a rim round an outline [u, v] from l0 to l1: every part's edge goes into the skin, so on a curved or a leaning side nothing stands off it)
+    const skirt = (pts, l0, l1, col) => { for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length], f = [P(a[0], a[1], l0), P(b[0], b[1], l0), P(b[0], b[1], l1), P(a[0], a[1], l1)]; K.face(sd > 0 ? f : f.slice().reverse(), col, host); } };
+    const flat = (pts, l, col) => { const f = pts.map((p) => P(p[0], p[1], l)); K.face(sd > 0 ? f : f.slice().reverse(), col, host); }, ring = (R, k, cu, cv) => Array.from({ length: k }, (_, i) => [(cu || 0) + Math.cos(i / k * Math.PI * 2) * R, (cv || 0) + Math.sin(i / k * Math.PI * 2) * R]);
+    if (o.twin) {   // (the plate, its corners cut; on it the two valves: a gold collar, a chromed sleeve, the dark poppet)
+      const a = r * 2.75, b = r * 1.75, k = r * 0.5, pl = [[-a + k, -b], [a - k, -b], [a, -b + k], [a, b - k], [a - k, b], [-a + k, b], [-a, b - k], [-a, -b + k]], lf = 0.014, CFP = [0.11, 0.11, 0.12];
+      skirt(pl, -0.035, lf, CFP); flat(pl, lf, CFP); flat(pl.map((p) => [p[0] * 0.95, p[1] * 0.92]), lf + 0.0015, [0.17, 0.17, 0.185]);
+      for (const e of [-1, 1]) { const u = e * r * 1.27, q = K.hi ? 12 : 8, G = ring(r * 1.12, q, u, 0); skirt(G, lf, lf + 0.02, [0.62, 0.42, 0.07]); flat(G, lf + 0.02, [0.86, 0.6, 0.12]); flat(ring(r * 0.82, q, u, 0), lf + 0.0215, CHR); flat(ring(r * 0.46, 6, u, 0), lf + 0.023, BLK); }
+      for (const p of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) flat(ring(r * 0.16, K.hi ? 6 : 4, p[0] * (a - k * 0.75), p[1] * (b - k * 0.75)), lf + 0.003, CHR);
+      return; }
     if (o.flap) {   // (a flap: a rounded square over the filler, a thin dark gap round it, a lock's barrel)
-      const h = r * 1.15; quad(-h - 0.006, -h - 0.006, h + 0.006, h + 0.006, 0.0015, BLK); quad(-h, -h, h, h, 0.003, c(o.flap));
+      const h = r * 1.15; quad(-h - 0.006, -h - 0.006, h + 0.006, h + 0.006, 0.0015, BLK); if (!o.hinge) quad(-h, -h, h, h, 0.003, c(o.flap));
+      else { const q = r * 0.3, e = [[-h + q, -h], [h - q, -h], [h, -h + q], [h, h - q], [h - q, h], [-h + q, h], [-h, h - q], [-h, -h + q]]; skirt(e, -0.03, 0.007, K.shade(CHR, 0.7)); flat(e, 0.007, CHR); flat(ring(h * 0.66, K.hi ? 14 : 8), 0.0085, K.shade(CHR, 0.86));   // (a flap of polished metal, its hinge in front)
+        const g = [[h + 0.002, -h * 0.5], [h + 0.016, -h * 0.5], [h + 0.016, h * 0.5], [h + 0.002, h * 0.5]]; skirt(g, -0.02, 0.011, K.shade(CHR, 0.6)); flat(g, 0.011, CHR); }
       if (o.lock) disc(r * 0.28, 0.0045, CHR, 10, h * 0.5, 0); return; }
-    disc(r * 1.25, 0.0015, c(o.ring), 16); disc(r, o.flush ? 0.003 : 0.008, c(o.cap), 16);
+    const hc = o.tall || 0.008, hr = o.tall ? 0.005 : 0.0015; if (o.tall) skirt(ring(r * 1.25, K.hi ? 16 : 10), -0.03, hr, K.shade(c(o.ring), 0.8));
+    disc(r * 1.25, hr, c(o.ring), 16); disc(r, o.flush ? 0.003 : hc, c(o.cap), 16);
     if (!o.flush) for (let i = 0; i < (K.hi ? 8 : 6); i++) { const a0 = i / (K.hi ? 8 : 6) * Math.PI * 2, a1 = (i + 1) / (K.hi ? 8 : 6) * Math.PI * 2;   // (the cap's raised edge)
-      const pts = [P(Math.cos(a0) * r, Math.sin(a0) * r, 0.0015), P(Math.cos(a1) * r, Math.sin(a1) * r, 0.0015), P(Math.cos(a1) * r, Math.sin(a1) * r, 0.008), P(Math.cos(a0) * r, Math.sin(a0) * r, 0.008)]; K.face(sd > 0 ? pts : pts.slice().reverse(), K.shade(c(o.cap), 0.7), host); }
-    const top = o.flush ? 0.0045 : 0.0095;
+      const pts = [P(Math.cos(a0) * r, Math.sin(a0) * r, hr), P(Math.cos(a1) * r, Math.sin(a1) * r, hr), P(Math.cos(a1) * r, Math.sin(a1) * r, hc), P(Math.cos(a0) * r, Math.sin(a0) * r, hc)]; K.face(sd > 0 ? pts : pts.slice().reverse(), K.shade(c(o.cap), 0.7), host); }
+    const top = o.flush ? 0.0045 : hc + 0.0015;
     if (o.grip) for (let i = 0; i < o.grip; i++) { const a = i / o.grip * Math.PI * 2, u = Math.cos(a) * r * 0.62, v = Math.sin(a) * r * 0.62; disc(r * 0.13, top, K.shade(c(o.cap), 0.6), 6, u, v); }   // (finger grips)
-    if (o.bolts) for (let i = 0; i < o.bolts; i++) { const a = i / o.bolts * Math.PI * 2 + 0.2; disc(r * 0.08, 0.003, [0.25, 0.26, 0.28], 6, Math.cos(a) * r * 1.12, Math.sin(a) * r * 1.12); }   // (the ring's bolts)
+    if (o.bolts) for (let i = 0; i < o.bolts; i++) { const a = i / o.bolts * Math.PI * 2 + 0.2; disc(r * 0.08, hr + 0.0015, [0.25, 0.26, 0.28], 6, Math.cos(a) * r * 1.12, Math.sin(a) * r * 1.12); }   // (the ring's bolts)
     if (o.weave && K.hi) for (let i = -2; i <= 2; i++) quad(-r * 0.6, i * r * 0.2 - r * 0.05, r * 0.6, i * r * 0.2 + r * 0.05, top, i % 2 ? [0.13, 0.13, 0.14] : [0.06, 0.06, 0.07]);   // (the carbon's weave)
     if (o.lever) quad(-r * 0.75, -r * 0.14, r * 0.75, r * 0.14, top + 0.002, c(o.lever));   // (a flip lever across it)
     if (o.quick) disc(r * 0.3, top + 0.004, CHR, 10);
@@ -304,21 +323,29 @@
   // ================================================================ celjusti: the brake calipers behind each rim's spokes
   const CAL = { 1: [0.75, 0.06, 0.05], 2: [0.95, 0.76, 0.08], 3: [0.8, 0.62, 0.2], 4: 'p', 5: [0.86, 0.08, 0.06], 6: [1, 0.84, 0.1], 7: [0.9, 0.7, 0.25], 8: 'p',
     9: [0.66, 0.06, 0.05], 10: [0.86, 0.7, 0.07], 11: [0.72, 0.56, 0.18], 12: [0.78, 0.07, 0.06], 13: [0.95, 0.12, 0.2], 14: [0.12, 0.36, 0.95], 15: [0.98, 0.76, 0.26], 16: [0.9, 0.91, 0.94] };
+  // (the calipers grow with the level: 1 the car's own size, 3 a longer one with a window, 16 the largest, six pistons, three windows, polished; how far out: within the rim)
+  const RIMK = { std: 0.64, deep: 0.68, wire: 0.72, retro: 0.6, knob: 0.5, truck: 0.62, monster: 0.46, slick: 0.68, kart: 0.56 }, rimK = (W) => W.rimK || RIMK[W.style] || 0.64;   // (the rim's share of the wheel's radius: render.js kitWheelGeo)
+  const CALG = { 3: { r: [0.005, 0.02], a: 12, win: 1 }, 16: { r: [0.008, 0.035], a: 28, win: 3 } };
+  const calArc = (n, m, rr) => { const R = m.r || [0.075, 0.14], A = m.a || [70, 125], G = CALG[n]; return !G ? { R, A } : { R: [R[0] - G.r[0], Math.max(R[1], Math.min(R[1] + G.r[1], rr * 0.9 - 0.004))], A: [A[0] - G.a, A[1] + G.a] }; };
+  DELI.calArc = calArc;   // (tests/deli-pregled.test.js: every rim's spokes clear of them)
   function celjusti(K, n, m) {
-    const col0 = CAL[n]; if (!col0) return; const col = col0 === 'p' ? K.paint : col0, W = K.wheels || {}, R = m.r || [0.075, 0.14], A = m.a || [70, 125];
+    const col0 = CAL[n]; if (!col0) return; const col = col0 === 'p' ? K.paint : col0, W = K.wheels || {}, { R, A } = calArc(n, m, K.rw * rimK(W)), G = CALG[n];
     if (W.dish === 'rim') return;   // (a steel wheel's solid face or a hubcap (platisca 1-4) hides them, as the brakes: js/deli/bok.js FIXED)
     if (K.fitted && K.fitted.zavore) return;   // (a brake kit fitted: its own caliper wears this colour, DELI.calColour; no second one beside it)
-    const w = W.w || K.rw * 0.68, dish = W.deep || W.style === 'deep' ? 0.07 : W.style === 'slick' ? 0.035 : 0.024, zf = (K.hw * K.sz + w / 2 - dish + 0.0075) / K.sz, th = 0.035 / K.sz, q = K.hi ? 4 : 3;
+    const w = W.w || K.rw * 0.68, dish = W.deep || W.style === 'deep' ? 0.07 : W.style === 'slick' ? 0.035 : 0.024, zf = (K.hw * K.sz + w / 2 - dish + 0.0075) / K.sz, th = 0.035 / K.sz, q = (K.hi ? 4 : 3) + (n === 3 ? 1 : n === 16 ? 2 : 0);
     const lit = n >= 5 ? (n === 12 ? BLK : [0.95, 0.95, 0.93]) : null;   // (a sprayed or a premium caliper: a light flash across its face (no name on it); the two-tone's black half)
     for (const A0 of K.arches) for (const sd of [-1, 1]) {
       const cx = A0.x, cy = K.rw, P = (a, r, z) => [cx + Math.cos(rad(a)) * r / K.sx, cy + Math.sin(rad(a)) * r, sd * z], zo = zf, zi = zf - th;
       K.at(cx, cy + (R[0] + R[1]) / 2, sd * zo, () => {
-        for (let i = 0; i < q; i++) { const a0 = A[0] + (A[1] - A[0]) * i / q, a1 = A[0] + (A[1] - A[0]) * (i + 1) / q, cc = n === 12 && i >= q / 2 ? BLK : col;
+        for (let i = 0; i < q; i++) { const a0 = A[0] + (A[1] - A[0]) * i / q, a1 = A[0] + (A[1] - A[0]) * (i + 1) / q, cc = n === 12 && i >= q / 2 ? BLK : n === 16 ? [col, WHT, K.shade(col, 0.72)][i % 3] : col;   // (16: polished, the light in bands)
           const f = [P(a0, R[0], zo), P(a1, R[0], zo), P(a1, R[1], zo), P(a0, R[1], zo)];
           K.face(sd > 0 ? f.slice().reverse() : f, cc);   // (its face, out)
           const t = [P(a0, R[1], zi), P(a0, R[1], zo), P(a1, R[1], zo), P(a1, R[1], zi)]; K.face(sd > 0 ? t : t.slice().reverse(), K.shade ? (Array.isArray(cc) ? K.shade(cc, 0.75) : K.shade(cc, 0.75)) : cc); }   // (its rim edge)
         for (const a of A) { const e = [P(a, R[0], zi), P(a, R[0], zo), P(a, R[1], zo), P(a, R[1], zi)]; K.face((a === A[0]) === (sd > 0) ? e : e.slice().reverse(), Array.isArray(col) ? K.shade(col, 0.6) : K.shade(col, 0.6)); }
-        if (lit && K.hi) { const am = (A[0] + A[1]) / 2, f = [P(am - 9, R[0] + 0.022, zo + 0.0015 / K.sz), P(am + 9, R[0] + 0.022, zo + 0.0015 / K.sz), P(am + 9, R[0] + 0.03, zo + 0.0015 / K.sz), P(am - 9, R[0] + 0.03, zo + 0.0015 / K.sz)];
+        if (G) { const zw = zo + 0.0012 / K.sz, dr = R[1] - R[0], q4 = (a0, r0, a1, r1, cc) => { const f = [P(a0, r0, zw), P(a1, r0, zw), P(a1, r1, zw), P(a0, r1, zw)]; K.face(sd > 0 ? f.slice().reverse() : f, cc); };
+          for (let i = 0; i < G.win; i++) { const am = A[0] + (A[1] - A[0]) * (i + 0.5) / G.win, h = Math.min(9, (A[1] - A[0]) / G.win * 0.28); q4(am - h, R[0] + dr * 0.3, am + h, R[0] + dr * 0.72, BLK); }   // (the windows over the pads)
+          for (const am of [A[0] + 6, A[1] - 6]) q4(am - 2.5, R[0] + dr * 0.42, am + 2.5, R[0] + dr * 0.6, K.shade(col, 0.45)); }   // (its two bolts)
+        if (lit && K.hi && !G) { const am = (A[0] + A[1]) / 2, f = [P(am - 9, R[0] + 0.022, zo + 0.0015 / K.sz), P(am + 9, R[0] + 0.022, zo + 0.0015 / K.sz), P(am + 9, R[0] + 0.03, zo + 0.0015 / K.sz), P(am - 9, R[0] + 0.03, zo + 0.0015 / K.sz)];
           K.face(sd > 0 ? f.slice().reverse() : f, lit); }
       }, { part: 'body' });
     }
@@ -328,11 +355,32 @@
 
   // ================================================================ gume: the tyres' look (render.js kitBuild lays it over the wheels)
   // { knob: the tread in blocks, tyre: its rubber's colour, band: a band round the outer wall, bandR: [r0, r1] of the tyre's radius }
+  // (the three to buy are each WIDER, with a wall of their own: hub is the wheel builder's hook, drawn over the car's own tyre)
+  // out: past the car's own wall (m; a truck's half of it); pts: the wall's section from the tread in to the rim [q, z]: q 1 the tread .. 0 the rim's edge,
+  // z in outs (-1: under the car's own shoulder); cols, a section each: T rubber, B the band (in a race the compound's colour); lug: blocks round the shoulder
+  const WIDE = { 5: { out: 0.012, band: [0.75, 0.76, 0.79], pts: [[1, -1], [1, 0.5], [0.86, 1], [0.6, 1], [0.48, 1], [0, 0.3]], cols: 'TTTBT' },
+    10: { out: 0.024, band: YEL, lug: true, pts: [[0.92, -1], [0.8, 1], [0.4, 1], [0, 0.2]], cols: 'TBT' },
+    16: { out: 0.04, band: [1, 0.5, 0.08], pts: [[1, -1], [1, 0.45], [0.93, 0.8], [0.76, 1], [0.34, 1], [0, 0.15]], cols: 'TTTBT' } };
+  const wide = (o) => function (h) {
+    if (!h.full) return; const W = this, own = ((typeof Core !== 'undefined' && Core.MODELS) || []).find((M) => { const L = M.def && M.def.look && M.def.look.wheels; return L && L.hub && L.w === W.w && L.wR === W.wR; });
+    if (own) own.def.look.wheels.hub.call(W, h);   // (a car with a hub of its own, SAKAL: drawn too)
+    const g = h.g, knob = W.style === 'knob' || W.style === 'monster' || !!W.knob, r = h.rr / rimK(W), T = W.tyre || [0.065, 0.065, 0.07], T2 = T.map((v) => Math.min(1, v * 1.9 + 0.03)), WALL = [0.9, 0.9, 0.88];
+    const out = o.out * (W.style === 'truck' ? 0.5 : 1), re = r * (knob ? 0.925 : 0.965), rb = h.rr * 1.065, S = W.seg > 16 ? 20 : 16, ins = [0, 0, h.zo - 0.5], R = (q) => rb + (re - rb) * q[0], Z = (q) => h.zo + (q[1] < 0 ? -0.02 * r : q[1] * out), TAU = Math.PI * 2;
+    const is = (c, i) => Math.abs(c[0] - g.C[i]) + Math.abs(c[1] - g.C[i + 1]) + Math.abs(c[2] - g.C[i + 2]) < 0.004; let B = o.band;
+    for (let i = 0; i < g.P.length; i += 3) { const q = Math.hypot(g.P[i], g.P[i + 1]); if (q > h.rr * 1.07 && q < r * 0.96 && Math.abs(g.P[i + 2] - h.zo) < 0.008 && !is(T, i) && !is(T2, i) && !is(WALL, i)) { B = [g.C[i], g.C[i + 1], g.C[i + 2]]; break; } }   // (the race's band, hidden under this wall: its colour kept)
+    const nr = o.pts.slice(1).map((q, j) => { const a = o.pts[j], dr = R(q) - R(a), dz = Z(q) - Z(a), l = Math.hypot(dr, dz) || 1; return [dz / l, -dr / l]; }), mid = (a, b) => { const x = a[0] + b[0], y = a[1] + b[1], l = Math.hypot(x, y) || 1; return [x / l, y / l]; }, N3 = (t, v) => [Math.cos(t) * v[0], Math.sin(t) * v[0], v[1]];
+    for (let j = 0; j < nr.length; j++) { const A = o.pts[j], E = o.pts[j + 1], soft = (k) => o.cols[k] === 'T' && o.cols[j] === 'T', na = j && soft(j - 1) ? mid(nr[j - 1], nr[j]) : nr[j], nb = j + 1 < nr.length && soft(j + 1) ? mid(nr[j], nr[j + 1]) : nr[j];
+      const c = o.cols[j] === 'B' ? B : W.style === 'retro' && j === nr.length - 1 ? WALL : T;   // (a white-wall tyre keeps its white)
+      for (let i = 0; i < S; i++) { const a0 = i / S * TAU, a1 = (i + 1) / S * TAU; g.quadON(h.p(a0, Z(A), R(A)), h.p(a0, Z(E), R(E)), h.p(a1, Z(E), R(E)), h.p(a1, Z(A), R(A)), N3(a0, na), N3(a0, nb), N3(a1, nb), N3(a1, na), ins, c, c, c, c); } }
+    if (o.lug) for (let i = 1; i < S; i += 2) { const a0 = i / S * TAU, a1 = (i + 1) / S * TAU, z0 = h.zo - 0.012 * r, z1 = h.zo + out * 1.15, r2 = re * 0.985, r0 = rb + (re - rb) * 0.7, c = T.map((v) => v * 1.5 + 0.02), inb = h.p((a0 + a1) / 2, (z0 + z1) / 2, (r0 + re) / 2);   // (the shoulder's blocks)
+      g.quadO(h.p(a0, z0, re), h.p(a0, z1, r2), h.p(a1, z1, r2), h.p(a1, z0, re), c, inb); g.quadO(h.p(a0, z1, r2), h.p(a0, z1, r0), h.p(a1, z1, r0), h.p(a1, z1, r2), c, inb);
+      for (const a of [a0, a1]) g.quadO(h.p(a, z0, re), h.p(a, z1, r2), h.p(a, z1, r0), h.p(a, z0, r0), c, inb); }
+  };
   const TYRE = { 1: { tyre: [0.1, 0.1, 0.105] }, 2: { band: [0.42, 0.43, 0.45], bandR: [0.86, 0.875] }, 3: {}, 4: { knob: true, band: [0.62, 0.7, 0.85], bandR: [0.86, 0.875] },
-    5: { band: [0.75, 0.76, 0.79], bandR: [0.86, 0.875] }, 6: { knob: true, tyre: [0.075, 0.07, 0.065] }, 7: { knob: true, band: [0.2, 0.62, 0.3] }, 8: { knob: true, band: WHT },
-    9: { band: YEL, bandR: [0.85, 0.87] }, 10: { band: YEL }, 11: { knob: true, band: WHT, bandR: [0.83, 0.89] }, 12: { knob: true, band: [0.2, 0.45, 0.95] },
+    5: { hub: wide(WIDE[5]) }, 6: { knob: true, tyre: [0.075, 0.07, 0.065] }, 7: { knob: true, band: [0.2, 0.62, 0.3] }, 8: { knob: true, band: WHT },
+    9: { band: YEL, bandR: [0.85, 0.87] }, 10: { hub: wide(WIDE[10]) }, 11: { knob: true, band: WHT, bandR: [0.83, 0.89] }, 12: { knob: true, band: [0.2, 0.45, 0.95] },
     13: { tyre: [0.045, 0.045, 0.05], band: [0.85, 0.12, 0.1] }, 14: { band: [0.2, 0.45, 0.95], bandR: [0.83, 0.89] }, 15: { tyre: [0.045, 0.045, 0.05], band: [0.85, 0.12, 0.1], bandR: [0.83, 0.89] },
-    16: { tyre: [0.045, 0.045, 0.05], band: [1, 0.5, 0.08], bandR: [0.83, 0.89] } };
+    16: { tyre: [0.045, 0.045, 0.05], hub: wide(WIDE[16]) } };
   DELI.tyreLook = (n) => TYRE[n] ? Object.assign({}, TYRE[n]) : {};
 
   // ================================================================ the car's look: finish, tint, stripes' sheen, underglow (DELI.dress)

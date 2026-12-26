@@ -181,7 +181,7 @@ for (const p of [0].concat(D.nums('platisca'))) { const PL = p ? D.wheel(p) : {}
         if (u >= -1e-9 && v >= -1e-9 && w >= -1e-9) { const zz = u * a[2] + v * b[2] + w * c[2]; if (zz > best) best = zz; } } return best; };
       let worst = -Infinity; for (const t of nAll) if (nz(t) > 0.5 && Math.min(t[0][2], t[1][2], t[2][2]) >= zMax - 0.012) for (const c of samp(t, 3)) worst = Math.max(worst, zAt(c[0], c[1]) - c[2]);
       worstNut = Math.max(worstNut, worst); if (worst > 0.0005) nutBad.push(`platisca ${p} matice ${mz}: ${mm(worst)} under the face`); }
-    if (z === D.nums('zavore')[0] && !FIXED) { const cr = (MO.celjusti || {}).r || [0.075, 0.14]; let lo = Infinity; for (const [q, zz] of fq) if (q >= cr[0] && q <= cr[1] && zz < lo) lo = zz;
+    if (z === D.nums('zavore')[0] && !FIXED) { const cr = D.calArc(16, MO.celjusti || {}, h.rr).R; let lo = Infinity; for (const [q, zz] of fq) if (q >= cr[0] && q <= cr[1] && zz < lo) lo = zz;
       if (lo < h.zd + 0.0075 + 0.0015 + 0.0005) celBad.push(`platisca ${p}: the spokes ${mm(lo - h.zd)} over the dish`); }   // (the body's calipers: their face 7.5 mm over it, its flash 1.5 mm more)
   } }
 D.build = build0;
