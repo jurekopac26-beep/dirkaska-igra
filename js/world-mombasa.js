@@ -62,7 +62,7 @@
       const c = [0.3, 0.42, 0.18];
       for (const [x, y, z, r, k] of [[0, 0.72, 0, 0.33, 1.05], [0.22, 0.6, 0.06, 0.25, 1], [-0.16, 0.61, 0.19, 0.25, 0.92], [-0.1, 0.63, -0.21, 0.24, 1.06]]) moGruda(g, x, y, z, r, 0.78, c.map(v => v * k), R, 0.2, 0.6, 1.12, !x);   // (the top one rounder: it is the one seen from the chase camera)
     } else if (kind === 2) {
-      const bark = [0.58, 0.54, 0.5];
+      const bark = [0.8, 0.77, 0.73];   // (the smooth grey bark of a baobab; darker, it read as charcoal in its own crown's shade)
       moTube(g, [[0, -0.02, 0], [0.01, 0.16, 0.01], [0, 0.36, 0], [0, 0.5, 0]], [0.15, 0.135, 0.115, 0.06], 6, bark);
       const c = [0.34, 0.45, 0.2];
       for (let k = 0; k < 5; k++) {
@@ -360,6 +360,7 @@
       for (let k = 0; k < P.length; k++) { const [ax, az] = P[k], [cx, cz] = P[(k + 1) % P.length], n = Math.max(1, Math.ceil(Math.hypot(cx - ax, cz - az) / 0.5)); for (let q = 0; q < n; q++) if (OB.naAsfaltu(ax + (cx - ax) * q / n, az + (cz - az) * q / n)) return true; }
       return false;
     };
+    const NAD = LD.bld[102];   // (OSM w1482048866 is building=roof: an open canopy, drawn below in place of a house)
     for (const [bx, bz, Lb, Wb, ang, Hb, k0] of LD.bld) {
       if (inFort(bx, bz, 4) || inView(bx, bz, Math.max(Lb, Wb) / 2)) continue;   // (the fortress's own buildings are its model's; the view of it stays open)
       const ca = Math.cos(ang), sa = Math.sin(ang), corners = [[Lb / 2, Wb / 2], [Lb / 2, -Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2]].map(([a, b]) => [bx + ca * a - sa * b, bz + sa * a + ca * b]);
@@ -368,9 +369,10 @@
       if (clash || sea || Lb < 2.2 || Wb < 2.2) continue;
       let srHit = false; { const u2 = Math.ceil(Lb / 4), v2 = Math.ceil(Wb / 4); for (let u = 0; u <= u2 && !srHit; u++) for (let v = 0; v <= v2; v++) { const a = (u / u2 - 0.5) * Lb, b = (v / v2 - 0.5) * Wb; if (inSR(bx + ca * a - sa * b, bz + sa * a + ca * b, -1.8)) { srHit = true; break; } } }
       const voz = !srHit && naVozu(bx, bz, Lb, Wb, ang);   // (drawn hidden as a whole, so that R runs on as before; its cut-back blocks below, in its own colour)
-      const g = srHit || voz ? off : scen.get(bx, bz), hk = crH(bx, bz, 11), area = Lb * Wb, big = k0 === 5 || k0 === 6 || k0 === 9 || area > 240;
+      const nad = bx === NAD[0] && bz === NAD[1], g = srHit || voz || nad ? off : scen.get(bx, bz), hk = crH(bx, bz, 11), area = Lb * Wb, big = k0 === 5 || k0 === 6 || k0 === 9 || area > 240;
       const hh = Hb || (big ? (3 + Math.floor(hk * 2)) * 3.1 : area < 45 || k0 === 4 ? 3 + hk : 6.2 + hk * 1.4), wc = vary(MB.stena(bx, bz, crH(bx, bz, 12)), R, 0.05);
       house(g, bx, bz, Lb, Wb, ang, y0, hh, big || crH(bx, bz, 15) < 0.7, wc);
+      if (nad && !srHit && !voz) World.ext.mombasaNadstresek((...a) => box(scen.get(bx, bz), ...a), bx, bz, Lb, Wb, ang, y0);
       if (voz) VOZ.push([bx, bz, Lb, Wb, ang, hh, big || crH(bx, bz, 15) < 0.7, wc]);
       if (!srHit && !voz) nBld++; CR.block(bx, bz, Lb, Wb, ang); exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 2);   // (the whole footprint stays closed to the crowd, the trees and the fill, as before)
     }
@@ -673,14 +675,12 @@
     {
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
-      const vg = [0.92, 0.82, 0.68], dirt = [0.96, 0.78, 0.6];
+      const barve = (i, side, pts) => World.ext.mombasaBankina({ d: dS(i * ds), side: OBALA(i) === side, x: T.px[i], z: T.pz[i], P, lc: nrLCf, gc: pts.map((p, k) => (k ? API.nrGCol(p[0], p[2]) : null)), p: pts });
       for (let c0 = 0; c0 < N - 1; c0 += RC) {
         const gv = new RB(true), pv = [-1, -1];
         for (let i = c0; i <= Math.min(c0 + RC, N - 1); i++) {
-          const wr = 0.2 + 0.6 * sstep(0.4, 0.85, P.n7(T.px[i], T.pz[i])), vw = [lerp(vg[0], dirt[0], wr), lerp(vg[1], dirt[1], wr), lerp(vg[2], dirt[2], wr)];
-          const tr = sstep(1345, 1375, dS(i * ds)) * (0.35 + 0.6 * sstep(0.3, 0.6, P.n2(T.px[i], T.pz[i]))), tk = 0.94 + (P.n3(T.px[i], T.pz[i]) - 0.5) * 0.2, tv = [0.56 * tk, 0.7 * tk, 0.37 * tk];   // (beyond the town grass grows over the sand of the shoulder up to the barrier, in patches)
           for (const side of [-1, 1]) {
-            const si = side > 0 ? 1 : 0, vr = vergeRis(i, side), pts = vr.map(([o, h]) => Pt(i, side * o, h)), cols = vr.map(([o], k) => { const p = pts[k]; if (k === 0) return vw; const gc = API.nrGCol(p[0], p[2]); if (k < 3) return tr && k ? vg.map((v, n) => lerp(v, tv[n], tr * (k === 1 ? 0.4 : 1))) : vg; if (tr && k === 3) return gc.map((v, n) => lerp(v, tv[n], tr * 0.8)); return k === 3 ? [lerp(vg[0], gc[0], 0.5), lerp(vg[1], gc[1], 0.5), lerp(vg[2], gc[2], 0.5)] : gc; });
+            const si = side > 0 ? 1 : 0, vr = vergeRis(i, side), pts = vr.map(([o, h]) => Pt(i, side * o, h)), cols = barve(i, side, pts);
             const ordered = side > 0 ? { p: pts, c: cols } : { p: pts.slice().reverse(), c: cols.slice().reverse() };
             const rv = gv.row(ordered.p, ordered.c, ordered.p.map(p => [p[0] / 14, -p[2] / 14]));
             if (pv[si] >= 0) gv.link(pv[si], rv, 0, 4); pv[si] = rv;
@@ -698,7 +698,9 @@
     }
 
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
-    const rob = World.ext.mombasaRob ? World.ext.mombasaRob({ scen, excluded, seaD, inFort, root, out }) : null;   // (the roadside ground from the camera behind the car: js/world-realizem-bt4.js)
+    // (no loose earth and tufts between the asphalt and the barrier where the street is paved: the town and the promenade)
+    const naTlaku = (x, z) => { const q = nrNear(x, z); if (q.i < 0) return false; const side = q.lat < 0 ? -1 : 1, d = dS(q.i * ds); return Math.abs(q.lat) < (side > 0 ? T.br[q.i] : T.bl[q.i]) && (d < 1350 || (d > 2805 && d < 3395 && OBALA(q.i) === side)); };
+    const rob = World.ext.mombasaRob ? World.ext.mombasaRob({ scen, excluded: (x, z) => excluded(x, z) || naTlaku(x, z), seaD, inFort, root, out }) : null;   // (the roadside ground from the camera behind the car: js/world-realizem-bt4.js)
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
     out.tlorisi = TLO; out.hise = { ...World.ext.mombasaOkna.st, madezi: nMadez };

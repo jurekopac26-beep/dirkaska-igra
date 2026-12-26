@@ -201,3 +201,23 @@ Ostane: kar je našteto v tretjem krogu, in preostre rožnate in oker krpe v tra
 Ves svet: 892 tisoč oglišč (prej 899 tisoč). Risanje na telefonu: povprečno 140 klicev na sliko (največ 199), 372 tisoč oglišč (največ 436 tisoč; meja proge 438 tisoč): za naslednji krog skoraj ni rezerve. Golden (`world`) je treba osvežiti po združitvi.
 
 Viri (samo dejstva, prebrana v povzetkih iskanja, ne na celih straneh): [World Architecture](https://worldarchitecture.org/architecture-projects/hefgh/old-town-mombasa-mud-project-pages.html), [Nation](https://nation.africa/kenya/climate/how-modern-renovations-are-turning-coastal-ancient-homes-into-heat-traps-8448428), [SciDev](https://www.scidev.net/global/?p=42340), [concrete.co.ke](https://concrete.co.ke/?p=5355), [Capital Blocks](https://capitalblocks.com/paving-blocks-kenya/).
+
+## Videz, šesti krog (26. 12. 2026)
+
+Številka sledi nalogi; opis petega je zgoraj pod »četrti krog«. OSM do ~62 m od ceste je bil primerjan znova.
+
+| Razlika | Vir | Popravek |
+|---|---|---|
+| peščen pas med asfaltom in robnikom v mestu in ob sprehajališču | OSM: ulice tu so tlakovane (`surface=paved`, `asphalt`) | siv, prašen pas brez krp zemlje (`mombasaBankina`, `naTlaku`); ton je **ocena** |
+| peščeni trikotniki, kjer je tlak pri križiščih odrezan | isto | isti sivi ton |
+| bankine zunaj mesta povsod peščene | pokrovnost tal (WorldCover): trava, naselje redkeje | trava, pesek samo ob robu asfalta in v krpah; delež je **ocena** |
+| debla baobabov pretemna | World Agroforestry, SANBI: gladko sivo deblo | svetlejše sivo deblo |
+| nadstrešek pri 1224 m narisan kot zaprta hiša | OSM 1482048866, `building=roof`, 19,7 × 4,3 m | odprta streha na desetih stebrih (`mombasaNadstresek`); višina 2,8 m in razmik stebrov sta **oceni** |
+
+Os, širine, tla in rob trka so nespremenjeni.
+
+Ostane: rožnate in oker krpe v travi zunaj mesta (rišejo jih skupne datoteke); zbiralniki vode na strehah, barvani robniki in svetilke (vira za to cesto ni); stavba OSM 543451531.
+
+Ves svet: 861 tisoč oglišč (prej 893 tisoč, isti način štetja). Risanje na telefonu: povprečno 139 klicev na sliko (največ 199), 361 tisoč oglišč (največ 429 tisoč; meja proge 438 tisoč). Golden (`world`) je treba osvežiti po združitvi.
+
+Viri (samo dejstva): © avtorji OpenStreetMap (ODbL), ESA WorldCover, baobab ([World Agroforestry](https://apps.worldagroforestry.org/usefultrees/pdflib/Adansonia_digitata_KEN.pdf), [SANBI](https://pza.sanbi.org/node/9652)).

@@ -233,4 +233,30 @@
       }
     }
   };
+
+  /* The colours of one row of the shoulder, from the asphalt outwards (5 points: the asphalt's edge, +0.8 m, before the barrier, behind it,
+     the ground), docs/proge/mombasa.md, »Videz, šesti krog«. In the town and along the paved promenade the strip between the asphalt and the
+     kerb, and the mouths the paving leaves out, are the grey dust of a paved street (OSM: surface=paved), not beach sand; beyond the town
+     the shoulder is what WorldCover has there, grass worn to sand only at the asphalt's edge and in patches. q: d, side (the sea's side of
+     the shore road), x, z, P (the noises), lc (nrLCf), gc (the ground's colours), p (the points). The tones are estimates. */
+  World.ext.mombasaBankina = function (q) {
+    const mix = (a, b, t) => a.map((v, n) => v + (b[n] - v) * t), st = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const { d, x, z, P } = q, w = 0.2 + 0.6 * st(0.4, 0.85, P.n7(x, z)), pes = mix([0.92, 0.82, 0.68], [0.96, 0.78, 0.6], w), k = 0.94 + (P.n3(x, z) - 0.5) * 0.2;
+    const mesto = 1 - st(1345, 1365, d), tlak = Math.max(mesto, q.side ? st(2800, 2814, d) * (1 - st(3386, 3400, d)) : 0);
+    const siva = [0.53, 0.57, 0.64].map(v => v * (0.92 + 0.16 * P.n3(x, z))), trava = [0.52 * k, 0.68 * k, 0.35 * k], zapl = 0.72 + 0.28 * st(0.3, 0.6, P.n2(x, z));
+    return q.p.map((p, n) => {
+      const gc = q.gc[n]; if (n === 4) return gc;
+      if (n === 3) return mix(mix(gc, trava, 0.8 * zapl), mix(pes, gc, 0.5), mesto);
+      const tr = [0.3, 0.8, 1][n] * zapl * (1 - 0.5 * q.lc(p[0], p[2], 3));   // (settled ground: half as green)
+      return mix(mix(pes, trava, tr), siva, tlak);
+    });
+  };
+
+  /* An open canopy (OSM building=roof): a thin roof on two rows of posts, nothing between them. bx: box(x, y, z, length, height, width, angle, colours).
+     The clear height of 2.8 m and the spacing of the posts (~5 m) are estimates. */
+  World.ext.mombasaNadstresek = function (bx, x, z, L, W, ang, y0) {
+    const ca = Math.cos(ang), sa = Math.sin(ang), n = Math.max(1, Math.round(L / 5));
+    bx(x, y0 + 2.8, z, L, 0.18, W, ang, [0.6, 0.6, 0.58], [0.7, 0.69, 0.66]);
+    for (let k = 0; k <= n; k++) for (const s of [-1, 1]) { const a = (k / n - 0.5) * (L - 0.6), b = s * (W / 2 - 0.3); bx(x + ca * a - sa * b, y0 - 0.4, z + sa * a + ca * b, 0.14, 3.2, 0.14, ang, [0.5, 0.5, 0.5], null, true); }
+  };
 })();
