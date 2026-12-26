@@ -224,6 +224,7 @@
       g.setIndex(new THREE.BufferAttribute(n > 65535 ? new Uint32Array(I) : new Uint16Array(I), 1)); g.computeBoundingSphere();
       const m = new THREE.Mesh(g, mat), C = g.boundingSphere, set = (near) => g.setDrawRange(near ? 0 : J.length, near ? J.length + B.length : B.length + F.length);
       set(false); m.onBeforeRender = (_r, _s, cam) => { const e = cam.matrixWorld.elements; set(Math.hypot(e[12] - C.center.x, e[14] - C.center.z) < C.radius + R); };
+      m.onAfterRender = () => set(false);   // (the shadow pass before the next frame draws the simple shapes)
       m.name = 'so-ograja'; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; return m;
     }
   }
@@ -308,7 +309,12 @@
         } }
       const m = g.mesh(mat, R); if (m) root.add(m);
     }
-    if (!fence.empty) { const m = new THREE.Mesh(fence.geometry(), new THREE.MeshLambertMaterial({ map: tF, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide })); m.name = 'so-mreza'; m.renderOrder = 1; m.matrixAutoUpdate = false; root.add(m); }
+    const mF = new THREE.MeshLambertMaterial({ map: tF, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+    root.traverse((q) => {   // the fences out of the map (js/world-realizem13.js, a 2.5 m lattice): the same chain link, 5 cm meshes
+      if (!q.isMesh || q.name !== 'osmFences' || q.userData.so) return; const a = q.geometry.attributes.uv; for (let i = 0; i < a.count; i++) a.setXY(i, a.getX(i) * 25, a.getY(i) * 25);
+      a.needsUpdate = true; q.material = mF; q.renderOrder = 1; q.userData.so = true;
+    });
+    if (!fence.empty) { const m = new THREE.Mesh(fence.geometry(), mF); m.name = 'so-mreza'; m.renderOrder = 1; m.matrixAutoUpdate = false; root.add(m); }
     out.soOgr = { ven, stak };
   };
 })();

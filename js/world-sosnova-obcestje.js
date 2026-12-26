@@ -108,6 +108,111 @@
   A.soAsfalt = (x, z, m) => SHEET.some(P => offP(P, x, z) < m);   // (is there asphalt within m metres: js/world-sosnova.js ends its strips of soil there)
   A.soAsfalt.robovi = SHEET;   // (its outlines: the tufts along them)
 
+  // ---- the asphalt of the paddock, the links and the small roads: laid in a paver's lanes (3.75 m) with their joints, cracks, poured bitumen and
+  // repairs, weeds in the joints, soil blown in along a crumbled edge. How each of them is worn is assumed: the sources show only where they lie
+  // the sheet: four lanes side by side, 15 m long (red: tone, green: open cracks, blue: poured bitumen)
+  function soAsfTex() {
+    const S = A.LOD && A.LOD.tier === 0 ? 512 : 1024, K = S / 1024, c = document.createElement('canvas'), r = A.rng(7411); c.width = c.height = S;
+    const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, S, S); g.scale(K, K); g.globalCompositeOperation = 'lighter'; g.lineCap = g.lineJoin = 'round';
+    const line = (x0, P, w, col) => {
+      g.save(); g.beginPath(); g.rect(x0, 0, 256, 1024); g.clip(); g.strokeStyle = col; g.lineWidth = w;
+      for (const d of [-1024, 0, 1024]) { g.beginPath(); P.forEach(([x, y], i) => (i ? g.lineTo(x0 + x, y + d) : g.moveTo(x0 + x, y + d))); g.stroke(); }
+      g.restore();
+    };
+    const walk = (x, y, ax, ay, n, st, j) => { const P = [[x, y]]; let e = 0; for (let i = 0; i < n; i++) { e = e * 0.55 + (r() - 0.5) * j; x += ax * st - ay * e; y += ay * st + ax * e; P.push([x, y]); } return P; };
+    const crack = (x0, P, w) => {
+      line(x0, P, w * 5, 'rgb(0,34,0)'); line(x0, P, w * 2.3, 'rgb(0,60,0)'); line(x0, P, w, 'rgb(0,190,0)');
+      for (const [x, y] of P) if (r() < 0.12) { const s = r() < 0.5 ? -1 : 1, Q = walk(x, y, P[0][0] < 5 ? 0.4 : s, P[0][0] < 5 ? s : 0.4, 3 + r() * 5 | 0, 7, 9); line(x0, Q, w * 0.75, 'rgb(0,150,0)'); }
+    };
+    const along = (x, j) => { const P = walk(x, 0, 0, 1, 64, 16, j), dx = P[64][0] - x; return P.map(([a, b], i) => [a - dx * i / 64, b]); };   // (closes on itself every 15 m)
+    const bit = (x0, P, w) => { line(x0, P, w, 'rgb(0,0,235)'); };
+    for (let k = 0; k < 4; k++) {
+      const x0 = k * 256;
+      for (const x of [0, 256]) { const P = along(x, 1.6); line(x0, P, 9, 'rgb(0,46,0)'); line(x0, P, 3.4, 'rgb(0,170,0)'); }   // the joints of the lane
+      const T = [[150, 610], [60, 330, 800], [420], [40, 260, 480, 700, 900]][k];
+      T.forEach((y, q) => { const P = walk(-4, y + r() * 50, 1, (r() - 0.5) * 0.16, 38, 7, 8); crack(x0, P, 1.5 + r()); if ((k === 0 && q === 1) || (k === 1 && q === 2) || (k === 2 && q === 0)) bit(x0, P, 7.5); });
+    }
+    crack(256, walk(70, 130, 0.03, 1, 46, 9, 7), 1.8); crack(768, along(186, 5), 2); crack(768, walk(62, 500, 0, 1, 40, 9, 8), 1.6);
+    { const P = along(92, 4); bit(512, P, 7); crack(512, P, 1.2); crack(0, walk(180, 640, -0.04, 1, 34, 9, 7), 1.5); }
+    const D = g.getImageData(0, 0, S, S), d = D.data, n1 = A.soPn(5, 11), n2 = A.soPn(22, 12), n3 = A.soPn(96, 13);
+    const net = [[1, 78, 330, 44, 120], [3, 180, 250, 60, 150], [3, 66, 720, 50, 130], [0, 176, 760, 40, 80]], gx = [], G = 11;   // the crazed parts in the wheel tracks: cells of 15 cm
+    for (let q = 0; q < 96 * 96; q++) gx.push(r() * 0.9, r() * 0.9);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const p = (y * S + x) * 4, u = x / S, v = y / S, X = x / K, Y = y / K; let z = 0;
+      for (const [k, cx, cy, rx, ry] of net) {
+        const e = Math.hypot((X - k * 256 - cx) / rx, (Y - cy) / ry); if (e > 1.15) continue; let a = 1e9, b = 1e9; const ix = Math.floor(X / G), iy = Math.floor(Y / G);
+        for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const w = (((iy + j + 96) % 96) * 96 + (ix + i + 96) % 96) * 2, m = Math.hypot((ix + i + gx[w]) * G - X, (iy + j + gx[w + 1]) * G - Y); if (m < a) { b = a; a = m; } else if (m < b) b = m; }
+        z = Math.max(z, Math.min(1, (1.15 - e) * 3) * Math.max(0, 1 - (b - a) / 2.1));
+      }
+      d[p] = Math.max(0, Math.min(255, 128 + (n1(u, v) - 0.5) * 60 + (n2(u, v) - 0.5) * 64 + (n3(u, v) - 0.5) * 46 + (r() - 0.5) * 44 + (r() < 0.015 ? 46 : 0)));
+      d[p + 1] = Math.max(d[p + 1], z * 215); d[p + 3] = 255;
+    }
+    g.setTransform(1, 0, 0, 1, 0, 0); g.putImageData(D, 0, 0);
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+  }
+  // how far in from the edge of the asphalt a place is: 1 m a pixel over 780 x 620 m (the frame of the woods' mask), 128 = the edge, 32 a metre.
+  // SH: outlines, RO: roads (each a list of [x, z, half width, x, z, half width]). Where two shapes meet there is no edge between them
+  function soRobTex(SH, RO) {
+    const W = 780, H = 620, X0 = -450, Z0 = -410, a1 = new Float32Array(W * H).fill(-9), a2 = new Float32Array(W * H).fill(-9), b = new Float32Array(W * H).fill(-9);
+    const shape = (fill) => {
+      const hit = []; fill((x0, z0, x1, z1, f) => {
+        for (let j = Math.max(0, Math.floor(z0 - Z0 - 4)); j < Math.min(H, z1 - Z0 + 4); j++) for (let i = Math.max(0, Math.floor(x0 - X0 - 4)); i < Math.min(W, x1 - X0 + 4); i++) {
+          const v = f(X0 + i + 0.5, Z0 + j + 0.5), p = j * W + i; if (v <= -4.5) continue; if (b[p] === -9) hit.push(p); if (v > b[p]) b[p] = v;
+        }
+      });
+      for (const p of hit) { const v = b[p]; if (v > a1[p]) { a2[p] = a1[p]; a1[p] = v; } else if (v > a2[p]) a2[p] = v; b[p] = -9; }
+    };
+    for (const P of SH) { const e = []; for (let k = 0, j = P.length - 2; k < P.length; j = k, k += 2) e.push([P[j], P[j + 1], P[k], P[k + 1]]); const X = P.filter((_, i) => i % 2 === 0), Z = P.filter((_, i) => i % 2);
+      shape((go) => go(Math.min(...X), Math.min(...Z), Math.max(...X), Math.max(...Z), (x, z) => { let d = 1e9; for (const s of e) d = Math.min(d, segD(x, z, s[0], s[1], s[2], s[3])); return inP(P, x, z) ? d : -d; })); }
+    for (const S of RO) shape((go) => { for (const [ax, az, ha, bx, bz, hb] of S) { const h = Math.max(ha, hb), dx = bx - ax, dz = bz - az, l = dx * dx + dz * dz || 1;
+      go(Math.min(ax, bx) - h, Math.min(az, bz) - h, Math.max(ax, bx) + h, Math.max(az, bz) + h, (x, z) => { const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l)); return ha + (hb - ha) * t - Math.hypot(x - ax - dx * t, z - az - dz * t); }); } });
+    const d = new Uint8Array(W * H); for (let p = 0; p < d.length; p++) d[p] = Math.max(0, Math.min(255, 128 + 32 * (a1[p] + Math.max(0, 1 + a2[p]))));
+    const t = new THREE.DataTexture(d, W, H, THREE.LuminanceFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; return t;
+  }
+  const SO_ASF = `
+    vec4 nA = texture2D(uSoN, vSoW * 0.0079), nB = texture2D(uSoN, vSoW * 0.034 + nA.gb * 0.3), nC = texture2D(uSoN, vSoW * 0.15 + nB.rg * 0.12), nD = texture2D(uSoN, vSoW * 0.83);
+    float soF = step(3000.0, vSoQ.x), soE = 9.0;
+  #ifdef SO_ROB
+    vec2 soP = vSoW * vec2(0.00128205, 0.00161290) + vec2(0.576923, 0.661290), soB = abs(soP - 0.5);
+    if (max(soB.x, soB.y) < 0.4985) soE = texture2D(uSoR, soP).r * 7.96875 - 4.0 - (0.05 + 0.75 * nB.g * nB.g + 0.3 * nC.r + 0.12 * nD.g) * (1.0 - 0.8 * soF);
+    if (soE < 0.0) discard;
+  #endif
+    float li = floor(vSoQ.x / 3.75), fx = fract(vSoQ.x / 3.75), h1 = soH(li, 1.7), lb = vSoQ.y / 15.0 + soH(li, 5.3) * 7.0, lj = floor(lb), h3 = soH(li, lj + 0.5), h4 = soH(lj + 3.3, li), h5 = fract(h3 * 17.31 + h4 * 5.7);
+    float age = clamp(0.35 + 1.7 * (nA.r - 0.4) + 0.6 * (nB.b - 0.5), 0.2, 1.0) * (1.0 - 0.7 * soF), px = 0.004 + vSoD * 0.0022;
+    vec4 cr = SO_T(uSoA, vec2((floor(h1 * 3.999) + fx) * 0.25, lb), vSoQ / 15.0);
+    float y15 = fract(lb) * 15.0, p0 = 0.8 + h4 * 7.0, wx = min(fx, 1.0 - fx) * 3.75, hw = h5 < 0.55 ? 1.87 : 0.55 + 0.45 * h4;   // a repair in this piece of the lane: all its width or a trench
+    float ins = min(min(y15 - p0, p0 + 1.6 + h5 * 5.0 - y15), hw - abs((fx - 0.5) * 3.75 - (h5 < 0.55 ? 0.0 : (h4 - 0.5) * 1.5))), has = step(h3, 0.17 * (1.0 - 0.5 * soF));
+    float pt = has * smoothstep(-px, px, ins), se = has * (1.0 - smoothstep(0.028, 0.028 + 2.0 * px, abs(ins)));
+    vec3 c0 = diffuseColor.rgb, c = c0 * (0.9 + 0.26 * h1) * (1.0 + 1.05 * (cr.r - 0.5));
+    float du = smoothstep(0.40, 0.68, nB.r * 0.55 + nA.b * 0.45);   // bleached and dusty
+    c *= mix(vec3(0.94, 0.94, 0.95), vec3(1.2, 1.16, 1.07), du);
+    c = mix(c, c0 * vec3(0.72, 0.73, 0.76) * (0.86 + 0.42 * fract(h5 * 9.7)) * (1.0 + 0.8 * (cr.r - 0.5)) * mix(1.0, 1.1, du), pt);
+    c *= 1.0 - 0.82 * min(1.0, cr.g * (0.35 + 0.9 * age)) * (1.0 - pt);
+    c = mix(c, c0 * vec3(0.27, 0.27, 0.30), 0.9 * max(cr.b * (1.0 - pt) * smoothstep(0.3, 0.5, age), 0.62 * se));
+    float wd = smoothstep(0.44, 0.60, nB.b * 0.5 + nC.g * 0.5) * (1.0 - pt) * (1.0 - soF);   // weeds and moss in the joints and the open cracks
+    float wm = wd * max(smoothstep(0.09 + px, 0.02, wx - 0.13 * nD.r * nD.r), 0.75 * smoothstep(0.45, 0.8, cr.g * age));
+    c = mix(c, vec3(0.33, 0.37, 0.17) * (0.6 + 0.8 * nD.g), wm);
+    vec4 zz = texture2D(uSoZ, vSoW * 0.476);   // soil blown and washed in along the edge
+    float sd = clamp(1.0 - soE / (0.35 + 2.6 * nB.b * nC.b), 0.0, 1.0), sm = smoothstep(0.42, 0.70, sd + (zz.a - 0.3) * 0.55 + (nD.r - 0.5) * 0.4);
+    c = mix(c * mix(vec3(1.0), vec3(1.16, 1.08, 0.94), sd), zz.rgb * vec3(1.5, 1.36, 1.1) * (0.84 + 0.32 * nC.b), sm);
+    diffuseColor.rgb = c;
+  `;
+  function soAsf(m, tA, tR) {
+    m.customProgramCacheKey = () => 'soAsf' + (tR ? 1 : 0);
+    m.onBeforeCompile = (sh) => {
+      const t = A.soTeks(); sh.uniforms.uSoN = { value: t.noise }; sh.uniforms.uSoZ = { value: t.zemlja }; sh.uniforms.uSoA = { value: tA }; sh.uniforms.uSoR = { value: tR };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSoQ, vSoW; varying float vSoD;').replace('#include <project_vertex>', '#include <project_vertex>\nvSoQ = uv * 3.0; vSoW = position.xz; vSoD = -mvPosition.z;');
+      sh.fragmentShader = (tR ? '#define SO_ROB\n' : '') + sh.fragmentShader.replace('#include <common>', `#include <common>
+        varying vec2 vSoQ, vSoW; varying float vSoD; uniform sampler2D uSoN, uSoZ, uSoA, uSoR; float soH(float a, float b) { return fract(sin(a * 12.9898 + b * 78.233) * 43758.5453); }
+        #if __VERSION__ >= 300
+        #define SO_T(s, p, q) textureGrad(s, p, dFdx(q), dFdy(q))
+        #else
+        #define SO_T(s, p, q) texture2D(s, p)
+        #endif`).replace('#include <color_fragment>', '#include <color_fragment>\n{' + SO_ASF + '}');
+    };
+    return m;
+  }
+
   const base = LK.extra;
   LK.extra = function (o) { const mine = lay(o); const st = base(o) || {}; st.roadside = mine; return st; };
   // the car parks' camp cells (js/world-rbring.js lays them before this scenery) keep off these roads: none whose 16 m square (11 m to its
@@ -155,6 +260,7 @@
       const sg = (me.ux * lx + me.uz * lz > Q.ux * lx + Q.uz * lz ? 1 : -1) * Math.sign(-dz * lx + dx * lz || 1);
       return { Q: Q.V, d: Math.min(B.w, two) - two / 2 - 0.3, sg };   // (0.3: a little overlap, no seam of grass between them)
     };
+    const roads = [];
     for (const W of WAYS) {
       const col = CL[W[0]][3], w = wide(W), U = 3, pts = [], ok = [], s = [];
       for (let q = 2; q + 3 < W.length; q += 2) {
@@ -185,17 +291,18 @@
       for (let k = 0; k < n; k++) { if (!ok[k]) c0 = s[k]; cut[k] = s[k] - c0; }
       c0 = joined(W, W[W.length - 2], W[W.length - 1]) ? 1e9 : s[n - 1];
       for (let k = n - 1; k >= 0; k--) { if (!ok[k]) c0 = s[k]; cut[k] = Math.min(cut[k], c0 - s[k]); }
-      let prev = null;
+      let prev = null; const ro = [], U0 = W[0] === 0 ? 1250 : 0; roads.push(ro);
       for (let k = 0; k < n; k++) {
         if (!ok[k]) { prev = null; continue; }
         const x = pts[2 * k], z = pts[2 * k + 1], k0 = Math.max(0, k - 1), k1 = Math.min(n - 1, k + 1), h = hw[k];
         const dx = pts[2 * k1] - pts[2 * k0], dz = pts[2 * k1 + 1] - pts[2 * k0 + 1], dl = Math.hypot(dx, dz) || 1, nx = -dz / dl, nz = dx / dl;
         const row = [-h, h].map(f => [x + nx * f, nrGround(x + nx * f, z + nz * f) + 0.1, z + nz * f]);
         const t = Math.min(1, cut[k] / FADE), a = t * t * (3 - 2 * t), c = tone(col, x, z), c4 = [c[0], c[1], c[2], a];
-        const cur = { row, cols: [c4, c4], uvs: [[-h / U, s[k] / U], [h / U, s[k] / U]], a, s: s[k], rb: null, i: -1 };
+        const cur = { row, cols: [c4, c4], uvs: [[U0 - h / U, s[k] / U], [U0 + h / U, s[k] / U]], a, s: s[k], rb: null, i: -1, at: [x, z, h] };
         if (prev) {
           const rb = prev.a < 1 || a < 1 ? rbFade(x, z) : rbAt(x, z), pi = prev.rb === rb ? prev.i : rb.row(prev.row, prev.cols, prev.uvs);
           cur.rb = rb; cur.i = rb.row(row, cur.cols, cur.uvs); rb.link(pi, cur.i, 0, 1); st.wayM += cur.s - prev.s;
+          ro.push([...prev.at, ...cur.at]);
         } else st.ways++;
         prev = cur; exclPush(x, z, h + 1);
         if (k % 2 === 0 && near(x, z, 45)) CR.avoid(x, z, h + 0.4);
@@ -254,9 +361,15 @@
     const cover = (P, tri) => { let a = 0; for (const t of tri) a += Math.abs(area(t.flatMap(k => [P[2 * k], P[2 * k + 1]]))); return a; };
     const parts = new Map(), partsOf = (Q) => { let t = parts.get(Q); if (!t) parts.set(Q, t = triOf(Q).map(f => f.flatMap(k => [Q[2 * k], Q[2 * k + 1]]))); return t; };
     const cuts = (Q, P, cut) => { if (P.length < 8 || Math.abs(cover(P, triOf(P)) - Math.abs(area(P))) < 0.002) return [P]; st.recut++; return partsOf(Q).map(cut).filter(Boolean); };
+    let fr = null;   // the way the sheet being laid was paved: across and along its lanes (js: soAsf)
+    const frame = (Q, k) => {   // (along the longest edges of its outline)
+      let c = 0, s = 0; for (let e = 0; e < Q.length; e += 2) { const f = (e + 2) % Q.length, dx = Q[f] - Q[e], dz = Q[f + 1] - Q[e + 1], l = Math.hypot(dx, dz) || 1; c += (dx * dx - dz * dz) / l; s += 2 * dx * dz / l; }
+      const a = Math.atan2(s, c) / 2, ux = Math.cos(a), uz = Math.sin(a); let o = 1e9; for (let e = 0; e < Q.length; e += 2) o = Math.min(o, Q[e + 1] * ux - Q[e] * uz);
+      return (x, z) => [(z * ux - x * uz - o) / U + 62.5 * k, (x * ux + z * uz) / U];
+    };
     const piece = (rb, P, hy, col) => {   // a cut piece, triangulated, up-facing (x east, z south)
       const n = P.length / 2, b0 = rb.n;
-      for (let k = 0; k < n; k++) { const x = P[2 * k], z = P[2 * k + 1]; rb.row([[x, hy(x, z), z]], [(col === LC ? worn : tone)(col, x, z)], [[x / U, z / U]]); }
+      for (let k = 0; k < n; k++) { const x = P[2 * k], z = P[2 * k + 1]; rb.row([[x, hy(x, z), z]], [(col === LC ? worn : tone)(col, x, z)], [fr ? fr(x, z) : [x / U, z / U]]); }
       const tri = n === 3 ? [[0, 1, 2]] : triOf(P);
       for (const [a, b, c] of tri) {
         const cr = (P[2 * b] - P[2 * a]) * (P[2 * c + 1] - P[2 * a + 1]) - (P[2 * b + 1] - P[2 * a + 1]) * (P[2 * c] - P[2 * a]);
@@ -314,8 +427,8 @@
       };
       for (let z = Math.floor(z0 / 4) * 4; z < z1; z += 4) for (let x = Math.floor(x0 / 4) * 4; x < x1; x += 4) cell(x, z, 4);
     };
-    for (const Q of SHEET) sheet(Q, 0, LC, rbAt, true);
-    const skid = new RB(true), one = () => skid; sheet(SKID, 0.012, KC, one, false);
+    SHEET.forEach((Q, k) => { fr = frame(Q, k + 1); sheet(Q, 0, LC, rbAt, true); });
+    const skid = new RB(true), one = () => skid; fr = frame(SKID, 30); sheet(SKID, 0.012, KC, one, false);
     for (let k = 0; k < 8; k += 2) {   // its edge line
       const j = (k + 2) % 8, ax = SKID[k], az = SKID[k + 1], bx = SKID[j], bz = SKID[j + 1], l = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / l * 0.25, nz = (bx - ax) / l * 0.25;
       sheet([ax, az, bx, bz, bx + nx, bz + nz, ax + nx, az + nz], 0.02, KW, one, false);
@@ -378,7 +491,12 @@
 
     const opt = { map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 };
     const mat = new THREE.MeshLambertMaterial(opt), matF = new THREE.MeshLambertMaterial(Object.assign({ transparent: true, depthWrite: false }, opt));
-    for (const [R, M] of [[tiles, mat], [tilesF, matF], [new Map([[0, skid]]), new THREE.MeshLambertMaterial(Object.assign({}, opt, { polygonOffsetFactor: -4, polygonOffsetUnits: -10 }))]]) for (const rb of R.values()) {
+    let tA, tR; A.ownRnd(() => {
+      const run = []; for (let i = 0; i < T.N; i++) { const j = (i + 1) % T.N, h = T.w + 1.3; run.push([T.px[i], T.pz[i], h, T.px[j], T.pz[j], h]); }
+      o.out.ownTex.push(tA = soAsfTex(), tR = soRobTex([...SHEET, ...PARK], [...roads, run]));
+    });
+    soAsf(mat, tA, tR); soAsf(matF, tA, tR);
+    for (const [R, M] of [[tiles, mat], [tilesF, matF], [new Map([[0, skid]]), soAsf(new THREE.MeshLambertMaterial(Object.assign({}, opt, { polygonOffsetFactor: -4, polygonOffsetUnits: -10 })), tA, null)]]) for (const rb of R.values()) {
       if (rb.empty) continue;
       const m = new THREE.Mesh(rb.geometry(), M); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'roadside-asphalt'; root.add(m); st.meshes++;
     }

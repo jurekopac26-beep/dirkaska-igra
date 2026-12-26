@@ -577,7 +577,7 @@
      to its own distance and sinks into the ground beyond it, so a mesh draws only as many as its distance from the camera asks for */
   function soSopi(root, S, gMat, tex) {
     const T = API.T, N = T.N, o = S.o, r = rng(5881), KB = soKerb(T), W = soWear(T), E = [-1, 1].map(sd => soPesekRob(T, sd)), av = (gMat.map && gMat.map.avgCol) || [0.35, 0.49, 0.22], vg = API.rbLook.sosnova.vg;
-    const LD = API.LOD || { tier: 2, dens: 1 }, dens = LD.dens, r0 = [18, 24, 30][LD.tier], r1 = [44, 56, 68][LD.tier], ch = new Map(), B = (v) => clamp(Math.round(v * 255), 0, 255);
+    const LD = API.LOD || { tier: 2, dens: 1 }, dens = LD.dens, r0 = [13, 24, 30][LD.tier], r1 = [33, 56, 68][LD.tier], ch = new Map(), B = (v) => clamp(Math.round(v * 255), 0, 255);
     const free = (x, z, m) => !(API.soAsfalt && API.soAsfalt(x, z, m)) && !o.naCesti(x, z, m);
     const put = (x, y, z, w, h, vc, tall) => {
       const t = soTon(x, z, vc, av), gz = soGozdV(x, z); if (r() < t[5] * 0.8 || r() < gz * 0.8) return;
@@ -632,6 +632,7 @@
   }
   /* The woods, tree by tree. One picture sheet, 4 x 4 cells: 0, 1 Scots pine, 2, 3 birch, 4, 5 oak, 6, 7 shrubs, 8 a dead branch, 9 fern, 10 bilberry, 11 a cut end; the last row bark: old pine,
      young pine (orange), birch, oak. A crown: bunches of leaves on its boughs' ends, cards which turn to the camera (and to the sun in the shadow pass) and are lit by the crown's round shape */
+  API.soTeks = () => ({ noise: soNoise, zemlja: soZemlja }); API.soPn = soPn;   // (js/world-sosnova-obcestje.js: the asphalt beside the circuit)
   function soListTex() {
     const C = 256, q = API.LOD && API.LOD.tier === 0 ? 0.5 : 1, c = document.createElement('canvas'), r = rng(5893); c.width = c.height = 1024 * q; const x = c.getContext('2d');
     const col = (a, b, t) => { t = clamp(t, 0, 1); return `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * t)).join(',')})`; };
@@ -697,6 +698,7 @@
       g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(this.U), 2)); g.setAttribute('aK', new THREE.BufferAttribute(new Float32Array(this.K), 2)); g.setIndex(new THREE.BufferAttribute(n > 65535 ? new Uint32Array(I) : new Uint16Array(I), 1));
       g.computeBoundingSphere(); g.boundingSphere.radius += 2; const m = new THREE.Mesh(g, mat), C = g.boundingSphere, set = (near) => g.setDrawRange(near ? 0 : J.length, near ? J.length + B.length : B.length + F.length);
       set(false); m.onBeforeRender = (_r, _s, cam) => { const e = cam.matrixWorld.elements; set(Math.hypot(e[12] - C.center.x, e[14] - C.center.z) < C.radius + R); };
+      m.onAfterRender = () => set(false);   // (the shadow pass before the next frame draws the simple trees)
       m.name = 'so-gozd'; m.castShadow = m.receiveShadow = true; m.customDepthMaterial = dep; m.matrixAutoUpdate = false; return m;
     }
   }
