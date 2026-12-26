@@ -184,3 +184,20 @@ Lega, širina in prekinitve črte, os, širine, tla in drevesa so nespremenjeni.
 Ostane: zbiralniki vode na strehah, barvani robniki in svetilke (vira za to cesto ni); nadstrešek OSM 1482048866 (1224 m, 53 m levo) je narisan kot zaprta hiša; stavba OSM 543451531 (488 m, 36 m desno) ima v viru 12 nadstropij na 4 × 2,5 m, verjetno napaka vira.
 
 Viri (samo dejstva): [Road Design Manual, Part 5b](https://transport.go.ke/sites/default/files/2023-07/Part%205b%20-%20Road%20Markings.pdf), © avtorji OpenStreetMap (ODbL).
+
+## Videz, četrti krog (26. 12. 2026)
+
+| Razlika | Vir | Popravek |
+|---|---|---|
+| okna starega mesta brez polken | World Architecture: v starem mestu lesena okna s polkni, apneni omet | lesena polkna na oknih hiš med 410 in 1110 m, na stenah do 70 m od ceste; delež zaprtih oken (~polovica) in barve so **ocena** |
+| stene hiš prečiste | Nation: hiše na obali, tudi v Mombasi, so vlažne in progaste od plesni | temni madeži izpod roba strehe na stenah do 70 m od ceste; gostota, dolžina in temnost so **ocena** |
+| nizke betonske ograje povsod istega, čistega tona | SciDev: alge in plesen na poroznem betonu v tropih (splošno, ne za to cesto) | sivozeleno umazani odseki; dolžina in temnost so **ocena** |
+| tlakovec pločnika kot plošče ~0,6 × 0,9 m | concrete.co.ke, Capital Blocks: v Keniji so v rabi majhni betonski tlakovci (»cabro«) | kocke ~0,2 × 0,3 m; mera je **ocena**, vira za ta pločnik ni |
+
+Os, širine, tla in rob trka so nespremenjeni. Okna so izpuščena na 201 steni, ki je s ceste ni videti.
+
+Ostane: kar je našteto v tretjem krogu, in preostre rožnate in oker krpe v travi (rišejo jih skupne datoteke, zapisano na #2308).
+
+Ves svet: 892 tisoč oglišč (prej 899 tisoč). Risanje na telefonu: povprečno 140 klicev na sliko (največ 199), 372 tisoč oglišč (največ 436 tisoč; meja proge 438 tisoč): za naslednji krog skoraj ni rezerve. Golden (`world`) je treba osvežiti po združitvi.
+
+Viri (samo dejstva, prebrana v povzetkih iskanja, ne na celih straneh): [World Architecture](https://worldarchitecture.org/architecture-projects/hefgh/old-town-mombasa-mud-project-pages.html), [Nation](https://nation.africa/kenya/climate/how-modern-renovations-are-turning-coastal-ancient-homes-into-heat-traps-8448428), [SciDev](https://www.scidev.net/global/?p=42340), [concrete.co.ke](https://concrete.co.ke/?p=5355), [Capital Blocks](https://capitalblocks.com/paving-blocks-kenya/).
