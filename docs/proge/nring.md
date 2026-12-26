@@ -203,3 +203,4 @@ Samo videz; potek, širine, trki, fizika in mesta robnikov so nespremenjeni. Spr
 
 - **Robniki** (izbira uporabnika `nring-robniki-2512` = B): rdeče-beli kot prej, a malo zbledeli in umazani: sledi gum ob asfaltu, zemlja ob travi, okrušena barva in stiki kosov. Lastna slika proge (`robnikTex`) se ponovi na 16 m, ne na 2 m. Barva v OSM ni zapisana, zato so obledelost, lega in količina umazanije **ocena**. Skupna slika robnika (`js/tex.js`) ostane za druge proge enaka.
 - **Krpe na asfaltu** (izbira `nring-krpe` = A): ostanejo.
+- **Robnik v dežju in po letnih časih** (K518): lastna slika potemni v dežju za 22 % kot skupna slika robnika (videz4 je to izgubil), tudi če se letni čas zamenja med dežjem; jesen in zima barve robnika ne spremenita.

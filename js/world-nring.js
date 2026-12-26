@@ -146,6 +146,10 @@
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y + nrBankY(i, o), T.pz[i] + T.nz[i] * o];
     const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }); out.asphaltMat = aMat;
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), cMat = new THREE.MeshLambertMaterial({ map: robnikTex(tex.asphalt.anisotropy || 4), vertexColors: true }); out.ownTex.push(cMat.map);
+    // in the rain and through the seasons as with the shared kerb picture, which js/render.js knows and this one it does not: applyRoad darkens what userData.wet marks as asphalt (0.36), a kerb by 0.22;
+    // the dry colour and the picture written down now (dry, c0: seasonWorld), or a season changed in the rain would start from the wet colour
+    Object.assign(cMat.userData, { wet: true, dry: cMat.color.clone(), dry0: cMat.color.clone(), c0: cMat.color.clone(), map0: cMat.map });
+    cMat.color.multiplyScalar = function (k) { return THREE.Color.prototype.multiplyScalar.call(this, 1 - (1 - k) * 0.22 / 0.36); };
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     // kerbs: inside of every bend, outside only in the tighter ones; none on the inside of the banked bowls (concrete there)
     const bowl = (i) => T.bank && T.bank[i] > 0.08;
