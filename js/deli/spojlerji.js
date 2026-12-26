@@ -252,12 +252,75 @@
     K.wingPlank(x + 0.02, ye + 0.09, xe - 0.08, ye + 0.17, 0.034, -W * 0.98, W * 0.98, CF2, o); K.box(xe - 0.085, ye + 0.158, 0, 0.014, 0.032, W * 1.94, 0, RED, null, false, o);
     for (const sd of [-1, 1]) { K.endplate([[x - 0.05, ye - 0.05], [x - 0.2, ye - 0.03], [x - 0.24, ye + 0.13], [x - 0.12, ye + 0.11]], sd * W * 0.45, 0.02, AL, o); K.endplate([[x + 0.05, ye + 0.02], [xe - 0.1, ye + 0.06], [xe - 0.1, ye + 0.21], [x + 0.02, ye + 0.13]], sd * (W * 0.98 + 0.01), 0.018, CF, o); }
   }
+  // ---- TAIFUN LM's splitter (its sides and its diffuser as a car's): over its own slab, taller fences and more dive planes from stage to stage ----
+  function lm(K, n, m, M, el) {
+    if (el) return avto(K, n, m, M, el);
+    const s = st(n), P = K.paint, o = { part: 'bumperF' }, xe = [2.68, 2.76, 2.86][s], c = [BP, BP, CF][s], pl = (x0, y0, x1, y1, th, z0, z1, col) => K.wingPlank(x0, y0, x1, y1, th, Math.min(z0, z1), Math.max(z0, z1), col, o);
+    pl(xe, 0.044, 2.3, 0.044, 0.018, -0.975, 0.975, c); fc(K, [[xe + 0.002, 0.046, -0.97], [xe + 0.002, 0.046, 0.97], [xe + 0.002, 0.06, 0.97], [xe + 0.002, 0.06, -0.97]], [AL, AL, RED][s], [1, 0, 0], o);
+    for (const sd of [-1, 1]) {
+      const e = (pts, z, th, col) => K.endplate(pts, sd * z, th, col, o), dive = (x0, y0, x1, y1, w, col) => pl(x0, y0, x1, y1, 0.014, sd * 0.94, sd * w, col);
+      if (s === 0) { e([[xe - 0.01, 0.044], [2.12, 0.044], [2.12, 0.2], [2.34, 0.2]], 0.988, 0.016, BP); K.box(2.34, 0.09, sd * 0.999, 0.36, 0.018, 0.008, 0, AL, null, false, o); }
+      else if (s === 1) { e([[xe - 0.01, 0.044], [2.1, 0.044], [2.1, 0.3], [2.32, 0.3], [2.62, 0.13]], 0.99, 0.018, P); dive(2.44, 0.2, 2.18, 0.27, 1.09, BP); dive(2.38, 0.42, 2.14, 0.49, 1.07, BP); K.endplate([[xe - 0.08, 0.06], [2.5, 0.06], [2.5, 0.15], [2.56, 0.15]], sd * 0.5, 0.014, P, o); }
+      else {
+        e([[xe - 0.01, 0.044], [2.08, 0.044], [2.08, 0.42], [2.26, 0.42], [2.68, 0.16]], 0.992, 0.018, CF); fc(K, [[2.262, 0.422, sd * 0.982], [2.262, 0.422, sd * 1.002], [2.682, 0.162, sd * 1.002], [2.682, 0.162, sd * 0.982]], RED, [0.5, 1, 0], o);
+        for (let i = 0; i < 3; i++) dive(2.5 - i * 0.06, [0.18, 0.42, 0.53][i], 2.18 - i * 0.03, [0.27, 0.5, 0.6][i], 1.13 - i * 0.02, CF2);
+        K.bar([2.5, 0.27, sd * 0.3], [2.8, 0.06, sd * 0.36], 0.009, AL, o); for (const z of [0.56, 0.72]) K.endplate([[xe - 0.07, 0.06], [2.46, 0.06], [2.46, 0.2], [2.56, 0.2]], sd * z, 0.012, CF2, o);
+      }
+    }
+  }
+
+  // ---- an open racer (a cigar, a boat tail, a kart): everything hung on its narrow hull, ahead of, between and behind its bare wheels ----
+  // the front (xf, yf: the nose's face and foot, w: half its width there, wm: how far out it may go): a chin lip; painted winglets on the
+  // nose; a carbon wing across under it. The sides (ws: the hull's foot, zi: how far in they hold on, wo: how far out the third goes):
+  // a strip; a painted board; a carbon floor with fins. The rear (xr, yr, w, wm): a lip under the tail; a diffuser; a wide one of carbon
+  function odprt(K, n, m, M, el) {
+    const s = st(n), P = K.paint, o = { part: el === 1 ? 'body' : el ? m.partR || 'bumperR' : m.partF || 'bumperF' }, pl = (x0, y0, x1, y1, th, z0, z1, col) => K.wingPlank(x0, y0, x1, y1, th, Math.min(z0, z1), Math.max(z0, z1), col, o);
+    const both = (f) => { for (const sd of [-1, 1]) f((pts, z, th, col) => K.endplate(pts, sd * z, th, col, o), (a, b, y, h, z0, z1, col) => K.box((a + b) / 2, y, sd * (z0 + z1) / 2, b - a, h, z1 - z0, 0, col, null, false, o), (z) => sd * z); };
+    if (el === 0) {
+      const x = m.xf, y = m.yf, w = m.w, W = m.wm, ny = m.ny || y + 0.06, nw = m.nw || w, zh = m.zh || nw * 0.5;   // (ny, nw: the winglets' height and the nose's half width there, sy: the stays' tops, zh: clear of a tow hook)
+      both(e => e([[x, y - 0.03], [x - 0.08, y - 0.024], [x - 0.2, m.sy || ny], [x - 0.1, m.sy || ny]], nw * 0.5, 0.014, [BP, BP, AL][s]));   // (two stays up into the nose)
+      if (s === 0) { pl(x + 0.07, y - 0.032, x - 0.1, y - 0.014, 0.016, -w - 0.05, w + 0.05, BP); pl(x + 0.08, y - 0.034, x + 0.066, y - 0.034, 0.02, -w - 0.05, w + 0.05, AL); both(e => e([[x + 0.07, y - 0.034], [x - 0.1, y - 0.02], [x - 0.1, y + 0.05], [x - 0.04, y + 0.05]], w + 0.055, 0.014, BP)); }
+      else if (s === 1) {
+        pl(x + 0.09, y - 0.036, x - 0.1, y - 0.014, 0.018, -w - 0.02, w + 0.02, BP);
+        both((e, b, z) => { const we = w + (W - w) * 0.66; pl(x + 0.03, ny - 0.03, x - 0.15, ny + 0.03, 0.018, z(nw - 0.05), z(we), P); pl(x - 0.14, ny + 0.045, x - 0.16, ny + 0.085, 0.012, z(nw - 0.04), z(we), BP); e([[x + 0.07, ny - 0.06], [x - 0.16, ny - 0.04], [x - 0.18, ny + 0.11], [x - 0.05, ny + 0.09]], we + 0.006, 0.016, BP); });
+      } else {
+        pl(x + 0.17, y - 0.045, x - 0.07, y - 0.022, 0.018, -W, W, CF); pl(x + 0.182, y - 0.047, x + 0.166, y - 0.047, 0.022, -W, W, RED);
+        both((e, b, z) => { pl(x + 0.04, y + 0.005, x - 0.1, y + 0.07, 0.016, z(zh), z(W), CF2); pl(x - 0.06, y + 0.1, x - 0.14, y + 0.18, 0.014, z(Math.max(zh, nw * 0.9)), z(W), RED); e([[x + 0.19, y - 0.055], [x - 0.13, y - 0.055], [x - 0.155, y + 0.21], [x - 0.02, y + 0.2], [x + 0.13, y + 0.03]], W + 0.008, 0.018, CF); });
+      }
+    } else if (el === 1) {
+      const [x0, x1] = m.sill, y = m.ys, ws = m.ws, zi = m.zi, q = m.wo || 0.2, xm = (x0 + x1) / 2, L = x1 - x0;
+      both((e, b, z) => {
+        if (s === 0) { b(x0, x1, y - 0.014, 0.018, zi, ws + 0.17 * q, BP); e([[x0, y - 0.01], [x1, y - 0.01], [x1 - 0.05, y + 0.07], [x0 + 0.05, y + 0.07]], ws + 0.17 * q, 0.014, BP); b(x0 + 0.03, x1 - 0.03, y + 0.02, 0.012, ws + 0.17 * q + 0.004, ws + 0.17 * q + 0.011, AL); }
+        else if (s === 1) { b(x0 - 0.02, x1 + 0.02, y - 0.02, 0.02, zi, ws + 0.56 * q, BP); e([[x0 - 0.02, y - 0.004], [x1 + 0.02, y - 0.004], [x1 - 0.12, y + 0.14], [x0 + 0.05, y + 0.14]], ws + 0.5 * q, 0.016, P); b(xm - L * 0.22, xm + L * 0.22, y + 0.045, 0.03, ws + 0.5 * q + 0.006, ws + 0.5 * q + 0.013, BP); }
+        else {
+          const zo = ws + q; b(x0 - 0.03, x1 + 0.03, y - 0.026, 0.018, zi, zo, CF); b(x0 - 0.03, x1 + 0.03, y - 0.03, 0.026, zo, zo + 0.012, RED);
+          e([[x0 - 0.03, y - 0.012], [x0 + 0.42 * L, y - 0.012], [x0 + 0.12 * L, y + 0.22], [x0 - 0.03, y + 0.24]], zo - 0.012, 0.016, CF2); e([[x1 - 0.42 * L, y - 0.012], [x1 + 0.03, y - 0.012], [x1 - 0.02, y + 0.13], [x1 - 0.12 * L, y + 0.18]], zo - 0.012, 0.016, CF2);
+          e([[xm - 0.2 * L, y - 0.012], [xm + 0.2 * L, y - 0.012], [xm + 0.1 * L, y + 0.09], [xm - 0.14 * L, y + 0.09]], ws + 0.55 * q, 0.012, CF);
+        }
+      });
+    } else {
+      const x = m.xr, y = m.yr, w = m.w, W = m.wm, u = w + (W - w) * 0.5, fin = (x0, x1, h, dy, z, col) => K.endplate([[x0, y - 0.03], [x1, y - 0.03], [x1, y + dy], [x0, y - h]], z, 0.012, col, o);
+      both(e => e([[x + 0.13, y - 0.025], [x + 0.02, y - 0.01], [x + 0.08, y + (m.sy || 0.1)], [x + 0.2, y + (m.sy || 0.1)]], w * 0.6, 0.014, s === 2 ? AL : BP));   // (its stays up into the tail)
+      if (s === 0) { pl(x + 0.14, y - 0.016, x - 0.1, y + 0.012, 0.016, -w - 0.07, w + 0.07, BP); pl(x - 0.096, y + 0.024, x - 0.106, y + 0.052, 0.014, -w - 0.07, w + 0.07, AL); both(e => e([[x + 0.12, y - 0.045], [x - 0.09, y - 0.035], [x - 0.11, y + 0.045], [x + 0.12, y - 0.004]], w + 0.07, 0.014, BP)); }
+      else if (s === 1) { pl(x + 0.16, y - 0.03, x - 0.2, y + 0.045, 0.018, -u, u, BP); both(e => { e([[x + 0.16, y - 0.055], [x - 0.2, y - 0.045], [x - 0.23, y + 0.13], [x + 0.08, y + 0.01]], u + 0.004, 0.018, P); e([[x + 0.12, y - 0.05], [x - 0.18, y - 0.03], [x - 0.19, y + 0.045], [x + 0.12, y - 0.018]], u * 0.36, 0.012, GR); }); }
+      else {
+        pl(x + 0.2, y - 0.045, x - 0.32, y + 0.075, 0.018, -W, W, CF); pl(x - 0.312, y + 0.088, x - 0.33, y + 0.135, 0.016, -W, W, RED);
+        both(e => { e([[x + 0.2, y - 0.055], [x - 0.32, y - 0.045], [x - 0.36, y + 0.2], [x - 0.2, y + 0.2], [x + 0.1, y + 0.0]], W + 0.004, 0.018, CF2); for (const k of [0.3, 0.66]) e([[x + 0.16, y - 0.055], [x - 0.29, y - 0.03], [x - 0.3, y + 0.075], [x + 0.16, y - 0.034]], W * k, 0.012, CF2); });
+      }
+    }
+  }
+
   DELI.krila = { tovornjak: usmernik, formula: visoko, lm: visoko, teren: stresni };
 
   // ---- where they go on a vehicle that had no kit (or whose kit had no sills). v: whose shapes (cars when missing); 0-2 the three places' own numbers ----
   const MESTA = {
     titan: { v: 'tovornjak', 0: { xf: 2.95, w: 1.22, yf: 0.33 }, 1: { sill: [-1.38, 0.98], ws: 1.23, ys: 0.38 }, 2: { xr: -2.95, w: 1.2, yr: 0.65 }, krilo: { v: 'tovornjak', xb: 2.2, w: 1.04 } },
     formula: { v: 'formula', krz: [-2.0, 0.42], fs: 0.35, 0: {}, 1: {}, 2: {}, krilo: { v: 'formula', x: -2.4, w: 0.5, yt: 1.06, yl: 0.48, part: 'bumperR' } },
+    lm: { v: 'lm', krz: [-1.9, 0.7], 0: { xf: 2.56, w: 0.97, yf: 0.06 }, 1: { sill: [-0.97, 1.07], ws: 0.98, ys: 0.06 }, 2: { xr: -2.44, w: 0.95, yr: 0.18 }, krilo: { v: 'lm', x: -2.24, w: 0.92, yt: 1.16, yl: 0.7, part: 'bumperR' } },
+    // the open racers and the kart
+    strelica: { v: 'odprt', 0: { xf: 1.8, w: 0.15, wm: 0.62, yf: 0.2, ny: 0.28, nw: 0.15, sy: 0.235, partF: 'nose' }, 1: { sill: [-0.5, 0.5], ws: 0.31, zi: 0.2, ys: 0.12 }, 2: { xr: -1.79, w: 0.18, wm: 0.5, yr: 0.165, sy: 0.15, partR: 'body' } },
+    blisk: { v: 'odprt', 0: { xf: 1.85, w: 0.25, wm: 0.6, yf: 0.25, ny: 0.4, nw: 0.185, zh: 0.27, partF: 'nose' }, 1: { sill: [-0.62, 0.82], ws: 0.33, zi: 0.2, ys: 0.27 }, 2: { xr: -1.85, w: 0.14, wm: 0.5, yr: 0.35, sy: 0.14, partR: 'tail' } },
+    mravlja: { v: 'odprt', 0: { xf: 0.94, w: 0.48, nw: 0.44, wm: 0.62, yf: 0.075, partF: 'nose' }, 1: { sill: [-0.26, 0.27], ws: 0.67, zi: 0.5, ys: 0.05, wo: 0.1 }, 2: { xr: -0.93, w: 0.5, wm: 0.64, yr: 0.08, partR: 'bumperR' } },
     cisterna: { v: 'tovornjak', 0: { xf: 2.95, w: 1.22, yf: 0.33 }, 1: { sill: [-1.38, 0.98], ws: 1.23, ys: 0.38 }, 2: { xr: -2.95, w: 1.2, yr: 0.65 }, krilo: { v: 'tovornjak', xb: 2.2, w: 1.04 } },
     kamen: { v: 'tovornjak', 0: { xf: 3.14, w: 1.16, yf: 0.86, h: 1.5 }, 1: { sill: [-1.43, 1.23], ws: 1.2, ys: 0.68 }, 2: { xr: -3.17, w: 1.2, yr: 0.84, h: 1.3 }, krilo: { v: 'tovornjak', xb: -0.02, w: 0.95 } },
     zrcalni: { v: 'tovornjak', 0: { xf: 3.14, w: 1.16, yf: 0.86, h: 1.5 }, 1: { sill: [-1.43, 1.23], ws: 1.2, ys: 0.68 }, 2: { xr: -3.15, w: 1.2, yr: 0.84, h: 1.3 }, krilo: { v: 'tovornjak', xb: -0.02, w: 0.72 } },
@@ -275,7 +338,7 @@
     tur: { v: 'teren', 1: { sill: [-0.36, 1.41] }, krilo: { v: 'teren', x: -0.64, y: 2.12, w: 0.82, part: 'body' } },   // (its sills end ahead of the middle axle)
     hrosc: { v: 'teren', 0: { xf: 1.92, w: 0.5, yf: 0.47, lb: 0.06, partF: 'body' }, 1: { sill: [-0.57, 0.7], ws: 0.84, ys: 0.42 }, 2: { xr: -2.04, w: 0.55, yr: 0.35, lb: -0.02, so: 0.08, partR: 'body' } },
   };
-  const RIS = { avto, teren, tovornjak, formula };
+  const RIS = { avto, teren, tovornjak, formula, lm, odprt };
   DELI.mesta = (M) => {
     const X = MESTA[M.id] || {}, d = M.def; if (!d || !d.mounts) return;
     const m = d.mounts = Object.assign({}, d.mounts), a = m.aero;
