@@ -701,7 +701,9 @@
        it); the lane lines as OSM's lanes, in Swiss practice (white, dashed 3 m / 6 m, solid between the two directions of a road of four lanes
        or a divided one; a cycle lane's line and a bus lane's yellow); OSM's marked crossings, yellow bars along the road; the trams' grooved
        rails, metre gauge, where OSM's tracks run (all flush with the asphalt: only drawn) ---- */
-    const aMat = zhSurf(nightLit(new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }), 0.13), 'asph'); out.asphaltMat = aMat; out.wearBare = () => true; ordM(aMat, 0.1); ordM(gMat, 0.2);
+    const aMat = zhSurf(nightLit(new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }), 0.13), 'asph'); out.asphaltMat = aMat; out.wearBare = (s) => s % 7 > 1.5 || tramI[T.idx(s)] > 0; ordM(aMat, 0.1); ordM(gMat, 0.2);
+    // (out.wearBare, js/world.js, roadWear: gaps of 1.5 m every 7 m, too short for the shared patches, whose tint is not this asphalt's; of the
+    // shared wear only a few sealed cracks straight across the road are left, none of them over the tram rails, and the rubber)
     const lMat = ordM(zhSurf(nightLit(new THREE.MeshLambertMaterial({ vertexColors: true }), 0.13), 'line'), 0.12);
     const RC = 128, tileL = 8, secT = new Float32Array(N);
     for (let i0 = 0, k = 0; i0 < N; k++) { const n = 30 + Math.floor(crH(k, 3, 41) * 50), t = 0.9 + crH(k, 5, 41) * 0.14; for (let i = i0; i < Math.min(N, i0 + n); i++) secT[i] = t; i0 += n; }
