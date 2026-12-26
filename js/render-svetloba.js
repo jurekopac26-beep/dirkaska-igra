@@ -20,6 +20,9 @@
    4. NOTHING IS BLACK. The darkest things outdoors, a spruce, wet tar, send back some 4 % of the light (0.2 on the screen); the crowns'
       and rocks' colours go down to a tenth of that and stayed black holes in full sun. FLOOR lifts the darkest surfaces' colour to it and
       leaves the rest alone (at 0.3 it is 5 % more); see-through things (glass, water, smoke) are left out.
+   5. RAIN FALLS FROM CLOUDS. The themes keep 38 % of the sun in a downpour, so sharp shadows and golden walls stood in the rain. Under a
+      closed sky the light comes from all of it: with the rain (whole from CLD_R on) the share CLD of the sun's light goes over to the sky's,
+      level ground as light as before, a shadow hardly to be seen.
    Only on the real tracks (not test: true or pending: true, those stay as they are until they are deleted: CLAUDE.md) and on PLUS (Monaco:
    frozen, but one of the demo tracks of #2308); the menu, the garage and the cars' pictures are drawn outside frame .. off, so they too stay
    the same to the bit.
@@ -39,6 +42,7 @@
     EVE: 1.25, EVE_MAX: 2.1, EVE_S: 0.6,           // the evening's exposure: the level it goes half way to, the most, the sun's share of it
     EVE_T: [1.03, 0.985, 0.97], EVE_SH: [0.95, 0.97, 1.08], EVE_K: 0.8,   // the evening's tint, its shade's, how far towards them from the golden hour's brown
     LIN: 1, KNEE: 0.8,                             // how much of 2 (0 none .. 1), the shoulder's start (0 none)
+    CLD: 0.85, CLD_R: 0.7,                         // how much of the sun's light the rain clouds spread over the sky, the rain (0 .. 1) from which on
     FLOOR: 0.205, CRV: 0.2,                        // the darkest a surface outdoors is (0 none), the film's curve on the finished picture (quality high; 0 none)
   };
   const debug = { on: null };   // (null: as the track says; 0, 1: the harness and the tests)
@@ -72,6 +76,11 @@
   const _c = new THREE.Color();
   // the light on level ground in a state of the hour: h the sky's, s the sun's
   function level(S) { return { h: S.hemiI * lum(S.sky), s: S.sunI * lum(S.sunC) * S.off[1] / (Math.hypot(S.off[0], S.off[1], S.off[2]) || 1) }; }
+  // 5: the clouds of a rain r in a state: the sun's light on level ground handed over to the sky
+  function cloud(S, r) {
+    const k = P.CLD * sstep(0, P.CLD_R, r), h = lum(S.sky); if (!(k > 0 && h > 1e-3)) return;
+    S.hemiI += level(S).s * k / h; S.sunI *= 1 - k;
+  }
   // 1: the ground's light of a state (S.gnd) from its sun and sky
   function bounce(S, snow) {
     if (!(S.hemiI > 0)) return;
@@ -89,7 +98,7 @@
     const e = clamp(P.DAY / dry(D), 1, P.EXP_MAX), x = clamp(Math.sqrt(P.EVE / (dry(K) * e)), 1, P.EVE_MAX);
     D.hemiI *= e; D.sunI *= e; K.hemiI *= e * x; K.sunI *= e * (1 + (x - 1) * P.EVE_S);
     if (!dawn) { K.tint = mix3(K.tint, P.EVE_T); K.shT = mix3(K.shT, P.EVE_SH); }
-    bounce(D, o.snow); bounce(K, o.snow);
+    cloud(D, o.r); cloud(K, o.r); bounce(D, o.snow); bounce(K, o.snow);
   }
 
   // each frame, just before the scene is drawn: 2's scale from the lights as they are now (after the weather's, the tunnel's and Pikes'
