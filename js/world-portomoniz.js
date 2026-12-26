@@ -908,12 +908,13 @@
   function edges(root, out, st) {
     const m = EM = new THREE.MeshLambertMaterial({ map: edgeTex(out), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), N = T.N - 1, RC = Math.max(8, Math.round(150 / T.ds)), w = T.w, off = [-EW, 0, 0.45, EO], ref = LOOK.grass, FL = T.tz[0] * T.nx[0] - T.tx[0] * T.nz[0] > 0; m.name = 'pmEdge';
     const mouth = (i, side) => (T.stubs || []).some(S => (S.side > 0) === (side > 0) && Math.abs(i - S.i0) * T.ds < S.hw + 2.6);   // (a side road runs into the road there)
+    const SWK = LOOK.walks ? LOOK.walks() : null, walk = (i, side) => !!SWK && !!(SWK[side > 0 ? 1 : 0][i] && SWK[side > 0 ? 1 : 0][i + 1]);   // (a sidewalk has a kerb there: js/world-portomoniz-obcestje.js)
     const run = (s, side, v) => clamp(0.82 + 0.28 * Math.sin(s * 0.113 + side * 2.3) + 0.22 * Math.sin(s * 0.293 + side * 1.1 + v) + 0.18 * Math.sin(s * 0.83 + side * 0.7 + v * 2), 0.3, 1), col = (i, side, sh, k, v) => { const a = (v ? sh : 1 - 0.85 * sh) * run(i * T.ds, side, v); if (k < 2) return [1, 1, 1, a]; const g = API.plGCol(T.px[i] + T.nx[i] * side * (w + off[k]), T.pz[i] + T.nz[i] * side * (w + off[k])), t = v ? 0.35 : 0.8; return [0, 1, 2].map(q => 1 + (clamp(g[q] / ref[q], 0.7, 1.3) - 1) * t).concat(a); };
     const pt = (i, side, k) => { const o = side * (w + off[k]), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; return [x, k < 2 ? T.hy[i] + 0.041 : k === 2 ? T.hy[i] - 0.004 : Math.max(API.vergeTop(x, z), T.hy[i] - 0.4) + 0.02, z]; };
     for (let c0 = 0; c0 < N; c0 += RC) {
       const p = [], u = [], c = [], q = [], nr = [];
       for (const side of [-1, 1]) for (const v of [0, 1]) for (let i = c0; i < Math.min(c0 + RC, N); i++) {
-        const j = i + 1, si = LOOK.shoulderAt(i, side), sj = LOOK.shoulderAt(j, side); if (v && si + sj < 0.03 || mouth(i, side)) continue;
+        const j = i + 1, si = LOOK.shoulderAt(i, side), sj = LOOK.shoulderAt(j, side); if (v && si + sj < 0.03 || mouth(i, side) || walk(i, side)) continue;
         for (let k = 0; k < 3; k++) {
           const a = pt(i, side, k), b = pt(i, side, k + 1), d = pt(j, side, k), e = pt(j, side, k + 1); if ((e[0] - b[0]) * T.tx[i] + (e[2] - b[2]) * T.tz[i] < 0.25 * T.ds) break;   // (a hairpin's inner side: the sections would cross)
           const o = p.length / 3, V = (n) => (v + (EW + off[n]) / (EW + EO)) / 2, ph = side > 0 ? 0 : 0.37, U = (n) => { const s = n * T.ds; return (s + 1.5 * Math.sin(s * 0.137 + side) + 0.8 * Math.sin(s * 0.31 + 2 * side + v)) / 8 + ph; };   // (stretched unevenly along the road: no rhythm of tiles)
