@@ -4,12 +4,14 @@
 // puddles (one film of water, not two), as many meshes and vertices as the same world built without the wear; Zandvoort (a circuit without
 // that look): the circuit's wear, this file's own film of water and its puddles, which change the picture in the rain and not on a dry day;
 // the tile of the wear is one for all the tracks; Katu: the whole gravel road takes the gravel's grain and no asphalt wear, and the layer of
-// wheel tracks, stones and potholes with the rain's water in them; Rastro: the concrete takes the concrete's grain and gets wet; the frozen tracks (Jezero,
+// wheel tracks, stones and potholes with the rain's water in them; the road's edge (js/world-prehod.js): the ground and the shoulder come over it,
+// not on bridges and in galleries, narrow on a circuit and never at the ends of a kerb, in the land's colour of the season; its switches (the
+// address, a track's own width); Santo Antao: over a paving of the track's own; Rastro: the concrete takes the concrete's grain and gets wet; the frozen tracks (Jezero,
 // Toskana; Sogeri, which has a row in the table) and London are left as they were; in the winter (Katu) no drops' rings in the snowfall and
 // no stones or water on the gravel packed with snow; the wear and the grain leave the placing of the points alone, or js/perf-mesta.js would
 // draw such a mesh whole, not only the stretch in view; no shader that fails and no page errors.
-// @run 60 s
-// @run with ^js\/(render|world)-cesta\.js$
+// @run 85 s
+// @run with ^js\/((render|world)-cesta|world-prehod)\.js$
 // @run with ^js\/world-(dez|rastro)\.js$
 // @run with ^js\/render\.js$
 import { serve, launch, openGame, checker } from './lib.mjs';
@@ -25,11 +27,12 @@ const build = (id, brez) => page.evaluate(async ([id, brez]) => {
   try {
     const t = new Core.Track(Core.TRACKS.find(d => d.id === id)), W = Render.buildWorld(t, 0.8, 0), A = W.asphaltMat;
     window.__t = t;
-    const r = { cesta: W.cesta || null, meshes: 0, verts: 0, road: 0, paint: 0, cq: 0, cqLook: 0, both: 0, marks: 0, prod: 0, prodAt: 0, beton: null, raz: null, dirka: null, olje: null, key: null, dez: null }, seen = new Set();
+    const r = { cesta: W.cesta || null, meshes: 0, verts: 0, road: 0, paint: 0, cq: 0, cqLook: 0, both: 0, marks: 0, prod: 0, prodAt: 0, tla: 0, tlaCesta: 0, lastna: 0, prehod: W.prehod ? Math.max(...W.prehod.W[0], ...W.prehod.W[1]) : null, beton: null, raz: null, dirka: null, olje: null, key: null, dez: null }, seen = new Set();
     const U = W.cestaMat && W.cestaMat.userData.ceU;
     if (U) { r.raz = U.uCeX ? U.uCeX.value.x : null; r.dirka = U.uCeA.value.y; r.olje = U.uCeA.value.w; r.atlas = U.uCeR ? U.uCeR.value.uuid : null; }
     W.root.traverse(o => { if (!o.isMesh) return;
-      r.meshes++; const P = o.geometry && o.geometry.attributes.position; r.verts += P ? P.count : 0; if (o.geometry && o.geometry.attributes.aCgS) r.prodAt++;
+      r.meshes++; const P = o.geometry && o.geometry.attributes.position; r.verts += P ? P.count : 0; const a = (o.geometry && o.geometry.attributes) || {}; if (a.aCgS) r.prodAt++;
+      if (a.aPr) { r.tla++; if (a.aCgS) r.tlaCesta++; } if (a.aPo) r.lastna++;   // (js/world-prehod.js: the ground and the shoulder; a paving of the track's own)
       for (const m of [].concat(o.material)) { if (!m) continue;
         const k = m.customProgramCacheKey ? String(m.customProgramCacheKey()) : '';
         if (m.userData.cesta === 'asfalt') { r.road++; if (!seen.has(m)) { r.key = k; r.dez = !!m.userData.dez; } } else if (m.userData.cesta === 'barva') r.paint++;
@@ -50,6 +53,19 @@ const build = (id, brez) => page.evaluate(async ([id, brez]) => {
 const BREZ_LUZ = (k) => `const u = X.K.${k}.uT.value, w = u.w; u.w = 0; return () => { u.w = w; };`;
 const PROD = (u, set) => `const S = new Set(); W.root.traverse(o => { for (const m of [].concat(o.material || [])) if (m.userData.ceProd) S.add(m.userData.ceProd.${u}); });
   const A = [...S].map(q => [q, q.value]); for (const q of S) { const v = q.value = q.value.clone(); ${set} } return () => { for (const [q, v] of A) q.value = v; };`;
+// the road's edge as the builders left it: no verge of js/world-prehod.js on the ground and the shoulder (a = 'aPr') or over a paving of the track's own ('aPo')
+const BREZ_ROBA = (a) => `const A = []; W.root.traverse(o => { const q = o.isMesh && o.geometry && o.geometry.attributes.${a}; if (q) A.push([q, q.array.slice()]); });
+  for (const [q] of A) { q.array.fill(0); q.needsUpdate = true; } return () => { for (const [q, s] of A) { q.array.set(s); q.needsUpdate = true; } };`;
+// how wide the verge is on the spans that have to stay clean (bridges, galleries; at the kerbs' ends) and elsewhere, and the land's colour on the live
+// meshes of a gravel road (the lowest level joins them after the survey: js/telefon-spoj.js), in the season given
+const rob = (sezona) => page.evaluate((sezona) => {
+  const t = window.__t, W = Render.world, p = W.prehod, d = t.def, S0 = t.startS || 0, r = { most: 0, most0: 0, drugje: 0, n: 0, barva: null };
+  for (const [a, b] of (d.bridges || []).concat(d.galleries || [])) for (let s = a; s <= b; s += t.ds) for (let k = 0; k < 2; k++) { r.most0++; if (p.W[k][t.idx(S0 + s)] > 0) r.most++; }
+  for (let i = 0; i < t.N; i++) for (let k = 0; k < 2; k++) if (p.W[k][i] > 0.05) { r.n++; r.drugje += p.W[k][i]; } r.drugje /= Math.max(1, r.n);
+  if (sezona) { Render.setAtmos({ season: sezona, tod: 'day' }); World.prehod.barve(W); }
+  let m = 0, n = 0; W.root.traverse(o => { const A = o.isMesh && o.geometry && o.geometry.attributes; if (!A || !A.aCgS || !A.aPc) return; for (let q = 0; q < A.aPc.count; q++) if (A.aCgO.getZ(q) > 0) { n++; m += Math.max(A.aPc.getX(q), A.aPc.getY(q), A.aPc.getZ(q)) / 255; } });
+  r.barva = [n, +(m / Math.max(1, n)).toFixed(2)]; return r;
+}, sezona || '');
 // two pictures of one frame, the second after a change (code, run in the page), and how many of their pixels differ
 const diff = (i0, wet, code, lim = 9) => page.evaluate(([i0, wet, code, lim]) => {
   const t = window.__t, i = Math.floor(t.N * i0), px = t.px[i], pz = t.pz[i], c = Render.camera, y = t.hasElev ? t.hy[i] : 0;
@@ -96,6 +112,10 @@ try {
   const dZrno = await diff(0.4, 0, 'const u = X.K.cesta.uK.value, x = u.x; u.x = 0; return () => { u.x = x; };');
   T.check('the grain is in the picture', dZrno.same === 0 && dZrno.changed > 1000 && dZrno.back === 0, JSON.stringify(dZrno));
   const pl = await places();
+  const robIz = await diff(0.4, 0, BREZ_ROBA('aPr')), rIz = await rob();
+  T.check('the ground and the shoulder come over the edge of the road (js/world-prehod.js), on a gravel road the road itself does', iz.prehod > 0.4 && iz.tla > 20 && iz.tlaCesta === 0 && iz.lastna === 0, JSON.stringify([iz.prehod, iz.tla, iz.tlaCesta, iz.lastna]));
+  T.check('it is in the picture', robIz.same === 0 && robIz.changed > 500 && robIz.back === 0, JSON.stringify(robIz));
+  T.check('the bridges and the galleries stay clean', rIz.most === 0 && rIz.drugje > 0.4, JSON.stringify(rIz));
   T.check('the points are placed as three.js places them (js/perf-mesta.js draws only the part in view of such a mesh)', pl.wear > 0 && pl.grain > 0 && pl.other.length === 0, JSON.stringify(pl));
 
   console.log('-- Zandvoort, a circuit with this file\'s own film of water');
@@ -106,6 +126,12 @@ try {
   T.check('in the rain the film of water shows', wet.same === 0 && wet.changed > 2000 && wet.back === 0, JSON.stringify(wet));
   T.check('and on a dry day there is none', dry.changed === 0, JSON.stringify(dry));
 
+  const robZa = await diff(0.4, 0, BREZ_ROBA('aPr')), kerb = await page.evaluate(() => { const t = window.__t, p = Render.world.prehod, r = { konec: 0, sirok: 0 }; for (let i = 0; i < t.N; i++) for (let k = 0; k < 2; k++) if ((p.KR[k][i] > 0) !== (p.KR[k][(i + 1) % t.N] > 0)) { r.konec++; if (p.W[k][i] > 0.01) r.sirok++; } return r; });
+  T.check('the circuit\'s edge is a narrow, neat one, and none where a kerb begins or ends', za.prehod > 0.05 && za.prehod < 0.7 && za.tla > 0 && robZa.same === 0 && robZa.changed > 20 && robZa.back === 0 && kerb.konec > 4 && kerb.sirok === 0, JSON.stringify([za.prehod, za.tla, robZa, kerb]));
+  await page.evaluate(() => history.replaceState(null, '', '?prehod=0')); const za0 = await build('zandvoort'); await page.evaluate(() => history.replaceState(null, '', location.pathname));
+  T.check('switched off there is none, and no vertex fewer (the lowest level joins the meshes with the edge apart from the others)', za0.prehod === null && za0.tla === 0 && Math.abs(za0.meshes - za.meshes) <= 3 && za0.verts === za.verts, JSON.stringify([za0.prehod, za0.tla, za0.meshes, za.meshes, za0.verts, za.verts]));
+  await page.evaluate(() => { Core.TRACKS.find(d => d.id === 'zandvoort').prehod = 1.4; }); const za1 = await build('zandvoort'); await page.evaluate(() => { delete Core.TRACKS.find(d => d.id === 'zandvoort').prehod; });
+  T.check('a track\'s own width of the verge (one line in its file)', Math.abs(za1.prehod - 1.4) < 0.01, String(za1.prehod));
   T.check('the wear\'s tile is made once, for every track', !!iz.atlas && iz.atlas === za.atlas, `${iz.atlas} ${za.atlas}`);
   const luzaZa = await diff(0.3, 1, BREZ_LUZ('dirka'));
   T.check('and puddles, too', luzaZa.same === 0 && luzaZa.changed > 100 && luzaZa.back === 0, JSON.stringify(luzaZa));
@@ -116,14 +142,20 @@ try {
   const jame = await diff(0.5, 0, PROD('uCgK', 'v.x = 0;')), kol = await diff(0.5, 0, PROD('uCgT', 'v.w = 0;')), luzaKa = await diff(0.5, 1, PROD('uCeV', 'v.x = 0;'), 45), suhaKa = await diff(0.5, 0, PROD('uCeV', 'v.x = 0;'));
   T.check('they are in the picture: the potholes, and the whole layer', jame.same === 0 && jame.changed > 50 && jame.back === 0 && kol.changed > 2000 && kol.back === 0, JSON.stringify([jame, kol]));
   T.check('in the rain the water stands in them, on a dry day it does not', luzaKa.same === 0 && luzaKa.changed > 200 && luzaKa.back === 0 && suhaKa.changed === 0, JSON.stringify([luzaKa, suhaKa]));
+  const zimaKa = await rob('winter'), letoKa = await rob('summer');
+  T.check('its edge takes the land\'s colour, in the winter the snow\'s', ka.prehod > 0.4 && ka.tlaCesta === 0 && zimaKa.barva[0] > 1000 && zimaKa.barva[1] > letoKa.barva[1] + 0.08 && letoKa.barva[1] > 0.1, JSON.stringify([ka.prehod, ka.tlaCesta, zimaKa, letoKa]));
   T.check('Katu: the whole gravel road takes the gravel\'s grain, no asphalt wear', ka.phong && ka.mak && ka.cesta === null, JSON.stringify(ka).slice(0, 320));
   const ra = await build('rastro');
   T.check('Rastro: the concrete is concrete and gets wet with the road', !!ra.beton && ra.beton.look && ra.beton.dez && /cq[dp]\|/.test(ra.beton.key), JSON.stringify(ra.beton));
 
+  console.log('-- Santo Antao: a paving of its own, with a border built beside it');
+  const sa = await build('santoantao'), robSa = await diff(0.5, 0, BREZ_ROBA('aPo'));
+  T.check('the land comes over its border, too', sa.prehod > 0.4 && sa.lastna > 0 && robSa.same === 0 && robSa.changed > 200 && robSa.back === 0, JSON.stringify([sa.prehod, sa.lastna, robSa]));
+
   console.log('-- the frozen tracks');
   for (const id of ['jezero', 'toskana', 'sogeri', 'london']) {
     const r = await build(id);
-    T.check(id + ': none of the new grain, film, cracks or gravel layer', r.cq === 0 && r.cqLook === 0 && r.raz === null && r.prod === 0 && r.prodAt === 0, JSON.stringify(r).slice(0, 320));
+    T.check(id + ': none of the new grain, film, cracks, gravel layer or edge', r.cq === 0 && r.cqLook === 0 && r.raz === null && r.prod === 0 && r.prodAt === 0 && r.prehod === null && r.tla === 0 && r.lastna === 0, JSON.stringify(r).slice(0, 320));
   }
   const p = await bad();
   T.check('every shader compiled', p === '', p);
