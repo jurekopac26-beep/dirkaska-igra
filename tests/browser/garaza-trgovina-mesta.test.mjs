@@ -29,7 +29,7 @@ try {
       const links = {}; for (const h in EL) for (const e of __garage.relOf(h, M.id)) links[e] = (links[e] || 0) + (__garage.shows(h, M.id) ? 1 : 0);
       for (const e in mt) if (mt[e] && DELI.has(e) && !EL[e])   // (a mount DELI draws no part on is no part: the old bodies' `lupina`, js/deli/stara.js, their outline for the ghost)
         miss.push(M.id + ':' + e);
-      for (const e of NEW) { if (mt[e] && links[e] !== 1) noWay.push(M.id + ':' + e); if (!mt[e] && links[e]) extra.push(M.id + ':' + e); } }
+      for (const e of NEW) { if (mt[e] && links[e] !== 1) noWay.push(M.id + ':' + e); if (!mt[e] && links[e] && M.id + ':' + e !== 'kaze:matice') extra.push(M.id + ':' + e); } }   // (KAZE RS: the wheel nuts offered without a mount, js/garage.js VEDNO)
     const bad = NEW.filter(e => { const E = EL[e]; return !E || !E.n || E.c.length !== 4 || E.c.some(q => q[1].length !== 4 || q[1].some(o => !(o[1] > 0) || !o[0])); });
     return { cars: cars.length, n: Object.keys(EL).length, miss, noWay, extra, bad, rel: Object.keys(__garage.REL).sort().join() === NEW.slice().sort().join() }; }, NEW);
   T.check(`each place in a car's mounts is an element of the shop (${A.cars} cars with places, ${A.n} elements)`, A.cars >= 50 && !A.miss.length, A.miss.slice(0, 20).join(' '));
@@ -77,7 +77,7 @@ try {
 
   // 4b. FORMULA, LM and TRUCK: the rims (and the first two the wing) in the shop without a mount, and every part the car already has,
   //     mount or not: its menu by a tap's own way (a tap on the car, a drawer, a shelf: onTap) or by the links, changed and back to stock
-  const F = [], VSI = { formula: 'platisca krilo', lm: 'platisca krilo', truck: 'platisca krilo', kaze: 'platisca' };
+  const F = [], VSI = { formula: 'platisca krilo', lm: 'platisca krilo', truck: 'platisca krilo', kaze: 'platisca celjusti matice zatemnitev luc_pod_avtom dim_gum' };   // (KAZE RS: nothing hidden, every element offered)
   for (const id in VSI) F.push(await page.evaluate(async ([id, VSI]) => { const g = __garage, G = g.G, S = g.S, EL = GarageShop.EL, o = { id, bad: [], n: 0 };
     const settle = async () => { let i = 0; do { G.skip(); G.frame(0.12, true); for (let q = 0; q < 6; q++) await null; if (i % 10 === 9) await new Promise(r => setTimeout(r)); i++; } while ((G.busy || G.cur.M.id !== S.car) && i < 1500); };
     S.money = 1e9; g.closeMenu(); g.pickCar(id); const c = S.cars[id]; c.own = true; c.parts = {}; await settle();
@@ -98,7 +98,7 @@ try {
     c.parts = {}; o.hid = Object.keys(EL).filter(e => e !== 'barva' && !g.shows(e, id)); for (const e of o.hid) await change(e, true);
     c.parts = {}; o.again = o.hid.filter(e => g.shows(e, id) || Object.keys(EL).some(h => g.relOf(h, id).includes(e))); g.closeMenu(); return o; }, [id, VSI[id]]));
   T.check(`FORMULA, LM, TRUCK, KAZE RS: the rims and the wing changed and back to stock (${F.map(q => q.id + ' ' + q.n).join(', ')} parts with the owned ones)`, F.length === Object.keys(VSI).length && F.every(q => !q.bad.some(b => /^(platisca|krilo):/.test(b)) && !q.hid.includes('platisca') && !q.hid.includes('krilo')), JSON.stringify(F.map(q => [q.id, q.bad, q.hid])));
-  T.check('a part the car already has, with no place for it: its menu opens, it changes and comes off, then it is hidden again', F.every(q => q.hid.length && !q.bad.length && !q.again.length), JSON.stringify(F.map(q => [q.id, q.bad, q.again])));
+  T.check('a part the car already has, with no place for it: its menu opens, it changes and comes off, then it is hidden again', F.every(q => (q.id === 'kaze' ? !q.hid.length : q.hid.length) && !q.bad.length && !q.again.length), JSON.stringify(F.map(q => [q.id, q.bad, q.again])));
 
   // 5. the KOLIBRI's bonnet: the first tap raises it with the camera over the bay and no menu, the second opens its menu, the third shuts it
   const H = await page.evaluate(async () => { const g = __garage, G = g.G, run = async (n) => { for (let i = 0; i < n; i++) { G.skip(); G.frame(0.1, true); await null; await null; await null; } };
