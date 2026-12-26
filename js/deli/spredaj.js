@@ -145,6 +145,7 @@
       const strake = (z, y1) => { const t = 0.007, xf0 = xa - 0.04, yt = at(xf0), a = [xf0, yt, z], b = [xf0, yt - 0.02, z]; for (const s of [-1, 1]) fc(K, [a, b, [xb + 0.012, y1, z + s * t], [xb - 0.004, yb, z + s * t]], fin, [0, 0, s], oR); fc(K, [[xb + 0.012, y1, z - t], [xb + 0.012, y1, z + t], [xb - 0.004, yb, z + t], [xb - 0.004, yb, z - t]], fin, [-1, 0, 0], oR); };
       const z0 = g ? g + 0.006 : 0; for (let i = 0; i < k; i++) { const z = z0 + (D - 0.008 - z0) * (g ? i / (k - 1) : (i + 0.5) / (k - 0.5)), y1 = Math.max(GY, (i === k - 1 ? ya - low : ya - low * 0.55)); strake(z, y1); strake(-z, y1); } };
     // the arches' flares: a filler cap on the side (the fitted one) keeps its room beside them
+    const TH = [9, 16].includes(K.fitted.vlecne_kljuke) && M && M.def.mounts.vlecne_kljuke && M.def.mounts.vlecne_kljuke.f;   // (the tow eye in front)
     const BB = blinkBox(K, M), GB = grilleBox(K, M), RL = K.fitted.relijske_luci === 1 && M && M.def.mounts.relijske_luci ? bowl(K, M, M.def.mounts.relijske_luci) : null;   // (the blinkers, the grille and the bowls fitted beside the kit)
     const mz = K.fitted.zamasek && M && M.def.mounts.zamasek, capZ = mz && DELI.capBox ? DELI.capBox(M, mz, K.fitted.zamasek) : null, caps = [capZ, BB && BB.s].filter(Boolean);
     const flares2 = (col, out, wide) => { for (const A of K.arches) { const wa = A.x > 0 ? (m.wsF != null ? m.wsF : ws) : (m.wsR != null ? m.wsR : ws), r0 = A.r - (m.archIn != null ? m.archIn : 0.012); let r1 = A.r + (A.x < 0 && M && FLW[M.id] || wide);
@@ -167,7 +168,7 @@
       fc(K, [[xf + 0.002, y0 + 0.006, -W + 0.02], [xf + 0.002, y0 + 0.006, W - 0.02], [xf + 0.002, yf + 0.006, W - 0.02], [xf + 0.002, yf + 0.006, -W + 0.02]], BP, [1, 0, 0], oF);
       fences(CF2, d - 0.004, y0, 0.17, Wz - 0.007, 0.012);
       // the stays beside the head lamps, the bowls, the blinkers and the grille; the canards one under and one over the blinkers
-      const free = (z) => (!HL || HL[2] - LG > yf + 0.12 || z < HL[0] - LG || z > HL[1] + LG) && (!RL || Math.abs(z - RL.z) > RL.r + 0.013) && (!BB || BB.f.y0 > yf + 0.115 || z < BB.f.z0 - 0.013 || z > BB.f.z1 + 0.013) && (!GB || GB.y0 > yf + 0.12 || z > GB.a + 0.013), zT = [0.62, 0.72, 0.8, 0.5, 0.9, 0.97, 0.38, 0.25].map(k => W * k).find(free);
+      const free = (z) => (!HL || HL[2] - LG > yf + 0.12 || z < HL[0] - LG || z > HL[1] + LG) && (!RL || Math.abs(z - RL.z) > RL.r + 0.013) && (!BB || BB.f.y0 > yf + 0.115 || z < BB.f.z0 - 0.013 || z > BB.f.z1 + 0.013) && (!GB || GB.y0 > yf + 0.12 || z > GB.a + 0.013) && (!TH || Math.abs(z - Math.abs(TH[2])) > 0.075), zT = [0.62, 0.72, 0.8, 0.5, 0.9, 0.97, 0.38, 0.25].map(k => W * k).find(free);
       const near = (z0, z1) => z1 > W - 0.078 && z0 < W + 0.093, lf = HL && LG > 0.02 && near(HL[0] - LG, HL[1] + LG) ? { y0: HL[2] - LG, y1: HL[3] + LG } : null, bl = BB && near(BB.f.z0, BB.f.z1) ? BB.f : null;
       const yc0 = m.canY != null ? m.canY : 0.3, bf = bl && lf ? { y0: Math.min(bl.y0, lf.y0), y1: Math.max(bl.y1, lf.y1) } : bl || lf, up = lf || M && BLR.yaw[M.id] ? 0.07 : 0.03, hit = (y) => y + up > bf.y0 && y - 0.004 < bf.y1;
       const lo = bf ? bf.y0 - up - 0.006 : 0, hi = bf ? bf.y1 + 0.008 : 0, cys = !bf || !(hit(yc0) || hit(yc0 + 0.08)) ? [yc0, yc0 + 0.08] : lf && lo - 0.08 > y0 + 0.06 ? [lo - 0.08, lo] : lo > y0 + 0.06 ? [lo, hi] : [hi, hi + 0.08];
@@ -589,7 +590,7 @@
     return { lorry, H, W, yb, p }; };
   // the round lamps' and the pod's boxes for the head lamps beside them, [z0, z1, y0, y1] (null: not fitted)
   const rally = (n, fn) => (K, M) => { const m = M && M.def.mounts.relijske_luci; return m && K.fitted.relijske_luci === n ? fn(K, M, m) : null; };
-  Object.assign(DELI, { spotBox: rally(1, (K, M, m) => { const { r, z, y } = bowl(K, M, m); return [z - r, z + r, y - r, y + r]; }), podBox: rally(16, (K, M, m) => { const q = podAt(K, M, m); return [-q.W, q.W, q.yb, q.yb + q.H + 0.03]; }) });
+  Object.assign(DELI, { spotRail: (n, M) => n === 1 && !!(M && RELT[M.id] && RELT[M.id].rail), spotBox: rally(1, (K, M, m) => { const { r, z, y } = bowl(K, M, m); return [z - r, z + r, y - r, y + r]; }), podBox: rally(16, (K, M, m) => { const q = podAt(K, M, m); return [-q.W, q.W, q.yb, q.yb + q.H + 0.03]; }) });
   function relijske(K, n, m, M) {
     const P = K.paint, o = { part: m.part || 'bumperF' }, ob = { part: 'body' }, fw = [1, 0, 0], CH = K.chrome;
     const WARM = [1, 0.96, 0.82], COOL = [0.9, 0.95, 1], YEL = [1, 0.82, 0.2], LED = [0.86, 0.92, 1];
