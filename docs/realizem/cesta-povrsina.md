@@ -76,6 +76,8 @@ Meja nikjer ni črta: premikajo jo trije šumi (približno 6 m, 1,3 m in 0,3 m).
 
 **Stikalo v datoteki proge** (ena vrstica, če skupna koda roba ne zadene dobro): `prehod: 0` izklopi, `prehod: 0.8` da širino golega pasu v metrih, `prehodCesta: true` je za cesto, ki ima vozišče in robni pas v eni mreži.
 
+**Rastje na tleh:** plast preskoči prosojne, dvostranske in izrezane snovi (listje) ter snovi, ki barv oglišč ne uporabljajo. Snov, ki je kljub temu ne sme pobarvati, dobi `material.userData.prehod = true`. Barve oglišč smejo imeti tri ali štiri številke.
+
 Širine in barvne razlike so **domneva** (splošno znanje o cestah brez utrjene bankine), ne meritev. Širina ceste, meja oprijema, podlage in fizika so enaki kot prej. Bilke in kamenje ob cesti (`js/world-rob.js`, privzeto izklopljeno, `?rob=a|b|c`) ter sledi in valovitost tal zunaj ceste so ločene naloge; ta plast jih ne podvaja.
 
 ## Prvi krog (25. 12.): kaj je novo

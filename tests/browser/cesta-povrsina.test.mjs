@@ -135,6 +135,19 @@ try {
   T.check('the wear\'s tile is made once, for every track', !!iz.atlas && iz.atlas === za.atlas, `${iz.atlas} ${za.atlas}`);
   const luzaZa = await diff(0.3, 1, BREZ_LUZ('dirka'));
   T.check('and puddles, too', luzaZa.same === 0 && luzaZa.changed > 100 && luzaZa.back === 0, JSON.stringify(luzaZa));
+  // Buriram has, like five more circuits, a mesh with colours in its vertices that its material doesn't use: the edge's shader has to leave it alone
+  // (a shader that fails is an error of the page). And colours of four numbers, as a track may have on its ground, must give the same picture
+  await build('buriram');
+  const tuje = await page.evaluate(() => { const r = { brezBarv: 0, zRobom: 0 }; Render.world.root.traverse((m) => { const t = m.isMesh && m.material; if (!t || !t.isMeshLambertMaterial || t.vertexColors || !t.map || !m.geometry.attributes.color) return; r.brezBarv++; if (/prehod/.test(String(t.customProgramCacheKey()))) r.zRobom++; }); return r; });
+  T.check('a mesh whose material doesn\'t use the colours of its vertices keeps its own shader', tuje.brezBarv > 0 && tuje.zRobom === 0 && errors.length === 0, JSON.stringify([tuje, errors.slice(0, 1).map((e) => String(e).slice(0, 160))]));
+  await build('killar');
+  const drzi = await page.evaluate(() => { const w = Render.world, p = w.prehod, r = { kosov: 0, polja: 0, snete: 0 }; for (const c of p.raba.concat(p.robovi)) { r.kosov++; if (c.Ev || c.Fv) r.polja++; let m = c.m; while (m && m !== w.root) m = m.parent; if (c.m && !m) r.snete++; } return r; });
+  T.check('the edge keeps neither the meshes joined away nor its working arrays', drzi.kosov > 0 && drzi.polja === 0 && drzi.snete === 0, JSON.stringify(drzi));
+  const stiri = await diff(0.3, 0, `const L = []; W.root.traverse((m) => { const g = m.isMesh && m.geometry, C = g && g.attributes.aPr && g.attributes.color; if (!C || C.itemSize !== 3 || L.some((l) => l[0] === g)) return;
+    const V = C.array.constructor, D = new V(C.count * 4), poln = C.normalized ? { Uint8Array: 255, Int8Array: 127, Uint16Array: 65535, Int16Array: 32767 }[V.name] : 1; for (let q = 0; q < C.count; q++) { for (let j = 0; j < 3; j++) D[q * 4 + j] = C.array[q * 3 + j]; D[q * 4 + 3] = poln; }
+    L.push([g, C]); g.setAttribute('color', new THREE.BufferAttribute(D, 4, C.normalized)); }); window.__stiri = L.length; return () => { for (const [g, C] of L) g.setAttribute('color', C); };`);
+  const stiriN = await page.evaluate(() => window.__stiri);
+  T.check('ground with colours of four numbers looks the same', stiriN > 0 && stiri.same === 0 && stiri.changed === 0 && errors.length === 0, JSON.stringify([stiriN, stiri, errors.slice(0, 1).map((e) => String(e).slice(0, 160))]));
 
   console.log('-- gravel and concrete');
   const ka = await build('katu');
