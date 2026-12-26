@@ -48,30 +48,66 @@
     const i1 = [a[0] + dx / 3, a[1] + dy / 3, a[2] + dz / 3], i2 = [a[0] + dx * 2 / 3, a[1] + dy * 2 / 3, a[2] + dz * 2 / 3];   // (each face turned away from the axis by it)
     for (let k = 0; k < n; k++) { const j = (k + 1) % n; b.t(bot[k], bot[j], top[j], i1); b.t(bot[k], top[j], top[k], i2); }
   }
-  function eucGeo() {   // the eucalyptus of the woodlots: a tall pale trunk, bare to half its height, under a narrow loose crown of grey-green clumps (66 vertices)
-    const b = new API.AB(), R = rng(5407), col = [0.3, 0.38, 0.27];
-    API.aTrunk(b, 0, -0.02, 0, 0.02, 0.78, 5, [0.7, 0.66, 0.58]);
-    for (const [x, y, z, r, sy] of [[0, 0.9, 0, 0.13, 0.9], [0.08, 0.78, 0.04, 0.12, 0.95], [-0.07, 0.74, -0.05, 0.12, 0.95], [0.03, 0.64, -0.08, 0.11, 1.0], [-0.04, 0.6, 0.08, 0.1, 1.0]])
-      API.aPuff(b, x, y, z, r, sy, vary(col, R, 0.08), R, 0.35, 0.55, 1.15);
+  /* foliage as sprays of leaves (docs/proge/kanaba.md, »Videz«): a small dark core with leaves sprung from its corners, each a folded kite
+     that starts at the corner itself. The clump is so one connected piece, and the low tier's far copy (world-prelaz.js, treeLite) makes one
+     plain body of it. o: n the leaves from the top corner and from each side corner, len their length and w their width (of r), sag their droop */
+  const OC_V = [[0, 1, 0], [1, 0, 0], [0, 0, 1], [-1, 0, 0], [0, 0, -1], [0, -1, 0]], OC_F = [[0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 1], [5, 1, 2], [5, 2, 3], [5, 3, 4], [5, 4, 1]];
+  function clump(b, cx, cy, cz, r, sy, col, R, o) {
+    const core = o.core || 0.66, [n0, n1] = o.n || [4, 2], ph = R() * TAU, inn = [cx, cy, cz], low = [cx, cy - r * sy, cz], id = [], A = [];
+    const nrm = (x, y, z) => { const a = (x - cx) / r, q = (y - cy) / (r * sy) + 0.45, c = (z - cz) / r, l = Math.hypot(a, q, c) || 1; return [a / l, q / l, c / l]; };
+    const tone = (k, dry) => [col[0] * k * (1 + dry * 0.35), col[1] * k * (1 + dry * 0.12), col[2] * k];
+    const V = (x, y, z, c) => { const n = nrm(x, y, z); return b.v(x, y, z, n[0], n[1], n[2], c); };
+    for (const v of OC_V) {
+      const a = Math.atan2(v[2], v[0]) + ph, q = Math.hypot(v[0], v[2]), k = core * (0.88 + R() * 0.24), x = cx + Math.cos(a) * q * r * k, y = cy + v[1] * r * sy * k, z = cz + Math.sin(a) * q * r * k;
+      A.push([x, y, z, a]); id.push(V(x, y, z, tone(v[1] > 0 ? 0.74 : v[1] < 0 ? 0.42 : 0.56, 0)));
+    }
+    for (const f of OC_F) b.t(id[f[0]], id[f[1]], id[f[2]], inn);
+    const leaf = (k, a, e) => {
+      const [x, y, z] = A[k], L = r * (o.len || 0.8) * (0.78 + R() * 0.44), W = L * (o.w || 0.5) * 0.5, c = Math.cos(a), s = Math.sin(a), ce = Math.cos(e), se = Math.sin(e), dry = R() * R(), lit = (k ? 0.86 : 1.02) * (0.88 + R() * 0.24);
+      const mx = x + c * ce * L * 0.52, my = y + (se * 0.52 + 0.1) * L, mz = z + s * ce * L * 0.52, tx = x + c * ce * L, ty = y + (se - (o.sag || 0.2)) * L, tz = z + s * ce * L;
+      const l = V(mx - s * W, my, mz + c * W, tone(lit, dry)), q = V(mx + s * W, my, mz - c * W, tone(lit * 0.9, dry)), t = V(tx, ty, tz, tone(lit * 1.28, dry));
+      b.t(id[k], l, q, low); b.t(l, t, q, low);
+    };
+    for (let k = 0; k < n0; k++) leaf(0, ph + (k + 0.5 + (R() - 0.5) * 0.5) / n0 * TAU, 0.12 + R() * 0.5);
+    for (let v = 1; v < 5; v++) for (let k = 0; k < n1; k++) leaf(v, A[v][3] + ((k + 0.5) / n1 - 0.5) * 1.5 + (R() - 0.5) * 0.4, (o.up == null ? 0.1 : o.up) + R() * 0.55);
+  }
+  function eucGeo() {   // the eucalyptus of the woodlots: a tall pale trunk, bare to more than half its height, under a narrow loose crown of long hanging leaves
+    const b = new API.AB(), R = rng(5407), col = [0.27, 0.37, 0.2];
+    API.aTrunk(b, 0, -0.02, 0, 0.021, 0.86, 5, [0.74, 0.69, 0.6]);
+    for (const [x, y, z, r, sy] of [[0.01, 0.9, 0, 0.14, 0.85], [0.1, 0.77, 0.05, 0.13, 0.85], [-0.09, 0.71, -0.06, 0.13, 0.85], [0.02, 0.61, 0.09, 0.11, 0.85]])
+      clump(b, x, y, z, r, sy, vary(col, R, 0.1), R, { len: 1.05, w: 0.34, sag: 0.62 });
     return b.geometry();
   }
-  function broadGeo() {   // the broad-crowned hardwood (Hagenia, Rapanea; the black wattle): a short stout trunk forking into two limbs under a wide crown of dark clumps (82 vertices)
-    const b = new API.AB(), R = rng(5411), col = [0.14, 0.25, 0.11], bark = [0.38, 0.3, 0.24];
-    API.aTrunk(b, 0, -0.02, 0, 0.05, 0.45, 5, bark, 0.035);
-    tube(b, [0, 0.36, 0], [0.2, 0.56, 0.05], 0.026, 0.014, 3, bark); tube(b, [0, 0.38, 0], [-0.18, 0.55, -0.08], 0.024, 0.013, 3, bark);
-    for (const [x, y, z, r, sy] of [[0, 0.72, 0, 0.3, 0.55], [0.26, 0.62, 0.08, 0.24, 0.55], [-0.25, 0.63, -0.1, 0.24, 0.55], [0.06, 0.6, -0.26, 0.22, 0.6], [-0.08, 0.6, 0.25, 0.22, 0.6]])
-      API.aPuff(b, x, y, z, r, sy, vary(col, R, 0.1), R, 0.3, 0.55, 1.12);
+  function broadGeo() {   // the broad-crowned hardwood (Macaranga, Hagenia; the black wattle): a short stout trunk forking into two limbs under a wide crown of leaf rosettes at the branch ends
+    const b = new API.AB(), R = rng(5411), col = [0.2, 0.32, 0.12], bark = [0.4, 0.32, 0.25];
+    API.aTrunk(b, 0, -0.02, 0, 0.045, 0.45, 4, bark, 0.032);
+    tube(b, [0, 0.36, 0], [0.2, 0.56, 0.05], 0.024, 0.013, 3, bark); tube(b, [0, 0.38, 0], [-0.18, 0.55, -0.08], 0.022, 0.012, 3, bark);
+    for (const [x, y, z, r, sy] of [[0.02, 0.78, 0.01, 0.27, 0.62], [0.29, 0.64, 0.09, 0.23, 0.6], [-0.27, 0.65, -0.12, 0.24, 0.6], [0.07, 0.61, -0.29, 0.21, 0.6], [-0.1, 0.62, 0.28, 0.22, 0.6]])
+      clump(b, x, y, z, r, sy, vary(col, R, 0.16), R, { len: 0.82, w: 0.58, sag: 0.3 });
     return b.geometry();
   }
-  function bambooGeo() {   // a clump of the mountain bamboo: six slim culms leaning out from one foot, each in two long narrow plumes of light leaves from about a sixth of its height up (the leafy branches of its upper nodes), the culms bare below and their tips above (180 vertices)
-    const b = new API.AB(), R = rng(5413), culm = [0.5, 0.55, 0.28], leaf = [0.34, 0.46, 0.18];
-    for (let k = 0; k < 6; k++) {
-      const an = (k + R() * 0.6) / 6 * TAU, rt = 0.18 + R() * 0.12, yt = 0.88 + R() * 0.12, c = Math.cos(an), s = Math.sin(an);
-      tube(b, [c * 0.04, -0.02, s * 0.04], [c * rt, yt, s * rt], 0.009, 0.006, 3, culm);
-      for (const [t, r, sy] of [[0.42, 0.085, 2.6], [0.7, 0.075, 2.4]]) {   // (along the leaning culm: the clump spreads like a fountain)
-        const rr = 0.04 + (rt - 0.04) * t;
-        API.aPuff(b, c * rr, -0.02 + (yt + 0.02) * t, s * rr, r * (0.9 + R() * 0.2), sy, vary(leaf, R, 0.08), R, 0.3, 0.6, 1.15);
-      }
+  function bambooGeo() {   // a clump of the mountain bamboo: slim culms leaning out from one foot, bare below, each under a feathery plume of narrow leaves that nods over at the tip
+    const b = new API.AB(), R = rng(5413), culm = [0.52, 0.56, 0.27], leaf = [0.32, 0.46, 0.15];
+    for (let k = 0; k < 7; k++) {
+      const an = (k + R() * 0.6) / 7 * TAU, rt = k ? 0.17 + R() * 0.17 : 0.03, yt = k ? 0.78 + R() * 0.16 : 0.98, c = Math.cos(an), s = Math.sin(an), t = 0.8;
+      tube(b, [c * 0.05, -0.02, s * 0.05], [c * rt, yt, s * rt], 0.011, 0.006, 3, k % 3 === 2 ? [0.62, 0.56, 0.3] : culm);
+      clump(b, c * (0.05 + (rt - 0.05) * t) * 1.06, yt * t, s * (0.05 + (rt - 0.05) * t) * 1.06, 0.115 * (0.9 + R() * 0.25), 1.75, vary(leaf, R, 0.14), R, { core: 0.5, n: [3, 2], len: 1.25, w: 0.3, sag: 0.5, up: 0.25 });
+    }
+    return b.geometry();
+  }
+  function bushGeo() {   // the leafy bush of the banks and the forest's edge (unit height): three leaning clumps
+    const b = new API.AB(), R = rng(5419), col = [0.23, 0.35, 0.12];
+    for (const [x, y, z, r, sy] of [[0.02, 0.52, 0, 0.37, 0.95], [0.33, 0.33, 0.12, 0.29, 0.9], [-0.25, 0.31, -0.22, 0.29, 0.9]])
+      clump(b, x, y, z, r, sy, vary(col, R, 0.2), R, { len: 0.85, w: 0.5, sag: 0.22, up: 0.2 });
+    return b.geometry();
+  }
+  function reedGeo() {   // a stool of elephant grass (Pennisetum purpureum, planted along the terrace banks): long blades arching out from one foot (unit height)
+    const b = new API.AB(), R = rng(5431), n = 20, root = b.v(0, -0.04, 0, 0, 1, 0, [0.17, 0.24, 0.08]);
+    for (let k = 0; k < n; k++) {
+      const a = (k + R() * 0.8) / n * TAU * 3, q = k / n, out = 0.2 + q * 0.42 + R() * 0.08, h = 1.04 - q * 0.42 + (R() - 0.5) * 0.12, w = 0.034 + R() * 0.014, c = Math.cos(a), s = Math.sin(a), dry = R() < 0.18 ? 1 : 0;
+      const m = [0.3 + dry * 0.22, 0.42 + dry * 0.05, 0.14 + dry * 0.08], tp = [0.5 + dry * 0.14, 0.58, 0.24 + dry * 0.1], nx = c * 0.35, nz = s * 0.35, ny = 0.94, mr = out * 0.46, inn = [c * (mr + 0.4), 0, s * (mr + 0.4)];
+      const l = b.v(c * mr - s * w, h * 0.72, s * mr + c * w, nx, ny, nz, m), r = b.v(c * mr + s * w, h * 0.72, s * mr - c * w, nx, ny, nz, [m[0] * 0.88, m[1] * 0.88, m[2] * 0.88]), t = b.v(c * out, h * (1 - q * 0.18), s * out, nx, ny, nz, tp);
+      b.t(root, l, r, inn); b.t(l, t, r, inn); b.t(root, l, r, [0, h, 0]);   // (its upper face; below, where it stands steep, the outer one too)
     }
     return b.geometry();
   }
@@ -250,9 +286,9 @@
     box(g, x - tx * 1.6 + ox * 0.68, y + 0.5, z - tz * 1.6 + oz * 0.68, 1.8, 0.38, 0.05, hd, wood);
     st.viewpoint = 1;
   }
-  LOOK.pre = ({ P, exclPush, blds }) => { PP = P; plots = blds || []; st = { eucalyptus: 0, wattle: 0, hagenia: 0, rapanea: 0, bamboo: 0, kiosks: 0, terraces: 0, viewpoint: 0 }; if (T && exclPush) { kioskPlan(exclPush); viewPlan(exclPush, blds); } };
-  LOOK.flowers = 0; LOOK.noRockLC = [0, 1, 2];   // (the shared builder's alpine flower cushions, boulders and crag blocks: not on these deep-soiled hills, docs/proge/kanaba.md, »Videz«)
-  LOOK.treeGeo = () => [eucGeo(), broadGeo(), bambooGeo()];   // (the kinds own, own + 1, own + 2 of LOOK.tree)
+  LOOK.pre = ({ P, exclPush, blds }) => { PP = P; plots = blds || []; st = { eucalyptus: 0, wattle: 0, hagenia: 0, rapanea: 0, bamboo: 0, bushes: 0, reeds: 0, kiosks: 0, terraces: 0, viewpoint: 0 }; if (T && exclPush) { kioskPlan(exclPush); viewPlan(exclPush, blds); } };
+  LOOK.flowers = 0; LOOK.noRockLC = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];   // (the shared builder's alpine flower cushions, boulders and crag blocks: not on these deep-soiled hills, docs/proge/kanaba.md, »Videz«)
+  LOOK.treeGeo = () => [eucGeo(), broadGeo(), bambooGeo(), bushGeo(), reedGeo()];   // (the kinds own to own + 4 of LOOK.tree)
 
   /* ---- each tree the shared builder plants (its place by the land cover, its random numbers r2..r4: none of our own): in the reserve the
      forest's tall trees (lc 1) are bamboo in its thickets (a slow noise, about a third of the forest), else Hagenia (two in three) and Rapanea;
@@ -275,6 +311,12 @@
       const v = r2 / 0.15;
       if (r3 < 0.7) { st.eucalyptus++; const h = 12 + r4 * 10; return [own, h, h * (0.4 + v * 0.12), [0.92 + v * 0.16, 0.95 + r4 * 0.1, 0.92]]; }
       st.wattle++; const h = 5 + r4 * 6; return [own + 1, h, h * (0.6 + v * 0.15), [0.8 + v * 0.12, 0.86 + r4 * 0.1, 0.8]];
+    }
+    if (sp === 1 || sp === 2) {   // (the shared builder's shrubs are dwarf pine and juniper: here leafy bushes, and between the fields elephant grass, a third fewer on the open land)
+      if (!res && r4 > 0.68) return null;
+      const reed = !res && r3 > (c === 0 ? 0.35 : 0.6), h = reed ? 1.3 + r4 * 1.5 : sp === 1 ? 1.1 + r4 * 1.3 : 0.7 + r4 * 0.7;
+      if (reed) st.reeds++; else st.bushes++;
+      return [reed ? own + 4 : own + 3, h, h * (reed ? 0.95 + r2 * 0.3 : 1.05 + r2 * 0.4), [0.88 + r2 * 0.24, 0.9 + r3 * 0.2, 0.86 + r2 * 0.2]];
     }
     return [sp, hgt, wid, col];
   };
