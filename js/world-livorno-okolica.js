@@ -725,7 +725,7 @@
         exclPush(x, z, 2.2); CR.avoid(x, z, 2);
         for (const s of [-1, 1]) { const q = crH(x, z, 60 + s), f = s * (0.9 + q * 0.9), X = x - dz * f, Z = z + dx * f, y = yAt(X, Z), g = scen.get(X, Z);
           if (q < 0.4) { nrLump(g, X, y - 0.1, Z, 0.28 + q * 0.9, 0.6, mul([0.74, 0.7, 0.62], 0.85 + q * 0.5), R, 0.2); st.kamni++; }
-          else if (q > 0.62) for (let t = 0; t < 4; t++) { const a = crH(X + t, Z, 63) * 6.28, rr = 0.55 * crH(X, Z + t, 64), hr = 1.5 + crH(X - t, Z, 65) * 1.6; A.cone(g, X + Math.cos(a) * rr + s * -dz * 0.6, y - 0.1, Z + Math.sin(a) * rr + s * dx * 0.6, 0.16, hr, 3, reed[t % 3], mul(reed[t % 3], 1.15), a); } }
+          else if (q > 0.62) for (let t = 0; t < 4; t++) { const a = crH(X + t, Z, 63) * 6.28, rr = 0.55 * crH(X, Z + t, 64), hr = 1.5 + crH(X - t, Z, 65) * 1.6; const rx = X + Math.cos(a) * rr + s * -dz * 0.6, rz = Z + Math.sin(a) * rr + s * dx * 0.6; if (!(World.podrast && World.podrast.sop(0, rx, y, rz, 0.3, hr, reed[t % 3], a))) A.cone(g, rx, y - 0.1, rz, 0.16, hr, 3, reed[t % 3], mul(reed[t % 3], 1.15), a); } }
       });
       for (const r of GROB) graves(pairs(r, 0));
       for (const r of BRV) bridge(pairs(r, 0));

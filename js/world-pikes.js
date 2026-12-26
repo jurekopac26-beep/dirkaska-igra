@@ -1161,11 +1161,11 @@
       for (let k = 0; k < NA; k += 2) { const a = A[k]; if (a.dam || R() > 0.5) continue;
         const d0 = -0.6 + R() * 0.6, [cx, cz] = L(a.bu + a.nu * d0, a.bv + a.nv * d0), g = K.noShadow(cx, cz), n = 5 + Math.floor(R() * 5); if (pkNear(cx, cz).dd < 2.5) continue;
         for (let q = 0; q < n; q++) { const x = cx + (R() - 0.5) * 1.5, z = cz + (R() - 0.5) * 1.5, y = Math.max(gy(x, z), yw - 0.35), c = reedC[Math.floor(R() * 4)];
-          cone(g, x, y, z, 0.035 + R() * 0.025, yw - y + 0.7 + R() * 0.75, 3, c, [c[0] * 1.3, c[1] * 1.22, c[2] * 1.1], R() * TAU); } }
+          const w = 0.035 + R() * 0.025, h = yw - y + 0.7 + R() * 0.75, a = R() * TAU; if (!(World.podrast && World.podrast.sop(0, x, y, z, 0.16, h, c, a))) cone(g, x, y, z, w, h, 3, c, [c[0] * 1.3, c[1] * 1.22, c[2] * 1.1], a); } }
       for (let k = 1; k < NA; k += 4) { const a = A[k]; if (a.dam || R() > 0.55) continue; const d = -0.5 + R() * 1.5, [x, z] = L(a.bu + a.nu * d, a.bv + a.nv * d); if (pkNear(x, z).dd < 2.5) continue;
         rock(scen.get(x, z), x, Math.max(gy(x, z), yw - 0.25) + 0.15, z, 0.5 + R() * 0.7, 0.45 + R() * 0.35, 0.5 + R() * 0.6, R() * TAU, vary([0.54, 0.49, 0.45], R, 0.14), R, 0.3); }
       for (let k = 0; k < 40; k++) { const a = A[Math.floor(R() * NA)]; if (a.dam || a.dr < 0.8) continue; const d = 0.4 + R() * (a.dr - 0.3), [x, z] = L(a.bu + a.nu * d, a.bv + a.nv * d); if (pkNear(x, z).dd < 2) continue;
-        const y = gy(x, z), c = tuftC[Math.floor(R() * 3)], g = K.noShadow(x, z); for (let q = 0; q < 2; q++) cone(g, x + (R() - 0.5) * 0.5, y, z + (R() - 0.5) * 0.5, 0.12 + R() * 0.1, 0.3 + R() * 0.35, 4, vary(c, R, 0.12), [c[0] * 1.25, c[1] * 1.2, c[2] * 1.1], R() * TAU); }
+        const y = gy(x, z), c = tuftC[Math.floor(R() * 3)], g = K.noShadow(x, z); for (let q = 0; q < 2; q++) { const tx = x + (R() - 0.5) * 0.5, tz = z + (R() - 0.5) * 0.5, w = 0.12 + R() * 0.1, h = 0.3 + R() * 0.35, e = vary(c, R, 0.12), a = R() * TAU; if (!(World.podrast && World.podrast.sop(0, tx, y, tz, w * 1.5, h, [e[0] * 1.1, e[1] * 1.08, e[2] * 1.04], a))) cone(g, tx, y, tz, w, h, 4, e, [c[0] * 1.25, c[1] * 1.2, c[2] * 1.1], a); } }
       for (let k = 0; k < 30; k++) { const a = A[Math.floor(R() * NA)]; if (a.dam) continue; const d = a.dr + 1.5 + R() * 7, [x, z] = L(a.bu + a.nu * d, a.bv + a.nv * d);
         if (gy(x, z) < yw + 0.4 || !free(x, z, 1.5)) continue; pine(x, z, 6 + R() * 5.5); }
       for (const t of [-1.75, -1.35]) { const a = A[Math.round((t + TAU) / TAU * NA) % NA]; if (a.dam) continue; const d = Math.min(a.dr, 1.4) - 0.3, [x, z] = L(a.bu + a.nu * d, a.bv + a.nv * d);
@@ -4550,7 +4550,7 @@
         } else if (above && r < 0.45) {   // alpine grass tufts along the verge
           const [x, z] = onSide(s, side, 0.6 + R() * 5); if (pkNear(x, z).dd < 0.3 || excluded(x, z)) continue;
           const y = pkGround(x, z), g = noShadow(x, z), col = tuftC[Math.floor(R() * 3)];   // (small: their shadows are a pixel or two)
-          for (let q = 0; q < 2; q++) cone(g, x + (R() - 0.5) * 0.6, y, z + (R() - 0.5) * 0.6, 0.12 + R() * 0.1, 0.35 + R() * 0.4, 4, vary(col, R, 0.12), [col[0] * 1.25, col[1] * 1.2, col[2] * 1.1], R() * TAU);
+          for (let q = 0; q < 2; q++) { const tx = x + (R() - 0.5) * 0.6, tz = z + (R() - 0.5) * 0.6, w = 0.12 + R() * 0.1, h = 0.35 + R() * 0.4, c = vary(col, R, 0.12), a = R() * TAU; if (!(World.podrast && World.podrast.sop(0, tx, y, tz, w * 1.5, h, [c[0] * 1.1, c[1] * 1.08, c[2] * 1.04], a))) cone(g, tx, y, tz, w, h, 4, c, [col[0] * 1.25, col[1] * 1.2, col[2] * 1.1], a); }
         }
         if ((above && R() < 0.34) || (boulderPark && R() < 0.5) || (!above && R() < 0.05)) {   // granite boulders (rounded, split blocks, slabs), big ones in Boulder Park
           const o = 2 + Math.pow(R(), 1.6) * (boulderPark ? 40 : 70), [x, z] = onSide(s, side, o), sz = (boulderPark ? 0.9 + R() * 1.9 : 0.5 + R() * 1.3) * (o > 20 ? 1.3 : 1); if (pkNear(x, z).dd < sz + 0.5 || excluded(x, z)) continue;
