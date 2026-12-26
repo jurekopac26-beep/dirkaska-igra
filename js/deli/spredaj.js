@@ -182,7 +182,8 @@
 
   // ================================================================ hauba: the bonnet's top in its own material, its vents, scoops and pins
   // (in place of the stock scoop; in the bonnet's part, it opens and flies off with it)
-  function hauba(K, n, m) {
+  const BULG = { jelen: [0.1, 0.38], jastreb: [0.15, 0.4], slonmt: [0.16, 0.38] };   // (level 2's bulge [h, half width in W] on the cars whose own bonnet carries a big one: never smaller)
+  function hauba(K, n, m, M) {
     const P = m.paint ? m.paint(K) : K.paint, X0 = m.x0, X1 = m.x1, W = m.w, up = [0, 1, 0];   // (paint: a vehicle in a colour of its own, not the player's: ZRCALNI VLAK's black tractor)
     // (top: the bonnet a loft of its own, not the main one (a truck's tilting front): its top's rows [x, wt, yt, cr] from the cowl to the nose)
     const own = (x, z) => { const R = m.top; let i = 0; while (i < R.length - 2 && x > R[i + 1][0]) i++; const a = R[i], b = R[i + 1], t = Math.max(0, Math.min(1, (x - a[0]) / (b[0] - a[0]))), v = (k) => a[k] + (b[k] - a[k]) * t;
@@ -268,14 +269,50 @@
       K.bar(add3(c, up, 0.003), [x - 0.05, T(x - 0.05, z + sd * 0.03) + 0.012, z + sd * 0.03], 0.0035, clip, { n: 3 }); } };
     // a stripe along the middle
     const stripe = (w, col) => { for (const [a, b] of m.num ? [[X0 + 0.02, m.num[0]], [m.num[1], X1 - 0.01]] : [[X0 + 0.02, X1 - 0.01]]) top(a, b, -rz(w), rz(w), col, 0.007, m.num ? NC : 2 * NC, 1); };   // (num: before and behind the number's field)
+    // ---- the levels sold (2, 7, 16; 25. 12. 2026, the user: the levels further apart): each clearly bigger than the one before, the stock bonnet
+    // the smallest; their sizes from the bonnet's own: XF its front (sx: behind what lies there), LL long, 2 W wide; SL the longest scoop on it
+    const XF = SX != null ? SX : X1, LL = XF - X0, SL = Math.min(LL - 0.17, m.slen && SX != null ? m.slen : 9), slim = W < 0.25, INK = [0.018, 0.018, 0.02];
+    // louvres punched outwards: k wedges in a bank xa .. xb, za .. zb, flush in front, their ends h up at the back, a dark lip and black behind; a black field round them
+    const bank = (xa, xb, za, zb, k, h, col) => { const p = (xb - xa) / k, sag = Math.max(...[za, zb].map(q => T((xa + xb) / 2, q) - (T(xa, q) + T(xb, q)) / 2)), kn = m.knees && m.knees.some(v => v > xa && v < xb);
+      top(xa - 0.012, xb + 0.012, za - 0.012, zb + 0.012, INK, 0.006, Math.max(NC, Math.min(4, Math.ceil(Math.sqrt(Math.max(0, sag) / 0.003))), kn ? 2 : 1), 1);
+      for (let i = 0; i < k; i++) { const x1 = xb - p * i, x0 = x1 - p * 0.84, a = pt(x1, za, 0.007), b = pt(x1, zb, 0.007), c = pt(x0, zb, h), d = pt(x0, za, h), e = pt(x0, za, 0.002), f = pt(x0, zb, 0.002), t = (p, q) => p.map((v, j) => v + (q[j] - v) * 0.72), g = t(a, d), s = t(b, c);
+        fc(K, [a, b, s, g], col, up); fc(K, [g, s, c, d], INK, up); fc(K, [d, c, f, e], INK, [-1, 0, 0]); fc(K, [a, d, e], col, [0, 0, -1]); fc(K, [b, c, f], col, [0, 0, 1]); } };
+    // a duct standing on the bonnet (twin: a pair): xf its mouth, len back from there, h tall, w its half width; its feet follow the paint
+    // (mouth: the openings side by side in a face of its own colour, line a lip's under them; none: a closed bulge, its front low)
+    const duct = (xf, len, h, w, col, mouth, line) => { for (const zc of TW ? [-TW.z, TW.z] : [0]) { const e = Math.min(1, w / 0.16);
+      const ring = (x, hh, ww) => { const y = Math.max(T(x, zc), T(x, zc - ww * 0.6), T(x, zc + ww * 0.6)) + L, a = zc - ww, b = zc + ww;
+        return [[x, T(x, a) + L - 0.012, a], [x, y + hh * 0.7, a + 0.016 * e], [x, y + hh, a + 0.055 * e], [x, y + hh, b - 0.055 * e], [x, y + hh * 0.7, b - 0.016 * e], [x, T(x, b) + L - 0.012, b]]; };
+      const xs = mouth ? [xf, xf - len * 0.12, xf - len * 0.5, xf - len] : [xf, xf - len * 0.22, xf - len * 0.62, xf - len], hs = mouth ? [h * 0.92, h, h * 0.84, 0.006] : [0.004, h * 0.86, h, 0.006], wk = mouth ? [1, 1, 0.97, 0.86] : [0.8, 0.96, 1, 0.84];
+      K.skin(xs.map((x, i) => ring(x, hs[i], w * wk[i])), col, col, col);
+      if (!mouth) continue;
+      const R = ring(xf, hs[0], w), y1 = R[2][1] - 0.016, y0 = Math.max(T(xf, zc), R[0][1] + 0.012 - L, R[5][1] + 0.012 - L) + L + 0.016, c = 0.05 * e, za = zc - w + 0.022 * e, zb = zc + w - 0.022 * e, d = (zb - za + 0.02) / mouth, X = xf + 0.002;
+      for (let i = 0; i < mouth; i++) { const q0 = za + d * i, q1 = q0 + d - 0.02, l = i ? 0 : c, r = i === mouth - 1 ? c : 0;   // (its openings, the outer ones' upper corners cut)
+        const P5 = [[X, y0, q0], [X, y0, q1], [X, y1 - r * 0.6, q1]]; if (r) P5.push([X, y1, q1 - r]); if (l) P5.push([X, y1, q0 + l], [X, y1 - l * 0.6, q0]); else P5.push([X, y1, q0]); fc(K, P5, INK, [1, 0, 0]); }
+      if (line) fc(K, [[X, y0 - 0.013, za], [X, y0 - 0.013, zb], [X, y0 - 0.004, zb], [X, y0 - 0.004, za]], line, [1, 0, 0]); } };
+    // big quick-release pins with red straps, at the bonnet's four corners
+    const pins4 = () => { if (m.pin != null || slim) return pins(RED); for (const [x, q] of [[X1 - 0.075, -1], [X0 + 0.075, 1]]) for (const sd of [-1, 1]) { const z = sd * (W - 0.075), c = pt(x, z, 0.012);
+      disc(K, c, up, 0.034, 8, K.chrome); disc(K, add3(c, up, 0.004), up, 0.014, 5, DK); fc(K, [pt(x + q * 0.034, z - 0.014, 0.0105), pt(x + q * 0.034, z + 0.014, 0.0105), pt(x + q * 0.13, z + 0.014, 0.0095), pt(x + q * 0.13, z - 0.014, 0.0095)], RED, up); } };
+    const two = () => { const lv = Math.min(0.46, LL * 0.54), VX = TW && TW.vx != null, xm = VX ? TW.vx : X0 + LL * 0.5, l2 = VX ? Math.min(lv, 2 * Math.min(xm - X0, (m.num ? m.num[0] : XF) - xm) - 0.05) : lv;
+      if (slim) return bank(xm - l2 / 2, xm + l2 / 2, -W * 0.86, W * 0.86, 6, 0.045, P);
+      const B = BULG[M && M.id] || [0.06, 0.3]; if (!TW) duct(XF - 0.09, Math.min(LL - 0.13, Math.max(m.bulge || 0, LL * 0.7)), B[0], W * B[1], P, 0);
+      const z0 = TW ? (TW.vz || TW.z) - 0.11 : W * 0.4, z1 = TW ? (TW.vz || TW.z) + 0.11 : Math.min(W * 0.84, W * 0.4 + 0.3);
+      for (const sd of [-1, 1]) { bank(xm - l2 / 2, xm + l2 / 2, Math.min(sd * z0, sd * z1), Math.max(sd * z0, sd * z1), 6, 0.038, P);
+        if (TW && m.num) bank(X0 + 0.27, XF - 0.27, sd * TW.z - 0.085, sd * TW.z + 0.085, 9, 0.045, P); } };   // (a start number on the bonnet: long ones beside it as well)
+    const three = () => { const len = Math.min(SL, Math.max(LL * 0.78, m.bulge || 0, 0.7)), w = TW ? rz(0.25) * TW.k * 1.15 : slim ? W * 0.93 : Math.min(0.5, W * 0.68), h = slim ? 0.23 : 0.175, xf = XF - 0.11 - Math.max(0, (SL - len) * 0.25);
+      if (!slim && !TW) top(xf - len - 0.02, xf + 0.03, -w - 0.018, w + 0.018, BP, 0.005, 3, 2);   // (its flange, black)
+      duct(xf, len, h, w, P, slim || TW ? 1 : 2); };
+    const four = () => { panel(HC, CW); const w = TW ? rz(0.25) * TW.k * 1.25 : slim ? W * 0.95 : Math.min(0.56, W * 0.77), len = SL + 0.09, xf = XF - 0.05;
+      duct(xf, len, slim ? 0.26 : 0.235, w, HC, slim || TW ? 1 : 3, RED);
+      const z0 = w + 0.04, z1 = W - 0.03; if (!TW && z1 - z0 > 0.05) for (const sd of [-1, 1]) bank(X0 + 0.15, X0 + LL * 0.78, Math.min(sd * z0, sd * z1), Math.max(sd * z0, sd * z1), 4, 0.07, HC);
+      pins4(); };
     switch (n) {
       case 1: scoop(X1 - 0.12, 0.55, 0.02, 0.24, P, false); break;                                                   // jeklena, nadomestna: a low flat bulge
-      case 2: vents(1.4, 0.22, 0.42, 0.18, 5, P); break;                                                              // jeklena z režami
+      case 2: two(); break;                                                                                           // z režami: two big banks of raised louvres, a low bulge between them
       case 3: panel(ALB); break;                                                                                      // aluminijasta (bare)
       case 4: panel(ALB); vents(1.4, 0.22, 0.42, 0.18, 5, ALB); break;                                                 // aluminijasta z režami
       case 5: scoop(X1 - 0.1, m.bulge || 0.7, 0.045, 0.27, P, false); break;                                                    // iz steklenih vlaken: a power bulge
       case 6: scoop(X1 - 0.1, m.bulge || 0.7, 0.045, 0.27, P, false); vents(1.38, 0.24, 0.47, 0.12, 6, P, null, 1); break;                // z režami
-      case 7: scoop(X1 - 0.13, 0.5, 0.1, 0.25, P, true); break;                                                       // z zajemalko (a tall one)
+      case 7: three(); break;                                                                                         // z zajemalko: a wide, tall one, its mouth in two
       case 8: scoop(X1 - 0.13, 0.5, 0.1, 0.25, P, true); vents(1.32, 0.24, 0.47, 0.12, 6, P, null, 1); break;                  // z režami in zajemalko
       case 9: panel(HC, CW); break;                                                                                 // karbonska
       case 10: panel(HC, CW); vents(1.4, 0.22, 0.42, 0.18, 5, HC); break;                                             // karbonska z režami
@@ -284,7 +321,7 @@
       case 13: stripe(0.2, TN.line || BP); pins(RED); break;                                                                     // dirkalna hauba: the black anti-glare stripe, pins
       case 14: vents(1.36, 0.3, 0.38, 0.22, 7, GR); pins(RED); break;                                             // dirkalna z režami: the big extractors
       case 15: scoop(X1 - 0.12, 0.5, 0.11, 0.27, BP, true); pins(RED); break;                                        // dirkalna z zajemalko
-      case 16: panel(HC, CW); vents(1.3, 0.26, 0.4, 0.16, 6, HC, null, 1); scoop(X1 - 0.12, 0.42, 0.09, 0.2, HC, true); pins(RED); break;   // motošport
+      case 16: four(); break;                                                                                         // motošport: carbon, a duct over its whole length, big blades beside it, four pins
     }
   }
 
