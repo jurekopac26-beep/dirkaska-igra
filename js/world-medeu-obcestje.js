@@ -125,7 +125,7 @@
   const LIFT = [[-135.8, -70.8], [65.9, 49.2]];
   const BIKE = [[16.1, -11.9]];
 
-  const SURF = [[0.33, 0.335, 0.35], [0.66, 0.65, 0.62], [0.55, 0.53, 0.5], [0.52, 0.49, 0.44], [0.5, 0.42, 0.32], [0.5, 0.36, 0.22], [0.55, 0.57, 0.58]];
+  const SURF = [[0.4, 0.395, 0.385], [0.6, 0.595, 0.58], [0.55, 0.53, 0.5], [0.57, 0.535, 0.46], [0.545, 0.47, 0.37], [0.5, 0.36, 0.22], [0.55, 0.57, 0.58]];
   const SKIRT = [0.45, 0.41, 0.35], GRIT = 0.85, WOOD = [0.5, 0.36, 0.22], WOOD_D = [0.4, 0.29, 0.18], CONC = [0.64, 0.63, 0.6], CONC_T = [0.71, 0.7, 0.67], STEEL = [0.6, 0.61, 0.6];
   const PALE = [0.86, 0.82, 0.64], RED = [0.78, 0.16, 0.13], WHITE = [0.93, 0.92, 0.9], METAL = [0.55, 0.57, 0.58], BINC = [0.55, 0.58, 0.55], POST = [0.62, 0.6, 0.56];
   const SIGN_LINE = 1.6;   // (no exclusion of trees reaches within bar + this: the corner signs at bar + 0.9 and 1.2, the pennants at 1.3, the finish's at 1.4)
@@ -466,7 +466,62 @@
     if (open) cap(N - 1, -1);
   }
 
-  function lay({ scen, P, pulls, padF }) {
+  /* ---- the ways' own surface (25. 12.): old asphalt, slabs, gravel and trodden earth instead of plain ribbons ---- */
+  // One own material for all of them. Each corner carries (aWy) how far across from the way's middle it lies, how far along the way, the way's half width and the kind of
+  // surface with, after the point, how far the edge stands over the ground (from 0 on it to 0.49 where a bank begins: there the edge is kept whole). One picture for 8 m of
+  // ground: r = old asphalt (grain, cracks, sealed cracks, patches), g = grit and small stones in trodden earth, b = soft blotches, a = slabs of half a metre with their
+  // joints; all with the mean 0.5. A track (wider than 2.8 m) has two ruts and grass between them; the slabs and their kerbs are an assumption (no source has them)
+  class WB extends API.AB {
+    constructor() { super(); this.W = []; }
+    w(p, n, c, a) { this.W.push(a[0], a[1], a[2], a[3]); return this.v(p[0], p[1], p[2], n[0], n[1], n[2], c); }
+    geometry() { const g = super.geometry(); g.setAttribute('aWy', new THREE.Float32BufferAttribute(this.W, 4)); return g; }
+  }
+  function wayTex() {
+    const S = 512, R = API.rng(8857), D = new Uint8Array(S * S * 4), grey = (v, a) => 'rgba(' + (v | 0) + ',' + (v | 0) + ',' + (v | 0) + ',' + a + ')';
+    const cv = () => { const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'); x.fillStyle = grey(128, 1); x.fillRect(0, 0, S, S); return x; };
+    const all = (f) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) f(i * S, j * S); };
+    const noise = (n) => { const L = new Float32Array(n * n).map(() => R()); return (u, v) => { const x = u * n / S, y = v * n / S, i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f *= f * (3 - 2 * f); g *= g * (3 - 2 * g);
+      const q = (a, b) => L[(b % n) * n + a % n]; return (q(i, j) * (1 - f) + q(i + 1, j) * f) * (1 - g) + (q(i, j + 1) * (1 - f) + q(i + 1, j + 1) * f) * g; }; };
+    const crack = (c, w, v, a, step, n, turn, an) => { let x = R() * S, y = R() * S; const V = [[x, y]]; for (let k = 0; k < n; k++) { const q = an + (R() - 0.5) * turn; x += Math.cos(q) * step; y += Math.sin(q) * step; V.push([x, y]); }
+      c.strokeStyle = grey(v, a); c.lineWidth = w; c.lineJoin = 'round'; all((i, j) => { c.beginPath(); V.forEach((q, k) => (k ? c.lineTo(q[0] + i, q[1] + j) : c.moveTo(q[0] + i, q[1] + j))); c.stroke(); }); };
+    // old asphalt: patches, then cracks (some of them sealed with tar)
+    const a = cv(); for (let k = 0; k < 5; k++) { const w = 60 + R() * 110, h = 45 + R() * 90, x = R() * S, y = R() * S, v = R() < 0.6 ? 98 + R() * 14 : 146 + R() * 8; all((i, j) => { a.fillStyle = grey(v, 0.85); a.fillRect(x + i, y + j, w, h); a.strokeStyle = grey(84, 0.7); a.lineWidth = 3.5; a.strokeRect(x + i, y + j, w, h); }); }
+    for (let k = 0; k < 4; k++) crack(a, 6, 88, 0.8, 26, 8, 1.5, R() * 6.28); for (let k = 0; k < 5; k++) crack(a, 3, 66, 0.85, 13, 14, 2.4, R() * 6.28); for (let k = 0; k < 14; k++) crack(a, 2.2, 76, 0.7, 9, 7, 3, R() * 6.28);
+    // grit and stones in trodden earth
+    const g = cv(); for (let k = 0; k < 9000; k++) { const r = 0.8 + 1.6 * R() * R(), x = R() * S, y = R() * S; g.fillStyle = grey(70, 0.4); g.fillRect(x - r * 0.6, y - r * 0.6, r * 2.3, r * 2.3); g.fillStyle = grey(92 + R() * 90, 0.9); g.fillRect(x - r, y - r, r * 2, r * 1.8); }
+    for (let k = 0; k < 620; k++) { const q = R(), r = 2.4 + 6 * q ** 4, x = R() * S, y = R() * S, v = 128 + R() * 74, e = 0.6 + 0.4 * R(), t = R() * 3.14; all((i, j) => { if (x + i < -20 || y + j < -20 || x + i > S + 20 || y + j > S + 20) return; g.fillStyle = grey(52, 0.55); g.beginPath(); g.ellipse(x + i + r * 0.35, y + j + r * 0.35, r * 1.1, r * e * 1.1, t, 0, 6.29); g.fill(); g.fillStyle = grey(v, 1); g.beginPath(); g.ellipse(x + i, y + j, r, r * e, t, 0, 6.29); g.fill(); }); }
+    // slabs: each a little different, some of them darker with damp or broken across
+    const s = cv(), n = 16, u = S / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const v = 136 + (R() - 0.5) * 40 - (R() < 0.1 ? 26 : 0); s.fillStyle = grey(v, 1); s.fillRect(i * u, j * u, u, u); if (R() < 0.09) { s.strokeStyle = grey(74, 0.8); s.lineWidth = 2.5; s.beginPath(); s.moveTo(i * u + R() * u, j * u); s.lineTo(i * u + R() * u, j * u + u); s.stroke(); } }
+    s.fillStyle = grey(70, 0.85); for (let i = 0; i < n; i++) { s.fillRect(i * u - 1.5, 0, 3, S); s.fillRect(0, i * u - 1.5, S, 3); } s.fillRect(S - 1.5, 0, 1.5, S); s.fillRect(0, S - 1.5, S, 1.5);
+    const da = a.getImageData(0, 0, S, S).data, dg = g.getImageData(0, 0, S, S).data, ds = s.getImageData(0, 0, S, S).data, n1 = noise(5), n2 = noise(11), n3 = noise(27), n4 = noise(128), m = [0, 0, 0, 0], u8 = (v) => Math.max(0, Math.min(255, Math.round(v)));
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const k = (j * S + i) * 4, b = n1(i, j) * 0.4 + n2(i, j) * 0.36 + n3(i, j) * 0.24, w = n4(i, j) - 0.5, q = [da[k] + w * 34 + (R() - 0.5) * 26 + (b - 0.5) * 40, dg[k] + (b - 0.5) * 50, 128 + (b - 0.5) * 420, ds[k] + w * 22 + (R() - 0.5) * 12];
+      for (let c = 0; c < 4; c++) { D[k + c] = u8(q[c]); m[c] += D[k + c]; } }
+    for (let c = 0; c < 4; c++) { m[c] = 127.5 - m[c] / (S * S); for (let k = c; k < D.length; k += 4) D[k] = u8(D[k] + m[c]); }
+    const t = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+  }
+  const WAY_GLSL = ['#include <color_fragment>', '{',
+    'float wK = floor( vWy.w + 0.25 ), wU = clamp( ( vWy.w - wK ) * 2.1, 0.0, 1.0 ), wE = vWy.z - abs( vWy.x );',   // the kind, how far the edge stands over the ground, metres to the edge
+    'vec4 wA = texture2D( mdWay, vWy.xy * 0.125 ), wB = texture2D( mdWay, vec2( vWy.x * 0.83 + vWy.y * 0.56, vWy.y * 0.83 - vWy.x * 0.56 ) * 0.047 + 0.37 );',
+    'float wN = ( wA.b - 0.5 ) * 0.9 + ( wB.b - 0.5 ) * 0.9, wS = 1.0 - smoothstep( 0.76, 0.9, min( vColor.r, min( vColor.g, vColor.b ) ) );',   // the blotches; 0 under snow
+    'vec3 wC = diffuseColor.rgb, wG = vec3( 0.57, 0.53, 0.44 ) * ( 1.0 + ( wA.g - 0.5 ) * 1.5 );',
+    'if ( wK < 0.5 ) {', 'if ( wE < ( 0.1 + wN * 0.55 ) * ( 1.0 - wU ) ) discard;',
+    'wC *= 1.0 + ( wA.r - 0.5 ) * 1.5 + ( wB.b - 0.5 ) * 0.3; wC = mix( wC, wG, 0.8 * ( 1.0 - smoothstep( 0.06, 0.6, wE + wN * 0.7 ) ) );',
+    '} else if ( wK < 1.5 ) {', 'float wJ = abs( fract( vWy.y ) - 0.5 ), wR = step( wE, 0.15 );',
+    'wC *= mix( 1.0 + ( wA.a - 0.5 ) * 1.35 + ( wB.b - 0.5 ) * 0.35, ( 1.14 - 0.4 * step( 0.475, wJ ) ) * ( 1.0 + ( wA.r - 0.5 ) * 0.5 ), wR ); wC *= 1.0 - 0.36 * step( 0.15, wE ) * step( wE, 0.2 );',
+    'wC = mix( wC, wG, 0.55 * smoothstep( 0.12, 0.4, wN - wE * 0.25 ) * ( 1.0 - wR ) );',
+    '} else {', 'float wM = abs( vWy.x ), wT = step( 1.4, vWy.z );',
+    'if ( wE < ( 0.16 + wN * 0.75 ) * ( 1.0 - wU ) * mix( 0.8, 1.0, wT ) ) discard; if ( wT * ( 1.0 - wU ) > 0.5 && wM < 0.3 + wN * 0.7 ) discard;',
+    'wC *= 1.0 + ( wA.g - 0.5 ) * 1.55 + ( wB.b - 0.5 ) * 0.35; wC *= 1.0 + 0.13 * mix( 1.0 - smoothstep( 0.15, 0.75, wM / vWy.z ), 1.0 - smoothstep( 0.1, 0.38, abs( wM - 0.85 ) ), wT );', '}',
+    'diffuseColor.rgb = mix( diffuseColor.rgb, wC, wS );', '}'].join('\n');
+  function wayMat(out) {
+    const t = wayTex(), m = new THREE.MeshLambertMaterial({ vertexColors: true }); (out.ownTex = out.ownTex || []).push(t);
+    m.onBeforeCompile = (sh) => { sh.uniforms.mdWay = { value: t };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aWy; varying vec4 vWy;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWy = aWy;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdWay; varying vec4 vWy;').replace('#include <color_fragment>', WAY_GLSL); if (LK.medeuWarm) LK.medeuWarm(sh); };
+    m.customProgramCacheKey = () => 'medeuPoti'; return m;
+  }
+
+  function lay({ scen, root, out, P, pulls, padF }) {
     const st = { ways: 0, walks: 0, ribbon: 0, cells: 0, lifted: 0, graded: 0, skirts: 0, caps: 0, cut: [], pads: 0, bld: BLD.slice(), moved: MOVED.slice(), bldCells: 0, steps: 0, decks: 0, deck: 0, posts: 0,
       benches: 0, bins: 0, guides: 0, boards: 0, gates: 0, bikes: 0, verts: 0, at: {}, left: [] };
     for (const k of ['bench', 'bin', 'guide', 'board', 'gate', 'bike']) st.at[k] = SPOT[k].map((q) => +q.moved.toFixed(2)); st.left = SPOT.left.slice();
@@ -501,15 +556,21 @@
     st.graded = grade(RW.filter((rows, k) => rows && PATHS[k].kind <= 1), 4);
     const RD = RW.map((rows, k) => (rows && PATHS[k].kind <= 1 ? rows : null)), top = surfaces(RD); st.welded = weld(RD, top, 4);
     const overAt = (k, x, z) => { let y = null; if (PATHS[k].kind <= 1) for (let i = 0; i < RD.length; i++) { const v = RD[i] && i !== k ? top(i, x, z) : null; if (v != null && (y == null || v < y)) y = v; } return y; };   // (another road's surface there: no bank on it)
+    const WC = new Map(), wayAt = (x, z) => { const q = Math.floor(x / 160) + ',' + Math.floor(z / 160); let b = WC.get(q); if (!b) WC.set(q, b = new WB()); return b; };
     PATHS.forEach((pa, k) => { const rows = RW[k]; if (!rows) return;
       const M = pa.W >= 3 ? 4 : 2, col = SURF[pa.surf] || SURF[0], NR = rowN(rows), over = (x, z) => overAt(k, x, z), on = (v) => over(v[0], v[2]) != null;
       if (pa.walk) st.walks++; else st.ways++;
+      const AL = [k * 3.7], earth = pa.surf === 3 || pa.surf === 4; for (let j = 1; j < rows.length; j++) AL[j] = AL[j - 1] + Math.hypot(rows[j][M >> 1][0] - rows[j - 1][M >> 1][0], rows[j][M >> 1][2] - rows[j - 1][M >> 1][2]);
+      // (a corner of the surface; an earthen way's edges halfway to the ground's own colour)
+      const put = (b, j) => rows[j].map((v, m) => { let c = col; if (earth && (m === 0 || m === M)) { const q = API.plGCol(v[0], v[2]); c = col.map((e, i) => e * 0.55 + q[i] * 0.45); } return b.w(v, NR[j], c, [pa.W * (m / M - 0.5), AL[j], pa.W / 2, pa.surf + Math.max(0, Math.min(0.49, (v[1] - v[3] - 0.07) * 2))]); });
+      let wb = null, wj = -1, wi = null;
       for (let j = 0; j + 1 < rows.length; j++) { const A = rows[j], B = rows[j + 1];
         st.ribbon += Math.hypot(B[M >> 1][0] - A[M >> 1][0], B[M >> 1][2] - A[M >> 1][2]);
         for (let m = 0; m < M; m++) { const a = A[m], b = A[m + 1], c = B[m + 1], d = B[m]; if ((a[4] || a[5]) && (b[4] || b[5]) && (c[4] || c[5]) && (d[4] || d[5])) continue;
           if (inPad((a[0] + c[0]) / 2, (a[2] + c[2]) / 2)) { st.pads++; continue; }
           if (inB((a[0] + c[0]) / 2, (a[2] + c[2]) / 2)) { st.bldCells++; continue; }
-          scen.get((a[0] + c[0]) / 2, (a[2] + c[2]) / 2).quadON(a, b, c, d, NR[j], NR[j], NR[j + 1], NR[j + 1], [a[0], a[1] - 9, a[2]], col, col, col, col); st.cells++; } }
+          const B0 = wayAt((A[0][0] + B[M][0]) / 2, (A[0][2] + B[M][2]) / 2); if (wb !== B0 || wj !== j) { wi = [wb === B0 && wj === j - 1 && wi ? wi[1] : put(B0, j), put(B0, j + 1)]; wb = B0; wj = j; }
+          const dn = [a[0], a[1] - 9, a[2]], [p, q] = wi; B0.t(p[m], p[m + 1], q[m + 1], dn); B0.t(p[m], q[m + 1], q[m], dn); st.cells++; } }
       for (const m of [0, M]) skirts(scen, rows, m, M - m, on, (x, z) => inPad(x, z) || inB(x, z), st, over);
     });
     st.ribbon = Math.round(st.ribbon);
@@ -596,6 +657,7 @@
         box(g, hx, y + 0.75, hz, 0.05, 0.05, 0.85, hd, STEEL); }
       st.bikes++; }
 
+    if (WC.size) { const wm = wayMat(out); for (const b of WC.values()) { if (!b.I.length) continue; const q = new THREE.Mesh(b.geometry(), wm); q.receiveShadow = true; q.matrixAutoUpdate = false; root.add(q); st.verts += b.P.length / 3; } }
     st.inHouse = ['bench', 'bin', 'guide', 'board', 'gate', 'bike'].flatMap((k) => SPOT[k].filter((q) => inB(q.x, q.z)).map(() => k));
     for (const g of scen.map.values()) st.verts += g.P.length / 3; st.verts -= v0;
     return st;

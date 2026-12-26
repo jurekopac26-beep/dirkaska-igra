@@ -140,6 +140,7 @@
   }
   const meanR = (t) => { try { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); x.drawImage(t.image, 0, 0, 32, 32); const d = x.getImageData(0, 0, 32, 32).data; let m = 0; for (let k = 0; k < d.length; k += 4) m += d[k]; return m / 1024 / 255; } catch (e) { return 0.75; } };
   // On the steep (side: the terrain, which knows its height) the picture is seen from the side, so that it is not smeared, and the steepest of it is broken granite with grass on its ledges.
+  LK.medeuWarm = (sh) => { sh.fragmentShader = sh.fragmentShader.replace(AMB, AMW); };   // (the same warm shade for the ways of js/world-medeu-obcestje.js)
   const TLA_GLSL = (mean, side) => ['#include <color_fragment>', '#ifdef USE_COLOR', '{',
     'float mdL = max( vColor.r + vColor.g, 1e-3 ), mdK = ( 1.0 - pkSc ) * ( 1.0 - pkW );',
     'if ( mdK > 0.01 ) {',
