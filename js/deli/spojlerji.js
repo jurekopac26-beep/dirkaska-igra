@@ -17,6 +17,15 @@
   const FLW = { panter: 0.045 };   // (the rear arches' flares narrower: a window comes down beside them)
 
   // ---- cars (el 0 the front, 1 the sides, 2 the rear) ----
+  // the turn signals' largest block on the front's corner and the largest repeater on the side (zmigavci 9: js/deli/spredaj.js, blink): the
+  // blades, stays, fences and flares keep clear of them, whichever of them is fitted (a spoiler looks the same with every signal)
+  const room = (w, W, ra, rb, k) => { const e = Math.min(Math.max(0, W - w), ra + rb), a = Math.min(ra, Math.max(e * k, e - rb)); return [-w / 2 - a, w / 2 + e - a]; };
+  function signals(M) {
+    const Z = M && M.def.mounts && M.def.mounts.zmigavci, F = Z && Z.front, S = Z && Z.side, B = DELI.BLR; if (!F || !S || !B) return { f: null, s: null };
+    const RF = (B.f[M.id] || [14, 9, 5, 5]).map(v => v / 100), RS = (B.s[M.id] || [9, 9, 3, 3]).map(v => v / 100);
+    const fz = room(F.w, F.w * 1.55 + 0.1, RF[0], RF[1], 0.62), fy = room(F.h, F.h * 1.4 + 0.018, RF[2], RF[3], 0.5), sx = room(0.065, 0.17, RS[0], RS[1], 0.62), sy = room(0.026, 0.05, RS[2], RS[3], 0.5);
+    return { f: { x: F.x, y0: F.y + fy[0], y1: F.y + fy[1], z0: F.z + fz[0], z1: F.z + fz[1] }, s: { x0: S.x + sx[0], x1: S.x + sx[1], y0: S.y + sy[0], y1: S.y + sy[1] } };
+  }
   function avto(K, n, m, M, el) {
     const P = K.paint, xf = m.xf, xr = m.xr, W = m.w, yf = m.yf, yr = m.yr, s0 = m.sill ? m.sill[0] : 0, s1 = m.sill ? m.sill[1] : 0, ws = m.ws, ys = m.ys;
     // the exhaust's tips (the fitted one's, else the stock one: exh): a centre exit's cut-out (cx, its half width: the diffuser's gap), the side ones
@@ -27,27 +36,31 @@
     const LI = m.lipIn != null ? m.lipIn : 0.12;
     // the rear: the lips at its corners (clear of the exhaust), a diffuser in its middle with k fins
     // (the lip on the stock exhaust's side from just in of it (KOLIBRI's: the tip through it); a tip at its end: the lip short of it)
-    const rearLips = (col, q = 1) => { for (const sd of [-1, 1]) { let zb = W * 0.985;
+    const rearLips = (col, q = 1) => { for (const sd of [-1, 1]) { let zb = W * 0.985, za = 0.36;
       for (const [z, r] of sideT) if (Math.sign(z) === sd && Math.abs(z) - r - 0.01 < zb && Math.abs(z) + r + 0.01 > zb) zb = Math.abs(z) - r - 0.01;
-      const za = sd < 0 && m.exh && m.exh[0] < 0 && ez + 0.05 < zb ? ez + 0.02 : 0.36, ring = (z) => [[xr + 0.12, yr + 0.004], [xr - 0.004, yr + 0.03], [xr - 0.028 * q, yr - 0.02 * q], [xr - 0.02 * q, yr - 0.045 * q], [xr + 0.12, yr - 0.04 * q]].map(([x, y]) => [x, y, sd * z]);
+      if (sd < 0 && m.exh && m.exh[0] < 0 && ez + 0.05 < zb) za = ez + 0.02;
+      if (ex && ma) for (const [z, r] of sideT) { const a = Math.abs(z) - r - 0.01, b = Math.abs(z) + r + 0.012; if (Math.sign(z) === sd && a < zb && b > za && ma.y - r < yr + 0.035) { if (zb - b >= 0.1) za = b; else zb = a; } }   // (fitted tips as low as the lip: it starts out past them, or ends in from them)
+      const ring = (z) => [[xr + 0.12, yr + 0.004], [xr - 0.004, yr + 0.03], [xr - 0.028 * q, yr - 0.02 * q], [xr - 0.02 * q, yr - 0.045 * q], [xr + 0.12, yr - 0.04 * q]].map(([x, y]) => [x, y, sd * z]);
       if (zb - za >= 0.03) K.skin([ring(za), ring(zb)], col, col, col, oR); } };
     const LP = LIPS[M && M.id] || [], GY = 0.035, l0 = LP[0] || (m.lipF ? [m.lipF[0] - m.lipF[2] / 2, m.lipF[0] + m.lipF[2] / 2, m.lipF[1], m.lipF[4] / 2] : [xf, xf, yf, W]);
-    const LF = [l0[1] - xf, l0[2], l0[3]], WF = Math.max(W, LF[2] + 0.005), xB = Math.min(xf - LI, l0[0]);   // (the stock lip: out in front, its foot, its half width; xB: the kits' back edge; GY: the lowest foot over the road)
+    const SG = signals(M), SF = SG.f, LF = [l0[1] - xf, l0[2], l0[3]], xB = Math.min(xf - LI, l0[0]); let WF = Math.max(W, LF[2] + 0.005);
+    if (SF && SF.y0 - 0.005 - yf < 0.06 && SF.z0 < WF && SF.z1 > WF - 0.03 && SF.z1 < WF + 0.04) WF = SF.z1 + 0.016;   // (the stock lip: out in front, its foot, its half width; xB: the kits' back edge; GY: the lowest foot over the road)
     const HX = Math.min(0.15, Math.max(0, yf - 0.3) * 0.45), foot = (h) => Math.max(GY, Math.min(yf - h - HX, LF[1] - h * 0.3)), foot2 = (h) => Math.min(ys - 0.012, Math.max(GY, ys - h)), LB = LI * 0.75;
     // a chin under the bumper from its face down and out to the edge, the ends drawn back; a fence at each end of it, up past the bumper's foot
-    const apron = (col, d, y0) => { const ring = (z, k) => [[xf - LI, yf + 0.004], [xf + 0.004, yf + 0.03], [xf + d * k, y0 + (yf - y0) * 0.42], [xf + d * k + 0.006, y0], [xB, y0 + 0.008]].map(([x, y]) => [x, y, z]);
+    const apron = (col, d, y0) => { const ring = (z, k) => [[xf - LI, yf + 0.004], [xf + 0.004, yf + 0.018], [xf + d * k, y0 + (yf - y0) * 0.42], [xf + d * k + 0.006, y0], [xB, y0 + 0.008]].map(([x, y]) => [x, y, z]);
       K.skin([[-WF, 0.6], [-WF * 0.82, 1], [WF * 0.82, 1], [WF, 0.6]].map(([z, k]) => ring(z, k)), col, col, col, oF); };
     // an air dam straight down from the bumper, a flat lip out in front along its foot
-    const dam = (col, d, y0) => { const ring = (z, k) => [[xf - LI, yf + 0.004], [xf + 0.006, yf + 0.03], [xf + 0.016, y0 + 0.016], [xf + d * k, y0 + 0.013], [xf + d * k, y0], [xB, y0 + 0.004]].map(([x, y]) => [x, y, z]);
+    const dam = (col, d, y0) => { const ring = (z, k) => [[xf - LI, yf + 0.004], [xf + 0.006, yf + 0.018], [xf + 0.016, y0 + 0.016], [xf + d * k, y0 + 0.013], [xf + d * k, y0], [xB, y0 + 0.004]].map(([x, y]) => [x, y, z]);
       K.skin([[-WF, 0.62], [-WF * 0.84, 1], [WF * 0.84, 1], [WF, 0.62]].map(([z, k]) => ring(z, k)), col, col, col, oF); };
-    const fences = (col, d, y0, up, z, th) => { for (const sd of [-1, 1]) K.endplate([[xf - LB, y0], [xf + d, y0], [xf + d - 0.03, y0 + (yf + up - y0) * 0.45], [xf - LB, yf + up]], sd * z, th, col, oF); };
+    const fences = (col, d, y0, up, z, th) => { if (SF && z - th < SF.z1 && z + th > SF.z0 && yf + up > SF.y0 - 0.005) up = Math.max(0.03, SF.y0 - 0.005 - yf);   // (its top under the signal)
+      for (const sd of [-1, 1]) K.endplate([[xf - LB, y0], [xf + d, y0], [xf + d - 0.03, y0 + (yf + up - y0) * 0.45], [xf - LB, yf + up]], sd * z, th, col, oF); };
     // a skirt of the section pr [out past the side, up from the sill's foot], its foot at y0; a line along its edge; the fin on it ahead of the rear arch
     const skirt2 = (pr, y0, col, line, fin) => { if (!m.sill) return; for (const sd of [-1, 1]) { const Z = (o) => sd * (ws + o), sec = pr.concat([[-0.06, y0 + 0.004 - ys]]);
       K.skin([s0, s1].map(x => sec.map(([o, u]) => [x, ys + u, Z(o)])), col, col, col, oS);
       if (line) { const z = Z(line.o + 0.0012); fc(K, [[s0 + 0.02, line.y, z], [s1 - 0.02, line.y, z], [s1 - 0.02, line.y + line.h, z], [s0 + 0.02, line.y + line.h, z]], line.col, [0, 0, sd], oS); }
       if (fin) K.endplate([[s0 + 0.01, fin.y], [s0 + fin.l, fin.y], [s0 + 0.03, fin.y + fin.h]], Z(fin.o), 0.012, fin.col, oS); } };
     // the diffuser: the valance, the plate from under the floor up and out behind the bumper (out), its strakes standing under it (wedges, thin in front), k of them on each side of the middle's gap
-    const ezT = Math.min(W - 0.02, ...sideT.map(t => Math.abs(t[0]) - t[1] - 0.03)), diff2 = (col, fin, D0, out, dep, k, low, edge) => { const D = Math.max(0.1, Math.min(D0, ezT)), g = cx && cx + 0.006 < D - 0.05 ? cx + 0.006 : 0, V = W - 0.075, xa = xr + 0.2, xb = xr - out, ya = Math.max(GY + low, yr - dep), yb = yr + 0.012, at = (x) => ya + (yb - ya) * (xa - x) / (xa - xb);
+    const ezT = Math.min(W - 0.02, ...sideT.map(t => Math.abs(t[0]) - t[1] - 0.03)), diff2 = (col, fin, D0, out, dep, k, low, edge) => { const D = Math.max(0.1, Math.min(D0, ezT)), c = Math.max(cx, m.gap || 0), g = c && c + 0.006 < D - 0.05 ? c + 0.006 : 0, V = W - 0.075, xa = xr + 0.2, xb = xr - out, ya = Math.max(GY + low, yr - dep), yb = yr + 0.012, at = (x) => ya + (yb - ya) * (xa - x) / (xa - xb);
       const vx = m.valX || 0.06, v0 = m.valY != null ? m.valY : yr - 0.015, low1 = Math.min(v0, at(xr) - 0.006), cut = sideT.length && v0 - low1 > 0.015, val = cut ? v0 : low1, vh = v0 + 0.045 - val;   // (the valance reaches down to the plate, past the tips only over the plate itself)
       if (cut) K.box(xr + vx, low1, 0, 0.13, v0 - low1 + 0.002, 2 * D, 0, BP, null, true, oR);
       if (g && m.valY == null) for (const sd of [-1, 1]) K.box(xr + vx, val, sd * (V + g) / 2, 0.13, vh, V - g, 0, BP, null, true, oR); else K.box(xr + vx, val, 0, 0.13, vh, 2 * V, 0, BP, null, true, oR);
@@ -58,7 +71,10 @@
     const cap = K.fitted && K.fitted.zamasek && M && M.def.mounts && M.def.mounts.zamasek && DELI.capBox ? DELI.capBox(M, M.def.mounts.zamasek, K.fitted.zamasek) : null;
     const flares2 = (col, out, wide) => { for (const A of K.arches) { const wa = A.x > 0 ? (m.wsF != null ? m.wsF : ws) : (m.wsR != null ? m.wsR : ws), r0 = A.r - (m.archIn != null ? m.archIn : 0.012); let r1 = A.r + (A.x < 0 && M && FLW[M.id] || wide);
       if (cap) r1 = Math.max(A.r + 0.02, Math.min(r1, Math.hypot(Math.max(0, Math.abs(cap[0] - A.x) - cap[2]) * K.sx, Math.max(0, Math.abs(cap[1] - (A.y != null ? A.y : K.rw)) - cap[3])) - 0.008));
-      for (const sd of [-1, 1]) K.flare(A.x, r0, r1, sd * (wa - 0.004), sd * (wa + out), col, { n: 5, y: A.y, part: 'body' }); } };
+      // (the front one and the signal's repeater on the side: the flare narrower beside it, or in two pieces with the repeater between them)
+      const R = A.x > 0 && SG.s, Ay = A.y != null ? A.y : K.rw, dx = R ? Math.max(0, R.x0 - A.x, A.x - R.x1) * K.sx : 9, dy = R ? Math.max(0, R.y0 - Ay, Ay - R.y1) : 9, rr = Math.hypot(dx, dy) - 0.006; let arcs = [[0.16, Math.PI - 0.16, 5]];
+      if (rr < r1) { if (rr >= A.r + 0.03) r1 = rr; else { const an = [[R.x0, R.y0], [R.x0, R.y1], [R.x1, R.y0], [R.x1, R.y1]].map(([x, y]) => Math.atan2(y - Ay, (x - A.x) * K.sx)); arcs = [[0.16, Math.min(...an) - 0.02, 3], [Math.max(...an) + 0.02, Math.PI - 0.16, 2]].filter(a => a[1] - a[0] > 0.35); } }
+      for (const sd of [-1, 1]) for (const [a0, a1, k] of arcs) K.flare(A.x, r0, r1, sd * (wa - 0.004), sd * (wa + out), col, { n: k, a0, a1, y: A.y, part: 'body' }); } };
     if (el === 0) {
       if (n < 7) {   // a low black lip with an aluminium line
         const y0 = foot(0.06), d = Math.max(0.075, LF[0] + 0.03), we = WF * 0.84, xe = xf + d + 0.001;
@@ -74,9 +90,11 @@
         fc(K, [[xe, y0 - 0.0065, -Wz], [xe, y0 - 0.0065, Wz], [xe, y0 + 0.0065, Wz], [xe, y0 + 0.0065, -Wz]], RED, [1, 0, 0], oF);
         fc(K, [[xw, y0 + 0.006, -W + 0.02], [xw, y0 + 0.006, W - 0.02], [xw, yf + 0.006, W - 0.02], [xw, yf + 0.006, -W + 0.02]], BP, [1, 0, 0], oF);
         fences(CF2, d - 0.004, y0, 0.17, Wz - 0.007, 0.012);
+        // (a signal on the corner: the blades start behind it and end before the arch's flare, the stay's top is under it)
+        const y1 = m.canY != null ? m.canY : 0.3, by = SF && SF.z1 > W - 0.075 && SF.y0 < y1 + 0.15 && SF.y1 > y1 - 0.004, bx = by ? Math.min(xf, SF.x - 0.062) : xf, cb = by ? Math.max(0.07, Math.min(0.17, bx - Math.max(...K.arches.map(A => A.x + (A.r + 0.085) / K.sx)) - 0.012)) : 0.17, zt = W * 0.62, yt = SF && SF.y0 < yf + 0.126 && SF.z0 < zt + 0.012 && SF.z1 > zt - 0.012 ? Math.max(yf + 0.02, SF.y0 - 0.006) : yf + 0.12;
         for (const sd of [-1, 1]) {
-          const zs = sd * W * 0.62; fc(K, [[xw, yf + 0.12, zs - 0.008], [xw, yf + 0.12, zs + 0.008], [xf + d - 0.035, y0 + 0.006, zs + 0.008], [xf + d - 0.035, y0 + 0.006, zs - 0.008]], AL, [0.5, 1, 0], oF);
-          for (let i = 0; i < 2; i++) { const y = (m.canY != null ? m.canY : 0.3) + i * 0.08; blade(K, xf, y, sd, W, oF); }
+          const zs = sd * zt; fc(K, [[xw, yt, zs - 0.008], [xw, yt, zs + 0.008], [xf + d - 0.035, y0 + 0.006, zs + 0.008], [xf + d - 0.035, y0 + 0.006, zs - 0.008]], AL, [0.5, 1, 0], oF);
+          for (let i = 0; i < 2; i++) blade(K, bx, y1 + i * 0.08, sd, W, oF, cb);
         }
       }
     } else if (el === 1) {
@@ -88,8 +106,8 @@
     else diff2(CF, CF2, 0.72, 0.2, 0.13, 3, 0.07, RED);
   }
   // a blade on the front's corner (a carbon triangle, both faces and its outer edge)
-  function blade(K, xf, y, sd, W, o) {
-    const a = [xf + 0.004, y, sd * (W - 0.07)], b = [xf + 0.004, y + 0.004, sd * (W + 0.085)], c = [xf - 0.17, y + 0.065, sd * (W + 0.03)], c0 = [c[0], c[1] - 0.012, c[2]];
+  function blade(K, xf, y, sd, W, o, l = 0.17) {
+    const a = [xf + 0.004, y, sd * (W - 0.07)], b = [xf + 0.004, y + 0.004, sd * (W + 0.085)], c = [xf - l, y + 0.02 + 0.265 * l, sd * (W + 0.03)], c0 = [c[0], c[1] - 0.012, c[2]];
     fc(K, [a, b, c], CF2, [0, 1, 0], o); fc(K, [a, b, c0], CF, [0, -1, 0], o); fc(K, [b, c0, c], CF2, [0, 0, sd], o);
   }
 
@@ -351,7 +369,7 @@
     muscle: { 0: { xf: 2.36, w: 0.91, yf: 0.35 }, 1: { sill: [-0.87, 0.84], ws: 0.93, ys: 0.29 }, 2: { xr: -2.37, w: 0.91, yr: 0.36 }, krilo: { x: -2.2, w: 0.75, part: 'body', top: [[-2.2, 0.97], [-1.83, 1.02]] } },
     ev: { 0: { xf: 2.33, w: 0.9, yf: 0.21 }, 1: { sill: [-0.91, 0.95], ws: 0.97, ys: 0.25 }, 2: { xr: -2.34, w: 0.93, yr: 0.19 }, krilo: { x: -2.1, w: 0.72, part: 'body', top: [[-2.1, 0.88], [-1.76, 0.88]] } },
     // (what lies close by: turn signals, a tow hook, a rounder side)
-    tiger: { 0: { canY: 0.2 } }, panter: { 0: { canY: 0.17 } }, gad: { 2: { yr: 0.17, valY: 0.235, valX: 0.09 } }, jastreb: { 0: { canY: 0.19 }, 1: { ws: 0.82 }, 2: { valY: 0.31 } }, lisica: { 0: { yf: 0.22, canY: 0.215 } },
+    tiger: { 0: { canY: 0.2 } }, panter: { 0: { canY: 0.17 } }, sovadirka: { 2: { gap: 0.25 } }, srsen: { 2: { gap: 0.095 } }, gad: { 2: { yr: 0.17, valY: 0.235, valX: 0.09 } }, jastreb: { 0: { canY: 0.19 }, 1: { ws: 0.82 }, 2: { valY: 0.31 } }, lisica: { 0: { yf: 0.22, canY: 0.215 } },
     // the open racers and the kart
     strelica: { v: 'odprt', 0: { xf: 1.8, w: 0.15, wm: 0.62, yf: 0.2, ny: 0.28, nw: 0.15, sy: 0.235, partF: 'nose' }, 1: { sill: [-0.5, 0.5], ws: 0.31, zi: 0.2, ys: 0.12 }, 2: { xr: -1.79, w: 0.18, wm: 0.5, yr: 0.165, sy: 0.15, partR: 'body' } },
     blisk: { v: 'odprt', 0: { xf: 1.85, w: 0.25, wm: 0.6, yf: 0.25, ny: 0.4, nw: 0.185, zh: 0.27, partF: 'nose' }, 1: { sill: [-0.62, 0.82], ws: 0.33, zi: 0.2, ys: 0.27 }, 2: { xr: -1.85, w: 0.14, wm: 0.5, yr: 0.35, sy: 0.14, partR: 'tail' } },

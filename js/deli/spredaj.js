@@ -295,7 +295,7 @@
   // the rear's on the options that have them), in place of the stock amber lenses
   // the room round the lens in cm, rows only where it is short of the usual [14, 9, 5, 5] and [9, 9, 3, 3]: f the front's and r the rear's
   // [inward, outward, down, up], s the repeater's [back, forward, down, up]; yaw: how the face falls away outward (JASTREB's round wing)
-  const BLR = {
+  const BLR = DELI.BLR = {
     f: { miska: [11, 9, 5, 3], raketa: [14, 3, 5, 5], skorpijon: [14, 6, 2, 4], modras: [14, 6, 5, 5], jastreb: [4, 4, 4, 5], gad: [3, 5, 5, 4], zmaj: [1, 10, 6, 6], medved: [14, 0, 0, 0],
       hrosc: [14, 7, 0, 5], kamen: [11, 3, 0, 6], superkombi: [14, 3, 6, 6], osa: [14, 2, 6, 6], gams: [14, 6, 5, 5], tur: [14, 9, 0, 0], zrcalni: [11, 3, 0, 6], skobec: [14, 9, 1, 5],
       sovadirka: [3, 5, 5, 4], los4x4: [0, 9, 0, 0], mamut: [0, 9, 0, 0], nosorogmt: [0, 9, 0, 0], pmestni: [14, 1, 5, 5], pterenec: [14, 4, 6, 6] },
