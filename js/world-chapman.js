@@ -960,7 +960,7 @@
       const md = (R) => ((R % 9) + 9) % 9, bed = (R) => BED[md(R)] + 16 * Math.floor(R / 9);
       // the height of parting R at a column: in the sandstone the picture's own wave, in the granite sloping and uneven
       const Y = (c, R) => { const b = bed(R), k = sstep(c.line - 3, c.line + 1, b); return b - 0.5 * Math.sin(c.u * 0.045) * k + (1 - k) * (0.5 * Math.sin(c.u * 0.31 + R * 0.5) + 0.26 * Math.sin(c.u * 0.83 + R * 0.6)); };
-      SK.Y = Y;
+      SK.Y = Y; SK.lim = (c, y) => lim(c, y);
       const ax = new Float32Array(N), az = new Float32Array(N);   // (the normals over +-8 m: on the inside of a bend the columns must not cross)
       for (let i = 0; i < N; i++) { let a = 0, b = 0; for (let k = -4; k <= 4; k++) { const j = clamp(i + k, 0, N - 1); a += T.nx[j]; b += T.nz[j]; } const l = Math.hypot(a, b) || 1; ax[i] = a / l; az[i] = b / l; }
       const lim = (c, y) => { const h = c.h, t = y - c.hy; if (h[0] >= t) return 0; for (let q = 1; q <= QN; q++) if (h[q] >= t) return (q - 1 + (t - h[q - 1]) / (h[q] - h[q - 1])) * QS; return QN * QS; };   // (how far back the ground reaches the height y)
@@ -1009,13 +1009,14 @@
           let ra = 1e9, rb = -1e9; for (let k = a; k <= b; k++) { ra = Math.min(ra, L[k].R0); rb = Math.max(rb, L[k].R1); }
           for (let k = a; k < b; k++) { const c = L[k]; c.r0 = ra; c.q = new Float32Array(Math.max(0, rb - ra + 1)).fill(NaN); }
           const lm = (R, k0, k1) => { let m = 1e9; for (let k = k0; k <= k1; k++) if (R >= L[k].R0) m = Math.min(m, lim(L[k], Y(L[k], R))); return m > 1e8 ? 0 : m; };
-          const U = L[a].u, sw0 = 0.5 + 0.5 * Math.sin(U * 0.05 + 2 * Math.sin(U * 0.023)), D0 = 3 + 4.6 * (0.6 * sw0 + 0.4 * RK()), D = 1 + 1.5 * RK(), O = [], e0 = RK(); let oc = 0.3 + 1.3 * e0 * e0, first = true;
+          const U = L[a].u, sw0 = 0.5 + 0.5 * Math.sin(U * 0.05 + 2 * Math.sin(U * 0.023)), gr = bed(ra + 3) < L[a].line, D0 = (gr ? 2.2 : 3) + (gr ? 3.2 : 4.6) * (0.6 * sw0 + 0.4 * RK()), D = 1 + 1.5 * RK(), O = [], e0 = RK(); let oc = 0.3 + (gr ? 2 : 1.3) * e0 * e0, first = true;
           for (let R = ra; R <= rb + 1; R++) { const m = lm(R, a, b); if (m - oc > (first ? D0 : D)) { oc = Math.max(oc, m - 0.15 - 0.5 * hs(a, R, 5)); first = false; } O.push(oc); }
           let was = null;
           for (let R = ra; R <= rb; R++) { const o = O[R - ra], on = O[R - ra + 1], bedded = bed(R) > L[a].line - 1, now = [];
             if (!bedded && was && O[R - ra - 1] === o && hs(a, R, 15) < 0.55) for (const x of was) now.push(x);   // (the granite: a block two or three rows tall)
             else { const Rj = hs(a, R, 9) < 0.5 ? R - 1 : R;   // (a joint goes on through two beds, or it does not)
-              for (let k = a; k < b;) { const j7 = hs(k, Rj, 7); let e = k + 1 + Math.floor(bedded ? j7 * j7 * (hi ? 6.5 : 3.6) : j7 * (hi ? 3.4 : 2.2)); e = Math.min(b, e); const x = hs(k, R, 12); let q = o + (hs(k, R, 11) - 0.5) * (bedded ? 0.2 : 0.6) + (x < 0.08 ? -0.35 : x > 0.88 ? 0.4 : 0) + (bedded ? 0.62 * (hs(R, 5, 2) - 0.4) + (md(R) === 3 ? 0.35 : 0) : 0); if (on - o > 0.6 && hs(k, R, 13) < 0.3) q = on; now.push([k, e, q]); k = e; } }
+              for (let k = a; k < b;) { const j7 = hs(k, Rj, 7); let e = k + 1 + Math.floor(bedded ? j7 * j7 * (hi ? 6.5 : 3.6) : j7 * (hi ? 3.4 : 2.2)); e = Math.min(b, e); const x = hs(k, R, 12); let q = o + (hs(k, R, 11) - 0.5) * (bedded ? 0.2 : 0.6) + (x < 0.08 ? -0.35 : x > 0.88 ? 0.4 : 0) + (bedded ? 0.62 * (hs(R, 5, 2) - 0.4) + (md(R) === 3 ? 0.35 : 0) : 0); const h13 = hs(k, R, 13), o2 = O[R - ra + 2]; if (on - o > 0.6 && h13 < (bedded ? 0.3 : 0.45)) q = on; else if (o2 - on > 0.6 && h13 < 0.2) q = o2;   // (fallen out)
+                 now.push([k, e, q]); k = e; } }
             for (const [k0, k1, q0] of now) { const q = clamp(q0, 0, Math.max(0, lm(R, k0, k1) - 0.05)); for (let k = k0; k < k1; k++) if (R <= Math.min(L[k].R1, L[k + 1].R1)) L[k].q[R - ra] = q; }
             was = now; }
           SK.len += L[b].u - L[a].u; a = b; }
@@ -1044,8 +1045,8 @@
         g.setIndex(new THREE.BufferAttribute(nv > 65535 ? new Uint32Array(M.i) : new Uint16Array(M.i), 1)); g.computeBoundingSphere(); SK.idx += M.i.length;
         const m = new THREE.Mesh(g, tMat); m.name = 'chSkin'; m.renderOrder = -1; m.receiveShadow = true; m.castShadow = hi; m.matrixAutoUpdate = false; root.add(m); }
     }
-    SK.y = (nn) => { if (nn.i < 0) return null; const si = nn.lat > 0 ? 1 : 0, L = SK.C[si], k = SK.of[si][nn.i], c = L[k]; if (!c || !c.q) return null; const q = Math.abs(nn.lat) - c.o; if (q < -0.15) return null;
-      for (let e = c.q.length - 1; e >= 0; e--) { const x = c.q[e]; if (x === x && q >= x - 0.1) { const y = c.yt ? c.yt[e] : (c.yt = Array.from(c.q, (_, r) => SK.Y(c, c.r0 + r + 1)))[e]; return y; } } return null; };
+    SK.y = (nn) => { if (nn.i < 0) return null; const si = nn.lat > 0 ? 1 : 0, L = SK.C[si], k = SK.of[si][nn.i], c = L[k]; if (!c || !c.q) return null; const q = Math.abs(nn.lat) - c.o; if (q < -0.15) return null;   // (behind the topmost ledge the ground is seen again)
+      for (let e = c.q.length - 1; e >= 0; e--) { const x = c.q[e]; if (x === x && q >= x - 0.1) { const y = SK.Y(c, c.r0 + e + 1); return c.q[e + 1] === c.q[e + 1] || q < SK.lim(c, y) + 0.6 ? y : null; } } return null; };
 
     /* ---- the fynbos (instanced per 96 m chunk): restios and low shrubs everywhere on the slopes, proteas in clumps, granite boulders low down, stone
        pines and milkwoods where the trees grow (lc 2) and round the houses; none in the sea, on the beach or the cliffs ---- */
@@ -1072,7 +1073,7 @@
           else { const pr = sstep(0.5, 0.8, P.c3(x * 1.6, z * 1.6)), er = sstep(0.6, 0.82, P.n5(x * 1.8 + 40, z * 1.8)), pc = sstep(0.62, 0.84, P.n3(x * 2.1 - 70, z * 2.1)), nr = sstep(70, 25, hd);   // (proteas, heaths and pincushions in patches; thicker by the road)
             kind = r1 < 0.24 ? 0 : r1 < 0.5 + 0.12 * nr ? 1 : r1 < 0.5 + 0.12 * nr + 0.16 * pr ? 2 : r1 < 0.62 + 0.12 * nr + 0.3 * er ? 6 : r1 < 0.7 + 0.12 * nr + 0.25 * pc ? 7 : r1 < 0.76 && A < 120 ? 3 : -1; }
           if (kind < 0) continue;
-          const nn = vrNear(x, z); if (nn.i >= 0 && (nn.dd < 1.6 || hillIn(nn))) continue;
+          const nn = vrNear(x, z); if (nn.i >= 0 && (nn.dd < 1.6 || hillIn(nn) || SK.y(nn) !== null)) continue;   // (the ledges get their own below)
           const below = sl > 0.95 && nn.i >= 0 && y0 < T.hy[nn.i] - 1.5 && (kind === 1 || kind === 6 || kind === 7);   // (the steep fall below the road carries low shrubs too, thinner; the cut faces above it stay bare rock)
           if (below ? sl > 1.9 || r4 > 0.75 : sl > (kind === 3 ? 1.2 : 0.95)) continue;
           if (c === 1 && kind < 2 && nn.i >= 0 && World.rastje) {   // (Realizem G: by the road a restio or a shrub by the measured grass among the open land of this section and side; the same plants at the same places, the game's own mix at the measured mean)
@@ -1121,11 +1122,19 @@
       edge: for (let s = 12; s < T.len - 12; s += 1.4 / dens) for (const side of [-1, 1]) {
         const o = 1.7 + Math.pow(RS(), 2) * 30, [x, z] = onSide(s, side, o), r1 = RS(), r2 = RS(), r3 = RS();
         const nv = vrNear(x, z); if (nv.dd < 1.2 || hillIn(nv) || excluded(x, z) || sea(x, z) || chGround(x, z) + base < 4) continue;
-        const y0 = chGround(x, z), sl = chSlope(x, z); if (sl > 1.2 || (vrLC(x, z) === 1 && r1 < 0.5)) continue;
+        let y0 = chGround(x, z), sl = chSlope(x, z); const ky = SK.y(nv); if (ky !== null) { y0 = Math.max(y0, ky); sl = 0; } if (sl > 1.2 || (vrLC(x, z) === 1 && r1 < 0.5)) continue;
         const k = 0.84 + r3 * 0.28, sc = clamp(0.55 + r1 * r1 * 1.7 - 0.008 * o, 0.5, 2); pk[4].add(x, y0 - 0.04, z, r2 * TAU, sc, sc * (0.7 + r3 * 0.7), [k, k, k]);   // (sizes: many small, a few big)
         if (++nS >= maxS) break edge;
       }
     }
+    {   // on the ledges of the rock walls tufts of restio, heaths and low shrubs; at their foot what fell from them
+      const RL = rng(3083);
+      for (const L of SK.C) for (const c of L) { if (!c.q) continue;
+        for (let e = 0; e < c.q.length; e++) { const q = c.q[e]; if (q !== q) continue; const y = SK.Y(c, c.r0 + e + 1), up = c.q[e + 1], d = (up === up ? up : SK.lim(c, y)) - q, r1 = RL(), r2 = RL(), r3 = RL(), r4 = RL(); if (d < 0.35 || r1 > (d > 1 ? 0.5 : 0.2) * Math.min(1.2, dens)) continue;
+          const o = c.o + q + 0.2 + (d - 0.3) * r2, x = c.x + c.nx * o, z = c.z + c.nz * o, sc = 0.42 + r4 * 0.5; if (excluded(x, z) || chGround(x, z) > y + 0.6) continue;
+          pk[r3 < 0.42 ? 0 : r3 < 0.7 ? 1 : r3 < 0.92 ? 6 : 7].add(x, y - 0.05, z, r1 * 97, sc, sc * (0.8 + r2 * 0.35), [0.9 + r2 * 0.2, 0.92 + r1 * 0.14, 0.88 + r4 * 0.18]); }
+        for (let j = RL() < 0.55 ? 1 + (RL() < 0.3 ? 1 : 0) : 0; j > 0; j--) { const o = c.o + 0.15 - RL() * 0.8, x = c.x + c.nx * o, z = c.z + c.nz * o, nv = vrNear(x, z), r1 = RL(), r2 = RL(); if (nv.dd < 1.2 || hillIn(nv) || excluded(x, z)) continue;
+          const y = chGround(x, z), sc = 0.35 + r1 * r1 * 1.15, k = 0.86 + r2 * 0.26, f = y > c.line - 2 ? [1.08, 0.93, 0.76] : [1, 1, 1]; pk[4].add(x, y - 0.05, z, r2 * 61, sc, sc * (0.7 + r2 * 0.6), f.map(v => v * k)); } } }
     if (World.rastje) {   // (Realizem G: the measured hue on the plants' green vertices, each kind by its own measured class; the flowers, the stems' tips, the trunks and the stones stay)
       const lt = World.rastje.listje(def, [pk[5]]), lg = World.rastje.listje(def, [pk[1], pk[2], pk[6], pk[7]], null, 'grmovje'), lr = World.rastje.listje(def, [pk[0]], null, 'trava');
       if (CHT || lt || lg || lr) out.rastje = { moc: World.rastje.MOC, tla: CHT, drevesa: lt, grmovje: lg, trava: lr };
@@ -1190,7 +1199,7 @@
         const [x, z] = onSide(s, side, 6 + RV() * 60); if (excluded(x, z) || vrNear(x, z).dd < 5 || sea(x, z)) continue;
         const sl = chSlope(x, z); if (sl < 0.75) continue;
         const y = chGround(x, z), A = y + base, L = rockOf(x, z, A), g = scen.get(x, z), n = 2 + Math.floor(RV() * 3), b0 = vary(L[Math.floor(RV() * L.length)], RV, 0.08);
-        for (let q = 0; q < n; q++) { let r0 = 1.1 + RV() * 2.2; const kS = 0.6 + RS() * 0.55, shp = RS(), qx = x + (RV() - 0.5) * 8, qz = z + (RV() - 0.5) * 8, qy = chGround(qx, qz); if (vrNear(qx, qz).dd < r0 + 1 || sea(qx, qz)) continue;
+        for (let q = 0; q < n; q++) { let r0 = 1.1 + RV() * 2.2; const kS = 0.6 + RS() * 0.55, shp = RS(), qx = x + (RV() - 0.5) * 8, qz = z + (RV() - 0.5) * 8, qy = chGround(qx, qz), nq = vrNear(qx, qz); if (nq.dd < r0 + 1 || SK.y(nq) !== null || sea(qx, qz)) continue;
           // (on a cut face, steeper than ~48 degrees, a crag is a knob of the face itself: just over half the size, pushed into the face until only its nose stands out, and of the
           // face's own colour at that place; full-sized grey lumps stood out of the banded wall at the finish as blocks laid on it)
           const gX = chGround(qx + 2.5, qz) - chGround(qx - 2.5, qz), gZ = chGround(qx, qz + 2.5) - chGround(qx, qz - 2.5), gL = Math.hypot(gX, gZ), wall = gL / 5 > 1.1; if (wall) r0 *= 0.55;
@@ -1213,7 +1222,7 @@
         for (const side of [-1]) {   // (the mountain's side)
           const at = (o) => { const q = side * o; return chGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - T.hy[i]; };
           if (onBr[i] || at(w + 10) < 7 || at(w + 8) < 4) continue;
-          const [x, z] = onSide(s, side, 0); if (excluded(x, z)) continue;
+          const [x, z] = onSide(s, side, 0); if (excluded(x, z) || SK.y({ i, lat: side * (w + 11) }) !== null) continue;   // (the new walls have their own)
           const rot = Math.atan2(T.tz[i], T.tx[i]), L = 7 + RV() * 6, y0 = T.hy[i] + 3.6 + RV() * 0.6, LO = rockOf(x, z, y0 + 1.5 + base), bedded = LO !== gran, b0 = vary(LO[Math.floor(RV() * LO.length)], RV, 0.06);
           // (the rock of the face they stand in: bedded ledges only in the Graafwater beds and the sandstone; the granite below the contact is massive and has none, so nothing is drawn there; the sequence of numbers runs on, the rest of the scene stays in its place)
           // (each bed is a ledge that follows the face's own contour: its back edge lies in the slope along its whole length, its broken front edge juts out and thins to nothing at both
@@ -1382,6 +1391,7 @@
       chRecut(root, 128, m => m.userData.rob);   // (the roadside layers, World.ext.goreRob: every pass had meshes of its own, 256 m)
       chRecut(root, 700, m => m === farLand); chHide(root, out, [tMat, gMat], [tMat, gMat, aMat, lMat, sMat, matV]); });
     API.ownRnd(() => chJoin(out.ground, [1, 2], tileS));   // (after the overhangs' ledges: World's own numbers, the seeded race as it was)
+    SK.C = [[], []]; SK.of = [[], []];
     out.stats = { plants: nPlants, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, walls: +(nWall / (2 * N)).toFixed(3), parapet: nRail, nets: nNet, views: views.length, baboons: nBab, kelp: nKelp, boats: nBoat, overhangs: nOver, faces: { len: Math.round(SK.len), idx: SK.idx }, sideRoads: out.stubStats.n, osm: osmStats };   // (read by the tests)
     return out;
   }
