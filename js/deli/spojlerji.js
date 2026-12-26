@@ -450,13 +450,21 @@
   DELI.rest = (K, M) => { const f = K.fitted, m = M && M.def && M.def.mounts; if (f && m) for (const id of TRI.concat('krilo')) if (f[id] && m[id]) K.deli(id, () => {}); };
   // (which of the four spoilers a point of the body's own paint belongs to (the garage's pick: js/garage3d.js), so that each opens its menu
   // with the stock one on too: low ahead of the front wheels, low behind the rear ones, low between them, the deck's rear edge. K: the
-  // garage's measures of the car, q: the point in its frame; krz: [x, y] a rear wing of its own behind and above, fs: how high the side goes)
-  DELI.spoilerAt = (M, K, q) => {
-    const X = MESTA[M.id] || {}, f = (q.y - K.bottom) / (K.top - K.bottom), W = X.krz;
-    if (W ? q.x < W[0] && q.y > W[1] : Math.abs(q.x - K.deckX) < 0.16 && Math.abs(q.y - K.deckY) < 0.14) return 'krilo';
-    if (q.x > K.wfx + 0.8 * K.wr) return f < 0.42 ? 'spojler_spredaj' : null;
-    if (q.x < K.wrx - 0.8 * K.wr) return f < 0.42 ? 'spojler_zadaj' : null;
-    return f < (X.fs || 0.2) ? 'spojler_strani' : null;
+  // garage's measures of the car, q: the point in its frame, on: the panel hit (trunk, hood, door, roof, lamp: only its edge is a spoiler's);
+  // krz: [x, y] a rear wing of its own behind and above, fs: how high the side goes)
+  const BOX = {}, wingBox = (M) => {   // (where the first bigger upper one stands, [x0, x1, y0, y1], measured once: on the lid's edge, the roof's, a tail's)
+    if (M.id in BOX) return BOX[M.id]; let b = null;
+    try { b = Render.deliMesh(M, 'krilo', 2, undefined, true).children[0].geometry.boundingBox; } catch (_) { }
+    return BOX[M.id] = b && [b.min.x, b.max.x, b.min.y, b.max.y]; };
+  DELI.spoilerAt = (M, K, q, on) => {
+    const X = MESTA[M.id] || {}, f = (q.y - K.bottom) / (K.top - K.bottom), W = X.krz, m = (M.def && M.def.mounts || {}).krilo || {}, B = W || m.v === 'tovornjak' ? null : wingBox(M) || [K.deckX - 0.16, K.deckX + 0.12, K.deckY - 0.06, K.deckY];
+    const lid = (on === 'trunk' || on === 'hood') && B && B[0] < K.deckX + 0.1;   // (a lid with the wing on its rear edge: a strip of it)
+    const up = W ? q.x < W[0] && q.y > W[1] : !B ? q.y > K.top - 0.35 && Math.abs(q.x - m.xb) < 0.45 : lid ? q.x < Math.max(B[0] + 0.16, K.deckX + 0.07) && q.y > B[2] - 0.04 : q.x > B[0] - 0.08 && q.x < B[1] + 0.04 && q.y > B[2] - 0.08;
+    if (on === 'trunk' || on === 'roof') return up ? 'krilo' : null;
+    if (up && on !== 'door' && on !== 'lamp') return 'krilo';
+    if (q.x > K.wfx + 0.8 * K.wr) return f < (on === 'hood' ? 0.3 : 0.42) && on !== 'door' ? 'spojler_spredaj' : null;
+    if (q.x < K.wrx - 0.8 * K.wr) return f < 0.42 && on !== 'door' ? 'spojler_zadaj' : null;
+    return f < (on === 'door' ? 0.13 : X.fs || 0.2) && on !== 'hood' ? 'spojler_strani' : null;
   };
   DELI.skirts = DELI.frontLip = (n) => !!n;   // (js/deli/zadaj.js: a fitted side or front spoiler takes the place of its own small lip)
   TRI.forEach((id, el) => DELI.add(id, (K, n, m, M) => { (RIS[m.v] || avto)(K, n, m, M, el); }));

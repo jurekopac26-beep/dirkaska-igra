@@ -5047,7 +5047,7 @@ const Garage3D = (function () {
     const cv = cur; if (cv) { _rv2.set(x / W * 2 - 1, 1 - y / H * 2); _rc.setFromCamera(_rv2, camera); const hit = _rc.intersectObject(cv.v.grp, true).find(h => h.object.visible);
       const lh = liftRay(x, y), ch = hit && hit.distance < bd - 0.3;   // (N18, user 15. 12. 2026: a tap anywhere on the lift (its column, its arms), not on its plate only)
       if (lh != null && lh < bd - 0.05 && !(best && best.bay != null) && !(hit && hit.distance < lh)) return { key: 'lift', kind: 'lift' };   // (a shelf's part is never taken by the lift before it, user 18. 12. 2026)
-      if (ch) { const r0 = carHit(cv, hit, x, y); return r0.key === 'car:body' ? spotAt(cv, x, y) || hoodNear(cv, x, y) || spojHit(cv, hit) || r0 : r0; }
+      if (ch) { const r0 = carHit(cv, hit, x, y); if (r0.key !== 'car:body') return r0; const sp = spotAt(cv, x, y), lo = sp && LOWS[sp.el]; return sp && !lo ? sp : hoodNear(cv, x, y) || spojHit(cv, hit) || sp || r0; }
       if (!ch) { const wd = winBox(cv, _rc.ray, Math.min(hit ? hit.distance : 1e3, bd - 0.3)); if (wd) return { key: 'car:win', kind: 'car', part: wd }; }   // (#1766 point 10: a lowered window seen through its empty frame (nothing of the car behind it): still that window's, to close it)
       if (!best) { const sp = spotAt(cv, x, y); if (sp) return sp; }
       // (a lip or a blade is thin: 12 px beside one, with nothing under the finger, is that one still)
@@ -5056,7 +5056,8 @@ const Garage3D = (function () {
     return best ? { key: best.key, kind: best.kind, name: best.name, i: best.i, hex: best.hex, el: best.el } : null; }
   // (26. 12. 2026, the user: each of the four spoilers opens its menu by a touch on every vehicle, with the stock one on or none: the paint
   // of its own place, DELI.spoilerAt)
-  function spojHit(cv, hit) { const e = cv.kit && typeof DELI !== 'undefined' && DELI.spoilerAt ? DELI.spoilerAt(cv.M, cv.kit, cv.v.grp.worldToLocal(_pk.copy(hit.point))) : null; return e ? { key: 'car:el', kind: 'car', el: e } : null; }
+  function spojHit(cv, hit, on) { const e = cv.kit && typeof DELI !== 'undefined' && DELI.spoilerAt ? DELI.spoilerAt(cv.M, cv.kit, cv.v.grp.worldToLocal(_pk.copy(hit.point)), on) : null; return e ? { key: 'car:el', kind: 'car', el: e } : null; }
+  const LOWS = { luc_pod_avtom: 1, stabilizatorji: 1, dim_gum: 1 };   // (parts under the floor: tapped on the floor below the sill; the sill itself is the side spoiler's)
   // (N2, the user 15. 12. 2026, »vsak zamenljiv del je klikljiv na avtu, na vseh avtih«: what of the car the ray met)
   function carHit(cv, hit, x, y) { { const p = hit.point, bq = bayHit(hit.object); if (bq) return { key: 'car:el', kind: 'car', el: bq, part: 'hood' }; const oh = odpHit(cv, hit);   // (24. 12.: a piece of a door cut out of the shell)
       if (hit.object === fCover(cv)) return { key: 'car:hood', kind: 'car', part: 'hood' };   // (FORMULA ORKAN's engine cover: its own mesh, fLid)
@@ -5064,11 +5065,12 @@ const Garage3D = (function () {
         const w = cv.wheels.find(w => cv.v.grp.localToWorld(_pk.set(w.x, w.y, w.z)).distanceTo(p) < w.r * 1.15);
         if (w) { const q = cv.v.grp.worldToLocal(_pk.copy(p)), rr = Math.hypot(q.x - w.x, q.y - w.y), fr = w.x > (cv.kit.wfx + cv.kit.wrx) / 2;   // (the hub: the front wheel's the brakes, the rear one's the calipers; N2)
           return rr < w.r * 0.27 ? { key: 'car:el', kind: 'car', el: fr ? 'zavore' : 'celjusti' } : rr < w.r * 0.64 ? { key: 'car:el', kind: 'car', el: 'platisca' } : { key: 'car:wheel', kind: 'car' }; }   // (the rim's disc: the rims; its rubber: the tyres)
-        const li = lampAt(cv, p, x, y); if (li >= 0) return { key: 'car:el', kind: 'car', el: 'zarometi', lamp: li };   // (a head lamp: that one on or off, garage.js)
-        const pt = oh ? (oh[0] === 'src' ? partAt(cv, oh[1] * 3) || partGuess(cv, p) : oh) : hit.object === cv.v.body && hit.faceIndex != null ? partAt(cv, hit.faceIndex * 3) || partGuess(cv, p) : lidOldAt(cv, hit.object); if (pt && pt[0] === 'car:trunk') { const e = spojHit(cv, hit); if (e && e.el === 'krilo') return e; }   // (the lid's very edge: the upper rear spoiler's place; the rest of it opens the boot)
+        const li = lampAt(cv, p, x, y); if (li >= 0 && p.y < cv.head[li].getWorldPosition(_lw).y - 0.1 && !(hit.object === cv.v.body && (partAt(cv, hit.faceIndex * 3) || [])[1] === 'zarometi')) { const e = spojHit(cv, hit, 'lamp'); if (e) return e; }   // (the bumper below a lamp is the front spoiler's)
+        if (li >= 0) return { key: 'car:el', kind: 'car', el: 'zarometi', lamp: li };   // (a head lamp: that one on or off, garage.js)
+        const pt = oh ? (oh[0] === 'src' ? partAt(cv, oh[1] * 3) || partGuess(cv, p) : oh) : hit.object === cv.v.body && hit.faceIndex != null ? partAt(cv, hit.faceIndex * 3) || partGuess(cv, p) : lidOldAt(cv, hit.object); if (pt && pt[1] !== 'window' && /^car:(trunk|door|hood)$/.test(pt[0])) { const e = spojHit(cv, hit, pt[0].slice(4)); if (e) return e; }   // (a lid's very edge: the upper rear spoiler's place, a door's or a bonnet's lowest strip: the sill's or the bumper's; the rest opens it)
         if (pt) return pt[0] === 'car:el' ? { key: 'car:el', kind: 'car', el: pt[1] } : { key: pt[0], kind: 'car', part: pt[1] };
         const ge = grpEl(cv, hit.object, p); if (ge) return { key: 'car:el', kind: 'car', el: ge };
-        const re = GAD && GAD.roofEl && hit.face ? GAD.roofEl(cv.kit, cv.v.grp.worldToLocal(_pk.copy(p)), hit.face.normal.clone().transformDirection(hit.object.matrixWorld).y, cv.M && cv.M.def && cv.M.def.mounts) : null; if (re) return { key: 'car:el', kind: 'car', el: re };   // (K154: the roof's front the scoop's, the rest the sunroof's, js/garage-anim-deli.js)
+        const re = GAD && GAD.roofEl && hit.face ? GAD.roofEl(cv.kit, cv.v.grp.worldToLocal(_pk.copy(p)), hit.face.normal.clone().transformDirection(hit.object.matrixWorld).y, cv.M && cv.M.def && cv.M.def.mounts) : null; if (re) return spojHit(cv, hit, 'roof') || { key: 'car:el', kind: 'car', el: re };   // (K154: the roof's front the scoop's, the rest the sunroof's, js/garage-anim-deli.js)
         return { key: 'car:body', kind: 'car' }; } }
   // (the parts with no panel of their own, each at its place on the car's near side (the car's frame, kept with the car): a tap within
   // its few px on the body's paint (or just under the sill, behind the rear tyre) is that part's; the nearest wins)
