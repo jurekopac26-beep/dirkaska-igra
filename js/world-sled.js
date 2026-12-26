@@ -16,7 +16,8 @@
    API.sledProf(T, i, side, p) is prof for the roadsides that keep a copy of the profile (p itself where nothing changes).
    ground(x, z) and gCol(x, z): the height and the vertex colour of the terrain's mesh; og: [left, right], -1 where nothing stands, from a builder that
    places its barriers itself (js/world-mapileng.js) instead of the data's. Only what is drawn changes: the invisible limit, the
-   terrain, the road and the physics never read the ribbon.
+   terrain, the road and the cars' physics never read the ribbon (a post or a cone knocked over the line lands on the filled ground, as drawn:
+   world.propFloor).
    ========================================================================= */
 (function () {
   'use strict';
