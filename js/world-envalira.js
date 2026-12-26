@@ -142,7 +142,7 @@
   // of js/render.js (seasonCol) leaves them as they are: it whitened parts of the car parks and the closed ways, cell by cell
   const C = { road: [0.3, 0.31, 0.33], line: [0.92, 0.92, 0.9], packed: [0.735, 0.775, 0.86], side: [0.72, 0.757, 0.88], foot: [0.82, 0.86, 0.94], bank: [0.96, 0.97, 1.0],
     steel: [0.56, 0.58, 0.61], wire: [0.36, 0.37, 0.4], conc: [0.7, 0.7, 0.68], white: [0.93, 0.93, 0.92], glass: [0.42, 0.56, 0.68],
-    door: [0.74, 0.76, 0.8], eave: [0.8, 0.85, 0.95], win: [0.3, 0.38, 0.47], entr: [0.4, 0.33, 0.27], hut: [0.94, 0.94, 0.92], orange: [0.95, 0.48, 0.1], cat: [0.84, 0.16, 0.14], track: [0.36, 0.37, 0.4], wood: [0.62, 0.52, 0.4],
+    door: [0.74, 0.76, 0.8], eave: [0.8, 0.85, 0.95], win: [0.3, 0.38, 0.47], entr: [0.4, 0.33, 0.27], hut: [0.94, 0.94, 0.92], pane: [0.13, 0.18, 0.26], riser: [0.3, 0.36, 0.46], tread: [0.8, 0.84, 0.92], orange: [0.95, 0.48, 0.1], cat: [0.84, 0.16, 0.14], track: [0.36, 0.37, 0.4], wood: [0.62, 0.52, 0.4],
     pist: [[0.2, 0.62, 0.3], [0.12, 0.36, 0.82], [0.84, 0.12, 0.14], [0.2, 0.2, 0.22]], lamp: [1.0, 0.98, 0.88], yellow: [0.98, 0.84, 0.1] };
 
   // LK.extra: what stands by the circuit, after OpenStreetMap (def.sk: tools/envalira/build.py), in a race day's order of things:
@@ -254,17 +254,19 @@
       const bt = (j, o, l) => { for (let d = 0; d < 6; d++) for (const k of d ? [j - d, j + d] : [j]) if (k >= 0 && k < Q.length && !fold(k, o)) return at(k, o, l); return at(j, o, l); };   // (a bank's point; inside a sharp bend, where the offsets cross over, the nearest one that does not)
       const CU = [0], last = Q.length - 1, open = (p) => self != null && offWay(p[0], p[1], self) > 0; for (let j = 0; j < last; j++) CU.push(CU[j] + Math.hypot(Q[j + 1][0] - Q[j][0], Q[j + 1][1] - Q[j][1]));
       const e0 = bank && open(Q[0]), e1 = bank && open(Q[last]), HK = new Map();
+      // (the cells left out, by the ring's own banks and off the heights: a bank runs out over RUN metres before them and at a way's open end, never cut off square)
+      const RUN = Math.min(8, CU[last] * 0.4), out = []; for (let j = 0; j < last; j++) { const cx = (Q[j][0] + Q[j + 1][0]) / 2, cz = (Q[j][1] + Q[j + 1][1]) / 2; out.push(!inDem(cx, cz) || ringD(cx, cz) < 7.6 + w / 2); }
+      const toOut = (i) => { let m = 1e9; for (let j = i; j < last && CU[j] - CU[i] < RUN; j++) if (out[j]) { m = CU[j] - CU[i]; break; } for (let j = i - 1; j >= 0 && CU[i] - CU[j + 1] < m; j--) if (out[j]) { m = CU[i] - CU[j + 1]; break; } return m; };
       const hk = (i, sd) => { const key = 2 * i + (sd > 0 ? 1 : 0); if (HK.has(key)) return HK.get(key);   // (the bank's height at a point, by side)
         const b = BK[i], [x, z] = xz(i, heap ? 0 : sd * (hw + 1.0)); let f = b && (!b[0] || b[0] === sd) ? b[1] : 1;
-        if (e0) f = Math.min(f, CU[i] / 2.4); if (e1) f = Math.min(f, (CU[last] - CU[i]) / 2.4);
+        if (e0) f = Math.min(f, CU[i] / RUN); if (e1) f = Math.min(f, (CU[last] - CU[i]) / RUN); f = Math.min(f, toOut(i) / RUN);
         f = Math.min(f, Math.max(0, heap ? (offWay(x, z, self) - 1.2) / 1.2 : (offWay(x, z, self) - 0.4) / 0.6)); f *= Math.min(1, 0.76 + 0.3 * (0.5 + 0.5 * Math.sin(x * 0.55 + 1.3 * Math.sin(z * 0.47)))); HK.set(key, f * bank); return f * bank; };   // (an uneven crest, never over its height)
       // a bank's cross-section at a point: six points with smooth normals (as the ring's own mounds, js/world-envalira-okolica.js)
       const sect = (j, sd, h) => { const q = (heap ? HEAP : PRO).map(([o, f], k) => heap ? at(j, sd * o, k < 5 ? h * f : -0.05) : bt(j, sd * (hw + o), k ? k < 5 ? h * f : -0.05 : lift));
         return q.map((p, k) => { const a = q[Math.max(0, k - 1)], c = q[Math.min(5, k + 1)], dx = c[0] - a[0], dy = c[1] - a[1], dz = c[2] - a[2], l = Math.hypot(dx, dz), m = Math.hypot(l, dy);
           return { p, n: l < 0.05 || (heap && !k) ? [0, 1, 0] : [-dy * dx / l / m, l / m, -dy * dz / l / m] }; }); };
       for (let j = 0; j + 1 < Q.length; j++) {
-        const cx = (Q[j][0] + Q[j + 1][0]) / 2, cz = (Q[j][1] + Q[j + 1][1]) / 2;
-        if (!inDem(cx, cz) || ringD(cx, cz) < 7.6 + w / 2) continue;
+        if (out[j]) continue;
         const L0 = at(j, -hw, lift), L1 = at(j + 1, -hw, lift), R1 = at(j + 1, hw, lift), R0 = at(j, hw, lift); n++;
         const S0 = [L0], S1 = [L1];   // (the strips' corners across the cell)
         for (let k = 1; k <= ns; k++) { const o = -hw + w * k / ns; S0.push(k < ns ? at(j, o, lift) : R0); S1.push(k < ns ? at(j + 1, o, lift) : R1); const p = o - w / ns, A = S0[k - 1], B = S1[k - 1], E = S1[k], D = S0[k];
@@ -417,11 +419,10 @@
       }
     }
 
-    // a small stand by the straight (scaffold and boards, 3 rows) on its outside, 15 m from the ring's middle, with a few people on it
+    // a small stand by the straight (closed steps, 3 rows) on its outside, 15 m from the ring's middle, with a few people on it
     { const i = Math.round(45 / ds) % N, sd = out(i), x = T.px[i] + T.nx[i] * sd * 15, z = T.pz[i] + T.nz[i] * sd * 15, rot = Math.atan2(T.tz[i], T.tx[i]);
       if (!excluded(x, z)) { const g = scen.get(x, z), y = foot(x, z, 9, 4, rot), c = Math.cos(rot), s = Math.sin(rot), ox = T.nx[i] * sd, oz = T.nz[i] * sd;
-        for (let r = 0; r < 3; r++) { const o = -1.2 + r * 1.2, bx = x + ox * o, bz = z + oz * o; box(g, bx, y + 0.45 * (r + 1), bz, 9, 0.12, 1.1, rot, C.wood, ROOF, false);
-          for (const u of [-4.3, 0, 4.3]) cyl(g, bx + c * u, y - 0.2, bz + s * u, 0.05, 0.45 * (r + 1) + 0.2, 4, C.steel, C.steel); }
+        for (let r = 0; r < 3; r++) { const o = -1.2 + r * 1.2, bx = x + ox * o, bz = z + oz * o; box(g, bx, y - 0.2, bz, 9, 0.45 * (r + 1) + 0.26, 1.2, rot, C.riser, C.tread, true); }   // (closed steps: a dark face to each, trodden snow on it)
         box(g, x + ox * 1.9, y + 1.35, z + oz * 1.9, 9.2, 1.0, 0.08, rot, C.steel, C.steel, true);
         if (API.crowdPut) for (let k = 0; k < 8; k++) { const r = k % 3, u = -3.6 + k * 1.0 + R() * 0.3, o = -1.2 + r * 1.2, px = x + c * u + ox * o, pz = z + s * u + oz * o;
           if (API.crowdPut(CR, px, y + 0.45 * (r + 1) + 0.06, pz, -ox, -oz, { shirts: EV_SHIRTS, pose: 0 }, r)) st.people++; }
@@ -431,7 +432,10 @@
     // parked by the large car park (its blade before it)
     for (const f of [0.22, 0.47, 0.72]) { const i = Math.round(f * N) % N, sd = out(i), x = T.px[i] + T.nx[i] * sd * 12.5, z = T.pz[i] + T.nz[i] * sd * 12.5;
       if (excluded(x, z)) continue; const g = scen.get(x, z), y = gy(x, z) - 0.2, rot = Math.atan2(T.tz[i], T.tx[i]);
-      box(g, x, y, z, 2.2, 2.4, 1.8, rot, C.hut, ROOF, true); box(g, x, y + 1.5, z, 2.24, 0.3, 1.84, rot, C.orange, C.orange, true);
+      box(g, x, y, z, 2.2, 2.3, 1.8, rot, C.hut, ROOF, true); box(g, x, y + 0.55, z, 2.24, 0.3, 1.84, rot, C.orange, C.orange, true);
+      box(g, x, y + 2.3, z, 2.7, 0.1, 2.3, rot, C.riser, C.riser, false); box(g, x, y + 2.4, z, 2.6, 0.16, 2.2, rot, C.foot, ROOF, true);   // (the roof's eaves, snow on it)
+      { const c = Math.cos(rot), s = Math.sin(rot), a = -sd * Math.sign(T.nx[i] * -s + T.nz[i] * c); box(g, x - s * a * 0.9, y + 1.15, z + c * a * 0.9, 1.5, 0.75, 0.08, rot, C.pane, C.pane, true);   // (a window to the ring, one to the cars coming, the door behind)
+        box(g, x - c * 1.1, y + 1.15, z - s * 1.1, 0.08, 0.75, 1.1, rot, C.pane, C.pane, true); box(g, x + s * a * 0.9, y + 0.2, z - c * a * 0.9, 0.8, 1.9, 0.08, rot, C.riser, C.riser, true); }
       const px = x + Math.cos(rot) * 1.6, pz = z + Math.sin(rot) * 1.6; cyl(g, px, y, pz, 0.04, 3.2, 4, C.steel, C.steel);
       box(g, px + Math.cos(rot) * 0.45, y + 2.75, pz + Math.sin(rot) * 0.45, 0.9, 0.6, 0.02, rot, C.yellow, C.yellow, true);
       keep(x, z, 2.6); st.post++; }
