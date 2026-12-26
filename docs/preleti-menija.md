@@ -44,8 +44,8 @@ Nižja skupna kamera ima takih prog več, ker je hrib prej v njeni poti: pri 200
 Santo Antão 66, Bâlea 41, Kanaba 21, Tapini 19, Caracoles 13, Canaries 9), pri 150 m pa 20 (še Isuna 29, Kudowa 13, Llogara 6, Tianmen 119, Ngorongoro 3, Dadès 18). Tudi zato je najbolj enaka 263 m.
 
 Novi preleti ne bodo do pike enaki sedanjim: svetovi prog so se od zadnjega izrisa spremenili (gozdovi, hiše, reke). Primerjava ene sličice vseh 78 prog s sedanjimi videi (26. 12. 2026)
-je pokazala štiri napake orodja, ki so popravljene: megla, namenjena kameri za avtom (Tapini, Ella, Ujarrás, Chamarel, Killar, Spa), oblaki v ploščah (Pikes), zima namesto poletja
-(Kågeröd, Silkeborg) in okolica, ki ni stala na tleh (Tianmen).
+je pokazala sedem napak orodja, ki so popravljene: megla, namenjena kameri za avtom (Tapini, Ella, Ujarrás, Chamarel, Killar, Spa), oblaki v ploščah (Pikes), zima namesto poletja
+(Kågeröd, Silkeborg), okolica, ki ni stala na tleh (Tianmen), bele luknje v tleh (Santo Antão), redek pas gozda med svetom igre in okolico (Kågeröd) in poletno zelena okolica zasneženega Kolija.
 
 ## Kaj še čaka
 
