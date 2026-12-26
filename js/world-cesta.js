@@ -1,6 +1,7 @@
 /* =========================================================================
    WORLD — the road's look (Realizem E0, the first piece: docs/realizem.md, »E0, prvi kos«; the user's choices of 8. 11. 2026: »črte na
-   cesti po pravilih države«, the asphalt worn). Two things, both in the shaders of meshes the builders make anyway: no draw call and no
+   cesti po pravilih države«, the asphalt worn; of 25. 12. 2026: »še močneje: več razpok, zaplat in obrabe ter izrazitejše luže«,
+   docs/realizem/cesta-povrsina.md). Three things, all in the shaders of meshes the builders make anyway: no draw call and no
    vertex more, a world's fingerprint (tests/golden/world.json) as it was.
    1. THE ASPHALT'S WEAR (roadMat): the road is no longer one even grey. Streaks along it (the paver's and the traffic's); by the edges
       dust and grit in a band that wanders (its colour the country's soil), on a circuit wider at the edge the cars keep away from, on an
@@ -10,7 +11,11 @@
       cracks and the rubber of World's roadWear stay as they are (the rubbered line is a theme of its own: docs/zgumirana-linija.md).
    2. THE PAINT'S WEAR (paintMat): the lines on the road are no longer even bands of one colour: the paint is thin in patches a metre or
       so long and chipped, the asphalt showing through, and a little dirty.
-   - THE CRACKS (V.raz, the live tracks): the net in the wheels' tracks, cracks along and across, the paver's seam, more on old stretches.
+   - THE ASPHALT'S AGE (V.raz, the live tracks; obrabaTex, OBRABA): the net in the wheels' tracks, blocks, cracks along and across, sealed
+     and open ones, patches with a sealed edge, the wheels' tracks worn smooth, the edge broken off and dirty, and the hollows the rain's
+     water stands in (ceVoda: js/render-cesta.js lays it). How much of each: STANJE, by the kind of the road.
+   3. THE GRAVEL (PROD, the live tracks): the wheels' tracks packed smooth, the loose stones between them and by the edges, the potholes,
+      and where the water stands in the rain.
    The tracks named in PROGE take it with a row of their own; every other live track with the shared asphalt takes a row made from its own
    data (nastavitve; null in PROGE: the builder's road as it is). For the frozen tracks (test: true, pending: true, MIRUJE) outside the
    table finish() returns at once and the world is built as before.
@@ -351,7 +356,7 @@
   vec3 ceFl = step( 0.5, fract( ceH * vec3( 7.13, 31.7, 113.3 ) ) );
   ceU = mix( ceU - ceI, 1.0 - ceU + ceI, ceFl.xy );
   vec4 ceC = texture2D( uCeR, vec2( ceU.x, ( ceU.y + ceFl.z ) * 0.5 ) + ( ceN1.rg - 0.5 ) * vec2( 0.006, 0.01 ) );
-  float ceAg = uCeX.x * clamp( 0.95 + 0.35 * ceT + 1.6 * ( ceN2.g - 0.5 ), 0.2, 1.45 );
+  float ceAg = uCeX.x * clamp( 0.95 + 0.35 * ceT + 1.6 * ( ceN2.g - 0.5 ), 0.4, 1.45 );
   float cePx = 0.005 + 0.0011 * vCeZ, ceTh = 0.112 * ceAg;
   float ceCr = ( 1.0 - smoothstep( ceTh - 2.5 * cePx, ceTh + 2.5 * cePx, ceC.r * 0.5 ) ) * min( 1.0, 0.045 / cePx ) * smoothstep( 0.0, 0.15, ceAg );
   float ceSd = ( ceC.g - 0.5 ) * 0.5, ceIz = smoothstep( 0.0, 0.05, uCeX.w * ( 0.55 + 0.6 * ceAg ) - abs( fract( ceC.b + ceH * 5.3 ) * 2.0 - 1.0 ) );
@@ -658,7 +663,7 @@ float ceKol = 0.0; float ceVoda = 0.0; vec3 ceBla = vec3( 0.4 ); float ceNeb = 1
       // the tint: the shoulder's own where there is one, the nearest one's where a sample has none, else the track's (cfg.bankina)
       let n = 0;
       for (let i = 0; i < N; i++) if (cnt[i]) { for (let c = 0; c < 3; c++) { tint[i * 3 + c] /= cnt[i]; C3[c] += tint[i * 3 + c]; } n++; }
-      const B = cfg.bankina || (n ? [C3[0] / n, C3[1] / n, C3[2] / n] : cfg.lomi ? ZEMLJA : [0.62, 0.6, 0.55]);
+      const B = cfg.bankina || (n ? [C3[0] / n, C3[1] / n, C3[2] / n] : cfg.lomi ? ZEMLJA : [0.62, 0.6, 0.55]);   // (lomi: a road whose broken edge lies on bare earth, no shoulder of stones: the earth's colour)
       if (!found) { has[0].fill(1); has[1].fill(1); }
       for (let i = 0, last = -1; i < N; i++) { if (cnt[i]) { last = i; continue; } const j = last >= 0 && i - last <= 6 ? last : -1; for (let c = 0; c < 3; c++) tint[i * 3 + c] = j >= 0 ? tint[j * 3 + c] : B[c]; }
       // clean: the bridges, the galleries, the side roads' mouths, the builder's own spans

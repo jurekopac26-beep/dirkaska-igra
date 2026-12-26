@@ -9,6 +9,9 @@
      wet: the sky in the water by Fresnel's law (little of it looking down at the car, much of it far ahead), broken on the rough film
           between the stones, whole where the water stands: in the hollows and, where the road's own shader knows them (js/world-cesta.js),
           in the wheel tracks; the drops' rings in it while it rains
+     puddles (the live tracks, LUZE): water with an outline of its own, the sky in it and a dark wet rim, only where js/world-cesta.js
+          says it would stand (ceVoda: hollows, worn wheel tracks, the low edge, the gravel's potholes); a gravel road's water is muddy
+          (ceBla) and shows little of the sky in a small hole (ceNeb). A picture only: the grip knows nothing of them
      gravel, setts, paving, concrete: the same field with their own strengths; on a slope steeper than about 45 degrees it fades out (the
           gravel's picture also lies on banks and faces of rock, and the field is laid from above)
      tyre marks: the rubber stays on the tops of the stones and goes first where the road is worn; an open road keeps little of it
@@ -121,7 +124,7 @@
   /* the puddles of the second round (26. 12. 2026; the roads of js/world-cesta.js, with their ceVoda: how much water this place holds, by the
      road's own slopes, its wheel tracks and its hollows). cqD the ground's height of water against cqT; the outline as soft as a pixel is
      wide there; round it a dark wet rim, 10-20 cm; in it the bottom dark and smooth, over it the sky as a mirror: more of it the flatter
-     one looks (Fresnel), never under 0.08-0.13 (a puddle close by reads as water from the driver's height too: a little more than a real one's,
+     one looks (Fresnel), never under 0.08-0.13 on asphalt, 0.02-0.07 on gravel (a puddle close by reads as water from the driver's height too: a little more than a real one's,
      0.03-0.06, »domneva«), with the clouds' lighter and darker parts, by the reflected ray, so that they stay put in the sky while the road
      runs under them. film: the road between is this file's as well (else js/world-dez.js's, with its rings) */
   const LUZE = (film, bla) => 'if ( uCqP.x > 0.01 ) {\n' +
