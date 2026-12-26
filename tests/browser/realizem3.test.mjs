@@ -31,7 +31,7 @@ try {
       if (RR) {
         const gl = RR.getContext();
         for (const p of RR.info.programs || []) {
-          const kind = /pkGround2k3/.test(p.cacheKey || '') ? 'rock' : /k3WetVerge/.test(p.cacheKey || '') ? 'verge' : ''; if (!kind) continue;
+          const kind = /pkGround2k3/.test(p.cacheKey || '') ? 'rock' : /k3WetVerge/.test(p.cacheKey || '') ? 'verge' : /k3Wall/.test(p.cacheKey || '') ? 'wall' : /ouCutK3/.test(p.cacheKey || '') ? 'leaves' : ''; if (!kind) continue;
           const sh = (gl.getAttachedShaders(p.program) || []).map(s => ({ ok: gl.getShaderParameter(s, gl.COMPILE_STATUS), src: gl.getShaderSource(s) || '' }));
           prog.push({ kind, link: !!gl.getProgramParameter(p.program, gl.LINK_STATUS), ok: sh.every(s => s.ok !== false), rock: sh.some(s => /k3Rock\(/.test(s.src)), wet: sh.some(s => /uniform float k3Wet;/.test(s.src)) });
         }
@@ -53,6 +53,8 @@ try {
     ch.rr ? JSON.stringify(ch.prog) : 'no renderer');
   T.check('the verge darkens in the rain too: its material patched, its program compiles and links', !!ch.k3 && ch.k3.rob >= 1 && ch.verge === ch.k3.rob && ch.prog.some(p => p.kind === 'verge') && ch.prog.filter(p => p.kind === 'verge').every(p => p.link && p.ok && p.wet),
     ch.k3 ? `${ch.k3.rob} patched, ${ch.verge} keyed k3WetVerge, ` + JSON.stringify(ch.prog.filter(p => p.kind === 'verge')) : 'no stats.kamera3');
+  for (const [kind, n] of [['wall', 'zid'], ['leaves', 'listje']]) T.check(`the ${kind}: patched, the program compiles and links`, !!ch.k3 && ch.k3[n] >= 1 && ch.prog.some(p => p.kind === kind) && ch.prog.filter(p => p.kind === kind).every(p => p.link && p.ok),
+    ch.k3 ? `${ch.k3[n]} patched, ` + JSON.stringify(ch.prog.filter(p => p.kind === kind)) : 'no stats.kamera3');
   T.check("Render's water reaches the shaders: dry 0, its full wet ground 1, half 0.5", !!ch.k3 && ch.k3.mokro === true && all(ch.wet.now, 0) && all(ch.wet.full || [], 1) && all(ch.wet.half || [], 0.5) && all(ch.wet.dry || [], 0),
     JSON.stringify(ch.wet));
   for (const [id, name] of [['montreal', 'Montréal'], ['rbring', 'Štajerska']]) {

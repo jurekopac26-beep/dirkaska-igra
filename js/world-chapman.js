@@ -17,7 +17,7 @@
   const API = World.api;
   const {
     CAN, Chunks, GB, IChunks, TAU, VRC, VRT, atSf, box, caCar, caNear, caProps, clamp, cone, crowdCtx, crowdFinish, crowdPut, crowdRun, cyl, ico,
-    lerp, ouCutMat, pkGroundMat, rng, rock, rpHash, sstep, stubExcl, stubGeo, stubProps, stubRails, stubVerge, tuftWindMat, valueNoise2, vary,
+    lerp, ouCutMat, pkGroundMat, rng, rock, rpHash, sstep, stubExcl, stubGeo, stubProps, stubRails, stubVerge, tuftWindMat, waterMat, valueNoise2, vary,
     vrDem, vrDist, vrGritTex, vrHouse, vrLC, vrLCf, vrNear, vrPrep, vrStubH, parkOn
   } = API;
   let LOD, T;   // (World's, for the build under way)
@@ -93,11 +93,11 @@
     if (dd < 70) { const t = sstep(70, 28, dd) * sstep(0.58, 0.78, ny) * (1 - sa) * clamp(0.76 + (mid - 0.5) * 0.9 + (fine - 0.5) * 0.6, 0.5, 0.92), q = sstep(0.3, 0.7, f), lt = 1 + (fine - 0.5) * 0.36, w = tr * 0.75;   // (w: under the trees their brown litter)
       R = lerp(R, lerp(lerp(0.46, 0.55, q), 0.42, w) * lt, t); G = lerp(G, lerp(lerp(0.43, 0.5, q), 0.375, w) * lt, t); B = lerp(B, lerp(lerp(0.3, 0.39, q), 0.265, w) * lt, t); }
     const line = 110 + (P.c4(x, z) - 0.5) * 50, ss = sstep(line - 15, line + 15, A), st = Math.max(sstep(0.8, 0.55, ny), bare * 0.4 * (0.5 + 0.5 * sstep(0.95, 0.8, ny)));   // the rock
-    if (st > 0) { const band = 0.5 + 0.5 * Math.sin(A / 3.2 + P.c2(x * 0.5, z * 0.5) * 6), thin = 0.5 + 0.5 * Math.sin(A * 1.7 + fine * 4), k = 0.76 + 0.18 * band + 0.06 * thin, lich = sstep(0.5, 0.78, mid) * 0.45;
-      let rr = lerp(0.52, 0.55, ss) * k, rg = lerp(0.51, 0.46, ss) * k, rb = lerp(0.49, 0.39, ss) * k;   // granite / sandstone, the sandstone's layers
+    if (st > 0) { const band = 0.5 + 0.5 * Math.sin(A / 3.2 + P.c2(x * 0.5, z * 0.5) * 6), thin = 0.5 + 0.5 * Math.sin(A * 1.7 + fine * 4), k = 0.84 + 0.1 * band + 0.04 * thin, lich = sstep(0.5, 0.78, mid) * 0.45;
+      let rr = lerp(0.52, 0.6, ss) * k, rg = lerp(0.51, 0.535, ss) * k, rb = lerp(0.49, 0.445, ss) * k;   // granite / sandstone, the sandstone's layers
       // (on the contact the Graafwater beds: some tens of metres of thin reddish and purple mudstone and sandstone between the granite and the pale sandstone of the cliffs)
       const gw = sstep(line - 5, line + 3, A) * sstep(line + 34, line + 22, A); if (gw > 0) { const bed = 0.5 + 0.5 * Math.sin(A * 2.3 + fine * 3), k2 = 0.78 + 0.12 * band + 0.16 * bed;
-        rr = lerp(rr, lerp(0.43, 0.48, bed) * k2, gw); rg = lerp(rg, lerp(0.31, 0.34, bed) * k2, gw); rb = lerp(rb, lerp(0.31, 0.28, bed) * k2, gw); }
+        rr = lerp(rr, lerp(0.44, 0.52, bed) * k2, gw); rg = lerp(rg, lerp(0.375, 0.455, bed) * k2, gw); rb = lerp(rb, lerp(0.335, 0.385, bed) * k2, gw); }
       R = lerp(R, lerp(rr, 0.42, lich) + (m - 0.5) * 0.04, st); G = lerp(G, lerp(rg, 0.43, lich) + (m - 0.5) * 0.03, st); B = lerp(B, lerp(rb, 0.38, lich), st); }   // (grey-green lichen)
     { const pads = P.pads; for (let k = 0; k < pads.length; k++) { const p = pads[k]; if (!p.gr) continue; const d = Math.hypot(x - p.x, z - p.z); if (d >= p.r + 2) continue;   // the lay-bys' plots: gravel (the parked cars stood on the fynbos' green)
       const t = sstep(p.r + 2, p.r - 3, d) * sstep(0.75, 0.9, ny), gm = (fine - 0.5) * 0.1 + (m - 0.5) * 0.06; R = lerp(R, 0.7 + gm, t); G = lerp(G, 0.64 + gm, t); B = lerp(B, 0.54 + gm * 0.8, t); } }
@@ -297,15 +297,15 @@
       for (let k = 0; k < 9; k++) { const a = k / 9 * TAU + R() * 0.6, lean = 0.12 + R() * 0.16, hh = 0.75 + R() * 0.25, bx = Math.cos(a) * 0.05, bz = Math.sin(a) * 0.05, tx = Math.cos(a) * lean, tz = Math.sin(a) * lean, ox = -Math.sin(a) * 0.04, oz = Math.cos(a) * 0.04;
         g.triO([bx - ox, 0, bz - oz], [bx + ox, 0, bz + oz], [tx, hh, tz], base, [tx * 0.5, hh * 0.2, tz * 0.5], base, tip); g.triO([bx - ox, 0, bz - oz], [tx, hh, tz], [bx + ox, 0, bz + oz], base, [-tx, hh * 0.4, -tz], tip, base); }
     } else if (kind === 1) {   // two soft grey-green lumps
-      API.ROCK_SMOOTH = true; const col = [0.4, 0.45, 0.3];
+      API.ROCK_SMOOTH = true; const col = [0.47, 0.51, 0.35];
       ico(g, 0, 0.42, 0, 0.47, 0.85, col, R, 0.3); ico(g, 0.3, 0.3, 0.12, 0.32, 0.8, [col[0] * 0.9, col[1] * 0.95, col[2] * 0.9], R, 0.35);
     } else if (kind === 2) {   // a rounded bush, dark green, five pink-and-cream flower heads on top
-      API.ROCK_SMOOTH = true; ico(g, 0, 0.42, 0, 0.48, 0.9, [0.26, 0.36, 0.2], R, 0.25);
+      API.ROCK_SMOOTH = true; ico(g, 0, 0.42, 0, 0.48, 0.9, [0.33, 0.42, 0.26], R, 0.25);
       for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + R(), d = 0.16 + R() * 0.16; dot(Math.cos(a) * d, 0.8 + R() * 0.1, Math.sin(a) * d, 0.13, k % 2 ? [0.92, 0.5, 0.6] : [0.9, 0.66, 0.7]); }
     } else if (kind === 3) { API.ROCK_SMOOTH = true; rock(g, 0, 0.3, 0, 0.6, 0.55, 0.5, 0, [0.62, 0.61, 0.58], R, 0.18); }
     else if (kind === 4) {   // three stones, sunk in the ground, each of another shape (three seven-sided lumps with a point on top read as the same
       // little pyramid everywhere): a rounded grey granite cobble, an angular block of ochre sandstone lying flat, a small round pebble
-      const C = [[0.6, 0.59, 0.56], [0.66, 0.5, 0.36], [0.52, 0.5, 0.48]], a1 = R() * TAU, a2 = a1 + 2 + R() * 1.4;
+      const C = [[0.56, 0.55, 0.52], [0.55, 0.48, 0.4], [0.48, 0.465, 0.445]], a1 = R() * TAU, a2 = a1 + 2 + R() * 1.4;
       API.ROCK_SMOOTH = true; ico(g, 0, 0.05, 0, 0.2 + R() * 0.05, 0.62, C[0], R, 0.3);
       box(g, Math.cos(a1) * 0.44, -0.06, Math.sin(a1) * 0.44, 0.3 + R() * 0.1, 0.2, 0.2 + R() * 0.06, R() * TAU, [C[1][0] * 0.82, C[1][1] * 0.82, C[1][2] * 0.82], C[1], true);
       ico(g, Math.cos(a2) * 0.32, 0.02, Math.sin(a2) * 0.32, 0.1 + R() * 0.03, 0.65, C[2], R, 0.3);
@@ -313,12 +313,12 @@
       API.ROCK_SMOOTH = true; cyl(g, 0, 0, 0, 0.035, 0.62, 4, [0.36, 0.28, 0.22]);
       ico(g, 0.05, 0.76, 0.02, 0.31, 0.66, [0.3, 0.4, 0.21], R, 0.2); ico(g, -0.16, 0.71, -0.12, 0.24, 0.68, [0.25, 0.35, 0.18], R, 0.2); ico(g, -0.06, 0.7, 0.2, 0.2, 0.66, [0.27, 0.37, 0.19], R, 0.2);
     } else if (kind === 6) {   // a heath (erica) in flower: a low wide mat, dark green, its top sprinkled with small sprays of dusty pink (six broad magenta heads lay on it like a sticker)
-      API.ROCK_SMOOTH = true; ico(g, 0, 0.22, 0, 0.5, 0.5, [0.24, 0.32, 0.18], R, 0.2);
+      API.ROCK_SMOOTH = true; ico(g, 0, 0.22, 0, 0.5, 0.5, [0.37, 0.43, 0.27], R, 0.2);
       const C = [[0.76, 0.42, 0.55], [0.62, 0.34, 0.47], [0.8, 0.54, 0.62], [0.68, 0.36, 0.55]];
       for (let k = 0; k < 12; k++) { const a = k * 2.4 + R() * 0.5, d = 0.42 * Math.sqrt((k + 0.4) / 12), x = Math.cos(a) * d, z = Math.sin(a) * d, y = 0.47 - 0.75 * d * d, q = R() * TAU, r0 = 0.09 + 0.06 * R(), P = [0, 2.3, 4.1].map((u, i) => [x + Math.cos(q + u) * r0 * (i ? 1 : 1.5), y + (i ? 0 : 0.06), z + Math.sin(q + u) * r0 * (i ? 1 : 1.5)]);
         g.triO(P[0], P[1], P[2], C[k & 3], [x, y - 1, z]); }
     } else {   // a pincushion bush (leucospermum) in flower: a green dome, round orange and yellow heads on top
-      API.ROCK_SMOOTH = true; ico(g, 0, 0.36, 0, 0.44, 0.8, [0.3, 0.4, 0.22], R, 0.22);
+      API.ROCK_SMOOTH = true; ico(g, 0, 0.36, 0, 0.44, 0.8, [0.38, 0.46, 0.28], R, 0.22);
       for (let k = 0; k < 7; k++) { const a = k / 7 * TAU + R() * 0.5, d = 0.14 + R() * 0.2; dot(Math.cos(a) * d, 0.66 + R() * 0.08, Math.sin(a) * d, 0.12, k % 3 ? [0.98, 0.56, 0.12] : [0.98, 0.82, 0.18]); }
     }
     API.ROCK_SMOOTH = rs;
@@ -340,7 +340,7 @@
     if (kind === 0) { const base = [0.36, 0.4, 0.2], tip = [0.6, 0.46, 0.26];
       const nS = very ? 2 : 4; for (let k = 0; k < nS; k++) { const a = k / nS * TAU + R() * 0.6, lean = 0.14 + R() * 0.14, hh = 0.78 + R() * 0.2, bx = Math.cos(a) * 0.05, bz = Math.sin(a) * 0.05, tx = Math.cos(a) * lean, tz = Math.sin(a) * lean, ox = -Math.sin(a) * (very ? 0.13 : 0.075), oz = Math.cos(a) * (very ? 0.13 : 0.075);
         g.triO([bx - ox, 0, bz - oz], [bx + ox, 0, bz + oz], [tx, hh, tz], base, [tx * 0.5, hh * 0.2, tz * 0.5], base, tip); g.triO([bx - ox, 0, bz - oz], [tx, hh, tz], [bx + ox, 0, bz + oz], base, [-tx, hh * 0.4, -tz], tip, base); }
-    } else if (kind === 4) { const C = [[0.6, 0.59, 0.56], [0.54, 0.41, 0.3], [0.66, 0.5, 0.36]], tent = (x, z, a, b, h, c0, c1) => { const p = [[-a, -b], [a, -b * 0.8], [a * 0.8, b], [-a * 0.9, b * 0.8]].map(([u, v]) => [x + u, -0.05, z + v]), t = p.map(q => [x + (q[0] - x) * 0.62, h * (0.85 + R() * 0.3), z + (q[2] - z) * 0.62]), inn = [x, 0, z];
+    } else if (kind === 4) { const C = [[0.56, 0.55, 0.52], [0.47, 0.41, 0.34], [0.55, 0.48, 0.4]], tent = (x, z, a, b, h, c0, c1) => { const p = [[-a, -b], [a, -b * 0.8], [a * 0.8, b], [-a * 0.9, b * 0.8]].map(([u, v]) => [x + u, -0.05, z + v]), t = p.map(q => [x + (q[0] - x) * 0.62, h * (0.85 + R() * 0.3), z + (q[2] - z) * 0.62]), inn = [x, 0, z];
         for (let k = 0; k < 4; k++) { const j = (k + 1) % 4; g.quadO(p[k], t[k], t[j], p[j], c0, inn); } g.quadO(t[0], t[1], t[2], t[3], c1, inn); };   // (a cobble and the flat block at the places of the full shape's; the pebble is too small to see)
       const Q = rng(764), w0 = 0.2 + Q() * 0.05, a1 = Q() * TAU; tent(0, 0, w0, w0 * 0.9, 0.16, [0.52, 0.51, 0.49], C[0]); tent(Math.cos(a1) * 0.44, Math.sin(a1) * 0.44, 0.17, 0.11, 0.14, C[1], C[2]);
     } else {
@@ -411,8 +411,8 @@
         const on = chTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; else nFar++;
         const m = new THREE.Mesh(chTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); tileM.set(ti + ',' + tj, m); tileS.push([ti + ',' + tj + ',' + on, m]);
       }
-      const wMat = new THREE.MeshPhongMaterial({ map: tex.water, vertexColors: true, shininess: 70, specular: 0x334a58 });
-      const sc = new Chunks(480, true), deep = [0.05, 0.22, 0.36], mid = [0.1, 0.4, 0.5], shal = [0.3, 0.62, 0.6], foam = [0.86, 0.9, 0.9];   // (480 m chunks: culled out of view)
+      const wMat = waterMat(tex, { vc: true, len: 2.4, amp: 1.25, refl: 0.42, shal: 0 });   // (the game's own water: the sky mirrored at a grazing look, wavelets, the sun's glints; the ocean swell, the wind's patches and the white crests are added below)
+      const sc = new Chunks(480, true), deep = [0.05, 0.22, 0.36], mid = [0.1, 0.4, 0.5], shal = [0.2, 0.46, 0.47], foam = [0.42, 0.6, 0.59];   // (480 m chunks: culled out of view)
       const wc = (x, z) => { const dpt = seaY - chFar(x, z), dr = vrDist(x, z) < 470 ? seaY - chGround(x, z) : dpt, k = Math.max(0, Math.min(dpt, dr));
         const c = k < 0.6 ? foam : k < 3 ? [0, 1, 2].map(q => lerp(foam[q], shal[q], sstep(0.6, 3, k))) : k < 10 ? [0, 1, 2].map(q => lerp(shal[q], mid[q], sstep(3, 10, k))) : [0, 1, 2].map(q => lerp(mid[q], deep[q], sstep(10, 30, k)));
         const ks = 0.12 * sstep(0.55, 0.85, P.n2(x * 2.4, z * 2.4)); return [0, 1, 2].map(q => lerp(c[q], 0.8, ks)); };
@@ -429,11 +429,25 @@
       for (const [a, b, c2, d2] of [[X0 - 3000, Z0 - 3000, X0, Z1 + 3000], [X0, Z1, X1 + 3000, Z1 + 3000]]) {   // the open ocean beyond the model: west and south of it
         const A = [a, seaY, b], B = [c2, seaY, b], C = [c2, seaY, d2], E = [a, seaY, d2]; sc.get(-1e5, -1e5).quadUp(A, B, C, E, [deep, deep, deep, deep], [uv(a, b), uv(c2, b), uv(c2, d2), uv(a, d2)]); }
       // in the rain the sea mirrors the grey overcast instead of the blue sky: its colour drawn towards a grey green, the sun's glitter gone (js/world-realizem3.js hands over the water on the road, 0..1)
-      { const W = { value: 0 }, sp = wMat.specular.clone(); let sN = 0; const spec = () => { wMat.specular.copy(sp).multiplyScalar((1 - 0.75 * W.value) * (1 - 0.86 * sN)); wMat.shininess = lerp(70, 26, sN); };
-        out.dyn.seaWet = (w) => { W.value = w; spec(); }; out.dyn.seaNight = (n) => { if (n !== sN) { sN = n; spec(); } };   // (by night the low moon's glint: wide and faint; with the day's gloss it was one bright blue disc on the bay)
-        wMat.onBeforeCompile = (sh) => { sh.uniforms.chWet = W; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float chWet;')
-          .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.88, 1.03, 1.02 ) * ( dot( diffuseColor.rgb, vec3( 0.3, 0.5, 0.2 ) ) * 0.95 + 0.02 ), 0.72 * chWet );'); };
-        wMat.customProgramCacheKey = () => 'chSea'; out.dyn.seaW = W; }
+      // (the swell: three long trains from the open ocean in the south-west, 21-52 m, seen from the road 25-135 m above the bay, where the wavelets are too fine to show; the wind's darker
+      // patches and a few white crests on it; every train turns a whole number of times per wrap of the picture's offset, the clock)
+      { const W = { value: 0 }, G = { value: 1 }, base = wMat.onBeforeCompile, key = wMat.customProgramCacheKey(), f = (v) => v.toFixed(4); let sN = 0;
+        out.dyn.seaWet = (w) => { W.value = w; G.value = (1 - 0.85 * w) * (1 - 0.7 * sN); }; out.dyn.seaNight = (n) => { if (n !== sN) { sN = n; out.dyn.seaWet(W.value); } };
+        const SW = [[0.83, -0.56, 52, 3, 0.085], [0.95, -0.31, 33, 4, 0.08], [0.6, -0.8, 21, 5, 0.07]].map(([x, z, l, n, a]) => { const k = TAU / l; return [`dot( cP, vec2( ${f(x * k)}, ${f(z * k)} ) ) - cT * ${n}.0`, `vec2( ${f(x)}, ${f(z)} ) * ${f(a)}`]; });
+        wMat.onBeforeCompile = (sh, rr) => { base(sh, rr); sh.uniforms.chWet = W; sh.uniforms.chGl = G;
+          sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float chWet, chGl;')
+            .replace('#include <color_fragment>', ['#include <color_fragment>', 'float cD = length( vWw - cameraPosition ), cT = 6.2831853 * vWt, cK = 1.0 - smoothstep( 250.0, 1100.0, cD );',
+              'vec2 cP = vWw.xz + 9.0 * vec2( wNoise( vWw.xz * 0.021 ), wNoise( vWw.zx * 0.019 + 5.0 ) );',
+              'float c1 = ' + SW[0][0] + ', c2 = ' + SW[1][0] + ', c3 = ' + SW[2][0] + ', cW = wNoise( vWw.xz * 0.011 + 3.0 ) * 0.65 + wNoise( vWw.xz * vec2( 0.05, 0.027 ) ) * 0.35;',
+              'float cH = 0.45 * sin( c1 ) + 0.33 * sin( c2 ) + 0.22 * sin( c3 );',
+              'diffuseColor.rgb *= 1.0 + cK * 0.16 * cH - 0.22 * smoothstep( 0.42, 0.72, cW );',
+              'diffuseColor.rgb += vec3( 0.0, 0.035, 0.03 ) * smoothstep( 0.35, 0.95, cH ) * cK;',   // (the light through the crests)
+              'float cF = smoothstep( 0.5, 0.86, cH ) * smoothstep( 0.6, 0.74, wNoise( vWw.xz * vec2( 0.19, 0.12 ) + 11.0 ) * 0.62 + wNoise( vWw.xz * 0.9 ) * 0.38 ) * ( 1.0 - smoothstep( 380.0, 800.0, cD ) );',
+              'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.86, 0.9, 0.9 ), 0.8 * cF );',
+              'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.88, 1.03, 1.02 ) * ( dot( diffuseColor.rgb, vec3( 0.3, 0.5, 0.2 ) ) * 0.95 + 0.02 ), 0.72 * chWet );'].join('\n'))
+            .replace('normal = normalize( ( viewMatrix * vec4( -wG.x', 'wG += cK * ( ' + [1, 2, 3].map(q => SW[q - 1][1] + ' * cos( c' + q + ' )').join(' + ') + ' );\nnormal = normalize( ( viewMatrix * vec4( -wG.x')
+            .replace('outgoingLight += directionalLights[ 0 ].color * wSh', 'outgoingLight += directionalLights[ 0 ].color * chGl * wSh'); };
+        wMat.customProgramCacheKey = () => 'chSea2|' + key; out.dyn.seaW = W; }
       sc.addTo(root, wMat, false, true); out.dyn.water = tex.water; out.sea = seaY;
       // the haze over the bay: 4 x the reach of the track's own (about 750 m instead of 190 m), so that from the road 25-135 m above the
       // water the blue surface shows wherever it is in the frame and fades into a soft horizon (with the short haze the whole right side
@@ -453,10 +467,18 @@
           const y = seaY + 0.06, A = [x0, y, z0], B = [x0 + cs, y, z0], C = [x0 + cs, y, z0 + cs], E = [x0, y, z0 + cs], c = cr.map(F);
           const gq = fc.get(x0, z0); gq.A = true; gq.quadUp(A, B, C, E, c, [uv(x0 * 3, z0 * 3), uv((x0 + cs) * 3, z0 * 3), uv((x0 + cs) * 3, (z0 + cs) * 3), uv(x0 * 3, (z0 + cs) * 3)]);
         }
-        // (its picture is the blue water's: in the rain the band stayed vivid blue along the grey sea: there it is drawn to a dull grey white)
-        fm.onBeforeCompile = (sh) => { sh.uniforms.chWet = out.dyn.seaW; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float chWet;')
-          .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.96, 1.02, 1.01 ) * dot( diffuseColor.rgb, vec3( 0.3, 0.5, 0.2 ) ) * 0.85, 0.9 * chWet );'); };
-        fm.customProgramCacheKey = () => 'chFoam'; out.dyn.foam = fm; fc.addTo(root, fm, false, false); }
+        // (its own picture, not the water's: a lace of foam that thins out to sea, in lines rolling in towards the rocks; white by day, a dull grey in the rain)
+        fm.onBeforeCompile = (sh) => { sh.uniforms.chWet = out.dyn.seaW;
+          sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vF;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvF = vec3( position.xz, 6.2831853 * uvTransform[ 2 ].x );');
+          sh.fragmentShader = sh.fragmentShader.replace('#include <common>', ['#include <common>', 'uniform float chWet;', 'varying vec3 vF;', 'float fH( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }',
+            'float fN( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( fH( i ), fH( i + vec2( 1.0, 0.0 ) ), f.x ), mix( fH( i + vec2( 0.0, 1.0 ) ), fH( i + vec2( 1.0, 1.0 ) ), f.x ), f.y ); }'].join('\n'))
+            .replace('#include <map_fragment>', '')
+            .replace('#include <color_fragment>', ['float fa = vColor.a, fb = fN( vF.xy * 0.16 + 2.0 ), fl = 1.0 - abs( 2.0 * fN( vF.xy * 0.55 + 0.6 * vec2( sin( vF.z * 3.0 ), cos( vF.z * 2.0 ) ) ) - 1.0 ), fs = fN( vF.xy * 1.7 );',
+              'float fr = 0.5 + 0.5 * sin( fa * 15.0 + fb * 5.0 - vF.z * 9.0 );',   // (the lines of the surf)
+              'float fk = fa * ( 0.62 + 0.5 * fr ) + 0.5 * ( fb - 0.5 );',
+              'diffuseColor.a *= 0.95 * smoothstep( 0.0, 0.12, fa ) * smoothstep( 1.0 - fk, 1.28 - fk, fl * 0.7 + fs * 0.3 );',
+              'diffuseColor.rgb *= mix( vec3( 0.93, 0.96, 0.96 ), vec3( 0.6, 0.64, 0.64 ), chWet );'].join('\n')); };
+        fm.customProgramCacheKey = () => 'chFoam2'; out.dyn.foam = fm; fc.addTo(root, fm, false, false); }
       // the land beyond the corridor (the bay's shores, The Sentinel, the mountain behind): a coarse 32 m mesh of the model, sunk under the corridor's tiles
       const fg = new GB(true), fc = (x, z, h) => { const c = chCol(x, z, h, 0.8, 999); return [c[0] * 0.92, c[1] * 0.94, c[2] * 0.98]; }, cs = D.cell;
       const fh = (x, z) => chFar(x, z) - 40 * sstep(480, 380, vrDist(x, z));
@@ -478,7 +500,7 @@
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const onBr = new Uint8Array(N), sw = 0.6;
     for (const [a, b] of def.bridges || []) for (let s = sStart + a - 3; s <= sStart + b + 3; s += T.ds / 2) onBr[T.idx(s)] = 1;
-    const SB = stubGeo({ gCol: chGCol, paveC: [0.8, 0.8, 0.81], gravC: [0.74, 0.68, 0.58], shC: [0.74, 0.68, 0.58], line: 'solid', seal: true });   // the side roads (their mouths; their surfaces in the road's chunks below)   // (the side roads' gravel the colour of the road's own shoulder: gc below)
+    const SB = stubGeo({ gCol: chGCol, paveC: [0.8, 0.8, 0.81], gravC: [0.74, 0.88, 1], shC: [0.58, 0.69, 0.78], line: 'solid', seal: true });   // the side roads (their mouths; their surfaces in the road's chunks below)   // (the side roads' gravel the colour of the road's own shoulder: gc below)
     // the verge's profile across the road's side, outwards: [offset from the centre line, height above the road]: the shoulder's edge, three points
     // across the (up to 11 m wide) verge (its colours: the fynbos' mosaic, not one smooth band), the barrier line, the ditch or wall, out onto the ground
     const vMid = (P5) => { const [a, b] = P5; return [a, [lerp(a[0], b[0], 0.25), lerp(a[1], b[1], 0.25)], [lerp(a[0], b[0], 0.5), lerp(a[1], b[1], 0.5)], [lerp(a[0], b[0], 0.75), lerp(a[1], b[1], 0.75)], ...P5.slice(1)]; };
@@ -529,8 +551,8 @@
       skip: (i, side) => !!(onBr[i] || SB.mouthV[side > 0 ? 1 : 0][i] || stubVerge(SB, i, side, w + sw, side > 0 ? T.br[i] : T.bl[i])), nets: [] };
     {
       const offs = [-w, -w * 0.5, 0, w * 0.5, w], tileL = 8;
-      const shade = (i, o) => { const rl = (T.gl || T.rl)[i]; let k = 0.84 - 0.12 * Math.exp(-((o - rl) * (o - rl)) / 5.5); if (Math.abs(o) > w * 0.88) k -= 0.04; return [k, k * 0.99, k * 0.97]; };
-      const wht = [0.95, 0.95, 0.92], ylw = [0.97, 0.78, 0.15], gc = [0.74, 0.68, 0.58], deck = [0.64, 0.63, 0.6];
+      const shade = (i, o) => { const rl = (T.gl || T.rl)[i]; let k = 0.83 - 0.07 * Math.exp(-((o - rl) * (o - rl)) / 4); if (Math.abs(o) > w * 0.88) k -= 0.04; return [k, k * 0.99, k * 0.97]; };
+      const wht = [0.95, 0.95, 0.92], ylw = [0.97, 0.78, 0.15], gc = [0.56, 0.62, 0.7], deck = [0.64, 0.63, 0.6];
       // the roadside pull-ins of OpenStreetMap (def.osm.parkirisca): the flat verge is gravel from the shoulder's edge out to their width (the game's road is wider than the real one: moved out by as much). In the verge's own colour, as the
       // view points' plots (chCol): a sheet of the shoulder's dark macadam laid over the grass was a dark brown rectangle with sharp edges (3750 m)
       const pk = [0, 1].map(() => new Float32Array(N));
@@ -575,7 +597,7 @@
             const W0 = pk[si][i], W1 = pk[si][j];
             if (W0 > 0 || W1 > 0) { /* a pull-in: no gutter (its gravel: the verge's colour, vc) */ }
             else if (gut[si][i] && gut[si][j]) for (const [f0, f1, gk] of [[0.05, 0.45, 0.9], [0.45, 0.85, 0.7]]) {   // (on the mountain side a concrete gutter at the verge's foot: a V, its far half in shade)
-              const yv = (q, o) => q[0][1] + (q[1][1] - q[0][1]) * (o - q[0][0]) / Math.max(1e-3, q[1][0] - q[0][0]) + 0.045, o0 = w + sw + f0, o1 = w + sw + f1, cc = [0.74 * gk, 0.73 * gk, 0.7 * gk];
+              const yv = (q, o) => q[0][1] + (q[1][1] - q[0][1]) * (o - q[0][0]) / Math.max(1e-3, q[1][0] - q[0][0]) + 0.045, o0 = w + sw + f0, o1 = w + sw + f1, kk = gk * (0.74 + 0.16 * rpHash(i >> 1, 83 + si)), cc = [0.72 * kk, 0.7 * kk, 0.65 * kk];
               gl.quadUp(Pt(i, side * o0, yv(qi, o0)), Pt(i, side * o1, yv(qi, o1)), Pt(j, side * o1, yv(qj, o1)), Pt(j, side * o0, yv(qj, o0)), [cc, cc, cc, cc]); }
             for (let k = 0; k < 7; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
               if (k === 4 && (qi[5][1] < -2.6 || qj[5][1] < -2.6)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[5][1], qj[5][1]) * 0.5), [wuv(a), wuv(b), wuv(c), wuv(d)], [ci[k], ci[k + 1], cj[k + 1], cj[k]]);
@@ -726,7 +748,7 @@
        stands close to it moves straight out past the barrier line (and past the hill the cars can drive onto) ---- */
     const osmAt = [], osmStats = { mize: 0, kosi: 0, klopi: 0, table: 0, omare: 0, zid: 0, brv: 0 };
     {
-      const RO = rng(3047), conc = [0.7, 0.68, 0.63], wood = [0.47, 0.34, 0.22], steel = [0.5, 0.52, 0.52];
+      const RO = rng(3047), conc = [0.7, 0.68, 0.63], wood = [0.42, 0.375, 0.32], steel = [0.5, 0.52, 0.52];   // (timber weathered grey by the sea air)
       const onStub = (x, z, r) => { for (const S of T.stubs || []) for (let j = 0; j < S.n; j++) if (Math.hypot(x - S.x[j], z - S.z[j]) < T.stubHw(S, j * S.Lend / Math.max(1, S.n - 1), 0) + S.lim + r) return true; return false; };
       const spot = (x, z, r) => {   // -> [x, z, the road's heading there] or null (on a side road, in the sea, in a building, on another thing)
         const n = vrNear(x, z); let hd = 0;
@@ -796,7 +818,7 @@
         const hh = T.hd[v.i], c = Math.cos(hh), sn = Math.sin(hh), nx = T.nx[v.i] * v.sd, nz = T.nz[v.i] * v.sd;
         for (let k = 0; k < 3; k++) { const a = (k - 1) * 5.2, px = v.x + c * a - nx * 1.5, pz = v.z + sn * a - nz * 1.5; if (vrNear(px, pz).dd < 1.2 || RV() < 0.3 || osmAt.some(([x, z]) => Math.hypot(px - x, pz - z) < 3.6)) continue;
           parkOn(caCar, chGround, 4.4, scen.get(px, pz), px, chGround(px, pz), pz, hh + PI / 2, carCols[Math.floor(RV() * carCols.length)]); }
-        { const g = scen.get(v.x, v.z); for (let u = -v.r; u < v.r; u += 2) { const px = v.x + c * u + nx * (v.r - 0.6), pz = v.z + sn * u + nz * (v.r - 0.6); box(g, px, chGround(px, pz) - 0.2, pz, 2.0, 0.85, 0.55, hh, vary([0.6, 0.52, 0.42], RV, 0.1), [0.66, 0.6, 0.5], true); } }   // the wall at the drop
+        { const g = scen.get(v.x, v.z); for (let u = -v.r; u < v.r; u += 2) { const px = v.x + c * u + nx * (v.r - 0.6), pz = v.z + sn * u + nz * (v.r - 0.6); box(g, px, chGround(px, pz) - 0.2, pz, 2.0, 0.85, 0.55, hh, vary([0.5, 0.45, 0.38], RV, 0.1), [0.52, 0.49, 0.44], true); } }   // the wall at the drop
         for (let k = 0; k < 4; k++) { const u = (RV() - 0.5) * v.r * 1.4, px = v.x + c * u + nx * (v.r - 1.6), pz = v.z + sn * u + nz * (v.r - 1.6); if (vrNear(px, pz).dd < 1) continue; person(px, pz, Math.atan2(nz, nx) - PI / 2); }
       }
     }
@@ -807,6 +829,7 @@
     out.stubStats = stubProps({ scen, out, root, gH: chGround, loc: { closed: 'ROAD CLOSED', gate: 'CLOSED' }, posts: 'none' });
     const steelAt = (i, side) => ((def.osm && def.osm.odbojna) || []).some(([a, b, sd]) => sd === side && i >= T.idx(sStart + a) && i < T.idx(sStart + b));
     let nRail = 0, nWall = 0, nNet = 0;
+    const kz = new Chunks(240, true), kzMat = new THREE.MeshLambertMaterial({ map: API.vrGritTex(), vertexColors: true }); kzMat.name = 'chZid'; kzMat.userData.k3Wall = true;   // (the low walls: a mesh of their own, their masonry in js/world-realizem3.js)
     {
       const mkPosts = [], need = [new Uint8Array(N), new Uint8Array(N)];
       for (const c of T.corners) if (c.sev >= 2) { const sd = -c.dir > 0 ? 1 : 0; for (let k = Math.max(0, c.i0 - 6); k <= Math.min(N - 1, c.i1 + 6); k++) need[sd][k] = 1; }
@@ -833,19 +856,22 @@
           const g = scen.get(T.px[i], T.pz[i]);
           if (onBr[i] && onBr[i + 1]) {   // the bridge: a concrete parapet
             const a = Q(i, -0.1, -0.05), b = Q(i + 1, -0.1, -0.05), c = Q(i + 1, 0.95, -0.05), d = Q(i, 0.95, -0.05), a2 = Q(i, -0.1, 0.4), b2 = Q(i + 1, -0.1, 0.4), c2 = Q(i + 1, 0.95, 0.4), d2 = Q(i, 0.95, 0.4), inn = Q(i, 0.4, 0.18);
-            g.quadO(a, b, c, d, [0.68, 0.67, 0.64], inn); g.quadO(a2, b2, c2, d2, [0.6, 0.59, 0.56], inn); g.quadO(d, c, c2, d2, [0.76, 0.74, 0.7], inn); nRail++;
+            const kb = 0.88 + 0.2 * rpHash(i, 83 + side), lo = [0.34 * kb, 0.34 * kb, 0.32 * kb], hi = [0.47 * kb, 0.475 * kb, 0.47 * kb], tp = [0.52 * kb, 0.52 * kb, 0.51 * kb];   // (weathered concrete: darker towards its foot, each cast a shade of its own)
+            g.quadO(a, b, c, d, hi, inn, null, [lo, lo, hi, hi]); g.quadO(a2, b2, c2, d2, hi, inn, null, [lo, lo, hi, hi]); g.quadO(d, c, c2, d2, tp, inn); nRail++;
           } else if (nd[i] && nd[i + 1] && steelAt(i, side)) {   // the steel crash barrier OpenStreetMap maps (def.osm.odbojna): a W-beam as high as the wall, a front, a back and a top face, a post every 4 m
             const a = Q(i, 0.42), b = Q(i + 1, 0.42), c = Q(i + 1, 0.75), d = Q(i, 0.75), a2 = Q(i, 0.42, 0.09), b2 = Q(i + 1, 0.42, 0.09), c2 = Q(i + 1, 0.75, 0.09), d2 = Q(i, 0.75, 0.09), inn = Q(i, 0.6, 0.045);
             g.quadO(a, b, c, d, [0.72, 0.74, 0.76], inn); g.quadO(a2, b2, c2, d2, [0.6, 0.62, 0.64], inn); g.quadO(d, c, c2, d2, [0.74, 0.76, 0.78], inn);
             if (i % 2 === 0) { const p = foot(i, -0.35, 0.14); box(g, p[0], p[1], p[2], 0.13, T.hy[i] + 0.73 - p[1], 0.13, T.hd[i], [0.5, 0.52, 0.54], null, true); }
           } else if (nd[i] && nd[i + 1]) {   // a low wall of rough sandstone blocks with a flat coping
-            const k = 0.92 + 0.14 * rpHash(i, 71 + side), col = stone[(i >> 1) % 4].map(v => v * k), top = [0.72 * k, 0.68 * k, 0.6 * k];
+            const k = 0.92 + 0.14 * rpHash(i, 71 + side), col = stone[(i >> 1) % 4].map(v => v * k), top = [0.585 * k, 0.56 * k, 0.515 * k];
             const a = foot(i, -0.15, -0.05), b = foot(i + 1, -0.15, -0.05), c = Q(i + 1, wT[i + 1], -0.05), d = Q(i, wT[i], -0.05), a2 = foot(i, -0.6, 0.5), b2 = foot(i + 1, -0.6, 0.5), c2 = Q(i + 1, wT[i + 1], 0.5), d2 = Q(i, wT[i], 0.5), inn = Q(i, 0.3, 0.22);
-            g.quadO(a, b, c, d, col, inn); g.quadO(a2, b2, c2, d2, col.map(v => v * 0.85), inn); g.quadO(d, c, c2, d2, top, Q(i, -2, 0.22));
-            if (!(i && nd[i - 1]) || steelAt(i - 1, side)) g.quadO(a, a2, d2, d, col.map(v => v * 0.95), Q(i + 1, 0.3, 0.22)); if (i + 2 >= N || !nd[i + 2] || steelAt(i + 1, side)) g.quadO(b, b2, c2, c, col.map(v => v * 0.95), inn);   // (closed square at both ends)
+            const kg = kz.get(T.px[i], T.pz[i]), u0 = i * T.ds / 10, u1 = (i + 1) * T.ds / 10, uy = (p, u) => [u, (p[1] - T.hy[i]) / 10], fc = (p, q, r, t, cc, w0, w1, o) => kg.quadO(p, q, r, t, cc, o, [uy(p, w0), uy(q, w1), uy(r, w1), uy(t, w0)]), es = side * 0.055;
+            fc(a, b, c, d, col, u0, u1, inn); fc(a2, b2, c2, d2, col.map(v => v * 0.85), u0 + 0.13, u1 + 0.13, inn); kg.quadO(d, c, c2, d2, top, Q(i, -2, 0.22), [[u0 + 0.07, 0.31], [u1 + 0.07, 0.31], [u1 + 0.07, 0.365], [u0 + 0.07, 0.365]]);
+            if (!(i && nd[i - 1]) || steelAt(i - 1, side)) fc(a, a2, d2, d, col.map(v => v * 0.95), u0, u0 + es, Q(i + 1, 0.3, 0.22)); if (i + 2 >= N || !nd[i + 2] || steelAt(i + 1, side)) fc(b, b2, c2, c, col.map(v => v * 0.95), u1, u1 + es, inn);   // (closed square at both ends)
           } else if (!nd[i] && !onBr[i] && !vAt[i] && i % 25 === 0 && i > 2 && i < iE - 2 && !SB.mouthV[side > 0 ? 1 : 0][i]) mkPosts.push([i, side]);
         }
       }
+      kz.addTo(root, kzMat, true, true);
       out.barKind = (i, side) => (onBr[i] || need[side > 0 ? 1 : 0][i] ? (!onBr[i] && steelAt(i, side) ? 0 : 1) : -1);   // (Render: what stands on the barrier line at sample i: 1 the bridge's parapet and the low sandstone wall, 0 the steel crash barrier, -1 nothing)
       const kp = caProps(out, mkPosts, (i, side) => vp0[side > 0 ? 1 : 0][i]).spots;
       for (const sp of mkPosts) { if (kp.has(sp) || hillOut(sp[0], sp[1] > 0 ? 1 : 0)) continue;   // (the knockable ones on the verge; the fixed ones past the barrier line, none on a hill: the cars drive there)
@@ -871,7 +897,7 @@
        little) 2-5 m behind the barrier line with a wire mesh between them, the anchor ropes up the slope; the rockfall warning sign before each
        run ---- */
     {
-      const nMat = new THREE.MeshLambertMaterial({ map: chRings(), vertexColors: true, transparent: true, alphaTest: 0.02, side: THREE.DoubleSide, depthWrite: false }), ng = new GB(true), steel = [0.42, 0.43, 0.46], nc = [0.5, 0.52, 0.55];
+      const nMat = new THREE.MeshLambertMaterial({ map: chRings(), vertexColors: true, transparent: true, alphaTest: 0.02, side: THREE.DoubleSide, depthWrite: false }), ng = new GB(true), steel = [0.5, 0.51, 0.53], nc = [0.72, 0.74, 0.76];
       const want = [new Uint8Array(N), new Uint8Array(N)], steep = [new Float32Array(N), new Float32Array(N)];
       const rope = (a, b, ins) => scen.get(a[0], a[2]).quadO([a[0], a[1] - 0.025, a[2]], [b[0], b[1] - 0.025, b[2]], [b[0], b[1] + 0.025, b[2]], [a[0], a[1] + 0.025, a[2]], steel, ins);   // (a 5 cm ribbon, its face away from ins)
       for (let i = 0; i < N; i++) for (const side of [-1, 1]) { const bar = side > 0 ? T.br[i] : T.bl[i], at = (d) => { const o = side * (bar + d); return chGround(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) - T.hy[i]; };
@@ -924,7 +950,7 @@
 
     /* ---- the fynbos (instanced per 96 m chunk): restios and low shrubs everywhere on the slopes, proteas in clumps, granite boulders low down, stone
        pines and milkwoods where the trees grow (lc 2) and round the houses; none in the sea, on the beach or the cliffs ---- */
-    const pMat = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
+    const pMat = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut); pMat.name = 'chPlant';   // (its leaves: js/world-realizem3.js)
     const wMat = tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), wB = wMat.onBeforeCompile; ouCutMat(wMat, cut);
     { const cB = wMat.onBeforeCompile; wMat.onBeforeCompile = (sh) => { wB(sh); cB(sh); }; wMat.customProgramCacheKey = () => 'tuftWindCut'; wMat.side = THREE.FrontSide; }
     const pk = [0, 1, 2, 3, 4, 5, 6, 7].map(k => new IChunks(chPlantGeo(k), k === 0 ? wMat : pMat, k === 4 ? 64 : k === 3 ? 200 : 120));
@@ -989,7 +1015,7 @@
     {   // stones fallen through the nets onto the shoulder, by the asphalt's edge (grey granite and brown sandstone, a few of them big)
       const RF = rng(3049);
       for (const [s0, side] of fallen) for (let q = 0; q < 2; q++) { const i = T.idx(s0 + (RF() - 0.5) * 3), o = w + 0.3 + RF() * 1.6, d = side * o, x = T.px[i] + T.nx[i] * d, z = T.pz[i] + T.nz[i] * d, k = 0.75 + RF() * 0.3, sc = 0.5 + Math.pow(RF(), 3) * 1.4;
-        pk[4].add(x, T.hy[i] - 0.03, z, RF() * TAU, sc, sc * 0.8, RF() < 0.5 ? [k, k, k] : [k * 1.1, k * 0.9, k * 0.72]); }
+        pk[4].add(x, T.hy[i] - 0.03, z, RF() * TAU, sc, sc * 0.8, RF() < 0.5 ? [k, k, k] : [k * 1.03, k * 0.94, k * 0.83]); }
     }
     {   // stones strewn at the foot of the cuts beside the road
       const RS = rng(3047), maxS = Math.round(14000 * dens); let nS = 0;
@@ -1123,13 +1149,13 @@
       for (const d of [620, 1650, 2950, 3900, 4500]) { const sd = RB() < 0.6 ? -1 : 1, i0 = T.idx(sStart + d), bar = sd > 0 ? T.br[i0] : T.bl[i0], [x, z, i] = onSide(sStart + d, sd, w + 2.5 + RB() * 2 - bar); if (excluded(x, z)) continue; troop(x, z, Math.atan2(-T.nz[i] * sd, -T.nx[i] * sd), 4 + Math.floor(RB() * 4), 7); }   // (on the verge by the asphalt, as they sit by the real road)
       bab.addTo(root, false);
       // kelp: dark olive-brown beds just under the surface where the sea is 1-10 m deep, in patches (a 10 m grid within 420 m of the road)
-      const kc = [[0.22, 0.2, 0.1], [0.26, 0.22, 0.1], [0.18, 0.18, 0.09]], D = P.D;
+      const kc = [[0.13, 0.21, 0.2], [0.16, 0.22, 0.19], [0.11, 0.2, 0.2]], ke = [0.07, 0.26, 0.4], D = P.D;   // (ke: the bed's edge goes over into the water's colour)
       for (let z = D.z0; z < D.z0 + (D.nz - 1) * D.cell; z += 10) for (let x = D.x0; x < D.x0 + (D.nx - 1) * D.cell; x += 10) {
         if (vrDist(x, z) > 420 || P.n7(x * 1.4, z * 1.4) < 0.6 || RB() < 0.35) continue;
         const dpt = seaY - (vrDist(x, z) < 470 ? chGround(x, z) : chFar(x, z)); if (dpt < 1.2 || dpt > 10) continue;
         const g = scen.get(x, z), r0 = 1.6 + RB() * 2.6, c = kc[Math.floor(RB() * 3)], y = seaY + 0.04, n = 7, P0 = [x, y, z];
-        for (let q = 0; q < n; q++) { const a0 = q / n * TAU, a1 = (q + 1) / n * TAU, f0 = 0.7 + 0.5 * rpHash(q, Math.round(x * 3 + z)), f1 = 0.7 + 0.5 * rpHash((q + 1) % n, Math.round(x * 3 + z));
-          g.triO(P0, [x + Math.cos(a1) * r0 * f1, y, z + Math.sin(a1) * r0 * f1], [x + Math.cos(a0) * r0 * f0, y, z + Math.sin(a0) * r0 * f0], c, [x, y - 5, z]); }
+        const kh = Math.round(x * 3 + z), kr = rpHash(kh, 17) * TAU, kv = q => { const a = q / n * TAU, f = r0 * (0.4 + 0.95 * rpHash(q % n, kh)), u = Math.cos(a) * f * 1.5, v = Math.sin(a) * f * 0.75; return [x + Math.cos(kr) * u - Math.sin(kr) * v, y, z + Math.sin(kr) * u + Math.cos(kr) * v]; };   // (a ragged streak, not a round slab)
+        for (let q = 0; q < n; q++) g.triO(P0, kv(q + 1), kv(q), c, [x, y - 5, z], ke, ke);
         nKelp++;
       }
       // the boats: a hull tapered to the bow, a cabin or a mast, a white wake behind (those under way); on water 6 m deep or more, 70-380 m off the road
@@ -1239,7 +1265,7 @@
       out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car);
         const f = scene.fog && scene.fog.color; if (!f) return;
         const h = fc.copy(f).getHex(), m = Math.max(h >> 16 & 255, h >> 8 & 255, h & 255) / 255, nk = sstep(0.3, 0.1, m), cl = out.dyn.clouds, rk = cl && cl.k0 > 0 ? 1 - cl.K.value / cl.k0 : 0;
-        moon.intensity = 0.62 * nk * (1 - 0.65 * rk) + 0.4 * Math.max(0, 1 - 2 * nk) * (1 - 0.6 * rk); mf.intensity = 0.24 * nk * (1 - 0.5 * rk);
+        moon.intensity = 0.62 * nk * (1 - 0.35 * rk) + 0.4 * Math.max(0, 1 - 2 * nk) * (1 - 0.6 * rk); mf.intensity = 0.24 * nk * (1 - 0.1 * rk);
         if (nk > 0.25) { moon.color.setHex(0xa4b8ff); moon.position.set(-117, 52, -57); } else { moon.color.setHex(0xf0ece4); moon.position.set(92, 46, 60); }   // (by day the light thrown back by the sky and the bright sea, against the sun's own side: the cuts turned away from the sun were blue-black)
         out.dyn.seaNight(nk); if (out.dyn.foam) out.dyn.foam.color.setScalar(1 - 0.72 * nk);   // (the foam is unlit: by night it glowed)
         const tn = out.dyn.tollNight; if (tn) { tn.visible = nk > 0.02; if (tn.visible && !tn.userData.laid) { tn.userData.laid = true; chLay(tn, root); } tn.material.color.setScalar(nk);
