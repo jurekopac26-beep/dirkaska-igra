@@ -1,6 +1,6 @@
 // Realizem H, Quezaltepeque: the trees among the scrub (js/world-quezaltepeque.js, qzTreeList and qzTrees) measured in the running game:
 //  1. how many and how tall; the share of the scrub (OpenStreetMap's heath, lu.png 8) up to 60 m from the barrier under a canopy of 5 m and more, in the
-//     map of canopy heights (chm.png) and in the game, the mean of a 10 m cell each, by 250 m of the lap;
+//     map of canopy heights (chm.png) and in the game, the mean of a 10 m cell each, by 250 m of the lap, and point by point where a tree may stand;
 //  2. how far behind the barrier every corner of them is, and whether one stands on a track, a service road or in a house;
 //  3. how much of the road ahead (to 130 m) they hide from the camera behind the car, every --korak metres, landscape and portrait;
 //  4. the mean colour of their crowns and of the shrubs over that of the grass, as the camera sees them (the satellite's: trees 0.70 0.88 0.83, shrubs 0.86 0.94 0.91).
@@ -66,13 +66,13 @@ const seznam = async () => {   // 1 and 2
   const png = async (u) => { const i = new Image(); i.src = u; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, i.width, i.height).data; return { w: i.width, h: i.height, at: (a, b) => d[4 * (b * i.width + a)] }; };
   const chm = await png('/tools/quezaltepeque/chm.png'), lu = await png('/tools/quezaltepeque/lu.png'), kos = new Map(); for (const t of L) { const k = Math.floor(t.x / 10) + ',' + Math.floor(t.z / 10); (kos.get(k) || kos.set(k, []).get(k)).push(t); }
   const krosnja = (x, z) => { let m = 0; const a = Math.floor(x / 10), b = Math.floor(z / 10); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const t of kos.get((a + i) + ',' + (b + j)) || []) { const d = Math.hypot(t.x - x, t.z - z) / t.r; if (d < 1) m = Math.max(m, t.h * (1 - 0.35 * d * d)); } return m; };
-  const S = Array.from({ length: 13 }, () => [0, 0, 0, 0]), G = Array.from({ length: 6 }, () => [0, 0, 0, 0]), pari = []; let pod = 0, tock = 0;
+  const S = Array.from({ length: 13 }, () => [0, 0, 0, 0]), G = Array.from({ length: 6 }, () => [0, 0, 0, 0]), pari = [], V = [0, 0, 0]; let pod = 0, tock = 0;
   for (let b = 0; b < chm.h; b++) for (let a = 0; a < chm.w; a++) {
     if (lu.at(a, b) !== 8) continue; const x = -710 + 10 * a + 5 - 227.79, z = -950 + 10 * b + 5 + 125.73, n = A.nrNear(x, z); if (n.i < 0 || n.dd > 60 || n.dd < 0) continue;
-    let s = 0; for (let i = 0; i < 25; i++) { const v = krosnja(x - 4 + 2 * (i % 5), z - 4 + 2 * Math.floor(i / 5)); s += v; tock++; if (v >= 5) pod++; } s /= 25;
-    const k = Math.min(12, Math.floor((((n.i * T.ds - T.startS) % T.len + T.len) % T.len) / 250)), c = chm.at(a, b); for (const q of [S[k], G[Math.min(5, Math.floor(n.dd / 10))]]) { q[0]++; if (c >= 5) q[1]++; if (s >= 5) q[2]++; q[3] += s; } pari.push([c, s]);
+    const ni = n.i, nd = n.dd, c = chm.at(a, b); let s = 0; for (let i = 0; i < 25; i++) { const px = x - 4 + 2 * (i % 5), pz = z - 4 + 2 * Math.floor(i / 5), v = krosnja(px, pz), e = A.nrNear(px, pz); s += v; tock++; if (v >= 5) pod++; if (e.i >= 0 && e.dd > 2.5) { V[0]++; if (c >= 5) V[1]++; if (v >= 5) V[2]++; } } s /= 25;
+    const k = Math.min(12, Math.floor((((ni * T.ds - T.startS) % T.len + T.len) % T.len) / 250)); for (const q of [S[k], G[Math.min(5, Math.floor(nd / 10))]]) { q[0]++; if (c >= 5) q[1]++; if (s >= 5) q[2]++; q[3] += s; } pari.push([c, s]);
   }
-  o.celic = pari.length; o.podatki5 = S.reduce((a, s) => a + s[1], 0) / pari.length; o.igra5 = S.reduce((a, s) => a + s[2], 0) / pari.length; o.povrsina5 = pod / tock; [o.po250, o.po10] = [S, G].map(q => q.map(s => s[0] ? [Math.round(100 * s[1] / s[0]), Math.round(100 * s[2] / s[0])].join('/') : '-'));
+  o.celic = pari.length; o.podatki5 = S.reduce((a, s) => a + s[1], 0) / pari.length; o.igra5 = S.reduce((a, s) => a + s[2], 0) / pari.length; o.povrsina5 = pod / tock; o.kjer = [V[1] / V[0], V[2] / V[0]]; [o.po250, o.po10] = [S, G].map(q => q.map(s => s[0] ? [Math.round(100 * s[1] / s[0]), Math.round(100 * s[2] / s[0])].join('/') : '-'));
   const mc = pari.reduce((a, p) => a + p[0], 0) / pari.length, ms = pari.reduce((a, p) => a + p[1], 0) / pari.length; let xy = 0, xx = 0, yy = 0; for (const [c, s] of pari) { xy += (c - mc) * (s - ms); xx += (c - mc) ** 2; yy += (s - ms) ** 2; } o.povpr = [mc, ms]; o.kor = xy / Math.sqrt(xx * yy); return o;
 };
 
@@ -111,7 +111,7 @@ try {
     brez.includes('pogled') ? null : del(POK, (p) => p.evaluate(pogled, [korak, 195, 422]))]);
   const s = a.s; Object.assign(J, { s, barva: a.b, lezece: a.p, pokonci: b });
   console.log(`dreves ${s.n} (vsaj 5 m: ${s.vsaj5}), oblike ${s.oblike.join('/')}, visine 5/25/50/75/95/100 %: ${s.h.map(v => f(v, 1)).join(' ')} m, trikotnikov ${s.tri}, mrez ${s.mrez}`);
-  console.log(`grmicevje do 60 m od ograje, ${s.celic} celic po 10 m: krosnje >= 5 m podatki ${f(100 * s.podatki5, 1)} %, igra ${f(100 * s.igra5, 1)} % (tock pod krosnjo >= 5 m ${f(100 * s.povrsina5, 1)} %), povprecje ${f(s.povpr[0], 1)} / ${f(s.povpr[1], 1)} m, korelacija ${f(s.kor)}`);
+  console.log(`grmicevje do 60 m od ograje, ${s.celic} celic po 10 m: krosnje >= 5 m podatki ${f(100 * s.podatki5, 1)} %, igra ${f(100 * s.igra5, 1)} % (tock pod krosnjo >= 5 m ${f(100 * s.povrsina5, 1)} %; vsaj 2,5 m za ograjo, kjer drevo sme stati: podatki ${f(100 * s.kjer[0], 1)} %, igra ${f(100 * s.kjer[1], 1)} %), povprecje ${f(s.povpr[0], 1)} / ${f(s.povpr[1], 1)} m, korelacija ${f(s.kor)}`);
   console.log(`po 250 m kroga (podatki/igra): ${s.po250.join(' ')}; po 10 m za ograjo: ${s.po10.join(' ')}`);
   console.log(`${s.dd > 0 ? 'ok' : 'NAPAKA'} najmanj za ograjo: oglisce ${f(s.dd)} m, deblo ${f(s.ddDebla)} m, oglisc pred ograjo ${s.predOgrajo}; na stezah in dovozih debel ${s.steze.deblo}, krosenj nad njimi ${s.steze.krosnja}; v hisah ${s.hise}`);
   for (const [ime, p] of [['lezece', a.p], ['pokonci', b]]) if (p) { const t = p.slice().sort((x, y) => (y.b + 0.5 * y.d) - (x.b + 0.5 * x.d)).slice(0, 8), av = (k) => p.reduce((q, v) => q + v[k], 0) / p.length; console.log(`pogled ${ime}, ${p.length} mest: zakrita cesta do 60 m ${f(100 * av('b'), 2)} %, 60-130 m ${f(100 * av('d'), 2)} %; najslabse (m: % do 60, % dlje, vidna dolzina brez > z): ${t.map(v => `${v.m}: ${f(100 * v.b, 0)} ${f(100 * v.d, 0)} ${v.L0}>${v.L1}`).join(', ')}`); }
