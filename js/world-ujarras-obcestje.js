@@ -427,8 +427,8 @@
       return API.ownRnd(() => {
         const g = new THREE.BufferGeometry(), n = this.p.length / 3; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.p), 3));
         g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(this.n), 3, true)); g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(new Uint8ClampedArray(this.c).buffer), 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(this.u), 2));
-        // into the shadow map go the stems and every second card only (first in the index): the shadow hardly changes, its pass costs half
-        let x = this.x, half = 0; if (cast) { const u = this.u, a = [], b = []; for (let j = 0; j < x.length; j += 6) { const p = x[j] * 2, to = j / 6 % 2 === 0 || (u[p] < 0.25 && u[p + 1] > 0.75) ? a : b; for (let q = 0; q < 6; q++) to.push(x[j + q]); } x = a.concat(b); half = a.length; }
+        // into the shadow map go the stems and every second card only (every `cast`-th; first in the index): the shadow hardly changes, its pass costs half
+        let x = this.x, half = 0; if (cast) { const u = this.u, a = [], b = []; for (let j = 0; j < x.length; j += 6) { const p = x[j] * 2, to = j / 6 % cast === 0 || (u[p] < 0.25 && u[p + 1] > 0.75) ? a : b; for (let q = 0; q < 6; q++) to.push(x[j + q]); } x = a.concat(b); half = a.length; }
         g.setIndex(new THREE.BufferAttribute(n > 65535 ? new Uint32Array(x) : new Uint16Array(x), 1)); g.computeBoundingSphere();
         const m = new THREE.Mesh(g, mat); m.name = name; m.castShadow = !!cast; m.receiveShadow = true; if (cast) { m.customDepthMaterial = mat.userData.depth; g.setDrawRange(0, half); m.onBeforeRender = () => { g.drawRange.count = Infinity; }; m.onAfterRender = () => { g.drawRange.count = half; }; } m.matrixAutoUpdate = false; m.updateMatrix(); return m;
       });
@@ -549,7 +549,7 @@
       let b = C.get(key); if (!b) C.set(key, b = new Buf()); tree(b, rn, kind, x, vrGround(x, z) - 0.1, z, h, Math.max(1.8, axis - 4.6), near); stats.trees++; if (near) stats.near++;
     }
     { const rn = rng(77); for (const o of own) { if (o.kind === 'banana' && mine.some((m) => (o.x - m[0]) ** 2 + (o.z - m[1]) ** 2 < (m[2] + 1.2) ** 2)) continue; const key = 'n' + Math.floor(o.x / 96) + ',' + Math.floor(o.z / 96); let b = C.get(key); if (!b) C.set(key, b = new Buf()); planted(b, rn, o); } }
-    const L = []; for (const [k, b] of C) { const m = b.mesh(mat, k[0] === 'n' ? 'ujDrevje' : 'ujGozd', k[0] === 'n'); ctx.root.add(m); L.push([m, 430]); }
+    const L = []; for (const [k, b] of C) { const m = b.mesh(mat, k[0] === 'n' ? 'ujDrevje' : 'ujGozd', k[0] === 'n' ? 2 : 0); ctx.root.add(m); L.push([m, 430]); }
     places = []; return L;
   }
 
@@ -636,7 +636,7 @@
         }
       }
     }
-    const L = []; for (const [k, b] of C) { const m = b.mesh(mat, k[0] === 'g' ? 'ujTrava' : 'ujPodrast', k[0] === 'p' && !low); ctx.root.add(m); L.push([m, k[0] === 'g' ? 90 : k[0] === 'm' ? 190 : 115]); }
+    const L = []; for (const [k, b] of C) { const m = b.mesh(mat, k[0] === 'g' ? 'ujTrava' : 'ujPodrast', k[0] === 'p' && !low ? 4 : 0); ctx.root.add(m); L.push([m, k[0] === 'g' ? 90 : k[0] === 'm' ? 190 : 115]); }
     return L;
   }
 
@@ -898,9 +898,9 @@
     soil = ctx.gColAt ? (x, z) => { const g = ctx.gColAt(x, z), c = [g[0], g[1], g[2]]; tone(x, z, c, 0); sat(x, z, c); c[2] *= BLUE; return c; } : null; R.soil = soil;
     ground(ctx, T, stats);
     const L = [...trees(ctx, T, mat, stats), ...under(ctx, T, mat, stats), ...edge(ctx, T, mat, stats), ...valley(ctx, T, stats)];
-    // far pieces are not drawn: distance from the car to the piece's edge
+    // far pieces are not drawn: distance from the camera to the piece's edge (the low grass also not from high above, on the flight over the course)
     const prev = out.dyn.afterCam;
-    out.dyn.afterCam = function (cam, car) { if (prev) prev.apply(this, arguments); const p = cam && cam.position; if (!p) return; for (const [m, d] of L) { const s = m.geometry.boundingSphere, c = s.center; m.visible = Math.hypot(c.x - p.x, c.z - p.z) - s.radius < d; } };
+    out.dyn.afterCam = function (cam, car) { if (prev) prev.apply(this, arguments); const p = cam && cam.position; if (!p) return; for (const [m, d] of L) { const s = m.geometry.boundingSphere, c = s.center; m.visible = Math.hypot(c.x - p.x, c.z - p.z, d < 100 ? Math.max(0, p.y - c.y - 40) : 0) - s.radius < d; } };
     return stats;
   };
 })();
