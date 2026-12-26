@@ -322,11 +322,11 @@
   "jsMs": 1.55
  },
  "cusco": {
-  "calls": 133,
-  "maxCalls": 149,
-  "kverts": 444,
-  "maxKverts": 526,
-  "jsMs": 2.54
+  "calls": 124,
+  "maxCalls": 135,
+  "kverts": 454,
+  "maxKverts": 552,
+  "jsMs": 1.72
  },
  "mombasa": {
   "calls": 139,
