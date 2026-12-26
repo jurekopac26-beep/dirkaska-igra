@@ -81,6 +81,7 @@
     [1,697.7,436.6,706.8,419.8,714.7,407,719.4,401.3,730.5,390,736.3,379.7,742.6,367.1,748.9,352.5,754.8,335.5],
     [1,776.3,274.8,785.9,261,793.7,251,816.5,228.9,826.4,217.4,844.6,194.3,858.6,173.8,875.1,151.3,880.9,139.4,884.8,128,886,122.5,885.9,117.6,885.3,113.1,874.9,75.5,864.3,51.7,859.5,45.1,855.3,42.5,850.1,38.5,829.6,14.7,819.1,4.2,815,0.9,807.6,-3.4,803.9,-4.6,792.6,-6.6,715.7,-14.3,684.7,-16.5,676.4,-16.9,667,-16.7,631.9,-15.3,588.9,-12.6,574.5,-10.4,567.7,-8.8,556,-5.1,548.8,-2.4,531.4,5.3]];
   // each kind of way: half its width, its material (0 asphalt, 1 sand), its colour over the material's picture
+  const GATES = [[394.9, 63.4, 10.5, 4.2]];   // (node 12153302887: x, z and the road's direction there)
   const WK = [[0.65, 1, [0.94, 0.89, 0.8]], [1.5, 0, [0.9, 0.9, 0.92]], [1.25, 1, [0.92, 0.89, 0.82]], [1.25, 1, [1.0, 0.97, 0.89]],
     [2, 0, [0.9, 0.9, 0.92]], [0.9, 0, [0.96, 0.96, 0.96]], [0.75, 0, [1.02, 1, 0.96]]];
   // the car parks: asphalt (faded, lighter than the circuit's) or (a) a trampled field: worn sand and dry grass in patches
@@ -206,6 +207,10 @@
           if (Math.hypot(x - V[1], z - V[2]) < 1 || Math.hypot(x - V[V.length - 2], z - V[V.length - 1]) < 1) continue;
           return [WK[V[0]][0], 1 - ((ux * vx + uz * vz) / l) ** 2]; } }
       return null; };
+    const TAPER = 14, slant = (W, x, z) => {   // (the half width of the asphalt way whose side the point lies on, not its end)
+      for (const V of WAYS) { if (V === W || WK[V[0]][1]) continue; if (Math.hypot(x - V[1], z - V[2]) < 1 || Math.hypot(x - V[V.length - 2], z - V[V.length - 1]) < 1) continue;
+        for (let q = 1; q + 3 < V.length; q += 2) { const ax = V[q], az = V[q + 1], ux = V[q + 2] - ax, uz = V[q + 3] - az, t = Math.min(1, Math.max(0, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))); if (Math.hypot(ax + ux * t - x, az + uz * t - z) < 0.6) return WK[V[0]][0]; } }
+      return null; };
     // the trodden sand has no edge of its own: full in its middle (SIN of its half width), thinning out into the grass by SOUT, uneven along the way
     const SIN = 0.55, SOUT = 1.2, sandAt = (col, x, z) => { const f = 0.9 + 0.2 * patch(x * 1.7 + 90, z * 1.7), g = 0.35 * Math.max(0, patch(x * 2.3, z * 2.3 + 400) - 0.55); return [col[0] * f * (1 - g * 0.5), col[1] * f, col[2] * f * (1 - g)]; };
     const wear = (x, z) => 0.72 + 0.28 * Math.min(1, 1.7 * patch(x * 2.1 + 31, z * 2.1));
@@ -241,6 +246,12 @@
         const cap = [0.45, 0.8, 0.98].map(t => [x - (pts[j] - x) / l * hw * t, z - (pts[j + 1] - z) / l * hw * t, hw * Math.sqrt(1 - t * t)]);
         if (e) cap.forEach(p => { pts.push(p[0], p[1]); wd[pts.length / 2 - 1] = p[2]; });
         else { for (let k = wd.length; k-- > 0;) if (wd[k] != null) { wd[k + 3] = wd[k]; delete wd[k]; } cap.reverse().forEach((p, k) => { pts.splice(2 * k, 0, p[0], p[1]); wd[k] = p[2]; }); }
+      }
+      // (a way that leaves the side of a wider or narrower one at a small angle: as wide as that one where they meet, its own width TAPER m on, no step in the edge)
+      if (!mt) for (const e of [0, 1]) {
+        const n = pts.length / 2, i0 = e ? n - 1 : 0, x = pts[2 * i0], z = pts[2 * i0 + 1]; if (gate[e] || wd[i0] != null) continue; const h = slant(W, x, z); if (!(h < hw)) continue;
+        for (let k = 0; k < n; k++) { const d = Math.hypot(pts[2 * k] - x, pts[2 * k + 1] - z); if (Math.abs(k - i0) < 9 && d < TAPER && wd[k] == null) { const t = d / TAPER; wd[k] = h - 0.05 + (hw - h + 0.05) * t * t * (3 - 2 * t); } }
+        st.taper = (st.taper || 0) + 1;
       }
       const nrm = (k) => { const k0 = Math.max(0, k - 2), k1 = Math.min(pts.length - 2, k + 2), dx = pts[k1] - pts[k0], dz = pts[k1 + 1] - pts[k0 + 1], dl = Math.hypot(dx, dz) || 1; return [-dz / dl, dx / dl]; };
       for (let k = 0; k + 2 < pts.length; k += 2) {   // (over a car park: how far its triangles rise over the way's between these two rows)
@@ -341,6 +352,19 @@
       drape(asp ? 0 : 3, P, PC, asp ? asphaltAt : soft, 0.08, asp ? 3 : PK_U, (x, z) => { exclPush(x, z, 3); st.parkCells++; }, dir);
     }
     for (const Q of GOLF) drape(2, Q.slice(1), 2, () => GOLF_C[Q[0]], 0.06, 2, (x, z) => { exclPush(x, z, 1.6); st.golfCells++; });
+
+    // the steel double swing gate across the service road (OSM barrier=swing_gate, material=steel, swing_gate:type=double), shut: two leaves of
+    // tube, each hung on its post beside the asphalt (its height and rails: an estimate)
+    for (const [x, z, dx, dz] of GATES) if (past(x, z, 2)) {
+      const l = Math.hypot(dx, dz), ax = -dz / l, az = dx / l, rot = Math.atan2(az, ax), g = scen.get(x, z), HW = 2.25, S = [0.66, 0.68, 0.69], y0 = Math.max(nrGround(x, z), nrGround(x + ax * HW, z + az * HW), nrGround(x - ax * HW, z - az * HW)) + 0.13;
+      const bar = (a, y, w, h, d) => { const X = x + ax * a, Z = z + az * a; box(g, X, y, Z, w, h, d, rot, S, S, true); };
+      for (const s of [-1, 1]) {
+        const X = x + ax * s * HW, Z = z + az * s * HW, yg = nrGround(X, Z) - 0.3; bar(s * HW, yg, 0.14, y0 + 1.3 - yg, 0.14);
+        for (const h of [0.14, 0.62, 1.1]) bar(s * (HW / 2 + 0.01), y0 + h, HW - 0.12, 0.06, 0.06);
+        for (const a of [0.06, 0.75, 1.45, HW - 0.12]) bar(s * a, y0 + 0.14, 0.05, 1.02, 0.05);
+      }
+      exclPush(x, z, 3); CR.avoid(x, z, 3); st.gates = (st.gates || 0) + 1;
+    }
 
     // the tower: a steel tube tapering up, a ring of three antenna panels near its top, a grey cabinet at its foot (built as assumed)
     if (cyl && past(MAST[0], MAST[1], 3)) {

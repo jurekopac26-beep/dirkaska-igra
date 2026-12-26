@@ -25,6 +25,7 @@
   const ZV_SHIRTS = [[1, 0.47, 0.08], [0.97, 0.55, 0.12], [0.95, 0.4, 0.06], [0.95, 0.95, 0.93], [0.12, 0.18, 0.36], [0.14, 0.14, 0.16], [1, 0.5, 0.1], [0.4, 0.42, 0.46],
     [0.78, 0.1, 0.16], [0.13, 0.28, 0.55], [0.92, 0.92, 0.9], [0.98, 0.62, 0.2]];   // the fans' shirts: orange above all, white, navy, black and grey, the flag's red and blue
   const ZV_SANDC = [2.3, 1.56, 2.7];   // (the dunes' sand over the grass picture: pale, not green, so the grass shader leaves it)
+  const ZV_GRAVEL = [0.88, 0.9, 0.91];   // (over the shared sand picture, tan: a pale greyish gravel)
   const ZV_DEPTH = 1.8;   // (a pond's bed: this much under the ground round it)
   let SAND = () => 0, POND = null;   // (the sand's mask and the ponds' of the build under way: colMod makes them, the pad, the verges and LK.extra use them)
 
@@ -310,6 +311,33 @@
     };
   }
 
+  // the circuit's own grass (OSM landuse=grass along the track, in the dunes on sand: natural=scrub, dune all round): short, dry, olive, with straw patches where
+  // the sand lies near and by the asphalt's edge, not a lawn's deep green (how dry is an estimate, no free source tells). c: the colour over the
+  // grass picture; a: how much of it (edge: more). From the place alone
+  const ZV_DRY = [1.68, 1.08, 1.5];
+  const zvTurf = (x, z, c, a, edge) => { const P = API.NR, t = a * Math.min(0.85, 0.2 + 0.4 * sstep(0.36, 0.68, P.n4(x * 0.5 + 610, z * 0.5 - 240)) + (P.n3(x * 1.3 - 90, z * 1.3 + 35) - 0.5) * 0.22 + edge);
+    const m = Math.min(1, c[1]); return t > 0 ? [lerp(c[0], ZV_DRY[0] * m, t), lerp(c[1], ZV_DRY[1] * m, t), lerp(c[2], ZV_DRY[2] * m, t)] : c; };   // (m: the mower's darker bands stay)
+  // the gravel traps (OSM natural=shingle): rounded river gravel, pale and greyer than the dunes' sand, in soft lighter and darker patches (tone: an
+  // estimate); the builder's own surface on its outline, only its colours; and tufts of grass grown in along the outline (def.traps), sparse
+  function zvGravel({ root, tex }, st, tu) {
+    const T = API.T, P = API.NR, R = rng(5701);
+    root.traverse((m) => {
+      if (!m.isMesh || !m.material || m.material.map !== tex.sand || m.material.transparent || !m.geometry.attributes.color || m.name) return;
+      const p = m.geometry.attributes.position, c = m.geometry.attributes.color, n = c.itemSize; if (n !== 3) return;
+      for (let k = 0; k < p.count; k++) { const x = p.getX(k), z = p.getZ(k), v = 0.93 + 0.2 * (P.n4(x * 0.6 + 45, z * 0.6 + 820) - 0.5) + 0.16 * (P.n3(x * 1.7, z * 1.7 + 60) - 0.5); c.setXYZ(k, ZV_GRAVEL[0] * v, ZV_GRAVEL[1] * v, ZV_GRAVEL[2] * v); }
+      c.needsUpdate = true; st.gravel += p.count;
+    });
+    if (!T.trI) return;
+    for (const h of [0, 1]) { const sd = h ? 1 : -1, I = T.trI[h], O = T.trO[h], B = h ? T.br : T.bl;
+      for (let i = 0; i < T.N; i += Math.max(1, Math.round(1.6 / T.ds))) for (const [E, q] of [[I, 1], [O, -1]]) {
+        const a = R(), b = R(), c = R(), d = R(); if (!(O[i] > 0) || a > 0.25 || O[i] - I[i] < 1) continue;
+        const e = E[i] + q * (b - 0.3) * 0.7; if (e < T.w + 1.6 || e > B[i] - 0.5) continue;   // (never by the asphalt's edge or the kerb)
+        const o = sd * e, x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, s = 0.24 + d * 0.2;
+        const y = nrGround(x, z); if (Math.abs(y - T.hy[i]) > 2.5) continue;
+        tu.add(x, Math.max(y, T.hy[i]) - 0.02, z, c * TAU, s * 1.7, s, [0.72 + d * 0.14, 0.78, 0.46]); st.gravelTufts++;
+      } }
+  }
+
   // LK.extra: the ponds, the dunes' grass and bushes, the buildings by the circuit (OSM outlines as boxes: red-brown brick, white render, grey
   // cladding on the big halls; dark tiles, orange pantiles, flat grey roofs); before the crowds and the trees, which keep clear of them
   /* ---- the user's answers on the cards (#1627, 23. 12. 2026), the look only: the driving, the barriers' line and the surface under the
@@ -336,8 +364,8 @@
         for (let m = 0; m < 9; m++) {
           const e0 = m ? w + 1.2 + m * 3 : 0, e1 = m < 8 ? w + 1.2 + (m + 1) * 3 : 99, a0 = clamp(e0, nA, oA), a1 = clamp(e1, nA, oA), b0 = clamp(e0, nB, oB), b1 = clamp(e1, nB, oB);
           if (a1 - a0 < 0.01 && b1 - b0 < 0.01) continue;
-          const c = m % 2 ? VD : VG, P = [Pt(i, side * a0, Y), Pt(i, side * a1, Y), Pt(j, side * b1, Y), Pt(j, side * b0, Y)];
-          g.quadUp(P[0], P[1], P[2], P[3], [c, c, c, c], P.map(uv)); st.mown++;
+          const c = m % 2 ? VD : VG, dr = (p, o) => zvTurf(p[0], p[2], c, 1, o < w + 1.5 ? 0.12 : 0), P = [Pt(i, side * a0, Y), Pt(i, side * a1, Y), Pt(j, side * b1, Y), Pt(j, side * b0, Y)];
+          g.quadUp(P[0], P[1], P[2], P[3], [dr(P[0], a0), dr(P[1], a1), dr(P[2], b1), dr(P[3], b0)], P.map(uv)); st.mown++;
         }
       }
     }
@@ -371,10 +399,11 @@
   }
 
   function zvExtra(o) {
-    const { root, scen, exclPush, CR, out } = o, sk = API.T.def.sk || {}, R = rng(5653), st = { ponds: 0, water: 0, reeds: 0, bushes: 0, low: 0, uncut: 0, marram: 0, buildings: 0, hutsBack: 0, mown: 0, pitWall: 0 };
+    const { root, scen, exclPush, CR, out } = o, sk = API.T.def.sk || {}, R = rng(5653), st = { ponds: 0, water: 0, reeds: 0, bushes: 0, low: 0, uncut: 0, marram: 0, buildings: 0, hutsBack: 0, mown: 0, pitWall: 0, gravel: 0, gravelTufts: 0 };
     const tm = tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), tu = new IChunks(tuftGeo(false), tm, 512);   // (one material, the clumps of both in big chunks: a few draws)
     const rd = new IChunks(zvReedGeo(), tm, 512); zvPonds(o, st, rd); rd.addTo(root, false);
     zvDunes(o, st, tu);
+    zvGravel(o, st, tu);
     tu.addTo(root, false);
     zvCards(o, st);   // (before the bins are made anew: the wall's parts are in them)
     zvRebin(o.scen);
@@ -432,7 +461,9 @@
           const n = P.n5(x * 0.55 + 700, z * 0.55), m = P.n3(x * 1.6 + 300, z * 1.6), k = 0.94 + (n - 0.5) * 0.16 + (m - 0.5) * 0.1;
           c[0] *= k; c[1] *= k; c[2] *= k * 0.97;
           { const g0 = nrLCf(x, z, 0) * sstep(5, 18, dd == null ? 99 : dd);   // (the lawns round the circuit: mown grass, not the farmland of the open land elsewhere)
-            if (g0 > 0) { c[0] = lerp(c[0], 0.98 * k, g0); c[1] = lerp(c[1], 1.03 * k, g0); c[2] = lerp(c[2], 0.9 * k, g0); } }
+            if (g0 > 0) { c[0] = lerp(c[0], 0.98 * k, g0); c[1] = lerp(c[1], 1.03 * k, g0); c[2] = lerp(c[2], 0.9 * k, g0); }
+            const t0 = Math.min(1, nrLCf(x, z, 0) + nrLCf(x, z, 3)) * sstep(170, 70, dd == null ? 999 : dd);   // (the open and the built-up land by the circuit: the same dry grass on sand)
+            if (t0 > 0) { const q = zvTurf(x, z, c, t0, 0); c[0] = q[0]; c[1] = q[1]; c[2] = q[2]; } }
           const hf = nrLCf(x, z, 2); let bo = 0;
           if (hf > 0) {   // the dunes: marram grass grey-green, straw where it is dry, the scrub of sea buckthorn and creeping willow darker; blow-outs of sand
             const dry = sstep(0.38, 0.7, P.n1(x * 0.7 + 40, z * 0.7 - 60)), sc = sstep(0.55, 0.78, P.n2(x * 0.9 - 130, z * 0.9 + 70)), v = 0.94 + 0.12 * m;
@@ -446,9 +477,11 @@
           if (PO) { const f = PO.f(x, z); if (f > 0.02) { const e = sstep(0.02, 0.3, f) * 0.75; c[0] = lerp(c[0], 0.62, e); c[1] = lerp(c[1], 0.76, e); c[2] = lerp(c[2], 0.44, e); } }   // (the wet ground round a pond, its reeds' green)
         };
       },
-      verge: (cols, pr, nb, i, side) => {   // the verges inside the barriers sandy where OSM has sand there
+      verge: (cols, pr, nb, i, side) => {   // the verges inside the barriers: the circuit's dry grass (zvTurf), drier by the asphalt; sandy where OSM has sand there
         const T = API.T;
-        for (let k = 0; k < pr.length; k++) { const o = side * pr[k][0], sa = SAND(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o); if (!(sa > 0)) continue;
+        for (let k = 0; k < pr.length; k++) { const o = side * pr[k][0], x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, sa = SAND(x, z);
+          if (k <= nb + 1) cols[k] = zvTurf(x, z, cols[k], k > nb ? 0.5 : 1, k ? 0 : 0.12);
+          if (!(sa > 0)) continue;
           const c = cols[k]; cols[k] = [lerp(c[0], ZV_SANDC[0], sa), lerp(c[1], ZV_SANDC[1], sa), lerp(c[2], ZV_SANDC[2], sa)]; }
       } },
   });
