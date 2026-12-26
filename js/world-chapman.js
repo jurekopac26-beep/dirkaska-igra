@@ -941,8 +941,8 @@
       // a post: a rolled steel beam (two flanges and the web between them) from its concrete footing up to the net's top, leaning out over the slope's foot
       const post = (k, side, a, b) => { const g = scen.get(a[0], a[2]); if (!hiN) { box(g, a[0] - T.nx[k] * side * 0.3, a[1], a[2] - T.nz[k] * side * 0.3, 0.16, 4.7, 0.16, T.hd[k], steel); return; }
         const at = (p, u, v, y) => [p[0] + T.tx[k] * u + T.nx[k] * v, p[1] + (y || 0), p[2] + T.tz[k] * u + T.nz[k] * v], rust = [0.47, 0.42, 0.37];
-        const steel = [0.66, 0.67, 0.68]; for (const [U, v0, v1, e] of [[0.1, -0.1, -0.08, 4], [0.1, 0.08, 0.1, 4], [0.009, -0.08, 0.08, 0]]) { const q = [[-U, v0], [U, v0], [U, v1], [-U, v1]], m = at([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], 0, (v0 + v1) / 2);
-          for (let r = e ? 0 : 1; r < 4; r += e ? 1 : 2) { const A = q[r], B = q[(r + 1) % 4]; g.quadO(at(a, ...A), at(a, ...B), at(b, ...B, 0.16), at(b, ...A, 0.16), steel, m, null, [rust, rust, steel, steel]); } }
+        const pale = [0.66, 0.67, 0.68]; for (const [U, v0, v1, e] of [[0.1, -0.1, -0.08, 4], [0.1, 0.08, 0.1, 4], [0.009, -0.08, 0.08, 0]]) { const q = [[-U, v0], [U, v0], [U, v1], [-U, v1]], m = at([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], 0, (v0 + v1) / 2);
+          for (let r = e ? 0 : 1; r < 4; r += e ? 1 : 2) { const A = q[r], B = q[(r + 1) % 4]; g.quadO(at(a, ...A), at(a, ...B), at(b, ...B, 0.16), at(b, ...A, 0.16), pale, m, null, [rust, rust, pale, pale]); } }
         box(g, a[0], a[1] - 0.3, a[2], 0.62, 0.62, 0.5, T.hd[k], [0.6, 0.585, 0.55]); };
       for (let i = 0; i < N; i++) for (const side of [-1, 1]) { const bar = side > 0 ? T.br[i] : T.bl[i], at = (d) => { const o = side * (bar + d); return chGround(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) - T.hy[i]; };
         const h12 = at(12), h25 = at(25); if (h12 > 6 && h25 > 16) want[side > 0 ? 1 : 0][i] = 1; steep[side > 0 ? 1 : 0][i] = h12 / 12 + h25 / 25; }   // (the slope rising steeply right behind the road)
