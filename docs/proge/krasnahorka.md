@@ -33,7 +33,7 @@ Popravki realizma 21. 12. 2026 (biketraveler, `keepOut` in `poti` v `js/world-kr
 - **24 kolovozov, poti in pešpoti** do 70 m od ceste;
 - **razgledišči** pri cesti in pod gradom: pas pogleda brez dreves; **opuščeni rov** (kamnit portal v nasipu), **trije geodetski mejniki**.
 
-Predpostavke (OSM jih ne pove): širine poti (kolovoz 2,5 m, steza 0,8 m, pešpot 1,5 m), mere rova, videz mejnikov. Ni narisano: gradbišči s ≈ 2580–2830 in 3125–3245 (OSM ima samo obris) in izogibališča (odločitev uporabnika, glej spodaj). Poraba v merjenju `tools/perf-gore-slika.mjs`: 132 → 135 klicev, 304 → 309 tisoč oglišč.
+Predpostavke (OSM jih ne pove): širine poti (kolovoz 2,5 m, steza 0,8 m, pešpot 1,5 m), mere rova, videz mejnikov. Ni narisano: gradbišči s ≈ 2580–2830 in 3125–3245 (OSM ima samo obris; od šestega kroga gola tla, glej spodaj) in izogibališča (odločitev uporabnika, glej spodaj). Poraba v merjenju `tools/perf-gore-slika.mjs`: 132 → 135 klicev, 304 → 309 tisoč oglišč.
 
 **Bližje resničnosti 22. 12. 2026** (partyslo; dopolni zgornje in prevzame združljivi del veje `dodelava/krasnahorka-resnica`, jure.kopac26). Samo videz, vožnja je nespremenjena:
 - **rob ceste in makadam** v barvi bledega apnenca grajskega hriba (prej oranžno rjava);
@@ -177,3 +177,13 @@ Viri: © OpenStreetMap contributors (ODbL 1.0), prek Overture Maps in neposredno
 Vir lege ceste, poti in rabe tal (`landuse=forest`, travniki): © prispevalci OpenStreetMap (ODbL); razporeditev barv in šopov upošteva tudi ESA WorldCover. **Odtenki bankine, listja, trave in kamenja ter lege posameznih šopov in kamnov so ocena, nepreverjena po fotografijah** (OSM jih nima).
 
 Poraba (`tests/browser/perf.test.mjs`): največ 126 klicev (meja proge 138) in 655 tisoč oglišč (meja proge 658 tisoč; pred petim krogom največ 639 tisoč), povprečno 118 klicev in 577 tisoč oglišč. Meja ni dvignjena, rezerve je samo ~3 tisoč oglišč: naslednji krog mora najprej kaj odvzeti.
+
+**Šesti krog (26. 12. 2026**, biketraveler, K696; samo videz v `js/world-krasnahorka.js`, potek, širine in fizika so nespremenjeni). Popis razlik z viri, od najbolj vidne, prve štiri so popravljene:
+1. **gradbišči** (OSM 1187075390 in 1187075391, `landuse=construction`): prej poraščeni s travo, drevjem in podrastjem; zdaj gola shojena zemlja znotraj obrisa, brez dreves in podrasti, brez strojev in ograj, ker jih OSM nima. **Videz tal je ocena in čaka uporabnikov »ok«**;
+2. **makadam na koncu** (OSM 159219553, `surface=unpaved`): prej enakomeren, z ravnim stikom z asfaltom; zdaj dve kolesnici, svetlejše nevezano kamenje na sredini in ob robovih, na asfaltu do 7 m raztresenega peska. Podlaga za vožnjo se menja na istem mestu (3330 m); razpored obrabe je ocena;
+3. **apnenec na grajskem hribu**: prej svetli balvani na travi; zdaj nižje in daljše police, ki gledajo iz pobočja, okoli njih kamnita tla. Lege ostajajo izmišljene;
+4. **pešpoti brez asfalta**: prej ostri koti v točkah OSM; zdaj zaobljeni na ~6 m, konci poti so na istem mestu.
+
+Ostane (skupna koda, zapisano na #2308): krošnje dreves iz malo ploskev, enoten odtenek gozda, svetla sled ob bankini.
+
+Vira: © prispevalci OpenStreetMap (ODbL), višine iz obstoječega modela proge. Poraba (`tests/browser/perf.test.mjs`): največ 126 klicev in 655 tisoč oglišč (enako kot prej, meji 138 in 658 tisoč), povprečno 119 klicev (prej 118) in 574 tisoč oglišč (prej 577 tisoč).

@@ -4,6 +4,7 @@
 // 3. the wood's edge (podrast, 25. 12. 2026): leaves and ferns along the road, all of them past the barrier's line, without shadows
 // 4. the road's white lines (the edges, the centre line) on the asphalt, none on the gravel; the castle's roofs of red-orange tiles (the user's choices, 25. 12. 2026)
 // 5. the verge (26. 12. 2026): its ribbons' colours laid anew, tufts of grass and loose stones on it, low, off the asphalt and out of the mouths
+// 6. the sixth round (26. 12. 2026): the two building sites bare earth without trees or undergrowth, the unpaved end's wheel tracks on the road's surface only
 //   node tests/browser/krasnahorka.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
@@ -39,7 +40,16 @@ try {
         const from = T.startS + T.def.surf[0][0]; if (s > from + 8) { if (s < T.finishS - 15) li.gravel++; continue; }   // (the gravel's start: 3330 m)
         if (s < T.startS || s > from - 20) continue;
         if (a > w - 0.6) li.edge++; else if (a < 0.4) li.mid++; } });
-    return { li, roof, pads, up: +up.toFixed(2), po: { n: po.length, near: +near.toFixed(2), cast, st: W.podrast }, ve, rob: W.rob };
+    // the building sites (OSM ways 1187075390, 1187075391), inside their outlines and off the road's verge, which stays green: [x, z, radius]
+    const site = [[-954, 1050, 10], [-1205, 1300, 14]], g6 = { trees: 0, all: 0, under: 0, ground: 0, green: 0 }, M = new THREE.Matrix4(), inS = (x, z) => site.some(([a, b, q]) => Math.hypot(x - a, z - b) < q);
+    Render.scene.traverse(o => { if (!o.isInstancedMesh) return; for (let k = 0; k < o.count; k++) { o.getMatrixAt(k, M); const e = M.elements, h = Math.hypot(e[4], e[5], e[6]); if (h < 7 || h > 20) continue; g6.all++; if (inS(e[12], e[14])) g6.trees++; } });
+    for (const m of po) { const p = m.geometry.attributes.position.array; for (let k = 0; k < p.length; k += 3) if (inS(p[k], p[k + 2])) g6.under++; }
+    Render.scene.traverse(o => { const g = o.isMesh && !o.isInstancedMesh && o.geometry, C = g && g.attributes.color, P = g && g.attributes.position; if (!C || !P || !o.material.map || o.name === 'poti' || P.count < 300) return;
+      for (let k = 0; k < P.count; k++) { const x = P.getX(k), z = P.getZ(k); if (!inS(x, z) || Math.abs(P.getY(k) - W.groundH(x, z)) > 0.02) continue; g6.ground++; if (C.getY(k) > C.getX(k)) g6.green++; } });
+    const mk = { n: 0, off: 0, hi: 0, from: 1e9 }; Render.scene.traverse(o => { if (o.name !== 'makadam') return; mk.n++; const P = o.geometry.attributes.position;
+      for (let k = 0; k < P.count; k++) { const n = World.api.vrNear(P.getX(k), P.getZ(k)); if (n.i < 0 || Math.abs(n.lat) > T.wAt(n.i) + 0.05) mk.off++; mk.hi = Math.max(mk.hi, Math.abs(P.getY(k) - T.hy[n.i])); mk.from = Math.min(mk.from, n.i * T.ds - T.startS - T.def.surf[0][0]); } });
+    mk.hi = +mk.hi.toFixed(2); mk.from = +mk.from.toFixed(1);
+    return { g6, mk, li, roof, pads, up: +up.toFixed(2), po: { n: po.length, near: +near.toFixed(2), cast, st: W.podrast }, ve, rob: W.rob };
   });
   T.check('the ground under the castle is level at its three heights (within 2 m where the plots meet)', r.pads.every(v => v < 2), `off by up to ${r.pads.join(', ')} m`);
   T.check('the ground stays under the road by the castle', r.up < 0.05, `highest ${r.up} m over it`);
@@ -49,6 +59,8 @@ try {
   T.check('... and its ribbons\' colours laid anew', r.rob && r.rob.trakovi > 10 && r.rob.oglisca > 20000, JSON.stringify(r.rob));
   T.check('white edge lines and a centre line on the asphalt, none on the gravel at the end', r.li.edge > 2000 && r.li.mid > 1000 && r.li.gravel === 0, JSON.stringify(r.li));
   T.check('the castle\'s roofs: red-orange tiles, not dark', r.roof.red > 100 && r.roof.dark < r.roof.red * 0.3, JSON.stringify(r.roof));
+  T.check('the building sites: no trees, no undergrowth, the ground bare earth', r.g6.all > 500 && r.g6.trees === 0 && r.g6.under === 0 && r.g6.ground > 20 && r.g6.green === 0, JSON.stringify(r.g6));
+  T.check('the unpaved end: one mesh on the road\'s surface, at most 8 m back over the asphalt', r.mk.n === 1 && r.mk.off === 0 && r.mk.hi < 0.4 && r.mk.from > -8, JSON.stringify(r.mk));
   T.check('no errors on the page', !errors.length, errors.slice(0, 3).join(' | '));
 } finally { await browser.close(); await srv.close(); }
 T.done();
