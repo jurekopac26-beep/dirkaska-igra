@@ -527,7 +527,16 @@ ${V.pr ? RIM(V) : `  diffuseColor.rgb = mix( diffuseColor.rgb, texture2D( uCeM, 
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
     return (PRT[kk] = t);
   }
-  const PROD_FRAG = (lite) => `
+  /* a gravel road has no edge at all: the land's own earth and grass reach over its rim, in the same layers as beside it
+     (js/world-prehod.js; the place in the world comes back from the view position, so that no varying is spent on it) */
+  const PROD_RIM = `
+  if ( vCgO.z > 0.004 && cgB < 1.7 && vCgE.z > 0.0 ) {
+    float prW = vCgO.z * 4.0; prSloj( - 1.25 * cgB, prW, - ( vec4( viewMatrix[ 3 ].xyz + vViewPosition, 0.0 ) * viewMatrix ).xz );
+    float prA = max( prT, 0.75 * smoothstep( 0.42, 0.66, 0.5 * ceNz.g + 0.5 * cgN.b + 0.3 - cgB / ( 0.4 + 0.9 * prW ) ) ) * ( 1.0 - smoothstep( 1.1, 1.7, cgB ) );
+    diffuseColor.rgb = mix( diffuseColor.rgb, prBarva( vPc * ( 0.5 + 0.5 * prZ ), vPc, mix( diffuseColor.rgb, prPrah( vPc ), 0.6 ) ), prA );
+    ceVoda *= 1.0 - prA;
+  }`;
+  const PROD_FRAG = (lite, pr) => `
 float ceKol = 0.0; float ceVoda = 0.0; vec3 ceBla = vec3( 0.4 ); float ceNeb = 1.0; vec4 ceNz = texture2D( uCeN, vec2( vCgO.x * 16.0, vCgS ) / 9.7 );
 {
   float cgOn = smoothstep( 0.0, 0.03, vCgE.z ) * uCgT.w, cgO = vCgO.x * 16.0, cgR = vCgO.y * 16.0, cgB = vCgE.z * 8.0 - 0.45;
@@ -552,7 +561,7 @@ float ceKol = 0.0; float ceVoda = 0.0; vec3 ceBla = vec3( 0.4 ); float ceNeb = 1
   diffuseColor.rgb *= 1.0 + ( 1.0 - 0.6 * uCeV.x ) * clamp( 0.5 * ( cgS - smoothstep( 0.0, 0.16, cgW.r - cgD ) ) + 3.0 * cgJ * ( cgW.g - cgM.g ), -0.6, 0.5 );`}
   float cgI = 1.3 * cgH * min( 1.0, 0.5 + vCgE.w ), cgV = max( 0.95 * ceKol * smoothstep( 0.3, 0.72, cgN.r ) * min( 1.0, 2.0 * vCgE.w ), 1.1 * smoothstep( 0.55, 0.95, vCgE.w ) );
   ceNeb = smoothstep( 0.2, 0.4, cgV ); ceBla = cgG * ( 0.46 + 0.24 * ceNeb );
-  ceVoda = cgOn * max( cgI, cgV );
+  ceVoda = cgOn * max( cgI, cgV );${pr ? PROD_RIM : ''}
 }`;
   // the mean of the gravel's picture (js/tex.js tints it per track): the tone of what has no grain
   function ton(t) {
@@ -564,35 +573,35 @@ float ceKol = 0.0; float ceVoda = 0.0; vec3 ceBla = vec3( 0.4 ); float ceNeb = 1
     if (!o || !o.root || !tex || !tex.makadam || !T.N || !T.hy) return;
     const M = [], all = T.def.roadSurface === 'makadam'; o.root.traverse((m) => { const a = m.isMesh && !m.isInstancedMesh && m.material; if (a && a.isMeshPhongMaterial && a.map && (a.map === tex.makadam || a.userData.wear || (all && a === o.asphaltMat)) && a.vertexColors && m.geometry && m.geometry.attributes.position && m.geometry.attributes.color) M.push(m); });
     if (!M.length) return;
-    const ds = T.ds, N = T.N, near = bliznji(T), rl = T.gl || T.rl, lite = !!(World.api && World.api.LOD && World.api.LOD.tier === 0), LOW = [], q = { dy: 0, sl: 0 }, relief = T.bankAt && T.bankAt.draw;
+    const ds = T.ds, N = T.N, near = bliznji(T), rl = T.gl || T.rl, lite = !!(World.api && World.api.LOD && World.api.LOD.tier === 0), LOW = [], q = { dy: 0, sl: 0 }, relief = T.bankAt && T.bankAt.draw, PR = World.prehod && o.prehod, ko = PR ? 4 : 2;
     const at = (i) => (T.open ? clamp(i, 0, N - 1) : (i + N) % N), low = (i, oo, w) => {   // (the relief's own hollows: how far under its neighbours a metre aside, over 4 cm)
       if (!relief) return 0; const L = LOW[i] || (LOW[i] = Array.from({ length: 13 }, (_, j) => { q.dy = 0; T.bankAt(i * ds, (j / 6 - 1) * w, q); return q.dy; })), f = clamp((oo / w + 1) * 6, 0, 11.999), a = Math.floor(f), h = (j) => L[clamp(j, 0, 12)], st = Math.max(1, Math.round(6 / w)), d = (j) => (h(j - st) + h(j + st)) / 2 - h(j);
       return clamp((d(a) + (d(a + 1) - d(a)) * (f - a)) / 0.04, 0, 1); };
     const mats = new Set();
     for (const m of M) {
       m.updateMatrix(); const e = m.matrix.elements; if (e[0] !== 1 || e[5] !== 1 || e[10] !== 1 || e[12] || e[13] || e[14] || m.geometry.attributes.aCgS) continue;
-      const P = m.geometry.attributes.position, n = P.count, S = new Float32Array(n), O = new Int16Array(n * 2), E = new Uint8Array(n * 4); let on = 0, lo = 1e9, hi = -1e9;
+      const P = m.geometry.attributes.position, n = P.count, S = new Float32Array(n), O = new Int16Array(n * ko), E = new Uint8Array(n * 4), Z = PR ? new Int32Array(n).fill(-1) : null; let on = 0, lo = 1e9, hi = -1e9;
       for (let k = 0; k < n; k++) {
         const x = P.getX(k), y = P.getY(k), z = P.getZ(k), i = near(x, y, z); if (i < 0) continue;
         const w = T.wAt(i), dx = x - T.px[i], dz = z - T.pz[i], oo = dx * T.nx[i] + dz * T.nz[i], al = dx * T.tx[i] + dz * T.tz[i], r = rl ? rl[i] : 0, s = i * ds + clamp(al, -ds, ds);
-        S[k] = s; O[k * 2] = Math.round(clamp((oo - r) / 16, -1, 1) * 32767); O[k * 2 + 1] = Math.round(clamp(r / 16, -1, 1) * 32767);
+        S[k] = s; O[k * ko] = Math.round(clamp((oo - r) / 16, -1, 1) * 32767); O[k * ko + 1] = Math.round(clamp(r / 16, -1, 1) * 32767);
         E[k * 4] = Math.round(127.5 * (1 + T.tx[i])); E[k * 4 + 1] = Math.round(127.5 * (1 + T.tz[i])); if (s < lo) lo = s; if (s > hi) hi = s;
         if (Math.abs(oo) > w + 0.5 || Math.abs(al) > ds * 1.6 || Math.abs(y - T.hy[i]) > 1.2 || !(all || (T.sf && T.sf[i] === 5))) continue;
-        const g = Math.abs(T.hy[at(i + 2)] - T.hy[at(i - 2)]) / (4 * ds); on++;
+        const g = Math.abs(T.hy[at(i + 2)] - T.hy[at(i - 2)]) / (4 * ds); on++; if (PR) { Z[k] = i * 2 + (oo < 0 ? 0 : 1); O[k * 4 + 2] = Math.round(clamp(PR.W[Z[k] & 1][i] / World.prehod.SIR, 0, 1) * 32767); }
         E[k * 4 + 2] = Math.round(255 * clamp((w + 0.45 - Math.abs(oo)) / 8, 0.004, 1)); E[k * 4 + 3] = Math.round(255 * (1 - 0.58 * sstep(0.025, 0.08, g)) * (0.5 + 0.5 * low(i, oo, w)));
       }
       if (on < 4) continue;
       if (!T.open && hi - lo > T.len / 2) for (let k = 0; k < n; k++) if (S[k] < T.len / 2) S[k] += T.len;   // (a chunk across the lap's seam)
-      const B = THREE.BufferAttribute; m.geometry.setAttribute('aCgS', new B(S, 1)); m.geometry.setAttribute('aCgO', new B(O, 2, true)); m.geometry.setAttribute('aCgE', new B(E, 4, true)); mats.add(m.material);
+      const B = THREE.BufferAttribute; m.geometry.setAttribute('aCgS', new B(S, 1)); m.geometry.setAttribute('aCgO', new B(O, ko, true)); if (PR) { const aC = new B(new Uint8Array(n * 4), 4, true); m.geometry.setAttribute('aPc', aC); PR.robovi.push({ m, mt: m.material, rama: true, I: Z, aC }); } m.geometry.setAttribute('aCgE', new B(E, 4, true)); mats.add(m.material);
     }
     if (!mats.size) return;
     const K = PROD[T.def.id] || [0.7], rc = typeof Render !== 'undefined' && Render.ext && Render.ext.cesta, U = { uCeN: { value: noiseTex() }, uCgM: { value: prodTex(lite) }, uCgK: { value: new THREE.Vector4(K[0], K[1] || 1, K[2] || 1, 0) }, 
-      uCgT: rc && rc.K && rc.K.prod ? rc.K.prod.uT : { value: new THREE.Vector4(1, 1, 1, 1) }, uCgS: rc ? rc.U.S : { value: new THREE.Vector3(0.3, 0.8, 0.5) }, uCeV: mokro() }, frag = PROD_FRAG(lite);
+      uCgT: rc && rc.K && rc.K.prod ? rc.K.prod.uT : { value: new THREE.Vector4(1, 1, 1, 1) }, uCgS: rc ? rc.U.S : { value: new THREE.Vector3(0.3, 0.8, 0.5) }, uCeV: mokro() }, frag = PROD_FRAG(lite, PR), vk = PR ? 'vec4' : 'vec2';
     for (const m of mats) {
-      const prev = m.onBeforeCompile, tn = { value: ton(m.map) }, key = 'cestaProd' + (lite ? 'L' : '') + '|' + m.customProgramCacheKey();
-      m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); Object.assign(sh.uniforms, U, { uCgA: tn });
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aCgS; attribute vec2 aCgO; attribute vec4 aCgE; varying float vCgS; varying vec2 vCgO; varying vec4 vCgE;').replace('#include <project_vertex>', '#include <project_vertex>\nvCgS = aCgS; vCgO = aCgO; vCgE = aCgE;');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uCeN, uCgM; uniform vec4 uCgK, uCgT, uCeV; uniform vec3 uCgS, uCgA; varying float vCgS; varying vec2 vCgO; varying vec4 vCgE;').replace('#include <color_fragment>', '#include <color_fragment>' + frag)
+      const prev = m.onBeforeCompile, tn = { value: ton(m.map) }, key = 'cestaProd' + (lite ? 'L' : '') + (PR ? 'T' : '') + '|' + m.customProgramCacheKey();
+      m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); Object.assign(sh.uniforms, U, { uCgA: tn }); if (PR) { sh.uniforms.uPrN = { value: World.prehod.sumTex() }; sh.uniforms.uPrV = U.uCeV; }
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nattribute float aCgS; attribute ${vk} aCgO; attribute vec4 aCgE; varying float vCgS; varying ${vk} vCgO; varying vec4 vCgE;` + (PR ? World.prehod.PC(1) : '')).replace('#include <project_vertex>', '#include <project_vertex>\nvCgS = aCgS; vCgO = aCgO; vCgE = aCgE;' + (PR ? ' vPc = aPc.xyz;' : ''));
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uCeN, uCgM; uniform vec4 uCgK, uCgT, uCeV; uniform vec3 uCgS, uCgA; varying float vCgS; varying ' + vk + ' vCgO; varying vec4 vCgE;' + (PR ? World.prehod.PC(0) + World.prehod.KNJ(lite) + World.prehod.BARVA : '')).replace('#include <color_fragment>', '#include <color_fragment>' + frag)
           .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize( mix( normal, geometryNormal, 0.8 * ceKol ) );'); };
       m.customProgramCacheKey = () => key; m.userData.ceProd = U; m.bumpMap = null; m.needsUpdate = true;   // (the tile's own light and shade in the place of the old picture's bumps: three fetches less)
     }

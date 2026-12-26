@@ -39,9 +39,11 @@
 
   /* the layers, the same on the ground, the shoulder and the road's rim. prSloj(e, w, p): e metres beyond the asphalt's edge, w the bare
      verge's width there, p the place in the world. prT 0 bare .. 1 grass, prS earth in the thin grass, prZ the grain, prC tufts in the bare */
-  const KNJ = (L) => `uniform sampler2D uPrN; uniform vec4 uPrV;
+  const KNJ = (L) => `#ifndef PR_KNJ
+#define PR_KNJ
+uniform sampler2D uPrN; uniform vec4 uPrV;
   float prT, prS, prZ, prC, prF;
-  vec3 prPrah(vec3 c) { float l = dot(c, vec3(.3, .59, .11)), r = max(c.r, c.g * .93), z = smoothstep(0., .15, (c.g - max(c.r, c.b)) / max(c.g, .05)); return mix(vec3(r, min(c.g, r * .96), c.b), l * vec3(1.08, 1., .86), .5) * mix(mix(1.14, .92, z), .84, smoothstep(.5, .85, l)); }
+  vec3 prPrah(vec3 c) { float l = dot(c, vec3(.3, .59, .11)), r = max(c.r, c.g * .93), z = smoothstep(0., .15, (c.g - max(c.r, c.b)) / max(c.g, .05)); return mix(vec3(r, min(c.g, r * .96), c.b), l * vec3(1.08, 1., .86), .5) * mix(mix(1.08, .92, z), .84, smoothstep(.5, .85, l)); }
   vec3 prZem(vec3 c) { return mix(prPrah(c), c, .4) * .8; }
   void prSloj(float e, float w, vec2 p) {
     float z = 1. / gl_FragCoord.w; prF = 1. - smoothstep(26., 70., z);
@@ -54,13 +56,18 @@
     prZ = 1. + prF * (.2 * (b.a - .5) + .22 * (b.b - .5) + .16 * (a.a - .5));
     ${L ? '' : 'float k = 1. - smoothstep(12., 34., z); if (k > 0.) { vec4 d = texture2D(uPrN, p.yx / 2.3); prZ += k * (.34 * smoothstep(.8, .92, d.b) - .3 * smoothstep(.84, .94, d.g)); }'}
   }
+#endif
 `;
   // the bare part and the thin grass over a colour c0 of the full grass; C the land's colour, w0 the bare part's own colour (a shoulder's stones) or the dust
-  const BARVA = `vec3 prBarva(vec3 c0, vec3 C, vec3 go) {
-    float mo = 1. - .3 * uPrV.x; vec3 t = mix(c0, prZem(C) * prZ * mo, prS * .85); t *= 1. - .2 * prF * prT * (1. - prT) * 4.;
+  const BARVA = `#ifndef PR_BARVA
+#define PR_BARVA
+vec3 prBarva(vec3 c0, vec3 C, vec3 go) {
+    float mo = 1. - .3 * uPrV.x, ze = smoothstep(-.02, .1, (C.g - max(C.r, C.b)) / max(C.g, .05)); vec3 t = mix(c0, prZem(C) * prZ * mo, prS * mix(.45, .85, ze)); t *= 1. - .2 * prF * prT * (1. - prT) * 4.;
     return mix(mix(go * prZ * mo, C * (.62 + .3 * prZ), prC * .8), t, prT);
   }
+#endif
 `;
+  const PC = (v) => `\n#ifndef PR_PC\n#define PR_PC\n${v ? 'attribute vec4 aPc; ' : ''}varying vec3 vPc;\n#endif\n`;   // (the land's colour at the vertices; a gravel road and its shoulder may share a material)
   const VS = (dodaj, vrste) => (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + dodaj).replace('#include <project_vertex>', '#include <project_vertex>\n' + vrste); };
   const SVET = '(modelMatrix * vec4(transformed, 1.)).xz';
 
@@ -91,7 +98,7 @@
     const N = T.N, ds = T.ds, near = World.cesta.bliznji(T), clean = World.cesta.cisto(T, o), KW = T.curbW || 0, open = !!T.open;
     const niTla = new Set(Object.keys(tex).filter((n) => n !== 'grass' && n !== 'grassPic').map((n) => tex[n])), kosi = [], poMat = new Map(), v = new THREE.Vector3();
     // how far out the kerbs reach, side by side, from their own meshes (T.curb only says that there is one, and not on which side)
-    const rk = Math.ceil(2.2 / ds), KR = [new Float32Array(N), new Float32Array(N)]; let robnik = false;
+    const rk = 1, KR = [new Float32Array(N), new Float32Array(N)]; let robnik = false;
     if (KW && tex.curb) o.root.traverse((m) => { if (!m.isMesh || !m.material || m.material.map !== tex.curb || !m.geometry.attributes.position) return; m.updateWorldMatrix(true, false); const P = m.geometry.attributes.position;
       for (let q = 0; q < P.count; q++) { v.set(P.getX(q), P.getY(q), P.getZ(q)).applyMatrix4(m.matrixWorld); const i = near(v.x, v.y, v.z); if (i < 0) continue; const oo = (v.x - T.px[i]) * T.nx[i] + (v.z - T.pz[i]) * T.nz[i], e = Math.abs(oo) - T.wAt(i); if (e < 0.1 || e > KW + 1) continue;
         robnik = true; for (let h = -rk; h <= rk; h++) { const j = open ? i + h : (i + h + N) % N; if (j >= 0 && j < N) { const K = KR[oo < 0 ? 0 : 1]; if (e > K[j]) K[j] = e; } } } });
@@ -115,7 +122,7 @@
     // the land's colour in bins of ~10 m on each side
     const B = Math.max(1, Math.round(10 / ds)), nb = Math.ceil(N / B), viri = [];
     for (const c of raba) { if (c.rama) continue; for (let q = 0; q < c.I.length; q++) if (c.I[q] >= 0 && c.Fv[q] > 0.6 && c.Ev[q] > 0.3 && c.Ev[q] < 7) viri.push(c, q); }
-    const R = { k, B, nb, open, sea: 'summer', KR, G: new Float32Array(nb * 6), W: [new Float32Array(N), new Float32Array(N)], raba, info: { materiali: 0, mrez: 0, vir: viri.length / 2 } };
+    const R = { k, B, nb, open, sea: 'summer', KR, robovi: [], G: new Float32Array(nb * 6), W: [new Float32Array(N), new Float32Array(N)], raba, info: { materiali: 0, mrez: 0, vir: viri.length / 2 } };
     R.barve = () => {
       const S = new Float32Array(nb * 2), G = R.G; G.fill(0); const vs = [0, 0, 0]; let nv = 0;
       for (let j = 0; j < viri.length; j += 2) { const c = viri[j], q = viri[j + 1], C = c.m.geometry.attributes.color, a = c.sr || (c.sr = sredina(c.mt)), mc = c.mt.color, b = Math.floor((c.I[q] >> 1) / B) * 2 + (c.I[q] & 1), r = C.getX(q) * a[0] * mc.r, g = C.getY(q) * a[1] * mc.g, u = C.getZ(q) * a[2] * mc.b;
@@ -136,7 +143,11 @@
     for (let si = 0; si < 2; si++) { const W0 = new Float32Array(N), W = R.W[si];
       for (let i = 0; i < N; i++) { const t = (Math.min(nb - 1, Math.floor(i / B)) * 2 + si) * 3, g = R.G[t + 1], zel = (g - Math.max(R.G[t], R.G[t + 2])) / Math.max(0.05, g), suho = 1 - LIN(-0.02, 0.15, zel);
         W0[i] = clean[si][i] ? 0 : k * (mesto != null ? mesto : krog ? 0.1 : 0.5 + 0.55 * suho); }
-      for (let i = 0; i < N; i++) { let s = 0, n = 0, nic = clean[si][i]; for (let h = -3; h <= 3; h++) { const j = open ? i + h : (i + h + N) % N; if (j < 0 || j >= N) continue; s += W0[j]; n++; } W[i] = nic ? 0 : s / n; } }
+      for (let i = 0; i < N; i++) { let s = 0, n = 0, nic = clean[si][i]; for (let h = -3; h <= 3; h++) { const j = open ? i + h : (i + h + N) % N; if (j < 0 || j >= N) continue; s += W0[j]; n++; } W[i] = nic ? 0 : s / n; }
+      // where a kerb begins or ends the edge jumps by its width: the layers fade out before it
+      const K = KR[si], M = Math.ceil(7 / ds), F = new Float32Array(N).fill(1);
+      for (let i = 0; i < N; i++) { const j = open ? Math.min(N - 1, i + 1) : (i + 1) % N; if ((K[i] > 0) === (K[j] > 0)) continue; for (let h = -M; h <= M + 1; h++) { const q = open ? i + h : (i + h + N) % N; if (q >= 0 && q < N) F[q] = Math.min(F[q], LIN(2.5, 7, Math.abs(h - 0.5) * ds)); } }
+      for (let i = 0; i < N; i++) W[i] *= F[i]; }
     return o.prehod = R;
   }
 
@@ -151,19 +162,50 @@
       g.setAttribute('aPr', new THREE.BufferAttribute(A, 2, true)); R.info.mrez++; mats.set(m.material, c.rama);
       if (c.rama) { c.aC = new THREE.BufferAttribute(new Uint8Array(n * 4), 4, true); g.setAttribute('aPc', c.aC); }
     }
-    R.rame = () => { for (const c of R.raba) if (c.aC) { const D = c.aC.array; for (let q = 0; q < c.I.length; q++) { if (c.I[q] < 0) continue; for (let j = 0; j < 3; j++) D[q * 4 + j] = Math.round(Math.min(1, R.pri(c.I[q] >> 1, c.I[q] & 1, j)) * 255); } c.aC.needsUpdate = true; } };
+    R.rame = () => { for (const c of R.raba.concat(R.robovi)) if (c.aC) { const D = c.aC.array; for (let q = 0; q < c.I.length; q++) { if (c.I[q] < 0) continue; for (let j = 0; j < 3; j++) D[q * 4 + j] = Math.round(Math.min(1, R.pri(c.I[q] >> 1, c.I[q] & 1, j)) * 255); } c.aC.needsUpdate = true; } };
     R.rame();
     const N0 = sumTex();
     mats.forEach((rama, mt) => {
       if (mt.userData.prehod) return; const sr = sredina(mt), uT = { value: new THREE.Vector3(sr[0], sr[1], sr[2]) }; R.info.materiali++;
       zavij(mt, 'prehod' + (rama ? 'R' : '') + (lite ? 'L' : ''), (s) => {
         s.uniforms.uPrN = { value: N0 }; s.uniforms.uPrV = U; s.uniforms.uPrT = uT;
-        VS('attribute vec2 aPr; varying vec4 vPr;' + (rama ? ' attribute vec4 aPc; varying vec3 vPc;' : ''), `vPr = vec4(aPr.x * ${DOSEG}., aPr.y * ${SIR}., ${SVET});` + (rama ? ' vPc = aPc.xyz;' : ''))(s);
-        s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vPr; uniform vec3 uPrT;' + (rama ? ' varying vec3 vPc;' : '') + '\n' + KNJ(lite) + BARVA)
+        VS('attribute vec2 aPr; varying vec4 vPr;' + (rama ? PC(1) : ''), `vPr = vec4(aPr.x * ${DOSEG}., aPr.y * ${SIR}., ${SVET});` + (rama ? ' vPc = aPc.xyz;' : ''))(s);
+        s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vPr; uniform vec3 uPrT;' + (rama ? PC(0) : '\n') + KNJ(lite) + BARVA)
           .replace('#include <alphamap_fragment>', `if (vPr.y > .004 && vPr.x < 1. + 6. * vPr.y) { prSloj(vPr.x, vPr.y, vPr.zw); vec3 prK = ${rama ? 'vPc' : 'diffuse * vColor * uPrT'};
           diffuseColor.rgb = prBarva(${rama ? 'prK * (.75 + .5 * prZ - .25)' : 'diffuseColor.rgb'}, prK, ${rama ? 'mix(diffuseColor.rgb, prPrah(prK), .7)' : 'prPrah(prK)'}); }
           #include <alphamap_fragment>`);
       });
+    });
+    if (LASTNA.has(T.def.id)) lastna(o, T, R, lite, N0, U);
+  }
+
+  // Roads with a paving of their own, whose mesh reaches past the edge (Santo Antão's light border stones, the setts of Ngorongoro):
+  // the outer row of stones sinks into dust, bare earth and grass in the colour of the land beside it. Everything further in stays.
+  const LASTNA = new Set(['santoantao', 'ngorongoro']);
+  function lastna(o, T, R, lite, N0, U) {
+    const near = World.cesta.bliznji(T), v = new THREE.Vector3(), mt = o.asphaltMat; if (!mt || !mt.isMeshLambertMaterial || mt.userData.prehod) return; let kaj = 0;
+    o.root.traverse((m) => {
+      const g = m.geometry; if (!m.isMesh || m.isInstancedMesh || m.material !== mt || !g || !g.attributes.position || g.attributes.aPo) return;
+      const P = g.attributes.position, n = P.count, A = new Int16Array(n * 4), I = new Int32Array(n).fill(-1), h = (x) => Math.round(Math.max(-1, Math.min(1, x)) * 32767); m.updateWorldMatrix(true, false);
+      for (let q = 0; q < n; q++) {
+        v.set(P.getX(q), P.getY(q), P.getZ(q)).applyMatrix4(m.matrixWorld); const i = near(v.x, v.y, v.z); if (i < 0) continue;
+        const oo = (v.x - T.px[i]) * T.nx[i] + (v.z - T.pz[i]) * T.nz[i]; I[q] = i * 2 + (oo < 0 ? 0 : 1);
+        A[q * 4] = h(oo / 16); A[q * 4 + 1] = h(T.wAt(i) / 16); A[q * 4 + 2] = h(R.W[0][i] / SIR); A[q * 4 + 3] = h(R.W[1][i] / SIR); kaj++;
+      }
+      const c = { m, mt, rama: true, I, aC: new THREE.BufferAttribute(new Uint8Array(n * 4), 4, true) };
+      g.setAttribute('aPo', new THREE.BufferAttribute(A, 4, true)); g.setAttribute('aPc', c.aC); R.robovi.push(c); R.info.mrez++;
+    });
+    if (!kaj) return; R.rame(); R.info.materiali++;
+    zavij(mt, 'prehodC' + (lite ? 'L' : ''), (s) => {
+      s.uniforms.uPrN = { value: N0 }; s.uniforms.uPrV = U;
+      VS('attribute vec4 aPo, aPc; varying vec4 vPo; varying vec2 vPp; varying vec3 vPc;', `vPo = aPo * vec4(16., 16., ${SIR}., ${SIR}.); vPp = ${SVET}; vPc = aPc.xyz;`)(s);
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vPo; varying vec2 vPp; varying vec3 vPc;\n' + KNJ(lite) + BARVA)
+        .replace('#include <alphamap_fragment>', `float poE = abs(vPo.x) - vPo.y, poW = vPo.x < 0. ? vPo.z : vPo.w;
+        if (poW > .004 && poE > -1.2) { prSloj(poE < 0. ? poE * 1.8 : poE, poW, vPp);
+          float poN = .6 * texture2D(uPrN, vPp / 5.3).g + .4 * texture2D(uPrN, vPp.yx / 1.9).b, poR = smoothstep(-.42, -.28, poE),
+            poA = max(prT, min(1., poW * 2.) * (.3 + .6 * poR) * smoothstep(0., .3, poN - .58 + .5 * smoothstep(-.9, .05, poE)));
+          diffuseColor.rgb = mix(diffuseColor.rgb * (1. - .14 * poR), prBarva(vPc * (.5 + .5 * prZ), vPc, prPrah(vPc)), poA); }
+        #include <alphamap_fragment>`);
     });
   }
 
@@ -175,5 +217,5 @@
   const R0 = World.rob;
   World.rob = (o, T) => { const r = R0 ? R0(o, T) : null; if (TX) sence(o, T, TX); TX = null; return r; };
   Object.assign(World.rob, R0 || {});
-  World.prehod = { stopnja, barve, sumTex, KNJ, BARVA, DOSEG, SIR, PRIVZETO };
+  World.prehod = { stopnja, barve, sumTex, KNJ, BARVA, PC, DOSEG, SIR, PRIVZETO };
 })();
