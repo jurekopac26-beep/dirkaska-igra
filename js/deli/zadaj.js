@@ -409,14 +409,15 @@
     K.rect(x + d * 0.002, y + 0.05 * k, z, 0.115 * k, 0.078 * k, WHT, { dir: d > 0 ? 'x' : '-x' });
     faceOut(K, [[x + d * 0.003, y + 0.056 * k, z], [x + d * 0.003, y + 0.122 * k, z - 0.046 * k], [x + d * 0.003, y + 0.122 * k, z + 0.046 * k]], YEL, [d, 0, 0]); };
   function hooks(K, L, m, M) {
-    const T = TOWB[M && M.id] || 0, k = T > 1 ? 2.1 : K.rw > 0.5 ? 1.4 : K.rw > 0.4 ? 1.15 : K.rw < 0.2 ? 0.55 : 1, F = K.fitted || {}, MM = M ? M.def.mounts : {}, A = MM.aero, ma = MM.auspuh, lamp = F.relijske_luci;
-    const noF = (lamp && ((m.underPod && DELI.podLamps && DELI.podLamps(lamp)) || (m.behindLamps && DELI.noseLamps && DELI.noseLamps(lamp)))) || (m.behindLip && DELI.frontLip && DELI.frontLip(F.aero)) || (DELI.spotRail && DELI.spotRail(lamp, M));   // (the lamps' tube across a lorry's bumper)
+    const T = TOWB[M && M.id] || 0, k = T > 1 ? 2.1 : K.rw > 0.5 ? 1.4 : K.rw > 0.4 ? 1.15 : K.rw < 0.2 ? 0.55 : 1, F = K.fitted || {}, MM = M ? M.def.mounts : {}, ma = MM.auspuh, lamp = F.relijske_luci;
+    const noF = (lamp && ((m.underPod && DELI.podLamps && DELI.podLamps(lamp)) || (m.behindLamps && DELI.noseLamps && DELI.noseLamps(lamp)))) || (m.behindLip && DELI.frontLip && DELI.frontLip(F.spojler_spredaj)) || (DELI.spotRail && DELI.spotRail(lamp, M));   // (the lamps' tube across a lorry's bumper)
     // a point of its own end, moved clear of what else is fitted there: w half its width, up and dn what it takes over and under itself; over the kit's
     // valance or panel, beside the exhaust's tips, the grille and the bowls. lo: the lowest it may reach
-    const spot = (end, w, up, dn, side) => { const p = end > 0 ? (noF ? null : m.f) : m.r; if (!p) return null; let [x, y, z] = p, lo = -1; if (side) z += side; const bad = [], bar = (z0, z1, y0, y1) => { if (y1 + 0.008 > y - dn && y0 - 0.008 < y + up) bad.push([z0 - 0.01 - w, z1 + 0.01 + w]); };
-      if (A && (F.aero === 7 || F.aero === 16)) { lo = end > 0 ? A.yf + 0.012 : Math.max(A.yr + 0.035, A.valY != null ? A.valY + 0.05 : 0); y = Math.max(y, Math.min(y + 0.13, lo + dn)); }
+    const spot = (end, w, up, dn, side) => { const p = end > 0 ? (noF ? null : m.f) : m.r; if (!p) return null; let [x, y, z] = p, lo = -1; if (side) z += side; const bad = [], bar = (z0, z1, y0, y1) => { if (y1 + 0.008 > y - dn && y0 - 0.008 < y + up) bad.push([z0 - 0.01 - w, z1 + 0.01 + w]); }, A = end > 0 ? MM.spojler_spredaj : MM.spojler_zadaj, sp = A && (end > 0 ? F.spojler_spredaj : F.spojler_zadaj);
+      if (sp) { lo = end > 0 ? A.yf + 0.012 : Math.max(A.yr + 0.035, A.valY != null ? A.valY + 0.05 : 0); y = Math.max(y, Math.min(y + 0.13, lo + dn)); if (A.hl) lo = Math.max(lo, A.hl); }
       if (end < 0 && ma && F.auspuh) for (const [tz, rx, ry = rx] of DELI.tips(F.auspuh, ma, M.id)) bar(tz - rx, tz + rx, ma.y - ry, ma.y + ry);
-      if (end > 0 && A && [1, 7, 16].includes(F.aero)) for (const s of [-1, 1]) bar(s * A.w - 0.03, s * A.w + 0.03, A.yf - 0.15, A.yf + 0.1);   // (the front kit's ends)
+      if (end > 0 && sp) for (const s of [-1, 1]) for (const b of (A.hb ? A.hb[sp] || [] : [[A.w - 0.03, A.w + 0.03, A.yf - 0.15, A.yf + 0.1]])) bar(Math.min(s * b[0], s * b[1]), Math.max(s * b[0], s * b[1]), b[2], b[3]);   // (the front kit's ends)
+      if (end < 0 && sp === 16 && A.v === 'avto' && !A.tail) for (const s of [-1, 1]) { const q = s * (A.w * 0.985 + 0.014); bar(q - 0.012, q + 0.012, A.yr - 0.11, A.yr + 0.1); }   // (the race diffuser's end plates)
       const both = (q, g) => { if (q) { bar(q[0] - g, q[1] + g, q[2] - g, q[3] + g); bar(-q[1] - g, -q[0] + g, q[2] - g, q[3] + g); } };
       const BB = M && DELI.blinkBox && DELI.blinkBox(K, M), b = BB && (end > 0 ? BB.f : BB.r); if (b) both([b.z0, b.z1, b.y0, b.y1], 0.002);
       if (end > 0 && M && DELI.lampBox && [9, 5, 6].includes(F.zarometi)) both(DELI.lampBox(M), [0.05, 0.075, 0.1][[9, 5, 6].indexOf(F.zarometi)]);

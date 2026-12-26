@@ -401,7 +401,7 @@
     tiger: { 0: { canY: 0.2 } }, panter: { 0: { canY: 0.17 } }, sovadirka: { 2: { gap: 0.25 } }, srsen: { 2: { gap: 0.125, tail: 1 } }, hudournik: { 2: { gap: 0.13, tail: 1 } }, gad: { 2: { yr: 0.17, valY: 0.235, valX: 0.09 } }, jastreb: { 0: { canY: 0.19 }, 1: { ws: 0.82 }, 2: { valY: 0.31 } }, lisica: { 0: { yf: 0.22, canY: 0.215 } },
     // the open racers and the kart
     strelica: { v: 'odprt', 0: { xf: 1.8, w: 0.15, wm: 0.62, yf: 0.2, ny: 0.28, nw: 0.15, sy: 0.235, partF: 'nose' }, 1: { sill: [-0.5, 0.5], ws: 0.31, zi: 0.2, ys: 0.12 }, 2: { xr: -1.79, w: 0.18, wm: 0.5, yr: 0.165, sy: 0.15, partR: 'body' } },
-    blisk: { v: 'odprt', 0: { xf: 1.85, w: 0.25, wm: 0.6, yf: 0.25, ny: 0.4, nw: 0.185, zh: 0.27, partF: 'nose' }, 1: { sill: [-0.62, 0.82], ws: 0.33, zi: 0.2, ys: 0.27 }, 2: { xr: -1.85, w: 0.14, wm: 0.5, yr: 0.35, sy: 0.14, partR: 'tail' } },
+    blisk: { v: 'odprt', 0: { xf: 1.85, w: 0.25, wm: 0.6, yf: 0.25, ny: 0.4, nw: 0.185, zh: 0.27, partF: 'nose', hb: { 1: [[0.09, 0.1, 0.22, 0.4], [0.31, 0.32, 0.21, 0.32]], 7: [[0.09, 0.1, 0.22, 0.4]], 16: [[0.09, 0.1, 0.22, 0.4], [0.27, 0.62, 0.19, 0.46]] } }, 1: { sill: [-0.62, 0.82], ws: 0.33, zi: 0.2, ys: 0.27 }, 2: { xr: -1.85, w: 0.14, wm: 0.5, yr: 0.35, sy: 0.14, partR: 'tail' } },
     mravlja: { v: 'odprt', 0: { xf: 0.94, w: 0.48, nw: 0.44, wm: 0.62, yf: 0.075, partF: 'nose' }, 1: { sill: [-0.26, 0.27], ws: 0.67, zi: 0.5, ys: 0.05, wo: 0.1 }, 2: { xr: -0.93, w: 0.5, wm: 0.64, yr: 0.08, partR: 'bumperR' } },
     cisterna: { v: 'tovornjak', 0: { xf: 2.95, w: 1.22, yf: 0.33 }, 1: { sill: [-1.38, 0.98], ws: 1.23, ys: 0.38 }, 2: { xr: -2.95, w: 1.2, yr: 0.65 }, krilo: { v: 'tovornjak', xb: 2.2, w: 1.04 } },
     miska: { 0: { sty: 0 } },   // (a chrome bumper: no stays through it)
@@ -416,7 +416,7 @@
     // off the road (their roof spoiler: krilo.x, y the roof's rear edge)
     truck: { v: 'teren', 0: { xf: 2.63, w: 0.98, yf: 0.62, k: 1.5, fd: 0.06 }, 1: { sill: [-0.92, 1.02], ws: 1.0, ys: 0.62, k: 1.2 }, 2: { xr: -2.6, w: 0.98, yr: 0.64, k: 1.5 },   // (its wing on the cage's hoop over the bed)
       krilo: { v: 'keson', x: -2.2, y: 1.6, yd: 1.86, z: 0.84, w: 0.98, part: 'body' } },
-    gozdar: { v: 'teren', 0: { xf: 2.45, w: 0.82, yf: 0.52, k: 1.4, fd: 0.06, partF: 'bumperF' }, 1: { ys: 0.64, ws: 1.02, bi: 0.1, k: 1.15 }, 2: { xr: -2.42, w: 0.86, yr: 0.6, k: 1.4, fd: 0.05 }, krilo: { v: 'keson', x: -2.04, y: 1.16, yd: 1.7, z: 0.96, w: 0.98, part: 'wing' } }, vran: { v: 'teren', 1: { ys: 0.58, ws: 1.06, bi: 0.06 }, 2: { w: 0.7, lb: 0.12 } }, pescenjak: { v: 'teren', 2: { lim: 0.255 }, krilo: { v: 'keson', x: -1.94, y: 1.1, yd: 1.42, z: 0.22, w: 0.76, part: 'cover' } },
+    gozdar: { v: 'teren', 0: { xf: 2.45, w: 0.82, yf: 0.52, k: 1.4, fd: 0.06, partF: 'bumperF', hl: 0.555 }, 1: { ys: 0.64, ws: 1.02, bi: 0.1, k: 1.15 }, 2: { xr: -2.42, w: 0.86, yr: 0.6, k: 1.4, fd: 0.05 }, krilo: { v: 'keson', x: -2.04, y: 1.16, yd: 1.7, z: 0.96, w: 0.98, part: 'wing' } }, vran: { v: 'teren', 1: { ys: 0.58, ws: 1.06, bi: 0.06 }, 2: { w: 0.7, lb: 0.12 } }, pescenjak: { v: 'teren', 2: { lim: 0.255 }, krilo: { v: 'keson', x: -1.94, y: 1.1, yd: 1.42, z: 0.22, w: 0.76, part: 'cover' } },
     medved: { v: 'teren', 1: { ys: 0.41 }, krilo: { v: 'teren', x: -2.1, y: 1.82, w: 0.74, part: 'body' } },
     los4x4: { v: 'teren', 1: { ys: 0.54, ws: 1.04, bi: 0.06 }, krilo: { v: 'teren', x: -2.54, y: 1.91, w: 0.8, part: 'body' } },
     pterenec: { v: 'teren', 1: { k: 1.25 }, 2: { k: 1.4 }, krilo: { v: 'teren', x: -2.04, y: 1.755, w: 0.62, part: 'body' } },

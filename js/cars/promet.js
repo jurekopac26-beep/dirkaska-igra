@@ -261,7 +261,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       const sx0 = r3(-b + s.rw + 0.135), sx1 = r3(a - s.rw - 0.135), zN = s.W / 2 - 0.62 * s.rw - 0.065, zB = r3(Math.min(zN - 0.145, 0.47)), yF = s.clr + 0.09, xW = r3(Math.min(xCowl - 0.03, a + (s.snd === 'ev' ? -0.2 : 0.09))), xM = r3(xCowl - 0.14), yM = r3(s.B + 0.03);
       const xWf0 = Math.min(x0, xCowl - 0.07 * s.ws) - 0.03, xWf = r3(xScr < xWf0 - 0.1 ? xScr - 0.02 : xWf0);
           const m = def.mounts = {
-        krilo: { x: r3(sedan ? T + 0.05 : xRoofR), w: r3(sedan ? w - 0.2 : wt - 0.04), part: 'trunk' },
+        krilo: { x: r3(sedan ? T + 0.05 : xRoofR), w: r3(sedan ? w - 0.2 : wt - 0.04), part: 'trunk', ...(sedan ? { front: r3(T + s.rc - 0.06) } : {}) },   // (front: the race wing's fin ends before a saloon's rear window)
         zarometi: { x: N, y0: hlY, lean: 0, zc: hlZ, yc: hlY, s: r3(hlW / 0.36), hosts: ['headL', 'headR'],
           ...(s.round ? {} : { shape: [[-hlW / 2, -s.hlH / 2], [hlW / 2, -s.hlH / 2], [hlW / 2, s.hlH / 2], [-hlW / 2, s.hlH / 2]].map((q) => q.map(r3)) }) },
         platisca: {},

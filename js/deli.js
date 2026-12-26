@@ -161,7 +161,7 @@ var DELI = (function () {
         wing(f, span, col); wing(g2, span, col);
         if (proto) { const xf = m.front != null ? Math.min(X(0.635), m.front) : X(0.635), fy = RY(xf, 0) - 0.004, bx = X(-0.06), by = lowerAt(f, bx) + 0.006 * k;   // (a fin along the roof's middle carries it; front: as far forward as it may reach)
           K.endplate([[xf, fy], [X(0.04), RY(X(0.04), 0) - 0.004], [bx, by], [X(0.095), Math.max(lowerAt(f, X(0.095)) + 0.006 * k, fy + (by - fy) * (X(0.095) - xf) / (bx - xf) + 0.001)]], 0, 0.014 * k, P);
-          K.box(X(0.18), RY(X(0.18), 0) - 0.004 * k, 0, 0.12 * k, 0.014 * k, 0.05 * k, 0, DK); }
+          const xb = Math.min(X(0.18), xf - 0.06 * k); K.box(xb, RY(xb, 0) - 0.004 * k, 0, 0.12 * k, 0.014 * k, 0.05 * k, 0, DK); }
         else for (const sd of [-1, 1]) pylon(sd * 0.28 * kz, X(0.28), X(0.1), X(0.09), X(-0.08), f, n === 13 ? DK : AL, 0.016 * k);
         const epCol = n === 13 ? P : n === 14 ? RED : CF;
         for (const sd of [-1, 1]) { const z = sd * (span + 0.007 * k), e0 = f[0][0] + 0.03 * k, e1 = te2[0] - 0.025 * k, lo = (n >= 15 ? 0.17 : 0.09) * k, hi = (n >= 15 ? 0.08 : 0.04) * k;
