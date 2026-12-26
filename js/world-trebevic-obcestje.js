@@ -72,8 +72,8 @@
   // the small things: n-type nodes [what, x, z, side (0: the nearest)]
   const ITEMS = [
     ['post', -419.5, 746.2], ['post', -246, 850.6], ['post', -184.9, 1160.7],
-    ['bench', -418.3, 752.6], ['bench', -197.4, 1183.9], ['bench', 261.5, 1018.9, -1], ['basket', 263.4, 1018.4, -1], ['bench', 297.6, 1041.2],
-    ['bench', 433.2, 1006.9], ['bench', 914.8, 981.1], ['shelter', 468.3, 1036.2], ['shelter', 488.5, 1019.8], ['stop', 474.5, 996.1, -1], ['board', 1295.1, 1063.6],
+    ['bench', -418.3, 752.6], ['bench', -197.4, 1183.9], ['bench', 261.5, 1018.9, -1], ['basket', 263.4, 1018.4, -1], ['klop', 297.6, 1041.2],
+    ['bench', 433.2, 1006.9], ['klop', 914.8, 981.1], ['shelter', 468.3, 1036.2], ['shelter', 488.5, 1019.8], ['stop', 474.5, 996.1, -1], ['board', 1295.1, 1063.6],
   ];
   // two guideposts and three benches more (read 23. 12. 2026): n7098591533, n7098520377; n13245686951, n13245686950, n13245686949. Added after the
   // others and without room of their own (o.exclPush), so the trees, the animals and the first ones stay where they were
@@ -118,6 +118,18 @@
     ['w1558924833', 'S', 0.8, [179.5, 1077.5, 181, 1084.1]],
     ['w1558924835', 'S', 0.8, [198.7, 1074.1, 201.7, 1068.4]],
     ['w1380339839', 'S', 0.6, [1339, 1645.3, 1348.6, 1638.5, 1353.1, 1628.3, 1353.1, 1618.2, 1353.4, 1607.7, 1357, 1607.3, 1364.3, 1617.1, 1370.4, 1618.4, 1378.1, 1612.8, 1384, 1609.1, 1394.5, 1605.2]],
+  ];
+  // the paths and the street the first reading left out (read 26. 12. 2026), as POTI and with draws of chance of their own; the street (highway=residential,
+  // no surface on the map) as old asphalt, its width an ESTIMATE
+  const POTI2 = [
+    ['w1038805943', 'A', 1.5, [51.7, 35.1, 62.9, 57.4, 64.7, 72.6, 65, 93.9, 65, 107.7, 66, 120.4, 68.6, 129.5, 77.5, 138.5]],
+    ['w1088012661', 'M', 1.1, [0.1, 149.7, 1.8, 134.2, 0, 118.1, -6.3, 93.3]],
+    ['w394429969', 'M', 0.5, [-531.6, 540.4, -520.9, 538.2, -518.4, 540.9, -514.7, 547.8, -511.7, 589.9, -512.1, 604.5, -510.3, 617.4, -506.5, 644.4, -498.1, 656.4]],
+    ['w419641998', 'Z', 0.45, [-510.3, 617.4, -502.3, 596.3, -496.5, 580.7, -486.4, 556.1]],
+    ['w460911301', 'Z', 0.45, [-464.8, 744.4, -470.9, 733.2, -475.5, 718.7, -489.1, 702.9, -501.3, 687.6, -504.9, 677.8, -504.4, 667, -498.1, 656.4]],
+    ['w1443462195', 'Z', 0.45, [-254.8, 871.9, -247.7, 873.4, -238, 878.6, -232, 886.4, -228.5, 893.8, -229.6, 904.8, -232.6, 914.2, -241.6, 941.7]],
+    ['w1558887760', 'A', 0.7, [453.2, 1033.7, 441.6, 1047.7, 433.5, 1052.6, 424.9, 1056.6]],
+    ['w611057065', 'Z', 0.45, [734.7, 1061.6, 744.6, 1058.7, 749.8, 1050.9, 747.6, 1046.2, 739.6, 1038.6]],
   ];
   // the footbridge over the straight of the bobsleigh track at 1478 m (w482303004, bridge=yes, surface=paved, width=3) with its two flights of steps
   // (w1443462198, w1443462197, width=3): the four ends in a row. ESTIMATES: the deck MOST_H above the ground, the steps' number, the railing
@@ -391,6 +403,7 @@
     post(g, x, y, z, hd, R) { box(g, x, y - 0.3, z, 0.1, 2.9, 0.1, hd, WOOD, WOOD_T, true); for (const [h, a] of [[2.25, 0.4], [1.95, -0.7]]) box(g, x + Math.cos(hd + a) * 0.36, y + h, z + Math.sin(hd + a) * 0.36, 0.72, 0.2, 0.04, hd + a, PANEL); },
     bench(g, x, y, z, hd, R, sx, sz) { const c = Math.cos(hd), s = Math.sin(hd); for (const q of [-0.6, 0.6]) box(g, x + c * q, y - 0.2, z + s * q, 0.12, 0.6, 0.4, hd, CONC, null, true);
       box(g, x, y + 0.4, z, 1.7, 0.07, 0.45, hd, WOOD, WOOD_T); box(g, x - sx * 0.24, y + 0.6, z - sz * 0.24, 1.7, 0.28, 0.05, hd, WOOD, WOOD_T); },
+    klop(g, x, y, z, hd) { const c = Math.cos(hd), s = Math.sin(hd); for (const q of [-0.6, 0.6]) box(g, x + c * q, y - 0.2, z + s * q, 0.12, 0.6, 0.36, hd, WOOD, null, true); box(g, x, y + 0.4, z, 1.7, 0.08, 0.4, hd, WOOD, WOOD_T); },   // (n14181437143, n7555583285: backrest=no; of wood)
     basket(g, x, y, z, hd) { box(g, x, y - 0.2, z, 0.4, 1.05, 0.4, hd, WOOD, STEEL, true); },
     board(g, x, y, z, hd) { const c = Math.cos(hd), s = Math.sin(hd); for (const q of [-0.75, 0.75]) box(g, x + c * q, y - 0.3, z + s * q, 0.1, 2.3, 0.1, hd, WOOD, WOOD_T, true);
       box(g, x, y + 0.85, z, 1.4, 0.95, 0.06, hd, PANEL); box(g, x, y + 2, z, 1.9, 0.08, 0.5, hd, ROOF); },
@@ -407,7 +420,10 @@
   // no tree with its trunk in the trough (the pass's forest, js/world-prelaz.js: L.tree, no random draw of its own, so every other tree, bush and
   // thing stays where it was): a spruce within the trough's half width + 0.6 m of its middle line is left out. The shrubs stay
   const tree0 = LK.tree;
+  // (no trunk on the paths of POTI2: the few that would stand there are left out)
+  const naPoti2 = (x, z) => POTI2.some(([, , w, p]) => { for (let k = 2; k < p.length; k += 2) { const ax = p[k - 2], az = p[k - 1], dx = p[k] - ax, dz = p[k + 1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); if (Math.hypot(x - ax - dx * t, z - az - dz * t) < w + 0.4) return true; } return false; });
   LK.tree = function (x, z, c, sp, hgt, wid, col, ...rest) {
+    if (LK.obcestje !== false && LK.poti !== false && LK.poti2 !== false && naPoti2(x, z)) return null;
     if (LK.obcestje !== false && (sp === 0 || sp === 3)) for (const run of RUNS.concat(RAVNI)) for (let k = 1; k < run.length; k++) {
       const a = run[k - 1], b = run[k], dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
       if (Math.hypot(x - a.x - dx * t, z - a.z - dz * t) < Math.max(a.w, b.w) + 0.6) return null;
@@ -461,7 +477,9 @@
     // (once those stand, fold() below puts them into the scenery's own meshes: no draw call of their own)
     if (LK.poti !== false) { const sc = new API.Chunks(250), Q = rng(LK.seed + 76), P = { potM: 0, potN: 0, brez: [], places: st.places };
       for (const p of POTI) path(sc, p, Q, P);
-      most(sc, Q, st); lot(sc, SCREE2, STONE); st.potM = Math.round(P.potM); st.potN = P.potN; st.potBrez = P.brez;
+      most(sc, Q, st); lot(sc, SCREE2, STONE);
+      if (LK.poti2 !== false) { const Q2 = rng(LK.seed + 77), P2 = { potM: 0, potN: 0, brez: [], places: st.places }; for (const p of POTI2) path(sc, p, Q2, P2); st.pot2M = Math.round(P2.potM); st.pot2N = P2.potN; st.pot2Brez = P2.brez; }
+      st.potM = Math.round(P.potM); st.potN = P.potN; st.potBrez = P.brez;
       const [x0, z0, x1, z1] = bounds(SCREE2); for (let t = 0, n = 0; t < 300 && n < 40; t++) { const x = x0 + Q() * (x1 - x0), z = z0 + Q() * (z1 - z0), r = 0.15 + Q() * Q() * 0.55; if (!inside(SCREE2, x, z)) continue; ico(sc.get(x, z), x, caGround(x, z) + r * 0.2, z, r, 0.7, vary([0.64, 0.63, 0.59], Q, 0.12), Q, 0.35); n++; }
       const grp = new THREE.Group(); sc.addTo(grp, o.matV, true, true); for (const m of grp.children) m.userData.rob = m.userData.lj = true; o.root.add(grp); POTG = grp; }
     out.trebevicOb = st;   // (what was built and where: the tests)

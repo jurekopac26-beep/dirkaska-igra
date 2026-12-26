@@ -243,3 +243,43 @@ VISOKA, kamera za avtom, isti prizor brez poti → s potmi (izmerjeno pred K452,
 | 4100 | 199 → 203 | 1589 → 1596 |
 
 Nad 900 tisoč oglišč je VISOKA že od prej: na startu ima veja, pripravljena za `main`, ~1,1 milijona oglišč, `main` 1,5 milijona (K519, 26. 12.). Golden za `trebevic` je po združitvi treba osvežiti (`golden.yml`).
+
+## Videz, peti krog (26. 12., K650)
+
+`js/world-trebevic.js`, `js/world-trebevic-obcestje.js`; potek, širine, višine, meja vožnje in živali (88, ista mesta) so enaki. Stikali za primerjavo: `LOOK.rob`, `LOOK.poti2`.
+
+| Razlika od resničnega kraja | Popravek | Vir (OpenStreetMap, prebrano 26. 12. 2026) | Približek |
+|---|---|---|---|
+| Pas med asfaltom in ograjo je bil v gozdu povsod enaka svetlo zelena trata, s svetlo črto ob ograji | Gozdna tla segajo izpod dreves do ograje in se v neenakih jezikih redčijo v travo ob asfaltu; na travnikih in ob hišah ostane trava | Raba tal, ki jo proga že ima (gozd ali travnik) | Barva in širina prehoda |
+| Manjkali sta ulica in dovoz na začetku ter šest poti | 311 m za ograjo, do 60 m od ceste | w1038805943 (`highway=residential`), w1088012661 (`service`), w394429969 (`surface=gravel`), w419641998, w460911301, w1443462195, w611057065 (`path`), w1558887760 (`footway`, `surface=asphalt`) | Širine; star asfalt na ulici in makadam na dovozu, kjer `surface` manjka |
+| Dve klopi sta imeli naslon | Lesena klop brez naslona | n14181437143, n7555583285 (`backrest=no`) | Mere |
+
+Na novih poteh ni dreves: 17 debel, ki bi stala na njih, je izpuščenih.
+
+**Ostane**: rešetkasti stolp n13349325615 (74 m desno pri 220 m) je bil poskusno narejen in odstranjen, ker ga kamera za avtom na nobenem mestu proge ne zajame (preverjeno vsakih 15 m, ležeče in pokončno); hiše so brez vrat in podzidka (skupni `js/world-stavbe.js`); poti w1443462188, w1497786864, w482303684, nadstrešnici n12903311362 in n5459312019 ter stebri žičnice so predaleč ali za gozdom; posekani pas w1047816466 in sredinska črta čakata na uporabnika. Odprto licenciranih fotografij v tem okolju ni bilo mogoče odpreti.
+
+Oglišča: poznejši predmeti ob cesti 19.404 (meja testa 20.000, prej 18.835).
+
+VISOKA, kamera za avtom, 1280×720, prej → potem:
+
+| m | klici | tisoč oglišč |
+|---|---|---|
+| 20 | 208 → 208 | 1009 → 1007 |
+| 80 | 209 → 208 | 1192 → 1190 |
+| 200 | 189 → 189 | 1102 → 1101 |
+| 600 | 153 → 153 | 738 → 738 |
+| 1000 | 168 → 168 | 960 → 960 |
+| 1230 | 181 → 181 | 1074 → 1075 |
+| 1350 | 247 → 247 | 1532 → 1534 |
+| 1650 | 200 → 200 | 1560 → 1559 |
+| 1850 | 223 → 223 | 1846 → 1846 |
+| 2130 | 161 → 161 | 1192 → 1192 |
+| 2540 | 189 → 189 | 1361 → 1361 |
+| 2620 | 196 → 196 | 1347 → 1347 |
+| 2800 | 208 → 207 | 1438 → 1430 |
+| 3160 | 220 → 220 | 1584 → 1584 |
+| 3300 | 210 → 210 | 1602 → 1601 |
+| 3600 | 221 → 221 | 1679 → 1679 |
+| 4000 | 217 → 217 | 1685 → 1685 |
+
+Golden za `trebevic` je po združitvi treba osvežiti (`golden.yml`).
