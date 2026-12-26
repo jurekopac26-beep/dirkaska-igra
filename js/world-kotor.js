@@ -29,9 +29,22 @@
   // The rock, the stones and the open ground: the same picture's hue. Its cells wholly of one land cover (the track's lc) read 0.46 / 0.49 / 0.40 in
   // the dry grass, 0.47 / 0.51 / 0.41 in the scrub, 0.43 / 0.47 / 0.37 in the woods, 0.38 / 0.44 / 0.34 and 0.44 / 0.47 / 0.38 on the rock faces and
   // the bare limestone: red never over green, red over blue by 0.04-0.07. The shared look's ochres (0.10-0.17) turned sand-yellow in the evening-side sun
-  LK.rockCols = [[0.6, 0.605, 0.59], [0.66, 0.665, 0.645], [0.54, 0.545, 0.535], [0.63, 0.63, 0.605], [0.575, 0.58, 0.56], [0.64, 0.645, 0.63]];
+  // (the crags and the stones: the bare limestone there reads 0.44 / 0.47 / 0.38, as bright as the ground round it; at 0.54-0.66 they stood on it as white
+  // shards. The same six greys at three quarters, each at most a little lighter than the ground)
+  LK.rockCols = [[0.45, 0.46, 0.435], [0.5, 0.51, 0.48], [0.4, 0.41, 0.39], [0.475, 0.48, 0.45], [0.43, 0.44, 0.41], [0.485, 0.495, 0.465]];
+  LK.cragSeat = 1;   // (a crag keeps its own low shape and sits down to the lowest ground under it; stretched down the steepest slopes it was a white spike, 250 and 1100 m)
   LK.rock = [0.61, 0.62, 0.595]; LK.rockWarm = [0.62, 0.62, 0.58]; LK.lichen = [0.48, 0.495, 0.455]; LK.scree = [0.62, 0.63, 0.6];
   LK.grass = [0.455, 0.485, 0.385]; LK.grassDry = [0.5, 0.515, 0.42]; LK.grassLush = [0.39, 0.44, 0.32]; LK.sat = 0.55; LK.satV = 1;
+  // The steep slopes over the road, one smooth khaki face where nothing is planted (over 48 degrees): the karst's own pattern on the ground's colours. On the
+  // same picture the 10 m pixels of the slopes run from the scrub's 0.30 / 0.35 / 0.26 to the bare limestone's 0.57 / 0.55 / 0.48 (the ends of FARBE.pal below without
+  // its darkest woods and the towns): patches of scrub, ribs of pale rock between them along the contour, the mean as it was; full only off the road's verge
+  LK.gcol = (x, z, A, c, dd) => {
+    const k = sstep(2, 9, dd) * sstep(0.35, 0.95, API.caSlope ? API.caSlope(x, z) : 0); if (k <= 0) return;
+    const P = API.VR, f = 0.35 * P.n4(x + A * 0.8 + 31, z - A * 0.6) + 0.65 * P.n7(x * 1.6 + A * 0.6, z * 1.6 + A * 0.5), g = P.n3(x * 1.3, z * 1.3 + 57), rib = 0.5 + 0.5 * Math.sin(A / 2.6 + 5 * g);
+    const gr = k * 0.55 * sstep(0.5, 0.66, f), sk = k * 0.55 * sstep(0.52, 0.38, f) * (0.35 + 0.65 * rib);
+    for (let e = 0; e < 3; e++) { c[e] += (GRM[e] - c[e]) * gr; c[e] += (SKA[e] - c[e]) * sk; }
+  };
+  const GRM = [0.3, 0.355, 0.255], SKA = [0.56, 0.57, 0.51];
   // The woods: the oriental hornbeam and the downy oak (Rusco-Carpinetum orientalis, the coastal mountains' wood above ~350 m, where the
   // evergreen oak ends), no Aleppo pines: low round crowns of a summer green on a short grey trunk in place of the pines and the holm oaks
   // (the shared holm oak's lumps, as many triangles; one kind drawn where there were two)
@@ -39,9 +52,14 @@
     const g = new API.GB(), R = API.rng(4148), rs = API.ROCK_SMOOTH;
     API.cyl(g, 0, 0, 0, 0.045, 0.34, 5, [0.44, 0.42, 0.38], null, 0.035);
     API.ROCK_SMOOTH = true;
-    for (const [x, y, z, r, sy] of [[0, 0.56, 0, 0.36, 0.75], [0.2, 0.5, 0.12, 0.24, 0.8], [-0.18, 0.52, -0.1, 0.25, 0.8], [0.04, 0.78, 0, 0.22, 0.8]]) API.ico(g, x, y, z, r, sy, API.vary([0.28, 0.365, 0.21], R, 0.1), R, 0.3);
+    for (const [x, y, z, r, sy] of [[0, 0.56, 0, 0.36, 0.75], [0.2, 0.5, 0.12, 0.24, 0.8], [-0.18, 0.52, -0.1, 0.25, 0.8], [0.04, 0.78, 0, 0.22, 0.8]]) API.ico(g, x, y, z, r, sy, API.vary([0.29, 0.365, 0.22], R, 0.1), R, 0.55);
     API.ROCK_SMOOTH = rs;
-    const geo = g.geometry(); geo.computeBoundingSphere(); return [geo];
+    const geo = g.geometry();
+    // (the crown's leaves: lobes less even than balls, every corner its own light, darker in the hollows between them; as many triangles, and the
+    // corners the faces share stay shared: the light is a corner's place's)
+    { const p = geo.attributes.position, c = geo.attributes.color; for (let k = 0; k < p.count; k++) { if (p.getY(k) < 0.36) continue;
+        const h = Math.sin(p.getX(k) * 127.1 + p.getY(k) * 311.7 + p.getZ(k) * 74.7) * 43758.5453, d = Math.hypot(p.getX(k), (p.getY(k) - 0.58) * 1.2, p.getZ(k)), q = (0.68 + 0.6 * (h - Math.floor(h))) * (0.8 + 0.2 * sstep(0.12, 0.34, d));
+        c.setXYZ(k, c.getX(k) * q, c.getY(k) * q, c.getZ(k) * q); } } geo.computeBoundingSphere(); return [geo];
   };
   LK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
     if (sp !== 0 && sp !== 3) return [sp, hgt, wid, col];   // (the bushes and the grass tussocks as they are)
@@ -184,6 +202,26 @@
      twos, the heavy verge as built), the walls and the tufts divided into compact pieces (ZID, ROB vertices at most: what is out of
      view is not drawn, in the shadow pass neither). Measured on the six places of tests/browser/perf.test.mjs. Every triangle stays as it was built: its place, normal, colour, UV, material and shadow.
      The new objects are made under World's own generator (API.ownRnd): a seeded race runs as before. ---- */
+  /* ---- the masonry's picture, Kotor's own (3.5 m a tile, seamless, as the shared one): rough grey limestone blocks of many sizes, close joints. The shared
+     one's even courses with wide dark mortar round pale stones read as new brickwork. The stone's hue: the satellite's bare limestone, 0.44 / 0.47 / 0.38,
+     a little greyer. The stones: cells round jittered points, wider than tall, in loose courses; drawn once. The stones' size is an estimate without a source ---- */
+  let ZT = null;
+  function kamen() {
+    if (ZT) return ZT;
+    const S = 256, R = API.rng(4151), NY = 9, pts = [];
+    for (let j = 0; j < NY; j++) { const n = 5 + Math.floor(R() * 3), o = R(); for (let i = 0; i < n; i++) pts.push([((i + o + (R() - 0.5) * 0.55) / n + 1) % 1 * S, ((j + 0.5 + (R() - 0.5) * 0.5) / NY + 1) % 1 * S, 0.86 + 0.24 * R(), (R() - 0.5) * 0.04, R()]); }
+    const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), im = g.createImageData(S, S), D = im.data;
+    const nq = 32, N1 = new Float32Array(nq * nq).map(() => R()), nz = (x, y) => { x = x / S * nq; y = y / S * nq; const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = (p, q) => N1[(q % nq) * nq + p % nq]; return (a(i, j) * (1 - u) + a(i + 1, j) * u) * (1 - v) + (a(i, j + 1) * (1 - u) + a(i + 1, j + 1) * u) * v; };
+    const w = (d) => d - S * Math.round(d / S);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const n1 = nz(x, y), n2 = nz(y, x), px = x + (n1 - 0.5) * 7, py = y + (n2 - 0.5) * 5; let a = 1e9, b = 1e9, m = null;
+      for (const p of pts) { const dx = w(px - p[0]) * 0.62, dy = w(py - p[1]), d = Math.max(Math.abs(dx), Math.abs(dy)) * 0.85 + Math.hypot(dx, dy) * 0.15; if (d < a) { b = a; a = d; m = p; } else if (d < b) b = d; }
+      const e = (b - a) / 2, joint = sstep(0.3, 2.1, e), dy = w(py - m[1]);   // (the joint; the stone's rounded edge: lit above, shaded below)
+      const l = 148 * m[2] * (0.88 + 0.24 * nz(x * 3 % S, y * 3 % S)) * (0.55 + 0.45 * joint) * (1 - 0.008 * dy) * (0.9 + 0.2 * nz(x, 9)), t = m[3], li = m[4] > 0.8 ? 0.02 : 0;
+      const k = (y * S + x) * 4; D[k] = l * (1 + t - li); D[k + 1] = l * (1 + t * 0.5); D[k + 2] = l * (0.965 - t - 2 * li); D[k + 3] = 255; }
+    g.putImageData(im, 0, 0);
+    ZT = new THREE.CanvasTexture(c); ZT.wrapS = ZT.wrapT = THREE.RepeatWrapping; ZT.anisotropy = 4; return ZT;
+  }
   const KOS = [[1000, 8], [2000, 2]], ZID = 8000, ROB = 4000, STONE = [0.94, 0.97, 1.06];
   const plain = (m) => { if (!m || !m.isMesh || m.isInstancedMesh || !m.material || Array.isArray(m.material) || !m.geometry || m.geometry.index || m.children.length || m.position.lengthSq() || m.matrix.elements.some((e, k) => e !== (k % 5 ? 0 : 1))) return false;
     const A = m.geometry.attributes; return !!A.position && A.position.count >= 3 && A.position.count % 3 === 0 && Object.keys(A).every(k => A[k].array instanceof Float32Array && !A[k].isInterleavedBufferAttribute && A[k].count === A.position.count); };
@@ -231,13 +269,14 @@
         swap(run, [meshOf(run[0], run.map(m => [m, 0, V(m)]))]); st.cesta[0] += run.length; st.cesta[1]++; } }
     // the walls and the parapets: the big mesh with a texture of the world's own that is drawn whole
     for (const m of ch) if (m.parent === root && plain(m) && V(m) > ZID * 2 && m.material.map && (out.ownTex || []).includes(m.material.map)) {
+      { const t = kamen(), q = out.ownTex.indexOf(m.material.map); m.material.map = t; out.ownTex[q] = t; }
       const c = m.geometry.attributes.color; if (c) for (let k = 0; k < c.array.length; k += c.itemSize) { c.array[k] *= STONE[0]; c.array[k + 1] *= STONE[1]; c.array[k + 2] *= STONE[2]; }   // (the masonry's limestone a little greyer)
       const p = divide([m], ZID); swap([m], p); st.zid[0]++; st.zid[1] += p.length; }
     // the tufts (js/world-chase-bt*.js: 'rob'): those of one material and one shadow together, then in pieces
     const robs = [], sets = []; root.traverse(m => { if (m.name === 'rob' && m.userData.rob && plain(m)) robs.push(m); });
     // (the dry grass and its tufts of the shared mixes are straw yellow; on the satellite picture of 22 July 2025 the dry grass by the road is grey-green, about 0.47 0.485 0.40)
     const seen = new Set(); for (const m of robs) { const c = m.geometry.attributes.color; if (!c || seen.has(c.array)) continue; seen.add(c.array);
-      for (let k = 0; k < c.array.length; k += c.itemSize) suho(c.array, k); }
+      for (let k = 0; k < c.array.length; k += c.itemSize) { suho(c.array, k); kamen2(c.array, k); } }
     // (the same dry grass and tufts of the mixes merged into the road's own pieces, js/world-chase-bt27.js: no name, no texture; only their straw hue)
     root.traverse(m => { const c = plain(m) && !m.material.map && m.geometry.attributes.color, a = c && c.array; if (!c || seen.has(a)) return; seen.add(a);
       for (let k = 0; k < a.length; k += c.itemSize) { const r = a[k], g = a[k + 1], b = a[k + 2]; if (r > 0.3 && g > 0.86 * r && g < 0.98 * r && b > 0.5 * r && b < 0.7 * r) suho(a, k); } });
@@ -249,6 +288,10 @@
   // a straw-yellow vertex colour (red not under green, blue well under both; not the reds of signs) into the satellite picture's dry grass, its own light and shade kept
   const SUHO = [0.47, 0.485, 0.4], suho = (a, k) => { const r = a[k], g = a[k + 1], b = a[k + 2]; if (!(r >= g && g > 0.8 * r && b < 0.86 * r)) return;
     const l = (r + g + b) / 1.35 * 0.86; for (let e = 0; e < 3; e++) a[k + e] = SUHO[e] * l; };
+
+  // a pale grey vertex of the ribs and the plates of stone along the road (red, green and blue near one another, over 0.48 bright) down to the crags' own grey: white plates before
+  const kamen2 = (a, k) => { const r = a[k], g = a[k + 1], b = a[k + 2], m = (r + g + b) / 3; if (m < 0.48 || Math.max(r, g, b) - Math.min(r, g, b) > 0.16 * m) return;
+    const q = (0.48 + (m - 0.48) * 0.35) / m; a[k] *= q; a[k + 1] *= q; a[k + 2] *= q; };
 
   /* ---- what is far off, on NIZKA alone (the phones; K567): from the hairpins the clear air shows half of the road and all its small things at once.
      Past 60 m the stones and the boulders take the light shape the trees have there (API.treeLod); beyond FAR_D m the tufts and the ribs of stone along
