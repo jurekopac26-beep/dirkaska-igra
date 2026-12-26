@@ -104,7 +104,7 @@
       put: (soft, g, x, y, z, o, R, c, sl) => { const u = R(), h = R(), k = 1 + 0.6 * Math.min(1, (o - 8) / 52);
         if (c === 1) {   // under the forest: the leaf litter, the ferns, the undergrowth
           if (u < 0.45) { soil(soft, g, x, z, (1.0 + R() * 1.2) * k, C_(R, R() < 0.7 ? UJ.leaf : UJ.earth), R, 0.05); return 'listje'; }
-          if (u < 0.75) { tuft(soft.get(x, z), x, y, z, (0.4 + h * 0.35) * k, 0.35 + h * 0.3, C_(R, UJ.fern, 0.03), R, 6); return 'praprot'; }
+          if (u < 0.75) { tuft(soft.get(x, z), x, y, z, (0.4 + h * 0.35) * k, 0.35 + h * 0.3, C_(R, UJ.fern, 0.03), R, 6, 4); return 'praprot'; }
           cushion(soft.get(x, z), x, y, z, (0.6 + h * 0.6) * k, 0.4 + h * 0.4, C_(R, UJ.bush, 0.025), R); return 'grmi'; }
         if (u < 0.55) { const v = R();
           const col = (sl > 0.9 || rock(c)) && v < 0.6 ? C_(R, UJ.earth) : v < 0.5 ? C_(R, UJ.gr) : v < 0.82 ? C_(R, UJ.grY) : C_(R, UJ.earth);
@@ -139,7 +139,7 @@
           soil(soft, g, x, z, (0.9 + R() * 1.1) * k, C_(R, u < 0.75 ? RR.moss : RR.red), R, 0.05); return 'mah'; }
         if (c === 1) {   // the forest's floor: the litter, the ferns, the shrubs at its edge
           if (u < 0.6) { soil(soft, g, x, z, (1.4 + R() * 1.6) * k, C_(R, R() < 0.7 ? RR.litter : RR.red), R, 0.05); return 'listje'; }
-          if (u < 0.82) { tuft(soft.get(x, z), x, y, z, (0.4 + h * 0.4) * k, 0.35 + h * 0.35, C_(R, RR.fern, 0.03), R, 6); return 'praprot'; }
+          if (u < 0.82) { tuft(soft.get(x, z), x, y, z, (0.4 + h * 0.4) * k, 0.35 + h * 0.35, C_(R, RR.fern, 0.03), R, 6, 4); return 'praprot'; }
           cushion(soft.get(x, z), x, y, z, (0.6 + h * 0.6) * k, 0.4 + h * 0.45, C_(R, RR.bush, 0.025), R); return 'grmi'; }
         if (u < 0.72) { const v = R(), col = v < 0.62 ? C_(R, hi ? RR.straw : RR.lush) : v < 0.85 ? C_(R, hi ? RR.lush : RR.red) : C_(R, RR.red);
           soil(soft, g, x, z, (1.8 + R() * 2.0) * k, col, R, 0.06); return 'zaplate'; }

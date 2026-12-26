@@ -22,7 +22,7 @@
     edge: { ok: (c, sl) => (c === 0 || c === 1 || c === 2) && sl < 1.0 ? 0.85 : 0, n: [3, 5],
       put: (S, x, y, z, h, R) => { tuft(S.g(x, z), x, y, z, 0.3 + h * 0.24, 0.45 + h * 0.4, vary(mix3(S.c.gr, S.c.gr2, R()), R, 0.03), R, 5); S.st.trava++; } },
     mid: { ok: (c, sl, x, z, w) => (c === 3 || sl > 1.1) ? 0 : c === 1 || w > 0.3 ? 0.9 : 0.65, n: [3, 5], wood: true, litter: 0.3, lit: 'leaf', lr: [0.8, 1.5], ln: 'listje', litW: true,
-      put: (S, x, y, z, h, R, w) => { if (w > 0.3 || R() < 0.3) { cushion(S.g(x, z), x, y, z, 0.55 + h * 0.55, 0.45 + h * 0.45, vary(R() < 0.55 ? S.c.fern : S.c.under, R, 0.03), R); S.st.praprot++; }
+      put: (S, x, y, z, h, R, w) => { if (w > 0.3 || R() < 0.3) { cushion(S.g(x, z), x, y, z, 0.55 + h * 0.55, 0.45 + h * 0.45, vary((S.pr = R() < 0.55) ? S.c.fern : S.c.under, R, 0.03), R, S.pr ? 4 : 1); S.st.praprot++; }
         else { tuft(S.g(x, z), x, y, z, 0.34 + h * 0.26, 0.5 + h * 0.45, vary(mix3(S.c.gr, S.c.straw, R() * 0.4), R, 0.03), R, 5); S.st.trava++; } } },
     far: { ok: (c, sl, x, z, w) => (c === 0 || c === 1 || c === 2) && sl < 0.9 ? 0.45 : 0, n: [2, 4],
       put: (S, x, y, z, h, R, w) => { if (w > 0.3) { cushion(S.g(x, z), x, y, z, 0.6 + h * 0.5, 0.5 + h * 0.4, vary(S.c.under, R, 0.03), R); S.st.praprot++; }

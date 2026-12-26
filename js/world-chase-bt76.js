@@ -147,7 +147,7 @@
       put: (soft, g, x, y, z, d, R, c, sl) => { const u = R(), h = R(), k = 1 + 0.6 * Math.min(1, (d - 3) / 57);
         if (c === 1) {   // the rainforest's floor: the fallen leaves, the red-brown clay, ferns, the broad-leaved undergrowth
           if (u < 0.5) { soil(soft, g, x, z, (1.2 + R() * 1.5) * k, C_(R, R() < 0.7 ? PB.leaf : PB.clay), R, 0.05); return 'listje'; }
-          if (u < 0.78) { tuft(soft.get(x, z), x, y, z, (0.45 + h * 0.4) * k, 0.35 + h * 0.35, C_(R, PB.fern, 0.03), R, 6); return 'praprot'; }
+          if (u < 0.78) { tuft(soft.get(x, z), x, y, z, (0.45 + h * 0.4) * k, 0.35 + h * 0.35, C_(R, PB.fern, 0.03), R, 6, 4); return 'praprot'; }
           cushion(soft.get(x, z), x, y, z, (0.6 + h * 0.7) * k, 0.45 + h * 0.45, C_(R, PB.bush, 0.025), R); return 'grmi'; }
         if (rock(c) && u < 0.4) { cushion(soft.get(x, z), x, y + 0.04, z, (0.3 + h * 0.4) * k, 0.2 + h * 0.3, C_(R, PB.rock, 0.02), R); return 'kamni'; }
         if (u < 0.6) { const v = R(), col = v < 0.48 ? C_(R, PB.gr) : v < 0.8 ? C_(R, PB.lime) : C_(R, sl > 0.8 ? PB.clay : PB.leaf);

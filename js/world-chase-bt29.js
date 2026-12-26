@@ -33,7 +33,7 @@
         : r < 0.7 ? P(R, [0.47, 0.5, 0.29], [0.52, 0.53, 0.32], 0.8, 1.0)   // (short puna grass)
         : P(R, [0.58, 0.56, 0.36], [0.62, 0.59, 0.38], 0.7, 1.0); },   // (ichu drying to straw)
     tuft: (R) => vary(mix3([0.7, 0.64, 0.4], [0.58, 0.57, 0.33], R()), R, 0.03) };
-  const CUB = { step: 3.4, n: 2, reach: 7, share: 0.45, maxSl: 1.5, sl: 0.85, bushShare: 0.2,
+  const CUB = { bushV: 5, step: 3.4, n: 2, reach: 7, share: 0.45, maxSl: 1.5, sl: 0.85, bushShare: 0.2,
     patch: (R, sl) => { const r = R();
       return sl > 0.9 && r < 0.5 ? P(R, [0.52, 0.51, 0.47], [0.56, 0.54, 0.5], 0.6, 0.8)   // (grey stones)
         : r < 0.3 ? P(R, [0.46, 0.42, 0.32], [0.5, 0.45, 0.34], 0.9, 1.1)   // (soil)
@@ -56,7 +56,7 @@
         : r < 0.8 ? P(R, [0.3, 0.46, 0.17], [0.36, 0.5, 0.2], 0.8, 1.0)   // (short wet grass)
         : P(R, [0.27, 0.27, 0.17], [0.31, 0.3, 0.19], 0.7, 0.9); },   // (dark forest litter)
     tuft: (R) => vary(mix3([0.3, 0.5, 0.17], [0.4, 0.55, 0.21], R()), R, 0.03) };
-  const ELB = { step: 3.4, n: 2, reach: 7, share: 0.45, maxSl: 1.5, sl: 0.85, bushShare: 0.35,
+  const ELB = { bushV: 4, step: 3.4, n: 2, reach: 7, share: 0.45, maxSl: 1.5, sl: 0.85, bushShare: 0.35,
     patch: (R, sl) => { const r = R();
       return sl > 0.9 && r < 0.45 ? P(R, [0.47, 0.45, 0.42], [0.52, 0.5, 0.46], 0.7, 0.9)   // (grey gneiss grit)
         : r < 0.35 ? P(R, [0.52, 0.34, 0.24], [0.56, 0.37, 0.26], 0.9, 1.1)   // (laterite of the cuts)

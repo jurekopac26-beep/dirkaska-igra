@@ -117,7 +117,7 @@
       for (let q = 0; q < n; q++) { const x = gx + (R() - 0.5) * 6, z = gz + (R() - 0.5) * 6, h = R();
         if (!free(x, z, 34)) continue;
         if (glade && R() < 0.3) { cushion(soft.get(x, z), x, gH(x, z), z, 0.8 + h * 0.6, 0.9 + h * 0.7, vary(mix3(SP.young, gc(x, z), 0.2), R, 0.03), R); st.mlade++; }
-        else { cushion(soft.get(x, z), x, gH(x, z), z, 0.7 + h * 0.6, 0.55 + h * 0.4, vary(mix3(SP.fern, gc(x, z), 0.15), R, 0.03), R); st.praprot++; }
+        else { cushion(soft.get(x, z), x, gH(x, z), z, 0.7 + h * 0.6, 0.55 + h * 0.4, vary(mix3(SP.fern, gc(x, z), 0.15), R, 0.03), R, 4); st.praprot++; }
       }
     });
     soft.done();

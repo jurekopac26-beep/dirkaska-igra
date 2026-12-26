@@ -23,7 +23,7 @@
     mid: { ok: (c, sl) => (c === 0 || c === 2) && sl < 1.0 ? 0.7 : c === 1 && sl < 1.0 ? 0.35 : 0, n: [2, 4], litter: 0.3, lit: 'soil', lr: [0.8, 1.5], ln: 'prst',
       put: (S, x, y, z, h, R) => { const r = R();
         if (r < 0.14) { const g = S.g(x, z), col = vary(S.c.agave, R, 0.02);   // (an agave: a low wide rosette and its taller narrow heart)
-          cushion(g, x, y, z, 0.65 + h * 0.4, 0.42 + h * 0.25, col, R); tuft(g, x, y + 0.2, z, 0.32 + h * 0.15, 0.55 + h * 0.3, col, R, 6); S.st.agava++; }
+          if (cushion(g, x, y, z, 0.65 + h * 0.4, 0.42 + h * 0.25, col, R, 5)) R(); else tuft(g, x, y + 0.2, z, 0.32 + h * 0.15, 0.55 + h * 0.3, col, R, 6); S.st.agava++; }
         else if (r < 0.5) { cushion(S.g(x, z), x, y, z, 0.5 + h * 0.45, 0.32 + h * 0.25, vary(S.c.shrub, R, 0.025), R); S.st.grm++; }
         else { tuft(S.g(x, z), x, y, z, 0.36 + h * 0.26, 0.48 + h * 0.36, vary(mix3(S.c.olive, S.c.straw, R()), R, 0.03), R, 5); S.st.trava++; } } },
     far: { ok: (c, sl, x, z, w) => (c === 0 || c === 2) && sl < 0.9 ? 0.45 * (1 - w * 0.6) : 0, n: [2, 4],
@@ -39,7 +39,7 @@
     edge: { ok: (c, sl) => (c === 0 || c === 1 || c === 2) && sl < 0.9 ? 0.8 : c === 6 && sl < 0.9 ? 0.4 : 0, n: [3, 4],
       put: (S, x, y, z, h, R) => { tuft(S.g(x, z), x, y, z, 0.32 + h * 0.26, 0.5 + h * 0.45, vary(mix3(S.c.gr, S.c.gr2, R()), R, 0.03), R, 5); S.st.trava++; } },
     mid: { ok: (c, sl, x, z, w) => (c === 0 || c === 1 || c === 2) && sl < 1.1 ? (w > 0.25 || c === 1 ? 0.9 : 0.5) : 0, n: [2, 4], litter: 0.3, lit: 'lat', lr: [0.8, 1.5], ln: 'laterit', wood: true,
-      put: (S, x, y, z, h, R, w) => { if (w > 0.25 || R() < 0.3) { cushion(S.g(x, z), x, y, z, 0.6 + h * 0.6, 0.48 + h * 0.5, vary(R() < 0.6 ? S.c.fern : S.c.under, R, 0.03), R); S.st.praprot++; }
+      put: (S, x, y, z, h, R, w) => { if (w > 0.25 || R() < 0.3) { cushion(S.g(x, z), x, y, z, 0.6 + h * 0.6, 0.48 + h * 0.5, vary((S.pr = R() < 0.6) ? S.c.fern : S.c.under, R, 0.03), R, S.pr ? 4 : 1); S.st.praprot++; }
         else { tuft(S.g(x, z), x, y, z, 0.36 + h * 0.26, 0.55 + h * 0.45, vary(S.c.gr, R, 0.03), R, 5); S.st.trava++; } } },
     far: { ok: (c, sl, x, z, w) => (c === 0 || c === 2) && sl < 0.9 ? 0.5 * (1 - w) : 0, n: [2, 4],
       put: (S, x, y, z, h, R) => { tuft(S.g(x, z), x, y, z, 0.45 + h * 0.3, 0.8 + h * 0.6, vary(S.c.gr2, R, 0.03), R, 5); S.st.trava++; } },

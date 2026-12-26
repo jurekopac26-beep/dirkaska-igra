@@ -15,8 +15,8 @@
   const mix3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
   const dk = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
   // (tuft in cushion: na odprtih progah ju nariše js/world-podrast.js kot travni šop in nizek grm, v katerikoli kos gresta; stožec ostane samo na zamrznjenih. Kos iz softScen označi World.podrast.kos: zaplate v njem dobijo mehak rob)
-  const tuft = (g, x, y, z, w, h, col, R, n) => { const a = R() * TAU; if (World.podrast && World.podrast.sop(0, x, y, z, w, h, col, a)) return; cone(g, x, y - 0.08, z, w, h, n || 5, [col[0] * 0.62, col[1] * 0.66, col[2] * 0.6], col, a); };
-  const cushion = (g, x, y, z, w, h, col, R) => { const a = R() * TAU; if (World.podrast && World.podrast.sop(1, x, y, z, w, h, col, a)) return; cone(g, x, y - 0.1, z, w, h, 6, dk(col, 0.7), [col[0] * 1.12, col[1] * 1.14, col[2] * 1.05], a); };   // a low wide shrub
+  const tuft = (g, x, y, z, w, h, col, R, n, v) => { const a = R() * TAU; if (World.podrast && World.podrast.sop(v || 0, x, y, z, w, h, col, a)) return; cone(g, x, y - 0.08, z, w, h, n || 5, [col[0] * 0.62, col[1] * 0.66, col[2] * 0.6], col, a); };
+  const cushion = (g, x, y, z, w, h, col, R, v) => { const a = R() * TAU; if (World.podrast && World.podrast.sop(v || 1, x, y, z, w * (v === 4 ? 0.8 : 1), h * (v === 5 ? 1.5 : 1), col, a)) return true;   /* v: 4 = a fern, 5 = an agave (js/world-podrast.js) */  cone(g, x, y - 0.1, z, w, h, 6, dk(col, 0.7), [col[0] * 1.12, col[1] * 1.14, col[2] * 1.05], a); };   // a low wide shrub
   const soil = (scen, gH, gx, gz, rr, col, R, lift, sides) => {   // bare ground: a low irregular patch lying on the terrain (sides: its corners, 7 unless given)
     const k = sides || 7, a0 = R() * TAU, rim = [col[0] * 0.9 + 0.05, col[1] * 0.9 + 0.07, col[2] * 0.9 + 0.03], g = scen.get(gx, gz), up = lift || 0.05, ctr = [gx, gH(gx, gz) + up + 0.02, gz], P = [];
     for (let q = 0; q < k; q++) { const a = a0 + q / k * TAU, r = rr * (0.65 + R() * 0.6), x = gx + Math.cos(a) * r, z = gz + Math.sin(a) * r * 0.75; P.push([x, gH(x, z) + up, z]); }

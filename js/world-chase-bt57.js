@@ -107,7 +107,7 @@
       for (let q = 0, n = 3 + Math.floor(R() * 4); q < n; q++) {
         const x = gx + (R() - 0.5) * 8, z = gz + (R() - 0.5) * 8, h = R();
         if (!free(x, z, 2.5) || !green(x, z)) continue;
-        if (R() < 0.15 + w * 0.6) { cushion(S.get(x, z), x, gH(x, z), z, 0.55 + h * 0.6, 0.42 + h * 0.4, vary(R() < 0.6 ? EL.fern : EL.under, R, 0.03), R); st.praprot++; }
+        if (R() < 0.15 + w * 0.6) { cushion(S.get(x, z), x, gH(x, z), z, 0.55 + h * 0.6, 0.42 + h * 0.4, vary((st.pr = R() < 0.6) ? EL.fern : EL.under, R, 0.03), R, st.pr ? 4 : 1); st.praprot++; }
         else { tuft(S.get(x, z), x, gH(x, z), z, 0.42 + h * 0.34, 0.6 + h * 0.6, vary(mix3(EL.gr2, EL.seed, R() * 0.5), R, 0.03), R, 5); st.trava++; }
       } });
     S.done();

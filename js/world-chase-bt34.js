@@ -118,7 +118,7 @@
     patch: (R, sl) => { const r = R();
       return r < 0.4 ? P(R, UJ.gr[0], UJ.gr[1], 0.9, 1.2) : r < 0.7 || sl > 0.9 ? P(R, UJ.earth[0], UJ.earth[1], 0.8, 1.0) : P(R, UJ.leaf[0], UJ.leaf[1], 0.8, 1.0); },
     tuft: (R) => T_(R, UJ.tall[0], UJ.tall[1]),
-    bush: (R) => mute(vary(UJ.fern, R, 0.025), 0.97),   // (the ferns' and the undergrowth's low clumps)
+    bushV: 4, bush: (R) => mute(vary(UJ.fern, R, 0.025), 0.97),   // (the ferns' and the undergrowth's low clumps)
     skip: (x, z) => !!look && Math.hypot(x - look.x, z - look.z) < 16 });
   const ujarras = (ctx) => {
     if (!ctx.out || !ctx.root || !ctx.out.matV || !BT.verge || !BT.bank || !API.vrGround) return;

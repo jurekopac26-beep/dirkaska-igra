@@ -33,7 +33,7 @@
       for (let q = 0, n = 3 + Math.floor(R() * 4); q < n; q++) {
         const x = gx + (R() - 0.5) * 5, z = gz + (R() - 0.5) * 5, h = R();
         if (!free(x, z, 1.8)) continue;
-        cushion(soft.get(x, z), x, gH(x, z), z, 0.7 + h * 0.6, 0.6 + h * 0.45, vary(mix3(FERN, gc(x, z), 0.15), R, 0.03), R); st.praprot++;
+        cushion(soft.get(x, z), x, gH(x, z), z, 0.7 + h * 0.6, 0.6 + h * 0.45, vary(mix3(FERN, gc(x, z), 0.15), R, 0.03), R, 4); st.praprot++;
       }
     });
     soft.done();

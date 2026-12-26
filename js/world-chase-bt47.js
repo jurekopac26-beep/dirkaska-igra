@@ -60,7 +60,7 @@
         const x = gx + (R() - 0.5) * 5, z = gz + (R() - 0.5) * 5, h = R();
         if (!free(x, z, 1) || nrLC(x, z) !== 1) continue;
         if (R() < 0.55) cushion(scen.get(x, z), x, gH(x, z), z, 0.4 + h * 0.4, 0.22 + h * 0.18, vary(SK.under, R, 0.03), R);
-        else tuft(scen.get(x, z), x, gH(x, z), z, 0.4 + h * 0.3, 0.32 + h * 0.26, vary(SK.fern, R, 0.03), R, 6);
+        else tuft(scen.get(x, z), x, gH(x, z), z, 0.4 + h * 0.3, 0.32 + h * 0.26, vary(SK.fern, R, 0.03), R, 6, 4);
         st.podrast++;
       } });
     // ~30-60 m out: loose tussock groups on the dry grass and the heath, a young pine of the heath now and then
