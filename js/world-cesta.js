@@ -301,7 +301,7 @@
       }
       for (let k = 0; k < NP; k++) { const e = [15, 15];
         for (let si = 0; si < 2; si++) for (let d = -3; d <= 3; d++) if (!raw[si][tk(k + d)]) e[si] = Math.min(e[si], Math.round(Math.abs(d) / 4 * 15));
-        D[(NP + k) * 4 + 3] = e[0] * 16 + e[1]; }
+        D[(NP + k) * 4 + 3] = e[0] * 16 + e[1]; if (pr) D[k * 4] = D[(NP + k) * 4 + 3]; }   // (an open road reads no racing line: with the land's rows, which stand for the shoulder's tint, the edge comes with the first row, one read less)
     }
     if (voda) for (let k = 0, q = (rob ? 2 : 1) * NP * 4; k < NP; k++, q += 4) { const e = voda(at(Math.round((k + 0.5) / NP * len / ds))); for (let c = 0; c < 3; c++) D[q + c] = Math.round(clamp(e[c], 0, 1) * 255); }
     const zem = pr ? pr.vrsti(D, NP, rob ? 3 : 2, null) : null, t = new THREE.DataTexture(D, NP, H, THREE.RGBAFormat); if (zem) zem.t = t;   // (the land beside the road, left and right: js/world-prehod.js)
@@ -332,9 +332,9 @@
   vec4 ceN1 = texture2D( uCeN, vec2( ceO, ceS ) / 9.7 );
   vec4 ceN2 = texture2D( uCeN, vec2( ceO / 7.3 + 0.31, ceS / 47.0 ) );
   vec4 ceN3 = ${V.raz || V.lite ? 'ceN1.gbra' : 'texture2D( uCeN, vec2( ceO / 2.3 + 0.5, ceS / 6.1 ) )'};`;
-  const EDGE = (V) => `
-  vec4 ceQ = texture2D( uCeP, vec2( ceS * uCeA.x, ${vrsta(V, 1)} ) );
-  float ceEm = floor( ceQ.a * 255.0 + 0.5 ), ceEl = floor( ceEm / 16.0 );
+  const EDGE = (V) => `${V.pr ? '' : `
+  vec4 ceQ = texture2D( uCeP, vec2( ceS * uCeA.x, ${vrsta(V, 1)} ) );`}
+  float ceEm = floor( ${V.pr ? 'ceP.r' : 'ceQ.a'} * 255.0 + 0.5 ), ceEl = floor( ceEm / 16.0 );
   ceEm = ( ceO < 0.0 ? ceEl : ceEm - ceEl * 16.0 ) / 15.0;
   float ceEd = ceW - ceAo;
   float ceEb = smoothstep( 0.3, 0.7, ceN2.r ) * ( 0.8 + 0.2 * ceT );
@@ -459,7 +459,7 @@ ${V.pr ? RIM(V) : `  diffuseColor.rgb = mix( diffuseColor.rgb, texture2D( uCeM, 
 }`;
   function paintMat(base, cfg, under, R, V) {
     const m = base.clone(), U = { uCeN: { value: noiseTex() }, uCeU: { value: new THREE.Vector3(under[0], under[1], under[2]) }, uCeL: { value: cfg.barva } };
-    const prev = base.onBeforeCompile, key = 'cestaBarva' + (R ? 'R' + (V.raz ? 'Z' : '') + (V.lite ? 'L' : '') : '') + '|' + base.customProgramCacheKey();
+    const prev = base.onBeforeCompile, key = 'cestaBarva' + (R ? 'R' + (V.raz ? 'Z' : '') + (V.pr ? 'T' : '') + (V.lite ? 'L' : '') : '') + '|' + base.customProgramCacheKey();
     if (R) for (const k of V.raz ? ['uCeP', 'uCeA', 'uCeE', 'uCeF', 'uCeD'] : ['uCeP', 'uCeA', 'uCeE', 'uCeF']) U[k] = R[k];
     m.onBeforeCompile = (sh, r) => {
       prev.call(m, sh, r);
