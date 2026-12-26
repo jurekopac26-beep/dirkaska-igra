@@ -8,7 +8,8 @@
    The density: β0 = 3.912 / visibility (the meteorological visibility: the contrast threshold 2 %) at the lowest point of the road, β(h) = β0 ·
    exp(−(h − h0) / H) above it; along a view ray of length d from the camera (height hc) to a vertex Δh higher, the optical depth is
    β0 · exp(−(hc − h0) / H) · d · (1 − exp(−Δh / H)) / (Δh / H), the haze's share 1 − exp(−depth); nothing nearer than NEAR (the player's car
-   as it was). Per vertex (a varying), the world's height from the view matrix and the camera (WebGL1: no inverse in the shader).
+   as it was). Per vertex (a varying), the world's height and the camera's from the view matrix (WebGL1: no inverse in the shader; three.js r128
+   sets cameraPosition only for some materials: in the ground's, the trees' and the rocks' it is always 0, their haze was as from the height 0).
    The fog chunks of three.js are replaced once, when this file loads (before the first material is compiled: no new programs, no stutter,
    #1104); the uniforms are one shared value in every built-in material and in every ShaderMaterial merged from UniformsLib.fog, each only in
    one stage (no precision to match between the stages). Off (hzP.w = 0, the default, and on every track without def.megla, on test and
@@ -49,13 +50,13 @@
       '\thzV = vec4( 0.0 );',
       '\tif ( hzP.w > 0.0 ) {',
       '\t\tvec3 hzW = vec3( dot( viewMatrix[ 0 ].xyz, mvPosition.xyz ), dot( viewMatrix[ 1 ].xyz, mvPosition.xyz ), dot( viewMatrix[ 2 ].xyz, mvPosition.xyz ) );',
-      '\t\tfloat hzD = length( hzW );',
+      '\t\tfloat hzD = length( hzW ), hzH = - dot( viewMatrix[ 1 ].xyz, viewMatrix[ 3 ].xyz ) - hzP.z;',   // (hzH: the camera above the lowest road point)
       '\t\tfloat hzB = clamp( hzP.y * hzW.y, - 8.0, 8.0 );',
       '\t\tfloat hzE = abs( hzB ) > 1e-4 ? ( 1.0 - exp( - hzB ) ) / hzB : 1.0;',
-      '\t\tfloat hzO = hzP.x * exp( - hzP.y * max( cameraPosition.y - hzP.z, - 500.0 ) ) * max( 0.0, hzD - hzC.w ) * hzE;',
+      '\t\tfloat hzO = hzP.x * exp( - hzP.y * max( hzH, - 500.0 ) ) * max( 0.0, hzD - hzC.w ) * hzE;',
       '\t\tif ( hzN.x > 0.0 ) {',
       '\t\t\tfloat hzB1 = clamp( hzN.y * hzW.y, - 8.0, 8.0 );',
-      '\t\t\thzO += hzN.x * exp( - hzN.y * max( cameraPosition.y - hzP.z, - 100.0 ) ) * max( 0.0, hzD - hzC.w ) * ( abs( hzB1 ) > 1e-4 ? ( 1.0 - exp( - hzB1 ) ) / hzB1 : 1.0 );',
+      '\t\t\thzO += hzN.x * exp( - hzN.y * max( hzH, - 100.0 ) ) * max( 0.0, hzD - hzC.w ) * ( abs( hzB1 ) > 1e-4 ? ( 1.0 - exp( - hzB1 ) ) / hzB1 : 1.0 );',
       '\t\t}',
       '\t\tfloat hzK = hzD > 0.0 ? pow( max( dot( hzW / hzD, hzS.xyz ), 0.0 ), 8.0 ) * hzS.w : 0.0;',
       '\t\thzV = vec4( mix( hzF.rgb, hzC.rgb, hzK ), min( 1.0 - exp( - hzO ), hzF.w ) );',
