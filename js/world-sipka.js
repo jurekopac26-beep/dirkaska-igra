@@ -58,7 +58,7 @@
 
     /* ---- the ground's colours. Under the beeches (WorldCover: trees) last year's leaves with green patches; the open ridge a summer meadow half gone to straw, the
        drier the higher (the photograph in docs/zasluge/sipka.md); the shader below reads from the colour what lies there: brown is leaves, green or straw grass, grey bare ---- */
-    const LEAVES = [0.47, 0.34, 0.215], LEAVES2 = [0.37, 0.262, 0.165], HERB = [0.27, 0.355, 0.15], GREEN = [0.365, 0.435, 0.195], STRAW = [0.64, 0.565, 0.335], BUSH = [0.31, 0.375, 0.165];
+    const LEAVES = [0.425, 0.328, 0.225], LEAVES2 = [0.335, 0.258, 0.177], HERB = [0.262, 0.335, 0.165], GREEN = [0.355, 0.405, 0.21], STRAW = [0.6, 0.54, 0.352], BUSH = [0.3, 0.355, 0.178];
     function gcol(x, z, A, C, dd) {
       const wf = vrLCf(x, z, 1), ws = vrLCf(x, z, 2), w3 = vrLCf(x, z, 3), n1 = vn(x / 31 + 7, z / 31 - 3), n2 = vn(x / 8.5 - 11, z / 8.5 + 5);
       const bare = 1 - sstep(0.2, 0.34, (C[1] - C[2]) / Math.max(0.05, C[1])), hi = sstep(1180, 1290, A), dry = clamp(0.3 + 0.32 * hi + 0.95 * (n1 - 0.5) + 0.5 * (n2 - 0.5), 0, 1);
@@ -219,15 +219,19 @@
       for (const [a, c, d] of F) { const p = mid(a, c), q = mid(c, d), r = mid(d, a); F2.push([a, p, r], [p, c, q], [r, q, d], [p, q, r]); }
       return [{ V, F }, { V: V2, F: F2 }];
     })();
+    // the vertices that are leaves or needles, for crownShader below: attribute aLf = [the direction out of the clump, how fine its leaves are]; needles [0, how near the
+    // twig's tip, 0, below 0]; wood all 0
+    const lf = (b, i, v, w) => { (b.lf || (b.lf = []))[i] = [v[0], v[1], v[2], w]; return i; };
+    const done = (b) => { const g = b.geometry(), n = g.attributes.position.count, a = new Float32Array(n * 4), L = b.lf || []; for (let i = 0; i < n; i++) if (L[i]) a.set(L[i], i * 4); g.setAttribute('aLf', new THREE.BufferAttribute(a, 4)); return g; };
     // the clumps [x, y, z, r, sy] of a crown round (0, cy, 0): dark inside and underneath, warm and light on the outside and on top; g: the grain of the leaves, from vertex to vertex
-    function crown(b, L, col, R, fine, cy, jit, g, cut) {
+    function crown(b, L, col, R, fine, cy, jit, g, cut, lv) {
       for (const [x, y, z, r, sy] of L) {
         const { V, F } = ICO[fine], id = [], tone = 0.9 + 0.2 * R(), warm = 0.94 + 0.12 * R();
         for (const v of V) {
           const k = 1 + (R() - 0.5) * jit, px = x + v[0] * r * k, py = y + v[1] * r * sy * k, pz = z + v[2] * r * k, o = nrm(px, (py - cy) * 0.9 + 0.1, pz);
           const n = nrm(v[0] * 0.6 + o[0] * 0.5, v[1] / sy * 0.6 + o[1] * 0.5 + 0.22, v[2] * 0.6 + o[2] * 0.5), up = v[1] * 0.5 + 0.5, ou = clamp((v[0] * o[0] + v[1] * o[1] + v[2] * o[2]) * 0.5 + 0.5, 0, 1);
-          const s = (0.42 + 0.78 * (0.5 * up * up + 0.5 * ou * ou)) * tone * (1 + (R() - 0.5) * g), t = up * ou;
-          id.push(b.v(px, py, pz, n[0], n[1], n[2], [col[0] * s * (0.94 + 0.2 * t) * warm, col[1] * s, col[2] * s * (1.04 - 0.22 * t)]));
+          const s = (0.56 + 0.62 * (0.5 * up * up + 0.5 * ou * ou)) * tone * (1 + (R() - 0.5) * g), t = up * ou;
+          id.push(lf(b, b.v(px, py, pz, n[0], n[1], n[2], [col[0] * s * (0.94 + 0.2 * t) * warm, col[1] * s, col[2] * s * (1.04 - 0.22 * t)]), [v[0], v[1] / sy, v[2]], lv || 1));
         }
         for (const f of F) if (cut == null || (V[f[0]][1] + V[f[1]][1] + V[f[2]][1]) / 3 >= cut) b.t(id[f[0]], id[f[1]], id[f[2]], [x, y, z]);
       }
@@ -239,33 +243,60 @@
     }
     const BARK = [0.57, 0.56, 0.51], MOSS = [0.36, 0.385, 0.27], BARK2 = [0.5, 0.49, 0.44];   // (the beech's smooth grey bark, green at its foot)
     const ring = (n, r, y, s, sy, R, a0) => { const L = []; for (let k = 0; k < n; k++) { const a = a0 + (k + (R() - 0.5) * 0.5) / n * TAU, q = r * (0.88 + 0.24 * R()); L.push([Math.cos(a) * q, y + (R() - 0.5) * 0.07, Math.sin(a) * q, s * (0.9 + 0.2 * R()), sy]); } return L; };
-    function beech(fine) {   // the high forest's beech: bare grey trunk to a third of its height or more, a tall dome over it
-      const b = new API.AB(), R = rng(6621), col = [0.245, 0.365, 0.135], n = fine ? 7 : 5;
+    // (the shapes are one unit high and wide; LOOK.tree draws the forest's beech about 1.7 times as high as wide, so a clump of sy 0.5 comes out nearly round)
+    function beech(fine) {   // the high forest's beech: bare grey trunk to a third of its height or more, a tall dome of many clumps over it
+      const b = new API.AB(), R = rng(6621), col = [0.25, 0.352, 0.15], n = fine ? 7 : 5;
       limb(b, fine ? [[0, -0.03, 0, 0.044], [0, 0.03, 0, 0.029], [0.004, 0.22, 0.003, 0.024], [0.002, 0.52, 0, 0.018]] : [[0, -0.02, 0, 0.032], [0, 0.5, 0, 0.019]], n, fine ? [MOSS, BARK2, BARK, BARK] : [BARK2, BARK]);
-      if (fine) for (let q = 0; q < 5; q++) { const a = q * 2.4 + 0.5, y0 = 0.3 + q * 0.045, l = 0.17 + 0.04 * R(); limb(b, [[0, y0, 0, 0.013], [Math.cos(a) * l, y0 + 0.14, Math.sin(a) * l, 0.005]], 4, [BARK, BARK2]); }
-      const L = [[0, 0.68, 0, 0.21, 1.05], ...ring(4, 0.2, 0.52, 0.155, 0.82, R, 0.4), ...ring(3, 0.17, 0.72, 0.16, 0.86, R, 1.2), [0.02, 0.87, -0.01, 0.15, 0.9]];
-      crown(b, L, col, R, fine ? 1 : 0, 0.6, fine ? 0.24 : 0.28, fine ? 0.3 : 0.16, fine ? null : -0.62); return b.geometry();
+      if (fine) for (let q = 0; q < 6; q++) { const a = q * 2.4 + 0.5, y0 = 0.29 + q * 0.04, l = 0.2 + 0.05 * R(); limb(b, [[0, y0, 0, 0.013], [Math.cos(a) * l, y0 + 0.13, Math.sin(a) * l, 0.005]], 4, [BARK, BARK2]); }
+      const L = [[0, 0.62, 0, 0.27, 0.85], ...ring(5, 0.27, 0.47, 0.17, 0.5, R, 0.4), ...ring(4, 0.27, 0.63, 0.175, 0.52, R, 1.0), ...ring(3, 0.17, 0.79, 0.165, 0.52, R, 0.2), [0.02, 0.91, -0.01, 0.13, 0.6]];
+      crown(b, L, col, R, fine ? 1 : 0, 0.58, fine ? 0.26 : 0.3, fine ? 0.26 : 0.14, fine ? null : -0.62); return done(b);
     }
     function lone() {   // a deciduous tree on its own in the meadow: a short trunk, a broad low dome
-      const b = new API.AB(), R = rng(6623), col = [0.265, 0.375, 0.145]; limb(b, [[0, -0.03, 0, 0.05], [0, 0.05, 0, 0.034], [0.01, 0.4, 0, 0.024]], 6, [MOSS, BARK2, BARK]);
-      crown(b, [[0, 0.6, 0, 0.27, 0.95], ...ring(5, 0.27, 0.44, 0.17, 0.78, R, 0.1), ...ring(4, 0.2, 0.68, 0.17, 0.8, R, 0.7), [0, 0.85, 0.02, 0.16, 0.75]], col, R, 0, 0.52, 0.28, 0.2, -0.7); return b.geometry();
+      const b = new API.AB(), R = rng(6623), col = [0.262, 0.358, 0.155]; limb(b, [[0, -0.03, 0, 0.05], [0, 0.05, 0, 0.034], [0.01, 0.4, 0, 0.024]], 6, [MOSS, BARK2, BARK]);
+      crown(b, [[0, 0.58, 0, 0.3, 0.9], ...ring(6, 0.31, 0.4, 0.165, 0.7, R, 0.1), ...ring(5, 0.27, 0.6, 0.17, 0.72, R, 0.7), ...ring(3, 0.15, 0.78, 0.16, 0.72, R, 0.3), [0, 0.89, 0.02, 0.13, 0.7]], col, R, 0, 0.5, 0.3, 0.2, -0.7, 1.15); return done(b);
     }
-    function bush(fine) {   // a deciduous bush, wide and rounded, its lowest leaves on the ground
-      const b = new API.AB(), R = rng(6627), col = [0.3, 0.395, 0.165];
-      crown(b, [[0, 0.5, 0, 0.36, 1.1], ...ring(5, 0.3, 0.3, 0.22, 1.05, R, 0.2), [0.12, 0.72, -0.08, 0.2, 1.05]], col, R, fine, 0.3, 0.34, 0.3, -0.75); return b.geometry();
+    function bush(fine) {   // a deciduous bush, wide and rounded, of many small clumps; its lowest leaves on the ground
+      const b = new API.AB(), R = rng(6627), col = [0.272, 0.352, 0.165];
+      crown(b, [[0, 0.42, 0, 0.36, 0.95], ...ring(6, 0.35, 0.24, 0.2, 1.0, R, 0.2), ...ring(4, 0.24, 0.55, 0.2, 0.95, R, 0.9), [0.1, 0.78, -0.07, 0.17, 1.0], [-0.13, 0.7, 0.1, 0.15, 1.1]], col, R, fine, 0.26, 0.42, 0.34, -0.72, 2.3); return done(b);
     }
-    function spruce() {   // a spruce: eight drooping tiers, their twigs' tips light, the gaps between them dark
-      const b = new API.AB(), R = rng(6625), n = 7, K = 8, TIP = [0.215, 0.335, 0.225], IN = [0.085, 0.16, 0.115]; limb(b, [[0, -0.02, 0, 0.03], [0, 0.3, 0, 0.02]], 5, [[0.33, 0.27, 0.21], [0.38, 0.3, 0.23]]);
+    function spruce() {   // a spruce: ten drooping tiers, their twigs' tips light, the gaps between them dark
+      const b = new API.AB(), R = rng(6625), n = 9, K = 10, TIP = [0.2, 0.295, 0.21], IN = [0.1, 0.165, 0.122]; limb(b, [[0, -0.02, 0, 0.03], [0, 0.3, 0, 0.02]], 5, [[0.33, 0.27, 0.21], [0.38, 0.3, 0.23]]);
       for (let q = 0; q < K; q++) {
-        const u = q / (K - 1), y = 0.1 + 0.76 * Math.pow(u, 0.92), r = lerp(0.5, 0.08, Math.pow(u, 0.88)) * (0.93 + 0.14 * R()), h = lerp(0.24, 0.14, u), a0 = R() * TAU, inn = [0, y + h * 0.3, 0], id = [], v0 = 0.88 + 0.24 * R(), tip = b.v(0, y + h, 0, 0, 1, 0, IN.map(v => v * 1.3));
-        for (let k = 0; k < 2 * n; k++) { const a = a0 + (k + (R() - 0.5) * 0.4) / (2 * n) * TAU, lo = k % 2 === 0, rr = r * (lo ? 0.9 + 0.2 * R() : 0.62), c = Math.cos(a), s = Math.sin(a), N = nrm(c, lo ? 0.9 : 0.5, s), v = v0 * (0.9 + 0.2 * R()); id.push(b.v(c * rr, y + (lo ? -0.04 * (1.2 - u) : 0.035), s * rr, N[0], N[1], N[2], (lo ? TIP : IN).map(w => w * v))); }
+        const u = q / (K - 1), y = 0.08 + 0.81 * Math.pow(u, 0.94), r = lerp(0.5, 0.06, Math.pow(u, 0.86)) * (0.93 + 0.14 * R()), h = lerp(0.21, 0.11, u), a0 = R() * TAU, inn = [0, y + h * 0.3, 0], id = [], v0 = 0.92 + 0.16 * R(), tip = lf(b, b.v(0, y + h, 0, 0, 1, 0, IN.map(v => v * 1.25)), [0, 0, 0], -1.5);
+        for (let k = 0; k < 2 * n; k++) { const a = a0 + (k + (R() - 0.5) * 0.5) / (2 * n) * TAU, lo = k % 2 === 0, rr = r * (lo ? 0.9 + 0.2 * R() : 0.76 + 0.06 * R()), c = Math.cos(a), s = Math.sin(a), N = nrm(c, lo ? 0.8 : 0.6, s), v = v0 * (0.9 + 0.2 * R()); id.push(lf(b, b.v(c * rr, y - (lo ? 0.032 : -0.006) * (1.2 - u), s * rr, N[0], N[1], N[2], (lo ? TIP : IN).map((w, m) => (lo ? w : lerp(w, TIP[m], 0.35)) * v)), [0, 1, 0], -1.5)); }
         for (let k = 0; k < 2 * n; k++) b.t(id[k], id[(k + 1) % (2 * n)], tip, inn);
       }
-      return b.geometry();
+      return done(b);
+    }
+    /* the crowns' leaves: the picture of the leaves laid over the clumps, as sprays of leaves some 40 cm across and once more finer, light ones over dark gaps; towards a clump's
+       outline, and towards the tips of the spruce's twigs, the gaps are open (discard), so that no ball and no cone shows its edge. Leaves let light through: more of the sky's
+       light. The eye's side from the view space, as Lambert's cameraPosition stays at 0 in three r128; not on the lowest tier. Only where aLf is set: other shapes with the same
+       material stay as they are */
+    function crownShader(mat, P) {
+      const prev = mat.onBeforeCompile, mean = P.mean[0].toFixed(3);
+      mat.onBeforeCompile = (sh, r) => {
+        if (prev) prev.call(mat, sh, r); sh.uniforms.skC = { value: P.t };
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aLf; varying vec4 vLf; varying vec3 vLfP, vLfN, vLfE;')
+          .replace('#include <project_vertex>', ['#include <project_vertex>', 'vLf = aLf; vLfN = normal; vLfE = - mvPosition.xyz; vLfP = position;', '#ifdef USE_INSTANCING',
+            '  vec3 lfS = vec3( length( instanceMatrix[ 0 ].xyz ), length( instanceMatrix[ 1 ].xyz ), length( instanceMatrix[ 2 ].xyz ) );',
+            '  vLfP = position * lfS + instanceMatrix[ 3 ].xyz * vec3( 0.37, 0.0, 0.61 ); if ( aLf.w > 0.0 ) vLf.xyz = normalMatrix * ( mat3( instanceMatrix ) * ( aLf.xyz / ( lfS * lfS ) ) ) * lfS.x;', '#endif'].join('\n'));
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D skC; varying vec4 vLf; varying vec3 vLfP, vLfN, vLfE;')
+          .replace('#include <color_fragment>', ['#include <color_fragment>', 'if ( abs( vLf.w ) > 0.5 ) {', '  vec3 lw = abs( vLfN ); vec2 lu = ( lw.y > max( lw.x, lw.z ) ? vLfP.xz : lw.x > lw.z ? vLfP.zy : vLfP.xy ) * abs( vLf.w );',
+            '  vec2 l1 = texture2D( skC, lu * 0.105 ).rg, l2 = texture2D( skC, lu.yx * 0.31 + 0.37 ).rg; float lt = ( 0.66 * l1.r + 0.34 * l2.r ) / ' + mean + ';',
+            '  float rim = vLf.w > 0.0 ? 1.0 - abs( dot( normalize( vLf.xyz ), normalize( vLfE ) ) ) : vLf.y * vLf.y;',
+            '  if ( lt < 1.06 * smoothstep( 0.3, 1.0, rim ) ) discard;',
+            '  diffuseColor.rgb *= ( 0.3 + 0.72 * lt ) * mix( vec3( 1.0 ), vec3( 1.16, 1.03, 0.8 ), ( l1.g - 0.35 ) * 0.8 );', '}'].join('\n'))
+          .replace('#include <aomap_fragment>', 'if ( abs( vLf.w ) > 0.5 ) reflectedLight.indirectDiffuse *= 1.4;\n#include <aomap_fragment>');
+      };
+      const k0 = mat.customProgramCacheKey ? mat.customProgramCacheKey() : ''; mat.customProgramCacheKey = () => k0 + '|sipkaKrosnje'; mat.needsUpdate = true;
+    }
+    function crowns(o, P) {
+      if (LOD.tier === 0) return 0; const seen = new Set();
+      o.root.traverse((q) => { if (q.isInstancedMesh && q.geometry.attributes.aLf && !seen.has(q.material)) { seen.add(q.material); crownShader(q.material, P); } }); return seen.size;
     }
     const trees = () => { const f = LOD.tier === 0 ? 0 : 1; return [beech(0), lone(), beech(f), bush(0), spruce()]; };   // (the kinds own .. own + 4 of LOOK.tree)
     const byRoad = (x, z) => API.vrDist(x, z) < 11;
-    return { gcol, ground, trees, byRoad, vn };
+    return { gcol, ground, crowns, trees, byRoad, vn };
   })();
 
   let PP = null, st = null;   // (the build's terrain (its noise) and what it planted and built: the tests)
@@ -282,7 +313,8 @@
     exclPush(FLAG[0], FLAG[1], 3); exclPush(SPRING[0], SPRING[1], 3.5);
     exclPush((STEPS[0][0] + STEPS[1][0]) / 2, (STEPS[0][1] + STEPS[1][1]) / 2, 7);
   };
-  LOOK.gcol = VIDEZ.gcol; LOOK.verge = [0.58, 0.52, 0.33, 0.35];
+  LOOK.gcol = VIDEZ.gcol; LOOK.verge = [0.555, 0.505, 0.345, 0.35]; LOOK.shoulderAt = () => 0;   // (grass right up to the asphalt, as in the photograph; the shader draws the dusty, gritty edge)
+ 
   LOOK.treeGeo = VIDEZ.trees;   // (the kinds own .. own + 4 of LOOK.tree: the forest's beech, one alone in the meadow, the finer beech by the road, a bush, a spruce)
 
   /* ---- each tree the shared builder plants (its place by the land cover, its random numbers r2..r4): the forest's tall trees (lc 1) are
@@ -491,7 +523,7 @@
       [px, pz] = W(0, 0.38); box(gw, px, sy + 0.85, pz, 0.06, 0.06, 0.3, r, [0.5, 0.48, 0.4]);   // (the pipe)
       st.spring++;
     }
-    parks(X); VIDEZ.ground(X);
+    parks(X); const G = VIDEZ.ground(X); VIDEZ.crowns(X, G.l);
     out.sipka = st;   // (what was planted and built: the tests)
   };
 
