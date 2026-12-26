@@ -39,24 +39,27 @@
       if (d < STN.d) { STN.d = d; STN.lv = ST.lv[k] + (ST.lv[k + 1] - ST.lv[k]) * t; STN.k = k; } }
     return STN;
   }
-  function eCol(x, z, h, ny, dd) {   // ground colour (times the grey grit map): the grass of the open slopes (lc 0) lush and green with drier golden patches,
+  function eCol(x, z, h, ny, dd) {   // ground colour (times the grey grit map): the grass of the open slopes (lc 0) olive green with straw patches, darker in the hollows,
     // the dark forest floor (lc 1), the scrub (lc 2), the red laterite of the yards (lc 3), bare grey gneiss (lc 4), tea in rows along the contours
     // (lc 6), the fields (lc 7); on the steep faces red earth and grey rock; the red laterite worn bare along the shoulder (dd: metres from it)
     const P = API.VR, A = h + P.D.base, f = P.n4(x, z), q = P.c2(x, z), m = P.c1(x, z);
-    let R = 0.27, G = 0.4, B = 0.15;
-    const lu = sstep(0.34, 0.12, q) * 0.45; R = lerp(R, 0.2, lu); G = lerp(G, 0.33, lu); B = lerp(B, 0.11, lu);   // (the lusher, darker hollows)
-    const dry = sstep(0.6, 0.88, q) * 0.42; R = lerp(R, 0.46, dry); G = lerp(G, 0.45, dry); B = lerp(B, 0.2, dry);   // (the drier, golden patches of the grassland)
-    const fo = vrLCf(x, z, 1) * 0.85; R = lerp(R, 0.19, fo); G = lerp(G, 0.26, fo); B = lerp(B, 0.11, fo);
-    const sh = vrLCf(x, z, 2) * 0.7; R = lerp(R, 0.26, sh); G = lerp(G, 0.35, sh); B = lerp(B, 0.14, sh);
+    let R = 0.3, G = 0.385, B = 0.18;
+    const lu = sstep(0.34, 0.12, q) * 0.6; R = lerp(R, 0.22, lu); G = lerp(G, 0.325, lu); B = lerp(B, 0.125, lu);   // (the lusher, darker hollows)
+    const dry = sstep(0.56, 0.84, q) * 0.62; R = lerp(R, 0.45, dry); G = lerp(G, 0.43, dry); B = lerp(B, 0.23, dry);   // (the drier, golden patches of the grassland)
+    const fo = vrLCf(x, z, 1) * 0.9; R = lerp(R, 0.165, fo); G = lerp(G, 0.21, fo); B = lerp(B, 0.097, fo);
+    const sh = vrLCf(x, z, 2) * 0.75; R = lerp(R, 0.225, sh); G = lerp(G, 0.295, sh); B = lerp(B, 0.128, sh);
     const se = vrLCf(x, z, 3) * 0.55; R = lerp(R, 0.52, se); G = lerp(G, 0.37, se); B = lerp(B, 0.26, se);
-    const te = vrLCf(x, z, 6); if (te > 0) { const rw = 0.5 + 0.5 * Math.sin(A * 1.3 + P.n2(x, z) * 2); R = lerp(R, lerp(0.2, 0.31, rw), te); G = lerp(G, lerp(0.37, 0.5, rw), te); B = lerp(B, lerp(0.11, 0.17, rw), te); }
+    const te = vrLCf(x, z, 6); if (te > 0) { const rw = 0.5 + 0.5 * Math.sin(A * 1.3 + P.n2(x, z) * 2); R = lerp(R, lerp(0.16, 0.3, rw), te); G = lerp(G, lerp(0.22, 0.39, rw), te); B = lerp(B, lerp(0.085, 0.165, rw), te); }
     const fl = vrLCf(x, z, 7) * 0.85; if (fl > 0) { const pt = P.c5(x * 1.4, z * 1.4); R = lerp(R, lerp(0.42, 0.52, pt), fl); G = lerp(G, lerp(0.36, 0.38, pt), fl); B = lerp(B, lerp(0.19, 0.24, pt), fl); }   // (the red-brown tilled earth between the rows)
     const ba = Math.max(vrLCf(x, z, 4), sstep(0.7, 0.9, m) * 0.25); R = lerp(R, 0.42, ba); G = lerp(G, 0.4, ba); B = lerp(B, 0.37, ba);
     R += (f - 0.5) * 0.07; G += (f - 0.5) * 0.07; B += (f - 0.5) * 0.04;
+    const sc = sstep(0.8, 0.92, P.n4(x * 1.7 + 31, z * 1.7 - 17)) * sstep(0.975, 0.9, ny) * (1 - fo) * 0.8; R = lerp(R, 0.47, sc); G = lerp(G, 0.33, sc); B = lerp(B, 0.23, sc);   // (the small red-brown scars of bare earth on the open slopes)
     const st = sstep(0.7, 0.42, ny) * (dd < 30 ? 0.9 : 0.5) * (1 - 0.55 * fo);   // the steep faces: red earth of the cuts, the grey rock showing through
     if (st > 0) { const gn = sstep(0.5, 0.8, P.c3(x, z)), k = 0.9 + 0.12 * P.n2(x * 2, z * 2);
       R = lerp(R, lerp(0.48, 0.4, gn) * k, st); G = lerp(G, lerp(0.31, 0.38, gn) * k, st); B = lerp(B, lerp(0.22, 0.35, gn) * k, st); }
-    if (dd < 1.6) { const t = sstep(1.6, 0.1, dd) * 0.55; R = lerp(R, 0.5, t); G = lerp(G, 0.33, t); B = lerp(B, 0.23, t); }   // (the red laterite worn bare beside the shoulder)
+    if (dd < 6) {   // the verge outwards from the asphalt: trodden earth with crushed stone in a strip of uneven width (here and there none), low grass, then what grows there
+      const r = P.n4(x * 5 + 7, z * 5 - 3), g = sstep(6, 1.6, dd) * 0.8 * (1 - st), t = sstep(0.3 + 2.2 * r, 0, dd) * sstep(0.1, 0.28, r) * 0.95;
+      R = lerp(lerp(R, 0.29, g), 0.47, t); G = lerp(lerp(G, 0.37, g), 0.37, t); B = lerp(lerp(B, 0.17, g), 0.265, t); }
     ECOL[0] = R; ECOL[1] = G; ECOL[2] = B; return ECOL;
   }
   function eGCol(x, z) {   // the terrain mesh's own vertex colour at (x, z) (as caGCol, coloured by eCol)
@@ -88,11 +91,11 @@
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('steep', new THREE.BufferAttribute(stp, 1)); g.setIndex(new THREE.BufferAttribute(idx, 1));
     g.computeBoundingSphere(); return g;
   }
-  function eFarCol(A, sl, q) {   // the land beyond the corridor (irFar): forested hills, tea paler on the gentler upper slopes, grey rock on the steepest faces, the plains below hazier and drier
-    const rk = sstep(0.55, 1.05, sl) * 0.75, tea = sstep(0.32, 0.12, sl) * sstep(850, 1100, A) * 0.45, low = sstep(560, 300, A) * 0.55;
-    let c = [0.22 + q * 0.05, 0.32 + q * 0.05, 0.14 + q * 0.02];
-    c = [lerp(c[0], 0.33, tea), lerp(c[1], 0.46, tea), lerp(c[2], 0.17, tea)];
-    c = [lerp(c[0], 0.5, rk), lerp(c[1], 0.49, rk), lerp(c[2], 0.46, rk)];
+  function eFarCol(A, sl, q) {   // the land beyond the corridor (irFar): a mosaic of dark forest and olive grassland, tea on the gentler upper slopes, grey-brown rock on the steepest faces, the plains below hazier and drier
+    const rk = sstep(0.6, 1.05, sl) * 0.7, fo = sstep(-0.24, 0.04, q + (sl - 0.3) * 0.4), tea = sstep(0.32, 0.12, sl) * sstep(850, 1100, A) * 0.45, low = sstep(560, 300, A) * 0.55;
+    let c = [lerp(0.335, 0.195, fo) + q * 0.03, lerp(0.365, 0.25, fo) + q * 0.03, lerp(0.19, 0.125, fo) + q * 0.015];
+    c = [lerp(c[0], 0.26, tea), lerp(c[1], 0.335, tea), lerp(c[2], 0.145, tea)];
+    c = [lerp(c[0], 0.47, rk), lerp(c[1], 0.44, rk), lerp(c[2], 0.39, rk)];
     return [lerp(c[0], 0.42, low), lerp(c[1], 0.45, low), lerp(c[2], 0.27, low)];
   }
   let eATex = null, eAKey = '', eA2Tex = null;   // (the board atlases, made once and reused by every build of the road)
@@ -198,14 +201,16 @@
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return (eLeafT = t);
   }
   // the ground's own patterns, one texture (read only by eGndMat): r grass from above (tussocks: each one's blades out from its middle, dark between
-  // them), g bare earth (clods, small stones), b a wall's stones in rough courses with their joints
-  let eGndT = null;
+  // them), g bare earth (clods, small stones), b a wall's stones in rough courses with their joints, a low growth of
+  // broad leaves (herbs, the woods' floor): leaf over leaf, dark gaps between them
+  const eDatTex = (d, n) => { const t = new THREE.DataTexture(new Uint8Array(d.buffer), n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t; };
+  let eGndT = null, eKrpT = null;
   function eGndTex() {
     if (eGndT) return eGndT;
     const n = 512, R = rng(9932), cv = (v) => { const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.fillStyle = grey(v); g.fillRect(0, 0, n, n); return { c, g }; };
     const grey = (v) => { v = clamp(Math.round(v), 0, 255); return 'rgb(' + v + ',' + v + ',' + v + ')'; };
     const wrap = (x, y, r, f) => { for (const dx of [-n, 0, n]) for (const dy of [-n, 0, n]) if (x + dx > -r && x + dx < n + r && y + dy > -r && y + dy < n + r) f(x + dx, y + dy); };
-    const A = cv(46), E = cv(122), S = cv(62), g = A.g, e = E.g, z = S.g; g.lineCap = 'round';
+    const A = cv(46), E = cv(122), S = cv(62), H = cv(26), g = A.g, e = E.g, z = S.g; g.lineCap = 'round';
     for (let k = 0; k < 360; k++) {
       const x = R() * n, y = R() * n, r = 20 + R() * 32, q = 0.66 + 0.4 * R(), bl = []; for (let j = 0; j < 17; j++) bl.push([R() * TAU, 0.5 + 0.5 * R(), (R() - 0.5) * 0.8]);
       wrap(x, y, r + 4, (X, Y) => { for (const [a, b, lw, v] of [[0, 0.5, 5, 66], [0.25, 0.8, 4, 124], [0.55, 1, 2.6, 206]]) { g.strokeStyle = grey(v * q); g.lineWidth = lw; g.beginPath();
@@ -223,30 +228,71 @@
         for (const dx of [-n, 0]) for (const [d, q] of [[2, 0.62], [0, 1]]) { z.fillStyle = grey(v * q); z.beginPath(); p.forEach(([a, b], i) => z[i ? 'lineTo' : 'moveTo'](x0 % n + dx + a, y0 + b * (d ? 1 : 0.93) + d)); z.closePath(); z.fill(); }
       }
     }
-    const ia = g.getImageData(0, 0, n, n), ie = e.getImageData(0, 0, n, n).data, iz = z.getImageData(0, 0, n, n).data, d = ia.data; for (let o = 0; o < d.length; o += 4) { d[o + 1] = ie[o]; d[o + 2] = iz[o]; }
-    g.putImageData(ia, 0, 0); const t = new THREE.CanvasTexture(A.c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return (eGndT = t);
+    for (let k = 0; k < 620; k++) { const x = R() * n, y = R() * n, q = k / 619, l = 7 + R() * 8, a = R() * TAU, m = 4 + Math.floor(R() * 3), v = 48 + 172 * Math.pow(q, 1.1);
+      for (let j = 0; j < m; j++) { const t = a + j / m * TAU + (R() - 0.5) * 0.5, c = grey(v * (0.74 + 0.5 * R())), w = l * (0.36 + 0.2 * R()); wrap(x + Math.cos(t) * l, y + Math.sin(t) * l, l + 2, (X, Y) => { H.g.fillStyle = c; dot(H.g, X, Y, l, w, t); }); } }
+    const [d, ie, iz, ih] = [g, e, z, H.g].map((c) => c.getImageData(0, 0, n, n).data); for (let o = 0; o < d.length; o += 4) { d[o + 1] = ie[o]; d[o + 2] = iz[o]; d[o + 3] = ih[o]; }
+    return (eGndT = eDatTex(d, n));
+  }
+  // what grows on the open ground in patches finer than any mesh: r dry straw, g clumps of low broad-leaved herbs, b spots worn bare, a the growth's own light and dark, clump by clump
+  function eKrpTex() {
+    if (eKrpT) return eKrpT;
+    const n = 256, d = new Uint8Array(n * n * 4), R = rng(9941), s = (v) => v * v * (3 - 2 * v), w = (i, m) => (i % m + m) % m;
+    const val = (m) => { const g = Float32Array.from({ length: m * m }, R); return (x, y) => { x *= m; y *= m; const i = Math.floor(x), j = Math.floor(y), u = s(x - i), v = s(y - j), G = (a, b) => g[w(b, m) * m + w(a, m)]; return lerp(lerp(G(i, j), G(i + 1, j), u), lerp(G(i, j + 1), G(i + 1, j + 1), u), v); }; };
+    const cel = (m) => { const g = Float32Array.from({ length: m * m * 3 }, R), o = [0, 0]; return (x, y) => { x *= m; y *= m; const i = Math.floor(x), j = Math.floor(y); o[0] = 9; for (let b = j - 1; b < j + 2; b++) for (let a = i - 1; a < i + 2; a++) { const k = (w(b, m) * m + w(a, m)) * 3, e = Math.hypot(a + 0.12 + 0.76 * g[k] - x, b + 0.12 + 0.76 * g[k + 1] - y); if (e < o[0]) { o[0] = e; o[1] = g[k + 2]; } } return o; }; };
+    const v4 = val(4), v9 = val(9), v23 = val(23), v60 = val(60), hb = cel(13), hs = cel(74), wr = cel(9), c1 = cel(42), c2 = cel(17);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const x = (i + 0.5) / n, y = (j + 0.5) / n, o = (j * n + i) * 4, f = v9(x, y), a = v23(x, y), b = v60(x, y), S = 0.5 - hs(x, y)[0];
+      const dr = v4(x, y) * 0.42 + f * 0.33 + a * 0.15 + b * 0.1, H = hb(x, y), he = H[1] < 0.5 ? 0.24 + H[1] * 0.6 - H[0] + S * 0.34 + (a - 0.5) * 0.3 : -1;
+      const W = wr(x, y), ba = W[1] < 0.2 ? 0.02 + W[1] * 2.6 - W[0] + (a - 0.5) * 0.6 + (b - 0.5) * 0.34 : -1, K = c1(x, y), k = (0.42 - K[0]) * (0.7 + K[1]), L = c2(x, y), l = (0.42 - L[0]) * (0.5 + L[1]);
+      d[o] = clamp(0.5 + (dr - 0.5) * 2.3, 0, 1) * 255; d[o + 1] = sstep(-0.05, 0.16, he) * 255; d[o + 2] = sstep(-0.03, 0.07, ba) * 255; d[o + 3] = clamp(0.5 + k * 0.85 + l * 0.45 + (b - 0.5) * 0.25, 0, 1) * 255;
+    }
+    return (eKrpT = eDatTex(d, n));
   }
   // the ground: over a ground material m (its grit times the vertex colour) the patterns above, told apart by the vertex colour itself: grass (green
   // well over blue) in tussocks with straw tips; where it runs into bare earth, no even blend but tufts with the red soil between them; earth with
   // clods and stones; a steep bare face in layers (the weathered gneiss); an upright wall's (key 'zid'; warm grey, the concrete is colder) of stones.
   // Coordinates: the ground's own, 10 m to one (a wall's: along it and up)
+  // (the far hills, irFar: a node there is hundreds of metres from the next, so the woods' crowns with the dark between them, the woods' hard edges and the
+  // grass with its single bushes come from the same patterns, by the place on the map: aFx, for the nodes themselves move with the camera)
+  function eFarMat(mesh) {
+    const p = mesh.geometry.attributes.position, a = new Float32Array(p.count * 2), m = mesh.material, pre = m.onBeforeCompile, tk = { value: eKrpTex() };
+    for (let k = 0; k < p.count; k++) { a[2 * k] = p.getX(k); a[2 * k + 1] = p.getZ(k); }
+    mesh.geometry.setAttribute('aFx', new THREE.BufferAttribute(a, 2));
+    m.onBeforeCompile = (sh, r) => {
+      pre.call(m, sh, r); sh.uniforms.eKrp = tk;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aFx;\nvarying vec2 vFx;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFx = aFx;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D eKrp;\nvarying vec2 vFx;').replace('#include <color_fragment>', [
+        '#include <color_fragment>',
+        '  vec4 efA = texture2D( eKrp, vFx / 420.0 ), efB = texture2D( eKrp, vFx.yx / 1700.0 + 0.3 ), efC = texture2D( eKrp, vFx / 150.0 + 0.6 );',
+        '  float efW = smoothstep( 0.4, 0.6, ( 0.365 - vColor.g ) / 0.115 + ( efB.a - 0.5 ) * 1.3 + ( efA.r - 0.5 ) * 0.7 ) * smoothstep( 0.42, 0.36, vColor.g );',   // (woods, with an edge)
+        '  float efG = ( 0.82 + efC.a * 0.36 ) * ( 1.0 - 0.5 * smoothstep( 0.5, 0.9, efC.g ) );',   // (grass and its bushes)
+        '  diffuseColor.rgb = diffuse * mix( vColor.rgb * efG, vec3( 0.19, 0.245, 0.125 ) * ( 0.3 + efA.a * 1.4 ) * ( 0.75 + efC.a * 0.5 ), efW );'].join('\n'));
+    };
+    m.customProgramCacheKey = () => 'ellaDalj';
+  }
   function eGndMat(m, key) {
-    const pre = m.onBeforeCompile, tx = { value: eGndTex() };
+    const pre = m.onBeforeCompile, tx = { value: eGndTex() }, tk = { value: eKrpTex() };
     m.extensions = { derivatives: true };
     m.onBeforeCompile = (sh, r) => {
-      pre.call(m, sh, r); sh.uniforms.eGnd = tx;
+      pre.call(m, sh, r); sh.uniforms.eGnd = tx; sh.uniforms.eKrp = tk;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vEgP;').replace('#include <project_vertex>', '#include <project_vertex>\nvEgP = transformed;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D eGnd;\nvarying vec3 vEgP;').replace('#include <color_fragment>', [
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D eGnd, eKrp;\nvarying vec3 vEgP;').replace('#include <color_fragment>', [
         '#include <color_fragment>',
         '{',
-        '  vec3 egV = max( vColor, vec3( 0.02 ) ), egC = egV, egT = texture2D( eGnd, vUv * 2.0 ).rgb; float egF = texture2D( eGnd, vUv * 0.23 + vec2( 0.37, 0.11 ), 3.0 ).r - 0.4;',
+        '  vec3 egV = max( vColor, vec3( 0.02 ) ), egC = egV, egN = abs( normalize( cross( dFdx( vEgP ), dFdy( vEgP ) ) ) ), egE = vec3( 0.465, 0.365, 0.26 );',
+        key === 'tla' ? '  vec2 egQ = egN.y < 0.68 ? ( egN.x > egN.z ? vEgP.zy : vEgP.xy ) * 0.1 : vUv;' : '  vec2 egQ = vUv;',   // (a steep slope: laid along it, not from above)
+        '  vec4 egT = texture2D( eGnd, egQ * 3.1 ), egK = texture2D( eKrp, egQ * 0.41 ), egJ = texture2D( eKrp, egQ.yx * 0.17 + vec2( 0.37, 0.11 ) );',
         '  float egA = smoothstep( 0.2, 0.36, ( egV.g - egV.b ) / ( egV.g + egV.b ) ), egR = smoothstep( 0.05, 0.15, ( egV.r - egV.g ) / ( egV.r + egV.g ) );',
-        '  float egU = 1.0 - smoothstep( 0.5, 0.8, abs( normalize( cross( dFdx( vEgP ), dFdy( vEgP ) ) ).y ) );',
-        '  float egM = smoothstep( 0.3, 0.7, egA + 4.0 * egA * ( 1.0 - egA ) * ( ( egT.r - 0.4 ) * 0.9 + egF * 0.8 ) );',
-        '  egC += ( egM - egA ) * ( vec3( 0.27, 0.4, 0.15 ) - mix( vec3( 0.5, 0.33, 0.23 ), vec3( 0.43, 0.37, 0.31 ), egU ) );',
-        '  egC *= mix( vec3( 1.0 ), ( 0.42 + egT.r * 1.4 ) * ( 1.0 + egF * vec3( 1.1, 0.55, 0.1 ) ), egM );',
-        '  egC += egM * smoothstep( 0.5, 0.85, egT.r ) * vec3( 0.08, 0.05, 0.005 );',
-        '  egC *= mix( 1.0, 0.5 + egT.g * 1.05, ( 1.0 - egM ) * max( egR, egU * 0.5 ) );',
+        '  float egU = 1.0 - smoothstep( 0.5, 0.8, egN.y ), egO = smoothstep( 0.33, 0.25, egV.g );',   // (egO: the woods' floor)
+        '  float egS = smoothstep( 0.42, 0.78, egK.r * 0.55 + egJ.r * 0.5 ) * ( 1.0 - egO ), egH = max( egO, smoothstep( 0.25, 0.6, egK.g + egJ.g * 0.4 ) * ( 1.0 - egS ) );',   // (straw; broad leaves)
+        '  float egB = egA * ( 1.0 - 0.9 * egK.b * ( 1.0 - 0.6 * egO ) ), egM = smoothstep( 0.3, 0.7, egB + 4.0 * egB * ( 1.0 - egB ) * ( ( egT.r - 0.4 ) * 0.9 + ( egK.a - 0.5 ) * 0.7 ) );',
+        '  egE = mix( egE, vec3( 0.43, 0.37, 0.31 ), egU ) * ( 1.0 - 0.4 * egO );',
+        '  egC = egM > egA ? mix( egV, vec3( 0.3, 0.385, 0.18 ), ( egM - egA ) / max( 1.0 - egA, 0.01 ) ) : mix( egV, egE, ( egA - egM ) / max( egA, 0.01 ) );',
+        '  float egW = mix( 0.6 + egT.r * 1.05, 0.3 + egT.a * 1.35, egH ) * mix( 0.8 + egK.a * 0.4, 0.5 + egK.a, egH );',
+        '  egC *= mix( vec3( 1.0 ), egW * mix( mix( vec3( 1.05, 0.965, 1.15 ), vec3( 1.42, 1.12, 1.36 ), egS ), vec3( 0.8, 0.9, 0.86 ), egH * ( 1.0 - egO ) ), egM );',
+        '  egC += egM * ( 1.0 - egH ) * smoothstep( 0.5, 0.85, egT.r ) * vec3( 0.06, 0.045, 0.012 );',
+        '  egC = mix( egC, vec3( 0.33, 0.215, 0.13 ) * ( 0.5 + egT.a * 0.8 ), egM * egO * smoothstep( 0.6, 0.68, egT.g ) * 0.8 );',   // (the dead leaves)
+        '  egC *= mix( 1.0, 0.5 + egT.g * 1.05, ( 1.0 - egM ) * max( max( egR, egA ), egU * 0.5 ) );',
         '  if ( egU > 0.0 ) {',
         '    float egX = ( egV.r - egV.b ) / ( egV.r + egV.b ), egL = 0.3 + 1.45 * texture2D( eGnd, vec2( ( vEgP.x + vEgP.z ) * 0.05, vEgP.y * 0.3 + ( vEgP.x - vEgP.z ) * 0.025 ) ).g;',
         key === 'zid' ? '    egL = mix( egL * ( 0.66 + 0.68 * texture2D( eGnd, vec2( vUv.x * 4.3, vUv.y * 0.5 + 0.21 ) ).g ), 0.24 + texture2D( eGnd, vUv * 3.4 ).b * 1.25, 1.0 - smoothstep( 0.1, 0.13, egX ) );' : '',
@@ -1270,7 +1316,7 @@
        (tufts of tall grass and fern, a few trees and shrubs), the scrub, round the houses palms, bananas and fruit trees; thinner farther out ---- */
     const tMatT = eLeafMat(cut), plM = ePlumeMat(cut), NR = 38;   // (NR: nearer than this to the road a tree is drawn in its finer shape, kinds 6 to 9)
     const spN = eSprayMat(cut), spF = eSprayMat(cut, true), shB = eTreeGeo(10);   // (boughs of leaves near and far; shB: the crown of the coarse shadows)
-    out.ownTex.push(eSprayTex());
+    out.ownTex.push(eSprayTex(), eGndTex(), eKrpTex());
     const tk = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => new IChunks(eTreeGeo(k), k > 7 ? plM : k < 2 ? spF : k === 4 || k > 5 ? spN : tMatT, 96));
     { const RT = rng(5871), put = (si, k, o, y, w, h, c) => { const q = PtF(k / 2 + (RT() - 0.5) * 0.5, (si ? 1 : -1) * o, y); tk[5].add(q[0], q[1], q[2], RT() * 70, w, h, c); };   // (the banks' own growth: grass over the lip, tufts at the foot, ferns where the face is grown over)
       for (const si of [0, 1]) for (let k = 1; k + 1 < M2; k++) { const e = BP[si][k], r = RT(), r2 = RT(), r3 = RT(), r4 = RT(), r5 = RT(); if (!e || e.h < 0.4) continue; const P = e.P, c = [0.9 + r3 * 0.18, 0.93 + r4 * 0.12, 0.88];
@@ -1433,7 +1479,7 @@
     }
 
     /* ---- the view beyond the corridor (def.farDem: the hills round the valley, the plains far below to the south-east; irFar, World.update moves it with the camera); finish the meshes ---- */
-    const FAR = API.irFar ? API.irFar(eFarCol) : null; if (FAR) { FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update)
+    const FAR = API.irFar ? API.irFar(eFarCol) : null; if (FAR) { eFarMat(FAR.mesh); FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     { const near = LOD.tier > 0; scen.addTo(sceneryGroup, matV, near, true); hs.addTo(sceneryGroup, eHouseMat(cut), near, true); if (!near) eSence(sceneryGroup.children.slice(), root, new IChunks(shB, new THREE.MeshBasicMaterial({ visible: false }), 150)); }
     const nB0 = root.children.length; bGrd.addTo(root, gMat, false, true); for (const m of root.children.slice(nB0)) m.name = 'ella-breg';   // (bGrd: the cut banks and the rocks; the name for tests/ella.test.js)
