@@ -7,7 +7,8 @@
 // finish, the cable car's line and pylons, the far view's grid. The open road's traffic is its own mix (def.traffic): a summer tourist road,
 // very many motorbikes, hardly any trucks. A whole race up to the lake (12 AI + the player on autopilot): every car finishes and pulls up in its
 // own slot past the line, before the tunnel; a whole duel in the traffic on autopilot: both reach the lake and the traffic keeps moving. The
-// medal times of the time trial: the stock rally car on the autopilot.
+// medal times of the time trial: the stock rally car on the autopilot. The world built without a browser (tests/lib/svet.js): the look of the
+// place, as docs/proge/balea.md says it (the schist, the turf and its shrubs, the brook's bed, the bridges, the paths), and nothing of it on the asphalt.
 //   node tests/balea.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
@@ -147,6 +148,26 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
 {
   const T0 = new C.Track(Object.assign({}, def, { stranske: undefined })), same = ['px', 'pz', 'hy', 'bl', 'br'].every(k => T0[k].length === T[k].length && T0[k].every((v, i) => v === T[k][i]));
   check('side roads: the two tracks from OSM, the model unchanged by them', def.stranske.length === 2 && same, `${def.stranske.length} mouths at ${def.stranske.map(r => r[0]).join(', ')} m`);
+}
+
+// 10. the look of the place (js/world-balea.js, its counters out.balea), the best quality; the small ribs by the road only in the browser (docs/proge/balea.md)
+{
+  const orig = Math.random; Math.random = seeded(1);
+  const { scene, out, THREE } = require('./lib/svet.js').buildWorld(C, 'balea'), b = out.balea || {}; Math.random = orig;
+  const least = (o) => Object.entries(o).filter(([k, v]) => !(b[k] >= v)).map(([k, v]) => `${k} ${b[k]} < ${v}`), say = (...k) => k.map(q => `${q} ${Math.round(b[q])}`).join(', ');
+  const few = (name, o) => { const f = least(o); check(name, !f.length, f.join(', ') || say(...Object.keys(o))); };
+  few('look: the schist: outcrops in the cuts and on the slopes, blocks under them, the shared builder\'s blocks as schist too (all of them stay)', { crags: 150, cragsRock: 60, cragsWall: 20, blocks: 1300, sharedBlocks: 236, stones: 250, farRock: 40 });
+  few('look: the turf and what grows in it: tufts, tussocks, the verge; dwarf pine, juniper, rhododendron', { tufts: 20000, tussocks: 25000, verge: 9000, mugo: 1800, juniper: 450, rose: 100 });
+  few('look: the brook on its stony bed, the paths and the two farm tracks', { bedRocks: 1500, brookM: 20, paths: 9000, tracks: 2 });
+  check('look: the bridges as OpenStreetMap has them: 15 decks of concrete', b.decks === 15, `${b.decks} decks, ${b.piers} piers`);
+  // nothing of it on the asphalt, from the start's grid to the end of the run-off: every vertex of the track's own meshes (the ground's picture in their
+  // material) and every plant and stone, up to 3 m over the road
+  const v = new THREE.Vector3(), M = new THREE.Matrix4(), on = []; let seen = 0;
+  const at = (what) => { seen++; const q = T.query(v.x, v.z), dy = v.y - T.hy[q.i], m = q.i * T.ds - T.startS; if (Math.abs(q.d) < T.w - 0.05 && dy > 0.02 && dy < 3 && m < T.raceLen + 150) on.push(`${what} ${Math.round(m)} m`); };
+  scene.traverse(o => { if (!o.isMesh) return;
+    if (o.isInstancedMesh) for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); v.setFromMatrixPosition(M).applyMatrix4(o.matrixWorld); at('plant or stone'); }
+    else if (/baleaTla1|balea-/.test(String(o.material.customProgramCacheKey()))) { const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); at(o.name || 'rock or bank'); } } });
+  check('look: nothing of it stands on the asphalt', seen > 300000 && !on.length, on.length ? `${on.length}: ${on.slice(0, 5).join(', ')}` : `${seen} places looked at`);
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
