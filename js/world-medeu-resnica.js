@@ -180,10 +180,10 @@
   // before the barrier, somewhere sooner and somewhere (where cars stop) later; behind the barrier the slope goes on in the same colour. Rock, scree and snow stay.
   const GC = { grass: [0.44, 0.465, 0.245], straw: [0.59, 0.515, 0.34], lush: [0.335, 0.425, 0.205], floor: [0.37, 0.36, 0.22], litter: [0.45, 0.355, 0.25], soil: [0.51, 0.435, 0.345], grit: [0.57, 0.535, 0.435], rock: [0.6, 0.555, 0.505] };
   const ss = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, to = (C, q, k) => { C[0] += (q[0] - C[0]) * k; C[1] += (q[1] - C[1]) * k; C[2] += (q[2] - C[2]) * k; }, GQ = [0, 0, 0];
-  LK.verge = [0.56, 0.55, 0.5, 0];
+  LK.verge = [0.56, 0.55, 0.5, 0]; LK.rockCols = [[0.56, 0.53, 0.5], [0.62, 0.58, 0.54], [0.49, 0.47, 0.46], [0.6, 0.53, 0.48], [0.53, 0.51, 0.49], [0.45, 0.44, 0.44]];   // (the small stones: the granite's greys)
   LK.gcol = (x, z, A, C, dd) => {
     const P = API.VR, lc = API.vrLC(x, z); if (Math.min(C[0], C[1], C[2]) > 0.7) return;
-    const n2 = P.n2(x, z), n4 = P.n4(x, z), n6 = P.n6(x, z), own = lc === 4 || lc === 5 || lc === 7 ? 0.25 : lc === 3 ? 0.45 : 0.78 - 0.4 * ss(20, 160, dd);
+    const n2 = P.n2(x, z), n4 = P.n4(x, z), n6 = P.n6(x, z), own = lc === 7 && dd < 120 ? (LK.vegLC(x, z, 0) ? 0.3 + 0.55 * ss(0.36, 0.6, n4 * 0.6 + n6 * 0.4) : 0.2 + 0.45 * ss(0.55, 0.78, n4 * 0.6 + n6 * 0.4)) : lc === 4 || lc === 5 || lc === 7 ? 0.25 : lc === 3 ? 0.45 : 0.78 - 0.4 * ss(20, 160, dd);
     if (lc === 1) { GQ[0] = GC.floor[0]; GQ[1] = GC.floor[1]; GQ[2] = GC.floor[2]; to(GQ, GC.litter, 0.6 * ss(0.5, 0.8, n4)); to(GQ, GC.lush, 0.5 * ss(0.5, 0.75, n2)); }
     else { GQ[0] = GC.grass[0]; GQ[1] = GC.grass[1]; GQ[2] = GC.grass[2]; to(GQ, GC.straw, 0.85 * ss(0.42, 0.75, n2 * 0.6 + n4 * 0.4)); to(GQ, GC.lush, 0.8 * ss(0.5, 0.78, P.c5(x, z) * 0.6 + P.c2(x, z) * 0.4)); }
     to(GQ, GC.soil, 0.55 * ss(0.62, 0.85, n6 * 0.6 + n4 * 0.4)); to(C, GQ, own); if (dd < 90 && BARE.some((Q) => inPoly(Q, x, z))) to(C, GC.rock, 0.3 + 0.65 * ss(0.36, 0.62, n4 * 0.5 + n6 * 0.5));   // (OpenStreetMap: bare rock, grass in its hollows)
@@ -325,13 +325,35 @@
     m.customProgramCacheKey = () => 'medeuList'; m.needsUpdate = true; return m;
   }
 
+  // What grows behind the barrier (25. 12.), in patches: low herbs with grass round them in the ground's own colour (some straw, some dark green) and groups of low shrubs. No map has
+  // single plants: ours, by the land cover (none on built-up ground, water and mapped ways), all past the barrier line with their whole reach, the shrubs past the signs too.
+  // The herb: a flat cushion of leaves, blades leaning out of it (each shows its upper face), lit as the ground is. Low: the bush of three clumps
+  function herbGeo() { const R = API.rng(5112), b = crown(new MB(), [[0.26, 0, 1, 0.34]], 0.8, [0.6, 0.6, 0.6], 0.66, 1.06, 0.55, R, -0.1), N = b.N, C0 = [0.44, 0.44, 0.42], C1 = [0.7, 0.69, 0.62];
+    for (let i = 0; i < 13; i++) { const a = (i + R() * 0.7) / 13 * TA, q = 0.06 + 0.2 * R(), l = 0.24 + 0.3 * R(), h = 0.45 + 0.55 * R(), w = 0.06 + 0.035 * R(), c = Math.cos(a), s = Math.sin(a), u = tn(C1, 0.86 + 0.28 * R());
+      b.t(b.v(c * q - s * w, 0, s * q + c * w, c, 0.4, s, C0), b.v(c * q + s * w, 0, s * q - c * w, c, 0.4, s, C0), b.v(c * (q + l), h, s * (q + l), c, 0.4, s, u), [c * (q + l), 0, s * (q + l)]); }
+    for (let i = 0; i < N.length; i += 3) { const x = N[i] * 0.4, y = N[i + 1] * 0.4 + 0.75, z = N[i + 2] * 0.4, l = Math.hypot(x, y, z); N[i] = x / l; N[i + 1] = y / l; N[i + 2] = z / l; }
+    return b.fit(0.5).geometry(); }
+  const lowGeo = () => crown(new MB(), [[0.42, 0.2, 3, 0.3]], 1.2, [0.29, 0.335, 0.195], 0.5, 1.15, 0.5, API.rng(5113), -0.35).fit(0.55).geometry();
+  function pokrov(o, ex) {
+    if (!o.tMatT) return null; const H = rpHash, V = API.VR, n = [0, 0], herb = new API.IChunks(herbGeo(), o.tMatT, 128), bush = new API.IChunks(lowGeo(), o.tMatT, 128), Q = [0, 0, 0];
+    for (let s = T.startS - 50, j = 0; s < T.finishS + 60; s += 1.25, j++) for (const sd of [-1, 1]) for (let t = 0; t < 3; t++) {
+      const q = j * 6 + t * 2 + (sd > 0 ? 1 : 0), a = H(q, 71), b = H(q, 72), k = H(q, 73) > (H((j >> 3) * 2 + (sd > 0 ? 1 : 0), 70) > 0.5 ? 0.66 : 0.94) ? 1 : 0, h = k ? 0.55 + 0.8 * a : 0.32 + 0.45 * H(q, 74), w = h * (k ? 1.3 + 0.7 * H(q, 75) : 1.7 + 1.2 * H(q, 75)), r = w * (k ? 0.55 : 0.5), [x, z] = byBar(s + a * 1.25, sd, (k ? 2.3 : 0.35) + r + Math.pow(b, 1.6) * 14);
+      if (V.n4(x, z) * 0.55 + V.n6(x, z) * 0.45 + (H(q, 76) - 0.5) * 0.4 < 0.5 || past(x, z) < r + 0.3 || onLane(x, z, r + 0.4) || ex(x, z) || o.inLake(x, z)) continue;
+      const lc = API.vrLC(x, z), bare = lc === 4 || lc === 7; if (lc === 3 || lc === 5 || lc === 6 || API.caSlope(x, z) > 0.95 || (bare && a > (k ? 0.4 : 0.62))) continue;
+      const f = V.n2(x, z) * 0.6 + H(q, 77) * 0.4, g = 1.42 + 0.5 * H(q, 78), G = API.plGCol(x, z); for (let i = 0; i < 3; i++) Q[i] = G[i];
+      if (bare) to(Q, GC.grass, 0.65); if (f < 0.34) to(Q, GC.straw, 0.6); else if (f > 0.56) to(Q, [0.24, 0.32, 0.15], 0.7);
+      (k ? bush : herb).add(x, caGround(x, z) - 0.06, z, b * TAU, w, h, k ? [0.86 + 0.3 * b, 0.9 + 0.2 * H(q, 79), 0.86 + 0.2 * a] : tn(Q, g)); n[k]++;
+    }
+    herb.addTo(o.root, false); bush.addTo(o.root, false); return n;
+  }
+
   const baseX = LK.extra;
   const onLane = (x, z, m) => ESCAPE.some((q) => dLine(q[1], x, z) < q[0] / 2 + m) || !!(LK.medeuOnWay && LK.medeuOnWay(x, z, m));
   LK.medeuOnLane = () => true;   // (out here, not in the hook below: asked by js/world-chase-bt35.js, whose loose roadside patches stay off this road; kept free of the built world)
-  LK.extra = function (o) { const r = baseX ? baseX.call(this, o) : undefined; if (!T) return r; const gr = o.out.medeuGranit = graTex(); (o.out.ownTex = o.out.ownTex || []).push(gr); o.tMatT = listje(o); o.out.medeuResnica = lay(o);
+  LK.extra = function (o) { const r = baseX ? baseX.call(this, o) : undefined; if (!T) return r; const gr = o.out.medeuGranit = graTex(); (o.out.ownTex = o.out.ownTex || []).push(gr); o.tMatT = listje(o); o.out.medeuResnica = lay(o); o.out.medeuResnica.pokrov = pokrov(o, o.excluded);
     o.out.medeuResnica.tla = tla(o); o.excluded = () => true; return r; };   // (the shared roadside patches and tufts, js/world-chase-bt20.js, -bt35.js, -bt80.js, stay off this road: its verges are drawn below, »Medeu, resnični kraj« 25. 12.)
 
-  function lay({ scen, root, out, P, excl, CR }) {
+  function lay({ scen, root, out, P, excl, CR, tMatT }) {
     const st = { lamps: 0, low: 0, walls: 0, byroad: 0, rails: 0, fence: 0, fountain: 0, square: 0, escape: 0, trees: 0, faces: 0, ribs: 0, stones: 0, granite: 0, verts: 0 }, count = () => { let v = 0; for (const g of scen.map.values()) v += g.P.length / 3; return v; }, v0 = count();
     const PF = out.propFloor, others = (excl || []).filter((e) => !e.mr), G = (x, z) => scen.get(x, z), pads = (P && P.pads) || [];
     const taken = (x, z, m) => others.some((e) => Math.hypot(x - e.x, z - e.z) < e.r + m), inPad = (x, z) => pads.some((p) => Math.hypot(x - p.x, z - p.z) < p.r - 0.5);
@@ -389,9 +411,9 @@
     for (const [W, Q0] of ESCAPE) { const M = 6, Q = walk(Q0, 0.5).filter((p, j, A) => j % 3 === 0 || j === A.length - 1 || past(p[0], p[1]) < OUT + W), R = Q.map((p, j) => { const a = Q[Math.max(0, j - 1)], b = Q[Math.min(Q.length - 1, j + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, r = []; for (let m = 0; m <= M; m++) { const e = (m / M - 0.5) * W, x = p[0] - (b[1] - a[1]) / L * e, z = p[1] + (b[0] - a[0]) / L * e, y = yAt(x, z); r.push([x, y[0], z, y[1]]); } return r; }); if (LK.medeuDrape) LK.medeuDrape(R, 3); const NR = LK.medeuRowN ? LK.medeuRowN(R) : R.map(() => [0, 1, 0]);
       for (let j = 0; j + 1 < R.length; j++) for (let m = 0; m < M; m++) { const q = cut([R[j][m], R[j][m + 1], R[j + 1][m + 1], R[j + 1][m]]); if (q.length < 3) continue; const w = 0.95 + 0.08 * rpHash(j >> 4, 77), c = ASPH.map((v) => v * w); const g = G(R[j][m][0], R[j][m][2]), V = q.map((v) => v.slice(0, 3)), nv = (k) => { const v = q[k]; return R[j + 1].includes(v) ? NR[j + 1] : NR[j]; }; for (let k = 1; k + 1 < V.length; k++) g.triON(V[0], V[k], V[k + 1], nv(0), nv(k), nv(k + 1), [V[0][0], V[0][1] - 9, V[0][2]], c, c, c); st.escape++; } }
 
-    // the rows' trees: broadleaved, a trunk and three clumps of leaves
-    let jt = 0; ROW.forEach(([x, z], k) => { if (taken(x, z, 0.3)) return; const y = caGround(x, z), g = G(x, z), h = 6.5 + 2.5 * rpHash(k, 51), c = LEAF[k % 3]; cyl(g, x, y - 0.3, z, 0.17, h * 0.5, 5, BARK, null, 0.11);
-      for (let m = 0; m < 3; m++) { const a = m * 2.1 + k, d = m ? 0.8 : 0; ico(g, x + Math.cos(a) * d, y + h * (0.5 + 0.17 * m), z + Math.sin(a) * d, h * (0.25 - 0.035 * m), 1.15, c.map((v) => v * (0.9 + 0.12 * m)), () => rpHash(k * 7 + m, 60 + (jt++ % 12)), 0.3); } CR.avoid(x, z, 0.8); st.trees++; });
+    // the rows' trees (their species is not mapped): as the valley's birch and wild apple
+    { const RT = [birchGeo, appleGeo].map((f) => new API.IChunks(f(), tMatT, 160)); ROW.forEach(([x, z], k) => { if (taken(x, z, 0.3)) return; const q = k % 4 === 3 ? 1 : 0, h = (q ? 4.4 : 6.8) + 2.4 * rpHash(k, 51);
+      RT[q].add(x, caGround(x, z) - 0.15, z, rpHash(k, 52) * TAU, h * (q ? 1.05 : 0.6), h, [0.88 + 0.24 * rpHash(k, 53), 0.94 + 0.14 * rpHash(k, 54), 0.9], true); CR.avoid(x, z, 0.8); st.trees++; }); for (const q of RT) q.addTo(root, true); }
 
     granite(root, out, taken, st);
 
