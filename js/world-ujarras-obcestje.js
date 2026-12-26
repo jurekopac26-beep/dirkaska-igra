@@ -324,14 +324,15 @@
     cell(A.BOUG, () => {   // the bougainvillea: arching twigs, small leaves, and the coloured bracts over most of it
       bough(190, 108, 12, 22, 0.5, GR, false);
       for (let k = 0; k < 420; k++) { const a = rn() * TAU, q = Math.sqrt(rn()) * 108, x = 128 + Math.cos(a) * q, y = 126 + Math.sin(a) * q; leaf(x, y, ra(-1.4, 1.4), ra(10, 18), ra(6, 10), [[0.86, 0.2, 0.52], [0.93, 0.36, 0.62], [0.74, 0.14, 0.44]][Math.floor(rn() * 3)], 0.62 + 0.42 * k / 420, false); } });
-    const blade = (x, y, a, l, w, bend, col, k) => {   // a blade of grass from (x, y), bending over by bend
+    const blade = (x, y, a, l, w, bend, col, k, tip) => {   // a blade of grass from (x, y), bending over by bend; `tip` = its light at the end (k at the root)
       const tx = x + Math.sin(a) * l + bend * l * 0.45, ty = y - Math.cos(a) * l + Math.abs(bend) * l * 0.2, mx = x + Math.sin(a) * l * 0.55, my = y - Math.cos(a) * l * 0.62;
-      c.fillStyle = css(col, k); c.beginPath(); c.moveTo(x - w / 2, y); c.quadraticCurveTo(mx - w * 0.6, my, tx, ty); c.quadraticCurveTo(mx + w * 0.6, my, x + w / 2, y); c.closePath(); c.fill(); };
+      if (tip) { const g = c.createLinearGradient(x, y, tx, ty); g.addColorStop(0, css(col, k)); g.addColorStop(0.8, css(col, tip)); c.fillStyle = g; } else c.fillStyle = css(col, k);
+      c.beginPath(); c.moveTo(x - w / 2, y); c.quadraticCurveTo(mx - w * 0.6, my, tx, ty); c.quadraticCurveTo(mx + w * 0.6, my, x + w / 2, y); c.closePath(); c.fill(); };
     const SG = [[0.6, 0.74, 0.3], [0.7, 0.82, 0.38], [0.54, 0.68, 0.27], [0.8, 0.82, 0.46], [0.88, 0.82, 0.52], [0.64, 0.78, 0.34]];   // (sward: light, the ground's colour comes over it)
     const GG = [[0.4, 0.54, 0.2], [0.46, 0.58, 0.24], [0.36, 0.48, 0.18], [0.54, 0.58, 0.3], [0.6, 0.56, 0.34]];
-    cell(A.TALL, () => { for (let k = 0; k < 190; k++) { const t = k / 190, x = 128 + ra(-46, 46) * (1.1 - 0.4 * t), a = (x - 128) / 150 + ra(-0.34, 0.34); blade(x, 256, a, ra(110, 236) * (1 - 0.15 * t), ra(4, 8), ra(-0.7, 0.7) + a, GG[Math.floor(Math.pow(rn(), 1.5) * GG.length)], 0.4 + 0.65 * t);
+    cell(A.TALL, () => { for (let k = 0; k < 190; k++) { const t = k / 190, x = 128 + ra(-46, 46) * (1.1 - 0.4 * t), a = (x - 128) / 150 + ra(-0.34, 0.34); blade(x, 256, a, ra(110, 236) * (1 - 0.15 * t), ra(4, 8), ra(-0.7, 0.7) + a, GG[Math.floor(Math.pow(rn(), 1.5) * GG.length)], 0.4 + 0.4 * t, 0.94 + 0.2 * t);
       if (k % 13 === 6) { const X = x + Math.sin(a) * 214, Y = 256 - Math.cos(a) * 214; c.strokeStyle = css([0.62, 0.6, 0.36], 0.9); c.lineWidth = 1.6; c.beginPath(); c.moveTo(x, 250); c.quadraticCurveTo(x + (X - x) * 0.4, 130, X, Y); c.stroke(); for (let q = 0; q < 9; q++) leaf(X - Math.sin(a) * q * 4, Y + q * 5, ra(-0.6, 0.6), 11, 3.6, [0.7, 0.62, 0.42], ra(0.8, 1.05), false); } } });
-    cell(A.SOD, () => { for (let k = 0; k < 210; k++) { const t = k / 210, x = ra(12, 244), e = 1 - Math.pow((x - 128) / 124, 2), l = ra(60, 236) * (0.3 + 0.7 * e) * (1 - 0.5 * t); blade(x, 256, ra(-0.5, 0.5), l, ra(5.5, 10), ra(-1, 1), SG[Math.floor(Math.pow(rn(), 1.2) * SG.length)], 0.42 + 0.64 * t); if (t > 0.2 && rn() < 0.1) { c.fillStyle = css([0.86, 0.78, 0.52], 1); c.fillRect(x + ra(-8, 8), 256 - l * 0.92, 4, 11); } } });
+    cell(A.SOD, () => { for (let k = 0; k < 210; k++) { const t = k / 210, x = ra(12, 244), e = 1 - Math.pow((x - 128) / 124, 2), l = ra(60, 236) * (0.3 + 0.7 * e) * (1 - 0.5 * t); blade(x, 256, ra(-0.5, 0.5), l, ra(5.5, 10), ra(-1, 1), SG[Math.floor(Math.pow(rn(), 1.2) * SG.length)], 0.5 + 0.36 * t, 0.96 + 0.14 * t); if (t > 0.2 && rn() < 0.1) { c.fillStyle = css([0.86, 0.78, 0.52], 1); c.fillRect(x + ra(-8, 8), 256 - l * 0.92, 4, 11); } } });
     cell(A.WEED, () => {   // low weeds: broad leaves near the ground, runners, small pale and yellow flowers
       for (let k = 0; k < 170; k++) { const t = k / 170, x = ra(18, 238), e = 1 - Math.pow((x - 128) / 120, 2), y = 252 - rn() * 150 * e * (1 - 0.3 * t), l = ra(20, 42); leaf(x, y, ra(-1.4, 1.4), l, l * ra(0.5, 0.75), GR.concat(YG)[Math.floor(rn() * 8)], 0.4 + 0.62 * t, t > 0.4); }
       for (let k = 0; k < 60; k++) blade(ra(24, 232), 256, ra(-0.4, 0.4), ra(70, 170), 4, ra(-0.6, 0.6), GG[Math.floor(rn() * 3)], ra(0.6, 1));
@@ -499,10 +500,12 @@
     };
   }
   function like(cell, rn, x, z, k, d) { if (x !== sX || z !== sZ) { sX = x; sZ = z; sC = soil ? soil(x, z) : [0.36, 0.44, 0.22]; } const g = sC, m = R.mean ? R.mean[cell] : [0.5, 0.5, 0.5], a = k * (1 - d / 2 + d * rn()), h = (rn() - 0.5) * d * 0.5; return [Math.min(1, g[0] * a * (1 + h) / m[0]), Math.min(1, g[1] * a / m[1]), Math.min(1, g[2] * a * (1 - h) / m[2])]; }
-  // one card across the way (dx, dz), leaning along it: the camera follows the road, so a band of grass is always seen from its broad side
-  function band(b, rn, cell, x, y, z, dx, dz, w, h, lean, col, k0, k1) {
-    const q = (rn() - 0.5) * 1.1, c = Math.cos(q), s = Math.sin(q), X = dx * c - dz * s, Z = dx * s + dz * c, sl = Math.sin(lean) * h / 2, cl = Math.cos(lean) * h / 2, W = w / 2;
-    b.card(cell, x + X * sl, y + cl, z + Z * sl, -Z * W, 0, X * W, X * sl, cl, Z * sl, x - X * h * 0.6, y - h * 1.6, z - Z * h * 0.6, col, k0, k1, rn() < 0.5);
+  // one card across the way (dx, dz), leaning along it: the camera follows the road, so a band of grass is always seen from its broad side.
+  // `turn` (radians) is how far the cards stray from it: low grass seen from above needs a wide one, or its rows show like ripples; the more a
+  // card is turned away, the flatter it lies, so that the camera above still sees its blades. It takes the light nearly as the ground under it does
+  function band(b, rn, cell, x, y, z, dx, dz, w, h, lean, col, k0, k1, turn = 1.1) {
+    const q = (rn() - 0.5) * turn; if (turn > 1.1) lean += Math.abs(q) * 0.42; const c = Math.cos(q), s = Math.sin(q), X = dx * c - dz * s, Z = dx * s + dz * c, sl = Math.sin(lean) * h / 2, cl = Math.cos(lean) * h / 2, W = w / 2;
+    b.card(cell, x + X * sl, y + cl, z + Z * sl, -Z * W, 0, X * W, X * sl, cl, Z * sl, x - X * h * 0.5, y - h * 1.6 - w * 1.5, z - Z * h * 0.5, col, k0, k1, rn() < 0.5);
   }
   // ground cover: one card that lies on the slope like a shingle, its lower edge on the ground and the upper one q off it; (nx, ny, nz) the slope's
   // normal, (dx, dz) the way the cards take on level ground. `hang` turns it over: fixed at the top, the lower end free (creepers over a bank)
@@ -603,7 +606,7 @@
         if (hash(i * 37 + j, side * 71 + 7) > f * 1.9 - 0.25 || ctx.excluded(x, z) || people(x, z)) continue;
         const nr = vrNear(x, z); if (nr.i < 0 || nr.dd > 0.1 || Math.abs(nr.lat) < e + 0.2) continue;
         const rn = rng(Math.floor(hash(i * 41 + j, side * 5 + 9) * 2147483000) + 1), t = clamp((o - e) / 3.4, 0, 1), h = (0.17 + 0.27 * t) * (0.65 + 0.7 * rn()) * (0.55 + 0.95 * f), weed = f > 0.55 && rn() < 0.16;
-        band(buf(x, z, 'g'), rn, weed ? A.WEED : A.SOD, x, vergeY(T, i, side, o) - 0.03, z, dx, dz, 0.3 + h * (1.2 + 1.3 * rn()), h, 0.2 + 0.45 * rn(), like(weed ? A.WEED : A.SOD, rn, x, z, weed ? 1.2 : 1.06, 0.34), 0.84, 1.24); stats.tufts++;
+        band(buf(x, z, 'g'), rn, weed ? A.WEED : A.SOD, x, vergeY(T, i, side, o) - 0.03, z, dx, dz, 0.3 + h * (1.2 + 1.3 * rn()), h, 0.2 + 0.45 * rn(), like(weed ? A.WEED : A.SOD, rn, x, z, weed ? 1.2 : 1.06, 0.3), 0.92, 1.18, 3); stats.tufts++;
       }
       // the ditch at the barrier line: taller, uneven grass that closes it
       for (let j = 0; j < (low ? 2 : 9); j++) {
@@ -611,7 +614,7 @@
         if (hash(i * 31 + j, side * 7 + 23) > 0.42 + f || ctx.excluded(x, z) || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.5 || !free(x, z, 0.3)) continue;
         const nr = vrNear(x, z); if (nr.i < 0 || nr.dd < -0.6 || nr.dd > 1.5) continue;
         const rn = rng(Math.floor(hash(i * 43 + j, side * 7 + 24) * 2147483000) + 1), h = (0.34 + 0.42 * f) * (0.7 + 0.6 * rn()), c = rn() < 0.6 ? A.SOD : A.TALL;
-        band(buf(x, z, 'g'), rn, c, x, vergeY(T, i, side, o) - 0.04, z, dx, dz, h * (c === A.SOD ? 1.9 : 1.2), h * (c === A.SOD ? 1 : 1.25), 0.15 + 0.45 * rn(), like(c, rn, x, z, 1.1, 0.4), 0.7, 1.26); stats.jarek = (stats.jarek || 0) + 1;
+        band(buf(x, z, 'g'), rn, c, x, vergeY(T, i, side, o) - 0.04, z, dx, dz, h * (c === A.SOD ? 1.9 : 1.2), h * (c === A.SOD ? 1 : 1.25), 0.15 + 0.45 * rn(), like(c, rn, x, z, 1.1, 0.4), 0.74, 1.24, 2.4); stats.jarek = (stats.jarek || 0) + 1;
       }
       for (let j = 0; j < OFFS.length; j++) {
         const st = j ? OFFS[j] - OFFS[j - 1] : 0.7, per = T.ds / st, n = Math.floor(per + hash(i * 17 + j, side * 3 + 1));
