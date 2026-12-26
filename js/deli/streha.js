@@ -111,18 +111,25 @@
 
   // ================================================================ stresna_zajemalka: scoops on the roof's front, their mouths forward
   // (the user's: sixteen that differ, with one, two or three inlets)
+  const SPINE = { orel: { back: -1.12, edge: -0.71, w: 0.28, 2: 2.8, 11: 1.9 }, ris: { w2: 0.125, 2: 1.84, 11: 1.5 } };   // (its own duct down the spine over the rear window: the kit's as long; back: their end, n: the length's factor)
   function zajemalka(K, n, m, M) { m = laneOf(K, m, M);
     const P = K.paint, W = (k, e) => (k + e) % 2 ? CF : CF2;
     const rl = [9, 11, 12, 16].includes(K.fitted.relijske_luci) && M && M.def.mounts && M.def.mounts.relijske_luci, MX = rl && rl.roof ? Math.min(m.x, rl.roof[0] - 0.12) : m.x;   // (a light bar or a pod of lamps on the roof's front edge: the mouth behind its feet)
-    const LB = m.back != null ? MX - roofBack(K, m, M) : 9;   // (back: the room on the roof behind the mouth, a fin's ahead of it; a longer scoop shortened to it)
+    const am = M && M.def.mounts && M.def.mounts.antena, fx = K.fitted.antena && am && !am.lane && am.fin && Math.abs(am.fin[1]) < 0.3 ? DELI.finFront(K.fitted.antena, am, M) : null;
+    const sp = SPINE[M && M.id] || {}, kr = K.fitted.krilo === 16 && M && M.def.mounts && M.def.mounts.krilo;
+    const LB = Math.min(kr && kr.front == null && kr.x + 0.64 < MX - 0.3 ? MX - kr.x - 0.65 : 9, sp.back ? MX - sp.back : m.back != null ? MX - roofBack(K, m, M) : fx != null && fx < MX - 0.3 ? MX - fx - 0.03 : 9);   // (back: the room on the roof behind the mouth, a fin's ahead of it; a longer scoop shortened to it)
+    const wm = m.wr ? m.wr - 0.025 : 9, k = sp[n] || 1, rk = rl ? 0 : 1;   // (the narrow roof's room; behind the lamps the mouth stands upright)
     // one scoop: its mouth at x0 (default the mount's), len back, h tall, w its half width; t / hh / ww its rings back (fractions);
     // rake: the mouth's top forward of its foot (m per m up); col its shell, cap its mouth; mesh, flap in the mouth; split: the mouth
     // parted into that many inlets by thin walls
     const scoop = (o) => { if (o.len > LB) o = Object.assign({}, o, { len: LB });
       if (m.wr) { const w = Math.min(o.w, m.wr - 0.025), z = Math.sign(o.z || 0) * Math.min(Math.abs(o.z || 0), m.wr - 0.025 - w); o = Object.assign({}, o, { w, z }); }   // (wr: a narrow flat roof, the scoop on it)
-      const z0 = o.z || 0, x0 = o.x0 != null ? o.x0 : MX, T = o.t || [0, 0.14, 0.5, 1], H = o.hh || [1, 1, 0.82, 0.1], Wd = o.ww || [1, 1, 0.94, 0.8];
+      const z0 = o.z || 0, x0 = o.x0 != null ? o.x0 : MX, T0 = o.t || [0, 0.14, 0.5, 1], te = sp.edge ? (x0 - sp.edge) / o.len : 0;
+      const fine = (a) => sp.back ? a.flatMap((v, i) => { if (i < 2) return [v]; const u = [(T0[i - 1] + T0[i]) / 2, T0[i]]; if (te > T0[i - 1] && te < T0[i]) u.unshift(te); return u.sort((p, q) => p - q).map((t) => a[i - 1] + (v - a[i - 1]) * (t - T0[i - 1]) / (T0[i] - T0[i - 1])); }) : a;   // (down the spine more rings, one at the roof's edge: they follow the round glass)
+      const T = fine(T0), H = fine(o.hh || [1, 1, 0.82, 0.1]), Wd = fine(o.ww || [1, 1, 0.94, 0.8]);
       const ring = (t, i) => { const x = x0 - t * o.len, y = K.topY(x, z0), h = o.h * H[i], w = o.w * Wd[i], cw = Math.min(0.045, w * 0.32), f = i === 0 ? (o.rake || 0) : 0;
-        return [[x, y - 0.012, z0 - w], [x + f * h * 0.72, y + h * 0.72, z0 - w + 0.012], [x + f * h, y + h, z0 - w + cw], [x + f * h, y + h, z0 + w - cw], [x + f * h * 0.72, y + h * 0.72, z0 + w - 0.012], [x, y - 0.012, z0 + w]]; };
+        const yf = sp.back && x < MX - 0.04 ? y + 0.012 : y - 0.012;   // (over the glass just clear of it)
+        return [[x, yf, z0 - w], [x + f * h * 0.72, y + h * 0.72, z0 - w + 0.012], [x + f * h, y + h, z0 - w + cw], [x + f * h, y + h, z0 + w - cw], [x + f * h * 0.72, y + h * 0.72, z0 + w - 0.012], [x, yf, z0 + w]]; };
       K.skin(T.map(ring), o.col, o.cap || BLK, o.col === W ? CF : o.col);
       const y = K.topY(x0, z0), f = o.rake || 0, wc = o.col === W ? [0.3, 0.31, 0.34] : o.col === MAT || o.col === BLK ? [0.26, 0.26, 0.28] : o.col;   // (the walls lighter than the dark mouth)
       if (o.mesh) K.grille(x0 + f * o.h * 0.5 + 0.003, y + o.h * 0.48, z0, o.w * 1.7, o.h * 0.62, { slats: 3, col: DK, slatCol: [0.3, 0.3, 0.32] });
@@ -134,7 +141,7 @@
     const LONG = { t: [0, 0.07, 0.3, 0.6, 1], hh: [1, 1, 0.8, 0.42, 0.02], ww: [1, 1, 1.02, 0.92, 0.6] };   // (sculpted: a long fairing into the roof)
     K.part(m.part || 'body', () => { switch (n) {   // (the roof's part, as the sunroof's)
       case 1: scoop({ len: 0.34, h: 0.03, w: 0.17, col: MAT, cap: DK, ww: [1, 1, 0.9, 0.75] }); break;                                       // (stick-on: a low black wedge)
-      case 2: for (const z of [-0.12, 0.12]) scoop({ z, len: 0.24, h: 0.03, w: 0.075, col: P, cap: DK }); break;                              // (two small ones, body colour)
+      case 2: { const w = Math.min(sp.w2 || 0.105, wm / 2 - 0.012); for (const sd of [-1, 1]) scoop({ z: sd * (w + 0.03), len: 0.36 * k, h: 0.06, w, col: P, cap: DK }); } break;   // (two small ones side by side, body colour)
       case 3: scoop({ len: 0.42, h: 0.04, w: 0.1, col: W, cap: DK, t: [0, 0.12, 0.55, 1], hh: [1, 1, 0.75, 0.15], ww: [1, 1, 0.7, 0.18] }); break;   // (a carbon-look teardrop)
       case 4: scoop({ len: 0.3, h: 0.032, w: 0.22, col: MAT, cap: DK, mesh: true, split: 3 }); break;                                         // (three slots behind a mesh)
       case 5: scoop({ len: 0.38, h: 0.055, w: 0.15, col: P }); break;                                                                         // (the classic one)
@@ -143,13 +150,14 @@
       case 8: scoop({ len: 0.44, h: 0.065, w: 0.2, col: P, rake: 0.35, mesh: true, split: 2 }); break;                                        // (a twin mouth behind a mesh)
       case 9: scoop({ len: 0.5, h: 0.035, w: 0.23, col: W, rake: 0.7, ww: [1, 1, 0.85, 0.5] }); break;                                       // (low and wide, its lip sharp)
       case 10: scoop({ len: 0.4, h: 0.075, w: 0.14, col: W, rake: 0.4, split: 2 }); break;                                                    // (tall, its mouth split)
-      case 11: for (const z of [-0.36, 0.36]) scoop({ z, len: 0.36, h: 0.05, w: 0.075, col: W, rake: 0.3 }); break;                          // (two, out by the roof's edges)
+      case 11: scoop({ len: 0.58 * k, h: 0.115, w: Math.min(0.22, wm * 0.76), col: W, rake: 0.4 * rk, split: 2, t: [0, 0.16, 0.5, 0.8, 1], hh: [1, 1, 0.8, 0.42, 0.06], ww: [1, 1, 0.94, 0.8, 0.62] }); break;   // (one tall raked box, its mouth parted in two)
       case 12: scoop({ len: 0.46, h: 0.05, w: 0.27, col: W, rake: 0.5, split: 3, ww: [1, 1, 0.9, 0.6] }); break;                              // (three inlets)
       case 13: scoop({ len: 0.55, h: 0.12, w: 0.17, col: P, rake: 0.2, t: [0, 0.12, 0.45, 0.8, 1], hh: [1, 1, 0.85, 0.45, 0.06], ww: [1, 1, 0.95, 0.85, 0.75] });
         { const xe = MX - 0.05 - 0.4 * Math.min(1, LB / 0.55); for (const sd of [-1, 1]) K.endplate([[MX - 0.05, K.topY(MX, 0) + 0.12], [xe, K.topY(MX, 0) + 0.03], [xe, K.topY(MX, 0) - 0.004], [MX - 0.05, K.topY(MX, 0) - 0.004]], sd * 0.175, 0.008, P); } break;   // (big, for the engine; fins along its sides)
       case 14: scoop(Object.assign({ len: 0.95, h: 0.07, w: 0.21, col: P, rake: 0.25 }, LONG)); break;
       case 15: scoop(Object.assign({ len: 0.95, h: 0.07, w: 0.24, col: P, rake: 0.25, mesh: true, split: 2 }, LONG)); break;
-      case 16: scoop(Object.assign({ len: 1.0, h: 0.075, w: 0.26, col: W, rake: 0.3, split: 3 }, LONG)); break;
+      case 16: scoop(Object.assign({ len: 1.08, h: 0.085, w: Math.min(sp.w || 0.37, wm), col: W, rake: 0.3 * rk, split: 3 }, LONG));   // (sculpted into the roof: a wide low body, over its middle inlet a tall hump of its own)
+        scoop({ x0: MX - 0.03, len: Math.min(1, LB - 0.04), h: 0.17, w: Math.min(0.15, wm * 0.5), col: W, rake: 0.15 * rk, t: [0, 0.07, 0.3, 0.6, 1], hh: [1, 1, 0.86, 0.55, 0.03], ww: [1, 1, 0.96, 0.8, 0.35] }); break;
     } });
   }
 
