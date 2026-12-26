@@ -974,6 +974,9 @@ window.DR = (function () {
     // (the cloud forest's mist, js/render.js cloudMist: three sheets 2, 6 and 10 m over the ground, made for the camera behind the car, that
     // looks through them edge-on under the crowns; seen from above they add up to one grey ground, so they are left out: o.mist keeps them)
     if (!o.mist) sc.traverse(m => { const U = m.isMesh && m.material && m.material.uniforms; if (U && U.uK && U.uT && U.uC) m.visible = false; });
+    // the sea of clouds and the haze of pikes are laid only in a square of some 400 m round what the camera behind the car looks at: from up here the square shows, white
+    // plates with straight edges. The game turns them on again at every picture, so it is their paint that is turned off
+    if (!o.mist) sc.traverse(m => { if (m.isMesh && (m.name === 'pkCloudSea' || m.name === 'pkHaze')) m.material.visible = false; });
     // the route: a flat ribbon 1.5 m over the road, 14 m wide, coloured by the climb, not in the haze; drawn from the start up to the point,
     // in a loop only its trail behind the point (flyTrail)
     const pos = new Float32Array(n * 6), col = new Float32Array(n * 6), nrm = new Float32Array(n * 2), idx = [], gc = new THREE.Color(), G = flyGrades(pts, o.alt, ring);

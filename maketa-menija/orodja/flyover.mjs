@@ -90,10 +90,13 @@ if (process.env.FLY_PART || process.env.PREVIEW) {
   }
   console.log(track, 'part', w, 'ready', JSON.stringify({ land: land.land, info, planted: planted && { tiles: planted.tiles, trees: planted.trees, bushes: planted.bushes, houses: planted.houses, keep: planted.keep, wet: planted.wet, boxes: planted.boxes, low: planted.low, lowBy: planted.lowBy } }), ((Date.now() - t0) / 1000).toFixed(0) + ' s');
   if (info.cw !== W || info.ch !== H) console.log(track, 'the game draws', info.cw, 'x', info.ch, 'not', W, 'x', H);
+  // the game picks some of what it draws by the camera of the picture before (the clouds near it, the lamps, what is hidden far away), so a picture that does not follow
+  // the one before is drawn once for nothing first: without it every part of a video began with a flash of the wrong things
+  const draw = async (k, jump) => { if (jump) await page.evaluate((k) => { window.DR.flyFrame(k); }, k); return page.evaluate((k) => window.DR.flyFrame(k), k); };
   if (process.env.PREVIEW) {   // a look at a few frames
     fs.mkdirSync(path.join(HERE, 'prev'), { recursive: true });
     for (const k of (process.env.AT || '0').split(',').map(Number)) {
-      const t1 = Date.now(), r = await page.evaluate((k) => window.DR.flyFrame(k), Math.min(info.frames - 1, k));
+      const t1 = Date.now(), r = await draw(Math.min(info.frames - 1, k), true);
       fs.writeFileSync(path.join(HERE, 'prev', 'fly_' + track + '_' + k + (process.env.SUF || '') + '.jpg'), Buffer.from(r.jpg.split(',')[1], 'base64'));
       // (PROBE=x,y;x,y: what is seen at these points of the picture, for holes and odd patches)
       if (process.env.PROBE) for (const h of await page.evaluate((q) => window.DR.rayAll(q), process.env.PROBE.split(';').map(q => q.split(',').map(Number)))) { console.log('  probe', h.px.join(','), JSON.stringify(h.hits)); if (h.hits[0]) console.log('  there', JSON.stringify(await page.evaluate((q) => window.DR.coverWho([q]), [h.hits[0].p[0], h.hits[0].p[2]]))); }
@@ -102,10 +105,10 @@ if (process.env.FLY_PART || process.env.PREVIEW) {
     await browser.close(); server.close(); process.exit(0);
   }
   if (w === 0) fs.writeFileSync(path.join(dir, 'info.json'), JSON.stringify({ frames: info.frames, n: info.n, fps: info.fps, W: info.W, H: info.H, raceLen: info.raceLen, loop: info.loop }));
-  const t2 = Date.now(); let done = 0;
+  const t2 = Date.now(); let done = 0, last = null;
   for (let k = w; k < info.frames; k += P) {
     if (fs.existsSync(path.join(dir, num(k) + '.json'))) continue;   // drawn by an earlier run
-    const r = await page.evaluate((k) => window.DR.flyFrame(k), k);
+    const r = await draw(k, last !== k - P); last = k;
     fs.writeFileSync(path.join(dir, num(k) + '.jpg'), Buffer.from(r.jpg.split(',')[1], 'base64'));
     fs.writeFileSync(path.join(dir, num(k) + '.json'), JSON.stringify([r.d, r.s, r.f, r.p, r.q]));
     if (++done % 50 === 0) console.log(track, 'part', w, 'frame', k, 'of', info.frames, ((Date.now() - t2) / 1000 / done).toFixed(2) + ' s/frame');
