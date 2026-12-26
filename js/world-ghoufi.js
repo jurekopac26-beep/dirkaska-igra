@@ -661,7 +661,7 @@
     const vert = (C, x, y, z, nx, ny, nz, r, g, b, s) => { const q = lit(sunny(nx, ny, nz), s > 0.5 ? 0.46 : 0.34); r *= q; g *= q; b *= q; C.p.push(x, y, z); C.n.push(nx, ny, nz); C.c.push(r, g, b); C.u.push(x / 10, -z / 10); C.s.push(s); };
     const emit = (poly, k, base, part) => {
       const bd = B[k]; if (!bd.s) return; { let e = 0; for (const v of poly) e = Math.max(e, v.a * amp(k, v.x, v.z)); if (e * bd.h < 0.12) return; }   // (no step here: the terrain itself, in the same material, is the slope of marl)
-      const N = poly.length, C = chunk(poly[0].x, poly[0].z), Q = [], hue = [1.11 - 0.06 * bd.u, 0.95 + 0.08 * bd.u, 0.84 + 0.17 * bd.u];
+      const N = poly.length, C = chunk(poly[0].x, poly[0].z), Q = [], hue = [1.11 - 0.06 * bd.u, 0.95 + 0.08 * bd.u, 0.84 + 0.17 * bd.u].map((h) => h + (1 - h) * 0.45 * low[k]);   // (a low outcrop is weathered towards the ground's own tone, a cliff keeps its ochre)
       for (const v of poly) {
         const f = cl((v.g - base - bd.b) / bd.h, 0, 1), e = v.a * amp(k, v.x, v.z), y = v.y + e * bd.h * (Math.min(1, f / bd.r) - f) + 0.02, far = part ? Math.max(ss(0.5, 2.4, (f - bd.r) * bd.h / Math.max(0.2, Math.hypot(v.gx, v.gz))), ss(0.35, 1, (f - bd.r) / (1 - bd.r))) : 0, m = e * (part ? -0.6 + 0.48 * far : 1 / bd.r - 1), on = cl(e * bd.h / 0.6, 0, 1), gl = part ? 1 : ss(0.55, 1.3, Math.hypot(v.gx + m * v.hx, v.gz + m * v.hz)), t = part ? on * 0.4 * (1 - far) : on * gl;   // (gl: a face too gentle to be bare rock stays ground)
         const sh = part ? A.lerp(1, 0.84, ss(0.62, 1, f) * e * B[(k + 1) % B.length].s) : A.lerp(1, A.lerp(1 - 0.36 * e, 1.08, cl(f / bd.r, 0, 1)), gl), l = (1 + (bd.l - 1) * t) * sh;
@@ -669,7 +669,7 @@
       }
       for (let q = 1; q + 1 < N; q++) {
         const a = Q[0], b = Q[q], c = Q[q + 1]; const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], wx = c[0] - a[0], wy = c[1] - a[1], wz = c[2] - a[2]; let nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx; const l = Math.hypot(nx, ny, nz); if (l < 1e-5) continue; nx /= l; ny /= l; nz /= l;
-        for (const v of [a, b, c]) { const h = Math.hypot(v[3], 1, v[5]), w = part ? 0 : 0.65 * v[10]; let px = v[3] / h * (1 - w) + nx * w, py = (1 - w) / h + ny * w, pz = v[5] / h * (1 - w) + nz * w; { const m = Math.hypot(px, py, pz) || 1; px /= m; py /= m; pz /= m; } vert(C, v[0], v[1], v[2], px, py, pz, v[6], v[7], v[8], v[9]); }
+        for (const v of [a, b, c]) { const h = Math.hypot(v[3], 1, v[5]), w = part ? 0 : 0.65 * v[10]; let px = v[3] / h * (1 - w) + nx * w, py = (1 - w) / h + ny * w, pz = v[5] / h * (1 - w) + nz * w; { const m = Math.hypot(px, py, pz) || 1; px /= m; py /= m; pz /= m; } const d = 1 - 0.2 * low[k] * ss(0.45, 0.95, sunny(px, py, pz)) * cl(v[9], 0, 1); vert(C, v[0], v[1], v[2], px, py, pz, v[6] * d, v[7] * d, v[8] * d, v[9]); }
       }
     };
     const cut = (poly, L, lo, hi) => { for (let q = 0; q < poly.length; q++) { const u = poly[q], v = poly[(q + 1) % poly.length]; if (u.g <= L) lo.push(u); if (u.g >= L) hi.push(u); if ((u.g < L && v.g > L) || (u.g > L && v.g < L)) { const m = u.g < v.g ? mix(u, v, (L - u.g) / (v.g - u.g)) : mix(v, u, (L - v.g) / (u.g - v.g)); m.g = L; lo.push(m); hi.push(m); } } };
