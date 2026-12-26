@@ -41,8 +41,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       krilo: { x: -2.21, w: 0.84, front: -1.76, part: 'wing' },
       zarometi: { x: 2.243, y0: 0.5, lean: 0, zc: 0.6, yc: 0.5, s: 0.34, hosts: ['headL', 'headR'], depth: 0.04 },
       platisca: {},
-      // the kit round the foot of the nose and the tail (the splitter's part; the diffuser and the dive planes stay with the options that
-      // have none of their own), the bonnet's top from the cowl to the nose in place of the vent, the grille in the mouth, the indicators
+      // the spoilers round the foot of the nose and the tail (the front one in the splitter's part, the one with blades of its own in the
+      // dive planes' place too, the rear one in the diffuser's), the bonnet's top from the cowl to the nose in place of the vent, the grille in the mouth, the indicators
       // over the mouth's corners, on the front wings ahead of the wheels, on the mirrors and under the tail lamps; the rally lamps
       aero: { xf: 2.243, xr: -2.262, w: 0.8, yf: 0.2, yr: 0.262, sill: [-0.82, 0.76], ws: 0.93, wsF: 0.93, wsR: 0.93, archIn: -0.006, ys: 0.25, lipF: [2.16, 0.17, 0.32, 0.025, 1.9], exh: [0.38, 0.06], partF: 'splitter' },
       hauba: { x0: 0.96, x1: 2.02, w: 0.6, rel: true, cells: 3 },
@@ -146,15 +146,15 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // the nose: the slim lamps on its corners (each a part of its own; the garage's lamps in their place: K.deli, mounts.zarometi)
         K.deli('zarometi', () => { for (const sd of [-1, 1]) K.headLamp(2.243, 0.5, sd * 0.6, 0.05, { shape: 'rect', w: 0.34, h: 0.06, ring: null, host: sd < 0 ? 'headL' : 'headR' }); });
         K.rect(2.242, 0.5, 0, 0.82, 0.04, B);
-        // the front bumper: the wide mouth, the dive planes on its corners (the garage's canards in their place, its diffuser in the stock
-        // one's below: the kits of mounts.aero that have them)
-        const kit = (K.fitted && K.fitted.aero) || 0, canard = [9, 11, 12, 14, 16].includes(kit), diffuser = kit === 4 || (kit >= 7 && kit !== 10 && kit !== 13);
+        // the front bumper: the wide mouth, the dive planes on its corners (the garage's front spoiler with blades
+        // of its own in their place: mounts.aero)
+        const canard = K.fitted && K.fitted.spojler_spredaj === 16;
         K.part('bumperF', () => {
           K.deli('maska', () => K.grille(2.243, 0.32, 0, 1.24, 0.2, { slats: 3 }));   // (the garage's grille in its place: mounts.maska)
           for (const sd of [-1, 1]) { K.rect(2.243, 0.3, sd * 0.74, 0.12, 0.16, B); if (!canard) K.box(2.12, 0.36, sd * 0.86, 0.22, 0.02, 0.16, 0, DK); }
         }, { hinge: [[2.16, 0.3, -0.75], [2.16, 0.3, 0.75]] });
         // the splitter under the nose (a part of its own)
-        K.part('splitter', () => K.deli('aero', () => K.box(2.16, 0.17, 0, 0.32, 0.025, 1.9, 0, DK)), { hinge: [[2.0, 0.19, -0.8], [2.0, 0.19, 0.8]] });
+        K.part('splitter', () => K.deli('spojler_spredaj', () => K.box(2.16, 0.17, 0, 0.32, 0.025, 1.9, 0, DK)), { hinge: [[2.0, 0.19, -0.8], [2.0, 0.19, 0.8]] });
         // the tail: the slim lamps on the corners in black surrounds (each a part of its own), the dark bar between them, the rain light
         for (const sd of [-1, 1]) { const tp = sd < 0 ? 'tailL' : 'tailR';
           K.rect(-2.265, 0.78, sd * 0.6, 0.36, 0.1, B, { dir: '-x', part: tp }); }
@@ -172,9 +172,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // the rear bumper: the finned diffuser, the big pipe on the right, the orange tow strap on the left
         let exG = 0;   // (the garage's exhaust in the big pipe's place, its option: mounts.auspuh; the underside's own pipe, silencer and fuel cell make room for it)
         K.part('bumperR', () => {
-          if (!diffuser) { K.box(-2.2, 0.17, 0, 0.16, 0.14, 1.5, 0, DK);
-            for (const z of [-0.45, -0.15, 0.15]) K.box(-2.22, 0.17, z, 0.2, 0.13, 0.02, 0, DK); }
-          exG = K.deli('auspuh', () => K.exhaust(-2.3, K.fitted.aero ? 0.335 : 0.3, 0.38, 0.06, 0.2)) || 0;
+          K.deli('spojler_zadaj', () => { K.box(-2.2, 0.17, 0, 0.16, 0.14, 1.5, 0, DK);   // (the garage's rear spoiler in its place)
+            for (const z of [-0.45, -0.15, 0.15]) K.box(-2.22, 0.17, z, 0.2, 0.13, 0.02, 0, DK); });
+          exG = K.deli('auspuh', () => K.exhaust(-2.3, K.fitted.spojler_zadaj ? 0.335 : 0.3, 0.38, 0.06, 0.2)) || 0;
           K.deli('vlecne_kljuke', () => K.rect(-2.267, 0.42, -0.62, 0.05, 0.13, K.rgb(0xff7a12), { dir: '-x' }));   // (the garage's tow points in its place and in front: mounts.vlecne_kljuke)
         }, { hinge: [[-2.2, 0.3, -0.7], [-2.2, 0.3, 0.7]] });
         // the small black mirrors

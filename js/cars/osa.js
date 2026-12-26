@@ -127,12 +127,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           if (K.fitted.maska) K.part('body', () => K.deli('maska', bar)); else bar(); }   // (the garage's grille in the bar's place, on the nose's face, the shell that stays: mounts.maska)
         K.part('hood', () => K.deli('hauba', () => {}));                  // (the garage's bonnet: vents, scoops; none on the stock car)
         // the front bumper: the wide mouth, the vertical intakes in its corners, the splitter under it
-        // (the garage's aero kit in the splitter's place, the stock diffuser then out too: mounts.aero)
-        let stockAero = false;
+        // (the garage's front spoiler in the splitter's place, its rear one in the diffuser's: mounts.aero)
         K.part('bumperF', () => {
           K.grille(2.07, 0.38, 0, 1.24, 0.22, { slats: 4 });
           for (const sd of [-1, 1]) K.rect(2.067, 0.4, sd * 0.74, 0.07, 0.2, B);
-          K.deli('aero', () => { stockAero = true; K.box(2.015, 0.235, 0, 0.16, 0.03, 1.66, 0, B); });   // (the splitter: under the nose's foot, 3 cm ahead of it)
+          K.deli('spojler_spredaj', () => K.box(2.015, 0.235, 0, 0.16, 0.03, 1.66, 0, B));   // (the splitter: under the nose's foot, 3 cm ahead of it)
         }, { hinge: [[2.015, 0.3, -0.7], [2.015, 0.3, 0.7]] });
         // the tail: the lamps in black surrounds on the corners (each a part of its own); the lit strip right across between them, its black
         // surround on the body, its halves on the lamps' sides of the tail mesh (one part a side: each half goes with its lamp, out with it);
@@ -149,7 +148,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           { noCrush: true, noDent: true, hinge: [[-1.685, 1.34, -0.5], [-1.685, 1.34, 0.5]] });
         // the rear bumper: the black diffuser, two pipes either side
         K.part('bumperR', () => {
-          if (stockAero) K.box(-2.005, 0.2, 0, 0.14, 0.18, 1.3, 0, B);   // (up to the tail's foot)
+          K.deli('spojler_zadaj', () => K.box(-2.005, 0.2, 0, 0.14, 0.18, 1.3, 0, B));   // (up to the tail's foot)
           K.deli('auspuh', () => { for (const z of [-0.5, -0.36, 0.36, 0.5]) K.exhaust(-2.085, 0.2, z, 0.042, 0.18); });   // (the garage's: mounts.auspuh)
         }, { hinge: [[-2.035, 0.3, -0.7], [-2.035, 0.3, 0.7]] });
         // the black door mirrors, the wipers on the cowl

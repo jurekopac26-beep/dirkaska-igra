@@ -110,10 +110,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           DC.top([[x, sd * 0.3], [x + 0.07, sd * 0.3], [x + 0.07, sd * 0.5], [x, sd * 0.5]], DK, 0.004); } }));
         // the nose: the slim swept lamps (each a part of its own), the wide egg-crate grille low in the nose, the splitter
         K.deli('zarometi', () => { for (const sd of [-1, 1]) K.headLamp(2.38, 0.6, sd * 0.68, 0.05, { shape: 'rect', w: 0.34, h: 0.05, ring: null, host: sd < 0 ? 'headL' : 'headR' }); });
-        let lip = false;   // (the stock splitter drawn: no garage kit fitted, so the stock under-box of the tail too)
         K.part('bumperF', () => {
           K.deli('maska', () => K.grille(2.383, 0.38, 0, 1.1, 0.22, { slats: 5, frame: [0.7, 0.71, 0.73] }));   // (the garage's grille in the mouth: mounts.maska)
-          K.deli('aero', () => { K.box(2.3, 0.15, 0, 0.28, 0.025, 1.9, 0, DK); lip = true; });   // (the garage's kit in its place: mounts.aero)
+          K.deli('spojler_spredaj', () => K.box(2.3, 0.15, 0, 0.28, 0.025, 1.9, 0, DK));   // (the garage's front spoiler in its place: mounts.aero)
           K.deli('relijske_luci', () => {});   // (stock: none)
         }, { hinge: [[2.25, 0.3, -0.8], [2.25, 0.3, 0.8]] });
         K.deli('zmigavci', () => {});   // (stock: none)
@@ -123,7 +122,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         for (const sd of [-1, 1]) { const tp = sd < 0 ? 'tailL' : 'tailR';
           K.rect(-2.402, 0.8, sd * 0.74, 0.3, 0.07, B, { dir: '-x', part: tp }); K.tailLamp(-2.406, 0.8, sd * 0.74, 0.26, 0.045, { host: tp }); } });
         K.part('bumperR', () => {
-          if (lip) K.box(-2.34, 0.15, 0, 0.14, 0.14, 1.4, 0, DK);
+          K.deli('spojler_zadaj', () => K.box(-2.34, 0.15, 0, 0.14, 0.14, 1.4, 0, DK));   // (the garage's rear spoiler in its place)
           K.deli('auspuh', () => { for (const z of [-0.62, -0.5, 0.5, 0.62]) K.exhaust(-2.44, 0.26, z, 0.045, 0.2); });   // (the garage's in their place: mounts.auspuh)
         }, { hinge: [[-2.3, 0.3, -0.8], [-2.3, 0.3, 0.8]] });
         K.part('trunk', () => K.deli('prtljaznik', () => {}));   // (stock: none; the garage's lid on the short deck)

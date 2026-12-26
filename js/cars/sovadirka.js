@@ -177,7 +177,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.deli('ogledala', () => { for (const sd of [-1, 1]) K.mirror(0.14, 0.94, sd * 0.675, { w: 0.04, h: 0.05, d: 0.08, col: CH, arm: CH, z0: sd * 0.63 }); });   // (the garage's: mounts.ogledala)
         // (none stock: the garage's aero kit, extra lamps, tow points, mud flaps, door skins, stripes, decals, sun strip, fuel cap and
         // calipers: K.deli, their mounts)
-        for (const id of ['aero', 'relijske_luci', 'vlecne_kljuke', 'lovilci_blata', 'vrata', 'crte', 'nalepke', 'soncni_pas', 'zamasek', 'celjusti']) K.deli(id, () => {});
+        for (const id of ['spojler_spredaj', 'spojler_strani', 'spojler_zadaj', 'relijske_luci', 'vlecne_kljuke', 'lovilci_blata', 'vrata', 'crte', 'nalepke', 'soncni_pas', 'zamasek', 'celjusti']) K.deli(id, () => {});
         // ---- the headrest fairing behind the driver: from the cockpit's rim, tapering into the deck towards the tail ----
         K.part('fairing', () => {
           const R = [[-0.72, 0.86, 0.2, 0.15], [-0.86, 0.88, 0.2, 0.16], [-1.12, 0.89, 0.15, 0.15], [-1.42, 0.885, 0.08, 0.11], [-1.66, 0.87, 0.015, 0.05]]

@@ -169,9 +169,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         }
         // ---- the nose: the black strip with the lamps (the pop-up lamps are shut in the lid), the painted valance with its intakes, the
         //      black chin spoiler (the bumper) ----
-        let chin = false;   // (the stock chin drawn: no garage kit fitted, K.deli('aero'); so the stock valance too, in its place in the tail)
         K.part('bumperF', () => {
-          K.deli('aero', () => { K.box(1.98, 0.15, 0, 0.2, 0.065, 1.5, 0, B); chin = true; });   // (the garage's kit in its place: mounts.aero)
+          K.deli('spojler_spredaj', () => K.box(1.98, 0.15, 0, 0.2, 0.065, 1.5, 0, B));   // (the garage's front spoiler in its place: mounts.aero)
           K.deli('maska', () => K.grille(2.073, 0.305, 0, 0.8, 0.05, { slats: 1 }));   // (the garage's grille in the slot: mounts.maska)
           if (!zm) for (const sd of [-1, 1]) K.rect(2.075, 0.44, sd * 0.33, 0.13, 0.065, AMB);
           K.deli('relijske_luci', () => {});   // (stock: none; the garage's on the face, before the nose, in the slot, the roof: mounts.relijske_luci)
@@ -208,7 +207,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.rect(tx - 0.005, 0.66, sd * 0.38, 0.12, 0.13, AMB, { dir: '-x', host: tp });
           K.rect(tx - 0.005, 0.66, sd * 0.28, 0.07, 0.13, [0.9, 0.9, 0.88], { dir: '-x', host: tp });
         } });
-        K.part('bumperR', () => { if (chin) K.box(-1.99, 0.22, 0, 0.16, 0.05, 1.5, 0, B); });   // (the valance: with the chin, K.deli('aero'))
+        K.part('bumperR', () => K.deli('spojler_zadaj', () => K.box(-1.99, 0.22, 0, 0.16, 0.05, 1.5, 0, B)));   // (the valance; the garage's rear spoiler in its place)
         K.box(tx - 0.001, 0.305, 0, 0.006, 0.11, 0.5, 0, [0.93, 0.93, 0.9], null, true, { part: 'plate' });   // (the plate: a thin plate, a part of its own on the bumper)
         K.deli('auspuh', () => { for (const z of [-0.2, -0.09, 0.09, 0.2]) K.exhaust(-2.11, 0.26, z, 0.038, 0.2, { part: 'body' }); });   // (at the valance's foot, under the plate; the garage's: mounts.auspuh)
         K.deli('vlecne_kljuke', () => {}); K.deli('lovilci_blata', () => {});   // (stock: none; the garage's tow points, mudflaps and sills' guards)

@@ -315,10 +315,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.part('body', () => wr(LY, () => { for (const id of ['crte', 'nalepke']) K.deli(id, () => {}); })); }
         // (the garage's exhaust: its pipes no further forward than the turbo's place under the cover)
         { const kc = K.cyl, cx = (p) => [Math.min(p[0], -1.4), p[1], p[2]]; wr({ cyl: (a, b, ...q) => kc(cx(a), cx(b), ...q) }, () => K.deli('auspuh', () => {})); }
-        // (the garage's aero: no arches to flare on this car; its rear pieces no wider than the diffuser)
+        // (the garage's spoilers: no arches to flare on this car; the rear pieces no wider than the diffuser)
         { const kb = K.box, ks = K.skin, cz = (z) => Math.max(-0.515, Math.min(0.515, z));
           wr({ arches: [], box: (x, y, z, l, h, w, ...a) => { const z0 = x < -1.8 ? cz(z - w / 2) : z - w / 2, z1 = x < -1.8 ? cz(z + w / 2) : z + w / 2; kb(x, y, (z0 + z1) / 2, l, h, z1 - z0, ...a); },
-            skin: (R, ...a) => ks(R.map(q => q.map(([x, y, z]) => [x, y, x < -1.8 ? cz(z) : z])), ...a) }, () => K.deli('aero', () => {})); }
+            skin: (R, ...a) => ks(R.map(q => q.map(([x, y, z]) => [x, y, x < -1.8 ? cz(z) : z])), ...a) }, () => { for (const id of ['spojler_spredaj', 'spojler_strani', 'spojler_zadaj']) K.deli(id, () => {}); }); }
       },
     },
   });

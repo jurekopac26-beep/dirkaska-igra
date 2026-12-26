@@ -282,7 +282,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // ---- the hood's hinge at the cowl ----
         K.hinge('hood', [0.8, 1.16, -0.6], [0.8, 1.16, 0.6]);
         // (none stock: the garage's kit, flaps, stripes, decals, fuel cap, calipers; the hidden parts: mounts)
-        for (const id of ['aero', 'lovilci_blata', 'crte', 'nalepke', 'zamasek', 'celjusti']) K.deli(id, () => {});
+        for (const id of ['spojler_spredaj', 'spojler_strani', 'spojler_zadaj', 'lovilci_blata', 'crte', 'nalepke', 'zamasek', 'celjusti']) K.deli(id, () => {});
         for (const id of ['turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});   // (the stock battery and air box: in the engine's bay below)
         // ---- inside (the inner block: seen once a door opens, a pane breaks or a part is off): a stripped race cab: the bare floor with its
         //      tunnel and heel plates, the dashboard (a binnacle over two dials on the driver's side, left; three small gauges, a row of

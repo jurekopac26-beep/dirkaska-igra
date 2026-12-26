@@ -229,7 +229,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.hinge('trunk', [-1.49, 0.895, 0.42], [-0.73, 1.168, 0.52]);
         K.part('trunk', () => K.deli('zaluzije', () => {}));   // (the garage's louvres over the glass: mounts.zaluzije; none stock)
         // (none stock: the garage's aero kit, rally lamps, tow points, mud flaps, sun strip, fuel cap, calipers: mounts)
-        for (const id of ['aero', 'relijske_luci', 'vlecne_kljuke', 'lovilci_blata', 'soncni_pas', 'zamasek', 'celjusti']) K.deli(id, () => {});
+        for (const id of ['spojler_spredaj', 'spojler_strani', 'spojler_zadaj', 'relijske_luci', 'vlecne_kljuke', 'lovilci_blata', 'soncni_pas', 'zamasek', 'celjusti']) K.deli(id, () => {});
         K.rect(0.3, 0.835, 0, 1.2, 0.09, D, { dir: '-x', part: 'body' });   // (the scuttle's inside under the windscreen, facing the driver: from the seat no looking into the bonnet past the dashboard)
         // ---- inside (the inner block: seen once a door opens, a pane breaks or a part is off): a 1960s grand tourer's cabin for two,
         //      right-hand drive: oxblood leather, a black dashboard with an aluminium middle panel (four small dials over a row of toggle

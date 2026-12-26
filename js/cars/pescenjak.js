@@ -336,7 +336,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           [[1.3, 0.52, -0.5], [1.48, 0.92, -0.6]], [[1.3, 0.52, 0.5], [1.48, 0.92, 0.6]], [[1.48, 0.92, -0.6], [1.48, 0.92, 0.6]],      // nose: the rails, the shock
           [[0.95, 0.92, -0.6], [1.48, 0.92, -0.6]], [[0.95, 0.92, 0.6], [1.48, 0.92, 0.6]]], 0.03, [0.62, 0.63, 0.66], { inner: true, part: 'body' });   // towers
         K.part('body', () => K.box(-1.62, 0.44, 0, 0.5, 0.3, 0.44, 0, [0.3, 0.31, 0.33], null, false, { inner: true, part: 'body' }), { inner: true, bay: true });
-        for (const id of ['aero', 'zmigavci', 'crte', 'nalepke', 'soncni_pas', 'zamasek', 'celjusti']) K.deli(id, () => {});   // (none stock: mounts)
+        for (const id of ['spojler_spredaj', 'spojler_strani', 'spojler_zadaj', 'zmigavci', 'crte', 'nalepke', 'soncni_pas', 'zamasek', 'celjusti']) K.deli(id, () => {});   // (none stock: mounts)
         for (const id of ['turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});
         // ---- the underside (the garage's lift: the car seen from below). A buggy's: aluminium skid pans under the cockpit, the fuel cell
         //      and the engine, the nose bay open round the steering rack, the transaxle with its half shafts between the rear wishbones.

@@ -151,7 +151,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       K.rect(r3(a - 0.1), 0.98, sd * (w + 0.012), 0.07, 0.03, AMB, { dir: sd < 0 ? '-z' : 'z', host: 'body' });
       if (K.hi) K.rect(N + 0.004, hlY, sd * 0.79, 0.09, 0.14, CH, { host: hp });
       K.rect(N + 0.005, hlY, sd * 0.79, 0.07, 0.12, AMB, { host: hp }); } });
-    D0('relijske_luci', () => {}); D0('vlecne_kljuke', () => {}); D0('aero', () => {});
+    D0('relijske_luci', () => {}); D0('vlecne_kljuke', () => {}); for (const id of ['spojler_spredaj', 'spojler_strani', 'spojler_zadaj']) D0(id, () => {});
     for (const id of ['crte', 'nalepke', 'soncni_pas', 'celjusti', 'akumulator', 'filter_zraka', 'turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) D0(id, () => {});
     // the front bumper: a steel bar, its plate, the fog lamps, the tow hooks, the skid plate under the nose
     K.part('bumperF', () => {

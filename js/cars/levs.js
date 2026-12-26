@@ -290,7 +290,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // ---- the mirrors, the wipers ----
         K.deli('ogledala', () => { for (const sd of [-1, 1]) K.mirror(0.48, 0.965, sd * 0.87, { w: 0.1, h: 0.1, d: 0.15, z0: sd * 0.79 }); });   // (the garage's: mounts.ogledala)
         // (none stock: the garage's aero, extra lamps, sunroof, roof scoop, aerials (in the body), tow points and mud flaps: K.deli, their mounts)
-        for (const id of ['aero', 'relijske_luci', 'streha', 'stresna_zajemalka', 'vlecne_kljuke', 'lovilci_blata']) K.deli(id, () => {});
+        for (const id of ['spojler_spredaj', 'spojler_strani', 'spojler_zadaj', 'relijske_luci', 'streha', 'stresna_zajemalka', 'vlecne_kljuke', 'lovilci_blata']) K.deli(id, () => {});
         K.part('body', () => K.deli('antena', () => {}));   // (the aerials the body's: over a door's edge on the roof too)
         for (const z of [-0.36, 0.2]) K.bar([0.99, 0.97, z - 0.26], [0.93, 1.0, z + 0.26], 0.01, B, { n: 3, part: 'wiperFront' });   // (a part: both blades come off together)
         // ---- hinges: the doors at their front edges ----

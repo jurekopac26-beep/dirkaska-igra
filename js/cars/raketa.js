@@ -143,7 +143,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.box(1.86, 0.27, 0, 0.09, 0.18, 1.58, 0, B); K.rect(1.908, 0.405, 0, 1.58, 0.025, R);
           for (const sd of [-1, 1]) { const z = sd * 0.79, f = sd < 0 ? '-z' : 'z';
             K.box(1.72, 0.28, z, 0.22, 0.17, 0.05, 0, B); K.rect(1.72, 0.405, z + sd * 0.028, 0.22, 0.025, R, { dir: f }); }
-          K.deli('aero', () => K.box(1.79, 0.205, 0, 0.16, 0.065, 1.42, 0, B));   // (the chin spoiler, up to the bumper's foot; the garage's kit in its place: mounts.aero)
+          K.deli('spojler_spredaj', () => K.box(1.79, 0.205, 0, 0.16, 0.065, 1.42, 0, B));   // (the chin spoiler, up to the bumper's foot; the garage's front spoiler in its place: mounts.aero)
           K.rect(1.912, 0.355, 0, 0.5, 0.11, [0.93, 0.93, 0.9]);   // (the plate: over the red line)
         }, { hinge: [[1.86, 0.3, -0.7], [1.86, 0.3, 0.7]] });
         // (the indicators in the bumper's ends; the garage's: mounts.zmigavci, its repeaters on the fenders: not inside the bumper's K.part, they would leave with it)

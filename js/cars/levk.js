@@ -303,7 +303,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           F(q, P, [0, 0, sd], { part: 'body' }); F(q.map(p => [p[0], p[1], p[2] - sd * 0.012]), K.lining, [0, 0, -sd], { part: 'body' }); }
         K.deli('ogledala', () => { for (const sd of [-1, 1]) K.mirror(0.8, 1.0, sd * 0.875, { w: 0.1, h: 0.1, d: 0.15, z0: sd * 0.72 }); });   // (the garage's: mounts.ogledala)
         // (none stock: the garage's aero, extra lamps, tow points and mud flaps: K.deli, their mounts)
-        for (const id of ['aero', 'relijske_luci', 'vlecne_kljuke', 'lovilci_blata']) K.deli(id, () => {});
+        for (const id of ['spojler_spredaj', 'spojler_strani', 'spojler_zadaj', 'relijske_luci', 'vlecne_kljuke', 'lovilci_blata']) K.deli(id, () => {});
         // ---- the hinges: the doors at their front edges ----
         K.hinge('doorL', [0.71, 0.4, -0.82], [0.71, 0.85, -0.82]); K.hinge('doorR', [0.71, 0.4, 0.82], [0.71, 0.85, 0.82]);
         // ---- the cockpit (in sight): the two seats (the head rests in their backs; the cushions' tops in the inserts' cloth), the dashboard,

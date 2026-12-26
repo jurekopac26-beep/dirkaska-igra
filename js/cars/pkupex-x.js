@@ -37,7 +37,7 @@
       for (const sd of [-1, 1]) { const z = sd * (w - 0.12);
         K.rect(N - 0.035, ybE + 0.09, z, 0.16, 0.09, BL);
         K.rect(N - 0.03, ybE + 0.09, z, 0.1, 0.04, K.rgb(0xe8eef2)); }
-      if (!on.aero) K.rect(N + 0.003, ybE - 0.005, 0, w * 1.1, 0.03, SIL);
+      if (!on.spojler_spredaj) K.rect(N + 0.003, ybE - 0.005, 0, w * 1.1, 0.03, SIL);
     });
     // the side: a silver strip along the doors' cladding
     for (const sd of [-1, 1]) { const dz = sd < 0 ? '-z' : 'z', zz = sd * (w + 0.01), side = sd < 0 ? 'L' : 'R';
@@ -46,7 +46,7 @@
     // the tail: a lip on the boot lid, a silver diffuser with two pipes (one is the generic build's)
     K.part('trunk', () => { on.krilo = K.deli('krilo', () => K.wingPlank(T + 0.15, S.tailH + 0.055, T + 0.03, S.tailH + 0.075, 0.02, -(w - 0.25), w - 0.25, K.paint)); });   // (the lid's lip: the garage's wing in its place, in the lid's part; the row: deliOwn krilo)
     K.part('bumperR', () => {
-      if (!on.aero) K.rect(T - 0.012, ybE + 0.0, 0, w * 0.95, 0.07, SIL, { dir: '-x' });
+      if (!on.spojler_zadaj) K.rect(T - 0.012, ybE + 0.0, 0, w * 0.95, 0.07, SIL, { dir: '-x' });
       if (!on.auspuh) K.exhaust(T - 0.01, ybE - 0.02, w - 0.35, 0.03, 0.12, { dir: -1 });
     });
     // the fin on the roof's end

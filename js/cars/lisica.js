@@ -157,7 +157,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           });
           K.deli('zmigavci', () => { for (const sd of [-1, 1]) { const q = [[0.15, 0.35], [0.8, 0.35], [0.8, 0.41], [0.15, 0.41]].map(([t, y]) => [1.93 + 0.05 * t + 0.0038, y, sd * (0.665 - 0.145 * t + 0.0013)]);
             K.face(sd > 0 ? q : q.reverse(), AMB); } });
-          K.deli('aero', () => {}); K.deli('relijske_luci', () => {});   // (the garage's kit and rally lamps: none stock)
+          for (const id of ['spojler_spredaj', 'spojler_strani', 'spojler_zadaj', 'relijske_luci']) K.deli(id, () => {});   // (the garage's spoilers and rally lamps: none stock)
         });
         // ---- the pop-up lamps, raised: a pod on each front corner grown out of the body (the user's: one with the car): its tail rising out
         //      of the bonnet, its outer side running down into the wing's shoulder, its face black (the lens in it, leaning forward as the

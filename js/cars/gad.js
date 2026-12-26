@@ -190,7 +190,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.deli('ogledala', () => { for (const sd of [-1, 1]) K.mirror(0.14, 1.0, sd * 0.675, { w: 0.04, h: 0.05, d: 0.08, col: CH, arm: CH, z0: sd * 0.63 }); });   // (the garage's: mounts.ogledala)
         // (none stock: the garage's aero kit, extra lamps, tow points, mud flaps, door skins, stripes, decals, sun strip, fuel cap and
         // calipers: K.deli, their mounts)
-        for (const id of ['aero', 'relijske_luci', 'vlecne_kljuke', 'lovilci_blata', 'vrata', 'crte', 'nalepke', 'soncni_pas', 'zamasek', 'celjusti']) K.deli(id, () => {});
+        for (const id of ['spojler_spredaj', 'spojler_strani', 'spojler_zadaj', 'relijske_luci', 'vlecne_kljuke', 'lovilci_blata', 'vrata', 'crte', 'nalepke', 'soncni_pas', 'zamasek', 'celjusti']) K.deli(id, () => {});
         // ---- the cockpit (in sight: an open car's cabin is its outer shell's, look.budget): low leather buckets (bolsters, the passenger's
         //      pleats, his lap belt buckled across), the tunnel between them (the lever in its gaiter, the handbrake), the black dashboard
         //      (two big dials before the driver, four small ones in its middle, three toggles, the glovebox's lid, the mirror on its top),

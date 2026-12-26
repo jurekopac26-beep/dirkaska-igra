@@ -395,11 +395,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.part('body', () => { for (const id of ['crte', 'nalepke', 'antena']) K.deli(id, () => {}); });
         for (const id of ['celjusti', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});   // (none stock)
         K.deli('vlecne_kljuke', () => {});   // (the garage's tow loops: on the nose's tip, on the tail's end; none stock)
-        // (the garage's aero: no arches to flare on this car; its rear pieces no wider than the diffuser)
+        // (the garage's spoilers: no arches to flare on this car; the rear pieces no wider than the diffuser)
         { const kb = K.box, ks = K.skin, cz = (z) => Math.max(-0.595, Math.min(0.595, z)), old = { arches: K.arches, box: K.box, skin: K.skin };
           K.arches = []; K.box = (x, y, z, l, h, w, ...q) => { const z0 = x < -2.0 ? cz(z - w / 2) : z - w / 2, z1 = x < -2.0 ? cz(z + w / 2) : z + w / 2; kb(x, y, (z0 + z1) / 2, l, h, z1 - z0, ...q); };
           K.skin = (R, ...q) => ks(R.map(g => g.map(([x, y, z]) => [x, y, x < -2.0 ? cz(z) : z])), ...q);
-          try { K.deli('aero', () => {}); } finally { Object.assign(K, old); } }
+          try { for (const id of ['spojler_spredaj', 'spojler_strani', 'spojler_zadaj']) K.deli(id, () => {}); } finally { Object.assign(K, old); } }
       },
     },
   });

@@ -40,7 +40,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       krilo: { x: -2.2, w: 0.84, part: 'trunk', front: -1.87 },
       zarometi: { x: 2.27, y0: 0.46, lean: 0, zc: 0.475, yc: 0.46, s: 0.32, hosts: ['headL', 'headR'], shape: PAIR, bulge: 0.012, ringW: 0.004 },
       platisca: {},
-      // (sklop 2, js/deli/spredaj.js) the kit round the nose and the tail (in place of the splitter: the second and the fourth keep it;
+      // (sklop 2, js/deli/spredaj.js) the spoilers round the nose and the tail (the front one in place of the splitter;
       // the skirts between the arches; the rear pieces 3 cm under the valance: the four pipes stand over them, the diffuser between the
       // inner two), the bonnet's top from the cowl to the nose's fall (in place of the power bulge: the fifth and the sixth a bulge of
       // their own as long; the top's cells three times as many, it bends at the bonnet's knees), the grille's face in the oval mouth (in
@@ -187,7 +187,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           const oct = [[-1, -0.55], [-0.82, -1], [0.82, -1], [1, -0.55], [1, 0.55], [0.82, 1], [-0.82, 1], [-1, 0.55]];
           K.face(oct.map(([u, v]) => [2.273, 0.3 + v * 0.095, -u * 0.52]), B);
           K.deli('maska', () => { for (const y of [0.272, 0.328]) K.rect(2.276, y, 0, 0.96, 0.014, [0.24, 0.24, 0.26]); });   // (the garage's grille in the mouth: mounts.maska)
-          K.deli('aero', () => K.box(2.17, 0.12, 0, 0.2, 0.035, 1.38, 0, B));   // the splitter (the garage's kit in its place: mounts.aero)
+          K.deli('spojler_spredaj', () => K.box(2.17, 0.12, 0, 0.2, 0.035, 1.38, 0, B));   // the splitter (the garage's front spoiler in its place: mounts.aero)
           for (const sd of [-1, 1]) { K.rect(2.273, 0.27, sd * 0.61, 0.1, 0.08, B); if (!zm) K.rect(2.273, 0.355, sd * 0.61, 0.1, 0.025, AMB); }   // (the brake ducts, the indicators)
           K.rect(2.273, 0.4, 0, 1.36, 0.008, K.shade(P, 0.45));                // (its shut line under the lamps)
           K.deli('relijske_luci', () => {});   // (stock: none; the garage's on the bumper, the nose, the mouth, the roof: mounts.relijske_luci)

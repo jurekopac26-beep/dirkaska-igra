@@ -186,8 +186,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           vk = K.deli('vlecne_kljuke', () => K.rect(XN + 0.006, 0.32, -0.5, 0.045, 0.05, K.rgb(0xe8261c)));   // the towing strap (the garage's tow points: both bumpers')
           K.deli('relijske_luci', () => {});   // (stock: none; the garage's rally lamps on the bumper or the nose: mounts.relijske_luci)
         }, { hinge: [[2.15, 0.3, -0.6], [2.15, 0.3, 0.6]] });
-        // the splitter, the black lip under the rear bumper (the big pipe through it; the garage's kit in their place: mounts.aero)
-        K.deli('aero', () => { K.box(2.09, 0.2, 0, 0.15, 0.03, 1.5, 0, B, null, true, { part: 'bumperF' }); K.box(-2.11, 0.225, 0, 0.13, 0.045, 1.24, 0, B, null, false, { part: 'bumperR' }); });
+        // the splitter, the black lip under the rear bumper (the big pipe through it; the garage's front and rear spoilers in their places: mounts.aero)
+        K.deli('spojler_spredaj', () => K.box(2.09, 0.2, 0, 0.15, 0.03, 1.5, 0, B, null, true, { part: 'bumperF' }));
+        K.deli('spojler_zadaj', () => K.box(-2.11, 0.225, 0, 0.13, 0.045, 1.24, 0, B, null, false, { part: 'bumperR' }));
         // ---- the bonnet: the intercooler scoop in its middle (split by an upright rib: a slot each side), the vents beside it ----
         const ring = (x, hw, h) => { const y0 = L.topY(x, 0) - 0.012; return [[x, y0, -hw], [x, y0 + h, -hw * 0.75], [x, y0 + h, hw * 0.75], [x, y0, hw]]; };
         K.part('hood', () => {

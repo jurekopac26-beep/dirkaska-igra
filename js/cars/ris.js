@@ -134,11 +134,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // the nose: the slim lamps (each a part of its own; the garage's lamps in their place: K.deli, mounts.zarometi); the front bumper:
         // the grille, the light pod of four round lamps in it, the splitter
         K.deli('zarometi', () => { for (const sd of [-1, 1]) K.headLamp(2.222, 0.52, sd * 0.62, 0.05, { shape: 'rect', w: 0.3, h: 0.06, ring: null, host: sd < 0 ? 'headL' : 'headR' }); });
-        let lip = false;   // (the stock splitter drawn: no garage kit fitted, so the stock diffuser too)
         K.part('bumperF', () => {
           K.deli('maska', () => K.grille(2.223, 0.36, 0, 1.3, 0.22, { slats: 3 }));   // (the garage's in their places: mounts.maska, relijske_luci, aero)
           K.deli('relijske_luci', () => { for (const z of [-0.36, -0.12, 0.12, 0.36]) K.headLamp(2.232, 0.36, z, 0.065, { ring: B }); });
-          K.deli('aero', () => { K.box(2.12, 0.23, 0, 0.3, 0.04, 1.9, 0, DK); lip = true; });
+          K.deli('spojler_spredaj', () => K.box(2.12, 0.23, 0, 0.3, 0.04, 1.9, 0, DK));
         }, { hinge: [[2.1, 0.3, -0.8], [2.1, 0.3, 0.8]] });
         // the big wing on swan necks over the boot lid, its endplates (the garage's wing in its place: K.deli, mounts.krilo)
         K.part('spoiler', () => K.deli('krilo', () => {
@@ -155,8 +154,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.rect(-2.222, 0.8, 0, 0.86, 0.05, B, { dir: '-x', part: 'trunk' });
         // the rear bumper: the diffuser and its fins, one big pipe in the middle
         K.part('bumperR', () => {
-          if (lip) { K.box(-2.16, 0.16, 0, 0.16, 0.14, 1.6, 0, DK);
-            for (const z of [-0.5, -0.25, 0.25, 0.5]) K.box(-2.2, 0.16, z, 0.2, 0.13, 0.02, 0, DK); }
+          K.deli('spojler_zadaj', () => { K.box(-2.16, 0.16, 0, 0.16, 0.14, 1.6, 0, DK);
+            for (const z of [-0.5, -0.25, 0.25, 0.5]) K.box(-2.2, 0.16, z, 0.2, 0.13, 0.02, 0, DK); });
           K.deli('auspuh', () => K.exhaust(-2.28, 0.3, 0, 0.075, 0.22));   // (the garage's in its place: mounts.auspuh)
         }, { hinge: [[-2.1, 0.3, -0.8], [-2.1, 0.3, 0.8]] });
         // the black mirrors (the garage's in their place: mounts.ogledala)

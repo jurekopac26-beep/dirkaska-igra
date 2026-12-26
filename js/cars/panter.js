@@ -47,8 +47,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       krilo: { x: -2.05, w: 0.59, part: 'wing' },
       zarometi: { x: 2.035, y0: 0.61, lean: 0, zc: 0.605, yc: 0.61, s: 0.55, hosts: ['headL', 'headR'], socket: 'host', shape: LAMP, bulge: 0.04, ringW: 0.005 },
       platisca: {},
-      // (sklop 2 · spredaj, js/deli/spredaj.js) the kit round the impact bumpers (in place of the front one's black lip: the second and
-      // the fourth keep it; the skirts between the door's rear edge and the front arch: the hips flare behind the doors; the diffuser
+      // (sklop 2 · spredaj, js/deli/spredaj.js) the spoilers round the impact bumpers (the front one in place of the black lip
+      // there; the skirts between the door's rear edge and the front arch: the hips flare behind the doors; the diffuser
       // beside the exhaust), the front lid's top from the cowl to its front edge, between the high wings; the grille in the bumper's slot (the engine is at
       // the back: the nose has no mouth, the bumper's face has the plate and the indicators); the indicators in place of the stock ones
       // on the bumper, low on the front wings ahead of the doors, on the rear bumper's face and the mirrors; the rally lamps on the
@@ -219,7 +219,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           if (!zm) for (const sd of [-1, 1]) K.rect(2.131, 0.385, sd * 0.47, 0.17, 0.06, K.rgb(0xff9a1e));   // the indicators
           K.rect(2.131, 0.32, 0, 0.46, 0.1, [0.93, 0.93, 0.9]);                                          // the plate
           K.deli('maska', () => {});                                                                      // (stock: none; the garage's grille in the slot between the indicators: mounts.maska)
-          K.deli('aero', () => K.box(1.99, 0.14, 0, 0.16, 0.09, 1.38, 0, B));                            // the lip under it (the garage's kit in its place: mounts.aero)
+          K.deli('spojler_spredaj', () => K.box(1.99, 0.14, 0, 0.16, 0.09, 1.38, 0, B));                            // the lip under it (the garage's front spoiler in its place: mounts.aero)
           K.deli('relijske_luci', () => {});   // (stock: none; the garage's on the bumper, before the lid's edge, the roof: mounts.relijske_luci)
         }, { hinge: [[2.05, 0.3, -0.6], [2.05, 0.3, 0.6]] });
         K.deli('zmigavci', () => {});   // (the stock ones above; the garage's on the bumper, the front wings, the rear bumper, the mirrors)

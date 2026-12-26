@@ -201,7 +201,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.box(2.02, 0.097, 0, 0.28, 0.075, 1.7, 0, CF);                       // the air dam down to the splitter
         });
         // ---- the splitter: a deep black plate under the mouth, out past the nose, its fences ----
-        K.part('splitter', () => K.deli('aero', () => {   // (the garage's kit in its place: mounts.aero)
+        K.part('splitter', () => K.deli('spojler_spredaj', () => {   // (the garage's front spoiler in its place: mounts.aero)
           K.box(2.06, 0.075, 0, 0.36, 0.022, 1.86, 0, CF);
           for (const sd of [-1, 1]) K.box(2.08, 0.097, sd * 0.92, 0.3, 0.06, 0.02, 0, CF);
         }));
@@ -214,8 +214,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.rect(-2.172, 0.58, 0, 1.6, 0.012, SH, { dir: '-x', part: 'body' });   // (the bumper's shut line)
         K.part('bumperR', () => {
           K.rect(-2.173, 0.38, 0, 1.64, 0.22, CF, { dir: '-x' });
-          K.box(-2.1, 0.1, 0, 0.2, 0.16, 1.5, 0, CF);                          // the diffuser
-          for (const z of [-0.45, -0.15, 0.15, 0.45]) K.rect(-2.202, 0.18, z, 0.025, 0.16, D, { dir: '-x' });   // (its fins)
+          K.deli('spojler_zadaj', () => { K.box(-2.1, 0.1, 0, 0.2, 0.16, 1.5, 0, CF);   // the diffuser, its fins (the garage's rear spoiler in their place)
+            for (const z of [-0.45, -0.15, 0.15, 0.45]) K.rect(-2.202, 0.18, z, 0.025, 0.16, D, { dir: '-x' }); });
           for (const sd of [-1, 1]) K.rect(-2.174, 0.42, sd * 0.76, 0.1, 0.035, [0.6, 0.05, 0.04], { dir: '-x' });   // (the reflectors)
         });
         K.deli('vlecne_kljuke', () => {   // the tow straps (the garage's tow points in their place: mounts.vlecne_kljuke)

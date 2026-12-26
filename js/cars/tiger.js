@@ -173,7 +173,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           const q = [[x0, y0, s * 0.92], [x1, y1, s * 0.97], [x1, y1, s * 1.025], [x0, y0, s * 1.0]]; fin(s < 0 ? q.slice().reverse() : q, B);
         } }, { hinge: [[2.1, 0.6, -0.85], [2.1, 0.6, 0.85]] });
         // the splitter under the nose (its top, its underside, its leading edge)
-        K.part('splitter', () => K.deli('aero', () => { const q = [[1.95, 0.15, -0.98], [1.95, 0.15, 0.98], [2.31, 0.15, 0.98], [2.36, 0.15, 0.86], [2.36, 0.15, -0.86], [2.31, 0.15, -0.98]];
+        K.part('splitter', () => K.deli('spojler_spredaj', () => { const q = [[1.95, 0.15, -0.98], [1.95, 0.15, 0.98], [2.31, 0.15, 0.98], [2.36, 0.15, 0.86], [2.36, 0.15, -0.86], [2.31, 0.15, -0.98]];
           fin(q, B); K.rect(2.36, 0.145, 0, 1.72, 0.01, B); }), { hinge: [[1.95, 0.14, -0.9], [1.95, 0.14, 0.9]] });
         // ---- the tail: a black band with the slim lamps across its top, the rain light, the exhausts under the bumper's corners, the ducktail's lip ----
         for (const s of [-1, 1]) { const tp = s < 0 ? 'tailL' : 'tailR', z0 = s < 0 ? -0.83 : 0, z1 = z0 + 0.83;   // (each half of the band with its lamp a part of its own; its top 4 mm further back: the piece on the road has a volume)
@@ -185,7 +185,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // the diffuser: the ramp up to the tail, its fins (thin: a face either side)
         K.part('diffuser', () => {
           K.face([[-1.86, 0.12, 0.74], [-2.36, 0.33, 0.74], [-2.36, 0.33, -0.74], [-1.86, 0.12, -0.74]], B);   // (its underside: seen from behind)
-          for (const z of [-0.72, -0.36, 0, 0.36, 0.72]) { const q = [[-1.92, 0.115, z], [-2.37, 0.335, z], [-2.37, 0.115, z]]; K.face(q, B); K.face(q.slice().reverse(), B); }
+          K.deli('spojler_zadaj', () => { for (const z of [-0.72, -0.36, 0, 0.36, 0.72]) { const q = [[-1.92, 0.115, z], [-2.37, 0.335, z], [-2.37, 0.115, z]]; K.face(q, B); K.face(q.slice().reverse(), B); } });   // (the garage's rear spoiler in the fins' place; the ramp stays: the tail's underside is open without it)
         }, { hinge: [[-1.86, 0.12, -0.7], [-1.86, 0.12, 0.7]] });
         // ---- the wing: the main plane (an airfoil, its trailing edge raised: black carbon, it reads over the deck from the chase camera) and a flap
         //      over it (the stripe colour), the endplates (the paint), the swan necks over its leading edge ----

@@ -35,8 +35,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       krilo: { x: -2.41, w: 0.82, s: 0.8, front: -2.15, part: 'trunk' },
       zarometi: { x: 2.43, y0: 0.64, lean: 0, zc: 0.7, yc: 0.64, s: 0.24, hosts: ['headL', 'headR'], depth: 0.04 },
       platisca: {},
-      // (js/deli/spredaj.js) the kit under the bumpers (in place of the splitter and the diffuser's box: a kit that keeps the diffuser's box
-      // keeps its turquoise fins too, build) and along the dark sills; the long bonnet from the cowl to the nose's top; the grille's face on
+      // (js/deli/spredaj.js) the spoilers under the bumpers (in place of the splitter and of the diffuser with its turquoise fins)
+      // and along the dark sills; the long bonnet from the cowl to the nose's top; the grille's face on
       // the closed panel between the light bar and the intake; the indicators (stock: none) beside the intake, on the fenders under the
       // turquoise line's height, on the tail's face, on the camera pods; the rally lamps (stock: none) in front of the panel, in the intake,
       // on a bar along the glass roof's front edge (its feet glued on, on the roof's flat middle), a pod over the nose
@@ -136,9 +136,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.rect(-2.433, 0.86, sd * 0.76, 0.24, 0.07, B, { dir: '-x', part: tp }); K.tailLamp(-2.435, 0.86, sd * 0.76, 0.2, 0.05, { host: tp }); } });
         // the rear bumper: the diffuser with its turquoise fins
         K.part('bumperR', () => {
-          // (the garage's kit in place of the splitter and the diffuser: mounts.aero; the fins stay with the kits that keep the diffuser's box)
-          K.deli('aero', () => { K.box(2.36, 0.24, 0, 0.26, 0.04, 1.8, 0, DK, null, false, { part: 'bumperF' }); K.box(-2.38, 0.16, 0, 0.12, 0.14, 1.5, 0, DK); },
-            (n) => { if ([0, 1, 2, 3, 5, 6, 10, 13].includes(n)) for (const z of [-0.45, -0.15, 0.15, 0.45]) K.box(-2.42, 0.16, z, 0.16, 0.13, 0.02, 0, TEAL); });
+          // (the garage's front spoiler in place of the splitter, its rear one in place of the diffuser and its fins: mounts.aero)
+          K.deli('spojler_spredaj', () => K.box(2.36, 0.24, 0, 0.26, 0.04, 1.8, 0, DK, null, false, { part: 'bumperF' }));
+          K.deli('spojler_zadaj', () => { K.box(-2.38, 0.16, 0, 0.12, 0.14, 1.5, 0, DK); for (const z of [-0.45, -0.15, 0.15, 0.45]) K.box(-2.42, 0.16, z, 0.16, 0.13, 0.02, 0, TEAL); });
         }, { hinge: [[-2.3, 0.3, -0.8], [-2.3, 0.3, 0.8]] });
         K.part('hood', () => K.deli('hauba', () => {}));
         for (const id of ['prtljaznik', 'zaluzije']) K.part('trunk', () => K.deli(id, () => {}));

@@ -149,7 +149,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.rect(2.154, 0.50, 0, 0.34, 0.09, WH); });
         K.deli('zmigavci', () => { for (const sd of [-1, 1]) { leanQ([[sd * 0.52, 0.624], [sd * 0.66, 0.624], [sd * 0.66, 0.646], [sd * 0.52, 0.646]], AMB, { part: 'body' });
           K.rect(1.62, 0.70, sd * 0.874, 0.06, 0.024, AMB, { dir: fz(sd), host: 'body' }); } });
-        K.deli('aero', () => { K.box(2.08, 0.235, 0, 0.14, 0.05, 1.5, 0, B, null, true, { part: 'bumperF' }); K.box(-2.12, 0.28, 0, 0.14, 0.045, 1.5, 0, B, null, true, { part: 'bumperR' }); });
+        K.deli('spojler_spredaj', () => K.box(2.08, 0.235, 0, 0.14, 0.05, 1.5, 0, B, null, true, { part: 'bumperF' }));
+        K.deli('spojler_zadaj', () => K.box(-2.12, 0.28, 0, 0.14, 0.045, 1.5, 0, B, null, true, { part: 'bumperR' }));
         K.part('hood', () => K.deli('hauba', () => {
           const ring = (x, h, w) => { const y = L.topY(x, 0); return [[x, y - 0.012, -w], [x, y + h * 0.72, -w + 0.012], [x, y + h, -w + 0.055], [x, y + h, w - 0.055], [x, y + h * 0.72, w - 0.012], [x, y - 0.012, w]]; };
           K.skin([ring(1.72, 0.05, 0.40), ...(K.hi ? [ring(1.69, 0.053, 0.398)] : []), ring(1.55, 0.045, 0.385), ring(1.25, 0.005, 0.36)], S, B, S);

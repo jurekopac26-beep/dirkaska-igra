@@ -200,7 +200,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.bar([-1.53, 0.45, -0.76], [-1.53, 0.45, 0.76], 0.07, DK, { n: 5 });
         });
         // ---- the garage's parts with nothing stock in their place (js/deli.js) ----
-        for (const id of ['auspuh', 'aero', 'lovilci_blata', 'zaluzije', 'streha', 'stresna_zajemalka', 'antena', 'zamasek', 'crte', 'nalepke', 'soncni_pas', 'celjusti']) K.deli(id, () => {});
+        for (const id of ['auspuh', 'spojler_spredaj', 'spojler_strani', 'spojler_zadaj', 'lovilci_blata', 'zaluzije', 'streha', 'stresna_zajemalka', 'antena', 'zamasek', 'crte', 'nalepke', 'soncni_pas', 'celjusti']) K.deli(id, () => {});
         for (const id of ['turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});
         K.hinge('hood', [0.78, 1.24, -0.75], [0.78, 1.24, 0.75]);
         K.hinge('doorL', [0.76, 0.66, -0.93], [0.76, 1.2, -0.93]); K.hinge('doorR', [0.76, 0.66, 0.93], [0.76, 1.2, 0.93]);

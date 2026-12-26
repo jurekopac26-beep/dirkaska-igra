@@ -42,8 +42,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       krilo: { x: -1.95, w: 0.74, part: 'wing' },
       zarometi: { x: 1.966, y0: 0.64, lean: 0, zc: 0.56, yc: 0.64, s: 0.5, hosts: ['headL', 'headR'], shape: RECT, bulge: 0, ringW: 0.012 },
       platisca: {},
-      // (sklop 2, js/deli/spredaj.js) the kit round the deep bumpers (in place of the splitter, its end plates and dive planes: the lips
-      // and the splitter the garage's, the second and the fourth keep the stock ones; skirts from flare to flare, its flares over the box
+      // (sklop 2, js/deli/spredaj.js) the spoilers round the deep bumpers (the front one in place of the splitter, its end plates and
+      // dive planes; skirts from flare to flare, its flares over the box
       // flares; the rear pieces tucked 3 cm under the bumper: the low tips pass through them out of sight), the bonnet's top from the
       // cowl to the nose (in place of its two vents), the grille's face on the radiator's box (17 cm of its 23: the honeycomb in three
       // rows, within 300 triangles), in its part; the indicators (stock: none) on the bumpers' faces by the grille and over the plate, on
@@ -175,14 +175,14 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         const ring = (x, y0, y1, zw, c) => [[x, y0, -zw + c], [x, y0, zw - c], [x, y0 + c, zw], [x, y1 - c, zw], [x, y1, zw - c], [x, y1, -zw + c], [x, y1 - c, -zw], [x, y0 + c, -zw]];
         K.part('bumperF', () => {
           K.skin([ring(1.7, 0.17, 0.47, 0.87, 0.04), ring(2.02, 0.15, 0.52, 0.87, 0.05), ring(2.08, 0.17, 0.5, 0.8, 0.05)], P, B, P);
-          // (the garage's kit in place of the splitter, its end plates and dive planes: mounts.aero; the second and the fourth keep them)
-          const ae = K.deli('aero', () => {}), keepA = !ae || ae === 2 || ae === 4;
-          if (keepA) K.wingPlank(2.16, 0.12, 1.84, 0.13, 0.024, -0.86, 0.86, B);
+          // (the garage's front spoiler in place of the splitter, its end plates and dive planes: mounts.aero)
+          const sp = K.deli('spojler_spredaj', () => {});
+          if (!sp) K.wingPlank(2.16, 0.12, 1.84, 0.13, 0.024, -0.86, 0.86, B);
           K.rect(2.081, 0.19, 0, 1.5, 0.04, B);
           K.rect(2.083, 0.335, 0, 0.88, 0.25, B);   // (the opening the radiator fills: black once the grille is gone)
           const rl = K.deli('relijske_luci', () => {});   // (stock: none; the garage's first four in place of the fog lamps: mounts.relijske_luci)
           for (const sd of [-1, 1]) {
-            if (keepA) { K.endplate([[2.16, 0.12], [2.16, 0.22], [1.98, 0.46], [1.86, 0.46], [1.86, 0.12]], sd * 0.878, 0.012, B);
+            if (!sp) { K.endplate([[2.16, 0.12], [2.16, 0.22], [1.98, 0.46], [1.86, 0.46], [1.86, 0.12]], sd * 0.878, 0.012, B);
               K.plate([[2.04, 0.34, sd * 0.86], [1.9, 0.4, sd * 0.86], [1.93, 0.37, sd * 0.93]], 0.01, B); }   // (the dive plane)
             K.rect(2.082, 0.26, sd * 0.6, 0.26, 0.1, B); if (!(rl >= 1 && rl <= 4)) K.discX(2.084, 0.41, sd * 0.62, 0.05, 8, K.lampHead, 1);
           }
@@ -221,9 +221,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.box(-2.119, 0.315, 0, 0.006, 0.11, 0.5, 0, [0.93, 0.93, 0.9], null, true, { part: 'plate' });   // (the plate: a thin plate, a part of its own on the bumper)
         K.part('bumperR', () => {
           K.skin([ring(-2.12, 0.21, 0.47, 0.8, 0.04), ring(-2.07, 0.19, 0.5, 0.87, 0.05), ring(-1.84, 0.21, 0.48, 0.87, 0.04)], P, P, B);
-          // the tow eye (the garage's tow points in its place: mounts.vlecne_kljuke; over the garage's diffuser with its kit)
+          // the tow eye (the garage's tow points in its place: mounts.vlecne_kljuke; over the garage's rear spoiler with it fitted)
           const vk = K.deli('vlecne_kljuke', () => {});
-          if (!vk) K.box(-2.12, K.fitted && K.fitted.aero ? 0.25 : 0.16, 0.3, 0.06, 0.05, 0.08, 0, K.rgb(0xd8261c));
+          if (!vk) K.box(-2.12, K.fitted && K.fitted.spojler_zadaj ? 0.25 : 0.16, 0.3, 0.06, 0.05, 0.08, 0, K.rgb(0xd8261c));
         }, { hinge: [[-2.0, 0.48, -0.75], [-2.0, 0.48, 0.75]] });
         K.deli('auspuh', () => K.exhaust(-2.15, 0.2, -0.52, 0.05, 0.3, { part: 'body', n: 6 }));   // (the garage's in its place: mounts.auspuh, mirrored)
         K.part('trunk', () => K.deli('prtljaznik', () => {}));   // (stock: none; the garage's on the boot lid: mounts.prtljaznik)

@@ -97,7 +97,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.rect(N + 0.006, yI + 0.02, z + sd * 0.02, 0.08, 0.05, BL); K.rect(N + 0.008, yI + 0.02, z + sd * 0.02, 0.06, 0.034, LENS); }
       K.rect(N + 0.004, yI + 0.12, 0, 0.5, 0.11, K.rgb(0xeef0f2));
       K.rect(N + 0.005, yI + 0.12, 0, 0.47, 0.085, WH);
-      if (!F.aero) K.box(N - 0.07, ybE - 0.045, 0, 0.12, 0.04, w * 1.45, 0, CLAD);
+      if (!F.spojler_spredaj) K.box(N - 0.07, ybE - 0.045, 0, 0.12, 0.04, w * 1.45, 0, CLAD);
       K.rect(N + 0.003, yI + 0.06, w - 0.42, 0.04, 0.03, K.shade(P, 0.7));
     }, { hinge: [[N - 0.05, ybE + 0.1, -w + 0.2], [N - 0.05, ybE + 0.1, w - 0.2]] });
     // ---- the tail: the lamps on its corners (each its own part) with a piece round each corner, the reverse and the indicator's
@@ -114,7 +114,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     K.rect(T - 0.007, (ybE + tailH) / 2 + 0.095, 0, 0.36, 0.03, K.shade(P, 0.55), { dir: '-x', part: 'trunk' });
     // ---- the rear bumper: the dark valance, the reflectors, the pipe ----
     K.part('bumperR', () => {
-      if (!F.aero) K.box(T + 0.05, ybE - 0.04, 0, 0.12, 0.09, w * 1.6, 0, DK);
+      if (!F.spojler_zadaj) K.box(T + 0.05, ybE - 0.04, 0, 0.12, 0.09, w * 1.6, 0, DK);
       for (const sd of [-1, 1]) K.rect(T - 0.004, ybE + 0.08, sd * (w - 0.2), 0.12, 0.025, K.rgb(0x9a1a16), { dir: '-x' });
       if (!F.auspuh) K.exhaust(T - 0.01, ybE - 0.02, -(w - 0.35), 0.03, 0.12, { dir: -1 });
     }, { hinge: [[T + 0.05, ybE + 0.1, -w + 0.2], [T + 0.05, ybE + 0.1, w - 0.2]] });
@@ -164,7 +164,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       if (!F.antena) K.box(xRoofR + 0.14, K.topY(xRoofR + 0.14, 0) - 0.01, 0, 0.06, 0.02, 0.03, 0, BL, null, true);
     }
     // the garage's parts in their places (each in the part that breaks off with it)
-    if (DM) { for (const id of ['vrata', 'zmigavci', 'zarometi', 'zadnje_luci', 'aero', 'auspuh', 'ogledala']) E(id);
+    if (DM) { for (const id of ['vrata', 'zmigavci', 'zarometi', 'zadnje_luci', 'spojler_spredaj', 'spojler_strani', 'spojler_zadaj', 'auspuh', 'ogledala']) E(id);
       E('maska', 'body'); E('zaluzije', 'trunk'); E('krilo', 'trunk'); K.part('hood', () => E('hauba')); K.part('trunk', () => E('prtljaznik'));
       K.part('body', () => { for (const id of ['streha', 'stresna_zajemalka', 'antena', 'zamasek']) E(id); });
       for (const id of ['crte', 'nalepke', 'soncni_pas', 'celjusti', 'relijske_luci', 'vlecne_kljuke', 'lovilci_blata', 'akumulator', 'filter_zraka', 'turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) E(id); }

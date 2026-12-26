@@ -52,8 +52,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     mounts: {
       zarometi: { x: 2.282, y0: 0.88, lean: 0, zc: 0.69, yc: 0.88, s: 0.45, hosts: ['headL', 'headR'], socket: 'host', shape: ROUND, bulge: 0, ringW: 0.01 },
       platisca: {},
-      // (sklop 2 · spredaj, js/deli/spredaj.js) the kit's lips under the bumpers' boxes (no skirts: the rock sliders take the sills; options
-      // 2, 3 the tail's corner lips), its flares out from the stock ones, the canards on the bumper's corners; the bonnet's top from the
+      // (sklop 2 · spredaj, js/deli/spredaj.js) the kit's lips under the bumpers' boxes (no skirts: the rock sliders take the sills), its
+      // flares out from the stock ones, the canards on the bumper's corners; the bonnet's top from the
       // cowl to the nose (the bulge and the vents with it); the grille between the fenders' pods (the honeycomb's cells bigger: a tall
       // grille); the indicators on the pods under the lamps, the repeaters on the front fenders over the arches, the rear ones on the
       // bumper, the mirrors' fronts; the extra lamps on the bumper's face, four on the bull bar's top bar, the LED bar over the plate, the
@@ -447,7 +447,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           }
         }
         // (none stock: the garage's exhaust, tow points, kit, stripes, decals, sun strip and calipers where mounts has them; the hidden parts)
-        for (const id of ['auspuh', 'vlecne_kljuke', 'aero', 'crte', 'nalepke', 'soncni_pas', 'celjusti']) K.deli(id, () => {});
+        for (const id of ['auspuh', 'vlecne_kljuke', 'spojler_spredaj', 'spojler_strani', 'spojler_zadaj', 'crte', 'nalepke', 'soncni_pas', 'celjusti']) K.deli(id, () => {});
         for (const id of ['turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});
         K.part('fenderL', () => K.deli('antena', () => {}));   // (the garage's aerial on the left front wing: none stock)
       },

@@ -272,7 +272,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.deli('zadnje_luci', () => { for (const sd of [-1, 1]) for (const z of [0.64, 0.52]) { const tp = sd < 0 ? 'tailL' : 'tailR', q = [[-2.104, 0.555, sd * z], [-2.104, 0.5175, sd * (z - 0.022)], [-2.07, 0.5175, sd * (z + 0.022)]];
           K.face(sd > 0 ? q : q.reverse(), [0.3, 0.04, 0.04], { host: tp }); K.tailLamp(-2.1, 0.53, sd * z, 0.075, 0.075, { round: true, host: tp }); } });   // (the garage's lamps in their room: mounts.zadnje_luci)
         K.grille(-2.104, 0.46, 0, 0.7, 0.13, { dir: -1, slats: 3, slatCol: [0.3, 0.3, 0.32], part: 'cover' });   // (the oil cooler's mesh between them)
-        for (const id of ['aero', 'vlecne_kljuke', 'lovilci_blata', 'crte', 'nalepke', 'celjusti', 'ogledala', 'zamasek']) K.deli(id, () => {});   // (the garage's kit, tow points, flaps, stripes, decals, the body's calipers, mirrors, fuel cap: none stock)
+        for (const id of ['spojler_spredaj', 'spojler_strani', 'spojler_zadaj', 'vlecne_kljuke', 'lovilci_blata', 'crte', 'nalepke', 'celjusti', 'ogledala', 'zamasek']) K.deli(id, () => {});   // (the garage's spoilers, tow points, flaps, stripes, decals, the body's calipers, mirrors, fuel cap: none stock)
         // ---- inside (seen once a part is off): the big-block V8 under the stacks (the crankcase, the banks, the cam covers, the plenum the
         //      stacks stand on), its headers into the megaphones, the rear beam, the drive shafts; the radiator in the nose; the front wishbones
         //      and coil-overs ----

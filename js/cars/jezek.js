@@ -166,7 +166,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.face([[1.983, 0.48, 0.5], [1.983, 0.48, -0.5], [1.983, 0.58, -0.64], [1.983, 0.735, -0.64], [1.983, 0.735, 0.64], [1.983, 0.58, 0.64]], B);   // (a visor: its lower corners cut)
           K.rect(1.982, 0.37, 0, 0.84, 0.06, B);
           K.rect(1.985, 0.665, 0, 1.2, 0.008, [0.12, 0.78, 0.95]);   // (a thin cyan line under the bar: the electric's accent)
-          for (const id of ['maska', 'aero', 'relijske_luci']) K.deli(id, () => {});   // (stock: none; the garage's grille on the panel, its kit, its lamps: mounts)
+          for (const id of ['maska', 'spojler_spredaj', 'spojler_strani', 'spojler_zadaj', 'relijske_luci']) K.deli(id, () => {});   // (stock: none; the garage's grille on the panel, its spoilers, its lamps: mounts)
         }, { hinge: [[1.9, 0.35, -0.7], [1.9, 0.35, 0.7]] });
         // (the bar's halves parts of their own on the fascia: headL, headR; the garage's in their place: K.deli, mounts.zarometi)
         K.deli('zarometi', () => { for (const sd of [-1, 1]) K.headLamp(1.987, 0.7, sd * 0.31, 0.03, { shape: 'rect', w: 0.62, h: 0.05, ring: null, host: sd < 0 ? 'headL' : 'headR' }); });

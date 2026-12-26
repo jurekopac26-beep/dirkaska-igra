@@ -204,15 +204,14 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           for (let i = 0; i <= n; i++) { const a = -Math.PI / 2 + Math.PI * i / n; pts.push([fx, cy + r * Math.sin(a), cz - (hw - r + r * Math.cos(a))]); }
           for (let i = 0; i <= n; i++) { const a = Math.PI / 2 + Math.PI * i / n; pts.push([fx, cy + r * Math.sin(a), cz - (-(hw - r) + r * Math.cos(a))]); }
           return pts; };
-        let chin = false;   // (the stock chin drawn: no garage kit fitted, K.deli('aero'); so the stock diffuser too, in its place in the tail)
         K.part('bumperF', () => {
           K.deli('maska', () => {   // (the garage's grille in the mouth's place: mounts.maska)
             K.face(oval(0, 0.325, 0.36, 0.062, 4), B);
             for (const y of [0.3, 0.35]) K.rect(fx + 0.002, y, 0, 0.6, 0.012, [0.22, 0.22, 0.23]);   // (the intercooler's bars in it)
           });
           for (const sd of [-1, 1]) K.face(oval(sd * 0.52, 0.338, 0.085, 0.052, 2), B);
-          // the chin (up into the nose's underside) and the diffuser behind (the garage's kit in their place: mounts.aero)
-          K.deli('aero', () => { K.box(2.04, 0.16, 0, 0.16, 0.045, 1.0, 0, B); chin = true; });
+          // the chin (up into the nose's underside) and the diffuser behind (the garage's front spoiler in the chin's place, its rear one in the diffuser's: mounts.aero)
+          K.deli('spojler_spredaj', () => K.box(2.04, 0.16, 0, 0.16, 0.045, 1.0, 0, B));
           K.deli('relijske_luci', () => {});   // (stock: none; the garage's before the mouth, the nose, in the mouth, the roof: mounts.relijske_luci)
         });
         // the lamps in the slots (parts of their own, on the bumper: headL, headR; the garage's in their place: K.deli, mounts.zarometi)
@@ -231,7 +230,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.part('bumperR', () => {
           K.face([[tx, 0.605, -0.745], [tx, 0.605, 0.745], [tx, 0.618, 0.745], [tx, 0.618, -0.745]], K.shade(P, 0.6));   // (the bumper's top line)
           K.face([[tx, 0.315, -0.66], [tx, 0.315, 0.66], [tx, 0.37, 0.69], [tx, 0.37, -0.69]], B);                          // (its black valance)
-          if (chin) K.box(-2.07, 0.24, 0, 0.16, 0.075, 1.2, 0, B);                                    // (the diffuser, up to the valance's foot: with the chin, K.deli('aero'))
+          K.deli('spojler_zadaj', () => K.box(-2.07, 0.24, 0, 0.16, 0.075, 1.2, 0, B));   // (the diffuser, up to the valance's foot)
         });
         K.deli('auspuh', () => { for (const z of [0.3, 0.42]) K.exhaust(-2.165, 0.215, z, 0.042, 0.22, { part: 'body' }); });   // (just under the diffuser; the garage's: mounts.auspuh)
         K.deli('vlecne_kljuke', () => {}); K.deli('lovilci_blata', () => {});   // (stock: none; the garage's tow points, mudflaps and sills' guards)

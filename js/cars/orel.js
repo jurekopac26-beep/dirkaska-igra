@@ -159,12 +159,12 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.deli('vlecne_kljuke', () => K.rect(2.495, 0.17, -0.4, 0.05, 0.06, RED, { host: 'bumperF' }));
         // the dive planes on the bumper's corners (two a side, their trailing edges up: thin, a face over and one under)
         const fin = (pts, col, o) => { K.face(pts, col, o); K.face(pts.slice().reverse().map(p => [p[0], p[1] - 0.01, p[2]]), col, o); };
-        // (a garage's kit with canards of its own: these make room for them)
-        K.part('bumperF', () => { if (K.fitted && [9, 11, 12, 14, 16].includes(K.fitted.aero)) return; for (const s of [-1, 1]) for (const [x0, y0, x1, y1] of [[2.46, 0.38, 2.28, 0.43], [2.48, 0.25, 2.3, 0.31]]) {
+        // (the garage's front spoiler with blades of its own: these make room for them)
+        K.part('bumperF', () => { if (K.fitted && K.fitted.spojler_spredaj === 16) return; for (const s of [-1, 1]) for (const [x0, y0, x1, y1] of [[2.46, 0.38, 2.28, 0.43], [2.48, 0.25, 2.3, 0.31]]) {
           const q = [[x0, y0, s * 0.86], [x1, y1, s * 0.93], [x1, y1, s * 1.0], [x0, y0, s * 0.97]]; fin(s < 0 ? q.slice().reverse() : q, B);
         } }, { hinge: [[2.24, 0.45, -0.8], [2.24, 0.45, 0.8]] });
         // the splitter under the nose (its top, its underside, its leading edge)
-        K.part('splitter', () => K.deli('aero', () => { const q = [[2.0, 0.1, -0.96], [2.0, 0.1, 0.96], [2.46, 0.1, 0.96], [2.56, 0.1, 0.8], [2.56, 0.1, -0.8], [2.46, 0.1, -0.96]];
+        K.part('splitter', () => K.deli('spojler_spredaj', () => { const q = [[2.0, 0.1, -0.96], [2.0, 0.1, 0.96], [2.46, 0.1, 0.96], [2.56, 0.1, 0.8], [2.56, 0.1, -0.8], [2.46, 0.1, -0.96]];
           fin(q, B); K.rect(2.56, 0.095, 0, 1.6, 0.01, B); }), { hinge: [[2.0, 0.09, -0.9], [2.0, 0.09, 0.9]] });
         // ---- the tail: the black mesh between the lamps (the engine's heat), the talon lamps slanting up to the corners (each with its
         //      corner of the tail a part of its own), the exhausts high in the mesh, the rain light, the deck's lip ----
@@ -178,7 +178,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // the diffuser: the ramp up to the tail, its fins (thin: a face either side)
         K.part('diffuser', () => {
           K.face([[-1.7, 0.12, 0.78], [-2.16, 0.36, 0.78], [-2.16, 0.36, -0.78], [-1.7, 0.12, -0.78]], B);   // (its underside: seen from behind)
-          for (const z of [-0.74, -0.32, 0.32, 0.74]) { const q = [[-1.76, 0.115, z], [-2.18, 0.365, z], [-2.18, 0.115, z]]; K.face(q, B); K.face(q.slice().reverse(), B); }
+          K.deli('spojler_zadaj', () => { for (const z of [-0.74, -0.32, 0.32, 0.74]) { const q = [[-1.76, 0.115, z], [-2.18, 0.365, z], [-2.18, 0.115, z]]; K.face(q, B); K.face(q.slice().reverse(), B); } });   // (the garage's rear spoiler in the fins' place; the ramp stays: the tail's underside is open without it)
         }, { hinge: [[-1.7, 0.12, -0.7], [-1.7, 0.12, 0.7]] });
         // ---- the wing: the main plane (an airfoil, black carbon: it reads over the deck from the chase camera), the flap over its trailing
         //      edge, the tall endplates, the swan necks over its leading edge (all black) ----

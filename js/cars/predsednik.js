@@ -228,7 +228,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.hinge('trunk', [-2.16, 0.99, -0.8], [-2.16, 0.99, 0.8]);
         // (none stock: the garage's roof parts, aerials and louvres; the kit, rally lamps, tow points, mud flaps; the looks: mounts)
         K.part('body', () => { for (const id of ['streha', 'stresna_zajemalka', 'antena', 'zaluzije']) K.deli(id, () => {}); });
-        for (const id of ['aero', 'relijske_luci', 'vlecne_kljuke', 'lovilci_blata', 'crte', 'nalepke', 'soncni_pas', 'zamasek', 'celjusti']) K.deli(id, () => {});
+        for (const id of ['spojler_spredaj', 'spojler_strani', 'spojler_zadaj', 'relijske_luci', 'vlecne_kljuke', 'lovilci_blata', 'crte', 'nalepke', 'soncni_pas', 'zamasek', 'celjusti']) K.deli(id, () => {});
         // ---- inside (seen once a part is off): the chauffeur's compartment (a grey leather bench with its pleats and arm rest, the padded
         //      dashboard with a wood face: three dials under a brow, the radio, the heater's panel, the ash tray, the glovebox; the thin
         //      ivory wheel, the gear lever on the column, three pedals: an automatic's); the wood partition (its clock, a cabinet), the

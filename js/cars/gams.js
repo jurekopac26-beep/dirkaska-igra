@@ -129,15 +129,14 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // black band between them
         K.deli('zarometi', () => { for (const sd of [-1, 1]) K.headLamp(2.122, 0.62, sd * 0.53, 0.05, { shape: 'rect', w: 0.32, h: 0.06, ring: null, host: sd < 0 ? 'headL' : 'headR' }); });
         K.deli('maska', () => K.rect(2.121, 0.62, 0, 0.7, 0.05, B));
-        // (the garage's aero kit: one with canards takes the dive planes' place, one with a rear lip or a diffuser the tail's box and fins)
-        const kit = K.fitted && K.fitted.aero;
+        // (the garage's front spoiler in the blade's place, the one with blades of its own in the dive planes' too, the rear one in that of the tail's box and fins: mounts.aero)
+        const canard = K.fitted && K.fitted.spojler_spredaj === 16;
         // the front bumper: the big mouth, the intakes in its corners, the splitter and the dive planes
         K.part('bumperF', () => {
           K.grille(2.121, 0.44, 0, 1.2, 0.24, { slats: 3 });
           for (const sd of [-1, 1]) K.rect(2.118, 0.38, sd * 0.72, 0.16, 0.18, B);
-          const blade = () => K.box(2.06, 0.2, 0, 0.2, 0.035, 1.74, 0, B);
-          K.deli('aero', blade); if (kit === 2 || kit === 4) blade();   // (skirts or a diffuser alone: the car's own blade stays)
-          if (![9, 11, 12, 14, 16].includes(kit)) for (const sd of [-1, 1]) K.box(2.04, 0.34, sd * 0.78, 0.18, 0.02, 0.14, 0, B);
+          K.deli('spojler_spredaj', () => K.box(2.06, 0.2, 0, 0.2, 0.035, 1.74, 0, B));
+          if (!canard) for (const sd of [-1, 1]) K.box(2.04, 0.34, sd * 0.78, 0.18, 0.02, 0.14, 0, B);
         }, { hinge: [[2.06, 0.3, -0.7], [2.06, 0.3, 0.7]] });
         // the tail: thin lamps on its corners in black surrounds (each a part of its own, on the quarters), a lit bar under them on each
         // corner running down; the open tail under them: the dark mesh, the diffuser's fins, the big pipe on the right, the tow strap
@@ -147,8 +146,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.tailLamp(-2.09, 0.74, sd * 0.74, 0.05, 0.2, { host: tp }); } });
         K.part('bumperR', () => {
           K.grille(-2.085, 0.45, 0, 1.2, 0.22, { dir: -1, slats: 4, col: DK });
-          if (!kit || kit <= 3) K.box(-2.02, 0.2, 0, 0.16, 0.13, 1.5, 0, B);
-          if (!kit || kit <= 3) for (const z of [-0.45, -0.15, 0.15, 0.45]) K.box(-2.1, 0.2, z, 0.12, 0.12, 0.02, 0, B);
+          K.deli('spojler_zadaj', () => { K.box(-2.02, 0.2, 0, 0.16, 0.13, 1.5, 0, B);
+            for (const z of [-0.45, -0.15, 0.15, 0.45]) K.box(-2.1, 0.2, z, 0.12, 0.12, 0.02, 0, B); });
           K.deli('auspuh', () => K.exhaust(-2.12, 0.27, 0.6, 0.06, 0.22));
           K.deli('vlecne_kljuke', () => K.rect(-2.087, 0.33, -0.62, 0.05, 0.06, K.rgb(0xf2c200), { dir: '-x' }));
         }, { hinge: [[-2.05, 0.3, -0.7], [-2.05, 0.3, 0.7]] });

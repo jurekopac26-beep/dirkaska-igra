@@ -54,7 +54,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       zadnje_luci: { x: -1.463, zc: 0.45, yc: 0.47, w: 0.14, h: 0.3, s: 0.57, shape: [[-0.045, -0.085], [0.045, -0.085], [0.045, 0.085], [-0.045, 0.085]],
         hosts: ['tailL', 'tailR'], bar: { x: -1.484, y: 0.47, w: 0.36, h: 0.03, part: 'body' } },
       auspuh: { x: -1.545, y: 0.2, z: 0.16, r: 0.042, len: 0.23, part: 'body', drum: 0.185 },   // (drum: the silencer up against the bay's floor; len: the tips into it)
-      vlecne_kljuke: { f: [1.5355, 0.33, 0.25], r: [-1.5305, 0.33, 0.26], underLamps: true },   // (on the right overriders: the straps clear of aero 5-8's lip and the tips, the arrows on the chrome; the rally lamps cover the front one's)
+      vlecne_kljuke: { f: [1.5355, 0.33, 0.25], r: [-1.5305, 0.33, 0.26], underLamps: true },   // (on the right overriders: the straps clear of the front spoilers' lips and the tips, the arrows on the chrome; the rally lamps cover the front one's)
       lovilci_blata: { x: [0.66, -1.18], z: [0.5, 0.66], y: [0.3, 0.07], sill: [-0.53, 0.67, 0.21, 0.645], part: 'body' },
       // (the top: the louvres on the rear window, between the engine lid's hinge and the roof's back edge; on the roof between the
       // windscreen and the wing (back: all three end ahead of the proto fin's front), a sunroof in the canvas's place (wr: its panes no
@@ -204,7 +204,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.part('body', () => K.deli('krilo', () => {}));   // (the garage's wing over the roof's back edge: mounts.krilo; none stock)
         K.part('body', () => { for (const id of ['streha', 'stresna_zajemalka', 'antena']) K.deli(id, () => {}); });   // (the garage's on the roof: mounts.streha ...; none stock)
         // (the garage's parts with nothing stock in their place: K.deli, mounts; the louvres on the rear window the body's, as the window)
-        for (const id of ['aero', 'relijske_luci', 'vlecne_kljuke', 'lovilci_blata', 'crte', 'soncni_pas', 'celjusti', 'zamasek']) K.deli(id, () => {});
+        for (const id of ['spojler_spredaj', 'spojler_strani', 'spojler_zadaj', 'relijske_luci', 'vlecne_kljuke', 'lovilci_blata', 'crte', 'soncni_pas', 'celjusti', 'zamasek']) K.deli(id, () => {});
         K.part('body', () => K.deli('zaluzije', () => {}));
         for (const id of ['cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});
         // ---- the twin in the open bay (the outer shell: in sight under the lid): its block, the cooling shroud, the air filter, the coil ----

@@ -256,7 +256,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.part('bumperF', () => {
           K.grille(XN + 0.003, 0.28, 0, 0.92, 0.25, { slats: 2, col: [0.03, 0.03, 0.035], slatCol: [0.22, 0.22, 0.24] });   // the wide mouth
           for (const sd of [-1, 1]) K.headLamp(XN + 0.004, 0.28, sd * 0.535, 0.042, { n: 6, ring: null, col: [0.9, 0.9, 0.82] });   // the fog lamps
-          K.deli('aero', () => K.box(1.95, 0.05, 0, 0.13, 0.025, 1.36, 0, B, null, true));   // the splitter (the garage's kit in its place: mounts.aero)
+          K.deli('spojler_spredaj', () => K.box(1.95, 0.05, 0, 0.13, 0.025, 1.36, 0, B, null, true));   // the splitter (the garage's front spoiler in its place: mounts.aero)
           vk = K.deli('vlecne_kljuke', () => K.rect(XN + 0.005, 0.125, -0.3, 0.045, 0.05, K.rgb(0xe8261c)));   // the towing strap (the garage's tow points: both bumpers')
         }, { hinge: [[1.98, 0.12, -0.6], [1.98, 0.12, 0.6]] });
         // ---- the bonnet: the spot-lamp pod across its front, the vents ----

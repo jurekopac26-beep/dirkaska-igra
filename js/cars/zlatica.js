@@ -207,7 +207,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.part('bumperF', () => {
           K.grille(1.953, 0.34, 0, 0.8, 0.12, { slats: 2, col: [0.03, 0.03, 0.035], slatCol: [0.22, 0.22, 0.24] });
           K.deli('relijske_luci', () => {});
-          K.deli('aero', () => K.box(1.9, 0.21, 0, 0.12, 0.025, 1.3, 0, B, null, true));
+          K.deli('spojler_spredaj', () => K.box(1.9, 0.21, 0, 0.12, 0.025, 1.3, 0, B, null, true));
         });
         K.hinge('bumperF', [1.93, 0.25, -0.6], [1.93, 0.25, 0.6]);
         K.deli('zmigavci', () => { for (const sd of [-1, 1]) { K.rect(1.953, 0.45, sd * 0.62, 0.12, 0.04, AMB, { dir: 'x', host: 'bumperF' });

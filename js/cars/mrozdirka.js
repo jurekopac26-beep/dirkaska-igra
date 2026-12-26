@@ -132,7 +132,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.part('body', () => { for (const id of ['krilo', 'streha', 'stresna_zajemalka', 'antena', 'zaluzije']) K.deli(id, () => {}); });
         K.part('hood', () => K.deli('hauba', () => {}));
         K.part('tailgate', () => K.deli('prtljaznik', () => {}));   // (K115: none stock)
-        for (const id of ['aero', 'zmigavci', 'relijske_luci', 'vlecne_kljuke', 'lovilci_blata', 'crte', 'nalepke', 'soncni_pas', 'zamasek', 'celjusti']) K.deli(id, () => {});
+        for (const id of ['spojler_spredaj', 'spojler_strani', 'spojler_zadaj', 'zmigavci', 'relijske_luci', 'vlecne_kljuke', 'lovilci_blata', 'crte', 'nalepke', 'soncni_pas', 'zamasek', 'celjusti']) K.deli(id, () => {});
         // the graphite flares over the four wheels
         for (const A of K.arches) for (const sd of [-1, 1]) K.flare(A.x, 0.54, 0.6, sd * 0.98, sd * 1.06, DK);
         // the closed nose: the light bar across it, the slim lamps on its corners (each a part of its own; the garage's lamps in their

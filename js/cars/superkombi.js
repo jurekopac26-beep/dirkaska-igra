@@ -40,9 +40,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       krilo: { x: -2.19, w: 0.75, part: 'wing' },
       zarometi: { x: 2.333, y0: 0.62, lean: 0, zc: 0.53, yc: 0.62, s: 0.7, hosts: ['headL', 'headR'], shape: LAMP, bulge: 0, ringW: 0.008 },
       platisca: {},
-      // (sklop 2 · spredaj, js/deli/spredaj.js) the kit's lip on the deep spoiler's face over the splitter, its diffuser under the rear
-      // bumper (the stock splitter and diffuser kept by the options without a piece of their own there), its skirts between the flares'
-      // feet; the short bonnet from the wipers to the nose; the grille between the lamps in the black band; the indicators where the
+      // (sklop 2 · spredaj, js/deli/spredaj.js) the front spoiler on the deep spoiler's face in place of the splitter, the rear one under the
+      // rear bumper in place of the diffuser, the skirts between the flares' feet; the short bonnet from the wipers to the nose; the grille between the lamps in the black band; the indicators where the
       // stock ones are in the band (the repeaters on the fenders over the flares), the rear ones on the rear bumper, the mirrors' fronts;
       // the extra lamps in front of the brake ducts, on a bar in front of the band (its feet on the nose's face), a light bar in the
       // radiator's mouth, the roof bar on the roof's front, the pod over the nose
@@ -181,12 +180,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.deli('zarometi', () => { for (const sd of [-1, 1]) K.headLamp(2.34, 0.62, sd * 0.53, 0.065, { shape: 'rect', w: 0.38, h: 0.13, ring: null, host: sd < 0 ? 'headL' : 'headR' }); });
         K.deli('maska', () => K.grille(2.336, 0.62, 0, 0.6, 0.1, { slats: 2, slatCol: GR, part: 'body' }));   // (the garage's grille in its place: mounts.maska)
         K.deli('relijske_luci', () => {});                                                          // (the garage's rally lamps: none stock)
-        let chin = false;   // (the stock splitter drawn: no garage kit fitted, K.deli('aero'); so the stock diffuser too, in its place in the tail)
         K.part('bumperF', () => {
           K.rect(2.334, 0.29, 0, 0.84, 0.17, B); K.grille(2.336, 0.29, 0, 0.8, 0.14, { slats: 2, slatCol: GR });   // the radiator's mouth
           for (const sd of [-1, 1]) K.rect(2.334, 0.28, sd * 0.64, 0.3, 0.13, B);                  // the brake ducts
           K.rect(2.334, 0.44, 0, 1.62, 0.04, S); K.rect(2.334, 0.135, 0, 1.64, 0.13, B);           // (a band in the stripe colour over them; the black lip under them)
-          K.deli('aero', () => { K.box(2.25, 0.045, 0, 0.24, 0.025, 1.8, 0, B); chin = true; });   // the splitter (4 cm proud of the face; the garage's kit in its place: mounts.aero)
+          K.deli('spojler_spredaj', () => K.box(2.25, 0.045, 0, 0.24, 0.025, 1.8, 0, B));   // the splitter (4 cm proud of the face; the garage's front spoiler in its place: mounts.aero)
         }, { hinge: [[2.2, 0.3, -0.8], [2.2, 0.3, 0.8]] });
         K.part('hood', () => K.deli('hauba', () => {}));                                            // (the garage's bonnet: mounts.hauba)
         for (const z of [-0.42, 0.28]) K.bar([1.34, 1.04, z - 0.3], [1.31, 1.06, z + 0.3], 0.01, B, { n: 4, part: 'wiperFront' });   // the wipers
@@ -205,7 +203,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.hinge('trunk', [-2.19, 1.6, -0.6], [-2.19, 1.6, 0.6]);
         K.part('bumperR', () => {
           K.rect(-2.334, 0.215, 0, 1.64, 0.07, B, { dir: '-x' }); K.rect(-2.334, 0.5, 0, 1.6, 0.035, S, { dir: '-x' });
-          if (chin) K.box(-2.2, 0.09, 0, 0.28, 0.07, 1.5, 0, B);                                  // the diffuser (with the splitter: K.deli('aero'))
+          K.deli('spojler_zadaj', () => K.box(-2.2, 0.09, 0, 0.28, 0.07, 1.5, 0, B));             // the diffuser (the garage's rear spoiler in its place)
           K.deli('auspuh', () => { for (const sd of [-1, 1]) K.exhaust(-2.37, 0.32, sd * 0.22, 0.05, 0.2, { n: 6 }); });   // (the V10's twin tailpipes; the garage's: mounts.auspuh)
         });
         for (const id of ['vlecne_kljuke', 'lovilci_blata']) K.deli(id, () => {});                    // (the garage's tow points and flaps: none stock)

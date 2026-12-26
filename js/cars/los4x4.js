@@ -268,7 +268,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           }
         }, { inner: true, sub: 'dno', noCrush: true });
         // ---- the elements with nothing stock of their own ----
-        for (const id of ['auspuh', 'aero', 'vlecne_kljuke', 'lovilci_blata', 'streha', 'stresna_zajemalka', 'zamasek', 'crte', 'nalepke', 'soncni_pas', 'celjusti',
+        for (const id of ['auspuh', 'spojler_spredaj', 'spojler_strani', 'spojler_zadaj', 'vlecne_kljuke', 'lovilci_blata', 'streha', 'stresna_zajemalka', 'zamasek', 'crte', 'nalepke', 'soncni_pas', 'celjusti',
           'turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});
         K.part('body', () => K.deli('antena', () => {}));
       },

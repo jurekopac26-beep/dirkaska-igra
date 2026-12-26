@@ -193,10 +193,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           hx([[0.31, 0.243], [0.79, 0.243], [0.79, 0.257], [0.31, 0.257]], P);
         }
         K.deli('maska', () => face([[-0.25, 0.13], [-0.23, 0.19], [0.23, 0.19], [0.25, 0.13], [0.23, 0.115], [-0.23, 0.115]].map(([z, y]) => [2.263, y, z]), B, [1, 0, 0], { host: 'bumperF' }));   // (the garage's grille in its place: mounts.maska)
-        let chin = false;   // (the stock splitter drawn: no garage kit fitted, K.deli('aero'); so the stock diffuser too, in its place in the tail)
         let exG = 0;        // (the garage's exhaust fitted, its option, K.deli('auspuh'); 0: the stock tips, so the stock silencer too, in the engine bay)
         K.part('bumperF', () => {
-          K.deli('aero', () => { K.box(2.16, 0.07, 0, 0.24, 0.03, 1.66, 0, B); chin = true; });   // (the garage's kit in its place: mounts.aero)
+          K.deli('spojler_spredaj', () => K.box(2.16, 0.07, 0, 0.24, 0.03, 1.66, 0, B));   // (the garage's front spoiler in its place: mounts.aero)
           K.deli('relijske_luci', () => {});   // (stock: none; the garage's in the intakes, before the slope, the roof: mounts.relijske_luci)
         }, { hinge: [[2.2, 0.12, -0.7], [2.2, 0.12, 0.7]] });
         K.deli('zmigavci', () => {});   // (stock: none; the garage's in the intakes, on the front fenders, the rear bumper, the mirrors)
@@ -212,8 +211,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.part('bumperR', () => {
           K.grille(-2.262, 0.52, 0, 1.5, 0.1, { dir: -1, slats: 2, col: B, slatCol: [0.24, 0.24, 0.25] });
           exG = K.deli('auspuh', () => { for (const z of [-0.31, -0.17, 0.17, 0.31]) { K.exhaust(-2.31, 0.4, z, 0.046, 0.14, { n: 6, col: [0.55, 0.55, 0.57] }); K.discX(-2.302, 0.4, z, 0.064, 6, [0.72, 0.73, 0.76], -1); } });   // (the garage's: mounts.auspuh)
-          if (chin) K.box(-2.12, 0.14, 0, 0.32, 0.1, 1.36, 0, B, null, true);   // the diffuser (with the splitter, K.deli('aero')), its fins
-          for (const z of [-0.5, -0.2, 0.2, 0.5]) K.rect(-2.282, 0.19, z, 0.022, 0.1, TRIM, { dir: '-x' });
+          K.deli('spojler_zadaj', () => { K.box(-2.12, 0.14, 0, 0.32, 0.1, 1.36, 0, B, null, true);   // the diffuser, its fins (the garage's rear spoiler in their place)
+            for (const z of [-0.5, -0.2, 0.2, 0.5]) K.rect(-2.282, 0.19, z, 0.022, 0.1, TRIM, { dir: '-x' }); });
         }, { hinge: [[-2.2, 0.26, -0.7], [-2.2, 0.26, 0.7]] });
         // ---- the rear spoiler: a blade over the tail lamps on two struts, black end plates (never crushed with the roof) ----
         K.part('wing', () => K.deli('krilo', () => {   // (the garage's wing in its place: K.deli, mounts.krilo)

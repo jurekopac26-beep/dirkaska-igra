@@ -198,10 +198,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.part('bumperR', () => {
             for (const sd of [-1, 1]) K.rect(T - 0.004, ybE + 0.08, sd * (w - 0.2), 0.12, 0.025, K.rgb(0x9a1a16), { dir: '-x' });
           }, { hinge: [[T + 0.05, ybE + 0.1, -w + 0.2], [T + 0.05, ybE + 0.1, w - 0.2]] });
-          // (the bumpers' feet: the front's skid plate or cladding, the rear's valance; the pipe. Each the garage's stock piece: aero, auspuh)
-          E('aero', () => {
-            if (s.skid || s.clad) K.box(N - 0.06, ybE - 0.04, 0, 0.12, 0.06, w * 1.6, 0, s.skid ? K.rgb(0xb9bec4) : CLAD, undefined, undefined, { part: 'bumperF' });
-            K.box(T + 0.05, ybE - 0.04, 0, 0.12, 0.09, w * 1.6, 0, s.clad ? CLAD : DK, undefined, undefined, { part: 'bumperR' }); });
+          // (the bumpers' feet: the front's skid plate or cladding, the rear's valance; the pipe. Each the garage's stock piece: spojler_spredaj, spojler_zadaj, auspuh)
+          E('spojler_spredaj', () => { if (s.skid || s.clad) K.box(N - 0.06, ybE - 0.04, 0, 0.12, 0.06, w * 1.6, 0, s.skid ? K.rgb(0xb9bec4) : CLAD, undefined, undefined, { part: 'bumperF' }); });
+          E('spojler_strani', () => {});   // (none stock here; a row's own sills read it: K.deliOn)
+          E('spojler_zadaj', () => K.box(T + 0.05, ybE - 0.04, 0, 0.12, 0.09, w * 1.6, 0, s.clad ? CLAD : DK, undefined, undefined, { part: 'bumperR' }));
           if (s.snd !== 'ev') E('auspuh', () => K.exhaust(T - 0.01, ybE - 0.02, -(w - 0.35), 0.03, 0.12, { dir: -1, part: 'bumperR' }));
           // the hatch's wiper, the spoiler over the glass
           if (!sedan) { const g0 = [T + Math.max(0.06, s.rc / 2), s.tailH + 0.08], g1 = [xRoofR, H - 0.1], at = (f) => [g0[0] + (g1[0] - g0[0]) * f, g0[1] + (g1[1] - g0[1]) * f + 0.015];
@@ -345,7 +345,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       K.bar([xCowl + 0.04, K.topY(xCowl + 0.04, zl) + 0.003, zl], [N - 0.12, K.topY(N - 0.12, zl) + 0.003, zl], 0.004, LINE, { n: 3, part: 'hood' });
       K.box((xB + XA) / 2, 0.36, sd * (w - 0.07), xB - XA - 0.12, 0.56, 0.035, 0, INT, null, true, { part: 'body', inner: true });
     }
-    if (!v.fit.aero) K.box(N - 0.04, ybE - 0.07, 0, 0.1, 0.05, 2 * (w - 0.24), 0, TR, null, false, { part: 'bumperF' });   // (the garage's aero in its place)
+    if (!v.fit.spojler_spredaj) K.box(N - 0.04, ybE - 0.07, 0, 0.1, 0.05, 2 * (w - 0.24), 0, TR, null, false, { part: 'bumperF' });   // (the garage's front spoiler in its place)
     if (!v.fit.zamasek) K.rect(-1.52, 0.84, w + 0.008, 0.12, 0.1, K.shade(P, 0.84), { dir: 'z' });
     // (seen from the chase camera on every one, the Normalni build too) the tailgate's shut lines, its garnish, the third brake lamp,
     // the rear plate's frame, the front indicators in the bumper's corners, the aerial on the roof's tail

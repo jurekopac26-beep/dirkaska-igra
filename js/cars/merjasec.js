@@ -127,10 +127,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.deli('zarometi', () => { for (const sd of [-1, 1]) K.headLamp(2.42, 0.56, sd * 0.62, 0.05, { shape: 'rect', w: 0.36, h: 0.055, ring: null, host: sd < 0 ? 'headL' : 'headR' }); });
         K.rect(2.425, 0.56, 0, 0.8, 0.035, B);
         // the front bumper: the wide grille, the splitter under it (the garage's in their places: mounts.maska, aero; its extra lamps)
-        let lip = false;   // (the stock splitter drawn: no garage kit fitted, so the stock diffuser of the tail too)
         K.part('bumperF', () => {
           K.deli('maska', () => K.grille(2.423, 0.38, 0, 1.3, 0.24, { slats: 4 }));
-          K.deli('aero', () => { K.box(2.34, 0.24, 0, 0.3, 0.04, 1.96, 0, DK); lip = true; });
+          K.deli('spojler_spredaj', () => K.box(2.34, 0.24, 0, 0.3, 0.04, 1.96, 0, DK));
           K.deli('relijske_luci', () => {});   // (stock: none)
         }, { hinge: [[2.3, 0.3, -0.8], [2.3, 0.3, 0.8]] });
         for (const id of ['zmigavci', 'vlecne_kljuke', 'lovilci_blata']) K.deli(id, () => {});   // (stock: none)
@@ -145,7 +144,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.part('body', () => { for (const id of ['streha', 'stresna_zajemalka', 'antena', 'zaluzije']) K.deli(id, () => {}); });   // (stock: none; the garage's on the roof and the rear glass)
         // the rear bumper: the dark diffuser, four pipes
         K.part('bumperR', () => {
-          if (lip) K.box(-2.46, 0.15, 0, 0.14, 0.14, 1.4, 0, DK);
+          K.deli('spojler_zadaj', () => K.box(-2.46, 0.15, 0, 0.14, 0.14, 1.4, 0, DK));   // (the garage's rear spoiler in its place)
           K.deli('auspuh', () => { for (const z of [-0.66, -0.52, 0.52, 0.66]) K.exhaust(-2.56, 0.27, z, 0.05, 0.2); });   // (the garage's in their place: mounts.auspuh)
         }, { hinge: [[-2.4, 0.3, -0.8], [-2.4, 0.3, 0.8]] });
         // the black mirrors

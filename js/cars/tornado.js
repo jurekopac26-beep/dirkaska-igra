@@ -173,7 +173,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.part('bumperF', () => {
           K.deli('maska', () => K.grille(2.472, 0.235, 0, 0.94, 0.17, { slats: 2, slatCol: [0.2, 0.2, 0.21] }));   // (the garage's grille in its place: mounts.maska)
           K.grille(2.472, 0.45, 0, 0.44, 0.07, { slats: 1 });
-          K.deli('aero', () => K.box(2.415, 0.05, 0, 0.23, 0.035, 1.72, 0, CF));            // the splitter, out past the face (the garage's kit in its place: mounts.aero)
+          K.deli('spojler_spredaj', () => K.box(2.415, 0.05, 0, 0.23, 0.035, 1.72, 0, CF));            // the splitter, out past the face (the garage's front spoiler in its place: mounts.aero)
           for (const sd of [-1, 1]) { K.box(2.44, 0.085, sd * 0.6, 0.06, 0.06, 0.012, 0, CF); K.rect(2.472, 0.32, sd * 0.66, 0.12, 0.05, B); }   // (its stays; the brake ducts)
         });
         for (const sd of [-1, 1]) {   // (the lamps: stickers in black surrounds at the face's upper corners, the indicators past them)
@@ -190,7 +190,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.deli('zadnje_luci', () => { for (const sd of [-1, 1]) K.tailLamp(-2.534, 0.8, sd * 0.52, 0.46, 0.1, { host: sd < 0 ? 'tailL' : 'tailR' }); });   // (the garage's in their place: mounts.zadnje_luci)
         K.rect(-2.532, 0.705, 0, 1.6, 0.035, S, { dir: '-x', part: 'body' });
         K.part('bumperR', () => {
-          K.box(-2.47, 0.12, 0, 0.12, 0.14, 1.6, 0, CF);
+          K.deli('spojler_zadaj', () => K.box(-2.47, 0.12, 0, 0.12, 0.14, 1.6, 0, CF));   // (the valance; the garage's rear spoiler in its place)
           for (const sd of [-1, 1]) K.rect(-2.533, 0.4, sd * 0.7, 0.12, 0.04, [0.6, 0.05, 0.04], { dir: '-x' });   // (the reflectors)
         });
         for (const x of [-0.78, -0.88]) K.cyl([x, 0.17, 0.93], [x, 0.17, 1.005], 0.042, CH, { n: 8, capA: null, capB: [0.03, 0.03, 0.035], part: 'body' });
