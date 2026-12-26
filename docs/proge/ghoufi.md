@@ -61,3 +61,5 @@ Ghoufi (Alžirija). Proga 17 sklopa kratkih prog (`docs/gorske-proge.md`): kratk
   | ![prej](../slike/realizem/ghoufi-terasa-zid-pred.webp) | ![potem](../slike/realizem/ghoufi-terasa-zid-po.webp) |
 
 **Širina ceste (25. 12. 2026, odločitev uporabnika: vse ceste vsaj 9 m)**: cesta je široka 9 m, prej 6,8 m; sredinska črta je enaka, ograje ob razširjenih odsekih so ostale na svojem mestu, kjer je bilo prostora.
+
+**Videz kot v resnici (26. 12. 2026, čaka uporabnikov »ok«)**: stena kanjona ima plasti skale, hiše so zidane iz lokalnega kamna z ravnimi zemljenimi strehami (opeka za Ghoufi ni potrjena), na dnu so palme, vrtovi in vijugav potok v prodnati strugi, ob cesti razpokana skala, nizke police, kamenje, trava alfa in grmi; razgledišče, počivališči in oporni zid so iz kamna oziroma utrjenega proda. Hiš je 108, vklesanih bivališč 11, enako kot tik pred to spremembo (125 in 15 zgoraj sta zastareli). Potek, širina, relief vozišča, ograje in predmeti za trk so isti. Obremenitev (NIZKA, 844 × 390): povprečno 135 klicev in 450 tisoč oglišč (prej 137 in 469 tisoč). Razlike, viri in domneve: [raziskava](ghoufi-raziskava.md), zadnje poglavje.

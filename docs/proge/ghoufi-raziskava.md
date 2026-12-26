@@ -1,6 +1,6 @@
 # Ghoufi, Alžirija: raziskava kraja (dodelava, 28. 11. 2026)
 
-[← Ghoufi](ghoufi.md) · proga `ghoufi` · dodelava po `docs/dodelava-prog.md` (ocena vrzeli 4). Obcestje (skalni rob, police, grmi, zidovi, steza do razgledišča) je v odprtem PR #1078 (partyslo, `js/world-ghoufi-obcestje.js`), zato ga ta dodelava ne spreminja.
+[← Ghoufi](ghoufi.md) · proga `ghoufi` · dodelava po `docs/dodelava-prog.md` (ocena vrzeli 4). Obcestje (skalni rob, police, grmi, zidovi, steza do razgledišča) je v odprtem PR #1078 (partyslo, `js/world-ghoufi-obcestje.js`), zato ga ta dodelava ne spreminja. *(26. 12. 2026: #1078 je zaprt brez združitve; obcestje je zdaj v `js/world-ghoufi.js`, glej zadnje poglavje.)*
 
 ## Lega in višina
 - Gorovje Aurès, pokrajina Batna, Alžirija; kanjon reke Oued Labiod (OSM pot 335697911: `name:fr` Ighzer Amellal, `alt_name` Oued Labiod), dolg 3–4 km [1][2].
@@ -104,3 +104,37 @@ Nobena od teh poti nima višine ali podlage. Nižja stran pečine in opornega zi
 | 2400–2800 m | 3 | 4 | 4 (jih ni) | 4 |
 
 Razlogi za ocene pod 4: **cesta**, za širino in podlago ni vira (OSM ju nima); **stavbe** 400–800 m, čaka uporabnika; **teren** do 2400 m, položni pas za ograjo odpravi #2102.
+
+## Videz kot v resnici (25. in 26. 12. 2026)
+Sprememba je samo v `js/world-ghoufi.js`; potek, širina ceste, relief vozišča, podlage, ograje in predmeti za trk so isti. Številke v oglatih oklepajih so viri zgoraj in spodaj; spletne strani so bile prebrane samo kot izvlečki iskalnika, fotografij kraja iz seje ni bilo mogoče odpreti.
+
+| | V resnici, po virih | V igri prej | Zdaj |
+|---|---|---|---|
+| Stena kanjona | plasti peščenjaka in laporja v vodoravnih pasovih [12], plasti so vidne tudi na pobočjih kanjona [1], skoraj navpične stene iz apnenca in mehkega peščenjaka [2][4]; v zgornji dolini konglomerati, peski in peščenjaki z glinami [13] | gladko pobočje kot sipina, pečini iz OSM dva temna trakova | trše plasti s spodrezanim robom, vmes mehkejši lapor z žlebiči; iste plasti so na isti višini na obeh straneh kanjona; zlomljene police stojijo tudi nad cesto |
+| Rob kanjona | OSM: pečini 1130863921 in 1130863922 [3] | mehak pas v barvi tal | lomljen skalni rob s tremi plastmi, pod njim odlomljeni bloki |
+| Hiše | lokalni kamen, vezan z zemljo, tramovi in veje palm, ravne strehe [7][8][14][16]; veliko jih je v ruševinah [16]; v sredini vasi skupna stavba v več nadstropjih (taqliath) [7][15] | enobarvni kvadri | zidovi v vrstah kamnov, ravne zemljene strehe na deblih in vejah, okna in vrata z leseno preklado; 44 od 108 je ruševin, 19 ima sobo na strehi, ena je večja skupna stavba |
+| Dno kanjona | ozek pas dateljnovih palm in vrtov ob reki [3][5]; v vrtovih granatno jabolko, figa in oljka [7]; reka je napol suha [5][7] | gola ploskev, voda kot rumen kolovoz, palme posamič | prodnata struga z vijugavim potokom in sipinami, grede, 214 palm, 130 sadnih dreves, 220 grmov ob vodi |
+| Tla ob cesti | gola okrasta skala z redkim grmičevjem (ESA WorldCover 2021; [1][4][5]) | zamegljena tekstura, oglate zaplate kot izrezane iz papirja, gladki rožnati balvani | razpokane skalne plošče, grušč in drobir pod policami, oglati kamni v barvi tal |
+| Rastje | step južnega Auresa: trava alfa na suhih kamnitih tleh, beli pelin, feničanski brin [17] | majhni temni stožci | šopi trave, pelin, suhi grmi in brinu podobni grmi, v skupinah |
+| Razgledišče in počivališči | OSM: točka 3135560243, parkirišči 1130863924 in 1130863920, oporni zid 1130863923 [3] | bledi plošči brez podrobnosti, zid kot tanka oranžna letev | tlak iz kamnitih plošč z zidom iz lomljenca, utrjen prod s sledmi koles, kamnit oporni zid z robom iz posameznih kamnov |
+| Cesta, obzorje | za podlago in širino ni vira | skupna cestna površina; teren se konča ~200 m od ceste | nespremenjeno (skupne datoteke) |
+
+**Domneve (vira ni)**: debelina plasti (0,5–5,8 m), njihovo ponavljanje po višini in mesta nizkih polic; velikost kamnov; zgornje sobe, oblika ruševin, katera hiša je skupna stavba in njena velikost; potek potoka v strugi, širina 8 m, sipine in rokavi; grede, mesta in število palm, sadnih dreves in grmov; oleander in tamariša ob vodi (opisana sta za oaze te pokrajine, ne za Ghoufi); vzorec razpok; prod na počivališčih in sledi koles; točen odtenek tal in skale. Barva vode ostaja rjavkasta od mulja.
+
+**Neskladje virov**: strani se ne ujemajo o vrsti kamnine (apnenec in peščenjak ali usedline z metamorfnimi kamninami) in o globini kanjona (okoli 60 m [18], do okoli 200 m [5]). V igri je globina iz GLO-30 (70–80 m).
+
+**Ni potrjeno, zato ni uporabljeno**: žgana opeka ali ilovnati zidaki za Ghoufi; »dolina v eocenskem apnencu«.
+
+**Štetje**: v igri je 108 hiš in 11 vklesanih bivališč. Toliko jih je bilo že pred to spremembo (cesta je od 25. 12. širša); 125 in 15 v starejših vnosih sta zastareli.
+
+**Skupni prehod obcestja** (`World.ext.goreRob`) se za to progo ne kliče več, ker je risal oglate zaplate in stožce; nadomešča ga lastno rastje in kamenje. Izboljšav tega prehoda proga zato ne dobi več sama.
+
+**Dodatni viri** (samo izvlečki iskalnika, 25. in 26. 12. 2026):
+
+12. tourismealgerie.com, »Algérie, Batna : gorges et balcons de Ghoufi dans l'Aurès«: https://tourismealgerie.com/algerie-batna-ghoufi-gorges-balcons-panoramas.html
+13. Članek o izvirih v zgornjem delu doline Oued Labiod (konglomerati, peski in peščenjaki z glinami): https://www.tandfonline.com/doi/full/10.1080/27678490.2021.1974285
+14. Univerza Constantine, »Les facettes de l'architecture traditionnelle …«: https://revue.umc.edu.dz/d/article/download/2956/3103/5970
+15. photosetbalades.fr, »L'Aurès, Rhoufi«: https://www.photosetbalades.fr/galerie-de-toujours/afrique-du-nord/dz-l-aures-rhoufi-1/
+16. Dzeriet Magazine, »Timgad, Balcons du Rhoufi, Medracen«: https://dzerietmag.com/timgad-balcons-du-rhoufi-medracen-et-si-on-faisait-une-balade-dans-les-aures/
+17. Encyclopédie berbère, »Aurès«: https://journals.openedition.org/encyclopedieberbere/1226
+18. Taylor & Francis, poglavje b17393-33 (naslova izvleček ne navaja; dolina dolga okoli 4 km, široka 0,35 km, globoka 60 m): https://www.taylorfrancis.com/books/9780429226793/chapters/10.1201/b17393-33
