@@ -61,8 +61,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   function escort(K) {
     const AMB = K.rgb(0xf39a1a), D = [0.1, 0.1, 0.11], WH = K.rgb(0xeeeee9), RED = K.rgb(0xd8261c);
     K.part('deflector', () => { for (const sd of [-1, 1]) {
-      K.cyl([1.7, 2.8, sd * 0.94], [1.7, 2.87, sd * 0.94], 0.1, D, { n: 10, capA: null });
-      K.cyl([1.7, 2.87, sd * 0.94], [1.7, 3.0, sd * 0.94], 0.085, AMB, { n: 10, capA: null });
+      K.cyl([1.7, 2.8, sd * 0.94], [1.7, 2.87, sd * 0.94], 0.1, D, { n: 7, capA: null });
+      K.cyl([1.7, 2.87, sd * 0.94], [1.7, 3.0, sd * 0.94], 0.085, AMB, { n: 8, capA: null });
     } }, { noCrush: true, hinge: [[2.4, 2.68, -0.9], [2.4, 2.68, 0.9]] });
     for (const sd of [-1, 1]) K.part(sd < 0 ? 'skirtL' : 'skirtR', () => {
       for (let i = 0; i < 8; i++) K.rect(-1.235 + i * 0.25, 0.63, sd * 1.227, 0.25, 0.2, i % 2 ? RED : WH, { dir: sd < 0 ? '-z' : 'z' });
