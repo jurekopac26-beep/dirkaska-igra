@@ -141,7 +141,7 @@ const Vzmetenje = (function () {
       return bi;
     };
     const list = [], seen = new Set();
-    if (world.root) world.root.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && o.geometry && groundMat(o.material, sheet(o)) && !prop(o) && !seen.has(o.geometry)) { seen.add(o.geometry); list.push(o); } });
+    if (world.root) world.root.traverse(o => { if (o.isMesh && o.name !== 'irFar' && !o.isInstancedMesh && !o.isSkinnedMesh && o.geometry && groundMat(o.material, sheet(o)) && !prop(o) && !seen.has(o.geometry)) { seen.add(o.geometry); list.push(o); } });
     let t0 = now(); const t1 = t0;
     for (const o of list) {
       if (o.matrixAutoUpdate) o.updateMatrix(); const e = o.matrix.elements, P = o.geometry.attributes.position, Nn = o.geometry.attributes.normal;
@@ -238,12 +238,12 @@ const Vzmetenje = (function () {
   function fit(v, id) {   // (once, as the car's view is made: its material is not drawn yet)
     const g = v.body && v.body.geometry, m = v.body && v.body.material; if (!g || !m || !m.userData || v.vzw) return;
     const own = v.wr.length || v.wm.length ? [] : g.userData.wr || []; if (!own.length && !(ARMS[id] && v.wf.length && v.wr.length)) return;
-    const u = { value: new THREE.Vector4(0, 0, 0, 0) }, ob = m.onBeforeCompile, key = m.customProgramCacheKey;
+    const u = { value: new THREE.Vector4(0, 0, 0, 0) }, ob = m.onBeforeCompile;
     m.onBeforeCompile = function (sh, r) {
       ob.call(this, sh, r); sh.uniforms.uVw = u;
       sh.vertexShader = 'attribute vec4 aVw;\nuniform vec4 uVw;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.y += dot(aVw, uVw);');
     };
-    m.customProgramCacheKey = function () { return 'vzw|' + key.call(this); };
+    m.defines = Object.assign({ VZW: '' }, m.defines);   // (a program of its own; the material's key stays: the glint and the dirt are known by it)
     const W = v.vzw = { id, u: u.value, g: null, n: 0, x: [0, 0, 0, 0], z: [0, 0, 0, 0] };
     for (const w of v.wf) { const k = w.position.z < 0 ? 0 : 1; W.x[k] = w.position.x; W.z[k] = w.position.z; }
     for (const e of own.length ? own : v.wr) { const q = own.length ? e : e.position, k = q.z < 0 ? 2 : 3; W.x[k] = q.x; W.z[k] = q.z; }
