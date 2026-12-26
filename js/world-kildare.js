@@ -293,7 +293,7 @@
         const F3 = (u, yy, v) => [x + c * u - s * sd * v, yy, z + s * u + c * sd * v], J = F3(0, y + 1, 0), dh = Math.min(3.0, h - 0.6), bw = L / nd;
         const on = (u0, u1, y0, y1, o, col, pic) => gs.quadO(F3(u0, y0, W / 2 + o), F3(u1, y0, W / 2 + o), F3(u1, y1, W / 2 + o), F3(u0, y1, W / 2 + o), col, J, pic || KD_H.plain);
         for (let d = 0; d < nd; d++) {   // a bay: render, the dark frame of the door, the roller door (one in five in another grey), a pier
-          const u = (d + 0.5 - nd / 2) * bw; on(u - bw / 2, u + bw / 2, y - 0.1, y + h, 0.02, [0.95, 0.95, 0.93], kdRend(d * 4.1, d * 4.1 + bw, 0, 1)); on(u - 1.74, u + 1.74, y, y + dh + 0.14, 0.05, [0.22, 0.23, 0.24]);
+          const u = (d + 0.5 - nd / 2) * bw; on(u - bw / 2, u + bw / 2, y - 0.1, y + h, 0.008, [0.95, 0.95, 0.93], kdRend(d * 4.1, d * 4.1 + bw, 0, 1)); on(u - 1.74, u + 1.74, y, y + dh + 0.14, 0.05, [0.22, 0.23, 0.24]);
           on(u - 1.6, u + 1.6, y + 0.02, y + dh, 0.08, d % 5 === 2 ? [0.8, 0.84, 0.87] : [0.54, 0.6, 0.67], KD_H.roll); kdBox(gs, (i, j, k) => F3(u + bw / 2 + (i ? 0.17 : -0.17), j ? y + h : y - 0.1, W / 2 + (k ? 0.16 : 0)), [0.83, 0.84, 0.82]);
         }
         { const D = 3.6, n = 2 * nd, F = (u, v) => { const px = x + c * u - s * sd * v, pz = z + s * u + c * sd * v; return [px, nrGround(px, pz) + 0.05, pz]; }, CON = [0.7, 0.7, 0.68], cc = [CON, CON, CON, CON];   // (the apron: 5 cm over the ground, in 2 m pieces along its slope, so it does not stand over the pit lane where the ground falls away)
