@@ -61,7 +61,7 @@
     const LEAVES = [0.425, 0.328, 0.225], LEAVES2 = [0.335, 0.258, 0.177], HERB = [0.262, 0.335, 0.165], GREEN = [0.355, 0.405, 0.21], STRAW = [0.6, 0.54, 0.352], BUSH = [0.3, 0.355, 0.178];
     function gcol(x, z, A, C, dd) {
       const wf = vrLCf(x, z, 1), ws = vrLCf(x, z, 2), w3 = vrLCf(x, z, 3), n1 = vn(x / 31 + 7, z / 31 - 3), n2 = vn(x / 8.5 - 11, z / 8.5 + 5);
-      const bare = 1 - sstep(0.2, 0.34, (C[1] - C[2]) / Math.max(0.05, C[1])), hi = sstep(1180, 1290, A), dry = clamp(0.3 + 0.32 * hi + 0.95 * (n1 - 0.5) + 0.5 * (n2 - 0.5), 0, 1);
+      const hi = sstep(1180, 1290, A), bare = (1 - sstep(0.2, 0.34, (C[1] - C[2]) / Math.max(0.05, C[1]))) * (1 - 0.72 * sstep(1195, 1225, A) * (1 - sstep(0.25, 0.55, vrLCf(x, z, 4) + vrLCf(x, z, 7)))), dry = clamp(0.3 + 0.32 * hi + 0.95 * (n1 - 0.5) + 0.5 * (n2 - 0.5), 0, 1);
       const f = sstep(0.3, 0.7, wf + 0.25 * (n2 - 0.5)) * sstep(1.2, 4.2, dd + 2.6 * (n2 - 0.5)), h = sstep(0.55, 0.78, n1 * 0.6 + n2 * 0.4) * 0.8, k = 0.86 * (1 - bare * 0.85) * (1 - w3 * 0.6);
       for (let q = 0; q < 3; q++) {
         let m = lerp(lerp(GREEN[q], STRAW[q], dry), BUSH[q], clamp(ws * 0.7, 0, 1)); m = lerp(m, GREEN[q] * 0.94, sstep(0.3, 0.7, wf) * 0.6);
@@ -154,7 +154,7 @@
           '  float sn = smoothstep( -0.02, 0.03, gU.b - gU.r ) * smoothstep( 0.45, 0.6, gU.b );',   // (the winter's snow, as the season painter colours the ground)
           '  float gl = smoothstep( 1.14, 1.27, gU.r / gg + 0.22 * ( g2.b - 0.5 ) ) * smoothstep( 0.2, 0.3, ge );',   // (leaves)
           '  float gk = smoothstep( 0.24, 0.42, ge + 0.2 * ( g2.b - 0.5 ) + 0.08 * ( g1.b - 0.5 ) );',   // (grass, or bare ground)
-          '  gk *= 1.0 - 0.8 * smoothstep( 0.86, 0.66, gn.y ) * smoothstep( 0.46, 0.62, gN + 0.25 * ( g1.b - 0.5 ) );',   // (a steep bank: earth and grit through the turf)
+          '  gk *= 1.0 - 0.5 * smoothstep( 0.86, 0.66, gn.y ) * smoothstep( 0.46, 0.62, gN + 0.25 * ( g1.b - 0.5 ) );',   // (a steep bank: earth and grit through the turf)
           '  float gs = smoothstep( 0.62, 0.05, vSkO + 0.75 * ( g2.b - 0.5 ) + 0.5 * ( g1.b - 0.5 ) );',   // (grit swept off the asphalt: a ragged hand's breadth to half a metre, then grass)
           '  float gt = smoothstep( 2.6, 0.5, vSkO + 1.6 * ( g2.b - 0.5 ) );',   // (the strip by the road stands in the dust, dry and short)
           '  vec3 gG = gU * mix( vec3( 0.84, 0.95, 0.84 ), vec3( 1.16, 1.03, 1.0 ), smoothstep( 0.3, 0.72, gN ) ); gG = mix( gG, vec3( 0.6, 0.53, 0.33 ) * ( 0.8 + 0.4 * g2.b ), gt * 0.55 );',
@@ -434,7 +434,93 @@
 
     const trees = () => { const f = LOD.tier === 0 ? 0 : 1; return [beech(0), lone(), beech(f), bush(0), spruce()]; };   // (the kinds own .. own + 4 of LOOK.tree)
     const byRoad = (x, z) => API.vrDist(x, z) < 11;
-    return { gcol, ground, crowns, tufts, trees, byRoad, vn };
+  // asphalt worn by the weather, seamless. r: the stone in it (2 m to the tile), g: cracks, mended places and their tarred seams (read ~9 m to the tile), b: noise
+  function asfPic(S) {
+    const R = rng(LOOK.seed + 211), k = S / 512, a = platno(S, 0.42), c = platno(S, 0.62);
+    for (let q = 0; q < 6400; q++) { const r = (0.9 + 1.7 * R() * R()) * Math.max(0.7, k), v = R(); a.pega(R() * S, R() * S, r, r * (0.55 + 0.45 * R()), R() * 3.14, v < 0.3 ? 0.14 + 0.2 * R() : 0.5 + 0.45 * R()); }
+    for (let q = 0; q < 5; q++) {   // (mended places, a tarred seam round each)
+      const x = R() * S, y = R() * S, w = (40 + 90 * R()) * k, h = (30 + 60 * R()) * k, v = 0.48 + 0.28 * R(), e = 0.3, t = Math.max(0.8, 2 * k);
+      for (let j = 0; j < h; j++) c.bilka(x, y + j, x + w / 2, y + j, x + w, y + j, 1.3, v);
+      c.bilka(x, y, x + w / 2, y + 1, x + w, y, t, e); c.bilka(x, y + h, x + w / 2, y + h - 1, x + w, y + h, t, e); c.bilka(x, y, x + 1, y + h / 2, x, y + h, t, e); c.bilka(x + w, y, x + w - 1, y + h / 2, x + w, y + h, t, e);
+    }
+    const crack = (x, y, d, n, w) => { for (let q = 0; q < n; q++) {
+      const l = (14 + 22 * R()) * k, x1 = x + Math.cos(d) * l, y1 = y + Math.sin(d) * l, b = (R() - 0.5) * 9 * k; c.bilka(x, y, (x + x1) / 2 - Math.sin(d) * b, (y + y1) / 2 + Math.cos(d) * b, x1, y1, w, 0.12 + 0.1 * R()); x = x1; y = y1; d += (R() - 0.5) * 1.1;
+      if (n > 5 && R() < 0.3) crack(x, y, d + (R() < 0.5 ? 1 : -1) * (0.7 + 0.6 * R()), 2 + Math.floor(R() * 4), w * 0.75);
+    } };
+    for (let q = 0; q < 7; q++) crack(R() * S, R() * S, R() * TAU, 8 + Math.floor(R() * 8), Math.max(0.9, 1.7 * k));
+    return tex3(S, a.o, c.o, noiseTile(S, R, [[4, 1], [9, 0.6], [24, 0.35], [70, 0.2]]));
+  }
+  // the car parks' material: that asphalt, its colour the vertices' own; towards the outer edge (attribute skE: metres from there) dust and grit lie on it and the ground comes in, in a ragged line
+  function asfalt(out) {
+    const P = asfPic(LOD.tier === 0 ? 256 : 512), f3 = (v) => v.toFixed(3), [mA, mC] = P.mean, mat = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); if (out.ownTex) out.ownTex.push(P.t);
+    mat.onBeforeCompile = (sh) => {
+      sh.uniforms.skP = { value: P.t }; const V = 'varying vec3 vSkP;\nvarying float vSkE;\n';
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float skE;\n' + V).replace('#include <begin_vertex>', '#include <begin_vertex>\nvSkP = position; vSkE = skE;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D skP;\n' + V).replace('#include <color_fragment>', ['#include <color_fragment>', '#ifdef USE_COLOR', '{',
+        '  vec2 pp = vSkP.xz; vec3 p1 = texture2D( skP, pp * 0.5 ).rgb, p2 = texture2D( skP, vec2( pp.y, -pp.x ) * 0.113 + 0.31 ).rgb; float pw = texture2D( skP, pp * 0.019 + 0.17 ).b;',
+        '  float pe = vSkE + 1.3 * ( p2.b - 0.5 ) + 0.5 * ( p1.b - 0.5 ); if ( pe < 0.06 ) discard;',
+        '  vec3 pA = vColor * ( 0.45 + 0.55 * p1.r / ' + f3(mA) + ' ) * clamp( p2.g / ' + f3(mC) + ', 0.3, 1.2 ) * ( 0.82 + 0.34 * pw ) * ( 0.88 + 0.24 * p2.b );',
+        '  vec3 pG = mix( vec3( 0.52, 0.47, 0.37 ), vColor, smoothstep( 0.48, 0.58, vColor.b ) ) * ( 0.3 + 0.7 * p1.r / ' + f3(mA) + ' );',   // (in winter the snow on it)
+        '  diffuseColor.rgb = diffuse * mix( pA, pG, 0.85 * smoothstep( 1.6, 0.1, pe ) );',
+        '}', '#endif'].join('\n'));
+    };
+    mat.customProgramCacheKey = () => 'sipkaAsfalt'; return mat;
+  }
+  /* masonry of pale stone, 3.5 m to the tile (the shared walls' own UVs), seamless: on the photographs in docs/zasluge/sipka.md every wall at the pass and at the monument is white to
+     pale grey (which stone it is no source says). Rough blocks in courses, joints a little darker, the upper edge lit, the foot in shade, a little lichen */
+  const platnoC = (W, H, col) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.fillStyle = col; x.fillRect(0, 0, W, H); return [c, x]; };
+  const tekstura = (c) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; };
+  function zidPic(S) {
+    const R = rng(LOOK.seed + 223), [c, x] = platnoC(S, S, '#8d8779'), k = S / 512, hs = []; let y = 0, tot = 0; for (let q = 0; q < 10; q++) { hs.push(0.7 + 0.7 * R()); tot += hs[q]; }
+    for (const h1 of hs) {
+      const h = h1 / tot * S, m = 5 + Math.floor(R() * 3), ws = []; let tw = 0, px = R() * S; for (let q = 0; q < m; q++) { ws.push(0.55 + R()); tw += ws[q]; }
+      for (const w1 of ws) {
+        const w = w1 / tw * S, g = (2 + 1.6 * R()) * k, w0 = w - 2 * g, h0 = h - 2 * g, L = 156 + 46 * R(), wm = 11 * R() - 2, e = [], d = []; for (let q = 0; q < 8; q++) e.push((1 + 5 * R()) * k);
+        for (let q = 0; q < 16; q++) d.push([R() < 0.5 ? 'rgba(60,54,44,0.10)' : 'rgba(255,252,240,0.13)', R() * w0, R() * h0, (3 + 13 * R()) * k, (2 + 7 * R()) * k, R() * 3.14]); const li = R() < 0.22 ? [R() * w0, R() * h0, (5 + 9 * R()) * k] : null;
+        for (const ox of [0, -S]) { const X = px + ox + g, Y = y + g; if (X > S || X + w0 < 0) continue;
+          x.save(); x.beginPath(); x.moveTo(X + e[0], Y); x.lineTo(X + w0 - e[1], Y + e[1] * 0.3); x.lineTo(X + w0, Y + e[2]); x.lineTo(X + w0 - e[3] * 0.3, Y + h0 - e[3]); x.lineTo(X + w0 - e[4], Y + h0); x.lineTo(X + e[5], Y + h0 - e[5] * 0.3); x.lineTo(X, Y + h0 - e[6]); x.lineTo(X + e[7] * 0.3, Y + e[7]); x.closePath();
+          x.fillStyle = `rgb(${Math.round(L + wm)},${Math.round(L + wm * 0.5)},${Math.round(L - wm * 0.7 - 5)})`; x.fill(); x.clip();
+          for (const [f, a, b, r1, r2, t] of d) { x.fillStyle = f; x.beginPath(); x.ellipse(X + a, Y + b, r1, r2, t, 0, TAU); x.fill(); }
+          if (li) { x.fillStyle = 'rgba(148,150,104,0.35)'; x.beginPath(); x.ellipse(X + li[0], Y + li[1], li[2], li[2] * 0.7, 0.5, 0, TAU); x.fill(); }
+          x.fillStyle = 'rgba(255,253,244,0.28)'; x.fillRect(X, Y, w0, 3 * k); x.fillStyle = 'rgba(48,42,32,0.24)'; x.fillRect(X, Y + h0 - 5 * k, w0, 5 * k); x.fillRect(X + w0 - 3 * k, Y, 3 * k, h0); x.restore(); }
+        px = (px + w) % S;
+      }
+      y += h;
+    }
+    return tekstura(c);
+  }
+  const zid = (out) => { const t = zidPic(LOD.tier === 0 ? 256 : 512); if (out.ownTex) out.ownTex.push(t); return t; };
+  // a batch of boxes takes the masonry by where it stands: a level face from above, an upright one along it and up
+  function vzorec(geo) { const p = geo.attributes.position, n = geo.attributes.normal, u = geo.attributes.uv; for (let q = 0; q < p.count; q++) { const up = Math.abs(n.getY(q)) > 0.7, x = p.getX(q), z = p.getZ(q); u.setXY(q, (up ? x : x * n.getZ(q) - z * n.getX(q)) / 3.5, (up ? z : p.getY(q)) / 3.5); } u.needsUpdate = true; }
+
+  /* ---- the kerb of the summit road: on the photograph from the top of the monument (docs/zasluge/sipka.md, »Пътят към Шипка«) a low row of pale stones runs along both edges of the
+     asphalt through all its bends. Here from the old road's beginning (km 3.64) to the end, 26 cm wide, its top ~5 cm over the asphalt (a GUESS by eye), a stone missing here and there;
+     to be looked at only: no car feels it. Left out where a car park or a side road opens ---- */
+  function robPic(S) {   // eight stones to 7.2 m; up the picture: the face to the road, the top, the back
+    const H = S / 8, R = rng(LOOK.seed + 227), k = S / 512, [c, x] = platnoC(S, H, '#6d685c'), ws = []; let tw = 0, px = 0; for (let q = 0; q < 8; q++) { ws.push(0.8 + 0.4 * R()); tw += ws[q]; }
+    for (const w1 of ws) { const w = w1 / tw * S, L = 172 + 40 * R(), wm = 8 * R(); x.fillStyle = `rgb(${Math.round(L + wm)},${Math.round(L + wm * 0.5)},${Math.round(L - wm)})`; x.fillRect(px + 1.4 * k, 0, w - 2.8 * k, H);
+      for (let q = 0; q < 9; q++) { x.fillStyle = R() < 0.55 ? 'rgba(70,62,48,0.13)' : 'rgba(255,253,244,0.16)'; x.beginPath(); x.ellipse(px + w * (0.12 + 0.76 * R()), R() * H, (3 + 9 * R()) * k, (2 + 5 * R()) * k, R() * 3, 0, TAU); x.fill(); }
+      if (R() < 0.6) { x.fillStyle = 'rgba(80,72,58,0.6)'; x.beginPath(); x.ellipse(px + (R() < 0.5 ? 0 : w), H * 0.68, (3 + 5 * R()) * k, (3 + 4 * R()) * k, 0, 0, TAU); x.fill(); } px += w; }   // (a corner knocked off)
+    x.fillStyle = 'rgba(64,58,46,0.34)'; x.fillRect(0, H * 0.84, S, H * 0.16); x.fillStyle = 'rgba(64,58,46,0.2)'; x.fillRect(0, H * 0.72, S, H * 0.12); x.fillStyle = 'rgba(74,72,46,0.4)'; x.fillRect(0, 0, S, H * 0.2);   // (dirt at the foot of the face; grass and earth over the back)
+    return tekstura(c);
+  }
+  function robnik({ out, addM, excluded, sStart }) {
+    const t = robPic(LOD.tier === 0 ? 256 : 512), mat = new THREE.MeshLambertMaterial({ map: t, vertexColors: true }), w = T.w, i0 = Math.round((sStart + 3646) / T.ds), i1 = T.N - 2, U = T.ds / 7.2; if (out.ownTex) out.ownTex.push(t); let n = 0;
+    for (let a = i0; a < i1; a += 60) { const g = new World.GB(true), b = Math.min(i1, a + 60);
+      for (const sd of [-1, 1]) {
+        const ok = (i) => i >= i0 && i <= i1 && hash(i, 77 + sd) > 0.035 && !excluded(T.px[i] + T.nx[i] * sd * (w + 1.2), T.pz[i] + T.nz[i] * sd * (w + 1.2)), at = (i, o, y) => [T.px[i] + T.nx[i] * sd * (w + o), T.hy[i] + y, T.pz[i] + T.nz[i] * sd * (w + o)];
+        const vr = (i) => 0.072 + 0.016 * hash(i, 91 + sd), ton = (i) => { const v = 0.93 + 0.12 * hash(i, 53 + sd); return [v, v * 0.99, v * 0.96]; };
+        for (let i = a; i < b; i++) { const j = i + 1; if (!ok(i) || !ok(j)) continue; const h0 = vr(i), h1 = vr(j), c0 = ton(i), c1 = ton(j), inn = at(i, 0.15, -1), u0 = i * U, u1 = u0 + U;
+          const q = (o0, y0, y1, v0, o1, y2, y3, v1) => g.quadO(at(i, o0, y0), at(j, o0, y1), at(j, o1, y3), at(i, o1, y2), null, inn, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], [c0, c1, c1, c0]);
+          q(0.02, 0, 0, 0.02, 0.035, h0, h1, 0.3); q(0.035, h0, h1, 0.3, 0.26, h0 - 0.006, h1 - 0.006, 0.78); q(0.26, h0 - 0.006, h1 - 0.006, 0.78, 0.3, -0.12, -0.12, 0.98);
+          for (const [m, e] of [[i, i - 1], [j, j + 1]]) if (!ok(e)) { const hh = vr(m); g.quadO(at(m, 0.02, 0), at(m, 0.035, hh), at(m, 0.26, hh - 0.006), at(m, 0.3, -0.12), null, m === i ? at(j, 0.15, 0) : at(i, 0.15, 0), [[0.01, 0.05], [0.01, 0.3], [0.03, 0.7], [0.03, 0.95]], [c0, c0, c0, c0]); }
+          n++; }
+      }
+      addM(g, mat, false); }
+    return n * T.ds;
+  }
+
+    return { gcol, ground, crowns, tufts, trees, byRoad, asfalt, zid, vzorec, robnik, vn };
   })();
 
   let PP = null, st = null;   // (the build's terrain (its noise) and what it planted and built: the tests)
@@ -528,7 +614,7 @@
     { way: 228197120, full: 1, s: [4590, 4624], p: [[921.24, 2365.25], [922.11, 2362.29], [925.93, 2363.72], [935.06, 2347.42], [938.06, 2349.42]] },
   ];
   const WALL_H = 1.0, WALL_T = 0.45;   // (a guess: OpenStreetMap gives no height)
-  function parks({ scen, root, out, T, vp, addM, settTex, sStart }) {
+  function parks({ kam, out, T, vp, addM, settTex, sStart }) {
     const VR = API.VR, G = VR.G, C = API.VRC, w = T.w, EDGE = w + 0.45, UP = 0.05, N = T.N;
     const ears = (p) => {   // (a simple polygon's triangles: ear clipping)
       let area = 0; for (let k = 0; k < p.length; k++) { const a = p[k], b = p[(k + 1) % p.length]; area += a[0] * b[1] - b[0] * a[1]; }
@@ -550,7 +636,8 @@
         if (d < bd) { bd = d; bi = i; bl = ex * T.nx[i] + ez * T.nz[i] >= 0 ? d : -d; } }
       return { i: bi, d: bd, lat: bl }; };
     const idx = (m) => Math.max(0, Math.min(N - 2, Math.round((sStart + m) / T.ds)));
-    const gSett = new World.GB(true), gAsf = new World.GB(true); let nTri = 0;
+    const gSett = new World.GB(true), gAsf = new World.GB(true), rob = []; let nTri = 0;   // (rob: the outer edges of the asphalt ones, those along the road left out)
+    const odRoba = (x, z) => { let d = 9; for (const [ax, az, dx, dz, l] of rob) { const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l)); d = Math.min(d, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return d; };
     const put = (g, pc, A, B, Cc, tone) => {   // (a piece in the plane of the ground's triangle A, B, Cc ([x, y, z]), a little above it)
       if (pc.length < 3) return; const d = (B[0] - A[0]) * (Cc[2] - A[2]) - (Cc[0] - A[0]) * (B[2] - A[2]); if (Math.abs(d) < 1e-6) return;
       const P3 = pc.map(([x, z]) => { const u = ((x - A[0]) * (Cc[2] - A[2]) - (Cc[0] - A[0]) * (z - A[2])) / d, v = ((B[0] - A[0]) * (z - A[2]) - (x - A[0]) * (B[2] - A[2])) / d; return [x, A[1] + u * (B[1] - A[1]) + v * (Cc[1] - A[1]) + UP, z]; });
@@ -560,10 +647,11 @@
     for (const pk of PARKS) {
       const i0 = idx(pk.s[0]), i1 = idx(pk.s[1]), g = pk.sett ? gSett : gAsf, base = pk.sett ? 1 : 0.44;
       const tris = ears(pk.p), xs = pk.p.map(q => q[0]), zs = pk.p.map(q => q[1]);
+      if (!pk.sett) pk.p.forEach((a, k) => { const b = pk.p[(k + 1) % pk.p.length], ob = (t) => near(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, i0, i1).d < EDGE + 0.8; if (!(ob(0) && ob(0.5) && ob(1))) rob.push([a[0], a[1], b[0] - a[0], b[1] - a[1], (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 || 1]); });
       const tone = () => [base, base, base * 0.98];   // (one tone: the ground's own triangles under it are not to show as a patchwork)
       // the terrain's cells under it (each cell's two triangles as caGround's; near the road in sixteenths, so that what is dropped over the asphalt is small)
       for (let cj = Math.floor((Math.min(...zs) - G.z0) / C); cj <= Math.floor((Math.max(...zs) - G.z0) / C); cj++) for (let ci = Math.floor((Math.min(...xs) - G.x0) / C); ci <= Math.floor((Math.max(...xs) - G.x0) / C); ci++) {
-        const x0 = G.x0 + ci * C, z0 = G.z0 + cj * C, m = near(x0 + C / 2, z0 + C / 2, i0, i1).d < EDGE + 9 ? 4 : 1, c = C / m;
+        const x0 = G.x0 + ci * C, z0 = G.z0 + cj * C, m = near(x0 + C / 2, z0 + C / 2, i0, i1).d < EDGE + 9 || (!pk.sett && odRoba(x0 + C / 2, z0 + C / 2) < 6) ? 4 : 1, c = C / m;
         for (let b = 0; b < m; b++) for (let a = 0; a < m; a++) { const xa = x0 + a * c, za = z0 + b * c, xb = xa + c, zb = za + c;
           for (const t of [[[xa, za], [xb, za], [xa, zb]], [[xb, zb], [xa, zb], [xb, za]]]) {
             const mx = (t[0][0] + t[1][0] + t[2][0]) / 3, mz = (t[0][1] + t[1][1] + t[2][1]) / 3; if (m > 1 && near(mx, mz, i0, i1).d < EDGE + 0.25) continue;   // (not over the asphalt and its shoulder)
@@ -581,10 +669,10 @@
     // (lit as level ground, every normal straight up: the paving does not show the facets of the terrain's cells)
     const level = (m) => { if (!m) return; const n = m.geometry.attributes.normal; for (let k = 0; k < n.count; k++) n.setXYZ(k, 0, 1, 0); n.needsUpdate = true; };
     if (!gSett.empty) { const mat = new THREE.MeshLambertMaterial({ map: settTex(), vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); out.ownTex.push(mat.map); level(addM(gSett, mat, false)); }
-    if (!gAsf.empty) level(addM(gAsf, new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), false));
+    if (!gAsf.empty) { const m = addM(gAsf, VIDEZ.asfalt(out), false), p = m.geometry.attributes.position, e = new Float32Array(p.count); level(m); for (let k = 0; k < p.count; k++) e[k] = odRoba(p.getX(k), p.getZ(k)); m.geometry.setAttribute('skE', new THREE.BufferAttribute(e, 1)); }
     st.parkTris = nTri;
     // the walls: short lengths of stone on the ground, each from a little under its lower end
-    const RW = rng(LOOK.seed + 73), stone = [0.6, 0.58, 0.53], stoneD = [0.5, 0.49, 0.45];
+    const RW = rng(LOOK.seed + 73), stone = [1.12, 1.1, 1.05], stoneD = [0.98, 0.96, 0.91];
     for (const wl of WALLS) { const i0 = idx(wl.s[0]), i1 = idx(wl.s[1]); let len = 0;
       const lim = (n) => (n.lat > 0 ? T.br[n.i] : T.bl[n.i]) + WALL_T / 2 + 0.15, pts = [];
       for (let k = 0; k + 1 < wl.p.length; k++) { const [ax, az] = wl.p[k], [bx, bz] = wl.p[k + 1], L = Math.hypot(bx - ax, bz - az), m = Math.max(1, Math.ceil(L / 1.5));
@@ -597,40 +685,45 @@
         const y0 = at(i), y1 = at(i + 1); return y0 === null || y1 === null ? caGround(x, z) : y0 + (y1 - y0) * t; };
       for (let k = 0; k + 1 < ok.length; k++) { const a = ok[k], b = ok[k + 1]; if (!a || !b) continue;
         const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.05) continue; const ya = gr(a[0], a[1]), yb = gr(b[0], b[1]), mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, lo = Math.min(ya, yb, gr(mx, mz)) - 0.35;
-        box(scen.get(mx, mz), mx, lo, mz, WALL_T, (ya + yb) / 2 + WALL_H - lo, L + 0.06, Math.atan2(-(b[0] - a[0]), b[1] - a[1]), vary(stoneD, RW, 0.03), vary(stone, RW, 0.03)); len += L; }
+        box(kam(mx, mz), mx, lo, mz, WALL_T, (ya + yb) / 2 + WALL_H - lo, L + 0.06, Math.atan2(-(b[0] - a[0]), b[1] - a[1]), vary(stoneD, RW, 0.03), vary(stone, RW, 0.03)); len += L; }
       st.walls.push(+len.toFixed(1));
     }
   }
 
   let trava = null;   // the standing grass, for the frame's update below
+  // (the open ridge is grass on every photograph in docs/zasluge/sipka.md, not a boulder in it: the shared builder's crags only where the land cover has trees, rock or scree; no car ever met one)
+  LOOK.noCrag = (x, z) => Math.max(API.vrLCf(x, z, 1), API.vrLCf(x, z, 4), API.vrLCf(x, z, 7)) < 0.35;
   LOOK.extra = (X) => { const { scen, out } = X;
-    const RL = rng(LOOK.seed + 71), [x, z] = TOWER, g = scen.get(x, z);
+    // (what is built of stone goes into batches of its own with the masonry's picture, one to a neighbourhood; the shared retaining walls, the only ones here whose picture runs with the height / 3.5, get it too)
+    const zid = VIDEZ.zid(out), KAM = new Map(), kam = X.kam = (x, z) => { const k = Math.round(x / 400) + '|' + Math.round(z / 400); let b = KAM.get(k); if (!b) KAM.set(k, b = new World.GB(true)); return b; };
+    for (const m of X.root.children) { const M = m.isMesh && m.material, u = M && M.map && M.map.image && M.map.image.width === 256 && out.ownTex.includes(M.map) && m.geometry.attributes.uv, p = m.isMesh && m.geometry.attributes.position; if (!u) continue; let ok = true; for (let q = 0; q < 40 && q < u.count; q++) if (Math.abs(u.getY(q) * 3.5 - p.getY(q)) > 0.02) ok = false; if (ok) { M.map = zid; st.walled = (st.walled || 0) + 1; } }
+    const RL = rng(LOOK.seed + 71), [x, z] = TOWER, g = scen.get(x, z), k0 = kam(x, z);
     let y = Infinity; for (const [u, v] of [[0, 0], [-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, caGround(x + u * TW / 2, z + v * TW / 2));
-    const stone = [0.62, 0.6, 0.55], stoneD = [0.5, 0.49, 0.45], slit = [0.16, 0.16, 0.15], hd = 0.26;   // (the footprint's turn from OpenStreetMap: its sides 0.26 rad off north)
+    const stone = [1.12, 1.1, 1.05], stoneD = [0.98, 0.96, 0.91], slit = [0.16, 0.16, 0.15], hd = 0.26;   // (the footprint's turn from OpenStreetMap: its sides 0.26 rad off north)
     const c = Math.cos(hd), s = Math.sin(hd), L = (lx, lz) => [x + lx * c - lz * s, z + lx * s + lz * c];   // (the tower's frame: local -z the north face)
-    for (let k = 0; k < 3; k++) box(g, x, y - 1.2 + k * 0.9, z, TW - k * 1.6, 1.6, TW - k * 1.6, hd, vary(stoneD, RL, 0.03), vary(stone, RL, 0.03));
+    for (let k = 0; k < 3; k++) box(k0, x, y - 1.2 + k * 0.9, z, TW - k * 1.6, 1.6, TW - k * 1.6, hd, vary(stoneD, RL, 0.03), vary(stone, RL, 0.03));
     const y0 = y + 1.6, w0 = TW - 6.2, w1 = w0 * 0.84, n = 5, hh = (TH - 4.5) / n;
     for (let k = 0; k < n; k++) {
       const w = w0 + (w1 - w0) * k / (n - 1);
-      box(g, x, y0 + k * hh, z, w, hh + 0.02, w, hd, vary(stone, RL, 0.025));
+      box(k0, x, y0 + k * hh, z, w, hh + 0.02, w, hd, vary(stone, RL, 0.025));
       if (k === 0) continue;   // (the slits: one up each face of the four upper courses)
       const yw = y0 + k * hh + hh * 0.25, f = w / 2 + 0.03;
       for (const [fx, fz, sx, sz] of [[0, -f, 0.5, 0.1], [0, f, 0.5, 0.1], [-f, 0, 0.1, 0.5], [f, 0, 0.1, 0.5]]) { const [px, pz] = L(fx, fz); box(g, px, yw, pz, sx, hh * 0.5, sz, hd, slit); }
     }
-    { const [px, pz] = L(0, -w0 / 2 - 0.2); box(g, px, y0, pz, 3.4, 4.8, 0.5, hd, vary(stoneD, RL, 0.02), stone);   // (the door's frame)
+    { const [px, pz] = L(0, -w0 / 2 - 0.2); box(k0, px, y0, pz, 3.4, 4.8, 0.5, hd, vary(stoneD, RL, 0.02), stone);   // (the door's frame)
       const [qx, qz] = L(0, -w0 / 2 - 0.5); box(g, qx, y0, qz, 2.2, 3.7, 0.12, hd, [0.3, 0.26, 0.2]); }   // (the door)
     const yt = y0 + n * hh;
-    box(g, x, yt, z, w1 + 1.0, 0.7, w1 + 1.0, hd, stoneD, stone);   // (the cornice)
+    box(k0, x, yt, z, w1 + 1.0, 0.7, w1 + 1.0, hd, stoneD, stone);   // (the cornice)
     for (const [fx, fz, sx, sz] of [[0, -1, 1, 0], [0, 1, 1, 0], [-1, 0, 0, 1], [1, 0, 0, 1]]) {   // (the parapet round the viewing platform)
       const e = (w1 + 0.6) / 2 - 0.25, [px, pz] = L(fx * e, fz * e);
-      box(g, px, yt + 0.7, pz, sx ? w1 + 0.6 : 0.5, 1.1, sz ? w1 + 0.6 : 0.5, hd, vary(stone, RL, 0.03), [0.46, 0.45, 0.42]);
+      box(k0, px, yt + 0.7, pz, sx ? w1 + 0.6 : 0.5, 1.1, sz ? w1 + 0.6 : 0.5, hd, vary(stone, RL, 0.03), stoneD);
     }
-    box(g, x, yt + 0.7, z, w1 + 0.1, 0.15, w1 + 0.1, hd, stoneD, [0.5, 0.49, 0.46]);   // (the platform's floor)
+    box(k0, x, yt + 0.7, z, w1 + 0.1, 0.15, w1 + 0.1, hd, stoneD);   // (the platform's floor)
     cyl(g, x, yt + 1.8, z, 0.08, 1.2, 4, [0.55, 0.57, 0.6]);   // (the lightning rod)
     st.towers++;
 
     { // the steps up to the door, along OpenStreetMap's way: slabs of stone, each a little above the ground under it
-      const [[ax, az], [bx, bz]] = STEPS, len = Math.hypot(bx - ax, bz - az), r = Math.atan2(-(bx - ax), bz - az), m = 9, gs = scen.get(ax, az);
+      const [[ax, az], [bx, bz]] = STEPS, len = Math.hypot(bx - ax, bz - az), r = Math.atan2(-(bx - ax), bz - az), m = 9, gs = kam(ax, az);
       for (let i = 0; i < m; i++) {
         const t = (i + 0.5) / m, sx = ax + (bx - ax) * t, sz = az + (bz - az) * t, gy = caGround(sx, sz);
         box(gs, sx, gy - 0.5, sz, 3.2, 0.72, len / m + 0.05, r, vary(stoneD, RL, 0.03), vary(stone, RL, 0.03));
@@ -639,7 +732,7 @@
     }
     { // the flagpole: a white steel mast ~10 m with the national flag (white, green, red: the flag of the country, OpenStreetMap's flag:type=national)
       const [fx, fz] = FLAG, fy = caGround(fx, fz), gf = scen.get(fx, fz);
-      box(gf, fx, fy - 0.3, fz, 1.1, 0.6, 1.1, 0, stoneD, stone);
+      box(kam(fx, fz), fx, fy - 0.3, fz, 1.1, 0.6, 1.1, 0, stoneD, stone);
       cyl(gf, fx, fy + 0.3, fz, 0.07, 9.8, 6, [0.86, 0.87, 0.86]);
       const cols = [[0.95, 0.95, 0.94], [0.0, 0.59, 0.43], [0.84, 0.15, 0.0]];
       for (let k = 0; k < 3; k++) box(gf, fx + 1.0, fy + 9.4 - k * 0.42, fz, 1.9, 0.42, 0.04, 0, cols[k]);
@@ -649,20 +742,22 @@
     // towards the road (the way they point not in OpenStreetMap: a guess)
     for (const [cx, cz, dir] of CANNONS) cannon(scen.get(cx, cz), cx, cz, dir === 'out' ? Math.atan2(-(cx - x), cz - z) : Math.PI / 2, RL);
     for (const [mx, mz] of MEMORIALS) {   // (the memorial stones: a plain block of grey stone on a low base; no inscription, no name)
-      const my = caGround(mx, mz), gm = scen.get(mx, mz), r = RL() * Math.PI;
+      const my = caGround(mx, mz), gm = kam(mx, mz), r = RL() * Math.PI;
       box(gm, mx, my - 0.4, mz, 2.2, 0.7, 1.6, r, stoneD, vary(stone, RL, 0.03));
-      box(gm, mx, my + 0.3, mz, 1.1, 1.7, 0.5, r, vary(stone, RL, 0.03), [0.56, 0.55, 0.51]);
+      box(scen.get(mx, mz), mx, my + 0.3, mz, 1.1, 1.7, 0.5, r, vary([0.8, 0.78, 0.72], RL, 0.03), [0.84, 0.82, 0.76]);
       st.memorials++;
     }
     { // the spring by the road in the beech forest: a low wall of stone with a pipe, the water into a trough below it, its back to the forest
       const [sx, sz] = SPRING, sy = caGround(sx, sz), gw = scen.get(sx, sz), r = Math.atan2(-(SPRING_ROAD[0] - sx), SPRING_ROAD[1] - sz);   // (its face to the road)
       const c2 = Math.cos(r), s2 = Math.sin(r), W = (lx, lz) => [sx + lx * c2 - lz * s2, sz + lx * s2 + lz * c2];
-      box(gw, sx, sy - 0.4, sz, 1.8, 1.9, 0.5, r, vary(stoneD, RL, 0.03), stone);   // (the wall)
-      let [px, pz] = W(0, 0.55); box(gw, px, sy - 0.2, pz, 1.2, 0.6, 0.6, r, stoneD, [0.3, 0.38, 0.42]);   // (the trough, the water in it)
+      box(kam(sx, sz), sx, sy - 0.4, sz, 1.8, 1.9, 0.5, r, vary(stoneD, RL, 0.03), stone);   // (the wall)
+      let [px, pz] = W(0, 0.55); box(gw, px, sy - 0.2, pz, 1.2, 0.6, 0.6, r, [0.62, 0.6, 0.55], [0.3, 0.38, 0.42]);   // (the trough, the water in it)
       [px, pz] = W(0, 0.38); box(gw, px, sy + 0.85, pz, 0.06, 0.06, 0.3, r, [0.5, 0.48, 0.4]);   // (the pipe)
       st.spring++;
     }
-    parks(X); const G = VIDEZ.ground(X); VIDEZ.crowns(X, G.l); trava = VIDEZ.tufts(X, G);
+    parks(X); st.kerb = VIDEZ.robnik(X);
+    const zMat = new THREE.MeshLambertMaterial({ map: zid, vertexColors: true }); for (const b of KAM.values()) { const m = X.addM(b, zMat, true); if (m) VIDEZ.vzorec(m.geometry); }
+    const G = VIDEZ.ground(X); VIDEZ.crowns(X, G.l); trava = VIDEZ.tufts(X, G);
     out.sipka = st;   // (what was planted and built: the tests)
   };
 
