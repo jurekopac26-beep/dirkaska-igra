@@ -638,6 +638,12 @@
     '      diffuseColor.rgb = mix( diffuseColor.rgb, pmC, smoothstep( 0.0, 0.22, pmK + ( pmF.r - 0.5 ) * 0.5 ) * ' + w + ' );',
     '    }'].join('\n');
   const BLIT = ['reflectedLight.indirectDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb );', 'float pmSh = getShadowMask();\n\treflectedLight.indirectDiffuse = ( reflectedLight.indirectDiffuse * pmAm + pmBo * ( 1.0 - 0.95 * pmSu * pmSh ) ) * BRDF_Diffuse_Lambert( diffuseColor.rgb );'];
+  // the grass is not one height: clumps 0.3-1 m across, light on the sun's side and dark behind, and patches some metres wide, dry and pale or lush and dark (w: how much
+  // of it, 0 on bare rock). LOD.tier 0 leaves out the light side (a look-up less)
+  const TURN = 'mat2( 0.8, 0.6, -0.6, 0.8 )', CLUMP = (w) => [
+    '  { vec2 pmU = ' + TURN + ' * vUv * 0.34 + vec2( 0.37, 0.11 ); float pmH = texture2D( map, pmU, 1.6 ).r, pmP = texture2D( map, vUv * 0.083 + vec2( 0.77, 0.35 ), 3.0 ).b, pmR = 0.0;',
+    ...(LOD.tier > 0 ? ['    #if NUM_DIR_LIGHTS > 0', '    vec3 pmD = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz;', '    pmR = pmH - texture2D( map, pmU + ' + TURN + ' * normalize( vec2( pmD.x, -pmD.z ) + 1e-4 ) * 0.0065, 1.6 ).r;', '    #endif'] : []),
+    '    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 1.03, 1.0, 0.97 ), vec3( 0.66, 0.8, 0.74 ), smoothstep( 0.02, 0.34, pmP ) ) * clamp( 1.0 + ( pmH - ' + GMEAN.toFixed(3) + ' ) * 0.9 + pmR * 1.1, 0.5, 1.5 ), ' + w + ' ); }'].join('\n');
   function ground(m, out) {   // (m: this build's own ground material, js/world-pikes.js pkGroundMat; the shared shader first, then the picture's own mean and the colour of the earth)
     const M = API.pkGMean, k = M / (GMEAN * (0.45 + 0.55 * GMEAN / M)), ks = M / (0.75 * GMEAN + 0.25 * M), first = m.onBeforeCompile, at = '  #if NUM_DIR_LIGHTS > 0\n    vec3 pkL';
     m.map = groundTex(out); rockTex(out);
@@ -646,12 +652,12 @@
       const F = sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D pmRk;').replace('float pkE = 0.0,', 'vec3 pmBo = vec3( 0.0 ); float pmSu = 0.0, pkE = 0.0, ').replace(at, [
         '  float pmQ = texture2D( map, vUv * 0.047 + vec2( 0.13, 0.71 ), 5.5 ).b, pmB = pkT.b * ( 1.0 - pkSt ) * ( 1.0 - pkSc ) * smoothstep( 0.1, 0.24, pmQ ); vec3 pmAm = vec3( 1.0 );',   // (the bare patches come in groups: as PATCHY)
         '  diffuseColor.rgb *= mix( mix( ' + k.toFixed(3) + ', ' + ks.toFixed(3) + ', pkSt ), 1.0, pkSc );',
-        '  diffuseColor.rgb = mix( diffuseColor.rgb, ' + vec(EARTH) + ' * ( 0.35 + pkT.r ), pmB );',
+        CLUMP('( 1.0 - pkSt ) * ( 1.0 - pkSc )'), '  diffuseColor.rgb = mix( diffuseColor.rgb, ' + vec(EARTH) + ' * ( 0.35 + pkT.r ), pmB );',
         '  if ( pkSc < 0.5 ) {', BANK('normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz )', 'vPkY', 'pkT', '( 1.0 - pkW )'),
         '  }'].join('\n') + '\n' + at).replace(...BLIT).replace(/\* getShadowMask\(\)/g, '* pmSh');
       if (!/pmAm \+ pmBo/.test(F) || !/\* pmSh/.test(F)) throw new Error('portomoniz: ground shader');
     };
-    m.customProgramCacheKey = () => 'pkGround3-pm6'; m.needsUpdate = true;
+    m.customProgramCacheKey = () => 'pkGround3-pm7-' + (LOD.tier > 0 ? 1 : 0); m.needsUpdate = true;
   }
   // the strip between the asphalt and the barrier and the banks beside it (this build's own material, js/world-prelaz.js gMat): the same picture at the
   // same scale and place, so the grass runs on from the slope to the road; the relief towards the sun as on the slopes, a little less bare earth
@@ -664,16 +670,20 @@
       const F = sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D pmRk;\nvarying vec3 vPmN;\nvarying float vPmY;').replace('#include <map_fragment>', [
         'vec4 pmT = texture2D( map, vUv ); float pmE = 0.0, pmSu = 0.0, pmQ = texture2D( map, vUv * 0.047 + vec2( 0.13, 0.71 ), 5.5 ).b; vec3 pmAm = vec3( 1.0 ); vec3 pmBo = vec3( 0.0 );',
         'diffuseColor.rgb *= pmT.r * mix( 1.0, texture2D( map, vUv * 0.173 + vec2( 0.31, 0.57 ) ).r / ' + g + ', 0.55 ) * ' + (GRIT / GMEAN).toFixed(3) + ';',
-        'diffuseColor.rgb = mix( diffuseColor.rgb, ' + vec(EARTH) + ' * ( 0.35 + pmT.r ), pmT.b * 0.9' + PATCHY + ' );',
+        'float pmS = smoothstep( 0.008, 0.03, vColor.r - vColor.g ) * smoothstep( 0.3, 0.45, vColor.r );', CLUMP('1.0 - 0.7 * pmS'), 'diffuseColor.rgb = mix( diffuseColor.rgb, ' + vec(EARTH) + ' * ( 0.35 + pmT.r ), pmT.b * 0.9' + PATCHY + ' );',
         '{', BANK('normalize( vPmN )', 'vPmY', 'pmT', '1.0'), '}',
         '#if NUM_DIR_LIGHTS > 0',
         '  vec3 pmL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; vec2 pmO = vec2( pmL.x, -pmL.z ); float pmOl = length( pmO );',
         '  pmE = ( pmT.g - texture2D( map, vUv + pmO / max( pmOl, 1e-3 ) * 0.008 ).g ) * 1.6 * min( pmOl / max( pmL.y, 0.2 ), 2.5 );',
         '#endif'].join('\n'))
-        .replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + pmE, 0.4, 1.7 );').replace(...BLIT).replace(/\* getShadowMask\(\)/g, '* pmSh');
+        .replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + pmE, 0.4, 1.7 );')
+        .replace('#include <color_fragment>', [   // (the strip on top of a retaining wall is stone-coloured in the shared builder: grass has come up through most of its gravel)
+          '#include <color_fragment>', 'if ( pmS > 0.0 ) {',
+          '  float pmC = 1.0 - smoothstep( 0.1, 0.42, texture2D( map, vUv * 0.27 + vec2( 0.19, 0.43 ), 2.2 ).b + ( 0.45 - pmT.g ) * 1.1 );',
+          '  diffuseColor.rgb *= mix( vec3( 1.0 ), ' + vec(LOOK.grass) + ' * 1.1 / max( vColor.rgb, vec3( 0.05 ) ), pmS * pmC ); }'].join('\n')).replace(...BLIT).replace(/\* getShadowMask\(\)/g, '* pmSh');
       if (!/pmAm \+ pmBo/.test(F) || !/\* pmSh/.test(F)) throw new Error('portomoniz: verge shader');
     };
-    m.customProgramCacheKey = () => 'vrGrit-pm5'; m.needsUpdate = true;
+    m.customProgramCacheKey = () => 'vrGrit-pm6-' + (LOD.tier > 0 ? 1 : 0); m.needsUpdate = true;
   }
 
   // the grass is not one green: lush patches and dry ones, 13 to 34 m across, on the slopes and along the road alike (rock and earth keep their
@@ -878,6 +888,8 @@
         // the grass: tufts over the edge (seldom where the earth is bare), blades every way, darker at the foot
         for (let i = 0; i < (n ? 130 : 560); i++) { const m = n ? 0.42 + 0.85 * R() : -0.05 + 1.15 * Math.pow(R(), 1.15), y = Y(m), u = R() * W, c = Q(GR), z = (0.75 + R() * 0.7) * (m < 0.1 ? 0.75 : 1), a0 = R() * TAU; soft(u, y, 13 * z, 9 * z, 0.7); both(u, 14, rgb(c, 0.5), 0.8, (x) => blob(x, y, 9 * z, 6 * z, 7, [1, 0.7, 1.1, 0.8]));
           for (let b = 0; b < 15; b++) { const a = a0 + b * 2.39996, L = (7 + R() * 15) * z, q = 0.72 + R() * 0.62, bx = Math.cos(a) * L, by = y + Math.sin(a) * L * 0.8 - L * 0.12; both(u, 26, rgb(c, q), 1, (x) => { x.lineWidth = 1.5 + 0.5 * z; x.beginPath(); x.moveTo(0, y); x.quadraticCurveTo(bx * 0.5, (y + by) / 2 - 2, bx, by); x.stroke(); }); } }
+        for (let g = 0; g < (n ? 5 : 11); g++) { const u0 = R() * W, l = 40 + R() * 110, d = 0.1 + R() * 0.24; for (let i = 0; i < l / 4.5; i++) { const e = (R() + R() - 1), y = Y(0.1 - (0.1 + d) * (1 - e * e) * Math.sqrt(R())), u = u0 + e * l, c = Q(GR), z = 0.62 + R() * 0.5, a0 = R() * TAU; soft(u, y + 2, 10 * z, 7 * z, 0.75); both(u, 12, rgb(c, 0.45), 0.85, (x) => blob(x, y + 1, 8 * z, 5.5 * z, 7, [1, 0.7, 1.1, 0.8]));
+          for (let b = 0; b < 13; b++) { const a = a0 + b * 2.39996, L = (6 + R() * 11) * z, q = 0.7 + R() * 0.6, bx = Math.cos(a) * L, by = y + Math.sin(a) * L * 0.8 - L * 0.12; both(u, 20, rgb(c, q), 1, (x) => { x.lineWidth = 1.7; x.beginPath(); x.moveTo(0, y); x.quadraticCurveTo(bx * 0.5, (y + by) / 2 - 2, bx, by); x.stroke(); }); } } }   // (tongues of grass creeping over the asphalt)
         for (let i = 0; i < 90; i++) { const y = Y(-0.3 + R() * 1.1), a = R() * TAU, L = 3 + R() * 7; both(R() * W, 12, rgb(Q([[142, 104, 62], [168, 134, 80], [104, 74, 50]]), 0.9 + R() * 0.3), 0.95, (x) => { x.lineWidth = 2; x.beginPath(); x.moveTo(0, y); x.lineTo(Math.cos(a) * L, y + Math.sin(a) * L); x.stroke(); }); }   // (leaves blown from the gums)
         for (const x of [C, A]) x.restore();
       }
@@ -889,12 +901,13 @@
   }
   function edges(root, out, st) {
     const m = EM = new THREE.MeshLambertMaterial({ map: edgeTex(out), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), N = T.N - 1, RC = Math.max(8, Math.round(150 / T.ds)), w = T.w, off = [-EW, 0, 0.45, EO], ref = LOOK.grass, FL = T.tz[0] * T.nx[0] - T.tx[0] * T.nz[0] > 0; m.name = 'pmEdge';
+    const mouth = (i, side) => (T.stubs || []).some(S => (S.side > 0) === (side > 0) && Math.abs(i - S.i0) * T.ds < S.hw + 2.6);   // (a side road runs into the road there)
     const run = (s, side, v) => clamp(0.8 + 0.32 * Math.sin(s * 0.113 + side * 2.3) + 0.26 * Math.sin(s * 0.293 + side * 1.1 + v), 0.3, 1), col = (i, side, sh, k, v) => { const a = (v ? sh : 1 - 0.85 * sh) * run(i * T.ds, side, v); if (k < 2) return [1, 1, 1, a]; const g = API.plGCol(T.px[i] + T.nx[i] * side * (w + off[k]), T.pz[i] + T.nz[i] * side * (w + off[k])), t = v ? 0.35 : 0.8; return [0, 1, 2].map(q => 1 + (clamp(g[q] / ref[q], 0.7, 1.3) - 1) * t).concat(a); };
     const pt = (i, side, k) => { const o = side * (w + off[k]), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; return [x, k < 2 ? T.hy[i] + 0.029 : k === 2 ? T.hy[i] - 0.004 : Math.max(API.vergeTop(x, z), T.hy[i] - 0.4) + 0.02, z]; };
     for (let c0 = 0; c0 < N; c0 += RC) {
       const p = [], u = [], c = [], q = [], nr = [];
       for (const side of [-1, 1]) for (const v of [0, 1]) for (let i = c0; i < Math.min(c0 + RC, N); i++) {
-        const j = i + 1, si = LOOK.shoulderAt(i, side), sj = LOOK.shoulderAt(j, side); if (v && si + sj < 0.03) continue;
+        const j = i + 1, si = LOOK.shoulderAt(i, side), sj = LOOK.shoulderAt(j, side); if (v && si + sj < 0.03 || mouth(i, side)) continue;
         for (let k = 0; k < 3; k++) {
           const a = pt(i, side, k), b = pt(i, side, k + 1), d = pt(j, side, k), e = pt(j, side, k + 1); if ((e[0] - b[0]) * T.tx[i] + (e[2] - b[2]) * T.tz[i] < 0.25 * T.ds) break;   // (a hairpin's inner side: the sections would cross)
           const o = p.length / 3, V = (n) => (v + (EW + off[n]) / (EW + EO)) / 2, ph = side > 0 ? 0 : 0.37, U = (n) => n * T.ds / 8 * 1 + ph;
