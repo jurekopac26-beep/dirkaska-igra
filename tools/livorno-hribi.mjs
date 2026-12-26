@@ -7,7 +7,7 @@
 // start's walls, across the side roads' mouths nor where a hairpin's arms meet (hillProbe.skip); the soft limit short of the walls, houses,
 // lamps, stops, poles (hillProbe.holds) and of the middle to a hairpin's other arm (hillProbe.mid).
 //   node tools/livorno-hribi.mjs            write def.hills (after a change of the terrain, the road, its barrier lines or what stands by it)
-//   node tools/livorno-hribi.mjs --check    exit 1 when def.hills is not what the terrain gives now (tests/browser/world.test.mjs)
+//   node tools/livorno-hribi.mjs --check    exit 1 when def.hills is not what the terrain gives now (run by hand; no test calls it)
 //   node tools/livorno-hribi.mjs --stats    the stretches with a hill, per side; --save <file> / --from <file> as chapman-hribi
 import fs from 'fs';
 import path from 'path';
