@@ -290,12 +290,12 @@
     '  if (ne > 0.0) { vec2 g = vec2(q.x * 0.93 + q.y * 0.36, q.y * 0.93 - q.x * 0.36) * vec2(2.7, 1.8) + (vec2(w1, gr) - 0.5) * 1.3, gi = floor(g), gf = g - gi; float t3 = step(1.0, gf.x + gf.y), nf = 1.0 - smoothstep(10.0, 28.0, vGd);',   // (closer still: chips with sharp edges, and a finer grain lit from the same side)
     '    rl += (gHash(gi + t3 * 17.0 + 5.0) - 0.5) * 0.22 * ne + (gNoise(q * 12.7 + 9.0) - gNoise((q + lq * 0.035) * 12.7 + 9.0)) * 0.8 * ne + (gNoise(q * 27.0) - gNoise((q + lq * 0.016) * 27.0)) * 0.6 * nf; }',
     '  ' + c + ' *= (0.9 + 0.2 * big) * mix(1.0, (0.9 + 0.2 * h + dot(d0, vec2(h2 - 0.5, -0.35)) * 0.5) * (1.0 - 0.34 * ck), nb) * mix(1.0, 0.9 + 0.2 * gr, nr) * (1.0 + rl); }'].join('\n');
-  function ktRockLook(m, fine) {   // the rock up close: blocks about 1 by 2 m, each of its own tone and tilt, dark joints between some of them, small humps lit from the sun's side and a fine grain, all in the colour of the facets (their creases stay); no layers: no source says what rock it is. fine: the loose stones', all of it that many times smaller, and the pale ground's light on their shaded sides
+  function ktRockLook(m, fine) {   // the rock up close: blocks about 1 by 2 m, each of its own tone and tilt, dark joints between some of them, small humps lit from the sun's side and a fine grain, all in the colour of the facets (their creases stay); no layers: no source says what rock it is. fine: the loose stones', all of it that many times smaller, and the sunlit ground's light on their shaded sides
     const base = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
     m.onBeforeCompile = (sh, r) => { if (base) base(sh, r); sh.uniforms.uStr = { value: 0 }; sh.uniforms.uSd = { value: new THREE.Vector2(1, 0) };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGw; varying float vGd; varying vec3 vKp; varying vec3 vKn;').replace('#include <project_vertex>', '#include <project_vertex>\nvKp = (modelMatrix * vec4(transformed, 1.0)).xyz; vKn = normal; vGw = vKp.xz; vGd = -mvPosition.z;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vKp; varying vec3 vKn;\n' + GRASS_GLSL).replace('#include <color_fragment>', '#include <color_fragment>\n' + ktRockGl(fine, 'diffuseColor.rgb'));
-      if (fine) sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= vec3(1.5, 1.38, 1.2);'); };
+      if (fine) sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', '#include <aomap_fragment>\n#if NUM_DIR_LIGHTS > 0\nreflectedLight.indirectDiffuse *= 1.0 + vec3(0.5, 0.38, 0.2) * clamp(directionalLights[0].color.g, 0.0, 1.0);\n#endif'); };
     m.customProgramCacheKey = () => key + 'ktRock' + (fine || '');
     return m;
   }
@@ -330,6 +330,8 @@
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 skal; varying vec4 vSk; varying vec3 vKp; varying vec3 vKn;').replace('#include <project_vertex>', '#include <project_vertex>\nvKp = (modelMatrix * vec4(transformed, 1.0)).xyz; vKn = normal; vSk = skal;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vSk; varying vec3 vKp; varying vec3 vKn;').replace('#include <alphamap_fragment>', [
         '{ float wr = smoothstep(0.3, 0.5, vSk.a + (gNoise(vKp.xz * 0.8 + vKp.y * vec2(0.5, 0.9)) - 0.5) * 0.4 + (gNoise(vKp.xz * 2.9 + vKp.y * vec2(2.1, 1.3)) - 0.5) * 0.22);',
+        '  float es = (1.0 - wr) * (1.0 - smoothstep(0.62, 0.86, vKn.y)) * (1.0 - smoothstep(40.0, 120.0, vGd));',   // (the ground on a steep face, where its picture, laid on from above, is drawn out: clods and small stones, lit from above)
+        '  if (es > 0.0) { vec2 eq = vec2(vKp.x - vKp.z, vKp.y * 1.4); diffuseColor.rgb *= 1.0 + es * ((gNoise(eq * 1.7 + 3.0) - gNoise(eq * 1.7 + vec2(3.0, 3.4))) * 0.55 + (gNoise(eq * 5.7) - gNoise(eq * 5.7 + vec2(0.0, 0.5))) * 0.5 + (gNoise(eq * 0.6 + 9.0) - 0.5) * 0.24); }',
         '  if (wr > 0.0) { vec3 rk = vSk.rgb;', ktRockGl(0, 'rk'), '  diffuseColor.rgb = mix(diffuseColor.rgb, rk, wr) * (1.0 - 0.5 * wr * (1.0 - wr)); } }', '#include <alphamap_fragment>'].join('\n')); };
     m.customProgramCacheKey = () => key + 'ktFace';
     return m;
@@ -358,9 +360,9 @@
   // the terrain beside the road (every cut and fill, the steep faces between the legs of the hairpin ladder: 45-75 deg, 10-55 m high) has creases
   // the 5 m grid could only follow in a row of teeth: along both sides of the road it is drawn as strips of its own instead (buildKatu: out to KTSW
   // past the verge's edge, on the ladder across the whole face to the other leg; exact: ktHx), the grid under them lower (G.sm: hidden; KTPD at the
-  // edge of the strips, KTPI farther in: a 5 m cell from the flat verge up a steep face cuts the corner by more than KTPD), and things stand on them
+  // edge of the strips, KTPI farther in: a 5 m cell from the flat verge up a steep face cuts the corner by more than KTPD, beside an upright wall by most of its height), and things stand on them
   // as on the strips (ktGround)
-  const KTPD = 3.5, KTPI = 15, KTLA = 24, KTSW = 10, KTMW = 120, KTEX = 7.5;   // (KTLA: how far along the road another leg of the ladder starts: past the hairpin's own bend;
+  const KTPD = 3.5, KTPI = 40, KTLA = 24, KTSW = 10, KTMW = 120, KTEX = 7.5;   // (KTLA: how far along the road another leg of the ladder starts: past the hairpin's own bend;
   // KTMW: the widest face between two legs that the strips span, farther apart the grid between them)
   function ktStripW(i, side, g) {   // how far the strip on this side of sample i reaches past the verge's edge: between two legs of the ladder (g: between
     // their barrier lines, up to KTMW) across to the other's verge (its strip covers the same), else KTSW; less on the inside of a tight bend (its cross-sections would cross)
@@ -832,7 +834,7 @@
         for (let si = 0; si < 2; si++) {
           const vi = new Map(), put = (i, k) => { const key = i * 64 + k; let q = vi.get(key); if (q != null) return q; const p = sX[si][i][k]; q = pos.length / 3;
             pos.push(p[0], p[1], p[2]); nor.push(p[4], p[5], p[6]); col.push(p[7], p[8], p[9]); uvs.push(p[0] / 10, -p[2] / 10); stp.push(sstep(0.78, 0.5, p[5]));
-            if (up) { rkAt(p[0], p[1], p[2], 0.5); const v = 0.84 + 0.2 * led(p[0], p[1], p[2]); skl.push(rk[0] * v * gl[0], rk[1] * v * gl[1], rk[2] * v * gl[2], k ? sstep(0.8, 0.6, p[5]) : 0); }   // (the upper leg's face: the same rock over it, its shape as it is)
+            if (up) { rkAt(p[0], p[1], p[2], 0.5); const v = 0.84 + 0.2 * led(p[0], p[1], p[2]); skl.push(rk[0] * v * gl[0], rk[1] * v * gl[1], rk[2] * v * gl[2], sstep(0.86, 0.72, p[5]) * (k ? 1 : 0.6)); }   // (the upper leg's face: the same rock over it, its shape as it is; all of it from about 45 degrees up, a little earth under its upper edge)
             vi.set(key, q); return q; };
           for (let i = c0; i < Math.min(c0 + 80, N - 1); i++) {
             const A = sX[si][i], B = sX[si][i + 1]; if (!A || !B || A.up !== up) continue;
@@ -1371,7 +1373,7 @@
     /* ---- the rock: crags along the cliffs (OpenStreetMap) and where the slope is steep beside the road, boulders fallen onto the verges; clumps of the
        steppe's feather grass and its flowers on the shoulders ---- */
     {
-      const RV = rng(7851), scen = scenR, sch = [[0.56, 0.54, 0.5], [0.5, 0.485, 0.455], [0.62, 0.59, 0.54]];
+      const RV = rng(7851), scen = scenR, sch = [[0.475, 0.455, 0.42], [0.425, 0.41, 0.38], [0.525, 0.5, 0.455]];
       API.ROCK_SMOOTH = false;   // (broken rock: edges, no rounded cobbles)
       // a stone standing on the slope: its foot down to the lowest ground around it (rock has no underside: on a slope its lower edge hung in the air), its
       // top where it was, but the whole no taller than 1.6 of its half width, less on a steep face (sunk into it: it stood out of the wall as a pillar)
@@ -1424,7 +1426,7 @@
           const u = RS(), big = k < 11 && q < 110, r0 = big ? 1.0 + RS() * 1.5 : 0.3 + RS() * 0.5, [x, z] = onSide(sStart + m + (u - 0.5) * 62, 1, r0 * 1.35 + 0.7 + Math.pow(RS(), 1.4) * (big ? 13 : 9)), rot = RS() * TAU, h = 0.7 + RS() * 0.5, c = vary(sch[Math.floor(RS() * 3)], RS, 0.08);
           if (ktNear(x, z).dd < r0 * 1.3 + 0.5 || excluded(x, z) || ktRiv(x, z) > -3) continue;
           const y = ktGround(x, z), g = scen.get(x, z); k++; nSk++;
-          if (ktSlope(x, z) > 0.9) ico(g, x, y, z, Math.min(1.35, r0 * 1.05), 0.7 + h * 0.25, [c[0] * 1.3, c[1] * 1.27, c[2] * 1.2], RS, 0.5);   // (the face is in the shade: the stone a little lighter)
+          if (ktSlope(x, z) > 0.9) ico(g, x, y, z, Math.min(1.35, r0 * 1.05), 0.7 + h * 0.25, c, RS, 0.5);
           else sit(g, x, y + r0 * 0.25, z, r0 * 1.25, r0 * h, r0, rot, c, RS, 0.32);
         } }
       out.nSkaleDesno = nSk;
