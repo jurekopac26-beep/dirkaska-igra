@@ -69,5 +69,12 @@ Odprta cesta RN7 na jugu Madagaskarja ob narodnem parku Isalo: s travnate planot
   - **Ožganih šopov je 44 % manj** (10 362, prej 18 458): tabela sega samo 70 m od osi, dlje ožganih šopov ni.
   - **Ocena:** pragova (0,8 in 0,06), do 5 m neraven rob lise ter barva in gostota ožganih šopov (nespremenjeni). Prikazana je ena suha doba, 2025; lise so vsako leto drugje.
   - **Krošnje:** odstopanje od karte višin krošenj 1,3 odstotne točke (prej 1,2).
-  - **Ostane:** tla pod pogoriščem niso temnejša (satelit: vidna svetloba na 0,71–0,77 prejšnje); to spreminja splošni videz tal, zato odloči uporabnik.
+  - **Tla pod pogoriščem** tu še niso bila temnejša; izbira uporabnika je izvedena v četrtem krogu.
+  - **Golden:** potreben je `tests/golden/proge/isalo.json`, ni pognan ne osvežen.
+- **Videz bližje resničnemu kraju, četrti krog** (26. 12. 2026; izbira uporabnika isalo-tla-2512 = A; slike prej in potem na veji `slike/isalo-videz4-2512`), samo barva tal pod pogorišči (`js/world-isalo.js`):
+  - **Tla pod požganimi lisami so temnejša**: rdeča na 0,71, zelena na 0,73, modra na 0,77 prejšnje, po istih posnetkih Sentinel-2 in isti tabeli kot v tretjem krogu. Pogorišče je zato tudi bolj sivo.
+  - **Rob** je mehak (10 m med sredinama celic, tla imajo barvo na 8 m). Bankina in jarek ostaneta svetla, od 56 do 64 m od osi temnitev izgine.
+  - **Ponovna meritev** (4. 9. 2025, vsote po celicah, požganih po istih pragovih): rdeča 0,77, zelena 0,77, modra 0,81 prejšnje; 19. 9. 0,84, 0,91 in 0,99. Uporabljeni razpon 0,71–0,77 je torej temnejši del, tla kmalu po ognju. Razdelitev po barvah je **ocena**.
+  - **Enako kot prej (izmerjeno):** izpis `tools/isalo/meri.mjs` je isti (vse `a1ed546d`): potek, širine, fizika, drevesa, šopi in skale.
+  - **Kraljica in skale** (isalo-kraljica = B, isalo-skale = B) ter splošni videz (isalo-videz = A) ostajajo iz drugega kroga.
   - **Golden:** potreben je `tests/golden/proge/isalo.json`, ni pognan ne osvežen.
