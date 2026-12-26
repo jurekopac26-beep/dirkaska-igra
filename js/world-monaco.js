@@ -1173,7 +1173,11 @@ uniform float mcRn; uniform float mcNi; uniform sampler2D mcM; uniform sampler2D
 #define mcTx(s, q) textureGrad( s, q, dx, dy )
 #define mcI(a, r) r = a[ int( id + 0.5 ) ];
 #else
+#ifdef TEXTURE_LOD_EXT
+#define mcTx(s, q) texture2DGradEXT( s, q, dx, dy )
+#else
 #define mcTx(s, q) texture2D( s, q )
+#endif
 #define mcI(a, r) for ( int i = 0; i < ${N}; i ++ ) if ( abs( float( i ) - id ) < 0.5 ) r = a[ i ];
 #endif
 float mcGl = 0.0, mcUt = 0.0, mcFl = 99.0; vec3 mcVn = vec3( 0.0, 0.0, 1.0 );
@@ -1219,7 +1223,7 @@ if ( mcFl < 90.0 ) { vec3 v = normalize( mcP ); float up = dot( v, ( viewMatrix 
     float wh = mcH( floor( vUv ) + floor( dot( vColor.rgb, vec3( 7.1, 3.7, 5.3 ) ) * 4.0 + 0.5 ) * 3.0 + 0.5 ), wb = dot( diffuseColor.rgb, vec3( 0.33 ) );   // (prižgana okna: približno polovica celic, v pritličju več; ocena)
     outgoingLight += mix( vec3( 1.0, 0.55, 0.22 ), vec3( 1.0, 0.8, 0.5 ), fract( wh * 7.3 ) ) * ( mcNi * mcGl * step( mcFl < 1.0 ? 0.3 : 0.5, wh ) * ( 0.3 + 0.4 * fract( wh * 13.7 ) ) * ( 0.7 + 1.4 * wb ) ); } }`)
           .replace('#include <emissivemap_fragment>', '\n#undef texture2D\n#define texture2D(s, u) mcPick( u )\n#include <emissivemap_fragment>\n').replace('#include <lightmap_fragment>', '\n#undef texture2D\n#if __VERSION__ >= 300\n#define texture2D texture\n#endif\n#include <lightmap_fragment>'); };
-      mA.customProgramCacheKey = () => 'mc-stavbe'; mA.extensions = { derivatives: true }; add(FA, mA, true, true); add(FB, mA, false, true);
+      mA.customProgramCacheKey = () => 'mc-stavbe'; mA.extensions = { derivatives: true, shaderTextureLOD: true }; add(FA, mA, true, true); add(FB, mA, false, true);
       if (out.dyn.tunnel && !tunF.empty) { const mB = new THREE.MeshLambertMaterial({ map: pro, vertexColors: true }); mB.onBeforeCompile = mA.onBeforeCompile; mB.customProgramCacheKey = mA.customProgramCacheKey; mB.extensions = mA.extensions;   // zidovi nad predorom: v predoru zbledijo s pokrovom
         const w = new THREE.Mesh(tunF.geometry(), mB); w.receiveShadow = true; w.matrixAutoUpdate = false; out.dyn.tunnel.mesh.add(w); out.dyn.tunnel.mats = [mB]; }
       // skupen izrez DE: spodaj ograje, gladek omet, markiza, cvetlična korita (ponovljivo po u), zgoraj palmov list in listnata krpa
