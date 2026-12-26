@@ -157,7 +157,7 @@
     '  vec3 mdV = max( vColor + ( mdH - mdG ) * vec3( -0.11, -0.05, -0.4 ) * mdL * 0.5, vec3( 0.03 ) );',
     '  float mdL2 = clamp( mdA.r * 0.72 + mdB.r * 0.5 - 0.11, 0.0, 1.0 ), mdQ = mix( 1.0 + ( mdA.g - 0.5 ) * 0.95 + ( mdB.g - 0.5 ) * 0.5, 1.0, mdH ); mdV *= mix( vec3( 1.0 ), mix( vec3( 0.6, 0.63, 0.58 ), vec3( 1.38, 1.34, 1.52 ), mdL2 ), mdH );',
     '  mdV *= mix( vec3( 1.0 + ( mdB.b - 0.5 ) * 0.25 ), vec3( 1.0 ) + ( mdB.b * 0.5 + mdC * 0.5 - 0.5 ) * vec3( 0.62, 0.34, 0.2 ) + ( mdA.b - 0.5 ) * 0.22, mdH ) * mdQ;',   // straw and green by turns
-    side ? '  mdRo = smoothstep( 0.42, 0.56, mdSt * 0.66 + ( mdN - 0.5 ) * 0.75 + ( mdRk.r - 0.7 ) * 0.5 - 0.1 * mdG ); mdV = mix( mdV, mdRk * vec3( 0.86, 0.785, 0.705 ), mdRo );' : '',
+    side ? '  mdRo = smoothstep( 0.42, 0.56, mdSt * 0.66 + ( mdN - 0.5 ) * 0.75 + ( mdRk.r - 0.7 ) * 0.5 - 0.1 * mdG ); mdV = mix( mdV, mdRk * vec3( 0.7, 0.665, 0.625 ), mdRo ); mdRok = mdRo * mdK;' : '',
     '  diffuseColor.rgb = mix( diffuseColor.rgb, diffuse * ' + mean + ' * mdV, mdK );',
     '  #if NUM_DIR_LIGHTS > 0',
     '    vec3 mdS = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; vec2 mdO = vec2( mdS.x, -mdS.z ); float mdM = length( mdO ); vec2 mdE = mdA.rg - texture2D( mdTla, vUv + mdO / max( mdM, 1e-3 ) * 0.008 ).rg;',
@@ -168,8 +168,8 @@
   const DIR = 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();';
   function tla({ root, tMat, out }) {
     const t = tlaTex(), gr = out.medeuGranit, mean = meanR(tMat.map).toFixed(3), u = (sh) => { sh.uniforms.mdTla = { value: t }; }, had = tMat.onBeforeCompile, G = TLA_GLSL(mean); (out.ownTex = out.ownTex || []).push(t);
-    tMat.onBeforeCompile = function (sh, r) { had.call(this, sh, r); u(sh); sh.uniforms.mdGra = { value: gr }; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdTla, mdGra;').replace('#include <color_fragment>', TLA_GLSL(mean, true)).replace(AMB, AMW); };
-    tMat.customProgramCacheKey = () => 'medeuTla2'; tMat.needsUpdate = true;
+    tMat.onBeforeCompile = function (sh, r) { had.call(this, sh, r); u(sh); sh.uniforms.mdGra = { value: gr }; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdTla, mdGra; float mdRok = 0.0;').replace('#include <color_fragment>', TLA_GLSL(mean, true)).replace(AMB, AMB.replace('diffuseColor.rgb', 'diffuseColor.rgb * mix( vec3( 1.2, 1.07, 0.9 ), vec3( 1.45, 1.26, 1.03 ), mdRok )')); };   // (the granite is painted for the sun, so its shade gets as much more)
+    tMat.customProgramCacheKey = () => 'medeuTla3'; tMat.needsUpdate = true;
     const grit = API.vrGritTex(), done = new Set(); root.traverse((m) => { const q = m.isMesh && m.material; if (!q || Array.isArray(q) || q.map !== grit || q.transparent || !q.vertexColors || !q.isMeshLambertMaterial || done.has(q)) return; done.add(q);
       q.onBeforeCompile = (sh) => { u(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdTla;')
         .replace('#include <map_fragment>', 'float pkE = 0.0, pkSt = 0.0, pkSc = 0.0, pkW = smoothstep( 0.76, 0.9, min( vColor.r, min( vColor.g, vColor.b ) ) );\ndiffuseColor.rgb *= ' + mean + ';').replace('#include <color_fragment>', G).replace(AMB, AMW).replace(DIR, DIR.replace('getShadowMask()', 'getShadowMask() * clamp( 1.0 + pkE, 0.4, 1.7 )')); };
@@ -292,7 +292,7 @@
   LK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
     const q = tree0(x, z, c, sp, hgt, wid, col, r2, r3, r4, own); if (!q) return q;
     const [k, h, w, t] = q, V = API.VR, j = r2 - 0.5;
-    if (k === 0) { const e = API.vrNear(x, z), hs = h * 1.12, ws = hs * (0.31 + r2 * 0.07); return [own + 1, hs, e.i >= 0 ? Math.min(ws, Math.max(1.2, (e.dd - 0.6) / 0.53)) : ws, [0.88 + r4 * 0.22, 0.92 + r2 * 0.14, 0.9 + r4 * 0.12]]; }
+    if (k === 0) { const e = API.vrNear(x, z), hs = h * 1.12, ws = hs * (0.31 + r2 * 0.07); return [own + 1, hs, e.i >= 0 ? Math.min(ws, Math.max(1.2, (e.dd - 0.6) / 0.53)) : ws, [0.87 + r4 * 0.2, 0.91 + r4 * 0.13 + r2 * 0.03, 0.9 + r4 * 0.07]]; }
     if (k === own) return h >= 4 && V.n3(x + 37, z - 11) + j * 0.5 > 0.5 ? [own + 2, h * 1.08, Math.min(w, h * 0.7), t] : [own + 3, h, w, t];
     if (k !== 1 && k !== 2) return q;
     if (c !== 1 && V.n2(x, z) + j * 0.3 < 0.42) return null;   // (in groups, the meadow open between them)
