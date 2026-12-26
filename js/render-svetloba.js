@@ -16,7 +16,9 @@
       dimmer than DAY to it (at most EXP_MAX times). In the evening and at dawn the eye gets used to the dimmer light half way: the root of
       EVE / the level ground's light (at most EVE_MAX times; the low sun by EVE_S of that). The shade then lies in the blue of the sky and the
       sun's last light on it is golden, not the whole picture brown (EVE_T, EVE_SH). What is brighter than KNEE is rolled off softly below
-      white (a shoulder, as film's) instead of cut off, and on quality high the finished picture gets a film's gentle curve (CRV).
+      white (a shoulder, as film's) instead of cut off, and on quality high the finished picture gets a film's gentle curve (CRV). The
+      shoulder comes after the shade of the drifting clouds (js/world.js clouds()) and before the haze: a cloud dims the light, not the film,
+      else sunlit snow under it would be grey.
    4. NOTHING IS BLACK. The darkest things outdoors, a spruce, wet tar, send back some 4 % of the light (0.2 on the screen); the crowns'
       and rocks' colours go down to a tenth of that and stayed black holes in full sun. FLOOR lifts the darkest surfaces' colour to it and
       leaves the rest alone (at 0.3 it is 5 % more); see-through things (glass, water, smoke) are left out.
@@ -52,9 +54,9 @@
 
   // the shader (2 and the shoulder of 3)
   {
-    const L = THREE.ShaderLib.lambert, sum = 'vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;', tm = '#include <tonemapping_fragment>', em = '#include <emissivemap_fragment>';
-    if ([sum, tm, em].every((q) => L.fragmentShader.split(q).length === 2)) {
-      L.fragmentShader = 'uniform vec4 uSvK;\nuniform vec4 uSvT;\nuniform float uSvF;\n' + L.fragmentShader.replace(em, em + '\n' +
+    const L = THREE.ShaderLib.lambert, sum = 'vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;', em = '#include <emissivemap_fragment>', fg = '#include <fog_fragment>', C = THREE.ShaderChunk;
+    if ([sum, em, fg].every((q) => L.fragmentShader.split(q).length === 2)) {
+      L.fragmentShader = '#define SV_LAM\nuniform vec4 uSvK;\nuniform vec4 uSvT;\nuniform float uSvF;\n' + L.fragmentShader.replace(em, em + '\n' +
         '\tif ( uSvF > 0.0 ) {\n' +
         '\t\tfloat svL = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) ) + 0.002, svQ = svL * svL;\n' +
         '\t\tdiffuseColor.rgb = ( diffuseColor.rgb + 0.002 ) * ( sqrt( sqrt( svQ * svQ + uSvF ) ) / svL );\n' +
@@ -62,11 +64,14 @@
         'if ( uSvK.a > 0.0 ) {\n' +
         '\t\tvec3 svH = reflectedLight.indirectDiffuse, svD = reflectedLight.directDiffuse;\n' +
         '\t\treflectedLight.directDiffuse = mix( svD, sqrt( svH * svH + svD * diffuseColor.rgb * uSvK.rgb ) - svH, uSvK.a );\n' +
-        '\t}\n\t' + sum).replace(tm,
-        'if ( uSvT.x > 0.0 ) {\n' +
+        '\t}\n\t' + sum);
+      // the shoulder at the head of the fog's chunk (outside its USE_FOG): after what a material's own patch puts in front of the include
+      C.fog_fragment = '#ifdef SV_LAM\n' +
+        '\tif ( uSvT.x > 0.0 ) {\n' +
         '\t\tfloat svM = max( gl_FragColor.r, max( gl_FragColor.g, gl_FragColor.b ) );\n' +
         '\t\tif ( svM > uSvT.x ) gl_FragColor.rgb *= ( uSvT.x + ( 1.0 - uSvT.x ) * ( 1.0 - exp( ( uSvT.x - svM ) / ( 1.0 - uSvT.x ) ) ) ) / svM;\n' +
-        '\t}\n\t' + tm);
+        '\t}\n' +
+        '#endif\n' + C.fog_fragment;
       const b0 = THREE.Material.prototype.onBuild;
       THREE.Material.prototype.onBuild = function (sh, r) { if (sh && sh.uniforms) { sh.uniforms.uSvK = uK; sh.uniforms.uSvT = uT; sh.uniforms.uSvF = this.transparent ? uF0 : uF; } return b0.call(this, sh, r); };
     } else console.warn('render-svetloba: three.js Lambert shader not as expected, the light as before');

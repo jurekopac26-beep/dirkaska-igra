@@ -49,8 +49,13 @@ try {
   });
   T.check('js/render-svetloba.js loaded: the Lambert shader changed once, the anchors of the other files kept, the uniforms 0 on the title screen', t0.ext && t0.n.every((v) => v === 1) && zero(t0.u), JSON.stringify(t0));
 
-  // 2. Chapman's Peak (a real track) by day: on by itself, the uniforms set for the scene only
+  // 2. Chapman's Peak (a real track) by day: on by itself, the uniforms set for the scene only; the built shaders' texts read as they are
+  // handed to WebGL: the shoulder after the drifting clouds' shade (js/world.js clouds()) and before the haze (else snow in the sun turns grey)
+  await page.addInitScript(() => { const Q = ['gl_FragColor.rgb *= vCloud;', 'if ( uSvT.x > 0.0 )', 'fogColor, fogFactor )']; window.__svOrd = [];
+    for (const C of [window.WebGL2RenderingContext, window.WebGLRenderingContext]) if (C) { const f = C.prototype.shaderSource; C.prototype.shaderSource = function (s, t) { if (t.includes('#define SV_LAM') && t.includes(Q[0])) window.__svOrd.push(Q.map((q) => t.indexOf(q))); return f.call(this, s, t); }; } });
   await race(page, 'chapman', 1200);
+  const ord = await page.evaluate(() => window.__svOrd);
+  T.check('Chapman: in the built shaders the light, then the clouds\' shade, the shoulder, the haze', ord.length > 2 && ord.every((o) => o[0] > 0 && o[1] > o[0] && o[2] > o[1]), JSON.stringify([ord.length, ord[0]]));
   const d1 = await frame(page, 'day', null, 1), d0 = await frame(page, 'day', 0, 1), n = JSON.stringify([d1.u, d1.calls, d0.calls, d1.tris, d0.tris, d1.progs, d0.progs]);
   T.check('Chapman, day: on (the uniforms set for the scene, 0 after it), off with debug.on 0', d1.u.k[3] === 1 && d1.u.k[0] > 0.8 && d1.u.t > 0 && d1.u.f > 0 && d1.u.c > 0 && zero(d1.after) && zero(d0.u), n);
   T.check('Chapman, day: the same draw calls, triangles and shader programs', d1.calls === d0.calls && d1.tris === d0.tris && d1.progs === d0.progs, n);
