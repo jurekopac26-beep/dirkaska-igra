@@ -69,6 +69,11 @@ try {
       const groups = {}; let h = 2166136261, meshes = 0, verts = 0, inst = 0, bbM = 0, bbCast = false;
       W.root.updateMatrixWorld(true);
       W.root.traverse(o => {
+      // (a look's own LOD distance above NIZKA, L.treeLodHi / L.plantLodHi, js/world-prelaz.js treeLod: which chunks have their light shape goes with the
+      // camera, and where it is after the frames above with their timing, so a chunk at the limit fell now this way, now that (Llogara). For the fingerprint
+      // the camera at one place, 10 m behind the start line; first far away, so that what holds its shape near a limit starts from the same one)
+      if (W.treeLodHi && W.dyn.afterCam) { const k = Tr.idx(Tr.startS - 10), at = (x, y, z) => ({ position: { x, y, z } });
+        for (const c of [at(1e6, 0, 1e6), at(Tr.px[k], Tr.hy[k] + 3, Tr.pz[k])]) W.dyn.afterCam(c, null); }
         if (!o.isMesh && !o.isLine && !o.isPoints) return;
         if (o.name === 'brakeBoards') { bbM++; bbCast = bbCast || o.castShadow; }
         const g = o.geometry, pos = g && g.attributes && g.attributes.position; if (!pos) return;

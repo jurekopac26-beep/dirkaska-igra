@@ -58,12 +58,12 @@ check('an indexed base the same as one not indexed (IChunks welds the trees: wel
 
 // 3. the gates, on a made-up chunk of two trees at x = 0 and x = 10 (z = 0) and a chunk of something else (another material)
 const lodFn = src.slice(a1, a2);
-const world = (def, tier, search) => {
+const world = (def, tier, search, dHi) => {
   const mat = {}, full = new BG(); for (const k in base.attributes) full.setAttribute(k, base.attributes[k]);
   full.boundingSphere = { clone: () => ({}) };
   const im = new Float32Array(32); im[12] = 0; im[28] = 10;
   const mesh = (material) => ({ isInstancedMesh: true, material, count: 2, geometry: full, matrix: { elements: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] }, instanceMatrix: { array: im } });
-  const m = mesh(mat), other = mesh({}), root = { children: [m, other] }, out = { dyn: {} }; let own = 0;
+  const m = mesh(mat), other = mesh({}), root = { children: [m, other] }, out = { dyn: {} }; let own = 0; if (dHi) out.treeLodHi = dHi;
   const API = { ownRnd: (fn) => { own++; return fn(); } };
   new Function('THREE', 'API', 'LOD', 'T', 'location', src.slice(a0, a2) + '\ntreeLod(arguments[5], arguments[6], arguments[7]);')(THREE, API, { tier }, { def }, search ? { search } : undefined, root, out, mat);
   const at = (x) => { out.dyn.afterCam({ position: { x, z: 0 } }); return m.geometry === full ? 'full' : faces(m.geometry) === 18 ? 'light' : '?'; };
@@ -79,13 +79,15 @@ for (const [name, def] of [['a test track (test: true)', { id: 't', test: true }
   const F = world(def, 0);
   check(`${name}: frozen, as it was (no LOD, nothing made, no afterCam)`, F.out.treeLod === 0 && !F.out.dyn.afterCam && F.own() === 0 && F.m.geometry === F.full);
 }
+{ const S2 = world({ id: 'prava' }, 1, null, 75), seqL = [S2.at(-74), S2.at(-76), S2.at(-74)];   // (Llogara's own distance, L.treeLodHi)
+  check('above NIZKA only with the look\'s own distance (treeLodHi 75 m)', S2.out.treeLod === 1 && seqL.join() === 'full,light,full', seqL.join(' ')); }
 const H = world({ id: 'prava' }, 1), O = world({ id: 'prava' }, 0, '?proga=x&lodd=0');
 check('only NIZKA (LOD.tier 0), and off with ?lodd=0', H.out.treeLod === 0 && !H.out.dyn.afterCam && O.out.treeLod === 0 && !O.out.dyn.afterCam);
 check('one distance left of the three options (C, 60 m)', /const TREE_LOD_D = 60;/.test(src) && !/TREE_LOD_DEF|\[180, 2\]/.test(src));
 check('no new draw calls: the chunk\'s own mesh keeps drawing, only its geometry swapped in dyn.afterCam (the earlier one still called)',
   /c\.m\.geometry = g/.test(lodFn) && /if \(prev\) prev\(cam, car\)/.test(lodFn) && !/root\.add\(/.test(lodFn));
 check('the passes and the mountain worlds both: treeLod after the trees are in root', /(for \(const t of tk\) t\.addTo\(root, true\);|tk\.forEach\(\(t, k\) => t\.addTo\(root, [^\n]*\)\);[^\n]*)\s*\n\s*treeLod\(root, out, tMatT\);/.test(src)
-  && /for \(const t of tk\) t\.addTo\(root, true\);\s*\n\s*if \(API\.treeLod\) API\.treeLod\(root, out, tMatT\);/.test(gore) && /Object\.assign\(API, \{ PL_LOOK, buildPrelaz(?:, plLower)?, treeLod \}\)/.test(src));
+  && /for \(const t of tk\) t\.addTo\(root, true\);\s*\n\s*if \(API\.treeLod\) API\.treeLod\(root, out, tMatT\);/.test(gore) && /Object\.assign\(API, \{ PL_LOOK, buildPrelaz(?:, plLower)?, treeLod(?:, treeShade)? \}\)/.test(src));
 
 console.log(`\n${n - bad}/${n} OK`);
 process.exit(bad ? 1 : 0);
