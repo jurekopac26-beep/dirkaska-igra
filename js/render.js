@@ -9378,8 +9378,8 @@ const Render = (function () {
      - a dense body (xDense): the outer shell's edges above 45 % of its height split to about h metres (an edge's count depends on the edge
        alone, so the shell stays closed where its triangles meet); a kit body's ranges, paint and stripe lists, number slots, lamps and
        twins carried over; below the belt the ends to 1.5 h, the sides to 2 h (a door as built is two triangles 0.8 m long: nothing for a
-       knock to bend). The player's car the finest; the rivals by Detajli avtov (Visoki: dense too; Normalni: as built until their first
-       real knock, then dense, X_RIV: xDenser)
+       knock to bend). The player's car the finest; the rivals by Detajli avtov (Visoki: dense too, below the belt as at Normalni;
+       Normalni: as built until their first real knock, then dense, X_RIV: xDenser)
      - the dents (the core's c.dents, consumed as they come) gather into clusters: a blow within half the car's half-size of an earlier
        one deepens it. A cluster pushes the metal in along its blow (from the point of it toward the car's middle: a corner diagonally),
        deepest at the point, fading over R (> 1.6 times its depth: nothing folds through itself), its depth growing with every blow and
@@ -9466,7 +9466,7 @@ const Render = (function () {
     const U0 = base.userData || {}, kit = !!U0.kit, PA = base.attributes.position.array, NA = base.attributes.normal.array, CA = base.attributes.color ? base.attributes.color.array : null, IA = base.attributes.aIn ? base.attributes.aIn.array : null;
     const nV = PA.length / 3, outerN = kit ? U0.outerN : nV, nT = (outerN / 3) | 0;
     let y0 = Infinity, y1 = -Infinity, xA = 0; for (let i = 0; i < outerN; i++) { const y = PA[i * 3 + 1]; if (y < y0) y0 = y; if (y > y1) y1 = y; xA = Math.max(xA, Math.abs(PA[i * 3])); }
-    const belt = y0 + (y1 - y0) * 0.45, xEnd = xA * 0.62;   // (below the belt the ends, the bumpers and valances, finer than the doors, the wings: a door as built is two triangles 0.8 m long, nothing for a knock to bend)
+    const belt = y0 + (y1 - y0) * 0.45, xEnd = xA * 0.62, lo = h > 0.15 ? Math.max(h, X_RIV) : h;   // (lo: a rival's below the belt the same in both settings: at Visoki every car on the grid has it, dented or not) (below the belt the ends, the bumpers and valances, finer than the doors, the wings: a door as built is two triangles 0.8 m long, nothing for a knock to bend)
     // how far each edge faces up: the most upward of the triangles that share it (by its two ends' places, so every triangle on it reads
     // the same): the top (roof, bonnet, boot lid) split to h, what faces sideways above the belt (the glass, the pillars) to 1.8 h
     const id = new Int32Array(outerN), ids = new Map(), up = new Map();   // (id: the vertices of one place, to 0.1 mm, one number)
@@ -9476,7 +9476,7 @@ const Render = (function () {
       const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx, ny1 = ny / (Math.hypot(nx, ny, nz) || 1);
       for (const [a, b] of [[t * 3, t * 3 + 1], [t * 3 + 1, t * 3 + 2], [t * 3 + 2, t * 3]]) { const k = ek(a, b), q = up.get(k); if (q === undefined || ny1 > q) up.set(k, ny1); } }
     const cnt = (a, b) => { const ya = PA[a * 3 + 1], yb = PA[b * 3 + 1], u = up.get(ek(a, b));
-      const hh = u <= -0.2 ? 1e9 : (ya + yb) * 0.5 > belt ? (u > 0.45 ? h : h * 1.8) : Math.abs(PA[a * 3] + PA[b * 3]) * 0.5 > xEnd ? Math.max(0.2, h * 1.5) : Math.max(0.26, h * 2);   // (below the belt: the ends to 1.5 h, the sides to 2 h; what faces down never)
+      const hh = u <= -0.2 ? 1e9 : (ya + yb) * 0.5 > belt ? (u > 0.45 ? h : h * 1.8) : Math.abs(PA[a * 3] + PA[b * 3]) * 0.5 > xEnd ? Math.max(0.23, lo * 1.5) : Math.max(0.28, lo * 2);   // (below the belt: the ends to 1.5 h, the sides to 2 h, not under 23 and 28 cm; what faces down never)
       return Math.max(1, Math.min(24, Math.ceil(Math.hypot(PA[b * 3] - PA[a * 3], yb - ya, PA[b * 3 + 2] - PA[a * 3 + 2]) / hh - 1e-6))); };
     const oP = [], oN = [], oC = [], oI = [], pre = new Int32Array(nT + 1), vmap = new Int32Array(nV).fill(-1), src = [], bar = [], st = { same: 0, zip: 0, grid: 0, zipIn: 0, gridIn: 0 };
     for (let t = 0; t < nT; t++) {

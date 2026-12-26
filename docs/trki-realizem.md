@@ -2864,7 +2864,7 @@ Gibanje je v obeh trkih prej in potem enako. **Za uporabnikov ok**: globina po h
 
 ### 3. Gostejša pločevina (`xDensify`, `xDense`, `xAhead`, `xDenser`)
 
-Guba se vidi samo, če jo ima mreža s čim narisati. Igralčev avto ima pod pasom (odbijača, vrata) gostejšo mrežo (`sokol` 20.265 → 22.440 točk, samo ob poškodbi), tekmeci, ki so bili prej brez drobne mreže, dobijo ob udarcu mrežo z razmikom 0,22 m (`sokol` 13.668 točk). Mreža tekmecev se med vožnjo pripravlja vnaprej po 2 ms na sličico, da udarec ne ustavi slike. Podrobne karoserije ostajajo samo igralčeva in pet najbližjih.
+Guba se vidi samo, če jo ima mreža s čim narisati. Igralčev avto ima pod pasom (odbijača, vrata) gostejšo mrežo (`sokol` 20.265 → 21.867 točk, od začetka dirke), tekmeci, ki so bili prej brez drobne mreže, jo pri Detajli avtov »Normalni« dobijo ob prvem pravem udarcu (razmik 0,22 m; `vortex` 2.136 → 6.045 točk, `tornado` 7.950 → 14.880, `sokol` → 13.668). Pri »Visoki« so tekmeci gosti od začetka, pod pasom enako kot udarjeni pri »Normalni«: z bolj drobno mrežo je bilo oglišč 30,2 % več kot brez razbijanja, meja je 30 %. Oglišča cele slike glede na izklopljeno razbijanje (test `crash-2`, telefon 844×390, prej → potem): »Normalni« +3,7 → +5,7 % (meja 6 %), »Visoki« +24,8 → +27,7 % (meja 30 %). Mreža tekmecev se med vožnjo pripravlja vnaprej po 2 ms na sličico, da udarec ne ustavi slike. Podrobne karoserije ostajajo samo igralčeva in pet najbližjih.
 
 ### 4. Zadek in stare karoserije (`xTail`, `oldNose`, `repNose`)
 

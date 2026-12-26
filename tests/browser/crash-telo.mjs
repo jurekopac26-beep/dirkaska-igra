@@ -706,7 +706,7 @@ try {
         const h = parts.hood && parts.hood.isMesh ? ext(parts.hood) : null;
         const eg = v.under && v.under.hood && v.under.hood.children[1], ea = eg && eg.geometry.attributes.position.array; let e0 = Infinity, e1 = -Infinity; if (ea) for (let j = 0; j < ea.length; j += 3) { e0 = Math.min(e0, ea[j]); e1 = Math.max(e1, ea[j]); }   // (the engine under the bonnet: its length)
         return { nose, front, sum, eng: ea ? e1 - e0 : 0, hood: h ? [h.lo, h.hi, h.top] : null, hoodOn: !!(parts.hood && parts.hood.visible), rz: parts.hood ? parts.hood.rotation.z : 0, n: v.oNose ? v.oNose.size : 0, cz: !!(v.xc && v.xc.cz), calls: v.det ? v.det.children.length : 0 }; };
-      out.kit = !!v.kit; out.fp = !!v.fp; knock(0); out.new = st();   // (the same knock under 50 km/h: its dent without the zone)
+      out.kit = !!v.kit; out.fp = !!v.fp; out.built = st(); knock(0); out.new = st();   // (built: before any knock; new: the same knock under 50 km/h: its dent without the zone, an older body's panels go in with it)
       v = fresh(); parts = v.parts || {}; knock(20); out.hit = st();
       for (let k = 0; k < 20; k++) Render.frame(0.05, 1, P, 'chase', {}); out.later = st();   // (the bonnet ajar meanwhile, if it is: turned on its hinge, its points as the knock left them)
       P.pitState = 'repair'; P.pitDur = 10;
@@ -714,11 +714,11 @@ try {
       out.same = Render.viewOf(P) === v; return out; });
     const Q = on.r, f = (o) => o && JSON.stringify(o, (k, x) => typeof x === 'number' ? +x.toFixed(3) : x);
     if (!Q.kit && !Q.fp) {
-      T.check(`P6 crumple zone, ${id}: the bonnet, bumper and wings of an older body go back with the shortened nose (none ahead of the skin more than as built, the bonnet's front edge not ahead of the nose: 3 cm), the bonnet's rear edge where it was; the engine under it shorter with it, not pressed flat`,
-        Q.hit.cz && Q.new.n === 0 && Q.hit.n > 0 && Q.hit.hoodOn && Q.new.nose - Q.hit.nose >= 0.4 && Q.hit.front - Q.hit.nose <= Q.new.front - Q.new.nose + 0.03 && Q.hit.hood[1] <= Q.hit.nose + 0.03
+      T.check(`P6 crumple zone, ${id}: the bonnet, bumper and wings of an older body go back with the shortened nose (none ahead of the skin more than as built, at a slow knock too, the bonnet's front edge not ahead of the nose: 3 cm), the bonnet's rear edge where it was; the engine under it shorter with it, not pressed flat`,
+        Q.hit.cz && Q.built.n === 0 && !Q.new.cz && Q.new.front - Q.new.nose <= Q.built.front - Q.built.nose + 0.03 && Q.hit.n > 0 && Q.hit.hoodOn && Q.new.nose - Q.hit.nose >= 0.4 && Q.hit.front - Q.hit.nose <= Q.new.front - Q.new.nose + 0.03 && Q.hit.hood[1] <= Q.hit.nose + 0.03
         && Q.new.hood[1] - Q.hit.hood[1] >= 0.3 && Math.abs(Q.hit.hood[0] - Q.new.hood[0]) < 0.03 && Q.new.eng > 0.2 && Q.hit.eng < Q.new.eng && Q.hit.eng > 0.25 * Q.new.eng && Q.hit.calls === Q.new.calls && !on.errors.length, f(Q) + ' ' + on.errors.slice(0, 3).join(' | '));
       T.check(`P6 crumple zone, ${id}: the shortened bonnet stays so as it stands (and opens on its hinge as before); a pit repair has the panels as built again before the car is built afresh`,
-        Math.abs(Q.later.sum - Q.hit.sum) < 1e-3 && Q.later.hood[1] <= Q.later.nose + 0.03 && Q.rep && Q.same && Q.rep.n === 0 && Math.abs(Q.rep.sum - Q.new.sum) < 1e-3 && Math.abs(Q.rep.front - Q.new.front) < 1e-3 && Math.abs(Q.rep.eng - Q.new.eng) < 1e-3, f(Q));
+        Math.abs(Q.later.sum - Q.hit.sum) < 1e-3 && Q.later.hood[1] <= Q.later.nose + 0.03 && Q.rep && Q.same && Q.rep.n === 0 && Math.abs(Q.rep.sum - Q.built.sum) < 1e-3 && Math.abs(Q.rep.front - Q.built.front) < 1e-3 && Math.abs(Q.rep.eng - Q.built.eng) < 1e-3, f(Q));
     } else T.check(`P6 crumple zone, ${id} (${Q.kit ? 'a kit' : 'its own body'}): no panel of it touched by the older bodies' follow-the-nose`, Q.new.n === 0 && Q.hit.n === 0 && Q.later.n === 0 && Math.abs(Q.hit.sum - Q.new.sum) < 1e-6 && !on.errors.length, f(Q) + ' ' + on.errors.slice(0, 3).join(' | '));
   }
   // open cars, a kart: no roof field; a rollover's roof contact moves nothing; blows on the ends never lift the driver, a hoop, a roll bar
