@@ -581,6 +581,8 @@ try {
       // the tyres' »… tega dela nima«. The Merjasec draws all 38 parts (its mounts 3 -> 38, 22. 12.): the two mounts taken off for these taps, then put
       // back as they were, the menus there by themselves)
       const own = await page.evaluate(() => { const mt = Core.MODELS.find(m => m.id === 'merjasec').def.mounts, r = !!(mt.vrata && mt.gume); window.__mt = { vrata: mt.vrata, gume: mt.gume }; delete mt.vrata; delete mt.gume; return r; });
+      // (24. 12.: a part the car already has keeps its menu with no mount for it, to change it or take it off: both ways, the tyres it has and none)
+      const gm = await page.evaluate(() => { const g = __garage, k = g.S.cars[g.S.car], r = k.parts.gume || null; k.parts.gume = r || [0, 1]; const w = [g.S.car, g.shows('gume')]; delete k.parts.gume; window.__gm = [g.S.car, r]; return w.concat(g.shows('gume')); });
       // (24. 12.: every door opens in the garage, one the shop sells nothing for too: its tap opens it, the next one shuts it, no menu and
       // no word; the tyres do not open: the word stays)
       const word = () => page.evaluate(() => document.getElementById('g-toast').textContent), noWord = () => page.evaluate(() => { const el = document.getElementById('g-toast'); el.textContent = ''; el.className = 'g-toast'; });
@@ -590,8 +592,8 @@ try {
       T.check('Merjasec without the door\'s mounts: a tap on the door opens it, the next one shuts it; no menu, no veil, no »tega dela nima«',
         own && !('doorR' in all0) && !nd.menu && !nd.dim && nd.open && nd.open.name === 'doorR' && nd.open.k > 0.95 && ndT === '' && !ns.menu && !ns.dim && !('doorR' in nsA) && nsT === '', JSON.stringify({ own, all0, nd, ndT, ns, nsT, nsA }));
       await noWord(); const nw = await hit({ key: 'car:wheel' }), nwT = await word();
-      T.check('Merjasec without the tyres\' mounts: their tap no menu, »tega dela nima«', own && !nw.menu && /tega dela nima/.test(nwT), JSON.stringify({ own, nw: nw.menu, nwT }));
-      await page.evaluate(() => { Object.assign(Core.MODELS.find(m => m.id === 'merjasec').def.mounts, window.__mt); delete window.__mt; });
+      T.check('Merjasec without the tyres\' mounts: none on the car: their tap no menu, »tega dela nima«; those it has keep their menu', own && gm[0] === 'merjasec' && gm[1] && !gm[2] && !nw.menu && /tega dela nima/.test(nwT), JSON.stringify({ own, gm, nw: nw.menu, nwT }));
+      await page.evaluate(() => { Object.assign(Core.MODELS.find(m => m.id === 'merjasec').def.mounts, window.__mt); delete window.__mt; const [c, r] = window.__gm; if (r) __garage.S.cars[c].parts.gume = r; delete window.__gm; });
       const dr = await hit({ key: 'car:door', part: 'doorR' });
       T.check('the door tapped: it opens (its angle over 0), the door alone outlined (its ranges in the mask, the body and the rest bright behind it), the garage 58 % darker, the door\'s menu',
         dr.menu === 'vrata' && dr.open && dr.open.name === 'doorR' && dr.open.k > 0.5 && dr.dim && dr.d.ob && dr.d.k === 0.58 && dr.d.n > 0 && dr.d.lit.length > 0 && dr.d.lit.every(n => /^door/.test(n) || n === 'deli') && dr.d.lit.includes('doorR') && dr.d.body[0] === false && dr.d.body[1] === true && !dr.d.aero && !dr.d.wheels, JSON.stringify(dr));
@@ -855,6 +857,25 @@ try {
       g.pickCar(car0); await new Promise(r => setTimeout(r, 0)); return out; });
     T.check('»Skrij neprikazljive«: the OSA, the KOLIBRI and the RALLY every menu; the OSA without its tyres\' and exhaust\'s mounts: those two menus gone, no other, its rims\' there; the service everywhere',
       !R.osa.length && R.brez.slice().sort().join() === 'auspuh,gume' && R.gumeNazaj && !R.kolibri.length && !R.rally.length && !R.gume && R.platisca && R.servis, JSON.stringify(R));
+  }
+
+  // 8a3. (K195, the user's choice 24. 12. 2026) the FORMULA, the LM and the TRUCK: the tyres, the brakes and the aero kit are offered and
+  // their menus open, with mounts or without; for the check each gets a kit's mounts without the three (as when the parts of the old
+  // bodies come): the three still there, another element without its mount (the exhaust) hidden; the OSA without the three: hidden there
+  if (DEL === 4 && VSE) {
+    const R = await page.evaluate(async () => {
+      const g = __garage, car0 = g.S.car, TRI = ['gume', 'zavore', 'aero'], out = {}, nic = () => new Promise(r => setTimeout(r, 0));
+      const brez = (id, f) => { const M = Core.MODELS.find(m => m.id === id), kit = M.kit, def = M.def, q = Object.assign({}, def && def.mounts, { lupina: true, matice: {} });
+        for (const el of [...TRI, 'auspuh']) delete q[el]; M.kit = kit || {}; M.def = Object.assign({}, def, { mounts: q }); try { return f(); } finally { M.kit = kit; M.def = def; } };
+      for (const id of ['formula', 'lm', 'truck']) {
+        g.pickCar(id); await nic(); g.closeMenu();
+        out[id] = { tri: TRI.filter(el => g.shows(el, id)).join(), brez: brez(id, () => TRI.filter(el => g.shows(el, id)).join()), auspuh: brez(id, () => g.shows('auspuh', id)),
+          meni: TRI.filter(el => { g.openMenu({ el, key: null, car: true }); const r = !!g.menu; g.closeMenu(); return r; }).join() };
+      }
+      out.osa = brez('osa', () => TRI.filter(el => g.shows(el, 'osa')).join());
+      g.pickCar(car0); await nic(); return out; });
+    T.check('the FORMULA, the LM and the TRUCK: the tyres, the brakes and the aero kit offered and their menus open, without their mounts too (the exhaust without its: hidden); the OSA without the three: hidden',
+      ['formula', 'lm', 'truck'].every(id => R[id].tri === 'gume,zavore,aero' && R[id].brez === R[id].tri && R[id].meni === R[id].tri && !R[id].auspuh) && R.osa === '', JSON.stringify(R));
   }
 
   // 8b-3. N28, N29 (16. 12.): under the car on the lift (the Kolibri): the wheels with the parts' thick glowing outline (two meshes for
