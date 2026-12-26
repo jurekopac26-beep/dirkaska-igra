@@ -716,10 +716,12 @@
         for (let i = 0; i < N; i++) { let a = 0, b = 0, c = 0; for (let k = -4; k <= 4; k++) { a += f[W(i + k)]; b += h[W(i + k)]; c += v[W(i + k)]; } F[i] = a / 9; H[i] = b / 9; V[i] = c / 9; }
         return { F, H, V }; });
       const strip = (i, si, x, z) => { const P = API.VR, k = 1 + (P.n3(x, z) - 0.5) * 0.3, lt = sstep(0.35, 0.7, P.n6(x * 1.7, z * 1.7));   // the ground between the edge strip and the barrier (times the grit map)
-        const op = HKS ? [0.36 * k, 0.42 * k, 0.19 * k] : [0.56 * k, 0.48 * k, 0.28 * k], fl = HKS ? mixC([0.19, 0.24, 0.11], [0.285, 0.26, 0.16], lt) : mixC([0.3, 0.27, 0.14], [0.46, 0.31, 0.17], lt);
+        const op = HKS ? mulC(mixC([0.29, 0.335, 0.165], [0.3, 0.285, 0.18], lt * 0.65), k) : [0.56 * k, 0.48 * k, 0.28 * k], fl = HKS ? mixC([0.19, 0.24, 0.11], [0.285, 0.26, 0.16], lt) : mixC([0.3, 0.27, 0.14], [0.46, 0.31, 0.17], lt);
         return mixC(mixC(op, fl, sstep(0.25, 0.7, zone[si].F[i])), [0.47 * k, 0.485 * k, 0.5 * k], sstep(0.3, 0.75, zone[si].H[i]) * 0.9 * zone[si].V[i]); };
       // (in the towns the ground up to the houses is paved, worn asphalt and concrete in patches, lighter than the road: the land cover knows only »built-up«, the kind of paving is assumed)
       const paved = (i, si) => !onBr[i] && zone[si].H[i] > 0.42 && zone[si].V[i] > 0.5, yardC = (p) => { const P = API.VR; return mulC(YARD, 0.8 + 0.26 * P.n3(p[0] * 1.4, p[2] * 1.4) + 0.2 * sstep(0.52, 0.6, P.n6(p[0] * 0.9, p[2] * 0.9))); };
+      // (the paved ground's share of the strip: at a town's end it narrows to the road over 10 m, round as a driveway's mouth; at a bridge it meets the deck)
+      const pvd = (i, si) => onBr[i] || paved(i, si), pvS = [0, 1].map((si) => { const a = new Float32Array(N); for (let i = 0; i < N; i++) { if (!pvd(i, si)) continue; let d = 0; while (d < 5 && pvd(W(i - d - 1), si) && pvd(W(i + d + 1), si)) d++; a[i] = Math.sqrt(1 - (1 - d / 5) * (1 - d / 5)); } return a; });
       // (a pavement 2.5 m wide where the ground up to the barrier is wider: OpenStreetMap tells the side it runs on, not its width, which is assumed)
       const walkT = (q) => { const W0 = q[1][0] - q[0][0]; return W0 > 3.2 ? 2.5 / W0 : 1; }, L3 = (u, v, t) => [lerp(u[0], v[0], t), lerp(u[1], v[1], t), lerp(u[2], v[2], t)];
       const edgeC = (i, si) => mulC(EDGE, (0.93 + 0.1 * API.VR.n3(T.px[i] + si * 40, T.pz[i])) * (1 - 0.14 * zone[si].F[i]));   // (darker, mossier under the trees)
@@ -755,7 +757,7 @@
           for (const [o0, o1] of ln) gl.quadUp(Pt(i, o0, 0.036), Pt(i, o1, 0.036), Pt(j, o1, 0.036), Pt(j, o0, 0.036), [wht, wht, wht, wht]);
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j], uv = (o, v) => [(side * o + w) / tileL, v];
-            const br = onBr[i] && onBr[j], wk = onWalk[si][i] && onWalk[si][j] ? onWalk[si][i] : 0, mouth = SC && ((SC.rez[si][i] | SC.rez[si][j]) & 1), walk = wk && !mouth, town = !br && paved(i, si) && paved(j, si), nf = br ? 2 : 0, ti = walk ? walkT(qi) : 0, tj = walk ? walkT(qj) : 0;   // (nf: the strips of deck; ti, tj: the pavement's share of the first strip)
+            const br = onBr[i] && onBr[j], wk = onWalk[si][i] && onWalk[si][j] ? onWalk[si][i] : 0, mouth = SC && ((SC.rez[si][i] | SC.rez[si][j]) & 1), walk = wk && !mouth, town = !br && pvd(i, si) && pvd(j, si), nf = br ? 2 : 0, ti = walk ? walkT(qi) : 0, tj = walk ? walkT(qj) : 0;   // (nf: the strips of deck; ti, tj: the pavement's share of the first strip)
             const ei = edgeC(i, si), ej = edgeC(j, si), ft = wk === 2 ? WALKB : WALKA;
             gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [ei, ei, ej, ej], [uv(w, v0), uv(w + sw, v0), uv(w + sw, v1), uv(w, v1)]);
             if (wk && !mouth) gs.quadUp(Pt(i, side * (w + sw - 0.17), 0.028), Pt(i, side * (w + sw + 0.02), 0.028), Pt(j, side * (w + sw + 0.02), 0.028), Pt(j, side * (w + sw - 0.17), 0.028), [KERB, KERB, KERB, KERB], [uv(w + sw - 0.17, v0), uv(w + sw + 0.02, v0), uv(w + sw + 0.02, v1), uv(w + sw - 0.17, v1)]);
@@ -765,8 +767,9 @@
                 if (walk) gs.quadUp(a, A0, D0, d, [ft, ft, ft, ft], [uv(qi[0][0], v0), uv(oi, v0), uv(oj, v1), uv(qj[0][0], v1)]);
                 if (ti >= 1 && tj >= 1) continue;
                 if (br) gs.quadUp(A0, b, c, D0, [WALKB, WALKB, WALKB, WALKB], [uv(oi, v0), uv(qi[1][0], v0), uv(qj[1][0], v1), uv(oj, v1)]);
-                else if (town) { const n = Math.max(1, Math.min(4, Math.round((qi[1][0] - oi) / 2.2)));
-                  for (let q = 0; q < n; q++) { const t0 = q / n, t1 = (q + 1) / n, A = L3(A0, b, t0), B = L3(A0, b, t1), C = L3(D0, c, t1), D = L3(D0, c, t0); gs.quadUp(A, B, C, D, [yardC(A), yardC(B), yardC(C), yardC(D)], [uv(lerp(oi, qi[1][0], t0), v0), uv(lerp(oi, qi[1][0], t1), v0), uv(lerp(oj, qj[1][0], t1), v1), uv(lerp(oj, qj[1][0], t0), v1)]); } }
+                else if (town) { const ui = lerp(ti, 1, pvS[si][i]), uj = lerp(tj, 1, pvS[si][j]), B0 = L3(a, b, ui), C0 = L3(d, c, uj), ri = lerp(qi[0][0], qi[1][0], ui), rj = lerp(qj[0][0], qj[1][0], uj), n = Math.max(1, Math.min(4, Math.round((ri - oi) / 2.2)));
+                  for (let q = 0; q < n; q++) { const t0 = q / n, t1 = (q + 1) / n, A = L3(A0, B0, t0), B = L3(A0, B0, t1), C = L3(D0, C0, t1), D = L3(D0, C0, t0); gs.quadUp(A, B, C, D, [yardC(A), yardC(B), yardC(C), yardC(D)], [uv(lerp(oi, ri, t0), v0), uv(lerp(oi, ri, t1), v0), uv(lerp(oj, rj, t1), v1), uv(lerp(oj, rj, t0), v1)]); }
+                  if (ui < 1 || uj < 1) gv.quadUp(B0, b, c, C0, [mixC(ci[0], ci[1], ui), ci[1], cj[1], mixC(cj[0], cj[1], uj)], [wuv(B0), wuv(b), wuv(c), wuv(C0)]); }
                 else gv.quadUp(A0, b, c, D0, [mixC(ci[0], ci[1], ti), ci[1], cj[1], mixC(cj[0], cj[1], tj)], [wuv(A0), wuv(b), wuv(c), wuv(D0)]); }
               else if (k < nf) gs.quadUp(a, b, c, d, [WALKB, WALKB, WALKB, WALKB], [uv(qi[k][0], v0), uv(qi[k + 1][0], v0), uv(qj[k + 1][0], v1), uv(qj[k][0], v1)]);
               else { const ai = k > 1 && !br ? faceA(qi, k) : 0, aj = k > 1 && !br ? faceA(qj, k) : 0; if (ai + aj > 0) faceQ(gk, i, j, side, qi, qj, ci, cj, k, ai, aj); else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); } }
