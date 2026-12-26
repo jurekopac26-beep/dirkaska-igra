@@ -227,25 +227,26 @@ V vrsti so pred novimi progami (vrstice v »Načrtovano«, `docs/vrsta.md`), E p
 
 ## Oblaki in sneg v višinah
 
-Skupni mehanizem za proge, ki gredo v hrib (`js/world-visina.js`, naloga 26. 12. 2026, #2308). Proga brez polja `visina` ostane enaka do slikovne pike, zamrznjene vnos prezrejo, Pikes Peak ima svoj zapis v `js/world-pikes.js`. Samo videz: fizika, cesta, kamera in megla se ne spremenijo. En klic risanja več.
+Skupni mehanizem za proge, ki gredo v hrib (`js/world-visina.js`, naloga 26. 12. 2026, #2308). Proga brez polja `visina` ostane enaka do slikovne pike, zamrznjene vnos prezrejo, Pikes Peak ima svoj zapis v `js/world-pikes.js`. Samo videz: fizika, cesta, kamera in megla se ne spremenijo. Oblaki so en klic risanja več, sneg nobenega.
 
 **Vnos** v `js/tracks/<id>.js`, ob `dem`:
 
 ```js
-visina: { oblaki: { od: 1870, gostota: 0.4, cesta: 0.2 } },
+visina: { oblaki: { od: 1870, gostota: 0.4, cesta: 0.2 }, sneg: { jeseni: 2070 } },
 ```
 
 - `od`, `do`: spodnji in zgornji rob oblakov v metrih nad morjem; `mehko`: širina prehoda (privzeto 45 m). `do` ni nujen. Višina 0 v igri je `dem.base`, brez njega začetek iz `alt`; če proga nima ne enega ne drugega, dodaj `visina.base`.
 - `gostota`: del tal v tem pasu, ki je podnevi brez dežja pod oblakom (0–0,9; privzeto 0,35); lahko po letnih časih `{ poleti, jeseni, pozimi }`, izpuščen letni čas je brez oblakov. Zvečer, ponoči in zjutraj jih je malo manj, v dežju več. Barvo dajo sonce, nebo in megla proge.
 - `cesta`: največ toliko barve ceste sme zakriti tanka koprena (privzeto 0,18, nikoli nad 0,22); `cesta: 0` pomeni prosto cesto. Kar stoji med kamero in naslednjimi 150 m ceste, je vedno samo ta koprena.
 - `vrh`: od katerega dela vzpona naprej je na cesti več kopren (0,72); `dvig` nad tlemi (4,5 m), `debelina` (5 m), `veter` `[x, z]` v m/s.
+- `sneg` (ni nujen): `poleti` in `jeseni` sta snežni meji v metrih nad morjem, izpuščen letni čas je brez snega; zimski sneg je del igre (`js/world-sneg.js`). Meja je višina, kjer je bela polovica severnega pobočja; ravnina je bela ~120 m više, južno pobočje več sto metrov više, stena ostane gola (razmerja po posnetkih prvega snega na Bâlei, oktober 2019, 2020 in 2022). `lega: 0` razliko med severom in jugom izklopi, `mehko` je širina raztrganega roba (24 m višine). `zaplate: [[x, z, polmer], …]` so stare poletne krpe v koordinatah igre, samo na mestih, ki jih pokaže posnetek.
 - `od` izberi tako, da je v oblakih zgornji del proge, ne vsa. Kamera za avtom gleda navzdol in vidi do ~80 m ravnih tal: neba, obzorja in daljnih vrhov ni v sliki, zato sneg na oddaljenem vrhu ne pomaga, oblak ob pobočju pod cesto pa.
 
 **Predlog za 31 prog.** Oblačnost je izmerjena: delež oblakov v % v višini doline, ceste in vrhov v oknu 12 × 12 km okoli proge (povprečje uporabnih posnetkov 2024 in 2025, 35–96 na letni čas; poleti junij–avgust, jeseni september–november, na južni polobli december–februar in marec–maj). Vrednosti `od` in `gostota` so predlog po teh deležih in višinah ceste, **ne izmerjena višina oblakov**; v igri so preizkušene samo pri `balea`, `gudauri` in `killar`. Vnos doda in s slikami preveri seja proge.
 
 | Proga | Cesta (m) | Poleti: dolina/cesta/vrh | Jeseni | Oblaki | Sneg ob cesti (poleti, jeseni) | Vnos `oblaki` | Vir |
 |---|---|---|---|---|---|---|---|
-| `balea` | 1802–2034 | 31/52/54 | 68/56/57 | da | poleti ne ob cesti (krpe do sredine julija ob jezeru za ciljem); jeseni prvi sneg nad ~2060 m, v 6 od 25 jasnih oktobrskih posnetkov | `od: 1870, gostota: 0.4, cesta: 0.2` | A, B |
+| `balea` | 1802–2034 | 31/52/54 | 68/56/57 | da | poleti ne ob cesti (krpe do sredine julija ob jezeru za ciljem); jeseni prvi sneg nad ~2060 m, v 6 od 25 jasnih oktobrskih posnetkov | `od: 1870, gostota: 0.4, cesta: 0.2`; sneg `jeseni: 2070` | A, B |
 | `gudauri` | 1953–2207 | 37/48/69 | 47/50/56 | da | ne (junij–september 0; oktober 2 od 19 jasnih posnetkov) | `od: 2020, gostota: 0.38, cesta: 0.2` | A, B |
 | `killar` | 2402–2412 | 44/43/67 | 22/22/28 | da, tanki | ne (junij, september, oktober 0; vrhovi od ~4000 m) | `od: 2250, gostota: 0.24, cesta: 0, dvig: 6` | A, B |
 | `isuna` | 2135–2174 | 48/47/77 | 26/26/52 | da | ne | `od: 2150, gostota: 0.3, cesta: 0.1` | A |
@@ -280,7 +281,7 @@ visina: { oblaki: { od: 1870, gostota: 0.4, cesta: 0.2 } },
 - **Vir A**: Sentinel-2 L2A (razredi oblakov in snega, »Contains modified Copernicus Sentinel data 2024–2025«) po višinah iz Copernicus DEM GLO-30. Omejitve: prelet je okoli 10.30, oblaki so gledani od zgoraj (tudi visoki), svetel oblak in sneg se včasih zamenjata, višine spodnjega roba oblakov ne pove. Za Armenijo javnega GLO-30 ni, zato je pri `tatev` znana samo oblačnost v krogu 1,5 km.
 - **Vir B**: snežni indeks (NDSI, mreža 20 m) istih posnetkov do 700 m od ceste: Bâlea 2018–2025, Gudauri in Killar 2022–2025.
 - **Vir C**: že zapisano pri progi: `docs/proge/ujarras.md`, `docs/proge/santoantao.md`, `docs/proge/koli-dodelava.md`, `docs/proge/rastro.md`, `js/render.js` (`CLOUD_FOREST`: gozdna megla na `tapini`, `ella`, `ujarras`, `chamarel`), `tools/realizem9/s2barve.py` (Cusco brez snega).
-- **Sneg**: ob nobeni od teh cest ga poleti in tipično jeseni ni, zato ga predlog ne dodaja. Zimski sneg in stare krpe po posnetkih (»Sneg 2«, 6. 12.) igra že ima. Rahlega naletavanja ni potrdil noben vir.
+- **Sneg**: poleti ga ob nobeni od teh cest ni. Jeseni ga pokaže samo Bâlea, in to ne vsako leto: ob cesti v 6 od 25 jasnih oktobrskih posnetkov (24 %), do 700 m od nje v 10 od 25 (40 %); vnos `jeseni: 2070` je tak dan (10. 10. 2022), brez njega je Bâlea jeseni gola kot v drugih treh četrtinah posnetkov. Drugje predlog snega ne dodaja. Zimski sneg in stare krpe po posnetkih (»Sneg 2«, 6. 12.) igra že ima. Rahlega naletavanja ni potrdil noben vir.
 
 ## Tveganja
 

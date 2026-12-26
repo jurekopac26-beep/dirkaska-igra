@@ -9,8 +9,8 @@
    clouds' heights), only its cells near the car in the index buffer. Its fragments look up along the line of sight through a layer
    `debelina` m thick: at a few heights the noise says whether there is cloud, its slope against the sun how light it is; so a scrap has a
    thickness, a sunny and a shady side and thin, torn edges, all in one layer (a phone fills each pixel once). The light is the scene's
-   own (the sun, the sky, the fog: found by drawing), so the dusk, the night and the rain come by themselves; rain brings more of them, lower
-   and greyer. The noise is each track's own texture (out.ownTex: gone with the track).
+   own (the sun, the sky, the fog: found by drawing), so the dusk, the night and the rain come by themselves; rain brings more of them, and
+   greyer. The noise is each track's own texture (out.ownTex: gone with the track).
    ========================================================================= */
 (function () {
   'use strict';
@@ -23,7 +23,7 @@
   const sst = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
   const SEASON = { summer: 'poleti', autumn: 'jeseni', winter: 'pozimi' };
   const pick = (v, s) => v == null ? null : typeof v === 'object' && !Array.isArray(v) && ('poleti' in v || 'jeseni' in v || 'pozimi' in v) ? (v[SEASON[s]] == null ? null : v[SEASON[s]]) : v;
-  const seasonNow = (out) => out.ownSeason && out.season ? out.season : typeof Render !== 'undefined' && Render.atmos ? Render.atmos.season : 'summer';
+  const seasonNow = (out) => out.forceSeason ? out.forceSeason : out.ownSeason && out.season ? out.season : typeof Render !== 'undefined' && Render.atmos ? Render.atmos.season : 'summer';
 
   /* ---- the noise: 256 x 256, repeating; r the scraps (every value as often as any other, so 1 - r > share is that share of the ground),
      g and b its slope along x and z, a where they gather (another, coarser noise, spread the same way) ---- */
@@ -202,11 +202,11 @@
     '  #endif',
     '  gl_FragColor = vec4( gl_FragColor.rgb * al, al + ( 1.0 - al ) * sh );', '}'].join('\n');
 
-  function clouds(T, out, V, base, tier) {
+  function clouds(T, out, V, base, tier, tex) {
     const O = V.oblaki, S = sheet(T, out, V, base); if (!S) return null;
     const U = THREE.UniformsUtils.merge([THREE.UniformsLib.fog]), ang = 0.6;
     Object.assign(U, {
-      uT: { value: noiseTex(out) }, uO: { value: new THREE.Vector4() }, uF: { value: new THREE.Vector4(0, 0, SHOW, 24) }, uR: { value: new THREE.Vector2(Math.cos(ang), Math.sin(ang)) },
+      uT: { value: tex() }, uO: { value: new THREE.Vector4() }, uF: { value: new THREE.Vector4(0, 0, SHOW, 24) }, uR: { value: new THREE.Vector2(Math.cos(ang), Math.sin(ang)) },
       uK: { value: new THREE.Vector4(1, 0.45, O.debelina || 5, 0.34) }, uC: { value: new THREE.Vector4(1.5, 0.8, 0.2, 5) },
       uL: { value: new THREE.Color(1, 1, 1) }, uS: { value: new THREE.Color(0.7, 0.75, 0.82) }, uN: { value: new THREE.Vector3(0, 1, 0) }
     });
@@ -251,19 +251,73 @@
     m.visible = C.n > 0;
   }
 
-  function add(out, T, opts) {
+  /* ------------------------------------------------------------------- snow -------------------------------------------------------------
+     On the ground's own material (no draw more): above the season's snow line (`sneg.poleti`, `sneg.jeseni`: m above the sea, where half
+     of a north face is white) and in the old patches a source shows (`sneg.zaplate`: x, z, radius in m). By the measured autumn's first
+     snow (Sentinel-2, Bâlea): the flat keeps it some 120 m higher than a north face, a south face not at all for hundreds of metres; the
+     steeper the less, a rock wall stays bare; the edge is torn by the same noise as the clouds. The winter's snow is js/world-sneg.js's and the worlds' own. */
+  const FRESH = [0.98, 1.0, 1.04], OLD = [0.86, 0.87, 0.9], ZN = 16, NONE = 3e4;   // (new snow, last winter's; at most so many patches; a line that no ground reaches)
+  const NVD = 'varying vec3 vViP;\nvarying vec3 vViN;\n', NVB = '  vViP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vViN = ( vec4( transformedNormal, 0.0 ) * viewMatrix ).xyz;\n';
+  const nfs = (n) => [
+    '{ vec3 viN = normalize( vViN ); vec2 viQ = vViP.xz;',
+    '  float viA = texture2D( viT, viQ / 283.0 + 0.17 ).a, viB = texture2D( viT, viQ.yx / 71.0 + 0.41 ).r, viE = texture2D( viT, viQ / 9.7 ).r, viF = texture2D( viT, viQ.yx / 2.3 ).r;',
+    '  float viS = smoothstep( - uViL.w, uViL.w, vViP.y + uViL.x - uViL.y - uViL.z * ( 120.0 + 300.0 * viN.z + 900.0 * max( viN.z, 0.0 ) ) - 520.0 * max( 0.74 - viN.y, 0.0 ) + ( viA - 0.5 ) * 110.0 + ( viB - 0.5 ) * 110.0 + ( viE - 0.5 ) * 62.0 );',
+    '  viS = smoothstep( 0.0, 1.0, viS * 1.7 - 0.7 * viF ) * smoothstep( 0.26, 0.42, viN.y ); vec3 viC = vec3( ' + FRESH.map(v => v.toFixed(2)).join(', ') + ' );',
+    n ? '  float viO = 0.0; for ( int i = 0; i < ' + n + '; i ++ ) viO = max( viO, 1.0 - smoothstep( 0.78, 0.9, length( viQ - uViZ[ i ].xy ) / uViZ[ i ].z + ( viB - 0.5 ) * 0.7 + ( viE - 0.5 ) * 0.22 ) );\n' +
+      '  viC = mix( viC, vec3( ' + OLD.map(v => v.toFixed(2)).join(', ') + ' ) * ( 0.93 + 0.1 * viB ), viO ); viS = max( viS, viO );' : '',
+    '  diffuseColor.rgb = mix( diffuseColor.rgb, viC * ( 0.95 + 0.06 * viE ), viS * 0.96 );',
+    '  VI_REST }\n'].join('\n');
+  function coat(m, U, n) {   // on top of what the material's shader has already
+    const prev = m.onBeforeCompile, key = 'visina' + n + '|' + m.customProgramCacheKey(), at = '#include <specularmap_fragment>';
+    m.onBeforeCompile = (sh, r) => {
+      prev.call(m, sh, r);
+      const vs = sh.vertexShader, end = vs.lastIndexOf('}');
+      if (!sh.fragmentShader.includes(at) || end < 0 || !vs.includes('#include <defaultnormal_vertex>')) return;
+      Object.assign(sh.uniforms, U);
+      sh.vertexShader = vs.slice(0, end).replace('#include <common>', '#include <common>\n' + NVD) + NVB + vs.slice(end);
+      const pk = /float pkE = /.test(sh.fragmentShader) ? 'pkE *= 1.0 - 0.8 * viS; pkW = max( pkW, viS );' : '';   // (js/world-pikes.js's ground: smoother, and it sparkles)
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + NVD + 'uniform sampler2D viT;\nuniform vec4 uViL;\n' + (n ? 'uniform vec3 uViZ[ ' + n + ' ];\n' : ''))
+        .replace(at, nfs(n).replace('VI_REST', pk) + at);
+    };
+    m.customProgramCacheKey = () => key; m.needsUpdate = true;
+  }
+  function snow(out, W, base, id0, tex) {   // null: none in any season
+    const by = (k) => { const l = W[SEASON[k]], z = W.zaplate, Z = (Array.isArray(z) ? k === 'summer' && z : z && z[SEASON[k]]) || []; return { line: typeof l === 'number' ? l : NONE, Z: Z.slice(0, ZN) }; };
+    const S = { by: { summer: by('summer'), autumn: by('autumn') }, sea: null, n: 0, U: null, mats: [] }, A = [S.by.summer, S.by.autumn];
+    if (!out.ground || A.every(a => a.line === NONE && !a.Z.length)) return null;
+    out.ground.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && m.isMeshLambertMaterial && m.id > id0 && !S.mats.includes(m)) S.mats.push(m); });
+    if (!S.mats.length) return null;   // (only this build's own materials: one that other tracks use too would carry the snow to them)
+    S.n = Math.max(A[0].Z.length, A[1].Z.length);
+    S.U = { viT: { value: tex() }, uViL: { value: new THREE.Vector4(base, NONE, W.lega == null ? 1 : W.lega, W.mehko || 24) } };
+    if (S.n) S.U.uViZ = { value: Array.from({ length: S.n }, () => new THREE.Vector3()) };
+    for (const m of S.mats) coat(m, S.U, S.n);
+    lie(S, out); return S;
+  }
+  function lie(S, out) {   // the season's line and patches (the season may change on a living world: Render.setAtmos)
+    const sea = seasonNow(out); if (S.sea === sea) return; S.sea = sea;
+    const A = S.by[sea]; S.U.uViL.value.y = A ? A.line : NONE;
+    for (let i = 0; i < S.n; i++) { const q = A && A.Z[i]; S.U.uViZ.value[i].set(q ? q[0] : 0, q ? q[1] : 0, q ? q[2] : 0.01); }
+  }
+  function add(out, T, opts, id0) {
     const V = T.def.visina, D = T.def.dem, tier = opts && opts.tier; if (!out.ownTex) out.ownTex = [];
     const base = V.base != null ? V.base : D && D.base != null ? D.base : T.def.alt ? T.def.alt[0] - T.hy[Math.round((T.startS || 0) / T.ds)] : 0;
-    const X = { base, oblaki: V.oblaki && out.groundH ? clouds(T, out, V, base, tier == null ? 2 : tier) : null };
+    let tx = null; const tex = () => tx || (tx = noiseTex(out));   // (one texture for both)
+    const X = { base, oblaki: V.oblaki && out.groundH ? clouds(T, out, V, base, tier == null ? 2 : tier, tex) : null, sneg: V.sneg ? snow(out, V.sneg, base, id0, tex) : null };
     out.dyn.visina = X;
     const prev = out.dyn.ext;
-    out.dyn.ext = function (t, car, cam, race) { if (prev) prev.apply(this, arguments); if (X.oblaki) step(X.oblaki, V, out, t, car, cam, race); };
+    out.dyn.ext = function (t, car, cam, race) { if (prev) prev.apply(this, arguments); if (X.sneg) lie(X.sneg, out); if (X.oblaki) step(X.oblaki, V, out, t, car, cam, race); };
   }
 
-  const build = World.build;
+  // (a build in steps starts in World.begin: this build's materials are numbered after the mark set there)
+  const entry = (track) => { const d = track && track.def; return d && !d.test && !d.pending && d.visina || null; }, MARK = new WeakMap();
+  const mark = (track) => { const V = entry(track); if (V && V.sneg) MARK.set(track, new THREE.Material().id); };
+  const build = World.build, begin = World.begin;
+  if (begin) World.begin = function (scene, track) { mark(track); return begin.apply(this, arguments); };
   World.build = function (scene, track, tex, opts) {
-    const o = build.apply(this, arguments), d = track && track.def;
-    if (d && d.visina && !d.test && !d.pending && o && o.root && o.dyn) { try { add(o, track, opts); } catch (e) { if (typeof console !== 'undefined') console.warn('visina', e); } }
+    const V = entry(track); if (V && !MARK.has(track)) mark(track);
+    const o = build.apply(this, arguments);
+    if (V && o && o.root && o.dyn) { try { add(o, track, opts, MARK.get(track)); } catch (e) { if (typeof console !== 'undefined') console.warn('visina', e); } }
+    if (V) MARK.delete(track);
     return o;
   };
 })();
