@@ -872,17 +872,19 @@
     root.traverse((o) => { const m = o.isMesh && !Array.isArray(o.material) ? o.material : null; if (!m || !m.isMeshLambertMaterial || done.has(m)) return;
       if (m.map === grit) { done.add(m); verge(m); } else if (mas && m.map === mas) { done.add(m); walls(m, out); } else if (o.isInstancedMesh && m !== out.matV && m.customProgramCacheKey() === 'ouCut') { done.add(m); leafy(m, out); }  });
     if (EM && out.dyn && out.dyn.wet && out.dyn.wet.ground) EM.color = out.dyn.wet.ground.color;   // (one colour for both: in the rain the strip darkens with the ground)
-    if (CARD && LOD.tier > 0) {   // (NIZKA's levels of detail set their own shapes every frame, so the shared bushes stay there)
+    if (CARD) {   // (NIZKA's levels of detail set their own shapes every frame: there the shared bushes keep their shape, only size and hue change)
       const B = {}, seen = new Set(), HUE = [[0.86, 0.9, 0.96], [1.12, 1, 0.92], [1.12, 1.04, 0.93], [0.92, 1.06, 0.98], [1, 0.95, 0.9]]; let nm = 0;
       root.traverse((o) => { const g = o.geometry, m = o.material; if (!o.isInstancedMesh || !m || m === CARD || !m.customProgramCacheKey || m.customProgramCacheKey() !== 'ouCut-pm') return;
         const C = g.attributes.color, k = g.index ? g.index.count : g.attributes.position.count, green = C && C.getY(0) > C.getX(0) * 1.12;
-        if (!green && C && (k === 297 || k === 99) && !seen.has(C)) { const q = k === 99 ? [0.66, 0.79, 0.86] : [0.79, 0.96, 0.9]; seen.add(C); for (let i = 0; i < C.count; i++) C.setXYZ(i, C.getX(i) * q[0], C.getY(i) * q[1], C.getZ(i) * q[2]); C.needsUpdate = true; }   // (the small stones and the flat slabs: basalt, not mauve)
+        if (!green && C && (k === 297 || k === 99) && !seen.has(C)) { const q = k === 99 ? [0.7, 0.765, 0.84] : [0.82, 0.9, 0.95]; seen.add(C); for (let i = 0; i < C.count; i++) C.setXYZ(i, C.getX(i) * q[0], C.getY(i) * q[1], C.getZ(i) * q[2]); C.needsUpdate = true; }   // (the small stones and the flat slabs: basalt, not mauve; never greener than red, or leafy() would cut leaves into them)
         if (!green || !g.index || (k !== 360 && k !== 240)) return;
-        const e = k === 240 ? 2 : nm++ % 2, G = B[e] = B[e] || (e === 2 ? matGeo() : bushGeo(e)), n = new THREE.BufferGeometry(); for (const q in G.attributes) n.setAttribute(q, G.attributes[q]); n.setIndex(G.index); n.boundingSphere = g.boundingSphere; o.geometry = n; o.material = CARD; g.dispose();
+        const F = [1, 1, 1];
+        if (LOD.tier > 0) { const e = k === 240 ? 2 : nm++ % 2, G = B[e] = B[e] || (e === 2 ? matGeo() : bushGeo(e)), n = new THREE.BufferGeometry(); for (const q in G.attributes) n.setAttribute(q, G.attributes[q]); n.setIndex(G.index); n.boundingSphere = g.boundingSphere; o.geometry = n; o.material = CARD; g.dispose(); }
+        else { const a = [0, 0, 0]; for (let i = 0; i < C.count; i++) { a[0] += C.getX(i); a[1] += C.getY(i); a[2] += C.getZ(i); } for (let q = 0; q < 3; q++) F[q] = [0.175, 0.232, 0.128][q] * C.count / a[q]; }   // (the shared dark green to the green of the bushes above)
         if (seen.has(o.instanceMatrix)) return; seen.add(o.instanceMatrix); const M = o.instanceMatrix.array, K = o.instanceColor && o.instanceColor.array;
         for (let i = 0; i < o.count; i++) {   // each of its own size (never wider than the shared builder's place for it) and hue: dark, olive, dry, fresh
           const p = i * 16, h = (v) => { const t = Math.sin(M[p + 12] * 12.9898 + M[p + 14] * 78.233 + v * 37.719) * 43758.5453; return t - Math.floor(t); }, w = 0.62 + 0.38 * h(1), y = (0.72 + 0.34 * h(2)) * (0.6 + 0.4 * w), H = HUE[Math.floor(h(3) * 4.999)], l = 0.86 + 0.3 * h(4);
-          for (let q = 0; q < 3; q++) { M[p + q] *= w; M[p + 4 + q] *= y; M[p + 8 + q] *= w; if (K) K[i * 3 + q] *= H[q] * l; }
+          for (let q = 0; q < 3; q++) { M[p + q] *= w; M[p + 4 + q] *= y; M[p + 8 + q] *= w; if (K) K[i * 3 + q] *= H[q] * l * F[q]; }
         }
         o.instanceMatrix.needsUpdate = true; if (K) o.instanceColor.needsUpdate = true; }); }
     if (CARD) {   // the cards' shadow: the leaves cut out of it too; on the low details the shared shadow copy of a tree (a diamond) gets four crossed sprays instead
