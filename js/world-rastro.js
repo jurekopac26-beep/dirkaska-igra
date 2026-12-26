@@ -313,9 +313,12 @@
     const root = new THREE.Group(); scene.add(root);
     const out = { root, dyn: {}, groundH: caGround, camFloor: caGround, props: [], farClip: true, ownTex: [], dust: [0.55, 0.42, 0.32] };
     vrPrep(); const hGrid0 = API.VR.G.h.slice(); API.VR.hfix = rrRob;   // (before any of the ground is read)
-    const slope0 = (x, z) => {   // the slope as it was before the plateau's rim was raised (a grid of its own), for the places of the rocks: their random sequence runs on along the whole track, so none of them moves
-      if (x < -610 || x > -485 || z < -394 || z > -46) return caSlope(x, z);
-      const G = API.VR.G, h = G.h; G.h = hGrid0; API.VR.hfix = null; try { return caSlope(x, z); } finally { G.h = h; API.VR.hfix = rrRob; } };
+    // the ground as it was before the plateau's rim was raised (a grid of its own): for the places of the rocks (their random sequence runs on along the
+    // whole track, so none of them moves) and for the rule of the rails (the barriers' kinds stay as in js/data/ograje.js, which the knocks read)
+    const railMap0 = new Map(), prej = (f, x, z) => {
+      if (x < -610 || x > -485 || z < -394 || z > -46) return f(x, z);
+      const G = API.VR.G, h = G.h, r = G.rail; G.h = hGrid0; G.rail = railMap0; API.VR.hfix = null; try { return f(x, z); } finally { G.h = h; G.rail = r; API.VR.hfix = rrRob; } };
+    const slope0 = (x, z) => prej(caSlope, x, z), rail0 = (x, z) => prej(API.caGroundRail, x, z);
     const P = API.VR, iE = N - 1, sStart = T.startS, sFin = T.finishS, base = P.D.base;
     P.c1 = valueNoise2(811, 150); P.c2 = valueNoise2(812, 64); P.c3 = valueNoise2(813, 210); P.c4 = valueNoise2(814, 120); P.c5 = valueNoise2(815, 26);
     P.fin = [T.px[T.finishIdx], T.pz[T.finishIdx]];
@@ -597,7 +600,7 @@
       for (const c of T.corners) if (c.sev >= 2) { const sd = -c.dir > 0 ? 1 : 0; for (let k = Math.max(0, c.i0 - 8); k <= Math.min(N - 1, c.i1 + 8); k++) need[sd][k] = 1; }
       for (let i = 0; i < N; i += 2) for (const side of [-1, 1]) { const bar = side > 0 ? T.br[i] : T.bl[i];
         for (const d of [4, 8, 13, 19, 26]) { const o = side * (bar + d);
-          if (API.caGroundRail(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
+          if (rail0(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
       const iWall = T.idx(sStart + 2568), wl = zid = [new Uint8Array(N), new Uint8Array(N)];
       const zidF = [new Float32Array(N), new Float32Array(N)], zidO = [new Float32Array(N), new Float32Array(N)];   // (the wall's foot from the road's height and how far its outer face stands past Q's line, [left, right])
       const iS0 = T.idx(sStart + 40), iS1 = T.idx(sFin - 40), steel = [0.8, 0.82, 0.84], steelB = [0.56, 0.58, 0.6], postC = [0.48, 0.49, 0.52];
