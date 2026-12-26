@@ -20,7 +20,7 @@
      dry weeks, grey sandstone and schist in the cuttings; Bulgaria's road markings (white, the centre line dashed 3 m / 6 m on the main road)
      and its signs (the warning triangles, the red and white chevrons), a steel barrier on the drop ---- */
   const LOOK = API.PL_LOOK.sipka = {
-    seed: 6600, board: 'SHIPKA', sub: 'STARA PLANINA', banner: ['SHIPKA PASS', '4 HAIRPINS · SHIPKA PEAK'],
+    seed: 6600, eaves: 1, board: 'SHIPKA', sub: 'STARA PLANINA', banner: ['SHIPKA PASS', '4 HAIRPINS · SHIPKA PEAK'],
     grass: [0.4, 0.5, 0.25], grassDry: [0.56, 0.55, 0.34], grassLush: [0.32, 0.47, 0.2], shrub: [0.17, 0.27, 0.13],
     rock: [0.52, 0.5, 0.46], rockWarm: [0.58, 0.53, 0.46], lichen: [0.38, 0.39, 0.33], scree: [0.6, 0.58, 0.54],
     sat: 0.55, satV: 1.25, snowLine: 9000, snowC: [1.0, 1.02, 1.06],

@@ -45,3 +45,9 @@ Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom 
 - **Česar ob cesti ni v igri, v OpenStreetMap pa je**: zid pri km 3,26 (pot 228197122, ~3,3 m za mejo vožnje; ni bil med odločenima zidovoma), kratke dovozne ceste, klopi pri km 4,59 in majhno pokopališče pri km 4,10 levo (po odločitvi 24. 12. se ne dodajo), parkirani avti.
 
 Podatke proge pripravi `tools/proga/proga.py` (`python3 tools/proga/proga.py sipka --zapisi`, samo višine `--visine`, nastavitve v `tools/proga/proge.json`). Vire glej v `README.md` pod »Zasluge«.
+
+## Strehe hiš (24. 12. 2026)
+
+- **Svetel pas v senci hiš**, ista napaka kot na Savusavuju (`docs/proge/savusavu.md`): napušč strehe je bil brez spodnje strani, zato je sonce sijalo skozenj. Hiše imajo zdaj spodnjo stran napušča (`eaves` v `PL_LOOK.sipka`, `js/world-sipka.js`): svetel pas v senci hiš pri 2775 m izgine.
+- Hiš s to streho: 19; +114 oglišč v celi progi, klicev risanja nič več. Cesta, trki in teren so isti.
+- [Prej/zdaj, 2775 m](../slike/realizem/strehe-sipka-2775-pred-po.webp). Preverjeno samo na suhem, podnevi, kakovost NIZKA. Golden za `sipka` je treba osvežiti (`golden.yml`).
