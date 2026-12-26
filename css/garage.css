@@ -138,8 +138,8 @@ svg { display: block; }
 .g-namerow { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 @keyframes g-in { from { opacity: 0; transform: translateX(18px); } }
 .g-cars2 { display: flex; gap: 12px; margin-bottom: 12px; }
-/* (each car's button: « or », its picture, its name; the picture big, its foot in the button, a tall car's top over its edge (8. 11.),
-   in the middle between the arrow and the name) */
+/* (each car's button: « or », its picture, its name; the picture big, the whole car in the button, its wheels on one line (js/garage.js thumbArg, 26. 12. 2026),
+   in the middle between the arrow and the name; these two over it, the name a word a line: more room for the car) */
 .g-cb { position: relative; flex: 1 1 0; min-width: 0; height: 64px; border-radius: 16px; overflow: visible; display: flex; align-items: center; gap: 2px; padding: 0 7px;
   background: linear-gradient(180deg, #4a5c80, #33415f); border: 2px solid #8496ba; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .22), 0 5px 0 #171e2e, 0 8px 22px rgba(0, 0, 0, .45); }   /* (N15: the shape of the »Kupi« button (its thick foot, a light line on top, its shade), the colour the grey blue of the back button's kind, lighter than the ground) */
 .g-cb:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .22), 0 2px 0 #171e2e; }
@@ -149,7 +149,8 @@ svg { display: block; }
    the name) */
 @supports (width: 1cqw) { .g-cb .th img { bottom: calc(9px - min(48%, 30cqw + 1px)); height: min(152%, 94cqw + 4px); } }
 .g-cb b { flex: none; font: italic 900 24px/1 var(--f); color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .55), 0 0 8px rgba(0, 0, 0, .6); transform: translateY(-2px); }
-.g-cb .nm { flex: none; max-width: 36%; font: italic 900 12px/1.05 var(--f); letter-spacing: .02em; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .6), 0 0 8px rgba(0, 0, 0, .7);
+.g-cb b, .g-cb .nm { position: relative; z-index: 1; }
+.g-cb .nm { flex: none; width: min-content; max-width: 36%; font: italic 900 12px/1.05 var(--f); letter-spacing: .02em; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .6), 0 0 8px rgba(0, 0, 0, .7);
   text-transform: uppercase; overflow-wrap: normal; pointer-events: none; }
 .g-cb.prev .nm { text-align: right; }
 .g-cb.next .nm { text-align: left; }
