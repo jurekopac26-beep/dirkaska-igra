@@ -122,6 +122,7 @@
         const [cx, cz] = ua ? [bx, bz] : [ax, az], hd = Math.atan2(bz - az, bx - ax), y = Math.min(nrGround(cx, cz), lv[ua ? k + 1 : k]), c = Math.cos(hd), s = Math.sin(hd), g = scen.get(cx, cz);
         box(g, cx, y - 0.8, cz, 0.5, 2.6, HW * 2 + 1.6, hd, conc, [0.68, 0.68, 0.66]);
         for (const sd of [-1, 1]) box(g, cx - s * sd * (HW + 0.6) + c * (ua ? 1.4 : -1.4), y - 0.8, cz + c * sd * (HW + 0.6) + s * (ua ? 1.4 : -1.4), 2.6, 2.0, 0.4, hd, conc, [0.68, 0.68, 0.66]);
+        kgMouth(g, cx, y, cz, c, s, ua ? 1 : -1, HW, conc);
         exclPush(cx, cz, 5); CR.avoid(cx, cz, 4); st.culverts++; }
       if (ua || ub) continue;
       const l = Math.hypot(bx - ax, bz - az) || 1, [nax, naz] = nrm[k], [nbx, nbz] = nrm[k + 1];
@@ -140,8 +141,57 @@
     const bm = new THREE.MeshLambertMaterial({ map: kgBankPic(), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
     if (out.ownTex) out.ownTex.push(bm.map);
     for (const rb of tiles.values()) { const m = new THREE.Mesh(rb.geometry(), bm); m.geometry.attributes.color.noSeason = true; m.receiveShadow = true; m.renderOrder = 1; m.name = 'river-bank'; root.add(m); }
+    kgSedge(root, pts, nrm, lv, (k, o) => far(pts[k][0], pts[k][1]) || under(pts[k][0] + nrm[k][0] * o, pts[k][1] + nrm[k][1] * o), mouth, st, scen);
     st.river = Math.round(st.river);
     // (the alders on its banks: kgTrees, where the canopy map has them)
+  }
+
+  // a culvert's mouth, on its plain headwall: a coping over it, the dark opening to the water under a lintel, a railing of galvanised tube
+  // on top (a drop into the water by a road) and stones tipped in the water's edge at the wing walls against the current. (cx, y, cz): the wall's middle
+  // at the water, (c, s): along the stream, out: +1 or -1 to the water's side. The map (OSM) has only that the river goes under the road:
+  // its size and shape are an estimate (docs/proge/kagerod-raziskava.md)
+  function kgMouth(g, cx, y, cz, c, s, out, HW, conc) {
+    const hd = Math.atan2(s, c), W = HW * 2 + 1.6, at = (d, e) => [cx + c * out * d - s * e, cz + s * out * d + c * e], put = (d, e, y0, sx, sy, sz, col, top) => { const [x, z] = at(d, e); box(g, x, y + y0, z, sx, sy, sz, hd, col, top || col); };
+    const GALV = [0.6, 0.63, 0.65], DARK = [0.04, 0.045, 0.045], T = 1.8;
+    put(0, 0, T, 0.74, 0.16, W + 0.3, [0.66, 0.66, 0.63], [0.74, 0.74, 0.71]);
+    put(0.26, 0, -0.2, 0.06, 1.45, HW * 1.5, DARK); put(0.3, 0, 1.25, 0.14, 0.2, HW * 1.5 + 0.5, conc.map(v => v * 0.86));
+    const n = 5; for (let k = 0; k < n; k++) put(0, (k / (n - 1) - 0.5) * (W - 0.4), T + 0.16, 0.07, 1.05, 0.07, GALV);
+    for (const h of [0.6, 1.13]) put(0, 0, T + 0.1 + h, 0.06, 0.06, W - 0.33, GALV);
+    const R = rng(4421 + Math.round(cx * 7 + cz * 13));
+    for (const sd of [-1, 1]) for (let k = 0; k < 13; k++) { const [x, z] = at(1.6 + 4.6 * R(), sd * (HW - 1.9 + 0.7 * R())); kgStone(g, x, y - 0.05, z, 0.24 + 0.34 * R(), R); }
+  }
+
+  // a stone of the moraine, half in the ground: a six-sided, uneven dome
+  function kgStone(g, x, y, z, r, R) {
+    const n = 6, a0 = R() * TAU, h = r * (0.55 + 0.4 * R()), v = 0.34 + 0.2 * R(), col = [v, v * 0.98, v * 0.92], top = col.map(q => q * 1.18), P = [], Q = [], inn = [x, y - r, z];
+    for (let k = 0; k < n; k++) { const a = a0 + k * TAU / n, q = r * (0.8 + 0.4 * R()); P.push([x + Math.cos(a) * q, y - 0.15, z + Math.sin(a) * q]); Q.push([x + Math.cos(a) * q * 0.62, y + h * (0.75 + 0.3 * R()), z + Math.sin(a) * q * 0.62]); }
+    for (let k = 0; k < n; k++) { const m = (k + 1) % n; g.quadO(P[k], P[m], Q[m], Q[k], col, inn); }
+    g.quadO(Q[0], Q[1], Q[2], Q[3], top, inn); g.quadO(Q[0], Q[3], Q[4], Q[5], top, inn);
+  }
+
+  // the sedge and reed standing at the water's edge in uneven clumps, with gaps between (summer: green, winter: the dead straw), and single
+  // stones in the edge: the banks were a flat picture, so from behind the car the stream read as a dark strip. Nowhere under the road
+  // (skip) or in a culvert's mouth. Streams of random numbers of their own; the sedge a mesh without the winter's tint (its straw shows)
+  function kgSedge(root, pts, nrm, lv, skip, mouth, st, scen) {
+    const R = rng(6607), win = KGS === 'winter', sg = new Chunks(512, false), COL = win ? [[0.6, 0.5, 0.32], [0.5, 0.41, 0.27], [0.68, 0.59, 0.41]] : [[0.2, 0.32, 0.09], [0.27, 0.4, 0.13], [0.36, 0.43, 0.18]];
+    st.sedge = 0; st.stones = 0;
+    for (let k = 1; k < pts.length - 1; k++) for (const sd of [-1, 1]) {
+      const thick = 0.5 + 0.5 * Math.sin(k * 0.37 + sd * 1.9) * Math.sin(k * 0.113 + sd), m = thick > 0.62 ? 3 : thick > 0.4 ? 1 : 0;
+      for (let q = 0; q < m + 1; q++) {
+        const r1 = R(), r2 = R(), r3 = R(), stone = q === m, o = sd * (stone ? 1.9 + 0.8 * r1 : 2.15 + 0.75 * r1), al = (r2 - 0.5) * 3, x = pts[k][0] + nrm[k][0] * o + nrm[k][1] * al, z = pts[k][1] + nrm[k][1] * o - nrm[k][0] * al;
+        if (skip(k, o) || (stone && r3 > 0.2) || mouth.some(c => (c[0] - x) ** 2 + (c[1] - z) ** 2 < 20)) continue;
+        const y = Math.max(lv[k], nrGround(x, z));
+        if (stone) { kgStone(scen.get(x, z), x, y, z, 0.2 + 0.3 * R(), R); st.stones++; continue; }
+        const g = sg.get(x, z), nb = 9, H = (win ? 0.75 : 1.0) * (0.75 + 0.6 * r3); st.sedge++;
+        for (let b = 0; b < nb; b++) {   // (a blade: a thin leaning spike, seen from both sides)
+          const a = R() * TAU, e = 0.32 * R(), lean = (win ? 0.6 : 0.42) * R() * H + 0.08, h = H * (0.65 + 0.35 * R()), w = 0.05, cs = Math.cos(a), sn = Math.sin(a), bx = x + cs * e, bz = z + sn * e, c = COL[Math.floor(R() * 3)], lo = c.map(v => v * 0.55);
+          const A = [bx - sn * w, y - 0.1, bz + cs * w], B = [bx + sn * w, y - 0.1, bz - cs * w], C = [bx + cs * lean, y + h, bz + sn * lean];
+          g.tri(A, B, C, lo, lo, c); g.tri(B, A, C, lo, lo, c);
+        }
+      }
+    }
+    const n0 = root.children.length; sg.addTo(root, new THREE.MeshLambertMaterial({ vertexColors: true }), false, true);
+    for (const m of root.children.slice(n0)) { m.name = 'river-sedge'; m.geometry.attributes.color.noSeason = true; }
   }
 
   // the river's banks seen from above, across (the picture's width: 1.9 to 6.2 m past the middle of the stream) and 15 m along, closing on

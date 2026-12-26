@@ -404,13 +404,21 @@
   // the asphalt's see-through edges and, in winter, the thin snow on it: not a smooth fade between the 4 m squares' corners (it read as a
   // smear) but broken up by noise in the world's metres: tufts and earth over the edge, the snow in wind-drawn patches with an edge of
   // their own. Whole asphalt (alpha 1) and none (0) stay as they are
+  // PAVED: on the paddocks only (their picture lies in the world's metres: vUv * 4) the asphalt as it is laid: lanes 4.2 m wide along the
+  // yard, each a shade of its own, the seams between them dark with bitumen and here and there open, a crosswise seam where a day's work
+  // ended, a few newer, darker patches and oil stains. The yard was one even grey. Where they run is an estimate: the map has the outline alone
+  const PAVED = '\nif (abs(vUv.x * 4.0 - vKg.x) + abs(vUv.y * 4.0 - vKg.y) < 0.05) { vec2 p = vec2(dot(vKg, vec2(0.837, 0.547)), dot(vKg, vec2(-0.547, 0.837))); p.y += 0.05 * (kgN(vec2(p.x * 0.7, 3.0)) - 0.5);'
+    + ' float ln = floor(p.y / 4.2), fy = abs(fract(p.y / 4.2 + 0.5) - 0.5) * 4.2, px = p.x + 60.0 * kgH(vec2(ln, 7.0)), fx = abs(fract(px / 60.0 + 0.5) - 0.5) * 60.0, w = max(fwidth(p.y), fwidth(p.x)), k = 0.95 + 0.1 * kgH(vec2(ln, floor(px / 60.0)));'
+    + ' float seam = max(1.0 - smoothstep(0.03, 0.05 + w, fy), 0.8 * (1.0 - smoothstep(0.03, 0.05 + w, fx))) * min(1.0, 0.09 / (0.03 + w)) * (0.35 + 0.65 * smoothstep(0.3, 0.6, kgN(p * vec2(0.15, 1.0) + 40.0)));'
+    + ' vec2 c = vec2(px / 9.0, p.y / 4.2), ic = floor(c), f = (c - ic) * vec2(9.0, 4.2); float r = kgH(ic + 17.0); vec2 h = vec2(1.0 + 2.6 * kgH(ic + 5.0), 0.7 + 1.1 * kgH(ic + 11.0)), q = h - abs(f - vec2(4.5, 2.1)); float pt = r < 0.07 ? smoothstep(0.0, 0.05 + w, min(q.x, q.y)) : 0.0;'
+    + ' float oil = smoothstep(0.8, 0.95, kgN(vKg * 0.9 + 70.0)) * smoothstep(0.45, 0.7, kgN(vKg * 0.09 + 20.0)); diffuseColor.rgb *= k * (1.0 - 0.45 * seam) * (1.0 - 0.2 * pt) * (1.0 - 0.22 * oil); }';
   function raggedEdge(mat, winter) {
     mat.onBeforeCompile = (sh) => {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vKg;').replace('#include <project_vertex>', '#include <project_vertex>\nvKg = (modelMatrix * vec4(transformed, 1.0)).xz;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vKg; float kgH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float kgN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(kgH(i), kgH(i + vec2(1.0, 0.0)), f.x), mix(kgH(i + vec2(0.0, 1.0)), kgH(i + vec2(1.0, 1.0)), f.x), f.y); }')
-        .replace('#include <color_fragment>', '#include <color_fragment>\n{ vec2 q = ' + (winter ? 'vec2(dot(vKg, vec2(0.8, 0.6)) * 0.16, dot(vKg, vec2(-0.6, 0.8)) * 0.6)' : 'vKg * 1.1') + '; float n = 0.6 * kgN(q) + 0.28 * kgN(q * 2.7 + 9.0) + 0.12 * kgN(q * 7.1 + 3.0); diffuseColor.a = smoothstep(n * 0.7, n * 0.7 + 0.3, diffuseColor.a); }');
+        .replace('#include <color_fragment>', '#include <color_fragment>\n{ vec2 q = ' + (winter ? 'vec2(dot(vKg, vec2(0.8, 0.6)) * 0.16, dot(vKg, vec2(-0.6, 0.8)) * 0.6)' : 'vKg * 1.1') + '; float n = 0.6 * kgN(q) + 0.28 * kgN(q * 2.7 + 9.0) + 0.12 * kgN(q * 7.1 + 3.0); diffuseColor.a = smoothstep(n * 0.7, n * 0.7 + 0.3, diffuseColor.a); }' + PAVED);
     };
-    mat.customProgramCacheKey = () => (winter ? 'kgrobz' : 'kgrob');
+    mat.customProgramCacheKey = () => (winter ? 'kgrobz2' : 'kgrob2');
   }
 
   // the run-offs' gravel (Core: T.gravL / gravR, where the cars dig in: the same ground, only drawn anew) in place of the shared builder's
