@@ -428,7 +428,7 @@
     return lerp(lerp(qzCh[k], qzCh[k + 1], u), lerp(qzCh[k + nx], qzCh[k + nx + 1], u), v);
   };
   // the outlines: k = the crown's radius over the height; its parts b = [aside (of the radius), aside, middle, half its height (of the height), its share of the radius]
-  const QZ_KR = [{ k: 0.4, b: [[0, 0, 0.64, 0.34, 1]] }, { k: 0.5, b: [[0, 0, 0.79, 0.2, 1]] }, { k: 0.28, b: [[0, 0, 0.59, 0.4, 1]] }, { k: 0.4, b: [[0.24, 0.1, 0.74, 0.25, 0.76], [-0.42, -0.2, 0.5, 0.21, 0.6]] }];
+  const QZ_KR = [{ k: 0.4, b: [[0, 0, 0.64, 0.34, 1]] }, { k: 0.5, b: [[0, 0, 0.72, 0.26, 1]] }, { k: 0.28, b: [[0, 0, 0.59, 0.4, 1]] }, { k: 0.4, b: [[0.24, 0.1, 0.74, 0.25, 0.76], [-0.42, -0.2, 0.5, 0.21, 0.6]] }];
   // how tall a tree may stand (m over the ground, cells of 3 m) for the camera behind the car (landscape and portrait: js/render.js, chasePose) to see both edges of
   // the road before it, from the middle and both halves of the road, looking along the road and as it looked 9 m earlier (it turns in after the car)
   function qzCeil() {
@@ -484,54 +484,73 @@
       const R = r + 1.2, i0 = Math.max(0, Math.floor((x - R - x0) / C)), i1 = Math.min(cw - 1, Math.floor((x + R - x0) / C)), j0 = Math.max(0, Math.floor((z - R - z0) / C)), j1 = Math.min(ch - 1, Math.floor((z + R - z0) / C));
       for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const s = 255 * sstep(R, r * 0.55, Math.hypot(x0 + (i + 0.5) * C - x, z0 + (j + 0.5) * C - z)), c = j * cw + i; if (s > cv[c]) cv[c] = s; }
     }
-    return { list, cov: (x, z) => { const i = Math.floor((x - x0) / C), j = Math.floor((z - z0) / C); return i < 0 || j < 0 || i >= cw || j >= ch ? 0 : cv[j * cw + i] / 255; } };
+    const cov = (x, z) => { const i = Math.floor((x - x0) / C), j = Math.floor((z - z0) / C); return i < 0 || j < 0 || i >= cw || j >= ch ? 0 : cv[j * cw + i] / 255; }, T = API.T;
+    for (const t of list) {   // (e: at the edge, open towards the road or on three sides of eight; the others show only their tops)
+      const n = nrNear(t.x, t.z), i = n.i, s = n.lat < 0 ? 1 : -1; let c = 0, f = 0;
+      for (let k = 0; k < 8; k++) if (cov(t.x + Math.cos(k * TAU / 8) * (t.r + 1.8), t.z + Math.sin(k * TAU / 8) * (t.r + 1.8)) < 0.3) c++;
+      if (i >= 0) for (const q of [1.3, 3, 4.7]) if (cov(t.x + s * T.nx[i] * (t.r + q), t.z + s * T.nz[i] * (t.r + q)) < 0.35) f++;
+      t.e = c >= 3 || f >= 2;
+    }
+    return { list, cov };
   }
-  // the trees in two meshes to a square of 160 m: the wood (a leaning trunk, its branches and the crown's dark inside, which casts the shadow) and the foliage
-  // (bunches of leaves with qzLeafTex's picture, ragged at their rims); fewer branches and bunches away from the road
+  /* the trees in two meshes to a square of 160 m. The foliage: a body of leaves (an uneven dome with qzLeafTex's picture, light on top, dark and
+     ragged at its lower rim) and on it bunches of leaves of uneven size, light in the middle, darker at their ragged rims. The wood, at the thickets'
+     edges by the road: the trunk, the branches out into the crown and within the crown the core that casts its shadow. The trees inside the thickets
+     and away from the road show only their tops: no wood, fewer bunches, the crown down into the shrubs */
   function qzTrees({ root }, st, tr) {
-    const parts = new Map(), LF = [[0.31, 0.58, 0.31], [0.26, 0.52, 0.27], [0.36, 0.59, 0.33], [0.23, 0.47, 0.27], [0.39, 0.57, 0.31]].map((c) => qzLeaf(c, 'tree')), BK = [[0.36, 0.31, 0.26], [0.42, 0.38, 0.33], [0.3, 0.25, 0.21]];
+    const parts = new Map(), UV = 1 / 4.2, LF = [[0.5, 0.68, 0.42], [0.42, 0.61, 0.37], [0.56, 0.7, 0.45], [0.38, 0.57, 0.37], [0.59, 0.68, 0.42]].map((c) => qzLeaf(c, 'tree')), BK = [[0.42, 0.37, 0.31], [0.5, 0.46, 0.4], [0.34, 0.29, 0.25]];
     const limb = (g, A, B, ra, rb, m, c) => {
       const ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2], l = Math.hypot(ux, uy, uz) || 1, q = Math.hypot(ux, uz), ax = q > 1e-3 ? uz / q : 1, az = q > 1e-3 ? -ux / q : 0, bx = uy * az / l, by = (uz * ax - ux * az) / l, bz = -uy * ax / l, i0 = g.p.length / 3;
       for (let k = 0; k < m; k++) {
         const t = k / m * TAU, s = Math.cos(t), w = Math.sin(t), nx = ax * s + bx * w, ny = by * w, nz = az * s + bz * w, j = i0 + 2 * k, e = i0 + 2 * ((k + 1) % m);
-        g.p.push(A[0] + nx * ra, A[1] + ny * ra, A[2] + nz * ra, B[0] + nx * rb, B[1] + ny * rb, B[2] + nz * rb); g.n.push(nx, ny, nz, nx, ny, nz); g.c.push(c[0], c[1], c[2], c[0] * 0.7, c[1] * 0.7, c[2] * 0.7); g.i.push(j, e, e + 1, j, e + 1, j + 1);
+        g.p.push(A[0] + nx * ra, A[1] + ny * ra, A[2] + nz * ra, B[0] + nx * rb, B[1] + ny * rb, B[2] + nz * rb); g.n.push(nx, ny, nz, nx, ny, nz); g.c.push(c[0], c[1], c[2], c[0] * 0.6, c[1] * 0.6, c[2] * 0.6); g.i.push(j, e, e + 1, j, e + 1, j + 1);
       }
     };
-    const core = (g, x, y, z, R, V, m, c, rot) => {
-      const i0 = g.p.length / 3, v = (e, t, k) => { const a = Math.cos(e), s = Math.sin(e), nx = a * Math.cos(t) / R, ny = s / V, nz = a * Math.sin(t) / R, l = Math.hypot(nx, ny, nz); g.p.push(x + R * a * Math.cos(t), y + V * s, z + R * a * Math.sin(t)); g.n.push(nx / l, ny / l, nz / l); g.c.push(c[0] * k, c[1] * k, c[2] * k); };
-      v(Math.PI / 2, 0, 0.5); v(-Math.PI / 2, 0, 0.2); for (let k = 0; k < m; k++) { const t = rot + k / m * TAU; v(0.5, t, 0.46); v(-0.3, t, 0.3); }
-      for (let k = 0; k < m; k++) { const a = i0 + 2 + 2 * k, b = i0 + 2 + 2 * ((k + 1) % m); g.i.push(i0, b, a, b + 1, a + 1, a, b + 1, a, b, i0 + 1, a + 1, b + 1); }
+    const core = (g, x, y, z, R, V, m, c, out) => {
+      const i0 = g.p.length / 3; g.p.push(x, y + V, z, x, y - V, z); g.n.push(0, 1, 0, 0, -1, 0); for (const k of [0.4, 0.15]) g.c.push(c[0] * k, c[1] * k, c[2] * k);
+      for (let k = 0; k < m; k++) { const w = k / m * TAU, s = Math.cos(w), t = Math.sin(w), o = R * out(w), a = i0 + 2 + k, b = i0 + 2 + (k + 1) % m; g.p.push(x + o * s, y, z + o * t); g.n.push(s, 0, t); g.c.push(c[0] * 0.25, c[1] * 0.25, c[2] * 0.25); g.i.push(i0, b, a, i0 + 1, a, b); }
     };
-    const tuft = (g, x, y, z, nx, ny, nz, R, c, k, m, a, b, id) => {   // (a shallow dome of leaves facing n)
-      const q = Math.hypot(nx, nz), ax = q > 1e-3 ? nz / q : 1, az = q > 1e-3 ? -nx / q : 0, bx = ny * az, by = nz * ax - nx * az, bz = -ny * ax, i0 = g.p.length / 3, up = 0.34 * R, ou = hash3(a, b, id), ov = hash3(a, b, id + 1), t0 = ou * 9;
-      g.p.push(x + nx * up, y + ny * up, z + nz * up); g.n.push(nx, ny, nz); g.c.push(c[0] * k * 1.12, c[1] * k * 1.12, c[2] * k * 1.12, 1); g.u.push(ou, ov);
+    const body = (g, x, y, z, R, V, m, c, k, out, H, id) => {
+      const i0 = g.p.length / 3, v = (e, w, q, s, al) => {
+        const a = Math.cos(e), b = Math.sin(e), o = R * a * out(w) * q, cw = Math.cos(w), sw = Math.sin(w), X = x + o * cw, Y = y + V * b * q, Z = z + o * sw, nx = a * cw / R, ny = (b + 0.35) / V, nz = a * sw / R, l = Math.hypot(nx, ny, nz);
+        g.p.push(X, Y, Z); g.n.push(nx / l, ny / l, nz / l); g.c.push(c[0] * k * s, c[1] * k * s, c[2] * k * s, al); g.u.push((X + Y) * UV, (Z - Y) * UV);
+      };
+      v(Math.PI / 2, 0, 1, 1, 1);
+      for (let j = 0; j < m; j++) v(0.7, (j + 0.6 * H(id + j)) / m * TAU, 0.86 + 0.26 * H(id + 8 + j), 0.84, 1);
+      for (let j = 0; j < m; j++) v(-0.3, (j + 0.5 + 0.6 * H(id + 16 + j)) / m * TAU, 0.86 + 0.26 * H(id + 24 + j), 0.45, 0.24);
+      for (let j = 0; j < m; j++) { const e = (j + 1) % m, p = i0 + 1, q = p + m; g.i.push(i0, p + e, p + j, p + j, p + e, q + j, p + e, q + e, q + j); }
+    };
+    const tuft = (g, x, y, z, nx, ny, nz, R, c, k, m, H, id) => {   // (radius R, facing n)
+      const q = Math.hypot(nx, nz), ax = q > 1e-3 ? nz / q : 1, az = q > 1e-3 ? -nx / q : 0, bx = ny * az, by = nz * ax - nx * az, bz = -ny * ax, i0 = g.p.length / 3, up = 0.42 * R, ou = H(id), ov = H(id + 1), t0 = ou * 9;
+      g.p.push(x + nx * up, y + ny * up, z + nz * up); g.n.push(nx, ny, nz); g.c.push(c[0] * k * 1.2, c[1] * k * 1.18, c[2] * k * 1.12, 1); g.u.push(ou, ov);
       for (let j = 0; j < m; j++) {
-        const t = t0 + j / m * TAU, s = Math.cos(t), w = Math.sin(t), rr = R * (0.84 + 0.32 * hash3(a + j * 7, b, id + 2)), dx = ax * s + bx * w, dy = by * w, dz = az * s + bz * w, mx = 0.6 * nx + 0.8 * dx, my = 0.6 * ny + 0.8 * dy + 0.1, mz = 0.6 * nz + 0.8 * dz, l = Math.hypot(mx, my, mz) || 1;
-        g.p.push(x + dx * rr, y + dy * rr, z + dz * rr); g.n.push(mx / l, my / l, mz / l); g.c.push(c[0] * k * 0.7, c[1] * k * 0.7, c[2] * k * 0.7, 0.3); g.u.push(ou + s * rr / 2.6, ov + w * rr / 2.6); g.i.push(i0, i0 + 1 + j, i0 + 1 + (j + 1) % m);
+        const t = t0 + (j + 0.5 * H(id + 2 + j)) / m * TAU, s = Math.cos(t), w = Math.sin(t), h = H(id + 9 + j), rr = R * (0.78 + 0.44 * h), dn = 0.2 * R * h, dx = ax * s + bx * w, dy = by * w, dz = az * s + bz * w, mx = 0.5 * nx + 0.85 * dx, my = 0.5 * ny + 0.85 * dy + 0.1, mz = 0.5 * nz + 0.85 * dz, l = Math.hypot(mx, my, mz) || 1;
+        g.p.push(x + dx * rr - nx * dn, y + dy * rr - ny * dn, z + dz * rr - nz * dn); g.n.push(mx / l, my / l, mz / l); g.c.push(c[0] * k * 0.66, c[1] * k * 0.68, c[2] * k * 0.66, 0.2); g.u.push(ou + s * rr * UV, ov + w * rr * UV); g.i.push(i0, i0 + 1 + j, i0 + 1 + (j + 1) % m);
       }
     };
-    const RINGS = [[[1, 1.5], [4, 0.84], [6, 0.16]], [[1, 1.5], [5, 0.48]], [[1, 1.5], [3, 0.34]]], SIZE = [0.62, 0.8, 0.95];
     for (const t of tr.list) {
       const key = Math.floor(t.x / 160) + ',' + Math.floor(t.z / 160); let g = parts.get(key); if (!g) parts.set(key, g = { W: { p: [], n: [], c: [], i: [] }, L: { p: [], n: [], c: [], u: [], i: [] } });
-      const { a, b, x, y, z, h, r } = t, H = (k) => hash3(a, b, k), lod = t.dd < 14 ? 0 : t.dd < 32 ? 1 : 2, rot = H(71) * TAU, cr = Math.cos(rot), sr = Math.sin(rot), leaf = LF[Math.floor(H(72) * LF.length)], sh = 0.86 + 0.28 * H(73), bark = BK[Math.floor(H(74) * BK.length)];
-      const K = QZ_KR[t.sh], f = lerp(0.3, 0.42, H(75)) * h, tw = 0.016 * h + 0.04, F = [x + (H(76) - 0.5) * 0.1 * h, y + f, z + (H(77) - 0.5) * 0.1 * h]; let id = 80;
-      limb(g.W, [x, y - 0.4, z], F, tw * 1.25, tw * 0.8, lod ? 3 : 5, bark);
+      const { a, b, x, y, z, h, r } = t, H = (k) => hash3(a, b, k), lod = t.e && t.dd < 22 ? 0 : t.dd < 26 ? 1 : t.dd < 45 ? 2 : 3, rot = H(71) * TAU, cr = Math.cos(rot), sr = Math.sin(rot), leaf = LF[Math.floor(H(72) * LF.length)], sh = 0.86 + 0.28 * H(73), bark = BK[Math.floor(H(74) * BK.length)];
+      const K = QZ_KR[t.sh], two = K.b.length > 1, tw = 0.017 * h + 0.04, F = [x + (H(76) - 0.5) * 0.12 * h, y + lerp(0.26, 0.4, H(75)) * h, z + (H(77) - 0.5) * 0.12 * h]; let id = 80;
+      if (!lod) limb(g.W, [x, y - 0.4, z], F, tw * 1.3, tw * 0.85, 4, bark);
       for (const [ox, oz, cy, vy, s] of K.b) {
-        const R = r * s, V = vy * h, bx = x + (ox * cr - oz * sr) * r, by = y + cy * h, bz = z + (ox * sr + oz * cr) * r, nb = lod === 0 ? (K.b.length > 1 ? 2 : 4) : 1;
-        for (let k = 0; k < nb; k++) { const w = rot + (k + 0.6 * H(id++)) / nb * TAU, e = lod === 0 ? 0.5 : 0; limb(g.W, F, [bx + Math.cos(w) * R * e, by - V * 0.35, bz + Math.sin(w) * R * e], tw * 0.6, tw * 0.25, 3, bark); }
-        core(g.W, bx, by, bz, R * 0.74, V * 0.78, lod === 2 ? 5 : 6, leaf, rot);
-        const S = SIZE[lod] * Math.pow(R, 0.7) * Math.pow(V, 0.3);
-        RINGS[lod].forEach(([n, e0], q) => {
-          const nn = K.b.length > 1 && n > 3 ? n - 2 : n;
-          for (let k = 0; k < nn; k++, id += 4) {
-            const w = rot + q * 0.7 + (k + 0.35 * (H(id) - 0.5)) / nn * TAU, e = e0 + (H(id + 1) - 0.5) * 0.3, ce = Math.cos(e), se = Math.sin(e), nx = ce * Math.cos(w) / R, ny = se / V, nz = ce * Math.sin(w) / R, l = Math.hypot(nx, ny, nz);
-            tuft(g.L, bx + R * 0.72 * ce * Math.cos(w), by + V * 0.8 * se, bz + R * 0.72 * ce * Math.sin(w), nx / l, ny / l, nz / l, S * (0.86 + 0.28 * H(id + 2)), leaf, sh * lerp(0.8, 1.08, se) * (0.9 + 0.2 * H(id + 3)), lod === 2 ? 5 : 6, a, b, id + 100);
-          }
-        });
+        const R = r * s, V = vy * h * (lod ? 1.2 : 1), bx = x + (ox * cr - oz * sr) * r, by = y + cy * h - (lod ? 0.2 * vy * h : 0), bz = z + (ox * sr + oz * cr) * r, p1 = H(id) * TAU, p2 = H(id + 1) * TAU, out = (w) => 1 + 0.18 * Math.sin(2 * w + p1) + 0.12 * Math.sin(3 * w + p2);
+        const n = Math.max(1, Math.round([8, 5, 3, 1][lod] * (two ? 0.62 : 1))), s0 = lod ? 0.1 : -0.15, S0 = [0.5, 0.55, 0.62, 0.62][lod] * Math.pow(R, 0.65) * Math.pow(V, 0.35); id += 2;
+        body(g.L, bx, by, bz, R * 0.84, V * 0.86, [7, 6, 5, 5][lod], leaf, sh, out, H, id); id += 32;
+        for (let k = 0; k < n; k++, id += 24) {
+          const se = lerp(0.95, s0, (k + 0.2 + 0.6 * H(id)) / n), ce = Math.sqrt(1 - se * se), w = p1 + k * 2.4 + (H(id + 1) - 0.5) * 0.9, q = lerp(0.74, 0.9, H(id + 2)), cw = Math.cos(w), sw = Math.sin(w);
+          let nx = ce * cw / R, ny = se / V, nz = ce * sw / R, l = Math.hypot(nx, ny, nz); nx = nx / l + (H(id + 3) - 0.5) * 0.6; ny = ny / l + 0.2; nz = nz / l + (H(id + 4) - 0.5) * 0.6; l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l;
+          let X = bx + R * ce * q * out(w) * cw - x, Z = bz + R * ce * q * out(w) * sw - z, d = Math.hypot(X, Z); if (d > 0.84 * r) { X *= 0.84 * r / d; Z *= 0.84 * r / d; d = 0.84 * r; }
+          const S = Math.min(S0 * lerp(0.74, 1.26, H(id + 5)), (1.2 * r - d) / (1.2 * Math.max(0.35, ny))), Y = by + Math.min(V * q * se, V - 0.42 * S * ny);
+          tuft(g.L, x + X, Y, z + Z, nx, ny, nz, S, leaf, sh * lerp(0.76, 1.08, sstep(-0.2, 0.8, se)) * (0.88 + 0.24 * H(id + 6)), lod ? 5 : 6, H, id + 7);
+          if (!lod && k >= n - (two ? 2 : 3)) limb(g.W, F, [x + X * 0.8, Y - 0.2 * S, z + Z * 0.8], tw * 0.6, tw * 0.22, 3, bark);
+        }
+        if (!lod) core(g.W, bx, by, bz, R * 0.8, V * 0.72, 5, leaf, out);
       }
     }
     const wood = new THREE.MeshLambertMaterial({ vertexColors: true }), leaves = new THREE.MeshLambertMaterial({ map: qzLeafTex(), vertexColors: true, alphaTest: 0.3 });
     for (const g of parts.values()) for (const [q, mat, name] of [[g.W, wood, 'quezaltepeque drevesa les'], [g.L, leaves, 'quezaltepeque drevesa']]) {
+      if (!q.i.length) continue;
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(q.p, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(q.n, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(q.c, q.u ? 4 : 3)); if (q.u) geo.setAttribute('uv', new THREE.Float32BufferAttribute(q.u, 2)); geo.setIndex(q.i);
       const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; m.castShadow = !q.u; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = name; root.add(m);
     }
