@@ -213,6 +213,7 @@
   // where js/render.js seasonWorld packs the gravel roads with snow: no stones and no water to see on them
   function step(w, r, t, fog, dim, top, sun, snow) {
     U.P.value.set(w, r, t % 600, 0);
+    if (typeof World !== 'undefined' && World.prehod && Render.world) World.prehod.barve(Render.world);   // (the season repaints the ground: the road's rim and shoulder follow, js/world-prehod.js)
     U.H.value.copy(fog).multiplyScalar(dim); top(U.Z.value); U.S.value.copy(sun);
     const k = K.prod, s = snow ? 0 : 1, c = k.tone;
     k.uK.value.set(k.grain * s, k.blot * s, k.sun * s, k.film * s); k.uT.value.set(1 + (c[0] - 1) * s, 1 + (c[1] - 1) * s, 1 + (c[2] - 1) * s, k.pool * s);

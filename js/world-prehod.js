@@ -41,15 +41,15 @@
      verge's width there, p the place in the world. prT 0 bare .. 1 grass, prS earth in the thin grass, prZ the grain, prC tufts in the bare */
   const KNJ = (L) => `uniform sampler2D uPrN; uniform vec4 uPrV;
   float prT, prS, prZ, prC, prF;
-  vec3 prPrah(vec3 c) { float l = dot(c, vec3(.3, .59, .11)); return mix(c, l * vec3(1.07, 1., .88), .6) * mix(1.16, .84, smoothstep(.5, .85, l)); }
+  vec3 prPrah(vec3 c) { float l = dot(c, vec3(.3, .59, .11)), r = max(c.r, c.g * .93), z = smoothstep(0., .15, (c.g - max(c.r, c.b)) / max(c.g, .05)); return mix(vec3(r, min(c.g, r * .96), c.b), l * vec3(1.08, 1., .86), .5) * mix(mix(1.14, .92, z), .84, smoothstep(.5, .85, l)); }
   vec3 prZem(vec3 c) { return mix(prPrah(c), c, .4) * .8; }
   void prSloj(float e, float w, vec2 p) {
     float z = 1. / gl_FragCoord.w; prF = 1. - smoothstep(26., 70., z);
     vec4 a = texture2D(uPrN, p / 23.), b = texture2D(uPrN, vec2(p.x * .78 + p.y * .625, p.y * .78 - p.x * .625) / 6.7);
     ${L ? '' : 'w *= .4 + 1.2 * texture2D(uPrN, vec2(p.y * .8 - p.x * .6, p.x * .8 + p.y * .6) / 87.).g;'}
-    float am = .12 + .75 * w, g = w * (1.7 * a.r - .3) + am * (a.g * .65 + b.r * .65 - .65) + prF * min(1., .3 + 1.6 * w) * (.36 * (b.g - .5) + .18 * (b.b - .5));
+    float am = .05 + .8 * w, g = w * (1.7 * a.r - .3) + am * (a.g * .65 + b.r * .65 - .65) + prF * min(1., .3 + 1.6 * w) * (.36 * (b.g - .5) + .18 * (b.b - .5));
     float s = .04 + .0025 * z; prT = smoothstep(g - s, g + s, e);
-    float r = 1. - smoothstep(g, g + .35 + 2. * w, e), q = .22 + .5 * b.g + .28 * mix(.5, b.b, prF); prS = smoothstep(q - .1, q + .1, r);
+    float r = 1. - smoothstep(g, g + .12 + 2.2 * w, e), q = .22 + .5 * b.g + .28 * mix(.5, b.b, prF); prS = smoothstep(q - .1, q + .1, r);
     prC = smoothstep(.66, .74, .5 * b.r + .5 * b.g) * smoothstep(-.15, .3, e) * prF;
     prZ = 1. + prF * (.2 * (b.a - .5) + .22 * (b.b - .5) + .16 * (a.a - .5));
     ${L ? '' : 'float k = 1. - smoothstep(12., 34., z); if (k > 0.) { vec4 d = texture2D(uPrN, p.yx / 2.3); prZ += k * (.34 * smoothstep(.8, .92, d.b) - .3 * smoothstep(.84, .94, d.g)); }'}
@@ -90,6 +90,12 @@
     const k = STOPNJE[stopnja()], d = T.def; o.prehod = null; if (!k || World.cesta.staro(d) || !o.root) return null;
     const N = T.N, ds = T.ds, near = World.cesta.bliznji(T), clean = World.cesta.cisto(T, o), KW = T.curbW || 0, open = !!T.open;
     const niTla = new Set(Object.keys(tex).filter((n) => n !== 'grass' && n !== 'grassPic').map((n) => tex[n])), kosi = [], poMat = new Map(), v = new THREE.Vector3();
+    // how far out the kerbs reach, side by side, from their own meshes (T.curb only says that there is one, and not on which side)
+    const rk = Math.ceil(2.2 / ds), KR = [new Float32Array(N), new Float32Array(N)]; let robnik = false;
+    if (KW && tex.curb) o.root.traverse((m) => { if (!m.isMesh || !m.material || m.material.map !== tex.curb || !m.geometry.attributes.position) return; m.updateWorldMatrix(true, false); const P = m.geometry.attributes.position;
+      for (let q = 0; q < P.count; q++) { v.set(P.getX(q), P.getY(q), P.getZ(q)).applyMatrix4(m.matrixWorld); const i = near(v.x, v.y, v.z); if (i < 0) continue; const oo = (v.x - T.px[i]) * T.nx[i] + (v.z - T.pz[i]) * T.nz[i], e = Math.abs(oo) - T.wAt(i); if (e < 0.1 || e > KW + 1) continue;
+        robnik = true; for (let h = -rk; h <= rk; h++) { const j = open ? i + h : (i + h + N) % N; if (j >= 0 && j < N) { const K = KR[oo < 0 ? 0 : 1]; if (e > K[j]) K[j] = e; } } } });
+    if (!robnik && T.curb) for (let i = 0; i < N; i++) if (T.curb[i]) KR[0][i] = KR[1][i] = KW;
     o.root.traverse((m) => {
       const g = m.geometry, mt = m.material; if (!m.isMesh || m.isInstancedMesh || !g || !mt || Array.isArray(mt) || mt === o.asphaltMat || mt.transparent || !(mt.isMeshLambertMaterial || mt.isMeshPhongMaterial)) return;
       const rama = !!tex.makadam && mt.map === tex.makadam, A = g.attributes; if (!A.position || !A.color || !A.normal || !mt.map || (!rama && (niTla.has(mt.map) || !mt.isMeshLambertMaterial))) return;
@@ -98,7 +104,7 @@
       for (let q = 0; q < n; q++) {
         let x = P.getX(q), y = P.getY(q), z = P.getZ(q); if (!enota) { v.set(x, y, z).applyMatrix4(m.matrixWorld); x = v.x; y = v.y; z = v.z; }
         const i = near(x, y, z); if (i < 0) { I[q] = -1; Ev[q] = 30; continue; }
-        const dx = x - T.px[i], dz = z - T.pz[i], oo = dx * T.nx[i] + dz * T.nz[i], al = dx * T.tx[i] + dz * T.tz[i], e = Math.abs(oo) - T.wAt(i) - (T.curb && T.curb[i] ? KW : 0), dy = y - (T.hasElev ? T.hy[i] : 0), ny = A.normal.getY(q);
+        const dx = x - T.px[i], dz = z - T.pz[i], oo = dx * T.nx[i] + dz * T.nz[i], al = dx * T.tx[i] + dz * T.tz[i], e = Math.abs(oo) - T.wAt(i) - KR[oo < 0 ? 0 : 1][i], dy = y - (T.hasElev ? T.hy[i] : 0), ny = A.normal.getY(q);
         I[q] = i * 2 + (oo < 0 ? 0 : 1); Ev[q] = e; if (e > 14 || Math.abs(al) > ds * 2 + e) continue;
         const pod = Math.abs(dy) - 0.35 * Math.max(0, e); Fv[q] = LIN(0.5, 0.8, ny) * (1 - LIN(0.35, 1.1, pod));
         if (e > -0.3 && e < 3) { blizu++; if (Fv[q] > 0.7) ravno++; }
@@ -109,7 +115,7 @@
     // the land's colour in bins of ~10 m on each side
     const B = Math.max(1, Math.round(10 / ds)), nb = Math.ceil(N / B), viri = [];
     for (const c of raba) { if (c.rama) continue; for (let q = 0; q < c.I.length; q++) if (c.I[q] >= 0 && c.Fv[q] > 0.6 && c.Ev[q] > 0.3 && c.Ev[q] < 7) viri.push(c, q); }
-    const R = { k, B, nb, open, sea: null, G: new Float32Array(nb * 6), W: [new Float32Array(N), new Float32Array(N)], raba, info: { materiali: 0, mrez: 0, vir: viri.length / 2 } };
+    const R = { k, B, nb, open, sea: 'summer', KR, G: new Float32Array(nb * 6), W: [new Float32Array(N), new Float32Array(N)], raba, info: { materiali: 0, mrez: 0, vir: viri.length / 2 } };
     R.barve = () => {
       const S = new Float32Array(nb * 2), G = R.G; G.fill(0); const vs = [0, 0, 0]; let nv = 0;
       for (let j = 0; j < viri.length; j += 2) { const c = viri[j], q = viri[j + 1], C = c.m.geometry.attributes.color, a = c.sr || (c.sr = sredina(c.mt)), mc = c.mt.color, b = Math.floor((c.I[q] >> 1) / B) * 2 + (c.I[q] & 1), r = C.getX(q) * a[0] * mc.r, g = C.getY(q) * a[1] * mc.g, u = C.getZ(q) * a[2] * mc.b;
@@ -121,11 +127,15 @@
       G.set(R.zg);
     };
     R.zg = new Float32Array(nb * 6); R.barve();
+    R.pri = (i, si, c) => { const f = i / B - 0.5, b0 = Math.floor(f), u = f - b0, q = (b) => ((open ? Math.max(0, Math.min(nb - 1, b)) : (b + nb) % nb) * 2 + si) * 3, a = q(b0), b = q(b0 + 1); return R.G[a + c] * (1 - u) + R.G[b + c] * u; };
+    /* the asphalt's rim (js/world-cesta.js, its profile picture): two rows, left and right: [the land's colour there, the bare verge's
+       width / 2 m; 0 where the edge is a kerb or stays clean] */
+    R.vrste = []; R.vrsti = (D, NP, r0, t) => { const P = { t, pisi() { for (let k = 0; k < NP; k++) { const i = Math.min(N - 1, Math.floor((k + 0.5) / NP * N)); for (let si = 0; si < 2; si++) { const q = ((r0 + si) * NP + k) * 4; for (let c = 0; c < 3; c++) D[q + c] = Math.round(Math.min(1, R.pri(i, si, c)) * 255); D[q + 3] = KR[si][i] > 0 ? 0 : Math.round(Math.min(1, R.W[si][i] / 2) * 255); } } if (P.t) P.t.needsUpdate = true; } }; R.vrste.push(P); P.pisi(); return P; };
     // the verge's width: dry land wide, green narrow
     const krog = !open, mesto = MESTO[d.id];
     for (let si = 0; si < 2; si++) { const W0 = new Float32Array(N), W = R.W[si];
       for (let i = 0; i < N; i++) { const t = (Math.min(nb - 1, Math.floor(i / B)) * 2 + si) * 3, g = R.G[t + 1], zel = (g - Math.max(R.G[t], R.G[t + 2])) / Math.max(0.05, g), suho = 1 - LIN(-0.02, 0.15, zel);
-        W0[i] = clean[si][i] ? 0 : k * (mesto != null ? mesto : krog ? 0.2 : 0.5 + 0.55 * suho); }
+        W0[i] = clean[si][i] ? 0 : k * (mesto != null ? mesto : krog ? 0.1 : 0.5 + 0.55 * suho); }
       for (let i = 0; i < N; i++) { let s = 0, n = 0, nic = clean[si][i]; for (let h = -3; h <= 3; h++) { const j = open ? i + h : (i + h + N) % N; if (j < 0 || j >= N) continue; s += W0[j]; n++; } W[i] = nic ? 0 : s / n; } }
     return o.prehod = R;
   }
@@ -141,7 +151,7 @@
       g.setAttribute('aPr', new THREE.BufferAttribute(A, 2, true)); R.info.mrez++; mats.set(m.material, c.rama);
       if (c.rama) { c.aC = new THREE.BufferAttribute(new Uint8Array(n * 4), 4, true); g.setAttribute('aPc', c.aC); }
     }
-    R.rame = () => { for (const c of R.raba) if (c.aC) { const D = c.aC.array; for (let q = 0; q < c.I.length; q++) { if (c.I[q] < 0) continue; const t = (Math.min(R.nb - 1, Math.floor((c.I[q] >> 1) / R.B)) * 2 + (c.I[q] & 1)) * 3; for (let j = 0; j < 3; j++) D[q * 4 + j] = Math.round(Math.min(1, R.G[t + j]) * 255); } c.aC.needsUpdate = true; } };
+    R.rame = () => { for (const c of R.raba) if (c.aC) { const D = c.aC.array; for (let q = 0; q < c.I.length; q++) { if (c.I[q] < 0) continue; for (let j = 0; j < 3; j++) D[q * 4 + j] = Math.round(Math.min(1, R.pri(c.I[q] >> 1, c.I[q] & 1, j)) * 255); } c.aC.needsUpdate = true; } };
     R.rame();
     const N0 = sumTex();
     mats.forEach((rama, mt) => {
@@ -150,7 +160,7 @@
         s.uniforms.uPrN = { value: N0 }; s.uniforms.uPrV = U; s.uniforms.uPrT = uT;
         VS('attribute vec2 aPr; varying vec4 vPr;' + (rama ? ' attribute vec4 aPc; varying vec3 vPc;' : ''), `vPr = vec4(aPr.x * ${DOSEG}., aPr.y * ${SIR}., ${SVET});` + (rama ? ' vPc = aPc.xyz;' : ''))(s);
         s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vPr; uniform vec3 uPrT;' + (rama ? ' varying vec3 vPc;' : '') + '\n' + KNJ(lite) + BARVA)
-          .replace('#include <alphamap_fragment>', `if (vPr.y > .004 && vPr.x < 1.2 + 4.5 * vPr.y) { prSloj(vPr.x, vPr.y, vPr.zw); vec3 prK = ${rama ? 'vPc' : 'diffuse * vColor * uPrT'};
+          .replace('#include <alphamap_fragment>', `if (vPr.y > .004 && vPr.x < 1. + 6. * vPr.y) { prSloj(vPr.x, vPr.y, vPr.zw); vec3 prK = ${rama ? 'vPc' : 'diffuse * vColor * uPrT'};
           diffuseColor.rgb = prBarva(${rama ? 'prK * (.75 + .5 * prZ - .25)' : 'diffuseColor.rgb'}, prK, ${rama ? 'mix(diffuseColor.rgb, prPrah(prK), .7)' : 'prPrah(prK)'}); }
           #include <alphamap_fragment>`);
       });
@@ -158,7 +168,7 @@
   }
 
   // the season repaints the ground after the build: the shoulder's copy of the land's colour follows (js/render-cesta.js calls it when it changes)
-  const barve = (w) => { const R = w && w.prehod; if (!R || !R.rame || R.sea === w.seasonKey) return; R.sea = w.seasonKey; R.barve(); R.rame(); };
+  const barve = (w) => { const R = w && w.prehod; if (!R || !R.rame || R.sea === w.seasonKey) return; R.sea = w.seasonKey; R.barve(); R.rame(); for (const v of R.vrste) v.pisi(); };
 
   const F0 = World.cesta.finish; let TX = null;
   World.cesta.finish = function (o, tex, T) { TX = tex; if (T && T.def) popis(o, T, tex); return F0.apply(this, arguments); };
