@@ -7,7 +7,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // under ODbL 1.0. One card, four ways to drive it (def.modes), as Vršič: a race against the rivals over the closed road, a time trial, a duel in
   // the traffic and a run from the police.
   TRACK_DEFS.push({
-    id: 'cusco', name: 'Cusco, Peru', theme: 'cusco', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 3.8,
+    id: 'cusco', name: 'Cusco, Peru', theme: 'cusco', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5,
     maxRivals: 30,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): a short road past the line and a short grid
     desc: 'Cusco (Peru): ovinkasta cesta iz mesta v hrib, od 3500 do skoraj 3700 m, s sedmimi serpentinami mimo cikcakastih inkovskih zidov Sacsayhuamána do križišča s cesto proti Pisacu. Dirka s tekmeci, vzpon proti uri, dvoboj v prometu ali beg pred policijo.',
     en: { name: 'Cusco, Peru', desc: 'Cusco (Peru): a twisting road out of the town and up the hill, from 3,500 to nearly 3,700 m, with seven hairpins past the zigzag Inca walls of Sacsayhuamán to the junction with the road to Pisac. A race against rivals, a climb against the clock, a duel in the traffic or an escape from the police.', escTo: 'To the finish' },

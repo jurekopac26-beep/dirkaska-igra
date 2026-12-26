@@ -68,11 +68,13 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       vlecne_kljuke: { f: [2.273, 0.32, -0.47], r: [-2.282, 0.33, 0.2] },
       lovilci_blata: { x: [1.045, -1.655], z: [0.68, 0.93], y: [0.37, 0.07], sill: [-0.86, 0.94, 0.18, 0.89], part: 'body', parts: ['fenderL', 'fenderR', 'quarterL', 'quarterR'] },
 
-      // (js/deli/streha.js) no sunroof and no roof scoop: the roof is short (0.56 m between the windscreen and the fastback's glass; the
-      // windows are up to 0.6 m long, the sliding ones slide back onto the glass, the longest scoops are a metre long); the aerials on
+      // (js/deli/streha.js) the sunroof and the roof scoop on the short roof (0.56 m between the windscreen's top and the fastback's glass;
+      // back: none past the roof's rear edge, a longer window or scoop shortened to it, as JASTREB's); the aerials on
       // the roof (the rod by its right edge, the fins and the pucks beside the start number, ahead of the louvres' blade; the stub and the whip
       // behind the rally lamps' bar), the louvres on the fastback's glass (its lower part, short of the roof's edge: their blade clear of
       // the whips), in the tailgate's part
+      streha: { x0: -1.08, x1: -0.52, xf: -0.54, xr: -0.9, back: -1.08 },
+      stresna_zajemalka: { x: -0.54, z: 0, back: -1.06 },   // (its tail 2 cm short of the fastback's glass)
       antena: { x: -0.98, z: 0.6, fin: [-1.04, -0.3], side: true, front: [-0.66, 0.5], whip: -0.62 },
       zaluzije: { x0: -1.76, y0: 0.9985, x1: -1.2, y1: 1.2266, w: 0.57, part: 'trunk' },
 
@@ -216,7 +218,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.face([[0.15, 0.7, -0.85], [0.15, 0.7, 0.85], [0.15, 0.82, 0.86], [0.15, 0.92, 0.62], [0.15, 0.92, -0.62], [0.15, 0.82, -0.86]], [0.13, 0.13, 0.14], { part: 'body' });
         // ---- the mirrors on the doors' front corners ----
         K.deli('ogledala', () => { for (const sd of [-1, 1]) K.mirror(0.0, 0.93, sd * 0.985, { w: 0.09, h: 0.07, d: 0.13 }); });   // (the garage's in their place: mounts.ogledala)
-        K.part('body', () => K.deli('antena', () => {}));   // (stock: none; the garage's on the roof)
+        K.part('body', () => { for (const id of ['antena', 'streha', 'stresna_zajemalka']) K.deli(id, () => {}); });   // (stock: none; the garage's on the roof: mounts.antena, streha, stresna_zajemalka)
         // ---- the hinges: the bonnet at the cowl, the tailgate at the roof's edge, the doors at their front edges ----
         K.hinge('hood', [0.18, 0.94, -0.7], [0.18, 0.94, 0.7]);
         K.hinge('trunk', [-1.08, 1.26, -0.6], [-1.08, 1.26, 0.6]);

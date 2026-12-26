@@ -51,6 +51,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // intakes, on a bar before the slope, in the middle intake, at the roof's front edge, a pod over the nose
       aero: { xf: 2.263, xr: -2.263, w: 0.7, yf: 0.1, yr: 0.24, sill: [-0.86, 0.96], ws: 0.88, ys: 0.13, lipF: [2.16, 0.07, 0.24, 0.03, 1.66],
         lipR: [-2.12, 0.14, 0.32, 0.1, 1.36], exh: [0.24, 0.046], archIn: 0 },
+      prtljaznik: { x: [-1.72, -0.84], w: 0.22, part: 'trunk', cells: 3, under: 'zaluzije' },   // (the engine cover's flat clear middle, inside the glass slopes either side (they begin 0.23 m out at its front): a panel in the clear glass's place, the V10's top under it)
       hauba: { x0: 0.92, x1: 2.0, w: 0.5, cells: 3 },
       maska: { x: 2.263, y0: 0.153, lean: 0, yc: 0.153, w: 0.46, h: 0.07, part: 'bumperF' },
       zmigavci: { front: { x: 2.263, y: 0.3, z: 0.7, w: 0.1, h: 0.03, part: 'bumperF' }, side: { x: 0.95, y: 0.5, z: 0.9464, hosts: ['fenderL', 'fenderR'] },
@@ -59,7 +60,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         part: 'bumperF' },
 
       // (js/deli/zadaj.js) the tail lamps in the place of each side's hexagonal cluster (its two lamps), a band across the tail between them
-      // (in the body); the exhaust's tips where the stock four are (between each side's pair); no boot lid: the deck is the glass engine
+      // (in the body); the exhaust's tips where the stock four are (between each side's pair); the boot lid (prtljaznik) a panel on the deck's middle: the deck is the glass engine
       // cover (the V10 seen through it); the tow points on the faces (in front over the middle intake, behind on the black bumper); the
       // mudflaps behind the wheels, the sills' guards between the arches
       zadnje_luci: { x: -2.245, zc: 0.6, yc: 0.848, w: 0.14, h: 0.3, s: 1.2, shape: [[-0.2, -0.075], [0.19, -0.075], [0.19, 0.074], [-0.2, 0.074]], hosts: ['tailL', 'tailR'],
@@ -169,7 +170,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         for (const x of [-1.8, -1.87, -1.94, -2.01]) K.box(x, top(x, 0) + 0.006, 0, 0.022, 0.016, 1.42, 0, B, null, true, { part: 'trunk' });   // (the vent's louvres)
         // ---- the V10 under the glass: its two banks' red cam covers with five coil packs each, the intake plenum between them ----
         const yB = top(-1.24, 0);
-        K.part('body', () => {
+        if (!(K.fitted && K.fitted.prtljaznik)) K.part('body', () => {   // (the garage's panel over the clear middle: the V10's top under it, unseen)
           for (const sd of [-1, 1]) {
             K.box(-1.24, yB - 0.004, sd * 0.15, 0.82, 0.042, 0.1, 0, RED, null, true);
             for (let i = 0; i < 5; i++) K.rect(-1.56 + i * 0.16, yB + 0.04, sd * 0.15, 0.05, 0.05, B, { dir: 'y' });
@@ -223,7 +224,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.deli('ogledala', () => { for (const sd of [-1, 1]) K.mirror(0.7, 0.85, sd * 0.94, { w: 0.13, h: 0.075, d: 0.17, arm: B, z0: sd * 0.86 }); });   // (the garage's in their place: mounts.ogledala)
         K.deli('vlecne_kljuke', () => {}); K.deli('lovilci_blata', () => {});   // (stock: none; the garage's tow points, mudflaps and sills' guards)
         K.part('body', () => { for (const id of ['streha', 'stresna_zajemalka', 'antena']) K.deli(id, () => {}); });   // (stock: none; the garage's on the roof)
-        K.part('trunk', () => K.deli('zaluzije', () => {}));   // (stock: none; the garage's louvres on the glass engine cover)
+        K.part('trunk', () => { K.deli('prtljaznik', () => {}); K.deli('zaluzije', () => {}); });   // (stock: none; the garage's louvres on the glass engine cover)
         K.deli('vrata', () => {});   // (stock: no handles; the garage's doors: mounts.vrata)
         for (const id of ['crte', 'nalepke', 'celjusti', 'zamasek', 'soncni_pas']) K.deli(id, () => {});   // (stock: none; the garage's over the paint, the fuel cap, the windscreen's top)
         K.bar([0.87, top(0.87, -0.5) + 0.012, -0.5], [0.76, top(0.76, 0.32) + 0.012, 0.32], 0.009, B, { n: 4, part: 'wiperFront' });

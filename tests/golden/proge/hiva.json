@@ -1,11 +1,11 @@
 {
  "sim": {
   "hiva/race/cs": {
-   "digest": "0ca7550646b4857eea1f15c3",
-   "lead": 1905.1,
+   "digest": "0ef18dc0e4113047d34fba7d",
+   "lead": 1912.9,
    "car0": [
-    577.86,
-    -82.43
+    564.62,
+    -48.6
    ],
    "cover": {
     "dmg": 0,
@@ -15,11 +15,11 @@
    }
   },
   "hiva/demo/cs": {
-   "digest": "df5aa169b6673cc6ac2f5451",
-   "lead": 2001.1,
+   "digest": "453c53e44ddab216610bc8ea",
+   "lead": 2003.7,
    "car0": [
-    479.78,
-    50.99
+    479.47,
+    51.33
    ],
    "cover": {
     "dmg": 0,
@@ -29,11 +29,11 @@
    }
   },
   "hiva/upg/cs": {
-   "digest": "6898abcf9092654fb78ebced",
-   "lead": 1993.6,
+   "digest": "7d20477b26b296d5f90b5b86",
+   "lead": 1995.9,
    "car0": [
-    521.38,
-    37.17
+    518.06,
+    39.15
    ],
    "cover": {
     "dmg": 0,
@@ -43,56 +43,56 @@
    }
   },
   "hiva/crash/cs": {
-   "digest": "f1397f8abe905a62e1fe0cd8",
-   "lead": 1886.4,
+   "digest": "2b318bf1f98e9383ab2806df",
+   "lead": 1887,
    "car0": [
-    628.17,
-    -89.76
+    621.65,
+    -88
    ],
    "cover": {
-    "dmg": 0.95,
+    "dmg": 0.93,
     "loose": 3,
     "rescues": 0,
     "repairs": 0
    }
   },
   "hiva/formula/cs": {
-   "digest": "583631d80fa47efa10ca0b1d",
-   "lead": 2079.5,
+   "digest": "178a5ab871190a07494744c2",
+   "lead": 2077.8,
    "car0": [
-    471.82,
-    55.82
+    475.99,
+    50.63
    ],
    "cover": {
-    "dmg": 0.49,
+    "dmg": 0.5,
     "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
   },
   "hiva/lm/cs": {
-   "digest": "0d1ac1496ab1ee308d3b38da",
-   "lead": 2037.4,
+   "digest": "46ed24f7e1ad216985720607",
+   "lead": 2037.9,
    "car0": [
-    520.44,
-    40.29
+    531.23,
+    32.9
    ],
    "cover": {
-    "dmg": 0.76,
+    "dmg": 0.7,
     "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "hiva/car/cs": {
-   "digest": "b7187d57a8b029cba4eda17e",
-   "lead": 1887,
+   "digest": "a6a0d3bbf579a5e86a52df27",
+   "lead": 1887.3,
    "car0": [
-    618.41,
-    -89.7
+    622.78,
+    -93.26
    ],
    "cover": {
-    "dmg": 0.88,
+    "dmg": 0.91,
     "loose": 3,
     "rescues": 0,
     "repairs": 0
@@ -103,75 +103,75 @@
   "hiva/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 178.2,
+   "winner": 177.14,
    "spins": 0,
-   "walls": 1,
+   "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "15553d319571f52a0a9fb783"
+   "digest": "15a0c8866e22cc17699c0a17"
   },
   "hiva/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 207,
+   "winner": 207.08,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "4e1cfda19162606913f21301"
+   "digest": "59778f131b051446113e11e8"
   },
   "hiva/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 158.51,
+   "winner": 159.11,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "49880333f61a93216f44c28d"
+   "digest": "d30eaf68c0ce4870df6a611a"
   },
   "hiva/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 159.54,
+   "winner": 159.82,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "73739a3d1d496e224bcac69e"
+   "digest": "1e1b7560ffc6b7d6cc4e63f0"
   },
   "hiva/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 173.17,
+   "winner": 172.5,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "c199e7e72b95162800053811"
+   "digest": "91411ab5cd73b3c7fd5bd5e8"
   }
  },
  "world": {
   "hiva": {
-   "meshes": 327,
-   "verts": 507718,
-   "instances": 2281,
+   "meshes": 328,
+   "verts": 506040,
+   "instances": 2276,
    "props": 12,
-   "crowd": 27,
-   "world": "ba82e334",
-   "propsHash": "eaf71ee4",
+   "crowd": 20,
+   "world": "4d0f103",
+   "propsHash": "b0f10c5c",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "cea529d6",
-    "hiva pond:MeshPhongMaterial": "dd042186",
-    "rob:MeshLambertMaterial": "f336b7b7",
-    "crowd:MeshLambertMaterial": "55cc23f1",
-    "flags:MeshLambertMaterial": "e7c0e509",
-    "ao:MeshBasicMaterial": "e163ea81",
-    "tyremarks:MeshBasicMaterial": "59b3fec7",
-    "roadwear:MeshLambertMaterial": "f2e0fe71",
-    "zivice2:MeshLambertMaterial": "e5eeda63",
-    "brakeBoards:MeshLambertMaterial": "dc360e6f"
+    "-:MeshLambertMaterial": "421bab70",
+    "hiva pond:MeshPhongMaterial": "f5b340ad",
+    "rob:MeshLambertMaterial": "ca2dbda1",
+    "crowd:MeshLambertMaterial": "409fdfd3",
+    "flags:MeshLambertMaterial": "a32e92fa",
+    "ao:MeshBasicMaterial": "38f744e9",
+    "tyremarks:MeshBasicMaterial": "122732f3",
+    "roadwear:MeshLambertMaterial": "8ee53f7d",
+    "zivice2:MeshLambertMaterial": "4eba2d67",
+    "brakeBoards:MeshLambertMaterial": "d0ba5919"
    }
   }
  }

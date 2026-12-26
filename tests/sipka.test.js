@@ -20,8 +20,8 @@ const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerMo
 const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 
 // 1. the track: an open road, four ways to drive it, its checkpoints; at full scale, about 4.8 km; driven on the right; its name as the rules want it
-check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 8 m wide, on the right, named "Kraj, Država"',
-  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 4.0 && !def.leftHand && def.name === 'Šipka, Bolgarija' && def.en.name === 'Shipka, Bulgaria',
+check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 9 m wide, on the right, named "Kraj, Država"',
+  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 4.5 && !def.leftHand && def.name === 'Šipka, Bolgarija' && def.en.name === 'Shipka, Bulgaria',
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt.join('-')} m, modes ${(def.modes || []).join(',')}`);
 check('track: from ~1063 m over the pass up to ~1307 m below the summit, 4.7-4.9 km', Math.abs(def.alt[0] - 1063) < 3 && Math.abs(def.alt[1] - 1307) < 3 && T.raceLen > 4700 && T.raceLen <= 4900 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m`);
@@ -184,8 +184,8 @@ check('track: no drop to fall into (falling over the edge is Killar\'s alone)', 
   }
   check('spring: no car pushed at it gets into its stone, and every one gets as far as the verge before it', !far && res.every(r => r[4] > T.w + 0.8), res.map(r => `${r[0]} ${r[1]}/${r[2]}: ${r[3]} pts, ${r[4].toFixed(2)} m`).join('; '));
   const U = new C.Track(Object.assign({}, def, { walls: undefined })), same = (k) => T[k].length === U[k].length && T[k].every((v, i) => v === U[k][i]), dif = [...T.br.keys()].filter(i => T.br[i] !== U.br[i]);
-  check('spring: only the barrier on the right moved, within 12 m of it and 1.4 m or more from the asphalt; the axis, the heights, the racing line and the left side the same',
-    ['px', 'pz', 'hd', 'hy', 'rl', 'bl'].every(same) && dif.length > 0 && dif.every(i => Math.abs(i - i0) * T.ds < 12 && T.br[i] >= T.w + 1.4), `${dif.length} samples`);
+  check('spring: only the barrier on the right moved, within 12 m of it and 0.9 m or more from the asphalt; the axis, the heights, the racing line and the left side the same',
+    ['px', 'pz', 'hd', 'hy', 'rl', 'bl'].every(same) && dif.length > 0 && dif.every(i => Math.abs(i - i0) * T.ds < 12 && T.br[i] >= T.w + 0.9), `${dif.length} samples`);
 }
 
 // the hill at 4446 to 4488 m on the left (the user, 24. 12. 2026: »Tam, kjer je hrib, ni treba, da je ograja, saj avto zapelje v hrib«;
@@ -248,8 +248,8 @@ check('track: no drop to fall into (falling over the edge is Killar\'s alone)', 
   const ends = B.map(S => [[S[0] - Math.cos(S[2]) * (S[3] - 0.45) / 2, S[1] - Math.sin(S[2]) * (S[3] - 0.45) / 2], [S[0] + Math.cos(S[2]) * (S[3] - 0.45) / 2, S[1] + Math.sin(S[2]) * (S[3] - 0.45) / 2]]);
   const off = Math.max(...ends.map((e, k) => Math.max(Math.hypot(e[0][0] - WAY[k][0], e[0][1] - WAY[k][1]), Math.hypot(e[1][0] - WAY[k + 1][0], e[1][1] - WAY[k + 1][1]))));
   let lo = 1e9, hi = 0; for (let k = 0; k + 1 < WAY.length; k++) for (let e = 0; e <= 20; e++) { const x = WAY[k][0] + (WAY[k + 1][0] - WAY[k][0]) * e / 20, z = WAY[k][1] + (WAY[k + 1][1] - WAY[k][1]) * e / 20, d = T.query(x, z, iW, {}).d; lo = Math.min(lo, d); hi = Math.max(hi, d); }
-  check('wall: four boxes on the way\'s own points (within 0.05 m), 0.45 m thick; on the right from 1.6 m off the asphalt out past the barrier\'s line, nothing on the road',
-    B.length === 4 && off < 0.05 && B.every(S => S[4] === 0.45) && lo - 0.225 >= T.w + 1.6 && hi > T.br[iW] + 5, `ends off ${off.toFixed(3)} m, ${lo.toFixed(2)} to ${hi.toFixed(2)} m from the middle, the barrier at ${T.br[iW].toFixed(2)} m`);
+  check('wall: four boxes on the way\'s own points (within 0.05 m), 0.45 m thick; on the right from 1.1 m off the asphalt out past the barrier\'s line, nothing on the road',
+    B.length === 4 && off < 0.05 && B.every(S => S[4] === 0.45) && lo - 0.225 >= T.w + 1.1 && hi > T.br[iW] + 5, `ends off ${off.toFixed(3)} m, ${lo.toFixed(2)} to ${hi.toFixed(2)} m from the middle, the barrier at ${T.br[iW].toFixed(2)} m`);
   const inside = (c) => { let k = 0; const ch = Math.cos(c.h), sh = Math.sin(c.h), hl = c.m.len / 2, hw = c.m.wid / 2;
     for (let a = -1; a <= 1; a += 0.25) for (let b = -1; b <= 1; b += 0.5) { const x = c.x + a * hl * ch - b * hw * sh, z = c.z + a * hl * sh + b * hw * ch;
       for (const S of B) { const dx = x - S[0], dz = z - S[1], cl = Math.cos(S[2]), sl = Math.sin(S[2]); if (Math.abs(dx * cl + dz * sl) < S[3] / 2 - 0.12 && Math.abs(-dx * sl + dz * cl) < S[4] / 2 - 0.12) k++; } } return k; };

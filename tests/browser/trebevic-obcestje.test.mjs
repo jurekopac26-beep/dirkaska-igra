@@ -21,7 +21,7 @@ async function world(on) {
       const sd = (x - tr.px[i]) * tr.nx[i] + (z - tr.pz[i]) * tr.nz[i] >= 0; worst = Math.min(worst, Math.sqrt(b) - r - (sd ? tr.br[i] : tr.bl[i])); }
     // (the third phase: the line the cars are held at and the road's heights as one number, what stands on that line on the left at 1454-1754 m)
     let edge = 0; for (const k of ['bl', 'br', 'hy']) for (let i = 0; i < tr.N; i++) edge = (edge * 31 + Math.round(tr[k][i] * 1000)) | 0;
-    const kinds = [806, 880, 956].map(i => W.barKind(i, -1));
+    const kinds = [810, 880, 956].map(i => W.barKind(i, -1));
     return { st: st && Object.assign({}, st, { places: st.places.length }), meshes, verts, nan, worst: +worst.toFixed(2), edge, kinds };
   });
   errs.push(...errors); await page.context().close(); return r;

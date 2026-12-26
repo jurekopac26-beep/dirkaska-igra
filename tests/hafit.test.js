@@ -1,9 +1,9 @@
 // Džebel Hafit: an open road with four ways to drive it on one card, as Bâlea and Musandam (def.modes: the race, the time trial, the duel in
 // the traffic and the run from the police). The road: the real line of the mountain road up the northern end of Jebel Hafeet, the lone
 // limestone ridge on the border with Oman south of Al Ain (the United Arab Emirates), at full scale and about 4.8 km: from the foot of the
-// ridge (~376 m) through the first string of hairpins on the bare slope, the switchbacks under the limestone wall, above the desert and past
-// the viewpoint, to the line near the top of the climb (~769 m). Its data as tools/proga-podatki.py wrote it and the shared world of the passes
-// (js/world-prelaz.js, with Hafit's own street lamps, acacias, flat-roofed houses and the viewpoint in js/world-hafit.js) reads it: the terrain's
+// ridge (~376 m) past the viewpoint by the lower car park, through the first string of hairpins on the bare slope, the switchbacks under the
+// limestone wall and above the desert, to the line near the top of the climb (~769 m). Its data as tools/proga-podatki.py wrote it and the shared world of the passes
+// (js/world-prelaz.js, with Hafit's own street lamps, acacias, flat-roofed houses and the downhill lane in js/world-hafit.js) reads it: the terrain's
 // rows, the land cover's run-length code (8 classes: bare ground and rock nearly all of it), the satellite colours (one RGB 5-6-5 per terrain
 // cell near the road), the far view's grid, the map's buildings (OpenStreetMap's only). The drop off the edge: no fall anywhere (only Killar
 // has one): the steel rails, seen or unseen, hold the car. The open road's traffic is its own mix (def.traffic). A whole race (12 AI + the
@@ -32,12 +32,13 @@ check('track: from the foot of the ridge (~376 m) up the switchbacks to near the
 check('track: no fall off the edge anywhere (no def.drops, no drop point: only Killar has one)', !def.drops && T.dropAt === null, `drops ${JSON.stringify(def.drops)}, dropAt ${T.dropAt}`);
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('hafit'));
 
-// 2. the names on the HUD (the first hairpin, the switchbacks, the limestone wall, above the desert, the viewpoint, the top of the climb), each
+// 2. the names on the HUD (the viewpoint where OpenStreetMap has it, by the lower car park; the first hairpin, the switchbacks, the limestone
+// wall, above the desert, the top of the climb), each
 // sign's height the road's own metres (def.alt: the finish to a tenth, so the climb between start and finish is not scaled: altAt); the grades
 {
   const nm = T.names.map(q => q.n), num = (q) => Number(q.n.replace(/^.* · /, '').replace(/ m$/, '').replace('.', ''));
-  const signs = T.names.every(q => !/ · \d/.test(q.n) || Math.abs(num(q) - altD(q.d)) < 1.5), want = ['Prva lasnica', 'Serpentine', 'Apnenčasta stena', 'Nad puščavo', 'Razgledišče', 'Vrh vzpona'];
-  check('names: the HUD and the commentator know them (the first hairpin, the switchbacks, the limestone wall, above the desert, the viewpoint, the top of the climb), in order, each height the road\'s, no person\'s or firm\'s name',
+  const signs = T.names.every(q => !/ · \d/.test(q.n) || Math.abs(num(q) - altD(q.d)) < 1.5), want = ['Razgledišče', 'Prva lasnica', 'Serpentine', 'Apnenčasta stena', 'Nad puščavo', 'Vrh vzpona'];
+  check('names: the HUD and the commentator know them (the viewpoint, the first hairpin, the switchbacks, the limestone wall, above the desert, the top of the climb), in order, each height the road\'s, no person\'s or firm\'s name',
     nm.length === 6 && want.every((w, k) => nm[k].startsWith(w + ' · ')) && T.names.every((q, k) => !k || q.d > T.names[k - 1].d) && T.names[T.names.length - 1].d <= T.raceLen && signs && T.names.every(q => q.say && q.say.length >= 2),
     nm.join(' | '));
   // the grades: up all the way (the road climbs the ridge with no dip), up to ~12 % on the steepest switchbacks; ~393 m up from the start to the line

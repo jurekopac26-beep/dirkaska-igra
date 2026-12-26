@@ -21,7 +21,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     look: { fog: 0xc4d2d2, sun: 0xfff0dc, sunI: 1.18, sky: 0x9ab8d4, gnd: 0x35562a, hemiI: 0.7, tint: [0.98, 1.01, 0.99], sat: 1.1, sunOff: [70, 88, 40], sunJ: [[70, 88, -40], [65, 88, -48]], split: [[0.97, 1.0, 1.04], [1.03, 1.0, 0.97]] },   // Vaoala: a humid, hazy morning on the island's ridge, the clouds low over the forest
     say: 'Vaoala',
     roadWear: 1.2,
-    id: 'vaoala', name: 'Vaoala, Samoa', theme: 'vaoala', open: true, leftHand: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.0,
+    id: 'vaoala', name: 'Vaoala, Samoa', theme: 'vaoala', open: true, leftHand: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5,
     desc: 'Vaoala na otoku Upolu na Samoi: 1,9 km ceste čez otok južno od Apie, od vasi Letava skozi Vaoalo in tropski deževni gozd do Tiapapate, ves čas navkreber (do 12 %) in skozi ostre ovinke. Levi promet.',
     en: { name: 'Vaoala, Samoa', desc: 'Vaoala on the island of Upolu in Samoa: 1.9 km of the cross-island road south of Apia, from the village of Letava through Vaoala and the tropical rain forest up to Tiapapata, uphill all the way (up to 12 %) and through tight bends. Left-hand traffic.', escTo: 'To Tiapapata' },
     runoff: 0.5, inner: 2.6, side: 3.0, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,

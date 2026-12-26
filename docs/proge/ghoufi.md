@@ -59,3 +59,5 @@ Ghoufi (Alžirija). Proga 17 sklopa kratkih prog (`docs/gorske-proge.md`): kratk
   | Prej (610 m, kamera `chase`) | Potem |
   |---|---|
   | ![prej](../slike/realizem/ghoufi-terasa-zid-pred.webp) | ![potem](../slike/realizem/ghoufi-terasa-zid-po.webp) |
+
+**Širina ceste (25. 12. 2026, odločitev uporabnika: vse ceste vsaj 9 m)**: cesta je široka 9 m, prej 6,8 m; sredinska črta je enaka, ograje ob razširjenih odsekih so ostale na svojem mestu, kjer je bilo prostora.

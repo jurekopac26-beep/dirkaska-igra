@@ -43,6 +43,8 @@ const MUST = { krilo: ['spoiler'], zarometi: ['headL', 'headR'], hauba: ['hood']
 const PAINT = ['crte', 'nalepke'];   // (over the whole shell: any part, as the paint under them)
 // on another vehicle: must is the mount's own (its part for krilo, hauba, prtljaznik, antena; its hosts; its parts for ogledala, vrata) in
 // place of KOLIBRI's (the parts it may be in: below, from the car's mounts)
+// (a hidden part with out in its mount, a bare engine's filter and turbo: drawn in that part of the outer shell, looked at as a part in sight)
+const OUT = (id) => (MO[id] && MO[id].out) || null, hid = (id) => HID.includes(id) && !OUT(id), inBay = (id) => BAY.includes(id) && !OUT(id);
 const mustOf = (id) => { const m = MO[id] || {}, own = [].concat(m.hosts || [], ['krilo', 'hauba', 'prtljaznik', 'antena'].includes(id) && m.part ? [m.part] : [], ['ogledala', 'vrata'].includes(id) && m.parts ? m.parts : []);
   return own.length ? own : (MUST[id] || []); };
 
@@ -76,7 +78,7 @@ for (const id of ELS) { alone[id] = [];
     for (const t of O.part) { const v = t * 3; let nm = t >= O.outerN ? '(inner)' : 'BODY';
       if (t < O.outerN) for (const q in rg) { const r = rg[q]; if ((v >= r.o[0] && v < r.o[1]) || (v >= r.i[0] && v < r.i[1])) { nm = q; break; } }
       inPart[nm] = (inPart[nm] || 0) + 1; }
-    const names = Object.keys(inPart), want = HID.includes(id) ? ['(inner)'] : PARTS[id];
+    const names = Object.keys(inPart), want = hid(id) ? ['(inner)'] : OUT(id) ? [OUT(id)] : PARTS[id];
     if (!PAINT.includes(id) && (!want || names.some(q => !want.includes(q)) || mustOf(id).some(q => !inPart[q]))) parts.push(tag + ' ' + names.map(q => q + ':' + inPart[q]).join(' '));
     if (id === 'celjusti') continue;   // (the body's calipers: in the wheels, behind their faces: 4. below)
     const G = L.Grid(O.P, O.rest), GA = L.Grid(O.P, O.rest.concat(O.inner)), GG = L.Grid(O.P, O.glass), isl = L.islands(O.P, O.part);
@@ -95,10 +97,10 @@ for (const id of ELS) { alone[id] = [];
       const enc = DIRS.every(d => G.ray(p, d, 4) < Infinity), d = G.dist(p, 0.5).d;
       // (the bay's hidden parts are drawn with the inner block: inside the shell with it, a car whose floor pan is in it (LEV R, ZMAJ 85 ...)
       // or whose bay has no lining (LEV S: its floor, the engine))
-      const encB = enc || (BAY.includes(id) && DIRS.every(q => GA.ray(p, q, 4) < Infinity));
-      if (enc && d > dIn) dIn = d; if (!encB && d > dOut) dOut = d; if (!HID.includes(id)) ty = Math.max(ty, inTyre(p)); }
-    if (!HID.includes(id) && dIn > DEEP) deep.push(tag + ' ' + mm(dIn));
-    if (BAY.includes(id) && dOut > 0) bay.push(tag + ' ' + mm(dOut) + ' out');
+      const encB = enc || (inBay(id) && DIRS.every(q => GA.ray(p, q, 4) < Infinity));
+      if (enc && d > dIn) dIn = d; if (!encB && d > dOut) dOut = d; if (!hid(id)) ty = Math.max(ty, inTyre(p)); }
+    if (!hid(id) && dIn > DEEP) deep.push(tag + ' ' + mm(dIn));
+    if (inBay(id) && dOut > 0) bay.push(tag + ' ' + mm(dOut) + ' out');
     if (ty > 0) tyres.push(tag + ' ' + mm(ty));
     // its edges through the windows
     if (!GLASS_OK.includes(id)) { let gx = 0; for (const t of O.part) { const o = t * 9, V = [0, 1, 2].map(v => [O.P[o + v * 3], O.P[o + v * 3 + 1], O.P[o + v * 3 + 2]]);
@@ -129,7 +131,7 @@ const cross = (A, B, under) => {   // A's edges through B's triangles: the highe
   return h; };
 const sub = (P, ranges) => { const ts = []; for (const [a, b] of ranges || []) for (let v = a; v < b; v += 3) ts.push(v / 3);
   const Q = new Float32Array(ts.length * 9); ts.forEach((t, i) => Q.set(P.subarray(t * 9, t * 9 + 9), i * 9)); const tris = ts.map((_, i) => i); return { P: Q, tris, box: tris.length ? L.boxOf(L.corners(Q, tris)) : null }; };
-const VIS = ELS.filter(id => !HID.includes(id) && alone[id].some(Boolean)), CUT = { 'aero|auspuh': 0.03, 'aero|vlecne_kljuke': 0.03 };   // (through the diffuser: cut-outs)
+const VIS = ELS.filter(id => !hid(id) && alone[id].some(Boolean)), CUT = { 'aero|auspuh': 0.03, 'aero|vlecne_kljuke': 0.03 };   // (through the diffuser: cut-outs)
 const underOf = (P, U, ids) => {   // a cut-out under the car as fitted: its shell (without the two parts) above the point, nothing below
   const mine = new Uint8Array(P.length / 9); for (const k of ids) for (const [a, b] of U.deli[k] || []) for (let v = a; v < b; v += 3) mine[v / 3] = 1;
   const runs = []; let a0 = -1; for (let t = 0; t <= U.outerN / 3; t++) { const off = t === U.outerN / 3 || mine[t]; if (!off && a0 < 0) a0 = t; if (off && a0 >= 0) { runs.push([a0 * 3, t * 3]); a0 = -1; } }
