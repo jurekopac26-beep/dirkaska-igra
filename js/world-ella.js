@@ -376,39 +376,112 @@
       g.computeBoundingSphere(); const e = new THREE.Mesh(g, m); e.name = o.name; Object.assign(e.userData, o.userData, { noAO: true }); e.castShadow = cast; e.receiveShadow = true; e.matrixAutoUpdate = false; root.add(e); }
     return n;
   }
-  function eTreeGeo(kind) {   // unit plants (height 1; the instances scale and tint them) in the soft look A (AB, docs/drevesa-a.md): 0 a broadleaf tree of the
-    // forest (a jak or a mango: a dark, dense crown of four clumps), 1 a tall grevillea or eucalyptus (a pale trunk, an airy grey-green crown in
-    // tiers), 2 a palm (an areca or a kitul: a slim ringed trunk, a crown of arching fronds), 3 a banana (a short green stem, broad drooping
-    // leaves), 4 a shrub (a few low clumps), 5 a tuft of tall grass (leaning blades); by the road, where the camera sees them close: 6 the broadleaf tree
-    // and 7 the tall slim one again, of more and smaller clumps on a forking trunk, 8 the palm and 9 the banana again, their fronds and leaves
-    // arching strips (aPlume; both faces, for ePlumeMat)
-    const b = new AB(), U = [], R = rng(980 + kind), sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
-    if (kind === 0) {   // (53 vertices)
-      aTrunk(b, 0, -0.02, 0, 0.045, 0.45, 4, [0.3, 0.24, 0.18]);
-      const cs = [0.185, 0.31, 0.115]; aPuff(b, 0.03, 0.75, 0.02, 0.26, 0.8, sh(cs, 1.08), R, 0.5, 0.55, 1.28, -0.3); aPuff(b, 0.25, 0.57, 0.12, 0.24, 0.8, cs, R, 0.5, 0.55, 1.28, -0.3);
-      aPuff(b, -0.2, 0.6, -0.19, 0.23, 0.8, sh(cs, 0.92), R, 0.5, 0.55, 1.28, -0.3); aPuff(b, -0.12, 0.52, 0.27, 0.2, 0.8, sh(cs, 1.02), R, 0.5, 0.55, 1.28, -0.3);
-    } else if (kind === 1) {   // (53 vertices)
-      aTrunk(b, 0, -0.02, 0, 0.022, 0.72, 4, [0.72, 0.68, 0.6], 0.012);
-      const cs = [0.285, 0.375, 0.195]; aPuff(b, 0.015, 0.9, 0, 0.09, 1.05, cs, R, 0.5, 0.6, 1.3, -0.3); aPuff(b, -0.07, 0.76, 0.05, 0.105, 0.85, sh(cs, 1.06), R, 0.5, 0.6, 1.3, -0.3);
-      aPuff(b, 0.08, 0.64, -0.03, 0.11, 0.8, sh(cs, 0.95), R, 0.5, 0.6, 1.3, -0.3); aPuff(b, -0.03, 0.51, -0.06, 0.09, 0.8, sh(cs, 0.9), R, 0.5, 0.6, 1.3, -0.3);
+  // Boughs of painted leaves (round 2): every bough of a tree or shrub is a small umbrella of five vertices and four faces, its middle lifted and its
+  // corners hanging, with a bough's leaves and the gaps between them out of this atlas; a dark core and the darker undersides show in the gaps, as in the
+  // photographs of the forest at Ella (docs/proge/ella.md). 512 px, four cells of 256 px: 0 (top left) a broadleaf bough, whorls of long leaves at the
+  // twigs' ends; 1 (top right) a gum's narrow leaves; 2 (bottom left) a bough from afar, lumps of leaves; 3 (bottom right) tall growth, blades and leaves.
+  // r light, g leaf or gap, b tone (0 warm, 1 blue)
+  let eSprT = null;
+  function eSprayTex() {
+    if (eSprT) return eSprT;
+    const n = 512, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), R = rng(9967), by = (v) => Math.round(clamp(v, 0, 1) * 255);
+    g.fillStyle = 'rgb(84,0,128)'; g.fillRect(0, 0, n, n);
+    const leaf = (x, y, a, l, w, v, h) => { g.fillStyle = 'rgb(' + by(v) + ',255,' + by(h) + ')'; g.beginPath(); g.ellipse(x + Math.cos(a) * l, y + Math.sin(a) * l, l, w, a, 0, TAU); g.fill(); };   // (from its foot x, y; 2 l long)
+    const at = (r) => { for (;;) { const x = R() * 2 - 1, y = R() * 2 - 1, a = Math.atan2(y, x); if (Math.abs(x) ** 3 + Math.abs(y) ** 3 < 0.82 + 0.18 * Math.sin(a * 5 + 1) * Math.sin(a * 3)) return [x * r, y * r]; } };
+    const whorl = (x, y, m, l, w, v, h) => { const a = R() * TAU; for (let j = 0; j < m; j++) leaf(x, y, a + (j + (R() - 0.5) * 0.6) / m * TAU, l * (0.8 + R() * 0.4), w * (0.85 + R() * 0.3), v * (0.78 + R() * 0.44), h + (R() - 0.5) * 0.4); };
+    for (let k = 0; k < 40; k++) { const q = at(90); whorl(128 + q[0], 128 + q[1], 7 + Math.floor(R() * 3), 12.5, 4.4, 0.16 + 0.68 * Math.pow(k / 39, 1.15), 0.5); }
+    for (let k = 0; k < 30; k++) { const q = at(62), d = Math.atan2(q[1], q[0]) + (R() - 0.5) * 1.6, v = 0.2 + 0.66 * k / 29;
+      for (let j = 0; j < 7; j++) for (const s of [-1, 1]) leaf(384 + q[0] + Math.cos(d) * (j * 6 - 12), 128 + q[1] + Math.sin(d) * (j * 6 - 12), d + s * (0.45 + R() * 0.4), 9 + R() * 3, 2 + R() * 0.7, v * (0.75 + R() * 0.5), 0.6 + (R() - 0.5) * 0.4); }
+    for (let k = 0; k < 70; k++) { const q = at(92); leaf(128 + q[0], 384 + q[1], R() * TAU, 7, 6, 0.14 + R() * 0.1, 0.7); }
+    for (let k = 8; k >= 0; k--) { const a = k / 8 * TAU + (R() - 0.5) * 0.5, d = k ? 48 + R() * 14 : 0, x = 128 + Math.cos(a) * d, y = 384 + Math.sin(a) * d, r = 26 + R() * 7, h = 0.3 + R() * 0.5;
+      for (let j = 0; j < 44; j++) { const q = 1 - j / 44, u = R() * TAU, e = r * Math.sqrt(q) * (0.85 + R() * 0.3); leaf(x + Math.cos(u) * e, y + Math.sin(u) * e, R() * TAU, 4 + R() * 2, 3.4 + R() * 1.2, 0.92 - 0.66 * Math.pow(q, 0.8) + (R() - 0.5) * 0.22, h); } }
+    for (let k = 0; k < 46; k++) { const q = at(74), v = 0.16 + 0.66 * k / 45;
+      if (k % 3) for (let j = 0, a = R() * TAU; j < 9; j++) leaf(384 + q[0], 384 + q[1], a + j * 0.7 + R() * 0.4, 15 + R() * 8, 1.7 + R() * 0.7, v * (0.8 + R() * 0.5), 0.12); else whorl(384 + q[0], 384 + q[1], 7, 9, 4, v, 0.55); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return (eSprT = t);
+  }
+  function eSprayMat(cut, far) {   // the boughs: uv.x over 0.5 are leaves (their undersides darker), the rest trunks and limbs; both faces are lit as the upper one (far: only the upper faces, half the work on a phone)
+    const m = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, map: eSprayTex(), side: far ? THREE.FrontSide : THREE.DoubleSide }), cut), pre = m.onBeforeCompile; m.shadowSide = THREE.DoubleSide;
+    m.onBeforeCompile = (sh, r) => {
+      pre(sh, r); sh.uniforms.eSpr = { value: eSprayTex() }; sh.vertexShader = '#undef DOUBLE_SIDED\n' + sh.vertexShader;   // (its own sampler: winter's snow may change m.map, render.js)
+      sh.fragmentShader = '#undef DOUBLE_SIDED\nuniform sampler2D eSpr;\n' + sh.fragmentShader.replace('#include <map_fragment>', '').replace('#include <color_fragment>', [   // (the atlas is no colour: what its three channels mean is read here)
+        '#include <color_fragment>',
+        'vec3 esT = texture2D( eSpr, vUv ).rgb;',
+        'if ( vUv.x > 0.5 ) {',
+        '  float esD = smoothstep( 25.0, 90.0, length( vOuW - ouCam ) );',   // (the small gaps close with distance: the texture's smaller copies would thin the crowns)
+        '  if ( esT.g < mix( 0.5, 0.3, esD ) ) discard;',
+        '  diffuseColor.rgb *= ( 0.25 + esT.r * 1.35 ) * ( gl_FrontFacing ? 1.0 : 0.5 ) * mix( vec3( 1.14, 1.02, 0.75 ), vec3( 0.86, 0.98, 1.15 ), esT.b );',
+        '  diffuseColor.rgb += vec3( 0.07, 0.075, 0.045 ) * smoothstep( 0.72, 0.95, esT.r );',
+        '}'].join('\n'));
+    };
+    m.customProgramCacheKey = () => 'ellaVeje'; return m;
+  }
+  function eSprayDepth(m) {   // the shadow of the leaves themselves (the higher tiers)
+    const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), tx = { value: eSprayTex() };
+    d.onBeforeCompile = (sh) => { sh.uniforms.eSpr = tx;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vEsU;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvEsU = uv;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D eSpr;\nvarying vec2 vEsU;').replace('#include <map_fragment>', 'if ( texture2D( eSpr, vEsU ).g < 0.5 && vEsU.x > 0.5 ) discard;\n#include <map_fragment>'); };
+    d.customProgramCacheKey = () => 'ellaVejeD'; m.addEventListener('dispose', () => d.dispose()); return d;
+  }
+  // One bough: an umbrella over p, its middle lifted along n, its corners half w by h round it (roll turns it), the leaves of an atlas cell; m = [x, y, z of the
+  // crown's middle, the height where the shade is lo, the span up to hi], for the round light over the whole crown
+  function eSpray(b, U, p, n, roll, w, h, d, cell, col, m, lo, hi) {
+    const nz = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }, cr = (a, q) => [a[1] * q[2] - a[2] * q[1], a[2] * q[0] - a[0] * q[2], a[0] * q[1] - a[1] * q[0]];
+    n = nz(n); const t = nz(cr(Math.abs(n[1]) > 0.97 ? [0, 0, 1] : [0, 1, 0], n)), s = cr(n, t), ca = Math.cos(roll), sa = Math.sin(roll), cu = 1.25 + (cell & 1) * 0.5, cv = cell < 2 ? 0.75 : 0.25, id = [];
+    for (const [i, j] of [[0, 0], [-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      const a = i * ca * w - j * sa * h, q = i * sa * w + j * ca * h, e = i ? -d * 0.4 : d * 0.6, v3 = [0, 1, 2].map((k) => p[k] + t[k] * a + s[k] * q + n[k] * e);
+      const o = nz([v3[0] - m[0], v3[1] - m[1] + 0.25, v3[2] - m[2]]), f = nz([0, 1, 2].map((k) => o[k] + n[k] * 0.5 + (t[k] * a + s[k] * q) / (w + h) * 0.9)), k = lerp(lo, hi, clamp((v3[1] - m[3]) / m[4], 0, 1)) * (i ? 0.88 : 1.1);
+      const v = b.v(v3[0], v3[1], v3[2], f[0], f[1], f[2], [col[0] * k, col[1] * k, col[2] * k]); U[2 * v] = cu + i * 0.25; U[2 * v + 1] = cv + j * 0.25; id.push(v);
+    }
+    for (let k = 1; k < 5; k++) b.I.push(id[0], id[k], id[k % 4 + 1]);   // (front faces along n)
+  }
+  function eLimb(b, p, q, r, c) {   // a limb: three faces from p (radius r) to the point q
+    const a = b.v(q[0], q[1], q[2], 0, 1, 0, c), e = [], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2];
+    for (let k = 0; k < 3; k++) { const w = k / 3 * TAU + 0.5; e.push(b.v(p[0] + Math.cos(w) * r, p[1], p[2] + Math.sin(w) * r, Math.cos(w), 0.2, Math.sin(w), [c[0] * 0.8, c[1] * 0.8, c[2] * 0.8])); }
+    for (let k = 0; k < 3; k++) b.t(a, e[k], e[(k + 1) % 3], m);
+  }
+  function eCore(b, y, r, h, c) {   // the dark inside of a crown behind the gaps: eight faces
+    const v = [[0, h, 0], [r, 0, 0], [0, 0, r], [-r, 0, 0], [0, 0, -r], [0, -h, 0]].map((q) => { const l = Math.hypot(q[0], q[1], q[2]); return b.v(q[0], y + q[1], q[2], q[0] / l, q[1] / l, q[2] / l, c); });
+    for (let k = 0; k < 4; k++) { b.t(v[0], v[1 + k], v[1 + (k + 1) % 4], [0, y, 0]); b.t(v[5], v[1 + k], v[1 + (k + 1) % 4], [0, y, 0]); }
+  }
+  function eTreeGeo(kind) {   // unit plants (height 1; the instances scale and tint them). Of boughs of painted leaves (eSpray, for eSprayMat): 0 a broadleaf tree of the forest (a jak
+    // or a mango: a dark, dense crown), 1 a tall grevillea or eucalyptus (a pale bare trunk, an airy crown high up), 4 a shrub, 11 a patch of waist-high growth by the
+    // road, and by the road, where the camera sees them close, 6 the broadleaf tree (limbs, sixteen boughs round a dark core) and 7 the tall slim one (four steep
+    // limbs, thirteen boughs) again; 2 a palm (an areca or a kitul: a slim ringed trunk, a crown of arching fronds), 3 a banana (a short green stem, broad drooping
+    // leaves), 5 a tuft of tall grass (leaning blades), and by the road 8 the palm and 9 the banana again, their fronds and leaves arching strips (aPlume; both faces, for
+    // ePlumeMat); 10 the crown of the coarse shadows on the lowest tier (four clumps, never drawn)
+    const b = new AB(), U = [], R = rng(980 + kind % 10), sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k], vr = (c) => { const k = 0.84 + R() * 0.32, w = (R() - 0.5) * 0.14; return [c[0] * k * (1 + w), c[1] * k, c[2] * k * (1 - w * 1.6)]; };
+    if (kind === 0) {   // (35 vertices, 28 faces)
+      const cs = [0.19, 0.245, 0.12], m = [0, 0.5, 0, 0.42, 0.45];
+      aTrunk(b, 0, -0.02, 0, 0.045, 0.5, 4, [0.3, 0.25, 0.19]);
+      eSpray(b, U, [0.02, 0.77, -0.02], [0.1, 1, 0.05], 0.4, 0.27, 0.27, 0.13, 2, sh(cs, 1.08), m, 0.62, 1.2);
+      for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + R() * 0.5, u = Math.cos(a), v = Math.sin(a), d = 0.24 + R() * 0.06; eSpray(b, U, [u * d, 0.55 + R() * 0.1, v * d], [u * 0.9, 1, v * 0.9], R() * TAU, 0.21 + R() * 0.03, 0.2 + R() * 0.03, 0.1, 2, vr(cs), m, 0.62, 1.2); }
+    } else if (kind === 1) {   // (31 vertices, 26 faces)
+      const cs = [0.25, 0.3, 0.18], m = [0, 0.7, 0, 0.55, 0.4];
+      aTrunk(b, 0, -0.02, 0, 0.02, 0.84, 3, [0.7, 0.66, 0.58], 0.009);
+      eSpray(b, U, [0, 0.93, 0.01], [0.1, 1, 0], 0.3, 0.13, 0.12, 0.06, 1, sh(cs, 1.08), m, 0.72, 1.18);
+      for (let k = 0; k < 4; k++) { const a = k * 2.2 + 0.4 + R() * 0.5, u = Math.cos(a), v = Math.sin(a), d = 0.11 + 0.06 * Math.sin((k + 1) / 5 * Math.PI); eSpray(b, U, [u * d, 0.85 - k * 0.075, v * d], [u * 0.6, 1, v * 0.6], R() * TAU, 0.14 + R() * 0.03, 0.13 + R() * 0.03, 0.06, 1, vr(cs), m, 0.72, 1.18); }
     } else if (kind === 2) {   // (37 vertices)
       aTrunk(b, 0, -0.02, 0, 0.026, 0.86, 4, [0.55, 0.5, 0.42], 0.018);
       for (let k = 0; k < 8; k++) { const a = k / 8 * TAU + R() * 0.4; aFrond(b, 0, 0.86, 0, a, 0.34 + R() * 0.08, 0.07, 0.22, 0.05, k % 2 ? [0.24, 0.38, 0.13] : [0.3, 0.44, 0.16], [0.42, 0.48, 0.24]); }
     } else if (kind === 3) {   // (29 vertices)
       aTrunk(b, 0, -0.02, 0, 0.07, 0.5, 4, [0.4, 0.46, 0.22], 0.05);
       for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + R() * 0.5; aFrond(b, 0, 0.48, 0, a, 0.48 + R() * 0.1, 0.28, 0.34, 0.11, k % 3 ? [0.4, 0.56, 0.16] : [0.46, 0.6, 0.2], [0.5, 0.52, 0.24]); }
-    } else if (kind === 4) {   // (60 vertices)
-      const cs = [0.205, 0.335, 0.125]; aPuff(b, 0.05, 0.58, 0.03, 0.29, 1.0, cs, R, 0.6, 0.55, 1.3, -0.3);
-      for (let k = 0; k < 4; k++) { const a = k / 4 * TAU + R() * 0.9, d = 0.24 + R() * 0.24; aPuff(b, Math.cos(a) * d, 0.2 + R() * 0.24, Math.sin(a) * d, 0.16 + R() * 0.15, 0.95, sh(cs, 0.84 + R() * 0.34), R, 0.6, 0.55, 1.3, -0.3); }
-    } else if (kind === 5) {   // (32 vertices) eight blades from one root, leaning out; both faces, lit from above
+    } else if (kind === 4) {   // (30 vertices, 24 faces)
+      const cs = [0.24, 0.315, 0.14], m = [0, 0.3, 0, 0.1, 0.8];
+      eSpray(b, U, [0.03, 0.72, 0], [0.1, 1, 0.1], 0.6, 0.34, 0.32, 0.2, 0, sh(cs, 1.08), m, 0.62, 1.22);
+      for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + R() * 0.6, u = Math.cos(a), v = Math.sin(a), d = 0.3 + R() * 0.12; eSpray(b, U, [u * d, 0.34 + R() * 0.2, v * d], [u * 1.1, 1, v * 1.1], R() * TAU, 0.27 + R() * 0.07, 0.25 + R() * 0.07, 0.16, k === 1 || k === 3 ? 3 : 0, vr(cs), m, 0.62, 1.22); }
+    } else if (kind === 5) {   // (24 vertices) six blades from one root, leaning out; both faces, lit from above
       const cs = [0.3, 0.36, 0.14], tp = [0.66, 0.62, 0.34];
-      for (let k = 0; k < 7; k++) { const a = k / 7 * TAU + R() * 0.5, L = 0.2 + R() * 0.42, h = 0.95 - L * 0.55 + R() * 0.14; eBlade(b, Math.cos(a) * 0.05, Math.sin(a) * 0.05, a, L, h, 0.06 + R() * 0.026, sh(cs, 0.85 + R() * 0.3), sh(tp, 0.85 + R() * 0.25)); }
-    } else if (kind === 6) {   // (132 vertices)
-      const cs = [0.2, 0.32, 0.12], bk = [0.36, 0.3, 0.23];
-      aTrunk(b, 0, -0.02, 0, 0.034, 0.44, 4, bk, 0.024);
-      aPuff(b, 0.04, 0.82, -0.03, 0.18, 0.85, sh(cs, 1.1), R, 0.55, 0.55, 1.3, -0.3);
-      for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + R() * 0.8, d = 0.17 + R() * 0.17; aPuff(b, Math.cos(a) * d, 0.6 + R() * 0.17, Math.sin(a) * d, 0.13 + R() * 0.11, 0.82, sh(cs, 0.84 + R() * 0.34), R, 0.55, 0.55, 1.3, -0.3); }
-      for (let k = 0; k < 3; k++) { const a = k / 3 * TAU + 0.5 + R() * 0.9, d = 0.28 + R() * 0.12; aPuff(b, Math.cos(a) * d, 0.44 + R() * 0.12, Math.sin(a) * d, 0.09 + R() * 0.08, 0.82, sh(cs, 0.78 + R() * 0.32), R, 0.55, 0.55, 1.3, -0.3); }
+      for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + R() * 0.6, L = 0.2 + R() * 0.42, h = 0.95 - L * 0.55 + R() * 0.14; eBlade(b, Math.cos(a) * 0.05, Math.sin(a) * 0.05, a, L, h, 0.068 + R() * 0.03, sh(cs, 0.85 + R() * 0.3), sh(tp, 0.85 + R() * 0.25)); }
+    } else if (kind === 6) {   // (108 vertices, 91 faces)
+      const cs = [0.25, 0.325, 0.14], bk = [0.36, 0.3, 0.23], m = [0, 0.55, 0, 0.42, 0.5];
+      aTrunk(b, 0, -0.02, 0, 0.034, 0.52, 5, bk, 0.022);
+      for (let k = 0; k < 3; k++) { const a = k / 3 * TAU + 0.3 + R() * 0.7; eLimb(b, [0, 0.34 + k * 0.05, 0], [Math.cos(a) * 0.26, 0.6, Math.sin(a) * 0.26], 0.017, bk); }
+      eCore(b, 0.6, 0.24, 0.17, [0.05, 0.075, 0.032]);
+      eSpray(b, U, [0.03, 0.86, -0.02], [0.12, 1, 0.06], 0.5, 0.19, 0.18, 0.09, 0, sh(cs, 1.1), m, 0.6, 1.25);
+      for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + R() * 0.7, u = Math.cos(a), v = Math.sin(a), d = 0.18 + R() * 0.06; eSpray(b, U, [u * d, 0.73 + R() * 0.07, v * d], [u * 0.6, 1, v * 0.6], R() * TAU, 0.16 + R() * 0.04, 0.16 + R() * 0.04, 0.08, 0, vr(cs), m, 0.6, 1.25); }
+      for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + 0.4 + R() * 0.6, u = Math.cos(a), v = Math.sin(a), d = 0.3 + R() * 0.08; eSpray(b, U, [u * d, 0.56 + R() * 0.09, v * d], [u, 1, v], R() * TAU, 0.14 + R() * 0.04, 0.14 + R() * 0.04, 0.08, 0, vr(cs), m, 0.6, 1.25); }
+      for (let k = 0; k < 4; k++) { const a = k / 4 * TAU + 0.9 + R() * 0.8, u = Math.cos(a), v = Math.sin(a), d = 0.24 + R() * 0.16; eSpray(b, U, [u * d, 0.44 + R() * 0.07, v * d], [u * 1.4, 1, v * 1.4], R() * TAU, 0.12 + R() * 0.03, 0.12 + R() * 0.03, 0.06, 0, vr(cs), m, 0.6, 1.25); }
     } else if (kind === 8) {   // (155 vertices) four young fronds upright, five arching out, four old ones hanging
       const wf = s => 0.3 + 0.7 * Math.sin(Math.min(1, s * 1.15 + 0.06) * Math.PI * 0.86);
       aTrunk(b, 0, -0.02, 0, 0.022, 0.885, 6, [0.5, 0.46, 0.39], 0.013);
@@ -419,13 +492,22 @@
       for (const [x, z, k, m] of [[0, 0, 1, 9], [0.16, 0.1, 0.62, 5]]) { aTrunk(b, x, -0.02, z, 0.05 * k, 0.5 * k, 6, [0.42, 0.44, 0.22], 0.032 * k);
         for (let j = 0; j < m; j++) { const t = j < m * 0.35 ? 0 : j < m * 0.8 ? 1 : 2, a = j * 2.4 + R() * 0.6 + x * 9;
           aPlume(b, U, 3 + 2 * nl++, x, 0.47 * k, z, a, [1.3, 0.95, 0.35][t] + (R() - 0.5) * 0.2, [1.15, 1.7, 1.75][t], [0.56, 0.6, 0.5][t] * k * (0.9 + R() * 0.15), 0.075 * k, [0.2, 0.3, 0.5][t], 5, sh([0.41, 0.56, 0.17], 0.86 + R() * 0.26), t === 2 ? [0.52, 0.46, 0.22] : [0.47, 0.57, 0.21], wf); } }
-    } else {   // 7 (kind 1 by the road; 109 vertices)
-      const cs = [0.29, 0.38, 0.2], bk = [0.7, 0.66, 0.58];
-      aTrunk(b, 0, -0.02, 0, 0.018, 0.86, 5, bk, 0.007);
-      aPuff(b, 0.01, 0.93, 0, 0.075, 1.0, sh(cs, 1.1), R, 0.45, 0.6, 1.3, -0.3);
-      for (let k = 0; k < 7; k++) { const a = k * 2.4 + R() * 0.7, d = 0.06 + 0.1 * Math.sin((k + 1.2) / 8 * Math.PI), y = 0.84 - k * 0.062; aPuff(b, Math.cos(a) * d, y, Math.sin(a) * d, 0.066 + R() * 0.032, 0.8, sh(cs, 0.86 + R() * 0.3), R, 0.45, 0.6, 1.3, -0.3); }
+    } else if (kind === 7) {   // (91 vertices, 74 faces)
+      const cs = [0.29, 0.345, 0.2], bk = [0.7, 0.66, 0.58], m = [0, 0.75, 0, 0.55, 0.42];
+      aTrunk(b, 0, -0.02, 0, 0.018, 0.92, 5, bk, 0.006);
+      for (let k = 0; k < 4; k++) { const a = k * 1.9 + R() * 0.6; eLimb(b, [0, 0.5 + k * 0.09, 0], [Math.cos(a) * 0.15, 0.68 + k * 0.07, Math.sin(a) * 0.15], 0.008, bk); }
+      for (let k = 0; k < 13; k++) { const a = k * 2.4 + R() * 0.7, u = Math.cos(a), v = Math.sin(a), d = 0.05 * Math.min(1, k / 2) + 0.15 * Math.sin((k + 0.4) / 13 * Math.PI) * (0.75 + R() * 0.4); eSpray(b, U, [u * d, 0.95 - k * 0.031, v * d], [u * 0.5, 1, v * 0.5], R() * TAU, 0.1 + R() * 0.04, 0.09 + R() * 0.04, 0.05, 1, vr(cs), m, 0.7, 1.2); }
+    } else if (kind === 11) {   // (25 vertices, 20 faces)
+      const cs = [0.25, 0.32, 0.135], m = [0, 0.2, 0, 0.05, 0.9];
+      eSpray(b, U, [0.02, 0.62, 0.03], [0.1, 1, 0.05], 0.8, 0.36, 0.34, 0.24, 3, sh(cs, 1.06), m, 0.6, 1.2);
+      for (let k = 0; k < 4; k++) { const a = k / 4 * TAU + R() * 0.7, u = Math.cos(a), v = Math.sin(a), d = 0.36 + R() * 0.14; eSpray(b, U, [u * d, 0.3 + R() * 0.2, v * d], [u * 0.8, 1, v * 0.8], R() * TAU, 0.32 + R() * 0.08, 0.3 + R() * 0.08, 0.2, k & 1 ? 3 : 0, vr(cs), m, 0.6, 1.2); }
+    } else {   // 10 (53 vertices)
+      aTrunk(b, 0, -0.02, 0, 0.045, 0.45, 4, [0.3, 0.24, 0.18]);
+      const cs = [0.185, 0.31, 0.115]; aPuff(b, 0.03, 0.75, 0.02, 0.26, 0.8, sh(cs, 1.08), R, 0.5, 0.55, 1.28, -0.3); aPuff(b, 0.25, 0.57, 0.12, 0.24, 0.8, cs, R, 0.5, 0.55, 1.28, -0.3);
+      aPuff(b, -0.2, 0.6, -0.19, 0.23, 0.8, sh(cs, 0.92), R, 0.5, 0.55, 1.28, -0.3); aPuff(b, -0.12, 0.52, 0.27, 0.2, 0.8, sh(cs, 1.02), R, 0.5, 0.55, 1.28, -0.3);
     }
     const g = b.geometry(); if (U.length) { const uv = new Float32Array(b.P.length / 3 * 2); U.forEach((v, i) => { uv[i] = v; }); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); }
+    if (kind === 1 || kind === 7) g.userData.treeH = kind === 1 ? 0.99 : 1.01;   // (a pale trunk: by its mean colour World.treeGeo would not take a gum for a tree)
     return g;
   }
   function hipRoof(g, cx, cy, cz, L, D, h, rot, col) {   // a hipped roof (its eaves at cy): the long slopes and the two ends, the far slope a shade darker
@@ -1187,7 +1269,9 @@
     /* ---- the plants (instanced per 96 m chunk): the forest (broadleaf trees, grevilleas, palms, shrubs under them by the road), the open slopes
        (tufts of tall grass and fern, a few trees and shrubs), the scrub, round the houses palms, bananas and fruit trees; thinner farther out ---- */
     const tMatT = eLeafMat(cut), plM = ePlumeMat(cut), NR = 38;   // (NR: nearer than this to the road a tree is drawn in its finer shape, kinds 6 to 9)
-    const tk = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => new IChunks(eTreeGeo(k), k < 8 ? tMatT : plM, 96));
+    const spN = eSprayMat(cut), spF = eSprayMat(cut, true), shB = eTreeGeo(10);   // (boughs of leaves near and far; shB: the crown of the coarse shadows)
+    out.ownTex.push(eSprayTex());
+    const tk = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => new IChunks(eTreeGeo(k), k > 7 ? plM : k < 2 ? spF : k === 4 || k > 5 ? spN : tMatT, 96));
     { const RT = rng(5871), put = (si, k, o, y, w, h, c) => { const q = PtF(k / 2 + (RT() - 0.5) * 0.5, (si ? 1 : -1) * o, y); tk[5].add(q[0], q[1], q[2], RT() * 70, w, h, c); };   // (the banks' own growth: grass over the lip, tufts at the foot, ferns where the face is grown over)
       for (const si of [0, 1]) for (let k = 1; k + 1 < M2; k++) { const e = BP[si][k], r = RT(), r2 = RT(), r3 = RT(), r4 = RT(), r5 = RT(); if (!e || e.h < 0.4) continue; const P = e.P, c = [0.9 + r3 * 0.18, 0.93 + r4 * 0.12, 0.88];
         if (r < 0.62) { const o = lerp(P[4][0], P[5][0] + 0.5, r2); put(si, k, o, P[5][1] - 0.14, 0.75 + r3 * 0.55, 0.5 + r4 * 0.55, c); }
@@ -1196,13 +1280,14 @@
     let nTrees = 0, nShrubs = 0;
     // a broadleaf tree's crown stays off the asphalt: the unit crown (above 0.3 of its height) turned and scaled as the instance, against the
     // road's own edge; a crown over the edge line hid the bend from the chase camera (3.37 km after the start, 23. 12. 2026)
-    const crownPts = (() => { const a = tk[6].base.attributes.position.array, o = []; for (let k = 0; k < a.length; k += 3) if (a[k + 1] > 0.3) o.push(a[k], a[k + 2]); return o; })();
-    const crownOver = (x, z, yaw, wid, i) => { const c = Math.cos(yaw) * wid, s = Math.sin(yaw) * wid, r = Math.ceil(30 / T.ds), lim = (T.w + 0.3) ** 2;
+    const crownPts = [6, 7].map((q) => { const a = tk[q].base.attributes.position.array, o = []; for (let k = 0; k < a.length; k += 3) if (a[k + 1] > 0.3) o.push(a[k], a[k + 2]); return o; });
+    const crownOver = (sp, x, z, yaw, wid, i) => { const pts = crownPts[sp - 6]; const c = Math.cos(yaw) * wid, s = Math.sin(yaw) * wid, r = Math.ceil(30 / T.ds), lim = (T.w + 0.3) ** 2;
       for (let j = Math.max(0, i - r); j <= Math.min(T.N - 1, i + r); j++) { const dx = x - T.px[j], dz = z - T.pz[j]; if (dx * dx + dz * dz > 900) continue;
-        for (let k = 0; k < crownPts.length; k += 2) { const u = dx + crownPts[k] * c + crownPts[k + 1] * s, v = dz - crownPts[k] * s + crownPts[k + 1] * c; if (u * u + v * v < lim) return true; } }
+        for (let k = 0; k < pts.length; k += 2) { const u = dx + pts[k] * c + pts[k + 1] * s, v = dz - pts[k] * s + pts[k + 1] * c; if (u * u + v * v < lim) return true; } }
       return false; };
     let nOver = 0;
     {
+      const tint = (a, u, hd) => { const k = (0.8 + a * 0.42) * (1 - 0.16 * sstep(40, 170, hd)), w = ((u * 977.3) % 1 - 0.5) * 0.28; return [k * (1 + w), k, k * (1 - w * 1.3)]; };   // (one tree lighter or darker than its neighbour, yellower or bluer: several species side by side; the slopes farther off darker)
       const G = P.G, Lt = VRC * VRT, maxT = Math.round(38000 * dens), RT = rng(5841), SP = 4.4 / Math.sqrt(dens);
       grid: for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
         if (!G.on[tj * G.ntx + ti]) continue;
@@ -1223,16 +1308,16 @@
           else if (c === 0) sp = hd > 120 ? (r3 < 0.6 ? 0 : 4) : r3 < 0.62 ? 5 : r3 < 0.82 ? 4 : r3 < 0.94 ? 0 : 1;
           else if (c === 6) sp = 4; else sp = r3 < 0.5 ? 3 : 2;
           if (sp === 5 && hd > 90) continue;   // (the tufts only where the camera sees them)
-          if (sp === 0) { hgt = 11 + r4 * 10; wid = hgt * (0.85 + r2 * 0.25); col = [0.92 + r2 * 0.14, 0.96 + r3 * 0.08, 0.92]; }
-          else if (sp === 1) { hgt = 16 + r4 * 10; wid = hgt * 0.62; col = [0.95 + r2 * 0.1, 1, 0.95]; }
+          if (sp === 0) { hgt = 11 + r4 * 10; wid = hgt * (0.85 + r2 * 0.25); col = tint(r2, r1, hd); }
+          else if (sp === 1) { hgt = 16 + r4 * 10; wid = hgt * 0.62; col = tint(r2 * 0.8 + 0.1, r1, hd); }
           else if (sp === 2) { hgt = 9 + r4 * 8; wid = hgt * 0.75; col = [1, 1, 0.95]; }
           else if (sp === 3) { hgt = 3 + r4 * 2.2; wid = hgt * 1.0; col = [0.95 + r2 * 0.1, 1, 0.92]; }
-          else if (sp === 4) { const tea = c === 6; hgt = tea ? 0.9 + r4 * 0.3 : 1.2 + r4 * 1.6; wid = tea ? 1.4 + r2 * 0.4 : hgt * (1.1 + r2 * 0.4); col = tea ? [1.05, 1.15, 0.95] : [0.92 + r3 * 0.16, 1, 0.92]; nShrubs++; }
+          else if (sp === 4) { const tea = c === 6; hgt = tea ? 0.9 + r4 * 0.3 : 1.2 + r4 * 1.6; wid = tea ? 1.4 + r2 * 0.4 : hgt * (1.1 + r2 * 0.4); col = tea ? [1.05, 1.15, 0.95] : tint(r2, r1, hd); nShrubs++; }
           else { hgt = 0.8 + r4 * 1.0; wid = 0.9 + r2 * 0.8; col = [0.92 + r3 * 0.16, 0.95 + r4 * 0.1, 0.9]; nShrubs++; }
           // by the road the plants are lower: the measured canopy (Meta/WRI, 10 m) stands 5 m high on average where there is any 0-10 m from the axis,
           // 7 m at 10-20 m and 9-10 m beyond 80 m (nine in ten of its cells under 9, 11 and 16-18 m)
           if (sp < 2) { const k = 0.55 + 0.45 * sstep(10, 100, hd); hgt *= k; wid *= k; if (hd < NR) sp += 6; } else if (sp < 4 && hd < NR) sp += 6;
-          if (sp === 6 && nn.i >= 0 && nn.dd < 14 && crownOver(x, z, r1 * 70, wid, nn.i)) nOver++;   // (left out, still counted: the plants after it stay as they were)
+          if ((sp === 6 || sp === 7) && nn.i >= 0 && nn.dd < 14 && crownOver(sp, x, z, r1 * 70, wid, nn.i)) nOver++;   // (left out, still counted: the plants after it stay as they were)
           else tk[sp].add(x, bkGround(x, z) - 0.12, z, r1 * 70, wid, hgt, col);
           if (++nTrees >= maxT) break grid;
         }
@@ -1299,10 +1384,10 @@
       }
       crop.addTo(root, false);
     }
-    if (LOD.tier > 0) tk.forEach((t) => t.addTo(root, true));
+    if (LOD.tier > 0) { const n0 = root.children.length, dm = eSprayDepth(spN); tk.forEach((t) => t.addTo(root, true)); for (let k = n0; k < root.children.length; k++) { const m = root.children[k]; if (m.material === spN || m.material === spF) m.customDepthMaterial = dm; } }   // (the shade of leaves and gaps)
     else {   // NIZKA: every tree casts the shadow of one coarse crown (IChunks' shadow copy, 8 faces), all kinds together in one mesh per square instead of one per kind (some 30 calls fewer in the hairpins); the shrubs and the tufts cast none
       const box = (g) => { const p = g.attributes.position, c = g.attributes.color, b = [0, 9, -9]; for (let i = 0; i < p.count; i++) if (c.getY(i) > c.getX(i) * 1.08 && c.getY(i) > c.getZ(i) * 1.08) { b[0] = Math.max(b[0], Math.abs(p.getX(i)), Math.abs(p.getZ(i))); b[1] = Math.min(b[1], p.getY(i)); b[2] = Math.max(b[2], p.getY(i)); } return b; };   // (a kind's green crown: its half width, foot and top)
-      const sh = new IChunks(tk[0].base, new THREE.MeshBasicMaterial({ visible: false }), 96), a = box(tk[0].base);   // (its own meshes are never drawn, only their copies in the shadow pass)
+      const sh = new IChunks(shB, new THREE.MeshBasicMaterial({ visible: false }), 96), a = box(shB);   // (its own meshes are never drawn, only their copies in the shadow pass)
       tk.forEach((t, k) => { t.addTo(root, false); if (k === 4 || k === 5) return; const b = box(t.base), u = b[0] / a[0], v = (b[2] - b[1]) / (a[2] - a[1]);
         for (const L of t.map.values()) for (let i = 0; i < L.length; i += 9) { const q = Math.floor(L[i] / sh.size) + ',' + Math.floor(L[i + 2] / sh.size); let l = sh.map.get(q); if (!l) sh.map.set(q, l = []);
           l.push(L[i], L[i + 1] + L[i + 5] * (b[1] - v * a[1]), L[i + 2], L[i + 3], L[i + 4] * u, L[i + 5] * v, 1, 1, 1); } });
@@ -1350,7 +1435,7 @@
     /* ---- the view beyond the corridor (def.farDem: the hills round the valley, the plains far below to the south-east; irFar, World.update moves it with the camera); finish the meshes ---- */
     const FAR = API.irFar ? API.irFar(eFarCol) : null; if (FAR) { FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
-    { const near = LOD.tier > 0; scen.addTo(sceneryGroup, matV, near, true); hs.addTo(sceneryGroup, eHouseMat(cut), near, true); if (!near) eSence(sceneryGroup.children.slice(), root, new IChunks(tk[0].base, new THREE.MeshBasicMaterial({ visible: false }), 150)); }
+    { const near = LOD.tier > 0; scen.addTo(sceneryGroup, matV, near, true); hs.addTo(sceneryGroup, eHouseMat(cut), near, true); if (!near) eSence(sceneryGroup.children.slice(), root, new IChunks(shB, new THREE.MeshBasicMaterial({ visible: false }), 150)); }
     const nB0 = root.children.length; bGrd.addTo(root, gMat, false, true); for (const m of root.children.slice(nB0)) m.name = 'ella-breg';   // (bGrd: the cut banks and the rocks; the name for tests/ella.test.js)
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: eAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: eAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
