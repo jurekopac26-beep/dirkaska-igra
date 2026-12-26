@@ -322,7 +322,7 @@
       g.truss([x0, y0 + H / 2, 0], X3, L, Y3, Z3, H, D, 0.06, lo ? 2.2 : 1.1, lo ? [[0]] : [[0], [2], [3, q0 - x0 - 0.2, q1 - x0 + 0.2]], STEEL, STEEL2, 0.07); g.box(tip, y0 - 0.03, 0, 0.06, H + 0.06, D + 0.06, STEEL2, { bot: true });
       g.tube([am - sd * 0.2, y0 - 1.75, 0], [am - sd * 2.1, y0 + 0.02, 0], 0.1, STEEL2, lo ? 4 : 8); for (const u of [y0 + 0.02, y0 + H - 0.14]) g.box(am, u, 0, 0.86, 0.12, 0.86, STEEL2, { bot: true });   // the prop under the arm, the collars on the mast
       plate(g, q0, q1, y0 - 0.06, y0 + 0.94, -D / 2 - 0.09, E.cell);
-      for (let k = 0; k < 5; k++) { const a = E.mid + (k - 2) * 1.02, p = y0 - 1.42; g.box(a, p, -0.12, 0.7, 1.28, 0.32, DARK, { bot: true, top: DARK2 }); g.tube([a, p + 1.2, -0.02], [a, y0 + 0.02, -0.02], 0.05, STEEL2);
+      for (let k = 0; k < 5; k++) { const a = E.mid + (k - 2) * 1.02, p = y0 - 1.4; g.box(a, p, -0.12, 0.7, 1.28, 0.32, DARK, { bot: true, top: DARK2 }); g.tube([a, p + 1.2, -0.02], [a, y0 + 0.02, -0.02], 0.05, STEEL2);
         for (const u of [p + 0.33, p + 0.95]) { g.lamp(a, u, -0.29, 0.26, k, lo ? 8 : 14, 0.13); E.lamps.push([a, u, -0.4, k]); } }
       E.low = b; E.sh.push(['box', am, 0, 0.6, y0 + H], ['beam', x0, x0 + L, y0, 0.9, 0.5], ['cloth', E.mid - 2.4, E.mid + 2.4, y0 - 1.4, y0 - 0.1]);
     },
