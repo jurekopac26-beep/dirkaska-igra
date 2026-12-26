@@ -2,7 +2,7 @@
 
 Skupni dogovor: [`docs/deli.md`](../deli.md); mesta: `js/cars/vetrnica.js`, polje `mounts`; zasnova: `docs/titan-cisterna.md`, »Novi tovornjaki« (13. 11. 2026).
 
-KRILO VETRNICE ima TITANOVA mesta (28) in dele; kopijo drži enako `tests/novi-tovornjaki.test.js`.
+KRILO VETRNICE ima TITANOVA mesta (28) in dele; kopijo drži enako `tests/novi-tovornjaki.test.js`. Svoje ima samo oznake dolgega tovora (`escort`): oranžni utripalki na robovih strešnega usmernika in rdeče-beli panel na stranskih pragih; zato se tudi njegova slika na gumbu garaže loči od TITANOVE.
 
 - **Nagib kabine za pogled na motor (B712, 24. 12. 2026, odločitev uporabnika):** kabina se v garaži nagne naprej kot pri TITANU (ista koda `js/garage3d.js` `cabTilt`; svoje meje in tečaj v `js/cars/vetrnica.js`, `look.cabTilt`). Pod njo je viden motor (TITANOV). Kupljeni deli gredo v celoti s kabino ali ostanejo na okvirju (seznam v [`titan.md`](titan.md)); odprta vrata gredo s kabino; ob zapiranju, izhodu iz menija in menjavi vozila se vse vrne natanko. V garaži polprikolice ni, zato nagib nima ovire. Test `tests/browser/garaza-titan-kabina.test.mjs` (vseh 16 možnosti vseh mest). Slike: `docs/slike/titan-kabina-b/`.
 

@@ -10382,8 +10382,8 @@ const Core = (function () {
   /* ---------------------------------------------------------------------
      CAREER (kariera): prize money from races buys cars and upgrades. Start with 10 000 coins and the LEV S. The prices are real ones
      (1 coin = 1 EUR; the user's choice 3. 11. 2026, nacrti/odlocitve.md): a car what such a car costs new (a classic: one kept well; a
-     vehicle not in the table: its def's price). The prize by the finishing place (the winner 21 000, the last of 13 1050; in a bigger
-     field the 13th and later 1050; 1.4x since 23. 12. 2026, the user's choice with the five trucks of #685), more for a longer race (by the distance: a 2 km race 0.6x, 8 km 1x, up to 2.5x) and a harder field
+     vehicle not in the table: its def's price). The prize by the finishing place (the winner 15 000, the last of 13 750; in a bigger
+     field the 13th and later 750), more for a longer race (by the distance: a 2 km race 0.6x, 8 km 1x, up to 2.5x) and a harder field
      (0.7x easy, 1.4x hard); the fastest lap of the race 1250 more, pole in qualifying 2500; the championship: 50 000 for the title,
      25 000 / 15 000 for second / third (x the difficulty); a time trial: a medal (gold 12 500, silver 7500, bronze 3750) or a personal
      best (5000), else 1250 for getting there. Every prize grows with the value of the car it is won in (careerCarK: x the root of its
@@ -10397,13 +10397,13 @@ const Core = (function () {
       skorpijon: 1400000, jastreb: 130000, gad: 190000, blisk: 450000, lev: 800000, zmaj: 1200000, hrosc: 28000, medved: 190000, gozdar: 300000, pescenjak: 500000,
       mravlja: 7500, kozorog: 140000, strelica: 350000, tornado: 400000, bizon: 500000, tiger: 550000, titan: 500000, kamen: 800000, cisterna: 850000, zrcalni: 1000000, avtovoz: 520000, vetrnica: 560000, hrast: 600000, lastovka: 720000, gasilec: 760000, jezek: 35000, predsednik: 150000,
       goljat: 300000, superkombi: 450000 },
-    place: [21000, 15750, 12250, 9800, 8050, 6650, 5600, 4550, 3850, 3150, 2450, 1750, 1050],
+    place: [15000, 11250, 8750, 7000, 5750, 4750, 4000, 3250, 2750, 2250, 1750, 1250, 750],
     diff: [0.7, 1, 1.4, 1.8], champ: [50000, 25000, 15000], medal: { gold: 12500, silver: 7500, bronze: 3750 }, pb: 5000, finishTT: 1250, fastest: 1250, pole: 2500,
   };
   // a prize's factor for the car it is won in: the root of its price / 50 000, from 1x (a 50 000 car and cheaper) to 5x (1 250 000 and dearer)
   const careerCarK = (id) => clamp(Math.sqrt((CAREER.car[id] || 0) / 50000), 1, 5);
-  // prize money for a race: pos (1 = the winner), n cars (up to 13: the places spread over the table, the last 1050; more: the table by the
-  // place, from the 13th on 1050), the race distance in m, the difficulty (0..3: super težka pays most, the police run's hardest; a race
+  // prize money for a race: pos (1 = the winner), n cars (up to 13: the places spread over the table, the last 750; more: the table by the
+  // place, from the 13th on 750), the race distance in m, the difficulty (0..3: super težka pays most, the police run's hardest; a race
   // itself drives it as težka), the car it is won in (its id: careerCarK; none: 1x); rounded to 50
   function careerPrize(pos, n, dist, diff, car) {
     const k = clamp(dist / 8000, 0.6, 2.5) * (CAREER.diff[diff] || 1) * (car ? careerCarK(car) : 1), P = CAREER.place, i = n > P.length ? pos - 1 : Math.round((pos - 1) * (P.length - 1) / Math.max(1, n - 1));   // (a field of more than 13: by the place itself, the 13th and later the last)
@@ -10487,7 +10487,8 @@ const Core = (function () {
     mounts: (v) => isObj(v) && Object.keys(v).every(k => /^[a-z_]{2,24}$/.test(k) && isObj(v[k])) ? '' : 'mounts: { element id (js/data/deli.js): { where its parts go } }',
     trailer: (v) => tlDefBad(v),   // (a semi-trailer on its fifth wheel: the TITAN CISTERNA's tank, Car.tl)
   };
-  function physBad(P) {
+  const LEN_MAX = 6.4, LEN_LONG = { lastovka: 13 };   // (a body's longest, m; the coach, js/cars/lastovka.js, the one longer: 12 m as in life)
+  function physBad(P, max) {
     if (!isObj(P)) return 'phys missing';
     for (const k in P) if (PHYS_REQ.indexOf(k) < 0 && !(k in PHYS_OPT)) return 'phys: unknown key ' + k;
     for (const k of PHYS_REQ) {
@@ -10495,7 +10496,7 @@ const Core = (function () {
       else if (k === 'idle') { if (!isNum(P.idle, 0, 8000)) return 'phys.idle not 0..8000'; }
       else if (!isNum(P[k], 1e-6, 1e6)) return 'phys.' + k + ' not a number > 0';
     }
-    if (P.len > 13 || P.wid > 3.2) return 'phys: longer than 13 m or wider than 3.2 m';   // (the longest: the coach, js/cars/lastovka.js; the garage shows one over 6.4 m scaled down, Render.garageK)
+    if (P.len > max || P.wid > 3.2) return 'phys: longer than ' + max + ' m or wider than 3.2 m';
     if (!(P.a + P.b < P.len)) return 'phys: the wheelbase (a + b) as long as the vehicle';
     if (!(P.redline > P.idle) || P.redline > 25000) return 'phys.redline not above idle (and up to 25000)';
     if (P.rw > 1.1 || P.kI > 3 || P.cDrag > 3 || P.steerMax > 1.2) return 'phys: rw, kI, cDrag or steerMax out of range';
@@ -10510,7 +10511,7 @@ const Core = (function () {
     for (const k in d) if (DEF_REQ.indexOf(k) < 0 && DEF_OPT.indexOf(k) < 0) return 'unknown key ' + k;
     for (const k of DEF_REQ) if (d[k] == null) return 'missing ' + k;
     for (const k in DEF_CHECK) if (d[k] !== undefined && !(k === 'field' && d[k] === null)) { const why = DEF_CHECK[k](d[k]); if (why) return why; }
-    const pb = physBad(d.phys); if (pb) return pb;
+    const pb = physBad(d.phys, LEN_LONG[d.id] || LEN_MAX); if (pb) return pb;
     const A = d.arc; if (!isObj(A) || !isNum(A.amax, 0.8, 2.6) || !isNum(A.kv, 0.1, 10) || !isNum(A.rmin, 1, 20) || (A.bscale != null && !isNum(A.bscale, 0.3, 3)) || Object.keys(A).some(k => ['amax', 'kv', 'rmin', 'bscale'].indexOf(k) < 0)) return 'arc: { amax 0.8..2.6, kv 0.1..10, rmin 1..20, bscale? 0.3..3 }';
     const S = d.csp; if (!isObj(S) || !['bx', 'coast', 'thr', 'liftP', 'pwr'].every(k => isNum(S[k], -1, 1)) || !['out', 'turn', 'w'].every(k => isNum(S[k], 0.1, 3)) || (S.tv != null && !isNum(S.tv, 0.1, 3))
       || Object.keys(S).some(k => ['bx', 'coast', 'thr', 'liftP', 'pwr', 'out', 'turn', 'w', 'tv'].indexOf(k) < 0)) return 'csp: { bx, coast, thr, liftP, pwr -1..1; out, turn, w 0.1..3; tv? }';

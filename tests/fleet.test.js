@@ -139,7 +139,7 @@ check('Core: the 11 first, in their places, then all the new ones in the roster 
     const p = (s) => probs.push(M.id + ': ' + s), PT = C.partsOf(M);
     if (ids.has(M.id)) p('id twice'); ids.add(M.id); if (!M.retired) { if (names.has(M.name)) p('name twice'); names.add(M.name); }   // (a retired model: named as its heir)
     for (const k of ['mass', 'a', 'b', 'kI', 'kw', 'redline', 'final', 'rw', 'cDrag', 'len', 'wid', 'steerMax']) if (!(fin(M[k]) && M[k] > 0)) p(k);
-    if (!(fin(M.idle) && M.idle >= 0) || !(M.gears.length && M.gears.every(g => fin(g) && g > 0)) || !(M.a + M.b < M.len) || M.len > 13 || M.wid > 3.2) p('idle / gears / wheelbase / size');   // (13 m: the coach, LASTOVKA, the one rigid body longer than 6.4 m)
+    if (!(fin(M.idle) && M.idle >= 0) || !(M.gears.length && M.gears.every(g => fin(g) && g > 0)) || !(M.a + M.b < M.len) || M.len > (M.id === 'lastovka' ? 13 : 6.4) || M.wid > 3.2) p('idle / gears / wheelbase / size');   // (13 m: only the coach, 12 m as in life)
     if (M.Tmax !== M.kw * 1000 / (M.redline * (Math.PI * 2) / 60 * Math.max(0.3, 1 - 0.85 * (1.0 - 0.7) * (1.0 - 0.7)))) p('Tmax (not the loop\'s)');
     if (!DRIVES.includes(M.drive)) p('drive ' + M.drive); if (!cats.includes(M.cat)) p('cat ' + M.cat);
     if (!M.stats || !['power', 'grip', 'weight', 'drift'].every(k => fin(M.stats[k]) && M.stats[k] >= 0 && M.stats[k] <= 10)) p('stats');

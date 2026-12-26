@@ -1,5 +1,5 @@
 /* Vehicle 'vetrnica' — KRILO VETRNICE: the TITAN racing tractor with one blade of a wind turbine on a long trailer (docs/titan-cisterna.md,
-   »Novi tovornjaki«). The tractor is the TITAN as it is (its look drawn by K.lookOf('titan'), its breaking parts and the garage's mounts the
+   »Novi tovornjaki«). The tractor is the TITAN (its look drawn by K.lookOf('titan'), with the marks of a long load: escort; its breaking parts and the garage's mounts the
    TITAN's: copied from its def when first asked for); the trailer is a body of its own on the kingpin (model.trailer, Core: tlStep), as the
    TITAN CISTERNA's. Its look (trailer.look, the renderer's trailer builder: js/render.js, tlBuild): a gooseneck with the yellow frame that
    holds the blade's root, a thin spine back to a three-axle bogie with the blade's cradle, and the blade itself (B.loft: round at its root,
@@ -56,6 +56,19 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     if (!sh) for (const sd of [-1, 1]) { B.box(END + 0.12, 0.52, sd * 1.04, 0.02, 0.6, 0.4, BLK); B.lamp(END - 0.07, 0.9, sd * 1.0, 0.14, 0.26); }
   }
 
+  // the tractor's own marks of a long load, all it has over the TITAN: an amber beacon on each edge of the roof deflector (clear of the garage's
+  // aerials, stripes and skylights), a red and white panel on each side skirt between its stripes; each in the TITAN's own part, it goes with it
+  function escort(K) {
+    const AMB = K.rgb(0xf39a1a), D = [0.1, 0.1, 0.11], WH = K.rgb(0xeeeee9), RED = K.rgb(0xd8261c);
+    K.part('deflector', () => { for (const sd of [-1, 1]) {
+      K.cyl([1.7, 2.8, sd * 0.94], [1.7, 2.87, sd * 0.94], 0.1, D, { n: 10, capA: null });
+      K.cyl([1.7, 2.87, sd * 0.94], [1.7, 3.0, sd * 0.94], 0.085, AMB, { n: 10, capA: null });
+    } }, { noCrush: true, hinge: [[2.4, 2.68, -0.9], [2.4, 2.68, 0.9]] });
+    for (const sd of [-1, 1]) K.part(sd < 0 ? 'skirtL' : 'skirtR', () => {
+      for (let i = 0; i < 8; i++) K.rect(-1.235 + i * 0.25, 0.63, sd * 1.227, 0.25, 0.2, i % 2 ? RED : WH, { dir: sd < 0 ? '-z' : 'z' });
+    });
+  }
+
   VEHICLE_DEFS.push({
     id: 'vetrnica', name: 'KRILO VETRNICE', cat: 'tovornjaki', ord: 6, drive: 'FR',
     desc: 'TITAN s krilom vetrnice: 27 metrov krila sega daleč čez zadnje osi prikolice.',
@@ -71,7 +84,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // the semi-trailer (Core: tlDefBad, tlStep): 11 t, a light load on a long wheelbase; its kingpin on the TITAN's fifth wheel (x -1.8, 0.98 up);
     // tail: the blade past the trailer's own end (the look's; the rivals behind and the grid keep clear of it)
     trailer: { mass: 11000, len: 16, wid: 2.5, ht: 3.35, f: 0.9, ax: AX, kp: [-1.8, 0.98], rw: 0.5, mu: 1.5, brk: 7.5, tail: END - TIP, look: { build } },
-    look: { get body() { return titan().body; }, get wheels() { return titan().wheels; }, regions: 'none', build(K) { K.lookOf('titan').build(K); },
+    look: { get body() { return titan().body; }, get wheels() { return titan().wheels; }, regions: 'none', build(K) { K.lookOf('titan').build(K); escort(K); },
       // (B712, 24. 12., the user's decision: its cab tips forward over the engine like the TITAN's, garage3d.js cabTilt; its own hinge and
       // bounds: the cab is the TITAN's, so are they; parts: the bought parts that go whole with the cab, or stay whole on the frame)
       cabTilt: { hinge: [2.78, 1.2], deg: 46, sec: 1.1, x0: 0.65, y0: 1.145, keep: ['bumperF', 'headL', 'headR', 'fogL', 'fogR', 'lipF', 'splitter'],
