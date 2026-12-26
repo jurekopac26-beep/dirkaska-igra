@@ -116,6 +116,16 @@
   };
   // zelo temne krošnje (bori, veliki grmi): list iz ploskev senči sam sebe bolj kot nekdanja gladka krogla, zato bi bile skoraj črne; svetle ostanejo, kot so
   function osvetli(C, l) { for (let i = 0; i < C.length; i += 3) { const f = Math.min(2.4, Math.pow(Math.max(1, 0.27 / Math.max(0.01, C[i] * l[0], C[i + 1] * l[1], C[i + 2] * l[2])), 0.85)); C[i] *= f; C[i + 1] *= f; C[i + 2] *= f; } }
+  // barva listja v soncu: nekdanje krogle so bile živo zelene (rdeče manj kot pol zelene), kar je na listih kričeče. Rdeča gre proti dvema tretjinama zelene, svetla zelena je omejena (tudi palme);
+  // temne, modrikaste (smreke), sive, rjave in rdeče krošnje ostanejo, kot so
+  function umiri(C, l) {
+    const od = (x, a, b) => Math.min(1, Math.max(0, (x - a) / (b - a)));
+    for (let i = 0; i < C.length; i += 3) {
+      const r = C[i] * l[0], g = C[i + 1] * l[1], b = C[i + 2] * l[2]; if (!(r > 0 && b > 0 && g > r && g > b)) continue;
+      const w = od(r / g, 0.66, 0.48) * od(b / g, 0.7, 0.5) * od(g, 0.14, 0.24), G = g > 0.3 ? 0.276 + (g - 0.3) * 0.4 : g * 0.92; if (!w) continue;
+      C[i] *= 1 + w * (Math.max(r, 0.66 * G) / r - 1); C[i + 1] *= 1 + w * (G / g - 1); C[i + 2] *= 1 + w * (Math.max(b * G / g, 0.33 * G) / b - 1);
+    }
+  }
   const sivina = c => (c[0] + c[1] + c[2]) / 3;
   const ZASNEZENE = { zasnezena: 1, zasnezenbor: 1, tykky: 1 };   // sneg in iglice pobarva js/world-vrste-liki.js, barva lista je le skupno merilo slike za daljavo
   function za(ic) {
@@ -131,7 +141,7 @@
       V.near = geo(g.p, g.n, g.c, g.u, g.i, g.o); V.near.boundingBox = new THREE.Box3(); V.geo = geo(new F([-m.R, 0, 0, m.R, 0, 0, m.R, m.H, 0, -m.R, m.H, 0]), new F([].concat(no, no, no, no)), new F([].concat(l, l, l, l)), new F([0, 0, 1, 0, 1, 1, 0, 1]), new Uint16Array([0, 1, 2, 0, 2, 3]));
       V.near.attributes.color.jesen = jesen(v, 0); V.geo.attributes.color.jesen = jesen(v, 1); V.tex = prazna();
       V.mat = snov(ic, V, dalec, 'vrDalec', V.tex, LK.OJACENJE_DALEC * LUC, THREE.FrontSide); V.matN = snov(ic, V, blizu, 'vrBlizu', atlas(S.tier, ZASNEZENE[v]), LK.OJACENJE * LUC, THREE.DoubleSide);
-      V.dodaj = (im, cx, cz) => { let r = 0; const A = im.instanceMatrix.array; for (let j = 12; j < A.length; j += 16) r = Math.max(r, Math.hypot(A[j], A[j + 2])); if (im.instanceColor) { const C = im.instanceColor.array; osvetli(C, l); if (ZASNEZENE[v]) for (let i = 0; i < C.length; i += 3) { const e = (C[i] + C[i + 1] + C[i + 2]) / 3; for (let f = 0; f < 3; f++) C[i + f] = e + (C[i + f] - e) * 0.15; } im.instanceColor.jesen = jesen(v, 2); } V.kosi.push({ im, cx, cz, r }); };
+      V.dodaj = (im, cx, cz) => { let r = 0; const A = im.instanceMatrix.array; for (let j = 12; j < A.length; j += 16) r = Math.max(r, Math.hypot(A[j], A[j + 2])); if (im.instanceColor) { const C = im.instanceColor.array; osvetli(C, l); if (!ZASNEZENE[v]) umiri(C, l); if (ZASNEZENE[v]) for (let i = 0; i < C.length; i += 3) { const e = (C[i] + C[i + 1] + C[i + 2]) / 3; for (let f = 0; f < 3; f++) C[i + f] = e + (C[i + f] - e) * 0.15; } im.instanceColor.jesen = jesen(v, 2); } V.kosi.push({ im, cx, cz, r }); };
       S.ics.push(V); return V;
     });
   }
