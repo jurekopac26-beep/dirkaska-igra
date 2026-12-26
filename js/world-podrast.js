@@ -1,26 +1,42 @@
 'use strict';
 /* Podrast ob cesti: travni šopi in nizko grmovje z listnimi ploskvami (World.podrast; prej piramide iz petih in šestih trikotnikov).
 
-   Kje kaj stoji, kako veliko je in kakšne barve je, določajo graditelji prog kot doslej (tuft in cushion v js/world-chase-bt6.js, ki jih kličejo
-   vse poznejše skupine); ta datoteka zamenja samo obliko: tuft → travni šop, cushion → nizek košat grm. Trkov ti šopi nimajo.
-   Ob gradnji zamenjani šopi ne gredo več v mreže tal (najmanj 15 oglišč vsak, vsi v senci), ampak v seznam po celicah KV m; v igri sta dve mreži primerkov
-   (trava, grmi), v kateri gredo vsako sličico celice, ki jih kamera vidi do DOMET m: 1 ali 2 klica risanja na vso progo. Na koncu dometa se šop zmanjša do nič.
+   Kje kaj raste, določajo graditelji prog kot doslej (tuft in cushion v js/world-chase-bt6.js, ki jih kličejo vse poznejše skupine, kopici iz
+   js/world.js, IChunks s tuftGeo); ta datoteka zamenja obliko: tuft → skupinica manjših travnih šopov, cushion → nizek košat grm. Koliko jih je
+   na enem mestu (nič do štirje) in kako veliki so, pove počasen šum po legi: skupine in praznine, ne enakomeren posev. Trkov ti šopi nimajo.
+   Ob gradnji zamenjani šopi ne gredo več v mreže tal (najmanj 15 oglišč vsak, vsi v senci), ampak v seznam po celicah KV m; v igri je za vsako vrsto ena
+   mreža primerkov (trava, grmi; na Koliju še smrečice in snežne kope), v katero gredo vsako sličico celice, ki jih kamera vidi do DOMET m: 1 ali 2 klica
+   risanja na vso progo (Koli 3). Na koncu dometa se šop zmanjša do nič.
    Letni časi (js/render.js) barvajo seznam (nevidni nosilec z instanceColor.ground = trava), od tam gredo barve v mreži.
    Samo odprte proge (World.rastje.prava: zamrznjene in testne ostanejo, kot so); ?vrste=0 in ?podrast=0 pokažeta staro obliko. */
 (function () {
   const API = World.api, LK = World.vrsteLiki, VR = World.vrste; if (!API || !LK || !VR) return;
-  const { ownRnd, crH } = API, KV = 14, DOMET = [58, 74, 92], NAJVEC = [[420, 300], [700, 480], [1000, 700]], IME = ['trava', 'grmi'];
+  const { ownRnd, crH } = API, KV = 14, DOMET = [58, 74, 92], NAJVEC = [[900, 260, 110, 110], [1500, 420, 190, 190], [2200, 620, 280, 280]], IME = ['trava', 'grmi', 'smrecice', 'kope'], ZK = Math.PI * (3 - Math.sqrt(5));
   const IZKLOP = VR.IZKLOP || (() => { try { return new URLSearchParams(location.search).get('podrast') === '0'; } catch (e) { return false; } })();
   const VID = new THREE.Matrix4(), FR = new THREE.Frustum(), SF = new THREE.Sphere(), VC = 512, vc = new Int32Array(VC), vd = new Float32Array(VC);
   let S = null; API.sync.push(() => { S = null; });
 
   const zacni = () => {   // stanje nastane ob prvem šopu ali zaplati; null = ta proga ostane, kot je
     if (IZKLOP) return null;
-    if (!S) { const d = API.T && API.T.def; S = { ok: !!(d && World.rastje && World.rastje.prava(d)), konec: false, L: [[], []], T: new Map(), P: [], tier: API.LOD.tier, wind: { value: 0 }, kam: { value: new THREE.Vector4(0, 0, 0, DOMET[API.LOD.tier]) } }; }
+    if (!S) { const d = API.T && API.T.def; S = { ok: !!(d && World.rastje && World.rastje.prava(d)), konec: false, L: [[], [], [], []], T: new Map(), P: [], tier: API.LOD.tier, wind: { value: 0 }, kam: { value: new THREE.Vector4(0, 0, 0, DOMET[API.LOD.tier]) } }; }
     return S.ok && !S.konec ? S : null;
   };
-  // graditelj postavlja šop (vr 0 trava, 1 grm): true = prevzet, piramide ni treba
+  // graditelj postavlja šop (vr 0 trava, 1 grm, 2 mlada smreka pod snegom, 3 snežna kopa): true = prevzet, piramide ni treba
   function sop(vr, x, y, z, w, h, col, a) { const st = zacni(); if (!st) return false; st.L[vr].push(x, y, z, w, h, a, col[0], col[1], col[2]); return true; }
+  // drobno cvetje (enota: krog 0,45, stebla do 0,84): glavica je zvezda iz dveh trikotnikov, nagnjena vsaka po svoje. Pisano: bele, rumene, vijolične; sicer bele, barvo
+  // da primerek, liste pa šop trave pod njimi (listi: IChunks.add). null = proga ostane, kot je
+  const cvC = [];
+  function cvetje(pisano) {
+    if (!zacni()) return null; const e = pisano ? 1 : 0; if (cvC[e]) return cvC[e];
+    const P = [], N = [], C = [], B = e ? [[0.92, 0.91, 0.85], [0.9, 0.74, 0.2], [0.58, 0.44, 0.74]] : [[0.96, 0.96, 0.96]], ST = e ? [0.26, 0.4, 0.15] : [0.42, 0.5, 0.34];
+    for (let k = 0; k < 10; k++) {
+      const a = k * ZK, d = 0.05 + 0.4 * Math.sqrt((k + 0.6 * crH(k, e, 30)) / 10), x = Math.cos(a) * d, z = Math.sin(a) * d, h = 0.32 + 0.52 * crH(k, e, 31), r = 0.042 + 0.02 * crH(k, e, 32), u = 0.7 * (crH(k, e, 33) - 0.5), v = 0.7 * (crH(k, e, 34) - 0.5), b = B[[0, 1, 0, 0, 1, 2, 0, 1, 0, 2][k] % B.length];
+      P.push(x - 0.007, 0, z, x + 0.007, 0, z, x, h, z); for (let j = 0; j < 3; j++) { N.push(0, 1, 0); C.push(ST[0], ST[1], ST[2]); }
+      for (let j = 0; j < 6; j++) { const q = (j % 3 + (j > 2 ? 0.5 : 0)) * Math.PI * 2 / 3 + k, p = Math.cos(q) * r, s = -Math.sin(q) * r; P.push(x + p, h + p * u + s * v, z + s); N.push(-u * 0.5, 1, -v * 0.5); C.push(b[0], b[1], b[2]); }
+    }
+    const g = ownRnd(() => new THREE.BufferGeometry()); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+    if (!e) g.listi = [0.3, 0.42, 0.2]; return (cvC[e] = g);
+  }
   /* zaplata golih tal, kot jo zlagajo graditelji: ležeči trikotniki, sredina v barvi col, rob v drugi (g.triO). Tu gre v prosojno mrežo na 256 m, sredina
      polna, rob 0: od tretjine proti robu se pretanji do nič, črto nagrize še šum v snovi (snovTal) */
   function tla(st, a, b, c, ca, cb, cc, u, v, w) {
@@ -45,18 +61,25 @@
   }
 
   /* ---------------- oblika in snov ---------------- */
-  // travni šop v enotah (polmer 1, višina 1): bilke so ozki trikotniki, spodaj v barvi tal, vrhovi svetli; notranje pokonci, zunanje se razlezejo
-  function trava() {
-    const P = [], C = [], N = [], ZK = Math.PI * (3 - Math.sqrt(5));
-    for (let k = 0; k < 18; k++) {
-      const t = (k + 0.5) / 18, a = k * ZK, C0 = Math.cos(a), S0 = Math.sin(a), b = 0.08 + 0.42 * t, nag = 0.12 + 0.62 * t * (0.7 + 0.3 * (k % 3)), h = (1.12 - 0.62 * t) * (0.82 + 0.13 * (k % 4)), w = 0.1, q = 0.86 + 0.09 * (k % 4), a1 = a + (k % 2 ? 0.5 : -0.5), C1 = Math.cos(a1), S1 = Math.sin(a1);
-      P.push(C0 * b - S1 * w, 0, S0 * b + C1 * w, C0 * b + S1 * w, 0, S0 * b - C1 * w, C0 * b + C1 * nag, h, S0 * b + S1 * nag);
-      C.push(0.6 * q, 0.64 * q, 0.56 * q, 0.6 * q, 0.64 * q, 0.56 * q, 1.24 * q, 1.18 * q, 1.02 * q); for (let i = 0; i < 3; i++) N.push(C0 * 0.18, 1, S0 * 0.18);
+  // ploskve iz slike listja vseh vrst (js/world-vrste-liki.js) v enotah (polmer 1, višina 1): travni šop, nizek grm, mlada smreka pod snegom
+  const LIKI = [{ v: 'sop', R: 1, asp: 1 }, { v: 'blazina', R: 1, asp: 1 }, { v: 'smrecica', R: 0.36, asp: 0.36 }], IGLICE = [0.2, 0.29, 0.21], SNEG = [0.94, 0.97, 1];
+  function lik(vr) {
+    const W = [1, 1, 1], t = LIKI[vr], g = LK.lik(t.v, { H: 1, R: t.R, foot: 0, list: W, lub: W, seme: 4, asp: t.asp }), { p, n, c } = g;
+    for (let k = 0; k < p.length; k += 3) {
+      if (!vr) { n[k] = p[k] * 0.2; n[k + 1] = 0.96; n[k + 2] = p[k + 2] * 0.2; }   // (trava je osvetljena kot tla pod njo)
+      if (vr === 2) { const b = Math.min(1, Math.max(0, p[k + 1] * 0.8 + n[k + 1] * 0.5 - 0.05)); for (let e = 0; e < 3; e++) c[k + e] *= IGLICE[e] + (SNEG[e] - IGLICE[e]) * b; }   // (sneg na vejah, proti vrhu ga je več)
     }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); return g;
+    return VR.geo(p, n, c, g.u, g.i, g.o);
   }
-  // nizek grm: listne ploskve iz slike listja vseh vrst (js/world-vrste-liki.js)
-  function grm() { const W = [1, 1, 1], g = LK.lik('blazina', { H: 1, R: 1, foot: 0, list: W, lub: W, seme: 4, asp: 1 }); return VR.geo(g.p, g.n, g.c, g.u, g.i, g.o); }
+  // snežna kopa (grmiček ali kamen pod snegom): nizka, neenako zaobljena; zunanji venec gre pod sneg, da na pobočju ne visi
+  function kopa() {
+    const P = [0, 1, 0], C = [1, 1, 1], I = [], n = 9;
+    [[0.4, 0.88], [0.74, 0.5], [1, 0.03], [1.04, -0.5]].forEach(([r, h], e) => { for (let k = 0; k < n; k++) {
+      const a = (k + e * 0.5) / n * Math.PI * 2, j = 0.86 + 0.26 * crH(k, e < 2 ? e : 2, 5), b = 1 - 0.03 * e, p = 1 + e * n + k, q = 1 + e * n + (k + 1) % n; P.push(Math.cos(a) * r * j, h, Math.sin(a) * r * j); C.push(b * 0.98, b * 0.99, 1);
+      if (!e) I.push(0, q, p); else I.push(p - n, q - n, p, q - n, q, p); } });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals();
+    const N = g.attributes.normal; for (let k = 1 + 2 * n; k < N.count; k++) N.setXYZ(k, N.getX(k) * 0.3, 1, N.getZ(k) * 0.3); return g;   // (rob je osvetljen kot sneg ob njem)
+  }
   // uKam: kamera in domet (na koncu se šop zmanjša do nič); veter premika vrhove; kot: ogel listne ploskve v smeri zaslona, napol pokonci in napol h kameri
   function snov(st, vr) {
     const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }); if (vr) { m.map = VR.atlas(st.tier); m.alphaTest = 0.4; m.color.setScalar(LK.OJACENJE); } m.name = 'podrast';
@@ -65,7 +88,7 @@
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + (vr ? 'attribute vec3 kot;\n' : '') + 'uniform vec4 uKam;\nuniform float uVrW;').replace('#include <begin_vertex>', ['#include <begin_vertex>',
         'vec3 pdF = ( modelMatrix * vec4( instanceMatrix[ 3 ].xyz, 1.0 ) ).xyz; float pdX = length( instanceMatrix[ 0 ].xyz ), pdY = length( instanceMatrix[ 1 ].xyz ), pdV = position.y;',
         vr ? 'vec3 pdN = normalize( uKam.xyz - pdF ), pdR = normalize( vec3( pdN.z + 1e-4, 0.0, - pdN.x ) ), pdU = normalize( cross( pdN, pdR ) + vec3( 0.0, 0.7, 0.0 ) ), pdK = pdR * kot.x * pdX + pdU * kot.y * pdY; pdV += kot.y;' : 'vec3 pdK = vec3( 0.0 );',
-        'pdK.xz += pdV * pdV * pdY * 0.08 * vec2( sin( uVrW * 2.1 + pdF.x * 0.31 + pdF.z * 0.23 ), 0.6 * sin( uVrW * 1.63 + pdF.x * 0.4 ) );',
+        (vr ? '' : '// ') + 'pdK.xz += pdV * pdV * pdY * 0.08 * vec2( sin( uVrW * 2.1 + pdF.x * 0.31 + pdF.z * 0.23 ), 0.6 * sin( uVrW * 1.63 + pdF.x * 0.4 ) );',
         'transformed = ( transformed + vec3( dot( pdK, instanceMatrix[ 0 ].xyz ) / ( pdX * pdX ), pdK.y / pdY, dot( pdK, instanceMatrix[ 2 ].xyz ) / ( pdX * pdX ) ) ) * ( 1.0 - smoothstep( 0.72, 1.0, distance( pdF, uKam.xyz ) / uKam.w ) );'].join('\n'));
       VR.lahkaSenca(sh); sh.fragmentShader = sh.fragmentShader.replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront').replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront');
     };
@@ -84,29 +107,48 @@
   }
 
   /* ---------------- konec gradnje: seznam po celicah in mreži ---------------- */
+  // gostota po legi: počasen šum (skupine po okoli 9 m, v njih gruče po 3 m); 0 praznina … 1 sredina skupine
+  const sum = (x, z, m, s) => { x /= m; z /= m; const i = Math.floor(x), k = Math.floor(z); let u = x - i, v = z - k; u *= u * (3 - 2 * u); v *= v * (3 - 2 * v); return (crH(i, k, s) * (1 - u) + crH(i + 1, k, s) * u) * (1 - v) + (crH(i, k + 1, s) * (1 - u) + crH(i + 1, k + 1, s) * u) * v; };
+  const skupina = (x, z) => Math.min(1, Math.max(0, (0.62 * sum(x, z, 9.5, 21) + 0.38 * sum(x, z, 3.4, 22) - 0.3) / 0.36));
+  // naklon tal ob šopu iz leg sosednjih (bližji štejejo več, stopnice in zidovi izpadejo): drobni šopi ob velikem ne visijo v zraku
+  function naklon(L, c, i) {
+    const q = i * 9, x = L[q], y = L[q + 1], z = L[q + 2]; let a = 0.02, b = 0, d = 0.02, e = 0, f = 0;
+    for (const j of c) { if (j === i) continue; const p = j * 9, u = L[p] - x, v = L[p + 2] - z, w = L[p + 1] - y, r = u * u + v * v; if (r > 64 || w * w > 0.6 * r) continue; const k = 1 / (0.3 + r * r); a += k * u * u; b += k * u * v; d += k * v * v; e += k * u * w; f += k * v * w; }
+    const D = a * d - b * b; return [(d * e - b * f) / D, (a * f - b * e) / D];
+  }
+  // en graditeljev šop → skupinica manjših v njegovem krogu (tam je graditelj preveril tla): v sredini skupine do štirje, na robu eden, v praznini nobeden; trstje in stebla ostanejo
+  function razsej(M, L, c, i, vr) {
+    const q = i * 9, x = L[q], y = L[q + 1], z = L[q + 2], w = L[q + 3], h = L[q + 4], a = L[q + 5], K = [L[q + 6], L[q + 7], L[q + 8]], u = crH(x, z, 3), t = crH(z, x, 7);
+    if (vr > 1 || h > w * 2.2) { const f = vr > 1 ? 1 : 0.88 + 0.24 * t; M.push(x, y, z, w * (0.9 + 0.25 * u), h * (0.82 + 0.3 * t), a, K[0] * f, K[1] * f, K[2] * f); return; }
+    const g = skupina(x, z); if (g < (vr ? 0.06 : 0.1 + 0.16 * u)) return;
+    const m = vr ? (g > 0.5 && u > 0.45 ? 2 : 1) : 1 + Math.floor(g * 2.7 + u * 0.8), N = m > 1 ? naklon(L, c, i) : [0, 0], l = 0.3 * K[0] + 0.56 * K[1] + 0.14 * K[2], k = 0.72 + 0.4 * g;
+    for (let j = 0; j < m; j++) {
+      const p = crH(x + j, z, 11), s = crH(x, z + j, 13), b = a + j * ZK;
+      const pw = Math.min(vr ? 0.9 : 0.5, w * k * (vr ? (j ? 0.34 : 0.58) + 0.26 * s : (j ? 0.26 : 0.4) + 0.2 * s)), ph = Math.max(0.5 * pw, Math.min(vr ? 0.8 : 0.6, h * k * (j ? 0.8 : 1) * (vr ? 0.46 + 0.34 * p : 0.34 + 0.4 * p)));
+      const d = j ? Math.min(w * (0.42 + 0.4 * p), w - 0.8 * pw) : 0, dx = Math.cos(b) * d, dz = Math.sin(b) * d;   // (ne čez stari krog: ob asfaltu trava ne sega na cesto)
+      const sv = (vr ? 0.68 : 0.86) + 0.24 * crH(z + j, x, 17), nas = (vr ? 0.58 : 0.74) + 0.2 * s, suh = vr ? 0 : Math.max(0, p - 0.72) * 1.5, E = [1.45, 1.22, 0.72].map((o, e) => sv * ((l + (K[e] - l) * nas) * (1 - suh) + l * o * suh));   // (manj živo, vsak malo drugačen, tu in tam suh)
+      M.push(x + dx, y + N[0] * dx + N[1] * dz, z + dz, pw, ph, b * 1.7, E[0], E[1], E[2]);
+    }
+  }
   function* finish(o) {
-    const st = S; if (!st || st.konec) return; st.konec = true; if (!st.ok || !(st.L[0].length + st.L[1].length + st.T.size)) return;
-    const grp = ownRnd(() => new THREE.Group()); grp.name = 'podrast'; grp.matrixAutoUpdate = false;
-    for (let vr = 0; vr < 2; vr++) {
-      const L = st.L[vr], n = L.length / 9, K = NAJVEC[st.tier][vr]; if (!n) continue; const cel = new Map();
-      for (let i = 0; i < n; i++) { const k = Math.floor(L[i * 9] / KV) * 65536 + Math.floor(L[i * 9 + 2] / KV); let c = cel.get(k); if (!c) cel.set(k, c = []); c.push(i); }
-      const A = new Float32Array(n * 16), E = new Float32Array(n * 3), C = new Float32Array(cel.size * 4), Z = new Int32Array(cel.size + 1); let j = 0, u = 0;
+    const st = S; if (!st || st.konec) return; st.konec = true; if (!st.ok || !(st.L.some(l => l.length) || st.T.size)) return;
+    const grp = ownRnd(() => new THREE.Group()); grp.name = 'podrast'; grp.matrixAutoUpdate = false; let skupna = null;
+    for (let vr = 0; vr < IME.length; vr++) {
+      const L = st.L[vr], K = NAJVEC[st.tier][vr], cel = new Map(), M = [], ce = [], ze = [0];
+      for (let i = 0; i < L.length / 9; i++) { const k = Math.floor(L[i * 9] / KV) * 65536 + Math.floor(L[i * 9 + 2] / KV); let c = cel.get(k); if (!c) cel.set(k, c = []); c.push(i); }
       for (const c of cel.values()) {
-        const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
-        for (const i of c) {
-          const q = i * 9, x = L[q], y = L[q + 1], z = L[q + 2], t = crH(x, z, 3), s = crH(z, x, 7), w = L[q + 3] * (0.92 + 0.3 * t), h = L[q + 4] * (0.8 + 0.42 * s), a = L[q + 5], ca = Math.cos(a) * w, sa = Math.sin(a) * w, b = j * 16, f = 0.9 + 0.2 * crH(x, z, 11), g = (s - 0.5) * 0.14;
-          A[b] = ca; A[b + 2] = -sa; A[b + 5] = h; A[b + 8] = sa; A[b + 10] = ca; A[b + 12] = x; A[b + 13] = y - 0.05; A[b + 14] = z; A[b + 15] = 1;
-          E[j * 3] = L[q + 6] * f * (1 + g); E[j * 3 + 1] = L[q + 7] * f; E[j * 3 + 2] = L[q + 8] * f * (1 - g); j++;
-          lo[0] = Math.min(lo[0], x - w); lo[1] = Math.min(lo[1], y); lo[2] = Math.min(lo[2], z - w); hi[0] = Math.max(hi[0], x + w); hi[1] = Math.max(hi[1], y + h * 1.3); hi[2] = Math.max(hi[2], z + w);
-        }
-        C[u * 4] = (lo[0] + hi[0]) / 2; C[u * 4 + 1] = (lo[1] + hi[1]) / 2; C[u * 4 + 2] = (lo[2] + hi[2]) / 2; C[u * 4 + 3] = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2 + 0.3; Z[++u] = j;
+        const m0 = M.length, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const i of c) razsej(M, L, c, i, vr); if (M.length === m0) continue;
+        for (let q = m0; q < M.length; q += 9) { const w = M[q + 3]; lo[0] = Math.min(lo[0], M[q] - w); lo[1] = Math.min(lo[1], M[q + 1]); lo[2] = Math.min(lo[2], M[q + 2] - w); hi[0] = Math.max(hi[0], M[q] + w); hi[1] = Math.max(hi[1], M[q + 1] + M[q + 4] * 1.3); hi[2] = Math.max(hi[2], M[q + 2] + w); }
+        ce.push((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2, Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2 + 0.3); ze.push(M.length / 9);
       }
+      const n = M.length / 9; if (!n) continue; const A = new Float32Array(n * 16), E = new Float32Array(n * 3), C = new Float32Array(ce), Z = new Int32Array(ze);
+      for (let j = 0; j < n; j++) { const q = j * 9, b = j * 16, ca = Math.cos(M[q + 5]) * M[q + 3], sa = Math.sin(M[q + 5]) * M[q + 3]; A[b] = ca; A[b + 2] = -sa; A[b + 5] = M[q + 4]; A[b + 8] = sa; A[b + 10] = ca; A[b + 12] = M[q]; A[b + 13] = M[q + 1] - 0.03; A[b + 14] = M[q + 2]; A[b + 15] = 1; for (let e = 0; e < 3; e++) E[j * 3 + e] = M[q + 6 + e]; }
       yield; ownRnd(() => {
-        const nos = new THREE.Object3D(), bar = new THREE.InstancedBufferAttribute(E, 3); bar.ground = true; nos.isInstancedMesh = true; nos.dispose = () => {}; nos.instanceColor = bar; nos.name = 'podrast-barve'; nos.visible = false; nos.matrixAutoUpdate = false; grp.add(nos);   // (nosilec barv za letne čase; ne riše se)
-        const G = vr ? grm() : trava(); G.attributes.color.noSeason = true;
-        const im = new THREE.InstancedMesh(G, snov(st, vr), K); im.name = 'podrast-' + IME[vr]; im.count = 0; im.visible = false; im.frustumCulled = false; im.matrixAutoUpdate = false; im.receiveShadow = true; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        const nos = new THREE.Object3D(), bar = new THREE.InstancedBufferAttribute(E, 3); if (vr < 2) bar.ground = true; else bar.noSeason = true; nos.isInstancedMesh = true; nos.dispose = () => {}; nos.instanceColor = bar; nos.name = 'podrast-barve'; nos.visible = false; nos.matrixAutoUpdate = false; grp.add(nos);   // (nosilec barv za letne čase; ne riše se)
+        const G = vr === 3 ? kopa() : lik(vr); G.attributes.color.noSeason = true;
+        const im = new THREE.InstancedMesh(G, vr === 3 ? snov(st, 0) : (skupna = skupna || snov(st, 1)), K); im.name = 'podrast-' + IME[vr]; im.count = 0; im.visible = false; im.frustumCulled = false; im.matrixAutoUpdate = false; im.receiveShadow = true; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
         im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(K * 3).fill(1), 3); im.instanceColor.setUsage(THREE.DynamicDrawUsage); im.instanceColor.noSeason = true; im.userData.rob = im.userData.lj = true; grp.add(im);
-        st.P.push({ im, A, E, C, Z, K, bar, ver: -1, zad: 0 });
+        st.P.push({ vr, im, A, E, C, Z, K, bar, ver: -1, zad: 0 });
       }); yield;
     }
     if (st.T.size) {
@@ -122,8 +164,8 @@
 
   // zima (render.js travo skoraj pobeli): mrtva trava stoji iz tankega snega slamnata, grmički so rjavi od vejic, oboje malo zasneženo
   const SUHO = [[[0.74, 0.66, 0.5], [0.64, 0.56, 0.43], [0.56, 0.5, 0.42], [0.68, 0.65, 0.58]], [[0.42, 0.34, 0.27], [0.36, 0.31, 0.26], [0.48, 0.42, 0.34], [0.33, 0.3, 0.27]]];
-  function barve(V, vr) {
-    const E = V.E; let s = 0, n = 0; for (let i = 0, kor = 3 * Math.ceil(E.length / 1200); i < E.length; i += kor) { s += Math.min(E[i], E[i + 1], E[i + 2]); n++; }
+  function barve(V) {
+    const vr = V.vr, E = V.E; if (vr > 1) return E; let s = 0, n = 0; for (let i = 0, kor = 3 * Math.ceil(E.length / 1200); i < E.length; i += kor) { s += Math.min(E[i], E[i + 1], E[i + 2]); n++; }
     if (!V.bar.version || s / n < 0.6) return E;   // (kot zgrajeno ali drug letni čas)
     const F = new Float32Array(E.length); for (let i = 0; i < E.length; i += 3) { const u = crH(i, 5, 1), c = SUHO[vr][Math.floor(u * 4) & 3], k = 0.08 + 0.34 * crH(1, i, 3); F[i] = c[0] + (0.92 - c[0]) * k; F[i + 1] = c[1] + (0.95 - c[1]) * k; F[i + 2] = c[2] + (0.99 - c[2]) * k; }
     return F;
@@ -141,12 +183,12 @@
         let k = n++; while (k > 0 && vd[k - 1] > d) { vd[k] = vd[k - 1]; vc[k] = vc[k - 1]; k--; } vd[k] = d; vc[k] = u;
       }
       for (let k = 0; k < n; k++) zg = (Math.imul(zg, 31) + vc[k]) | 0; if (zg === V.zad && n === V.n) continue; V.zad = zg; V.n = n;   // (iste celice kot prej: v mreži je že vse)
-      if (V.ver !== V.bar.version) { V.ver = V.bar.version; V.F = barve(V, V.im.name === 'podrast-' + IME[1] ? 1 : 0); }
+      if (V.ver !== V.bar.version) { V.ver = V.bar.version; V.F = barve(V); }
       const B = V.im.instanceMatrix.array, D = V.im.instanceColor.array;
       for (let k = 0; k < n && m < V.K; k++) { const s = Z[vc[k]], e = Math.min(Z[vc[k] + 1], s + V.K - m); B.set(V.A.subarray(s * 16, e * 16), m * 16); D.set(V.F.subarray(s * 3, e * 3), m * 3); m += e - s; }
       V.im.count = m; V.im.visible = m > 0; if (m) { V.im.instanceMatrix.updateRange.count = m * 16; V.im.instanceMatrix.needsUpdate = true; V.im.instanceColor.updateRange.count = m * 3; V.im.instanceColor.needsUpdate = true; }
     }
   }
 
-  World.podrast = { sop, kos, finish, DOMET, NAJVEC, stanje: () => S };
+  World.podrast = { sop, cvetje, kos, finish, DOMET, NAJVEC, stanje: () => S };
 })();
