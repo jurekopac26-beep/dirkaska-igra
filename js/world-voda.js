@@ -168,13 +168,18 @@
   const STARA = [0.64, 0.76, 0.72], MORJE = [0.45, 0.50, 0.52];   // (their colours were lighter, for the blue picture they lay under)
   function finish(o, tex, T) {
     const d = T && T.def, done = new Set(), sea = o.sea != null; if (!d || d.test || d.pending || !o.root) return;
-    o.root.traverse((x) => { const m = x.material; if (!m || Array.isArray(m)) return; if (m.userData.voda) razdeli(x, T); if (done.has(m)) return; done.add(m);
+    const stara = (m) => {
       if (m.map !== tex.water || m.userData.voda || Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile')) return;
       if (m.isMeshBasicMaterial && m.transparent && m.vertexColors) pena(m, tex);
       if (!m.isMeshPhongMaterial) return;
       const glob = !!m.userData.globina; m.specular.set(0);
       shade(m, tex, { old: true, key: 'voda|', tone: sea ? MORJE : STARA, band: false, glob, L: sea ? 1.1 : 0.8, A: sea ? 0.6 : 0.5, refl: 0.5, land: sea ? 0.25 : 0.7,
-        shal: glob ? (sea ? 0.7 : 0.5) : 0, surf: glob && sea ? 0.35 : 0, lap: glob ? (sea ? 0.5 : 0.15) : 0, sm: 16 }); });
+        shal: glob ? (sea ? 0.7 : 0.5) : 0, surf: glob && sea ? 0.35 : 0, lap: glob ? (sea ? 0.5 : 0.15) : 0, sm: 16 });
+    };
+    o.root.traverse((x) => { const m = x.material; if (!m || Array.isArray(m)) return;
+      if (m.userData.voda) razdeli(x, T);
+      if (!done.has(m)) { done.add(m); stara(m); }
+      const q = m.userData.voda; if (q && !m.transparent) x.renderOrder = q.band ? 1 : 2; });   // (after the ground that hides most of it, the water under the shallows last: nothing shaded in vain)
   }
 
   const build = World.build;
