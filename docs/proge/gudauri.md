@@ -184,7 +184,14 @@ Sneg leže po naklonu tal: na strmem ostane skala, na njenih policah je sneg, š
 |---|---|---|
 | Klici risanja, 6 mest (`tools/obremenitev.mjs`) | povprečno 178, največ 219 | povprečno 145, največ 177 |
 | Oglišča, ista mesta | povprečno 549 tisoč, največ 689 tisoč | povprečno 379 tisoč, največ 493 tisoč |
-| Telefon (`perf.test.mjs`) | 156 klicev (največ 176), 597 tisoč oglišč (največ 727), JS 1,61 ms | 131 (143), 455 tisoč (563), 1,51 ms |
+| Telefon (`perf.test.mjs`) | 156 klicev (največ 176), 597 tisoč oglišč (največ 727), JS 1,61 ms | 131 (143), 455 tisoč (563), 1,51 in 1,72 ms (v mejah šuma enako) |
+| Od »Start« do prve slike dirke (`tools/start-dirke.mjs`, telefon ležeče, procesor ×4 počasnejši, po dve meritvi) | 7,8 in 7,0 s | 9,2 in 9,1 s |
+
+Zgradba proge je bila sprva za polovico daljša od sedanje (13,8 s do prve slike); talne slike, skale in šopi trave se zdaj računajo hitreje, vsote oglišč in slike so ostale enake. Pomnilnik se ob ponovnih obiskih proge ne polni.
+
+### Testi
+
+`npm run test:related` 26 od 26 (`tests/gudauri.test.js` 18 od 18); golden vožnje (7 scenarijev) in dirke (5) te proge enaki kot na `main`; v brskalniku `world2`, `gfx`, `stavbe`, `ograje`, `okolje`, `perf` in meni zeleni. V `browser/world` se razlikuje samo prstni odtis sveta (1802 mrež, 933.005 oglišč, 79.559 primerkov); ovire (122) in gledalci (140) so enaki.
 
 ### Za skupne datoteke (tu niso spremenjene)
 
