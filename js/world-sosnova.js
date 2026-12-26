@@ -339,8 +339,8 @@
       float L = dot(cg, vec3(0.3, 0.59, 0.11)); cg = mix(cg, mix(vec3(L), cg, 0.7) * vec3(1.06, 1.0, 0.82), gg * 0.85);   // the loud green toned down
       cg *= mix(1.0, 0.84 + 0.32 * (nA.b * 0.5 + nB.r * 0.5), gg);   // lighter and darker, tens of metres across
       float li = b1.r * 0.56 + b2.r * 0.44, hi = b1.g * 0.6 + b2.g * 0.4, lum = dot(cg, vec3(0.299, 0.587, 0.114));
-      float dry = (nA.r * 0.5 + nB.g * 0.5 - 0.5) * 0.9 + (nC.g - 0.5) * 0.4 + (b1.b * 0.6 + b2.b * 0.4 - 0.5) * 1.1;   // which blades are dry: more of them in the drier patches
-      cg = mix(cg, vec3(lum) * vec3(1.5, 1.27, 0.74), smoothstep(-0.1, 0.55, dry) * 0.66 * gg);   // straw
+      float dry = (nA.r * 0.5 + nB.g * 0.5 - 0.5) * 0.9 + (nC.g - 0.5) * 0.4 + (b1.b * 0.86 + b2.b * 0.14 - 0.5) * 0.95;   // which blades are dry: more of them in the drier patches
+      cg = mix(cg, vec3(lum) * vec3(1.44, 1.24, 0.76), smoothstep(-0.1, 0.55, dry) * 0.64 * gg);   // straw
       float cl = smoothstep(0.6, 0.8, nC.b * 0.7 + nB.b * 0.3) * gg;   // clover in patches
       li = mix(li, 0.3 + b1.a * 0.5, cl * 0.6); cg = mix(cg, vec3(lum) * vec3(0.84, 1.1, 0.6), cl * 0.45);
       cg *= mix(1.0, 0.16 + li * 1.68 - 0.55 * max(li * 1.68 - 1.0, 0.0), 0.35 + 0.65 * gg);   // (the brightest tufts held back)
@@ -566,7 +566,7 @@
     return tr;
   }
   function soRob(tr, o) {   // this world's own growth: at the foot of the barriers, thinning out into the meadow; on the stream's banks
-    const T = API.T, P = API.NR, H = soHash, grn = [0.42, 0.53, 0.25], str = [0.7, 0.63, 0.38], free = (x, z, m) => !(API.soAsfalt && API.soAsfalt(x, z, m)) && !o.naCesti(x, z, m);
+    const T = API.T, P = API.NR, H = soHash, grn = [0.42, 0.53, 0.25], str = [0.55, 0.52, 0.31], free = (x, z, m) => !(API.soAsfalt && API.soAsfalt(x, z, m)) && !o.naCesti(x, z, m);
     const sop = (x, z, big, y) => {
       const a = H(x, z, 21), c = H(x, z, 22), d = H(x, z, 23), dry = sstep(0.42, 0.74, P.n3(x * 0.7 - 60, z * 0.7 + 210)), t = clamp(dry * 0.75 + (d - 0.35) * 0.6, 0, 1), q = 0.82 + 0.18 * a, n = 0.78 + 0.16 * a;
       const cell = c < 0.06 ? 3 : c < 0.1 ? 7 : c < (dry > 0.5 ? 0.14 : 0.22) ? 6 : t > 0.5 ? (c < 0.68 ? 0 : 2) : c < 0.76 ? 1 : 2, real = cell === 3 || cell === 7 || cell === 6;
@@ -632,9 +632,9 @@
     const free = (x, z, m) => !(API.soAsfalt && API.soAsfalt(x, z, m)) && !o.naCesti(x, z, m);
     const put = (x, y, z, w, h, vc, tall) => {
       const t = soTon(x, z, vc, av), gz = soGozdV(x, z); if (r() < t[5] * 0.8 || r() < gz * 0.8) return;
-      const c = r(), dry = sstep(-0.1, 0.55, t[4] + (r() - 0.5) * 1.1) * 0.8, f = 1.3 * (0.8 + 0.4 * r()) * (1 - 0.3 * gz), L = t[3], cell = dry > 0.42 ? (tall && c < 0.4 ? 2 : 0) : tall && c < 0.22 ? 2 : c < 0.8 ? 1 : 5;
+      const c = r(), dry = sstep(-0.1, 0.55, t[4] + (r() - 0.5) * 1.1) * 0.8, f = 1.3 * (0.8 + 0.4 * r()) * (1 - 0.3 * gz) * (1 - 0.3 * dry), L = t[3], cell = dry > 0.42 ? (tall && c < 0.4 ? 2 : 0) : tall && c < 0.22 ? 2 : c < 0.8 ? 1 : 5;
       const key = Math.floor(x / 64) + ',' + Math.floor(z / 64); let q = ch.get(key); if (!q) ch.set(key, q = { p: [], b: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] });
-      q.p.push(x, y, z); q.b.push(B(lerp(t[0], L * 1.5, dry) * f), B(lerp(t[1], L * 1.27, dry) * f), B(lerp(t[2], L * 0.74, dry) * f), cell, B(r()), B(w / 1.2), B(h / 1.2), 0);
+      q.p.push(x, y, z); q.b.push(B(lerp(t[0], L * 1.4, dry) * f), B(lerp(t[1], L * 1.24, dry) * f), B(lerp(t[2], L * 0.78, dry) * f), cell, B(r()), B(w / 1.2), B(h / 1.2), 0);
       [x, y, z].forEach((v, k) => { q.lo[k] = Math.min(q.lo[k], v); q.hi[k] = Math.max(q.hi[k], v); });
     };
     for (let i = 0; i < N; i++) for (const side of [-1, 1]) {
