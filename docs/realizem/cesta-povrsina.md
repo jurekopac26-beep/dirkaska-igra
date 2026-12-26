@@ -151,4 +151,13 @@ Moči zrna, razpok, luž in odseva ter stanje posamezne proge so nastavljeni po 
 
 ## Preverjanje
 
-`tests/browser/cesta-povrsina.test.mjs` (Izoard, Zandvoort, Katu, Rastro in zamrznjene Jezero, Toskana, Sogeri, London) in `tests/browser/cesta.test.mjs`. Prstni odtisi svetov vseh 72 živih prog se ujemajo z goldnom (pet makadamskih, `katu`, `kildare`, `krasnahorka`, `pikesg` in `tapini`, s svežim goldnom iz #2323), zato ta plast novega goldna ne potrebuje.
+`tests/browser/cesta-povrsina.test.mjs` (42 preverjanj) in `tests/browser/cesta.test.mjs`. Prvi meri na živih progah (Izoard, Zandvoort, Katu, Rastro, Hiva Oa, Santo Antão, Buriram) in na zamrznjenih (Jezero, Toskana, Sogeri, London):
+
+- vsaka plast (zrno, razpoke, zaplate, luže, kolesnice in luknje na makadamu, prehod v tla) je na sliki res vidna, ko je vklopljena, in izgine, ko je izklopljena; ista sličica je dvakrat enaka;
+- luže stojijo samo v dežju; pozimi na steptanem snegu jih ni, poleti se vrnejo;
+- mrež in oglišč je enako kot brez plasti; na najnižji stopnji, kjer igra mreže združuje, so zaradi roba največ tri mreže več;
+- mostovi, galerije in robniki so brez prahu in trave, nasuti odsek na Hiva Oa in beton na progi Rastro nista tla;
+- na zamrznjenih progah ni ničesar od tega;
+- vsi senčilniki se prevedejo, napak na strani ni.
+
+Prstni odtisi svetov vseh 72 živih prog se ujemajo z goldnom, ki je na `main` od #2365, zato ta plast novega goldna ne potrebuje.
