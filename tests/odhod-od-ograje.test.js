@@ -4,8 +4,8 @@
 // fiziki pa ga je gume niso spustile. Meje so iz resničnih trkov (docs/trki-realizem.md: preizkusi pregrad, posnetki trkov pri poševnem
 // udarcu): beton 20-25° pri 100 km/h: ostane 72-88 % hitrosti, odhod 3-10°; jeklo: 45-70 %, dotik 0,3-0,6 s; 5-10°: odhod 0-3°; odhod
 // pod 60 % vpadnega kota; drugi sunek 0,15-0,3 s za prvim. Volan med odhodom deluje, pravokoten udarec, drugi načini trkov in stanje po
-// place() in popravilu ostanejo, kot so bili. Tudi počasen dotik ostane, kot je bil: pod 5 m/s okna ni, pri 10-15 km/h se avto z
-// volanom stran in plinom obrne od ograje skoraj enako hitro kot brez njega.
+// place() in popravilu ostanejo, kot so bili. Tudi počasen dotik ostane, kot je bil: pod 5 m/s okna ni, od 10 do 50 km/h pa avto
+// voznika, ki zavije stran, uboga kot brez okna. V begu pred policijo okna ni (osi gum tam ne vozita): lov je do zadnje števke enak.
 //   node tests/odhod-od-ograje.test.js
 // @run 20 s
 // @run with ^js/trki/(drsenje|snovi)\.js$
@@ -41,7 +41,7 @@ function trk(o) {
   const d0 = side * (B - 0.3 - (M.len / 2 * Math.sin(a) + M.wid / 2 * Math.cos(a))), h = T.hd[i] + side * a;
   c.place(T.px[i] + T.nx[i] * d0, T.pz[i] + T.nz[i] * d0, h); c.locked = false; c.steer = c.inSteer = c.inThr = c.inBrk = c.inHand = 0; c.digitalSteer = true;
   c.vx = Math.cos(h) * v; c.vz = Math.sin(h) * v; for (let g = 1; g <= M.gears.length; g++) { c.gear = g; if (v / M.rw * M.gears[g - 1] * M.final * 9.5493 < M.redline * 0.9) break; }
-  T.query(c.x, c.z, -1, c.q);
+  T.query(c.x, c.z, -1, c.q); if (o.beg) c.ck = { m: M.mass + 90, gl: 0, glT: 1 };   // (beg: avto v begu pred policijo, kot ga postavi jedro)
   const ax = -side * T.nx[i], az = -side * T.nz[i], tx = T.tx[i], tz = T.tz[i], q = {}, rec = []; let k0 = -1, v0 = 0;
   const prost = () => { const ch = Math.cos(c.h), sh = Math.sin(c.h); let m = 1e9; for (const p of c.corners) { const Q = T.query(c.x + p[0] * ch - p[1] * sh, c.z + p[0] * sh + p[1] * ch, c.q.i, q); m = Math.min(m, (side > 0 ? Q.br : Q.bl) - side * Q.d); } return m; };
   for (let k = 0; k < Math.round((o.sek || 3.2) / dt); k++) {
@@ -110,6 +110,13 @@ for (const phys of ['cs', 'nova']) {
   const obrat = (r) => r.rec[r.k0 + Math.round(0.9 / DT)].nos - r.rec[r.k0].nos, pp = [[JEKLO, 10], [JEKLO, 15], [BETON, 10], [BETON, 15]], ob = () => pp.map(([sn, kmh]) => obrat(trk({ sn, kot: 15, kmh, phys, volan: 1, plin: 0.6, sek: 2.2 })));
   const oz = ob(), ob0 = brezOkna(ob);
   check(`${ime}: dotik z 10 in 15 km/h, volan stran in plin: po 0,9 s obrnjen od ograje vsaj 75 % toliko kot brez okna`, oz.every((v, j) => ob0[j] > 20 && v > 0.75 * ob0[j]), oz.map((v, j) => `${IME[pp[j][0]]} ${pp[j][1]}: ${f1(v)}° : ${f1(ob0[j])}°`).join(', '));
+  // vožnja ob ograji s 20-50 km/h: ko voznik sam obrne volan stran, ga avto uboga kot brez okna
+  const hh = [20, 30, 40, 50], uboga = () => [JEKLO, BETON].map(sn => hh.map(kmh => { const r = trk({ sn, kot: 10, kmh, phys, volan: 1, plin: 0.6, sek: 2.6 }); return r.rec[r.k0 + Math.round(1.5 / DT)].nos - r.rec[r.k0].nos; })).flat();
+  const uz = uboga(), ub = brezOkna(uboga);
+  check(`${ime}: dotik z 20 do 50 km/h, volan stran in plin: po 1,5 s obrnjen od ograje vsaj 85 % toliko kot brez okna`, uz.every((v, j) => ub[j] > 40 && v > 0.85 * ub[j]), uz.map((v, j) => `${IME[j < 4 ? JEKLO : BETON]} ${hh[j % 4]}: ${f1(v)}° : ${f1(ub[j])}°`).join(', '));
+  // beg pred policijo: avti tam po udarcu v ograjo vozijo kot prej, okna zanje ni (ne pol okna: sunek repa in zasuk brez gum)
+  const beg = () => [[BETON, 20, 100], [JEKLO, 20, 100], [BETON, 10, 60]].map(([sn, kot, kmh]) => trk({ sn, kot, kmh, phys, beg: true, volan: 0.5, plin: 0.5, sek: 2 }).stanje).join();
+  check(`${ime}: v begu pred policijo do zadnje števke kot brez okna`, beg() === brezOkna(beg));
   // čelni udarec: odboj in ustavitev ostaneta
   const c1 = [60, 100].map(kmh => trk({ sn: BETON, kot: 90, kmh, phys, sek: 1.2 }).stanje).join(), c0 = brezOkna(() => [60, 100].map(kmh => trk({ sn: BETON, kot: 90, kmh, phys, sek: 1.2 }).stanje).join());
   check(`${ime}: pravokoten udarec pri 60 in 100 km/h do zadnje števke kot brez okna`, c1 === c0);

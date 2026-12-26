@@ -109,10 +109,11 @@ var TRKI_DRSENJE = (function () {
   // po njem ostane (delež, največ rad/s); o0, o1: nos stopinj stran od vzporednice, med katerima okno prepusti vožnjo običajnim zakonom;
   // wi: vrtenje nosu v ograjo (rad/s), od katerega vozijo običajni zakoni, dokler nos kaže vanjo (ob gumah se avto sicer zavrti);
   // vp, vk: hitrost avta (m/s), do katere okna ni in od katere ima vso moč
-  var OD = { T: 0.9, T1: 0.2, T2: 0.4, G: 0.3, A: 9, s0: 0.05, prag: 0.2, vol: 0.12, st: 0.1, zas: 1, vz: 0.8, rk: 0.45, vm: 25, eR: 0.1, o0: 3, o1: 6, eTk: 0.2, rw: 0.25, rx: 0.1, wi: 0.3, vp: 5, vk: 8 };
+  // ps, pk: ko voznik sam obrne volan stran od ograje, se okno umakne običajnemu krmiljenju: do ps (m/s) povsem, od pk naprej nič
+  var OD = { T: 0.9, T1: 0.2, T2: 0.4, G: 0.3, A: 9, s0: 0.05, prag: 0.2, vol: 0.12, st: 0.1, zas: 1, vz: 0.8, rk: 0.45, vm: 25, eR: 0.1, o0: 3, o1: 6, eTk: 0.2, rw: 0.25, rx: 0.1, wi: 0.3, vp: 5, vk: 8, ps: 10, pk: 17 };
   // udarec ali hitrejši naslon enega vogala (nx, nz: pravokotnica ograje proti cesti; zadaj: zadnji vogal): odpre okno, če je avto prost
   function udarec(c, nx, nz, zadaj) {
-    var o = c.ogd; if (!o) return;   // (avto brez tega stanja: goli avti v testih)
+    var o = c.ogd; if (!o || c.ck) return;   // (avto brez tega stanja: goli avti v testih; beg pred policijo, c.ck: tam osi gum ne vozita, zato tudi okna ni)
     if (o.t > 0) { if (zadaj && o.n++ < 1 && o.t < OD.T2) o.t = OD.T2; } else { if (o.g > 0 || !((o.k = hitro(c)) > 0)) return; o.t = OD.T; o.n = zadaj ? 1 : 0; }
     o.x = nx; o.z = nz;
   }
@@ -122,13 +123,15 @@ var TRKI_DRSENJE = (function () {
   // en korak časa (jedro: Car.step, samo dokler kaj teče)
   function tek(c, dt) { var o = c.ogd; if (o.g > 0) o.g -= dt; if (o.t > 0) { o.t -= dt; o.k = Math.min(o.k, hitro(c)); if (!(o.t > 0 && o.k > 0)) o.t = 0; } }
   // -> moč okna po hitrosti avta: 0 do vp, 1 od vk (počasen avto ob ograji uboga volan kot sicer)
-  function hitro(c) { var a = (Math.sqrt(c.vx * c.vx + c.vz * c.vz) - OD.vp) / (OD.vk - OD.vp); return a > 0 ? (a < 1 ? a * a * (3 - 2 * a) : 1) : 0; }
+  function hitro(c) { return gladko(c, OD.vp, OD.vk); }
+  function gladko(c, v0, v1) { var a = (Math.sqrt(c.vx * c.vx + c.vz * c.vz) - v0) / (v1 - v0); return a > 0 ? (a < 1 ? a * a * (3 - 2 * a) : 1) : 0; }
   // -> koliko je okno odprto, 0–1 (iztek zadnjih T1 s)
   function okno(c) { var o = c.ogd; return o.t > 0 ? (o.t >= OD.T1 ? 1 : o.t / OD.T1) * o.k : 0; }
   // -> delež vožnje, ki ga imata osi gum namesto krmilnih zakonov, 0–1
   function vozi(c) {
     var o = c.ogd, k = okno(c), h = c.h, u, a, i; if (!(k > 0)) return 0;
     u = Math.asin(Math.max(-1, Math.min(1, Math.cos(h) * o.x + Math.sin(h) * o.z))) * 180 / Math.PI;
+    a = (Math.cos(h) * o.z - Math.sin(h) * o.x) * c.steer * 2; if (a > 0) k *= 1 - Math.min(1, a) * (1 - gladko(c, OD.ps, OD.pk));
     if (u < 0) { i = (Math.sin(h) * o.x - Math.cos(h) * o.z) * c.w; if (i > 0) k *= 1 - Math.min(1, u / -2) * Math.min(1, i / OD.wi); }
     a = (u - OD.o0) / (OD.o1 - OD.o0); a = a <= 0 ? 0 : a >= 1 ? 1 : a * a * (3 - 2 * a);
     return k * (1 - a);
