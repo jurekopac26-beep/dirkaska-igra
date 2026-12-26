@@ -10,7 +10,9 @@
    tidy; nothing on the bridges, in the galleries and at the side roads' mouths (World.cesta.cisto). The widths are assumptions (domneva).
 
    Only the look: where the road ends for the car (its width, the grip, the surfaces) stays as it is; the frozen tracks as they were.
-   ?prehod=0|1|2 off, moderate, strong. World.prehod = { finish, stopnja, barve, ... }. */
+   A track's file may set it in one line: `prehod: 0` (off) or the bare verge's width in metres (0.3 a town, 1 a dry mountain);
+   `prehodCesta: true` when the road and its edging strip are one mesh of the builder's own (as on santoantao, ngorongoro).
+   ?prehod=0|1|2 off, moderate, strong. World.prehod = { stopnja, barve, ... }. */
 (function () {
   'use strict';
   if (!World || !World.cesta) return;
@@ -94,7 +96,7 @@ vec3 prBarva(vec3 c0, vec3 C, vec3 go) {
   /* the survey, before the road's own finish (js/world-cesta.js takes the land's colour for the asphalt's rim from it): which meshes are the
      ground and the shoulder, where each vertex lies, the land's colour and the verge's width along the road */
   function popis(o, T, tex) {
-    const k = STOPNJE[stopnja()], d = T.def; o.prehod = null; if (!k || World.cesta.staro(d) || !o.root) return null;
+    const k = STOPNJE[stopnja()], d = T.def; o.prehod = null; if (!k || d.prehod === 0 || World.cesta.staro(d) || !o.root) return null;
     const N = T.N, ds = T.ds, near = World.cesta.bliznji(T), clean = World.cesta.cisto(T, o), KW = T.curbW || 0, open = !!T.open;
     const niTla = new Set(Object.keys(tex).filter((n) => n !== 'grass' && n !== 'grassPic').map((n) => tex[n])), kosi = [], poMat = new Map(), v = new THREE.Vector3();
     // how far out the kerbs reach, side by side, from their own meshes (T.curb only says that there is one, and not on which side)
@@ -139,10 +141,10 @@ vec3 prBarva(vec3 c0, vec3 C, vec3 go) {
        width / 2 m; 0 where the edge is a kerb or stays clean] */
     R.vrste = []; R.vrsti = (D, NP, r0, t) => { const P = { t, pisi() { for (let k = 0; k < NP; k++) { const i = Math.min(N - 1, Math.floor((k + 0.5) / NP * N)); for (let si = 0; si < 2; si++) { const q = ((r0 + si) * NP + k) * 4; for (let c = 0; c < 3; c++) D[q + c] = Math.round(Math.min(1, R.pri(i, si, c)) * 255); D[q + 3] = KR[si][i] > 0 ? 0 : Math.round(Math.min(1, R.W[si][i] / 2) * 255); } } if (P.t) P.t.needsUpdate = true; } }; R.vrste.push(P); P.pisi(); return P; };
     // the verge's width: dry land wide, green narrow
-    const krog = !open, mesto = MESTO[d.id];
+    const krog = !open, mesto = d.prehod != null ? d.prehod : MESTO[d.id], prod = (i) => T.sf && T.sf[i] === 5;
     for (let si = 0; si < 2; si++) { const W0 = new Float32Array(N), W = R.W[si];
       for (let i = 0; i < N; i++) { const t = (Math.min(nb - 1, Math.floor(i / B)) * 2 + si) * 3, g = R.G[t + 1], zel = (g - Math.max(R.G[t], R.G[t + 2])) / Math.max(0.05, g), suho = 1 - LIN(-0.02, 0.15, zel);
-        W0[i] = clean[si][i] ? 0 : k * (mesto != null ? mesto : krog ? 0.1 : 0.5 + 0.55 * suho); }
+        W0[i] = clean[si][i] ? 0 : k * (mesto != null ? mesto : krog ? (prod(i) ? 0.6 : 0.1) : 0.5 + 0.55 * suho); }
       for (let i = 0; i < N; i++) { let s = 0, n = 0, nic = clean[si][i]; for (let h = -3; h <= 3; h++) { const j = open ? i + h : (i + h + N) % N; if (j < 0 || j >= N) continue; s += W0[j]; n++; } W[i] = nic ? 0 : s / n; }
       // where a kerb begins or ends the edge jumps by its width: the layers fade out before it
       const K = KR[si], M = Math.ceil(7 / ds), F = new Float32Array(N).fill(1);
@@ -155,7 +157,7 @@ vec3 prBarva(vec3 c0, vec3 C, vec3 go) {
   function sence(o, T, tex) {
     const R = o.prehod; if (!R) return; const lite = !!(World.api && World.api.LOD && World.api.LOD.tier === 0), mats = new Map(), U = mokro();
     for (const c of R.raba) {
-      const { m, I, Ev, Fv } = c, g = m.geometry, n = I.length; if (g.attributes.aPr || g.attributes.position.count !== n) continue;
+      const { m, I, Ev, Fv } = c, g = m.geometry, n = I.length; if (g.attributes.aPr || g.attributes.aCgS || g.attributes.position.count !== n) continue;   // (a gravel road wears its own rim: js/world-cesta.js's prod)
       const A = new Int16Array(n * 2); let kaj = 0;
       for (let q = 0; q < n; q++) { A[q * 2] = Math.round(Math.max(-1, Math.min(1, Ev[q] / DOSEG)) * 32767); if (I[q] < 0) continue; const w = R.W[I[q] & 1][I[q] >> 1] * Fv[q]; if (w > 0) { A[q * 2 + 1] = Math.round(Math.min(1, w / SIR) * 32767); if (Ev[q] < 6) kaj++; } }
       if (!kaj) continue;
@@ -176,7 +178,7 @@ vec3 prBarva(vec3 c0, vec3 C, vec3 go) {
           #include <alphamap_fragment>`);
       });
     });
-    if (LASTNA.has(T.def.id)) lastna(o, T, R, lite, N0, U);
+    if (T.def.prehodCesta || LASTNA.has(T.def.id)) lastna(o, T, R, lite, N0, U);
   }
 
   // Roads with a paving of their own, whose mesh reaches past the edge (Santo Antão's light border stones, the setts of Ngorongoro):

@@ -586,8 +586,9 @@ float ceKol = 0.0; float ceVoda = 0.0; vec3 ceBla = vec3( 0.4 ); float ceNeb = 1
         const w = T.wAt(i), dx = x - T.px[i], dz = z - T.pz[i], oo = dx * T.nx[i] + dz * T.nz[i], al = dx * T.tx[i] + dz * T.tz[i], r = rl ? rl[i] : 0, s = i * ds + clamp(al, -ds, ds);
         S[k] = s; O[k * ko] = Math.round(clamp((oo - r) / 16, -1, 1) * 32767); O[k * ko + 1] = Math.round(clamp(r / 16, -1, 1) * 32767);
         E[k * 4] = Math.round(127.5 * (1 + T.tx[i])); E[k * 4 + 1] = Math.round(127.5 * (1 + T.tz[i])); if (s < lo) lo = s; if (s > hi) hi = s;
+        if (PR) Z[k] = i * 2 + (oo < 0 ? 0 : 1);   // (the land's colour at every vertex of the mesh: next to one without it the rim would fade to black)
         if (Math.abs(oo) > w + 0.5 || Math.abs(al) > ds * 1.6 || Math.abs(y - T.hy[i]) > 1.2 || !(all || (T.sf && T.sf[i] === 5))) continue;
-        const g = Math.abs(T.hy[at(i + 2)] - T.hy[at(i - 2)]) / (4 * ds); on++; if (PR) { Z[k] = i * 2 + (oo < 0 ? 0 : 1); O[k * 4 + 2] = Math.round(clamp(PR.W[Z[k] & 1][i] / World.prehod.SIR, 0, 1) * 32767); }
+        const g = Math.abs(T.hy[at(i + 2)] - T.hy[at(i - 2)]) / (4 * ds); on++; if (PR) { O[k * 4 + 2] = Math.round(clamp(PR.W[Z[k] & 1][i] / World.prehod.SIR, 0, 1) * 32767); }
         E[k * 4 + 2] = Math.round(255 * clamp((w + 0.45 - Math.abs(oo)) / 8, 0.004, 1)); E[k * 4 + 3] = Math.round(255 * (1 - 0.58 * sstep(0.025, 0.08, g)) * (0.5 + 0.5 * low(i, oo, w)));
       }
       if (on < 4) continue;
