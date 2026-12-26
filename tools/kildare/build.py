@@ -123,7 +123,8 @@ WALL_EASE, WALL_CUT = 48, (128.1, 140)
 def two(a, b, side, off, e): return [[a, round(a + WALL_CUT[1], 1), side, off, WALL_EASE], [round(a + WALL_CUT[0], 1), b, side, off, e]]
 # ... and the barriers on the insides of the tight bends ([from, to, side, metres past the edge, ease], game s: metres after the start line):
 # pulled in so that none folds back on itself (Core's barrier on the inside of a bend tighter than its offset; as js/tracks/sosnova.js)
-IN_WALLS = [[438, 456, 1, 2, 8], [500, 514, 1, 8, 10], [566, 588, -1, 4, 8], [804, 822, -1, 14, 10], [836, 850, 1, 10, 10]]
+# [528, 566, 1, 11, 6]: the fence in front of the paddock's houses, 1 to 3.5 m clear of them (the user's answer of 25. 12. 2026; before, it ran through them)
+IN_WALLS = [[438, 456, 1, 2, 8], [500, 514, 1, 8, 10], [528, 566, 1, 11, 6], [566, 588, -1, 4, 8], [804, 822, -1, 14, 10], [836, 850, 1, 10, 10]]
 SECTORS = [300, 700]
 REAL_KM = 1.2
 LAPS = 8

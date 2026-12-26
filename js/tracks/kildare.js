@@ -67,7 +67,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     turns: [[19.3,58.4],[-18.8,104.6],[-102.4,40.5],[-306.9,54],[-291.8,0.8],[-224.7,-27.3],[-230.1,-50.5],[-110.2,-257.9]],   // the corners' apexes: the gravel right (2), the fast left, the west hairpin, the sharp right, the left onto the gravel, the right on the gravel straight, the north hairpin
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: none along the barrier (the circuit's grandstand: sk.stand)
     stands: [],
-    walls: [[-206.3, -66.3, 1, 1.2, 48], [-78.2, 9.6, 1, 1.2, 20], [438, 456, 1, 2, 8], [500, 514, 1, 8, 10], [566, 588, -1, 4, 8], [804, 822, -1, 14, 10], [836, 850, 1, 10, 10]],   // the pit wall 1.2 m past the road's edge, the pit lane behind it; the tight bends' insides, none folding back
+    walls: [[-206.3, -66.3, 1, 1.2, 48], [-78.2, 9.6, 1, 1.2, 20], [438, 456, 1, 2, 8], [500, 514, 1, 8, 10], [528, 566, 1, 11, 6], [566, 588, -1, 4, 8], [804, 822, -1, 14, 10], [836, 850, 1, 10, 10]],   // the pit wall 1.2 m past the road's edge, the pit lane behind it; the tight bends' insides, none folding back; 526 to 566 m right: the fence in front of the paddock's houses (it ran through them), the user's answer of 25. 12. 2026
     // the pits as OpenStreetMap maps them (13 boxes): the circuit's pit lane behind the pit wall, its centre 10 to 14 m right of the centre line (Core keeps
     // it 5 m past the wall); in out of the north hairpin, out where the wall ends; the apron reaches the garages' front, 18.9 m out. pitWall: the wall line
     // through the way in, or the lane would have to run round the far end of the wall (def.walls eases in from the bend's own barrier there); the way in from

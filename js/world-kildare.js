@@ -975,9 +975,26 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
 
   // LK.extra: the buildings, the grandstand, the footbridge, the other raceways, the power lines, the horizon; before the crowds and the trees, which keep
   // clear of them
+  // the marshals' two huts, as js/world-rbring.js builds them (LK.noPosts): the second stands at 636 m instead of 560 m, past the corner: the
+  // fence now runs in front of the paddock's houses and the hut 2.4 m behind it would stand inside one (their places are an assumption)
+  const KD_POSTS = [200, 636];
+  function kdPosts({ scen, exclPush, CR }) {
+    const T = API.T;
+    for (const m of KD_POSTS) {
+      const i = T.idx(T.startS + m), w = T.br[i] + 2.4, x = T.px[i] + T.nx[i] * w, z = T.pz[i] + T.nz[i] * w, y = nrGround(x, z), g = scen.get(x, z), hd = T.hd[i];
+      const at = (a, b) => [x + T.tx[i] * a - T.nx[i] * b, z + T.tz[i] * a - T.nz[i] * b];   // (a metres along the road, b towards it)
+      const [wx, wz] = at(0, 0.4), [fx, fz] = at(1.8, 0), [lx, lz] = at(-1.9, 0), [px, pz] = at(-1.9, 0.1), [gx, gz] = at(-1.9, 0.2);
+      box(g, x, y - 0.2, z, 2.4, 2.5, 2.2, hd, [0.94, 0.94, 0.92], [0.95, 0.45, 0.1], true);
+      box(g, wx, y + 1.1, wz, 1.6, 0.6, 2.25, hd, [0.2, 0.28, 0.36], null, true);
+      API.cyl(g, fx, y, fz, 0.05, 4.2, 5, [0.85, 0.85, 0.87]); API.flags.add(fx, y + 4, fz, hd, [[0.98, 0.84, 0.1]], 0.9, 0.6);   // (the cloth waves: js/world-zastave.js)
+      box(g, lx, y, lz, 0.14, 3.1, 0.14, hd, [0.5, 0.51, 0.54], null, true); box(g, px, y + 2.6, pz, 1.0, 0.75, 0.16, hd, [0.1, 0.1, 0.11]);   // the flag panel on its post, a green light towards the road
+      box(g, gx, y + 2.72, gz, 0.62, 0.5, 0.04, hd, [0.35, 1.0, 0.4], null, true);
+      exclPush(x, z, 5); CR.avoid(x, z, 2.5);
+    }
+  }
   function kdExtra(o) {
     const T = API.T, st = { buildings: 0, garages: 0, tower: 0, bridge: 0, race: 0, prod: 0, pylons: 0, spans: 0, far: 0 };
-    const gs = new GB(true); kdBuildings(o, st, gs); kdHall(gs); kdBridge(o, st); kdRace(o, st); kdShingle(o, st);
+    const gs = new GB(true); kdBuildings(o, st, gs); kdHall(gs); kdBridge(o, st); kdRace(o, st); kdShingle(o, st); kdPosts(o);
     // (popis #2125) the animals of js/world-zivali.js keep off the other raceways (tarmac flat on the ground: its cells do not show it;
     // two sheep stood on one): a place's own room and 6 m more from a raceway's edge, a walk's or a hop's length
     const RW = (T.def.sk || {}).race || [], RH = KD_RACE_HW();
@@ -1005,6 +1022,8 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
       vid: [], poles: [-100, 30, -1], runoff: ['KILDARE', 'CILL DARA', 'ÉIRE'], straight: [-120, 25, -1],   // (the pit lane on the right of the finish straight)
       pitBox: [-185, -10, 1], lane: true, pitF: 12.15, pitOwn: true, pitGar: kdPitGar, gantryPit: true, pitGaps: [[-102, -55]],   // (def.pit: the apron from the pit wall to the OSM garages' front, 12.15 m past it; the garages and the tower: kdBuildings; the start gantry's leg on the pit wall, not at the lane's edge; pitGaps: the OSM garages end 102 m before the line, the last five boxes have none behind them: no team band, the boxes' lines end at the apron's edge)
       farm: { wall: [0.93, 0.92, 0.88], roof: [0.26, 0.27, 0.3], end: [0.92, 0.91, 0.87], barn: [0.5, 0.52, 0.5], barnRoof: [0.3, 0.33, 0.31], barnEnd: [0.5, 0.52, 0.5] },   // a white farmhouse under slate, a grey barn under dark sheeting
+      noPosts: true,   // (the marshals' huts: kdPosts)
+      barKind: (u, side) => (side > 0 && u * 1140.9 > 516 && u * 1140.9 < 590 ? 0 : undefined),   // (steel along the paddock's houses, one kind from end to end: moved in, the fence would change from concrete to steel in front of them)
       tvSkip: [1, 2, 4, 5, 6], recov: [3], photo: [0, 3, 7], jets: [[0.09, 0.61, 0.38], [0.95, 0.95, 0.95], [1.0, 0.53, 0.24]],   // (TV towers at the gravel right after the start and at the two hairpins)
       colMod: (P) => (x, z, c) => {   // the plain in summer: the pasture lush and deep green, in lighter and darker patches, rushes in the wet hollows; the fields grazed, cut for silage, barley; the paddock grey through the grass
         const n = P.n5(x * 0.55 + 310, z * 0.55 - 170), m = P.n3(x * 1.6 - 60, z * 1.6 + 40), k = 0.93 + (n - 0.5) * 0.2 + (m - 0.5) * 0.1;
