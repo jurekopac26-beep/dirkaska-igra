@@ -78,3 +78,4 @@ Na 48 mestih okoli kroga je klicev povprečno 188 (prej 181), največ 259 (prej 
 - `tests/browser/cesta.test.mjs`: pri `koli` pričakuje 9 stranskih cest, zgradi se jih 10.
 - Zunanji rob ceste in ograja sta v ostrem ovinku pri 1800 m vidno oglata.
 - Zvečer ob cesti gorijo ulične svetilke iz skupne datoteke, OSM tam ne navaja nobene.
+- `js/data/vrste.js` (skupno rastje, veja `grafika/rastje-2512` pri `28b631b1f`, še ne na `main`): vnos `hiva` pozna samo stare oblike dreves. V poskusni združitvi (brez konfliktov, nikjer objavljena) zato vsa štiri nova drevesa po obrisu dobijo vrsto `listavec`, tudi ozki topoli; grmi tamariske ostanejo, kot so. Nove oblike: topol `f793v497` (skupna vrsta `topol` obstaja), murva `f809v508`, brest `f922v579`, oljčica `f697v438`. Odločiti je treba, ali Hiva dobi skupne vrste ali obdrži svoje krošnje. S skupnim rastjem bi bilo na štartu 183 klicev in 467 tisoč oglišč.
