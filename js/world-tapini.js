@@ -211,7 +211,7 @@
      1.2 (50 degrees), where the builder plants nothing, they stand to 60 m from the road, a little thinner, the foot sunk deeper (since 23. 12. 2026: the steep left slope at 400-470 m).
      How tall: the canopy height map (docs/proge/tapini.md): median ~20 m by the start, ~21 m left of the road at 400-470 m, 10-16 m elsewhere; the crowns are narrow, as in the small-crowned hill forest of the region. */
   function gozd(ctx, TR, dens, LM, LC) {
-    const { out, root, excluded } = ctx, R = rng(50611), Q = rng(50612), G = API.VR.G, Lt = API.VRC * API.VRT, SP = 4.5 / Math.sqrt(dens), st = World.ext.tapini.stats, STEEP = 1.2, MAX = 5, REACH = 190;
+    const { out, root, excluded } = ctx, R = rng(50611), Q = rng(50612), G = API.VR.G, Lt = API.VRC * API.VRT, SP = 4.5 / Math.sqrt(dens), st = World.ext.tapini.stats, STEEP = 1.2, MAX = 5, REACH = 190, low = API.LOD.tier === 0;
     const tk = [...DREVESA.map(d => d.geo), ...DALJNA].map(geo => { const t = API.ownRnd(() => new API.IChunks(geo(), LM, 96)); t.th = 0; return t; });
     const iz = [], z0 = G.z0, zi = (z) => clamp(Math.round((z - z0) / 10), 0, iz.length - 1);   // the road sample across from a place far from the road
     for (let z = z0; z < z0 + G.ntz * Lt; z += 10) { let b = 0, bd = 1e9; for (let i = 0; i < T.N; i += 4) { const d = Math.abs(T.pz[i] - z); if (d < bd) { bd = d; b = i; } } iz.push(b); }
@@ -221,7 +221,7 @@
       const xa = G.x0 + ti * Lt, za = z0 + tj * Lt;
       for (let zz = za; zz < za + Lt - 0.01; zz += SP) for (let xx = xa; xx < xa + Lt - 0.01; xx += SP) {
         const x = xx + (R() - 0.5) * SP * 0.9, z = zz + (R() - 0.5) * SP * 0.9, r1 = R(), r2 = R(), r3 = R(), r4 = R(), hd = vrDist(x, z);
-        if (hd > REACH || (hd > DALEC && ((Math.floor(xx / SP) + Math.floor(zz / SP)) & 1))) continue;
+        if (hd > REACH || (hd > DALEC && (low ? (Math.floor(xx / SP) + Math.floor(zz / SP)) & 1 : (Math.floor(xx / SP) | Math.floor(zz / SP)) & 1))) continue;
         const c = vrLC(x, z), wood = c === 1 || c === 2, p = c === 1 ? TR.forest : c === 2 ? TR.forest * 0.25 : c === 0 ? TR.open : c === 3 ? TR.open * 1.2 : 0;
         let young = r1 > p && hd < 50 && c !== 6 && c !== 5 && r1 < p + TR.young * (wood ? 2 : 1);
         if (r1 > p && !young) continue;
@@ -232,7 +232,7 @@
         const sl = vrSlope(x, z), steep = sl > STEEP; if (steep && (young || !wood || hd > 60 || r1 > p * 0.7 || sl > MAX || onSlopeT(x, z))) continue;
         const y = vrGround(x, z), warm = R(), lit = 0.84 + r2 * 0.36;
         if (young) { const cl = [lit * (0.95 + warm * 0.3), lit * 1.05, lit * 0.9]; st.young++; if (r4 < 0.45) drevPraprot(LC.get(x, z), Q, x, y, z, 1.8 + Q() * 2.6, cl); else grm(LC.get(x, z), Q, x, y - 0.1, z, 1.3 + Q() * 1.5, cl); continue; }
-        const far = hd > DALEC ? 1.18 : 1; if (steep) st.steepTrees++; st.trees++;
+        const far = hd > DALEC ? low ? 1.18 : 1.25 : 1; if (steep) st.steepTrees++; st.trees++;
         tk[(d === DREVESA[0] ? 0 : 1) + (hd > DALEC ? 2 : 0)].add(x, y - (steep ? Math.max(foot(x, z, d.kind, wid), 0.15 + 0.02 * hgt + Math.min(2.2, 0.5 * (sl - STEEP))) : foot(x, z, d.kind, wid)), z, r1 * 70, wid * far, hgt * far, [lit * (0.8 + warm * 0.5), lit * (0.92 + warm * 0.2), lit * (0.98 - warm * 0.2)]);
       }
     }
@@ -407,6 +407,49 @@
         else p < 0.8 ? vis(g, P, f, n, 1.1, 2) : p < 0.92 ? shr(g, P, f, n, 0.8, 1.8) : fern(g, P, f, n, 0.6, 1); } }
   }
 
+  /* The forest seen from above (26. 12. 2026): the roof of the forest as one surface over the real elevation model, from 62 m off the road to the far side of the gorge, single trees standing out of it to
+     190 m; and nearer, from where the bank's plants end, a low roof of undergrowth between the trees. Its crowns are a picture of their own, light on top, dark between them. Open where the land cover has no
+     trees, low along the river. No collision, no shadow; the longer view (out.fogAt) shows it. The lowest quality keeps the short view and has the undergrowth only. How the crowns look from afar is drawn, not measured. */
+  let kroT = null;
+  function krosnje() {   // rgb the crowns from above, alpha their height: where two projections meet on a steep slope, the higher crown covers the lower one
+    if (kroT) return kroT;
+    const N = 512, M = 72, PX = N / M, R = rng(50651), Z = new Float32Array(N * N), C = new Float32Array(N * N * 3).fill(0.045), L = new Float32Array(N * N).fill(0.8), D = new Uint8Array(N * N * 4), W = (v) => ((v % N) + N) % N;
+    for (let k = 0; k < N * N; k++) { C[k * 3] = 0.032; C[k * 3 + 1] = 0.052; C[k * 3 + 2] = 0.026; }
+    const dome = (cx, cy, r, top, c, p1) => { for (let y = Math.floor(cy - r * 1.15); y <= cy + r * 1.15; y++) for (let x = Math.floor(cx - r * 1.15); x <= cx + r * 1.15; x++) {
+      const dx = x + 0.5 - cx, dy = y + 0.5 - cy, q = Math.hypot(dx, dy) / (r * (1 + 0.13 * Math.sin(Math.atan2(dy, dx) * 5 + p1))); if (q >= 1) continue;
+      const h = top - r * (1 - Math.sqrt(1 - q * q)), k = W(y) * N + W(x); if (h <= Z[k]) continue; Z[k] = h; const g = 0.58 + 0.42 * Math.pow(1 - q, 0.5); for (let i = 0; i < 3; i++) C[k * 3 + i] = c[i] * g; } };
+    for (let j = 0; j < 430; j++) { const r = (1.7 + 4.2 * Math.pow(R(), 1.7)) * PX, w = R(), l = 0.78 + R() * 0.5, pale = R() < 0.03, cx = R() * N, cy = R() * N, top = r + R() * 4 * PX, c = pale ? [0.21 * l, 0.235 * l, 0.16 * l] : [lerp(0.085, 0.135, w) * l, lerp(0.158, 0.186, w) * l, lerp(0.08, 0.068, w) * l];   // (a crown: a dome of lumps, the upper ones lighter)
+      for (let k = 0, n = 7 + Math.round(r * 0.5); k < n; k++) { const a = R() * TAU, u = Math.sqrt(R()) * 0.78, up = Math.sqrt(1 - u * u), t = 0.6 + 0.55 * up * up; dome(cx + Math.cos(a) * u * r, cy + Math.sin(a) * u * r, r * (0.3 + R() * 0.16), top - r * (1 - up) + r * 0.1, [c[0] * t, c[1] * t, c[2] * t], R() * TAU); } }
+    for (let j = 0; j < 30000; j++) { const r = 1.6 + 2.6 * R() * R(), cx = R() * N, cy = R() * N, t = 0.62 + R() * 0.3; for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) { const q = Math.hypot(x + 0.5 - cx, y + 0.5 - cy) / r; if (q < 1) L[W(y) * N + W(x)] = t + 0.62 * Math.sqrt(1 - q * q); } }   // (tufts of leaves, each light in its middle)
+    let zm = 0; for (let k = 0; k < N * N; k++) zm = Math.max(zm, Z[k]);
+    for (let k = 0; k < N * N; k++) { for (let i = 0; i < 3; i++) D[k * 4 + i] = clamp(Math.round(C[k * 3 + i] * L[k] * 255), 0, 255); D[k * 4 + 3] = clamp(Math.round((Z[k] / zm) * 255), 0, 255); }
+    return (kroT = API.ownRnd(() => { const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return { t, M }; }));
+  }
+  function dalec(ctx) {
+    const { root, out } = ctx, low = API.LOD.tier === 0, G = API.VR.G, st = World.ext.tapini.dalec = { tris: 0, meshes: 0 }, { t, M } = krosnje(), m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true }); m.userData.wet = true;
+    m.onBeforeCompile = (sh) => {   // (uv.x: turns of the picture per metre; three projections, for a slope of any steepness)
+      sh.vertexShader = 'varying vec3 vKP; varying vec3 vKN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvKP = position * uv.x; vKN = normal;');
+      sh.fragmentShader = 'varying vec3 vKP; varying vec3 vKN;\n' + sh.fragmentShader.replace('#include <map_fragment>', 'vec3 kn = normalize(vKN); kn *= kn; vec4 ka = texture2D(map, vKP.xz), kb = texture2D(map, vKP.zy + 0.37), kc = texture2D(map, vKP.xy + 0.71); vec3 kh = (vec3(ka.a, kb.a, kc.a) + 0.2) * vec3(kn.y * 1.5, kn.x, kn.z);\ndiffuseColor.rgb *= mix(vec3(1.0), kh.x > max(kh.y, kh.z) ? ka.rgb : kh.y > kh.z ? kb.rgb : kc.rgb, vColor.a);').replace('#include <color_fragment>', 'diffuseColor.rgb *= vColor.rgb;'); };
+    m.customProgramCacheKey = () => 'tapiniDalec';
+    const hs = (a, b) => rpHash(a * 3 + 911, b * 5 - 377);
+    // a net of K m from D0 to D1 m off the road, up(d, r) metres over the ground where all is forest, its picture M m long, tone k
+    const streha = (K, D0, D1, len, k0, bare, up) => { const x0 = G.x0 + 10, z0 = G.z0 + 10, nx = Math.floor(((G.nx - 1) * API.VRC - 20) / K), nz = Math.floor(((G.nz - 1) * API.VRC - 20) / K), PAS = Math.round(264 / K), W = nx + 1, H = new Float32Array(W * (nz + 1)), A = new Float32Array(W * (nz + 1)), DD = new Float32Array(W * (nz + 1)).fill(1e4);
+      for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = x0 + i * K, z = z0 + j * K, k = j * W + i, d = DD[k] = vrDist(x, z) + (z > T.pz[0] + 140 ? 1e4 : 0); if (d < D0 - 3 * K || d > D1 + 3 * K) continue;
+        const f = clamp(vrLCf(x, z, 1) + vrLCf(x, z, 2) * 0.55, 0, 1) * sstep(4, 20, -vrWater(x, z).e); A[k] = f; H[k] = (d < 240 ? vrGround(x, z) : API.vrDem(x, z)) + up(d, hs(i, j), f); }
+      for (let r0 = 0; r0 < nz; r0 += PAS) { const P = [], Q = [], U = [], C = [], I = [], id = new Map();
+        const v = (i, j) => { const k = j * W + i; if (id.has(k)) return id.get(k); const f = A[k], h = H[k], hl = i > 0 && H[k - 1] ? H[k - 1] : h, hr = i < nx && H[k + 1] ? H[k + 1] : h, hu = j > 0 && H[k - W] ? H[k - W] : h, hd = j < nz && H[k + W] ? H[k + W] : h;
+          const q = k0 * (0.88 + 0.24 * hs(i * K >> 5, j * K >> 5)); P.push(x0 + i * K, h, z0 + j * K); Q.push(...nrm([hl - hr, 2 * K, hu - hd])); U.push(1 / len, 0); C.push(lerp(0.34, 1, f) * q, lerp(0.4, 1, f) * q, lerp(0.2, 1, f) * q, lerp(0.35, 1, f)); id.set(k, P.length / 3 - 1); return P.length / 3 - 1; };
+        for (let j = r0; j < Math.min(nz, r0 + PAS); j++) for (let i = 0; i < nx; i++) { const k = j * W + i, d = Math.min(DD[k], DD[k + 1], DD[k + W], DD[k + W + 1]), dm = Math.max(DD[k], DD[k + 1], DD[k + W], DD[k + W + 1]); if (d < D0 || dm > D1 || (bare && Math.max(A[k], A[k + 1], A[k + W], A[k + W + 1]) < 0.3)) continue;
+          const a = v(i, j), b = v(i + 1, j), c = v(i, j + 1), e = v(i + 1, j + 1); I.push(a, c, b, b, c, e); }
+        if (!I.length) continue;
+        API.ownRnd(() => { const g = new THREE.BufferGeometry(), at = (n, a, c) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, c)); at('position', P, 3); at('normal', Q, 3); at('uv', U, 2); at('color', C, 4); g.attributes.color.noSeason = true; g.setIndex(I); g.computeBoundingSphere();
+          const q = new THREE.Mesh(g, m); q.name = 'tapini-dalec'; q.matrixAutoUpdate = false; root.add(q); st.tris += I.length / 3; st.meshes++; }); } };
+    streha(6, 23, DALEC + 18, 27, 1.15, true, (d, r, f) => lerp(-1.6, lerp(-0.6, 1.2 + 2.2 * r, sstep(0.1, 0.6, f)), sstep(23, 34, d)));   // the undergrowth between the trees
+    if (low) return;
+    const D0 = DALEC + 2; streha(12, D0, 660, M, 1, false, (d, r, f) => lerp(-3, f * lerp(5.5 + 4 * r, 10 + 8 * r, sstep(130, 200, d)), sstep(D0, D0 + 24, d)));
+    out.fogAt = () => 4.6;
+  }
+
   /* ---- The road's surface (25. 12. 2026). The road was cut by a bulldozer and never paved (docs/proge/tapini.md): the trucks' wheels have worn two
      deep ruts into the clay, the mud squeezed out of them dries as a paler rim, a dry ridge with stones and a little grass stays between them; beside
      them loose earth, and grass and leaf litter creep in over the road's edge. The worst mud is bridged with logs laid across. Colour and low scenery
@@ -544,6 +587,6 @@
     vergeCut: (i, side) => bregUp[side > 0 ? 1 : 0][i] > 0.1,
     fans: 0.3,   // (a remote road with no village on it: only a few onlookers at the finish)
     animals: [{ kind: 'parrot', n: 8, clear: 28 }],   // (clear: at least 28 m over the ground all round their circles, over the canopy: the hill on the left rises faster than they flew)
-    extra: (c) => { const low = API.LOD.tier === 0, LM = listMat(c.out, low), LC = new API.Chunks(65, true); if (World.ext.tapiniDan) World.ext.tapiniDan(c); rob(c, LC); gozd(c, c.S.trees, opts.density || 1, LM, LC); const n0 = c.root.children.length; API.ownRnd(() => LC.addTo(c.root, LM, false, true)); if (low) skrij(c.out, c.root.children.slice(n0)); brezPolic(c.root); cesta(c); },   // the race day beside the road: js/world-tapini-dan.js; the undergrowth at the road's edge and the half-overgrown slope: rob() above
+    extra: (c) => { const low = API.LOD.tier === 0, LM = listMat(c.out, low), LC = new API.Chunks(65, true); if (World.ext.tapiniDan) World.ext.tapiniDan(c); rob(c, LC); gozd(c, c.S.trees, opts.density || 1, LM, LC); const n0 = c.root.children.length; API.ownRnd(() => LC.addTo(c.root, LM, false, true)); if (low) skrij(c.out, c.root.children.slice(n0)); brezPolic(c.root); cesta(c); dalec(c); },   // the race day beside the road: js/world-tapini-dan.js; the undergrowth at the road's edge and the half-overgrown slope: rob() above
   });
 })();
