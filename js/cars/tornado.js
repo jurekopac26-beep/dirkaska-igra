@@ -57,10 +57,14 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       zadnje_luci: { x: -2.511, zc: 0.52, yc: 0.8, w: 0.14, h: 0.3, s: 0.8, shape: [[-0.23, -0.05], [-0.23, 0.05], [0.23, 0.05], [0.23, -0.05]], hosts: ['tailL', 'tailR'] },
       vlecne_kljuke: { f: [2.472, 0.36, 0.3], r: [-2.533, 0.4, 0.4], behindLamps: true },
       lovilci_blata: { x: [1.0, -1.78], z: [0.75, 0.98], y: [0.4, 0.1], part: 'body', parts: ['fenderL', 'fenderR', 'quarterL', 'quarterR'] },
-      // (sklop 2 · streha) no sunroof or roof scoop (the roof carries the number and the flaps); the aerials on the roof's back by the
+      // (sklop 2 · streha) the sunroof and the roof scoop ahead of the flaps (K115, below); the aerials on the roof's back by the
       // flaps, the louvres on the rear glass
       antena: { x: -0.8, z: 0.5, fin: [-0.85, 0.42], front: [-0.2, 0.5], whip: -0.25 },
       zaluzije: { x0: -1.62, y0: 1.0671, x1: -1.3, y1: 1.2043, w: 0.55, part: 'body' },
+      // (K115) the roof hatch and scoop ahead of the roof flaps (back) and between the roof rails (wr), the deck lid ahead of the blade
+      streha: { x0: -1.1, x1: -0.1, xf: -0.13, xr: -0.55, back: -0.8, wr: 0.5 },
+      stresna_zajemalka: { x: -0.15, z: 0, back: -0.8, wr: 0.5 },
+      prtljaznik: { x: [-2.4, -1.7], w: 0.78, wing: true, part: 'trunk' },
       // (sklop 2 · bok) the mirrors, the doors (no glass of the garage's: the nets in the windows), the brakes and the nuts
       ogledala: { x: 0.4, y: 0.97, z: 0.975, w: 0.08, h: 0.065, d: 0.11 },
       vrata: { x: [-0.56, 0.55], y: [0.3, 0.86], handle: [-0.45, 0.8, 0.995, 0.1, 0.02], win: null },
@@ -199,7 +203,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         }), { noCrush: true, noDent: true });
         // ---- the mirrors (small, black) ----
         K.deli('ogledala', () => { for (const sd of [-1, 1]) K.mirror(0.4, 0.97, sd * 0.975, { w: 0.08, h: 0.065, d: 0.11, col: B }); });   // (the garage's: mounts.ogledala)
-        K.part('body', () => { K.deli('antena', () => {}); K.deli('zaluzije', () => {}); });   // (the garage's aerials on the roof, louvres on the rear glass: none stock)
+        K.part('body', () => { K.deli('antena', () => {}); K.deli('zaluzije', () => {}); K.deli('streha', () => {}); K.deli('stresna_zajemalka', () => {}); });
+        K.part('trunk', () => K.deli('prtljaznik', () => {}));   // (K115: none stock)
+          // (the garage's aerials on the roof, louvres on the rear glass: none stock)
         for (const id of ['relijske_luci', 'vlecne_kljuke', 'lovilci_blata', 'vrata', 'crte', 'nalepke', 'celjusti']) K.deli(id, () => {});   // (stock: none)
         // ---- the underside, for the garage's view from below (the lift): in the inner block (the view draws it; the shell and its budget as
         //      they were), sub-range 'dno' of the body, no paint on it, never crushed. The inner block's budget leaves it little (Normalni 20

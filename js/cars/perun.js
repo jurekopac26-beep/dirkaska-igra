@@ -49,6 +49,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // corners, on a bar before the nose, in the slot, at the roof's front edge, a pod over the nose
       aero: { xf: 2.08, xr: -2.07, w: 0.62, yf: 0.215, yr: 0.27, sill: [-0.82, 0.9], ws: 0.86, ys: 0.17, lipF: [1.98, 0.15, 0.2, 0.072, 1.5],
         lipR: [-1.99, 0.22, 0.16, 0.05, 1.5], exh: [0.09, 0.038], valY: 0.3, wsF: 0.955, wsR: 1.0, archIn: 0 },
+      prtljaznik: { x: [-1.94, -1.3], w: 0.52, part: 'trunk' },   // (the engine cover's top from the rear glass's foot to the wing, in place of the stock louvred panel)
       hauba: { x0: 0.46, x1: 1.96, w: 0.33, cells: 3 },
       maska: { x: 2.073, y0: 0.305, lean: 0, yc: 0.305, w: 0.8, h: 0.05, part: 'bumperF' },
       zmigavci: { front: { x: 2.075, y: 0.44, z: 0.33, w: 0.13, h: 0.065, part: 'bumperF' }, side: { x: 1.78, y: 0.485, z: 0.8959, hosts: ['fenderL', 'fenderR'] },
@@ -57,8 +58,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         part: 'bumperF' },
 
       // (js/deli/zadaj.js) the tail lamps in the place of each side's red lamp with the amber and the reversing lamp beside it on the black
-      // panel, a band across it under the grille between them; the exhaust's tips where the stock four are at the valance's foot; no lid:
-      // the stock wing's inner pylons stand on the engine cover (they would stand through it); the tow points on the faces (in front beside
+      // panel, a band across it under the grille between them; the exhaust's tips where the stock four are at the valance's foot; the lid
+      // (prtljaznik) is the engine cover's top in its louvred panel's place, between the stock wing's inner pylons' feet; the tow points on the faces (in front beside
       // the slot, none behind rally lamps before the nose; behind beside the plate); the mudflaps behind the wheels, the sills' guards
       zadnje_luci: { x: -2.052, zc: 0.5, yc: 0.66, w: 0.14, h: 0.3, s: 0.9, shape: [[-0.255, -0.065], [0.25, -0.065], [0.25, 0.065], [-0.255, 0.065]], hosts: ['tailL', 'tailR'],
         bar: { x: -2.075, y: 0.545, w: 0.24, h: 0.035, part: 'body' } },
@@ -195,8 +196,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           }
         }), { noCrush: true, noDent: true });
         // ---- the engine cover: a black louvred panel under the wing ----
-        D2.top([[-1.3, -0.52], [-1.94, -0.52], [-1.94, 0.52], [-1.3, 0.52]], B, 0.004);   // (from the rear glass's foot: one dark band to the wing)
-        for (let i = 0; i < 5; i++) { const x = -1.42 - i * 0.11; D2.top([[x, -0.47], [x - 0.035, -0.47], [x - 0.035, 0.47], [x, 0.47]], [0.24, 0.24, 0.26], 0.008); }
+        K.part('trunk', () => K.deli('prtljaznik', () => {   // (the garage's engine cover in the panel's place: mounts.prtljaznik)
+          D2.top([[-1.3, -0.52], [-1.94, -0.52], [-1.94, 0.52], [-1.3, 0.52]], B, 0.004);   // (from the rear glass's foot: one dark band to the wing)
+          for (let i = 0; i < 5; i++) { const x = -1.42 - i * 0.11; D2.top([[x, -0.47], [x - 0.035, -0.47], [x - 0.035, 0.47], [x, 0.47]], [0.24, 0.24, 0.26], 0.008); } }));
         // ---- the tail: the black panel with the lamps, the grille between them, the dark valance (the bumper), the four pipes ----
         const tx = -2.07;
         K.rect(tx - 0.002, 0.64, 0, 1.6, 0.27, B, { dir: '-x', part: 'body' });
