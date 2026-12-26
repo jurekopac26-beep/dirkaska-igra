@@ -184,3 +184,68 @@
     return r;
   };
 })();
+/* The pit building's roof, balcony and rear blocks. The shared builder (js/world-rbring.js, LK.pitBox) sets a garage with the glazed floor over it
+   every 10 m, each level in itself; on the straight's slope (up to 4 %) their flat white roofs made a row of steps. Over them lies one sheet-metal
+   roof along the whole building, with its eaves, and before the glazed floor runs an open balcony over the pit lane. Sources: OpenStreetMap (way
+   80890302, building:levels=2: from 122 m before the line to 184 m past it, four blocks about 10 m wide standing out 9 m at its back; © OpenStreetMap
+   contributors, ODbL) and the owner's description of the building (rooms over the garages, a large open-air balcony over the pit lane; no
+   picture was used). No open source gives the roof's sheet and its grey, the balcony's depth or its rail: they are assumed.
+   All of it is one mesh of its own: the shared scenery chunks (ctx.scen) drop whatever stands within 7 m of a garage's middle. */
+(function () {
+  'use strict';
+  if (typeof World === 'undefined' || !World.api) return;
+  const API = World.api, L = (API.rbLook || {}).bathurst;
+  if (!L) return;
+  const BLOKI = [[-92, -82], [-24, -14], [42, 52], [110, 120]];   // (the rear blocks, metres past the line)
+  const ROB = [0.52, 0.54, 0.55], TLAK = [0.58, 0.575, 0.55], OGRAJA = [0.5, 0.52, 0.53], STENA = [0.78, 0.77, 0.74];
+  const strehaTex = () => {   // 128 x 128 px: 2.4 m along the building (a standing seam every 0.6 m) by 6 m from the eave to the back (rain streaks)
+    const N = 128, R = API.rng(8803), D = new Uint8Array(N * N * 4), stolp = [];
+    for (let x = 0; x < N; x++) stolp.push((R() - 0.5) * 7 + [-3, 2, -1, 3][x >> 5]);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const e = x % 32, v = 152 + stolp[x] + (R() - 0.5) * 6 + (e === 0 ? 22 : e === 1 ? 10 : e === 2 ? -34 : e === 3 ? -14 : 0), k = (y * N + x) * 4;
+      D[k] = v; D[k + 1] = v + 2; D[k + 2] = v + 3; D[k + 3] = 255;
+    }
+    const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
+    const k = (64 * N + 16) * 4; t.userData = { uv: [16.5 / N, 64.5 / N], m: [D[k] / 255, D[k + 1] / 255, D[k + 2] / 255] };   // (one texel in the middle of a sheet: the plain colour of the parts that are not sheet)
+    return t;
+  };
+  const boksi = (ctx) => {
+    const T = API.T, [Q0, Q1] = [L.pitGaps[0][1], L.pitGaps[1][0]], F = 27.5, B = 1.2, H = 8.47;   // (F: the garages' front from the centre line, 18 m past the pit wall; B: the balcony past that front; H: the roof's top over the road, just over the bays' own)
+    const t = strehaTex(), { uv, m: tm } = t.userData, UV = [uv, uv, uv, uv], g = new API.GB(true), one = [1, 1, 1], S = 10, n = Math.round((Q1 - Q0) / S), Ts = 2.4, Tv = 6;
+    const P = (q, o, y) => {   // the place o metres left of the centre line, q metres past the line
+      const f = (((T.startS + q) % T.len + T.len) % T.len) / T.ds, i = Math.floor(f) % T.N, j = (i + 1) % T.N, u = f - Math.floor(f), m = (a) => a[i] + (a[j] - a[i]) * u;
+      return [m(T.px) - m(T.nx) * o, m(T.hy) + y, m(T.pz) - m(T.nz) * o];
+    };
+    // a bar along the building from q0 to q1, between o0 and o1, y0 and y1 over the road; pl: its long faces (0 under, 1 back, 2 top, 3 to the road), konca: its ends
+    const letev = (q0, q1, o0, o1, y0, y1, col, pl = [0, 1, 2, 3], konca = true) => {
+      const a = [P(q0, o0, y0), P(q0, o1, y0), P(q0, o1, y1), P(q0, o0, y1)], b = [P(q1, o0, y0), P(q1, o1, y0), P(q1, o1, y1), P(q1, o0, y1)], c = P((q0 + q1) / 2, (o0 + o1) / 2, (y0 + y1) / 2), C = col.map((v, k) => v / tm[k]);
+      for (const k of pl) { const e = (k + 1) % 4; g.quadO(a[k], a[e], b[e], b[k], C, c, UV); }
+      if (konca) g.quadO(a[0], a[1], a[2], a[3], C, c, UV), g.quadO(b[0], b[1], b[2], b[3], C, c, UV);
+    };
+    const ploskev = (q0, q1, o0, o1) => g.quadUp(P(q0, o0, H), P(q1, o0, H), P(q1, o1, H), P(q0, o1, H), [one, one, one, one], [[q0 / Ts, o0 / Tv], [q1 / Ts, o0 / Tv], [q1 / Ts, o1 / Tv], [q0 / Ts, o1 / Tv]]);
+    for (let k = 0; k < n; k++) {   // (the faces that nobody sees, between the pieces and on the far side, are left out)
+      const a = Q0 + k * S - (k ? 0 : 0.4), b = Q0 + (k + 1) * S + (k === n - 1 ? 0.4 : 0), rob = !k || k === n - 1, V = [0, 1, 2, 3];
+      ploskev(a, b, F - 1, F + 9.9);
+      letev(a, b, F - 1.06, F - 0.9, 7.55, H + 0.03, ROB, V, rob); letev(a, b, F + 9.85, F + 9.98, 7.55, H + 0.03, ROB, [1, 2], rob);   // the eaves
+      letev(a, b, F - B, F + 1.3, 4.25, 4.62, TLAK, V, rob);                                                                           // the balcony, its rails and the posts
+      letev(a, b, F - B, F - B + 0.09, 5.62, 5.71, OGRAJA, [2, 3], rob); letev(a, b, F - B + 0.02, F - B + 0.07, 5.12, 5.18, OGRAJA, [2, 3], rob);
+      for (let p = 0; p < 4; p++) { const q = Q0 + k * S + p * S / 4 - (k || p ? 0 : 0.4); letev(q, q + 0.08, F - B + 0.01, F - B + 0.09, 4.6, 5.65, OGRAJA, [3]); }
+    }
+    for (const q of [Q0 - 0.42, Q1 + 0.3]) letev(q, q + 0.12, F - 1.06, F + 9.98, 7.55, H + 0.03, ROB);
+    for (const [y, h] of [[5.62, 0.09], [5.12, 0.06]]) for (const q of [Q0 - 0.4, Q1 + 0.31]) letev(q, q + 0.09, F - B, F + 1.3, y, y + h, OGRAJA);
+    for (const [a, b] of BLOKI) {
+      letev(a, b, F + 9, F + 18.8, -2.5, 8, STENA); ploskev(a - 0.2, b + 0.2, F + 9.9, F + 19.1); letev(a - 0.2, b + 0.2, F + 19, F + 19.14, 7.75, H + 0.03, ROB);
+      for (const q of [a - 0.3, b + 0.18]) letev(q, q + 0.12, F + 9.9, F + 19.14, 7.75, H + 0.03, ROB);
+      const c = P((a + b) / 2, F + 14, 0); ctx.exclPush(c[0], c[2], 8); if (ctx.CR && ctx.CR.exclAdd) ctx.CR.exclAdd(c[0], c[2], 7.5);
+    }
+    const M = new THREE.Mesh(g.geometry(), new THREE.MeshLambertMaterial({ map: t, vertexColors: true }));
+    ctx.out.ownTex.push(t); M.name = 'bt-streha'; M.castShadow = M.receiveShadow = true; ctx.root.add(M);
+    return { tri: g.P.length / 9 };
+  };
+  const base = L.extra;
+  L.extra = function (ctx) {
+    const r = (base ? base.call(this, ctx) : null) || {};
+    try { r.btBoksi = boksi(ctx); } catch (e) { console.error('bathurst-boksi:', e); }
+    return r;
+  };
+})();
