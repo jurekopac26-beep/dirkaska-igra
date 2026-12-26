@@ -104,3 +104,29 @@ Prevožena vsa proga v obe smeri (kamera za avtom, posnetek na ~50 m), izbrana m
 - **Ostanejo krajše od 64 m**, ker jim hiša iz OSM stoji na poti pri vsaki širini: d ≈ 954, 1073, 1359 levo; 984, 1019 desno.
 - **Klici risanja in oglišča** (nizka raven, telefon): 122 (največ 135) in 253 tisoč (največ 400 tisoč); prej 122 (134) in 248 tisoč (387 tisoč).
 - Nastavitve so v `tools/cesta/izvoz.py` (`PROGE['eljem']`: `podaljsaj`, `sirina`, `nadaljuj`); drugih prog ne spremenijo.
+
+## Videz 25. 12. 2026: popis razlik do resničnega kraja (issue #2308)
+
+Naročilo: proga naj bo čim bolj podobna resničnemu kraju. Popis je narejen pred popravki; oznaka **domneva** pomeni, da vira ni.
+
+Viri: **[Z]** pogled iz zraka »El Djem Amphitheater aerial view.jpg«, **[S]** pogled od spredaj »Amphitheatre el djem.jpg«, **[N]** notranjost »El Jem Amphitheater.jpg« (Wikimedia Commons, samo predloga za obliko in barve, slike niso v igri); **[OSM]** izpis `api.openstreetmap.org` 26. 12. 2026; **[WC]** ESA WorldCover 2021; **[CH]** višine krošenj Meta/WRI.
+
+| Kaj | V resnici | V igri pred popravki |
+|---|---|---|
+| Kamen amfiteatra | topel bež do rožnat kamen, vidne vrste klesancev, spran in lisast [S], [N] | gladke enobarvne ploskve brez vrst in fug |
+| Polstebri | na vsakem slopu okrogel polsteber s kapitelom, v vseh treh nadstropjih [S] | ploščati pravokotni pasovi brez podstavka in kapitela |
+| Vrh zidu | neraven, odlomljen, v vrhnjem pasu majhne pravokotne line [S], [N] | raven venec z nekaj štrclji |
+| Podrta stran | zunanjega zidu ni, vidni so nizki prečni zidovi; ob vrzeli stoji kos polnega zidu [Z] | enakomerno odrezan rob |
+| Hiše | nizke, eno do dve nadstropji, ravne strehe z nizkim zidom ob robu, notranja dvorišča, bela, krem in oker [Z] | škatle s pobarvanimi kvadrati za okna, gladka streha |
+| Omet, okna, vrata | omet je lisast in zakrpan [Z]; police, polkna in mreže so **domneva** (nobena odprta fotografija ulice ni bila dosegljiva) | gladka barva, ploskev namesto okna |
+| Višine hiš | [OSM] jih nima (ena stavba z oznako `building:levels=1`); ostanejo po površini, **domneva** | enako |
+| Zidovi ob ulicah | [OSM] v mestu nima nobenega zidu dvorišča; 30 zidov je samo na arheološkem območju, d ≈ 438–713 m, 27–119 m od ceste | v podatkih proge je en zid |
+| Drogovi, svetilke, drevesa | [OSM] jih v 90 m od ceste nima | jih ni; ne dodajam |
+| Tla | svetla, peščena, suha zemlja s šopi suhe trave (raziskava zgoraj), v okolici mesta bež [Z] | ena oranžna ploskev, večkotne lise, rumene piramide namesto trave |
+| Polja in oljčniki | nasadi v pravilnih vrstah na obdelani zemlji; v deževnem kmetovanju okolice Sfaxa 17–20 oljk na hektar (povzetek iskanja, izvirnika nisem prebral); [WC] kaže ob RR93 polja in redko rastje, [CH] 35 skupin krošenj nad 3 m v pasu 45 m | posamezna drevesa brez reda, tla brez brazd |
+| Oblika oljke | nizko razvejano, vozlasto deblo, več srebrno zelenih krošenj; splošna podoba vrste, za ta kraj **domneva** | zelena krogla na palici |
+| Oblika palme | hrapavo deblo, povešeni pernati listi; splošna podoba vrste, za ta kraj **domneva** | deblo z nekaj ploskimi trikotniki |
+| Rob asfalta | prah in drobir čez rob; [OSM] za pločnik in robnik nima oznak | rumene in sive ploskvice čez robno črto |
+| Ločilna ograja | ostane, kjer je in kakršna je (odločitev 24. 11.) | gladka svetla ploskev |
+
+Kamere, potek, širina in fizika ostanejo, kot so.
