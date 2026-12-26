@@ -488,6 +488,16 @@
   }
   let soil = null, sX = NaN, sZ = 0, sC = null;   // (sX, sZ, sC: the ground's colour at the last place; the blades of a tuft share it)
   const fresh = (c) => { c[1] = Math.min(1, c[1] * 1.05); c[2] *= 0.82; return c; };
+  // the terrain's own colour at a place, as ctx.gColAt blends it, with the nodes of its grid kept: the plants ask for it a hundred thousand times
+  function gridCol(ctx) {
+    const G = API.VR.G, V = API.VRC, K = new Map(), node = (i, j) => { const k = j * G.nx + i; let c = K.get(k); if (!c) K.set(k, c = ctx.gColAt(G.x0 + i * V, G.z0 + j * V)); return c; };
+    return (x, z) => {
+      const gx = clamp((x - G.x0) / V, 1, G.nx - 2.001), gz = clamp((z - G.z0) / V, 1, G.nz - 2.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, o = [0, 0, 0];
+      const a = node(i, j), b = node(i + 1, j), c = node(i, j + 1), d = node(i + 1, j + 1), wa = (1 - u) * (1 - v), wb = u * (1 - v), wc = (1 - u) * v, wd = u * v;
+      for (let k = 0; k < 3; k++) o[k] = a[k] * wa + b[k] * wb + c[k] * wc + d[k] * wd;
+      return o;
+    };
+  }
   function like(cell, rn, x, z, k, d) { if (x !== sX || z !== sZ) { sX = x; sZ = z; sC = soil ? soil(x, z) : [0.36, 0.44, 0.22]; } const g = sC, m = R.mean ? R.mean[cell] : [0.5, 0.5, 0.5], a = k * (1 - d / 2 + d * rn()), h = (rn() - 0.5) * d * 0.5; return [Math.min(1, g[0] * a * (1 + h) / m[0]), Math.min(1, g[1] * a / m[1]), Math.min(1, g[2] * a * (1 - h) / m[2])]; }
   // one card across the way (dx, dz), leaning along it: the camera follows the road, so a band of grass is always seen from its broad side
   function band(b, rn, cell, x, y, z, dx, dz, w, h, lean, col, k0, k1) {
@@ -781,7 +791,7 @@
     const r = c[o], g = c[o + 1], h = c[o + 2], g2 = g + (Math.min(g, 1.13 * r) - g) * n, h2 = h + (Math.max(h, 0.76 * r) - h) * n, k = (0.3 * r + 0.59 * g + 0.11 * h) / (0.3 * r + 0.59 * g2 + 0.11 * h2);
     c[o] = r * k; c[o + 1] = g2 * k; c[o + 2] = h2 * k;
   }
-  function ground(ctx, T, stats) {
+  function ground(ctx, T, stats, gcAt) {
     const mat = groundMat(); if (!mat) return; const { root, out } = ctx, grit = typeof API.vrGritTex === 'function' ? API.vrGritTex() : null, { vrNear } = API, { patch, inPark } = World.ujarrasObcestje; let vm = null, sm = null;
     for (const m of root.children) { const q = m.material; if (!m.isMesh || !q || q.transparent || q.polygonOffset) continue; if (!vm && q.isMeshLambertMaterial && grit && q.map === grit && q.vertexColors) vm = q; if (!sm && q.isMeshPhongMaterial && q.bumpMap && q.vertexColors) sm = q; }
     // (a coarse map of the strip beside the road: farther out the nearest point of the road need not be looked up)
@@ -801,7 +811,7 @@
         w[i * 4 + 1] = Math.round(255 * d[0]); w[i * 4 + 2] = Math.round(255 * clamp(d[1] / 8 + 0.5, 0, 1)); w[i * 4 + 3] = d[0] > 0 ? Math.round(255 * d[2]) : park ? 255 : 0;
         c3[0] = c.getX(i); c3[1] = c.getY(i); c3[2] = c.getZ(i);
         if (!verge) tone(x, z, c3, 0, w1);
-        else if (at >= 0) { const u = Math.abs(lat) - (T.wAt ? T.wAt(at) : T.w), gc = ctx.gColAt ? ctx.gColAt(x, z) : null; if (gc) { c3[0] = gc[0]; c3[1] = gc[1]; c3[2] = gc[2]; } tone(x, z, c3, 0, w1);
+        else if (at >= 0) { const u = Math.abs(lat) - (T.wAt ? T.wAt(at) : T.w), gc = gcAt ? gcAt(x, z) : null; if (gc) { c3[0] = gc[0]; c3[1] = gc[1]; c3[2] = gc[2]; } tone(x, z, c3, 0, w1);
           const wear = clamp(1.15 - u / (0.55 + 1.1 * patch(x * 1.7, z * 1.7)), 0, 1) * 0.62; for (let k = 0; k < 3; k++) c3[k] += (E[k] - c3[k]) * wear; }
         c.setXYZ(i, c3[0], c3[1], c3[2]); }
       g.setAttribute('ujWood', new THREE.BufferAttribute(w, 4, true)); c.needsUpdate = true; };
@@ -948,9 +958,11 @@
     const T = API.T, out = ctx.out, mat = leafMat(out); if (!mat) { places = []; return null; }
     const stats = R.stats = { trees: 0, near: 0, bushes: 0, tufts: 0, edge: 0 };
     out.ownSeason = true;   // (a rain forest at 10 degrees north: no autumn)
-    soil = ctx.gColAt ? (x, z) => { const g = ctx.gColAt(x, z), c = [g[0], g[1], g[2]]; tone(x, z, c, 0); sat(x, z, c); c[2] *= BLUE; return c; } : null; R.soil = soil; sX = NaN;
-    ground(ctx, T, stats);
+    const gcAt = ctx.gColAt ? gridCol(ctx) : null;
+    soil = gcAt ? (x, z) => { const c = gcAt(x, z); tone(x, z, c, 0); sat(x, z, c); c[2] *= BLUE; return c; } : null; sX = NaN;
+    ground(ctx, T, stats, gcAt);
     const L = [...trees(ctx, T, mat, stats), ...under(ctx, T, mat, stats), ...edge(ctx, T, mat, stats), ...valley(ctx, T, stats)];
+    soil = null; sC = null;   // (only for the build: it would keep the whole of it in memory)
     // far pieces are not drawn: distance from the camera to the piece's edge (the low grass also not from high above, on the flight over the course)
     const prev = out.dyn.afterCam;
     out.dyn.afterCam = function (cam, car) { if (prev) prev.apply(this, arguments); const p = cam && cam.position; if (!p) return; for (const [m, d] of L) { const s = m.geometry.boundingSphere, c = s.center; m.visible = Math.hypot(c.x - p.x, c.z - p.z, d < 100 ? Math.max(0, p.y - c.y - 40) : 0) - s.radius < d; } };
