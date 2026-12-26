@@ -216,8 +216,12 @@ const mean = (book, by, or) => { const m = Object.values(book).filter(b => b.s &
 const unknown = ONLY.filter(id => !TRACKS.some(t => t.id === id));
 if (unknown.length) { console.log('ni v meniju:', unknown.join(' ')); process.exit(1); }
 if (flag('popis')) { writeTable(); process.exit(0); }
-if (flag('vse') && !flag('kaj') && TRACKS.every(t => !(DO(1) && why1(t)) && !(DO(2) && why(t)))) { BOOK.krog++; save(); console.log('nov krog', BOOK.krog); }
-for (const t of TRACKS) { const all = flag('znova') || (flag('vse') && flag('kaj')) || (flag('teren') && ONLY.length > 0); t.w1 = DO(1) && (why1(t) || (all ? 'zahteva' : '')); t.w2 = DO(2) && (why(t) || (all ? 'zahteva' : '')); }
+// --vse: a new round once the last one is done, else on with the last one (the test tracks that wait for the user's word do not hold it up)
+const left = TRACKS.some(t => !WAITS(t) && ((DO(1) && why1(t)) || (DO(2) && why(t)))), fresh = flag('vse') && !left;
+if (flag('vse') && left) console.log('krog', BOOK.krog, 'še ni končan: --vse nadaljuje tega, nov krog se začne za njim');
+if (fresh && !flag('kaj')) { BOOK.krog++; save(); console.log('nov krog', BOOK.krog); }
+const all = fresh && flag('kaj') ? 'krog' : flag('znova') || (flag('teren') && ONLY.length > 0) ? 'zahteva' : '';
+for (const t of TRACKS) { t.w1 = DO(1) && (why1(t) || all); t.w2 = DO(2) && (why(t) || all); }
 const todo = TRACKS.filter(t => (!ONLY.length || ONLY.includes(t.id)) && (t.w1 || t.w2)).sort((a, b) => a.m - b.m), maps = todo.filter(t => t.w1), flies = todo.filter(t => t.w2), at = Math.max(1, +value('hkrati') || 2);
 const frames = flies.reduce((a, t) => a + Math.round(t.m / CAMERA.speed * 30), 0), rest = (maps.length * mean(BOOK.karte, '', 70) + frames * mean(BOOK.proge, 'slik', 0.26 * at)) / at;
 console.log('krog', BOOK.krog + ', kamera', KEYS.map(k => CAMERA[k]).join('/') + ':', maps.length, 'zemljevidov (kamera 1),', flies.length, 'videov (kamera 2,', frames, 'sličic), približno', Math.round(rest / 60), 'min in teren');

@@ -24,6 +24,9 @@ node maketa-menija/orodja/preleti.mjs --vse    # nov krog: vse proge znova (po k
 node maketa-menija/orodja/preleti.mjs --kaj    # samo pove, kaj bi izrisal in koliko časa
 ```
 
+Tudi krog `--vse` se po prekinitvi nadaljuje z istim ukazom: nov krog se začne šele, ko je prejšnji končan (zamrznjene proge, ki čakajo na
+uporabnikovo dovoljenje, ga ne ustavijo). Cel krog obeh kamer za vseh 78 prog je pri 263 m približno 190 minut in 107 MB videov.
+
 Vsak izris zapiše v `maketa-menija/orodja/posneto.json`: kamero, dolžino proge, število sličic, čas in velikost datoteke. Datoteke zamrznjenih
 testnih prog (`tests/golden/testne-proge.json`) gredo v igro samo po izrecni prošnji uporabnika (`--zamrznjene <id>`).
 
