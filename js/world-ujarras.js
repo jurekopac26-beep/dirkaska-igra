@@ -304,6 +304,11 @@
           st.porch++;
         }
       }
+      // a clump or two of bananas in the garden of a dwelling, beside it or behind it (assumption: common in the gardens of these heights, no source for a single house)
+      if (!shed && !hall && dist < 95 && RH() < 0.5) for (let k = 0, m = 1 + (RH() < 0.4 ? 1 : 0), sd = RH() < 0.5 ? 1 : -1; k < m; k++) {
+        const q = k ? at(-sd * (L / 2 + 2 + RH() * 1.5), -F * D * 0.3) : at(sd * (L / 2 + 1.9 + RH() * 1.6), F * (RH() - 0.3) * D * 0.6), n = vrNear(q[0], q[1]);
+        if ((n.i < 0 || n.dd > 2.6) && !ctx.excluded(q[0], q[1])) { World.ujarrasRastje.own.push({ kind: 'banana', x: q[0], z: q[1], h: 2 + RH() * 1.7, n: 3 + Math.floor(RH() * 3) }); st.bananas = (st.bananas || 0) + 1; }
+      }
       st.n++;
     }
     // the roofs: one mesh to a piece of 160 m

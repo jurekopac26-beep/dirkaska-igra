@@ -339,8 +339,7 @@
     const strap = (x, y, a, l, w, bend, col, k) => { const X = (t) => x + Math.sin(a) * l * t + bend * l * 0.4 * t * t, Y = (t) => y - Math.cos(a) * l * t + Math.abs(bend) * l * 0.35 * t * t * t, n = 16;
       for (const s of [-1, 1]) { c.fillStyle = css(col, k * (s > 0 ? 1 : 0.8)); c.beginPath(); for (let i = 0; i <= n; i++) { const t = i / n; c.lineTo(X(t), Y(t)); } for (let i = n; i >= 0; i--) { const t = i / n, b = clamp((t - 0.2) / 0.8, 0, 1), W = w * Math.pow(Math.sin(Math.PI * Math.pow(b, 0.8)), 0.65) * (rn() < 0.2 ? 0.72 : 1), dx = X(t + 0.02) - X(t), dy = Y(t + 0.02) - Y(t), q = Math.hypot(dx, dy) || 1; c.lineTo(X(t) - dy / q * W * s, Y(t) + dx / q * W * s); } c.closePath(); c.fill(); }
       c.strokeStyle = css([0.7, 0.76, 0.42], k, 0.8); c.lineWidth = 2; c.beginPath(); for (let i = 0; i <= n; i++) c.lineTo(X(i / n), Y(i / n)); c.stroke(); };
-    cell(A.BIG, () => { for (let k = 0; k < 19; k++) { const t = k / 19, a = (k % 2 ? 1 : -1) * ra(0.03, 0.62); strap(128 + a * 46, 256, a, ra(150, 236) * (1 - 0.3 * t), ra(15, 22), a * ra(0.3, 1.1), [[0.38, 0.56, 0.18], [0.32, 0.5, 0.17], [0.46, 0.62, 0.22]][k % 3], 0.42 + 0.62 * t);
-      if (k === 9 || k === 14) for (let q = 0; q < 6; q++) leaf(118 + k * 2 + (q % 2 ? 6 : -6), 150 - q * 9 + k, q % 2 ? 0.9 : -0.9, 20, 8, [0.9, 0.3, 0.12], 1, false); } });
+    cell(A.BIG, () => { for (let k = 0; k < 19; k++) { const t = k / 19, a = (k % 2 ? 1 : -1) * ra(0.03, 0.62); strap(128 + a * 46, 256, a, ra(150, 236) * (1 - 0.3 * t), ra(15, 22), a * ra(0.3, 1.1), [[0.38, 0.56, 0.18], [0.32, 0.5, 0.17], [0.46, 0.62, 0.22]][k % 3], 0.42 + 0.62 * t);} });
     cell(A.BANANA, () => strap(128, 255, 0, 250, 44, 0, [0.44, 0.62, 0.2], 1));
     cell(A.PALM, () => { for (let k = 0; k < 9; k++) { const t = k / 9, x = 128 + ra(-62, 62) * (1 - 0.3 * t), y = 128 + ra(-62, 62) * (1 - 0.3 * t), a0 = rn() * TAU, l = ra(44, 62), pale = k % 4 === 1; for (let q = 0; q < 10; q++) { const a = a0 + q / 10 * TAU * 0.94; leaf(x, y, a, l * (0.72 + 0.28 * Math.sin((q + 0.5) / 10 * Math.PI)), 21, pale ? [0.62, 0.68, 0.52] : [[0.4, 0.55, 0.22], [0.34, 0.5, 0.2]][q % 2], 0.46 + 0.6 * t, true); } } });
     cell(A.VINE, () => { for (let k = 0; k < 30; k++) { const x = ra(14, 242), n = Math.floor(ra(7, 20)), t = k / 30; let X = x; for (let q = 0; q < n; q++) { const y = 4 + q * 12; X += ra(-4, 4); for (const s of [-1, 1]) leaf(X, y, s * 1.7 + ra(-0.5, 0.5) + Math.PI * 0.12 * s, ra(14, 24), ra(9, 14), GR.concat(YG)[Math.floor(rn() * 6)], 0.4 + 0.62 * t, false); } } });
@@ -468,6 +467,7 @@
     c[0] = r * k; c[1] = g2 * k; c[2] = b2 * k; return c;
   }
   let soil = null;
+  const fresh = (c) => { c[1] = Math.min(1, c[1] * 1.05); c[2] *= 0.82; return c; };
   function like(cell, rn, x, z, k, d) { const g = soil ? soil(x, z) : [0.36, 0.44, 0.22], m = R.mean ? R.mean[cell] : [0.5, 0.5, 0.5], a = k * (1 - d / 2 + d * rn()), h = (rn() - 0.5) * d * 0.5; return [Math.min(1, g[0] * a * (1 + h) / m[0]), Math.min(1, g[1] * a / m[1]), Math.min(1, g[2] * a * (1 - h) / m[2])]; }
   // one card across the way (dx, dz), leaning along it: the camera follows the road, so a band of grass is always seen from its broad side
   function band(b, rn, cell, x, y, z, dx, dz, w, h, lean, col, k0, k1) {
@@ -522,6 +522,12 @@
   function planted(b, rn, o) {
     const y = o.y !== undefined ? o.y : API.vrGround(o.x, o.z) - 0.1;
     if (o.kind === 'boug') { crown(b, rn, o.x, y + o.h * 0.5, o.z, o.r, o.h * 0.5, 7, 3, Math.min(0.75, o.r * 0.95), A.BOUG, [1, 1, 1], 0.55); return; }
+    if (o.kind === 'banana') {   // a clump of stems of unlike height, long leaves split by the wind, a dry one or two hanging down the stem
+      for (let k = 0; k < (o.n || 4); k++) { const a = k * 2.4 + rn(), e = k ? 0.5 + rn() * 0.5 : 0, x = o.x + Math.cos(a) * e, z = o.z + Math.sin(a) * e, h = o.h * (k ? 0.45 + rn() * 0.5 : 1), lx = Math.cos(a) * 0.16 * h * (k ? 0.6 : 0.2), lz = Math.sin(a) * 0.16 * h * (k ? 0.6 : 0.2), l = 1.35 + 0.42 * h, c = vary(rn, [1, 1.04, 0.9], 0.24);
+        b.tube([[x, y - 0.3, z], [x + lx * 0.4, y + h * 0.5, z + lz * 0.4], [x + lx, y + h, z + lz]], [0.17, 0.13, 0.08], 6, [0.86, 0.92, 0.52], 0.6, 1);
+        rosette(b, rn, A.BANANA, x + lx, y + h - 0.1, z + lz, l, l * 0.3, 4, 1.35, 0.35, c, 0.72, 1.14, 3); rosette(b, rn, A.BANANA, x + lx, y + h - 0.2, z + lz, l * 0.95, l * 0.3, 4, 0.8, -0.5, vary(rn, [0.96, 1, 0.86], 0.2), 0.62, 1.06, 3);
+        if (h > 1.8) rosette(b, rn, A.BANANA, x + lx, y + h - 0.3, z + lz, l * 0.7, l * 0.2, 2, -0.8, -1.5, [1.3, 0.96, 0.6], 0.55, 0.8, 2); }
+      return; }
     if (o.kind !== 'palm') { tree(b, rn, o.kind, o.x, y, o.z, o.h, o.r || 9, true); return; }
     // a palm: a slender ringed stem, slightly bent, a head of arching fronds and a few dry ones hanging under it
     const a = rn() * TAU, l = o.h * 0.12, c = Math.cos(a) * l, s = Math.sin(a) * l, q = [o.x + c, y + o.h, o.z + s];
@@ -581,17 +587,17 @@
           if (nr.i < 0 || nr.dd < 0.32 || ctx.excluded(x, z) || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.5) continue;
           const wood = vrLCf(x, z, 1), g = patch(x * 0.9, z * 0.9), g2 = patch(x * 0.45 + 40, z * 0.45 - 17), p = wood > 0.4 ? 0.62 + 0.5 * g : 0.3 + 0.75 * g;
           if (h3 > p * (low ? 0.5 : 1)) continue;
-          const rn = rng(Math.floor(hash(a + 5, side * 19 + 8) * 2147483000) + 1), r = rn(), y = (nr.dd < 1.6 ? vergeY(T, i, side, Math.min(o, bar + 1.9)) : vrGround(x, z)) - 0.06, b = buf(x, z, nr.dd < 5 ? 'p' : 'q'), nearby = nr.dd < 7 && !low, tall = clamp(0.45 + nr.dd * 0.16, 0.5, 1.15);
+          const rn = rng(Math.floor(hash(a + 5, side * 19 + 8) * 2147483000) + 1), r = rn(), y = (nr.dd < 1.6 ? vergeY(T, i, side, Math.min(o, bar + 1.9)) : vrGround(x, z)) - 0.06, b = buf(x, z, nr.dd < 5 ? 'p' : 'q'), nearby = nr.dd < 4.5 && !low, tall = clamp(0.45 + nr.dd * 0.16, 0.5, 1.15);
           let kind;   // 0 fern, 1 broad leaves, 2 bush, 3 tall grass, 4 weeds
           if (wood > 0.4) kind = g2 < 0.36 ? (r < 0.62 ? 0 : r < 0.8 ? 4 : r < 0.92 ? 1 : 2) : g2 < 0.58 ? (r < 0.42 ? 2 : r < 0.66 ? 1 : r < 0.86 ? 0 : 3) : (r < 0.4 ? 3 : r < 0.66 ? 4 : r < 0.84 ? 2 : 0);
           else kind = g2 < 0.4 ? (r < 0.62 ? 3 : r < 0.9 ? 4 : 2) : g2 < 0.62 ? (r < 0.45 ? 4 : r < 0.84 ? 3 : 2) : (r < 0.42 ? 2 : r < 0.6 ? 0 : r < 0.72 ? 1 : 3);
           const big = kind === 2 || kind === 1; if (!free(x, z, big ? 0.9 : 0.5)) continue;
           if (look && big && (x - look[0]) ** 2 + (z - look[1]) ** 2 < 22 * 22) continue;
           if (kind === 0) { const L = (0.75 + rn() * 0.7) * tall, c = vary(rn, [0.98, 1.04, 0.92], 0.3); if (nearby) rosette(b, rn, A.FROND, x, y, z, L * 1.15, L * 0.62, 7, 1.12, 0.05, c, 0.5, 1.14, 2); else tuft(b, rn, A.FERN, x, y, z, L * 1.9, L * 1.5, 3, 0.62, c, 0.55, 1.1); }
-          else if (kind === 1) { const H = (1 + rn() * 1.1) * tall; tuft(b, rn, A.BIG, x, y, z, H * 1.05, H, nearby ? 4 : 3, 0.36, vary(rn, [1, 1.04, 0.95], 0.26), 0.55, 1.12); }
+          else if (kind === 1) { const H = (1 + rn() * 1.1) * tall; tuft(b, rn, A.BIG, x, y, z, H * 1.05, H, nearby ? 4 : 3, 0.36, vary(rn, [1, 1.04, 0.95], 0.26), 0.55, 1.12); if (g2 > 0.7 && rn() < 0.4) tuft(b, rn, A.BLOOM, x, y + H * 0.45, z, H * 0.7, H * 0.55, 2, 0.4, [1, 1, 1], 0.8, 1.1); }
           else if (kind === 2) { const R0 = (0.62 + rn() * 0.75) * tall, c = vary(rn, [0.96, 1, 0.94], 0.36); crown(b, rn, x, y + R0 * 0.72, z, R0, R0 * 0.85, nearby ? 5 : 3, nearby ? 2 : 1, R0 * (nearby ? 1.15 : 1.5), rn() < 0.55 ? A.LEAF : A.FINE, c, 0.5); }
           else if (kind === 3) { const H = (0.62 + rn() * 0.7) * tall;
-            for (let q = 0; q < (nearby ? 4 : 2); q++) band(b, rn, q & 1 ? A.TALL : A.SOD, x + (rn() - 0.5) * H * 1.5, y, z + (rn() - 0.5) * H * 1.5, dx, dz, H * (q & 1 ? 1 : 1.7), H * (q & 1 ? 1 : 0.72) * (0.8 + rn() * 0.3), 0.15 + 0.4 * rn(), like(q & 1 ? A.TALL : A.SOD, rn, x, z, 1.02, 0.3), 0.6, 1.16); }
+            for (let q = 0; q < (nearby ? 4 : 2); q++) band(b, rn, q & 1 ? A.TALL : A.SOD, x + (rn() - 0.5) * H * 1.5, y, z + (rn() - 0.5) * H * 1.5, dx, dz, H * (q & 1 ? 1 : 1.7), H * (q & 1 ? 1 : 0.72) * (0.8 + rn() * 0.3), 0.15 + 0.4 * rn(), fresh(like(q & 1 ? A.TALL : A.SOD, rn, x, z, 1.24, 0.34)), 0.62, 1.16); }
           else { const H = (0.36 + rn() * 0.36) * tall, c = vary(rn, [1, 1.05, 0.94], 0.26); for (let q = 0; q < (nearby ? 3 : 2); q++) band(b, rn, A.WEED, x + (rn() - 0.5) * H * 1.6, y, z + (rn() - 0.5) * H * 1.6, dx, dz, H * 1.7, H, 0.35 + 0.5 * rn(), c, 0.62, 1.1); }
           stats.bushes++;
         }
@@ -638,7 +644,20 @@
 
   // ---- the ground: one grass over the terrain, the verges and the shoulders, laid by the world's own coordinates (no seam between them, no
   // repeat: the same picture a second time, turned and three times as large, runs under it); steep faces take it from the side ----
-  let GT = null;
+  let GT = null, LT = null;
+  const BLUE = 0.84;   // (a satellite's pixel holds the grass and the blue light in its shadows; seen from the car the blades are yellower)
+  // the forest's floor: fallen leaves over dark earth, brown and ochre, a few still green (3.3 m across)
+  function litterTex() {
+    if (LT) return LT; const S = 512, M = S - 1, o = new Uint8Array(S * S * 4), rn = rng(5519), px = (x, y, c, k) => { const q = ((y & M) * S + (x & M)) * 4; for (let i = 0; i < 3; i++) o[q + i] = clamp(o[q + i] + (c[i] - o[q + i]) * k, 0, 255); };
+    for (let i = 0; i < S * S; i++) { const f = 0.8 + 0.4 * rn(); o[i * 4] = 62 * f; o[i * 4 + 1] = 48 * f; o[i * 4 + 2] = 32 * f; o[i * 4 + 3] = 255; }
+    const PAL = [[96, 70, 42], [126, 94, 56], [150, 116, 70], [172, 138, 86], [142, 126, 98], [178, 132, 62], [112, 74, 44], [92, 108, 50]];
+    for (let n = 0; n < 1500; n++) {
+      const x = rn() * S, y = rn() * S, L = 7 + rn() * rn() * 17, W = L * (0.3 + 0.24 * rn()), an = rn() * TAU, ca = Math.cos(an), sa = Math.sin(an), c = PAL[Math.floor(rn() * 7.35)], f = 0.62 + 0.46 * n / 1500 + 0.2 * rn(), R0 = Math.ceil(L), cu = (rn() - 0.5) * 0.5;
+      for (const top of [0, 1]) for (let v = -R0; v <= R0; v++) for (let u = -R0; u <= R0; u++) { const p = (u * ca + v * sa) / L; if (Math.abs(p) >= 1) continue; const q = (v * ca - u * sa) / W - cu * p * p, e = 1 - p * p; if (Math.abs(q) >= e) continue;
+        if (!top) px(Math.round(x + u + 1.6), Math.round(y + v + 2), [26, 20, 14], 0.55); else { const g = f * (Math.abs(q) < 0.09 ? 0.78 : q > 0 ? 1.06 : 0.9); px(Math.round(x + u), Math.round(y + v), [c[0] * g, c[1] * g, c[2] * g], 0.95); } }
+    }
+    const t = new THREE.DataTexture(o, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return LT = t;
+  }
   function grassTex() {
     if (GT) return GT; if (typeof ImageData === 'undefined') return null;
     // (drawn straight into the picture's numbers: 60 thousand blades on a canvas take minutes without a graphics card; the edges run into each other)
@@ -659,12 +678,11 @@
     // low broad-leaved weeds among the grass
     for (let i = 0; i < 300; i++) { const x = rn() * S, y = rn() * S, n = 4 + Math.floor(rn() * 4), R0 = 6 + rn() * 10, c = [[70, 104, 46], [86, 122, 58], [58, 92, 44]][Math.floor(rn() * 3)], a0 = rn() * TAU;
       for (let j = 0; j < n; j++) { const a = a0 + j / n * TAU, u = x + Math.cos(a) * R0 * 0.62, v = y + Math.sin(a) * R0 * 0.62; spot(u + 1.4, v + 1.6, R0 * 0.6, R0 * 0.34, a, [24, 36, 16], 0.5); spot(u, v, R0 * 0.58, R0 * 0.32, a, c.map((q) => q * (0.88 + 0.06 * j)), 0.96); } }
-    // the mean of each colour to 0.5: the ground's own colour stays with the vertices
-    const m = [0, 0, 0], o = new Uint8Array(S * S * 4); for (let i = 0; i < S * S; i++) for (let c = 0; c < 3; c++) m[c] += d[i * 3 + c];
-    for (let c = 0; c < 3; c++) m[c] = 127.5 / (m[c] / (S * S));
-    // (fresh green and straw further apart than their numbers, both with less blue, the shade between them without a blue cast; the means stay)
-    let bl = 0; for (let i = 0; i < S * S; i++) { const r = d[i * 3] * m[0], g = d[i * 3 + 1] * m[1], l = 0.33 * r + 0.67 * g, x = r - l, y = g - l; d[i * 3] = l + x * 1.6; d[i * 3 + 1] = l + y * 1.6; bl += d[i * 3 + 2] = Math.max(0, l - 1.7 * Math.max(0, x) - 2.4 * Math.max(0, y)); }
-    bl = 127.5 / (bl / (S * S)); for (let i = 0; i < S * S; i++) { d[i * 3 + 2] *= bl; for (let c = 0; c < 3; c++) { const v = d[i * 3 + c]; o[i * 4 + c] = clamp(v < 127.5 ? v : 127.5 + (v - 127.5) * 0.8, 0, 255); } }
+    // the mean of each colour to 0.5 (blue to 0.5 x BLUE): the ground's own colour stays with the vertices.
+    // (fresh green and straw further apart than their numbers, both with less blue)
+    const o = new Uint8Array(S * S * 4), mean = () => { const m = [0, 0, 0]; for (let i = 0; i < S * S; i++) for (let c = 0; c < 3; c++) m[c] += d[i * 3 + c]; return m.map((v, c) => (c === 2 ? BLUE : 1) * 127.5 / (v / (S * S))); };
+    let m = mean(); for (let i = 0; i < S * S; i++) { const q = i * 3, R0 = d[q] * m[0], g = d[q + 1] * m[1], l = 0.33 * R0 + 0.67 * g, x = R0 - l, dry = x > 0; d[q] = l + x * (dry ? 1.35 : 1.6); d[q + 1] = l - x * (dry ? 0.12 : 0.8); d[q + 2] = Math.max(l * 0.2, l - (dry ? 1.8 * x : -1.15 * x)); }
+    m = mean(); for (let i = 0; i < S * S; i++) for (let c = 0; c < 3; c++) { const v = d[i * 3 + c] * m[c]; o[i * 4 + c] = clamp(v < 127.5 ? v : 127.5 + (v - 127.5) * 0.8, 0, 255); }
     // the fourth number: soft blotches of their own, where the grass opens to bare earth (three sizes, edges into each other as well)
     const G = [14, 29, 61].map((n) => { const a = new Float32Array(n * n); for (let i = 0; i < n * n; i++) a[i] = rn(); return [n, a]; }), sm = (t) => t * t * (3 - 2 * t);
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { let q = 0; for (let k = 0; k < 3; k++) { const [n, a] = G[k], u = x / S * n, v = y / S * n, i = Math.floor(u), j = Math.floor(v), fu = sm(u - i), fv = sm(v - j), i1 = (i + 1) % n, j1 = ((j + 1) % n) * n, j0 = j * n; q += [0.55, 0.3, 0.15][k] * ((a[j0 + i] * (1 - fu) + a[j0 + i1] * fu) * (1 - fv) + (a[j1 + i] * (1 - fu) + a[j1 + i1] * fu) * fv); } o[(y * S + x) * 4 + 3] = Math.round(q * 255); }
@@ -673,16 +691,20 @@
   function groundMat() {
     const t = grassTex(); if (!t) return null; const low = API.LOD.tier === 0, m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true });
     m.onBeforeCompile = (sh) => {
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vUjW;\nvarying vec3 vUjN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvUjW = ( modelMatrix * vec4( position, 1.0 ) ).xyz; vUjN = normal;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vUjW;\nvarying vec3 vUjN;').replace('#include <map_fragment>', '').replace('#include <color_fragment>', [
+      sh.uniforms.ujLeaf = { value: litterTex() };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float ujWood;\nvarying float vUjL;\nvarying vec3 vUjW;\nvarying vec3 vUjN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvUjW = ( modelMatrix * vec4( position, 1.0 ) ).xyz; vUjN = normal; vUjL = ujWood;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D ujLeaf;\nvarying float vUjL;\nvarying vec3 vUjW;\nvarying vec3 vUjN;').replace('#include <map_fragment>', '').replace('#include <color_fragment>', [
         'vec3 ujN = normalize( vUjN ); float ujS = smoothstep( 0.24, 0.46, 1.0 - ujN.y ); vec2 ujP = vUjW.xz;',
-        low ? 'vec3 ujA = texture2D( map, ujP * 0.172 ).rgb; vec3 ujC = vColor * 2.0 * ujA; float ujK = 0.0;' : [
+        low ? 'vec3 ujA = texture2D( map, ujP * 0.172 ).rgb; vec3 ujC = vColor * 2.0 * ujA * ( 1.0 + 0.4 * ujS ); float ujK = 0.0, ujG = 0.5, ujD = 0.5;' : [
           'if ( ujS > 0.5 ) ujP = vec2( abs( ujN.x ) > abs( ujN.z ) ? vUjW.z : vUjW.x, vUjW.y * 1.15 );',   // (steep faces take the picture from the side)
           'vec3 ujA = texture2D( map, ujP * 0.172 ).rgb, ujB = texture2D( map, vec2( 0.8 * ujP.x - 0.6 * ujP.y, 0.6 * ujP.x + 0.8 * ujP.y ) * 0.061 + 0.37 ).rgb;',
           'float ujG = texture2D( map, ujP * 0.0137 + 0.21 ).g;',   // (17 times as large: soft lighter and darker drifts)
           'vec3 ujC = vColor * 2.0 * ujA * ( 0.7 + 0.6 * ujB ) * ( 0.62 + 0.76 * ujG ) * ( 1.0 + 0.4 * ujS );',
-          'float ujK = smoothstep( 0.68, 0.8, texture2D( map, ujP * 0.0625 + 0.13 ).a + 0.24 * ( 0.5 - ujA.g ) + 0.2 * ujS );'].join('\n'),   // (bare earth: small blotches with grass over their edges, more of them on the banks)
-        'diffuseColor.rgb = mix( ujC, vec3( 0.37, 0.29, 0.2 ) * ( 0.5 + ujA.g ) * ( 1.0 + 0.45 * ujS ), ujK * 0.75 );'].join('\n'));
+          'float ujD = texture2D( map, ujP * 0.0625 + 0.13 ).a, ujK = smoothstep( 0.68, 0.8, ujD + 0.24 * ( 0.5 - ujA.g ) + 0.2 * ujS );'].join('\n'),   // (bare earth: small blotches with grass over their edges, more of them on the banks)
+        // (under the crowns: fallen leaves, with seedlings and moss through them)
+        'float ujF = vUjL * smoothstep( 0.3, 0.52, texture2D( map, ujP * 0.041 + 0.57 ).a + 0.3 * ( 0.5 - ujA.g ) );',
+        'ujC = mix( ujC, texture2D( ujLeaf, ujP * 0.3 ).rgb * ( 0.78 + 0.5 * ujG ), ujF * 0.92 );',
+        'diffuseColor.rgb = mix( ujC, vec3( 0.37, 0.29, 0.2 ) * ( 0.5 + ujA.g ) * ( 1.0 + 0.45 * ujS ), ujK * ( 0.75 - 0.6 * ujF ) );'].join('\n'));
     };
     m.customProgramCacheKey = () => 'ujTla' + (low ? 0 : 1); return m;
   }
@@ -694,8 +716,8 @@
   function ground(ctx, T, stats) {
     const mat = groundMat(); if (!mat) return; const { root, out } = ctx, grit = typeof API.vrGritTex === 'function' ? API.vrGritTex() : null, { vrNear } = API, { hash, patch } = World.ujarrasObcestje; let vm = null, sm = null;
     for (const m of root.children) { const q = m.material; if (!m.isMesh || !q || q.transparent || q.polygonOffset) continue; if (!vm && q.isMeshLambertMaterial && grit && q.map === grit && q.vertexColors) vm = q; if (!sm && q.isMeshPhongMaterial && q.bumpMap && q.vertexColors) sm = q; }
-    const seen = new Set(), c3 = [0, 0, 0];
-    const paint = (m, f) => { const g = m.geometry, p = g.attributes.position, c = g.attributes.color; if (!c || seen.has(g)) return; seen.add(g); for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); c3[0] = c.getX(i); c3[1] = c.getY(i); c3[2] = c.getZ(i); f(x, z, c3); c.setXYZ(i, c3[0], c3[1], c3[2]); } c.needsUpdate = true; };
+    const seen = new Set(), c3 = [0, 0, 0], floor = (x, z) => { const nr = vrNear(x, z); return clamp((API.vrLCf(x, z, 1) - 0.35) * 2.2, 0, 1) * (nr.i < 0 ? 1 : clamp((nr.dd - 0.6) / 2.4, 0, 1)); };   // (leaves lie under the trees, not on the verge)
+    const paint = (m, f) => { const g = m.geometry, p = g.attributes.position, c = g.attributes.color; if (!c || seen.has(g)) return; seen.add(g); const w = new Uint8Array(p.count); for (let i = 0; i < p.count; i++) w[i] = Math.round(255 * floor(p.getX(i), p.getZ(i))); g.setAttribute('ujWood', new THREE.BufferAttribute(w, 1, true)); for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); c3[0] = c.getX(i); c3[1] = c.getY(i); c3[2] = c.getZ(i); f(x, z, c3); c.setXYZ(i, c3[0], c3[1], c3[2]); } c.needsUpdate = true; };
     if (out.ground) out.ground.traverse((m) => { if (!m.isMesh || !m.geometry.attributes.steep) return; paint(m, (x, z, c) => tone(x, z, c, 0)); m.material = mat; stats.tla = (stats.tla || 0) + 1; });
     for (const m of root.children.slice()) { if (!m.isMesh || (m.material !== vm && m.material !== sm) || (m.userData && m.userData.stranska)) continue;
       // the verge: the terrain's grass, worn to earth beside the asphalt, darker and damper in the ditch behind the barrier line
@@ -708,7 +730,7 @@
     const T = API.T, out = ctx.out, mat = leafMat(out); if (!mat) { places = []; return null; }
     const stats = R.stats = { trees: 0, near: 0, bushes: 0, tufts: 0, edge: 0 };
     out.ownSeason = true;   // (a rain forest at 10 degrees north: no autumn)
-    soil = ctx.gColAt ? (x, z) => { const g = ctx.gColAt(x, z), c = [g[0], g[1], g[2]]; tone(x, z, c, 0); return sat(x, z, c); } : null; R.soil = soil;
+    soil = ctx.gColAt ? (x, z) => { const g = ctx.gColAt(x, z), c = [g[0], g[1], g[2]]; tone(x, z, c, 0); sat(x, z, c); c[2] *= BLUE; return c; } : null; R.soil = soil;
     ground(ctx, T, stats);
     const L = [...trees(ctx, T, mat, stats), ...under(ctx, T, mat, stats), ...edge(ctx, T, mat, stats)];
     // far pieces are not drawn: distance from the car to the piece's edge
