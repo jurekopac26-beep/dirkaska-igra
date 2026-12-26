@@ -150,9 +150,9 @@
     m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aTb; uniform vec3 uTbLamp[6]; varying vec3 vTbEm; varying float vTbBd; varying float vTbUp;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vTbEm = aTb > 1.5 ? uTbLamp[int(aTb - 1.5)] : vec3(0.0); vTbBd = aTb < 1.5 ? aTb : 0.0; vTbUp = normal.y;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTbMin; uniform float uTbWet; uniform float uTbSnow; varying vec3 vTbEm; varying float vTbBd; varying float vTbUp;')
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTbMin; uniform float uTbAlu; uniform float uTbWet; uniform float uTbSnow; varying vec3 vTbEm; varying float vTbBd; varying float vTbUp;')
         .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb *= 1.0 - 0.16 * uTbWet; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.95, 0.98), uTbSnow * smoothstep(0.5 + 0.38 * vTbBd, 0.85 + 0.11 * vTbBd, vTbUp));')
-        .replace('#include <envmap_fragment>', '  outgoingLight = max(outgoingLight, diffuseColor.rgb * uTbMin * vTbBd) + vTbEm;\n#include <envmap_fragment>'); };
+        .replace('#include <envmap_fragment>', '  outgoingLight = max(outgoingLight, diffuseColor.rgb * max(uTbMin * vTbBd, uTbAlu)) + vTbEm;\n#include <envmap_fragment>'); };
     m.customProgramCacheKey = () => 'table'; return m;
   };
 
@@ -378,7 +378,7 @@
     const { O, m, kind } = tb, lo = O.tier === 0, ring = kind === 'steza', look = (ring ? RING : LOOK)[m] || (ring ? RING : LOOK).a;
     const cells = []; for (const f of tb.fr) { f.p = place(T, f.i); for (const [q, sd] of [['aL', -1], ['aR', 1]]) if (f[q] === undefined) f[q] = f.p.out(0, 0, 0.95, sd, 1.7); cells.push(...look.cells(f, f.aR - f.aL)); } cells.sort((p, q) => q.H * q.q - p.H * p.q);
     const A = atlas(cells, O, lo); o.ownTex.push(A.t);
-    const lampC = [0, 1, 2, 3, 4].map(() => new THREE.Color(0x2a0606)), U = { uTbLamp: { value: [...lampC, new THREE.Color(0, 0, 0)] }, uTbMin: { value: 0.8 }, uTbWet: { value: 0 }, uTbSnow: { value: 0 } }, mat = material(A.t, U), sm = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+    const lampC = [0, 1, 2, 3, 4].map(() => new THREE.Color(0x2a0606)), U = { uTbLamp: { value: [...lampC, new THREE.Color(0, 0, 0)] }, uTbMin: { value: 0.8 }, uTbAlu: { value: 0 }, uTbWet: { value: 0 }, uTbSnow: { value: 0 } }, mat = material(A.t, U), sm = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
     const LP = [], FP = [], info = { mode: m, kind, frames: 0, tris: 0, shadow: 0 };
     for (const f of tb.fr) { const i = f.i, F = f.p.F, edge = {}, gr = (a, l) => { const s = edge[a < 0 ? -1 : 1], d = Math.abs(a); return s && Math.abs(l) <= s.l && d >= s.a0 && d <= s.a1 ? s.y : f.p.gr(O, a, l); };
       const E = { F, i, k: f.k, lo, ring, aL: f.aL, aR: f.aR, wall: f.wall || 0, wd: f.wd, mid: f.mid || 0, cell: A.at[f.k], at: A.at, gr, min: (a, l, r) => { let m = 1e9; for (const x of [-r, 0, r]) for (const z of [-r, 0, r]) m = Math.min(m, gr(a + x, l + z)); return m; }, out: f.p.out, bar: f.p.bar, edge, see: f.p.see, lamps: [], fl: [], sh: [] }; E.bank = (sd) => bank(E, T, i, sd);
@@ -388,7 +388,7 @@
       for (const p of E.lamps) LP.push(Object.assign(W(p), { k: p[3], gy: F.y + 0.05 })); for (const p of E.fl) FP.push(Object.assign(W(p), { gy: F.y + 0.05 }));
       info.frames++; info.tris += g.tris(); info.shadow += s.geometry.index.count / 3; }
     if (LP.length) o.dyn.lights = lampC.map(c => ({ material: { color: c } }));   // (js/render.js sets their colours: the shader reads the same objects)
-    const prev = o.nightK; o.nightK = (k) => { if (prev) prev(k); U.uTbMin.value = 0.8 - 0.06 * k; U.uTbLamp.value[5].setRGB(k, 0.93 * k, 0.8 * k); };
+    const prev = o.nightK; o.nightK = (k) => { if (prev) prev(k); U.uTbMin.value = 0.8 - 0.06 * k; U.uTbAlu.value = Math.min(0.55, 1.4 * k); U.uTbLamp.value[5].setRGB(k, 0.93 * k, 0.8 * k); };
     // the lamps' glow and their long streaks on a wet road, called by js/render.js once a frame between its other lights
     tb.glow = (glows, streaks, wk, todK, cam) => { const cx = cam.vcx || 0, cz = cam.vcz || 0; U.uTbWet.value = wk || 0; U.uTbSnow.value = o.seasonKey === 'winter' && !o.noSnow ? 1 : 0;
       const near = (p, r) => { const x = p.x - cx, z = p.z - cz; return x * x + z * z < r * r; };
