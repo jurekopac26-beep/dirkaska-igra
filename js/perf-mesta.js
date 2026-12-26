@@ -184,8 +184,8 @@
   // material are joined three by three into one mesh: the same triangles with the same material, flags and order along the road, so
   // the picture stays as it was, and the cutting above then draws of each joined mesh only the part in view. Joined are only plain
   // meshes right under the world's root that nothing else can tell apart: no name, no userData, no children, no hooks of their own,
-  // not moved, a geometry of their own without an index.
-  const ATTR = { position: 1, normal: 1, color: 1, uv: 1 }, I16 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  // not moved, a geometry of their own without an index. (sled: the verge's share of open ground, js/world-sled.js.)
+  const ATTR = { position: 1, normal: 1, color: 1, uv: 1, sled: 1 }, I16 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
   const NOHOOK = THREE.Object3D.prototype.onBeforeRender, NOHOOK2 = THREE.Object3D.prototype.onAfterRender;
   function loose(m, root, uses) {
     if (!m.isMesh || m.type !== 'Mesh' || m.parent !== root || m.name || m.children.length || Object.keys(m.userData).length) return false;
