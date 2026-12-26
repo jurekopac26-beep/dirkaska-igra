@@ -125,7 +125,8 @@
     return ownRnd(() => {
       const l = m.list, F = Float32Array, no = [0, 0.5, 0.86], R = m.R * m.asp, g = LK.lik(v, { H: m.H, R, foot: m.foot, list: l, lub: m.lub, seme: 1 + S.ics.length, asp: m.asp });
       const V = { v, g, H: m.H, R: m.R, kosi: [], n: 0, im: null, mere: { value: new THREE.Vector4(R, m.H, m.asp, 2 * m.R) } };
-      V.near = geo(g.p, g.n, g.c, g.u, g.i, g.o); V.geo = geo(new F([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), new F([].concat(no, no, no, no)), new F([].concat(l, l, l, l)), new F([0, 0, 1, 0, 1, 1, 0, 1]), new Uint16Array([0, 1, 2, 0, 2, 3]));
+      // (ploskev slike ima pravo višino in širino: po meri mreže štejejo drevesa zvok gozda in živali, World.woods, ter sončni žarki, sunWood; riše jo senčilnik po uv; bližnja kopija se ne šteje še enkrat)
+      V.near = geo(g.p, g.n, g.c, g.u, g.i, g.o); V.near.boundingBox = new THREE.Box3(); V.geo = geo(new F([-m.R, 0, 0, m.R, 0, 0, m.R, m.H, 0, -m.R, m.H, 0]), new F([].concat(no, no, no, no)), new F([].concat(l, l, l, l)), new F([0, 0, 1, 0, 1, 1, 0, 1]), new Uint16Array([0, 1, 2, 0, 2, 3]));
       V.near.attributes.color.jesen = jesen(v, 0); V.geo.attributes.color.jesen = jesen(v, 1); V.tex = prazna();
       V.mat = snov(ic, V, dalec, 'vrDalec', V.tex, LK.OJACENJE_DALEC * LUC, THREE.FrontSide); V.matN = snov(ic, V, blizu, 'vrBlizu', atlas(S.tier), LK.OJACENJE * LUC, THREE.DoubleSide);
       V.dodaj = (im, cx, cz) => { let r = 0; const A = im.instanceMatrix.array; for (let j = 12; j < A.length; j += 16) r = Math.max(r, Math.hypot(A[j], A[j + 2])); if (im.instanceColor) { osvetli(im.instanceColor.array, l); im.instanceColor.jesen = jesen(v, 2); } V.kosi.push({ im, cx, cz, r }); };

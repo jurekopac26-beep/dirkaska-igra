@@ -4823,7 +4823,7 @@ const World = (function () {
       const force = !!loAll && LOD.tier > 0;   // (made under World's own numbers above NIZKA: a seeded race draws the names it drew without them)
       const V = World.vrste ? World.vrste.za(this) : null, B = V ? V.geo : this.base;   // (js/world-vrste.js: the plant's true species, a picture far off and its shape near the camera; the shadow stays the builder's shape)
       let lo = cast && (LOD.tier === 0 || force) && !this.mat.alphaTest && !this.mat.transparent ? (force ? ownRnd(() => shadowLo(this.base)) : shadowLo(this.base)) : null;
-      let own = !!(lo && (lo.userData.own || force)); if (V && cast && !lo) { lo = this.base; own = true; }   // (a tree's shadow copy of its own: its chunks' copies under World's own numbers, treeShadow)
+      let own = !!(lo && (lo.userData.own || force)); const dv = !!V && !!cast && !lo; if (dv) { lo = this.base; own = true; }   // (a tree's shadow copy of its own: its chunks' copies under World's own numbers, treeShadow)
       if (this.gone) for (const k of this.gone) if (!this.map.has(k)) for (let u = 0; u < (lo && !own ? 4 : 2); u++) THREE.MathUtils.generateUUID();   // (a chunk thinned to nothing: its geometry's and mesh's names, NIZKA's shadow copy's)
       for (const L of this.map.values()) {
         const cnt = L.length / 9; let cx = 0, cz = 0, y0 = 1e9, y1 = -1e9, smax = 0;
@@ -4840,7 +4840,7 @@ const World = (function () {
         im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.userData.vb = chunkBoxes(L, cx, cz, ext);
         group.add(im); cullAdd(im, cx, cz, g.boundingSphere.radius); n += cnt; if (V) V.dodaj(im, cx, cz);   // vegetation/rocks: distance-cullable on the lower tiers
         if (lo) {   // NIZKA: its shadow from the coarser copy (the same instances), in the shadow pass alone
-          const sg = own ? ownRnd(() => new THREE.BufferGeometry()) : new THREE.BufferGeometry(); sg.setAttribute('position', lo.attributes.position); sg.setIndex(lo.index); sg.boundingSphere = g.boundingSphere;
+          const sg = own ? ownRnd(() => new THREE.BufferGeometry()) : new THREE.BufferGeometry(); sg.setAttribute('position', lo.attributes.position); sg.setIndex(lo.index); sg.boundingSphere = g.boundingSphere; if (dv) sg.boundingBox = new THREE.Box3();
           const sm = own ? ownRnd(() => new THREE.InstancedMesh(sg, shloMatOwn(), cnt)) : new THREE.InstancedMesh(sg, shloMat(), cnt); sm.instanceMatrix = im.instanceMatrix; sm.position.copy(im.position); sm.updateMatrix(); sm.matrixAutoUpdate = false;
           sm.frustumCulled = true; sm.castShadow = true; sm.receiveShadow = false; sm.visible = false; im.castShadow = false; group.add(sm); SHLO.push([sm, im]);
         }
