@@ -111,7 +111,7 @@
   // own (the noise), umbrella pines and oaks among them; the maquis bushes, a pine here and there; lone umbrella pines, pines and oaks on the
   // open hills and by the buildings
   const TZ_WOODS = {
-    n: 3, geo: (k) => tzTreeGeo(k % 3, k >= 3), cr: [0.42, 0.26, 0.4], p: [0.006, 0.8, 0.35, 0.02],
+    n: 3, geo: (k) => tzTreeGeo(k % 3, k >= 3), cr: [0.42, 0.26, 0.4], p: [0.006, 0.8, 0.6, 0.004],
     pick(cl, R, far, x, z) {
       const r = R(), r2 = R(), r3 = R(); let sp;
       if (cl === 1) sp = r < 0.15 ? 2 : API.NR.n1(x * 0.5 + 410, z * 0.5 - 230) < 0.45 ? 1 : 0;
@@ -883,8 +883,8 @@
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     tuzla: { ban: TZ_BAN, at: TZ_AT, nums: 14, numC: ['#c8102e', '#fff', '#fff'], shirts: TZ_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.1, 1.02, 0.84], gravel: false, noVid: true,
       pitBox: [-260, 90, -1], mow: 0.7, zaplate: 1, tlak: tzTlak,   // (zaplate: 1: the user's choice on #1627, the patches on the grass smaller and soft-edged, no tufts or cushions: js/world-chase-bt6.js, -bt45.js, -bt85.js)   // (the pit building on the left of the main straight, its garages from the pit entry's end to Turn 1's brakes; fainter mowing stripes; no farms on the circuit's hills)
-      // (lotOk: none of the builder's own car lots on the right at 3,460-3,940 m, where OSM has no car park; the three real ones: tzPark)
-      woods: TZ_WOODS, extra: tzExtra, build: tzKeep, ground: tzGround, lotOk: (x, z) => !(x > 16 && x < 176 && z > -880 && z < -480), lane: true, fl: { tr: TR }, ck: 2, tableEnkrat: true,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
+      // (lotOk: none of the builder's own car lots on the right at 3,460-3,940 m, where OSM has no car park; the three real ones: tzPark; nor on the wide bare and paved ground east of the circuit, whose use no source gives)
+      woods: TZ_WOODS, extra: tzExtra, build: tzKeep, ground: tzGround, lotOk: (x, z) => !(x > 16 && x < 176 && z > -880 && z < -480) && !(x > 816 && z > -1410 && z < -370), lane: true, fl: { tr: TR }, ck: 2, tableEnkrat: true,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
       flags: { stand: [{ tr: 0.8, tm: 0.2 }, { tr: 0.7, tm: 0.2, rb: 0.1 }], ga: { tr: 0.75, tm: 0.25 }, camp: { tr: 0.85, tm: 0.15 }, pole: 'tr', podium: 'tr' },
       vid: [], poles: [-240, 120, 1], runoff: ['TUZLA', 'İSTANBUL', 'TÜRKİYE'], straight: [-300, 130, 1],
       farm: { wall: [0.93, 0.9, 0.84], roof: [0.62, 0.32, 0.22], end: [0.9, 0.87, 0.8], barn: [0.55, 0.45, 0.35], barnRoof: [0.62, 0.32, 0.22], barnEnd: [0.52, 0.42, 0.32] },
@@ -897,7 +897,7 @@
         const dry = (0.9 + 0.1 * sstep(0.35, 0.7, P.n3(x * 0.7 + 90, z * 0.7 - 40))) * (fm + sc) * far;   // (the open hills and the ground between the maquis' bushes)
         if (dry > 0) { const q = sstep(0.2, 0.85, P.n1(x * 1.5 - 210, z * 1.5 + 75));   // (straw, paler and browner in patches: over the olive grass picture)
           c[0] = lerp(c[0], lerp(1.34, 1.66, q) * v, dry); c[1] = lerp(c[1], lerp(0.86, 1.08, q) * v, dry); c[2] = lerp(c[2], lerp(1.42, 1.9, q) * v, dry); }
-        if (sc > 0) { const t = sc * 0.5; c[0] = lerp(c[0], 1.3 * v, t); c[1] = lerp(c[1], 1.0 * v, t); c[2] = lerp(c[2], 0.95 * v, t); }   // (the maquis' ground darker, olive brown)
+        if (sc > 0) { const t = sc * 0.72 * far; c[0] = lerp(c[0], 1.02 * v, t); c[1] = lerp(c[1], 0.86 * v, t); c[2] = lerp(c[2], 0.82 * v, t); }   // (the maquis' ground darker, olive brown)
         if (se > 0) { const t = se * 0.85 * far; c[0] = lerp(c[0], 1.8 * v, t); c[1] = lerp(c[1], 1.24 * v, t); c[2] = lerp(c[2], 2.4 * v, t); }   // (the big car parks round the circuit: paved, dusty grey)
       } },
   });
