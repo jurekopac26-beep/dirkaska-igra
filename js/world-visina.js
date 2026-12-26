@@ -71,6 +71,26 @@
   // the threshold for a share of the ground under cloud: MIX * r + (1 - MIX) * a, both evenly spread (a trapezoid)
   const thr = (p) => { const a = Math.max(MIX, 1 - MIX), b = 1 - a, q = b / (2 * a); p = clamp(p, 0, 1); return p <= q ? 1 - Math.sqrt(2 * a * b * p) : p <= 1 - q ? a - a * (p - q) : Math.sqrt(2 * a * b * (1 - p)); };
 
+  // a piece of the road at x, y, z in the cells round it: the way to the road, its height there, and RB, a surface that falls gently from every piece of it
+  function near(D, RY, RB, nx, nz, x0, z0, rc, x, y, z) {
+    const ci = Math.round((x - x0) / CELL), cj = Math.round((z - z0) / CELL), c0 = Math.max(0, ci - rc), c1 = Math.min(nx - 1, ci + rc), j1 = Math.min(nz - 1, cj + rc);
+    for (let j = Math.max(0, cj - rc); j <= j1; j++) {
+      const dz = z0 + j * CELL - z, dz2 = dz * dz;
+      for (let c = c0, k = j * nx + c0; c <= c1; c++, k++) {
+        const dx = x0 + c * CELL - x, d = dx * dx + dz2, b = y - 0.55 * Math.max(0, Math.sqrt(d) - 10); if (d < D[k]) { D[k] = d; RY[k] = y; } if (b > RB[k]) RB[k] = b;
+      }
+    }
+  }
+  // the line of sight from a point of the road to the camera (dx, dy, dz from it), a step every 6 m: K, the cells in which it runs under the clouds (HX, a cell's highest corner)
+  function ray(K, HX, nx, nz, x0, z0, x, y, z, dx, dy, dz) {
+    const m = Math.ceil(Math.sqrt(dx * dx + dz * dz) / 6);
+    for (let q = 0, was = false, pk = -1; q <= m; q++) {
+      const w = q / m, a = Math.floor((x + dx * w - x0) / CELL), b = Math.floor((z + dz * w - z0) / CELL); if (a < 0 || b < 0 || a >= nx - 1 || b >= nz - 1) { pk = -1; was = false; continue; }
+      const k = b * nx + a, under = y + dy * w < HX[k] + 1;
+      if (under || was) { K[k] = 1; if (pk >= 0) K[pk] = 1; }
+      was = under; pk = k;
+    }
+  }
   // a box mean of 2 r + 1 cells each way, over the cells the ground is known in
   function mean(F, G, nx, nz, r) {
     const N = nx * nz, a = new Float64Array(N), w = new Float64Array(N), b = new Float64Array(N), v = new Float64Array(N), o = new Float32Array(N).fill(NaN);
@@ -89,14 +109,8 @@
     for (let i = i0; i <= i1 && i < n; i++) { const y = T.hy[i]; if (y > hi) hi = y; if (y < lo) lo = y; }
     x0 = Math.floor((x0 - REACH) / CELL) * CELL; z0 = Math.floor((z0 - REACH) / CELL) * CELL;
     const nx = Math.ceil((x1 + REACH - x0) / CELL) + 1, nz = Math.ceil((z1 + REACH - z0) / CELL) + 1, NN = nx * nz, B = out.bounds;
-    // how far the road is and how high there; RB, a surface that falls gently from every piece of the road
     const D = new Float32Array(NN).fill(1e9), RY = new Float32Array(NN), RB = new Float32Array(NN).fill(-1e9), rc = Math.ceil(REACH / CELL), every = Math.max(1, Math.round(6 / T.ds));
-    for (let i = 0; i < n; i += every) {
-      const x = T.px[i], z = T.pz[i], ci = Math.round((x - x0) / CELL), cj = Math.round((z - z0) / CELL), y = T.hy[i];
-      for (let j = Math.max(0, cj - rc), je = Math.min(nz - 1, cj + rc); j <= je; j++) for (let c = Math.max(0, ci - rc), ce = Math.min(nx - 1, ci + rc), k = j * nx + c, dz = z0 + j * CELL - z, dz2 = dz * dz; c <= ce; c++, k++) {
-        const dx = x0 + c * CELL - x, d = dx * dx + dz2, b = y - 0.55 * Math.max(0, Math.sqrt(d) - 10); if (d < D[k]) { D[k] = d; RY[k] = y; } if (b > RB[k]) RB[k] = b;
-      }
-    }
+    for (let i = 0; i < n; i += every) near(D, RY, RB, nx, nz, x0, z0, rc, T.px[i], T.hy[i], T.pz[i]);
     const R2 = REACH * REACH, G = new Float32Array(NN).fill(NaN);
     for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) {
       if (D[k] > R2) continue; const x = x0 + i * CELL, z = z0 + j * CELL;
@@ -110,25 +124,20 @@
     for (let k = 0; k < NN; k++) if (G[k] === G[k]) F[k] = Math.max(F[k] + lift, RB[k] + 3.2);
     const H2 = mean(F, G, nx, nz, 1), GR = (k) => D[k] < 170 && RY[k] > G[k] ? RY[k] : G[k];
     // what stands before the road for the camera behind the car (30 m and 36 m off, 36 and 39 degrees down), 150 m of it: there only the thin wisp
-    const M = new Float32Array(NN).fill(1e9), mark = (k) => { M[k] = M[k + 1] = M[k + nx] = M[k + nx + 1] = 0; }, CAM = [[15.8, 18.6], [15, 23.7]], st = Math.max(1, Math.round(8 / T.ds)), ah = Math.round(150 / T.ds);
-    for (let k = 0; k < NN; k++) if (D[k] < 49) M[k] = 0;
+    const M = new Float32Array(NN).fill(1e9), HX = new Float32Array(NN), K = new Uint8Array(NN), CAM = [[15.8, 18.6], [15, 23.7]], st = Math.max(1, Math.round(8 / T.ds)), ah = Math.round(150 / T.ds);
+    for (let k = 0; k < NN; k++) { if (D[k] < 49) M[k] = 0; HX[k] = k + nx + 1 < NN ? Math.max(H2[k], H2[k + 1], H2[k + nx], H2[k + nx + 1]) : NaN; }
     for (let i = i0; i <= i1; i += st) for (const c of CAM) {
       const e = ((i % n) + n) % n, cx = T.px[e] - T.tx[e] * c[0], cz = T.pz[e] - T.tz[e] * c[0], cy = T.hy[e] + c[1];
       for (let f = st; f <= ah; f += st) {
         let p = i + f; if (T.open) { if (p >= n) break; } else p %= n;
         const hw = (T.wa ? T.wa[p] : T.w) + 1;
         for (let s = -1; s <= 1; s++) {
-          const px = T.px[p] + T.nx[p] * hw * s, pz = T.pz[p] + T.nz[p] * hw * s, py = T.hy[p], dx = cx - px, dy = cy - py, dz = cz - pz, m = Math.ceil(Math.hypot(dx, dz) / 6);
-          let was = false, pk = -1;
-          for (let q = 0; q <= m; q++) {
-            const w = q / m, a = Math.floor((px + dx * w - x0) / CELL), b = Math.floor((pz + dz * w - z0) / CELL); if (a < 0 || b < 0 || a >= nx - 1 || b >= nz - 1) { pk = -1; was = false; continue; }
-            const k = b * nx + a, y = py + dy * w, under = y < Math.max(H2[k], H2[k + 1], H2[k + nx], H2[k + nx + 1]) + 1;
-            if (under || was) { mark(k); if (pk >= 0) mark(pk); }
-            was = under; pk = k;
-          }
+          const px = T.px[p] + T.nx[p] * hw * s, pz = T.pz[p] + T.nz[p] * hw * s, py = T.hy[p];
+          ray(K, HX, nx, nz, x0, z0, px, py, pz, cx - px, cy - py, cz - pz);
         }
       }
     }
+    for (let k = 0; k < NN; k++) if (K[k]) M[k] = M[k + 1] = M[k + nx] = M[k + nx + 1] = 0;
     const R1 = CELL, R3 = CELL * Math.SQRT2;   // (the way to the nearest such cell, two sweeps)
     for (let j = 1; j < nz - 1; j++) for (let i = 1, k = j * nx + 1; i < nx - 1; i++, k++) M[k] = Math.min(M[k], M[k - 1] + R1, M[k - nx] + R1, M[k - nx - 1] + R3, M[k - nx + 1] + R3);
     for (let j = nz - 2; j > 0; j--) for (let i = nx - 2, k = j * nx + i; i > 0; i--, k--) M[k] = Math.min(M[k], M[k + 1] + R1, M[k + nx] + R1, M[k + nx + 1] + R3, M[k + nx - 1] + R3);
