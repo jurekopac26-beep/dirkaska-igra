@@ -251,44 +251,74 @@
     const N = [0, 1, 2].map(k => [soPn(5, 5801 + k), soPn(11, 5811 + k), soPn(27, 5821 + k), soPn(64, 5831 + k)]);
     return soTexOf(soTile(256, (u, v) => N.map(n => 0.5 + (n[0](u, v) * 0.42 + n[1](u, v) * 0.28 + n[2](u, v) * 0.18 + n[3](u, v) * 0.12 - 0.5) * 1.9))[0]);
   }
-  function soGritTex() {   // sandy soil, near neutral (the vertex colours tint it), 256 px = 2.6 m: grains, a few pebbles with their shade, dry blades
-    const S = 256, a = soPn(9, 5841), b = soPn(31, 5842), e = soPn(90, 5843), r = rng(5844);
-    const [c, x] = soTile(S, (u, v) => { const n = 0.8 + (a(u, v) - 0.5) * 0.22 + (b(u, v) - 0.5) * 0.2 + (e(u, v) - 0.5) * 0.16 + (r() - 0.5) * 0.12; return [n, n * 0.985, n * 0.96]; });
-    const wrap = (px, py, m, f) => { for (const i of [-S, 0, S]) for (const j of [-S, 0, S]) if (px + i > -m && px + i < S + m && py + j > -m && py + j < S + m) f(px + i, py + j); };
-    for (let k = 0; k < 230; k++) { const px = r() * S, py = r() * S, q = 0.8 + r() * r() * 2.6, w = 0.75 + r() * 0.5, l = 170 + Math.floor(r() * 70);
-      wrap(px, py, 6, (i, j) => { x.fillStyle = 'rgba(70,58,44,0.45)'; x.beginPath(); x.ellipse(i + 0.6, j + 0.8, q * w, q, 0.4, 0, TAU); x.fill(); x.fillStyle = `rgba(${l},${l - 5},${l - 14},0.85)`; x.beginPath(); x.ellipse(i, j, q * w, q * 0.85, 0.4, 0, TAU); x.fill(); }); }
-    x.lineWidth = 1; for (const [st, n] of [['rgba(120,124,62,0.5)', 150], ['rgba(214,196,140,0.6)', 170]]) { x.strokeStyle = st; for (let k = 0; k < n; k++) { const px = r() * S, py = r() * S, an = r() * TAU, l = 3 + r() * 6; wrap(px, py, 10, (i, j) => { x.beginPath(); x.moveTo(i, j); x.lineTo(i + Math.cos(an) * l, j + Math.sin(an) * l); x.stroke(); }); } }
-    return soTexOf(c);
+  const soPod = (d, S) => { const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t; };
+  /* the sward from above, drawn blade by blade at twice its size, the higher blade over the lower one (512 px = 2.6 m, tileable; the blades' sizes assumed: ordinary
+     sown grass in tufts 15 to 20 cm apart): r a blade's light, its mean 0.5, g its height, b how dry it is, a leaves of clover, 0 between them */
+  function soBilkeTex() {
+    const S = 1024, M = S - 1, r = rng(5861), L = new Uint8Array(S * S), H = new Uint8Array(S * S), V = new Uint8Array(S * S), C = new Uint8Array(S * S), n1 = soPn(24, 5862), n2 = soPn(90, 5863);
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const o = j * S + i, n = n1(i / S, j / S) * 0.6 + n2(i / S, j / S) * 0.4; L[o] = 34 + n * 46; H[o] = 6 + n * 30; V[o] = 90 + n * 130; }   // (the thatch between the tufts)
+    const put = (x, y, an, l, w, h, lt, v, bend) => { let a = an; const nx = Math.ceil(l); lt *= 0.86 + 0.2 * Math.cos(an - 0.9);
+      for (let k = 0; k < nx; k++) { const t = k / nx, hh = h * Math.min(1, t * (2.3 - 1.25 * t)), c = lt * (0.4 + 0.6 * Math.min(1, t * 1.7)), e = w * (1 - t * t * 0.8) / 2, sn = Math.sin(a), cs = Math.cos(a);
+        for (let q = -e; q <= e; q += 0.8) { const o = ((Math.round(y + cs * q) & M) * S) + (Math.round(x - sn * q) & M); if (hh > H[o]) { H[o] = hh; L[o] = clamp(c * (q < 0 ? 1.1 : 0.86), 0, 255); V[o] = v; } }
+        x += cs; y += sn; a += bend; } };
+    const sop = (x, y, n, l0, h0, dry) => { for (let k = 0; k < n; k++) { const an = r() * TAU, d = Math.sqrt(r()) * 15, l = l0 * (0.55 + r() * 0.75);
+      put(x + Math.cos(an) * d, y + Math.sin(an) * d, an + (r() - 0.5) * 1.3, l, 1.5 + r() * 2.1, h0 * (0.55 + r() * 0.45), 118 + r() * 128, clamp((dry + (r() - 0.5) * 0.8) * 255, 0, 255), (r() - 0.5) * 0.035); } };
+    for (let k = 0; k < 5200; k++) put(r() * S, r() * S, r() * TAU, 10 + r() * 22, 1.3 + r() * 1.5, 40 + r() * 80, 84 + r() * 100, r() * 255, (r() - 0.5) * 0.05);   // short blades everywhere
+    const G = 15, q = S / G; for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { const big = r(); sop((i + r()) * q, (j + r()) * q, 26 + big * 44, 20 + big * 22, 120 + big * 135, r()); }
+    for (let k = 0; k < 260; k++) put(r() * S, r() * S, r() * TAU, 26 + r() * 40, 1.3, 250, 200 + r() * 50, 225 + r() * 30, (r() - 0.5) * 0.02);   // dry stalks lying across
+    for (let k = 0; k < 2600; k++) { const x = r() * S, y = r() * S, R0 = 5 + r() * 4.5, a0 = r() * TAU, lt = 120 + r() * 120;   // clover: three round leaves each, a pale mark across them
+      for (let e = 0; e < 3; e++) { const cx = x + Math.cos(a0 + e * TAU / 3) * R0 * 0.95, cy = y + Math.sin(a0 + e * TAU / 3) * R0 * 0.95; for (let v = -R0; v <= R0; v++) for (let u = -R0; u <= R0; u++) { const d = Math.hypot(u, v) / R0; if (d < 1) C[((Math.round(cy + v) & M) * S) + (Math.round(cx + u) & M)] = clamp(lt * (d > 0.42 && d < 0.6 ? 1.12 : 1 - d * 0.32), 1, 255); } } }
+    const N = S / 2, d = new Uint8Array(N * N * 4); let m = 0;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * 2 * S + i * 2, b = a + 1, c = a + S, e = c + 1, o = (j * N + i) * 4, h = (H[a] + H[b] + H[c] + H[e]) / 4;
+      d[o + 1] = h; d[o + 2] = (V[a] + V[b] + V[c] + V[e]) / 4; d[o + 3] = (C[a] + C[b] + C[c] + C[e]) / 4; const l = (L[a] + L[b] + L[c] + L[e]) / 4 * (0.5 + 0.5 * Math.min(1, h / 130)); d[o] = l; m += l; }
+    m /= N * N; for (let o = 0; o < d.length; o += 4) d[o] = clamp(128 * d[o] / m, 0, 255);
+    return soPod(d, N);
   }
-  let soNoise = null;   // (this build's noise: made with the ground, used by the soil too)
-  const soWorld = (sh, frag) => {   // a material's shader with the place in the world and the noise at hand, frag run after its own colour
-    sh.uniforms.uSoN = { value: soNoise };
+  /* sandy soil from above (512 px = 2.1 m, tileable): the sand of the Cretaceous sandstones, trodden, with small stones, crumbs of asphalt and bits of straw; r, g, b its colour, a its height (the
+     stones stand out, so they lie on past the soil's own edge). What lies on it is assumed, its colour after the bare patches in the orthophoto */
+  function soZemljaTex() {
+    const S = 512, M = S - 1, r = rng(5871), a = soPn(7, 5872), b = soPn(26, 5873), e = soPn(85, 5874), f = soPn(170, 5875), d = new Uint8Array(S * S * 4);
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const u = i / S, v = j / S, o = (j * S + i) * 4, q = a(u, v), w = b(u, v), h = e(u, v), g = f(u, v), n = 0.74 + (q - 0.5) * 0.3 + (w - 0.5) * 0.34 + (h - 0.5) * 0.3 + (g - 0.5) * 0.3 + (r() - 0.5) * 0.14;
+      d[o] = clamp(138 * n, 0, 255); d[o + 1] = clamp((118 + (q - 0.5) * 8) * n, 0, 255); d[o + 2] = clamp((90 + (q - 0.5) * 10) * n, 0, 255); d[o + 3] = clamp(255 * (0.24 + (w - 0.5) * 0.3 + (h - 0.5) * 0.22 + (g - 0.5) * 0.16), 0, 255); }
+    const kamen = (x, y, R, c, hh) => { const an = r() * 3.1, sx = 0.72 + r() * 0.28, cs = Math.cos(an), sn = Math.sin(an), B = Math.ceil(R + 2);
+      for (let v = -B; v <= B; v++) for (let u = -B; u <= B; u++) { const p = (u * cs + v * sn) / sx, w = -u * sn + v * cs, D = Math.hypot(p, w) / R, o = (((Math.round(y) + v) & M) * S + ((Math.round(x) + u) & M)) * 4;
+        if (D < 1) { const l = 0.92 - (u + v) / R * 0.3 - D * D * 0.16 + (r() - 0.5) * 0.12; for (let k = 0; k < 3; k++) d[o + k] = clamp(c[k] * l, 0, 255); d[o + 3] = Math.max(d[o + 3], 255 * hh * (1 - D * D * 0.4)); }
+        else if (D < 1 + 1.6 / R && u + v > 0) for (let k = 0; k < 3; k++) d[o + k] *= 0.62; } };   // (its shade)
+    for (let k = 0; k < 5200; k++) { const g = 120 + r() * 84, t = r(); kamen(r() * S, r() * S, 0.9 + r() * r() * 1.7, t < 0.24 ? [62 + r() * 30, 62 + r() * 28, 64 + r() * 28] : [g, g * 0.93, g * 0.81], 0.45 + r() * 0.3); }
+    for (let k = 0; k < 520; k++) { const g = 128 + r() * 76, t = r(); kamen(r() * S, r() * S, 2.4 + r() * r() * 5, t < 0.2 ? [78, 77, 78] : [g, g * 0.95, g * 0.86], 0.7 + r() * 0.3); }
+    for (let k = 0; k < 420; k++) { let x = r() * S, y = r() * S; const an = r() * TAU, l = 5 + r() * 15, c = 0.75 + r() * 0.4; for (let t = 0; t < l; t++) { const o = ((Math.round(y) & M) * S + (Math.round(x) & M)) * 4; d[o] = clamp(196 * c, 0, 255); d[o + 1] = clamp(174 * c, 0, 255); d[o + 2] = clamp(122 * c, 0, 255); d[o + 3] = 170; x += Math.cos(an); y += Math.sin(an); } }   // bits of straw
+    return soPod(d, S);
+  }
+  let soNoise = null, soBilke = null, soZemlja = null;   // (this build's: made with the ground, used by the soil and the edges too)
+  const soWorld = (sh, frag) => {   // a material's shader with the place in the world, the noise, the sward and the soil at hand, frag run after its own colour
+    sh.uniforms.uSoN = { value: soNoise }; sh.uniforms.uSoB = { value: soBilke }; sh.uniforms.uSoZ = { value: soZemlja };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSoW; varying float vSoD;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvSoW = (modelMatrix * vec4(transformed, 1.0)).xz; vSoD = -mvPosition.z;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uSoN;\nvarying vec2 vSoW; varying float vSoD;').replace('#include <color_fragment>', '#include <color_fragment>\n' + frag);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uSoN, uSoB, uSoZ;\nvarying vec2 vSoW; varying float vSoD;').replace('#include <color_fragment>', '#include <color_fragment>\n' + frag);
   };
-  const SO_SOIL = [0.66, 0.58, 0.43];   // the bare soil's tint: greyish tan, the sand of the Cretaceous sandstone country
   function soGround(m, ownTex) {
-    soNoise = ownRnd(() => ownTex(soNoiseTex()));
+    ownRnd(() => { soNoise = ownTex(soNoiseTex()); soBilke = ownTex(soBilkeTex()); soZemlja = ownTex(soZemljaTex()); });
     m.userData.grassLook = true;   // (in place of World's grassLook, with what it does)
+    const av = (m.map && m.map.avgCol) || [0.35, 0.49, 0.22];
     m.onBeforeCompile = (sh) => soWorld(sh, `{
-      vec4 nA = texture2D(uSoN, vSoW * 0.0079), nB = texture2D(uSoN, vSoW * 0.034 + nA.gb * 0.3), nC = texture2D(uSoN, vSoW * 0.15 + nB.rg * 0.12), nD = texture2D(uSoN, vSoW * 0.63);
-      float near = 1.0 - smoothstep(45.0, 140.0, vSoD), gr = vColor.r / max(vColor.g, 0.05);
-      vec3 cg = diffuseColor.rgb; float gg = clamp((cg.g - max(cg.r, cg.b)) * 8.0, 0.0, 1.0);   // (where it is green)
-      float L = dot(cg, vec3(0.3, 0.59, 0.11)); cg = mix(cg, mix(vec3(L), cg, 0.72) * vec3(1.08, 1.0, 0.84), gg * 0.85);   // the loud green toned down
-      cg *= mix(1.0, 0.78 + 0.44 * (nA.b * 0.5 + nB.r * 0.5), gg);   // lighter and darker, tens of metres across
-      cg *= 1.0 + gg * ((nC.b - 0.5) * 0.34 + (nD.r - 0.5) * 0.42) * near;   // clumps, a metre or two and a hand or two across
-      float lum = dot(cg, vec3(0.299, 0.587, 0.114));
-      float dry = smoothstep(0.47, 0.72, nA.r * 0.5 + nB.g * 0.5 + (nC.g - 0.5) * 0.12) * gg;
-      float lush = smoothstep(0.54, 0.78, nA.g * 0.5 + nB.b * 0.5) * (1.0 - dry) * gg;
-      float bare = smoothstep(0.56, 0.8, nB.r * 0.55 + nC.g * 0.45) * smoothstep(0.3, 0.9, dry) * 0.85;
-      cg = mix(cg, vec3(lum) * vec3(1.42, 1.24, 0.72), dry * 0.68);   // straw
-      cg *= mix(vec3(1.0), vec3(0.72, 0.85, 0.72), lush);   // dark lush clumps
-      float worn = smoothstep(1.24, 1.72, gr); worn = smoothstep(0.36, 0.6, worn + ((nC.r - 0.5) * 0.85 + (nD.g - 0.5) * 0.55) * smoothstep(0.0, 0.25, worn));   // the worn verge (soVerge), its edge ragged
-      vec3 so = diffuse * vec3(${SO_SOIL.join(', ')}) * (0.78 + 0.44 * nD.b) * (0.86 + 0.28 * nC.r);
-      diffuseColor.rgb = mix(cg, so, max(bare, worn * 0.94));
+      vec4 nA = texture2D(uSoN, vSoW * 0.0079), nB = texture2D(uSoN, vSoW * 0.034 + nA.gb * 0.3), nC = texture2D(uSoN, vSoW * 0.15 + nB.rg * 0.12);
+      vec4 b1 = texture2D(uSoB, vSoW * 0.385), b2 = texture2D(uSoB, mat2(0.79, 0.61, -0.61, 0.79) * vSoW * 0.121 + nC.rg * 0.05), zz = texture2D(uSoZ, vSoW * 0.476);   // (the blades at their size and three times that, turned)
+      float gr = vColor.r / max(vColor.g, 0.05);
+      vec3 cg = diffuse * vColor.rgb * vec3(${av.map(v => (+v).toFixed(3)).join(', ')}); float gg = clamp((cg.g - max(cg.r, cg.b)) * 8.0, 0.0, 1.0);   // (the picture under it left out: a blur; gg: where it is green)
+      float L = dot(cg, vec3(0.3, 0.59, 0.11)); cg = mix(cg, mix(vec3(L), cg, 0.7) * vec3(1.06, 1.0, 0.82), gg * 0.85);   // the loud green toned down
+      cg *= mix(1.0, 0.84 + 0.32 * (nA.b * 0.5 + nB.r * 0.5), gg);   // lighter and darker, tens of metres across
+      float li = b1.r * 0.56 + b2.r * 0.44, hi = b1.g * 0.6 + b2.g * 0.4, lum = dot(cg, vec3(0.299, 0.587, 0.114));
+      float dry = (nA.r * 0.5 + nB.g * 0.5 - 0.5) * 0.9 + (nC.g - 0.5) * 0.4 + (b1.b * 0.6 + b2.b * 0.4 - 0.5) * 1.1;   // which blades are dry: more of them in the drier patches
+      cg = mix(cg, vec3(lum) * vec3(1.5, 1.27, 0.74), smoothstep(-0.1, 0.55, dry) * 0.66 * gg);   // straw
+      float cl = smoothstep(0.6, 0.8, nC.b * 0.7 + nB.b * 0.3) * gg;   // clover in patches
+      li = mix(li, 0.3 + b1.a * 0.5, cl * 0.6); cg = mix(cg, vec3(lum) * vec3(0.84, 1.1, 0.6), cl * 0.45);
+      cg *= mix(1.0, 0.16 + li * 1.68, 0.35 + 0.65 * gg);
+      float worn = smoothstep(1.24, 1.72, gr), bare = smoothstep(0.62, 0.84, nB.r * 0.5 + nC.g * 0.5) * 0.7 * gg;   // the worn verge (soVerge); bare spots in the meadow
+      float s = max(worn * 1.3, bare) + (nC.r - 0.5) * 0.9 * smoothstep(0.0, 0.3, worn + bare) - hi * 0.92 - 0.05 + (zz.a - 0.3) * 0.3;   // the soil lies between the blades, the high ones last above it
+      float so = smoothstep(-0.08, 0.12, s);
+      diffuseColor.rgb = mix(cg, zz.rgb * vec3(1.5, 1.36, 1.1) * diffuse * (0.84 + 0.32 * nC.b) * (0.72 + 0.28 * smoothstep(0.0, 0.35, s)), so);
     }`);
-    m.customProgramCacheKey = () => 'soGround';
+    m.customProgramCacheKey = () => 'soGround2';
   }
   /* how worn the grass beside the road is at each sample, 0 to 1, [on the left, on the right]: inside the corners and where the cars run wide out of them */
   function soWear(T) {
@@ -309,6 +339,7 @@
   /* soft soil: the patches the roadside layers lay (js/world-chase-bt6.js soil, by way of its B.mehka) and a strip along the asphalt and behind the kerbs,
      all of them grains of sand thinning out raggedly into the grass, not polygons with a straight edge. One material, a mesh per 256 m */
   const SO_TILE = 256;
+  const soTla = (v, a, q, k) => [v, k || 0, q || 0, a];   // (a corner of the soft layer: its light, 0 soil or 1 gravel, how grassy or how far out, how much of it)
   function soSoft() {
     const map = new Map(), get = (x, z, K) => { const key = K + Math.floor(x / SO_TILE) + ',' + Math.floor(z / SO_TILE); let g = map.get(key); if (!g) map.set(key, g = K ? new RB(true, true) : new API.GB(true, true)); return g; };
     const uv = (p) => [p[0] / 2.6, -p[2] / 2.6];
@@ -317,7 +348,7 @@
       patch(ctr, P, col) {   // (a green one is left out: the grass has its own lush clumps, soGround)
         if (col[1] > col[0] * 1.02) { this.left++; return; }
         const h = Math.sin(ctr[0] * 12.9898 + ctr[2] * 78.233) * 43758.5453, f = h - Math.floor(h); if (f < 0.3) { this.left++; return; }
-        const v = 0.9 + f * 0.16, C = [SO_SOIL[0] * v, SO_SOIL[1] * v, SO_SOIL[2] * v, 0.95], M = [C[0], C[1], C[2], 0.62], E = [C[0], C[1], C[2], 0], g = get(ctr[0], ctr[2], ''), n = P.length;
+        const v = 0.9 + f * 0.16, C = soTla(v, 0.95, 1), M = soTla(v, 0.66, 1), E = soTla(v, 0, 1), g = get(ctr[0], ctr[2], ''), n = P.length;
         const at = (p, k) => { const x = ctr[0] + (p[0] - ctr[0]) * k, z = ctr[2] + (p[2] - ctr[2]) * k; return [x, nrGround(x, z) + 0.05, z]; };
         const A = P.map(p => at(p, 0.62)), B = P.map(p => at(p, 1.3)); this.n++;
         for (let q = 0; q < n; q++) { const r = (q + 1) % n; g.triUp(ctr, A[q], A[r], [C, M, M], [uv(ctr), uv(A[q]), uv(A[r])]); g.quadUp(A[q], B[q], B[r], A[r], [M, E, E, M], [uv(A[q]), uv(B[q]), uv(B[r]), uv(A[r])]); }
@@ -326,7 +357,7 @@
         const n = P.length, g = get(P[0][0], P[0][1], 'r'); let ar = 0, pr = -1, first = -1; for (let k = 0; k < n; k++) { const q = P[(k + 1) % n]; ar += P[k][0] * q[1] - q[0] * P[k][1]; }
         const out = ar > 0 ? -1 : 1;   // (which side of the way round lies outside: 1 its right)
         const row = (x, z, nx, nz) => { const f = API.NR.n3(x * 0.8 + 11, z * 0.8 - 7), w = 0.6 + f * 0.8, pts = [0, w * 0.45, w].map(o => { const X = x + nx * o, Z = z + nz * o; return [X, nrGround(X, Z) + 0.045, Z]; });
-          const v = 0.78 + f * 0.2, bare = API.soAsfalt && API.soAsfalt(x + nx * 0.5, z + nz * 0.5, 0.2) ? 0 : 1, col = [0.95, 0.7, 0].map(a => [SO_SOIL[0] * v, SO_SOIL[1] * v, SO_SOIL[2] * v, a * bare]), U = pts.map(uv);
+          const v = 0.78 + f * 0.2, bare = API.soAsfalt && API.soAsfalt(x + nx * 0.5, z + nz * 0.5, 0.2) ? 0 : 1, col = [0.95, 0.7, 0].map(a => soTla(v, a * bare, 0.8)), U = pts.map(uv);
           return out > 0 ? g.row(pts, col, U) : g.row(pts.reverse(), col.reverse(), U.reverse()); };
         for (let k = 0; k < n; k++) {
           const a = P[k], b = P[(k + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, m = Math.max(1, Math.round(l / 1.6));
@@ -334,15 +365,26 @@
         }
         g.link(pr, first, 0, 2);
       },
-      done(root, tex) {
-        const mat = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+      done(root, gMat) {
+        const mat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }); mat.color.copy(gMat.color);
         mat.onBeforeCompile = (sh) => soWorld(sh, `{
-          vec4 nB = texture2D(uSoN, vSoW * 0.06), nC = texture2D(uSoN, vSoW * 0.31 + nB.rg * 0.1), nD = texture2D(uSoN, vSoW * 1.1);
-          float a = diffuseColor.a;   // (the corners' alpha says how sandy; the noise tears its edge)
-          diffuseColor.a = smoothstep(0.3, 0.8, a + ((nC.r - 0.5) * 0.7 + (nD.g - 0.5) * 0.5 + (nB.b - 0.5) * 0.4) * smoothstep(0.0, 0.2, a)) * 0.86;
-          diffuseColor.rgb *= 0.86 + 0.28 * nC.b;
+          float a = vColor.a, k = vColor.g, q = vColor.b;
+          vec4 nA = texture2D(uSoN, vSoW * 0.0079), nB = texture2D(uSoN, vSoW * 0.034 + nA.gb * 0.3), nC = texture2D(uSoN, vSoW * 0.15 + nB.rg * 0.12), zz = texture2D(uSoZ, vSoW * 0.476);
+          float no = ((nC.r - 0.5) * 0.8 + (nB.b - 0.5) * 0.4) * smoothstep(0.04, 0.3, a);
+          if (k < 0.5) {   // soil: it lies between the blades (q: how much grass there is), its stones and crumbs on past its edge
+            float hi = (texture2D(uSoB, vSoW * 0.385).g * 0.6 + texture2D(uSoB, mat2(0.79, 0.61, -0.61, 0.79) * vSoW * 0.121 + nC.rg * 0.05).g * 0.4) * q;
+            float s = a * 1.2 + zz.a - 0.6 + no - hi * 0.42;
+            diffuseColor = vec4(zz.rgb * vec3(1.5, 1.36, 1.1) * diffuse * vColor.r * (0.9 + 0.32 * nC.b) * (0.74 + 0.26 * smoothstep(0.0, 0.3, s)), smoothstep(-0.05, 0.12, s) * smoothstep(0.0, 0.05, a));
+          } else {   // gravel: rounded stones, raked along the road (q: metres from the asphalt), heaped here and there, soil and dust between them
+            vec4 z2 = texture2D(uSoZ, mat2(0.6, 0.8, -0.8, 0.6) * vSoW * 0.83), z3 = texture2D(uSoZ, mat2(-0.28, 0.96, -0.96, -0.28) * vSoW * 0.23);
+            float h = zz.a * 0.4 + z2.a * 0.36 + z3.a * 0.24, w = q * 11.0 + (nB.r - 0.5) * 5.0 + (nC.g - 0.5) * 1.6, r = sin(w) * smoothstep(0.62, 0.36, nB.b * 0.6 + nC.b * 0.4);
+            float st = smoothstep(0.24, 0.62, h), s = a * 1.5 + h - 0.72 + no * 0.9;
+            vec3 g = mix(vec3(0.5, 0.41, 0.28), mix(vec3(0.92, 0.8, 0.6), vec3(0.98, 0.94, 0.85), smoothstep(0.42, 0.6, z2.a * 0.5 + zz.a * 0.5)), 0.22 + 0.78 * st);
+            g = mix(g, zz.rgb * vec3(1.62, 1.48, 1.22), smoothstep(0.54, 0.78, nC.r * 0.6 + nB.g * 0.4) * 0.65) + 0.16 * smoothstep(0.72, 0.86, max(zz.a, z2.a));
+            diffuseColor = vec4(g * diffuse * vColor.r * (0.95 + 0.1 * r) * (0.82 + 0.36 * nC.b), smoothstep(-0.06, 0.1, s) * smoothstep(0.0, 0.05, a));
+          }
         }`);
-        mat.customProgramCacheKey = () => 'soSoft';
+        mat.customProgramCacheKey = () => 'soSoft2';
         for (const g of map.values()) { if (g instanceof RB && g.empty) continue; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.renderOrder = 1; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'rob'; m.userData.rob = m.userData.lj = true; root.add(m); }
       },
     };
@@ -373,7 +415,7 @@
   const soGruce = (x, z, c, k) => { x /= c; z /= c; const i = Math.floor(x), j = Math.floor(z), f = x - i, e = z - j, h = (a, b) => soHash(a, b, k), s = f * f * (3 - 2 * f), t = e * e * (3 - 2 * e); return lerp(lerp(h(i, j), h(i + 1, j), s), lerp(h(i, j + 1), h(i + 1, j + 1), s), t); };
   // the sheet's cells: 0 dry grass, 1 green grass, 2 grass in seed, 3 yarrow, 4 reed, 5 sedge, 6 dock, 7 knapweed (0, 1, 2, 5 near neutral, tinted)
   function soTravaTex() {
-    const C = 128, c = document.createElement('canvas'), r = rng(5861); c.width = C * 4; c.height = C * 2; const x = c.getContext('2d');
+    const C = 128, Q = 2, c = document.createElement('canvas'), r = rng(5861); c.width = C * 4 * Q; c.height = C * 2 * Q; const x = c.getContext('2d');
     const mix = (a, b) => (t) => `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * t)).join(',')})`, sivo = (l) => mix([l, l * 0.98, l * 0.9], [255, 250, 232]);
     const el = (a, b, w, h, rot, st) => { x.fillStyle = st; x.beginPath(); x.ellipse(a, b, w, h, rot, 0, TAU); x.fill(); };
     const blade = (bx, lean, h, w, st) => {
@@ -381,10 +423,10 @@
       x.fillStyle = st; x.beginPath(); x.moveTo(bx - w / 2, C); x.quadraticCurveTo(mx - w / 2, my, tx, ty); x.quadraticCurveTo(mx + w / 2, my, bx + w / 2, C); x.fill(); return [tx, ty];
     };
     const sop = (n, h0, h1, w0, w1, sp, st) => { for (let k = 0; k < n; k++) { const bx = 64 + (r() - 0.5) * 50; blade(bx, (bx - 64) * 0.8 + (r() - 0.5) * sp, h0 + r() * (h1 - h0), w0 + r() * (w1 - w0), st((k + r()) / n)); } };
-    const cell = (k, f) => { x.save(); x.beginPath(); x.rect((k % 4) * C, (k >> 2) * C, C, C); x.clip(); x.translate((k % 4) * C, (k >> 2) * C); f(); x.restore(); };
-    cell(0, () => sop(30, 50, 120, 4, 8, 70, sivo(150)));
-    cell(1, () => sop(40, 40, 114, 5, 10, 84, sivo(120)));
-    cell(2, () => { sop(20, 35, 78, 4, 8, 70, sivo(130)); for (let k = 0; k < 13; k++) { const bx = 64 + (r() - 0.5) * 46, [a, b] = blade(bx, (bx - 64) * 0.7 + (r() - 0.5) * 40, 84 + r() * 34, 4, sivo(180)(0.4)); for (let q = 0; q < 4; q++) el(a + (r() - 0.5) * 5, b + 2 + q * 4.5, 3.4, 5, (r() - 0.5) * 0.8, sivo(190)(r())); } });
+    const cell = (k, f) => { x.save(); x.scale(Q, Q); x.beginPath(); x.rect((k % 4) * C, (k >> 2) * C, C, C); x.clip(); x.translate((k % 4) * C, (k >> 2) * C); f(); x.restore(); };
+    cell(0, () => sop(74, 34, 122, 1.8, 3.6, 78, sivo(146)));
+    cell(1, () => sop(88, 30, 116, 2, 4.2, 88, sivo(116)));
+    cell(2, () => { sop(50, 28, 84, 1.8, 3.6, 76, sivo(126)); for (let k = 0; k < 13; k++) { const bx = 64 + (r() - 0.5) * 46, [a, b] = blade(bx, (bx - 64) * 0.7 + (r() - 0.5) * 40, 84 + r() * 34, 4, sivo(180)(0.4)); for (let q = 0; q < 4; q++) el(a + (r() - 0.5) * 5, b + 2 + q * 4.5, 3.4, 5, (r() - 0.5) * 0.8, sivo(190)(r())); } });
     cell(3, () => { sop(20, 25, 64, 5, 9, 80, mix([58, 78, 40], [116, 134, 74])); for (let k = 0; k < 9; k++) { const bx = 64 + (r() - 0.5) * 50, [a, b] = blade(bx, (bx - 64) * 0.9 + (r() - 0.5) * 30, 80 + r() * 34, 4, 'rgb(104,112,70)'); el(a, b + 4, 11, 4, 0, 'rgb(168,168,140)'); for (let q = 0; q < 6; q++) el(a + (r() - 0.5) * 17, b + (r() - 0.5) * 4, 3.8, 2.4, 0, 'rgb(212,210,194)'); } });
     cell(4, () => {
       const st = mix([112, 120, 62], [180, 172, 108]);
@@ -394,7 +436,7 @@
         if (k % 2) el(a, b + 8, 4.5, 11, (a - bx) * 0.02, 'rgb(142,116,92)');
       }
     });
-    cell(5, () => sop(36, 44, 100, 5, 10, 130, sivo(110)));
+    cell(5, () => sop(72, 36, 104, 2.2, 4.6, 134, sivo(108)));
     cell(6, () => {
       for (let k = 0; k < 3; k++) { const bx = 50 + k * 14, [a, b] = blade(bx, (r() - 0.5) * 30, 92 + r() * 28, 5, 'rgb(96,66,44)'); for (let q = 0; q < 9; q++) { const t = q / 18; el(a + (bx - a) * t + (r() - 0.5) * 6, b + (C - b) * t, 4.5, 5, 0, q % 2 ? 'rgb(96,62,42)' : 'rgb(118,80,54)'); } }
       sop(15, 28, 70, 13, 21, 96, mix([50, 80, 36], [112, 142, 66]));
@@ -420,7 +462,7 @@
         const m = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, alphaTest: 0.38, side: THREE.DoubleSide });
         m.onBeforeCompile = (sh) => {   // (the colour freed of the transparent texels round a blade, the blades kept at a distance, both faces lit from above)
           sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vSoD;').replace('#include <project_vertex>', '#include <project_vertex>\nvSoD = -mvPosition.z;');
-          sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSoD;').replace('#include <map_fragment>', 'vec4 soT = texture2D(map, vUv); diffuseColor *= vec4(soT.rgb / max(soT.a, 0.05), min(1.0, soT.a * (1.0 + vSoD * 0.012)));')
+          sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSoD;').replace('#include <map_fragment>', 'vec4 soT = texture2D(map, vUv); diffuseColor *= vec4(soT.rgb / max(soT.a, 0.05), min(1.0, soT.a * (1.0 + vSoD * 0.03)));')
             .replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront').replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront');
         };
         m.customProgramCacheKey = () => 'soTrava';
@@ -496,39 +538,103 @@
       }
     }
   }
+  const soNs = (u, v) => { const D = soNoise.px || (soNoise.px = soNoise.image.getContext('2d').getImageData(0, 0, 256, 256).data), i = ((Math.floor(u * 256) % 256) + 256) % 256, j = 255 - ((Math.floor(v * 256) % 256) + 256) % 256, q = (j * 256 + i) * 4; return [D[q] / 255, D[q + 1] / 255, D[q + 2] / 255]; };
+  function soTon(x, z, vc, av) {   // the ground's own colour at a place as soGround works it out there: [r, g, b, light, dryness, bareness]
+    const A = soNs(x * 0.0079, z * 0.0079), B = soNs(x * 0.034 + A[1] * 0.3, z * 0.034 + A[2] * 0.3), C = soNs(x * 0.15 + B[0] * 0.12, z * 0.15 + B[1] * 0.12);
+    let r = vc[0] * av[0], g = vc[1] * av[1], b = vc[2] * av[2]; const k = clamp((g - Math.max(r, b)) * 8, 0, 1), L = r * 0.3 + g * 0.59 + b * 0.11, f = lerp(1, 0.84 + 0.32 * (A[2] * 0.5 + B[0] * 0.5), k);
+    r = lerp(r, lerp(L, r, 0.7) * 1.06, k * 0.85) * f; g = lerp(g, lerp(L, g, 0.7), k * 0.85) * f; b = lerp(b, lerp(L, b, 0.7) * 0.82, k * 0.85) * f;
+    return [r, g, b, r * 0.299 + g * 0.587 + b * 0.114, (A[0] * 0.5 + B[1] * 0.5 - 0.5) * 0.9 + (C[1] - 0.5) * 0.4, sstep(0.62, 0.84, B[0] * 0.5 + C[1] * 0.5)];
+  }
+  /* The mown grass beside the road and the meadow's near edge, tuft by tuft: two crossed cards each, in the ground's own colour at its place. One instanced mesh per 64 m; each tuft shows up
+     to its own distance and sinks into the ground beyond it, so a mesh draws only as many as its distance from the camera asks for */
+  function soSopi(root, S, gMat, tex) {
+    const T = API.T, N = T.N, o = S.o, r = rng(5881), KB = soKerb(T), W = soWear(T), E = [-1, 1].map(sd => soPesekRob(T, sd)), av = (gMat.map && gMat.map.avgCol) || [0.35, 0.49, 0.22], vg = API.rbLook.sosnova.vg;
+    const LD = API.LOD || { tier: 2, dens: 1 }, dens = LD.dens, r0 = [18, 24, 30][LD.tier], r1 = [44, 56, 68][LD.tier], ch = new Map(), B = (v) => clamp(Math.round(v * 255), 0, 255);
+    const free = (x, z, m) => !(API.soAsfalt && API.soAsfalt(x, z, m)) && !o.naCesti(x, z, m);
+    const put = (x, y, z, w, h, vc, tall) => {
+      const t = soTon(x, z, vc, av); if (r() < t[5] * 0.8) return;
+      const c = r(), dry = sstep(-0.1, 0.55, t[4] + (r() - 0.5) * 1.1) * 0.8, f = 1.3 * (0.8 + 0.4 * r()), L = t[3], cell = dry > 0.42 ? (tall && c < 0.4 ? 2 : 0) : tall && c < 0.22 ? 2 : c < 0.8 ? 1 : 5;
+      const key = Math.floor(x / 64) + ',' + Math.floor(z / 64); let q = ch.get(key); if (!q) ch.set(key, q = { p: [], b: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] });
+      q.p.push(x, y, z); q.b.push(B(lerp(t[0], L * 1.5, dry) * f), B(lerp(t[1], L * 1.27, dry) * f), B(lerp(t[2], L * 0.74, dry) * f), cell, B(r()), B(w / 1.2), B(h / 1.2), 0);
+      [x, y, z].forEach((v, k) => { q.lo[k] = Math.min(q.lo[k], v); q.hi[k] = Math.max(q.hi[k], v); });
+    };
+    for (let i = 0; i < N; i++) for (const side of [-1, 1]) {
+      if (soPaved(i, side)) continue; const j = (i + 1) % N, sd = side > 0 ? 1 : 0, e = E[sd][i], bar = (side > 0 ? T.br : T.bl)[i], wr = W[sd][i], d0 = e ? e + 0.3 : T.w + (KB[sd][i] ? T.curbW + 0.06 : 0.07);
+      const zone = (a, b, m, fn) => {
+        if (b - a < 0.05) return; let c = (b - a) * T.ds * m * dens; c = Math.floor(c) + (r() < c % 1 ? 1 : 0);
+        while (c-- > 0) { const f = r(), d = a + r() * (b - a); fn(lerp(T.px[i], T.px[j], f) + lerp(T.nx[i], T.nx[j], f) * side * d, lerp(T.pz[i], T.pz[j], f) + lerp(T.nz[i], T.nz[j], f) * side * d, d, f); }
+      };
+      const inn = (x, z, d, f) => {   // (beside the road: short, thin where the cars run wide)
+        const g = soGruce(x, z, 2.2, 91); if (r() < wr * 0.8 * (1 - sstep(0.2, 1.6, d - d0)) || r() > 0.55 + g * 0.9 || !free(x, z, 0.04)) return;
+        put(x, lerp(T.hy[i] + o.vergeAt(i, side, d), T.hy[j] + o.vergeAt(j, side, d), f), z, 0.13 + r() * 0.13, 0.05 + r() * 0.07 + g * 0.04, vg, false);
+      };
+      zone(d0, Math.min(d0 + 0.55, bar - 0.1), 15, inn); zone(d0 + 0.55, Math.min(d0 + 2.2, bar - 0.1), 10, inn); zone(d0 + 2.2, bar - 0.1, 5, inn);
+      zone(bar + 0.6, bar + 17, 1.3, (x, z) => {   // (behind the barrier: the meadow, taller)
+        const nn = nrNear(x, z); if ((nn.i >= 0 && nn.dd < 0.3) || !free(x, z, 0.25) || o.excluded(x, z)) return;
+        const g = soGruce(x, z, 5, 92); put(x, nrGround(x, z), z, 0.3 + r() * 0.4, 0.16 + r() * 0.22 + g * 0.14, API.nrGCol ? API.nrGCol(x, z) : vg, true);
+      });
+    }
+    const g0 = new THREE.BufferGeometry(), P = [], U = [], NN = [];
+    for (const c of [0, 1]) for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { P.push(u - 0.5, v, c); U.push(u, v); NN.push(0, 1, 0); }
+    g0.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g0.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g0.setAttribute('normal', new THREE.Float32BufferAttribute(NN, 3)); g0.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]);
+    const m = new THREE.MeshLambertMaterial({ map: tex, alphaTest: 0.38, side: THREE.DoubleSide }), dyn = o.out.dyn, wind = dyn.wind || (dyn.wind = { value: 0 }); m.color.copy(gMat.color);
+    m.onBeforeCompile = (sh) => {   // (iP the foot; iC colour and cell; iQ turn, width, height, rank: the last ranks go first with the distance)
+      sh.uniforms.uWind = wind;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 iP; attribute vec4 iC, iQ; uniform float uWind; varying vec3 vSoC; varying float vSoD;')
+        .replace('#include <uv_vertex>', 'float soK = floor(iC.w * 255.0 + 0.5); vUv = vec2((mod(soK, 4.0) + 0.016 + uv.x * 0.968) / 4.0, ((soK < 3.5 ? 1.0 : 0.0) + 0.008 + uv.y * 0.984) / 2.0);')
+        .replace('#include <begin_vertex>', `float soR = ${r0.toFixed(1)} + iQ.w * ${(r1 - r0).toFixed(1)}, soF = 1.0 - smoothstep(soR * 0.78, soR, length((modelViewMatrix * vec4(iP, 1.0)).xyz)), soA = iQ.x * 6.2832 + position.z * 1.75, soB = iQ.y * 1.2, soH = iQ.z * 1.2 * soF, soP = iP.x * 0.31 + iP.z * 0.23, soU = position.y * soH * 0.16;
+          vec3 transformed = iP + vec3(cos(soA) * position.x * soB - sin(soA) * position.y * soH * 0.24 + soU * sin(uWind * 2.1 + soP), position.y * soH - 0.02, sin(soA) * position.x * soB + cos(soA) * position.y * soH * 0.24 + soU * 0.7 * sin(uWind * 1.63 + soP * 1.3));
+          vSoC = iC.rgb * (0.5 + 0.72 * position.y);`)
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvSoD = -mvPosition.z;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSoC; varying float vSoD;')
+        .replace('#include <map_fragment>', 'vec4 soT = texture2D(map, vUv); diffuseColor *= vec4(vSoC * soT.rgb / max(soT.a, 0.05), min(1.0, soT.a * (1.0 + vSoD * 0.03)));')
+        .replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront').replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront');
+    };
+    m.customProgramCacheKey = () => 'soSopi' + LD.tier;
+    for (const q of ch.values()) {
+      const n = q.p.length / 3, R = Array.from({ length: n }, (v, k) => k); for (let k = n - 1; k > 0; k--) { const j = Math.floor(r() * (k + 1)), t = R[k]; R[k] = R[j]; R[j] = t; }
+      const p = new Float32Array(n * 3), c = new Uint8Array(n * 4), d = new Uint8Array(n * 4);
+      R.forEach((k, t) => { for (let e = 0; e < 3; e++) p[t * 3 + e] = q.p[k * 3 + e]; for (let e = 0; e < 4; e++) { c[t * 4 + e] = q.b[k * 8 + e]; d[t * 4 + e] = q.b[k * 8 + 4 + e]; } d[t * 4 + 3] = B(1 - t / n); });
+      const G = new THREE.InstancedBufferGeometry(); for (const k of ['position', 'uv', 'normal']) G.setAttribute(k, g0.attributes[k]); G.setIndex(g0.index); G.instanceCount = n;
+      G.setAttribute('iP', new THREE.InstancedBufferAttribute(p, 3)); G.setAttribute('iC', new THREE.InstancedBufferAttribute(c, 4, true)); G.setAttribute('iQ', new THREE.InstancedBufferAttribute(d, 4, true));
+      const C = q.lo.map((v, k) => (v + q.hi[k]) / 2), H = q.lo.map((v, k) => (q.hi[k] - v) / 2); G.boundingSphere = new THREE.Sphere(new THREE.Vector3(...C), Math.hypot(...H) + 1.2);
+      const M = new THREE.Mesh(G, m); M.name = 'rob'; M.userData.rob = M.userData.lj = true; M.receiveShadow = true; M.matrixAutoUpdate = false; M.updateMatrix(); root.add(M);
+      M.onBeforeRender = (R, sc, cam) => { const e = cam.matrixWorld.elements, a = Math.hypot(Math.max(Math.abs(e[12] - C[0]) - H[0], 0), Math.max(Math.abs(e[14] - C[2]) - H[2], 0)); G.instanceCount = Math.ceil(n * clamp((r1 - a) / (r1 - r0), 0, 1)); };
+    }
+  }
   let soSoil = null;   // (this build's patches: begun in soExtra, before the roadside layers, drawn in soAfter)
   const soKerb = (T) => T._soKerb || (T._soKerb = [-1, 1].map(side => { const a = new Uint8Array(T.N); for (let i = 0; i < T.N; i++) if (T.curb[i] && (side * T.k[i] > 0 || Math.abs(T.k[i]) > 1 / 70)) a[i] = 1; return a; }));   // (where the builder draws a kerb: js/world-rbring.js)
   /* the strip: grains and dry blades over the asphalt's outer edge where no kerb closes it, trodden soil behind a kerb. Only a look: the asphalt keeps its width */
   function soEdge(soft, vergeAt, gapped) {
     const T = API.T, N = T.N, P = API.NR, W = soWear(T), KB = soKerb(T);
     for (const side of [-1, 1]) {
-      const cu = (i) => KB[side > 0 ? 1 : 0][i], wr = W[side > 0 ? 1 : 0]; let pr = -1, pg = null;
+      const cu = (i) => KB[side > 0 ? 1 : 0][i], wr = W[side > 0 ? 1 : 0], E = soPesekRob(T, side); let pr = -1, pg = null;
       const row = (g, i) => { const w = T.w, k = cu(i), cw = k ? T.curbW : 0, x0 = T.px[i], z0 = T.pz[i], n = P.n3(x0 * 0.9 + 33, z0 * 0.9 + side * 40), a = clamp(0.62 + wr[i] * 0.35 + (n - 0.5) * 0.5, 0.25, 1);
-        const O = k ? [w + cw - 0.1, w + cw + 0.05, w + cw + 0.45 + wr[i] * 0.5, w + cw + 1.0 + wr[i] * 0.9] : [w - 0.2 - wr[i] * 0.12, w + 0.02, w + 0.4 + wr[i] * 0.4, w + 0.95 + wr[i] * 0.9], A = [0, a, a * 0.9, 0];
-        const pts = O.map((o, q) => [x0 + T.nx[i] * side * o, T.hy[i] + (q === 0 ? (k ? 0.1 : 0.036) : q === 1 ? (k ? 0.05 : 0.04) : vergeAt(i, side, o) + 0.03), z0 + T.nz[i] * side * o]), v = 0.82 + n * 0.2, col = O.map((o, q) => [SO_SOIL[0] * v, SO_SOIL[1] * v, SO_SOIL[2] * v, A[q]]), U = pts.map(soft.uv);
+        const e = w + cw, O = k ? [e - 0.3, e - 0.04, e + 0.1, e + 0.5 + wr[i] * 0.5, e + 1.15 + wr[i] * 1.0] : [w - 0.8 - wr[i] * 0.5, w - 0.24, w + 0.03, w + 0.36 + wr[i] * 0.45, w + 0.95 + wr[i] * 1.1], A = [0, 0.13 + wr[i] * 0.16 + (n - 0.5) * 0.12, 0.5 + a * 0.12, 0.55 + a * 0.4, 0], Q = [0, 0, k ? 0.3 : 0.55, 1, 1];
+        const pts = O.map((o, q) => [x0 + T.nx[i] * side * o, T.hy[i] + (q < 2 ? (k ? 0.1 : 0.036) : q === 2 ? (k ? 0.05 : 0.04) : vergeAt(i, side, o) + 0.03), z0 + T.nz[i] * side * o]), v = 0.92 + n * 0.16, col = O.map((o, q) => soTla(v, A[q], Q[q])), U = pts.map(soft.uv);
         return side > 0 ? g.row(pts, col, U) : g.row(pts.reverse(), col.reverse(), U.reverse()); };
-      for (let i = 0; i <= N; i++) { const a = i % N, b = (i + 1) % N; if (gapped(a, side) || gapped(b, side) || cu(a) !== cu(b)) { pr = -1; continue; }
-        const g = soft.get(T.px[a], T.pz[a], 'r'); if (pr < 0 || pg !== g) pr = row(g, a); if (i === N) break; const q = row(g, b); g.link(pr, q, 0, 3); pr = q; pg = g; }
+      for (let i = 0; i <= N; i++) { const a = i % N, b = (i + 1) % N; if (E[a] || E[b] || gapped(a, side) || gapped(b, side) || cu(a) !== cu(b)) { pr = -1; continue; }
+        const g = soft.get(T.px[a], T.pz[a], 'r'); if (pr < 0 || pg !== g) pr = row(g, a); if (i === N) break; const q = row(g, b); g.link(pr, q, 0, 4); pr = q; pg = g; }
     }
   }
   // the outer edge of the sand (m from the road's middle, 0 where there is none), as the builder draws it (js/world-rbring.js: `o1`)
   function soPesekRob(T, side) {   // (its ends rounded off over 30 m, none past the barrier)
     const out = new Float32Array(T.N), o0 = T.w + T.curbW, bar = side > 0 ? T.br : T.bl;
     for (const [a, b, sd, wd] of T.def.gravelStrips || []) if (sd === side) for (let d = a; d < b; d += T.ds) {
-      const f = clamp(Math.min((d - a) / 30, (b - d) / 30), 0, 1), i = T.idx((((T.startS + d) % T.L) + T.L) % T.L);
+      const f = clamp(Math.min((d - a) / 30, (b - d) / 30), 0, 1), i = T.idx(T.startS + d);
       out[i] = Math.max(o0 + 0.04, Math.min(o0 + wd * Math.max(0.04, Math.sqrt(1 - (1 - f) * (1 - f))), bar[i] - 0.3)); }
     return out;
   }
   function soPesek(soft, vergeAt) {   // the sand lies there after the orthophoto; how it ends: washed and thrown out into the grass (assumed), not a line
-    const T = API.T, N = T.N, P = API.NR;
+    const T = API.T, N = T.N, P = API.NR, KB = soKerb(T);
     for (const side of [-1, 1]) {
       const E = soPesekRob(T, side); let pr = -1, pg = null;
-      const row = (g, i) => { const e = E[i], x0 = T.px[i], z0 = T.pz[i], n = P.n3(x0 * 0.7 + 90, z0 * 0.7 + side * 20), f = P.n3(x0 * 0.23 + 40, z0 * 0.23), a = clamp(0.72 + (n - 0.5) * 0.7, 0.35, 1), k = Math.min(1, (e - T.w - T.curbW) / 2.5);
-        const O = [e - (0.9 + f) * k, e - 0.3 * k, e + 0.15 + n * 0.5, e + 0.7 + f * 1.5], v = 0.86 + n * 0.2, col = [0, a, a * 0.85, 0].map(q => [SO_SOIL[0] * 1.12 * v, SO_SOIL[1] * 1.08 * v, SO_SOIL[2] * v, q]);
-        const pts = O.map(o => [x0 + T.nx[i] * side * o, T.hy[i] + vergeAt(i, side, o) + 0.065, z0 + T.nz[i] * side * o]), U = pts.map(soft.uv);
+      const row = (g, i) => { const e = E[i], x0 = T.px[i], z0 = T.pz[i], n = P.n3(x0 * 0.7 + 90, z0 * 0.7 + side * 20), f = P.n3(x0 * 0.23 + 40, z0 * 0.23), b = T.w + T.curbW, v = 0.94 + n * 0.14, m = Math.max(b + 0.12, e + 0.03), k = KB[side > 0 ? 1 : 0][i];
+        const O = [b - 0.42 - f * 0.5, b - 0.05, b + 0.05, lerp(b, m, 0.35), lerp(b, m, 0.7), m, e + 0.35 + n * 0.6, e + 0.9 + f * 1.8], A = [0, 0.16 + n * 0.16, 0.96, 1, 1, 0.94, 0.5, 0], col = O.map((o, q) => soTla(v, A[q], o - T.w, 1));
+        const pts = O.map((o, q) => [x0 + T.nx[i] * side * o, T.hy[i] + (q < 2 ? (k ? 0.1 : 0.04) : Math.max(vergeAt(i, side, o) + 0.065, q < 6 ? 0.062 : -9)), z0 + T.nz[i] * side * o]), U = pts.map(soft.uv);   // (the shared sand lies level with the road: this lies on it, some of it thrown over the kerb)
         return side > 0 ? g.row(pts, col, U) : g.row(pts.reverse(), col.reverse(), U.reverse()); };
       for (let i = 0; i <= N; i++) { const a = i % N, b = (i + 1) % N; if (!E[a] || !E[b]) { pr = -1; continue; }
-        const g = soft.get(T.px[a], T.pz[a], 'r'); if (pr < 0 || pg !== g) pr = row(g, a); if (i === N) break; const q = row(g, b); g.link(pr, q, 0, 3); pr = q; pg = g; }
+        const g = soft.get(T.px[a], T.pz[a], 'r'); if (pr < 0 || pg !== g) pr = row(g, a); if (i === N) break; const q = row(g, b); g.link(pr, q, 0, 7); pr = q; pg = g; }
     }
   }
   // no strip where the asphalt goes on past the road's edge: the wide asphalt right of the finish straight, the links joining it (js/world-sosnova-obcestje.js)
@@ -537,9 +643,9 @@
     if (!API.soAsfalt) return false; const o = T.w + (soKerb(T)[side > 0 ? 1 : 0][i] ? T.curbW : 0) + 0.7; return API.soAsfalt(T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o, 0.6);
   }
   API.soObris = (P) => { if (soSoil && API.T === soSoil.T) soSoil.soft.obris(P); };   // (asked by js/world-sosnova-stavbe.js while the scenery is built)
-  function soAfter({ root }) {   // (after the terrain, the verges and every roadside layer)
+  function soAfter({ root, gMat }) {   // (after the terrain, the verges and every roadside layer)
     const B = API.chaseBt; if (B) for (const k of ['mehka', 'snop', 'bush']) if (B[k] && B[k].so) B[k] = null; const S = soSoil; soSoil = null; if (!S) return;
-    ownRnd(() => { const t = soGritTex(); S.out.ownTex.push(t); S.soft.done(root, t); const g = soTravaTex(); S.out.ownTex.push(g); soRob(S.tr, S.o); S.tr.done(root, g); });
+    ownRnd(() => { S.soft.done(root, gMat); const g = soTravaTex(); S.out.ownTex.push(g); soRob(S.tr, S.o); S.tr.done(root, g); soSopi(root, S, gMat, g); });
   }
 
   // LK.extra: the streams, the power lines, the buildings round the paddock and by the circuit (OSM outlines as boxes: plaster

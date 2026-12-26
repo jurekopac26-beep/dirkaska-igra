@@ -61,6 +61,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     turns: [[-48.2,-0.2],[-95.7,20.3],[-75.9,-26.7],[-88.1,-48.2],[-84.1,-124.2],[-142.2,-145.1],[-243.7,1.9],[-37.4,-230.5],[35,-141.3],[68.4,-136.9],[90.9,-65.2],[2.3,-97],[-3.1,-31.7],[152.8,-1.4]],   // the corners' apexes: the left past the line, the lower hairpin, the chicane (2), the long left (2), the west hairpin, the fast right, the esses (2), the east hairpin, the double left (2), the last hairpin
     walls: [[-110, 20, -1, 4, 20], [600, 670, -1, 9, 15], [70, 88, -1, 3.5, 10], [186, 212, -1, 3.5, 14], [296, 312, -1, 3.5, 10], [1076, 1092, -1, 3.5, 10], [164, 174, 1, 3.5, 8], [218, 242, 1, 3.5, 10], [1114, 1126, 1, 3.5, 8]],   // the barriers this side of the paddock's buildings by the finish straight and of the stream left of the long right
     noGravel: true,   // grass past the kerbs, but for:
+    noTufts: true,   // the shared verge clumps make way for this track's own blades (js/world-sosnova.js, soSopi)
     gravelStrips: [[505, 610, -1, 6.5], [718, 755, -1, 5], [918, 985, -1, 6], [1548, 1590, -1, 7]],   // the sand [from, to, side, width past the kerb], after the orthophoto: the west hairpin, the long right over the stream, the fast right, the last hairpin
     verge: [[0, 90, 0, 'asphalt'], [1632, 1691, 0, 'asphalt']],   // the wide asphalt right of the finish straight
     wide: [[1650, 1686, 1, 4.8, 28]],   // and the barrier there moved out, as far as the leg beside it leaves room
