@@ -148,21 +148,45 @@
      A a spray of leaves of three to five leaflets (tecoma, Tabebuia pallida), B twigs of small leaves (guava, privet) ---- */
   const cellOf = (x, y, X, Y) => [x / 512, y / 256, X / 512, Y / 256], CUT = 0.45;
   const CELL = { A: cellOf(2, 2, 126, 126), B: cellOf(130, 2, 254, 126), C: cellOf(0, 128, 128, 256), G: cellOf(130, 128, 254, 254), F: cellOf(256, 2, 320, 126), V: cellOf(320, 2, 384, 126), E: cellOf(386, 2, 510, 126), S: cellOf(386, 128, 510, 254), H: cellOf(258, 130, 382, 254) };
-  let leafT = null;
-  function leafTex() {
-    const q = LOD.tier === 0 ? 1 : 2, W = 512 * q, H = 256 * q; if (leafT && leafT.image.width === W) return leafT;
-    const { PI, abs, ceil, cos, exp, floor, hypot, max, min, pow, round, sin, sqrt } = Math, D = new Uint8Array(W * H * 4), R = rng(7877), LT = []; for (let i = 0; i <= 64; i++) LT.push(sin(PI * pow(i / 64, 0.8))); const LANCE = (t) => LT[t * 64 | 0];
-    // one leaf (units: 1/512 of the picture's width): from its foot (x, y) along a, l long, at most w to each side, its tip bend aside; c its light, y its yellow; kept in the cell b
-    const put = (b, x, y, a, l, w, c, ye, bend, form) => {
+  /* the pen of the pictures of leaves and grass: into the picture D (W texels wide, q texels to a unit) one leaf at a time, from its foot (x, y) along a, l long, at most w to
+     each side, its tip bend aside; c its light, y its yellow; kept in the cell b; foot, up: the light at its foot and how much more at its tip */
+  const LT = []; for (let i = 0; i <= 64; i++) LT.push(Math.sin(Math.PI * Math.pow(i / 64, 0.8)));
+  const LANCE = (t) => LT[t * 64 | 0];
+  const pen = (D, W, q, foot = 0.82, up = 0.2) => { const { abs, ceil, cos, floor, max, min, round, sin } = Math;
+    return (b, x, y, a, l, w, c, ye, bend, form) => {
       const ca = cos(a), sa = sin(a), m = w + abs(bend || 0) + 1, X = x + ca * l, Y = y + sa * l, f = form || LANCE;
       const i0 = max(b[0] * q, floor((min(x, X) - m) * q)), i1 = min(b[2] * q - 1, ceil((max(x, X) + m) * q)), j0 = max(b[1] * q, floor((min(y, Y) - m) * q)), j1 = min(b[3] * q - 1, ceil((max(y, Y) + m) * q));
       for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
         const dx = (i + 0.5) / q - x, dy = (j + 0.5) / q - y, t = (dx * ca + dy * sa) / l; if (t < 0 || t > 1) continue;
         const s = dy * ca - dx * sa - (bend || 0) * t * t, e0 = (w * f(t, s) - abs(s)) * q + 0.5; if (e0 <= 0) continue;
-        const e = e0 > 1 ? 1 : e0, v = 255 * c * (w > 1.8 && abs(s) * q < 0.7 ? 1.14 : s > 0 ? 1 : 0.84) * (0.82 + 0.2 * t), k = (j * W + i) * 4, A = D[k + 3] / 255, o = e + A * (1 - e), p = e / o;
+        const e = e0 > 1 ? 1 : e0, v = 255 * c * (w > 1.8 && abs(s) * q < 0.7 ? 1.14 : s > 0 ? 1 : 0.84) * (foot + up * t), k = (j * W + i) * 4, A = D[k + 3] / 255, o = e + A * (1 - e), p = e / o;
         D[k] = min(255, D[k] + (v * (1 + ye) - D[k]) * p); D[k + 1] = min(255, D[k + 1] + (v - D[k + 1]) * p); D[k + 2] = min(255, D[k + 2] + (v * (1 - ye * 1.1) - D[k + 2]) * p); D[k + 3] = round(o * 255);
       }
     };
+  };
+  /* a picture with cut edges made into a texture: the empty texels take the leaves' mean colour, a little darker (no pale hem), and every cell (C: parts of the picture
+     [u0, v0, u1, v1]) stays as full in each smaller copy as in the full one (averaged alpha would thin it out with the distance) */
+  function cutTex(D, W, H, C, wrap) {
+    const { ceil, max, min } = Math, M = [{ data: D, width: W, height: H }];
+    const lim = ceil(CUT * 255), hist = new Uint32Array(256), cover = C.map((c) => {
+      const x0 = c[0] * W, x1 = c[2] * W, y0 = c[1] * H, y1 = c[3] * H; let n = 0, a = 0, r = 0, g = 0, l = 0;
+      for (let j = y0; j < y1; j++) for (let i = x0, k = (j * W + x0) * 4; i < x1; i++, k += 4) { n++; if (D[k + 3] >= lim) { a++; r += D[k]; g += D[k + 1]; l += D[k + 2]; } }
+      r *= 0.8 / a; g *= 0.8 / a; l *= 0.8 / a; for (let j = y0; j < y1; j++) for (let i = x0, k = (j * W + x0) * 4; i < x1; i++, k += 4) if (!D[k + 3]) { D[k] = r; D[k + 1] = g; D[k + 2] = l; }
+      return a / n; });
+    for (let w = W / 2, h = H / 2; w >= 1; w >>= 1, h >>= 1) {
+      const P = M[M.length - 1], S = P.data, sw = P.width, hh = max(1, h), E = new Uint8Array(w * hh * 4), dn = P.height > 1 ? sw * 4 : 0;
+      for (let j = 0, o = 0; j < hh; j++) for (let i = 0; i < w; i++, o += 4) { const k = (j * 2 * sw + i * 2) * 4, p = [k, k + 4, k + dn, k + dn + 4]; let r = 0, g = 0, l = 0, a = 0, n = 0; for (let z = 0; z < 4; z++) { const e = p[z], A = S[e + 3] + 1; r += S[e] * A; g += S[e + 1] * A; l += S[e + 2] * A; a += S[e + 3]; n += A; } E[o] = r / n; E[o + 1] = g / n; E[o + 2] = l / n; E[o + 3] = a / 4; }
+      if (h >= 8) C.forEach((c, m) => { if (cover[m] > 0.99) return; const x0 = c[0] * w, x1 = c[2] * w, y0 = c[1] * h, y1 = c[3] * h; hist.fill(0); for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) hist[E[(j * w + i) * 4 + 3]]++;
+        let left = cover[m] * (x1 - x0) * (y1 - y0), v = 255; while (v > 1 && (left -= hist[v]) > 0) v--; const f = min(4, lim / v); for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) { const k = (j * w + i) * 4 + 3; E[k] = min(255, E[k] * f); } });
+      M.push({ data: E, width: w, height: hh });
+    }
+    return API.ownRnd(() => { const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.mipmaps = M; t.generateMipmaps = false; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; if (wrap) t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true; return t; });
+  }
+  let leafT = null;
+  function leafTex() {
+    const q = LOD.tier === 0 ? 1 : 2, W = 512 * q, H = 256 * q; if (leafT && leafT.image.width === W) return leafT;
+    const { PI, abs, ceil, cos, exp, floor, hypot, max, min, pow, round, sin, sqrt } = Math, D = new Uint8Array(W * H * 4), R = rng(7877);
+    const put = pen(D, W, q);   // (units: 1/512 of the picture's width)
     // the shade a cluster of leaves throws on the leaves below it
     const dim = (b, x, y, r, k) => {
       for (let j = max(b[1] * q, floor((y - r) * q)), J = min(b[3] * q - 1, ceil((y + r) * q)); j <= J; j++) for (let i = max(b[0] * q, floor((x - r) * q)), I = min(b[2] * q - 1, ceil((x + r) * q)); i <= I; i++) {
@@ -202,20 +226,8 @@
     // H: a curtain of lianas: strands that hang (v up), small leaves along them, their ends uneven
     b = box(256, 128, 384, 256); for (let i = 0; i < 26; i++) { const x = 262 + 116 * ((i * 7) % 26 + 0.5) / 26 + (R() - 0.5) * 4, l = 70 + R() * 50, c = 0.6 + 0.4 * i / 26; for (let t = 0; t < l; t += 3.4) for (const sd of [-1, 1]) put(b, x + sin(t * 0.09 + i) * 2.4, 254 - t, -PI / 2 + sd * (0.7 + R() * 0.5), 6 + R() * 3, 1.9, c * (0.86 + R() * 0.24), (R() - 0.4) * 0.16); }
     // the share of each cell that is drawn, kept in every smaller copy; the empty texels take the leaves' mean colour, a little darker (no pale hem)
-    const M = [{ data: D, width: W, height: H }], C = []; for (const [x, y, w] of [[0, 0, 2], [2, 0, 2], [0, 2, 2], [2, 2, 2], [4, 0, 1], [5, 0, 1], [6, 0, 2], [4, 2, 2], [6, 2, 2]]) C.push([x / 8, y / 4, (x + w) / 8, (y + 2) / 4]);
-    const lim = ceil(CUT * 255), hist = new Uint32Array(256), cover = C.map((c) => {
-      const x0 = c[0] * W, x1 = c[2] * W, y0 = c[1] * H, y1 = c[3] * H; let n = 0, a = 0, r = 0, g = 0, l = 0;
-      for (let j = y0; j < y1; j++) for (let i = x0, k = (j * W + x0) * 4; i < x1; i++, k += 4) { n++; if (D[k + 3] >= lim) { a++; r += D[k]; g += D[k + 1]; l += D[k + 2]; } }
-      r *= 0.8 / a; g *= 0.8 / a; l *= 0.8 / a; for (let j = y0; j < y1; j++) for (let i = x0, k = (j * W + x0) * 4; i < x1; i++, k += 4) if (!D[k + 3]) { D[k] = r; D[k + 1] = g; D[k + 2] = l; }
-      return a / n; });
-    for (let w = W / 2, h = H / 2; w >= 1; w >>= 1, h >>= 1) {
-      const P = M[M.length - 1], S = P.data, sw = P.width, hh = max(1, h), E = new Uint8Array(w * hh * 4), dn = P.height > 1 ? sw * 4 : 0;
-      for (let j = 0, o = 0; j < hh; j++) for (let i = 0; i < w; i++, o += 4) { const k = (j * 2 * sw + i * 2) * 4, p = [k, k + 4, k + dn, k + dn + 4]; let r = 0, g = 0, l = 0, a = 0, n = 0; for (let z = 0; z < 4; z++) { const e = p[z], A = S[e + 3] + 1; r += S[e] * A; g += S[e + 1] * A; l += S[e + 2] * A; a += S[e + 3]; n += A; } E[o] = r / n; E[o + 1] = g / n; E[o + 2] = l / n; E[o + 3] = a / 4; }
-      if (h >= 8) C.forEach((c, m) => { if (cover[m] > 0.99) return; const x0 = c[0] * w, x1 = c[2] * w, y0 = c[1] * h, y1 = c[3] * h; hist.fill(0); for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) hist[E[(j * w + i) * 4 + 3]]++;
-        let left = cover[m] * (x1 - x0) * (y1 - y0), v = 255; while (v > 1 && (left -= hist[v]) > 0) v--; const f = min(4, lim / v); for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) { const k = (j * w + i) * 4 + 3; E[k] = min(255, E[k] * f); } });
-      M.push({ data: E, width: w, height: hh });
-    }
-    return API.ownRnd(() => { const t = leafT = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.mipmaps = M; t.generateMipmaps = false; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; return t; });
+    const C = []; for (const [x, y, w] of [[0, 0, 2], [2, 0, 2], [0, 2, 2], [2, 2, 2], [4, 0, 1], [5, 0, 1], [6, 0, 2], [4, 2, 2], [6, 2, 2]]) C.push([x / 8, y / 4, (x + w) / 8, (y + 2) / 4]);
+    return leafT = cutTex(D, W, H, C);
   }
 
   // a card with a cell of the picture: its middle p, facing n (unit), turned by t, hw and hh half its width and height; the light of its corners by shade(x, y, z)
@@ -335,6 +347,40 @@
   /* ---- the verges (def's barrier stands wide of the road): mown by the asphalt over three quarters of the way to the barrier (the user's choice, 23. 12. 2026: a wider strip; half before), tall grass over the outer quarter up to the barrier and past it,
      low bushes behind it at the forest's edge (the bank of grass and shrubs of a tropical roadside; the width of the mown strip is not in a source). Soft
      grass alone before the barrier (nothing there collides); none on the side roads, the car parks, the controls' ground; own random stream ---- */
+  /* ---- the turf: close grass as the camera behind the car sees it, from above: tufts of blades over tufts, dark between them. One seamless picture, TURF metres a side,
+     its colour near grey: the greens stay in the ground's own colours, and on the whole it does not change them (it is laid on divided by its mean); in its alpha wide soft
+     patches. No file: drawn here ---- */
+  const TURF = 4;
+  let turfT = null, turfM = null;
+  function turfTex() {
+    const S = LOD.tier === 0 ? 256 : 512; if (turfT && turfT.image.width === S) return turfT;
+    const D = new Uint8Array(S * S * 4), R = rng(8301), put = pen(D, S, S / 512, 0.42, 0.72), B = [0, 0, 512, 512], wide = lattice(8302, 3, 3), fine = lattice(8303, 9, 9), hg = lattice(8304, 5, 5), n = 1500, sum = [0, 0, 0];
+    for (let k = 0; k < D.length; k += 4) { D[k] = 82; D[k + 1] = 78; D[k + 2] = 56; D[k + 3] = 255; }
+    for (let i = 0; i < n; i++) {   // (a later tuft stands over the earlier ones and is lighter; m blades round its middle)
+      const x = R() * 512, y = R() * 512, r = (13 + 15 * R()) * (0.7 + 0.65 * hg(x / 512, y / 512)), dry = R() < 0.13 ? 0.14 + R() * 0.22 : R() * 0.06, c = (0.5 + 0.44 * i / n) * (0.84 + R() * 0.32), m = 7 + Math.floor(R() * 6), a0 = R() * TAU;
+      for (let j = 0; j < m; j++) {
+        const a = a0 + TAU * (j + R() * 0.8) / m, l = r * (0.65 + R() * 0.55), wd = 1.15 + R() * 0.75, be = (R() - 0.5) * r * 0.5, lt = c * (0.86 + R() * 0.28), ye = dry + (R() < 0.07 ? 0.16 : 0);
+        for (const X of x < 40 ? [x, x + 512] : x > 472 ? [x, x - 512] : [x]) for (const Y of y < 40 ? [y, y + 512] : y > 472 ? [y, y - 512] : [y]) put(B, X, Y, a, l, wd, lt, ye, be);
+      }
+    }
+    for (let j = 0, k = 0; j < S; j++) for (let i = 0; i < S; i++, k += 4) { D[k + 3] = 255 * (0.6 * wide(i / S, j / S) + 0.4 * fine(i / S, j / S)); for (let c = 0; c < 3; c++) sum[c] += D[k + c]; }
+    turfM = sum.map(v => v / (S * S * 255));
+    return API.ownRnd(() => { const t = turfT = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t; });
+  }
+  /* the turf laid on the verge and on the ground, by the place on the map (vUv: x / 10, -z / 10; the same on both, no seam between them). Grass is what the ground's own
+     colours make green; bare earth, gravel and rock keep the grit's picture. Two sizes of it, turned to each other, change over in patches a few metres wide */
+  function turf(root, out, tMat, st) {
+    const tex = turfTex(), grit = API.vrGritTex(), U = { value: tex }, d = grit.image.getContext('2d').getImageData(0, 0, grit.image.width, grit.image.height).data, k = 10 / TURF, f = (v) => v.toFixed(4); let g = 0; for (let i = 0; i < d.length; i += 4) g += d[i]; g /= d.length / 4 * 255; out.ownTex.push(tex);
+    const part = ['vec2 caQ = vec2( 0.83 * vUv.x - 0.56 * vUv.y, 0.56 * vUv.x + 0.83 * vUv.y );',
+      'float caM = texture2D( caTurf, caQ * 0.41 ).a, caF = texture2D( caTurf, caQ * 1.3 + 0.2 ).a, caW = smoothstep( -0.03, 0.05, vColor.g - vColor.r );',
+      'vec3 caG = mix( texture2D( caTurf, vUv * ' + f(k) + ', -0.6 ).rgb, texture2D( caTurf, caQ * ' + f(k * 0.72) + ' + 0.37, -0.6 ).rgb, smoothstep( 0.42, 0.58, caM ) ) * vec3( ' + turfM.map(v => f(g / v)).join(', ') + ' );',
+      'caG *= ( 0.8 + 0.4 * caF ) * mix( vec3( 1.08, 1.0, 0.82 ), vec3( 0.94, 1.01, 1.04 ), caM );'].join('\n');
+    const lay = (m, name, fn) => { const was = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (sh, r) => { was.call(m, sh, r); sh.uniforms.caTurf = U; sh.fragmentShader = fn(sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D caTurf;')); }; m.customProgramCacheKey = () => name + key; m.needsUpdate = true; };
+    const seen = new Set(); root.traverse((o) => { const m = o.material; if (o.isMesh && m && m.isMeshLambertMaterial && m.map === grit) seen.add(m); }); st.turf = seen.size;
+    seen.forEach((m) => lay(m, 'caTurf|', (s) => s.replace('#include <map_fragment>', part + '\ndiffuseColor.rgb *= mix( texture2D( map, vUv ).rgb, caG, caW );')));
+    lay(tMat, 'caTurfGround|', (s) => s.replace('#include <color_fragment>', '#include <color_fragment>\n' + part + '\ncaW *= ( 1.0 - pkSc ) * ( 1.0 - smoothstep( 0.08, 0.45, pkSt ) );\ndiffuseColor.rgb *= mix( vec3( 1.0 ), caG / max( pkG, 0.25 ), caW ); pkE *= 1.0 - caW;'));
+  }
+
   function verges(root, out, matV, excluded, st) {
     const dens = Math.min(1, LOD.dens != null ? LOD.dens : 1), lo = LOD.tier === 0, R = rng(LOOK.seed + 1301), G = caGround, w = T.w;
     const mat = API.tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), wind = mat.onBeforeCompile; mat.map = leafTex(); mat.alphaTest = CUT;   // (the tufts cut out of the leaves' picture)
@@ -879,7 +925,7 @@
     carParks(scen, root, out, pulls, st);
     footway(root, out, vergeAt, st);
     st.dan = danLevel(); if (st.dan) raceDay(scen, out, CR, excluded, st.dan, st);
-    foliage(root, out, st); st.walls = rocks(root, out, tMat); farLod(root, out, st);
+    foliage(root, out, st); st.walls = rocks(root, out, tMat); turf(root, out, tMat, st); farLod(root, out, st);
     out.chamarel = st;   // (what was built: the tests)
   };
 
