@@ -400,15 +400,17 @@
     12: { spec: 1.4, env: 1.2, jambs: true }, 13: { spec: 1.5, pearl: 1, env: 1.2 }, 14: { spec: 1.5, cham: 1.25, env: 1.2 }, 15: { spec: 1.8, env: 1.4 }, 16: { spec: 2, env: 1.5, metal: 0.3 } };
   // crte: the stripes' sheen (spec, metal, pearl, refl: they glow back at night)
   const SFIN = { 7: { spec: 1.3, metal: 0.8 }, 8: { refl: 1 }, 9: { spec: 1.3 }, 10: { spec: 1.3 }, 11: { spec: 1.4, metal: 0.9 }, 12: { spec: 1.4, pearl: 1 }, 13: { spec: 1.3 }, 15: { spec: 1.6 }, 16: { spec: 1.8, metal: 0.4 } };
-  // zatemnitev: the glass's tint colour and how much of it, mirror (its sky), cham (a hue turning with the angle)
-  const TINT = { 1: { c: [0.03, 0.035, 0.04], a: 0.35 }, 2: { c: [0.03, 0.035, 0.04], a: 0.65 }, 3: { c: [0.015, 0.015, 0.02], a: 0.9 }, 4: { c: [0.18, 0.34, 0.62], a: 0.6, mirror: 1 },
-    5: { c: [0.1, 0.1, 0.11], a: 0.4, mirror: 0.4 }, 6: { c: [0.06, 0.06, 0.07], a: 0.7, mirror: 0.4 }, 7: { c: [0.55, 0.57, 0.6], a: 0.65, mirror: 1.2 }, 8: { c: [0.02, 0.02, 0.025], a: 0.9, mirror: 0.4 },
-    9: { c: [0.04, 0.04, 0.04], a: 0.35 }, 10: { c: [0.03, 0.03, 0.03], a: 0.65 }, 11: { c: [0.01, 0.01, 0.012], a: 0.9 }, 12: { c: [0.32, 0.16, 0.42], a: 0.55, mirror: 0.6, cham: 1 },
+  // zatemnitev: the glass's tint colour and how much of it, mirror (its sky), cham (a hue turning with the angle), ext: how far the film
+  // goes (1 only the glass behind the front doors, 2 all but the windscreen, none: the whole car's glass): every level covers more
+  const TINT = { 1: { c: [0.03, 0.035, 0.04], a: 0.35 }, 2: { c: [0.012, 0.014, 0.018], a: 0.86, ext: 1 }, 3: { c: [0.015, 0.015, 0.02], a: 0.9 }, 4: { c: [0.18, 0.34, 0.62], a: 0.6, mirror: 1 },
+    5: { c: [0.1, 0.1, 0.11], a: 0.4, mirror: 0.4 }, 6: { c: [0.06, 0.06, 0.07], a: 0.7, mirror: 0.4 }, 7: { c: [0.6, 0.63, 0.67], a: 0.72, mirror: 1.2, ext: 2 }, 8: { c: [0.02, 0.02, 0.025], a: 0.9, mirror: 0.4 },
+    9: { c: [0.04, 0.04, 0.04], a: 0.35 }, 10: { c: [0.03, 0.03, 0.03], a: 0.65 }, 11: { c: [0.01, 0.01, 0.012], a: 0.9 }, 12: { c: [0.5, 0.08, 0.85], a: 0.86, cham: 0.9 },
     13: { c: [0.08, 0.1, 0.14], a: 0.12 }, 14: { c: [0.04, 0.05, 0.07], a: 0.35 }, 15: { c: [0.03, 0.035, 0.05], a: 0.65 }, 16: { c: [0.012, 0.014, 0.02], a: 0.9 } };
   // luc_pod_avtom: the colours (hex), the mode (steady, duo: front and rear, brake: brighter red when braking, breath, cycle, rainbow, run:
-  // the colours running round the car, blink: amber at the sides when it turns), rings (in the wheels too), k (how bright)
-  const GLOW = { 1: { c: [0x2a6dff] }, 2: { c: [0x18e0d0] }, 3: { c: [0xa040ff] }, 4: { c: [0xff2a2a] }, 5: { c: [0x20d0ff, 0xff30c0], mode: 'duo' }, 6: { c: [0x20d0ff, 0xff30c0], mode: 'duo', brake: true },
-    7: { c: [0x20d0ff, 0xff30c0], mode: 'duo', k: 1.15 }, 8: { c: [0xa040ff], mode: 'breath' }, 9: { mode: 'cycle' }, 10: { mode: 'rainbow' }, 11: { mode: 'run' }, 12: { c: [0x20d0ff], blink: true },
+  // the colours running round the car, blink: amber at the sides when it turns), rings (in the wheels too), k (how bright), w and x: how far
+  // the light reaches past the car's sides and past its ends (m; x under 0: only along the sills): every level a wider pool
+  const GLOW = { 1: { c: [0x2a6dff], w: 0.34, x: -0.4 }, 2: { c: [0x18e0d0] }, 3: { c: [0xa040ff] }, 4: { c: [0xff2a2a] }, 5: { c: [0x20d0ff, 0xff30c0], mode: 'duo', w: 0.75, x: 0.75, k: 1.15 }, 6: { c: [0x20d0ff, 0xff30c0], mode: 'duo', brake: true },
+    7: { c: [0x20d0ff, 0xff30c0], mode: 'duo', k: 1.15 }, 8: { c: [0xa040ff], mode: 'breath' }, 9: { mode: 'cycle' }, 10: { mode: 'rainbow' }, 11: { mode: 'run', w: 1.25, x: 1.3, k: 1.3, rings: true }, 12: { c: [0x20d0ff], blink: true },
     13: { c: [0x9fd4ff], k: 1.3 }, 14: { c: [0x2a6dff], rings: true }, 15: { c: [0xff2020], k: 1.3 }, 16: { mode: 'run', rings: true, brake: true, k: 1.2 } };
   DELI.look = { FIN, SFIN, TINT, GLOW };
 
@@ -431,7 +433,7 @@
           'if (uDlB.x * dlP > 0.0) diffuseColor.rgb = max(dlHue(diffuseColor.rgb, (dlF * 2.4 - 0.5) * uDlB.x), vec3(0.0));',
           'float dlM = uDlA.z * dlP + uDlS.y * dlS; diffuseColor.rgb *= mix(1.0, 1.28 - 0.62 * dlF, dlM);',
           'float dlPe = uDlA.w * dlP + uDlS.z * dlS; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.55 + vec3(0.45, 0.4, 0.47), clamp(dlPe * dlF * dlF * 1.6, 0.0, 1.0));',
-          '#ifdef USE_COLOR', 'float dlGl = 1.0 - step(0.05, min(distance(vColor.rgb, vec3(0.1, 0.13, 0.19)), distance(vColor.rgb, vec3(0.04, 0.05, 0.08))));', '#else', 'float dlGl = 0.0;', '#endif',
+          '#ifdef USE_COLOR', 'float dlGl = step(-0.5, vDl) * (1.0 - step(0.05, min(distance(vColor.rgb, vec3(0.1, 0.13, 0.19)), distance(vColor.rgb, vec3(0.04, 0.05, 0.08)))));', '#else', 'float dlGl = 0.0;', '#endif',
           '{ vec3 gc = mix(diffuseColor.rgb, uDlG.rgb, uDlG.a); if (uDlG2.y > 0.0) gc = max(dlHue(gc, dlF * 3.0 * uDlG2.y), vec3(0.0)); diffuseColor.rgb = mix(diffuseColor.rgb, gc, dlGl); }'].join('\n'))
         .replace('#include <specularmap_fragment>', '#include <specularmap_fragment>\nspecularStrength *= mix(1.0, uDlA.x, dlP) * mix(1.0, uDlS.x, dlS) * mix(1.0, uDlG2.x > 0.0 ? 1.0 + uDlG2.x * 1.5 : 1.0 - 0.7 * uDlG.a, dlGl);\ncgD = max(cgD, uDlA.y * dlP);')
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * (uDlB.y * dlS + dlR) * uDlN * 0.7;');
@@ -440,13 +442,31 @@
     if (fin.env != null) mat.reflectivity = (mat.reflectivity || 0.2) * fin.env;
     return N;
   }
-  // the attribute aDl: 1 the paint's vertices, 0.66 the stripes', 0.33 a reflective decal's (its triangles: geo.userData.deli[id]); the
+  // the glass a tint leaves clear (its reach ext: 1 all but the panes behind the front doors, 2 the windscreen), by triangles: the panes by
+  // their colours as render.js' findGlass has them, a front door's by its range; a car with (almost) no glass behind the doors (a lorry's cab,
+  // a coupe): its side windows are tinted too
+  function clearGlass(geo, ext) {
+    const p = geo.attributes.position.array, c = geo.attributes.color && geo.attributes.color.array, RG = (geo.userData && geo.userData.ranges) || {}, F = [], out = [[], []]; if (!c) return [];
+    const is = (i, r, g, b) => Math.abs(c[i] - r) < 0.02 && Math.abs(c[i + 1] - g) < 0.02 && Math.abs(c[i + 2] - b) < 0.02, glass = (i) => is(i, 0.1, 0.13, 0.19) || is(i, 0.04, 0.05, 0.08);
+    for (const n of ['doorL', 'doorR']) if (RG[n]) for (const r of [RG[n].o, RG[n].i]) if (r && r[1] > r[0]) F.push(r);
+    let back = 0;
+    for (let t = 0; t < p.length / 9; t++) { const o = t * 9; if (!glass(o) || !glass(o + 3) || !glass(o + 6)) continue;
+      const ax = p[o + 3] - p[o], ay = p[o + 4] - p[o + 1], az = p[o + 5] - p[o + 2], bx = p[o + 6] - p[o], by = p[o + 7] - p[o + 1], bz = p[o + 8] - p[o + 2];
+      const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx, l = Math.hypot(nx, ny, nz) || 1, cx = (p[o] + p[o + 3] + p[o + 6]) / 3, d = F.some(r => t * 3 >= r[0] && t * 3 < r[1]);
+      if (d || (!F.length && Math.abs(nz / l) > 0.45)) out[1].push(t);
+      else if (Math.abs(nz / l) <= 0.45 && (Math.abs(nx / l) > 0.3 ? nx > 0 : cx > 0)) out[0].push(t);
+      else back += l / 2; }
+    return ext === 2 || back < 0.12 ? out[0] : out[0].concat(out[1]);
+  }
+  // the attribute aDl: 1 the paint's vertices, 0.66 the stripes', 0.33 a reflective decal's (its triangles: geo.userData.deli[id]), -1 the
+  // glass a tint leaves clear; the
   // paint's shut faces (barva 12: the lining behind a painted panel, its twin) a shade of the paint
-  function dressGeo(geo, decals, jambs, color) {
+  function dressGeo(geo, decals, jambs, color, tint) {
     const U = geo.userData, nv = geo.attributes.position.count, a = new Float32Array(nv);
     for (const i of U.paint.i) if (i < nv) a[i] = 1;
     for (const i of U.strp.i) if (i < nv) a[i] = 0.66;
     for (const id of decals) for (const [s0, s1] of (U.deli && U.deli[id]) || []) for (let i = s0; i < s1 && i < nv; i++) a[i] = 0.33;
+    if (tint && tint.ext) for (const t of clearGlass(geo, tint.ext)) a[t * 3] = a[t * 3 + 1] = a[t * 3 + 2] = -1;
     geo.setAttribute('aDl', new THREE.BufferAttribute(a, 1));
     if (jambs && U.twin && U.outerN != null) { const P = new Set(U.paint.i), c = geo.attributes.color.array, k = [((color >> 16) & 255) / 255 * 0.72, ((color >> 8) & 255) / 255 * 0.72, (color & 255) / 255 * 0.72];
       for (let j = 0; j < U.twin.length; j++) { const t = U.twin[j]; if (t >= 0 && P.has(t)) { const o = (U.outerN + j) * 3; c[o] = k[0]; c[o + 1] = k[1]; c[o + 2] = k[2]; } }
@@ -455,10 +475,10 @@
   // the underglow: a soft ring of light on the ground round the car's footprint (additive, its colours per vertex: black is nothing), and
   // in the wheels (rings round the rims' lips) when the option has them
   function glowMesh(M, E, wf, wr, g) {
-    const N = 28, hl = M.len / 2, hwd = M.wid / 2, P = [], C = [], I = [], seg = [];
+    const N = 28, hl = M.len / 2, hwd = M.wid / 2, P = [], C = [], I = [], seg = [], rw = g.w || 0.55, rx = g.x || 0.6, ix = Math.min(hl * 0.82, hl + rx - 0.25);
     const sq = (a, kx, kz) => { const c = Math.cos(a), s = Math.sin(a), e = 0.25; return [Math.sign(c) * Math.pow(Math.abs(c), e) * kx, Math.sign(s) * Math.pow(Math.abs(s), e) * kz]; };   // (a squircle)
     P.push(0, 0.02, 0); C.push(0, 0, 0); seg.push(-1);
-    for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, p0 = sq(a, hl * 0.82, hwd * 0.78), p1 = sq(a, hl + 0.6, hwd + 0.55); P.push(p0[0], 0.02, p0[1], p1[0], 0.02, p1[1]); C.push(0, 0, 0, 0, 0, 0); seg.push(i, -2); }
+    for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, p0 = sq(a, ix, hwd * 0.78), p1 = sq(a, hl + rx, hwd + rw); P.push(p0[0], 0.02, p0[1], p1[0], 0.02, p1[1]); C.push(0, 0, 0, 0, 0, 0); seg.push(i, -2); }
     for (let i = 0; i < N; i++) { const j = (i + 1) % N, a0 = 1 + i * 2, a1 = 1 + j * 2; I.push(0, a1, a0, a0, a1, a1 + 1, a0, a1 + 1, a0 + 1); }
     if (g.rings) for (const w of wf.concat(wr)) { const base = P.length / 3, sd = Math.sign(w.position.z) || 1, zf = w.position.z + sd * ((E.W.w || M.rw * 0.68) / 2 + 0.006), rr = M.rw * 0.66, n = 16;
       for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; P.push(w.position.x + Math.cos(a) * rr, w.position.y + Math.sin(a) * rr, zf, w.position.x + Math.cos(a) * (rr + 0.035), w.position.y + Math.sin(a) * (rr + 0.035), zf); C.push(0, 0, 0, 0, 0, 0); seg.push(-3, -3); }
@@ -478,7 +498,7 @@
     const fin = D.barva ? FIN[D.barva] || {} : {}, sfin = D.crte ? SFIN[D.crte] || {} : {}, tint = D.zatemnitev ? TINT[D.zatemnitev] : null;
     const decals = []; if (D.soncni_pas === 13 || D.soncni_pas === 16) decals.push('soncni_pas');
     let night = null;
-    if (dirty && (D.barva || D.crte || D.zatemnitev || decals.length)) { night = dressMat(o.mat, fin, sfin, tint, decals); dressGeo(geo, decals, !!fin.jambs, o.car.color); }
+    if (dirty && (D.barva || D.crte || D.zatemnitev || decals.length)) { night = dressMat(o.mat, fin, sfin, tint, decals); dressGeo(geo, decals, !!fin.jambs, o.car.color, tint); }
     let G = null, gl = null;
     if (D.luc_pod_avtom && GLOW[D.luc_pod_avtom]) { G = GLOW[D.luc_pod_avtom]; gl = glowMesh(o.M, o.E, o.wf, o.wr.concat(o.wm || []), G); o.grp.add(gl.mesh); }
     const cols = G && G.c ? G.c.map(hex3) : null, col = gl ? gl.mesh.geometry.attributes.color : null;
