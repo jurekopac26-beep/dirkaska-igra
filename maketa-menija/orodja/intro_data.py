@@ -7,16 +7,27 @@
 #  - the helicopter's camera every frame and the point it looks at along the run (raw/maps/heli-<track>.json from heli.mjs), compact;
 #  - the country (its flag, its music) and the name of the race's summit (the label in the corner).
 # Usage: python3 intro_data.py [site] [vrsic,spa]
+#        python3 intro_data.py <site> vrsic,spa --top   (their maps were drawn anew: only where those lie on the Earth, `top`; preleti.mjs)
 import json, math, os, sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage
-from geo_lib import RAW, HERE, Geo, track, at_s, fit_similarity
+from geo_lib import RAW, HERE, Geo, track, at_s, fit_similarity, top_fit
 
+TOP = '--top' in sys.argv; sys.argv = [a for a in sys.argv if a != '--top']
 SITE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..')
 JS = os.path.join(SITE, 'intro-data.js') if os.path.exists(os.path.join(SITE, 'intro-data.js')) or not os.path.isdir(os.path.join(SITE, 'js')) else os.path.join(SITE, 'js', 'intro-data.js')   # (the game keeps it in js/)
 ONLY = sys.argv[2].split(',') if len(sys.argv) > 2 else None   # (python3 intro_data.py <site> vrsic,spa: only these again, the others kept from <site>/intro-data.js)
 MAPS = os.path.join(HERE, 'raw', 'maps')
+if TOP:   # (the globe and wide_map.py place a map by it: a new map with the old one's fit would lie beside its own land)
+    s = open(JS, encoding='utf-8').read(); a, b = s.index('{'), s.rstrip().rindex(';'); X = json.loads(s[a:b])
+    for tid in ONLY:
+        if 'top' not in X.get(tid, {}): print(tid, 'has no entry in intro-data.js: nothing to renew'); continue
+        A, B, tx, ty, err, J = top_fit(tid); X[tid]['top'] = {'fit': [round(A, 7), round(B, 7), round(tx, 2), round(ty, 2)], 'W': J['W'], 'H': J['H']}
+        print(tid, 'top map fit: %.3f m a pixel, worst %.1f px' % (1 / math.hypot(A, B), err))
+    t = s[:a] + json.dumps(X, separators=(',', ':'), ensure_ascii=False) + s[b:]
+    if t != s: open(JS, 'w', encoding='utf-8').write(t)
+    sys.exit(0)
 P = json.load(open(os.path.join(RAW, 'places.json')))['tracks']
 LM = json.load(open(os.path.join(HERE, 'landmarks.json')))
 SUMMIT = {'vrsic': 'Vršič', 'sani': 'Sani Pass', 'katu': 'Katu-Yaryk', 'rastro': 'Rio do Rastro', 'furka': 'Furka Pass'}   # (a mountain's name in the corner only where no trademark is near: the Colorado hill climb's mountain shows its height only)   # (a road over a mountain: its top's name; the circuits show the height only)

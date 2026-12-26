@@ -4,7 +4,7 @@
 // What is missing or shot otherwise is drawn by one command: cd maketa-menija/orodja && node preleti.mjs (docs/preleti-menija.md).
 //   node tests/preleti-menija.test.js
 // @run 5 s
-// @run with ^js/tracks/|^js/(menu-data|menu|routes|game)\.js$|^assets/maps/|^maketa-menija/orodja/(kamera|flyovers|posneto)\.json$
+// @run with ^js/tracks/|^js/(menu-data|menu|routes|intro-data|game)\.js$|^assets/maps/|^maketa-menija/orodja/(kamera|flyovers|posneto)\.json$
 'use strict';
 const fs = require('fs'), path = require('path');
 const { loadCore, ROOT } = require('./lib/core.js');
@@ -15,7 +15,7 @@ const WAITS = {
   map: ['rio', 'sogeri'],
   video: ['dades', 'hafit', 'kudowa', 'london', 'rio', 'sipka', 'sogeri', 'zurich'],
   camera: ['aguascalientes', 'caracoles', 'eljem', 'monaco', 'ouninpohja', 'sosnova', 'suzuka', 'ujarras', 'vrsic'],
-  course: ['eljem', 'mapileng', 'savusavu', 'ujarras'],   // (the track was made anew: its map is of the new course, its video still of the old one)
+  course: ['eljem', 'killar', 'mapileng', 'savusavu', 'ujarras'],   // (the track was made anew: its map is of the new course, its video still of the old one)
 };
 
 let bad = 0, n = 0;
@@ -24,7 +24,7 @@ const file = (...p) => path.join(ROOT, ...p), read = (...p) => fs.readFileSync(f
 const map = (f) => file('assets', 'maps', f), has = (f) => fs.existsSync(map(f));
 const C = loadCore();
 global.window = global;
-require(file('js', 'menu-data.js')); require(file('js', 'routes.js'));
+for (const f of ['menu-data', 'routes', 'intro-data']) require(file('js', f + '.js'));
 const M = global.MENU, R = global.ROUTES, TOOLS = ['maketa-menija', 'orodja'];
 const camera = json(...TOOLS, 'kamera.json'), rows = new Map(json(...TOOLS, 'flyovers.json')), made = json(...TOOLS, 'posneto.json').proge;
 const ids = C.TRACKS.filter(d => !d.variantOf && M.stanje(d) === '').map(d => d.id);
@@ -43,6 +43,13 @@ every('camera 1, the map from above, dry and rain', WAITS.map, ids, (id) => {
 every('camera 2, the video, its first picture and its frames', WAITS.video, ids, (id) =>
   [...['webm', 'webp'].map(e => `fly-${id}.${e}`).filter(f => !has(f)), ...(R[id] && R[id].fly && R[id].fly.frames.length ? [] : ['frames in js/routes.js'])].map(x => 'no ' + x).join(', '));
 
+// The globe puts a map on the Earth by its `top.fit` (js/intro-data.js): it must be of the map that is there now (its metres a pixel say so).
+const X = global.INTRO, placed = ids.filter(id => R[id] && R[id].top && X[id] && X[id].top);
+every('the map lies on the globe where it was drawn', [], placed, (id) => {
+  const t = R[id].top, m = 1 / Math.hypot(...X[id].top.fit.slice(0, 2));
+  return t.W === X[id].top.W && t.H === X[id].top.H && Math.abs(m / t.mpp - 1) < 0.01 ? '' : `the fit of another map (${m.toFixed(2)} m a pixel, the map ${t.mpp}): node preleti.mjs ${id} --samo 1 --znova`;
+});
+
 // One camera. What a video was shot with is written down by the command that drew it (posneto.json): its record must be of this very file.
 const KEYS = ['up', 'back', 'ahead', 'speed'], shot = ids.filter(id => R[id] && R[id].fly && has(`fly-${id}.webm`));
 every(`one camera for all the videos (${KEYS.map(k => k + ' ' + camera[k]).join(', ')})`, WAITS.camera, shot, (id) => {
@@ -54,7 +61,7 @@ every(`one camera for all the videos (${KEYS.map(k => k + ' ' + camera[k]).join(
 // The point on the map goes by the video's frames, so the video must be of the map's course; where it is not, the point runs by itself.
 const menu = read('js', 'menu.js'), end = (r) => Math.round(r.fly.frames[r.fly.frames.length - 1][0]);
 every('the video shows the course of the map', WAITS.course, shot, (id) =>
-  Math.abs(end(R[id]) - R[id].len) > Math.max(60, R[id].len * 0.02) ? `the video ends at ${end(R[id])} m, the map at ${Math.round(R[id].len)} m` : '');
+  Math.abs(end(R[id]) - R[id].len) > 30 ? `the video ends at ${end(R[id])} m, the map at ${Math.round(R[id].len)} m` : '');
 const own = /const flySame = (.+);/.exec(menu), same = own && (0, eval)(own[1]);
 const lost = same ? shot.filter(id => same(R[id]) === WAITS.course.includes(id)) : [];
 check('the point on the map goes by the video only where it is of the same course (js/menu.js: flySame)', !!same && !lost.length, same ? lost.join(', ') : 'flySame not found');

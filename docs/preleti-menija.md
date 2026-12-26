@@ -26,8 +26,12 @@ node maketa-menija/orodja/preleti.mjs --vse    # nov krog: vse proge znova (po k
 node maketa-menija/orodja/preleti.mjs --kaj    # samo pove, kaj bi izrisal in koliko časa
 ```
 
+Proga je »stara«, kadar se njena dolžina ali potek ceste od tistega v igri kjer koli razlikuje za več kot 30 m (tudi en sam prestavljen ovinek pri
+enaki dolžini). Z novim zemljevidom ukaz obnovi še njegovo lego na krogli menija (`top.fit` v `js/intro-data.js`).
+
 Tudi krog `--vse` se po prekinitvi nadaljuje z istim ukazom: nov krog se začne šele, ko je prejšnji končan (zamrznjene proge, ki čakajo na
-uporabnikovo dovoljenje, ga ne ustavijo). Cel krog obeh kamer za vseh 78 prog je pri 263 m približno 190 minut in 107 MB videov.
+uporabnikovo dovoljenje, ga ne ustavijo). Kroga obeh kamer se štejeta ločeno: `--vse --samo 1` nariše vse zemljevide, videov ne. Izbrane
+proge na novo nariše `<proge> --znova`. Cel krog obeh kamer za vseh 78 prog je pri 263 m približno 190 minut in 107 MB videov.
 
 Vsak izris zapiše v `maketa-menija/orodja/posneto.json`: kamero, dolžino proge, število sličic, čas in velikost datoteke. Datoteke zamrznjenih
 testnih prog (`tests/golden/testne-proge.json`) gredo v igro samo po izrecni prošnji uporabnika (`--zamrznjene <id>`).
@@ -38,7 +42,7 @@ testnih prog (`tests/golden/testne-proge.json`) gredo v igro samo po izrecni pro
 na sliki (mediana okoli 48 sličic), pri novih sta enaki nastavitvi. »Točka« je polmer sija v slikovnih pikah pri višini slike 432.
 
 <!-- popis:začetek -->
-Prog v meniju: **78**. Kamero 1 jih ima **76**, kamero 2 **70**. Za izris (manjka, svoja kamera, stara proga ali nov krog): **19**. S točko po starem (velikost odvisna od razdalje): 70.
+Prog v meniju: **78**. Kamero 1 jih ima **76**, kamero 2 **70**. Za izris (manjka, svoja kamera, stara proga ali nov krog): **20**. S točko po starem (velikost odvisna od razdalje): 70.
 
 | Proga | `id` | Dolžina | Kamera 1 | Kamera 2 | Nastavitev | Višina | Razdalja | Hitrost | Točka | Prej (26. 12. 2026) | Opomba |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -69,7 +73,7 @@ Prog v meniju: **78**. Kamero 1 jih ima **76**, kamero 2 **70**. Za izris (manjk
 | Kanaba, Uganda | `kanaba` | 5,0 km | da | da | 263/411/206 | 256 m | 469 m | 326 m/s | 62 px | 263/411/206, 326 m/s, 62 px |  |
 | Katu-Jaryk, Rusija | `katu` | 4,7 km | da | da | 263/411/206 | 269 m | 492 m | 326 m/s | 59 px | 263/411/206, 326 m/s, 59 px |  |
 | Kildare, Irska | `kildare` | 1,1 km | da | da | 263/411/206 | 279 m | 510 m | 326 m/s | 57 px | 263/411/206, 326 m/s, 57 px |  |
-| Killar, Indija | `killar` | 4,4 km | da | da | 263/411/206 | 258 m | 472 m | 326 m/s | 62 px | 263/411/206, 326 m/s, 62 px | en ovinek je v igri drugje kot na zemljevidu (do 51 m) |
+| Killar, Indija | `killar` | 4,4 km | da | stara (4,4 km) | 263/411/206 | 258 m | 472 m | 326 m/s | 62 px | 263/411/206, 326 m/s, 62 px, 4,4 km | video kaže staro progo (4,4 km) |
 | Koli, Finska | `koli` | 3,9 km | da | da | 263/411/206 | 248 m | 454 m | 326 m/s | 64 px | 263/411/206, 326 m/s, 64 px |  |
 | Koror, Palau | `koror` | 3,8 km | da | da | 263/411/206 | 239 m | 437 m | 326 m/s | 67 px | 263/411/206, 326 m/s, 67 px |  |
 | Kotor, Črna gora | `kotor` | 5,0 km | da | da | 263/411/206 | 267 m | 488 m | 326 m/s | 60 px | 263/411/206, 326 m/s, 60 px |  |

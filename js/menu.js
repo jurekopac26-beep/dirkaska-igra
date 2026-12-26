@@ -586,7 +586,7 @@
   function runFresh(id) { run.id = id; runSet(0, true); run.fresh = true; }   // (fresh: until a view of the same track takes it over; a flyover then plays from its first frame at once)
   // does the flyover show the course of the map? (not so: the track was made anew and its flyover is not drawn again yet; the point then runs
   // round the whole map by itself, at the flyovers' speed)
-  const flySame = (R) => !!R.fly && Math.abs(R.fly.frames[R.fly.frames.length - 1][0] - R.len) <= Math.max(60, R.len * 0.02);
+  const flySame = (R) => !!R.fly && Math.abs(R.fly.frames[R.fly.frames.length - 1][0] - R.len) <= 30;
   // where the point is at the run's time s, as a part of the run (0 the start, 1 the finish)
   function runAt(id, s) {
     const R = RT[id]; if (!flySame(R)) return paceAt(R.len, s);

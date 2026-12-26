@@ -1,10 +1,10 @@
 {
- "krog": 0,
+ "krog": {"1":0,"2":0},
+ "odprt": [],
  "opombe": {
   "envalira": "kamera je skupna: iste sličice, narisane z njo, imajo enako merilo (1,00); rumeni sij se na snegu izgubi, zato ga je samodejna meritev sprva odrezala pri 32 px",
   "ghoufi": "daljša proga z obema kamerama čaka na veji `popravek/ghoufi-zemljevid`",
   "isalo": "daljša proga (4,8 km) z obema kamerama čaka na veji `popravek/isalo-meni`",
-  "killar": "en ovinek je v igri drugje kot na zemljevidu (do 51 m)",
   "vaoala": "daljša proga (3,3 km) z obema kamerama čaka na veji `popravek/vaoala-zemljevid-zvok`"
  },
  "prej": {
@@ -33,7 +33,7 @@
   "kanaba": {"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":4986,"slik":460,"kb":1293,"tocka":62},
   "katu": {"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":4660,"slik":429,"kb":1202,"tocka":59},
   "kildare": {"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":1141,"slik":105,"kb":301,"tocka":57},
-  "killar": {"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":4433,"slik":404,"kb":1145,"tocka":61.5},
+  "killar": {"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":4385,"slik":404,"kb":1145,"tocka":61.5},
   "koli": {"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":3935,"slik":363,"kb":1046,"tocka":64},
   "koror": {"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":3797,"slik":350,"kb":995,"tocka":66.5},
   "kotor": {"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":4996,"slik":460,"kb":1310,"tocka":59.5},
@@ -83,6 +83,7 @@
   "balea": {"krog":0,"m":3528,"kb":135,"s":48},
   "dades": {"krog":0,"m":3206,"kb":164,"s":45},
   "eljem": {"krog":0,"m":4518,"kb":192,"s":55},
+  "killar": {"krog":0,"m":4433,"kb":464,"s":49},
   "kudowa": {"krog":0,"m":7514,"kb":373,"s":53},
   "mapileng": {"krog":0,"m":2974,"kb":336,"s":53},
   "savusavu": {"krog":0,"m":3331,"kb":373,"s":52},
@@ -114,7 +115,7 @@
   "kanaba": {"krog":0,"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":4986,"slik":460,"kb":1293,"tocka":62},
   "katu": {"krog":0,"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":4660,"slik":429,"kb":1202,"tocka":59},
   "kildare": {"krog":0,"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":1141,"slik":105,"kb":301,"tocka":57},
-  "killar": {"krog":0,"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":4433,"slik":404,"kb":1145,"tocka":61.5},
+  "killar": {"krog":0,"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":4385,"slik":404,"kb":1145,"tocka":61.5},
   "koli": {"krog":0,"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":3935,"slik":363,"kb":1046,"tocka":64},
   "koror": {"krog":0,"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":3797,"slik":350,"kb":995,"tocka":66.5},
   "kotor": {"krog":0,"up":263,"back":411,"ahead":206,"speed":326,"loop":1,"m":4996,"slik":460,"kb":1310,"tocka":59.5},

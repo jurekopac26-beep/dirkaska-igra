@@ -4,9 +4,11 @@
 // call, in another session too, goes on with the next one.
 //   cd maketa-menija/orodja
 //   node preleti.mjs                      draws the tracks that have no map or no video, one with another camera than kamera.json, one of an
-//                                         older course of the track (its length changed), or none yet of the round now on
+//                                         older course of the track (another length, or its line lies elsewhere by more than 30 m),
+//                                         or none yet of the round now on
 //   node preleti.mjs --vse                a new round: every map and video again (when the game's graphics have changed); a round that was
-//                                         stopped goes on (this or the plain command), a new one starts only when the last one is done
+//                                         stopped goes on (this or the plain command), a new one starts only when the last one is done.
+//                                         The rounds of the two cameras are counted apart (--vse --samo 1: all the maps, no video)
 //   node preleti.mjs spa,batangas         only these tracks, if they need it (--znova: even if they do not)
 //   node preleti.mjs --kaj                only says what it would draw, and how long it would take
 //   node preleti.mjs --popis              only writes the table of docs/preleti-menija.md
@@ -38,8 +40,35 @@ const { loadCore } = require(game('tests/lib/core.js'));
 const C = loadCore(); global.window = global; require(game('js/menu-data.js'));
 const routes = () => JSON.parse(read(game('js/routes.js')).match(/window\.ROUTES = (\{.*\});?\s*$/s)[1]);
 let ROUTES = routes();
-const TRACKS = C.TRACKS.filter(d => !d.variantOf && global.MENU.stanje(d) === '').map(d => { const t = new C.Track(d); return { id: d.id, name: d.name, m: Math.round(d.open ? t.raceLen : t.len), frozen: d.test ? 'test' : d.pending ? 'pending' : '' }; });
-const older = (made, now) => Math.abs(made - now) > Math.max(60, now * 0.02);
+const TRACKS = C.TRACKS.filter(d => !d.variantOf && global.MENU.stanje(d) === '').map(d => {
+  const t = new C.Track(d), run = d.open ? t.raceLen : t.len, line = [];   // (line: the road that is raced, a point every ~10 m from the start)
+  for (let k = 0, n = Math.ceil(run / 10); k <= n; k++) { const i = Math.round((t.startS + run * k / n) / t.ds), j = d.open ? Math.min(i, t.N - 1) : i % t.N; line.push([t.px[j], t.pz[j]]); }
+  return { id: d.id, name: d.name, m: Math.round(run), frozen: d.test ? 'test' : d.pending ? 'pending' : '', line };
+});
+const older = (made, now) => Math.abs(made - now) > 30;
+// how far (m) the road on a track's map lies from the game's road at its worst point (the length alone does not tell a bend made anew): the map's
+// pixels are put onto the game's road by a turn, a scale and a shift, first by the share of the way, then by the nearest points
+function off(t) {
+  const R = ((ROUTES[t.id] || {}).top || {}).route, L = t.line; if (!R) return 0;
+  const n = R.length, way = [0]; for (let i = 1; i < n; i++) way.push(way[i - 1] + Math.hypot(R[i][0] - R[i - 1][0], R[i][1] - R[i - 1][1]));
+  const mid = (P, j) => P.reduce((sum, p) => sum + p[j], 0) / n, u = mid(R, 0), v = mid(R, 1);
+  let to = way.map(w => L[Math.round(w / way[n - 1] * (L.length - 1))]), worst = 0;
+  for (let k = 0; k < 12; k++) {
+    const x = mid(to, 0), z = mid(to, 1); let a = 0, b = 0, q = 0;
+    R.forEach(([p, r], i) => { a += (p - u) * (to[i][0] - x) + (r - v) * (to[i][1] - z); b += (p - u) * (to[i][1] - z) - (r - v) * (to[i][0] - x); q += (p - u) ** 2 + (r - v) ** 2; });
+    a /= q; b /= q; worst = 0;
+    to = R.map(([p, r]) => {
+      const X = x + a * (p - u) - b * (r - v), Z = z + b * (p - u) + a * (r - v); let near = Infinity, at;
+      for (let i = 1; i < L.length; i++) {
+        const [c, e] = L[i - 1], dx = L[i][0] - c, dz = L[i][1] - e, m = Math.min(1, Math.max(0, ((X - c) * dx + (Z - e) * dz) / (dx * dx + dz * dz || 1))), far = Math.hypot(c + dx * m - X, e + dz * m - Z);
+        if (far < near) { near = far; at = [c + dx * m, e + dz * m]; }
+      }
+      worst = Math.max(worst, near); return at;
+    });
+  }
+  return worst;
+}
+const oldMap = (t) => older(ROUTES[t.id].len, t.m) || off(t) > 30;
 const map1 = (id) => !!ROUTES[id] && (global.MENU.wideMaps[id] !== undefined ? ['wide-', 'isle-'] : ['top-']).every(p => has(game('assets/maps/' + p + id + '.webp')));
 // what a track's row in flyovers.json may set (its names, heights, season, file size; never the camera)
 const ROW = ['places', 'alt', 'kbps', 'season', 'keepWide'];
@@ -49,21 +78,21 @@ function why(t) {
   const b = BOOK.proge[t.id];
   if (!fly2(t.id) || !b) return 'nima';
   if (KEYS.some(k => b[k] !== CAMERA[k]) || b.loop === 0 || b.start) return 'kamera';   // (start: the first seconds from nearer)
-  if (older(b.m, t.m)) return 'proga';
-  return (b.krog || 0) < BOOK.krog ? 'krog' : '';
+  if (older(b.m, t.m) || b.stara) return 'proga';   // (stara: shot on the course of a map that has been drawn anew since)
+  return (b.krog || 0) < BOOK.krog[2] ? 'krog' : '';
 }
 const WHY = { nima: 'nima videa', kamera: 'video ima svojo kamero', proga: 'video kaže staro progo', krog: 'nov krog', zahteva: 'na zahtevo' };
 // and why its map (the maps of before this command have no row in BOOK.karte: they are of the round 0)
 function why1(t) {
   if (!map1(t.id)) return 'nima';
-  if (older(ROUTES[t.id].len, t.m)) return 'proga';
-  return ((BOOK.karte[t.id] || {}).krog || 0) < BOOK.krog ? 'krog' : '';
+  if (oldMap(t)) return 'proga';
+  return ((BOOK.karte[t.id] || {}).krog || 0) < BOOK.krog[1] ? 'krog' : '';
 }
 const WHY1 = { nima: 'nima zemljevida', proga: 'zemljevid kaže staro progo', krog: 'nov krog', zahteva: 'na zahtevo' };
 const DO = (n) => !value('samo') || +value('samo') === n;
 const save = () => {
   const rows = (o) => '{\n' + Object.keys(o).sort().map(k => '  ' + JSON.stringify(k) + ': ' + JSON.stringify(o[k])).join(',\n') + '\n }';
-  fs.writeFileSync(here('posneto.json'), '{\n "krog": ' + BOOK.krog + ',\n "opombe": ' + rows(BOOK.opombe || {}) + ',\n "prej": ' + rows(BOOK.prej) + ',\n "karte": ' + rows(BOOK.karte) + ',\n "proge": ' + rows(BOOK.proge) + '\n}\n');
+  fs.writeFileSync(here('posneto.json'), '{\n "krog": ' + JSON.stringify(BOOK.krog) + ',\n "odprt": ' + JSON.stringify(BOOK.odprt) + ',\n "opombe": ' + rows(BOOK.opombe || {}) + ',\n "prej": ' + rows(BOOK.prej) + ',\n "karte": ' + rows(BOOK.karte) + ',\n "proge": ' + rows(BOOK.proge) + '\n}\n');
 };
 
 // ---- the table of docs/preleti-menija.md ----
@@ -77,7 +106,7 @@ function table() {
     const b = BOOK.proge[t.id], p = BOOK.prej[t.id], r = ROUTES[t.id], w = why(t), one = map1(t.id), two = fly2(t.id) && b, set = (c) => c.up + '/' + c.back + '/' + c.ahead;
     const far = two && (b.tocka ? 45 * F / b.tocka : depth(b)), high = two && (b.tocka ? far * b.up / depth(b) : b.up);
     const notes = [t.frozen ? 'zamrznjena (`' + t.frozen + '`)' : '', w ? WHY[w] + (w === 'proga' ? ' (' + num(b.m / 1000, 1) + ' km)' : '') : '', (BOOK.opombe || {})[t.id] || ''].filter(Boolean);
-    out.push('| ' + [t.name, '`' + t.id + '`', num(t.m / 1000, 1) + ' km', !one ? '**ne**' : older(r.len, t.m) ? 'stara (' + num(r.len / 1000, 1) + ' km)' : 'da', !two ? '**ne**' : older(b.m, t.m) ? 'stara (' + num(b.m / 1000, 1) + ' km)' : 'da',
+    out.push('| ' + [t.name, '`' + t.id + '`', num(t.m / 1000, 1) + ' km', !one ? '**ne**' : oldMap(t) ? 'stara (' + num(r.len / 1000, 1) + ' km)' : 'da', !two ? '**ne**' : older(b.m, t.m) || b.stara ? 'stara (' + num(b.m / 1000, 1) + ' km)' : 'da',
       two ? set(b) : '', two ? num(high) + ' m' : '', two ? num(far) + ' m' : '', two ? b.speed + ' m/s' : '', two ? num(b.tocka || CAMERA.dot * 432) + ' px' : '',
       p ? set(p) + ', ' + p.speed + ' m/s, ' + num(p.tocka) + ' px' + (older(p.m, t.m) ? ', ' + num(p.m / 1000, 1) + ' km' : '') : 'brez obeh kamer', notes.join('; ')].join(' | ') + ' |');
   }
@@ -158,7 +187,7 @@ async function drawMap(t, H) {
   const time = path.join(MAPS, 'top-' + t.id + '.s'), rows = Object.values(ROWS).map(R => R.find(r => r[0] === t.id)), mark = path.join(MAPS, 'top-' + t.id + '.sig');
   if (rows.some(r => !r)) { console.log('NAPAKA', t.id, 'nima vrstice v maps.json in isle.json (README, korak 6)'); return false; }
   const files = ['top-*.png', 'top-*.json', 'top-*-rain.png', 'isle-*.png', 'isle-*.json', 'isle-*-rain.png'].map(f => path.join(MAPS, f.replace('*', t.id)));
-  const sig = sha(rows, H.code, read(path.join(GEO, t.id + '-track.json')), String(BOOK.krog), code('routemap.mjs', 'routemap_page.js'));
+  const sig = sha(rows, H.code, read(path.join(GEO, t.id + '-track.json')), String(BOOK.krog[1]), code('routemap.mjs', 'routemap_page.js'));
   if (stamp(mark, sig) && files.every(has)) return { s: took(time) };
   for (const f of files) fs.rmSync(f, { force: true });   // (what is there after the drawing was drawn now)
   if (!await timed(time, false, async () => { for (const f of Object.keys(ROWS)) if (!await node(f.replace('.json', '-') + t.id, ['routemap.mjs', f, t.id])) return false; return true; })) return false;
@@ -170,11 +199,15 @@ async function drawMap(t, H) {
 // and into the game: its route, places and heights (js/routes.js) and top-, then the painted land round the island (wide-, isle-)
 async function putMap(t, drawn) {
   const t0 = Date.now(), wide = global.MENU.wideMaps[t.id] !== undefined;
-  await inTurn(() => { BOOK.karte[t.id] = { krog: -1 }; save(); });   // (stopped from here on: the next call does the map again)
-  if (!await inTurn(() => py('routes-' + t.id, ['routes.py', GAME, t.id]))) return false;
+  await inTurn(() => {
+    const b = BOOK.proge[t.id];
+    if (b && map1(t.id) && oldMap(t) && !older(b.m, ROUTES[t.id].len)) b.stara = true;   // (the video is as old as this map)
+    BOOK.karte[t.id] = { krog: -1 }; save();   // (stopped from here on: the next call does the map again)
+  });
+  if (!await inTurn(async () => await py('routes-' + t.id, ['routes.py', GAME, t.id]) && await py('intro-' + t.id, ['intro_data.py', GAME, t.id, '--top']))) return false;   // (and where it lies on the Earth)
   if (wide && !(await py('wide-' + t.id, ['wide_map.py', t.id, '--write']) && await py('detail-' + t.id, ['wide_detail.py', t.id, '--write']))) return false;
   const kb = Math.round((wide ? ['wide-', 'isle-'] : ['top-']).flatMap(p => [p + t.id, p + t.id + '-rain']).reduce((a, f) => a + fs.statSync(game('assets/maps/' + f + '.webp')).size, 0) / 1024), s = drawn.s + Math.round((Date.now() - t0) / 1000);
-  await inTurn(() => { BOOK.karte[t.id] = { krog: BOOK.krog, m: t.m, kb, s }; save(); });
+  await inTurn(() => { BOOK.karte[t.id] = { krog: BOOK.krog[1], m: t.m, kb, s }; save(); });
   return { s, kb };
 }
 
@@ -184,7 +217,7 @@ async function drawFly(t, H) {
   if (!row) { console.log('NAPAKA', t.id, 'nima vrstice v flyovers.json (README, korak 8)'); return false; }
   const own = Object.keys(row[1] || {}).filter(k => !ROW.includes(k));
   if (own.length) { console.log('NAPAKA', t.id, 'ima v flyovers.json svoje nastavitve (' + own.join(' ') + '): dovoljene so ' + ROW.join(', ') + ', kamera je ena za vse proge (kamera.json)'); return false; }
-  const far = path.join(GEO, t.id + '-far.sig'), sig = sha(CAMERA, row, H.code, read(path.join(GEO, t.id + '-track.json')), has(far) ? read(far) : '', String(BOOK.krog), code('drone_page.js', 'drones.json', 'heli.json'));
+  const far = path.join(GEO, t.id + '-far.sig'), sig = sha(CAMERA, row, H.code, read(path.join(GEO, t.id + '-track.json')), has(far) ? read(far) : '', String(BOOK.krog[2]), code('drone_page.js', 'drones.json', 'heli.json'));
   if (!(stamp(done, sig) && ['.webm', '.json', '-poster.jpg'].every(e => has(name + e)))) {
     const go = stamp(mark, sig);
     if (has(name) && !go) fs.rmSync(name, { recursive: true });   // (frames of another camera, track, round or game)
@@ -197,7 +230,7 @@ async function drawFly(t, H) {
 }
 const putFly = (t, drawn) => inTurn(async () => {
   if (!await py('routes-fly-' + t.id, ['routes.py', GAME, t.id, '--fly'])) return false;
-  BOOK.proge[t.id] = Object.assign({ krog: BOOK.krog }, Object.fromEntries(KEYS.map(k => [k, CAMERA[k]])), { loop: 1, m: t.m, slik: drawn.slik, kb: drawn.kb, s: drawn.s, sha: crypto.createHash('sha1').update(fs.readFileSync(game('assets/maps/fly-' + t.id + '.webm'))).digest('hex').slice(0, 12) });
+  BOOK.proge[t.id] = Object.assign({ krog: BOOK.krog[2] }, Object.fromEntries(KEYS.map(k => [k, CAMERA[k]])), { loop: 1, m: t.m, slik: drawn.slik, kb: drawn.kb, s: drawn.s, sha: crypto.createHash('sha1').update(fs.readFileSync(game('assets/maps/fly-' + t.id + '.webm'))).digest('hex').slice(0, 12) });
   save();
   return drawn;
 });
@@ -216,17 +249,20 @@ const mean = (book, by, or) => { const m = Object.values(book).filter(b => b.s &
 const unknown = ONLY.filter(id => !TRACKS.some(t => t.id === id));
 if (unknown.length) { console.log('ni v meniju:', unknown.join(' ')); process.exit(1); }
 if (flag('popis')) { writeTable(); process.exit(0); }
-// --vse: a new round once the last one is done, else on with the last one (the test tracks that wait for the user's word do not hold it up)
-const left = TRACKS.some(t => !WAITS(t) && ((DO(1) && why1(t)) || (DO(2) && why(t)))), fresh = flag('vse') && !left;
-if (flag('vse') && left) console.log('krog', BOOK.krog, 'še ni končan: --vse nadaljuje tega, nov krog se začne za njim');
-if (fresh && !flag('kaj')) { BOOK.krog++; save(); console.log('nov krog', BOOK.krog); }
+// --vse: a new round, every track of the menu anew. BOOK.krog counts the rounds of each camera, BOOK.odprt holds the cameras whose round is not
+// done: while one is, --vse goes on with that round. Test tracks that wait for the user's word do not keep a round open.
+if (flag('vse') && ONLY.length) { console.log('--vse nariše vse proge; samo izbrane znova: node preleti.mjs', ONLY.join(' '), '--znova'); process.exit(1); }
+const CAMS = [1, 2].filter(DO), fresh = flag('vse') && !CAMS.some(c => BOOK.odprt.includes(c));
+const finish = () => { BOOK.odprt = BOOK.odprt.filter(c => TRACKS.some(t => !WAITS(t) && ((BOOK[c === 1 ? 'karte' : 'proge'][t.id] || {}).krog || 0) < BOOK.krog[c])); save(); };
+if (flag('vse') && !fresh) console.log('zadnji krog še ni končan: --vse nadaljuje tega, nov se začne za njim');
+if (fresh && !flag('kaj')) { for (const c of CAMS) { BOOK.krog[c]++; BOOK.odprt.push(c); } save(); console.log('nov krog'); }
 const all = fresh && flag('kaj') ? 'krog' : flag('znova') || (flag('teren') && ONLY.length > 0) ? 'zahteva' : '';
 for (const t of TRACKS) { t.w1 = DO(1) && (why1(t) || all); t.w2 = DO(2) && (why(t) || all); }
 const todo = TRACKS.filter(t => (!ONLY.length || ONLY.includes(t.id)) && (t.w1 || t.w2)).sort((a, b) => a.m - b.m), maps = todo.filter(t => t.w1), flies = todo.filter(t => t.w2), at = Math.max(1, +value('hkrati') || 2);
 const frames = flies.reduce((a, t) => a + Math.round(t.m / CAMERA.speed * 30), 0), rest = (maps.length * mean(BOOK.karte, '', 70) + frames * mean(BOOK.proge, 'slik', 0.26 * at)) / at;
-console.log('krog', BOOK.krog + ', kamera', KEYS.map(k => CAMERA[k]).join('/') + ':', maps.length, 'zemljevidov (kamera 1),', flies.length, 'videov (kamera 2,', frames, 'sličic), približno', Math.round(rest / 60), 'min in teren');
+console.log('kamera', KEYS.map(k => CAMERA[k]).join('/') + ':', maps.length, 'zemljevidov (kamera 1, krog', BOOK.krog[1] + '),', flies.length, 'videov (kamera 2, krog', BOOK.krog[2] + ',', frames, 'sličic), približno', Math.round(rest / 60), 'min in teren');
 if (flag('kaj')) { for (const t of todo) console.log(' ', t.id.padEnd(15), String(t.m).padStart(6), 'm ', [t.w1 && 'kamera 1: ' + WHY1[t.w1], t.w2 && 'kamera 2: ' + WHY[t.w2]].filter(Boolean).join('; '), WAITS(t) ? '(zamrznjena, čaka na uporabnika)' : ''); process.exit(0); }
-if (!todo.length) { writeTable(); process.exit(0); }
+if (!todo.length) { finish(); writeTable(); process.exit(0); }
 tools();
 const badLand = await land(todo, flag('teren') ? todo : flies);
 if (flag('teren')) { console.log(badLand.length ? 'teren ni uspel: ' + badLand.join(' ') : 'teren je narejen'); process.exit(badLand.length ? 1 : 0); }
@@ -239,6 +275,7 @@ await pool(at, todo.filter(t => !badLand.includes(t.id)), async (t) => {
 });
 ROUTES = routes();
 for (const [n, f, ...a] of [['menu-lens', 'tools/menu-lens.js'], ['stamp', 'tools/stamp.js', '--check']]) if (!await node(n, [game(f), ...a])) bad.push(n);
+finish();
 writeTable();
 console.log('narejeno', ok, 'prog,', num(sum / 1024, 1), 'MB' + (kept.length ? '; zamrznjene, ne v igri: ' + kept.join(' ') : '') + (bad.length ? '; NI USPELO: ' + bad.join(' ') + ' (isti ukaz poskusi znova samo te)' : ''));
 process.exit(bad.length ? 1 : 0);

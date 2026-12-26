@@ -349,7 +349,7 @@ node preleti.mjs --popis        # samo tabela v docs/preleti-menija.md
 node preleti.mjs --teren ujarras # samo okolica (višine in raba tal), brez risanja
 ```
 
-Manjkajoče pakete za Python (`numpy`, `scipy`, `pillow`, `rasterio`) si namesti sam; potrebuje še `ffmpeg` in Playwright s Chromiumom. `--hkrati N`: koliko prog dela hkrati (privzeto 2).
+Zemljevid ali video je star, ko se dolžina proge ali potek ceste od igre razlikuje za več kot 30 m. Z zemljevidom se obnovi njegova lega na krogli (`python3 intro_data.py <igra> <ids> --top`: samo `top.fit` v `js/intro-data.js`). Manjkajoče pakete za Python (`numpy`, `scipy`, `pillow`, `rasterio`) si namesti sam; potrebuje še `ffmpeg` in Playwright s Chromiumom. `--hkrati N`: koliko prog dela hkrati (privzeto 2).
 
 Prekinjen ukaz se požene znova in nadaljuje, kjer je ostal (narejene sličice, zemljevidi in teren ostanejo v `raw/`). Podatki: `kamera.json` (ena kamera za vse), `flyovers.json` (kraji, velikost posnetka), `maps.json` in `isle.json` (izreza zemljevida), `lege.json` (kje na Zemlji leži proga; izmerjeno iz višin in risbe v datoteki proge), `posneto.json` (s čim je kaj posneto, čas in velikost na progo; `prej` je stanje pred 26. 12. 2026). Zamrznjenih testnih prog (`tests/testne-proge.test.js`) ukaz ne da v igro brez `--zamrznjene <ids>` (samo po izrecni prošnji uporabnika). Posebnosti naslikanega kopna so v `wide_map.py`: `COLOUR` (barva razreda tal po satelitski sliki, kjer je trava v resnici rjava: Dadès), `WATER_RGB` in `QUAY` (London, Zürich: reka in jezero v igri segata čez rob otoka), `WATER_OUT`.
 
