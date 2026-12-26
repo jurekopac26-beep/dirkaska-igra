@@ -97,7 +97,9 @@
   const FIELD = 'vec4 cqA = texture2D( uCqD, vAsW.xz * ' + (1 / D1).toFixed(5) + ' ), cqB = texture2D( uCqD, mat2( 0.829, -0.559, 0.559, 0.829 ) * vAsW.xz * ' + (1 / D2).toFixed(5) + ' );\n';
   // (a steep face: no field, no standing water; cqF0: 1 on the flat)
   const RAVNO = 'float cqF0 = smoothstep( 0.35, 0.7, abs( vCqN.y ) / max( length( vCqN ), 0.001 ) ); cqA = mix( vec4( 0.5 ), cqA, cqF0 ); cqB = mix( vec4( 0.5 ), cqB, cqF0 );\n';
-  const DRY = (wt, svoj) => FIELD + (svoj ? RAVNO : '') +
+  // (a road with the second round's wear, js/world-cesta.js: its own broad noise, ceNz, in the place of the second tile: a fetch less)
+  const FIELDZ = FIELD.replace(/, cqB = .*;\n$/, ', cqB = vec4( ceNz.g, 0.5, 0.5, ceNz.r );\n');
+  const DRY = (wt, svoj, Z) => (Z ? FIELDZ : FIELD) + (svoj ? RAVNO : '') +
     'float cqW = ' + wt + ';\n' +
     'diffuseColor.rgb *= uCqT.rgb * max( 0.2, 1.0 + uCqK.x * ( 1.0 - 0.4 * cqW ) * ( ( cqA.r - 0.5 ) + 0.55 * ( cqB.r - 0.5 ) ) + uCqK.y * ( 0.45 * ( cqA.a - 0.5 ) + ( cqB.a - 0.5 ) ) );\n';
   const SUN = 'max( 0.0, 1.0 + uCqK.z * dot( cqA.gb - 0.5, uCqS.xz ) / max( uCqS.y, 0.25 ) )';
@@ -116,19 +118,41 @@
     '  outgoingLight = sqrt( mix( outgoingLight * outgoingLight, cqY * cqY * uCqW.x * uCqW.x, cqG ) );\n' +
     '}\n';
 
+  /* the puddles of the second round (26. 12. 2026; the roads of js/world-cesta.js, with their ceVoda: how much water this place holds, by the
+     road's own slopes, its wheel tracks and its hollows). cqD the ground's height of water against cqT; the outline as soft as a pixel is
+     wide there; round it a dark wet rim, 10-20 cm; in it the bottom dark and smooth, over it the sky as a mirror: more of it the flatter
+     one looks (Fresnel), never under 0.16 (a puddle close by reads as water from the driver's height too: a little more than a real one's,
+     0.03-0.06, »domneva«), with the clouds' lighter and darker parts, by the reflected ray, so that they stay put in the sky while the road
+     runs under them. film: the road between is this file's as well (else js/world-dez.js's, with its rings) */
+  const LUZE = (film) => 'if ( uCqP.x > 0.01 ) {\n' +
+    '  vec3 cqV = cqEye() - vAsW; float cqL = length( cqV ); cqV /= cqL;\n' +
+    '  float cqD = ceVoda * ( 0.75 + 0.8 * ( cqA.a - 0.5 ) ) + 0.34 * ( cqB.a - 0.5 ) + 0.26 * ( cqA.a - 0.5 ) + 0.05 * ( cqA.r - 0.5 );\n' +
+    '  float cqT = 0.375 - 0.14 * uCqP.x, cqS = 0.012 + 0.0011 * cqL, cqU = uCqT.w * smoothstep( 0.1, 0.6, uCqP.x );\n' +
+    '  float cqP = smoothstep( cqT, cqT + cqS, cqD ) * cqU, cqE = smoothstep( cqT - 0.09 - cqS, cqT - 0.02, cqD ) * cqU * ( 1.0 - cqP ), cqZ = smoothstep( 0.0, 0.16, cqD - cqT );\n' +
+    '  vec3 cqM = dot( vCqN, vCqN ) < 0.1 ? vec3( 0.0, 1.0, 0.0 ) : normalize( vCqN ); if ( cqM.y < 0.0 ) cqM = - cqM;\n' +
+    (film ? '  float cqR = uCqP.y > 0.02 && cqL < 34.0 ? ( cqRing( mat2( 0.8, 0.6, -0.6, 0.8 ) * vAsW.xz / 0.42, uCqP.z ) + cqRing( mat2( 0.28, 0.96, -0.96, 0.28 ) * vAsW.xz / 0.36 + 11.7, uCqP.z * 1.13 ) ) * uCqP.y * ( 1.0 - smoothstep( 14.0, 34.0, cqL ) ) : 0.0;\n' +
+      '  cqM = normalize( cqM + vec3( cqA.g - 0.5, 0.0, cqA.b - 0.5 ) * uCqW.z * ( 1.0 - cqP ) );\n' : '') +
+    '  float cqC = clamp( dot( cqM, cqV ), 0.0, 1.0 ), cqF = 1.0 - cqC; cqF = 0.02 + 0.98 * cqF * cqF * cqF * cqF * cqF;\n' +
+    '  vec3 cqO = reflect( - cqV, cqM ), cqY = mix( uCqH, uCqZ, smoothstep( 0.0, 0.6, cqO.y ) ) * ( 1.0 + 0.9 * cqP * ( texture2D( uCqD, cqO.xz / max( cqO.y, 0.2 ) * 0.17 ).a - 0.5 ) );\n' +
+    '  float cqG = clamp( mix( cqF * ' + (film ? 'uCqK.w' : '0.0') + ', ( 0.13 + 0.87 * cqF ) * ( 0.6 + 0.4 * cqZ ), cqP )' + (film ? ' + cqR * uCqW.y * ( 0.11 + 0.12 * cqP )' : '') + ', 0.0, 1.0 ) * smoothstep( 0.0, 0.5, uCqP.x )' + (film ? '' : ' * 0.8') + ';\n' +
+    '  outgoingLight *= 1.0 - ( ( 0.3 + 0.25 * cqZ ) * cqP + 0.3 * cqE ) * uCqP.x;\n' +
+    '  outgoingLight = sqrt( mix( outgoingLight * outgoingLight, cqY * cqY * uCqW.x * uCqW.x, cqG ) );\n' +
+    '}\n';
+
   for (const n in K) { const k = K[n]; k.uK = { value: new THREE.Vector4(k.grain, k.blot, k.sun, k.film) }; k.uT = { value: new THREE.Vector4(k.tone[0], k.tone[1], k.tone[2], k.pool) }; }
   // the layer on the shader sh, after js/render.js asphaltLook (it hands over the world's position vAsW) or, svoj, after kraj() below
-  function patch(sh, k, dry, svoj) {
+  function patch(sh, k, dry, svoj, luze) {   // (luze: a dry layer that lays the puddles all the same, on a road whose wet film is js/world-dez.js's)
     sh.uniforms.uCqD = { value: detail() }; sh.uniforms.uCqK = k.uK; sh.uniforms.uCqT = k.uT;
-    sh.uniforms.uCqP = dry ? { value: new THREE.Vector4(0, 0, 0, 0) } : U.P; sh.uniforms.uCqH = U.H; sh.uniforms.uCqZ = U.Z; sh.uniforms.uCqS = U.S; sh.uniforms.uCqW = U.W;
+    sh.uniforms.uCqP = dry && !luze ? { value: new THREE.Vector4(0, 0, 0, 0) } : U.P; sh.uniforms.uCqH = U.H; sh.uniforms.uCqZ = U.Z; sh.uniforms.uCqS = U.S; sh.uniforms.uCqW = U.W;
     let v = sh.vertexShader, f = sh.fragmentShader;
-    const E = f.indexOf('float ceKol') >= 0;   // (E: js/world-cesta.js's road, its wheel tracks)
+    const E = f.indexOf('float ceKol') >= 0, Z = f.indexOf('float ceVoda') >= 0;   // (E: js/world-cesta.js's road, its wheel tracks; Z: and the water's places, the live tracks)
     v = v.replace('#include <common>', '#include <common>\nvarying vec3 vCqN;').replace('#include <beginnormal_vertex>', VS);
     f = f.replace('#include <common>', '#include <common>\n' + PARS)
-      .replace('#include <alphamap_fragment>', DRY(E ? 'ceKol' : '0.0', svoj) + '#include <alphamap_fragment>')
+      .replace('#include <alphamap_fragment>', DRY(E ? 'ceKol' : '0.0', svoj, Z) + '#include <alphamap_fragment>')
       .replace('BRDF_Diffuse_Lambert( diffuseColor.rgb ) * asSm;', 'BRDF_Diffuse_Lambert( diffuseColor.rgb ) * asSm * ' + SUN + ';')
       .replace('vec3 asV = normalize( cameraPosition - vAsW );', 'vec3 asV = normalize( cqEye() - vAsW );');
-    if (!dry) f = f.replace('#include <envmap_fragment>', WET(svoj ? '0.4 * ( cqF0 - 1.0 )' : E ? '0.16 * cqW' : '0.0') + '#include <envmap_fragment>');
+    if (Z && (!dry || luze)) f = f.replace('#include <envmap_fragment>', LUZE(!dry) + '#include <envmap_fragment>');
+    else if (!dry) f = f.replace('#include <envmap_fragment>', WET(svoj ? '0.4 * ( cqF0 - 1.0 )' : E ? '0.16 * cqW' : '0.0') + '#include <envmap_fragment>');
     // (a Lambert material's light is one a vertex: the slope of the stones as a factor on the sun; a Phong one's is a pixel's: on its normal)
     if (svoj) f = f.replace('BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * ' + SUN + ';')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize( normal + mat3( viewMatrix ) * vec3( cqA.g - 0.5, 0.0, cqA.b - 0.5 ) * uCqK.z );');
@@ -174,11 +198,12 @@
 
   // js/render.js asphaltLook: the layer of a road's material (dry: the drying line, never wet), or null: as it was. asf: the shared asphalt
   // picture; a road with a picture of its own (setts, cobbles, concrete) keeps its colour. Where js/world-dez.js has already laid its film of water
-  // on the material (userData.dez: the tracks of its LOOK, the user's choice B of 5. 12., docs/mokra-cesta.md) this layer adds only the dry grain
+  // on the material (userData.dez: the tracks of its LOOK, the user's choice B of 5. 12., docs/mokra-cesta.md) this layer adds only the dry grain and,
+  // on a road with the second round's wear, the puddles (key cqp)
   function look(m, def, dry, open, asf) {
     if (staro(def)) return null;
-    const svoja = m.map && asf && m.map !== asf && m.map.image !== asf.image, k = m.userData.beton ? K.beton : svoja ? K.tlak : open ? K.cesta : K.dirka, d = dry || !!m.userData.dez;
-    return { key: 'cq' + (d ? 'd' : '') + '|', patch: (sh) => patch(sh, k, d) };
+    const svoja = m.map && asf && m.map !== asf && m.map.image !== asf.image, k = m.userData.beton ? K.beton : svoja ? K.tlak : open ? K.cesta : K.dirka, z = !dry && !!m.userData.dez;
+    return { key: 'cq' + (z ? 'p' : dry ? 'd' : '') + '|', patch: (sh) => patch(sh, k, dry || z, false, z) };
   }
   // every frame: the water on the road (w), the rain (r), the clock, the sky low (fog) and high (top), the sun's direction; snow: a winter world,
   // where js/render.js seasonWorld packs the gravel roads with snow: no stones and no water to see on them
