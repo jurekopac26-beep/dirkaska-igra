@@ -664,9 +664,9 @@
     if (el === 'servis') { const ids = m.sel[1] === 3 ? ['clean', 'body', 'engine'] : [SRV[m.sel[1]].id], p = svcCost(c, ids).p; if (denarZa(c) < p) { premalo(p, denarZa(c)); return; } closeMenu(); doService(ids); return; }   // (too little money: the menu stays, as a part's)
     const [t, j] = m.sel; if (el === 'aero' && t >= 2 && raceLocked(c)) return;
     const mine = haveIt(c, el, [t, j]), p = mine ? 0 : price(el, t, j); if (!pay(p)) { drawMenu(); return; }   // (a part the car has: fitted again free)
-    const from = m.key; haveAdd(c, el, [t, j]); closeMenu(); lastCost = p; fit(el, [t, j], from);
+    const from = m.key; haveAdd(c, el, [t, j]); closeMenu(); lastCost = p; fit(el, [t, j], from, !mine && GarageShop.zrak(el, t, j));   // (a part in the air bought now, not one fitted again: the wind tunnel after its show)
   }
-  function fit(el, v, from) {
+  function fit(el, v, from, wind) {
     ppArm();   // (PREJ/POTEM: the car as it was, before this part)
     const c = C(), L0 = levels(c.parts), was = c.parts[el]; if (v && !isStock(el, v)) c.parts[el] = v; else delete c.parts[el]; const L1 = levels(c.parts), k = EL[el].k; save(); render();
     if (el === 'zarometi') lampsOut = c.parts[el] ? null : S.car;   // (K223, 24. 12.: back to the stock lamps: out when the show ends, lampsStock)
@@ -676,9 +676,9 @@
     // (D, mašina B: vsak del kratko, ≈ 2 s; dolge predstave z rokami ostanejo v garage3d za kasneje)
     if (!LONG_FIT.on) { G.fitQuick(el, spec(S.car)); return; }
     // (the long shows by the ring's arms: kept, only for the tests now — __garage.longFit = true)
-    if (el === 'gume' || el === 'platisca') { const key = v ? keyOfOpt(el, v[0], v[1]) : null; G.fit(el, spec(S.car), { src: key && key.startsWith('rgl:') ? key : null }); return; }
+    if (el === 'gume' || el === 'platisca') { const key = v ? keyOfOpt(el, v[0], v[1]) : null; G.fit(el, spec(S.car), { src: key && key.startsWith('rgl:') ? key : null, wind: !!wind }); return; }
     const key = v ? keyOfOpt(el, v[0], v[1], from) : null, lvc = !!k && L1[k] !== L0[k], sp = spec(S.car), real = (w) => w && !isStock(el, w) ? w : null; if (lvc) sp.upg = L0;
-    G.fitPart(el, sp, { src: key, from: real(was) ? optN(was) : 0, to: real(v) ? optN(v) : 0, fromK: slotOf(el, real(was)), toK: slotOf(el, real(v)), up: lvc ? [k, L1[k]] : null });
+    G.fitPart(el, sp, { src: key, from: real(was) ? optN(was) : 0, to: real(v) ? optN(v) : 0, fromK: slotOf(el, real(was)), toK: slotOf(el, real(v)), up: lvc ? [k, L1[k]] : null, wind: !!wind });
   }
   let lastFit = null, lastCost = 0;
   // (K223, 24. 12.: ↺ SERIJSKO of the head lamps: the fitting's show ends with the lamps' test, both lit, which suits the lamps bought;
