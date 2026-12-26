@@ -96,8 +96,8 @@
       vec4 nA = texture2D(uSoN, vSoW * 0.0079), nB = texture2D(uSoN, vSoW * 0.034 + nA.gb * 0.3), nC = texture2D(uSoN, vSoW * 0.15 + nB.rg * 0.12), nD = texture2D(uSoN, vSoW * 0.61 + nC.gb * 0.1);
       vec4 b1 = texture2D(uSoB, vSoW * 0.385), b2 = texture2D(uSoB, mat2(0.79, 0.61, -0.61, 0.79) * vSoW * 0.121 + nC.rg * 0.05), zz = texture2D(uSoZ, vSoW * 0.476);
       float e = vColor.r, li = b1.r * 0.56 + b2.r * 0.44, tr = smoothstep(0.31, 0.43, e + (nC.r - 0.5) * 0.4 + (nD.g - 0.5) * 0.24 + (b1.g - 0.5) * 0.14), mo = smoothstep(0.42, 0.08, e + (nC.g - 0.5) * 0.24);
-      vec3 zem = zz.rgb * vec3(1.42, 1.35, 1.17) * mix(vec3(0.74, 0.67, 0.55), vec3(0.42, 0.38, 0.31), mo) * (0.78 + 0.44 * nD.b); zem = mix(zem, vec3(0.5, 0.47, 0.4), smoothstep(0.7, 0.8, nD.r) * 0.5);
-      vec3 tra = mix(vec3(0.27, 0.36, 0.12), vec3(0.41, 0.4, 0.18), clamp(b1.b * 0.55 + nB.r * 0.5 - 0.1, 0.0, 1.0)) * (0.16 + li * 1.68);
+      vec3 zem = zz.rgb * vec3(1.42, 1.35, 1.17) * mix(vec3(0.74, 0.67, 0.55), vec3(0.42, 0.38, 0.31), mo) * (0.78 + 0.44 * nD.b); zem = mix(zem, vec3(0.5, 0.47, 0.4), smoothstep(0.7, 0.8, nD.r) * 0.5); zem = mix(dot(zem, vec3(0.3, 0.59, 0.11)) * vec3(1.08, 1.0, 0.84), zem, 0.42);
+      vec3 tra = mix(vec3(0.27, 0.36, 0.12), vec3(0.41, 0.4, 0.18), clamp(b1.b * 0.55 + nB.r * 0.5 - 0.1, 0.0, 1.0)) * (0.16 + li * 1.68 - 0.55 * max(li * 1.68 - 1.0, 0.0));
       diffuseColor.rgb = mix(zem, tra, tr) * (1.0 - 0.42 * smoothstep(0.12, 0.27, e) * smoothstep(0.5, 0.33, e)) * vColor.g;
       diffuseColor.a = smoothstep(0.18, 0.62, vColor.a + (b1.g - 0.5) * 0.5 + (nC.b - 0.5) * 0.5) * step(0.004, vColor.a); }`);
     m.customProgramCacheKey = () => 'soBreg1';
@@ -343,7 +343,7 @@
       cg = mix(cg, vec3(lum) * vec3(1.5, 1.27, 0.74), smoothstep(-0.1, 0.55, dry) * 0.66 * gg);   // straw
       float cl = smoothstep(0.6, 0.8, nC.b * 0.7 + nB.b * 0.3) * gg;   // clover in patches
       li = mix(li, 0.3 + b1.a * 0.5, cl * 0.6); cg = mix(cg, vec3(lum) * vec3(0.84, 1.1, 0.6), cl * 0.45);
-      cg *= mix(1.0, 0.16 + li * 1.68, 0.35 + 0.65 * gg);
+      cg *= mix(1.0, 0.16 + li * 1.68 - 0.55 * max(li * 1.68 - 1.0, 0.0), 0.35 + 0.65 * gg);   // (the brightest tufts held back)
       float worn = smoothstep(1.24, 1.72, gr), bare = smoothstep(0.62, 0.84, nB.r * 0.5 + nC.g * 0.5) * 0.7 * gg;   // the worn verge (soVerge); bare spots in the meadow
       float s = max(worn * 1.3, bare) + (nC.r - 0.5) * 0.9 * smoothstep(0.0, 0.3, worn + bare) - hi * 0.92 - 0.05 + (zz.a - 0.3) * 0.3;   // the soil lies between the blades, the high ones last above it
       float so = smoothstep(-0.08, 0.12, s);
@@ -499,7 +499,7 @@
     cell(0, () => sop(74, 34, 122, 1.8, 3.6, 78, sivo(146)));
     cell(1, () => sop(88, 30, 116, 2, 4.2, 88, sivo(116)));
     cell(2, () => { sop(50, 28, 84, 1.8, 3.6, 76, sivo(126)); for (let k = 0; k < 13; k++) { const bx = 64 + (r() - 0.5) * 46, [a, b] = blade(bx, (bx - 64) * 0.7 + (r() - 0.5) * 40, 84 + r() * 34, 4, sivo(180)(0.4)); for (let q = 0; q < 4; q++) el(a + (r() - 0.5) * 5, b + 2 + q * 4.5, 3.4, 5, (r() - 0.5) * 0.8, sivo(190)(r())); } });
-    cell(3, () => { sop(20, 25, 64, 5, 9, 80, mix([58, 78, 40], [116, 134, 74])); for (let k = 0; k < 9; k++) { const bx = 64 + (r() - 0.5) * 50, [a, b] = blade(bx, (bx - 64) * 0.9 + (r() - 0.5) * 30, 80 + r() * 34, 4, 'rgb(104,112,70)'); el(a, b + 4, 11, 4, 0, 'rgb(168,168,140)'); for (let q = 0; q < 6; q++) el(a + (r() - 0.5) * 17, b + (r() - 0.5) * 4, 3.8, 2.4, 0, 'rgb(212,210,194)'); } });
+    cell(3, () => { sop(20, 25, 64, 5, 9, 80, mix([58, 78, 40], [116, 134, 74])); for (let k = 0; k < 9; k++) { const bx = 64 + (r() - 0.5) * 50, [a, b] = blade(bx, (bx - 64) * 0.9 + (r() - 0.5) * 30, 80 + r() * 34, 4, 'rgb(104,112,70)'); el(a, b + 4, 8, 3, 0, 'rgb(142,146,112)'); for (let q = 0; q < 6; q++) el(a + (r() - 0.5) * 14, b + (r() - 0.5) * 4, 2.6, 1.7, 0, 'rgb(196,194,172)'); } });
     cell(4, () => {
       const st = mix([112, 120, 62], [180, 172, 108]);
       for (let k = 0; k < 17; k++) {
