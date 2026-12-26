@@ -136,7 +136,8 @@
     }
     const F = el === 0, dir = F ? 1 : -1, x = F ? m.xf : m.xr, y = F ? m.yf : m.yr, W = m.w, o = { part: F ? m.partF || 'bumperF' : m.partR || 'bumperR' }, X = (u) => x + dir * u;
     const h = Math.min([0.12, 0.23, 0.34][s], (y - 0.05) * [0.34, 0.66, 0.96][s]), d = [0.03, 0.06, 0.1][s], y0 = y - h, W9 = W * 0.9, xe = X(d + 0.002);
-    const ring = (z, k) => [[X(-0.06), y + 0.01], [X(0.008), y + 0.05], [X(d * k), y0 + 0.03], [X(d * k), y0], [X(-0.06), y0 + 0.01]].map(([a, b]) => [a, b, z]);
+    const yt = F ? y : y - 0.09, ring = (z, k) => [[X(-0.06), yt + 0.01], [X(0.008), yt + 0.05], [X(d * k), y0 + 0.03], [X(d * k), y0], [X(-0.06), y0 + 0.01]].map(([a, b]) => [a, b, z]);   // (at the tail under the tow hook, on two brackets)
+    if (!F) for (const sd of [-1, 1]) K.box(X(-0.03), y0 + 0.02, sd * W * 0.6, 0.03, y - y0 + 0.03, 0.09, 0, BP, BP, false, o);
     K.skin([[-W, 0.4], [-W9, 1], [W9, 1], [W, 0.4]].map(([z, k]) => ring(z, k)), c, c, c, o);
     if (!s) return fc(K, [[xe, y0 + 0.004, -W9], [xe, y0 + 0.004, W9], [xe, y0 + 0.026, W9], [xe, y0 + 0.026, -W9]], e, [dir, 0, 0], o);
     const D = d + [0, 0.07, 0.16][s], Wb = W + [0, 0.01, 0.05][s], slab = (u0, v0, u1, v1, w, t, col) => K.plate([[X(u0), v0, -w], [X(u0), v0, w], [X(u1), v1, w], [X(u1), v1, -w]], t, col, o);

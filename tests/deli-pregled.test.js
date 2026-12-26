@@ -109,7 +109,8 @@ for (const id of ELS) { alone[id] = [];
       if (gx) glass.push(tag + ' ' + gx + ' edges'); }
   } }
 const all = ELS.reduce((a, id) => a + D.nums(id).length, 0), built = all - fails.length;
-check(`every option builds on ${VID.toUpperCase()} in Visoki (${ELS.length} elements with a mount, ${all} options)`, !fails.length && (VID !== 'kolibri' || ELS.length === 38), fails.slice(0, 4).join(', ') || built + ' options');
+// (26. 12. 2026: 40, was 38: the aero kit is three elements, the front, the side and the lower rear spoiler)
+check(`every option builds on ${VID.toUpperCase()} in Visoki (${ELS.length} elements with a mount, ${all} options)`, !fails.length && (VID !== 'kolibri' || ELS.length === 40), fails.slice(0, 4).join(', ') || built + ' options');
 check('drawn in the body where they show (the wheels\' parts and the looks: on the wheels, in the paint, the glass, the light under the car)',
   none.every(t => /^(platisca|zavore|matice|gume|barva|zatemnitev|luc_pod_avtom)\d+$/.test(t)) && !none.some(t => /^(krilo|zarometi|hauba)\d/.test(t)), none.filter(t => !/^(platisca|zavore|matice|gume|barva|zatemnitev|luc_pod_avtom)\d+$/.test(t)).slice(0, 4).join(', ') || none.length + ' not in the body');
 check('nothing floats: every option touches the car or lies on it as a layer (13 mm)', !floats.length, floats.slice(0, 3).join(' | ') || 'none');
