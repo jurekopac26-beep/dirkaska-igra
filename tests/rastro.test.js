@@ -151,6 +151,11 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const kan = out.kanaleta || [], long = kan.flat().reduce((a, q) => a + (q[1] - q[0]) * T.ds, 0), last = Math.max(...kan.flat().map(q => q[1])) * T.ds - T.startS;
   const off = (def.izogibalisca || []).every(([x, z, side]) => { let i = 0, b = 1e9; for (let k = 0; k < T.N; k++) { const d = Math.hypot(T.px[k] - x, T.pz[k] - z); if (d < b) { b = d; i = k; } } return !(kan[side > 0 ? 1 : 0] || []).some(q => i >= q[0] && i <= q[1]); });
   check('the gutter runs along the concrete road only, on the hill\'s side, in runs of 20 m or more, clear of the passing places', long > 1500 && last <= 2899 && off && kan.flat().every(q => (q[1] - q[0]) * T.ds > 17), `${Math.round(long)} m in ${kan.flat().length} runs, to ${Math.round(last)} m`);
+  // the sixth round: the map's streams, their culverts and the drovers' monument, all of it outside the barriers (only the flat inlets lie on the verge)
+  const V6 = out.voda || {}; let znotraj = 0, tock = 0; const cl = (x, z) => { const q = T.query(x, z, -1, {}); return Math.abs(q.d) - (q.d > 0 ? T.br[q.i] : T.bl[q.i]); };
+  scene.traverse(o => { if (o.name !== 'potoki') return; const p = o.geometry.attributes.position.array; for (let k = 0; k < p.length; k += 3) { tock++; if (!(cl(p[k], p[k + 2]) > 0)) znotraj++; } });
+  const M6 = V6.spomenik ? Math.min(...[0, 1, 2, 3, 4, 5, 6, 7].map(a => cl(V6.spomenik[0] + 0.8 * Math.cos(a * Math.PI / 4), V6.spomenik[1] + 0.8 * Math.sin(a * Math.PI / 4)))) : -1;
+  check('the map\'s streams, their culverts under the road and the drovers\' monument, clear of the road', V6.potoki > 600 && V6.prepusti === (def.prepusti || []).length && V6.prepusti === 9 && tock > 1000 && !znotraj && M6 > 0.4, `${Math.round(V6.potoki)} m of streams (${znotraj} of ${tock} points inside the barriers), ${V6.prepusti} culverts, the monument ${M6.toFixed(1)} m past the barrier`);
   const st = out.stats; check('trees in flower: some, but a small share of the forest', st.cvetoca > 100 && st.cvetoca < 0.06 * st.trees, `${st.cvetoca} of ${st.trees}`);
   // (the user's choice rastro-trava-2512 = B: the sharp patches and the pointed little bushes of js/world-chase-bt6.js as they are)
   check('the pointed little bushes stand on the roadside', cones > 1000 && !bad3, `${cones} cones`);

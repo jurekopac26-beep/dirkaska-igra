@@ -62,7 +62,7 @@ Oblika šopov, grmov in vej je sklep iz opisov, ne posnetek; fotografij z odprto
 - **ob razgledišču** po OSM: dva komunikacijska stolpa in heliport z žično ograjo; ena stranica ograje, tam so vrata, je odprta.
 
 Vir za vse: OpenStreetMap prek Overture 2026-12-16.0 (ODbL); višine tal Copernicus DEM GLO-30. **Predpostavke, ki jih vir ne pove**: višina stolpov (30 in 24 m) in oblika paličja, višina ograje (2 m), oznaka H na heliportu, naklon stene pod robom in natančna višina ravnine (405–409 m nad štartom, po modelu 50 m od roba). Model je ob robu sam za 10–50 m nižji od te ravnine, ker rob zgladi; obveljala je črta pečine z zemljevida.
-Prepusti potokov pod cesto (OSM `tunnel=culvert`, deset) niso narisani: tla v igri tam nimajo struge in bi bile odprtine zakopane.
+Prepusti potokov pod cesto (OSM `tunnel=culvert`, deset) so narisani od videza 6.
 
 **Videz 4, 26. 12. 2026** (odločitvi uporabnika na strani Odločitve: `rastro-trava-2512` = B, `rastro-videz` = A; samo `js/world-rastro.js`, potek, širine, trki in fizika so isti):
 
@@ -80,3 +80,17 @@ Prepusti potokov pod cesto (OSM `tunnel=culvert`, deset) niso narisani: tla v ig
 **Sklepi, ki jih vir ne pove**: mah in lise na zidu (iz vlage, megle in gozda), širina kanalete in odseki, na katerih je, ter to, da manacá raste prav ob tej cesti in koliko ga je. Članki so bili brani samo prek povzetkov iskanja.
 
 Poraba (`tools/obremenitev.mjs rastro`, 6 mest): povprečno 204 klici in 611 tisoč oglišč, največ 253 klicev in 774 tisoč oglišč (prej 203, 607, 253 in 770).
+
+**Videz 6, 26. 12. 2026** (samo `js/world-rastro.js` in podatki v `js/tracks/rastro.js`; potek, širine, trki in fizika so isti):
+
+- **potoki ob cesti**: Rio do Rastro z zgornjim krakom po svoji črti z zemljevida, 756 m vidne vode z mokrimi kamni ob njej, povsod zunaj pregrad. Vir: OSM `waterway=stream`;
+- **prepusti pod cesto**: na devetih mestih (178, 398, 906, 1954, 2083, 2172, 2202, 2732 in 3324 m od štarta) je na strani pritoka nizek betonski jašek z rešetko ob vznožju zidu, na strani iztoka betonska čelna stena s cevjo. Vir: OSM `tunnel=culvert`, deset prepustov; dva pri 2080 in 2086 m sta v igri eden;
+- **spomenik gonjačem živine** nasproti slapu (~2166 m): gladka kamnita plošča na dveh stopnicah, brez napisa in podobe. Vir: OSM vozlišče 4289350797 (`historic=memorial`). Med ogradama obeh krakov ceste, zato je od točke na zemljevidu premaknjen za nekaj metrov;
+- **debla cvetočih dreves** so spet v naravni barvi lubja (oznaka cvetenja jih je prej obarvala vijolično);
+- **kanaleta** se na koncih zoži v konico namesto ravnega reza, barvne krpe tal pa ne segajo več čeznjo (234 oglišč krp potegnjenih nazaj; krpe same ostanejo, `rastro-trava-2512` = B).
+
+**Sklepi, ki jih vir ne pove**: širina potokov (1,6–2,6 m), kamni ob njih, oblika jaškov in čelnih sten ter oblika in velikost spomenika. Potok leži na tleh, struge v modelu višin ni. Zaradi vode je nekaj dreves, grmov in krp ob potokih drugje kot prej.
+
+**Ostane**: sidra, jeklene mreže in lovilne ograje na utrjenih pobočjih (vir znan samo prek povzetkov iskanja), manjši razgledišči pri ~1190 in ~2566 m (OSM `tourism=viewpoint`), klopi in kamniti zidec na glavnem razgledišču, obcestne svetilke (skupna koda), megla.
+
+Poraba (`tools/obremenitev.mjs rastro`, 6 mest): povprečno 205 klicev in 619 tisoč oglišč, največ 255 klicev in 784 tisoč oglišč (prej 204, 611, 253 in 774). Telefon (`perf`): povprečno 186 klicev in 634 tisoč oglišč, največ 227 in 812 tisoč (prej 184, 625, 226 in 798).
