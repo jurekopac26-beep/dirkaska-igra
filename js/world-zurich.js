@@ -65,24 +65,23 @@
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
-  function zhGroundTex() {   // the paving under the vertex colours (256 px = 14 m, tileable): grey setts and slabs with flecks
-    const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(1219), img = x.createImageData(S, S), d = img.data;
-    const n1 = valueNoise2(1220, 40), wr = (f, i, j) => { const u = i / S, v = j / S; return f(i, j) * (1 - u) * (1 - v) + f(i - S, j) * u * (1 - v) + f(i, j - S) * (1 - u) * v + f(i - S, j - S) * u * v; };
-    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const o = (j * S + i) * 4, gx = i % 8, gz = (j + (Math.floor(i / 8) % 2) * 4) % 8, joint = gx === 0 || gz === 0;
-      const k = (joint ? 0.8 : 0.88 + crH(Math.floor(i / 8), Math.floor((j + (Math.floor(i / 8) % 2) * 4) / 8), 7) * 0.07) + wr(n1, i, j) * 0.08 + (r() - 0.5) * 0.05;
-      d[o] = Math.min(255, 200 * k); d[o + 1] = Math.min(255, 198 * k); d[o + 2] = Math.min(255, 194 * k); d[o + 3] = 255; }
-    x.putImageData(img, 0, 0);
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
-  }
-  function zhTurfTex() {   // a mown lawn under the green vertex colours (256 px = 8 m, tileable): soft mottles, short blades, no joints
-    const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(1240), img = x.createImageData(S, S), d = img.data;
-    const wr = (f, i, j) => { const u = i / S, v = j / S; return f(i, j) * (1 - u) * (1 - v) + f(i - S, j) * u * (1 - v) + f(i, j - S) * (1 - u) * v + f(i - S, j - S) * u * v; }, n1 = valueNoise2(1241, 36), n2 = valueNoise2(1242, 9);
-    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const o = (j * S + i) * 4, a = wr(n1, i, j), b = wr(n2, i, j), k = 0.72 + a * 0.16 + b * 0.16 + (r() - 0.5) * 0.16;
-      d[o] = 178 * k * (0.94 + a * 0.1); d[o + 1] = 200 * k; d[o + 2] = 138 * k; d[o + 3] = 255; }
-    x.putImageData(img, 0, 0); x.lineWidth = 1;
-    for (const [st, n] of [['rgba(60,84,40,0.35)', 900], ['rgba(206,220,150,0.3)', 700]]) { x.strokeStyle = st; x.beginPath();
-      for (let q = 0; q < n; q++) { const a = r() * (S - 6) + 3, b = r() * (S - 6) + 3; x.moveTo(a, b); x.lineTo(a + (r() - 0.5) * 3, b - 1 - r() * 3); } x.stroke(); }
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+  // ---- the ground under the vertex colours, every surface in one picture, so that a pixel of it needs one look-up (512 px = 14 m, tileable): in R
+  // stone slabs (courses of ~0.54 m, 0.45-1.1 m long, each its own shade), in G small setts laid in fans 1.4 m wide, in B a mown lawn, in A the
+  // grain of asphalt and gravel. Which of them a place shows, its vertex colour says (blue by red, green: zhSurf's pave) ----
+  function zhPaveTex() {
+    const S = 512, d = new Uint8Array(S * S * 4), r = rng(1219), n1 = valueNoise2(1220, 40), n2 = valueNoise2(1242, 14), CR = 26, F = 10, FC = 13, W = S / F;
+    const wr = (f, i, j) => { const u = i / S, v = j / S; return f(i, j) * (1 - u) * (1 - v) + f(i - S, j) * u * (1 - v) + f(i, j - S) * (1 - u) * v + f(i - S, j - S) * u * v; };
+    const slab = new Float32Array(S * S);
+    for (let k = 0; k < CR; k++) { const y0 = Math.round(k * S / CR), y1 = Math.round((k + 1) * S / CR), x0 = Math.floor(r() * 24); let x = 0;
+      while (x < S) { let w = 16 + Math.floor(r() * 25); if (S - x - w < 16) w = S - x; const t = 0.88 + r() * 0.12;
+        for (let j = y0; j < y1; j++) for (let i = x; i < x + w; i++) slab[j * S + (i + x0) % S] = i === x || j === y0 ? 0.66 : t; x += w; } }
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const o = (j * S + i) * 4, a = wr(n1, i, j), b = wr(n2, i, j), f = Math.floor(i / W), u = (i + 0.5) / W - f, y = (j + 14 * Math.cos((u - 0.5) * Math.PI)) / 4, ro = Math.floor(y), p = u * FC + (ro % 2) * 0.5, co = Math.floor(p);
+      d[o] = 255 * clamp(slab[j * S + i] + (a - 0.5) * 0.06 + (r() - 0.5) * 0.05, 0, 1);
+      d[o + 1] = 255 * clamp((y - ro < 0.24 || p - co < 0.24 ? 0.42 : 0.62 + crH(ro % (S / 4), f * 16 + co, 7) * 0.3) + (r() - 0.5) * 0.06, 0, 1);
+      d[o + 2] = 255 * clamp(0.72 + a * 0.16 + b * 0.16 + (r() - 0.5) * 0.16, 0, 1);
+      d[o + 3] = 255 * clamp(0.5 + (r() - 0.5) * 0.34 + (r() < 0.02 ? 0.3 : 0) + (b - 0.5) * 0.12, 0, 1); }
+    for (let q = 0; q < 5200; q++) { const i = Math.floor(r() * S), j = Math.floor(r() * S), e = q % 9 < 5 ? -38 : 30, l = 1 + Math.floor(r() * 3), g = r() - 0.5; for (let k = 0; k <= l; k++) { const o = (((j - k + S) % S) * S + (i + Math.round(g * k) + S) % S) * 4 + 2; d[o] = clamp(d[o] + e, 0, 255); } }   // (the grass's blades)
+    const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
   }
   // ---- the facades (one window bay by one storey a tile, drawn in 64 units (y down), tileable; near white, tinted by the walls' vertex colours; the
   // glass bluish: Render's litWindows and zhFacade below know it by that, out.winMaps): alt the old town's plaster with sandstone window surrounds and
@@ -316,12 +315,13 @@
       asph: ['vec2 zq = vUv * 8.0; float zsg = zhS( vec2( floor( zq.y / 54.4 ), 7.0 ) ); vec3 zwe = texture2D( uWe, zq * vec2( 1.0 / 13.6, 1.0 / 54.4 ) ).rgb;',
         'float zk = 2.0 * ( zsg < 0.34 ? zwe.r : zsg < 0.67 ? zwe.g : zwe.b ) * ( 0.95 + 0.1 * fract( zsg * 17.0 ) ) * ( 0.82 + 0.36 * z1.r );',
         'diffuseColor.rgb *= zk * mix( vec3( 1.13, 1.05, 0.96 ), vec3( 1.07, 1.05, 1.02 ), z1.b );'],
-      pave: ['float zgn = smoothstep( 0.004, 0.03, vColor.g - max( vColor.r, vColor.b ) ), zw = fwidth( vUv.x ) + fwidth( vUv.y );',
-        'float zk = 0.97 + ( z1.r - 0.5 ) * 0.3 + ( z2.b - 0.5 ) * 0.2;',
-        'vec2 zsl = abs( fract( vUv * 8.0 + 0.5 ) - 0.5 ); zk *= 1.0 - 0.13 * ( 1.0 - smoothstep( 0.008, 0.012 + zw * 8.0, min( zsl.x, zsl.y ) ) ) * ( 1.0 - smoothstep( 0.02, 0.05, zw ) );',
-        'zk *= 0.93 + 0.14 * zhS( floor( vUv * 8.0 + 0.5 ) ); zk *= 1.0 - 0.24 * smoothstep( 0.6, 0.8, z2.r );',
-        'vec3 zgc = mix( vec3( 0.76, 0.75, 0.7 ), vec3( 1.05, 0.96, 0.82 ), smoothstep( 0.25, 0.75, z1.r ) ) * ( 0.8 + 0.4 * z2.b );',
-        'diffuseColor.rgb *= mix( vec3( zk * 1.02, zk, zk * 0.96 ), zgc, zgn );'],
+      // (the vertex colour's blue by its red: gravel to 0.8, setts to 0.9, slabs to 0.965, over that asphalt; green by its excess a lawn)
+      pave: ['float zgn = smoothstep( 0.004, 0.03, vColor.g - max( vColor.r, vColor.b ) ), zq = vColor.b / max( vColor.r, 0.01 );',
+        'float zk = mix( 0.5 + 0.44 * zhP.a, 0.12 + 0.76 * zhP.g, smoothstep( 0.8, 0.85, zq ) );',
+        'zk = mix( zk, 0.04 + 0.68 * zhP.r, smoothstep( 0.9, 0.93, zq ) ); zk = mix( zk, 0.31 + 0.24 * zhP.a, smoothstep( 0.965, 0.995, zq ) );',
+        'zk *= 1.0 + ( z1.r - 0.5 ) * 0.16 + ( z2.b - 0.5 ) * 0.14 - 0.12 * smoothstep( 0.62, 0.82, z2.r );',
+        'vec3 zgc = vec3( 0.7, 0.785, 0.54 ) * ( zhP.b * ( 0.8 + 0.4 * z2.b ) ) * mix( vec3( 0.76, 0.75, 0.7 ), vec3( 1.05, 0.96, 0.82 ), smoothstep( 0.25, 0.75, z1.r ) );',
+        'diffuseColor.rgb *= mix( vec3( zk ), zgc, zgn );'],
       line: ['float zp = smoothstep( 0.8, 0.86, max( vColor.r, vColor.g ) ), zwr = smoothstep( 0.5, 0.72, z2.b * 0.6 + texture2D( uZn, vSw.xz * 0.9 ).b * 0.25 + z1.r * 0.25 );',
         'diffuseColor.rgb = mix( diffuseColor.rgb * mix( 0.8 + 0.36 * z2.b, 0.88 + 0.1 * z2.r, zp ), vec3( 0.5, 0.5, 0.5 ) * diffuse, zp * zwr * mix( 0.75, 0.4, clamp( ( 1.0 - diffuse.r ) / 0.36, 0.0, 1.0 ) ) ) * mix( 1.0, 1.0 / max( diffuse.r, 0.6 ), zp );'],
       wall: ['float zx = vSw.x * 0.8 + vSw.z * 0.6; vec4 z3 = texture2D( uZn, vec2( zx * 0.31, vSw.y * 0.04 ) );',
@@ -463,11 +463,8 @@
     // night mesh below). Both come on with the windows (out.nightK from Render's litWindows: 0 by day, when nothing of it shows), no light of three.js
     const uCity = { value: 0 }, NL = []; let nightM = null;
     out.nightK = (k) => { uCity.value = k; if (nightM) nightM.visible = k > 0.02; };
-    // (the ground's one material: where its vertex colour is green, a lawn's texture instead of the paving's joints)
-    const turf = (m, t) => { m.onBeforeCompile = (sh) => { sh.uniforms.uTurf = { value: t };
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uTurf;').replace('#include <map_fragment>',
-          'vec4 zhT = mix( mapTexelToLinear( texture2D( map, vUv ) ), mapTexelToLinear( texture2D( uTurf, vUv * 1.7 ) ), smoothstep( 0.004, 0.03, vColor.g - max( vColor.r, vColor.b ) ) );\ndiffuseColor *= zhT;'); };
-      m.customProgramCacheKey = () => 'zhTurf'; return m; };
+    // (the ground's one material: its picture's four surfaces, zhSurf's pave chooses between them)
+    const turf = (m) => { m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'vec4 zhP = texture2D( map, vUv );'); }; m.customProgramCacheKey = () => 'zhTurf'; return m; };
     const nightLit = (m, k, mode) => { const prev = m.onBeforeCompile, key = m.customProgramCacheKey();
       m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); sh.uniforms.uCity = uCity;
         const f = mode === 1 ? 'exp( - max( vUv.y, 0.0 ) * 0.5 )' : mode === 2 ? 'mix( 1.0, 0.4, smoothstep( 0.0, 0.08, diffuseColor.g - diffuseColor.r ) )' : '1.0';
@@ -556,17 +553,31 @@
     // (on a bridge the lamps' pools of light end at the deck's edges: nothing lit in the air over the water)
     out.floodLook.at = (i, sd) => { if (!onBridgeS(i * ds)) return null; const L = deckL[i], R = deckR[i], w = Math.min(T.w * out.floodLook.w, (L + R) * 0.98), r = w / 2; return [clamp(sd * T.w * out.floodLook.off, r - L, R - r), w]; };
     out.groundH = groundH; out.camFloor = (x, z) => Math.max(groundH(x, z), LAKE);
-    // the ground's colours: the town's grey-beige paving, the lawns of the parks and under the limes, the quays' stone
+    // the ground's colours. Which surface the ground has that OSM maps as neither street nor pavement: that of its nearest footway or pedestrian area
+    // within 24 m (an estimate: in the town the pavement runs on to the houses), else asphalt; among the hill's houses, off the footways, their
+    // gardens (an estimate too); the lawns of the parks and under the limes by the land cover
     const sideL = (x, z) => { const n = nrNear(x, z); return n.i >= 0 && n.lat < 0 && n.dd < 22; };
+    const GCOL = [[0.75, 0.755, 0.77], [0.62, 0.59, 0.545], [0.8, 0.79, 0.755], [0.8, 0.8, 0.785], [0.78, 0.72, 0.6]]; let sfK = null, sfD, sfG;
+    const sfMap = () => {
+      const M = G.nx * G.nz, foot = (ZD.side && ZD.side.foot) || [], DQ = (ZD.fac && ZD.fac.q) || ''; sfK = new Uint8Array(M); sfD = new Float32Array(M).fill(24); sfG = new Uint8Array(M);
+      const near = (x, z, R, f) => { const a = (x - G.x0) / NRC, b = (z - G.z0) / NRC, n = Math.ceil(R / NRC), a0 = Math.round(a), b0 = Math.round(b);
+        for (let j = Math.max(0, b0 - n); j <= Math.min(G.nz - 1, b0 + n); j++) for (let i = Math.max(0, a0 - n); i <= Math.min(G.nx - 1, a0 + n); i++) f(j * G.nx + i, Math.hypot(i - a, j - b) * NRC); };
+      for (const [kd, , sf, pf] of foot) { if (kd === 2) continue; const p = flat2(pf);
+        for (let k = 0; k + 1 < p.length; k++) { const [ax, az] = p[k], [bx, bz] = p[k + 1], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 4));
+          for (let t = 0; t < m; t++) near(lerp(ax, bx, t / m), lerp(az, bz, t / m), 24, (q, d) => { if (d < sfD[q]) { sfD[q] = d; sfK[q] = sf; } }); } }
+      for (const [sf, pf] of (ZD.side && ZD.side.ped) || []) { const p = flat2(pf); if (p.length < 3) continue; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of p) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+        near((x0 + x1) / 2, (z0 + z1) / 2, Math.max(x1 - x0, z1 - z0) / 2 + NRC, (q) => { if (inPoly(p, G.x0 + (q % G.nx) * NRC, G.z0 + Math.floor(q / G.nx) * NRC)) { sfD[q] = 0; sfK[q] = sf; } }); }
+      ZD.bld.forEach(([x, z, L, W, , , kind], n) => { if (DQ[n] === '5' && (kind === 0 || kind === 4 || kind === 9)) near(x, z, Math.max(L, W) / 2 + 12, (q) => { sfG[q] = 1; }); });
+    };
     P.colFn = (x, z, ny, dd, cov, o) => {
-      const m = P.n3(x, z), q = P.n4(x, z), fo = nrLCf(x, z, 1), pk = nrLCf(x, z, 2), se = nrLCf(x, z, 3);
-      let r = 0.84 + (m - 0.5) * 0.08, g = 0.82 + (m - 0.5) * 0.08, b = 0.76 + (q - 0.5) * 0.06;
-      if (x > -48 && x < 26 && z > -145 && z < 16 && sideL(x, z)) { const k = m * 0.08; r = 0.67 + k; g = 0.68 + k; b = 0.66 + k; }   // (between the square's slabs and the cycle track along the race's road: its stone's grey)
-      const gr = clamp(pk * 0.9 + fo * 0.6 - se * 0.3, 0, 1) * (1 - clamp(cov, 0, 1) * 0.4);
-      r = lerp(r, 0.46 + m * 0.08, gr); g = lerp(g, 0.6 + m * 0.06, gr); b = lerp(b, 0.32, gr);
-      if (dd < 6) { const t = sstep(6, 1, dd); r = lerp(r, 0.8, t); g = lerp(g, 0.79, t); b = lerp(b, 0.76, t); }
+      if (!sfK) sfMap();
+      const m = P.n3(x, z), q = P.n4(x, z), fo = nrLCf(x, z, 1), pk = nrLCf(x, z, 2), se = nrLCf(x, z, 3), k = clamp(Math.round((z - G.z0) / NRC), 0, G.nz - 1) * G.nx + clamp(Math.round((x - G.x0) / NRC), 0, G.nx - 1), c = GCOL[sfK[k]], t0 = 0.96 + m * 0.08;
+      let r = c[0] * t0, g = c[1] * t0, b = c[2] * t0;
+      if (x > -48 && x < 26 && z > -145 && z < 16 && sideL(x, z)) { r = 0.67 * t0; g = 0.675 * t0; b = 0.635 * t0; }   // (between the square's slabs and the cycle track along the race's road: its stone's grey)
+      const gr = Math.max(clamp(pk * 0.9 + fo * 0.6 - se * 0.3, 0, 1) * (1 - clamp(cov, 0, 1) * 0.4), sfG[k] ? sstep(3, 8, sfD[k]) * 0.92 : 0) * (dd < 6 ? sstep(1, 6, dd) : 1);
+      r = lerp(r, 0.46 + m * 0.08, gr); g = lerp(g, 0.6 + m * 0.06, gr); b = lerp(b, 0.32 + q * 0.02, gr);
       o[0] = r; o[1] = g; o[2] = b; return o; };
-    const gTex = ownTex(zhGroundTex()), gMat = zhSurf(nightLit(turf(new THREE.MeshLambertMaterial({ map: gTex, vertexColors: true }), ownTex(zhTurfTex())), 0.13, 2), 'pave');
+    const gTex = ownTex(zhPaveTex()), gMat = zhSurf(nightLit(turf(new THREE.MeshLambertMaterial({ map: gTex, vertexColors: true })), 0.13, 2), 'pave');
     const tiles = [];
     for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) { const on = nrTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; tiles.push(ti, tj, on); }
 
@@ -1720,10 +1731,10 @@
     {
       const SD = ZD.side || { ways: [], foot: [], ped: [], portal: [], trams: [] };
       const ga = new Chunks(256, true), gp = new Chunks(256, true), gk = new Chunks(256);   // (the asphalt: aMat; setts, slabs: the ground's paving, gMat; the markings, kerbs, rails: lMat)
-      const ACOL = [0.77, 0.77, 0.785], FCOL = [0.8, 0.8, 0.81], PCOL = [null, [0.6, 0.57, 0.53], [0.8, 0.78, 0.74], [0.82, 0.82, 0.8], [0.78, 0.72, 0.6]], PUV = [0, 1 / 3.5, 1 / 14, 1 / 28, 1 / 2];
+      const ACOL = [0.77, 0.77, 0.785], FCOL = [0.8, 0.8, 0.81], PCOL = [null, ...GCOL.slice(1)], PUV = 1 / 14;
       const WHITE = [0.9, 0.9, 0.87], CONC = [0.62, 0.61, 0.58], DARK = [0.06, 0.06, 0.07], STEP = [0.66, 0.64, 0.6], NOSE = [0.44, 0.43, 0.41];
       const REACH = 230, FD = 165, FS = 30, UP = [0, 1, 0];   // (FS: beyond it from the race the side streets' fine parts are drawn in fewer pieces: the kerb as its granite alone, a tram's rail as its steel alone, every third nose of the steps; nothing of OSM's is left out)
-      const surfOf = (sf) => (sf ? [gp, PCOL[sf], PUV[sf]] : [ga, ACOL, 1 / 8]);   // ([chunks, colour, UV per metre]: the asphalt's 8 m tile as the race's)
+      const surfOf = (sf) => (sf ? [gp, PCOL[sf], PUV] : [ga, ACOL, 1 / 8]);   // ([chunks, colour, UV per metre]: the asphalt's 8 m tile as the race's)
       // an up-facing triangle with the up normal (the strips on a slope no longer shade in facets), its UVs the world's
       const tUp = (g, a, b, c, ca, cb, cc, us) => {
         if ((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) < 0) { const t = b; b = c; c = t; const u = cb; cb = cc; cc = u; }
@@ -1967,9 +1978,9 @@
         for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length], fa = a[0] * cx + a[1] * cz - v, fb = b[0] * cx + b[1] * cz - v; if (fa >= 0) Q.push(a);
           if ((fa >= 0) !== (fb >= 0)) { const u = fa / (fa - fb); Q.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]); } }
         P = Q; if (P.length < 3) return P; } return P; };
-      const SQC = [0.69, 0.7, 0.68];   // (the square's quartzite: grey with a green cast)
+      const SQC = [0.67, 0.675, 0.635];   // (the square's quartzite: grey with a green cast)
       for (const [sf, pf, sq] of (SD.ped || []).concat([[2, SQ.flat(), 1]])) {
-        const R = flat2(pf); if (R.length < 3) continue; const [gS, col0, us0] = surfOf(sf), col = sq ? SQC : sf ? col0 : FCOL, us = sq ? 1 / 42 : us0, C = sq ? 8 : 4, up = sq ? 0.055 : 0.04; let drew = false;
+        const R = flat2(pf); if (R.length < 3) continue; const [gS, col0, us0] = surfOf(sf), col = sq ? SQC : sf ? col0 : FCOL, us = us0, C = sq ? 8 : 4, up = sq ? 0.055 : 0.04; let drew = false;
         const xs = R.map(p => p[0]), zs = R.map(p => p[1]);
         for (let i = Math.floor(Math.min(...xs) / C); i <= Math.floor(Math.max(...xs) / C); i++) for (let j = Math.floor(Math.min(...zs) / C); j <= Math.floor(Math.max(...zs) / C); j++) {
           const cx = (i + 0.5) * C, cz = (j + 0.5) * C; if (nrDist(cx, cz) > FD || isWater(cx, cz) || nrNear(cx, cz).dd < 3.5) continue;
@@ -2083,7 +2094,7 @@
        capacity / 2 of them), the tram and bus stops' platforms (OSM's outline raised 0.27 m, a line of them 2.6 m wide; light concrete) ---- */
     let nSig = 0, nBoll = 0, nBike = 0, nPlat = 0, nBin = 0, nPost = 0, nSign = 0, nHyd = 0;
     { const SD = ZD.street || {}, PG = [0.42, 0.44, 0.45], HD = [0.13, 0.13, 0.14], LN = [[0.36, 0.1, 0.08], [0.42, 0.31, 0.08], [0.1, 0.3, 0.22]], BO = [0.36, 0.37, 0.38], BOt = [0.55, 0.55, 0.54],
-        GV = [0.6, 0.61, 0.62], PC = [0.6, 0.6, 0.58], PLt = [0.78, 0.78, 0.76];
+        GV = [0.6, 0.61, 0.62], PC = [0.6, 0.6, 0.58], PLt = [0.8, 0.79, 0.755];
       const off = (x, z, m) => { if (nrDist(x, z) > 150 || isWater(x, z) || inBld(x, z)) return false; const nn = nrNear(x, z); return !(nn.i >= 0 && nn.dd < m) && !inDeck(nn); };
       const offN = (x, z, m) => nrDist(x, z) <= 90 && off(x, z, m);   // (the small things, drawn without a shadow: bollards, bicycle stands, bins, post boxes, signs, hydrants; beyond 90 m from the race they are under a pixel or two, and with them the frame at 5100 m had 20 thousand vertices more)
       const sigAt = (x, z, ux, uz) => { const y = nrGround(x, z), g = scen.get(x, z), a = Math.atan2(uz, ux);   // (ux, uz: along the street; the head's faces across it)
@@ -2439,7 +2450,7 @@
       // the pavements beside the race in OSM's surface (footway=sidewalk ways along the route, 0.5-9 m beyond the asphalt's edge, voted per
       // sample and side over +-15 m): asphalt in the race's asphalt (Zurich's pavements, OSM: almost all), setts (the hill's lanes, OSM:
       // s ~2000-2750 m), slabs, concrete in the ground's paving; where OSM maps none within 40 m, asphalt
-      const VSC = [[0.8, 0.8, 0.81], [0.6, 0.57, 0.53], [0.8, 0.79, 0.76], [0.82, 0.82, 0.8], [0.78, 0.72, 0.6]], VSU = [1 / 8, 1 / 3.5, 1 / 14, 1 / 28, 1 / 2];
+      const VSC = [[0.8, 0.8, 0.81], ...GCOL.slice(1)], VSU = [1 / 8, 1 / 14, 1 / 14, 1 / 14, 1 / 14];
       const vsf = [new Uint8Array(N), new Uint8Array(N)];
       {
         const vote = [new Float32Array(N * 5), new Float32Array(N * 5)];
@@ -2466,7 +2477,7 @@
           const i = ii % N, ip = (ii - 1 + N) % N;
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, vr = vergeRow(i, side), pts = vr.map(([o, h]) => Pt(i, side * o, h)), ordered = side > 0 ? pts : pts.slice().reverse();
-            const put = (f) => { const g = f === 0 ? ga : gv, c = VSC[f], u = VSU[f], cols = vr.map((_, k) => k === 0 ? [0.7, 0.7, 0.7] : c);
+            const put = (f) => { const g = f === 0 ? ga : gv, c = VSC[f], u = VSU[f], cols = vr.map((_, k) => k === 0 ? [c[0] * 0.88, c[1] * 0.88, c[2] * 0.88] : c);
               return [g, g.row(ordered, side > 0 ? cols : cols.reverse(), ordered.map(p => [p[0] * u, -p[2] * u])), f]; };
             const f = vsf[si][i], P = pv[si];
             if (P && P[2] !== f) { const r = put(P[2]); P[0].link(P[1], r[1], 0, 4); pv[si] = null; }   // (the old surface up to this sample, the new one on)
