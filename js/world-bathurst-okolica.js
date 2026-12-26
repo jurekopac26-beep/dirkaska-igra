@@ -121,7 +121,7 @@
   const ROWS = [[-23.1, 1577.3, -98.6, 1562.8], [-360, 733.6, -143, 768.7]];   // natural=tree_row: w276427654, w276427656
   const TREES = [-842.4, 958.4, -886.8, 1784.4, 54, 1471.2, 72.5, 891.8, -426.2, 812.6, -460.1, 1023.1, -828.9, 1207.1, -1072.9, 1629.8, -1115.2, 1605.7, -381, 556.8, -538.4, 1056.2, -346.6, 642.8, -789, 970.3, -1121.7, 1540.2, -269.9, -55.1, -818.9, 1168.3, 18.1, 1680.7, -341, 561.3, -509.2, 1043.3, -433.4, 874.7, -445.6, 929, -448.7, 962.3, -858.4, 1192.6, 129.8, 924.7, 262.4, 145.6, -1042.4, 1688.6, -956.2, 1307.5, -770.8, 1790.5, -435.1, 831.8, -491.8, 995.6, -502.9, 1071.4, 57.4, 1078.8, -416.9, 787, -353.4, 430.7, 161.8, 901.2, 144.4, 917.4, 136, 920.6, 131.3, 929.3, 126.4, 943.8, 126.5, 940.7, 127.1, 936.9, 126.1, 930.8, 166, 969.2, 141.4, 983.3, 132.6, 983.5, 157.5, 987.7];   // natural=tree, 46
   const SHRUBS = [127, 968.9, 130.2, 969.6, 132.8, 969.9, 135.7, 969.7, 138.6, 970.9, 141.7, 971.4, 145.1, 971.5, 148.5, 971.9, 151.2, 972.4, 153.5, 972.7, 156.9, 973.2, 160.1, 973.6];   // natural=shrub, 12
-  const SANDC = [0.63, 0.54, 0.4], TAR = [0.36, 0.36, 0.37], CON = [0.8, 0.79, 0.76], CONT = [0.88, 0.87, 0.84], WATER = [0.2, 0.55, 0.68], RIM = [0.82, 0.8, 0.76];
+  const TAR = [0.36, 0.36, 0.37], CON = [0.8, 0.79, 0.76], CONT = [0.88, 0.87, 0.84], WATER = [0.2, 0.55, 0.68], RIM = [0.82, 0.8, 0.76];
   const POST = [0.5, 0.43, 0.34], WOOD = [0.45, 0.38, 0.31], WIRE = [0.2, 0.2, 0.2];
   const MAXD = 62;
   /* ---- the driveways through the walls of the climb (def.prehodi): the ground levelled under them (LK.pad, before the terrain is built) ---- */
@@ -225,17 +225,30 @@
     const bounds = (P) => P.reduce((b, p) => [Math.min(b[0], p[0]), Math.max(b[1], p[0]), Math.min(b[2], p[1]), Math.max(b[3], p[1])], [1e9, -1e9, 1e9, -1e9]);
     const keep = (x, z, r) => { ctx.exclPush(x, z, r); ctx.CR.exclAdd(x, z, r - 0.5); }, off = [];   // (off: kept clear for the trees and the people once this part is done)
     // an area by its outline, in squares of `C` m on the terrain
-    const area = (f, C, gap, lift, col, under) => {   // (under: also beneath what stands there already, a marshals' post)
+    const area = (f, C, gap, lift, col, Z) => {   // (Z: only collected there, for the sand; also beneath what stands there already, a marshals' post, and along the pit entry, where no wall parts it from the sand inside)
       const P = pairs(f), [x0, x1, z0, z1] = bounds(P); let n = 0;
       for (let x = Math.floor(x0 / C) * C; x < x1; x += C) for (let z = Math.floor(z0 / C) * C; z < z1; z += C) {
-        const cx = x + C / 2, cz = z + C / 2; if (nrNear(cx, cz).d > MAXD + C || pits(cx, cz) || (!under && ctx.excluded(cx, cz))) continue;
+        const cx = x + C / 2, cz = z + C / 2; if (nrNear(cx, cz).d > MAXD + C || (!Z && (pits(cx, cz) || ctx.excluded(cx, cz)))) continue;
         let Q = P; for (const e of [(p) => p[0] - x, (p) => x + C - p[0], (p) => p[1] - z, (p) => z + C - p[1]]) { Q = cut(Q, e); if (Q.length < 3) break; }
-        if (Q.length < 3) continue; Q = cut(Q, (p) => free(p[0], p[1], gap), true); if (Q.length < 3) continue;
-        n += lay(Q, lift, col) ? 1 : 0; off.push([cx, cz, C * 0.8]);
+        if (Q.length < 3) continue; Q = cut(Q, (p) => free(p[0], p[1], Z && pits(p[0], p[1]) ? -0.15 : gap), true); if (Q.length < 3) continue;
+        if (Z) { Z.push(Q.map(([a, b]) => na(a, b, lift))); n++; } else n += lay(Q, lift, col) ? 1 : 0; off.push([cx, cz, C * 0.8]);
       }
       return n;
     };
-    for (const f of SAND) st.pesek += area(f, 3, 0.35, 0.16, SANDC, true);
+    // OSM's sand past the barriers: its pieces and its outline go to `pesek` below, which draws them like the sand inside
+    const na = (x, z, lift) => { const y = gH(x, z), a = y - gH(x + 1, z), b = y - gH(x, z + 1), l = Math.hypot(a, 1, b); return [x, y + lift, z, a / l, 1 / l, b / l]; };
+    const obris = (f, gap, W, L) => {   // runs of the outline past the barrier, a point every 2 m: the ground at W m times its width out from it, L m above it
+      const P = pairs(f), n = P.length - 1, A = P.reduce((q, a, i) => { const b = P[(i + 1) % P.length]; return q + a[0] * b[1] - b[0] * a[1]; }, 0), sg = A > 0 ? 1 : -1, out = []; let run = null, last = null;
+      const nor = (k) => { const a = P[(k + n) % n], b = P[(k + n) % n + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [sg * (b[1] - a[1]) / l, sg * (a[0] - b[0]) / l]; };
+      const ok = (q) => free(q[0], q[1], pits(q[0], q[1]) ? -0.15 : gap), put = (q) => { const w = Math.min(0.7 + 1.5 * API.NR.n4(q[0] * 3.3 + 40, q[1] * 3.3), Math.max(0, ok(q)) / W[W.length - 1]); run.push(W.map((d, k) => { const e = d > 0 ? d * w : d; return na(q[0] + q[2] * e, q[1] + q[3] * e, L[k]); })); };
+      for (let k = 0; k < n; k++) { const a = P[k], b = P[k + 1], e = nor(k), p = nor(k - 1), r = nor(k + 1), m = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2)), mi = (u, v) => { const c = Math.max(0.5, 1 + u[0] * v[0] + u[1] * v[1]); return [(u[0] + v[0]) / c, (u[1] + v[1]) / c]; };   // (mitred at the corners)
+        for (let j = k ? 1 : 0; j <= m; j++) { const t = j / m, q = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, ...(j === 0 ? mi(p, e) : j === m ? mi(e, r) : e)], f1 = ok(q);
+          if (last && (f1 > 0) !== (last.f > 0)) { let u = 0, v = 1, c; for (let i = 0; i < 8; i++) { const h = (u + v) / 2; c = last.q.map((g, l) => g + (q[l] - g) * h); if ((ok(c) > 0) === (last.f > 0)) u = h; else v = h; } if (f1 > 0) out.push(run = []); put(c); if (f1 <= 0) run = null; }
+          if (f1 > 0) { if (!run) out.push(run = []); put(q); } last = { q, f: f1 }; } }
+      return out.map((r) => ({ sg, r }));
+    };
+    const peski = LK.btPeski = { kosi: [], rob: [] };
+    for (const f of SAND) { st.pesek += area(f, 3, 0.35, 0.16, null, peski.kosi); peski.rob.push(...obris(f, 0.35, [-0.12, 0.22, 0.6, 1.05], [0.165, 0.15, 0.12, 0.09])); }
     for (const f of PARKS) area(f, 4, 0.5, 0.13, TAR);
     { const P = pairs(POOL), m = P.reduce((a, p) => [a[0] + p[0] / P.length, a[1] + p[1] / P.length], [0, 0]), y = Math.max(...P.map(p => gH(p[0], p[1]))) + 0.18, g = scen.get(m[0], m[1]);
       if (clear(m[0], m[1], 1)) { P.forEach((a, k) => { const b = P[(k + 1) % P.length], o = (p) => [m[0] + (p[0] - m[0]) * 1.22, y - 0.03, m[1] + (p[1] - m[1]) * 1.22], c = (p, e) => [p[0], y + e, p[1]];
@@ -650,17 +663,32 @@
     const t = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
   };
   const pesek = (root, tex, out) => {
-    const L = root.children.filter((m) => m.isMesh && m.material && tex && m.material.map === tex), T = API.T, n4 = API.NR && API.NR.n4, st = { ploskev: L.length, rob: 0 }; if (!L.length || !T.sand || !n4) return st;
+    const L = root.children.filter((m) => m.isMesh && m.material && tex && m.material.map === tex), T = API.T, n4 = API.NR.n4, Z = LK.btPeski, st = { ploskev: L.length, rob: 0, zunaj: 0 }; LK.btPeski = null; if (!T.sand) return st;
     const ton = (x, z) => 1 + 0.13 * (n4(x, z) - 0.5) + 0.07 * (n4(x * 2.7 + 90, z * 2.7) - 0.5), tx = pesekTex(), mat = new THREE.MeshLambertMaterial({ map: tx, vertexColors: true }); out.ownTex.push(tx);
-    for (const m of L) { const p = m.geometry.attributes.position, c = m.geometry.attributes.color; for (let i = 0; i < p.count; i++) { const k = ton(p.getX(i), p.getZ(i)); c.setXYZ(i, k, k, k); } m.material = mat; }
-    const K = kosi(256), N = T.N, W = [-0.12, 0.22, 0.6, 1.05], A = [3.2, 1.5, 0.8, 0.46];   // the edge: every 4 m, four points across it (m out from it, how much of the sand is left there)
+    // the shared sand ends in a point one row past its last full one (Core: _buildSand): the point is folded back, `kon` are the rows it goes back to
+    const N = T.N, konice = [], kon = new Set(), dalj = (side, q) => Math.min(T.sand[side > 0 ? 1 : 0][2 * q + 1], (side > 0 ? T.br : T.bl)[q] - 0.1);
+    for (const side of [-1, 1]) { const G = T.sand[side > 0 ? 1 : 0]; for (let q = 0; q < N; q++) if (G[2 * q] > 0 && G[2 * q + 1] === G[2 * q]) { for (const o of [G[2 * q], dalj(side, q)]) konice.push([T.px[q] + side * T.nx[q] * o, T.pz[q] + side * T.nz[q] * o]); for (const i of [(q + 1) % N, (q + N - 1) % N]) if (dalj(side, i) - G[2 * i] >= 0.3) kon.add([side, i, q].join()); } }
+    for (const m of L) { const g = m.geometry, p = g.attributes.position, c = g.attributes.color, n = g.attributes.normal, ix = g.index, V = (t) => (ix ? ix.getX(t) : t), na = (v) => konice.some((k) => Math.abs(p.getX(v) - k[0]) + Math.abs(p.getZ(v) - k[1]) < 2e-3);
+      for (let t = 0; t < (ix ? ix.count : p.count); t += 3) { const D = [V(t), V(t + 1), V(t + 2)], K = D.map(na), o = D[K.indexOf(false)]; if (o !== undefined) D.forEach((v, k) => { if (K[k]) p.setXYZ(v, p.getX(o), p.getY(o), p.getZ(o)); }); }
+      for (let i = 0; i < p.count; i++) { const k = ton(p.getX(i), p.getZ(i)), h = Math.hypot(n.getX(i), n.getZ(i)), l = 0.12 / h; c.setXYZ(i, k, k, k); if (h > 0.12) n.setXYZ(i, n.getX(i) * l, 0.9928, n.getZ(i) * l); }   // (the rows cross at a wall's tip: no dark fold there)
+      m.material = mat; }
+    const K = kosi(256), W = [-0.12, 0.22, 0.6, 1.05], A = [3.2, 1.5, 0.8, 0.46];   // the edge: every 4 m, four points across it (m out from it, how much of the sand is left there)
     for (const side of [-1, 1]) { const G = T.sand[side > 0 ? 1 : 0], br = side > 0 ? T.br : T.bl;
       for (const kraj of [0, 1]) { let pr = null, po = null;
-        for (let i = 0; i <= N; i += 2) { const q = i % N, a = G[2 * q], b = Math.min(G[2 * q + 1], br[q] - 0.1); if (!b || b - a < 0.3 || (kraj && br[q] - b < 0.7)) { pr = null; continue; }
+        for (let i = 0; i <= N; i++) { const q = i % N, a = G[2 * q], b = Math.min(G[2 * q + 1], br[q] - 0.1); if (i % 2 && !kon.has([side, q, (q + 1) % N].join()) && !kon.has([side, q, (q + N - 1) % N].join())) continue; if (!b || b - a < 0.3 || (kraj && br[q] - b < 0.7)) { pr = null; continue; }
           const x0 = T.px[q], z0 = T.pz[q], o = kraj ? b : a, sm = kraj ? 1 : -1, w = 0.5 + 1.1 * n4(x0 * 3.3 + o * 5 + 40, z0 * 3.3 - o * 2), P = K.at(x0 + side * T.nx[q] * o, z0 + side * T.nz[q] * o), r = [];
           for (let k = 0; k < 4; k++) { const d = side * (o + sm * (W[k] > 0 ? W[k] * w : W[k])), x = x0 + T.nx[q] * d, z = z0 + T.nz[q] * d, t = ton(x, z); r.push(P.p.length / 3); P.p.push(x, T.hy[q] + 0.052, z); P.n.push(0, 1, 0); P.c.push(t, t, t, A[k]); P.t.push(x / 5, -z / 5); }
           if (pr && po === P) for (let k = 0; k < 3; k++) { const [a0, a1, b0, b1] = [pr[k], pr[k + 1], r[k], r[k + 1]]; if (side * sm > 0) P.i.push(a0, a1, b1, a0, b1, b0); else P.i.push(a0, b1, a1, a0, b0, b1); st.rob += 2; }
           pr = r; po = P; } } }
+    for (const v of kon) { const [side, i, q] = v.split(',').map(Number), a = T.sand[side > 0 ? 1 : 0][2 * i], b = dalj(side, i), ax = side * T.nx[i], az = side * T.nz[i], ex = T.px[q] - T.px[i], ez = T.pz[q] - T.pz[i], l = Math.hypot(ex, ez) || 1, n = Math.max(1, Math.round((b - a) / 1.5)), P = K.at(T.px[i] + ax * (a + b) / 2, T.pz[i] + az * (a + b) / 2); let pr = null; if (b - a < 2) continue;   // the same edge across its ends (a narrow one needs none)
+      for (let s = 0; s <= n; s++) { const o = a + (b - a) * s / n, x0 = T.px[i] + ax * o, z0 = T.pz[i] + az * o, w = 0.5 + 1.1 * n4(x0 * 3.3 + 40, z0 * 3.3), r = [];
+        for (let k = 0; k < 4; k++) { const d = W[k] > 0 ? W[k] * w : W[k], x = x0 + ex / l * d, z = z0 + ez / l * d, t = ton(x, z); r.push(P.p.length / 3); P.p.push(x, T.hy[i] + (T.hy[q] - T.hy[i]) * d / l + 0.052, z); P.n.push(0, 1, 0); P.c.push(t, t, t, A[k]); P.t.push(x / 5, -z / 5); }
+        if (pr) for (let k = 0; k < 3; k++) { const [a0, a1, b0, b1] = [pr[k], pr[k + 1], r[k], r[k + 1]]; if (ex * az - ax * ez < 0) P.i.push(a0, a1, b1, a0, b1, b0); else P.i.push(a0, b1, a1, a0, b0, b1); st.rob += 2; } pr = r; } }
+    if (Z) {   // OSM's sand past the barriers, in the same meshes: its pieces whole, then the same edge along its outline
+      const put = (P, q, a) => { const t = ton(q[0], q[2]); P.p.push(q[0], q[1], q[2]); P.n.push(q[3], q[4], q[5]); P.c.push(t, t, t, a); P.t.push(q[0] / 5, -q[2] / 5); return P.p.length / 3 - 1; };
+      for (const Q of Z.kosi) { const P = K.at(Q[0][0], Q[0][2]), k = Q.map((q) => put(P, q, 4)), A = Q.reduce((s, a, i) => { const b = Q[(i + 1) % Q.length]; return s + a[0] * b[2] - b[0] * a[2]; }, 0); for (let j = 1; j + 1 < k.length; j++) if (A > 0) P.i.push(k[0], k[j + 1], k[j]); else P.i.push(k[0], k[j], k[j + 1]); st.zunaj++; }
+      for (const { sg, r } of Z.rob) for (let i = 0; i + 1 < r.length; i++) { const P = K.at(r[i][0][0], r[i][0][2]), a = r[i].map((q, k) => put(P, q, A[k])), b = r[i + 1].map((q, k) => put(P, q, A[k])); for (let k = 0; k < 3; k++) { if (sg > 0) P.i.push(a[k], b[k + 1], a[k + 1], a[k], b[k], b[k + 1]); else P.i.push(a[k], a[k + 1], b[k + 1], a[k], b[k + 1], b[k]); st.rob += 2; } }
+    }
     const rm = new THREE.MeshLambertMaterial({ map: tx, vertexColors: true, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); st.kosov = vMreze(K, root, rm, true); return st;
   };
 
