@@ -38,6 +38,13 @@ približno 0,9 GB. Okolico lahko pripraviš vnaprej z `--vse --teren`.
 Vsak izris zapiše v `maketa-menija/orodja/posneto.json`: kamero, dolžino proge, število sličic, čas in velikost datoteke. Datoteke zamrznjenih
 testnih prog (`tests/golden/testne-proge.json`) gredo v igro samo po izrecni prošnji uporabnika (`--zamrznjene <id>`).
 
+Višina kamere je merjena od zglajene ceste. Kjer bi bil hrib v njeni poti, se kamera dvigne nadenj in nato spusti nazaj. Pri 263 m se to zgodi na desetih od 78 prog, na delu poti in za
+največ toliko metrov: Porto Moniz 73, Katu-Jaryk 94, Sa Calobra 96, Hakone 67, Killar 134, Tatev 61, Mapileng 25, Ella 18, Santo Antão 33, Bâlea 36. Drugod je višina povsod enaka.
+
+Novi preleti ne bodo do pike enaki sedanjim: svetovi prog so se od zadnjega izrisa spremenili (gozdovi, hiše, reke). Primerjava ene sličice vseh 78 prog s sedanjimi videi (26. 12. 2026)
+je pokazala štiri napake orodja, ki so popravljene: megla, namenjena kameri za avtom (Tapini, Ella, Ujarrás, Chamarel, Killar, Spa), oblaki v ploščah (Pikes), zima namesto poletja
+(Kågeröd, Silkeborg) in okolica, ki ni stala na tleh (Tianmen).
+
 ## Kaj še čaka
 
 Na uporabnikov odgovor čakata kartici 709 (skupna višina kamere 2) in 710 (šest zamrznjenih testnih prog). Do takrat celih videov ne izrisujemo.

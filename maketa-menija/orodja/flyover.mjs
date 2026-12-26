@@ -60,6 +60,7 @@ if (process.env.FLY_PART || process.env.PREVIEW) {
   const raw = JSON.stringify({ sound: 0, comm: 0, codrv: 0, camera: 'chase', zoom: 1.2, quality: 'high', shadows: 1, carV: 2, name: 'Player', track, car: 0, color: 0,
     weather: 'dry', tod: 'day', season: opt.season || J.season || 'summer', mode: 'race', quali: 0, damage: 0 });   // (opt.season: Vršič in its October colours, as the menu's map shows it)
   await page.addInitScript((raw) => {
+    localStorage.setItem('tdgp-nosever', '1');   // (a track of the north opens in winter, js/game.js seaSync; the menu's pictures and maps are of its summer and the menu whitens them itself)
     localStorage.setItem('tdgp-defaults-v2', '1'); localStorage.setItem('tdgp-noadapt', '1'); localStorage.setItem('tdgp-pikes-w7', '1'); localStorage.setItem('tdgp-settings', raw);
     let vt = 0, q = [];
     performance.now = () => vt;

@@ -977,6 +977,9 @@ window.DR = (function () {
     // the sea of clouds and the haze of pikes are laid only in a square of some 400 m round what the camera behind the car looks at: from up here the square shows, white
     // plates with straight edges. The game turns them on again at every picture, so it is their paint that is turned off
     if (!o.mist) sc.traverse(m => { if (m.isMesh && (m.name === 'pkCloudSea' || m.name === 'pkHaze')) m.material.visible = false; });
+    // the haze of the heights (js/render-megla.js: Killar, Spa) is measured for the eye behind the car; from up here there are kilometres of it and the whole land
+    // turns grey. With no track the game leaves it out itself (as in its winter), so no track is what it gets
+    const hz = Render.ext && Render.ext.megla; if (!o.mist && hz && !hz.flyOff) { const f = hz.frame; hz.frame = (T, ...r) => f(null, ...r); hz.flyOff = true; }
     // the route: a flat ribbon 1.5 m over the road, 14 m wide, coloured by the climb, not in the haze; drawn from the start up to the point,
     // in a loop only its trail behind the point (flyTrail)
     const pos = new Float32Array(n * 6), col = new Float32Array(n * 6), nrm = new Float32Array(n * 2), idx = [], gc = new THREE.Color(), G = flyGrades(pts, o.alt, ring);
