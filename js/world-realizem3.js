@@ -164,7 +164,7 @@
     '  if ( fr < 0.99 ) a = texture2D( k3Fy, qa ); if ( fr > 0.01 ) a = mix( a, texture2D( k3Fy, qb ), fr );',
     '  float p = clamp( ( a.a - t ) / ( 0.1 + 0.9 * fr ) + 0.5, 0.0, 1.0 ); k3Al = a.a;',
     '  if ( p < 0.99 ) bare *= mix( texture2D( k3Gv, qg ).rgb * 2.0, vec3( 1.0 ), fr * 0.6 ) * ( 1.0 - 0.42 * smoothstep( t - 0.34, t, a.a ) * ( 1.0 - fr ) );',   // (the shade round their feet)
-    '  vec3 pl = plant * a.rgb * 2.0; pl /= 1.0 + 1.2 * max( dot( pl, vec3( 0.3, 0.55, 0.15 ) ) - 0.38, 0.0 );',   // (the palest plants are silvery, not white)
+    '  vec3 pl = plant * a.rgb * 2.0; pl /= 1.0 + 1.2 * max( dot( pl, vec3( 0.3, 0.55, 0.15 ) ) - 0.38, 0.0 ); pl.r = max( pl.r, 0.76 * pl.g );',   // (the palest plants are silvery, not white; and none is a lawn's green)
     '  return mix( bare, pl, p );',
     '}',
     // the rock: p metres along the face and up it, warm 0 the granite .. 1 the sandstone; one: a face with its own joints (no second, larger picture over it)
