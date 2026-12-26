@@ -523,6 +523,7 @@
       if (gAt(bar + 0.45) < -2.6) return [[se, -0.02], [bar + 0.3, -0.04], [bar + 0.42, gAt(bar + 0.42) - 0.08], [bar + 1.15, gAt(bar + 1.15) + 0.03], [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (a retaining wall: its top flush with the verge)
       const g1 = gAt(bar + 0.45), g2 = gAt(bar + 1.15), fall = sstep(0.25, 0.75, -0.3 - g2);   // (0: level ground, a ditch; 1: the ground falls away past the barrier, so the verge runs down onto it: a ditch's outer lip stood in the air there, up to 2.3 m over the slope)
       return [[se, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, lerp(Math.min(-0.42, g1 - 0.25), g1 + 0.04, fall)], [bar + 1.15, lerp(Math.max(-0.3, g2 + 0.05), g2 + 0.05, fall)], [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };
+    const gNor = (x, z) => { const u = (caGround(x + 5, z) - caGround(x - 5, z)) / 10, v = (caGround(x, z + 5) - caGround(x, z - 5)) / 10, l = Math.hypot(u, 1, v); return [-u / l, 1 / l, -v / l]; };   // (as the terrain mesh is lit)
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
     {
       const offs = [-w, -w * 0.5, 0, w * 0.5, w], tileL = 8;
@@ -531,14 +532,31 @@
       const Pf = (u, o, y) => { const i = Math.min(N - 2, Math.floor(u)), f = u - i, a = Pt(i, o, y), b = Pt(i + 1, o, y); return [lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)]; };
       const shade = (i, o) => { const rl = (T.gl || T.rl)[i]; let k = 0.86 - 0.13 * Math.exp(-((o - rl) * (o - rl)) / 5.5); if (Math.abs(o) > w * 0.88) k -= 0.04; if (galAt[i]) k *= 0.92; if (i >= iCon) { k = (0.5 * k + 0.43) * 1.42 * (0.96 + 0.08 * rpHash(Math.floor((i - iCon) * T.ds / 5), 91)); return [k, k * 0.985, k * 0.94]; } return [k, k, k * 1.02]; };
       const wht = [0.95, 0.95, 0.92], ylw = [0.96, 0.76, 0.16], deck = [0.64, 0.63, 0.6], conc = [0.62, 0.61, 0.58];
+      // the verge is no even band: the slope's grey scree runs out over it in tongues, between them it is trodden and pale, washed darker in the ditch
+      const tla = (C, i, si, k) => { const t = sstep(0.38, 0.72, 0.65 * nz1(i, 9, 121 + si) + 0.35 * nz1(i, 3, 131 + si * 7 + k)), q = [0.45, 0.8, 1, 0.7][k] * t, u = 0.95 + 0.1 * nz1(i, 4, 151 + si * 7 + k), G = [0.4, 0.388, 0.37]; return C.map((v, m) => lerp(v, G[m], q * 0.65) * u); };
       const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const bar = side > 0 ? T.br[i] : T.bl[i];
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
           if (onBr[i]) return k < 3 ? deck : [0.52, 0.51, 0.49];
           if (galAt[i]) return k < 2 ? [0.56, 0.55, 0.52] : conc;
           const wl = vp[si][i][2][1] < -2.6; if (wl && (k === 1 || k === 2)) { const q = 0.92 + 0.12 * rpHash(i >> 2, 41 + si); return k === 1 ? [0.66 * q, 0.64 * q, 0.59 * q] : [0.58 * q, 0.555 * q, 0.505 * q]; }   // (the retaining wall's coping, its weathered foot)
           if (k === 4) return caGCol(x, z);
-          const sl = k === 2 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return caCol(x, z, T.hy[i] + y, 1 / l, 0, Math.max(0, o - bar)).slice(); })); } return a; });
+          const sl = k === 2 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl), C = caCol(x, z, T.hy[i] + y, 1 / l, 0, Math.max(0, o - bar)).slice();
+          return tla(C, i, si, k); })); } return a; });
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
+      // the earth verge's own rounded normals (its cross-section's and the way along the road averaged), the ground's at its outer edge: lit face by
+      // face it was a saw of light and dark triangles at the foot of the steep cuts and a hard stripe along every ditch
+      const vn = [-1, 1].map((side, si) => vp[si].map((q, i) => {
+        if (onBr[i] || galAt[i]) return null;
+        if (q[2][1] < -2.6) return q.map(([o, y], k) => { if (k < 2) return null; const p = Pt(i, side * o, y); return gNor(p[0], p[2]); });   // (a retaining wall: only the strip of ground at its foot)
+        const h = Math.max(0, i - 1), j = Math.min(N - 1, i + 1);
+        return q.map(([o, y], k) => {
+          const p = Pt(i, side * o, y); if (k === 4) return gNor(p[0], p[2]);
+          const a = Pt(i, side * q[Math.max(0, k - 1)][0], q[Math.max(0, k - 1)][1]), b = Pt(i, side * q[k + 1][0], q[k + 1][1]), c = Pt(h, side * vp[si][h][k][0], vp[si][h][k][1]), d = Pt(j, side * vp[si][j][k][0], vp[si][j][k][1]);
+          const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = d[0] - c[0], vy = d[1] - c[1], vz = d[2] - c[2];
+          let n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]; const l = (n[1] < 0 ? -1 : 1) * (Math.hypot(...n) || 1); n = n.map(e => e / l);
+          if (k === 3) { const g = gNor(p[0], p[2]); n = n.map((e, m) => (e + g[m]) / 2); }
+          return n; }); }));
+      const vf = [-1, 1].map((side, si) => vp[si].map((q, i) => onBr[i] || galAt[i] || q[2][1] >= -2.6 ? null : q.map(([o, y], k) => { if (k < 2) return null; const p = Pt(i, side * o, y); return caGCol(p[0], p[2]); })));   // (that strip in the ground's own colour; the wall's foot keeps the wall's)
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
         const gr = new GB(true), gl = new GB(), gs = new GB(true), gv = new GB(true);
         for (let i = c0; i < Math.min(c0 + 60, N - 1); i++) {
@@ -551,11 +569,12 @@
             const q = i - iCon; if (q > 30 && q % 5 < 2) gl.quadUp(Pt(i, w / 3 - 0.06, 0.036), Pt(i, w / 3 + 0.06, 0.036), Pt(j, w / 3 + 0.06, 0.036), Pt(j, w / 3 - 0.06, 0.036), [wht, wht, wht, wht]);   // (the two uphill lanes)
             for (let m = Math.ceil(q * T.ds / 5); m * 5 < (q + 1) * T.ds; m++) { const u = Math.min(N - 1.02, iCon + m * 5 / T.ds); gl.quadUp(Pf(u, -w, 0.03), Pf(u, w, 0.03), Pf(u + 0.025, w, 0.03), Pf(u + 0.025, -w, 0.03), [jnt, jnt, jnt, jnt]); } }
           for (const side of [-1, 1]) {
-            const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j], sc = onBr[i] ? deck : galAt[i] ? [0.56, 0.55, 0.52] : null, oi = side * qi[0][0], oj = side * qj[0][0];
-            const sg = (q) => { if (sc) return sc; const k = 0.9 + 0.2 * nz1(q, 5, 81 + side); return [0.8 * k, 0.88 * k, 0.99 * k]; }, s0c = sg(i), s1c = sg(j);   // (grey scree gravel; the gravel texture is warm)
-            gs.quadUp(Pt(i, side * w, 0.012), Pt(i, oi, -0.02), Pt(j, oj, -0.02), Pt(j, side * w, 0.012), [s0c, s0c, s1c, s1c], [[0, s0], [(qi[0][0] - w) / 4, s0], [(qj[0][0] - w) / 4, s1], [0, s1]]);
+            const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], fi = vf[si][i] || ci, fj = vf[si][j] || cj, qi = vp[si][i], qj = vp[si][j], sc = onBr[i] ? deck : galAt[i] ? [0.56, 0.55, 0.52] : null, oi = side * qi[0][0], oj = side * qj[0][0];
+            const MK = [1.53, 1.84, 2.37], sg = (q, c) => { if (sc) return c.map((v, m) => v * MK[m]); const k = 0.82 + 0.14 * nz1(q, 5, 81 + side); return c.map((v, m) => (v * 0.45 + [0.33, 0.325, 0.315][m]) * k * MK[m]); }, s0c = sg(i, ci[0]), s1c = sg(j, cj[0]), e0c = ci[0].map((v, m) => v * MK[m]), e1c = cj[0].map((v, m) => v * MK[m]);   // (MK: the gravel texture's own warm brown taken out, its mean colour against the ground's grit; by the asphalt grey with its crumbs and dust, at the outer edge the verge's own colour: it was an orange stripe along the whole road and on the bridge's concrete)
+            gs.quadUp(Pt(i, side * w, 0.012), Pt(i, oi, -0.02), Pt(j, oj, -0.02), Pt(j, side * w, 0.012), [s0c, e0c, e1c, s1c], [[0, s0], [(qi[0][0] - w) / 4, s0], [(qj[0][0] - w) / 4, s1], [0, s1]]);
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
               if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[2][1], qj[2][1]) * 0.5), [[i * T.ds / 10, a[1] / 10], [i * T.ds / 10, b[1] / 10], [j * T.ds / 10, c[1] / 10], [j * T.ds / 10, d[1] / 10]], [ci[k], ci[k + 1], cj[k + 1], cj[k]]);   // (the wall's face: out, towards the leg below)
+              else if (vn[si][i] && vn[si][j] && vn[si][i][k] && vn[si][j][k]) gv.quadON(a, b, c, d, vn[si][i][k], vn[si][i][k + 1], vn[si][j][k + 1], vn[si][j][k], [(a[0] + c[0]) / 2, Math.min(a[1], b[1], c[1], d[1]) - 30, (a[2] + c[2]) / 2], fi[k], fi[k + 1], fj[k + 1], fj[k], [wuv(a), wuv(b), wuv(c), wuv(d)]);
               else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
           }
         }
@@ -1031,12 +1050,13 @@
       const RV = rng(2971), rockC = [[0.5, 0.475, 0.435], [0.49, 0.44, 0.39], [0.53, 0.49, 0.43], [0.42, 0.4, 0.38], [0.47, 0.45, 0.425]];   // (the grey-brown of the ground beside the road, Sentinel-2; rust and ochre only a touch)
       const walls = ((window.ZIVICE || {})[def.id] || []).map(r => r[2]);   // (the walls beside the road, js/data/zivice.js: no boulder comes out through one)
       const inWall = (x, z, r) => walls.some(w => { for (let k = 0; k + 3 < w.length; k += 2) { const dx = w[k + 2] - w[k], dz = w[k + 3] - w[k + 1], u = Math.max(0, Math.min(1, ((x - w[k]) * dx + (z - w[k + 1]) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(x - w[k] - u * dx, z - w[k + 1] - u * dz) < r) return true; } return false; });
+      const naTla = (c, x, z) => { caIzmera(c, 0, caGCol(x, z).map((v, m) => v * [0.97, 1, 1.05][m]), 0.7); return c; };   // (a rock is of the slope it fell from: the ground's hue, a touch greyer; it stood out as a brown ball)
       const lowAt = (x, z, r) => { let y = caGround(x, z); for (let k = 0; k < 8; k++) for (const q of [0.55, 1.05]) y = Math.min(y, caGround(x + Math.cos(k * PI / 4) * r * q, z + Math.sin(k * PI / 4) * r * q)); return y; };   // (the lowest ground under a rock of that radius)
       for (let s = 10; s < T.len - 10; s += 6) for (const side of [-1, 1]) {   // at the foot of the cuts and out on the scree
         const i = T.idx(s); if (galAt[i] || RV() > 0.36) continue;
         const o = 1.6 + Math.pow(RV(), 1.5) * 40, [x, z] = onSide(s, side, o), sz = 0.4 + RV() * 1.3; if (API.vrNear(x, z).dd < sz + 0.6 || excluded(x, z, true) || API.vrWater(x, z).e > -3) continue;
         const y = lowAt(x, z, sz), sl = caSlope(x, z); if (sl < 0.3 && API.vrLC(x, z) !== 0) continue;
-        const g = scen.get(x, z), col = vary(rockC[Math.floor(RV() * rockC.length)], RV, 0.12);
+        const g = scen.get(x, z), col = naTla(vary(rockC[Math.floor(RV() * rockC.length)], RV, 0.12), x, z);
         blok(inWall(x, z, sz * 1.3 + 0.3) || excluded(x, z) ? new GB() : g, x, y + sz * 0.38, z, sz * 1.2, sz, sz, RV() * TAU, col, RV, 0.32);
       }
       for (let s = 16; s < T.len - 16; s += 16) for (const side of [-1, 1]) {   // crags where the slope is steep
@@ -1047,7 +1067,7 @@
         for (let q = 0; q < n; q++) { const r0 = 2 + RV() * 3.8, qx = x + (RV() - 0.5) * 8, qz = z + (RV() - 0.5) * 8, qy = caGround(qx, qz); if (API.vrNear(qx, qz).dd < r0 + 1) continue;
           // (its foot on the lowest ground under it: on a steep slope it stood out in the air below; as high as the slope needs, so that it comes out of it; on a cliff none)
           const lo = lowAt(qx, qz, r0), dh = qy - lo, ry = Math.max(r0 * (0.8 + RV() * 0.8), dh + r0 * 0.45), rz = r0 * (0.7 + RV() * 0.4);
-          blok(dh > r0 * 1.5 || excluded(x, z) || excluded(qx, qz) ? new GB() : g, qx, lo + ry * 0.4 - r0 * 0.12, qz, r0, ry, rz, RV() * TAU, vary(b0, RV, 0.08), RV, 0.35); }
+          blok(dh > r0 * 1.5 || excluded(x, z) || excluded(qx, qz) ? new GB() : g, qx, lo + ry * 0.4 - r0 * 0.12, qz, r0, ry, rz, RV() * TAU, naTla(vary(b0, RV, 0.08), qx, qz), RV, 0.35); }
       }
     }
 
