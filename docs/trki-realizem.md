@@ -2903,3 +2903,23 @@ Prej so se deli ob 60 % praga (vrata ob 35 %) odprli pod stalnim kotom in tako o
 - **Preden del odpade, se zvije.** Pokrov, prtljažnik, odbijač in krilo se od 66 do 95 % praga krivijo v osmih stopnjah, pri polni škodi je sredina pokrova dvignjena za okrog 20 cm. Vrata, ogledala in bočne plošče se ne krivijo posebej, tam delajo gube udrtine. Kos na cesti obdrži obliko, ki jo je imel na avtu.
 - **Delci so po snovi in hitrosti.** Jeklo, beton, gume, bale, les in drug avto imajo vsak svoj prah in drobce, količina raste s hitrostjo pravokotno na oviro. Svetlega bliska ni več, gume, bale in les ne iskrijo. Koščki betona, jekla, lesa in bal ostanejo na cesti.
 - **Na ograji ostane sled v barvi avta**, dolga toliko, kolikor je avto drsel. Je v istem polju kot sledi gum, zato ni novega klica risanja; v mraku in ponoči potemni.
+
+### 8. Drevo in steber ob cesti sta trdna (`Track.ovire`, `Track.ovr` v `js/core.js`; `js/data/ovire.js`)
+
+Na progah killar, harju in katu stojijo ob cesti drevesa in stebri, ki so bili samo narisani: avto je peljal skoznje. V različici Realistična so zdaj trdni. Mesto in debelina sta iz istih podatkov kot risba (`tools/trki/ovire.js --zapisi`, preveri `--preveri`): killar 274 (158 smrek, 11 topolov, 105 stebrov in drugih, stopnja VISOKA), harju 5, katu 6. Drevesa na killar stojijo na vsaki grafični stopnji drugje, zato igra jedru pove stopnjo. Smreke nimajo narisanega debla, polmer je ocenjen iz višine (0,012 višine).
+
+| avto za reli, deblo s polmerom 0,25 m | Klasična | Nova |
+|---|---|---|
+| naravnost pri 50 / 100 km/h, odboj | 3,2 / 5,0 km/h | enako |
+| 0,5 m iz sredine pri 60 / 100 km/h, zasuk | 24,6° / 55,6° | 18,6° / 36,0° |
+| 8 cm vogala pri 60 km/h | pelje naprej s 38,4 km/h | enako |
+
+- Skozi deblo avto ne pride: 200 km/h, 32 leg v koraku, polmera 0,11 in 0,25 m. Jedro preveri vso pot koraka, ne samo konca.
+- Zadeto deblo je v risbi les (trske in prah, brez isker), tanek steber jeklo, debel beton; drobci letijo od debla proti avtu (`hitMat` v `js/render.js`).
+- Tekmeci: na killar (13 avtov, dve semeni, obe fiziki) vsi pridejo na cilj, časa prvega in zadnjega sta enaka kot brez dreves. Tekmec, postavljen z nosom v deblo (28 poskusov), se vedno reši.
+- Vožnja brez stika je do bita enaka, različice trkov 1–5 so enake kot prej.
+- Na harju ob cesti namenoma manjka 7 reči, ki so narisane manj kot 0,5 m od asfalta (luči pri 62, 97 in 1632 m, stebri pri 305, 2187 in 2468 m).
+
+### 9. Gneča
+
+Dvanajst avtov pri 60, 120 in 200 km/h, pet prizorov, obe fiziki: skupna gibalna količina je točna, energija para se nikoli ne poveča, vrtenje je do 516 °/s (omejitev), prekrivanje po 1 s do 0,13 m (mešana vozila do 0,26 m). Jasne napake ni bilo, zato fizika gneče ni spremenjena; popravka iz točk 5 in 6 veljata tudi tam.
