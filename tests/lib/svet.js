@@ -9,7 +9,7 @@ const vm = require('vm');
 
 const ROOT = path.join(__dirname, '..', '..');
 
-function buildWorld(C, id, opts) {
+function buildWorld(C, id, opts, pageOrder) {   // (pageOrder: the world's own file runs where index.html loads it, for a layer that reads what a later file sets)
   const THREE = require(path.join(ROOT, 'js/vendor/three.r128.min.js'));
   const g2d = () => new Proxy({}, {
     get: (t, k) => k in t ? t[k]
@@ -31,8 +31,8 @@ function buildWorld(C, id, opts) {
   if (opts && opts.pred) opts.pred(ctx);
   run('js/tex.js', '\n;globalThis.Tex = Tex;');
   if (fs.existsSync(path.join(ROOT, `js/data/${id}.js`))) run(`js/data/${id}.js`);
-  for (const m of fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/<script src="(js\/world-[^"?]+)/g)) if (m[1] !== `js/world-${id}.js`) run(m[1]);
-  if (fs.existsSync(path.join(ROOT, `js/world-${id}.js`))) run(`js/world-${id}.js`);   // (a world whose file is not named after the track, js/world-ouni.js, ran in the loop above)
+  for (const m of fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/<script src="(js\/world-[^"?]+)/g)) if (pageOrder || m[1] !== `js/world-${id}.js`) run(m[1]);
+  if (!pageOrder && fs.existsSync(path.join(ROOT, `js/world-${id}.js`))) run(`js/world-${id}.js`);   // (a world whose file is not named after the track, js/world-ouni.js, ran in the loop above)
   const T = new C.Track(C.TRACKS.find(t => t.id === id)), scene = new THREE.Scene();
   const tex = new Proxy({}, { get: (t, k) => typeof k === 'symbol' ? undefined : k in t ? t[k] : (t[k] = Object.assign(new THREE.Texture(), { name: String(k), image: { width: 4, height: 4 } })) });
   const out = ctx.World.build(scene, T, tex, Object.assign({ density: 1, tier: 2 }, opts));

@@ -53,8 +53,8 @@
     const T = API.T, gT = API.caGround || API.vrGround, ex = ctx.excluded || (() => false);
     let top = 0; for (let i = 1; i < T.hy.length; i++) if (T.hy[i] > T.hy[top]) top = i;
     LG.top = Math.max(0, top - Math.round(40 / T.ds));
-    ctx.out.robBt28 = verge(ctx.root, ctx.matV, gT, 28101, muted(LGV));
-    ctx.out.bregBt28 = bank(ctx.root, ctx.matV, gT, ex, 28102, muted(LGB));
+    ctx.out.robBt28 = verge(ctx.root, ctx.matV, gT, 28101, Object.assign(muted(LGV), { fade: ctx.tlaLlogara }));
+    ctx.out.bregBt28 = bank(ctx.root, ctx.matV, gT, ex, 28102, Object.assign(muted(LGB), { fade: ctx.tlaLlogara }));
   });
 
   /* Los Caracoles: docs/proge/caracoles.md: »gola pobočja iz sivega, rjastega in okrastega melišča in skal, ponekod svetla od vulkanskega

@@ -34,14 +34,15 @@
   /* the same patches with a soft edge (C.fade: Bâlea): the colour thins out to nothing at the rim and the ground's own grain shows through
      it, so no outline lies on the grass; a small patch (under 1.1 m) has no middle ring. One transparent mesh per 256 m, out of the tests of a free place as softScen's; the same random draws.
      (o: a number over 1 is the meshes' size, m, else an object, C.fade itself, with cell; add's n: the corners, as soilK's of js/world-chase-bt45.js)
-     (Chapman's Peak): o.ro the meshes' renderOrder (under the other see-through things: the toll plaza's canopy), o.skip(x, z, r) a patch left out, its draws made */
+     (Chapman's Peak): o.ro the meshes' renderOrder (under the other see-through things: the toll plaza's canopy), o.skip(x, z, r) a patch left out, its draws made; o.one: the patches under that radius (else 1.1 m) fade from their middle, a third of the triangles.
+     An `o` with an add of its own is such a mesh already, shared by several layers (Llogara) */
   /* O (only Killar, js/world-killar.js): mat: a material of the caller's with the ground's own grain (uv and steep as its tiles'), tone(x, z): the
      ground's colour there, the patch's own goes `mix` of the way from it; ax, az, len, wid: a tongue of that size along (ax, az). O's add takes no corners n: the tongue's four instead */
-  const fadeSoil = (root, o) => { const { ro, skip, cell } = typeof o === 'number' && o > 1 ? { cell: o } : o || {}, CE = cell || 256, O = o && o.mat ? o : null, ch = new Map(); return {
+  const fadeSoil = (root, o) => { if (o && o.add) return o; const { ro, skip, cell, one } = typeof o === 'number' && o > 1 ? { cell: o } : o || {}, CE = cell || 256, O = o && o.mat ? o : null, ch = new Map(); return {
     add(gH, gx, gz, rr, col, R, lift, ax, az, len, wid) {
       if (O) col = mix3(O.tone(gx, gz), col, O.mix); else if (API.chaseBt && API.chaseBt.vTla) col = API.chaseBt.vTla(col, gx, gz);   // (vTla: Chapman's, while its world is built)
       const k = O ? 7 : ax || 7; if (skip && skip(gx, gz, rr * 1.44)) { for (let q = 0; q <= k; q++) R(); return; }
-      const small = rr < 1.1, a0 = R() * TAU, key = Math.floor(gx / CE) + ',' + Math.floor(gz / CE), up = lift || 0.05; let B = ch.get(key); if (!B) ch.set(key, B = { pos: [], col: [], idx: [] });
+      const small = rr < (one || 1.1), a0 = R() * TAU, key = Math.floor(gx / CE) + ',' + Math.floor(gz / CE), up = lift || 0.05; let B = ch.get(key); if (!B) ch.set(key, B = { pos: [], col: [], idx: [] });
       const v0 = B.pos.length / 3, put = (x, z, a) => { B.pos.push(x, gH(x, z) + up, z); B.col.push(col[0], col[1], col[2], a); }; put(gx, gz, 0.75);
       for (let q = 0; q < k; q++) { const a = a0 + q / k * TAU, r = rr * 1.15 * (0.65 + R() * 0.6), u = Math.cos(a) * r, v = Math.sin(a) * r * 0.75, c = O && len ? (ax * u * len - az * v * wid / 0.75) / 2 : u, s = O && len ? (az * u * len + ax * v * wid / 0.75) / 2 : v; if (!small) put(gx + c * 0.5, gz + s * 0.5, 0.6); put(gx + c, gz + s, 0); }
       if (small) for (let q = 0; q < k; q++) B.idx.push(v0, v0 + 1 + (q + 1) % k, v0 + 1 + q);
@@ -102,10 +103,12 @@
 
   /* ---- the passes: the karst by the road. The slope's way (the contour) from the ground itself, so the ribs lie along the hillside ---- */
   const karst = (ctx, seed, C) => {
-    const { caGround, caSlope, vrNear, vrLC } = API, { scen, excluded } = ctx, st = { rebra: 0, plosce: 0, sopi: 0, grmi: 0 }, soft = C.soft && ctx.root && ctx.matV ? softScen(ctx.root, ctx.matV, ctx.hide) : scen, tla = C.fade && ctx.root ? fadeSoil(ctx.root) : null;
+    const { caGround, caSlope, vrNear, vrLC } = API, { scen, excluded } = ctx, st = { rebra: 0, plosce: 0, sopi: 0, grmi: 0 }, soft = C.soft && ctx.root && ctx.matV ? softScen(ctx.root, ctx.matV, ctx.hide) : scen, tla = C.fade && ctx.root ? fadeSoil(ctx.root, C.fade.add ? C.fade : undefined) : null;
     if (!caGround || !vrNear || !vrLC) return st;
     const env = { near: vrNear, excluded };
     const ok = (x, z) => { const c = vrLC(x, z), sl = caSlope(x, z); if (c === 3 || c === 5 || c === 6 || sl > C.maxSl) return 0; return C.share(c, x, z); };
+    // (C.ribFlat, Kotor's: a rib whose corners' ground differs by more than so many of its widths is not shown: on the edge of a steep fill its faces were drawn out into tall pale spikes)
+    const steep = (x, z, ax, az, hl, hw) => { let lo = 1e9, hi = -1e9; for (const [a, b] of [[-hl, -hw], [hl, -hw], [hl, hw], [-hl, hw]]) { const y = caGround(x + ax * a - az * b, z + az * a + ax * b); lo = Math.min(lo, y); hi = Math.max(hi, y); } return hi - lo; };
     walk(env, seed, C.step, C.reach, 1.8, ok, (gx, gz, k, R, free) => {
       const c = vrLC(gx, gz), sl = caSlope(gx, gz), e = 1.2, dx = caGround(gx + e, gz) - caGround(gx - e, gz), dz = caGround(gx, gz + e) - caGround(gx, gz - e), dl = Math.hypot(dx, dz);
       let ax = dl > 0.02 ? -dz / dl : Math.cos(R() * TAU), az = dl > 0.02 ? dx / dl : Math.sin(R() * TAU);   // (along the contour)
@@ -116,7 +119,7 @@
           const u = (R() - 0.5) * 3.2, v = (q - (cnt - 1) / 2) * (1.6 + R() * 1.1), x = gx + ax * u + cx * v, z = gz + az * u + cz * v, len = (2.5 + R() * 4) * rk, w = (1.3 + R() * 1.6) * rk, h = 0.28 + R() * 0.42, t = R();
           if (!free(x, z, 2.2 + len * 0.5)) continue;
           const wob = (R() - 0.5) * 0.5, c0 = Math.cos(wob), s0 = Math.sin(wob);
-          rib(C.noRib && C.noRib.includes(vrLC(x, z)) ? scen.brezSkal || { triO() {} } : scen.get(x, z), caGround, x, z, ax * c0 - az * s0, ax * s0 + az * c0, len, w, h, vary(dk(C.rock[Math.floor(t * C.rock.length)], C.pale), R, 0.025), R); st.rebra++; }
+          rib((C.noRib && C.noRib.includes(vrLC(x, z))) || (C.ribFlat && steep(x, z, ax, az, len / 2, w / 2) > C.ribFlat * w) ? scen.brezSkal || { triO() {} } : scen.get(x, z), caGround, x, z, ax * c0 - az * s0, ax * s0 + az * c0, len, w, h, vary(dk(C.rock[Math.floor(t * C.rock.length)], C.pale), R, 0.025), R); st.rebra++; }
       }
       if (rb < C.slab && sl < 0.38 && c !== 1 && free(gx, gz, 4.5)) { const rr = 1.5 + R() * 2, cl = vary(C.bare, R, 0.025); if (tla) tla.add(caGround, gx, gz, rr, cl, R, 0.09); else soil(scen, caGround, gx, gz, rr, cl, R, 0.09); st.plosce++; }   // the bare ground
       if (c === 1 && !C.woodTufts) return;
@@ -137,7 +140,7 @@
      serpentines are all in view at once. */
   if (API.PL_LOOK && API.PL_LOOK.kotor) chain(API.PL_LOOK.kotor, (ctx) => {
     const L = API.PL_LOOK.kotor, P = API.VR;
-    ctx.out.rob = karst(ctx, 9511, { step: 3, reach: 20, rocky: 0.6, wood: 0.55, slab: 0.3, tufts: 3, scrub: 0.14, maxSl: 1.6, woodTufts: true, pale: 1.03, sides: 4,
+    ctx.out.rob = karst(ctx, 9511, { step: 3, reach: 20, rocky: 0.6, wood: 0.55, slab: 0.3, tufts: 3, scrub: 0.14, maxSl: 1.6, ribFlat: 1, woodTufts: true, pale: 1.03, sides: 4,
       rock: L.rockCols, bare: [0.72, 0.71, 0.66], dry: [0.66, 0.61, 0.42], gold: [0.78, 0.7, 0.44], shrub: [0.22, 0.29, 0.16],
       share: (c, x, z) => (c === 1 ? 0.6 : 0.75) * (0.55 + 0.45 * sstep(0.3, 0.7, P.c2(x * 1.3 + 40, z * 1.3 - 90))) });
   });
@@ -146,8 +149,9 @@
      from the camera behind the car. So within ~28 m of the barriers ribs of the grey limestone come out of the ground along the
      hillside, the scree lies bare in low patches, and the dry grass stands in tufts going gold; in the forest only a few ribs. */
   if (API.PL_LOOK && API.PL_LOOK.llogara) chain(API.PL_LOOK.llogara, (ctx) => {
-    const L = API.PL_LOOK.llogara, P = API.VR;
-    ctx.out.rob = karst(ctx, 9521, { step: 3, reach: 22, rocky: 0.6, wood: 0.5, slab: 0.3, tufts: 3, scrub: 0.06, maxSl: 1.2, pale: 1.04, sides: 4, soft: true,
+    const L = API.PL_LOOK.llogara, P = API.VR, tla = ctx.tlaLlogara ? ctx.tlaLlogara.ovira : null;
+    // (the bare ground's patches of all four layers, this one, bt28's two and bt69's, in one see-through mesh with a soft rim, js/world-llogara-obcestje.js: with a hard rim they stood by the road as pale polygons)
+    ctx.out.rob = karst(ctx, 9521, { fade: tla, step: 3, reach: 22, rocky: 0.6, wood: 0.5, slab: 0.3, tufts: 3, scrub: 0.06, maxSl: 1.2, pale: 1.04, sides: 4, soft: true,
       rock: L.rockCols, bare: [0.7, 0.69, 0.65], dry: [0.66, 0.6, 0.4], gold: [0.82, 0.72, 0.4], shrub: [0.19, 0.26, 0.14],
       share: (c, x, z) => (c === 1 ? 0.16 : 0.8) * (0.55 + 0.45 * sstep(0.3, 0.7, P.c2(x * 1.3 - 140, z * 1.3 + 60))) });
   });
