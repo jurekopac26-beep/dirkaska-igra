@@ -1318,7 +1318,8 @@
     /* ---- the woods (instanced per 96 m chunk): larch and stone pine on the plateau and the shady slopes, birches at the edges, poplars and willows down by
        the river; shrubs dotted over the steppe slopes, junipers on the rocks; lone larches out on the steppe, lone stone pines on the steppe and the rock at the plateau edge. Right up to the ditch, thinner farther out ---- */
     const tMatT = ktLeafLook(ktSway(ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), cut), WIND));   // (the crowns sway in the wind)
-    const tk = [0, 1, 2, 3, 4, 5].map(k => new IChunks(ktTreeGeo(k), tMatT, 96));
+    class KtChunks extends IChunks {}   // own class: the shared vegetation swaps only plain IChunks for its species shapes, which lack the drawn branches' edges (`aEd`) that the leaf cut and the shadows need
+    const tk = [0, 1, 2, 3, 4, 5].map(k => new KtChunks(ktTreeGeo(k), tMatT, 96));
     let nTrees = 0;
     {
       const G = P.G, Lt = KTC * KTT, maxT = Math.round(90000 * dens), RT = rng(7841), SP = 5.2 / Math.sqrt(dens);   // (the cap is only a safety net)

@@ -58,6 +58,8 @@ check('every corner a number', [...gravel, ...ways, ...stones].every(p => p.ever
   const m = look(new THREE.MeshPhongMaterial({ vertexColors: true })), P = THREE.ShaderLib.phong, sh = { uniforms: {}, vertexShader: P.vertexShader, fragmentShader: P.fragmentShader }, kos = (t) => (t.match(/#include <\w+>/g) || []).join(' ');
   m.onBeforeCompile(sh);
   check('the road\'s shader: every shared line kept, in its order', kos(sh.fragmentShader) === kos(P.fragmentShader) && kos(sh.vertexShader) === kos(P.vertexShader) && /ktRoad/.test(m.customProgramCacheKey()) && sh.fragmentShader.length > P.fragmentShader.length + 500);
+  const c = (src.match(/class (\w+) extends IChunks \{\}/) || [])[1];   // (the shared vegetation, js/world-vrste.js, swaps the shape of every plain IChunks; these crowns are cut by an attribute that its shapes lack)
+  check('the trees: planted through a class of their own, so that they keep their crowns', !!c && src.includes(`new ${c}(ktTreeGeo(`) && !src.includes('new IChunks(ktTreeGeo('));
 }
 check('the shared roadside layers are not laid', !rob.called);
 check('the hook: the builder\'s result returned, World.ext.goreRob as it was', ret === 'katu' && World.ext.goreRob === rob);
