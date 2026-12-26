@@ -402,7 +402,7 @@ var DELI = (function () {
   }
   // the aero kit is three elements since 26. 12. 2026 (the front, the side and the lower rear spoiler): who has the kit (an older save, peer or
   // replay; a number: fitted, a list: bought) has all three at its step; what is there of the three already stays. Without the kit: o as it is
-  const AERO3 = ['spojler_spredaj', 'spojler_strani', 'spojler_zadaj'];
+  const AERO3 = ['spojler_spredaj', 'spojler_strani', 'spojler_zadaj'], SPOJ = AERO3.concat('krilo');   // (SPOJ: the four spoilers, every vehicle's)
   function split(o) {
     if (!o || typeof o !== 'object' || Array.isArray(o) || o.aero === undefined) return o;
     const out = Object.assign({}, o), a = o.aero; delete out.aero;
@@ -443,5 +443,5 @@ var DELI = (function () {
     return e;
   }
 
-  return { DATA, element, option, near, nums, has, build, add, seg, wheel, mesh, effect, clean, split, key, lampLook, mounts: (M) => (M && M.def && M.def.mounts) || null };
+  return { DATA, element, option, near, nums, has, build, add, seg, wheel, mesh, effect, clean, split, key, lampLook, SPOJ, mounts: (M) => (M && M.def && M.def.mounts) || null };
 })();

@@ -16,7 +16,7 @@ import { serve, launch, openGame } from '../tests/browser/lib.mjs';
 const ROOT = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2), flag = (k) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : null; };
 const compact = args.includes('--compact') ? (args.splice(args.indexOf('--compact'), 1), true) : false, ask = (flag('--ask') || '').split('|').filter(Boolean);
-const four = args.includes('--stirje') ? (args.splice(args.indexOf('--stirje'), 1), true) : false, outDir = flag('--out');
+const has = (k) => args.includes(k) ? (args.splice(args.indexOf(k), 1), true) : false, table = has('--tabla'), four = has('--stirje') || table, outDir = flag('--out');   // (--tabla: a board a car, a row an element)
 let car = flag('--car') || 'kolibri'; const cars = car.split(','); car = cars[0]; const title = flag('--title'), color = parseInt(flag('--color') || '0x2f6fd6'), NS = (flag('--ns') || '').split(',').filter(Boolean).map(Number);
 const els = (args[0] || '').split(',').filter(Boolean);
 if (!els.length || NS.some(n => !(n >= 1 && n <= 16))) { console.log('usage: node tools/deli-plosca.mjs <element[,element …]> [--car kolibri] [--ns 1,6,11,16] [--title "…"] [--color 0xRRGGBB]'); process.exit(2); }
@@ -33,8 +33,9 @@ const VIEWS = {
   vrata: { p: [-1.6, 1.3, 3.0], t: [0.2, 0.85, 0.72], fov: 30 },
   zavore: { p: [1.85, 0.42, 1.75], t: [1.16, 0.28, 0.7], fov: 16.5 },
   matice: { p: [1.55, 0.34, 1.62], t: [1.16, 0.27, 0.74], fov: 11 },
-  aero: { p: [4.0, 0.75, 3.4], t: [0.45, 0.33, 0.3], fov: 31 },
-  aeroR: { p: [-4.3, 0.85, 3.5], t: [-0.55, 0.34, 0.1], fov: 30 },   // (the rear's foot: the diffuser, the rear's lips)   // (the front's foot and the side's: the lip, the skirt, the flares)
+  spojler_spredaj: { p: [4.2, 0.85, 2.3], t: [1.35, 0.32, 0.1], fov: 27 },
+  spojler_strani: { p: [1.6, 0.7, 4.4], t: [0, 0.3, 0.5], fov: 30 },
+  spojler_zadaj: { p: [-4.2, 0.75, 2.3], t: [-1.35, 0.32, 0.1], fov: 27 },
   hauba: { p: [4.1, 2.75, 2.1], t: [1.2, 0.86, 0], fov: 27 },
   maska: { p: [3.8, 0.9, 0.75], t: [1.68, 0.68, 0], fov: 21 },
   zmigavci: { p: [3.5, 0.85, 1.75], t: [1.4, 0.56, 0.5], fov: 24 },   // (the front's indicator and the fender's repeater)
@@ -61,9 +62,9 @@ const VIEWS = {
   dim_gum: { p: [-2.4, 1.2, 3.0], t: [-1.18, 0.3, 0.45], fov: 22 },
 };
 const GHOST = { filter_zraka: 'bay', cip: 'bay', turbo: 'bay', akumulator: 'bay', vzmeti: 'arches', amortizerji: 'arches', stabilizatorji: 'arches', dim_gum: 'dim_gum' };
-const REAR = ['zamasek', 'krilo', 'zadnje_luci', 'auspuh', 'prtljaznik', 'vlecne_kljuke', 'lovilci_blata', 'zaluzije'];
+const REAR = ['zamasek', 'krilo', 'spojler_zadaj', 'zadnje_luci', 'auspuh', 'prtljaznik', 'vlecne_kljuke', 'lovilci_blata', 'zaluzije'];
 const TOP = { krilo: { view: 'chase', ns: [5, 10, 16] }, streha: { view: 'chase', ns: [1, 8, 16] }, stresna_zajemalka: { view: 'chase', ns: [5, 13, 16] }, zaluzije: { view: 'chase', ns: [1, 9, 16] }, antena: { view: 'car34r', ns: [4, 9, 16] },
-  ogledala: { view: 'car34f', ns: [5, 13, 16] }, zavore: { view: 'platisca', ns: [4, 9, 13] }, matice: { view: 'platisca', ns: [2, 7, 14] }, aero: { view: 'aeroR', ns: [4, 10, 16] },
+  ogledala: { view: 'car34f', ns: [5, 13, 16] }, zavore: { view: 'platisca', ns: [4, 9, 13] }, matice: { view: 'platisca', ns: [2, 7, 14] }, spojler_spredaj: { view: 'car34f', ns: [1, 7, 16] }, spojler_strani: { view: 'car34f', ns: [1, 7, 16] }, spojler_zadaj: { view: 'car34r', ns: [1, 7, 16] },
   crte: { view: 'chase', ns: [3, 11, 14] }, nalepke: { view: 'car34f', ns: [9, 13, 14] }, luc_pod_avtom: { view: 'chase', ns: [5, 11, 16] }, barva: { view: 'car34f', ns: [5, 10, 14] } };   // (else the whole car, options 4, 9, 16)
 const TW = 400, TH = 236;
 
@@ -88,17 +89,19 @@ try {
   }, { car, color, cs: cam(view), deli, ghost: GHOST[view] ? [view, deli ? deli[view] || 0 : 0] : null });
   const DATA = await page.evaluate(() => DELI.DATA.elementi), sections = [];
   if (four) {   // (--stirje: the car's own and the three to buy, a row a car)
-    for (const el of els) { const E = DATA.find(e => e.id === el), rows = []; if (!E || !E.stari) throw new Error('no four options: ' + el);
-      for (const id of cars) { car = id; M = await model(id); if (!M) throw new Error('no such vehicle: ' + id); if (!M.mounts.includes(el)) console.log(id + ' has no mount for ' + el);
-        const t = []; for (const m of E.kategorije[0].moznosti) t.push({ src: await shot(el, m.n ? { [el]: m.n } : null), name: m.ime, price: m.n ? m.cena_eur.toLocaleString('de-DE') + ' €' : 'serijski', stat: m.kaj_nudi }); rows.push({ id, t }); }
-      const src = await page.evaluate(async ({ rows, head }) => { const TW = 400, TH = 236, HD = 44, c = document.createElement('canvas'); c.width = 4 * TW; c.height = HD + rows.length * (TH + 4); const x = c.getContext('2d');
+    const row = async (id, el) => { const E = DATA.find(e => e.id === el), t = []; if (!E || !E.stari) throw new Error('no four options: ' + el);
+      car = id; M = await model(id); if (!M) throw new Error('no such vehicle: ' + id); if (!M.mounts.includes(el)) console.log(id + ' has no mount for ' + el);
+      for (const m of E.kategorije[0].moznosti) t.push({ src: await shot(el, m.n ? { [el]: m.n } : null), name: m.ime, price: m.n ? m.cena_eur.toLocaleString('de-DE') + ' €' : 'serijski', stat: m.kaj_nudi });
+      return { id: table ? E.element : id, name: E.element, t }; };
+    for (const one of table ? cars : els) { const rows = []; for (const o of table ? els : cars) rows.push(await row(table ? one : o, table ? o : one));
+      const src = await page.evaluate(async ({ rows, head, all }) => { const TW = 400, TH = 236, HD = 44, c = document.createElement('canvas'); c.width = 4 * TW; c.height = HD + rows.length * (TH + 4); const x = c.getContext('2d');
         x.fillStyle = '#0d1117'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#ffd34d'; x.font = 'bold 26px sans-serif'; x.fillText(head, 12, 31);
         const img = (src) => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.src = src; });
         for (let r = 0; r < rows.length; r++) for (let k = 0; k < 4; k++) { const t = rows[r].t[k], cx = k * TW, cy = HD + r * (TH + 4); x.drawImage(await img(t.src), cx + 2, cy, TW - 4, TH);
-          x.fillStyle = 'rgba(8,12,18,0.72)'; x.fillRect(cx + 2, cy, TW - 4, r ? 24 : 46); x.fillStyle = '#fff'; x.font = 'bold 16px sans-serif'; x.fillText(r ? rows[r].id.toUpperCase() : (k + 1) + ' · ' + t.name, cx + 10, cy + 18);
-          if (!r) { x.fillStyle = '#ffd34d'; x.textAlign = 'right'; x.fillText(t.price, cx + TW - 10, cy + 18); x.textAlign = 'left'; x.fillStyle = '#e8f1fa'; x.font = '14px sans-serif'; x.fillText(rows[r].id.toUpperCase() + (t.stat ? ' · ' + t.stat : ''), cx + 10, cy + 38); } }
-        return c.toDataURL('image/webp', 0.8); }, { rows, head: title || E.element });
-      const f = path.join(ROOT, outDir || 'test-results/deli', 'stirje-' + el + '.webp'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, Buffer.from(src.split(',')[1], 'base64')); console.log('wrote ' + path.relative(ROOT, f)); }
+          x.fillStyle = 'rgba(8,12,18,0.72)'; x.fillRect(cx + 2, cy, TW - 4, r && !all ? 24 : 46); x.fillStyle = '#fff'; x.font = 'bold 16px sans-serif'; x.fillText(r && !all ? rows[r].id.toUpperCase() : (k + 1) + ' · ' + t.name, cx + 10, cy + 18);
+          if (!r || all) { x.fillStyle = '#ffd34d'; x.textAlign = 'right'; x.fillText(t.price, cx + TW - 10, cy + 18); x.textAlign = 'left'; x.fillStyle = '#e8f1fa'; x.font = '14px sans-serif'; x.fillText(rows[r].id.toUpperCase() + (t.stat ? ' · ' + t.stat : ''), cx + 10, cy + 38); } }
+        return c.toDataURL('image/webp', 0.8); }, { rows, head: title || (table ? await page.evaluate(id => Core.MODELS.find(m => m.id === id).name, one) : rows[0].name), all: table });
+      const f = path.join(ROOT, outDir || 'test-results/deli', (table ? 'tabla-' : 'stirje-') + one + '.webp'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, Buffer.from(src.split(',')[1], 'base64')); console.log('wrote ' + path.relative(ROOT, f)); }
     if (errors.length) { console.log('page errors: ' + errors.slice(0, 10).join(' | ')); process.exitCode = 1; }
     els.length = 0;
   }

@@ -2423,7 +2423,7 @@ const Render = (function () {
   // ---- an old body's garage parts (K110: FORMULA ORKAN, TAIFUN LM, SAMUM 4x4; no kit, js/deli/stara.js gives each its mounts) ----
   // The parts are the kit's own builders (DELI.build) run on a ghost: a look whose main loft (the old body's outline: BODIES' sections, or mounts.lupina.secs, metres) is built and thrown away, so K.topY, K.mainDecal and the arches answer as on a kit car;
   // only what K.deli drew is kept (geo.userData.deli). The garage alone draws them (js/garage3d.js, makeCar: one mesh over the body, a
-  // second for tail lamps); the race draws the old body as ever. Render.oldDeli(M, deli, color, stripe, lo, own): { geo, tail, tris } or null (own: the parts
+  // second for tail lamps); the race draws the old body as ever but for its four spoilers (oldFit). Render.oldDeli(M, deli, color, stripe, lo, own): { geo, tail, tris } or null (own: the parts
   // the caller draws itself (the garage's bonnet on the body's own top): fitted for the others (K.fitted), not drawn here)
   const OLD_HIDDEN = ['filter_zraka', 'akumulator', 'turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum'], oldDeliCache = new Map();
   const oldDeliSecs = (M) => { const L = M.def.mounts.lupina; return L.secs || (BODIES[M.body] && BODIES[M.body].secs) || null; };
@@ -2474,6 +2474,24 @@ const Render = (function () {
     if (E.tailN) grp.add(new THREE.Mesh(E.tail.clone(), matTailOff || new THREE.MeshLambertMaterial({ color: 0x6a1212 })));
     return grp.children.length ? grp : null;
   }
+  // an old body's four spoilers on the track, in the showroom and the pictures (26. 12.: DELI.SPOJ; its other parts stay the garage's): geo with the
+  // fitted ones of ids built into it (a new geometry, the same draw calls; geo itself when there are none), off: where the mesh of geo stands
+  // (the formula's, the prototype's wings: a crash knocks the spoiler off with the wing). opts.deliOwn: the garage draws them itself (oldDeli)
+  function oldFit(geo, M, car, opts, ids, off) {
+    if (!car.deli || (opts && opts.deliOwn) || !oldDeliHas(M) || typeof DELI === 'undefined') return geo;
+    const cl = DELI.clean(car.deli, M), d = {}; for (const id of ids) if (cl[id]) d[id] = cl[id];
+    const dk = DELI.key(d, M), key = 'sp|' + geo.uuid + '|' + dk; if (!dk) return geo;
+    if (!off && geoCache.has(key)) return geoCache.get(key);
+    const A = oldDeli(M, d, car.color, car.stripe !== false, !carHi); if (!A || !A.geo) return geo;
+    const n0 = geo.attributes.position.count, n = A.geo.attributes.position.count, out = new THREE.BufferGeometry(); if (off) A.geo.translate(-off.x, -off.y, -off.z); else carAO(A.geo);
+    const C = A.geo.attributes.color.array; for (let i = 0; i < C.length; i += 3) if (C[i] < 0.066 && C[i + 1] < 0.076 && C[i + 2] < 0.106 && C[i + 2] > 0.054) C[i] = C[i + 1] = C[i + 2] = 0.068;   // (no black of theirs is a pane's: findGlass knows the panes by their colour)
+    for (const at in geo.attributes) { const G = geo.attributes[at], B = A.geo.attributes[at], arr = new G.array.constructor((n0 + n) * G.itemSize); arr.set(G.array.subarray(0, n0 * G.itemSize)); if (B) arr.set(B.array, n0 * G.itemSize); out.setAttribute(at, new THREE.BufferAttribute(arr, G.itemSize, G.normalized)); }
+    if (geo.index) { const I = geo.index, ix = new Uint32Array(I.count + n); ix.set(I.array); for (let i = 0; i < n; i++) ix[I.count + i] = n0 + i; out.setIndex(new THREE.BufferAttribute(ix, 1)); }
+    out.userData = Object.assign({}, geo.userData); if (geo.parameters) out.parameters = geo.parameters; A.geo.dispose(); if (A.tail) A.tail.dispose(); out.computeBoundingSphere();
+    if (off) geo.dispose(); else geoCache.set(key, out); return out;
+  }
+  const OLD_WING = { formula: 1, lm: 1 }, oldFitIds = (M) => OLD_WING[M.body] ? ['spojler_strani', 'spojler_zadaj'] : DELI.SPOJ;
+  const oldFitWings = (parts, M, car, opts) => { for (const [id, p] of [['spojler_spredaj', 'bumperF'], ['krilo', 'bumperR']]) { const m = parts[p]; if (m) m.geometry = oldFit(m.geometry, M, car, opts, [id], m.position); } };
   // (tests, trying a look out) a look built on vehicle id's model as the build would (not cached, not registered: its status, the colour-
   // neutral geometry (the caller disposes it), the completed body, the triangles, the openings, the tubs); look null: the model's own; deli:
   // the garage's parts fitted (car.deli: its geo.userData.deli, tests/deli-pregled.test.js), hi: Visoki
@@ -2911,7 +2929,8 @@ const Render = (function () {
     const KE = M.kit ? kitEntry(M, carHi && (!!car.isPlayer || !!(opts && opts.show)), car.deli) : null;   // a registered vehicle: its kit body (Visoki: the player's and the showroom's in their small details) (a copy of its own, in this car's colours; the showroom's from its two kept ones)
     const xd = opts && opts.xd || 0;   // (Razbijanje · nov način: the body dense, xDense)
     const band = opts && opts.show ? null : tyreBand(car);   // (the compound's band on the tyres: the wheels' variants with it, the stock rear wheels' body)
-    const body = new THREE.Mesh(KE ? kitBodyGeo(KE, car, !!(opts && opts.show), xd) : xd ? xDense(carGeometry(M.body, M, car.color, car.stripe !== false, band, oldHood(M, car.deli)), xd) : carGeometry(M.body, M, car.color, car.stripe !== false, band, oldHood(M, car.deli)), bodyMat);
+    const oldGeo = () => oldFit(carGeometry(M.body, M, car.color, car.stripe !== false, band, oldHood(M, car.deli)), M, car, opts, oldFitIds(M));
+    const body = new THREE.Mesh(KE ? kitBodyGeo(KE, car, !!(opts && opts.show), xd) : xd ? xDense(oldGeo(), xd) : oldGeo(), bodyMat);
     body.castShadow = true; body.receiveShadow = false; bodyG.add(body);
     const tail = new THREE.Mesh(KE ? KE.tail : tailGeo(M.body, M), matTailOff); bodyG.add(tail);
     const def = BODIES[M.body];
@@ -2935,14 +2954,14 @@ const Render = (function () {
     const fx = M.a * (M.len / 4.4) * 0.98 + 0.05;
     let fp = null, bandGeo;   // (bandGeo(col): the separate wheels' geometry, front and rear, with that band: the new set the crew pushes home, crewTyres)
     if (M.body === 'formula') {
-      fp = fPartMeshes(car, bodyG); bandGeo = (col) => ({ f: fWheelGeo(F_HUB.fr, F_HUB.fw, col != null ? col : F_SOFT), r: fWheelGeo(F_HUB.rr, F_HUB.rw, col != null ? col : F_SOFT) });
+      fp = fPartMeshes(car, bodyG); oldFitWings(fp.parts, M, car, opts); bandGeo = (col) => ({ f: fWheelGeo(F_HUB.fr, F_HUB.fw, col != null ? col : F_SOFT), r: fWheelGeo(F_HUB.rr, F_HUB.rw, col != null ? col : F_SOFT) });
       for (const sd of [-1, 1]) {   // open wheels: all four separate (they steer and spin; the pit crew changes them)
         const f = new THREE.Mesh(fWheelGeo(F_HUB.fr, F_HUB.fw, tyreCol(car)), matWheel), r = new THREE.Mesh(fWheelGeo(F_HUB.rr, F_HUB.rw, tyreCol(car)), matWheel);
         f.position.set(M.a, F_HUB.fr, sd * F_HUB.fz); r.position.set(-M.b, F_HUB.rr, sd * F_HUB.rz); f.castShadow = r.castShadow = !!car.isPlayer;   // (a field of 13: the rivals' wheels cast none)
         grp.add(f, r); wf.push(f); wr.push(r);
       }
     } else if (M.body === 'lm') {
-      fp = lmPartMeshes(car, bodyG); bandGeo = (col) => ({ f: lmWheelGeo(LM_HUB.fr, LM_HUB.fw, col != null ? col : F_SOFT), r: lmWheelGeo(LM_HUB.rr, LM_HUB.rw, col != null ? col : F_SOFT) });
+      fp = lmPartMeshes(car, bodyG); oldFitWings(fp.parts, M, car, opts); bandGeo = (col) => ({ f: lmWheelGeo(LM_HUB.fr, LM_HUB.fw, col != null ? col : F_SOFT), r: lmWheelGeo(LM_HUB.rr, LM_HUB.rw, col != null ? col : F_SOFT) });
       for (const sd of [-1, 1]) {   // all four wheels separate, as the formula's (under the pontoons' humps)
         const f = new THREE.Mesh(lmWheelGeo(LM_HUB.fr, LM_HUB.fw, tyreCol(car)), matWheel), r = new THREE.Mesh(lmWheelGeo(LM_HUB.rr, LM_HUB.rw, tyreCol(car)), matWheel);
         f.position.set(M.a, LM_HUB.fr, sd * LM_HUB.fz); r.position.set(-M.b, LM_HUB.rr, sd * LM_HUB.rz); f.castShadow = r.castShadow = !!car.isPlayer;
@@ -12790,7 +12809,7 @@ const Render = (function () {
   }
   // garageState outside a race (a menu's car): its bits, sparks and shards muted, as garageWreck
   function garageQuiet(v, s, o) { if (!particles) return false; particles.mute = sparkP.mute = glows.mute = true; try { return garageState(v, s, o); } finally { particles.mute = sparkP.mute = glows.mute = false; } }
-  function garageCar(model, color, num, stripe, deli) { const sf = scrFrame(Core.heirOf(model)); return scrBand(makeCarMesh({ m: model, color, num: num || 0, stripe: stripe !== false, stripeCol: typeof stripe === 'number' ? stripe : undefined, isPlayer: true, deli: deli || undefined }, { noMarker: true, xscr: !!sf }), sf); }   // (deli: the garage's parts fitted, car.deli)
+  function garageCar(model, color, num, stripe, deli) { const sf = scrFrame(Core.heirOf(model)); return scrBand(makeCarMesh({ m: model, color, num: num || 0, stripe: stripe !== false, stripeCol: typeof stripe === 'number' ? stripe : undefined, isPlayer: true, deli: deli || undefined }, { noMarker: true, deliOwn: true, xscr: !!sf }), sf); }   // (deli: the garage's parts fitted, car.deli)
   // (the garage: the body a car (or a part's picture, pic: always the small details') needs, built in steps, a step a next(), so a phone's
   // frames go on between them; the car is then made from the caches at once. The garage's tiles need many bodies: more of them kept)
   function* garagePrep(M, deli, pic) { if (!M || !M.kit) return; kitDeliMax = 24; const E = yield* kitEntryG(M, pic || carHi, deli); yield; kitWheels(E, true); yield; }

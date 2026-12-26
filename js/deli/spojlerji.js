@@ -8,7 +8,7 @@
 // says of a vehicle that had none. DELI.rest(K, M): draws the fitted ones that the vehicle's own build does not ask for (js/render.js, after its build).
 'use strict';
 (() => {
-  const CF = [0.075, 0.078, 0.085], CF2 = [0.105, 0.11, 0.12], AL = [0.74, 0.76, 0.8], ALB = [0.58, 0.6, 0.64], DK = [0.09, 0.09, 0.1], BP = [0.06, 0.06, 0.065], RED = [0.66, 0.05, 0.045], GR = [0.16, 0.16, 0.17];
+  const CF = [0.075, 0.078, 0.085], CF2 = [0.105, 0.11, 0.12], AL = [0.74, 0.76, 0.8], ALB = [0.58, 0.6, 0.64], DK = [0.09, 0.09, 0.1], BP = [0.07, 0.07, 0.072], RED = [0.66, 0.05, 0.045], GR = [0.16, 0.16, 0.17];
   const TRI = ['spojler_spredaj', 'spojler_strani', 'spojler_zadaj'], st = (n) => n < 7 ? 0 : n < 16 ? 1 : 2;   // (the stage 0-2 of an option)
   const fc = (K, pts, col, out, o) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
     const nn = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; K.face(nn[0] * out[0] + nn[1] * out[1] + nn[2] * out[2] < 0 ? pts.slice().reverse() : pts, col, o); };
