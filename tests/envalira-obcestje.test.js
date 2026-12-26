@@ -38,6 +38,8 @@ if (TRACK && HEATH && SIGNS) {
   check('signs: every post 20 m or more from the ring\'s middle (out of the cars\' reach), within 80 m of it', posts.every(d => d >= 20 && d <= 80), posts.map(d => d.toFixed(0)).join(' '));
   check('the track\'s file: not frozen, and nothing of the roadside in it (the module only adds to the world)', !def.test && !def.pending && !/obcestje/.test(read('js/tracks/envalira.js')));
 }
+const ROCK = arr('EVO_ROCK'), G = JSON.parse(read('tools/envalira/envalira.json')).grids.lc;
+check('rocks: the middles of 10 m cells of the land cover\'s grid, each once (tools/envalira/skale.py; ESA WorldCover named)', !!ROCK && ROCK.length > 200 && ROCK.length % 2 === 0 && ROCK.every((v, k) => { const c = (v - (k % 2 ? G.z0 : G.x0)) / 10 - 0.5; return c === Math.round(c) && c >= 0 && c < (k % 2 ? 54 : 58); }) && new Set(ROCK.flatMap((v, k) => k % 2 ? [] : [v + ',' + ROCK[k + 1]])).size === ROCK.length / 2 && /ESA WorldCover 2021/.test(src), `${ROCK && ROCK.length / 2} cells`);
 const html = read('index.html'), at = (f) => html.indexOf(`<script src="js/${f}"></script>`);
 check('index.html: the module after js/world-envalira.js and before js/world-rbring.js, once', at('world-envalira-obcestje.js') > at('world-envalira.js') && at('world-envalira.js') > 0 && at('world-envalira-obcestje.js') < at('world-rbring.js') && html.split('world-envalira-obcestje.js').length === 2);
 check('the module: chains on the look\'s extra, physics untouched (no Core, no collision calls), plain colours for the signs (red, white, black: winter leaves them)',
