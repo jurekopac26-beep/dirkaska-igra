@@ -5,7 +5,7 @@
 Cesta II/549 s severa v dolino pod gradom Krásna Hôrka (Slovaška, Gemer), nato dovozna cesta na grajski hrib: ~3,4 km od starta do cilja, najprej ovinki navzdol (622 m → dolina), na koncu vzpon do gradu, odprta cesta. Proga z znamenitostjo (`docs/proge-po-drzavah.md`, »Kratke proge z znamenitostjo«; odločitev 15. 11. 2026; podaljšana na 3–4 km 22. 11. 2026).
 
 - **Dirka**, **kronometer**, **promet**, **policija**: kot na Vršiču (štiri vožnje na eni kartici).
-- **Grad** stoji tik ob cilju na vrhu hriba (485 m): obzidje po obrisu iz OpenStreetMap (pot 112611305), višine iz višinskega modela, krila s strehami, glavni stolp, kapela z apsido, trije okrogli bastioni in vhodni stolp z vrati proti cesti. Narejen je **cel, kot pred požarom 2012** (strehe, stolpi), samo od zunaj; brez napisov, kipov, grbov in okrasja. Teren pod gradom je zravnan v teraso (`pads`), obzidje stoji na kamnitem podstavku.
+- **Grad** stoji tik ob cilju na vrhu hriba (485 m): obzidje po obrisu iz OpenStreetMap (pot 112611305), višine iz višinskega modela, krila s strehami, glavni stolp, kapela z apsido, trije okrogli bastioni in vhodni stolp z vrati proti cesti. Narejen je **cel** (strehe, stolpi), samo od zunaj; strehe so od 25. 12. 2026 rdeče-oranžna žgana opeka po obnovi (odločitev uporabnika); brez napisov, kipov, grbov in okrasja. Teren pod gradom je zravnan v teraso (`pads`), obzidje stoji na kamnitem podstavku.
 - **Varnost**: nevidna ograja ob cesti (vidnih ni), gledalcev malo (`fans: 0.3`).
 - **Podatki**: sredinska črta (zadnjih ~90 m pred ciljem makadam, kot v OSM), stranske ceste, stavbe in parkirišča iz OpenStreetMap; višine Copernicus GLO-30; raba tal ESA WorldCover (uvoznik `tools/proga-uvoz.mjs`).
 - **Približki**: drevesa, skale in gledalci so razporejeni po rabi tal in naklonu, ne po resničnih legah; stavbe in grad so poenostavljeni (krila in strehe po obrisih, okna v enakih razmikih), table generične, brez imen podjetij.
@@ -92,6 +92,16 @@ Vprašanja druge faze (priporočena je možnost a):
 
 **Širine odcepov** (odgovor 2 a): ostanejo 7 m.
 
+**Pregled celotne proge** (24. 12. 2026; kamera za avtom, posnetek na 50 m v obe smeri, izbrana mesta ponoči in v dežju; primerjava z OSM). V vozišču ni lukenj, nad tlemi ne lebdi noben predmet. Popravljeno, samo risanje v `js/world-krasnahorka.js`:
+
+- **Ustja servisnih cest** (pot 1187075389 pri [2680 m](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/krasnahorka-faza-3-2412/slike/krasnahorka-faza-3-2412/ustje-2690m.png) in [2850 m](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/krasnahorka-faza-3-2412/slike/krasnahorka-faza-3-2412/ustje-2870m.png)): asfalt se je končal pred robom ceste, vmes je bila trava; zdaj seže do asfalta dirkalne ceste oziroma odcepa. Enako pri poti 1537314273.
+- **Asfalt ob progi v dežju** ([2550 m](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/krasnahorka-faza-3-2412/slike/krasnahorka-faza-3-2412/dez-2550m.png)): glavna cesta, parkirišče P2 in servisne ceste so ostali svetli kot suhi; zdaj potemnijo kot dirkalna cesta.
+- **Servisna cesta za odcepom pri 3150 m** ([slika](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/krasnahorka-faza-3-2412/slike/krasnahorka-faza-3-2412/odcep-3150m-konec.png)): pot 1537314273 je na delih visela do 3 m nad tlemi, ker je brežina dirkalne ceste veljala tudi 40 m stran; zdaj leži na narisanih tleh. Konec odcepa je z njo povezan po poti 4209126 (prej se je končal v travi); odcep sam je nespremenjen.
+
+Dokaz: os, širina, višine, rob trka, podrti predmeti (172) in poizvedbe po mreži so enaki kot prej (1836 točk). Poraba na telefonski stopnji: največ 131 klicev in 575 tisoč oglišč na merjenih mestih.
+
+**Stebriček pri 2680 m** (odločitev uporabnika 24. 12. 2026; [prej in potem](https://github.com/jurekopac26-beep/dirkaska-igra/blob/slike/krasnahorka-faza-3-2412/slike/krasnahorka-faza-3-2412/stebricek-prej-potem.png)): smerni stebriček, ki se ob trku podre, je stal v ustju servisne ceste; zdaj je 1,9 m naprej ob cesti, 0,6 m od roba ustja, enako daleč od osi (5,7 m). Mesto trka z njim se je premaknilo, drugih 171 predmetov ob progi, os, širina, višine in rob trka so enaki. Časi `CRASH_AT` in `recId` se ne spremenijo: `CRASH_AT` (`rally` 6,5 s) velja za vožnjo brez predmetov ob progi, `recId` proga nima in ga zaradi enega stebrička ne potrebuje (dirkalna cesta je enaka).
+
 Golden (tu ni osvežen): odtisi vožnje vseh 7 scenarijev so po tretji fazi enaki kot pred njo, od shranjenih pa se razlikujejo že zaradi popravljenih višin (spodaj). Novi odtisi za `krasnahorka` in referenca porabe v `tests/golden/perf.json` so na `main` z #2309.
 
 **Relief na makadamu pred gradom (24. 12. 2026)**: želja uporabnika, vse makadamske ceste nagubane kot Killar (`js/makadam-relief.js`, `def.cross` v `js/tracks/krasnahorka.js`, moč `K: 1.3`, seme 4604, `minR: 30`, `afterFinish: true`; slika `docs/slike/makadam-relief-2412-krasnahorka.webp`). Relief je samo na makadamu (`def.surf`, zadnjih 64 m pred ciljem in cesta za njim, skupaj 166 m): ena kotanja (pri 3352 m) in trije koloteki za ciljem (pri 3425, 3434 in 3442 m), od −0,25 do +0,06 m, največji nagib površine 10,1 %; prečni nagib se suka okoli sredine ceste (do 2,2 %) in je ob ovinkih, ostrejših od 30 m, raven; več kot 5 cm odmika na 42 % makadama; na cilju in na asfaltu ravno (asfalt do 6 mm ob stiku). Narisana cesta se od površine pod kolesi razlikuje največ 1,5 cm; na telefonu 113 klicev risanja in 482 tisoč oglišč (na najbolj polnem mestu 124 in 572 tisoč; meja 300 klicev in 900 tisoč oglišč). Vseh 80 avtov na suhem in v dežju (`node tools/makadam-relief.mjs krasnahorka`): 160 od 160 na cilj, povprečni čas 109,1 s (prej 109,1 s), najdlje čez rob 10,4 m (prej 10,4 m), voženj z več kot 2 m čez rob 12 (prej 12), padcev 0. Časi so enaki, zato ostaneta ključ rekordov in medalje. **Predpostavka brez vira:** moč reliefa.
@@ -134,8 +144,29 @@ Golden (tu ni osvežen): odtisi vožnje vseh 7 scenarijev so po tretji fazi enak
 
 Pregled grafike (O-28-6, točka 5): **sonce z jugovzhoda** (`sunOff`, kot v resnici na 48,6° S; prej s severozahoda, zato je bil grad s ceste v senci in siv), **kamnit okvir vrat** vhodnega stolpa, višji parapet ob vratih, **skale golega hriba** od 9 m od ceste (do 90), da se goli apnenčasti hrib vidi s kamere za avtom. Poraba: 116 klicev, 205 tisoč oglišč.
 
-Tla ob cesti od 2,5 do 55 m ureja PR #1150 (chase), tu niso podvojena. Fizika vožnje nespremenjena.
+Fizika vožnje nespremenjena.
 
 Viri: © OpenStreetMap contributors (ODbL 1.0), prek Overture Maps in neposredno (API OSM 0.6, 8. 12. 2026); Copernicus DEM GLO-30; ESA WorldCover 2021 (CC BY 4.0); javni opisi (stran državnega muzeja, časopisni članki, spletni popis znamenitosti) samo za dejstva o kraju in požaru. Wikipedija, Overpass in Nominatim iz seje niso bili dosegljivi.
 
 **Širina ceste (25. 12. 2026, odločitev uporabnika: vse ceste vsaj 9 m)**: odseki, ki so bili ožji od 9 m, so zdaj široki 9 m; sredinska črta je enaka, ograje ob razširjenih odsekih so ostale na svojem mestu, kjer je bilo prostora.
+
+**Videz (25. 12. 2026, K286)**: samo `js/world-krasnahorka.js`; potek, širine in fizika nespremenjeni.
+- **Asfaltne stranske ceste** (dovozi, stara cesta, glavna cesta v križišču, P2) imajo teksturo in barvo asfalta kot proga; prej so bile iz iste peščene teksture kot kolovozi. Kolovozi in poti ostanejo makadam. Vir: oznake `highway` in `surface` v OSM.
+- **Tla**: gozdna tla rjavkasta od listja, trava na golem hribu bolj suha in manj živo zelena. Vir: listnat gozd (`leaf_type=broadleaved`) in travišče (`natural=grassland`) v OSM; sami odtenki so ocena, ker odprto licenciranih fotografij iz seje ni bilo mogoče doseči.
+- **Apnenec na grajskem hribu**: zaobljene skale namesto kvadrov in nizi skal po plastnici ob zadnjih 330 m, od 14 m od roba ceste, nikjer v gozdu, na poti, vozilu ali človeku. Vir: goli apnenčasti hrib (javni opisi, samo dejstva). Lega posameznih skal je izmišljena.
+- Preizkušeno in opuščeno: bor med listavci (60 do 90 klicev risanja več, OSM pa vodi gozd kot listnat).
+
+**Videz, drugi krog (25. 12. 2026, K345)**: samo `js/world-krasnahorka.js` (`podrast`); potek, širine, ograje, predmeti dirkaškega dne in fizika nespremenjeni.
+- **Gozdni rob**: med črto ograje in debli so bila gola peščena tla; zdaj so tam zaplate starega hrastovega in gabrovega listja ter mahu, praprot, posamezni štori in podrta debla z mahom, samo kjer je gozd (tudi do 9 m naprej), od 2,1 m za ograjo do ~13 m, nikjer na poti, vozilu ali človeku. Vir: gozd iz ESA WorldCover, `leaf_type=broadleaved` in zavarovani hrasti v OSM; lege, gostota in odtenki so ocena.
+- Listje in praprot sta v svojih mrežah po 172 m brez senc: največ 5 klicev risanja in ~60 tisoč oglišč več na prizor.
+
+**Videz, tretji krog (25. 12. 2026, K413)**: samo `js/world-krasnahorka.js` (`poti`); potek, širine, višine, predmeti, rastje in fizika nespremenjeni.
+- **Poti in kolovozi segajo do asfalta**: prej jih je odrezal rob bankine, zato je ob zadnjih 500 m manjkal del pešpoti, konci pa so bili ravno odrezani pravokotniki. V OSM pešpot 1537276183 in 1537276182 teče tik ob cesti, 1537314272 prav tako, 589056749, 1177540602 in 589056750 se cesti pridružijo; zdaj so tako tudi narisane. Pot, ki se res konča, se izteče v travo.
+- **Rob in sredina poti**: rob je mehak in rahlo neraven; kolovozi z `tracktype=grade5` ali brez oznake imajo dve kolesnici in travo na sredini, `grade3` (371790336, 1537275011) so utrjeni po vsej širini. Vir: `tracktype` in `surface=ground`/`unpaved` v OSM; širine in odtenki so ocena, ker jih OSM nima.
+- **Stavba pri 3150 m**: poti 1302914616 in 1306890335 ne tečeta več skoznjo (stavba stoji po odločitvi uporabnika dlje od ceste kot v resnici).
+- Poraba: en klic risanja manj, ~1700 oglišč več na celi progi. Vir vseh poti: © OpenStreetMap contributors (ODbL 1.0), API OSM 0.6, 25. 12. 2026.
+
+**Videz, četrti krog (26. 12. 2026, K486)**: po izbiri uporabnika na strani Odločitve; `js/world-krasnahorka.js` in stavek komentatorja v `js/tracks/krasnahorka.js`; potek, širine in fizika nespremenjeni.
+- **Bele črte na cesti** (krasnahorka-crte-2512 = B): robni črti in sredinska, prekinjena (4 m črta, 8 m presledka), skozi ostrejše ovinke dvojna polna. So na vsem asfaltu dirke, tudi na cesti h gradu, ne na makadamu od 3330 m; prekinjene so v ustjih stranskih cest. OSM črt nima, zato je to izbira uporabnika, ne podatek iz vira.
+- **Strehe gradu** (krasnahorka-strehe-2512 = B): nova žgana opeka, rdeče-oranžna, namesto temnih streh kot pred požarom 2012; obnova je omenjena zgoraj, odtenek je ocena. Kapelica pod gradom ostane s temno streho, konica stolpa je kovinska.
+- Gozdni rob ostane (krasnahorka-rob = A).
