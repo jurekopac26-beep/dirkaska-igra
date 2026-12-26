@@ -47,8 +47,9 @@
       if (line) { const z = Z(line.o + 0.0012); fc(K, [[s0 + 0.02, line.y, z], [s1 - 0.02, line.y, z], [s1 - 0.02, line.y + line.h, z], [s0 + 0.02, line.y + line.h, z]], line.col, [0, 0, sd], oS); }
       if (fin) K.endplate([[s0 + 0.01, fin.y], [s0 + fin.l, fin.y], [s0 + 0.03, fin.y + fin.h]], Z(fin.o), 0.012, fin.col, oS); } };
     // the diffuser: the valance, the plate from under the floor up and out behind the bumper (out), its strakes standing under it (wedges, thin in front), k of them on each side of the middle's gap
-    const ezT = Math.min(W - 0.02, ...sideT.map(t => Math.abs(t[0]) - t[1] - 0.03)), diff2 = (col, fin, D0, out, dep, k, low, edge) => { const D = Math.max(0.16, Math.min(D0, ezT)), g = cx && cx + 0.006 < D - 0.05 ? cx + 0.006 : 0, V = W - 0.075, xa = xr + 0.2, xb = xr - out, ya = Math.max(GY + low, yr - dep), yb = yr + 0.012, at = (x) => ya + (yb - ya) * (xa - x) / (xa - xb);
-      const v0 = m.valY != null ? m.valY : yr - 0.015, val = Math.min(v0, at(xr) - 0.006), vh = v0 + 0.045 - val;   // (the valance reaches down to the plate)
+    const ezT = Math.min(W - 0.02, ...sideT.map(t => Math.abs(t[0]) - t[1] - 0.03)), diff2 = (col, fin, D0, out, dep, k, low, edge) => { const D = Math.max(0.1, Math.min(D0, ezT)), g = cx && cx + 0.006 < D - 0.05 ? cx + 0.006 : 0, V = W - 0.075, xa = xr + 0.2, xb = xr - out, ya = Math.max(GY + low, yr - dep), yb = yr + 0.012, at = (x) => ya + (yb - ya) * (xa - x) / (xa - xb);
+      const v0 = m.valY != null ? m.valY : yr - 0.015, low1 = Math.min(v0, at(xr) - 0.006), cut = sideT.length && v0 - low1 > 0.015, val = cut ? v0 : low1, vh = v0 + 0.045 - val;   // (the valance reaches down to the plate, past the tips only over the plate itself)
+      if (cut) K.box(xr + 0.06, low1, 0, 0.13, v0 - low1 + 0.002, 2 * D, 0, BP, null, true, oR);
       if (g && m.valY == null) for (const sd of [-1, 1]) K.box(xr + 0.06, val, sd * (V + g) / 2, 0.13, vh, V - g, 0, BP, null, true, oR); else K.box(xr + 0.06, val, 0, 0.13, vh, 2 * V, 0, BP, null, true, oR);
       for (const [z0, z1] of g ? [[-D, -g], [g, D]] : [[-D, D]]) { fc(K, [[xa, ya, z0], [xa, ya, z1], [xb, yb, z1], [xb, yb, z0]], col, [0, 1, 0], oR); fc(K, [[xa, ya - 0.01, z0], [xa, ya - 0.01, z1], [xb, yb - 0.01, z1], [xb, yb - 0.01, z0]], K.shade(col, 0.8), [0, -1, 0], oR); fc(K, [[xb, yb, z0], [xb, yb, z1], [xb, yb - 0.01, z1], [xb, yb - 0.01, z0]], edge || fin, [-1, 0, 0], oR); }
       const strake = (z, y1) => { const t = 0.007, xf0 = xr + 0.16, yt = at(xf0), a = [xf0, yt, z], b = [xf0, yt - 0.02, z]; for (const s of [-1, 1]) fc(K, [a, b, [xb + 0.012, y1, z + s * t], [xb - 0.004, yb, z + s * t]], fin, [0, 0, s], oR); fc(K, [[xb + 0.012, y1, z - t], [xb + 0.012, y1, z + t], [xb - 0.004, yb, z + t], [xb - 0.004, yb, z - t]], fin, [-1, 0, 0], oR); };
@@ -94,11 +95,12 @@
 
   // ---- off the road: skid plates and rock sliders ----
   // a skid plate from the bumper's edge (x, y) down and back under the body (dir 1 the front, -1 the rear), a tube over it (2, 3)
-  function smuci(K, x, dir, y, W, s, o, lim, f = 1, lb = 9) {   // (lb: how far back behind the bumper's face it may reach: the tyres' room)
+  function smuci(K, x, dir, y, W, s, o, lim, f = 1, lb = 9, so = 0) {   // (lb: how far back behind the bumper's face it may reach: the tyres' room; so: it stands off the bumper on two brackets that long, clear of the hook)
     const h = Math.min([0.09, 0.15, 0.21][s] * f, y - 0.12), d = [0.03, 0.07, 0.12][s] * f, L = Math.min([0.2, 0.28, 0.36][s] * f, d + lb), w = Math.min(W * [0.7, 0.86, 1][s], lim), c = [BP, AL, CF][s], X = (u) => x + dir * u;
     const ring = (z, k) => [[X(-Math.min(0.1, lb + 0.05)), y + 0.004], [X(-0.004), y + 0.022], [X(d * k), y - 0.008], [X(Math.max(d * k - L, -lb)), y - 0.018 - h * k]].map(([a, b]) => [a, b, z]);
     K.skin([[-w, 0.6], [-w * 0.84, 1], [w * 0.84, 1], [w, 0.6]].map(([z, k]) => ring(z, k)), c, c, c, o);
     const r = [0, 0.026, 0.036][s], xe = X(s ? d + 2 * r - 0.007 : d + 0.002), v = w * [0.84, 0.7, 0.7][s]; fc(K, [[xe, y - 0.01, -v], [xe, y - 0.01, v], [xe, y - 0.028, v], [xe, y - 0.028, -v]], [AL, AL, RED][s], [dir, 0, 0], o);
+    if (so) for (const sd of [-1, 1]) K.box(X(-so / 2), y - 0.012, sd * w * 0.4, so + 0.02, 0.032, 0.05, 0, GR, null, false, o);
     if (!s) return;
     for (const z of [-0.6, -0.2, 0.2, 0.6]) { const u = s === 1 ? 0.035 : 0.015, q = (t, e) => [X(d - L * t) + dir * 0.002, y - 0.008 - (h + 0.01) * t - 0.003, z * w + e]; fc(K, [q(0.28, -u), q(0.28, u), q(0.72, u), q(0.72, -u)], s === 1 ? DK : AL, [dir, -1, 0], o); }
     K.bar([X(d + r - 0.005), y - 0.019, -w * 0.84], [X(d + r - 0.005), y - 0.019, w * 0.84], r, s === 1 ? GR : CF2, o);   // (a tube along its edge, under the bumper's lamps and hooks)
@@ -109,14 +111,14 @@
     if (el === 0) return smuci(K, m.xf, 1, m.yf, m.w, s, { part: m.partF || 'bumperF' }, 9, m.k, m.lb);
     if (el === 2) {   // (clear of the exhaust's tips)
       const ex = K.fitted && K.fitted.auspuh, ma = M && M.def && M.def.mounts.auspuh, T = ex && ma && DELI.tips ? DELI.tips(ex, ma) : m.exh ? [m.exh] : [];
-      return smuci(K, m.xr, -1, m.yr, m.w, s, { part: m.partR || 'bumperR' }, Math.min(9, ...T.filter(t => Math.abs(t[0]) >= 0.15).map(t => Math.abs(t[0]) - t[1] - 0.03)), m.k, m.lb);
+      return smuci(K, m.xr, -1, m.yr, m.w, s, { part: m.partR || 'bumperR' }, Math.min(9, ...T.filter(t => Math.abs(t[0]) >= 0.15).map(t => Math.abs(t[0]) - t[1] - 0.03)), m.k, m.lb, m.so);
     }
     // rock sliders: a step board on brackets, a tube along its edge (2, 3), a red line (3)
-    const [a, b] = m.sill, out = [0.07, 0.11, 0.17][s], yb = m.ys - [0.05, 0.07, 0.09][s], t = [0.03, 0.035, 0.04][s], c = [BP, AL, CF][s], o = { part: 'body' };
+    const [a, b] = m.sill, out = [0.07, 0.11, 0.17][s], yb = m.ys - [0.05, 0.07, 0.09][s], t = [0.03, 0.035, 0.04][s], c = [BP, AL, CF][s], o = { part: 'body' }, bi = m.bi || 0;   // (bi: the brackets reach that much further in, where the sill lies behind the flares)
     for (const sd of [-1, 1]) {
       const Z = (q) => sd * (m.ws + q), z = Z(out + 0.001);
       K.box((a + b) / 2, yb, Z(out / 2 - 0.02), b - a, t, out + 0.04, 0, c, null, false, o); fc(K, [[a, yb, z], [b, yb, z], [b, yb + t, z], [a, yb + t, z]], [AL, GR, RED][s], [0, 0, sd], o);
-      for (const k of [0.15, 0.5, 0.85]) K.box(a + (b - a) * k, yb + t, Z(-0.03), 0.06, Math.max(0.02, m.ys - yb - t + 0.06), 0.05, 0, GR, null, true, o);
+      for (const k of [0.15, 0.5, 0.85]) K.box(a + (b - a) * k, yb + t, Z(-0.055 - bi / 2), 0.06, Math.max(0.02, m.ys - yb - t + 0.06), 0.05 + bi, 0, GR, null, true, o);
       if (s) K.bar([a + 0.03, yb + t + 0.02, Z(out)], [b - 0.03, yb + t + 0.02, Z(out)], s === 1 ? 0.026 : 0.034, s === 1 ? GR : CF2, o);
     }
   }
@@ -260,18 +262,18 @@
     kamen: { v: 'tovornjak', 0: { xf: 3.14, w: 1.16, yf: 0.86, h: 1.5 }, 1: { sill: [-1.43, 1.23], ws: 1.2, ys: 0.68 }, 2: { xr: -3.17, w: 1.2, yr: 0.84, h: 1.3 }, krilo: { v: 'tovornjak', xb: -0.02, w: 0.95 } },
     zrcalni: { v: 'tovornjak', 0: { xf: 3.14, w: 1.16, yf: 0.86, h: 1.5 }, 1: { sill: [-1.43, 1.23], ws: 1.2, ys: 0.68 }, 2: { xr: -3.15, w: 1.2, yr: 0.84, h: 1.3 }, krilo: { v: 'tovornjak', xb: -0.02, w: 0.72 } },
     // the monster trucks: under the bumpers and along the frame (k: the plates' size)
-    goljat: { v: 'teren', 0: { xf: 2.52, w: 1.0, yf: 1.3, k: 1.4, lb: 0.02 }, 1: { sill: [-0.72, 0.76], ws: 1.14, ys: 1.3 }, 2: { xr: -2.52, w: 1.0, yr: 1.3, k: 1.4 } },
+    goljat: { v: 'teren', 0: { xf: 2.52, w: 1.0, yf: 1.3, k: 1.4, lb: 0 }, 1: { sill: [-0.72, 0.76], ws: 1.14, ys: 1.3 }, 2: { xr: -2.52, w: 1.0, yr: 1.3, k: 1.4 } },
     mamut: { v: 'teren', 0: { xf: 2.57, w: 1.0, yf: 1.31, k: 1.4, lb: 0.02 }, 1: { sill: [-0.72, 0.76], ws: 1.14, ys: 1.3 }, 2: { xr: -2.55, w: 1.0, yr: 1.36, k: 1.4 } },
     nosorogmt: { v: 'teren', 0: { xf: 2.57, w: 1.0, yf: 1.31, k: 1.4, lb: 0.02 }, 1: { sill: [-0.72, 0.76], ws: 1.14, ys: 1.3 }, 2: { xr: -2.55, w: 1.0, yr: 1.36, k: 1.4 } },
-    slonmt: { v: 'teren', 0: { xf: 2.54, w: 1.0, yf: 1.305, k: 1.4, lb: 0.02 }, 1: { sill: [-0.72, 0.76], ws: 1.15, ys: 1.31 }, 2: { xr: -2.56, w: 1.0, yr: 1.36, k: 1.4 } },
+    slonmt: { v: 'teren', 0: { xf: 2.54, w: 1.0, yf: 1.305, k: 1.4, lb: 0.02 }, 1: { sill: [-0.72, 0.76], ws: 1.15, ys: 1.31 }, 2: { xr: -2.56, w: 1.0, yr: 1.36, k: 1.4, lb: 0 } },
     // off the road (their roof spoiler: krilo.x, y the roof's rear edge)
     truck: { v: 'teren', 0: { xf: 2.63, w: 0.98, yf: 0.62 }, 1: { sill: [-0.92, 1.02], ws: 1.0, ys: 0.62 }, 2: { xr: -2.6, w: 0.98, yr: 0.64 } },
-    gozdar: { v: 'teren', 1: { ys: 0.64 } }, vran: { v: 'teren', 1: { ys: 0.58 }, 2: { w: 0.7, lb: 0.12 } }, pescenjak: { v: 'teren' },
+    gozdar: { v: 'teren', 0: { yf: 0.62 }, 1: { ys: 0.64, ws: 1.02, bi: 0.1 } }, vran: { v: 'teren', 1: { ys: 0.58, ws: 1.06, bi: 0.06 }, 2: { w: 0.7, lb: 0.12 } }, pescenjak: { v: 'teren' },
     medved: { v: 'teren', 1: { ys: 0.41 }, krilo: { v: 'teren', x: -2.1, y: 1.82, w: 0.74, part: 'body' } },
-    los4x4: { v: 'teren', 1: { ys: 0.54 }, krilo: { v: 'teren', x: -2.54, y: 1.91, w: 0.8, part: 'body' } },
+    los4x4: { v: 'teren', 1: { ys: 0.54, ws: 1.04, bi: 0.06 }, krilo: { v: 'teren', x: -2.54, y: 1.91, w: 0.8, part: 'body' } },
     pterenec: { v: 'teren', krilo: { v: 'teren', x: -2.04, y: 1.755, w: 0.62, part: 'body' } },
     tur: { v: 'teren', 1: { sill: [-0.36, 1.41] }, krilo: { v: 'teren', x: -0.64, y: 2.12, w: 0.82, part: 'body' } },   // (its sills end ahead of the middle axle)
-    hrosc: { v: 'teren', 0: { xf: 1.96, w: 0.62, yf: 0.42, partF: 'body' }, 1: { sill: [-0.57, 0.7], ws: 0.84, ys: 0.42 }, 2: { xr: -1.97, w: 0.55, yr: 0.35, partR: 'body' } },
+    hrosc: { v: 'teren', 0: { xf: 1.92, w: 0.5, yf: 0.47, lb: 0.06, partF: 'body' }, 1: { sill: [-0.57, 0.7], ws: 0.84, ys: 0.42 }, 2: { xr: -2.04, w: 0.55, yr: 0.35, lb: -0.02, so: 0.08, partR: 'body' } },
   };
   const RIS = { avto, teren, tovornjak, formula };
   DELI.mesta = (M) => {
