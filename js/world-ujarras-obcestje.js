@@ -319,10 +319,11 @@
     const blade = (x, y, a, l, w, bend, col, k) => {   // a blade of grass from (x, y), bending over by bend
       const tx = x + Math.sin(a) * l + bend * l * 0.45, ty = y - Math.cos(a) * l + Math.abs(bend) * l * 0.2, mx = x + Math.sin(a) * l * 0.55, my = y - Math.cos(a) * l * 0.62;
       c.fillStyle = css(col, k); c.beginPath(); c.moveTo(x - w / 2, y); c.quadraticCurveTo(mx - w * 0.6, my, tx, ty); c.quadraticCurveTo(mx + w * 0.6, my, x + w / 2, y); c.closePath(); c.fill(); };
+    const SG = [[0.6, 0.74, 0.3], [0.7, 0.82, 0.38], [0.54, 0.68, 0.27], [0.8, 0.82, 0.46], [0.88, 0.82, 0.52], [0.64, 0.78, 0.34]];   // (sward: light, the ground's colour comes over it)
     const GG = [[0.4, 0.54, 0.2], [0.46, 0.58, 0.24], [0.36, 0.48, 0.18], [0.54, 0.58, 0.3], [0.6, 0.56, 0.34]];
     cell(A.TALL, () => { for (let k = 0; k < 190; k++) { const t = k / 190, x = 128 + ra(-46, 46) * (1.1 - 0.4 * t), a = (x - 128) / 150 + ra(-0.34, 0.34); blade(x, 256, a, ra(110, 236) * (1 - 0.15 * t), ra(4, 8), ra(-0.7, 0.7) + a, GG[Math.floor(Math.pow(rn(), 1.5) * GG.length)], 0.4 + 0.65 * t);
       if (k % 13 === 6) { const X = x + Math.sin(a) * 214, Y = 256 - Math.cos(a) * 214; c.strokeStyle = css([0.62, 0.6, 0.36], 0.9); c.lineWidth = 1.6; c.beginPath(); c.moveTo(x, 250); c.quadraticCurveTo(x + (X - x) * 0.4, 130, X, Y); c.stroke(); for (let q = 0; q < 9; q++) leaf(X - Math.sin(a) * q * 4, Y + q * 5, ra(-0.6, 0.6), 11, 3.6, [0.7, 0.62, 0.42], ra(0.8, 1.05), false); } } });
-    cell(A.SOD, () => { for (let k = 0; k < 330; k++) { const t = k / 330, x = ra(16, 240), e = 1 - Math.pow((x - 128) / 122, 2); blade(x, 256, ra(-0.5, 0.5), ra(60, 210) * (0.35 + 0.65 * e) * (1 - 0.35 * t), ra(4, 7.5), ra(-0.8, 0.8), GG[Math.floor(Math.pow(rn(), 1.3) * GG.length)], 0.42 + 0.62 * t); } });
+    cell(A.SOD, () => { for (let k = 0; k < 420; k++) { const t = k / 420, x = ra(10, 246), e = 1 - Math.pow((x - 128) / 124, 2), l = ra(50, 226) * (0.3 + 0.7 * e) * (1 - 0.42 * t); blade(x, 256, ra(-0.42, 0.42), l, ra(3.4, 6.6), ra(-0.9, 0.9), SG[Math.floor(Math.pow(rn(), 1.2) * SG.length)], 0.5 + 0.55 * t); if (t > 0.3 && rn() < 0.07) { c.fillStyle = css([0.86, 0.78, 0.52], 1); c.fillRect(x + ra(-8, 8), 256 - l * 0.92, 3, 9); } } });
     cell(A.WEED, () => {   // low weeds: broad leaves near the ground, runners, small pale and yellow flowers
       for (let k = 0; k < 170; k++) { const t = k / 170, x = ra(18, 238), e = 1 - Math.pow((x - 128) / 120, 2), y = 252 - rn() * 150 * e * (1 - 0.3 * t), l = ra(20, 42); leaf(x, y, ra(-1.4, 1.4), l, l * ra(0.5, 0.75), GR.concat(YG)[Math.floor(rn() * 8)], 0.4 + 0.62 * t, t > 0.4); }
       for (let k = 0; k < 60; k++) blade(ra(24, 232), 256, ra(-0.4, 0.4), ra(70, 170), 4, ra(-0.6, 0.6), GG[Math.floor(rn() * 3)], ra(0.6, 1));
@@ -344,9 +345,11 @@
     cell(A.PALM, () => { for (let k = 0; k < 9; k++) { const t = k / 9, x = 128 + ra(-62, 62) * (1 - 0.3 * t), y = 128 + ra(-62, 62) * (1 - 0.3 * t), a0 = rn() * TAU, l = ra(44, 62), pale = k % 4 === 1; for (let q = 0; q < 10; q++) { const a = a0 + q / 10 * TAU * 0.94; leaf(x, y, a, l * (0.72 + 0.28 * Math.sin((q + 0.5) / 10 * Math.PI)), 21, pale ? [0.62, 0.68, 0.52] : [[0.4, 0.55, 0.22], [0.34, 0.5, 0.2]][q % 2], 0.46 + 0.6 * t, true); } } });
     cell(A.VINE, () => { for (let k = 0; k < 30; k++) { const x = ra(14, 242), n = Math.floor(ra(7, 20)), t = k / 30; let X = x; for (let q = 0; q < n; q++) { const y = 4 + q * 12; X += ra(-4, 4); for (const s of [-1, 1]) leaf(X, y, s * 1.7 + ra(-0.5, 0.5) + Math.PI * 0.12 * s, ra(14, 24), ra(9, 14), GR.concat(YG)[Math.floor(rn() * 6)], 0.4 + 0.62 * t, false); } } });
     // the grass and earth creeping over the asphalt's edge (the cell's lower side: the verge; its upper: over the asphalt)
-    cell(A.EDGE, () => { for (let x = 0; x <= 256; x += 1.4) { const h = 92 + 34 * Math.sin(x / 256 * TAU * 2 + 0.7) + 24 * Math.sin(x / 256 * TAU * 5 + 2) + ra(-16, 16); c.fillStyle = css([[0.42, 0.37, 0.25], [0.36, 0.33, 0.22], [0.48, 0.43, 0.3]][Math.floor(rn() * 3)], ra(0.8, 1.05)); c.fillRect(x, 256 - h, 2, h); }
-      for (let k = 0; k < 90; k++) { const x = ra(0, 256), y = ra(130, 190); c.fillStyle = css([0.58, 0.55, 0.48], ra(0.7, 1.1)); c.fillRect(x, y, ra(2, 5), ra(2, 4)); }
-      for (let k = 0; k < 520; k++) { const x = ra(-6, 262), y = ra(150, 262), t = (y - 150) / 112; blade(x, y, ra(-0.9, 0.9), ra(22, 74), ra(3, 6), ra(-0.8, 0.8), GG[Math.floor(rn() * GG.length)], 0.52 + 0.5 * t); } });
+    cell(A.EDGE, () => {   // (seen from y = 115, over the asphalt, to y = 253, on the verge; the ends of the picture meet)
+      const wv = (x, a, b, f, g) => a * Math.sin(x / 256 * TAU * 2 + f) + b * Math.sin(x / 256 * TAU * 5 + g) + 0.6 * b * Math.sin(x / 256 * TAU * 11 + g * 2);
+      for (let x = 0; x < 256; x += 1.3) { const y0 = 141 + wv(x, 7, 5, 0.7, 2) + ra(-5, 5), y1 = 208 + wv(x, 12, 9, 2.6, 0.4) + ra(-14, 14); c.fillStyle = css([[0.62, 0.55, 0.4], [0.56, 0.5, 0.36], [0.68, 0.6, 0.45]][Math.floor(rn() * 3)], ra(0.8, 1.05)); c.fillRect(x, y0, 2, y1 - y0); }
+      for (let k = 0; k < 240; k++) { const x = ra(0, 256), y = ra(136, 214); c.fillStyle = css([[0.74, 0.71, 0.64], [0.5, 0.45, 0.36], [0.6, 0.57, 0.5]][k % 3], ra(0.75, 1.1)); c.fillRect(x, y, ra(1.5, 4.5), ra(1.5, 3.5)); }
+      for (let k = 0; k < 640; k++) { const t = k / 640, x = ra(0, 256), y = 166 + 88 * Math.pow(t, 0.75) + wv(x, 9, 7, 1.1, 3); if (y > 214 && rn() < (y - 206) / 48) continue; const a = ra(-1.1, 1.1), l = ra(14, 46), w = ra(2.4, 4.6), bd = ra(-0.9, 0.9), q = SG[Math.floor(rn() * SG.length)], sh = 0.58 + 0.46 * rn(); for (const o of [-256, 0, 256]) if (x + o > -50 && x + o < 306) blade(x + o, y, a, l, w, bd, q, sh); } });
     cell(A.BARK, () => { c.fillStyle = css([0.52, 0.48, 0.41], 1); c.fillRect(0, 0, 256, 256); for (let k = 0; k < 900; k++) { const x = rn() * 256, y = rn() * 256; c.fillStyle = css([[0.42, 0.38, 0.31], [0.6, 0.57, 0.5], [0.36, 0.33, 0.27], [0.5, 0.52, 0.38]][Math.floor(rn() * 4)], 1, ra(0.25, 0.7)); c.fillRect(x, y, ra(2, 9), ra(5, 30)); }
       for (let k = 0; k < 34; k++) { c.fillStyle = css(k % 2 ? [0.72, 0.73, 0.66] : [0.4, 0.47, 0.25], 1, 0.6); c.beginPath(); c.ellipse(rn() * 256, rn() * 256, ra(5, 16), ra(6, 22), rn(), 0, TAU); c.fill(); } });
     cell(A.SOLID, () => { c.fillStyle = '#fff'; c.fillRect(0, 0, 256, 256); });
@@ -358,6 +361,7 @@
     const low = API.LOD && API.LOD.tier === 0; if (R.atlas && R.atlas.userLow === low) return R.atlas;
     if (typeof document === 'undefined' || typeof ImageData === 'undefined') return null;   // the tests in Node: no picture, no plants
     const im = paint();
+    R.mean = []; for (let q = 0; q < 16; q++) { const m = [0, 0, 0]; let n = 0; for (let y = 0; y < 256; y += 2) for (let x = 0; x < 256; x += 2) { const k = (((q >> 2) * 256 + y) * AT + (q & 3) * 256 + x) * 4; if (im.data[k + 3] > 127) { n++; for (let z = 0; z < 3; z++) m[z] += im.data[k + z]; } } R.mean.push(m.map((v) => Math.max(0.05, v / Math.max(1, n) / 255))); }
     const lv = [{ w: AT, d: im.data }];
     while (lv[lv.length - 1].w > 1) {
       const a = lv[lv.length - 1], w = a.w >> 1, d = new Uint8ClampedArray(w * w * 4), s = a.d;
@@ -454,10 +458,22 @@
       b.card(cell, x + c * sl * H, y + cl * H, z + s * sl * H, -s * W, 0, c * W, c * sl * H, cl * H, s * sl * H, x - c * h * 0.5, y - h * 1.3, z - s * h * 0.5, col, k0, k1, rn() < 0.5);
     }
   }
+  // the ground's own colour at a place, with its drifts (set in R.extra); the colour that makes a cell's mean k times that colour
+  let soil = null;
+  function like(cell, rn, x, z, k, d) { const g = soil ? soil(x, z) : [0.36, 0.44, 0.22], m = R.mean ? R.mean[cell] : [0.5, 0.5, 0.5], a = k * (1 - d / 2 + d * rn()), h = (rn() - 0.5) * d * 0.5; return [Math.min(1, g[0] * a * (1 + h) / m[0]), Math.min(1, g[1] * a / m[1]), Math.min(1, g[2] * a * (1 - h) / m[2])]; }
   // one card across the way (dx, dz), leaning along it: the camera follows the road, so a band of grass is always seen from its broad side
   function band(b, rn, cell, x, y, z, dx, dz, w, h, lean, col, k0, k1) {
     const q = (rn() - 0.5) * 1.1, c = Math.cos(q), s = Math.sin(q), X = dx * c - dz * s, Z = dx * s + dz * c, sl = Math.sin(lean) * h / 2, cl = Math.cos(lean) * h / 2, W = w / 2;
     b.card(cell, x + X * sl, y + cl, z + Z * sl, -Z * W, 0, X * W, X * sl, cl, Z * sl, x - X * h * 0.6, y - h * 1.6, z - Z * h * 0.6, col, k0, k1, rn() < 0.5);
+  }
+  // ground cover: one card that lies on the slope like a shingle, its lower edge on the ground and the upper one q off it; (nx, ny, nz) the slope's
+  // normal, (dx, dz) the way the cards take on level ground. `hang` turns it over: fixed at the top, the lower end free (creepers over a bank)
+  function shingle(b, rn, cell, x, y, z, nx, ny, nz, dx, dz, w, h, q, hang, col, k0, k1) {
+    const nh = Math.hypot(nx, nz), st = clamp((nh - 0.15) * 4, 0, 1); let ux = dx * (1 - st) - (nh > 1e-3 ? nx / nh : 0) * st, uz = dz * (1 - st) - (nh > 1e-3 ? nz / nh : 0) * st;
+    const yaw = (rn() - 0.5) * 1.1, c = Math.cos(yaw), s = Math.sin(yaw), ax = ux * c - uz * s, az = ux * s + uz * c; let uy = -(ax * nx + az * nz) / Math.max(0.2, ny); const ul = Math.hypot(ax, uy, az) || 1; ux = ax / ul; uy /= ul; uz = az / ul;
+    const wx = uy * nz - uz * ny, wy = uz * nx - ux * nz, wz = ux * ny - uy * nx, cq = Math.cos(q), sq = Math.sin(q) * (hang ? -1 : 1), vx = ux * cq + nx * sq, vy = uy * cq + ny * sq, vz = uz * cq + nz * sq, H = h / 2, W = w / 2, lf = hang ? Math.sin(q) * h * 0.9 : 0;
+    const X = x + vx * H + nx * lf, Y = y + vy * H + ny * lf, Z = z + vz * H + nz * lf;
+    b.card(cell, X, Y, Z, wx * W, wy * W, wz * W, vx * H, vy * H, vz * H, x - nx * h * 1.3, y - (ny + 0.5) * h * 1.3, z - nz * h * 1.3, col, k0, k1, rn() < 0.5);
   }
   // arching fronds from one foot (ferns, tree ferns, bananas): L long, W wide, rising at e0 and falling to e1
   function rosette(b, rn, cell, x, y, z, L, W, n, e0, e1, col, k0, k1, sg) {
@@ -538,8 +554,8 @@
         const u = (j + hash(i * 37 + j, side * 71 + 5)) / nv, o = e + 0.34 + wide * u, al = (hash(i * 37 + j, side * 71 + 6) - 0.5) * 2.1, x = T.px[i] + T.nx[i] * side * o + tx * al, z = T.pz[i] + T.nz[i] * side * o + tz * al, f = patch(x * 2.2, z * 2.2);
         if (hash(i * 37 + j, side * 71 + 7) > f * 1.9 - 0.25 || ctx.excluded(x, z) || people(x, z)) continue;
         const nr = vrNear(x, z); if (nr.i < 0 || nr.dd > 0.1 || Math.abs(nr.lat) < e + 0.2) continue;
-        const rn = rng(Math.floor(hash(i * 41 + j, side * 5 + 9) * 2147483000) + 1), t = clamp((o - e) / 3.4, 0, 1), h = (0.17 + 0.2 * t) * (0.7 + 0.6 * rn()) * (0.62 + 0.8 * f), dry = patch(x * 0.7 + 90, z * 0.7), weed = f > 0.55 && rn() < 0.2;
-        band(buf(x, z, 'g'), rn, weed ? A.WEED : A.SOD, x, vergeY(T, i, side, o) - 0.03, z, dx, dz, (weed ? 0.5 : 0.75) + 0.6 * rn(), h * (weed ? 1.15 : 1), 0.25 + 0.5 * rn(), vary(rn, dry > 0.56 ? [1.2, 1.04, 0.92] : [1, 1.04, 0.9], 0.24), 0.8, 1.14); stats.tufts++;
+        const rn = rng(Math.floor(hash(i * 41 + j, side * 5 + 9) * 2147483000) + 1), t = clamp((o - e) / 3.4, 0, 1), h = (0.17 + 0.27 * t) * (0.65 + 0.7 * rn()) * (0.55 + 0.95 * f), weed = f > 0.55 && rn() < 0.16;
+        band(buf(x, z, 'g'), rn, weed ? A.WEED : A.SOD, x, vergeY(T, i, side, o) - 0.03, z, dx, dz, 0.3 + h * (1.2 + 1.3 * rn()), h, 0.2 + 0.45 * rn(), weed ? vary(rn, [0.96, 1.02, 0.92], 0.24) : like(A.SOD, rn, x, z, 1.06, 0.34), 0.84, 1.24); stats.tufts++;
       }
       for (let j = 0; j < OFFS.length; j++) {
         const st = j ? OFFS[j] - OFFS[j - 1] : 0.7, per = T.ds / st, n = Math.floor(per + hash(i * 17 + j, side * 3 + 1));
@@ -558,10 +574,27 @@
           if (kind === 0) { const L = (0.75 + rn() * 0.7) * tall, c = vary(rn, [0.98, 1.04, 0.92], 0.3); if (nearby) rosette(b, rn, A.FROND, x, y, z, L * 1.15, L * 0.62, 7, 1.12, 0.05, c, 0.5, 1.14, 2); else tuft(b, rn, A.FERN, x, y, z, L * 1.9, L * 1.5, 3, 0.62, c, 0.55, 1.1); }
           else if (kind === 1) { const H = (1 + rn() * 1.1) * tall; tuft(b, rn, A.BIG, x, y, z, H * 1.05, H, nearby ? 4 : 3, 0.36, vary(rn, [1, 1.04, 0.95], 0.26), 0.55, 1.12); }
           else if (kind === 2) { const R0 = (0.62 + rn() * 0.75) * tall, c = vary(rn, [0.96, 1, 0.94], 0.36); crown(b, rn, x, y + R0 * 0.72, z, R0, R0 * 0.85, nearby ? 5 : 3, nearby ? 2 : 1, R0 * (nearby ? 1.15 : 1.5), rn() < 0.55 ? A.LEAF : A.FINE, c, 0.5); }
-          else if (kind === 3) { const H = (0.62 + rn() * 0.7) * tall, dry = patch(x * 0.6 - 30, z * 0.6 + 60), c = dry > 0.62 ? [1.12, 1.03, 0.9] : [0.95, 1.03, 0.87];
-            for (let q = 0; q < (nearby ? 4 : 2); q++) band(b, rn, q & 1 ? A.TALL : A.SOD, x + (rn() - 0.5) * H * 1.5, y, z + (rn() - 0.5) * H * 1.5, dx, dz, H * (q & 1 ? 1 : 1.7), H * (q & 1 ? 1 : 0.72) * (0.8 + rn() * 0.3), 0.15 + 0.4 * rn(), vary(rn, c, 0.24), 0.6, 1.12); }
+          else if (kind === 3) { const H = (0.62 + rn() * 0.7) * tall;
+            for (let q = 0; q < (nearby ? 4 : 2); q++) band(b, rn, q & 1 ? A.TALL : A.SOD, x + (rn() - 0.5) * H * 1.5, y, z + (rn() - 0.5) * H * 1.5, dx, dz, H * (q & 1 ? 1 : 1.7), H * (q & 1 ? 1 : 0.72) * (0.8 + rn() * 0.3), 0.15 + 0.4 * rn(), like(q & 1 ? A.TALL : A.SOD, rn, x, z, 1.02, 0.3), 0.6, 1.16); }
           else { const H = (0.36 + rn() * 0.36) * tall, c = vary(rn, [1, 1.05, 0.94], 0.26); for (let q = 0; q < (nearby ? 3 : 2); q++) band(b, rn, A.WEED, x + (rn() - 0.5) * H * 1.6, y, z + (rn() - 0.5) * H * 1.6, dx, dz, H * 1.7, H, 0.35 + 0.5 * rn(), c, 0.62, 1.1); }
           stats.bushes++;
+        }
+      }
+      // the floor under the trees and the overgrown banks: leaves, ferns and creepers that lie on the slope
+      const nl = (T.hy[i + 1] - T.hy[i]) / dl, ox = T.nx[i] * side, oz = T.nz[i] * side;
+      for (let j = 0; j < (low ? 7 : 15); j++) {
+        const o = bar + 0.8 + j * 1.15 + (hash(i * 23 + j, side * 13 + 5) - 0.5) * 0.9, al = (hash(i * 23 + j, side * 13 + 6) - 0.5) * T.ds, x = T.px[i] + ox * o + tx * al, z = T.pz[i] + oz * o + tz * al, nr = vrNear(x, z);
+        if (nr.i < 0 || nr.dd < 0.5 || ctx.excluded(x, z) || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.5) continue;
+        const y0 = nr.dd < 1.6 ? vergeY(T, i, side, Math.min(o, bar + 1.9)) : vrGround(x, z), so = clamp((vrGround(x + ox * 0.7, z + oz * 0.7) - vrGround(x - ox * 0.7, z - oz * 0.7)) / 1.4, -3, 3), wood = vrLCf(x, z, 1), g = patch(x * 1.3 + 17, z * 1.3 - 60), p = (wood > 0.4 ? 0.5 : -0.15) + 0.55 * g + 0.5 * Math.min(1, Math.abs(so) * 0.9);
+        if (hash(i * 23 + j, side * 13 + 7) > p || !free(x, z, 0.8)) continue;
+        const rn = rng(Math.floor(hash(i * 29 + j, side * 13 + 8) * 2147483000) + 1), nx0 = -so * ox - nl * dx, nz0 = -so * oz - nl * dz, ln = Math.hypot(nx0, 1, nz0), nx = nx0 / ln, ny = 1 / ln, nz = nz0 / ln, b = buf(x, z, 'g'), steep = Math.abs(so) > 0.7, kd = g < 0.4 ? 0 : g < 0.62 ? 1 : 2;
+        for (let q = 0; q < (low ? 1 : 3); q++) {
+          const X = x + (rn() - 0.5) * 1.7, Z = z + (rn() - 0.5) * 1.7, Y = y0 - ((X - x) * nx + (Z - z) * nz) / ny - 0.05, r = rn(), w = 1 + rn() * 0.9;
+          if (steep && r < 0.45) shingle(b, rn, A.VINE, X, Y, Z, nx, ny, nz, dx, dz, w * 1.15, w * 1.2, 0.16 + 0.14 * rn(), true, vary(rn, [1.04, 1.08, 0.96], 0.34), 1.12, 0.72);
+          else if (kd === 0 ? r < 0.75 : r < 0.25) shingle(b, rn, A.FERN, X, Y, Z, nx, ny, nz, dx, dz, w, w * 0.8, 0.35 + 0.45 * rn(), false, vary(rn, [1.02, 1.08, 0.94], 0.34), 0.6, 1.14);
+          else if (kd === 2 && r < 0.8) shingle(b, rn, A.BIG, X, Y, Z, nx, ny, nz, dx, dz, w * 0.95, w * 0.8, 0.35 + 0.5 * rn(), false, vary(rn, [0.98, 1.02, 0.94], 0.34), 0.6, 1.12);
+          else shingle(b, rn, A.WEED, X, Y, Z, nx, ny, nz, dx, dz, w * 1.1, w * 0.75, 0.3 + 0.5 * rn(), false, vary(rn, [1.02, 1.08, 0.94], 0.34), 0.62, 1.12);
+          stats.cover = (stats.cover || 0) + 1;
         }
       }
     }
@@ -575,9 +608,9 @@
     for (const side of [-1, 1]) for (let i0 = 1; i0 < T.N - 2; i0 += 40) {
       const b = new Buf(), i1 = Math.min(T.N - 2, i0 + 40); let pa = null;
       for (let i = i0; i <= i1; i++) {
-        const e = T.wAt ? T.wAt(i) : T.w, bar = side > 0 ? T.br[i] : T.bl[i], w = 0.5 + 0.8 * patch(T.px[i] * 1.4 + side * 40, T.pz[i] * 1.4) + 0.2 * hash(i, side + 77), P = [e - IN, e + 0.42, e + OUT * w].map((o, j) => [T.px[i] + T.nx[i] * side * o, (j ? vergeY(T, i, side, o) : T.hy[i]) + (j === 2 ? 0.012 : 0.035), T.pz[i] + T.nz[i] * side * o]), ok = bar > e + 1.1 && !ctx.excluded(P[2][0], P[2][2]);
+        const e = T.wAt ? T.wAt(i) : T.w, bar = side > 0 ? T.br[i] : T.bl[i], w = 0.55 + 1.1 * patch(T.px[i] * 1.8 + side * 40, T.pz[i] * 1.8) + 0.45 * hash(i, side + 77), P = [e - IN, e + 0.42, e + OUT * w].map((o, j) => [T.px[i] + T.nx[i] * side * o, (j ? vergeY(T, i, side, o) : T.hy[i]) + (j === 2 ? 0.012 : 0.035), T.pz[i] + T.nz[i] * side * o]), ok = bar > e + 1.1 && !ctx.excluded(P[2][0], P[2][2]);
         if (pa && ok) {
-          { const fl = hash(i, side * 9 + 1) < 0.5, U = (t) => (A.EDGE % 4 + 0.012 + 0.976 * (fl ? 1 - t : t)) / 4, V = (t) => (Math.floor(A.EDGE / 4) + 0.45 + 0.54 * t) / 4, g = clamp(patch(T.px[i] * 0.8 - 70, T.pz[i] * 0.8 + side * 60) * 2.4 - 0.7, 0, 1), c = vary(rng(i * 2 + 7 + side), [0.8 - 0.22 * g, 0.62 + 0.04 * g, 0.62 - 0.02 * g], 0.16);
+          { const fl = hash(i, side * 9 + 1) < 0.5, U = (t) => (A.EDGE % 4 + 0.012 + 0.976 * (fl ? 1 - t : t)) / 4, V = (t) => (Math.floor(A.EDGE / 4) + 0.45 + 0.54 * t) / 4, c = like(A.EDGE, rng(i * 2 + 7 + side), P[2][0], P[2][2], 0.92, 0.2);
             for (let j = 0; j < 2; j++) { const v0 = V(j ? 0.52 : 0), v1 = V(j ? 1 : 0.52); b.q(b.v(...pa[j], 0, 1, 0, c, 1, U(0), v0), b.v(...P[j], 0, 1, 0, c, 1, U(1), v0), b.v(...P[j + 1], 0, 1, 0, c, 1, U(1), v1), b.v(...pa[j + 1], 0, 1, 0, c, 1, U(0), v1)); } }
         }
         pa = ok ? P : null;
@@ -625,16 +658,16 @@
           'if ( ujS > 0.5 ) ujP = vec2( abs( ujN.x ) > abs( ujN.z ) ? vUjW.z : vUjW.x, vUjW.y * 1.15 );',   // (steep faces take the picture from the side)
           'vec3 ujA = texture2D( map, ujP * 0.172 ).rgb, ujB = texture2D( map, vec2( 0.8 * ujP.x - 0.6 * ujP.y, 0.6 * ujP.x + 0.8 * ujP.y ) * 0.061 + 0.37 ).rgb;',
           'float ujG = texture2D( map, ujP * 0.0137 + 0.21 ).g;',   // (17 times as large: soft lighter and darker drifts)
-          'vec3 ujC = vColor * 2.0 * ujA * ( 0.5 + ujB ) * ( 0.62 + 0.76 * ujG );',
-          'float ujK = smoothstep( 0.655, 0.725, texture2D( map, ujP * 0.0625 + 0.13 ).a + 0.24 * ( 0.5 - ujA.g ) + 0.15 * ujS );'].join('\n'),   // (bare earth: small blotches with grass over their edges, more of them on the banks)
-        'diffuseColor.rgb = mix( ujC, vec3( 0.37, 0.29, 0.2 ) * ( 0.5 + ujA.g ), ujK * 0.8 );'].join('\n'));
+          'vec3 ujC = vColor * 2.0 * ujA * ( 0.7 + 0.6 * ujB ) * ( 0.62 + 0.76 * ujG ) * ( 1.0 + 0.4 * ujS );',
+          'float ujK = smoothstep( 0.68, 0.8, texture2D( map, ujP * 0.0625 + 0.13 ).a + 0.24 * ( 0.5 - ujA.g ) + 0.2 * ujS );'].join('\n'),   // (bare earth: small blotches with grass over their edges, more of them on the banks)
+        'diffuseColor.rgb = mix( ujC, vec3( 0.37, 0.29, 0.2 ) * ( 0.5 + ujA.g ) * ( 1.0 + 0.45 * ujS ), ujK * 0.75 );'].join('\n'));
     };
     m.customProgramCacheKey = () => 'ujTla' + (low ? 0 : 1); return m;
   }
   // the grass's own drifts of colour: fresher and darker in the hollows, yellower where it is dry (factors on the ground's colour)
   function tone(x, z, c, o) {
     const { patch } = World.ujarrasObcestje, a = patch(x * 0.62 + 300, z * 0.62 - 120), b = patch(x * 0.21 - 55, z * 0.21 + 410), f = 0.78 + 0.44 * a, y = clamp((b - 0.52) * 2.6, 0, 1);
-    c[o] *= f * (1 + 0.2 * y); c[o + 1] *= f * (1 + 0.04 * y); c[o + 2] *= f * (1 - 0.1 * y);
+    c[o] *= f * (0.85 + 0.2 * y); c[o + 1] *= f * (1.05 + 0.02 * y); c[o + 2] *= f * (0.76 - 0.04 * y);
   }
   function ground(ctx, T, stats) {
     const mat = groundMat(); if (!mat) return; const { root, out } = ctx, grit = typeof API.vrGritTex === 'function' ? API.vrGritTex() : null, { vrNear } = API, { hash, patch } = World.ujarrasObcestje; let vm = null, sm = null;
@@ -653,6 +686,7 @@
     const T = API.T, out = ctx.out, mat = leafMat(out); if (!mat) { places = []; return null; }
     const stats = R.stats = { trees: 0, near: 0, bushes: 0, tufts: 0, edge: 0 };
     out.ownSeason = true;   // (a rain forest at 10 degrees north: no autumn)
+    soil = ctx.gColAt ? (x, z) => { const g = ctx.gColAt(x, z), c = [g[0], g[1], g[2]]; tone(x, z, c, 0); return c; } : null; R.soil = soil;
     ground(ctx, T, stats);
     const L = [...trees(ctx, T, mat, stats), ...under(ctx, T, mat, stats), ...edge(ctx, T, mat, stats)];
     // far pieces are not drawn: distance from the car to the piece's edge
