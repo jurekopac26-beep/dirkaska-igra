@@ -37,8 +37,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       over: { doorL: { lx: 0.09, lz: -0.84, f: 0.47 }, doorR: { lx: 0.09, lz: 0.84, f: 0.47 }, mirrorL: { lx: 0.25, lz: -0.93, f: 0.65 }, mirrorR: { lx: 0.25, lz: 0.93, f: 0.65 },
         bumperF: { lx: 0.97, f: 0.2 }, bumperR: { lx: -0.98, f: 0.17 } },
     },
-    // where the garage's parts go (js/deli.js, look units): the wing on the cab roof's back edge, in the wing's part (in place of the wing
-    // standing in the bed: an open bed has no deck for the garage's pylons); the head lamps in the place of the rectangular lamps (every
+    // where the garage's parts go (js/deli.js, look units): the upper spoiler on pylons on the bed's rails, in the wing's part (in place of
+    // the wing standing there: MESTA in js/deli/spojlerji.js, its place here overridden); the head lamps in the place of the rectangular lamps (every
     // option in their outline, RECT), in the lamps' parts; the rims
     mounts: {
       krilo: { x: -0.62, w: 0.8, part: 'wing', s: 1.3, front: -0.42 },
@@ -207,7 +207,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.deli('auspuh', () => K.exhaust(-2.36, 0.5, -0.55, 0.045, 0.16, { part: 'body', n: 6, col: [0.34, 0.33, 0.32] }));   // (the garage's: mounts.auspuh)
         // ---- the wing standing in the bed: the main plane (the stripe colour) between two endplates, a flap at its trailing edge, on a pylon
         //      on each bed rail ----
-        K.part('wing', () => K.deli('krilo', () => {   // (the garage's wing in its place, on the cab roof: K.deli, mounts.krilo)
+        K.part('wing', () => K.deli('krilo', () => {   // (the garage's upper spoiler in its place: K.deli, MESTA in js/deli/spojlerji.js)
           K.wingPlank(-1.74, 1.57, -2.31, 1.68, 0.05, -0.93, 0.93, S);
           K.wingPlank(-2.22, 1.69, -2.41, 1.76, 0.02, -0.93, 0.93, B);
           for (const sd of [-1, 1]) {

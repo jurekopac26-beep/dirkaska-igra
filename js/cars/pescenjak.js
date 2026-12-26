@@ -38,8 +38,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         plate: { z: 1, th: 0.4, m: 1, r: 0.15, h: 0.02, lx: -1.0, lz: 0.05, y: 0.68 },
       },   // (where the look has them: each entry at its range's centroid, the debris flies off from there)
     },
-    // where the garage's parts go (js/deli.js, look units): the wing on the engine cover's spine at its tail (top: the spine's crest), in
-    // the cover (it goes with it); the head lamps in the nose's black pods (every option in their outline, POD, the pod round it), in the
+    // where the garage's parts go (js/deli.js, look units): the wing at the engine cover's tail, in the cover (it goes with it; the shape on
+    // two pylons: MESTA in js/deli/spojlerji.js); the head lamps in the nose's black pods (every option in their outline, POD, the pod round it), in the
     // lamps' parts; the rims
     mounts: {
       krilo: { x: -2.08, w: 0.38, part: 'cover', top: [[-2.24, 1.08], [-0.07, 1.34]] },

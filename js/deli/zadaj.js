@@ -24,7 +24,7 @@
        underPod: true, the front point behind a lamp pod over the bumper's face (relijske_luci 13-16, RAKETA's): with one fitted, none in front;
        behindLamps: true, the front point behind any rally lamps in front of the nose (relijske_luci 1-8 and 13-16, DELI.noseLamps; GAD's,
        its small nose): with them fitted, none in front; behindLip: true, the front point at the nose's foot where the kit's lip goes
-       (aero with a lip or a splitter in front, DELI.frontLip; PEŠČENJAK's, a strap or a hook down through it): with one fitted, none in front; tube: [xf, xr], the tow points on tube bumpers clear of the body (GOZDAR's): the
+       (a front spoiler, DELI.frontLip; PEŠČENJAK's, a strap or a hook down through it): with one fitted, none in front; tube: [xf, xr], the tow points on tube bumpers clear of the body (GOZDAR's): the
        racing arrows on the body's faces behind them at those x (null: no face behind it, no arrow), the triangular plate no taller than the tube; partF, partR: the
        tow points' parts (bumperF, bumperR; a cage's tube bumpers in the body, SKAKAČ's: body); arrowTop: [xa, xb], the front arrow lying on the nose's top (HUDOURNIK's nose: lower than the arrow's plate)
      lovilci_blata: { x: [front, rear], z: [in, out], y: [top, foot], part, parts }   the flaps behind the wheels (x), across (|z|), up;
@@ -141,13 +141,13 @@
   // (the silencer of the three on sale: [its back edge's x, its top])
   DELI.canEnd = (n, m, id) => { if (n !== 3 && n !== 10 && n !== 16) return null; const s = xSize(n, m, id); return [s.dx - s.can[0], s.can[3]]; };
   // option n's tips (0: the stock one) on a car's (id) mount m: [[z, r]] (z across, its sign the side, the centre exits' near 0; r: its radius,
-  // an oval's half width) for the kit round them (aero's diffuser and rear lips clear of them); as the switch below draws them: keep in step
+  // an oval's half width) for the kit round them (the lower rear spoiler's diffuser and lips clear of them); as the switch below draws them: keep in step
   DELI.tips = (n, m, id) => { if (n === 3 || n === 10 || n === 16) { const s = xSize(n, m, id); return s.z.flatMap((z) => [[-z, s.rx || s.r, s.ry || s.r], [z, s.rx || s.r, s.ry || s.r]]); }
     const L_ = -m.z, R_ = m.z, C = m.mid ? -m.mid : 0, T = { 0: [[L_, m.r]], 1: [[L_, m.r * 0.95]], 2: [[L_, 0.042]], 4: [[L_, 0.05], [R_, 0.05]],
     5: [[L_, 0.055]], 6: [[L_, 0.046]], 7: [[L_, 0.065]], 8: [[L_, 0.046]], 9: [[L_, 0.05]], 11: [[L_, 0.058], [R_, 0.058]],
     12: [[C - 0.08, 0.045], [C + 0.08, 0.045]], 13: [[L_, 0.045], [R_, 0.045]], 14: [[L_ * 0.86, 0.032], [L_ * 1.14, 0.032], [R_ * 0.86, 0.032], [R_ * 1.14, 0.032]],
     15: [[C, 0.068]] }; return T[n || 0] || []; };
-  DELI.centreCut = (n) => n === 12 ? 0.16 : n === 15 ? 0.12 : 0;   // (a centre exit's cut-out round its tips: its half width; aero's diffuser parts beside it; none off the middle, mid)
+  DELI.centreCut = (n) => n === 12 ? 0.16 : n === 15 ? 0.12 : 0;   // (a centre exit's cut-out round its tips: its half width; the lower rear spoiler's diffuser parts beside it; none off the middle, mid)
   function auspuh(K, n, m, M) {
     const X = m.x, Y = m.y, Z = m.z, r0 = m.r, L = m.len, q = seg(K, 14), lv3 = n === 3 || n === 10 || n === 16;
     K.part(m.part || 'body', () => {
@@ -354,7 +354,7 @@
           const shaped = (col, f) => { const q = [[top + 0.03, z0], [top, z1], [f + 0.03, z1], [f, z1 - 0.03], [f, z0]].map(([y, z]) => [x, y, sd * z]); K.plate(q, 0.01, col); };
           // (the kart-narrow places of some cars, KOZOROG's 7 cm: at least 18 cm wide, in behind the tyre)
           const zi = Math.min(z0, z1 - 0.18), h = top - foot, out = (v) => z1 + (ax === 0 && sk ? Math.min(v, 0.004) : kit && n < 16 ? Math.min(v, 0.01) : v), inn = (v) => { const a = zi - (kit ? Math.min(v, 0.02) : v); return ax === 1 ? Math.max(a, Math.min(tipZ, z1 - 0.16)) : a; };
-          // (cut: a plate a…b wide with its foot at f, the corners cut, c: the widest one's outer corner; over its shoulder, a third down, with an aero kit half, no wider than the stock place: the arch's flares stand there)
+          // (cut: a plate a…b wide with its foot at f, the corners cut, c: the widest one's outer corner; over its shoulder, a third down, with a side or a lower rear spoiler half, no wider than the stock place: the arch's flares stand there)
           const cut = (col, th, a, b, f, c) => K.plate([[top + 0.02, a], ...(c ? [[top, Math.min(b, z1) - 0.01], [top - (kit ? 0.5 : 0.3) * h, Math.min(b, z1) - 0.01], [top - (kit ? 0.5 : 0.3) * h - 0.05, b]] : [[top, b], [f + 0.062, b]]), [f + (c || 0.012), b], [f, b - (c || 0.012)], [f, a + 0.012], [f + 0.012, a]].map(([y, z]) => [x, y, sd * z]), th, col);
           const strip = (col, a, b, v0, v1, th) => K.rect(x - th / 2 - 0.0015, (v0 + v1) / 2, sd * (a + b) / 2, b - a, v1 - v0, col, o);
           const bracket = () => { for (const k of [0.25, 0.75]) K.box(x + 0.012, top - 0.02, sd * (z0 + wz * k), 0.03, 0.025, 0.012, 0, AL); };

@@ -707,7 +707,7 @@
     'Roka {0} sname staro krilo s pokrova': 'Arm {0} lifts the old wing off the lid', 'Roka {0} prime krilo na regalu in ga nese k avtu': 'Arm {0} grips the wing on the rack and carries it to the car',
     'Roka {0} vzame krilo z vozička in ga nese k avtu': 'Arm {0} takes the wing from the trolley and carries it to the car', 'Roka {0} potisne krilo navzdol: nogi zaskočita v luknji': 'Arm {0} pushes the wing down: both legs click into the holes',
     'Roka {0} postavi krilo na pokrov prtljažnika': 'Arm {0} sets the wing on the boot lid', 'Roka {0} postavi staro krilo na prazno mesto v regalu': 'Arm {0} puts the old wing in an empty place on the rack',
-    'Roka {0} odloži staro krilo na voziček': 'Arm {0} puts the old wing on the trolley', 'Samovozeči voziček pripelje aero paket': 'A self-driving trolley brings the aero kit',
+    'Roka {0} odloži staro krilo na voziček': 'Arm {0} puts the old wing on the trolley', 'Samovozeči voziček pripelje nov spojler': 'A self-driving trolley brings the new spoiler',
     'Roka {0} vzame krilo z vozička': 'Arm {0} takes the wing from the trolley', 'Roka {0} vzame prag z vozička': 'Arm {0} takes the side skirt from the trolley', 'Roka {0} vzame difuzor z vozička': 'Arm {0} takes the diffuser from the trolley',
     'Roka {0} vzame sprednjo ustnico z vozička': 'Arm {0} takes the front lip from the trolley', 'Roka {0} položi prag vzdolž boka': 'Arm {0} lays the skirt along the side',
     'Roka {0} namesti difuzor pod zadnji odbijač': 'Arm {0} fits the diffuser under the rear bumper', 'Roka {0} potisne ustnico pod sprednji odbijač: zaskoči': 'Arm {0} pushes the lip under the front bumper: it clicks in',

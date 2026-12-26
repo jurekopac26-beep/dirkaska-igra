@@ -38,8 +38,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         tailR: { z: 1, th: 0.42, corner: 3, cth: 0.4, m: 1, r: 0.1, h: 0.06, lx: -0.73, lz: 0.79, y: 0.86, on: 'quarterR' },
       },
     },
-    // where the garage's parts go (js/deli.js, look units): the wing on the cut-down engine lid (its crown, top: a ducktail's place), in the
-    // lid (it goes with it; the prototype's fin up to the rear window's louvres, front); the head lamps in the place of the round lamps on the wings' pods (every option in their outline, ROUND; the
+    // where the garage's parts go (js/deli.js, look units): the wing over the cut-down engine lid, in the lid (it goes with it; the shape on
+    // two pylons: MESTA in js/deli/spojlerji.js); the head lamps in the place of the round lamps on the wings' pods (every option in their outline, ROUND; the
     // dark socket with the lamp), in the lamps' parts; the rims
     mounts: {
       krilo: { x: -1.5, w: 0.4, part: 'cover', front: -1.21, top: [[-1.57, 0.38, 0.795, 0.065], [-1.5, 0.4, 0.85, 0.08], [-1.41, 0.415, 0.905, 0.095], [-1.3, 0.43, 0.955, 0.11], [-1.18, 0.44, 1.0, 0.12]] },

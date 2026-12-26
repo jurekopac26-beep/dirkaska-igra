@@ -47,8 +47,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         fenderL: { h: 0.17 }, fenderR: { h: 0.17 }, doorL: { lx: 0.22, y: 1.1 }, doorR: { lx: 0.22, y: 1.1 } },
     },
     // where the garage's parts go (js/deli.js, look units): the head lamps in the place of the round lamps in the fenders' pods (every option
-    // in their outline, ROUND; the dark socket with the lamp), in the lamps' parts; the rims. No wing: the roof rack covers the roof to its
-    // rear edge
+    // in their outline, ROUND; the dark socket with the lamp), in the lamps' parts; the rims. The upper spoiler: on the roof rack's
+    // rear edge (MESTA in js/deli/spojlerji.js)
     mounts: {
       zarometi: { x: 2.282, y0: 0.88, lean: 0, zc: 0.69, yc: 0.88, s: 0.45, hosts: ['headL', 'headR'], socket: 'host', shape: ROUND, bulge: 0, ringW: 0.01 },
       platisca: {},
