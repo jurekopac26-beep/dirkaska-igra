@@ -11,7 +11,7 @@ const C = loadCore();
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 
-const { T, scene, THREE, out } = buildWorld(C, 'tianmen');
+const { T, scene, THREE, out, ctx } = buildWorld(C, 'tianmen');
 const meshes = []; scene.traverse(o => { if (o.isMesh && !o.isInstancedMesh) meshes.push(o); });
 const R = new THREE.Raycaster();
 // the shoulder: from above, grey on the paved strip and the forest floor's green past it, where the barrier stands far enough out
@@ -44,6 +44,23 @@ const past = (x, z) => { let q = 1e9; for (let i = 0; i < T.px.length; i++) { co
 {
   const pec = out.marks.pec, bed = (x, z) => { let d = 1e9; for (const q of T.def.streams) for (let k = 0; k + 3 < q.length; k += 2) { const ux = q[k + 2] - q[k], uz = q[k + 3] - q[k + 1], t = Math.max(0, Math.min(1, ((x - q[k]) * ux + (z - q[k + 1]) * uz) / (ux * ux + uz * uz))); d = Math.min(d, Math.hypot(x - q[k] - ux * t, z - q[k + 1] - uz * t)); } return d; };
   check('the limestone outcrops: none in a stream\'s bed, none on the road', pec.length > 60 && pec.every(p => bed(p[0], p[1]) > p[2] * 0.9 && past(p[0], p[1]) > 0.8), `${pec.length} outcrops`);
+}
+// the steep faces (tmLica): js/world-realizem1.js's slope meshes in the limestone and forest of the own picture, none left with its map of round crowns; the far
+// mountains, the valley and the terrain's tiles with their own pattern; no green brighter than the forest's
+// (tests/lib/svet.js loads the track's own file last; in index.html these two come after it and wrap it: loaded again here, and the world built once more)
+{
+  const fs = require('fs'), path = require('path'), vm = require('vm');
+  for (const f of ['js/world-realizem1.js', 'js/world-dolina-bt.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), ctx, { filename: f });
+  const tex = new Proxy({}, { get: (t, k) => typeof k === 'symbol' ? undefined : k in t ? t[k] : (t[k] = Object.assign(new THREE.Texture(), { name: String(k), image: { width: 4, height: 4 } })) });
+  const out = ctx.World.build(new THREE.Scene(), T, tex, { density: 1, tier: 2 });
+  const L = out.marks.lica || {}, face = [], old = [], brook = []; let rock = 0, green = 0, loud = 0, all = 0;
+  out.root.traverse(o => { if (!o.isMesh) return; if (o.name === 'brook') brook.push(o); if (o.userData.lica) face.push(o); else if (o.material.isMeshLambertMaterial && o.material.vertexColors && o.material.map && o.material.map.isCanvasTexture && o.material.map.image && o.material.map.image.width === 512 && o.geometry.attributes.uv) old.push(o); });
+  for (const o of face) { const a = o.geometry.attributes.kamen, c = o.geometry.attributes.color; if (!a || a.count !== c.count) { loud = 1e9; continue; }
+    for (let i = 0; i < a.count; i++) { all++; const w = a.getX(i); if (w > 0.6) rock++; if (w < 0.4) green++; if (c.getY(i) > 0.45 && c.getY(i) > 1.5 * c.getX(i)) loud++; } }
+  check('the steep faces by the road: limestone and forest, no map of round crowns, no loud green', L.faces > 0 && face.length === L.faces && old.length === 0 && rock > 0.05 * all && green > 0.05 * all && loud === 0, `${face.length} meshes, ${all} vertices: rock ${rock}, green ${green}, loud ${loud}; ${old.length} with the old map`);
+  check('the far mountains, the valley and the terrain\'s tiles: their own pattern, one picture for all', L.far > 0 && L.valley === 1 && L.ground > 0 && out.ownTex.filter(t => t === out.licaTex).length === 1, `far ${L.far}, valley ${L.valley}, terrain ${L.ground}`);
+  const uv = brook.length === 1 && brook[0].geometry.attributes.uv; let wide = 0; if (uv) for (let i = 0; i < uv.count; i++) if (Math.abs(Math.abs(uv.getX(i)) - 0.8) > 1e-3) wide++;
+  check('the streams: their picture runs along the bed', !!uv && wide === 0, uv ? `${uv.count} vertices` : 'no brook mesh');
 }
 console.log(bad ? `\n${bad} of ${n} FAILED` : `\nall ${n} passed`);
 process.exit(bad ? 1 : 0);
