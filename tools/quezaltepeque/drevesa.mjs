@@ -2,9 +2,9 @@
 //  1. how many and how tall; the share of the scrub (OpenStreetMap's heath, lu.png 8) up to 60 m from the barrier under a canopy of 5 m and more, in the
 //     map of canopy heights (chm.png) and in the game, the mean of a 10 m cell each, by 250 m of the lap, and point by point where a tree may stand;
 //  2. how far behind the barrier every corner of them is, and whether one stands on a track, a service road or in a house;
-//  3. how much of the road ahead (to 130 m) they hide from the camera behind the car, every --korak metres, landscape and portrait;
+//  3. how much of the road ahead (to 130 m) they hide from the camera behind the car, and how much the shrubs do, every --korak metres, landscape and portrait;
 //  4. the mean colour of their crowns and of the shrubs over that of the grass, as the camera sees them (the satellite's: trees 0.70 0.88 0.83, shrubs 0.86 0.94 0.91).
-//   node tools/quezaltepeque/drevesa.mjs [--korak 20] [--brez pogled,barva] [--season winter] [--json <file>]
+//   node tools/quezaltepeque/drevesa.mjs [--korak 20] [--brez pogled,barva] [--season winter] [--root <another copy of the game>] [--json <file>]
 import fs from 'node:fs';
 import path from 'node:path';
 const args = process.argv.slice(2), flag = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
@@ -77,12 +77,12 @@ const seznam = async () => {   // 1 and 2
 };
 
 const pogled = ([korak, w, h]) => {   // 3
-  const { T, les, listi, crno, postavi, slikaj } = window.QM; Render.resize(); const rt = new THREE.WebGLRenderTarget(w, h), out = [], dr = [...les, ...listi];
+  const { T, les, listi, grmi, crno, postavi, slikaj } = window.QM; Render.resize(); const rt = new THREE.WebGLRenderTarget(w, h), out = [], dr = [...les, ...listi];
   for (let m = 0; m < T.len; m += korak) {
-    const i0 = postavi(m), [a, b] = slikaj(rt, [{ l: 0, vsi: crno, brez: dr }, { l: 6, beri: 1 }, { l: 5, m: [[dr, '1.0']], beri: 1 }]), n = Array.from({ length: 27 }, () => [0, 0]);
-    for (let k = 0; k < a.length; k += 4) if (a[k] && a[k + 1]) { const i = a[k] - 1 + 250 * (a[k + 1] - 1), s = ((i - i0 + T.N) % T.N) * T.ds; if (s > 130) continue; const c = Math.floor(s / 5); n[c][0]++; if (b[k + 2] > 100) n[c][1]++; }
-    const del = (p, q) => { let x = 0, y = 0; for (let k = p; k < q; k++) { x += n[k][0]; y += n[k][1]; } return x ? y / x : 0; }; let L0 = 0, L1 = 0; for (let k = 0; k < 26; k++) { if (!n[k][0]) { if (k > 1) break; continue; } L0 = (k + 1) * 5; } for (let k = 0; k * 5 < L0; k++) { if (n[k][0] && n[k][1] > 0.6 * n[k][0]) break; L1 = (k + 1) * 5; }
-    out.push({ m, b: del(0, 12), d: del(12, 27), L0, L1 });
+    const i0 = postavi(m), [a, b] = slikaj(rt, [{ l: 0, vsi: crno, brez: [...dr, ...grmi] }, { l: 6, beri: 1 }, { l: 5, m: [[dr, '1.0']] }, { l: 7, m: [[grmi, '0.5']], beri: 1 }]), n = Array.from({ length: 27 }, () => [0, 0, 0]);
+    for (let k = 0; k < a.length; k += 4) if (a[k] && a[k + 1]) { const i = a[k] - 1 + 250 * (a[k + 1] - 1), s = ((i - i0 + T.N) % T.N) * T.ds; if (s > 130) continue; const c = Math.floor(s / 5); n[c][0]++; if (b[k + 2] > 200) n[c][1]++; else if (b[k + 2] > 100) n[c][2]++; }
+    const del = (p, q, v) => { let x = 0, y = 0; for (let k = p; k < q; k++) { x += n[k][0]; y += n[k][v]; } return x ? y / x : 0; }; let L0 = 0, L1 = 0; for (let k = 0; k < 26; k++) { if (!n[k][0]) { if (k > 1) break; continue; } L0 = (k + 1) * 5; } for (let k = 0; k * 5 < L0; k++) { if (n[k][0] && n[k][1] + n[k][2] > 0.6 * n[k][0]) break; L1 = (k + 1) * 5; }
+    out.push({ m, b: del(0, 12, 1), d: del(12, 27, 1), gb: del(0, 12, 2), gd: del(12, 27, 2), L0, L1 });
   }
   return out;
 };
@@ -114,7 +114,7 @@ try {
   console.log(`grmicevje do 60 m od ograje, ${s.celic} celic po 10 m: krosnje >= 5 m podatki ${f(100 * s.podatki5, 1)} %, igra ${f(100 * s.igra5, 1)} % (tock pod krosnjo >= 5 m ${f(100 * s.povrsina5, 1)} %; vsaj 2,5 m za ograjo, kjer drevo sme stati: podatki ${f(100 * s.kjer[0], 1)} %, igra ${f(100 * s.kjer[1], 1)} %), povprecje ${f(s.povpr[0], 1)} / ${f(s.povpr[1], 1)} m, korelacija ${f(s.kor)}`);
   console.log(`po 250 m kroga (podatki/igra): ${s.po250.join(' ')}; po 10 m za ograjo: ${s.po10.join(' ')}`);
   console.log(`${s.dd > 0 ? 'ok' : 'NAPAKA'} najmanj za ograjo: oglisce ${f(s.dd)} m, deblo ${f(s.ddDebla)} m, oglisc pred ograjo ${s.predOgrajo}; na stezah in dovozih debel ${s.steze.deblo}, krosenj nad njimi ${s.steze.krosnja}; v hisah ${s.hise}`);
-  for (const [ime, p] of [['lezece', a.p], ['pokonci', b]]) if (p) { const t = p.slice().sort((x, y) => (y.b + 0.5 * y.d) - (x.b + 0.5 * x.d)).slice(0, 8), av = (k) => p.reduce((q, v) => q + v[k], 0) / p.length; console.log(`pogled ${ime}, ${p.length} mest: zakrita cesta do 60 m ${f(100 * av('b'), 2)} %, 60-130 m ${f(100 * av('d'), 2)} %; najslabse (m: % do 60, % dlje, vidna dolzina brez > z): ${t.map(v => `${v.m}: ${f(100 * v.b, 0)} ${f(100 * v.d, 0)} ${v.L0}>${v.L1}`).join(', ')}`); }
+  for (const [ime, p] of [['lezece', a.p], ['pokonci', b]]) if (p) { const v = (q) => q.b + q.gb + 0.5 * (q.d + q.gd), t = p.slice().sort((x, y) => v(y) - v(x)).slice(0, 8), av = (k) => p.reduce((q, v) => q + v[k], 0) / p.length; console.log(`pogled ${ime}, ${p.length} mest: drevesa zakrijejo cesto do 60 m ${f(100 * av('b'), 2)} %, 60-130 m ${f(100 * av('d'), 2)} %; grmi ${f(100 * av('gb'), 2)} %, ${f(100 * av('gd'), 2)} %; najslabse (m: % do 60, % dlje z grmi, vidna dolzina brez > z): ${t.map(v => `${v.m}: ${f(100 * (v.b + v.gb), 1)} ${f(100 * (v.d + v.gd), 1)} ${v.L0}>${v.L1}`).join(', ')}`); }
   if (a.b) { const B = a.b, c = (v) => v ? v.map(x => Math.round(x)).join(' ') : '-', r = (v) => v && B.t ? v.map((x, k) => f(x / B.t[k])).join(' ') : '-'; console.log(`barva: krosnje ${c(B.d)} (na trato ${r(B.d)}), grmovje ${c(B.g)} (${r(B.g)}), trata ${c(B.t)}; svetlost krosenj 2/10/50/90/98 %: ${c(B.sv)}`); console.log('po mestih (krosnje | trata): ' + B.na.map(n => `${n[0]}: ${n[1] ? n[1].join(' ') : '-'} | ${n[2] ? n[2].join(' ') : '-'}`).join('; ')); }
   if (flag('--json', null)) fs.writeFileSync(flag('--json'), JSON.stringify(J));
   if (!(s.dd > 0) || s.steze.deblo || s.hise) process.exitCode = 1;
