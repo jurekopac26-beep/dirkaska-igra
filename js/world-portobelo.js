@@ -172,7 +172,9 @@
       if (fw > 0 || ww > 0) { const tg = Math.min(nrDem(x, z), fw >= ww || !gw ? TH : gw[1]); h = lerp(h, tg, Math.max(fw, ww)); }
       return h; };
     // the ground's colours (the wet tropics on the Caribbean coast of Panama): lush grass and the dark leaf litter of the rainforest, the
-    // trampled earth of the town, the dark grey stone of the steep banks, the pale sand of the little beaches
+    // trampled earth of the town, the dark grey stone of the steep banks, the wet dark edge at the waterline
+    // (26. 12.: no sand: OpenStreetMap maps no beach (natural=beach) along the whole road, the green reaches the water; the peninsula's rock is a dark
+    // volcanic one, EGU2012-7968)
     P.colFn = (x, z, ny, dd, cov, o) => {
       const m = P.n3(x, z), q = P.n4(x, z), fo = nrLCf(x, z, 1), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3), sd = seaD(x, z), h = nrDem(x, z);
       let r = 0.42 + (m - 0.5) * 0.1, g = 0.58 + (m - 0.5) * 0.1 + (q - 0.5) * 0.06, b = 0.26 + (q - 0.5) * 0.06;
@@ -184,7 +186,7 @@
       const k = 0.96 + (q - 0.5) * 0.12; r = lerp(r, 0.6 * k, se * 0.55); g = lerp(g, 0.56 * k, se * 0.55); b = lerp(b, 0.46 * k, se * 0.55);
       const rk = sstep(0.9, 0.66, ny) * 0.95;
       r = lerp(r, 0.5 + q * 0.06, rk); g = lerp(g, 0.5 + q * 0.05, rk); b = lerp(b, 0.44 + q * 0.04, rk);
-      if (sd > -22 && h < 3.0) { const t = sstep(-22, -6, sd) * sstep(3.0, 1.2, h); r = lerp(r, 1.05, t); g = lerp(g, 0.98, t); b = lerp(b, 0.82, t); }
+      if (sd > -9 && h < 2.0) { const t = sstep(-9, 0, sd) * sstep(2.0, 0.6, h) * 0.85; r = lerp(r, 0.4, t); g = lerp(g, 0.39, t); b = lerp(b, 0.31, t); }
       if (dd < 4) { const t = sstep(4, 0.5, dd); r = lerp(r, 0.62, t); g = lerp(g, 0.6, t); b = lerp(b, 0.5, t); }
       o[0] = r; o[1] = g; o[2] = b; return o; };
     const gMat = new THREE.MeshLambertMaterial({ map: ownTex(pbGroundTex()), vertexColors: true });
@@ -394,7 +396,25 @@
        red tile roof, its bell tower at the end toward the road; the king's customs house (the one OSM gives two floors, 1630s) of pale coral
        stone, an arcade of round-headed openings on the ground floor toward the road, small windows above, a low tile roof; the ruins (kind 8)
        their bare coral-stone walls of uneven height, mossy on top, one wall broken through, no roof */
-    const LIME = [0.93, 0.92, 0.88], CORAL = [0.78, 0.75, 0.68], CORD = [0.6, 0.58, 0.52], TILE = [0.64, 0.33, 0.25], MOSS = [0.46, 0.52, 0.36], DARK = [0.24, 0.22, 0.2];
+    const LIME = [0.93, 0.92, 0.88], CORAL = [0.78, 0.75, 0.68], CORD = [0.6, 0.58, 0.52], TILE = [0.64, 0.33, 0.25], DARK = [0.24, 0.22, 0.2];
+    // a wall of coral stone blocks along the points P [x, z], no more than STONE_M apart: 'half' its half thickness, hAt(k) its height over the ground at a
+    // point (a ruin's broken crest), foot the depth in the ground; three courses of blocks in a running bond, each block its own tone, damp and dark at
+    // the foot, moss on the crest. The stone after the forts' (coral blocks, UNESCO WHC 135); the sizes and tones are an estimate. Tones by the
+    // place (crH), not drawn from R
+    const STONE_M = 0.7, fine = (P) => { const o = [P[0]]; for (let q = 1; q < P.length; q++) { const a = P[q - 1], b = P[q], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / STONE_M)); for (let u = 1; u <= n; u++) o.push([lerp(a[0], b[0], u / n), lerp(a[1], b[1], u / n)]); } return o; };
+    const kamen = (P, half, hAt, foot, base) => {
+      const n = P.length, dir = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+      const rows = P.map((p, k) => { const d0 = dir(P[Math.max(0, k - 1)], P[Math.max(1, k)]), d1 = dir(P[Math.min(n - 2, k)], P[Math.min(n - 1, k + 1)]);
+        let mx = -d0[1] - d1[1], mz = d0[0] + d1[0]; const l = Math.hypot(mx, mz) || 1; mx /= l; mz /= l;
+        const w = half / Math.max(0.5, -mx * d1[1] + mz * d1[0]), y = nrGround(p[0], p[1]), h = hAt(k), at = (o, v) => [p[0] + mx * o, v, p[1] + mz * o], lv = [y - foot, y + h * 0.36, y + h * 0.7, y + h];
+        return { l: lv.map((v) => at(-w, v)), r: lv.map((v) => at(w, v)), m: [p[0], y + h * 0.4, p[1]] }; });
+      const tone = (k, j, e) => { const b = Math.floor((k + j) / 2), t = (0.86 + crH(P[0][0] + b * 1.7 + e, P[0][1] + j * 5.3, 62) * 0.26) * [0.74, 0.95, 1.04][j]; return base.map((c) => c * t); };
+      const top = (k) => { const m = crH(P[k][0], P[k][1], 63); return [lerp(0.56, 0.45, m), lerp(0.55, 0.49, m), lerp(0.5, 0.375, m)]; };
+      for (let k = 0; k + 1 < n; k++) { const a = rows[k], b = rows[k + 1], g = scen.get(a.m[0], a.m[2]), inn = [(a.m[0] + b.m[0]) / 2, (a.m[1] + b.m[1]) / 2, (a.m[2] + b.m[2]) / 2];
+        for (let j = 0; j < 3; j++) { g.quadO(a.l[j], a.l[j + 1], b.l[j + 1], b.l[j], tone(k, j, 0), inn); g.quadO(a.r[j], a.r[j + 1], b.r[j + 1], b.r[j], tone(k, j, 9), inn); }
+        g.quadO(a.l[3], a.r[3], b.r[3], b.l[3], top(k), inn); }
+      for (const [e, i] of [[rows[0], rows[1]], [rows[n - 1], rows[n - 2]]]) scen.get(e.m[0], e.m[2]).quadO(e.l[0], e.l[3], e.r[3], e.r[0], base.map((c) => c * 0.9), i.m);
+    };
     const colonial = (g, bx, bz, Lb, Wb, ang, y0, k0, Hb) => {
       const ca = Math.cos(ang), sa = Math.sin(ang), at = (a, b) => [bx + ca * a - sa * b, bz + sa * a + ca * b];
       if (k0 === 8) {
@@ -402,8 +422,10 @@
         sides.forEach(([a, b, len, r], k) => {
           const parts = k === gap ? [[-len / 2, -0.9], [0.9, len / 2]] : [[-len / 2, len / 2]];
           for (const [u0, u1] of parts) {
-            const um = (u0 + u1) / 2, ln = u1 - u0, hgt = 1.4 + crH(bx + k, bz, 61) * 2.4, [x, z] = r ? at(a, b + um) : at(a + um, b);
-            box(g, x, y0 - 0.4, z, ln + 0.7, hgt + 0.4, 0.75, ang + r, vary(CORD, R, 0.06), MOSS, true);
+            // the crest broken: each wall falls from its own height to its ends and gap, a course or two missing here and there
+            const hgt = 1.4 + crH(bx + k, bz, 61) * 2.4, p = (u) => (r ? at(a, b + u) : at(a + u, b)), e0 = u0 === -len / 2 ? 0.35 : 0, e1 = u1 === len / 2 ? 0.35 : 0, L = fine([p(u0 - e0), p(u1 + e1)]), n = L.length - 1;
+            const hs = L.map(([x, z], q) => Math.max(0.5, hgt * (0.62 + 0.38 * Math.sin(Math.PI * q / n)) - Math.floor(crH(x, z, 64) * 2.6) * 0.32)), col = vary(CORD, R, 0.06);
+            if (g !== off) kamen(L, 0.375, (q) => hs[q], 0.5, col);
           }
         });
         return;
@@ -487,12 +509,13 @@
     // the game's barrier stands farther out than the map's wall (its long side by the road, at most ~2.6 m), the wall stands 1.05 m behind the
     // barrier, as near its place as it can. Kept open for the spectators, the tents, the trees and the bushes (after the houses: none moves).
     const cityWall = (k, fl) => k === 0 && gladeD((fl[0] + fl[2]) / 2, (fl[1] + fl[3]) / 2) < 12;
+    const odOgraje = (p) => { for (let t = 0; t < 4; t++) { const nn = nrNear(p[0], p[1]), i = nn.i, m = 1.05 - nn.dd; if (i < 0 || m < 0.01) break;
+      const si = (p[0] - T.px[i]) * T.nx[i] + (p[1] - T.pz[i]) * T.nz[i] > 0 ? 1 : -1; p[0] += T.nx[i] * si * m; p[1] += T.nz[i] * si * m; } };
     const cityWalls = LD.walls.filter(([k, fl]) => cityWall(k, fl)).map(([, fl]) => {
       const pts = [];
       for (let q = 0; q + 3 < fl.length; q += 2) { const n = Math.max(1, Math.ceil(Math.hypot(fl[q + 2] - fl[q], fl[q + 3] - fl[q + 1]) / 2));
         for (let u = q ? 1 : 0; u <= n; u++) pts.push([lerp(fl[q], fl[q + 2], u / n), lerp(fl[q + 1], fl[q + 3], u / n)]); }
-      for (const p of pts) for (let t = 0; t < 4; t++) { const nn = nrNear(p[0], p[1]), i = nn.i, m = 1.05 - nn.dd; if (i < 0 || m < 0.01) break;
-        const si = (p[0] - T.px[i]) * T.nx[i] + (p[1] - T.pz[i]) * T.nz[i] > 0 ? 1 : -1; p[0] += T.nx[i] * si * m; p[1] += T.nz[i] * si * m; }
+      for (const p of pts) odOgraje(p);
       for (const [x, z] of pts) exclPush(x, z, 1.5);
       return pts;
     });
@@ -577,7 +600,31 @@
     for (const t of TK) t.addTo(root, true);
 
     /* ---- the walls of OSM by the road (within 30 m; the fences are left out): a painted wall along each line; the fort's outer walls
-       (cityWalls) in coral stone as the fort, not paint: one ribbon each, 0.6 m thick, 1.1 m over the ground, its corners mitred ---- */
+       (cityWalls) in coral stone as the fort, not paint: one ribbon each, 0.6 m thick, about 1.1 m over the ground, its corners mitred (kamen) ---- */
+    // the town's wall at ~2300 m (OSM way 744925773) whole: the extract's 30 m strip leaves its last point out (node 6973447948: the arm to the east,
+    // 61 m), and the map has an entrance in it (node 6973447934; its width is an estimate: 3 m, two plain posts). It follows the ground (points 2 m
+    // apart), 1.05 m behind the barrier where the map's line lies nearer the road; 1.5 m high and painted as before, the paint dark with damp at the foot
+    const STENA = [2173.1, -672.4, 2150.7, -664.7, 2139.2, -659.7, 2107.3, -645.4, 2108.7, -695.5, 2168.8, -705.1], VHOD = 2, jeStena = (fl) => fl[0] === STENA[0] && fl[1] === STENA[1];
+    function mestniZid() {
+      const out = [], PAINT = [0.93, 0.91, 0.87], DAMP = [0.6, 0.59, 0.52], CAP = [0.86, 0.84, 0.79], q = (k) => [STENA[2 * k], STENA[2 * k + 1]], u = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+      const e = q(VHOD), d0 = u(e, q(VHOD - 1)), d1 = u(e, q(VHOD + 1)), nV = STENA.length / 2;
+      const lines = [[...Array.from({ length: VHOD }, (_, k) => q(k)), [e[0] + d0[0] * 1.5, e[1] + d0[1] * 1.5]], [[e[0] + d1[0] * 1.5, e[1] + d1[1] * 1.5], ...Array.from({ length: nV - VHOD - 1 }, (_, k) => q(k + VHOD + 1))]];
+      lines.forEach((K, w) => {
+        const P = [K[0].slice()], stalne = new Set([0]); for (let i = 1; i < K.length; i++) { const a = K[i - 1], b = K[i], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2); for (let t = 1; t <= n; t++) P.push([lerp(a[0], b[0], t / n), lerp(a[1], b[1], t / n)]); if (i === K.length - 1 || Math.abs((b[0] - a[0]) * (K[i + 1][1] - b[1]) - (b[1] - a[1]) * (K[i + 1][0] - b[0])) > 300) stalne.add(P.length - 1); }
+        // (moved off the barrier it would waver with it: drawn taut between the map's two sharp corners, never nearer the barrier)
+        for (const p of P) odOgraje(p);
+        for (let t = 0; t < 40; t++) for (let i = 1; i + 1 < P.length; i++) if (!stalne.has(i)) { P[i][0] = (P[i - 1][0] + P[i + 1][0]) / 2; P[i][1] = (P[i - 1][1] + P[i + 1][1]) / 2; odOgraje(P[i]); }
+        const n = P.length, rows = P.map((p, k) => { const a = P[Math.max(0, k - 1)], b = P[Math.min(n - 1, k + 1)], d = u(a, b), y = nrGround(p[0], p[1]), at = (o, dy) => [p[0] - d[1] * o, y + dy, p[1] + d[0] * o];
+          return { s: [-0.175, 0.175].map((o) => [at(o, -0.4), at(o, 0.45), at(o, 1.5)]), m: [p[0], y + 0.6, p[1]], sr: inSR(p[0], p[1], -1.8) }; });
+        for (let k = 0; k + 1 < n; k++) { const a = rows[k], b = rows[k + 1]; if (a.sr || b.sr) continue;
+          const g = scen.get(a.m[0], a.m[2]), inn = a.m.map((v, i) => (v + b.m[i]) / 2);
+          for (const j of [0, 1]) { g.quadO(a.s[j][0], a.s[j][1], b.s[j][1], b.s[j][0], DAMP, inn, null, [DAMP, PAINT, PAINT, DAMP]); g.quadO(a.s[j][1], a.s[j][2], b.s[j][2], b.s[j][1], PAINT, inn); }
+          g.quadO(a.s[0][2], a.s[1][2], b.s[1][2], b.s[0][2], CAP, inn); }
+        const k = w ? 0 : n - 1, p = P[k], g = scen.get(p[0], p[1]), d = w ? d1 : d0; box(g, p[0], nrGround(p[0], p[1]) - 0.4, p[1], 0.45, 2.2, 0.45, Math.atan2(d[1], d[0]), PAINT, CAP, true);
+        out.push(P);
+      });
+      return out;
+    }
     for (const [k, fl] of LD.walls) {
       if (k > 2) continue;
       for (let q = 0; q + 3 < fl.length; q += 2) {
@@ -586,20 +633,13 @@
         let sr = false; { const ns = Math.max(1, Math.ceil(len / 2)); for (let u = 0; u <= ns && !sr; u++) sr = inSR(ax + (bx - ax) * u / ns, az + (bz - az) * u / ns, -1.8); }
         const y = nrGround(mx, mz), ang = Math.atan2(bz - az, bx - ax), g = sr ? off : scen.get(mx, mz);
         if (k === 2) box(g, mx, y - 0.2, mz, len + 0.3, 1.6, 1.1, ang, vary([0.28, 0.4, 0.2], R, 0.08), [0.32, 0.44, 0.22], true);
-        else if (cityWall(k, fl)) vary([0.62, 0.6, 0.55], R, 0.04);   // (drawn below; its draw stays, so the rocks after it keep theirs)
+        else if (cityWall(k, fl) || jeStena(fl)) vary([0.62, 0.6, 0.55], R, 0.04);   // (drawn below; its draw stays, so the rocks after it keep theirs)
         else box(g, mx, y - 0.4, mz, len + 0.2, k === 1 ? 1.8 : 1.5, 0.35, ang, vary([0.94, 0.92, 0.88], R, 0.04), [0.9, 0.88, 0.84], true);
       }
     }
-    for (const P of cityWalls) {
-      const n = P.length, sd = [0.62, 0.6, 0.55], tp = [0.56, 0.55, 0.5], dir = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
-      const rows = P.map((p, k) => { const d0 = dir(P[Math.max(0, k - 1)], P[Math.max(1, k)]), d1 = dir(P[Math.min(n - 2, k)], P[Math.min(n - 1, k + 1)]);
-        let mx = -d0[1] - d1[1], mz = d0[0] + d1[0]; const l = Math.hypot(mx, mz) || 1; mx /= l; mz /= l;
-        const h = 0.3 / Math.max(0.5, -mx * d1[1] + mz * d1[0]), y = nrGround(p[0], p[1]), at = (o, dy) => [p[0] + mx * o, y + dy, p[1] + mz * o];
-        return [at(-h, -0.4), at(-h, 1.1), at(h, 1.1), at(h, -0.4), [p[0], y + 0.3, p[1]]]; });
-      for (let k = 0; k + 1 < n; k++) { const a = rows[k], b = rows[k + 1], g = scen.get(a[4][0], a[4][2]), inn = [(a[4][0] + b[4][0]) / 2, (a[4][1] + b[4][1]) / 2, (a[4][2] + b[4][2]) / 2];
-        g.quadO(a[0], a[1], b[1], b[0], sd, inn); g.quadO(a[3], a[2], b[2], b[3], sd, inn); g.quadO(a[1], a[2], b[2], b[1], tp, inn);
-        if (k === 0) g.quadO(a[0], a[1], a[2], a[3], sd, inn); if (k === n - 2) g.quadO(b[0], b[1], b[2], b[3], sd, inn); }
-    }
+    // (their crest worn: 0.95-1.3 m, by the place)
+    for (const W of cityWalls) { const P = fine(W); kamen(P, 0.3, (k) => 0.95 + crH(P[k][0], P[k][1], 65) * 0.35, 0.4, [0.62, 0.6, 0.55]); }
+    out.stena = mestniZid();
     out.cityWalls = cityWalls;
 
     /* ---- the rocks along the shore within 60 m of the road (dark grey stone and old coral where the land meets the sea) ---- */

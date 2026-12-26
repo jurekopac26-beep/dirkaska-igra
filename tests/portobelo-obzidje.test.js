@@ -40,6 +40,15 @@ const cw = out.cityWalls || [];
 check('the walls: two unbroken lines, no step over 2.6 m, all at least 1 m behind the barrier', cw.length === 2 && cw.every((P) => P.every(([x, z], k) => A.nrNear(x, z).dd > 0.99 && (!k || Math.hypot(x - P[k - 1][0], z - P[k - 1][1]) < 2.6))),
   cw.map((P) => `${P.length} points, ${Math.min(...P.map(([x, z]) => A.nrNear(x, z).dd)).toFixed(2)} m`).join('; '));
 
+// 1b. the town's wall (way 744925773, 2300 m): from the map's first point to its last with one opening, at the map's entrance; behind the barrier, along the map's line, in no house
+{
+  const W = out.stena || [], M = [[2173.1, -672.4], [2150.7, -664.7], [2139.2, -659.7], [2107.3, -645.4], [2108.7, -695.5], [2168.8, -705.1]], all = W.flat(), D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const off = (p) => Math.min(...M.slice(1).map((b, k) => { const a = M[k], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / D(a, b) ** 2)); return D(p, [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }));
+  const two = W.length === 2, gate = two ? D(W[0][W[0].length - 1], W[1][0]) : 0, near = Math.min(...all.map((p) => A.nrNear(p[0], p[1]).dd)), far = Math.max(...all.map(off));
+  const house = (p) => ctx.PB_DATA.bld.some((b) => { const c = Math.cos(b[4]), s = Math.sin(b[4]), x = p[0] - b[0], z = p[1] - b[1]; return Math.abs(x * c + z * s) < b[2] / 2 && Math.abs(-x * s + z * c) < b[3] / 2; }), inside = all.filter(house).length;
+  check('the town\'s wall: whole as on the map, open only at its entrance, behind the barrier, in no house', two && gate > 2 && gate < 5 && D(W[0][0], M[0]) < 3 && D(W[1][W[1].length - 1], M[5]) < 3 && near > 0.9 && far < 5 && !inside && W.every((L) => L.every((p, k) => !k || D(p, L[k - 1]) < 3)),
+    `${all.length} points, the entrance ${gate.toFixed(1)} m, ${near.toFixed(2)} m behind the barrier, at most ${far.toFixed(1)} m off the line, ${inside} in a house`);
+}
 // 2. the steps: from the asphalt's edge (half the road's width from the axis) along the first 30 m of the line
 {
   const a = [1382.2, -645.2], b = [1419.2, -646.8], L = Math.hypot(b[0] - a[0], b[1] - a[1]); let from = 0, gap = 0, all = 0;
