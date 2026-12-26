@@ -3,7 +3,7 @@
 // Real presses, with the mouse and with a finger, the garage's clock stepped by the test (hold, advance):
 // 1. At the same place (and a few px off) nothing happens at any moment of the lift, and the shelf's part was there to be met.
 // 2. Elsewhere during the lift a tap works at once. 3. At the same place after the lift a tap works at once.
-// 4. A car with a bonnet: a quick second tap works as before.
+// 4. A car with a bonnet: a quick second tap works as before (its menu: js/garage.js hoodView; the cab's own in 3. too).
 //   node tests/browser/garaza-titan-klik.test.mjs      (SLIKE=<folder>: a picture after the quick second tap)
 // @run 600 s
 // @run with ^js\/(garage|garage3d)\.js$|^js\/cars\/(titan|cisterna|avtovoz|vetrnica)\.js$|^garaza\.html$
@@ -68,13 +68,13 @@ try {
       T.check(W + ': with the cab up there is something to tap at the same place', !!(L.shelf || L.cab), JSON.stringify(L));
       for (const k of Object.keys(L)) { const p = L[k]; await press(p[0], p[1]); for (let i = 0; i < 60 && (await st()).up < 1; i++) await adv(0.05);
         const s0 = await st(); const ok = await press(p[0], p[1]), s = await st();
-        T.check(W + ': right after the lift the same place works (' + k + ')', ok && s0.up === 1 && !s0.menu && (k === 'cab' ? !s.open : !!s.menu), JSON.stringify([s0, s])); await home(); }
+        T.check(W + ': right after the lift the same place works (' + k + ')', ok && s0.up === 1 && !s0.menu && (k === 'cab' ? s.menu === 'hauba' : !!s.menu), JSON.stringify([s0, s])); await home(); }
     }
     { // 4.
       await pickCar('kolibri');
       const p = await page.evaluate(() => { const G = __garage.G, c = G.renderer.domElement.getBoundingClientRect(); const at = []; for (let y = 0.15; y < 0.8; y += 0.01) for (let x = 0.05; x < 0.95; x += 0.02) { const h = G.pick(c.width * x, c.height * y); if (h && h.key === 'car:hood' && h.part === 'hood' && h.lamp == null) at.push([c.width * x, c.height * y]); } return at[at.length >> 1] || null; });
       const a = !!p && await press(p[0], p[1]), s0 = await st(), flag = await page.evaluate(() => __garage.G.cabTilts), b = !!p && await press(p[0], p[1]), s = await st();
-      T.check(W + ': another car\'s bonnet: the quick second tap shuts it, as before', a && b && !flag && s0.open && !s.open, JSON.stringify([p, s0, s]));
+      T.check(W + ': another car\'s bonnet: the quick second tap opens its menu, as before', a && b && !flag && s0.open && !s0.menu && s.menu === 'hauba', JSON.stringify([p, s0, s]));
     }
     T.check(W + ': no errors on the page', errors.length === 0, errors.slice(0, 3).join(' | '));
     await ctx.close();
