@@ -237,12 +237,35 @@
   }
 
   // ================================================================ zaluzije: louvres over the rear window
-  function zaluzije(K, n, m) {
+  function zaluzije(K, n, m, M) {
     const P = K.paint, k = (n - 1) % 4, cat = (n - 1) >> 2;
     const dx = m.x1 - m.x0, dy = m.y1 - m.y0, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, ox = -uy, oy = ux;   // (u up the glass, o out of it)
     const at = (s, d, z) => [m.x0 + ux * s + ox * d, m.y0 + uy * s + oy * d, z];   // (s up the glass from its foot, d out of it)
     const plastic = [MAT, null, P, K.strp], metal = [AL, P, K.chrome, ANO];
     const ns = n === 15 ? 12 : cat >= 2 ? 9 : 8, s0 = 0.045, s1 = L - 0.06, W = m.w - 0.035, chord = n === 15 ? 0.032 : 0.048, th = 0.006;
+    // the garage's three (3, 7, 16): from: how far up the glass the set starts (0: at its foot), pitch and max: the slats' spacing and number,
+    // c0 → c1: a slat's width at the foot and at the top, th its edge, r the frame's bars; plate: a tall carbon side plate at each end
+    const id = M && M.id, S = { 3: { from: { zmaj: 0.16, los4x4: 0.3 }[id] || 0.5, pitch: 0.066, max: 6, c0: 0.04, c1: 0.044, th: 0.007, r: 0.008 },
+      7: { from: 0.1, pitch: 0.068, max: 10, c0: 0.058, c1: 0.062, th: 0.01, r: 0.015 },
+      16: { from: 0, pitch: 0.1, max: 8, c0: 0.09, c1: 0.145, th: 0.014, r: 0.012, plate: true } }[n];
+    if (S) { const fit = K.fitted, low = !!fit.krilo, sT = s1 - (S.plate && low ? 0.09 : 0);
+      // (room for the others: over the lid's spoiler, over the stands of POSTRI's wing; the prototype wing's fin through the middle)
+      const sF = Math.max(lerp(s0, s1, S.from), s0 + (fit.krilo > 2 && id === 'postri' ? 0.2 : fit.prtljaznik >= 10 ? 0.1 : 0)), ps = id === 'postri';
+      const cuts = fit.krilo === 16 ? [[0, ps ? 0.034 : 0.022]] : fit.krilo === 10 && ps ? [[-0.372, 0.034], [0.372, 0.034]] : [];
+      const wide = (Z) => { const o = []; let z = -Z; for (const [c, h] of cuts) { o.push([z, c - h]); z = c + h; } o.push([z, Z]); return o; };
+      const nn = Math.max(3, Math.min(S.max, Math.round((sT - sF) / S.pitch) + 1)), Z = W + (S.plate ? 0.026 : 0);
+      const col = (i) => n === 3 ? P : n === 7 ? K.chrome : i % 2 ? CF : CF2, fr = n === 3 ? P : n === 7 ? K.chrome : CF, up = low ? 0.6 : 1;
+      for (let i = 0; i < nn; i++) { const t = i / (nn - 1), s = lerp(sF, sT, t), ch = lerp(S.c0, S.c1, t) * up, c = col(i), a = at(s, 0.018, 0), b = at(s - ch * 0.42, 0.018 + ch * 0.9, 0), e = [b[0] - ux * S.th, b[1] - uy * S.th];
+        for (const [z0, z1] of wide(Z)) {
+          face(K, [[a[0], a[1], z0], [a[0], a[1], z1], [b[0], b[1], z1], [b[0], b[1], z0]], c, [-uy * 0.4 + ox, 1, 0]);
+          face(K, [[b[0], b[1], z0], [b[0], b[1], z1], [e[0], e[1], z1], [e[0], e[1], z0]], n === 16 ? CF2 : c, [ox, oy, 0]);
+          if (K.hi) face(K, [[a[0] - ux * S.th, a[1] - uy * S.th, z0], [a[0] - ux * S.th, a[1] - uy * S.th, z1], [e[0], e[1], z1], [e[0], e[1], z0]], n === 3 ? K.shade(P, 0.6) : n === 7 ? AL : DK, [0, -1, 0]); } }
+      const sa = sF - (S.from ? 0.045 : 0.03), sb = sT + 0.02, r = S.r;
+      for (const s of [sa, sb]) for (const [z0, z1] of wide(Z + 0.008)) K.bar(at(s, r * 0.55, z0), at(s, r * 0.55, z1), r, fr, { n: 4 });
+      if (!S.plate) { for (const sd of [-1, 1]) K.bar(at(sa, r, sd * (Z + 0.008)), at(sb, r, sd * (Z + 0.008)), r, fr, { n: 4 }); return; }
+      const d0 = (0.018 + S.c0 * 0.9) * up + 0.012, d1 = (0.018 + S.c1 * 0.9) * up + 0.016;                         // (the side plates: over the slats' ends)
+      for (const sd of [-1, 1]) K.endplate([at(sa - 0.01, 0.003, 0), at(sa - 0.02, d0 * 0.7, 0), at(sa + 0.02, d0, 0), at(sT - 0.02, d1, 0), at(sT + 0.045, d1 * 0.86, 0), at(sT + 0.04, 0.003, 0)].map(p => [p[0], p[1]]), sd * (Z + 0.007), 0.012, CF);
+      return; }
     const slatCol = (i) => cat === 0 ? (k === 1 ? (i % 2 ? CF : CF2) : plastic[k]) : cat === 1 ? metal[k] : n === 10 || n === 14 ? (i % 2 ? CF : CFG) : n === 11 ? CFM : (i % 2 ? CF : CF2);
     const frame = cat === 1 && k === 1 ? AL : cat === 0 ? (k === 1 ? CF : MAT) : cat === 1 ? metal[k] : CF;
     // the slats: blades across, each from the glass (2 cm off it) out and down (the rain off, the sun off from above)
