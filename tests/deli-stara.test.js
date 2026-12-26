@@ -17,14 +17,16 @@ const t0 = Date.now(); let n = 0, bad = 0;
 const check = (name, ok, info) => { n++; if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${info ? ' [' + info + ']' : ''}`); };
 const C = loadCore(), X = loadRender(C), R = X.Render, D = X.DELI;
 
-const STARA = { formula: 10, lm: 16, truck: 27 };   // (elements with a mount: docs/deli/<id>.md)
+// (elements with a mount: docs/deli/<id>.md; 26. 12. 2026, the user: four spoilers on every vehicle, so four more here (SAMUM: the aero kit's
+// one makes three, and the wing), and the other four old bodies have these four and nothing else)
+const STARA = { formula: 14, lm: 20, truck: 30, kaze: 4, rally: 4, muscle: 4, ev: 4 };
 const HIDDEN = ['filter_zraka', 'cip', 'turbo', 'akumulator', 'vzmeti', 'amortizerji', 'stabilizatorji'];
 // (over 300 at the Normal detail, measured 24. 12. 2026: the builder's own count, the same on the cars with a kit; the garage's one car only)
 const VEC = { 'truck nalepke': 344 };
 // (never on an old body: the wheels' parts are the kit wheels', the paint and the glass's tint the kit's material, the glow the kit's)
 const NIKOLI = ['platisca', 'zavore', 'matice', 'celjusti', 'gume', 'barva', 'zatemnitev', 'luc_pod_avtom', 'dim_gum', 'prtljaznik'];
-const SVOJE = { formula: ['krilo', 'aero', 'hauba', 'ogledala', 'maska', 'zarometi', 'zadnje_luci', 'streha', 'vrata', 'auspuh', 'vlecne_kljuke', 'zamasek'],
-  lm: ['krilo', 'aero', 'hauba', 'ogledala', 'zaluzije', 'maska', 'zarometi', 'zadnje_luci', 'streha', 'vrata'], truck: ['aero'] };
+const SVOJE = { formula: ['aero', 'hauba', 'ogledala', 'maska', 'zarometi', 'zadnje_luci', 'streha', 'vrata', 'auspuh', 'vlecne_kljuke', 'zamasek'],
+  lm: ['aero', 'hauba', 'ogledala', 'zaluzije', 'maska', 'zarometi', 'zadnje_luci', 'streha', 'vrata'], truck: ['aero'] };
 
 const warns = [], warn = console.warn; console.warn = (m) => warns.push(String(m));
 for (const id of Object.keys(STARA)) {
@@ -45,7 +47,7 @@ for (const id of Object.keys(STARA)) {
   check(`${id}: every visible option builds over the old body, the hidden ones draw nothing outside`, !fails.length && !inner.length, fails.concat(inner).slice(0, 12).join(' '));
   check(`${id}: one element <= 300 triangles at the Normal detail (the listed ones their measured count)`, !over.length, over.join(' ') || `most ${top[0]} ${top[1]}`);
   check(`${id}: stock: no parts, no overlay`, R.oldDeli(M, {}, 0xc0392b) === null && D.key(D.clean({}, M), M) === '');
-  const no = NIKOLI.concat(SVOJE[id]).filter(e => mo[e]);
+  const no = NIKOLI.concat(SVOJE[id] || ['aero']).filter(e => mo[e]);
   check(`${id}: no mount for what the body has not (docs/deli/${id}.md)`, !no.length, no.join(' '));
 }
 // the car's numbers: Core.applyDeli cleans the parts without the model (DELI.clean(…, null)): a mount changes no effect, the driving as before

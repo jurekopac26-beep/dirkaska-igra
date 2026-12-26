@@ -41,6 +41,13 @@ var DELI = (function () {
     for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
     return lo.slice(0, -1).concat(up.slice(0, -1)); };   // (the convex hull, counter-clockwise)
 
+  // a loft through rings across the car, its faces turned by the rings' own winding (K.skin turns each quad away from its band's middle: a
+  // hollow or twisted section would show holes); col: a colour or (band, edge) => colour; cap: its two ends'
+  const loft = (K, R, col, cap, o) => { const n = R[0].length, A = R[0], B = R[R.length - 1], c = typeof col === 'function' ? col : () => col; let ar = 0;
+    for (let i = 0; i < n; i++) { const p = A[i], q = A[(i + 1) % n]; ar += p[0] * q[1] - q[0] * p[1]; }
+    const up = ar * (B[0][2] - A[0][2]) > 0, f = (a, b, d, cl) => K.face(up ? [a, b, d] : [a, d, b], cl, o), mid = (r) => [0, 1, 2].map(i => r.reduce((s, p) => s + p[i] / n, 0)), mA = mid(A), mB = mid(B);
+    for (let k = 0; k < R.length - 1; k++) for (let e = 0; e < n; e++) { const j = (e + 1) % n; f(R[k][e], R[k][j], R[k + 1][j], c(k, e)); f(R[k][e], R[k + 1][j], R[k + 1][e], c(k, e)); }
+    for (let e = 0; e < n; e++) { const j = (e + 1) % n; f(mA, A[j], A[e], cap); f(mB, B[e], B[j], cap); } };
   // ================================================================ krilo: the rear spoiler or wing, in place of the stock one
   // m: { x: the roof's rear edge, w: the roof's half width there, part: the spoiler's part id, s: its size (1: KOLIBRI's; chords,
   // heights, thicknesses), top: [[x, y] ...] the top it stands on along x, flat across (a truck's roof deflector; default: the roof, K.topY),
@@ -93,7 +100,7 @@ var DELI = (function () {
           return [[xf, y(xf) + 0.003], [xf - (xf - xt) * 0.45, y(xf - (xf - xt) * 0.45) + 0.012 * k * q], [xt + 0.03 * k, y(X0) + kick * 0.72 * q], [xt, y(X0) + kick * q],
             [xt - 0.006 * k, y(X0) + kick * q - 0.022 * k], [X(-0.025), y(X0) - 0.012 * k], [X(0.05), y(X(0.05)) - 0.008 * k]].map(([x, yy]) => [x, yy, z]); };
         const zs = big ? [-W, -W + 0.06 * kz, -0.3 * kz, 0.3 * kz, W - 0.06 * kz, W] : [-W, -W + 0.04 * kz, 0, W - 0.04 * kz, W], ks = big ? [0.45, 1, 1, 1, 1, 0.45] : [0.5, 1, 1, 1, 0.5];
-        K.skin(zs.map((z, i) => prof(z, ks[i])), (q, e) => big && e === 2 ? CF : e === 4 ? K.shade(P, 0.55) : e === 5 ? DK : P, P, P);
+        loft(K, zs.map((z, i) => prof(z, ks[i])), (q, e) => big && e === 2 ? CF : e === 4 ? K.shade(P, 0.55) : e === 5 ? DK : P, P);
         // (the brake lamp on the tail's face: its middle flat across at the rings' 0.3 kz, under a crowned roof's top)
         if (big) K.rect(xt - 0.007 * k, RY(X0, 0.3 * kz) + kick - 0.012 * k, 0, 0.32 * kz, 0.014 * k, K.rgb(0xb0100c), { dir: '-x' });
         if (blade) { const c = 0.27 * uc * k, f = foil(X(0.06), Y0 + h2 - 0.139 * c - 0.012 * k, c, 8, 0.028 * k), zl = Math.min(W - 0.035 * kz, m.lok || Infinity);
@@ -152,8 +159,8 @@ var DELI = (function () {
         const f = foil(X(0.1), Y0 + h, (n >= 15 ? 0.27 * u : 0.23) * k, 7, 0.028 * k), te = f[4];
         const g2 = foil(te[0] + 0.035 * k, te[1] + 0.028 * k, (n >= 15 ? 0.14 * u : 0.12) * k, n === 13 ? 24 : n === 14 ? 34 : 30, 0.02 * k), te2 = g2[4];
         wing(f, span, col); wing(g2, span, col);
-        if (proto) { const xf = m.front != null ? Math.min(X(0.635), m.front) : X(0.635);   // (a fin along the roof's middle carries it; front: as far forward as it may reach)
-          K.endplate([[xf, RY(xf, 0) - 0.004], [X(0.04), RY(X(0.04), 0) - 0.004], [X(-0.06), lowerAt(f, X(-0.06)) + 0.006 * k], [X(0.095), lowerAt(f, X(0.095)) + 0.006 * k]], 0, 0.014 * k, P);
+        if (proto) { const xf = m.front != null ? Math.min(X(0.635), m.front) : X(0.635), fy = RY(xf, 0) - 0.004, bx = X(-0.06), by = lowerAt(f, bx) + 0.006 * k;   // (a fin along the roof's middle carries it; front: as far forward as it may reach)
+          K.endplate([[xf, fy], [X(0.04), RY(X(0.04), 0) - 0.004], [bx, by], [X(0.095), Math.max(lowerAt(f, X(0.095)) + 0.006 * k, fy + (by - fy) * (X(0.095) - xf) / (bx - xf) + 0.001)]], 0, 0.014 * k, P);
           K.box(X(0.18), RY(X(0.18), 0) - 0.004 * k, 0, 0.12 * k, 0.014 * k, 0.05 * k, 0, DK); }
         else for (const sd of [-1, 1]) pylon(sd * 0.28 * kz, X(0.28), X(0.1), X(0.09), X(-0.08), f, n === 13 ? DK : AL, 0.016 * k);
         const epCol = n === 13 ? P : n === 14 ? RED : CF;
@@ -517,5 +524,5 @@ var DELI = (function () {
     return e;
   }
 
-  return { DATA, SER, element, option, near, nums, has, build, add, seg, wheel, mesh, effect, clean, split, key, lampLook, lampBox, SPOJ, mounts: (M) => (M && M.def && M.def.mounts) || null };
+  return { DATA, SER, element, option, near, nums, has, build, add, seg, wheel, mesh, loft, effect, clean, split, key, lampLook, lampBox, SPOJ, mounts: (M) => (M && M.def && M.def.mounts) || null };
 })();
