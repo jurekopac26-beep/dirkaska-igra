@@ -172,3 +172,20 @@ Veja `proge/lombok-videz3-2512` (z vrha `proge/lombok-videz2-2512`), slike: veja
 **Meritve (telefon, `perf.test.mjs`):** povprečno 191 klicev in 493 tisoč oglišč, največ 212 in 587 tisoč (prej 191 / 490, 212 / 587). Dreves 1187 in grmov 252 kot prej; na drugem mestu sta 2 drevesi ali grma in nekaj šopov trave. Golden ni osvežen.
 
 **Ostane:** rdeče polje 1740–2010 m do 1830 m (fizika). V skupni kodi: asfalt premoder in pretemen, ponoči oster rob snopa pri 2700 m.
+
+## Videz, peti krog (videz5, 26. 12. 2026)
+Veja `proge/lombok-videz5-2612` (izhodišče `proge/lombok-zamain-2612` @ `9310f1f`), slike prej/potem pri 440, 1750, 2200, 2460 in 3150 m: veja `slike/lombok-videz5-2612`. Spremenjena sta `js/world-lombok.js` (samo risba) in `tests/lombok.test.js`; potek, širina in fizika nespremenjeni. Neodvisen pregled K659: DA (#2308).
+
+| Razlika | Vir ali presoja | V igri zdaj |
+|---|---|---|
+| Lise gole prsti in slame na ravnici in bankini so imele trd mnogokoten rob in eno barvo | Sentinel-2 (barva in obseg suhih tal); oblika roba v merilu metra je presoja | `lbLise`: rob se razcefra v tla (na sredi polne, na robu in koncih prozorne) |
+| Rdeči pas in rdeča polja izletnih con so bila gladka ploskev | Sentinel-2 (lega polj); zrno in obraba sta presoja | `lbGrain`: zrno asfalta in obrabljena mesta |
+| Trdi prašni pasovi ob asfaltu in ob vznožju ograje | presoja, brez vira | pasovi se proti robu in na koncih izgubijo, bela črta ostane čista |
+
+**Viri (licence):** © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/); Contains modified Copernicus Sentinel data 2024–2026 (Sentinel-2 L2A; prosta uporaba z navedbo po pogojih programa Copernicus); Copernicus DEM GLO-30, produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Isti viri kot zgoraj, novih ni; celotne navedbe so v [`docs/zasluge/lombok.md`](../zasluge/lombok.md). Novih fotografij ni bilo mogoče pregledati (Wikimedia Commons v seji zaprta, 403).
+
+**Meritve (telefon, `perf.test.mjs`, izhodišče → videz5):** povprečno 191 → 177 klicev risanja, največ 212 → 198; povprečno 493 → 479 tisoč oglišč, največ 587 → 554 tisoč.
+
+**Testi:** `test:related` (`PROGE=lombok`) 5 od 5, v `lombok.test.js` eno novo preverjanje (barva roba lis v skupnih datotekah, po kateri jih `lbLise` prepozna); `perf`, `gfx`, `ograje` v redu. `world`: 1 od 4 pade (»as in the reference«), enako na izhodišču: potreben golden, ni osvežen.
+
+**Ostane:** rdeče polje 1740–2010 m do 1830 m (fizika); konci rdečih polj so ravni (Sentinel-2, 10 m); za pročelja, višine, barve tribun, vrsto ograje in drevesne vrste ni vira; pri 3150 m so ozke proge v travi (`world-chase-bt79.js`) še rahlo vidne. V skupni kodi: mehak rob lis bi bilo bolje narediti v `world-chase-bt6/bt46/bt59/bt79.js` in `world-realizem-bt3.js`; asfalt je premoder in pretemen; ponoči pri ~2700 m ima snop žarometov trd zgornji rob.
