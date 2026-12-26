@@ -327,3 +327,5 @@ Samo videz: potek, širina in vožnja so nespremenjeni. Vir vseh vrstic: OSM © 
 **Ostaja**: videz cerkve, naravoslovni center pri 3910 m, redkejši gozd, ustje Kolintie; v skupnih datotekah oglate krošnje dreves in tanki konci snežnih nasipov.
 
 **Slike** prej in potem (350, 1900, 2400 m, za avtom): veja `slike/koli-videz6-2612`, mapa `koli-videz6/`; uporabnikov »ok« še ni potrjen.
+
+**Testi** (oddaja K694): `test:related` 25 od 25; `koli` (16 preverjanj, dve novi za hiše in ruševino, eno za mreže), `cesta` (56), `sever`, `ograje`, `ljudje`, `world2`, `perf`, `gfx`–`gfx6`, `atlas-telefon`, `kariera-atlas` zeleni; `golden --only=koli` 7 od 7 enakih. `world` je rdeč samo proti goldnu (835 mrež), pričakovano. `menu`, `menu-2`, `menu-3` tu niso tekli (meni ni spremenjen).
