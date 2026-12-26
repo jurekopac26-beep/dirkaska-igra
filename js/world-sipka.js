@@ -292,9 +292,27 @@
       };
       const k0 = mat.customProgramCacheKey ? mat.customProgramCacheKey() : ''; mat.customProgramCacheKey = () => k0 + '|sipkaKrosnje'; mat.needsUpdate = true;
     }
+    /* the crowns' shadows: leafy as the crowns are, the same picture of the leaves seen from the sun, open towards the outline of every clump and with flecks of light through its
+       middle (a beech's shade on the road is dappled); without it a clump throws the outline of its few faces. The sun's camera has no perspective: its view's z is the direction */
+    let shade = null;
+    function crownShade(P) {
+      if (shade) shade.dispose(); const m = shade = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), mean = P.mean[0].toFixed(3);
+      m.onBeforeCompile = (sh) => {
+        sh.uniforms.skC = { value: P.t };
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aLf; varying vec4 vLf; varying vec3 vLfP, vLfN;')
+          .replace('#include <project_vertex>', ['#include <project_vertex>', 'vLf = aLf; vLfN = normal; vLfP = position;', '#ifdef USE_INSTANCING',
+            '  vec3 lfS = vec3( length( instanceMatrix[ 0 ].xyz ), length( instanceMatrix[ 1 ].xyz ), length( instanceMatrix[ 2 ].xyz ) );',
+            '  vLfP = position * lfS + instanceMatrix[ 3 ].xyz * vec3( 0.37, 0.0, 0.61 ); if ( aLf.w > 0.0 ) vLf.xyz = normalMatrix * ( mat3( instanceMatrix ) * ( aLf.xyz / ( lfS * lfS ) ) ) * lfS.x;', '#endif'].join('\n'));
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D skC; varying vec4 vLf; varying vec3 vLfP, vLfN;')
+          .replace('#include <map_fragment>', ['if ( abs( vLf.w ) > 0.5 ) {', '  vec3 lw = abs( vLfN ); vec2 lu = ( lw.y > max( lw.x, lw.z ) ? vLfP.xz : lw.x > lw.z ? vLfP.zy : vLfP.xy ) * abs( vLf.w );',
+            '  float lt = ( 0.72 * texture2D( skC, lu * 0.075, 1.0 ).r + 0.28 * texture2D( skC, lu.yx * 0.19 + 0.37, 1.0 ).r ) / ' + mean + ', rim = vLf.w > 0.0 ? 1.0 - abs( normalize( vLf.xyz ).z ) : vLf.y * vLf.y;',
+            '  if ( lt < 0.66 + 0.62 * smoothstep( 0.1, 0.62, rim ) ) discard;', '}'].join('\n'));
+      };
+      m.customProgramCacheKey = () => 'sipkaSence'; return m;
+    }
     function crowns(o, P) {
-      if (LOD.tier === 0) return 0; const seen = new Set();
-      o.root.traverse((q) => { if (q.isInstancedMesh && q.geometry.attributes.aLf && !seen.has(q.material)) { seen.add(q.material); crownShader(q.material, P); } }); return seen.size;
+      if (LOD.tier === 0) return 0; const seen = new Set(), dep = crownShade(P);
+      o.root.traverse((q) => { if (!q.isInstancedMesh || !q.geometry.attributes.aLf) return; q.customDepthMaterial = dep; if (!seen.has(q.material)) { seen.add(q.material); crownShader(q.material, P); } }); return seen.size;
     }
     /* ---- what stands beside the road: the summer meadow of the pass (the photograph in docs/zasluge/sipka.md: green and straw grass, many white umbels, a few purple heads),
        short at the asphalt, tall farther out; under the beeches ferns and beech seedlings, few. Each plant three crossed pictures, lit as the ground it stands on ---- */
