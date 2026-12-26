@@ -16,6 +16,7 @@ const WAITS = {
   video: ['dades', 'hafit', 'kudowa', 'london', 'rio', 'sipka', 'sogeri', 'zurich'],
   camera: ['aguascalientes', 'caracoles', 'eljem', 'monaco', 'ouninpohja', 'sosnova', 'suzuka', 'ujarras', 'vrsic'],
   course: ['eljem', 'killar', 'mapileng', 'savusavu', 'ujarras'],   // (the track was made anew: its map is of the new course, its video still of the old one)
+  dot: 70,   // (how many videos still have the old point, larger where the camera was nearer: all are drawn anew after the rounds of graphics, January 2027)
 };
 
 let bad = 0, n = 0;
@@ -58,6 +59,10 @@ every(`one camera for all the videos (${KEYS.map(k => k + ' ' + camera[k]).join(
   if (Math.abs(b.kb - fs.statSync(map(`fly-${id}.webm`)).size / 1024) > 1 || b.slik !== R[id].fly.frames.length) return 'another video than the one written down: node preleti.mjs ' + id;
   return [...KEYS.filter(k => b[k] !== camera[k]).map(k => `${k} ${b[k]}`), b.start && 'a start of its own', b.loop === 0 && 'not a loop'].filter(Boolean).join(', ');
 });
+// And one point, as large in every picture (kamera.json: dot, of the picture's height); posneto.json says the size of an old one (tocka, px).
+const old = shot.filter(id => made[id] && made[id].tocka).map(id => made[id].tocka);
+check(`the point is as large in every video: ${shot.length - old.length} of ${shot.length}, ${WAITS.dot} wait`, old.length === WAITS.dot,
+  old.length === WAITS.dot ? (old.length ? `the old ones ${Math.min(...old)} to ${Math.max(...old)} px, the new ${Math.round(camera.dot * 432)}` : '') : `now ${old.length} have the old one: write that into WAITS.dot`);
 // The point on the map goes by the video's frames, so the video must be of the map's course; where it is not, the point runs by itself.
 const menu = read('js', 'menu.js'), end = (r) => Math.round(r.fly.frames[r.fly.frames.length - 1][0]);
 every('the video shows the course of the map', WAITS.course, shot, (id) =>
