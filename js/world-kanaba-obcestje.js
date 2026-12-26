@@ -298,7 +298,9 @@
   /* ---- »Videz 25. 12. 2026«: the verge, the drain, the cut faces and the near ground in the colours of the place (docs/proge/kanaba.md)
      One own seamless texture (r = grass, g = earth, b = patches) on two materials of the shared builder: the verge's (gMat) and the ground's (tMat).
      The attribute kv says what lies where: metres from the asphalt edge, metres past the barrier line, share of bare earth (2 = a cut face). ---- */
-  LK.satNear = 0.22; LK.satL = 0.42; LK.verge = [0.3, 0.39, 0.17, 0.4]; LK.bank = [0.46, 0.28, 0.18];
+  LK.satNear = 0.22; LK.satL = 0.42; LK.verge = [0.3, 0.39, 0.17, 0.4]; LK.bank = [0.36, 0.35, 0.17];
+  LK.rock = [0.33, 0.33, 0.18]; LK.rockWarm = [0.42, 0.34, 0.2]; LK.lichen = [0.27, 0.32, 0.15];   // (the steep faces: WorldCover shows no bare rock beside the road, they are overgrown; the bare earth of the cuttings comes from tla)
+  const baseC = LK.gcol; LK.gcol = (x, z, A, C, dd) => { if (baseC) baseC(x, z, A, C, dd); const k = API.vrLCf(x, z, 3) * 0.7; if (k > 0) { C[0] += (0.36 - C[0]) * k; C[1] += (0.35 - C[1]) * k; C[2] += (0.2 - C[2]) * k; } };   // (the settlements' ground: trodden earth and grass, no grey paving)
   const sst = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const h1 = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
   const vn = (x, c, k) => { const f = x / c + k * 91.3, i = Math.floor(f), u = f - i, w = u * u * (3 - 2 * u); return h1(i) * (1 - w) + h1(i + 1) * w; };   // (smooth noise along the road, 0..1)
@@ -335,9 +337,9 @@
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + TLA_F).replace('#include <map_fragment>', '')
         .replace('#include <color_fragment>', [
           'vec4 ka = texture2D( map, vUv * 2.0 ), kb = texture2D( map, vUv * 0.262 + vec2( 0.37, 0.11 ) ); float kn = ( ka.b + kb.b * 1.4 - 1.2 ) * 0.7;',
-          'float ke = 1.0 - smoothstep( -0.12, 0.12, vKv.x - 0.9 - vKv.z * 1.7 - kn * 1.8 );',             // worn earth beside the asphalt
-          'ke = max( ke, smoothstep( 0.1, 0.24, kn + vKv.z * 0.5 - 0.16 ) );',                              // bare patches
-          'ke = max( ke, 1.0 - smoothstep( -0.12, 0.12, abs( vKv.y - 0.5 ) - 0.5 - kn * 0.9 ) );',          // the earth drain behind the barrier line
+          'float ke = 1.0 - smoothstep( -0.28, 0.28, vKv.x - 0.8 - vKv.z * 1.5 - kn * 2.2 );',             // worn earth beside the asphalt
+          'ke = max( ke, 0.85 * smoothstep( 0.14, 0.42, kn + vKv.z * 0.5 - 0.2 ) );',                              // bare patches
+          'ke = max( ke, ( 1.0 - smoothstep( -0.25, 0.25, abs( vKv.y - 0.5 ) - 0.45 - kn * 0.9 ) ) * smoothstep( 0.0, 0.25, kb.b - 0.5 + vKv.z * 0.35 ) );',   // the earth drain behind the barrier line, overgrown in places
           'ke = max( ke, smoothstep( -0.12, 0.12, vKv.z - 1.5 + kn * 0.8 ) );',                             // the face of a cut
           'float kw = smoothstep( 0.76, 0.9, min( vColor.r, min( vColor.g, vColor.b ) ) );',                // (snow keeps its colour)
           'diffuseColor.rgb *= mix( mix( kGrass( vColor.rgb, ka, kb ), kSoil( ka, kb ), ke ), vColor.rgb * 0.92, kw );'].join('\n')); };
@@ -364,15 +366,17 @@
       if (!gm) gm = M; if (M === gm) ver.push(g); });
     const homes = BLDS.filter((b) => { const q = near(b.x, b.z); return q && Math.abs(q.lat) < 40; });
     const home = (x, z) => { let k = 0; for (const b of homes) { const d = Math.hypot(b.x - x, b.z - z); if (d < 26) k = Math.max(k, sst(26, 12, d)); } return k; };
-    for (const g of ver) { const p = g.attributes.position, A = new Float32Array(p.count * 3); let lx = 1e9, lz = 1e9, v = null; const seen = new Map();
+    for (const g of ver) { const p = g.attributes.position, C = g.attributes.color, A = new Float32Array(p.count * 3); let lx = 1e9, lz = 1e9, v = null; const seen = new Map();
       for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), key = Math.round(x * 50) * 1e6 + Math.round(z * 50);
         v = seen.get(key); if (!v) { const q = near(x, z), al = q ? Math.abs(q.lat) : 0, b = q ? al - bar(q.i, q.sd) : 99;
-          v = q && b < 4 ? [al - wAt(q.i), b, bare(q.s, q.sd) + 0.6 * home(x, z)] : [99, 99, 0.25]; seen.set(key, v); }
-        A[i * 3] = v[0]; A[i * 3 + 1] = v[1]; A[i * 3 + 2] = v[2]; }
+          v = q && b < 4 ? [al - wAt(q.i), b, bare(q.s, q.sd) + 0.6 * home(x, z)] : [99, 99, 0.25];
+          v.push(q ? sst(0.35, 0.8, API.vrLCf(x, z, 1) + API.vrLCf(x, z, 2)) * sst(1, 3, al - wAt(q.i)) : 0); seen.set(key, v); }   // (v[3]: the forest's and the shrubs' darker ground, up to the road)
+        A[i * 3] = v[0]; A[i * 3 + 1] = v[1]; A[i * 3 + 2] = v[2];
+        if (v[3] > 0) C.setXYZ(i, C.getX(i) * (1 - 0.4 * v[3]), C.getY(i) * (1 - 0.32 * v[3]), C.getZ(i) * (1 - 0.4 * v[3])); }
       g.setAttribute('kv', new THREE.BufferAttribute(A, 3)); }
     for (const g of ter) { const p = g.attributes.position, n = g.attributes.normal, A = new Float32Array(p.count * 3);
       for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); let e = 0; const q = near(x, z);
-        if (q) { const b = Math.abs(q.lat) - bar(q.i, q.sd), up = p.getY(i) - T.hy[q.i]; if (b < 45) e = sst(0.3, 0.9, up) * sst(0.93, 0.76, n.getY(i)) * sst(34, 16, b) * (0.62 + 0.5 * vn(q.s, 47, 3)); e = Math.max(e, 0.75 * home(x, z) * sst(0.82, 0.94, n.getY(i))); }
+        if (q) { const b = Math.abs(q.lat) - bar(q.i, q.sd), up = p.getY(i) - T.hy[q.i]; if (b < 45) e = sst(0.3, 0.9, up) * sst(0.93, 0.76, n.getY(i)) * Math.max(sst(13, 5, b) * (0.62 + 0.5 * vn(q.s, 47, 3)), sst(42, 22, b) * (0.2 + 0.3 * vn(q.s, 61, 4))); e = Math.max(e, 0.75 * home(x, z) * sst(0.82, 0.94, n.getY(i))); }
         A[i * 3] = A[i * 3 + 1] = 99; A[i * 3 + 2] = e; }
       g.setAttribute('kv', new THREE.BufferAttribute(A, 3)); }
     if (gm) vergeMat(gm, t); groundMat(tMat, t); out.kanabaTla = { verge: ver.length, ground: ter.length };

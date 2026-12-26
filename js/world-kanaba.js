@@ -321,4 +321,64 @@
     return [sp, hgt, wid, col];
   };
   LOOK.extra = ({ scen, out, excluded }) => { if (T) { kioskBuild(scen); viewBuild(scen); plotBuild(out); terraceBuild(scen, excluded); } out.kanaba = st; };   // (what was planted: the tests)
+
+  // --- what grows beside the road (25 Dec 2026, docs/proge/kanaba.md, "Videz"): rough grass, undergrowth, bushes and elephant grass of Kanaba's own, in place of the shared roadside passes
+  // (bt7, bt40, bt78: cones of grass, soft round patches, loose stones), the shared yellow-green tufts and the groups of three stones. The land cover beside the road (ESA WorldCover, tools/kanaba/lc.png)
+  // is forest and shrubs on both sides up to the gap and grass with fields after it, with no bare rock; elephant grass is the usual plant of the terrace banks (Miiro et al., ISCO 1999)
+  // one blade or frond: from its foot outwards in the direction a (reach L), its middle at the height hm, its tip at ht; a folded kite of two faces
+  function blade(b, x, z, a, L, hm, ht, w, c0, c1) {
+    const c = Math.cos(a), s = Math.sin(a), mx = x + c * L * 0.45, mz = z + s * L * 0.45, dn = [mx, -9, mz], n = [c * 0.3, 0.95, s * 0.3], m = c0.map((v, k) => (v + c1[k]) / 2);
+    const f = b.v(x, -0.04, z, ...n, c0), l = b.v(mx - s * w, hm, mz + c * w, ...n, m), r = b.v(mx + s * w, hm, mz - c * w, ...n, m), t = b.v(x + c * L, ht, z + s * L, ...n, c1);
+    b.t(f, l, r, dn); b.t(l, t, r, dn);
+  }
+  function grassGeo() {   // a loose patch of rough grass (unit height): blades from many feet over a disc, a fifth of them dry, so it never stands as a tussock
+    const b = new API.AB(), R = rng(5437);
+    for (let k = 0; k < 16; k++) { const q = Math.sqrt((k + 0.5) / 16) * 0.62, p = k * 2.4 + R() * 0.5, dry = R() < 0.22, h = 0.6 + R() * 0.5;
+      blade(b, Math.cos(p) * q, Math.sin(p) * q, p + (R() - 0.5) * 2.4, 0.2 + R() * 0.28, h * 0.68, h, 0.045 + R() * 0.02, dry ? [0.3, 0.3, 0.15] : [0.14, 0.22, 0.08], dry ? [0.6, 0.54, 0.32] : [0.34, 0.46, 0.18]); }
+    return b.geometry();
+  }
+  function podrastGeo() {   // the undergrowth of the forest's edge (unit height): five rosettes of arching leaves
+    const b = new API.AB(), R = rng(5441);
+    for (let k = 0; k < 5; k++) { const p = k * 2.4 + R(), q = k ? 0.42 + R() * 0.22 : 0, h = 0.62 + R() * 0.38, g = 0.8 + R() * 0.5;
+      for (let j = 0; j < 7; j++) { const e = h * (0.7 + R() * 0.3); blade(b, Math.cos(p) * q, Math.sin(p) * q, p + (j + R() * 0.5) / 7 * TAU, 0.34 + R() * 0.2, e, e * 0.72, 0.075 + R() * 0.03, [0.07 * g, 0.13 * g, 0.045 * g], [0.2 * g, 0.34 * g, 0.11 * g]); } }
+    return b.geometry();
+  }
+  const crop = (x, z) => cropSet.has(Math.floor((z - CROPS.z0) / CROPS.cell) * CROPS.nx + Math.floor((x - CROPS.x0) / CROPS.cell));
+  function robBuild({ root, out, excluded, inLake }) {
+    const top = API.vergeTop || caGround, lo = API.LOD.tier === 0, R = rng(5449), wind = API.tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), gr = grassGeo();
+    const cut = out.dyn.ouCut ? API.ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), out.dyn.ouCut) : new THREE.MeshLambertMaterial({ vertexColors: true });
+    // the shared tufts take the own shape; the groups of three stones go, with their shadows' copies (the same matrices)
+    const drop = new Set(), sh = new Set();
+    root.traverse((m) => { if (!m.isInstancedMesh || m.geometry.index) return; const g = m.geometry, n = g.attributes.position.count;
+      if (n === 54) { const q = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color']) q.setAttribute(k, gr.attributes[k]); q.setIndex(gr.index); q.boundingSphere = g.boundingSphere; m.geometry = q; m.material = wind; }
+      else if (n === 297 || n === 207) { drop.add(m); sh.add(m.instanceMatrix); } });
+    root.traverse((m) => { if (m.isInstancedMesh && sh.has(m.instanceMatrix)) drop.add(m); });
+    for (const m of drop) if (m.parent) m.parent.remove(m);
+    const K = [[gr, wind], [podrastGeo(), wind], [bushGeo(), cut], [reedGeo(), cut]].map(([g, m]) => new API.IChunks(g, m, 64)), cnt = [0, 0, 0, 0];
+    const put = (k, x, z, wid, h) => { const a = R(); K[k].add(x, top(x, z) - 0.03, z, R() * TAU, wid, h, [0.84 + a * 0.3, 0.86 + a * 0.2 + R() * 0.06, 0.8 + R() * 0.26], true); cnt[k]++; };
+    for (let i = 4; i < T.N - 4; i++) for (const sd of [-1, 1]) {
+      const bar = sd > 0 ? T.br[i] : T.bl[i], w = T.wAt ? T.wAt(i) : T.w, at = (o, a) => [T.px[i] + T.nx[i] * o * sd + T.tx[i] * a, T.pz[i] + T.nz[i] * o * sd + T.tz[i] * a];
+      if (bar - w > 2.6) for (let k = 0; k < (lo ? 1 : 2); k++) {   // on the verge: low, denser outwards
+        const u = Math.sqrt(R()), [x, z] = at(w + 1.6 + u * (bar - w - 1.9), (R() - 0.5) * 2), kind = R(); if (R() > 0.75 || excluded(x, z)) continue;
+        const c = API.vrLC(x, z), wood = c === 1 || c === 2;
+        if (wood && kind < 0.4 * u) put(1, x, z, 0.6 + R() * 0.45, 0.26 + R() * 0.16); else put(0, x, z, 0.55 + R() * 0.5, 0.15 + R() * 0.16); }
+      for (let k = 0; k < (lo ? 4 : 8); k++) {   // past the barrier line: by the land cover
+        const d = 1.8 + Math.pow(R(), 1.4) * 18, [x, z] = at(bar + d, (R() - 0.5) * 2), kind = R(), q = vrNear(x, z);
+        if (q.i < 0 || q.dd < 1.7 || Math.abs(q.i - i) > 12 || crop(x, z) || excluded(x, z) || (inLake && inLake(x, z))) continue;
+        const c = API.vrLC(x, z);
+        if (c === 1 || c === 2) { if (kind < 0.15 && d > 2.6) { const h = 1.1 + R() * 1.7; put(2, x, z, h * (1 + R() * 0.4), h); } else if (kind < 0.72) put(1, x, z, 1 + R() * 0.7, 0.45 + R() * 0.5); else put(0, x, z, 0.8 + R() * 0.5, 0.35 + R() * 0.35); }
+        else if (c === 3) { if (kind < 0.35) put(0, x, z, 0.55 + R() * 0.4, 0.14 + R() * 0.14); }
+        else if (c === 0 || c === 7) { const n = PP ? PP.n2(x * 0.8 + 40, z * 0.8 - 90) : 0;
+          if (d > 2.8 && n > 0.62 && kind < 0.4) { const h = 1.3 + R() * 1.3; put(3, x, z, h * (0.9 + R() * 0.3), h); } else if (d > 2.6 && kind > 0.95) { const h = 0.9 + R() * 1.2; put(2, x, z, h * (1.05 + R() * 0.4), h); }
+          else if (kind < 0.8) put(0, x, z, 0.75 + R() * 0.6, 0.28 + R() * 0.36); } }
+    }
+    const G = new THREE.Group(); G.name = 'kanabaRob'; K.forEach((k, j) => k.addTo(G, j > 1)); root.add(G);
+    Object.assign(st, { grass: cnt[0], undergrowth: cnt[1], roadBushes: cnt[2], roadReeds: cnt[3], stonesOut: drop.size });
+  }
+  // the last step of the finished chain (every js/world-*.js is loaded by the first build): what the shared passes added is taken out again, the own plants go in
+  API.sync.push(() => { if (LOOK.zadnji) return; LOOK.zadnji = true; const all = LOOK.extra;
+    LOOK.extra = function (o) { const n0 = o.root.children.length, r = all.call(this, o);
+      for (let k = o.root.children.length - 1; k >= n0; k--) { const g = o.root.children[k]; let rob = false; g.traverse((m) => { if (m.isMesh && m.userData.rob) rob = true; });
+        if (rob) { g.traverse((m) => { if (m.geometry) m.geometry.dispose(); }); o.root.remove(g); } }
+      if (T) API.ownRnd(() => robBuild(o)); return r; }; });
 })();
