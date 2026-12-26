@@ -323,7 +323,7 @@
     const GG = [[0.4, 0.54, 0.2], [0.46, 0.58, 0.24], [0.36, 0.48, 0.18], [0.54, 0.58, 0.3], [0.6, 0.56, 0.34]];
     cell(A.TALL, () => { for (let k = 0; k < 190; k++) { const t = k / 190, x = 128 + ra(-46, 46) * (1.1 - 0.4 * t), a = (x - 128) / 150 + ra(-0.34, 0.34); blade(x, 256, a, ra(110, 236) * (1 - 0.15 * t), ra(4, 8), ra(-0.7, 0.7) + a, GG[Math.floor(Math.pow(rn(), 1.5) * GG.length)], 0.4 + 0.65 * t);
       if (k % 13 === 6) { const X = x + Math.sin(a) * 214, Y = 256 - Math.cos(a) * 214; c.strokeStyle = css([0.62, 0.6, 0.36], 0.9); c.lineWidth = 1.6; c.beginPath(); c.moveTo(x, 250); c.quadraticCurveTo(x + (X - x) * 0.4, 130, X, Y); c.stroke(); for (let q = 0; q < 9; q++) leaf(X - Math.sin(a) * q * 4, Y + q * 5, ra(-0.6, 0.6), 11, 3.6, [0.7, 0.62, 0.42], ra(0.8, 1.05), false); } } });
-    cell(A.SOD, () => { for (let k = 0; k < 420; k++) { const t = k / 420, x = ra(10, 246), e = 1 - Math.pow((x - 128) / 124, 2), l = ra(50, 226) * (0.3 + 0.7 * e) * (1 - 0.42 * t); blade(x, 256, ra(-0.42, 0.42), l, ra(3.4, 6.6), ra(-0.9, 0.9), SG[Math.floor(Math.pow(rn(), 1.2) * SG.length)], 0.5 + 0.55 * t); if (t > 0.3 && rn() < 0.07) { c.fillStyle = css([0.86, 0.78, 0.52], 1); c.fillRect(x + ra(-8, 8), 256 - l * 0.92, 3, 9); } } });
+    cell(A.SOD, () => { for (let k = 0; k < 210; k++) { const t = k / 210, x = ra(12, 244), e = 1 - Math.pow((x - 128) / 124, 2), l = ra(60, 236) * (0.3 + 0.7 * e) * (1 - 0.5 * t); blade(x, 256, ra(-0.5, 0.5), l, ra(5.5, 10), ra(-1, 1), SG[Math.floor(Math.pow(rn(), 1.2) * SG.length)], 0.42 + 0.64 * t); if (t > 0.2 && rn() < 0.1) { c.fillStyle = css([0.86, 0.78, 0.52], 1); c.fillRect(x + ra(-8, 8), 256 - l * 0.92, 4, 11); } } });
     cell(A.WEED, () => {   // low weeds: broad leaves near the ground, runners, small pale and yellow flowers
       for (let k = 0; k < 170; k++) { const t = k / 170, x = ra(18, 238), e = 1 - Math.pow((x - 128) / 120, 2), y = 252 - rn() * 150 * e * (1 - 0.3 * t), l = ra(20, 42); leaf(x, y, ra(-1.4, 1.4), l, l * ra(0.5, 0.75), GR.concat(YG)[Math.floor(rn() * 8)], 0.4 + 0.62 * t, t > 0.4); }
       for (let k = 0; k < 60; k++) blade(ra(24, 232), 256, ra(-0.4, 0.4), ra(70, 170), 4, ra(-0.6, 0.6), GG[Math.floor(rn() * 3)], ra(0.6, 1));
@@ -459,6 +459,14 @@
     }
   }
   // the ground's own colour at a place, with its drifts (set in R.extra); the colour that makes a cell's mean k times that colour
+  // the green of the grass and of the forest floor as the satellite sees it (Sentinel-2, js/world-realizem5.js recolours the ground so once
+  // the world is built): the same rule here, or the blades standing on it would be yellower than the ground itself
+  function sat(x, z, c) {
+    if (typeof API.vrLCf !== 'function') return c; const w0 = API.vrLCf(x, z, 0), w1 = API.vrLCf(x, z, 1), W = w0 + w1, [r, g, b] = c; if (W <= 0 || r <= 0) return c;
+    const t = clamp((g / r - 1) / 0.06, 0, 1), veg = t * t * (3 - 2 * t) * Math.min(1, W); if (veg <= 0) return c;
+    const g2 = g + (Math.min(g, (w0 * 1.1 + w1 * 1.15) / W * r) - g) * veg, b2 = b + (Math.max(b, (w0 * 0.8 + w1 * 0.84) / W * r) - b) * veg, k = (0.3 * r + 0.59 * g + 0.11 * b) / (0.3 * r + 0.59 * g2 + 0.11 * b2);
+    c[0] = r * k; c[1] = g2 * k; c[2] = b2 * k; return c;
+  }
   let soil = null;
   function like(cell, rn, x, z, k, d) { const g = soil ? soil(x, z) : [0.36, 0.44, 0.22], m = R.mean ? R.mean[cell] : [0.5, 0.5, 0.5], a = k * (1 - d / 2 + d * rn()), h = (rn() - 0.5) * d * 0.5; return [Math.min(1, g[0] * a * (1 + h) / m[0]), Math.min(1, g[1] * a / m[1]), Math.min(1, g[2] * a * (1 - h) / m[2])]; }
   // one card across the way (dx, dz), leaning along it: the camera follows the road, so a band of grass is always seen from its broad side
@@ -555,7 +563,15 @@
         if (hash(i * 37 + j, side * 71 + 7) > f * 1.9 - 0.25 || ctx.excluded(x, z) || people(x, z)) continue;
         const nr = vrNear(x, z); if (nr.i < 0 || nr.dd > 0.1 || Math.abs(nr.lat) < e + 0.2) continue;
         const rn = rng(Math.floor(hash(i * 41 + j, side * 5 + 9) * 2147483000) + 1), t = clamp((o - e) / 3.4, 0, 1), h = (0.17 + 0.27 * t) * (0.65 + 0.7 * rn()) * (0.55 + 0.95 * f), weed = f > 0.55 && rn() < 0.16;
-        band(buf(x, z, 'g'), rn, weed ? A.WEED : A.SOD, x, vergeY(T, i, side, o) - 0.03, z, dx, dz, 0.3 + h * (1.2 + 1.3 * rn()), h, 0.2 + 0.45 * rn(), weed ? vary(rn, [0.96, 1.02, 0.92], 0.24) : like(A.SOD, rn, x, z, 1.06, 0.34), 0.84, 1.24); stats.tufts++;
+        band(buf(x, z, 'g'), rn, weed ? A.WEED : A.SOD, x, vergeY(T, i, side, o) - 0.03, z, dx, dz, 0.3 + h * (1.2 + 1.3 * rn()), h, 0.2 + 0.45 * rn(), like(weed ? A.WEED : A.SOD, rn, x, z, weed ? 1.2 : 1.06, 0.34), 0.84, 1.24); stats.tufts++;
+      }
+      // the ditch at the barrier line: taller, uneven grass that closes it
+      for (let j = 0; j < (low ? 2 : 9); j++) {
+        const o = bar - 0.45 + 1.75 * hash(i * 31 + j, side * 7 + 21), al = (hash(i * 31 + j, side * 7 + 22) - 0.5) * T.ds, x = T.px[i] + T.nx[i] * side * o + tx * al, z = T.pz[i] + T.nz[i] * side * o + tz * al, f = patch(x * 1.4 - 80, z * 1.4 + 33);
+        if (hash(i * 31 + j, side * 7 + 23) > 0.42 + f || ctx.excluded(x, z) || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.5 || !free(x, z, 0.3)) continue;
+        const nr = vrNear(x, z); if (nr.i < 0 || nr.dd < -0.6 || nr.dd > 1.5) continue;
+        const rn = rng(Math.floor(hash(i * 43 + j, side * 7 + 24) * 2147483000) + 1), h = (0.34 + 0.42 * f) * (0.7 + 0.6 * rn()), c = rn() < 0.6 ? A.SOD : A.TALL;
+        band(buf(x, z, 'g'), rn, c, x, vergeY(T, i, side, o) - 0.04, z, dx, dz, h * (c === A.SOD ? 1.9 : 1.2), h * (c === A.SOD ? 1 : 1.25), 0.15 + 0.45 * rn(), like(c, rn, x, z, 1.1, 0.4), 0.7, 1.26); stats.jarek = (stats.jarek || 0) + 1;
       }
       for (let j = 0; j < OFFS.length; j++) {
         const st = j ? OFFS[j] - OFFS[j - 1] : 0.7, per = T.ds / st, n = Math.floor(per + hash(i * 17 + j, side * 3 + 1));
@@ -565,7 +581,7 @@
           if (nr.i < 0 || nr.dd < 0.32 || ctx.excluded(x, z) || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.5) continue;
           const wood = vrLCf(x, z, 1), g = patch(x * 0.9, z * 0.9), g2 = patch(x * 0.45 + 40, z * 0.45 - 17), p = wood > 0.4 ? 0.62 + 0.5 * g : 0.3 + 0.75 * g;
           if (h3 > p * (low ? 0.5 : 1)) continue;
-          const rn = rng(Math.floor(hash(a + 5, side * 19 + 8) * 2147483000) + 1), r = rn(), y = (nr.dd < 1.6 ? vergeY(T, i, side, Math.min(o, bar + 1.9)) : vrGround(x, z)) - 0.06, b = buf(x, z, 'p'), nearby = nr.dd < 7 && !low, tall = clamp(0.45 + nr.dd * 0.16, 0.5, 1.15);
+          const rn = rng(Math.floor(hash(a + 5, side * 19 + 8) * 2147483000) + 1), r = rn(), y = (nr.dd < 1.6 ? vergeY(T, i, side, Math.min(o, bar + 1.9)) : vrGround(x, z)) - 0.06, b = buf(x, z, nr.dd < 5 ? 'p' : 'q'), nearby = nr.dd < 7 && !low, tall = clamp(0.45 + nr.dd * 0.16, 0.5, 1.15);
           let kind;   // 0 fern, 1 broad leaves, 2 bush, 3 tall grass, 4 weeds
           if (wood > 0.4) kind = g2 < 0.36 ? (r < 0.62 ? 0 : r < 0.8 ? 4 : r < 0.92 ? 1 : 2) : g2 < 0.58 ? (r < 0.42 ? 2 : r < 0.66 ? 1 : r < 0.86 ? 0 : 3) : (r < 0.4 ? 3 : r < 0.66 ? 4 : r < 0.84 ? 2 : 0);
           else kind = g2 < 0.4 ? (r < 0.62 ? 3 : r < 0.9 ? 4 : 2) : g2 < 0.62 ? (r < 0.45 ? 4 : r < 0.84 ? 3 : 2) : (r < 0.42 ? 2 : r < 0.6 ? 0 : r < 0.72 ? 1 : 3);
@@ -582,14 +598,14 @@
       }
       // the floor under the trees and the overgrown banks: leaves, ferns and creepers that lie on the slope
       const nl = (T.hy[i + 1] - T.hy[i]) / dl, ox = T.nx[i] * side, oz = T.nz[i] * side;
-      for (let j = 0; j < (low ? 7 : 15); j++) {
-        const o = bar + 0.8 + j * 1.15 + (hash(i * 23 + j, side * 13 + 5) - 0.5) * 0.9, al = (hash(i * 23 + j, side * 13 + 6) - 0.5) * T.ds, x = T.px[i] + ox * o + tx * al, z = T.pz[i] + oz * o + tz * al, nr = vrNear(x, z);
+      for (let j = 0; j < (low ? 7 : 25); j++) {
+        const far = j > 14, o = bar + (far ? 18.2 + (j - 15) * 2.3 : 0.8 + j * 1.15) + (hash(i * 23 + j, side * 13 + 5) - 0.5) * (far ? 2 : 0.9), al = (hash(i * 23 + j, side * 13 + 6) - 0.5) * T.ds, x = T.px[i] + ox * o + tx * al, z = T.pz[i] + oz * o + tz * al, nr = vrNear(x, z);
         if (nr.i < 0 || nr.dd < 0.5 || ctx.excluded(x, z) || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.5) continue;
         const y0 = nr.dd < 1.6 ? vergeY(T, i, side, Math.min(o, bar + 1.9)) : vrGround(x, z), so = clamp((vrGround(x + ox * 0.7, z + oz * 0.7) - vrGround(x - ox * 0.7, z - oz * 0.7)) / 1.4, -3, 3), wood = vrLCf(x, z, 1), g = patch(x * 1.3 + 17, z * 1.3 - 60), p = (wood > 0.4 ? 0.5 : -0.15) + 0.55 * g + 0.5 * Math.min(1, Math.abs(so) * 0.9);
-        if (hash(i * 23 + j, side * 13 + 7) > p || !free(x, z, 0.8)) continue;
+        if (hash(i * 23 + j, side * 13 + 7) > p * (far ? 0.75 : 1) || !free(x, z, 0.8)) continue;
         const rn = rng(Math.floor(hash(i * 29 + j, side * 13 + 8) * 2147483000) + 1), nx0 = -so * ox - nl * dx, nz0 = -so * oz - nl * dz, ln = Math.hypot(nx0, 1, nz0), nx = nx0 / ln, ny = 1 / ln, nz = nz0 / ln, b = buf(x, z, 'g'), steep = Math.abs(so) > 0.7, kd = g < 0.4 ? 0 : g < 0.62 ? 1 : 2;
-        for (let q = 0; q < (low ? 1 : 3); q++) {
-          const X = x + (rn() - 0.5) * 1.7, Z = z + (rn() - 0.5) * 1.7, Y = y0 - ((X - x) * nx + (Z - z) * nz) / ny - 0.05, r = rn(), w = 1 + rn() * 0.9;
+        for (let q = 0; q < (low || far ? 1 : 3); q++) {
+          const X = x + (rn() - 0.5) * 1.7, Z = z + (rn() - 0.5) * 1.7, Y = y0 - ((X - x) * nx + (Z - z) * nz) / ny - 0.05, r = rn(), w = (1 + rn() * 0.9) * (far ? 1.9 : 1);
           if (steep && r < 0.45) shingle(b, rn, A.VINE, X, Y, Z, nx, ny, nz, dx, dz, w * 1.15, w * 1.2, 0.16 + 0.14 * rn(), true, vary(rn, [1.04, 1.08, 0.96], 0.34), 1.12, 0.72);
           else if (kd === 0 ? r < 0.75 : r < 0.25) shingle(b, rn, A.FERN, X, Y, Z, nx, ny, nz, dx, dz, w, w * 0.8, 0.35 + 0.45 * rn(), false, vary(rn, [1.02, 1.08, 0.94], 0.34), 0.6, 1.14);
           else if (kd === 2 && r < 0.8) shingle(b, rn, A.BIG, X, Y, Z, nx, ny, nz, dx, dz, w * 0.95, w * 0.8, 0.35 + 0.5 * rn(), false, vary(rn, [0.98, 1.02, 0.94], 0.34), 0.6, 1.12);
@@ -598,7 +614,7 @@
         }
       }
     }
-    const L = []; for (const [k, b] of C) { const m = b.mesh(mat, k[0] === 'g' ? 'ujTrava' : 'ujPodrast', k[0] === 'p' && !low); ctx.root.add(m); L.push([m, k[0] === 'g' ? 90 : 150]); }
+    const L = []; for (const [k, b] of C) { const m = b.mesh(mat, k[0] === 'g' ? 'ujTrava' : 'ujPodrast', k[0] === 'p' && !low); ctx.root.add(m); L.push([m, k[0] === 'g' ? 90 : 115]); }
     return L;
   }
 
@@ -629,20 +645,26 @@
     const S = 1024, M = S - 1, d = new Float32Array(S * S * 3), rn = rng(8123);
     const px = (x, y, c, a) => { const k = ((y & M) * S + (x & M)) * 3; d[k] += (c[0] - d[k]) * a; d[k + 1] += (c[1] - d[k + 1]) * a; d[k + 2] += (c[2] - d[k + 2]) * a; };
     const spot = (x, y, ru, rv, an, c, a, soft) => { const R0 = Math.ceil(Math.max(ru, rv)), ca = Math.cos(an), sa = Math.sin(an); for (let v = -R0; v <= R0; v++) for (let u = -R0; u <= R0; u++) { const p = (u * ca + v * sa) / ru, q = (v * ca - u * sa) / rv, r = p * p + q * q; if (r < 1) px(Math.round(x + u), Math.round(y + v), c, soft ? a * (1 - r) * (1 - r) : a); } };
-    const blade = (x, y, an, l, c, w) => { const be = (rn() - 0.5) * 1.1, n = Math.ceil(l); let u = x, v = y; for (let i = 0; i < n; i++) { const a = an + be * i / n, f = 0.72 + 0.34 * i / n, cc = [c[0] * f, c[1] * f, c[2] * f], wi = i > n * 0.7 ? 1 : w; for (let k = 0; k < wi; k++) px(Math.round(u - Math.sin(a) * (k - 0.5)), Math.round(v + Math.cos(a) * (k - 0.5)), cc, 0.9); u += Math.cos(a); v += Math.sin(a); } };
-    for (let i = 0; i < S * S; i++) { d[i * 3] = 62; d[i * 3 + 1] = 82; d[i * 3 + 2] = 38; }
-    for (let i = 0; i < 260; i++) spot(rn() * S, rn() * S, 26 + rn() * 60, 20 + rn() * 50, rn() * 3, [[40, 58, 26], [92, 104, 50], [82, 74, 46], [58, 84, 40]][Math.floor(rn() * 4)], 0.55, true);
-    const PAL = [[34, 50, 20], [46, 66, 26], [62, 88, 34], [78, 108, 42], [98, 128, 52], [124, 146, 68], [146, 146, 80], [164, 146, 98]];
-    for (let L = 0; L < 3; L++) for (let i = 0, n = [2100, 1900, 1200][L]; i < n; i++) {
-      const x = rn() * S, y = rn() * S, m = 9 + Math.floor(rn() * 9), R0 = 10 + rn() * 15, hue = rn() < 0.12 ? 5 : L * 1.5 + rn() * 1.6;
-      for (let j = 0; j < m; j++) blade(x, y, rn() * TAU, R0 * (0.5 + 0.5 * rn()), PAL[Math.min(7, Math.floor(hue + rn() * 1.9))], rn() < 0.6 ? 2 : 1);
+    const blade = (x, y, an, l, c, w) => { const be = (rn() - 0.5) * 1.1, n = Math.ceil(l); let u = x, v = y; for (let i = 0; i < n; i++) { const a = an + be * i / n, f = 0.6 + 0.52 * i / n, cc = [c[0] * f, c[1] * f, c[2] * f], wi = i > n * 0.7 ? 1 : w; for (let k = 0; k < wi; k++) px(Math.round(u - Math.sin(a) * (k - 0.5)), Math.round(v + Math.cos(a) * (k - 0.5)), cc, 0.9); u += Math.cos(a); v += Math.sin(a); } };
+    for (let i = 0; i < S * S; i++) { d[i * 3] = 50; d[i * 3 + 1] = 62; d[i * 3 + 2] = 34; }
+    for (let i = 0; i < 260; i++) spot(rn() * S, rn() * S, 26 + rn() * 60, 20 + rn() * 50, rn() * 3, [[34, 50, 24], [92, 98, 48], [86, 72, 48], [52, 78, 36]][Math.floor(rn() * 4)], 0.55, true);
+    const PAL = [[32, 52, 20], [46, 76, 24], [64, 102, 30], [84, 128, 38], [108, 152, 50], [134, 166, 70], [156, 150, 84], [172, 148, 100]];
+    // uncut grass lying over in swathes: the blades of a tuft lean one way and the way turns slowly over the ground; shaded at the foot, light at the tip
+    const way = (x, y) => { const u = x / S * TAU, v = y / S * TAU; return 0.9 + 1.5 * Math.sin(u + 1.7 * Math.sin(v)) + 1.1 * Math.sin(2 * v + u); };
+    for (let L = 0; L < 3; L++) for (let i = 0, n = [1700, 1500, 1100][L]; i < n; i++) {
+      const x = rn() * S, y = rn() * S, len = 36 + 46 * rn(), a0 = way(x, y) + (rn() - 0.5) * 1.1, hue = rn() < 0.09 ? 4.9 : L * 1.2 + rn() * 1.9;
+      spot(x, y, len * 0.34, len * 0.26, a0, [32, 40, 18], 0.5, true);
+      for (let j = 0; j < 6; j++) blade(x + (rn() - 0.5) * len * 0.55, y + (rn() - 0.5) * len * 0.55, a0 + (rn() - 0.5) * 1.2, len * (0.55 + 0.55 * rn()), PAL[Math.min(7, Math.floor(hue + rn() * 1.9))], rn() < 0.25 ? 3 : 2);
     }
     // low broad-leaved weeds among the grass
-    for (let i = 0; i < 420; i++) { const x = rn() * S, y = rn() * S, n = 4 + Math.floor(rn() * 4), R0 = 5 + rn() * 8, c = [[70, 104, 46], [86, 122, 58], [58, 92, 44]][Math.floor(rn() * 3)], a0 = rn() * TAU;
+    for (let i = 0; i < 300; i++) { const x = rn() * S, y = rn() * S, n = 4 + Math.floor(rn() * 4), R0 = 6 + rn() * 10, c = [[70, 104, 46], [86, 122, 58], [58, 92, 44]][Math.floor(rn() * 3)], a0 = rn() * TAU;
       for (let j = 0; j < n; j++) { const a = a0 + j / n * TAU, u = x + Math.cos(a) * R0 * 0.62, v = y + Math.sin(a) * R0 * 0.62; spot(u + 1.4, v + 1.6, R0 * 0.6, R0 * 0.34, a, [24, 36, 16], 0.5); spot(u, v, R0 * 0.58, R0 * 0.32, a, c.map((q) => q * (0.88 + 0.06 * j)), 0.96); } }
     // the mean of each colour to 0.5: the ground's own colour stays with the vertices
     const m = [0, 0, 0], o = new Uint8Array(S * S * 4); for (let i = 0; i < S * S; i++) for (let c = 0; c < 3; c++) m[c] += d[i * 3 + c];
-    for (let c = 0; c < 3; c++) m[c] = 127.5 / (m[c] / (S * S)); for (let i = 0; i < S * S; i++) { for (let c = 0; c < 3; c++) { const v = d[i * 3 + c] * m[c]; o[i * 4 + c] = Math.min(255, v < 127.5 ? v : 127.5 + (v - 127.5) * 0.8); } }
+    for (let c = 0; c < 3; c++) m[c] = 127.5 / (m[c] / (S * S));
+    // (fresh green and straw further apart than their numbers, both with less blue, the shade between them without a blue cast; the means stay)
+    let bl = 0; for (let i = 0; i < S * S; i++) { const r = d[i * 3] * m[0], g = d[i * 3 + 1] * m[1], l = 0.33 * r + 0.67 * g, x = r - l, y = g - l; d[i * 3] = l + x * 1.6; d[i * 3 + 1] = l + y * 1.6; bl += d[i * 3 + 2] = Math.max(0, l - 1.7 * Math.max(0, x) - 2.4 * Math.max(0, y)); }
+    bl = 127.5 / (bl / (S * S)); for (let i = 0; i < S * S; i++) { d[i * 3 + 2] *= bl; for (let c = 0; c < 3; c++) { const v = d[i * 3 + c]; o[i * 4 + c] = clamp(v < 127.5 ? v : 127.5 + (v - 127.5) * 0.8, 0, 255); } }
     // the fourth number: soft blotches of their own, where the grass opens to bare earth (three sizes, edges into each other as well)
     const G = [14, 29, 61].map((n) => { const a = new Float32Array(n * n); for (let i = 0; i < n * n; i++) a[i] = rn(); return [n, a]; }), sm = (t) => t * t * (3 - 2 * t);
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { let q = 0; for (let k = 0; k < 3; k++) { const [n, a] = G[k], u = x / S * n, v = y / S * n, i = Math.floor(u), j = Math.floor(v), fu = sm(u - i), fv = sm(v - j), i1 = (i + 1) % n, j1 = ((j + 1) % n) * n, j0 = j * n; q += [0.55, 0.3, 0.15][k] * ((a[j0 + i] * (1 - fu) + a[j0 + i1] * fu) * (1 - fv) + (a[j1 + i] * (1 - fu) + a[j1 + i1] * fu) * fv); } o[(y * S + x) * 4 + 3] = Math.round(q * 255); }
@@ -686,7 +708,7 @@
     const T = API.T, out = ctx.out, mat = leafMat(out); if (!mat) { places = []; return null; }
     const stats = R.stats = { trees: 0, near: 0, bushes: 0, tufts: 0, edge: 0 };
     out.ownSeason = true;   // (a rain forest at 10 degrees north: no autumn)
-    soil = ctx.gColAt ? (x, z) => { const g = ctx.gColAt(x, z), c = [g[0], g[1], g[2]]; tone(x, z, c, 0); return c; } : null; R.soil = soil;
+    soil = ctx.gColAt ? (x, z) => { const g = ctx.gColAt(x, z), c = [g[0], g[1], g[2]]; tone(x, z, c, 0); return sat(x, z, c); } : null; R.soil = soil;
     ground(ctx, T, stats);
     const L = [...trees(ctx, T, mat, stats), ...under(ctx, T, mat, stats), ...edge(ctx, T, mat, stats)];
     // far pieces are not drawn: distance from the car to the piece's edge
