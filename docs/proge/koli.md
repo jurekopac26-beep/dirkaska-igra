@@ -121,7 +121,7 @@ Proga prevožena v pogledu za avtom na 40 mestih (0–3900 m, vsakih 100 m) in p
 1. **Izpuščene stavbe OSM** (336 L, 346 D, 358 L, 380 D, 486 D, 528 L, 536 D, 3208 D, 3977 L) in **spodnja postaja vzpenjače** (3554 D; tir je, stavbe ni): riše jih skupni `js/world-gore.js`. Slike `stavbe-345m.png`, `postaja-3545m.png`. Možnosti: a) pustiti; b) ločena naloga v skupnem graditelju. **Priporočilo: b**, najprej postaja vzpenjače (vidna s ceste).
 2. **Vmesni drogovi in žica na dolgih razponih** (364 m pred štartom do 210 m, 173 m in 469 m med 1678 in 2312 m, 478 m do 2895 m): zemljevid ima vod, vmesnih drogov pa ne. Slike `vod-285m.jpg`, `vod-1655m.jpg`, `razpon-1805m.jpg`. Možnosti: a) samo kartirani drogovi (zdaj); b) vmesni drogovi na ~50 m po črti voda (domneva). **Priporočilo: a** (b ni po viru).
 3. **Transformatorji** (`power=transformer`: 2895 m D 15,5 m od osi, 1247 m D 51 m): zemljevid ne da oblike. Slika `transformator-2885m.png`. Možnosti: a) brez; b) transformator na dveh drogovih pri 2895 m (običajna oblika, a domneva). **Priporočilo: a**, dokler ni vira za obliko.
-4. **Konca zametov ob priključku pri 1900 m D**: bela klinasta bloka ob odcepu (skupna koda zametov). Slika `zamet-1900m.png`. Možnosti: a) pustiti; b) zaobljen konec v skupni kodi. **Priporočilo: b** kot ločena naloga.
+4. **Konca zametov ob priključku pri 1900 m D**: bela klinasta bloka ob odcepu (skupna koda zametov). Slika `zamet-1900m.png`. Možnosti: a) pustiti; b) zaobljen konec v skupni kodi. **Priporočilo: b** kot ločena naloga. **Odgovor uporabnika 24. 12.: b**, na svoji veji.
 5. **Znak »stop«** (`highway=stop`, 499 m D, 2,9 m od osi): znake dela #1537; samo vpisano, da se ne podvaja.
 
 ## Tretja faza: odgovori uporabnika (23. 12. 2026)
@@ -147,3 +147,137 @@ Odgovori na vprašanja druge faze: postaja vzpenjače **da**, vmesni drogovi **d
 **Ni narejeno**: devet preostalih izpuščenih stavb OSM (336 L, 346 D, 358 L, 380 D, 486 D, 528 L, 536 D, 3208 D, 3977 L), ločena naloga; nadaljevanje voda od transformatorja čez cesto (255 m).
 
 **Širina ceste (25. 12. 2026, odločitev uporabnika: vse ceste vsaj 9 m)**: cesta je široka 9 m, prej 7,2 m; sredinska črta je enaka, ograje ob razširjenih odsekih so ostale na svojem mestu, kjer je bilo prostora.
+
+## Faza 3 (24. 12. 2026): manj oglišč, pregled vse proge
+
+**Oglišča.** Test `perf` za Koli je padel (837 tisoč, meja testa 799 tisoč). Okolica je razdeljena v kose po 130 m, vsak se riše dvakrat (slika in senca), tudi če je v pogledu samo vogal. `splitDense` (`js/world-koli.js`) kose nad 15 tisoč oglišč razreže na štiri četrti po 65 m, `mergeSparse` združuje samo še kose pod 4 tisoč (prej 9). Trikotniki so isti, zunaj pogleda jih odpade več.
+
+| `perf` (NIZKA, 6 mest) | prej | potem | meja testa |
+|---|---|---|---|
+| največ oglišč | 836–840 tisoč | 722 tisoč | 799 tisoč |
+| povprečje oglišč | 611 tisoč | 516 tisoč | |
+| največ klicev | 269 | 282 | 304 |
+
+**Dokaz, da je drugo enako**: zgoščenke osi, širine, višin, robov trka in tal ob cesti (6, 12 in 20 m) so pred in po enake. Devet parov posnetkov (100, 450, 1250, 1900, 2350, 3150, 3500, 3600, 3850 m; štirje z grafiko NIZKA): razlika 0–0,04 % pikslov.
+
+**Pregled**: vsa proga na ~50 m v obe smeri podnevi (79 in 78 posnetkov), devet mest v dežju in devet ponoči. Lebdenja, lukenj in predmetov na cesti ni. Zamet pri 940–950 m L je zaobljen konec ob priključku (namenoma).
+
+**Slike**: obnovljenih 14 slik `dodelava*.webp` v `docs/slike/koli/` (manjkale so po združitvi).
+
+**Vprašanja** (sliki sta v `docs/slike/koli/`):
+1. **Zasnežene smreke (tykky)**: iz belega stebra štrli trda temno zelena kepa (npr. 3500, 3600 in 3850 m L). Slika [`faza3-smreke-a-b.webp`](../slike/koli/faza3-smreke-a-b.webp) (levo a, desno b). Možnosti: a) pustiti; b) ožje jedro, zelene ostane malo. **Priporočilo: b** (samo videz, oglišč enako). **Odgovor uporabnika 24. 12.: b, narejeno** (`tykky`: jedro 0,11 višine namesto 0,15; slika [`faza3-smreke-pred-po.webp`](../slike/koli/faza3-smreke-pred-po.webp), levo prej, desno potem).
+2. **Nagubana strma brežina med krakoma ovinka** (3600–3640 m D, do ~8 m višine): rebrasto steno riše zunanji rob zameta zgornje ceste, ki pade naravnost do tal (`js/world-gore.js`, `vProf`). Slika [`faza3-brezina-3600m.webp`](../slike/koli/faza3-brezina-3600m.webp). Možnosti: a) pustiti; b) čez brežino položiti gladko zasneženo ploskev, samo narisano. **Priporočilo: b** kot ločena naloga. **Odgovor uporabnika 24. 12.: b, narejeno** (glej »Brežina«).
+
+**Potreben golden**: `world` za `koli` (razrez kosov); osveži ga Združevanje. Devet izpuščenih stavb OSM ostaja ločena naloga.
+
+**Testi**: test Koli 14/14, povezani lokalni 5/5, `perf` za Koli uspe. Kratki brskalniški krog za Koli: 8 od 11; `world` (golden za Koli), `smoke` (»next race dry« po dežju v meniju) in `perf` (`gneca-killar`, dim in prah) padejo enako na izhodišču `93a3ca5e` brez te spremembe.
+
+**Testi po smrekah**: test Koli 14/14, razdelitev 24/24, `stamp --check` čist; kratki brskalniški krog za Koli 8 od 11, padejo `world`, `smoke` in `perf`, torej isti trije testi kot na izhodišču; ali padejo z istimi preverjanji, v tem krogu ni izpisano.
+
+### Brežina med krakoma zadnjega ovinka (24. 12.)
+
+Nad rebrasto steno (zgornji krak 3696–3800 m, videti s spodnjega 3600–3690 m) leži gladka zasnežena ploskev (`snowFace` v `js/world-koli.js`): od vrha zameta zgornje ceste do tal ali do zameta spodnje ceste, konca se potopita v tla. Samo narisana, 936 trikotnikov; trk, tla in avti je ne poznajo. Smreke na njej stojijo na snegu, skale ostanejo v tleh pod njo. Slika [`faza3-brezina-pred-po.webp`](../slike/koli/faza3-brezina-pred-po.webp) (3600, 3625 in 3650 m; levo prej, desno potem).
+
+**Dokaz, da je drugo enako**: zgoščenke osi, širin, višin, robov trka in tal so pred in po enake. Ploskev se začne 0,8 m za robom trka zgornje ceste in ostane najmanj 1,6 m za robom spodnje.
+
+**Testi**: test Koli 14/14, razdelitev 24/24, `stamp --check` čist; `perf` za Koli uspe (največ 720 tisoč oglišč in 260 klicev; meja 799 in 304). Kratki brskalniški krog 8 od 11; padejo ista preverjanja kot na izhodišču `93a3ca5e`: `world` (golden za Koli), `smoke` (»next race dry«), `perf` (`gneca-killar`, dim in prah 9,8 > 5,5).
+
+## Čim bliže resničnosti: hiše in skale (25. 12. 2026, naloga K284)
+
+**Popis razlik** (vir: OSM © OpenStreetMap contributors, ODbL, in opis kamnin: nationalparks.fi/koli, Wikipedia; fotografij ni bilo mogoče odpreti, zato so barve, višine nadstropij in oblika skladov ocena):
+
+| kaj | v resnici | prej v igri | zdaj |
+|---|---|---|---|
+| hiše ob cesti | tlorisi OSM | devet izpuščenih, praznine | 8 stavb s tlorisom, streho s snegom in okni |
+| skale | bled kvarcit v nagnjenih plasteh | gladke plošče | skladi z zamaknjenimi plastmi, sneg na policah |
+| brežina 3578–3608 m D | gladek sneg | beli zobci iz tal | gladka plast snega |
+| gozd | gostejši od igre (`SEC`) | redkejši | enako (proračun oglišč) |
+| rdeči bor | oranžen zgornji del debla, ozka krošnja | dežnikasta krošnja | enako (oblika je v skupnem `js/world-gore.js`) |
+
+**Stavbe** (way OSM: metri, stran, zamik od ceste, ker je cesta v igri širša): 399346593 (336 D, 4 m), 253566744 (336 L, 4 m), 185010013 (484 D, 3 m), 185010015 (524 L, 0,5 m), 185010014 (528 D, 4,5 m), 253763298 (3204 D, 6,5 m), 167079816 (hotel, tri etaže, sprednji rob severovzhodnega krila odrezan ob cesti), 167079817 (center narave, 3979 L, odrezan ob cesti). Stene so najmanj 1,5 m za pregrado (preverja `tests/browser/koli.test.mjs`). Niso narisane: 399346589 (ruševina), 253566741 in 1555423929 (potreben bi bil zamik nad 9 m).
+
+Samo narisano: cesta, širine, pregrade, tla in vožnja so enake. Drevesa in žbunje se stavbam umaknejo.
+
+Parkirani avti ob trgovini in vozila, šotori in table dneva dirke se umaknejo stavbam (`pullCar`, `inHouse`).
+
+| meritev (`perf`, telefon) | prej (`a05f2c364`) | potem |
+|---|---|---|
+| največ klicev risanja | 258 | 262 |
+| največ oglišč | 716 tisoč | 736 tisoč |
+| JS na sliko | 1,35 ms | 1,51 ms |
+
+**Testi**: `test:related` 117 od 118, brskalniški krog za Koli 12 od 13. Padeta samo primerjavi z golden: `golden` (7 scenarijev Kolija; vrednosti so enake že s samo širino 9 m iz #2318, hiše vožnje ne spremenijo) in `world` (novi predmeti; pade tudi na izhodišču). Osveži ju `golden.yml`.
+
+**Ostane**: redkejši gozd, oblika rdečega bora, viden temelj centra narave na pobočju, majhen svetel zobec pri ~3600 m (bil je že prej) in tri stavbe OSM (399346589 ruševina, 253566741 in 1555423929 bi bilo treba zamakniti za 9 m ali več).
+
+## Drugi krog: svetilke, bori, pešpot, cerkev (25. 12. 2026, naloga K389)
+
+Vir za lege in lastnosti: OSM © OpenStreetMap contributors, ODbL (stanje 25. 12. 2026). Fotografij in strani koli.fi ter Wikimedia iz seje ni bilo mogoče odpreti; bor je po izvlečkih iskalnika (Gymnosperm Database, Wikipedia, NC State).
+
+| kaj | v resnici (vir) | prej v igri | zdaj |
+|---|---|---|---|
+| razsvetljava | `lit=yes` 494–2303 in 3355–3980 m, `lit=no` 2384–3355 m (way 65744150, 1166099226, 125668507, 185268712, 1535788100, 28060023, 441911361) | brez svetilk ~690–1520 in ~1590–2220 m, redke zgoraj | 46 novih svetilk; ocena: razmik 40 m, stran, višina |
+| rdeči bor | zgornje deblo oranžno-rdeče, spodaj sivo-rjavo, krošnja mladega jajčasta | dežnikasta krošnja, rjavo deblo | ožja in globlja krošnja, tanjše deblo s prelivom (samo na Koliju, `pines`) |
+| pešpot in kolesarska pot | `highway=cycleway` (way 335423500, 628041079, 185010018, 185009325); way 185010016 ni kolesarska pot, ampak makadamski dovoz parkirišča (`service=parking_aisle`), odprt za pešce in kolesa; `width=2` ima samo 628041079, drugje je širina ocena | ni je bilo | 1,6 km steptanega snega; kjer jo pokrije širša cesta igre ali strmina, je ni; stanje pozimi je ocena |
+| tekaška proga | prečka cesto pri ~1325 m (way 335423501, `piste:type=nordic`) | ni je bilo | smučina na obeh straneh ceste |
+| cerkev, 592 m L | dve krili (way 185010160); obloga starejšega dela odstranjena do brun, okna zakrita (Yle, 74-20225570) | splošna hiša s polkni | tloris OSM, brunaste stene, zaprta okna; ocena: višina, barve, katero krilo je starejše |
+| manjši predmeti | spominski kamen (node 13139804198), kažipot (node 5928944669), ograja igrišča (way 1193782412), betonske stopnice brez držaja (way 965431980) | ni jih bilo | dodani, brez besedila; velikost je ocena |
+
+Samo narisano. Drevesa in breze se poti in svetilkam umaknejo, nizko grmovje graditelja se ne (posamezni grmi stojijo na robu poti).
+
+| meritev (`perf`, telefon) | prej | zdaj |
+|---|---|---|
+| največ klicev risanja | 262 | 262 |
+| največ oglišč | 736 tisoč | 737 tisoč |
+
+**Testi**: povezani s spremembo: 5 od 5 lokalnih, 9 od 10 brskalniških. Pade `world` (primerjava z golden), ki na izhodišču `174378964` pade enako; `golden` je na Koliju rdeč že na izhodišču, prstni odtisi vseh 7 voženj so prej in zdaj enaki.
+
+**Ostane**: videz cerkve po prenovi, center narave pri 3910 m (čaka odločitev), redkejši gozd.
+
+### Popravek po pregledu: pešpot in stranska cesta (K476)
+
+Pri (−157, 1311) je čez stransko cesto pri 1511 m ležal poteptan trak pešpoti z robovoma odmetanega snega. To je kolesarska pot (OSM way 185009325), ne smučina: smučine tam ni. V OSM se pot konča pri uvozu parkirišča (vozlišče 1859345655), naprej gre po uvozu (way 185010016); stranska cesta v igri je isti uvoz, zamaknjen za okoli 9 m proti progi, zato jo je pot sekala.
+
+Zdaj se vsaka pešpot in vsaka smučina konča ob robu stranske ceste (0,3 m pred njim), robova snega pešpoti se tam spustita na tla. Za cesto se nadaljuje samo, če je tam še vsaj 20 m poti; pri 1511 m je ni, tako kot v OSM. Na sami cesti ni ničesar. Potek, širine, podlaga in fizika so nespremenjeni. Preverjanje `cesta` na Koliju: oglišč nad stransko cesto 0 (prej 18); 10 cest namesto pričakovanih 9 ostane, enako je na `main`.
+
+## Tretji krog: prehodi, Kolintie, poti, stopnice, smučini (25. 12. 2026, naloga K454)
+
+Vir za lege in lastnosti: OSM © OpenStreetMap contributors, ODbL (stanje 25. 12. 2026). Fotografij iz seje ni bilo mogoče odpreti, zato so velikosti in barve, kjer jih zemljevid nima, ocena.
+
+| kaj | v resnici (vir) | prej v igri | zdaj |
+|---|---|---|---|
+| prehod na Martikkalantie, ~410 m D | `crossing:markings=yes` (node 3805529367, way 399346576) | narisan čez glavno cesto | čez stransko cesto |
+| Kolintie, ~490 m L | `highway=secondary`, 2 pasova, asfalt (way 110398009, 628041099); prehod na dvignjeni ploščadi (node 1955854118) | ni je bilo | 48 m pluženega asfalta za ograjo do mostu, s prehodom; ocena: širina 6,5 m; ploščad je ravna |
+| poti v vasi | way 185011625, 628041111 (`cycleway`, `width=1`), 185011624, 185011623 (`footway`) | ni jih bilo | steptan sneg |
+| pločnik in poti pri spodnjem parkirišču, ~3420–3535 m D | way 1062924635 (`footway=sidewalk`), 38329744, 965431978, 965431979 (`footway`) | ni jih bilo | steptan sneg, umaknjen od širše ceste igre |
+| gozdne steze | way 1594876428, 835590512, 835590526, 1436252779, 880348525 (`path`; `width=1` samo na zadnji) | ni jih bilo | 1 m steptanega snega |
+| gozdne stopnice nad ostrim ovinkom | `highway=steps` (way 1594876427, 1594876429) | ni jih bilo | 171 stopnic brez držaja; število je ocena |
+| osvetljeni smučini ob spodnji cesti | `piste:type=nordic`, `lit=yes` (way 761831888, 50436999) | ni ju bilo | smučini v snegu; svetilk ob njiju ni, ker leg v zemljevidu ni |
+| manjši predmeti | stojala za kolesa (node 13139819359), knjižna omarica (node 13139809706), zabojnik za odpadke (node 5928944644) | ni jih bilo | dodani, brez besedila; velikost in število sta ocena |
+
+Samo narisano: potek, širine, podlaga in fizika so nespremenjeni. Točke poti, ki bi padle na cesto, stransko cesto, ograjo, strmino ali hišo, so izpuščene.
+
+| meritev (`perf`, telefon) | prej | zdaj | meja testa |
+|---|---|---|---|
+| največ klicev risanja | 262 | 262 | 304 |
+| največ oglišč | 738 tisoč | 752 tisoč | 799 tisoč |
+
+**Testi**: `tests/koli.test.js` 14 od 14 preverjanj, `tests/browser/koli.test.mjs` 13 od 13, `perf` za Koli v mejah; `test:related` 117 od 118. Pade `golden` (7 voženj na Koliju); prstni odtisi vseh 7 so enaki kot na izhodišču `dc7568e0d`. V brskalniku na Koliju padeta še `world` (primerjava z golden, rdeča že v drugem krogu) in `cesta`: 10 stranskih cest namesto pričakovanih 9 in 18 oglišč pešpoti (ne smučine) pri (−157, 1311) nad stransko cesto, na izhodišču enako; oglišča so odpravljena v popravku spodaj.
+
+**Ostane**: videz cerkve po prenovi, center narave pri 3910 m in zid (čakajo odločitev); ustje Kolintie med cesto in ograjo (podlaga igre je tam sneg), pot 628041080 in pločnik nad ~3536 m (med cesto in ograjo ni prostora), stopnice 835590514, zabojnik na stranski cesti pri ~118 m (node 13108452304), redkejši gozd.
+
+## Različica za `main` brez skupnih datotek (26. 12. 2026, naloga K535)
+
+Veja `proge/koli-zamain-2612` nosi videz iz tretjega kroga (veja `proge/koli-videz3-2512`), vendar samo datoteke te proge. Kjer zgornji opis omenja spodnji dve stvari, velja šele, ko bo sprememba v `js/world-gore.js` potrjena (vprašanje skupne-2612):
+
+- **ožja in nižja brežina med krakoma zadnjega ovinka** (3664–3700 m, desno; ključ `S.bankInner`): brežina ostane 1,4 m, kot je na `main`;
+- **stanjšan konec snežnega pasu ob ustjih** stranskih cest: pas se na 11 mestih konča ravno (do 0,63 m), prav tako kot na `main`.
+
+Iz `tests/browser/koli.test.mjs` so zato izpuščena preverjanja teh dveh stvari; ostalih 10 velja. Vrneta se skupaj s spremembo v skupni datoteki.
+
+| meritev (`perf`, telefon) | `main` | ta veja | meja testa |
+|---|---|---|---|
+| največ klicev risanja | 246 | 262 | 276 |
+| največ oglišč | 823 tisoč | 752 tisoč | 926 tisoč |
+
+Potek, širine in podlaga imajo enak prstni odtis kot `main`; vseh 7 voženj v `golden` je enakih. Rdeča je primerjava sveta z golden (`browser/world.test.mjs`): 874 mrež namesto 821, pričakovano zaradi novega videza; osveži jo Združevanje. `browser/cesta.test.mjs` pade pri stranskih cestah z enakimi vrednostmi kot na `main`.
