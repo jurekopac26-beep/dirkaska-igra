@@ -89,8 +89,9 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     cross.length === 2 && cross.some(d => Math.abs(d - dxr) < 50) && cross.some(d => Math.abs(d - dxl) < 50) && alongL >= 100 && clear >= 6,
     `under the road at ${cross.map(Math.round).join(' and ')} m, ${alongL} points along the straight, nearest ${clear.toFixed(1)} m past the barrier`);
 }
-// the TV towers and the trucks by them placed from this track's own file (js/world-kagerod.js: tvAt, metres past a corner's middle, 7 m past
-// the barrier on its outside): on dry land, at least 8 m from the middle of the Vege å (its banks reach out to 6.2 m)
+// the TV towers placed from this track's own file (js/world-kagerod.js: tvAt, metres past a corner's middle, 7 m past the barrier on its
+// outside): on dry land, at least 8 m from the middle of the Vege å (its banks reach out to 6.2 m). The second number of each pair is only
+// the spot a recovery truck would take: no truck stands at these corners (recov: [0, 5]); the spot is measured all the same
 {
   const src = require('fs').readFileSync(require('path').join(__dirname, '../js/world-kagerod.js'), 'utf8'), at = Object.entries(eval('(' + /tvAt: (\{[^}]*\})/.exec(src)[1] + ')')), rv = def.sk.river;
   const seg = (x, z, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - ax - dx * t, z - az - dz * t); };
