@@ -4812,7 +4812,11 @@ const Garage3D = (function () {
     if (!inBay) for (const n in cut) if (want(n)) out.push(...litCut(cv, n));
     if (q.el === 'krilo' && cv.parts && cv.parts.aero) out.push(cv.parts.aero);
     if (q.el === 'platisca' || q.key === 'car:wheel') for (const w of cv.wheels || []) if (w.obj) out.push(w.obj);
-    if (q.el === 'zavore' || q.el === 'celjusti' || q.el === 'dim_gum') { const mx = (cv.kit.wfx + cv.kit.wrx) / 2; for (const w of cv.wheels || []) if (w.obj && (w.x > mx) === (q.el === 'zavore')) out.push(w.obj); }   // (N2: the brakes the front wheels, the calipers and the smoke the rear ones)
+    // (N2: the brakes the front wheels, the calipers and the smoke the rear ones; a rear wheel drawn in the body (w.wr): its triangles there; the
+    // disc and caliper standing in the wheel with it, or a big wheel's disc cuts a hole in the outline)
+    if (q.el === 'zavore' || q.el === 'celjusti' || q.el === 'dim_gum') { const mx = (cv.kit.wfx + cv.kit.wrx) / 2, br = cv.parts && cv.parts.zavore;
+      for (const w of cv.wheels || []) if ((w.x > mx) === (q.el === 'zavore')) { if (w.obj) out.push(w.obj); else if (w.wr) out.push(litIx(cv, Array.from({ length: w.wr.b - w.wr.a }, (_, i) => w.wr.a + i)));
+        if (br) out.push(...br.children.filter(o => Math.abs(o.position.x - w.x) < w.r * 0.5 && o.position.z * w.z > 0)); } }
     if (!out.length && !inBay && !(q.part && /^door2/.test(q.part))) out.push(...litPlace(cv, q, key));
     return out.length ? out : null;
   }
@@ -4935,7 +4939,7 @@ const Garage3D = (function () {
     for (const o of DIM.car) { o.layers.disable(DIM_L); o.layers.disable(DIM_O); o.layers.disable(DIM_H); } DIM.car = [];
     partsLit(null); for (const o of DIM.own) litFree(o); DIM.own = [];
     const only = on && DIM.lit && DIM.only ? litOnly(cur, DIM.only) : null;   // (only the tapped part bright, the rest of the car in the veil too)
-    if (only && cur) cur.root.traverse(o => { if (o.isMesh && (o.layers.mask & 1) && !o.userData.floor) { o.layers.enable(DIM_O); DIM.car.push(o); } });   // (the rest of the car hides the part's far side in the mask)
+    if (only && cur) cur.root.traverse(o => { if (o.isMesh && (o.layers.mask & 1) && !o.userData.floor && (o !== cur.under || lift > 0.01)) { o.layers.enable(DIM_O); DIM.car.push(o); } });   // (the rest of the car hides the part's far side in the mask; its floor plate, seen from below only, not from above: it cut a line across a big truck's wheels)
     const ob = DIM.ob = !!only && !bay; for (const o of TAPM.list) if (o.userData.veil) o.layers.set(ob ? DIM_O : DIM_L);   // (ob: a part of the car outlined; the shelf's marked things then bright in the mask, not outlined)
     const gh = on ? [GH.grp, ...((GH.grp && GH.grp.userData.extra) || [])].filter(Boolean) : [], hi = !only && DIM.lit && gh.length > 0; DIM.hi = hi;   // (N22: the whole car bright and a new part shown on it: that part in the outline, on its own layer of the mask)
     if (on) for (const g of [DIM.lit && !only && cur && cur.root, ...(only || []), ...gh]) if (g) { const L = hi && gh.includes(g) ? DIM_H : DIM_L; g.traverse(o => { if ((o.isMesh || o.isSprite) && !o.userData.floor) { o.layers.enable(L); DIM.car.push(o); } }); }
