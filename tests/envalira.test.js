@@ -163,7 +163,7 @@ const race = (rain, ice) => {
 
   // the third stage's second round (docs/proge/envalira.md, 24. 12. 2026): the ways lie on the snow in small cells, no bank stands on a way,
   // the roofs are over the hill behind them, no asphalt's wear on the ice, no mowing stripes on the snow, the floodlights' own glow only
-  const cells = R.quadUp.filter((q) => same(q[4][0], [0.3, 0.31, 0.33])), lens = cells.map((q) => Math.hypot(q[1][0] - q[0][0], q[1][2] - q[0][2])), wids = cells.map((q) => Math.hypot(q[3][0] - q[0][0], q[3][2] - q[0][2]));
+  const cells = R.quadUp.filter((q) => q[4].length === 4 && q[4].some((c) => !same(c, q[4][0])) && q[4].some((c) => Math.max(...c) < 0.6)), lens = cells.map((q) => Math.hypot(q[1][0] - q[0][0], q[1][2] - q[0][2])), wids = cells.map((q) => Math.hypot(q[3][0] - q[0][0], q[3][2] - q[0][2]));
   check('surroundings: the pass road is laid in cells to 3 m long and 2.4 m wide (the snow does not come through it)', cells.length > 500 && Math.max(...lens) < 3 && Math.max(...wids) < 2.4, `${cells.length} cells, to ${Math.max(...lens).toFixed(2)} x ${Math.max(...wids).toFixed(2)} m`);
   const osmW = sk.road.map((r, i) => [r, i]).filter(([r]) => r[0] < 2), ways = osmW.map(([, i]) => st.ways[i]), segs = (x, z, P) => Math.min(...P.slice(1).map((b, k) => { const a = P[k], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz); }));
   const devs = osmW.map(([r, i]) => [r[0], Math.max(...st.ways[i][1].map(([x, z]) => segs(x, z, pairs(r, 2))), ...pairs(r, 2).map(([x, z]) => segs(x, z, st.ways[i][1])))]);
@@ -184,6 +184,12 @@ const race = (rain, ice) => {
     /ground: \(m, ownTex\) => \{ const t = snowTex\(\)/.test(src) && /if \(LK\.ground\) LK\.ground\(gMat, ownTex\)/.test(read('js/world-rbring.js')) && def.turns.every((_, k) => new RegExp(`tvSkip: \\[[^\\]]*\\b${k}\\b`).test(src)));
   check('look: no wear of asphalt on the ice (roadWear 0, noWear), no mowing stripes on the snow (mowB 0), the night glow on the ring\'s own floodlights only (floodMasts)',
     def.roadWear === 0 && /noWear: true/.test(src) && /if \(LK\.noWear\) dcs\.length = 0/.test(read('js/world-rbring.js')) && /mowB: 0,/.test(src) && /LK\.mowB \?\? 5/.test(read('js/world-rbring.js')) && /out\.floodMasts = TOPS\.slice\(\)/.test(src) && st.flood > 0, `${st.flood} floodlights`);
+  // the fifth round (26. 12. 2026): snow on every roof, the ring's other ways in the ground's own colours, the pass road paler at its edges
+  const cm = World.api.rbLook.envalira.colMod({ n3: () => 0.5, n5: () => 0.5 }), snow = (x, z) => { const c = [0.5, 0.5, 0.5]; cm(x, z, c); return c; }, sm = sk.side[0], on = snow(sm[8], sm[9]), offS = snow(600, 600);
+  check('look: a layer of snow over the walls\' edge on every building; the ring\'s other ways a shade bluer in the ground\'s own colours, not a slab on it',
+    st.eaves === st.buildings && on[0] < offS[0] - 0.03 && on[0] > offS[0] - 0.1 && offS[2] - on[2] < offS[0] - on[0] && !/function snowWay/.test(src), `${st.eaves} roofs; ${on.map((v) => v.toFixed(2)).join(' ')} on ${offS.map((v) => v.toFixed(2)).join(' ')}`);
+  const lum = (c) => (c[0] + c[1] + c[2]) / 3, sat = (c) => { const a = Math.max(...c), b = Math.min(...c); return (a - b) / (a + b > 1 ? 2 - a - b : a + b); }, road2 = cells.flatMap((q) => q[4]);
+  check('look: the pass road is dark where the wheels run and pale with blown snow at its edges, in colours the render\'s winter leaves alone (saturation over 0.12)', Math.min(...road2.map(lum)) < 0.48 && Math.max(...road2.map(lum)) > 0.7 && road2.every((c) => sat(c) > 0.121), `${Math.min(...road2.map(lum)).toFixed(2)} to ${Math.max(...road2.map(lum)).toFixed(2)}, saturation from ${Math.min(...road2.map(sat)).toFixed(3)}`);
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
