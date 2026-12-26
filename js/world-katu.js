@@ -277,18 +277,19 @@
     m.customProgramCacheKey = () => key + (sh0 ? 'ktLeafS' : 'ktLeaf');
     return m;
   }
+  const ktRockGl = (fine, c) => [   // (ktRockLook's and ktFaceLook's pattern, laid on the colour c)
+    '{ float nr = 1.0 - smoothstep(35.0, 100.0, vGd), nm = 1.0 - smoothstep(70.0, 160.0, vGd), nb = 1.0 - smoothstep(130.0, 260.0, vGd), rl = 0.0; vec3 an = abs(vKn); bool tp = an.y > 1.6 * max(an.x, an.z), sx = an.x > an.z; vec2 lq = vec2(0.0), q = tp ? vKp.xz : sx ? vec2(vKp.z - vKp.x * 0.3, vKp.y + vKp.x * 0.15) : vec2(vKp.x + vKp.z * 0.35, vKp.y + vKp.z * 0.2);' + (fine ? ' q *= ' + fine.toFixed(2) + ';' : ''),
+    '  #if NUM_DIR_LIGHTS > 0', '  { vec3 l = (vec4(directionalLights[0].direction, 0.0) * viewMatrix).xyz; lq = tp ? l.xz : sx ? vec2(l.z - l.x * 0.3, l.y + l.x * 0.15) : vec2(l.x + l.z * 0.35, l.y + l.z * 0.2); }', '  #endif',
+    '  float big = gNoise(q * 0.16), w1 = gNoise(q * 0.7 + 4.0), gr = gNoise(q * 5.3 + 2.0); vec2 p = vec2(q.x * 0.88 + q.y * 0.47, q.y * 0.88 - q.x * 0.47) * vec2(1.1, 0.42) + (w1 - 0.5) * 0.16, ip = floor(p), fp = p - ip, id = ip, d0 = vec2(0.0);',
+    '  float f1 = 9.0, f2 = 9.0; for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 g = vec2(float(i), float(j)), o = g + vec2(gHash(ip + g), gHash(ip + g + 37.0)) * 0.9 - fp; float d = dot(o, o); if (d < f1) { f2 = f1; f1 = d; id = ip + g; d0 = o; } else if (d < f2) f2 = d; }',   // (the nearest block and the next one)
+    '  float e = sqrt(f2) - sqrt(f1), h = gHash(id + 11.0), h2 = gHash(id + 71.0), ck = (1.0 - smoothstep(0.0, 0.07, e)) * smoothstep(0.56, 0.78, gNoise(q * 0.4 + 31.0));',
+    '  rl = (gNoise(q * 1.9 + 8.0) - gNoise((q + lq * 0.2) * 1.9 + 8.0)) * 0.9 * nm + (gr - gNoise((q + lq * 0.07) * 5.3 + 2.0)) * 0.7 * nr;',
+    '  ' + c + ' *= (0.9 + 0.2 * big) * mix(1.0, (0.9 + 0.2 * h + dot(d0, vec2(h2 - 0.5, -0.35)) * 0.5) * (1.0 - 0.34 * ck), nb) * mix(1.0, 0.9 + 0.2 * gr, nr) * (1.0 + rl); }'].join('\n');
   function ktRockLook(m, fine) {   // the rock up close: blocks about 1 by 2 m, each of its own tone and tilt, dark joints between some of them, small humps lit from the sun's side and a fine grain, all in the colour of the facets (their creases stay); no layers: no source says what rock it is. fine: the loose stones', all of it that many times smaller, and the pale ground's light on their shaded sides
     const base = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
     m.onBeforeCompile = (sh, r) => { if (base) base(sh, r); sh.uniforms.uStr = { value: 0 }; sh.uniforms.uSd = { value: new THREE.Vector2(1, 0) };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGw; varying float vGd; varying vec3 vKp; varying vec3 vKn;').replace('#include <project_vertex>', '#include <project_vertex>\nvKp = (modelMatrix * vec4(transformed, 1.0)).xyz; vKn = normal; vGw = vKp.xz; vGd = -mvPosition.z;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vKp; varying vec3 vKn;\n' + GRASS_GLSL).replace('#include <color_fragment>', '#include <color_fragment>\n' + [
-        '{ float nr = 1.0 - smoothstep(35.0, 100.0, vGd), rl = 0.0; vec3 an = abs(vKn); bool tp = an.y > 1.6 * max(an.x, an.z), sx = an.x > an.z; vec2 lq = vec2(0.0), q = tp ? vKp.xz : sx ? vec2(vKp.z - vKp.x * 0.3, vKp.y + vKp.x * 0.15) : vec2(vKp.x + vKp.z * 0.35, vKp.y + vKp.z * 0.2);' + (fine ? ' q *= ' + fine.toFixed(2) + ';' : ''),
-        '  #if NUM_DIR_LIGHTS > 0', '  { vec3 l = (vec4(directionalLights[0].direction, 0.0) * viewMatrix).xyz; lq = tp ? l.xz : sx ? vec2(l.z - l.x * 0.3, l.y + l.x * 0.15) : vec2(l.x + l.z * 0.35, l.y + l.z * 0.2); }', '  #endif',
-        '  float big = gNoise(q * 0.16), w1 = gNoise(q * 0.7 + 4.0), gr = gNoise(q * 5.3 + 2.0); vec2 p = vec2(q.x * 0.88 + q.y * 0.47, q.y * 0.88 - q.x * 0.47) * vec2(1.1, 0.42) + (w1 - 0.5) * 0.16, ip = floor(p), fp = p - ip, id = ip, d0 = vec2(0.0);',
-        '  float f1 = 9.0, f2 = 9.0; for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 g = vec2(float(i), float(j)), o = g + vec2(gHash(ip + g), gHash(ip + g + 37.0)) * 0.9 - fp; float d = dot(o, o); if (d < f1) { f2 = f1; f1 = d; id = ip + g; d0 = o; } else if (d < f2) f2 = d; }',   // (the nearest block and the next one)
-        '  float e = sqrt(f2) - sqrt(f1), h = gHash(id + 11.0), h2 = gHash(id + 71.0), ck = (1.0 - smoothstep(0.0, 0.07, e)) * smoothstep(0.56, 0.78, gNoise(q * 0.4 + 31.0));',
-        '  rl = (gNoise(q * 1.9 + 8.0) - gNoise((q + lq * 0.2) * 1.9 + 8.0)) * 0.9 + (gr - gNoise((q + lq * 0.07) * 5.3 + 2.0)) * 0.7;',
-        '  diffuseColor.rgb *= (0.9 + 0.2 * big) * mix(1.0, (0.9 + 0.2 * h + dot(d0, vec2(h2 - 0.5, -0.35)) * 0.5) * (1.0 - 0.34 * ck) * (0.9 + 0.2 * gr) * (1.0 + rl), nr); }'].join('\n'));
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vKp; varying vec3 vKn;\n' + GRASS_GLSL).replace('#include <color_fragment>', '#include <color_fragment>\n' + ktRockGl(fine, 'diffuseColor.rgb'));
       if (fine) sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= vec3(1.5, 1.38, 1.2);'); };
     m.customProgramCacheKey = () => key + 'ktRock' + (fine || '');
     return m;
@@ -306,6 +307,16 @@
         '    if (nr > 0.0) { float t = gNoise(vGw * 1.9 + 3.7), t2 = gNoise(vGw * 1.9 + vec2(4.0, 3.76)); gc *= 1.0 + gg * (1.0 - ba) * nr * ((t - 0.5) * 0.3 + (t - t2) * 0.5); }',   // (the tussocks of the steppe grass, lit from one side)
         '    diffuseColor.rgb = gc; } }'].join('\n')); };
     m.customProgramCacheKey = () => key + 'ktGrass';
+    return m;
+  }
+  function ktFaceLook(m) {   // the creased faces along the road (ktSkala): the ground between the rock as the strips beside them have it, the rock itself (attribute skal: its colour, how much of it) over it with a ragged edge
+    const base = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
+    m.onBeforeCompile = (sh, r) => { base(sh, r);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 skal; varying vec4 vSk; varying vec3 vKp; varying vec3 vKn;').replace('#include <project_vertex>', '#include <project_vertex>\nvKp = (modelMatrix * vec4(transformed, 1.0)).xyz; vKn = normal; vSk = skal;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vSk; varying vec3 vKp; varying vec3 vKn;').replace('#include <alphamap_fragment>', [
+        '{ float wr = smoothstep(0.3, 0.5, vSk.a + (gNoise(vKp.xz * 0.8 + vKp.y * vec2(0.5, 0.9)) - 0.5) * 0.4 + (gNoise(vKp.xz * 2.9 + vKp.y * vec2(2.1, 1.3)) - 0.5) * 0.22);',
+        '  if (wr > 0.0) { vec3 rk = vSk.rgb;', ktRockGl(0, 'rk'), '  diffuseColor.rgb = mix(diffuseColor.rgb, rk, wr) * (1.0 - 0.5 * wr * (1.0 - wr)); } }', '#include <alphamap_fragment>'].join('\n')); };
+    m.customProgramCacheKey = () => key + 'ktFace';
     return m;
   }
   function ktVergeEnd(i, side) {   // the height of the verge's outer edge above the road (1.9 m past the barrier): the ground there, but never far off the road's own level
@@ -788,16 +799,23 @@
       }
       // the strips along the road (both sides, 80 samples a mesh), drawn from both sides (past the edge of a leg of the ladder: the face under it)
       const sMat = ktGrassLook(pkGroundMat()); sMat.side = THREE.DoubleSide;
-      const sMatU = ktGrassLook(pkGroundMat()); sMatU.side = THREE.DoubleSide; sMatU.polygonOffset = true; sMatU.polygonOffsetFactor = 1; sMatU.polygonOffsetUnits = 4;   // (the upper leg's strip, where it overlaps the lower one's: behind it)
+      const sMatU = ktFaceLook(ktGrassLook(pkGroundMat())); sMatU.side = THREE.DoubleSide; sMatU.polygonOffset = true; sMatU.polygonOffsetFactor = 1; sMatU.polygonOffsetUnits = 4;   // (the upper leg's strip, where it overlaps the lower one's: behind it)
       // (odločitev 24. 12.: how much of a rock face a strip's point is, 0 at the road's edge, at the strip's far end and on gentle ground; the
       //  triangles with a corner of 0.15 or more are drawn as rock below, ktSkala, and left out of the strip's own mesh: no more triangles than before)
       const ktW = (si, i, k) => { const X = sX[si][i]; return k === 0 || k >= (X.meet ? X.length - 1 : X.in) || !sX[si][i - 1] || !sX[si][i + 1] ? 0 : sstep(0.84, 0.62, X[k][5]); };
       const ktRk = (si, i, a, j, b, l, c) => Math.max(ktW(si, i, a), ktW(si, j, b), ktW(si, l, c)) >= 0.15;
+      const hs = (x, y, z) => { const v = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719) * 43758.5453; return v - Math.floor(v); };
+      const ROCK = [[0.47, 0.455, 0.435], [0.5, 0.46, 0.41], [0.58, 0.54, 0.475], [0.36, 0.345, 0.33]], gl = KTR && KTR.golo || [1, 1, 1], rk = [0, 0, 0];
+      const led = (x, y, z) => { const l = (y + 1.4 * P.n3(x * 0.13, z * 0.13)) / 1.9; return l - Math.floor(l); };
+      const rkAt = (x, y, z, h) => { const q0 = sstep(0.4, 0.66, P.n6(x + y * 0.6, z - y * 0.45)), odd = h > 0.9 ? ROCK[2] : h < 0.12 ? ROCK[3] : null;   // (into rk: grey to warm grey in patches some metres wide, a facet here and there lighter or darker)
+        for (let q = 0; q < 3; q++) { rk[q] = lerp(ROCK[0][q], ROCK[1][q], q0); if (odd) rk[q] = lerp(rk[q], odd[q], 0.3); } };
       for (let c0 = 0; c0 < N - 1; c0 += 80) for (const up of [false, true]) {
-        const pos = [], nor = [], col = [], uvs = [], stp = [], idx = [];
+        const pos = [], nor = [], col = [], uvs = [], stp = [], skl = [], idx = [];
         for (let si = 0; si < 2; si++) {
           const vi = new Map(), put = (i, k) => { const key = i * 64 + k; let q = vi.get(key); if (q != null) return q; const p = sX[si][i][k]; q = pos.length / 3;
-            pos.push(p[0], p[1], p[2]); nor.push(p[4], p[5], p[6]); col.push(p[7], p[8], p[9]); uvs.push(p[0] / 10, -p[2] / 10); stp.push(sstep(0.78, 0.5, p[5])); vi.set(key, q); return q; };
+            pos.push(p[0], p[1], p[2]); nor.push(p[4], p[5], p[6]); col.push(p[7], p[8], p[9]); uvs.push(p[0] / 10, -p[2] / 10); stp.push(sstep(0.78, 0.5, p[5]));
+            if (up) { rkAt(p[0], p[1], p[2], 0.5); const v = 0.84 + 0.2 * led(p[0], p[1], p[2]); skl.push(rk[0] * v * gl[0], rk[1] * v * gl[1], rk[2] * v * gl[2], k ? sstep(0.8, 0.6, p[5]) : 0); }   // (the upper leg's face: the same rock over it, its shape as it is)
+            vi.set(key, q); return q; };
           for (let i = c0; i < Math.min(c0 + 80, N - 1); i++) {
             const A = sX[si][i], B = sX[si][i + 1]; if (!A || !B || A.up !== up) continue;
             const ex = A[1][0] - A[0][0], ez = A[1][2] - A[0][2], fx = B[0][0] - A[0][0], fz = B[0][2] - A[0][2], fr = ez * fx - ex * fz > 0;   // (its front up)
@@ -810,7 +828,7 @@
         }
         if (!idx.length) continue;
         const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-        g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setAttribute('steep', new THREE.Float32BufferAttribute(stp, 1)); g.setIndex(idx); g.computeBoundingSphere();
+        g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setAttribute('steep', new THREE.Float32BufferAttribute(stp, 1)); if (up) g.setAttribute('skal', new THREE.Float32BufferAttribute(skl, 4)); g.setIndex(idx); g.computeBoundingSphere();
         const m = new THREE.Mesh(g, up ? sMatU : sMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'roadStrip'; grp.add(m);
       }
       /* (odločitev 24. 12., samo videz) the steep faces along the road and between the legs of the ladder as creased brown-grey rock with
@@ -818,27 +836,28 @@
          own grey or brown, its corners pushed out along the face's normal by up to ~0.6 m: a hash of the place and a sawtooth of the height
          (steps about 1.9 m apart, their line waved by the noise), so the face breaks into ledges with a shaded foot. A corner below 0.15 of
          rock stays where it was, so the rock meets the strip's own triangles without a gap. Heights, ktGround, the road, the verges and the
-         barriers the same; the upper leg's strip as it was. */
+         barriers the same; the upper leg's strip keeps its shape, the rock is only laid over it (skal). */
       {
-        const hs = (x, y, z) => { const v = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719) * 43758.5453; return v - Math.floor(v); };
-        const ROCK = [[0.47, 0.455, 0.435], [0.5, 0.46, 0.41], [0.58, 0.54, 0.475], [0.36, 0.345, 0.33]], gl = KTR && KTR.golo || [1, 1, 1], rk = [0, 0, 0];
-        const led = (x, y, z) => { const l = (y + 1.4 * P.n3(x * 0.13, z * 0.13)) / 1.9; return l - Math.floor(l); };
         const at = (si, i, k) => { const p = sX[si][i][k], w = ktW(si, i, k), u = Math.max(0, w - 0.15) / 0.85, d = u * (0.05 + 0.24 * hs(p[0], p[1], p[2]) + 0.32 * led(p[0], p[1], p[2]));
-          return [p[0] + p[4] * d, p[1] + p[5] * d, p[2] + p[6] * d, w]; };
-        let pos = [], nor = [], col = [], nSk = 0;
+          return [p[0] + p[4] * d, p[1] + p[5] * d, p[2] + p[6] * d, w, p]; };
+        let pos = [], nor = [], col = [], uvs = [], stp = [], skl = [], nSk = 0;
         const facet = (a, b, c) => {
           let nx = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), ny = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]), nz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
           const l = Math.hypot(nx, ny, nz); if (l < 1e-7) return; if (ny < 0) { const t = b; b = c; c = t; nx = -nx; ny = -ny; nz = -nz; } nx /= l; ny /= l; nz /= l;
-          const cx = (a[0] + b[0] + c[0]) / 3, cy = (a[1] + b[1] + c[1]) / 3, cz = (a[2] + b[2] + c[2]) / 3, h = hs(cx, cy, cz), w = (a[3] + b[3] + c[3]) / 3;
-          const q0 = sstep(0.4, 0.66, P.n6(cx + cy * 0.6, cz - cy * 0.45)), odd = h > 0.9 ? ROCK[2] : h < 0.12 ? ROCK[3] : null;   // (grey to warm grey in patches some metres wide, a facet here and there lighter or darker)
-          for (let q = 0; q < 3; q++) { rk[q] = lerp(ROCK[0][q], ROCK[1][q], q0); if (odd) rk[q] = lerp(rk[q], odd[q], 0.3); }
-          const v = (0.965 + 0.07 * hs(cz, cx, cy)) * (0.84 + 0.2 * led(cx, cy, cz)), g = ktCol(cx, cz, cy, 0.75, 9), t = sstep(0.08, 0.4, w) * (1 - 0.45 * sstep(0.72, 0.92, ny));
-          const r = lerp(g[0], rk[0] * v * gl[0], t), gg = lerp(g[1], rk[1] * v * gl[1], t), bb = lerp(g[2], rk[2] * v * gl[2], t);
-          for (const q of [a, b, c]) { pos.push(q[0], q[1], q[2]); nor.push(nx, ny, nz); col.push(r, gg, bb); } nSk++; };
-        const kMat = ktRockLook(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+          const cx = (a[0] + b[0] + c[0]) / 3, cy = (a[1] + b[1] + c[1]) / 3, cz = (a[2] + b[2] + c[2]) / 3, h = hs(cx, cy, cz);
+          rkAt(cx, cy, cz, h);
+          const v0 = 0.965 + 0.07 * hs(cz, cx, cy), l0 = led(cx, cy, cz), lg = 1 - 0.45 * sstep(0.72, 0.92, ny);
+          for (const q of [a, b, c]) {   // (a corner without rock: the strip's own colour and normal, so no line where the two meet)
+            const p = q[4], t = sstep(0.08, 0.4, q[3]) * lg, f = 0.7 * t, e = 1 - f, v = v0 * (0.84 + 0.1 * (l0 + led(q[0], q[1], q[2])));
+            const mx = p[4] * e + nx * f, my = p[5] * e + ny * f, mz = p[6] * e + nz * f, ml = Math.hypot(mx, my, mz) || 1;
+            pos.push(q[0], q[1], q[2]); nor.push(mx / ml, my / ml, mz / ml); col.push(p[7], p[8], p[9]); uvs.push(q[0] / 10, -q[2] / 10); stp.push(sstep(0.78, 0.5, p[5]));
+            skl.push(rk[0] * v * gl[0], rk[1] * v * gl[1], rk[2] * v * gl[2], t); }
+          nSk++; };
+        const kMat = ktFaceLook(ktGrassLook(pkGroundMat())); kMat.side = THREE.DoubleSide;
         const flush = () => { if (!pos.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-          g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeBoundingSphere();
-          const m = new THREE.Mesh(g, kMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'ktSkala'; grp.add(m); pos = []; nor = []; col = []; };
+          g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+          g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setAttribute('steep', new THREE.Float32BufferAttribute(stp, 1)); g.setAttribute('skal', new THREE.Float32BufferAttribute(skl, 4)); g.computeBoundingSphere();
+          const m = new THREE.Mesh(g, kMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'ktSkala'; grp.add(m); pos = []; nor = []; col = []; uvs = []; stp = []; skl = []; };
         for (let c0 = 0; c0 < N - 1; c0 += 160) {
           for (let si = 0; si < 2; si++) for (let i = c0; i < Math.min(c0 + 160, N - 1); i++) {
             const A = sX[si][i], B = sX[si][i + 1]; if (!A || !B || A.up) continue;
