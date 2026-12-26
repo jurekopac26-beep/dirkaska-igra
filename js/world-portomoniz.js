@@ -515,14 +515,77 @@
     }
     out.ownTex.push(GT); return GT;
   }
+  /* ---- a cut face of basalt, 16 m a tile: flows of dark blocky rock 2 to 3 m thick lying on one another, thin reddish tuff and clinker between
+     them (geodiversidade.madeira.gov.pt, the geosites of Porto Moniz), and what grows on the ledges and in the cracks: grass, ferns, hanging plants and
+     the rosettes of aeonium (which plants grow where along the road is assumed). r = tone, g = hue (rock: 0 blue-grey basalt .. 1 rusty tuff;
+     plants: 0 dark .. 1 yellow green), b = plant ---- */
+  let RT = null;
+  function rockTex(out) {
+    if (!RT) {
+      const S = 1024, R = rng(5417), c = document.createElement('canvas'), x = c.getContext('2d'), rr = (a, b) => a + (b - a) * R(); c.width = c.height = S;
+      const q = (v) => Math.round(clamp(v, 0, 1) * 255), ink = (v, h, p, a) => 'rgba(' + q(v) + ',' + q(h) + ',' + q(p) + ',' + (a == null ? 1 : a) + ')';
+      const wrap = (x0, y0, x1, y1, f) => { for (const dx of x0 < 0 ? [0, S] : x1 > S ? [0, -S] : [0]) for (const dy of y0 < 0 ? [0, S] : y1 > S ? [0, -S] : [0]) f(dx, dy); };
+      const path = (P, dx, dy, open) => { x.beginPath(); P.forEach((p, i) => (i ? x.lineTo(p[0] + dx, p[1] + dy) : x.moveTo(p[0] + dx, p[1] + dy))); if (!open) x.closePath(); };
+      const fill = (P, st) => { let a = 1e9, b = 1e9, d = -1e9, e = -1e9; for (const p of P) { a = Math.min(a, p[0]); b = Math.min(b, p[1]); d = Math.max(d, p[0]); e = Math.max(e, p[1]); } wrap(a, b, d, e, (dx, dy) => { x.fillStyle = st; path(P, dx, dy); x.fill(); }); };
+      const line = (P, st, w) => { let a = 1e9, b = 1e9, d = -1e9, e = -1e9; for (const p of P) { a = Math.min(a, p[0] - w); b = Math.min(b, p[1] - w); d = Math.max(d, p[0] + w); e = Math.max(e, p[1] + w); } wrap(a, b, d, e, (dx, dy) => { x.strokeStyle = st; x.lineWidth = w; path(P, dx, dy, true); x.stroke(); }); };
+      const B = [0.02, 0.2, 0.34, 0.53, 0.7, 0.87].map(v => v * S), edge = (j, px) => { const k = j % 6; return B[k] + (j >= 6 ? S : 0) + Math.sin(px / S * TAU * (1 + k % 2) + k * 1.7) * 15 + Math.sin(px / S * TAU * (4 + k % 3) + k) * 7; };
+      x.lineCap = 'round'; x.fillStyle = ink(0.17, 0.12, 0); x.fillRect(0, 0, S, S);
+      for (let j = 0; j < 6; j++) {   // (the flows: columns broken into blocks, each with a lit top and a dark foot)
+        const hf = rr(0.03, 0.32), vf = rr(0.43, 0.56), W = []; let sum = 0; while (sum < S) { const w = rr(20, 66); W.push(w); sum += w; } const X = [0]; for (const w of W) X.push(X[X.length - 1] + w * S / sum);
+        const bx = (k, f) => X[k] + (k === W.length || k === 0 ? 0 : Math.sin(f * 3.1 + k * 2.3) * 6 + (f - 0.5) * 9 * Math.sin(k * 1.3)), Y = (px, f) => lerp(edge(j, px), edge(j + 1, px), f);
+        for (let k = 0; k < W.length; k++) for (let f = 0; f < 0.995;) {
+          let f1 = f + rr(0.15, 0.5); if (f1 > 0.88) f1 = 1; const g = rr(0.8, 2.4), jt = () => rr(-2.6, 2.6), a = bx(k, f) + g, b = bx(k + 1, f) - g, a1 = bx(k, f1) + g, b1 = bx(k + 1, f1) - g, m = (a + b) / 2, v = vf * rr(0.72, 1.3), h = hf + rr(-0.05, 0.12);
+          const P = [[a, Y(a, f) + g + jt()], [m + jt(), Y(m, f) + g + jt() - 1], [b, Y(b, f) + g + jt()], [(b + b1) / 2 + jt(), Y(b, (f + f1) / 2)], [b1, Y(b1, f1) - g + jt()], [(a1 + b1) / 2 + jt(), Y(m, f1) - g + jt()], [a1, Y(a1, f1) - g + jt()], [(a + a1) / 2 + jt(), Y(a, (f + f1) / 2)]], C = [(a + b + a1 + b1) / 4 + rr(-6, 6), Y(m, (f + f1) / 2) + rr(-8, 8)];
+          fill(P, ink(v, h, 0)); fill([P[0], P[1], P[2], C], ink(v * 1.32, h, 0, 0.75)); fill([P[7], P[0], C], ink(v * 1.12, h, 0, 0.7)); fill([P[4], P[5], P[6], C], ink(v * 0.62, h, 0, 0.75)); fill([P[2], P[3], P[4], C], ink(v * 0.8, h, 0, 0.6));
+          line([P[0], P[1], P[2]], ink(v * 1.6, h, 0, 0.7), 1.6); if (R() < 0.45) line([P[1 + Math.floor(R() * 2)], [C[0] + jt() * 2, C[1]], P[5]], ink(0.16, h, 0, 0.7), 1.3);
+          f = f1;
+        }
+      }
+      for (let k = 0; k < 2600; k++) { const px = R() * S, py = R() * S, r = rr(0.8, 2.6), v = R() < 0.5 ? 0.2 : 0.8; wrap(px - r, py - r, px + r, py + r, (dx, dy) => { x.fillStyle = ink(v, 0.2, 0, 0.4); x.beginPath(); x.arc(px + dx, py + dy, r, 0, TAU); x.fill(); }); }   // (pits and grains)
+      for (let j = 0; j < 6; j++) {   // (the tuff and clinker between two flows)
+        const th = rr(12, 32), U = [], D = []; for (let i = 0; i <= 32; i++) { const px = i / 32 * S; U.push([px, edge(j, px) - th * (0.62 + 0.3 * Math.sin(px / S * TAU * 3 + j)) ]); D.unshift([px, edge(j, px) + th * 0.25]); }
+        fill(U.concat(D), ink(0.5, 0.86, 0)); for (let k = 0; k < 420; k++) { const px = R() * S, r = rr(1.6, 6.5), py = edge(j, px) - th * rr(-0.3, 0.95), v = rr(0.36, 0.82), h = rr(0.5, 1); wrap(px - r, py - r, px + r, py + r, (dx, dy) => { x.fillStyle = ink(v * 0.5, h, 0, 0.7); x.beginPath(); x.arc(px + dx + 1, py + dy + 1.4, r, 0, TAU); x.fill(); x.fillStyle = ink(v, h, 0); x.beginPath(); x.ellipse(px + dx, py + dy, r, r * 0.75, k, 0, TAU); x.fill(); }); }
+        for (let k = 0; k < 7; k++) { const px = R() * S, w = rr(5, 24), l = rr(60, 190), y0 = edge(j, px); fill([[px - w, y0], [px + w, y0], [px + w * 0.5, y0 + l * 0.7], [px, y0 + l], [px - w * 0.5, y0 + l * 0.6]], ink(0.16, 0.25, 0, 0.26)); }   // (water stains)
+      }
+      for (let k = 0; k < 300; k++) { const px = R() * S, py = R() * S, r = rr(1.5, 7), n = 6, P = []; for (let i = 0; i < n; i++) P.push([px + Math.cos(i / n * TAU) * r * rr(0.6, 1.2), py + Math.sin(i / n * TAU) * r * rr(0.6, 1.2)]); fill(P, ink(0.86, 0.3, 0, 0.34)); }   // (lichen)
+      // the plants: from the back to the front, dark to light
+      const leaf = (px, py, a, l, w, v, h) => { const ca = Math.cos(a), sa = Math.sin(a); fill([[px, py], [px + ca * l * 0.45 - sa * w, py + sa * l * 0.45 + ca * w], [px + ca * l, py + sa * l], [px + ca * l * 0.45 + sa * w, py + sa * l * 0.45 - ca * w]], ink(v, h, 1)); };
+      const strand = (px, py, l, v) => { let a = Math.PI / 2 + rr(-0.5, 0.5); for (let d = 0; d < l; d += 5.5) { a = lerp(a, Math.PI / 2, 0.25) + rr(-0.16, 0.16); px += Math.cos(a) * 5.5; py += Math.sin(a) * 5.5; const h = rr(0.15, 0.6); leaf(px, py, a + rr(0.6, 1.2), rr(6, 10), 2.4, v * rr(0.75, 1.25), h); leaf(px, py, a - rr(0.6, 1.2), rr(6, 10), 2.4, v * rr(0.75, 1.25), h); } };
+      const tuft = (px, py, l, n, v) => { for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + rr(-1.15, 1.15), d = l * rr(0.6, 1.1), ex = px + Math.cos(a) * d, ey = py + Math.sin(a) * d + d * d * 0.012 * Math.abs(Math.cos(a)); line([[px + rr(-4, 4), py], [(px + ex) / 2, (py + ey) / 2 - d * 0.12], [ex, ey]], ink(v * rr(0.7, 1.3), rr(0.4, 1), 1), rr(1.4, 2.4)); } };
+      for (let t = 0; t < 3; t++) for (let j = 0; j < 6; j++) { const v = [0.32, 0.56, 0.84][t]; let px = rr(0, 60);
+        while (px < S) { const w = rr(26, 150), long = 0.35 + R(), n = Math.round(w / 9); for (let k = 0; k < n; k++) { const u = R(), qx = px + u * w; strand(qx, edge(j, qx) + rr(-14, 4), rr(16, 100) * long * Math.sin(u * Math.PI), v); } for (let k = 0; k < w / 20; k++) { const qx = px + R() * w; tuft(qx, edge(j, qx) - rr(0, 10), rr(12, 30), 8, v); } px += w + rr(10, 120); } }
+      for (let k = 0; k < 74; k++) { const px = R() * S, py = R() * S, r = rr(11, 27), n = 5 + Math.floor(R() * 4); for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i / (n - 1) - 0.5) * 3, v = rr(0.45, 0.9), h = rr(0.2, 0.7); for (let d = 0.15; d < 1; d += 0.14) { const fx = px + Math.cos(a) * r * d, fy = py + Math.sin(a) * r * d + r * d * d * 0.55; leaf(fx, fy, a + 1.25, r * 0.36 * (1.1 - d), 1.7, v, h); leaf(fx, fy, a - 1.25, r * 0.36 * (1.1 - d), 1.7, v * 0.8, h); } } }   // (ferns)
+      for (let k = 0; k < 64; k++) { const px = R() * S, py = R() * S, r = rr(5, 12); for (let t = 0; t < 3; t++) for (let i = 0; i < 11; i++) leaf(px, py, i / 11 * TAU + t * 0.3, r * (1 - t * 0.28), r * 0.2, [0.5, 0.74, 0.98][t] * rr(0.88, 1.1), 0.55 + t * 0.18); }   // (aeonium)
+      RT = new THREE.CanvasTexture(c); RT.wrapS = RT.wrapT = THREE.RepeatWrapping; RT.anisotropy = 4;
+    }
+    if (!out.ownTex.includes(RT)) out.ownTex.push(RT); return RT;
+  }
   function ground(m, out) {   // (m: this build's own ground material, js/world-pikes.js pkGroundMat; the shared shader first, then the picture's own mean and the colour of the earth)
     const M = API.pkGMean, k = M / (GMEAN * (0.45 + 0.55 * GMEAN / M)), ks = M / (0.75 * GMEAN + 0.25 * M), first = m.onBeforeCompile, at = '  #if NUM_DIR_LIGHTS > 0\n    vec3 pkL';
-    m.map = groundTex(out);
+    m.map = groundTex(out); rockTex(out);
     m.onBeforeCompile = (sh, r) => {
-      first(sh, r);
-      sh.fragmentShader = sh.fragmentShader.replace(at, '  float pmB = pkT.b * ( 1.0 - pkSt ) * ( 1.0 - pkSc )' + PATCHY + ';\n  diffuseColor.rgb *= mix( mix( ' + k.toFixed(3) + ', ' + ks.toFixed(3) + ', pkSt ), 1.0, pkSc );\n  diffuseColor.rgb = mix( diffuseColor.rgb, ' + vec(EARTH) + ' * ( 0.35 + pkT.r ), pmB );\n' + at);
+      first(sh, r); sh.uniforms.pmRk = { value: RT };
+      const F = sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D pmRk;').replace('float pkE = 0.0,', 'float pmAm = 1.0, pkE = 0.0,').replace(at, [
+        '  float pmQ = texture2D( map, vUv * 0.047 + vec2( 0.13, 0.71 ), 5.5 ).b, pmB = pkT.b * ( 1.0 - pkSt ) * ( 1.0 - pkSc ) * smoothstep( 0.1, 0.24, pmQ );',   // (the bare patches come in groups: as PATCHY)
+        '  diffuseColor.rgb *= mix( mix( ' + k.toFixed(3) + ', ' + ks.toFixed(3) + ', pkSt ), 1.0, pkSc );',
+        '  diffuseColor.rgb = mix( diffuseColor.rgb, ' + vec(EARTH) + ' * ( 0.35 + pkT.r ), pmB );',
+        // the banks: past about 40 degrees the earth shows, then the basalt of the cut face, in patches some metres across with a ragged edge; seen from the
+        // side, the flows level across the whole slope; a bank in the shade still has the light of the open sky before it
+        '  if ( pkSc < 0.5 ) {',
+        '    vec3 pmNw = normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz ); float pmSl = 1.0 - pmNw.y;',
+        '    float pmK = ( pmSl - 0.3 ) * 4.0 + ( texture2D( map, vUv * 0.16 + vec2( 0.57, 0.23 ), 3.5 ).b - 0.3 ) * 1.6 + ( 0.42 - pkT.g ) * 0.9;',
+        '    pmAm = 1.1 + 0.8 * smoothstep( 0.1, 0.4, pmSl );',
+        '    if ( pmK > -0.4 ) {',
+        '      float pmY = vPkY * 0.0625 + pmQ * 0.3; vec3 pmF = mix( texture2D( pmRk, vec2( vUv.x * 0.625, pmY ) ).rgb, texture2D( pmRk, vec2( vUv.y * 0.625 + 0.37, pmY ) ).rgb, smoothstep( 0.4, 0.6, abs( pmNw.x ) / ( abs( pmNw.x ) + abs( pmNw.z ) + 1e-4 ) ) );',
+        '      vec3 pmC = mix( mix( vec3( 0.32, 0.325, 0.34 ), vec3( 0.42, 0.37, 0.32 ), smoothstep( 0.05, 0.45, pmF.g ) ), vec3( 0.52, 0.345, 0.24 ), smoothstep( 0.5, 0.95, pmF.g ) ) * ( 0.22 + 1.45 * pmF.r );',
+        '      pmC = mix( pmC, mix( vec3( 0.21, 0.32, 0.115 ), vec3( 0.42, 0.48, 0.18 ), pmF.g ) * ( 0.2 + 1.3 * pmF.r ), smoothstep( 0.35, 0.65, pmF.b ) );',
+        '      diffuseColor.rgb = mix( diffuseColor.rgb, ' + vec(EARTH) + ' * ( 0.3 + pkT.r ), 0.75 * smoothstep( -0.4, 0.0, pmK ) * ( 1.0 - pkW ) );',
+        '      diffuseColor.rgb = mix( diffuseColor.rgb, pmC, smoothstep( 0.0, 0.22, pmK + ( pmF.r - 0.5 ) * 0.5 ) * ( 1.0 - pkW ) );',
+        '    }',
+        '  }'].join('\n') + '\n' + at).replace('reflectedLight.indirectDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb );', 'reflectedLight.indirectDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * pmAm;');
+      if (!/pmAm;/.test(F)) throw new Error('portomoniz: ground shader');
     };
-    m.customProgramCacheKey = () => 'pkGround2-pm'; m.needsUpdate = true;
+    m.customProgramCacheKey = () => 'pkGround3-pm'; m.needsUpdate = true;
   }
   // the strip between the asphalt and the barrier and the banks beside it (this build's own material, js/world-prelaz.js gMat): the same picture at the
   // same scale and place, so the grass runs on from the slope to the road; the relief towards the sun as on the slopes, a little less bare earth
@@ -549,7 +612,7 @@
     if (C[1] <= C[0] || C[1] <= C[2]) return;
     const a = patchAt(x, z, 34, 3), b = patchAt(x, z, 13, 47), u = 0.5 * sstep(0.5, 0.78, a * 0.65 + b * 0.35), d = 0.42 * sstep(0.56, 0.84, b * 0.7 + (1 - a) * 0.3), l = (C[0] + C[1] + C[2]) / 1.17;
     C[0] = lerp(lerp(C[0], 0.3 * l, u), 0.47 * l, d); C[1] = lerp(lerp(C[1], 0.45 * l, u), 0.44 * l, d); C[2] = lerp(lerp(C[2], 0.17 * l, u), 0.25 * l, d);
-    const sl = caSlope(x, z); if (sl > 0.9) { const r = sstep(0.9, 1.4, sl) * (0.3 + 0.6 * sstep(0.35, 0.62, patchAt(x, z, 8, 83))); C[0] = lerp(C[0], 0.42, r); C[1] = lerp(C[1], 0.385, r); C[2] = lerp(C[2], 0.335, r); }
+    const sl = caSlope(x, z); if (sl > 0.9) { const r = sstep(0.9, 1.4, sl) * 0.35; C[0] = lerp(C[0], 0.42, r); C[1] = lerp(C[1], 0.385, r); C[2] = lerp(C[2], 0.335, r); }
   };
   // beside the asphalt the grass comes up to its edge in most places, with bare gritty stretches between (the shared builder draws one brown strip, the
   // same for the whole length); in the village, from the first houses by the shore on, the edge is bare more often
@@ -652,7 +715,7 @@
      (geodiversidade.madeira.gov.pt, the geosites of Porto Moniz): broken faces that step out of the slope and run back into it, the ground's
      own colour on their tops ---- */
   function ledges({ kit, tread, seaY, sFin, lcAt, excluded, st }) {
-    const lvl = 3.7, RK = rng(LOOK.seed + 33), G = caGround, K = KIT.rock;
+    const lvl = 3.7, RK = rng(LOOK.seed + 33), G = caGround;
     for (const r0 of contours(seaY + 1.3, lvl, 1.2, 25, T.startS - 120, Math.min(T.len - 4, sFin + 180))) {
       const Q = thinned(r0, 0.25, 3).map((p) => {
         const gx = (G(p.x + 2, p.z) - G(p.x - 2, p.z)) / 4, gz = (G(p.x, p.z + 2) - G(p.x, p.z - 2)) / 4, s = Math.hypot(gx, gz), c = lcAt(p.x, p.z), bare = c === 4 || c === 7;
@@ -670,9 +733,9 @@
             E.wx = E.x - E.ux * E.d; E.wz = E.z - E.uz * E.d; E.y0 = G(E.wx, E.wz) - 0.45; E.y1 = Math.max(E.y0 + 0.5, E.yT + E.h); E.bx = E.x + E.ux * (0.5 + Math.max(0, E.h) / E.s); E.bz = E.z + E.uz * (0.5 + Math.max(0, E.h) / E.s); E.yb = G(E.bx, E.bz) - 0.06; E.g = API.plGCol(E.bx, E.bz);
           });
           for (let n = 0; n + 1 < q.length; n++) {
-            const A = q[n], B = q[n + 1], u1 = u + Math.hypot(B.wx - A.wx, B.wz - A.wz) * KU, g = kit.get(A.x, A.z), w = 0.86 + RK() * 0.28, hi = [col[0] * w, col[1] * w, col[2] * w], lo = [hi[0] * 0.62, hi[1] * 0.64, hi[2] * 0.6], f = (E) => Math.max(K[0], K[1] - (E.y1 - E.y0) / K[2] * (K[1] - K[0])), tf = (E) => [lerp(E.g[0], 0.47, 0.35), lerp(E.g[1], 0.44, 0.35), lerp(E.g[2], 0.38, 0.35)], lean = 0.18;
+            const A = q[n], B = q[n + 1], u1 = u + Math.hypot(B.wx - A.wx, B.wz - A.wz) * KU, w = 0.86 + RK() * 0.28, hi = [col[0] * w, col[1] * w, col[2] * w], lo = [hi[0] * 0.62, hi[1] * 0.64, hi[2] * 0.6], tf = (E) => [lerp(E.g[0], 0.47, 0.35), lerp(E.g[1], 0.44, 0.35), lerp(E.g[2], 0.38, 0.35)], lean = 0.18;
             const a0 = [A.wx, A.y0, A.wz], b0 = [B.wx, B.y0, B.wz], a1 = [A.wx + A.ux * lean, A.y1, A.wz + A.uz * lean], b1 = [B.wx + B.ux * lean, B.y1, B.wz + B.uz * lean], inn = [(A.x + B.x) / 2 + A.ux * 2, (A.y0 + A.y1) / 2, (A.z + B.z) / 2 + A.uz * 2];
-            g.quadO(a0, b0, b1, a1, null, inn, [[u, f(A)], [u1, f(B)], [u1, K[1]], [u, K[1]]], [lo, lo, hi, hi]);
+            const wu = (p) => [p[0] / 10, -p[2] / 10]; tread.get(A.x, A.z).quadO(a0, b0, b1, a1, null, inn, [a0, b0, b1, a1].map(wu), [lo, lo, hi, hi]);   // (its face: the basalt of the ground's own shader, so the flows run on from the slope)
             const tp = [a1, b1, [B.bx, B.yb, B.bz], [A.bx, A.yb, A.bz]]; tread.get(A.x, A.z).quadUp(...tp, [tf(A), tf(B), B.g, A.g], tp.map(p => [p[0] / 10, -p[2] / 10]));   // (its top: the ground's own picture)
             u = u1; st.ledges = (st.ledges || 0) + 1;
           }
