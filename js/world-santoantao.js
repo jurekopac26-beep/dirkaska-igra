@@ -255,16 +255,23 @@ vec3 saPave( vec3 c, vec2 p, float o ) {
   function saVerge(m, wet) {
     const tx = saGroundTex();
     m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, { saTurfT: { value: tx.turf }, saWallT: { value: tx.wall }, saRockT: { value: tx.rock }, saClumpT: { value: tx.clump }, saEdgeT: { value: tx.edge }, saWet: { value: wet } });
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSaP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSaP = position.xz;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vSaP;\nuniform sampler2D saTurfT, saWallT, saRockT, saClumpT, saEdgeT;\nuniform vec3 saWet;' + SA_PAVE).replace('#include <map_fragment>', '').replace('#include <color_fragment>', `#include <color_fragment>
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSaP, vSaN;\nvarying float vSaD;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSaP = position; vSaN = normal; vSaD = length( ( modelViewMatrix * vec4( position, 1.0 ) ).xyz );');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSaP, vSaN;\nvarying float vSaD;\nuniform sampler2D saWallT, saEdgeT;\nuniform vec3 saWet;' + SA_GLSL + SA_PAVE).replace('#include <map_fragment>', '').replace('#include <color_fragment>', `#include <color_fragment>
   if ( vUv.x > 1000.0 ) { vec2 q = vec2( vUv.x - 2000.0, vUv.y ) * 10.0; diffuseColor.rgb *= texture2D( saWallT, vec2( q.x / 8.0, q.y / 4.0 ) ).rgb * 2.0 * ( 0.78 + 0.44 * texture2D( saRockT, q / 37.0 ).b ); }
-  else { vec2 p = vSaP; vec3 so = texture2D( saRockT, p / 2.9 ).rgb, md = texture2D( saRockT, p.yx / 19.0 ).rgb;
+  else { vec2 p = vSaP.xz; vec3 so = texture2D( saRockT, p / 2.9 ).rgb, md = texture2D( saRockT, p.yx / 19.0 ).rgb, cl = texture2D( saClumpT, p / 3.3 ).rgb;
+    float wt = texture2D( saRockT, p / 43.0 ).b, t = vUv.x < - 7500.0 ? abs( vUv.y ) : 0.0, rg = ( cl.g - 0.5 ) * 0.5 + ( md.g - 0.5 ) * 0.7;   // (t: the point of the section, 1 the ditch's near lip, 2 its bottom, 3 the top of the bank, 4 the slope)
     vec3 g = mix( diffuseColor.rgb, dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) * vec3( 1.07, 0.99, 0.79 ), 0.6 );
     g *= mix( vec3( 1.0 ), texture2D( saTurfT, p / 4.3 ).rgb * 2.0, 0.9 ) * mix( vec3( 1.0 ), texture2D( saTurfT, vec2( p.y, - p.x ) / 15.7 ).rgb * 2.0, 0.6 );
-    g = mix( g, vec3( 0.47, 0.42, 0.35 ) * ( 0.42 + 1.1 * so.r ), smoothstep( 0.5, 0.62, md.g * 0.7 + so.g * 0.3 ) * 0.78 );
-    if ( vUv.x < - 1000.0 ) { float s = - 2000.0 - vUv.x, sd = step( 0.0, vUv.y ), o = abs( vUv.y );
+    float dn = clamp( 0.66 + 1.7 * ( wt - 0.5 ) - 1.5 * ( md.g - 0.5 ), 0.0, 1.0 ) * ( 1.0 - 0.75 * exp( - ( t - 2.0 ) * ( t - 2.0 ) / 0.1 ) ), cv = smoothstep( 0.62 - 0.85 * dn, 0.9 - 0.8 * dn, cl.g );
+    g *= mix( vec3( 1.1, 1.03, 0.91 ), vec3( 0.8, 0.96, 0.76 ), smoothstep( 0.45, 0.62, wt ) ) * ( 0.6 + 0.8 * cl.r );   // (bleached on the dry rises, greener where the water stays)
+    g = mix( vec3( 0.44, 0.383, 0.312 ) * ( 0.42 + 1.1 * so.r ) * ( 0.84 + 0.32 * md.r ), g, cv );   // (tussocks, the earth and small stones between them)
+    if ( t > 1.5 ) { float s = - 8000.0 - vUv.x; vec3 bk = texture2D( saRockT, vec2( s / 2.3, t / 3.1 ) ).rgb;
+      vec3 bc = mix( vec3( 0.4, 0.335, 0.265 ), vec3( 0.47, 0.41, 0.34 ), wt ) * ( 0.36 + 1.2 * bk.r ) * mix( 1.0, 0.7, smoothstep( 2.5, 2.85, t ) );   // (the cut bank: earth and stones, darker under the sod)
+      g = mix( g, bc, smoothstep( 2.0, 2.3, t + rg * 0.5 ) * ( 1.0 - smoothstep( 2.7, 2.95, t + rg * 0.7 ) ) * 0.9 );
+      vec3 n = normalize( vSaN ); g = mix( g, saLook( diffuseColor.rgb * 0.8, p, vSaP.y, n, 1.0 - smoothstep( 0.5, 0.78, n.y ), vSaD ), smoothstep( 3.0, 3.7, t + rg ) ); }   // (the last metre is the slope's own ground, with a ragged limit)
+    if ( vUv.x < - 1000.0 && t == 0.0 ) { float s = - 2000.0 - vUv.x, sd = step( 0.0, vUv.y ), o = abs( vUv.y );
       float run = texture2D( saRockT, vec2( s / 67.0 + sd * 0.37, 0.31 ) ).b, spot = texture2D( saRockT, vec2( s / 13.0, 0.77 - sd * 0.4 ) ).g, lost = smoothstep( 0.49, 0.62, run * 0.6 + spot * 0.4 );   // (stretches where the edge has gone)
-      vec3 e = texture2D( saEdgeT, vec2( ( s + sd * 4.8 ) / 12.8, ( o - 4.2 ) / 1.6 ) ).rgb, cl = texture2D( saClumpT, p / 3.3 ).rgb;
+      vec3 e = texture2D( saEdgeT, vec2( ( s + sd * 4.8 ) / 12.8, ( o - 4.2 ) / 1.6 ) ).rgb;
       vec3 er = vec3( 0.42, 0.365, 0.297 ) * ( 0.46 + 1.04 * so.r ) * ( 0.8 + 0.4 * spot ) * ( 0.5 + e.r ) * ( 0.62 + 0.76 * cl.r );   // (the earth at the edge, darker beside the stones and the tufts)
       float kb = smoothstep( 4.45, 4.49, o ), th = mix( 1.02, mix( 0.62, 0.2, kb ), lost ), st = e.g * ( 1.0 - smoothstep( th - 0.04, th + 0.04, e.b ) );
       float pm = 1.0 - smoothstep( 4.22, 4.3, o + ( so.g - 0.5 ) * 0.16 );
@@ -781,7 +788,7 @@ vec3 saFarLook( vec3 c ) {
             a[j] = { p: [[o, up ? Math.min(-0.5, g - 0.1) : -0.08], [o + b.p[1][0] - b.p[0][0], -H - 0.6]], end: true }; } }
         return a; });
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
-      const fuv = (q, p) => [2000 + q * T.ds / 10, p[1] / 10], cuv = (q, o) => [2000 + q * T.ds / 10, o / 10];   // (upright faces: along the road and up the height; seen from above, as the ground, 10 m of a wall got 0.4 of the picture and its grit stood as upright planks; + 2000: masonry, saVerge. cuv: a coping seen from above)
+      const duv = (i, side, k) => [-8000 - i * T.ds, side * k], fuv = (q, p) => [2000 + q * T.ds / 10, p[1] / 10], cuv = (q, o) => [2000 + q * T.ds / 10, o / 10];   // (upright faces: along the road and up the height; seen from above, as the ground, 10 m of a wall got 0.4 of the picture and its grit stood as upright planks; + 2000: masonry, saVerge. cuv: a coping seen from above)
       const vn = (i) => { const a = Math.max(0, i - 1), b = Math.min(N - 1, i + 1), g = (T.hy[b] - T.hy[a]) / ((b - a) * T.ds), l = Math.hypot(g, 1); return [-T.tx[i] * g / l, 1 / l, -T.tz[i] * g / l]; };   // (the verge's normal: the road's grade)
       const vnk = (i, side, q, k) => {   // the normal at point k of a section: the grade along the road, the section's own slope across it, at its outer end the terrain's
         const o = side * q[k][0], x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; let X, Y = 1, Z;
@@ -801,7 +808,7 @@ vec3 saFarLook( vec3 c ) {
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
               if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6) && !(bi && bj)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[2][1], qj[2][1]) * 0.5), [fuv(i, a), fuv(i, b), fuv(j, c), fuv(j, d)], [copeC, ci[k + 1], cj[k + 1], copeC]);   // (the wall's face: out, over the drop)
               else if (k === 0) gv.quadON(a, b, c, d, vn(i), vn(i), vn(j), vn(j), Pt(i, side * (qi[0][0] + qi[1][0]) / 2, -5), ci[0], ci[1], cj[1], cj[0], [euv(i, side, qi[0][0]), euv(i, side, Math.max(6.2, qi[1][0])), euv(j, side, Math.max(6.2, qj[1][0])), euv(j, side, qj[0][0])]);   // (smooth: inside a tight bend the outer points meet in one place at different heights, flat triangles there are dark rays)
-              else if (!bi && !bj && qi[2][1] > -2.6 && qj[2][1] > -2.6) gv.quadON(a, b, c, d, vnk(i, side, qi, k), vnk(i, side, qi, k + 1), vnk(j, side, qj, k + 1), vnk(j, side, qj, k), Pt(i, side * (qi[k][0] + qi[k + 1][0]) / 2, -5), ci[k], ci[k + 1], cj[k + 1], cj[k], [wuv(a), wuv(b), wuv(c), wuv(d)]);   // (a rounded ditch and bank: of flat faces it was two straight dark lines)
+              else if (!bi && !bj && qi[2][1] > -2.6 && qj[2][1] > -2.6) gv.quadON(a, b, c, d, vnk(i, side, qi, k), vnk(i, side, qi, k + 1), vnk(j, side, qj, k + 1), vnk(j, side, qj, k), Pt(i, side * (qi[k][0] + qi[k + 1][0]) / 2, -5), ci[k], ci[k + 1], cj[k + 1], cj[k], [duv(i, side, k), duv(i, side, k + 1), duv(j, side, k + 1), duv(j, side, k)]);   // (a rounded ditch and bank: of flat faces it was two straight dark lines)
               else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], bi && bj && k === 2 ? [cuv(i, qi[2][0]), cuv(i, qi[3][0]), cuv(j, qj[3][0]), cuv(j, qj[2][0])] : [wuv(a), wuv(b), wuv(c), wuv(d)]); }
             const xi = wx[si][i], xj = wx[si][j];   // the wall down to the leg below: its battered face from the coping to the shelf, the shelf out to the lower barrier
             if (xi && xj) { const top = (q, b2) => Pt(q, side * b2.p[0][0], b2.p[0][1]), foot = (q, b2) => Pt(q, side * b2.p[1][0], b2.p[1][1]), A = top(i, xi), B = top(j, xj), C = foot(j, xj), D = foot(i, xi);
