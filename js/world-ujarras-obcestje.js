@@ -740,7 +740,7 @@
   // ---- the valley: the shared ground ends ~290 m from the road and the far view begins at ~470-640 m; between them the slopes and the floor of the
   // Orosi valley as the chase camera sees them (13 to 25 degrees below the horizon): the ground of the track's own heights (Copernicus GLO-30), its woods,
   // pastures and villages by the land cover (ESA WorldCover 2021, 16 m cells). The woods are rows of crowns turned to the road, the houses plain roofs ----
-  const DW = 512, DB = 128;   // the valley's own atlas: three endless bands of treetops (64 m long, 16 m high), then two lone trees, a mottled ground, plain white
+  const DW = 512, DB = 128;   // the valley's own atlas: six clumps of treetops (32 m wide, 16 m high), then two lone trees, a mottled ground, plain white
   let DT = null;
   function valleyTex() {
     if (DT) return DT;
@@ -752,17 +752,19 @@
       for (let v = -R0; v <= R0; v++) { const yy = Y + v; if (yy < y0 + 5 || yy >= y0 + DB) continue;
         for (let u = -R0; u <= R0; u++) { let xx = X + u; if (wrap) xx = (xx + DW) % DW; else if (xx < x0 + 3 || xx > x1 - 4) continue;
           const g = grain[(xx * 7 + yy * 131) & 4095], g2 = grain[((xx >> 1) * 13 + (yy >> 1) * 67) & 4095], d = Math.hypot(u, v) / r, e = d + (g2 - 0.5) * 0.45; if (e > 1) continue;
-          const nx = u / r, ny = -v / r, nz = Math.sqrt(Math.max(0, 1 - d * d)), li = Math.max(0, nx * -0.42 + ny * 0.8 + nz * 0.42), k = l * (0.42 + 0.72 * li) * (0.8 + 0.4 * g), q = (yy * DW + xx) * 4;
+          const nx = u / r, ny = -v / r, nz = Math.sqrt(Math.max(0, 1 - d * d)), li = Math.max(0, nx * -0.42 + ny * 0.8 + nz * 0.42), k = l * (0.52 + 0.54 * li) * (0.82 + 0.36 * g), q = (yy * DW + xx) * 4;
           o[q] = clamp(c[0] * k, 0, 255); o[q + 1] = clamp(c[1] * k, 0, 255); o[q + 2] = clamp(c[2] * k, 0, 255); o[q + 3] = 255; } } };
     // a crown: its balls from the back and the foot to the front and the top; the lower ones in the shade of the upper
     const crownAt = (x, top, rx, ry, c, l, y0, wrap, x0, x1) => {
       const n = Math.round(16 + rx * ry * 1.5), B = []; for (let i = 0; i < n; i++) { const a = rn() * TAU, t = Math.sqrt(rn()), h = 1 - 2 * Math.pow(rn(), 1.35); B.push([Math.cos(a) * t * Math.sqrt(Math.max(0.05, 1 - h * h * 0.8)), h, rn()]); }
       B.sort((p, q) => p[1] * 0.75 + p[2] * 0.6 - q[1] * 0.75 - q[2] * 0.6);
       for (const b of B) ball(x + b[0] * rx * M, y0 + DB - (top - ry + b[1] * ry * 0.92) * M, ra(0.6, 1.15) * M * (0.55 + rx * 0.09), c, l * (0.62 + 0.3 * (b[1] * 0.5 + 0.5) + 0.16 * b[2]), y0, wrap, x0, x1); };
-    const HUE = [[96, 118, 62], [84, 106, 58], [110, 126, 66], [120, 128, 74], [88, 112, 70], [104, 116, 56], [78, 98, 52]];
-    for (let b = 0; b < 3; b++) {
-      const y0 = b * DB; for (let y = y0 + 58; y < y0 + DB; y++) for (let x = 0; x < DW; x++) { const q = (y * DW + x) * 4, g = 0.7 + 0.6 * grain[(x * 31 + y * 57) & 4095]; o[q] = 34 * g; o[q + 1] = 44 * g; o[q + 2] = 25 * g; o[q + 3] = 255; }   // (the shade under the crowns)
-      for (const [row, l] of [[0, 0.8], [1, 0.98], [2, 0.9]]) { let x = ra(0, 5); while (x < 63.5) { const rx = ra(2.4, b === 1 && row < 2 ? 5.6 : 4.6), h = [ra(11, 14.9), ra(8, 12.4), ra(4.2, 7.4)][row]; crownAt((x + rx * 0.6) * M, h, rx, rx * ra(0.55, 0.85), HUE[Math.floor(rn() * HUE.length)], l * ra(0.86, 1.12), y0, true); x += rx * ra(row === 2 ? 1.5 : 1.15, row === 2 ? 2.6 : 1.6); } }
+    const HUE = [[88, 118, 62], [78, 106, 58], [100, 126, 66], [110, 126, 72], [80, 112, 70], [96, 116, 56], [72, 98, 52]];
+    // six clumps of a wood's edge, 32 m wide: three rows of crowns one before the other, lower and thinner towards both ends (no straight side), the shade between them
+    for (let b = 0; b < 3; b++) for (let e = 0; e < 2; e++) {
+      const y0 = b * DB, x0 = e * 256, x1 = x0 + 256, env = (m) => 1 - 0.62 * Math.pow(Math.abs(m / 16 - 1), 2.6);   // (m: metres from the clump's left end)
+      for (let x = x0 + 18; x < x1 - 18; x++) { const m = (x - x0) / M, y1 = y0 + DB - 10.4 * M * env(m) * (0.86 + 0.24 * grain[(x >> 3) & 4095]); for (let y = Math.round(y1); y < y0 + DB; y++) { const q = (y * DW + x) * 4, g = 0.7 + 0.6 * grain[(x * 31 + y * 57) & 4095]; o[q] = 40 * g; o[q + 1] = 52 * g; o[q + 2] = 29 * g; o[q + 3] = 255; } }
+      for (const [row, l] of [[0, 0.82], [1, 0.98], [2, 0.92]]) { let x = ra(2.6, 4.4); while (x < 29.6) { const rx = ra(2.3, b === 1 && row < 2 ? 4.8 : 4), xc = clamp(x + rx * 0.4, rx + 0.5, 31.5 - rx), h = [ra(11.4, 15), ra(7.6, 11.8), ra(4, 6.8)][row] * env(xc); crownAt(x0 + xc * M, Math.max(h, 2.6), rx, rx * ra(0.55, 0.85), HUE[Math.floor(rn() * HUE.length)], l * ra(0.88, 1.1), y0, false, x0, x1); x += rx * ra(row === 2 ? 1.5 : 1.15, row === 2 ? 2.4 : 1.6); } }
     }
     for (let k = 0; k < 2; k++) { const x0 = k * DB, y0 = 3 * DB, cx = x0 + DB / 2;
       for (let y = y0 + DB * 0.55; y < y0 + DB; y++) for (let x = Math.round(cx - 3); x <= cx + 3; x++) { const q = (Math.round(y) * DW + x) * 4; o[q] = 74; o[q + 1] = 64; o[q + 2] = 48; o[q + 3] = 255; }
@@ -770,7 +772,8 @@
     // the ground: tussocks, trodden and lush spots (drawn mirrored cell by cell, so it needs no seam)
     const lat = (m) => { const g = new Float32Array((m + 1) * (m + 1)); for (let i = 0; i < g.length; i++) g[i] = rn(); return (u, v) => { u *= m; v *= m; const i = Math.min(m - 1, u | 0), j = Math.min(m - 1, v | 0), a = u - i, c = v - j; return (g[j * (m + 1) + i] * (1 - a) + g[j * (m + 1) + i + 1] * a) * (1 - c) + (g[(j + 1) * (m + 1) + i] * (1 - a) + g[(j + 1) * (m + 1) + i + 1] * a) * c; }; }, n1 = lat(5), n2 = lat(14), n3 = lat(40);
     for (let y = 0; y < DB; y++) for (let x = 0; x < DB; x++) { const q = ((3 * DB + y) * DW + 2 * DB + x) * 4, f = 200 * (0.72 + 0.26 * n1(x / DB, y / DB) + 0.22 * n2(x / DB, y / DB) + 0.18 * n3(x / DB, y / DB)); o[q] = clamp(f, 0, 255); o[q + 1] = clamp(f, 0, 255); o[q + 2] = clamp(f, 0, 255); o[q + 3] = 255;
-      const w = q + DB * 4; o[w] = o[w + 1] = o[w + 2] = o[w + 3] = 255; }
+      const w = q + DB * 4, v = y - 64; o[w] = o[w + 1] = o[w + 2] = o[w + 3] = 255; if (v < 0) continue;   // (the upper half plain white; the lower one the roof of leaves of a chayote trellis, 20 x 10 m, a thinner line along each row of posts)
+      const k = (0.74 + 0.3 * n2(x / DB, v / 64) + 0.34 * (grain[((x >> 1) * 29 + (v >> 1) * 83) & 4095] - 0.5)) * ((v & 15) < 2 ? 0.66 : 1); o[w] = 104 * k; o[w + 1] = 134 * k; o[w + 2] = 58 * k; }
     // the mean colour of the bands' treetops and of the lone trees and the ground; clear texels take the mean (no dark rims in the smaller pictures)
     const mean = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], part = (x, y) => (y < 3 * DB ? 0 : x < 2 * DB ? 1 : 2);
     for (let y = 0; y < DW; y++) for (let x = 0; x < DW; x++) { const q = (y * DW + x) * 4, m = mean[part(x, y)]; if (o[q + 3] && !(y < 3 * DB && y % DB > 90) && !(y >= 3 * DB && x >= 3 * DB)) { m[0] += o[q]; m[1] += o[q + 1]; m[2] += o[q + 2]; m[3]++; } }
@@ -790,11 +793,12 @@
     for (let s = 0; s < T.finishS - T.startS; s += 40) { const i = Math.min(T.N - 3, Math.round((T.startS + s) / T.ds)), dx = T.px[i + 2] - T.px[i], dz = T.pz[i + 2] - T.pz[i], l = Math.hypot(dx, dz) || 1; cams.push([T.px[i], T.hy[i] + 5, T.pz[i], dx / l, dz / l]); }
     for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
       const x = G.x0 + (ti + 0.5) * L, z = G.z0 + (tj + 0.5) * L, d = API.vrDist(x, z); if (d < 190 || d > SEE) continue;
-      let lo = 1e9, vx = 0, vz = 0, w = 0; for (const [a, b] of [[0, 0], [-40, -40], [40, -40], [-40, 40], [40, 40]]) lo = Math.min(lo, API.vrGround(x + a, z + b));
+      let vx = 0, vz = 0, w = 0; const pt = [[0, 0], [-40, -40], [40, -40], [-40, 40], [40, 40]].map(([a, b]) => [x + a, API.vrGround(x + a, z + b), z + b]);
       for (const c of cams) {
-        const dx = x - c[0], dz = z - c[2], l = Math.hypot(dx, dz); if (l > SEE + 40 || (c[1] - lo - 4) / l < 0.17) continue;
-        let ok = true; for (let k = 1; k < 10 && ok; k++) { const u = 0.08 + 0.084 * k; if (API.vrGround(c[0] + dx * u, c[2] + dz * u) > c[1] + (lo + 10 - c[1]) * u + 5) ok = false; }
-        if (!ok) continue; const f = dx * c[3] + dz * c[4] > 0.45 * l ? 1 : 0.02; vx -= dx / l * f; vz -= dz / l * f; w += f;   // (seen while driving forward: these decide where the crowns turn)
+        if (Math.hypot(x - c[0], z - c[2]) > SEE + 40) continue;
+        const seen = pt.some((p) => { const dx = p[0] - c[0], dz = p[2] - c[2], l = Math.hypot(dx, dz); if ((c[1] - p[1]) / l < 0.165) return false;
+          for (let k = 1; k < 10; k++) { const u = 0.08 + 0.084 * k; if (API.vrGround(c[0] + dx * u, c[2] + dz * u) > c[1] + (p[1] + 8 - c[1]) * u + 3) return false; } return true; });
+        if (!seen) continue; const dx = x - c[0], dz = z - c[2], l = Math.hypot(dx, dz), f = dx * c[3] + dz * c[4] > 0.45 * l ? 1 : 0.02; vx -= dx / l * f; vz -= dz / l * f; w += f;   // (seen while driving forward: these decide where the crowns turn)
       }
       if (w) { const l = Math.hypot(vx, vz) || 1; o.push([ti, tj, d, vx / l, vz / l]); }
     }
@@ -803,15 +807,22 @@
   const oneSided = (sh) => { sh.fragmentShader = sh.fragmentShader.split('( gl_FrontFacing ) ? vLightFront : vLightBack').join('vLightFront').split('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack').join('vIndirectFront'); };
   function valley(ctx, T, stats) {
     const G = API.VR.G, L = 100, tiles = valleyTiles(T); if (!tiles.length) return [];
-    const D = valleyTex(), P = new Map(), set = new Set(tiles.map((t) => t[0] * 1000 + t[1])), LC = API.vrLCf, H = API.vrGround, st = stats.valley = { tiles: tiles.length, cards: 0, lone: 0, fields: 0, houses: 0 };
+    const { hash } = World.ujarrasObcestje, D = valleyTex(), P = new Map(), set = new Set(tiles.map((t) => t[0] * 1000 + t[1])), LC = API.vrLCf, H = API.vrGround, st = stats.valley = { tiles: tiles.length, cards: 0, lone: 0, fields: 0, houses: 0 };
     const has = (x, z) => set.has(Math.floor((x - G.x0) / L) * 1000 + Math.floor((z - G.z0) / L)), buf = (x, z) => { const k = Math.floor((x - G.x0) / 400) * 1000 + Math.floor((z - G.z0) / 400); let b = P.get(k); if (!b) P.set(k, b = new Buf()); return b; };
     const wood = (x, z) => LC(x, z, 1) + LC(x, z, 6) + 0.6 * LC(x, z, 2), flat = [], houses = [], lin = [];
-    for (const [k, Q] of [[8, PAEZ], [6, WAYS[0]], [6, WAYS[1]]]) for (let i = 0; i < Q.length - 1; i++) { const l = Math.hypot(Q[i + 1][0] - Q[i][0], Q[i + 1][1] - Q[i][1]), m = Math.max(1, Math.round(l / 8)); for (let q = 0; q < m; q++) lin.push([Q[i][0] + (Q[i + 1][0] - Q[i][0]) * q / m, Q[i][1] + (Q[i + 1][1] - Q[i][1]) * q / m, k, (Q[i + 1][0] - Q[i][0]) / l, (Q[i + 1][1] - Q[i][1]) / l]); }
+    for (const [k, Q, e] of [[8, PAEZ, 0], [6, WAYS[0], 1], [6, WAYS[1], 2]]) for (let i = 0; i < Q.length - 1; i++) { const l = Math.hypot(Q[i + 1][0] - Q[i][0], Q[i + 1][1] - Q[i][1]), m = Math.max(1, Math.round(l / 8)); for (let q = 0; q < m; q++) lin.push([Q[i][0] + (Q[i + 1][0] - Q[i][0]) * q / m, Q[i][1] + (Q[i + 1][1] - Q[i][1]) * q / m, k, (Q[i + 1][0] - Q[i][0]) / l, (Q[i + 1][1] - Q[i][1]) / l, e]); }
     const onLine = (x, z, r) => { for (const p of lin) { const a = p[0] - x, b = p[1] - z, q = p[2] + r; if (a * a + b * b < q * q) return p; } return null; };
-    const U = (x, y) => [x / DW, y / DW], SOL = U(3.5 * DB, 3.5 * DB), gm = D.mean[2][0];
+    const U = (x, y) => [x / DW, y / DW], SOL = U(3.5 * DB, 3.2 * DB), gm = D.mean[2][0];
     const quad = (b, p, n, c, k) => b.q(...p.map((q) => b.v(q[0], q[1], q[2], n[0], n[1], n[2], c, k, SOL[0], SOL[1])));
     // the ground's colour: the pasture's own, the shade under the crowns, trodden earth among the houses
     const land = (x, z) => { const c = soil ? soil(x, z).slice() : [0.2, 0.22, 0.14], w = API.sstep(0.35, 0.75, wood(x, z)) * 0.75, t = LC(x, z, 3) * 0.3; return [0, 1, 2].map((i) => { const v = c[i] + ([0.06, 0.075, 0.045][i] - c[i]) * w; return (v + ([0.3, 0.27, 0.21][i] - v) * t) / gm; }); };
+    // the height of the 10 m mesh itself (not of the ground's formula), so that what lies on it neither floats nor sinks
+    const mesh = (x, z) => { const i = Math.floor((x - G.x0) / 10), j = Math.floor((z - G.z0) / 10), a = (x - G.x0) / 10 - i, c = (z - G.z0) / 10 - j, h = (p, q) => H(G.x0 + (i + p) * 10, G.z0 + (j + q) * 10), h0 = h(0, 0), h1 = h(1, 1); return a > c ? h0 + (h(1, 0) - h0) * a + (h1 - h(1, 0)) * c : h0 + (h(0, 1) - h0) * c + (h1 - h(0, 1)) * a; };
+    // the river Rio Paez and the unpaved roads (their courses: OSM), laid on the ground; where the river falls steeply it is white. That follows from the heights alone; the widths and the stony banks are an assumption
+    const ribbon = (p, q, w0, w1, lift, c) => { const e = (m, s, w) => { const x = m[0] - m[4] * w * s, z = m[1] + m[3] * w * s; return [x, mesh(x, z) + lift, z]; }; quad(buf(p[0], p[1]), [e(p, 1, w0), e(q, 1, w1), e(q, -1, w1), e(p, -1, w0)], [0, 1, 0], c, 1); };
+    for (let i = 0; i < lin.length - 1; i++) { const p = lin[i], q = lin[i + 1]; if (p[5] !== q[5] || !has(p[0], p[1]) || !has(q[0], q[1])) continue;
+      const w = (m) => m[5] ? 2.1 + hash(m[0] | 0, m[1] | 0) * 0.5 : 2.4 + hash(m[0] | 0, m[1] | 0) * 1.4, w0 = w(p), w1 = w(q); if (p[5]) { ribbon(p, q, w0, w1, 0.35, [0.5, 0.44, 0.35]); continue; }
+      const f = API.sstep(0.1, 0.3, Math.abs(H(q[0], q[1]) - H(p[0], p[1])) / Math.hypot(q[0] - p[0], q[1] - p[1])); ribbon(p, q, w0 + 2.6 + (i % 3), w1 + 2.6 + ((i + 1) % 3), 0.3, [0.4, 0.39, 0.34]); ribbon(p, q, w0, w1, 0.55, [0.3, 0.36, 0.33].map((v) => v + (0.74 - v) * f)); }
     // houses first (the crowns keep clear of them): on about every third built-up cell, along the road or the slope; place, size and colour are not from a source
     for (const [ti, tj, d, vx, vz] of tiles) { const rn = rng(9100 + ti * 131 + tj * 7);
       for (let j = 0; j < 6; j++) for (let i = 0; i < 6; i++) { const x = G.x0 + ti * L + (i + 0.25 + rn() * 0.5) * L / 6, z = G.z0 + tj * L + (j + 0.25 + rn() * 0.5) * L / 6, r1 = rn(), r2 = rn(), r3 = rn(), r4 = rn();
@@ -825,18 +836,28 @@
       for (const s of [1, -1]) quad(b, [at(-s * ex, s * ez, yl), at(s * ex, s * ez, yl), at(s * ex, 0, pk + 0.06), at(-s * ex, 0, pk + 0.06)], [-sa * s * 0.33, 1, ca * s * 0.33], Rf, 1);
       st.houses++;
     }
+    // chayote, the crop this valley is known for (docs/proge/ujarras.md, "Razlike"): flat roofs of leaves on trellises 2 m above the valley floor; which parcels carry it is not from a source
+    const inFlat = (x, z, m) => flat.some((f) => { const a = x - f[0], c = z - f[1]; return Math.abs(a * f[2] + c * f[3]) < f[4] + m && Math.abs(c * f[2] - a * f[3]) < f[5] + m; });
+    for (const [ti, tj] of tiles) { const rn = rng(5200 + ti * 131 + tj * 7);
+      for (let n = 0; n < 5; n++) { const x = G.x0 + (ti + rn()) * L, z = G.z0 + (tj + rn()) * L, a = 0.35 + (rn() - 0.5) * 0.3 + (rn() < 0.5 ? 0 : Math.PI / 2), lx = 16 + rn() * 20, wz = 11 + rn() * 12, k = 0.88 + rn() * 0.26, ca = Math.cos(a), sa = Math.sin(a), at = (s, t) => [x + ca * s - sa * t, z + sa * s + ca * t];
+        const E = [[0, 0], [lx, wz], [-lx, wz], [lx, -wz], [-lx, -wz], [lx, 0], [-lx, 0], [0, wz], [0, -wz]].map(([s, t]) => at(s, t)), hs = E.map((p) => H(p[0], p[1])), lo = Math.min(...hs); if (Math.max(...hs) - lo > 5 || lo > 70 || E.some((p) => !has(p[0], p[1]) || LC(p[0], p[1], 0) < 0.55 || onLine(p[0], p[1], 3))) continue;
+        const R1 = Math.hypot(lx, wz); if (flat.some((f) => Math.hypot(f[0] - x, f[1] - z) < Math.max(R1, Math.hypot(f[4], f[5])) + Math.min(wz, f[5]) + 2) || houses.some((h) => Math.hypot(h[0] - x, h[1] - z) < R1 + 7)) continue;
+        flat.push([x, z, ca, sa, lx, wz]); st.fields++; const b = buf(x, z), nx = Math.max(2, Math.round(lx / 5)), nz = Math.max(2, Math.round(wz / 5)), i0 = b.p.length / 3, T0 = 3 * DB, c = [k, k, k];
+        for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const p = at((i / nx * 2 - 1) * lx, (j / nz * 2 - 1) * wz), uv = U(T0 + (i % 2 ? DB - 3 : 3), T0 + 64 + (j % 2 ? 61 : 3)); b.v(p[0], mesh(p[0], p[1]) + 1.9 + (hash(i * 7 + ti, j * 5 + tj) - 0.5) * 0.5, p[1], 0, 1, 0, c, 1, uv[0], uv[1]); }
+        for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const q = i0 + j * (nx + 1) + i; b.q(q, q + nx + 1, q + nx + 2, q + 1); }
+        for (const [s0, t0, s1, t1] of [[-1, 1, 1, 1], [1, -1, -1, -1], [1, 1, 1, -1], [-1, -1, -1, 1]]) { const p = at(s0 * lx, t0 * wz), q = at(s1 * lx, t1 * wz), hp = mesh(p[0], p[1]), hq = mesh(q[0], q[1]); quad(b, [[p[0], hp - 0.4, p[1]], [q[0], hq - 0.4, q[1]], [q[0], hq + 1.9, q[1]], [p[0], hp + 1.9, p[1]]], [0, 1, 0], [0.09, 0.11, 0.06], 1); } } }
     for (const [ti, tj, d, vx, vz] of tiles) {
       const x0 = G.x0 + ti * L, z0 = G.z0 + tj * L, b = buf(x0 + 50, z0 + 50), rn = rng(7000 + ti * 131 + tj * 17), a0 = Math.atan2(vx, vz);
       if (d >= 290) {   // the ground where the shared one has ended, on the same 10 m nodes
         const at = b.p.length / 3; for (let j = 0; j <= 10; j++) for (let i = 0; i <= 10; i++) { const x = x0 + i * 10, z = z0 + j * 10, y = H(x, z), uv = U(2 * DB + (i % 2 ? DB - 4 : 4), 3 * DB + (j % 2 ? DB - 4 : 4)); b.v(x, y, z, H(x - 6, z) - H(x + 6, z), 12, H(x, z - 6) - H(x, z + 6), land(x, z), 1, uv[0], uv[1]); }
         for (let j = 0; j < 10; j++) for (let i = 0; i < 10; i++) { const q = at + j * 11 + i; b.q(q, q + 11, q + 12, q + 1); }
       }
-      // the woods: rows of treetops, one card to about 200 m2, turned to the viewer
+      // the woods: clumps of crowns, one card to about 200 m2, turned to the viewer
       for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) {
-        const x = x0 + (i + rn()) * L / 7, z = z0 + (j + rn()) * L / 7, r = [rn(), rn(), rn(), rn(), rn(), rn()], w = wood(x, z); if (onLine(x, z, 1) || houses.some((h) => Math.abs(h[0] - x) < 15 && Math.abs(h[1] - z) < 15 && Math.hypot(h[0] - x, h[1] - z) < 13)) continue;
+        const x = x0 + (i + rn()) * L / 7, z = z0 + (j + rn()) * L / 7, r = [rn(), rn(), rn(), rn(), rn(), rn()], w = wood(x, z); if (onLine(x, z, 1) || inFlat(x, z, w < 0.5 ? 3 : 9) || houses.some((h) => Math.abs(h[0] - x) < 15 && Math.abs(h[1] - z) < 15 && Math.hypot(h[0] - x, h[1] - z) < 13)) continue;
         const lone = w < 0.5; if (lone && r[0] > (LC(x, z, 3) > 0.4 ? 0.34 : 0.1)) continue;
-        const a = a0 + (r[1] - 0.5) * 1.1, hw = lone ? 6 + r[2] * 2.4 : 11 + r[2] * 6, hh = lone ? hw * 2 : 13 + r[3] * 5, sx = Math.cos(a) * hw, sz = -Math.sin(a) * hw, y = H(x, z) - (lone ? 0.4 : 1.6), bd = Math.floor(r[4] * 3), u0 = lone ? (r[4] < 0.5 ? 0 : 0.25) + 0.004 : r[5], u1 = lone ? u0 + 0.242 : u0 + hw * 2 / 64, v0 = lone ? (3 * DB + 2) / DW : (bd * DB + 4) / DW, v1 = lone ? 0.998 : ((bd + 1) * DB - 3) / DW;
-        const m = D.mean[lone ? 1 : 0], c = [0.25 / m[0], 0.275 / m[1], 0.18 / m[2]], k = 0.86 + r[5] * 0.28, nx = Math.sin(a) * 0.4, nz = Math.cos(a) * 0.4;
+        const a = a0 + (r[1] - 0.5) * 1.1, hw = (lone ? 6 : 13) + r[2] * (lone ? 2.4 : 5.5), hh = lone ? hw * 2 : hw * (0.86 + r[3] * 0.24), sx = Math.cos(a) * hw, sz = -Math.sin(a) * hw, y = H(x, z) - (lone ? 0.4 : 1.6), bd = Math.floor(r[4] * 3), ce = lone ? 0.25 : 0.5, fl = r[5] < 0.5, uo = ((r[4] * 24) % 2 < 1 ? 0 : ce) + 0.004, u0 = fl ? uo + ce - 0.008 : uo, u1 = fl ? uo : uo + ce - 0.008, v0 = lone ? (3 * DB + 2) / DW : (bd * DB + 4) / DW, v1 = lone ? 0.998 : ((bd + 1) * DB - 3) / DW;
+        const m = D.mean[lone ? 1 : 0], c = [0.215 / m[0], 0.255 / m[1], 0.158 / m[2]], k = 0.86 + r[3] * 0.28, nx = Math.sin(a) * 0.4, nz = Math.cos(a) * 0.4;
         b.q(b.v(x - sx, y, z - sz, nx, 0.9, nz, c, k * 0.72, u0, v1), b.v(x + sx, y, z + sz, nx, 0.9, nz, c, k * 0.72, u1, v1), b.v(x + sx, y + hh, z + sz, nx, 0.9, nz, c, k, u1, v0), b.v(x - sx, y + hh, z - sz, nx, 0.9, nz, c, k, u0, v0)); st[lone ? 'lone' : 'cards']++;
       }
     }
