@@ -150,8 +150,8 @@
       }
     } else {   // a plate that sweeps up behind the tail, fins under it
       const N = s === 1 ? 4 : 6, up = [0, 0.05, 0.1][s];
-      slab(-0.4, y0 - 0.02, D, y0 + up, W * 0.96, 0.016, s === 1 ? BP : CF);
-      for (let i = 0; i < N; i++) K.endplate([[X(D - 0.01), y0 + up], [X(-0.3), y0 - 0.01], [X(-0.24), y0 - 0.09], [X(D - 0.05), y0 - [0, 0.07, 0.1][s]]], (i / (N - 1) * 2 - 1) * W * 0.94, 0.014, s === 1 ? GR : CF2, o);
+      slab(-0.11, y0 - 0.005, D, y0 + up, W * 0.96, 0.016, s === 1 ? BP : CF);   // (from behind the mud flaps)
+      for (let i = 0; i < N; i++) K.endplate([[X(D - 0.01), y0 + up], [X(-0.1), y0 - 0.005], [X(-0.07), y0 - 0.09], [X(D - 0.05), y0 - [0, 0.07, 0.1][s]]], (i / (N - 1) * 2 - 1) * W * 0.94, 0.014, s === 1 ? GR : CF2, o);
     }
     const yb = F ? y0 : y0 + [0, 0.05, 0.1][s], xb = X(D + 0.0015), wb = F ? Wb : W * 0.96;   // (the blade's edge)
     fc(K, [[xb, yb - 0.008, -wb], [xb, yb - 0.008, wb], [xb, yb + 0.008, wb], [xb, yb + 0.008, -wb]], s === 1 ? GR : RED, [dir, 0, 0], o);
@@ -205,18 +205,20 @@
   // a lorry's: an air deflector on the cab's roof. m: x the roof's rear edge, xb where it starts, w half width; the roof itself: K.topY (or m.top)
   function usmernik(K, n, m) {
     const s = n < 10 ? 0 : n < 16 ? 1 : 2, P = K.paint, c = [BP, P, CF][s], o = { part: m.part }, L = m.xb - m.x, W = m.w, r = (x) => { const T = m.top; if (!T) return K.topY(x, 0); const a = T[0], b = T[T.length - 1]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); };
-    const h = [0.26, 0.52, 0.8][s] * (m.h || 1), t = (u) => h * (u < 0.5 ? 1.32 * u : 0.66 + 0.68 * (u - 0.5)), X = (u) => m.xb - L * u, Y = (u, d) => r(X(u)) + d;
-    const US = K.hi ? [0, 0.18, 0.42, 0.7, 1] : [0, 0.3, 0.65, 1], sec = (u) => { const w = W * (0.86 + 0.14 * u), y = 0.03 + t(u), q = Math.min(0.1, y * 0.5); return [[-w, -0.05], [-w, y - q], [-w + q * 1.3, y], [w - q * 1.3, y], [w, y - q], [w, -0.05]].map(([z, d]) => [X(u), Y(u, d), z]); };
+    const h = [0.26, 0.52, 0.8][s] * (m.h || 1), US = K.hi ? [0, 0.15, 0.32, 0.45, 0.55, 0.78, 1] : [0, 0.22, 0.45, 0.55, 1], cv = (u) => h * (1 - Math.pow(1 - u, 1.7));
+    const t = (u) => { let i = 1; while (i < US.length - 1 && u > US[i]) i++; const a = US[i - 1], b = US[i]; return cv(a) + (cv(b) - cv(a)) * (u - a) / (b - a); };   // (the skin's own height: flat between its sections)
+    const X = (u) => m.xb - L * u, Y = (u, d) => r(X(u)) + d, sec = (u) => { const w = W * (0.86 + 0.14 * u), y = 0.03 + t(u), q = Math.min(0.1, y * 0.5); return [[-w, -0.05], [-w, y - q], [-w + q * 1.3, y], [w - q * 1.3, y], [w, y - q], [w, -0.05]].map(([z, d]) => [X(u), Y(u, d), z]); };
     K.skin(US.map(sec), c, c, DK, o);   // (the curved front that lifts the air over the box; hollow and dark behind)
-    const y1 = Y(1, 0.03 + h), edge = (x, y, w, th, col) => K.wingPlank(x + 0.1, y - 0.03, x - [0.03, 0.1, 0.14][s], y + [0.004, 0.02, 0.035][s], th, -w, w, col, o);
-    edge(m.x, y1, W * 0.93, 0.022, [AL, BP, CF2][s]);
+    const y0 = r(m.x), y1 = Y(1, 0.03 + h), back = (z0, z1, ya, yb, col) => fc(K, [[m.x - 0.003, ya, z0], [m.x - 0.003, ya, z1], [m.x - 0.003, yb, z1], [m.x - 0.003, yb, z0]], col, [-1, 0, 0], o);
+    K.wingPlank(m.x + 0.1, y1 - 0.03, m.x - [0.03, 0.1, 0.14][s], y1 + [0.004, 0.02, 0.035][s], 0.022, -W * 0.93, W * 0.93, [AL, BP, CF2][s], o);
+    back(-W * 0.88, W * 0.88, y1 - 0.1, y1 - 0.04, [AL, P, AL][s]);   // its frame seen from behind: a rail along the top, a post at each side
     if (!s) return;
-    const g = (u0, u1, d0, d1, w, col) => { const q = (u, d) => [X(u), Y(u, 0.03 + t(u)) + d, 0]; const A = q(u0, d0), B = q(u1, d1); K.plate([[A[0], A[1], -w], [A[0], A[1], w], [B[0], B[1], w], [B[0], B[1], -w]], 0.012, col, o); };
-    g(0.44, 0.5, 0.008, 0.008, W * 0.62, s === 1 ? BP : RED);   // (a line across it)
+    for (const sd of [-1, 1]) back(sd * W * 0.9 - 0.05, sd * W * 0.9 + 0.05, y0 + 0.02, y1 - 0.12, s === 1 ? P : CF2);
+    const q = (u) => Y(u, 0.032 + t(u)), w = W * 0.62; fc(K, [[X(0.45), q(0.45), -w], [X(0.45), q(0.45), w], [X(0.55), q(0.55), w], [X(0.55), q(0.55), -w]], s === 1 ? BP : RED, [0, 1, 0], o);   // (a line across it)
     for (const sd of [-1, 1]) {   // the side fins behind the cab: they close the gap to the box
-      const b = [0, 0.2, 0.3][s], z = sd * (W + 0.004), y0 = r(m.x);
-      K.endplate([[X(0.72), Y(0.72, 0.02)], [m.x - b, y0 + 0.02], [m.x - b * 1.1, y1 + [0, 0.02, 0.1][s]], [m.x + 0.06, y1 + [0, 0.01, 0.04][s]], [X(0.72), Y(0.72, t(0.72) - 0.02)]], z, 0.024, s === 1 ? BP : CF2, o);
-      if (s === 2) fc(K, [[m.x - 0.33, y1 + 0.132, z - 0.013], [m.x - 0.33, y1 + 0.132, z + 0.013], [m.x + 0.06, y1 + 0.072, z + 0.013], [m.x + 0.06, y1 + 0.072, z - 0.013]], RED, [0, 1, 0], o);
+      const b = [0, 0.2, 0.3][s], z = sd * (W + 0.004), ya = y1 + [0, 0.02, 0.1][s], yb = y1 + [0, 0.01, 0.04][s];
+      K.endplate([[X(0.78), Y(0.78, 0.02)], [m.x - b, y0 + 0.02], [m.x - b * 1.1, ya], [m.x + 0.06, yb], [X(0.78), Y(0.78, t(0.78) - 0.02)]], z, 0.024, s === 1 ? P : CF2, o);
+      if (s === 2) fc(K, [[m.x - 0.33, ya + 0.002, z - 0.014], [m.x - 0.33, ya + 0.002, z + 0.014], [m.x + 0.06, yb + 0.002, z + 0.014], [m.x + 0.06, yb + 0.002, z - 0.014]], RED, [0, 1, 0], o);
     }
     if (s === 2) {   // a wing over its edge, on two stays
       K.wingPlank(m.x + 0.12, y1 + 0.13, m.x - 0.28, y1 + 0.2, 0.034, -W * 0.99, W * 0.99, CF, o); K.box(m.x - 0.285, y1 + 0.19, 0, 0.014, 0.03, W * 1.96, 0, RED, null, false, o);
