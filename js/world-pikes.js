@@ -2020,7 +2020,10 @@
   }
   function pkOpsUpdate(ops, t, car) {
     const dt = clamp(t - ops.t, 0, 0.1); ops.t = t;
-    if (!car) { pkOpsCast(ops, null, null); return; }   // (no car: everything casts, as built; the world's fingerprint does not depend on the last view)
+    if (!car) {
+      if (ops.fm) { const E = ops.fm.instanceMatrix.array; ops.F.forEach((f, k) => { f.lv = f.fr = 0; f.on = false; ops.flagM(E, k * 16, f, 0, -1.7); }); ops.fm.instanceMatrix.needsUpdate = true; ops.fm.visible = false; }   // the flags held out low, as built
+      pkOpsCast(ops, null, null); return;
+    }   // (no car: everything casts, as built; the world's fingerprint does not depend on the last view)
     const cx = car.x, cz = car.z, vx = car.vx || 0, vz = car.vz || 0;
     if (ops.fm) {   // flags: held out low; from ~60 m the arm goes up and waves, frantic while the car comes (and right by it), calmer once it has passed
       const E = ops.fm.instanceMatrix.array; let vis = false, ch = false;
@@ -3180,7 +3183,7 @@
     const fill = (fx, fz) => {   // the cells within RF + DR of (fx, fz), nearest first (their squares' distance); rc: how far round it every piece is in (less where CAP cut it)
       const c0 = Math.floor(fx / CS), c1 = Math.floor(fz / CS), R = RF + DR; let n = 0, rc = R;
       for (const w of win) { const x0 = (c0 + w[0]) * CS, z0 = (c1 + w[1]) * CS; w[2] = Math.hypot(Math.max(0, x0 - fx, fx - x0 - CS), Math.max(0, z0 - fz, fz - z0 - CS)); }
-      win.sort((p, q) => p[2] - q[2]);
+      win.sort((p, q) => p[2] - q[2] || p[0] - q[0] || p[1] - q[1]);   // (equal distances by the cell: not by the last view's order)
       for (const [a, b, dc] of win) { if (dc >= R) break; const sp = span.get(key(c0 + a, c1 + b)); if (!sp) continue; const m = Math.min(sp[1], CAP - n);
         if (m > 0) { const s0 = sp[0]; iP.array.set(sP.subarray(s0 * 4, (s0 + m) * 4), n * 4); iS.array.set(sS.subarray(s0 * 4, (s0 + m) * 4), n * 4); iC.array.set(sC.subarray(s0 * 3, (s0 + m) * 3), n * 3); iA.array.set(sA.subarray(s0 * 3, (s0 + m) * 3), n * 3); n += m; }
         if (m < sp[1]) { rc = dc; break; } }
