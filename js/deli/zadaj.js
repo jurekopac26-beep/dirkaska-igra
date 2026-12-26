@@ -120,15 +120,36 @@
 
   // ================================================================ auspuh: the exhaust's tips under the tail (and what of the system shows)
   DELI.twinExhaust = (n) => [3, 4, 10, 11, 13, 14, 16].includes(n);   // (the exhausts with a tip on each side: vlecne_kljuke's rear one in from them)
-  // option n's tips (0: the stock one) on a car's mount m: [[z, r]] (z across, its sign the side, the centre exits' near 0; r: its radius,
+  // The three on sale (docs/deli-stirje.md) grow from the car's own tip (m.r): 3 a slim chrome tip on each side and a small silencer; 10 a pair
+  // of tips on each side, a wide oval silencer, the pipes to the front; 16 a big slanted carbon shroud round two burnt titanium pipes on each side,
+  // the biggest silencer, banded, thicker pipes. (QUAD: the cars with four tips of their own: the first already in pairs, a little bigger. LONG: the cars
+  // with a whole system of their own: the first with pipes to the front too, their radius [the first's, more on the other two]. CANS: a silencer
+  // of the car's own bigger than all three: theirs, half its length along the car, half its height, half its width, its top, its x; ext: the first's tips reach to it)
+  const QUAD = { kondor: 1, modras: 1 };
+  const LONG = { gad: [0.028, 0.01], skobec: [0.02, 0], skorpijon: [0.016, 0], merjasec: [0.016, 0], kondor: [0.045, 0.024], sakal: [0.04, 0.019], sovadirka: [0.018, 0], mamut: [0.04, 0.024], jastreb: [0.014, 0], gozdar: [0.02, 0] };
+  const CANS = { modras: { rx: [0.15, 0.18, 0.2], ry: [0.1, 0.112, 0.125], w: [0.48, 0.5, 0.5], top: 0.51, x: -2.04 }, hrosc: { rx: [0.075, 0.085, 0.13], ry: [0.055, 0.058, 0.068], w: [0.32, 0.33, 0.335] }, pescenjak: { top: 0.672 }, superkombi: { ext: 1 } };
+  // option n's sizes on a car's (id) mount m: r (rx, ry: the shroud's) and |z| of its tips, can [rx, ry, w, top], pipe (their radius, 0: none), dx (the silencer's x)
+  const xSize = (n, m, id) => { const lv = [3, 10, 16].indexOf(n), Z = Math.abs(m.z), q = QUAD[id], C = CANS[id] || {}, lo = LONG[id] || [0, 0], W = Math.max(1.15 * Z, 0.2);
+    const s = { can: [(C.rx || [0.045, 0.085, 0.13])[lv], (C.ry || [0.045, 0.058, 0.068])[lv], C.w ? C.w[lv] : W + [0, 0, 0.015][lv], C.top || (m.drum != null ? m.drum : m.y - 0.065) + 0.055],
+      pipe: lv ? [0, 0.026, 0.037][lv] + lo[1] : lo[0], dx: C.x || (m.drumX != null ? m.drumX : m.x + 0.27), ext: C.ext };
+    if (n === 16) { s.rx = Math.max(q ? 0.118 : 0.1, m.r * 1.9); s.ry = Math.max(q ? 0.066 : 0.057, m.r * 1.15); s.z = [Math.max(Z - 0.02, s.rx + 0.012)]; return s; }
+    s.r = n === 3 ? Math.max(0.036, m.r * 1.06) : Math.max(0.041, m.r * (q ? 1.17 : 1)); const zo = Math.max(Z + 0.25 * s.r, 3.1 * s.r + 0.008); s.z = n === 10 || q ? [zo, zo - 2.1 * s.r] : [Math.max(Z, s.r + 0.008)]; return s; };
+  // how far out (|z|) option n reaches at x on a car's (id) mount m (its tips, silencer, pipes): the mud flaps keep clear of it
+  DELI.exhaustAt = (n, m, id, x) => { if (n !== 3 && n !== 10 && n !== 16) return Math.max(0, ...DELI.tips(n, m, id).map(([z, r]) => Math.abs(z) + r));
+    const s = xSize(n, m, id), X1 = m.x + m.len, PX = m.pipeX != null ? m.pipeX : 0.6, t = (PX - x) / (PX - X1);
+    return Math.max(x < X1 + 0.03 ? s.z[0] + (s.rx || s.r) : 0, Math.abs(x - s.dx) < s.can[0] + 0.02 ? s.can[2] : 0, s.pipe && t > 0 && t < 1 ? Math.abs(m.z) * (0.4 + 0.6 * t) + s.pipe : 0); };
+  // (the silencer of the three on sale: [its back edge's x, its top])
+  DELI.canEnd = (n, m, id) => { if (n !== 3 && n !== 10 && n !== 16) return null; const s = xSize(n, m, id); return [s.dx - s.can[0], s.can[3]]; };
+  // option n's tips (0: the stock one) on a car's (id) mount m: [[z, r]] (z across, its sign the side, the centre exits' near 0; r: its radius,
   // an oval's half width) for the kit round them (aero's diffuser and rear lips clear of them); as the switch below draws them: keep in step
-  DELI.tips = (n, m) => { const L_ = -m.z, R_ = m.z, C = m.mid ? -m.mid : 0, T = { 0: [[L_, m.r]], 1: [[L_, m.r * 0.95]], 2: [[L_, 0.042]], 3: [[L_, 0.036], [R_, 0.036]], 4: [[L_, 0.05], [R_, 0.05]],
-    5: [[L_, 0.055]], 6: [[L_, 0.046]], 7: [[L_, 0.065]], 8: [[L_, 0.046]], 9: [[L_, 0.05]], 10: [[L_, 0.042], [R_, 0.042]], 11: [[L_, 0.058], [R_, 0.058]],
+  DELI.tips = (n, m, id) => { if (n === 3 || n === 10 || n === 16) { const s = xSize(n, m, id); return s.z.flatMap((z) => [[-z, s.rx || s.r, s.ry || s.r], [z, s.rx || s.r, s.ry || s.r]]); }
+    const L_ = -m.z, R_ = m.z, C = m.mid ? -m.mid : 0, T = { 0: [[L_, m.r]], 1: [[L_, m.r * 0.95]], 2: [[L_, 0.042]], 4: [[L_, 0.05], [R_, 0.05]],
+    5: [[L_, 0.055]], 6: [[L_, 0.046]], 7: [[L_, 0.065]], 8: [[L_, 0.046]], 9: [[L_, 0.05]], 11: [[L_, 0.058], [R_, 0.058]],
     12: [[C - 0.08, 0.045], [C + 0.08, 0.045]], 13: [[L_, 0.045], [R_, 0.045]], 14: [[L_ * 0.86, 0.032], [L_ * 1.14, 0.032], [R_ * 0.86, 0.032], [R_ * 1.14, 0.032]],
-    15: [[C, 0.068]], 16: [[L_, 0.054], [R_, 0.054]] }; return T[n || 0] || []; };
+    15: [[C, 0.068]] }; return T[n || 0] || []; };
   DELI.centreCut = (n) => n === 12 ? 0.16 : n === 15 ? 0.12 : 0;   // (a centre exit's cut-out round its tips: its half width; aero's diffuser parts beside it; none off the middle, mid)
-  function auspuh(K, n, m) {
-    const X = m.x, Y = m.y, Z = m.z, r0 = m.r, L = m.len, q = seg(K, 14);
+  function auspuh(K, n, m, M) {
+    const X = m.x, Y = m.y, Z = m.z, r0 = m.r, L = m.len, q = seg(K, 14), lv3 = n === 3 || n === 10 || n === 16;
     K.part(m.part || 'body', () => {
       // a tip at z: radius r, its outer colour, the rim (its end) and, inside, a second wall (inner: its colour) a little out of it
       const hang = (x, y, z, r) => { if (m.hang != null) { const y0 = y + r * 0.5, y1 = m.hang + 0.004; K.rect(x, (y0 + y1) / 2, z, 0.02, y1 - y0, BLK, { dir: '-x' }); } };   // (hang: its rubber hanger up to a high floor: a flat strap, seen from behind)
@@ -142,7 +163,15 @@
       // the silencer: a drum across under the tail (rear silencer), along under the floor (forward: a pipe to it)
       const DY = m.drum != null ? m.drum : Y - 0.065, PY = m.pipe != null ? m.pipe : Y - 0.07, DX = m.drumX != null ? m.drumX : X + 0.27, PX = m.pipeX != null ? m.pipeX : 0.6;
       const drum = (col, z0, z1) => K.cyl([DX, DY, -Z * (z0 == null ? 1.15 : z0)], [DX, DY, Z * (z1 == null ? 0.3 : z1)], 0.055, col, { n: q });   // (DY: its middle, up against the floor)
-      const pipe = (z, col, x1) => K.cyl([X + L - 0.01, Y, z], [x1 || PX, PY, z * 0.4], 0.024, col, { n: 5 });   // (PY: its front end's height, up under the floor)
+      const pipe = (z, col, x1, r) => K.cyl([X + L - 0.01, Y, z], [x1 || PX, PY, z * 0.4], r || 0.024, col, { n: 5 });   // (PY: its front end's height, up under the floor)
+      // (can: an oval silencer across, rx along the car, ry up, its top where the drum's is, to |z| = w; bands: two straps round it in that colour)
+      const can = (col, bands) => { const [rx, ry, w, top] = sz.can, k = seg(K, 10), y = top - ry, Zs = bands ? [-1, -0.62, -0.5, 0.5, 0.62, 1] : [-1, 1];
+        K.skin(Zs.map((s) => Array.from({ length: k }, (_, i) => { const a = (i + 0.5) / k * Math.PI * 2; return [sz.dx + Math.cos(a) * rx, y + Math.sin(a) * ry, s * w]; })), bands ? (j) => j === 1 || j === 3 ? bands : col : col, col, col); };
+      // (shroud: a slanted oval carbon sleeve at z, two burnt titanium pipes out of it)
+      const shroud = (z, rx, ry) => { const k = seg(K, 12), ring = (x, s, sl) => Array.from({ length: k }, (_, i) => { const a = i / k * Math.PI * 2, u = Math.sin(a) * s; return [x - sl * u, Y + u * ry, z + Math.cos(a) * rx * s]; });
+        K.skin([ring(X + L, 0.86, 0), ring(X - 0.03, 1, 0.03)], CF, null, CF2); faceOut(K, ring(X - 0.0315, 0.86, 0.03), HOLE, [-1, 0, 0]); hang(X + L * 0.6, Y, z, ry);
+        for (const e of [-1, 1]) K.exhaust(X - 0.055, Y, z + e * rx * 0.42, ry * 0.56, 0.07, { col: TIB, hole: HOLE, n: seg(K, 10) }); };
+      const sz = lv3 ? xSize(n, m, M && M.id) : null, both = (fn) => { for (const z of sz.z) for (const sd of [-1, 1]) fn(sd * z); }, pipes = (col) => { if (sz.pipe) for (const z of [L_, R_]) pipe(z, col, 0, sz.pipe); };
       // (round: a centre exit's pipe from its drum's end out to |z| round.z, along beside the differential and the tank's foot (x[0] .. x[1]), then forward to the side pipes' front end; sd: its side)
       const past = (sd, col) => { const O = m.round, at = (x) => Y + (PY - Y) * (X + L - x) / (X + L - PX), P = [[DX, DY, sd * Z * 0.42], [O.x[0], at(O.x[0]), sd * O.z], [O.x[1], at(O.x[1]), sd * O.z], [PX, PY, sd * Z * 0.4]];
         for (let i = 0; i < 3; i++) K.bar(P[i], P[i + 1], 0.024, col, { n: 5 }); };
@@ -152,20 +181,20 @@
       switch (n) {
         case 1: drum(STEEL); tip(L_, r0 * 0.95, STEEL); break;                                             // zadnji lonec
         case 2: drum(DK); tip(L_, 0.042, CHR, { inner: DK, rim: CHR }); break;                             // športni
-        case 3: drum(DK, 1.15, 1.15); tip(L_, 0.036, CHR); tip(R_, 0.036, CHR); break;                    // dvojni
+        case 3: can(DK); pipes(DK); both((z) => tip(z, sz.r, CHR, { len: sz.ext ? sz.dx - X : L })); break;                           // dvojni
         case 4: drum(DK, 1.15, 1.15); oval(L_, 0.05, 0.03, CHR); oval(R_, 0.05, 0.03, CHR); valve(L_ * VZ); break;   // z loputo
         case 5: drum(DK); tip(L_, 0.055, [0.14, 0.14, 0.15], { inner: CHR, rim: [0.25, 0.25, 0.27] }); break;   // dirkalni
         case 6: pipe(L_, STEEL, -0.2); tip(L_, 0.046, STEEL, { len: 0.3, out: 0.02 }); break;             // ravni
         case 7: drum(DK); oval(L_, 0.065, 0.045, CF, { len: 0.22 }); tip(L_, 0.026, TI, { out: 0.006, len: 0.06 }); break;   // karbonski
         case 8: drum(TI); tip(L_, 0.046, TIB, { len: 0.06 }); K.exhaust(X + 0.06, Y, L_, 0.046, 0.06, { col: TIP, n: q }); K.exhaust(X + 0.12, Y, L_, 0.046, 0.1, { col: TIG, n: q }); break;   // titanov
         case 9: drum(DK); pipe(L_, STEEL); tip(L_, 0.05, CHR, { inner: DK, rim: CHR }); break;           // kolektor in lonec
-        case 10: drum(DK, 1.15, 1.15); pipe(L_, STEEL); pipe(R_, STEEL); tip(L_, 0.042, CHR, { inner: DK, rim: CHR }); tip(R_, 0.042, CHR, { inner: DK, rim: CHR }); break;   // cel sistem
+        case 10: can(STEEL); pipes(STEEL); both((z) => tip(z, sz.r, CHR, { inner: DK, rim: CHR })); break;   // cel sistem
         case 11: drum(DK, 1.15, 1.15); pipe(L_, STEEL); pipe(R_, STEEL); oval(L_, 0.058, 0.034, CHR); oval(R_, 0.058, 0.034, CHR); valve(L_ * VZ); valve(R_ * VZ); break;   // z loputo
         case 12: drum(DK, 0.5 - C / Z, 0.5 + C / Z); if (m.round) { past(-1, STEEL); past(1, STEEL); } else { pipe(C - 0.09, STEEL); pipe(C + 0.09, STEEL); } if (!C) cut(DELI.centreCut(12) * 2); tip(C - 0.08, 0.045, [0.16, 0.16, 0.17], { inner: CHR, rim: [0.3, 0.3, 0.32], out: 0.02 }); tip(C + 0.08, 0.045, [0.16, 0.16, 0.17], { inner: CHR, rim: [0.3, 0.3, 0.32], out: 0.02 }); break;   // dirkalni, sredinski
         case 13: drum(TI, 1.15, 1.15); pipe(L_, TI); pipe(R_, TI); tip(L_, 0.045, TIB, { inner: TIP, rim: TIG }); tip(R_, 0.045, TIB, { inner: TIP, rim: TIG }); break;   // titanov cel sistem
         case 14: drum(TI, 1.15, 1.15); pipe(L_, TI); pipe(R_, TI); for (const z of [L_ * 0.86, L_ * 1.14, R_ * 0.86, R_ * 1.14]) tip(z, 0.032, TIB, { rim: TIG, inner: TIP }); valve(L_ * (m.valve ? 0.86 : 0.6)); valve(R_ * (m.valve ? 0.86 : 0.6)); break;   // titanov z loputo
         case 15: drum(TI, 0.5 - C / Z, 0.5 + C / Z); if (m.round) past(-1, TI); else pipe(C, TI); if (!C) cut(DELI.centreCut(15) * 2); tip(C, 0.068, TIB, { inner: TIG, rim: TIP, out: 0.025 }); break;   // titanov, dirkalni
-        case 16: drum(TI, 1.15, 1.15); pipe(L_, TI); pipe(R_, TI); for (const z of [L_, R_]) { tip(z, 0.054, CF, { inner: TIB, rim: CF2, len: 0.16 }); K.exhaust(X + 0.16, Y, z, 0.04, 0.08, { col: TI, n: q }); } break;   // titanov s karbonskimi konci
+        case 16: can(TI, TIB); pipes(TI); both((z) => shroud(z, sz.rx, sz.ry)); break;   // titanov s karbonskimi konci
       }
     });
   }
@@ -302,10 +331,16 @@
   }
 
   // ================================================================ lovilci_blata: the flaps behind the wheels (the rear ones; 11 .. 16 all four)
+  // The three on sale grow (docs/deli-stirje.md): 1 a short narrow rubber on a steel strip, behind the rear wheels only; 13 all four, as
+  // wide as the wheel's arch and lower; 16 all four, reaching out past the body's side, on brackets and stays, the sills guarded
   // (zF, yF: the front flaps' own place across and heights, none: the rear's z, y; HROŠČ's short wings end low behind the front wheels, high behind the rear)
+  // (OWNF: the cars with flaps of their own at all four: there all three stand at all four wheels, the first already a little bigger than the stock ones)
+  const OWNF = { pescenjak: 1, zrcalni: 1, kamen: 1, skobec: 1, medved: 1, tur: 1, pterenec: 1, lev: 1, zlatica: 1, zmaj: 1, gams: 1, ris: 1, mrmot: 1 };
+  const DEEPF = { orel: 0.05, skobec: 0.02 };   // (the widest flaps' stays and bar shorter where the body round the wheels is deep, m)
   function lovilciBlata(K, n, m, M) {
-    const all = n >= 11, P = K.paint, S = K.strp, ma = M && M.def.mounts && M.def.mounts.spojler_strani;
-    const xF = DELI.skirts && DELI.skirts(K.fitted.spojler_strani) && ma && ma.sill ? Math.max(m.x[0], ma.sill[1] + 0.02) : m.x[0];   // (the front ones ahead of the aero kit's skirts)
+    const own = !!OWNF[M && M.id], all = n >= 11 || own, P = K.paint, S = K.strp, D = M && M.def.mounts || {}, ma = D.spojler_strani;
+    const sk = DELI.skirts && DELI.skirts(K.fitted.spojler_strani) && ma && ma.sill, xF = sk ? Math.max(m.x[0], ma.sill[1] + 0.02) : m.x[0];   // (the front ones ahead of a fitted side spoiler)
+    const tipZ = D.auspuh && K.fitted.auspuh ? DELI.exhaustAt(K.fitted.auspuh, D.auspuh, M.id, m.x[1]) + 0.012 : 0, kit = ma && (K.fitted.spojler_strani || K.fitted.spojler_zadaj);   // (the rear ones out past a fitted exhaust; beside a fitted side or lower rear spoiler they reach in less)
     // (parts: [front left, front right, rear left, rear right], each flap in a part of its own as the car's stock ones, rubber: no dents)
     const fp = (ax, sd, fn) => m.parts ? K.part(m.parts[ax * 2 + (sd > 0 ? 1 : 0)], fn, { noDent: true }) : fn();
     K.part(m.part || 'body', () => {
@@ -317,9 +352,16 @@
           const band = (col, v0, v1, f, th) => K.rect(x - (th || 0.008) / 2 - 0.001, f + (v0 + v1) / 2, zc, wz - 0.012, v1 - v0, col, o);
           // a shaped one (made to fit): its top following the arch out, the outer corner cut
           const shaped = (col, f) => { const q = [[top + 0.03, z0], [top, z1], [f + 0.03, z1], [f, z1 - 0.03], [f, z0]].map(([y, z]) => [x, y, sd * z]); K.plate(q, 0.01, col); };
+          // (the kart-narrow places of some cars, KOZOROG's 7 cm: at least 18 cm wide, in behind the tyre)
+          const zi = Math.min(z0, z1 - 0.18), h = top - foot, out = (v) => z1 + (ax === 0 && sk ? Math.min(v, 0.004) : kit && n < 16 ? Math.min(v, 0.01) : v), inn = (v) => { const a = zi - (kit ? Math.min(v, 0.02) : v); return ax === 1 ? Math.max(a, Math.min(tipZ, z1 - 0.16)) : a; };
+          // (cut: a plate a…b wide with its foot at f, the corners cut, c: the widest one's outer corner; over its shoulder, a third down, with an aero kit half, no wider than the stock place: the arch's flares stand there)
+          const cut = (col, th, a, b, f, c) => K.plate([[top + 0.02, a], ...(c ? [[top, Math.min(b, z1) - 0.01], [top - (kit ? 0.5 : 0.3) * h, Math.min(b, z1) - 0.01], [top - (kit ? 0.5 : 0.3) * h - 0.05, b]] : [[top, b], [f + 0.062, b]]), [f + (c || 0.012), b], [f, b - (c || 0.012)], [f, a + 0.012], [f + 0.012, a]].map(([y, z]) => [x, y, sd * z]), th, col);
+          const strip = (col, a, b, v0, v1, th) => K.rect(x - th / 2 - 0.0015, (v0 + v1) / 2, sd * (a + b) / 2, b - a, v1 - v0, col, o);
           const bracket = () => { for (const k of [0.25, 0.75]) K.box(x + 0.012, top - 0.02, sd * (z0 + wz * k), 0.03, 0.025, 0.012, 0, AL); };
           switch (n) {
-            case 1: flap(BLK, 0.008, foot); break;                                                         // gumijasti, črni
+            case 1: { const a = own ? zi : z1 - Math.min(0.72 * (z1 - zi), 0.24), b = own ? out(0.022) : z1 - 0.02, f = own ? foot - 0.015 : foot + 0.16 * h;   // gumijasti, črni
+              K.box(x, f, sd * (a + b) / 2, 0.01, top - f, b - a, 0, BLK, BLK, false);
+              K.box(x - 0.008, f + 0.62 * (top - f), sd * (a + b) / 2, 0.01, 0.02, b - a + 0.005, 0, AL); break; }
             case 2: flap(BLK, 0.008, foot); band(AL, 0.05, 0.07, foot); break;                             // lovilci blata
             case 3: flap(BLK, 0.008, foot); for (const [v0, v1] of [[0.005, 0.017], [top - foot - 0.017, top - foot - 0.005]]) band(RED, v0, v1, foot);
               for (const e of [-1, 1]) K.rect(F - 0.0005, (top + foot) / 2, zc + e * sd * (wz / 2 - 0.009), 0.012, top - foot - 0.01, RED, o); break;   // z robom
@@ -332,14 +374,20 @@
             case 10: shaped(P, foot); break;                                                               // za ta avto, barvni
             case 11: shaped(BLK, foot); break;                                                             // za vsa kolesa
             case 12: shaped(BLK, foot); bracket(); break;                                                  // z nosilci
-            case 13: flap(BLK, 0.006, foot - 0.035); band(WHT, 0.02, 0.06, foot - 0.035, 0.006); band(RED, top - foot + 0.005, top - foot + 0.025, foot - 0.035, 0.006); break;   // dirkalni, 4 mm
+            case 13: { const f = foot - (own ? 0.027 : 0.02), a = inn(own ? 0.02 : 0), b = out(own ? 0.045 : 0.004); cut(BLK, 0.006, a, b, f);   // dirkalni, 4 mm
+              strip(WHT, a + 0.004, b - 0.004, f + 0.03, f + 0.085, 0.006); strip(RED, a + 0.004, b - 0.004, f + 0.1, f + 0.12, 0.006);
+              K.box(x - 0.01, foot + 0.66 * h, sd * (a + b) / 2, 0.014, 0.025, b - a - 0.014, 0, AL); break; }
             case 14: flap([0.75, 0.08, 0.06], 0.01, foot - 0.035); band(WHT, 0.02, 0.05, foot - 0.035, 0.01); break;   // poliuretan
             case 15: flap(BLK, 0.008, foot - 0.035); band(WHT, 0.02, 0.06, foot - 0.035); bracket(); break;   // s ščitniki (the sills' guards below)
-            case 16: flap(S, 0.01, foot - 0.035); band(WHT, 0.02, 0.07, foot - 0.035, 0.01); band(P, 0.08, 0.1, foot - 0.035, 0.01); bracket(); break;   // tovarniški relijski
+            case 16: { const f = foot - 0.035, a = inn(0.05), b = out(0.07), q = DEEPF[M && M.id] || 0; cut(S, 0.012, a, b, f, 0.03);   // tovarniški relijski
+              strip(WHT, a + 0.006, b - 0.004, f + 0.04, f + 0.115, 0.012); strip(P, a + 0.006, b - 0.004, f + 0.13, f + 0.155, 0.012);
+              const bz = Math.min(b, z1); K.box(x - 0.0105, foot + 0.72 * h, sd * (a + bz + 2 * q) / 2, 0.009, 0.035, bz - a - 0.024 - 2 * q, 0, AL);
+              if (ax === 1) for (const k of [0.2, 0.8]) K.bar([x - 0.01, f + 0.17, sd * (a + (b - a) * k)], [x - (kit ? 0.02 : 0.045), top + 0.01 - q, sd * (a + (b - 0.08 - a) * k)], 0.007, AL, { n: 4 });
+              break; }
           }
         });
       }
-      if (n >= 15 && m.sill && !(DELI.skirts && DELI.skirts(K.fitted.spojler_strani))) for (const sd of [-1, 1]) { const [xa, xb, y, z] = m.sill;   // (the sills' guards: a black plate along each, between the flaps; a fitted side spoiler is there instead)
+      if (n >= 15 && m.sill && !sk) for (const sd of [-1, 1]) { const [xa, xb, y, z] = m.sill;   // (the sills' guards: a black plate along each, between the flaps; a fitted side spoiler is there instead)
         K.box((xa + xb) / 2, y, sd * z, xb - xa, 0.07, 0.012, 0, n === 16 ? [0.12, 0.12, 0.13] : BLK); }
     });
   }
