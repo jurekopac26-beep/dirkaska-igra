@@ -948,6 +948,105 @@
     }
     for (const e of CR.circ) exclPush(e.x, e.z, e.r);
 
+    /* ---- the rock walls beside the road. On the terrain's 5 m grid a cut face is a smooth slope of 60 degrees; here the face itself stands before it: beds between level
+       partings (the rows of the baked sandstone, js/world-realizem3.js), blocks between upright joints, ledges with soil on them, notches, a broken edge, a bed that leans out
+       over the one below; in the granite irregular blocks with sloping tops. After the sources: which rock and at what height (docs/proge/chapman.md); a guess: the single
+       block and ledge. Only drawn: the ground of the cars, the hills beside the road and the cameras stay as they were, and it stands behind the farthest place a car gets to.
+       SK.y(nn): the height of the ledge at a place on the wall (vrNear), null beside it ---- */
+    const SK = { C: [[], []], of: [new Int32Array(N).fill(-1), new Int32Array(N).fill(-1)], len: 0, idx: 0 };
+    {
+      const hi = LOD.tier > 1, DU = hi ? 1.3 : 2.3, HM = hi ? 17 : 13, QS = 0.6, QN = 42, BED = [0, 2.14, 3.92, 6.54, 7.2, 8.95, 10.64, 12.07, 14.24], RK = rng(3081), CH = 96;
+      const hs = (a, b, c) => { const v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return v - Math.floor(v); };
+      const md = (R) => ((R % 9) + 9) % 9, bed = (R) => BED[md(R)] + 16 * Math.floor(R / 9);
+      // the height of parting R at a column: in the sandstone the picture's own wave, in the granite sloping and uneven
+      const Y = (c, R) => { const b = bed(R), k = sstep(c.line - 3, c.line + 1, b); return b - 0.5 * Math.sin(c.u * 0.045) * k + (1 - k) * (0.5 * Math.sin(c.u * 0.31 + R * 0.5) + 0.26 * Math.sin(c.u * 0.83 + R * 0.6)); };
+      SK.Y = Y;
+      const ax = new Float32Array(N), az = new Float32Array(N);   // (the normals over +-8 m: on the inside of a bend the columns must not cross)
+      for (let i = 0; i < N; i++) { let a = 0, b = 0; for (let k = -4; k <= 4; k++) { const j = clamp(i + k, 0, N - 1); a += T.nx[j]; b += T.nz[j]; } const l = Math.hypot(a, b) || 1; ax[i] = a / l; az[i] = b / l; }
+      const lim = (c, y) => { const h = c.h, t = y - c.hy; if (h[0] >= t) return 0; for (let q = 1; q <= QN; q++) if (h[q] >= t) return (q - 1 + (t - h[q - 1]) / (h[q] - h[q - 1])) * QS; return QN * QS; };   // (how far back the ground reaches the height y)
+      const mesh = new Map(), chunk = (c, si) => { const k = Math.floor(c.s / CH) * 2 + si; let M = mesh.get(k); if (!M) mesh.set(k, M = { p: [], n: [], c: [], t: [], s: [], i: [] }); return M; };
+      // a joint is not a plumb line: its place along the wall changes from parting to parting (uu: the same in the picture)
+      const tw = (c, R) => (hs(c.k, R, 31) - 0.5) * DU * (bed(R) > c.line ? 0.5 : 0.85), uu = (c, R) => c.u + tw(c, R), pt = (c, q, y, R) => { const o = c.o + q, t = tw(c, R); return [c.x + c.nx * o + c.tx * t, y, c.z + c.nz * o + c.tz * t]; };
+      // a face of four points round it; n its outward normal (one per point), m the light on each point, uv in metres
+      const quad = (M, P4, n4, col, m4, uv4, st) => {
+        const [a, b, , d] = P4, e = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], f = [d[0] - a[0], d[1] - a[1], d[2] - a[2]], n0 = n4[0], v0 = M.p.length / 3;
+        const k = (e[1] * f[2] - e[2] * f[1]) * n0[0] + (e[2] * f[0] - e[0] * f[2]) * n0[1] + (e[0] * f[1] - e[1] * f[0]) * n0[2];
+        for (let q = 0; q < 4; q++) { const nn = n4[q], l = Math.hypot(nn[0], nn[1], nn[2]) || 1; M.p.push(P4[q][0], P4[q][1], P4[q][2]); M.n.push(nn[0] / l, nn[1] / l, nn[2] / l); M.c.push(col[0] * m4[q], col[1] * m4[q], col[2] * m4[q]); M.t.push(uv4[q][0] / 10, uv4[q][1] / 10); M.s.push(st); }
+        if (k > 0) M.i.push(v0, v0 + 1, v0 + 2, v0, v0 + 2, v0 + 3); else M.i.push(v0, v0 + 2, v0 + 1, v0, v0 + 3, v0 + 2); };
+      for (let si = 0; si < 2; si++) {
+        const sd = si ? 1 : -1, B = si ? T.br : T.bl, L = SK.C[si]; let u = 0;
+        // the columns, DU apart along the wall; o: where its foot stands (from the road's middle)
+        for (let s = 3; s < T.len - 3;) {
+          const f = s / T.ds, i = Math.min(N - 2, Math.floor(f)), v = f - i, j = i + 1, a = lerp(ax[i], ax[j], v), b = lerp(az[i], az[j], v), l = Math.hypot(a, b), nx = a / l * sd, nz = b / l * sd, bar = lerp(B[i], B[j], v);
+          const c = { k: L.length + si * 7919, s, i, u, tx: 0, tz: 0, x: lerp(T.px[i], T.px[j], v), z: lerp(T.pz[i], T.pz[j], v), hy: lerp(T.hy[i], T.hy[j], v), nx, nz, o: 0, no: !!(onBr[i] || onBr[j] || out.hillProbe.skip(i, sd)), h: null, top: 0, line: 0, r0: 0, q: null };
+          let o = Math.max(bar + Math.max(0.9, hillOut(i, si) + 0.5) + 0.6, w + 3.75);
+          for (const [ns, n0, n1, off] of out.hillProbe.nets) if (ns === sd && i >= n0 - 1 && i <= n1 + 1) o = Math.max(o, bar + off + 0.5);
+          let last = -1; for (let q = 0; q < 9; q += 0.5) if (excluded(c.x + nx * (o + q), c.z + nz * (o + q))) last = q;   // (behind whoever stands at its foot)
+          if (last > 7.5) c.no = true; else if (last >= 0) o += last + 0.9;
+          const gx = T.px[j] + ax[j] * sd * o - T.px[i] - ax[i] * sd * o, gz = T.pz[j] + az[j] * sd * o - T.pz[i] - az[i] * sd * o, g = (gx * (T.px[j] - T.px[i]) + gz * (T.pz[j] - T.pz[i])) / (T.ds * T.ds);   // (how long the wall is per metre of road)
+          if (g < 0.25) c.no = true;
+          c.o = o; L.push(c); if (SK.of[si][i] < 0) SK.of[si][i] = L.length - 1;
+          const st = clamp(DU / Math.max(g, 0.25), DU * 0.4, DU * 3); s += st; u += st * Math.max(g, 0.25);
+        }
+        for (let i = 1; i < N; i++) if (SK.of[si][i] < 0) SK.of[si][i] = SK.of[si][i - 1];
+        const n = L.length, W = Math.round(5 / DU), run = (F, W, f0) => L.map((c, k) => { if (c.no) return 0; let r = F ? -1e9 : 0, m = 0; for (let e = -W; e <= W; e++) { const d = L[k + e]; if (!d || d.no) continue; if (F) r = Math.max(r, f0(d)); else { r += f0(d); m++; } } return F ? r : r / m; });
+        { const a = run(1, W, c => c.o); L.forEach((c, k) => { c.o2 = a[k]; }); const b = run(0, W, c => c.o2); L.forEach((c, k) => { c.o = b[k]; const e = L[Math.max(0, k - 1)], f = L[Math.min(n - 1, k + 1)], x = f.x + f.nx * f.o - e.x - e.nx * e.o, z = f.z + f.nz * f.o - e.z - e.nz * e.o, l = Math.hypot(x, z) || 1; c.tx = x / l; c.tz = z / l; }); }
+        // the ground behind it, and how high the steep part of it goes
+        for (const c of L) { if (c.no) continue;
+          const g = (q) => chGround(c.x + c.nx * (c.o + q), c.z + c.nz * (c.o + q)) - c.hy; if (Math.max(g(5), g(9), g(13)) < 2) { c.no = true; continue; }
+          const h = c.h = new Float32Array(QN + 1); let m = -1e9; for (let q = 0; q <= QN; q++) h[q] = m = Math.max(m, g(q * QS));
+          let j0 = -1, gap = 0; for (let q = 0; q < QN - 1; q++) { const sl = (h[q + 2] - h[q]) / (2 * QS); if (j0 < 0) { if (q * QS > 8) break; if (sl > 0.85) j0 = q; } if (j0 >= 0) { if (sl > 0.65) { c.top = h[q + 2]; gap = 0; } else if (++gap > 3) break; } }
+          c.top = Math.min(c.top, HM + 2.5 * Math.sin(c.u * 0.041 + 1.3 * si)); if (c.top < h[0] + 1.6) { c.no = true; continue; }
+          c.line = 110 + (P.c4(c.x + c.nx * c.o, c.z + c.nz * c.o) - 0.5) * 50 - base; }
+        for (let a = 0; a < n;) { if (L[a].no) { a++; continue; } let b = a, m = 0; while (b < n && !L[b].no) { m = Math.max(m, L[b].top - L[b].h[0]); b++; }   // (no short pieces, they stood there like ruins; towards its ends the wall goes down into the slope)
+          const no = L[b - 1].u - L[a].u < (si ? 20 : 12) || m < (si ? 3.6 : 2.6); for (let k = a; k < b; k++) { const c = L[k]; if (no) c.no = true; else c.top = Math.min(c.top, c.h[0] + 0.8 + 0.7 * Math.min(c.u - L[a].u, L[b - 1].u - c.u)); } a = b; }
+        { const a = run(0, 2, c => c.top); L.forEach((c, k) => { c.top = Math.min(c.top, a[k]); }); }
+        for (const c of L) if (!c.no) { let R = Math.floor((c.hy + c.h[0]) / 16) * 9 - 2; while (Y(c, R + 1) < c.hy + c.h[0] + 0.1) R++; c.R0 = R; while (Y(c, R + 1) < c.hy + c.top + 0.5) R++; c.R1 = R - 1; }
+        const wall = (k) => k >= 0 && k < n - 1 && !L[k].no && !L[k + 1].no, Q = (k, R) => { const c = L[k]; return k >= 0 && k < n - 1 && c.q && R >= c.r0 && R < c.r0 + c.q.length ? c.q[R - c.r0] : NaN; };
+        // panels between the great joints, 4-12 m: each with its own first ledge and its own steps; then the blocks of every bed
+        for (let a = 0; a < n;) { if (!wall(a)) { a++; continue; }
+          let b = a + 1; const np = hi ? 3 + Math.floor(RK() * 7) : 2 + Math.floor(RK() * 4); while (b < a + np && wall(b)) b++;
+          let ra = 1e9, rb = -1e9; for (let k = a; k <= b; k++) { ra = Math.min(ra, L[k].R0); rb = Math.max(rb, L[k].R1); }
+          for (let k = a; k < b; k++) { const c = L[k]; c.r0 = ra; c.q = new Float32Array(Math.max(0, rb - ra + 1)).fill(NaN); }
+          const lm = (R, k0, k1) => { let m = 1e9; for (let k = k0; k <= k1; k++) if (R >= L[k].R0) m = Math.min(m, lim(L[k], Y(L[k], R))); return m > 1e8 ? 0 : m; };
+          const U = L[a].u, sw0 = 0.5 + 0.5 * Math.sin(U * 0.05 + 2 * Math.sin(U * 0.023)), D0 = 3 + 4.6 * (0.6 * sw0 + 0.4 * RK()), D = 1 + 1.5 * RK(), O = [], e0 = RK(); let oc = 0.3 + 1.3 * e0 * e0, first = true;
+          for (let R = ra; R <= rb + 1; R++) { const m = lm(R, a, b); if (m - oc > (first ? D0 : D)) { oc = Math.max(oc, m - 0.15 - 0.5 * hs(a, R, 5)); first = false; } O.push(oc); }
+          let was = null;
+          for (let R = ra; R <= rb; R++) { const o = O[R - ra], on = O[R - ra + 1], bedded = bed(R) > L[a].line - 1, now = [];
+            if (!bedded && was && O[R - ra - 1] === o && hs(a, R, 15) < 0.55) for (const x of was) now.push(x);   // (the granite: a block two or three rows tall)
+            else { const Rj = hs(a, R, 9) < 0.5 ? R - 1 : R;   // (a joint goes on through two beds, or it does not)
+              for (let k = a; k < b;) { const j7 = hs(k, Rj, 7); let e = k + 1 + Math.floor(bedded ? j7 * j7 * (hi ? 6.5 : 3.6) : j7 * (hi ? 3.4 : 2.2)); e = Math.min(b, e); const x = hs(k, R, 12); let q = o + (hs(k, R, 11) - 0.5) * (bedded ? 0.2 : 0.6) + (x < 0.08 ? -0.35 : x > 0.88 ? 0.4 : 0) + (bedded ? 0.62 * (hs(R, 5, 2) - 0.4) + (md(R) === 3 ? 0.35 : 0) : 0); if (on - o > 0.6 && hs(k, R, 13) < 0.3) q = on; now.push([k, e, q]); k = e; } }
+            for (const [k0, k1, q0] of now) { const q = clamp(q0, 0, Math.max(0, lm(R, k0, k1) - 0.05)); for (let k = k0; k < k1; k++) if (R <= Math.min(L[k].R1, L[k + 1].R1)) L[k].q[R - ra] = q; }
+            was = now; }
+          SK.len += L[b].u - L[a].u; a = b; }
+        // the faces
+        for (let a = 0; a < n - 1; a++) { const ca = L[a]; if (!ca.q) continue;
+          for (let R = ca.r0; R < ca.r0 + ca.q.length; R++) { const q = Q(a, R); if (q !== q || (a && Q(a - 1, R) === q && L[a - 1].b && L[a - 1].b[R] > a)) continue;
+            let b = a + 1; while (b < n - 1 && b - a < (bed(R) > ca.line - 1 ? 6 : 3) && Q(b, R) === q) b++; (ca.b = ca.b || {})[R] = b; for (let k = a + 1; k < b; k++) (L[k].b = L[k].b || {})[R] = b;
+            const cb = L[b], M = chunk(ca, si), g0 = Math.min(ca.hy + ca.h[0], cb.hy + cb.h[0]), rock = bed(R) > ca.line - 1 ? 1 : 0, ext = rock ? 0.03 : 0.4, ya = Math.max(Y(ca, R) - ext, g0 - 0.5), yb = Math.max(Y(cb, R) - ext, g0 - 0.5), ta = Y(ca, R + 1), tb = Y(cb, R + 1); if (ta <= ya || tb <= yb) continue;
+            let up = -1, upMin = 1e9, dn = -1, open = false; for (let k = a; k < b; k++) { const x = Q(k, R + 1), y = Q(k, R - 1); if (x === x) { up = Math.max(up, x); upMin = Math.min(upMin, x); } else open = true; if (y === y) dn = Math.max(dn, y); }
+            const la = lim(ca, ta) + 0.6, lb = lim(cb, tb) + 0.6, ea = open ? Math.max(la, up) : up, eb = open ? Math.max(lb, up) : up;
+            const bt = Math.min((rock ? 0.16 : 0.5) * hs(a, R, 27) * Math.min(1.6, ta - ya), open && up < 0 ? 9 : Math.max(0, upMin - q)), qt = q + bt, A = pt(ca, q, ya, R), Bq = pt(cb, q, yb, R), tl = Math.hypot(Bq[0] - A[0], Bq[2] - A[2]) || 1, tx = (Bq[0] - A[0]) / tl, tz = (Bq[2] - A[2]) / tl, N3 = (c, e, y) => [-c.nx + tx * e, y, -c.nz + tz * e];
+            // its colour: the ground's own rock at that height, a little of its own for every bed and block, rust or grey on some
+            const mx = (A[0] + Bq[0]) / 2, mz = (A[2] + Bq[2]) / 2, my = (ya + ta) / 2, k0 = chCol(mx, mz, my, 0.42, 999), st = hs(a, R, 21), F = (0.92 + 0.16 * hs(R, 3, 1)) * (0.92 + 0.16 * hs(a, R, 23)), to = rock ? (st > 0.62 ? [0.6, 0.44, 0.31, (st - 0.62) * 1.4] : st < 0.22 ? [0.63, 0.59, 0.51, 0.45] : [0, 0, 0, 0]) : (st > 0.7 ? [0.53, 0.505, 0.47, 0.6] : [0, 0, 0, 0]);
+            const col = [0, 1, 2].map(k => (k0[k] + (to[k] - k0[k]) * to[3]) * F * (rock && md(R) === 3 ? [0.84, 0.76, 0.72][k] : 1));
+            const wv = (c, y) => y + (rock ? 0.5 * Math.sin(c.u * 0.045) : 0), foot = R <= Math.max(ca.R0, cb.R0), mB = foot ? 0.74 : dn >= 0 && q > dn + 0.2 ? 0.82 : 0.96, over = up >= 0 && upMin < q - 0.12, mT = over ? 0.66 : 1.03, cut = hi && !over && (open || upMin > q + 0.25) && ta - ya > 0.7 ? 0.1 + 0.16 * hs(a, R, 25) : 0;
+            quad(M, [A, Bq, pt(cb, qt, tb - cut, R + 1), pt(ca, qt, ta - cut, R + 1)], [N3(ca, -0.24, -0.04), N3(cb, 0.24, -0.04), N3(cb, 0.24, 0.24), N3(ca, -0.24, 0.24)], col, [mB, mB, mT, mT], [[uu(ca, R), wv(ca, ya)], [uu(cb, R), wv(cb, yb)], [uu(cb, R + 1), wv(cb, tb - cut)], [uu(ca, R + 1), wv(ca, ta - cut)]], 3);
+            const cq = qt + cut * 1.3; if (cut) quad(M, [pt(ca, qt, ta - cut, R + 1), pt(cb, qt, tb - cut, R + 1), pt(cb, cq, tb, R + 1), pt(ca, cq, ta, R + 1)], [N3(ca, -0.2, 0.7), N3(cb, 0.2, 0.7), N3(cb, 0.2, 1.2), N3(ca, -0.2, 1.2)], col, [1.06, 1.06, 1.1, 1.1], [[uu(ca, R + 1), wv(ca, ta - cut)], [uu(cb, R + 1), wv(cb, tb - cut)], [uu(cb, R + 1), wv(cb, tb)], [uu(ca, R + 1), wv(ca, ta)]], 3);
+            if (Math.max(ea, eb) > cq + 0.04) { const wide = Math.min(ea, eb) - cq > 0.9, G = [pt(ca, cq, ta, R + 1), pt(cb, cq, tb, R + 1), pt(cb, eb + 0.1, tb, R + 1), pt(ca, ea + 0.1, ta, R + 1)], gc = wide ? chCol((G[0][0] + G[2][0]) / 2, (G[0][2] + G[2][2]) / 2, ta, 1, 999) : col;
+              quad(M, G, wide ? [[0, 1, 0], [0, 1, 0], [0, 1, 0], [0, 1, 0]] : [N3(ca, 0, 2), N3(cb, 0, 2), N3(cb, 0, 4), N3(ca, 0, 4)], gc, [1, 1, 0.74, 0.74], wide ? G.map(p => [p[0], -p[2]]) : [[ca.u, wv(ca, ta)], [cb.u, wv(cb, tb)], [cb.u, wv(cb, tb) + eb - cq], [ca.u, wv(ca, ta) + ea - cq]], wide ? 0 : 3); }
+            if (dn > q + 0.04) quad(M, [A, Bq, pt(cb, dn + 0.1, yb, R), pt(ca, dn + 0.1, ya, R)], [[-ca.nx * 0.3, -1, -ca.nz * 0.3], [-cb.nx * 0.3, -1, -cb.nz * 0.3], [0, -1, 0], [0, -1, 0]], col, [0.6, 0.6, 0.42, 0.42], [[ca.u, wv(ca, ya)], [cb.u, wv(cb, yb)], [cb.u, wv(cb, yb) - dn + q], [ca.u, wv(ca, ya) - dn + q]], 3);
+            for (const [c, k, e, y0, y1] of [[ca, a - 1, -1, ya, ta], [cb, b, 1, yb, tb]]) { let x = Q(k, R); const x1 = lim(c, y1) + 0.5; x = x === x ? Math.min(x, x1) : x1; if (x < q + 0.03) continue;
+              quad(M, [pt(c, q, y0, R), pt(c, x + 0.3, y0, R), pt(c, x + 0.3, y1, R + 1), pt(c, qt, y1, R + 1)], [N3(c, e * 1.6, 0), N3(c, e * 4, 0), N3(c, e * 4, 0.3), N3(c, e * 1.6, 0.3)], col, [mB * 0.95, mB * 0.82, 0.82, 0.97], [[c.u, wv(c, y0)], [c.u + e * (x - q), wv(c, y0)], [c.u + e * (x - q), wv(c, y1)], [c.u, wv(c, y1)]], 3); } } }
+        for (const c of L) { c.b = null; }
+      }
+      for (const M of mesh.values()) { const g = new THREE.BufferGeometry(), nv = M.p.length / 3; for (const [k, a, z] of [['position', M.p, 3], ['normal', M.n, 3], ['color', M.c, 3], ['uv', M.t, 2], ['steep', M.s, 1]]) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(a), z));
+        g.setIndex(new THREE.BufferAttribute(nv > 65535 ? new Uint32Array(M.i) : new Uint16Array(M.i), 1)); g.computeBoundingSphere(); SK.idx += M.i.length;
+        const m = new THREE.Mesh(g, tMat); m.name = 'chSkin'; m.renderOrder = -1; m.receiveShadow = true; m.castShadow = hi; m.matrixAutoUpdate = false; root.add(m); }
+    }
+    SK.y = (nn) => { if (nn.i < 0) return null; const si = nn.lat > 0 ? 1 : 0, L = SK.C[si], k = SK.of[si][nn.i], c = L[k]; if (!c || !c.q) return null; const q = Math.abs(nn.lat) - c.o; if (q < -0.15) return null;
+      for (let e = c.q.length - 1; e >= 0; e--) { const x = c.q[e]; if (x === x && q >= x - 0.1) { const y = c.yt ? c.yt[e] : (c.yt = Array.from(c.q, (_, r) => SK.Y(c, c.r0 + r + 1)))[e]; return y; } } return null; };
+
     /* ---- the fynbos (instanced per 96 m chunk): restios and low shrubs everywhere on the slopes, proteas in clumps, granite boulders low down, stone
        pines and milkwoods where the trees grow (lc 2) and round the houses; none in the sea, on the beach or the cliffs ---- */
     const pMat = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut); pMat.name = 'chPlant';   // (its leaves: js/world-realizem3.js)
@@ -1283,7 +1382,7 @@
       chRecut(root, 128, m => m.userData.rob);   // (the roadside layers, World.ext.goreRob: every pass had meshes of its own, 256 m)
       chRecut(root, 700, m => m === farLand); chHide(root, out, [tMat, gMat], [tMat, gMat, aMat, lMat, sMat, matV]); });
     API.ownRnd(() => chJoin(out.ground, [1, 2], tileS));   // (after the overhangs' ledges: World's own numbers, the seeded race as it was)
-    out.stats = { plants: nPlants, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, walls: +(nWall / (2 * N)).toFixed(3), parapet: nRail, nets: nNet, views: views.length, baboons: nBab, kelp: nKelp, boats: nBoat, overhangs: nOver, sideRoads: out.stubStats.n, osm: osmStats };   // (read by the tests)
+    out.stats = { plants: nPlants, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, walls: +(nWall / (2 * N)).toFixed(3), parapet: nRail, nets: nNet, views: views.length, baboons: nBab, kelp: nKelp, boats: nBoat, overhangs: nOver, faces: { len: Math.round(SK.len), idx: SK.idx }, sideRoads: out.stubStats.n, osm: osmStats };   // (read by the tests)
     return out;
   }
 
