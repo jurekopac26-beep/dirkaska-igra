@@ -11,7 +11,7 @@
   const API = World.api;
   const {
     Chunks, GB, IChunks, TAU, VRC, VRT, atSf, box, caCar, caGH, caGround, caSlope, caTileOn, clamp, crowdCtx, crowdFinish, crowdPut, crowdRun, cyl,
-    ico, lerp, ouCutMat, pkGroundMat, propFloorTable, rng, roadsideProps, rock, rpHash, sstep, valueNoise2, vary, vrDist, vrFar, vrGritTex, vrLC,
+    ico, lerp, ouCutMat, pkGroundMat, propFloorTable, rng, roadsideProps, rock, rpHash, sstep, valueNoise2, vary, vrDist, vrFar, vrLC,
     vrLCf, vrNear, vrPrep, parkOn
   } = API;
   let LOD, T;   // (World's, for the build under way)
@@ -153,7 +153,34 @@
       const im = x.getImageData(0, 0, S, S), d = im.data; let m = 0; for (let k = 0; k < d.length; k += 4) m += d[k]; m /= S * S;
       for (let k = 0; k < d.length; k += 4) d[k] = d[k + 1] = d[k + 2] = clamp(d[k] / m * 127, 0, 255);
       x.putImageData(im, 0, 0); });
-    return (saTx = { rock: rockT, turf: turfT, clump: clumpT, wall: wallT, leaf: leafT });
+    /* the setts and the road's edge: each stone drawn on its own (a squared oval, its rim worn round, a tone of its own), never a cell pattern */
+    const wob = noise(256, 22, 5261), grit = noise(256, 90, 5262);
+    const stone = (S, Sy, cx, cy, a, b, rot, wrap, put) => { const c = Math.cos(rot), s = Math.sin(rot), Bx = Math.ceil(Math.max(a, b * 0.6) * 1.12) + 3, By = Math.ceil(Math.max(b, a * 0.35) * 1.12) + 3, X0 = Math.floor(cx), Y0 = Math.floor(cy), m = Math.min(a, b);
+      for (let j = -By; j <= By; j++) { let y = Y0 + j; if (wrap) y = (y + Sy) % Sy; else if (y < 0 || y >= Sy) continue;
+        for (let i = -Bx; i <= Bx; i++) { const xx = (X0 + i + S) % S, dx = X0 + i + 0.5 - cx, dy = Y0 + j + 0.5 - cy, u = (dx * c + dy * s) / a, v = (dy * c - dx * s) / b, uu = u * u, vv = v * v;
+          const e = (1 - Math.sqrt(Math.sqrt(uu * uu + vv * vv)) * (1 + (wob[(y & 255) * 256 + (xx & 255)] - 0.5) * 0.26)) * m; if (e > -5) put(y * S + xx, e, u, v); } } };
+    const cobT = tex(1024, (x, S) => {   // 9.6 x 9.6 m of the road: 60 rows of basalt setts across it, 11 to 22 cm wide, hand laid (the rows a little wavy, the odd stone lighter, darker or sunk)
+      const r = rng(5101), R = new Float32Array(S * S), C = new Float32Array(S * S), n = 60, h = S / n, TW = TAU / S;
+      for (let y = 0; y < S; y++) for (let xx = 0; xx < S; xx++) R[y * S + xx] = 0.2 + 0.1 * grit[(y & 255) * 256 + (xx & 255)];
+      for (let j = 0; j < n; j++) { const L = []; let sum = 0, x0 = r() * 24; while (sum < S - 9) { const l = (0.112 + r() * 0.108) * S / 9.6; L.push(l); sum += l; }
+        for (const l0 of L) { const l = l0 * S / sum, cx = x0 + l / 2, k = r(), tn = k < 0.05 ? 1.26 + r() * 0.22 : k < 0.11 ? 0.62 + r() * 0.1 : 0.82 + r() * 0.36, sunk = r() < 0.07 ? 0.82 : 1, ti = r() - 0.5;
+          const cy = (j + 0.5) * h + 2 * Math.sin(cx * TW * 2 + j * TAU / 20) + 1.3 * Math.sin(cx * TW * 5 - j * TAU / 30);
+          stone(S, S, cx, cy, l / 2 - 0.15 - r() * 0.8, h / 2 - 0.1 - r() * 0.9, (r() - 0.5) * 0.16, true, (q, e, u, v) => { const g = sstep(-0.3, 1.1, e); if (g <= 0) return; const rim = sstep(5.5, 0.5, e), f = grit[((q >> 10) * 3 & 255) * 256 + (q * 3 & 255)];
+            const k2 = tn * sunk * (0.45 - 0.15 * (u * 0.55 + v * 0.75) * rim) * (0.84 + 0.16 * sstep(0.3, 4, e)) * (0.88 + 0.24 * f); R[q] = lerp(R[q], k2, g); C[q] = lerp(C[q], ti, g); });
+          x0 += l; } }
+      const im = x.createImageData(S, S), d = im.data; for (let k = 0; k < S * S; k++) { const v = R[k] * 255, c = C[k], s = sstep(0.36, 0.24, R[k]); d[k * 4] = clamp(v * (1 + c * 0.09 + 0.06 * s), 0, 255); d[k * 4 + 1] = clamp(v, 0, 255); d[k * 4 + 2] = clamp(v * (1.03 - c * 0.07 - 0.13 * s), 0, 255); d[k * 4 + 3] = 255; } x.putImageData(im, 0, 0); });
+    cobT.anisotropy = 8;
+    const edgeT = tex(2048, (x, S, Sy) => {   // 12.8 m of the road's edge, 4.2 to 5.8 m from its middle: r the lit tone (0.5: plain ground), g where a stone lies, b the stone's own number (which are missing: the shader)
+      const r = rng(5271), M = S / 12.8, R = new Float32Array(S * Sy).fill(0.5), G = new Float32Array(S * Sy), I = new Float32Array(S * Sy).fill(0.5);
+      const put = (cx, o, a, b, rot, tn, id) => { stone(S, Sy, cx, (o - 4.2) * M, a, b, rot, false, (q, e, u, v) => { const g = sstep(0, 2, e); if (g <= 0) { if (G[q] < 0.05) R[q] = Math.min(R[q], lerp(0.27, 0.5, sstep(0, -5, e))); return; }   // (the ground darker along the stone)
+          const f = grit[((q >> 11) * 2 & 255) * 256 + (q * 2 & 255)], k = tn * (1 - 0.36 * (u * 0.5 + v * 0.8) * sstep(9, 1, e)) * (0.78 + 0.22 * sstep(0.5, 6, e)) * (0.84 + 0.32 * f); R[q] = lerp(R[q], k, g); G[q] = Math.max(G[q], g); I[q] = id; }); };
+      for (let j = 0; j < 80; j++) { let o = 4.2 + r() * 0.1; const end = 4.38 + r() * 0.13; while (o < end) { const l = 0.11 + r() * 0.1, k = r(); put((j + 0.5) * 0.16 * M, o + l / 2, 0.075 * M - 1 - r(), l / 2 * M - 1 - r(), (r() - 0.5) * 0.16, 0.45 * (k < 0.06 ? 1.3 : k < 0.12 ? 0.68 : 0.82 + r() * 0.36), r()); o += l; } }   // (the last setts of the rows, no two rows as long)
+      { const L = []; let sum = 0; while (sum < 12.5) { const l = 0.2 + r() * r() * 0.42; L.push(l); sum += l + 0.02; } const k = 12.8 / sum; let s = 0; for (const l of L) { const q = r(), hw = 0.105 + r() * 0.06;   // (the row of bigger, lighter stones along the edge)
+          if (r() > 0.07) put((s + l * k / 2) * M, 4.6 + (r() - 0.5) * 0.09, (l * k / 2 - 0.004 - r() * 0.02) * M, hw * M, (r() - 0.5) * 0.24, q < 0.12 ? 0.3 + r() * 0.07 : 0.4 + r() * 0.17, r()); s += (l + 0.02) * k; } }
+      for (let k = 0; k < 520; k++) { const o = 4.68 + r() * r() * 1.05, a = (0.008 + r() * r() * r() * 0.05) * M; put(r() * S, o, a, a * (0.6 + r() * 0.35), r() * 3, 0.34 + r() * 0.26, r()); }   // (gravel and small stones, thinning out)
+      const im = x.createImageData(S, Sy), d = im.data; for (let k = 0; k < S * Sy; k++) { d[k * 4] = clamp(255 * R[k], 0, 255); d[k * 4 + 1] = k >= S * (Sy - 1) ? 0 : 255 * G[k]; d[k * 4 + 2] = 255 * I[k]; d[k * 4 + 3] = 255; } x.putImageData(im, 0, 0); }, 256);
+    edgeT.wrapT = THREE.ClampToEdgeWrapping; edgeT.flipY = false; edgeT.anisotropy = 8;
+    return (saTx = { rock: rockT, turf: turfT, clump: clumpT, wall: wallT, leaf: leafT, cob: cobT, edge: edgeT });
   }
   const SA_GLSL = `
 uniform sampler2D saRockT, saTurfT, saClumpT;
@@ -196,15 +223,58 @@ vec3 saLook( vec3 base, vec2 p, float y, vec3 n, float st, float dist ) {   // b
   // the verge and the retaining walls: one material (its map stays the grit texture, by which the shared passes know a ground mesh). Seen from above (uv:
   // the place in the world / 10): dry grass over brown earth, its colour ratios brought to the satellite's (R:G:B 1.07:0.99:0.79), stony where it is
   // thin; an upright face (u + 2000: metres / 10 along the road and up, `fuv`): the same rubble masonry as the parapets
-  function saVerge(m) {
+  /* the setts' look by the place on the road (o: metres from its middle) and in the world: a slow change of tone, the joints full of earth and a film
+     of dust towards the edges and between the wheels, the stones bare where the wheels run (their place: an assumption). The road's own material and
+     the strip along its edge (saVerge) both read it, so no seam shows between them. */
+  const SA_PAVE = `
+vec3 saPave( vec3 c, vec2 p, float o ) {
+  float a = abs( o ), n1 = texture2D( saRockT, p / 21.0 ).b, n2 = texture2D( saRockT, p.yx / 7.3 ).g, n3 = texture2D( saRockT, p / 83.0 ).b, l = c.g;
+  float q = a + ( n1 - 0.5 ) * 0.7, tr = exp( - ( q - 1.4 ) * ( q - 1.4 ) / 0.13 ) + exp( - ( q - 3.0 ) * ( q - 3.0 ) / 0.15 );
+  float d = clamp( 0.3 + 0.55 * smoothstep( 3.1, 4.5, a + ( n2 - 0.5 ) * 1.3 ) + ( n1 - 0.5 ) * 1.1 + ( n2 - 0.5 ) * 0.5 - 0.3 * tr, 0.0, 0.95 );
+  c *= ( 0.8 + 0.4 * n3 ) * ( 0.88 + 0.24 * n2 );
+  c = mix( c, vec3( 0.39, 0.345, 0.285 ), ( 1.0 - smoothstep( 0.24, 0.35, l ) ) * d * 0.9 );
+  c = mix( c, vec3( 0.43, 0.388, 0.325 ), d * 0.3 );
+  float cv = smoothstep( 0.0, 0.2, ( a - 4.38 ) * 0.5 + ( n2 - 0.5 ) * 0.75 + ( n1 - 0.5 ) * 0.6 ) * smoothstep( 3.3, 3.95, a );
+  return mix( c, vec3( 0.42, 0.37, 0.303 ) * ( 0.62 + 0.76 * n2 ), cv * mix( 0.95, 0.5, smoothstep( 0.36, 0.52, l ) ) );
+}`;
+  function saRoad(m, w) {   // the road: the setts; its shine (sun, rain) fades out before the strip along the edge begins, that has none
     const tx = saGroundTex();
-    m.onBeforeCompile = (sh) => { sh.uniforms.saTurfT = { value: tx.turf }; sh.uniforms.saWallT = { value: tx.wall }; sh.uniforms.saRockT = { value: tx.rock };
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D saTurfT, saWallT, saRockT;').replace('#include <map_fragment>', '').replace('#include <color_fragment>', `#include <color_fragment>
+    m.onBeforeCompile = (sh) => { sh.uniforms.saRockT = { value: tx.rock };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSaP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSaP = position.xz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vSaP;\nuniform sampler2D saRockT;' + SA_PAVE)
+        .replace('#include <map_fragment>', `float saO = vUv.x * 9.6 - ${w.toFixed(2)};\n  diffuseColor.rgb *= saPave( texture2D( map, vUv ).rgb, vSaP, saO );`)
+        .replace('#include <envmap_fragment>', `float saEd = smoothstep( 3.5, 4.15, abs( saO ) + ( texture2D( saRockT, vSaP / 5.0 ).g - 0.5 ) * 0.9 );\n  saEd = max( saEd, smoothstep( 4.0, 4.18, abs( saO ) ) ); vec3 saOut = outgoingLight;\n#include <envmap_fragment>\n  outgoingLight = mix( outgoingLight, saOut, saEd );`)
+        .replace('#include <fog_fragment>', '#ifdef USE_FOG\n#define SA_FG\n#undef USE_FOG\n#endif\n  vec3 saGf = gl_FragColor.rgb;\n#include <fog_fragment>\n  gl_FragColor.rgb = mix( gl_FragColor.rgb, saGf, saEd );\n#ifdef SA_FG\n#define USE_FOG\n#endif\n#include <fog_fragment>'); };   // (the rain's shine is put before the first of the two, js/world-dez.js)
+    m.customProgramCacheKey = () => 'saRoad'; return m;
+  }
+  /* the verge (uv.x > 1000: a wall's masonry, metres along it and up; uv.x < -1000: the strip from the last setts to the full grass, metres along the
+     road and from its middle; else the place in the world): straw-coloured grass with bare earth. The strip has no line of its own: the rows of setts
+     end unevenly, the bigger stones along the edge are single stones, some missing or grown over for a stretch, then earth and gravel, single tufts,
+     thin dry grass and only then the full grass, each where the noise lets it (the row of bigger lighter stones: the sources; which of them are
+     missing: an assumption) */
+  function saVerge(m, wet) {
+    const tx = saGroundTex();
+    m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, { saTurfT: { value: tx.turf }, saWallT: { value: tx.wall }, saRockT: { value: tx.rock }, saClumpT: { value: tx.clump }, saEdgeT: { value: tx.edge }, saWet: { value: wet } });
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSaP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSaP = position.xz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vSaP;\nuniform sampler2D saTurfT, saWallT, saRockT, saClumpT, saEdgeT;\nuniform vec3 saWet;' + SA_PAVE).replace('#include <map_fragment>', '').replace('#include <color_fragment>', `#include <color_fragment>
   if ( vUv.x > 1000.0 ) { vec2 q = vec2( vUv.x - 2000.0, vUv.y ) * 10.0; diffuseColor.rgb *= texture2D( saWallT, vec2( q.x / 8.0, q.y / 4.0 ) ).rgb * 2.0 * ( 0.78 + 0.44 * texture2D( saRockT, q / 37.0 ).b ); }
-  else { vec2 p = vec2( vUv.x, - vUv.y ) * 10.0; vec3 so = texture2D( saRockT, p / 2.9 ).rgb, md = texture2D( saRockT, p.yx / 19.0 ).rgb;
+  else { vec2 p = vSaP; vec3 so = texture2D( saRockT, p / 2.9 ).rgb, md = texture2D( saRockT, p.yx / 19.0 ).rgb;
     vec3 g = mix( diffuseColor.rgb, dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) * vec3( 1.07, 0.99, 0.79 ), 0.6 );
     g *= mix( vec3( 1.0 ), texture2D( saTurfT, p / 4.3 ).rgb * 2.0, 0.9 ) * mix( vec3( 1.0 ), texture2D( saTurfT, vec2( p.y, - p.x ) / 15.7 ).rgb * 2.0, 0.6 );
-    diffuseColor.rgb = mix( g, vec3( 0.47, 0.42, 0.35 ) * ( 0.42 + 1.1 * so.r ), smoothstep( 0.5, 0.62, md.g * 0.7 + so.g * 0.3 ) * 0.78 ); }`); };
+    g = mix( g, vec3( 0.47, 0.42, 0.35 ) * ( 0.42 + 1.1 * so.r ), smoothstep( 0.5, 0.62, md.g * 0.7 + so.g * 0.3 ) * 0.78 );
+    if ( vUv.x < - 1000.0 ) { float s = - 2000.0 - vUv.x, sd = step( 0.0, vUv.y ), o = abs( vUv.y );
+      float run = texture2D( saRockT, vec2( s / 67.0 + sd * 0.37, 0.31 ) ).b, spot = texture2D( saRockT, vec2( s / 13.0, 0.77 - sd * 0.4 ) ).g, lost = smoothstep( 0.49, 0.62, run * 0.6 + spot * 0.4 );   // (stretches where the edge has gone)
+      vec3 e = texture2D( saEdgeT, vec2( ( s + sd * 4.8 ) / 12.8, ( o - 4.2 ) / 1.6 ) ).rgb, cl = texture2D( saClumpT, p / 3.3 ).rgb;
+      vec3 er = vec3( 0.42, 0.365, 0.297 ) * ( 0.46 + 1.04 * so.r ) * ( 0.8 + 0.4 * spot ) * ( 0.5 + e.r ) * ( 0.62 + 0.76 * cl.r );   // (the earth at the edge, darker beside the stones and the tufts)
+      float kb = smoothstep( 4.45, 4.49, o ), th = mix( 1.02, mix( 0.62, 0.2, kb ), lost ), st = e.g * ( 1.0 - smoothstep( th - 0.04, th + 0.04, e.b ) );
+      float pm = 1.0 - smoothstep( 4.22, 4.3, o + ( so.g - 0.5 ) * 0.16 );
+      vec3 pv = saPave( mix( texture2D( map, vec2( ( vUv.y + 4.5 ) / 9.6, s / 9.6 ) ).rgb, vec3( e.r ), st * ( 1.0 - kb ) ), p, vUv.y ) * vec3( 0.9, 0.9, 0.918 );
+      vec3 c = mix( er, pv, max( pm, st * ( 1.0 - kb ) ) );
+      c = mix( c, mix( vec3( 1.0, 0.985, 0.95 ) * e.r, er, 0.16 + 0.3 * spot * md.g ), st * kb );
+      float d = o - 4.66 + ( md.g - 0.5 ) * 1.25 + ( spot - 0.5 ) * 0.6 + lost * 0.42 + 3.0 * max( 0.0, o - 5.5 );
+      float gw = clamp( cl.g * smoothstep( - 0.12, 0.4, d ) + smoothstep( 0.4, 1.3, d ), 0.0, 1.0 );
+      g = mix( c * saWet, g * mix( 0.6 + 0.8 * cl.r, 1.0, smoothstep( 0.7, 1.3, d ) ), gw ); }
+    diffuseColor.rgb = g; }`); };
     m.customProgramCacheKey = () => 'saVerge'; return saHaze(m);
   }
   // the scenery's one material (out.matV) with a surface told by the uv (v = 64 * kind + 8 + metres of height, u: metres along): 0 plain (all that has
@@ -475,34 +545,9 @@ vec3 saFarLook( vec3 c ) {
     const tex = (d, w, h) => { const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = false; t.needsUpdate = true; return t; };
     return { dem: tex(a, D.nx, D.nz), demB: new THREE.Vector4(D.x0 - D.cell / 2, D.z0 - D.cell / 2, 1 / (D.nx * D.cell), 1 / (D.nz * D.cell)), lc: tex(b, C.nx, C.nz), lcB: new THREE.Vector4(C.x0, C.z0, 1 / (C.nx * C.cell), 1 / (C.nz * C.cell)) };
   }
-  // the road's cobbles: the dark basalt stones of the island's roads (~16 cm, irregular, set close), the joints between them dark with soil, the
-  // relief baked in (each stone lit from one side); 512 px = 2.4 m of road, tileable; made once and kept (API.saCobble: for the other cobbled roads)
-  let saCobT = null;
-  function saCobbleTex() {
-    if (saCobT) return saCobT;
-    const S = 512, n = 15, cell = S / n, Rr = rng(5101), sx = new Float32Array(n * n), sz = new Float32Array(n * n), tone = new Float32Array(n * n), tint = new Float32Array(n * n);
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i; sx[k] = (i + 0.15 + Rr() * 0.7) * cell; sz[k] = (j + 0.15 + Rr() * 0.7) * cell; tone[k] = 0.82 + Rr() * 0.36; tint[k] = Rr() - 0.5; }
-    const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), im = x.createImageData(S, S), d = im.data;
-    for (let py = 0; py < S; py++) for (let px = 0; px < S; px++) {
-      const ci = Math.floor(px / cell), cj = Math.floor(py / cell); let f1 = 1e9, f2 = 1e9, k1 = 0, dx1 = 0, dy1 = 0;
-      for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) {
-        const ia = ci + a, jb = cj + b, k = ((jb + n) % n) * n + ((ia + n) % n), ox = sx[k] + (ia < 0 ? -S : ia >= n ? S : 0), oy = sz[k] + (jb < 0 ? -S : jb >= n ? S : 0);
-        const dx = px - ox, dy = py - oy, dd = dx * dx + dy * dy;
-        if (dd < f1) { f2 = f1; f1 = dd; k1 = k; dx1 = dx; dy1 = dy; } else if (dd < f2) f2 = dd;
-      }
-      f1 = Math.sqrt(f1); f2 = Math.sqrt(f2); const e = (f2 - f1) / 2, o = (py * S + px) * 4;   // (e: about the distance to the joint, px)
-      let r, g, b;
-      if (e < 1.3) { const k = 0.2 + e * 0.05 + (Rr() - 0.5) * 0.04; r = k * 1.08; g = k; b = k * 0.88; }   // (the joint)
-      else {
-        const edge = sstep(cell * 0.24, 1.3, e), lit = -(dx1 * 0.6 + dy1 * 0.8) / (f1 + 1e-3) * edge, tn = tone[k1];
-        const k = tn * (0.43 + 0.16 * lit) * (0.8 + 0.2 * sstep(1.3, 4.5, e)) + (Rr() - 0.5) * 0.045;
-        r = k * (1 + tint[k1] * 0.07); g = k; b = k * (1.03 - tint[k1] * 0.05);
-      }
-      d[o] = clamp(r * 255, 0, 255); d[o + 1] = clamp(g * 255, 0, 255); d[o + 2] = clamp(b * 255, 0, 255); d[o + 3] = 255;
-    }
-    x.putImageData(im, 0, 0);
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return (saCobT = t);
-  }
+  // the road's cobbles: the dark basalt stones of the island's roads (~16 cm, hand laid in rows across the road): saGroundTex, `cob`, 9.6 m of road
+  // to one picture (API.saCobble: for the other cobbled roads)
+  function saCobbleTex() { return saGroundTex().cob; }
   API.saCobble = saCobbleTex;
   let sATex = null, sAKey = '', sA2Tex = null;   // (the board atlases, made once and reused by every build of the road)
   function saAtlas(cps, finA) {   // text boards (8 rows of 1024 x 128): PARTIDA (the start), CHEGADA (the finish), CP1-CP4 with the altitude, the board at the finish, the race's banner
@@ -686,8 +731,8 @@ vec3 saFarLook( vec3 c ) {
        verge out to a ditch past the barrier line; where the ground falls far below, the stone retaining wall that holds the road (its face out
        over the drop); by a leg below, the wall's coping, then the bank (120 m chunks, culled) ---- */
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
-    const cob = saCobbleTex(), aMat = saHaze(new THREE.MeshLambertMaterial({ map: cob, vertexColors: true })); aMat.userData.wear = true; out.asphaltMat = aMat;   // (wear: the rain darkens it as a road)
-    const lMat = saHaze(new THREE.MeshLambertMaterial({ vertexColors: true })), gMat = saVerge(new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true }));
+    const cob = saCobbleTex(), aMat = saHaze(saRoad(new THREE.MeshLambertMaterial({ map: cob, vertexColors: true }), w)); aMat.userData.wear = true; out.asphaltMat = aMat;   // (wear: the rain darkens it as a road)
+    const lMat = saHaze(new THREE.MeshLambertMaterial({ vertexColors: true })), gMat = saVerge(new THREE.MeshLambertMaterial({ map: cob, vertexColors: true }), aMat.color);
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const sw = 0.45;
     const vProf = (i, side, plain) => {   // (plain: as if no wall to a leg below stood there, for the piece where such a wall ends)
@@ -699,10 +744,9 @@ vec3 saFarLook( vec3 c ) {
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
     let nWall = 0;
     {
-      const offs = [-w, -w * 0.5, 0, w * 0.5, w], tileL = 2.4, kerbL = 3.8;
-      const shade = (i, o) => { const rl = T.rl[i]; let k = 0.94 - 0.07 * Math.exp(-((o - rl - 0.9) * (o - rl - 0.9)) / 0.6) - 0.07 * Math.exp(-((o - rl + 0.9) * (o - rl + 0.9)) / 0.6); if (Math.abs(o) > w * 0.86) k -= 0.04;
-        k *= 0.95 + 0.1 * P.n2(T.px[i] * 0.5 + o, T.pz[i] * 0.5); return [k, k, k * 1.02]; };
-      const kc = [1.12, 1.1, 1.08], wallC = [0.62, 0.6, 0.56], copeC = [0.72, 0.7, 0.66];
+      const E0 = w - 0.3, offs = [-E0, -w * 0.5, 0, w * 0.5, E0], tileL = 9.6;   // (E0: from here on the strip along the edge, in the verge's material: the last setts, the kerb's stones, earth, the first grass)
+      const rc = [0.9, 0.9, 0.918], shade = () => rc, euv = (i, side, o) => [-2000 - i * T.ds, side * o];   // (the road's tones: saPave)
+      const wallC = [0.62, 0.6, 0.56], copeC = [0.72, 0.7, 0.66];
       const straw = (x, z, k) => {   // the verge from the kerb to the barrier line (the user's choice, card `bankina 1`): dry straw-coloured grass, the soil showing in places, a little dustier by the kerb
         const a = P.n6(x, z), b = P.n2(x, z), t = clamp(0.5 + (b - 0.5) * 1.1, 0.1, 0.9), q = 0.9 + 0.2 * a, d = (k ? 0.12 : 0.3) * (0.6 + 0.8 * a);
         return [lerp(lerp(0.55, 0.43, t), 0.47, d) * q, lerp(lerp(0.51, 0.44, t), 0.39, d) * q, lerp(lerp(0.34, 0.27, t), 0.3, d) * q]; };
@@ -729,16 +773,16 @@ vec3 saFarLook( vec3 c ) {
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
         const gr = new GB(true), gv = new GB(true), gw = new GB(true);
         for (let i = c0; i < Math.min(c0 + 60, N - 1); i++) {
-          const j = i + 1, v0 = i * T.ds / tileL, v1 = j * T.ds / tileL, s0 = i * T.ds / kerbL, s1 = j * T.ds / kerbL;
+          const j = i + 1, v0 = i * T.ds / tileL, v1 = j * T.ds / tileL;
           for (let c = 0; c < offs.length - 1; c++) { const o0 = offs[c], o1 = offs[c + 1];
             gr.quadUp(Pt(i, o0, 0.02), Pt(i, o1, 0.02), Pt(j, o1, 0.02), Pt(j, o0, 0.02), [shade(i, o0), shade(i, o1), shade(j, o1), shade(j, o0)], [[(o0 + w) / tileL, v0], [(o1 + w) / tileL, v0], [(o1 + w) / tileL, v1], [(o0 + w) / tileL, v1]]); }
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, bi = bk[si][i], bj = bk[si][j]; let ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j];
             if (!bi !== !bj) { if (bi) { qi = vProf(i, side, true); ci = vCol(i, side, qi, false); } else { qj = vProf(j, side, true); cj = vCol(j, side, qj, false); } }   // (a wall's end: both sections in the same shape, a coping joined to a slope was a twisted sheet with a hole behind)
-            gr.quadUp(Pt(i, side * w, 0.03), Pt(i, side * (w + sw), 0.0), Pt(j, side * (w + sw), 0.0), Pt(j, side * w, 0.03), [kc, kc, kc, kc], [[0, s0], [sw / kerbL, s0], [sw / kerbL, s1], [0, s1]]);   // (the kerb: the same stones, bigger)
+            gv.quadON(Pt(i, side * E0, 0.02), Pt(i, side * qi[0][0], qi[0][1]), Pt(j, side * qj[0][0], qj[0][1]), Pt(j, side * E0, 0.02), vn(i), vn(i), vn(j), vn(j), Pt(i, side * w, -5), ci[0], ci[0], cj[0], cj[0], [euv(i, side, E0), euv(i, side, qi[0][0]), euv(j, side, qj[0][0]), euv(j, side, E0)]);   // (the strip along the edge: saVerge)
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
               if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6) && !(bi && bj)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[2][1], qj[2][1]) * 0.5), [fuv(i, a), fuv(i, b), fuv(j, c), fuv(j, d)], [copeC, ci[k + 1], cj[k + 1], copeC]);   // (the wall's face: out, over the drop)
-              else if (k === 0) gv.quadON(a, b, c, d, vn(i), vn(i), vn(j), vn(j), Pt(i, side * (qi[0][0] + qi[1][0]) / 2, -5), ci[0], ci[1], cj[1], cj[0], [wuv(a), wuv(b), wuv(c), wuv(d)]);   // (smooth: inside a tight bend the outer points meet in one place at different heights, flat triangles there are dark rays)
+              else if (k === 0) gv.quadON(a, b, c, d, vn(i), vn(i), vn(j), vn(j), Pt(i, side * (qi[0][0] + qi[1][0]) / 2, -5), ci[0], ci[1], cj[1], cj[0], [euv(i, side, qi[0][0]), euv(i, side, Math.max(6.2, qi[1][0])), euv(j, side, Math.max(6.2, qj[1][0])), euv(j, side, qj[0][0])]);   // (smooth: inside a tight bend the outer points meet in one place at different heights, flat triangles there are dark rays)
               else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], bi && bj && k === 2 ? [cuv(i, qi[2][0]), cuv(i, qi[3][0]), cuv(j, qj[3][0]), cuv(j, qj[2][0])] : [wuv(a), wuv(b), wuv(c), wuv(d)]); }
             const xi = wx[si][i], xj = wx[si][j];   // the wall down to the leg below: its battered face from the coping to the shelf, the shelf out to the lower barrier
             if (xi && xj) { const top = (q, b2) => Pt(q, side * b2.p[0][0], b2.p[0][1]), foot = (q, b2) => Pt(q, side * b2.p[1][0], b2.p[1][1]), A = top(i, xi), B = top(j, xj), C = foot(j, xj), D = foot(i, xi);
