@@ -97,6 +97,25 @@ Monte Carlo je zamrznjena proga, ki jo veja izrecno vključi: ali dobi novo svet
 | Monte Carlo, Monako (1200 m) | zamrznjena, vključena v vejo: odločitev uporabnika | [prej / potem](svetloba/monaco-1200m-dan.webp) |
 | Jezero Ring (600 m) | zamrznjena: brez razlike | [prej / potem](svetloba/jezero-600m-zamrznjena.webp) |
 
+## Cesta (`grafika/cesta-b-2512`)
+
+Razpoke, zaplate, zglajeni kolesnici, okrušen rob in neraven prehod asfalta v tla; v dežju luže v kolesnicah in ob robu. Koliko je obrabe, je odvisno od vrste ceste (stare gorske največ, stalna dirkališča najmanj).
+Ponoči je razlika majhna. Koli, London in zamrznjene proge ostanejo enaki. V vsaki sliki: levo prej, v sredini potem, desno označena razlika.
+
+| Proga | Kdaj | Slika |
+|---|---|---|
+| Izoard, Francija (900 m) | dan | [prej / potem](cesta/izoard-900m-dan.webp) |
+| Llogara, Albanija (1500 m) | dan | [prej / potem](cesta/llogara-1500m-dan.webp) |
+| Chamarel, Mavricij (900 m) | dan | [prej / potem](cesta/chamarel-900m-dan.webp) |
+| Koror, Palau (1400 m) | dež | [prej / potem](cesta/koror-1400m-dez.webp) |
+| Vaoala, Samoa (700 m) | dež | [prej / potem](cesta/vaoala-700m-dez.webp) |
+| Bâlea, Romunija (1200 m) | zima | [prej / potem](cesta/balea-1200m-zima.webp) |
+| Gudauri, Gruzija (900 m) | jesen | [prej / potem](cesta/gudauri-900m-jesen.webp) |
+| Tatev, Armenija (900 m) | noč | [prej / potem](cesta/tatev-900m-noc.webp) |
+| Izoard, Francija (900 m) | NIZKA, dan | [prej / potem](cesta/izoard-900m-nizka.webp) |
+| Koli, Finska (600 m) | brez razlike | [prej / potem](cesta/koli-600m-brez-razlike.webp) |
+| London, Anglija (600 m) | brez razlike | [prej / potem](cesta/london-600m-brez-razlike.webp) |
+
 ## Orodje za meritve
 
 `orodja/meri.mjs`: klici, oglišča in čas slike na šestih mestih kroga (kamera za avtom). Uporaba iz korena repozitorija:
