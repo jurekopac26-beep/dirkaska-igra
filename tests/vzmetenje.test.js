@@ -87,7 +87,7 @@ const one = alone(), two = alone(), V = one.V;
 
 // ---- 5. on real tracks: the drawn ground, and a car driven over it
 const C = loadCore();
-for (const [id, kinds] of (process.env.PROGE ? process.env.PROGE.split(',').map(x => x.split(':')) : [['spa', 'grass'], ['kagerod', 'sand'], ['katu', 'grass'], ['pikesg', 'makadam'], ['kildare', 'grass'], ['koli', 'makadam']])) {
+for (const [id, kinds] of (process.env.PROGE ? process.env.PROGE.split(',').map(x => x.split(':')) : [['spa', 'grass'], ['kagerod', 'sand'], ['katu', 'grass'], ['pikesg', 'makadam'], ['kildare', 'grass'], ['krasnahorka', 'makadam']])) {
   const t0 = Date.now(), { T, scene, THREE, ctx } = buildWorld(C, id), G = vm.runInContext(src('vzmetenje.js') + '\n;Vzmetenje', ctx, { filename: 'vzmetenje.js' }), q = {}, b = {}, pl = {}, ds = T.len / T.N;
   scene.updateMatrixWorld && scene.updateMatrixWorld();
   for (const _ of G.ground({ root: scene }, T, false)) ;
@@ -161,6 +161,12 @@ for (const [id, kinds] of (process.env.PROGE ? process.env.PROGE.split(',').map(
     G.car(v, { m: { cat: 'reli', a: 1.35, b: 1.35, wid: 1.85, rw: 0.33 }, q: {} }, free, p.x, 0, p.z, p.h, 1 / 60, false); for (const _ of G.ground({ root: scene }, free, false)) ;
     check(`${id}: a free world keeps its own ground`, G.G === null && v.vz === null && W.every(w => w.position.y === 0.33) && v.bodyG.position.y === 0); }
   console.log(`     (${id}: ${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+}
+
+// ---- 6. the tracks not to be changed: the frozen ones (test, pending), Koli and London
+{
+  const { ctx } = buildWorld(C, 'spa'), G = vm.runInContext(src('vzmetenje.js') + '\n;Vzmetenje', ctx, { filename: 'vzmetenje.js' }), ap = (def) => G.apart({ def });
+  check('a frozen track, Koli and London keep the look they had', ap({ id: 'x', test: true }) && ap({ id: 'x', pending: true }) && ap({ id: 'koli' }) && ap({ id: 'london' }) && !ap({ id: 'spa' }));
 }
 
 console.log(bad ? `${bad} of ${n} checks FAILED` : `All ${n} checks passed`);

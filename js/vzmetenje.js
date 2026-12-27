@@ -167,9 +167,11 @@ const Vzmetenje = (function () {
   function grow(g) { const f = (A, C) => { const B = new C(A.length * 2); B.set(A); return B; }; g.next = f(g.next, Int32Array); g.tri = f(g.tri, Uint32Array); g.geo = f(g.geo, Uint16Array); }
   const _q = {}, _b = {}, _o = {};
   const plane = (T, q) => T.yAt(q) + (T.bank ? T.bankAt(q.s, q.d, _b).dy : 0);
-  const real = (def) => !!def && !def.test && !def.pending;
+  const MIRUJE = { london: 1, koli: 1 };   // (not on the list of tracks to change, though their files carry no flag: their look stays)
+  const real = (def) => !!def && !def.test && !def.pending && !MIRUJE[def.id];
   // a world with ground of its own (the driving school, the new map: Track.free, set once it is built): track.surf2 and ground2 say there what lies where, so nothing here touches it
-  const apart = (T) => !!T.free || T.def.theme === 'sola';
+  // (and the frozen tracks, London and Koli: all of it as it was)
+  const apart = (T) => !!T.free || T.def.theme === 'sola' || !real(T.def);
   const groundMat = (m, sheet) => !!m && !Array.isArray(m) && (m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.isMeshStandardMaterial) && (!m.transparent || sheet) && !(m.alphaTest > 0) && !(m.userData && m.userData.noVz);
   // what stands beside the road is not ground (people, steps, boards, buildings); a surface of asphalt outside the track is, but flat and hard
   const PROP = new Set(['people', 'standSteps', 'sceneThings', 'life', 'brakeBoards', 'zaslon-okvir']);
