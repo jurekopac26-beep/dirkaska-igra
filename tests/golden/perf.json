@@ -70,11 +70,11 @@
   "jsMs": 1.47
  },
  "chapman": {
-  "calls": 163,
+  "calls": 160,
   "maxCalls": 199,
-  "kverts": 540,
-  "maxKverts": 670,
-  "jsMs": 1.14
+  "kverts": 488,
+  "maxKverts": 593,
+  "jsMs": 1.88
  },
  "tianmen": {
   "calls": 194,
@@ -623,10 +623,10 @@
   "jsMs": 1.29
  },
  "zurich": {
-  "calls": 135,
-  "maxCalls": 163,
-  "kverts": 486,
-  "maxKverts": 628,
-  "jsMs": 0.47
+  "calls": 127,
+  "maxCalls": 155,
+  "kverts": 521,
+  "maxKverts": 610,
+  "jsMs": 0.72
  }
 }
