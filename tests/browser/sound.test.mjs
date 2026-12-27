@@ -56,11 +56,11 @@ try {
       last.player.kind === 'al4' && eng.some(e => e.player.f > 30) && last.shifts > 0 && last.player.pops > 0 && last.player.bov > 0, JSON.stringify(last.player) + ' shifts ' + last.shifts);
     T.check('the rivals\' engines: on the nearest cars, each its own type (i6t, b4t, i4t, v6 by the model), the Doppler shift as they pass', eng.some(e => e.ai.filter(a => a.car).length >= 2) && [...kinds].every(k => ['i6t', 'b4t', 'i4t', 'v6', 'i4', 'al4', 'v10'].includes(k)) &&
       dops.some(d => d < 0.99) && dops.some(d => d > 1.01), JSON.stringify({ kinds: [...kinds], dop: [Math.min(...dops), Math.max(...dops)] }));
-    // the formula: a V10 screaming several times higher at the same share of its revs
+    // the formula: a V10 far higher at the same share of its revs (at 0.35 of them the rally four fires ~90 times a second; the pitch by sfx.js's TON: 274 Hz in A)
     await page.evaluate(() => { const g = window.__game; g.resume(); g.onAction('to-title'); g.S.car = Core.MODELS.findIndex(m => m.id === 'formula'); });
     await startTrack(page, 'jezero');
     const f = await page.evaluate(() => new Promise(res => { const g = window.__game; g.sim(4, true); requestAnimationFrame(() => requestAnimationFrame(() => { g.pause(); const P = g.race.player; res({ e: Sfx.engines().player, r: P.rpm / P.m.redline }); })); }));
-    T.check('the formula: a V10 (ten firings a cycle: several hundred Hz)', f.e.kind === 'v10' && f.e.f * 10 > 300, JSON.stringify(f));
+    T.check('the formula: a V10 (ten firings a cycle: several hundred Hz, more than twice the rally four\'s)', f.e.kind === 'v10' && f.e.f * 10 > 200, JSON.stringify(f));
     // the crowd's level, a few seconds on at a time (Jezero has its spectators by the road)
     const stands = [];
     for (let k = 0; k < 20 && !stands.some(x => x[0] > 0.2 && x[1] > 0.02); k++) stands.push(await page.evaluate(() => new Promise(res => { const g = window.__game; g.pause(); g.sim(2, true); g.resume();

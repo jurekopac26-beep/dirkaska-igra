@@ -7,18 +7,18 @@
   "jsMs": 1.62
  },
  "pikes": {
-  "calls": 132,
-  "maxCalls": 169,
-  "kverts": 381,
-  "maxKverts": 472,
-  "jsMs": 1.21
+  "calls": 159,
+  "maxCalls": 196,
+  "kverts": 585,
+  "maxKverts": 788,
+  "jsMs": 1.52
  },
  "pikesg": {
-  "calls": 130,
-  "maxCalls": 146,
-  "kverts": 398,
-  "maxKverts": 471,
-  "jsMs": 1.26
+  "calls": 160,
+  "maxCalls": 181,
+  "kverts": 644,
+  "maxKverts": 826,
+  "jsMs": 1.41
  },
  "nring": {
   "calls": 163,
@@ -420,11 +420,11 @@
   "jsMs": 0.55
  },
  "canaries": {
-  "calls": 197,
-  "maxCalls": 209,
-  "kverts": 663,
-  "maxKverts": 804,
-  "jsMs": 2.51
+  "calls": 204,
+  "maxCalls": 216,
+  "kverts": 679,
+  "maxKverts": 837,
+  "jsMs": 2.09
  },
  "savusavu": {
   "calls": 165,
