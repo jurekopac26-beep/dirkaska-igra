@@ -58,7 +58,12 @@
   // top half; 1 the silver birch: a slim white trunk, a tall narrow crown, lighter; far: one plain clump, no underside
   function peTreeGeo(kind, far) {
     const g = new GB(), R = rng(9680 + kind * 2 + (far ? 1 : 0)), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
-    if (kind === 0) {
+    if (kind === 2) {   // (»Videz, 7. krog«: the pine standing alone on the open land, a pole with a ball on it before: low, the trunk leaning off the bay's wind, three uneven storeys of crown reaching low on the lee side)
+      const c = [0.2, 0.33, 0.15];
+      API.cyl(g, 0, -0.02, 0, 0.026, 0.42, 4, [0.4, 0.35, 0.3], null, 0.016);
+      if (far) { peGruda(g, 0.02, 0.4, -0.02, 0.27, 0.5, 6, 4, c, R, false); }
+      else { peKrosnja(g, -0.04, 0.5, 0.05, 0.2, 0.17, 26, 0.1, c, R); peKrosnja(g, 0.1, 0.64, -0.03, 0.22, 0.17, 30, 0.1, c, R); peKrosnja(g, 0.02, 0.82, -0.01, 0.16, 0.14, 22, 0.09, c, R); }
+    } else if (kind === 0) {
       const c = [0.19, 0.32, 0.15];
       API.cyl(g, 0, -0.02, 0, 0.018, 0.8, 3, [0.4, 0.35, 0.3], null, 0.009);
       if (far) peGruda(g, 0.01, 0.6, -0.01, 0.2, 0.36, 6, 4, c, R, false);
@@ -94,15 +99,15 @@
   // coast's plantations: peTreeGeo above), 1 silver birch; 2-3 the plainer ones far from the road. The woods
   // nearly all pine, birch at their edges; on the open land of the airfield lone birches and low wind-bent pines, birches by the buildings
   const PE_WOODS = {
-    n: 2, geo: (k) => peTreeGeo(k % 2, k >= 2),
-    cr: [0.28, 0.3], p: [0.012, 0.9, 0.004, 0.02],
+    n: 3, geo: (k) => peTreeGeo(k % 3, k >= 3),
+    cr: [0.28, 0.3, 0.34], p: [0.012, 0.9, 0.004, 0.02],
     pick(cl, R, far, x, z) {
       const r = R(), r2 = R(); let sp, h;
       if (cl === 1) { sp = r < 0.1 ? 1 : 0; h = sp === 0 ? 15 + r2 * 7 : 11 + r2 * 5; }
       else if (cl === 3) { sp = r < 0.75 ? 1 : 0; h = 7 + r2 * 6; }
-      else { sp = r < 0.55 ? 1 : 0; h = sp === 0 ? 6 + r2 * 6 : 8 + r2 * 6; }   // (on the open land the wind off the bay keeps them low)
+      else { sp = r < 0.4 ? 1 : 2; h = sp === 2 ? 5.5 + r2 * 4 : 7 + r2 * 5; }   // (on the open land the wind off the bay keeps them low)
       if (far) h *= 1.08;
-      return [sp, h, h * (sp === 0 ? 0.58 + r2 * 0.22 : 0.56 + r2 * 0.2)];
+      return [sp, h, h * (sp === 2 ? 0.95 + r2 * 0.35 : cl === 0 ? 0.85 + r2 * 0.3 : sp === 0 ? 0.58 + r2 * 0.22 : 0.56 + r2 * 0.2)];
     },
   };
 
@@ -252,9 +257,18 @@
       let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2));
       if (kind === 4) {   // a marshals' hut: white walls, a band of windows all round, a flat roof with a lip
         const Lh = Math.max(L, 2.4), Wh = Math.max(W, 2.2);
-        box(g, x, y - 0.3, z, Lh, h + 0.3, Wh, rot, [0.93, 0.93, 0.91], [0.32, 0.33, 0.35], true);
-        box(g, x, y + h * 0.5, z, Lh + 0.04, 0.8, Wh + 0.04, rot, [0.22, 0.28, 0.34]);
-        box(g, x, y + h, z, Lh + 0.4, 0.16, Wh + 0.4, rot, [0.86, 0.38, 0.1], [0.3, 0.3, 0.32]);
+        // (»Videz, 7. krog«: a plain box before: now on a footing, the walls weathered unequally, white posts and a sill round the window band, a door with a step on the side away from the lap, a thinner edge of the roof, a pipe down a corner)
+        const wv = 0.86 + 0.08 * API.NR.n1(x * 9.1, z * 9.1), wl = [0.95 * wv, 0.95 * wv, 0.91 * wv], qh = nrNear(x, z), away = qh.i >= 0 && (T.px[qh.i] - x) * -s + (T.pz[qh.i] - z) * c > 0 ? -1 : 1;
+        const at = (a, d) => [x + a * c - d * s, z + a * s + d * c], bx = (a, d, y0, l, hh, w, col, top) => { const [X, Z] = at(a, d); box(g, X, y + y0, Z, l, hh, w, rot, col, top); };
+        bx(0, 0, -0.3, Lh + 0.2, 0.42, Wh + 0.2, [0.5, 0.49, 0.46]);
+        bx(0, 0, 0.1, Lh, h - 0.1, Wh, wl, [0.32, 0.33, 0.35]);
+        bx(0, 0, 0.12, Lh + 0.02, 0.22, Wh + 0.02, [0.62 * wv, 0.63 * wv, 0.55 * wv]);
+        bx(0, 0, h * 0.48, Lh + 0.04, h * 0.36, Wh + 0.04, [0.2, 0.26, 0.32]);
+        bx(0, 0, h * 0.48 - 0.07, Lh + 0.16, 0.07, Wh + 0.16, [0.9, 0.9, 0.87]);
+        for (const [a, d] of [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5], [0, -0.5], [0, 0.5]]) bx(a * Lh, d * Wh, h * 0.48, 0.13, h * 0.36, 0.13, wl);
+        bx(Lh * 0.22, away * (Wh / 2 + 0.01), 0.12, 0.86, h * 0.82, 0.08, [0.42, 0.46, 0.45]); bx(Lh * 0.22, away * (Wh / 2 + 0.4), -0.1, 1.1, 0.24, 0.7, [0.56, 0.55, 0.52]);
+        bx(Lh / 2 + 0.05, -away * (Wh / 2 - 0.25), 0, 0.09, h, 0.09, [0.4, 0.42, 0.44]);
+        bx(0, 0, h, Lh + 0.36, 0.1, Wh + 0.36, [0.86, 0.38, 0.1], [0.3, 0.3, 0.32]); bx(0, 0, h + 0.1, Lh + 0.16, 0.05, Wh + 0.16, [0.36, 0.36, 0.37], [0.36, 0.36, 0.37]);
         exclPush(x, z, Math.hypot(Lh, Wh) / 2 + 1.5); CR.avoid(x, z, Math.hypot(Lh, Wh) / 2 + 0.5); st.huts++; if (o.senca) o.senca.push([x, z, Lh / 2 + 0.7, Wh / 2 + 0.7, rot, 1, 0.8]); continue;
       }
       const wc = kind === 5 ? [0.86, 0.83, 0.72] : WALL[Math.floor(R() * 3)], rc = kind === 5 ? [0.46, 0.44, 0.4] : ROOF[Math.floor(R() * 2)];
@@ -322,12 +336,13 @@
           const bent = sstep(0.36, 0.66, P.n7(x * 1.7 + 11, z * 1.7 - 23) * 0.6 + P.n4(x * 1.3 - 70, z * 1.3) * 0.4) * fm * (1 - 0.7 * lush);
           c[0] *= 1 + 0.36 * hay - 0.18 * lush + 0.34 * bent; c[1] *= 1 + 0.1 * hay - 0.06 * lush + 0.17 * bent; c[2] = c[2] * (1 - 0.16 * lush) * (1 + 0.35 * hay) + 0.15 * hay + 0.06 * bent; }   // (bent: the small dry tussocky spots all over it, »Videz, 6. krog«)
         const f = nrLCf(x, z, 2);   // the fields: pasture, a silage field cut paler
-        if (f > 0) { const cut = sstep(0.55, 0.7, P.n1(x * 0.3 + 900, z * 0.3)), col = cut > 0.5 ? [1.12, 1.1, 0.7] : [0.86, 1.04, 0.74];
+        if (f > 0) { const cut = sstep(0.55, 0.7, P.n1(x * 0.3 + 900, z * 0.3)), col = cut > 0.5 ? [1.0, 1.0, 0.92] : [0.86, 1.0, 0.8];
           c[0] = lerp(c[0], c[0] * col[0], f * 0.8); c[1] = lerp(c[1], c[1] * col[1], f * 0.8); c[2] = lerp(c[2], c[2] * col[2], f * 0.8); }
         const wd = nrLCf(x, z, 1);   // under the pines: the brown litter of needles, moss and grass through it
         if (wd > 0) { const t = wd * (0.42 + (m - 0.5) * 0.5); c[0] = lerp(c[0], 0.33, t); c[1] = lerp(c[1], 0.27, t); c[2] = lerp(c[2], 0.17, t); }
         const a = nrLCf(x, z, 3);   // the paddock and the old aprons: the concrete grey through the grass
         if (a > 0) { const g = 0.5 + (m - 0.5) * 0.1; c[0] = lerp(c[0], g, a * 0.55); c[1] = lerp(c[1], g, a * 0.55); c[2] = lerp(c[2], g * 0.97, a * 0.55); }
+        { const l = c[0] * 0.35 + c[1] * 0.6 + c[2] * 0.05, k2 = l > 1.08 ? (1.08 + (l - 1.08) * 0.4) / l : 1; c[0] *= k2; c[1] *= k2; c[2] *= k2; }   // (no patch glares: where dry, hay and cut field fell together the grass was yellow as rape, »Videz, 7. krog«)
       } },
   });
   World.keep('NR', 'pembrey');   // (its grids kept between its builds; World.build frees the others')

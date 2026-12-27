@@ -126,7 +126,7 @@
     return pic(512, OLD, 7204, (u, v, r) => { const w = rav(u, v); return 0.96 + 0.1 * (n1(u, v) - 0.5) + 0.1 * (n3(u, v) - 0.5) - 0.09 * w + (r() - 0.5) * (0.16 + 0.16 * w); }, (x, r, wrap) => {
       for (let k = 0; k < 3400; k++) { const px = r() * 512, py = r() * 512, w = rav(px / 512, py / 512), s = 1.2 + r() * 2.4, a = 0.12 + r() * 0.3 + 0.16 * w, lite = r() < 0.66; x.fillStyle = lite ? `rgba(202,196,184,${a.toFixed(3)})` : `rgba(44,42,40,${a.toFixed(3)})`; wrap(px, py, 5, (a1, b1) => x.fillRect(a1, b1, s, s * (0.7 + 0.5 * a))); }
       x.lineJoin = 'round'; for (let k = 0; k < 9; k++) { let px = r() * 512, py = r() * 512, g = r() * TAU; const L = [[0, 0]], n = 5 + Math.floor(r() * 7); for (let q = 0; q < n; q++) { g += (r() - 0.5) * 1.1; const e = L[q]; L.push([e[0] + Math.cos(g) * 15, e[1] + Math.sin(g) * 15]); }
-        x.strokeStyle = 'rgba(30,29,28,0.5)'; x.lineWidth = 1.3 + r() * 0.8; for (const a of [-512, 0, 512]) for (const b of [-512, 0, 512]) { x.beginPath(); L.forEach(([lx, ly], q) => q ? x.lineTo(px + a + lx, py + b + ly) : x.moveTo(px + a, py + b)); x.stroke(); } } });
+        x.strokeStyle = `rgba(30,29,28,${(0.12 + 0.02 * k).toFixed(2)})`; x.lineWidth = 1 + r() * 0.7; for (const a of [-512, 0, 512]) for (const b of [-512, 0, 512]) { x.beginPath(); L.forEach(([lx, ly], q) => q ? x.lineTo(px + a + lx, py + b + ly) : x.moveTo(px + a, py + b)); x.stroke(); } } });
   }
   function zemljaTex() {   // 256 px = 3 m
     const n1 = noise(6, 7301), n2 = noise(22, 7302);
@@ -151,7 +151,7 @@
   // repairs on the links; and the shade under what stands on the grass and in the paddock (o.senca, filled by js/world-pembrey-dan.js and
   // js/world-pembrey.js: [x, z, half length, half width, turned by, height, how dark]): darkest at the foot, stretched to where the sun's
   // shadow falls (def.sunOff). From the place alone, no draw from the world's random numbers
-  let GROUND = null, LSEGS = [], ENDS = [];   // (from lay)
+  let GROUND = null, LSEGS = [], ENDS = [], WROWS = [];   // (from lay)
   function soft(o) {
     const { root, tex, naCesti } = o, T = A.T, P = [], C = [], U = [], I = [], st = { strips: 0, ends: 0, repairs: 0, moss: 0, shades: 0 };
     const sun = T.def.sunOff || [-40, 92, 58], SX = -sun[0] / sun[1], SZ = -sun[2] / sun[1], SHADE = [0.05, 0.06, 0.05], DUST = [0.86, 0.8, 0.64], TAR = [0.34, 0.35, 0.38];
@@ -206,6 +206,25 @@
     WSEG.forEach((S, k) => S.forEach(([ax, az, vx, vz, l2], e) => { const l = Math.sqrt(l2), hw = WAYS[k][1];
       for (let s = 2 + 3 * hash(k + 5, e); s < l; s += 3.5 + 5 * hash(k * 5 + e, Math.round(s) + 83)) { const h1 = hash(Math.round(s) + 41, k * 9 + e), h2 = hash(Math.round(s) + 43, k * 9 + e), d = h1 < 0.5 ? (h2 - 0.5) * 0.4 : (h1 < 0.75 ? -1 : 1) * hw * 0.94, x = ax + vx * s / l - vz / l * d, z = az + vz * s / l + vx / l * d;
         if (!LK.link(x, z, 1)) grown(x, z, vx / l, vz / l, 1.6 + 2.2 * h2, 0.3 + 0.35 * h2, 0.65 + 0.35 * h2); } }));
+    // the long sides of the service roads (»Videz, 7. krog«: they ended like a cut-out strip): on every row of theirs, up to 60 m from the lap, earth and moss from 0.6 m
+    // in on the tarmac over its edge out to the grass, uneven; none in the paddock, on other tarmac or by the lap
+    for (const sd of [0, 1]) { let pv = -1;
+      for (const [x, z, nx, nz, l, r, pad, on] of WROWS) {
+        const o = sd ? r : l, g = sd ? 1 : -1, ex = x + nx * o, ez = z + nz * o, q = A.nrNear(ex, ez);
+        if (pad || q.i < 0 || q.d > 60 || q.dd < 1.2 || onPit(q) || LK.link(ex, ez, 0.4)) { pv = -1; continue; }
+        const h1 = hash(Math.round(ex * 3), Math.round(ez * 3)), h2 = hash(Math.round(ex * 3) + 911, Math.round(ez * 3)), w = patch(ex * 1.6 + 200, ez * 1.6), c = mix(mix(EARTH, DUST, h1 * 0.6), [0.4, 0.5, 0.24], 0.75 * A.sstep(0.35, 0.65, w));
+        const v = [[-0.3 - 0.8 * h1 * (0.4 + w), 0.155, 0], [-0.08, 0.15, 0.72 + 0.28 * h2], [0.25 + 0.3 * h2, 0.08, 0.7 + 0.2 * h1], [0.7 + 0.9 * h2 * (0.4 + w), 0.05, 0]].map(([d, up, al]) => put(ex + nx * g * d, ez + nz * g * d, up, c, al));
+        if (on && pv >= 0) for (let k = 0; k < 3; k++) { tri(pv + k, pv + k + 1, v[k + 1]); tri(pv + k, v[k + 1], v[k]); }
+        pv = v[0]; st.sides = (st.sides || 0) + 1;
+      } }
+    // the sand by the way out of the pits: its outline worn, blown out over the grass in tongues of unequal length instead of a straight cut
+    for (const Q of SANDS) { let ar = 0, pv = -1; const n = Q.length / 2, cc = (k) => [Q[2 * ((k + n) % n)], Q[2 * ((k + n) % n) + 1]]; for (let k = 0; k < n; k++) { const a = cc(k), b = cc(k + 1); ar += a[0] * b[1] - b[0] * a[1]; }
+      const g = ar > 0 ? 1 : -1, nrm = (k) => { const a = cc(k), b = cc(k + 1), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[1] - a[1]) / l * g, -(b[0] - a[0]) / l * g]; };
+      for (let k = 0; k < n; k++) { const a = cc(k), b = cc(k + 1), l = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.max(1, Math.round(l / 1.3)), N0 = nrm(k - 1), N1 = nrm(k), N2 = nrm(k + 1);
+        for (let e = 0; e <= m; e++) { const t = e / m, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t, M = e === 0 ? N0 : e === m ? N2 : N1, dx = N1[0] + M[0], dz = N1[1] + M[1], dl = Math.hypot(dx, dz) || 1, ux = dx / dl, uz = dz / dl;
+          const h1 = hash(Math.round(x * 5), Math.round(z * 5) + 7), h2 = hash(Math.round(x * 5) + 31, Math.round(z * 5)), w = patch(x * 4 + 50, z * 4), q = A.nrNear(x + ux, z + uz), f = q.i >= 0 && q.d < T.w + 0.6 || onPit(q) || LK.link(x + ux * 0.8, z + uz * 0.8, 0.1) ? 0 : 1, D = 0.5 + 3.4 * Math.max(0, w - 0.25) * (0.35 + h1) + 0.6 * h2, c = [0.84, 0.8, 0.68];
+          const v = [[-0.9, 0.14, 0], [0, 0.13, f], [D * 0.45, 0.07, f * (0.55 + 0.4 * h2)], [D, 0.05, 0]].map(([d, up, al]) => put(x + ux * d, z + uz * d, up, c, al));
+          if (pv >= 0) for (let q2 = 0; q2 < 3; q2++) { tri(pv + q2, pv + q2 + 1, v[q2 + 1]); tri(pv + q2, v[q2 + 1], v[q2]); } pv = v[0]; } } }
     // the shades: on the grass close to the ground, on the paddock's tarmac over it
     for (const [x, z, rl, rw, rot, h, a] of o.senca) { const q = A.nrNear(x, z); if (q.i < 0 || q.d > 70) continue; const s = Math.min(h, 2.2) * 0.42; const up = onHard(x, z) ? 0.17 : 0.05; if (a > 0.65 && rl > 1.2) spot(x, z, rl, rw, rot, SHADE, a, up, 8, 0, SX * s, SZ * s); else dot(x, z, rl, rw, rot, SHADE, Math.min(0.85, a * 1.35), up, SX * s, SZ * s); st.shades++; }
     st.tris = I.length / 3; if (!st.tris) return st;
@@ -232,7 +251,7 @@
   // over the lap's edge; where the mower does not reach, at the barrier's foot, a strip of longer dry grass with tufts. See-through strips
   // on the verge's own rows (rbVerge), one mesh per EDGE_M of the lap; the tufts in the builder's scenery (no new draw call). From the place alone, no draw from the
   // world's random numbers; none by the pit lane, on the links' and side roads' mouths or in the traps
-  const EDGE_M = 234, EARTH = [0.74, 0.7, 0.6], TRAP = [0.84, 0.8, 0.7], STRAW = [0.8, 0.82, 0.56], RUT = [0.42, 0.37, 0.29];
+  const EDGE_M = 234, EARTH = [0.74, 0.7, 0.6], TRAP = [0.84, 0.8, 0.7], STRAW = [0.8, 0.82, 0.56], DAMP = [0.64, 0.59, 0.48], RUT = [0.42, 0.37, 0.29];
   function edge(o) {
     const { root, scen, tex, naCesti, excluded } = o, { rbVerge, clamp, lerp, sstep } = A, T = A.T, N = T.N, ds = T.ds, st = { quads: 0, tufts: 0, rushes: 0, ruts: 0, meshes: 0 };
     const wr = (i) => ((i % N) + N) % N, PSD = T.def.pit && T.def.pit[0] < 0 ? -1 : 1, S01 = (sd) => sd > 0 ? 1 : 0;
@@ -280,28 +299,38 @@
     const lapEdge = (i, sd) => T.w + (kerb(i, sd) ? T.curbW - 0.02 : -0.02);
     for (const sd of [-1, 1]) {
       const h = S01(sd), isTrap = (i) => grav(i, sd) || grav(wr(i - 1), sd) || grav(wr(i + 1), sd);
+      // kend: 1 at a kerb's end, 0 from 5 m off it
+      const ks = Math.max(1, Math.round(5 / ds)), kend = (i, sd) => { const k = !!kerb(i, sd); for (let q = 1; q <= ks; q++) if (!!kerb(wr(i + q), sd) !== k || !!kerb(wr(i - q), sd) !== k) return 1 - (q - 1) / ks; return 0; };
       // 1: the bare ground along the edge
       strip(sd, 0, N, (i) => {
         const o = open[h][i]; if (!o || isTrap(i)) return null;
-        const e = lapEdge(i, sd), w = wear[h][i], n = noise(i, sd, 9, 1), m = hash(i, sd + 51), bald = sstep(0.42, 0.75, n * 0.75 + w * 0.7 + 0.2 * m);
-        const wd = Math.min(bar(i, sd) - e - 0.5, 0.3 + 0.35 * m + bald * (0.7 + 0.9 * n) + w * (0.7 + 1.1 * m)), a = o * clamp(0.38 + 0.2 * m + 0.4 * bald, 0, 0.92);
+        // (»Videz, 7. krog«: patches of one size at one distance before; now long stretches of bare ground and long ones where the grass grows up to the line, small nicks on top; bare round the ends of the kerbs)
+        const e = lapEdge(i, sd), w = wear[h][i], L1 = noise(i, sd, 37, 1), L2 = noise(i, sd, 13, 2), m = hash(i, sd + 51), n = 0.6 * L1 + 0.4 * L2, ke = kend(i, sd), bald = Math.max(ke, sstep(0.44, 0.74, n * 0.95 + w * 0.5)), lawn = sstep(0.46, 0.3, n + 0.5 * w) * (1 - ke);
+        const wd = Math.min(bar(i, sd) - e - 0.5, 0.18 + 0.2 * m + bald * (0.35 + 1.1 * L2) + w * (0.4 + 1.1 * L2) + 0.9 * ke), a = o * clamp((0.4 + 0.12 * m + 0.42 * bald) * (1 - 0.8 * lawn), 0, 0.92);
         return [[e, 0.015, EARTH, a], [e + wd * 0.5, 0.015, EARTH, a * (0.7 + 0.3 * m)], [e + wd * 0.8, 0.015, EARTH, a * (0.25 + 0.5 * hash(i, sd + 57)) * (0.5 + 0.5 * bald)], [e + wd, 0.015, EARTH, 0]];
       }, 3);
       // 2: the unmown strip at the barrier's foot, straw over the green
       const long = ease([open[h].map((o, i) => o && !isTrap(i) && bar(i, sd) - lapEdge(i, sd) >= 2.2 ? 1 : 0)], 6)[0];   // (fading in and out over 12 m, no end like a cut)
       strip(sd, 0, N, (i) => {
         const o = open[h][i], b = bar(i, sd); if (!o || !long[i] && !long[wr(i - 2)] && !long[wr(i + 2)]) return null;
-        const n = noise(i, sd, 11, 3), m = noise(i, sd, 3, 4), a = o * Math.min(1, long[i] * (0.5 + n)) * (0.2 + 0.55 * n), wd = 0.45 + 0.7 * n + 0.6 * hash(i, sd + 61);
+        const n = noise(i, sd, 11, 3), m = noise(i, sd, 29, 4), g = sstep(0.24, 0.62, 0.5 * n + 0.5 * m), a = o * Math.min(1, long[i] * (0.5 + n)) * (0.04 + 0.78 * g), wd = 0.25 + 1.15 * g * (0.4 + 0.6 * n) + 0.5 * hash(i, sd + 61);
         return [[b - wd, 0.02, STRAW, 0], [b - wd * 0.5, 0.02, STRAW, a], [b + 0.35, 0.03, STRAW, a]];
       }, 3, 2);
       // 3: the sand: out of the traps past their ends, thinning over 9 m, and as dust over the lap's edge beside them
-      const sp = Math.round(11 / ds), away = (i) => { for (let q = 0; q <= sp; q++) if (grav(wr(i + q), sd) || grav(wr(i - q), sd)) return q; return -1; };
+      const sp = Math.round(11 / ds), into = (i, s) => { if (!grav(i, s)) return 0; for (let q = 1; q < 9; q++) if (!grav(wr(i + q), s) || !grav(wr(i - q), s)) return q; return 9; }, away = (i) => { for (let q = 0; q <= sp; q++) if (grav(wr(i + q), sd) || grav(wr(i - q), sd)) return q; return -1; };
       strip(sd, 0, N, (i) => {
-        const q = away(i), b = bar(i, sd), deep = grav(i, sd) && grav(wr(i - 2), sd) && grav(wr(i + 2), sd); if (q < 0 || deep) return null;   // (deep in the trap its own sand is enough)
+        const q = away(i), b = bar(i, sd), dp = into(i, sd); if (q < 0 || dp >= 9 || dp > 1 && !free[h][i]) return null;   // (deep in the trap its own sand is enough; the seam between the two goes over 18 m, in patches)
         const e = lapEdge(i, sd), f = q < 1 ? 1 : 1 - (q - 1) / sp, R = [];   // (outwards the sand ends sooner: a slanting, ragged end instead of a cut)
-        for (let k = 0; k < 5; k++) { const t = k / 4, m = hash(i * 3 + k, sd + 77), d = lerp(e, b - 0.5, t); R.push([d, 0.045, TRAP, dry(i, sd, d) * clamp((f * 1.9 - t * 0.9 * (1 - f) - 0.55 * m - 0.25) * (k === 4 ? 0.5 : 1), 0, 0.96)]); }
+        for (let k = 0; k < 5; k++) { const t = k / 4, m = hash(i * 3 + k, sd + 77), d = lerp(e, b - 0.5, t); R.push([d, 0.045, TRAP, dry(i, sd, d) * (dp > 1 ? clamp(1.25 - dp / 8 - 0.75 * hash(i * 5 + k, sd + 79), 0, 1) : 1) * clamp((f * 1.9 - t * 0.9 * (1 - f) - 0.55 * m - 0.25) * (k === 4 ? 0.5 : 1), 0, 0.96)]); }
         return R;
       }, 8);
+      const calm = ease([free[h]], 8)[0];
+      // the big traps are not one flat colour (»Videz, 7. krog«): damp and raked-over patches 5 to 15 m across, darker, none by the edges
+      strip(sd, 0, N, (i) => {
+        const fd = Math.min(calm[i], (into(i, sd) - 1) / 6); if (fd <= 0) return null; const e = lapEdge(i, sd), b = bar(i, sd), R = [];
+        for (let k = 0; k < 6; k++) { const t = k / 5, d = lerp(e + 0.2, b - 0.8, t), [x, z] = xz(i, sd, d), v = patch(x * 3.1 + 15, z * 3.1) * 0.6 + patch(x * 7 - 40, z * 7) * 0.4; R.push([d, 0.045, v > 0.5 ? DAMP : TRAP, k % 5 ? 0.6 * fd * Math.max(sstep(0.5, 0.7, v), 0.7 * sstep(0.44, 0.3, v)) : 0]); }
+        return R;
+      }, 8, 2);
       strip(sd, 0, N, (i) => {
         const q = away(i), w = wear[h][i], base = Math.max(q < 0 ? 0 : 0.42 * (1 - q / (sp + 1)), 0.26 * w) * (0.45 + 0.75 * noise(i, sd, 5, 6)); if (base < 0.02 || !free[h][i]) return null;
         const wd = 0.7 + 0.8 * noise(i, sd, 6, 7) + 0.5 * w;
@@ -311,6 +340,12 @@
         const b = bar(i, sd); if (!grav(i, sd) || !dry(i, sd, b - 0.6)) return null; const m = hash(i, sd + 83), m2 = hash(i, sd + 89);
         return [[b - 1.1, 0.045, TRAP, 0], [b - 0.72, 0.045, TRAP, 0.9], [b - 0.7 + 0.45 * m, 0.045, TRAP, 0.8 * m2 + 0.1], [b - 0.05, 0.045, TRAP, 0]];
       }, 8);
+      // where a kerb ends between two rows the ground beside it is cut on the slant from the kerb's outer edge to the line: a dark green wedge (»Videz, 7. krog«); trodden earth or the trap's sand over it
+      strip(sd, 0, N, (i) => {
+        const k = !!kerb(i, sd); if (!!kerb(wr(i + 1), sd) === k && !!kerb(wr(i - 1), sd) === k || !free[h][i]) return null;
+        const c = isTrap(i) ? TRAP : EARTH, w = T.w + T.curbW, a = isTrap(i) ? 1 : 0.85;
+        return [[T.w - 0.02, 0.03, c, a], [w - 0.02, 0.03, c, a], [w + 0.35 + 0.3 * hash(i, sd + 97), 0.04, c, 0]];
+      }, 3);
       // 4: the tufts, their blades towards the lap
       for (let i = 0; i < N; i++) {
         const b = bar(i, sd); if (open[h][i] < 1 || isTrap(i) || b - lapEdge(i, sd) < 2.2) continue;
@@ -398,7 +433,7 @@
       const g = nrGround(x, z), n = nrNear(x, z); if (n.i < 0 || n.dd > 3.3) return g;
       const i = n.i, d = Math.abs(n.lat), h = vergeH(rbVerge(i, n.lat > 0 ? 1 : -1), d); return h > -9 ? Math.max(g, T.hy[i] + h) : g;
     };
-    GROUND = floor; ENDS = [];
+    GROUND = floor; ENDS = []; WROWS = [];
 
     // the ways: rows of five across (the edges, the wheel tracks, the middle), every 2.5 m along, on the ground; the edges a little uneven,
     // sand on them (in a car park they fade into it); up to the barrier, not over the builder's own ground; a stretch goes into the tile of
@@ -423,6 +458,7 @@
         const mid = pad ? mix(ROAD.map(c => c * f), padAt(x, z), 0.65) : ROAD.map(c => c * f), cols = off.map((q, c) => (c === 0 || c === 4 ? (pad ? padAt(row[c][0], row[c][2]) : mix(mid, SAND, 0.35 + 0.4 * hash(k, c))) : c === 2 ? mid.map(v => v * 1.04) : mid.map(v => v * 0.95)));
         const uvs = off.map(q => [q / U, along / U]), rb = rbAt(x, z);
         if (prev && rb !== prb) pi = rb.row(prev[0], prev[1], prev[2]);
+        WROWS.push([x, z, nx, nz, off[0], off[4], pad, !!prev]);
         const r = rb.row(row, cols, uvs);
         if (prev) { rb.link(pi, r, 0, 4); st.wayM += along - pAl; } else st.ways++;
         prev = [row, cols, uvs]; pi = r; prb = rb; pAl = along; keep(x, z, hw + 1);
