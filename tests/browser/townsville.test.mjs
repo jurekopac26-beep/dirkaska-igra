@@ -16,7 +16,7 @@ try {
     const m4 = new THREE.Matrix4(), v = new THREE.Vector3(), bad = [];
     let trees = 0;
     W.root.traverse(o => {
-      if (!o.isInstancedMesh || o.material !== W.treeMat) return;
+      if (!o.isInstancedMesh || (o.material !== W.treeMat && (o.material || {}).name !== 'vrDalec')) return;   // (vrDalec: the trees in their own species, js/world-vrste.js)
       for (let k = 0; k < o.count; k++) { o.getMatrixAt(k, m4); v.setFromMatrixPosition(m4); const x = v.x + o.position.x, z = v.z + o.position.z; trees++;
         if (S.some(P => inP(P, x, z) || dist(P, x, z) < 1.4)) bad.push([+x.toFixed(1), +z.toFixed(1)]); }
     });
