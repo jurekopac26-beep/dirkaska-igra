@@ -131,7 +131,7 @@
   };
   API.rbLook = Object.assign(API.rbLook || {}, {
     aguascalientes: { ban: AG_BAN, at: AG_AT, nums: 4, shirts: AG_SHIRTS, smoke: false, camps: 0, woods: AG_WOODS, seC: [1.2, 1.08, 0.82],
-      pitBox: [-195, 135, -1], pitFence: true, vg: [1.24, 1.0, 0.98], edge: [1.12, 1.0, 0.9], mow: 0.25, wear: [0, 1e4, 0],   // (wear: none of the shared sealed cracks and patches, this oval has its own, agTlak; the pits inside the front stretch: open boxes before a fence, no garages, as the real ones; the verge dry and dusty)
+      pitBox: [-195, 135, -1], pitFence: true, vg: [1.24, 1.0, 0.98], edge: [1.12, 1.0, 0.9], mow: 0.25, wear: [0, 1e4, 0],   // (wear: none of the builder's sealed cracks and patches, this oval has its own, agTlak; the pits inside the front stretch: open boxes before a fence, no garages, as the real ones; the verge dry and dusty)
       flags: { stand: [{ mx: 0.7, tm: 0.3 }, { mx: 0.6, tm: 0.4 }], ga: { mx: 0.7, tm: 0.3 }, camp: { mx: 1 }, pole: 'mx', podium: 'mx' },
       vid: [], noVid: true, poles: [0, 0, -1],   // (no flag poles along the pits: no source for them, 23 December)
       runoff: ['AGUASCALIENTES', 'CALVILLO', 'MÉXICO'], straight: [-230, 170, 1],
@@ -711,8 +711,8 @@
   World.ext.aguascalientes = (scene, tex, opts) => API.extThen(World.ext.rbring(scene, tex, opts), (out) => {   // the shared builder (js/world-rbring.js, a generator), and the horizon on top
     const F = API.T && API.T.def && API.T.def.far;
     if (F && API.rsFar && out && out.root) out.dyn.far = API.rsFar(out.root, F, 'summer', 6, agFarCol);
-    // (the shared patches and sealed cracks are drawn as thick scribbles from a picture: this oval has its own, agTlak; only the arrows into the pits are let through)
-    if (out && API.T) { const T = API.T, a = T.startS + T.def.pit[1] - 42, L = T.len; out.wearBare = (s) => { const d = (((s - a + 1.5) % L) + L) % L; return d > 35 || d % 16 > 3; }; }
+    // (the shared sealed cracks are drawn as thick scribbles from a picture: this oval has its own, agTlak; let through: the arrows into the pits, and nine plain repair patches, at the places where the shared builder lays a patch and no crack)
+    if (out && API.T) { const T = API.T, a = T.startS + T.def.pit[1] - 42, L = T.len, AG_ZAP = [27, 165, 308, 428, 576, 702, 858, 1009, 1185]; out.wearBare = (s) => { const d = (((s - a + 1.5) % L) + L) % L, e = (((s - T.startS) % L) + L) % L; return (d > 35 || d % 16 > 3) && !AG_ZAP.some(z => Math.abs(e - z) < 3); }; }
     if (out) out.air = null;   // (no jets' intro over the grid on so short an oval: the camera's own flights before the start; the helicopter's pass stays, dyn.air)
     // winter without snow (render.js's snowy(): out.noSnow, as js/world-chapman.js): the plain's winter is its dry season, sunny with frosty
     // mornings (January's lows ~4 °C); the last snow that covered the town fell on 12 December 1997 (~10 cm, gone in hours; NOAA's station at
