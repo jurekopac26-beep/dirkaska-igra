@@ -69,7 +69,18 @@
   const MANG = [[0.17, 0.27, 0.11], [0.2, 0.3, 0.12], [0.15, 0.24, 0.1]], ROOT = [0.33, 0.3, 0.25];
 
   // a low crown: a flattened dome of 7 + 7 points round a top, smooth normals (42 triangles)
+  // within 90 m of the road (not on NIZKA) the dome is only the dark heart, and sprays of leaves lie over it like shingles, their tips hanging
   function crown(g, cx, cy, cz, r, ry, col, h) {
+    const near1 = vrNear(cx, cz), leafy = API.LOD.tier !== 0 && near1.i >= 0 && near1.dd < 90;
+    if (leafy) {
+      const n = near1.dd < 45 ? 34 : 18, big = near1.dd < 45 ? 1 : 1.3, un = [cx, cy - ry * 2, cz];
+      for (let k = 0; k < n; k++) {
+        const q = rpHash(h + 5 * k, 61), p = rpHash(h + 3 * k, 62), y = 1 - (k + 0.5) / n * 1.15, a = k * 2.39996 + rpHash(h, 63) * 6, s = Math.sqrt(1 - y * y), c = Math.cos(a), d = Math.sin(a), t0 = (q - 0.5) * 1.1, nx = c - d * t0, nz = d + c * t0;
+        const l = r * 0.42 * big * (0.75 + 0.5 * p), w = l * 0.3, X = cx + c * s * r * 0.68, Y = cy + y * ry * 0.86, Z = cz + d * s * r * 0.68, up = y > 0.5 ? 0.24 : 0.16, v = (0.82 + 0.45 * q) * (0.95 + 0.2 * y), nn = [c * 0.45, 0.8, d * 0.45], lt = sh(col, v), tp = [lt[0] * 1.3, lt[1] * 1.2, lt[2] * 1.15], dk = sh(lt, 0.65);
+        const at = (t, u, o) => [X + nx * l * t - nz * o, Y + u * l, Z + nz * l * t + nx * o], a0 = at(-0.1, 0, 0);
+        for (const e of [-1, 1]) { const a1 = at(0.5, up, w * (e * 0.55 + 0.45)), a2 = at(0.5, up, w * (e * 0.55 - 0.45)), a3 = at(e > 0 ? 1 : 0.86, up - 0.4, w * e * 0.95); g.triON(a0, a1, a2, nn, nn, nn, un, dk, lt, lt); g.triON(a1, a3, a2, nn, nn, nn, un, lt, tp, lt); } }
+      r *= 0.86; ry *= 0.86; col = sh(col, 0.55);
+    }
     const N = 7, top = [cx, cy + ry, cz], rows = [];
     for (let q = 0; q < 2; q++) {
       const a0 = rpHash(h, q) * 0.9, y = q ? cy - ry * 0.35 : cy + ry * 0.55, rr = r * (q ? 0.92 : 0.72), row = [];

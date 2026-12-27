@@ -100,8 +100,53 @@
       b.t(i0, i1, i2, under); b.t(i1, i3, i2, under); } });
     return b.geometry();
   }
+  /* ---- the wood's trees: the shared world's broadleaf is six smooth lumps; here crowns of leaves, the shore's she-oaks and the gardens' betel palms ---- */
+  const low = () => !!(API.LOD && API.LOD.tier === 0);
+  // a broadleaf, one unit tall and wide: a short trunk, boughs into every clump, and each clump a dark heart under sprays of leaves that stand out of it.
+  // open: loose clumps in storeys with sky between them; else a dense dome (as a mango's)
+  function crownGeo(seed, open) {
+    const b = new API.AB(), R = rng(seed), bark = [0.36, 0.32, 0.26], dark = [0.115, 0.215, 0.07], fk = open ? 0.4 : 0.3;
+    const K = open ? [[0.02, 0.86, 0, 0.17], [0.27, 0.7, 0.08, 0.17], [-0.2, 0.74, 0.18, 0.16], [-0.18, 0.62, -0.23, 0.18], [0.14, 0.56, -0.27, 0.15], [0.12, 0.52, 0.29, 0.15]]
+      : [[0, 0.78, 0, 0.22], [0.24, 0.62, 0.1, 0.21], [-0.08, 0.6, 0.26, 0.21], [-0.26, 0.6, -0.04, 0.21], [0.06, 0.61, -0.25, 0.22]];
+    tube(b, [0, -0.03, 0], [0.01, fk, 0.01], 0.034, 0.024, 5, bark);
+    const N = low() ? 8 : open ? 30 : 34;
+    K.forEach(([x, y, z, r], q) => {
+      tube(b, [0.01, fk - 0.02, 0.01], [x * 0.9, y - r * 0.35, z * 0.9], 0.016, 0.008, 3, bark);
+      API.aPuff(b, x, y, z, r * (low() ? 0.96 : 0.74), 0.76, low() ? [0.16, 0.285, 0.092] : dark, R, 0.3, 0.6, 1.25);
+      for (let k = 0; k < N; k++) {   // the sprays, evenly round the clump (a golden spiral), none straight under it
+        const h = 1 - (k + 0.5) / N * 1.45, a = k * 2.39996 + q + R() * 0.5, s = Math.sqrt(Math.max(0, 1 - h * h)), dx = Math.cos(a) * s, dz = Math.sin(a) * s, tx = -Math.sin(a), tz = Math.cos(a);
+        const l = r * (low() ? 0.8 : 0.66) * (0.8 + R() * 0.5), w = l * (0.34 + R() * 0.12), g = r * 0.6, X = x + dx * g, Y = y + h * g * 0.8, Z = z + dz * g, v = (0.76 + R() * 0.5) * (0.92 + 0.2 * h + 0.25 * (y - 0.6));
+        // each lies along the clump like a shingle, pointing out and down its slope, turned a little to one side, its tip hanging
+        const T0 = (R() - 0.5) * 1.3, nx = dx * 0.75 + tx * T0 * 0.7, nz = dz * 0.75 + tz * T0 * 0.7, dn = h > 0.55 ? 0.1 : -0.35 * s, px = -nz, pz = nx, c1 = [0.19 * v, 0.335 * v, 0.105 * v], c2 = [0.245 * v, 0.4 * v, 0.135 * v], ny = 0.5 + 0.6 * Math.max(0, h);
+        const at = (f, u, o, c, q) => b.v(X + nx * l * f + px * o, Y + u, Z + nz * l * f + pz * o, dx * 0.7 + px * q, ny, dz * 0.7 + pz * q, c), under = [x, y - r, z];
+        if (!low()) {   // a spray of three pointed leaves
+          const ft = at(-0.15, 0.02 * l, 0, c1.map(e => e * 0.66), 0);
+          for (const [f, o, e] of [[1, 0.1 * w, 1], [0.78, 1.25 * w, 0.88], [0.74, -1.2 * w, 1.1]]) { const e2 = c2.map(q => q * e), sd = Math.sign(o), a1 = at(0.5 * f, l * (0.2 + dn * 0.4), o * 0.55 + w * 0.42, c1, 0.35), a2 = at(0.5 * f, l * (0.17 + dn * 0.4), o * 0.55 - w * 0.42, c1, -0.35), a3 = at(f, l * (dn - 0.12), o, e2, sd * 0.2);
+            b.t(ft, a1, a2, under); b.t(a1, a3, a2, under); }
+          continue; }
+        const i0 = at(-0.15, 0.02 * l, 0, c1.map(e => e * 0.72), 0), i1 = at(0.45, l * (0.2 + dn * 0.4), w, c1, 0.35), i2 = at(0.45, l * (0.2 + dn * 0.4), -w, c1, -0.35), i3 = at(1, l * (dn - 0.12), 0, c2, 0);
+        b.t(i0, i1, i2, under); b.t(i1, i3, i2, under); } });
+    return b.geometry();
+  }
+  // a she-oak (Casuarina), one unit tall and wide: a thin straight trunk seen through an airy, ragged cone of drooping grey-green twigs
+  function oakGeo(seed) {
+    const b = new API.AB(), R = rng(seed), bark = [0.4, 0.35, 0.3], c0 = [0.12, 0.17, 0.09], n = low() ? 5 : 7;
+    tube(b, [0, -0.02, 0], [0.012, 0.5, 0.01], 0.02, 0.014, 5, bark); tube(b, [0.012, 0.5, 0.01], [0, 0.96, 0], 0.014, 0.004, 3, bark);
+    for (let j = 0; j < 8; j++) for (let k = 0; k < n; k++) {
+      const f = j / 7, y = 0.24 + f * 0.68 + (R() - 0.5) * 0.07, a = (k + (j % 2) * 0.5 + (R() - 0.5) * 0.7) / n * TAU, l = (0.46 * (1 - f * 0.78)) * (0.6 + R() * 0.6), c = Math.cos(a), s = Math.sin(a), v = 0.75 + R() * 0.5, w = 0.055 + 0.05 * (1 - f);
+      const c1 = [0.25 * v, 0.33 * v, 0.19 * v], c2 = [0.36 * v, 0.43 * v, 0.27 * v], at = (t, h, o, q) => b.v(c * l * t - s * o, y + h, s * l * t + c * o, c * 0.7, 0.6, s * 0.7, q);
+      const i0 = at(0.05, -0.02, 0, c0), i1 = at(0.6, l * 0.3, w, c1), i2 = at(0.6, l * 0.3, -w, c1), i3 = at(1, l * 0.02, w * 0.5, c1), i4 = at(1, l * 0.02, -w * 0.5, c1), i5 = at(1.04, -l * 0.42 - 0.03, 0, c2), u = [0, y - 0.3, 0];
+      b.t(i0, i1, i2, u); b.t(i1, i3, i2, u); b.t(i3, i4, i2, u); b.t(i3, i5, i4, [0, y - 0.1, 0]); }
+    return b.geometry();
+  }
+  function betelGeo(seed) {   // a betel palm (Areca), one unit tall: a pole-thin straight ringed trunk, the green sheath, a small head of short stiff fronds
+    const b = new API.AB(), R = rng(seed);
+    tube(b, [0, -0.02, 0], [0.01, 0.76, 0], 0.011, 0.009, 4, [0.58, 0.57, 0.5]); tube(b, [0.01, 0.76, 0], [0.01, 0.86, 0], 0.014, 0.009, 4, [0.3, 0.45, 0.17]);
+    for (let k = 0; k < 7; k++) frond(b, 0.01, 0.86, 0, k / 7 * TAU + R() * 0.4, 0.2 + R() * 0.04, 0.08 + (k % 2) * 0.05, 0.05 + R() * 0.04, 0.045, k % 2 ? [0.14, 0.31, 0.08] : [0.19, 0.37, 0.1], [0.27, 0.42, 0.14]);
+    return b.geometry();
+  }
   const geo0 = L.treeGeo, tree0 = L.tree; let first = 0;
-  L.treeGeo = () => { const a = geo0 ? geo0() : []; first = a.length; return a.concat([palmGeo(7341, 0.14), scrubGeo(7352, true), scrubGeo(7353, false)]); };
+  L.treeGeo = () => { const a = geo0 ? geo0() : []; first = a.length; return a.concat([palmGeo(7341, 0.14), scrubGeo(7352, true), scrubGeo(7353, false), crownGeo(7361, false), crownGeo(7362, true), oakGeo(7363), betelGeo(7364)]); };
   let blds = [];
   const nearHouse = (x, z) => { for (const b of blds) { const dx = x - b.x, dz = z - b.z; if (dx * dx + dz * dz < 26 * 26) return true; } return false; };
   const palm = (r2, r3, r4) => { const h = 7 + r4 * 8; return [h, h * (0.92 + r2 * 0.2), [0.92 + r3 * 0.16, 0.94 + r4 * 0.12, 0.9 + r2 * 0.1]]; };
@@ -111,8 +156,13 @@
   const tree1 = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
     if (tree0) { const t = tree0(x, z, c, sp, hgt, wid, col, r2, r3, r4, own); if (!t) return null; [sp, hgt, wid, col] = t; }
     const y = caGround(x, z), sea = API.VR.sea, up = sea === null ? 99 : y - sea, dd = vrDist(x, z);
-    if (dd < 7) return [sp, hgt, wid, col];
-    if (c === 0 ? (up < 6 || nearHouse(x, z)) && r3 < 0.62 : c !== 4 && sp === 0 && ((up < 3.5 && r2 < 0.3) || (r2 < 0.45 && nearHouse(x, z)))) { const p = palm(r2 > 0.45 ? r2 : r2 * 2, r3, r4); return [own + first, p[0], p[1], p[2]]; }
+    const leaf = () => [own + first + 3 + (r3 < 0.42 ? 0 : 1), hgt, wid * 1.12, [0.82 + r2 * 0.36, 0.86 + r4 * 0.26, 0.84 + r3 * 0.3]];
+    if (dd < 7) return sp === 0 ? leaf() : [sp, hgt, wid, col];
+    if (c === 0 ? (up < 6 || nearHouse(x, z)) && r3 < 0.62 : c !== 4 && sp === 0 && ((up < 3.5 && r2 < 0.3) || (r2 < 0.45 && nearHouse(x, z)))) {
+      if (c !== 0 && r4 > 0.45 && nearHouse(x, z)) { const h = 7 + r3 * 5; return [own + first + 6, h, h, [0.94 + r2 * 0.2, 0.96 + r3 * 0.1, 0.94]]; }   // the gardens' betel palms among the coconuts
+      const p = palm(r2 > 0.45 ? r2 : r2 * 2, r3, r4); return [own + first, p[0], p[1], p[2]]; }
+    if (sp === 0 && up < 9 && r3 > (c === 0 ? 0.62 : 0.8)) { const h = 11 + r4 * 8; return [own + first + 5, h, h * (0.5 + r2 * 0.16), [0.9 + r2 * 0.2, 0.92 + r4 * 0.16, 0.92 + r2 * 0.12]]; }   // she-oaks on the low open ground by the shore
+    if (sp === 0) return leaf();
     return [sp, hgt, wid, col];
   };
   L.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => { const t = tree1(x, z, c, sp, hgt, wid, col, r2, r3, r4, own); return t && scrub(t, r2, r3, r4, own); };
@@ -126,8 +176,15 @@
     const WO = { len: 1.7, amp: 0.9, refl: 0.22, land: 0.1, shal: 0, lap: 0.45 }, map = out.dyn.water, Y = out.sea, C8 = new Map(), k8 = (i, j) => i * 65536 + j;
     const own = (m) => { const build = m.onBeforeCompile, key = m.customProgramCacheKey;   // (the picture stays the material's, for its clock and the rain's grey; its net of white lines is not drawn)
       m.onBeforeCompile = function (sh, r) { build.call(this, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '')
+        .replace('#include <common>', '#include <common>\nfloat kH( vec2 p ) { return fract( sin( dot( mod( p, 289.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }\nfloat kN( vec2 p ) { vec2 i = floor( p ), f = p - i; f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( kH( i ), kH( i + vec2( 1.0, 0.0 ) ), f.x ), mix( kH( i + vec2( 0.0, 1.0 ) ), kH( i + 1.0 ), f.x ), f.y ); }')
         // under a rain sky (grey: hardly any blue left in uWTop, and no warm horizon as in the evening) the sea loses its sunlit colour: a grey green, paler over the deep channel, which else turned to ink
-        .replace('#include <color_fragment>', ['#include <color_fragment>', 'float kO = ( 1.0 - smoothstep( 0.16, 0.25, 1.0 - uWTop.r / max( uWTop.b, 0.01 ) ) ) * smoothstep( -0.02, 0.05, uWHor.b - uWHor.r );', 'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.13, 0.2, 0.21 ) + 0.55 * dot( diffuseColor.rgb, vec3( 0.3, 0.55, 0.15 ) ), 0.62 * kO );'].join('\n')); };
+        .replace('#include <color_fragment>', ['#include <color_fragment>',
+          // the bed of the shallows: dark beds of seagrass with ragged edges and pale sand between them (none in the deep water: its colour is dark)
+          'float kS = smoothstep( 0.1, 0.26, diffuseColor.g ) * ( 1.0 - 0.65 * smoothstep( 120.0, 700.0, length( vWw - cameraPosition ) ) );',
+          'vec2 kP = vWw.xz + 0.25 * sin( vWw.zx * 1.3 + vWt * 40.0 );',
+          'float kB = 0.58 * kN( kP * 0.045 ) + 0.28 * kN( kP * 0.17 + 5.1 )' + (low() ? ' + 0.07;' : ' + 0.14 * kN( kP * 0.62 + 9.7 );'),
+          'diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 1.2, 1.12, 1.04 ), vec3( 0.42, 0.56, 0.6 ), smoothstep( 0.47, 0.6, kB ) ), kS );',
+          'float kO = ( 1.0 - smoothstep( 0.16, 0.25, 1.0 - uWTop.r / max( uWTop.b, 0.01 ) ) ) * smoothstep( -0.02, 0.05, uWHor.b - uWHor.r );', 'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.13, 0.2, 0.21 ) + 0.55 * dot( diffuseColor.rgb, vec3( 0.3, 0.55, 0.15 ) ), 0.62 * kO );'].join('\n')); };
       m.customProgramCacheKey = () => key() + '|koror'; return m; };
     const m = own(waterMat({ water: map }, Object.assign({ vc: true }, WO)));
     let old = null;
@@ -322,11 +379,31 @@
   const blades = (g, x, y, z, w, h, col, R) => fan(g, x, y, z, 0, w * 1.15, h, 5, w * 0.24, col, R() * TAU, 0);
   const lowBush = (g, x, y, z, w, h, col, R) => { const rot = R() * TAU, k = API.rpHash(Math.round(x * 7), Math.round(z * 7)), c = [lerp(col[0], 0.27, 0.55 * k + 0.25), lerp(col[1], 0.45, 0.55 * k + 0.25), lerp(col[2], 0.15, 0.55 * k + 0.25)], m = 0.8 + k * 0.5;
     fan(g, x, y, z, w * 0.12, w * m, h * 0.7, 6, w * 0.3, c.map(v => v * 0.82), rot, 0); fan(g, x, y, z, 0, w * m * 0.55, h * 1.25, 4, w * 0.26, c, rot + 0.5, h * 0.25); };
+  // the verge's own bushes (js/world-realizem8.js: smooth lumps of twenty faces) as bushes of leaves: a darker, smaller heart and broad leaves lying
+  // over it like shingles, their tips hanging; the same places and sizes, no draw of chance
+  const leafBush = (triO, triON, F) => {
+    const [cx, cy, cz] = F[0][4]; let r = 0, h = 0; for (const f of F) for (let q = 0; q < 3; q++) { r = Math.max(r, Math.hypot(f[q][0] - cx, f[q][2] - cz)); h = Math.max(h, f[q][1] - cy); }
+    const ix = Math.round(cx * 7), iz = Math.round(cz * 7), k0 = API.rpHash(ix, iz), col = F[0][3], base = [lerp(col[0], 0.19, 0.6), lerp(col[1], 0.33, 0.6), lerp(col[2], 0.11, 0.6)].map(v => v * (0.85 + 0.35 * k0)), dk = base.map(v => v * 0.5), un = [cx, cy - 2, cz];
+    const sm = (p) => [cx + (p[0] - cx) * 0.78, cy + (p[1] - cy) * 0.82, cz + (p[2] - cz) * 0.78];
+    for (const f of F) { if ((f[0][1] + f[1][1] + f[2][1]) / 3 < cy - h * 0.55) continue; triO(sm(f[0]), sm(f[1]), sm(f[2]), dk, f[4]); }
+    const N = low() ? 5 : 22;
+    for (let k = 0; k < N; k++) {
+      const q = API.rpHash(ix + 7 * k, iz + k), p = API.rpHash(iz + 3 * k, ix - 5 * k), y = 1 - (k + 0.5) / N * 1.2, a = k * 2.39996 + k0 * 6, s = Math.sqrt(Math.max(0, 1 - y * y)), c = Math.cos(a), d = Math.sin(a), T0 = (q - 0.5) * 0.9, nx = c - d * T0, nz = d + c * T0;
+      const l = r * (low() ? 1.02 : 0.62) * (0.75 + 0.5 * p), w = l * 0.27, X = cx + c * s * r * 0.55, Y = cy + y * h * 0.72, Z = cz + d * s * r * 0.55, up = y > 0.5 ? 0.34 : 0.2, v = (0.8 + 0.45 * q) * (0.92 + 0.22 * y), lt = base.map(e => e * v), tp = [lt[0] * 1.28, lt[1] * 1.18, lt[2] * 1.15], n = [c * 0.45, 0.8, d * 0.45];
+      const at = (t, u, o) => [X + nx * l * t - nz * o, Y + u * l, Z + nz * l * t + nx * o], a0 = at(-0.1, 0, 0), a1 = at(0.45, up, w), a2 = at(0.45, up, -w), a3 = at(1, up - 0.42, 0), l0 = lt.map(e => e * 0.7);
+      triON(a0, a1, a2, n, n, n, un, l0, lt, lt); triON(a1, a3, a2, n, n, n, un, lt, tp, lt); }
+  };
   const isRim = (c, r) => Math.abs(r[0] - c[0] * 0.9 - 0.05) + Math.abs(r[1] - c[1] * 0.9 - 0.07) + Math.abs(r[2] - c[2] * 0.9 - 0.03) < 1e-6;
   const softly = (build) => function (k) {
     const seen = new Set(), B = new Map(), Ch = API.Chunks, S0 = k.scen;
-    const soft = (g) => { if (seen.has(g)) return g; seen.add(g); const triO = g.triO;
+    const soft = (g) => { if (seen.has(g)) return g; seen.add(g); const triO = g.triO, triO1 = (...f) => triO.apply(g, f), triON1 = (...f) => g.triON(...f); let F = [];
+      g.izlij = () => { const G = F; F = []; for (const f of G) triO.apply(g, f); };
       g.triO = function (a, b, c, col, inn, cb, cc, ...uv) {
+        if (!cb && inn && !uv.length) {   // (a lump of twenty faces round one middle: green, a bush; else as it is)
+          if (F.length && F[0][4] !== inn) g.izlij();
+          F.push([a, b, c, col, inn]); if (F.length < 20) return;
+          const lump = F.every(f => f[3][1] > f[3][0] * 1.12 && f[3][1] > f[3][2] * 1.2); if (lump) { const G = F; F = []; leafBush(triO1, triON1, G); } else g.izlij();
+          return; }
         if (!(cb && cb === cc && isRim(col, cb))) return triO.call(this, a, b, c, col, inn, cb, cc, ...uv);
         const key = Math.floor(a[0] / 600) + ',' + Math.floor(a[2] / 600); let q = B.get(key); if (!q) B.set(key, q = { P: [], C: [] });
         const up = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) >= 0, V = up ? [a, b, c] : [a, c, b];
@@ -335,7 +412,7 @@
     API.Chunks = class extends Ch { get(x, z) { return soft(super.get(x, z)); } };
     k.scen = { __proto__: S0, get: (x, z) => soft(S0.get(x, z)) };
     const BT = API.chaseBt || {}, bu = BT.bush, sn = BT.snop; BT.bush = lowBush; BT.snop = blades;
-    try { build.call(this, k); } finally { API.Chunks = Ch; k.scen = S0; BT.bush = bu; BT.snop = sn; for (const g of seen) delete g.triO; }
+    try { build.call(this, k); } finally { API.Chunks = Ch; k.scen = S0; BT.bush = bu; BT.snop = sn; for (const g of seen) { g.izlij(); delete g.triO; delete g.izlij; } }
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
     for (const q of B.values()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(q.P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(q.C, 4)); g.computeVertexNormals();
       const m = new THREE.Mesh(g, mat); m.name = 'rob-mehko'; m.userData.lj = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); k.root.add(m); }
