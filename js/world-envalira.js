@@ -236,13 +236,18 @@
     // The service roads (kind 1) turn in a curve: each corner of OSM's line cut 3.5 m before and after it at most (within 1.3 m of the line).
     const round = (P) => { const Q = [P[0]]; for (let k = 1; k + 1 < P.length; k++) { const [a, b, c] = [P[k - 1], P[k], P[k + 1]], la = Math.hypot(a[0] - b[0], a[1] - b[1]), lc = Math.hypot(c[0] - b[0], c[1] - b[1]), d = Math.min(3.5, la * 0.45, lc * 0.45), p = [lerp(b[0], a[0], d / la), lerp(b[1], a[1], d / la)], q = [lerp(b[0], c[0], d / lc), lerp(b[1], c[1], d / lc)];
       if ((b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1]) > 0.97 * la * lc) { Q.push(b); continue; }   // (a turn under 14 degrees: as it is)
-      for (const t of [0, 0.5, 1]) Q.push([0, 1].map((m) => (1 - t) * (1 - t) * p[m] + 2 * t * (1 - t) * b[m] + t * t * q[m])); } Q.push(P[P.length - 1]); return Q; };
+      for (const t of [0, 0.25, 0.5, 0.75, 1]) Q.push([0, 1].map((m) => (1 - t) * (1 - t) * p[m] + 2 * t * (1 - t) * b[m] + t * t * q[m])); } Q.push(P[P.length - 1]); return Q; };
     const LINE = (sk.road || []).map((r) => { const P = pairs(r, 2); return r[0] === 1 && P.length > 2 ? round(P) : P; }), WAYS = (sk.road || []).map((r, i) => [r[1] / 20, r[0] < 2 ? LINE[i] : []]); st.ways = WAYS;
     const offWay = (x, z, self) => { let m = 1e9; WAYS.forEach(([hw, P], i) => { if (i !== self) for (let k = 0; k + 1 < P.length; k++) { const [ax, az] = P[k], dx = P[k + 1][0] - ax, dz = P[k + 1][1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); m = Math.min(m, Math.hypot(ax + dx * t - x, az + dz * t - z) - hw); } }); return m; };   // (m from the edge of the nearest other way)
     const PRO = [[0, 0], [0.35, 0.5], [0.68, 0.9], [1.0, 1], [1.6, 0.66], [2.4, 0]], HEAP = [[0, 1], [0.5, 0.97], [1.0, 0.82], [1.5, 0.5], [2.0, 0.18], [2.5, 0]], BC = [C.foot, C.bank, C.bank, C.bank, C.bank, C.side];   // (a bank's profile: m out, the share of its height; its shades)
     const OPEN = (sk.berm || []).map((b) => [b[2], b[3], b[4] / 20]), along = (o, ax, az, bx, bz) => { const L = Math.hypot(bx - ax, bz - az) || 1, ux = (bx - ax) / L, uz = (bz - az) / L; return [(o[0] - ax) * ux + (o[1] - az) * uz, (o[1] - az) * ux - (o[0] - ax) * uz, L]; };   // ([m along a line to the opening's middle, m to its side, the line's length])
+    // packed snow (the service roads, the driveways, the car parks) follows the ground with smooth normals: with one normal a triangle its cells
+    // showed as a patchwork of facets on a slope. trod: its shade at a point: soft patches, a pair of wheel tracks 0.85 m either side of the middle
+    const gn = (p) => { const e = 1.5, nx = gy(p[0] - e, p[2]) - gy(p[0] + e, p[2]), nz = gy(p[0], p[2] - e) - gy(p[0], p[2] + e), l = Math.hypot(nx, 2 * e, nz); return [nx / l, 2 * e / l, nz / l]; };
+    const packed = (A, B, E, D, c) => { const x = (A[0] + E[0]) / 2, z = (A[2] + E[2]) / 2; scen.get(x, z).quadON(A, B, E, D, gn(A), gn(B), gn(E), gn(D), [x, (A[1] + E[1]) / 2 - 6, z], c[0], c[1], c[2], c[3]); };
+    const trod = ([x, , z], o) => { const k = 1.01 + 0.03 * Math.sin(x * 0.37 + 2 * Math.sin(z * 0.21)) + 0.025 * Math.sin(z * 0.83 + 1.4 * Math.sin(x * 0.59)) - (o == null ? 0.03 : 0.1 * Math.max(0, 1 - Math.abs(Math.abs(o) - 0.85) / 0.6) - 0.05 * sstep(1.4, 2.4, Math.abs(o))); return C.packed.map((c) => Math.min(1, c * k)); };
     function ribbon(pts, w, col, lift, bank, lines, mk, soft, heap, self) {
-      const Q = [], BK = [], stp = soft || 2.5, hw = w / 2, ns = Math.max(1, Math.round(w / (soft || 2.1)));   // (the line cut to steps; BK: the bank's share of its height at a point, by the opening's side)
+      const Q = [], BK = [], stp = soft || 2.5, hw = w / 2, ns0 = Math.max(1, Math.round(w / (soft || 2.1))), nsN = 2 * Math.max(1, Math.round(hw / 0.85)), cxz = (j) => [(Q[j][0] + Q[j + 1][0]) / 2, (Q[j][1] + Q[j + 1][1]) / 2];   // (the line cut to steps; BK: the bank's share of its height at a point, by the opening's side)
       for (let k = 0; k + 1 < pts.length; k++) { const [ax, az] = pts[k], [bx, bz] = pts[k + 1], L5 = Math.hypot(bx - ax, bz - az), n = soft ? Math.max(1, Math.ceil(L5 / stp)) : lines ? 2 * Math.max(1, Math.ceil(L5 / 5)) : Math.max(1, Math.ceil(L5 / 2.9)), ts = []; for (let j = 0; j < n; j++) ts.push(j / n);
         const o = bank ? OPEN.find((q) => { const [u, v, L] = along(q, ax, az, bx, bz); return u > 0 && u < L && Math.abs(v) < 6; }) : null, [u, v, L] = o ? along(o, ax, az, bx, bz) : [0, 0, 1];
         if (o) { for (const e of [-o[2] - 1.2, -o[2], o[2], o[2] + 1.2]) if (u + e > 0 && u + e < L) ts.push((u + e) / L); ts.sort((a, b) => a - b); }
@@ -262,15 +267,17 @@
         if (e0) f = Math.min(f, CU[i] / RUN); if (e1) f = Math.min(f, (CU[last] - CU[i]) / RUN); f = Math.min(f, toOut(i) / RUN);
         f = Math.min(f, Math.max(0, heap ? (offWay(x, z, self) - 1.2) / 1.2 : (offWay(x, z, self) - 0.4) / 0.6)); f *= Math.min(1, 0.76 + 0.3 * (0.5 + 0.5 * Math.sin(x * 0.55 + 1.3 * Math.sin(z * 0.47)))); HK.set(key, f * bank); return f * bank; };   // (an uneven crest, never over its height)
       // a bank's cross-section at a point: six points with smooth normals (as the ring's own mounds, js/world-envalira-okolica.js)
-      const sect = (j, sd, h) => { const q = (heap ? HEAP : PRO).map(([o, f], k) => heap ? at(j, sd * o, k < 5 ? h * f : -0.05) : bt(j, sd * (hw + o), k ? k < 5 ? h * f : -0.05 : lift));
+      // (it narrows as it falls: where it runs out its section closes to a hand's width 0.8 m out from the edge, so it ends in a point and not in a flat bright strip)
+      const thin = (h) => bank ? Math.max(0.06, Math.min(1, Math.pow(h / bank / 0.7, 0.75))) : 1, C0 = heap ? 0 : 0.8;
+      const sect = (j, sd, h) => { const t = thin(h), q = (heap ? HEAP : PRO).map(([o0, f], k) => { const o = C0 + (o0 - C0) * t; return heap ? at(j, sd * o, k < 5 ? h * f : -0.05) : bt(j, sd * (hw + o), k ? k < 5 ? h * f : -0.05 : lift * t); });
         return q.map((p, k) => { const a = q[Math.max(0, k - 1)], c = q[Math.min(5, k + 1)], dx = c[0] - a[0], dy = c[1] - a[1], dz = c[2] - a[2], l = Math.hypot(dx, dz), m = Math.hypot(l, dy);
           return { p, n: l < 0.05 || (heap && !k) ? [0, 1, 0] : [-dy * dx / l / m, l / m, -dy * dz / l / m] }; }); };
       for (let j = 0; j + 1 < Q.length; j++) {
         if (out[j]) continue;
         const L0 = at(j, -hw, lift), L1 = at(j + 1, -hw, lift), R1 = at(j + 1, hw, lift), R0 = at(j, hw, lift); n++;
-        const S0 = [L0], S1 = [L1];   // (the strips' corners across the cell)
+        const ns = lines || soft || ringD(cxz(j)[0], cxz(j)[1]) > 70 ? ns0 : nsN, S0 = [L0], S1 = [L1];   // (the strips' corners across the cell)
         for (let k = 1; k <= ns; k++) { const o = -hw + w * k / ns; S0.push(k < ns ? at(j, o, lift) : R0); S1.push(k < ns ? at(j + 1, o, lift) : R1); const p = o - w / ns, A = S0[k - 1], B = S1[k - 1], E = S1[k], D = S0[k];
-          if (lines) scen.get((A[0] + E[0]) / 2, (A[2] + E[2]) / 2).quadUp(A, B, E, D, [roadShade(A[0], A[2], p, hw), roadShade(B[0], B[2], p, hw), roadShade(E[0], E[2], o, hw), roadShade(D[0], D[2], o, hw)]); else up(A, B, E, D, col); }   // (quadUp: the triangles A B E and A E D)
+          if (lines) scen.get((A[0] + E[0]) / 2, (A[2] + E[2]) / 2).quadUp(A, B, E, D, [roadShade(A[0], A[2], p, hw), roadShade(B[0], B[2], p, hw), roadShade(E[0], E[2], o, hw), roadShade(D[0], D[2], o, hw)]); else packed(A, B, E, D, ns === nsN ? [trod(A, p), trod(B, p), trod(E, o), trod(D, o)] : [trod(A), trod(B), trod(E), trod(D)]); }   // (quadUp: the triangles A B E and A E D)
         if (soft) { up(at(j, -hw - 0.9, -0.15), at(j + 1, -hw - 0.9, -0.15), L1, L0, col); up(R0, R1, at(j + 1, hw + 0.9, -0.15), at(j, hw + 0.9, -0.15), col);
         }
         if (bank) for (const sd of [-1, 1]) {   // (the bank: a rounded heap up from the edge to its top 1 m out, down to the snow 2.4 m out)
@@ -309,13 +316,13 @@
       const poly = pairs(pk), lc = lotCol(poly); let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const [x, z] of poly) { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); }
       for (let x = x0; x < x1; x += 2) for (let z = z0; z < z1; z += 2) {
         if (!API.inPoly(poly, x + 1, z + 1) || !free(x + 1, z + 1)) continue;
-        scen.get(x + 1, z + 1).quadUp([x, gy(x, z) + 0.1, z], [x, gy(x, z + 2) + 0.1, z + 2], [x + 2, gy(x + 2, z + 2) + 0.1, z + 2], [x + 2, gy(x + 2, z) + 0.1, z], [lc(x, z), lc(x, z + 2), lc(x + 2, z + 2), lc(x + 2, z)]); st.park++;
+        packed([x, gy(x, z) + 0.1, z], [x, gy(x, z + 2) + 0.1, z + 2], [x + 2, gy(x + 2, z + 2) + 0.1, z + 2], [x + 2, gy(x + 2, z) + 0.1, z], [lc(x, z), lc(x, z + 2), lc(x + 2, z + 2), lc(x + 2, z)]); st.park++;
       }
       // (the plough turns: each corner of the bank an arc from 4 m before it to 4 m after it; the line starts in the middle of a side without an opening)
       const op = OPEN.length ? OPEN[0] : [0, 0], np = poly.length, mid = (k) => { const a = poly[k], b = poly[(k + 1) % np]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }; let k0 = 0;
       for (let k = 1; k < np; k++) if (Math.hypot(mid(k)[0] - op[0], mid(k)[1] - op[1]) > Math.hypot(mid(k0)[0] - op[0], mid(k0)[1] - op[1])) k0 = k;
       const edge = [mid(k0)]; for (let q = 1; q <= np; q++) { const a = poly[(k0 + q - 1) % np], b = poly[(k0 + q) % np], c = poly[(k0 + q + 1) % np], la = Math.hypot(a[0] - b[0], a[1] - b[1]), lc = Math.hypot(c[0] - b[0], c[1] - b[1]), da = Math.min(4, la * 0.45) / la, dc = Math.min(4, lc * 0.45) / lc;
-        for (const t of [0, 0.25, 0.5, 0.75, 1]) edge.push([0, 1].map((m) => (1 - t) * (1 - t) * lerp(b[m], a[m], da) + 2 * t * (1 - t) * b[m] + t * t * lerp(b[m], c[m], dc))); } edge.push(edge[0]);
+        for (const t of [0, 0.17, 0.33, 0.5, 0.67, 0.83, 1]) edge.push([0, 1].map((m) => (1 - t) * (1 - t) * lerp(b[m], a[m], da) + 2 * t * (1 - t) * b[m] + t * t * lerp(b[m], c[m], dc))); } edge.push(edge[0]);
       st.park += ribbon(edge, 0.01, C.packed, 0.04, BERM.get(i) || 0.9, 0, null, 0, BERM.has(i));
     }
 
@@ -378,8 +385,10 @@
       if (excluded(x, z) || ringD(x, z) < 10) continue;
       const g = scen.get(x, z), y = gy(x, z) - 0.3, hx = -T.nx[i] * sd, hz = -T.nz[i] * sd;
       cyl(g, x, y, z, 0.2, 13.6, 6, C.steel, C.steel, 0.11);
-      box(g, x + hx * 0.5, y + 13.2, z + hz * 0.5, 0.5, 0.9, 2.2, Math.atan2(hz, hx), C.steel, C.steel, false);
-      box(g, x + hx * 0.78, y + 13.25, z + hz * 0.78, 0.08, 0.7, 2.0, Math.atan2(hz, hx), C.lamp, C.lamp, false);
+      // the head: a crossbar on the mast, three separate lamps on it, each a dark housing with its bright glass towards the ice
+      { const rot = Math.atan2(hz, hx), tx = -hz, tz = hx; box(g, x + hx * 0.2, y + 13.3, z + hz * 0.2, 0.12, 0.12, 2.3, rot, C.steel, C.steel, false);
+        for (const o of [-0.8, 0, 0.8]) { const lx = x + tx * o, lz = z + tz * o;
+          box(g, lx + hx * 0.45, y + 13.15, lz + hz * 0.45, 0.34, 0.5, 0.62, rot, C.steel, C.steel, false); box(g, lx + hx * 0.65, y + 13.2, lz + hz * 0.65, 0.06, 0.4, 0.52, rot, C.lamp, C.lamp, false); } }
       TOPS.push([x + hx * 0.84, y + 13.6, z + hz * 0.84]); keep(x, z, 1.6); spots.push(i); st.flood++;
     }
 
