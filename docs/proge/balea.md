@@ -89,14 +89,16 @@ Pregled je oddani videz zavrnil iz enega razloga: tla so bila na NIZKI 2,5- do 3
 - **Spomin:** po odhodu s proge je ves svet Bâlee ostal v pomnilniku (~100 MB), ker ga je držala spremenljivka za zimo (`WI`). Zdaj se sprosti: Jezero po Bâlei 149 MB (prej 248, `main` 146).
 - **Poskušeno in opuščeno:** redkejši skalni izdanki (−10 % njihovih oglišč, nič časa), cenejše filtriranje slike (nič časa).
 
-Mediana ms na sliko, stoječ avto, ista naprava, programsko risanje (pomembno je razmerje; meritve nihajo za ~10 %). Od `main` je zdaj pri 500 m počasnejša za 3–18 %, pri 1300 m za 17 %, pri 2900 m za 14–26 %, pri 2100 m hitrejša za 11–19 %; prej je bila počasnejša za 59–123 %:
+- **Skupni pesek:** skupni material tal (`pkGroundMat` in bankine) je sliko peska prebral do 5-krat na piksel, naša slika tal pa je rezultat nato prekrila. Na NIZKI se to izpusti; slika je suho in v dežju do piksla enaka, pozimi neopazno drugačna (največ 34 od 255 na posameznem pikslu).
 
-| mesto | `main` | prej | zdaj | klici / tisoč oglišč `main` → zdaj |
-|---|---|---|---|---|
-| 500 m | 84–100 | 173 | 99–105 | 141 / 462 → 115 / 513 |
-| 1300 m | 121 | 245 | 142 | 180 / 648 → 148 / 642 |
-| 2100 m | 93–99 | 165 | 80–83 | 146 / 479 → 104 / 432 |
-| 2900 m | 85–102 | 192 | 105–116 | 125 / 406 → 133 / 517 |
+Mediana ms na sliko, NIZKA, stoječ avto, ista naprava, programsko risanje (šteje razmerje). Merjeno na **istih koordinatah**: start na veji je 1431 m nižje, zato je »500 m« na `main` na veji pri 1932 m. Prva tabela (oddaja 27. 12.) je primerjala različne kraje in ne velja. Vmesni popravek (`7bc4a20ad`) je bil na istih krajih še 10–15 % (neodvisni pregled: 17–27 %) počasnejši od `main`:
+
+| mesto na `main` | suho `main` → zdaj | dež `main` → zdaj | klici / tisoč oglišč, suho, `main` → zdaj |
+|---|---|---|---|
+| 500 m | 64 → 56 (−13 %) | 64 → 55 (−13 %) | 141 / 462 → 126 / 487 |
+| 1300 m | 86 → 80 (−7 %) | 80 → 73 (−9 %) | 180 / 648 → 156 / 651 |
+| 2100 m | 68 → 63 (−8 %) | 67 → 60 (−10 %) | 146 / 479 → 116 / 455 |
+| 2900 m | 63 → 59 (−6 %) | 60 → 55 (−8 %) | 125 / 406 → 105 / 384 |
 
 ## Realizem G: rastje po meritvah
 

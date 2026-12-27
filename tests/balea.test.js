@@ -171,10 +171,13 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     else if (/baleaTla1|balea-/.test(String(o.material.customProgramCacheKey()))) { const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); at(o.name || 'rock or bank'); } } });
   check('look: nothing of it stands on the asphalt', seen > 300000 && !on.length, on.length ? `${on.length}: ${on.slice(0, 5).join(', ')}` : `${seen} places looked at`);
   // the ground's picture is read for every pixel of the slopes: on NIZKA at most twice (nine times took a frame there 2-2.5 times as long), on VISOKA with its relief
-  const reads = (root) => { const n = []; root.traverse(o => { const m = o.isMesh && !Array.isArray(o.material) && o.material; if (!m || !/baleaTla/.test(String(m.customProgramCacheKey()))) return;
-    const L = THREE.ShaderLib.lambert, sh = { uniforms: {}, vertexShader: L.vertexShader, fragmentShader: L.fragmentShader }; m.onBeforeCompile(sh); n.push((sh.fragmentShader.match(/texture2D\( bgT/g) || []).length); }); return n; };
+  const reads = (root) => { const n = []; n.grit = 0;   // (grit: how many of them still read the shared grit, painted over by this picture)
+    root.traverse(o => { const m = o.isMesh && !Array.isArray(o.material) && o.material; if (!m || !/baleaTla/.test(String(m.customProgramCacheKey()))) return;
+    const L = THREE.ShaderLib.lambert, sh = { uniforms: {}, vertexShader: L.vertexShader, fragmentShader: L.fragmentShader }; m.onBeforeCompile(sh); const F = sh.fragmentShader; n.push((F.match(/texture2D\( bgT/g) || []).length);
+    if (m.map && (/baleaTla0/.test(String(m.customProgramCacheKey())) ? !/#if 0\n  vec4 pkT/.test(F) : F.includes('#include <map_fragment>'))) n.grit++; }); return n; };
   Math.random = seeded(1); const low = reads(require('./lib/svet.js').buildWorld(C, 'balea', { tier: 0 }).scene), high = reads(scene); Math.random = orig;
   check('look: the ground on NIZKA reads its picture at most twice a pixel', low.length > 50 && Math.max(...low) <= 2 && Math.min(...high) >= 7, `${low.length} meshes: NIZKA ${Math.max(...low)}, VISOKA ${Math.min(...high)}-${Math.max(...high)}`);
+  check('look: the ground on NIZKA does not read the shared grit under its picture', low.grit === 0 && high.grit > 20, `meshes that read it: NIZKA ${low.grit}, VISOKA ${high.grit}`);
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
