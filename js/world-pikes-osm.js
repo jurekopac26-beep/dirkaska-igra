@@ -130,7 +130,7 @@
 
     /* ---- the footpaths: a strip of packed fine gravel 1.2 m wide, draped on the ground beside the road; it breaks off where the ground is too steep,
        at other things and where another leg of the road is nearer. Its verge is not kept clear of anything (so no tree or spectator moves) ---- */
-    // the paved road's paths lie in the ground's own material: trodden earth in the middle, out to a rim of uneven width in the ground's own colour (no ribbon edge), small stones kicked aside along it
+    // the paths (both roads) lie in the ground's own material: trodden earth in the middle, out to a rim of uneven width in the ground's own colour (no ribbon edge), small stones kicked aside along it
     const trail = (a, b, p, nx, nz, w, k, m, hs) => { const gM = fn.gMean, up = (x, z) => { const gx = gy(x + 2, z) - gy(x - 2, z), gz = gy(x, z + 2) - gy(x, z - 2), l = Math.hypot(gx, 4, gz); return [-gx / l, 4 / l, -gz / l]; };
       b.w = [-1, 1].map(s => w * (1.25 + 0.95 * hs(p[0], p[1], s))); b.n = [nx / w, nz / w]; b.q = b.w.map((v, i) => v * (0.38 + 0.2 * hs(p[1], p[0], i))); b.k = k; b.m = m; if (!a) return;
       const L = Math.hypot(p[0] - a.p[0], p[1] - a.p[1]), n = Math.max(1, Math.round(L / 0.8)); let A = null;
@@ -148,7 +148,7 @@
         if (q && Math.hypot(x - q[0], z - q[1]) < 0.9) continue;   // (the inside of a bend: the places bunch up)
         if (!q || Math.hypot(x - q[0], z - q[1]) > 8) runs.push(run = []);
         run.push([x, z]); }
-      const redko = T.def.id === 'pikes' && fn.gMean, hs = (x, z, q) => { const v = Math.sin(x * 12.9898 + z * 78.233 + q * 37.719) * 43758.5453; return v - Math.floor(v); };
+      const redko = (T.def.id === 'pikes' || T.def.id === 'pikesg') && fn.gMean, hs = (x, z, q) => { const v = Math.sin(x * 12.9898 + z * 78.233 + q * 37.719) * 43758.5453; return v - Math.floor(v); };
       for (let P of runs) { if (P.length < 5) continue;
         for (let k = 0; k < 6; k++) P = P.map((p, i) => i && i < P.length - 1 ? [0, 1].map(j => (P[i - 1][j] + 2 * p[j] + P[i + 1][j]) / 4) : p);   // (rounded: no kinks)
         let a = null; P.forEach((p, i) => { const q = P[Math.max(0, i - 1)], r = P[Math.min(P.length - 1, i + 1)], L = Math.hypot(r[0] - q[0], r[1] - q[1]) || 1, w = i && i < P.length - 1 ? w2 : 0.15, nx = -(r[1] - q[1]) / L * w, nz = (r[0] - q[0]) / L * w;
