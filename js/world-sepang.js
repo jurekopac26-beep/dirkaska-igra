@@ -964,11 +964,25 @@
     }
   }
 
+  // the paving, the bins and the lamps round the open stands on OSM's banks end at the service roads behind them (out.paveOff: outlines, 0.3 m
+  // past the asphalt's edge; js/world-ljudje.js): behind SALAK TINGGI the road runs 101-106 m from the centre line
+  function spProsto(o) {
+    const T = API.T, S = (T.def.sk || {}).svc || [], H = 2.8, off = o.out.paveOff || (o.out.paveOff = []);
+    const F = (T.def.stands || []).filter(s => s[8] > 60).map(s => { const i = T.idx(T.startS + (s[0] + s[1]) / 2), e = s[2] * (s[8] + 7); return [T.px[i] + T.nx[i] * e, T.pz[i] + T.nz[i] * e, (s[1] - s[0]) / 2 + 25]; });
+    for (let k = 0; k < S.length; k += 1 + S[k] * 2) for (let q = 0; q + 1 < S[k]; q++) {
+      const [ax, az, bx, bz] = S.slice(k + 1 + q * 2, k + 5 + q * 2), dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz); if (l < 0.1) continue;
+      if (!F.some(([x, z, r]) => { const t = clamp(((x - ax) * dx + (z - az) * dz) / (l * l), 0, 1); return Math.hypot(ax + dx * t - x, az + dz * t - z) < r; })) continue;
+      const nx = -dz / l * H, nz = dx / l * H, ex = dx / l, ez = dz / l;   // (a metre longer each way: no wedge open at a bend)
+      off.push([[ax - ex + nx, az - ez + nz], [bx + ex + nx, bz + ez + nz], [bx + ex - nx, bz + ez - nz], [ax - ex - nx, az - ez - nz]]);
+    }
+  }
+
   // LK.extra: the service roads, the buildings by the circuit (OSM outlines as boxes: white, cream and grey render, grey cladding on the big
   // halls; flat roofs, grey, blue or red metal), the lone trees; before the crowds and the builder's trees, which keep clear of them
   function spExtra(o) {
     const { scen, exclPush, CR } = o, sk = API.T.def.sk || {}, R = rng(9137), st = { road: 0, buildings: 0, trees: 0 };
     o.out.paveFine = 1.5;   // (the paving in front of the stands laid on the ground every 1.5 m: before PUTRAJAYA it rose and sank through the bank's grass)
+    spProsto(o);
     spRoads(o, st); spObcestje(o, st); spOkolica(o, st);
     const b6 = (sk.bld || []).concat((API.T.def.okolica || {}).bld || []), WALL = [[0.94, 0.93, 0.9], [0.9, 0.87, 0.78], [0.84, 0.85, 0.86], [0.72, 0.74, 0.77]], ROOF = [[0.42, 0.44, 0.47], [0.24, 0.34, 0.52], [0.6, 0.26, 0.18]];
     for (let k = 0; k < b6.length; k += 6) {
