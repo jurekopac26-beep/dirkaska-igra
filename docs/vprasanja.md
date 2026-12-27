@@ -775,3 +775,13 @@ Pošteno: cilj 20–40° je učbeniški izračun, meritev iz resničnosti za vis
 Slike: `docs/slike/trki-m4/vdrtina-60-1-2.jpg` (možnosti 1 in 2, avto v tovornjak: glej nos tovornjaka), `docs/slike/trki-m4/vdrtina-60-1-3.jpg` (možnosti 1 in 3, dva enaka avta: glej nos spodnjega avta s številko 7), 60 km/h, privzeta fizika in privzete podrobne poškodbe.
 
 Na nadgradnji trkov (`trki/nadgradnja-2512`) je enako: nos tovornjaka 0,67 m, po možnosti 2 0,05 m. Številke: `docs/trki-realizem.md`, »Trki M4«, »Predlogi«, 2.
+
+### `trki-m4-vzdrzljivost` (27. 12. 2026, veja `trki/m4-realizem-2512`, jure.kopac26)
+
+**Koliko udarcev avto zdrži v novi fiziki.** Dogovorjeno je, da avto zdrži približno 100 udarcev, preden je uničen (en trk jih ima pogosto več zapored). To je bilo izmerjeno v klasični fiziki. V novi, ki je privzeta od 25. 12., jih v enaki meritvi zdrži približno 124, v klasični 103: isti trk ga poškoduje enako, vendar je udarcev manj in so rahlejši. Popravki trkov tega niso spremenili. Kako naj bo?
+
+1. **Kot zdaj:** približno 124 udarcev, avto je v novi fiziki nekoliko trpežnejši od dogovora.
+2. **Umeriti na dogovorjenih približno 100 (priporočeno):** isti udarec v novi fiziki poškoduje približno za petino bolj, vsak avto po svoji meritvi. Deli odpadejo in kolo se odtrga po manj udarcih, nos se zmečka enako.
+3. **Vmes:** isti udarec poškoduje bolj le za polovico tega.
+
+Brez slik: razlika je samo v tem, kako hitro raste škoda. Številke: `docs/trki-realizem.md`, »Trki M4«, »Predlogi«, 3.

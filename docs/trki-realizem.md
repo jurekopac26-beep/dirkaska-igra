@@ -2796,7 +2796,7 @@ Hitrosti po trku se spremenijo za največ 3 km/h (v enem prizoru za 7), zasuk av
 
 ### Predlogi (čakajo na odločitev uporabnika; nič od tega ni v igri)
 
-Vprašanji s slikami sta v `docs/vprasanja.md` (`trki-m4-vogal`, `trki-m4-vdrtina`). Izmerjeno na poskusni združitvi te veje z osnovo `56c3cd979` (nova fizika Nova, privzeta od 25. 12.), rally v rally, brez vnosa.
+Vprašanja so v `docs/vprasanja.md`: `trki-m4-vogal` in `trki-m4-vdrtina` s slikami, `trki-m4-vzdrzljivost` brez njih (razlika je samo v tem, kako hitro raste škoda). Izmerjeno na poskusni združitvi te veje z osnovo `56c3cd979` (nova fizika Nova, privzeta od 25. 12.), rally v rally, brez vnosa.
 
 **1. Udarec v zadnji vogal pri visoki hitrosti.** Prag, pri katerem zadnje gume popustijo (`kGripR`), raste s hitrostjo vožnje brez konca, zato isti udarec pri 200 km/h zadetega avta skoraj ne zasuka. Cilj (učbeniški izračun, ne meritev; meritve pri visokih hitrostih iskanje po spletu ni našlo) je 20–40° pri 8 m/s v stran. Različice so ena sama številka: hitrost, pri kateri prag neha rasti.
 
@@ -2840,6 +2840,25 @@ Potrjeno v brskalniku s privzetimi podrobnimi poškodbami (Spa, Nova, čelno v s
 
 Na nadgradnji trkov so vdrtine že po masi (`hitOf`, delež `q`), skrajšanje nosu (`xCrush`) pa še ne: v tovornjak pri 60 km/h ti/tekmec 0,67/0,67 m, z deležem mase 0,70/0,05 m (0,05 m je vdrtina nadgradnje). Sprememba je tam ena vrstica v `xDent` (`js/render.js`): hitrost za `xCrush` pomnoži `2 · _xHi.q`.
 
+**3. Vzdržljivost v fiziki Nova.** Dogovorjeno je, da avto zdrži povprečno ~100 udarcev (14. 12. 2026, `HITS` v `js/core.js`). Tabela `HITS.raw` (povprečen surov udarec vsakega avta) je izmerjena v klasični fiziki, za Novo, ki je privzeta od 25. 12. (#2277), pa ne. Na istih štirih semenih avto v Novi zdrži povprečno 124 udarcev, v klasični 103. To ni učinek M4: Nova je bila pred njim pri 139 in je po njem pri 140 (seme 1). Isti trk v zid je v obeh fizikah enako močan (180 parov hitrosti in kotov, srednje razmerje 1,000); razlika pride iz vožnje, ker je udarcev manj kot pol in so za dobro petino rahlejši.
+
+| Realistična, udarcev do uničenja: povprečje 80 avtov (povprečen surov udarec) | seme 1 | seme 2 | seme 3 | seme 4 | skupaj |
+|---|---|---|---|---|---|
+| klasična, pred M4 | 101 (8,0 %) | 107 (7,7 %) | – | – | 103 |
+| klasična, M4 | 111 (7,6 %) | 110 (7,7 %) | 98 (8,4 %) | 98 (8,2 %) | 103 |
+| Nova, pred M4 | 139 (5,5 %) | – | – | – | – |
+| Nova, M4 | 140 (5,5 %) | 139 (5,6 %) | 112 (7,0 %) | 117 (6,6 %) | 124 |
+| Nova, poskusna tabela iz semen 1 in 2 | – | – | 86 (6,8 %) | – | – |
+| Nova, ista tabela × 1,12 | – | – | – | 99 (6,6 %) | – |
+
+Mera je neroden voznik iz `tools/trki/udarci.js` (deset prog po 120 s, vsak avto), ne človek; Nova je merjena na isti poskusni združitvi kot predlog 1, klasična na tej veji. Vse dirke enega semena dobijo isto naključno zaporedje, zato je seme en sam vzorec voznikovih napak in se semena med sabo precej razlikujejo: primerjati je treba ista semena, umerjati pa po več semenih.
+
+- Različica 1: kot zdaj.
+- Različica 2 (priporočena): Nova dobi svojo tabelo (`rawOf` v `knockK` po `c.phys`), vsak avto po svoji meritvi kot decembra. Preizkušeno na kopiji: poskusna tabela je na semenu 3 vzdržljivost znižala s 112 na 86, torej za svoj faktor (povprečno 1,32), surovi udarci pa so ostali enako močni. Umeritev torej deluje, kot je mišljena, tabela iz dveh semen pa je premalo: cilj (povprečno 104) je zgrešila za 17 %. Povprečen surov udarec je na vseh štirih semenih za 11 % močnejši kot na prvih dveh; ista tabela × 1,12, ki je temu blizu, je na semenu 4 dala 99 namesto 117 udarcev, po istem razmerju bi na vseh štirih dala približno 104 (ocena, ne meritev). Končna naj bo iz vsaj štirih semen. Deli odpadejo in kolo se odtrga po sorazmerno manj udarcih, nos se zmečka enako (gleda samo hitrost).
+- Različica 3: na pol poti, isti udarec poškoduje bolj le za polovico tega, kar doda različica 2.
+
+Umeriti šele, ko so M3, M4 in nadgradnja trkov skupaj, ker vsaka spremeni moč udarcev, in takrat na novo izmeriti tudi klasično tabelo: popravka 1 in 6 sta desetim težkim vozilom (nad 3 t) škodo zmanjšala, zato v klasični fiziki zdržijo 129 % svojega cilja namesto 103 % (cisterna 160 → 263 udarcev, cilj 140), drugih sedemdeset pa 101 % namesto 98 % (semeni 1 in 2; na vseh štirih po popravkih 117 % in 95 %). Klasična tabela ima vrstice za 69 od 80 avtov; preostalih 11 računa s povprečjem (`HITS.avg`) in zdrži od 73 do 128 % svojega cilja, zato naj nova meritev zajame vse. Meritev: `FIZ=nova CV=6 SEME=1 IZPIS=json node tools/trki/udarci.js 10 120` (brez `FIZ` klasična).
+
 **Brez vprašanja (samo zapisano; vsako bi vožnjo ali škodo občutno spremenilo):**
 
 - **Ozek dotik pri veliki razliki hitrosti.** Avto stoječega zadene samo z robom. Do ~100 km/h se izguba ujema z energijo, ki jo požre raztrgan vogal (10 % širine ~110 kJ), nad tem je prevelika. Poskus s sunkom, omejenim s to energijo, in drsenjem mimo: 200 km/h, 10 % širine, po trku 151 → 191 km/h; 25 % 104 → 161; 300 km/h 227 → 292 in 156 → 251; pri 100 km/h enako (75 in 51). V dirki takih razlik hitrosti skoraj ni; pozna se ob stoječem avtu, v prometu in v neskončni vožnji, zato bi moralo isto veljati tudi za promet (`_hitVehR`).
@@ -2854,5 +2873,7 @@ Na nadgradnji trkov so vdrtine že po masi (`hitOf`, delež `q`), skrajšanje no
 Jeklena ograja: izstopni kot je še pod ciljem (5–20°); brez vnosa avto pri 100 km/h in 30° ter pri 60 km/h pri vseh kotih ob jeklu še drsi (hitrosti obdrži več: 100 km/h, 30°, po 1 s 44 → 51 km/h), z voznikom pa ga zapusti; pri 45° avto pri 60 in 100 km/h obstane z nosom v jeklu (pred in po); težka vozila (7 t) se od jekla ne ločijo, izgubijo pa manj hitrosti (100 km/h, 30°, po 1 s: 41 → 44 km/h); v novi fiziki avto drži ob vsaki ograji guma, zato tam ostane ob njej kot prej.
 
 Svetilko ob ograji (7) in mejo vrtenja v fiziki Nova (8) preverja `tests/trki.test.js`.
+
+Vzdržljivost po vseh popravkih je v »Predlogi«, 3. Prizori s trkom iz `tests/golden.test.js` (80 prog × 4 postavitve, klasična fizika) po popravkih vsi izpolnijo pogoj testa (vsaj 20 % škode, vsaj en odpadel del, na progah z boksi še popravilo): 320 od 320. V `tests/golden/trki.json` se spremeni 10 odtisov, vsi `/real`: popravek 1 `knock/stand`, `knock/tbone-front-120`, `knock/tbone-rear-60`, `knock/head-off-120`, `knock/rear-off-120`; popravek 3 `prop/cone-120`, `prop/tyre-60`, `prop/bale-120`, `prop/bstack-60`, `prop/lamp-60`.
 
 Testi: `tests/trki.test.js` (delež mase, 12 mest v koraku, predmeti), `tests/promet-trki.test.js` (promet, 12 mest v koraku), `tests/drsenje.test.js` (jeklena ograja) in `tests/cisterna.test.js` (nalet cisterne); vsak brez svojega popravka pade.
