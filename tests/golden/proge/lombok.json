@@ -1,11 +1,11 @@
 {
  "sim": {
   "lombok/race/cs": {
-   "digest": "69c274b96a65b219d3bada83",
-   "lead": 2254.3,
+   "digest": "52e2c55f97528277a96d7469",
+   "lead": 2254,
    "car0": [
-    -261.46,
-    1084.59
+    -259.83,
+    1084.86
    ],
    "cover": {
     "dmg": 0,
@@ -15,7 +15,7 @@
    }
   },
   "lombok/demo/cs": {
-   "digest": "807b5e08958265b9ae1bafe0",
+   "digest": "4a8fa8494e0df744746a2420",
    "lead": 2412,
    "car0": [
     -259.64,
@@ -43,53 +43,53 @@
    }
   },
   "lombok/crash/cs": {
-   "digest": "8ffcb3b9e343c87902329818",
+   "digest": "d44d3a83791414b2fc4b4aca",
    "lead": 6365.4,
    "car0": [
-    357.03,
-    277.33
+    365.08,
+    286.69
    ],
    "cover": {
-    "dmg": 0.57,
+    "dmg": 0.59,
     "loose": 1,
     "rescues": 0,
     "repairs": 1
    }
   },
   "lombok/formula/cs": {
-   "digest": "7bb353aae8d5fb87916fc691",
+   "digest": "d1bcfc4f83ab6ea20e8de5a3",
    "lead": 7877.4,
    "car0": [
-    -177.78,
-    1068.14
+    -185.08,
+    1072.08
    ],
    "cover": {
-    "dmg": 0.61,
+    "dmg": 0.6,
     "loose": 3,
     "rescues": 0,
     "repairs": 1
    }
   },
   "lombok/lm/cs": {
-   "digest": "0eaffd62e218c594c708f524",
-   "lead": 7776.4,
+   "digest": "0ad2b33b9f9d3a858f5428f5",
+   "lead": 7775.7,
    "car0": [
-    -212.17,
-    1086.45
+    -138.66,
+    1047.06
    ],
    "cover": {
-    "dmg": 0.78,
-    "loose": 2,
+    "dmg": 0.63,
+    "loose": 3,
     "rescues": 0,
     "repairs": 1
    }
   },
   "lombok/car/cs": {
-   "digest": "e9ba41caa72ccabdeb82c996",
-   "lead": 6730.9,
+   "digest": "ddb131c83037223141b85fe4",
+   "lead": 6731.2,
    "car0": [
-    340.94,
-    256.38
+    339.54,
+    254.13
    ],
    "cover": {
     "dmg": 0.77,
@@ -103,12 +103,12 @@
   "lombok/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 214.29,
+   "winner": 211.64,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "66def4ae6d3bf173e10a9957"
+   "digest": "944b2fe32c283ba2c3e86c0d"
   },
   "lombok/cs/rain": {
    "finished": 13,
@@ -118,37 +118,37 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "59c7f39dc11c9c3a4ad2f36d"
+   "digest": "a3b330a07540b7c10113ab18"
   },
   "lombok/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 184.09,
+   "winner": 184.17,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "472b3a1a08a69c909fa1ec4d"
+   "digest": "01140c650e2a9ad1a54405c7"
   },
   "lombok/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 186.15,
+   "winner": 186.28,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "d71a79037e5b13544ef4088b"
+   "digest": "733b93a250eab3bb0fca73e7"
   },
   "lombok/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 219.63,
+   "winner": 219.53,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "3f898cae429b3b40d0eb8818"
+   "digest": "f2173e627869116c7cbd5324"
   }
  },
  "world": {

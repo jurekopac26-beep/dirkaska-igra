@@ -696,7 +696,7 @@
   "maketa-menija/izbira-proge/orodja/proge/suzuka.json": "c2bd63dbfb363a58",
   "maketa-menija/orodja/geo_monaco.py": "e240c4ea72f8bc8a",
   "maketa-menija/orodja/glasba/monaco.py": "175a9ec7cb667681",
-  "tests/baldy.test.js": "befe1a577e7f0ded",
+  "tests/baldy.test.js": "3746e48cdc43b955",
   "tests/bangsaen.test.js": "02c21d8efe12f66c",
   "tests/beartooth.test.js": "2a2c00ed21a2fbb4",
   "tests/bigsur.test.js": "4068fc7d414012dd",
@@ -1053,6 +1053,11 @@
    "datum": "2026-12-25",
    "proga": "vrsic",
    "razlog": "Vršič: »Posodobi se vse nove proge ki pridejo na menu« (uporabnik, 24. 12. 2026; docs/odlocitve.md, »Proge v meniju«)"
+  },
+  {
+   "datum": "2026-12-26",
+   "proga": "baldy",
+   "razlog": "Uporabnik 18. 12. 2026: --dovoli baldy za #1596, samo semena v tests/baldy.test.js"
   }
  ]
 }
