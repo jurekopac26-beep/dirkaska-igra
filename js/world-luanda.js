@@ -70,14 +70,34 @@
     okno(Q + 32, Y + 34, 62, 46, false); for (let k = 0; k < 7; k++) R4('#8a857b', Q + 34 + k * 9, Y + 34, 2, 46);   // (a barred window)
     R4('#8d8880', 2 * Q + 20, Y + 42, 88, 86); for (let k = 0; k < 10; k++) R4(k % 2 ? '#a3a5a4' : '#b3b5b3', 2 * Q + 24, Y + 46 + k * 8, 80, 8);   // (a roller shutter)
     okno(3 * Q + 34, Y + 34, 60, 48, true);
+    // (the wear, greys and browns only: rain's streaks down from the slabs and the sills, plaster mended in patches, the dust thrown up at the foot)
+    const lisa = (X, Y0, w, h, a) => { const G = x.createLinearGradient(0, Y0, 0, Y0 + h); G.addColorStop(0, `rgba(104,92,74,${a})`); G.addColorStop(1, 'rgba(104,92,74,0)'); x.fillStyle = G; x.fillRect(X, Y0, w, h); };
+    for (let v = 0; v < 4; v++) for (let k = 0; k < 9; k++) lisa(r() * (S - 26), v * Q, 5 + r() * 20, 10 + r() * 30, 0.08 + r() * 0.12);
+    for (let v = 0; v < 3; v++) for (let u = 0; u < 4; u++) for (const e of [28, 94]) lisa(u * Q + e + r() * 4, v * Q + 92, 4, 18 + r() * 16, 0.4);
+    for (let k = 0; k < 9; k++) { const g = r() < 0.5 ? 196 : 232, X = r() * (S - 40), V = Math.floor(r() * 4) * Q + 6; R4(`rgba(${g},${g - 6},${g - 18},0.55)`, X, V, 12 + r() * 26, 8 + r() * 12); }
+    { const G = x.createLinearGradient(0, S - 58, 0, S); G.addColorStop(0, 'rgba(142,112,76,0)'); G.addColorStop(1, 'rgba(142,112,76,0.6)'); x.fillStyle = G; x.fillRect(0, S - 58, S, 58); }
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
-  function luTlakTex() {   // the pavement (256 px = 4 m): concrete slabs a metre across, no two quite of one tone
-    const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(1580);
-    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const g = 212 + r() * 30; x.fillStyle = `rgb(${g},${g - 4},${g - 12})`; x.fillRect(i * 64, j * 64, 64, 64); }
-    for (let k = 0; k < 420; k++) { const g = 150 + r() * 90; x.fillStyle = `rgba(${g},${g - 8},${g - 20},0.22)`; x.fillRect(r() * S, r() * S, 2 + r() * 9, 2 + r() * 7); }
-    x.fillStyle = 'rgba(120,112,100,0.55)'; for (let i = 0; i < 4; i++) { x.fillRect(i * 64, 0, 3, S); x.fillRect(0, i * 64, S, 3); }
+  function luTlakTex() {   // the pavement (512 px = 8 m): concrete slabs a metre across, no two quite of one tone, some renewed, some broken, sand in the joints
+    const S = 512, Q = 64, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(1580);
+    for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const q = r(), g = q < 0.07 ? 176 + r() * 14 : q > 0.93 ? 246 : 210 + r() * 28; x.fillStyle = `rgb(${g},${g - 4},${g - 12})`; x.fillRect(i * Q, j * Q, Q, Q); }
+    for (let k = 0; k < 1500; k++) { const g = 150 + r() * 90; x.fillStyle = `rgba(${g},${g - 8},${g - 20},0.22)`; x.fillRect(r() * S, r() * S, 2 + r() * 9, 2 + r() * 7); }
+    for (let k = 0; k < 7; k++) { const X = 40 + r() * (S - 80), Y = 40 + r() * (S - 80), R0 = 14 + r() * 24, G = x.createRadialGradient(X, Y, 2, X, Y, R0); G.addColorStop(0, 'rgba(92,82,68,0.34)'); G.addColorStop(1, 'rgba(92,82,68,0)'); x.fillStyle = G; x.fillRect(X - R0, Y - R0, 2 * R0, 2 * R0); }   // (stains)
+    for (let i = 0; i < 8; i++) { x.fillStyle = 'rgba(120,112,100,0.55)'; x.fillRect(i * Q, 0, 3, S); x.fillRect(0, i * Q, S, 3); }
+    for (let k = 0; k < 26; k++) { x.fillStyle = `rgba(176,144,102,${0.25 + r() * 0.3})`; const u = Math.floor(r() * 8) * Q - 2, v = r() * S, l = 20 + r() * 50; if (k % 2) x.fillRect(u, v, 7, l); else x.fillRect(v, u, l, 7); }   // (the sand)
+    x.lineWidth = 1.6; x.strokeStyle = 'rgba(84,76,64,0.75)';
+    for (let k = 0; k < 9; k++) { const X = Math.floor(r() * 8) * Q, Y = Math.floor(r() * 8) * Q, u = 14 + r() * 40, v = 14 + r() * 40; x.beginPath(); x.moveTo(X + u, Y); x.lineTo(X + u * 0.6 + 8, Y + v * 0.5); x.lineTo(X, Y + v); x.stroke(); }   // (the cracks across a corner)
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+  }
+  function luOgradaTex() {   // the concrete barriers (512 px = 12 m along; from below: the face from half a metre under the ground, the edge, the top): blocks 3 m long, their joints, the rain's streaks, tyre marks, dust at the foot
+    const S = 512, H = 256, c = document.createElement('canvas'); c.width = S; c.height = H; const x = c.getContext('2d'), r = rng(1581), yT = 194, yR = 97;
+    for (let i = 0; i < 4; i++) { const g = 232 + [0, 14, -10, 8][i]; x.fillStyle = `rgb(${g},${g - 2},${g - 7})`; x.fillRect(i * 128, 0, 128, H); }
+    for (let k = 0; k < 700; k++) { const g = 160 + r() * 90; x.fillStyle = `rgba(${g},${g - 5},${g - 14},0.2)`; x.fillRect(r() * S, r() * H, 2 + r() * 12, 1 + r() * 5); }
+    for (let k = 0; k < 44; k++) { const X = r() * S, h = 24 + r() * 70, G = x.createLinearGradient(0, yR, 0, yR + h); G.addColorStop(0, `rgba(92,84,72,${0.16 + r() * 0.3})`); G.addColorStop(1, 'rgba(92,84,72,0)'); x.fillStyle = G; x.fillRect(X, yR, 2 + r() * 10, h); }
+    for (let k = 0; k < 9; k++) { x.fillStyle = `rgba(52,50,48,${0.16 + r() * 0.2})`; x.fillRect(r() * (S - 70), 142 + r() * 30, 20 + r() * 64, 2 + r() * 4); }
+    { const G = x.createLinearGradient(0, yT - 52, 0, yT); G.addColorStop(0, 'rgba(150,116,76,0)'); G.addColorStop(1, 'rgba(150,116,76,0.7)'); x.fillStyle = G; x.fillRect(0, yT - 52, S, 52); x.fillStyle = 'rgba(150,116,76,0.7)'; x.fillRect(0, yT, S, H - yT); }
+    for (let i = 0; i < 4; i++) { x.fillStyle = 'rgba(66,60,52,0.8)'; x.fillRect(i * 128, 0, 4, H); x.fillStyle = 'rgba(96,88,76,0.25)'; x.fillRect(i * 128 + 4, 0, 5, H); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
   function luGroundTex() {   // the ground under the vertex colours (256 px = 14 m, tileable): a dusty tone, only a little warm, with flecks
     const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(1576), img = x.createImageData(S, S), d = img.data;
@@ -376,7 +396,7 @@
       let pt = -1;
       for (let i = c0; i <= Math.min(c0 + RC, N - 1); i++) { if (!naTlak(i, 1)) { pt = -1; continue; }
         const w = T.wAt(i), b = bar(i, 1), h = ust(i) ? 0.016 : ROB_H - 0.015, o = [w + (ust(i) ? -0.04 : 0.12), w + 0.8, Math.max(w + 1.2, b - 0.3), b + 0.15];
-        const q = gt.row(o.map(d => Pt(i, d, Math.max(vergeAt(i, 1, d) + 0.012, h))), [tl, tl, tl, tz], o.map(d => [(d - w) / 4, i * ds / 4])); if (pt >= 0) gt.link(pt, q, 0, 3); pt = q; }
+        const q = gt.row(o.map(d => Pt(i, d, Math.max(vergeAt(i, 1, d) + 0.012, h))), [tl, tl, tl, tz], o.map(d => [(d - w) / 8, i * ds / 8])); if (pt >= 0) gt.link(pt, q, 0, 3); pt = q; }
     };
     // (what every avenue of a city has and OSM does not map: the asphalt mended in squares, the covers of the shafts. Look only, their places an estimate
     // (by the hash of the metre); each inside one lane, clear of the painted lines, the crossings and the chequered lines)
@@ -427,18 +447,18 @@
        fence and the crowd behind it; a barrier across the road at both its ends ---- */
     const startArea = (i) => { const d = dS(i * ds); return d < 140 || d > dFin - 100; };
     const kindAt = (i) => (startArea(i) ? 1 : 0);   // 0 concrete, 1 white wall and fence
-    const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+    const rMat = new THREE.MeshLambertMaterial({ map: ownTex(luOgradaTex()), vertexColors: true, side: THREE.DoubleSide });
     const conc = [0.84, 0.82, 0.78], concD = [0.64, 0.62, 0.58], concT = [0.9, 0.88, 0.84], wh = [0.92, 0.92, 0.9], whD = [0.74, 0.74, 0.72];
     const wallRow = (gr, f, side, k) => {
       const b = barF(f, side), o = side * (b + 0.1), o2 = side * (b + 0.5), h = k === 1 ? 1.15 : 0.85, tone = 0.94 + crH(f >> 3, side, 71) * 0.1;
-      const c0 = k === 1 ? whD : concD.map(v => v * tone), c1 = k === 1 ? wh : conc.map(v => v * tone), c2 = k === 0 ? concT : wh;
-      let p = [PtF(f, o, -0.5), PtF(f, o, h - 0.08), PtF(f, o, h), PtF(f, o2, h)], c = [c0, c1, c2, c2];
-      if (side < 0) { p = p.reverse(); c = c.slice().reverse(); }
-      return gr.row(p, c);
+      const c1 = k === 1 ? wh : conc.map(v => v * tone), c2 = k === 0 ? concT : wh;
+      let p = [PtF(f, o, -0.5), PtF(f, o, h - 0.08), PtF(f, o, h), PtF(f, o2, h)], c = [c1, c1, c2, c2], uv = [0.004, 0.62, 0.68, 0.996].map(v => [f * ds / 12, v]);
+      if (side < 0) { p = p.reverse(); c = c.slice().reverse(); uv = uv.reverse(); }
+      return gr.row(p, c, uv);
     };
-    const capW = (gr, f, side, k) => { const b = barF(f, side), o0 = side * (b + 0.1), o1 = side * (b + 0.5), h = k === 1 ? 1.15 : 0.85, tone = 0.94 + crH(f >> 3, side, 71) * 0.1, cc = k === 1 ? whD : concD.map(v => v * tone); gr.link(gr.row([PtF(f, o0, -0.5), PtF(f, o1, -0.5)], [cc, cc]), gr.row([PtF(f, o0, h), PtF(f, o1, h)], [cc, cc]), 0, 1); };   // (the end of a cut barrier)
+    const capW = (gr, f, side, k) => { const b = barF(f, side), o0 = side * (b + 0.1), o1 = side * (b + 0.5), h = k === 1 ? 1.15 : 0.85, tone = 0.94 + crH(f >> 3, side, 71) * 0.1, cc = k === 1 ? whD : concD.map(v => v * tone); gr.link(gr.row([PtF(f, o0, -0.5), PtF(f, o1, -0.5)], [cc, cc], [[0.1, 0.02], [0.13, 0.02]]), gr.row([PtF(f, o0, h), PtF(f, o1, h)], [cc, cc], [[0.1, 0.6], [0.13, 0.6]]), 0, 1); };   // (the end of a cut barrier)
     for (let c0 = 0; c0 < N - 1; c0 += RC) {
-      const gr = new RB();
+      const gr = new RB(true);
       for (const side of [-1, 1]) for (const run of tek(side > 0 ? 1 : 0, 1, c0, Math.min(c0 + RC, N - 1))) {
         let prev = -1, pk = -1;
         for (const f of run) {
@@ -546,7 +566,13 @@
       // (a flat roof behind its parapet; on it a stair head on the larger ones and a water tank)
       const pc = wc.map(v => v * 0.94), J = K.map(([u, v]) => at(u * (Lb / 2 - 0.22), v * (Wb / 2 - 0.22))), y1 = y0 + hh, y2 = y1 + 0.62, P3 = (p, y) => [p[0], y, p[1]];
       for (let k = 0; k < 4; k++) { const m = (k + 1) % 4; g.quadO(P3(V[k], y1), P3(V[m], y1), P3(V[m], y2), P3(V[k], y2), pc, inn); g.quadUp(P3(V[k], y2), P3(V[m], y2), P3(J[m], y2), P3(J[k], y2), Array(4).fill(wc.map(v => Math.min(1, v * 1.04)))); g.quadO(P3(J[k], y1), P3(J[m], y1), P3(J[m], y2), P3(J[k], y2), pc.map(v => v * 0.82), [(V[k][0] + V[m][0]) / 2, y1 + 0.3, (V[k][1] + V[m][1]) / 2]); }
-      const t = 0.9 + crH(bx, bz, 152) * 0.18; g.quadUp(P3(J[0], y1 + 0.06), P3(J[1], y1 + 0.06), P3(J[2], y1 + 0.06), P3(J[3], y1 + 0.06), Array(4).fill(RAVNA.map((v, k) => lerp(v, rc[k], 0.5) * t)));
+      const t = 0.9 + crH(bx, bz, 152) * 0.18; const rt = RAVNA.map((v, k) => lerp(v, rc[k], 0.5) * t);
+      {   // (the screed: dirt washed to the foot of the parapet, a paler middle worn unevenly, on some a strip of new bitumen)
+        const e1 = Math.min(1.3, Wb * 0.2), us = [-Lb / 2 + 0.22, -Lb / 2 + 0.22 + e1, Lb * (crH(bx, bz, 158) - 0.5) * 0.3, Lb / 2 - 0.22 - e1, Lb / 2 - 0.22], vs = [-Wb / 2 + 0.22, -Wb / 2 + 0.22 + e1, Wb / 2 - 0.22 - e1, Wb / 2 - 0.22];
+        const cv = (u, v) => { const k = u === 0 || u === 4 || v === 0 || v === 3 ? 0.66 : 0.94 + crH(bx + u * 5, bz + v * 7, 159) * 0.2; return [rt[0] * k, rt[1] * k, rt[2] * k]; }, pv = (u, v) => { const p = at(us[u], vs[v]); return [p[0], y1 + 0.06, p[1]]; };
+        for (let u = 0; u < 4; u++) for (let v = 0; v < 3; v++) g.quadUp(pv(u, v), pv(u + 1, v), pv(u + 1, v + 1), pv(u, v + 1), [cv(u, v), cv(u + 1, v), cv(u + 1, v + 1), cv(u, v + 1)]);
+        if (crH(bx, bz, 160) < 0.4) { const a0 = Lb * (crH(bx, bz, 161) - 0.5) * 0.5, w0 = 1 + crH(bx, bz, 162) * 1.4, b0 = Wb / 2 - 0.4, q3 = [[a0, -b0], [a0 + w0, -b0], [a0 + w0, b0], [a0, b0]].map(([a, b]) => { const p = at(a, b); return [p[0], y1 + 0.09, p[1]]; }); g.quadUp(...q3, Array(4).fill([0.36, 0.34, 0.32])); }
+      }
       const q = crH(bx, bz, 153), e = crH(bx, bz, 154) < 0.5 ? -1 : 1;
       if (Lb * Wb > 85 && q < 0.7) { const o = at(e * Lb * 0.27, -e * Wb * 0.2); box(g, o[0], y1, o[1], 3.2, 2.3, 2.6, ang, pc, RAVNA, true); }
       if (Lb * Wb > 40 && q > 0.3) { const o = at(-e * Lb * 0.26, e * Wb * 0.18), tc = KOTLI[Math.floor(crH(bx, bz, 155) * KOTLI.length)]; box(g, o[0], y1, o[1], 1.5, 0.7, 1.5, ang, [0.6, 0.58, 0.54], null, true); cyl(g, o[0], y1 + 0.7, o[1], 0.62, 1.25, 7, tc, tc.map(v => Math.min(1, v * 1.25))); }
@@ -643,7 +669,13 @@
           const inn = [(a[0] + c[0]) / 2 - ox * 2, y0 + hh / 2, (a[1] + c[1]) / 2 - oz * 2];
           stena(stene.get(cx, cz), a, c, y0, hh, wc, inn); g.quadO([a[0], y0 + hh, a[1]], [c[0], y0 + hh, c[1]], [c[0], y0 + hh + 0.6, c[1]], [a[0], y0 + hh + 0.6, a[1]], wc.map(v => v * 0.94), inn);
         }
-        for (const t of earClip(pts)) g.triO([t[0][0], y0 + hh + 0.35, t[0][1]], [t[1][0], y0 + hh + 0.35, t[1][1]], [t[2][0], y0 + hh + 0.35, t[2][1]], [0.7, 0.64, 0.58], [cx, y0, cz]);   // (the flat roof inside its parapet)
+        // (the flat roof inside its parapet: dirt gathers along it, the middle is patchy; triangles halved on their longest side down to 7 m)
+        const stKv = (p) => { const k = segD(cl, p[0], p[1]) < 1 ? 0.62 : 0.86 + crH(Math.round(p[0] * 4), Math.round(p[1] * 4), 159) * 0.24; return [0.7 * k, 0.64 * k, 0.58 * k]; }, stP = (p) => [p[0], y0 + hh + 0.35, p[1]];
+        const stT = (a, c, d, r) => { const l = [Math.hypot(a[0] - c[0], a[1] - c[1]), Math.hypot(c[0] - d[0], c[1] - d[1]), Math.hypot(d[0] - a[0], d[1] - a[1])], m = Math.max(...l);
+          if (r > 9 || m < 7) return g.triO(stP(a), stP(c), stP(d), stKv(a), [cx, y0, cz], stKv(c), stKv(d));
+          if (m === l[1]) return stT(c, d, a, r); if (m === l[2]) return stT(d, a, c, r);
+          const e = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2]; stT(e, c, d, r + 1); stT(d, a, e, r + 1); };
+        for (const t of earClip(pts)) stT(t[0], t[1], t[2], 0);
         let nc = 0; for (let x = b[0] + 2.5; x < b[1]; x += 5) for (let z = b[2] + 2.5; z < b[3]; z += 5) if (inPoly(cl, x, z) || segD(cl, x, z) < 2.5) { exclPush(x, z, 5).dol = 1; CR.block(x, z, 5, 5, 0); nc++; }
         dolY.push(y0); dolS.push({ n: LD.dol[dolS.length][0], oglisc: n, h: +hh.toFixed(1), rob: +dmin.toFixed(2), premik: +premik.toFixed(2), sr, krogi: nc });
       }
