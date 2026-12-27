@@ -770,13 +770,13 @@ Ella, hiše na strmini (slika `docs/slike/dodelava/ella-realizem-pred-po.webp`, 
 2. **Meja neha rasti pri 120 km/h:** v fiziki Nova se skoraj ne pozna (11 do 12°), v klasični avto zasuka za 41°.
 3. **Meja neha rasti pri 90 km/h (priporočeno):** isti udarec avto pri vsaki hitrosti zasuka približno enako (32°, v klasični fiziki 60 do 70°). Lahek dotik gume še vedno ujamejo. Zastojev ne poveča: na štartu 22 avtov je dotikov enako ali v meji naključja, noben avto ne obstane.
 
-Slike: `docs/slike/trki-m4/vogal-200-1-2.jpg` (možnosti 1 in 2), `docs/slike/trki-m4/vogal-200-1-3.jpg` (možnosti 1 in 3): isti udarec pri 200 km/h, privzeta fizika. Slike so samo na veji `trki/m4-realizem-2512`.
+Slike: `docs/slike/trki-m4/vogal-200-1-2.jpg` (možnosti 1 in 2), `docs/slike/trki-m4/vogal-200-1-3.jpg` (možnosti 1 in 3): isti udarec pri 200 km/h, fizika Nova. Slike so samo na veji `trki/m4-realizem-2512`.
 
-Na slikah je fizika Nova. Pošteno: cilj 20–40° je učbeniški izračun, meritev iz resničnosti za visoke hitrosti ni bilo mogoče najti. Na nadgradnji trkov (`trki/nadgradnja-2512`) so številke skoraj enake (razlika do 3°). Številke: `docs/trki-realizem.md`, »Trki M4«, »Predlogi«, 1.
+Pošteno: cilj 20–40° je učbeniški izračun, meritev iz resničnosti za visoke hitrosti ni bilo mogoče najti. Z nadgradnjo trkov, ki je od 27. 12. združena na tej veji, so številke skoraj enake (razlika do 3°). Številke: `docs/trki-realizem.md`, »Trki M4«, »Predlogi«, 1.
 
 ### `trki-m4-vdrtina` (27. 12. 2026, veja `trki/m4-realizem-2512`, jure.kopac26) — **odločeno 27. 12.: 2**
 
-**Odločeno 27. 12.: 2** (stran Odločitve, `700-trki-vdrtina` = A, »Po masi«). Izvedeno na veji `trki/m4-realizem-2512` v obeh fizikah vožnje; spremeni se samo videz nosu, vožnja in škoda sta enaki. Enako težka avta se zmečkata kot prej, promet ostane, kot je. Lahek tekmec, ki ga čelno zadeneš s tovornjakom, se po novem tudi zmečka (pri 60 km/h prej 0, zdaj 0,70 m). Številke: `docs/trki-realizem.md`, »Trki M4«, »Predlogi«, 2.
+**Odločeno 27. 12.: 2** (stran Odločitve, `700-trki-vdrtina` = A, »Po masi«). Izvedeno na veji `trki/m4-realizem-2512` v obeh fizikah vožnje; spremeni se samo videz nosu, vožnja in škoda sta enaki. Enako težka avta se zmečkata kot prej, promet ostane, kot je. Ko s tovornjakom čelno zadeneš lahkega tekmeca, se zmečka on, tvoj tovornjak pa ne (pri 60 km/h prej oba za 0,67 m, zdaj tekmec za 0,70 m in tovornjak nič). Številke: `docs/trki-realizem.md`, »Trki M4«, »Predlogi«, 2.
 
 **Globina zmečkanine: lahek avto v težko vozilo.** Ko avto s 60 km/h čelno trči v 7-tonski tovornjak, se nosova obeh zmečkata enako globoko (vsak za 0,67 m). V resnici se zmečka predvsem lahki avto (približno 0,55 proti 0,09 m). Velja samo za skrajšanje nosu; vdrtine drugod ureja nadgradnja trkov. Kako naj bo?
 
@@ -784,9 +784,9 @@ Na slikah je fizika Nova. Pošteno: cilj 20–40° je učbeniški izračun, meri
 2. **Po masi (priporočeno):** lahki avto 0,70 m, tovornjak 0,01 m; enako težka avta se zmečkata kot zdaj.
 3. **Po pravi spremembi hitrosti vsakega avta:** lahki avto 0,49 m, tovornjak 0,01 m; enako težkima avtoma pa se čelo do približno 100 km/h ne skrajša več, zato bi bili navadni trki videti prešibki.
 
-Slike: `docs/slike/trki-m4/vdrtina-60-1-2.jpg` (možnosti 1 in 2, avto v tovornjak: glej nos tovornjaka), `docs/slike/trki-m4/vdrtina-60-1-3.jpg` (možnosti 1 in 3, dva enaka avta: glej nos spodnjega avta s številko 7), 60 km/h, privzeta fizika in privzete podrobne poškodbe. Slike so samo na veji `trki/m4-realizem-2512`.
+Slike: `docs/slike/trki-m4/vdrtina-60-1-2.jpg` (možnosti 1 in 2, avto v tovornjak: glej nos tovornjaka), `docs/slike/trki-m4/vdrtina-60-1-3.jpg` (možnosti 1 in 3, dva enaka avta: glej nos spodnjega avta s številko 7), 60 km/h, fizika Nova in privzete podrobne poškodbe. Slike so samo na veji `trki/m4-realizem-2512`.
 
-Na slikah je fizika Nova. Na nadgradnji trkov (`trki/nadgradnja-2512`) je enako: nos tovornjaka 0,67 m, po možnosti 2 0,05 m. Številke: `docs/trki-realizem.md`, »Trki M4«, »Predlogi«, 2.
+Z nadgradnjo trkov, ki je od 27. 12. združena na tej veji, je enako: nos tovornjaka prej 0,67 m, po možnosti 2 0,00 m. Številke: `docs/trki-realizem.md`, »Trki M4«, »Predlogi«, 2.
 
 ### `trki-m4-vzdrzljivost` (27. 12. 2026, veja `trki/m4-realizem-2512`, jure.kopac26) — **odločeno 27. 12.: 2**
 
