@@ -57,16 +57,16 @@
      Lega, dolžina in smer so iz podatkov (boats), širina je 0,3 dolžine; vrsta, barve in oprema so izmišljene (vira zanje ni). Vsak čoln ima svoj
      generator (seme po zaporedni številki), zato naključja okolice (R) ostanejo ista in čoln je iste vrste v vseh stopnjah. Krajevne mere so
      [u proti premcu, y nad vodo, v vstran]. Vse gre v zlito mrežo far: brez novih klicev risanja in brez senc (temine so v barvah oglišč).
-     Meji (near, mid): do 34 m podrobni, do 66 m brez drobne opreme, ki je s ceste ni videti, dlje poenostavljeni, nad 80 m (čolni nad 11 m: 130 m) samo obris; pri nizki podrobnosti srednjih ni.
-     Meje so nižje kot prej (42, 85, 170 m), da ostane v najhujši gneči prostor za pročelja, streho in rastje (meja okoli 900 tisoč oglišč).
+     Meji (near, mid): do 48 m podrobni, do 84 m brez drobne opreme, dlje poenostavljeni, nad 80 m (čolni nad 11 m: 130 m) samo obris, velike jahte (nad 20 m) nikoli obris; pri nizki podrobnosti
+     je prva meja 34 m, srednjih ni. Kar je novo od kroga 8, jemlje naključja iz rx, zato ostanejo vrsta, barve in oprema prejšnjih čolnov iste.
      Vrne višino luči nad vodo za vsak čoln (po mestu v boats). */
-  function boats(D, far, dg) {
-    const near = 34, mid = API.LOD && API.LOD.tier === 0 ? near : 66, lamp = [], UP = [0, 1, 0], AFT = [-1, 0, 0], FWD = [1, 0, 0];
+  function boats(BT, far, dg) {
+    const low = API.LOD && API.LOD.tier === 0, near = low ? 34 : 48, mid = low ? near : 84, lamp = [], UP = [0, 1, 0], AFT = [-1, 0, 0], FWD = [1, 0, 0];
     const WHITE = [0.97, 0.97, 0.98], PALE = [0.86, 0.87, 0.89], GREY = [0.66, 0.68, 0.7], DARK = [0.2, 0.21, 0.23], GLASS = [0.1, 0.14, 0.2], SHINE = [0.4, 0.5, 0.6], STEEL = [0.86, 0.88, 0.9], RAIL = [0.6, 0.66, 0.74], DECK = [0.89, 0.89, 0.88], TEAK = [0.74, 0.55, 0.35];
     const PAINT = [[0.3, 0.46, 0.74], [0.6, 0.71, 0.8], [0.95, 0.9, 0.8], [0.72, 0.75, 0.78], [0.72, 0.29, 0.25], [0.36, 0.62, 0.6]], LINE = [[0.15, 0.27, 0.52], [0.15, 0.27, 0.52], [0.68, 0.15, 0.13], [0.28, 0.54, 0.78], [0.18, 0.42, 0.38]],
       CUSH = [[0.92, 0.86, 0.73], [0.92, 0.86, 0.73], [0.74, 0.77, 0.8], [0.4, 0.51, 0.65], [0.72, 0.54, 0.4]], TARP = [[0.2, 0.36, 0.62], [0.8, 0.73, 0.6], [0.58, 0.61, 0.65], [0.24, 0.42, 0.36], [0.17, 0.28, 0.5]],
       TUBE = [[0.6, 0.62, 0.66], [0.93, 0.93, 0.94], [0.2, 0.36, 0.62], [0.84, 0.34, 0.16]], MOTOR = [[0.3, 0.32, 0.35], [0.92, 0.92, 0.94], [0.48, 0.51, 0.55]], FEND = [[0.96, 0.96, 0.94], [0.96, 0.96, 0.94], [0.3, 0.45, 0.74], [0.22, 0.34, 0.6]];
-    let g, X, Z, cr, sr, lev;   // lev: stopnja podrobnosti trenutnega čolna (2 blizu, 1 srednje, 0 daleč)
+    let g, X, Z, cr, sr, lev, rx;   // lev: stopnja podrobnosti trenutnega čolna (2 blizu, 1 srednje, 0 daleč); rx: generator drobne opreme (r vrste in barv ostane isti)
     const sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k], mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
     const pick = (r, a) => a[Math.floor(r() * a.length)], paint = (r) => { const w = r() < 0.7, c = pick(r, PAINT); return w ? WHITE : c; };
     const wp = (p) => [X + cr * p[0] - sr * p[2], p[1], Z + sr * p[0] + cr * p[2]], wn = (u, y, v) => { const l = Math.hypot(u, y, v) || 1; return [(cr * u - sr * v) / l, y / l, (sr * u + cr * v) / l]; };
@@ -118,7 +118,7 @@
       if (!ka) { face(e(0, 1), e(0, -1), m(0), null, AFT, c, sh(c, 1.1)); face(b(0, 1), b(0, -1), e(0, -1), e(0, 1), AFT, lo, c); } };
     // ograja po robu palube od postaje ka do premca
     const rail = (h, ka, hr, w = 0.07) => { const P = h.P, n = h.n; for (const s of [1, -1]) for (let i = ka; i < n; i++) { const p = (j, k) => j === n ? [P[n][0] - 0.06 - k, P[n][1] + hr, 0] : [P[j][0], P[j][1] + (j === ka ? 0.06 : hr), s * Math.max(0, P[j][2] - 0.07 - k)];
-        face(p(i, 0), p(i + 1, 0), p(i + 1, w), p(i, w), UP, RAIL); if (i > ka && lev > 1) post(P[i][0], s * (P[i][2] - 0.1), P[i][1], P[i][1] + hr, RAIL, 0.026, 1); } post(P[n][0] - 0.1, 0, P[n][1], P[n][1] + hr, RAIL, 0.026, 1); };
+        face(p(i, 0), p(i + 1, 0), p(i + 1, w), p(i, w), UP, RAIL); if (lev > 1 && i > ka) { const e = (q) => [q[0], q[1] - hr * 0.5, q[2]]; face(e(p(i, 0)), e(p(i + 1, 0)), e(p(i + 1, w * 0.5)), e(p(i, w * 0.5)), UP, RAIL); } if (i > ka && lev > 1) post(P[i][0], s * (P[i][2] - 0.1), P[i][1], P[i][1] + hr, RAIL, 0.026, 1); } post(P[n][0] - 0.1, 0, P[n][1], P[n][1] + hr, RAIL, 0.026, 1); };
     const fend = (h, ts, c, r = 0.12) => { for (const t of ts.slice(0, lev + 1)) for (const s of [1, -1]) { const a = h.skin(t, 0.86, s), b = h.skin(t, 0.45, s), y0 = b[1], y1 = a[1], v0 = b[2], v1 = a[2], k = s * r * 1.7, u = a[0], lo = sh(c, 0.92);
         if (lev < 2) { face([u - r, y0, v0 + k * 0.6], [u + r, y0, v0 + k * 0.6], [u + r, y1, v1 + k * 0.6], [u - r, y1, v1 + k * 0.6], [0, 0, s], lo, c, 1.4); continue; }
         face([u - r, y0, v0], [u, y0, v0 + k], [u, y1, v1 + k], [u - r, y1, v1], [-1, 0, s], lo, c, 1.4); face([u, y0, v0 + k], [u + r, y0, v0], [u + r, y1, v1], [u, y1, v1 + k], [1, 0, s], lo, c, 1.4); } };
@@ -130,6 +130,26 @@
     // lok z radarjem čez kokpit
     const arch = (h, t, w, y0, y1, c) => { const u = h.at(t)[0]; if (lev < 2) { film([u - 0.42, y1 - 0.12, -w * 0.84], [u - 0.42, y1 - 0.12, w * 0.84], [u - 0.16, y1 + 0.12, w * 0.84], [u - 0.16, y1 + 0.12, -w * 0.84], c, c); for (const s of [1, -1]) film([u + 0.1, y0, s * w], [u + 0.42, y0, s * w], [u - 0.25, y1, s * w * 0.84], null, c, c); return; }
       for (const s of [1, -1]) bar([u + 0.25, y0, s * w], [u - 0.3, y1, s * w * 0.8], 0.13, c, 0.1); bar([u - 0.3, y1, -w * 0.84], [u - 0.3, y1, w * 0.84], 0.13, c); pad(u - 0.52, u - 0.08, 0.22, 0.22, y1 + 0.08, y1 + 0.08, 0.22, WHITE, WHITE, 0, 0.1); };
+    /* ---- drobna oprema (krog 8), samo stopnja 2 ----
+       stripe: barvni pas po boku; drsna: protizdrsna polja palube v temnejšem tonu z belim robom; deske: lesen pod v dveh tonih; blaz: blazine s šivi; kupola: radar ali satelitska
+       antena; zast: krmna zastava (barve držav, izbor je ocena); obroc: rešilni obroč; sidro: valjček s sidrom na premcu; okvir: beli stebrički med stekli */
+    const stripe = (h, ts, f0, f1, c, k = 0.03, hi = c) => { for (const s of [1, -1]) for (let i = 0; i + 1 < ts.length; i++) face(h.skin(ts[i], f0, s, k), h.skin(ts[i + 1], f0, s, k), h.skin(ts[i + 1], f1, s, k), h.skin(ts[i], f1, s, k), [0, 0, s], c, hi); };
+    const drsna = (h, kc, crown, c, m = 0.13) => { const P = h.P; for (let i = kc; i < h.n - 1; i++) { const a = P[i], b = P[i + 1], za = a[2] - m, zb = b[2] - m; if (zb < 0.14) break; const y = (p, z, k) => p[1] + (k === kc && kc ? 0 : crown * p[2]) * (1 - z / p[2]) + 0.024;
+      for (const s of [1, -1]) face([a[0] + 0.05, y(a, za, i), s * za], [b[0] - 0.05, y(b, zb, i + 1), s * zb], [b[0] - 0.05, y(b, 0.05, i + 1), s * 0.05], [a[0] + 0.05, y(a, 0.05, i), s * 0.05], UP, c); } };
+    const deske = (u0, u1, w, y, c, n = 5) => { const d = 2 * w / (2 * n + 1); for (let i = 0; i < n; i++) flat(u0, u1, d / 2, d / 2, y + 0.018, y + 0.018, c, -w + d * (2 * i + 1.5)); };
+    const blaz = (u0, u1, w0, w1, y0, y1, h, c, v, n) => { for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n, g2 = 0.025; pad(lerp(u0, u1, a) + g2, lerp(u0, u1, b) - g2, lerp(w0, w1, a), lerp(w0, w1, b), lerp(y0, y1, a), lerp(y0, y1, b), h, sh(c, 0.82), i & 1 ? sh(c, 0.94) : c, v, 0.04); } };
+    const kupola = (u, y, v, r, c = WHITE) => { const q = (k, R, h) => [u + Math.cos(k * TAU / 6) * R, y + h, v + Math.sin(k * TAU / 6) * R]; for (let k = 0; k < 6; k++) { const o = [Math.cos((k + 0.5) * TAU / 6), 0.1, Math.sin((k + 0.5) * TAU / 6)]; face(q(k, r * 0.86, 0), q(k + 1, r * 0.86, 0), q(k + 1, r, r * 0.7), q(k, r, r * 0.7), o, sh(c, 0.8), c); face(q(k, r, r * 0.7), q(k + 1, r, r * 0.7), q(k + 1, r * 0.55, r * 1.3), q(k, r * 0.55, r * 1.3), o, c); }
+      face(q(0, r * 0.55, r * 1.3), q(1, r * 0.55, r * 1.3), q(2, r * 0.55, r * 1.3), q(3, r * 0.55, r * 1.3), UP, c); face(q(0, r * 0.55, r * 1.3), q(3, r * 0.55, r * 1.3), q(4, r * 0.55, r * 1.3), q(5, r * 0.55, r * 1.3), UP, c); };
+    const RD = [0.8, 0.14, 0.16], WT = [0.96, 0.96, 0.96], ZAST = [[1, RD, WT], [1, RD, WT], [0, [0.13, 0.22, 0.52], WT, RD], [0, [0.1, 0.46, 0.27], WT, RD]];
+    const zast = (u, y, v, k = 1) => { const z = pick(rx, ZAST), a = 0.55 + rx() * 0.35, H = 1.5 * k, l = 0.95 * k, b = 0.62 * k, T = [u - 0.36 * k, y + H, v], n = z.length - 1; bar([u, y, v], T, 0.022, TEAK, 0.016);
+      const q = (s, t) => [T[0] - 0.02 + t * 0.1 * k - s * l * 0.92, T[1] - 0.04 - t * b - s * s * 0.2 * k, v + s * l * 0.42 * a * Math.sin(1.2 + s * 3.1)];
+      for (let e = 0; e < 3; e++) for (let i = z[0] ? 0 : e; i < (z[0] ? n : e + 1); i++) { const t0 = z[0] ? i / n : 0, t1 = z[0] ? (i + 1) / n : 1, c = z[1 + i]; film(q(e / 3, t0), q((e + 1) / 3, t0), q((e + 1) / 3, t1), q(e / 3, t1), c, sh(c, 0.9)); } };
+    const obroc = (u, y, v, R = 0.3) => { const q = (k, r) => [u, y + Math.sin(k * TAU / 8) * r, v + Math.cos(k * TAU / 8) * r]; for (let k = 0; k < 8; k++) film(q(k, R), q(k + 1, R), q(k + 1, R * 0.55), q(k, R * 0.55), k % 2 ? WT : [0.93, 0.4, 0.14], k % 2 ? WT : [0.93, 0.4, 0.14]); };
+    const sidro = (h, k = 1) => { const p = h.P[h.n], y = p[1]; pad(p[0] - 0.5 * k, p[0] + 0.16 * k, 0.09 * k, 0.07 * k, y, y, 0.09, STEEL, STEEL, 0, 0.01); bar([p[0] - 0.2 * k, y + 0.12, 0], [p[0] + 0.2 * k, y - 0.1, 0], 0.035 * k, GREY); for (const s of [1, -1]) film([p[0] + 0.2 * k, y - 0.06, 0], [p[0] + 0.02 * k, y - 0.42 * k, s * 0.2 * k], [p[0] + 0.12 * k, y - 0.5 * k, 0], null, GREY, sh(GREY, 0.8)); };
+    const okvir = (A, ya, B, yb, ts, c, hw = 0.05) => { for (const s of [1, -1]) for (const t of ts) { const a = mix([A[0][0], ya, A[0][1]], [A[1][0], ya, A[1][1]], t), b = mix([B[0][0], yb, B[0][1]], [B[1][0], yb, B[1][1]], t); face([a[0] - hw, a[1], s * (a[2] + 0.025)], [a[0] + hw, a[1], s * (a[2] + 0.025)], [b[0] + hw, b[1], s * (b[2] + 0.025)], [b[0] - hw, b[1], s * (b[2] + 0.025)], [0, 0, s], c); } };
+    const luk = (h, ts, f, r) => { for (const s of [1, -1]) for (const t of ts) { const l = r / Math.abs(h.P[h.n][0] - h.P[0][0]); face(h.skin(t - l, f, s, 0.03), h.skin(t + l, f, s, 0.03), h.skin(t + l * 0.8, f + 0.13, s, 0.03), h.skin(t - l * 0.8, f + 0.13, s, 0.03), [0, 0, s], GLASS, SHINE); } };   // linice
+    const miza = (u, v, y, a, b) => { pad(u - a, u + a, b, b, y + 0.58, y + 0.58, 0.06, TEAK, mix(TEAK, WHITE, 0.15), v, 0.02); post(u, v, y, y + 0.58, STEEL, 0.05, 0); };
+    const VSE = [0, 0.15, 0.3, 0.45, 0.6, 0.72, 0.82, 0.9, 0.96, 1], NS = [0.73, 0.75, 0.77], DK = sh(TEAK, 0.78), ODB = [0.3, 0.32, 0.36];
     const seat = (u, v, w, y, h, c) => { if (lev < 2) { pad(u - 0.14, u + 0.4, w, w, y, y, h + 0.12, PALE, c, v, 0.06); return; } pad(u, u + 0.45, w, w, y, y, h, PALE, c, v, 0.04, 1); pad(u - 0.14, u + 0.05, w, w * 0.94, y, y, h + 0.26, mix(c, WHITE, 0.35), c, v, 0.05); };
 
     const mat = (u0, u1, w0, w1, y0, y1, h, cs, ct, v = 0, e = 0.05) => lev > 1 ? pad(u0, u1, w0, w1, y0, y1, h, cs, ct, v, e) : flat(u0, u1, w0, w1, y0 + h, y1 + h, ct, v);   // nizka blazina: srednje samo zgornja ploskev
@@ -138,7 +158,7 @@
     const small = (L, r) => {
       const tarp = r() < 0.16, rib = r() < 0.4 && !tarp, ch = rib ? PALE : paint(r), cl = pick(r, LINE), ct = pick(r, TUBE), cu = pick(r, CUSH), cp = pick(r, TARP), en = pick(r, MOTOR), bim = r() < 0.28, fl = r() < 0.4 ? TEAK : sh(PALE, 0.86), two = r() < 0.25;
       const w = L * (rib ? 0.128 : 0.15), u0 = -L / 2 + 0.38, u1 = L / 2 - (rib ? 0.14 : 0), U = (t) => lerp(u0, u1, t), yf = 0.26;
-      const h = hull([[0, 0.5, 0.84, 1], [0, 0.5, 0.83, 0.95, 1], [0, 0.42, 0.66, 0.83, 0.94, 1]][lev], u0, u1, w, rib ? [0.96, 0.4, 3.4, 0.6] : [0.9, 0.42, 2.5, 0.72], [0.92, 0.35, 1.8, 1.1], 0.6, 0.28, L * 0.06, ch, cl);
+      const h = hull([[0, 0.5, 0.84, 1], [0, 0.5, 0.83, 0.95, 1], [0, 0.42, 0.66, 0.83, 0.92, 0.975, 1]][lev], u0, u1, w, rib ? [0.96, 0.4, 3.4, 0.6] : [0.9, 0.42, 2.5, 0.72], [0.92, 0.35, 1.8, 1.1], 0.6, 0.28, L * 0.06, ch, cl);
       for (const v of two ? [-0.27, 0.27] : [0]) { pad(-L / 2, -L / 2 + 0.48, 0.16, 0.2, 0.7, 0.72, 0.52, sh(en, 0.9), en, v, 0.07); if (lev > 1) bar([-L / 2 + 0.28, 0.72, v], [-L / 2 + 0.2, -0.1, v], 0.1, sh(en, 0.7)); }
       if (rib && lev) { const P = h.P, n = h.n, S = [[0, -0.16, 1, -0.3], [0.17, 0.02, 1, 0.3], [0.02, 0.24, 0.1, 1], [-0.2, 0.05, -0.8, 0.6]];
         for (const s of [1, -1]) { const N = (i) => { if (i === n) return [1, 0]; if (!i) return [0, s]; const du = P[i + 1][0] - P[i - 1][0], dv = P[i + 1][2] - P[i - 1][2], l = Math.hypot(du, dv); return [-dv / l, s * du / l]; }, q = (i, k) => { const m = N(i), e = S[k]; return [P[i][0] + m[0] * e[0], P[i][1] + e[1], s * P[i][2] + m[1] * e[0]]; }, nn = (i, k) => { const m = N(i), e = S[k]; return wn(m[0] * e[2], e[3], m[1] * e[2]); };
@@ -150,13 +170,15 @@
       const c = U(0.44), y = yf + 0.86; pad(c, c + 0.55, 0.32, 0.28, yf, yf, 0.86, WHITE, PALE, 0, 0.05); film([c + 0.52, y, -0.27], [c + 0.52, y, 0.27], [c + 0.28, y + 0.36, 0.22], [c + 0.28, y + 0.36, -0.22], GLASS, SHINE); seat(U(0.3), 0, 0.3, yf, 0.5, cu);
       mat(u0 + 0.2, u0 + 0.66, w * 0.68, w * 0.74, yf, yf, 0.4, PALE, cu); mat(U(0.68), U(0.88), w * 0.62, w * 0.24, yf, yf, 0.4, PALE, cu);
       if (bim) roof(h, 0.26, 0.62, w * 0.72, 2.05, cp); else if (!rib) rail(h, lev + 1, 0.3); if (!rib) fend(h, [0.2, 0.55], pick(r, FEND), 0.1);
+      if (lev > 1) { if (!rib) { stripe(h, VSE, 0.9, 0.98, ODB, 0.045); drsna(h, 3, 0.05, NS, 0.1); sidro(h, 0.7); if (rx() < 0.5) stripe(h, VSE.slice(0, 8), 0.62, 0.76, cl); } else { film([u0 + 0.02, 1.0, -w * 0.8], [u0 + 0.02, 1.0, w * 0.8], [u0 - 0.1, 1.75, w * 0.62], [u0 - 0.1, 1.75, -w * 0.62], STEEL, WHITE); }
+        if (fl !== TEAK) deske(U(0.05), U(0.64), w * 0.7, yf, sh(fl, 0.9), 3); else deske(U(0.05), U(0.64), w * 0.7, yf, DK, 4); bar([c + 0.05, y - 0.05, -0.16], [c + 0.05, y - 0.05, 0.16], 0.05, ODB); pad(U(0.55), U(0.55) + 0.42, 0.24, 0.22, yf, yf, 0.38, WHITE, cu, 0, 0.04); if (rx() < 0.4) zast(u0 + 0.1, 0.8, w * 0.7, 0.7); }
       return bim ? 2.4 : 1.7; };
 
     // motorni čoln s poševnim vetrobranom
     const sport = (L, r) => {
       const ch = paint(r), cl = pick(r, LINE), cu = pick(r, CUSH), cp = pick(r, TARP), fl = r() < 0.7 ? TEAK : sh(PALE, 0.84), ex = r(), cov = r() < 0.15, fc = pick(r, FEND);
       const pl = L * 0.07, w = L * 0.15, u0 = -L / 2 + pl, u1 = L / 2, U = (t) => lerp(u0, u1, t), h0 = 0.5 + L * 0.04, yf = 0.38;
-      const h = hull([[0, 0.47, 0.8, 1], [0, 0.47, 0.72, 0.9, 1], [0, 0.26, 0.47, 0.7, 0.87, 1]][lev], u0, u1, w, [0.9, 0.4, 2.4, 0.75], [0.92, 0.35, 1.8, 1.1], h0, 0.25 + L * 0.03, L * 0.07, ch, cl), y = (t) => h.at(t)[1];
+      const h = hull([[0, 0.47, 0.8, 1], [0, 0.47, 0.72, 0.9, 1], [0, 0.26, 0.47, 0.64, 0.78, 0.89, 0.965, 1]][lev], u0, u1, w, [0.9, 0.4, 2.4, 0.75], [0.92, 0.35, 1.8, 1.1], h0, 0.25 + L * 0.03, L * 0.07, ch, cl), y = (t) => h.at(t)[1];
       step(h, pl, TEAK);
       const A = outl(U(0.33), U(0.5), U(0.62), w * 0.86, w * 0.8, w * 0.34), B = outl(U(0.33) - 0.05, U(0.5) - 0.5, U(0.62) - 0.8, w * 0.84, w * 0.7, w * 0.3), ya = [y(0.33), y(0.5), y(0.62)], yb = [ya[0] + 0.1, ya[1] + 0.54, ya[2] + 0.56];
       if (!lev) { deck(h, 0, 0, 0, DECK, DECK, 0); const a = y(0.05) + 0.04; flat(U(0.05), U(0.46), w * 0.72, w * 0.74, a, y(0.46) + 0.04, cov ? cp : sh(fl, 0.8)); ring(A, ya, B, yb, GLASS, SHINE, FRONT, 0.8); flat(U(0.03), U(0.15), w * 0.7, w * 0.72, a + 0.12, a + 0.15, cu); flat(U(0.65), U(0.83), w * 0.42, w * 0.3, y(0.65) + 0.14, y(0.83) + 0.1, cu); return h0 + 1.1; }
@@ -168,13 +190,16 @@
       for (const s of [1, -1]) mat(U(0.65), U(0.83), w * 0.2, w * 0.15, y(0.65) + 0.05, y(0.83) + 0.03, 0.1, cu, cu, s * w * 0.22, 0.04);
       const q = h.at(0.885); if (lev > 1) face([q[0] - 0.22, q[1] + 0.09, -0.2], [q[0] - 0.22, q[1] + 0.09, 0.2], [q[0] + 0.2, q[1] + 0.12, 0.16], [q[0] + 0.2, q[1] + 0.12, -0.16], UP, GLASS);
       rail(h, lev, 0.5); fend(h, [0.1, 0.56], fc);
+      if (lev > 1) { stripe(h, VSE, 0.9, 0.98, WHITE, 0.05); if (ch === WHITE && rx() < 0.6) stripe(h, VSE.slice(0, 9), 0.55, 0.72, cl); luk(h, [0.56, 0.68], 0.6, 0.28); drsna(h, 2, 0.05, NS); deske(-L / 2 + 0.05, u0 - 0.04, w * 0.84, 0.32, DK, 5); sidro(h);
+        if (!cov) { deske(U(0.17), U(0.46), w * 0.6, yf, fl === TEAK ? DK : sh(fl, 0.9), 5); miza(U(0.26), w * 0.1, yf, 0.34, 0.24); pad(U(0.46), U(0.46) + 0.3, w * 0.7, w * 0.68, yf, yf, 0.72, WHITE, ODB, 0, 0.05); }
+        const q2 = h.at(0.83); pad(U(0.83), U(0.83) + 0.22, w * 0.36, w * 0.32, q2[1] + 0.05, q2[1] + 0.05, 0.17, cu, mix(cu, WHITE, 0.4), 0, 0.05); if (ex < 0.35) { kupola(U(0.24) - 0.3, h0 + 1.6, 0, 0.26); bar([U(0.24) - 0.3, h0 + 1.4, w * 0.6], [U(0.24) - 0.7, h0 + 3, w * 0.62], 0.02, WHITE, 0.008); } if (rx() < 0.6) zast(u0 + 0.06, h0, w * 0.5, 0.9); }
       return h0 + 1.1; };
 
     // čoln s kabino in trdo streho
     const cabin = (L, r) => {
       const ch = paint(r), cl = pick(r, LINE), cu = pick(r, CUSH), cp = pick(r, TARP), fl = r() < 0.6 ? TEAK : sh(PALE, 0.84), rf = r() < 0.75 ? PALE : pick(r, PAINT), cov = r() < 0.2, fc = pick(r, FEND);
       const pl = L * 0.055, w = L * 0.15, u0 = -L / 2 + pl, u1 = L / 2, U = (t) => lerp(u0, u1, t), h0 = 0.55 + L * 0.04, yf = 0.4;
-      const h = hull([[0, 0.45, 0.8, 1], [0, 0.3, 0.6, 0.85, 1], [0, 0.3, 0.5, 0.72, 0.88, 1]][lev], u0, u1, w, [0.88, 0.4, 2.3, 0.75], [0.9, 0.35, 1.8, 1.1], h0, 0.3 + L * 0.035, L * 0.06, ch, cl), y = (t) => h.at(t)[1];
+      const h = hull([[0, 0.45, 0.8, 1], [0, 0.3, 0.6, 0.85, 1], [0, 0.3, 0.5, 0.65, 0.78, 0.89, 0.965, 1]][lev], u0, u1, w, [0.88, 0.4, 2.3, 0.75], [0.9, 0.35, 1.8, 1.1], h0, 0.3 + L * 0.035, L * 0.06, ch, cl), y = (t) => h.at(t)[1];
       step(h, pl, TEAK);
       const yb = y(0.34) - 0.02, y1 = yb + 0.42, y2 = y1 + 0.62, A = outl(U(0.31), U(0.52), U(0.64), w * 0.74, w * 0.72, w * 0.42), B = outl(U(0.31), U(0.52) - 0.08, U(0.64) - 0.15, w * 0.72, w * 0.68, w * 0.4), C = outl(U(0.31), U(0.52) - 0.22, U(0.64) - 0.5, w * 0.66, w * 0.61, w * 0.36), E = outl(U(0.2), U(0.52) - 0.1, U(0.64) - 0.3, w * 0.74, w * 0.7, w * 0.42);
       if (!lev) { deck(h, 0, 0, 0, DECK, DECK, 0); flat(U(0.04), U(0.3), w * 0.7, w * 0.74, y(0.04) + 0.04, y(0.3) + 0.04, cov ? cp : sh(fl, 0.8)); ring(A, yb, B, y1, sh(WHITE, 0.85), WHITE, OPEN); ring(B, y1, C, y2, GLASS, sh(GLASS, 1.6)); ring(E, y2 - 0.04, E, y2 + 0.08, sh(rf, 0.6), sh(rf, 0.75), OPEN); cap(E, y2 + 0.08, rf); return y2 + 0.7; }
@@ -186,13 +211,16 @@
       const q = h.at(0.72); if (lev > 1) face([q[0] - 0.25, q[1] + 0.27, -0.24], [q[0] - 0.25, q[1] + 0.27, 0.24], [q[0] + 0.2, q[1] + 0.28, 0.22], [q[0] + 0.2, q[1] + 0.28, -0.22], UP, GLASS);
       if (cov) pad(U(0.01), U(0.31), w * 0.8, w * 0.8, h0, h0, 0.3, cp, sh(cp, 1.12), 0, 0.3); else { seat(U(0.05) + 0.14, 0, w * 0.62, yf, 0.42, cu); mat(U(0.17), U(0.27), w * 0.16, w * 0.16, yf, yf, 0.42, PALE, cu, w * 0.55); }
       rail(h, 1, 0.55); fend(h, [0.1, 0.6], fc);
+      if (lev > 1) { stripe(h, VSE, 0.89, 0.98, rx() < 0.5 ? WHITE : ODB, 0.05); if (ch === WHITE && rx() < 0.6) stripe(h, VSE, 0.7, 0.8, cl); luk(h, [0.42, 0.55, 0.68], 0.52, 0.17); drsna(h, 1, 0.05, NS); deske(-L / 2 + 0.05, u0 - 0.04, w * 0.84, 0.32, DK, 5); sidro(h);
+        if (!cov) { deske(U(0.04), U(0.29), w * 0.62, yf, fl === TEAK ? DK : sh(fl, 0.9), 5); miza(U(0.19), -w * 0.1, yf, 0.3, 0.26); } obroc(U(0.3) - 0.04, y1 - 0.02, -w * 0.5, 0.26); if (rx() < 0.7) zast(u0 + 0.06, h0, -w * 0.5, 0.95);
+        for (const s of [1, -1]) face([U(0.24), y2 + 0.125, s * w * 0.3 - 0.05], [U(0.24), y2 + 0.125, s * w * 0.3 + 0.05], [U(0.5), y2 + 0.125, s * w * 0.3 + 0.05], [U(0.5), y2 + 0.125, s * w * 0.3 - 0.05], UP, STEEL); kupola(U(0.45), y2 + 0.1, 0, 0.24); bar([U(0.27), y2 + 0.1, -w * 0.4], [U(0.27) - 0.3, y2 + 2.1, -w * 0.4], 0.02, WHITE, 0.008); }
       return y2 + 0.7; };
 
     // jadrnica: jambor, bum z zloženim jadrom, pripone, zvito prednje jadro
     const sail = (L, r) => {
       const ch = paint(r), cl = pick(r, LINE), cc = pick(r, [[0.17, 0.28, 0.5], [0.2, 0.36, 0.62], [0.82, 0.77, 0.66], [0.92, 0.92, 0.92], [0.5, 0.53, 0.58]]), cd = r() < 0.3 ? mix(TEAK, WHITE, 0.25) : DECK, hood = r() < 0.75, cov = r() < 0.15, fc = pick(r, FEND), ms = r() < 0.75 ? [0.9, 0.91, 0.92] : [0.78, 0.64, 0.46], hm = L * (1.1 + r() * 0.15) + 1.6;
       const w = L * 0.148, u0 = -L / 2, u1 = L / 2, U = (t) => lerp(u0, u1, t), h0 = 0.62 + L * 0.03, yf = 0.42;
-      const h = hull([[0, 0.5, 0.82, 1], [0, 0.28, 0.6, 0.85, 1], [0, 0.28, 0.52, 0.75, 0.9, 1]][lev], u0, u1, w, [0.72, 0.45, 2, 0.85], [0.6, 0.45, 1.8, 1.05], h0, 0.12 + L * 0.02, L * 0.08, ch, cl), y = (t) => h.at(t)[1];
+      const h = hull([[0, 0.5, 0.82, 1], [0, 0.28, 0.6, 0.85, 1], [0, 0.28, 0.5, 0.67, 0.8, 0.9, 0.965, 1]][lev], u0, u1, w, [0.72, 0.45, 2, 0.85], [0.6, 0.45, 1.8, 1.05], h0, 0.12 + L * 0.02, L * 0.08, ch, cl), y = (t) => h.at(t)[1];
       const um = U(0.6), yc = y(0.55), ym = yc + hm, yk = yc + 1.35, A = outl(U(0.29), U(0.6), U(0.76), w * 0.56, w * 0.5, w * 0.16), yA = [y(0.29), y(0.6), y(0.76)], B = grow(A, -0.09), yB = [yA[0] + 0.42, yA[1] + 0.4, yA[2] + 0.12];
       bar([um, yc, 0], [um, ym, 0], 0.08 + L * 0.003, ms, 0.06); bar([um - 0.1, yk + 0.06, 0], [U(0.2), yk - 0.06, 0], 0.2, cc, 0.13);
       ring(A, yA, B, yB, sh(WHITE, 0.82), WHITE, lev ? ALL : OPEN); cap(B, yB, PALE);
@@ -206,13 +234,17 @@
       bar([u1 - 0.12, y(1) + 0.1, 0], [um, ym - 0.4, 0], 0.09, r() < 0.5 ? WHITE : mix(WHITE, cc, 0.6), 0);
       if (lev > 1) { bar([u0 + 0.05, h0 + 0.1, 0], [um, ym - 0.05, 0], 0.03, GREY, 0); for (const s of [1, -1]) { const p = h.at(0.57), a = [p[0], p[1], s * (p[2] - 0.06)], b = [um, yc + hm * 0.93, 0]; bar(a, b, 0.03, GREY, 0); bar([um, yc + hm * 0.52, 0], mix(a, b, 0.56), 0.05, ms, 0); } }
       rail(h, 1, 0.55, 0.05); fend(h, [0.22, 0.62, 0.42], fc);
+      if (lev > 1) { stripe(h, VSE, 0.92, 0.99, TEAK, 0.045); stripe(h, VSE, 0.76, 0.82, ch === WHITE ? cl : WHITE); luk(h, [0.4, 0.5, 0.6], 0.5, 0.2); if (cd === DECK) drsna(h, 1, 0.05, NS, 0.1); else { const p = h.at(0.28), q = h.at(0.62); for (const s of [1, -1]) for (const e of [0.14, 0.34]) face([p[0], p[1] + 0.02, s * (p[2] - e)], [q[0], q[1] + 0.02, s * (q[2] - e)], [q[0], q[1] + 0.02, s * (q[2] - e - 0.08)], [p[0], p[1] + 0.02, s * (p[2] - e - 0.08)], UP, sh(cd, 0.8)); } sidro(h, 0.9);
+        const a = h.P[0], yr = h0 + 0.62; for (const s of [1, -1]) { const v = s * (a[2] - 0.06), e = h.at(0.26); bar([u0 + 0.06, yr, v * 0.3], [u0 + 0.06, yr, v], 0.024, RAIL); bar([u0 + 0.06, yr, v], [U(0.13), yr, s * (h.at(0.13)[2] - 0.06)], 0.024, RAIL); post(u0 + 0.08, v, h0, yr, RAIL, 0.022, 0); post(u0 + 0.08, v * 0.3, h0, yr, RAIL, 0.022, 0); post(U(0.13), s * (h.at(0.13)[2] - 0.06), h0, yr, RAIL, 0.022, 0); pad(U(0.2), U(0.2) + 0.2, 0.1, 0.1, e[1], e[1], 0.17, STEEL, GREY, s * (h.at(0.2)[2] - 0.13), 0.03); }
+        obroc(u0 + 0.02, h0 + 0.36, w * 0.42, 0.26); if (!cov) { deske(U(0.03), U(0.27), w * 0.22, yf, DK, 3); if (L > 9) miza(U(0.2), 0, yf, 0.36, 0.2); } if (rx() < 0.75) zast(u0 + 0.08, h0 + 0.05, -w * 0.4, 0.95); for (const s of [1, -1]) bar([um, yc + hm * 0.74, 0], [um - 0.12, yc + hm * 0.75, s * w * 0.42], 0.045, ms, 0);
+        for (const t of [0.25, 0.5, 0.75]) { const b = [lerp(um - 0.1, U(0.2), t), lerp(yk + 0.06, yk - 0.06, t), 0], k = lerp(0.2, 0.13, t) + 0.02; pad(b[0] - 0.05, b[0] + 0.05, k, k, b[1] - k * 0.6, b[1] - k * 0.6, k * 1.65, WHITE, WHITE, 0, 0.02); } }
       return yk + 0.45; };
 
     // jahta: spodnja kabina s temnimi okni, zgornja krmilna paluba, radarski lok
     const yacht = (L, r) => {
       const ch = paint(r), cl = pick(r, LINE), cu = pick(r, CUSH), cp = pick(r, TARP), ex = r(), tend = L > 13 && r() < 0.5, ct = pick(r, TUBE), fc = pick(r, FEND);
       const pl = L * 0.08, w = L * 0.15, u0 = -L / 2 + pl, u1 = L / 2, U = (t) => lerp(u0, u1, t), h0 = 0.62 + L * 0.04, yf = 0.62;
-      const h = hull([[0, 0.45, 0.8, 1], [0, 0.2, 0.55, 0.85, 1], [0, 0.2, 0.48, 0.7, 0.85, 0.95, 1]][lev], u0, u1, w, [0.92, 0.42, 2.5, 0.72], [0.92, 0.35, 1.8, 1.1], h0, 0.25 + L * 0.035, L * 0.075, ch, cl), y = (t) => h.at(t)[1];
+      const h = hull([[0, 0.45, 0.8, 1], [0, 0.2, 0.55, 0.85, 1], [0, 0.2, 0.42, 0.58, 0.72, 0.84, 0.92, 0.975, 1]][lev], u0, u1, w, [0.92, 0.42, 2.5, 0.72], [0.92, 0.35, 1.8, 1.1], h0, 0.25 + L * 0.035, L * 0.075, ch, cl), y = (t) => h.at(t)[1];
       step(h, pl, TEAK);
       const yb = y(0.2) - 0.02, y1 = y(0.45) + 0.4, y2 = y1 + 0.68, y3 = y2 + 0.14, A = outl(U(0.19), U(0.52), U(0.68), w * 0.8, w * 0.78, w * 0.4), B = outl(U(0.19), U(0.52) - 0.1, U(0.68) - 0.3, w * 0.78, w * 0.74, w * 0.38), C = outl(U(0.19), U(0.52) - 0.35, U(0.68) - 1.0, w * 0.72, w * 0.68, w * 0.36), E = outl(U(0.03), U(0.52) - 0.3, U(0.68) - 0.85, w * 0.84, w * 0.8, w * 0.44);
       if (!lev) { deck(h, 0, 0, 0, DECK, DECK, 0); flat(U(0.03), U(0.19), w * 0.7, w * 0.76, y(0.03) + 0.04, y(0.19) + 0.04, sh(TEAK, 0.8)); ring(A, yb, B, y1, sh(WHITE, 0.85), WHITE, OPEN); ring(B, y1, C, y2, GLASS, sh(GLASS, 1.6)); ring(E, y2, E, y3, sh(WHITE, 0.8), WHITE); cap(E, y3, PALE); const F = outl(U(0.08), U(0.36), U(0.44), w * 0.6, w * 0.56, w * 0.3); ring(F, y3, F, y3 + 0.42, sh(WHITE, 0.8), WHITE, OPEN); cap(F, y3 + 0.3, mix(TEAK, PALE, 0.35)); arch(h, 0.14, w * 0.66, y3, y3 + 1.1, WHITE); return y3 + 1; }
@@ -231,7 +263,45 @@
       if (tend && lev < 2) { const m = pl / 2 - L / 2; pad(m - pl * 0.42, m + pl * 0.42, w * 0.6, w * 0.56, 0.32, 0.32, 0.36, ct, sh(GREY, 0.75), 0, 0.12); }
       if (tend && lev > 1) { const u = -L / 2, v = w * 0.6, m = pl / 2; for (const s of [1, -1]) pad(u + m + s * m * 0.72 - 0.17, u + m + s * m * 0.72 + 0.17, v, v * 0.94, 0.32, 0.32, 0.38, ct, sh(ct, 1.08), 0, 0.09); for (const s of [1, -1]) pad(u + m * 0.4, u + m * 1.6, 0.17, 0.17, 0.32, 0.32, 0.38, ct, sh(ct, 1.08), s * v * 0.88, 0.07); flat(u + m * 0.4, u + m * 1.6, v * 0.9, v * 0.9, 0.42, 0.42, sh(GREY, 0.75)); pad(u + m * 0.45, u + m * 1.55, 0.13, 0.13, 0.42, 0.42, 0.2, PALE, PALE, v * 0.1, 0.02); }
       rail(h, 2, 0.6); fend(h, [0.08, 0.52, 0.3], fc, 0.15);
+      if (lev > 1) { stripe(h, VSE, 0.92, 0.99, ch === WHITE ? PALE : WHITE, 0.05); stripe(h, VSE.slice(1, 9), 0.3, 0.35, cl); luk(h, [0.7, 0.77], 0.6, 0.22); drsna(h, 1, 0.05, NS); sidro(h, 1.1); if (!tend) deske(-L / 2 + 0.05, u0 - 0.04, w * 0.84, 0.32, DK, 6); deske(U(0.03), U(0.18), w * 0.66, yf, DK, 5); miza(U(0.12), 0, yf, 0.36, w * 0.36);
+        for (const s of [1, -1]) for (const e of [0, 1, 2]) { const t = 0.12 + e * 0.022; face(h.skin(t, 0.6, s, 0.03), h.skin(t + 0.012, 0.6, s, 0.03), h.skin(t + 0.018, 0.78, s, 0.03), h.skin(t + 0.006, 0.78, s, 0.03), [0, 0, s], ODB); }
+        for (let i = 0; i < 6; i++) { const a = i / 6; pad(lerp(U(0.17), U(0.09), 1 - a) - 0.13, lerp(U(0.17), U(0.09), 1 - a) + 0.13, 0.24, 0.24, lerp(yf + 0.15, y3 - 0.1, a), lerp(yf + 0.15, y3 - 0.1, a), 0.05, WHITE, TEAK, -w * 0.52, 0.01); }
+        deske(U(0.07), U(0.35), w * 0.6, y3 + 0.03, DK, 5); miza(U(0.2), -w * 0.12, y3, 0.32, 0.26); kupola(U(0.15) - 0.32, y3 + 1.62, 0, 0.3); kupola(U(0.15) - 0.32, y3 + 1.6, w * 0.45, 0.2); for (const s of [1, -1]) bar([U(0.15) - 0.3, y3 + 1.5, s * w * 0.68], [U(0.15) - 0.75, y3 + 3.4, s * w * 0.7], 0.022, WHITE, 0.008);
+        const q3 = h.at(0.845); pad(q3[0], q3[0] + 0.24, w * 0.38, w * 0.34, q3[1] + 0.05, q3[1] + 0.05, 0.2, cu, mix(cu, WHITE, 0.4), 0, 0.05); obroc(U(0.055), y3 + 0.3, w * 0.45, 0.28); zast(u0 + 0.04, h0, 0, 1.1); }
       return y3 + 1; };
+
+    // velika jahta (22–32 m): tri palube, krma na privezu; ob prazni obali (lege: velike spodaj)
+    const big = (L, r) => {
+      const ch = r() < 0.75 ? WHITE : pick(r, [[0.24, 0.32, 0.5], [0.72, 0.75, 0.78], [0.93, 0.9, 0.82]]), cl = pick(r, LINE), cu = pick(r, CUSH), ex = r(), fc = [0.94, 0.94, 0.93], hi = lev > 1, TEAK = [0.73, 0.66, 0.56], DK = sh(TEAK, 0.82);   // (les velikih jaht je svetlejši in bolj siv kot pri čolnih)
+      const pl = 1.7, w = L * 0.112, u0 = -L / 2 + pl, u1 = L / 2, U = (t) => lerp(u0, u1, t), h0 = 1.55 + L * 0.02, yf = h0 - 0.5;
+      const h = hull([[0, 0.2, 0.55, 0.85, 1], [0, 0.2, 0.5, 0.72, 0.88, 1], [0, 0.2, 0.42, 0.58, 0.7, 0.8, 0.88, 0.94, 0.98, 1]][lev], u0, u1, w, [0.93, 0.4, 2.6, 0.72], [0.93, 0.33, 1.7, 1.1], h0, 0.7 + L * 0.03, L * 0.07, ch, cl), y = (t) => h.at(t)[1];
+      // krmna ploščad, stopnice ob straneh in lopa
+      pad(u0 - pl, u0 + 0.02, w * 0.86, w * 0.92, 0.12, 0.12, 0.36, WHITE, TEAK, 0, 0.04); if (hi) deske(u0 - pl + 0.06, u0 - 0.05, w * 0.82, 0.48, DK, 7);
+      face([u0 - 0.03, 0.62, -w * 0.5], [u0 - 0.03, 0.62, w * 0.5], [u0 - 0.03, h0 - 0.16, w * 0.5], [u0 - 0.03, h0 - 0.16, -w * 0.5], AFT, sh(ch, 0.72), sh(ch, 0.86)); for (const s of [1, -1]) for (let i = 0; i < (hi ? 4 : 2); i++) { const n = hi ? 4 : 2, e = (n - i) * 1.1 / n; pad(u0 - e, u0 + 0.02, 0.36, 0.36, 0.48 + (h0 - 0.5) * i / n, 0.48 + (h0 - 0.5) * i / n, (h0 - 0.5) / n, WHITE, TEAK, s * w * 0.7, 0.01); }
+      deck(h, 1, 0.24, yf, DECK, TEAK);
+      const yb = y(0.2) - 0.08, y1 = y(0.55) + 0.42, y2 = y1 + 1.15, y3 = y2 + 0.24, y4 = y3 + 0.62, y5 = y4 + 1.15, y6 = y5 + 0.2, A = outl(U(0.2), U(0.56), U(0.71), w * 0.78, w * 0.75, w * 0.36), B = outl(U(0.2), U(0.56) - 0.1, U(0.71) - 0.35, w * 0.77, w * 0.73, w * 0.35), C = outl(U(0.2), U(0.56) - 0.5, U(0.71) - 1.5, w * 0.72, w * 0.68, w * 0.33), E = outl(U(0.02), U(0.56) - 0.4, U(0.71) - 1.2, w * 0.9, w * 0.82, w * 0.42);
+      ring(A, yb, B, y1, sh(WHITE, 0.8), WHITE); ring(B, y1, C, y2, GLASS, SHINE); ring(E, y2, grow(E, 0.05), y3, sh(WHITE, 0.76), WHITE); cap(grow(E, 0.05), y3, PALE);
+      const F = outl(U(0.24), U(0.46), U(0.58), w * 0.66, w * 0.62, w * 0.3), G = outl(U(0.24), U(0.46) - 0.1, U(0.58) - 0.3, w * 0.65, w * 0.61, w * 0.29), H = outl(U(0.24), U(0.46) - 0.5, U(0.58) - 1.4, w * 0.6, w * 0.56, w * 0.27), J = outl(U(0.1), U(0.46) - 0.4, U(0.58) - 1.1, w * 0.74, w * 0.68, w * 0.36);
+      ring(F, y3, G, y4, sh(WHITE, 0.8), WHITE); ring(G, y4, H, y5, GLASS, SHINE); ring(J, y5, grow(J, 0.04), y6, sh(WHITE, 0.76), WHITE); cap(grow(J, 0.04), y6, PALE);
+      port(h, 0.27, 0.4, 0.5, 0.68, hi ? 0.03 : 0.08); port(h, 0.44, 0.54, 0.5, 0.68, hi ? 0.03 : 0.08);
+      for (const s of [1, -1]) { film([U(0.2), yb, s * w * 0.79], [U(0.2), y2, s * w * 0.79], [U(0.06), y2, s * w * 0.86], null, WHITE, sh(WHITE, 0.92)); post(U(0.05), s * w * 0.8, h0, y2, WHITE, 0.07, 0); post(U(0.12), s * w * 0.68, y3, y5, WHITE, 0.06, 0); }
+      // jambor z radarjem, senčnik na zgornji palubi
+      const um = U(0.3); pad(um - 0.5, um + 0.5, w * 0.2, w * 0.12, y6, y6, 1.5, WHITE, WHITE, 0, 0.24); pad(um - 0.2, um + 0.1, w * 0.62, w * 0.62, y6 + 1.4, y6 + 1.4, 0.12, WHITE, WHITE, 0, 0.03); if (ex < 0.5) { pad(U(0.12), U(0.27), w * 0.62, w * 0.62, y6 + 1.75, y6 + 1.75, 0.12, cu, mix(cu, WHITE, 0.5), 0, 0.1); for (const s of [1, -1]) for (const t of [0.13, 0.26]) post(U(t), s * w * 0.56, y6, y6 + 1.75, STEEL, 0.04, 0); }
+      if (!hi) { for (const s of [1, -1]) pad(um - 0.35, um + 0.35, 0.35, 0.35, y6 + 1.52, y6 + 1.52, 0.55, WHITE, WHITE, s * w * 0.46, 0.16); if (lev) { rail(h, 2, 0.8); fend(h, [0.1, 0.5], fc, 0.24); } return y6 + 2; }
+      stripe(h, VSE, 0.93, 0.99, ch === WHITE ? PALE : WHITE, 0.06); stripe(h, VSE.slice(1, 9), 0.24, 0.28, ch === WHITE ? cl : WHITE, 0.04); luk(h, [0.6, 0.66, 0.72, 0.78], 0.54, 0.26); drsna(h, 1, 0.05, NS, 0.24); sidro(h, 1.8);
+      okvir(B, y1, C, y2, [0.16, 0.34, 0.52, 0.7, 0.88], WHITE); okvir(G, y4, H, y5, [0.25, 0.5, 0.75], WHITE); face([U(0.2) - 0.03, yf + 0.1, -w * 0.42], [U(0.2) - 0.03, yf + 0.1, w * 0.42], [U(0.2) - 0.03, y2 - 0.12, w * 0.42], [U(0.2) - 0.03, y2 - 0.12, -w * 0.42], AFT, GLASS, SHINE); face([U(0.24) - 0.03, y3 + 0.1, -w * 0.4], [U(0.24) - 0.03, y3 + 0.1, w * 0.4], [U(0.24) - 0.03, y5 - 0.12, w * 0.4], [U(0.24) - 0.03, y5 - 0.12, -w * 0.4], AFT, GLASS, SHINE);
+      deske(U(0.02), U(0.19), w * 0.76, yf, DK, 7); pad(U(0.015), U(0.015) + 0.7, w * 0.5, w * 0.5, yf, yf, 0.44, PALE, cu, 0, 0.05); pad(U(0.015) - 0.02, U(0.015) + 0.16, w * 0.5, w * 0.5, yf, yf, 0.8, cu, mix(cu, WHITE, 0.4), 0, 0.04); miza(U(0.1), 0, yf, 0.5, w * 0.36); for (const s of [1, -1]) seat(U(0.145), s * w * 0.2, 0.26, yf, 0.44, cu);
+      flat(U(0.03), U(0.235), w * 0.82, w * 0.82, y3 + 0.02, y3 + 0.02, TEAK); deske(U(0.03), U(0.235), w * 0.78, y3 + 0.03, DK, 7); miza(U(0.17), 0, y3, 0.7, w * 0.3); for (const s of [1, -1]) { blaz(U(0.05), U(0.2), 0.3, 0.3, y3, y3, 0.4, cu, s * w * 0.62, 3); bar([U(0.025), y3 + 0.9, s * w * 0.86], [U(0.3), y3 + 0.9, s * w * 0.85], 0.03, RAIL); film([U(0.025), y3 + 0.05, s * w * 0.86], [U(0.24), y3 + 0.05, s * w * 0.86], [U(0.24), y3 + 0.8, s * w * 0.86], [U(0.025), y3 + 0.8, s * w * 0.86], SHINE, mix(SHINE, WHITE, 0.4)); }
+      bar([U(0.025), y3 + 0.9, -w * 0.86], [U(0.025), y3 + 0.9, w * 0.86], 0.03, RAIL); for (const v of [-0.5, 0, 0.5]) post(U(0.025), v * w, y3, y3 + 0.9, RAIL, 0.025, 0);
+      flat(U(0.11), U(0.27), w * 0.62, w * 0.62, y6 + 0.02, y6 + 0.02, TEAK); deske(U(0.11), U(0.27), w * 0.6, y6 + 0.03, DK, 6); blaz(U(0.13), U(0.22), w * 0.4, w * 0.4, y6, y6, 0.36, cu, 0, 3); for (const s of [1, -1]) bar([U(0.105), y6 + 0.85, s * w * 0.7], [U(0.4), y6 + 0.85, s * w * 0.66], 0.03, RAIL); for (const s of [1, -1]) for (const t of [0.105, 0.2, 0.3, 0.4]) post(U(t), s * w * 0.68, y6, y6 + 0.85, RAIL, 0.025, 0); bar([U(0.105), y6 + 0.85, -w * 0.7], [U(0.105), y6 + 0.85, w * 0.7], 0.03, RAIL);
+      const K2 = outl(U(0.34), U(0.4), U(0.45), w * 0.56, w * 0.5, w * 0.24); ring(K2, y6, grow(K2, -0.04), y6 + 0.55, sh(WHITE, 0.8), WHITE, FRONT, 0.8); seat(U(0.36), 0, 0.5, y6, 0.5, cu);
+      for (const s of [1, -1]) { kupola(um - 0.05, y6 + 1.52, s * w * 0.46, 0.42); bar([um - 0.2, y6 + 1.5, s * w * 0.6], [um - 0.7, y6 + 4, s * w * 0.6], 0.025, WHITE, 0.01); } pad(um + 0.02, um + 0.16, 0.95, 0.95, y6 + 1.72, y6 + 1.72, 0.14, WHITE, WHITE, 0, 0.02); post(um, 0, y6 + 1.4, y6 + 3, WHITE, 0.05, 1);
+      // premec: blazine, vitlo, loputi ali čoln
+      if (ex > 0.62) { const c = U(0.78), yt = y(0.78) + 0.12, T = pick(rx, TUBE); for (const s of [1, -1]) pad(c - 1.4, c + 1.1, 0.2, 0.2, yt, yt + 0.06, 0.42, T, sh(T, 1.08), s * 0.62, 0.09); pad(c + 0.9, c + 1.5, 0.8, 0.4, yt, yt + 0.1, 0.42, T, sh(T, 1.08), 0, 0.12); flat(c - 1.3, c + 1, 0.6, 0.6, yt + 0.12, yt + 0.15, GREY); pad(c - 0.4, c, 0.24, 0.24, yt + 0.12, yt + 0.12, 0.6, WHITE, PALE, 0, 0.05); }
+      else for (const s of [1, -1]) blaz(U(0.72), U(0.83), w * 0.2, w * 0.16, y(0.72) + 0.06, y(0.83) + 0.05, 0.24, cu, s * w * 0.22, 3);
+      const q = h.at(0.9); pad(q[0] - 0.3, q[0] + 0.3, 0.3, 0.24, q[1], q[1], 0.32, STEEL, GREY, 0, 0.06); for (const s of [1, -1]) pad(U(0.3), U(0.3) + 0.9, 0.24, 0.24, y3, y3, 0.42, WHITE, WHITE, s * w * 0.78, 0.12);
+      rail(h, 2, 0.85, 0.08); fend(h, [0.1, 0.5, 0.3], fc, 0.24); obroc(U(0.2) - 0.06, y3 + 0.45, w * 0.86, 0.32); zast(u0 + 0.05, h0, 0, 1.7);
+      return y6 + 2; };
 
     // najdlje: trup iz štirih bokov, paluba, kabina s temnim steklom in jambor (na zaslonu nekaj pik; višina luči ostane)
     const speck = (L, top, mast, big, k) => { const w = L * 0.15, h = big ? 1.5 : 0.8, A = [[-L / 2, w], [L * 0.2, w], [L / 2, 0]], c = k % 5 ? WHITE : PAINT[k % 6], lo = sh(c, 0.8);
@@ -240,9 +310,9 @@
       face([-L / 2, -0.15, -w], [-L / 2, -0.15, w], [-L / 2, h, w], [-L / 2, h, -w], AFT, lo, c); face([-L / 2, h, -w], [-L / 2, h, w], [L * 0.2, h, w], [L * 0.2, h, -w], UP, DECK); face([L * 0.2, h, -w], [L * 0.2, h, w], [L / 2, h + 0.2, 0], null, UP, DECK);
       if (L > 5) { const y2 = Math.max(h + 0.5, mast ? h + 0.5 : top - 0.8); pad(-L * 0.22, L * 0.2, w * 0.75, w * 0.6, h, h, y2 - h, GLASS, WHITE, 0, 0.12); }
       if (mast) bar([L * 0.05, h, 0], [L * 0.05, h + L * 1.15, 0], 0.09, STEEL); };
-    for (let k = 0; k + 3 < D.boats.length; k += 4) { const x = D.boats[k] / 10, z = D.boats[k + 1] / 10, L = D.boats[k + 2] / 10, rot = D.boats[k + 3] * Math.PI / 180, d = dg(x, z); if (d > 620 || !inSea(x, z)) continue;
-      const r = rng(5150 + k * 7), a = r(); r(); lev = d < near ? 2 : d < mid ? 1 : 0; const tiny = d > (L > 11 ? 130 : 80); g = tiny ? new GB() : far.get(x, z); X = x; Z = z; cr = Math.cos(rot); sr = Math.sin(rot);
-      lamp[k] = (L < 7.5 ? small : L <= 11 ? a < 0.27 ? sail : a < 0.55 ? cabin : sport : a < 0.28 ? sail : yacht)(L, r);
+    for (let k = 0; k + 3 < BT.length; k += 4) { const x = BT[k] / 10, z = BT[k + 1] / 10, L = BT[k + 2] / 10, rot = BT[k + 3] * Math.PI / 180, d = dg(x, z); if (d > 620 || !inSea(x, z)) continue;
+      const r = rng(5150 + k * 7), a = r(); r(); rx = rng(9001 + k * 13); lev = d < near ? 2 : d < mid ? 1 : 0; const tiny = L < 20 && d > (L > 11 ? 130 : 80); g = tiny ? new GB() : far.get(x, z); X = x; Z = z; cr = Math.cos(rot); sr = Math.sin(rot);
+      lamp[k] = (L > 20 ? big : L < 7.5 ? small : L <= 11 ? a < 0.27 ? sail : a < 0.55 ? cabin : sport : a < 0.28 ? sail : yacht)(L, r);
       if (tiny) { g = far.get(x, z); speck(L, lamp[k], L > 7.5 && a < (L <= 11 ? 0.27 : 0.28), L > 11, k); } }
     return lamp;
   }
@@ -649,7 +719,17 @@
       for (const [hh, len, off] of [[p.h, 4.6, 0], [p.h * 0.75, 3.8, 1.35], [p.h * 0.5, 3.8, -1.35], [p.h * 0.3, 3.2, 1.35]]) box(g, p.cx - dx * 0.9 + dx * len / 2 - dz * off, yb + hh - 0.25, p.cz - dz * 0.9 + dz * len / 2 + dx * off, len, 0.25, 1.6, rot, CS, CC); }
 
     /* ---- čolni in jahte v pristaniščih (lege po pomolih, velikost po prostoru; ne mečejo sence); boatY = višina luči ---- */
-    const boatY = boats(D, far, dg);
+    // Prazna obala ob spodnji cesti: večje jahte, s krmo na privezu (krog 8). Vira za lege ni (ocena): vsaka sede pravokotno na rob obale, kjer je pred njo dovolj vode in ni čolna ali pomola.
+    const BT = D.boats.slice(); let velikih = 0;
+    { const S = P.sea, RV = rng(8207), PT = D.piers.map((p) => { const a = []; for (let k = 0; k < p[1].length; k += 2) a.push([p[1][k] / 10, p[1][k + 1] / 10]); return a; });
+      for (let e = 0; e < S.length; e++) { const a = S[e], b = S[(e + 1) % S.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 40 || Math.max(a[1], b[1]) > 112) continue; const ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2; let nx = -uz, nz = ux; if (!inSea(mx + nx * 2, mz + nz * 2)) { nx = -nx; nz = -nz; }
+        for (let t = 4, L = 0; t < l - 3; ) { L = 23 + Math.floor(RV() * 9); const w = L * 0.112, x = a[0] + ux * t, z = a[1] + uz * t, cx = x + nx * (2.2 + L / 2), cz = z + nz * (2.2 + L / 2); let ok = dg(x, z) < 34 && dg(cx, cz) > L / 2;
+          for (let q = 1; ok && q < L + 9; q += 2) for (const v of [-w - 1, 0, w + 1]) { const X = x + nx * q + ux * v, Z = z + nz * q + uz * v; if (!inSea(X, Z) || PT.some((p) => inPoly(p, X, Z))) { ok = false; break; } }
+          for (let k = 0; ok && k < BT.length; k += 4) { const dx = BT[k] / 10 - cx, dz = BT[k + 1] / 10 - cz, q = BT[k + 2] / 20, o = q * (BT[k + 2] > 200 ? 0.224 : 0.34), h = BT[k + 3] * Math.PI / 180, c = Math.cos(h), s = Math.sin(h);   // (dva pravokotnika: loči ju os enega ali drugega)
+            const gap = (ax, az) => Math.abs(dx * ax + dz * az) - (L / 2 + 1.5) * Math.abs(nx * ax + nz * az) - (w + 0.7) * Math.abs(ux * ax + uz * az) - q * Math.abs(c * ax + s * az) - o * Math.abs(c * az - s * ax);
+            if (Math.max(gap(nx, nz), gap(ux, uz), gap(c, s), gap(-s, c)) < 0) ok = false; }
+          if (ok && velikih < 12) { BT.push(Math.round(cx * 10), Math.round(cz * 10), L * 10, Math.round(Math.atan2(nz, nx) * 180 / Math.PI)); velikih++; t += w * 2 + (velikih % 3 ? 2 : 11); } else t += 1.5; } } }
+    const boatY = boats(BT, far, dg);
 
     /* ---- noč v pristanišču: svetilke po robu pomolov in valobranov (razpored ni iz OSM: vsakih ~30 m), luči na večjih jahtah; ponoči sij
        (out.floodMasts); barva morja po vremenu in uri (out.dyn.ext: jasno modro, v dežju sivo, v mraku in ponoči temnejše) ---- */
@@ -659,7 +739,7 @@
           for (acc += l; acc >= 30; acc -= 30) { const f = l - (acc - 30), mx = a[0] + ux * f, mz = a[1] + uz * f, sI = inPoly(pts, mx - uz * 0.8, mz + ux * 0.8) ? 1 : -1, x = mx - uz * 0.8 * sI, z = mz + ux * 0.8 * sI;
             if (!inPoly(pts, x, z) || !inPoly(pts, mx - uz * 1.6 * sI, mz + ux * 1.6 * sI) || dg(x, z) > 520 || clr(x, z) < 2.5 || inBld(x, z, 1)) continue;
             const g = far.get(x, z); cyl(g, x, y, z, 0.08, 3.6, 5, [0.2, 0.22, 0.22]); box(g, x, y + 3.6, z, 0.36, 0.42, 0.36, 0, [0.95, 0.92, 0.75], [0.22, 0.24, 0.22]); tops.push([x, y + 3.9, z]); nP++; } } }
-      for (let k = 0, q = 0; k + 3 < D.boats.length; k += 4) { const x = D.boats[k] / 10, z = D.boats[k + 1] / 10, L = D.boats[k + 2] / 10; if (L <= 11 || dg(x, z) > 420 || !inSea(x, z) || q++ % 2) continue; tops.push([x, boatY[k], z]); nB++; }
+      for (let k = 0, q = 0; k + 3 < BT.length; k += 4) { const x = BT[k] / 10, z = BT[k + 1] / 10, L = BT[k + 2] / 10; if (L <= 11 || dg(x, z) > 420 || !inSea(x, z) || q++ % 2) continue; tops.push([x, boatY[k], z]); nB++; }
       out.mcNight = { piers: nP, boats: nB };
       const prev = out.dyn.ext, SEA = { day: 0x3f8fc4, rain: 0x7f8c8c, dusk: 0x4578a3, night: 0x466f92 }, POOL = { day: 0x55b6da, rain: 0x6f9aa8, dusk: 0x4a8db0, night: 0x1b3d58 }; let was = '';
       out.dyn.ext = (t, car, cam, race) => { if (prev) prev(t, car, cam, race);
@@ -799,18 +879,25 @@
       for (let k = 0; k + 2 < OP.zeb.length; k += 3) { const x = OP.zeb[k] / 10, z = OP.zeb[k + 1] / 10, a = OP.zeb[k + 2] / 100, c = Math.cos(a), s = Math.sin(a), r = rAt(x, z, 0); if (!r || clr(x, z) < 1.5 || overTun(x, z, 38) || !inB(x, z, 2)) continue; const w = (r[2] - 1) * 2, m = Math.max(1, Math.round(w / 4)); for (let j = 0; j < m; j++) { const o = (j + 0.5 - m / 2) * w / m, h = w / m / 2, q = (p, t) => { const px = x - s * (o + p) + c * t, pz = z + c * (o + p) + s * t; return [px, sy(px, pz, c, s), pz]; }; DL.get(x, z).quadUp(q(-h, -1.5), q(h, -1.5), q(h, 1.5), q(-h, 1.5), [WH, WH, WH, WH], K(19, 0)); } }
       // pasovi po ~44 m ob progi, v vsakem ena vrsta večjih predmetov: žive meje s klopmi, avtomobili, šotori za pregrado, dostava (ocena, kaj stoji na ploščadi med dirko)
       const CR = [[0.94, 0.94, 0.92], [0.8, 0.2, 0.17], [0.94, 0.94, 0.92], [0.24, 0.42, 0.7], [0.92, 0.75, 0.3], [0.2, 0.55, 0.4], [0.94, 0.94, 0.92]], car = (x, y, z, a) => World.api.parkedCar(scen.get(x, z), x, y, z, a, CR[Math.floor(hsh(z, x) * 7) % 7], Math.floor(hsh(x, z + 3) * 5) % 5);
-      const tent = (x, y, z, a) => { nizke.push([x, y + 2, z, 1]); const g = scen.get(x, z), c = Math.cos(a), s = Math.sin(a), W = [0.95, 0.95, 0.93], V = [0.86, 0.87, 0.88], q = (p, h, r) => [x + c * p - s * r, y + h, z + s * p + c * r], inn = [x, y + 1.5, z], C4 = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+      const tent = (x, y, z, a) => { nizke.push([x, y + 2, z, 1]); const g = scen.get(x, z), c = Math.cos(a), s = Math.sin(a), W = [0.95, 0.95, 0.93], V = [[0.86, 0.87, 0.88], [0.86, 0.87, 0.88], [0.5, 0.62, 0.76], [0.84, 0.72, 0.52], [0.76, 0.4, 0.36]][Math.floor(hsh(x * 0.7, z) * 5) % 5], q = (p, h, r) => [x + c * p - s * r, y + h, z + s * p + c * r], inn = [x, y + 1.5, z], C4 = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
         for (let j = 0; j < 4; j++) { const [p0, r0] = C4[j], [p1, r1] = C4[(j + 1) % 4], e = 2.2, m = 0.95; g.quadO(q(p0 * e, 2.15, r0 * e), q(p1 * e, 2.15, r1 * e), q(p1 * e, 2.5, r1 * e), q(p0 * e, 2.5, r0 * e), V, inn); g.quadO(q(p0 * e, 2.5, r0 * e), q(p1 * e, 2.5, r1 * e), q(p1 * m, 3.25, r1 * m), q(p0 * m, 3.25, r0 * m), W, inn); g.triO(q(p0 * m, 3.25, r0 * m), q(p1 * m, 3.25, r1 * m), q(0, 4.7, 0), W, inn); box(g, ...q(p0 * 2.1, 0, r0 * 2.1), 0.09, 2.2, 0.09, a, [0.78, 0.79, 0.8], null, true); } };
       // avtomobili na parkirnih mestih iz OpenStreetMap (črte mest D.bays): zasedenih ~70 % (ocena)
       { const L = []; for (let k = 0; k + 3 < D.bays.length; k += 4) L.push([D.bays[k] / 10, D.bays[k + 1] / 10, D.bays[k + 2] / 10, D.bays[k + 3] / 10]); for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j], x = (a[0] + a[2] + b[0] + b[2]) / 4, z = (a[1] + a[3] + b[1] + b[3]) / 4, d = Math.hypot(a[0] + a[2] - b[0] - b[2], a[1] + a[3] - b[1] - b[3]) / 2; if (d < 1.9 || d > 3.4) continue; const A = Math.atan2(a[3] - a[1], a[2] - a[0]), e = Math.abs(A - Math.atan2(b[3] - b[1], b[2] - b[0])) % Math.PI; if (Math.min(e, Math.PI - e) > 0.15 || hsh(x * 3, z) > 0.7) continue;
         const u = rAt(x, z, 0); if (okP(x, z, 1.35, 1)) { car(x, u ? sy(x, z, Math.cos(A), Math.sin(A)) - 0.05 : gy(x, z), z, A + (hsh(z, x) < 0.5 ? Math.PI : 0)); excl.push({ x, z, r: 1.5 }); } } }
+      // skladišče na ploščadi (ocena): velik zabojnik, majhen z zaboji ob njem, odprt nadstrešek z zaboji ali zložene ograje in palete; barva po legi
+      const sklad = (x, y, z, a) => { const g = DE.get(x, z), t = hsh(x, z), v = hsh(z * 1.3, x), c = Math.cos(a), s = Math.sin(a), q = (p, r) => [x + c * p - s * r, z + s * p + c * r], C = [[0.92, 0.93, 0.93], [0.62, 0.72, 0.82], [0.86, 0.5, 0.4], [0.86, 0.8, 0.66], [0.56, 0.68, 0.6]][Math.floor(v * 5) % 5];
+        const zab = (p, r, n) => { const [X, Z] = q(p, r); for (let k = 0; k < n; k++) kb(g, X, y + k * 0.72, Z, a + (hsh(X, k + 1) - 0.5) * 0.3, 1.15 - k * 0.1, 0.72, 0.9 - k * 0.06, 18, 18, [1 - k * 0.05, 0.95 - k * 0.05, 0.86]); };
+        if (t < 0.3) kb(g, x, y, z, a, 6, 2.5, 2.4, 5, 2, C);
+        else if (t < 0.55) { const [X, Z] = q(-1.4, 0); kb(g, X, y, Z, a, 3, 2.3, 2.3, 5, 2, C); zab(1.1, 0.4, 2); zab(2.3, 0.2, 1); zab(1.3, -0.7, 1); }
+        else if (t < 0.8) { const h = scen.get(x, z), W = [0.95, 0.95, 0.93]; for (const p of [-2.6, 2.6]) for (const r of [-1.1, 1.1]) { const [X, Z] = q(p, r); box(h, X, y, Z, 0.09, 2.45, 0.09, a, [0.78, 0.79, 0.8], null, true); } box(h, x, y + 2.45, z, 5.5, 0.14, 2.6, a, W); box(h, x, y + 2.2, z, 5.56, 0.25, 2.66, a, mul(C, 0.95), null, true); zab(-1.8, 0, 2); zab(-0.5, 0.3, 1); zab(0.8, -0.1, 2); zab(2, 0.2, 1); }
+        else { fences(...((p) => [p[0], y, p[1]])(q(-1.6, 0)), a); zab(0.6, 0.1, 1); zab(1.8, -0.1, 3); } };
       for (const sd of [-1, 1]) for (let zn = 0; zn * 44 < T.len - 20; zn++) { const th = hsh(zn * 7.3 + sd * 31, 5.7), sh = (s) => s > P.ts0 - 20 && s < P.ts1 + 20;
         const row = (o, st, r, hl, f, trd) => { for (let s = zn * 44 + 2, k = 0; s < zn * 44 + 41; s += st, k++) { if (sh(s)) continue; const i = T.idx(s), e = sd * ((sd > 0 ? T.br[i] : T.bl[i]) + o), x = T.px[i] + T.nx[i] * e, z = T.pz[i] + T.nz[i] * e, a = Math.atan2(T.nz[i], T.nx[i]) + H2, c = Math.cos(a) * hl, n = Math.sin(a) * hl; if (trd && trata(x, z)) { if (k % 3 === 1) put(x, z, 1.5, (x, y, z) => greda(x, y, z, a)); continue; } if (hl && !(okP(x + c, z + n, 0.5) && okP(x - c, z - n, 0.5))) continue; put(x, z, r, (x, y, z) => f(x, y, z, a, k)); } };
         const hedge = (l) => (x, y, z, a, k) => k % 4 === 2 ? bench(x, y, z, sd > 0 ? a : a + Math.PI) : kb(DE.get(x, z), x, y, z, a, l, 0.95, 1.1, 31, 31, WH);
         if (th < 0.3) { row(5.2, 4.4, 1.7, 1.4, hedge(3.7)); row(11.5, 11, 1.3, 0, (x, y, z) => palm(scen.get(x, z), x, y, z, 6.5 + 2.5 * hsh(x, z))); row(14, 5.5, 1.7, 1.4, hedge(3.7)); }
         else if (th < 0.52) { row(8.2, 2.75, 1.6, 0, (x, y, z, a) => { if (hsh(x, z * 2) > 0.25 && okP(x - Math.sin(a) * 1.9, z + Math.cos(a) * 1.9, 0.4) && okP(x + Math.sin(a) * 1.9, z - Math.cos(a) * 1.9, 0.4)) car(x, y, z, a + H2); }, 1); }
         else if (th < 0.76) { row(4.4, 2.25, 0.45, 0, (x, y, z, a) => kq(DE.get(x, z), x, y, z, a, 1.12, 1.1, 30, WH), 1); row(8.6, 5.1, 2.3, 1.7, tent, 1); row(14.5, 5.1, 2.3, 1.7, (x, y, z, a) => hsh(x, z) < 0.75 && tent(x, y, z, a), 1); }
-        else { row(7.4, 7.4, 2.2, 2.4, (x, y, z, a, k) => { if (k % 3 === 1) World.api.parkedCar(scen.get(x, z), x, y, z, a, CR[0], 4); else kb(DE.get(x, z), x, y, z, a, 6, 2.5, 2.4, 5, 2, [[0.92, 0.93, 0.93], [0.62, 0.72, 0.82], [0.86, 0.5, 0.4]][Math.floor(hsh(x, z) * 3) % 3]); }, 1); row(5, 5.5, 1.2, 0, (x, y, z, a, k) => k % 2 ? fences(x, y, z, a) : planter(x, y, z, a, hsh(x, z))); }
+        else { row(7.4, 7.4, 2.2, 2.4, (x, y, z, a, k) => { if (k % 3 === 1) World.api.parkedCar(scen.get(x, z), x, y, z, a, CR[0], 4); else sklad(x, y, z, a); }, 1); row(5, 5.5, 1.2, 0, (x, y, z, a, k) => k % 2 ? fences(x, y, z, a) : planter(x, y, z, a, hsh(x, z))); }
         row(4.3, 7.3, 1, 0, (x, y, z, a, k) => k % 3 === 2 ? bench(x, y, z, sd > 0 ? a : a + Math.PI) : planter(x, y, z, a, hsh(x, z)));
         // ožji kosi tam, kjer šotor, vozilo ali zabojnik ne gre: ob morju zaboji, vrvi in kolesa, drugje korita in skuterji (ocena)
         for (const [o, st] of [[7.6, 5.3], [11.8, 6.1], [16.2, 7.7]]) row(o, st, 1.1, 0, (x, y, z, a) => { const t = hsh(x * 1.7, z), b = a + (hsh(z, x * 1.3) - 0.5) * 0.5, g = DE.get(x, z); if (t < 0.3) return;
@@ -830,7 +917,7 @@
           else if (k % 6 === 3) { const r = p(0.9); kb(h, r[0], y, r[1], w, 0.3, 1.05, 0.26, 5, 16, WH); nizke.push([r[0], y + 1, r[1]]); }
           else if (k % 12 === 5) { const r = p(0.9); cyl(g, r[0], y, r[1], 0.04, 1.5, 4, [0.85, 0.86, 0.86]); kq(h, r[0] - nx * 0.06, y + 0.8, r[1] - nz * 0.06, w, 0.38, 0.76, 15, WH); } } run += L; }
       for (const pr of D.piers) { const f = pr[1], y = (pr[0] === 1 ? 2.6 : 1.3) + 0.05; for (let k = 0; k < f.length; k += 2) QE.push([f[k] / 10, f[k + 1] / 10, f[(k + 2) % f.length] / 10, f[(k + 3) % f.length] / 10, y]); }
-      const BT = D.boats, RO = [0.86, 0.84, 0.77]; for (let k = 0; k + 3 < BT.length; k += 4) { const x = BT[k] / 10, z = BT[k + 1] / 10, L = BT[k + 2] / 10, r = BT[k + 3] * Math.PI / 180, c = Math.cos(r), s = Math.sin(r); if (L < 5 || dg(x, z) > 130 || !inSea(x, z)) continue; let b = null;
+      const RO = [0.86, 0.84, 0.77]; for (let k = 0; k + 3 < BT.length; k += 4) { const x = BT[k] / 10, z = BT[k + 1] / 10, L = BT[k + 2] / 10, r = BT[k + 3] * Math.PI / 180, c = Math.cos(r), s = Math.sin(r); if (L < 5 || dg(x, z) > 130 || !inSea(x, z)) continue; let b = null;
         for (const w of [-1, 1]) { const ex = x + c * w * L / 2, ez = z + s * w * L / 2; for (const q of QE) { const dx = q[2] - q[0], dz = q[3] - q[1], l = dx * dx + dz * dz; if (l < 1) continue; const t = clamp(((ex - q[0]) * dx + (ez - q[1]) * dz) / l, 0, 1), px = q[0] + dx * t, pz = q[1] + dz * t, d = Math.hypot(px - ex, pz - ez); if (d < 7 && (!b || d < b.d)) b = { d, w, ex, ez, x: px, z: pz, ux: dx / Math.sqrt(l), uz: dz / Math.sqrt(l), y: q[4] }; } }
         if (!b || b.d < 0.3) continue; const g = scen.get(x, z), by = 0.55 + L * 0.045, sg = b.uz * c - b.ux * s < 0 ? -1 : 1; for (const v of [-1, 1]) { const p = [b.ex - s * v * L * 0.1, by, b.ez + c * v * L * 0.1], e = [b.x + b.ux * sg * v * (0.6 + L * 0.07), b.y, b.z + b.uz * sg * v * (0.6 + L * 0.07)], m = [(p[0] + e[0]) / 2, Math.min(p[1], e[1]) - 0.1, (p[2] + e[2]) / 2]; bar(g, p, m, 0.022, RO); bar(g, m, e, 0.022, RO); }
         if (L > 13 && b.w < 0 && b.d > 0.8) { const dx = b.x - b.ex, dz = b.z - b.ez, l = Math.hypot(dx, dz), px = -dz / l * 0.35, pz = dx / l * 0.35; DL.get(x, z).quadUp([b.ex - px, by, b.ez - pz], [b.ex + px, by, b.ez + pz], [b.x + px, b.y + 0.03, b.z + pz], [b.x - px, b.y + 0.03, b.z - pz], [WH, WH, WH, WH], K(18)); } } }
