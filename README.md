@@ -6,5 +6,6 @@ Slike iz igre, kamera za avtom, 1280 × 720; zgoraj prej, spodaj potem. Točke: 
 - `krog3/`: prej `652914a37`, potem `be652c67a`.
 - `krog4/`: prej `be652c67a`, potem `b35ee9399`.
 - `krog5/`: prej `b35ee9399`, potem `e17563aeb`.
+- `krog6/`: prej `e17563aeb`, potem `ed682cda3`.
 
 Videz je ocena; odprte fotografije ovala ni bilo.
