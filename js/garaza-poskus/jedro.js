@@ -42,7 +42,7 @@ const POSKUS = {};
     const R = D.REF, m = new T.MeshPhongMaterial({ color: o.barva, map: o.map || null, shininess: o.sijaj || 12, specular: new T.Color(o.spec || 0x080808) });
     const far = new T.Color(o.zbledi ? o.zbledi[2] : 0), u = { uTexM: { value: R.tm }, uRefl: { get value() { return (R.gt || R.rt).texture; } }, uK: { value: o.odsev }, uSoft: { value: o.mehko || 1 }, uHm: { value: new T.Vector2(o.visina == null ? 0.55 : o.visina, o.najmanj == null ? 0.22 : o.najmanj) },
       uFar: { value: new T.Vector4(far.r, far.g, far.b, 0) }, uRad: { value: new T.Vector4(P.mid.x, P.mid.z, o.zbledi ? o.zbledi[0] : 1e3, o.zbledi ? o.zbledi[1] : 2e3) } };
-    m.userData.u = u;
+    m.userData.u = u; if (!o.odsev) { const f = new T.Mesh(new T.PlaneGeometry(o.sirina || 60, o.sirina || 60).rotateX(-Math.PI / 2), m); f.receiveShadow = true; f.position.set(P.mid.x, 0, P.mid.z); return f; }   // (no mirror: a plain floor)
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, u);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 uTexM; varying vec4 vRf; varying vec3 vWp;')
@@ -199,7 +199,7 @@ const POSKUS = {};
       .replace('(1.0 - min(1.0, r * 2.0));', '(1.0 - min(1.0, r * 2.0)) + ' + n(r.zatemniAvto || 0) + ' * min(1.0, r * 2.0) * (1.0 - m);')
       // (a thin gap inside the part, the part on nearly every side of it: no ring, no glow; `tancica`: the room behind a light veil instead of a dark one)
       .replace('smoothstep(0.85, 0.95, f / 12.0)', 'smoothstep(0.7, 0.82, f / 12.0)').replace('gl = (1.0 - m) *', 'gl = (1.0 - smoothstep(0.7, 0.82, f / 12.0)) * (1.0 - m) *')
-      .replace('vec4(c * o,', r.tancica ? 'vec4(c * o + vec3(' + r.tancica.map(n).join(', ') + ') * v * (1.0 - o),' : 'vec4(c * o,'); m.needsUpdate = true;
+      .replace('vec4(c * o,', r.sojTemen ? 'vec4(c * max(w, bl),' : 'vec4(c * o,').replace(/vec4\((c \* (?:o|max\(w, bl\))),/, r.tancica ? 'vec4($1 + vec3(' + r.tancica.map(n).join(', ') + ') * v * (1.0 - o),' : 'vec4($1,'); m.needsUpdate = true;
   }
   function start() {
     takeView(); const tt = table(); P.mid = new T.Vector3(tt.position.x, 0, tt.position.z); P.nose = nose(); P.room = PROSTORI[V](P); P.home = Object.assign({ rect: (() => { const [w, h] = scr(); return [w * 0.04, h * 0.28, w * 0.96, h * 0.62]; })() }, P.room.pogled); P.tla = P.room.tla || null;
