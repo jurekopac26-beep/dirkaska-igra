@@ -22,7 +22,7 @@ try {
     const cv = document.getElementById('gl'), gl = cv.getContext('webgl2') || cv.getContext('webgl'), GP = Object.getPrototypeOf(gl), Z = window.__zl = { calls: 0 };
     for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) { const o = GP[f]; if (o) GP[f] = function (...a) { Z.calls++; return o.apply(this, a); }; }
     const race = () => window.__game.race;
-    Z.frame = () => { const c0 = Z.calls; Render.frame(1 / 60, 1, race().player, 'chase', {}); return Z.calls - c0; };
+    Z.frame = (dt = 1 / 60) => { const c0 = Z.calls; Render.frame(dt, 1, race().player, 'chase', {}); return Z.calls - c0; };
     Z.meshes = (o) => !o ? [] : o.isMesh ? [o] : o.children;
     // the car standing on the computed line at sample i (as tools/shot.mjs sets it down), the rivals out of the picture
     Z.place = (i) => {
@@ -67,13 +67,17 @@ try {
       }
       return { n, lum: n ? lum / n : -1 };
     };
-    // the same frame with the rubber's layer and without it (its material switched off for the frame): draw calls, the picture
-    Z.shot = (i0, from, to, on) => {
+    // the same frame with the rubber's layer and without it (its material switched off for the frame): draw calls, the picture. The frames
+    // compared are of the same moment (as in marbles.test.mjs): the camera settles once, then a frame with the layer, one without it and one
+    // with it again, no time passing between them (dt 0), so the last sparks and puffs dying out (no draw call once none is alive) are the
+    // same in all three and the layer alone differs. The third equal to the first says so
+    Z.shot = (i0, from, to, on, settle) => {
       const ln = Render.scene.getObjectByName('rubberline'), m = ln.userData.m;
-      m.visible = on; Render.resetCam(); for (let k = 0; k < 12; k++) Z.frame();
-      const calls = Z.frame(), s = Z.lum(i0, from, to); m.visible = true;
+      m.visible = on; if (settle) { Render.resetCam(); for (let k = 0; k < 12; k++) Z.frame(); }
+      const calls = Z.frame(0), s = Z.lum(i0, from, to); m.visible = true;
       return { calls, n: s.n, lum: s.lum, vis: ln.visible, pieces: Z.meshes(ln).filter(c => c.visible).length };
     };
+    Z.shots = (i0, from, to) => { const on = Z.shot(i0, from, to, true, true), off = Z.shot(i0, from, to, false), on2 = Z.shot(i0, from, to, true); return { on, off, on2 }; };
     // the sample where the player's line is furthest from the computed one
     Z.apart = () => { const Tk = race().track; let at = 0, mx = 0; for (let i = 0; i < Tk.N; i++) { const d = Math.abs(Tk.gl[i] - Tk.rl[i]); if (d > mx) { mx = d; at = i; } } return { at, mx }; };
   });
@@ -112,8 +116,8 @@ try {
     T.check('the marbles lie beside the player\'s line: the band of the look, not the grip\'s', s1.mvis && s1.mown && s1.lv > 0.9 && Math.abs(s1.mop - s1.lv) < 0.01 && g.rows > 50 && g.far === 0 && s1.dc > 0.5,
       `${g.rows} rows, ${g.far} off the look's band (the worst ${g.worst} m), that up to ${f2(s1.dc)} m from the grip's`);
     // the car before the place where the two lines are furthest apart: the same frame with the layer and without it
-    const sh = await page.evaluate((at) => { const Z = window.__zl, N = window.__game.race.track.N, i0 = (at - 22 + N) % N; Z.place(i0); const on = Z.shot(i0, 14, 32, true), off = Z.shot(i0, 14, 32, false); return { on, off }; }, s0.at);
-    T.check('from the camera behind the car: the layer in sight, one draw call more than without it', sh.on.vis && sh.on.n >= 2 && sh.on.calls === sh.off.calls + 1, JSON.stringify({ calls: [sh.on.calls, sh.off.calls], pts: sh.on.n }));
+    const sh = await page.evaluate((at) => { const Z = window.__zl, N = window.__game.race.track.N, i0 = (at - 22 + N) % N; Z.place(i0); return Z.shots(i0, 14, 32); }, s0.at);
+    T.check('from the camera behind the car: the layer in sight, one draw call more than without it', sh.on.vis && sh.on.n >= 2 && sh.on.calls === sh.off.calls + 1 && sh.on2.calls === sh.on.calls, JSON.stringify({ calls: [sh.on.calls, sh.off.calls, sh.on2.calls], pts: sh.on.n }));
     T.check('... and the road on the player\'s line darker with it', sh.on.lum > 0 && sh.on.lum < sh.off.lum - 3, `luminance ${sh.on.lum.toFixed(1)} with the layer, ${sh.off.lum.toFixed(1)} without`);
     // the lap's arc (render.js rubberArc): the frame just drawn left the draw range on the arc in sight, short of the whole lap
     const dr = await page.evaluate(() => { const ln = Render.scene.getObjectByName('rubberline'), g = ln.geometry; return { L: ln.userData.lapIdx, len: g.index.count, a: g.drawRange.start, n: g.drawRange.count }; });
@@ -140,10 +144,10 @@ try {
     T.check('7 columns a row, a row at every sample but the road\'s two ends', t1.cnt % 7 === 0 && r.rows === t1.cnt / 7 && r.rows > t1.N * 0.9 && r.rows <= t1.N + t1.pieces, `${r.rows} rows of ${t1.N} samples, ${r.tri} triangles`);
     T.check('every row\'s middle is on the player\'s line, also where that is furthest from the computed one', r.far === 0 && r.apart > t1.mx - 0.3, `${r.far} rows off it (the worst ${r.worst} m), a row ${f2(r.apart)} m from the computed line`);
     T.check('a row is 6.2 m wide, narrower only at the asphalt\'s edge, never off the asphalt', Math.abs(r.wide - 6.2) < 0.01 && r.mean > 3.5 && r.out === 0, `the widest ${r.wide} m, mean ${r.mean} m, ${r.out} rows off the asphalt`);
-    const sh = await page.evaluate((at) => { const Z = window.__zl, i0 = Math.max(20, at - 22); Z.place(i0); const on = Z.shot(i0, 8, 26, true), off = Z.shot(i0, 8, 26, false); return { on, off }; }, t1.at);
+    const sh = await page.evaluate((at) => { const Z = window.__zl, i0 = Math.max(20, at - 22); Z.place(i0); return Z.shots(i0, 8, 26); }, t1.at);
     T.check('from the camera behind the car: the near pieces drawn, the far ones not; a few draw calls more than without the layer',
-      sh.on.vis && sh.on.n >= 2 && sh.on.calls > sh.off.calls && sh.on.calls - sh.off.calls <= Math.min(4, sh.on.pieces) && (!t1.fog || sh.on.pieces < t1.pieces),
-      JSON.stringify({ calls: [sh.on.calls, sh.off.calls], pts: sh.on.n, pieces: [sh.on.pieces, t1.pieces], fog: t1.fog }));
+      sh.on.vis && sh.on.n >= 2 && sh.on.calls > sh.off.calls && sh.on.calls - sh.off.calls <= Math.min(4, sh.on.pieces) && sh.on2.calls === sh.on.calls && (!t1.fog || sh.on.pieces < t1.pieces),
+      JSON.stringify({ calls: [sh.on.calls, sh.off.calls, sh.on2.calls], pts: sh.on.n, pieces: [sh.on.pieces, t1.pieces], fog: t1.fog }));
     T.check('... and the road on the player\'s line darker with it', sh.on.lum > 0 && sh.on.lum < sh.off.lum - 3, `luminance ${sh.on.lum.toFixed(1)} with the layer, ${sh.off.lum.toFixed(1)} without`);
     // the rain: the water is on the road at once, the rubber is not seen on a wet road
     const wet = await page.evaluate(() => { const Z = window.__zl, R = window.__game.race; R.setRain(1); for (let i = 0; i < 3; i++) Z.frame(); const ln = Render.scene.getObjectByName('rubberline'); return { water: R.water, vis: !!ln && ln.visible }; });
