@@ -153,9 +153,54 @@ Odgovori uporabnika na vprašanja 1–10 druge faze (#1627), veja `dodelava/nrin
 
 **Golden**: potreben slikovni za `nring` (`golden.yml`, samo Združevanje); tu ni osvežen. Dirke `races --only=nring` se ujemajo z referenco.
 
+**Pregled 24. 12. (samo izris, vožnja enaka)**: slika na 50 m v obe smeri (832), dan povsod, dež in noč na 16 mestih; v ustjih izhodov izmerjena višina izrisa nad vozno površino na 2 m.
+- Robnik se začne tam kot v fiziki (tudi v ustju 8,1 km, 8092 m): zanka po `KR` iz »Znano, ostane« je odstranjena, ostanek je rešen. Konec robnika ob travi se spusti do trave (prej odprt rob 8 cm nad njo).
+- Izhod 8,1 km: asfalt izhoda je bil pri 8076–8092 m izrisan 14–38 cm nad vozno površino (iskanje višine se je začelo pri napačnem vzorcu osi), avto se je vanj pogreznil in jezik je prekril začetek robnika. Zdaj je povsod 5–6 cm (`js/world-nring.js`, po `SB.emit`; skupna koda enaka).
+- Travnata klina med robom ceste in vogaloma izhodov 6,1 in 7,8 km (široka do 0,75 m, dolga ~2 m) sta bila napaka izrisa: lok vogala se dotika roba vozne površine, cesta pa je izrisana ožje. Asfalt zdaj teče po pol metra do konice obeh lokov in se zvezno izteče v rob ceste; zaprta je tudi zelena lisa v ustju. Vir (OSM) da samo os izhodov, oblika vogalov je ocena.
+- Meritve: 171 klicev, 383 tisoč oglišč na sliko (največ 189 / 402), ves svet +1493 oglišč. Os, širina, višine, robniki v fiziki in odprtine ograje so enaki. Povezani testi zeleni, razen `world.test.mjs` (golden): pade enako že na izhodišču `0d77bc90`; golden za `nring` osveži Združevanje. Slike: veja `slike/nring-faza-3-2412`.
+
+**Pregled 24. 12. (samo izris, vožnja enaka)**: popravki iz pregleda P307 b (#2308). Ceste v podvozih (mostovi pri 2,2, 8,1, 17,8 in 18,7 km) so zdaj prečno ravne, vzdolž zglajene po terenu in nikoli pod njim, z ozko travnato bankino na vsaki strani; prej je trak s štirimi točkami po širini sekal trikotnike terena in rob trave je bil nazobčan. Drevesa in šopi se spodnjim cestam izognejo na obeh straneh proge (prej je pogoj veljal samo za desno), šopi (`goreRob`, `hide`) tudi cestam in parkiriščem ob stavbah (19,2 km D). Podatki proge (os, širine, višine, oprijem, rob trka) in mesta prizorov so enaki kot prej; 171 klicev, 381 tisoč oglišč.
+
 ## Dan dirke
 
 Svoj graditelj `js/world-nring-dan.js` (`World.ext.nringDan`, kliče ga `js/world-nring.js` pred gozdom), po zgledu Pikes Peaka (#1702). Javnih slik z licenco z dneva dirke ali zapore nismo našli, zato po opisih: pri vsaki redarski postaji redar v oranžnem kombinezonu z zastavo (drugi v kočici, neviden: meja 600 ljudi ob progi v `tests/browser/ljudje.test.mjs`), gasilni aparat; vozila za vleko in reševanje čakajo za ograjami (javni opisi: ~960 redarjev v 17 odsekih, ekipa za vleko z vlečnimi vozili); dovozi zaprti; ob velikih taborih premične gradbene ograje, prenosna stranišča.
 - Zastavica `NRING_DAN` (0 izklop, 1 A služba, 2 B + zapore dovozov, 3 C + tabori; privzeto 3). Za slike `?nringdan=<0-3>` (`tools/shot.mjs --q nringdan=N`).
 - Brez dodatnih gledalcev (samo osebje), brez napisov in znakov; vse v obstoječih kosih `scen` in množici (brez novih klicev risanja), za ograjami, brez trkov.
 - Slike možnosti: `docs/slike/nring-dan-dirke/` (`brez-`, `A-`, `B-`, `C-15245`; `A-`, `C-14215` Brünnchen).
+
+## Videz, približan resnici (25. 12.)
+
+Samo videz: potek, širine, črta trka in fizika so nespremenjeni. Vse v `js/world-nring.js`.
+
+- **Tla ob progi**: lise zemlje, iglic in trave (`js/world-chase-bt6.js` `soil`, `js/world-chase-bt77.js` `patch`) so bile enobarvni mnogokotniki z ostrim robom. `mehkeKrpe` jih med gradnjo te proge prestreže: ista mesta in ista naključna števila, slika trave in barva terena na tistem mestu, odtenek lise, rob se izteče v nič. Na asfaltu, parkiriščih, javnih cestah in v boksih lis ni.
+- **Jeklena ograja** (OSM: `barrier=guard_rail`, večinoma `material=steel`): namesto gladkega belega traku dva valovita nosilca drug nad drugim s temno režo in sivo pocinkano barvo. Višina (0,32–0,95 m) in lega lica ostaneta; oblika vala, globina 7 cm in odtenek so **ocena** (v OSM jih ni).
+- **Krpe na asfaltu**: prosojnost 0,6 (prej neprosojne svetle plošče); mesta ista.
+- **Popis brez popravka v tej veji**: makadamske poti s topimi konci tik za ograjo (0,6, 1,1, 7,0, 15,9, 17,5 km; `js/world-stavbe.js`, skupna datoteka); krošnje in debla dreves ter izkop podvoza 18,72 km (`js/world.js`, partyslo); zelo živi rdeče-beli robniki (barva v OSM ni zapisana, brez vira se ne spreminja).
+- **Meritve** (telefon): 163 klicev na sliko (največ 181), 420 tisoč oglišč (največ 460; prej 389 / 410, meja proge v testu 462). Ograja je najdražji del; več vrst v prerezu bi mejo preseglo. `world.test.mjs` (golden) pade zaradi novega videza (`rob`); osveži ga `golden.yml`.
+
+### Drugi krog (25. 12.)
+
+Samo videz; potek, širine, trki in fizika so nespremenjeni, robniki tudi (o njih odloča uporabnik). Spremenjena sta `js/world-nring.js` in `js/tracks/nring.js`.
+
+- **Oznake na javnih cestah** (`javneCrte`, črka za vsak trak iz `javne`; OSM `lanes`, `lane_markings`, `overtaking`, © OpenStreetMap contributors, ODbL, dostop 25. 12. 2026): robni črti in sredinska, prekinjena, kjer je prehitevanje dovoljeno, in neprekinjena pri `overtaking=no`; tripasovne imajo dve ločilni. Brez črt so trakovi z `lane_markings=no`, enopasovni in ozki; v križiščih, na parkiriščih in na progi se črte prekinejo. Dolžina črtic (4 m, presledek 8 m), širina in obledelost so **ocena**. Isti klic risanja kot asfalt.
+- **Gozdna tla** (OSM `landuse=forest`, ESA WorldCover): rjavkasto listje in iglice segajo po vsem gozdu, tudi v vrzeli med krošnjami; prej je bila nad 14 m od ograje med drevesi zelena trata. Odtenek je **ocena**.
+- **Asfalt**: krp in zalitih razpok je približno pol manj (`roadWear` 0,5; OSM: glavnina `surface=asphalt`), lastne krpe proge so daljše, temnejše in z mehkimi konci, katran je bledejši (**ocena**).
+- **Popis brez popravka**: svetle krpe s trdim robom so skupna obraba ceste (`roadWear` v `js/world.js`); topi konci makadamskih poti (`js/world-stavbe.js`); krošnje in izkop podvoza 18,72 km (`js/world.js`); masivni goli oporniki mostu 19,7 km (oblika v OSM ni zapisana); prečna bankina javnih cest (širina v OSM ni zapisana).
+- **Meritve** (telefon): 163 klicev na sliko (največ 181), 420 tisoč oglišč (največ 460), enako kot prej.
+
+### Tretji krog (25. 12.)
+
+Samo videz; potek, širine, trki, fizika, krpe in robniki so nespremenjeni. Spremenjeni so `js/world-nring.js`, `js/tracks/nring.js` in `tools/proga/nring-predmeti.py`. Vir vsega je OpenStreetMap (© OpenStreetMap contributors, ODbL, dostop 25. 12. 2026).
+
+- **Črke `javneCrte`** so preverjene na vseh 63 trakovih; popravljene so štiri: 15,22 km `-` v `C` (way 41455737, `lane_markings=yes`, `lanes=2`), 17,55 km `C` v `P` (1017207299, `overtaking=no`), 18,53 km `-` v `C` (1017217270, `lane_markings=yes`, `lanes=2`), 18,65 km `-` v `P` (612634086, `lane_markings=yes`, `overtaking=no`).
+- **Trije zadrževalni bazeni** pri 19,06–19,10 km desno (way 1365580973, 1365574113, 1365574110: `natural=water`, `water=basin`, `basin=retention`) in odprti jarki med njimi (`waterway=ditch`): prej je tam stal gozd, lesena ograja se zdaj prekine. Obrisi so iz OSM; gladina, nizek nasip, barva vode in širina jarkov so **ocena**.
+- **Video stena na drogu** pri 19,18 km desno (`man_made=video_wall`, `support=pole`): temna in prazna; velikost, višina in smer so **ocena**.
+- **Popis brez popravka**: zemeljski jez in akumulacija pri 8,4 km levo (way 1574340645, 233661684): višina krone in gladina v OSM nista zapisani, višinski model pa jezu ne pokaže; oporniki mostu 19,7 km (OSM ima samo `bridge:structure=beam`); drevored na Döttinger Höhe (opis; OSM ima posamezna drevesa samo pri 19,1–19,3 km); lovska opazovalnica 10,86 km, 30 m za ograjo v gozdu; tribuna pri 20,68 km (v igri bi segla v ograjo).
+
+### Četrti krog (26. 12.)
+
+Samo videz; potek, širine, trki, fizika in mesta robnikov so nespremenjeni. Spremenjen je samo `js/world-nring.js`.
+
+- **Robniki** (izbira uporabnika `nring-robniki-2512` = B): rdeče-beli kot prej, a malo zbledeli in umazani: sledi gum ob asfaltu, zemlja ob travi, okrušena barva in stiki kosov. Lastna slika proge (`robnikTex`) se ponovi na 16 m, ne na 2 m. Barva v OSM ni zapisana, zato so obledelost, lega in količina umazanije **ocena**. Skupna slika robnika (`js/tex.js`) ostane za druge proge enaka.
+- **Krpe na asfaltu** (izbira `nring-krpe` = A): ostanejo.
+- **Robnik v dežju in po letnih časih** (K518): lastna slika potemni v dežju za 22 % kot skupna slika robnika (videz4 je to izgubil), tudi če se letni čas zamenja med dežjem; jesen in zima barve robnika ne spremenita.

@@ -49,6 +49,23 @@ Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js`, lasten sv
   - `canaries-hise` **A**: 39 hiš brez prostora ob oviri ostane izpuščenih, ovira ostane, kjer je.
   - `canaries-zid-zavetisce` **C**: majhno zavetišče levo pri ~2.570 m je odstranjeno (v OSM ga ni); kamniti zid levo pri 4.200 m ostane, zavetišče v vasi ob startu tudi. Izravnana tla na mestu zavetišča ostanejo, zato se nič drugega ne premakne. Slika: `docs/slike/canaries/canaries-zavetisce-pred-po.webp`.
   - Slika pred/po: `docs/slike/canaries/canaries-odgovori-pred-po.webp`.
+- **Tretja faza, bankina** (24. 12. 2026; pregled 0–4.850 m s kamero za avtom v obe smeri, izbrana mesta tudi v dežju, ponoči in pokončno). Samo barve in risanje v `js/world-canaries.js`; cesta, ovira in fizika vožnje nespremenjene. Slika: `docs/slike/canaries/canaries-bankina-pred-po.webp` na veji `proge/canaries-faza-3-2412`.
+  - Rjave prečne proge čez bankino (ponavljanje v risanju): bankina je prečno ena ploskev (6–14 m), lise gline pa so bile velike 3 m, zato so bile vzdolž ceste dolge 2 m in čez vso širino. Lise so zdaj velike ~10 m: 2,0 namesto 8,2 na 100 m strani, skok barve med sosednjima prerezoma 0,055 namesto 0,18; delež gline isti (17 %).
+  - Siva ploskev ob zidu levo pri 4.150–4.260 m: barva vrha zidu se je raztegnila čez vso bankino do asfalta. Zdaj je trava do zidu; zid in ograja ostaneta. (Veja tretje faze je to rešila z `vergeSoft`; ta zastavica pa v ostrih ovinkih premakne tudi višino bankine, do 2,3 m, zato je ni več: `copingOff` v `js/world-canaries.js` spremeni samo barvo 174 oglišč, višine bankine so enake kot na `main`, izmerjeno v 144.072 točkah.)
+  - Poraba (telefonska kakovost, 6 mest): največ 230 klicev in 762 tisoč oglišč.
+  - **Odprto vprašanje `canaries-stebri`** (slika `docs/slike/canaries/vprasanje-stebri.webp` na veji `proge/canaries-faza-3-2412`): hiše na strmini stojijo na tankih betonskih stebrih; med 667 hišami jih ima 231 pod seboj več kot 3 m višinske razlike in 95 več kot 5 m, največ 15,7 m (pri 222 m). Za višino stebrov ni vira. **A**: ostane; **B**: pri razliki nad 3 m zaprta zidana spodnja etaža.
+- **Videz, krog 1: obcestje** (27. 12. 2026). Samo videz v `js/world-canaries.js`; cesta, višine, ovira in fizika nespremenjene. Slike prej in potem: veja `slike/canaries-2712`.
+  - Rob asfalta: prej je zelena bankina segala enako do asfalta po vsej progi. Zdaj je ob njem spran zemeljski pas z neravnim robom, nato pohojena trava, ki zvezno preide v bankino (`band`, 2 cm nad bankino, ista slika zrnatosti).
+  - Višja trava se začne 1,2–4 m od asfalta, z valovitim robom: šopi bilk (`tuft`), v vasi nižji in redkejši.
+  - Jarek ob gozdni cesti na strani brega, samo narisan (temnejši pas, brez poglobitve; avto pelje čezenj kot prej).
+  - **Približek**: OSM ob cesti nima jarkov, robnikov, ograj, zidov in tabel; lega in širina jarka, barva zemlje ter višina trave so brez vira. Novih tabel in ograj zato ni.
+  - Poraba (NIZKA, 844 × 390, 6 mest, prej → potem): klici največ 230 → 236, oglišča največ 762 → 790 tisoč; šopi se dlje od 95 m in pas dlje od 220 m ne rišejo. Čas sličice (programsko risanje, izmenično na istem stroju): povprečje 463 → 468 ms (+1,1 %), po mestih od −2,3 do +6,2 %.
+- **Videz, krog 3: svetloba, sence, drobne podrobnosti** (27. 12. 2026). Samo videz v `js/world-canaries.js`; svetloba proge (odločitev 29. 11., C) ostane. Slike: veja `slike/canaries-2712`.
+  - Ob oviri v gozdu pas rjavega odpadlega listja, ki se proti cesti razredči (1–5 m); na njem posamezni suhi listi in tu in tam suh palmov list. V vasi in ob hišah ga ni.
+  - Skale temnejše, sivo-rjave (andezit). Lega in velikost ostaneta.
+  - Zelene in rjave enobarvne zaplate na pasu med asfaltom in oviro se ne rišejo več: prekrivale so zemljo in travo. Dlje od ceste imajo barvo tal pod seboj, tudi kjer so vozlišča tal redka.
+  - **Približek**: raziskava ima listje in rdečerjavo glino, količina listja in lega listov pa sta brez vira.
+  - Poraba pri NIZKA: 204 klicev in 679 tisoč oglišč na sličico, največ 216 in 837 tisoč (`perf.json`: 197, 663, 209, 804); čas sličice enak kot na `main` v mejah merjenja (−1,9 %).
 - **Približki**: obrisi hiš so iz OSM; hiše in stavbe, ki jih v OSM ni (avtobusno zavetišče ob startu, zid pri 4.200 m levo), so približek brez vira; 37 hiš ob oviri je do 10 m dlje od ceste kot v resnici; drevesa, palme, grmovje in hiše so razporejeni po rabi tal in obrisih iz OSM, ne po resničnih legah; hiše so generične.
 - **Pravno**: samo zemljepisna imena (Canaries, Anse La Verdue, Anse La Raye, Sveta Lucija); brez imen gora po osebah, lokalov in trgovin ob cesti.
 
