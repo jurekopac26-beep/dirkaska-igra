@@ -227,7 +227,7 @@ V vrsti so pred novimi progami (vrstice v »Načrtovano«, `docs/vrsta.md`), E p
 
 ## Oblaki in sneg v višinah
 
-Skupni mehanizem za proge, ki gredo v hrib (`js/world-visina.js`, naloga 26. 12. 2026, #2308). Proga brez polja `visina` ostane enaka do slikovne pike, zamrznjene vnos prezrejo, Pikes Peak ima svoj zapis v `js/world-pikes.js`. Samo videz: fizika, cesta, kamera in megla se ne spremenijo. Oblaki so en klic risanja več, sneg nobenega.
+Skupni mehanizem za proge, ki gredo v hrib (`js/world-visina.js`, naloga 26. 12. 2026, #2308). Proga brez polja `visina` ostane enaka do slikovne pike, zamrznjene vnos prezrejo, Pikes Peak ima svoj zapis v `js/world-pikes.js`. Samo videz: fizika, cesta, kamera in megla se ne spremenijo. Oblaki so en klic risanja več, sneg nobenega. Na NIZKI oblakov ni (meritev 27. 12.: brez grafičnega čipa slika z njimi 17 do 46 % počasnejša, z lažjo različico 9 do 23 %), sneg ostane.
 
 **Vnos** v `js/tracks/<id>.js`, ob `dem`:
 

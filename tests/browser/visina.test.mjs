@@ -29,6 +29,7 @@ try {
     };
     const C = { oblaki: { od: 1870, gostota: 0.4, cesta: 0.2 } }, S = { sneg: { jeseni: 2070 } }, B = { ...C, ...S };
     await visit(null); const none = await visit(null), snow = await visit(S), all = [await visit(B), await visit(B), await visit(B)], after = await visit(null), out = { none, snow, all, after, sky: [] };
+    D.visina = B; { const it = Render.buildWorldSteps(T, 1, 0); while (!it.next().done); const L = Render.world.dyn.visina; out.low = { oblaki: !!(L && L.oblaki), sneg: !!(L && L.sneg) }; }   // (NIZKA)
     await visit(B);
     const X = Render.world.dyn.visina, W = Render.world, line = () => X.sneg.U.uViL.value.y; out.line = [line()];
     for (const [season, tod, rain] of [['autumn', 'day', 0], ['autumn', 'dusk', 0], ['autumn', 'night', 1], ['winter', 'day', 0], ['summer', 'dusk', 1]]) {
@@ -42,6 +43,7 @@ try {
   T.check('one texture more than without the entry, and gone with it', a.tex - r.none.tex === 1 && r.after.tex === r.none.tex && r.after.geo === r.none.geo, `without again: ${say(r.after)}`);
   T.check('the clouds one thing more to draw, once a frame, the snow none', r.snow.parts === r.none.parts && r.all.every(v => v.parts - r.none.parts === 1 && v.drawn === 1),
     `${r.none.parts} things, snow ${r.snow.parts}, both ${a.parts}, the clouds drawn ${a.drawn}x a frame (draw calls of a frame ${r.none.calls}, ${r.snow.calls}, ${a.calls})`);
+  T.check('NIZKA: no clouds (a slower picture there), the snow stays', r.low && !r.low.oblaki && r.low.sneg, JSON.stringify(r.low));
   T.check('the season moves the snow, the world stays', r.same && r.line[0] > 9000 && r.sky.every(v => (v[0] === 'autumn') === (v[3] === 2070)), JSON.stringify(r.sky));
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | ').slice(0, 600));
 } finally {

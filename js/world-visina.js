@@ -10,7 +10,8 @@
    `debelina` m thick: at a few heights the noise says whether there is cloud, its slope against the sun how light it is; so a scrap has a
    thickness, a sunny and a shady side and thin, torn edges, all in one layer (a phone fills each pixel once). The light is the scene's
    own (the sun, the sky, the fog: found by drawing), so the dusk, the night and the rain come by themselves; rain brings more of them, and
-   greyer. The noise is each track's own texture (out.ownTex: gone with the track).
+   greyer. The noise is each track's own texture (out.ownTex: gone with the track). NIZKA (tier 0) has no clouds at all: measured there, even a
+   lighter sheet (one look through the layer) made a picture 9 to 23 % slower without a graphics chip, the full one 17 to 46 %. The snow stays.
    ========================================================================= */
 (function () {
   'use strict';
@@ -219,8 +220,7 @@
       uK: { value: new THREE.Vector4(1, 0.45, O.debelina || 5, 0.34) }, uC: { value: new THREE.Vector4(1.5, 0.8, 0.2, 5) },
       uL: { value: new THREE.Color(1, 1, 1) }, uS: { value: new THREE.Color(0.7, 0.75, 0.82) }, uN: { value: new THREE.Vector3(0, 1, 0) }
     });
-    const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VS, fragmentShader: FS, fog: true, transparent: true, premultipliedAlpha: true, depthWrite: false, side: THREE.DoubleSide, defines: { STEPS: tier === 0 ? 2 : tier === 1 ? 3 : 4 } });
-    if (tier !== 0) mat.defines.SHADE = 1;
+    const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VS, fragmentShader: FS, fog: true, transparent: true, premultipliedAlpha: true, depthWrite: false, side: THREE.DoubleSide, defines: { STEPS: tier === 1 ? 3 : 4, SHADE: 1 } });
     const m = new THREE.Mesh(S.geo, mat); m.name = 'visina-oblaki'; m.position.set(S.ox, 0, S.oz); m.updateMatrix(); m.updateMatrixWorld(true); m.matrixAutoUpdate = false; m.frustumCulled = false; m.renderOrder = 5; m.visible = false;
     const C = { m, U, S, at: null, n: 0, dry: 0, rain: 0, last: 0 };
     m.onBeforeRender = (r, scene, cam) => light(C, scene, cam);
@@ -311,7 +311,7 @@
     const V = T.def.visina, D = T.def.dem, tier = opts && opts.tier; if (!out.ownTex) out.ownTex = [];
     const base = V.base != null ? V.base : D && D.base != null ? D.base : T.def.alt ? T.def.alt[0] - T.hy[Math.round((T.startS || 0) / T.ds)] : 0;
     let tx = null; const tex = () => tx || (tx = noiseTex(out));   // (one texture for both)
-    const X = { base, oblaki: V.oblaki && out.groundH ? clouds(T, out, V, base, tier == null ? 2 : tier, tex) : null, sneg: V.sneg ? snow(out, V.sneg, base, id0, tex) : null };
+    const X = { base, oblaki: V.oblaki && out.groundH && tier !== 0 ? clouds(T, out, V, base, tier == null ? 2 : tier, tex) : null, sneg: V.sneg ? snow(out, V.sneg, base, id0, tex) : null };
     out.dyn.visina = X;
     const prev = out.dyn.ext;
     out.dyn.ext = function (t, car, cam, race) { if (prev) prev.apply(this, arguments); if (X.sneg) lie(X.sneg, out); if (X.oblaki) step(X.oblaki, V, out, t, car, cam, race); };
