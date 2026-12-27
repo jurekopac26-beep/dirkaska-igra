@@ -576,4 +576,5 @@
   };
 
   World.ext.hiva = (scene, tex, opts) => hvFoot(buildHiva(scene, tex, opts));
+  World.keep('hvClash', 'hiva'); World.keep('hvVerge', 'hiva');   // (both hold the whole built world: World.build frees them when another track is built)
 })();

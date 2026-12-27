@@ -264,6 +264,7 @@ Pravila 4. 12. 2026 (seja Pravila, račun jure.kopac26); kratke vrstice so v `CL
 Besedilo pravil pred skrajšanjem `CLAUDE.md` na polovico (točka 17, odločitev uporabnika 17. 11. 2026 ob 17.05, komentar 6953506391); pravila se niso spremenila, `CLAUDE.md` ima kratko obliko in sklic sem. Razdelki so enaki kot v `CLAUDE.md`.
 
 ### Proge
+- **Vse ceste vsaj 9 m** (odločitev uporabnika 25. 12. 2026): vsaka živa proga ima cesto povsod široko najmanj 9 m (`halfWidth` in `widths` ≥ 4,5), tudi kjer je resnična ožja; zamrznjene proge (`test`, `pending`) se ne spreminjajo. Izjema Harju: »Proga gre kasneje v izbris zato teh prog ne urejamo« (uporabnik, 25. 12. 2026). Hiva pri vzhodnih vratih: »Cesta 9 m, proga se tam premakne za približno 1,5 m v levo«; izvedeno 2 m, ker je pri 1,6 m noga vogalnega stolpa vrat še segala 0,2 m na asfalt. Varuje `tests/sirina-cest.test.js`.
 - Ime »Kraj, Država« (država v slovenščini; kraj = zemljepisno ime, ne dirkališče, prireditev ali podjetje): `js/tracks/<id>.js`, `js/lang.js`, `README.md`, `docs/proge/`, `docs/igra.md`.
 - **O-6-3 Cilj porabe: 100 % 24 h pred resetom, vsi računi** (Matej, 6. 12. 2026 ob ~13.00, klepet koordinacije jure.kopac26, dobesedno »Ne pozabi cilj je na vseh ravunih da pridemo do 100% porabe 24h pred resetom«): cilj = 100 × ure od reseta / 144 (168 h − 24 h). Pod ciljem do 30 sej s kodo hkrati, nad ciljem nobene nove (O-6-1); 30 je zgornja meja, ne cilj; tekočih sej ne ustavljaj. Nadomešča 25 h /143 (4. 12.).
 - **O-6-2 Zamrznjene proge niso na seznamih urejanja** (odločitev uporabnika 6. 12. 2026 ob ~12.40, dobesedno: »Preveri vse proge ki so zamrznene, in jih odstrani iz seznama urejanja. Teh prog se ne ureja bodi pozoren da ne delamo tega in izgubljamo tokene po nepotrebnem«): proge s `test: true` ali `pending: true` so odstranjene iz `docs/realizem.md`, `docs/dodelava-prog.md` in `docs/vrsta.md`; nobena seja jih ne ureja, ocenjuje ali zanje odpira PR. Pred zagonom seje za progo preveri `js/tracks/<id>.js` na `main`. Stanje 6. 12. (46): baldy, bangsaen, beartooth, bigsur, cpalace, dades, detroit, espinazo, gora, gozd, greatalpine, grom, hafit, haivan, hotham, irishtown, iroha, jezero, kudowa, london, longford, longyearbyen, marrakesh, maunakea, medvode, moki, monaco, monterey, mountbuller, mulholland, newcastle, ouninpohja, palomar, rio, riverside, riviera, sani, sogeri, suzuka, toronto, toskana, townsville, troisrivieres, uncompahgre, vrsic, zurich. Jezero in Toskana morata še delovati (samo popravek, če se pokvarita).
@@ -496,6 +497,11 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
 - **Lusail, širina steze:** izbrano »B · po OSM«: 11,4 m namesto 12 m (mediana tlakovane površine v OSM). Vožnja se zato malo spremeni (PR #1809, delo je v #2056).
 - **Pembrey, robniki, pesek in izletne cone:** potrjeno po OSM: peščene izletne cone samo tam, kjer jih ima OSM (drugod trava), robniki vsak na svoji strani. Vpliva na vožnjo (PR #1801, delo je v #2056).
 
+## Odločitve 20. 12. 2026 (uporabnik partyslo; nadomeščajo starejše)
+
+- **O-20-1** »Naredi zdaj. Vseh 10–13 sej. Začni«: šola vožnje se vgradi v igro zdaj (izjema od O-28-3 in O-1-14). Zasnova `maketa-sola/ZASNOVA.md`.
+- **O-20-2** »Da«: šola vožnje gre na `main` kot **en zbirni PR** z `koncept/sola-voznje` (izjema od meje 100 odprtih PR); privzeti izgled HUD A.
+
 ## Odločitve 22. 12. 2026 (uporabnik potrdil 10 predlogov za več PR na `main`; nadomeščajo starejše)
 
 1. Golden v svežnjih po 5–10 PR (en zagon `golden.yml` za vse v svežnju).
@@ -643,7 +649,7 @@ Urnik oken (del O-19-1) in meja »Ready« (O-19-3) sta medtem nadomeščena z od
 - **Rio:** kartodrom se odstrani.
 - **Ouninpohja:** višine po viru.
 - **Hafit:** razgledišče B. Spust ima en pas, ker je tako v OSM (uporabnik: dva pasova samo, če je tako v resnici).
-- **Pikes Peak:** 127 gledalcev v skupinah, teren ob cesti po javnem višinskem modelu, ponoči malo več lunine svetlobe.
+- **Pikes Peak:** gledalci v skupinah (127 jih je samo v pasu 2700–3450 m), teren ob cesti po javnem višinskem modelu, ponoči malo več lunine svetlobe.
 - **Zürich:** stene B, slika menija B, voda kot zdaj.
 - **Chapman's Peak:** rjave skale s plastmi, morje in zaliv se vidita.
 - **Vse proge:** kjer je ob cesti hrib, ni ograje (niti nevidnega zidu).

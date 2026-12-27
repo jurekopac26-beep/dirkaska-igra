@@ -16,7 +16,7 @@
   const API = World.api;
   const { TAU, box, caGround, rng, vary, vrDist, vrNear } = API;
   let T;   // (World's, for the build under way)
-  API.sync.push(() => { ({ T } = API); });
+  API.sync.push(() => { ({ T } = API); PP = null; });   // (PP: this track's grid, not kept in memory through the other tracks)
 
   /* ---- the look (as it was in js/world-prelaz.js's PL_LOOK until this file): the green of the wet season's forest on the slopes, the dry
      grass by the road, the warm grey of the volcanic rock; Saint Lucia's road markings (white, the centre line dashed 3 m / 9 m), black and
