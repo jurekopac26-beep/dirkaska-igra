@@ -9,13 +9,13 @@
 //                                               4 Kaskaderska, 5 Stara, or a later one; without it the game's default)
 //   node tools/trki/predmeti.js --cv 6 --promet 1   Realistična's touch with the traffic (Nastavitve: Trk s prometom; Core TX.tf): 1 a truck
 //                                               knocked off its lane from 120 km/h, 2 the old touch; without it by the two weights
-//   node tools/trki/predmeti.js --del razbitine only one part (predmeti | vrste | zamik | pocasi | razbitine | svoj | promet | ljudje |
+//   node tools/trki/predmeti.js --del razbitine only one part (predmeti | vrste | zamik | pocasi | razbitine | svoj | promet | faza | ljudje |
 //                                               policija | stavba | prikolica | kup | ograja | proga | dirka)
 //   node tools/trki/predmeti.js --cas           part 'kup' also times a race step (wall clock, microseconds: not repeatable to the digit)
 // The parts: predmeti (every kind of prop x 60 / 120 / 200 km/h x centred / 0.6 m off centre), vrste (the kinds' own numbers; the same hit
 //   by a light and a heavy vehicle), zamik (how far off centre the repeated knocks reach), pocasi (at a crawl), razbitine (a shed part lying,
-//   sliding, flying), svoj (the car's own part falling off; a part pushed along), promet, ljudje, policija, stavba, prikolica, kup (many
-//   things at once, the cost of a step), ograja (a thing knocked at the barrier), proga (the same on Spa and Bathurst), dirka (seeded races)
+//   sliding, flying), svoj (the car's own part falling off; a part pushed along), promet, faza (the same traffic knock at 24 places of the
+//   first touch within a step), ljudje, policija, stavba, prikolica, kup (many things at once, the cost of a step), ograja (a thing knocked at the barrier), proga (the same on Spa and Bathurst), dirka (seeded races)
 // How it measures (the game's own code, no physics written again here):
 // - every run is a Race of the game stepped by Race.step, the player's car alone on the road (the inputs zero: coasting) unless the part
 //   says otherwise, the knock flags cleared before each step as js/game.js clears them each frame. What the hit cost is told against a
@@ -74,6 +74,7 @@ function road(name) {
   else if (name === 'cesta') { const pts = []; for (let x = 0; x <= 4000; x += 100) pts.push([x, 0]);
     def = { id: 'predmeti-cesta', name: 'Ravnina, Preizkus', open: true, laps: 1, halfWidth: 6, points: pts, start: [300, 0], finish: [3700, 0], hideout: { s: 2000, side: 1, len: 13, wid: 6.4, door: 4.6 } }; }
   else def = C.TRACKS.find(d => d.id === name);
+  if (C.EN && name === 'krog' && C.EN.tracks.indexOf(def.id) < 0) C.EN.tracks.push(def.id);   // (the traffic of part 'promet' is the endless drive's: the core makes it only on the tracks it lists)
   return (_roads[name] = new C.Track(def));
 }
 // a place on a real track: the middle of its longest straight stretch (the curvature under 1 / 2000 m), on the flat roads a fixed sample
@@ -255,7 +256,7 @@ function boxOverlap(ax, az, ah, al, aw, bx, bz, bh, bl, bw) {
   return ov;
 }
 // o: { p (0 car, 1 van, 2 bus, 3 motorbike, 4 bicycle, 5 truck with its semi-trailer), kmh (the closing speed), vt (the vehicle's own, km/h),
-//      off, pol (the run from the police), bok: the car alongside its flank, travelling this many deg into it }
+//      off (or pokr: the overlap as a share of the car's width), gap (how far behind it the car starts, m), pol (the run from the police), bok: the car alongside its flank, travelling this many deg into it }
 function tfRun(o) {
   const T = road(o.pol ? 'cesta' : 'krog'), i0 = spotOf(T), n = Math.round((o.secs || 6) / DT), vt = (o.vt || 0) / KMH, v = o.kmh / KMH + vt;
   const race = loneRace(T, o.id, o.pol ? { police: true, laps: 1 } : { endless: true }), P = race.player, tf = race.tf;
@@ -264,14 +265,14 @@ function tfRun(o) {
   if (o.pol) { tf.veh.length = 0; tf.ped.length = 0; veh = tf._veh(1, kind, s0 + 30, o.p); }   // (the road closed for the test: only this vehicle)
   else { tf.win.dens = 0; for (const q of tf.veh) q.off = true; veh = tf._veh(1, kind, s0 + 30, o.p); veh.off = true; tf._winPlace(veh, s0 + 30, 0); }   // (the window of traffic empty, then this one placed as the window places them)
   veh.v = vt; tf._pose(veh, 0);
-  const hx = Math.cos(veh.h), hz = Math.sin(veh.h), nxv = -hz, nzv = hx, off = o.off || 0;
+  const hx = Math.cos(veh.h), hz = Math.sin(veh.h), nxv = -hz, nzv = hx, off = o.pokr ? (veh.wid + P.m.wid) / 2 - o.pokr * P.m.wid : o.off || 0;
   let cx, cz, ch = veh.h;
   if (o.bok) { const a = o.bok / D; ch = veh.h + a; const side = -(veh.wid / 2 + P.m.wid / 2 + 0.25); cx = veh.x - hx * (veh.len / 2 - 1) + nxv * side; cz = veh.z - hz * (veh.len / 2 - 1) + nzv * side; }   // (its nose level with a point 1 m ahead of the vehicle's tail, 0.25 m off its flank)
-  else { const back = veh.len / 2 + P.m.len / 2 + 0.5; cx = veh.x - hx * back + nxv * off; cz = veh.z - hz * back + nzv * off; }
+  else { const back = veh.len / 2 + P.m.len / 2 + (o.gap || 0.5); cx = veh.x - hx * back + nxv * off; cz = veh.z - hz * back + nzv * off; }
   putCar(P, T, i0, 0, v, 0); P.x = P.px = cx; P.z = P.pz = cz; P.h = P.ph = ch; P.vx = Math.cos(ch) * v; P.vz = Math.sin(ch) * v; P.q = T.query(P.x, P.z, i0, P.q); P.sPrev = P.q.s; P.dist = P.q.s - T.startS;
   const M = o.pol ? P.ck.m : carMass(P), mv = veh.mass, tx = Math.cos(ch), tz = Math.sin(ch);
   const p0 = M * v + mv * vt * (hx * tx + hz * tz), E0 = 0.5 * M * v * v + 0.5 * mv * vt * vt;
-  let first = 0, nHit = 0, last = 0, v1 = 0, vv1 = 0, pen = 0, kcM = 0, wM = 0, dhM = 0, vmin = 1e9, pL = 0, EL = 0, st1 = 0, rest = 0, gl = 0, vE = 0, kEnd = n;
+  let first = 0, nHit = 0, last = 0, v1 = 0, vv1 = 0, v01 = 0, vv01 = 0, h01 = 0, pen = 0, kcM = 0, wM = 0, dhM = 0, vmin = 1e9, pL = 0, EL = 0, st1 = 0, rest = 0, gl = 0, vE = 0, kEnd = n;
   const xv0 = veh.x, zv0 = veh.z, h0 = ch;
   for (let k = 1; k <= n; k++) {
     stepRace(race);
@@ -279,14 +280,14 @@ function tfRun(o) {
     const hit = P.hitCar > 0 || (veh.kind === 4 && !first && veh.st !== 0);   // (a cyclist run over, Traffic._runBike: no knock flag, the bicycle comes loose)
     if (hit) { nHit++; last = k; if (!first) { first = k; v1 = P.vx * tx + P.vz * tz; vv1 = vvx * tx + vvz * tz; st1 = veh.st; pL = M * v1 + mv * vv1; EL = 0.5 * M * sp * sp + 0.5 * mv * (vvx * vvx + vvz * vvz); } }
     if (first) { pen = Math.max(pen, veh.kind === 4 && veh.st ? 0 : boxOverlap(P.x, P.z, P.h, P.m.len, P.m.wid, veh.x, veh.z, veh.h, veh.len, veh.wid)); kcM = Math.max(kcM, Math.abs(P.csKc || 0)); wM = Math.max(wM, Math.abs(P.w)); dhM = Math.max(dhM, Math.abs(wrap(P.h - h0))); vmin = Math.min(vmin, sp);
-      if (P.ck) gl = Math.max(gl, P.ck.gl || 0); if (k === first + 120) vE = sp;
+      if (P.ck) gl = Math.max(gl, P.ck.gl || 0); if (k === first + 120) vE = sp; if (k === first + 12) { v01 = sp; vv01 = Math.hypot(vvx, vvz); h01 = wrap(P.h - h0); }
       if (!rest && veh.st !== 1 && k > first + 12) rest = k; if (k >= first + 240 && veh.st !== 1) { kEnd = k; break; } }
     if (!first && k > 360) break;
   }
   const row = { vozilo: TF_NAME[o.p], m: mv, kmh: o.kmh, vt: o.vt || 0, off, bok: o.bok || 0, pol: o.pol ? 1 : 0, n: nHit };
   if (!first) return Object.assign(row, { zadet: 0 });
   const dvc = v - vt;
-  return Object.assign(row, { zadet: 1, v1: v1 * KMH, vv1: vv1 * KMH, e: (vv1 - v1) / dvc, dvp: (v - v1) / v * 100, p: pL / p0, E: (1 - EL / E0) * 100, st: st1, pen, kc: kcM * D, w: wM * D, dh: dhM * D, vmin: vmin * KMH, v1s: vE * KMH,
+  return Object.assign(row, { zadet: 1, v1: v1 * KMH, vv1: vv1 * KMH, e: (vv1 - v1) / dvc, dvp: (v - v1) / v * 100, p: pL / p0, E: (1 - EL / E0) * 100, st: st1, pen, kc: kcM * D, w: wM * D, dh: dhM * D, vmin: vmin * KMH, v1s: vE * KMH, v01: v01 * KMH, vv01: vv01 * KMH, h01: h01 * D,
     pot: Math.hypot(veh.x - xv0, veh.z - zv0), mir: rest ? (rest - first) * DT : null, gl, sk: (P.dmg || 0) * 100, dogodek: tf.evK || '' });
 }
 function pedRun(o) {
@@ -536,6 +537,17 @@ PARTS.promet = () => {
   for (const p of [0, 1, 2, 3, 4]) for (const kmh of SPEEDS) rows.push(tfRun({ p, kmh, pol: 1 }), tfRun({ p, kmh, off: OFF, pol: 1 }));
   return { rows, text: table('promet: ' + CAR + ' v vozilo prometa od zadaj (stoji, razen kjer ima svojo hitrost); pol 0: Traffic._hitVeh (cv 1-5 krogi; cv 6 _hitVehR, pravokotnika po masah), pol 1: beg pred policijo, Traffic._hitVehP (pravokotnika)',
     'km/h: hitrost približevanja; v avta / v voz.: hitrosti takoj po prvem dotiku; e: odboj; p po/pred: gibalna količina obeh po trku / pred njim; E izg.: izgubljena kinetična energija; st: 1 vozilo izbito s pasu (prosto telo); vdor: največje prekrivanje (m); sunek°: zasuk nosu (csKc)', TCOLS, rows) };
+};
+// where in the step (1/120 s) the two first touch, 24 places: the same crash has to come out the same (what tools/trki/avto-avto.js sweeps for two cars)
+PARTS.faza = () => {
+  const rows = [], N = 24;
+  for (const pol of [0, 1]) for (const p of pol ? [0, 1] : [0, 1, 2, 5]) for (const pokr of [0.5, 0.25, 0.1]) for (const kmh of [120, 200, 300]) {
+    const R = []; for (let i = 0; i < N; i++) R.push(tfRun({ p, kmh, pokr, pol, secs: 1.2, gap: 0.5 + i / N * kmh / KMH * DT }));
+    const mm = (k) => { const L = R.map(r => (r.zadet ? r[k] : k === 'v01' ? kmh : 0)); return `${f(Math.min(...L), 0)}..${f(Math.max(...L), 0)}`; };
+    rows.push({ vozilo: TF_NAME[p], pol, pokr: pokr * 100, kmh, v01: mm('v01'), vv01: mm('vv01'), dh: mm('dh'), mimo: `${R.filter(r => !r.zadet || r.v01 > 0.9 * kmh).length}/${N}`, pen: f(Math.max(...R.map(r => r.pen || 0)), 2) });
+  }
+  return { rows, text: table('faza: ' + CAR + ' v stoječe vozilo prometa od zadaj, isti trk na 24 mestih v koraku', 'pokr.: prekrivanje, % širine avta; v avta / v voz.: hitrosti 0,1 s po prvem dotiku, od..do; zasuk: največji v 1 s; mimo: avto obdrži nad 90 % hitrosti; vdor: največje prekrivanje (m)',
+    [['vozilo', 'vozilo'], ['pol', 'pol', 0], ['pokr', 'pokr.%', 0], ['kmh', 'km/h', 0], ['v01', 'v avta'], ['vv01', 'v voz.'], ['dh', 'zasuk°'], ['mimo', 'mimo'], ['pen', 'vdor']], rows) };
 };
 PARTS.ljudje = () => {
   const rows = SPEEDS.map(kmh => pedRun({ kmh }));
