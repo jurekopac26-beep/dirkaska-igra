@@ -200,6 +200,8 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('ground close up: its own turf and gravel picture on the verge and the terrain (own shader keys, freed with the world, the shared shader otherwise kept), cheaper on the phones\' tier, no geometry',
     /customProgramCacheKey\(\) === 'pkGround2'\) \{ ground\(tm, U, 'pkGround2-izoard', true, LO\)/.test(w) && /ground\(g, U, 'izVerge', false, LO\)/.test(w) && /if \(prev\) prev\.call\(m, sh, r\);/.test(w)
       && /out\.ownTex\.push\(U\.uIzT\.value, U\.uIzQ\.value\)/.test(w) && /lo \? key \+ '-lo' : key/.test(w));
+  check('ground close up: under the snow in winter (the season the world is painted in now), summer and rain as they were',
+    /uIzZ: \{ get value\(\) \{ return out\.seasonKey === 'winter' \? 1 : 0; \} \}/.test(w) && /izC = mix\( izC, diffuseColor\.rgb \* \([^;]*\), uIzZ \);/.test(w));
   check('roadside, round 4: a channel shorter than 16 m is not drawn', /l < 16 \? 0 : /.test(rob) && /A: D\.map\(\(\) => run\[q\]\)/.test(rob));
 }
 

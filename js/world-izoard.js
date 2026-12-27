@@ -303,6 +303,7 @@
     izC = mix( izC, vec3( 0.62, 0.59, 0.52 ) * ( 0.72 + 0.5 * izT.r ), izB * 0.74 );
     izC *= ( 1.0 + 0.7 * izM.g ) * mix( 0.36 + 1.36 * izT.r, 0.8 + 0.42 * izT.r, izB );
     izC = mix( izC, vec3( 0.9, 0.885, 0.84 ) * izT.b, izT.g * mix( 0.3, 0.92, izB ) );
+    izC = mix( izC, diffuseColor.rgb * ( 0.86 + 0.28 * izT.r ), uIzZ );   // (winter: the turf, the moist places and the gravel lie under the snow, only its faint grain is left)
     if ( izS > 0.0 ) {
     float izA = abs( vIzN.x ) > abs( vIzN.z ) ? vIzP.z : vIzP.x;
     vec3 izR = texture2D( uIzQ, vec2( izA * 0.021, vIzP.y * 0.19 ) ).rgb, izU = texture2D( uIzT, vec2( izA * 0.13, vIzP.y * 0.3 ) ).rgb;
@@ -315,7 +316,7 @@
     const prev = m.onBeforeCompile;
     m.onBeforeCompile = (sh, r) => { if (prev) prev.call(m, sh, r); Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vIzP;\nvarying vec3 vIzN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvIzP = position; vIzN = normal;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uIzT;\nuniform sampler2D uIzQ;\nvarying vec3 vIzP;\nvarying vec3 vIzN;').replace('#include <color_fragment>', TLA(steep, lo));
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uIzT;\nuniform sampler2D uIzQ;\nuniform float uIzZ;\nvarying vec3 vIzP;\nvarying vec3 vIzN;').replace('#include <color_fragment>', TLA(steep, lo));
       sh.fragmentShader = sh.fragmentShader.replace(/\* mix\( 1\.0, texture2D\( map, vUv \* 0\.173[^;]*0\.55 \);/, ';');
       if (lo) sh.fragmentShader = steep ? sh.fragmentShader.replace(/^\s*pkE = \( pkT\.g .*$/m, '') : sh.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.rgb *= 0.91;'); };
     m.customProgramCacheKey = () => lo ? key + '-lo' : key; m.needsUpdate = true;
@@ -340,7 +341,7 @@
     LO = !!(opts && opts.tier === 0);
     const out = PREV(scene, tex, opts), FAR = out && out.dyn && out.dyn.irFar;
     if (out && out.ground && out.root) {   // (each build has its own two materials: no other world is touched)
-      const U = { uIzT: { value: turfTex(LO) }, uIzQ: { value: patchTex(LO) } }, grit = API.vrGritTex && API.vrGritTex(), tm = out.ground.children[0] && out.ground.children[0].material, done = new Set(); out.ownTex.push(U.uIzT.value, U.uIzQ.value);
+      const U = { uIzT: { value: turfTex(LO) }, uIzQ: { value: patchTex(LO) }, uIzZ: { get value() { return out.seasonKey === 'winter' ? 1 : 0; } } }, grit = API.vrGritTex && API.vrGritTex(), tm = out.ground.children[0] && out.ground.children[0].material, done = new Set(); out.ownTex.push(U.uIzT.value, U.uIzQ.value);
       if (tm && tm.customProgramCacheKey() === 'pkGround2') { ground(tm, U, 'pkGround2-izoard', true, LO); done.add(tm); }
       out.root.traverse((m) => { const g = m.isMesh && m.material; if (g && !done.has(g) && g.isMeshLambertMaterial && g.vertexColors && !g.transparent && g.map && g.map === grit) { ground(g, U, 'izVerge', false, LO); done.add(g); } });
       if (out.stats) out.stats.izTla = done.size;
