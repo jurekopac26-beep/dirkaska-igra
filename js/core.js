@@ -5148,6 +5148,10 @@ const Core = (function () {
   const RB_SLOP = 0.02, RB_PUSH = 0.4, RB_DEEP = 0.2, RB_TAPT = 0.0055, RB_TAP0 = 0.06, RB_TAP1 = 0.3;
   // KG_V0, KG_V1: a knock takes a car's grip (kTake) from KG_V0 m/s on, fully from KG_V1 (in a hairpin's crowd, slower, the tyres catch it: only the swing)
   const KG_V0 = 4, KG_V1 = 10;
+  // KG_VN: the physics Nova, Realistična (kGripR, by kTakeN): the push across that breaks the tail away grows with the car's speed only up to here
+  // (90 km/h). Without it a hit in the rear corner that spins the car at 100 km/h hardly turned it at 160 and more; now it does at every speed, and
+  // a light touch the tyres still catch (question 699 = C, 27. 12. 2026; docs/trki-realizem.md, »Trki M4«). Klasična as it was (O-23-4)
+  const KG_VN = 25;
   // SL_T: a push sideways dies away in the car's mass x speed / its tyres' cornering grip (0.17 s at 100 km/h), the grip at most (stepCS; x KC.slT)
   const SL_T = 0.006;
   // RB_FOL: with the boxes (the versions' knock, KC) a rival keeps at least that much between its bumper and the car's ahead (the old 3 m from middle
@@ -5286,7 +5290,7 @@ const Core = (function () {
   // Into _kg: [the grip it takes, the harder pushed axle's slip]
   const _kg = [0, 0];
   function kGripR(c, lt, dw, V0, V1, K, share) {
-    const Vs = Math.max(V1, 12), L = (c.m.a + c.m.b) * 0.5, ar = Math.abs(lt - L * dw) / Vs, af = Math.abs(lt + L * dw) / Vs, Vr = Math.max(V0, V1, Math.max(ar, af) * Vs);
+    const Vs = c.phys === 'nova' ? clamp(V1, 12, KG_VN) : Math.max(V1, 12), L = (c.m.a + c.m.b) * 0.5, ar = Math.abs(lt - L * dw) / Vs, af = Math.abs(lt + L * dw) / Vs, Vr = Math.max(V0, V1, Math.max(ar, af) * Vs);
     const gR = clamp((ar - Math.max(K.aH, af)) / K.aS, 0, 1), gB = clamp((Math.min(ar, af) - K.aH2) / K.aS2, 0, 1), gF = clamp((af - Math.max(K.aHf, ar)) / K.aSf, 0, 1);
     _kg[0] = c.sc ? 0 : Math.min(1, Math.max(gR, gB, gF) * share * sstep(KG_V0, KG_V1, Vr)); _kg[1] = Math.max(ar, af); return _kg;   // (the safety car never, as kTake)
   }
