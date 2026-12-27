@@ -2946,6 +2946,18 @@ Guba se vidi samo, če jo ima mreža s čim narisati. Igralčev avto ima pod pas
 
 Lega strehe (`xRoofBuild`) je bila pri tem en sam nedeljiv korak, zato je sličica, v kateri je prišla na vrsto, namesto dogovorjenih 2 ms čakala 3 do 19 ms (igralčeva podrobna karoserija 28 ms). Od 27. 12. se gradi po kosih (`xRoofMake`, `yield` na nekaj sto trikotnikov ali točk): najdaljši korak je 0,5 do 1,0 ms (`vortex` 19,3 → 0,9; `strega` 11,3 → 0,7; `pico` 11,3 → 0,6; `kaze` 3,4 → 0,5; igralčeva 27,8 → 1,0; najmanj od šestih ponovitev), karoserija in polje strehe pa sta do zadnjega bita enaka kot prej. To je popravek a) iz pregleda nadgradnje.
 
+V gneči (101 avto) je priprava vnaprej škodila: delala je tudi mreže daljnih avtov, zato so bližnje izpadle iz shrambe (24 modelov) in so se delale znova, manjkajočo mrežo pa je udarec naredil do konca v svoji sličici (8 do 29 ms). Od 27. 12. (predlog c) iz pregleda nadgradnje, narejen po pregledu) velja:
+
+- vnaprej se pripravljajo samo mreže tekmecev do 45 m od kamere (`X_AHR`), 2 ms na sličico (`X_AH`);
+- če mreža ob prvem udarcu tekmeca še ni narejena, udarec počaka nanjo: prve štiri sličice dobijo 6, 8, 10 in 12 ms, kar še manjka, se nato naredi do konca (`X_KT`); v eni sličici pride na vrsto en prvi udarec;
+- sličice se štejejo od udarca tega avta, tudi kadar čaka samo na vrsto. Zato se čakanje pri več avtih ne sešteva: od največ pet hkrati zadetih je k-ti vdrt najpozneje v sličici 4 + k, ne glede na hitrost stroja;
+- če jih čaka več kot pet hkrati (`X_KQ`), je to verižni trk: dokler ne pridejo vsi na vrsto, vsaka sličica naredi enega do konca, zato je k-ti vdrt najpozneje v sličici k + 1;
+- ne čakata igralčev avto in tekmec, ki ga ekipa začne popravljati (`xGo`): popravilo se mora začeti od vdrtega avta;
+- čaka samo pločevina: kar leži na zmečkani strehi (luči policijskega avta, varnostnega avta in številka), gre v sličici udarca (`roofGear`);
+- razporeditev po točkah karoserije (`xLater`, `X_PTS`, naslednji odstavek) velja naprej in se v hudi gneči k temu prišteje. Njen števec je zdaj `xLf`: prej je imel isto ime kot časovni žig lahkih kopij (`xLw`) in ga je vsako sličico postavil na nič, zato njihov zadržek 0,4 s ni deloval.
+
+Izmerjeno na 1000-krat počasnejši uri: 1, 2, 3, 4, 5 in 10 hkrati zadetih avtov je vdrtih v sličicah 5, 6, 7, 8, 9 in 11 (preverjanji 10 in 11 v `poskodbe2.test.mjs`); na tem stroju 1, 3, 5 in 10 avtov v sličicah 1, 3, 6 in 10.
+
 Trki ene sličice gredo v pločevino skupaj: trk prinese do osem udrtin na sličico, večino na isti konec avta, in vsaka je šla čez vse točke karoserije. Zdaj gre vsak konec čez točke enkrat (`xTogether`, `xFlush`), oblika je enaka do tisočinke milimetra. V gneči se trki tekmecev razporedijo: ko je v sličici premaknjenih 12.000 točk karoserij (`X_PTS`), ostali tekmeci počakajo tri sličice, nato gre eden, v naslednji dva, nato trije; od enajstih hkrati zadnji zamudi sedem sličic (0,12 s). Igralčev avto ne čaka nikoli.
 
 ### 4. Zadek in stare karoserije (`xTail`, `oldNose`, `repNose`)
@@ -2995,7 +3007,7 @@ Zasuk 21° iz popisa zgoraj ni bil posledica trka: orodje drži volan 1,5 s v dr
 
 Prej so se deli ob 60 % praga (vrata ob 35 %) odprli pod stalnim kotom in tako ostali; premikalo se je samo rezervno kolo, odbijač pa je visel 4–30 cm nad cesto. Zvil se je samo nos. Ob udarcu so bili iskre, blisk in bež oblak enaki pri vsaki ograji, na ograji ni ostalo nič.
 
-- **Deli, ki visijo, nihajo.** Pokrov, prtljažnik, vrata, ogledalo, krilo in odbijač nihajo okrog svojega tečaja s pospeškom avta, na robniku in zunaj asfalta se tresejo, zrak jih odpira s kvadratom hitrosti. Odbijač visi na manj poškodovani strani, drugi konec drsi po cesti: prah, luske barve in tanek curek isker. Nihajo samo pri igralčevem avtu in petih najbližjih do 90 m, na grafično kartico gredo samo njihove točke.
+- **Deli, ki visijo, nihajo.** Pokrov, prtljažnik, vrata, ogledalo, krilo in odbijač nihajo okrog svojega tečaja s pospeškom avta, na robniku in zunaj asfalta se tresejo, zrak jih odpira s kvadratom hitrosti. Odbijač visi na manj poškodovani strani, drugi konec drsi po cesti: prah, luske barve in tanek curek isker. Nihajo samo pri igralčevem avtu in petih najbližjih do 90 m, na grafično kartico gredo samo njihove točke. Če prednji odbijač ali nos visi nad cesto in se ne more več zapreti (zapre se do 70 % kota), podpre karoserijo (`hangShut`), zato ne stoji v cesti; prej je nad izgubljenim prednjim kolesom stal do 6 cm v njej.
 - **Preden del odpade, se zvije.** Pokrov, prtljažnik, odbijač in krilo se od 66 do 95 % praga krivijo v osmih stopnjah, pri polni škodi je sredina pokrova dvignjena za okrog 20 cm. Vrata, ogledala in bočne plošče se ne krivijo posebej, tam delajo gube udrtine. Kos na cesti obdrži obliko, ki jo je imel na avtu.
 - **Delci so po snovi in hitrosti.** Jeklo, beton, gume, bale, les in drug avto imajo vsak svoj prah in drobce, količina raste s hitrostjo pravokotno na oviro. Svetlega bliska ni več, gume, bale in les ne iskrijo. Koščki betona, jekla, lesa in bal ostanejo na cesti.
 - **Koščki, ki padejo zunaj pogleda, ne izginejo več** (`xShUp`). Prej je igra na grafično kartico poslala samo koščke zadnje sličice, četudi jih ni narisala: ob dveh trkih za igralčevim hrbtom jih je na cesti manjkalo 8 od 24. Zdaj čakajo, dokler niso res narisani. Rišejo se v sklopih po 128, zato nekaj koščkov več ne spremeni obremenitve.
@@ -3038,6 +3050,17 @@ Dvanajst avtov pri 60, 120 in 200 km/h, pet prizorov, obe fiziki: skupna gibalna
 
 Korak je enak. Sličica je v povprečju daljša za 0,7 do 2,8 ms. Že pred igralčevim dotikom se tekmeci zadenejo med sabo: ob prvem pravem udarcu vsak tekmec dobi gosto pločevino, plošče in dele, to je enkrat na avto ena sličica s 17–25 ms, vmes pa se do 2 ms na sličico pripravljajo mreže ostalih. V tem prizoru priprava do trka, pol sekunde po začetku, še ni končana.
 
+Meritve 27. 12. po združitvi z M3 in M4, brez drugih programov na stroju, izmenično po različicah; ms na sličico (JS). »Prej« je nadgradnja brez popravka gneče (`1f5001c6`), »potem« zadnja koda (`e208db89`):
+
+| prizor | M4 | nadgradnja prej | nadgradnja potem |
+|---|---|---|---|
+| 101 avto (Spa, 40 s): povprečje / 99 % sličic pod / sličic nad 16 ms | 1,54 / 5,5 / 1 | 2,38–2,60 / 14,6–16,0 / 18–23 | 2,12–2,15 / 11,7–11,8 / 5–6 |
+| `perf`, `gneca-nring` (101 avto): povprečje | 2,2 | 5,06 | 2,18 |
+| `perf`, `spa101`: povprečje / krat sam avto | 3,77 / 5,7 | 5,29 / 7,1 | 3,94 / 6,7 |
+| navadna dirka (Spa, 11 tekmecev, prvih 14 s): povprečje / sličic nad 16 ms / prvi udarec | 2,16 / 2 / 27 | 2,40–2,46 / 3 / 41 | 2,56–2,59 / 3–4 / 42–49 |
+
+V navadni dirki popravek časa skoraj ne spremeni: prvi udarec ostane ena dolga sličica (42–49 ms, prej 41–48, M4 28–30), ker gre čas v računanje gub in ne v gosto mrežo; naslednje sličice trajajo 2–4 ms. Na pravem telefonu ni preizkušeno.
+
 **Risanje** (klici / tisoč oglišč na sličico, Spa, 844×390, meja okoli 300 / 900):
 
 | prizor (Podrobne, `node tools/trki/obremenitev-trk.mjs --dmgdet 1`) | pred dotikom | najbolj polna sličica | povprečje 6 s |
@@ -3062,6 +3085,23 @@ Novi: `tests/udrtina-smer.test.js` (oblika, smer in globina udrtine, skupna pot 
 
 Zadnji krog (26. 12., koda `2c09248e`): od 94 povezanih testov brez brskalnika jih 90 ne pade nikjer. `golden` (446 od 560 posnetkov, enako kot sam M3), `trki` (1 od 107), `odpadli-deli` (2 od 49) in `traffic` (1 od 29) padejo v istih preverjanjih kot pred nadgradnjo; prve tri popravi nov golden, `traffic` pa #2358 na `main`. `races` vozi osnovni način trkov jedra (Simulacija), ki ga nadgradnja ne spremeni: vseh 400 dirk je do zadnje števke enakih kot na spoju M3 in M4; od goldna se jih loči 375, štiri tudi čez mejo (`livorno` v dežju in z novim avtom, `irishtown`, `chamarel` z lm), prej in potem iste. Vožnja brez stika je v vseh 56 primerjavah do zadnje števke enaka. V 20 celih vožnjah v Realistični (16 dirk s tekmeci, 4 vožnje igralca samega) se vožnji prej in potem razideta šele v koraku s stikom ali tik po njem; v cilj pridejo vsi tekmeci, čas prvega se razlikuje za največ 0,9 %. V brskalniku so `crash` (78), `crash-2` (138) in `poskodbe2` (25 preverjanj) brez napake.
 
+Zadnji krog po združitvi z `main` in M4, 27. 12.:
+
+- zadnja koda `e208db89`: v brskalniku 27 testov poškodb, delov, vozil, boksov in prometa zelenih (1097 preverjanj); v Node 17 testov delov, poškodb in karoserij zelenih, `trki` 106 od 107 (samo referenca s 5 odtisi `/real`);
+- `93f41c30` (pred popravkoma visečega odbijača in čakanja v gneči): še 30 testov videza, boksov, vremena, garaže in kamer zelenih;
+- `71c4b01f` (M4 z osveženo referenco in nov Pikes Peak): `trki` 106 od 107 (referenca s 5 odtisi `/real`), 18 testov, povezanih z `js/render.js`, `neposkodovan` 44 od 44 in `golden` obeh prog Pikes zeleni;
+- `0f25d061`: v Node 31 testov zelenih, med njimi vseh 400 dirk (`races`) in `neposkodovan` 44 od 44; ob jedru `main` vseh 20 prizorov enakih do prvega dotika (`neposkodovan --primerjaj`).
+
+Povezani krog 96 testov je tekel na `1f5001c6` (od takrat so v igri drugačni samo `js/render.js`, opomba v `js/core.js` ter `js/sfx.js`, `js/world-canaries.js`, `js/world-pikes.js` in `js/world-pikes-osm.js` z `main`): 94 zelenih, `golden` 555 od 560 (pet voženj `pikesg`, ki jih je M3 medtem osvežil, zdaj 7 od 7 enakih) in `trki` pri referenci. `world` je za `pikes` rdeč tudi na `main` @ `82df0a97` (skupina `MeshPhongMaterial` se ne ujema z referenco).
+
+Napake, ki so jih ti krogi našli (popravljene; vsako novo preverjanje je brez popravka rdeče):
+
+- `fleet-2` (1 od 39, `mravla`), že v pregledani `10c7c003`: prednji odbijač, ki visi nad izgubljenim prednjim kolesom, je stal do 5,6 cm v cesti, pri zaviranju do 6,1 cm. Popravek `6e3d1f9d` (`hangShut`), preverjanje v `viseci-deli`;
+- `repair` (2 od 35), od popravka gneče: popravilo, ki ga je ekipa začela v isti sličici kot udarec, se je začelo od celega avta. Popravek `93f41c30`, preverjanje v `repair`;
+- `sled-zapah` (4 od 23), od popravka gneče: čakanje se je pri več hkrati zadetih seštevalo. Popravek `e208db89`, preverjanje 11 v `poskodbe2`;
+- `crash-2` (1 od 138), od popravka gneče: luči razbitega policijskega avta so čakale na pločevino in ugasnile 8 do 9 sličic prepozno. Popravek `5ee5f035`;
+- `garaza-skoda-vozila`, vsi trije deli (7, 7 in 2 od 139, 132 in 132), napaka v testu, tudi na `10c7c003`: viseč del se po udarcu odpira do dve sekundi, test pa je ustavil dirko sredi odpiranja in jo primerjal z garažo, kjer je del že odprt. Pomočnik zdaj počaka, da se viseči deli umirijo; meja 2 cm in vsa preverjanja so enaka.
+
 ### Ostane odprto
 
 - **Jeklena ograja**: izstopni kot je 2,7–3,0° (v resnici 5–20°), stik pri 100 km/h 0,24–0,29 s (v resnici 0,3–0,6 s). Pri 30° in 60 km/h avto brez voznika od nje še ne odide.
@@ -3082,7 +3122,7 @@ Zadnji krog (26. 12., koda `2c09248e`): od 94 povezanih testov brez brskalnika j
 
 ### Goldni
 
-Na veji niso osveženi. Razlikovali se bodo `tests/golden/trki.json` (M3, M4 in ta nadgradnja) in `tests/golden/proge/*.json`, del `sim` (M3); od njih sta odvisna tudi `tests/odpadli-deli.test.js` in `tests/golden.test.js`. Do osvežitve padejo primerjave z goldnom. Poleg njih pade še `tests/traffic.test.js` (tovornjak in avtobus na ozki cesti), enako kot pred nadgradnjo; na `main` je to popravljeno (#2358).
+Odtisi te nadgradnje na veji niso osveženi. Po združitvi z M4, ki ima svojih 10 odtisov že osveženih (27. 12.), se razlikuje samo `tests/golden/trki.json`: 5 prstnih odtisov, vsi `/real` (Realistična): `knock/pit-nova`, `rig/wall-15-90`, `wall/15-120`, `wall/30-120` in `wall/5-60`. Različice trkov 1–5 so nespremenjene. `races` (`livorno/cs/car`), `sim` (`pikesg`, pet voženj `cs`) in `perf` je osvežil že M3. Do osvežitve pade samo primerjava v `tests/trki.test.js`.
 
 ### Slike pred in po
 
