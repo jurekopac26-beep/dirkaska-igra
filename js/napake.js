@@ -313,6 +313,8 @@ const Napake = (function () {
      for over 1 s); the last 50, kept in the game (tdgp-napake-dnevnik: after a crash the next visit still has them, Nastavitve orodja) ---------------- */
   const LOG_KEY = 'tdgp-napake-dnevnik', LOG_MAX = 50, ZAT = { ms: 1000 / 20, dur: 1000, gap: 250 };   // (a hitch: frames over 50 ms apart for over 1 s; it ends 250 ms after its last slow frame)
   const REC = typeof Symbol === 'function' ? Symbol('rec') : '_rec';   // (the recording a note belongs to: in memory only, never in the saved log)
+  const RID = new WeakMap(); let ridN = 0;   // (by its number: a note holding the recording itself kept all its frames, up to 50 races of them)
+  const rid = (r) => { if (!r) return 0; if (!RID.has(r)) RID.set(r, ++ridN); return RID.get(r); };
   const D = { l: [], n: 0, run: null, last: 0, save: 0 };   // (l: [{ w (the clock, ms), kind (napaka, obljuba, zatik), msg, src, x (times), t, track, lap, s (the race then), ms, fps, worst (a hitch), old (an earlier visit's) }]; n: notes this visit)
   function dLoad() { try { const l = JSON.parse(localStorage.getItem(LOG_KEY) || '[]'); if (Array.isArray(l)) D.l = l.filter(e => e && typeof e === 'object' && typeof e.kind === 'string').slice(-LOG_MAX).map(e => Object.assign(e, { old: 1 })); } catch (_) { } }
   function dSave() { try { localStorage.setItem(LOG_KEY, JSON.stringify(D.l)); } catch (_) { } }
@@ -322,7 +324,7 @@ const Napake = (function () {
     if (L && !L.old && L.kind === kind && kind !== 'zatik' && L.msg === msg && L.src === src) { L.x = (L.x || 1) + 1; dLater(); return L; }   // (the same error every frame: once, counted)
     let k = null; try { k = G && G.kje ? G.kje() : null; } catch (_) { }
     const e = Object.assign({ w: Date.now(), kind, msg, src }, k ? { t: +k.t.toFixed(2), track: k.track, lap: k.lap, s: k.s } : {}, more || {});
-    if (k) e[REC] = k.rec;
+    if (k) e[REC] = rid(k.rec);
     D.l.push(e); D.n++; if (D.l.length > LOG_MAX) D.l.splice(0, D.l.length - LOG_MAX);
     dSave(); return e;
   }
@@ -348,11 +350,11 @@ const Napake = (function () {
     const R = D.run; D.run = null; if (!R) return;
     const dur = R.t1 - R.t0, fps = R.nk * 1000 / Math.max(1, dur); if (dur < ZAT.dur || fps >= 1000 / ZAT.ms) return;
     const k = R.k, e = { w: Date.now(), kind: 'zatik', msg: '', src: '', ms: Math.round(dur), fps: +fps.toFixed(1), worst: Math.round(R.worst) };
-    if (k) { Object.assign(e, { t: +k.t.toFixed(2), track: k.track, lap: k.lap, s: k.s }); e[REC] = k.rec; }
+    if (k) { Object.assign(e, { t: +k.t.toFixed(2), track: k.track, lap: k.lap, s: k.s }); e[REC] = rid(k.rec); }
     D.l.push(e); D.n++; if (D.l.length > LOG_MAX) D.l.splice(0, D.l.length - LOG_MAX); dSave();
   }
   // the log for a report: this race's notes (its hitches, its errors) and the errors of this visit elsewhere
-  const dnevnik = () => ((Z.rec && Z.rec.file && Z.rec.file.dn) || []).concat(D.l.filter(e => (e[REC] && e[REC] === Z.rec) || (!e.old && e.kind !== 'zatik' && !(e[REC] && e[REC] !== Z.rec))));   // (an opened file: its race's notes first)
+  const dnevnik = () => ((Z.rec && Z.rec.file && Z.rec.file.dn) || []).concat(D.l.filter(e => (e[REC] && e[REC] === rid(Z.rec)) || (!e.old && e.kind !== 'zatik' && !(e[REC] && e[REC] !== rid(Z.rec)))));   // (an opened file: its race's notes first)
   const vejica = (x, d = 1) => x.toFixed(d).replace('.', ',');
   function dVrstica(e) {   // D 00:41.3 K2 s=1284m zatik 1,4 s · 8 sličic/s · najdaljša 420 ms   /   D ob 14:03:12 napaka »...« js/render.js:12:5 (×3)
     const d = new Date(e.w), kdaj = e.t != null ? clock(e.t) + (e.lap ? ' K' + e.lap : '') + (e.s != null ? ' s=' + e.s + 'm' : '') + (e.track && e.track !== (Z.meta && Z.meta.track) ? ' proga=' + e.track : '') : 'ob ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds());
@@ -434,7 +436,7 @@ const Napake = (function () {
   function samodejne() {   // the tool's own flags of this recording, by time (the scan's and the log's hitches), not thrown away
     if (!G || !A.rec || A.rec !== G.rec()) return [];
     const pk = Math.max(0, A.rec.cars.findIndex(c => c.isPlayer)), F = A.rec.frames, t1 = F.length ? F[F.length - 1][0] : 0;   // (t1: a hitch no later than the recording, one just before the pause)
-    for (const e of D.l.filter(e => e[REC] === A.rec).concat((A.rec.file && A.rec.file.dn) || [])) if (e.kind === 'zatik' && e.t != null && !A.zat.has(e)) {
+    for (const e of D.l.filter(e => e[REC] === rid(A.rec)).concat((A.rec.file && A.rec.file.dn) || [])) if (e.kind === 'zatik' && e.t != null && !A.zat.has(e)) {
       const t = Math.min(e.t, t1), was = A.st.find(f => f.kind === 'zatik' && Math.abs(f.t - t) < 0.05);   // (confirmed or thrown away when the recording was kept: so again)
       A.zat.set(e, { id: 'z' + A.zat.size, kind: 'zatik', t, k: pk, val: e.ms, opis: vejica(e.ms / 1000) + ' s pod 20 sličic/s (' + vejica(e.fps) + ' sličic/s)', st: was ? was.st : 'nov' });
     }
@@ -811,7 +813,7 @@ const Napake = (function () {
   const gzip = (u, back) => new Response(new Blob([u]).stream().pipeThrough(back ? new DecompressionStream('gzip') : new CompressionStream('gzip'))).arrayBuffer().then(b => new Uint8Array(b));
   // a file's header: the recording's (js/game.js rrpOf), the device it was driven on, its date (ms), the log of its race
   function rrpGlava(rec, H, date) {
-    const F = rec.file, dn = ((F && F.dn) || []).concat(D.l.filter(e => e[REC] === rec).map(e => { const o = Object.assign({}, e); delete o.old; return o; }));   // (the log of this race)
+    const F = rec.file, dn = ((F && F.dn) || []).concat(D.l.filter(e => e[REC] === rid(rec)).map(e => { const o = Object.assign({}, e); delete o.old; return o; }));   // (the log of this race)
     return Object.assign(H, { dev: F ? F.dev : devKoda(), devIme: F ? F.devIme : devIme(), date, dn, zvok: F ? F.zvok : zvok() });   // (zvok: how the race's sound stood)
   }
   const stampOf = (d) => d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes());
@@ -1379,7 +1381,7 @@ const Napake = (function () {
       pojdi: (t, k, cam) => { if (!G || !G.replay()) return false; G.view(k == null ? -1 : k, cam); G.seek(t); return true; },
       kje: (t, k) => (G ? G.where(t, k) : null),
       slika: (max) => { const c = G && G.replay() && G.shot(max || 1280); return c ? c.toDataURL('image/png') : null; } },
-    get dnevnik() { return D.l.map(e => Object.assign({}, e, { tukaj: !!(e[REC] && G && e[REC] === G.rec()) })); },   // (tukaj: of this race's recording)
+    get dnevnik() { return D.l.map(e => Object.assign({}, e, { tukaj: !!(e[REC] && G && e[REC] === rid(G.rec())) })); },   // (tukaj: of this race's recording)
     get samodejne() { return samodejne().map(f => ({ id: f.id, kind: f.kind, t: f.t, k: f.k, val: f.val, opis: f.opis, st: f.st })); },
     get iskanje() { return { i: A.i, n: A.rec ? A.rec.frames.length : 0, done: !!A.rec && A.i >= A.rec.frames.length }; },
     get on() { return !!M; },

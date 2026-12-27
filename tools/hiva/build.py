@@ -20,6 +20,8 @@ def sidx(d): return int(round(d / STEP)) % NP # metres after the start line -> t
 
 def sstep(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 
+GATE = (2.0, 1945, 1984, 2004, 2034)   # [metres to the left, from, all of it from .. to, back on the old line] (points * STEP after the start line)
+
 def game_line():
     """the data's line, the corners rounded a little (sigma 6 m) and the two square jogs on the west side, where the route crosses the square
     before the west gate (the data's s 15-70 and 180-250), rounded into quick bends (sigma 15 m); rotated so that points[0] is the start line"""
@@ -29,21 +31,23 @@ def game_line():
     w = np.maximum(np.minimum(sstep(5, 25, s), sstep(85, 65, s)), np.minimum(sstep(165, 185, s), sstep(265, 245, s)))
     Q = A * (1 - w[:, None]) + B * w[:, None]
     Q = np.roll(Q, -K0, axis=0); Q -= Q[0]   # (origin = the start line)
-    return Q
+    # past the east gate's outer face the line moves GATE[0] m to the left, away from the gate, which leaves the road its 9 m there (the user's
+    # choice of 25. 12. 2026); eased in and out, every other point stays where it was
+    d = np.arange(NP) * STEP; m, a0, a1, b0, b1 = GATE; f = m * np.minimum(sstep(a0, a1, d), sstep(b1, b0, d))
+    t = np.roll(Q, -1, 0) - np.roll(Q, 1, 0); t /= np.hypot(t[:, 0], t[:, 1])[:, None]
+    return Q + np.stack([t[:, 1], -t[:, 0]], 1) * f[:, None]   # (left of the way they drive: x east, z south)
 
 def heights(): return np.roll(H0, -K0)
 
-# ---- half widths by road (metres after the start line): the real streets in proportion, widened to race width ----
+# ---- half widths by road (metres after the start line): the real streets in proportion, widened to race width, 9 m at least (25. 12. 2026) ----
 def dd(s): return round((s - S_START) % L, 1)
 WIDTHS = [  # [from, to, half width] (the data's s)
     (2785, 3046 + 35, 4.6),   # the street along the west wall to the square (the start)
     (35, 200, 5.2),           # the square before the west gate (paved, open)
-    (200, 537, 4.4),          # the lane along the north-west wall
+    (200, 537, 4.5),          # the lane along the north-west wall
     (537, 767, 5.0),          # the road past the north gate
     (767, 1541, 4.6),         # the streets of the outer town to the east
-    (1541, 1896, 4.4),        # the lanes back to the east gate
-    (1896, 1937, 2.9),        # the service lane round the corner of the east gate's outer face (OSM: its centre ~3.5 m from the gate)
-    (1937, 2006, 4.4),        # the lane on to the east side
+    (1541, 2006, 4.5),        # the lanes back to the east gate, the service lane round the corner of its outer face (GATE) and on to the east side
     (2006, 2785, 4.6),        # down the east side and along the south wall
 ]
 def widths():
@@ -108,15 +112,22 @@ DESC_EN = ('A city course in Khiva in Uzbekistan, a lap round the walls of Itcha
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
 
+def kept(src, a, b):
+    """the part of the track file from a to b (not with it): what other tools wrote there, kept as it is"""
+    i = src.index(a); return src[i:src.index(b, i)].replace('%', '%%')
+
 def build_track():
     P = game_line(); Hs = heights()
+    path = os.path.join(ROOT, 'js', 'tracks', 'hiva.js'); old = open(path).read()
+    bars = kept(old, '  // the barriers in front of the walls of Itchan Kala', '  const HV_H = '); walls = kept(old, '    walls: HV_BAR', '    widths: ')
+    roads = kept(old, '    // roads for the look only', '    points: [')   # (tools/cesta/izvoz.py)
     pts = ','.join('[%s,%s]' % (f1(round(x, 1)), f1(round(z, 1))) for x, z in P)
     hvh = ','.join(str(int(round(v * 10))) for v in Hs)   # every 5 m from the start line, decimetres above the sea
     names = []
     for lab, s, lines in NAMES:
         x, z = float(P[sidx(dd(s)), 0]), float(P[sidx(dd(s)), 1])
         names.append('      [%s, %s, %s, %s],' % (json.dumps(lab, ensure_ascii=False), f1(round(x, 1)), f1(round(z, 1)), json.dumps(lines)))
-    src = '''/* Track definition 'hiva'. index.html loads the track files before js/core.js, in the order of the track menu. */
+    src = ('''/* Track definition 'hiva'. index.html loads the track files before js/core.js, in the order of the track menu. */
 var TRACK_DEFS = TRACK_DEFS || [];
 (function () {
   // Hiva, Uzbekistan: a city course on today's streets round the walls of Itchan Kala, the old town of Khiva (docs/proge/hiva.md), clockwise:
@@ -126,14 +137,14 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // the game's model, assets/landmarks/hiva.glb (World.znamenitost), the world builder's simpler one until it is read. They drive on the right.
   // Centre line: OpenStreetMap (© OpenStreetMap contributors, ODbL) by tools/proga-podatki.py (tools/hiva/config.json), the corners rounded
   // (sigma 6 m), the two square jogs across the square before the west gate rounded into quick bends; metres, origin = the start line, x east,
-  // z south. GENERATED by tools/hiva/build.py (edit the names, widths and text there).
+  // z south; past the east gate the line is 2 m farther left, away from the gate (a road 9 m wide). GENERATED by tools/hiva/build.py (edit the names, widths and text there).
   // Heights (HV_H): Copernicus DEM GLO-30 less the tree crowns (Meta / WRI canopy height) and the buildings (OSM), smoothed; every 5 m from the
   // start line, decimetres above the sea (the oasis is flat: 93-99 m). Widths: the real streets in proportion, widened to race width. The names:
   // places and plain descriptions only (the streets bear people's names: none on the HUD).
   // Data: the OSM-derived data in this file under the ODbL 1.0; the heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and
   // © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved; the canopy: Meta and
   // World Resources Institute, High Resolution Canopy Height Maps (CC BY 4.0).
-  const HV_H = [%(hvh)s];
+''' + bars + '''  const HV_H = [%(hvh)s];
   TRACK_DEFS.push({
     look: { fog: 0xe2d8c4, sun: 0xfff0d2, sunI: 1.28, sky: 0xa9c4e0, gnd: 0x8a7656, hemiI: 0.6, tint: [1.04, 1.0, 0.94], sat: 1.04, sunOff: [70, 88, -40], split: [[0.97, 1.0, 1.05], [1.05, 1.0, 0.94]] },   // Khiva: a dry, dusty afternoon in the oasis, the sun high
     say: 'Khiva',
@@ -142,21 +153,22 @@ var TRACK_DEFS = TRACK_DEFS || [];
     zivali: { a: ['stork'], t: [], city: true },
     noAnimals: true,   // (a circuit has no animals: the user's choice of 24. 11. 2026, World.noAnimals, js/world-zivali.js)
     id: 'hiva', name: 'Hiva, Uzbekistan', theme: 'hiva', laps: 3, halfWidth: 4.6,
+    recId: 'hiva2',   // (the road at least 9 m wide, its line 2 m farther from the east gate, 25. 12. 2026: the old times stay apart)
     desc: %(desc)s,
     en: { name: 'Khiva, Uzbekistan', desc: %(desc_en)s },
     start: [0, 0], runoff: 0.42, inner: 2.6, side: 3.0, noCurbs: true, noGravel: true, offSurface: 'paving', gradeForce: true, elevSmooth: 16, realKm: %(km)s,
     elev: HV_H.map((h, i) => [i / HV_H.length, h / 10]),
-    widths: %(widths)s,
+''' + walls + '''    widths: %(widths)s,
     // places on the HUD ([label, x, z, the commentator's lines]; the descriptive labels have their English in js/lang.js)
     names: [
 %(names)s
     ],
-    points: [%(pts)s]
+''' + roads + '''    points: [%(pts)s],
   });
 })();
-''' % dict(km='%.2f' % (L / 1000), hvh=hvh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN), widths=json.dumps(widths()),
+''') % dict(km='%.2f' % (L / 1000), hvh=hvh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN), widths=json.dumps(widths()),
            names='\n'.join(names), pts=pts, comm=json.dumps(COMM))
-    path = os.path.join(ROOT, 'js', 'tracks', 'hiva.js'); open(path, 'w').write(src)
+    open(path, 'w').write(src)
     print('wrote', path, len(src) // 1024, 'KB;', NP, 'points; corners', [round(float(np.degrees(a)), 0) for a in sharp(P)][:6])
 
 def sharp(P):

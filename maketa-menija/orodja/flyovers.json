@@ -1399,17 +1399,24 @@
  [
   "ghoufi",
   {
-   "kbps": 700,
-   "speed": 60,
-   "back": 75,
-   "up": 48,
-   "ahead": 38,
-   "fogNear": 165,
-   "fogFar": 630,
-   "places": [],
+   "kbps": 450,
+   "places": [
+    {
+     "n": "Balcon de Ghoufi",
+     "d": 615
+    },
+    {
+     "n": "Canyon Rim",
+     "d": 1135
+    },
+    {
+     "n": "Last Picnic Spot",
+     "d": 1960
+    }
+   ],
    "alt": [
-    724,
-    741
+    722,
+    729
    ]
   }
  ],

@@ -46,7 +46,7 @@ GUESS = {
     'luanda': (-8.8266423, 13.2148354, 300),    # the road by Samba Bay, 120 m before the start (tools/luanda/luanda.json)
     'lusail': (25.4890496, 51.4497373, 300),    # the start / finish (tools/lusail/lusail.json)
     'mapileng': (23.252294, 105.3888758, 300),  # the QL4C up from Đồng Văn (tools/mapileng/mapileng.json)
-    'ghoufi': (35.0544, 6.1652, 300),       # the start on the canyon's rim road (tools/predogled/proge.json, sec); its place held by HOLD
+    'ghoufi': (35.0566, 6.1627, 300),       # the start on the canyon's rim road (tools/predogled/proge.json, sec); its place held by HOLD
     'izoard': (44.8395148, 6.7234205, 300),   # group 3 of the menu's maps, 27. 11.: the start of tools/proga/proge.json
     # (series 2 of kamera 2, 8. 12.: the origin known, lat0 / lon0 of tools/<id>/<id>.json; Cusco the first point of tools/cusco/config.json)
     'aguascalientes': (21.7217705, -102.3285706, 300),
@@ -84,9 +84,9 @@ GUESS = {
     'medeu': (43.16007, 77.05761, 1000), 'tapini': (-8.424726, 146.957596, 1000),
     'hakone': (35.2336134, 139.1046511, 30),   # the start line, the origin of the game's frame (docs/proga-hakone.md, »Okvir igre«); held by HOLD
 }
-# a place held after the fit: on Ghoufi's short, almost flat road the heights alone put the start and the finish 35 m west of OSM's line
-# (tools/predogled/proge.json, sec), the same at both ends; the turn and the height offset stay the fit's
-HOLD = {'ghoufi': {'lat0': 35.054441, 'lon0': 6.165218},
+# a place held after the fit: on Ghoufi's almost flat road the heights alone put it 18 m off the game's own frame, which lies on OSM's line
+# (js/tracks/ghoufi.js, tools/proga-uvoz.mjs; no turn); the height offset stays the fit's
+HOLD = {'ghoufi': {'lat0': 35.056613, 'lon0': 6.162668, 'rot': 0.0},
         'koli': {'lat0': 63.116401, 'lon0': 29.784939, 'rot': 0.0},   # (the longer Koli: its origin in js/tracks/koli.js, x east, z south)
         'hakone': {'lat0': 35.2336134, 'lon0': 139.1046511, 'rot': 0.0},   # Hakone's frame known exactly: x east, z south from the start line
         # (series 2, 8. 12.: the game's line is the line of tools/<id>/<id>.json, x east, z south: its lat0 / lon0; Buriram's and Ella's moved

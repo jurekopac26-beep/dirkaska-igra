@@ -2898,3 +2898,22 @@ Svetilko ob ograji (7), mejo vrtenja v fiziki Nova (8) in udarec v zadnji vogal 
 Vzdržljivost po vseh popravkih je v »Predlogi«, 3. Prizori s trkom iz `tests/golden.test.js` (80 prog × 4 postavitve, klasična fizika) po popravkih vsi izpolnijo pogoj testa (vsaj 20 % škode, vsaj en odpadel del, na progah z boksi še popravilo): 320 od 320. V `tests/golden/trki.json` se spremeni 10 odtisov, vsi `/real`: popravek 1 `knock/stand`, `knock/tbone-front-120`, `knock/tbone-rear-60`, `knock/head-off-120`, `knock/rear-off-120`; popravek 3 `prop/cone-120`, `prop/tyre-60`, `prop/bale-120`, `prop/bstack-60`, `prop/lamp-60`.
 
 Testi: `tests/trki.test.js` (delež mase, 12 mest v koraku, predmeti), `tests/promet-trki.test.js` (promet, 12 mest v koraku), `tests/drsenje.test.js` (jeklena ograja) in `tests/cisterna.test.js` (nalet cisterne); vsak brez svojega popravka pade.
+
+### Ponovno preverjeno (25. 12. 2026, veja `trki/m4-realizem-b-2512`)
+
+M4 stoji na M3 (`3d6fe8ddc`); združen je `main` `dc4e80e`. Koda sprememb 1–8 je nespremenjena, vsaka je znova izmerjena proti igri z M3 in brez M4.
+
+- **Vožnja brez stika**: `tools/trki/brez-dotika.mjs`, 56 od 56 prizorov (Klasična in Nova, Simulacija in Realistična, suho in dež, prikolica, dirke do prvega stika) je do bita enakih kot brez M4 in kot na `main`.
+- **Samo Realistična**: v prizorih `tests/golden/trki.json` M4 spremeni 10 prizorov, vsi so `real`. V 560 prizorih `tests/golden.test.js` M4 ne spremeni nobenega.
+- **Meritve** potrdijo tabele zgoraj, razen pri cisterni v fiziki Nova: brez vnosa je poškodba pri 30° in 200 km/h 23 → 17 % (v tabeli 25 → 18), pri 15° in 200 km/h pa 7 → 7 % (v tabeli 15 → 11).
+- **Goldni** (na veji niso osveženi): `tests/golden/trki.json` (M3 in M4) ter `tests/golden/proge/*.json`, del `sim` (449 prizorov, samo M3; od tega je odvisen tudi `tests/odpadli-deli.test.js`).
+
+Slike pred in po (kamera za avtom), na veji `trki/m4-realizem-2512` v `docs/slike/trki-m4/`:
+
+| slika | kaj kaže | +0,30 s pred → po |
+|---|---|---|
+| `trk-od-zadaj-25-odstotkov.jpg` | 200 km/h v stoječi avto, prekrivanje 25 %, Klasična | avto 122 → 90 km/h, zasuk 4° → 52°; zadeti 61 → 84 km/h, 25° → 3° |
+| `t-trk-zadnja-os-nova-fizika.jpg` | 200 km/h v bok pri zadnji osi, Nova | 81 → 80 km/h, zasuk 6° → 26° |
+| `jeklena-ograja-20-stopinj.jpg` | jeklena ograja, 95 km/h pod 20°, Klasična, brez vnosa | 61 → 60 km/h; razlika je na sliki komaj vidna |
+
+Za spremembe 1, 3, 4, 6 in 7 slik ni, ker `tools/trki/slike.mjs` nima prizora z rečmi ob progi, prometom ali cisterno.
