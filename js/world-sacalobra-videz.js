@@ -27,6 +27,7 @@
   LK.shoulderAt = () => 0;   // (the strip beside the asphalt goes into the verge's own mesh, in the verge's colour: no orange band, its meshes saved)
 
   // round 4: the limestone and the ground, for everything the shared builder makes of them
+  LK.noCentre = [[61, 215]];   // (phase 3: no centre line round the knot's loop, past the bridge and back to it: OpenStreetMap way 453466724, lane_markings=no)
   LK.rockCols = [[0.47, 0.475, 0.465], [0.53, 0.53, 0.51], [0.42, 0.425, 0.42], [0.53, 0.5, 0.455], [0.49, 0.48, 0.45], [0.51, 0.515, 0.505]]; LK.rock = [0.52, 0.52, 0.505];
   const GARIGA = [0.48, 0.44, 0.315], KAMEN = [0.53, 0.545, 0.55];
   const field = (x, z, k) => 0.5 + 0.25 * Math.sin(x * 0.11 + k + 1.7 * Math.sin(z * 0.07 + k)) + 0.25 * Math.sin(z * 0.13 - k + 1.7 * Math.sin(x * 0.09 - k));

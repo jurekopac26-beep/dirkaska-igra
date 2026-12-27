@@ -50,6 +50,9 @@ let rim = 0; for (const m of rob) { const K = m.geometry.attributes.color; for (
 check('the rims end in nothing (soft, not cut)', rim > verts * 0.4, `${(100 * rim / verts).toFixed(0)} % of the vertices`);
 check('the budget: the ribbon to 50 thousand vertices, the tufts and stones to 30 thousand', verts <= 50000 && st.tufts * 15 + st.stones * 36 <= 30000, `${verts}, ${st.tufts * 15 + st.stones * 36}`);
 
+// phase 3: the cliffs by the road broken up (ledges, cracks), no centre line round the knot's loop
+const cl = out.sacalobra; check('phase 3: the high cliffs have ledges and cracks, the loop has no centre line', !!cl && cl.big >= 15 && cl.cracks > 50 && JSON.stringify(ctx.World.api.PL_LOOK.sacalobra.noCentre) === '[[61,215]]', JSON.stringify(cl && [cl.cliffs, cl.big, cl.cracks]));
+
 // round 3: the retaining walls' faces, by the sun of the track's own look: the shaded ones lifted (they were as dark a colour as the sunny ones), all in range
 const look = C.TRACK_DEFS ? C.TRACK_DEFS.find(d => d.id === 'sacalobra').look : null, off = look ? look.sunOff : [-92, 80, 26], sl = Math.hypot(...off), sum = { shade: [0, 0], sun: [0, 0] }; let odd = 0;
 const own = []; scene.traverse(q => { if (q.isMesh && (out.ownTex || []).includes(q.material.map) && q.geometry.attributes.color && q.geometry.attributes.normal) own.push(q); });

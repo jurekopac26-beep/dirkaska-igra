@@ -2,7 +2,8 @@
    WORLD — Sa Calobra, Spain (docs/proge/sacalobra.md): the limestone by the road, in the shared world of the mountain passes
    (js/world-prelaz.js: PL_LOOK.sacalobra, its L.extra). The cliffs OpenStreetMap maps within ~220 m of the road (natural=cliff: the line
    along the top, the face on the right of the way) as grey limestone faces, the dark streaks the water leaves down them, ochre stains,
-   the garrigue on their crests; how high from the public elevation model (Copernicus DEM GLO-30: the drop across each line, a little more
+   the garrigue on their crests; the high ones broken up (the user's choice of 24. 12. 2026: ledges, cracks, an uneven crest, and the
+   biggest boulders within 22 m of the road the same, L.crag); how high from the public elevation model (Copernicus DEM GLO-30: the drop across each line, a little more
    than half of it standing as rock, the rest left to the terrain's own slope). With them the dry-stone terraces (barrier=retaining_wall:
    a face of 1.2–2.2 m, as OSM gives no height; the level strip behind it) and the field walls (barrier=wall, ~1.2 m). Only to look at:
    nothing stands where a car can go (behind the stone walls along the road, 1.2 m past the barrier line; 7 m where none stands and the
@@ -14,8 +15,9 @@
   const API = World.api;
   const { caGround, clamp, vrDist, vrNear } = API;
   let LOD, T;   // (World's, for the build under way)
-  API.sync.push(() => { ({ LOD, T } = API); ST = null; EXC = null; });   // (free the last build's grids at the next build, whichever world it is: O-1-31, 5)
+  API.sync.push(() => { ({ LOD, T } = API); ST = null; EXC = null; CRAG.n = CRAG.plain = CRAG.t = 0; });   // (free the last build's grids at the next build, whichever world it is: O-1-31, 5)
   const LOOK = API.PL_LOOK.sacalobra;
+  const CRACK = 0.14, CRAG_R = 1.9, CRAG_D = 22;   // (the share of a high face's steps with a crack)
 
   // the cliffs: [the drop by the DEM (m), x,z, x,z, …] (OSM natural=cliff: the line along the top, the face right of the way it is drawn)
   const CLIFF = [
@@ -181,14 +183,19 @@
     return dd >= need ? null : [need - dd + 0.3, T.nx[i] * side, T.nz[i] * side];
   }
 
-  // the cliffs: per station (every ~3.2 m along the line) a column of four points from the foot (buried 1.5 m) up the face, leaning back a
-  // little, to the crest; then a rounded shoulder and the crest's back into the slope (till the ground comes up to it, at most 10.5 m,
+  // the cliffs: per station (every ~3.2 m along the line) a column of points from the foot (buried 1.5 m) up the face, leaning back a
+  // little, to the crest; then a shoulder and the crest's back into the slope (till the ground comes up to it, at most 10.5 m,
   // never toward the road; where it does not, its back falls to the ground, bare rock). A station too near the road moves away from it (at
-  // most 14 m), else it drops; the faces taper to the ends of a run
+  // most 14 m), else it drops; the faces taper to the ends of a run.
+  // The user's choice b, 24. 12. 2026 (broken rock, not smooth faces cut level): a face of 6 m and more has a station every 2.1 m, a
+  // ledge (two from 10 m: the wall under it, the ledge, the wall above; how high and how wide a ledge is changes along the face, in
+  // places none), cracks (two stations more inside a step: the groove set back into the rock and its top lower, a dark cleft down the
+  // face and a notch in the crest) and an uneven crest (the top edge a fifth of the height up and down from station to station, the
+  // shoulder a block of up to 1.3 m). All of it inside the outline it had: no point farther out than the foot, which stands where it stood
   function cliffs(scen, st) {
     const R = LOOK.rockCols, warm = LOOK.rockWarm, lich = LOOK.lichen, shrub = LOOK.shrub, rows = [0, 0.38, 0.72, 1];
     CLIFF.forEach((c, ci) => {
-      const pts = resample(c, 1, 3.2), H0 = clamp(c[0] * 0.55, 4, 18);
+      const H0 = clamp(c[0] * 0.55, 4, 18), big = H0 >= 6, nl = H0 >= 10 ? 2 : 1, pts = resample(c, 1, big ? 2.1 : 3.2), clear = (x, z, nx, nz) => { for (const o of [1.4, 0, -0.18 * H0 * 1.25]) if (push(x + nx * o, z + nz * o)) return false; return !EXC(x, z); };
       const S = pts.map((p) => {
         const nx = -p.tz, nz = p.tx;   // (the face: right of the way)
         if (vrDist(p.x, p.z) > LOD.cap(260)) return null;
@@ -203,44 +210,109 @@
         return { x: p.x + ox, z: p.z + oz, s: p.s, nx, nz, e: 0 };
       });
       runs(S, 3);
+      // the cracks: in a step well inside a run, a lip and the groove behind it (set back 1–2.2 m, where the rock has that room)
+      if (big) for (let q = S.length - 2; q >= 0; q--) {
+        const A = S[q], B = S[q + 1]; if (!A || !B || Math.min(A.e, B.e) < 7 || hsh(Math.round(A.s * 10), ci * 43 + 11) > CRACK) continue;
+        const at = (f, back) => { let nx = A.nx + (B.nx - A.nx) * f, nz = A.nz + (B.nz - A.nz) * f; const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l;
+          return { x: A.x + (B.x - A.x) * f - nx * back, z: A.z + (B.z - A.z) * f - nz * back, s: A.s + (B.s - A.s) * f, nx, nz, e: Math.min(A.e, B.e), g: back }; };
+        const lip = at(0.3, 0), gr = at(0.52, 1 + 1.2 * hsh(Math.round(A.s * 10), ci * 43 + 12));
+        if (!clear(gr.x, gr.z, gr.nx, gr.nz)) continue;
+        S.splice(q + 1, 0, lip, gr); st.cracks++;
+      }
+      const N = big ? 4 + nl : 4;
       for (const A of S) {
         if (!A) continue;
-        const { x, z, nx, nz } = A, u = clamp(A.e / 12, 0, 1), k10 = Math.round(A.s * 10);
+        const { x, z, nx, nz } = A, u = clamp(A.e / 12, 0, 1), k10 = Math.round(A.s * 10), h = (k) => hsh(k10, ci * 31 + k);
         let H = H0 * (0.12 + 0.88 * u * u * (3 - 2 * u)) * (0.75 + 0.5 * n1(A.s / 9, ci * 7 + 1));
+        H *= 1 + u * ((n1(A.s / 4.3, ci * 29 + 2) - 0.5) * 0.24 + (h(20) > 0.7 ? 0.08 : h(20) < 0.2 ? -0.07 : 0)) - (A.g ? 0.16 : 0);   // (the crest up and down; a crack's top lower)
         const g0 = caGround(x, z), gF = caGround(x + nx * 1.4, z + nz * 1.4);
-        let yT = g0 + H;
-        const r = vrNear(x, z); if (r.i >= 0 && (T.px[r.i] - x) * nx + (T.pz[r.i] - z) * nz < 0) yT = Math.min(yT, T.hy[r.i] - 0.9);   // (a road along the top: the rock not above it)
+        let yT = g0 + H, cap = false;
+        const r = vrNear(x, z); if (r.i >= 0 && (T.px[r.i] - x) * nx + (T.pz[r.i] - z) * nz < 0 && yT > T.hy[r.i] - 0.9) { yT = T.hy[r.i] - 0.9; cap = true; }   // (a road along the top: the rock not above it)
         H = Math.max(0.6, yT - g0); yT = g0 + H;
-        const yF = Math.min(g0, gF) - 1.5, lean = 0.18 * H, fx = x + nx * 1.4, fz = z + nz * 1.4, tx = x - nx * lean, tz = z - nz * lean, V = [];
-        for (let k = 0; k < 4; k++) {
+        const yF = Math.min(g0, gF) - 1.5, lean = 0.18 * H, D = 1.4 + lean, Ht = yT - yF, V = [], at = (o, y) => [x + nx * o, y, z + nz * o];
+        if (big) {
+          // the ledges: the one at 0.3–0.6 of the height, of two the lower at 0.18–0.38 and the upper at 0.56–0.76; together up to 0.62 of
+          // the way the face leans back (the walls the steeper for it)
+          const W = [], jy = Math.min(1, Ht / 9); let ws = 0, wd = 0, tb = 0;
+          for (let i = 0; i < nl; i++) { W.push(clamp((n1(A.s / 7.5, ci * 59 + 6 + i * 5) - 0.3) * 1.5, 0, 0.62 / nl) * u); ws += W[i]; }
+          const sl = D * (1 - ws); A.w = [];
+          V.push(at(1.4, yF));
+          for (let i = 0; i < nl; i++) {
+            const te = nl === 1 ? 0.3 + 0.3 * n1(A.s / 19, ci * 53 + 4) : i ? 0.56 + 0.2 * n1(A.s / 17, ci * 53 + 9) : 0.18 + 0.2 * n1(A.s / 19, ci * 53 + 4);
+            V.push(at(Math.min(1.4, 1.4 - sl * te - D * wd + 0.5 * (h(23 + i * 4) - 0.5)), yF + Ht * te + 0.6 * jy * (h(24 + i * 4) - 0.5)));
+            tb = te + 0.03 + 0.04 * h(21 + i * 4); wd += W[i]; A.w.push(D * W[i]);
+            V.push(at(1.4 - sl * tb - D * wd, yF + Ht * tb + 0.5 * jy * (h(25 + i * 4) - 0.5)));
+          }
+          if (nl === 1) { const o2 = 1.4 - sl * tb - D * wd, t3 = tb + (1 - tb) * (0.4 + 0.25 * h(22)); V.push(at(clamp(o2 - sl * (t3 - tb) + 0.9 * (h(26) - 0.5), -lean, o2), yF + Ht * t3 + 0.8 * jy * (h(27) - 0.5))); }
+          V.push(at(-lean, yT));
+        } else for (let k = 0; k < 4; k++) {
           const t = rows[k], j = k === 1 || k === 2 ? 1 : 0, a = (hsh(k10, ci * 31 + k) - 0.5) * j, b = (hsh(k10, ci * 37 + k) - 0.5) * j;
-          V.push([fx + (tx - fx) * t + nx * a * 1.2, k ? yF + (yT - yF) * t + b * 0.8 : yF, fz + (tz - fz) * t + nz * a * 1.2]);
+          V.push(at(1.4 - D * t + a * 1.2, k ? yF + Ht * t + b * 0.8 : yF));
         }
+        const tx = x - nx * lean, tz = z - nz * lean;
         let bk = 0, yE = null;
         for (let d = 1.5; d <= 10.5; d += 1.5) { const qx = tx - nx * d, qz = tz - nz * d; if (push(qx, qz)) break; bk = d; const g = caGround(qx, qz); if (g >= yT - 0.3) { yE = g - 0.25; break; } }
         if (bk < 1.5) bk = 1.2;
-        const ex = tx - nx * bk, ez = tz - nz * bk, sh = Math.min(1.6, bk * 0.4);
+        const ex = tx - nx * bk, ez = tz - nz * bk, sh = Math.min(1.6, bk * 0.4) * (big ? 0.7 + 0.6 * h(28) : 1);
         A.flat = yE != null;   // (the crest runs into the slope behind; else its back falls to the ground, bare rock)
         if (yE == null) yE = caGround(ex, ez) - 0.5;
-        V.push([tx - nx * sh, yT + 0.2 + 0.35 * hsh(k10, ci * 41), tz - nz * sh], [ex, yE, ez]);
+        const blk = big && !cap && !A.g ? 1.3 * u * h(29) * h(29) : 0.35 * hsh(k10, ci * 41);   // (the shoulder: a block on the crest)
+        V.push([tx - nx * sh, yT + 0.2 + blk, tz - nz * sh], [ex, yE, ez]);
         A.V = V;
       }
       for (let q = 0; q + 1 < S.length; q++) {
         const A = S[q], B = S[q + 1]; if (!A || !B) continue;
         const sm = (A.s + B.s) / 2, g = scen.get((A.x + B.x) / 2, (A.z + B.z) / 2), base = R[Math.floor(hsh(Math.round(sm / 7), ci * 13) * R.length)];
-        const streak = 0.8 + 0.2 * n1(sm / 2.3, ci * 17 + 3), ochre = clamp((n1(sm / 15, ci * 19 + 5) - 0.55) * 3, 0, 0.7);
+        const streak = (0.8 + 0.2 * n1(sm / 2.3, ci * 17 + 3)) * (A.g || B.g ? 0.72 : 1), ochre = clamp((n1(sm / 15, ci * 19 + 5) - 0.55) * 3, 0, 0.7), kq = Math.round(sm * 10);
         const inside = [(A.V[1][0] + B.V[1][0]) / 2 - (A.nx + B.nx) * 4, (A.V[1][1] + B.V[1][1] + A.V[2][1] + B.V[2][1]) / 4, (A.V[1][2] + B.V[1][2]) / 2 - (A.nz + B.nz) * 4];
-        for (let k = 0; k < 3; k++) g.quadO(A.V[k], B.V[k], B.V[k + 1], A.V[k + 1], mul(mix(base, warm, ochre * (k === 1 ? 1 : 0.6)), streak * [0.82, 0.95, 1.04][k]), inside);
+        for (let k = 0; k + 1 < N; k++) {
+          const li = big && (k & 1) && k < 2 * nl ? (k - 1) / 2 : -1, led = li < 0 ? 0 : clamp((A.w[li] + B.w[li]) / 2, 0, 1);   // (a ledge's top: lighter, lichen and a little of the garrigue)
+          const col = led ? mul(mix(mix(base, lich, 0.35 * led), shrub, 0.22 * led * hsh(kq, ci * 61 + k)), streak * (0.95 + 0.13 * led))
+            : mul(mix(base, warm, ochre * (k === 0 || k === N - 2 ? 0.6 : 1)), streak * (k === 0 ? 0.8 : k === N - 2 ? 1.04 : 0.9 + 0.06 * hsh(kq, ci * 71 + k)));
+          if (hsh(kq, ci * 67 + k) < 0.5) g.quadO(A.V[k], B.V[k], B.V[k + 1], A.V[k + 1], col, inside); else g.quadO(B.V[k], B.V[k + 1], A.V[k + 1], A.V[k], col, inside);   // (the quad cut either way: facets, not a grid)
+        }
         // the crest: the rock's own grey with lichen; where it runs into the slope, a little of the garrigue on it, else its back bare rock
-        const crest = mix(base, lich, 0.35), green = clamp((n1(sm / 11, ci * 23 + 7) - 0.45) * 1.2, 0, 0.35), bare = mul(mix(base, lich, 0.2), 0.9);
+        const crest = mul(mix(base, lich, 0.35), A.g || B.g ? 0.7 : 1), green = clamp((n1(sm / 11, ci * 23 + 7) - 0.45) * 1.2, 0, 0.35), bare = mul(mix(base, lich, 0.2), 0.9);
         const backA = A.flat ? mix(crest, shrub, green) : bare, backB = B.flat ? mix(crest, shrub, green) : bare;
-        g.quadUp(A.V[3], B.V[3], B.V[4], A.V[4], [crest, crest, crest, crest]);
-        g.quadUp(A.V[4], B.V[4], B.V[5], A.V[5], [crest, crest, backB, backA]);
-        st.faceM += B.s - A.s;
+        g.quadUp(A.V[N - 1], B.V[N - 1], B.V[N], A.V[N], [crest, crest, crest, crest]);
+        g.quadUp(A.V[N], B.V[N], B.V[N + 1], A.V[N + 1], [crest, crest, backB, backA]);
+        st.faceM += B.s - A.s; st.faceT += 2 * (N + 1);
       }
-      st.cliffs++;
+      st.cliffs++; if (big) st.big++;
     });
   }
+
+  // the crags and the big blocks by the road (js/world-prelaz.js builds them: L.crag gives it this in place of World's plain 7-sided
+  // block, for a stone at least 1.9 m in half-width within 22 m of the road: CRAG_R, CRAG_D). The user's choice b, 24. 12. 2026: broken rock. The plain
+  // block's three rings (the same random numbers in the same order: all else stays where it stood), then between each two points of a
+  // ring one more, the middle of the edge drawn in toward the stone's axis (two of the seven sides deep: cracks, dark down the stone), a
+  // ledge between the middle ring and the top, the top's edge uneven. No point outside the plain block's outline
+  const CRAG = { n: 0, plain: 0, t: 0 };
+  function crag(g, cx, cy, cz, rx, ry, rz, rot, col, r_, jit, flat) {
+    const c = Math.cos(rot), s = Math.sin(rot), yb = cy - 0.4 * ry, yt = cy + (flat == null ? 0.6 : flat) * ry, ym = yb + (yt - yb) * 0.52, n = 7;
+    const ring = (y, f) => { const out = []; for (let k = 0; k < n; k++) { const a = (k + (r_() - 0.5) * 0.5) / n * Math.PI * 2, kk = f * (1 + (r_() - 0.5) * jit), lx = Math.cos(a) * rx * kk, lz = Math.sin(a) * rz * kk; out.push([cx + lx * c - lz * s, y + (r_() - 0.5) * jit * ry * 0.3, cz + lx * s + lz * c]); } return out; };
+    const B = ring(yb, 0.86), M = ring(ym, 1.0), U = ring(yt, 0.6);
+    const k0 = Math.round(cx * 9), k1 = Math.round(cz * 9), h = (a, b) => hsh(k0 + a * 131, k1 + b * 17), c1 = Math.floor(h(1, 1) * n), c2 = (c1 + 3 + Math.floor(h(1, 2) * 2)) % n;
+    const sd = [];   // (the side each ring point starts: the two cracked sides get a point in the middle, drawn in toward the axis, the other five stay one face wide: nine points a ring)
+    const fine = (R, ri) => { const out = []; sd.length = 0; for (let q = 0; q < n; q++) { const a = R[q], b = R[(q + 1) % n]; out.push(a); sd.push(q); if (q !== c1 && q !== c2) continue;
+      const d = 0.2 + 0.12 * h(q, ri + 20), mx = (a[0] + b[0]) / 2, mz = (a[2] + b[2]) / 2; out.push([mx + (cx - mx) * d, (a[1] + b[1]) / 2 + (h(q, ri + 40) - 0.5) * 0.12 * ry, mz + (cz - mz) * d]); sd.push(q); } return out; };
+    const B2 = fine(B, 1), M2 = fine(M, 2), U2 = fine(U, 3), m = M2.length, S1 = [], S2 = [], hT = yt - ym;
+    for (let i = 0; i < m; i++) {   // (the ledge: its edge a quarter to four tenths of the way in from the middle ring to the top's, its back up to 0.85; in places none)
+      const f1 = 0.22 + 0.16 * h(i, 5), w = clamp((h(i, 6) - 0.3) * 1.2, 0.04, 0.45), f2 = f1 + w, y = M2[i][1] + (U2[i][1] - M2[i][1]) * (0.3 + 0.3 * h(i, 7));
+      S1.push([M2[i][0] + (U2[i][0] - M2[i][0]) * f1, y, M2[i][2] + (U2[i][2] - M2[i][2]) * f1]); S2.push([M2[i][0] + (U2[i][0] - M2[i][0]) * f2, y + 0.06 * hT, M2[i][2] + (U2[i][2] - M2[i][2]) * f2]);
+      U2[i] = [U2[i][0], U2[i][1] + (h(i, 8) - 0.6) * 0.3 * hT, U2[i][2]];   // (the top's edge up and down)
+    }
+    const inn = [cx, (yb + yt) / 2, cz], top = [cx + (h(2, 1) - 0.5) * 0.3 * rx * 0.6, yt + (h(2, 2) - 0.3) * 0.22 * hT, cz + (h(2, 3) - 0.5) * 0.3 * rz * 0.6];
+    for (let i = 0; i < m; i++) {
+      const j = (i + 1) % m, q = sd[i], dark = q === c1 || q === c2 ? 0.7 : 1, sh = (k, b) => mul(col, k * dark * (0.93 + 0.14 * h(i, b)));
+      const Q = (a, b, k, bi) => { if (h(i, bi + 30) < 0.5) g.quadO(a[i], a[j], b[j], b[i], sh(k, bi), inn); else g.quadO(a[j], b[j], b[i], a[i], sh(k, bi), inn); };
+      Q(B2, M2, 0.82, 11); Q(M2, S1, 0.95, 12); Q(S2, U2, 0.93, 14);
+      const cs = sh(1.1, 13); g.quadUp(S1[i], S1[j], S2[j], S2[i], [cs, cs, cs, cs]);
+      const ct = sh(1.12, 15); g.triUp(U2[i], U2[j], top, [ct, ct, ct]);
+    }
+    CRAG.n++; CRAG.t += 9 * m;
+  }
+  LOOK.crag = (rx, x, z) => { if (rx >= CRAG_R && vrDist(x, z) <= CRAG_D) return crag; CRAG.plain++; return null; };
 
   // the knot's low limestone mound: closed all the way round (rings from the foot, buried in the elevation model's ground, up to a rounded
   // top; no back, no gap), behind the walls; light grey rock below, lichen and a little garrigue on top
@@ -326,15 +398,114 @@
     });
   }
 
+  // NIZKA, the vertex budget (900 thousand; a review's whole lap, 24. 12. 2026: over it at the knot). Three things no eye tells at their
+  // distance, this track's alone: 1. the pasture's small stones and cushions (js/world-prelaz.js, the plants' material; not its boulders) past 60 m each an
+  // octahedron in its box, with the trees' own LOD (API.treeLod: a chunk wholly past 60 m of the camera; a stone of 0.2 to 0.6 m is a
+  // few pixels there); 2. the pasture's tufts of grass past the same 60 m with three blades for nine, each three times as wide at its
+  // foot (the same area of grass); 3. the roadside's tufts and cushions (js/world-chase-bt6.js softScen: 256 m chunks named 'rob', never
+  // hidden) in the list Render hides by distance, as the pasture's tufts beside them are: a chunk gone only when all of it is past the
+  // detail's distance (its own sphere). A second review (driving, every step counted: over it between 190 and 240 m) added: 4. of each such
+  // chunk only what is within the detail's distance (the whole chunk was drawn for one near corner): its triangles listed twice in one
+  // index, in strips of 16 m across x and then across z, each frame the strips whose box is in reach, of the shorter of the two lists,
+  // as one draw range, so one mesh and one call as before (cells as meshes of their own, the first try: 15 to 20 calls more, over the
+  // 300 at night in a crowd at the hairpins); 5. the road's dark edges and the painted tyre marks (World's 'ao' and 'tyremarks', laid
+  // after the look, so listed at the first frame) hidden by distance as well; 6. the small stones hidden 45 m nearer than the list's
+  // distance (octahedra of a pixel or two there). FAR: the chunks of each (cells: the strips), in Render.world.sacalobra.far. Off with ?lodd=0, as the trees'
+  const FAR = { stones: 0, tufts: 0, rob: 0, cells: 0, marks: 0, near: 0 }, FAR_D = 60, TUFT_N = 3, ROB_C = 16, NEAR = 45;
+  const robSpan = (m) => {   // (a 256 m chunk of the roadside's tufts: its triangles listed twice in one index, in strips of ROB_C m across x and then across z, each strip with its box; one mesh and one call as before, drawn over the strips in reach of the shorter of the two lists)
+    const g = m.geometry, P = g.attributes.position, A = P.array, n = P.count; if (g.index || n % 3 || n < 6) return null;
+    const I = new Uint32Array(n * 2), ax = [];
+    for (let a = 0; a < 2; a++) { const map = new Map();
+      for (let t = 0; t < n; t += 3) { const i = t * 3 + a * 2, k = Math.floor((A[i] + A[i + 3] + A[i + 6]) / 3 / ROB_C);
+        let c = map.get(k); if (!c) map.set(k, c = { k, T: [], x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity }); c.T.push(t);
+        for (let v = 0; v < 3; v++) { const x = A[(t + v) * 3], z = A[(t + v) * 3 + 2]; if (x < c.x0) c.x0 = x; if (x > c.x1) c.x1 = x; if (z < c.z0) c.z0 = z; if (z > c.z1) c.z1 = z; } }
+      const S = [...map.values()].sort((p, q) => p.k - q.k); let at = a * n;
+      for (const c of S) { c.at = at; for (const t of c.T) { I[at++] = t; I[at++] = t + 1; I[at++] = t + 2; } c.T = null; }
+      ax.push(S); }
+    g.setIndex(new THREE.BufferAttribute(I, 1)); g.setDrawRange(0, n);
+    if (!g.boundingSphere) g.computeBoundingSphere();
+    return { m, g, ax, n, x: g.boundingSphere.center.x, z: g.boundingSphere.center.z, r: g.boundingSphere.radius, e: null, part: false };
+  };
+  const tuftFar = (g) => {   // (a blade: six vertices, its two sides; the foot's two points at y 0)
+    const P = g.attributes.position, nB = P.count / 6; if (g.index || nB !== Math.round(nB) || nB < TUFT_N * 2) return null;
+    const lo = new THREE.BufferGeometry(), st = Math.round(nB / TUFT_N);
+    for (const n in g.attributes) { const a = g.attributes[n], s = a.itemSize, A = new a.array.constructor(TUFT_N * 6 * s);
+      for (let b = 0; b < TUFT_N; b++) A.set(a.array.subarray(b * st * 6 * s, (b * st + 1) * 6 * s), b * 6 * s);
+      lo.setAttribute(n, new THREE.BufferAttribute(A, s, a.normalized)); }
+    const Q = lo.attributes.position.array;
+    for (let b = 0; b < TUFT_N; b++) { let mx = 0, mz = 0, n = 0; for (let k = b * 6; k < b * 6 + 6; k++) if (Q[k * 3 + 1] < 1e-6) { mx += Q[k * 3]; mz += Q[k * 3 + 2]; n++; }
+      if (!n) continue; mx /= n; mz /= n;
+      for (let k = b * 6; k < b * 6 + 6; k++) if (Q[k * 3 + 1] < 1e-6) { Q[k * 3] = mx + (Q[k * 3] - mx) * st; Q[k * 3 + 2] = mz + (Q[k * 3 + 2] - mz) * st; } }
+    lo.boundingSphere = g.boundingSphere.clone(); if (g.boundingBox) lo.boundingBox = g.boundingBox.clone(); return lo;
+  };
+  LOOK.farLod = ({ root, out, pMat, wMat, big, small }) => {
+    FAR.stones = FAR.tufts = FAR.rob = FAR.cells = FAR.marks = FAR.near = 0;
+    if (!LOD || LOD.tier !== 0) return;
+    const on = !(typeof location !== 'undefined' && /[?&]lodd=0(&|$)/.test(location.search || ''));
+    const sp = small && small.attributes.position, smalls = new Set(sp ? root.children.filter(m => m.isInstancedMesh && m.material === pMat && m.geometry.attributes.position === sp) : []);
+    if (API.treeLod) { const trees = out.treeLod || 0, pos = big && big.attributes.position;   // (the boulders, up to a few metres, keep their shape: held out of the swap)
+      const held = root.children.filter(m => m.isInstancedMesh && m.material === pMat && m.geometry.attributes.position === pos);
+      for (const m of held) m.material = wMat; API.treeLod(root, out, pMat); for (const m of held) m.material = pMat;
+      FAR.stones = out.treeLod || 0; out.treeLod = trees; }
+    const lite = new Map(), L = [];
+    if (on) for (const m of root.children) {
+      if (!m.isInstancedMesh || m.material !== wMat || !m.count) continue;
+      const g = m.geometry; if (!lite.has(g.attributes.position)) lite.set(g.attributes.position, API.ownRnd(() => tuftFar(g)));
+      const lo = lite.get(g.attributes.position); if (!lo) continue;
+      const e = m.matrix.elements, a = m.instanceMatrix.array, xz = new Float32Array(m.count * 2);
+      for (let k = 0; k < m.count; k++) { const x = a[k * 16 + 12], y = a[k * 16 + 13], z = a[k * 16 + 14]; xz[k * 2] = e[0] * x + e[4] * y + e[8] * z + e[12]; xz[k * 2 + 1] = e[2] * x + e[6] * y + e[10] * z + e[14]; }
+      L.push({ m, full: g, lo, xz });
+    }
+    FAR.tufts = L.length;
+    if (L.length) { const prevCam = out.dyn.afterCam, d2 = FAR_D * FAR_D;
+      out.dyn.afterCam = (cam, car) => {
+        if (prevCam) prevCam(cam, car);
+        const px = cam.position.x, pz = cam.position.z;
+        for (const c of L) { const Q = c.xz; let g = c.lo; for (let k = 0; k < Q.length; k += 2) { const dx = Q[k] - px, dz = Q[k + 1] - pz; if (dx * dx + dz * dz < d2) { g = c.full; break; } }
+          if (c.m.geometry !== g) c.m.geometry = g; }
+      }; }
+    if (!API.cullAdd) return;
+    const robs = []; root.traverse(m => { if (m.isMesh && m.name === 'rob' && m.userData.rob) robs.push(m); });
+    const spans = [];
+    for (const m of robs) { const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
+      API.cullAdd(m, g.boundingSphere.center.x, g.boundingSphere.center.z, g.boundingSphere.radius); FAR.rob++; }
+    if (!on) return;
+    const prevCam = out.dyn.afterCam; let late = false;   // (the road's dark edges and the tyre marks are laid after the look: World's finish; at the first frame they are there)
+    out.dyn.afterCam = (cam, car) => {
+      if (prevCam) prevCam(cam, car);
+      if (!out.cull) return;
+      const d = typeof Render !== 'undefined' && Render.getDetailDist ? Render.getDetailDist() : Infinity, cx = cam.position.x, cz = cam.position.z;
+      if (late) for (const sp of spans) {   // (each frame: what of a chunk is within the detail's distance, as Render's list has it for whole chunks)
+        if (d === Infinity) { if (sp.part) { sp.g.setDrawRange(0, sp.n); sp.e.x = sp.x; sp.part = false; } continue; }
+        const rr = d + sp.r; if ((sp.x - cx) * (sp.x - cx) + (sp.z - cz) * (sp.z - cz) > rr * rr) continue;   // (the whole chunk out of reach: Render hides it)
+        let from = 0, count = -1;
+        for (let a = 0; a < 2; a++) { const S = sp.ax[a]; let lo = -1, hi = -1;
+          for (let i = 0; i < S.length; i++) { const c = S[i], dx = Math.max(c.x0 - cx, 0, cx - c.x1), dz = Math.max(c.z0 - cz, 0, cz - c.z1); if (dx * dx + dz * dz <= d * d) { if (lo < 0) lo = i; hi = i; } }
+          const cnt = lo < 0 ? 0 : (hi + 1 < S.length ? S[hi + 1].at : (a + 1) * sp.n) - S[lo].at;
+          if (count < 0 || cnt < count) { count = cnt; from = lo < 0 ? 0 : S[lo].at; } }
+        sp.part = true; sp.e.x = count ? sp.x : 1e9;   // (no strip in reach: out of the list's reach as well, not a call of no vertices)
+        if (count) sp.g.setDrawRange(from, count);
+      }
+      if (late) return; late = true;
+      for (const c of out.cull) if (c.m.name === 'rob' && robs.includes(c.m)) { const sp = robSpan(c.m); if (sp) { sp.e = c; spans.push(sp); FAR.cells += sp.ax[0].length + sp.ax[1].length; } }   // (listed here, at the first frame: the world as built is as it was)
+      if (NEAR) for (const c of out.cull) if (smalls.has(c.m)) { c.r -= NEAR; FAR.near++; }
+      root.traverse(m => { if (!m.isMesh || (m.name !== 'ao' && m.name !== 'tyremarks')) return;
+        const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
+        API.cullAdd(m, g.boundingSphere.center.x, g.boundingSphere.center.z, g.boundingSphere.radius); FAR.marks++; });
+    };
+  };
+
   const prev = LOOK.extra;
   LOOK.extra = function (ctx) {
     if (prev) prev(ctx);
     const { scen, out, excluded } = ctx;
     EXC = excluded; ST = steepRuns(); iS0 = T.idx(T.startS + 40); iS1 = T.idx(T.finishS - 40);
-    const st = { cliffs: 0, faceM: 0, moved: 0, dropped: 0, terraceM: 0, wallM: 0 };
+    const st = { cliffs: 0, big: 0, cracks: 0, faceM: 0, faceT: 0, moved: 0, dropped: 0, terraceM: 0, wallM: 0 };
     cliffs(scen, st); knot(scen, st);
     terraces(scen, st); walls(scen, st);   // (the user's choice b, 23. 11. 2026: the 72 terraces and the 9 walls with the cliffs)
     for (const k of ['faceM', 'terraceM', 'wallM']) st[k] = Math.round(st[k]);
+    st.far = FAR;   // (NIZKA: the chunks of small stones and of tufts with a far shape, the roadside's chunks hidden by distance)
+    st.crag = CRAG;   // (the crags and blocks of broken rock, the plain ones, the triangles of the former)
     out.sacalobra = st;   // (what was built: Render.world.sacalobra in the page, for tools/shot.mjs and a check by hand)
   };
 })();
