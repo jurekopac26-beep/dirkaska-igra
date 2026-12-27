@@ -9,7 +9,7 @@
   const API = World.api;
   const {
     Chunks, GB, ICO1, ICO_F, ICO_V, TAU, atSf, box, parkedCar, clamp, cone, crAt, crH, crowdAt, crowdCtx, crowdFinish, crowdMat, crowdPut: crowdPut0, crowdRun: crowdRun0, cyl, gable,
-    hex, ico, lerp, pikesProps, rng, rock, sstep, valueNoise2, vary, waterMat
+    hex, ico: ico0, lerp, pikesProps, rng, rock: rock0, sstep, valueNoise2, vary, waterMat
   } = API;
   let T;   // (World's, for the build under way)
   /* the thinner crowd between 2700 and 3450 m of the race (the user's choice of 24. 12. 2026, docs/proge/pikes.md; the paved road only, the gravel one
@@ -83,7 +83,7 @@
           for (let m = 0; m < nk; m++) { const b = A[k0 * nk + m] * (1 - t) + A[(k0 + 1) * nk + m] * t, db = D.d[m]; if (d <= db || m === nk - 1) { v = a + (b - a) * Math.min(1, (d - da) / (db - da)); break; } a = b; da = db; }
           pr[k * 62 + sd * 31 + j] = v; } }
     }
-    const tk = PK_LEPO ? new Float32Array(tnx * tnz) : null, kk = tk && Array.from({ length: S }, (_, k) => PK_REDKO ? sstep(3190, 3310, k * 5 * T.ds - T.startS) : 0);   // (asphalt road: how much of the ground is scree. OSM way 418797484, natural=scree: both sides of the road from ~3260 m of the climb up to the summit)
+    const tk = PK_LEPO ? new Float32Array(tnx * tnz) : null, kk = tk && Array.from({ length: S }, (_, k) => sstep(3190, 3310, k * 5 * T.ds - T.startS));   // (both roads: how much of the ground is scree. OSM way 418797484, natural=scree: both sides of the road from ~3260 m of the climb up to the summit)
     const ts = new Float32Array(tnx * tnz);   // the ground beside the road above (+) or below (-) the road's trend th: the samples' cross-profiles under a sharper kernel than th, so that each stretch keeps its own side slopes
     for (let j = 0; j < tnz; j++) for (let i = 0; i < tnx; i++) {
       const x = x0 + i * tc, z = z0 + j * tc; let ws = 0, hs = 0, ss = 0, w3 = 0, ks = 0, dm = 1e18;
@@ -284,15 +284,20 @@
     // the forest floor: a brown carpet of needles, patches of pale dry grass and of green (moss, juniper mats, grouse whortleberry) between them, and bare light gravel where it wore through
     float pkFl = smoothstep( 0.35, 0.8, vCover.y ) * pkOn * ( 1.0 - pkSn ) * ( 1.0 - 0.85 * smoothstep( 0.2, 0.6, vCover.x ) );
     vec4 pkK3 = texture2D( pkRub, vUv * mat2( 0.13, 0.08, -0.08, 0.13 ) + 0.61 );
-    float pkGv = pkK3.b * 0.62 + pkK2.b * 0.38, pkFi = 0.86 + 0.28 * texture2D( map, vUv * 3.1 ).r * pkK1.r;
-    vec3 pkFc = mix( vec3( 0.9, 0.8, 0.7 ), vec3( 1.2, 1.15, 0.94 ), smoothstep( 0.5, 0.62, pkGv + ( pkK1.r - 0.7 ) * 0.3 ) );
-    pkFc = mix( pkFc, vec3( 0.72, 0.9, 0.62 ), smoothstep( 0.44, 0.34, pkGv + ( pkK1.r - 0.7 ) * 0.25 ) * 0.85 );
+    float pkGv = pkK3.b * 0.62 + pkK2.b * 0.38, pkFi = 0.62 + 0.86 * texture2D( map, vUv * 3.1 ).r * mix( 0.55, 1.0, pkK1.r );
+    vec3 pkFc = mix( vec3( 1.0, 0.92, 0.82 ), vec3( 1.32, 1.27, 1.04 ), smoothstep( 0.5, 0.62, pkGv + ( pkK1.r - 0.7 ) * 0.3 ) );
+    pkFc = mix( pkFc, vec3( 0.8, 1.0, 0.66 ), smoothstep( 0.44, 0.34, pkGv + ( pkK1.r - 0.7 ) * 0.25 ) * 0.85 );
     pkFc = mix( pkFc, vec3( 1.42, 1.34, 1.24 ), smoothstep( 0.6, 0.72, pkK2.b * 0.5 + pkK1.b * 0.5 ) * 0.6 );
     diffuseColor.rgb *= mix( vec3( 1.0 ), pkFc * pkFi, pkFl );
     #if NUM_DIR_LIGHTS > 0   // (sunlit snow burnt out to flat white; rain and night keep their own white)
       vec3 pkLs = directionalLights[ 0 ].color;
-      diffuseColor.rgb *= min( vec3( 1.0 ), mix( vec3( 1.0 ), vec3( 0.764, 0.722, 0.738 ), smoothstep( 0.6, 1.1, max( pkLs.r, max( pkLs.g, pkLs.b ) ) ) ) / max( vColor, vec3( 0.05 ) ) );
+      diffuseColor.rgb *= min( vec3( 1.0 ), mix( vec3( 1.0 ), vec3( 0.775, 0.745, 0.748 ), smoothstep( 0.6, 1.1, max( pkLs.r, max( pkLs.g, pkLs.b ) ) ) ) / max( vColor, vec3( 0.05 ) ) );
+      diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.8, 0.79, 0.82 ), smoothstep( 0.62, 0.95, dot( normalize( vPkN ), directionalLights[ 0 ].direction ) ) * smoothstep( 0.46, 0.64, min( vColor.r, min( vColor.g, vColor.b ) ) ) );   // (a bank of snow facing the low sun keeps its relief too)
     #endif
+    // wind-packed snow: long low ridges (sastrugi) across it, their sun side lit, and hollows a little greyer with blown grit; the grit's own pebbles do not show through
+    vec2 pkSu = vUv * mat2( 0.26, 0.09, -0.2, 0.58 ), pkSv = vUv * mat2( 0.8, 0.28, -0.5, 1.5 ) + 0.23;
+    float pkSh = texture2D( pkRub, pkSu ).b * 0.7 + texture2D( pkRub, pkSv ).b * 0.3;
+    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 0.89, 0.885, 0.89 ), vec3( 1.03 ), smoothstep( 0.3, 0.66, pkSh ) ), pkSn );
     float pkHt = max( pkK1.g * 0.62, pkK2.g );
     float pkQ = smoothstep( 0.3, 0.62, vCover.x + ( 0.5 - pkB ) * 0.8 ) * pkOn * smoothstep( pkSn * 1.02 - 0.22, pkSn * 1.02 - 0.06, pkHt );
     float pkZ = mix( pkK1.r, pkK2.r, 0.35 + 0.4 * smoothstep( 0.3, 0.5, pkK2.g ) );
@@ -301,6 +306,8 @@
     #if NUM_DIR_LIGHTS > 0
       vec2 pkOd = pkO / max( pkOl, 1e-3 );
       float pkD = ( pkK1.g - texture2D( pkRub, vUv * 1.25 + pkOd * 0.008 ).g ) * 0.8 + ( pkK2.g - texture2D( pkRub, ( vUv + pkOd * 0.016 ) * mat2( 0.42, 0.25, -0.25, 0.42 ) + 0.37 ).g ) * 1.0;
+      vec2 pkSo = pkOd * 0.03; float pkSd = pkSh - texture2D( pkRub, pkSu + pkSo * mat2( 0.26, 0.09, -0.2, 0.58 ) ).b * 0.7 - texture2D( pkRub, pkSv + pkSo * mat2( 0.8, 0.28, -0.5, 1.5 ) ).b * 0.3;
+      pkE = mix( pkE, pkSd * 1.3 * min( pkOl / max( pkL.y, 0.2 ), 1.6 ), pkSn * 0.9 );
       pkE = mix( pkE, pkD * min( pkOl / max( pkL.y, 0.2 ), 1.6 ), pkQ );
     #endif
     // steep ground: the bedrock comes through, in slabs and ribs (the granite of the rocks, from the side; ragged edges, tundra and needles left on the ledges)
@@ -310,11 +317,11 @@
       float skX = smoothstep( 0.35, 0.65, abs( skN.x ) / ( abs( skN.x ) + abs( skN.z ) + 1e-4 ) ); vec2 skU = mix( vec2( vUv.x, vPkY * 0.115 ), vec2( -vUv.y, vPkY * 0.115 ), step( 0.5, skX ) ) * 1.15;
       vec4 skT = texture2D( uSk, skU ), skT2 = texture2D( uSk, skU * 0.31 + 0.4 );
       skM *= smoothstep( 0.0, 0.3, skM + ( skT.g - 0.5 ) * 0.7 );
-      vec3 skc = vec3( 1.13, 0.97, 0.88 ) * dot( pkBc, vec3( 0.299, 0.587, 0.114 ) ) * skT.r * ( 0.55 + 0.62 * skT2.r ) * 0.98;
+      vec3 skc = vec3( 1.13, 0.97, 0.88 ) * dot( pkBc, vec3( 0.299, 0.587, 0.114 ) ) * mix( 0.76, skT.r, 0.62 ) * ( 0.68 + 0.44 * skT2.r );
       diffuseColor.rgb = mix( diffuseColor.rgb, skc / max( vColor, vec3( 0.05 ) ), skM );
       #if NUM_DIR_LIGHTS > 0
         vec2 skO = vec2( mix( pkL.x, pkL.z, step( 0.5, skX ) ), pkL.y ) * 0.012;
-        pkE = mix( pkE, ( skT.g - texture2D( uSk, skU + skO ).g ) * 3.0 + ( skT2.g - texture2D( uSk, skU * 0.31 + 0.4 + skO ).g ) * 1.6, skM );
+        pkE = mix( pkE, ( skT.g - texture2D( uSk, skU + skO ).g ) * 2.1 + ( skT2.g - texture2D( uSk, skU * 0.31 + 0.4 + skO ).g ) * 1.3, skM );
       #endif
     }
   }`;
@@ -433,7 +440,7 @@
         '    float pkR = mix( texture2D( map, vec2( vUv.x * 0.45, vPkY * 0.16 ) ).r, texture2D( map, vec2( vUv.y * 0.45 + 0.5, vPkY * 0.16 ) ).r, pkWx );',
         '    pkG = mix( pkG, mix( pkR, ' + mean + ', 0.25 ), pkSt );',
         '  }',
-        '  diffuseColor.rgb *= mix( mix( pkG, ' + mean + ' * 1.04, pkW * 0.75 ), ' + mean + ', pkSc );',   // (snow: smoother)
+        '  diffuseColor.rgb *= mix( mix( pkG, ' + mean + ' * 1.04, ' + (lit ? 'max( pkW * 0.8, 0.88 * smoothstep( 0.5, 0.72, min( vColor.r, min( vColor.g, vColor.b ) ) ) )' : 'pkW * 0.75') + ' ), ' + mean + ', pkSc );',   // (snow: smoother)
         '  #if NUM_DIR_LIGHTS > 0',
         '    vec3 pkL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; vec2 pkO = vec2( pkL.x, -pkL.z ); float pkOl = length( pkO );',
         '    pkE = ( pkT.g - texture2D( map, vUv + pkO / max( pkOl, 1e-3 ) * 0.008 ).g ) * 1.6 * min( pkOl / max( pkL.y, 0.2 ), 2.5 ) * ( 1.0 - pkSt ) * ( 1.0 - pkSc ) * ( 1.0 - 0.85 * pkW );',
@@ -454,7 +461,7 @@
         '  }',
         '#endif'].join('\n'));
     };
-    m.customProgramCacheKey = () => lit ? 'pkGround8' : 'pkGround2';
+    m.customProgramCacheKey = () => lit ? 'pkGround9' : 'pkGround2';
     return m;
   }
   function pkAtlas(cps) {   // text boards (8 rows of 1024 x 128): START, CILJ, CP1-CP4 with altitude, the summit sign, the paddock banner
@@ -542,11 +549,12 @@
     if (!T.hill || !hp) return; const N = T.N, HL = T.hill, cell = 12, map = new Map(), key = (x, z) => Math.floor(x / cell) * 100003 + Math.floor(z / cell), Z = [new Float32Array(N), new Float32Array(N)];
     for (const si of [0, 1]) { const sd = si ? 1 : -1, bar = si ? T.br : T.bl; for (let i = 0; i < N; i++) { let l = 0; for (let k = Math.max(0, i - 2); k <= Math.min(N - 1, i + 2); k++) if (HL.on[si][k]) l = Math.max(l, HL.lim[si][k]);
       if (!l) continue; Z[si][i] = l + 0.535; const o = sd * (bar[i] + 3), k = key(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o); if (!map.has(k)) map.set(k, []); map.get(k).push([i, si]); } }
-    const visina = (x, y, z) => { let b = null, bd = 1.3; const cx = Math.floor(x / cell), cz = Math.floor(z / cell);   // (above the ground there; -1 off the bank)
+    const visina = (x, y, z, do_) => { let b = null, bd = 1.3; const cx = Math.floor(x / cell), cz = Math.floor(z / cell);   // (above the ground there; -1 off the bank)
       for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) for (const q of map.get((cx + a) * 100003 + cz + c) || []) { const [i, si] = q, dx = x - T.px[i], dz = z - T.pz[i], t = Math.abs(dx * T.tx[i] + dz * T.tz[i]); if (t >= bd) continue;
-        const u = (dx * T.nx[i] + dz * T.nz[i]) * (si ? 1 : -1) - (si ? T.br : T.bl)[i]; if (u > 0 && u < Z[si][i]) { bd = t; b = [i, si, u]; } }
+        const u = (dx * T.nx[i] + dz * T.nz[i]) * (si ? 1 : -1) - (si ? T.br : T.bl)[i]; if (u > 0 && u < (do_ || Z[si][i])) { bd = t; b = [i, si, u]; } }
       if (!b) return -1; const [i, si, u] = b; return y - T.hy[i] - hp.g(i, si ? 1 : -1, (si ? T.br : T.bl)[i] + u); };
     const nizje = (h) => 0.22 + 0.2 * (1 - Math.exp((0.22 - h) / 0.2));
+    for (const [b, v0] of PL.rob || []) for (let v = v0 + 1; v < v0 + 54 && v < b.P.length; v += 3) { const h = visina(b.P[v - 1], b.P[v], b.P[v + 1], 6.6); if (h > 0.22) b.P[v] += nizje(h) - h; }   // (the roadside's tufts, three cards each: low all along the bank, so that they do not end the limit)
     for (const g of PL.r.map.values()) for (let v = 1; v < g.P.length; v += 3) { const h = visina(g.P[v - 1], g.P[v], g.P[v + 1]); if (h > 0.22 && h < 2.7) g.P[v] += nizje(h) - h; }
     for (const ch of [PL.a, PL.b]) for (const g of ch.map.values()) { const P = g.P, C = g.C, n = P.length / 3; let w = 0;   // (six vertices a card; green leaves may stay, as the tool has it)
       for (let v = 0; v < n; v += 6) { let hit = false, mx = 0; const hh = [];
@@ -607,6 +615,11 @@
       plQ(b, cl, [x + ca * o, y - h * 0.05, z + sa * o], [-sa * ww, 0, ca * ww], [ca * l * hh, hh, sa * l * hh], [ca * 0.6, 0.8, sa * 0.6], [ca * 0.6, 0.8, sa * 0.6], plN(ca * 0.45, 0.9, sa * 0.45), plN(ca * 0.45, 0.9, sa * 0.45), cb, cb, ct, ct, H() < 0.5); }
   }
   const plSlep = { tri() {}, triO() {}, triON() {}, quad() {}, quadO() {} };   // (takes the old shapes: their random draws are made as before)
+  // the rocks of the older groups (the tors of Devil's Playground, the marmots' rocks, the lake's shore, the cairn): chunky faceted boulders everywhere else, on Pikes Peak (PL) the round granite of plSkala
+  // in the same place and of the same size; the old shape goes into plSlep, so its random draws, and with them everything built after it, stay as they were. By a bank a car drives up (T.hill) the old one stands: its limit was measured on it
+  const rock = (g, cx, cy, cz, rx, ry, rz, rot, col, R, jit, flat, sides) => { if (!PL || plHrib(cx, cz, 4)) return rock0(g, cx, cy, cz, rx, ry, rz, rot, col, R, jit, flat, sides);
+    rock0(plSlep, cx, cy, cz, rx, ry, rz, rot, col, R, jit, flat, sides); plSkala(cx, cy - 0.4 * ry, cz, rx, 0.54 * (0.4 + (flat == null ? 0.6 : flat)) * ry, rz, rot, col, null, 0.45, Math.max(rx, ry, rz) < 0.6 ? 1 : 0); };
+  const ico = (g, x, y, z, r, sy, col, R, jit) => { if (!PL || plHrib(x, z, 4)) return ico0(g, x, y, z, r, sy, col, R, jit); ico0(plSlep, x, y, z, r, sy, col, R, jit); plSkala(x, y - r * sy, z, r, r * sy * 1.04, r * 0.88, plH3(x, z, 3) * TAU, col, null, 0.35, 1); };
   function plMatFlat(x, z, rr, col, n, H) {   // a low mat of herbs: cards lying on the ground, each tilted with it
     const b = PL.b.get(x, z);
     for (let i = 0; i < n; i++) { const a = H() * TAU, d = i ? rr * (0.35 + H() * 0.45) : 0, cx = x + Math.cos(a) * d, cz = z + Math.sin(a) * d, s = rr * (i ? 0.45 + H() * 0.25 : 0.75), t = H() * TAU, ca = Math.cos(t) * s, sa = Math.sin(t) * s, y = (u, v) => pkGround(u, v) + 0.05 + 0.015 * i;
@@ -1393,6 +1406,8 @@
       q.c = [sh(g0, 0.94), mk([0.84 * d, 0.81 * d, 0.79 * d], th * 0.85), mk([0.95, 0.945, 0.96], th), mk([0.92, 0.92, 0.945], th * 0.9), g4]; return q;
     };
     const driftQ = (p, q) => { const g = K.flatAt(q[2][0], q[2][2])[0]; for (let k = 0; k < 4; k++) g.quadON(p[k], q[k], q[k + 1], p[k + 1], p.n[k], q.n[k], q.n[k + 1], p.n[k + 1], [q[k][0], q[k][1] - 50, q[k][2]], p.c[k], q.c[k], q.c[k + 1], p.c[k + 1], [uvG(p[k]), uvG(q[k]), uvG(q[k + 1]), uvG(p[k + 1])]); };
+    let piece = [];   // (asphalt and gravel: a piece is laid once its real end is known. Many are cut short by a corner, a rock or the road above; measured by the planned length they ended in a straight cut, hard white triangles by the road; the ones left only a few steps long are left out)
+    const lay = () => { const n = piece.length, l = n ? piece[n - 1][1] - piece[0][1] : 0; if (l >= 13) { const q = piece.map(([i, s, sec, side], k) => drift(i, side, s, k / (n - 1), sec)); for (let k = 1; k < n; k++) driftQ(q[k - 1], q[k]); } piece = []; };
     for (const side of [-1, 1]) {
       let run = 0, gap = R() * 10, prev = null, s0 = 0, len = 0, e = 0, tone = 1;
       for (let s = 20; s < T.len - 20; s += ds) {
@@ -1406,9 +1421,8 @@
           if (sec) { const q = P(i, side * (b0 + W + (0.5 + lump(s * 0.35, side * 5 + 60) * 2.0) * env), -0.12); if (pkNear(q[0], q[2]).dd >= 0.6 && !excluded(q[0], q[2])) sec[4] = q; }   // (demo 24. 12.: the back of the bank runs out over the ground as a thin ragged skirt of old snow instead of ending in a second steep face: a drift, not a sausage; placed after the checks and without a roll, so the pieces stay where they were)
           if (sec) { run -= ds; sec.k = tone * (0.95 + R() * 0.08); if (Math.floor((s - s0) / 8) !== Math.floor((s - s0 - ds) / 8)) mine.push({ x: pts[2][0], z: pts[2][2], r: 3.2 }); }
         } else if (sn > 0 && (gap -= ds) <= 0 && !busy(s) && R() < sn * (up ? 0.95 : 0.35)) { run = len = 8 + R() * 18; s0 = s; e = 0.45 + R() * 0.75; gap = 3 + R() * 10; tone = 0.93 + R() * 0.08; }
-        if (sec && PK_LEPO) sec.d = drift(i, side, s, (s - s0) / len, sec);
         const cs = (k) => [sh(foot, k), sh(dirt, k), sh(top, k), sh(back, k), sh(backF, k)];
-        if (PK_LEPO) { if (sec && prev) driftQ(prev.d, sec.d); }
+        if (PK_LEPO) { if (sec) piece.push([i, s, sec, side]); else if (piece.length) lay(); }
         else if (sec && prev) {   // road-facing flank dirty grey fading up to white, bright crest, blue-white back
           const g = scen.get(sec[2][0], sec[2][2]), a = cs(prev.k), b = cs(sec.k), inn = [(sec[0][0] + sec[4][0] + prev[0][0] + prev[4][0]) / 4, Math.min(sec[0][1], prev[0][1], sec[4][1], prev[4][1]) - 0.8, (sec[0][2] + sec[4][2] + prev[0][2] + prev[4][2]) / 4];
           for (let k = 0; k < 4; k++) g.quadO(prev[k], sec[k], sec[k + 1], prev[k + 1], a[k], inn, null, [a[k], b[k], b[k + 1], a[k + 1]]);
@@ -1418,6 +1432,7 @@
         }
         prev = sec;
       }
+      if (PK_LEPO) lay();
     }
     for (const c of mine) { excl.push(c); crSoft.add(c); }   // (keeps boulders and shrubs off the banks, not the crowds)
     // old dirty drifts lying on in hollows farther out
@@ -2198,7 +2213,7 @@
       if (wet) for (let k = 3; k < n; k += 3) for (const sd of [-1, 1]) { if (R() > 0.5) continue;   // willow scrub: low, grey-green clumps along the banks
         const w = Wb(k), [x, y, z] = E(k, sd * (w / 2 + 0.7 + R() * 1.6), 0), g = scen.get(x, z), c = vary([[0.36, 0.44, 0.3], [0.42, 0.48, 0.33], [0.31, 0.39, 0.27]][Math.floor(R() * 3)], R, 0.1);
         if (pkNear(x, z).dd < 3.4 || hard(x, z)) continue;   // (the clumps spread ~1.9 m)
-        for (let q = 0, m = 2 + Math.floor(R() * 2); q < m; q++) { const rr = 0.5 + R() * 0.35, qa = R() * TAU, qd = q ? 0.55 + R() * 0.45 : 0; ico(g, x + Math.cos(qa) * qd, y + rr * 0.72, z + Math.sin(qa) * qd, rr, 1.05 + R() * 0.3, sh(c, 0.9 + R() * 0.2), R, 0.3); }   // (rounded, soft clumps)
+        for (let q = 0, m = 2 + Math.floor(R() * 2); q < m; q++) { const rr = 0.5 + R() * 0.35, qa = R() * TAU, qd = q ? 0.55 + R() * 0.45 : 0; { const wx = x + Math.cos(qa) * qd, wz = z + Math.sin(qa) * qd, sy = 1.05 + R() * 0.3, wc = sh(c, 0.9 + R() * 0.2); ico0(PL ? plSlep : g, wx, y + rr * 0.72, wz, rr, sy, wc, R, 0.3); if (PL) plTuft(PL.a.get(wx, wz), 4, wx, y, wz, rr * 1.15, rr * 1.75, wc, 5, plH(wx, wz, 4411), 0.4); } }   // (rounded, soft clumps)
         ex(x, z, 1.6); }
       for (const [x, z, r] of keep) ex(x, z, r);   // (trees, boulders and the later crowds keep off it)
     };
@@ -4864,7 +4879,7 @@
     T.cpS.forEach((s, k) => {
       const [x, y, z, i] = arch(s, 2 + k, [0.86, 0.86, 0.88], [0.8, 0.14, 0.12]), g = scen.get(x, z), red = [0.86, 0.12, 0.1];
       cone(g, x, y + 10.2, z, 1.5, -3.4, 10, red, red, 0);   // the pin: a cone point down, a ball on top, a white dot
-      ico(g, x, y + 10.35, z, 1.75, 1, red, R, 0.02); ico(g, x, y + 11.75, z, 0.75, 0.55, [0.98, 0.98, 0.98], R, 0.02);
+      ico0(g, x, y + 10.35, z, 1.75, 1, red, R, 0.02); ico0(g, x, y + 11.75, z, 0.75, 0.55, [0.98, 0.98, 0.98], R, 0.02);
       const side = T.br[i] > T.bl[i] ? 1 : -1; crowd(s - 14, s + 10, side, 2, 0.55); crowd(s - 10, s + 6, -side, 1, 0.4);
     });
 
@@ -5104,7 +5119,7 @@
         for (let k = 0; k < 8; k++) { const a = k / 8 * TAU, ca = Math.cos(a), f = 0.85 + Q() * 0.3; fs.push(f); pts.push([cx + ca * L * 0.62 * f, z + Math.sin(a) * w * (1 - 0.55 * Math.max(0, ca)) * f]); }   // (a teardrop, tapering downwind)
         if (pts.some(([a, b]) => pkNear(a, b).dd < 1.5 || excluded(a, b))) return;
         if (PK_LEPO) matG(cx, z, Array.from({ length: 20 }, (_, k) => { const u = k / 20 * 8, i = Math.floor(u), t = 0.5 - 0.5 * Math.cos((u - i) * Math.PI), a = k / 20 * TAU, ca = Math.cos(a), f = lerp(fs[i], fs[(i + 1) % 8], t) * (0.8 + 0.14 * h3(k, cx, z));   // (asphalt road: a melting drift with a soft, uneven edge; no draws from Q)
-          return [cx + ca * L * 0.62 * f, z + Math.sin(a) * w * (1 - 0.55 * Math.max(0, ca)) * f]; }), 0.06, [0.93, 0.925, 0.94], 0, 0.62); else patch(cx, z, pts, 0.07, [0.97, 0.99, 1.05], 0.5);
+          return [cx + ca * L * 0.62 * f, z + Math.sin(a) * w * (1 - 0.22 * Math.max(0, ca)) * f]; }), 0.06, [1.0, 0.975, 1.0], 0, 0.42); else patch(cx, z, pts, 0.07, [0.97, 0.99, 1.05], 0.5);
         nat.lee++;
       };
       const scree = (x, z, r, far) => {   // a talus fan below a crag: pale granite gravel down the fall line, the stones getting bigger towards its foot
@@ -5129,7 +5144,7 @@
         if (!above && r < 0.25) {   // shrubs and young firs right behind the barrier
           const [x, z] = onSide(s, side, 1.2 + R() * 7); if (pkNear(x, z).dd < 0.8 || excluded(x, z)) continue;
           const y = pkGround(x, z), g = scen.get(x, z);
-          if (R() < 0.6) { const rb = 0.7 + R() * 0.7, bc = vary(bushC[Math.floor(R() * 3)], R, 0.15); ico(PL ? { tri() {}, triO() {}, triON() {} } : g, x, y + 0.35, z, rb, 0.75, bc, R, 0.3);
+          if (R() < 0.6) { const rb = 0.7 + R() * 0.7, bc = vary(bushC[Math.floor(R() * 3)], R, 0.15); ico0(PL ? plSlep : g, x, y + 0.35, z, rb, 0.75, bc, R, 0.3);
             if (PL) { const H = plH(x, z, 5179), c = plK(bc, 0.95 + H() * 0.35), b = PL.a.get(x, z); plTuft(b, 4, x, y, z, rb * 0.95, rb * 1.15, c, 5, H, 0.45); if (H() < 0.6) { const a = H() * TAU, k = rb * 0.9; plTuft(b, 4, x + Math.cos(a) * k, pkGround(x + Math.cos(a) * k, z + Math.sin(a) * k), z + Math.sin(a) * k, rb * 0.65, rb * 0.75, plK(c, 1.12), 4, H, 0.5); } } }
           else { const q = Q(); pkPine(g, x, y, z, 2.5 + R() * 3, vary([0.12, 0.26, 0.13], R, 0.12), R, 0, q < 0.45 ? 1 : q < 0.75 ? 2 : q < 0.9 ? 3 : 0); }
         } else if (above && r < 0.45) {   // alpine grass tufts along the verge
@@ -5278,10 +5293,13 @@
     yield;
 
     if (rastje) out.rastje = rastje;   // (Realizem G: read by the tests and the docs)
-    const chB = PK_LEPO ? API.chaseBt : null; if (chB) chB.mehka = () => {};   // (asphalt road: no flat patches of litter, gravel and tundra: the ground's own material has them, PKLEZI; the same random draws)
     if (plDa) PL = { a: new Chunks(110, true), b: new Chunks(330, true), r: new Chunks(110), s: new Chunks(220, true) };   // (the ponderosa pines' needles)
+    const rob = (x, z) => { const b = PL.b.get(x, z); (PL.rob = PL.rob || []).push([b, b.P.length]); return b; };
+    const chB = PK_LEPO ? API.chaseBt : null; if (chB) chB.mehka = () => {}; if (chB && plDa) { chB.snop = (g, x, y, z, w, h, col, R) => { R(); if (Math.min(...pkGCol(x, z)) > 0.62) return; plTuft(rob(x, z), 5, x, y, z, w * 1.15, h * 1.2, plK(col, 1.6), 3, plH(x, z, 6301), 0.45); };
+      chB.bush = (g, x, y, z, w, h, col, R) => { R(); if (Math.min(...pkGCol(x, z)) > 0.62) return; plTuft(rob(x, z), 4, x, y, z, w * 0.95, h * 1.25, plK(col, 1.35), 3, plH(x, z, 6302), 0.7); }; }   // (the roadside's tufts and cushions: leaf cards, one draw each as the cones they replace)
+    // (asphalt road: no flat patches of litter, gravel and tundra: the ground's own material has them, PKLEZI; the same random draws)
     try { if (World.ext && World.ext.goreRob && World.ext.goreRob.pkLC) World.ext.goreRob({ excluded, root, out }, 'pikes', { gH: pkGround, slope: pkSlope, lc: World.ext.goreRob.pkLC(pkGround, pkSlope, pkTreeline), near: pkNear }); }
-    finally { if (chB) chB.mehka = null; }   // (the roadside ground for the chase camera: js/world-chase-bt16.js)
+    finally { if (chB) { chB.mehka = null; if (plDa) chB.snop = chB.bush = null; } }   // (the roadside ground for the chase camera: js/world-chase-bt16.js)
     if (plDa) { out.plOb = plOb(T, excluded); const g2 = new THREE.Group(); root.add(g2); root.add(plTo(g2, T, out.hillProbe)); }
     out.stats = { trees: nTrees, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, rails: +(nRail / (2 * N)).toFixed(3) };   // (read by the tests)
     return out;
