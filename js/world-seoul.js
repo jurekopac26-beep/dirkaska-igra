@@ -14,7 +14,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
-  const { AB, aPuff, aTrunk } = API;   // (Drevesa A: the soft trees' kit, docs/drevesa-a.md)
+  const { AB, aPuff, aTier } = API;   // (Drevesa A: the soft trees' kit, docs/drevesa-a.md)
   const {
     Chunks, GB, IChunks, NRC, NRT, RB, TAU, atSf, box, clamp, cone, crH, crowdCtx, crowdFinish, crowdRun, cyl, gable, hjCutMat, ico,
     inPoly, lerp, nrDist, nrFarCut, nrFar, nrGround, nrLC, nrLCf, nrNear, nrPrep, nrShade, nrTileGeo, nrTileOn, rng, rock, sstep, valueNoise2, vary
@@ -27,22 +27,23 @@
   //      1 an oak (a broad round crown), 3 and 4 the pine and the oak far from the road
   //      (cheaper, no shadows) ----
   // a leaning trunk (n faces, n + 1 vertices): a slim cone from its foot (x0, y0, z0; radius r) to its tip (x1, y1, z1), dark at the foot
-  function seTrunk(b, x0, y0, z0, x1, y1, z1, r, n, col) {
-    const inn = [lerp(x0, x1, 0.3), lerp(y0, y1, 0.3), lerp(z0, z1, 0.3)], lo = col.map(v => v * 0.72), tip = b.v(x1, y1, z1, 0, 1, 0, col), id = [];
+  function seTrunk(b, x0, y0, z0, x1, y1, z1, r, n, col, foot) {
+    const inn = [lerp(x0, x1, 0.3), lerp(y0, y1, 0.3), lerp(z0, z1, 0.3)], lo = foot || col.map(v => v * 0.72), tip = b.v(x1, y1, z1, 0, 1, 0, col), id = [];
     for (let k = 0; k < n; k++) { const a = k / n * TAU + 0.3, c = Math.cos(a), s = Math.sin(a); id.push(b.v(x0 + c * r, y0, z0 + s * r, c, 0, s, lo)); }
     for (let k = 0; k < n; k++) b.t(id[k], id[(k + 1) % n], tip, inn);
   }
   function seTreeGeo(kind) {
     const b = new AB(), R = rng(7110 + kind), sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
-    const pn = [0.15, 0.26, 0.12], oak = [0.23, 0.36, 0.14];
-    if (kind === 0) {   // (33 faces; the trunks lean and the oaks' fork, dark and stout, as the open photographs of the hill's ring road show them)
-      seTrunk(b, 0.05, -0.02, -0.02, -0.05, 0.8, 0.02, 0.032, 3, [0.44, 0.27, 0.19]);
-      aPuff(b, -0.04, 0.8, 0.02, 0.2, 0.42, pn, R, 0.35, 0.56, 1.42); aPuff(b, 0.09, 0.67, -0.05, 0.15, 0.45, sh(pn, 1.08), R, 0.35, 0.56, 1.42, -0.4);
+    const pn = [0.15, 0.26, 0.12], oak = [0.23, 0.36, 0.14], BARK = [0.74, 0.36, 0.18], BARKF = [0.24, 0.19, 0.16];
+    if (kind === 0) {   // (the pine: three flat layers, the top one a low cone; the trunks lean and the oaks' fork, dark and stout, as the open photographs of the hill's ring road show them)
+      // (the red pine by an open photograph: the bark grey and dark at the foot, orange-red higher up, the crown in flat layers with the trunk seen between them)
+      seTrunk(b, 0.05, -0.02, -0.02, -0.05, 0.95, 0.02, 0.036, 3, BARK, BARKF);
+      aPuff(b, 0.08, 0.6, -0.04, 0.24, 0.24, sh(pn, 1.06), R, 0.4, 0.6, 1.5, -0.4); aPuff(b, -0.08, 0.76, 0.05, 0.22, 0.26, pn, R, 0.4, 0.6, 1.5, -0.4); aTier(b, -0.03, 0.86, 0, 0.17, 0.13, 6, sh(pn, 0.95), sh(pn, 1.6), 0.4);
     } else if (kind === 1) {   // (36 faces)
       seTrunk(b, 0.05, -0.02, 0, -0.05, 0.6, -0.02, 0.046, 3, [0.27, 0.23, 0.19]); seTrunk(b, 0.03, 0.12, 0, 0.15, 0.58, 0.08, 0.032, 3, [0.27, 0.23, 0.19]);
       aPuff(b, -0.03, 0.62, -0.02, 0.32, 0.85, oak, R, 0.24, 0.6, 1.46); aPuff(b, 0.12, 0.55, 0.08, 0.22, 0.85, sh(oak, 1.06), R, 0.22, 0.6, 1.46, -0.4);
-    } else if (kind === 3) {   // (17 faces: the crown's underside, hidden among the other crowns, left out)
-      aTrunk(b, 0, -0.02, 0, 0.03, 0.7, 3, [0.45, 0.3, 0.22]); aPuff(b, 0, 0.76, 0, 0.22, 0.5, pn, R, 0.3, 0.56, 1.42, -0.4);
+    } else if (kind === 3) {   // (two layers: the crown's underside, hidden among the other crowns, left out)
+      seTrunk(b, 0, -0.02, 0, 0, 0.9, 0, 0.036, 3, BARK, BARKF); aPuff(b, 0.04, 0.68, 0, 0.25, 0.26, pn, R, 0.35, 0.6, 1.5, -0.4); aTier(b, -0.04, 0.83, 0, 0.19, 0.14, 5, sh(pn, 0.95), sh(pn, 1.6), 0.4);
     } else {   // (14 faces)
       aPuff(b, 0, 0.58, 0, 0.36, 0.9, oak, R, 0.25, 0.6, 1.46, -0.4);
     }
@@ -64,6 +65,10 @@
     for (const p of pts) { const u = (p[0] - cx) * c + (p[1] - cz) * s, v = -(p[0] - cx) * s + (p[1] - cz) * c; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
     return { x: cx + c * (u0 + u1) / 2 - s * (v0 + v1) / 2, z: cz + s * (u0 + u1) / 2 + c * (v0 + v1) / 2, L: u1 - u0, W: v1 - v0, ang: ba, c, s };
   }
+  const ZNAKI = [[1600, 20], [2090, 20], [2715, 50]];   // (m from the start, km/h: OSM's maxspeed; the places are an estimate)
+  // OSM's guideposts and boards by the road (information=guidepost, board; nodes 12012054216, 14143349764, 14138452845, 14138452846, 14138452847,
+  // 12012058013, 14138496081, 14325223295, 14279259878): x, z, 1 = a board
+  const KAZIPOTI = [[-2.1, -161.2], [-9.5, -36.8], [-508.4, 58.7], [-499.4, 59.8], [-499.4, 62.7, 1], [-542.9, -71.2], [-538.4, -61.8], [-536.8, -68.8], [-1447.8, -349]];
   function flatRoof(g, pts, y, col) {   // a flat roof over any footprint (triangulated)
     let tris; try { tris = THREE.ShapeUtils.triangulateShape(pts.map(([x, z]) => new THREE.Vector2(x, z)), []); } catch (e) { return; }
     for (const [a, b, c] of tris) g.triUp([pts[a][0], y, pts[a][1]], [pts[b][0], y, pts[b][1]], [pts[c][0], y, pts[c][1]], [col, col, col]);
@@ -388,6 +393,36 @@
       if (cw) lines.push([cw.pts, 0]);
       for (const [k, fl] of SD.walls) if (k === 5) { const pts = flat2(fl); if (!cw || pts.some(([x, z]) => lineDist(cw.pts, x, z) > 3)) lines.push([pts, 0]); }   // (the pieces of the wall the mark's line has not)
       for (const pts of TALL) lines.push([pts, 1]);
+      /* its look by the open photographs of the wall (docs/proge/seoul.md, »Krog videza 4«): rows of squared blocks, grey to beige with some
+         blackened ones, in stretches of different ages; on it the parapet in separate pieces with a slit between them, three small dark
+         loopholes in each, a pale granite coping of two low slopes. The blocks only on the face the driver comes towards ---- */
+      const BLOK = [[0.7, 0.69, 0.65], [0.76, 0.7, 0.59], [0.8, 0.78, 0.73], [0.55, 0.53, 0.49], [0.65, 0.63, 0.58]], DOBA = [[0, 4, 3, 4, 1, 0, 3, 4], [1, 1, 4, 1, 2, 0, 1, 3], [2, 2, 0, 2, 2, 1, 2, 0]];   // (the blocks' greys; which of them each age has)
+      const PAR = [0.82, 0.8, 0.75], KAPA = [0.88, 0.87, 0.84], LINA = [0.13, 0.12, 0.12];
+      let blizu = false;   // (the piece lice was last asked about within 45 m of the road: three blocks in its row, farther off two)
+      const lice = (x, z, ang) => {   // +1 or -1: which long face of the piece the driver comes towards (the road 30 m before its nearest point); 0: too far to tell its blocks
+        let bi = 0, bd = 1e9; for (let i = 0; i < N; i += 4) { const d = (x - T.px[i]) ** 2 + (z - T.pz[i]) ** 2; if (d < bd) { bd = d; bi = i; } }
+        if (bd > 95 * 95) return 0; blizu = bd < 45 * 45; const j = Math.max(0, bi - Math.round(30 / ds));
+        return (T.px[j] - x) * -Math.sin(ang) + (T.pz[j] - z) * Math.cos(ang) >= 0 ? 1 : -1;
+      };
+      const zid = (g, x, y, z, len, h, dep, ang, sd, rows, col, ds0, skip, ends) => {   // a piece of the wall: a box without its floor, the face sd in rows of blocks (skip: how much of its height is in the ground; ends: which of its ends no neighbour hides, bit 1 the first, bit 2 the last)
+        const c = Math.cos(ang), s = Math.sin(ang), hx = len / 2, hz = dep / 2, P = (lx, ly, lz) => [x + lx * c - lz * s, y + ly, z + lx * s + lz * c], inn = [x, y + h / 2, z];
+        const f = (k) => { g.quadO(P(-hx, 0, k * hz), P(hx, 0, k * hz), P(hx, h, k * hz), P(-hx, h, k * hz), col, inn); };
+        g.quadO(P(-hx, h, -hz), P(-hx, h, hz), P(hx, h, hz), P(hx, h, -hz), KAPA, inn);
+        for (const k of [-1, 1]) if (ends & (k < 0 ? 1 : 2)) g.quadO(P(k * hx, 0, -hz), P(k * hx, h, -hz), P(k * hx, h, hz), P(k * hx, 0, hz), col, inn);
+        if (!sd) { f(-1); f(1); return; }
+        f(-sd); const rh = (h - skip) / rows, mix = DOBA[ds0];
+        for (let q = 0; q < rows; q++) {
+          const y0 = q ? skip + rh * q : 0, y1 = skip + rh * (q + 1), yk = Math.round((y + y1) * 3), u0 = crH(x + q * 3.7, z, 65) * 0.16 + 0.25, u1 = crH(x, z + q * 2.9, 66) * 0.16 + 0.58, U = blizu ? [-hx, -hx + len * u0, -hx + len * u1, hx] : [-hx, -hx + len * (u0 + 0.17), hx];
+          for (let m = 0; m + 1 < U.length; m++) { const w = crH(x * 3 + m * 11.3, z * 3 + yk, 67), kk = 0.9 + crH(x + m * 5.1, z - yk, 68) * 0.16, cb = BLOK[mix[Math.floor(w * 7.999)]].map(v => v * kk); g.quadO(P(U[m], y0, sd * hz), P(U[m + 1], y0, sd * hz), P(U[m + 1], y1, sd * hz), P(U[m], y1, sd * hz), cb, inn); }
+        }
+      };
+      const kapa = (g, x, y, z, len, dep, ang) => {   // the coping: a flat stone with two low slopes, reaching over the parapet
+        const c = Math.cos(ang), s = Math.sin(ang), hx = len / 2, hz = dep / 2, P = (lx, ly, lz) => [x + lx * c - lz * s, y + ly, z + lx * s + lz * c], inn = [x, y + 0.05, z], e = KAPA.map(v => v * 0.8);
+        for (const k of [-1, 1]) {
+          g.quadO(P(-hx, 0, k * hz), P(hx, 0, k * hz), P(hx, 0.13, k * hz), P(-hx, 0.13, k * hz), e, inn); g.quadO(P(-hx, 0.13, k * hz), P(hx, 0.13, k * hz), P(hx, 0.34, 0), P(-hx, 0.34, 0), KAPA, inn);
+          g.triO(P(k * hx, 0, -hz), P(k * hx, 0.34, 0), P(k * hx, 0, hz), e, inn);
+        }
+      };
       for (const [pts, tall] of lines) {
         const P2 = [];   // its points every ~2.5 m, moved behind the barriers or dropped where the road goes through
         for (let k = 0; k + 1 < pts.length; k++) {
@@ -415,13 +450,14 @@
         for (let q = 0; q < PC.length; q++) {
           const [k, len, fo, c0] = PC[q], a = P2[k], b = P2[k + 1];
           const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, ang = Math.atan2(b[1] - a[1], b[0] - a[0]), y = Math.min(nrGround(a[0], a[1]), nrGround(b[0], b[1])), g = scen.get(mx, mz);
-          const col = c0 || STONE.map(v => v * (0.95 + crH(mx, mz, 63) * 0.1)), H = top[q] - y; if (fo > 0.5) nWallHi += len;
+          const col = c0 || STONE.map(v => v * (0.95 + crH(mx, mz, 63) * 0.1)), H = top[q] - y, sd = lice(mx, mz, ang), doba = Math.floor(crH(Math.floor(k / 9), lines.findIndex(l => l[0] === pts), 64) * 2.999); const ob = (j) => !PC[j] || Math.abs(PC[j][0] - k) !== 1 || top[j] < top[q] - 0.04, ends = (ob(q - 1) ? 1 : 0) + (ob(q + 1) ? 2 : 0); if (fo > 0.5) nWallHi += len;
           if (fo > 0.2) { const nc = Math.round(H / 1.7), hc = H / nc;   // (the high side: in courses of big blocks, each a little behind the one under it)
-            for (let j = 0; j < nc; j++) { const sh = 0.9 + crH(mx + j * 7.3, mz - j * 3.1, 62) * 0.1; box(g, mx, j ? y + hc * j : y - 1.4, mz, len + 0.12, j ? hc : hc + 1.4, 2.2 + (nc - 1 - j) * 0.14, ang, col.map(v => v * sh), col, true); } }
-          else box(g, mx, y - 1.4, mz, len + 0.12, H + 1.4, 2.2, ang, col.map(v => v * 0.96), col, true);
+            for (let j = 0; j < nc; j++) { const sh = 0.9 + crH(mx + j * 7.3, mz - j * 3.1, 62) * 0.1; zid(g, mx, j ? y + hc * j : y - 1.4, mz, len + 0.12, j ? hc : hc + 1.4, 2.2 + (nc - 1 - j) * 0.14, ang, sd, 2, col.map(v => v * sh), doba, j ? 0 : 1.4, j > nc - 2 || fo < 1 ? ends : 0); } }
+          else zid(g, mx, y - 1.4, mz, len + 0.12, H + 1.4, 2.2, ang, sd, blizu ? 4 : 3, col.map(v => v * 0.96), doba, 1.4, ends);
           if (k % 2 === 0) {   // (a block of the parapet over this piece and half of each neighbour, where there is one at its height)
             const reach = (j) => PC[j] && Math.abs(PC[j][0] - k) === 1 && Math.abs(top[j] - top[q]) < 0.6 ? len - 0.25 : len / 2, e0 = reach(q - 1), e1 = reach(q + 1), L = e0 + e1, sh = (e1 - e0) / 2, cx = mx + Math.cos(ang) * sh, cz = mz + Math.sin(ang) * sh;
-            box(g, cx, y + H, cz, L, 0.95, 0.75, ang, col, col, true); box(g, cx, y + H + 0.95, cz, L + 0.2, 0.16, 0.95, ang, TILE, TILE, true); }
+            box(g, cx, y + H, cz, L, 0.95, 0.75, ang, PAR, PAR, true); kapa(g, cx, y + H + 0.95, cz, L + 0.16, 1.05, ang);
+            if (sd && blizu && L > 2) for (const u of [-0.31, 0, 0.31]) { const c = Math.cos(ang), s = Math.sin(ang), Q = (lx, ly) => [cx + lx * c - sd * 0.4 * s, y + H + ly, cz + lx * s + sd * 0.4 * c]; g.quadO(Q(L * u - 0.17, 0.3), Q(L * u + 0.17, 0.3), Q(L * u + 0.17, 0.72), Q(L * u - 0.17, 0.72), LINA, [cx, y + H + 0.5, cz]); } }
           exclPush(mx, mz, 3); nWall += len;
         }
       }
@@ -475,6 +511,30 @@
       box(g, lx, y + 5.1, lz, 0.32, 0.42, 1.5, ang, DARK);
       for (let k = 0; k < 3; k++) { const v = (k - 1) * 0.45, px = lx - T.tx[i] * 0.17 + T.nx[i] * v, pz = lz - T.tz[i] * 0.17 + T.nz[i] * v; box(g, px, y + 5.17, pz, 0.04, 0.28, 0.28, ang, [[0.85, 0.12, 0.1], [0.92, 0.66, 0.12], [0.18, 0.75, 0.42]][k]); }
       exclPush(x, z, 2); CR.avoid(x, z, 0.5);
+    }
+
+    /* ---- the character of the place (docs/proge/seoul.md, »Krog videza 4«): the round speed signs by OSM's maxspeed (20 on the park's ring road,
+       50 on the city street; the shape and the colours by the country's road-sign rules: a white disc, a red rim, black figures) and OSM's
+       guideposts and boards within 20 m of the road, plain, without words ---- */
+    let nZnak = 0, nKazipot = 0;
+    {
+      const SEG = { 2: 'abged', 5: 'afgcd', 0: 'abcdef' }, GEO = { a: [0, 0.17, 0.2, 0.055], g: [0, 0, 0.2, 0.055], d: [0, -0.17, 0.2, 0.055], f: [-0.075, 0.085, 0.05, 0.2], b: [0.075, 0.085, 0.05, 0.2], e: [-0.075, -0.085, 0.05, 0.2], c: [0.075, -0.085, 0.05, 0.2] };
+      const znak = (s, num) => {
+        const i = T.idx(sStart + s), o = bar(i, 1) + 0.7, x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; if (excluded(x, z)) return;
+        const y = nrGround(x, z), g = scen.get(x, z), cy = Math.max(y, T.hy[i]) + 3.3; cyl(g, x, y - 0.2, z, 0.045, cy + 0.42 - y + 0.2, 5, [0.62, 0.64, 0.66]);
+        const P = (u, v, d) => [x + T.nx[i] * u - T.tx[i] * d, cy + v, z + T.nz[i] * u - T.tz[i] * d], inn = P(0, 0, 0), NK = 14;
+        for (const [rad, d, col] of [[0.45, 0.06, [0.8, 0.1, 0.09]], [0.35, 0.075, [0.95, 0.95, 0.93]], [0.45, -0.05, [0.55, 0.57, 0.59]]]) for (let k = 0; k < NK; k++) { const a = k / NK * TAU, b = (k + 1) / NK * TAU; g.triO(P(0, 0, d), P(Math.cos(a) * rad, Math.sin(a) * rad, d), P(Math.cos(b) * rad, Math.sin(b) * rad, d), col, inn); }
+        String(num).split('').forEach((c, k) => { for (const q of SEG[c]) { const [u, v, w, h] = GEO[q], uu = u + (k ? 0.13 : -0.13); g.quadO(P(uu - w / 2, v - h / 2, 0.09), P(uu + w / 2, v - h / 2, 0.09), P(uu + w / 2, v + h / 2, 0.09), P(uu - w / 2, v + h / 2, 0.09), [0.1, 0.1, 0.11], inn); } });
+        exclPush(x, z, 1.6); CR.avoid(x, z, 0.4); nZnak++;
+      };
+      for (const [s, num] of ZNAKI) znak(s, num);
+      for (const [px, pz, tabla] of KAZIPOTI) {
+        if (nrDist(px, pz) > 24) continue;
+        const [x, z] = behind(px, pz, 1.0), i = nrNear(x, z).i; if (i < 0 || excluded(x, z)) continue; const y = nrGround(x, z), g = scen.get(x, z), ang = T.hd[i], LES = [0.42, 0.29, 0.19];
+        if (tabla) { for (const u of [-0.75, 0.75]) box(g, x + T.tx[i] * u, y - 0.2, z + T.tz[i] * u, 0.11, 2.2, 0.11, ang, LES); box(g, x, y + 0.85, z, 1.4, 1.0, 0.07, ang, [0.8, 0.78, 0.7], LES); box(g, x, y + 1.98, z, 1.9, 0.1, 0.5, ang, LES, [0.5, 0.36, 0.24]); }
+        else { box(g, x, y - 0.2, z, 0.14, 2.75, 0.14, ang, LES, [0.5, 0.36, 0.24]); for (const [k, h] of [[-1, 2.12], [1, 1.8]]) { const a = ang + k * 0.5; box(g, x + Math.cos(a) * k * 0.45, y + h, z + Math.sin(a) * k * 0.45, 0.95, 0.24, 0.06, a, [0.55, 0.39, 0.25]); } }
+        exclPush(x, z, 1.6); CR.avoid(x, z, 0.8); nKazipot++;
+      }
     }
 
     /* ---- the buildings (OSM within 250 m): flats and houses of white and pale concrete, beige tile and red-brown brick with rows of windows
@@ -625,7 +685,7 @@
     const TF = [new IChunks(seTreeGeo(3), tMat, 256), new IChunks(seTreeGeo(4), tMat, 256)];
     let nTrees = 0;
     const TG = new Set(), tgK = (x, z) => Math.floor(x / 3) + ',' + Math.floor(z / 3);
-    const CRW = [0.2, 0.32, 0, 0.22, 0.36];   // (each kind's crown radius in its width; no kind 2)
+    const CRW = [0.32, 0.32, 0, 0.29, 0.36];   // (each kind's crown radius in its width; no kind 2)
     const KROSNJA = [[0.98, 1, 0.94], [1.42, 1.2, 0.86], [1.12, 1.1, 0.7], [0.72, 0.86, 0.9], [0.9, 1.02, 1.12]];   // (the crowns' own greens: the oaks' middle, fresh, olive and deep one; the pines' cooler one)
     const plant = (sp, x, z, hgt, wid, c) => { TG.add(tgK(x, z)); const y = nrGround(x, z) - 0.1, rot = crH(x, z, 21) * TAU;
       if (sp >= 3) TF[sp - 3].add(x, y, z, rot, wid, hgt, c); else TK[sp].add(x, y, z, rot, wid, hgt, c); nrShade(x, z, wid * CRW[sp], sp === 0 || sp === 3 ? 0.8 : 1); nTrees++; };
@@ -822,7 +882,7 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, landmarks: nMark, wall: Math.round(nWall), wallHigh: Math.round(nWallHi), shelters: nShelter, walks: out.walkQuads, lamps: nLamp, stops: nStop, towers: nTower, fans: nFans, far: nFar };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, landmarks: nMark, wall: Math.round(nWall), wallHigh: Math.round(nWallHi), shelters: nShelter, walks: out.walkQuads, lamps: nLamp, stops: nStop, znaki: nZnak, kazipoti: nKazipot, towers: nTower, fans: nFans, far: nFar };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nPost });
     return out;
   }
