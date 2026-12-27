@@ -126,13 +126,13 @@ ne preskakuj in ne izklapljaj: sprememba samo izbere, kateri nabor teče pri kat
 ## Osvežitev `SECS`
 
 Ko se kak dolg test zelo podaljša (smoke, memory, perf, gfx in world z vsako progo) ali je kritična pot nad ~90 min:
-1. Iz zadnjih uspešnih krogov (vsaj 3, mešano `main` in pull requesti) vzemi povzetke posla »Igra v brskalniku (k/10)« (vrstice
+1. Iz zadnjih uspešnih krogov (vsaj 3, mešano `main` in pull requesti) vzemi povzetke posla »Igra v brskalniku (k/15)« (vrstice
    `OK  browser/<test> (<s> s)` za `=== summary`).
 2. Za vsak posel izračunaj hitrost: mediana razmerij čas/`SECS` čez teste ≥ 20 s. Čas vsakega testa deli s hitrostjo njegovega posla.
    Od 12. 12. 2026 spet po en brskalniški test naenkrat (`TEST_BROWSER_JOBS` 1; z dvema hkrati, #1392, so v krogu 48867331708 padli
    telefon pod mejo sličic ter denar, lang in menu-2 na `page.goto`), test node teče poleg (`TEST_JOBS` 2).
 3. V `SECS` vpiši mediano po krogih (zaokroženo na sekundo), padajoče. `node tests/shards.test.js` preveri, da so deli enako dolgi
-   (najdaljši največ 15 % nad povprečjem), `node tests/run.js browser --shard 1/10 --list` izpiše dolžine delov.
+   (najdaljši največ 15 % nad povprečjem), `node tests/run.js browser --shard 1/15 --list` izpiše dolžine delov.
 
 **22. 11. 2026** (pregled nestabilnih testov): poslov je bilo 97–119 min, memory in memory2 2950–3200 s, del 1–2 blizu meje posla. `SECS` je
 zdaj iz enega celotnega kroga na `main` z 68 pravimi progami (run 44994892896, vseh 169 testov, brez preračuna): vsak del ~105 min, memory in
@@ -158,7 +158,7 @@ Nestabilna `m45` in `cars-ui`: fiksni zamiki zamenjani s čakanjem na stanje (za
 
 - **11 delov**: ~56 min, en stroj več na krog; več kot 11 ni boljše (memory ~56 min je meja). Odloči koordinacija.
 - **Več testov hkrati v enem poslu**: en test porabi ~3,2 od 4 jeder (programski WebGL, SwiftShader); hitreje ne bi bilo, nestabilnost bi rasla.
-- **Delitev testa memory**: z 68 progami je bil memory nad 2 h, zato je od 18. 11. 2026 v dveh delih (`memory2.test.mjs`, vsaka druga proga; vsak del primerja 2. krog z zadnjim čez svojo polovico, trki in razbijanja v prvem). Od 22. 12. 2026 je prva polovica razdeljena še na tri dele (`memory4.test.mjs`, `memory5.test.mjs`): vsaka spremenjena vrstica v `memory.test.mjs` je v »Hitrem krogu« pognala ~56 min dolg test, posel pa ima mejo 45 min (#1790); zdaj po ~23–29 min, vse proge ostanejo preverjene (v dveh delih je imel `memory4` tri petine prog, ~40 min, in 23. 12. ni prišel pod mejo 38 min; cela polovica je na `main` ponoči trajala 47 in 85 min, odvisno od stroja). Enako world (`world2`) in gfx (od 23. 12. 2026 v šestih delih, `gfx` do `gfx6`, vsaka šesta proga, da noben del hitrega kroga ne traja nad ~10 min; garaža iz istega razloga v petih, `garage` do `garage-5`, vozni park v treh, `fleet` do `fleet-3`, vsako tretje vozilo, `tests/lib/fleet-deli.js`), od 19. 11. 2026 še smoke (`smoke2`: vsaka druga proga, demo, dež in vožnje do cilja v drugem delu; z vsemi progami čez 60 min).
+- **Delitev testa memory**: z 68 progami je bil memory nad 2 h, zato je od 18. 11. 2026 v dveh delih (`memory2.test.mjs`, vsaka druga proga; vsak del primerja 2. krog z zadnjim čez svojo polovico, trki in razbijanja v prvem). Od 22. 12. 2026 je prva polovica razdeljena še na tri dele (`memory4.test.mjs`, `memory5.test.mjs`): vsaka spremenjena vrstica v `memory.test.mjs` je v »Hitrem krogu« pognala ~56 min dolg test, posel pa ima mejo 45 min (#1790); zdaj po ~23–29 min, vse proge ostanejo preverjene (v dveh delih je imel `memory4` tri petine prog, ~40 min, in 23. 12. ni prišel pod mejo 38 min; cela polovica je na `main` ponoči trajala 47 in 85 min, odvisno od stroja). Enako world (`world2`) in gfx (od 23. 12. 2026 v šestih delih, `gfx` do `gfx6`, vsaka šesta proga, da noben del hitrega kroga ne traja nad ~10 min; garaža iz istega razloga v petih, `garage` do `garage-5`, vozni park v treh, `fleet` do `fleet-3`, vsako tretje vozilo, `tests/lib/fleet-deli.js`), od 19. 11. 2026 še smoke (`smoke2`: vsaka druga proga, demo, dež in vožnje do cilja v drugem delu; z vsemi progami čez 60 min), od 26. 12. 2026 v šestih delih (`smoke` do `smoke6`, `tests/lib/smoke-deli.js`: vsak do ~20 min tudi na počasnem stroju, 60 s na progo; polovica prog je v hitrem krogu dosegla mejo 38 min).
 - **Predpomnilnik Playwrighta**: ~5 s na posel, ne odtehta zapletov.
 - **Preskok po imenih spremenjenih datotek** (samo `.md` proti prejšnjemu commitu): odtis primerja vso kodo z že preverjeno, zato zajame tudi
   združitev na `main` in ne zgreši kode, ki je prišla iz drugega pull requesta. Razvrstitev po vrsti spremembe (9. 11. 2026) zato na `main` primerja
