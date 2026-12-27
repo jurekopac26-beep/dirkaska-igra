@@ -40,3 +40,8 @@ Dirkališče v ravni obalni puščavi severno od Dohe pri novem mestu Lusail, v 
   - umetna trava ima rahlo svetlejše vzdolžne pasove po 4 m (položena v trakovih);
   - izletne cone imajo pasove polaganja asfalta, pare sledi gum avtov, ki so zašli široko, in pesek, nanesen ob zunanjo ograjo; v dežju vse potemni kot asfalt.
   - Obremenitev (NIZKA): +1 do +3 klice risanja (največ 192), +0,8 do +12,8 tisoč oglišč (največ 392 tisoč).
+- **Značaj kraja** (27. 12. 2026, krog 4; samo slika, vožnja enaka; `luDust` in `luGround` v `js/world-lusail.js`): puščava sega na vse, česar nihče ne pometa. Razporeditev in jakost sta **na oko, brez vira**; kje so ceste in zelenice, je po OSM kot prej.
+  - servisne ceste imajo robove zasute s peskom v neenakomernih jezikih in ponekod tanko plast prahu čez vso širino (prej temen trak z ostrim robom);
+  - po puščavi vodijo tu in tam bledi pari kolesnic (ne po zelenicah in sivih parkiriščih);
+  - zalivane zelenice so manj kričeče zelene; umetna trava ob stezi ostane taka kot v krogu 2.
+  - Vse je v senčilnikih: klici risanja in oglišča ostanejo enaki kot v krogu 3.

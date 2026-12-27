@@ -104,10 +104,15 @@
           float n1 = luNoise(vLuW * 0.021) * 0.6 + luNoise(vLuW * 0.067 + 7.1) * 0.4, n2 = luNoise(vLuW * 0.5 + 2.3) * 0.55 + luNoise(vLuW * 1.7 + 5.9) * 0.45, n3 = luStone(mat2(0.8, 0.6, -0.6, 0.8) * vLuW * 1.9), n4 = luStone(mat2(0.6, -0.8, 0.8, 0.6) * vLuW * 3.7 + 11.3);
           vec3 gc = diffuseColor.rgb;
           gc *= mix(1.0, 0.87 + 0.26 * n1, gg);
-          float L = dot(gc, vec3(0.3, 0.59, 0.11)); gc = mix(gc, mix(vec3(L), gc, 0.78) * vec3(1.02, 0.98, 0.9), gg * 0.5);
+          float L = dot(gc, vec3(0.3, 0.59, 0.11)); gc = mix(gc, mix(vec3(L), gc, 0.72) * vec3(1.0, 0.92, 0.88), gg * 0.85);
           float tl = dot(texelColor.rgb, vec3(0.3, 0.59, 0.11)) / dot(uLuAvg, vec3(0.3, 0.59, 0.11));
           float peb = -0.16 * n3 + 0.1 * n4;   // (pebbles: darker flint, paler limestone)
           vec3 sc = diffuse * base * (0.92 + 0.16 * n1) * (1.0 + ((n2 - 0.5) * 0.12 + peb) * near) * mix(1.0, tl, 0.12);
+          // the wheel tracks of cars over the plain: pairs of paler lines winding across it, here and there, none on the grey car parks
+          vec2 tw = vLuW + 34.0 * vec2(luNoise(vLuW * 0.011 + 3.0), luNoise(vLuW * 0.011 + 41.0));
+          vec2 tq = abs(abs(mod(vec2(dot(tw, vec2(0.86, 0.51)), dot(tw, vec2(-0.34, 0.94))), vec2(43.0, 61.0)) - vec2(21.0, 30.0)) - 0.82);
+          vec2 tm = (1.0 - smoothstep(0.1, 0.3, tq)) * vec2(smoothstep(0.45, 0.62, luNoise(vLuW * 0.017 + 19.0)), smoothstep(0.45, 0.62, luNoise(vLuW * 0.015 + 67.0)));
+          sc *= 1.0 + 0.1 * max(tm.x, tm.y) * (0.6 + 0.4 * n2) * near * smoothstep(0.06, 0.16, (base.r - base.b) / max(base.r, 0.001));
           // the artificial grass by the track, a bluer green than the watered lawns (the colour's blue against its red tells them apart, also where
           // either runs into the desert): one even colour, a muted olive as in the photographs (docs/proge/lusail.md), only the pile's fine grain near the camera; the sand lies on it in tongues, not in a fade
           float q = base.r / max(base.g, 0.001), tf = smoothstep(-0.03, 0.03, base.b / max(base.g, 0.001) - 0.43 - (q - 0.63) * 0.446) * gg;
@@ -129,6 +134,25 @@
   // along it, LU_GATE m short (the user's choice; nothing within the barriers, no underpass: OSM has them, their depth is not known): by
   // the barrier walked every metre and laid over the lap's verge there (luTop). The trees and the people off them (at every 8 m point)
   const LU_GATE = 0.35;
+  // the sand on the service roads: their edges run out under it in tongues, wider here and narrower there, and a thin dust lies across them
+  // in places. The road is let through to the ground drawn under it (its own colour, whatever that is there): no extra draw nor vertex.
+  function luWidth(g) {   // (each point given its row's width in the picture's u, 4 m to one: a row is two points, u 0 and the width)
+    const u = g.attributes.uv, a = new Float32Array(u.count); for (let k = 0; k + 1 < a.length; k += 2) a[k] = a[k + 1] = Math.max(u.getX(k), u.getX(k + 1));
+    g.setAttribute('luU', new THREE.BufferAttribute(a, 1)); return g;
+  }
+  function luDust(m) {
+    m.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float luU; varying vec2 vLuE, vLuW; varying float vLuD;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvLuW = (modelMatrix * vec4(transformed, 1.0)).xz; vLuE = vec2(uv.x, luU - uv.x) * 4.0; vLuD = -mvPosition.z;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vLuE;\n' + LU_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
+        {
+          float n1 = luNoise(vLuW * 0.055 + 13.0), n2 = luNoise(vLuW * 0.7 + 3.1) * 0.6 + luNoise(vLuW * 2.6 + 8.7) * 0.4, d = min(vLuE.x, vLuE.y);
+          float e = 0.02 + 0.75 * n1 * n1 + (n2 - 0.5) * 0.5;
+          diffuseColor.a *= smoothstep(e - 0.1, e + 0.55, d) * (1.0 - 0.6 * smoothstep(0.52, 0.78, luNoise(vLuW * 0.038 + 51.0) * 0.65 + n2 * 0.35));
+        }`);
+    };
+    m.customProgramCacheKey = () => 'luDust'; return m;
+  }
   const luTop = (x, z) => {   // the ground as drawn: the terrain, or the lap's verge (rbVerge, to 3.2 m past the barrier) where that is higher
     const g = nrGround(x, z), n = nrNear(x, z); if (n.i < 0 || n.dd > 3.2) return g;
     const d = Math.abs(n.lat), v = API.rbVerge(n.i, n.lat > 0 ? 1 : -1); let k = 1; while (k < v.length - 1 && d > v[k][0]) k++;
@@ -207,7 +231,7 @@
       done(pts.length - 1);
     }
     if (rb.empty) return;
-    const m = new THREE.Mesh(rb.geometry(), new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+    const m = new THREE.Mesh(luWidth(rb.geometry()), luDust(new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })));
     m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'lusail service roads'; root.add(m);
   }
 
