@@ -51,7 +51,9 @@ Dirkališče sredi riževih polj na planoti severovzhodne Tajske (pokrajina Isan
   - **Žarometni stebri:** hladno sivi namesto rumenkasti.
 - **Najšibkejša mesta, 7. krog videza (27. 12. 2026):** samo barve in risba v `js/world-buriram.js`.
   - **Zaplate v trati za ograjo** (npr. 330, 1290, 3270, 3700 m): prej ostrorobi zeleni večkotniki ene barve; zdaj vsaka prevzame barvo tal na svojem mestu (`groundAt`, `CALM.tint`).
+  - **Suha doba (zima):** iste zaplate so bile na rjavih tleh rumenkaste; tudi tam zdaj barva tal na mestu (`DRYG`). Jesen je kot poletje, brez popravka.
   - **Zunanji rob izletnih con** (npr. 2760, 2930, 3270, 3830, 4250 m): prah in pesek segata neenakomerno do ~2,6 m čez travo, prej je bil rez oster (`RIM` v `brObraba`). **Približek:** širina in oblika sta ocena, brez merjenega vira.
   - Ostalo v skupnih datotekah: rjave lise laterita, pravokotne krpe asfalta, šopi trave.
+  - **Ograje:** ustja servisnih cest so široka 5 m (prej 3,5), zato je `js/data/ograje.js` osvežen (12 vzorcev brez ograje več).
 - **Table razdalj pred ovinki** (23. 12. 2026; 300, 200, 100 m; `tableEnkrat` v `js/world-buriram.js`): en niz na ovinek: ena sama tabla »300« graditelja ob splošni pred 12. ovinkom je odpadla; ostanejo splošne table.
 - **Test:** `tests/buriram.test.js` (ime, dolžina, smer in zavitost, ovinki po vrsti in smeri, višine in strmine, ravna ciljna ravnina, boksi, izletne cone, tribune, ribnik in mokrišča, servisne ceste, imena, dirka v suhem in v dežju).

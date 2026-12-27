@@ -583,7 +583,9 @@
     map: (c, q) => { const y = lum(c[0] * OL[0], c[1] * OL[1], c[2] * OL[2]), k = CALM.k * q; for (let i = 0; i < 3; i++) c[i] = lerp(c[i], CALM.h[i] * y / OL[i], k); return c; },   // (a vertex colour on the grass map, in place; q: how much of k)
     at: null,   // (the place the lawn's patches are asked for: brExtra)
     tint: (c, ...f) => { const far = f[0], A = f.length && !far && CALM.at, G = A ? groundAt(A[0], A[1]).map((v, i) => v * OL[i] * 0.88) : TURF, y = lum(c[0], c[1], c[2]), k = CALM.k * (far ? 0.5 : 1), t = far ? 0 : 0.92; return c.map((v, i) => lerp(lerp(v, CALM.h[i] * y, k), G[i], t)); } };   // (a colour of its own: tufts, patches; the lawn's patches, the light ones and the dark ones, all but the turf's own colour: they were hard-edged flat scraps. Called with two arguments, js/world-chase-bt41.js: the lawn behind the barriers, there the ground's own colour at the very place)
-  World.buriramHooks = Object.assign(World.buriramHooks || {}, { grass: () => (World.buriramHooks.dry && World.buriramHooks.dry()) || CALM });   // (what colours the grass of this build: the dry season or the calmer green)
+  // (the dry season's patches the same way: the ground's own colour at the place, by the barriers the turf's in the satellite's hue; the paddies as they are)
+  const DRYG = (D) => Object.assign({}, D, { tint: (c, ...f) => { const d = D.tint(c, f[0]); if (f[0]) return d; const A = f.length && CALM.at, G = A ? groundAt(A[0], A[1]).map((v, i) => v * OL[i] * 0.88) : D.tint(TURF); return d.map((v, i) => lerp(v, G[i], 0.92)); } });
+  World.buriramHooks = Object.assign(World.buriramHooks || {}, { grass: () => { const D = World.buriramHooks.dry && World.buriramHooks.dry(); return D ? DRYG(D) : CALM; } });   // (what colours the grass of this build: the dry season or the calmer green)
 
   // the worn edge of the asphalt (look only; an estimate from the plateau's red-brown sandy soil, no measured source): the first 1.2 m of the
   // turf worn to dust, most on the inside of the bends and on the way out of them, thin on the straights; drier patches in the mown verge
