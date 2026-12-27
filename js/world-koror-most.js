@@ -170,7 +170,7 @@
       if (PYL.some(p => Math.abs(p - s) < 4)) continue;
       for (const [a, ya, b, yb, r] of [[0, 0.4, 0, 6.3, 0.1], [0, 6.3, 0.4, 7.6, 0.08], [0.4, 7.6, 1.2, 8.3, 0.07], [1.2, 8.3, 2.4, 8.53, 0.06]]) limb([s, side * (o - a), ya], [s, side * (o - b), yb], r, STEEL, 5);   // bent over the road
       beam(s - 0.14, s + 0.14, side * (o - 3.0), side * (o - 2.3), 8.44, 8.6, LENS, STEEL, true);
-      lamps++; if (L.luci) L.luci.push([s, side * (o - 2.65), T.hy[T.idx(T.startS + s)] + 8.42]);   // (their light in the evening: js/world-koror-obala.js, night)
+      lamps++; if (L.luci) L.luci.push([s, side * (o - 2.65), at(s, side * (o - 2.65), 8.42), true]);   // (their light in the evening: js/world-koror-obala.js, night)
     }
     out.most = { s0: S0, s1: S1, piloni: PYL.slice(), zatege: 4 * 2 * NC, luci: lamps };
   };

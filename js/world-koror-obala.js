@@ -373,20 +373,24 @@
   function night(root, out) {
     const lamps = L.luci || [], uK = { value: 0 }, prev = out.nightK; let mesh = null;
     const build = () => {
-      const T = API.T, P = [], C = [], I = [], V = (p, c) => { P.push(p[0], p[1], p[2]); C.push(c[0], c[1], c[2]); return P.length / 3 - 1; };
-      const WARM = [1, 0.8, 0.52], NS = 8, NO = 7, RS = 15;
-      for (const [s, o, y] of lamps) { const id = [];
+      const T = API.T, P = [], C = [], O = [], I = [], V = (p, c, ox, oy) => { P.push(p[0], p[1], p[2]); C.push(c[0], c[1], c[2]); O.push(ox || 0, oy || 0); return P.length / 3 - 1; };
+      const WARM = [1, 0.8, 0.52], NS = 10, NO = 11, RS = 15;
+      for (const [s, o, q0, most] of lamps) { const id = [];
+        // past the road's edge the pool runs on over the verge and dies away there; on the bridge it ends where the deck does
+        const ext = most ? 0 : 3.5;
         for (let a = 0; a <= NS; a++) { const da = (a / NS * 2 - 1) * RS, i = T.idx(T.startS + s + da), l = T.bl[i], r = T.br[i];
-          for (let b = 0; b <= NO; b++) { const v = lerp(-l + 0.1, r - 0.1, b / NO), x = T.px[i] + T.nx[i] * v, z = T.pz[i] + T.nz[i] * v, d = Math.hypot(da / RS, (v - o * 0.7) / 11), f = Math.max(0, 1 - d * d), k = 0.3 * f * f;
-            id.push(V([x, Math.max(T.hy[i], Math.abs(v) > T.w + 0.3 ? caGround(x, z) : -1e9) + 0.07, z], WARM.map(c => c * k))); } }
+          for (let b = 0; b <= NO; b++) { const v0 = ext ? -l - ext : -l + 0.1, v1 = ext ? r + ext : r - 0.1, v = lerp(v0, v1, b / NO), x = T.px[i] + T.nx[i] * v, z = T.pz[i] + T.nz[i] * v, d = Math.hypot(da / RS, (v - o * 0.7) / 11), f = Math.max(0, 1 - d * d), h = ext ? Math.min(1, (v - v0) / 4.5, (v1 - v) / 4.5) : 1, k = 0.3 * f * f * h * h * (3 - 2 * h);
+            id.push(V([x, v < -l || v > r ? caGround(x, z) + 0.12 : Math.max(T.hy[i], Math.abs(v) > T.w + 0.3 ? caGround(x, z) : -1e9) + 0.07, z], WARM.map(c => c * k))); } }
         for (let a = 0; a < NS; a++) for (let b = 0; b < NO; b++) { const q = a * (NO + 1) + b; I.push(id[q], id[q + 1], id[q + NO + 2], id[q], id[q + NO + 2], id[q + NO + 1]); }
-        const i = T.idx(T.startS + s), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, m = V([x, y - 0.02, z], [1, 0.9, 0.7]), n = V([x, y + 0.35, z], [1, 0.9, 0.7]);   // the lantern: a small bright bulb in a soft halo, seen from above and from the side
-        for (const [c, h] of [[m, y - 0.02], [n, y + 0.35]]) { let e0 = -1, e1 = -1; for (let a = 0; a <= 8; a++) { const e = a === 8 ? e0 : V([x + Math.cos(a * TAU / 8) * 0.75, h, z + Math.sin(a * TAU / 8) * 0.75], [0, 0, 0]); if (a) I.push(c, e1, e); else e0 = e; e1 = e; } }
+        // the lantern: a small bright bulb in a soft halo that always faces the camera
+        const m = V(q0, [1, 0.9, 0.7]); let r0 = [], r1 = [];
+        for (let a = 0; a < 10; a++) { const c = Math.cos(a * TAU / 10), n = Math.sin(a * TAU / 10); r0.push(V(q0, [0.62, 0.48, 0.3], c * 0.26, n * 0.2)); r1.push(V(q0, [0, 0, 0], c * 1.15, n * 1.05)); }
+        for (let a = 0; a < 10; a++) { const e = (a + 1) % 10; I.push(m, r0[a], r0[e], r0[a], r1[a], r1[e], r0[a], r1[e], r0[e]); }
       }
       for (const [p, u, w, h, y, n] of panes) { const c = n < 0.8 ? [0.95, 0.66, 0.32] : [0.6, 0.72, 0.85], q = [[-1, 0], [1, 0], [1, 1], [-1, 1]].map(([a, b]) => V([p[0] + u[0] * a * w / 2, y + b * h, p[1] + u[1] * a * w / 2], c.map(v => v * (0.55 + 0.35 * n) * (b ? 1 : 0.8)))); I.push(q[0], q[1], q[2], q[0], q[2], q[3]); }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I);
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('off', new THREE.Float32BufferAttribute(O, 2)); g.setIndex(I);
       mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { uK }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
-        vertexShader: 'attribute vec3 color; varying vec3 vC; void main(){ vec4 q = modelViewMatrix * vec4( position, 1.0 ); vC = color * ( 1.0 - smoothstep( 120.0, 480.0, -q.z ) ); gl_Position = projectionMatrix * q; }',
+        vertexShader: 'attribute vec3 color; attribute vec2 off; varying vec3 vC; void main(){ vec4 q = modelViewMatrix * vec4( position, 1.0 ); q.xy += off; vC = color * ( 1.0 - smoothstep( 120.0, 480.0, -q.z ) ); gl_Position = projectionMatrix * q; }',
         fragmentShader: 'uniform float uK; varying vec3 vC; void main(){ gl_FragColor = vec4( vC * uK, 1.0 ); }' }));
       mesh.name = 'koror-noc'; mesh.frustumCulled = false; mesh.matrixAutoUpdate = false; mesh.renderOrder = 2; root.add(mesh); mesh.updateMatrixWorld(true);
     };
