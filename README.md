@@ -116,6 +116,24 @@ Ponoči je razlika majhna. Koli, London in zamrznjene proge ostanejo enaki. V vs
 | Koli, Finska (600 m) | brez razlike | [prej / potem](cesta/koli-600m-brez-razlike.webp) |
 | London, Anglija (600 m) | brez razlike | [prej / potem](cesta/london-600m-brez-razlike.webp) |
 
+## Cesta: pari neodvisnega pregleda (`grafika/cesta-b-2512` @ `020f7213e`)
+
+Levo `main` (`82df0a97a`), desno veja, ista lega. Mnenje pregleda: NE, dokler napake spodaj niso popravljene.
+
+| Proga | Kdaj | Slika |
+|---|---|---|
+| Gudauri, Gruzija (1500 m) | zima | [prej / potem](cesta-b/gudauri-1500m-zima.webp) |
+| Chamarel, Mavricij (1500 m) | suho | [prej / potem](cesta-b/chamarel-1500m-suho.webp) |
+| Bâlea, Romunija (2400 m) | jesen | [prej / potem](cesta-b/balea-2400m-jesen.webp) |
+
+Najdene napake (povečano, za avtorja, ne za izbiro):
+
+| Proga | Kaj | Slika |
+|---|---|---|
+| Luanda, Angola (698 m) | rumen pas čez sosednje vozišče | [osnova / veja](cesta-b/napaka-luanda-698m-pas.webp) |
+| Bâlea, Romunija (605 m) | rob pred mostom se konča z ravnim rezom | [osnova / veja](cesta-b/napaka-balea-605m-rez.webp) |
+| Los Caracoles, Čile (898 in 2098 m) | luže so videti kot sneg | [samo veja](cesta-b/napaka-caracoles-luze.webp) |
+
 ## Voda in nebo (`grafika/voda-nebo-2512`)
 
 Morje in jezera v naravni barvi kraja namesto modre slikanice: valovi po izmerjenem spektru, prosojna plitvina, pena ob obali; daljave dobijo zračno meglico. Potoki obdržijo barvo tudi pozimi in jeseni.
