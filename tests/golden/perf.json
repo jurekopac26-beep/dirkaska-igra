@@ -11,14 +11,14 @@
   "maxCalls": 196,
   "kverts": 585,
   "maxKverts": 788,
-  "jsMs": 3
+  "jsMs": 1.52
  },
  "pikesg": {
   "calls": 160,
   "maxCalls": 181,
   "kverts": 644,
   "maxKverts": 826,
-  "jsMs": 1.91
+  "jsMs": 1.41
  },
  "nring": {
   "calls": 163,
