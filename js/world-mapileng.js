@@ -42,7 +42,7 @@
       wet: [0.2, 0.4, 0.35],   // (the Nho Quế down in its canyon: jade green, as it is seen from the pass)
       // the terraces of maize on the slopes between the limestone (no paddies on the dry karst: level strips of earth held by dry-stone walls of
       // the grey limestone, ~1.6 m high; on the fields and on the grassy slopes by the road, not on the steep, the maize planted on their floors)
-      terr: { dh: 1.6, smooth: true, d0: 7, reach: 95, slope: 0.95, flat: 0.08, patch: 12, lip: 0.25, dikeW: 0.35, dikeFar: 50, flood: false, lcs: [[6, 1], [0, 0.75]], crop: 'maize', cropDens: 0.6,
+      terr: { dh: 1.6, smooth: true, d0: 7, reach: 95, slope: 0.95, steep: [1.05, 1.25], flat: 0.08, patch: 12, lip: 0.25, dikeW: 0.35, dikeFar: 50, flood: false, lcs: [[6, 1], [0, 0.75]], crop: 'maize', cropDens: 0.6,
         paddy: [[0.3, [0.5, 0.41, 0.31]], [0.25, [0.47, 0.55, 0.26]], [0.3, [0.4, 0.5, 0.22]], [0.15, [0.62, 0.57, 0.36]]],
         wall: [0.6, 0.6, 0.57], dike: [0.52, 0.5, 0.42] },
       lines: { centre: [0.93, 0.93, 0.89], dash: [3, 5] },
@@ -765,7 +765,8 @@
        areas (def.plazas [x, z, ...]: a polygon, OpenStreetMap's highway=pedestrian area): cut along the terrain's own triangles (halved), so
        they lie on the ground and on the verge, not over the asphalt. keepT: [x, z, r] kept clear of the field terraces' steps (the side roads' strips too, they lie on the slope as it is: 5.4 m past
        their edge, not the cell's diagonal: the terraces beside the way to the memorial stay, no step reaches the strip: 1340 points measured) ---- */
-    const laneM = [], plazaX = [], keepT = SR ? SR.krogi.map(k => [k[0], k[1], k[2] - 1.8 + 5.4]) : []; let nLane = 0, nPlaza = 0;
+    const laneM = [], plazaX = [], keepT = SR ? SR.krogi.map(k => { let h = -1e9; for (const g of srB) for (let o = 0; o < g.P.length; o += 3) if (Math.hypot(g.P[o] - k[0], g.P[o + 2] - k[1]) < k[2] + 0.5) h = Math.max(h, g.P[o + 1]); return [k[0], k[1], k[2] - 1.8 + 5.4, h]; }) : [];   // (the fourth: the strip's height there)
+     let nLane = 0, nPlaza = 0;
     if ((def.lanes || []).length || (def.plazas || []).length) {
       const gL = new GB(true), con = [0.56, 0.55, 0.52], dirtC = LK.pal.path, grav = [0.62, 0.605, 0.555], RL = rng(LK.seed + 80);
       const vAtQ = (q, o) => { for (let k = 0; k + 1 < q.length; k++) if (o <= q[k + 1][0]) { const t = clamp((o - q[k][0]) / Math.max(1e-3, q[k + 1][0] - q[k][0]), 0, 1); return q[k][1] + (q[k + 1][1] - q[k][1]) * t; } return q[q.length - 1][1]; };
@@ -1191,7 +1192,10 @@
       const u = gx - i, v = gz - j, k = j * G.nx + i; return TG[k] * (1 - u) * (1 - v) + TG[k + 1] * u * (1 - v) + TG[k + G.nx] * (1 - u) * v + TG[k + G.nx + 1] * u * v; };
     if (LK.terr) {
       const TR = LK.terr, G = P.G, NX = G.nx, dh = TR.dh, rA = LOD.radius(TR.reach), rB = rA + 25, terr = new Chunks(110, true);
-      TG = new Float32Array(G.nx * G.nz); const TX = new Uint8Array(G.nx * G.nz), CG = new Float32Array(G.nx * G.nz * 3), cDone = new Uint8Array(G.nx * G.nz);
+      TG = new Float32Array(G.nx * G.nz); const TS = TR.steep ? new Float32Array(G.nx * G.nz) : null, TX = new Uint8Array(G.nx * G.nz), CG = new Float32Array(G.nx * G.nz * 3), cDone = new Uint8Array(G.nx * G.nz);
+      // (round 7: the terraces' contours by the ground's height smoothed, sGH, over the 5 x 5 vertices round each: the ground's own 5 m unevenness made their walls zigzag; the floors level by it, the ground itself as it is)
+      const SG = new Float32Array(G.nx * G.nz).fill(NaN), W5 = [1, 4, 6, 4, 1], sGH = (i, j) => { const k = j * NX + i; if (SG[k] === SG[k]) return SG[k];
+        if (!TR.smooth) return (SG[k] = caGH(i, j)); let q = 0; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) q += caGH(clamp(i + a, 0, NX - 1), clamp(j + b, 0, G.nz - 1)) * W5[a + 2] * W5[b + 2]; return (SG[k] = q / 256); };
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {   // the weight at each vertex of the near tiles
         if (!G.on[tj * G.ntx + ti]) continue;
         for (let j = tj * VRT; j <= Math.min(G.nz - 1, (tj + 1) * VRT); j++) for (let i = ti * VRT; i <= Math.min(NX - 1, (ti + 1) * VRT); i++) {
@@ -1199,16 +1203,16 @@
           const lc = TR.lcs ? Math.min(1, TR.lcs.reduce((s, [c, w]) => s + w * vrLCf(x, z, c), 0)) : vrLCf(x, z, 6), dd = G.dd[k];   // (TR.lcs: the land covers the terraces are cut on, each with its weight)
           if (dd <= TR.d0 || excluded(x, z)) continue; TX[k] = 1; if (lc <= 0.3) continue;   // (none on the road's verge and none under the landmarks, the walls and the lanes)
           const sl = Math.hypot(caGH(i + 1, j) - caGH(i - 1, j), caGH(i, j + 1) - caGH(i, j - 1)) / (2 * VRC);
-          TG[k] = sstep(0.3, 0.7, sstep(0.3, 0.7, lc) * sstep(TR.d0, TR.d0 + 6, dd) * sstep(rB, rA, d) * sstep(TR.slope + 0.35, TR.slope, sl) * (TR.flat ? sstep(TR.flat, TR.flat * 2.5, sl) : 1)); }
+          const w = sstep(0.3, 0.7, lc) * sstep(TR.d0, TR.d0 + 6, dd) * sstep(rB, rA, d) * (TR.flat ? sstep(TR.flat, TR.flat * 2.5, sl) : 1);
+          TG[k] = sstep(0.3, 0.7, w * sstep(TR.slope + 0.35, TR.slope, sl));
+          if (TS) TS[k] = sstep(0.3, 0.7, w) * sstep(TR.steep[1], TR.steep[0], Math.hypot(sGH(i + 1, j) - sGH(i - 1, j), sGH(i, j + 1) - sGH(i, j - 1)) / (2 * VRC)); }   // (TR.steep: the steep hillside's own terraces, by the smoothed slope: whole strips along it, not the odd vertex)
       }
-      for (const [x, z, r] of keepT) for (let j = Math.max(0, Math.ceil((z - r - G.z0) / VRC)); j <= Math.min(G.nz - 1, (z + r - G.z0) / VRC); j++) for (let i = Math.max(0, Math.ceil((x - r - G.x0) / VRC)); i <= Math.min(NX - 1, (x + r - G.x0) / VRC); i++)   // (the lanes and the paved areas on the slope as it lies)
-        if (Math.hypot(G.x0 + i * VRC - x, G.z0 + j * VRC - z) < r) TG[j * NX + i] = TX[j * NX + i] = 0;
+      for (const [x, z, r, h] of keepT) for (let j = Math.max(0, Math.ceil((z - r - G.z0) / VRC)); j <= Math.min(G.nz - 1, (z + r - G.z0) / VRC); j++) for (let i = Math.max(0, Math.ceil((x - r - G.x0) / VRC)); i <= Math.min(NX - 1, (x + r - G.x0) / VRC); i++)   // (the lanes and the paved areas on the slope as it lies)
+        if (Math.hypot(G.x0 + i * VRC - x, G.z0 + j * VRC - z) < r) { const k = j * NX + i; TG[k] = 0; if (TS && h - caGH(i, j) > 3) continue; TX[k] = 0; if (TS) TS[k] = 0; }
       if (TR.smooth) {   // (round 7: the terraces' rim falls over two cells, their walls with it: it fell within one, a jagged cut edge; what is excluded - TX: the verge, the landmarks, the lanes - stays so)
         const T0 = TG.slice(); for (let j = 1; j < G.nz - 1; j++) for (let i = 1; i < NX - 1; i++) { const k = j * NX + i; if (!TX[k]) continue;
-          const sl = Math.hypot(caGH(i + 1, j) - caGH(i - 1, j), caGH(i, j + 1) - caGH(i, j - 1)) / (2 * VRC); TG[k] = sstep(TR.slope + 0.45, TR.slope + 0.25, sl) * (4 * T0[k] + 2 * (T0[k - 1] + T0[k + 1] + T0[k - NX] + T0[k + NX]) + T0[k - NX - 1] + T0[k - NX + 1] + T0[k + NX - 1] + T0[k + NX + 1]) / 16; } }
-      // (round 7: the terraces' contours by the ground's height smoothed, sGH, over the 5 x 5 vertices round each: the ground's own 5 m unevenness made their walls zigzag; the floors level by it, the ground itself as it is)
-      const SG = new Float32Array(G.nx * G.nz).fill(NaN), W5 = [1, 4, 6, 4, 1], sGH = (i, j) => { const k = j * NX + i; if (SG[k] === SG[k]) return SG[k];
-        if (!TR.smooth) return (SG[k] = caGH(i, j)); let q = 0; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) q += caGH(clamp(i + a, 0, NX - 1), clamp(j + b, 0, G.nz - 1)) * W5[a + 2] * W5[b + 2]; return (SG[k] = q / 256); };
+          const sl = Math.hypot(caGH(i + 1, j) - caGH(i - 1, j), caGH(i, j + 1) - caGH(i, j - 1)) / (2 * VRC); TG[k] = sstep(TR.slope + 0.45, TR.slope + 0.25, sl) * (4 * T0[k] + 2 * (T0[k - 1] + T0[k + 1] + T0[k - NX] + T0[k + NX]) + T0[k - NX - 1] + T0[k - NX + 1] + T0[k + NX - 1] + T0[k + NX + 1]) / 16;
+          if (TS) TG[k] = Math.max(TG[k], sstep(0.05, 0.6, (4 * TS[k] + 2 * (TS[k - 1] + TS[k + 1] + TS[k - NX] + TS[k + NX]) + TS[k - NX - 1] + TS[k - NX + 1] + TS[k + NX - 1] + TS[k + NX + 1]) / 16)); } }
       const vert = (i, j) => {   // [x, g, z, tf, the ground's colour r, g, b, the smoothed height] at the mesh's vertex (i, j)
         const k = j * NX + i, x = G.x0 + i * VRC, z = G.z0 + j * VRC, g = caGH(i, j);
         if (!cDone[k]) { cDone[k] = 1; const c = krCol(x, z, g, krNor(i, j, 1)[1], G.dd[k]);
