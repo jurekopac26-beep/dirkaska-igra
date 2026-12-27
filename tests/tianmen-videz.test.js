@@ -45,13 +45,14 @@ const past = (x, z) => { let q = 1e9; for (let i = 0; i < T.px.length; i++) { co
   const pec = out.marks.pec, bed = (x, z) => { let d = 1e9; for (const q of T.def.streams) for (let k = 0; k + 3 < q.length; k += 2) { const ux = q[k + 2] - q[k], uz = q[k + 3] - q[k + 1], t = Math.max(0, Math.min(1, ((x - q[k]) * ux + (z - q[k + 1]) * uz) / (ux * ux + uz * uz))); d = Math.min(d, Math.hypot(x - q[k] - ux * t, z - q[k + 1] - uz * t)); } return d; };
   check('the limestone outcrops: none in a stream\'s bed, none on the road', pec.length > 60 && pec.every(p => bed(p[0], p[1]) > p[2] * 0.9 && past(p[0], p[1]) > 0.8), `${pec.length} outcrops`);
 }
+let texP = null;
 // the steep faces (tmLica): js/world-realizem1.js's slope meshes in the limestone and forest of the own picture, none left with its map of round crowns; the far
 // mountains, the valley and the terrain's tiles with their own pattern; no green brighter than the forest's
 // (tests/lib/svet.js loads the track's own file last; in index.html these two come after it and wrap it: loaded again here, and the world built once more)
 {
   const fs = require('fs'), path = require('path'), vm = require('vm');
   for (const f of ['js/world-realizem1.js', 'js/world-dolina-bt.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), ctx, { filename: f });
-  const tex = new Proxy({}, { get: (t, k) => typeof k === 'symbol' ? undefined : k in t ? t[k] : (t[k] = Object.assign(new THREE.Texture(), { name: String(k), image: { width: 4, height: 4 } })) });
+  const tex = texP = new Proxy({}, { get: (t, k) => typeof k === 'symbol' ? undefined : k in t ? t[k] : (t[k] = Object.assign(new THREE.Texture(), { name: String(k), image: { width: 4, height: 4 } })) });
   const out = ctx.World.build(new THREE.Scene(), T, tex, { density: 1, tier: 2 });
   const L = out.marks.lica || {}, face = [], old = [], brook = []; let rock = 0, green = 0, loud = 0, all = 0;
   out.root.traverse(o => { if (!o.isMesh) return; if (o.name === 'brook') brook.push(o); if (o.userData.lica) face.push(o); else if (o.material.isMeshLambertMaterial && o.material.vertexColors && o.material.map && o.material.map.isCanvasTexture && o.material.map.image && o.material.map.image.width === 512 && o.geometry.attributes.uv) old.push(o); });
@@ -67,8 +68,27 @@ const past = (x, z) => { let q = 1e9; for (let i = 0; i < T.px.length; i++) { co
     for (let i = 0; i < N.count; i++) { if (Math.hypot(N.getX(i), N.getY(i), N.getZ(i)) > 1.01) dolge++; if (k && k.getX(i) === 1) kam++; else ost++; } });
   check('the verge: the forest floor drawn on it, in its own material', verge > 0 && L.bankina === 1 && pic(vb) && /vec3 tmTla\(/.test(vb.fragmentShader) && /gF \)/.test(vb.fragmentShader) && /vUp = /.test(vb.vertexShader), `${verge} meshes`);
   check('the limestone outcrops: marked vertices, the rest of the scenery as it was', kam > 1000 && kam === L.pec && ost > 0 && dolge === 0 && pic(vp) && /vKam > 0\.5/.test(vp.fragmentShader) && /vKam = kamen/.test(vp.vertexShader), `${kam} vertices of rock, ${ost} others, ${dolge} normals too long`);
+  // (27. 12. 2026) winter: Render's seasonWorld whitens the vertices only, so each of these shaders lays the snow itself, by the world's season of the moment
+  const mats = new Set([out.bankinaMat, out.matV]); out.root.traverse(o => { if (!o.isMesh || !o.material.customProgramCacheKey) return; if (/tm-(lica|strme|dalj)/.test(o.material.customProgramCacheKey())) mats.add(o.material); });
+  const was = out.seasonKey, zima = [...mats].map(m => { const q = sh(m), v = (k) => { const n = m.version; out.seasonKey = k; return [m.defines && m.defines.TM_ZIMA, m.version > n].join(); };
+    v('summer'); return v('winter') === '1.0,true' && v('autumn') === '0.0,true' && v('summer') === '0.0,false' && /TM_ZIMA/.test(q.fragmentShader); }); out.seasonKey = was;
+  check('winter: snow on the ground, the rock and the far mountains, in winter only', mats.size >= 5 && zima.every(Boolean), `${zima.filter(Boolean).length} of ${mats.size} materials`);
+  const vd = [...mats].map(sh).filter(q => /vHz \* mix/.test(q.fragmentShader) || /uHz/.test(q.fragmentShader));
+  check('the valley: the forest shows through the haze, in clear weather only', vd.length === 1 && /vHz \* mix\( 1\.0/.test(vd[0].fragmentShader) && ((p, v) => { const far = (f) => { v.parent = { fog: { far: f } }; return vd[0].uniforms.uJas.value; }, ok = far(231) === 1 && far(164) === 0; v.parent = p; return ok; })(out.root.parent, out.root), `${vd.length} material`);
   const uv = brook.length === 1 && brook[0].geometry.attributes.uv; let wide = 0; if (uv) for (let i = 0; i < uv.count; i++) if (Math.abs(Math.abs(uv.getX(i)) - 0.8) > 1e-3) wide++;
   check('the streams: their picture runs along the bed', !!uv && wide === 0, uv ? `${uv.count} vertices` : 'no brook mesh');
+}
+// low quality: the plants' full and simple shapes both freed when the world is let go (Render's buildWorld frees only the shape a mesh wears then)
+{
+  const P0 = THREE.BufferGeometry.prototype, d0 = P0.dispose, gone = new Set(), pairs = [];
+  const out = ctx.World.build(new THREE.Scene(), T, texP, { density: 1, tier: 0 }), im = []; out.root.traverse(o => { if (o.isInstancedMesh) im.push([o, o.geometry]); });
+  const cam = { position: new THREE.Vector3() }, seen = new Map(im.map(([o, g]) => [o, new Set([g])]));
+  if (out.dyn.afterCam) for (let i = 0; i < T.px.length; i += 40) { cam.position.set(T.px[i], T.hy[i] + 5, T.pz[i]); try { out.dyn.afterCam(cam, { x: T.px[i], z: T.pz[i], y: T.hy[i] }); } catch (e) {} for (const [o] of im) seen.get(o).add(o.geometry); }
+  for (const [, q] of seen) if (q.size > 1) pairs.push(...q);
+  P0.dispose = function () { gone.add(this); d0.call(this); };
+  for (const [o] of im) { o.geometry.dispose(); o.dispose(); }
+  P0.dispose = d0;
+  check('low quality: both shapes of each plant freed with the world', pairs.length > 0 && pairs.every(g => gone.has(g)), `${pairs.length} shapes, ${pairs.filter(g => !gone.has(g)).length} left`);
 }
 console.log(bad ? `\n${bad} of ${n} FAILED` : `\nall ${n} passed`);
 process.exit(bad ? 1 : 0);

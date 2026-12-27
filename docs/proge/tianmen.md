@@ -88,3 +88,13 @@ Okolica:
   - **Ocena ali domneva**: delež listja in zemlje, velikost šopov, razporeditev mahu, plasti v skali in temnost podrasti (presoja, ne meritev). Ali je ob pravi ograji res povsod gozdno tlo, v virih ni.
   - **Meritev** (telefon, nizke podrobnosti): klicev risanja 200 (največ 253), oglišč 705 tisoč (največ 862 tisoč); enako kot v petem krogu. Test: `tests/tianmen-videz.test.js`.
   - **Ostane**: blede ploskve v dolini in na obzorju pri ~900, 1700, 2200, 2400 in 3500 m (`js/world-dolina-bt.js`); vznožja zidov in luknja v serpentini pri 1910 in 2400 m, kratki mostički (`js/world-realizem1.js`); oglate krošnje dreves; na bližnji gori pri 3000 m je še nekaj podolgovatih lis.
+- **Sedmi krog videza** (videz7, 27. 12. 2026, veja `proge/tianmen-videz7-2712`, iz `proge/tianmen-videz6-2612`; samo videz: cesta, širine, višine in fizika so nedotaknjene; spremenjena sta `js/world-tianmen.js` in `tests/tianmen-videz.test.js`):
+  - **Zima** (pripomba pregleda): rjavega listja, zemlje in zelenega mahu ni več. Na tleh leži sneg z redkimi temnimi šopi, na skalah na ravnejših delih in policah, daljne gore so zasnežen gozd (`TM_ZIMA`, `tmZima`, `tmSneg`). Drugi letni časi so brez te kode.
+  - **Sprostitev oblik rastlin** (nizke podrobnosti): ob menjavi proge se sprostita obe obliki vsake rastline, polna in poenostavljena (`tmFarLod`).
+  - **Tlakovan pas ob cesti** (vsa proga): nevtralno siv namesto vijoličastega, kamenčki manj izraziti.
+  - **Praznine v dolini in na obzorju** (~600, 1200, 1450, 1700, 2700, 4200 m): meglica prepušča gozd in obris gora, prej enobarvna bleda ploskev; v dežju in megli ostane v meglici, da bližnja drevesa pred njo niso bela (`tmDaljave`).
+  - **Nagnjena pobočja** (~300, 1450, 2200 m): do ~50 stopinj gozdna tla namesto gladkih navpičnih gub (`tmStrme`).
+  - **Viri**: isti kot v šestem krogu (ESA WorldCover, Copernicus DEM, OpenStreetMap); novih virov in fotografij ni.
+  - **Ocena ali domneva**: količina snega, prosojnost meglice in odtenek pasu (presoja, ne meritev).
+  - **Meritev** (844 x 390, nizke podrobnosti, stoječ avto, programski izrisovalnik, izmenično prej/potem, mediana): 600 m 236/245 ms, 1450 m 175/174, 2700 m 283/290, 4200 m 199/206; klici risanja in oglišča enaki (600 m 142 in 540 tisoč, 1450 m 101 in 459 tisoč, 2700 m 173 in 733 tisoč, 4200 m 140 in 658 tisoč). Test: `tests/tianmen-videz.test.js`.
+  - **Ostane**: podolgovate lise na bližnji gori pri 3000 m; svetlo moder rob asfalta pozimi (skupna cesta); vznožja zidov in luknja v serpentini pri 1910 in 2400 m, kratki mostički (`js/world-realizem1.js`); oglate krošnje dreves; razgledišče pri ~1140 m (brez mer).
