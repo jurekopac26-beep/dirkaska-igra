@@ -247,7 +247,7 @@
       const y0 = hi + 0.12, at = (u, v) => [b.x + c * u - s * v, b.z + s * u + c * v], rise = b.W * 0.09;
       box(g, b.x, lo - 0.4, b.z, b.L + 0.3, y0 - lo + 0.4, b.W + 0.3, b.ang, S_BASE, S_BASE, true);
       box(g, b.x, y0, b.z, b.L, S_H, b.W, b.ang, wall, wall, true);
-      gable(g, b.x, y0 + S_H, b.z, b.L + 0.8, b.W + 0.9, rise, b.ang, roof, wall);
+      gable(g, b.x, y0 + S_H, b.z, b.L + 0.8, b.W + 0.9, rise, b.ang, roof, wall); if (L.stavbe5) L.stavbe5.push({ x: b.x, z: b.z, L: b.L, W: b.W, ang: b.ang, y0, y1: y0 + S_H });
       if (vrDist(b.x, b.z) < 170) {   // (what the chase camera can see: the ribs of the sheet, the doors on the side towards the road, a door in the gable)
         const dv = (sd) => { const [x, z] = at(0, sd * (b.W / 2 + 4)); return vrDist(x, z); }, side = dv(1) < dv(-1) ? 1 : -1;
         const nd = Math.max(1, Math.floor(b.L / 9)), dw = 4.2, dh = 3.6;

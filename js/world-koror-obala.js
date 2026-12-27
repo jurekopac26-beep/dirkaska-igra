@@ -52,6 +52,7 @@
   /* ---- the ground ---- */
   const GRAVEL = [0.6, 0.56, 0.47], GRAVEL2 = [0.49, 0.45, 0.37];
   L.satL = 0.36;   // (the look's own satellite picture, a single scene, has clouds in it: white ground by the road; its brightness capped)
+  L.rockCols = [[0.42, 0.42, 0.38], [0.48, 0.47, 0.42], [0.35, 0.36, 0.33], [0.4, 0.38, 0.33], [0.33, 0.35, 0.3], [0.5, 0.49, 0.45]];   // (the islands' limestone weathered grey under the rain and algae, not the white of a fresh quarry)
   L.shoulder = [0.74, 0.84, 0.98];   // (over the shared brown gravel's picture: the grey-beige of crushed coral)
   L.gcol = (x, z, A, c, dd) => {   // coral gravel where the ground is bare, in patches at its edge; the road's own pixels (10 m, half asphalt) do not count
     const P = API.VR, b = bare(x, z) * lerp(0.25, 1, sstep(3, 13, dd)); if (b < 0.06) return;
@@ -167,7 +168,7 @@
   };
   L.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => { const t = tree1(x, z, c, sp, hgt, wid, col, r2, r3, r4, own); return t && scrub(t, r2, r3, r4, own); };
   const pre0 = L.pre;
-  L.pre = function (k) { if (pre0) pre0.call(this, k); blds = k.blds || []; L.luci = []; panes.length = 0; };
+  L.pre = function (k) { if (pre0) pre0.call(this, k); blds = k.blds || []; L.luci = []; panes.length = 0; L.stavbe5.length = 0; };
 
   /* ---- the sea ---- */
   // the composite's colours are of the water seen from above with the haze over it: darker and more saturated here, as from a car's height
@@ -187,17 +188,20 @@
           'float kO = ( 1.0 - smoothstep( 0.16, 0.25, 1.0 - uWTop.r / max( uWTop.b, 0.01 ) ) ) * smoothstep( -0.02, 0.05, uWHor.b - uWHor.r );', 'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.13, 0.2, 0.21 ) + 0.55 * dot( diffuseColor.rgb, vec3( 0.3, 0.55, 0.15 ) ), 0.62 * kO );'].join('\n')); };
       m.customProgramCacheKey = () => key() + '|koror'; return m; };
     const m = own(waterMat({ water: map }, Object.assign({ vc: true }, WO)));
-    let old = null;
+    let old = null; const LK = [];
     root.traverse((o) => {
       if (!o.isMesh || !o.material || o.material.map !== map || o.material === m || !o.geometry.attributes.color) return;
       const p = o.geometry.attributes.position, c = o.geometry.attributes.color, one = c.array instanceof Float32Array ? 1 : 255;
-      for (let k = 0; k < p.count; k++) { if (Math.abs(p.getY(k) - Y) > 0.02) return;
+      for (let k = 0; k < p.count; k++) { if (Math.abs(p.getY(k) - Y) > 0.02) { LK.push(o); return; }
         const x = p.getX(k), z = p.getZ(k), t = lagoon(x, z); if (!t) continue;
         const f = 0.9 + 0.2 * P.n2(x * 1.3, z * 1.3), a = c.array, i = k * c.itemSize;
         for (let q = 0; q < 3; q++) a[i + q] = lerp(a[i + q] / one, clamp(tone(q) * f, 0, 1), t) * one; }
       for (let k = 0; k < p.count; k++) { const x = p.getX(k), z = p.getZ(k), a = c.array, i = k * c.itemSize; if (x % 8 === 0 && z % 8 === 0) C8.set(k8(x / 8, z / 8), [a[i] / one, a[i + 1] / one, a[i + 2] / one]); }
       c.needsUpdate = true; old = o.material; o.material = m;
     });
+    // the ponds of the mangroves behind the shore (def.lakes): the same water without the net of white lines, murky brown green, not a pool's blue
+    for (const o of LK) { const c = o.geometry.attributes.color, a = c.array, one = a instanceof Float32Array ? 1 : 255; o.material = m;
+      for (let i = 0; i < a.length; i += c.itemSize) { const v = (a[i] + a[i + 1] + a[i + 2]) / 3 / one; for (let q = 0; q < 3; q++) a[i + q] = (0.03 + v * [0.34, 0.5, 0.36][q]) * one; } c.needsUpdate = true; }
     if (old) old.dispose(); if (!old) return;
     // the water along the shore (World.api.shoreBand), within 160 m of the road: the ripple lapping at the waterline of the ground as drawn (laidDrawn: the laid land and
     // the game's), no surf, for the reef keeps the swell out; its colour is the sea's under it
@@ -309,7 +313,7 @@
       if (caGround(...at(0, f * (V + 0.5))) > F0 + 0.6) return;
       for (let i = 0; i < n; i++) { const u = (i + 0.5 - n / 2) * d; if (i === n - 1) { B(u, V + 0.04, F0, 1.1, 2.1, 0.08, DOOR[Math.floor(r(2) * 3)]); continue; } B(u, V + 0.03, F0 - 0.1, 3.3, 3.0, 0.06, FR); B(u, V + 0.05, F0 - 0.1, 3.0, 2.85, 0.08, col); for (let e = 1; e < 4; e++) B(u, V + 0.07, F0 + e * 0.68, 3.0, 0.05, 0.08, col.map(v => v * 0.7)); }
       const z0 = at(-b.L / 2, f * V), z1 = at(b.L / 2, f * V), z2 = at(b.L / 2, f * (V + 2)), z3 = at(-b.L / 2, f * (V + 2)), t = TIN[Math.floor(r(3) * 3)], y0 = F0 + 3.35, y1 = F0 + 3.0;
-      g.quadO([z0[0], y0, z0[1]], [z1[0], y0, z1[1]], [z2[0], y1, z2[1]], [z3[0], y1, z3[1]], t, [b.x, y0 - 9, b.z]); B(0, V + 2, y1 - 0.16, b.L, 0.18, 0.06, t.map(v => v * 0.75));
+      g.quadO([z0[0], y0, z0[1]], [z1[0], y0, z1[1]], [z2[0], y1, z2[1]], [z3[0], y1, z3[1]], t, [b.x, y0 - 9, b.z]); L.snov(g, 2, 2.05 + 0.6 * r(14) ** 2); B(0, V + 2, y1 - 0.16, b.L, 0.18, 0.06, t.map(v => v * 0.75));
       if (!steep) B(0, V + 1.6, Math.min(yg, F0) - 0.4, b.L, F0 - Math.min(yg, F0) + 0.36, 3.2, CONC);
     } else {
       if (caGround(...at(0, f * (V + 0.5))) > F0 + 0.5) return;
@@ -320,7 +324,7 @@
       B(uc, V + D / 2, Math.min(yg, F0) - 0.3, w, F0 - Math.min(yg, F0) + 0.27, D, CONC);
       for (let i = 0, n = Math.max(2, Math.round(w / 2.8) + 1); i < n; i++) B(uc + (i / (n - 1) - 0.5) * (w - 0.2), V + D - 0.12, F0 - 0.05, 0.13, 2.45, 0.13, FR);
       const z0 = at(uc - w / 2 - 0.2, f * V), z1 = at(uc + w / 2 + 0.2, f * V), z2 = at(uc + w / 2 + 0.2, f * (V + D + 0.35)), z3 = at(uc - w / 2 - 0.2, f * (V + D + 0.35)), y0 = F0 + 2.95, y1 = F0 + 2.4;
-      g.quadO([z0[0], y0, z0[1]], [z1[0], y0, z1[1]], [z2[0], y1, z2[1]], [z3[0], y1, z3[1]], t, [b.x, y0 - 9, b.z]); B(uc, V + D + 0.33, y1 - 0.14, w + 0.4, 0.15, 0.05, FR);
+      g.quadO([z0[0], y0, z0[1]], [z1[0], y0, z1[1]], [z2[0], y1, z2[1]], [z3[0], y1, z3[1]], t, [b.x, y0 - 9, b.z]); L.snov(g, 2, 2.05 + 0.6 * r(14) ** 2); B(uc, V + D + 0.33, y1 - 0.14, w + 0.4, 0.15, 0.05, FR);
       if (r(8) < 0.55) { const p = at(b.L / 2 + 1.0, f * (V - 1.2)), y = caGround(p[0], p[1]); API.cyl(g, p[0], y - 0.2, p[1], 0.75, 1.9, 8, TANK[r(9) < 0.6 ? 0 : 1], TANK[r(9) < 0.6 ? 0 : 1]); }
       if (r(10) < 0.6 && b.L >= 7) B(-ud * 1.2, V + 0.25, F0 + 0.6, 0.85, 0.6, 0.35, [0.84, 0.84, 0.81]);
     }
@@ -421,11 +425,89 @@
   const pre1 = L.pre;
   L.pre = function (k) { if (pre1) pre1.call(this, k); const all = L.extra, one = softly(all); L.extra = function (e) { L.extra = all; return one.call(this, e); }; };
 
+  /* ---- the materials from close by (above NIZKA; all in the shaders of the scenery and of the verges, no picture, no draw call more) ---- */
+  // Which surface a face is stands in the length of its normal, which the light does not see (it takes the normal's direction only):
+  // 2-2.9 a tin roof (the decimals: how rusty), 3-3.9 a painted wall (the decimals: the height over the floor, -10 to 10 m), 4.2 stone, 4.6 concrete, 5 a mown lawn.
+  // Palau 2012, the census: houses of concrete blocks or on concrete foundations under metal roofs (docs/proge/koror.md, »Peti krog«)
+  const FP = L.stavbe5 = [];   // (the footprints of the halls and of the park's houses: { x, z, L, W, ang, y0, y1 }, js/world-koror.js and js/world-realizem15-koror.js)
+  L.snov = (g, n, len) => { for (let i = Math.max(0, g.N.length - n * 9); i < g.N.length; i++) g.N[i] *= len; };   // (the last n triangles of g)
+  const K5 = ['float k5H( vec2 p ) { return fract( sin( dot( mod( p, 289.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }',
+    'float k5N( vec2 p ) { vec2 i = floor( p ), f = p - i; f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( k5H( i ), k5H( i + vec2( 1.0, 0.0 ) ), f.x ), mix( k5H( i + vec2( 0.0, 1.0 ) ), k5H( i + 1.0 ), f.x ), f.y ); }',
+    // the grass: blades and tufts from close by, dry and lush patches, worn spots of sandy earth; its mean stays the colour given
+    'vec3 k5G( vec3 c, vec2 p, float d ) { float a = k5N( p * 7.0 ), b = k5N( p * vec2( 2.1, 2.4 ) + 7.0 ), t = k5N( p * 0.62 + 3.0 ), w = k5N( p * 0.17 + 11.0 ), n = 1.0 - smoothstep( 25.0, 70.0, d );',
+    '  c *= 1.0 + n * 0.55 * ( a - 0.5 ) + 0.5 * ( b - 0.5 ) * ( 0.4 + 0.6 * n );',
+    '  c = mix( c, dot( c, vec3( 0.3, 0.55, 0.15 ) ) * vec3( 1.2, 1.12, 0.66 ), 0.5 * smoothstep( 0.45, 0.8, 0.5 * t + 0.3 * w + 0.2 * b ) );',
+    '  c = mix( c, c * vec3( 0.5, 0.74, 0.46 ), 0.6 * smoothstep( 0.46, 0.76, 0.45 * k5N( p * 0.31 + 23.0 ) + 0.3 * b + 0.25 * a ) );',
+    '  return mix( c, vec3( 0.43, 0.37, 0.26 ) * ( 0.8 + 0.4 * a ), 0.7 * smoothstep( 0.7, 0.8, 0.55 * k5N( p * 0.5 + 41.0 ) + 0.3 * k5N( p * 1.7 + 5.0 ) + 0.15 * a ) ); }'].join('\n');
+  const wrap = (m, id, vs, fs, vd, fd) => { const build = m.onBeforeCompile, key = m.customProgramCacheKey;
+    m.onBeforeCompile = function (sh, r) { if (build) build.call(this, sh, r);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + vd).replace('#include <project_vertex>', vs + '\n#include <project_vertex>');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + fd + '\n' + K5).replace('#include <color_fragment>', '#include <color_fragment>\n' + fs); };
+    m.customProgramCacheKey = function () { return key.call(this) + '|k5' + id; }; m.needsUpdate = true; };
+  function materials(k) {
+    const { scen, root, P } = k, T = API.T, Y = P.sea, D = new Map(), cell = (x, z) => Math.floor(x / 40) * 4096 + Math.floor(z / 40), n = { streh: 0, sten: 0 };
+    const all = FP.slice();
+    for (const b of blds) { if (b.kind === 1) continue; let lo = 1e9, hi = -1e9; const c = Math.cos(b.ang), s = Math.sin(b.ang), H1 = b.kind === 2 ? 6.2 : 3.2;
+      for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]]) { const y = caGround(b.x + (c * u * b.L - s * v * b.W) / 2, b.z + (s * u * b.L + c * v * b.W) / 2); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+      const y0 = Math.max(lo, hi - H1 * 0.5) + 0.25; all.push({ x: b.x, z: b.z, L: b.L, W: b.W, ang: b.ang, y0, y1: y0 + H1 }); }
+    for (const b of all) { b.c = Math.cos(b.ang); b.s = Math.sin(b.ang); b.r = 2 + 0.9 * API.rpHash(Math.round(b.x), Math.round(b.z), 5) ** 2; const R = Math.hypot(b.L, b.W) / 2 + 1;
+      for (let x = Math.floor((b.x - R) / 40); x <= Math.floor((b.x + R) / 40); x++) for (let z = Math.floor((b.z - R) / 40); z <= Math.floor((b.z + R) / 40); z++) { const q = x * 4096 + z; if (!D.has(q)) D.set(q, []); D.get(q).push(b); } }
+    for (const g of scen.map.values()) { const p = g.P, N = g.N;
+      for (let i = 0; i < p.length; i += 9) {
+        const x = (p[i] + p[i + 3] + p[i + 6]) / 3, z = (p[i + 2] + p[i + 5] + p[i + 8]) / 3, near = D.get(cell(x, z)); if (!near) continue;
+        const l = Math.hypot(N[i], N[i + 1], N[i + 2]); if (l > 1.5 || l < 0.5) continue;
+        const ny = N[i + 1] / l, up = ny > 0.5 && ny < 0.999, side = Math.abs(ny) < 0.05; if (!up && !side) continue;
+        const ux = p[i + 3] - p[i], uy = p[i + 4] - p[i + 1], uz = p[i + 5] - p[i + 2], vx = p[i + 6] - p[i], vy = p[i + 7] - p[i + 1], vz = p[i + 8] - p[i + 2];
+        if (Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) < (up ? 1.6 : 3)) continue;   // (twice its area)
+        const y0 = Math.min(p[i + 1], p[i + 4], p[i + 7]), y1 = Math.max(p[i + 1], p[i + 4], p[i + 7]);
+        for (const b of near) { const dx = x - b.x, dz = z - b.z, u = Math.abs(b.c * dx + b.s * dz) - b.L / 2, v = Math.abs(b.c * dz - b.s * dx) - b.W / 2;
+          if (up ? u < 0.6 && v < 0.6 && y0 > b.y1 - 0.25 : u < 0.02 && v < 0.02 && y1 > b.y1 - 0.3) {
+            for (let q = 0; q < 9; q += 3) { const m = (up ? b.r : 3 + 0.9 * clamp((p[i + q + 1] - b.y0 + 10) / 20, 0, 1)) / l; N[i + q] *= m; N[i + q + 1] *= m; N[i + q + 2] *= m; }
+            if (up) n.streh++; else n.sten++; break; } }
+      } }
+    wrap(k.matV, 's', 'k5V = normal;', ['float k5M = length( k5V );', 'if ( k5M > 1.5 ) {',
+      '  vec3 n = k5V / k5M, p = vOuW, c = diffuseColor.rgb; float d = length( p - cameraPosition ), g = dot( c, vec3( 0.3, 0.55, 0.15 ) );',
+      '  if ( k5M < 2.95 ) {',   // the sheets of the roof (0.9 m broad, 2.6 m long, each with its own fading), their ribs, laps and screws' rust, streaks of rust and dirt down the slope
+      '    vec2 h = normalize( n.xz + vec2( 0.00001 ) ); float u = dot( p.xz, vec2( -h.y, h.x ) ), v = dot( p.xz, h ) / max( n.y, 0.3 ), w = ( k5M - 2.0 ) / 0.9, q = u / 0.9, i = floor( q ), r = v / 2.6 + 0.5 * mod( i, 2.0 ), f = 1.0 - smoothstep( 40.0, 90.0, d );',
+      '    c = mix( c, vec3( g ) * vec3( 1.12, 1.08, 1.02 ) + 0.03, 0.12 + 0.4 * w * k5N( p.xz * 0.45 ) );',
+      '    c *= 0.93 + 0.13 * k5H( vec2( i, floor( r ) ) );',
+      '    float e = abs( fract( u / 0.3 ) - 0.5 ) * 2.0; c *= 1.0 + f * ( 0.2 * smoothstep( 0.62, 0.8, e ) - 0.3 * smoothstep( 0.4, 0.62, e ) * ( 1.0 - smoothstep( 0.62, 0.8, e ) ) );',
+      '    c *= 1.0 - f * 0.34 * smoothstep( 0.955, 0.985, fract( r ) );',
+      '    float s = k5N( vec2( u * 2.6, v * 0.28 ) ), t = k5N( p.xz * 0.6 + 9.0 );',
+      '    c *= 1.0 - 0.22 * smoothstep( 0.5, 0.85, s );',
+      '    c = mix( c, vec3( 0.36, 0.19, 0.1 ) * ( 0.75 + 0.5 * s ), ( 0.3 + 0.5 * w ) * smoothstep( 0.7 - 0.2 * w, 1.0 - 0.2 * w, 0.5 * s + 0.35 * t + 0.15 * k5N( p.xz * 5.0 ) ) );',
+      '  } else if ( k5M < 3.95 ) {',   // the painted wall: patchy, dark and damp at its foot, streaks under the eaves, the mildew of the wet tropics
+      '    float h = ( k5M - 3.0 ) / 0.9 * 20.0 - 10.0, u = dot( p.xz, vec2( -n.z, n.x ) ), a = k5N( vec2( u, p.y ) * 1.3 ), b = k5N( vec2( u * 3.1, p.y * 0.35 ) ), f = 1.0 - smoothstep( 40.0, 90.0, d );',
+      '    c *= 0.9 + 0.2 * a;',
+      '    c = mix( c, c * vec3( 0.62, 0.6, 0.52 ), 0.85 * smoothstep( 0.9, 0.0, h - 0.7 * a ) );',
+      '    c = mix( c, vec3( g ) * vec3( 0.46, 0.48, 0.42 ), 0.55 * smoothstep( 0.55, 0.9, b ) * smoothstep( 0.2, 0.75, k5N( vec2( u * 0.5, 4.0 ) ) ) );',
+      '    vec2 q = vec2( u / 0.4, h / 0.2 ); q.x += 0.5 * mod( floor( q.y ), 2.0 ); q = abs( fract( q ) - 0.5 ); c *= 1.0 - 0.1 * f * max( smoothstep( 0.45, 0.49, q.x ), smoothstep( 0.41, 0.48, q.y ) );',   // (the blocks' joints through the paint)
+      '  } else if ( k5M < 4.4 ) {',   // the boulders: weathered grey, pitted, dark and green where the tide wets them
+      '    vec3 q = p + 0.3 * n.zxy; float a = k5N( q.xz * 1.9 + q.y ), b = k5N( q.xz * 7.0 + q.yy * 5.0 ), t = p.y - ' + Y.toFixed(3) + ' + 0.16 * ( a - 0.5 );',
+      '    c *= ( 0.7 + 0.5 * a ) * ( 0.84 + 0.32 * b );',
+      '    c = mix( c, vec3( 0.1, 0.12, 0.07 ) * ( 0.7 + 0.6 * b ), 0.88 * ( 1.0 - smoothstep( 0.05, 0.24, t ) ) );',
+      '  } else if ( k5M < 4.8 ) c *= 0.82 + 0.3 * k5N( p.xz * 1.6 ) - 0.2 * smoothstep( 0.6, 0.9, k5N( p.xz * 0.5 + 3.0 ) );',
+      '  else if ( c.g > c.r * 1.03 ) c = k5G( c, p.xz, d ); else c *= 0.8 + 0.4 * k5N( p.xz * 3.0 );',
+      '  diffuseColor.rgb = c; }'].join('\n'), 'varying vec3 k5V;', 'varying vec3 k5V;');
+    // the verges: grass instead of an even green, sandy grit and crumbs along the asphalt's edge with the grass growing over it, deeper green away from the road
+    const grit = API.vrGritTex(), G = new Set(); let nv = 0;
+    root.traverse((o) => { const m = o.material; if (!o.isMesh || !m || !m.isMeshLambertMaterial || m.map !== grit || !m.vertexColors || !o.geometry.attributes.color) return;
+      const p = o.geometry.attributes.position, e = new Float32Array(p.count); if (m.transparent) return;
+      for (let i = 0; i < p.count; i++) { const q = vrNear(p.getX(i), p.getZ(i)); e[i] = q.i < 0 ? 9 : clamp(Math.abs(q.lat) - T.w, 0, 12); }
+      o.geometry.setAttribute('k5E', new THREE.BufferAttribute(e, 1)); nv += p.count; G.add(m); });
+    for (const m of G) wrap(m, 'b', 'k5Q = vec3( ( modelMatrix * vec4( transformed, 1.0 ) ).xz, k5E );', ['{ float d = length( vec3( k5Q.x, cameraPosition.y - 11.0, k5Q.y ) - cameraPosition ); vec2 p = k5Q.xy; vec3 c = diffuseColor.rgb; float a = k5N( p * 6.0 ), b = k5N( p * 1.4 + 17.0 );',
+      '  if ( c.g > c.r * 1.04 ) { c = k5G( c, p, d ); c = mix( c, c * vec3( 0.84, 0.95, 0.74 ), smoothstep( 2.0, 7.0, k5Q.z + 2.4 * ( k5N( p * 0.35 + 2.0 ) - 0.5 ) ) ); }',
+      '  else c *= 0.84 + 0.32 * a;',
+      '  c = mix( c, vec3( 0.5, 0.46, 0.37 ) * ( 0.66 + 0.6 * a ), 0.85 * ( 1.0 - smoothstep( 0.55, 1.25, k5Q.z + 1.5 * ( b - 0.5 ) + 0.7 * ( a - 0.5 ) ) ) );',
+      '  diffuseColor.rgb = c; }'].join('\n'), 'attribute float k5E;\nvarying vec3 k5Q;', 'varying vec3 k5Q;');
+    k.out.snovi5 = { ...n, bankina: nv, stavbe: all.length };
+  }
+
   const extra0 = L.extra;
   L.extra = function (k) {
     if (extra0) extra0.call(this, k);
     const { scen, root, out, P, excluded: ex0 } = k, T = API.T; if (!T || !T.def || T.def.id !== 'koror' || P.sea === null || !out.dyn.water) return;
-    sea(root, out, P); piers(scen, out.sea); play(scen); palms(k); for (const b of blds) house(scen, b); if (API.LOD.tier > 0) night(root, out);   // (NIZKA: no lights, as Zürich's)
+    sea(root, out, P); piers(scen, out.sea); play(scen); palms(k); for (const b of blds) house(scen, b); if (API.LOD.tier > 0) { materials(k); night(root, out); }   // (NIZKA: no lights, as Zürich's)
     k.excluded = (x, z) => (ex0 && ex0(x, z)) || bare(x, z) > 0.3 || (API.vrLC && API.vrLC(x, z) === 2);   // (the grass banks the chase camera's files lay after this one: none on the gravel, none in the scrub)
   };
 })();
