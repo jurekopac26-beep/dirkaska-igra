@@ -24,7 +24,9 @@
   const BT_AT = { num: 0, brake: 13, ban: 16, rbr: 16, spielberg: 17 };   // atlas cells: the 13 turn numbers, the braking boards, the banners
   const BT_SHIRTS = [[0.84, 0.08, 0.12], [0.95, 0.95, 0.93], [0.8, 0.07, 0.12], [0.13, 0.13, 0.15], [0.16, 0.2, 0.36], [0.42, 0.44, 0.48], [0.97, 0.8, 0.14], [0.12, 0.42, 0.62],
     [0.92, 0.92, 0.9], [0.55, 0.42, 0.3], [0.18, 0.5, 0.3], [0.86, 0.1, 0.16]];   // the fans' shirts in the tropics: lots of red and white, black, navy and grey, a few yellow, blue and green
-  const PH = [[0.0, 0.22, 0.66], [0.81, 0.07, 0.15]];   // the Philippine flag: blue over red (the white triangle left out)
+  const PH = [[0.0, 0.22, 0.66], [0.81, 0.07, 0.15]];   // the Philippine flag's blue and red
+  // the flag (Republic Act 8491): blue over red, the white triangle of equal sides at the pole, in it the sun with its eight rays and three stars (the cloth 1 : 0.66)
+  const PHZ = ((y) => ({ wedge: [PH[0], PH[1], [0.96, 0.96, 0.95], 0.866 * 0.66], sym: [['star', y, 0.289, 0.5, 0.19, 0.09, 8, 0], ['star', y, 0.075, 0.13, 0.05, 0.02, 5, -Math.PI / 2], ['star', y, 0.075, 0.87, 0.05, 0.02, 5, -Math.PI / 2], ['star', y, 0.73, 0.5, 0.05, 0.02, 5, -Math.PI / 2]] }))([0.99, 0.82, 0.09]);
 
   // ---- the trees (unit height 1, instanced; LK.woods): 0 a coconut palm (a slender ringed trunk leaning a little, a crown of drooping
   //      fronds, both faces), 1 a broadleaf tree of the wet tropics (a mango) (a short trunk, a wide crown of soft clumps in two tiers), 2 a bush
@@ -820,7 +822,7 @@
       road: (i, o, k) => { const T = API.T, x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, P = BT_P; return P ? lerp(0.86, k, 0.55) + 0.1 * (P.n4(x * 0.8 + 12, z * 0.8 - 77) - 0.5) + 0.08 * (P.n3(x * 2.2 - 41, z * 2.2 + 8) - 0.5) : k; },   // (an old surface: the driven line fainter, blotches)
       // (the pit buildings on the right of the main straight, their garages: four buildings by OSM's outlines, 70, 10 and 80 m of garages, the small one
       // apart: btExtra; fainter mowing stripes; no farms by the circuit)
-      pad: btPad, woods: BT_WOODS, extra: btExtra, lane: true, fl: { ph: PH }, ck: 2, postSh: false, mowStep: 2, wearCell: 512, lineCh: 2, tableEnkrat: true,   // (tableEnkrat: one set of braking boards a corner, none across another; ck: chunks twice as big: fewer draws where much of the circuit is in view; postSh, mowStep: the phone's budget, js/world-rbring.js)
+      pad: btPad, woods: BT_WOODS, extra: btExtra, lane: true, fl: { ph: PHZ }, ck: 2, postSh: false, mowStep: 2, wearCell: 512, lineCh: 2, tableEnkrat: true,   // (tableEnkrat: one set of braking boards a corner, none across another; ck: chunks twice as big: fewer draws where much of the circuit is in view; postSh, mowStep: the phone's budget, js/world-rbring.js)
       flags: { stand: [{ ph: 0.8, rb: 0.2 }, { ph: 0.7, tm: 0.15, rb: 0.15 }], ga: { ph: 0.8, tm: 0.2 }, camp: { ph: 0.85, tm: 0.15 }, pole: 'ph', podium: 'ph' },
       vid: [], poles: [-170, 30, -1], runoff: ['BATANGAS', 'ROSARIO', 'PILIPINAS'], straight: [-200, 300, -1],
       farm: { wall: [0.94, 0.92, 0.86], roof: [0.6, 0.3, 0.2], end: [0.9, 0.88, 0.82], barn: [0.55, 0.45, 0.35], barnRoof: [0.6, 0.3, 0.2], barnEnd: [0.52, 0.42, 0.32] },

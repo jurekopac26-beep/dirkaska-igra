@@ -42,11 +42,11 @@
   "jsMs": 1.42
  },
  "caracoles": {
-  "calls": 164,
+  "calls": 163,
   "maxCalls": 220,
   "kverts": 444,
   "maxKverts": 639,
-  "jsMs": 2.02
+  "jsMs": 1.65
  },
  "katu": {
   "calls": 149,
@@ -70,11 +70,11 @@
   "jsMs": 1.47
  },
  "chapman": {
-  "calls": 163,
+  "calls": 160,
   "maxCalls": 199,
-  "kverts": 540,
-  "maxKverts": 670,
-  "jsMs": 1.14
+  "kverts": 488,
+  "maxKverts": 593,
+  "jsMs": 1.88
  },
  "tianmen": {
   "calls": 194,
@@ -133,18 +133,18 @@
   "jsMs": 1.84
  },
  "izoard": {
-  "calls": 161,
-  "maxCalls": 189,
-  "kverts": 476,
-  "maxKverts": 560,
-  "jsMs": 1.42
+  "calls": 181,
+  "maxCalls": 208,
+  "kverts": 537,
+  "maxKverts": 629,
+  "jsMs": 1.95
  },
  "pembrey": {
   "calls": 195,
   "maxCalls": 214,
-  "kverts": 615,
-  "maxKverts": 751,
-  "jsMs": 1.27
+  "kverts": 616,
+  "maxKverts": 752,
+  "jsMs": 1.71
  },
  "kildare": {
   "calls": 198,
@@ -245,11 +245,11 @@
   "jsMs": 2.69
  },
  "sepang": {
-  "calls": 161,
-  "maxCalls": 190,
-  "kverts": 341,
-  "maxKverts": 433,
-  "jsMs": 2.57
+  "calls": 165,
+  "maxCalls": 201,
+  "kverts": 353,
+  "maxKverts": 474,
+  "jsMs": 1.86
  },
  "lombok": {
   "calls": 191,
@@ -266,11 +266,11 @@
   "jsMs": 1.02
  },
  "sakhir": {
-  "calls": 159,
-  "maxCalls": 186,
-  "kverts": 362,
-  "maxKverts": 420,
-  "jsMs": 1.96
+  "calls": 162,
+  "maxCalls": 188,
+  "kverts": 373,
+  "maxKverts": 433,
+  "jsMs": 1.37
  },
  "lusail": {
   "calls": 144,
@@ -380,9 +380,9 @@
  "batangas": {
   "calls": 212,
   "maxCalls": 241,
-  "kverts": 703,
-  "maxKverts": 743,
-  "jsMs": 1.06
+  "kverts": 705,
+  "maxKverts": 744,
+  "jsMs": 2.07
  },
  "quezaltepeque": {
   "calls": 207,
@@ -420,11 +420,11 @@
   "jsMs": 0.55
  },
  "canaries": {
-  "calls": 204,
-  "maxCalls": 216,
-  "kverts": 679,
-  "maxKverts": 837,
-  "jsMs": 2.09
+  "calls": 210,
+  "maxCalls": 231,
+  "kverts": 704,
+  "maxKverts": 865,
+  "jsMs": 1.54
  },
  "savusavu": {
   "calls": 165,
@@ -623,10 +623,10 @@
   "jsMs": 1.29
  },
  "zurich": {
-  "calls": 135,
-  "maxCalls": 163,
-  "kverts": 486,
-  "maxKverts": 628,
-  "jsMs": 0.47
+  "calls": 127,
+  "maxCalls": 155,
+  "kverts": 521,
+  "maxKverts": 610,
+  "jsMs": 0.72
  }
 }
