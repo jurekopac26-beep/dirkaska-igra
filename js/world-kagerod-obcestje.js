@@ -417,9 +417,9 @@
     mat.onBeforeCompile = (sh) => {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vKg;').replace('#include <project_vertex>', '#include <project_vertex>\nvKg = (modelMatrix * vec4(transformed, 1.0)).xz;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vKg; ' + NOISE)
-        .replace('#include <color_fragment>', '#include <color_fragment>\n{ vec2 q = ' + (winter ? 'vec2(dot(vKg, vec2(0.8, 0.6)) * 0.16, dot(vKg, vec2(-0.6, 0.8)) * 0.6)' : 'vKg * 1.1') + '; float n = 0.6 * kgN(q) + 0.28 * kgN(q * 2.7 + 9.0) + 0.12 * kgN(q * 7.1 + 3.0); diffuseColor.a = smoothstep(n * 0.7, n * 0.7 + 0.3, diffuseColor.a); }' + (paved ? PAVED : ''));
+        .replace('#include <color_fragment>', '#include <color_fragment>\nif (diffuseColor.a < 0.999) { vec2 q = ' + (winter ? 'vec2(dot(vKg, vec2(0.8, 0.6)) * 0.16, dot(vKg, vec2(-0.6, 0.8)) * 0.6)' : 'vKg * 1.1') + '; float n = 0.6 * kgN(q) + 0.28 * kgN(q * 2.7 + 9.0) + 0.12 * kgN(q * 7.1 + 3.0); diffuseColor.a = smoothstep(n * 0.7, n * 0.7 + 0.3, diffuseColor.a); }' + (paved ? PAVED : ''));
     };
-    mat.customProgramCacheKey = () => (winter ? 'kgrobz2' : 'kgrob2') + (paved ? '' : 'm');
+    mat.customProgramCacheKey = () => (winter ? 'kgrobz3' : 'kgrob3') + (paved ? '' : 'm');
   }
 
   LK.ragged = raggedEdge;   // (js/world-kagerod.js: the side roads' strips)
@@ -445,28 +445,29 @@
   // furrows 34 cm apart; here and there the two ploughed lines of a car that went in at a slant, darker damp gravel turned up in them, and
   // earth and rubber dust by the asphalt. vKr: metres along the track, metres from the asphalt's edge. Only a picture (Core's gravel is the
   // same); that such beds are raked is general knowledge, where the marks lie is an estimate: no open source has them
-  const RAKED = '\n{ float s = vKr.x, d = vKr.y, dw = d + 0.35 * (kgN(vec2(s * 0.07, 2.0)) - 0.5) + 0.07 * (kgN(vec2(s * 0.9, d * 0.7)) - 0.5), ps = floor(dw / 2.7), w = fwidth(dw);'
+  const RAKED = '\n{ float nA = kgN(vKg * 0.8), nB = kgN(vKg * 5.0), s = vKr.x, d = vKr.y, dw = d + 0.35 * (kgN(vec2(s * 0.07, 2.0)) - 0.5) + 0.07 * (kgN(vec2(s * 0.9, d * 0.7)) - 0.5), ps = floor(dw / 2.7), w = fwidth(dw);'
     + ' float fur = sin(dw * 18.48) * (1.0 - smoothstep(0.06, 0.2, w)) * (0.15 + 0.85 * kgN(vec2(s * 0.3, d * 1.1))), pe = abs(fract(dw / 2.7 + 0.5) - 0.5) * 2.7;'
     + ' float k = (0.95 + 0.1 * kgH(vec2(ps, 3.0))) * (1.0 + 0.075 * fur) * (1.0 - 0.07 * (1.0 - smoothstep(0.08, 0.2 + w, pe))) * (0.9 + 0.2 * kgN(vec2(s * 0.06, d * 0.22) + 30.0));'
     + ' float c = floor(s / 46.0), r = kgH(vec2(c, 21.0)), u = s - c * 46.0 - 3.0; float rut = 0.0, berm = 0.0;'
     + ' if (r < 0.62) { float len = 16.0 + 20.0 * kgH(vec2(c, 5.0)), sl = 0.16 + 0.3 * kgH(vec2(c, 9.0)), e = d - u * sl + 0.004 * u * u, a = abs(abs(e) - 0.78), on = smoothstep(0.0, 1.5, u) * (1.0 - smoothstep(len - 4.0, len, u)); rut = on * (1.0 - smoothstep(0.1, 0.2 + w, a)); berm = on * smoothstep(0.14, 0.24, a) * (1.0 - smoothstep(0.3, 0.46 + w, a)); }'
-    + ' k = mix(k, 0.66 + 0.1 * kgN(vKg * 5.0), rut) * (1.0 + 0.12 * berm); float ed = (1.0 - smoothstep(0.15, 1.5, d + 0.7 * (kgN(vKg * 0.8) - 0.5)));'
+    + ' k = mix(k, 0.66 + 0.1 * nB, rut) * (1.0 + 0.12 * berm); float ed = (1.0 - smoothstep(0.15, 1.5, d + 0.7 * (nA - 0.5)));'
     + ' diffuseColor.rgb *= k * mix(vec3(1.0), vec3(0.76, 0.73, 0.68), ed * 0.75); }';
   // its edge towards the grass and its ends: not a fade between two rows of corners (a straight smear) but broken up by noise, tufts and stones
-  const FRAY = '\n{ vec2 q = vKg * 1.3; float n = 0.6 * kgN(q) + 0.28 * kgN(q * 2.7 + 9.0) + 0.12 * kgN(q * 7.1 + 3.0); diffuseColor.a = smoothstep(n * 0.7, n * 0.7 + 0.3, diffuseColor.a); }';
+  // (the two noises RAKED has already: a noise more in every pixel of the bed cost NIZKA a twentieth of its frame)
+  const FRAY = ' float n = 0.62 * nA + 0.38 * nB; diffuseColor.a = smoothstep(n * 0.7, n * 0.7 + 0.3, diffuseColor.a); }';
   // SNOWED: the same bed under the few cm of snow of a Skåne winter (SMHI): the harrow's furrows and passes still show as a soft relief, the
   // wind has blown it thin in long patches where the stones come through, the cars' ruts lie dark, and by the asphalt it is grey with dirt.
   // It was a large white area with nothing on it
-  const SNOWED = RAKED.slice(0, RAKED.indexOf(' diffuseColor.rgb *=')).replace('k = mix(k, 0.66 + 0.1 * kgN(vKg * 5.0), rut)', 'k = mix(k, 0.92, rut)')
-    + ' float st = 0.55 * kgN(vKg * 3.1) + 0.45 * kgN(vKg * 7.7 + 5.0), thin = smoothstep(0.5, 0.8, 0.7 * kgN(vec2(s * 0.05, d * 0.3) + 50.0) + 0.3 * kgN(vec2(s * 0.3, d * 0.9) + 11.0));'
-    + ' float bare = clamp(thin * smoothstep(0.42 - 0.12 * fur, 0.72, st) * 0.6 + rut * (0.35 + 0.4 * st) + ed * (0.15 + 0.45 * smoothstep(0.35, 0.7, st)), 0.0, 0.8);'
+  const SNOWED = RAKED.slice(0, RAKED.indexOf(' diffuseColor.rgb *=')).replace('k = mix(k, 0.66 + 0.1 * nB, rut)', 'k = mix(k, 0.92, rut)')
+    + ' float thin = smoothstep(0.5, 0.8, 0.7 * kgN(vec2(s * 0.05, d * 0.3) + 50.0) + 0.3 * kgN(vec2(s * 0.3, d * 0.9) + 11.0));'
+    + ' float bare = 0.0; if (thin + rut + ed > 0.004) { float st = 0.55 * kgN(vKg * 3.1) + 0.45 * nB; bare = clamp(thin * smoothstep(0.42 - 0.12 * fur, 0.72, st) * 0.6 + rut * (0.35 + 0.4 * st) + ed * (0.15 + 0.45 * smoothstep(0.35, 0.7, st)), 0.0, 0.8); }'
     + ' float in1 = smoothstep(0.1, 1.0, diffuseColor.a); diffuseColor.rgb *= mix(1.0, k, in1) * mix(vec3(1.0), vec3(0.56, 0.53, 0.49), bare * in1); }';
   function raked(mat, winter) {
     mat.onBeforeCompile = (sh) => {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 kgr; varying vec2 vKr; varying vec2 vKg;').replace('#include <project_vertex>', '#include <project_vertex>\nvKr = kgr; vKg = (modelMatrix * vec4(transformed, 1.0)).xz;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vKr; varying vec2 vKg;' + NOISE).replace('#include <color_fragment>', '#include <color_fragment>' + (winter ? SNOWED : RAKED + FRAY));
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vKr; varying vec2 vKg;' + NOISE).replace('#include <color_fragment>', '#include <color_fragment>' + (winter ? SNOWED : RAKED.slice(0, -2) + FRAY));
     };
-    mat.customProgramCacheKey = () => (winter ? 'kgsneg1' : 'kgrake2');
+    mat.customProgramCacheKey = () => (winter ? 'kgsneg3' : 'kgrake4');
   }
   function runoffs({ root, tex, out }, patch, ease, st) {
     const T = A.T, N = T.n || T.px.length, old = root.children.filter(m => m.isMesh && m.material && m.material.map === tex.sand);
