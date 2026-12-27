@@ -8340,7 +8340,7 @@ const Render = (function () {
         for (const d of c.dents) { L.push({ lx: d.lx, lz: d.lz, amt: d.amt, top: d.top, sc: d.sc, old: true, xcol: xs ? xs.getHex() : d.xcol, xsp: sp || d.xsp || 0, xhi: Core.dentHit(d) || d.xhi || null }); if (!d.old) { if (v.hitU && (d.top || !onFlank(v, d.lx, d.lz))) hitMark(v, d.lx, d.lz, HM.k0 + Math.min(HM.k1, d.amt * HM.kA)); if (v.scrS) xtScuff(v, d); } }
         v.xsW = v.xsC = 0; c.dents.length = 0; }
       const xGo = c.pitState === 'repair' && !v.rep;   // (into the crew's hands: its repair starts in this frame, repairStep, from the damage as drawn, and none is drawn after that: nothing of it waits any more)
-      const xLate = !xGo && xLater(v, c), xWant = xWants(v, c), xWait = ((xNeed ? xLate || (v.xLt ? ltRb >= XLT_N : unRb++ >= 1) : xWant && (xLate || unRb++ >= 1)) && !xGo) || (xWant && !xAhead(xBase(v), xGo || xKp || v.xKw > X_KT ? Infinity : X_AH * (v.xKw = (v.xKw || 1) + 1), v));   // (xLate: the frame has bent enough metal; xWant: its body dense first, xDenser, once its model's is made, xAhead; at once in a pile-up, xKp, and on its tenth turn) (a pile-up: one rival's first knock a frame (its panels, dents and parts ~15 ms), the others the frames after (their knocks wait in c.dents), not all in one frame)
+      const xLate = !xGo && xLater(v, c), xWant = xWants(v, c), xKw = v.xKw = xWant ? (v.xKw || 0) + 1 : 0, xWait = ((xNeed ? xLate || (v.xLt ? ltRb >= XLT_N : unRb++ >= 1) : xWant && (xLate || unRb++ >= 1)) && !xGo) || (xWant && !xAhead(xBase(v), xGo || xKp || xKw > X_KT ? Infinity : X_AH * (xKw + 2), v));   // (xLate: the frame has bent enough metal; xWant: its body dense first, xDenser, once its model's is made, xAhead; at once in a pile-up, xKp, and once its knock is over X_KT frames old, xKw, whatever it has waited for) (a pile-up: one rival's first knock a frame (its panels, dents and parts ~15 ms), the others the frames after (their knocks wait in c.dents), not all in one frame)
       if (xWant && xWait) xKn++;
       if (xWait && c.roofDmg >= 0.5 && v.parts && !v.rep) roofGear(v, c, true);   // (only the metal waits: what lies on its crushed roof goes in the knock's own frame, a patrol car's flashing lights first of all)
       if (xWant && !xWait) xDenser(v); else if (!v.xdA && xRival(v, c)) { const q = Math.hypot(x - camera.position.x, z - camera.position.z); if (q < X_AHR && (!xAhV || q < xAhD)) { xAhV = v; xAhD = q; } }   // (its model's dense body to be made ahead: the nearest one's, after the cars)
@@ -9536,13 +9536,14 @@ const Render = (function () {
      strips: no dent of a real shape in it). Its model's dense copy is made ahead, X_AH ms a frame in frames in which no rival is taken apart
      (updateCars, the nearest rival's first, none beyond X_AHR metres: a crowd's far ones took 2 ms of every frame and drove the near ones'
      out of the X_RIVN kept; xAhead), so at the knock only this car's own copy is left to make: one rival a frame (xWait). A model not made
-     by then: 2 X_AH ms of it in the knock's frame, X_AH more each frame after, the knock waits in c.dents meanwhile; what lies on a
-     crushed roof goes at once (roofGear). (All of it in the knock's own frame was 8 to 29 ms; a slow telephone 10 frames late at most:
-     what is still to make then is made whole, X_KT.) A pile-up (xKp: over X_KQ knocks waiting, on until none is):
-     made whole in its car's own frame, so that the k-th one knocked shows its dents by the k + 1st frame however slow the machine.
+     by then: 3 X_AH ms of it in the knock's frame, X_AH more each frame after, the knock waits in c.dents meanwhile; what lies on a
+     crushed roof goes at once (roofGear). (All of it in the knock's own frame was 8 to 29 ms.) The frames count from the car's own knock,
+     whatever it waits for, its turn behind another too (v.xKw): over X_KT of them what is still to make is made whole, so that of a few
+     knocked at once the k-th shows its dents by the X_KT + k-th frame however slow the machine (xLater apart). A pile-up (xKp: over X_KQ
+     knocks waiting, on until none is): made whole in its car's own frame, the k-th one's dents by the k + 1st.
      Its colours, its number, its shadow as makeView gives them, its earlier grazes again (v.dRe). A car with a part or a pane already gone
      stays as it is, so does a damage table's (v.xt: its own dents) */
-  const X_RIV = 0.22, X_AH = 2, X_AHR = 45, X_RIVN = 24, X_KQ = 5, X_KT = 9; let xJob = null, xAhV = null, xAhD = 0, xKn = 0, xKp = false;   // (xKn: first knocks waiting this frame)
+  const X_RIV = 0.22, X_AH = 2, X_AHR = 45, X_RIVN = 24, X_KQ = 5, X_KT = 4; let xJob = null, xAhV = null, xAhD = 0, xKn = 0, xKp = false;   // (xKn: first knocks waiting this frame)
   function* xMake(base, w) { const g = yield* xDensify(base, X_RIV); yield; yield* xField(w, g); return g; }
   function xAhead(base, ms, v) {   // (true: this model's is made. One in the making at a time, but for one wanted at once (Infinity); uuRng not a step further for it: the looks after it the same whichever frame it is done in)
     const key = base.uuid + '|' + X_RIV; if (xDenseCache.has(key)) return true;
@@ -10250,9 +10251,9 @@ const Render = (function () {
      clock: the same on every machine */
   const X_PTS = 12000; let xPts = 0, xLwN = 0;   // (frame() sets them back)
   function xLater(v, c) {
-    if (xPts < X_PTS || !v.xOn || v.rep || c.isPlayer || !(c.dents && c.dents.length)) { v.xLw = 0; return false; }
-    if (v.xLw >= 3 + xLwN) { xLwN++; v.xLw = 0; return false; }
-    v.xLw = (v.xLw || 0) + 1; return true;
+    if (xPts < X_PTS || !v.xOn || v.rep || c.isPlayer || !(c.dents && c.dents.length)) { v.xLf = 0; return false; }
+    if (v.xLf >= 3 + xLwN) { xLwN++; v.xLf = 0; return false; }
+    v.xLf = (v.xLf || 0) + 1; return true;
   }
   // a blow (the core's dent: lx, lz in the car's frame, its amount): into the nearest cluster within reach, or a cluster of its own
   function xDent(v, d) {
