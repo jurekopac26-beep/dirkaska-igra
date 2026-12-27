@@ -219,23 +219,25 @@
     const bend = new Uint8Array(N); for (let i = 0; i + 4 < N; i++) { const a = T.hd[i], b = T.hd[i + 4]; let d = Math.abs(b - a); if (d > Math.PI) d = TAU - d; if (d > 0.22) for (let k = -6; k <= 10; k++) bend[clamp(i + k, 0, N - 1)] = 1; }
     /* a block is 2 m long: a foot darkened by the road's spray, the face, a worn slanted edge, the top, and a dark joint to the next one (hard
        edges: each strip has corners of its own); behind it the fence's steel posts every 4 m and the tube along its top edge ---- */
-    const STEEL = [0.5, 0.52, 0.53], JOINT = [0.2, 0.2, 0.2], JW = 0.035;   // (JW: a joint's width in samples, ~7 cm)
+    const STEEL = [0.64, 0.66, 0.67], JOINT = [0.2, 0.2, 0.2], JW = 0.035;   // (JW: a joint's width in samples, ~7 cm)
+    const drobno = new Map();   // c0 -> [row, row, colours]: the joints, the posts and the tube, drawn in the verges' mesh (no shadow of their own, no more draws)
     for (let c0 = 0; c0 < N - 1; c0 += RC) {
-      const gr = new RB();
+      const gr = new RB(), dr = []; drobno.set(c0, dr);
       for (const side of [-1, 1]) {
         const flip = (r) => side < 0 ? r.reverse() : r, strip = (fa, fb, pts, cols) => {   // (one strip along the road between two cross-sections: pts [lateral past the barrier's line, height])
-          const R2 = (f) => { const o = barF(f, side); return gr.row(flip(pts.map(([d, y]) => PtF(f, side * (o + d), y))), flip(cols.slice())); }; const u = R2(fa), v = R2(fb); gr.link(u, v, 0, pts.length - 1); };
+          const [u, v] = [fa, fb].map(f => { const o = barF(f, side); return gr.row(flip(pts.map(([d, y]) => PtF(f, side * (o + d), y))), flip(cols.slice())); }); gr.link(u, v, 0, pts.length - 1); };
+        const drob = (fa, fb, pts, col) => { const [u, v] = [fa, fb].map(f => { const o = barF(f, side); return flip(pts.map(([d, y]) => PtF(f, side * (o + d), y))); }); dr.push([u, v, pts.map(() => col)]); };
         for (const run of tek(side > 0 ? 1 : 0, 1, c0, Math.min(c0 + RC, N - 1))) for (let q = 0; q + 1 < run.length; q++) {   // (open at the side roads' mouths: a block's end face there)
           const fa = run[q], fb = run[q + 1], kb = Math.floor(fa * ds / 2), blk = kb % 2, bd = bend[clamp(Math.floor(fa), 0, N - 1)], wear = 0.93 + 0.1 * crH(kb, side, 401);
           const base = bd ? (blk ? RED : WHT) : (blk ? CON : CON.map(v => v * 0.93)), top = base.map(v => v * wear), face = (bd ? base : (blk ? COND : COND.map(v => v * 0.95))).map(v => v * wear);
           const foot = face.map((v, k) => lerp(v, [0.3, 0.29, 0.27][k], 0.5 + 0.2 * crH(kb, side, 402))), edge = top.map(v => Math.min(1, v * 1.06)), fe = Math.max(fa + (fb - fa) * 0.5, fb - JW);
-          strip(fa, fe, [[0.1, -0.4], [0.1, 0.05], [0.1, 0.24], [0.1, 0.75]], [foot, foot, face, face]);
+          strip(fa, fe, [[0.1, -0.1], [0.1, 0.22], [0.1, 0.75]], [foot, face, face]);
           strip(fa, fe, [[0.1, 0.75], [0.16, 0.82]], [edge, edge]); strip(fa, fe, [[0.16, 0.82], [0.6, 0.82]], [top, top]);
-          strip(fe, fb, [[0.12, -0.2], [0.12, 0.74], [0.18, 0.8], [0.6, 0.8]], [JOINT, JOINT, JOINT, JOINT]);
-          strip(fa, fb, [[0.35, 3.36], [0.35, 3.42]], [STEEL, STEEL]);
+          drob(fe, fb, [[0.12, -0.1], [0.13, 0.78], [0.6, 0.8]], JOINT);
+          if (q % 2 === 0) drob(fa, run[Math.min(q + 2, run.length - 1)], [[0.35, 3.36], [0.35, 3.42]], STEEL);
           if (Math.floor(fa) % 2 === 0 && fa === Math.floor(fa)) {
-            const o = barF(fa, side) + 0.38, P4 = (y) => [[-0.02, 0.035], [-0.02, -0.035], [0.02, -0.035], [0.02, 0.035]].map(([t, d]) => PtF(fa + t, side * (o + d), y)), C4 = [STEEL, STEEL, STEEL, STEEL];
-            const u = gr.row(P4(0.8), C4), v = gr.row(P4(3.42), C4); if (side > 0) gr.link(u, v, 0, 3); else gr.link(v, u, 0, 3);
+            const o = barF(fa, side) + 0.38, P3 = (y) => flip([[-0.03, 0.02], [0, -0.035], [0.03, 0.02]].map(([t, d]) => PtF(fa + t, side * (o + d), y))), lo = P3(0.8), hi = P3(3.42);   // (a V towards the road: its back is never seen)
+            for (const k of [0, 1]) dr.push([[lo[k], hi[k]], [lo[k + 1], hi[k + 1]], [STEEL, STEEL]]);
           }
           const cap = (f) => { const b = barF(f, side), o0 = side * (b + 0.1), o1 = side * (b + 0.6); gr.link(gr.row([PtF(f, o0, -0.4), PtF(f, o1, -0.4)], [foot, foot]), gr.row([PtF(f, o0, 0.8), PtF(f, o1, 0.8)], [face, face]), 0, 1); };
           if (q === 0 && run.z0) cap(fa);
@@ -723,8 +725,9 @@
           const strip = (f0, f1, pts, cols) => { const at = (f, m) => rowV(gv, f, side, pts(wAtF(f), nearCross(f * ds, 2.6) ? 0.055 : 0.125), cols.map(c => c.map(v => v * m))); const u = at(f0, 1), v = at(f1, 1); gv.link(u, v, 0, cols.length - 1); };
           strip(fa, fb, (w) => [[w - 0.03, 0.022], [w + 0.3, 0.04]], [gt, gt.map(v => v * 0.86)]);
           strip(fa, fb, (w, h) => [[w + 0.3, 0.03], [w + 0.32, h]], [fc, fc]);
-          strip(fa, fb - 0.012, (w, h) => [[w + 0.32, h], [w + 0.5, h + 0.004], [w + 0.53, 0.02]], [st, st, fc]);
+          strip(fa, fb - 0.012, (w, h) => [[w + 0.32, h], [w + 0.5, h + 0.004]], [st, st]);   // (its back is never seen from the road)
         }
+        for (const [u, v, c] of drobno.get(c0)) gv.link(gv.row(u, c, u.map(uvG)), gv.row(v, c, v.map(uvG)), 0, u.length - 1);
         if (SC) SC.robovi(gv, c0, Math.min(c0 + RC, N - 1), API.nrGCol);   // (the side roads' shoulders out to the ground)
         addM(gv, gMat);
       }
