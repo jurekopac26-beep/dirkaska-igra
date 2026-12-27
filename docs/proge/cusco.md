@@ -74,6 +74,22 @@ Vprašanja (ni dokazano, zato ni spremenjeno):
 | črte, 1340 m | ![pred](../slike/cusco-odgovori-2312/1340m-pred.webp) | ![po](../slike/cusco-odgovori-2312/1340m-po.webp) |
 | serpentina, 2380 m | ![pred](../slike/cusco-odgovori-2312/2380m-pred.webp) | ![po](../slike/cusco-odgovori-2312/2380m-po.webp) |
 
+## Videz po virih (25. 12. 2026, `proge/cusco-videz-2512`)
+
+Videz je uporabnik potrdil 25. 12. 2026. Spremenjene so samo datoteke `js/world-cusco*.js`; potek, širina, vožnja, trki in kamere so isti.
+
+| Prej | Zdaj | Vir |
+|---|---|---|
+| drevesa s široko, nizko krošnjo | evkalipti: ravno deblo, ozka krošnja, viseči listi | OSM `genus=Eucalyptus` 1185062982 |
+| agave in trava v zlatih piramidah | drobna trava v šopih, nizki grmi, gole lise | za agave ob tej cesti ni vira |
+| zimske palice | odstranjene | OSM jih nima |
+| alpske hiše | hiše iz adobe, opečne strehe 24°, lesena vrata in okna | tlorisi iz OSM |
+| dve »hiši« na ruševinah | temelj okroglega stolpa in ruševina | OSM 480267375, 480271298 |
+| manjkali so štirje zidovi ruševin (1277–1347 m desno) | narisani | OSM 480271229, 480271236, 480271226, 480271233 |
+| temen jarek ob ravni bankini, poti kot ravni trakovi | trava mehko prehaja čez rob, zemeljske poti z mehkim robom | OSM: brez robnika in pločnika |
+
+**Domneve, ker vira ni**: višina evkaliptov (12–20 m), barva brežin in suhe trave, višina zidov ruševin, število nadstropij hiš. **Ostane**: okna hiš zvečer še ne svetijo; barva zidov znamenitosti (v resnici siv apnenec) je v skupni datoteki.
+
 ## Raziskava za dodelavo (`dodelava/cusco`, 28. 11. 2026)
 
 Dodelava na raven Pikes Peaka (O-28-6, O-28-7, O-28-17; merila `docs/dodelava-prog.md`). Viri: OpenStreetMap (API `map` za okvir 13,5130–13,5035° J, 71,9875–71,9790° Z, prenos 28. 11. 2026; © OpenStreetMap contributors, ODbL 1.0), Copernicus GLO-30 in ESA WorldCover 2021 (že v uvozu proge). Spletni opisi (Wikipedija, UNESCO) v tej seji niso bili dosegljivi: dejstva od tam so označena »za preverbo« in v igri niso uporabljena kot številke.
