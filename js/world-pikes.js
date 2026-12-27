@@ -374,11 +374,12 @@
         'vec3 skW = pow( abs( normalize( vSkN ) ), vec3( 5.0 ) ); skW /= skW.x + skW.y + skW.z; vec3 skP = vSkP * 0.17; float skE = 0.0;',
         'vec2 skA = vec2( skP.z, skP.y * 1.15 + skP.x * 0.12 ), skB = vec2( skP.x + 0.37, skP.y * 1.15 + skP.z * 0.12 ), skC = skP.xz + 0.61;',
         'vec4 skT = texture2D( uSk, skA ) * skW.x + texture2D( uSk, skB ) * skW.z + texture2D( uSk, skC ) * skW.y; float skF = texture2D( uSk, skW.y > 0.5 ? skC * 3.7 : skW.x > skW.z ? skA * 3.7 : skB * 3.7 ).r;',
-        'diffuseColor.rgb *= skT.r * 1.38 * ( 0.62 + 0.52 * skF );',
-        'diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.8, 0.83, 0.76 ), smoothstep( 0.56, 0.72, skT.b ) ) * mix( vec3( 1.0 ), vec3( 1.1, 0.98, 0.9 ), smoothstep( 0.44, 0.3, skT.b ) );',
+        'float skS = smoothstep( 0.955, 0.985, vColor.b );   // (the snow of the footings, plPodnozja: no granite in it)',
+        'diffuseColor.rgb *= mix( skT.r * 1.38 * ( 0.62 + 0.52 * skF ), 0.94 + 0.12 * skF, skS );',
+        'diffuseColor.rgb *= mix( mix( vec3( 1.0 ), vec3( 0.8, 0.83, 0.76 ), smoothstep( 0.56, 0.72, skT.b ) ) * mix( vec3( 1.0 ), vec3( 1.1, 0.98, 0.9 ), smoothstep( 0.44, 0.3, skT.b ) ), vec3( 1.0 ), skS );',
         '#if NUM_DIR_LIGHTS > 0',
         '  vec3 skL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz * 0.012;',
-        '  skE = ( skT.g - ( texture2D( uSk, skA + skL.zy ).g * skW.x + texture2D( uSk, skB + skL.xy ).g * skW.z + texture2D( uSk, skC + skL.xz ).g * skW.y ) ) * 3.2;',
+        '  skE = ( skT.g - ( texture2D( uSk, skA + skL.zy ).g * skW.x + texture2D( uSk, skB + skL.xy ).g * skW.z + texture2D( uSk, skC + skL.xz ).g * skW.y ) ) * 3.2 * ( 1.0 - skS );',
         '#endif'].join('\n'))
         .replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + skE, 0.25, 1.8 );\n' +
           '#if NUM_DIR_LIGHTS > 0\n  { vec3 skQ = directionalLights[ 0 ].color; float skK = 1.5 * smoothstep( 0.5, -0.05, dot( normalize( vSkV ), directionalLights[ 0 ].direction ) ) * clamp( max( skQ.r, max( skQ.g, skQ.b ) ) - 0.45, 0.0, 1.0 ); reflectedLight.indirectDiffuse *= 1.0 + skK * vec3( 1.12, 1.0, 0.84 ); }\n#endif');
@@ -390,8 +391,10 @@
     if (!plSTx) { const S = 64, d = new Uint8Array(S * S * 4); for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const r = Math.hypot(i - 31.5, j - 31.5) / 31.5; d[(j * S + i) * 4 + 3] = 255 * Math.pow(Math.max(0, 1 - r), 1.5); } plSTx = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); plSTx.generateMipmaps = true; plSTx.minFilter = THREE.LinearMipmapLinearFilter; plSTx.magFilter = THREE.LinearFilter; plSTx.needsUpdate = true; }
     return new THREE.MeshBasicMaterial({ map: plSTx, color: 0x0a0806, transparent: true, opacity: 0.62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   }
-  function plSenca(x, z, r, max) {   // (laid on the ground; not on the road)
-    if (!PL) return; const dd = plDd(x, z); if (dd < r * 0.75 || dd > (max || 60)) return; const g = PL.s.get(x, z), P = (u, v) => [x + u * r, pkGround(x + u * r, z + v * r) + 0.05, z + v * r], a = P(-1, -1), b = P(1, -1), c = P(1, 1), d = P(-1, 1), m = [x, pkGround(x, z) + 0.07, z];
+  function plSenca(x, z, r, max, dr) {   // (laid on the ground; not on the road)
+    if (!PL) return; const dd = plDd(x, z); if (dd < r * 0.75 || dd > (max || 60)) return; const g = PL.s.get(x, z), P = (u, v) => [x + u * r, pkGround(x + u * r, z + v * r) + 0.05, z + v * r];
+    if (dr) { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (const [k, l] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) { const u = (i + k) / 2 - 1, v = (j + l) / 2 - 1, o = P(u, v); g.P.push(o[0], o[1] + 0.03, o[2]); g.N.push(0, 1, 0); g.C.push(1, 1, 1); g.U.push((u + 1) / 2, (v + 1) / 2); } return; }   // (dr: on a steep bank, a finer grid that follows the ground)
+    const a = P(-1, -1), b = P(1, -1), c = P(1, 1), d = P(-1, 1), m = [x, pkGround(x, z) + 0.07, z];
     for (const [p, u, v, q, t, w] of [[a, 0, 0, b, 1, 0], [b, 1, 0, c, 1, 1], [c, 1, 1, d, 0, 1], [d, 0, 1, a, 0, 0]]) for (const [o, e, f] of [[q, t, w], [p, u, v], [m, 0.5, 0.5]]) { g.P.push(o[0], o[1], o[2]); g.N.push(0, 1, 0); g.C.push(1, 1, 1); g.U.push(e, f); }
   }
   const plH3 = (a, b, c) => { const v = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453; return v - Math.floor(v); }, plGry = (c) => { const m = (c[0] + c[1] + c[2]) / 3; return [lerp(c[0], m * 1.09, 0.55), lerp(c[1], m * 0.975, 0.55), lerp(c[2], m * 0.92, 0.55)]; };   // (weathered Pikes Peak granite: grey with a reddish cast)
@@ -403,16 +406,17 @@
   const ICO0 = { V: ICO_V.map(v => plN(v[0], v[1], v[2])), F: ICO_F };
   const ICO2 = (() => { const V = ICO1.V.map(v => v.slice()), F = [], M = new Map(), mid = (a, b) => { const k = a < b ? a + '|' + b : b + '|' + a; let i = M.get(k); if (i === undefined) { i = V.length; V.push(plN(V[a][0] + V[b][0], V[a][1] + V[b][1], V[a][2] + V[b][2])); M.set(k, i); } return i; };
     for (const [a, b, c] of ICO1.F) { const p = mid(a, b), q = mid(b, c), r = mid(c, a); F.push([a, p, r], [p, b, q], [r, q, c], [p, q, r]); } return { V, F }; })();
-  const plSkala = (cx, y0, cz, hx, hy, hz, rot, col, tip, box, mala) => {   // (Pikes Peak, both roads) a granite rock: a rounded box or ball (box: 0..1) broken along a few joints, uneven, its edges worn; y0 its foot, hx/hy/hz half its size; the joints and crystals come from the material
+  const plPod = (o) => { (PL.pod || (PL.pod = [])).push(o); };
+  const plSkala = (cx, y0, cz, hx, hy, hz, rot, col, tip, box, mala, sp) => {   // (sp: may be set lower into a bank, plPodnozja) (Pikes Peak, both roads) a granite rock: a rounded box or ball (box: 0..1) broken along a few joints, uneven, its edges worn; y0 its foot, hx/hy/hz half its size; the joints and crystals come from the material
     const H = plH(cx, cz, Math.round(y0 * 10) ^ 5303), dd = plDd(cx, cz), sz = Math.max(hx, hy, hz), I = (mala ? dd > 5 : dd > 30 && sz < 1.1) ? ICO0 : sz > 0.8 && dd < 15 || sz > 2 && dd < 40 || sz > 4 ? ICO2 : ICO1, g = PL.r.get(cx, cz), kk = lerp(2.1, 4.6, box * (0.7 + 0.3 * H())), cr = Math.cos(rot), sr = Math.sin(rot), cy = y0 + hy, pl = [];
     for (let k = 0; k < 7; k++) { const a = (k + H()) / 7 * TAU, e = (H() - 0.3) * 1.5; pl.push([Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e), 0.74 + 0.24 * H()]); }
     const ph = [H() * 9, H() * 9, H() * 9], V = I.V.map(([a, b, c]) => { const q = Math.pow(Math.pow(Math.abs(a), kk) + Math.pow(Math.abs(b), kk) + Math.pow(Math.abs(c), kk), -1 / kk) * (0.97 + 0.075 * Math.sin(a * 3.1 + ph[0] + b * 2.3) + 0.06 * Math.sin(b * 4.7 + ph[1] - c * 3.9) + 0.045 * Math.sin(c * 7.3 + a * 5.9 + ph[2])); let p = [a * q, b * q, c * q];
       for (const [u, v, w, d] of pl) { const t = p[0] * u + p[1] * v + p[2] * w - d * (1 + 0.25 * box); if (t > 0) p = [p[0] - u * t * 0.92, p[1] - v * t * 0.92, p[2] - w * t * 0.92]; }
       const ly = p[1] * hy, X = p[0] * hx, Z = p[2] * hz, f = ly < 0 ? 1 + 0.08 * Math.min(1, -p[1]) : 1; return [cx + (X * cr - Z * sr) * f + (tip ? tip[0] * (ly + hy) : 0), Math.max(y0 - 0.35, cy + ly), cz + (X * sr + Z * cr) * f + (tip ? tip[1] * (ly + hy) : 0)]; });
-    const N = V.map(() => [0, 0, 0]), Q3 = I.F.map(([a, b, c]) => { const A = V[a], B = V[b], C = V[c], ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2], vx = C[0] - A[0], vy = C[1] - A[1], vz = C[2] - A[2]; let m = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]; const M = I.V[a]; if ((M[0] * cr - M[2] * sr) * m[0] + M[1] * m[1] + (M[0] * sr + M[2] * cr) * m[2] < 0) m = [-m[0], -m[1], -m[2]], m.f = 1; for (const k of [a, b, c]) for (let q = 0; q < 3; q++) N[k][q] += m[q]; const f = m.f; m = plN(m[0], m[1], m[2]); m.f = f; return m; });
+    const i0 = g.P.length, N = V.map(() => [0, 0, 0]), Q3 = I.F.map(([a, b, c]) => { const A = V[a], B = V[b], C = V[c], ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2], vx = C[0] - A[0], vy = C[1] - A[1], vz = C[2] - A[2]; let m = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]; const M = I.V[a]; if ((M[0] * cr - M[2] * sr) * m[0] + M[1] * m[1] + (M[0] * sr + M[2] * cr) * m[2] < 0) m = [-m[0], -m[1], -m[2]], m.f = 1; for (const k of [a, b, c]) for (let q = 0; q < 3; q++) N[k][q] += m[q]; const f = m.f; m = plN(m[0], m[1], m[2]); m.f = f; return m; });
     const c0 = plK(plGry(mala ? plGry(col) : col), mala ? 0.8 : 1.06), top = cy + hy, sn = plKapa(cx, cy, cz), Cc = V.map((p, k) => { const m = N[k] = plN(N[k][0], N[k][1], N[k][2]), t = clamp((p[1] - y0) / Math.max(0.3, hy * 2), 0, 1); return plVrh(plK(plSc(p, y0, top, c0, m[1]), 0.62 + 0.4 * sstep(0, 0.45, t)), sn, m[1], m[0], 0.5); });
     I.F.forEach((f, k) => { const m = Q3[k]; if (m[1] < -0.55) return; if (V[f[0]][1] < y0 - 0.3 && V[f[1]][1] < y0 - 0.3 && V[f[2]][1] < y0 - 0.3) return; for (const i of m.f ? [f[0], f[2], f[1]] : f) { const p = V[i], c = Cc[i], q = plN(N[i][0] + m[0] * 0.9, N[i][1] + m[1] * 0.9, N[i][2] + m[2] * 0.9); g.P.push(p[0], p[1], p[2]); g.N.push(q[0], q[1], q[2]); g.C.push(c[0], c[1], c[2]); } });
-    plSenca(cx, cz, Math.max(hx, hz) * 1.75);
+    if (dd < 45) plPod({ cx, cz, y0, y1: y0 + hy * 2, r: (hx + hz) / 2, V, g, dd, i0, i1: g.P.length, sp, sen: Math.max(hx, hz) * 1.75 }); else plSenca(cx, cz, Math.max(hx, hz) * 1.75);
   };
   function plHlod(g, x, z, p0, p1, rb, seed) {   // a fallen trunk: a tapering, slightly bent bole of silvery grey wood with darker streaks, the bark still on in places, ragged broken ends, a few stubs of its boughs
     const H = plH(x, z, seed | 0), n = 7, m = 5, dx = p1[0] - p0[0], dz = p1[2] - p0[2], l = Math.hypot(dx, dz) || 1, ca = dx / l, sa = dz / l, px = -sa, pz = ca, bend = (H() - 0.5) * l * 0.05, w = 0.85 + H() * 0.25, siv = [0.27 * w, 0.25 * w, 0.225 * w], lub = [0.19 * w, 0.145 * w, 0.105 * w], gol = H(), R = [], C = [], O = [];
@@ -573,8 +577,39 @@
     const H = plT && plT.hill, q = H && pkNear(x, z), i = q ? q.i : -1; if (i < 0) return false; const si = q.lat > 0 ? 1 : 0, dd = q.dd;
     for (let k = Math.max(0, i - 3); k <= Math.min(plT.N - 1, i + 3); k++) if (H.on[si][k] && dd < H.lim[si][k] + m) return true; return false;
   }
+  function plSpusti(L) {   // the scattered rocks and crags (sp) go down into the bank until their lower edge lies on it all round, and the stones stacked on them go down with them; a rock that ends a car's way up a bank (T.hill: tools/pikes-hribi.mjs measured the limit on it) stays where it is
+    const rob = (a, m) => plHrib(a.cx, a.cz, 5) && a.V.some((v) => { const q = v[1] - pkGround(v[0], v[2]); return (q > 0.4 && q < 2.7 || q - m > 0.3 && q - m < 2.8) && plHrib(v[0], v[2], 2); });
+    L.forEach((a, k) => { a.d = 0; const h = a.y1 - a.y0; for (let i = 0; i < k; i++) { const b = L[i]; if (b.sp === a.sp && Math.hypot(b.cx - a.cx, b.cz - a.cz) < b.r * 0.5 && a.y0 > b.y0 + (b.y1 - b.y0) * 0.5 && a.y0 < b.y1 + 0.5) a.na = b.na || b; }
+      if (!a.sp) return; if (a.na) { if (a.na.d && rob(a, a.na.d)) a.na.rob = 1; return; } let m = 0; for (const v of a.V) if (v[1] < a.y0 + h * 0.35) m = Math.max(m, v[1] - pkGround(v[0], v[2])); if (m < 0.2) return; a.d = m + 0.08; if (rob(a, a.d)) a.rob = 1; });
+    const h15 = (a) => { const e = 0.25 * (a.y1 - a.y0), d = a.na.rob ? 0 : a.na.d; return rob(a, d + e) ? 0 : e; };   // (a stacked stone settles a little into the one it lies on)
+    for (const a of L) { if (a.rob) a.d = 0; else if (a.na) a.d = (a.na.rob ? 0 : a.na.d) + h15(a);
+      if (a.d) { for (let i = a.i0 + 1; i < a.i1; i += 3) a.g.P[i] -= a.d; a.V = a.V.map((v) => [v[0], v[1] - a.d, v[2]]); a.y0 -= a.d; a.y1 -= a.d; } }
+    for (const a of L) { let ox = 0, oz = 0; if (a.d && !a.na) { const q = a.r, gx = (pkGround(a.cx + q, a.cz) - pkGround(a.cx - q, a.cz)) / 2 / q, gz = (pkGround(a.cx, a.cz + q) - pkGround(a.cx, a.cz - q)) / 2 / q, f = Math.max(0, pkGround(a.cx, a.cz) - (a.y0 + a.y1) / 2) / (1 + gx * gx + gz * gz); ox = -gx * f; oz = -gz * f; }   // (a sunk rock comes out of the bank lower down than its middle: its soft shadow goes there)
+      plSenca(a.cx + ox, a.cz + oz, a.sen, 0, a.d > 0 && !a.na && a.dd < 30); }
+  }
+  function plPodnozja() {   // a footing under each rock whose lower edge still stands clear of the ground below it: the snow or grit banked up against it, from inside its lower outline down to the ground (in the rocks' own chunks; nothing of the rock itself moves)
+    const L = PL.pod || []; PL.pod = null; plSpusti(L);
+    for (const a of L) {
+      if (a.na || L.some((b) => b !== a && b.y0 < a.y0 - 0.25 && b.y1 > a.y0 - 0.3 && Math.hypot(b.cx - a.cx, b.cz - a.cz) < b.r * 0.8)) continue;   // (it lies on another rock)
+      const n = a.rob ? 18 : a.dd < 20 && a.r > 0.9 ? 11 : 8, H = plH(a.cx, a.cz, 7717), h = a.y1 - a.y0, O = []; let mx = 0;
+      for (let k = 0; k < n; k++) { const t = k / n * TAU, ca = Math.cos(t), sa = Math.sin(t); let m = -1e9, p = null; for (const v of a.V) if (v[1] < a.y0 + h * 0.45) { const q = (v[0] - a.cx) * ca + (v[2] - a.cz) * sa; if (q > m + 0.02 || q > m - 0.02 && v[1] < p[1]) { m = q; p = v; } }
+        if (!p) { O.length = 0; break; } const u = [lerp(a.cx, p[0], 0.93), p[1] + h * 0.04, lerp(a.cz, p[2], 0.93)], gap = p[1] - pkGround(p[0], p[2]); if (plHrib(u[0], u[2], 1.2)) { const y = pkGround(u[0], u[2]) + 0.4; if (u[1] - y > 0.6) { u[0] = p[0]; u[1] = p[1]; u[2] = p[2]; } else u[1] = Math.min(u[1], y); } mx = Math.max(mx, gap); O.push([u, ca, sa, gap, H(), H()]); }
+      if (mx < 0.25 || !O.length) continue;
+      const R3 = O.map(([u, ca, sa, gap, h1, h2]) => { let d = a.rob ? clamp(mx * 0.12, 0.15, 0.4) : clamp(gap * 0.6, 0.15, 1.7) * (0.75 + 0.5 * h1); if (plDd(u[0] + ca * d, u[2] + sa * d) < 0.9) d = 0.1;
+        const at = (f, y) => { const x = u[0] + ca * d * f, z = u[2] + sa * d * f, gy = pkGround(x, z); return [x, y == null ? gy - 0.12 : Math.max(gy - 0.12, lerp(u[1], gy, y)), z]; }, mid = at(0.3, a.rob ? 0.5 : 0.42 + 0.2 * h2); return [u, mid[1] - pkGround(mid[0], mid[2]) > 0.35 && plHrib(mid[0], mid[2], 2) ? [u[0], mid[1], u[2]] : mid, at(1)]; });   // (on a bank a car drives up nothing of it stands out further than the rock)
+      const o = [a.cx, a.y0, a.cz], c0 = pkGCol(a.cx, a.cz), e = 1.5, gn = plN(pkGround(a.cx - e, a.cz) - pkGround(a.cx + e, a.cz), 2 * e, pkGround(a.cx, a.cz - e) - pkGround(a.cx, a.cz + e));
+      const sneg = (c, w) => { const t = sstep(0.55, 0.72, c[2]); return [lerp(c[0] * w, Math.max(c[0], 0.9), t), lerp(c[1] * w, Math.max(c[1], 0.93), t), t > 0.5 ? 1 : c[2] * w]; };
+      const C3 = R3.map((q, k) => { const w = 0.9 + 0.16 * O[k][4]; return [sneg(c0, 0.8 * w), sneg(c0, 0.95 * w), sneg(pkGCol(q[2][0], q[2][2]), 1)]; }), sn = c0[2] > 0.63 ? 0.55 : 1, N3 = O.map(([, ca, sa]) => [0.62 * sn, 0.45 * sn, 0.12 * sn].map((f) => plN(lerp(gn[0], ca, f), lerp(gn[1], 0.35, f), lerp(gn[2], sa, f))));
+      if (a.rob) O.forEach(([u, ca, sa], k) => {   // a rock that stays up on its bank goes on down into the ground itself: its own stone, a little darker towards the snow
+        const G = a.g; let b = a.i0, m = 1e9; for (let i = a.i0; i < a.i1; i += 3) { const q = (G.P[i] - u[0]) ** 2 + (G.P[i + 1] - u[1]) ** 2 + (G.P[i + 2] - u[2]) ** 2; if (q < m) { m = q; b = i; } }
+        const c = [G.C[b], G.C[b + 1], G.C[b + 2]], l = Math.min(1, 0.5 / Math.max(c[0], c[1], c[2])); [0.95, 0.85, 0.68].forEach((w, i) => { C3[k][i] = c.map((x) => x * l * w); N3[k][i] = plN(ca, 0.25, sa); }); });
+      for (let k = 0; k < n; k++) { const j = (k + 1) % n; if (O[k][3] < 0.05 && O[j][3] < 0.05) continue;
+        for (let i = 0; i < 2; i++) for (const T of [[[k, i], [j, i], [j, i + 1]], [[k, i], [j, i + 1], [k, i + 1]]]) { const [A, B, D] = T.map(([c, r]) => R3[c][r]), nx = (B[1] - A[1]) * (D[2] - A[2]) - (B[2] - A[2]) * (D[1] - A[1]), nz = (B[0] - A[0]) * (D[1] - A[1]) - (B[1] - A[1]) * (D[0] - A[0]);
+          for (const [c, r] of nx * (A[0] - o[0]) + nz * (A[2] - o[2]) < 0 ? [T[0], T[2], T[1]] : T) { a.g.P.push(...R3[c][r]); a.g.N.push(...N3[c][r]); a.g.C.push(...C3[c][r]); } } }
+    }
+  }
   function plTo(group, T, hp) {   // the finished chunks into the scenery group
-    plNizko(T, hp);
+    plPodnozja(); plNizko(T, hp);
     const m = plMat(), dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: plTex(), alphaTest: 0.45 }), k = group.children.length;
     PL.a.addTo(group, m, true, true); for (let i = k; i < group.children.length; i++) group.children[i].customDepthMaterial = dm;
     const b = new THREE.Group(); PL.b.addTo(b, m, false, true); PL.r.addTo(group, plSkMat(), true, true); const q = b.children.length; PL.s.addTo(b, plSenMat(), false, false); for (let i = q; i < b.children.length; i++) b.children[i].renderOrder = 1; PL = null; return b;
@@ -624,9 +659,9 @@
       for (const p of [a, b, c]) { const q = k(p), m = N.get(q) || [0, 0, 0]; m[0] += n[0]; m[1] += n[1]; m[2] += n[2]; N.set(q, m); } T.push([a, b, c, plN(n[0], n[1], n[2])]); };
     draw({ triO: (a, b, c, _, o) => add(a, b, c, o), quadO: (a, b, c, d, _, o) => { add(a, b, c, o); add(a, c, d, o); } });
     let y0 = 1e9, y1 = -1e9; for (const t of T) for (let i = 0; i < 3; i++) { y0 = Math.min(y0, t[i][1]); y1 = Math.max(y1, t[i][1]); }
-    const c0 = plK(plGry(col), 1.06), sn = plKapa(cx, cy, cz);
+    const c0 = plK(plGry(col), 1.06), sn = plKapa(cx, cy, cz), dd = plDd(cx, cz), i0 = g.P.length;
     for (const t of T) for (let i = 0; i < 3; i++) { const p = t[i], m = plN(...N.get(k(p))), q = plN(m[0] + t[3][0] * 0.5, m[1] + t[3][1] * 0.5, m[2] + t[3][2] * 0.5), h = clamp((p[1] - y0) / Math.max(0.3, y1 - y0), 0, 1), c = plVrh(plK(plSc(p, y0, y1, c0, m[1]), 0.62 + 0.4 * sstep(0, 0.45, h)), sn, m[1], m[0], 0.5); g.P.push(p[0], p[1], p[2]); g.N.push(q[0], q[1], q[2]); g.C.push(c[0], c[1], c[2]); }
-    plSenca(cx, cz, rm * 1.6);
+    if (dd < 45) plPod({ cx, cz, y0, y1, r: rm, V: T.flatMap((t) => t.slice(0, 3)), g, dd, i0, i1: g.P.length, sen: rm * 1.6 }); else plSenca(cx, cz, rm * 1.6);
   };
   // the rocks of the older groups (the tors of Devil's Playground, the marmots' rocks, the lake's shore, the cairn): chunky faceted boulders everywhere else, on Pikes Peak (PL) the round granite of plSkala
   // in the same place and of the same size; the old shape goes into plSlep, so its random draws, and with them everything built after it, stay as they were. By a bank a car drives up (T.hill) the old shape stands (plStara): its limit was measured on it
@@ -5080,7 +5115,7 @@
       const h3 = (a, b, c) => { const v = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453; return v - Math.floor(v); }, gry = (c) => { const m = (c[0] + c[1] + c[2]) / 3; return [lerp(c[0], m * 1.04, 0.5), lerp(c[1], m * 0.99, 0.5), lerp(c[2], m * 0.97, 0.5)]; };   // (weathered Pikes Peak granite: grey with a pink cast, not brown)
       const cap = (x, y, z) => { if (!PK_LEPO) return 0; const h = h3(x, z, 5); return h < 0.6 ? sstep(335, 352, y) * (0.65 + 0.55 * h) : 0; },   // (the paved road) above ~335 m old snow lies on the tops of some of the rocks, fading out over their shoulders, a little more on the lee side (east)
         onTop = (c, k, up, ex, h) => { if (!k) return c; const a = k * sstep(0.42, 0.86, up + ex * 0.16 + (h - 0.5) * 0.34); return [lerp(c[0], 0.88, a), lerp(c[1], 0.89, a), lerp(c[2], 0.92, a)]; };
-      const skala = plSkala;
+      const skala = (cx, y0, cz, hx, hy, hz, rot, col, tip, box, mala) => plSkala(cx, y0, cz, hx, hy, hz, rot, col, tip, box, mala, true);
       const rock = (g, cx, cy, cz, r, sy, col) => {   // (the paved road, near it) a boulder broken along its joints: a finer ball cut by a few planes, each face its own tone, dirt at the foot; 240 vertices, 12 draws from Q as round()
         const yb = cy - r * sy * 0.75, q = []; for (let k = 0; k < 12; k++) q.push(Q()); const pl = [], inn = [cx, cy, cz], yt = cy + r * sy, c0 = gry(col);
         for (let k = 0; k < 6; k++) { const a = (k + q[k]) / 6 * TAU * 1.0, e = (q[k + 6] - 0.35) * 1.3, ce = Math.cos(e); pl.push([Math.cos(a) * ce, Math.sin(e), Math.sin(a) * ce, 0.66 + 0.24 * q[(k * 5 + 3) % 12]]); }
