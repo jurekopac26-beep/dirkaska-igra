@@ -142,5 +142,5 @@ Tretja stopnica lestvice (#2308). Os, širina, višine, podlage, vožnja, ograje
 - **Sosednje steze dirkališča** (`kdRace`): sredina asfalta je temnejša od gume, robova sta v starem tonu. Kjer se dve stezi prekrivata, temnejšega pasu ni, da ni vidnega šiva.
 - **Hišici sodnikov** (`kdPosts`): streha s previsom, vrata, okna, stopnica, gasilna aparata, zabojnik.
 - **Čas sličice, telefon (NIZKA)**, stoječ avto, 480 × 270, obe različici izmenično na istem stroju, mediana v ms, prej → zdaj: 0 m 104,9 → 103,6; 550 m 141,9 → 138,5; 700 m 104,5 → 106,5; 900 m 110,8 → 110,8 (prva meritev 123,8 → 126,2). Razlika je v šumu.
-- **Poraba:** meritev še teče.
+- **Poraba:** nobenega novega klica risanja in nobene nove mreže (231), oglišč je do 10 tisoč več. Prej → zdaj: telefon (`perf.test.mjs`) povprečno 205 → 205 klicev in 598 → 606 tisoč oglišč (največ 680 → 690); srednja stopnja (`--h0`) največ 295 → 295 klicev in 1001 → 1011 tisoč oglišč, visoka največ 291 → 291 in 1008 → 1018 tisoč. Meja 900 tisoč je na najbolj polnem mestu presežena že od prej (povprečje 843 tisoč).
 - **Slike** prej in zdaj na istih mestih: veja `slike/kildare-2712`. Potreben golden: `kildare` (ni osvežen).
