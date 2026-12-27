@@ -2889,6 +2889,8 @@ Izmerjeno v igri (Spa, klasična fizika, privzete podrobne poškodbe, čelno v s
 | Nova, poskusna tabela iz semen 1 in 2 | – | – | 86 (6,8 %) | – | – |
 | Nova, ista tabela × 1,12 | – | – | – | 99 (6,6 %) | – |
 
+Izvedena različica 3 predloga 1 vzdržljivosti v fiziki Nova skoraj ne spremeni. Na združeni osnovi (M4 na svežem `main`, `osvezi/m4-realizem-d-2712` @ `2ab4188b0`), seme 1, avto brez nje zdrži povprečno 140 udarcev, z njo 143. Predlog 2 spremeni samo videz, zato vzdržljivosti ne more.
+
 Mera je neroden voznik iz `tools/trki/udarci.js` (deset prog po 120 s, vsak avto), ne človek; Nova je merjena na isti poskusni združitvi kot predlog 1, klasična na tej veji. Vse dirke enega semena dobijo isto naključno zaporedje, zato je seme en sam vzorec voznikovih napak in se semena med sabo precej razlikujejo: primerjati je treba ista semena, umerjati pa po več semenih.
 
 - Različica 1: kot zdaj.
