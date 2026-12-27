@@ -274,9 +274,37 @@
     m.customProgramCacheKey = () => 'luPalm';
     out.nightK = (k) => { if (prev) prev(k); u.value = k; };
   }
+  // the night (the user's choice of 27. 12. 2026 on the Odločitve page, 664, B: a bluish white light, the road lit over its whole width, the pools
+  // still to be seen): the pools of js/render.js floodlights in a cool white, two and a half times as wide (8 half widths of the road: 46 m, so
+  // that those every 30 m run into each other) and three quarters as strong; the same poles, no mesh more
+  const LU_NIGHT = { col: 0xdee6ff, w: 8, k: 0.75, off: 0.2 };
+  // in front of the stands the light is their lamps' (js/render-vecer.js stands: narrow pools on the stand's half of the road): there a strip of the
+  // same white over the whole road and its verges, LU_STAND[0] of a pole's pool at its brightest by each pool and [1] between them, so that the main
+  // straight is as light as the rest of the lap. One mesh, one draw call, built when the lights first come on; none by day nor in the morning
+  const LU_STAND = [0.5, 0.36], LU_ACR = [-22, -15, -9.5, -5.7, 0, 5.7, 9.5, 15, 22], LU_ACK = [0, 0.2, 0.62, 0.92, 1, 0.92, 0.62, 0.2, 0];   // (across: metres from the road's middle, its share there)
+  function luStandLight(o) {
+    const T = API.T, prev = o.out.nightK, STEP = 4; let me = null;
+    const build = () => {
+      const V = typeof Render !== 'undefined' && Render.ext && Render.ext.vecer, P = V ? V.stands(o.out, T).pool : [], pos = [], col = [], idx = [], n = Math.round(T.len / STEP), W = LU_ACR.length; let last = -2;
+      const at = P.map(p => p[0] * T.ds);
+      for (let q = 0; q <= n; q++) {
+        const s = q * T.len / n, i = T.idx(s); let d = 1e9; for (const c of at) { const e = Math.abs(s - c) % T.len; d = Math.min(d, e, T.len - e); }
+        if (d > 30) continue;   // (the poles' light from there on)
+        const g = (d < 8 ? lerp(LU_STAND[0], LU_STAND[1], d / 8) : LU_STAND[1] * (1 - Math.min(1, (d - 8) / 22)));
+        for (let c = 0; c < W; c++) { const x = T.px[i] + T.nx[i] * LU_ACR[c], z = T.pz[i] + T.nz[i] * LU_ACR[c], v = g * LU_ACK[c]; pos.push(x, Math.max(T.hy[i], Math.abs(LU_ACR[c]) > T.w ? luTop(x, z) : 0) + 0.1, z); col.push(v, v, v); }
+        const b = pos.length / 3 - W; if (last === q - 1) for (let c = 0; c + 1 < W; c++) idx.push(b - W + c, b - W + c + 1, b + c, b - W + c + 1, b + c + 1, b + c);
+        last = q;
+      }
+      if (!idx.length) return false;
+      const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); G.setIndex(idx);
+      const m = new THREE.Mesh(G, new THREE.MeshBasicMaterial({ color: LU_NIGHT.col, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+      m.name = 'lusail stand light'; m.renderOrder = 1; o.root.add(m); return m;
+    };
+    o.out.nightK = (k) => { if (prev) prev(k); const e = 0.56 * LU_NIGHT.k * sstep(0.3, 0.4, k) * (0.6 + 0.4 * k); if (e > 0 && me === null) me = API.ownRnd(build); if (me) { me.visible = e > 0; me.material.opacity = e; } };
+  }
   function luLoneTrees({ root, exclPush, excluded, out }, st) {
     const tr = (API.T.def.sk || {}).tr || [], R = rng(9319), mat = new THREE.MeshLambertMaterial({ vertexColors: true });
-    const matF = API.ownRnd(() => new THREE.MeshLambertMaterial({ vertexColors: true })); luPalmLight(mat, out);   // (matF: those farther off, not lit)
+    const matF = API.ownRnd(() => new THREE.MeshLambertMaterial({ vertexColors: true })); luPalmLight(mat, out); out.floodLook = LU_NIGHT;   // (matF: those farther off, not lit)
     const ch = [[0, false], [1, false], [0, true], [1, true]].map(([k, far]) => new IChunks(luTreeGeo(k, far), far ? matF : mat, far ? 512 : 128));   // (in chunks: those behind the camera not drawn)
     const old = [0, 1].map(() => ({ map: new Set(), gone: new Set() }));   // (the full ones' chunks as they were, 384 m: how many names they took)
     for (let k = 0; k + 1 < tr.length; k += 2) {
@@ -596,7 +624,7 @@
     const RF = rng(9323);   // (the buildings 60-140 m out: their colours on their own numbers, the others' as they were)
     boxes(sk.bldf || [], RF, true); luOutlines(o, st, fac, RF, WALL, ROOF, GLASS, sk.bldof || []);
     if (!fac.empty) { const m = new THREE.Mesh(fac.geometry(), new THREE.MeshLambertMaterial({ map: tex.facade, vertexColors: true })); m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'lusail glass fronts'; root.add(m); }
-    luLoneTrees(o, st);
+    luLoneTrees(o, st); luStandLight(o);
     if (API.T.def.far && API.rsFar) { out.dyn.far = API.rsFar(root, API.T.def.far, 'summer', 6, luFarCol); st.far = 1; }   // (World.update: no car, back where it was built)
     return st;
   }
