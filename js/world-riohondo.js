@@ -179,6 +179,7 @@
   function rhExtra(o) {
     const { root, out, tex } = o, sk = API.T.def.sk || {}, st = { road: 0, lake: 0, far: 0 };
     const ways = rhWayL = rhWayPts(sk.svc || [], 2.5);
+    o.rhWays = ways;   // (their dusty edges: js/world-riohondo-realizem.js)
     out.lifeAvoid = rhLifeAvoid(ways);
     rhWays(o, ways, 2.5, [0.9, 0.9, 0.92], tex.asphalt, 'riohondo service roads', st);
     rhLake(o, st);

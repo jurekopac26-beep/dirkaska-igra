@@ -11,6 +11,8 @@
       ran wide out of the braking zones. Only drawing: Core's flags, grip and barriers stay.
    4. The Chaco nearer the fences: low olive-green shrubs in loose groups from 7 m behind them, none on the
       pits' paving or on the service roads; the bare earth's patches with soft edges.
+   5. The dusty edges (27. 12.): the service roads' asphalt under uneven tongues of the plain's dust, a bare strip beside them; along the
+      circuit's own asphalt the grass worn thin and dry in broken stretches, wider on the outside of the corners' exits. The lawns' green stays.
    Data: OpenStreetMap (© OpenStreetMap contributors, ODbL); Wikipedia (CC BY-SA). */
 (function () {
   'use strict';
@@ -96,15 +98,15 @@
       const runs = []; let a0 = 0; while (a0 < N && fl[a0]) a0++;
       for (let q = 0, a = -1; q <= N; q++) { const i = wrap(a0 + q), on = q < N && fl[i] > 0; if (on && a < 0) a = a0 + q; if (!on && a >= 0) { if (a0 + q - a > 20) runs.push([a + 8, a0 + q - 9]); a = -1; } }
       for (const [a, b] of runs) {
-        const nK = Math.ceil((b - a) / 8), tone = Array.from({ length: 12 }, () => R()), dw = Array.from({ length: nK + 2 }, () => 1.2 + R() * R() * 5);
+        const nK = Math.ceil((b - a) / 8), tone = Array.from({ length: 12 }, () => R()), dw = Array.from({ length: nK + 2 }, () => 1.2 + R() * R() * 5), sm = dw.map((v, q) => 0.1 + 0.2 * API.NR.n1(a * 1.7 + q * 9, sd * 60));
         for (let k = 0; k < nK; k++) { const x0 = a + k * 8, x1 = Math.min(b, x0 + 8), o0 = Out(x0), o1 = Out(x1), en = (x) => ss(0, 6, Math.min(x - a, b - x)), e0 = en(x0), e1 = en(x1);
           for (let l = 0; l < 11; l++) { const u = In(0) + 2.6 + l * 4, v = u + 4; if (Math.min(o0, o1) < u + 0.6) break;
-            line(x0, sd * u, x1, sd * u, 0.035, 0.05, TAR, 0.45 * e0, 0.45 * e1);
-            const t = tone[l], c = t < 0.5 ? [0.3, 0.3, 0.31] : [0.78, 0.76, 0.72], al = 0.05 + 0.2 * Math.abs(t - 0.5), m0 = Math.min(v, o0), m1 = Math.min(v, o1);
-            if (al > 0.1) Z.quad(P(x0, sd * u, 0.044), P(x0, sd * m0, 0.044), P(x1, sd * m1, 0.044), P(x1, sd * u, 0.044), [...c, al * e0], [...c, al * e0], [...c, al * e1], [...c, al * e1]); }
+            line(x0, sd * u, x1, sd * u, 0.03, 0.05, TAR, sm[k] * e0, sm[k + 1] * e1);   // (a joint fainter and stronger along its way)
+            const t = tone[l], c = t < 0.5 ? [0.3, 0.3, 0.31] : [0.78, 0.76, 0.72], al = 0.02 + 0.11 * Math.abs(t - 0.5), m0 = Math.min(v, o0), m1 = Math.min(v, o1);
+            if (al > 0.045) Z.quad(P(x0, sd * u, 0.044), P(x0, sd * m0, 0.044), P(x1, sd * m1, 0.044), P(x1, sd * u, 0.044), [...c, al * e0], [...c, al * e0], [...c, al * e1], [...c, al * e1]); }
           const w0 = Math.min(dw[k], o0 - In(0)), w1 = Math.min(dw[k + 1], o1 - In(0));   // the dust along the barrier, wider in tongues
           if (w0 > 0.5 && w1 > 0.5) Z.quad(P(x0, sd * o0, 0.056), P(x0, sd * (o0 - w0), 0.056), P(x1, sd * (o1 - w1), 0.056), P(x1, sd * o1, 0.056), [...DUST, 0.62 * e0], [...DUST, 0], [...DUST, 0], [...DUST, 0.62 * e1]);
-          if (k % 5 === 3 && e0 > 0.9) { const c = [...TAR, 0.4], h = 0.04 / ds; Z.quad(P(x0 - h, sd * In(0), 0.05), P(x0 - h, sd * o0, 0.05), P(x0 + h, sd * o0, 0.05), P(x0 + h, sd * In(0), 0.05), c, c, c, c); } }
+          if (k % 5 === 3 && e0 > 0.9) { const c = [...TAR, 0.2], h = 0.03 / ds; Z.quad(P(x0 - h, sd * In(0), 0.05), P(x0 - h, sd * o0, 0.05), P(x0 + h, sd * o0, 0.05), P(x0 + h, sd * In(0), 0.05), c, c, c, c); } }
       }
       // tyre marks: out of each corner's braking zone and its exit, a pair of lines leaving the road at a shallow angle and fading
       for (const c of T.corners || []) { if (!(c.sev >= 2)) continue; const len = wrap(c.i1 - c.i0);
@@ -114,7 +116,46 @@
             const t0 = k / n, t1 = (k + 1) / n; line(x0 + L * t0, sd * f(t0), x0 + L * t1, sd * f(t1), 0.1, 0.06, RUB, A(t0), A(t1)); }
           st.sledi++; } }
     }
-    Z.done(); return st;
+    st.bankine = bankine(Z, T); Z.done(); return st;
+  }
+
+  /* ---- the service roads' edges: the plain's dust and dry earth over the asphalt in uneven tongues, a bare strip beside it, dust between the wheels ---- */
+  function ceste(o) {
+    const Z = API.chaseBt.fadeSoil(o.root), R = rng(2712), HW = 2.5, D = [0.66, 0.55, 0.4], E = [0.6, 0.48, 0.34]; let n = 0;
+    for (const pts of o.rhWays || []) {
+      const row = []; let q = 0;
+      for (; q < pts.length; q += 2) {
+        const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / dl, nz = (b[0] - a[0]) / dl;
+        const nn = nrNear(x, z), P = (u, y) => { const X = x + nx * u, Z1 = z + nz * u; return [X, nrGround(X, Z1) + y, Z1]; };
+        row.push({ on: nn.i >= 0 && nn.dd < 80, P, i: [0.25 + R() * R() * 1.3, 0.25 + R() * R() * 1.3], o: [0.8 + R() * 1.5, 0.8 + R() * 1.5], al: [0.5 + R() * 0.4, 0.5 + R() * 0.4], m: 0.12 + R() * 0.2 });
+      }
+      for (let k = 0; k + 1 < row.length; k++) { const A = row[k], B = row[k + 1]; if (!A.on || !B.on) continue; n++;
+        for (const s of [0, 1]) { const g = s ? 1 : -1, y = 0.13;
+          Z.quad(A.P(g * (HW - A.i[s]), y), A.P(g * HW, y), B.P(g * HW, y), B.P(g * (HW - B.i[s]), y), [...D, 0], [...D, A.al[s]], [...D, B.al[s]], [...D, 0]);
+          Z.quad(A.P(g * HW, y), A.P(g * (HW + A.o[s]), 0.06), B.P(g * (HW + B.o[s]), 0.06), B.P(g * HW, y), [...D, A.al[s]], [...E, 0], [...E, 0], [...D, B.al[s]]);
+          Z.quad(A.P(0, y), A.P(g * 0.7, y), B.P(g * 0.7, y), B.P(0, y), [...D, A.m], [...D, 0], [...D, 0], [...D, B.m]); } }
+    }
+    Z.done(); const M = n && o.root.children[o.root.children.length - 1].children[0];   // (drawn over the roads, which are themselves drawn over the ground: world-riohondo.js, rhWays)
+    if (M) { M.material.polygonOffsetFactor = -3; M.material.polygonOffsetUnits = -6; }
+    return n;
+  }
+
+  /* ---- the grass beside the circuit's asphalt: worn thin and dry in broken stretches, wider where cars run out of a corner; none by a kerb or a run-off ---- */
+  function bankine(Z, T) {   // (Z: the asphalt's own soft mesh, no draw calls of its own)
+    const N = T.px.length, w = T.w, C = [0.6, 0.52, 0.33], E = [0.55, 0.52, 0.3], ST = 3; let n = 0;
+    const D = T.def, ps = Math.sign(D.pit[0]), out = [new Float32Array(N), new Float32Array(N)];   // out: how much a corner's exit wears its outer side
+    for (const c of T.corners || []) { const len = (((c.i1 - c.i0) % N) + N) % N, mid = (c.i0 + (len >> 1)) % N, sd = T.k[mid] > 0 ? 0 : 1;
+      for (let q = 0; q < 70; q++) { const i = (c.i0 + len - 10 + q + N) % N; out[sd][i] = Math.max(out[sd][i], Math.sin(Math.PI * q / 70)); } }
+    const P = (i, u, y) => { const X = T.px[i] + T.nx[i] * u, Z1 = T.pz[i] + T.nz[i] * u; return [X, Math.max(T.hy[i], nrGround(X, Z1)) + y, Z1]; };
+    for (const sd of [-1, 1]) {
+      const fl = sd > 0 ? T.gravR : T.gravL, bar = sd > 0 ? T.br : T.bl, S = sd > 0 ? 1 : 0;
+      const at = (i) => { let d = i * T.ds - T.startS; if (d > T.len / 2) d -= T.len; const pit = sd === ps && d > D.pit[1] - 90 && d < D.pit[2] + 90;
+        if (pit || (fl && fl[i]) || (T.curb[i] && (sd * T.k[i] > 0 || Math.abs(T.k[i]) > 1 / 75))) return null; const a = ss(0.42, 0.66, API.NR.n1(i * 0.31 + 11, sd * 40)), b = API.NR.n1(i * 0.9 + 5, sd * 90);
+        return { a: Math.min(0.75, 0.62 * a + 0.4 * out[S][i]), v: Math.min(bar[i] - w - 0.6, 0.35 + 0.9 * b + 1.3 * out[S][i] * (0.5 + b)) }; };
+      for (let i = 0; i + ST < N; i += ST) { const A = at(i), B = at(i + ST); if (!A || !B || A.v < 0.2 || B.v < 0.2 || A.a + B.a < 0.06) continue; n++;
+        Z.quad(P(i, sd * (w + 0.02), 0.05), P(i, sd * (w + 0.02 + A.v), 0.05), P(i + ST, sd * (w + 0.02 + B.v), 0.05), P(i + ST, sd * (w + 0.02), 0.05), [...C, A.a], [...E, 0], [...E, 0], [...C, B.a]); }
+    }
+    return n;
   }
 
   /* ---- the Chaco's low thorny shrubs behind the fences: ragged grey-green clumps, no stems (too small from the camera) ---- */
@@ -161,7 +202,7 @@
     const T = API.T, done = API.chaseBt && API.chaseBt.fadeSoil ? mehko(o.root) : null; let st;
     try { st = prev(o) || {}; } finally { if (done) done(); }
     boksi(o, T);
-    if (done) { st.asfalt = asfalt(o, T); st.grmi = grmi(o, T); }
+    if (done) { st.asfalt = asfalt(o, T); st.ceste = ceste(o); st.grmi = grmi(o, T); }
     return st;
   };
 })();

@@ -35,4 +35,10 @@ Dirkališče na ravnini Gran Chaca v severozahodni Argentini, zahodno od mesta T
   - **Privzeto, ne potrjeno:** na katerem koncu stoji stolp (muzej je po OSM za drugim), njegova oblika, meje novejše površine na meter, mere in barve stavbe.
   - **Odprto za uporabnika** (`moznosti.jpg` na veji s slikami; barve robnikov in razpored peska niso potrjeni z viri). Robniki: **A** rdeče-beli kot zdaj; **B** svetlo modro-beli; **C** rdeče-belo-modri. Izletne cone: **A** asfalt kot zdaj; **B** pesek (sprememba samo na sliki, vozijo se kot asfalt, dokler se ne odloči drugače).
   - Meritev: 188 klicev risanja (največ 249), 375 tisoč oglišč (največ 486 tisoč).
+- **Posodobitev 27. 12.** (2026, krog 2; samo slika: os, širina, višine, nagib, oprijem in vožnja so enaki; `js/world-riohondo-realizem.js`, slike na veji `slike/riohondo-2712`):
+  - **Servisne ceste:** ob robovih suh prah ravnine v neenakih jezikih, ob asfaltu gol pas zemlje, malo prahu med kolesnicami; prej so bile gladek siv trak z ostrim robom.
+  - **Trava ob asfaltu proge:** v prekinjenih odsekih obrabljena in suha, širša na zunanji strani izhodov iz ovinkov; ne ob robnikih, izletnih conah in boksih.
+  - **Izletne cone:** stiki pasov in razlike v tonu so mehkejši in neenaki, prej je bil vzorec preveč pravilen. Podlaga (vprašanje 666) in robniki (665) ostajajo do odgovora uporabnika.
+  - **Primerjava s fotografijami:** ni bila mogoča. Našli smo slike z odprto licenco, a jih strežnik 27. 12. ni izročil (omejitev števila zahtev), zato ni po njih povzeto nič. Prah, obrabljena trava in njihove barve so **privzeti, ne potrjeni**; lega servisnih cest je po OSM. Primerjavo je treba ponoviti v krogu 6.
+  - Meritev: 193 klicev risanja (največ 252), 380 tisoč oglišč (največ 490 tisoč); čas slike na NIZKI enak kot prej (v mejah šuma).
 - **Test:** `tests/riohondo.test.js` (ime, dolžina, smer in zavitost, ovinki po vrsti in smeri, najožji 7. ovinek, lasnica na koncu dolge ravnine, višine in strmine, ravna ciljna ravnina, boksi levo, izletne cone, tribuni (ravni, dolžina, razmik od servisnih cest), hišica redarjev pri 200 m, servisne ceste, jezero, imena, dirka v suhem in v dežju).

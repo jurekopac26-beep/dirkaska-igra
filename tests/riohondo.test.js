@@ -138,6 +138,14 @@ const past = (x, z) => { const q = near(x, z); return Math.abs(q.lat) - (q.lat >
   check('closer look: loaded once, after the shared builder, the track\'s world and the chase-camera soil it encloses',
     me > 0 && html.indexOf('js/world-riohondo-realizem.js', me + 1) < 0 && ['world-rbring.js', 'world-riohondo.js', 'world-chase-bt55.js'].every(f => at(f) > 0 && at(f) < me));
   check('closer look: only this track\'s look, no text drawn, Core untouched', /LK = API\.rbLook && API\.rbLook\.riohondo;/.test(rs) && !/fillText|\bCore\b\.|rbLook\.(?!riohondo)/.test(rs.replace(/\/\*[\s\S]*?\*\//g, '')));
+  // the dusty edges of 27. 12.: the worn grass is the file's own function, run here on the flat with a smooth stand-in for the noise
+  const src = (/\n  function bankine\(Z, T\) \{[\s\S]*?\n  \}\n/.exec(rs) || [''])[0], ss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); }, qs = [];
+  const API = { NR: { n1: (x, y) => 0.5 + 0.5 * Math.sin(x * 1.3 + y) } }, n = src ? new Function('API', 'ss', 'nrGround', src + 'return bankine;')(API, ss, () => -99)({ quad: (...q) => qs.push(q) }, T) : 0;
+  let far = 0, off = 0, bad = 0; for (const q of qs) for (const p of q.slice(0, 4)) { const i = T.nearestIdx(p[0], p[2]), u = (p[0] - T.px[i]) * T.nx[i] + (p[2] - T.pz[i]) * T.nz[i], sd = u > 0 ? 1 : -1, v = Math.abs(u) - T.w;
+    far = Math.max(far, v); if (v < -0.1 || Math.abs(u) > (sd > 0 ? T.br : T.bl)[i] - 0.4) off++; if ((sd > 0 ? T.gravR : T.gravL)[i] && (sd > 0 ? T.gravR : T.gravL)[(i + 4) % T.px.length] && (sd > 0 ? T.gravR : T.gravL)[(i + T.px.length - 4) % T.px.length]) bad++; }
+  check('closer look: the worn grass beside the asphalt in 200 or more pieces, up to 3.3 m wide, inside the barriers, off the road and off the run-offs; the service roads handed over for their dusty edges',
+    n >= 200 && n === qs.length && far > 1 && far <= 3.3 && !off && !bad && /o\.rhWays = ways;/.test(fs.readFileSync(path.join(root, 'js', 'world-riohondo.js'), 'utf8')) && /of o\.rhWays/.test(rs),
+    `${n} pieces, up to ${far.toFixed(1)} m wide, ${off} off the verge, ${bad} on a run-off`);
 }
 // 6. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md)
 const race = (rain) => {
