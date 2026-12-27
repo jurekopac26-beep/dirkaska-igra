@@ -91,6 +91,9 @@
       const ex = (P[j] - kx) / (kr * kr), ey = (P[j + 1] - ky) / (kh * kh), ez = P[j + 2] / (kr * kr), q = w / (Math.hypot(ex, ey, ez) || 1);
       const x = N[j] * (1 - w) + ex * q, y = N[j + 1] * (1 - w) + ey * q, z = N[j + 2] * (1 - w) + ez * q, l = Math.hypot(x, y, z) || 1; N[j] = x / l; N[j + 1] = y / l; N[j + 2] = z / l;
     }
+    // the light in the crown: the lower clumps stand in the shade of the upper ones, the top in the sun (with the leaves' own light and dark: hvL)
+    const C = geo.attributes.color.array, st = geo.attributes.color.itemSize;
+    for (let i = nb; i < n; i++) { const t = clamp(((P[i * 3 + 1] - ky) / kh + 1) / 2, 0, 1), k = 0.62 + 0.54 * sstep(0.05, 0.9, t); C[i * st] *= k * (0.97 + 0.07 * t); C[i * st + 1] *= k; C[i * st + 2] *= k * (1.08 - 0.14 * t); }
     geo.setAttribute('hvL', new THREE.BufferAttribute(A, 4)); return geo;
   }
   function hvGrid(C, dx, dz) {   // the plants of an IChunks in chunks on a grid moved by (dx, dz) metres: the same plants, other groups
@@ -155,6 +158,22 @@
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.hvMean = M.map(v => v / (S * S * 255)); return t;
   }
 
+  /* the barriers' concrete (16 m of four pieces x 1.2 m; near to white, the colour is the barrier's own): the joints between the pieces, the
+     dust thrown up on the foot, streaks run down from the top, scrapes along the middle, chipped corners */
+  function hvBarTex() {
+    const W = 1024, H = 128, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), img = x.createImageData(W, H), d = img.data, r = rng(1890);
+    const big = hvLat(1891, 14, 3), fine = hvLat(1892, 180, 24), run = hvLat(1893, 150, 2), foot = hvLat(1894, 40, 1), tone = [0.97, 0.9, 1, 0.93];
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const u = i / W, v = j / H, h = (1 - v) * 1.2, k = Math.floor(u * 4), o = (j * W + i) * 4, m = Math.min(u * 4 - k, k + 1 - u * 4) * 4;   // (h: metres over the ground, m: metres from the joint)
+      const chip = h > 0.6 ? 0.03 * fine(u, v) : 0, jt = 1 - sstep(0.02 + chip, 0.07 + chip, m), dirt = sstep(0.16 + 0.4 * foot(u, 0), 0, h);
+      let q = tone[k] * (0.95 + (big(u, v) - 0.5) * 0.12 + (fine(u, v) - 0.5) * 0.1 + (r() - 0.5) * 0.05) - sstep(0.62, 0.9, run(u, v)) * 0.17 * sstep(0.1, 0.5, h);
+      q *= (1 - 0.62 * jt) * (1 - 0.36 * dirt);
+      d[o] = 255 * clamp(q, 0, 1); d[o + 1] = 255 * clamp(q * (1 - 0.05 * dirt), 0, 1); d[o + 2] = 255 * clamp(q * (1 - 0.16 * dirt), 0, 1); d[o + 3] = 255; }
+    x.putImageData(img, 0, 0);
+    for (let k = 0; k < 9; k++) { const px = r() * W, py = H * (1 - (0.35 + r() * 0.3) / 1.2), l = 30 + r() * 90; for (let q = 0; q < 3; q++) { x.fillStyle = `rgba(52,50,50,${0.12 + r() * 0.2})`; x.fillRect(px + r() * 20, py + q * 2.2, l * (0.5 + r() * 0.5), 1 + r()); } }
+    const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+  }
+
   // the silt's frayed edge (128 px = 2.8 m, tileable): a noise that hvMelMat lays against the strip's own opacity
   function hvMelTex() {
     const S = 128, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), img = x.createImageData(S, S), d = img.data;
@@ -167,7 +186,7 @@
     const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
     m.onBeforeCompile = (sh) => { sh.uniforms.hvN = { value: n };
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D hvN;')
-        .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a = smoothstep( 0.33, 0.7, diffuseColor.a + ( texture2D( hvN, vUv * 5.0 ).r - 0.5 ) * 0.64 );'); };
+        .replace('#include <color_fragment>', '#include <color_fragment>\nfloat hvS = texture2D( hvN, vUv * 5.0 ).r - 0.5;\ndiffuseColor.a = diffuseColor.a > 1.5 ? ( diffuseColor.a - 2.0 ) * ( 1.0 + hvS * 0.7 ) : smoothstep( 0.33, 0.7, diffuseColor.a + hvS * 0.64 );'); };   // (an opacity of 2 and more: a soft shade on the ground, SENCE below)
     m.customProgramCacheKey = () => 'hvMel';
     return m;
   }
@@ -219,6 +238,10 @@
 		vec2 hs = hx.rg * hw.x + hz.rg * hw.z + vec2( hy ) * hw.y;
 		float hp = hvK.y < 0.5 ? hs.x : hvK.y < 1.5 ? hs.y : mix( 1.0, hs.y, 0.35 );
 		diffuseColor.rgb *= hp * ( 1.0 - 0.2 * smoothstep( 1.3, 0.0, hvK.x ) * ( 1.0 - hw.y ) );
+		if ( hvK.x < 2.0 && hvK.y < 1.5 && hw.y < 0.5 ) {   // (the damp the salty ground draws up a wall: a dark foot with a ragged edge, along it a pale line of salt)
+			float hd = hvK.x - 0.62 - 5.0 * ( hx.b * hw.x + hz.b * hw.z - 0.93 );
+			diffuseColor.rgb *= mix( vec3( 0.7, 0.68, 0.66 ), vec3( 1.0 ), smoothstep( -0.16, 0.12, hd ) ) + 0.13 * smoothstep( 0.02, 0.12, hd ) * smoothstep( 0.36, 0.12, hd );
+		}
 	}`)   // the upright faces out of the sun: the light the pale, bare ground throws back at them
         .replace('reflectedLight.indirectDiffuse += vIndirectFront;', 'reflectedLight.indirectDiffuse += vIndirectFront * ( 1.0 + 0.8 * ( 1.0 - abs( normalize( hvN ).y ) ) );');
     };
@@ -390,14 +413,14 @@
        crowd behind it (a closed lap: no barriers across the road) ---- */
     const startArea = (i) => { const d = dS(i * ds); return d < 140 || d > L - 120; };
     const kindAt = (i) => (startArea(i) ? 1 : 0);   // 0 concrete, 1 white wall and fence
-    const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+    const rMat = new THREE.MeshLambertMaterial({ map: ownTex(hvBarTex()), vertexColors: true, side: THREE.DoubleSide });
     const conc = [0.84, 0.82, 0.78], concD = [0.64, 0.62, 0.58], concT = [0.9, 0.88, 0.84], wh = [0.92, 0.92, 0.9], whD = [0.74, 0.74, 0.72];
     const wallRow = (gr, f, side, k) => {   // (f: a station, fractional at a side road's mouth)
       const i = ((Math.floor(f) % N) + N) % N, bar = barF(f, side), o = side * (bar + 0.1), o2 = side * (bar + 0.5), h = k === 1 ? 1.15 : 0.85, tone = 0.94 + crH(i >> 3, side, 71) * 0.1;
       const c0 = k === 1 ? whD : concD.map(v => v * tone), c1 = k === 1 ? wh : conc.map(v => v * tone), c2 = k === 0 ? concT : wh;
-      let p = [PtF(f, o, -0.5), PtF(f, o, h - 0.08), PtF(f, o, h), PtF(f, o2, h)], c = [c0, c1, c2, c2];
-      if (side < 0) { p = p.reverse(); c = c.slice().reverse(); }
-      return gr.row(p, c);
+      let p = [PtF(f, o, -0.5), PtF(f, o, h - 0.08), PtF(f, o, h), PtF(f, o2, h)], c = [c0, c1, c2, c2], u = f * ds / 16, uv = [[u, 0], [u, (h - 0.08) / 1.2], [u, h / 1.2], [u, h / 1.2 + 0.03]];   // (the picture's bottom at the wall's foot, half a metre in the ground: stretched to it below)
+      if (side < 0) { p = p.reverse(); c = c.slice().reverse(); uv.reverse(); }
+      return gr.row(p, c, uv);
     };
     // On the inside of a bend tighter than the barrier's distance its line folds back over itself in a loop (~216, ~542 and ~2778 m, right):
     // the stations of the loop are left out, so the drawn barrier goes straight on where the line crosses itself. The invisible barrier is
@@ -411,7 +434,7 @@
       }
     }
     for (let c0 = 0; c0 < N; c0 += RC) {
-      const gr = new RB();
+      const gr = new RB(true);
       for (const side of [-1, 1]) for (const run of tek(side > 0 ? 1 : 0, 1, c0, Math.min(c0 + RC, N))) {   // (open at the side roads' mouths)
         let prev = -1, pk = -1;
         for (const f of run) {
@@ -569,7 +592,12 @@
         g.tri([qi[0], yr, qi[1]], [pi[0], yr, pi[1]], [pi[0], yt, pi[1]], ROOF, ROOF, ROOF, UR, UR, UR); g.tri([qi[0], yr, qi[1]], [pi[0], yt, pi[1]], [qi[0], yt, qi[1]], ROOF, ROOF, ROOF, UR, UR, UR);   // (the parapet's inner face)
         u3([p[0], yt, p[1]], [q[0], yt, q[1]], [qi[0], yt, qi[1]], wc); u3([p[0], yt, p[1]], [qi[0], yt, qi[1]], [pi[0], yt, pi[1]], wc);   // (its top)
       }
-      for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(pts.map(p => new THREE.Vector2(p[0], p[1])), [])) u3([pts[a][0], yr, pts[a][1]], [pts[b][0], yr, pts[b][1]], [pts[c][0], yr, pts[c][1]], ROOF);
+      // the roof: along the parapet darker (the rain gathers there and the light does not reach in), the trodden middle paler
+      let mEdge = 1e9; for (let k = 0; k < n; k++) { const p = pts[k], q = pts[(k + 1) % n]; mEdge = Math.min(mEdge, Math.hypot(q[0] - p[0], q[1] - p[1])); }
+      const obr = mEdge > 3.4 && Math.min(Lb, Wb) > 3.8, IN = 1.15, sr = obr ? pts.map((p, k) => { const a = on[(k + n - 1) % n], b = on[k], d = Math.max(0.35, 1 + a[0] * b[0] + a[1] * b[1]); return [p[0] - (TH + IN) * (a[0] + b[0]) / d, p[1] - (TH + IN) * (a[1] + b[1]) / d]; }) : pts;
+      const RD = ROOF.map((v, e) => v * [0.68, 0.66, 0.64][e]), RS = ROOF.map(v => Math.min(1, v * 1.05)), ravno = (a, b, c, ca, cb, cc) => g.triUp([a[0], yr, a[1]], [b[0], yr, b[1]], [c[0], yr, c[1]], [ca, cb, cc], [UR, UR, UR]);
+      for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(sr.map(p => new THREE.Vector2(p[0], p[1])), [])) ravno(sr[a], sr[b], sr[c], obr ? RS : ROOF, obr ? RS : ROOF, obr ? RS : ROOF);
+      if (obr) for (let k = 0; k < n; k++) { const q = (k + 1) % n; ravno(ins[k], ins[q], sr[q], RD, RD, RS); ravno(ins[k], sr[q], sr[k], RD, RS, RS); }
       // the door on the wall that faces the road most (the nearest edge, its outside nearer the road), the windows on the walls within 60 m
       let door = -1, dBest = 1e9, dT = 0;
       for (let k = 0; k < n; k++) { const p = pts[k], q = pts[(k + 1) % n], l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l < 2.6) continue;
@@ -634,9 +662,11 @@
     const TK = [0, 1, 2, 3, 4, 5, 6].map(k => new IChunks(hvTreeGeo(k), tMat, k === 3 || k > 4 ? 128 : 160));   // (small chunks: the thick scrub at the foot of the wall is drawn only where it is in view)
     let nTrees = 0;
     const NEAR = 60;
+    const SENCE = [];   // [x, z, r, s]: the soft shade round the foot of each plant (laid on the ground with the silt, below)
     const plant = (sp, x, z, hgt, wid, c) => {   // sp: hvTreeGeo's: 0 poplar, 1 mulberry, 2 elm, 3 tamarisk (a bush), 4 oleaster, 5 hedge
       TK[sp].add(x, nrGround(x, z) - 0.1, z, crH(x, z, 21) * TAU, wid, hgt, c);
-      nrShade(x, z, wid * (sp === 0 ? 0.16 : sp === 3 ? 0.4 : 0.44), sp === 3 || sp === 5 ? 0.6 : 1); nTrees++; };
+      nrShade(x, z, wid * (sp === 0 ? 0.16 : sp === 3 ? 0.4 : 0.44), sp === 3 || sp === 5 ? 0.6 : 1); nTrees++;
+      SENCE.push([x, z, wid * (sp === 0 ? 0.17 : sp === 3 ? 0.5 : sp === 5 ? 0.62 : 0.4), sp === 3 || sp === 5 ? 0.55 : 0.42]); };
     {
       const Lt = NRC * 32, maxT = Math.round(60000 * (opts.density || 1));
       for (let tj = 0; tj < G.ntz && nTrees < maxT; tj++) for (let ti = 0; ti < G.ntx && nTrees < maxT; ti++) {
@@ -734,8 +764,23 @@
       /* the silt over the road's edges: no kerb is mapped (docs/proge/hiva.md), so the surface runs out into the ground instead of ending at a
          ruled line. Outside the edge lines, wider where there are none (the paving, the earth); left open at the side roads' mouths */
       const melMat = hvMelMat(gTex, ownTex(hvMelTex()));
+      // the soft shades on the ground, in the silt's own mesh (no draw call more): at the foot of the barriers on both sides, under the plants
+      const SK = [0.2, 0.165, 0.13], senca = (a) => [SK[0], SK[1], SK[2], 2 + a], uvT = (p) => [p[0] / 14, -p[2] / 14], poC = new Map();
+      for (const e of SENCE) { const n = nrNear(e[0], e[1]); if (n.i < 0) continue; const k = Math.floor(n.i / RC); if (!poC.has(k)) poC.set(k, []); poC.get(k).push(e); }
+      const sencaR = (gm, [x, z, r, s]) => {   // (a round one: dark in the middle, gone at its rim, on the ground as it lies)
+        const m = r > 1.6 ? 8 : 5, a = [], A0 = crH(x, z, 21) * TAU, P0 = (o, a) => { const X = x + Math.cos(a) * o, Z = z + Math.sin(a) * o; return [X, nrGround(X, Z) + 0.035, Z]; }, b = gm.row([P0(0, 0)], [senca(s)], [uvT([x, 0, z])]);
+        for (let k = 0; k < m; k++) a.push(P0(r * 1.05, A0 + k / m * TAU));
+        const A = gm.row(a, a.map(() => senca(0)), a.map(uvT)); for (let k = 0; k < m; k++) gm.I.push(b, A + (k + 1) % m, A + k);
+      };
+      const sencaO = (gm, c0, c1) => { for (const side of [-1, 1]) for (const run of tek(side > 0 ? 1 : 0, 1, c0, c1)) for (const [d0, d1, a0] of [[0.12, -0.6, 0.6], [0.48, 1.3, 0.48]]) {
+        let p = -1;
+        for (const f of run) { const i = ((Math.floor(f) % N) + N) % N; if (zanka[side > 0 ? 1 : 0][i]) continue;
+          const bar = barF(f, side), pt = [0, 1].map(t => { const d = bar + lerp(d0, d1, t); return PtF(f, side * d, vergeAt(i, side, d) + 0.02); }), co = [senca(a0), senca(0)];
+          if ((d1 > d0) !== (side > 0)) { pt.reverse(); co.reverse(); }
+          const l = gm.row(pt, co, pt.map(uvT)); if (p >= 0) gm.link(p, l, 0, 1); p = l; } } };
       for (let c0 = 0; c0 < N; c0 += RC) {
         const gm = new RB(true, true), c1 = Math.min(c0 + RC, N);
+        sencaO(gm, c0, c1); for (const e of poC.get(c0 / RC) || []) sencaR(gm, e);
         for (const si of [0, 1]) for (const run of tek(si, 2, c0, c1)) {
           let p = -1;
           run.forEach((f, k) => {

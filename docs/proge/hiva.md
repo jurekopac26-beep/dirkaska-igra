@@ -79,3 +79,27 @@ Na 48 mestih okoli kroga je klicev povprečno 188 (prej 181), največ 259 (prej 
 - Zunanji rob ceste in ograja sta v ostrem ovinku pri 1800 m vidno oglata.
 - Zvečer ob cesti gorijo ulične svetilke iz skupne datoteke, OSM tam ne navaja nobene.
 - `js/data/vrste.js` (skupno rastje, veja `grafika/rastje-2512` pri `28b631b1f`, še ne na `main`): vnos `hiva` pozna samo stare oblike dreves. V poskusni združitvi (brez konfliktov, nikjer objavljena) zato vsa štiri nova drevesa po obrisu dobijo vrsto `listavec`, tudi ozki topoli; grmi tamariske ostanejo, kot so. Nove oblike: topol `f793v497` (skupna vrsta `topol` obstaja), murva `f809v508`, brest `f922v579`, oljčica `f697v438`. Odločiti je treba, ali Hiva dobi skupne vrste ali obdrži svoje krošnje. S skupnim rastjem bi bilo na štartu 183 klicev in 467 tisoč oglišč.
+
+### Krog 3: svetloba, sence, drobni detajli (27. 12. 2026)
+
+**Kaj je drugače iz kamere za avtom:**
+- Betonska ograja: stiki med kosi po 4 m, umazano vznožje, sledi dežja, praske (dolžina kosov in obraba sta približek).
+- Mehka senca na tleh ob vznožju ograje (na obeh straneh) ter pod drevesi in grmi. Je v isti mreži kot melj, zato ni novih klicev risanja.
+- Vznožje ilovnatih in opečnih zidov je temno od vlage, ob nazobčanem robu je bleda sled soli. Da vlaga in sol ogrožata zidove v Hivi, navajata zapis o ohranjenosti Unesca (whc.unesco.org/document/163487) in članek doi.org/10.1108/S0196-1152(2012)0000020030; prebran je bil samo izvleček v iskalniku, strani nista bili dosegljivi. Višina (okoli 0,6 m) in barva pasu sta približek.
+- Strehe hiš: ob notranjem robu zidca temnejše, sredina svetlejša.
+- Krošnje: spodaj temnejše, zgoraj svetlejše.
+
+**Ni narisano:** leseni žlebovi za vodo s streh (vira nismo našli). Potek, širine, višine, fizika, barvne vrednosti v `js/tracks/hiva.js` in skupne datoteke so nespremenjeni.
+
+**Obremenitev** (`tools/obremenitev.mjs`, šest vzorcev, klici / tisoč oglišč): prej 208 / 599, 167 / 505, 187 / 480, 146 / 433, 167 / 511, 164 / 466; zdaj 208 / 616, 167 / 518, 187 / 497, 146 / 447, 167 / 523, 164 / 486 (meja v `perf.test.mjs` 215 / 662).
+
+**Čas sličice na NIZKA** (stoječ avto, 480 × 270, izmenično prej in zdaj, mediana 48 sličic, programsko risanje brez grafične kartice, dva teka, ms):
+
+| Kraj | Prej | Zdaj |
+|---|---|---|
+| 330 m | 133,0 / 126,2 | 134,7 / 127,6 |
+| 1500 m | 123,7 / 120,4 | 123,7 / 121,9 |
+| 1950 m | 143,5 / 141,3 | 143,4 / 142,6 |
+| 2700 m | 159,0 / 153,2 | 159,4 / 151,7 |
+
+**Testi:** povezani 27/27 in `tests/hiva.test.js` 10/10. Od brskalniških je rdeč samo `world` (golden odtis; enako rdeč, z istimi skupinami mrež, je na osnovi te veje; posodobi ga `golden.yml`), izidi drugih so v oddaji na tabli.
