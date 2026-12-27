@@ -83,7 +83,9 @@ const MENI = (() => {
       else if (a === 'meni') meni(); else if (a === 'zapri') zapri(); else if (a === 'sk') { st.sk = +v; del(moji()[st.sk][2][0]); } else if (a === 'del') del(v); else if (a === 'k') izberi(+v); else if (a === 'kupi') kupi();
       else if (a === 'popravi') W.onAct('popravi'); else if (a === 'izberi') W.onAct('go'); else if (a === 'avtokupi') W.onAct('buy');
     };
-    root.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const [a, v] = b.dataset.a.split(':'); act(a, v); });
+    // (a finger on the car: the phone sends its late click to whatever has come under the finger meanwhile – only a press that began on the same button counts)
+    let dol = ''; document.addEventListener('pointerdown', (e) => { const b = e.target.closest && e.target.closest('.pk [data-a]'); dol = b ? b.dataset.a : ''; }, true);
+    root.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (!b || b.disabled || (e.detail && dol !== b.dataset.a)) return; const [a, v] = b.dataset.a.split(':'); act(a, v); });
     // the tap on the car itself (the open menu too: the menu goes to the tapped part)
     G.onTap = (x, y) => { const h = P.partAt(x, y); if (h) del(h.el); else if (st.el && !st.odprt) zapri(); };
     const api = { st, del, zapri, meni, izberi, kupi, act, kam, risi, root, el, tocka, slika, moji, ic, kol, KJE };
@@ -118,11 +120,12 @@ const MENI = (() => {
       for (let i = 0; i < 8; i++) { const s = P.toScreen(new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z)); y0 = Math.min(y0, s[1]); y1 = Math.max(y1, s[1]); }
       const pop = el.znaki.lastChild; pop.style.display = 'none';
       if (!el.pop.hidden) { pop.innerHTML = el.pop.innerHTML; V[1].push({ b: pop, t: vidna(p.skoda) ? p.skoda.p : null }); }
-      IMENA.forEach((x, i) => { const g = el.znaki.children[i]; g.style.display = 'none'; if (dano[x[0]] || V[x[3]].length > 3 || !P.W.shows(x[1], P.S.car)) return; const t = x[2].map(k => k === 'kolo' ? kolo(p) : p[k]).find(vidna); if (t) { dano[x[0]] = 1; V[x[3]].push({ b: g, t: t.p }); } });
+      IMENA.forEach((x, i) => { const g = el.znaki.children[i]; g.style.display = 'none'; if (dano[x[0]] || V[x[3]].length > 3 || !P.W.shows(x[1], P.S.car)) return; const t = x[2].map(k => k === 'kolo' ? kolo(p) : p[k]).find(vidna); if (t) { dano[x[0]] = 1; V[x[3]].push({ b: g, t: x[1] === 'zarometi' && P.middle(x[1], false, t === p.lucL ? -1 : 1) || t.p }); } });
       na = []; const barva = P.options('barva').find(x => x.k === P.has('barva')); el.znaki.children[1].firstChild.style.background = barva ? barva.barva : '#888';
       V.forEach((R, r) => {
-        for (const q of R) q.x = q.t ? P.toScreen(q.t)[0] : W; R.sort((a, c) => a.x - c.x); const k = Math.min(108, (W - 10) / Math.max(1, R.length)), y = r ? Math.min(H - 132, y1 + 34) : Math.max(140, y0 - 34);
-        R.forEach((q, i) => { const x = W / 2 + (i - (R.length - 1) / 2) * k; q.b.style.display = ''; q.b.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%, -50%)'; if (q.t) na.push([x, y + (r ? -22 : 22), r ? -8 : 8, q.t]); });
+        for (const q of R) q.x = q.t ? P.toScreen(q.t)[0] : W; R.sort((a, c) => a.x - c.x); for (const q of R) q.b.style.display = '';
+        const w = R.map(q => q.b.offsetWidth), sum = w.reduce((a, c) => a + c, 0), k = Math.min(34, (W - 20 - sum) / Math.max(1, R.length - 1)), y = r ? Math.min(H - 132, y1 + 34) : Math.max(140, y0 - 34); let x0 = (W - sum - k * (R.length - 1)) / 2;   // (the same gap between all the names)
+        R.forEach((q, i) => { const x = x0 + w[i] / 2; x0 += w[i] + k; q.b.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%, -50%)'; if (q.t) na.push([x, y + (r ? -22 : 22), r ? -8 : 8, q.t]); });
       });
       nitke(); el.znaki.classList.add('je');
     };

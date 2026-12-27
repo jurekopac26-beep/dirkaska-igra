@@ -194,8 +194,8 @@ const POSKUS = {};
   // the middle of a small part (a mirror, a lamp) on the side of the car that is seen, null for a big one: the garage marks the part, its
   // shapes are measured (on: it is marked already, the mark stays)
   const sred = new Map();
-  P.middle = (el, on) => {
-    if (KAZE[el] || el === 'barva') return null; const z = G.camera.position.z > P.mid.z ? 1 : -1, key = S.car + '|' + el + '|' + z; if (sred.has(key)) return sred.get(key);
+  P.middle = (el, on, side) => {
+    if (KAZE[el] || el === 'barva') return null; const z = side || (G.camera.position.z > P.mid.z ? 1 : -1), key = S.car + '|' + el + '|' + z; if (sred.has(key)) return sred.get(key);
     if (!on) P.mark(el, true); const r = G.cur.root, b = new T.Box3(), v = new T.Vector3(); r.updateMatrixWorld(true);
     r.traverse((o) => { if (o.renderOrder !== 1e6 || o.userData.lit !== true || !o.geometry) return; const A = o.geometry.attributes.position, I = o.geometry.index, d = o.geometry.drawRange, e = Math.min(d.start + d.count, I ? I.count : A.count);
       for (let i = d.start; i < e; i++) { v.fromBufferAttribute(A, I ? I.getX(i) : i).applyMatrix4(o.matrixWorld); if ((v.z - P.mid.z) * z > 0.1) b.expandByPoint(v); } });

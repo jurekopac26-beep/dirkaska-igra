@@ -54,6 +54,10 @@ html[data-poskus] #g-demo { display: none !important; }
 .pk-znaki button { position: absolute; left: 0; top: 0; }
 .pk-nam { position: absolute; display: flex; align-items: center; gap: 8px; }
 .pk.klik .pk-nam, .pk:not([data-st="zaprt"]) .pk-nam { display: none; }
+@media (max-width: 389px) {
+  .pk-avto b { font-size: 18px; min-width: 56px; } .pk-den { font-size: 16px; padding: 0 12px 0 9px; }
+  .pk.pk-a .pk-avto .pk-kr, .pk.pk-c .pk-avto .pk-kr { width: 38px; } .pk.pk-c .pk-znaki button { font-size: 15px; padding: 0 11px; }
+}
 @media (min-width: 620px) { .pk-top, .pk-dno, .pk-list { left: 50% !important; right: auto !important; width: 560px; transform: translateX(-50%); } }
 
 /* ---- A: the bright studio, white cards at the bottom, dots on the car ---- */
