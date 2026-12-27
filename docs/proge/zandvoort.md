@@ -13,6 +13,27 @@ Dirkališče v sipinah ob Severnem morju severno od Zandvoorta (Severna Holandij
 - **Viri:** © OpenStreetMap (ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021, višina krošenj Meta in WRI (glej »Zasluge« v `README.md`). Orodji: `tools/proga-podatki.py` (nastavitve `tools/zandvoort/config.json`) in `tools/zandvoort/build.py`.
 - **Test:** `tests/zandvoort.test.js` (ime, dolžina, smer in zavitost, ovinki po vrsti in smeri, nagib obeh nagnjenih ovinkov, višine in strmine, boksi, izletne cone, okolica, ribniki za ograjami, dirka v suhem in v dežju).
 
+## Listnati grmi, mirnejše trate in poti (27. 12. 2026)
+
+Sedmi krog videza (veja `videz7`, iz `videz6`): pregled najšibkejših mest iz kamere za avtom, vsakih 200 m. Spremenjena sta `js/world-zandvoort.js` in `js/world-zandvoort-obcestje.js` ter test `tests/zandvoort.test.js` (dve novi preverjanji); potek ceste, višine, širine in fizika so isti.
+
+1. **Grmi** (ves krog): prej gladke oglate kepe, zdaj listnata površina s temnimi vrzelmi in raztrganim robom. Oblika in število oglišč sta ista.
+2. **Dva odtenka grmov:** srebrno siv (rakitovec) in sivozelen (drugo grmičje), v skupinah.
+3. **Grmi v mrežnih ograjah** (npr. 1.000, 1.400, 2.400 m): 60 grmov, ki so rasli skozi ograjo, je umaknjenih.
+4. **Šopi trave v sipinah:** manjši, temnejši in v gručah; prej veliki, svetli in enakomerno raztreseni.
+5. **Široke trate za ograjo** (1.400, 2.400, 3.000 m): zelenih lis ni več, oranžna pri 2.400 m levo je blažja.
+6. **Ponikovalno korito** (2.000 m): prej živo zelena elipsa, zdaj blaga razlika v tleh z raztrganim robom.
+7. **Bregovi ribnikov** (1.400 m): ožji in manj zeleni.
+8. **Servisne ceste** (1.200, 1.600, 3.200 m): obledel asfalt z nanosi peska namesto enotno sivega traku.
+9. **Pot čez parkirišče** (600 m): ni več temnejšega pasu čez isti asfalt.
+10. **Peščene poti** (600, 1.600, 2.400 m): bledejši pesek, neenakomerno shojen.
+
+- **Slike prej in zdaj** (za avtom): [600 m](https://github.com/jurekopac26-beep/dirkaska-igra/blob/5f704b010de140892ffd5812711e28de18a55e32/slike/zandvoort-videz7-2712/600m-suho-pred-po.webp), [1.400 m](https://github.com/jurekopac26-beep/dirkaska-igra/blob/5f704b010de140892ffd5812711e28de18a55e32/slike/zandvoort-videz7-2712/1400m-suho-pred-po.webp), [1.400 m dež](https://github.com/jurekopac26-beep/dirkaska-igra/blob/5f704b010de140892ffd5812711e28de18a55e32/slike/zandvoort-videz7-2712/1400m-dez-pred-po.webp), [2.000 m](https://github.com/jurekopac26-beep/dirkaska-igra/blob/5f704b010de140892ffd5812711e28de18a55e32/slike/zandvoort-videz7-2712/2000m-suho-pred-po.webp), [2.400 m](https://github.com/jurekopac26-beep/dirkaska-igra/blob/5f704b010de140892ffd5812711e28de18a55e32/slike/zandvoort-videz7-2712/2400m-suho-pred-po.webp), [2.400 m dež](https://github.com/jurekopac26-beep/dirkaska-igra/blob/5f704b010de140892ffd5812711e28de18a55e32/slike/zandvoort-videz7-2712/2400m-dez-pred-po.webp), [3.400 m](https://github.com/jurekopac26-beep/dirkaska-igra/blob/5f704b010de140892ffd5812711e28de18a55e32/slike/zandvoort-videz7-2712/3400m-suho-pred-po.webp).
+- **Viri:** © OpenStreetMap contributors, ODbL 1.0 (obrisi iz prejšnjih krogov); opisi habitatov 2120, 2130 in 2190 , zapisani v prejšnjih krogih spodaj. Novih fotografij ni bilo mogoče primerjati (Wikimedia Commons v tem okolju ni dosegljiv), zato so odtenki, gruče in obraba ocena.
+- **Ostaja:** servisne poti pri 3.200 in 3.400 m se končajo ob ograji (odprtina bi spremenila fiziko); ostre konice proda (obris je vezan na fiziko). Za skupne datoteke: pravokotni vogal ploščadi pri boksih na 200 m (`js/world-rbring.js`); ograja OSM v ločenih kosih, npr. 1.400 m desno (`js/world-realizem13.js`); preproste stavbe pri 1.000 in 4.000 m; samotna drevesa s temno okroglo krošnjo (200, 3.600 m).
+- **Meritev:** (končna meritev sledi v naslednjem commitu)
+- **Potreben golden:** `world` za `zandvoort` (`world.test.mjs` je do takrat rdeč); osveži ga Združevanje.
+
 ## Grmičje po OSM, brez temnih pravokotnikov, ponikovalno korito (26. 12. 2026)
 
 Šesti krog videza (veja `videz6`, iz `videz5`). Spremenjeni sta `js/tracks/zandvoort.js` (maska `sk.scrub`) in `js/world-zandvoort.js` ter test `tests/zandvoort.test.js` (dve novi preverjanji: maska grmičja in korito); potek ceste, širine in fizika so isti.
