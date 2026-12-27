@@ -40,7 +40,10 @@ try {
       const wetU = () => [...mats, ...verge].map(M => { const u = RR && RR.properties.get(M).uniforms; return u && u.k3Wet ? u.k3Wet.value : null; });
       const wet = { now: wetU() };
       if (probe && W.dyn && W.dyn.wet) { const G = W.dyn.wet.ground.color; G.setScalar(0.8); wet.full = wetU(); G.setScalar(0.9); wet.half = wetU(); G.setScalar(1); wet.dry = wetU(); }
-      return { k3: k3 ? JSON.parse(JSON.stringify(k3)) : null, mats: mats.size, verge: verge.size, meshes, prog, rr: !!RR, wet };
+      // a plant without a valid place (NaN) makes its chunk's bounding sphere invalid: the chunk is then drawn from everywhere, seen or not
+      const lost = {}; let inst = 0;
+      W.root.traverse(o => { if (!o.isInstancedMesh) return; const A = o.instanceMatrix.array; let n = 0; for (let i = 0; i < o.count; i++) { inst++; for (let q = 0; q < 16; q++) if (!Number.isFinite(A[i * 16 + q])) { n++; break; } } if (n) { const k = (o.material && o.material.name) || o.name || o.type; lost[k] = (lost[k] || 0) + n; } });
+      return { k3: k3 ? JSON.parse(JSON.stringify(k3)) : null, mats: mats.size, verge: verge.size, meshes, prog, rr: !!RR, wet, lost, inst };
     }, !!probe);
   };
   const all = (a, v) => a.length > 0 && a.every(x => x != null && Math.abs(x - v) < 1e-6);
@@ -53,6 +56,7 @@ try {
     ch.rr ? JSON.stringify(ch.prog) : 'no renderer');
   T.check('the verge darkens in the rain too: its material patched, its program compiles and links', !!ch.k3 && ch.k3.rob >= 1 && ch.verge === ch.k3.rob && ch.prog.some(p => p.kind === 'verge') && ch.prog.filter(p => p.kind === 'verge').every(p => p.link && p.ok && p.wet),
     ch.k3 ? `${ch.k3.rob} patched, ${ch.verge} keyed k3WetVerge, ` + JSON.stringify(ch.prog.filter(p => p.kind === 'verge')) : 'no stats.kamera3');
+  T.check('every repeated thing (plants, stones) has a valid place', ch.inst > 1000 && !Object.keys(ch.lost).length, `${ch.inst} things, without a place: ` + JSON.stringify(ch.lost));
   for (const [kind, n] of [['wall', 'zid'], ['leaves', 'listje']]) T.check(`the ${kind}: patched, the program compiles and links`, !!ch.k3 && ch.k3[n] >= 1 && ch.prog.some(p => p.kind === kind) && ch.prog.filter(p => p.kind === kind).every(p => p.link && p.ok),
     ch.k3 ? `${ch.k3[n]} patched, ` + JSON.stringify(ch.prog.filter(p => p.kind === kind)) : 'no stats.kamera3');
   T.check("Render's water reaches the shaders: dry 0, its full wet ground 1, half 0.5", !!ch.k3 && ch.k3.mokro === true && all(ch.wet.now, 0) && all(ch.wet.full || [], 1) && all(ch.wet.half || [], 0.5) && all(ch.wet.dry || [], 0),

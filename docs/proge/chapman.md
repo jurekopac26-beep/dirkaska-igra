@@ -123,6 +123,18 @@ Okolica:
     - **Cena**: priprava tekstur doda nalaganju proge približno 0,6 s procesorskega časa (od skupaj 7,3 s; izmerjeno v oblaku), enkrat na zagon igre.
     - Os, širina, višine, ograje, rob trka in oprijem so bitno enaki kot pred krogom (primerjani vsi podatki proge, poizvedbe in vrste ograj).
     - **Ostaja**: trda senca zemeljskega roba pod mizo (4030–4080 m), valovit konec stranske ceste (2900 m), temne ravne plošče ob tabli EAST FORT (540 m), raztegnjena tekstura grmičevja pod zelo položnim kotom (300 in 4000 m nazaj), vidne ploskve terena (4200–4250 m). Referenco sveta (golden) osveži Združevanje: 14 novih mrež in novi materiali. Na telefonu ni izmerjeno.
+  - **Deseti vnos: 8. krog videza** (26. in 27. 12. 2026; samo risanje; po odgovoru uporabnika na vprašanje 694 »še bolj v detajle«; pari main/veja iz kamere za avtom, podnevi in v dežju: veja `slike/chapman-2712`).
+    1. **Skalne stene** imajo prave police, bloke, zajede in previse (oblika, ne le slika na ravni ploskvi). Granit je ena groba koža s poševnimi, tankimi razpokami; peščenjak nad njim ima okrušene robove. Vznožje je brez raztegnjene skale, z zlomljenimi kamni.
+    2. **Police**: na njih rastejo grmi in šopi; police, globlje od 0,9 m, imajo zdaj nagnjen prsten nasip (spredaj gola prst, zadaj suha trava) namesto ravne zelene plošče.
+    3. **Bregovi ob cesti**: preproga grmov s prstjo med njimi namesto raztegnjene teksture; jase za vseh 11 skupin živali; obcestni grmi imajo listje tudi na nizki.
+    4. **Pinije** z razvejanim deblom in ploščato krošnjo, podrast pod njimi.
+    5. **Zidovi** počivališč in mostička so zidani, s krovnimi kamni in neravnim vrhom; ruševine East Forta so iz kamna, brez temnih plošč ob vznožju.
+    6. **Mreže** imajo povešeno vrv, trebuh in H-nosilce. Rob asfalta se konča z gramozom, betonski žleb je umazan.
+    - **Kako**: tla, skala, rob, zid in listje imajo lastne teksture, narejene v igri ob nalaganju (prej šum v senčilniku); hribi in brežine se rišejo zadnji; grmi se ne rišejo dvakrat.
+    - **Meritve**, nizka (844×390, najtežje mesto, main → veja): 199 → 195 klicev, 661 → 424 tisoč oglišč; čas slike na istem stroju, izmenično: povprečje šestih mest 247,9 → 250,1 ms (+0,9 %, risanje brez grafične kartice). Visoka (1600×900, s tekmeci, povprečje / najtežje mesto): `main` 227 / 278 klicev in 577 / 758 tisoč oglišč, prej oddana različica 248 / 303 in 741 / 980, zdaj 244 / 299 in 727 / 950. Klici so pod mejo, oglišča na najtežjem mestu (v sliki, ko se obnovi senca) še vedno 50 tisoč nad 900.
+    - **Rastline brez lege**: nad najvišjo polico je kakšna rastlina dobila neveljavno lego (NaN); njen kos se je zato risal od povsod. Popravljeno, `tests/browser/realizem3.test.mjs` zdaj to preverja za vse ponavljajoče se stvari proge.
+    - Trasa, višine, širina, ograje in fizika so enaki.
+    - **Ostaja**: trda senca zemeljskega roba pod mizo (4030–4080 m) in nasipa (2030 in 3285 m, desno), valovit konec stranske ceste z oranžno rjavim robom (2900 m), vidne ploskve terena (4200–4250 m). Referenco sveta (golden) osveži Združevanje. Na telefonu ni izmerjeno.
 - **Hout Bay**: bele in kremaste hiše s sivimi in opečnatimi strehami po obrisih iz OpenStreetMap, plaža. Table so splošne ali s krajevnimi imeni (HOUT BAY, EAST FORT, THE SENTINEL, NOORDHOEK →), brez imen podjetij, lokalov, prireditev in znamk.
 - **Dirka**: start z lučmi nad Hout Bayem (START), modri portali kontrolnih točk z višino, cilj (FINISH) pri razgledišču z rjavo tablo CHAPMAN'S PEAK in višino, transparent HOUT BAY → CHAPMAN'S PEAK, gledalci ob startu, cilju, kontrolnih točkah in razgledih.
 - **Letni časi**: pozimi (letni čas Zima) na Rtu dobrega upanja ne sneži: pokrajina ostane zelena, namesto snega pada dež (svet z lastnostjo `noSnow`).
