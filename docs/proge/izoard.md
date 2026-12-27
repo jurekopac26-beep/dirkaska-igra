@@ -100,7 +100,7 @@ Ostaja odprto (samo risanje, majhno): tanke temne ploskve na tleh pri 2616–263
 Samo risanje, vožnja je enaka (os, širina, višine in ograje so primerjane po številkah).
 - **1 B, skala na najstrmejših brežinah** (`bkRockDeg: [55, 60]` v `PL_LOOK.izoard`): pod 55° trava, med 55° in 60° prehod, nad 60° skala. To je ~510 m brežin pod zidovi (najdaljše 482–580 m L, 314–402 m D, 1032–1112 m D, 1202–1244 m L, 4800–4840 m L), najbolj vidnih s spodnjega kraka serpentine. Slike pred | po: `docs/slike/izoard/skala-1365-pred-po.webp`, `skala-4690-pred-po.webp`.
 - **2 B, gozd po BD TOPO** (`VEG` v `js/world-izoard-obcestje.js`, sloj `zone_de_vegetation`, mreža 8 m): sklenjen gozd je gozd, odprt gozd ima drevesa na 42 % površine, resava je grmičje (na melišču nič). Gozd, ki ga ima samo ESA WorldCover, ostane. Prej je v igri 6–30 m od ceste manjkalo 22–45 % gozda iz BD TOPO med 0 in 3500 m; nad 3500 m gozda ni v nobenem viru. Slike: `drevje-2200-pred-po.webp`, `drevje-3250-pred-po.webp`.
-- **3 A, stavbe brez vira** pri 4871, 4883, 4901 in 4923 m so odstranjene. Slika: `stavbe-4870-pred-po.webp`. Peta stavba brez vira (~400 m od ceste) ni bila v vprašanju in ostaja.
+- **3 A, stavbe brez vira** pri 4871, 4883, 4901 in 4923 m so odstranjene. Slika: `stavbe-4870-pred-po.webp`. Peta stavba brez vira (~400 m od ceste) je odstranjena po odločitvi 27. 12. (690 A).
 - **Risanje**: 181 klicev in 436 tisoč oglišč na sličico (prej 180 in 434), največ 252 in 557 tisoč (prej 249 in 550).
 - **4 B, serpentina 1040–1200 m** po BD TOPO: naslednji razdelek.
 
@@ -117,7 +117,7 @@ Odločitev uporabnika (4 B). Slika pred | po: `docs/slike/izoard/serpentina-1080
 Prenesena 27. 12. z veje `proge/izoard-faza-3-2412` (ni bila na `main`), samo datoteke te proge. Samo risanje: os, višine, širina ceste, trki in vožnja so enaki.
 - **Svetli klini zemlje ob koncih zidov** (`bkEnd`; na tej veji ga nastavi `js/world-izoard-obcestje.js`): kjer se brežina konča ob zidu, je do vrha zidu štrlel 3,2–4,2 m visok svetel trikotnik (npr. 1755, 3708, 3771, 4170, 4702 m). Zdaj gre čez samo venec zidu. Slika: `docs/slike/izoard/zid-klin-4150-pred-po.webp`.
 - **Višine stavb po BD TOPO** (sloj `batiment`, `hauteur` = tla do žleba) so v podatkih proge (`bld`): velika hiša pri ~3930 m 9,2 m (v viru dve nadstropji), njena sosednja 2,7 m, stavbi na prelazu 4,6 in 3,8 m, koča pri (115, 331) 2,8 m. Stavba pri (992, 1906) ostane brez višine: v viru je 1,6 m, kar se ne ujema z njegovo višino strehe. **Narisane še niso**: igra riše 3,2 m (velika hiša 6,2 m), dokler skupna `js/world-prelaz.js` ne dobi `bldH` z veje faze 3. Tako bi bilo videti: `stavbe-visine-4000-pred-po.webp`, `stavbe-visine-4900-pred-po.webp`.
-- **Ni preneseno**: odstranitev pete stavbe (vprašanje v zadnjem razdelku) in golden.
+- **Ni preneseno**: golden.
 - **Odprto, ni popravljeno**:
   - majhen klin terena pri ograji ~163–170 m D in visoka strma ploskev 20–30 m od ceste pri 160–180 m;
   - temne strme stene pri 350 in 3850–3900 m, svetlo rumen teren ob zidu pri 2800–2900 m;
@@ -139,7 +139,7 @@ Samo risanje (`js/world-izoard-obcestje.js`); vožnja, os, višine, bankina in o
 Samo risanje; vožnja, os, višine in ograje so enake. Slike pred in potem: veja `slike/izoard-2712`, mapa `krog3`. Krog 2 (primerjava s fotografijami) čaka, ker so viri fotografij iz te seje nedosegljivi.
 - **Prej**: v ozkih klinih med krakoma serpentin so se videli zmečkani trikotniki tal, brežine in bankine so se končale z ostrim odrezanim robom, gramoz je bil v dežju svetel kot na suhem.
 - **Zdaj**: v klinih (na primer 1755, 3708 in 4702 m) čez obe bankini leži ena travnata ploskev; na odprtem pobočju je ni. Brežine in bankine se iztečejo v tla (`LK.bkEnd`, `LK.vergeN`). Ob vznožju ograj in zidov je mehka senca. V dežju gramoz in trava potemnita, za 45 % toliko kot asfalt.
-- **Vprašanje za uporabnika, peta stavba brez vira** (5 × 2,5 m, ~400 m od ceste pri 3741 m; ni je ne v OpenStreetMap ne v BD TOPO, v vprašanju 23. 12. je ni bilo): **A** odstrani se kot prve štiri (priporočeno); **B** ostane. Do odgovora ostane. Na šestih mestih, kjer cesta gleda proti njej (2290, 2740, 3541, 3681, 3711, 4101 m), je slika z njo in brez nje enaka.
+- **Odločitev uporabnika 27. 12. 2026 (690 A), peta stavba brez vira**: majhna lopa (5 × 2,5 m, ~400 m od ceste pri 3741 m; ni je ne v OpenStreetMap ne v BD TOPO) je odstranjena kot prve štiri. Na šestih mestih, kjer cesta gleda proti njej (2290, 2740, 3541, 3681, 3711, 4101 m), je bila slika z njo in brez nje enaka.
 - **Približek**: barva travnate ploskve in moč potemnitve v dežju nista izmerjeni, izbrani sta po videzu.
 - **Risanje, NIZKA** (`perf.test.mjs`): 163 klicev in 511 tisoč oglišč na sličico (krog 1: 163 in 506), največ 191 in 595 tisoč (191 in 590), JS 2,0–2,5 ms. Čas sličice v programskem izrisovalniku, trije zagoni vsake različice izmenično: povprečje 187 ms prej in 192 ms zdaj, posamezni zagoni 170–199 in 175–219 ms, torej razlika ni dokazana.
 
