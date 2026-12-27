@@ -2826,7 +2826,7 @@ Različica 3 je pri lahkem v težkega najbližja resnični, enako težkima avtom
 **Brez vprašanja (samo zapisano; vsako bi vožnjo ali škodo občutno spremenilo):**
 
 - **Ozek dotik pri veliki razliki hitrosti.** Avto stoječega zadene samo z robom. Do ~100 km/h se izguba ujema z energijo, ki jo požre raztrgan vogal (10 % širine ~110 kJ), nad tem je prevelika. Poskus s sunkom, omejenim s to energijo, in drsenjem mimo: 200 km/h, 10 % širine, po trku 151 → 191 km/h; 25 % 104 → 161; 300 km/h 227 → 292 in 156 → 251; pri 100 km/h enako (75 in 51). V dirki takih razlik hitrosti skoraj ni; pozna se ob stoječem avtu, v prometu in v neskončni vožnji, zato bi moralo isto veljati tudi za promet (`_hitVehR`).
-- **Ograja brez krmiljenja v fiziki Nova.** Brez vnosa avto pri 100 km/h od 20° (jeklo) oziroma 30° (beton) ob ograji obstane, ker gume zasuk vrnejo v 0,1 s. Z voznikom, ki po 0,3 s obrne stran, jo zapusti: skupni dotik 0,07–0,17 s, po 1 s 109 (10°) do 68 km/h (30°).
+- **Ograja brez krmiljenja v fiziki Nova.** Brez vnosa avto pri 100 km/h od 20° (jeklo) oziroma 30° (beton) ob ograji obstane, ker gume zasuk vrnejo v 0,1 s. Z voznikom, ki po 0,3 s obrne stran, jo zapusti: ob jeklu skupni dotik 0,07–0,17 s in po 1 s 109 (10°) do 68 km/h (30°), ob betonu 0,07–0,16 s in 113 do 90 km/h.
 - **V bok vozečega avta pri 120 km/h** (oba vozita): v klasični fiziki se avto, ki zadene, zasuka za 264°, zadeti pa za 200° (cilj 45–180°).
 - **Škoda raste s hitrostjo udarca premo**, energija pa s kvadratom. Sprememba bi premaknila povprečje ~100 trkov, zato ostane.
 - **Vožnja policije** (`_hitVehP`, namerno po svoje): pri ozkem dotiku je izid še odvisen od mesta v koraku (300 km/h, 25 % širine: 9 od 24 skozi vozilo); ob stavbi se ponavljajoči sunki štejejo kot ločeni trki.

@@ -760,6 +760,8 @@ Ella, hiše na strmini (slika `docs/slike/dodelava/ella-realizem-pred-po.webp`, 
 2. **Meja neha rasti pri 120 km/h:** v privzeti fiziki se skoraj ne pozna (11 do 12°), v klasični avto zasuka za 41°.
 3. **Meja neha rasti pri 90 km/h (priporočeno):** isti udarec avto pri vsaki hitrosti zasuka približno enako (32°, v klasični fiziki 60 do 70°). Lahek dotik gume še vedno ujamejo.
 
+Slike: `docs/slike/trki-m4/vogal-200-1-2.jpg` (možnosti 1 in 2), `docs/slike/trki-m4/vogal-200-1-3.jpg` (možnosti 1 in 3): isti udarec pri 200 km/h, privzeta fizika.
+
 Pošteno: cilj 20–40° je učbeniški izračun, meritev iz resničnosti za visoke hitrosti ni bilo mogoče najti. Številke: `docs/trki-realizem.md`, »Trki M4«, »Predlogi«, 1.
 
 ### `trki-m4-vdrtina` (27. 12. 2026, veja `trki/m4-realizem-2512`, jure.kopac26)
