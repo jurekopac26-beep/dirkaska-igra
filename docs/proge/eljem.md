@@ -173,3 +173,33 @@ Klici risanja in oglišča na sliko, povprečje šestih mest kroga (v oklepaju n
 Slike prej in potem (dan, večer, dež, pokonci) so na veji `slike/eljem-videz-2512`, mapa `eljem/`.
 
 Vpis treh fotografij ([Z], [S], [N]) v `docs/zasluge/eljem.md` in `README.md` gre v ločen PR (pravilo O-19-4). Licence posameznih slik še niso preverjene, ker strani Wikimedia Commons 26. 12. 2026 iz seje niso bile dosegljive; slike so bile samo predloga in niso v igri.
+
+## Videz, krog 3 (27. 12. 2026): svetloba, sence, drobni detajli
+
+Hiše, drevesa in ograja so stali na enako svetlih tleh brez stika, rob asfalta je bil raven kot po ravnilu. Trasa, višine, širine, mesto in višina ograje ter fizika ostanejo, kot so. Novih virov ni; vse spodaj je **domneva** po splošnem videzu, položaji hiš in amfiteatra so iz [OSM].
+
+| Kaj | Zdaj v igri (`js/world-eljem.js`) |
+|---|---|
+| Senca ob vznožju | ena slika sence od zgoraj za mesto (`ejSenca`; 0,6 m na točko, na NIZKI 1 m), ki jo bere senčilnik tal: hiše 3,2 m, džamija 3,2 m, amfiteater 5 m, drevesa po krošnji; brez dodatnih klicev risanja |
+| Vznožje ograje | tla ob betonskih elementih so temnejša na obeh straneh, v odprtih ustjih stranskih ulic ne; ena vrsta točk več na bankini |
+| Rob asfalta | prah sega neenakomerno do 0,2 m čez rob, ob ustjih ne; samo risanje, širina ceste je ista |
+| Tla | močnejše lise v pesku; polja nespremenjena |
+| Strehe | temnejše vznožje sobic na strehi in notranje strani zidca |
+| Prag | nizek betonski prag 1,5 × 0,42 m pred vhodnimi vrati |
+
+### Meritve (27. 12. 2026)
+
+Programsko risanje v brskalniku, ne telefon. NIZKA, 480 × 270, avto stoji, različici izmenično v istem brskalniku, mediana 32 slik na mesto:
+
+| Mesto (m od starta) | Prej | Potem | Klici prej/potem | Oglišča prej/potem |
+|---|---|---|---|---|
+| 450 | 137,5 ms | 137,6 ms | 77 / 78 | 404 / 413 tisoč |
+| 778 | 131,0 ms | 131,9 ms | 68 / 67 | 342 / 349 tisoč |
+| 1050 | 133,4 ms | 133,1 ms | 74 / 74 | 305 / 315 tisoč |
+| 2700 | 113,1 ms | 111,9 ms | 62 / 62 | 177 / 176 tisoč |
+
+`perf.test.mjs` (NIZKA, 844 × 390): klici 106 (133) prej in potem, oglišča 254 tisoč (439) prej in 260 tisoč (447) potem. Cel svet proge: 407 kosov, 804.693 oglišč (prej 794.589).
+
+`golden.test.js` se ujema v vseh sedmih primerih. `world.test.mjs` (stara referenca) in `ograje.test.mjs` (43 razlik v skupni `js/data/ograje.js`) sta rdeča enako kot pred tem krogom.
+
+Slike prej in potem (dan, dež) so na veji `slike/eljem-2712`, mapa `eljem/`.
