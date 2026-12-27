@@ -2683,7 +2683,19 @@ const Render = (function () {
       'vec3 cgN = normalize(normal), cgV = normalize(vViewPosition);', 'float cgFr = pow(1.0 - clamp(dot(cgN, cgV), 0.0, 1.0), 5.0);',
       '#ifdef USE_ENVMAP', 'float cgR = min(1.0, reflectivity + cgG * 0.2 + cgFr * mix(0.3, 0.5, cgG)) * (1.0 - cgD * 0.8);', '#endif',
       e.includes('cgR') && e.includes('uCgEnv') ? e : c].join('\n'); })();
-  const CG_ROLL = '{ float cgY = dot(outgoingLight, vec3(0.299, 0.587, 0.114)); if (uCgSh > 0.0 && cgY > 0.75) outgoingLight *= (0.75 + uCgSh * (1.0 - exp((0.75 - cgY) / uCgSh))) / cgY; }';   // (its slope 1 at the knee)
+  /* ...and before that roll-off the white that the sun and the sky lay over the paint is itself held back (CG_WHITE). A car's roof, bonnet
+     and boot are flat: where the camera behind the car mirrors the sun in them, the glint (up to 3 times the sun's colour) and the
+     material's own highlight covered the whole panel, and a roll-off that scales every channel alike could only turn that white into a
+     dimmer white: a blue or a red car's roof came out cream. So what is not the paint's own lit colour (the highlight, the sky in the
+     clear coat, the glint: outgoingLight less the diffuse light and the glow) is left as it is up to half of a cap and from there grows
+     ever slower towards the cap (CG_WP on the paint, CG_WG on the glass, which may flash): the panel is lighter in the sun, in its own
+     hue. In a race only (uCgSh), on the Phong paints (every car's) */
+  const CG_WP = 0.3, CG_WG = 0.9;
+  const CG_WHITE = ['#ifdef PHONG', 'if (uCgSh > 0.0) {', '#ifdef USE_ENVMAP', '  float cgK = 1.0 - clamp(specularStrength * cgR, 0.0, 1.0);', '#else', '  float cgK = 1.0;', '#endif',
+    '  vec3 cgB = min(outgoingLight, (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance) * cgK), cgW = outgoingLight - cgB;',
+    '  float cgM = max(cgW.r, max(cgW.g, cgW.b)), cgC = mix(' + CG_WP.toFixed(3) + ', ' + CG_WG.toFixed(3) + ', cgG), cgKn = cgC * 0.5;',
+    '  if (cgM > cgKn) outgoingLight = cgB + cgW * ((cgKn + (cgC - cgKn) * (1.0 - exp((cgKn - cgM) / (cgC - cgKn)))) / cgM); }', '#endif'].join('\n');
+  const CG_ROLL = CG_WHITE + '\n{ float cgY = dot(outgoingLight, vec3(0.299, 0.587, 0.114)); if (uCgSh > 0.0 && cgY > 0.75) outgoingLight *= (0.75 + uCgSh * (1.0 - exp((0.75 - cgY) / uCgSh))) / cgY; }';   // (its slope 1 at the knee)
   const CG_GLINT = ['{ vec3 cgL = normalize((viewMatrix * vec4(uCgSun, 0.0)).xyz), cgH = normalize(cgL + cgV);',
     '  float cgNl = max(dot(cgN, cgL), 0.0), cgNh = max(dot(cgN, cgH), 0.0);',
     '  float cg = (pow(cgNh, mix(40.0, 140.0, cgG)) * mix(2.6, 4.0, cgG) + pow(cgNh, 8.0) * 0.4) * smoothstep(0.0, 0.25, cgNl) + cgFr * 0.6 * cgNl;',
@@ -4098,6 +4110,7 @@ const Render = (function () {
     if (EXT.sonce && curTrack && atmos.season !== 'winter') EXT.sonce.apply(D, K, dawn, curTrack.def, id);   // (a real track's sun from its place, date and hour: js/render-sonce.js)
     if (EXT.nebo && curTrack && atmos.season !== 'winter') EXT.nebo.light(D, curTrack.def, id, r);   // (the shade under the hour's sky: js/render-nebo.js)
     N.fog.setHex(0x070b16); N.sky.setHex(0x26324f); N.gnd.setHex(0x06080b); N.sunC.setHex(0x93aaff); N.hemiI = 0.55; N.sunI = 0.2 * (1 - 0.6 * r);
+    if (lookDef && lookDef.id === 'pikes') { N.gnd.setHex(0x0e1420); N.hemiI = 0.8; N.sunI = 0.4 * (1 - 0.6 * r); }   // (Pikes Peak on asphalt only: a little more moonlight, the trees and the ground below the tree line stay in sight; the gravel variant and every other track as they were)
     N.off = [-40, 110, 60]; N.tint = [0.86, 0.93, 1.12]; N.sat = D.sat * 0.85; N.uHaze = 0; N.postHaze = 0; N.hazeCol = K.hazeCol.slice();   // (no sun glow at night, not even Pikes Peak's)
     N.shT = [1, 1, 1]; N.hiT = [1.02, 1.0, 0.97]; N.bloom = 1.05 + 0.25 * r; N.bThr = 0.62; N.lit = [0.36, 0.4, 0.5];   // (the lamps' light a little warm)
     if (atmos.season === 'winter' && t.sunW) { D.off = t.sunW.off.slice(); D.sunC.copy(mix(t.sunW.c, 0xe8eef4, 0.8)); D.sunI = t.sunW.I * (1 - 0.62 * r); }   // (theme.sunW: its winter day's low sun; the dusk, the dawn and the night as they are)
@@ -11443,9 +11456,9 @@ const Render = (function () {
     c.fxWall = 0; c.fxCar = 0; Core.fxKOf(c, true); if (c.fxQ) c.fxQ = 0;
     // a kit car's wheel off: its hub scrapes the road while the car moves, a trail of sparks off it (the renderer's own random numbers;
     // dragged long enough, they set the car on fire: fireScan)
-    if (v.kit && spd > 2) for (let k = 0; k < 4; k++) if (v.wheelOff[k]) {
+    if ((v.kit || v.wOld) && spd > 2) for (let k = 0; k < 4; k++) if (v.wheelOff[k] && (v.kit || v.hubs[k])) {   // (one of the 11 older cars' too: oldWheelOff)
       v.hubAcc[k] += dt * (6 + spd * 1.3); if (v.hubAcc[k] < 1) continue;
-      const p = wheelWorld(c, k < 2 ? M.a : -M.b, (k % 2 ? 1 : -1) * v.kit.E.body.hw, x, z, h), px = p.x, pz = p.z;
+      const p = wheelWorld(c, k < 2 ? M.a : -M.b, (k % 2 ? 1 : -1) * (v.kit ? v.kit.E.body.hw : Math.abs(v.hubs[k].position.z) + 0.04), x, z, h), px = p.x, pz = p.z;
       if (XC.drag && skids && !c.air) {   // (P4: over 15 m/s a bare hub cuts a thin pale gouge into the asphalt, as steel on the road does; drawn only)
         const G = v.hubG || (v.hubG = []), L = G[k];
         if (spd > 15 && L && (px - L[0]) ** 2 + (pz - L[1]) ** 2 < 16) { if ((px - L[0]) ** 2 + (pz - L[1]) ** 2 > 0.36) { skids.add(L[0], L[1], px, pz, 0.05, 0.62, 0.61, 0.58, 0.8, 0.8, L[2], yb); G[k] = [px, pz, yb]; } }
@@ -12220,7 +12233,19 @@ const Render = (function () {
         const tex = new THREE.CanvasTexture(cv), m = new THREE.Mesh(new THREE.PlaneGeometry(T.w * 2, 0.8), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
         m.rotation.order = 'YXZ'; m.rotation.set(-Math.PI / 2, Math.atan2(-nz, nx), 0); m.position.set(x, y + 0.04, z); marks.add(m);   // (flat on the road, its long side across it)
       }
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: markTex(e.label, e.kind === 'stop' ? '#d8261c' : '#1d4fa8', '#ffffff') }));   // the sign on the right, 2.2 m up
+      const d = e.d || 0, px = x + nx * d, pz = z + nz * d, a = T.hd[i] + (e.rot || 0);   // (the career's SCHOOL, 18. 12.: its objects at d across the road, +d right)
+      if (e.kind === 'cone') { const m = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.7, 10), new THREE.MeshLambertMaterial({ color: 0xff6a10 })); m.position.set(px, y + 0.35, pz); marks.add(m); continue; }
+      if (e.kind === 'car') { const m = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.4, 1.8), new THREE.MeshLambertMaterial({ color: 0xc9d3dc })); m.rotation.y = -a; m.position.set(px, y + 0.7, pz); marks.add(m); continue; }   // (a parked car: a light one)
+      if (e.kind === 'box') {   // a painted frame on the road: len along a, wid across, 0.15 m lines
+        const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(e.col || '#ffffff'), side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), c = Math.cos(a), sn = Math.sin(a);
+        for (const [u, v, L, W] of [[0, -e.wid / 2, e.len, 0.15], [0, e.wid / 2, e.len, 0.15], [-e.len / 2, 0, 0.15, e.wid], [e.len / 2, 0, 0.15, e.wid]]) {
+          const m = new THREE.Mesh(new THREE.PlaneGeometry(L, W), mat); m.rotation.order = 'YXZ'; m.rotation.set(-Math.PI / 2, -a, 0); m.position.set(px + c * u - sn * v, y + 0.04, pz + sn * u + c * v); marks.add(m);
+        }
+        continue;
+      }
+      if (e.kind === 'line') { const m = new THREE.Mesh(new THREE.PlaneGeometry(T.w * 2, 0.4), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+        m.rotation.order = 'YXZ'; m.rotation.set(-Math.PI / 2, Math.atan2(-nz, nx), 0); m.position.set(x, y + 0.04, z); marks.add(m); continue; }
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: markTex(e.label, e.kind === 'stop' || e.kind === 'red' ? '#d8261c' : '#1d4fa8', '#ffffff') }));   // the sign on the right, 2.2 m up
       sp.scale.set(1.6, 1.6, 1); sp.position.set(x + nx * (T.w + 1.6), y + 2.2, z + nz * (T.w + 1.6)); marks.add(sp);
       const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.5, 6), new THREE.MeshLambertMaterial({ color: 0x9aa3ad })); post.position.set(sp.position.x, y + 0.75, sp.position.z); marks.add(post);
     }
