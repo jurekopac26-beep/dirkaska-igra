@@ -89,13 +89,71 @@
   // the builder's camps (up to 8 m each way from their middle) keep off the paddock's two lawns, and off the service roads outside the pads, so
   // none ends at a tent (LK.lotOk). LK.lawn, LK.link, LK.sand: within m of a lawn, of the circuit's other tarmac, of the sand (for js/world-pembrey-dan.js)
   const WSEG = WAYS.map(W => { const S = []; for (let k = 2; k + 3 < W.length; k += 2) { const vx = W[k + 2] - W[k], vz = W[k + 3] - W[k + 1]; S.push([W[k], W[k + 1], vx, vz, vx * vx + vz * vz || 1]); } return S; });
+  const LCCW = LINKS.map(Q => { let s = 0; for (let k = 0; k < Q.length; k += 2) { const j = (k + 2) % Q.length; s += Q[k] * Q[j + 1] - Q[j] * Q[k + 1]; } return s > 0 ? 1 : -1; });
   const GPOLY = LAWNS.map(Q => pairs(Q, 0)), within = (PS) => (x, z, m) => PS.some(P => A.inPoly(P, x, z) || A.polyDist(P, x, z) < m);
   LK.lawn = within(GPOLY); LK.link = within(LPOLY); LK.sand = within(SANDS.map(Q => pairs(Q, 0)));
   const lotOk0 = LK.lotOk;
   LK.lotOk = (x, z) => (!lotOk0 || lotOk0(x, z)) && !LK.lawn(x, z, 8) && (inPad(x, z) || !WSEG.some((S, k) => WAYS[k][0] === 1 && segD(S, x, z) < 14));
 
   const base = LK.extra;
-  LK.extra = function (o) { const mine = lay(o); mine.edge = edge(o); const st = base(o) || {}; st.roadside = mine; footShade(o.out); return st; };
+  LK.extra = function (o) { o.senca = o.senca || []; const mine = lay(o); mine.edge = edge(o); const st = base(o) || {}; mine.soft = soft(o); st.roadside = mine; footShade(o.out); return st; };
+
+  // the soft things on the ground, one see-through mesh for the whole circuit (one draw call): earth and dust blown over the edges of the
+  // links (a ragged strip, so the tarmac ends in the grass and not along a ruler) and over the blunt ends of the service roads; darker
+  // repairs on the links; and the shade under what stands on the grass and in the paddock (o.senca, filled by js/world-pembrey-dan.js and
+  // js/world-pembrey.js: [x, z, half length, half width, turned by, height, how dark]): darkest at the foot, stretched to where the sun's
+  // shadow falls (def.sunOff). From the place alone, no draw from the world's random numbers
+  let GROUND = null, LSEGS = [], ENDS = [];   // (from lay)
+  function soft(o) {
+    const { root, tex, naCesti } = o, T = A.T, P = [], C = [], U = [], I = [], st = { strips: 0, ends: 0, repairs: 0, shades: 0 };
+    const sun = T.def.sunOff || [-40, 92, 58], SX = -sun[0] / sun[1], SZ = -sun[2] / sun[1], SHADE = [0.05, 0.06, 0.05], DUST = [0.86, 0.8, 0.64], TAR = [0.34, 0.35, 0.38];
+    const onHard = (x, z) => inPad(x, z) || LK.link(x, z, 0.05) || WSEG.some((S, k) => segD(S, x, z) < WAYS[k][1] + 0.3);
+    const onPit = (q) => { const p = T.pitAt && q.i >= 0 && T.pitAt(q.i * T.ds); return !!p && q.d < p.o + 5.5; };   // (the pit lane beside the straight, its way in and out)
+    const put = (x, z, up, c, a) => { P.push(x, GROUND(x, z) + up, z); C.push(c[0], c[1], c[2], a); U.push(x / 3, z / 3); return P.length / 3 - 1; };
+    const tri = (a, b, c) => { if (!C[4 * a + 3] && !C[4 * b + 3] && !C[4 * c + 3]) return; const up = (P[3 * b + 2] - P[3 * a + 2]) * (P[3 * c] - P[3 * a]) - (P[3 * b] - P[3 * a]) * (P[3 * c + 2] - P[3 * a + 2]); if (Math.abs(up) > 1e-5) { if (up > 0) I.push(a, b, c); else I.push(a, c, b); } };
+    // the links' edges: every 2.6 m a row from the tarmac (nothing) over the edge (earth) out to the grass (nothing)
+    // (at a corner the row lies on the corner's own bisector, so the rows of the two edges meet there and none crosses another)
+    LSEGS.forEach((S, me) => S.forEach(([ax, az, vx, vz, l2], e) => {
+      const l = Math.sqrt(l2), n = Math.max(1, Math.round(l / 2.6)), ccw = LCCW[me], ox = vz / l * ccw, oz = -vx / l * ccw; let pv = -1;
+      const near = (q) => { const [, , wx, wz, w2] = S[(q + S.length) % S.length], wl = Math.sqrt(w2), bx = ox + wz / wl * ccw, bz = oz - wx / wl * ccw, bl = Math.hypot(bx, bz); return bl < 0.5 ? [ox, oz] : [bx / bl, bz / bl]; };
+      const B0 = near(e - 1), B1 = near(e + 1), deep = Math.min(1, l / 6);
+      for (let k = 0; k <= n; k++) {
+        const t = k / n, x = ax + vx * t, z = az + vz * t, h1 = hash(Math.round(x * 3), Math.round(z * 3)), h2 = hash(Math.round(x * 3) + 911, Math.round(z * 3)), w = patch(x * 1.6 + 200, z * 1.6), [rx, rz] = k === 0 ? B0 : k === n ? B1 : [ox, oz];
+        const n0 = A.nrNear(x, z), lap = n0.i >= 0 && n0.d < T.w + T.curbW + 0.5 || onPit(n0), hard = inPad(x + ox, z + oz) || LPOLY.some((O, q) => q !== me && A.inPoly(O, x + ox * 0.7, z + oz * 0.7)) || (naCesti && naCesti(x + ox, z + oz, 0));
+        const a = lap || hard ? 0 : 0.3 + 0.6 * w, inn = 0.35 + 1.5 * h1 * (0.35 + w) * (k === 0 || k === n ? 0.4 : deep), outw = 0.35 + 0.9 * h2;
+        const row = [[-inn, 0.15, 0], [-inn * 0.2, 0.15, a * (0.55 + 0.45 * h2)], [outw * 0.35, 0.08, a * 0.9], [outw, 0.05, 0]].map(([d, up, al]) => put(x + rx * d, z + rz * d, up, mix(EARTH, DUST, h1 * 0.8), al));
+        if (pv >= 0) for (let q = 0; q < 3; q++) { tri(pv + q, pv + q + 1, row[q + 1]); tri(pv + q, row[q + 1], row[q]); }
+        pv = row[0];
+      }
+      st.strips++;
+      // a repair now and then along the longer edges: a strip of newer, darker asphalt 2-5 m in from the edge
+      for (let s = 9 + 20 * hash(me, e); l > 30 && s < l - 12; s += 26 + 34 * hash(me * 7 + e, Math.round(s))) {
+        const L = 4 + 7 * hash(Math.round(s), me + 5), W = 1.1 + 1.3 * hash(Math.round(s), me + 6), d = 2.2 + 2.8 * hash(Math.round(s), me + 8), al = 0.2 + 0.16 * hash(Math.round(s), me + 9), ux = vx / l, uz = vz / l;
+        const at = (a, b) => [ax + ux * (s + a) - ox * (d + b), az + uz * (s + a) - oz * (d + b)];
+        if (![[0, 0], [L, 0], [L, W], [0, W]].every(([a, b]) => { const [x, z] = at(a, b), q = A.nrNear(x, z); return A.inPoly(LPOLY[me], x, z) && !(q.i >= 0 && q.dd < 3); })) continue;
+        const m = Math.ceil(L / 2); let p = -1; for (let k = 0; k <= m; k++) { const a = L * k / m, v = [0, 1].map(b => put(...at(a, b * W), 0.145, TAR, al)); if (p >= 0) { tri(p, p + 1, v[1]); tri(p, v[1], v[0]); } p = v[0]; }
+        st.repairs++;
+      }
+    }));
+    // a soft round patch: k corners, darkest at (or near) its middle; rl along rot, rw across
+    const spot = (x, z, rl, rw, rot, c, a, up, k, rag, dx = 0, dz = 0) => {
+      const cs = Math.cos(rot), sn = Math.sin(rot), m = put(x, z, up, c, a), R1 = [], R2 = [];
+      for (let q = 0; q < k; q++) { const g = q / k * Math.PI * 2, f = 1 - rag * hash(Math.round(x * 9) + q, Math.round(z * 9)), u = Math.cos(g) * rl * f, v = Math.sin(g) * rw * f, ex = u * cs - v * sn, ez = u * sn + v * cs;
+        R1.push(put(x + ex * 0.6 + dx * 0.4, z + ez * 0.6 + dz * 0.4, up, c, a * 0.66)); R2.push(put(x + ex * 1.15 + dx, z + ez * 1.15 + dz, up, c, 0)); }
+      for (let q = 0; q < k; q++) { const n = (q + 1) % k; tri(m, R1[q], R1[n]); tri(R1[q], R2[q], R2[n]); tri(R1[q], R2[n], R1[n]); }
+    };
+    for (const [x, z, hw, dx, dz] of ENDS) { if (inPad(x + dx * 1.5, z + dz * 1.5) || LK.link(x + dx * 1.5, z + dz * 1.5, 0.3) || WSEG.some((S, k) => segD(S, x + dx * 2.5, z + dz * 2.5) < WAYS[k][1])) continue;   // (the end meets other tarmac)
+      spot(x - dx * 0.2, z - dz * 0.2, 1.9, hw + 1, Math.atan2(dz, dx), EARTH, 1, 0.16, 12, 0.4); st.ends++; }
+    // a small one (a bush, a man): six corners, darkest in the middle, one ring
+    const dot = (x, z, rl, rw, rot, c, a, up, dx, dz) => { const cs = Math.cos(rot), sn = Math.sin(rot), m = put(x + dx * 0.3, z + dz * 0.3, up, c, a), R = []; for (let q = 0; q < 6; q++) { const u = Math.cos(q * Math.PI / 3) * rl * 1.2, v = Math.sin(q * Math.PI / 3) * rw * 1.2; R.push(put(x + u * cs - v * sn + dx, z + u * sn + v * cs + dz, up, c, 0)); } for (let q = 0; q < 6; q++) tri(m, R[q], R[(q + 1) % 6]); };
+    // the shades: on the grass close to the ground, on the paddock's tarmac over it
+    for (const [x, z, rl, rw, rot, h, a] of o.senca) { const q = A.nrNear(x, z); if (q.i < 0 || q.d > 70) continue; const s = Math.min(h, 2.2) * 0.42; const up = onHard(x, z) ? 0.17 : 0.05; if (a > 0.65 && rl > 1.2) spot(x, z, rl, rw, rot, SHADE, a, up, 8, 0, SX * s, SZ * s); else dot(x, z, rl, rw, rot, SHADE, Math.min(0.85, a * 1.35), up, SX * s, SZ * s); st.shades++; }
+    st.tris = I.length / 3; if (!st.tris) return st;
+    const G = new THREE.BufferGeometry(), nm = new Float32Array(P.length); for (let k = 1; k < nm.length; k += 3) nm[k] = 1;
+    G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('normal', new THREE.BufferAttribute(nm, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); G.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); G.setIndex(I);
+    const m = new THREE.Mesh(G, new THREE.MeshLambertMaterial({ map: tex.sand, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));
+    m.name = 'roadside-soft'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); return st;
+  }
 
   // the soft shade at the foot of the walls (js/world.js aoWorld, added after this build): its picture is uploaded upside down (flipY), so
   // the dark edge lies out on the ground and the foot is clear. Turned round on this track's own strips, once, before the first frame (as
@@ -170,9 +228,10 @@
         return [[e, 0.015, EARTH, a], [e + wd * 0.5, 0.015, EARTH, a * (0.7 + 0.3 * m)], [e + wd * 0.8, 0.015, EARTH, a * (0.25 + 0.5 * hash(i, sd + 57)) * (0.5 + 0.5 * bald)], [e + wd, 0.015, EARTH, 0]];
       }, 3);
       // 2: the unmown strip at the barrier's foot, straw over the green
+      const long = ease([open[h].map((o, i) => o && !isTrap(i) && bar(i, sd) - lapEdge(i, sd) >= 2.2 ? 1 : 0)], 6)[0];   // (fading in and out over 12 m, no end like a cut)
       strip(sd, 0, N, (i) => {
-        const o = open[h][i], b = bar(i, sd); if (!o || isTrap(i) || b - lapEdge(i, sd) < 2.2) return null;
-        const n = noise(i, sd, 11, 3), m = noise(i, sd, 3, 4), a = o * (0.2 + 0.55 * n), wd = 0.45 + 0.7 * n + 0.6 * hash(i, sd + 61);
+        const o = open[h][i], b = bar(i, sd); if (!o || !long[i] && !long[wr(i - 2)] && !long[wr(i + 2)]) return null;
+        const n = noise(i, sd, 11, 3), m = noise(i, sd, 3, 4), a = o * Math.min(1, long[i] * (0.5 + n)) * (0.2 + 0.55 * n), wd = 0.45 + 0.7 * n + 0.6 * hash(i, sd + 61);
         return [[b - wd, 0.02, STRAW, 0], [b - wd * 0.5, 0.02, STRAW, a], [b + 0.35, 0.03, STRAW, a]];
       }, 3, 2);
       // 3: the sand: out of the traps past their ends, thinning over 9 m, and as dust over the lap's edge beside them
@@ -197,7 +256,8 @@
         const b = bar(i, sd); if (open[h][i] < 1 || isTrap(i) || b - lapEdge(i, sd) < 2.2) continue;
         const n = noise(i, sd, 11, 3), cnt = hash(i, sd * 5 + 21) < 0.2 + 0.55 * n ? 1 : 0, pr = rbVerge(i, sd);
         for (let k = 0; k < cnt; k++) {
-          const r = hash(i, sd * 31 + k * 7 + 3), r2 = hash(i, sd * 37 + k * 11 + 5), u = (r - 0.5) * ds, d = b - 0.05 - 0.4 * r2 * r2, [x0, z0] = xz(i, sd, d), x = x0 + T.tx[i] * u, z = z0 + T.tz[i] * u, y = T.hy[i] + vh(pr, d) - 0.03, g = scen.get(x, z), H = 0.2 + 0.28 * n * (0.5 + r);
+          const r = hash(i, sd * 31 + k * 7 + 3), r2 = hash(i, sd * 37 + k * 11 + 5), u = (r - 0.5) * ds, d = b - 0.05 - 0.4 * r2 * r2, [x0, z0] = xz(i, sd, d), x = x0 + T.tx[i] * u, z = z0 + T.tz[i] * u; if (LK.link(x, z, 0.4) || (naCesti && naCesti(x, z, 0.3)) || WSEG.some((S, q) => segD(S, x, z) < WAYS[q][1] + 0.5)) continue;   // (none on tarmac)
+          const y = T.hy[i] + vh(pr, d) - 0.03, g = scen.get(x, z), H = 0.2 + 0.28 * n * (0.5 + r);
           const lo = [0.33, 0.37, 0.17], hi = mix([0.62, 0.62, 0.3], [0.78, 0.69, 0.42], r2), back = [x + T.nx[i] * sd * 3, y, z + T.nz[i] * sd * 3], up = [0, 1, 0];
           for (const [q, l, ht] of [[-0.17, -0.12, 0.75], [0, 0.04, 1], [0.16, 0.14, 0.82]]) {
             const P = (t, v) => [x + T.tx[i] * t, y + v, z + T.tz[i] * t]; g.triON(P(q - 0.085, 0), P(q + 0.085, 0), P(q + l, H * ht), up, up, up, back, lo, lo, hi); }
@@ -246,6 +306,7 @@
       const g = nrGround(x, z), n = nrNear(x, z); if (n.i < 0 || n.dd > 3.3) return g;
       const i = n.i, d = Math.abs(n.lat), h = vergeH(rbVerge(i, n.lat > 0 ? 1 : -1), d); return h > -9 ? Math.max(g, T.hy[i] + h) : g;
     };
+    GROUND = floor; ENDS = [];
 
     // the ways: rows of five across (the edges, the wheel tracks, the middle), every 2.5 m along, on the ground; the edges a little uneven,
     // sand on them (in a car park they fade into it); up to the barrier, not over the builder's own ground; a stretch goes into the tile of
@@ -256,12 +317,14 @@
         const ax = W[q], az = W[q + 1], bx = W[q + 2], bz = W[q + 3], L = Math.hypot(bx - ax, bz - az), m = Math.max(1, Math.ceil(L / 2.5));
         for (let t = q > 2 ? 1 : 0; t <= m; t++) pts.push(ax + (bx - ax) * t / m, az + (bz - az) * t / m);
       }
-      let prev = null, pi = -1, prb = null, along = 0, pAl = 0;
+      let prev = null, pi = -1, prb = null, along = 0, pAl = 0, end = null;
       for (let k = 0; k < pts.length; k += 2) {
         const x = pts[k], z = pts[k + 1];
         if (k) along += Math.hypot(x - pts[k - 2], z - pts[k - 1]);
-        if (!past(x, z, 0.9) || !free(x, z)) { if (prev) st.cut++; prev = null; continue; }
+        if (!past(x, z, 0.9) || !free(x, z)) { if (prev) { st.cut++; if (past(x, z, 0.9)) ENDS.push(end); } prev = null; continue; }
         const k0 = Math.max(0, k - 2), k1 = Math.min(pts.length - 2, k + 2), dx = pts[k1] - pts[k0], dz = pts[k1 + 1] - pts[k0 + 1], dl = Math.hypot(dx, dz) || 1;
+        if (!prev && past(x - dx / dl * 2.5, z - dz / dl * 2.5, 0.9)) ENDS.push([x, z, hw, -dx / dl, -dz / dl]);
+        end = [x, z, hw, dx / dl, dz / dl]; if (k === pts.length - 2) ENDS.push(end);   // (where it stops in the open: soft)
         const nx = -dz / dl, nz = dx / dl, pad = inPad(x, z), f = 0.95 + 0.1 * patch(x, z + 300);
         const off = [-hw - 0.35 * hash(k, 17 + W.length), -hw * 0.5, 0, hw * 0.5, hw + 0.35 * hash(k, 91 + W.length)];
         const row = off.map(q => [x + nx * q, floor(x + nx * q, z + nz * q) + (pad ? 0.13 : 0.1), z + nz * q]);
@@ -351,7 +414,8 @@
       }
       return S;
     });
-    const linkAt = (me) => (x, z) => { const f = 0.93 + 0.14 * patch(x, z), d = segD(LSEG[me], x, z), e = Math.max(0, 1 - d / 1.4); return mix(LINK.map(c => c * f), SAND, e * (0.25 + 0.5 * patch(x * 2.3 + 90, z * 2.3))); };
+    LSEGS = LSEG;
+    const linkAt = (me) => (x, z) => { const f = 0.86 + 0.16 * patch(x, z) + 0.12 * patch(x * 2.7 + 60, z * 2.7 - 45), d = segD(LSEG[me], x, z), e = Math.max(0, 1 - d / 1.4); return mix(LINK.map(c => c * f), SAND, e * (0.25 + 0.5 * patch(x * 2.3 + 90, z * 2.3))); };
     LINKS.forEach((Q, me) => drape(Q, 2, linkAt(me), 0.12, 3, 2, (x, z) => { keep(x, z, 1.6); st.linkCells++; if (hash(Math.floor(x), Math.floor(z)) < 0.25 && near(x, z, 45)) CR.avoid(x, z, 1.8); }));
     for (const Q of PADS) drape(Q.slice(1), 4, padAt, 0.07, 3, 1.5, (x, z) => { keep(x, z, 3); st.padCells++; });
     // the sand, as the gravel traps' (js/world-rbring.js: the same picture, scale and colour), a little lower than the links, so their edge lies on it

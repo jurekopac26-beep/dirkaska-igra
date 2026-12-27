@@ -147,7 +147,7 @@
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeVertexNormals(); return g;
   }
-  function peGorse({ root, excluded, exclPush, CR }, st) {
+  function peGorse({ root, excluded, exclPush, CR, senca }, st) {
     const T = API.T, P = API.NR, pd = T.def.pit, PSD = pd && pd[0] < 0 ? -1 : 1, R = rng(6029);
     const ic = new IChunks(peBushGeo(), new THREE.MeshLambertMaterial({ vertexColors: true }), 512);
     for (let s = 0; s < T.len; s += 4.5) {
@@ -161,7 +161,7 @@
           if (nrLC(x, z) !== 0 || nrDist(x, z) > 64 || excluded(x, z)) continue;
           const w = 1.7 + R() * 1.3, h = 0.9 + R() * 0.6, cv = 0.88 + R() * 0.2;
           ic.add(x, nrGround(x, z) - 0.15, z, R() * TAU, w, h * 1.6, [cv, cv, cv * 0.95]);
-          exclPush(x, z, w * 0.5 + 0.5); CR.avoid(x, z, w * 0.5); st.gorse++;
+          exclPush(x, z, w * 0.5 + 0.5); CR.avoid(x, z, w * 0.5); st.gorse++; if (senca) senca.push([x, z, w * 0.62, w * 0.62, 0, h * 0.7, 0.62]);   // (its shade on the grass: js/world-pembrey-obcestje.js)
         }
       }
     }
@@ -228,7 +228,7 @@
         box(g, x, y - 0.3, z, Lh, h + 0.3, Wh, rot, [0.93, 0.93, 0.91], [0.32, 0.33, 0.35], true);
         box(g, x, y + h * 0.5, z, Lh + 0.04, 0.8, Wh + 0.04, rot, [0.22, 0.28, 0.34]);
         box(g, x, y + h, z, Lh + 0.4, 0.16, Wh + 0.4, rot, [0.86, 0.38, 0.1], [0.3, 0.3, 0.32]);
-        exclPush(x, z, Math.hypot(Lh, Wh) / 2 + 1.5); CR.avoid(x, z, Math.hypot(Lh, Wh) / 2 + 0.5); st.huts++; continue;
+        exclPush(x, z, Math.hypot(Lh, Wh) / 2 + 1.5); CR.avoid(x, z, Math.hypot(Lh, Wh) / 2 + 0.5); st.huts++; if (o.senca) o.senca.push([x, z, Lh / 2 + 0.7, Wh / 2 + 0.7, rot, 1, 0.8]); continue;
       }
       const wc = kind === 5 ? [0.56, 0.6, 0.56] : WALL[Math.floor(R() * 3)], rc = kind === 5 ? [0.4, 0.43, 0.42] : ROOF[Math.floor(R() * 2)];
       const qn = nrNear(x, z), lx = W > L ? -Math.cos(rot) : -Math.sin(rot), lz = W > L ? -Math.sin(rot) : Math.cos(rot);   // (across the ridge)
