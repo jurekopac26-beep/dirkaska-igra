@@ -52,6 +52,9 @@ const MENI = (() => {
       const C = P.options(e); el.moz.innerHTML = C.map(x => '<button class="pk-pl" data-a="k:' + x.k + '">' + (x.barva ? '<i class="pk-krog" style="background:' + x.barva + '"></i>' : '<img alt=""' + (REZ[e] || !x.k && KJE[e] ? ' class="' + (REZ[e] || 'rez') + '"' : '') + '>') + '<b>' + x.ime + '</b>' + cena(e, x.k) + '</button>').join('');
       [...el.moz.children].forEach((b, i) => { if (!C[i].barva) slika(b.firstChild, e, C[i].k); }); izbrana(true);
     };
+    // (a row that goes on past the edge of the screen fades out there, so that it does not look cut off)
+    const rob = (e) => { e.style.setProperty('--l', e.scrollLeft > 4 ? '40px' : '0px'); e.style.setProperty('--d', e.scrollLeft < e.scrollWidth - e.clientWidth - 4 ? '40px' : '0px'); };
+    for (const e of [el.sk, el.cip, el.moz]) e.addEventListener('scroll', () => rob(e), { passive: true });
     const izbrana = (skok) => { for (const b of el.moz.children) { const on = b.dataset.a === 'k:' + st.k; b.classList.toggle('on', on); if (on) { const l = el.moz, v = getComputedStyle(l).flexDirection === 'column'; if (v) l.scrollTo({ top: b.offsetTop - (l.clientHeight - b.offsetHeight) / 2, behavior: skok ? 'auto' : 'smooth' }); else l.scrollTo({ left: b.offsetLeft - (l.clientWidth - b.offsetWidth) / 2, behavior: skok ? 'auto' : 'smooth' }); } } };
     const gumb = () => {
       const c = P.car(), e = st.el; let t = 'Izberi', p = 0, off = false, cls = 'izberi', a = 'izberi';
@@ -66,8 +69,8 @@ const MENI = (() => {
       el.pop.hidden = !!(st.el || st.odprt || !pb || pb.hidden); if (!el.pop.hidden) { const s = pb.querySelector('small'); el.pop.innerHTML = '<span>' + pb.firstChild.textContent + '</span>' + (s ? '<small>' + P.num(parseInt(s.textContent.replace(/\D/g, ''), 10)) + '<i></i></small>' : ''); }
       el.sk.innerHTML = M.map((x, i) => '<button data-a="sk:' + i + '"' + (i === st.sk ? ' class="on"' : '') + '>' + ic(x[0]) + '<span>' + x[1] + '</span></button>').join('');
       el.glava.textContent = st.el ? P.ime(st.el) : ''; el.cip.innerHTML = g[2].map(e => '<button data-a="del:' + e + '"' + (e === st.el ? ' class="on"' : '') + '>' + P.ime(e) + '</button>').join('');
-      const on = el.cip.querySelector('.on'); if (on) el.cip.scrollLeft = on.offsetLeft - (el.cip.clientWidth - on.offsetWidth) / 2;
-      if (moz !== false) risiMoz(); gumb(); if (o.risi) o.risi(st, el, api);
+      for (const e of [el.sk, el.cip]) { const on = e.querySelector('.on'); if (on) e.scrollLeft = on.offsetLeft - (e.clientWidth - on.offsetWidth) / 2; }
+      if (moz !== false) risiMoz(); gumb(); if (o.risi) o.risi(st, el, api); for (const e of [el.sk, el.cip, el.moz]) rob(e);
     };
 
     /* ---- what is done ---- */
