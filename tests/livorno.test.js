@@ -151,6 +151,9 @@ check('track: the centre line does not cross itself (no level crossing anywhere 
   const svet = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-livorno.js'), 'utf8'), MOST = new Function('return ' + svet.match(/const LV_MOST = (\[\[.*?\]\]);/)[1])(), BR = JSON.parse(vir.match(/"bridges":(\[\[.*?\]\])/)[1]);
   check('bridges: every pavement (LV_MOST) lies on one of the lap\'s bridges, 4 m past its ends at most',
     MOST.length === 6 && MOST.every(([a, b, sd]) => b > a && Math.abs(sd) === 1 && BR.some(([p, q]) => a >= p - 4 && b <= q + 4)), MOST.map(m => m.join(' ')).join(', '));
+  // a parapet's foot in the deck: World's aoWorld shades the foot of a wall at most 0.45 m under the ground; on that very limit every other piece was left out
+  const noga = +(svet.match(/PtF\(f, o, k === 1 \? -0\.5 : (-[\d.]+)\)/) || [])[1], meja = +(fs.readFileSync(path.join(__dirname, '..', 'js', 'world.js'), 'utf8').match(/y0 - g0 < (-[\d.]+)\) return;/) || [])[1];
+  check('bridges: the parapet\'s foot is clear of the limit of the shade at a wall\'s foot (no dark squares along it)', noga < 0 && noga > meja + 0.03, `${noga} m, limit ${meja} m`);
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), iW = html.indexOf('js/world-livorno.js'), iO = html.indexOf('js/world-livorno-okolica.js');
   check('surroundings: the script comes after js/world-livorno.js in index.html', iW > 0 && iO > iW, `${iW} < ${iO}`);
 }

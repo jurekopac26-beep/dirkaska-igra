@@ -85,9 +85,28 @@ Samo videz v `js/world-livorno-okolica.js` in `js/world-livorno.js` ter nov test
 Samo videz v `js/world-livorno.js` in `js/world-livorno-okolica.js` ter dva nova preizkusa v `tests/livorno.test.js`; podatki proge, ograje, trki in fizika so nespremenjeni.
 
 - **Pločniki na mostovih** (`LV_MOST`), kjer ima OSM na mostu pešpot: 986–1015 m desno (1443979293), 12,447–12,588 km na obeh straneh (653726464, 653726469), 15,417–15,452 km levo (1204731264), 15,489–15,543 km levo (1204731266), 17,477–17,491 km levo (1119053106). Prej je bil tam raven pas v barvi asfalta. Pločnik je 0,13 m nad cesto in sega od robnika do zidca. **Približek:** širina sledi ograji v igri (3,2 m, kjer se ograja odmakne tudi več), po OSM so mostovi ožji (pri 12,5 km je zunanji rob 5,6–6,6 m od sredine ceste); višina robnika je ocena.
-- **Beton ob vozišču** na mostovih brez pešpoti v OSM (11,986, 13,961, 15,080 km) in na strani brez nje je svetlo siv in se loči od asfalta. OSM barve nima: **ocena**.
-- **Oblike streh po OSM** (`roof:shape`): 227 hiš (124 dvokapnih, 79 štirikapnih ali piramidnih, 24 ravnih), ujemanje težišča do 3 m. Kjer OSM oblike nima, je pri večjih hišah s pravokotnim tlorisom razmerje dvokapnih in štirikapnih 3 : 2 (prej 45 : 55), kot med označenimi: **ocena**. **Kar ostane:** 5 dvokapnih hiš z nepravokotnim obrisom ima še poševnine na vseh straneh.
+- **Beton ob vozišču** na mostovih brez pešpoti v OSM (11,986, 13,961, 15,080 in 19,05–19,09 km ob startu) in na strani brez nje je svetlo siv in se loči od asfalta. OSM barve nima: **ocena**.
+- **Oblike streh po OSM** (`roof:shape`): 227 hiš (124 dvokapnih, 79 štirikapnih ali piramidnih, 24 ravnih), ujemanje težišča do 3 m. Kjer OSM oblike nima, je pri večjih hišah s pravokotnim tlorisom razmerje dvokapnih in štirikapnih 3 : 2 (prej 45 : 55), kot med označenimi: **ocena**. **Kar ostane:** 4 dvokapne hiše z nepravokotnim obrisom (1096, 1218, 1219, 1339) imajo še poševnine na vseh straneh.
 - **Podstavek stavbe na pobočju** sledi obrisu iz OSM, ne očrtanemu pravokotniku (bež ploskev pri 12,540–12,600 km levo je izginila).
 - **Obremenitev** (perf test, telefon): povprečno 149 klicev (največ 193), 423 tisoč oglišč (največ 589 tisoč); pred krogom 149 (193), 422 tisoč (588 tisoč).
 - **Vir:** © OpenStreetMap, ODbL 1.0 (API 0.6, 26. 12. 2026); glej »Zasluge« v `README.md`. S fotografijami ni bilo primerjave (Wikimedia Commons iz okolja ni dosegljiv).
-- **Kar ostane:** most pri 12,5 km je po OSM ločni (`bridge:structure=arch`), v igri so stebri; s kamere za avtom se ne vidi. Ob zidcih mostov so na betonu temni pravokotniki (bili so že prej, vzrok ni ugotovljen).
+- **Kar ostane:** most pri 12,5 km je po OSM ločni (`bridge:structure=arch`), v igri so stebri; s kamere za avtom se ne vidi. Ob zidcih mostov so na betonu temni pravokotniki (bili so že prej; popravljeno 27. 12., glej videz7).
+
+## Videz7: zadnji pregled iz kamere za avtom (27. 12. 2026)
+
+Krog je pregledan na 38 mestih (vsakih 500 m) s kamero za avtom; popravljena so najbolj vidna. Samo videz v `js/world-livorno.js` in `js/world-livorno-okolica.js`; podatki proge, ograje, trki in fizika so nespremenjeni.
+
+1. **Temni pravokotniki ob zidcih mostov** (14,1, 15,1 km): senca ob vznožju zidu (`aoWorld`) velja za zidove, katerih noga je do 0,45 m pod tlemi, noga zidca pa je bila točno na tej meji, zato je en kos dobil senco, naslednji ne. Noga je zdaj 0,4 m globoko (prej 0,5 m) in senca je neprekinjena.
+2. **Železniški most nad cesto v Ardenzi** (1,08 km): nosilna plošča leži pod tiroma po njuni črti iz OSM (prej pravokotno na cesto, poleg tirov); opornika stojita ob cesti tam, kjer gre proga čez.
+3. **Grad in stolp** (14,1, 14,6 km): vrh je tlakovan s kamnitimi ploščami in ima nizek zidec pod zobci (prej ravna ploskev lososove barve). OSM ima samo obris: tlak in zidec sta **ocena**.
+4. **Potoki** (9,1, 10,1, 11,85, 13,85, 15,1 km): motna sivo-zelena plitva voda namesto svetlo modre. Barva je **ocena**.
+5. **Bankina** ni več enakomerno peščena: zaplate suhe trave in gole zemlje. Razporeditev je **ocena**.
+6. **Gola skala v zaledju** (`natural=bare_rock`, 6,1 km) je siva in prehaja v travo; ob morju ostane svetla.
+7. **Makadamska parkirišča in poti** (15,1 km) so v barvi svetlega apnenčastega peska namesto rdečerjave. **Ocena**.
+8. **Pokopališči** (15,6 km): grobovi z robnikom, nižjo ploščo in nagrobnikom v štirih tonih kamna (prej bele plošče, podobne ležalnikom). OSM ima samo obris: razpored in oblika sta **ocena**.
+9. **Velike ravne strehe** (nad 120 m²) imajo stike kritine na 3,2 m. **Ocena**; barve streh so ostale.
+
+- **Obremenitev** (perf test, telefon): povprečno 149 klicev (največ 193), 423 tisoč oglišč (največ 589 tisoč); enako kot pred krogom.
+- **Čas slike na NIZKI** (stoječ avto, mediana 21 slik na mesto, izmenično, isti stroj, programsko risanje): 1,06 km 188 → 175 ms, 7,35 km 223 → 220 ms, 14,11 km 213 → 212 ms, 15,6 km 247 → 255 ms. Razlike so v mejah šuma; prva različica bankine (dva šuma na piko) je bila pri 1,06 km za okoli 9 % počasnejša, zato je zamenjana z enim branjem slike šuma.
+- **Vir:** © OpenStreetMap, ODbL 1.0; glej »Zasluge« v `README.md`. S fotografijami ni bilo primerjave (Wikimedia Commons iz okolja ni dosegljiv).
+- **Kar ostane:** siv vboklo oblikovan zid pri 4,6 km desno, prazne trate med bloki (0,6, 17,35, 17,6 km), pločnik, ki se pri 0,1 in 0,85 km konča naravnost; v skupni kodi mnogokotne sence krošenj, blede lise ob asfaltu in konci stranskih cest.
