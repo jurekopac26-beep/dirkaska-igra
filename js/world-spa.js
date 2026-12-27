@@ -60,6 +60,23 @@
     return b.geometry();
   }
   let spaATex = null;
+  function spaPregradaTex() {   // the barriers' faces, 4 m along the road by one face up (upper half: the steel beam, lower half: the concrete wall). Pale: the vertex colours give the tone
+    const W = 512, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), r = rng(4511);
+    x.fillStyle = '#f4f4f4'; x.fillRect(0, 0, W, 128); x.fillStyle = '#efefef'; x.fillRect(0, 128, W, 128);
+    const madez = (y0, n, st, h0) => { x.fillStyle = st; for (let k = 0; k < n; k++) { const a = r() * W, l = 1 + r() * 3, h = h0 * (0.3 + r() * 0.7); for (const q of [-W, 0]) x.fillRect(a + q, y0, l, h); } };
+    // the beam (the common W profile in 4 m lengths): the lap joint with its two rows of bolts, the bolt at the post halfway, dull patches of old zinc
+    for (let k = 0; k < 70; k++) { x.fillStyle = r() < 0.5 ? 'rgba(120,126,134,0.10)' : 'rgba(255,255,255,0.35)'; const a = r() * W, l = 14 + r() * 60, y = r() * 116, h = 4 + r() * 12; for (const q of [-W, 0]) x.fillRect(a + q, y, l, h); }
+    madez(0, 26, 'rgba(96,88,76,0.16)', 128);
+    x.fillStyle = 'rgba(40,42,46,0.75)'; x.fillRect(0, 0, 3, 128); x.fillStyle = 'rgba(70,74,80,0.30)'; x.fillRect(3, 0, 34, 128);
+    x.fillStyle = 'rgba(48,50,54,0.85)'; for (const a of [10, 27]) for (const y of [26, 48, 80, 102]) x.fillRect(a, y - 3, 5, 6);
+    x.fillRect(W / 2 - 4, 60, 8, 8);
+    // the wall: cast lengths of 4 m, a dark joint, rain streaks from the top, splashed dirt along the foot
+    for (let k = 0; k < 90; k++) { x.fillStyle = r() < 0.55 ? 'rgba(110,108,100,0.08)' : 'rgba(255,255,255,0.22)'; const a = r() * W, l = 10 + r() * 70, y = 128 + r() * 112, h = 6 + r() * 16; for (const q of [-W, 0]) x.fillRect(a + q, y, l, h); }
+    madez(128, 44, 'rgba(84,80,70,0.15)', 100);
+    const g = x.createLinearGradient(0, 200, 0, 256); g.addColorStop(0, 'rgba(92,84,66,0)'); g.addColorStop(1, 'rgba(92,84,66,0.62)'); x.fillStyle = g; x.fillRect(0, 200, W, 56);
+    x.fillStyle = 'rgba(44,44,42,0.85)'; x.fillRect(0, 128, 4, 128); x.fillStyle = 'rgba(255,255,255,0.5)'; x.fillRect(4, 128, 2, 110);
+    const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+  }
   function spaAtlas(names) {   // text boards (4 x 16 cells of 256 x 64): the braking boards 300-100 m, DRS, the corner names, banners
     if (spaATex) spaATex.dispose();
     const c = document.createElement('canvas'); c.width = 1024; c.height = 1024; const x = c.getContext('2d');
@@ -185,10 +202,10 @@
         if (pl >= 0) { gl.link(pl, l, 0, 1); gl.link(pl, l, 2, 3); } pl = l;
         for (const side of [-1, 1]) {
           const si = side2(side);
-          if (kerb[si][i]) {   // red/white kerb in 1 m blocks: a sloped inner edge, a flat top, a low outer lip
+          if (kerb[si][i]) {   // red/white kerb in 1 m blocks: a sloped inner edge, a flat top, a low outer lip; a run's first and last 2 m ramp up from the road, and the paint is dulled here and there
             const cw = T.curbW, pf = [[w - 0.02, 0.035], [w + 0.14, 0.078], [w + cw - 0.12, 0.085], [w + cw + 0.02, 0.03]], vv = ii * ds / 2;
-            const sh = [0.84, 1, 1, 0.78].map(k => [k, k, k]), us = [0, 0.1, 0.92, 1], o = side > 0 ? [0, 1, 2, 3] : [3, 2, 1, 0];
-            const rk = gk.row(o.map(k => Pt(i, side * pf[k][0], pf[k][1])), o.map(k => sh[k]), o.map(k => [us[k], vv]));
+            const kon = kerb[si][(i + 1) % N] && kerb[si][(i + N - 1) % N] ? 1 : 0, um = 0.97 - 0.12 * clamp(P.n3(Pt(i, side * w, 0)[0] * 3, Pt(i, side * w, 0)[2] * 3) + 0.4, 0, 1), sh = [0.8, 1, 1, 0.74].map(k => [k * um, k * um, k * um * 0.985]), us = [0, 0.1, 0.92, 1], o = side > 0 ? [0, 1, 2, 3] : [3, 2, 1, 0];
+            const rk = gk.row(o.map(k => Pt(i, side * pf[k][0], kon ? pf[k][1] : 0.03 + (pf[k][1] - 0.03) * 0.08)), o.map(k => sh[k]), o.map(k => [us[k], vv]));
             if (pk[si] >= 0) gk.link(pk[si], rk, 0, 3); pk[si] = rk;
           } else pk[si] = -1;
         }
@@ -234,7 +251,7 @@
         const on = T.gstrip[si]; if (!(on[i] > 0)) return 0;
         let sum = v, n = 1; for (const dir of [-1, 1]) for (let q = 1; q <= nS; q++) { const u = (i + dir * q + N) % N; if (!(on[u] > 0)) break; sum += S[u]; n++; }
         return sum / n;
-      })), GS = soft(T.gstrip), G0 = soft(T.gstrip0);
+      })), rob2 = (E, meja) => soft(E && meja ? E.map((S, si) => S.map((v, i) => (v > 0 ? Math.min(v, (si ? T.br : T.bl)[i] - 0.7 - w - T.curbW) : 0))) : E), GS = soft(rob2(T.gstrip, true)), G0 = soft(rob2(T.gstrip0));   // (twice over, the outer one held inside the barrier first: no corners where a slope changes)
       const roC = (p) => { const k = 1.06 + P.n3(p[0], p[2]) * 0.1; return [k, k * 0.99, k * 0.97]; };   // (the paler tone, in broad patches)
       for (const side of [-1, 1]) {
         const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl, K = kerb[side2(side)], S2 = GS ? GS[side2(side)] : null, S0 = G0 && G0[side2(side)], U = UP[side2(side)];
@@ -317,20 +334,26 @@
     };
     out.barKind = kindAt;   // (Render: what a car that knocks the barrier at sample i on that side breaks grit off, a concrete wall only; P4)
     if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
-    const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+    const rMat = new THREE.MeshLambertMaterial({ map: ownTex(spaPregradaTex()), vertexColors: true, side: THREE.DoubleSide });
     const fMat = new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });
     const tyMat = new THREE.MeshLambertMaterial({ map: tex.tires, vertexColors: true });
     const postGeo = (() => { const g = new GB(); box(g, 0, 0, 0, 0.13, 1, 0.13, 0, [0.42, 0.43, 0.46], null, true); return g.geometry(); })();
     const posts = new IChunks(postGeo, new THREE.MeshLambertMaterial({ vertexColors: true }), 256);
     const fence = [new Uint8Array(N), new Uint8Array(N)];   // catch fences (1: behind a rail or a wall, 2: behind a tyre wall); more below where the spectators stand
     const steel = [0.8, 0.82, 0.85], steelD = [0.5, 0.52, 0.56], conc = [0.78, 0.78, 0.76], concD = [0.64, 0.64, 0.62], W1 = [1, 1, 1];
-    const railRow = (gr, i, side, k) => {   // armco / wall cross-section at station i (a fractional one beside an access road's mouth; rows run so that the faces look at the road)
-      const bar = barF(i, side), o = side * (bar + 0.12), h = 1.1, o2 = side * (bar + (k === 0 ? 0.42 : 0.45)), Pt = PtF;
-      let p = k === 0 ? [Pt(i, o, 0.32), Pt(i, o, 0.6), Pt(i, o, 0.66), Pt(i, o, 0.95), Pt(i, o2, 0.95)] : [Pt(i, o, -0.4), Pt(i, o, 0.1), Pt(i, o, h - 0.1), Pt(i, o, h), Pt(i, o2, h)];
-      let c = k === 0 ? [steel, steelD, steel, [0.9, 0.91, 0.93], [0.72, 0.74, 0.77]] : [concD, conc, conc, [0.9, 0.9, 0.88], [0.84, 0.84, 0.82]];
-      if (side < 0) { p = p.reverse(); c = c.slice().reverse(); }
-      return gr.row(p, c);
+    // the armco: two W beams one above the other (docs/proge/spa.md: double steel rails), 31 cm high and 8 cm deep, the upper one a row of five points
+    // (lip, crest, valley, crest, lip), the lower one, half hidden from above, of three with the picture's shading, with the gap and the posts behind it open between them. [height, depth behind the face, tone, up the picture]
+    const JV = [0.86, 0.87, 0.9], TRAM = [[0.29, 0.06, 0.6, 0.52], [0.5, 0, 1, 0.84], [0.6, 0.06, 0.8, 0.98], [0.64, 0.06, 0.6, 0.52], [0.715, 0, 0.96, 0.64], [0.795, 0.08, 0.62, 0.75], [0.875, 0, 1.06, 0.86], [0.95, 0.06, 0.8, 0.98], [0.955, 0.19, 1.12, 0.98]];   // (and the folded top edge over the posts: the rail shows from above too)
+    const railRow = (gr, i, side, k, m) => {   // armco / wall cross-section at station i, m metres along (a fractional one beside an access road's mouth; rows run so that the faces look at the road)
+      const bar = barF(i, side), o = side * (bar + 0.12), h = 1.1, o2 = side * (bar + 0.45), Pt = PtF, u = m / 4;
+      let p = k === 0 ? TRAM.map(q => Pt(i, o + side * q[1], q[0])) : [Pt(i, o, -0.4), Pt(i, o, 0), Pt(i, o, h - 0.06), Pt(i, o + side * 0.04, h), Pt(i, o2, h)];
+      let c = k === 0 ? TRAM.map(q => JV.map(v => v * q[2])) : [concD, conc, conc, [0.94, 0.94, 0.92], [0.86, 0.86, 0.84]];
+      let uv = k === 0 ? TRAM.map(q => [u, q[3]]) : [[u, 0.01], [u, 0.03], [u, 0.44], [u, 0.46], [u, 0.48]];
+      if (side < 0) { p = p.reverse(); c = c.slice().reverse(); uv = uv.slice().reverse(); }
+      return gr.row(p, c, uv);
     };
+    const railLink = (gr, a, b, k, side) => { if (k) return gr.link(a, b, 0, 4); const c = side > 0 ? 3 : 6; gr.link(a, b, 0, c - 1); gr.link(a, b, c, 8); };   // (the two beams apart)
+    const ravno = (f, side) => { const [a, b, c] = [f - 1, f, f + 1].map(g => PtF(g, side * (barF(g, side) + 0.12), 0.9)); return Math.hypot(...b.map((v, q) => v - (a[q] + c[q]) / 2)) < 0.03; };   // (within 3 cm of the line between its neighbours: a beam 4 m long needs no row there)
     const tyreRow = (gt, i, side, u) => {   // a tyre wall: the belted face towards the road, a dark top
       const bar = barF(i, side), o = side * (bar + 0.1), o2 = side * (bar + 0.9), dk = [0.3, 0.3, 0.32], Pt = PtF;
       let p = [Pt(i, o, -0.1), Pt(i, o, 0.95), Pt(i, o2, 0.95)], uv = [[u, 0.02], [u, 0.98], [u, 0.98]], c = [W1, W1, dk];
@@ -342,17 +365,18 @@
       for (const [a, b, d, e] of [[0, 1, 3, 2], [3, 2, 0, 1]]) gt.link(gt.row([P4[a], P4[b]], c, [uv[a], uv[b]]), gt.row([P4[d], P4[e]], c, [uv[d], uv[e]]), 0, 1);
     };
     for (let c0 = 0; c0 < N; c0 += CH) {
-      const gr = new RB(), gt = new RB(true), c1 = Math.min(c0 + CH, N), accs = [c0 * ds]; for (let n = 1; n <= c1 - c0; n++) accs.push(accs[n - 1] + ds);
+      const gr = new RB(true), gt = new RB(true), c1 = Math.min(c0 + CH, N), accs = [c0 * ds]; for (let n = 1; n <= c1 - c0; n++) accs.push(accs[n - 1] + ds);
       const accF = (f) => { const a = Math.max(c0, Math.floor(f)); return accs[a - c0] + (f - a) * ds; };   // (metres along the samples, summed as the tyre walls' texture has always run)
       for (const side of [-1, 1]) for (const run of tek(side2(side), 1, c0, c1)) {   // (open at the access roads' mouths: a run ends at a fractional station there)
         let prev = -1, pk = -2; const nR = run.length;
         for (let q = 0; q < nR; q++) {
           const ii = run[q], whole = ii === Math.round(ii), i = ((Math.round(ii) % N) + N) % N, k = kindAt(i, side), acc = accF(ii), e0 = q === 0 && run.z0, e1 = q === nR - 1 && run.z1;
-          if (prev >= 0 && k !== pk) { if (pk === 2) { gt.link(prev, tyreRow(gt, ii, side, acc / 3), 0, 2); tyreCap(gt, ii, side, acc / 3); } else if (pk >= 0) gr.link(prev, railRow(gr, ii, side, pk), 0, 4); prev = -1; }   // the old kind runs up to here
+          if (prev >= 0 && k !== pk) { if (pk === 2) { gt.link(prev, tyreRow(gt, ii, side, acc / 3), 0, 2); tyreCap(gt, ii, side, acc / 3); } else if (pk >= 0) railLink(gr, prev, railRow(gr, ii, side, pk, acc), pk, side); prev = -1; }   // the old kind runs up to here
           if (k < 0) { pk = k; continue; }
-          const r = k === 2 ? tyreRow(gt, ii, side, acc / 3) : railRow(gr, ii, side, k);
+          if (k < 2 && prev >= 0 && whole && ii % 2 && q < nR - 1 && run[q + 1] === ii + 1 && kindAt((i + 1) % N, side) === k && ravno(ii, side)) { if (k) fence[side2(side)][i] = k; continue; }
+          const r = k === 2 ? tyreRow(gt, ii, side, acc / 3) : railRow(gr, ii, side, k, acc);
           if (k === 2 && (e0 || e1 || (prev < 0 && !(q === 0 && kindAt((i + N - 1) % N, side) === 2)))) tyreCap(gt, ii, side, acc / 3);
-          if (prev >= 0) { if (k === 2) gt.link(prev, r, 0, 2); else gr.link(prev, r, 0, 4); } prev = r; pk = k;
+          if (prev >= 0) { if (k === 2) gt.link(prev, r, 0, 2); else railLink(gr, prev, r, k, side); } prev = r; pk = k;
           if (k === 0 && (e0 || e1 || (whole && ii % 2 === 0 && ii < c0 + CH))) { const f = ii + (e0 ? 0.05 : e1 ? -0.05 : 0), p = PtF(f, side * (barF(f, side) + 0.24), 0); posts.add(p[0], p[1] - 0.35, p[2], T.hd[i], 1, 1.25); }   // (a post at the rail's end by a mouth too)
           if (k >= 1 && whole) fence[side2(side)][i] = k;
         }
@@ -536,8 +560,9 @@
       const gs = new GB(true), gsl = new GB(), one = [1, 1, 1], wl = [0.94, 0.94, 0.9];
       for (const side of [-1, 1]) { const E = edge[side2(side)], bar = side > 0 ? T.br : T.bl;
         const at = (k, o) => { const q = side * o, x = T.px[k] + T.nx[k] * q, z = T.pz[k] + T.nz[k] * q; return [x, nrGround(x, z) + 0.1, z]; };   // (above the verge)
+        const nM = Math.round(18 / ds), sred = E.map((e, i) => { if (!e) return 0; let a = 0, n = 0; for (let q = -nM; q <= nM; q++) { const u = (i + q + N) % N; if (E[u]) { a += (bar[u] + E[u] - 0.1) / 2; n++; } } return clamp(a / n, bar[i] + 1, e - 1); });   // (the lane's middle as a mean over 36 m: the line runs on where the garages' fronts step)
         for (let i = 0; i < N; i++) { const j = (i + 1) % N; if (!E[i] || !E[j]) continue;
-          const A = [bar[i] + 0.3, (bar[i] + 0.3 + E[i] - 0.4) / 2, E[i] - 0.4], B = [bar[j] + 0.3, (bar[j] + 0.3 + E[j] - 0.4) / 2, E[j] - 0.4];   // (from the wall's back)
+          const A = [bar[i] + 0.3, sred[i], E[i] + 2.2], B = [bar[j] + 0.3, sred[j], E[j] + 2.2];   // (from the wall's back to under the garages: a building stands a little askew to the road, no grass shows before its far corner)
           const a = A.map(o => at(i, o)), b = B.map(o => at(j, o)), uv = (p) => [p[0] / 8, -p[2] / 8];
           for (let c = 0; c < 2; c++) gs.quadUp(a[c], a[c + 1], b[c + 1], b[c], [one, one, one, one], [uv(a[c]), uv(a[c + 1]), uv(b[c + 1]), uv(b[c])]);
           const l0 = at(i, A[1] - 0.08), l1 = at(i, A[1] + 0.08), l2 = at(j, B[1] + 0.08), l3 = at(j, B[1] - 0.08); for (const p of [l0, l1, l2, l3]) p[1] += 0.012;
@@ -859,6 +884,8 @@
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
       const vM = [0.875, 1.035, 0.85];   // the mown verge
+      const mesaj = (a, b, t) => a.map((v, k) => lerp(v, b[k], t));
+      const vZ = [0.47, 0.41, 0.3].map((v, k) => v / Math.max(0.02, gMat.map.avgCol[k] * gMat.color.toArray()[k]));   // (the bare, dusty soil in the grass picture's own terms)
       const PH = World.rastje && World.rastje.aktivna(def) ? World.rastje.prehod : null;   // (js/world-rastje.js)
       for (let c0 = 0; c0 < N; c0 += CH) {
         const gv = new RB(true), pv = [-1, -1], pw = [null, null];
@@ -869,10 +896,18 @@
             const g3 = nrGCol(pts[nL - 2][0], pts[nL - 2][2]), g4 = nrGCol(pts[nL - 1][0], pts[nL - 1][2]);
             let cols = [vM, vM, vM, vM.map((v, k) => lerp(v, g3[k], 0.5)), g4];
             if (PH) { const oa = pr[0][0], ow = Math.max(1e-6, pr[nL - 1][0] - oa); cols = cols.map((c, k) => k === nL - 1 ? c : PH(c, g4, (pr[k][0] - oa) / ow)); }   // (Realizem G0: the soft step to the slope)
+            {   // the look of a used verge: a worn, dusty lip along the road's edge (none where a run-off is paved; past the kerb where there is one) and the grass left longer at the barrier's foot. Three points on the same section: the ground stays where it was
+              const ro = (side > 0 ? T.gravR : T.gravL)[i], e0 = w + (kerb[si][i] ? T.curbW : 0), nz = clamp(P.n3(pts[0][0] * 2.3, pts[0][2] * 2.3) + 0.5, 0, 1), vst = (o, k, c) => {   // (a point o metres out between the points k and k + 1)
+                const t = clamp((o - pr[k][0]) / Math.max(1e-6, pr[k + 1][0] - pr[k][0]), 0, 1), h = lerp(pr[k][1], pr[k + 1][1], t); pr.splice(k + 1, 0, [o, h]); pts.splice(k + 1, 0, Pt(i, side * o, h)); cols.splice(k + 1, 0, c); };
+              const nog = [cols[2][0] * 1.0, cols[2][1] * 0.8, cols[2][2] * 0.74]; vst(Math.max(pr[1][0], pr[2][0] - 0.8), 1, cols[1]); cols[3] = nog;
+              const m = 0.55 + 0.45 * nz, ma = (t) => mesaj(cols[1], vZ, t);
+              if (ro || !kerb[si][i]) { vst(pr[1][0], 1, cols[1]); vst(ro ? w : w + 0.18 + 0.42 * nz, 0, ro ? cols[1] : ma(0.8 * m)); if (!ro) cols[0] = vZ; }
+              else { vst(e0 + 0.35 + 0.6 * nz, 1, cols[1]); vst(e0, 1, ma(m)); cols[1] = cols[0] = ma(m); }
+            }
             const ordered = side > 0 ? { p: pts, c: cols } : { p: pts.slice().reverse(), c: cols.slice().reverse() };   // rows run left -> right
             const rv = gv.row(ordered.p, ordered.c, ordered.p.map(p => [p[0] / 14, -p[2] / 14]));   // (the terrain tiles' grass scale: no seam)
             const ow = side > 0 ? pr.map(e => e[0]) : pr.map(e => e[0]).reverse(), qw = pw[si];
-            if (pv[si] >= 0) for (let k = 0; k < nL - 1; k++) if (Math.abs(ow[k + 1] - ow[k]) > 1e-3 || Math.abs(qw[k + 1] - qw[k]) > 1e-3) gv.link(pv[si], rv, k, k + 1);   // (not a strip of no width)
+            if (pv[si] >= 0) for (let k = 0; k < ow.length - 1; k++) if (Math.abs(ow[k + 1] - ow[k]) > 1e-3 || Math.abs(qw[k + 1] - qw[k]) > 1e-3) gv.link(pv[si], rv, k, k + 1);   // (not a strip of no width)
             pv[si] = rv; pw[si] = ow;
           }
         }

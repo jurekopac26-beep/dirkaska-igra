@@ -33,3 +33,8 @@ Prava proga v Belgiji v pravem merilu: krog meri 7,0 km (uradno 7,004 km), dva k
   - Tekmeci v novem pesku: 19 prerezov, 6 začetnih stanj, suho in dež (228 poskusov): 190 jih je prišlo nazaj na cesto samih (najdlje 5,8 s), 38 jih je po največ ~5 s rešila igra (stali so z nosom proti ograji), obtičal ni nobeden. Prejšnja točka velja za prejšnjo razporeditev.
   - Zidovi (odločitev uporabnika 23. 12.): šest zidov po OpenStreetMap (`barrier=wall`) pri 5335–5627 m desno, skupaj ~225 m, za ograjo; višina je ocena.
   - Brez vira odstranjeno (odločitev uporabnika 23. 12.): pokošeni pasovi, enaki šopi trave (`noTufts`, samo Spa) in reklamne table na ograjah in zidovih. Ostanejo table za zaviranje, imena ovinkov, table DRS, startni portal in video zasloni.
+
+- **Krog videza 1: obrobje ceste** (27. 12. 2026; samo videz v `js/world-spa.js`, os, višine, ograje in vožnja so nespremenjene):
+  - Jeklena ograja je iz dveh valovitih odbojnikov, eden nad drugim, z režo med njima in vidnimi stebrički; na 4 m je spoj z vijaki. Betonski zid ima stike na 4 m, sledi dežja in umazano peto. Profil in dolžina odbojnika sta splošna oblika cestnih odbojnikov, ne meritev te proge.
+  - Rob asfalta: ozek pas obrabljene, prašne zemlje spreminjajoče se širine ob cesti in za robniki, ob peti ograje daljša, temnejša trava. Pas je ocena brez fotografije, preveri ga krog 2.
+  - Robniki se na začetku in koncu dvignejo s ceste, barva je mestoma obrabljena. Narisani robovi peska so zglajeni (pesek, po katerem računa vožnja, je isti). Črta v pasu boksov teče gladko, pred garažami ni več krp trave.
