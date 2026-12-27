@@ -43,11 +43,11 @@
    }
   },
   "tapini/crash/cs": {
-   "digest": "357390def41c7e34b9c0b922",
+   "digest": "a5ab7c4f529d5f54ec642a96",
    "lead": 1048.3,
    "car0": [
-    154.63,
-    -778.73
+    154.62,
+    -778.69
    ],
    "cover": {
     "dmg": 0.42,
@@ -57,11 +57,11 @@
    }
   },
   "tapini/formula/cs": {
-   "digest": "42bf40d12920d05fc67b3e19",
+   "digest": "4b8d8d256ad4e5f02b7523f4",
    "lead": 1047.8,
    "car0": [
-    155.18,
-    -778.58
+    155.29,
+    -778.7
    ],
    "cover": {
     "dmg": 0.48,
@@ -71,11 +71,11 @@
    }
   },
   "tapini/lm/cs": {
-   "digest": "d77f5e4ce0c72ffbd9f5b461",
+   "digest": "312b2760099269ad33691e7f",
    "lead": 1048.5,
    "car0": [
-    155.03,
-    -779.4
+    154.72,
+    -779.11
    ],
    "cover": {
     "dmg": 0.39,
@@ -85,11 +85,11 @@
    }
   },
   "tapini/car/cs": {
-   "digest": "7bfd5e558091f2b18384c9d9",
-   "lead": 1048.6,
+   "digest": "9cc9717a0763743ce14884e0",
+   "lead": 1048.5,
    "car0": [
     154.46,
-    -778.95
+    -778.89
    ],
    "cover": {
     "dmg": 0.48,
