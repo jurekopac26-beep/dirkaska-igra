@@ -196,6 +196,10 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   // round 5 (docs/proge/izoard.md, »Materiali od blizu«): bedded limestone in place of the shared smooth ribs and blocks, the shared drawing put back afterwards
   check('materials close up: the rock\'s picture drawn in code, wet in the rain, one mesh of bedded blocks and ledges, own dwarf pine, juniper and stone pine; the ribs taken over only while the extras run',
     /function rockTex/.test(w) && /createElement\('canvas'\)/.test(w) && /name = 'skale'/.test(w) && /LK\.noCrag = /.test(w) && /LK\.treeGeo = /.test(w) && /const back = ribs\(o\)/.test(rob) && /LK\.izSkale = null/.test(rob) && !/TextureLoader/.test(w));
+  // round 7 (docs/proge/izoard.md, »Tla od blizu«): the picture goes over this build's own two ground materials only; the phones' tier swaps look-ups instead of adding them
+  check('ground close up: its own turf and gravel picture on the verge and the terrain (own shader keys, freed with the world, the shared shader otherwise kept), cheaper on the phones\' tier, no geometry',
+    /customProgramCacheKey\(\) === 'pkGround2'\) \{ ground\(tm, U, 'pkGround2-izoard', true, LO\)/.test(w) && /ground\(g, U, 'izVerge', false, LO\)/.test(w) && /if \(prev\) prev\.call\(m, sh, r\);/.test(w)
+      && /out\.ownTex\.push\(U\.uIzT\.value, U\.uIzQ\.value\)/.test(w) && /lo \? key \+ '-lo' : key/.test(w));
   check('roadside, round 4: a channel shorter than 16 m is not drawn', /l < 16 \? 0 : /.test(rob) && /A: D\.map\(\(\) => run\[q\]\)/.test(rob));
 }
 

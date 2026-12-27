@@ -125,7 +125,7 @@ Prenesena 27. 12. z veje `proge/izoard-faza-3-2412` (ni bila na `main`), samo da
   - zidovi so proti OpenStreetMap zamaknjeni za ~4–5 m (cesta v igri je širša, zato ni dokazana napaka);
   - stavbe nad 200 m od ceste po višini niso primerjane.
 - **Parkirišča ob cesti** ostanejo, kot so (odločitev O-23-33, izbira B).
-- **Vprašanje za uporabnika, prizidek ob veliki hiši** (~3930 m, lahka gradnja, 8,7 m) je v BD TOPO, v igri ga ni. **A** doda se (priporočeno; nova stavba ima tudi trk, a je za ograjo); **B** ostane brez. Slika zdaj: `stavbe-visine-4000-pred-po.webp`.
+- **Vprašanje za uporabnika, prizidek ob veliki hiši** (~3930 m, lahka gradnja, 4,3 × 11,6 m, 8,7 m): BD TOPO ima hišo in prizidek ločena, tloris v igri (27,9 m, iz OSM) pa oba skupaj. **A** prizidek se nariše kot svoja lahka stavba; **B** ostane del hiše (predlog). Slike: veja `slike/izoard-2712`, mapa `prizidek`.
 
 ## Rob ceste (27. 12. 2026, krog videza 1: obcestje)
 Samo risanje (`js/world-izoard-obcestje.js`); vožnja, os, višine, bankina in ograje so enake. Slike pred in potem: veja `slike/izoard-2712`.
@@ -160,3 +160,13 @@ Samo risanje; vožnja, os, višine in ograje so enake. Slike pred in potem: veja
 - **Ostane iz skupne kode**: svetli kamni v obliki leče (`js/world-prelaz.js`, vrsta 2) in gladke skale ob vznožju vsekov (`rock()`); tu je spremenjena samo barva.
 - **Približek**: debelina plasti, barvni odtenki, oblika blazin in moč potemnitve so izbrani po videzu, ne izmerjeni; primerjava s fotografijami (krog 2) še čaka.
 - **Risanje, NIZKA** (`perf.test.mjs`): 181 klicev in 537 tisoč oglišč na sličico (krog 4: 165 in 514), največ 208 in 629 tisoč (192 in 597); referenca proge je 213 in 636 tisoč, zaloge je malo. Čas sličice v programskem izrisovalniku, 8 mest, trije zagoni vsake različice izmenično: povprečje 25 ms prej in 24 ms zdaj, razlike ni.
+
+## Tla od blizu, krog 7 (27. 12. 2026: travni šopi, prod, zaplate)
+Samo risanje; vožnja, os, višine in ograje so enake. Slike pred in potem: veja `slike/izoard-2712`, mapa `krog7`. Krog 6 (fotografije) čaka na vire.
+- **Prej**: deset najšibkejših mest (1620, 1635, 2380, 2760, 3040, 3420, 3560, 4100, 4450, 4600 m) je imelo isto napako: široka bankina do ograje in pašnik sta bila ena gladka barva s pikami. Skupna slika tal ima 8 cm na točko.
+- **Zdaj**: suhi in temni travni šopi, apnenčast prod in kamni, zaplate izhojenega proda (višje jih je več, v gozdu manj), vlažna in slamnata mesta. Strme brežine kažejo plasti apnenca namesto temne ploskve. Bankina in teren sta ista tla, brez šiva v vzorcu.
+- **Kako** (`js/world-izoard.js`, `turfTex`, `patchTex`, `ground`): dve sliki, narisani v kodi (1 cm na točko na 10 m; mehke zaplate na 31,5 m), v senčilniku obeh materialov tal te proge. Skupni senčilnik in barve oglišč ostanejo, skupne datoteke niso spremenjene. Sneg in oddaljena scena sta izvzeta.
+- **NIZKA**: slika 512, branja skupne slike so zamenjana, ne dodana (brez reliefa zrnc in brez skupne slike na bankini). Prva različica je sličico podaljšala s 26 na 35 ms, zato je popravljena.
+- **Približek**: gostota kamenja, velikost zaplat in odtenki so izbrani po videzu, ne izmerjeni.
+- **Risanje, NIZKA** (`perf.test.mjs`): 181 klicev in 537 tisoč oglišč na sličico, največ 208 in 629 tisoč, enako kot krog 5 (brez novih oglišč in klicev). Čas sličice v programskem izrisovalniku, 8 mest, trije zagoni vsake različice izmenično: povprečje 27, 27, 28 ms prej in 26, 28, 26 ms zdaj, razlike ni.
+- **Zima in noč** (2380 in 4100 m): noč je brez napak; pozimi se pri 4100 m skozi sneg vidijo blede lise trave.

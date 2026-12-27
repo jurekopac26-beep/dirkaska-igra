@@ -265,6 +265,62 @@
     return P.length / 3;
   }
 
+  /* the ground from close up (krog 7; no vertices): the shared grit is 8 cm to a point, so the wide verge and the pasture were one flat
+     colour from the chase camera. The two ground materials (the verge's and the terrain's) keep their own shader and colours and get over them a
+     picture painted here: dry tufts (r: light and dark), limestone chips and stones (g: where, b: how light), 1 cm to a point, repeated every
+     10 m, and a soft one (30 m) that says where the pasture is worn to gravel, where it is moister and where straw. The banks too steep for turf show
+     the bedded limestone. In world metres, so the verge and the terrain are one ground across their seam. */
+  function turfTex(lo) {
+    const S = lo ? 512 : 1024, cv = document.createElement('canvas'); cv.width = cv.height = S; const x = cv.getContext('2d'), R = API.rng(77140), px = S / 10;
+    const each = (cx, cy, r, f) => { for (const a of [-S, 0, S]) for (const b of [-S, 0, S]) { const X = cx + a, Y = cy + b; if (X > -r && Y > -r && X < S + r && Y < S + r) f(X, Y); } };
+    x.fillStyle = 'rgb(120,0,128)'; x.fillRect(0, 0, S, S);
+    for (let q = 0; q < 420; q++) { const r = px * (0.15 + R() * 0.5), v = 88 + R() * 70 | 0, a = 0.16 + R() * 0.2; each(R() * S, R() * S, r, (X, Y) => { const g = x.createRadialGradient(X, Y, 0, X, Y, r); g.addColorStop(0, `rgba(${v},0,128,${a})`); g.addColorStop(1, `rgba(${v},0,128,0)`); x.fillStyle = g; x.fillRect(X - r, Y - r, 2 * r, 2 * r); }); }
+    x.lineCap = 'round';   // (the tufts: a dark foot, blades leaning out of it, the lit ones last)
+    for (let q = 0; q < 2300; q++) { const cx = R() * S, cy = R() * S, h = px * (0.05 + 0.13 * R() * R() + 0.03 * R()), n = lo ? 7 : 13, B = Array.from({ length: n }, (_, k) => [R() * 6.28, h * (0.55 + R() * 0.6), k < n * 0.4 ? 40 + R() * 45 : 120 + R() * 110]), w = Math.max(0.8, px * 0.012);
+      each(cx, cy, h * 1.4, (X, Y) => { x.fillStyle = 'rgba(48,0,128,0.42)'; x.beginPath(); x.arc(X + h * 0.12, Y + h * 0.16, h * 0.62, 0, 6.29); x.fill(); for (const [a, l, v] of B) { x.strokeStyle = `rgba(${v | 0},0,128,0.85)`; x.lineWidth = w; x.beginPath(); x.moveTo(X, Y); x.lineTo(X + Math.cos(a) * l, Y + Math.sin(a) * l); x.stroke(); } }); }
+    const stone = (r, v) => { const n = 5 + (R() * 3 | 0), t = R() * 6.28, sq = 0.62 + R() * 0.35, P = Array.from({ length: n }, (_, q) => { const a = (q + R() * 0.5) / n * 6.28, m = r * (0.78 + R() * 0.35), c = Math.cos(a) * m, s = Math.sin(a) * m * sq; return [c * Math.cos(t) - s * Math.sin(t), c * Math.sin(t) + s * Math.cos(t)]; });
+      each(R() * S, R() * S, r * 2, (X, Y) => { const poly = (dx, dy, k, c) => { x.fillStyle = c; x.beginPath(); P.forEach((p, q) => x[q ? 'lineTo' : 'moveTo'](X + dx + p[0] * k, Y + dy + p[1] * k)); x.closePath(); x.fill(); };
+        poly(r * 0.3, r * 0.34, 1.05, 'rgba(46,0,90,0.75)'); poly(0, 0, 1, `rgb(120,255,${v * 0.66 | 0})`); poly(-r * 0.12, -r * 0.14, 0.74, `rgb(120,255,${v | 0})`); }); };
+    for (let q = 0; q < 3000; q++) stone(px * (0.009 + 0.017 * R()), 140 + R() * 105);
+    for (let q = 0; q < 800; q++) stone(px * (0.026 + 0.04 * R()), 150 + R() * 100);
+    for (let q = 0; q < 95; q++) stone(px * (0.07 + 0.08 * R()), 165 + R() * 85);
+    const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = lo ? 1 : 8; return t;
+  }
+  function patchTex(lo) {   // three soft noises, repeating without a seam: r gravel, g moist, b straw (lo: the clumps in it too, one look-up less)
+    const S = 128, d = new Uint8Array(S * S * 4), R = API.rng(77141), L = [6, 13, 29].map((n) => [n, Array.from({ length: n * n * 3 }, () => R())]), s = (t) => t * t * (3 - 2 * t);
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const o = (j * S + i) * 4; d[o + 3] = 255; for (let c = 0; c < 3; c++) { let v = 0; L.forEach(([n, G], k) => { const u = i / S * n, w = j / S * n, a = Math.floor(u), b = Math.floor(w), f = s(u - a), g = s(w - b), at = (p, q) => G[((q % n) * n + p % n) * 3 + c]; v += (lo ? [0.45, 0.27, 0.28] : [0.55, 0.3, 0.15])[k] * ((at(a, b) * (1 - f) + at(a + 1, b) * f) * (1 - g) + (at(a, b + 1) * (1 - f) + at(a + 1, b + 1) * f) * g); }); d[o + c] = v * 255; } }
+    const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
+  }
+  const TLA = (steep, lo) => `#include <color_fragment>
+  {
+    float izS = smoothstep( 0.82, 0.58, vIzN.y ), izW = smoothstep( 0.76, 0.9, min( vColor.r, min( vColor.g, vColor.b ) ) );   // (izS: too steep for turf; izW: snow)
+    float izK = ( 1.0 - izW )${steep ? ' * ( 1.0 - step( 1.5, vSteep ) )' : ''};
+    vec3 izT = texture2D( uIzT, vIzP.xz * 0.1 ).rgb, izQ = texture2D( uIzQ, vIzP.xz * 0.0317 ).rgb, izM = ${lo ? 'izQ.gbr - 0.5' : 'texture2D( uIzQ, vIzP.zx * 0.117 ).rgb - 0.5'};   // (izM: the clumps, 1 to 2 m)
+    izQ += ${lo ? '' : 'izM * 0.34 + '}( izT.r - 0.47 ) * 0.22;
+    float izG = smoothstep( 0.02, 0.1, vColor.g - 0.5 * ( vColor.r + vColor.b ) );   // (how green the place is: the wood's floor and the lower pasture keep more of their turf)
+    float izB = smoothstep( mix( 0.44, 0.56, izG ), mix( 0.53, 0.66, izG ), izQ.r );   // worn to gravel
+    vec3 izC = diffuseColor.rgb * mix( vec3( 1.0 ), vec3( 0.7, 0.8, 0.68 ), smoothstep( 0.5, 0.66, izQ.g ) ) * mix( vec3( 1.0 ), vec3( 1.12, 1.08, 1.0 ), smoothstep( 0.48, 0.64, izQ.b ) );
+    izC = mix( izC, vec3( 0.62, 0.59, 0.52 ) * ( 0.72 + 0.5 * izT.r ), izB * 0.74 );
+    izC *= ( 1.0 + 0.7 * izM.g ) * mix( 0.36 + 1.36 * izT.r, 0.8 + 0.42 * izT.r, izB );
+    izC = mix( izC, vec3( 0.9, 0.885, 0.84 ) * izT.b, izT.g * mix( 0.3, 0.92, izB ) );
+    if ( izS > 0.0 ) {
+    float izA = abs( vIzN.x ) > abs( vIzN.z ) ? vIzP.z : vIzP.x;
+    vec3 izR = texture2D( uIzQ, vec2( izA * 0.021, vIzP.y * 0.19 ) ).rgb, izU = texture2D( uIzT, vec2( izA * 0.13, vIzP.y * 0.3 ) ).rgb;
+    vec3 izL = mix( vec3( 0.5, 0.48, 0.43 ), vec3( 0.74, 0.7, 0.6 ), smoothstep( 0.36, 0.64, izR.r ) ) * ( 0.62 + 0.62 * izU.r ) * mix( 1.0, 0.68, smoothstep( 0.6, 0.7, izR.g ) );
+    izC = mix( izC, izL, izS * mix( 0.8, 0.45, izG ) );
+    }
+    diffuseColor.rgb = mix( diffuseColor.rgb, izC, izK );
+  }`;
+  function ground(m, U, key, steep, lo) {   // (what the new picture makes needless goes out of the shared shader: the grit's second, large copy; on the phones' tier its relief and the verge's grit too)
+    const prev = m.onBeforeCompile;
+    m.onBeforeCompile = (sh, r) => { if (prev) prev.call(m, sh, r); Object.assign(sh.uniforms, U);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vIzP;\nvarying vec3 vIzN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvIzP = position; vIzN = normal;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uIzT;\nuniform sampler2D uIzQ;\nvarying vec3 vIzP;\nvarying vec3 vIzN;').replace('#include <color_fragment>', TLA(steep, lo));
+      sh.fragmentShader = sh.fragmentShader.replace(/\* mix\( 1\.0, texture2D\( map, vUv \* 0\.173[^;]*0\.55 \);/, ';');
+      if (lo) sh.fragmentShader = steep ? sh.fragmentShader.replace(/^\s*pkE = \( pkT\.g .*$/m, '') : sh.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.rgb *= 0.91;'); };
+    m.customProgramCacheKey = () => lo ? key + '-lo' : key; m.needsUpdate = true;
+  }
+
   let LO = false;   // (the phones' tier: a third of the stones; set by the builder below before the passes' world runs)
   const baseX = LK.extra;
   LK.extra = function (o) {
@@ -283,6 +339,12 @@
   World.ext.izoard = (scene, tex, opts) => {
     LO = !!(opts && opts.tier === 0);
     const out = PREV(scene, tex, opts), FAR = out && out.dyn && out.dyn.irFar;
+    if (out && out.ground && out.root) {   // (each build has its own two materials: no other world is touched)
+      const U = { uIzT: { value: turfTex(LO) }, uIzQ: { value: patchTex(LO) } }, grit = API.vrGritTex && API.vrGritTex(), tm = out.ground.children[0] && out.ground.children[0].material, done = new Set(); out.ownTex.push(U.uIzT.value, U.uIzQ.value);
+      if (tm && tm.customProgramCacheKey() === 'pkGround2') { ground(tm, U, 'pkGround2-izoard', true, LO); done.add(tm); }
+      out.root.traverse((m) => { const g = m.isMesh && m.material; if (g && !done.has(g) && g.isMeshLambertMaterial && g.vertexColors && !g.transparent && g.map && g.map === grit) { ground(g, U, 'izVerge', false, LO); done.add(g); } });
+      if (out.stats) out.stats.izTla = done.size;
+    }
     if (FAR && CASSE && API.T && API.T.def.farDem) { const s = casse(FAR, API.T, API.VR.D.base, opts && opts.tier === 0); if (out.stats) Object.assign(out.stats, { casseVerts: s.verts, casseNeedles: s.needles }); }
     return out;
   };
