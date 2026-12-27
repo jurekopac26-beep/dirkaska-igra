@@ -147,7 +147,8 @@
       pts.push(p[n - 1]);
       const ob = pts.map(([x, z]) => { const nn = nrNear(x, z); return nn.i >= 0 && nn.dd < 8 && brVrata(nn.i, nn.lat, VR); });   // (by a gate: the points every metre)
       for (let q = pts.length - 2; q >= 0; q--) if (ob[q] || ob[q + 1]) { const [ax, az] = pts[q], [bx, bz] = pts[q + 1], m = Math.ceil(Math.hypot(bx - ax, bz - az)), add = []; for (let t = 1; t < m; t++) add.push([lerp(ax, bx, t / m), lerp(az, bz, t / m)]); pts.splice(q + 1, 0, ...add); }
-      let prev = -1, along = 0; const on = naCesti ? pts.map(na) : null;
+      let prev = -1, along = 0; const on = naCesti ? pts.map(na) : null, uf = pts.map(() => 1);
+      if (on) for (const s of [1, -1]) for (let q = s > 0 ? 0 : pts.length - 1, d = 99; q >= 0 && q < pts.length; q += s) { const o = pts[q - s]; d = on[q] ? 0 : o ? d + Math.hypot(pts[q][0] - o[0], pts[q][1] - o[1]) : 99; uf[q] = Math.min(uf[q], clamp((d - 1) / 14, 0, 1)); }   // (the sandy shoulders narrow to nothing over the last 15 m before a mouth, which has none)
       for (let q = 0; q < pts.length; q++) {
         const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
@@ -160,7 +161,7 @@
           if (lat > 0 && Math.abs(c) > 0.8) ed[c > 0 ? 0 : 1] = -Math.sign(c) * (nn.dd - 2);
         }
         // (its shoulders: worn, sandy ground beside the asphalt, 0.35-1 m wide, not under the barrier; at the gates none)
-        const sh = [0, 1].map(j => { const e = ed[j], sg = j ? 1 : -1; if (gate) return e; let wd = 0.35 + 0.65 * brH(x, z, 11 + j); if (ni >= 0 && nd < HW + 3 && Math.abs(e) < HW + 0.01) { const la = ((x + nx * e - T.px[ni]) * T.nx[ni] + (z + nz * e - T.pz[ni]) * T.nz[ni]) * Math.sign(nn.lat || 1), lc = Math.abs(nn.lat); if (la < lc) wd = Math.min(wd, Math.max(0, nd - (lc - la) - 0.2)); } else if (Math.abs(e) < HW) wd = Math.min(wd, 0.2); return e + sg * wd; });
+        const sh = [0, 1].map(j => { const e = ed[j], sg = j ? 1 : -1; if (gate) return e; let wd = (0.35 + 0.65 * brH(x, z, 11 + j)) * uf[q]; if (ni >= 0 && nd < HW + 3 && Math.abs(e) < HW + 0.01) { const la = ((x + nx * e - T.px[ni]) * T.nx[ni] + (z + nz * e - T.pz[ni]) * T.nz[ni]) * Math.sign(nn.lat || 1), lc = Math.abs(nn.lat); if (la < lc) wd = Math.min(wd, Math.max(0, nd - (lc - la) - 0.2)); } else if (Math.abs(e) < HW) wd = Math.min(wd, 0.2); return e + sg * wd; });
         const os = [sh[0], ed[0], ed[0] + 0.5, ed[1] - 0.5, ed[1], sh[1]];
         let row = os.map((o, j) => { const px = x + nx * o, pz = z + nz * o; return gate ? brObOgraji(px, pz, vergeAt) : [px, nrGround(px, pz) + (j === 0 || j === 5 ? 0.05 : 0.08), pz]; });   // (left to right in the way's direction: (nx, nz) its right)
         const znotraj = gate && row.every(p => p[3]); if (znotraj && prev < 0) continue;   // (wholly inside the barrier: one row closes the road along it)
@@ -168,7 +169,7 @@
         if (zs && Math.hypot(x - zx, z - zz) < 6) prev = -1;
         else {
           const soil = (j) => { const w = 0.95 + 0.35 * brH(x, z, j); return [1.2 * w, 1.02 * w, 0.74 * w]; };
-          const wear = (j) => { const w = 0.35 + 0.5 * brH(x, z, j); return [col[0] + (1.28 - col[0]) * w, col[1] + (1.16 - col[1]) * w, col[2] + (0.94 - col[2]) * w]; };
+          const wear = (j) => { const w = (0.35 + 0.5 * brH(x, z, j)) * uf[q]; return [col[0] + (1.28 - col[0]) * w, col[1] + (1.16 - col[1]) * w, col[2] + (0.94 - col[2]) * w]; };
           const r = rb.row(row, [soil(4), wear(0), col, col, wear(1), soil(5)], os.map(o => [(o + HW) / 4, along / 4]));
           if (prev >= 0) for (let j = 0; j < 5; j++) rb.link(prev, r, j, j + 1); prev = znotraj ? -1 : r;
         }
@@ -538,7 +539,8 @@
       pitBox: [-160, 50, -1], pitTower: 0, mow: 0.3, vg: [0.96, 0.98, 0.76],   // (the pit garages on the left of the main straight, under the main grandstand, as long as the building in OSM, way 442694158: 162 m before the line to 53 m after it; race control stays at the line; the coarse tropical turf hardly shows the mower's stripes; no farms by the circuit)
       woods: BR_WOODS, build: brBuild, extra: brExtra, pad: brPad, lane: true, fl: { th: TH }, ck: 2, tableEnkrat: true, roTaper: [14, 10],
       ustjeAsfalt: [845, 960, 1264, 1445, 1531, 2864, 3152, 3409, 3599, 4009, 4152],   // (the mouths, def.stranske's metres, in the service roads' asphalt instead of pale gravel: the user's decision of 23 December 2026)
-      vrata: [[1717, -1, 3.3, 1708, 1734], [2182, 1, 3.3, 2158, 2218], [2461, 1, 3.3, 2454, 2470], [2814, -1, 3.3, 2798, 2826], [3575, 1, 3.3, 3557, 3593], [3757, -1, 3.3, 3737, 3766], [3739, 1, 3.3, 3733, 3748], [4223, 1, 3.3, 4217, 4230]],   // (roTaper: the asphalt run-offs' ends widen over 14 m, the green band goes round a kerb over 10 m, instead of in one step; tableEnkrat: one set of braking boards a corner, not a second beside Track.brakeBoards; ck: chunks twice as big: fewer draws where much of the circuit is in view)
+      vrata: [[1606, -1, 3.3, 1575, 1640], [1717, -1, 3.3, 1708, 1734], [2182, 1, 3.3, 2158, 2218], [2461, 1, 3.3, 2454, 2470], [2814, -1, 3.3, 2798, 2826], [3575, 1, 3.3, 3557, 3593], [3757, -1, 3.3, 3737, 3766], [3739, 1, 3.3, 3733, 3748], [4223, 1, 3.3, 4217, 4230],
+        [2294, 1, 3.5, 2284, 2306], [2565, 1, 3.3, 2559, 2570], [2586, 1, 3.3, 2582, 2592], [2631.5, 1, 3.3, 2628, 2636], [2684.5, 1, 4.4, 2676, 2692], [2850, -1, 4.6, 2840, 2861], [3383.5, -1, 3.5, 3377, 3390], [3637.3, 1, 3.5, 3630, 3644], [3819, -1, 4.4, 3808, 3830]],   // (roTaper: the asphalt run-offs' ends widen over 14 m, the green band goes round a kerb over 10 m, instead of in one step; tableEnkrat: one set of braking boards a corner, not a second beside Track.brakeBoards; ck: chunks twice as big: fewer draws where much of the circuit is in view)
       flags: { stand: [{ th: 0.8, tm: 0.2 }, { th: 0.7, tm: 0.15, rb: 0.15 }], ga: { th: 0.8, tm: 0.2 }, camp: { th: 0.85, tm: 0.15 }, pole: 'th', podium: 'th' },
       vid: [], poles: [-250, 200, 1], runoff: ['BURIRAM', 'ISAN', 'THAILAND'], straight: [-260, 160, 1],
       farm: { wall: [0.94, 0.92, 0.86], roof: [0.62, 0.3, 0.22], end: [0.9, 0.88, 0.82], barn: [0.55, 0.45, 0.35], barnRoof: [0.62, 0.3, 0.22], barnEnd: [0.52, 0.42, 0.32] },
