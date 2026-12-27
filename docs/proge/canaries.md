@@ -66,6 +66,12 @@ Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js`, lasten sv
   - Zelene in rjave enobarvne zaplate na pasu med asfaltom in oviro se ne rišejo več: prekrivale so zemljo in travo. Dlje od ceste imajo barvo tal pod seboj, tudi kjer so vozlišča tal redka.
   - **Približek**: raziskava ima listje in rdečerjavo glino, količina listja in lega listov pa sta brez vira.
   - Poraba pri NIZKA: 204 klicev in 679 tisoč oglišč na sličico, največ 216 in 837 tisoč (`perf.json`: 197, 663, 209, 804); čas sličice enak kot na `main` v mejah merjenja (−1,9 %).
+- **Videz, krog 4: značaj kraja** (27. 12. 2026). Samo videz v `js/world-canaries.js`; cesta, višine, ovira in fizika nespremenjene. Slike: veja `slike/canaries-2712`. Viri vrst: `canaries-raziskava.md`.
+  - Drevesa deževnega gozda: namesto gladkih krogel krošnja iz sedmih šopov listja v treh višinah, svetlejša zgoraj in temnejša spodaj, na visokem golem deblu.
+  - Nove vrste: gorska palma (v gozdu, višje pogostejša), trobentovec (ob cesti in na jasah), afriški tulipanovec z oranžnimi cvetovi (redek, ob cesti).
+  - Podrastje iz širokih listov in praproti namesto skupnih okroglih grmov; med gozdom in cesto ter na strmih brežinah drevesne praproti, mečaste praproti, helikonije, divje banane in grmi.
+  - **Približek**: gostota, velikost in lega posameznih rastlin so brez vira.
+  - Poraba pri NIZKA, prej → potem: klici 204 → 210 (največ 216 → 232), oglišča 679 → 674 tisoč (največ 837 → 824 tisoč), čas risanja v JS 2,75 → 2,85 ms na sličico.
 - **Približki**: obrisi hiš so iz OSM; hiše in stavbe, ki jih v OSM ni (avtobusno zavetišče ob startu, zid pri 4.200 m levo), so približek brez vira; 37 hiš ob oviri je do 10 m dlje od ceste kot v resnici; drevesa, palme, grmovje in hiše so razporejeni po rabi tal in obrisih iz OSM, ne po resničnih legah; hiše so generične.
 - **Pravno**: samo zemljepisna imena (Canaries, Anse La Verdue, Anse La Raye, Sveta Lucija); brez imen gora po osebah, lokalov in trgovin ob cesti.
 

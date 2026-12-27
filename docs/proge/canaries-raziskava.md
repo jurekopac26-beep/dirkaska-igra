@@ -8,8 +8,13 @@
 - **Copernicus DEM GLO-30**: teren in višine (vas 0–45 m, greben 177 m, dolina 82 m).
 - **ESA WorldCover 2021** (CC BY 4.0): drevesa ob vsej cesti (razred 10), pozidano v vasi.
 - **High Resolution Canopy Height Maps** (Meta, WRI, CC BY 4.0): krošnje ob cesti 8–18 m, najvišje med 900 in 1.500 m (zato tam ime »Deževni gozd«).
+- **Rastlinske vrste, 4. krog videza** (27. 12. 2026; prebrani izvlečki iskanja, ne cele strani; samo dejstva o vrstah, brez slik):
+  - FAO, `fao.org/4/x6689e/X6689E19.htm`: spodnji montanski deževni gozd Svete Lucije, krošnje 30–40 m; gommier (Dacryodes excelsa), Sloanea, Licania ternatensis, gorska palma (palmiste, Euterpe globosa).
+  - Wikipedia in One Earth, »Windward Islands moist forests«: Dacryodes, Sloanea, Amanoa; izkrčene površine zaraščata trobentovec (Cecropia schreberiana) in Miconia mirabilis.
+  - WWF, ekoregija NT0179: na degradiranih mestih Privetrnih otokov pogosti nasadi palm in drevesnih praproti.
+  - `caribbeaninvasives.org` in IUCN GISD: afriški tulipanovec (Spathodea campanulata) je na Sveti Luciji invaziven, ob cestah in na motenih tleh.
 
-Vsi viri so že v `README.md` pod »Zasluge«.
+Podatkovni viri so že v `README.md` pod »Zasluge«.
 
 ## Kaj iz podatkov
 
@@ -33,3 +38,4 @@ Vsi viri so že v `README.md` pod »Zasluge«.
 - Vas in zaliv (15. 12. 2026): barva peska ni v OSM (ni `surface` ne barve); vzeta je sivo-rjava vulkanska, kot je splošno na zahodni obali otoka. Širine ulic (4,6 / 4,0 / 3,6 / 3,2 m, pot 1,8 m) so po vrsti ceste, ker OSM nima `width`. Pomol: material, višina nad morjem (1,3 m), stebri in stebrički so splošni; obris in dolžina sta iz OSM. Pirogi ob pomolu: število, barve in lege izmišljene.
 - Zvok: vas in zaselek (`VAS`), zemljepisna širina 13,91° za murne in škržate (`PLACE`); morje in galebi iz `def.sea`.
 - Stranske ceste (21. 12. 2026): potek, vrsta in priključki so iz OSM. Kjer OSM nima `surface`, velja: ulice (`residential`, `unclassified`) asfalt, `service` beton, `track` zemlja, `footway`/`path` utrjena pot. Kjer nima `width`, je širina po vrsti ceste. Barva zemlje je približek (rdečerjava vulkanska glina); stožci zapore so po splošni praksi.
+- Videz, krog 4 (27. 12. 2026): vrste po virih zgoraj, delež, velikost in lege posameznih rastlin so približek. Bambus, liane in epifiti nimajo vira, zato jih ni.
