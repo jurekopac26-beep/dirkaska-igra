@@ -31,7 +31,8 @@
 //    round them, to a brown-black, 40 % darker or more in the dent's deep half; a reddish black's too); a pit stop's repair brings its
 //    colour back (black paint walked back along its way: at none of the 16 steps newly glass to the shader); an open car's paint never
 //    darkened so
-// 12. P6 · the crumple zone: a head-on knock over 50 km/h shortens the nose 0.4-0.7 m, the bonnet bows, the front wheels go back; the cabin as it was
+// 12. P6 · the crumple zone: a head-on knock over 50 km/h shortens the nose 0.4-0.7 m, the bonnet bows, the front wheels go back; the cabin as it was;
+//    of two cars each by its share of the closing speed by the two weights (question 700-trki-vdrtina = A), a light rival struck by a heavy car too
 // In two parts (24. 12. 2026: whole it ran over 38 min on a slow GitHub machine and was stopped): part 1 points 1-6, 8-10 and the marks (P4),
 // part 2 points 11, 12 (P6) and 7.
 //   node tests/browser/crash.test.mjs   (part 1), node tests/browser/crash-2.test.mjs   (part 2)
@@ -689,6 +690,28 @@ try {
     kits.push(Z[0].kit);
   }
   T.check('P6 crumple zone: one of the bodies above is an older one without a kit (the fallback covered)', kits.includes(false), JSON.stringify(kits));
+  // P6 by the two weights (question 700-trki-vdrtina = A, »Po masi«): a car's knock folds a nose by the closing speed times its share (the core's
+  // fxShOf, set by fxSrc: tests/trki.test.js): a heavy car's (0.28) not at all at 60 km/h, two alike's as a wall's, a light car's (1.72) to the end, at
+  // 36 km/h too, where two alike's stay whole; a wall's by the whole speed whatever a car's share in the same frame; built again mid-race the same.
+  // A rival still one mesh: a light one struck so is taken apart and folded though its damage is a graze's (XUN), one alike struck as hard is not
+  {
+    const bw = await run({ xBody: 1, xPaint: 1, carDet: 'normal', carId: 'rally' }, () => {
+      const g = window.__game, R = g.race, P = R.player, [A, B] = R.cars.filter(c => c !== P), V = (c) => Render.viewOf(c), out = {};
+      for (const c of R.cars) { c.locked = true; c.vx = 0; c.vz = 0; c.inThr = 0; }
+      [A, B].forEach((c, i) => { c.x = P.x + Math.cos(P.h) * (9 + 7 * i); c.z = P.z + Math.sin(P.h) * (9 + 7 * i); c.y = P.y; c.px = c.x; c.pz = c.z; });   // (ahead of the player, in the picture)
+      const fr = (n) => { for (let i = 0; i < n; i++) Render.frame(0.016, 1, P, 'chase', {}); }, Lt = (c) => { const x = V(c).xc; return x && x.cz ? +x.cz.Lt.toFixed(3) : 0; };
+      const car = (c, o, sp, sh, amt) => { Core.fxSrc(c, o, sp, sh); c.fxCar = sp; Core.applyDamage(c, amt, c.m.len / 2, 0.3 * c.m.wid / 2); };
+      fr(3); const st = (c) => ({ mrg: !!V(c).mrg, xOn: !!V(c).xOn, wait: V(c).dRe ? V(c).dRe.length : 0, Lt: Lt(c), dmg: +c.dmg.toFixed(3) });
+      out.A0 = st(A); out.B0 = st(B); car(A, P, 12, 1.72, 0.02); car(B, P, 16.7, 1, 0.02); fr(4); out.A = st(A); out.B = st(B);
+      for (const [k, sp, sh] of [['heavy', 16.7, 0.28], ['alike', 16.7, 1], ['light', 16.7, 1.72], ['alike36', 10, 1], ['wall', 3, 0.28], ['light36', 10, 1.72]]) {
+        R.repairCar(P); fr(2); if (k === 'wall') P.fxWall = 16.7; car(P, A, sp, sh, 0.15); fr(1); out[k] = Lt(P); }
+      const v0 = V(P); Render.setCrash({ body: 1, paint: 1, parts: 0, detail: 'full' }); fr(40); out.built = V(P) !== v0; out.again = Lt(P); return out; });
+    const W = bw.r, J = JSON.stringify(W) + ' ' + bw.errors.slice(0, 3).join(' | ');
+    T.check('P6 by the two weights: at 60 km/h a heavy car\'s nose keeps its shape, two alike\'s fold as a wall\'s, a light car\'s to the end; at 36 km/h only the light car\'s folds; a wall\'s by the whole speed; a view built again has the same nose',
+      W.heavy === 0 && W.alike >= 0.4 && W.light === 0.7 && W.alike < W.light && W.alike36 === 0 && W.wall === W.alike && W.light36 > W.alike && W.light36 <= W.light && W.built && Math.abs(W.again - W.light36) < 0.01 && !bw.errors.length, J);
+    T.check('P6 by the two weights: a rival in one mesh, a graze\'s damage: a light one struck by a heavy car is taken apart and folded; one alike struck as hard stays one mesh, its dent waiting',
+      W.A0.mrg && W.A0.xOn && W.B0.mrg && W.B0.xOn && W.A.dmg > 0 && W.A.dmg < 0.05 && !W.A.mrg && W.A.Lt === 0.7 && W.B.dmg > 0 && W.B.dmg < 0.05 && W.B.mrg && W.B.wait === 1 && W.B.Lt === 0, J);
+  }
   // an older body's panels (boxes over the skin: the bonnet, the front bumper, the front wings) go back with the nose the crumple zone
   // shortened: none stands out ahead of the skin more than as built, the bonnet's rear edge at the windscreen where it was (shorter and
   // steeper, not pushed into the screen); a pit repair has them as built before the car is built afresh; a kit car and the LM: none of it

@@ -53,6 +53,8 @@
 //   car is in the race) at a change of the settings: a friend's car into the local one ends as Simulacija's); the safety car (c.sc: a knock
 //   never takes its grip, beside it the same knock without the mark); races (as the other versions, and no launch: no knock gives a car more
 //   than 8 m/s in a step, none faster than in the other versions, none turning faster than 9 rad/s)
+// - what the marks and the crumple zone need of a knock (js/render.js; nothing in the race reads it): the paint of the strongest knock of a step
+//   (fxK) and the car's share of it by the two weights (fxShOf, question 700-trki-vdrtina = A: 1 for two alike, for a thing and in cv 1-5)
 // - Nastavitve (the user's buttons, 10. 11. 2026): the game's default is Realistična (js/game.js DEF, the one-time move tdgp-defaults-v6,
 //   the rows of index.html: Trki Realistično / Kot zdaj, the older versions in Preizkus), the core's own stays Simulacija (the references
 //   of the drive do not move); Odpadli deli: Izklop is Core TX.deb 0, never with a friend
@@ -1075,11 +1077,38 @@ for (const tid of ['spa', 'bathurst']) {
       if (own) { C.fxSrc(c, null, 20); c.fxCar = 20; }
       const w = (R.m.wid + O.m.wid) * 0.5 - 0.05, s = 6; O.place(R.x - Math.sin(R.h) * w, R.z + Math.cos(R.h) * w, R.h); O.y = R.y; O.vx = Math.sin(R.h) * s; O.vz = -Math.cos(R.h) * s;
       r._tlStep(DT, false);
-      const o = { c: C.fxKOf(c), cf: c.fxCar, O: C.fxKOf(O), of: O.fxCar, col: O.color, R: C.fxKOf(R), rf: R.fxCar }; R.fxCar = o.of; o.Rh = C.fxKOf(R); return o; } finally { Math.random = orig; } });
+      const o = { c: C.fxKOf(c), cf: c.fxCar, O: C.fxKOf(O), of: O.fxCar, col: O.color, R: C.fxKOf(R), rf: R.fxCar, cs: C.fxShOf(c), Os: C.fxShOf(O), mO: O.m.mass + (O.tl ? O.tl.m.mass : 0), mR: R.m.mass }; R.fxCar = o.of; o.Rh = C.fxKOf(R); o.Rs = C.fxShOf(R); return o; } finally { Math.random = orig; } });
     const a = rig(false), b = rig(true);
     ok(`${nm}: a car knocks a trailer: the tractor's fxK is that car's paint, the car's null (a trailer has none), the trailer's fxCar and its entry cleared together (nothing known with its fxCar put back by hand); a tractor with a stronger knock of its own keeps its own (null), the trailer's cleared all the same`,
       a.col != null && a.of > 3 && a.cf === a.of && a.c === a.col && a.O === null && a.rf === 0 && a.R === undefined && a.Rh === undefined && b.cf === 20 && b.c === null && b.O === null && b.rf === 0 && b.R === undefined && b.Rh === undefined,
       `fxCar ${a.of.toFixed(1)}: the tractor ${String(a.c)}, the car ${String(a.O)}, the trailer ${String(a.R)} / ${String(a.Rh)}; with its own knock of 20: ${String(b.c)}, ${String(b.R)} / ${String(b.Rh)}`);
+    // (its share with it, by the trailer's weight and the car's, that car's own trailer with it: a tanker as well here; the tractor's own knock of 20 off a thing keeps its 1)
+    const w = nm === 'Realistična' ? 2 * a.mO / (a.mO + a.mR) : 1;
+    ok(`${nm}: that knock's share (fxShOf) goes to the tractor too, ${nm === 'Realistična' ? 'by the trailer\'s weight and the car\'s with its own trailer, the car\'s the rest of 2' : '1 and 1 as in every older version'}; a tractor with a stronger knock of its own keeps its own (1), the trailer's cleared all the same`,
+      (nm !== 'Realistična' || Math.abs(w - 1) > 0.05) && Math.abs(a.cs - w) < 1e-9 && Math.abs(a.Os - (2 - w)) < 1e-9 && a.Rs === 1 && b.cs === 1 && b.Rs === 1,
+      `the car and its own trailer ${a.mO} kg, the trailer ${a.mR} kg: the tractor ${f(a.cs, 3)}, the car ${f(a.Os, 3)}, the trailer ${f(a.Rs, 3)}; with its own knock ${f(b.cs, 3)}, ${f(b.Rs, 3)}`);
+  }
+  // how hard each of the two was struck (fxShOf: fxCar times it folds its nose, js/render.js xCrush; question 700-trki-vdrtina = A, »Po masi«): two
+  // alike 1 and 1 to the bit, BURJA R7 into KAMEN PUŠČAVA (7000 kg) 1.72 and 0.28, twice the other's part of the pair's weight, whichever of them
+  // drives, whichever is the first of the pair, in the race's knock and in the run's own (crashCollide); 1 and 1 in the other versions
+  const shares = (tx, ia, ib, how) => test(tx, () => { const A = HC.mkCar(ia, { v: 0 }), B = HC.mkCar(ib, { v: 0 }); B.place(0, 0, 0); A.place(-((A.m.len + B.m.len) * 0.5 - 0.02), 0, 0); if (how === 'back') B.vx = -12; else A.vx = 12;
+    if (how === 'run') for (const c of [A, B]) c.ck = { gl: 0, m: c.m.mass };
+    for (const c of [A, B]) { c.fxCar = 0; C.fxKOf(c, true); }
+    if (how === 'run') C.crashCollide(A, B); else if (how === 'swap') C.carCollide(B, A); else C.carCollide(A, B);
+    const M = A.m.mass + B.m.mass; return { a: C.fxShOf(A), b: C.fxShOf(B), fx: Math.min(A.fxCar, B.fxCar), wa: 2 * B.m.mass / M, wb: 2 * A.m.mass / M }; });
+  for (const [nm, tx] of [['Simulacija', SIM], ['Realistična', REAL], ['Stara', { cv: 5 }]]) {
+    const hows = ['', 'swap', 'back', 'run'], eq = hows.map(h => shares(tx, 'rally', 'rally', h)), un = hows.map(h => shares(tx, 'rally', 'kamen', h)), kr = nm === 'Realistična';
+    ok(`${nm}: the share of a knock (fxShOf): two alike 1 and 1${kr ? ', BURJA R7 into KAMEN PUŠČAVA by the two weights (about 1.72 and 0.28, together 2)' : ', and BURJA R7 into KAMEN PUŠČAVA the same'}, whichever drives, whichever is the first of the pair, in the run's own knock too`,
+      eq.every(o => o.fx > 3 && o.a === 1 && o.b === 1) && un.every(o => o.fx > 3 && (kr ? Math.abs(o.a - o.wa) < 1e-9 && Math.abs(o.b - o.wb) < 1e-9 && o.a > 1.6 && o.b < 0.4 : o.a === 1 && o.b === 1)),
+      `alike ${eq.map(o => f(o.a) + '/' + f(o.b)).join(', ')}; unlike ${un.map(o => f(o.a) + '/' + f(o.b)).join(', ')}`);
+  }
+  // it holds as the paint does: the strongest knock's, only for the fxCar it was set at (else 1), 1 off a thing; beside the car (no new field in a race's recorded state)
+  {
+    const r = test(REAL, () => { const P = HC.mkCar('rally', { v: 0 }), A = HC.mkCar('kamen', { v: 0 }); P.fxCar = 0; C.fxKOf(P, true); const keys = Object.keys(P).join(), o = [C.fxShOf(P)];
+      C.fxSrc(P, A, 10, 1.7); P.fxCar = 10; o.push(C.fxShOf(P)); C.fxSrc(P, A, 6, 0.3); o.push(C.fxShOf(P)); P.fxCar = 0; o.push(C.fxShOf(P)); P.fxCar = 11; o.push(C.fxShOf(P)); P.fxCar = 10; o.push(C.fxShOf(P));
+      C.fxSrc(P, A, 12, 0.3); P.fxCar = 12; o.push(C.fxShOf(P)); C.fxSrc(P, null, 14); P.fxCar = 14; o.push(C.fxShOf(P)); return { o, plain: Object.keys(P).join() === keys }; });
+    ok('Realistična: the share holds as the paint does: 1 with nothing known, the strongest knock\'s (a weaker one after it changes nothing, a stronger one takes over), 1 with fxCar cleared or raised by hand, 1 off a thing; kept beside the car (no new field)',
+      r.o.join() === '1,1.7,1.7,1,1,1.7,0.3,1' && r.plain, r.o.join(', '));
   }
 }
 

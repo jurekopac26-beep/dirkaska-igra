@@ -774,7 +774,9 @@ Slike: `docs/slike/trki-m4/vogal-200-1-2.jpg` (možnosti 1 in 2), `docs/slike/tr
 
 Na slikah je fizika Nova. Pošteno: cilj 20–40° je učbeniški izračun, meritev iz resničnosti za visoke hitrosti ni bilo mogoče najti. Na nadgradnji trkov (`trki/nadgradnja-2512`) so številke skoraj enake (razlika do 3°). Številke: `docs/trki-realizem.md`, »Trki M4«, »Predlogi«, 1.
 
-### `trki-m4-vdrtina` (27. 12. 2026, veja `trki/m4-realizem-2512`, jure.kopac26)
+### `trki-m4-vdrtina` (27. 12. 2026, veja `trki/m4-realizem-2512`, jure.kopac26) — **odločeno 27. 12.: 2**
+
+**Odločeno 27. 12.: 2** (stran Odločitve, `700-trki-vdrtina` = A, »Po masi«). Izvedeno na veji `trki/m4-realizem-2512` v obeh fizikah vožnje; spremeni se samo videz nosu, vožnja in škoda sta enaki. Enako težka avta se zmečkata kot prej, promet ostane, kot je. Lahek tekmec, ki ga čelno zadeneš s tovornjakom, se po novem tudi zmečka (pri 60 km/h prej 0, zdaj 0,70 m). Številke: `docs/trki-realizem.md`, »Trki M4«, »Predlogi«, 2.
 
 **Globina zmečkanine: lahek avto v težko vozilo.** Ko avto s 60 km/h čelno trči v 7-tonski tovornjak, se nosova obeh zmečkata enako globoko (vsak za 0,67 m). V resnici se zmečka predvsem lahki avto (približno 0,55 proti 0,09 m). Velja samo za skrajšanje nosu; vdrtine drugod ureja nadgradnja trkov. Kako naj bo?
 

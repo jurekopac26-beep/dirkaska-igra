@@ -1867,7 +1867,7 @@ Za vse velja:
   - kar je vdolbina gruče že potisnila nazaj, se šteje;
   - pokrov motorja se na sredini izboči navzgor (do pol globine), sprednji kolesi gresta nazaj z nosom, žarometi (sij) tudi;
   - kabina za pregrado ostane, kot je (manj kot 2 cm več kot sama vdolbina).
-- Hitrost je `fxWall` ali `fxCar` jedra (enako kot pri sledeh P4); pod 14 m/s, pri trku od zadaj in pri starih vdolbinah se ne zgodi nič.
+- Hitrost je `fxWall` ali `fxCar` jedra (enako kot pri sledeh P4); pod 14 m/s, pri trku od zadaj in pri starih vdolbinah se ne zgodi nič. Od 27. 12. 2026 je pri trku dveh avtov (Realistična) pomnožena še z deležem po masi (odločitev `700-trki-vdrtina`; »Trki M4«, »Predlogi«, 2).
 - **Kolibri, Medved, Kozorog in Lev R** imajo svojo tabelo poškodb in uporabnikovo odločitev 3B (konec ne globlje od 0,3 m do 70 %), zato jih P6 preskoči.
 - **Omejitve:** škatla trkov jedra ostane dolga kot prej (fizika se ne spreminja); senca in oddaljena mreža sta iz celega telesa.
 - Test: `browser/crash.test.mjs` 12 (tornado in rally).
@@ -2794,9 +2794,9 @@ Vrtenje po trku je v različici Realistična povsod omejeno na 9 rad/s (516 °/s
 
 Hitrosti po trku se spremenijo za največ 3 km/h (v enem prizoru za 7), zasuk avta za največ 9°, ker gume presežek vrtenja pojedo že v prvih 0,1 s (`avto-avto.js --cv 6`). Klasična fizika in starejše različice so enake kot prej.
 
-### Predlogi (27. 12. 2026: 1 izvedeno v fiziki Nova, 2 čaka na odločitev, 3 odločeno, umeritev po združitvi)
+### Predlogi (27. 12. 2026: 1 izvedeno v fiziki Nova, 2 izvedeno, 3 odločeno, umeritev po združitvi)
 
-Vprašanja so v `docs/vprasanja.md`: `trki-m4-vogal` in `trki-m4-vdrtina` s slikami, `trki-m4-vzdrzljivost` brez njih (razlika je samo v tem, kako hitro raste škoda); na strani Odločitve so `699-trki-vogal`, `700-trki-vdrtina` in `701-trki-vzdrzljivost`. Klasična fizika se ne spreminja (O-23-4), zato izbrani različici 1 in 3 veljata samo za fiziko Nova. Kjer ni zapisano drugače, je izmerjeno na poskusni združitvi te veje z osnovo `56c3cd979` (prenovljena fizika Nova), rally v rally, brez vnosa.
+Vprašanja so v `docs/vprasanja.md`: `trki-m4-vogal` in `trki-m4-vdrtina` s slikami, `trki-m4-vzdrzljivost` brez njih (razlika je samo v tem, kako hitro raste škoda); na strani Odločitve so `699-trki-vogal`, `700-trki-vdrtina` in `701-trki-vzdrzljivost`. Klasična fizika se ne spreminja (O-23-4), zato izbrani različici 1 in 3 veljata samo za fiziko Nova; izbrana različica 2 je samo videz nosu (vožnja in škoda se ne spremenita), zato velja v obeh. Kjer ni zapisano drugače, je izmerjeno na poskusni združitvi te veje z osnovo `56c3cd979` (prenovljena fizika Nova), rally v rally, brez vnosa.
 
 **1. Udarec v zadnji vogal pri visoki hitrosti. Odločeno 27. 12. 2026: različica 3 (`699-trki-vogal` = C); izvedeno, samo v fiziki Nova.** Prag, pri katerem zadnje gume popustijo (`kGripR`), je rasel s hitrostjo vožnje brez konca, zato isti udarec pri 200 km/h zadetega avta skoraj ni zasukal. Cilj (učbeniški izračun, ne meritev; meritve pri visokih hitrostih iskanje po spletu ni našlo) je 20–40° pri 8 m/s v stran. Različice so bile ena sama številka: hitrost, pri kateri prag neha rasti.
 
@@ -2837,21 +2837,46 @@ Na Koliju je bilo v prvih 16 semenih lahkih dotikov več (razlika 5,7 ± 3,3), z
 
 Na nadgradnji trkov (`trki/nadgradnja-2512` @ `10c7c003f`) velja enako, največji zasuk pri 100/120/160/200/250 km/h: Nova 33/15/8/8/8° → 33/31/32/30/29°; popravek se tja prenese brez spora. Za klasično fiziko, če bi jo uporabnik kdaj želel spremeniti: različica 3 bi zasuk povečala z 10° na 60–70° (tudi med tekmeci, 10 → 56°), štart 22 avtov Spa 64,8 → 66,5 in Ujarras 78,1 → 76,8 dotikov, škoda 6,1 → 8,5 in 19,7 → 18,1 %; cela dirka 13 avtov na Ujarrasu 77,5 → 89,5 dotikov in 34,0 → 36,9 % škode, v eni od štirih dirk je igralčev avto (orodje ga vozi samo) obstal počez ob ograji.
 
-**2. Globina zmečkanine po masi.** Globina (`xCrush`) gleda samo hitrost približevanja, mase ne; v togo steno je prava (56 km/h: 0,60 m; cilj 0,5–0,8 m). Različica 2 jo množi z deležem spremembe hitrosti po masi (enako kot škoda, popravek 1), različica 3 računa s pravo spremembo hitrosti vsakega avta (enako težka avta torej s polovico).
+**2. Globina zmečkanine po masi. Odločeno 27. 12. 2026: različica 2 (`700-trki-vdrtina` = A, »Po masi«); izvedeno v obeh fizikah vožnje, spremeni se samo videz nosu.** Globina (`xCrush`) je gledala samo hitrost približevanja, mase ne; v togo steno je prava (56 km/h: 0,60 m; cilj 0,5–0,8 m). Različica 2 jo množi z deležem spremembe hitrosti po masi (enako kot škoda, popravek 1), različica 3 računa s pravo spremembo hitrosti vsakega avta (enako težka avta torej s polovico).
 
-| globina, lažji/težji avto (m) | 1 kot zdaj | 2 delež mase (priporočeno) | 3 prava sprememba hitrosti | ocena resnične |
+| globina, lažji/težji avto (m) | 1 kot prej | 2 delež mase (izbrano) | 3 prava sprememba hitrosti | ocena resnične |
 |---|---|---|---|---|
 | 60 km/h, rally v rally | 0,67/0,67 | 0,67/0,67 | 0,00/0,00 | 0,32/0,32 |
 | 60 km/h, rally (1150 kg) v 7-tonski tovornjak | 0,67/0,67 | 0,70/0,01 | 0,49/0,01 | 0,55/0,09 |
 | 120 km/h, rally v rally | 0,70/0,70 | 0,70/0,70 | 0,67/0,67 | 0,64/0,64 |
 | 120 km/h, rally v 7-tonski tovornjak | 0,70/0,70 | 0,70/0,00 | 0,70/0,00 | 0,75/0,18 |
-| 200 km/h, rally v cisterno | 0,70/0,70 | 0,70/0,00 | 0,70/0,00 | 0,75/0,07 |
+| 200 km/h, rally v 7-tonski tovornjak | 0,70/0,70 | 0,70/0,60 | 0,70/0,00 | 0,75/0,30 |
+| 200 km/h, rally v cisterno | 0,70/0,34 | 0,70/0,00 | 0,70/0,00 | 0,75/0,07 |
 
-Različica 3 je pri lahkem v težkega najbližja resnični, enako težkima avtoma pa se čelo do ~100 km/h približevanja sploh ne bi skrajšalo (guba čela se začne šele pri 14 m/s), ostale bi samo plitve vdrtine; zato je priporočena 2.
+Različica 3 je pri lahkem v težkega najbližja resnični, enako težkima avtoma pa se čelo do ~100 km/h približevanja sploh ne bi skrajšalo (guba čela se začne šele pri 14 m/s), ostale bi samo plitve vdrtine; zato je bila priporočena 2.
 
-Potrjeno v brskalniku s privzetimi podrobnimi poškodbami (Spa, Nova, čelno v stoječe vozilo; skrajšanje nosu ti/tekmec): v tovornjak pri 60 km/h različica 1 0,67/0,67, 2 0,70/0,01, 3 0,49/0,01 m, pri 120 km/h različica 1 0,70/0,70, 2 0,70/0,01 m; v enak avto pri 60 km/h različica 1 0,67/0, 3 0,01/0 m. Enako težkemu tekmecu ostane nos pri 60 km/h cel, ker tekmec, narisan iz enega kosa, čaka do vdrtine 0,04 ali 5 % škode (`XUN` v `js/render.js`). Skrajša se samo nos; zadek zadetega avta ostane pri vseh različicah cel (nalet s 60 km/h: 0 oziroma 0,02 m), v resnici bi se zmečkal tudi ta. Slike: `docs/slike/trki-m4/vdrtina-60-1-2.jpg` in `vdrtina-60-1-3.jpg`. Orodje `tools/trki/slike.mjs` brez `--a-nast dmgDet=1 --b-nast dmgDet=1` riše stari videz poškodb, v katerem se nos ne skrajša.
+Pred odločitvijo potrjeno v brskalniku s privzetimi podrobnimi poškodbami (Spa, Nova, čelno v stoječe vozilo; skrajšanje nosu ti/tekmec): v tovornjak pri 60 km/h različica 1 0,67/0,67, 2 0,70/0,01, 3 0,49/0,01 m, pri 120 km/h različica 1 0,70/0,70, 2 0,70/0,01 m; v enak avto pri 60 km/h različica 1 0,67/0, 3 0,01/0 m. Enako težkemu tekmecu ostane nos pri 60 km/h cel, ker tekmec, narisan iz enega kosa, čaka do vdrtine 0,04 ali 5 % škode (`XUN` v `js/render.js`). Skrajša se samo nos; zadek zadetega avta ostane pri vseh različicah cel (nalet s 60 km/h: 0 oziroma 0,02 m), v resnici bi se zmečkal tudi ta. Slike: `docs/slike/trki-m4/vdrtina-60-1-2.jpg` in `vdrtina-60-1-3.jpg`. Orodje `tools/trki/slike.mjs` brez `--a-nast dmgDet=1 --b-nast dmgDet=1` riše stari videz poškodb, v katerem se nos ne skrajša.
 
-Na nadgradnji trkov so vdrtine že po masi (`hitOf`, delež `q`), skrajšanje nosu (`xCrush`) pa še ne: v tovornjak pri 60 km/h ti/tekmec 0,67/0,67 m, z deležem mase 0,70/0,05 m (0,05 m je vdrtina nadgradnje). Sprememba je tam ena vrstica v `xDent` (`js/render.js`): hitrost za `xCrush` pomnoži `2 · _xHi.q`.
+Kako deluje: jedro ob najmočnejšem udarcu koraka zapiše še delež avta po masah obeh (`kShr` → `fxSrc`, bere ga `fxShOf`, `js/core.js`): 2 · masa drugega / (obe masi), s polpriklopnikom vred, enako težka 1 : 1. Izris s tem deležem pomnoži hitrost, po kateri se skrajša nos (`v.xsM` v `js/render.js`). Stena in predmeti ostanejo po polni hitrosti (delež 1), različice trkov 1–5 tudi. **Promet ostane, kot je:** vprašanje ga ne omenja, njegova vozila pa imajo svojo vdrtino po hitrosti (`pmSeen`). Iskre, zvok, sled barve, škoda, šipe, odpadli deli in vožnja so enaki: 16 dirk s semenom (Spa in Ujarras, obe fiziki, tovornjak, cisterna in rally, 45 s; različica 4 30 s) se pred spremembo in po njej ujema do zadnjega bita. V garaži in meniju se ne spremeni nič: tam se nos ne krajša, vdrtine so iste kot v dirki.
+
+Izmerjeno v igri (Spa, klasična fizika, privzete podrobne poškodbe, čelno v stoječe vozilo; za koliko se skrajša nos, ti/tekmec, v metrih; v fiziki Nova je pri 60 km/h enako):
+
+| ti → tekmec | hitrost | prej | zdaj | škoda (enaka) |
+|---|---|---|---|---|
+| rally (1150 kg) → rally | 60 km/h | 0,67/0,00 | 0,67/0,00 | 1,9/1,9 % |
+| rally → rally | 120 km/h | 0,70/0,70 | 0,70/0,70 | 4,4/4,4 % |
+| rally → 7-tonski tovornjak | 25 km/h | 0,00/0,00 | 0,00/0,00 | 0,9/0,2 % |
+| rally → 7-tonski tovornjak | 30 km/h | 0,00/0,00 | 0,48/0,00 | 1,2/0,3 % |
+| rally → 7-tonski tovornjak | 40 km/h | 0,00/0,00 | 0,70/0,00 | 1,9/0,5 % |
+| rally → 7-tonski tovornjak | 60 km/h | 0,67/0,67 | 0,70/0,00 | 3,3/0,8 % |
+| rally → 7-tonski tovornjak | 120 km/h | 0,70/0,70 | 0,70/0,00 | 7,5/1,8 % |
+| rally → 7-tonski tovornjak | 200 km/h | 0,70/0,70 | 0,70/0,60 | 13,1/3,1 % |
+| rally → cisterna (35,3 t) | 60 km/h | 0,67/0,34 | 0,70/0,00 | 3,7/0,3 % |
+| rally → cisterna | 120 km/h | 0,70/0,34 | 0,70/0,00 | 8,6/0,6 % |
+| 7-tonski tovornjak → rally | 60 km/h | 0,67/0,00 | 0,00/0,70 | 0,8/3,3 % |
+| 7-tonski tovornjak → rally | 120 km/h | 0,70/0,70 | 0,00/0,70 | 1,8/7,5 % |
+| 7-tonski tovornjak → enak | 60 km/h | 0,67/0,67 | 0,67/0,67 | 2,7/2,7 % |
+
+- **Lahek tekmec pod tvojim tovornjakom.** Tekmec je do prvega močnejšega udarca narisan iz enega kosa, zato mu nos pri 60 km/h ni nikoli popustil (0,00); lahek, ki ga čelno zadene vsaj poldrugokrat težji avto, se zdaj zmečka takoj (`xNosed`). Cena: v 32 dirkah s 14 avti po 75 s je v tovornjaku tako razstavljen največ en tekmec na dirko več (v 6 od 16 dirk; 8–12 klicev risanja), v rallyju nobeden (0 od 16).
+- **Pošteno, prvič:** nos lahkega avta se v tovornjak začne krajšati že pri približno 30 km/h, prej pri 50 km/h. V resnici bi bila zmečkanina pri 30–50 km/h 0,25–0,45 m, v igri je 0,48–0,70 m: guba čela v `xCrush` se od praga (14 m/s) hitro poglobi. To je ista krivulja kot pri steni in ostane, kot je.
+- **Pošteno, drugič:** pri skoraj enako težkih avtih tik nad pragom ostane nos težjega cel (računsko 1150 in 1500 kg pri 55 km/h: prej 0,57/0,57 m, zdaj 0,69/0,00 m).
+
+**Nadgradnja trkov** (`trki/nadgradnja-2512`) ima vdrtine že po masi (`hitOf`, delež `q`), skrajšanje nosu (`xCrush`) pa še ne. Ob združitvi pride delež s to vejo (`fxShOf`), zato prej zapisane vrstice »hitrost za `xCrush` pomnoži `2 · _xHi.q`« ni treba dodati: sicer bi se delež množil dvakrat.
 
 **3. Vzdržljivost v fiziki Nova. Odločeno 27. 12. 2026: različica 2 (`701-trki-vzdrzljivost` = A); umeritev šele, ko so M3, M4 in nadgradnja trkov skupaj.** Dogovorjeno je, da avto zdrži povprečno ~100 udarcev (14. 12. 2026, `HITS` v `js/core.js`). Tabela `HITS.raw` (povprečen surov udarec vsakega avta) je izmerjena v klasični fiziki, za Novo pa ne. Na istih štirih semenih avto v Novi zdrži povprečno 124 udarcev, v klasični 103. To ni učinek M4: Nova je bila pred njim pri 139 in je po njem pri 140 (seme 1). Isti trk v zid je v obeh fizikah enako močan (180 parov hitrosti in kotov, srednje razmerje 1,000); razlika pride iz vožnje, ker je udarcev manj kot pol in so za dobro petino rahlejši.
 
@@ -2867,7 +2892,7 @@ Na nadgradnji trkov so vdrtine že po masi (`hitOf`, delež `q`), skrajšanje no
 Mera je neroden voznik iz `tools/trki/udarci.js` (deset prog po 120 s, vsak avto), ne človek; Nova je merjena na isti poskusni združitvi kot predlog 1, klasična na tej veji. Vse dirke enega semena dobijo isto naključno zaporedje, zato je seme en sam vzorec voznikovih napak in se semena med sabo precej razlikujejo: primerjati je treba ista semena, umerjati pa po več semenih.
 
 - Različica 1: kot zdaj.
-- Različica 2 (izbrana): Nova dobi svojo tabelo (`rawOf` v `knockK` po `c.phys`), vsak avto po svoji meritvi kot decembra. Preizkušeno na kopiji: poskusna tabela je na semenu 3 vzdržljivost znižala s 112 na 86, torej za svoj faktor (povprečno 1,32), surovi udarci pa so ostali enako močni. Umeritev torej deluje, kot je mišljena, tabela iz dveh semen pa je premalo: cilj (povprečno 104) je zgrešila za 17 %. Povprečen surov udarec je na vseh štirih semenih za 11 % močnejši kot na prvih dveh; ista tabela × 1,12, ki je temu blizu, je na semenu 4 dala 99 namesto 117 udarcev, po istem razmerju bi na vseh štirih dala približno 104 (ocena, ne meritev). Končna naj bo iz vsaj štirih semen. Deli odpadejo in kolo se odtrga po sorazmerno manj udarcih, nos se zmečka enako (gleda samo hitrost).
+- Različica 2 (izbrana): Nova dobi svojo tabelo (`rawOf` v `knockK` po `c.phys`), vsak avto po svoji meritvi kot decembra. Preizkušeno na kopiji: poskusna tabela je na semenu 3 vzdržljivost znižala s 112 na 86, torej za svoj faktor (povprečno 1,32), surovi udarci pa so ostali enako močni. Umeritev torej deluje, kot je mišljena, tabela iz dveh semen pa je premalo: cilj (povprečno 104) je zgrešila za 17 %. Povprečen surov udarec je na vseh štirih semenih za 11 % močnejši kot na prvih dveh; ista tabela × 1,12, ki je temu blizu, je na semenu 4 dala 99 namesto 117 udarcev, po istem razmerju bi na vseh štirih dala približno 104 (ocena, ne meritev). Končna naj bo iz vsaj štirih semen. Deli odpadejo in kolo se odtrga po sorazmerno manj udarcih, nos se zmečka enako (gleda hitrost in maso, škode ne).
 - Različica 3: na pol poti, isti udarec poškoduje bolj le za polovico tega, kar doda različica 2.
 
 **Načrt umeritve.** Šele, ko so M3 (#2374), M4 in nadgradnja trkov na isti veji, ker vsaka spremeni moč udarcev.
@@ -2893,7 +2918,7 @@ Klasična tabela ostane po odločitvi enaka. Za zapis: popravka 1 in 6 sta deset
 
 Jeklena ograja: izstopni kot je še pod ciljem (5–20°); brez vnosa avto pri 100 km/h in 30° ter pri 60 km/h pri vseh kotih ob jeklu še drsi (hitrosti obdrži več: 100 km/h, 30°, po 1 s 44 → 51 km/h), z voznikom pa ga zapusti; pri 45° avto pri 60 in 100 km/h obstane z nosom v jeklu (pred in po); težka vozila (7 t) se od jekla ne ločijo, izgubijo pa manj hitrosti (100 km/h, 30°, po 1 s: 41 → 44 km/h); v novi fiziki avto drži ob vsaki ograji guma, zato tam ostane ob njej kot prej.
 
-Svetilko ob ograji (7), mejo vrtenja v fiziki Nova (8) in udarec v zadnji vogal v fiziki Nova pri 120, 160, 200 in 250 km/h (»Predlogi«, 1) preverja `tests/trki.test.js`; da je potiskanje pri 60 in 100 km/h tako kot prej, pa `tests/potiskanje.test.js`.
+Svetilko ob ograji (7), mejo vrtenja v fiziki Nova (8) in udarec v zadnji vogal v fiziki Nova pri 120, 160, 200 in 250 km/h (»Predlogi«, 1) preverja `tests/trki.test.js`; da je potiskanje pri 60 in 100 km/h tako kot prej, pa `tests/potiskanje.test.js`. Delež po masi za skrajšanje nosu (»Predlogi«, 2) preverja `tests/trki.test.js` (`fxShOf`: enaka avta 1 : 1, lahek v težkega po obeh masah, s polpriklopnikom vred), videz v igri pa `tests/browser/crash-2.test.mjs` (»P6 by the two weights«: nosova tebe in tekmeca, enako težek tekmec in stena ostaneta, kot sta bila).
 
 Vzdržljivost po vseh popravkih je v »Predlogi«, 3. Prizori s trkom iz `tests/golden.test.js` (80 prog × 4 postavitve, klasična fizika) po popravkih vsi izpolnijo pogoj testa (vsaj 20 % škode, vsaj en odpadel del, na progah z boksi še popravilo): 320 od 320. V `tests/golden/trki.json` se spremeni 10 odtisov, vsi `/real`: popravek 1 `knock/stand`, `knock/tbone-front-120`, `knock/tbone-rear-60`, `knock/head-off-120`, `knock/rear-off-120`; popravek 3 `prop/cone-120`, `prop/tyre-60`, `prop/bale-120`, `prop/bstack-60`, `prop/lamp-60`.
 
