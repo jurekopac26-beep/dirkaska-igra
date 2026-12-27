@@ -125,7 +125,7 @@ Prenesena 27. 12. z veje `proge/izoard-faza-3-2412` (ni bila na `main`), samo da
   - zidovi so proti OpenStreetMap zamaknjeni za ~4–5 m (cesta v igri je širša, zato ni dokazana napaka);
   - stavbe nad 200 m od ceste po višini niso primerjane.
 - **Parkirišča ob cesti** ostanejo, kot so (odločitev O-23-33, izbira B).
-- **Vprašanje za uporabnika, prizidek ob veliki hiši** (~3930 m, lahka gradnja, 4,3 × 11,6 m, 8,7 m): BD TOPO ima hišo in prizidek ločena, tloris v igri (27,9 m, iz OSM) pa oba skupaj. **A** prizidek se nariše kot svoja lahka stavba; **B** ostane del hiše (predlog). Slike: veja `slike/izoard-2712`, mapa `prizidek`.
+- **Prizidek ob veliki hiši** (~3930 m, lahka gradnja, 4,3 × 11,6 m, 8,7 m) ostane del hiše: BD TOPO ima hišo in prizidek ločena, tloris v igri (27,9 m, iz OSM) pa že zajema oba (koordinacija, 27. 12.; vprašanje uporabniku ni odprto). Slike obeh različic: veja `slike/izoard-2712`, mapa `prizidek`.
 
 ## Rob ceste (27. 12. 2026, krog videza 1: obcestje)
 Samo risanje (`js/world-izoard-obcestje.js`); vožnja, os, višine, bankina in ograje so enake. Slike pred in potem: veja `slike/izoard-2712`.
