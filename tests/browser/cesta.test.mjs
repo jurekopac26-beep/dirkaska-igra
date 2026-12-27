@@ -8,7 +8,7 @@
 // tracks not in PROGE take a default wear: cesta-povrsina.test.mjs);
 // on NIZKA the programs compile too; no errors.
 // The second piece (docs/realizem.md »E0, drugi kos«): an open road's asphalt ends in a broken edge in the road's shader, the shoulder's
-// gravel in the bites (Tianmen: the profile 4096 x 2, most of the two edges broken, every line mesh with its place on the road, ceSO, and
+// gravel in the bites (Tianmen: the profile 4096 x 8, most of the two edges broken, every line mesh with its place on the road, ceSO, and
 // the paint's shader sharing the road's uniforms: the edge lines break off with the asphalt; the picture changes with the edge and only
 // with it); Pikes Peak takes the look (its road mesh holds its own paint: only the asphalt wears, its edge broken too); Livorno's markings
 // across the road (World.cesta.precne: Italy's sizes for crossings, stop and give-way lines; at OpenStreetMap's places, LV_DATA.onRoad, in
@@ -64,8 +64,8 @@ try {
   const spa = await look(page), spaC = await content(page);
   T.check('Spa: the road\'s meshes and the lines\' take the look (the world\'s count is what is in the world)',
     spa.cesta && spa.cesta.id === 'spa' && spa.cesta.asfalt >= 10 && spa.cesta.barva >= 10 && spa.road === spa.cesta.asfalt && spa.paint === spa.cesta.barva, JSON.stringify(spa));
-  T.check('Spa: one road material, a copy of the builder\'s (its texture, its colours), a circuit\'s; the lap\'s profile 2048 x 1 over its length, the noise 128 x 128',
-    spa.mat && spa.mat.lambert && spa.mat.map && spa.mat.vc && spa.mat.own && spa.mat.only && spa.mat.dirka === 1 && spa.mat.olje === 0 && spa.mat.prah > 0 && spa.mat.len && spa.mat.profil.join() === '2048,1' && spa.mat.sum.join() === '128,128', JSON.stringify(spa.mat));
+  T.check('Spa: one road material, a copy of the builder\'s (its texture, its colours), a circuit\'s; the lap\'s profile 2048 x 2 over its length (the second row: the ground beside the road, js/world-prehod.js), the noise 128 x 128',
+    spa.mat && spa.mat.lambert && spa.mat.map && spa.mat.vc && spa.mat.own && spa.mat.only && spa.mat.dirka === 1 && spa.mat.olje === 0 && spa.mat.prah > 0 && spa.mat.len && spa.mat.profil.join() === '2048,2' && spa.mat.sum.join() === '128,128', JSON.stringify(spa.mat));
   // the chase camera's picture: the same frame twice, then with the wear's strengths at zero (the road as the builder's), then back
   const pic = await page.evaluate(async () => {
     const g = window.__game, P = g.race.cars[0], W = Render.world, U = W.cestaMat.userData.ceU; g.pause();
@@ -108,11 +108,11 @@ try {
     W.root.traverse(o => { if (!o.isMesh || !o.material || Array.isArray(o.material) || o.material.userData.cesta !== 'barva') return; n++;
       const A = o.geometry.attributes.ceSO, P = o.geometry.attributes.position; if (A && A.itemSize === 2 && A.count === P.count) so++;
       const pu = o.material.userData.ceU; if (pu && pu.uCeE === U.uCeE && pu.uCeF === U.uCeF && pu.uCeP === U.uCeP) shared++; });
-    return { rob: U.uCeE ? +U.uCeE.value.x.toFixed(3) : null, deep: U.uCeF ? +U.uCeF.value.x.toFixed(3) : null, gravel: !!(U.uCeM && U.uCeM.value && U.uCeM.value.image),
+    return { rob: U.uCeE ? +U.uCeE.value.x.toFixed(3) : null, deep: U.uCeF ? +U.uCeF.value.x.toFixed(3) : null, gravel: !!(U.uCeM && U.uCeM.value && U.uCeM.value.image), prehod: !!W.prehod,
       shoulders: D ? D.shoulders : null, share: W.cesta.rob, paint: n, so, shared };
   });
-  T.check('Tianmen: the asphalt\'s edge broken (the profile 4096 x 2) on most of the road\'s two edges, the shoulder\'s gravel in the bites; every line mesh knows its place on the road and breaks off with the asphalt',
-    tia.mat.profil.join() === '4096,2' && tE.rob > 0.1 && tE.rob < 0.4 && tE.deep > 0.1 && tE.gravel && tE.shoulders >= 1 && tE.share >= 80 && tE.paint >= 10 && tE.so === tE.paint && tE.shared === tE.paint, JSON.stringify(tE));
+  T.check('Tianmen: the asphalt\'s edge broken (the profile 4096 x 8: the wear, the edge, the cracks and the land beside) on most of the road\'s two edges, the ground beside the road in the bites (js/world-prehod.js; without it the shoulder\'s gravel); every line mesh knows its place on the road and breaks off with the asphalt',
+    tia.mat.profil.join() === '4096,8' && tE.rob > 0.1 && tE.rob < 0.4 && tE.deep > 0.1 && (tE.gravel || tE.prehod) && tE.shoulders >= 1 && tE.share >= 80 && tE.paint >= 10 && tE.so === tE.paint && tE.shared === tE.paint, JSON.stringify(tE));
   const tPic = await page.evaluate(async () => {
     const g = window.__game, R = g.race, T = R.track, P = R.cars[0], W = Render.world, U = W.cestaMat.userData.ceU; g.pause();
     const up = World.update; World.update = (w, t, ...a) => up(w, 100, ...a);
@@ -378,7 +378,7 @@ try {
   const pk = await look(page);
   const pkx = await page.evaluate(() => { const W = Render.world; let own = 0; W.root.traverse(o => { if (o.isMesh && o.material && !Array.isArray(o.material) && o.material.userData.cesta === 'asfalt' && o.geometry.attributes.paint) own++; }); return { own, rob: !!W.cestaRobData }; });
   T.check('Pikes Peak takes the look: every road mesh (its own paint, crack seals and patches in it: only the asphalt wears; no separate lines\' meshes), an open road\'s, its edge broken',
-    pk.cesta && pk.cesta.asfalt >= 30 && pk.road === pk.cesta.asfalt && pk.cesta.barva === 0 && pk.paint === 0 && pkx.own >= 1 && pkx.rob && pk.cesta.rob >= 80 && pk.mat && pk.mat.dirka === 0 && pk.mat.only && pk.mat.profil.join() === '4096,2',
+    pk.cesta && pk.cesta.asfalt >= 30 && pk.road === pk.cesta.asfalt && pk.cesta.barva === 0 && pk.paint === 0 && pkx.own >= 1 && pkx.rob && pk.cesta.rob >= 80 && pk.mat && pk.mat.dirka === 0 && pk.mat.only && pk.mat.profil.join() === '4096,8',
     JSON.stringify({ cesta: pk.cesta, road: pk.road, paint: pk.paint, plain: pk.plain, mat: pk.mat, pkx }));
 
   // the side roads of OpenStreetMap on the tracks of group 569a (package E, docs/realizem/paket-e.md): Biķernieki and Buriram circuits,

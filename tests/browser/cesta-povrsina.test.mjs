@@ -102,7 +102,9 @@ try {
   T.check('by default the road and its lines take it: an open road\'s, with the oil strip and the cracks', !!iz.cesta && iz.cesta.id === 'izoard' && iz.road > 0 && iz.paint > 0 && iz.dirka === 0 && iz.olje > 0 && iz.raz > 0, JSON.stringify(iz).slice(0, 320));
   T.check('no mesh and no vertex more than without it', iz.meshes === plain.meshes && iz.verts === plain.verts, `${iz.meshes}/${plain.meshes} meshes, ${iz.verts}/${plain.verts} vertices`);
   T.check('the wet look is js/world-dez.js\'s: here only the dry grain, and the puddles, one film of water on every material', iz.dez === true && /cqp\|/.test(iz.key) && iz.both === 0, `${iz.key} both ${iz.both}`.slice(0, 200));
-  T.check('the shoulders\' gravel and the tyre marks take their grain', iz.cqLook > 1 && iz.marks > 0, `${iz.cqLook} materials, ${iz.marks} of the marks`);
+  const ll = await build('llogara');   // (Izoard has no gravel shoulder of its own any more: its verge is the ground's, js/world-sled.js)
+  T.check('the tyre marks take their grain, and on Llogara the shoulders\' gravel too', iz.marks > 0 && ll.marks > 0 && ll.cqLook > ll.marks, `Izoard ${iz.marks} marks; Llogara ${ll.cqLook} materials, ${ll.marks} of the marks`);
+  await build('izoard');   // (the pictures below are of Izoard)
   const dRaz = await diff(0.4, 0, 'const u = W.cestaMat.userData.ceU.uCeX.value, x = u.x; u.x = 0; return () => { u.x = x; };');
   T.check('the cracks are in the picture, and the same frame twice is the same picture', dRaz.same === 0 && dRaz.changed > 20 && dRaz.back === 0, JSON.stringify(dRaz));
   const dZap = await diff(0.4, 0, 'const u = W.cestaMat.userData.ceU.uCeX.value, x = u.w; u.w = 0; return () => { u.w = x; };');

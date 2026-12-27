@@ -159,7 +159,7 @@ Moči zrna, razpok, luž in odseva ter stanje posamezne proge so nastavljeni po 
 
 ## Preverjanje
 
-`tests/browser/cesta-povrsina.test.mjs` (43 preverjanj) in `tests/browser/cesta.test.mjs`. Prvi meri na živih progah (Izoard, Zandvoort, Katu, Rastro, Hiva Oa, Santo Antão, Buriram) in na zamrznjenih (Jezero, Toskana, Sogeri, London):
+`tests/browser/cesta-povrsina.test.mjs` (43 preverjanj) in `tests/browser/cesta.test.mjs`. Prvi meri na živih progah (Izoard, Llogara, Zandvoort, Katu, Rastro, Hiva Oa, Santo Antão, Buriram) in na zamrznjenih (Jezero, Toskana, Sogeri, London):
 
 - vsaka plast (zrno, razpoke, zaplate, luže, kolesnice in luknje na makadamu, prehod v tla) je na sliki res vidna, ko je vklopljena, in izgine, ko je izklopljena; ista sličica je dvakrat enaka;
 - luže stojijo samo v dežju; pozimi na steptanem snegu jih ni, poleti se vrnejo;
