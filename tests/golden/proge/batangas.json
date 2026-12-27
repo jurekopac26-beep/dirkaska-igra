@@ -1,21 +1,21 @@
 {
  "sim": {
   "batangas/race/cs": {
-   "digest": "210e2fe75afbd3bd35e362e5",
-   "lead": 2105.3,
+   "digest": "778ec83a1bc37ecdfd49835d",
+   "lead": 2090.4,
    "car0": [
-    -98.61,
-    -202.33
+    -83,
+    -226.76
    ],
    "cover": {
-    "dmg": 0,
+    "dmg": 0.02,
     "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "batangas/demo/cs": {
-   "digest": "9d029e3d5ac3734c44f2f5fe",
+   "digest": "eaedd0b07b0e0f3b1bf20ed9",
    "lead": 2295.8,
    "car0": [
     -342.54,
@@ -43,25 +43,25 @@
    }
   },
   "batangas/crash/cs": {
-   "digest": "391f7fa05edd9afcf1a4d510",
+   "digest": "8b026f0d39a152cab1e17bd1",
    "lead": 4915.1,
    "car0": [
-    -325.34,
-    95.51
+    -332.88,
+    113.73
    ],
    "cover": {
-    "dmg": 0.73,
-    "loose": 2,
+    "dmg": 0.54,
+    "loose": 1,
     "rescues": 0,
     "repairs": 1
    }
   },
   "batangas/formula/cs": {
-   "digest": "12345673a39cd9af4f4fe090",
-   "lead": 6029.9,
+   "digest": "6f1d2e54ffd06dc4bfa10719",
+   "lead": 6024.8,
    "car0": [
-    -36.26,
-    -56.17
+    -57.9,
+    -46.97
    ],
    "cover": {
     "dmg": 1,
@@ -71,11 +71,11 @@
    }
   },
   "batangas/lm/cs": {
-   "digest": "34a6d8d3961c9493d33d2c7e",
-   "lead": 5983,
+   "digest": "c7f1f49837151fa52dac7a41",
+   "lead": 5985.1,
    "car0": [
-    -165.91,
-    3.41
+    -137.63,
+    -4.01
    ],
    "cover": {
     "dmg": 1,
@@ -85,15 +85,15 @@
    }
   },
   "batangas/car/cs": {
-   "digest": "5400cf0bab0b1212eb967eb5",
-   "lead": 5276.8,
+   "digest": "da552968996d24ab2ef0613a",
+   "lead": 5275.9,
    "car0": [
-    45.18,
-    -211.99
+    27.49,
+    -222.24
    ],
    "cover": {
-    "dmg": 0.53,
-    "loose": 1,
+    "dmg": 0.67,
+    "loose": 3,
     "rescues": 0,
     "repairs": 1
    }
@@ -103,52 +103,52 @@
   "batangas/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 198.87,
+   "winner": 198.52,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "b3115af9dd567612274c9fce"
+   "digest": "fcc36aed027c25f8e8927548"
   },
   "batangas/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 235.07,
+   "winner": 236.22,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "22ab9e508fc42f6b1242e6b6"
+   "digest": "2c5d8c72657a00099a686c30"
   },
   "batangas/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 176.92,
+   "winner": 176.53,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "518f91290609fe3d6cb34abb"
+   "digest": "ce897f40fbcd6873aae55f14"
   },
   "batangas/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 179.12,
+   "winner": 177.6,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "76816f239366e61ca5f980c9"
+   "digest": "0c1413c050be1e632dec9fa3"
   },
   "batangas/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 194.46,
+   "winner": 193.4,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "ecd42fa2569ad923cc8e136e"
+   "digest": "0d216ab836824a265009ece3"
   }
  },
  "world": {
