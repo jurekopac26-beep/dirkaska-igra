@@ -30,10 +30,25 @@
     const ring = (p, r, k) => { const t = k / n * TAU, c = Math.cos(t) * r, s = Math.sin(t) * r; return [p[0] + u[0] * c + v[0] * s, p[1] + u[1] * c + v[1] * s, p[2] + u[2] * c + v[2] * s]; };
     for (let k = 0; k < n; k++) g.quadO(ring(a, r0, k), ring(b, r1, k), ring(b, r1, k + 1), ring(a, r0, k + 1), col, inn);
   }
+  // a crown of the plain's thorn trees (27 December): not closed balls of green but a small dark heart in each clump and loose sprays of fine leaves
+  // round it, each a tilted leaf-shaped piece past the clump's rim, so the outline breaks up and the ground shows through between the clumps;
+  // the sprays on top bleached by the sun, those below in the crown's own shade
+  function agKrosnja(g, cl, LF, R, n, size, far) {
+    cl.forEach(([x, y, z, r, sy], q) => {
+      const L = LF[q % LF.length]; puff(g, x, y - r * sy * 0.12, z, r * (far ? 0.86 : 0.72), sy * 1.05, L.map((v) => v * 0.8), R, 0.42, 0.62, 1.0, false);
+      for (let i = 0; i < n; i++) {
+        const u = (i + R()) / n, e = 1 - 1.35 * u, a = i * 2.39996 + R() * 0.7, h = Math.sqrt(Math.max(0, 1 - e * e)), d = [Math.cos(a) * h, e, Math.sin(a) * h], o = r * (0.55 + R() * 0.62);   // (from the top down to a little under the middle)
+        const c = [x + d[0] * o, y + d[1] * o * sy, z + d[2] * o], b = a + (R() - 0.5) * 2.4, l = size * (0.75 + R() * 0.6), w = l * (0.42 + R() * 0.2), dip = (R() - 0.62) * l * 0.8;
+        const f = [Math.cos(b) * l, dip, Math.sin(b) * l], s = [-Math.sin(b) * w, (R() - 0.5) * w * 0.9, Math.cos(b) * w];
+        const nn = [d[0] * 0.55, 0.75 + e * 0.25, d[2] * 0.55], ln = Math.hypot(nn[0], nn[1], nn[2]), N = [nn[0] / ln, nn[1] / ln, nn[2] / ln], k = (0.8 + 0.3 * Math.max(0, e)) * (0.84 + R() * 0.32), C = [L[0] * k * 1.06, L[1] * k * 1.06, L[2] * k], D = [L[0] * k * 0.72, L[1] * k * 0.74, L[2] * k * 0.72];
+        g.triON([c[0] - f[0] * 0.7 + s[0], c[1] - f[1] * 0.7 + s[1], c[2] - f[2] * 0.7 + s[2]], [c[0] - f[0] * 0.7 - s[0], c[1] - f[1] * 0.7 - s[1], c[2] - f[2] * 0.7 - s[2]], [c[0] + f[0], c[1] + f[1], c[2] + f[2]], N, N, N, [c[0], c[1] - 1, c[2]], D, C, C);
+      }
+    });
+  }
   function agTreeGeo(kind, far) {
     const g = new GB(), R = rng(8641 + kind * 7 + (far ? 1 : 0));
     if (kind === 0) {   // a mesquite: the trunk forks at a quarter of the height, the limbs bend out to a crown wider than the tree is tall
-      const bark = [0.27, 0.22, 0.18], LF = [[0.33, 0.38, 0.2], [0.29, 0.35, 0.18], [0.36, 0.4, 0.22], [0.31, 0.37, 0.2]], cl = [];
+      const bark = [0.62, 0.52, 0.42], LF = [[0.37, 0.42, 0.22], [0.33, 0.39, 0.2], [0.4, 0.44, 0.24], [0.35, 0.41, 0.22]], cl = [];
       if (far) cyl(g, 0, -0.02, 0, 0.05, 0.62, 4, bark, null, 0.024);
       else cyl(g, 0, -0.02, 0, 0.05, 0.26, 5, bark, null, 0.04);
       const nL = far ? 3 : 4;
@@ -41,22 +56,23 @@
         const a = q / nL * TAU + (R() - 0.5) * 0.8, c = Math.cos(a), s = Math.sin(a), k = 0.11 + R() * 0.05, r = 0.24 + R() * 0.08;
         const B = [c * 0.02, 0.22, s * 0.02], M = [c * k - s * 0.05, 0.42 + R() * 0.06, s * k + c * 0.05], T = [c * r, 0.62 + R() * 0.06, s * r];
         if (!far) { agLimb(g, B, M, 0.034, 0.024, 4, bark); agLimb(g, M, T, 0.024, 0.012, 4, bark); }
-        cl.push([T[0] * (far ? 0.85 : 1), T[1] + 0.1, T[2] * (far ? 0.85 : 1), far ? 0.26 : 0.2, 0.5]);   // (a clump of leaves at the end of each limb)
-        if (!far && q % 2) cl.push([Math.cos(a + 0.8) * 0.2, 0.8, Math.sin(a + 0.8) * 0.2, 0.17, 0.48]);
+        cl.push([T[0] * (far ? 0.85 : 1), T[1] + 0.08 + R() * 0.07, T[2] * (far ? 0.85 : 1), far ? 0.25 : 0.2, 0.66]);   // (a clump of leaves at the end of each limb)
+        if (!far) cl.push([T[0] * 1.42, T[1] - 0.05 - R() * 0.08, T[2] * 1.36, 0.14, 0.75]);   // (the outer twigs hang lower)
+        if (!far && q % 2) cl.push([Math.cos(a + 0.8) * 0.21, 0.8 + R() * 0.05, Math.sin(a + 0.8) * 0.2, 0.18, 0.62]);
       }
-      cl.push([0, 0.85, 0, far ? 0.28 : 0.24, 0.42]);
-      cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, LF[q % 4], R, 0.3, 0.52, 1.12, !far));
+      cl.push([0.03, 0.88, -0.02, far ? 0.27 : 0.22, 0.58]);
+      agKrosnja(g, cl, LF, R, far ? 14 : 44, far ? 0.085 : 0.047, far);
     } else if (kind === 1) {   // a huizache: a few thin stems from the ground spread under a flat umbrella
-      const bark = [0.3, 0.25, 0.2], LF = [[0.24, 0.33, 0.16], [0.21, 0.3, 0.14], [0.26, 0.35, 0.17], [0.22, 0.31, 0.15]];
+      const bark = [0.58, 0.49, 0.4], LF = [[0.29, 0.37, 0.18], [0.25, 0.34, 0.16], [0.32, 0.39, 0.19], [0.27, 0.35, 0.17]];
       if (far) cyl(g, 0, -0.02, 0, 0.04, 0.64, 4, bark, null, 0.02);
       else for (let q = 0; q < 3; q++) {
         const a = q / 3 * TAU + (R() - 0.5) * 0.6, c = Math.cos(a), s = Math.sin(a), r = 0.12 + R() * 0.06, M = [c * r * 0.5 + s * 0.03, 0.34, s * r * 0.5 - c * 0.03];
         agLimb(g, [c * 0.03, -0.02, s * 0.03], M, 0.024, 0.017, 4, bark); agLimb(g, M, [c * r, 0.64, s * r], 0.017, 0.01, 4, bark);
       }
       const cl = far ? [[0, 0.8, 0, 0.36, 0.34], [0.2, 0.68, 0.06, 0.24, 0.4], [-0.16, 0.68, -0.12, 0.24, 0.4]]
-        : [[0, 0.82, 0, 0.26, 0.34], [0.25, 0.78, 0.05, 0.22, 0.36], [-0.2, 0.79, 0.16, 0.22, 0.36], [-0.08, 0.78, -0.25, 0.22, 0.36], [0.14, 0.8, -0.2, 0.2, 0.36],
-          [0.3, 0.64, -0.12, 0.16, 0.4], [-0.3, 0.64, 0.02, 0.16, 0.4]];   // (the top flat, a lower tier round its edge)
-      cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, LF[q % 4], R, 0.25, 0.5, 1.1, !far));
+        : [[0.02, 0.86, 0, 0.18, 0.4], [0.24, 0.8, 0.07, 0.16, 0.45], [-0.19, 0.83, 0.15, 0.17, 0.42], [-0.08, 0.77, -0.24, 0.16, 0.45], [0.15, 0.82, -0.19, 0.14, 0.45], [0.07, 0.76, 0.25, 0.14, 0.45],
+          [0.33, 0.66, -0.11, 0.12, 0.5], [-0.33, 0.68, 0.0, 0.13, 0.5], [-0.24, 0.62, -0.2, 0.1, 0.55]];   // (the top flat, a lower tier round its edge)
+      agKrosnja(g, cl, LF, R, far ? 14 : 42, far ? 0.08 : 0.045, far);
     } else {   // a nopal: the old pads at the bottom grown into a woody trunk, the young ones in chains on their rims, each in a plane of its own
       const PD = [[0.47, 0.57, 0.41], [0.51, 0.6, 0.43], [0.44, 0.54, 0.4], [0.54, 0.6, 0.41]], m = far ? 6 : 8;   // (the pads grey-green, glaucous)
       cyl(g, 0, -0.02, 0, 0.06, 0.3, far ? 4 : 5, [0.44, 0.4, 0.33], null, 0.045);
