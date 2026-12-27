@@ -18,7 +18,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     traffic: { mix: [0.62, 0.18, 0.06, 0.1, 0.04] },
     police: { label: 'POLICE', band: '#16181c', text: '#f4f6f0' }, escTo: 'Do cilja',
     // the look of the light and the haze (render's theme for this road: js/render.js reads def.look when it has none of its own)
-    look: { fog: 0xc9d3dc, sun: 0xfff2dc, sunI: 1.28, sky: 0xb4cff0, gnd: 0x5a5e40, hemiI: 0.62, tint: [1.0, 1.0, 1.0], sat: 1.04, sunOff: [-64, 96, -58], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },
+    look: { fog: 0xc4d2e2, sun: 0xffe9c8, sunI: 1.6, sky: 0xb4cff0, gnd: 0x5a5e40, hemiI: 0.58, tint: [1.0, 1.0, 1.0], sat: 1.04, sunOff: [-64, 96, -58], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }): plain descriptions
     names: [
       {"n": "Ob reki", "d": 60, "say": ["Along the river, the pine forest above!", "The river right beside the road!", "Down the valley floor, the water rushing past on the right!"]},

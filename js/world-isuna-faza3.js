@@ -179,7 +179,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.gore || !World.ext || typeof World.ext.isuna !== 'function' || !World.isunaObcestje || !World.isunaObcestje.kit) return;
   const API = World.api, { clamp, rng } = API;
-  const VI = World.isunaVidez = { ground: true, plants: true, pines: true, stats: null };
+  const VI = World.isunaVidez = { ground: true, plants: true, pines: true, litter: true, dust: true, stats: null };
 
   // ---- the ground's detail picture: r the soil's grain and its stones, g the blades' brightness, b the height (the relief), a the grass (0 none, 1 a tuft's heart) ----
   const S = 512, TILE = 2.6;
@@ -474,14 +474,43 @@
       for (let i = 0; i < o.count; i++) { cx += a[i * 16 + 12] / o.count; cz += a[i * 16 + 14] / o.count; } for (let i = 0; i < o.count; i++) rr = Math.max(rr, Math.hypot(a[i * 16 + 12] - cx, a[i * 16 + 14] - cz));
       const lo = like(w.lo, ball); swap.push([o, o.geometry, lo, o.position.x + cx, o.position.z + cz, rr]); for (const s of all) if (s !== o && s.instanceMatrix === o.instanceMatrix) { s.geometry = lo; s.customDepthMaterial = dep; } }   // (NIZKA's shadow copies: the light one)
     if (swap.length) { const d = ctx.out.dyn, prev = d.afterCam;   // (the lowest tier: the light tree past 50 m, as the shared treeLod does it for the balls, js/world-prelaz.js; ours after it)
-      d.afterCam = (cam, car) => { if (prev) prev(cam, car); const x = cam.position.x, z = cam.position.z; for (const [m, hi, lo, cx, cz, rr] of swap) m.geometry = Math.hypot(cx - x, cz - z) < 50 + rr ? hi : lo; }; }
+      d.afterCam = (cam, car) => { if (prev) prev(cam, car); const x = cam.position.x, z = cam.position.z; for (const [m, hi, lo, cx, cz, rr] of swap) m.geometry = Math.hypot(cx - x, cz - z) < 50 + rr ? hi : lo; };
+      // (js/render.js frees with a world the shape each mesh wears at that moment only: the other shape of each stand, and the shadow's material, go with the first mesh freed)
+      swap[0][0].addEventListener('dispose', () => { for (const [, hi, lo] of swap) { hi.dispose(); lo.dispose(); } dep.dispose(); }); }
+    return L;
+  }
+
+  // ---- the ground's own small marks, laid into the colours the meshes already have (no draw, no vertex, no picture more; 27. 12. 2026): dry needles under the
+  // pines; the shoulder's gravel lighter and darker by patches, with grass coming into it; dust and grit blown onto the asphalt's edge, most where the shoulder is dusty ----
+  const NEEDLE = [0.36, 0.265, 0.16], DUST = [1.12, 1.04, 0.9];
+  function litter(ctx, st, trees) {
+    const C = 6, M = new Map(), key = (i, j) => i * 65536 + j;
+    for (const o of trees) { const a = o.instanceMatrix.array; for (let i = 0; i < o.count; i++) { const j = i * 16, x = o.position.x + a[j + 12], z = o.position.z + a[j + 14], r = clamp(Math.hypot(a[j + 4], a[j + 5], a[j + 6]) * 0.28, 2.6, 4.6), k = key(Math.floor(x / C), Math.floor(z / C)); if (!M.has(k)) M.set(k, []); M.get(k).push([x, z, r]); } }
+    ctx.root.traverse((o) => { const m = o.material, g = o.geometry; if (!o.isMesh || !m || !m.customProgramCacheKey || m.customProgramCacheKey() !== 'isunaTlaS' || !g.attributes.color) return;
+      const p = g.attributes.position, c = g.attributes.color; let any = false;
+      for (let k = 0; k < p.count; k++) { const x = p.getX(k) + o.position.x, z = p.getZ(k) + o.position.z, i = Math.floor(x / C), j = Math.floor(z / C); let w = 0;
+        for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const q = M.get(key(i + a, j + b)); if (q) for (const [tx, tz, r] of q) { const d = ((x - tx) ** 2 + (z - tz) ** 2) / (r * r); if (d < 4) w += Math.exp(-d); } }
+        if (w < 0.03) continue; w = Math.min(0.78, w * 0.85); c.setXYZ(k, c.getX(k) + (NEEDLE[0] - c.getX(k)) * w, c.getY(k) + (NEEDLE[1] - c.getY(k)) * w, c.getZ(k) + (NEEDLE[2] - c.getZ(k)) * w); any = true; st.litter++; }
+      if (any) c.needsUpdate = true; });
+  }
+  function dust(ctx, st, gravel) {
+    const T = API.T, { vrNear } = API; if (!T || !ctx.out.asphaltMat) return; const road = ctx.out.asphaltMat;
+    const how = (x, z) => clamp(patch(x * 0.9 + 70, z * 0.9 - 30) * 1.5 - 0.35, 0, 1) * 0.75 + 0.25 * patch(x * 4 + 9, z * 4 + 5);   // (0: worn clean, 1: dusty)
+    ctx.root.traverse((o) => { const m = o.material, g = o.geometry; if (!o.isMesh || !m || !g || !g.attributes.color) return; const tar = m === road, gr = !tar && gravel && m.map === gravel && m.vertexColors; if (!tar && !gr) return;
+      const p = g.attributes.position, c = g.attributes.color; let any = false;
+      for (let k = 0; k < p.count; k++) { const x = p.getX(k) + o.position.x, z = p.getZ(k) + o.position.z, n = vrNear(x, z); if (n.i < 0) continue; const d = how(x, z);
+        if (tar) { const e = Math.abs(n.lat) - (T.wAt ? T.wAt(n.i) : T.def.halfWidth); if (Math.abs(e) > 0.12) continue; const w = 0.5 * d, l = c.getY(k) * 1.18; c.setXYZ(k, c.getX(k) + (l * DUST[0] - c.getX(k)) * w, c.getY(k) + (l * DUST[1] - c.getY(k)) * w, c.getZ(k) + (l * DUST[2] - c.getZ(k)) * w); }
+        else {   // (its picture is brown and the shared builder mixes the land's brown into the side roads' shoulders: the hue goes back to the main shoulder's, js/world-isuna.js, road)
+          const w = (0.8 + 0.34 * d) * (c.getX(k) * 0.3 + c.getY(k) * 0.59 + c.getZ(k) * 0.11) / 0.767; c.setXYZ(k, 0.7 * w, 0.78 * w * (1.03 - 0.03 * d), 0.88 * w * (0.93 + 0.07 * d)); }
+        any = true; st.dust++; }
+      if (any) c.needsUpdate = true; });
   }
 
   // (three.js names what it makes with Math.random, which the tests seed and share with the race: what is made here is named by numbers of its own)
   const uu = { s: 251225 }, own = (fn) => { const r = Math.random; Math.random = () => (uu.s = (uu.s * 48271) % 2147483647) / 2147483647; try { return fn(); } finally { Math.random = r; } };
-  function extra(ctx, tier) {
-    const st = VI.stats = { ground: 0, tufts: 0, shrubs: 0, stones: 0, quads: 0, pines: 0, ms: 0 }; if (!ctx || !ctx.root) return; const t0 = Date.now();
-    own(() => { if (VI.ground) ground(ctx, st); const mat = plantMat(); ctx.out.ownTex.push(mat.map); if (VI.plants) plants(ctx, st, tier, mat); if (VI.pines) pines(ctx, st, tier, mat.map); }); st.ms = Date.now() - t0;
+  function extra(ctx, tier, gravel) {
+    const st = VI.stats = { ground: 0, tufts: 0, shrubs: 0, stones: 0, quads: 0, pines: 0, litter: 0, dust: 0, ms: 0 }; if (!ctx || !ctx.root) return; const t0 = Date.now();
+    own(() => { if (VI.ground) ground(ctx, st); const mat = plantMat(); ctx.out.ownTex.push(mat.map); if (VI.plants) plants(ctx, st, tier, mat); const L = VI.pines ? pines(ctx, st, tier, mat.map) : null; if (VI.litter && L) litter(ctx, st, L); if (VI.dust) dust(ctx, st, gravel); }); st.ms = Date.now() - t0;
   }
 
   // ---- the hook: outermost of Isuna's own, so that this runs after everything else of its stands ----
@@ -490,7 +519,114 @@
     const gore = World.gore, build = gore.build;
     gore.build = function (sc, tx, op, S) {
       gore.build = build;
-      return build.call(this, sc, tx, op, Object.assign({}, S, { extra: (ctx) => { const r = typeof S.extra === 'function' ? S.extra(ctx) : undefined; extra(ctx, op && op.tier != null ? op.tier : 2); return r; } }));
+      return build.call(this, sc, tx, op, Object.assign({}, S, { extra: (ctx) => { const r = typeof S.extra === 'function' ? S.extra(ctx) : undefined; extra(ctx, op && op.tier != null ? op.tier : 2, tx && tx.makadam); return r; } }));
+    };
+    try { return baseExt.apply(this, arguments); } finally { gore.build = build; }
+  };
+})();
+/* ===================================================================================================================================
+   WORLD — Isuna, Bhutan: the forest left of the road over the first 1700 m of the race, thinned to what the sources show (task B716,
+   the user's answer of 24. 12. 2026 »Razredči po virih«; docs/proge/isuna.md), laid over the third phase (above)
+   -----------------------------------------------------------------------------------------------------------------------------------
+   OpenStreetMap has the whole slope as natural=wood (w1110361445, w1110361446: a coarse outline, no density), and the third phase drew
+   it as a closed forest from 12 m off the road. The canopy height model (High Resolution Canopy Height Maps, Meta and World Resources
+   Institute, 2024, CC BY 4.0: about 1.2 m pixels) has crowns of 5 m and more on 0-4 percent of the ground within 60 m of the road and
+   on 0-9 percent from 60 to 120 m, and shrubs of 2-5 m on 0-29 percent: single trees and shrubs on a grassy slope. So, left of the
+   road from 0 to 1700 m:
+   1. The trees stand by the model's shares in each 16 m cell of the land cover grid (CH below, tools/isuna/krosnje.py; bilinear
+      between the cells' middles): a tree's crown covers about what one place of the builder's 5 m grid does, so the chance of a
+      tree at a place is the cell's share of crowns of 5 m and more (doubled past 90 m, where the builder keeps every other place).
+      The builder's own trees are only left out (S.trees.omit), none is added; the low shrubs are plants' (above).
+   2. The ground: a cell of OSM's wood is forest only where the model has crowns on half of it, shrubland where trees and shrubs
+      cover 30 percent (SCRUB), else what ESA WorldCover 2021 had before the third phase (grass; its own »trees« as shrubland).
+      Built-up land, rock and water stay (the rocks by the road depend on the rock cells: they stand where they stood).
+   The change is full from 100 to 1600 m of the race and to 120 m from the road's middle, and fades out to 0 and 1700 m and to 200 m
+   from the road (W; the cells' classes change where a fixed hash of the cell is under the weight, so the edge is ragged, not a line).
+   The builder draws the same random numbers as before (S.trees.omit is asked after them), so the trees that stay, the
+   other sections, the buildings, the rocks and the people are where they were. Scenery only: no driving, physics, road nor barrier.
+   Data: © Meta and World Resources Institute, CC BY 4.0; © OpenStreetMap contributors, ODbL 1.0; ESA WorldCover 2021, CC BY 4.0
+   (README.md, »Zasluge«), 24. 12. 2026
+   =================================================================================================================================== */
+(function () {
+  'use strict';
+  if (typeof World === 'undefined' || !World.api || !World.gore || !World.ext || typeof World.ext.isuna !== 'function') return;
+  const API = World.api, { clamp } = API;
+  const sst = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+  // ---- krošnje: začetek (tools/isuna/krosnje.py: ne urejaj ročno)
+  const CH = { x0: -1616, z0: -96, nx: 108, nz: 40, cell: 16,
+    a: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANAAAAAAAAAAAAAAAAAAAAAAAIAALkRk5_v91lYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAdaBIZSmm2-dAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHABGAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFGJJFAAAAAAAAAAAAAAHCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAnFAAAAAAAAAAAAAAFFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAEPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFFAAAAAAAAAAAAAAAAAAAAAAAHiZIAAAAAAAAAAAAAAAAAAAAAAAAFDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAACc-TAAAAAAACAQCHAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALAAAAAAAAAAAAAAAAAAAAAAAbCDPAAAAAAAANDAABAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZqAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAACAAAAAAAAAAAAAAALuWAAAAAGPBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOhQAAAHwoDGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcMAACl_kmBAAAAAAAAAAQCAAAAAAAAAAAAAAAAAAHDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACDAADa50WHAAAAAAAAAAABAAAAAAAAAAAAAAAAAGdAAAAAAAAAAAAbLAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFpmBAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAALAAAAAAAAAAAHHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAmoRAAAAAAAAAAAAAAAAAAAAAAAAAAABxwBAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAdIAAAAAAABFOAAAAAAAAAAAAAAAAAAAAAAAAAAAhtMBAAAAAAABAAAAAAAAAMLAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACBAAAAAAAEkJAAAAAAAAAAAAAAAAAAEAAAAAAAAEVAAAAAGmDAABAHAAAAAAAGBCBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACz0AAAAAAAAAAAAACEAAABCDAAAAAAAAAAAAAARKRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAQfAAAAAAAAAAAALpuOTABAAAAAAAAAAAAAYHAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAECAABAAAAAAAAAAAAAADADaSGOZbAAAAAAAAAAAALeFAAAAAAAAAAAAAAAAAAAAAAAALBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABCGABAAAAADJfmFDGAAAAAAAAAAAGUUAOndzDAAAAAAAAJKBADAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAINAAAAAAAAAAAAAAAAAAAAAPgVCOABDAAGYyvhATAAAAAAAAAAAAAgdjWLQAAAAAFJAApuwKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBAAAAAAAAAAAAAAAAAAAAAggDASZaUDVMngv4FcDCAAAAAAAAAAABmhcHAAAAAAVjHAJCLAAAAAAAAAAAAAAAAAAAAAAAKAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBRS9dqKIFAO8_eGOWQAAAAFGAAAATr1HFGBAAAAADIDAAAAAAAAAAAAAAAAAAAAAAAAAACgCKAGBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeXl__xQeiDAQs_1ScEBAIADBAAAAECUFCAAAAAAAAAALZKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZUVCJ2_kSV4zViruyU7_wNKADJLAELGFAAAAAAAAAAAAAIGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANBAAAMimyRgaXPcbdreysjAAFQEBAFQKJBAAAAGSAAAAMWAKCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVEQCAAAATkbaPpQAAAAAAADAAAQdMAAAQHBDAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAChADXBGB4RMBAAEAAAAAAAAACDgAAAGKMBAAHBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAJUXRBk-1JHtDKRCOlSAAAAAAAAAMWAAEIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQwwBAAAAAAAAAAAAAAHDAAAAABpxpMdarj2iDBDNZougCBAAAAAQJEAZyAAJBAAAAAAAAAAAAAANAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHl82MAAAAAAAAAAAAAAAAAAAAAG6__tdAMO0WZZ24IAGgAGAAAAAJVBX-iAAAEAAAAAOFMAKEPFaYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJ5_aJAAAAAAAAAAAAAAAAAAAAJ467vSFCOKkz1ooKBAAAAAAAAAAj00OHAAAAAAAAAAFMEBZJIhCAAAAAAAAAAAAABAAAAAARAAAAAAAAAAAZzmAZAAAAAAAAAAAAZDAAAAAACU03iAAHAPf0iYCTZMKRAGAAAAHFPLehAAAAAAAAAAJQMAAAIAGAAAAAAAAAAAAAVFAAAAAAAAAAAAAAAAAEBAADhAAAAAAAAAAABAAAAAAAF0_QNGEFCFIjvHABTKCAAEAAAAGACsFwsVDAAAAAAAAAAAAAAARAAAAAAAAAAAAADAAAAAADAXPAAAAAAAAGAAAiqBAAAAAAAAJABAAAAAAADRvdJOLFAFvsPDCOAAAAAAAOAAKXg_9_z1-JDIxoDAZAAARKAAAAAAAAAAAAAAAAAAAFAAABABEAAAAABAAAAAAn_ZAAAAAAAALhKGAHHAAAi0Oofh6NABq0BAD5lHAAAAARNBm________OAItrILJUKe5sIAAAAAAAAAAAAAAAAAAKAAALFASoeAAACAAAAEAY_5FAAAAAAAAEDEDMSAAAauNn9udLBAiwFhLNZrOAABAqpEv8__-4t0xgkPnMMX6____6HFAAAAAAAAAAAAAAAAAEAAAPAAdnJGUBAAAAAaIP9vxLAAAAAAAAAAAAAAAAAb2d1FMXbo8u4_0I3paBBHAAAAYc08_z3x__1_2hM6906_9SAAA',
+    b: 'AAANAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaAAAAAAAAAAAAAAAAAAAAAABSGAKSMUGAQCILMGAEAAAAAAAAAAEAAGCJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFGNIAAAAAAAAAAAAAAALAAAAAAAAAAAAAAAAAAAAAAAAAAALdWdOiZXJBIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAADthIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABXAAAAAAAACKEKEGVFGGBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAARmAAAAAAAAAAAAAAAAAAAAAAAAAAAABBALBPHGHACHKaAAABBTKAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANSAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAADKVITKHAAAEJQCCGAAALGeiEHACBAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAOFAAAAAAAAAAAAAAQXAAAAAAAAAAAAAAAAAAAAAAAAAAGDAAAACfSBAAAAAAAAAAAAPDCAEBEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPBDDAAAAAAAAAAAAEOAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFABEOAAAAAAAAAAAAAAAAAAAAAKJjLLEAAAAAAAAGeAAAAAAAAAAAAAAGEAEAAAAAAAAAAUDAAAAAAAAAAAAAAAAAAAKAAAAAAAAAAKAAAFAAAAKBAAAAAAAAAAAAADHAAAAAAKY0jBOAAAAAAAFBMFMAAAAAAAAIAAACAAPBAAAAAAAAAAAAAAAJHAAAAAAAECGQAADAASGAAAAAAdPUfFAABMfBAAAAAAACAAAAABUAAAAAAUk1hPBAAAAAAAJLAAFAAAAAAAASARADAAAAAAAAAAAAAAAAAAABAAAAAJNACFqQAAAAAAAAAAAAAAYNHABACCADACAAAAAABNAAAACAAAAAAIitDAAAAAAAAMAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAABADAAAAAAABAAANFAAAAAAAAAAAAAAJNWLBDADGaaHAAAAABCPAAAAGAAAAAAAtfAAAAAAAAAFAAAAAAAAAAAAAADMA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-__7gAAAAAAAAAAAAAAABDHAAAfcMcZSBKogFQUNjaOJNEEAAAAAQXcCAdWFJHEOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCACKAo9__vPP-KAAAAAAAAAAAAANQNPAAAPWJMQQLLYJQMLCFRNLSNDAAADFTQPWNLBNaeNGAACdTAAAAAAAFAAAAAAAAAAAAAACCAAAAOBDAAGGMy0_4aDJz3JAAAAAAAAAAAATHBAAAAQFAANYMUSLIQHGHLJNRIIBAABGVTFeBICKVqBAAAANkRAIJLFKHAAAAAAAAAAAAAAWZAAAN_0TCAYFAq4gr2GAl2bAAAAAAABAACDDCAAAAAZHFELJLWaVLKGKUaCCgDACNRCIFMILbYAAAAAAAAAEJptwdneRKAAAAAAAAAAAAALFXEAAVu7KaeHAADRNQmMZ_m2JAAAAAAAAAAOEAAAAAAToKHOFDTfgMGJNOLPJieMFAAALSOKTgQAEAAAAABABPWXUGEkHtKAAAAAAAAAAACeUGEAAN5__0mTBABM031fN-8e1GAAAAABDWAHAAACAAAYJAbPILhdOJOJLBGUPNDAWNMAAJCPQZKIhgEBDAGAISVPDAAMZQAAAAAAAAAAACCJXQAAABf_oeAMJAACVHRBACWV-lIAAAAAHgUfHBCTGAATOMVPOqkvlNKNHGJGDAAAARwSAUeLACAMKBuzRIMFRghFFkmeAEAAAAAAAAAAAAFAFALDAA0_iaRIHCDGCMAAAZUAm7RAAAAACPYeTnelMAAUKcNcRFbLXUFXegFJVKAAAFOSOXAAAAAAAAvYlQJmIgq1hGSOAEFAAAAAAAAAAAAAAKPQABtXMPKWb0gjKAAASmnAG2MAAAAAACVaIdfiBAAVNWKBKXMTccJVevPcRkABDJOJPMDAABFLLMOQmYxtaFAAAAFlJAgGEAAAAAAAAEAACQSHaDTSAQTdrjwSNAAAVgpCPOpHAAAAAABMALFDEAAKWGaGNgjXVDMGAKTGMaZITUZAAJPJDAHGMAAKAFWmFCKEACqQDA' };
+  // ---- krošnje: konec
+  const M0 = 0, M1 = 1700, FADE = 100;      // the section, metres of the race; the fade inside its ends
+  const NEAR = 10, FULL = 120, WIDE = 200;  // left of the road's middle: from the verge, full to 120 m, none past 200 m
+  const WOODS = 0.5, SCRUB = 0.3;           // a cell's ground: forest from this share of crowns, shrubland from this share of crowns and shrubs
+  const A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  const CO = World.isunaRedek = { stats: null };
+  const n = CH.nx * CH.nz, A = new Float32Array(n), B = new Float32Array(n), W = new Float32Array(n);
+  for (let k = 0; k < n; k++) { A[k] = A64.indexOf(CH.a[k]) / 63; B[k] = A64.indexOf(CH.b[k]) / 63; }
+  const hash = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7 + 17.3) * 43758.5453; return s - Math.floor(s); };
+  // bilinear over the cells' middles; nothing outside the window
+  function at(F, x, z) {
+    const fx = (x - CH.x0) / CH.cell - 0.5, fz = (z - CH.z0) / CH.cell - 0.5, i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j;
+    const f = (a, b) => (a < 0 || b < 0 || a >= CH.nx || b >= CH.nz ? 0 : F[b * CH.nx + a]);
+    return (f(i, j) * (1 - u) + f(i + 1, j) * u) * (1 - v) + (f(i, j + 1) * (1 - u) + f(i + 1, j + 1) * u) * v;
+  }
+  // the weight of the thinning in each cell: by the metres of the race and the distance left of the road's middle at the nearest sample
+  function weights() {
+    const T = API.T, i0 = Math.max(0, Math.floor((T.startS + M0 - 40) / T.ds)), i1 = Math.min(T.N - 1, Math.ceil((T.startS + M1 + 40) / T.ds));
+    for (let j = 0; j < CH.nz; j++) for (let i = 0; i < CH.nx; i++) {
+      const x = CH.x0 + (i + 0.5) * CH.cell, z = CH.z0 + (j + 0.5) * CH.cell; let bd = 1e18, bi = -1;
+      for (let q = i0; q <= i1; q += 2) { const dx = x - T.px[q], dz = z - T.pz[q], d = dx * dx + dz * dz; if (d < bd) { bd = d; bi = q; } }
+      const m = bi * T.ds - T.startS, left = -((x - T.px[bi]) * T.nx[bi] + (z - T.pz[bi]) * T.nz[bi]);   // (T.nx points to the right of the road)
+      W[j * CH.nx + i] = bi <= i0 || bi >= i1 ? 0 : sst(M0, M0 + FADE, m) * sst(M1, M1 - FADE, m) * sst(0, NEAR, left) * sst(WIDE, FULL, left);
+    }
+  }
+  // 2. the ground: lc0 is the land cover before the third phase made OSM's wood of it
+  function ground(P, lc0, st) {
+    const L = P.L, lc = P.lc; if (L.cell !== CH.cell) return;
+    const di = Math.round((CH.x0 - L.x0) / L.cell), dj = Math.round((CH.z0 - L.z0) / L.cell);
+    for (let j = 0; j < CH.nz; j++) for (let i = 0; i < CH.nx; i++) {
+      const q = j * CH.nx + i, a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= L.nx || b >= L.nz) continue;
+      const k = b * L.nx + a; if (lc[k] !== 1) continue;
+      if (W[q] <= 0 || hash(i, j) >= W[q] || A[q] >= WOODS) continue;
+      lc[k] = A[q] + B[q] >= SCRUB || lc0[k] !== 0 ? 2 : 0; st[lc[k] ? 'scrub' : 'grass']++;
+    }
+  }
+  // 1. the trees: which of the builder's own are left out. Their chance now is the changed class's, the wanted one goes from what the third phase had (back) to the model's
+  let back = null;
+  const share = (c) => (c === 1 ? TR.forest : c === 2 ? TR.forest * 0.25 : c === 0 ? TR.open : c === 3 ? TR.open * 1.2 : 0); let TR = null;
+  function omit(x, z) {
+    const w = at(W, x, z); if (w <= 0 || !back) return false;
+    const P = API.VR, L = P.L, i = Math.floor((x - L.x0) / L.cell), j = Math.floor((z - L.z0) / L.cell); if (i < 0 || j < 0 || i >= L.nx || j >= L.nz) return false;
+    const k = j * L.nx + i, p = share(P.lc[k]); if (p <= 0) return false;
+    const t = share(back[k]) * (1 - w) + Math.min(1, at(A, x, z) * (API.vrDist(x, z) > 90 ? 2 : 1)) * w;
+    if (hash(x * 3.1, z * 3.1) <= t / p) return false; CO.stats.out++; return true;
+  }
+
+  // ---- the hook (after the plants' own, so the ground is made of the third phase's) ----
+  const ext = World.ext, baseExt = ext.isuna;
+  ext.isuna = function () {
+    const gore = World.gore, build = gore.build;
+    gore.build = function (sc, tx, op, S) {
+      gore.build = build;
+      back = null; TR = S.trees;
+      const S2 = Object.assign({}, S, {
+        trees: Object.assign({}, S.trees, { omit: (x, z) => (S.trees.omit ? S.trees.omit(x, z) : false) || omit(x, z) }),
+        keepOut: (push) => {
+          const P = API.VR, st = CO.stats = { grass: 0, scrub: 0, out: 0 }, lc0 = P && P.lc ? P.lc.slice() : null;
+          if (typeof S.keepOut === 'function') S.keepOut(push);
+          if (lc0 && API.T) { back = P.lc.slice(); weights(); ground(P, lc0, st); } else W.fill(0);
+        },
+        // (the track's own things and the roadside's small ones, drawn last, read the land cover as it was: one changed cell would move
+        // every one of them after it along the whole road, as they share one random sequence: js/world-chase-bt11.js)
+        extra: (ctx) => {
+          const P = API.VR; let now = null;
+          if (back && P && P.lc) { now = P.lc.slice(); for (let i = 0; i < back.length; i++) P.lc[i] = back[i]; }
+          try { if (typeof S.extra === 'function') return S.extra(ctx); } finally { if (now) { CO.lc = now; } }
+        },
+      });
+      return build.call(this, sc, tx, op, S2);
     };
     try { return baseExt.apply(this, arguments); } finally { gore.build = build; }
   };
