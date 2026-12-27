@@ -165,6 +165,19 @@ Sledi vožnje in vetra (`skSledi`), samo videz: ena nova lastnost oglišč (`skR
 - Obremenitev (844×390): enaka kot po krogu 2, NIZKA največ 207 klicev in 439,8 tisoč oglišč, VISOKA 261 in 821,6 tisoč.
 - Slike prej in potem: veja `slike/sakhir-2712`.
 
+## Krog 4 videza (27. 12. 2026)
+
+Značaj kraja: puščavsko grmičevje in sledi vetra. Samo videz, vse v `js/world-sakhir.js`.
+
+- **Grmi** (`skTreeGeo`, vrsta 2): nizek puščavski grm iz trdih sivo-zelenih vejic v majhnem kupu pihanega peska, potegnjenem po vetru; prej gladka rjavozelena krogla. Po spletnih povzetkih (strani niso bile prebrane) so v notranjosti Bahrajna trajnice pritlikave ali polegle, pogost je *Zygophyllum qatarense*, ki v Kuvajtu raste na majhnih peščenih kupih.
+- **Kje rastejo** (`skGrmi`): v redkih skupinah v pesku do 130 m od ceste, 3628 grmov, visoki od 0,5 do 1,15 m; nič znotraj ograj, na tratah in na servisnih cestah. ESA WorldCover ima tu razred golih tal z redkim rastjem, vrsta in število pri progi sta **ocena**.
+- **Izletne cone** (`skIzletne`): pesek leži v podolgovatih, nepravilnih progah po severozahodnem vetru (šamal).
+- **Popravek kroga 3:** ob boksarski stezi ter njenem uvozu in izvozu (na primer pri 4950 m) na robu ceste ni več peska, ker se tam nadaljuje asfalt.
+- **Rob servisnih cest** (`skNanos`, na primer pri 2290 m): prehod asfalta v pesek ni več enakomerno valovit in nazobčan; pesek se redči mehko, 0,4 do 2,8 m od roba, doseg se spreminja na 10 do 25 m ceste in na vsaki strani posebej (ocena).
+- Nespremenjeno: pas ob progi (671), sedeži (670), trasa, višine, trki in oprijem.
+- Obremenitev (844×390): NIZKA na štirih mestih največ 212 klicev in 441,9 tisoč oglišč (krog 3: 207 in 439,8 tisoč), VISOKA 281 in 834,8 tisoč (krog 3: 261 in 821,6 tisoč).
+- Slike prej in potem: veja `slike/sakhir-2712`.
+
 ## Dan dirke (9. 12. 2026, P988; možnost C v #1625, odločitev 17.45)
 
 - Prostih (licenciranih) fotografij dneva dirke na Wikimedia Commons ni, zato samo opis po virih: formula1.com, »Hidden heroes: the marshals who make Bahrain happen« (prostovoljni redarji v oranžnem, 1155 v letu 2015); gdnonline (zdravniška ekipa 90 ljudi, 7 reševalnih vozil, 2 helikopterja); fia.com 2023 in gdnonline 2019 (150 gasilcev, 100 redarjev za odvoz).
@@ -179,7 +192,7 @@ Odločitve O-28-6, O-28-7 in O-1-14/3; merilo v `docs/dodelava-prog.md`. Samo de
 - **Relief:** nizka, valovita planota; v igri nizki grebeni na obzorju (`def.far`, DEM) in kotanja s klancema 4. in 13. ovinka (DEM).
 - **Tla:** odprta puščava, pesek in kamenje (ESA WorldCover 2021: razred golih tal, razred 2 v `lc`); zelene trate samo ob tribunah, stavbah in ribnikih (WorldCover, OSM).
 - **Vreme:** `rainP` 0,05 in brez snega (že na `main`, nespremenjeno).
-- **Rastje:** zunaj zasajenih površin golo (WorldCover); palme in mlada drevesa samo ob cestah, parkiriščih in stavbah (OSM `natural=tree`, višina krošenj Meta in WRI). V igri že tako (`skTreeGeo`, `def.sk.trees`).
+- **Rastje:** zunaj zasajenih površin golo ali redko poraslo (WorldCover; od kroga 4 videza z redkimi nizkimi grmi); palme in mlada drevesa samo ob cestah, parkiriščih in stavbah (OSM `natural=tree`, višina krošenj Meta in WRI). V igri že tako (`skTreeGeo`, `def.sk.trees`).
 - **Gradnja ob cesti (do 60 m, OSM):** glavna tribuna s šotorskimi strehami ob ciljni ravnini (34 m), tribuna pri 1. ovinku (36 m), stavba boksov, steza za pospeševanje ob zadnji ravnini za 10. ovinkom (~30 m), trije ribniki na notranji strani (52–65 m od ceste pri 4., 11. in 12. ovinku), 126 stebrov reflektorjev okoli proge. Okrogli stolp za 1. ovinkom je ~92 m od ceste, zunaj pasu zanimivosti.
 - **Še odprto (vrzel iz `docs/dodelava-prog.md`):** svetloba pod reflektorji je urejena 25. 12. 2026 (razdelek »Posodobitev«); prelet (`def.fly` samo za odprte ceste); svoj veter v `sfx`; stranske ceste v PR #1135 (partyslo).
 - **Viri:** OSM (ODbL), Copernicus DEM GLO-30, ESA WorldCover 2021, Meta in WRI (glej zgoraj in »Zasluge« v `README.md`).

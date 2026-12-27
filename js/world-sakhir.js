@@ -30,8 +30,8 @@
   const BH = { serr: [WHITE, RED, 0.24, 0.38, 5] };   // the flag of Bahrain: white at the pole, five white points into the red (World.flagMesh: look.serr)
 
   // ---- the plants (unit height 1, instanced; LK.woods): 0 a date palm (a trunk of old leaf bases, a crown of stiff grey-green fronds
-  //      arching out, the dead ones hanging under it), 1 a young tree planted on the sand (a thin trunk, a small round crown), 2 a shrub of the
-  //      desert (low, grey-olive); far from the road (k >= 3) plainer. The fronds are thin: both their faces drawn (the material's, not twice the triangles) ----
+  //      arching out, the dead ones hanging under it), 1 a young tree planted on the sand (a thin trunk, a small round crown), 2 a dwarf shrub of the
+  //      desert (low, grey-green, in a small mound of blown sand); far from the road (k >= 3) plainer. The fronds are thin: both their faces drawn (the material's, not twice the triangles) ----
   function skTreeGeo(kind, far) {
     const g = new GB(), R = rng(7311 + kind * 7 + (far ? 1 : 0)), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
     if (kind === 0) {
@@ -56,8 +56,17 @@
       const cl = far ? [[0, 0.68, 0, 0.36, 0.72]] : [[0.12, 0.64, 0.04, 0.28, 0.72], [-0.13, 0.66, -0.05, 0.27, 0.72], [0, 0.78, 0.06, 0.25, 0.7]];
       cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, LF[q % 3], R, 0.25, 0.55, 1.1, !far));
     } else {
-      const cl = far ? [[0, 0.4, 0, 0.5, 0.75]] : [[0.12, 0.38, 0.05, 0.42, 0.75], [-0.15, 0.34, -0.07, 0.36, 0.75]];
-      cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, q % 2 ? [0.42, 0.43, 0.3] : [0.47, 0.47, 0.33], R, 0.3, 0.55, 1.08, false));
+      if (!far) puff(g, 0, 0.34, 0, 0.19, 1.5, [0.39, 0.44, 0.34], R, 0.4, 0.6, 1.05, false);   // (the close middle of it; and stiff twigs with small grey-green leaves standing out all round)
+      const nv = far ? 9 : 20;
+      for (let k = 0; k < nv; k++) {
+        const a = k * 2.4 + R() * 0.5, e = 0.25 + 1.15 * Math.sqrt((k + 0.5) / nv) * (0.8 + R() * 0.3), c = Math.cos(a), t = Math.sin(a), o = Math.sin(e), u = Math.cos(e), l = 0.42 + R() * 0.2, w = (0.095 + R() * 0.06) * (far ? 1.7 : 1), v = 0.85 + R() * 0.4;
+        const q = [c * o * l, 0.36 + u * l * 1.25, t * o * l], b = [c * o * 0.12, 0.34, t * o * 0.12], C1 = [0.58 * v, 0.61 * v, 0.48 * v], C0 = [0.4, 0.42, 0.31], N = [c * o, 0.5 + u, t * o];
+        g.triON(q, [b[0] - t * w, b[1], b[2] + c * w], [b[0] + t * w, b[1], b[2] - c * w], N, N, N, [0, -9, 0], C1, C0, C0);
+      }
+      // the sand the wind has heaped up round it: a low mound, drawn out down the wind, its foot under the ground
+      const n = far ? 5 : 9, SA = [0.77, 0.695, 0.585], top = [0.05, 0.42, 0.05], ed = [];
+      for (let k = 0; k < n; k++) { const a = k / n * TAU, c = Math.cos(a), s = Math.sin(a), r = (0.68 + 0.3 * Math.max(0, (c + s) * 0.707)) * (0.9 + R() * 0.2); ed.push([[c * r, -0.3, s * r], [c * 0.5, 0.87, s * 0.5]]); }
+      for (let k = 0; k < n; k++) { const [a, na] = ed[k], [b, nb] = ed[(k + 1) % n]; g.triON(top, a, b, [0, 1, 0], na, nb, [0, -9, 0], SA, SA, SA); }
     }
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
@@ -66,14 +75,32 @@
   // lawns palms with a few young trees and shrubs; the circuit's sand its young trees and shrubs, a palm here and there; the open desert
   // a shrub now and then; palms and young trees by the car parks
   const SK_WOODS = {
-    n: 3, obe: true, geo: (k) => skTreeGeo(k % 3, k >= 3), cr: [0.18, 0.34, 0.4], p: [0.02, 0.2, 0.004, 0.012],
+    n: 3, obe: true, geo: (k) => skTreeGeo(k % 3, k >= 3), cr: [0.18, 0.34, 0.24], p: [0.02, 0.2, 0.004, 0.012],
     pick(cl, R, far) {
       const r = R(), r2 = R(), r3 = R();
-      const sp = cl === 1 ? (r < 0.7 ? 0 : r < 0.9 ? 1 : 2) : cl === 0 ? (r < 0.2 ? 0 : r < 0.6 ? 1 : 2) : cl === 2 ? (r < 0.85 ? 2 : 1) : r < 0.6 ? 0 : 1;
-      let h = sp === 0 ? 7 + r2 * 6 : sp === 1 ? 3.5 + r2 * 3.5 : 0.8 + r2 * 1.1; if (far) h *= 1.05;
-      return [sp, h, h * (sp === 0 ? 0.85 + r3 * 0.25 : sp === 1 ? 0.9 + r3 * 0.3 : 1.6 + r3 * 0.5)];
+      const sp = cl === 1 ? (r < 0.7 ? 0 : 1) : cl === 0 ? (r < 0.2 ? 0 : r < 0.6 ? 1 : 2) : cl === 2 ? (r < 0.85 ? 2 : 1) : r < 0.6 ? 0 : 1;
+      let h = sp === 0 ? 7 + r2 * 6 : sp === 1 ? 3.5 + r2 * 3.5 : 0.45 + r2 * 0.6; if (far) h *= 1.05;
+      return [sp, h, h * (sp === 0 ? 0.85 + r3 * 0.25 : sp === 1 ? 0.9 + r3 * 0.3 : 2.3 + r3 * 0.9)];
     },
+    at: () => skGrmi(),
   };
+  // the desert's dwarf shrubs (salt and drought plants, as Bahrain's desert has: the kind and its sand mounds from the literature, how many
+  // stand here an estimate): in loose groups where the ground holds a little water, on the circuit's own sand and the open desert, up to 130 m
+  // from the road; none inside the barriers, on a strip of asphalt or by a wall. Their own random numbers, after the woods': every tree stays where it was
+  function skGrmi() {
+    const R = rng(7363), P = API.NR, out = [], sk = API.T.def.sk || {}, G = 5.2, W = skTrakovi(sk), done = new Set(), T = API.T, dI = Math.max(1, Math.floor(3.6 / T.ds));
+    for (let i = 0; i < T.N; i += dI) for (let a = -130; a <= 130; a += G * 0.7) {
+      const kx = Math.round((T.px[i] + T.nx[i] * a) / G), kz = Math.round((T.pz[i] + T.nz[i] * a) / G), key = kx * 65536 + kz; if (done.has(key)) continue; done.add(key);
+      const r1 = R(), r2 = R(), r3 = R(), x = (kx + (R() - 0.5) * 0.9) * G, z = (kz + (R() - 0.5) * 0.9) * G;
+      const n = P.n1(x * 1.1 + 830, z * 1.1 - 210), p = sstep(0.42, 0.66, n) * 0.5 + 0.05; if (r1 > p) continue;
+      if (nrLCf(x, z, 0) + nrLCf(x, z, 2) < 0.92) continue;
+      const q = nrNear(x, z); if (q.i >= 0 && (q.dd < 3 || skLat(x, z, q.i) < 2.2)) continue;
+      if (skDrugi(W, null, x, z) < 1.6) continue;
+      const h = 0.5 + r2 * r2 * 0.65; out.push([x, z, 2, h, h * (2.4 + r3 * 1.1)]);
+    }
+    return out;
+  }
+  const skTrakovi = (sk) => { const W = []; for (const [S, hw] of [[sk.svc || [], 2.5], [sk.alt || [], 9]]) for (let k = 0; k < S.length;) { const n = Math.abs(S[k]), p = []; for (let q = 0; q < n; q++) p.push([S[k + 1 + q * 2], S[k + 2 + q * 2]]); W.push({ p, HW: hw }); k += 1 + n * 2; } return W; };   // (the strips of asphalt on the ground: the service roads, the other layouts)
 
   // the ground's shader (LK.ground; in place of World's grassLook, which leaves a material it finds marked): where the vertex colours
   // are green (the watered lawns) grassLook's lighter and darker patches and clumps, its loud green toned down; elsewhere sand: the grass
@@ -164,7 +191,9 @@
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vSkR; varying vec3 vSkT;\n' + SK_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
         {
           float rob = min(vSkR.x, vSkR.y), n1 = skNoise(vSkW * 0.35 + 3.0), n2 = skNoise(vSkW * 1.7 + 9.0), n3 = skNoise(vSkW * 0.08 + 21.0);
-          float s = (1.0 - smoothstep(0.0, 0.3 + 1.3 * n1 * n1, rob + (n2 - 0.5) * 0.35)) * 0.95, tl = 0.75 * (1.0 - smoothstep(0.15, 0.9, rob));   // (at the very edge the ground's own colour there, so a lawn or dark grit has no bright rim)
+          // (how far in the sand reaches: from a bare 0.4 m to 2.8 m, over some 10-25 m of the road, each side its own; thinning out evenly, the fine noise only in the thin of it)
+          float sr = step(vSkR.x, vSkR.y) * 37.0, sir = 0.4 + 2.4 * smoothstep(0.28, 0.66, skNoise(vSkW * 0.05 + 5.0 + sr) * 0.65 + skNoise(vSkW * 0.14 + 31.0 + sr) * 0.35), p = 1.0 - clamp(rob / sir, 0.0, 1.0);
+          float s = 0.95 * clamp(p * p * (1.6 - 0.6 * p) + (n1 * 0.4 + n2 * 0.6 - 0.5) * 1.3 * p * (1.0 - p), 0.0, 1.0), tl = 0.75 * (1.0 - smoothstep(0.15, 0.9, rob));   // (at the very edge the ground's own colour there, so a lawn or dark grit has no bright rim)
           s = max(s, smoothstep(0.66, 0.9, n3 * 0.55 + n1 * 0.3 + n2 * 0.15) * 0.45);
           s = max(s, 0.05 + 0.13 * n1);
           float dn = mix(1.0, 0.9 + 0.2 * skNoise(vSkW * 9.3), 1.0 - smoothstep(20.0, 70.0, vSkD));
@@ -269,7 +298,7 @@
           float st = max(1.0 - smoothstep(sw * 0.5, sw * 1.5, ds), 1.0 - smoothstep(sw, sw * 2.0, dp)) * bl * (0.6 + 0.4 * n2);
           vec3 c = diffuseColor.rgb * (0.955 + 0.09 * skHash(vec2(floor(pu), floor(ps)))) * (0.93 + 0.14 * n3) * (1.0 - 0.1 * smoothstep(0.55, 0.8, n1 * 0.7 + n2 * 0.3));
           c *= 1.0 - st * 0.22;
-          float vet = skNoise(vec2(dot(vSkW, vec2(0.83, 0.55)) * 1.9, dot(vSkW, vec2(-0.55, 0.83)) * 0.3));   // (streaks along the wind)
+          float vet = skNoise(vec2(dot(vSkW, vec2(-0.55, 0.83)) * 1.15 + (n1 + n2) * 1.6, dot(vSkW, vec2(0.83, 0.55)) * 0.16 + n2 * 0.5));   // (streaks down the wind: the shamal, from the north-west)
           float s = (1.0 - smoothstep(0.7, 2.2 + 4.5 * n1, vSkP.y + (n2 - 0.5) * 1.2)) * 0.8;
           s = max(s, smoothstep(0.52, 0.72, vet * 0.35 + n1 * 0.3 + n3 * 0.35) * (0.16 + 0.26 * n2) * smoothstep(1.5, 9.0, vSkP.x));
           diffuseColor.rgb = mix(c, vec3(SK_PES) * (0.93 + 0.12 * n2), s);
@@ -299,12 +328,14 @@
       float w = n2 * 0.4 + n3 * 0.35 + n4 * 0.25 + (n1 - 0.5) * 0.22, obr = mix(smoothstep(0.5, 0.8, w) * 0.5, smoothstep(0.62, 0.67, w), bl);
       vec3 c = mix(diffuseColor.rgb * (0.9 + 0.16 * n3), vec3(0.27, 0.27, 0.28), obr * mix(0.7, 0.3, smoothstep(0.4, 0.7, min(diffuseColor.r, diffuseColor.b))));
       diffuseColor.rgb = mix(c, vec3(SK_PES), smoothstep(0.5, 0.75, n1 * 0.5 + n3 * 0.3 + n4 * 0.2) * 0.22);`;
+    // (none where the pit lane, its way in or out runs along the road: asphalt there, no sand beside it)
+    const PS = T.def.pit && T.def.pit[0] < 0 ? -1 : 1, B = new Map(), boks = (i) => { let v = B.get(i); if (v === undefined) { const s = i * T.ds, p = T.pitAt(s); B.set(i, v = p ? !!p.gap : T.pitLead(s) >= 0); } return v; };
     out.root.traverse(o => {
       const m = o.isMesh && o.material; if (!m || Array.isArray(m)) return;
       const g = o.geometry; if (!g || !g.attributes.position) return;
       if (m === out.asphaltMat) {
         const P = g.attributes.position, A = new Float32Array(P.count);
-        for (let v = 0; v < P.count; v++) { const x = P.getX(v), z = P.getZ(v), i = T.nearestIdx(x, z), a = Math.abs((x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]); A[v] = a <= T.w + 0.1 ? a : 0; }
+        for (let v = 0; v < P.count; v++) { const x = P.getX(v), z = P.getZ(v), i = T.nearestIdx(x, z), l = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], a = Math.abs(l); A[v] = a <= T.w + 0.1 && !(l * PS > 0 && boks(i)) ? a : 0; }
         g.setAttribute('skRob1', new THREE.BufferAttribute(A, 1));
       } else if (m.map && m.map === tex.curb && m.vertexColors) one.set(m, 'rob');
       else if (m.map && m.polygonOffset && m.polygonOffsetFactor === -1 && m.polygonOffsetUnits === -2 && !m.vertexColors && !m.transparent) one.set(m, 'ime');
@@ -603,7 +634,7 @@
     const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(7349), st = { road: 0, lakes: 0, reeds: 0, prod: 0, stands: 0, masts: 0, lamps: 0, tower: 0, buildings: 0, palms: 0, far: 0 };
     SK_CROWD.length = 0;
     // the camels only in the open desert past the circuit's own ground (land cover 2) and off every strip of asphalt: none in the infield, the paddock or the car parks
-    { const W = []; for (const [S, hw] of [[sk.svc || [], 2.5], [sk.alt || [], 9]]) for (let k = 0; k < S.length;) { const n = Math.abs(S[k]), p = []; for (let q = 0; q < n; q++) p.push([S[k + 1 + q * 2], S[k + 2 + q * 2]]); W.push({ p, HW: hw }); k += 1 + n * 2; }
+    { const W = skTrakovi(sk);
       out.lifeAvoid = (x, z, r) => { for (let q = 0; q < 8; q++) if (API.nrLC(x + Math.cos(q * TAU / 8) * r, z + Math.sin(q * TAU / 8) * r) !== 2) return true; return API.nrLC(x, z) !== 2 || skDrugi(W, null, x, z) < r + 3; }; }
     skWays(o, [[sk.svc || [], [2.5, 2.5], 4, SK_SVC], [sk.alt || [], [6.5, 9], 1.5, [0.8, 0.8, 0.82]]], tex, st);
     skWater(o, st);
