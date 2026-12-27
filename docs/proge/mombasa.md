@@ -221,3 +221,34 @@ Ostane: rožnate in oker krpe v travi zunaj mesta (rišejo jih skupne datoteke);
 Ves svet: 861 tisoč oglišč (prej 893 tisoč, isti način štetja). Risanje na telefonu: povprečno 139 klicev na sliko (največ 199), 361 tisoč oglišč (največ 429 tisoč; meja proge 438 tisoč). Golden (`world`) je treba osvežiti po združitvi.
 
 Viri (samo dejstva): © avtorji OpenStreetMap (ODbL), ESA WorldCover, baobab ([World Agroforestry](https://apps.worldagroforestry.org/usefultrees/pdflib/Adansonia_digitata_KEN.pdf), [SANBI](https://pza.sanbi.org/node/9652)).
+
+## Videz, sedmi krog (27. 12. 2026)
+
+Zadnji pregled iz kamere za avtom (18 mest, vsakih ~150 m in 1200 m). Novih virov ni; vsi toni in vzorci v tem krogu so **ocena** in ne trditev o tem, kakšna je posamezna stavba.
+
+| Najšibkejše mesto | Popravek |
+|---|---|
+| rožnate in oker krpe zemlje z ostrim robom, v mestu in na bankinah | rob krpe ima barvo tal pod njo, sredina je na pol poti do njih (`mehka` v `js/world-mombasa.js`); oglišč ni več |
+| rumena krpa na tlaku pri 1200 m | krpe se tlaku izognejo z 1,9 m rezerve (`naTlaku`) |
+| velike ravne strehe v enem tonu | streha nad 90 m² v 12 poljih (nad 400 m² v 18) z zračenimi lisami in temnejšim robom (`mombasaStreha`) |
+| tlak povsod enako rdeč | prah ob robniku in obledele lise (`mombasaPlocnik`) |
+| baobabi kot gladek stožec s kroglami | nagubano deblo s temnejšim dnom, sploščena in nepravilna krošnja (`moTreeGeo`) |
+| balkoni kot bele police | temnejša plošča in senca na steni (`mombasaBalkoni`) |
+| okna brez globine | preliv v šipi (`mombasaOkna`) |
+| rumena črta preveč živa | obledela rumena |
+| bankine v pasovih | mirnejši pesek ob asfaltu, bolj neenakomerna trava (`mombasaBankina`) |
+
+Preverjen sklep NE pregleda prejšnjega kroga: zadeval je navedbo virov za siv pas in travnate bankine. Tabela šestega kroga zdaj loči, kaj pove OSM (`surface` na delih) in WorldCover (trava šele od ~2800 m) in kaj je **ocena**.
+
+NIZKA, stoječ avto, isti stroj, mediana časa slike (24 slik izmenično prej in potem; programsko risanje, zato velja samo primerjava):
+
+| Mesto | prej | potem | klici | oglišča |
+|---|---|---|---|---|
+| 200 m | 88,3 ms | 86,6 ms | 104 → 105 | 343 → 360 tisoč |
+| 650 m | 76,6 ms | 81,5 ms | 118 → 118 | 393 → 395 tisoč |
+| 1250 m | 93,9 ms | 88,8 ms | 114 → 115 | 379 → 382 tisoč |
+| 2000 m | 71,9 ms | 72,8 ms | 103 → 103 | 388 → 393 tisoč |
+
+Vožnja po celi progi na telefonu (`perf`): povprečno 140 klicev na sliko (prej 139), največ 199; 363 tisoč oglišč (prej 361 tisoč), največ 429 tisoč (nespremenjeno; meja proge 438 tisoč). Ves svet: 872 tisoč oglišč (prej 861 tisoč). Golden (`world`) je treba osvežiti po združitvi.
+
+Ostane: sedlo ograje pri ~950 m levo (rob trka, se ne spreminja), oster prehod trave za ograjo pri 2600 m levo. Os, širine, tla in rob trka so nespremenjeni.

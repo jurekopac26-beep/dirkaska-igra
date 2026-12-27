@@ -63,16 +63,22 @@
       for (const [x, y, z, r, k] of [[0, 0.72, 0, 0.33, 1.05], [0.22, 0.6, 0.06, 0.25, 1], [-0.16, 0.61, 0.19, 0.25, 0.92], [-0.1, 0.63, -0.21, 0.24, 1.06]]) moGruda(g, x, y, z, r, 0.78, c.map(v => v * k), R, 0.2, 0.6, 1.12, !x);   // (the top one rounder: it is the one seen from the chase camera)
     } else if (kind === 2) {
       const bark = [0.8, 0.77, 0.73];   // (the smooth grey bark of a baobab; darker, it read as charcoal in its own crown's shade)
-      moTube(g, [[0, -0.02, 0], [0.01, 0.16, 0.01], [0, 0.36, 0], [0, 0.5, 0]], [0.15, 0.135, 0.115, 0.06], 6, bark);
+      moTube(g, [[0, -0.02, 0], [0.012, 0.13, 0.01], [-0.006, 0.36, 0], [0, 0.5, 0]], [0.168, 0.132, 0.106, 0.06], 6, bark);
+      for (let k = 0; k < g.P.length; k += 3) { const h = g.P[k + 1], a = Math.round(Math.atan2(g.P[k + 2], g.P[k]) / TAU * 6 + 6) % 6, t = (a % 2 ? 0.84 : 1.04) * (0.8 + 0.2 * Math.min(1, Math.max(0, h) / 0.13)); for (let q = 0; q < 3; q++) g.C[k + q] *= t * [1, 0.98, 0.95][q]; }   // (the folds of the bark, darker at the foot)
       const c = [0.34, 0.45, 0.2];
       for (let k = 0; k < 5; k++) {
         const a = k / 5 * TAU + R() * 0.5, L = 0.24 + R() * 0.1, y = 0.68 + (k % 3) * 0.06 + R() * 0.04, x1 = Math.cos(a) * L, z1 = Math.sin(a) * L;
         moTube(g, [[Math.cos(a) * 0.05, 0.38, Math.sin(a) * 0.05], [x1 * 0.62, y - 0.14, z1 * 0.62], [x1, y, z1]], [0.05, 0.03, 0.012], 3, bark);
-        moGruda(g, x1 * 1.08, y + 0.05, z1 * 1.08, 0.19 + R() * 0.05, 0.62, c.map(v => v * (0.92 + R() * 0.16)), R, 0.2, 0.62, 1.12);
+        moGruda(g, x1 * 1.08, y + 0.05, z1 * 1.08, 0.19 + R() * 0.05, 0.52, c.map(v => v * (0.92 + R() * 0.16)), R, 0.32, 0.62, 1.12);
       }
-      moGruda(g, 0.02, 0.88, -0.02, 0.22, 0.55, c, R, 0.2, 0.62, 1.12);
+      moGruda(g, 0.02, 0.87, -0.02, 0.21, 0.48, c, R, 0.32, 0.62, 1.12);
     } else { moTube(g, [[0, -0.02, 0], [0, 0.4, 0]], [0.02, 0.02], 3, [0.42, 0.36, 0.29]); ico(g, 0, 0.64, 0, 0.42, 0.72, [0.3, 0.4, 0.2], R, 0.22); }   // (the stem is under the ground: IChunks thins by the height)
     API.ROCK_SMOOTH = rs;
+    if (kind === 1 || kind === 2) for (let k = 0; k < g.C.length; k += 3) {   // (the crown in tones: sunlit yellowish leaves above, deep shade between and under the clumps, a corner darker or lighter here and there; an estimate)
+      if (g.C[k + 1] < g.C[k] * 1.15) continue;   // (the bark)
+      const [x, y, z] = [g.P[k], g.P[k + 1], g.P[k + 2]], n = crH(Math.round(x * 40), Math.round(z * 40), 120 + kind), v = clamp((y - 0.5) / 0.42, 0, 1), t = 0.72 + 0.32 * v + (n - 0.5) * 0.3;
+      g.C[k] *= t * (1 + 0.16 * v * n); g.C[k + 1] *= t; g.C[k + 2] *= t * (1 - 0.12 * v);
+    }
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
   function moGroundTex() {   // the ground under the vertex colours (256 px = 14 m, tileable): a warm dusty tone with flecks
@@ -333,6 +339,7 @@
       const dv = dAt(bx, bz), modra = MB.modra(bx, bz, dv, wc);
       if (g !== off) TLO.push([bx, bz, Lb, Wb, ang]);
       box(g, bx, y0 - 0.5, bz, Lb, hh + 0.5, Wb, ang, wc, MB.streha(bx, bz, vary([0.72, 0.68, 0.62], Rh || R, 0.05)), true);
+      if (flat) World.ext.mombasaStreha(g, bx, bz, Lb, Wb, ang, y0 + hh);
       World.ext.mombasaOkna(g, bx, bz, Lb, Wb, ang, y0, hh, WIN[Math.floor(crH(bx, bz, 13) * WIN.length)], vidi, dv > 410 && dv < 1110 ? LES[Math.floor(crH(bx, bz, 66) * LES.length)] : null);   // (js/world-mombasa-mesto.js)
       nMadez += World.ext.mombasaMadezi(g, bx, bz, Lb, Wb, ang, y0, hh, wc, vidi);
       // (the user's choice, card mombasa-2312, »hiše 3«: the flat roof's walled edge, balconies and a door on the face to the road)
@@ -672,10 +679,10 @@
 
     /* ---- the terrain tiles and the verges (256 m chunks), coloured now: the leaf litter under the trees ---- */
     let nTiles = 0;
+    const barve = (i, side, pts) => World.ext.mombasaBankina({ d: dS(i * ds), side: OBALA(i) === side, x: T.px[i], z: T.pz[i], P, lc: nrLCf, gc: pts.map((p, k) => (k ? API.nrGCol(p[0], p[2]) : null)), p: pts });
     {
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
-      const barve = (i, side, pts) => World.ext.mombasaBankina({ d: dS(i * ds), side: OBALA(i) === side, x: T.px[i], z: T.pz[i], P, lc: nrLCf, gc: pts.map((p, k) => (k ? API.nrGCol(p[0], p[2]) : null)), p: pts });
       for (let c0 = 0; c0 < N - 1; c0 += RC) {
         const gv = new RB(true), pv = [-1, -1];
         for (let i = c0; i <= Math.min(c0 + RC, N - 1); i++) {
@@ -694,18 +701,37 @@
         for (const g of SC.asfalt(RB, API.nrGCol)) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; }
         nPost = SC.predmeti(World.cesta.CRTE['Kenija'] ? (x, z) => scen.get(x, z) : (x, z) => { const g = scen.get(x, z); return { quadO: (...a) => g.quadO(...a), triO: (...a) => g.triO(...a), quadUp() {}, triUp() {} }; }); out.stebricki = SC.stebricki;
       }
-      G.col = G.cov = P.edge = null;   // (build only)
     }
 
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
+    // (none within 1.9 m behind it either: a patch is up to ~1.8 m wide and reached back over the paving at 1200 m, review of the sixth round)
     // (no loose earth and tufts between the asphalt and the barrier where the street is paved: the town and the promenade)
-    const naTlaku = (x, z) => { const q = nrNear(x, z); if (q.i < 0) return false; const side = q.lat < 0 ? -1 : 1, d = dS(q.i * ds); return Math.abs(q.lat) < (side > 0 ? T.br[q.i] : T.bl[q.i]) && (d < 1350 || (d > 2805 && d < 3395 && OBALA(q.i) === side)); };
-    const rob = World.ext.mombasaRob ? World.ext.mombasaRob({ scen, excluded: (x, z) => excluded(x, z) || naTlaku(x, z), seaD, inFort, root, out }) : null;   // (the roadside ground from the camera behind the car: js/world-realizem-bt4.js)
+    const naTlaku = (x, z) => { const q = nrNear(x, z); if (q.i < 0) return false; const side = q.lat < 0 ? -1 : 1, d = dS(q.i * ds); return Math.abs(q.lat) < (side > 0 ? T.br[q.i] : T.bl[q.i]) + 1.9 && (d < 1350 || (d > 2805 && d < 3395 && OBALA(q.i) === side)); };
+    // The patches of soil of those groups (fans round a middle, the rim's colour made from the middle's: soil of js/world-chase-bt6.js) melt into
+    // the ground here: the rim takes the colour of the ground it lies on (its texture's mean included), the middle only half of its own, so no
+    // angular yellow, ochre or pink shapes stand on the grass (as in js/world-hiva.js; the same places, draws and vertices).
+    const TX = [0.77, 0.7, 0.605], tlaBarva = (x, z) => {   // (up to the barrier and just behind it the shoulder's own row, farther out the ground's)
+      const q = nrNear(x, z), side = q.lat < 0 ? -1 : 1, o = Math.abs(q.lat); let c = null;
+      if (q.i >= 0) { const vr = vergeRis(q.i, side); if (o < vr[4][0]) {
+        const pts = vr.map(([a, h]) => Pt(q.i, side * a, h)), C = barve(q.i, side, pts); let k = 0; while (k < 3 && o > vr[k + 1][0]) k++;
+        const t = clamp((o - vr[k][0]) / Math.max(0.01, vr[k + 1][0] - vr[k][0]), 0, 1), a = C[k] || C[k + 1]; c = a.map((v, n) => lerp(v, C[k + 1][n], t)); } }
+      return (c || API.nrGCol(x, z)).map((v, k) => v * TX[k]); }, mehki = new Set(), mehka = (g) => {
+      if (mehki.has(g)) return g; mehki.add(g); const triO = g.triO;
+      g.triO = function (a, b, c, col, inn, cb, cc, ...uv) {
+        if (!cb || cb !== cc || Math.abs(cb[0] - col[0] * 0.9 - 0.05) + Math.abs(cb[1] - col[1] * 0.9 - 0.07) + Math.abs(cb[2] - col[2] * 0.9 - 0.03) > 1e-6) return triO.call(this, a, b, c, col, inn, cb, cc, ...uv);
+        const t = tlaBarva(a[0], a[2]); nKrp++; return triO.call(this, a, b, c, t.map((v, k) => lerp(v, col[k], 0.5)), inn, tlaBarva(b[0], b[2]), tlaBarva(c[0], c[2]), ...uv); };
+      return g; };
+    let rob = null, nKrp = 0;
+    if (World.ext.mombasaRob) {   // (the roadside ground from the camera behind the car: js/world-realizem-bt4.js)
+      const Ch = API.Chunks; API.Chunks = class extends Ch { get(x, z) { return mehka(super.get(x, z)); } };
+      try { rob = World.ext.mombasaRob({ scen: { get: (x, z) => mehka(scen.get(x, z)) }, excluded: (x, z) => excluded(x, z) || naTlaku(x, z), seaD, inFort, root, out }); } finally { API.Chunks = Ch; for (const g of mehki) delete g.triO; }
+    }
+    G.col = G.cov = P.edge = null;   // (build only)
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
     out.tlorisi = TLO; out.hise = { ...World.ext.mombasaOkna.st, madezi: nMadez };
     out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, clash: CUT.length, cut: nCut, cutOpp: nVoz, cutParts: nPart, cutNo, fill: nFill, fillOpp: nFillVoz, front: nFront, palmeObala: nPalm, stone: nStone, fans: nFans, rocks: out.rocks, rocksLedge: out.rocksLedge, rob };   // (read by the tests)
-    out.stats.plocnik = PL;
+    out.stats.plocnik = PL; out.stats.mehkeKrpe = nKrp;
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nPost });
     if (dan) out.stats.dan = dan;
     return out;

@@ -13,6 +13,7 @@
   World.ext.mombasaPlocnik = function (o) {
     const { OBALA, T, N, RC, dS, PtF, wAtF, barF, vergeAt, tek, stranske, naCesti, root, tex } = o, { RB, crH } = A, ds = T.ds;
     const KERB = [1.0, 0.98, 0.94], KERB_D = [0.45, 0.43, 0.4], PAV = [0.7, 0.53, 0.47] /* (reddish paving blocks) */, UV = 1.7 /* (small blocks of ~0.2 by 0.3 m; before this slabs of ~0.6 by 0.9 m) */;
+    const PRAH_T = [0.66, 0.61, 0.55];
     const mat = new THREE.MeshLambertMaterial({ map: tex.paving, vertexColors: true }), st = { m: 0, meshes: 0, ends: 0 };
     const straight = (a, b, c) => [1, 4].every(k => Math.abs(a[k][0] + c[k][0] - 2 * b[k][0]) + Math.abs(a[k][1] + c[k][1] - 2 * b[k][1]) + Math.abs(a[k][2] + c[k][2] - 2 * b[k][2]) < 0.06);
     // the distance of a point to the nearest side road's edge (def.stranske: x, z along its middle)
@@ -52,8 +53,10 @@
             let prost = b - a >= 0.7 && (dS(f * ds) <= DO || OBALA(i) === side);   // (a point every ~1 m across: clear of the side roads and the rings)
             for (let k = 1; prost && k <= 2 * n; k++) { const q = PtF(f, side * (a + (b - a) * k / (2 * n)), 0); prost = kStr(q[0], q[2]) >= 0.4 && !naCesti(q[0], q[2]); }
             if (!prost) { lay(); continue; }
-            const ya = vergeAt(i, side, a), yb = vergeAt(i, side, b), t = 0.92 + 0.12 * crH(i >> 2, side, 91), pc = PAV.map(v => v * t), v = f * ds / UV;
-            let p = [[a, ya - 0.02], [a + 0.02, ya + 0.1], [a + 0.26, ya + 0.1], [a + 0.27, ya + 0.08], [b, Math.max(yb, ya) + 0.08], [b, yb - 0.1]], c = [KERB_D, KERB, KERB, pc, pc, KERB_D];
+            const ya = vergeAt(i, side, a), yb = vergeAt(i, side, b), v = f * ds / UV, sm = (l, n) => { const u = f * ds / l, k = Math.floor(u), t = u - k; return crH(k, side, n) * (1 - t) + crH(k + 1, side, n) * t; };
+            // (swept dust along the kerb, stains and damp towards the walls, in lengths of 5-17 m that run into each other; an estimate)
+            const t = 0.84 + 0.2 * sm(17, 91), pr = 0.3 + 0.4 * sm(7, 121), ma = 0.72 + 0.34 * sm(5, 122), pn = PAV.map((v, k) => (v + (PRAH_T[k] - v) * pr) * t), pz = PAV.map((v, k) => (v + (PRAH_T[k] - v) * 0.22) * t * ma);
+            let p = [[a, ya - 0.02], [a + 0.02, ya + 0.1], [a + 0.26, ya + 0.1], [a + 0.27, ya + 0.08], [b, Math.max(yb, ya) + 0.08], [b, yb - 0.1]], c = [KERB_D, KERB, KERB, pn, pz, KERB_D];
             if (side < 0) { p = p.reverse(); c = c.reverse(); }
             rows.push({ p: p.map(([q, y]) => PtF(f, side * q, y)), c, u: p.map(([q]) => (q < a + 0.265 ? [0.04, 0.04] : [q / UV, v])),
               z: f === c0, k: f === c0 + RC });   // (z, k: at the chunk's end: it goes on in the next chunk)
@@ -73,6 +76,7 @@
      old-town house (public descriptions: wooden shutters, half open for the daylight): most windows with a leaf on each side, some closed. */
   World.ext.mombasaOkna = function (g, bx, bz, Lb, Wb, ang, y0, hh, col, vidi, les) {
     const { crH } = A, ca = Math.cos(ang), sa = Math.sin(ang), inn = [bx, y0 + hh / 2, bz], fl = Math.round(hh / 3.1), st = World.ext.mombasaOkna.st;
+    const sp = col.map(v => v * 1.45), zg = col.map(v => v * 0.72);   // (the shade of the reveal above, the bright street in the glass below)
     const P = (x, y, z) => [bx + x * ca - z * sa, y, bz + x * sa + z * ca];
     for (const [D, H, ax] of [[Lb, Wb / 2 + 0.05, 0], [Wb, Lb / 2 + 0.05, 1]]) {
       const n = Math.max(1, Math.floor(D / 3.5)), s = D / n, w = Math.min(1.2, s * 0.5) / 2;
@@ -82,7 +86,7 @@
         for (let f = 1; f <= fl; f++) for (let k = 0; k < n; k++) {
           const u = -D / 2 + (k + 0.5) * s, y = y0 + f * 3.1 - 2.05, zap = les && crH(u * 3 + bx, bz + f * 5 + q, 103) < 0.5, t = les ? 1.2 + crH(u + bz, bx + f, 104) * 0.35 : 1;
           const dve = les && !zap && blizu, o = dve ? 0.06 : 0;   // (both leaves are one board behind the window, 6 cm deeper)
-          g.quadO(V(u - w, y, o), V(u + w, y, o), V(u + w, y + 1.3, o), V(u - w, y + 1.3, o), zap ? les.map(v => v * t) : col, inn);
+          g.quadO(V(u - w, y, o), V(u + w, y, o), V(u + w, y + 1.3, o), V(u - w, y + 1.3, o), zap ? les.map(v => v * t) : col, inn, null, zap ? null : [sp, sp, zg, zg]);
           if (dve) { const a = w + 0.5; g.quadO(V(u - a, y), V(u + a, y), V(u + a, y + 1.3), V(u - a, y + 1.3), les.map(v => v * t), inn); st.polkna += 2; }
         }
       }
@@ -164,7 +168,7 @@
   /* The colour of the line in the middle of the road at d (m from the start line): Kenya's design manual, part 5b (road markings, 2009): on a
      two-lane road 5.5 m wide and more the centre line is yellow, the edges white. Where OSM's ways under the lap are one-way (oneway=yes, the
      roundabouts too) the line parts two lanes of one direction: white, as before. */
-  const ENOSMERNO = [[-1e9, 576], [930, 1002], [1212, 1230], [1290, 1326]], CRTA_B = [0.9, 0.9, 0.86], CRTA_R = [0.86, 0.66, 0.16];   // (the tone of the worn yellow: an estimate)
+  const ENOSMERNO = [[-1e9, 576], [930, 1002], [1212, 1230], [1290, 1326]], CRTA_B = [0.9, 0.9, 0.86], CRTA_R = [0.81, 0.66, 0.29];   // (the tone of the worn yellow: an estimate)
   World.ext.mombasaCrta = (d) => (ENOSMERNO.some(([a, b]) => d >= a && d < b) ? CRTA_B : CRTA_R);
 
   /* The colours of the houses (docs/proge/mombasa.md, »Videz 25. 12.«): walls mostly white and cream (the county's order of 2018 for the town
@@ -176,6 +180,20 @@
     stena: (x, z, h) => (h < 0.74 ? BELE[Math.floor(h / 0.74 * 4)] : DRUGE[Math.min(2, Math.floor((h - 0.74) / 0.26 * 3))]),
     modra: (x, z, d, wc) => (d < SREDISCE && Math.min(...wc) > 0.75 && A.crH(x, z, 94) < 0.6 ? MODRA : null),
     streha: (x, z, c) => { const k = 0.48 + A.crH(x, z, 95) * 0.26; return [c[0] * k, c[1] * k * 1.03, c[2] * k * 1.1]; },
+  };
+
+  /* The flat roof's top after the box of the house (its last faces: two walls, the top, two walls): weathered concrete in tones that run into
+     each other instead of one flat colour: worn lighter in the middle, damp and dark along the walled edge and in one corner (the same damp as
+     on the walls; no source for a particular roof: an estimate). A roof of more than 90 m2 in 4 by 3 fields (more than 400 m2: 6 by 3), the others with their four corners. */
+  World.ext.mombasaStreha = function (g, bx, bz, Lb, Wb, ang, y) {
+    const { crH } = A, n0 = g.P.length / 3 - 18, c = g.C.slice(n0 * 3, n0 * 3 + 3), ca = Math.cos(ang), sa = Math.sin(ang), e = Lb * Wb > 400 ? 6 : 4, [n, m] = Lb * Wb > 90 ? (Lb > Wb ? [e, 3] : [3, e]) : [1, 1], kot = Math.floor(crH(bx, bz, 123) * 4);
+    const V = (i, j) => { const u = (i / n - 0.5) * Lb, v = (j / m - 0.5) * Wb, rob = i % n && j % m ? 0 : 1, vk = i === (kot & 1 ? n : 0) && j === (kot & 2 ? m : 0) ? 1 : 0;
+      const t = (rob ? 0.88 : 1.04) + (crH(bx + i * 3.1, bz + j * 5.3, 124) - 0.5) * 0.26 - vk * 0.16; return [[bx + u * ca - v * sa, y, bz + u * sa + v * ca], [c[0] * t, c[1] * (t + 0.015 * rob), c[2] * (t - 0.03 * rob)]]; };
+    let k = n0 * 3;
+    for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = V(i, j), b = V(i, j + 1), d = V(i + 1, j + 1), e = V(i + 1, j);
+      for (const q of [a, b, d, a, d, e]) { for (let w = 0; w < 3; w++) { g.P[k + w] = q[0][w]; g.C[k + w] = q[1][w]; g.N[k + w] = w === 1 ? 1 : 0; } k += 3; }
+      if (!i && !j) k = g.P.length; }   // (the first field in place of the box's own top, the others after it)
+    return n * m;
   };
 
   // the blue bands above the windows of every floor, round the house
@@ -220,7 +238,7 @@
     const da = dx * ca + dz * sa, db = -dx * sa + dz * ca, alongL = Math.abs(db) * Lb >= Math.abs(da) * Wb;   // (the face the road sees most of)
     const D = alongL ? Lb : Wb, H = (alongL ? Wb : Lb) / 2, q = (alongL ? db : da) < 0 ? -1 : 1, hd = alongL ? ang : ang + Math.PI / 2;
     const P = (u, o) => (alongL ? [bx + u * ca - q * (H + o) * sa, bz + u * sa + q * (H + o) * ca] : [bx + q * (H + o) * ca - u * sa, bz + q * (H + o) * sa + u * ca]);
-    const n = Math.max(1, Math.floor(D / 3.5)), s = D / n, w = Math.min(2.3, s * 0.78), slab = [0.8, 0.78, 0.74], rail = wc.map(v => Math.min(1, v * 1.06));
+    const n = Math.max(1, Math.floor(D / 3.5)), s = D / n, w = Math.min(2.3, s * 0.78), slab = [0.62, 0.6, 0.56], senca = wc.map(v => v * 0.6), rail = wc.map(v => Math.min(1, v * 1.06));
     if (!front) { const [x, z] = P(-D / 2 + (Math.floor(n / 2) + 0.5) * s, 0.05), wd = [0.44, 0.31, 0.21]; box(g, x, y0 - 0.2, z, 1.2, 2.5, 0.14, hd, wd, null, true); }
     if (front === 2 || fl < 2) return;
     for (let k = 0; k < n; k++) {
@@ -230,6 +248,8 @@
         const y = y0 + (f - 1) * 3.1 + 0.85;   // (0.2 m under the window's sill)
         box(g, sx, y - 0.14, sz, w, 0.14, 0.9, hd, slab, slab, true);
         box(g, rx, y, rz, w, 0.9, 0.08, hd, rail, rail, true);
+        const S = (e, h) => { const [a, b] = P(u + e * w / 2, 0.03); return [a, h, b]; };   // (its shade on the wall below, fading out: the slab hangs on the house, not in the air)
+        g.quadO(S(-1, y - 0.14), S(1, y - 0.14), S(0.8, y - 0.8), S(-0.8, y - 0.8), senca, [bx, y, bz], null, [senca, senca, wc, wc]);
       }
     }
   };
@@ -243,9 +263,9 @@
      gc (the ground's colours), p (the points). The tones are estimates. */
   World.ext.mombasaBankina = function (q) {
     const mix = (a, b, t) => a.map((v, n) => v + (b[n] - v) * t), st = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
-    const { d, x, z, P } = q, w = 0.2 + 0.6 * st(0.4, 0.85, P.n7(x, z)), pes = mix([0.92, 0.82, 0.68], [0.96, 0.78, 0.6], w), k = 0.94 + (P.n3(x, z) - 0.5) * 0.2;
+    const { d, x, z, P } = q, w = 0.2 + 0.6 * st(0.4, 0.85, P.n7(x, z)), pes = mix([0.84, 0.77, 0.66], [0.88, 0.73, 0.58], w), k = 0.92 + (P.n3(x, z) - 0.5) * 0.34;
     const mesto = 1 - st(1345, 1365, d), tlak = Math.max(mesto, q.side ? st(2800, 2814, d) * (1 - st(3386, 3400, d)) : 0);
-    const siva = [0.53, 0.57, 0.64].map(v => v * (0.92 + 0.16 * P.n3(x, z))), trava = [0.52 * k, 0.68 * k, 0.35 * k], zapl = 0.72 + 0.28 * st(0.3, 0.6, P.n2(x, z));
+    const siva = [0.53, 0.57, 0.64].map(v => v * (0.92 + 0.16 * P.n3(x, z))), trava = [0.52 * k, 0.68 * k, 0.35 * k], zapl = 0.6 + 0.4 * st(0.3, 0.6, 0.6 * P.n2(x, z) + 0.4 * P.n7(x, z));
     return q.p.map((p, n) => {
       const gc = q.gc[n]; if (n === 4) return gc;
       if (n === 3) return mix(mix(gc, trava, 0.8 * zapl), mix(pes, gc, 0.5), mesto);
