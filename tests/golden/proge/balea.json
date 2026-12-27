@@ -154,15 +154,15 @@
  "world": {
   "balea": {
    "meshes": 1428,
-   "verts": 824684,
+   "verts": 824944,
    "instances": 32406,
    "props": 47,
    "crowd": 106,
-   "world": "76023e2e",
+   "world": "bdefb63f",
    "propsHash": "622b24f1",
    "floor": "cc02d89a/8792",
    "groups": {
-    "-:MeshLambertMaterial": "66150bc3",
+    "-:MeshLambertMaterial": "60641f3b",
     "-:MeshPhongMaterial": "e7355784",
     "-:MeshBasicMaterial": "cc9fad83",
     "brook:MeshPhongMaterial": "58b717c7",
@@ -171,7 +171,7 @@
     "rob:MeshLambertMaterial": "bc078ebb",
     "irFar:MeshLambertMaterial": "25adf5df",
     "crowd:MeshLambertMaterial": "cd056089",
-    "ao:MeshBasicMaterial": "c9d0a2b9",
+    "ao:MeshBasicMaterial": "a1fe65fd",
     "tyremarks:MeshBasicMaterial": "fc6469a2",
     "roadwear:MeshLambertMaterial": "6f2d5edb",
     "life:MeshLambertMaterial": "97bffc0e",

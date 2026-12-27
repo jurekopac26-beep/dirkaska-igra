@@ -20,12 +20,14 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const tracks = fs.readdirSync(path.join(ROOT, 'js', 'tracks')).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)).sort();
 // the frozen tracks (test: true or pending: true) wait to be deleted (CLAUDE.md, tests/testne-proge.test.js): their words stay in js/lang.js, no file
 const frozen = tracks.filter(id => /\b(test|pending):\s*true\b/.test(read('js/tracks/' + id + '.js')));
+// the hidden tracks (hidden: true, js/tracks/sola.js: on no list, started from their own screen) keep their English in def.en and Lang.EN, no file
+const hidden = tracks.filter(id => /\bhidden:\s*true\b/.test(read('js/tracks/' + id + '.js')));
 const files = fs.readdirSync(path.join(ROOT, 'js', 'lang')).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)).sort();
 
 // 1. one file per track, one track per file
 {
-  const noFile = tracks.filter(id => !frozen.includes(id) && !files.includes(id)), noTrack = files.filter(id => !tracks.includes(id) || frozen.includes(id));
-  check(`every track (${tracks.length - frozen.length}; not the ${frozen.length} frozen tracks) has its own js/lang/<id>.js`, !noFile.length, noFile.join(', '));
+  const noFile = tracks.filter(id => !frozen.includes(id) && !hidden.includes(id) && !files.includes(id)), noTrack = files.filter(id => !tracks.includes(id) || frozen.includes(id));
+  check(`every track (${tracks.length - frozen.length - hidden.length}; not the ${frozen.length} frozen tracks nor the ${hidden.length} hidden) has its own js/lang/<id>.js`, !noFile.length, noFile.join(', '));
   check('every js/lang/<id>.js belongs to a track (js/tracks/<id>.js) that is not a frozen track', !noTrack.length, noTrack.join(', '));
   const ids = C.TRACKS.map(d => d.id), noDef = files.filter(id => !ids.includes(id));
   check('every file\'s id is the id of a track in Core.TRACKS', !noDef.length, noDef.join(', '));

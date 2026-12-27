@@ -7,7 +7,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // under ODbL 1.0. One card, four ways to drive it (def.modes), as Vršič: a race against the rivals over the closed road, a time trial, a duel in
   // the traffic and a run from the police.
   TRACK_DEFS.push({
-    id: 'ghoufi', name: 'Ghoufi, Alžirija', theme: 'ghoufi', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 3.4,
+    id: 'ghoufi', name: 'Ghoufi, Alžirija', theme: 'ghoufi', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5,
     recId: 'ghoufi2',   // (the race 2.8 km instead of 0.57 km since 23. 12. 2026: its records and ghost apart from the short road's)
     maxRivals: 25,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): a 2.8 km road, but the flying start and the parking past the line take no bigger field (30 already put the flying start's cars on each other)
     desc: 'Ghoufi (Alžirija): zavita turistična cesta od glavne ceste po robu kanjona v gorovju Aurès, pod njo stare kamnite hiše, zložene po steni, in palme oaze na dnu kanjona, mimo razgledišča in naprej ob pečinah do zadnjega počivališča pred koncem ceste. Dirka s tekmeci, vzpon proti uri, dvoboj v prometu ali beg pred policijo.',
