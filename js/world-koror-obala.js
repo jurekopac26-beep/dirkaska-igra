@@ -193,7 +193,8 @@
     const WO = { len: 1.7, amp: 0.9, refl: 0.22, land: 0.1, shal: 0, lap: 0.45 }, map = out.dyn.water, Y = out.sea, C8 = new Map(), k8 = (i, j) => i * 65536 + j;
     const own = (m) => { const build = m.onBeforeCompile, key = m.customProgramCacheKey;   // (the picture stays the material's, for its clock and the rain's grey; its net of white lines is not drawn)
       m.onBeforeCompile = function (sh, r) { build.call(this, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '')
-        .replace('#include <common>', '#include <common>\nvec3 k5C() { return - vec3( dot( viewMatrix[ 0 ].xyz, viewMatrix[ 3 ].xyz ), dot( viewMatrix[ 1 ].xyz, viewMatrix[ 3 ].xyz ), dot( viewMatrix[ 2 ].xyz, viewMatrix[ 3 ].xyz ) ); }\nfloat kH( vec2 p ) { return fract( sin( dot( mod( p, 289.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }\nfloat kN( vec2 p ) { vec2 i = floor( p ), f = p - i; f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( kH( i ), kH( i + vec2( 1.0, 0.0 ) ), f.x ), mix( kH( i + vec2( 0.0, 1.0 ) ), kH( i + 1.0 ), f.x ), f.y ); }')
+        .replace('#include <common>', '#include <common>\nvec3 k5C() { return - vec3( dot( viewMatrix[ 0 ].xyz, viewMatrix[ 3 ].xyz ), dot( viewMatrix[ 1 ].xyz, viewMatrix[ 3 ].xyz ), dot( viewMatrix[ 2 ].xyz, viewMatrix[ 3 ].xyz ) ); }\nfloat kH( vec2 p ) { return fract( sin( dot( mod( p, 289.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }\nfloat kN( vec2 p ) { vec2 i = floor( p ), f = p - i; f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( kH( i ), kH( i + vec2( 1.0, 0.0 ) ), f.x ), mix( kH( i + vec2( 0.0, 1.0 ) ), kH( i + 1.0 ), f.x ), f.y ); }\n' +
+          'vec2 kG( vec2 w, vec2 s, float n, float t ) { vec2 p = w * s + vec2( - n * t, 0.0 ), i = floor( p ), f = p - i, u = f * f * ( 3.0 - 2.0 * f ); float x = mod( i.x, n ), y = mod( i.x + 1.0, n ), a = kH( vec2( x, i.y ) ), b = kH( vec2( y, i.y ) ), c = kH( vec2( x, i.y + 1.0 ) ), d = kH( vec2( y, i.y + 1.0 ) ); return 6.0 * f * ( 1.0 - f ) * ( vec2( b - a, c - a ) + ( a - b - c + d ) * u.yx ); }')
         // under a rain sky (grey: hardly any blue left in uWTop, and no warm horizon as in the evening) the sea loses its sunlit colour: a grey green, paler over the deep channel, which else turned to ink
         .replace('#include <color_fragment>', ['#include <color_fragment>',
           // the bed of the shallows: dark beds of seagrass with ragged edges and pale sand between them (none in the deep water: its colour is dark)
@@ -204,7 +205,11 @@
           // the wind on it and the tide's run through the channel: long uneven streaks and cat's paws, ruffled darker, smooth paler and greener
           'vec2 kW = vec2( 0.86 * vWw.x + 0.51 * vWw.z, 0.86 * vWw.z - 0.51 * vWw.x ); kW += 6.0 * kN( kW * 0.05 + 3.0 ); float kV = 0.5 * kN( kW * vec2( 0.011, 0.06 ) + vWt * vec2( 0.6, 0.0 ) ) + 0.3 * kN( kW * vec2( 0.045, 0.19 ) + 7.0 )' + (low() ? ' + 0.1;' : ' + 0.2 * kN( kW * vec2( 0.3, 1.1 ) + vWt * vec2( 6.0, 0.0 ) );'),
           'diffuseColor.rgb = mix( diffuseColor.rgb * vec3( 0.78, 0.86, 0.95 ), diffuseColor.rgb * vec3( 1.07, 1.07, 1.04 ) + vec3( 0.008, 0.012, 0.012 ), smoothstep( 0.36, 0.64, kV ) );',
-          'float kO = ( 1.0 - smoothstep( 0.16, 0.25, 1.0 - uWTop.r / max( uWTop.b, 0.01 ) ) ) * smoothstep( -0.02, 0.05, uWHor.b - uWHor.r );', 'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.13, 0.2, 0.21 ) + 0.55 * dot( diffuseColor.rgb, vec3( 0.3, 0.55, 0.15 ) ), 0.62 * kO );'].join('\n')); };
+          'float kO = ( 1.0 - smoothstep( 0.16, 0.25, 1.0 - uWTop.r / max( uWTop.b, 0.01 ) ) ) * smoothstep( -0.02, 0.05, uWHor.b - uWHor.r );', 'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.13, 0.2, 0.21 ) + 0.55 * dot( diffuseColor.rgb, vec3( 0.3, 0.55, 0.15 ) ), 0.62 * kO );'].join('\n'))
+        // the material's four long-crested waves cross in a regular net, seen on the pale shallows: here a short wind chop of uneven wavelets instead (the slope of
+        // layers of noise running with the wind, each a whole number of its repeats per turn of the clock: no jump), stronger in the ruffled streaks
+        .replace(/^wG \+= .*$/gm, '').replace('wG *= ( 1.0 -', ['wG = 0.12 * kG( vec2( 0.86 * vWw.x + 0.51 * vWw.z, 0.86 * vWw.z - 0.51 * vWw.x ), vec2( 0.42, 0.2 ), 61.0, vWt );',
+          'wG += 0.13 * kG( vec2( 0.99 * vWw.x + 0.14 * vWw.z, 0.99 * vWw.z - 0.14 * vWw.x ), vec2( 1.05, 0.55 ), 97.0, vWt );', low() ? '' : 'wG += 0.13 * kG( vec2( 0.6 * vWw.x + 0.8 * vWw.z, 0.6 * vWw.z - 0.8 * vWw.x ), vec2( 2.6, 1.5 ), 139.0, vWt ) * ( 1.0 - smoothstep( 30.0, 120.0, length( vWw - cameraPosition ) ) );'].join('\n') + '\nwG *= 1.1 - 0.5 * smoothstep( 0.36, 0.64, kV );\nwG *= ( 1.0 -'); };
       m.customProgramCacheKey = () => key() + '|koror'; return m; };
     const m = own(waterMat({ water: map }, Object.assign({ vc: true }, WO)));
     let old = null; const LK = [];
@@ -216,10 +221,10 @@
         const f = 0.9 + 0.2 * P.n2(x * 1.3, z * 1.3), a = c.array, i = k * c.itemSize;
         for (let q = 0; q < 3; q++) a[i + q] = lerp(a[i + q] / one, clamp(tone(q) * f, 0, 1), t) * one; }
       for (let k = 0; k < p.count; k++) { const x = p.getX(k), z = p.getZ(k), a = c.array, i = k * c.itemSize; if (x % 8 === 0 && z % 8 === 0) C8.set(k8(x / 8, z / 8), [a[i] / one, a[i + 1] / one, a[i + 2] / one]); }
-      c.needsUpdate = true; old = o.material; o.material = m;
+      c.needsUpdate = true; c.noSeason = true; old = o.material; o.material = m;   // (noSeason: the autumn took the green shallows for grass and turned them to straw)
     });
     // the ponds of the mangroves behind the shore (def.lakes): the same water without the net of white lines, murky brown green, not a pool's blue
-    for (const o of LK) { const c = o.geometry.attributes.color, a = c.array, one = a instanceof Float32Array ? 1 : 255; o.material = m;
+    for (const o of LK) { const c = o.geometry.attributes.color, a = c.array, one = a instanceof Float32Array ? 1 : 255; o.material = m; c.noSeason = true;
       for (let i = 0; i < a.length; i += c.itemSize) { const v = (a[i] + a[i + 1] + a[i + 2]) / 3 / one; for (let q = 0; q < 3; q++) a[i + q] = (0.03 + v * [0.34, 0.5, 0.36][q]) * one; } c.needsUpdate = true; }
     if (old) old.dispose(); if (!old) return;
     // the water along the shore (World.api.shoreBand), within 160 m of the road: the ripple lapping at the waterline of the ground as drawn (laidDrawn: the laid land and
@@ -230,7 +235,7 @@
     const at = (i, j) => C8.get(k8(i, j)), col = (x, z) => { const i = Math.floor(x / 8), j = Math.floor(z / 8), u = x / 8 - i, v = z / 8 - j, o = [0, 0, 0]; let w = 0;
       for (const [q, f] of [[at(i, j), (1 - u) * (1 - v)], [at(i + 1, j), u * (1 - v)], [at(i, j + 1), (1 - u) * v], [at(i + 1, j + 1), u * v]]) if (q && f) { w += f; for (let n = 0; n < 3; n++) o[n] += q[n] * f; }
       return w ? o.map(n => n / w) : [0.3, 0.45, 0.42]; };
-    const band = addShore(root, shoreBand(G.x0, G.z0, G.x0 + nI * c, G.z0 + nJ * c, Y + 0.015, sd, 14, { F: 4, col }), m, WO); if (band) own(band.material);
+    const band = addShore(root, shoreBand(G.x0, G.z0, G.x0 + nI * c, G.z0 + nJ * c, Y + 0.015, sd, 14, { F: 4, col }), m, WO); if (band) { own(band.material); band.geometry.attributes.color.noSeason = true; }
   }
 
   /* ---- the piers and the playground ---- */
