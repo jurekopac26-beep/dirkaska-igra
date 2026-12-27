@@ -179,9 +179,17 @@ Podrobni čolni so do 48 m od proge (pri nizki podrobnosti do 34 m), srednji do 
 
 Čas sličice pri nizki (programsko risanje, mediana na 850, 2140, 2200, 2260, 2320 in 2400 m): 187, 412, 479, 466, 521, 367 ms → 182, 380, 479, 434, 430, 400 ms, torej v mejah raztrosa meritve enako. Pravi telefon ni preverjen.
 
-**Ni narejeno**: primerjave s fotografijami z odprto licenco v tem krogu ni, ker je Wikimedia Commons zavrnil poizvedbe (preveč zahtev). **Ostane**: gole plošče na pobočju desno na 2260 m, prazna ploščad desno na 2400 m, podobni si šotori; na 2400 in 2480 m je razlika majhna.
+**Ni narejeno**: primerjave s fotografijami z odprto licenco v tem krogu ni, ker je Wikimedia Commons zavrnil poizvedbe (preveč zahtev). **Ostane**: podobni si šotori; na 2400 in 2480 m je razlika majhna. Pobočje na 2260 m in vrvi: krog 9.
 
-Slike (dan in dež, `main` proti krogu 8 in različica 7 proti krogu 8): veja `slike/monaco-2712`.
+## Krog 9 (27. 12. 2026): pobočje in vrvi
+
+Majhen popravek, samo barve v `js/world-monaco.js`, brez novih oglišč in klicev:
+
+- **Pobočje desno na 2260 m**: gradbišče (OpenStreetMap) je na strmini dobilo gole ravne plošče z asfaltnimi zaplatami. Zdaj je na strmini zemlja s suho travo (ocena), brez zaplat in razpok. Ravno gradbišče ostane gramoz.
+- **Ploščad desno na 2400 m**: na neravnem asfaltu ni več ukrivljenih temnih zaplat. Ploščad je še vedno precej prazna.
+- **Zvite vrvi na nabrežju**: temnejše, v dežju niso več svetli krogi.
+
+Slike (dan in dež; `main` proti novemu in različica 7 proti novemu): veja `slike/monaco-2712`.
 
 ## Vprašanja
 
