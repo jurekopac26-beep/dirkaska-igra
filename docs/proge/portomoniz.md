@@ -161,6 +161,20 @@ Uporabnik je 25. 12. po slikah prvega kroga odgovoril: »Še bolj podrobno: drev
 
 **Domneve** (vira ni): praproti ob cesti, katere rastline rastejo na skalah, zidovih in odprtih pobočjih, velikost in odtenki grmov; višina, fuge in velikost kamnov zidov; peščen in obrabljen rob ceste, trava čez robno črto; suhe in sočne zaplate trave; natančen odtenek tufa.
 
+## Videz, tretji krog (27. 12. 2026): svetloba, sence in drobni detajli
+
+Spremeni se samo videz (`js/world-portomoniz.js`, svetloba v `js/tracks/portomoniz.js`); potek, višine, širine, fizika in referenčni posnetki so enaki.
+
+- **Svetloba**: poletno popoldne z močnejšim, rahlo toplim soncem in svetlejšim nebom; odsev tal je manj zelen. Na srednjih in visokih podrobnostih se megla začne 1,3-krat dlje: vidijo se spodnja cesta, zidovi in hiše v dolini. Na nizkih je razdalja nespremenjena (z daljšim pogledom 267 klicev in 931 tisoč oglišč, nad mejo).
+- **Pobočja**: trava svetlejša in manj nasičena; modrozelene lise ob cesti so odpravljene, sočne zaplate imajo mehkejši rob.
+- **Bazalt, zidovi in kamni** v senci niso več skoraj črni; rastline na njih so svetlejše.
+- **Rob ceste**: gosteje raztreseni suhi listi in vejice (260 namesto 90 na ploščico teksture), vsak s svojo senco.
+- **Nizke podrobnosti**: drugi krog je bil tam 2,2–3-krat počasnejši od `main`. Tla, brežine in zidovi zdaj berejo manj tekstur, krošnje nimajo mehkega roba, lovori imajo manj in večje liste, nizki gozd je nekoliko redkejši.
+
+**Čas slike na nizkih podrobnostih** (stoječ avto, programski izris, mediana dveh ponovitev, `main` → zdaj, šum ±10–15 %): 300 m 366 → 440 ms, 1900 m 427 → 503, 2620 m 459 → 503, 2900 m 368 → 386; povprečno +13 %. Drugi krog, v ločeni meritvi proti `main`: 2,2–3-krat.
+
+**Viri**: novih ni. Fotografij z odprto licenco iz tega okolja ni bilo mogoče odpreti, zato so odtenki trave, bazalta in moč svetlobe domneva; primerjava s fotografijami ostane za naslednji krog.
+
 ## Raziskava kraja (dodelava, PR »Dodelava proge: Porto Moniz, Portugalska«)
 
 - **Lega**: severozahodni rt Madeire (32,86° S, 17,17° Z), mestece na nizki lavini ploščadi ob Atlantiku, nad njim strmo severno pobočje do planote Paul da Serra (~1400 m).
