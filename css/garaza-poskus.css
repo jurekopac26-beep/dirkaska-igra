@@ -126,3 +126,70 @@ html[data-poskus] #g-demo { display: none !important; }
 .pk-b .pk-cip button.on { background: #fff; color: #14161c; }
 .pk-b[data-st="odprt"] .pk-moz { bottom: calc(140px + env(safe-area-inset-bottom)); }
 .pk-b[data-st="odprt"] .pk-glava .pk-kr, .pk-b[data-st="del"] .pk-sk, .pk-b[data-st="del"] .pk-cip { display: none; }
+
+/* ---- C: the sunny yard from above, the names on threads round the car, the choices on the rim of a white wheel ---- */
+.pk-c { --tx: #1d2738; --tx2: #566275; --po: #14883f; --po2: #dcf4e4; --go: #14883f; --vz: #0f7435; --senca: 0 3px 12px rgba(46, 38, 24, .28); }
+.pk-c .pk-kr, .pk-c .pk-den, .pk-c .pk-avto, .pk-c .pk-tog, .pk-c .pk-nam, .pk-c .pk-glava { background: #fff; box-shadow: var(--senca); }
+.pk-c .pk-avto { border-radius: 24px; }
+.pk-c .pk-avto .pk-kr, .pk-c .pk-glava .pk-kr { background: none; box-shadow: none; width: 46px; }
+.pk-c .pk-gl { background: linear-gradient(#1a9d4b, #117c37) !important; color: #fff !important; box-shadow: var(--senca); }
+.pk-c .pk-gl:disabled { background: #e8ebf0 !important; color: #4d596b !important; }
+.pk-c .pk-gl.vgrajeno:disabled { background: var(--po2) !important; color: var(--vz) !important; }
+.pk-c .pk-pop { display: none !important; }
+.pk-c .pk-nam { left: 50%; top: calc(72px + env(safe-area-inset-top)); transform: translateX(-50%); height: 36px; padding: 0 14px 0 9px; border-radius: 18px; font-size: 14px; font-weight: 700; white-space: nowrap; background: rgba(255, 255, 255, .88); }
+.pk-c .pk-nam svg { width: 20px; height: 20px; }
+/* the threads and the names */
+.pk .pk-crte { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .16s; }
+.pk .pk-crte.je { opacity: 1; }
+.pk-crte path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.pk-crte .r { stroke: rgba(255, 255, 255, .95); stroke-width: 5; }
+.pk-crte .c { stroke: #1d2738; stroke-width: 2; }
+.pk-crte circle { fill: #fff; stroke: #1d2738; stroke-width: 2.500; }
+.pk-c .pk-znaki { visibility: visible; opacity: 0; transition: opacity .16s; }
+.pk-c .pk-znaki.je { opacity: 1; }
+.pk-c .pk-znaki button { height: 44px; padding: 0 14px; border-radius: 22px; background: #fff; box-shadow: var(--senca); font-size: 16px; font-weight: 700; white-space: nowrap; display: flex; align-items: center; gap: 7px; }
+.pk-c .pk-znaki:not(.je) button { pointer-events: none; }
+.pk-c .pk-znaki button > i { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.500px rgba(0, 0, 0, .2); }
+.pk-c .pk-znaki .pk-skoda { background: #ffb22e; height: 50px; border-radius: 16px; flex-direction: column; justify-content: center; gap: 2px; font-size: 16px; }
+.pk-c .pk-skoda small { font: 800 14px/1 ApexMenu, var(--f); font-variant-numeric: tabular-nums; }
+.pk-c .pk-skoda small i { display: inline-block; width: 13px; height: 13px; margin-left: 4px; vertical-align: -2px; border-radius: 50%; background: radial-gradient(circle at 36% 32%, #fff3b0 0 12%, #ffd23c 30%, #f0a915 74%, #c98308); box-shadow: inset 0 0 0 1.500px rgba(110, 62, 0, .7); }
+/* the tapped part: its name; the parts of the group in one row */
+.pk-c .pk-list { inset: 0; pointer-events: none; }
+.pk-c .pk-list > * { pointer-events: auto; }
+.pk-c .pk-glava { position: absolute; left: 0; top: 0; height: 48px; border-radius: 24px; padding-left: 20px; gap: 2px; opacity: 0; transition: opacity .16s; }
+.pk-c .pk-glava.je { opacity: 1; }
+.pk-c .pk-glava b { font-size: 20px; white-space: nowrap; }
+.pk-c[data-st="odprt"] .pk-glava, .pk-c[data-st="del"] .pk-sk { display: none; }
+.pk-c .pk-cip { position: absolute; left: 0; right: 0; bottom: calc(262px + env(safe-area-inset-bottom)); padding: 4px 12px 8px; }
+.pk-c .pk-cip button { background: #fff; box-shadow: 0 2px 7px rgba(46, 38, 24, .24); }
+.pk-c .pk-cip button.on { background: #1d2738; color: #fff; }
+/* the open menu: the groups in one bar, the parts of the group as pictures over the car */
+.pk-c .pk-sk { position: absolute; left: 12px; right: 12px; bottom: calc(262px + env(safe-area-inset-bottom)); height: 52px; padding: 4px; border-radius: 26px; background: #fff; box-shadow: var(--senca); justify-content: space-between; }
+.pk-c .pk-sk button { height: 44px; min-width: 46px; border-radius: 22px; display: flex; align-items: center; justify-content: center; gap: 7px; color: var(--tx2); }
+.pk-c .pk-sk button span { display: none; font-size: 15px; font-weight: 800; }
+.pk-c .pk-sk button.on { background: #1d2738; color: #fff; padding: 0 14px 0 11px; }
+.pk-c .pk-sk button.on span { display: block; }
+.pk-c[data-st="odprt"] .pk-cip { top: calc(70px + env(safe-area-inset-top)); bottom: auto; left: 50%; right: auto; transform: translateX(-50%); width: calc(var(--n) * 78px + 2px); padding: 2px 1px 6px; gap: 6px; flex-wrap: wrap; justify-content: center; overflow: visible; }
+.pk-c[data-st="odprt"] .pk-cip button { width: 72px; height: 80px; padding: 4px 2px 3px !important; border-radius: 16px !important; display: flex; flex-direction: column; align-items: center; justify-content: space-between; font-size: 11.500px; line-height: 1.060; white-space: normal; background: rgba(255, 255, 255, .94); }
+.pk-c[data-st="odprt"] .pk-cip button.on { background: #fff; color: var(--tx); box-shadow: 0 0 0 3px var(--po), 0 3px 10px rgba(46, 38, 24, .3); }
+.pk-c .pk-cip img, .pk-c .pk-cip .pk-krog { width: 46px; height: 46px; object-fit: contain; margin: 0; opacity: 0; }
+.pk-c .pk-cip .pk-krog { width: 40px; height: 40px; margin: 3px; opacity: 1; }
+.pk-c .pk-cip img.je { opacity: 1; }
+.pk-c .pk-cip img.rez { -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 98%); mask-image: radial-gradient(closest-side, #000 62%, transparent 98%); }
+.pk-c .pk-cip button b { font-weight: 700; height: 25px; display: grid; place-items: center; text-align: center; }
+/* the wheel */
+.pk-c .pk-list::before { content: ''; position: absolute; left: 50%; bottom: calc(-797px + env(safe-area-inset-bottom)); width: 1000px; height: 1000px; margin-left: -500px; border-radius: 50%; background: #fdfcf9; box-shadow: 0 -5px 24px rgba(46, 38, 24, .3), inset 0 0 0 7px #fff, inset 0 0 0 8.500px #ddd8cd; }
+.pk-c .pk-moz { position: absolute; left: 0; right: 0; bottom: calc(81px + env(safe-area-inset-bottom)); height: 174px; padding: 12px calc(50% - 50px) 0; gap: 0; align-items: flex-start; }
+.pk-c .pk-pl { width: 100px; height: 146px; transform-origin: 50% 50px; }
+.pk-c .pk-pl::before { content: ''; position: absolute; left: 0; top: 0; width: 100px; height: 100px; border-radius: 50%; background: #fff; box-shadow: 0 3px 11px rgba(46, 38, 24, .32), inset 0 0 0 1.500px #e3dfd6; }
+.pk-c .pk-pl.on::before { box-shadow: 0 0 0 4px var(--po), 0 4px 14px rgba(46, 38, 24, .4); }
+.pk-c .pk-pl img, .pk-c .pk-pl .pk-krog { position: relative; width: 84px; height: 84px; margin: 8px; }
+.pk-c .pk-ce, .pk-c .pk-im, .pk-c .pk-vg { position: absolute; top: 86px; left: 50%; transform: translateX(-50%); height: 27px; padding: 0 10px; border-radius: 14px; background: #fff; box-shadow: 0 1px 5px rgba(46, 38, 24, .35); display: flex; align-items: center; font-size: 16px; }
+.pk-c .pk-pl:not(.on) .pk-ce, .pk-c .pk-pl:not(.on) .pk-im, .pk-c .pk-pl:not(.on) .pk-vg { font-size: 19px; height: 30px; }
+.pk-c .pk-vg { color: var(--vz); }
+.pk-c .pk-pl b { position: absolute; top: 119px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 18px; font-weight: 800; opacity: 0; }
+.pk-c .pk-pl.on b { opacity: 1; }
+/* where on the car the chosen part is */
+.pk-tu { position: absolute; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; opacity: 0; box-shadow: 0 0 0 4px #fff, 0 0 0 6px #1d2738, inset 0 0 0 2px #1d2738; }
+.pk-tu.je { animation: pk-tu 1.500s ease-out both; }
+@keyframes pk-tu { 0% { opacity: 0; transform: scale(1.700); } 25% { opacity: 1; transform: scale(1); } 75% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }

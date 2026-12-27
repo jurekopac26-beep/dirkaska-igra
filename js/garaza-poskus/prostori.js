@@ -136,7 +136,7 @@ const PROSTORI = (() => {
     // (from behind the house it would stand between the viewer and the car: not drawn then; the mirror under the car draws nothing)
     P.before.push(() => { const p = g.worldToLocal(P.G.camera.position.clone()); house.visible = inside.visible = p.x > -W + 1; }); P.D.REF.cam.layers.set(9);
     const v = (a, y, k) => [Math.sin(a) * k, y, Math.cos(a) * k];
-    return { tla, ozadje: 0x8cc4f0, obris: [1, 1, 1], tancica: [0.92, 0.95, 0.98], zatemni: 0.55, blizu: true, debel: 4.4, notri: 0, soj: 0.6, sojR: 13, sojTemen: true, vinjeta: 0.08, svetlost: 1.0, sij: 0.12,
+    return { tla, ozadje: 0x8cc4f0, obris: [0.05, 0.80, 0.34], zatemni: 0.28, blizu: true, debel: 5.6, notri: 0, soj: 0.6, sojR: 9, vinjeta: 0.08, svetlost: 1.0, sij: 0.12,
       luci: { nebo: 0xd8eaff, tla: 0xb9ab92, amb: 0.56, kljuc: 0xfff0d6, kljucM: 1.12, kljucSmer: [sun.x, sun.y, sun.z], polnilo: 0xe4f0ff, polniloM: 0.22, polniloSmer: v(yaw + 0.6, 2.4, 6), rob: 0xffffff, robM: 0.2, robSmer: v(yaw + Math.PI, 4, 6), sencaR: 3.4, sencaMehko: 1.6 },
       pogled: { yaw, pitch: 0.46, fov: 28 } };
   }

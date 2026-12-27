@@ -103,10 +103,71 @@ const MENI = (() => {
         b.style.display = ok ? '' : 'none'; if (ok) { dano.push([s[0], s[1], x[1]]); b.style.transform = 'translate(' + s[0].toFixed(1) + 'px,' + s[1].toFixed(1) + 'px)'; } });
     } });
 
+  // the names round the car (c): two rows, every name on a thread to its place on the car; the choices sit on the rim of a wheel at the bottom, the middle one is the chosen one
+  const IMENA = [['Krilo', 'krilo', ['krilo'], 0], ['Barva', 'barva', ['streha'], 0], ['Hauba', 'hauba', ['hauba'], 0], ['Šipe', 'zatemnitev', ['stekloD', 'stekloL'], 0], ['Prtljažnik', 'prtljaznik', ['prtljaznik'], 0],
+    ['Kolesa', 'platisca', ['kolo'], 1], ['Vrata', 'vrata', ['vrataD', 'vrataL'], 1], ['Luči', 'zarometi', ['lucL', 'lucD'], 1], ['Auspuh', 'auspuh', ['zadaj'], 1], ['Maska', 'maska', ['spredaj'], 1]];
+  const niti = (P) => {
+    let crte, tu, mir = 0, cas = 0, prst = false, na = [], sled = null; const poza = { p: new THREE.Vector3(), q: new THREE.Quaternion(), f: 0 }; const vidna = (t) => !!t && P.faces(t) > 0.12, KORAK = 100, KROG = 500;
+    const kolo = (p) => p.kolesa.filter(vidna).sort((a, b) => P.toScreen(b.p)[1] - P.toScreen(a.p)[1])[0];
+    // the threads: [x, y, how far straight, the place on the car], a dark line with a light edge, a dot at its end
+    const nitke = () => { if (!na.length) return; const L = na.map(l => [l[0], l[1], l[2]].concat(P.toScreen(l[3]))), d = L.map(l => 'M' + l[0].toFixed(1) + ' ' + l[1].toFixed(1) + 'v' + l[2] + 'L' + l[3].toFixed(1) + ' ' + l[4].toFixed(1)).join(''); sled = L[0];
+      crte.innerHTML = '<path class="r" d="' + d + '"/><path class="c" d="' + d + '"/>' + L.map(l => '<circle cx="' + l[3].toFixed(1) + '" cy="' + l[4].toFixed(1) + '" r="5"/>').join(''); crte.classList.add('je'); };
+    const imena = (st, el) => {
+      const p = P.points(), [W, H] = P.scr(), V = [[], []], dano = {}, b = p.box; let y0 = H, y1 = 0;
+      for (let i = 0; i < 8; i++) { const s = P.toScreen(new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z)); y0 = Math.min(y0, s[1]); y1 = Math.max(y1, s[1]); }
+      const pop = el.znaki.lastChild; pop.style.display = 'none';
+      if (!el.pop.hidden) { pop.innerHTML = el.pop.innerHTML; V[1].push({ b: pop, t: vidna(p.skoda) ? p.skoda.p : null }); }
+      IMENA.forEach((x, i) => { const g = el.znaki.children[i]; g.style.display = 'none'; if (dano[x[0]] || V[x[3]].length > 3 || !P.W.shows(x[1], P.S.car)) return; const t = x[2].map(k => k === 'kolo' ? kolo(p) : p[k]).find(vidna); if (t) { dano[x[0]] = 1; V[x[3]].push({ b: g, t: t.p }); } });
+      na = []; const barva = P.options('barva').find(x => x.k === P.has('barva')); el.znaki.children[1].firstChild.style.background = barva ? barva.barva : '#888';
+      V.forEach((R, r) => {
+        for (const q of R) q.x = q.t ? P.toScreen(q.t)[0] : W; R.sort((a, c) => a.x - c.x); const k = Math.min(108, (W - 10) / Math.max(1, R.length)), y = r ? Math.min(H - 132, y1 + 34) : Math.max(140, y0 - 34);
+        R.forEach((q, i) => { const x = W / 2 + (i - (R.length - 1) / 2) * k; q.b.style.display = ''; q.b.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%, -50%)'; if (q.t) na.push([x, y + (r ? -22 : 22), r ? -8 : 8, q.t]); });
+      });
+      nitke(); el.znaki.classList.add('je');
+    };
+    // the tapped part: its name above it, on a thread too
+    const ime = (st, el, m) => {
+      const g = el.glava.parentNode, [W] = P.scr(), t = m.tocka(st.el), p = t.p.clone(), k = !m.KJE[st.el]; if (k) p.y += t.r * 0.98; const s = P.toScreen(p), w = g.offsetWidth / 2 + 12, x = Math.max(w, Math.min(W - w, s[0])), y = Math.max(74, Math.min(k ? s[1] - 118 : s[1] - 150, 300));
+      g.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translateX(-50%)'; g.classList.add('je'); na = vidna(t) && st.el !== 'barva' && s[1] > y + 62 ? [[x, y + 48, 8, p]] : []; nitke();
+    };
+    // the wheel of choices: every choice on its rim, smaller and lower to the sides
+    const vrti = (el) => {
+      const l = el.moz, m = l.scrollLeft + l.clientWidth / 2;
+      for (const b of l.children) { const d = (b.offsetLeft + b.offsetWidth / 2 - m) / KORAK, a = Math.abs(d), x = 100 * a - 8 * Math.pow(a, 1.9), s = 1 / (1 + 0.32 * a); b.style.visibility = a > 3.4 ? 'hidden' : ''; if (a > 3.4) continue; b.style.transform = 'translate(' + (Math.sign(d) * (x - 100 * a)).toFixed(1) + 'px,' + (KROG - Math.sqrt(KROG * KROG - x * x)).toFixed(1) + 'px) scale(' + s.toFixed(3) + ')'; b.style.zIndex = 9 - Math.round(a); }
+    };
+    const najblizji = (l) => { const m = l.scrollLeft + l.clientWidth / 2; return [...l.children].sort((a, b) => Math.abs(a.offsetLeft + a.offsetWidth / 2 - m) - Math.abs(b.offsetLeft + b.offsetWidth / 2 - m))[0]; };
+    return {
+      zacni: (m) => {
+        const el = m.el; crte = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); crte.setAttribute('class', 'pk-crte'); m.root.prepend(crte); tu = document.createElement('i'); tu.className = 'pk-tu'; m.root.append(tu);
+        el.znaki.innerHTML = IMENA.map(x => '<button data-a="del:' + x[1] + '">' + (x[1] === 'barva' ? '<i></i>' : '') + x[0] + '</button>').join('') + '<button class="pk-skoda" data-a="popravi"></button>'; m.root.querySelector('.pk-nam span').textContent = 'Klikni ime ali del na avtu';
+        // (the wheel turned with a finger: where it stops, that choice is on the car)
+        const konec = () => { clearTimeout(cas); const b = prst && m.st.el && najblizji(el.moz); prst = false; if (b && +b.dataset.a.split(':')[1] !== m.st.k) m.izberi(+b.dataset.a.split(':')[1]); };
+        for (const t of ['pointerdown', 'wheel']) el.moz.addEventListener(t, () => { prst = true; }, { passive: true });
+        el.moz.addEventListener('scroll', () => { vrti(el); clearTimeout(cas); cas = setTimeout(konec, 'onscrollend' in window ? 900 : 160); }, { passive: true }); el.moz.addEventListener('scrollend', konec);
+      },
+      risi: (st, el, m) => {
+        mir = Math.min(mir, 2); prst = false; vrti(el); if (!st.odprt) return; const n = el.cip.children.length; el.cip.style.setProperty('--n', n < 6 ? n : Math.ceil(n / 2));
+        // (the parts of the group as pictures: what is on the car now)
+        for (const b of el.cip.children) { const e = b.dataset.a.split(':')[1], k = e === st.el ? st.k : P.has(e), x = e === 'barva' && P.options(e).find(q => q.k === k); if (!b.querySelector('b')) b.innerHTML = (x ? '<i class="pk-krog"></i>' : '<img alt="">') + '<b>' + P.ime(e) + '</b>'; const i = b.firstChild; if (x) i.style.background = x.barva; else if (i.dataset.k !== String(k)) { i.dataset.k = k; i.classList.toggle('rez', !k && !!m.KJE[e]); m.slika(i, e, k); } }
+      },
+      sproti: (st, el, m) => {
+        // (the garage's camera always sways a little: the threads follow it; a turn or a move hides the names until it stands still again)
+        const c = P.G.camera, nov = st.odprt + st.el + (P.G.cur && P.G.cur.M.id) + innerWidth + 'x' + innerHeight, giba = P.moving() || nov !== poza.nov || poza.p.distanceTo(c.position) > 0.004 || poza.q.angleTo(c.quaternion) > 0.001 || Math.abs(poza.f - c.fov) > 0.02;
+        poza.p.copy(c.position); poza.q.copy(c.quaternion); poza.f = c.fov; poza.nov = nov;
+        if (giba) { mir = 0; na = []; el.znaki.classList.remove('je'); crte.classList.remove('je'); el.glava.parentNode.classList.remove('je'); tu.className = 'pk-tu'; return; }
+        if (mir > 2 && na.length) { const s = P.toScreen(na[0][3]); if (Math.hypot(s[0] - sled[3], s[1] - sled[4]) > 0.7) nitke(); }
+        if (++mir !== 3) return; if (!st.el) imena(st, el); else if (!st.odprt) ime(st, el, m); else if (st.el !== 'barva') { const t = m.tocka(st.el); if (vidna(t)) { const s = P.toScreen(t.p); tu.style.left = s[0].toFixed(1) + 'px'; tu.style.top = s[1].toFixed(1) + 'px'; tu.className = 'pk-tu je'; } }
+      }
+    };
+  };
+
   return {
     // (a: the whole car always in the picture, it only turns so that the part faces the player)
     a: (P) => make(P, Object.assign({ okvir: { zaprt: [-12, 190, 424, 720], del: [-8, 110, 420, 556], odprt: [-8, 100, 420, 540] }, del: (e) => { const g = POGLED[KJE[e] || 'kolo'], bok = g[0] > 0.9 && g[0] < 2.2; return Object.assign({ box: undefined, fov: 34 }, !KJE[e] ? { yaw: P.nose - 0.74, pitch: 0.12 } : bok ? { rect: [14, 110, 398, 556] } : null); } }, pike(P))),
     // (b: the camera flies close to the part, its choices run down the right side; the open menu adds the rail of groups on the left)
     b: (P) => make(P, { blizu: (t) => ({ kolo: 0.5, lucD: 0.55, stekloD: 0.7 })[t] || 0.8, sredina: 0.14, okvir: { zaprt: [-10, 330, 422, 640], del: [2, 190, 266, 760], odprt: [66, 180, 278, 720] }, del: (e, st) => { const g = POGLED[KJE[e] || 'kolo']; return e === 'barva' ? { box: undefined, yaw: P.nose - 0.5, pitch: 0.14, fov: 30, rect: st.odprt ? [66, 290, 284, 640] : [2, 290, 274, 640] } : { fov: 30, pitch: g[1] * 0.75 }; } }),
-    c: (P) => make(P, { okvir: { zaprt: [10, 170, 402, 720], del: [14, 120, 398, 548], odprt: [14, 120, 398, 470] } }) };
+    // (c: from above, the whole car with the names on threads; a tapped part from near; the open menu: the whole car again, its parts as pictures over it)
+    c: (P) => { const zad = { krilo: 1, prtljaznik: 1, zadaj: 1 }, vrh = { hauba: 1, streha: 1 };
+      return make(P, Object.assign({ blizu: (t) => ({ kolo: 0.42, lucD: 0.56, stekloD: 0.8 })[t] || 0.85, sredina: 0.12, okvir: { zaprt: [12, 235, 400, 710], del: [36, 160, 376, 610], odprt: [14, 164, 398, 590] },
+        del: (e, st) => { const t = KJE[e] || 'kolo', g = POGLED[t]; if (st.odprt || e === 'barva') return { box: undefined, yaw: P.nose - (zad[t] ? 2.62 : vrh[t] || e === 'barva' ? 0.42 : 0.56), pitch: vrh[t] || zad[t] ? 0.52 : 0.42, fov: 28, rect: st.odprt ? [14, P.meni.moji()[st.sk][2].length > 5 ? 246 : 164, 398, 590] : [14, 130, 398, 590] }; return t === 'kolo' ? { yaw: P.nose - 0.95, pitch: 0.24, fov: 30 } : { pitch: g[1] + 0.12, fov: 30 }; } }, niti(P))); } };
 })();

@@ -107,6 +107,7 @@ const POSKUS = {};
   });
   P.moving = () => !!tw;
   const _v = new T.Vector3();
+  P.scr = scr;
   P.toScreen = (p) => { const c = G.renderer.domElement; _v.copy(p).project(G.camera); return [(_v.x * 0.5 + 0.5) * c.clientWidth, (0.5 - _v.y * 0.5) * c.clientHeight, _v.z]; };
 
   /* ---------------- the points of the parts on the car (the pins): a ray down or from the side onto the car's own shape ---------------- */
@@ -123,6 +124,10 @@ const POSKUS = {};
     o.spredaj = pt(ray(b.max.x + 4, b.max.y * 0.4, c.z, -1, 0, 0), b.max.x, b.max.y * 0.4, c.z, 1, 0, 0); o.zadaj = pt(ray(b.min.x - 4, b.max.y * 0.45, c.z, 1, 0, 0), b.min.x, b.max.y * 0.45, c.z, -1, 0, 0);
     o.lucD = pt(ray(b.max.x + 4, b.max.y * 0.5, c.z + s.z * 0.34, -1, 0, 0), b.max.x, b.max.y * 0.5, c.z + s.z * 0.34, 1, 0, 0.15); o.lucL = pt(ray(b.max.x + 4, b.max.y * 0.5, c.z - s.z * 0.34, -1, 0, 0), b.max.x, b.max.y * 0.5, c.z - s.z * 0.34, 1, 0, -0.15);
     o.kolesa = cv.wheels.map(w => { const q = Math.sign(w.z) || 1; return { p: g.localToWorld(new T.Vector3(w.x, w.y, w.z + q * (w.wd || 0.2) / 2)), n: new T.Vector3(0, 0, q), spredaj: w.x > 0, r: w.r }; });
+    // (where the hardest hit landed: the name »repair« hangs there)
+    const ud = cv.spec.skoda && cv.spec.skoda.dirka && cv.spec.skoda.dirka.udarci;
+    if (ud && ud.length) { const u = ud.reduce((a, e) => e.amt > a.amt ? e : a), q = g.localToWorld(new T.Vector3(u.lz, b.max.y * 0.42, u.lx)), bok = Math.abs(u.lz) < 0.34 * s.x, k = Math.sign(bok ? u.lx : u.lz) || 1;
+      o.skoda = bok ? pt(ray(q.x, q.y, c.z + k * 4, 0, 0, -k), q.x, q.y, q.z, 0, 0, k) : pt(ray(c.x + k * 5, q.y, q.z, -k, 0, 0), q.x, q.y, q.z, k, 0, 0); }
     o.box = b; return o;
   };
   // is the point turned to the camera (and by how much)
