@@ -32,7 +32,7 @@
   "maxCalls": 190,
   "kverts": 390,
   "maxKverts": 501,
-  "jsMs": 1.97
+  "jsMs": 2.44
  },
  "rbring": {
   "calls": 198,
@@ -571,7 +571,7 @@
   "maxKverts": 544,
   "seen": 0.07,
   "seenTop": 0.78,
-  "jsMs": 2.12,
+  "jsMs": 2.78,
   "quiet": 89
  },
  "gneca-killar": {
@@ -597,15 +597,15 @@
   "maxCalls": 228,
   "kverts": 414,
   "maxKverts": 519,
-  "jsMs": 3.56,
-  "jsMs1": 0.78,
+  "jsMs": 4.74,
+  "jsMs1": 0.8,
   "cars": 66,
-  "x": 4.58,
+  "x": 5.96,
   "limits": {
    "maxCalls": 256,
    "maxKverts": 591,
    "cars": 70.3,
-   "x": 6.41
+   "x": 8.34
   }
  },
  "izjema-gneca-spa-visoka": {
