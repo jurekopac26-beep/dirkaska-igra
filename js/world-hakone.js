@@ -243,7 +243,11 @@
   // the retaining walls between the road and the river (js/world-hakone-dodelava.js draws them): [from, to, side, the terrace's outer edge from the road's centre: the car park
   // beside the road there (OSM's outline; the public 1 m terrain model has the drop to the river right behind it), null: along the barrier line]
   const HK_ZID = [[562, 776, 1, null], [816, 884, -1, [[820, 3.6], [842, 17.6], [862, 16.9], [872, 12.5], [880, 5.2]]]], HKZ = { p: 0, i: 0, t: false };
-  function hkRob(w, i) {   // the inner edge of the wall's top at road sample i, metres from the centre
+  function hkRob(w, i) {   // the inner edge of the wall's top at road sample i, metres from the centre (the car park's: a curve through the table, a mean over 14 m)
+    if (!w[3]) return hkRob1(w, i);
+    let a = 0, n = 0; for (let k = -7; k <= 7; k++) { const g = 8 - Math.abs(k), j = (i + Math.round(k / T.ds) + T.N) % T.N; a += hkRob1(w, j) * g; n += g; } return Math.max((w[2] > 0 ? T.br : T.bl)[i] + 0.5, a / n);
+  }
+  function hkRob1(w, i) {
     const bar = (w[2] > 0 ? T.br : T.bl)[i] + 0.5, m = i * T.ds - T.startS, E = w[3]; if (!E) return bar;
     let k = 0; while (k + 2 < E.length && m > E[k + 1][0]) k++;
     return Math.max(bar, lerp(E[k][1], E[k + 1][1], clamp((m - E[k][0]) / (E[k + 1][0] - E[k][0]), 0, 1)) - 0.5);
@@ -253,12 +257,12 @@
     for (const w of HK_ZID) if (m > w[0] && m < w[1] && q.lat * w[2] > 0) { const e = hkRob(w, q.i); HKZ.p = Math.abs(q.lat) - e; HKZ.i = q.i; HKZ.t = e > (w[2] > 0 ? T.br : T.bl)[q.i] + 0.6; return HKZ; }
     return null;
   }
-  function hkDig(x, z, h, dd) {   // (the slopes run on 4 m under the water, straight through its edge, or the ground's 5 m cells make a saw of it)
+  function hkDig(x, z, h, dd) {   // (along the barrier line the cut starts under the verge, which covers it, so the ground's cells stay behind the wall; the slopes run on 4 m under the water, straight through its edge, or the ground's 5 m cells make a saw of it)
     const v = hkBed(x, z); if (!v || h < v.y) return h;
-    const w = dd < 22 && v.e > 0 ? hkZid(x, z) : null, wall = !!w && v.s === ((x - T.px[w.i]) * T.nx[w.i] + (z - T.pz[w.i]) * T.nz[w.i] > 0 ? 1 : -1);   // (the river runs against the road: s 1 is the road's left of its line)
-    if (wall && w.t && w.p < 0.7) return T.hy[w.i] - 0.1;   // (the car park)
+    const w = dd < 22 ? hkZid(x, z) : null, wall = !!w && v.s === ((x - T.px[w.i]) * T.nx[w.i] + (z - T.pz[w.i]) * T.nz[w.i] > 0 ? 1 : -1);   // (the river runs against the road: s 1 is the road's left of its line)
+    if (wall && w.t && w.p < 0.7) { const i = w.i, a = (i + T.N - 1) % T.N, b = (i + 1) % T.N, u = clamp(((x - T.px[i]) * T.nz[i] - (z - T.pz[i]) * T.nx[i]) / T.ds, -0.5, 0.5); return T.hy[i] + (T.hy[b] - T.hy[a]) / 2 * u - 0.1; }   // (the car park, on the road's own slope)
     if (v.e > v.q && !wall) return h;
-    let f = wall ? (w.p - 0.7) / 5 : (dd - 1.2) / 5; if (f < 1.6 && hkPod(x, z)) f = 1.6;
+    let f = wall ? (w.p + (w.t ? -0.7 : 3)) / 3.4 : (dd - 1.2) / 5; if (f < 1.6 && hkPod(x, z)) f = 1.6;
     const t = clamp(wall ? f : Math.min(1 - v.e / v.q, f), 0, 1.6);
     return t <= 1 ? lerp(h, v.y, t) : Math.max(v.y - 4, v.y - (t - 1) * Math.max(4, h - v.y));
   }
@@ -622,7 +626,7 @@
       }
       HKR = { cells, all, segs, ends, hills, mouths, lakeY: D.far.lakeH - base }; P.hfix = hkFix; hkBeds();
       hkRailUp(rail, cross);
-      out.riverWalls = HKV ? { list: HK_ZID, edge: hkRob } : null;
+      out.riverWalls = HKV ? { list: HK_ZID, edge: hkRob, verge: null } : null;
       out.riverBed = HKV ? hkBed : null;   // (js/world-hakone-okolica.js lays the water in it)
     }
 
@@ -634,7 +638,11 @@
       sh.fragmentShader = sh.fragmentShader.replace('varying float vSteep;', 'uniform sampler2D hkRk;\nvarying float vSteep;')
         .replace('if ( pkSt > 0.01 ) {', 'vec3 hkR = vec3( 0.0 ); float hkM = 0.0;\n  if ( pkSt > 0.01 ) {')
         .replace(/pkG = mix\( pkG, mix\( pkR,[^;]*;/, m => m + '\n    hkR = mix( texture2D( hkRk, vec2( vUv.x * 1.6667, vPkY * 0.16667 ) ).rgb, texture2D( hkRk, vec2( vUv.y * 1.6667 + 0.5, vPkY * 0.16667 ) ).rgb, smoothstep( 0.3, 0.7, pkWx ) ); hkM = smoothstep( 0.25, 0.75, pkSt + ( hkR.g - 0.33 ) * 0.9 ) * ( 1.0 - pkW ) * ( 1.0 - pkSc );')
-        .replace(/diffuseColor\.rgb \*= mix\( mix\( pkG,[^;]*;/, m => m + '\n  diffuseColor.rgb = mix( diffuseColor.rgb, hkR * mix( vColor, vec3( dot( vColor, vec3( 0.3333 ) ) ), mix( 0.6, 0.1, smoothstep( 0.0, 0.05, vColor.g - vColor.r ) ) ) * 3.0, hkM );'); };
+        .replace(/diffuseColor\.rgb \*= mix\( mix\( pkG,[^;]*;/, m => m + '\n  diffuseColor.rgb = mix( diffuseColor.rgb, hkR * mix( vColor, vec3( dot( vColor, vec3( 0.3333 ) ) ), mix( 0.6, 0.1, smoothstep( 0.0, 0.05, vColor.g - vColor.r ) ) ) * 3.3, hkM );');
+      // (NIZKA: one look-up from the steeper axis instead of two blended ones, for the grit and for the bank)
+      if (LOD.tier === 0) sh.fragmentShader = sh.fragmentShader.replace('float pkR = mix( texture2D( map, vec2( vUv.x * 0.45, vPkY * 0.16 ) ).r, texture2D( map, vec2( vUv.y * 0.45 + 0.5, vPkY * 0.16 ) ).r, pkWx );', 'float pkR = pkT.r;')
+        .replace(/hkR = mix\( texture2D\( hkRk,[^;]*;/, 'hkR = texture2D( hkRk, vec2( ( pkWx > 0.5 ? vUv.y : vUv.x ) * 1.6667, vPkY * 0.16667 ) ).rgb;'); };
+    { const lo = LOD.tier === 0; tMat.customProgramCacheKey = () => (lo ? 'hkGroundLo' : 'hkGround'); }
     yield;
     {
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
@@ -692,6 +700,7 @@
       if (HW && HW[side > 0 ? 1 : 0][i]) return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.06), lift(bar + 0.45, -0.07), lift(bar + 1.15, -0.1), [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (def.hillAt: no ditch, the verge runs on into the slope)
       return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), onWalk[side > 0 ? 1 : 0][i] ? -0.03 : -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
+    if (out.riverWalls) out.riverWalls.verge = (sd, i) => vp[sd > 0 ? 1 : 0][i][1];   // (the verge's outer edge, [metres from the centre, height over the road])
     yield;
     // the side roads for the look only (package Realizem E, docs/realizem/paket-e.md; OpenStreetMap's within ~60 m, def.stranske): an open road's
     // junctions, so the white edge line breaks off across each mouth, the guardrail opens there and a row of orange posts stands across the opening
@@ -717,12 +726,16 @@
         for (let i = 0; i < N; i++) { let a = 0, b = 0, c = 0; for (let k = -4; k <= 4; k++) { a += f[W(i + k)]; b += h[W(i + k)]; c += v[W(i + k)]; } F[i] = a / 9; H[i] = b / 9; V[i] = c / 9; }
         return { F, H, V }; });
       const strip = (i, si, x, z) => { const P = API.VR, k = 1 + (P.n3(x, z) - 0.5) * 0.3, lt = sstep(0.35, 0.7, P.n6(x * 1.7, z * 1.7));   // the ground between the edge strip and the barrier (times the grit map)
-        const op = HKS ? mulC(mixC([0.29, 0.335, 0.165], [0.3, 0.285, 0.18], lt * 0.65), k) : [0.56 * k, 0.48 * k, 0.28 * k], fl = HKS ? mixC([0.19, 0.24, 0.11], [0.285, 0.26, 0.16], lt) : mixC([0.3, 0.27, 0.14], [0.46, 0.31, 0.17], lt);
+        const op = HKS ? mulC(mixC([0.29, 0.335, 0.165], [0.3, 0.285, 0.18], lt * 0.45), k) : [0.56 * k, 0.48 * k, 0.28 * k], fl = HKS ? mixC([0.19, 0.24, 0.11], [0.265, 0.255, 0.15], lt * 0.75) : mixC([0.3, 0.27, 0.14], [0.46, 0.31, 0.17], lt);
         return mixC(mixC(op, fl, sstep(0.25, 0.7, zone[si].F[i])), [0.47 * k, 0.485 * k, 0.5 * k], sstep(0.3, 0.75, zone[si].H[i]) * 0.9 * zone[si].V[i]); };
       // (in the towns the ground up to the houses is paved, worn asphalt and concrete in patches, lighter than the road: the land cover knows only »built-up«, the kind of paving is assumed)
       const paved = (i, si) => !onBr[i] && zone[si].H[i] > 0.42 && zone[si].V[i] > 0.5, yardC = (p) => { const P = API.VR; return mulC(YARD, 0.8 + 0.26 * P.n3(p[0] * 1.4, p[2] * 1.4) + 0.2 * sstep(0.52, 0.6, P.n6(p[0] * 0.9, p[2] * 0.9))); };
       // (the paved ground's share of the strip: at a town's end it narrows to the road over 10 m, round as a driveway's mouth; at a bridge it meets the deck)
-      const pvd = (i, si) => onBr[i] || paved(i, si), pvS = [0, 1].map((si) => { const a = new Float32Array(N); for (let i = 0; i < N; i++) { if (!pvd(i, si)) continue; let d = 0; while (d < 5 && pvd(W(i - d - 1), si) && pvd(W(i + d + 1), si)) d++; a[i] = Math.sqrt(1 - (1 - d / 5) * (1 - d / 5)); } return a; });
+      // (a bridge's deck: asphalt from the edge strip to the kerb under the parapet, a shade lighter than the road; within 14 m of its end the ground takes on its tone, and the paving outside a town runs out there in a round mouth)
+      const brN = new Float32Array(N); { const R = Math.round(14 / ds); for (let i = 0; i < N; i++) if (onBr[i] && !(onBr[W(i - 1)] && onBr[W(i + 1)])) for (let k = -R; k <= R; k++) brN[W(i + k)] = Math.max(brN[W(i + k)], 1 - Math.abs(k) / (R + 1)); for (let i = 0; i < N; i++) if (onBr[i]) brN[i] = 1; }
+      const deckC = (p) => { const P = API.VR, k = 0.74 + 0.16 * P.n3(p[0] * 1.2, p[2] * 1.2) + 0.09 * sstep(0.5, 0.62, P.n6(p[0] * 0.7, p[2] * 0.7)); return [k, k, k * 1.01]; }, DECKE = [1.12, 1.09, 1.03];
+      const yc = (p, i) => (brN[i] > 0 ? mixC(yardC(p), deckC(p), sstep(0, 0.8, brN[i])) : yardC(p));
+      const pvd = (i, si) => onBr[i] || brN[i] > 0 || paved(i, si), pvS = [0, 1].map((si) => { const a = new Float32Array(N); for (let i = 0; i < N; i++) { if (!pvd(i, si)) continue; let d = 0; while (d < 5 && pvd(W(i - d - 1), si) && pvd(W(i + d + 1), si)) d++; a[i] = Math.sqrt(1 - (1 - d / 5) * (1 - d / 5)); } return a; });
       // (a pavement 2.5 m wide where the ground up to the barrier is wider: OpenStreetMap tells the side it runs on, not its width, which is assumed)
       const walkT = (q) => { const W0 = q[1][0] - q[0][0]; return W0 > 3.2 ? 2.5 / W0 : 1; }, L3 = (u, v, t) => [lerp(u[0], v[0], t), lerp(u[1], v[1], t), lerp(u[2], v[2], t)];
       const edgeC = (i, si) => mulC(EDGE, (0.93 + 0.1 * API.VR.n3(T.px[i] + si * 40, T.pz[i])) * (1 - 0.14 * zone[si].F[i]));   // (darker, mossier under the trees)
@@ -734,6 +747,12 @@
           const sl = k === 2 ? vrSlope(x, z) : 0, c = hkCol(x, z, T.hy[i] + y, 1 / Math.sqrt(1 + sl * sl), Math.max(0, o - bar)).slice(); return k === 2 ? mixC(c, strip(i, si, x, z), 0.5) : c; })); } return a; });
       yield;   // (krog 6: the verge colours above, the road chunks below: in separate frames)
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
+      // the verge between the edge strip and the barrier: grit and needles blown against the strip, a ragged edge of the turf 0.25-1.1 m from it, then turf and bare earth
+      // in patches of a metre or two (its colour at two more points across; NIZKA: one)
+      const VE = LOD.tier === 0 ? 1 : 2, GRIT = [0.4, 0.375, 0.31], vPt = (p, q, i, si) => { const l = Math.hypot(q[0] - p[0], q[2] - p[2]) || 1, P = API.VR, u = 0.25 + 0.85 * P.n6(p[0] * 2.3 + 7, p[2] * 2.3), o = [[p, mixC(strip(i, si, p[0], p[2]), GRIT, 0.75)]];
+        for (let k = 1; k <= VE; k++) { const m = L3(p, q, Math.min(0.9, k === 1 ? u / l : 0.6)), g = P.n5(m[0] * 2.6, m[2] * 2.6), c = strip(i, si, m[0], m[2]); o.push([m, mulC(mixC(c, [0.33, 0.29, 0.2], sstep(0.55, 0.75, g) * 0.55), 0.82 + 0.34 * P.n3(m[0] * 3.1, m[2] * 3.1))]); } return o; };
+      const verge = (g, a, b, c, d, i, j, si, cb, cc) => { const A = vPt(a, b, i, si), D = vPt(d, c, j, si); A.push([b, cb]); D.push([c, cc]);
+        for (let k = 0; k + 1 < A.length; k++) g.quadUp(A[k][0], A[k + 1][0], D[k + 1][0], D[k][0], [A[k][1], A[k + 1][1], D[k + 1][1], D[k][1]], [wuv(A[k][0]), wuv(A[k + 1][0]), wuv(D[k + 1][0]), wuv(D[k][0])]); };
       /* the steep faces right past the barrier line (between two legs of the hairpins, over a cutting): not the turf drawn out down them but a face of soil and
          andesite in five rows, each point a little out of line, so its facets catch the light; turf hangs over the top edge, moss in the seams. How far
          a sample's strip k is such a face: 0-1 (its points out of line by as much, so the strips beside it meet it without a gap) */
@@ -758,7 +777,7 @@
           for (const [o0, o1] of ln) gl.quadUp(Pt(i, o0, 0.036), Pt(i, o1, 0.036), Pt(j, o1, 0.036), Pt(j, o0, 0.036), [wht, wht, wht, wht]);
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j], uv = (o, v) => [(side * o + w) / tileL, v];
-            const br = onBr[i] && onBr[j], wk = onWalk[si][i] && onWalk[si][j] ? onWalk[si][i] : 0, mouth = SC && ((SC.rez[si][i] | SC.rez[si][j]) & 1), walk = wk && !mouth, town = !br && pvd(i, si) && pvd(j, si), nf = br ? 2 : 0, ti = walk ? walkT(qi) : 0, tj = walk ? walkT(qj) : 0;   // (nf: the strips of deck; ti, tj: the pavement's share of the first strip)
+            const br = onBr[i] && onBr[j], wk = onWalk[si][i] && onWalk[si][j] ? onWalk[si][i] : 0, mouth = SC && ((SC.rez[si][i] | SC.rez[si][j]) & 1), walk = wk && !mouth, town = br || (pvd(i, si) && pvd(j, si)), nf = br ? 2 : 0, ti = walk ? walkT(qi) : 0, tj = walk ? walkT(qj) : 0;   // (nf: the strips of deck; ti, tj: the pavement's share of the first strip)
             const ei = edgeC(i, si), ej = edgeC(j, si), ft = wk === 2 ? WALKB : WALKA;
             gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [ei, ei, ej, ej], [uv(w, v0), uv(w + sw, v0), uv(w + sw, v1), uv(w, v1)]);
             if (wk && !mouth) gs.quadUp(Pt(i, side * (w + sw - 0.17), 0.028), Pt(i, side * (w + sw + 0.02), 0.028), Pt(j, side * (w + sw + 0.02), 0.028), Pt(j, side * (w + sw - 0.17), 0.028), [KERB, KERB, KERB, KERB], [uv(w + sw - 0.17, v0), uv(w + sw + 0.02, v0), uv(w + sw + 0.02, v1), uv(w + sw - 0.17, v1)]);
@@ -767,14 +786,20 @@
                 const A0 = L3(a, b, ti), D0 = L3(d, c, tj), oi = lerp(qi[0][0], qi[1][0], ti), oj = lerp(qj[0][0], qj[1][0], tj);
                 if (walk) gs.quadUp(a, A0, D0, d, [ft, ft, ft, ft], [uv(qi[0][0], v0), uv(oi, v0), uv(oj, v1), uv(qj[0][0], v1)]);
                 if (ti >= 1 && tj >= 1) continue;
-                if (br) gs.quadUp(A0, b, c, D0, [WALKB, WALKB, WALKB, WALKB], [uv(oi, v0), uv(qi[1][0], v0), uv(qj[1][0], v1), uv(oj, v1)]);
-                else if (town) { const ui = lerp(ti, 1, pvS[si][i]), uj = lerp(tj, 1, pvS[si][j]), B0 = L3(a, b, ui), C0 = L3(d, c, uj), ri = lerp(qi[0][0], qi[1][0], ui), rj = lerp(qj[0][0], qj[1][0], uj), n = Math.max(1, Math.min(4, Math.round((ri - oi) / 2.2)));
-                  for (let q = 0; q < n; q++) { const t0 = q / n, t1 = (q + 1) / n, A = L3(A0, B0, t0), B = L3(A0, B0, t1), C = L3(D0, C0, t1), D = L3(D0, C0, t0); gs.quadUp(A, B, C, D, [yardC(A), yardC(B), yardC(C), yardC(D)], [uv(lerp(oi, ri, t0), v0), uv(lerp(oi, ri, t1), v0), uv(lerp(oj, rj, t1), v1), uv(lerp(oj, rj, t0), v1)]); }
-                  if (ui < 1 || uj < 1) gv.quadUp(B0, b, c, C0, [mixC(ci[0], ci[1], ui), ci[1], cj[1], mixC(cj[0], cj[1], uj)], [wuv(B0), wuv(b), wuv(c), wuv(C0)]); }
-                else gv.quadUp(A0, b, c, D0, [mixC(ci[0], ci[1], ti), ci[1], cj[1], mixC(cj[0], cj[1], tj)], [wuv(A0), wuv(b), wuv(c), wuv(D0)]); }
-              else if (k < nf) gs.quadUp(a, b, c, d, [WALKB, WALKB, WALKB, WALKB], [uv(qi[k][0], v0), uv(qi[k + 1][0], v0), uv(qj[k + 1][0], v1), uv(qj[k][0], v1)]);
+                if (town) { const ui = lerp(ti, 1, br ? 1 : pvS[si][i]), uj = lerp(tj, 1, br ? 1 : pvS[si][j]), B0 = L3(a, b, ui), C0 = L3(d, c, uj), ri = lerp(qi[0][0], qi[1][0], ui), rj = lerp(qj[0][0], qj[1][0], uj), n = Math.max(1, Math.min(4, Math.round((ri - oi) / 2.2)));
+                  for (let q = 0; q < n; q++) { const t0 = q / n, t1 = (q + 1) / n, A = L3(A0, B0, t0), B = L3(A0, B0, t1), C = L3(D0, C0, t1), D = L3(D0, C0, t0); gs.quadUp(A, B, C, D, [yc(A, i), yc(B, i), yc(C, j), yc(D, j)], [uv(lerp(oi, ri, t0), v0), uv(lerp(oi, ri, t1), v0), uv(lerp(oj, rj, t1), v1), uv(lerp(oj, rj, t0), v1)]); }
+                  if (ui < 1 || uj < 1) verge(gv, B0, b, c, C0, i, j, si, ci[1], cj[1]); }
+                else verge(gv, A0, b, c, D0, i, j, si, ci[1], cj[1]); }
+              else if (k < 1 && !br) verge(gv, a, b, c, d, i, j, si, ci[1], cj[1]);
+              else if (k < nf) gs.quadUp(a, b, c, d, [DECKE, DECKE, DECKE, DECKE], [uv(qi[k][0], v0), uv(qi[k + 1][0], v0), uv(qj[k + 1][0], v1), uv(qj[k][0], v1)]);
               else { const ai = k > 1 && !br ? faceA(qi, k) : 0, aj = k > 1 && !br ? faceA(qj, k) : 0; if (ai + aj > 0) faceQ(gk, i, j, side, qi, qj, ci, cj, k, ai, aj); else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); } }
           }
+        }
+        // (the joint at each end of the bridges over 20 m: a dark steel comb between two strips of concrete, right across, as wide on the outside of a bend as on its inside)
+        for (let i = c0; i < cE; i++) if (onBr[i] !== onBr[W(i + 1)] && onBr[W(onBr[i] ? i - Math.ceil(18 / ds) : i + 1 + Math.ceil(18 / ds))]) {
+          const O = [-T.bl[i] + 0.45, -w - sw, -w, w, w + sw, T.br[i] - 0.45], X = O.map((o) => { const a = PtF(i, o, 0), b = PtF(i + 1, o, 0); return 1 / Math.max(0.5, Math.hypot(b[0] - a[0], b[2] - a[2])); });
+          for (const [f0, f1, c] of [[-0.17, -0.05, [0.5, 0.5, 0.48]], [-0.05, 0.05, [0.13, 0.13, 0.14]], [0.05, 0.17, [0.5, 0.5, 0.48]]])
+            for (let k = 0; k < 5; k++) { const y0 = k > 1 ? 0.044 : 0.012, y1 = k > 0 && k < 4 ? 0.044 : 0.012; gl.quadUp(PtF(i + 0.5 + f0 * X[k], O[k], y0), PtF(i + 0.5 + f0 * X[k + 1], O[k + 1], y1), PtF(i + 0.5 + f1 * X[k + 1], O[k + 1], y1), PtF(i + 0.5 + f1 * X[k], O[k], y0), [c, c, c, c]); }
         }
         if (SC) for (const [si, o0, o1] of [[1, w - 0.45, w - 0.3], [0, -(w - 0.3), -(w - 0.45)]]) for (const run of SC.tek(si, 2, c0, cE)) for (let k = 0; k + 1 < run.length; k++) gl.quadUp(PtF(run[k], o0, 0.036), PtF(run[k], o1, 0.036), PtF(run[k + 1], o1, 0.036), PtF(run[k + 1], o0, 0.036), [wht, wht, wht, wht]);
         addM(gr, aMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat);
