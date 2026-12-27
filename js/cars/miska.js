@@ -33,7 +33,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // where the garage's parts go (js/deli.js, js/deli/*.js, look units; docs/deli.md): the wing over the roof's back edge (over the rear
     // window; no part of its own: the body's), its proto fin up to the roof's crest (front); the head lamps set into the nacelles' fronts
     // (each option its own shape, nearly flush with the face: the stock lamp and its chrome bezel gone, the face in the paint), in the
-    // lamps' parts; the rims on its wheels. None for the grille (it has none) nor the boot lid (the engine lid propped open)
+    // lamps' parts; the rims on its wheels. The grille is the horn's on the nose (no radiator there); none for the boot lid (the engine lid is propped open, drawn off the body's skin)
     mounts: {
       krilo: { x: -0.584, w: 0.5, part: 'body', s: 0.9, front: -0.35 },
       zarometi: { x: 1.516, y0: 0.6, lean: 0, zc: 0.41, yc: 0.6, s: 0.4, hosts: ['headL', 'headR'], socket: 'host' },
@@ -46,6 +46,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       hauba: { x0: 0.66, x1: 1.43, w: 0.46, bulge: 0.55, rel: true, cells: 4 },
       zmigavci: { front: { x: 1.493, y: 0.47, z: 0.43, w: 0.075, h: 0.035, parts: ['fenderL', 'fenderR'] }, side: { x: 0.72, y: 0.62, z: 0.647, hosts: ['fenderL', 'fenderR'] },
         rear: { x: -1.5205, y: 0.33, z: 0.36, part: 'bumperR' } },
+      maska: { x: 1.493, y0: 0.5, lean: 0, yc: 0.5, w: 0.3, h: 0.11, part: 'body' },   // (no radiator in front: the horn's grille on the nose's face, over the chrome strip)
       relijske_luci: { bumper: [1.49, 0.44, 0.13], nose: [1.49, 0.52], intake: [1.554, 0.385, 0.5, 0.05], roof: [0.225, 0.5], pod: [1.5, 0.36, 0.5, 0.46],
         foot: 0.36, part: 'bumperF' },
       // (the rear: the tail lamps' room either side of the tail's face, the band between them; the exhaust out under the tail on the left;
@@ -199,6 +200,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           // the stays: from the lid's lower corners down to the bay's edge
           for (const sd of [-1, 1]) { const q = rot([lidC[2][0] + 0.03, lidC[2][1] + 0.01, sd * 0.3]); K.bar(q, [-1.425, 0.61, sd * 0.31], 0.01, CH, { n: 4 }); }
         }, { hinge: [[H[0], H[1], -0.3], [H[0], H[1], 0.3]] });
+        K.part('body', () => K.deli('maska', () => {}));   // (stock: none; the garage's horn grille on the nose's face: mounts.maska)
         K.part('body', () => K.deli('krilo', () => {}));   // (the garage's wing over the roof's back edge: mounts.krilo; none stock)
         K.part('body', () => { for (const id of ['streha', 'stresna_zajemalka', 'antena']) K.deli(id, () => {}); });   // (the garage's on the roof: mounts.streha ...; none stock)
         // (the garage's parts with nothing stock in their place: K.deli, mounts; the louvres on the rear window the body's, as the window)
