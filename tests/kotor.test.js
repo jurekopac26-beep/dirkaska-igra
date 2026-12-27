@@ -191,6 +191,14 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   let zav = 0, brez = 0; out.fogAt(0, 0); const vsi = new Set(); out.root.traverse(o => { for (const m of [].concat(o.material || [])) if (m.fog && !m.isShaderMaterial) vsi.add(m); });
   for (const m of vsi) if (/kotorKapa/.test(m.customProgramCacheKey())) zav++; else brez++;
   check('the haze over the corridor ends at the far land\'s (no white wedge below the hairpins): every hazed material of the world has it', zav > 5 && brez === 0, `${zav} materials, ${brez} without`);
+  // the seventh round (27. 12. 2026): the stones of the high walls all one size, no spikes on the steep slopes, the shared near-black scrub
+  let zidov = 0, razteg = 0; out.root.traverse(m => { const u = m.isMesh && m.geometry.attributes.uv; if (!u || !m.material.map || !(out.ownTex || []).includes(m.material.map)) return; const P = m.geometry.attributes.position.array, U = u.array, N = m.geometry.attributes.normal.array;
+    for (let v = 0; v + 2 < u.count; v += 3) { if (Math.abs(N[v * 3 + 1]) > 0.6) continue;   // (a face of the wall; how much longer the picture is one way than the other, by the triangle's area)
+      const e = [1, 2].map(k => [0, 1, 2].map(i => P[(v + k) * 3 + i] - P[v * 3 + i])), w = [1, 2].map(k => [0, 1].map(i => U[(v + k) * 2 + i] - U[v * 2 + i])), l = Math.hypot(...e[0]); if (l < 1e-6) continue;
+      const bx = (e[1][0] * e[0][0] + e[1][1] * e[0][1] + e[1][2] * e[0][2]) / l, by = Math.sqrt(Math.max(1e-9, Math.hypot(...e[1]) ** 2 - bx * bx)), a = w[0].map(q => q / l), b = w[1].map((q, i) => (q - a[i] * bx) / by);
+      const E = a[0] ** 2 + a[1] ** 2, G = b[0] ** 2 + b[1] ** 2, q = Math.sqrt((E - G) ** 2 + 4 * (a[0] * b[0] + a[1] * b[1]) ** 2), k = Math.sqrt((E + G + q) / Math.max(1e-12, E + G - q)); zidov += l * by / 2; if (k > 1.15) razteg += l * by / 2; } });
+  check('the walls: the stone picture at one scale along the walls (stretched on two fifths of them before, up to 4 x)', sk.ploskve.merilo > 1000 && zidov > 30000 && razteg < zidov * 0.01, `${Math.round(zidov)} m2, ${Math.round(razteg)} m2 stretched over 1.15 x`);
+  check('the crags and the karst\'s ribs on the steep slopes: none a spike', sk.osti.skal + sk.osti.reber > 100 && sk.osti.potem < 1.9, `${sk.osti.skal} crags, ${sk.osti.reber} ribs, highest ${sk.osti.prej.toFixed(1)} -> ${sk.osti.potem.toFixed(1)} m`);
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

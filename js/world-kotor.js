@@ -40,8 +40,9 @@
   // its darkest woods and the towns): patches of scrub, ribs of pale rock between them along the contour, the mean as it was; full only off the road's verge
   LK.gcol = (x, z, A, c, dd) => {
     const k = sstep(2, 9, dd) * sstep(0.35, 0.95, API.caSlope ? API.caSlope(x, z) : 0); if (k <= 0) return;
-    const P = API.VR, f = 0.35 * P.n4(x + A * 0.8 + 31, z - A * 0.6) + 0.65 * P.n7(x * 1.6 + A * 0.6, z * 1.6 + A * 0.5), g = P.n3(x * 1.3, z * 1.3 + 57), rib = 0.5 + 0.5 * Math.sin(A / 2.6 + 5 * g);
-    const gr = k * 0.55 * sstep(0.5, 0.66, f), sk = k * 0.55 * sstep(0.52, 0.38, f) * (0.35 + 0.65 * rib);
+    const P = API.VR, g = P.n3(x * 1.3, z * 1.3 + 57); let f = 0.35 * P.n4(x + A * 0.8 + 31, z - A * 0.6) + 0.65 * P.n7(x * 1.6 + A * 0.6, z * 1.6 + A * 0.5); const rib = 0.5 + 0.5 * Math.sin(A / 2.6 + 5 * g);
+    f += 0.55 * (P.n7(x * 3.7 + A * 1.3, z * 3.7 - A * 0.9) - 0.5);   // (the seventh round: small tufts and stones' patches on the large ones)
+    const gr = k * 0.8 * sstep(0.5, 0.62, f), sk = k * 0.85 * sstep(0.52, 0.4, f) * (0.25 + 0.75 * rib);   // (0.55 both in the sixth round: the high slopes still read as one smooth face)
     for (let e = 0; e < 3; e++) { c[e] += (GRM[e] - c[e]) * gr; c[e] += (SKA[e] - c[e]) * sk; }
   };
   const GRM = [0.3, 0.355, 0.255], SKA = [0.56, 0.57, 0.51];
@@ -55,15 +56,15 @@
     const g = new API.GB(), R = API.rng(4148), rs = API.ROCK_SMOOTH;
     API.cyl(g, 0, 0, 0, 0.045, 0.34, 5, [0.44, 0.42, 0.38], null, 0.035);
     API.ROCK_SMOOTH = true;
-    for (const [x, y, z, r, sy] of [[0, 0.56, 0, 0.36, 0.75], [0.2, 0.5, 0.12, 0.24, 0.8], [-0.18, 0.52, -0.1, 0.25, 0.8], [0.04, 0.78, 0, 0.22, 0.8]]) API.ico(g, x, y, z, r, sy, API.vary(KROSNJA, R, 0.1), R, 0.32);
+    for (const [x, y, z, r, sy] of [[0, 0.56, 0, 0.36, 0.75], [0.2, 0.5, 0.12, 0.24, 0.8], [-0.18, 0.52, -0.1, 0.25, 0.8], [0.04, 0.78, 0, 0.22, 0.8]]) API.ico(g, x, y, z, r, sy, API.vary(KROSNJA, R, 0.1), R, 0.2);
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry();
     // (the crown's leaves: lobes less even than balls, every corner its own light, darker in the hollows between them; as many triangles, and the
     // corners the faces share stay shared: the light is a corner's place's)
     { const p = geo.attributes.position, c = geo.attributes.color; for (let k = 0; k < p.count; k++) { if (p.getY(k) < 0.36) continue;
-        const h = Math.sin(p.getX(k) * 127.1 + p.getY(k) * 311.7 + p.getZ(k) * 74.7) * 43758.5453, d = Math.hypot(p.getX(k), (p.getY(k) - 0.58) * 1.2, p.getZ(k)), q = (0.68 + 0.6 * (h - Math.floor(h))) * (0.8 + 0.2 * sstep(0.12, 0.34, d));
+        const h = Math.sin(p.getX(k) * 127.1 + p.getY(k) * 311.7 + p.getZ(k) * 74.7) * 43758.5453, d = Math.hypot(p.getX(k), (p.getY(k) - 0.58) * 1.2, p.getZ(k)), q = (0.86 + 0.22 * (h - Math.floor(h))) * (0.8 + 0.2 * sstep(0.12, 0.34, d)) * (0.8 + 0.34 * sstep(0.4, 0.86, p.getY(k)));   // (the seventh round: 0.68-1.28 from corner to corner drew every face of the lobes; now most of the light is the crown's own, dark under it and light on top)
         c.setXYZ(k, c.getX(k) * q, c.getY(k) * q, c.getZ(k) * q);
-        const N = geo.attributes.normal, nx = N.getX(k), ny = N.getY(k) + 0.45, nz = N.getZ(k), nl = Math.hypot(nx, ny, nz) || 1; N.setXYZ(k, nx / nl, ny / nl, nz / nl); } } geo.computeBoundingSphere(); return [geo];
+        const N = geo.attributes.normal, nx = N.getX(k) * 0.35 + p.getX(k) / 0.4, ny = N.getY(k) * 0.35 + (p.getY(k) - 0.5) / 0.4 + 0.45, nz = N.getZ(k) * 0.35 + p.getZ(k) / 0.4, nl = Math.hypot(nx, ny, nz) || 1; N.setXYZ(k, nx / nl, ny / nl, nz / nl); } } geo.computeBoundingSphere(); return [geo];
   };
   LK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
     if (sp !== 0 && sp !== 3) return [sp, hgt, wid, col];   // (the bushes and the grass tussocks as they are)
@@ -281,6 +282,28 @@
       for (const i of I) { const r = runs[runs.length - 1], m = ms[own[i]]; if (r && r[0] === m && r[1] + r[2] === first[i]) r[2] += 3; else runs.push([m, first[i], 3]); }
       return meshOf(ms[0], runs); });
   }
+  // The faces of the walls (the seventh round). The builder lays the masonry along the road's own line: on the outside of a hairpin the wall is up to three times as long,
+  // and its stones were as much too wide. So the picture goes on by the wall's own length, from piece to piece without a seam. Each piece had its own flat light, and every
+  // fourth its own shade: upright bands. The corners two pieces share take the mean of both (not over a true corner). No corner of the wall moves
+  function ploskve(m) {
+    const G = m.geometry.attributes, P = G.position.array, U = G.uv.array, N = G.normal.array, C = G.color.array, z = G.color.itemSize, n = P.length / 3, at = new Map(), S = new Map(), st = { merilo: 0, luc: 0 };
+    const key = (v) => Math.round(P[v * 3] * 100) + ',' + Math.round(P[v * 3 + 1] * 100) + ',' + Math.round(P[v * 3 + 2] * 100), wall = (v) => Math.abs(N[v * 3 + 1]) < 0.6;
+    for (let v = 0; v + 5 < n; v += 6) {   // (a piece: two triangles, four corners, two at either end)
+      let u0 = 1e9, u1 = -1e9; for (let q = v; q < v + 6; q++) { u0 = Math.min(u0, U[q * 2]); u1 = Math.max(u1, U[q * 2]); }
+      if (!(u1 - u0 > 0.05)) continue; const A = [], B = []; let ok = true;
+      for (let q = v; q < v + 6; q++) { const E = U[q * 2] - u0 < 1e-4 ? A : u1 - U[q * 2] < 1e-4 ? B : null; if (!E) { ok = false; break; } if (!E.some(w => key(w) === key(q))) E.push(q); }
+      if (!ok || A.length !== 2 || B.length !== 2) continue;
+      for (const E of [A, B]) if (U[E[0] * 2 + 1] < U[E[1] * 2 + 1]) E.reverse();   // (the upper corner first)
+      const len = (a, b) => Math.hypot(P[b * 3] - P[a * 3], P[b * 3 + 2] - P[a * 3 + 2]), L = (len(A[0], B[0]) + len(A[1], B[1])) / 2 / 3.5; if (!(L > 0.02)) continue;
+      const t = wall(v) ? 's' : 't', ka = t + key(A[0]) + key(A[1]), a = at.has(ka) ? at.get(ka) : u0, b = a + L; at.set(t + key(B[0]) + key(B[1]), b);
+      if (Math.abs(L / (u1 - u0) - 1) > 0.15) st.merilo++;
+      for (let q = v; q < v + 6; q++) U[q * 2] = U[q * 2] - u0 < 1e-4 ? a : b; }
+    for (let v = 0; v < n; v++) { if (!wall(v)) continue; const k = key(v); let a = S.get(k); if (!a) S.set(k, a = []); a.push([v, N[v * 3], N[v * 3 + 1], N[v * 3 + 2], C[v * z], C[v * z + 1], C[v * z + 2]]); }
+    for (const a of S.values()) for (const e of a) { const t = [0, 0, 0, 0, 0, 0]; let w = 0; for (const f of a) if (e[1] * f[1] + e[2] * f[2] + e[3] * f[3] > 0.7) { for (let q = 0; q < 6; q++) t[q] += f[q + 1]; w++; }
+      const l = Math.hypot(t[0], t[1], t[2]) || 1, v = e[0]; if (w > 1 && (l / w < 0.9999 || Math.abs(t[3] / w - e[4]) > 1e-3)) st.luc++;
+      for (let q = 0; q < 3; q++) { N[v * 3 + q] = t[q] / l; C[v * z + q] = t[q + 3] / w; } }
+    return st;
+  }
   function lighter(out) {
     const root = out.root, ch = root.children.slice(), st = { cesta: [0, 0], zid: [0, 0], rob: [0, 0] }, V = (m) => m.geometry.attributes.position.count;
     // the road: each asphalt chunk (the builder's own asphalt material) and the up to three meshes laid right after it; a kind is a
@@ -299,6 +322,7 @@
       { const t = kamen(), q = out.ownTex.indexOf(m.material.map); m.material.map = t; out.ownTex[q] = t; }
       const c = m.geometry.attributes.color; if (c) for (let k = 0; k < c.array.length; k += c.itemSize) { c.array[k] *= STONE[0]; c.array[k + 1] *= STONE[1]; c.array[k + 2] *= STONE[2]; }   // (the masonry's limestone a little greyer)
       { const N = m.geometry.attributes.normal; if (c && N) for (let v = 0; v < c.count; v++) { const q = 1 - VRH * sstep(0.35, 0.9, N.getY(v)), k = v * c.itemSize; if (q < 1) { st.vrh = Math.max(st.vrh || 0, 1 - q); c.array[k] *= q; c.array[k + 1] *= q * 1.01; c.array[k + 2] *= q * 0.97; } } }
+      st.ploskve = ploskve(m);
       const p = divide([m], ZID); swap([m], p); st.zid[0]++; st.zid[1] += p.length; }
     // the tufts (js/world-chase-bt*.js: 'rob'): those of one material and one shadow together, then in pieces
     const robs = [], sets = []; root.traverse(m => { if (m.name === 'rob' && m.userData.rob && plain(m)) robs.push(m); });
@@ -308,7 +332,7 @@
     // (the same dry grass and tufts of the mixes merged into the road's own pieces, js/world-chase-bt27.js: no name, no texture; only their straw hue)
     root.traverse(m => { const c = plain(m) && !m.material.map && m.geometry.attributes.color, a = c && c.array; if (!c || seen.has(a)) return; seen.add(a);
       for (let k = 0; k < a.length; k += c.itemSize) { const r = a[k], g = a[k + 1], b = a[k + 2]; if (r > 0.3 && g > 0.86 * r && g < 0.98 * r && b > 0.5 * r && b < 0.7 * r) suho(a, k); } });
-    st.skale = kamni(root, robs);
+    st.osti = osti(root); st.makija = makija(root); st.skale = kamni(root, robs);
     for (const m of robs) { const s = sets.find(q => alike(q[0], m)); if (s) s.push(m); else sets.push([m]); }
     for (const s of sets) { const p = divide(s, ROB); swap(s, p); st.rob[0] += s.length; st.rob[1] += p.length; }
     return st;
@@ -322,6 +346,41 @@
   const kamen2 = (a, k) => { const r = a[k], g = a[k + 1], b = a[k + 2], m = (r + g + b) / 3; if (m < 0.48 || Math.max(r, g, b) - Math.min(r, g, b) > 0.16 * m) return;
     const q = (0.48 + (m - 0.48) * 0.35) / m; a[k] *= q; a[k + 1] *= q; a[k + 2] *= q; };
 
+  // A crag on a steep slope is laid on it by the shared build: a stone 6 m wide on a slope of 2 is drawn 14 m long down the fall line, a pale spike from the chase
+  // camera (250, 3050, 4250 m; the seventh round). Its corners come together along the fall line, by the slope's own stretch, stay as high over the ground as they were
+  // (at most OST[0] + OST[1] m), and its grey is half the slope's own colour. Nothing is added; only what is drawn moves, always inside the stone's old outline
+  const OST = [0.7, 1.1], lerp = (a, b, t) => a + (b - a) * t;
+  function osti(root) {
+    const st = { skal: 0, reber: 0, prej: 0, potem: 0 };
+    root.traverse(m => { if (!plain(m) || m.name || m.material.map) return; const G = m.geometry.attributes, c = G.color, N = G.normal && G.normal.array; if (!c || !N) return; const P = G.position.array, C = c.array, z = c.itemSize, n = c.count; let moved = 0;
+      const siv = (v) => { const r = C[v * z], g = C[v * z + 1], b = C[v * z + 2], M = Math.max(r, g, b); return M > 0.24 && M < 0.75 && M - Math.min(r, g, b) < 0.17 * M; };
+      const kos = (v, len, cor) => { if (v + len > n) return false; const u = new Set();   // (len corners in a row on cor points: one stone)
+        for (let q = v; q < v + len; q++) { if (!siv(q)) return false; u.add(P[q * 3] + ',' + P[q * 3 + 1] + ',' + P[q * 3 + 2]); if (u.size > cor) return false; }
+        return u.size === cor; };
+      for (let v = 0; v + 18 <= n; v += 3) { const len = kos(v, 99, 21) ? 99 : kos(v, 18, 6) ? 18 : 0; if (!len) continue;   // (API.rock's crag: 33 faces; the karst's rib: 6)
+        const end = v + len; let X = 0, Z = 0, hi = 0, lo = 0; for (let q = v; q < end; q++) { X += P[q * 3] / len; Z += P[q * 3 + 2] / len; }
+        const gx = (API.caGround(X + 2, Z) - API.caGround(X - 2, Z)) / 4, gz = (API.caGround(X, Z + 2) - API.caGround(X, Z - 2)) / 4, s = Math.hypot(gx, gz), ux = s ? gx / s : 0, uz = s ? gz / s : 0, w = sstep(0.4, 0.9, s), kr = lerp(1, 1 / Math.hypot(1, s), w);
+        for (let q = v; q < end; q++) hi = Math.max(hi, P[q * 3 + 1] - API.caGround(P[q * 3], P[q * 3 + 2]));
+        if (!w && (len === 18 || hi <= OST[0]) || len === 18 && hi > 3) { v += len - 3; continue; }
+        for (let q = v; q < end; q++) { const k = q * 3, e = P[k + 1] - API.caGround(P[k], P[k + 2]), d = ((P[k] - X) * ux + (P[k + 2] - Z) * uz) * (kr - 1); P[k] += d * ux; P[k + 2] += d * uz;
+          const e1 = e > OST[0] ? OST[0] + OST[1] * Math.tanh((e - OST[0]) / 6) : e; P[k + 1] = API.caGround(P[k], P[k + 2]) + e1; lo = Math.max(lo, e1); for (let a = 0; a < 3; a++) C[q * z + a] = lerp(C[q * z + a], TLO[a] * 0.92, 0.5 * w); }
+        for (let q = v; q < end; q += 3) { const a = q * 3, x1 = P[a + 3] - P[a], y1 = P[a + 4] - P[a + 1], z1 = P[a + 5] - P[a + 2], x2 = P[a + 6] - P[a], y2 = P[a + 7] - P[a + 1], z2 = P[a + 8] - P[a + 2], x = y1 * z2 - z1 * y2, y = z1 * x2 - x1 * z2, t = x1 * y2 - y1 * x2, l = Math.hypot(x, y, t);
+          if (l < 1e-6) continue; const gl = Math.hypot(gx, 1, gz), f = (y - x * gx - t * gz < 0 ? -1 : 1) / l, nx = x * f * 0.55 - gx / gl * 0.45, ny = y * f * 0.55 + 0.45 / gl, nz = t * f * 0.55 - gz / gl * 0.45, h = Math.hypot(nx, ny, nz);
+          for (let e = 0; e < 9; e += 3) { N[a + e] = nx / h; N[a + e + 1] = ny / h; N[a + e + 2] = nz / h; } }   // (the faces' own light again, nearly half of it the slope's: no face black in it; the corners' mean comes after, in kamni)
+        st.prej = Math.max(st.prej, hi); st.potem = Math.max(st.potem, lo); st[len === 99 ? 'skal' : 'reber']++; moved++; v += len - 3; }
+      if (moved) { m.geometry.computeBoundingSphere(); if (m.geometry.boundingBox) m.geometry.computeBoundingBox(); } });
+    return st;
+  }
+  // The planted scrub (the shared look's evergreen maquis, 0.16 / 0.23 / 0.12: black-green blots by the road) in the hornbeam scrub's own green, each corner's light kept
+  function makija(root) {
+    let n = 0; const done = new Set();   // (the instances' own tint: the light far shape of API.treeLod takes it too)
+    root.traverse(m => { const c = m.isInstancedMesh && m.geometry.attributes.color, I = m.instanceColor; if (!c || !I || done.has(I.array)) return; done.add(I.array);
+      const a = [0, 0, 0]; for (let k = 0; k < c.count; k++) for (let e = 0; e < 3; e++) a[e] += c.array[k * c.itemSize + e] / c.count;
+      if (!(a[1] > 1.25 * a[0] && a[1] > 1.6 * a[2] && a[1] > 0.15 && a[1] < 0.27)) return;
+      for (let k = 0; k < m.count; k++) for (let e = 0; e < 3; e++) I.array[k * 3 + e] *= GRMI[e] * 0.85 / a[e];
+      I.needsUpdate = true; n += m.count; });
+    return n;
+  }
   // The crags and the boulders of the slope, and the small tufts and stones along the road (the sixth round): faceted plates, white on the sunny side and black on
   // the other. A stone's corners take the mean light of the faces that meet there (KROG: how much of it; the edges stay readable), its tone comes half-way to the
   // ground's; the tufts, cones of three sides, take the light from above as the grass under them does, so none stands there as a black point.
@@ -373,8 +432,35 @@
       sh.fragmentShader = sh.fragmentShader.replace('#include <fog_pars_fragment>', '#include <fog_pars_fragment>\nuniform float uKap;').replace('#include <fog_fragment>', THREE.ShaderChunk.fog_fragment.replace(/fogColor\s*,\s*fogFactor/, 'fogColor, min( fogFactor, uKap )')); };
     m.customProgramCacheKey = function () { return k.call(this) + '|kotorKapa'; }; m.needsUpdate = true; } });
 
+  /* ---- the small things by the road, Kotor's own shapes while its world is built (the seventh round; the hooks of js/world-chase-bt6.js). The bare patches lay on the
+     ground as pale cut-out plates of seven corners: now they thin out to nothing at the rim, half-way to the ground's hue. The tufts were pointed cones, a row of small
+     pyramids: a few leaning blades. The scrub's cushions, six-sided cones nearly black: low lumps with a ridge, the crowns' own green. No triangle more, the same random numbers.
+     On NIZKA every second patch and no wider: see-through ground is drawn twice, all of them cost 3 % of the frame ---- */
+  const TLO = [0.47, 0.485, 0.405], GRMI = [0.35, 0.405, 0.275];
+  function drobno(low) {
+    const B = API.chaseBt; if (!B) return () => {};
+    const wd = low ? 1 : 1.2, old = [B.mehka, B.snop, B.bush], map = new Map(), TAU = API.TAU, st = { krpe: 0, snopi: 0, grmi: 0 }, h = (x, z, k) => { const s = Math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453; return s - Math.floor(s); };
+    B.mehka = (ctr, P, col) => { if (low && h(ctr[0], ctr[2], 3) < 0.5) return; const key = Math.floor(ctr[0] / 256) + ',' + Math.floor(ctr[2] / 256); let g = map.get(key); if (!g) map.set(key, g = new API.GB(true, true)); st.krpe++;
+      const c = [0, 1, 2].map(k => col[k] * 0.5 + TLO[k] * 0.5), C = [c[0], c[1], c[2], 0.85], E = [c[0], c[1], c[2], 0], uv = (p) => [p[0] / 3, p[2] / 3], O = P.map(p => { const x = ctr[0] + (p[0] - ctr[0]) * wd, z = ctr[2] + (p[2] - ctr[2]) * wd; return [x, API.vrGround(x, z) + 0.06, z]; });
+      for (let q = 0; q < O.length; q++) { const a = O[q], b = O[(q + 1) % O.length]; g.triUp(ctr, a, b, [C, E, E], [uv(ctr), uv(a), uv(b)]); } };
+    B.snop = (g, x, y, z, w, hh, col, R) => { const rot = R() * TAU, n = 3, un = [x, y - 3, z], lo = [col[0] * 0.8, col[1] * 0.82, col[2] * 0.78]; st.snopi++;
+      for (let i = 0; i < n; i++) { const p = h(x, z, i), q = h(z, x, i + 5), a = rot + (i + (q - 0.5) * 0.8) / n * TAU, c = Math.cos(a), s = Math.sin(a), b = w * (0.3 + 0.2 * p), l = w * (0.7 + 0.7 * q), f = 0.95 + 0.2 * p;
+        g.triON([x - s * b, y - 0.05, z + c * b], [x + s * b, y - 0.05, z - c * b], [x + c * l, y + hh * (0.45 + 0.4 * p), z + s * l], [c * 0.3, 0.95, s * 0.3], [c * 0.3, 0.95, s * 0.3], [c * 0.3, 0.95, s * 0.3], un, lo, lo, [col[0] * f, col[1] * f, col[2] * f]); } };
+    B.bush = (g, x, y, z, w, hh, col, R) => { const rot = R() * TAU, c = Math.cos(rot), s = Math.sin(rot), k = 0.85 + 0.3 * h(x, z, 1), inn = [x, y - 0.3, z], top = GRMI.map((e, q) => (e * 0.75 + col[q] * 0.25) * k * 1.1), dn = top.map(e => e * 0.72); st.grmi++;
+      const pt = (u, v, e) => [x + (c * u - s * v) * w, y + e, z + (s * u + c * v) * w], f = (q) => 0.8 + 0.4 * h(z, x, q), nor = (p) => { const a = (p[0] - x) / w, b = (p[1] - y) / hh + 0.5, d = (p[2] - z) / w, l = Math.hypot(a, b, d) || 1; return [a / l, b / l, d / l]; };
+      const Q = [pt(-0.95 * f(2), -0.62 * f(3), -0.1), pt(0.95 * f(4), -0.62 * f(5), -0.1), pt(0.95 * f(6), 0.62 * f(7), -0.1), pt(-0.95 * f(8), 0.62 * f(9), -0.1)], E = pt(-0.42, 0.1 * f(1), hh * 0.85 * f(2)), F = pt(0.4, -0.1, hh * 0.85 * f(3));
+      const t = (a, b, d, ca, cb, cd) => g.triON(a, b, d, nor(a), nor(b), nor(d), inn, ca, cb, cd);
+      t(Q[0], Q[1], F, dn, dn, top); t(Q[0], F, E, dn, top, top); t(Q[2], Q[3], E, dn, dn, top); t(Q[2], E, F, dn, top, top); t(Q[3], Q[0], E, dn, dn, top); t(Q[1], Q[2], F, dn, dn, top); };
+    return (out) => { [B.mehka, B.snop, B.bush] = old; if (!out || !out.root || !map.size) return st;
+      const mat = new THREE.MeshLambertMaterial({ map: API.vrGritTex(), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), grp = new THREE.Group();
+      for (const g of map.values()) { const m = new THREE.Mesh(g.geometry(), mat); m.name = 'rob'; m.userData.rob = m.userData.lj = true; m.receiveShadow = true; m.renderOrder = 1; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); }
+      out.root.add(grp); return st; };
+  }
+
   World.ext.kotor = (scene, tex, opts) => {
-    const out = API.buildPrelaz(scene, tex, opts, LK), FAR = out && out.dyn && out.dyn.irFar;
+    const konec = drobno(opts && opts.tier === 0); let out, dr; try { out = API.buildPrelaz(scene, tex, opts, LK); } finally { dr = API.ownRnd ? API.ownRnd(() => konec(out)) : konec(out); }
+    if (out && out.stats) out.stats.drobno = dr;
+    const FAR = out && out.dyn && out.dyn.irFar;
     if (out && out.root && API.ownRnd) { const s = API.ownRnd(() => lighter(out)); if (out.stats) Object.assign(out.stats, { kosi: s }); }
     if (out && out.root && out.dyn && API.ownRnd && opts && opts.tier === 0) farOff(out);
     if (FAR && BAY && API.T && API.T.def.farDem) {
