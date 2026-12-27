@@ -2822,6 +2822,8 @@ Prehod nad 100 km/h je brez skoka: 102, 104, 106 in 110 km/h, 8 m/s, 31 → 34°
 
 Zadeti avto je v 0,7 s spet naravnost in čez 2 s vozi 156 namesto 168 km/h (pri 200 km/h). Udarec v sprednji vogal je praktično enak (100 km/h 14 → 14°, 200 km/h 8 → 8°). Drugi avti, 8 m/s pri 200 km/h: formula 4 → 33°, mali avto 12 → 38°, 4,5-tonski 5 → 23°, cisterna v cisterno 2 → 1°. Kdor je veliko lažji, ga zavrti že počasnejši dotik: rally ob 4,5-tonskem avtu pri 4 m/s in 200 km/h 6 → 15°, ob cisterni 5 → 9° (pri 120 km/h 7 → 30°; pri 90 km/h ga tak dotik cisterne tudi prej zasuka za 45°). Klasična fizika je do zadnje številke enaka.
 
+Drugega se ne dotakne: predmeti ob progi (tudi z zamikom) in ljudje so v fiziki Nova do zadnje števke enaki, promet v 75 od 78 primerov, v preostalih treh je razlika največ 1,1° (motor pri 200 km/h, 14,1 → 15,2°). Orodje: `FIZ=nova node tools/trki/predmeti.js --cv 6 --del promet`.
+
 Gneče ne poveča. Fizika Nova na isti veji, pred → po:
 
 | | dotikov | dotikov nad 3 m/s | vsota škode | zavrtenih, obstalih |
