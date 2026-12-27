@@ -189,6 +189,7 @@ Spremenjeni so `js/tracks/portobelo.js` (samo `stranske`, za videz), `js/world-p
 - **Še slep konec**: betonska ulica w338713127 (~1607 m, L). Po priključku teče kakih 90 m tik ob ograji igre, zato je stranska cesta tam ne more prečkati.
 - **Potoki**: rob vode in brežin je nepravilen, brežine so nižje in zemeljske, s šopi trave in kamni; čelne stene prepustov so nižje, ožje in mahovnate. Potok w1348398312 ima čelno steno tudi na začetku.
 - **Parkirišče** pri ~130 m: dva para kolesnic, pet plitvih luž, trava ob robu; dovoz pri 222 m se konča tik za robom parkirišča.
+- **Popravek po pregledu K799** (K831): dovoza pri 222 m (parkirišče) in 1737 m (betonska ulica) se končata v svoji barvi (`stranske`, konec 1), brez temno zelenega prehoda v travo čez parkirišče oziroma beton.
 - **Pločniki** ob ulicah samo v kosih, dolgih vsaj ~6 m (prej kratki prekinjeni kosi); tlak trgov ima bolj različne plošče.
 - **Trata** ob cesti ima obrabljene in bolj suhe lise.
 - **Cerkev** (w604025451): vrata in okna s polkrožnim vrhom, visoka okna ob straneh. S kamere za avtom pri 1965 in 2125 m se ne vidi.
