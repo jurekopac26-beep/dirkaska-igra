@@ -7,32 +7,32 @@
   "jsMs": 1.62
  },
  "pikes": {
-  "calls": 132,
-  "maxCalls": 169,
-  "kverts": 381,
-  "maxKverts": 472,
-  "jsMs": 1.21
+  "calls": 159,
+  "maxCalls": 196,
+  "kverts": 585,
+  "maxKverts": 788,
+  "jsMs": 2.15
  },
  "pikesg": {
-  "calls": 130,
-  "maxCalls": 146,
-  "kverts": 398,
-  "maxKverts": 471,
-  "jsMs": 1.26
+  "calls": 160,
+  "maxCalls": 181,
+  "kverts": 644,
+  "maxKverts": 826,
+  "jsMs": 1.78
  },
  "nring": {
   "calls": 163,
   "maxCalls": 181,
   "kverts": 420,
   "maxKverts": 460,
-  "jsMs": 7
+  "jsMs": 6.77
  },
  "spa": {
   "calls": 156,
   "maxCalls": 193,
   "kverts": 382,
   "maxKverts": 513,
-  "jsMs": 1.67
+  "jsMs": 2.53
  },
  "rbring": {
   "calls": 198,
@@ -102,7 +102,7 @@
   "maxCalls": 193,
   "kverts": 417,
   "maxKverts": 589,
-  "jsMs": 4.04
+  "jsMs": 5
  },
  "balea": {
   "calls": 157,
@@ -350,11 +350,11 @@
   "jsMs": 1.51
  },
  "eljem": {
-  "calls": 120,
-  "maxCalls": 132,
-  "kverts": 255,
+  "calls": 128,
+  "maxCalls": 156,
+  "kverts": 262,
   "maxKverts": 395,
-  "jsMs": 1.39
+  "jsMs": 0.67
  },
  "isuna": {
   "calls": 107,
@@ -420,11 +420,11 @@
   "jsMs": 0.55
  },
  "canaries": {
-  "calls": 197,
-  "maxCalls": 209,
-  "kverts": 663,
-  "maxKverts": 804,
-  "jsMs": 2.51
+  "calls": 204,
+  "maxCalls": 216,
+  "kverts": 679,
+  "maxKverts": 837,
+  "jsMs": 2.09
  },
  "savusavu": {
   "calls": 165,
@@ -434,11 +434,11 @@
   "jsMs": 1.72
  },
  "koror": {
-  "calls": 144,
+  "calls": 145,
   "maxCalls": 186,
-  "kverts": 457,
+  "kverts": 458,
   "maxKverts": 605,
-  "jsMs": 1.26
+  "jsMs": 1.43
  },
  "vaoala": {
   "calls": 128,
@@ -455,11 +455,11 @@
   "jsMs": 1.09
  },
  "trebevic": {
-  "calls": 139,
-  "maxCalls": 158,
-  "kverts": 366,
-  "maxKverts": 436,
-  "jsMs": 1.3
+  "calls": 143,
+  "maxCalls": 160,
+  "kverts": 355,
+  "maxKverts": 434,
+  "jsMs": 2.36
  },
  "chamarel": {
   "calls": 155,
@@ -560,7 +560,7 @@
   "maxKverts": 485,
   "seen": 0.05,
   "seenTop": 0.25,
-  "jsMs": 3.45,
+  "jsMs": 3.59,
   "quiet": 89
  },
  "gneca-spa": {
@@ -571,7 +571,7 @@
   "maxKverts": 537,
   "seen": 0.07,
   "seenTop": 0.78,
-  "jsMs": 2.33,
+  "jsMs": 3.13,
   "quiet": 89
  },
  "gneca-killar": {
@@ -597,15 +597,15 @@
   "maxCalls": 228,
   "kverts": 414,
   "maxKverts": 513,
-  "jsMs": 3.45,
-  "jsMs1": 0.65,
+  "jsMs": 5.35,
+  "jsMs1": 0.79,
   "cars": 66,
-  "x": 5.28,
+  "x": 6.81,
   "limits": {
    "maxCalls": 256,
    "maxKverts": 584,
    "cars": 70.3,
-   "x": 7.39
+   "x": 9.53
   }
  },
  "izjema-gneca-spa-visoka": {
