@@ -4,3 +4,4 @@
 - Raba tal Luande: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Barva vode v zalivu Luande (meritev odbojnosti v laguni in na odprtem morju, posnetka 5. 6. in 22. 11. 2025): Contains modified Copernicus Sentinel data (2025), Sentinel-2 L2A, prosti in odprti podatki programa Copernicus (prek [Sentinel-2 L2A na AWS](https://registry.opendata.aws/sentinel-2-l2a-cogs/)).
 - Drevesa Luande (višina krošenj, tla pod drevesi): High Resolution Canopy Height Maps (Meta in World Resources Institute, 2024), licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Primerjava videza Luande (barve in gostota pozidave; slike v igri ni): [Bay of Luanda.jpg](https://commons.wikimedia.org/wiki/File:Bay_of_Luanda.jpg), Wikimedia Commons, 2008, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
