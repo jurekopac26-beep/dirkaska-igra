@@ -84,7 +84,7 @@
     const V = (x, y, z, c, u) => { const n = nrm(x, y, z); return b.v(x, y, z, n[0], n[1], n[2], c, U[u][0], U[u][1]); };
     for (const v of OC_V) {
       const a = Math.atan2(v[2], v[0]) + ph, q = Math.hypot(v[0], v[2]), k = core * (0.88 + R() * 0.24), x = cx + Math.cos(a) * q * r * k, y = cy + v[1] * r * sy * k, z = cz + Math.sin(a) * q * r * k;
-      A.push([x, y, z, a]); id.push(V(x, y, z, tone(v[1] > 0 ? 0.55 : v[1] < 0 ? 0.3 : 0.42, 0), 0));
+      A.push([x, y, z, a]); id.push(V(x, y, z, tone(v[1] > 0 ? 0.66 : v[1] < 0 ? 0.38 : 0.52, 0), 0));
     }
     for (const f of OC_F) b.t(id[f[0]], id[f[1]], id[f[2]], inn);
     const leaf = (k, a, e) => {
@@ -97,14 +97,14 @@
     for (let v = 1; v < 5; v++) for (let k = 0; k < n1; k++) leaf(v, A[v][3] + ((k + 0.5) / n1 - 0.5) * 1.5 + (R() - 0.5) * 0.4, (o.up == null ? 0.1 : o.up) + R() * 0.55);
   }
   function eucGeo() {   // the eucalyptus of the woodlots: a tall pale trunk, bare to more than half its height, under a narrow loose crown of long hanging leaves
-    const b = LB(), R = rng(5407), col = [0.27, 0.37, 0.2];
+    const b = LB(), R = rng(5407), col = [0.31, 0.41, 0.23];
     API.aTrunk(b, 0, -0.02, 0, 0.021, 0.86, 5, [0.74, 0.69, 0.6]);
     for (const [x, y, z, r, sy] of [[0.01, 0.9, 0, 0.14, 0.85], [0.1, 0.77, 0.05, 0.13, 0.85], [-0.09, 0.71, -0.06, 0.13, 0.85], [0.02, 0.61, 0.09, 0.11, 0.85]])
       clump(b, x, y, z, r, sy, vary(col, R, 0.1), R, { leaf: 1, len: 1.4, w: 0.8, sag: 0.62 });
     return b.geometry();
   }
   function broadGeo() {   // the broad-crowned hardwood (Macaranga, Hagenia; the black wattle): a short stout trunk forking into two limbs under a wide crown of leaf rosettes at the branch ends
-    const b = LB(), R = rng(5411), col = [0.2, 0.32, 0.12], bark = [0.4, 0.32, 0.25];
+    const b = LB(), R = rng(5411), col = [0.26, 0.38, 0.15], bark = [0.4, 0.32, 0.25];
     API.aTrunk(b, 0, -0.02, 0, 0.045, 0.45, 4, bark, 0.032);
     tube(b, [0, 0.36, 0], [0.2, 0.56, 0.05], 0.024, 0.013, 3, bark); tube(b, [0, 0.38, 0], [-0.18, 0.55, -0.08], 0.022, 0.012, 3, bark);
     for (const [x, y, z, r, sy] of [[0.02, 0.78, 0.01, 0.27, 0.62], [0.29, 0.64, 0.09, 0.23, 0.6], [-0.27, 0.65, -0.12, 0.24, 0.6], [0.07, 0.61, -0.29, 0.21, 0.6], [-0.1, 0.62, 0.28, 0.22, 0.6]])
@@ -121,7 +121,7 @@
     return b.geometry();
   }
   function bushGeo() {   // the leafy bush of the banks and the forest's edge (unit height): three leaning clumps
-    const b = LB(), R = rng(5419), col = [0.23, 0.35, 0.12];
+    const b = LB(), R = rng(5419), col = [0.27, 0.39, 0.15];
     for (const [x, y, z, r, sy] of [[0.02, 0.52, 0, 0.37, 0.95], [0.33, 0.33, 0.12, 0.29, 0.9], [-0.25, 0.31, -0.22, 0.29, 0.9]])
       clump(b, x, y, z, r, sy, vary(col, R, 0.2), R, { leaf: 0, len: 1.15, w: 0.95, sag: 0.22, up: 0.2 });
     return b.geometry();
@@ -137,7 +137,7 @@
     return b.geometry();
   }
   function grmGeo(lo) {   // a roadside bush (unit height): three clumps of leafy sprays
-    const b = LB(), R = rng(5443), col = [0.17, 0.28, 0.085];
+    const b = LB(), R = rng(5443), col = [0.23, 0.345, 0.125];
     for (const [x, y, z, r, sy, k] of [[0, 0.5, 0, 0.4, 1.05, 0], [0.36, 0.33, 0.1, 0.3, 0.95, 0], [-0.27, 0.3, -0.24, 0.3, 0.9, 3]]) clump(b, x, y, z, r, sy, vary(col, R, 0.25), R, { leaf: k, n: lo ? [4, 2] : [5, 3], len: 1.15, w: 0.95, sag: 0.25, up: 0.15 });
     return b.geometry();
   }
@@ -308,7 +308,7 @@
     if (!view) return;
     const { x, z, i, sd } = view, g = scen.get(x, z), hd = T.hd[i], ox = T.nx[i] * sd, oz = T.nz[i] * sd, tx = T.tx[i], tz = T.tz[i];
     const y = Math.max(caGround(x, z), caGround(x - ox * 2.2, z - oz * 2.2)) + 0.06, wood = [0.46, 0.35, 0.24];
-    box(g, x, y - 3, z, 8, 3, 4.4, hd, [0.5, 0.46, 0.4], [0.62, 0.58, 0.5]);   // the plot: levelled, gravel on it, its stone bank to the valley
+    box(g, x, y - 3, z, 8, 3, 4.4, hd, [0.45, 0.39, 0.32], [0.47, 0.36, 0.27]);   // the plot: levelled, murram on it as on the ways beside it, its stone bank to the valley
     for (const u of [-3.8, -1.27, 1.27, 3.8]) box(g, x + tx * u + ox * 2.05, y, z + tz * u + oz * 2.05, 0.12, 1.02, 0.12, hd, wood);   // the rail's posts
     for (const v of [0.52, 0.94]) box(g, x + ox * 2.05, y + v, z + oz * 2.05, 7.7, 0.08, 0.06, hd, wood);   // (its two rails)
     box(g, x - tx * 1.6 + ox * 0.9, y + 0.42, z - tz * 1.6 + oz * 0.9, 1.8, 0.07, 0.42, hd, wood);   // the bench, facing the valley
@@ -371,7 +371,7 @@
   function podrastGeo(lo) {   // the low undergrowth (unit height): fronds and leafy shoots from a few roots
     const b = LB(), R = rng(5441), n = lo ? 4 : 6;
     for (let k = 0; k < (lo ? 3 : 5); k++) { const p = k * 2.4 + R(), q = k ? 0.4 + R() * 0.25 : 0, kd = k % 2 ? 0 : 3, g = 0.85 + R() * 0.45, X = Math.cos(p) * q, Z = Math.sin(p) * q, h = 0.7 + R() * 0.35, U = [leafUV(kd, 0, 0), leafUV(kd, 0.04, 0.96), leafUV(kd, 0.96, 0.04), leafUV(kd, 1, 1)], dn = [X, -9, Z];
-      for (let j = 0; j < n; j++) { const a = p + (j + R() * 0.5) / n * TAU, L = 0.55 + R() * 0.25, W = L * (kd ? 0.36 : 0.44), c = Math.cos(a), s = Math.sin(a), e = h * (0.75 + R() * 0.35), P = (x, y, z, m, u) => b.v(x, y, z, c * 0.35, 1, s * 0.35, [0.17 * g * m, 0.29 * g * m, 0.09 * g * m], U[u][0], U[u][1]);
+      for (let j = 0; j < n; j++) { const a = p + (j + R() * 0.5) / n * TAU, L = 0.55 + R() * 0.25, W = L * (kd ? 0.36 : 0.44), c = Math.cos(a), s = Math.sin(a), e = h * (0.6 + R() * 0.75), P = (x, y, z, m, u) => b.v(x, y, z, c * 0.35, 1, s * 0.35, [0.22 * g * m, 0.33 * g * m, 0.12 * g * m], U[u][0], U[u][1]);
         const f = P(X, 0, Z, 0.4, 0), l = P(X + c * L * 0.5 - s * W, e, Z + s * L * 0.5 + c * W, 1.15, 1), r = P(X + c * L * 0.5 + s * W, e, Z + s * L * 0.5 - c * W, 1.05, 2), t = P(X + c * L, e * 0.62, Z + s * L, 1.35, 3); b.t(f, l, r, dn); b.t(l, t, r, dn); } }
     return b.geometry();
   }

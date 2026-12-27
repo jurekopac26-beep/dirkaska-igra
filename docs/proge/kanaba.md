@@ -218,3 +218,17 @@ Naročilo 25. 12.: proga naj bo čim bolj podobna resničnemu kraju. Najprej pop
 Brez vira ostanejo (domneve, tako tudi v kodi): odtenek zemlje prav na Kanabi, višine in mesta posameznih vkopov, ali so jarki obloženi, višina in širina teras, kaj je levo pri 4380–4600 m (zid ali brežina), pometena dvorišča, barve ometa. Fotografij ni bilo mogoče dobiti: Wikimedia Commons je trikrat zavrnila zahtevo (HTTP 429), zato nobena stvar ni preverjena po sliki.
 
 Viri: V1 AfDB, Road Sector Support Project, Appraisal Report (www.afdb.org) · V2 constructionreviewonline.com, »Kabale–Kisoro road« · V3 allafrica.com, 7. 10. 2025, in coufamilytv.co.ug (kraj ni imenovan) · V4 Siriri in drugi 2005, terase v jugozahodni Ugandi (researchgate.net), in sciencedirect.com S0167880902000464 · V5 »The status of Biodiversity in Echuya Central Forest Reserve« (researchgate.net 283490334) · V6 wol.jw.org 101976125 (potopis) · V7 scirp.org 62719 · V8 Miiro, ISCO 99 (topsoil.nserl.purdue.edu) · V9 FAO AD083E · V10 newvision.co.ug 1411448 · V11 ubos.org, popis 2014, Kisoro in Kabale · V12 ugandaradionetwork.net (kraje ograj) · V13 monitor.co.ug 7367250 in automag.ug, 18. 8. 2026. Raba tal: ESA WorldCover (`tools/kanaba/`).
+
+### Krog 2: svetloba, sence, drobni detajli (27. 12. 2026, veja `proge/kanaba-videz2-2712`)
+
+Podlaga so slike kroga 1 na sedmih mestih; fotografij tudi tokrat ni bilo mogoče odpreti (Commons in drugi arhivi so v tem okolju zaprti), zato **primerjave s fotografijami ni** in so odtenki svetlobe in listja domneva.
+
+- **Svetloba** (`look` v `js/tracks/kanaba.js`): več odbite svetlobe z neba in tal, malo manj neposrednega sonca (`hemiI` 0,65 → 0,92, `sunI` 1,2 → 1,12). Pobočja v senci niso več skoraj črna.
+- **Krošnje, grmi, podrast**: svetlejše listje in notranjost krošnje; listi podrasti različno visoki, da ni ploskih zvezd.
+- **Vkopi**: trava raste v jezikih od pete in visi čez vrh, zemlja ni več enakomeren trak z ravnima robovoma. Oblika tal in vkopov je ista.
+- **Bankina ob ograji** prehaja v barvo tal za njo, brez vidne črte med mrežama.
+- **Razgledišče na prelazu**: tla v barvi murrama namesto svetle plošče (vir: isti kot za poti, domneva).
+
+Hitrost na NIZKI (isti stroj, programsko risanje, stoječ avto, mediana; `main` → krog 2): 200 m 510 → 512 ms, 1700 m 537 → 541 ms, 4000 m 495 → 501 ms; skupaj 1 % več. Klici in oglišča so enaki kot v krogu 1 (oglišča pri 1700 m 661 → 573 tisoč proti `main`).
+
+Ostaja: sence dreves na NIZKI so oglate, tik ob asfaltu je na nekaterih mestih temen raven rob zemlje (oboje je bilo že v krogu 1; vzrok ni raziskan).

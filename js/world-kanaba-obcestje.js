@@ -251,9 +251,9 @@
       for (let i = 1; i < T.N - 1; i++) if (C[i] && !C[i - 1]) { let j = i; while (j < T.N - 1 && C[j]) j++; for (let a = i - 1; a < j; a += 60) runs.push([a, Math.min(j, a + 60)]); i = j; }
       for (const [a, b] of runs) { const n = b - a + 1, A = new Float32Array(n * W * 3), K = new Float32Array(n * W * 3), Q = new Float32Array(n * W * 3), U = new Float32Array(n * W * 2), ix = []; len += b - a;
         for (let q = 0; q < n; q++) { const i = a + q, H = C[i], s = i * T.ds, e = cutEdge(i, H), B = bar(i, sd), hy = T.hy[i], pt = (o) => [T.px[i] + T.nx[i] * sd * (B + o), T.pz[i] + T.nz[i] * sd * (B + o)];
-          const sl = 0.42 * sst(0.52, 0.8, vn(s, 7, sd > 0 ? 15 : 16)), o0 = 1.6 - sl * 0.6 + 0.4 * (vn(s, 8, sd > 0 ? 19 : 20) - 0.5), ez = 1.1 + 0.78 * cutBare(s, sd, H);   // (where earth has slid: the foot comes forward and swells)
+          const sl = 0.42 * sst(0.52, 0.8, vn(s, 7, sd > 0 ? 15 : 16)), o0 = 1.6 - sl * 0.6 + 0.4 * (vn(s, 8, sd > 0 ? 19 : 20) - 0.5), ez = 1.1 + 0.78 * cutBare(s, sd, H);   // (where earth has slid: the foot comes forward and swells; the grass climbs in tongues from the foot and hangs over the top, no even band)
           const p0 = pt(o0), f = top(p0[0], p0[1]) - hy, w = e - 1.62, pl = (o) => H + 0.05 + (o - e) * 0.12;
-          [[o0, f - 0.08, ez, 100], [1.62 + w * 0.32 - sl * 0.75 + (vn(s, 3, 9) - 0.5) * 0.42, f + (H - f) * (0.38 - sl * 0.2), ez, 100.4 - sl], [1.62 + w * 0.68 + sl * 0.3 + (vn(s, 4, 10) - 0.5) * 0.36, f + (H - f) * 0.75, ez, 100.76], [e - 0.08, H - 0.08, ez, 101], [e + 0.24, H + 0.05, 0.3, 99], [e + 1.1, pl(e + 1.1), 0.2, 99], [Math.max(6, e + 1.7), pl(Math.max(6, e + 1.7)), 0.15, 99], [9, pl(9), 0.15, 99], [12.5, 0, 0.15, 99]].forEach(([o, y, z, kx], k) => {
+          [[o0, f - 0.08, ez - 0.35 - 0.95 * vn(s, 2.7, 32), 100], [1.62 + w * 0.32 - sl * 0.75 + (vn(s, 3, 9) - 0.5) * 0.42, f + (H - f) * (0.38 - sl * 0.2), ez - 0.55 * vn(s, 3.4, 33), 100.4 - sl], [1.62 + w * 0.68 + sl * 0.3 + (vn(s, 4, 10) - 0.5) * 0.36, f + (H - f) * 0.75, ez, 100.76], [e - 0.08, H - 0.08, ez - 1.15 * vn(s, 2.2, 31), 101], [e + 0.24, H + 0.05, 0.3 + 0.6 * vn(s, 3.8, 34), 99], [e + 1.1, pl(e + 1.1), 0.2, 99], [Math.max(6, e + 1.7), pl(Math.max(6, e + 1.7)), 0.15, 99], [9, pl(9), 0.15, 99], [12.5, 0, 0.15, 99]].forEach(([o, y, z, kx], k) => {
             const p = pt(o), t = top(p[0], p[1]) - hy, m = q * W + k; y = !H || k === 8 ? t - 0.08 : k ? Math.max(y, t + 0.03) : Math.min(y, t - 0.02);
             const c = API.plGCol(p[0], p[1]), d = 1 - 0.17 * sst(0.35, 0.8, API.vrLCf(p[0], p[1], 1) + API.vrLCf(p[0], p[1], 2));
             A[m * 3] = p[0]; A[m * 3 + 1] = hy + y; A[m * 3 + 2] = p[1]; Q[m * 3] = c[0] * d; Q[m * 3 + 1] = c[1] * d; Q[m * 3 + 2] = c[2] * d; K[m * 3] = kx; K[m * 3 + 1] = 99; K[m * 3 + 2] = z; U[m * 2] = s / 10; U[m * 2 + 1] = (o + y) / 10; }); }
@@ -459,7 +459,7 @@
           'float kf = step( 99.5, vKv.x ), kh = clamp( vKv.x - 100.0, 0.0, 1.0 ), ke = 1.0 - smoothstep( -0.28, 0.28, vKv.x - 0.8 - vKv.z * 1.5 - kn * 2.2 );',             // worn earth beside the asphalt
           'ke = max( ke, 0.85 * smoothstep( 0.14, 0.42, kn + vKv.z * 0.5 - 0.2 ) * ( 1.0 - kf ) );',                              // bare patches
           'ke = max( ke, ( 1.0 - smoothstep( -0.25, 0.25, abs( vKv.y - 0.5 ) - 0.45 - kn * 0.9 ) ) * smoothstep( 0.0, 0.25, kb.b - 0.5 + vKv.z * 0.35 ) );',   // the earth drain behind the barrier line, overgrown in places
-          'ke = max( ke, smoothstep( -0.12, 0.12, vKv.z - 1.5 + kn * 0.8 ) );',                             // the face of a cut
+          'ke = max( ke, smoothstep( -0.2, 0.2, vKv.z - 1.3 + kn * 1.7 ) );',                             // the face of a cut
           'vec3 kd = kSoil( ka, kb ); float kr = 0.5 * texture2D( map, vec2( vUv.x * 1.3 + 0.2, vUv.y * 0.5 + 0.3 ) ).b + 0.5 * texture2D( map, vec2( vUv.x * 3.1, vUv.y * 0.2 ) ).b; if ( kf > 0.5 ) { kd *= mix( 0.95, 1.42, smoothstep( 0.0, 0.45, kh + kn * 0.4 ) ) * ( 1.0 - 0.36 * smoothstep( 0.84, 1.0, kh + kn * 0.3 ) ) * ( 0.78 + 0.44 * kr ); }',   // (dug earth: the slid foot dull, the subsoil light with rain rills down it, the topsoil under the turf dark)
           'float kw = smoothstep( 0.76, 0.9, min( vColor.r, min( vColor.g, vColor.b ) ) );',                // (snow keeps its colour)
           'diffuseColor.rgb *= mix( mix( kClump( kGrass( vColor.rgb, ka, kb ), kc.b * 0.55 + kb.b * 0.45, smoothstep( 0.6, 2.4, vKv.x ) ), kd, ke ), vColor.rgb * 0.92, kw );'].join('\n')); };
@@ -494,6 +494,8 @@
         A[i * 3] = v[0]; A[i * 3 + 1] = v[1]; A[i * 3 + 2] = v[2];
         if (v[4] === undefined) v.push(v[0] > 2.2 && !API.vrStubAt(x, z, 7) ? sst(2.2, 3.6, v[0]) * sst(0.55, 0.75, C.getZ(i) / Math.max(0.05, C.getY(i))) : 0);   // (v[4]: a pale strip far from the asphalt, as between the legs of the hairpin: grass as beside it)
         if (v[4] > 0) { const q = API.plGCol(x, z), k = v[4]; C.setXYZ(i, C.getX(i) + (q[0] - C.getX(i)) * k, C.getY(i) + (q[1] - C.getY(i)) * k, C.getZ(i) + (q[2] - C.getZ(i)) * k); }
+        const kq = v[1] < 90 && v[0] > 1.2 && !API.vrStubAt(x, z, 7) ? 0.85 * sst(-1.8, 0.6, v[1] + 1.6 * (vn(x + z * 0.7, 5, 21) - 0.5)) : 0;   // (towards the barrier line the verge takes the ground's colour: no edge where the two meshes meet)
+        if (kq > 0) { const q = API.plGCol(x, z); C.setXYZ(i, C.getX(i) + (q[0] - C.getX(i)) * kq, C.getY(i) + (q[1] - C.getY(i)) * kq, C.getZ(i) + (q[2] - C.getZ(i)) * kq); }
         if (v[3] > 0) C.setXYZ(i, C.getX(i) * (1 - 0.3 * v[3]), C.getY(i) * (1 - 0.26 * v[3]), C.getZ(i) * (1 - 0.26 * v[3]));
         const k = v[1] < 90 ? 0.7 * sst(-1.6, -0.4, v[1]) : 0;   // (the drain's two faces: worn round, no lit and dark line along the road)
         if (k > 0 && N) { const nx = N.getX(i) * (1 - k), ny = N.getY(i) * (1 - k) + k, nz = N.getZ(i) * (1 - k), L = Math.hypot(nx, ny, nz) || 1; N.setXYZ(i, nx / L, ny / L, nz / L); } }
