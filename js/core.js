@@ -2680,6 +2680,12 @@ const Core = (function () {
                        // that would lift the rear off on the brakes; 1.6 g of braking moves ~10 % of the weight to the front)
     comb: 1.1,         // friction ellipse: the drive / brake force that leaves an axle no side grip, x its side peak
     brkF: 0.04,        // brakes: the front axle's share is its share of the load and this much more (plus the assist's NA.bb: the rear never locks first)
+    hillA: 1,          // moving off uphill (a track with the hills' pull, below 9 m/s, where a car creeping off may use 42 % of its drive grip, as in cs): the hill
+                       //   is held on top of the drive the car has on the flat (of that up to this, m/s2), within the tyres' whole grip (without it a truck
+                       //   on a wet climb of 11-18 % stood still or rolled back; the flat, downhill and a car already rolling as before)
+    brkLs: [0, 0, 1, 1, 0, 0, 1, 0, 0, 1],   // brakes: per surface (CSSURF), how far the tyres' share of them follows the surface's side grip instead of cs's softened drive
+                       // grip (0.55 + 0.45 x tr): on the grass, the sand and in a puddle the drag came on top of brakes almost as good as on asphalt, and the
+                       // car stopped sooner than there (0 = as cs: the hard ground, the makadam)
     lockX: 0.05,       // full lock: this much more front slip than the demand needs (rad)
     capK: 1.0,         // full lock asks for this share of the steady limit (cs's own: the same turn at full lock; the yaw follow below keeps the tail)
     lag: 1.6, lagD: 16, lagV: 0.3, lagO: 0.85, lagOl: 1.25, leadO: 0.06, leadT: 0.02, knW: 0.05, knT: 0.6, knA: 0.3, knM: 0.45,   // the player's turn asked for builds and unwinds by cs's own times (CSK.tIn, tOutK x tau_v, tRev, rateN/rateB), so the
@@ -3821,7 +3827,7 @@ const Core = (function () {
       // ---- per-wheel surfaces (as cs): each axle's drive and side grip, the drag on each side; a wheel kicked up off a kerb grips less ----
       const Z = this.nvZ || (this.nvZ = [0, 0, 0, 0, 0, 0, 0, 0]);   // (the kerbs' lift of each wheel, m, and its rate, m/s: below)
       const tw = this.tw, wpos = _wpos; wpos[0][0] = a; wpos[0][1] = -tw; wpos[1][0] = a; wpos[1][1] = tw; wpos[2][0] = -b; wpos[2][1] = -tw; wpos[3][0] = -b; wpos[3][1] = tw;
-      let muF = 0, muR = 0, curb = 0, kb = 0, dragC0 = 0, dragC1 = 0, latF = 0, latB = 0, dragP = 0, dragN = 0, gb = 0, gF = 0, gR = 0, skB = 0, skG = 0, dgL = 0, dgH = 0, bmF = 0, bmR = 0, lsn = 0;
+      let muF = 0, muR = 0, curb = 0, kb = 0, dragC0 = 0, dragC1 = 0, latF = 0, latB = 0, dragP = 0, dragN = 0, gb = 0, gF = 0, gR = 0, skB = 0, skG = 0, dgL = 0, dgH = 0, bmF = 0, bmR = 0, lsn = 0, bL = 1;
       const gn = this.nvG || (this.nvG = [0, 0, 0, 0]);   // (the grass's bumps under each wheel, -1..1: below)
       const kg = this.kt ? ktGrip(this) : null;   // (the Kolibri's own tyres, Car.kt, as cs: each wheel's wear, cold after a stop; a tyre on fire)
       for (let k = 0; k < 4; k++) {
@@ -3833,6 +3839,7 @@ const Core = (function () {
         const bmp = 1 - clamp(Z[4 + k] * K.kerbG, 0, 0.35); if (k < 2) bmF += bmp * 0.5; else bmR += bmp * 0.5;   // (a wheel going up over a kerb or a bump grips less)
         const lt = S.lat * lk * (kg ? kg[4] : 1) * (M.loose && off ? (1 - (1 - M.loose) * K.slick) / M.loose : 1) * (sf === 1 ? K.kerbLat : 1) * bmp;   // (slicks on loose ground: K.slick of cs's side grip lost)
         if (k < 2) muF += tr * 0.5; else muR += tr * 0.5; if (sf === 1) { curb++; kb |= 1 << k; }
+        if (K.brkLs[sf]) bL -= 0.25 * K.brkLs[sf] * (1 - S.lat / (0.55 + 0.45 * S.tr));   // (the brakes on loose ground: K.brkLs)
         if (sf === 2 || sf === 9) { const n = Math.sin(K.grK * (1.9 * wx + 0.7 * wz)) * Math.sin(K.grK * (1.3 * wz - 0.4 * wx) + 1.7); gn[k] = n; gb |= 1 << k; if (k < 2) gF += n; else gR += n; }   // (the grass, the tall grass too: a bumpy field, the same bumps in the same place)
         const ld = (M.looseDrag && off ? M.looseDrag : 1) * (sf === 2 || sf === 9 ? K.grassD + (1 - K.grassD) * sstep(K.grassS[0], K.grassS[1], Math.abs(this.nvA || 0)) : 1);   // (the grass: K.grassD of cs's drag, all of it in a seen slide, K.grassS; the tall grass: cs's own drag for it, as much more than the grass's as in cs)
         const c0 = wl ? S.c0 * ld + LOSTW.c0 : fl ? S.c0 * ld + FLAT.c0 : S.c0 * ld + FLAT.c0 * pf, c1 = wl ? S.c1 * ld + LOSTW.c1 : fl ? S.c1 * ld + FLAT.c1 : S.c1 * ld + FLAT.c1 * pf;
@@ -3905,14 +3912,22 @@ const Core = (function () {
       if (!grounded) F = 0;
       const share = M.drive === 'AWD' ? 0.68 : M.drive === 'FF' ? 0.6 : M.drive === 'RR' ? 0.62 : 0.55;
       const lchK = this.lch && !this.lch.done ? this.lch.k : 1;
-      const Fdmax = (this.tl ? this.tracG * G * (m * share + tlKing(this)) : this.tracG * G * m * share) * muDrv * (0.42 + 0.58 * sstep(0.5, 9, Math.abs(vl))) * (M.aero ? 1 + this.aeroK * spd * spd : 1) * lchK;   // (a semi-trailer's kingpin presses the drive axle: tlKing, as in cs)
+      const plx = this.plx ? this.plx.k : 0, plxK = 1 + PIT_LAUNCH.boost * plx;   // (a perfect exit out of the pits: PIT_LAUNCH, as in cs)
+      if (plx && F > 0) F *= plxK;
+      const crp = 0.42 + 0.58 * sstep(0.5, 9, Math.abs(vl));   // (the grip a car creeping off may use, as cs)
+      let Fdmax = (this.tl ? this.tracG * G * (m * share + tlKing(this)) : this.tracG * G * m * share) * muDrv * crp * (M.aero ? 1 + this.aeroK * spd * spd : 1) * lchK * plxK;   // (a semi-trailer's kingpin presses the drive axle: tlKing, as in cs)
+      if (crp < 1 && trk.def.gradeForce && grounded) {   // (uphill it holds the slope on top of the drive it has on the flat: K.hillA)
+        const gU = this.gradeNow * (ch * this.q.tx + sh * this.q.tz) * Math.sign(F);
+        if (gU > 0) { const T = this.tl, mU = T && !T.fall ? m + T.m.mass + (T.next && !T.next.fall ? T.next.m.mass : 0) : m;
+          Fdmax = Math.max(Fdmax, Math.min(Fdmax / crp, mU * G * gU / Math.sqrt(1 + gU * gU) + Math.min(Fdmax, mU * K.hillA))); }
+      }
       let spin = 0;
       if (Math.abs(F) > Fdmax) { spin = Math.abs(F) / Fdmax - 1; F = Math.sign(F) * Fdmax; }
-      this.spin = thr > 0.2 && grounded ? spin * (M.spinK || 1) : 0;
-      // ---- brakes (as cs): a quick ramp, capped below the grip ----
+      this.spin = thr > 0.2 && grounded ? spin * (M.spinK || 1) * (1 - Math.min(1, 2 * plx)) : 0;
+      // ---- brakes (as cs, but for loose ground: bL): a quick ramp, capped below the grip ----
       this.csB += clamp(brk - this.csB, -KC.brkDn * dt, KC.brkUp * dt);
       const bF = this.csB;
-      const fb = spd > 0.05 && grounded ? Math.min((bF * KC.brk * this.brakeG * (this.flt ? 1 - (1 - FADE_K) * sstep(BRK_FADE[0], BRK_FADE[1], this.flt.brT) : 1) + hb * KC.hbBrk) * G * m * (0.55 + 0.45 * muBrk) * wB, spd * m / dt) : 0;
+      const fb = spd > 0.05 && grounded ? Math.min((bF * KC.brk * this.brakeG * (this.flt ? 1 - (1 - FADE_K) * sstep(BRK_FADE[0], BRK_FADE[1], this.flt.brT) : 1) + hb * KC.hbBrk) * G * m * (0.55 + 0.45 * muBrk) * wB * bL, spd * m / dt) : 0;   // (bL: on loose ground the brakes follow the side grip)
       this.lock = grounded && hb > 0.5 && spd > 4 ? 1 : 0;
       // ---- the demand: a path rate (the steer x its cap, as cs), and the wheels turned as far as the car's steady model needs for it ----
       const v = Math.max(spd, 0.5), gA = this.aeroK ? 1 + this.aeroK * spd * spd : 1;
@@ -8078,6 +8093,10 @@ const Core = (function () {
     [0.88, 0.97, 0.04, 90, 0.05, 40],    // srednja
     [1.02, 1.12, 0.01, 200, 0.06, 30],   // težka: the front runners drive at the limit and hardly wait for anyone
   ];
+  // CIRCUIT's cups (Race opts.aiLevel, 0..3 continuous, js/kariera.js krogAI): between the rows above, and over težka a fourth row only a
+  // World cup reaches (its rivals a level over the chosen difficulty); without aiLevel the race takes DIFF as ever
+  const DIFF_X = [1.05, 1.13, 0.005, 260, 0.06, 30];
+  const diffAt = (x) => { const R = DIFF.concat([DIFF_X]), l = clamp(+x || 0, 0, 3), i = Math.min(2, Math.floor(l)), f = l - i; return f ? R[i].map((v, j) => v + (R[i + 1][j] - v) * f) : R[i]; };
   // the start's reaction (Race opts.launch; on by default in a race from the grid, see Race): a car sets off at its first press of the
   // throttle after the lights go out (c.lch.re: that moment on the race clock, s); the later the press, the more its driven wheels spin
   // in the first metres: for win + winK x sev s after the press their grip is down by up to depth x sev (sev 0 at r0 or quicker, 1 at
@@ -8453,7 +8472,7 @@ const Core = (function () {
       const R = rng(opts.seed || 7);
       Object.defineProperty(this, 'rnd', { value: opts.repro ? rng(((opts.seed || 7) * 48271 + 29) >>> 0) : MR, enumerable: false });   // (the race's own random numbers: rand)
       // AI roster
-      const diff = DIFF[clamp(opts.difficulty == null ? 1 : opts.difficulty, 0, 2)]; this.diff = diff;   // (the fourth level, super težka, is the police's: a race takes it as težka)
+      const diff = Number.isFinite(opts.aiLevel) ? diffAt(opts.aiLevel) : DIFF[clamp(opts.difficulty == null ? 1 : opts.difficulty, 0, 2)]; this.diff = diff;   // (the fourth level, super težka, is the police's: a race takes it as težka)
       if (oneMake) this.oneMake = oneMake;
       const aiSpecs = [];
       const spr = TX.aiSpr != null ? TX.aiSpr : opts.phys === 'nova' ? NVK.aiSpr : 1, sLo = spr === 1 ? diff[0] : diff[1] - (diff[1] - diff[0]) * spr;   // (the new physics, or the setting Tekmeci: razpon hitrosti: the field's paces closer together, NVK.aiSpr)
@@ -8543,7 +8562,8 @@ const Core = (function () {
       // once it has done a lap on it; before: the usual burn at the start, the last tank's after a stop); c.fuelK: how many laps before the
       // last one it could make a rival comes in when that costs it no extra stop (0 to 1.5: the stops spread over the laps)
       if (opts.fuel && track.def.pit && !track.open && !this.timeTrial) {
-        this.fuelRate = 1 / (1.3 * track.len * (track.def.laps || 3) / 38);
+        this.fuelLaps = opts.fuelTank > 0 ? opts.fuelTank * this.laps : 1.3 * (track.def.laps || 3);   // (opts.fuelTank: the tank as a share of this race, career: 0.6, one stop a race)
+        this.fuelRate = opts.fuelTank > 0 ? 1 / (this.fuelLaps * track.len / 38) : 1 / (1.3 * track.len * (track.def.laps || 3) / 38); this.fuelDnf = !!opts.fuelDnf;
         this.cars.forEach((c, i) => { c.fuel = 1; c.tankKg = fuelTank(c.m); c.fuelKg = c.tankKg; c.fuelD = 0; c.fuelPm = this.fuelRate / 38; c.fuelK = (i % 4) * 0.5; });
       }
       // strategies (opts.strat, the game's long and endurance races: STRAT): with tyres and compounds on a circuit with pits, two laps or more
@@ -8661,7 +8681,7 @@ const Core = (function () {
       const T = this.track, L = T.len, N = this.laps, W = this.wst, seed = this.opts.seed || 7;
       W.wk = this.fuelRate ? 1 : Math.max(1, 1 / (STRAT.m * N * L * STRAT.rate));   // (with fuel as ever: the tank needs the stops)
       const life = {}; for (const k in TYRE_CMP) life[k] = 1 / (W.wk * STRAT.rate * TYRE_CMP[k].wr * L);
-      const fuelN = this.fuelRate ? Math.max(1, Math.floor(1.17 * (T.def.laps || 3))) : Infinity;   // (with fuel: a tank's laps, 1.3 times the usual race less a tenth)
+      const fuelN = this.fuelRate ? Math.max(1, Math.floor(0.9 * this.fuelLaps)) : Infinity;   // (with fuel: a tank's laps, 1.3 times the usual race less a tenth)
       const G = this.strat = { life, fuelN, load: new Array(N + 1).fill(0) }, AI = this.cars.filter(o => !o.isPlayer && !o.net && o.ty).sort((a, b) => stratHash(seed, a.grid + 99) - stratHash(seed, b.grid + 99));   // (in an order of the seed's: not the slowest last)
       const feas = STRAT_SEQ.map((S, n) => S.filter(seq => n && stratPlan(0, N, n, [seq], life, fuelN, () => 0)));   // (the sequences that fit this race)
       const cap = Math.ceil(AI.length * 4 / 3 / Math.max(1, N - 1)) + 2;   // (the stops a lap with them spread evenly, and two)
@@ -9214,7 +9234,9 @@ const Core = (function () {
         const cdt = SD ? SD[ci] : dt;
         if (c.fuel != null && this.fuelRate) {   // the fuel burnt (a share of the tank a second), the car lighter; empty: the last drops (a crawl, 40 km/h at most)
           if (this.state === 'racing' && !c.finished && !c.inPit && !(c.fl && c.fl.rh)) c.fuel = Math.max(0, c.fuel - this.fuelRate * (0.3 + 0.9 * clamp(c.inThr, 0, 1)) / 0.975 * cdt);
-          c.fuelKg = c.tankKg * c.fuel; if (c.fuel <= 0) c.inThr = c.speed > 11 ? 0 : Math.min(c.inThr, 0.4);
+          c.fuelKg = c.tankKg * c.fuel;
+          if (c.fuel <= 0 && this.fuelDnf) { c.inThr = 0; if (c.speed < 0.5 && !c.inPit && this.state === 'racing' && !c.finished && !dnf(c)) this.retire(c); }   // (career: an empty tank, the car rolls to a stop, out: Odstop, no points)
+          else if (c.fuel <= 0) c.inThr = c.speed > 11 ? 0 : Math.min(c.inThr, 0.4);
           const used = c.dist - c.fuelD; if (used > T.len) c.fuelPm = ((c.fuelF != null ? c.fuelF : 1) - c.fuel) / used;   // (its own burn once it has done a lap on the tank: the first metres, away from the grid flat out or out of the pit lane, take more a metre than a lap; fuelF: what a stop filled it up to, when not to the brim: the player's choice)
         }
         if (c.pitState === 'repair') { c.inThr = 0; c.inBrk = 0; c.inSteer = 0; c.inHand = 0; }   // on the jacks: the mechanics are working (held in place below; no brake, so the gearbox stays in first)
