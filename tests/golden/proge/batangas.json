@@ -154,11 +154,11 @@
  "world": {
   "batangas": {
    "meshes": 374,
-   "verts": 505463,
+   "verts": 507143,
    "instances": 7791,
    "props": 64,
    "crowd": 15,
-   "world": "acdddcd7",
+   "world": "65b209be",
    "propsHash": "48eae7a3",
    "floor": "da8cfc7f/7196",
    "groups": {
@@ -173,7 +173,7 @@
     "batangas secondary road:MeshLambertMaterial": "83f6fa58",
     "crowd:MeshLambertMaterial": "b5067e87",
     "jet smoke:MeshBasicMaterial": "684b759b",
-    "flags:MeshLambertMaterial": "ddfd266b",
+    "flags:MeshLambertMaterial": "9cd5ce",
     "ao:MeshBasicMaterial": "cda0d11f",
     "roadwear:MeshLambertMaterial": "4ba775ef",
     "worn:MeshLambertMaterial": "22b595e7",
