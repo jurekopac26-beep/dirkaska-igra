@@ -135,35 +135,41 @@
   // map); [x, z, r]: within r of (x, z) a way goes on to 0.4 m behind the barrier instead of ending 4 m + its half width before it
   const WAY_ON = [[-213, -8, 22]];
   const wayOn = (x, z) => WAY_ON.some(([a, b, r]) => Math.hypot(x - a, z - b) < r);
-  function btWays({ root, exclPush, CR }, S, HW, col, map, name, st, more) {
-    const rb = new RB(true); if (more) more(rb);
+  function btWays({ root, exclPush, CR }, S, HW, col, map, name, st, more, dirt) {
+    // across: the grass (nothing yet), the crumbled, dusty edge, the road itself, the middle, and the same again; the edge wanders, a dirt track's
+    // middle is half overgrown; where a way stops before a barrier it thins out over its last 4 m
+    const rb = new RB(true, true), DU = [0.86, 0.64, 0.5]; if (more) more(rb);
+    const cols = (x, z, a) => { const e = 0.72 + 0.2 * BT_P.n4(x * 2.1 + 15, z * 2.1), d = col.map((v, j) => lerp(v, DU[j], 0.7)), g = dirt ? 0.4 + 0.3 * BT_P.n4(x * 1.7, z * 1.7 + 33) : 1, k = 0.94 + 0.12 * BT_P.n4(x * 1.2 - 60, z * 1.2 + 8), c = col.map(v => v * k); return [[...d, 0], [...d, e * a], [...c, a], [...c, g * a], [...c, a], [...d, e * a], [...d, 0]]; };
+    const across = (x, z) => { const p = 0.45 * (BT_P.n4(x * 2.7 + 140, z * 2.7) - 0.5), q = 0.45 * (BT_P.n4(x * 2.7 - 90, z * 2.7 + 51) - 0.5); return [-HW - 0.75 + p, -HW + 0.05 + p, -HW + 0.75, 0, HW - 0.75, HW - 0.05 + q, HW + 0.75 + q]; };
     for (let k = 0; k < S.length;) {
       const n = S[k], p = []; for (let q = 0; q < n; q++) p.push([S[k + 1 + q * 2], S[k + 2 + q * 2]]); k += 1 + n * 2;
       const pts = []; let nb = 0; for (let q = 0; q + 1 < n; q++) { const [ax, az] = p[q], [bx, bz] = p[q + 1], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 4)); for (let t = 0; t < m; t++) { const x = lerp(ax, bx, t / m), z = lerp(az, bz, t / m), on = wayOn(x, z) ? 5 : 1; for (let u = 0; u < on; u++) pts.push([lerp(ax, bx, (t + u / on) / m), lerp(az, bz, (t + u / on) / m), u ? 1 : nb++]); } }   // (five times as close where it runs up to a barrier)
       pts.push([...p[n - 1], nb]);   // ([x, z, the number of its place every 4 m])
+      let sm = pts; for (let w = 0; w < 3; w++) { const o = sm; sm = o.map((e, q) => !q || q === o.length - 1 || wayOn(e[0], e[1]) ? e : [(o[q - 1][0] + 2 * e[0] + o[q + 1][0]) / 4, (o[q - 1][1] + 2 * e[1] + o[q + 1][1]) / 4, e[2]]); }   // (OSM's corners rounded, as wheels cut them; the ends stay on the other way)
+      const cut = (q) => { const e = sm[q]; if (!e || wayOn(e[0], e[1])) return false; const n = nrNear(e[0], e[1]); return n.i >= 0 && n.dd < 4 + HW; };
       let prev = -1, along = 0;
       for (let q = 0; q < pts.length; q++) {
-        const [x, z, k4] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
-        if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
+        const [ox, oz, k4] = pts[q], [x, z] = sm[q], a = sm[Math.max(0, q - 1)], b = sm[Math.min(sm.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
+        if (q) along += Math.hypot(x - sm[q - 1][0], z - sm[q - 1][1]);
         const nx = -dz / dl, nz = dx / dl, on = wayOn(x, z), nn = nrNear(x, z), by = nn.i >= 0 && nn.dd < 4 + HW;
-        if (!by && k4 % 2 === 0) { exclPush(x, z, HW + 1.5); if (nn.i >= 0 && nn.dd < 70) CR.avoid(x, z, HW + 0.5); }
+        if (!by && k4 % 2 === 0) { exclPush(ox, oz, HW + 1.5); if (nn.i >= 0 && nn.dd < 70) CR.avoid(ox, oz, HW + 0.5); }
         if ((!on && by) || inTrench(x, z)) { prev = -1; continue; }
         if (on) {   // (up to the barrier: the part of the row behind it, on the verge's strip where that is the ground)
           const w = btLinkRow(x, z, nx, nz, HW, (a, b) => btOver(nrNear(a, b)) > 0.4); if (!w) { prev = -1; continue; }
-          const os = [w[0], (w[0] + w[1]) / 2, w[1]], r = rb.row(os.map(o => [x + nx * o, btTop(x + nx * o, z + nz * o) + 0.13, z + nz * o]), [col, col, col], os.map(o => [(o + HW) / 4, along / 4]));
-          if (prev >= 0) rb.link(prev, r, 0, 2); prev = r; st.wayOn++;
+          const os = [0, 0.16, 0.3, 0.5, 0.7, 0.84, 1].map(t => lerp(w[0], w[1], t)), r = rb.row(os.map(o => [x + nx * o, btTop(x + nx * o, z + nz * o) + 0.13, z + nz * o]), cols(x, z, 1), os.map(o => [(o + HW) / 4, along / 4]));
+          if (prev >= 0) rb.link(prev, r, 0, 6); prev = r; st.wayOn++;
           if (q % 5 === 0) { late.push([x, z, HW + 1.5]); CR.avoid(x, z, HW + 0.5); }
           continue;
         }
-        const row = [-HW, 0, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + (inYard(px, pz) ? 0.28 : 0.08), pz]; });   // (left to right in the way's direction: (nx, nz) its right)
-        const r = rb.row(row, [col, col, col], row.map((e, j) => [j * HW / 4, along / 4]));
-        if (prev >= 0) rb.link(prev, r, 0, 2); prev = r;
+        const ac = across(x, z), row = ac.map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + (inYard(px, pz) ? 0.28 : 0.08), pz]; });   // (left to right in the way's direction: (nx, nz) its right)
+        const r = rb.row(row, cols(x, z, cut(q - 1) || cut(q + 1) ? 0 : 1), ac.map(o => [(o + HW) / 4, along / 4]));
+        if (prev >= 0) rb.link(prev, r, 0, 6); prev = r;
         st.road += 4;
       }
     }
     if (rb.empty) return;
-    const m = new THREE.Mesh(rb.geometry(), new THREE.MeshLambertMaterial({ map, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
-    m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = name; root.add(m);
+    const m = new THREE.Mesh(rb.geometry(), new THREE.MeshLambertMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+    m.renderOrder = dirt ? -4 : -3; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = name; root.add(m);
   }
 
   // The approaches to the underpass at 3.26 km (OSM: a service way under the lap, layer -1), on both sides outside the barriers: the road sinks between
@@ -180,7 +186,7 @@
   // done; lateExcl: the builder's exclPush)
   const inTrench = (x, z) => trMid.some((c) => Math.hypot(x - c[0], z - c[1]) < 5);
   function btTrench({ scen, CR }, rb, st) {
-    const WL = [0.7, 0.69, 0.66], CP = [0.8, 0.79, 0.76], DK = [0.05, 0.05, 0.06], col = [0.9, 0.9, 0.92];
+    const WL = [0.7, 0.69, 0.66], CP = [0.8, 0.79, 0.76], DK = [0.05, 0.05, 0.06], col = [0.9, 0.9, 0.92, 1];
     for (const { p, D } of TRENCH) {
       const all = btLinkPts(p), pts = all.filter((c, q) => q % 2 === 0 || q === all.length - 1), n = pts.length, R = []; let along = 0, len = 0, prev = -1;
       for (let q = 1; q < n; q++) len += Math.hypot(pts[q][0] - pts[q - 1][0], pts[q][1] - pts[q - 1][1]);
@@ -278,7 +284,7 @@
     yard.forEach(([i, w], n) => {
       if (!w) { prev = -1; return; }
       const row = YD.map((e, k) => { const l = T.br[i] + YD[0] + (e - YD[0]) * (w - YD[0]) / (YD[6] - YD[0]), x = T.px[i] + T.nx[i] * l, z = T.pz[i] + T.nz[i] * l; return [x, btTop(x, z) + YH[k], z]; });
-      const cs = row.map((e, k) => { const v = 0.94 + 0.12 * BT_P.n4(e[0] * 1.3 + 70, e[2] * 1.3 - 30), ed = k === 6 || !n || n === yard.length - 1 ? 0.86 : 1; return [0.84 * v * ed, 0.83 * v * ed, 1 * v * ed]; });   // (pale concrete, nearly white: Sentinel-2, 10 m, since 2024)
+      const cs = row.map((e, k) => { const v = 0.94 + 0.12 * BT_P.n4(e[0] * 1.3 + 70, e[2] * 1.3 - 30), ed = k === 6 || !n || n === yard.length - 1 ? 0.86 : 1; return [0.84 * v * ed, 0.83 * v * ed, 1 * v * ed, 1]; });   // (pale concrete, nearly white: Sentinel-2, 10 m, since 2024)
       const r = rb.row(row, cs, row.map(e => [e[0] / 8, -e[2] / 8])); if (prev >= 0) rb.link(prev, r, 0, 6); prev = r;
       const m = row[3]; late.push([m[0], m[2], 13]);
     });
@@ -481,6 +487,14 @@
     }
     for (let k = 0; k < S.length; k++) for (let j = 0; j < S.length; j++) if (j !== k && S[k].length && S[j].length && eq(S[k][S[k].length - 1].d, S[j][0].a)) { S[k].push(...S[j]); S[j] = []; j = -1; }   // (a run-off the builder cut in two between its chunks is one)
     const runs = S.filter(q => q.length);
+    // where the land by the barrier lies higher than the road, the verge rises to it (rbVerge) and came through the earth, a hard-edged green
+    // patch: the outer edge lies on the verge there and eases down along the run-off; only what is drawn, the land stays
+    const up = (p) => { const n = nrNear(p[0], p[2]); return n.i < 0 ? 0 : Math.max(0, ...[-1, 0, 1].map(e => { const T = API.T, i = (n.i + e + T.N) % T.N; return T.hy[i] + o.vergeAt(i, n.lat > 0 ? 1 : -1, Math.abs(n.lat)) + 0.05 - p[1]; })); };
+    for (const Q of runs) {
+      const E = [...Q.map(q => q.b), Q[Q.length - 1].c], H = E.map(up), ez = (j, k) => { H[j] = Math.max(H[j], H[k] - 0.05 * Math.hypot(E[j][0] - E[k][0], E[j][2] - E[k][2])); };
+      for (let k = 1; k < E.length; k++) ez(k, k - 1); for (let k = E.length - 2; k >= 0; k--) ez(k, k + 1);
+      Q.forEach((q, k) => { if (H[k] > 0) q.b = [q.b[0], q.b[1] + H[k], q.b[2]]; if (H[k + 1] > 0) { q.c = [q.c[0], q.c[1] + H[k + 1], q.c[2]]; st.dvig = Math.max(st.dvig || 0, H[k + 1]); } });
+    }
     for (const Q of runs) {   // (each run-off: the metres from every edge to the nearer end)
       let s = 0; for (const q of Q) { q.A = s; s += Math.hypot(q.d[0] - q.a[0], q.d[2] - q.a[2]); q.D = s; }
       for (const q of Q) {
@@ -603,7 +617,7 @@
     btRunoff(o, st);   // (first: the dirt tracks below are on the sand picture too)
     trMid = []; trCut = []; late = []; lateExcl = exclPush; btYardRows();
     btWays(o, sk.svc || [], 2.5, [0.92, 0.82, 0.74], tex.asphalt, 'batangas service roads', st, (rb) => btTrench(o, rb, st));
-    btWays(o, sk.trk || [], 1.75, [0.7, 0.55, 0.58], tex.sand, 'batangas dirt tracks', st, (rb) => btYard(rb));
+    btWays(o, sk.trk || [], 1.75, [0.7, 0.55, 0.58], tex.sand, 'batangas dirt tracks', st, (rb) => btYard(rb), true);
     btLink(o, st);
     btFoot(o, st);
     const b6 = sk.bld || [];
