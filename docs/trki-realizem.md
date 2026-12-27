@@ -2869,9 +2869,9 @@ Mera je neroden voznik iz `tools/trki/udarci.js` (deset prog po 120 s, vsak avto
 **Načrt umeritve.** Šele, ko so M3 (#2374), M4 in nadgradnja trkov na isti veji, ker vsaka spremeni moč udarcev.
 
 1. Koda: druga tabela `HITS.rawN` ob `HITS.raw`; `rawOf` vzame tisto, ki velja za fiziko avta (`c.phys`). Klasična tabela, `HITS.avg` in cilji (`hitsOf`) ostanejo, kot so.
-2. Meritev: `FIZ=nova CV=6 SEME=n IZPIS=json node tools/trki/udarci.js 10 120` za semena 1 do 4, vseh 80 avtov, tudi 11, ki v klasični tabeli nimajo vrstice (`HITS.avg`). Vrstica avta je njegov povprečen surov udarec iz vseh štirih semen skupaj. Eno seme traja približno 10 minut (štirje procesi, proge razdeljene).
+2. Meritev: `FIZ=nova node tools/trki/umeri.js 1,2,3,4` (deset prog po 120 s, vseh 80 avtov, tudi 11, ki v klasični tabeli nimajo vrstice, `HITS.avg`). Orodje udarce vseh štirih semen sešteje, izpiše vzdržljivost proti cilju in novo tabelo: vrstica avta je njegov povprečen surov udarec. Eno seme traja približno 10 minut.
 3. Povratni učinek: bolj poškodovan avto udarja malo drugače, zato se ista štiri semena izmerijo še enkrat z novo tabelo in tabela popravi za skupni količnik.
-4. Preverjanje na petem semenu, ki ga umeritev ni videla: povprečje vseh avtov 104 ± 10 (toliko je cilj, `hitsOf`), KOLIBRI najbolj trpežen, MRAVLJA med najmanj.
+4. Preverjanje na petem semenu, ki ga umeritev ni videla (`umeri.js 5`): povprečje vseh avtov 104 ± 10 (toliko je cilj, `hitsOf`), KOLIBRI najbolj trpežen, MRAVLJA med najmanj.
 5. Testi: `tests/fleet.test.js` (isti udarec, delež po avtu) dobi še fiziko Nova; prstni odtisi klasične fizike se ne smejo spremeniti (`tests/trki.test.js`, `tests/brez-dotika.test.js`, golden).
 
 Klasična tabela ostane po odločitvi enaka. Za zapis: popravka 1 in 6 sta desetim težkim vozilom (nad 3 t) škodo zmanjšala, zato v klasični fiziki zdržijo 129 % svojega cilja namesto 103 % (cisterna 160 → 263 udarcev, cilj 140), drugih sedemdeset pa 101 % namesto 98 % (semeni 1 in 2; na vseh štirih po popravkih 117 % in 95 %). Klasična tabela ima vrstice za 69 od 80 avtov; preostalih 11 računa s povprečjem (`HITS.avg`) in zdrži od 73 do 128 % svojega cilja. Če bi jo kdaj merili na novo, je to posebna odločitev.
