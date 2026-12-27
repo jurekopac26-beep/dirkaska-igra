@@ -210,7 +210,7 @@ Razpored krp, peska in obrabe ter videz garažnih vrat so **ocena**.
 
 **Ostaja v skupnih datotekah:** zareza peska ob začetku robnikov (1330, 3300, 3500 m; `js/world-rbring.js`), svetlo sivi pravokotniki na cesti (`js/world-cesta.js`), zelo vzporedne dvojne sledi gum.
 
-- Obremenitev (844×390): meritev teče, izid v naslednjem popravku.
+- Obremenitev (844×390): NIZKA največ 212 klicev in 443,2 tisoč oglišč (krog 5: 212 in 441,9 tisoč), VISOKA 281 in 855,6 tisoč (krog 5: 281 in 854,3 tisoč); dodatna oglišča so garažna vrata. Čas slike na NIZKI z 22 avti se v meritvi ni podaljšal.
 - Slike prej in potem: veja `slike/sakhir-2712`.
 
 ## Dan dirke (9. 12. 2026, P988; možnost C v #1625, odločitev 17.45)
