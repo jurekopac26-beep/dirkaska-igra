@@ -105,7 +105,7 @@
   // shadow falls (def.sunOff). From the place alone, no draw from the world's random numbers
   let GROUND = null, LSEGS = [], ENDS = [];   // (from lay)
   function soft(o) {
-    const { root, tex, naCesti } = o, T = A.T, P = [], C = [], U = [], I = [], st = { strips: 0, ends: 0, repairs: 0, shades: 0 };
+    const { root, tex, naCesti } = o, T = A.T, P = [], C = [], U = [], I = [], st = { strips: 0, ends: 0, repairs: 0, moss: 0, shades: 0 };
     const sun = T.def.sunOff || [-40, 92, 58], SX = -sun[0] / sun[1], SZ = -sun[2] / sun[1], SHADE = [0.05, 0.06, 0.05], DUST = [0.86, 0.8, 0.64], TAR = [0.34, 0.35, 0.38];
     const onHard = (x, z) => inPad(x, z) || LK.link(x, z, 0.05) || WSEG.some((S, k) => segD(S, x, z) < WAYS[k][1] + 0.3);
     const onPit = (q) => { const p = T.pitAt && q.i >= 0 && T.pitAt(q.i * T.ds); return !!p && q.d < p.o + 5.5; };   // (the pit lane beside the straight, its way in and out)
@@ -146,6 +146,18 @@
       spot(x - dx * 0.2, z - dz * 0.2, 1.9, hw + 1, Math.atan2(dz, dx), EARTH, 1, 0.16, 12, 0.4); st.ends++; }
     // a small one (a bush, a man): six corners, darkest in the middle, one ring
     const dot = (x, z, rl, rw, rot, c, a, up, dx, dz) => { const cs = Math.cos(rot), sn = Math.sin(rot), m = put(x + dx * 0.3, z + dz * 0.3, up, c, a), R = []; for (let q = 0; q < 6; q++) { const u = Math.cos(q * Math.PI / 3) * rl * 1.2, v = Math.sin(q * Math.PI / 3) * rw * 1.2; R.push(put(x + u * cs - v * sn + dx, z + u * sn + v * cs + dz, up, c, 0)); } for (let q = 0; q < 6; q++) tri(m, R[q], R[(q + 1) % 6]); };
+    // the old tarmac grown over (photographs, docs/proge/pembrey.md, »Videz, 2. krog«): grass and moss creeping in from the edges of the links and along
+    // the middle of the service roads, in long ragged patches; none within 4 m of the barriers, in the paddock or beyond 45 m
+    const MOSS = [0.34, 0.46, 0.2], grown = (x, z, ux, uz, rl, rw, a) => { const q = A.nrNear(x, z); if (q.i < 0 || q.dd < 4 || q.d > 45 || inPad(x, z) || onPit(q)) return; 
+      const c = mix(MOSS, EARTH, 0.3 * hash(Math.round(x), Math.round(z) + 3)), m = put(x, z, 0.16, c, a), R = [];   // (one ring, darkest in the middle: a third of a spot's corners)
+      for (let k = 0; k < 7; k++) { const g = k / 7 * Math.PI * 2, f = 1.3 - 0.7 * hash(Math.round(x * 9) + k, Math.round(z * 9)), u = Math.cos(g) * rl * f, v = Math.sin(g) * rw * f; R.push(put(x + u * ux - v * uz, z + u * uz + v * ux, 0.16, c, 0)); }
+      for (let k = 0; k < 7; k++) tri(m, R[k], R[(k + 1) % 7]); st.moss++; };
+    LSEGS.forEach((S, me) => S.forEach(([ax, az, vx, vz, l2], e) => { const l = Math.sqrt(l2), ccw = LCCW[me];
+      for (let s = 3 * hash(me + 3, e); s < l; s += 5 + 9 * hash(me * 5 + e, Math.round(s) + 71)) { const h1 = hash(Math.round(s) + 17, me * 9 + e), h2 = hash(Math.round(s) + 29, me * 9 + e), d = 0.2 + 1.5 * h1 * h1;
+        grown(ax + vx * s / l - vz / l * ccw * d, az + vz * s / l + vx / l * ccw * d, vx / l, vz / l, 1.4 + 2.4 * h2, 0.45 + 0.7 * h1, 0.7 + 0.3 * h2); } }));
+    WSEG.forEach((S, k) => S.forEach(([ax, az, vx, vz, l2], e) => { const l = Math.sqrt(l2), hw = WAYS[k][1];
+      for (let s = 2 + 3 * hash(k + 5, e); s < l; s += 3.5 + 5 * hash(k * 5 + e, Math.round(s) + 83)) { const h1 = hash(Math.round(s) + 41, k * 9 + e), h2 = hash(Math.round(s) + 43, k * 9 + e), d = h1 < 0.5 ? (h2 - 0.5) * 0.4 : (h1 < 0.75 ? -1 : 1) * hw * 0.94, x = ax + vx * s / l - vz / l * d, z = az + vz * s / l + vx / l * d;
+        if (!LK.link(x, z, 1)) grown(x, z, vx / l, vz / l, 1.6 + 2.2 * h2, 0.3 + 0.35 * h2, 0.65 + 0.35 * h2); } }));
     // the shades: on the grass close to the ground, on the paddock's tarmac over it
     for (const [x, z, rl, rw, rot, h, a] of o.senca) { const q = A.nrNear(x, z); if (q.i < 0 || q.d > 70) continue; const s = Math.min(h, 2.2) * 0.42; const up = onHard(x, z) ? 0.17 : 0.05; if (a > 0.65 && rl > 1.2) spot(x, z, rl, rw, rot, SHADE, a, up, 8, 0, SX * s, SZ * s); else dot(x, z, rl, rw, rot, SHADE, Math.min(0.85, a * 1.35), up, SX * s, SZ * s); st.shades++; }
     st.tris = I.length / 3; if (!st.tris) return st;
@@ -174,7 +186,7 @@
   // world's random numbers; none by the pit lane, on the links' and side roads' mouths or in the traps
   const EDGE_M = 234, EARTH = [0.74, 0.7, 0.6], TRAP = [0.84, 0.8, 0.7], STRAW = [0.8, 0.82, 0.56], RUT = [0.42, 0.37, 0.29];
   function edge(o) {
-    const { root, scen, tex, naCesti } = o, { rbVerge, clamp, lerp, sstep } = A, T = A.T, N = T.N, ds = T.ds, st = { quads: 0, tufts: 0, ruts: 0, meshes: 0 };
+    const { root, scen, tex, naCesti, excluded } = o, { rbVerge, clamp, lerp, sstep } = A, T = A.T, N = T.N, ds = T.ds, st = { quads: 0, tufts: 0, rushes: 0, ruts: 0, meshes: 0 };
     const wr = (i) => ((i % N) + N) % N, PSD = T.def.pit && T.def.pit[0] < 0 ? -1 : 1, S01 = (sd) => sd > 0 ? 1 : 0;
     const kerb = (i, sd) => T.curbS ? T.curbS[S01(sd)][i] : T.curb[i], grav = (i, sd) => (sd > 0 ? T.gravR : T.gravL)[i], bar = (i, sd) => (sd > 0 ? T.br : T.bl)[i];
     const xz = (i, sd, d) => [T.px[i] + T.nx[i] * sd * d, T.pz[i] + T.nz[i] * sd * d];
@@ -263,6 +275,22 @@
             const P = (t, v) => [x + T.tx[i] * t, y + v, z + T.tz[i] * t]; g.triON(P(q - 0.085, 0), P(q + 0.085, 0), P(q + l, H * ht), up, up, up, back, lo, lo, hi); }
           st.tufts++;
         }
+      }
+    }
+    // 4b: clumps of rushes in the rough grass past the barriers (photographs, docs/proge/pembrey.md, »Videz, 2. krog«): dark green-brown, upright and dense, brown
+    // at the tips, gathered in the damp spots; the blades face the way the cars come, one side of each is enough
+    // (a blade's foot stays under 0.25 m: from there on the shared shade at the ground, aoWorld, lays a strip along it, 17 thousand corners here)
+    for (let k0 = 0, n = Math.floor(N * ds / 13); k0 < n; k0++) for (const sd of [-1, 1]) {
+      const r = hash(k0 * 3 + 1, sd + 91), r2 = hash(k0 * 3 + 2, sd + 91), i = wr(Math.round((k0 + r) * 13 / ds)), b = bar(i, sd), s = i * ds; if (r2 < 0.66 || (sd === PSD && T.pitAt && (T.pitAt(s) || T.pitLead && T.pitLead(s) >= 0))) continue;   // (none by the pit lane)
+      const d0 = b + 3.4 + 15 * r * r2, cnt = 3 + Math.floor(4 * hash(k0, sd + 97));
+      for (let q = 0; q < cnt; q++) {
+        const h1 = hash(k0 * 11 + q, sd + 101), h2 = hash(k0 * 11 + q, sd + 103), h3 = hash(k0 * 11 + q, sd + 107), [x0, z0] = xz(i, sd, d0 + (h1 - 0.5) * 2.8), x = x0 + T.tx[i] * (h2 - 0.5) * 4.4, z = z0 + T.tz[i] * (h2 - 0.5) * 4.4, w = A.nrNear(x, z);
+        if (w.i < 0 || w.dd < 2.6 || A.nrLC(x, z) !== 0 || (excluded && excluded(x, z)) || inPad(x, z) || LK.link(x, z, 0.8) || LK.sand(x, z, 0.8) || (naCesti && naCesti(x, z, 1)) || WSEG.some((S, j) => segD(S, x, z) < WAYS[j][1] + 0.8)) continue;
+        const y = A.nrGround(x, z) - 0.05, H = 0.75 + 0.5 * h3, W = 0.36 + 0.26 * h2, fx = -T.tx[i] * 0.8 - T.nx[i] * sd * 0.6, fz = -T.tz[i] * 0.8 - T.nz[i] * sd * 0.6, ax = -fz, az = fx, back = [x - fx * 5, y, z - fz * 5], up = [0, 1, 0], g = scen.get(x, z);
+        const lo = [0.13, 0.17, 0.08], hi = mix([0.3, 0.37, 0.17], [0.47, 0.4, 0.23], h1);
+        for (let v = 0; v < 5; v++) { const t = (v / 4 - 0.5) * 2, u = hash(k0 * 11 + q, v * 7 + sd + 113), e = (v % 2 - 0.5) * 0.24, X = x + ax * t * W + fx * e, Z = z + az * t * W + fz * e, l = t * (0.12 + 0.24 * u), hh = H * (1 - 0.3 * t * t) * (0.75 + 0.4 * u);
+          g.triON([X - ax * 0.12, y, Z - az * 0.12], [X + ax * 0.12, y, Z + az * 0.12], [X + ax * l, y + hh, Z + az * l], up, up, up, back, lo, lo, hi); }
+        st.rushes++;
       }
     }
     // 5: the wheel tracks: off the lap at the end of a bend, up to 2.6 m out on the grass and back on

@@ -193,6 +193,7 @@
   // a building on its OSM outline (L along rot, W across, h to the ridge) under a gabled roof, the ridge along the longer side; what OSM does
   // not say (the windows, the doors) kept plain and small, no writing. The hall (kind 5): profiled cladding, a shallow roof with light
   // panels, two roller doors on the side towards the road; the others: rendered walls on a dark plinth, windows, a door
+  const TRIM = [0.2, 0.36, 0.27];   // (the hall's green gutters and door frames)
   function peHisa(g, x, z, y, L0, W0, rot0, h, wc, rc, hall, sd) {
     const turn = W0 > L0, L = turn ? W0 : L0, W = turn ? L0 : W0, rot = rot0 + (turn ? Math.PI / 2 : 0), c = Math.cos(rot), s = Math.sin(rot);
     const rise = Math.min(hall ? W * 0.09 : W * 0.24, h * 0.42), e = h - rise, ov = hall ? 0.15 : 0.35, dk = (q, k) => q.map((v) => v * k);
@@ -202,14 +203,14 @@
       g.triO(pt(q * L / 2, e, -W / 2), pt(q * L / 2, e, W / 2), pt(q * L / 2, h, 0), wc, mid);
       const yo = e - rise * ov * 2 / W, A = L / 2 + ov, B = W / 2 + ov;
       g.quadO(pt(-A, yo + 0.06, q * B), pt(A, yo + 0.06, q * B), pt(A, h + 0.06, 0), pt(-A, h + 0.06, 0), rc, low, null, [dk(rc, 0.9), dk(rc, 0.9), dk(rc, 1.08), dk(rc, 1.08)]);
-      g.quadO(pt(-A, yo - 0.12, q * B), pt(A, yo - 0.12, q * B), pt(A, yo + 0.06, q * B), pt(-A, yo + 0.06, q * B), dk(rc, 0.7), mid);   // (the gutter)
+      g.quadO(pt(-A, yo - 0.12, q * B), pt(A, yo - 0.12, q * B), pt(A, yo + 0.06, q * B), pt(-A, yo + 0.06, q * B), hall ? TRIM : dk(rc, 0.7), mid);   // (the gutter)
       const roof = (a0, a1, t0, t1, col) => { const R_ = (a, t) => pt(a, lerp(h, yo, t) + 0.1, q * B * t); g.quadO(R_(a0, t1), R_(a1, t1), R_(a1, t0), R_(a0, t0), col, low); };
       if (hall) for (let a = -L / 2 + 3; a < L / 2 - 2; a += 5.6) roof(a, a + 1, 0.2, 0.82, [0.66, 0.71, 0.72]);   // (the light panels)
       else for (let t = 0.2; t < 0.95; t += 0.2) roof(-A, A, t, t + 0.03, dk(rc, 0.8));   // (the courses of the slates)
       const wall = (a0, a1, u0, u1, col, out) => { const b = q * (W / 2 + (out || 0.03)); g.quadO(pt(a0, u0, b), pt(a1, u0, b), pt(a1, u1, b), pt(a0, u1, b), col, mid); };
       if (hall) {
         for (let a = -L / 2 + 0.6; a < L / 2 - 0.3; a += 1.2) wall(a, a + 0.22, 0.5, e, dk(wc, 0.86));
-        if (q === sd) for (const a of [-L * 0.24, L * 0.24]) { wall(a - 2.1, a + 2.1, 0, 4.2, dk(wc, 0.62), 0.05); for (let u = 0.35; u < 4; u += 0.5) wall(a - 2, a + 2, u, u + 0.4, [0.62, 0.64, 0.65], 0.07); }
+        if (q === sd) for (const a of [-L * 0.24, L * 0.24]) { wall(a - 2.1, a + 2.1, 0, 4.2, TRIM, 0.05); for (let u = 0.35; u < 4; u += 0.5) wall(a - 2, a + 2, u, u + 0.4, [0.62, 0.64, 0.65], 0.07); }
       } else {
         const n = Math.max(2, Math.round(L / 2.8));
         for (let k = 0; k < n; k++) { const a = (-0.5 + (k + 0.5) / n) * L;
@@ -221,7 +222,7 @@
   }
 
   // LK.extra: the gorse, the buildings round the paddock and by the pits (OSM outlines, peHisa: white or grey render under dark slate,
-  // the hall in green-grey cladding; the marshals' huts round the lap, white with a band of windows under a flat roof), the horizon;
+  // the hall in cream sheet with green trim, as the halls beside it in the photographs; the marshals' huts round the lap, white with a band of windows under a flat roof), the horizon;
   // before the crowds and the trees, which keep clear of them
   function peExtra(o) {
     const { scen, exclPush, CR, root, out, tex, naCesti } = o, T = API.T, sk = T.def.sk || {}, R = rng(6011), st = { gorse: 0, buildings: 0, huts: 0, fence: 0, far: 0 };
@@ -236,7 +237,7 @@
         box(g, x, y + h, z, Lh + 0.4, 0.16, Wh + 0.4, rot, [0.86, 0.38, 0.1], [0.3, 0.3, 0.32]);
         exclPush(x, z, Math.hypot(Lh, Wh) / 2 + 1.5); CR.avoid(x, z, Math.hypot(Lh, Wh) / 2 + 0.5); st.huts++; if (o.senca) o.senca.push([x, z, Lh / 2 + 0.7, Wh / 2 + 0.7, rot, 1, 0.8]); continue;
       }
-      const wc = kind === 5 ? [0.56, 0.6, 0.56] : WALL[Math.floor(R() * 3)], rc = kind === 5 ? [0.4, 0.43, 0.42] : ROOF[Math.floor(R() * 2)];
+      const wc = kind === 5 ? [0.86, 0.83, 0.72] : WALL[Math.floor(R() * 3)], rc = kind === 5 ? [0.46, 0.44, 0.4] : ROOF[Math.floor(R() * 2)];
       const qn = nrNear(x, z), lx = W > L ? -Math.cos(rot) : -Math.sin(rot), lz = W > L ? -Math.sin(rot) : Math.cos(rot);   // (across the ridge)
       const sd = qn.i >= 0 && (T.px[qn.i] - x) * lx + (T.pz[qn.i] - z) * lz < 0 ? -1 : 1;   // (the side towards the road: the doors)
       peHisa(g, x, z, y, L, W, rot, h, wc, rc, kind === 5, sd);
@@ -288,12 +289,17 @@
       vid: [], poles: [-100, 100, -1], runoff: ['PEMBREY', 'CYMRU', 'WALES'], straight: [-150, 120, -1],
       farm: { wall: [0.93, 0.92, 0.88], roof: [0.26, 0.27, 0.3], end: [0.92, 0.91, 0.87], barn: [0.52, 0.54, 0.52], barnRoof: [0.3, 0.33, 0.31], barnEnd: [0.52, 0.54, 0.52] },   // a white farmhouse under slate, a grey barn under dark sheeting
       tvSkip: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], noPosts: true, recov: [], photo: [0, 5, 9], jets: [[0.83, 0.04, 0.13], [0.95, 0.95, 0.95], [0.0, 0.6, 0.29]],   // (no TV towers and no builder's marshal huts: OSM maps no towers, and its five raceway=marshal_post huts stand where peExtra puts them, 15. 12.)
-      colMod: (P) => (x, z, c) => {   // the coastal plain under the dunes of Pembrey Burrows: thin salt-bitten grass on sand, olive and pale, in lighter and darker patches, bare sand and dry bents here and there, rushes in the wet slacks; the old aprons weathered
+      colMod: (P) => (x, z, c, dd) => {   // the coastal plain under the dunes of Pembrey Burrows: thin salt-bitten grass on sand, olive and pale, in lighter and darker patches, bare sand and dry bents here and there, rushes in the wet slacks; the old aprons weathered
         const n = P.n5(x * 0.55 - 410, z * 0.55 + 260), m = P.n3(x * 1.6 + 90, z * 1.6), k = 0.93 + (n - 0.5) * 0.2 + (m - 0.5) * 0.1;
         c[0] *= k * 1.0; c[1] *= k * 0.94; c[2] *= k * 0.84; { const g = (c[0] + c[1] + c[2]) / 3; c[0] = lerp(c[0], g, 0.25); c[1] = lerp(c[1], g, 0.25); c[2] = lerp(c[2], g, 0.25); }   // (muted, a quarter towards grey)
         { const fm = nrLCf(x, z, 0), dry = sstep(0.52, 0.8, P.n3(x * 0.8 + 340, z * 0.8 - 120)) * 0.6 * fm, wet = sstep(0.64, 0.84, P.n1(x * 1.2 - 60, z * 1.2 + 230)) * 0.4 * fm;
           c[0] = lerp(c[0], c[0] * 1.25 + 0.06, dry); c[1] = lerp(c[1], c[1] * 1.1 + 0.03, dry); c[2] = lerp(c[2], c[2] * 0.85 + 0.02, dry);
           c[0] = lerp(c[0], c[0] * 0.8, wet); c[1] = lerp(c[1], c[1] * 0.9, wet); c[2] = lerp(c[2], c[2] * 0.75, wet); }
+        // past the mown strip by the barriers the rough grazing of the old airfield (photographs, docs/proge/pembrey.md, »Videz, 2. krog«): standing hay and bents,
+        // yellow-green to straw, in broad soft-edged drifts, the damp hollows between them a fresher, darker green
+        // (less of it where the dry patches above have yellowed the grass already)
+        if (dd > 3) { const fm = nrLCf(x, z, 0) * sstep(3, 16, dd), v = P.n2(x * 0.9 + 77, z * 0.9 - 31) * 0.6 + P.n4(x + 19, z + 53) * 0.25 + P.n7(x, z) * 0.15, dry = sstep(0.52, 0.8, P.n3(x * 0.8 + 340, z * 0.8 - 120)) * 0.6, hay = sstep(0.44, 0.62, v) * fm * (1 - 1.5 * dry), lush = sstep(0.42, 0.28, v) * fm;
+          c[0] *= 1 + 0.3 * hay - 0.2 * lush; c[1] *= 1 + 0.02 * hay - 0.06 * lush; c[2] = c[2] * (1 - 0.16 * lush) * (1 + 0.35 * hay) + 0.16 * hay; }
         const f = nrLCf(x, z, 2);   // the fields: pasture, a silage field cut paler
         if (f > 0) { const cut = sstep(0.55, 0.7, P.n1(x * 0.3 + 900, z * 0.3)), col = cut > 0.5 ? [1.12, 1.1, 0.7] : [0.86, 1.04, 0.74];
           c[0] = lerp(c[0], c[0] * col[0], f * 0.8); c[1] = lerp(c[1], c[1] * col[1], f * 0.8); c[2] = lerp(c[2], c[2] * col[2], f * 0.8); }
