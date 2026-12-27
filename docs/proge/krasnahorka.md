@@ -189,3 +189,19 @@ Poraba (`tests/browser/perf.test.mjs`): največ 126 klicev (meja proge 138) in 6
 Ostane (skupna koda, zapisano na #2308): krošnje dreves iz malo ploskev, enoten odtenek gozda, svetla sled ob bankini.
 
 Vira: © prispevalci OpenStreetMap (ODbL), višine iz obstoječega modela proge. Poraba (`tests/browser/perf.test.mjs`): največ 126 klicev in 655 tisoč oglišč (enako kot prej, meji 138 in 658 tisoč), povprečno 119 klicev (prej 118) in 574 tisoč oglišč (prej 577 tisoč).
+
+**Sedmi krog (27. 12. 2026**, biketraveler, K774; samo videz v `js/world-krasnahorka.js`, potek, višine, širine in fizika so nespremenjeni). Pregled najšibkejših mest iz kamere za avtom; popravljeno:
+1. **črte ob cesti**: ostre ploskve 0,4 m globokega jarka so vzdolž vse ceste risale svetlo in temno črto; normale bankine so zdaj zglajene proti naklonu pobočja, jarek je plitva travnata kotanja;
+2. **peščeni pas ob asfaltu** (0,6 m): prej enakomeren, zdaj na zunanjem robu ponekod zaraščen;
+3. **rjavi pas listja** ob asfaltu: prej neprekinjen, zdaj v zaplatah;
+4. **šopi trave** na bankini: širši in višji (do 0,56 m), isto število;
+5. **krošnje**: prej en odtenek, zdaj štirje v skupinah;
+6. **grmi**: prej bledi krogli na pecljih, zdaj sedijo na tleh, spodaj temnejši;
+7. **apnenec** pri gradu: sivejši, nova skupina polic se začne vsaj 7 m od prejšnjih (prej raztresene plošče in obroč balvanov ob cilju);
+8. **servisna cesta** skozi P2 (OSM 1187075389): ovinki brez lomov v točkah OSM;
+9. **pešpot čez gradbišče** pri 3240 m (OSM 1537276182): svetlejša od gole zemlje. Pešpoti 1302914616 in 1306890335 se spet stikata v skupni točki (prej 0,45 m narazen);
+10. **gradbišči**: temnejše, vlažnejše zaplate v goli zemlji; obrisa in vsebina ostaneta.
+
+Vir: © prispevalci OpenStreetMap (ODbL; lege poti, raba tal). **Vsi odtenki, oblike grmov in razpored zaplat ter polic so ocena, nepreverjena po fotografijah**: odprto licencirane fotografije iz seje niso bile dosegljive. V šestem krogu je bil dodan tudi en divji prašič (2862 m; živali skupaj 20 namesto 19), kar takrat ni bilo zapisano.
+
+Poraba (`tests/browser/perf.test.mjs`, prej → zdaj): največ 126 → 127 klicev in 655 → 660 tisoč oglišč, povprečno 119 → 120 in 574 → 570 tisoč. NIZKA, čas sličice pri stoječem avtu (mediana 25 sličic, dva zagona, isti stroj, programsko risanje brez grafične kartice): 520 m 142 → 139 ms, 1200 m 151 → 144 ms, 2780 m 121 → 116 ms, 3240 m 95 → 88 ms.

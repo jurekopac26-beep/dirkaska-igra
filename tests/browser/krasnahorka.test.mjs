@@ -5,6 +5,8 @@
 // 4. the road's white lines (the edges, the centre line) on the asphalt, none on the gravel; the castle's roofs of red-orange tiles (the user's choices, 25. 12. 2026)
 // 5. the verge (26. 12. 2026): its ribbons' colours laid anew, tufts of grass and loose stones on it, low, off the asphalt and out of the mouths
 // 6. the sixth round (26. 12. 2026): the two building sites bare earth without trees or undergrowth, the unpaved end's wheel tracks on the road's surface only
+// 7. the seventh round (27. 12. 2026): the verge's normals evened out, its gravel strip overgrown in patches, the wood's tints of several kinds, the shrubs on
+//    the ground (not on stalks), the limestone ledges apart from each other (seen in the pictures only)
 //   node tests/browser/krasnahorka.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
@@ -49,7 +51,10 @@ try {
     const mk = { n: 0, off: 0, hi: 0, from: 1e9 }; Render.scene.traverse(o => { if (o.name !== 'makadam') return; mk.n++; const P = o.geometry.attributes.position;
       for (let k = 0; k < P.count; k++) { const n = World.api.vrNear(P.getX(k), P.getZ(k)); if (n.i < 0 || Math.abs(n.lat) > T.wAt(n.i) + 0.05) mk.off++; mk.hi = Math.max(mk.hi, Math.abs(P.getY(k) - T.hy[n.i])); mk.from = Math.min(mk.from, n.i * T.ds - T.startS - T.def.surf[0][0]); } });
     mk.hi = +mk.hi.toFixed(2); mk.from = +mk.from.toFixed(1);
-    return { g6, mk, li, roof, pads, up: +up.toFixed(2), po: { n: po.length, near: +near.toFixed(2), cast, st: W.podrast }, ve, rob: W.rob };
+    const g7 = { r: 0, g: [], n: 0 }; Render.scene.traverse(o => { if (!o.isInstancedMesh || !o.instanceColor || !o.material.vertexColors || !o.count) return; o.getMatrixAt(0, M); const e = M.elements; if (Math.hypot(e[4], e[5], e[6]) < 7) return;
+      const a = o.instanceColor.array; for (let k = 0; k < o.count; k++) { g7.g.push(a[k * 3] / a[k * 3 + 2]); g7.n++; } });
+    g7.g.sort((a, b) => a - b); g7.r = +(g7.g[Math.floor(g7.n * 0.95)] / g7.g[Math.floor(g7.n * 0.05)]).toFixed(2); delete g7.g;
+    return { g7, drevje: W.drevje, g6, mk, li, roof, pads, up: +up.toFixed(2), po: { n: po.length, near: +near.toFixed(2), cast, st: W.podrast }, ve, rob: W.rob };
   });
   T.check('the ground under the castle is level at its three heights (within 2 m where the plots meet)', r.pads.every(v => v < 2), `off by up to ${r.pads.join(', ')} m`);
   T.check('the ground stays under the road by the castle', r.up < 0.05, `highest ${r.up} m over it`);
@@ -61,6 +66,8 @@ try {
   T.check('the castle\'s roofs: red-orange tiles, not dark', r.roof.red > 100 && r.roof.dark < r.roof.red * 0.3, JSON.stringify(r.roof));
   T.check('the building sites: no trees, no undergrowth, the ground bare earth', r.g6.all > 500 && r.g6.trees === 0 && r.g6.under === 0 && r.g6.ground > 20 && r.g6.green === 0, JSON.stringify(r.g6));
   T.check('the unpaved end: one mesh on the road\'s surface, at most 8 m back over the asphalt', r.mk.n === 1 && r.mk.off === 0 && r.mk.hi < 0.4 && r.mk.from > -8, JSON.stringify(r.mk));
+  T.check('the verge\'s ditch without the pale and dark stripes: its normals evened out, the gravel strip overgrown in patches', r.rob && r.rob.normale > 5000 && r.rob.pas > 1000, JSON.stringify(r.rob));
+  T.check('the wood of several greens (the trees\' tints), the shrubs on the ground', r.g7.n > 500 && r.g7.r > 1.3 && r.drevje && r.drevje.drevesa >= r.g7.n && r.drevje.grmi > 100, JSON.stringify([r.g7, r.drevje]));
   T.check('no errors on the page', !errors.length, errors.slice(0, 3).join(' | '));
 } finally { await browser.close(); await srv.close(); }
 T.done();
