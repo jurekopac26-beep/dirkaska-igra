@@ -319,15 +319,18 @@
   function tinRoof(g, cx, cy, cz, L, D, h, rot, col, R, det) {
     if (L < D) { const t = L; L = D; D = t; rot += Math.PI / 2; }
     const c = Math.cos(rot), s = Math.sin(rot), P = (lx, ly, lz) => [cx + lx * c - lz * s, cy + ly, cz + lx * s + lz * c], r = (L - D) / 2, inn = [cx, cy + h * 0.3, cz];
-    const sheet = (cc, k) => { const rs = R() < 0.1, f = k % 2 ? 0.94 : 1.02, b = rs ? [0, 1, 2].map(q => cc[q] * 0.5 + RUST[q] * 0.5) : cc; return [b[0] * f, b[1] * f, b[2] * f]; };
+    const sheet = (cc, k) => { const rs = R() < 0.1, f = k % 2 ? 0.965 : 1.01, b = rs ? [0, 1, 2].map(q => cc[q] * 0.66 + RUST[q] * 0.34) : cc; return [b[0] * f, b[1] * f, b[2] * f]; };
     const far = [col[0] * 0.9, col[1] * 0.9, col[2] * 0.9];
     if (!det) { const b0 = P(-L / 2, 0, -D / 2), b1 = P(L / 2, 0, -D / 2), b2 = P(L / 2, 0, D / 2), b3 = P(-L / 2, 0, D / 2), r0 = P(-r, h, 0), r1 = P(r, h, 0);
       g.quadO(b0, b1, r1, r0, col, inn); g.quadO(b2, b3, r0, r1, far, inn); g.triO(b1, b2, r1, far, inn); g.triO(b3, b0, r0, col, inn); return; }
-    for (const [sd, cc] of [[-1, col], [1, far]]) { const n = Math.max(3, Math.round(L / 0.9));
-      for (let k = 0; k < n; k++) { const t0 = k / n, t1 = (k + 1) / n;
-        g.quadO(P(-L / 2 + t0 * L, 0, sd * D / 2), P(-L / 2 + t1 * L, 0, sd * D / 2), P(-r + t1 * 2 * r, h, 0), P(-r + t0 * 2 * r, h, 0), sheet(cc, k), inn); } }
-    for (const [su, cc] of [[-1, col], [1, far]]) { const m = Math.max(2, Math.round(D / 0.9)), tip = P(su * r, h, 0);
-      for (let k = 0; k < m; k++) g.triO(P(su * L / 2, 0, -D / 2 + k / m * D), P(su * L / 2, 0, -D / 2 + (k + 1) / m * D), tip, sheet(cc, k), inn); }
+    // (round 7: the sheets lie side by side down the slope and the hip cuts them, as laid; before they all narrowed to the ridge's end, a fan)
+    const span = (n, e, r) => { const o = [-e]; if (r > 0.05) { const w = 2 * r / Math.max(1, Math.round(n * r / e)); for (let v = -r; v < r + 1e-6; v += w) o.push(v); } else o.push(0); o.push(e);
+      for (let q = o.length; q < n + 1; q++) { let i = 0; for (let j = 1; j < o.length - 1; j++) if (o[j + 1] - o[j] > o[i + 1] - o[i] + 1e-6) i = j; o.splice(i + 1, 0, (o[i] + o[i + 1]) / 2); } return o; };
+    const face = (n, e, r, cc, at) => { const o = span(n, e, r), up = (v) => Math.min(1, (e - Math.abs(v)) / Math.max(0.01, e - r)); 
+      for (let k = 0; k < n; k++) { const c1 = sheet(cc, k); if (k + 1 >= o.length) continue; const a0 = o[k], a1 = o[k + 1], u0 = up(a0), u1 = up(a1);
+        if (u0 < 0.001) g.triO(at(a0, 0), at(a1, 0), at(a1, u1), c1, inn); else if (u1 < 0.001) g.triO(at(a0, 0), at(a1, 0), at(a0, u0), c1, inn); else g.quadO(at(a0, 0), at(a1, 0), at(a1, u1), at(a0, u0), c1, inn); } };
+    for (const [sd, cc] of [[-1, col], [1, far]]) face(Math.max(3, Math.round(L / 0.9)), L / 2, r, cc, (v, u) => P(v, u * h, sd * D / 2 * (1 - u)));
+    for (const [su, cc] of [[-1, col], [1, far]]) face(Math.max(2, Math.round(D / 0.9)), D / 2, 0, cc, (v, u) => P(su * (L / 2 + (r - L / 2) * u), u * h, v));
     box(g, P(0, 0, 0)[0], cy + h - 0.06, P(0, 0, 0)[2], Math.max(0.3, 2 * r + 0.2), 0.12, 0.22, rot, [col[0] * 0.75, col[1] * 0.75, col[2] * 0.75]);   // (the ridge cap)
   }
   // a fishing boat of the bay (a pirogue: a long narrow open hull, pointed bow, square stern), pulled up on the sand, its bow up the beach;
