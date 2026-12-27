@@ -54,7 +54,8 @@
 //   never takes its grip, beside it the same knock without the mark); races (as the other versions, and no launch: no knock gives a car more
 //   than 8 m/s in a step, none faster than in the other versions, none turning faster than 9 rad/s)
 // - what the marks and the crumple zone need of a knock (js/render.js; nothing in the race reads it): the paint of the strongest knock of a step
-//   (fxK) and the car's share of it by the two weights (fxShOf, question 700-trki-vdrtina = A: 1 for two alike, for a thing and in cv 1-5)
+//   (fxK) and, beside each dent, the car's share of its knock by the two weights (Core.dentHit(d).s, question 700-trki-vdrtina = A: 1 for two
+//   alike, in Simulacija and for the traffic; nothing known in the older versions, in the run from the police and online only for two unlike)
 // - Nastavitve (the user's buttons, 10. 11. 2026): the game's default is Realistična (js/game.js DEF, the one-time move tdgp-defaults-v6,
 //   the rows of index.html: Trki Realistično / Kot zdaj, the older versions in Preizkus), the core's own stays Simulacija (the references
 //   of the drive do not move); Odpadli deli: Izklop is Core TX.deb 0, never with a friend
@@ -359,9 +360,9 @@ const run = (H, tx, k, secs = 2) => duel(H, tx, SC[k](H), secs);
     ok('Realistična, the barrier, symmetry: the left barrier gives the mirror image of the right one to 1e-9 (all 13 scenes: also 15, 30, 85 and 95 deg); square into it (90 deg) the car neither turns nor slides along it',
       W.every(x => dev(x.r.st, x.l.st) <= 1e-9) && sq.every(x => Math.abs(x.w1) <= 1e-9 && Math.abs(x.vt1) <= 1e-9), `left and right off by at most ${dev(m.r.st, m.l.st).toExponential(1)} (${m.name}); 90 deg at 120 km/h: yaw ${f(sq[1].w1 * D, 3)} deg/s, along the barrier ${f(sq[1].vt1, 3)} m/s (Simulacija ${f(wl['90/120'].s.w1 * D, 1)} deg/s, ${f(wl['90/120'].s.vt1, 2)} m/s)`);
     const ex = ['15/120', '30/120', '30/200'].map(k => wl[k].r.exit), slow = sq.map(x => x.v1 / x.vIn);
-    ok('Realistična, the barrier, limits: no NaN, never faster than 9 rad/s with the grip lost; a glancing touch slower than its threshold (5 deg at 60 km/h) is Simulacija\'s to the last digit up to and with the first touch (but for the time of its sliding, ogrT) and then slower along the barrier (the sliding by its material, js/trki/drsenje.js), a harder one its own; at 15 to 30 deg and 120 to 200 km/h the car leaves the barrier at 1 to 5 deg (Simulacija: under 1 deg); square into it it keeps under a tenth of its speed',
-      W.every(x => !x.r.nan && !x.l.nan && x.r.wGl <= 9 + 1e-9) && wl['5/60'].r.first === wl['5/60'].s.first && same(wl['5/60'].r.L.slice(0, wl['5/60'].r.first).map(l => l.replace(/;ogrT=[^;]*/, '')), wl['5/60'].s.L.slice(0, wl['5/60'].s.first)) && wl['5/60'].r.end[3] < wl['5/60'].s.end[3] && W.filter(x => x.th > 5).every(x => !same(x.r.L, x.s.L)) && ex.every(x => x > 1 && x < 5) && slow.every(x => x < 0.1),
-      `5/60 after 2 s: ${f(wl['5/60'].r.end[3], 1)} km/h (Simulacija ${f(wl['5/60'].s.end[3], 1)}); leaving at ${ex.map(x => f(x, 2)).join(' / ')} deg (Simulacija ${['15/120', '30/120', '30/200'].map(k => f(wl[k].s.exit, 2)).join(' / ')}); square: ${slow.map(x => f(x * 100, 1)).join(' / ')} % of the speed left; the fastest turn with the grip lost ${f(w.r.wGl, 2)} rad/s (${w.name})`);
+    ok('Realistična, the barrier, limits: no NaN, never faster than 9 rad/s with the grip lost; a glancing touch slower than its threshold (5 deg at 60 km/h) is Simulacija\'s to the last digit up to and with the first touch (but for the time of its sliding, ogrT), then it leaves the barrier within 0.6 s (the run after a knock, js/trki/drsenje.js), where Simulacija\'s stays on it, a harder one its own; at 15 to 30 deg and 120 to 200 km/h the car leaves the barrier at 1 to 5 deg (Simulacija: under 1 deg); square into it it keeps under a tenth of its speed',
+      W.every(x => !x.r.nan && !x.l.nan && x.r.wGl <= 9 + 1e-9) && wl['5/60'].r.first === wl['5/60'].s.first && same(wl['5/60'].r.L.slice(0, wl['5/60'].r.first).map(l => l.replace(/;ogrT=[^;]*/, '')), wl['5/60'].s.L.slice(0, wl['5/60'].s.first)) && wl['5/60'].r.exit > 0 && wl['5/60'].r.exit < 3 && wl['5/60'].r.n < 72 && wl['5/60'].s.n > 144 && W.filter(x => x.th > 5).every(x => !same(x.r.L, x.s.L)) && ex.every(x => x > 1 && x < 5) && slow.every(x => x < 0.1),
+      `5/60: ${wl['5/60'].r.n} steps on the barrier, off it at ${f(wl['5/60'].r.exit, 2)} deg (Simulacija ${wl['5/60'].s.n} steps), after 2 s ${f(wl['5/60'].r.end[3], 1)} km/h (Simulacija ${f(wl['5/60'].s.end[3], 1)}); leaving at ${ex.map(x => f(x, 2)).join(' / ')} deg (Simulacija ${['15/120', '30/120', '30/200'].map(k => f(wl[k].s.exit, 2)).join(' / ')}); square: ${slow.map(x => f(x * 100, 1)).join(' / ')} % of the speed left; the fastest turn with the grip lost ${f(w.r.wGl, 2)} rad/s (${w.name})`);
   }
 
   // the barrier with the car sliding or spinning: on its way at th deg to the barrier, its nose hb deg off the road (not on its way), turning at
@@ -1077,38 +1078,49 @@ for (const tid of ['spa', 'bathurst']) {
       if (own) { C.fxSrc(c, null, 20); c.fxCar = 20; }
       const w = (R.m.wid + O.m.wid) * 0.5 - 0.05, s = 6; O.place(R.x - Math.sin(R.h) * w, R.z + Math.cos(R.h) * w, R.h); O.y = R.y; O.vx = Math.sin(R.h) * s; O.vz = -Math.cos(R.h) * s;
       r._tlStep(DT, false);
-      const o = { c: C.fxKOf(c), cf: c.fxCar, O: C.fxKOf(O), of: O.fxCar, col: O.color, R: C.fxKOf(R), rf: R.fxCar, cs: C.fxShOf(c), Os: C.fxShOf(O), mO: O.m.mass + (O.tl ? O.tl.m.mass : 0), mR: R.m.mass }; R.fxCar = o.of; o.Rh = C.fxKOf(R); o.Rs = C.fxShOf(R); return o; } finally { Math.random = orig; } });
+      const o = { c: C.fxKOf(c), cf: c.fxCar, O: C.fxKOf(O), of: O.fxCar, col: O.color, R: C.fxKOf(R), rf: R.fxCar, Od: O.dents.map(d => C.dentHit(d)), cn: c.dents.length, mO: O.m.mass + (O.tl ? O.tl.m.mass : 0), mR: R.m.mass }; R.fxCar = o.of; o.Rh = C.fxKOf(R); return o; } finally { Math.random = orig; } });
     const a = rig(false), b = rig(true);
     ok(`${nm}: a car knocks a trailer: the tractor's fxK is that car's paint, the car's null (a trailer has none), the trailer's fxCar and its entry cleared together (nothing known with its fxCar put back by hand); a tractor with a stronger knock of its own keeps its own (null), the trailer's cleared all the same`,
       a.col != null && a.of > 3 && a.cf === a.of && a.c === a.col && a.O === null && a.rf === 0 && a.R === undefined && a.Rh === undefined && b.cf === 20 && b.c === null && b.O === null && b.rf === 0 && b.R === undefined && b.Rh === undefined,
       `fxCar ${a.of.toFixed(1)}: the tractor ${String(a.c)}, the car ${String(a.O)}, the trailer ${String(a.R)} / ${String(a.Rh)}; with its own knock of 20: ${String(b.c)}, ${String(b.R)} / ${String(b.Rh)}`);
-    // (its share with it, by the trailer's weight and the car's, that car's own trailer with it: a tanker as well here; the tractor's own knock of 20 off a thing keeps its 1)
-    const w = nm === 'Realistična' ? 2 * a.mO / (a.mO + a.mR) : 1;
-    ok(`${nm}: that knock's share (fxShOf) goes to the tractor too, ${nm === 'Realistična' ? 'by the trailer\'s weight and the car\'s with its own trailer, the car\'s the rest of 2' : '1 and 1 as in every older version'}; a tractor with a stronger knock of its own keeps its own (1), the trailer's cleared all the same`,
-      (nm !== 'Realistična' || Math.abs(w - 1) > 0.05) && Math.abs(a.cs - w) < 1e-9 && Math.abs(a.Os - (2 - w)) < 1e-9 && a.Rs === 1 && b.cs === 1 && b.Rs === 1,
-      `the car and its own trailer ${a.mO} kg, the trailer ${a.mR} kg: the tractor ${f(a.cs, 3)}, the car ${f(a.Os, 3)}, the trailer ${f(a.Rs, 3)}; with its own knock ${f(b.cs, 3)}, ${f(b.Rs, 3)}`);
+    // (the car's dent, by the trailer's weight and the car's, that car's own trailer with it: a tanker as well here; the trailer and its tractor have none of it)
+    const kr = nm === 'Realistična', w = kr ? 2 * a.mR / (a.mO + a.mR) : 1, h = a.Od[0];
+    ok(`${nm}: that knock's dent on the car: ${kr ? 'its share by the trailer\'s weight and its own with its own trailer' : nm === 'Stara' ? 'nothing known of it, as in every older version' : 'its share 1'}; the tractor has no dent of it`,
+      a.Od.length === 1 && a.cn === 0 && b.cn === 0 && (!kr || Math.abs(w - 1) > 0.05) && (nm === 'Stara' ? h === null : !!h && Math.abs(h.s - w) < 1e-9 && Math.abs(h.q - w / 2) < 1e-9),
+      `the car and its own trailer ${a.mO} kg, the trailer ${a.mR} kg: ${h ? 'share ' + f(h.s, 3) + ', of the speed ' + f(h.q, 3) : String(h)}; the tractor's dents ${a.cn}`);
   }
-  // how hard each of the two was struck (fxShOf: fxCar times it folds its nose, js/render.js xCrush; question 700-trki-vdrtina = A, »Po masi«): two
-  // alike 1 and 1 to the bit, BURJA R7 into KAMEN PUŠČAVA (7000 kg) 1.72 and 0.28, twice the other's part of the pair's weight, whichever of them
-  // drives, whichever is the first of the pair, in the race's knock and in the run's own (crashCollide); 1 and 1 in the other versions
-  const shares = (tx, ia, ib, how) => test(tx, () => { const A = HC.mkCar(ia, { v: 0 }), B = HC.mkCar(ib, { v: 0 }); B.place(0, 0, 0); A.place(-((A.m.len + B.m.len) * 0.5 - 0.02), 0, 0); if (how === 'back') B.vx = -12; else A.vx = 12;
+  // how hard each of the two was struck (its dent's s: the closing speed times it folds its nose, js/render.js xDent, xCrush; question
+  // 700-trki-vdrtina = A, »Po masi«): two alike 1 and 1 to the bit, BURJA R7 into KAMEN PUŠČAVA (7000 kg) 1.72 and 0.28, twice the other's part of
+  // the pair's weight, whichever of them drives, whichever is the first of the pair; q, the car's part of the speed, half of it. The run's own knock
+  // (crashCollide) and a friend's push (netTake) tell no way of the blow: { v, s } alone, and for two alike nothing, as in the other versions
+  const shares = (tx, ia, ib, how) => test(tx, () => { const A = HC.mkCar(ia, { v: 0 }), B = HC.mkCar(ib, { v: 0 }), v = how === 'run' ? 24 : 12; B.place(0, 0, 0); A.place(-((A.m.len + B.m.len) * 0.5 - 0.02), 0, 0); if (how === 'back') B.vx = -v; else A.vx = v;
     if (how === 'run') for (const c of [A, B]) c.ck = { gl: 0, m: c.m.mass };
+    const keys = [A, B].map(c => Object.keys(c).join()).join(';');
     for (const c of [A, B]) { c.fxCar = 0; C.fxKOf(c, true); }
     if (how === 'run') C.crashCollide(A, B); else if (how === 'swap') C.carCollide(B, A); else C.carCollide(A, B);
-    const M = A.m.mass + B.m.mass; return { a: C.fxShOf(A), b: C.fxShOf(B), fx: Math.min(A.fxCar, B.fxCar), wa: 2 * B.m.mass / M, wb: 2 * A.m.mass / M }; });
+    const M = A.m.mass + B.m.mass, h = (c) => c.dents.length === 1 ? C.dentHit(c.dents[0]) : undefined;
+    return { a: h(A), b: h(B), v, wa: 2 * B.m.mass / M, wb: 2 * A.m.mass / M, plain: [A, B].map(c => Object.keys(c).join()).join(';') === keys && Object.keys(A.dents[0] || {}).join() === 'lx,lz,amt' }; });
+  const sh = (h) => h === undefined ? 'no dent' : h ? f(h.s) + (h.q ? ' (' + f(h.q) + ')' : '') : 'nothing', is = (h, s, v) => !!h && Math.abs(h.s - s) < 1e-9 && Math.abs(h.v - v) < 0.2;
   for (const [nm, tx] of [['Simulacija', SIM], ['Realistična', REAL], ['Stara', { cv: 5 }]]) {
-    const hows = ['', 'swap', 'back', 'run'], eq = hows.map(h => shares(tx, 'rally', 'rally', h)), un = hows.map(h => shares(tx, 'rally', 'kamen', h)), kr = nm === 'Realistična';
-    ok(`${nm}: the share of a knock (fxShOf): two alike 1 and 1${kr ? ', BURJA R7 into KAMEN PUŠČAVA by the two weights (about 1.72 and 0.28, together 2)' : ', and BURJA R7 into KAMEN PUŠČAVA the same'}, whichever drives, whichever is the first of the pair, in the run's own knock too`,
-      eq.every(o => o.fx > 3 && o.a === 1 && o.b === 1) && un.every(o => o.fx > 3 && (kr ? Math.abs(o.a - o.wa) < 1e-9 && Math.abs(o.b - o.wb) < 1e-9 && o.a > 1.6 && o.b < 0.4 : o.a === 1 && o.b === 1)),
-      `alike ${eq.map(o => f(o.a) + '/' + f(o.b)).join(', ')}; unlike ${un.map(o => f(o.a) + '/' + f(o.b)).join(', ')}`);
+    const hows = ['', 'swap', 'back'], eq = hows.map(h => shares(tx, 'rally', 'rally', h)), un = hows.map(h => shares(tx, 'rally', 'kamen', h)), kr = nm === 'Realistična', old = nm === 'Stara';
+    ok(`${nm}: a car's share of a knock, beside its dent: ${old ? 'nothing known, as before' : `two alike 1 and 1${kr ? ', BURJA R7 into KAMEN PUŠČAVA by the two weights (about 1.72 and 0.28, together 2)' : ', and BURJA R7 into KAMEN PUŠČAVA the same'}, its part of the speed half of it`}, whichever drives, whichever is the first of the pair; no new field on the car or its dent`,
+      [...eq, ...un].every(o => o.plain) && (old ? [...eq, ...un].every(o => o.a === null && o.b === null)
+        : eq.every(o => [o.a, o.b].every(h => is(h, 1, o.v) && h.s === 1 && h.q === 0.5)) && un.every(o => kr ? is(o.a, o.wa, o.v) && is(o.b, o.wb, o.v) && o.a.s > 1.6 && o.b.s < 0.4 && [o.a, o.b].every(h => Math.abs(h.q - h.s / 2) < 1e-9)
+          : [o.a, o.b].every(h => is(h, 1, o.v) && h.q === 0.5))),
+      `alike ${eq.map(o => sh(o.a) + ' / ' + sh(o.b)).join(', ')}; unlike ${un.map(o => sh(o.a) + ' / ' + sh(o.b)).join(', ')}`);
+    const re = shares(tx, 'rally', 'rally', 'run'), ru = shares(tx, 'rally', 'kamen', 'run');
+    ok(`${nm}: the run from the police: ${kr ? 'BURJA R7 into KAMEN PUŠČAVA: the closing speed and the share by the two weights alone (no way of the blow: the dent keeps its shape), two alike nothing' : 'nothing known of its dents, as before'}`,
+      re.plain && ru.plain && re.a === null && re.b === null && (kr ? is(ru.a, ru.wa, ru.v) && is(ru.b, ru.wb, ru.v) && [ru.a, ru.b].every(h => Object.keys(h).join() === 'v,s') : ru.a === null && ru.b === null),
+      `alike ${sh(re.a)} / ${sh(re.b)}; unlike ${sh(ru.a)} / ${sh(ru.b)}`);
   }
-  // it holds as the paint does: the strongest knock's, only for the fxCar it was set at (else 1), 1 off a thing; beside the car (no new field in a race's recorded state)
+  // a friend's push over the net (netTake): this phone's car alone is dented, by the two weights
   {
-    const r = test(REAL, () => { const P = HC.mkCar('rally', { v: 0 }), A = HC.mkCar('kamen', { v: 0 }); P.fxCar = 0; C.fxKOf(P, true); const keys = Object.keys(P).join(), o = [C.fxShOf(P)];
-      C.fxSrc(P, A, 10, 1.7); P.fxCar = 10; o.push(C.fxShOf(P)); C.fxSrc(P, A, 6, 0.3); o.push(C.fxShOf(P)); P.fxCar = 0; o.push(C.fxShOf(P)); P.fxCar = 11; o.push(C.fxShOf(P)); P.fxCar = 10; o.push(C.fxShOf(P));
-      C.fxSrc(P, A, 12, 0.3); P.fxCar = 12; o.push(C.fxShOf(P)); C.fxSrc(P, null, 14); P.fxCar = 14; o.push(C.fxShOf(P)); return { o, plain: Object.keys(P).join() === keys }; });
-    ok('Realistična: the share holds as the paint does: 1 with nothing known, the strongest knock\'s (a weaker one after it changes nothing, a stronger one takes over), 1 with fxCar cleared or raised by hand, 1 off a thing; kept beside the car (no new field)',
-      r.o.join() === '1,1.7,1.7,1,1,1.7,0.3,1' && r.plain, r.o.join(', '));
+    const net = (ia, ib) => test(REAL, () => { const c = HC.mkCar(ia, { v: 0 }), o = HC.mkCar(ib, { v: 0 }); c.grid = 0; o.grid = 1; o.net = true; c.place(0, 0, 0); o.place((c.m.len + o.m.len) * 0.5, 0, 0);
+      const done = C.netTake({ cars: [c, o] }, { za: 0, od: 1, Px: -4000, Pz: 0, rx: c.m.len * 0.5, rz: 0.2, vn: 12 }), M = c.m.mass + o.m.mass; return { done, h: c.dents.length === 1 ? C.dentHit(c.dents[0]) : undefined, on: o.dents.length, w: 2 * o.m.mass / M }; });
+    const e = net('rally', 'rally'), l = net('rally', 'kamen'), k = net('kamen', 'rally');
+    ok('Realistična: a friend\'s push over the net: this car\'s dent with the closing speed and its share by the two weights (within the fuel\'s weight), two alike nothing; the friend\'s car not dented here',
+      [e, l, k].every(x => x.done === true && x.on === 0) && e.h === null && [l, k].every(x => !!x.h && Object.keys(x.h).join() === 'v,s' && x.h.v === 12 && Math.abs(x.h.s - x.w) < 0.02) && l.h.s > 1.6 && k.h.s < 0.4,
+      `alike ${sh(e.h)}, BURJA R7 pushed by KAMEN PUŠČAVA ${sh(l.h)}, the other way round ${sh(k.h)}`);
   }
 }
 
