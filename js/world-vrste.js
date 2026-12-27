@@ -16,7 +16,7 @@
   const DOMET = [40, 75, 95], NAJVEC = [60, 120, 240];   // (po stopnjah: do koliko m od kamere stoji prava oblika in največ koliko dreves)
   const VEC = 4000, KOS = 4, SV = Math.sqrt, VID = new THREE.Matrix4(), FR = new THREE.Frustum(), SF = new THREE.Sphere(), TEX = {};
   const cd = new Float32Array(VEC), cv = new Uint8Array(VEC), cq = new Uint16Array(VEC), ci = new Int32Array(VEC), red = new Uint16Array(VEC), zac = new Int32Array(34);
-  let S = null, Z = { grm: [], makija: [] }, popis = []; API.sync.push(() => { S = null; Z = { grm: [], makija: [] }; popis = []; });   // (popis: katera oblika proge je dobila katero vrsto; bere ga tests/browser/vrste.test.mjs)
+  let S = null, Z = { grm: [], makija: [] }, popis = []; API.sync.push(() => { S = null; Z = { grm: [], makija: [] }; popis = []; });   // (popis: katera oblika proge je dobila katero vrsto; bere ga tests/vrste.test.js)
 
   /* ---------------- 1. snovi ---------------- */
   // uBliz: kamera in domet prave oblike; uMere: R in H slike (izotropno), razmerje sxz : sy, premik vzorca sence proti luči (krošnja ne stoji v svoji stari senci); uVrW: čas vetra
@@ -92,27 +92,27 @@
   }
 
   /* ---------------- 2. katera vrsta je to ---------------- */
-  function samodejno(h, a, foot, H, vrh, spodaj, delez) {   // drevo, ki ga v tabeli še ni (progo prav zdaj prenavlja druga seja): po obrisu
-    if (h < 2.6 || delez < 0.3) return null; if (foot > 0.7 * H) return 'palma'; if (a < 0.1) return 'cipresa';
-    if (vrh < 0.45 * spodaj) return 'smreka'; return foot > 0.5 * H && a > 0.33 ? 'pinija' : 'listavec';
-  }
   const sredina = (q) => q.sort((x, y) => x - y)[q.length >> 1];
   function mere(ic) {   // višina, doseg in začetek krošnje stare oblike, barva lista in lubja (zeleno = list), srednja velikost primerkov
     const P = ic.base.attributes.position, C = ic.base.attributes.color, sx = [], sy = [], l = [0, 0, 0], d = [0, 0, 0]; if (!P || !C) return null;
     for (const L of ic.map.values()) for (let i = 0; i < L.length; i += 9) { sx.push(L[i + 4]); sy.push(L[i + 5]); } if (!sx.length) return null;
-    let H = 0, R = 0, nl = 0, nd = 0, foot = 1e9, vrh = 0, spodaj = 0;
+    let H = 0, R = 0, nl = 0, nd = 0, foot = 1e9;
     for (let i = 0; i < P.count; i++) {
       const y = P.getY(i), r = C.getX(i), g = C.getY(i), q = C.getZ(i); H = Math.max(H, y); R = Math.max(R, Math.hypot(P.getX(i), P.getZ(i)));
       if (g > r) { l[0] += r; l[1] += g; l[2] += q; nl++; foot = Math.min(foot, y); } else { d[0] += r; d[1] += g; d[2] += q; nd++; }
     }
     if (H <= 0) return null; if (!nl) foot = 0.2 * H; foot = Math.max(0, foot);
-    for (let i = 0; i < P.count; i++) if (C.getY(i) > C.getX(i)) { const t = (P.getY(i) - foot) / (H - foot || 1), r = Math.hypot(P.getX(i), P.getZ(i)); if (t < 0.34) spodaj = Math.max(spodaj, r); if (t > 0.66) vrh = Math.max(vrh, r); }
-    const my = sredina(sy); return { sig: 'f' + (ic.base.index ? ic.base.index.count : P.count) / 3 + 'v' + P.count, H, R, asp: sredina(sx) / my, h: H * my, foot, vrh, spodaj, delez: nl / P.count,
+    const my = sredina(sy); return { sig: 'f' + (ic.base.index ? ic.base.index.count : P.count) / 3 + 'v' + P.count, H, R, asp: sredina(sx) / my, h: H * my, foot, delez: nl / P.count,
       list: nl ? l.map(q => q / nl) : d.map(q => q / nd), lub: nl && nd ? d.map(q => q / nd) : [0.3, 0.24, 0.18] };
   }
+  // (število oglišč se med brskalniki loči za kako oglišče: združena so po zaokroženih legah, te pa po Math.sin; zato šteje tudi zapis z istimi trikotniki in do 3 % drugačnim številom oglišč)
+  function zapis(o, sig) {
+    if (sig in o) return sig; const [f, v] = sig.split('v'), d = Math.max(2, v * 0.03); let b = null, n = d;
+    for (const k in o) { const q = k.split('v'); if (q[0] === f && Math.abs(q[1] - v) <= n) { b = k; n = Math.abs(q[1] - v); } } return b;
+  }
   function vrsta(id, m) {
-    const p = D.proge[id] || {}, a = m.R * m.asp / m.H; let v = m.sig in p ? p[m.sig] : D.skupno[m.sig]; if (Array.isArray(v)) v = (v[0] === 'a' ? a : m.h) < v[1] ? v[2] : v[3];
-    if (v === undefined) v = samodejno(m.h, a, m.foot, m.H, m.vrh, m.spodaj, m.delez); return v && v in LK.VRSTE ? v : null;
+    const p = D.proge[id] || {}, a = m.R * m.asp / m.H; const kp = zapis(p, m.sig), ks = kp ? null : zapis(D.skupno, m.sig); let v = kp ? p[kp] : ks ? D.skupno[ks] : null; if (Array.isArray(v)) v = (v[0] === 'a' ? a : m.h) < v[1] ? v[2] : v[3];
+    return v && v in LK.VRSTE ? v : null;
   }
 
   /* ---------------- 3. zamenjava ob gradnji ---------------- */
@@ -143,6 +143,7 @@
   }
   const sivina = c => (c[0] + c[1] + c[2]) / 3;
   const ZASNEZENE = { zasnezena: 1, zasnezenbor: 1, tykky: 1 };   // sneg in iglice pobarva js/world-vrste-liki.js, barva lista je le skupno merilo slike za daljavo
+  const PERNATE = { palma: 1, datlja: 1, pahljaca: 1, praprot: 1, banana: 1, agava: 1, aloja: 1 };   // (listi v zvezdi: obris po višinah bi bil packa, zato meče senco stara oblika)
   function za(ic) {
     const T = API.T, def = T && T.def; if (brez() || !def || !World.rastje || !World.rastje.nova(def) || ic.constructor !== API.IChunks || ic.mat.map || ic.mat.transparent || !ic.mat.color) return null;
     const m = mere(ic), v = m && (ic.vrsta || vrsta(def.id, m)); if (m && !ic.vrsta) popis.push({ znak: m.sig, vrsta: v, h: m.h, a: m.R * m.asp / m.H, H: m.H, R: m.R, foot: m.foot, delez: m.delez, list: m.list }); if (!v) return null;
@@ -159,7 +160,7 @@
       V.dodaj = (im, cx, cz) => { let r = 0; const A = im.instanceMatrix.array; for (let j = 12; j < A.length; j += 16) r = Math.max(r, Math.hypot(A[j], A[j + 2])); if (im.instanceColor) { const C = im.instanceColor.array; osvetli(C, l); if (!ZASNEZENE[v]) umiri(C, l); if (ZASNEZENE[v]) for (let i = 0; i < C.length; i += 3) { const e = (C[i] + C[i + 1] + C[i + 2]) / 3; for (let f = 0; f < 3; f++) C[i + f] = e + (C[i + f] - e) * 0.15; } im.instanceColor.jesen = jesen(v, 2); } V.kosi.push({ im, cx, cz, r }); };
       V.matS = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); V.matS.onBeforeCompile = (sh) => { sh.uniforms.uMere = V.mere; senca(sh); }; V.matS.customProgramCacheKey = () => 'vrSenca';
       const nS = LK.visin(g.m), iS = [], polje = (n) => new THREE.BufferAttribute(new F(nS * 2 * n), n); for (let q = 0; q + 1 < nS; q++) iS.push(q * 2, q * 2 + 1, q * 2 + 3, q * 2, q * 2 + 3, q * 2 + 2); V.sA = { position: polje(3), vrx: polje(4), vry: polje(4) }; const iA = new THREE.BufferAttribute(new Uint16Array(iS), 1);   // (rob silhuete napolni drevesa(), ko so slike narejene)
-      V.senca = (sm) => { const G = sm.geometry; if (!G.boundingBox) G.computeBoundingBox(); for (const n in V.sA) G.setAttribute(n, V.sA[n]); G.setIndex(iA); sm.customDepthMaterial = V.matS; };   // (js/world.js, IChunks.addTo: mreža, ki se riše samo v senco; mere za štetje dreves ostanejo stare)
+      V.senca = (sm) => { if (PERNATE[v]) return; const G = sm.geometry; if (!G.boundingBox) G.computeBoundingBox(); for (const n in V.sA) G.setAttribute(n, V.sA[n]); G.setIndex(iA); sm.customDepthMaterial = V.matS; };   // (js/world.js, IChunks.addTo: mreža, ki se riše samo v senco; mere za štetje dreves ostanejo stare)
       S.ics.push(V); return V;
     });
   }

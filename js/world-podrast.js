@@ -61,6 +61,19 @@
     return g;
   }
 
+  /* proga, ki po gradnji prebarva ali pobere drobnarije ob cesti (Livorno, Luanda, Lombok), mora isto storiti tu: šopi in zaplate v mrežah sveta še niso.
+     f(x, y, z, c, lezi): barvo c popravi na mestu, false = stran; lezi = oglišče zaplate, sicer šop */
+  function popravi(f) {
+    const st = S; if (!st || st.konec || !st.ok) return; const c = [0, 0, 0];
+    st.L = st.L.map(L => { const M = []; for (let q = 0; q < L.length; q += 9) { for (let e = 0; e < 3; e++) c[e] = L[q + 6 + e]; if (f(L[q], L[q + 1], L[q + 2], c, false) !== false) M.push(L[q], L[q + 1], L[q + 2], L[q + 3], L[q + 4], L[q + 5], c[0], c[1], c[2]); } return M; });
+    for (const B of st.T.values()) {
+      const n = B.p.length / 3, stran = new Uint8Array(n), I = [];
+      for (let v = 0; v < n; v++) { const o = v * 4; for (let e = 0; e < 3; e++) c[e] = B.c[o + e]; if (f(B.p[v * 3], B.p[v * 3 + 1], B.p[v * 3 + 2], c, true) === false) stran[v] = 1; else for (let e = 0; e < 3; e++) B.c[o + e] = c[e]; }
+      for (let q = 0; q < B.i.length; q += 3) if (!stran[B.i[q]] && !stran[B.i[q + 1]] && !stran[B.i[q + 2]]) I.push(B.i[q], B.i[q + 1], B.i[q + 2]); B.i = I;
+    }
+    for (const [k, B] of st.T) if (!B.i.length) st.T.delete(k);
+  }
+
   /* ---------------- oblika in snov ---------------- */
   // ploskve iz slike listja vseh vrst (js/world-vrste-liki.js) v enotah (polmer 1, višina 1): travni šop, nizek grm, mlada smreka pod snegom
   const LIKI = [{ v: 'sop', R: 1, asp: 1 }, { v: 'blazina', R: 1, asp: 1 }, { v: 'smrecica', R: 0.36, asp: 0.36 }, null, { v: 'praprotka', R: 1, asp: 1 }, { v: 'agava', R: 1, asp: 0.9 }], IGLICE = [0.2, 0.29, 0.21], SNEG = [0.94, 0.97, 1];
@@ -97,7 +110,7 @@
     m.customProgramCacheKey = () => 'podrast' + vr; return m;
   }
 
-  // gola tla: prosojna, brez pisanja globine, malo nad tlemi; šum (dve velikosti) naredi neraven rob in lisasto sredino
+  // gola tla: prosojna, brez pisanja globine, na višini, kot jo da graditelj; šum (dve velikosti) naredi neraven rob in lisasto sredino
   function snovTal() {
     const m = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); m.name = 'podrast-tla';
     m.onBeforeCompile = (sh) => {
@@ -207,5 +220,5 @@
 
   // enota rastlinja z visokogorja (btPlantGeo v js/world-beartooth.js, zamrznjena proga, zato dodatek tu in pri klicateljih): trava (0) je šop, cvetje (1) zvezdice
   function enota(k, g) { if (k === 0) { g.sop = 0.75; g.sopB = [0.44, 0.5, 0.26]; } return (k === 1 && cvetje(false)) || g; }
-  World.podrast = { sop, cvetje, enota, kos, finish, DOMET, NAJVEC, stanje: () => S };
+  World.podrast = { sop, cvetje, enota, kos, popravi, finish, DOMET, NAJVEC, stanje: () => S };
 })();

@@ -609,10 +609,11 @@
   // their greens go over to the dry season's straw and dust, save where the ground is green
   function lbSuho(root) {
     const TL = lbTla(); let n = 0;
+    const suho = (x, z, r, g, b) => { const t = sstep(0.8, 1.1, g / Math.max(r, 0.01)) * (1 - 0.55 * (TL ? TL(x, z, 3) : 0)); if (t <= 0) return null; const L = (0.3 * r + 0.59 * g + 0.11 * b) * 0.55 + 0.23; return [lerp(r, L * 1.16, t), lerp(g, L * 1.0, t), lerp(b, L * 0.74, t)]; };
+    if (World.podrast) World.podrast.popravi((x, y, z, c) => { const e = suho(x, z, c[0], c[1], c[2]); if (e) for (let j = 0; j < 3; j++) c[j] = e[j]; });   // (the tufts and patches of js/world-podrast.js)
     root.traverse((m) => { if (!m.isMesh || !m.userData.rob) return;
       const C = m.geometry.attributes.color, A = m.geometry.attributes.position; if (!C) return;
-      for (let k = 0; k < C.count; k++) { const r = C.getX(k), g = C.getY(k), b = C.getZ(k), t = sstep(0.8, 1.1, g / Math.max(r, 0.01)) * (1 - 0.55 * (TL ? TL(A.getX(k), A.getZ(k), 3) : 0)); if (t <= 0) continue;
-        const L = (0.3 * r + 0.59 * g + 0.11 * b) * 0.55 + 0.23; C.setXYZ(k, lerp(r, L * 1.16, t), lerp(g, L * 1.0, t), lerp(b, L * 0.74, t)); n++; }
+      for (let k = 0; k < C.count; k++) { const e = suho(A.getX(k), A.getZ(k), C.getX(k), C.getY(k), C.getZ(k)); if (e) { C.setXYZ(k, e[0], e[1], e[2]); n++; } }
       C.needsUpdate = true; });
     return n;
   }
