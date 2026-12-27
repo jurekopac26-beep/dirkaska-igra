@@ -559,8 +559,8 @@
       const V = []; for (let i = 0; i < N; i++) V.push(API.rbVerge(i, side));
       const vy = (i, o) => { const v = V[W(i)]; let q = 1; while (q < v.length - 1 && o > v[q][0]) q++; const a = v[q - 1], b = v[q]; return a[1] + (b[1] - a[1]) * clamp((o - a[0]) / (b[0] - a[0] || 1), 0, 1); };
       // the run-off's outer edge and its height there, as the shared builder draws them (roTaper)
-      const out = new Float32Array(N), hO = new Float32Array(N).fill(0.028);
-      for (let i = 0; i < N; i++) { let k = 0; if (flag[i]) { k = 1; while (k < nT && flag[W(i + k)] && flag[W(i - k)]) k++; } if (!k) continue; let t = k / nT; t = t * t * (3 - 2 * t); out[i] = lerp(inn + 0.1, bar[i] - 0.7, t); hO[i] = Math.max(0.028, vy(i, out[i]) + 0.03); }
+      const rob = API.roRob(flag, bar, T.w + 0.15, nT, Math.round(API.rbLook.lusail.roMehko / ds)), out = new Float32Array(N), hO = new Float32Array(N).fill(0.028);
+      for (let i = 0; i < N; i++) { if (!flag[i]) continue; out[i] = Math.max(inn + 0.1, rob[i]); hO[i] = Math.max(0.028, vy(i, out[i]) + 0.03); }
       for (let q = 0; q < 2 * N; q++) { const i = q % N, j = W(i + 1), a = N - 1 - i, b = W(a - 1); if (flag[j]) hO[j] = Math.max(hO[j], hO[i] - 0.012); if (flag[b]) hO[b] = Math.max(hO[b], hO[a] - 0.012); }
       const ry = (i, o) => { const k = W(i), a = Math.min(T.w, inn); return 0.04 + (hO[k] - 0.028) * clamp((o - a) / (out[k] - a || 1), 0, 1); };
       // stretches of samples where ok holds, as lists (the lap's seam cut)
@@ -644,7 +644,7 @@
     lusail: { ban: LU_BAN, at: LU_AT, nums: 16, numC: ['#8a1538', '#fff', '#fff'], shirts: LU_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.6, 1.2, 2.3], gravel: false, noVid: true,
       pitBox: [-290, 100, 1], vg: LU_TURF, mow: 0.001, verge: luVerge,   // (the pit building on the right of the main straight; the green verges by the track artificial grass: no mowing stripes; no farms in the desert)
       curbTex: luCurb, garDoors: true, fence: { sides: [-1, 1], col: [0.55, 0.57, 0.6], top: 4.2, post: [0.6, 0.61, 0.64] },   // (two garage doors to a 10 m bay: 50 garages since 2023; the chain link galvanised grey, not white)
-      wear: [-1e9, 1e9, 0], roTaper: [14, 10],   // (the whole track resurfaced in 2023: no cracks nor patches; the run-offs' ends run out along the track, not cut square across)
+      wear: [-1e9, 1e9, 0], roTaper: [14, 10], roMehko: 10,   // (the whole track resurfaced in 2023: no cracks nor patches; the run-offs' ends run out along the track, not cut square across)
       woods: LU_WOODS, extra: luExtra, ground: luGround, lane: true, fl: { qa: QA }, ck: 1,   // (ck: 1, the shared builder's 128 m chunks, not twice as big: with 256 m ones the busiest place on the phone tier, the esses after the first corners (x 345, z -569), drew 896k vertices of the budget's 900k; with 128 m ones more of the circuit falls outside the view: 613k there, at most 240 draw calls against 241; tests/browser/perf.test.mjs, 29. 11. 2026)
       flags: { stand: [{ qa: 0.8, tm: 0.2 }, { qa: 0.7, tm: 0.2, rb: 0.1 }], ga: { qa: 0.75, tm: 0.25 }, camp: { qa: 0.85, tm: 0.15 }, pole: 'qa', podium: 'qa' },
       vid: [], poles: [-280, 115, -1], runoff: ['LUSAIL', 'QATAR', 'DOHA'], gbEase: 12, kerbMin: 8, straight: [-560, -320, -1],

@@ -456,6 +456,15 @@
   // (dno: how far below the road the last row may lie at the most. The frozen tracks keep the -0.4 m (T.robDno unset), so the ribbon's end hangs in
   // the air where the ground falls away; the others follow the ground down, an embankment's face under the fence: T.robDno, set by buildRbring.
   // The props' floor passes -0.4 itself: what a knocked post lands on is the same as before)
+  // the outer edge of a run-off with LK.roMehko (m), the drawing only: each end runs out over nT samples as in roTaper, then the line is evened
+  // out over R samples each way, so it neither breaks where it meets the barrier's line nor starts with a corner (the end begins R samples later
+  // for that); never nearer the barrier than 0.7 m. For the shared builder and for a track's own marks on the run-off (Lusail)
+  API.roRob = (flag, bar, inn, nT, R) => {
+    const N = flag.length, a = new Float32Array(N), out = new Float32Array(N), W = (i) => ((i % N) + N) % N;
+    for (let i = 0; i < N; i++) { let k = 0; if (flag[i]) { k = 1; while (k < nT + R && flag[W(i + k)] && flag[W(i - k)]) k++; } a[i] = lerp(inn, Math.max(inn, bar[i] - 0.7), sstep(0, 1, Math.max(0, k - R) / nT)); }
+    for (let i = 0; i < N; i++) { let s = 0, g = 0; for (let q = -R; q <= R; q++) { const v = R + 1 - Math.abs(q); s += v * a[W(i + q)]; g += v; } out[i] = flag[i] ? Math.max(inn, Math.min(s / g, bar[i] - 0.7)) : inn; }
+    return out;
+  };
   function rbVerge(i, side, dno = T.robDno == null ? -0.4 : T.robDno) {
     const w = T.w, bar = side > 0 ? T.br[i] : T.bl[i], y = T.hy[i], bk = T.bank ? (q) => nrBankY(i, q) : () => 0, lift = (o, h) => { const q = side * o; return [o, Math.max(h, nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) + 0.06 - y - bk(q))]; };   // (bk: a banked corner's tilt, Zandvoort: the rows are above the banked surface, Pt adds it)
     return [[w, 0.0], [w + 1.2, -0.04], lift(Math.max(w + 1.8, bar - 0.4), -0.1), lift(bar + 0.8, -0.16), lift(bar + (T.robRe && dno < -9 ? T.robRe(i, side) : 3.2), dno)];   // (robRe: a track's own reach of the last row, where another leg's barrier stands closer; js/world-batangas.js)
@@ -637,11 +646,11 @@
       // square across, the green band moves out round a kerb over this many metres instead of in one step]; the outer edge rides over the verge
       // where that rises onto the ground by the barrier (else a wedge of grass came through the asphalt)
       const roTaper = (flag, bar, side) => {
-        const kb = kerb[side > 0 ? 1 : 0], nT = Math.max(1, Math.round(LK.roTaper[0] / ds)), nB = Math.max(1, Math.round(LK.roTaper[1] / ds)), out = new Float32Array(N), hO = new Float32Array(N).fill(0.028), inn = new Float32Array(N), band = new Float32Array(N), f = new Float32Array(N);
+        const kb = kerb[side > 0 ? 1 : 0], nT = Math.max(1, Math.round(LK.roTaper[0] / ds)), nB = Math.max(1, Math.round(LK.roTaper[1] / ds)), out = new Float32Array(N), hO = new Float32Array(N).fill(0.028), inn = new Float32Array(N), band = new Float32Array(N), f = new Float32Array(N), own = LK.roMehko ? API.roRob(flag, bar, w + 0.15, nT, Math.round(LK.roMehko / ds)) : null;
         for (let i = 0; i < N; i++) {
           inn[i] = w + (kb[i] ? T.curbW : 0.05);
           let k = 0; if (flag[i]) { k = 1; while (k < nT && flag[(i + k) % N] && flag[(i - k + N) % N]) k++; }   // (samples to the nearer end)
-          f[i] = k ? sstep(0, 1, k / nT) : 0; out[i] = lerp(inn[i] + 0.1, bar[i] - 0.7, f[i]);
+          f[i] = k ? sstep(0, 1, k / nT) : 0; out[i] = own ? Math.max(inn[i] + 0.1, own[i]) : lerp(inn[i] + 0.1, bar[i] - 0.7, f[i]);
           let m = nB; for (let q = 0; q < nB; q++) if (kb[(i + q) % N] || kb[(i - q + N) % N]) { m = q; break; }   // (samples to the nearest kerb)
           band[i] = w + lerp(T.curbW, 0.05, sstep(0, 1, m / nB));
           if (k) { const pr = rbVerge(i, side), [o1, h1] = pr[1], [o2, h2] = pr[2]; hO[i] = Math.max(0.028, h1 + (h2 - h1) * clamp((out[i] - o1) / (o2 - o1), 0, 1) + 0.03); }
