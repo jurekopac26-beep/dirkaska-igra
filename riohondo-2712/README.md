@@ -16,3 +16,7 @@ Levo prej (`09a10dd23`), desno potem (`3d5e08439`), kamera za avtom, 440, 1500, 
 ## Krog 5 (materiali od blizu: robniki, tabor, stiki ograj)
 
 `krog5-dan.jpg` in `krog5-dez.jpg`: levo krog 4 (`266ff59f3`), desno krog 5 (`9c7c02d42`), točke 440, 1255, 2700 in 3010 m, kamera za avtom.
+
+## Krog 6 (druga primerjava z resničnostjo: zelena črta, robnik, grmi)
+
+`krog6-dan.jpg` in `krog6-dez.jpg`: levo krog 5 (`9c7c02d42`), desno krog 6 (`d3ab682ef`), točke 440, 1255, 2700 in 3010 m; `krog6-dan-vec.jpg`: še 60, 3500, 4000 in 4500 m, suho. Kamera za avtom.
