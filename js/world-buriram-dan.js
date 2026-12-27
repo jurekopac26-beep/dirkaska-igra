@@ -141,12 +141,12 @@
           for (let u = 0; u < 7; u++) { const p = pt(d0 - 7 + (u % 4) * 4.4 + (u > 3 ? 2 : 0) + (R() - 0.5), side, e0 + (u > 3 ? -1.4 : 1.2) + (R() - 0.5) * 0.8); if (!free(p, 1.4, 1.6)) continue; claim(p, 1.4); table(p, R() < 0.75 ? UMB[(k + w + u) % 5] : null); } });
       });
       // water lilies in beds along the pond's margin (common on the still ponds of the plateau; their places are an estimate): flat leaves on the water, a few pink flowers
-      const LK = API.rbLook.buriram.ribnik, ponds = LK ? LK() : [], P = API.NR;
+      const LK = API.rbLook.buriram.ribnik, ponds = LK ? LK() : [], P = API.NR; const most = API.LOD && API.LOD.tier === 0 ? 300 : 640;
       for (const W of ponds) { const [x0, x1, z0, z1] = W.b;
-        for (let m = 0; m < 14000 && st.pads < 700; m++) { const x = x0 + R() * (x1 - x0), z = z0 + R() * (z1 - z0); if (!API.inPoly(W.poly, x, z)) continue;
+        for (let m = 0; m < 14000 && st.pads < most; m++) { const x = x0 + R() * (x1 - x0), z = z0 + R() * (z1 - z0); if (!API.inPoly(W.poly, x, z)) continue;
           const e = API.polyDist(W.poly, x, z); if (e < 1.2 || e > 16 || P.n2(x * 0.9 + 20, z * 0.9) < 0.5 || nrGround(x, z) > W.lvl - 0.1 || API.nrDist(x, z) > 62) continue;
-          const g = scen.get(x, z), r = 0.32 + R() * 0.42, a0 = R() * TAU, y = W.lvl + 0.05 + R() * 0.02, c = pick(PAD), V = (q) => [x + Math.cos(a0 + q * 0.97) * r, y, z + Math.sin(a0 + q * 0.97) * r];   // (a notch where the leaf is split)
-          for (let q = 0; q < 6; q++) g.triO([x, y, z], V(q), V(q + 1), c, [x, y - 1, z]);
+          const g = scen.get(x, z), r = 0.32 + R() * 0.42, a0 = R() * TAU, y = W.lvl + 0.05 + R() * 0.02, c = pick(PAD), V = (q) => [x + Math.cos(a0 + q * 1.16) * r, y, z + Math.sin(a0 + q * 1.16) * r];   // (a notch where the leaf is split)
+          for (let q = 0; q < 5; q++) g.triO([x, y, z], V(q), V(q + 1), c, [x, y - 1, z]);
           if (R() < 0.14) { const f = [0.88, 0.36, 0.56]; cone(g, x + r, y, z, 0.24, 0.3, 5, f, [0.98, 0.78, 0.86], 0); }
           st.pads++; } }
     }
