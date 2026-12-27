@@ -921,7 +921,7 @@ const World = (function () {
   const liveW = () => !!(World.voda && T && T.def && World.voda.live(T.def));
   function waterMat(tex, o) {
     o = o || {};
-    if (!o.sky && liveW()) return World.voda.mat(tex, o, T.def);
+    if (!o.sky && !o.svoja && liveW()) return World.voda.mat(tex, o, T.def);   // (svoja: the builder writes its own water into this one's shader, js/world-koror-obala.js)
     const f3 = (v) => (+v).toFixed(3), L = o.len || 1, A = o.amp == null ? 1 : o.amp, band = !!o.band, refl = o.refl || 0.55, shal = o.shal == null ? 0.5 : o.shal, surf = o.surf || 0, land = o.land || 0, lap = o.lap == null ? 1 : o.lap, sky = o.sky || null;   // (sky: { tex: rioSkyTex's skyline, col: the haze's colour }: the mountains mirrored)
     const wav = W_WAV.map(([dx, dz, l, n, a]) => { const f = TAU / (l * L);
       return 'wG += ' + f3(a * L * f * A) + ' * vec2( ' + f3(dx) + ', ' + f3(dz) + ' ) * cos( dot( wP, vec2( ' + f3(dx * f) + ', ' + f3(dz * f) + ' ) ) + wPh * ' + Math.max(1, Math.round(n / Math.sqrt(L))) + '.0 );'; }).join('\n');
