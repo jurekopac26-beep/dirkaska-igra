@@ -290,6 +290,41 @@
     });
   }
 
+  // the teams' roof on that yard (the user's choice, 27. 12. 2026; no source shows it: its shape is an estimate): low, pale sheets on thin steel
+  // posts, in two pieces, where the yard is deep enough behind the garages (their back wall 27 m past the pits' barrier)
+  const RF = { in: 28.2, edge: 1, deep: 8.5, least: 3, h: 3.5, fall: 0.35 };   // (from the barrier; off the yard's edge; at most and at least deep; over the ground, falling outwards)
+  function btRoofRows() {   // its pieces: rows every metre of [the inner edge, the outer edge], the points on the plan
+    const T = API.T, out = []; let cur = null;
+    yard.forEach(([i, w], n) => {
+      const o1 = w - RF.edge, o0 = Math.max(RF.in, o1 - RF.deep), at = (o) => [T.px[i] + T.nx[i] * (T.br[i] + o), T.pz[i] + T.nz[i] * (T.br[i] + o)];
+      if (!w || n < 2 || o1 - o0 < RF.least) { cur = null; return; }
+      const r = [at(o0), at(o1)]; if (!cur) { out.push(cur = [r]); return; }
+      const p = cur[cur.length - 1]; for (let k = 1; k <= 3; k++) cur.push(r.map((e, m) => [lerp(p[m][0], e[0], k / 3), lerp(p[m][1], e[1], k / 3)]));
+    });
+    return out.filter(a => a.length > 9);
+  }
+  function btRoof(o, st) {
+    const { scen } = o, TOP = [0.87, 0.89, 0.85], FAS = [0.8, 0.83, 0.79], UND = [0.5, 0.52, 0.5], STL = [0.45, 0.47, 0.48]; st.roof = 0;
+    for (const rows of btRoofRows()) {
+      const m = rows.length - 1, gy = rows.map(r => Math.max(...r.map(e => btTop(e[0], e[1])))), y = gy.map((_, k) => { const a = gy.slice(Math.max(0, k - 12), k + 13); return RF.h + a.reduce((p, e) => p + e, 0) / a.length; });   // (its height smoothed along it)
+      const P = (k, u, d) => { const [a, b] = rows[k]; return [lerp(a[0], b[0], u), y[k] - RF.fall * u - d, lerp(a[1], b[1], u)]; };
+      for (let k = 0; k < m; k++) {
+        const c = P(k, 0.5, 0), g = scen.get(c[0], c[2]), v = (k % 2 ? 0.97 : 1) * (0.92 + 0.14 * BT_P.n4(c[0] * 1.9 + 12, c[2] * 1.9)), j = k + 3;
+        g.quadO(P(k, 0, 0), P(k, 1, 0), P(k + 1, 1, 0), P(k + 1, 0, 0), TOP.map(e => e * v), [c[0], c[1] - 9, c[2]]);   // (sheets a metre wide)
+        if (k % 3) continue;   // (below and along the edges in pieces of 3 m, the rows' own straight steps)
+        g.quadO(P(k, 0, 0.18), P(k, 1, 0.18), P(j, 1, 0.18), P(j, 0, 0.18), UND, [c[0], c[1] + 9, c[2]]);
+        for (const u of [0, 1]) g.quadO(P(k, u, 0), P(k, u, 0.26), P(j, u, 0.26), P(j, u, 0), FAS, P(k, 0.5, 0.1));
+      }
+      for (const [k, j] of [[0, 1], [m, m - 1]]) { const c = P(k, 0.5, 0); scen.get(c[0], c[2]).quadO(P(k, 0, 0), P(k, 0, 0.26), P(k, 1, 0.26), P(k, 1, 0), FAS, P(j, 0.5, 0.1)); }
+      const n = Math.max(1, Math.round(m / 7));
+      for (let e = 0; e <= n; e++) for (const u of [0.05, 0.95]) {   // the posts, some 7 m apart
+        const k = Math.min(m, Math.max(0, Math.round(e / n * (m - 1) + 0.5))), t = P(k, u, 0.15), b = btTop(t[0], t[2]) - 0.2, g = scen.get(t[0], t[2]), C = [[0, 1.2], [1, -0.6], [-1, -0.6]].map(([a, d]) => [t[0] + a * 0.09, t[2] + d * 0.09]);
+        for (let f = 0; f < 3; f++) { const A = C[f], B = C[(f + 1) % 3]; g.quadO([A[0], b, A[1]], [B[0], b, B[1]], [B[0], t[1], B[1]], [A[0], t[1], A[1]], STL, [t[0], (b + t[1]) / 2, t[2]]); }
+      }
+      st.roof++;
+    }
+  }
+
   // the horizon (def.far, Riverside's rsFar): the plateau's fields and groves, the wooded hills and the mountains of Batangas, in the humid
   // haze (the sea and the lake far below the plateau's rim: green-blue)
   const btFarCol = (h, d) => {
@@ -620,6 +655,7 @@
     btWays(o, sk.trk || [], 1.75, [0.7, 0.55, 0.58], tex.sand, 'batangas dirt tracks', st, (rb) => btYard(rb), true);
     btLink(o, st);
     btFoot(o, st);
+    btRoof(o, st);
     const b6 = sk.bld || [];
     for (let k = 0; k < b6.length; k += 6) {
       if (b6[k] === 62.9 && b6[k + 1] === -60.2) continue;   // (the third of the pit buildings: a garage of the complex, LK.pitGaps)

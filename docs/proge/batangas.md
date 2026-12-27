@@ -92,7 +92,7 @@ Dirkališče na planoti province Batangas južno od Manile pri Rosariu, v pravi 
   - *Izris* (`perf.test.mjs`, telefon): prej 212 klicev (največ 242) in 694 tisoč oglišč (največ 734 tisoč), potem 213 (241) in 711 (757).
   - *Slike pred/po:* veja `slike/batangas-2512`. *Golden:* potreben za `batangas`.
   - *Neogledano:* šest fotografij dirkališča na Wikimedia Commons (CC BY 4.0 in CC BY-SA 3.0/4.0) iz tega okolja ni bilo dosegljivih; licence so preverjene, vsebina ne.
-  - *Vprašanje:* desno od ciljne ravnine (−180 do +30 m) je na posnetkih po letu 2022 skoraj bela ploskev, dolga ~200 m. **A** svetel beton (narejeno); **B** svetla streha nad prostorom za ekipe. Pri 10 m se tega ne vidi.
+  - *Vprašanje:* desno od ciljne ravnine (−180 do +30 m) je na posnetkih po letu 2022 skoraj bela ploskev, dolga ~200 m. **A** svetel beton; **B** svetla streha nad prostorom za ekipe. Pri 10 m se tega ne vidi. *Odločitev uporabnika 27. 12. 2026 (vprašanje 663):* **B**, narejeno v krogu 5.
 - **Posodobitev 27. 12. 2026 (krog 2: zemlja na izletnih conah):** izhodišče `proge/batangas-posodobitev-2512` (`01f092a27`) in popravek rastja `f4fc3ba68` na svežem `main`. Os, višine, ograji in oprijem so enaki; spremenjen je samo izris v `js/world-batangas.js`.
   - *Zemlja:* cone imajo svojo sliko (grude, kamenčki, razpoke, šopi suhih stebel; `btEarthTex`) namesto zabrisanega peska.
   - *Sledi pnevmatik:* pari vtisnjenih sledi, ki zapeljejo z robnika v zemljo in se vrnejo (`btTracks`, ena mreža). Kje ležijo in koliko jih je, je **ocena**.
@@ -112,5 +112,11 @@ Dirkališče na planoti province Batangas južno od Manile pri Rosariu, v pravi 
   - *Odprto:* teren ob ograji je na nekaj mestih do 0,95 m nad cesto, čeprav je cona narisana kot ravna. Pravi popravek so višine (`btPad`), zato tu ni narejen.
   - *Izris* (`perf.test.mjs`, telefon, NIZKA): 226 klicev (največ 255), 779 tisoč oglišč (največ 831 tisoč), 1,67 ms JS na sliko; meja 837 tisoč.
   - *Slike pred/po:* veja `slike/batangas-2712`. *Golden:* potreben za `batangas`.
+- **Posodobitev 27. 12. 2026 (krog 5: streha za ekipe, po odločitvi uporabnika):** samo izris v `js/world-batangas.js`; os, višine, ograje, trki in oprijem so enaki.
+  - *Streha:* nad betonom za boksi stoji nizka svetla pločevinasta streha na tankih jeklenih stebrih, v dveh kosih (24 in 42 m), 3,5 m nad tlemi, globoka 3–8,5 m (`btRoof`). Brez napisov in ljudi. Od najbližje ograje je odmaknjena vsaj 4,2 m, od zadnje stene boksov 1 m. Vidi se z dela proge za boksi, od 1,40 do 1,63 km.
+  - *Oblika je **ocena**:* posnetki (10 m) kažejo samo skoraj belo ploskev, vira za streho ni.
+  - *Izris* (`perf.test.mjs`, telefon, NIZKA): prej 226 klicev (največ 255) in 779 tisoč oglišč (največ 831 tisoč); potem 226 (255) in 781 (833). Meja je 837 tisoč.
+  - *Preverjeno:* podnevi, v dežju, ponoči in na NIZKI; v `tests/batangas.test.js` je preverjanje kosov in odmikov.
+  - *Slike pred/po:* veja `slike/batangas-2712` (`k5-*`). *Golden:* potreben za `batangas`.
 - **Viri raziskave:** Copernicus DEM GLO-30 (ploščice N13–N14, E120–E121), ESA WorldCover 2021, © OpenStreetMap (ODbL 1.0); vsi so že v »Zaslugah« v `README.md`.
 - **Table razdalj pred ovinki** (300, 200, 100 m; `tableEnkrat` v `js/world-batangas.js`): en niz na ovinek in nobene table čez drug počasen ovinek; ostane 11 od 21 tabel skupnega graditelja (3 podvojene, 7 čez sosednji ovinek). Tri ob široki asfaltni coni (200 m pri 1.070 m, 300 in 200 m pri 3.038 in 3.138 m) stojijo tik ob stezi, 3,4 m od asfalta, in ne pri ograji (O-23-17). Ostala scena, rob trka in vožnja so enaki.

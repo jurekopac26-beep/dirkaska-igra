@@ -240,6 +240,9 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   const yard = new Function('API', 'nrNear', 'btOver', `${yd}; btYardRows(); return yard;`)({ T }, nrNear, over);
   let ye = 99, wide = 0; for (const [i, w] of yard) { if (!w) continue; wide++; for (const o of [17.6, (17.6 + w) / 2, w]) { const l = T.br[i] + o; ye = Math.min(ye, over(near(T.px[i] + T.nx[i] * l, T.pz[i] + T.nz[i] * l))); } }
   check('the yard behind the pits: at least 2 m behind every barrier, also the one of the leg behind it', wide > 60 && ye > 2, `${wide} rows, ${ye.toFixed(2)} m`);
+  const rf = cut('  const RF = {', '  function btRoof(o, st)'), roof = new Function('API', 'yard', 'lerp', `${rf}; return btRoofRows();`)({ T }, yard, lerp);
+  let re = 99, garage = 99, inside = true; for (const rows of roof) for (const r of rows) for (const [x, z] of r) { re = Math.min(re, over(near(x, z))); const n = near(x, z); if (n.lat > 0 && (n.d > T.len - 200 || n.d < 60)) garage = Math.min(garage, n.lat - T.br[n.i]); if (!yard.some(([i, w]) => w && Math.hypot(T.px[i] + T.nx[i] * (T.br[i] + w / 2) - x, T.pz[i] + T.nz[i] * (T.br[i] + w / 2) - z) < 24)) inside = false; }
+  check('the teams\' roof on the yard (the user\'s choice, 27. 12. 2026): two pieces, at least 3 m behind every barrier, clear of the garages\' back wall (27.15 m)', roof.length === 2 && roof.every(a => a.length > 15) && re > 3 && garage > 27.5 && inside, `${roof.map(a => a.length - 1).join(' and ')} m long, ${re.toFixed(2)} m, ${garage.toFixed(2)} m`);
   const gaps = /pitGaps: (\[\[[^;]*?\]\]), pitTower/.exec(src), G = gaps ? JSON.parse(gaps[1]) : [];
   check('the garages in three groups between two gaps (OSM; the fourth building behind them)', G.length === 2 && G.every(([a, b]) => a < b && a > -175 && b < 30) && G[0][1] < G[1][0] && /LK\.pitGaps/.test(fs.readFileSync(path.join(__dirname, '..', 'js', 'world-rbring.js'), 'utf8')), JSON.stringify(G));
 
