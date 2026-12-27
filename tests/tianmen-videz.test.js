@@ -82,6 +82,13 @@ let texP = null;
 {
   const P0 = THREE.BufferGeometry.prototype, d0 = P0.dispose, gone = new Set(), pairs = [];
   const out = ctx.World.build(new THREE.Scene(), T, texP, { density: 1, tier: 0 }), im = []; out.root.traverse(o => { if (o.isInstancedMesh) im.push([o, o.geometry]); });
+  // (28. 12. 2026) its lighter shaders: the picture read once for each pixel (the full ones read it 5 to 11 times, that alone doubled the frame's time), the
+  // snow in winter as there; the verge and the ground keep their grit picture on the material (tmWalls knows the old wall faces by it), without reading it
+  const lm = new Map(), sh = (m) => { const q = { uniforms: {}, vertexShader: THREE.ShaderLib.lambert.vertexShader, fragmentShader: THREE.ShaderLib.lambert.fragmentShader }; m.onBeforeCompile(q, {}); return q; };
+  out.root.traverse(o => { const m = o.material, k = o.isMesh && m.customProgramCacheKey && /tm-(lica|strme|dalj|gozdtla|pec)(0?)/.exec(m.customProgramCacheKey()); if (k) lm.set(m, k); });
+  const kinds = new Set([...lm.values()].map(k => k[1])), slabi = [...lm].filter(([m, k]) => { const q = sh(m), f = q.fragmentShader, bare = k[1] === 'strme' || k[1] === 'gozdtla';
+    return !(k[2] === '0' && (f.match(/texture2D\( uLica/g) || []).length === 1 && q.uniforms.uLica.value === out.licaTex && /TM_ZIMA > 0\.5|TM_ZIMA \)/.test(f) && m.defines && m.defines.TM_ZIMA && (!bare || (m.map && /^#undef USE_MAP/.test(f)))); }).map(([, k]) => k[0]);
+  check('low quality: the ground, the rock and the mountains from one reading of their picture', kinds.size === 5 && slabi.length === 0, `${lm.size} materials of ${kinds.size} kinds${slabi.length ? ', wrong: ' + slabi : ''}`);
   const cam = { position: new THREE.Vector3() }, seen = new Map(im.map(([o, g]) => [o, new Set([g])]));
   if (out.dyn.afterCam) for (let i = 0; i < T.px.length; i += 40) { cam.position.set(T.px[i], T.hy[i] + 5, T.pz[i]); try { out.dyn.afterCam(cam, { x: T.px[i], z: T.pz[i], y: T.hy[i] }); } catch (e) {} for (const [o] of im) seen.get(o).add(o.geometry); }
   for (const [, q] of seen) if (q.size > 1) pairs.push(...q);

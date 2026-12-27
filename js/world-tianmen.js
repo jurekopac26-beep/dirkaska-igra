@@ -1163,7 +1163,7 @@
       }
       g.putImageData(id, 0, 0); licaCan = c;
     }
-    const t = new THREE.CanvasTexture(licaCan); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+    const t = new THREE.CanvasTexture(licaCan); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = API.LOD.tier === 0 ? 1 : 4; return t;
   }
   // the faces: limestone where the attribute 'kamen' has it (the forest's clumps cut its edge), the vertex colours the green's; both pictures laid upright
   // on the wall in metres of the world, so neither is squeezed or runs down the fall line
@@ -1268,6 +1268,9 @@
         '}'].join('\n')); };
     m.customProgramCacheKey = () => key + '|tm-strme'; tmZima(m, out);
   }
+  // the valley's haze lets the forest through in places (g), as mist lying in it; uJas: 1 in clear weather, 0 where the fog ends under 175 m (tmDaljave)
+  const tmJas = (sh, out, g) => { sh.uniforms.uJas = { get value() { const p = out.root.parent, f = p && p.fog; return f ? Math.max(0, Math.min(1, (f.far - 175) / 45)) : 1; } };
+    sh.fragmentShader = 'uniform float uJas;\n' + sh.fragmentShader.replace('mix( gl_FragColor.rgb, uHz, vHz )', 'mix( gl_FragColor.rgb, uHz, vHz * mix( 1.0, 1.0 - uJas + uJas * ( 0.48 + 0.42 * smoothstep( 0.35, 0.65, ' + g + ' ) ), smoothstep( 0.6, 0.95, vHz ) ) )'); };
   // far away: the forest's light and dark in patches of ~40-250 m, the steep faces' limestone broken by it. 'lega': the point on the ground (the valley's
   // own positions are moved every frame)
   function tmDaljave(m, t, attr, out) {
@@ -1290,19 +1293,83 @@
       // the forest through, more in some places than in others, as mist lying in it
       // (in the rain and the mist the near world ends sooner, its last trees in the fog's colour: before a darker valley they would stand white, so there it
       // stays in the haze; uJas 1 in clear weather, 0 where the fog ends under 175 m)
-      if (attr) { sh.uniforms.uJas = { get value() { const p = out.root.parent, f = p && p.fog; return f ? Math.max(0, Math.min(1, (f.far - 175) / 45)) : 1; } };
-        sh.fragmentShader = 'uniform float uJas;\n' + sh.fragmentShader; }
-      if (attr) sh.fragmentShader = sh.fragmentShader.replace('mix( gl_FragColor.rgb, uHz, vHz )', 'mix( gl_FragColor.rgb, uHz, vHz * mix( 1.0, 1.0 - uJas + uJas * ( 0.48 + 0.42 * smoothstep( 0.35, 0.65, dA * 0.6 + dS * 0.4 ) ), smoothstep( 0.6, 0.95, vHz ) ) )'); };
+      if (attr) tmJas(sh, out, 'dA * 0.6 + dS * 0.4'); };
     m.customProgramCacheKey = () => key + '|tm-dalj' + (attr ? 'L' : ''); tmZima(m, out);
     m.needsUpdate = true;
   }
+  /* ---- NIZKA (28. 12. 2026): the same looks from ONE reading of the picture for each pixel. The full materials above read it 5 to 11 times, and that alone
+     made this track's frame twice as long as before them; the large patches are waves worked out at the corners here (tmVal), and the ground's and the
+     verge's own grit picture (the ground reads it up to 5 times) is left out under them. The picture is laid from the side the face looks to, with no blend between two sides ---- */
+  const TM_VAL = 'float tmVal( vec2 p ) { return 0.5 + 0.15 * ( sin( p.x + 1.7 * sin( p.y * 0.6 ) ) + sin( p.y * 1.3 + 1.3 * sin( p.x * 0.8 ) ) ); }\n',
+    TM_LO_V = TM_VAL + 'varying vec3 vLp;\nvarying vec2 vLn;\nvarying float vLb;\n',
+    TM_LO_VB = '\nvLp = position / ' + LICA_M.toFixed(1) + '; vLn = abs( normal.xz ); vLb = tmVal( ( vLp.xz + vLp.y * 0.7 ) * 4.0 );',
+    TM_LO_F = 'uniform sampler2D uLica;\nvarying vec3 vLp;\nvarying vec2 vLn;\nvarying float vLb;\n' + TM_SNEG + [
+      'vec2 tmUv( vec3 p, vec2 n ) { return dot( n, n ) < 0.67 ? p.xz * 1.6 : n.x > n.y ? p.zy : p.xy; }',
+      'vec3 tmTla0( vec3 t, vec3 c, float s ) {',
+      '  if ( TM_ZIMA > 0.5 ) return mix( tmBel( t.g ), vec3( 0.2, 0.205, 0.175 ), 0.6 * smoothstep( 0.6, 0.72, t.g * 0.6 + t.b * 0.4 ) );',
+      '  float k = clamp( ( t.b * 0.5 + vLb * 0.25 + ( 0.5 - t.g ) * 0.8 + s * 0.4 - 0.44 ) * 6.0, 0.0, 1.0 );',
+      '  return mix( c * ( 0.12 + 1.6 * t.g ), vec3( 0.175, 0.147, 0.104 ) * ( 0.55 + 0.9 * t.g ), k * 0.7 );',
+      '}',
+      'vec3 tmStena0( vec3 t, vec3 c, float k ) {',   // (k: how much rock)
+      '  vec3 r = vec3( 0.588, 0.565, 0.512 ) * ( 0.25 + 1.15 * t.r );',
+      '  return mix( mix( c * ( 0.1 + 1.8 * t.g ), vec3( 0.36, 0.385, 0.37 ) * ( 0.4 + 1.2 * t.g ), TM_ZIMA * 0.75 ) * ( 0.7 + 0.6 * vLb ), tmSneg( r, 1.0 - length( vLn ), t.r, t.g ), clamp( ( k - ( t.g - 0.5 ) * 0.9 - 0.42 ) * 6.0, 0.0, 1.0 ) );',
+      '}\n'].join('\n');
+  const TM_LO = {
+    lica: { v: 'attribute float kamen;\nvarying float vKam;\n', vb: ' vKam = kamen + ( vLb - 0.5 ) * 1.1 + 0.1;', f: 'varying float vKam;\n', c: [
+      'vec3 lT = texture2D( uLica, tmUv( vLp, vLn ) ).rgb;',
+      'diffuseColor.rgb = dot( vLn, vLn ) < 0.67 ? mix( tmTla0( lT, vColor * 0.85, 0.2 ), tmStena0( lT, vColor, vKam ), step( 0.75, vKam ) ) : tmStena0( lT, vColor, vKam );'] },
+    strme: { c: ['#include <color_fragment>',
+      'if ( vSteep < 1.5 ) {',
+      '  vec3 lT = texture2D( uLica, vSteep > 0.3 ? tmUv( vLp, vLn ) : vLp.xz * 1.6 ).rgb;',
+      '  float lS = max( vColor.r, max( vColor.g, vColor.b ) ), lW = clamp( vSteep * 1.8 - 0.09, 0.0, 1.0 ), fW = clamp( ( ( vColor.g - vColor.b ) / max( vColor.g, 0.01 ) - 0.12 ) * 7.0, 0.0, 1.0 );',
+      '  vec3 lG = mix( tmTla0( lT, min( vColor, vec3( 0.21, 0.27, 0.15 ) ), 0.3 ), tmStena0( lT, mix( vColor, vec3( 0.15, 0.2, 0.105 ), clamp( ( lS - 0.24 ) * 6.0, 0.0, 1.0 ) ), clamp( ( lS - 0.2 ) * 2.4, 0.0, 1.0 ) * 0.75 + ( vLb - 0.5 ) * 0.9 ), clamp( ( dot( vLn, vLn ) + ( lT.g - 0.5 ) * 0.5 - 0.42 ) * 3.0, 0.0, 1.0 ) );',
+      '  diffuseColor.rgb = mix( diffuseColor.rgb * ( 0.62 + 0.55 * lT.g ), lG, max( lW, fW ) );',
+      '}'] },
+    gozdtla: { c: [
+      'float gR = ( vColor.g - vColor.b ) / max( vColor.g, 0.01 ), gU = 1.0 - dot( vLn, vLn ); vec3 lT = texture2D( uLica, vLp.xz * 1.8 ).rgb; float gN = lT.g * 0.6 + lT.b * 0.4;',
+      'float gF = clamp( ( gR - 0.11 + ( gN - 0.5 ) * 0.45 ) * 16.0 + 0.5, 0.0, 1.0 ) * clamp( gR * 20.0, 0.0, 1.0 ) * step( 0.25, gU );',
+      'float gP = clamp( ( gR + 0.075 ) * 28.0, 0.0, 1.0 ) * step( 0.7, gU ) * ( 1.0 - clamp( ( vColor.r - 0.52 ) * 16.0, 0.0, 1.0 ) );',
+      'diffuseColor.rgb = mix( mix( vColor, vec3( 0.485, 0.48, 0.465 ), gP ) * ( 0.62 + 0.58 * gN ), tmTla0( lT, vColor * 0.85, 0.25 ), gF );'] },
+    pec: { v: 'attribute float kamen;\nvarying float vKam;\nvarying float vNy;\n', vb: ' vKam = kamen; vNy = normal.y;', f: 'varying float vKam;\nvarying float vNy;\n', c: ['#include <color_fragment>',
+      'if ( vKam > 0.5 ) {',
+      '  vec3 lT = texture2D( uLica, tmUv( vLp, vLn ) * 1.7 ).rgb; float lM = clamp( ( vNy * 0.75 + ( lT.b - 0.5 ) * 0.9 + ( lT.g - 0.5 ) * 0.5 - 0.45 ) * 6.0, 0.0, 1.0 );',
+      '  diffuseColor.rgb = mix( vec3( 0.55, 0.53, 0.48 ) * ( 0.2 + 1.15 * lT.r ), vec3( 0.150, 0.190, 0.105 ) * ( 0.25 + 1.5 * lT.g ), lM * 0.85 * ( 1.0 - TM_ZIMA ) );',
+      '  diffuseColor.rgb = tmSneg( diffuseColor.rgb, vNy * 0.8, lT.r, lT.g );',
+      '}'] },
+  };
+  function tmNizka(m, t, kind, out) {
+    const ob = m.onBeforeCompile, key = m.customProgramCacheKey(), K = TM_LO[kind], own = kind === 'lica' || kind === 'gozdtla'; const bare = kind === 'strme' || kind === 'gozdtla';   // (the grit picture stays on the material, tmWalls knows the verge by it; only its readings go)
+    m.onBeforeCompile = (sh, r) => { if (!own) ob.call(m, sh, r); sh.uniforms.uLica = { value: t };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + (K.v || '') + TM_LO_V).replace('#include <begin_vertex>', '#include <begin_vertex>' + TM_LO_VB + (K.vb || ''));
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + (K.f || '') + TM_LO_F).replace('#include <color_fragment>', K.c.join('\n')); if (bare) sh.fragmentShader = '#undef USE_MAP\n' + sh.fragmentShader; };
+    m.customProgramCacheKey = () => (own ? '' : key + '|') + 'tm-' + kind + '0'; tmZima(m, out); m.needsUpdate = true; return m;
+  }
+  // (far away: the patches at the corners, on each pixel only the crowns and the rock's beds, one reading)
+  function tmDaljave0(m, t, attr, out) {
+    const ob = m.onBeforeCompile, key = m.customProgramCacheKey();
+    m.onBeforeCompile = (sh, r) => { ob.call(m, sh, r); sh.uniforms.uLica = { value: t };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + (attr ? 'attribute vec3 lega;\n' : '') + TM_VAL + 'varying vec2 vLu;\nvarying vec3 vLd;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 vLg = ' + (attr ? 'lega' : 'position') + '; vLu = ( vLg.xz + vLg.y * vec2( 0.8, 0.6 ) ) / 97.0;\n' + [
+          'float dA = tmVal( vLg.xz * 0.03 ), dB = tmVal( vLg.zx * 0.13 + 2.0 ), dS = tmVal( vec2( ( vLg.x + vLg.z ) * 0.045, vLg.y * 0.05 ) );',
+          'vLd = vec3( ( dS - 0.5 ) * 0.5 + ( dB - 0.5 ) * 0.25, 0.25 + 0.9 * dA + 0.6 * dB, dA * 0.6 + dS * 0.4 );'].join('\n'));
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uLica;\nvarying vec2 vLu;\nvarying vec3 vLd;').replace('#include <color_fragment>', [
+        '#include <color_fragment>',
+        'vec3 lT = texture2D( uLica, vLu ).rgb;',
+        'float dK = clamp( ( diffuseColor.r - diffuseColor.g * 0.86 + vLd.x - ( lT.g - 0.5 ) * 0.35 - 0.07 ) * 11.0, 0.0, 1.0 );',
+        'if ( TM_ZIMA > 0.5 ) diffuseColor.rgb = mix( mix( vec3( 0.30, 0.335, 0.32 ), vec3( 0.80, 0.84, 0.89 ), smoothstep( 0.36, 0.6, lT.g + ( vLd.z - 0.5 ) * 0.4 ) ), mix( vec3( 0.46, 0.465, 0.46 ) * ( 0.7 + 0.5 * lT.r ), vec3( 0.80, 0.84, 0.89 ), smoothstep( 0.5, 0.72, lT.r * 0.5 + vLd.z * 0.5 ) ), min( dK, smoothstep( 0.5, 0.62, vLd.x + 0.5 ) ) );',
+        'else diffuseColor.rgb = mix( vec3( 0.150, 0.205, 0.118 ) * ( 0.3 + 1.4 * lT.g ), vec3( 0.45, 0.455, 0.42 ) * ( 0.3 + 1.05 * lT.r ), dK ) * vLd.y;'].join('\n'));
+      if (attr) tmJas(sh, out, 'vLd.z'); };
+    m.customProgramCacheKey = () => key + '|tm-dalj0' + (attr ? 'L' : ''); tmZima(m, out);
+    m.needsUpdate = true;
+  }
   function tmLica(out) {
+    const lo = API.LOD.tier === 0, dalj = lo ? tmDaljave0 : tmDaljave;   // (NIZKA: one reading for each pixel)
     const root = out.root, own = Object.prototype.hasOwnProperty.call(root, 'add'), add0 = root.add; let mat = null; const L = out.marks.lica = { faces: 0, far: 0, valley: 0 };
     const tx = () => out.licaTex || (out.ownTex.push(out.licaTex = tmLicaTex()), out.licaTex);
-    root.children.forEach(o => { if (o.userData.daljave && !o.material.userData.lica) { o.material.userData.lica = 1; tmDaljave(o.material, tx(), false, out); L.far++; } });
-    out.ground.traverse(o => { if (o.isMesh && o.geometry.attributes.steep && !o.material.userData.lica) { o.material.userData.lica = 1; tmStrme(o.material, tx(), out); L.ground = (L.ground || 0) + 1; } });
-    if (out.bankinaMat) { tmGozdTla(out.bankinaMat, tx(), out); L.bankina = 1; }
-    if (out.matV && out.marks.pecKamen) { tmPecina(out.matV, tx(), out); L.pec = out.marks.pecKamen; }
+    root.children.forEach(o => { if (o.userData.daljave && !o.material.userData.lica) { o.material.userData.lica = 1; dalj(o.material, tx(), false, out); L.far++; } });
+    out.ground.traverse(o => { if (o.isMesh && o.geometry.attributes.steep && !o.material.userData.lica) { o.material.userData.lica = 1; if (lo) tmNizka(o.material, tx(), 'strme', out); else tmStrme(o.material, tx(), out); L.ground = (L.ground || 0) + 1; } });
+    if (out.bankinaMat) { if (lo) tmNizka(out.bankinaMat, tx(), 'gozdtla', out); else tmGozdTla(out.bankinaMat, tx(), out); L.bankina = 1; }
+    if (out.matV && out.marks.pecKamen) { if (lo) tmNizka(out.matV, tx(), 'pec', out); else tmPecina(out.matV, tx(), out); L.pec = out.marks.pecKamen; }
     const face = (o) => { const g = o.geometry, p = g.attributes.position, n = g.attributes.normal, c = g.attributes.color, kam = new Float32Array(p.count), P = API.VR, H = TMT || [1, 1, 1];
       for (let k = 0; k < p.count; k++) { const x = p.getX(k), y = p.getY(k), z = p.getZ(k), ny = Math.abs(n.getY(k)), fo = vrLCf(x, z, 0), bare = vrLCf(x, z, 2);
         // (the steepest, ~65 degrees and more, bares its rock in patches, less under WorldCover's forest)
@@ -1310,12 +1377,12 @@
         const q = 0.86 + 0.28 * P.n2(x * 0.09 + y * 0.05, z * 0.09), s = 1 - fo;
         c.setXYZ(k, lerp(0.175, 0.27, s) * q * H[0], lerp(0.225, 0.3, s) * q * H[1], lerp(0.115, 0.15, s) * q * H[2]); }
       g.setAttribute('kamen', new THREE.BufferAttribute(kam, 1)); c.needsUpdate = true;
-      o.material = mat || (mat = tmLicaMat(tx(), out)); o.userData.lica = true; L.faces++; };
+      o.material = mat || (mat = lo ? tmNizka(new THREE.MeshLambertMaterial({ vertexColors: true }), tx(), 'lica', out) : tmLicaMat(tx(), out)); o.userData.lica = true; L.faces++; };
     root.add = function (...a) {
       for (const o of a) { const m = o && o.isMesh && o.material;
         // (tmWalls' slopes: the picture of the crowns, 512 px; its concrete's has 256)
         if (m && m.isMeshLambertMaterial && m.map && m.map.isCanvasTexture && m.map.image && m.map.image.width === 512 && m.vertexColors && o.geometry.attributes.uv) face(o);
-        else if (m && o.name === 'dolina') { o.geometry.setAttribute('lega', new THREE.BufferAttribute(Float32Array.from(o.geometry.attributes.position.array), 3)); tmDaljave(m, tx(), true, out); L.valley++; }
+        else if (m && o.name === 'dolina') { o.geometry.setAttribute('lega', new THREE.BufferAttribute(Float32Array.from(o.geometry.attributes.position.array), 3)); dalj(m, tx(), true, out); L.valley++; }
         add0.call(this, o); }
       return this; };
     Promise.resolve().then(() => { if (own) root.add = add0; else delete root.add; });   // (the world's other files add theirs in the same call)
