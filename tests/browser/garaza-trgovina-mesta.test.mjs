@@ -77,6 +77,11 @@ try {
   const okD = (q) => q.n === 1 && q.inside && q.car === q.id && q.el === q.e;
   T.check(`what no tap finds on a car: by a link out of the tyres' menu (${Object.keys(LINK).length} cars, ${D.length} parts)`, D.length === 59 && D.every(okD), JSON.stringify(D.filter(q => !okD(q))));
 
+  // 4a. the page stands still: with a menu open (the foot hidden lower, the » button's picture over the edge) nothing scrolls it aside
+  const Z = await page.evaluate(() => { __garage.closeMenu(); __garage.openMenu({ el: 'gume', key: null, car: true }); const a = document.querySelector('#g-app'), was = [a.scrollLeft, a.scrollTop];
+    a.scrollLeft = 50; a.scrollTop = 50; document.querySelector('.g-cb.next img').scrollIntoView({ block: 'end', inline: 'end' }); const now = [a.scrollLeft, a.scrollTop]; __garage.closeMenu(); return { was, now }; });
+  T.check('the garage never scrolls aside under an open menu', !Z.was.concat(Z.now).some(Boolean), JSON.stringify(Z));
+
   // 4b. FORMULA, LM and TRUCK: the rims (and the first two the wing) in the shop without a mount, and every part the car already has,
   //     mount or not: its menu by a tap's own way (a tap on the car, a drawer, a shelf: onTap) or by the links, changed and back to stock
   const F = [], VSI = { formula: 'platisca krilo', lm: 'platisca krilo', truck: 'platisca krilo' };
