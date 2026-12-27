@@ -292,9 +292,9 @@
           lo ? 'float zld = log2( max( sqrt( length( zX * zK ) * length( zY * zK ) ) * ' + fx(m.map.image.width) + ', 1.0 ) );' : '',
           'vec2 vUv = zU + ( zq - zc ) / zK;',   // (from here on, litWindows' look-up too, the window where the ray meets it)
           'vec3 ztx = mapTexelToLinear( ' + (lo ? 'texture2DLodEXT( map, vUv, zld )' : 'texture2DGradEXT( map, vUv, zX, zY )') + ' ).rgb; float zgl = zin * smoothstep( 0.05, 0.16, ztx.b - ztx.r );',
-          'vec3 zwall = ztx * vColor.rgb; float zam = ' + (lo ? '0.3' : 'sin( zt0( vOuW, zT ) * 0.37 + sin( vOuW.y * 0.31 ) * 1.3 ) * sin( vOuW.y * 0.43 + zt0( vOuW, zT ) * 0.11 )') + ';',
+          'vec3 zwall = ztx * vColor.rgb * vec3( 0.975, 0.995, 1.06 ); float zam = ' + (lo ? '0.3' : 'sin( zt0( vOuW, zT ) * 0.37 + sin( vOuW.y * 0.31 ) * 1.3 ) * sin( vOuW.y * 0.43 + zt0( vOuW, zT ) * 0.11 )') + ';',
           'float zhm = zU.y / max( abs( zS.y ), 1e-4 );',   // (metres up the storeys' wall)
-          kind === 'sht' ? 'if ( zc.y > 0.262 && zc.y < 0.788 && ( abs( zc.x - 0.253 ) < 0.079 || abs( zc.x - 0.747 ) < 0.079 ) ) { float zs = fract( zb * 0.37 ); zwall = ztx * ( zs < 0.45 ? vec3( 0.3, 0.42, 0.34 ) : zs < 0.65 ? vec3( 0.46, 0.5, 0.52 ) : zs < 0.85 ? vec3( 0.5, 0.36, 0.28 ) : vec3( 0.36, 0.46, 0.55 ) ); }' : '',
+          kind === 'sht' ? 'if ( zc.y > 0.262 && zc.y < 0.788 && ( abs( zc.x - 0.253 ) < 0.079 || abs( zc.x - 0.747 ) < 0.079 ) ) { float zs = fract( zb * 0.37 ); zwall = ztx * ( zs < 0.42 ? vec3( 0.29, 0.43, 0.35 ) : zs < 0.66 ? vec3( 0.5, 0.53, 0.54 ) : zs < 0.8 ? vec3( 0.68, 0.67, 0.62 ) : zs < 0.94 ? vec3( 0.36, 0.45, 0.53 ) : vec3( 0.46, 0.34, 0.27 ) ); }' : '',
           G ? 'if ( ( zrow < 0.5 || zrow > 6.5 ) && zc.x > 0.052 && zc.x < 0.948 && zc.y > 0.1 && zc.y < 0.925 ) { float zs = fract( zb * 0.37 ); zwall = ztx * ( zs < 0.3 ? vec3( 0.34, 0.35, 0.37 ) : zs < 0.5 ? vec3( 0.27, 0.4, 0.34 ) : zs < 0.65 ? vec3( 0.52, 0.27, 0.24 ) : zs < 0.82 ? vec3( 0.66, 0.56, 0.42 ) : vec3( 0.28, 0.36, 0.48 ) ); }\n' +
             'if ( zin < 0.5 ) { float zy = zc.y / max( abs( zS.y ), 1e-4 ); zwall *= ( 1.0 - 0.42 * exp( - max( zy - 0.45, 0.0 ) * 1.5 ) ) * ( 1.0 - 0.3 * smoothstep( 0.93, 1.0, zc.y ) ); }' :
             'if ( abs( zS.x ) < 1e-3 ) zwall *= 0.93 + 0.1 * zam;\n' +   // (a bare wall)
@@ -324,7 +324,7 @@
           'diffuseColor.rgb *= mix( zwall * zsh, zroom * mix( 1.0, zsh, 0.6 ), zgl );',
           'totalEmissiveRadiance += zrc * ( zfr * zgl * ( 1.0 - 0.8 * uCity ) ); }'].join('\n'))
         .replace('void main() {', 'float zt0( vec3 p, vec3 t ) { return p.x * t.x + p.z * t.z; }\nvoid main() {'); };
-    const pv2 = m.onBeforeCompile; m.onBeforeCompile = (sh, rr) => { pv2.call(m, sh, rr); sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_fragment>', ZBNC(1.34, 1.24, 1.08)); };
+    const pv2 = m.onBeforeCompile; m.onBeforeCompile = (sh, rr) => { pv2.call(m, sh, rr); sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_fragment>', ZBNC(1.3, 1.26, 1.19)); };
     m.customProgramCacheKey = () => key + '|zhF' + kind + ( LOD.tier === 0 ); return m;
   }
   // ---- the roofs (128 px a repeat, tileable; near white, tinted by the roofs' vertex colours): four courses of plain clay tiles (the old
@@ -420,7 +420,7 @@
     const prev = m.onBeforeCompile, key = m.customProgramCacheKey(), wet = kind === 'asph' || kind === 'pave' || kind === 'line', lines = {
       asph: ['vec2 zq = vUv * 8.0; float zsg = zhS( vec2( floor( zq.y / 54.4 ), 7.0 ) ); vec3 zwe = texture2D( uWe, zq * vec2( 1.0 / 13.6, 1.0 / 54.4 ) ).rgb;',
         'float zk = 2.0 * ( zsg < 0.34 ? zwe.r : zsg < 0.67 ? zwe.g : zwe.b ) * ( 0.95 + 0.1 * fract( zsg * 17.0 ) ) * ( 0.82 + 0.36 * z1.r );',
-        'diffuseColor.rgb *= zk * mix( vec3( 1.13, 1.05, 0.96 ), vec3( 1.07, 1.05, 1.02 ), z1.b );'],
+        'diffuseColor.rgb *= zk * mix( vec3( 1.17, 1.13, 1.07 ), vec3( 1.15, 1.14, 1.12 ), z1.b );'],
       // (the vertex colour's blue by its red: gravel to 0.8, setts to 0.9, slabs to 0.965, over that asphalt; green by its excess a lawn)
       pave: ['float zgn = smoothstep( 0.004, 0.03, vColor.g - max( vColor.r, vColor.b ) ), zq = vColor.b / max( vColor.r, 0.01 );',
         'float zk = mix( 0.5 + 0.44 * zhP.a, 0.12 + 0.76 * zhP.g, smoothstep( 0.8, 0.85, zq ) );',
@@ -435,7 +435,8 @@
         'diffuseColor.rgb *= ( 0.74 + 0.5 * z3.b ) * ( 0.84 + 0.32 * z2.r ) * mix( vec3( 1.0 ), vec3( 0.9, 0.92, 0.84 ), smoothstep( 0.5, 0.75, z1.r ) );'],
       tile: ['float zpl = fwidth( vUv.x ) + fwidth( vUv.y ), zred = smoothstep( 0.05, 0.16, vColor.r - vColor.b );',
         'if ( zpl > 1e-5 ) { float zst = step( abs( vUv.y - ' + (1 - 15.5 / 128).toFixed(5) + ' ), 1e-4 ), zn = ( 1.0 - smoothstep( 0.06, 0.16, zpl ) ) * ( 1.0 - zst ); vec2 zr = vec2( vUv.x * 8.0, vUv.y * 4.0 ); float zrw = floor( zr.y ), zh = zhS( vec2( floor( zr.x - 0.5 * mod( zrw, 2.0 ) ), zrw ) );',
-        '  vec3 zt = zh < 0.08 ? vec3( 0.82, 0.78, 0.78 ) : zh < 0.24 ? vec3( 1.07, 1.05, 1.0 ) : zh < 0.34 ? vec3( 1.03, 0.94, 0.86 ) : vec3( 0.94 + 0.1 * fract( zh * 9.0 ) ); diffuseColor.rgb *= mix( vec3( 1.0 ), zt, zn * mix( 0.45, 1.0, zred ) );',
+        '  vec3 zt = zh < 0.08 ? vec3( 0.82, 0.78, 0.78 ) : zh < 0.24 ? vec3( 1.07, 1.05, 1.0 ) : zh < 0.34 ? vec3( 1.03, 0.94, 0.86 ) : vec3( 0.94 + 0.1 * fract( zh * 9.0 ) ); diffuseColor.rgb *= mix( vec3( 1.0 ), zt, zn * mix( 0.9, 1.0, zred ) );',
+        '  if ( zst < 0.5 && zred < 0.5 ) { vec4 z4 = texture2D( uZn, vec2( vUv.x * 0.11, vUv.y * 0.012 ) ); float zcr = floor( zr.y * 0.5 ); diffuseColor.rgb *= ( 0.9 + 0.2 * zhS( vec2( zcr, 3.0 ) ) ) * ( 0.8 + 0.44 * z4.b ) * mix( vec3( 1.0 ), vec3( 1.1, 1.12, 1.06 ), smoothstep( 0.5, 0.68, z2.b * 0.6 + z4.r * 0.4 ) ); }',   // (slate: its courses a shade apart, the weathered fields paler, the rain's long streaks)
         '  vec4 z3 = texture2D( uZn, vec2( vUv.x * 0.32, vUv.y * 0.035 ) ); float zso = smoothstep( 0.42, 0.8, z1.r * 0.6 + z3.r * 0.4 );',
         '  diffuseColor.rgb *= mix( vec3( 1.0, 0.99, 0.96 ), vec3( 0.62, 0.62, 0.64 ), zso ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.34, 0.31, 0.24 ) * diffuse, zred * 0.32 * smoothstep( 0.6, 0.8, z2.r * 0.5 + z1.b * 0.5 ) * smoothstep( 0.45, 0.6, z1.r ) );',
         '  float zv = vUv.y * mix( UVM, 1.0, 1.0 - zred );',
@@ -462,7 +463,7 @@
         '  if ( zpd > 0.01 ) { float zrg = zds < 60.0 ? zhRg( vSw.xz * 1.45, 0.05 + zds * 0.002 ) * smoothstep( 0.6, 1.0, zwt ) * ( 1.0 - smoothstep( 30.0, 60.0, zds ) ) : 0.0;',   // (a puddle: the ground dark under the water, the sky or the houses in it, the flatter the view the more, the drops' rings)
         '    outgoingLight = mix( outgoingLight, outgoingLight * ' + (kind === 'line' ? '0.8' : '0.45') + ' + zrc * vec3( 0.86, 1.0, 1.18 ) * ( 0.1 + 0.9 * pow( 1.0 - zvy, 4.0 ) + 0.13 * zrg ), zpd ); }',
         '  outgoingLight += vec3( 1.0, 0.68, 0.36 ) * ( uCity * zwt * mix( 0.05, 0.34 * smoothstep( 0.44, 0.66, zmv.b ), zpd ) * smoothstep( 0.5, 0.75, zmr ) );', '} }', '#include <envmap_fragment>'].join('\n')); };
-    if (kind !== 'wall' && kind !== 'line') { const pv2 = m.onBeforeCompile, c = kind === 'tile' || kind === 'grav' ? [1.16, 1.1, 1.02] : [1.22, 1.15, 1.03]; m.onBeforeCompile = (sh, rr) => { pv2.call(m, sh, rr); sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_fragment>', ZBNC(...c)); }; }
+    if (kind !== 'wall' && kind !== 'line') { const pv2 = m.onBeforeCompile, c = kind === 'tile' || kind === 'grav' ? [1.16, 1.1, 1.02] : [1.2, 1.16, 1.08]; m.onBeforeCompile = (sh, rr) => { pv2.call(m, sh, rr); sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_fragment>', ZBNC(...c)); }; }
     m.customProgramCacheKey = () => key + '|zhS' + kind + ( LOD.tier === 0 ); return m;
   }
   // ---- the flat roofs' covering (128 px a repeat at 8 m, tileable; near white, tinted by the vertex colours): its grain (2 px pebbles,
@@ -1379,7 +1380,7 @@
         if (inPoly(Q, x, z) && inPoly(Q, x + 1.6, z) && inPoly(Q, x - 1.6, z) && inPoly(Q, x, z + 1.6) && inPoly(Q, x, z - 1.6)) box(g, x, top, z, 3 + 2 * crH(bx, bz, 22 + q), 2.2, 2.4, ang, [0.6, 0.6, 0.58], [0.48, 0.48, 0.47]); }
       return true;
     }
-    const RF = [[0.48, 0.27, 0.2], [0.42, 0.24, 0.19], [0.54, 0.32, 0.24], [0.46, 0.3, 0.26], [0.35, 0.36, 0.38], [0.38, 0.56, 0.48]];
+    const RF = [[0.48, 0.27, 0.2], [0.42, 0.24, 0.19], [0.54, 0.32, 0.24], [0.46, 0.3, 0.26], [0.43, 0.44, 0.46], [0.38, 0.56, 0.48]];
     // the facades by OSM (ZD.fac, tools/zurich/facade.py): building:colour, building:material, roof:colour, building:levels and start_date
     // where they are tagged (along the route the colour of 7 houses, the levels of 541), the quarter (OSM's admin_level 10) for the rest.
     // Untagged, a house takes its quarter's and its age's look (docs/proge/zurich.md, Približki): the style, 0 tex.facade (shutters: the
@@ -1393,11 +1394,13 @@
     // lived in, its shed dormers, the roof as high as its storeys need)
     const FRL = FAC.rl || '', FRM = FAC.rmat || {}, rlOf = (n) => { const c = FRL[n] || '0'; return c >= 'a' ? c.charCodeAt(0) - 87 : +c; };
     const PALS = [
-      [[0.96, 0.95, 0.9], [0.96, 0.92, 0.8], [0.95, 0.9, 0.74], [0.92, 0.88, 0.82], [0.9, 0.9, 0.86], [0.94, 0.86, 0.78]],   // the hill: white, cream, light yellow, light grey, a pale salmon
+      [[0.96, 0.96, 0.94], [0.95, 0.92, 0.83], [0.94, 0.88, 0.7], [0.86, 0.86, 0.85], [0.88, 0.9, 0.88], [0.92, 0.82, 0.74]],   // the hill: white, cream, light yellow, light greys, a pale salmon
       [[0.92, 0.78, 0.52], [0.95, 0.86, 0.66], [0.94, 0.75, 0.62], [0.95, 0.84, 0.8], [0.8, 0.86, 0.74], [0.86, 0.86, 0.84], [0.96, 0.95, 0.92],
         [0.96, 0.92, 0.8], [0.78, 0.83, 0.88], [0.86, 0.62, 0.5]],   // the old town: ochre, light ochre, salmon, pale pink, pale green, light grey, white, cream, grey-blue, terracotta
-      [[0.8, 0.8, 0.72], [0.84, 0.82, 0.72], [0.86, 0.8, 0.68], [0.93, 0.89, 0.8], [0.86, 0.85, 0.82], [0.9, 0.84, 0.72]],   // the 19th century: grey-green and warm sandstone, cream, light grey, buff
-      [[0.9, 0.88, 0.83], [0.8, 0.8, 0.79], [0.93, 0.92, 0.89], [0.84, 0.82, 0.78], [0.86, 0.84, 0.8]]];   // the shops and offices: light stone, greys
+      [[0.76, 0.78, 0.72], [0.81, 0.79, 0.72], [0.85, 0.79, 0.68], [0.92, 0.9, 0.84], [0.83, 0.84, 0.84], [0.88, 0.81, 0.7]],   // the 19th century: grey-green and warm sandstone, cream, light grey, buff
+      [[0.88, 0.88, 0.86], [0.77, 0.78, 0.79], [0.92, 0.92, 0.9], [0.82, 0.81, 0.78], [0.84, 0.84, 0.82]]];   // the shops and offices: light stone, greys
+    // the City (Bahnhofstrasse and round it), after the photograph in docs/proge/zurich.md, Viri: light grey limestone, and the sandstone's greige
+    const PALC = [[0.85, 0.85, 0.83], [0.78, 0.76, 0.69], [0.8, 0.81, 0.81], [0.82, 0.78, 0.69], [0.9, 0.9, 0.88], [0.74, 0.74, 0.7]];
     const styleOf = (n, x, z, kind) => {
       const m = FMAT[n]; if (m === 3 || m === 5 || m === 7) return 3; if (m === 2) return 2;
       if (kind === 1 || kind === 2 || kind === 3) return 2;
@@ -1416,6 +1419,25 @@
       for (let a = Math.floor(x0 / BHC); a <= Math.floor(x1 / BHC); a++) for (let b = Math.floor(z0 / BHC); b <= Math.floor(z1 / BHC); b++) { const k = a + ',' + b; let Lc = BH.get(k); if (!Lc) BH.set(k, Lc = []); Lc.push(pts); } };
     const inBld = (x, z) => { const Lc = BH.get(Math.floor(x / BHC) + ',' + Math.floor(z / BHC)); if (!Lc) return false; for (const p of Lc) if (inPoly(p, x, z)) return true; return false; };
     const freeAt = (x, z, r) => !inBld(x, z) && !inBld(x + r, z) && !inBld(x - r, z) && !inBld(x, z + r) && !inBld(x, z - r) && !isWater(x, z);
+    // the asphalt pavements' repairs, as the street has them: the cables' trenches and the patches, their joints sealed (docs/proge/zurich.md, Približki):
+    // laid along the race's road behind its blocks, only where the ground is asphalt, free of houses, water and lawn; in the street furniture's meshes
+    let nPatch = 0;
+    {
+      if (!sfK) sfMap();
+      const cellK = (x, z) => clamp(Math.round((z - G.z0) / NRC), 0, G.nz - 1) * G.nx + clamp(Math.round((x - G.x0) / NRC), 0, G.nx - 1);
+      const okAt = (x, z, i) => { const k = cellK(x, z), n = nrNear(x, z), c = GCOL[sfK[k]]; return sfK[k] === 0 && c && sfG[k] === 0 && Math.abs(((n.i - i + N * 1.5) % N) - N / 2) < 12 && nrLCf(x, z, 1) < 0.15 && nrLCf(x, z, 2) < 0.15 && freeAt(x, z, 0.5) && Math.abs(nrGround(x, z) - T.hy[i]) < 1.6; };
+      const top = (i, o, e) => { const p = Pt(i, o, 0), bar = o > 0 ? T.br[i] : T.bl[i], a = Math.abs(o); p[1] = Math.max(nrGround(p[0], p[2]) + 0.06, T.hy[i] + (a < bar + 0.8 ? 0 : -0.12 * clamp((a - bar - 0.8) / 2.2, 0, 1))) + e; return p; };
+      const strip = (i0, n, o0, o1, c, e) => { for (let k = 0; k < n; k++) { const a = (i0 + k) % N, b = (a + 1) % N, A = top(a, o0, e), B = top(a, o1, e), C = top(b, o1, e), D = top(b, o0, e); scenN.get(A[0], A[2]).quadUp(A, B, C, D, [c, c, c, c]); } };
+      const seam = [0.17, 0.17, 0.175];
+      for (const side of [-1, 1]) for (let i = 4, q = 0; i < N - 8; q++) {
+        const h = crH(q, side * 7, 201), h2 = crH(q, side * 7, 202), h3 = crH(q, side * 7, 203), long = h < 0.3, n = Math.max(1, Math.round((long ? 9 + h2 * 12 : 1.6 + h2 * 3.6) / ds)), bar = side > 0 ? T.br[i] : T.bl[i], wd = long ? 0.55 + 0.3 * h3 : 1 + 1.6 * h3, o0 = bar + 1.1 + h3 * (long ? 1.2 : 2.6) + (h2 > 0.6 ? 2.4 : 0), i0 = i;
+        i += n + Math.round((3 + 12 * crH(q, side * 7, 204)) / ds);
+        let ok = !onBridgeS(i0 * ds) && i0 + n < N; for (let k = 0; ok && k <= n; k++) if (bend[i0 + k]) ok = false; else for (const o of [o0, o0 + wd]) { const p = Pt(i0 + k, side * o, 0); if (!okAt(p[0], p[2], i0 + k)) { ok = false; break; } }
+        if (!ok) continue; nPatch++;
+        const t = crH(q, side * 7, 205), v = t < 0.55 ? 0.235 + 0.05 * t : 0.37 + 0.05 * t, c = [v, v * 1.005, v * 1.02];
+        strip(i0, n, side * o0, side * (o0 + wd), c, 0.03); strip(i0, n, side * o0, side * (o0 + 0.07), seam, 0.04); strip(i0, n, side * (o0 + wd - 0.07), side * (o0 + wd), seam, 0.04);
+      }
+    }
     // a house without a height in OSM takes the median of its tagged neighbours within 60 m (the blocks of one street are of one height: 4-6 storeys
     // in the town, 3-4 on the hill), when there are three of them; otherwise the defaults below
     const KH = new Map(), KHC = 60, homeK = (k) => k === 0 || k === 5 || k === 6 || k === 9;
@@ -1737,7 +1759,7 @@
       const hk = crH(bx, bz, 11), area = Lb * Wb, small = kind === 4 || area < 30;
       const hN = Hb > 3 || small || !homeK(kind) ? 0 : nbH(bx, bz); if (hN) nNbH++;
       const H = Hb > 3 ? Hb : hN ? hN * (0.92 + hk * 0.16) : small ? 3.5 + hk * 2 : kind === 5 ? 18 + hk * 6 : kind === 6 ? 16 + hk * 6 : kind === 1 ? 14 : 13 + hk * 6;
-      const hb = n === HBF && M, st = hb ? 2 : styleOf(n, bx, bz, kind), oc = hb ? [0.83, 0.785, 0.68] : hexC(FCOL[n]), mt = FMAT[n], q = +FQ[n] || 0, PS = PALS[st], lv = lvOf(n), hg = crH(bx, bz, 32);
+      const hb = n === HBF && M, st = hb ? 2 : styleOf(n, bx, bz, kind), oc = hb ? [0.83, 0.785, 0.68] : hexC(FCOL[n]), mt = FMAT[n], q = +FQ[n] || 0, PS = q === 2 && st > 1 ? PALC : PALS[st], lv = lvOf(n), hg = crH(bx, bz, 32);
       const col = oc ? oc : mt === 4 ? vary([0.7, 0.44, 0.34], R, 0.04) : vary(PS[Math.floor(crH(bx, bz, 12) * PS.length)], R, 0.03), fg = FS[st].get(bx, bz);
       const gf = hb ? 4 : small ? -1 : kind === 5 ? 0 : nrDist(bx, bz) < 30 && q !== 5 ? (st === 2 && hg < 0.4 ? 2 : 0) : st === 2 ? 2 : st === 3 ? 0 : 3;
       if (oc) nCol++; if (lv) nLv++; nSty[st]++;
@@ -2371,6 +2393,21 @@
           box(scenW.get(a[0], a[2]), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, len, 0.04, 0.04, Math.atan2(b[2] - a[2], b[0] - a[0]), wc, wc); } }
     }
 
+    /* ---- the flags hung over the Bahnhofstrasse (Zürich's white and blue, Switzerland's cross; no others), after the photograph in
+       docs/proge/zurich.md, Viri: from the span wires, beside the road, not to hide it from the chase camera ---- */
+    let nFlag = 0;
+    {
+      const BL = [0.12, 0.3, 0.66], WH = [0.79, 0.79, 0.79], RD = [0.72, 0.08, 0.09], ia = nrNear(-538.6, -1009.2).i, ib = nrNear(-466.7, -500.2).i, st = Math.round(36 / ds);
+      for (let i = Math.min(ia, ib) + Math.round(14 / ds), k = 0; i < Math.max(ia, ib) - 8; i += st, k++) for (const side of [-1, 1]) {
+        if (bend[i] || (k + (side > 0 ? 1 : 0)) % 2) continue;
+        const bar = side > 0 ? T.br[i] : T.bl[i], S = 2.4, o0 = side * (bar + 0.5), y1 = 6.4, a = (u, v) => Pt(i, o0 + side * u * S, y1 - S * v), m = a(0.5, 0.5); if (!freeAt(m[0], m[2], 1.4)) continue; nFlag++;
+        const g = scenN.get(m[0], m[2]), f = [T.nz[i], 0, -T.nx[i]], pl = (p, c, e) => { for (const s of [-1, 1]) { const q = p.map(([u, v]) => { const w = a(u, v); return [w[0] + f[0] * e * s, w[1], w[2] + f[2] * e * s]; }); g.quadO(q[0], q[1], q[2], q[3], c, [m[0] - f[0] * s, m[1], m[2] - f[2] * s]); } };
+        if (k % 4 < 2) { pl([[0, 0], [1, 0], [1, 1], [1, 1]], WH, 0.01); pl([[0, 0], [1, 1], [0, 1], [0, 1]], BL, 0.01); }
+        else { pl([[0, 0], [1, 0], [1, 1], [0, 1]], RD, 0.01); pl([[0.4, 0.2], [0.6, 0.2], [0.6, 0.8], [0.4, 0.8]], WH, 0.03); pl([[0.2, 0.4], [0.8, 0.4], [0.8, 0.6], [0.2, 0.6]], WH, 0.04); }
+        const e0 = Pt(i, 0, 0), wo = o0 + side * S; box(g, T.px[i] + T.nx[i] * wo / 2, e0[1] + y1 + 0.03, T.pz[i] + T.nz[i] * wo / 2, 0.04, 0.04, Math.abs(wo), T.hd[i], [0.2, 0.2, 0.21], [0.2, 0.2, 0.21]);
+      }
+    }
+
     /* ---- the trees: OSM's (the street trees and the quay's), the parks' and the gardens' from the land cover, within 60 m ---- */
     const tMat = new THREE.MeshLambertMaterial({ vertexColors: true });
     const WIND = { value: 0 }; out.dyn.wind = WIND;
@@ -2714,7 +2751,7 @@
     for (const [k, g] of scenN.map) { const h = sideGk.map.get(k); if (!h) { sideGk.map.set(k, g); continue; } for (const a of ['P', 'N', 'C']) { const A = g[a], B = h[a]; for (let v = 0; v < A.length; v++) B.push(A[v]); } }
     sideGk.addTo(sceneryGroup, lMat, false, true);
     crowdFinish(CR, root, out);
-    out.stats = { life, relief: { roofs: nKit, onRoofs: nTop, walls: nRel, bay: nBay, balconies: nBalc, awnings: nAwn, rounded: nRound }, bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, pavement: nVs, trees: nTrees, treeKinds: nTrK, osmCrowns: nOsmCrown, lcTrees: nLcT, streetTrees: nStreetT, lowTrees: nLowT, buildings: nBld, realRoofs: nRf, joined: nJoin, movedBack: nRfB, dormerCheeks: nCheek, dormerFronts: nFrontD, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), roofsCut: nPolyR, roofsFit: nFitR, flatOutline: nFlatP, landmarks: nMark, markParts: nPart, gableWindows: nEnd, atticWindows: nAttW, farHouses: nFar, benches: nBench, fountains: nFount, hungLamps: nHang, wallLamps: nWallL, signals: nSig, bollards: nBoll, bikeStands: nBike, platforms: nPlat, bins: nBin, postBoxes: nPost, signs: nSign, hydrants: nHyd, barriers: nBarr, quays: nQuay, streets: nStreet, tramRails: nTramS, sideCross: nCrossS, portals: nPortal, footways: nFoot, pedAreas: nPed, sideWires: nWireS, sideLines: nLineS, sideKerbs: nKerbS, sideLamps: SDL.length, sideTrees: nSideT, boats: nBoat, poles: nPole, fans: nFans, facades: { styles: nSty, osmColour: nCol, osmLevels: nLv, osmRoofColour: nRc, osmRoofLevels: nRl, osmRoofMaterial: nRm, roofCover: nTk, dormers: nDorm, arcadeWalls: nArc } };   // (read by the tests)
+    out.stats = { life, patches: nPatch, flags: nFlag, relief: { roofs: nKit, onRoofs: nTop, walls: nRel, bay: nBay, balconies: nBalc, awnings: nAwn, rounded: nRound }, bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, pavement: nVs, trees: nTrees, treeKinds: nTrK, osmCrowns: nOsmCrown, lcTrees: nLcT, streetTrees: nStreetT, lowTrees: nLowT, buildings: nBld, realRoofs: nRf, joined: nJoin, movedBack: nRfB, dormerCheeks: nCheek, dormerFronts: nFrontD, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), roofsCut: nPolyR, roofsFit: nFitR, flatOutline: nFlatP, landmarks: nMark, markParts: nPart, gableWindows: nEnd, atticWindows: nAttW, farHouses: nFar, benches: nBench, fountains: nFount, hungLamps: nHang, wallLamps: nWallL, signals: nSig, bollards: nBoll, bikeStands: nBike, platforms: nPlat, bins: nBin, postBoxes: nPost, signs: nSign, hydrants: nHyd, barriers: nBarr, quays: nQuay, streets: nStreet, tramRails: nTramS, sideCross: nCrossS, portals: nPortal, footways: nFoot, pedAreas: nPed, sideWires: nWireS, sideLines: nLineS, sideKerbs: nKerbS, sideLamps: SDL.length, sideTrees: nSideT, boats: nBoat, poles: nPole, fans: nFans, facades: { styles: nSty, osmColour: nCol, osmLevels: nLv, osmRoofColour: nRc, osmRoofLevels: nRl, osmRoofMaterial: nRm, roofCover: nTk, dormers: nDorm, arcadeWalls: nArc } };   // (read by the tests)
     out.stats.lapMeshes = lapOrder(root, ORD);
     if (World.perfMesta) World.perfMesta.BY.zurich = (w, t, o, sc) => World.perfMesta.mark(w, t, o, sc, 300);   // (only the stretch in view)
     return out;
