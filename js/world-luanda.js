@@ -14,7 +14,7 @@
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
   const {
-    Chunks, GB, IChunks, NRC, RB, TAU, addShore, atS, atSf, box, clamp, cone, crH, crowdCtx, crowdFinish, crowdRun, cyl, gable,
+    Chunks, GB, IChunks, NRC, RB, TAU, addShore, atS, atSf, box, clamp, cone, crH, crowdCtx, crowdFinish, crowdRun, cyl,
     ico, inPoly, lerp, nrDem, nrDist, nrFarCut, nrGH, nrGround, nrLC, nrLCf, nrLump, nrNear, nrPrep, nrShade, nrTileGeo, nrTileOn, rng, shoreBand,
     sstep, valueNoise2, vary, waterMat, waterline
   } = API;
@@ -378,6 +378,25 @@
         const w = T.wAt(i), b = bar(i, 1), h = ust(i) ? 0.016 : ROB_H - 0.015, o = [w + (ust(i) ? -0.04 : 0.12), w + 0.8, Math.max(w + 1.2, b - 0.3), b + 0.15];
         const q = gt.row(o.map(d => Pt(i, d, Math.max(vergeAt(i, 1, d) + 0.012, h))), [tl, tl, tl, tz], o.map(d => [(d - w) / 4, i * ds / 4])); if (pt >= 0) gt.link(pt, q, 0, 3); pt = q; }
     };
+    // (what every avenue of a city has and OSM does not map: the asphalt mended in squares, the covers of the shafts. Look only, their places an estimate
+    // (by the hash of the metre); each inside one lane, clear of the painted lines, the crossings and the chequered lines)
+    let nKrpe = 0, nJaski = 0, nTlak = 0;
+    const krpeJaski = (gr, gl, c0) => {
+      const s0 = c0 * ds, s1 = Math.min(c0 + RC, N - 1) * ds, prosto = (a, b) => Math.abs(a - sStart) > 12 && Math.abs(a - sFin) > 12 && !XM.kosi.some(q => a < Math.max(q[0], q[1]) + 1 && b > Math.min(q[0], q[1]) - 1);
+      for (let k = Math.ceil(s0 / 26); k * 26 < s1; k++) { const r = crH(k, 11, 81), s = k * 26 + r * 9, n = pasAt(s), w = T.wAt(T.idx(s)), lw = 2 * w / n, m = Math.floor(crH(k, 12, 81) * n), oL = -w + lw * m;
+        if (crH(k, 13, 81) < 0.5) {   // (a mended square: the asphalt's own texture, a darker tone)
+          const len = 2.5 + crH(k, 14, 81) * 7, e = s + len, wd = lw * (0.42 + crH(k, 15, 81) * 0.3), o0 = oL + 0.45 + crH(k, 16, 81) * Math.max(0, lw - wd - 0.9), o1 = Math.min(o0 + wd, oL + lw - 0.4), t = 0.6 + crH(k, 17, 81) * 0.08;
+          if (e >= s1 || !prosto(s, e)) continue;
+          const S = [s]; for (let i = Math.floor(s / ds) + 1; i * ds < e - 0.05; i++) S.push(i * ds); S.push(e);
+          let pr = -1; for (const x of S) { const q = gr.row([PtS(x, o0, 0.032), PtS(x, o1, 0.032)], [[t, t, t * 1.02], [t, t, t * 1.02]], [[(o0 + w) / tileL, x / tileL], [(o1 + w) / tileL, x / tileL]]); if (pr >= 0) gr.link(pr, q, 0, 1); pr = q; }
+          nKrpe++;
+        } else if (prosto(s - 1, s + 1)) {   // (a cover: a dark rim, a lighter lid)
+          const o = oL + lw * (0.35 + crH(k, 18, 81) * 0.3);
+          for (const [R, y, c] of [[0.42, 0.031, [0.2, 0.2, 0.2]], [0.33, 0.036, [0.36, 0.35, 0.33]]]) { const v = []; for (let j = 0; j <= 10; j++) { const f = j / 10 * Math.PI, u = -Math.cos(f) * R, h = Math.sin(f) * R; v.push([u, h]); }
+            let pr = -1; for (const [u, h] of v) { const q = gl.row([PtS(s + u, o - h, y), PtS(s + u, o + h, y)], [c, c]); if (pr >= 0) gl.link(pr, q, 0, 1); pr = q; } }
+          nJaski++;
+        } }
+    };
     for (let c0 = 0; c0 < N - 1; c0 += RC) {
       const gr = new RB(true), gl = new RB(), gt = new RB(true); let pr = -1;
       for (let i = c0; i <= Math.min(c0 + RC, N - 1); i++) {
@@ -390,6 +409,7 @@
         for (let q = 1; q < n; q++) { const o = -w + 2 * w * q / n; layX(gl, [s, s + DASH, o - 0.07, o + 0.07]); nPas++; }
       }
       for (const q of xk.get(c0 / RC) || []) layX(gl, q);
+      krpeJaski(gr, gl, c0);
       nasDraw(gr, gl, c0); robnik(gl, gt, c0);
       addM(gr, aMat); addM(gl, lMat); addM(gt, tlMat);
     }
@@ -482,7 +502,7 @@
     /* ---- the buildings (OSM footprints within 60 m): houses and blocks in pastel ochre, pink, cream, pale blue and green and white, most with
        a flat roof and its parapet, some old houses with a tiled roof; the shops and the public buildings in three or four floors ---- */
     const WALL = [[0.93, 0.8, 0.58], [0.95, 0.78, 0.74], [0.96, 0.92, 0.8], [0.78, 0.86, 0.9], [0.8, 0.88, 0.76], [0.97, 0.96, 0.93], [0.92, 0.74, 0.56]];
-    const ROOF = [[0.58, 0.36, 0.28], [0.53, 0.33, 0.26], [0.62, 0.43, 0.35]];
+    const ROOF = [[0.5, 0.37, 0.31], [0.46, 0.34, 0.29], [0.54, 0.43, 0.37]];   // (old tiles, bleached by the sun and dusty)
     /* a wall from a to c (x, z), its foot at y0 - 0.5, h above y0: the ground floor, then the floors above in lifts of up to three (luFacadeTex); hashed, so that
        R runs on as before. A wall shorter than 2.4 m has no openings */
     const stena = (g, a, c, y0, h, col, inn) => {
@@ -493,11 +513,36 @@
       for (let f = 1; f < fl; f += 3) { const m = Math.min(3, fl - f); kos(y0 + f * fh, y0 + (f + m) * fh, 0.251, 0.25 + m * 0.25 - 0.001, col); }
     };
     const RAVNA = [0.7, 0.64, 0.58], KOTLI = [[0.12, 0.13, 0.14], [0.2, 0.34, 0.5], [0.8, 0.8, 0.78]];
+    /* a pitched roof in courses of tiles, without the chimney that the shared one (world.js, gable) puts on the larger houses: nobody heats a house in Luanda */
+    const streha = (g, cx, cy, cz, L, D, h, rot, col, colEnd) => {
+      const c = Math.cos(rot), s = Math.sin(rot), P = (lx, ly, lz) => [cx + lx * c - lz * s, cy + ly, cz + lx * s + lz * c], inn = [cx, cy + h * 0.3, cz];
+      const n = Math.max(2, Math.min(5, Math.round(Math.hypot(D / 2, h) / 1.1)));
+      for (const sd of [-1, 1]) for (let k = 0; k < n; k++) {
+        const t0 = k / n, t1 = (k + 1) / n, f = (k === 0 ? 0.86 : k === n - 1 ? 0.92 : 1) * (0.93 + crH(cx + sd * 7, cz + k * 3, 156) * 0.12), z0 = sd * D / 2 * (1 - t0), z1 = sd * D / 2 * (1 - t1);
+        g.quadO(P(-L / 2, h * t0, z0), P(-L / 2, h * t1, z1), P(L / 2, h * t1, z1), P(L / 2, h * t0, z0), col.map(v => v * f), inn);
+      }
+      for (const e of [-1, 1]) g.triO(P(e * L / 2, 0, -D / 2), P(e * L / 2, 0, D / 2), P(e * L / 2, h, 0), colEnd, inn);
+    };
+    /* the concrete strip round a house's foot, dark and dirty at the wall: the house stands on the ground instead of floating on it. None on the road or on a side road */
+    const TAL = [0.6, 0.55, 0.47], TALT = [0.33, 0.29, 0.24];
+    const rob0 = (g, V, inn) => {
+      for (let k = 0; k < 4; k++) {
+        const a = V[k], c = V[(k + 1) % 4], len = Math.hypot(c[0] - a[0], c[1] - a[1]), n = Math.max(1, Math.ceil(len / 6)), tx = (c[0] - a[0]) / len, tz = (c[1] - a[1]) / len, sg = (inn[0] - a[0]) * tz - (inn[2] - a[1]) * tx > 0 ? -1 : 1, W = 0.95;
+        for (let q = 0; q < n; q++) {
+          const u0 = q === 0 ? 0 : q / n * len, u1 = (q + 1) / n * len, e0 = q === 0 ? W : 0, e1 = q === n - 1 ? W : 0;
+          const A = [a[0] + tx * u0, a[1] + tz * u0], B = [a[0] + tx * u1, a[1] + tz * u1], C = [B[0] + tx * e1 + sg * tz * W, B[1] + tz * e1 - sg * tx * W], D = [A[0] - tx * e0 + sg * tz * W, A[1] - tz * e0 - sg * tx * W];
+          if ([C, D].some(p => { const m = nrNear(p[0], p[1]); return inSR(p[0], p[1], 0.2) || (m.i >= 0 && m.dd < 0.3); })) continue;
+          const Y = (p, d) => [p[0], nrGround(p[0], p[1]) + d, p[1]], t = 0.92 + crH(A[0], A[1], 157) * 0.16, o = TAL.map(v => v * t);
+          g.quadUp(Y(A, 0.09), Y(B, 0.09), Y(C, 0.06), Y(D, 0.06), [TALT, TALT, o, o]); nTlak++;
+        }
+      }
+    };
     const house = (g, bx, bz, Lb, Wb, ang, y0, hh, flat, wc) => {
       const gs = g === off ? offS : stene.get(bx, bz), rc = vary([0.72, 0.68, 0.62], R, 0.05), ca = Math.cos(ang), sa = Math.sin(ang), at = (a, b) => [bx + ca * a - sa * b, bz + sa * a + ca * b], inn = [bx, y0 + hh / 2, bz];
       const K = [[-1, -1], [1, -1], [1, 1], [-1, 1]], V = K.map(([u, v]) => at(u * Lb / 2, v * Wb / 2));
       for (let k = 0; k < 4; k++) stena(gs, V[k], V[(k + 1) % 4], y0, hh, wc, inn);
-      if (!flat) { gable(g, bx, y0 + hh, bz, Lb + 0.6, Wb + 0.6, Math.min(2.4, Wb * 0.22), ang, ROOF[Math.floor(crH(bx, bz, 14) * ROOF.length)], wc); return; }
+      if (g !== off) rob0(g, V, inn);
+      if (!flat) { streha(g, bx, y0 + hh, bz, Lb + 0.6, Wb + 0.6, Math.min(2.4, Wb * 0.22), ang, ROOF[Math.floor(crH(bx, bz, 14) * ROOF.length)], wc); return; }
       // (a flat roof behind its parapet; on it a stair head on the larger ones and a water tank)
       const pc = wc.map(v => v * 0.94), J = K.map(([u, v]) => at(u * (Lb / 2 - 0.22), v * (Wb / 2 - 0.22))), y1 = y0 + hh, y2 = y1 + 0.62, P3 = (p, y) => [p[0], y, p[1]];
       for (let k = 0; k < 4; k++) { const m = (k + 1) % 4; g.quadO(P3(V[k], y1), P3(V[m], y1), P3(V[m], y2), P3(V[k], y2), pc, inn); g.quadUp(P3(V[k], y2), P3(V[m], y2), P3(J[m], y2), P3(J[k], y2), Array(4).fill(wc.map(v => Math.min(1, v * 1.04)))); g.quadO(P3(J[k], y1), P3(J[m], y1), P3(J[m], y2), P3(J[k], y2), pc.map(v => v * 0.82), [(V[k][0] + V[m][0]) / 2, y1 + 0.3, (V[k][1] + V[m][1]) / 2]); }
@@ -632,6 +677,12 @@
     for (const s of LD.sem || []) { const i = T.idx(s), p = Pt(i, T.br[i] + 1.3, 0), g = scen.get(p[0], p[2]), y = Math.max(nrGround(p[0], p[2]), T.hy[i] - 0.4), h = T.hd[i]; if (inSR(p[0], p[2], -1.8)) continue;
       cyl(g, p[0], y - 0.3, p[2], 0.07, 3.0, 6, [0.5, 0.52, 0.52]); box(g, p[0], y + 2.6, p[2], 0.24, 0.95, 0.32, h, [0.24, 0.26, 0.25], [0.3, 0.32, 0.31]);
       [[0.5, 0.16, 0.13], [0.52, 0.4, 0.14], [0.14, 0.4, 0.22]].forEach((c, k) => box(g, p[0] - T.tx[i] * 0.13, y + 3.23 - k * 0.29, p[2] - T.tz[i] * 0.13, 0.05, 0.2, 0.2, h, c, c)); CR.avoid(p[0], p[2], 0.6); nSem++; }
+    {   // the bus stop at 2611 m on the right (OSM node 4851608124, highway=bus_stop, 8 m from the line; no shelter mapped): a post with a plain blue plate, no words
+      const i = T.idx(2611), p = Pt(i, Math.max(8, T.br[i] + 1.1), 0), y = Math.max(nrGround(p[0], p[2]), T.hy[i] - 0.4), g = scen.get(p[0], p[2]), h = T.hd[i], bl = [0.16, 0.34, 0.6], be = [0.92, 0.92, 0.9], fr = (u, v) => [p[0] - T.tx[i] * u + T.nx[i] * v, p[2] - T.tz[i] * u + T.nz[i] * v];
+      cyl(g, p[0], y - 0.3, p[2], 0.045, 3.0, 6, [0.56, 0.57, 0.57]); box(g, p[0], y + 2.0, p[2], 0.05, 0.7, 0.6, h, bl, bl);
+      for (const [v, dy, sy, sz, c] of [[0, 2.2, 0.32, 0.42, be], [0, 2.33, 0.12, 0.34, bl], [-0.12, 2.14, 0.08, 0.08, be], [0.12, 2.14, 0.08, 0.08, be]]) { const q = fr(c === bl ? 0.045 : 0.035, v); box(g, q[0], y + dy, q[1], 0.02, sy, sz, h, c, c); }   // (a bus: its body, the windscreen, the wheels)
+      CR.avoid(p[0], p[2], 1.2);
+    }
     /* ---- the street lamps along the city's road: every 30 m, on alternate sides just behind the barrier, their arms towards the road. OSM has no lamps
        here: the spacing and the sides are an estimate, taken from the pools of light the game lays on the road at night (js/render.js, floodlights), so that
        every pool has its post. None on a side road, at the long buildings, in the sea or under the bridge ---- */
@@ -891,6 +942,7 @@
     crowdFinish(CR, root, out);
     out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, fill: nFill, brez: nBrez, stone: nStone, fans: nFans, cannons: nCan, rocks: out.rocks, rob, dan, pasovi: nPas, nasprotno: nNas, bloki: nLoc, semaforji: nSem, most: out.most ? { ...out.most, narisani: nSteb } : null, trg: TG.length, dolge: dolS, brv: brvS, dolgeHise: nDolF, mostHise: nMostF, svetilke: nLuci, parkirna: nMest, parkirani: nPark };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nPost });
+    Object.assign(out.stats, { krpe: nKrpe, jaski: nJaski, tlak: nTlak });
     return out;
   }
 
