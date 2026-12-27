@@ -126,13 +126,13 @@ ne preskakuj in ne izklapljaj: sprememba samo izbere, kateri nabor teče pri kat
 ## Osvežitev `SECS`
 
 Ko se kak dolg test zelo podaljša (smoke, memory, perf, gfx in world z vsako progo) ali je kritična pot nad ~90 min:
-1. Iz zadnjih uspešnih krogov (vsaj 3, mešano `main` in pull requesti) vzemi povzetke posla »Igra v brskalniku (k/10)« (vrstice
+1. Iz zadnjih uspešnih krogov (vsaj 3, mešano `main` in pull requesti) vzemi povzetke posla »Igra v brskalniku (k/15)« (vrstice
    `OK  browser/<test> (<s> s)` za `=== summary`).
 2. Za vsak posel izračunaj hitrost: mediana razmerij čas/`SECS` čez teste ≥ 20 s. Čas vsakega testa deli s hitrostjo njegovega posla.
    Od 12. 12. 2026 spet po en brskalniški test naenkrat (`TEST_BROWSER_JOBS` 1; z dvema hkrati, #1392, so v krogu 48867331708 padli
    telefon pod mejo sličic ter denar, lang in menu-2 na `page.goto`), test node teče poleg (`TEST_JOBS` 2).
 3. V `SECS` vpiši mediano po krogih (zaokroženo na sekundo), padajoče. `node tests/shards.test.js` preveri, da so deli enako dolgi
-   (najdaljši največ 15 % nad povprečjem), `node tests/run.js browser --shard 1/10 --list` izpiše dolžine delov.
+   (najdaljši največ 15 % nad povprečjem), `node tests/run.js browser --shard 1/15 --list` izpiše dolžine delov.
 
 **22. 11. 2026** (pregled nestabilnih testov): poslov je bilo 97–119 min, memory in memory2 2950–3200 s, del 1–2 blizu meje posla. `SECS` je
 zdaj iz enega celotnega kroga na `main` z 68 pravimi progami (run 44994892896, vseh 169 testov, brez preračuna): vsak del ~105 min, memory in
