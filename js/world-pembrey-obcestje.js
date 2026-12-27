@@ -95,7 +95,7 @@
   LK.lotOk = (x, z) => (!lotOk0 || lotOk0(x, z)) && !LK.lawn(x, z, 8) && (inPad(x, z) || !WSEG.some((S, k) => WAYS[k][0] === 1 && segD(S, x, z) < 14));
 
   const base = LK.extra;
-  LK.extra = function (o) { const mine = lay(o); const st = base(o) || {}; st.roadside = mine; footShade(o.out); return st; };
+  LK.extra = function (o) { const mine = lay(o); mine.edge = edge(o); const st = base(o) || {}; st.roadside = mine; footShade(o.out); return st; };
 
   // the soft shade at the foot of the walls (js/world.js aoWorld, added after this build): its picture is uploaded upside down (flipY), so
   // the dark edge lies out on the ground and the foot is clear. Turned round on this track's own strips, once, before the first frame (as
@@ -106,6 +106,125 @@
       if (!done) { done = true; out.root.traverse(m => { if (m.name !== 'ao' || !m.material.map || !m.material.map.flipY) return; const u = m.geometry.attributes.uv; for (let k = 1; k < u.array.length; k += 2) u.array[k] = 1 - u.array[k]; u.needsUpdate = true; }); }
       if (e0) e0(t, car, cam, race);
     };
+  }
+
+  // the worn edge of the lap, only for the look (the grip, the heights and the barriers are as they were): between the lap's edge (or its kerb)
+  // and the barrier the verge is no lawn: the sandy ground of the old airfield shows through along the edge, wider where the cars run out of a bend and where they cut
+  // its inside; two wheel tracks across the grass at the way out of the bends; sand carried out of the traps past their ends and as dust
+  // over the lap's edge; where the mower does not reach, at the barrier's foot, a strip of longer dry grass with tufts. See-through strips
+  // on the verge's own rows (rbVerge), one mesh per EDGE_M of the lap; the tufts in the builder's scenery (no new draw call). From the place alone, no draw from the
+  // world's random numbers; none by the pit lane, on the links' and side roads' mouths or in the traps
+  const EDGE_M = 234, EARTH = [0.74, 0.7, 0.6], TRAP = [0.84, 0.8, 0.7], STRAW = [0.8, 0.82, 0.56], RUT = [0.42, 0.37, 0.29];
+  function edge(o) {
+    const { root, scen, tex, naCesti } = o, { rbVerge, clamp, lerp, sstep } = A, T = A.T, N = T.N, ds = T.ds, st = { quads: 0, tufts: 0, ruts: 0, meshes: 0 };
+    const wr = (i) => ((i % N) + N) % N, PSD = T.def.pit && T.def.pit[0] < 0 ? -1 : 1, S01 = (sd) => sd > 0 ? 1 : 0;
+    const kerb = (i, sd) => T.curbS ? T.curbS[S01(sd)][i] : T.curb[i], grav = (i, sd) => (sd > 0 ? T.gravR : T.gravL)[i], bar = (i, sd) => (sd > 0 ? T.br : T.bl)[i];
+    const xz = (i, sd, d) => [T.px[i] + T.nx[i] * sd * d, T.pz[i] + T.nz[i] * sd * d];
+    const vh = (pr, d) => { for (let k = 1; k < pr.length; k++) if (d <= pr[k][0]) { const a = pr[k - 1], b = pr[k]; return a[1] + (b[1] - a[1]) * Math.max(0, (d - a[0]) / (b[0] - a[0] || 1)); } return pr[pr.length - 1][1]; };
+    // free[side][i]: 0 by the pit lane and its ways in and out, on a link's or a side road's mouth; eased over 6 m
+    const near = (i, sd) => { for (const d of [T.w + 0.6, T.w + 2.5, bar(i, sd) - 0.3]) { const [x, z] = xz(i, sd, d); if (LK.link(x, z, 0.8) || LK.sand(x, z, 0.3) || (naCesti && naCesti(x, z, 0.2))) return true; } return false; };
+    const free = [-1, 1].map(sd => { const f = new Float32Array(N); for (let i = 0; i < N; i++) { const s = i * ds, p = T.pitAt && T.pitAt(s); f[i] = (p && sd === (p.sd || 1)) || (sd === PSD && T.pitLead && T.pitLead(s) >= 0) || near(i, sd) ? 0 : 1; } return f; });
+    const ease = (F, n) => F.map(f => f.map((v, i) => { let d = n; for (let q = 0; q < n; q++) if (!f[wr(i + q)] || !f[wr(i - q)]) { d = q; break; } return d / n; }));
+    const open = ease(free, 3);
+    // wear[side][i], 0..1: the outside from the middle of a bend to 50 m past it, its inside by the apex
+    // dry(i, sd, d): 0 on a link's or a side road's asphalt, else 1 (the sand lies on neither)
+    const dry = (i, sd, d) => { const [x, z] = xz(i, sd, d); return LK.link(x, z, 0.3) || (naCesti && naCesti(x, z, 0.3)) ? 0 : 1; };
+    const wear = [new Float32Array(N), new Float32Array(N)], outs = [];
+    for (const c of T.corners) {
+      const len = wr(c.i1 - c.i0) || 1, m = wr(c.i0 + (len >> 1)), a = wr(m - 2), b = wr(m + 2), out = (T.tx[b] - T.tx[a]) * T.nx[m] + (T.tz[b] - T.tz[a]) * T.nz[m] > 0 ? -1 : 1, e = Math.round(50 / ds), W = wear[S01(out)], I = wear[S01(-out)];
+      for (let k = len >> 1; k <= len + e; k++) { const i = wr(c.i0 + k), v = k <= len ? sstep(len * 0.5, len, k) : 1 - sstep(0, e, k - len); if (v > W[i]) W[i] = v; }
+      for (let k = 0; k <= len; k++) { const i = wr(c.i0 + k), v = 0.8 * Math.sin(Math.PI * k / len); if (v > I[i]) I[i] = v; }
+      outs.push([wr(c.i1), out, c.i0]);
+    }
+    // the strips: rows [offset from the centre line, lift over the verge, colour, opacity] per sample, linked to the next
+    const B = Array.from({ length: Math.ceil(N * ds / EDGE_M) }, () => ({ P: [], C: [], U: [], I: [] })), nB = B.length;
+    const strip = (sd, i0, n, rows, U, sp = 1) => {   // (sp: a row every sp-th sample)
+      let pv = null, pg = null;
+      for (let k = 0; k <= n; k += sp) {
+        const i = wr(i0 + k), pr = rbVerge(i, sd), r = rows(i, k, pr), g = B[Math.min(nB - 1, Math.floor(wr(i0 + Math.max(0, k - sp)) * nB / N))];
+        const put = (G, R) => { const v = G.P.length / 3; for (const q of R) { G.P.push(q[0], q[1], q[2]); G.C.push(q[3], q[4], q[5], q[6]); G.U.push(q[0] / U, q[2] / U); } return v; };
+        const cur = r && r.map(([d, up, c, al]) => { const [x, z] = xz(i, sd, d), f = 0.92 + 0.16 * hash(i * 7 + Math.round(d * 5), sd + 40); return [x, T.hy[i] + (d <= T.w ? 0.02 : vh(pr, d)) + up, z, c[0] * f, c[1] * f, c[2] * f, clamp(al, 0, 1)]; });
+        if (pv && cur) {
+          let a = pv.g === g ? pv.v : put(g, pv.R); const b = put(g, cur);
+          for (let q = 0; q + 1 < cur.length; q++) {
+            if (Math.max(pv.R[q][6], pv.R[q + 1][6], cur[q][6], cur[q + 1][6]) < 0.02) continue;
+            for (const t of [[a + q, a + q + 1, b + q + 1], [a + q, b + q + 1, b + q]]) {
+              const p = g.P, [u, v, w] = t.map(e => e * 3), up = (p[v + 2] - p[u + 2]) * (p[w] - p[u]) - (p[v] - p[u]) * (p[w + 2] - p[u + 2]);
+              if (Math.abs(up) < 1e-4) continue; if (up > 0) g.I.push(t[0], t[1], t[2]); else g.I.push(t[0], t[2], t[1]);
+            }
+            st.quads++;
+          }
+          pv = { R: cur, v: b, g };
+        } else pv = cur ? { R: cur, v: -1, g: null } : null;
+      }
+    };
+    const noise = (i, sd, L, k) => { const u = i * ds / L; const a = Math.floor(u), f = u - a, w = f * f * (3 - 2 * f); return lerp(hash(a, sd * 13 + k), hash(a + 1, sd * 13 + k), w); };
+    const lapEdge = (i, sd) => T.w + (kerb(i, sd) ? T.curbW - 0.02 : -0.02);
+    for (const sd of [-1, 1]) {
+      const h = S01(sd), isTrap = (i) => grav(i, sd) || grav(wr(i - 1), sd) || grav(wr(i + 1), sd);
+      // 1: the bare ground along the edge
+      strip(sd, 0, N, (i) => {
+        const o = open[h][i]; if (!o || isTrap(i)) return null;
+        const e = lapEdge(i, sd), w = wear[h][i], n = noise(i, sd, 9, 1), m = hash(i, sd + 51), bald = sstep(0.42, 0.75, n * 0.75 + w * 0.7 + 0.2 * m);
+        const wd = Math.min(bar(i, sd) - e - 0.5, 0.3 + 0.35 * m + bald * (0.7 + 0.9 * n) + w * (0.7 + 1.1 * m)), a = o * clamp(0.38 + 0.2 * m + 0.4 * bald, 0, 0.92);
+        return [[e, 0.015, EARTH, a], [e + wd * 0.5, 0.015, EARTH, a * (0.7 + 0.3 * m)], [e + wd * 0.8, 0.015, EARTH, a * (0.25 + 0.5 * hash(i, sd + 57)) * (0.5 + 0.5 * bald)], [e + wd, 0.015, EARTH, 0]];
+      }, 3);
+      // 2: the unmown strip at the barrier's foot, straw over the green
+      strip(sd, 0, N, (i) => {
+        const o = open[h][i], b = bar(i, sd); if (!o || isTrap(i) || b - lapEdge(i, sd) < 2.2) return null;
+        const n = noise(i, sd, 11, 3), m = noise(i, sd, 3, 4), a = o * (0.2 + 0.55 * n), wd = 0.45 + 0.7 * n + 0.6 * hash(i, sd + 61);
+        return [[b - wd, 0.02, STRAW, 0], [b - wd * 0.5, 0.02, STRAW, a], [b + 0.35, 0.03, STRAW, a]];
+      }, 3, 2);
+      // 3: the sand: out of the traps past their ends, thinning over 9 m, and as dust over the lap's edge beside them
+      const sp = Math.round(11 / ds), away = (i) => { for (let q = 0; q <= sp; q++) if (grav(wr(i + q), sd) || grav(wr(i - q), sd)) return q; return -1; };
+      strip(sd, 0, N, (i) => {
+        const q = away(i), b = bar(i, sd), deep = grav(i, sd) && grav(wr(i - 2), sd) && grav(wr(i + 2), sd); if (q < 0 || deep) return null;   // (deep in the trap its own sand is enough)
+        const e = lapEdge(i, sd), f = q < 1 ? 1 : 1 - (q - 1) / sp, R = [];   // (outwards the sand ends sooner: a slanting, ragged end instead of a cut)
+        for (let k = 0; k < 5; k++) { const t = k / 4, m = hash(i * 3 + k, sd + 77), d = lerp(e, b - 0.5, t); R.push([d, 0.045, TRAP, dry(i, sd, d) * clamp((f * 1.9 - t * 0.9 * (1 - f) - 0.55 * m - 0.25) * (k === 4 ? 0.5 : 1), 0, 0.96)]); }
+        return R;
+      }, 8);
+      strip(sd, 0, N, (i) => {
+        const q = away(i), w = wear[h][i], base = Math.max(q < 0 ? 0 : 0.42 * (1 - q / (sp + 1)), 0.26 * w) * (0.45 + 0.75 * noise(i, sd, 5, 6)); if (base < 0.02 || !free[h][i]) return null;
+        const wd = 0.7 + 0.8 * noise(i, sd, 6, 7) + 0.5 * w;
+        return [[T.w - wd, 0.018, TRAP, 0], [T.w - wd * 0.45, 0.018, TRAP, base * 0.5], [T.w - 0.03, 0.018, TRAP, base]];
+      }, 3, 2);
+      strip(sd, 0, N, (i) => {
+        const b = bar(i, sd); if (!grav(i, sd) || !dry(i, sd, b - 0.6)) return null; const m = hash(i, sd + 83), m2 = hash(i, sd + 89);
+        return [[b - 1.1, 0.045, TRAP, 0], [b - 0.72, 0.045, TRAP, 0.9], [b - 0.7 + 0.45 * m, 0.045, TRAP, 0.8 * m2 + 0.1], [b - 0.05, 0.045, TRAP, 0]];
+      }, 8);
+      // 4: the tufts, their blades towards the lap
+      for (let i = 0; i < N; i++) {
+        const b = bar(i, sd); if (open[h][i] < 1 || isTrap(i) || b - lapEdge(i, sd) < 2.2) continue;
+        const n = noise(i, sd, 11, 3), cnt = hash(i, sd * 5 + 21) < 0.2 + 0.55 * n ? 1 : 0, pr = rbVerge(i, sd);
+        for (let k = 0; k < cnt; k++) {
+          const r = hash(i, sd * 31 + k * 7 + 3), r2 = hash(i, sd * 37 + k * 11 + 5), u = (r - 0.5) * ds, d = b - 0.05 - 0.4 * r2 * r2, [x0, z0] = xz(i, sd, d), x = x0 + T.tx[i] * u, z = z0 + T.tz[i] * u, y = T.hy[i] + vh(pr, d) - 0.03, g = scen.get(x, z), H = 0.2 + 0.28 * n * (0.5 + r);
+          const lo = [0.33, 0.37, 0.17], hi = mix([0.62, 0.62, 0.3], [0.78, 0.69, 0.42], r2), back = [x + T.nx[i] * sd * 3, y, z + T.nz[i] * sd * 3], up = [0, 1, 0];
+          for (const [q, l, ht] of [[-0.17, -0.12, 0.75], [0, 0.04, 1], [0.16, 0.14, 0.82]]) {
+            const P = (t, v) => [x + T.tx[i] * t, y + v, z + T.tz[i] * t]; g.triON(P(q - 0.085, 0), P(q + 0.085, 0), P(q + l, H * ht), up, up, up, back, lo, lo, hi); }
+          st.tufts++;
+        }
+      }
+    }
+    // 5: the wheel tracks: off the lap at the end of a bend, up to 2.6 m out on the grass and back on
+    for (const [i1, sd, k0] of outs) {
+      const h = S01(sd), n = Math.round(44 / ds), i0 = wr(i1 - Math.round(8 / ds)); let ok = true, room = 9;
+      for (let k = 0; k <= n; k++) { const i = wr(i0 + k); if (!free[h][i] || grav(i, sd)) { ok = false; break; } room = Math.min(room, bar(i, sd) - lapEdge(i, sd)); }
+      if (!ok || room < 3) continue;
+      const far = Math.min(room - 2, 1.7 + 1.8 * hash(k0, 9));
+      for (const tr of [0, 1.55]) strip(sd, i0, n, (i, k) => {
+        const t = k / n, d = lapEdge(i, sd) + tr - 1.5 + (far + 1.5) * Math.sin(Math.PI * Math.pow(t, 0.75)), a = 0.8 * Math.sin(Math.PI * t) * (0.7 + 0.4 * hash(i, 63)), e = lapEdge(i, sd) + 0.02;
+        return [-0.27, -0.13, 0.13, 0.27].map((v, q) => [Math.max(e, d + v), 0.025, RUT, d < e || q % 3 === 0 ? 0 : a]);
+      }, 3);
+      st.ruts++;
+    }
+    const mat = new THREE.MeshLambertMaterial({ map: tex.sand, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+    for (const g of B) {
+      if (!g.I.length) continue;
+      const G = new THREE.BufferGeometry(), nm = new Float32Array(g.P.length); for (let k = 1; k < nm.length; k += 3) nm[k] = 1;
+      G.setAttribute('position', new THREE.Float32BufferAttribute(g.P, 3)); G.setAttribute('normal', new THREE.BufferAttribute(nm, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(g.C, 4)); G.setAttribute('uv', new THREE.Float32BufferAttribute(g.U, 2)); G.setIndex(g.I);
+      const m = new THREE.Mesh(G, mat); m.name = 'roadside-edge'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); st.meshes++;
+    }
+    return st;
   }
 
   function lay(o) {
