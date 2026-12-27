@@ -303,12 +303,20 @@ Dan dirke na Quezaltepequeju (`js/world-quezaltepeque-dan.js`, samo ta proga; po
 3. C: najmanj. 4 ekipe brez šotorov, stožci, redarji, gasilsko vozilo in rešilec; brez ljudi za ograjo in brez parkirišča.
 Odgovor: en »ok« = A.
 ### `realizem-g-quezaltepeque` (6. 12. 2026, PR #1582, jure.kopac26) — odgovorjeno: A (8. 12.)
-Odgovor (kartica `realizem-g-quezaltepeque-0712`, 8. 12. 2026): **A**, izmerjeni odtenek privzet, brez stikala; B odstranjena 9. 12. (PR #1582).
+Odgovor (kartica `realizem-g-quezaltepeque-0712`, 8. 12. 2026): **A**, izmerjeni odtenek privzet, brez stikala; B odstranjena 9. 12. (PR #1582). Vklop je potrjen 25. 12. 2026, glej `realizem-g-quezaltepeque-ok` spodaj.
 Realizem G za Quezaltepeque (rastje po meritvah; `docs/proge/quezaltepeque.md`). Meritev ob progi: 42 % dreves, v igri 7 % (grmičevje namesto njih). Kaj naj bo?
 1. **A: samo odtenek (priporočeno, če naj proračun ostane do pike enak).** Trava in listje dobita izmerjeni odtenek (manj živo zelena, bolj olivna); lava in tla ob hišah ostanejo. 235 klicev, 424 tisoč oglišč, kot prej.
 2. **B: odtenek in drevesa po izmerjeni višini krošenj.** Kjer je v igri grmičevje in so krošnje izmerjeno 5 m in več (56 % celic ob progi), namesto grmov stojijo drevesa 5–11 m; na lavi ostanejo grmi. 238 klicev, 433 tisoč oglišč (+3, +9 tisoč).
 3. Ne, Quezaltepeque ostane brez paketa G.
 Slike zdaj in potem (niso v repozitoriju): `node tools/shot.mjs quezaltepeque --m 100,400,700,1500,2800 --lezece --velika --pred origin/zbirna/realizem-g --out <mapa>` (A) in isto z `--q qzb=1` (B). Opomba: CLAUDE.md pravi »paketi samo 15 pravih prog«, Quezaltepeque ni med njimi; naloga ga je izrecno dodelila.
+### `realizem-g-quezaltepeque-ok` (9. 12. 2026, PR #1582, partyslo)
+
+Odgovor (25. 12. 2026): **A**, »Da, vklopi izmerjeni odtenek«.
+
+Realizem G za Quezaltepeque (izbira A: samo odtenek trave in listja po meritvi v pasu 8–60 m od ceste). Sliki za »ok«, kamera za avtom, 9. 12.: »pred« brez odtenka, »po« z odtenkom: `docs/slike/quezaltepeque/trava-400-pred.webp`, `trava-400-po.webp`, `trava-1500-pred.webp`, `trava-1500-po.webp`. Razlika je majhna (0,06 % in 0,09 % pikslov; 25. 12. na današnji igri 0,03 % in 0,07 %): z odtenkom je trava nekoliko bolj olivna, manj živo zelena. Do 25. 12. je bil odtenek na `main` izklopljen; okolica ob progi se je od 9. 12. dopolnila. Kaj naj bo?
+
+1. **A: ok, vklop (priporočeno):** `quezaltepeque` se vzame s seznama `CAKA`, v svojem PR z referenco sveta.
+2. B: ne, Quezaltepeque ostane brez odtenka.
 ### `tapini-dan-dirke`
 
 Tapini, Papua Nova Gvineja: dan dirke ob makadamu (`js/world-tapini-dan.js`, PR #1691). Rdeče-bel trak na lesenih kolih na startu, cilju in v ovinkih, redarji v modrih srajcah, malo ljudi na notranji brežini; brez napisov in znamk, vse za črto ograje, +2 klica risanja (138 od 300, 614 tisoč oglišč). Slike: `docs/slike/tapini-dan-dirke/moznost-a.webp`, `-b.webp`, `-c.webp` (levo start, desno cilj) in `tapini-start-pred-po.webp`, `tapini-cilj-pred-po.webp`. Kaj naj bo?

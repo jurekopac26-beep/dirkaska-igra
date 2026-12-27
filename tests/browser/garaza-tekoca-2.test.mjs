@@ -59,9 +59,11 @@ try {
       __bare(false); return out; }, [id, film]);
     T.check(id + ' painted' + (film ? ' and a film put on' : '') + ': the tub under its shut bonnet still hidden, every other mesh as before', r.id === id && r.same.length === (film ? 2 : 1) && r.same.every(Boolean) && r.tub.every(t => t === false), JSON.stringify(r)); await rest(page); }
   // the sound: none before the first touch, both contexts running after it, never made in one piece
+  // (the work goes on in shares of 14 ms, so in how many frames it is made went by the processor: all the voices in 25 ms on a fast one, two
+  // frames, and rightly so. So a voice takes 4 ms here, on any processor: 72 of them, 290 ms, about six shares; made in one piece: one frame)
   { await page.close(); const c2 = await browser.newContext({ viewport: { width: 412, height: 915 } }), warn = []; c2.on('console', m => { if (/AudioContext/.test(m.text())) warn.push(m.text()); });
     await c2.addInitScript(() => { const A = window.AudioContext, L = window.__ac = [], F = window.__fr = []; window.AudioContext = class extends A { constructor(o) { super(o); L.push(this); this.fr0 = F.length; } };
-      const D = A.prototype.__proto__, M = window.__mk = [], o = D.createGain; D.createGain = function () { if (!M.includes(F.length)) M.push(F.length); return o.call(this); };   // (in which frames voices were made)
+      const D = A.prototype.__proto__, M = window.__mk = [], o = D.createGain; D.createGain = function () { const t = performance.now(); if (!M.includes(F.length)) M.push(F.length); const r = o.call(this); while (performance.now() - t < 4); return r; };   // (in which frames voices were made)
       const f = () => { F.push(0); requestAnimationFrame(f); }; requestAnimationFrame(f); });
     const p2 = await c2.newPage(); p2.on('pageerror', e => errors.push(e.message)); await p2.goto(srv.base + '/garaza.html'); await p2.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 }); await plain(p2); await rest(p2);
     const before = await p2.evaluate(() => __ac.length), w0 = warn.length, cdp = await c2.newCDPSession(p2); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 }); await p2.mouse.click(206, 420);

@@ -2,16 +2,19 @@
    WORLD — Jebel Hafeet, United Arab Emirates (docs/proge/hafit.md): the climb up the bare limestone ridge above the desert plain, built by the
    shared world of the mountain passes (js/world-prelaz.js, buildPrelaz) with a look of its own (PL_LOOK.hafit) and its own landmarks (L.pre,
    L.extra): the tall street lamps along the whole climb on the median's side, the flat-roofed houses (OpenStreetMap's footprints, in place of
-   the shared builder's huts), a few acacias low down on the gravel, the viewpoint high on the climb. The road: the uphill carriageway of the
-   divided road, two lanes; the Emirates' markings (the left edge by the median yellow, the right edge white, the lane line white and dashed).
+   the shared builder's huts), a few acacias low down on the gravel. The road: the uphill carriageway of the divided road, two lanes; the
+   Emirates' markings (the left edge by the median yellow, the right edge white, the lane line white and dashed); beside it on the left, behind
+   a flush paved median, the downhill carriageway, one lane as OpenStreetMap has it (lanes=1, oneway=yes), drawn inside the left barrier.
    The steel guardrails are the shared builder's; the car cannot fall (no def.drops). Places from OpenStreetMap (ODbL 1.0); all generic: no
-   names, letters or signs
+   names, letters or signs. The two car parks beside the road (OpenStreetMap's amenity=parking: low on the climb and beyond the finish) are
+   asphalt plots at the road's height, with the map's fence, bench and information boards (PARKS); the map's three towers, the water tank, the
+   side road and the cliffs' rock ledges, all beyond the barrier (TOWERS, TANK, SERVICE, CLIFFS)
    ========================================================================= */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK) return;
   const API = World.api;
-  const { GB, IChunks, TAU, box, caGround, caSlope, clamp, cyl, rng, vary, vrDist, vrNear } = API;
+  const { Chunks, GB, IChunks, TAU, box, caGround, caSlope, clamp, cyl, inPoly, lerp, parkedCar, rng, vary, vrDist, vrNear } = API;
   let LOD, T;   // (World's, for the build under way)
   API.sync.push(() => { ({ LOD, T } = API); });
 
@@ -26,16 +29,73 @@
     centre: [0.95, 0.95, 0.92], dash: [3, 9], solidNear: 40, edgeL: [0.95, 0.76, 0.12],   // (the lane line white, dashed 3 m / 9 m; the left edge by the median yellow)
     chev: ['#16161a', '#f2c418'], warn: 'tri', rail: 'steel', shoulder: [0.66, 0.6, 0.5],
     fans: [[0.95, 0.95, 0.94], [0.92, 0.9, 0.84], [0.3, 0.32, 0.36], [0.62, 0.12, 0.12], [0.18, 0.4, 0.3], [0.78, 0.7, 0.55], [0.2, 0.26, 0.5], [0.55, 0.5, 0.42]],
-    cars: [[0.94, 0.94, 0.93], [0.78, 0.79, 0.8], [0.9, 0.9, 0.88], [0.16, 0.16, 0.18], [0.72, 0.66, 0.55], [0.5, 0.52, 0.55]],
+    cars: [[0.94, 0.94, 0.93], [0.78, 0.79, 0.8], [0.9, 0.9, 0.88], [0.44, 0.46, 0.5], [0.72, 0.66, 0.55], [0.5, 0.52, 0.55]],   // (no black or very dark paint: the rule for the cars' colours)
     roofs: [[0.84, 0.8, 0.72], [0.78, 0.74, 0.67], [0.88, 0.85, 0.79]],   // (the flat roofs' concrete: the shared builder's huts are taken over)
-    sheep: 0, portal: 0,
+    sheep: 0, portal: 0, cragSit: 1,   // (the crags stand on the lowest ground under their outline: on the steep slope they hung in the air on the downhill side)
     // (the far view: the pale ridge, the gravel plains and the dunes' sand round it, no forest, no snow, no water)
     far: { lo: [0.7, 0.6, 0.46], hi: [0.7, 0.64, 0.55], dw: [0.66, 0.58, 0.44], snow: 9000, tree: [9500, 9400], fc: [0.56, 0.5, 0.38], dwb: [9000, 9100, 9800, 9700], rk: [120, 600] },
   };
 
-  const marks = [];   // (the build under way: [what, x, z, the road's heading, the side, the road's index])
   let HOUSES = [], LC0 = null;   // (OpenStreetMap's buildings, taken from the shared builder; the land cover as the data has it)
-  const VIEW_S = 3750, LAMP_GAP = 42;   // (metres from the start line: the viewpoint; the street lamps' spacing)
+  const LAMP_GAP = 42;   // (metres: the street lamps' spacing)
+  // the downhill carriageway, metres left of the road's edge: the median's and the lane's far edges (the map has no widths: estimates; def.wide
+  // of js/tracks/hafit.js keeps the left barrier beyond it)
+  const MED_W = 1.25, LANE_O = 4.85;
+
+  /* ---- OpenStreetMap's car parks beside the road, in the game's metres (x east, z south of the start line): o the outline of amenity=parking
+     (way 199588095 low on the climb, right of the road at ~780 to 920 m; way 199594497 beyond the finish, its outline without the small loop
+     at its west end), board the information boards (tourism=information, information=board), bench (amenity=bench, backrest=no), fence
+     (barrier=fence, way 199631411). The map has no heights, bays or materials but surface=asphalt: the plots follow the road's height beside
+     them, the fence's height (1.1 m) and its look, the boards' size and the few parked cars are estimates. The game's road is wider than the
+     real carriageway and keeps its barrier: the plots begin beyond it ---- */
+  const PARKS = [
+    { o: [[-6.3, 595.7], [-16.8, 584.4], [-12.6, 574.7], [-17.7, 569.9], [27.5, 506.1], [31.4, 497.3], [35.5, 488.6], [41.8, 484.3], [49.7, 482.1], [60.3, 482.1], [63.6, 490.0], [65.3, 497.0], [65.3, 507.1], [63.1, 518.7], [56.0, 530.7]],
+      board: [[-17.2, 576.9]], cars: 6 },
+    { o: [[522.4, 2010.2], [528.1, 2007.7], [530.9, 2000.8], [534.6, 1994.7], [538.2, 1992.9], [545.4, 1992.9], [555.0, 1994.4], [554.7, 1987.8], [569.7, 1990.2], [587.8, 1989.7], [603.1, 1987.5], [614.5, 1983.3], [624.4, 2002.2], [609.7, 2007.5], [593.2, 2009.9], [575.2, 2011.0], [560.3, 2009.6], [545.6, 2008.0], [537.1, 2008.9]],
+      board: [[527.0, 1987.3]], bench: [[580.9, 1991.9]], cars: 5,
+      fence: [[450.0, 2019.7], [463.0, 2009.8], [476.0, 2003.4], [498.4, 2000.6], [498.9, 1995.1], [508.8, 1988.6], [516.1, 1984.2], [527.5, 1984.2], [536.2, 1988.1], [539.8, 1986.6], [561.4, 1983.7], [611.0, 1978.2], [616.5, 1978.5], [626.2, 1995.1], [625.0, 2002.2], [628.8, 2011.6]] },
+  ];
+  const ROOFS = [[527.5, 2129.8], [511.0, 2141.8]];   // (OpenStreetMap's building=roof: open canopies, not houses)
+  /* ---- more of OpenStreetMap's objects beside the road, for the look only (nothing here can be hit: all of it stands beyond the barrier):
+     TOWERS man_made=tower (nodes 2095840857, 2095840856, 2095895669; the map has no type or height: a plain grey mast, ~24 m, an estimate),
+     TANK man_made=storage_tank, content=water (node 12463870599; its size an estimate), SERVICE highway=service, surface=asphalt (way
+     199588778: the side road that leaves the climb on the left at ~3.6 km; no width in the map: 4 m), CLIFFS natural=cliff (17 ways, their
+     points thinned to 1 m; by the map's rule the low side is on the right of the way's direction; no heights in the map: each block's height
+     follows the fall of the game's own ground across the line, ~0.4 to 5.5 m) ---- */
+  const TOWERS = [[154.4, 93.8], [-25.3, 331.1], [649.4, 1948.5]], TANK = [538.1, 2169.0];
+  const SERVICE = [[453.4, 1434.9], [490.2, 1441.5], [497.3, 1442.3], [504.4, 1441.6], [511.2, 1439.5], [517.5, 1436.2], [540.4, 1421.0], [548.0, 1414.7], [555.8, 1408.0], [607.1, 1360.1], [614.6, 1354.2], [622.9, 1348.9], [657.7, 1329.6], [668.8, 1322.2], [678.0, 1312.4], [684.8, 1300.9], [688.7, 1288.1], [689.7, 1274.8], [688.8, 1188.6]];
+  const SERVICE_HW = 2, CLIFF_STEP = 5, CLIFF_FAR = 220;   // (m: the side road's half width; a ledge's blocks along the cliff; how far from the road the ledges are still built)
+  const CLIFFS = [
+    [[-1.8, -152.4], [9.7, -136.6], [29.4, -80.7], [24.5, -63.9], [12.5, -45.5], [7.5, -28.7], [-5, -10.2], [-16, 9.7], [-17, 22.9], [-13.8, 42.8], [9.3, 66.4], [26.3, 76.7], [44.3, 82.4], [62.8, 81.6], [80.5, 76.2], [108.3, 57.5], [123.3, 53.9], [137.8, 56.9], [150.9, 64.5], [156.9, 73.2], [160.2, 90], [150.3, 90.5], [150.1, 97], [159.1, 97], [159.6, 100.3], [155.5, 114.7], [143, 124.2], [110, 134.8], [95, 142.9], [83, 153.7], [74.2, 168.6], [71.5, 192.8], [77.5, 227.5], [76, 245.2], [68.8, 257.9], [57.9, 265.2], [24.4, 270.9], [8.3, 276.6], [-4, 286.1], [-11.9, 301], [-17.9, 316.7], [-19.3, 329.2], [-27.7, 328.1], [-27.7, 334.1], [-20.6, 334.6], [2.5, 432.2], [10, 443.4], [20.2, 453.8], [24.1, 502.3], [5.3, 524.2], [-14.1, 559.1], [-31.8, 578.4], [-43.6, 581.9], [-47.1, 588.4], [-35.6, 599], [-27.5, 609.6], [-27.5, 615.6], [-45.7, 628.3], [-55.8, 640.8], [-61, 660], [-62.1, 673.6], [-57.1, 698.3], [-44.3, 717.2], [-12.2, 745.2], [-5.6, 758.9], [-6.5, 769], [-9.5, 776.4], [-15.5, 783.4], [-35.9, 795.9], [-46.3, 797], [-64.8, 792.9], [-130.2, 750.2], [-146.1, 743], [-164.1, 740.3], [-178.3, 743], [-195.2, 750.6], [-211.3, 769.6], [-214.8, 777.5], [-218.4, 805.1], [-169.8, 1056], [-156.2, 1095.8], [-137.1, 1115.6], [-123.2, 1121.6], [-108.5, 1124.1], [-84.5, 1123.2], [-88.8, 1134.1], [-71.1, 1141.7]],   // (way 199588100)
+    [[784.7, 1165.1], [783.5, 1186.2], [778.1, 1190.5], [772.1, 1189.7], [768.5, 1187], [766.6, 1181.3], [700.2, 1183.8], [698.5, 1287], [710.2, 1299.2], [682.9, 1331.8], [673.9, 1329.9], [622.9, 1358.1]],   // (way 199588413)
+    [[616.4, 1145.2], [647.7, 1160.4], [667.9, 1184.5], [666.3, 1273.8], [664.7, 1288.9], [660, 1301.1], [648.6, 1312.5], [613.1, 1335], [508.7, 1425.9], [486, 1427.1], [464.6, 1421.7], [459.6, 1405.3], [465.1, 1370.1], [436.1, 1281.6]],   // (way 199588415)
+    [[211.4, 368.8], [203.2, 384], [207.2, 403.1], [203.9, 420.4], [192.9, 432.2], [193, 451.3], [187.4, 472.9], [210.3, 493], [245.2, 511.4], [274.7, 548.8], [302, 578.7], [347.8, 608], [365.2, 628.6], [380.6, 643.9], [394.8, 666.1], [408.9, 693.7], [401.3, 729], [405.1, 749.1], [421.5, 762.1], [437.9, 785.4], [450.3, 842.8], [443.8, 887.3], [442.7, 913.3], [434.5, 930.1], [434.5, 969.2], [449.8, 995.8], [450.3, 1009.3], [464.5, 1044.6], [467.8, 1071.7], [482.1, 1109.8], [484.1, 1138.4], [480.3, 1154.7], [472.7, 1166.1], [473.8, 1176.9], [487.4, 1190], [504.3, 1200.8], [532.1, 1214.4], [538.2, 1226.9], [540.8, 1236.6], [572.5, 1253.4], [577.5, 1264.4], [577.4, 1284.9], [568.1, 1294.6], [553.4, 1294.6], [532.7, 1297.4], [509.9, 1305.6], [505.9, 1320.1], [516.3, 1335.9], [530.5, 1341.3], [535.4, 1355.9], [531.1, 1366.9], [525.7, 1373.9], [533.3, 1380.4], [558.1, 1382.9]],   // (way 199588416)
+    [[548.2, 1425.3], [529.4, 1438.9], [511.7, 1448.1], [496.7, 1451.7], [467.8, 1448.4], [467.5, 1456], [471, 1464.1], [470.8, 1491.2], [478.4, 1512.7]],   // (way 199588884)
+    [[15.1, 619.4], [10.7, 626.4], [-5.7, 643.2], [-20.4, 663.8], [-18.7, 680.6], [-11, 694.9], [0.5, 703.5], [11.8, 717.5], [20, 732.2], [24.4, 763.6], [24.4, 778.3], [21.6, 792.4], [5.3, 809.2]],   // (way 199591341)
+    [[66.9, 549.9], [50.6, 570.6], [18.4, 604.7], [15.1, 619.4], [-19.7, 647.7], [-26.8, 662.3], [-26.9, 681.2], [-23.1, 695.8], [-5.5, 710], [6.3, 725.1], [28.2, 747.4], [39.7, 761.6], [44.1, 775.1], [63.2, 788.1], [98.5, 798.3]],   // (way 199591343)
+    [[167.2, 137.7], [155.8, 165.9], [155.8, 204.4], [137.8, 247.3]],   // (way 199591344)
+    [[44.1, 775.1], [45.1, 783.7], [35.2, 805.9]],   // (way 199591345)
+    [[117.6, 611.2], [129.7, 589.1], [131.4, 557.6], [119.8, 527.7], [105.6, 512], [96.9, 525], [86.1, 528.3], [83.8, 512], [89.9, 483.9], [85.5, 464.3], [73, 446.5], [29.3, 415.4], [16.2, 381.3], [16.3, 354.2], [12.9, 316.7], [19.6, 310.3], [44.5, 306.4], [80, 287.4], [98.6, 260.4], [103.4, 239.2], [96.3, 201.2], [96.3, 183.8], [100.8, 171.5], [136.8, 154.7], [167.2, 137.7], [179.2, 120.4], [189.2, 96.1], [187, 71.7], [176.1, 54.3], [159.1, 34.7], [134.1, 27.2], [129.1, 22.2], [127, 10.9], [141.7, -6.4]],   // (way 199591346)
+    [[475.7, 2039.4], [465.9, 2047.8], [459.7, 2066.3], [462.3, 2079.5], [466.9, 2091.7], [466.5, 2105.7], [459.8, 2137.3], [460.1, 2114.8], [464.2, 2103.9], [463.7, 2090.6], [458.2, 2076.8], [457.9, 2063], [461.5, 2050.2], [472.1, 2035.8], [483, 2028.8], [502.1, 2027.2], [585, 2052.4], [603.3, 2051.6], [625.4, 2048], [643.4, 2038.3], [669.8, 2010.9], [679.6, 1997.9], [693.9, 1967.5], [699.7, 1959.6], [706.4, 1954.1], [714, 1951], [723.9, 1949.3], [734.1, 1951.4], [794.1, 1978.3], [808.2, 1979.4], [821.2, 1974.2], [829.1, 1968.2], [834.4, 1957.2], [835.5, 1945.4], [833.7, 1934.8], [827.5, 1922.9], [795.7, 1902.3], [789.6, 1894.8], [786.3, 1887.4], [784.3, 1874], [785.3, 1865.5], [789, 1856], [795.3, 1846], [822.8, 1830.7], [835.2, 1820.1], [842.7, 1807.4], [847.1, 1795.3], [847.8, 1778.3], [844.2, 1763.2], [838.1, 1751.1], [820.3, 1734.7], [774.9, 1718.7], [762.1, 1718.7], [750.4, 1720.5], [736.8, 1728.7], [725.1, 1738.6], [719.1, 1751.6], [715.5, 1766.2], [714.3, 1789.3], [710.1, 1800.2], [700, 1807.7], [679.8, 1815], [669.8, 1816.7], [659.2, 1815], [607.9, 1794], [588.5, 1789.9], [565, 1787.3], [546, 1787.9], [523.5, 1792.2], [506.3, 1797.1], [485.5, 1805.8], [471.7, 1804.7], [461.4, 1798.9], [453, 1789.2], [449.6, 1778.2], [449.4, 1770.7], [450.5, 1764.5], [478.9, 1714.7], [483.1, 1704.1], [488.3, 1679.9], [487.7, 1658.6]],   // (way 199594492)
+    [[449.2, 2018.8], [462.3, 2008.7], [475.7, 2002.2], [497.2, 1999.5], [497.8, 1994.4], [515.8, 1983], [527.8, 1983], [536.2, 1986.8], [561.3, 1982.4], [610.9, 1977], [617.2, 1977.3], [627.6, 1994.9], [626.3, 2002.1], [630, 2011.2]],   // (way 199594494)
+    [[630, 2011.2], [651.6, 1988.9], [659.5, 1976.2], [627.3, 1956.1], [630.8, 1951.2], [644.7, 1948.5], [649.7, 1944.2], [666.9, 1963.3], [681, 1942.2], [693.1, 1932.1], [707, 1926.5], [724.4, 1923.6], [742, 1927.2], [800.6, 1953.4], [804.3, 1953.7], [808.8, 1951.8], [809.9, 1946.4], [807.7, 1939.9], [778.5, 1921.4], [767.7, 1908.1], [761.7, 1894.6], [758.6, 1874.4], [760.5, 1859.3], [766.2, 1844.6], [776.3, 1828.5], [787.7, 1820.2], [808.8, 1809.3], [815.4, 1803.7], [821.8, 1790.4], [822.2, 1780.8], [820.1, 1771.8], [817, 1765.6], [807.8, 1757.2], [770.5, 1744], [759.2, 1744.7], [745.9, 1754.2], [743.2, 1760], [741, 1769.1], [739.4, 1794.2], [736.1, 1805.5], [730.9, 1815.1], [722.4, 1824.1], [710.8, 1830.8], [686.4, 1839.5], [669.9, 1842.4], [652.8, 1839.6], [600.2, 1818.2], [564, 1812.6], [548.8, 1813.1], [529.5, 1816.8], [489.7, 1831.1], [465.1, 1829.3], [452.4, 1824.2], [444.1, 1817.5], [430.7, 1802], [424.2, 1781], [424, 1768.7], [426.2, 1755.8], [459, 1695.9], [462.9, 1678.1], [462.3, 1659.9]],   // (way 199631400)
+    [[504.6, 2178.9], [499.6, 2163.1], [505.8, 2152.4], [506.9, 2138.8], [509.5, 2133.4], [515.6, 2128.5], [630.5, 2102], [673.6, 2129.2], [682.8, 2141.9]],   // (way 199631414)
+    [[-858.4, -830.1], [-867.7, -822.5], [-896.3, -786.7], [-934.8, -723.4], [-925.3, -731.3], [-917.6, -723.1], [-917.8, -711.1], [-912.4, -733], [-875.1, -797.4], [-892.7, -753.4], [-881, -751.5], [-881.8, -730.9], [-854, -675.8], [-845.9, -652.9], [-842.6, -624.6], [-845.3, -596.9], [-852.4, -574.7], [-884.8, -525.6], [-883.4, -520.8], [-879.7, -517.7], [-871.2, -522.3], [-848.3, -552.7], [-830.4, -561.5], [-798.4, -563.5], [-692.9, -557.6], [-629.9, -566], [-612.7, -561.1], [-607, -551.9], [-604.5, -526.1], [-603.4, -416.6]],   // (way 207275474)
+    [[-893.6, 373], [-827.6, 368.4], [-783.2, 352.9], [-765.7, 351.3], [-759.2, 354.2], [-757, 362.6], [-761.3, 372], [-771.1, 376.9], [-846.9, 386.7], [-849.9, 380.7], [-861.1, 382.3], [-866.7, 416.5], [-872, 485.6], [-868.8, 503], [-859.7, 524.7], [-817.2, 613.1], [-805.8, 618], [-788.3, 621.5], [-770.8, 618.8]],   // (way 207279839)
+    [[-688.5, 355.2], [-689, 346], [-705.2, 346.5], [-735.1, 350.3], [-739.2, 357.1], [-737.3, 371.7], [-727, 375.7], [-678.1, 373.6]],   // (way 207279868)
+  ];
+  // a tower's place: the map's own, or, where the game's wider road and its barrier reach it, moved straight out from the road to 1.5 m beyond the barrier
+  function towerAt([x, z]) {
+    const n = vrNear(x, z); if (n.i < 0 || n.dd >= 1.5) return [x, z, 0];
+    const sd = n.lat >= 0 ? 1 : -1, m = (sd > 0 ? T.br[n.i] : T.bl[n.i]) + 1.5 - Math.abs(n.lat);
+    return [x + T.nx[n.i] * sd * m, z + T.nz[n.i] * sd * m, m];
+  }
+  const PARK_GAP = 8, PARK_OFF = 1.9;   // (m: the level plots' grid; how far beyond the barrier the asphalt begins: at the outer edge of the road's own verge strip)
+  // how far a point lies beyond the line PARK_OFF outside the barrier of the road it is nearest to (negative: on the verge or the road, where no asphalt of a car park is laid)
+  function beyondBar(x, z) {
+    const n = vrNear(x, z); if (n.i < 0) return 50;
+    return Math.abs(n.lat) - (n.lat >= 0 ? T.br[n.i] : T.bl[n.i]) - PARK_OFF;
+  }
 
   // a place beside the road at s metres from the start line, o metres beyond the barrier on the side sd (+1 the right): [x, z, heading, sd, i]
   function atS(s, sd, o) {
@@ -44,15 +104,36 @@
   }
 
   /* ---- before the terrain: the forest and the snow of the land cover (there is none: noise in the data) left to the shrubs and the rock, the
-     shared builder's huts taken over (the flat-roofed houses: L.extra), the viewpoint's level plot on the side the ground falls away ---- */
+     shared builder's huts taken over (the flat-roofed houses: L.extra). No viewpoint of the game's own (till 24. 12. 2026 a parapet and a shade
+     stood at 3750 m, where the map has none: OpenStreetMap's tourism=viewpoint is by the lower car park, ~895 m, and beyond the finish) ---- */
   LOOK.pre = function ({ P, exclPush, blds }) {
-    marks.length = 0; HOUSES = blds.splice(0, blds.length);
+    HOUSES = blds.splice(0, blds.length);
     const lc = P.lc; LC0 = Uint8Array.from(lc);
     for (let k = 0; k < lc.length; k++) { if (lc[k] === 1) lc[k] = 2; else if (lc[k] === 6) lc[k] = 4; }
-    const D = P.D, dem = (x, z) => { const i = clamp(Math.round((x - D.x0) / D.cell), 0, D.nx - 1), j = clamp(Math.round((z - D.z0) / D.cell), 0, D.nz - 1); return P.dem[j * D.nx + i]; };
-    const low = [-1, 1].map(sd => { const [x, z] = atS(VIEW_S, sd, 30); return dem(x, z); }), sd = low[0] < low[1] ? -1 : 1;
-    const [x, z, hd, , i] = atS(VIEW_S, sd, 4.5);
-    P.pads.push({ x, z, r: 6, b: 8, h: T.hy[i] - 0.25 }); exclPush(x, z, 8); marks.push(['view', x, z, hd, sd, i]);
+    // the car parks: level plots on a grid inside the map's outline, each at the height of the road across from it (the plot climbs with the road)
+    for (const K of PARKS) {
+      const xs = K.o.map(v => v[0]), zs = K.o.map(v => v[1]);
+      for (let px = Math.min(...xs) + PARK_GAP / 2; px < Math.max(...xs); px += PARK_GAP) for (let pz = Math.min(...zs) + PARK_GAP / 2; pz < Math.max(...zs); pz += PARK_GAP) {
+        if (!inPoly(K.o, px, pz)) continue;
+        const n = vrNear(px, pz); if (n.i < 0 || n.dd < 7) continue;
+        P.pads.push({ x: px, z: pz, r: 6, b: 8, h: n.hn - 0.25 }); exclPush(px, pz, PARK_GAP);
+      }
+    }
+    // room for the masts, the water tank and the side road (no boulders or shrubs on them)
+    for (const t of TOWERS) { const [x, z] = towerAt(t); exclPush(x, z, 2.5); }
+    exclPush(TANK[0], TANK[1], 8);
+    for (let k = 1; k < SERVICE.length; k++) { const [ax, az] = SERVICE[k - 1], [bx, bz] = SERVICE[k], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 4)); for (let q = 0; q <= m; q++) exclPush(ax + (bx - ax) * q / m, az + (bz - az) * q / m, 3.5); }
+    // a house the shared builder leaves out for standing too near the game's wider road: moved back from it, up to 5 m (the map's building in the lower car park: 5 m)
+    for (const [bx, bz, Lb, Wb, ang, hb, kind] of (T.def && T.def.bld) || []) {
+      if (Lb < 2 || Wb < 2 || HOUSES.some(b => Math.abs(b.ang - ang) < 1e-9 && Math.hypot(b.x - bx, b.z - bz) < 0.5)) continue;
+      const c = Math.cos(ang), s = Math.sin(ang), n0 = vrNear(bx, bz); if (n0.i < 0 || vrDist(bx, bz) >= 430) continue;
+      const i0 = n0.i, sd0 = n0.lat >= 0 ? 1 : -1;
+      for (let m = 0.5; m <= 5; m += 0.5) {
+        const hx = bx + T.nx[i0] * sd0 * m, hz = bz + T.nz[i0] * sd0 * m;
+        if ([[0, 0], [-Lb / 2, -Wb / 2], [Lb / 2, -Wb / 2], [Lb / 2, Wb / 2], [-Lb / 2, Wb / 2]].some(([u, v]) => { const n = vrNear(hx + c * u - s * v, hz + s * u + c * v); return n.i >= 0 && n.dd < 1.2; })) continue;
+        HOUSES.push({ x: hx, z: hz, L: Lb, W: Wb, ang, h: hb, kind, moved: m }); exclPush(hx, hz, Math.hypot(Lb, Wb) / 2 + 1); break;
+      }
+    }
   };
 
   function lampGeo() {   // a street lamp of the climb, in metres, its arm along +x: a tapered grey pole ~10 m, a short arm, a flat head
@@ -74,20 +155,30 @@
   /* ---- the landmarks, the houses, the lamps and the plants, after the rest of the road is built ---- */
   LOOK.extra = function ({ scen, root, out, P, excluded, matV }) {
     const G = (x, z) => caGround(x, z), dens = Math.min(1, LOD.dens != null ? LOD.dens : 1), sFin = T.finishS, y0 = T.hy[T.idx(T.startS)];
-    const st = { houses: 0, windows: 0, tanks: 0, lamps: 0, acacias: 0, views: 0 };
-    const lime = [0.88, 0.84, 0.76], stoneP = [0.7, 0.63, 0.52];
+    const st = { houses: 0, windows: 0, tanks: 0, lamps: 0, acacias: 0, laneTris: 0, laneUp: 0, parks: 0, parkTris: 0, parkCars: 0, boards: 0, benches: 0, fencePosts: 0, canopies: 0, moved: 0, masts: 0, mastMoved: 0, storage: 0, serviceTris: 0, cliffRocks: 0, cliffBands: 0 };
+    const lime = [0.88, 0.84, 0.76];
+    // what lies flat on the ground (the downhill lane, the median, the car parks, the side road): chunks and a material of their own, without the
+    // scenery's cut for the camera (it would open a dotted hole in the lane beside the car), wet in the rain as the road is
+    const flat = new Chunks(420), fMat = new THREE.MeshLambertMaterial({ vertexColors: true }); fMat.userData.wet = true;
     const lcAt = (x, z) => { const L = P.L, i = Math.floor((x - L.x0) / L.cell), j = Math.floor((z - L.z0) / L.cell); return i < 0 || j < 0 || i >= L.nx || j >= L.nz ? 0 : LC0[j * L.nx + i]; };
-    for (const [what, x, z, hd, sd, i] of marks) {
-      const g = scen.get(x, z), c = Math.cos(hd), s = Math.sin(hd), nx = -s * sd, nz = c * sd;   // (nx, nz: the way from the road out to it)
-      if (what === 'view') {   // the viewpoint: a paved lay-by beside the road, a low limestone parapet on its outer edge, a shade of two posts and a flat roof
-        const yy = T.hy[i] - 0.25;
-        for (let k = -3; k <= 3; k++) { const u = k * 1.6, px = x + c * u + nx * 4.4, pz = z + s * u + nz * 4.4;
-          box(g, px, Math.min(yy, G(px, pz)) - 0.6, pz, 1.7, yy - Math.min(yy, G(px, pz)) + 1.4, 0.45, hd, lime, stoneP); }
-        for (const u of [-1.8, 1.8]) box(g, x + c * u + nx * 1.5, yy, z + s * u + nz * 1.5, 0.14, 2.5, 0.14, hd, [0.5, 0.5, 0.52]);
-        box(g, x + nx * 1.5, yy + 2.5, z + nz * 1.5, 4.4, 0.12, 2.6, hd, [0.86, 0.84, 0.78], [0.72, 0.7, 0.66]);
-        st.views++;
+    // the downhill carriageway (OpenStreetMap: way 260571371, highway=tertiary, lanes=1, oneway=yes, on the left of the uphill one all the way):
+    // a flush paved median beside the yellow edge line (over the shoulder), one lane of asphalt, a yellow line by the median and a white one on
+    // its far edge. Laid in the road's own frame just over the shared builder's verge (its first strip, from the shoulder to the barrier's foot
+    // or up onto higher ground there: the higher of the two lines it may take)
+    {
+      const N = T.N, w = T.def.halfWidth, sw = 0.45, UP = [0, 1, 0], MED = [0.8, 0.76, 0.67], ASPH = [0.345, 0.345, 0.36], WHT = [0.93, 0.93, 0.9];
+      const o1 = new Float32Array(N), yB = new Float32Array(N);
+      for (let i = 0; i < N; i++) { o1[i] = Math.max(w + sw + 0.6, T.bl[i] - 0.7); yB[i] = Math.max(-0.12, G(T.px[i] - T.nx[i] * o1[i], T.pz[i] - T.nz[i] * o1[i]) - T.hy[i] + 0.05); if (yB[i] > 0.3) st.laneUp++; }
+      const hAt = (i, o) => o <= w + sw ? lerp(0.012, -0.02, clamp((o - w) / sw, 0, 1)) : Math.max(lerp(-0.02, -0.04, (o - w - sw) / (T.bl[i] + 0.3 - w - sw)), lerp(-0.02, yB[i], Math.min(1, (o - w - sw) / (o1[i] - w - sw))));
+      const pt = (i, o, up) => [T.px[i] - T.nx[i] * o, T.hy[i] + hAt(i, o) + up, T.pz[i] - T.nz[i] * o];
+      const tri = (g, A, B, C, tone) => { const ar = (B[0] - A[0]) * (C[2] - A[2]) - (B[2] - A[2]) * (C[0] - A[0]); g.triN(A, ar > 0 ? C : B, ar > 0 ? B : C, UP, UP, UP, tone); st.laneTris++; };
+      // [from, to (metres left of the road's edge), tone, metres over the verge]; the median in two strips (the shoulder's fall, then the verge's)
+      const STR = [[0.02, sw, MED, 0.035], [sw, MED_W, MED, 0.035], [MED_W, LANE_O, ASPH, 0.035], [MED_W + 0.15, MED_W + 0.3, LOOK.edgeL, 0.052], [LANE_O - 0.35, LANE_O - 0.2, WHT, 0.052]];
+      for (let i = 0; i + 1 < N; i++) {
+        if (Math.min(T.bl[i], T.bl[i + 1]) < w + LANE_O + 0.8) continue;   // (the lane inside the barrier: everywhere, by def.wide)
+        const g = flat.get(T.px[i] - T.nx[i] * (w + 2.5), T.pz[i] - T.nz[i] * (w + 2.5));
+        for (const [a, b, tone, up] of STR) { const A = pt(i, w + a, up), B = pt(i, w + b, up), C = pt(i + 1, w + b, up), D = pt(i + 1, w + a, up); tri(g, A, B, C, tone); tri(g, A, C, D, tone); }
       }
-      out.marks[what] = (out.marks[what] || 0) + 1;
     }
 
     // the houses: OpenStreetMap's footprints, flat-roofed blocks of rendered concrete in sand and white on a plinth down the slope, a parapet
@@ -97,6 +188,11 @@
       for (const b of HOUSES) {
         const g = scen.get(b.x, b.z), c = Math.cos(b.ang), s = Math.sin(b.ang), d = vrDist(b.x, b.z); let lo = 1e9, hi = -1e9;
         for (const [u, v] of [[-b.L / 2, -b.W / 2], [b.L / 2, -b.W / 2], [b.L / 2, b.W / 2], [-b.L / 2, b.W / 2], [0, 0]]) { const yq = G(b.x + c * u - s * v, b.z + s * u + c * v); lo = Math.min(lo, yq); hi = Math.max(hi, yq); }
+        if (b.moved) st.moved++;
+        if (ROOFS.some(([x, z]) => Math.hypot(b.x - x, b.z - z) < 1)) {   // (an open canopy: four posts under a flat roof)
+          for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const px = b.x + c * u * (b.L / 2 - 0.2) - s * v * (b.W / 2 - 0.2), pz = b.z + s * u * (b.L / 2 - 0.2) + c * v * (b.W / 2 - 0.2); box(g, px, G(px, pz) - 0.3, pz, 0.16, hi + 3.3 - G(px, pz), 0.16, b.ang, [0.56, 0.56, 0.58]); }
+          box(g, b.x, hi + 3.0, b.z, b.L + 0.3, 0.16, b.W + 0.3, b.ang, [0.84, 0.82, 0.76], [0.74, 0.72, 0.67]); st.canopies++; continue;
+        }
         const area = b.L * b.W, fl = b.h > 0 ? clamp(Math.round(b.h / 3.2), 1, 3) : area > 200 && RB() < 0.5 ? 2 : 1, H = fl * 3.2;
         const wc = vary(WALL[Math.floor(RB() * WALL.length)], RB, 0.03), rc = vary(LOOK.roofs[Math.floor(RB() * LOOK.roofs.length)], RB, 0.04);
         box(g, b.x, lo - 0.6, b.z, b.L + 0.2, hi - lo + 1.0, b.W + 0.2, b.ang, [0.66, 0.6, 0.5], null, true);
@@ -108,6 +204,125 @@
           for (let f = 0; f < fl; f++) for (const sd of [-1, 1]) for (let q = 0; q < n; q++) { const u = (q - (n - 1) / 2) * b.L / n, v = sd * (b.W / 2 + 0.03);
             box(g, b.x + c * u - s * v, hi + 1.2 + f * 3.2, b.z + s * u + c * v, 0.8, 1.0, 0.07, b.ang, [0.16, 0.15, 0.14], null, true); st.windows++; } }
         st.houses++;
+      }
+    }
+
+    // the car parks: the asphalt laid on the level plots inside the map's outline, the information boards, the bench, the fence and a few parked cars
+    {
+      const RP = rng(LOOK.seed + 83), ASPH = [0.37, 0.37, 0.385], steel = [0.6, 0.61, 0.62], Y = (x, z) => G(x, z) + 0.08, VG = API.VR.G, VC = API.VRC, UP = [0, 1, 0];
+      const cut = (pts, f) => { const o = []; for (let k = 0; k < pts.length; k++) { const p = pts[k], q = pts[(k + 1) % pts.length], fp = f(p), fq = f(q); if (fp >= 0) o.push(p);
+        if ((fp > 0 && fq < 0) || (fp < 0 && fq > 0)) { const t = fp / (fp - fq); o.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } } return o; };
+      const put = (A, B, C, tone, key) => {
+        const V = [A, B, C].map(v => [VG.x0 + v[0] * VC, VG.z0 + v[1] * VC]), ar = (V[1][0] - V[0][0]) * (V[2][1] - V[0][1]) - (V[1][1] - V[0][1]) * (V[2][0] - V[0][0]);
+        if (Math.abs(ar) < 0.02) return;
+        const W = V.map(v => [v[0], Y(v[0], v[1]), v[1]]);
+        flat.get((V[0][0] + V[1][0] + V[2][0]) / 3, (V[0][1] + V[1][1] + V[2][1]) / 3).triN(W[0], ar > 0 ? W[2] : W[1], ar > 0 ? W[1] : W[2], UP, UP, UP, tone); st[key]++;   // (one normal for the whole plot: an even grey, no facets)
+      };
+      // a triangle of the outline cut by the terrain's own triangles (two per 5 m cell), so the asphalt lies flat on each and the ground never shows through
+      const lay = (A, B, C, tone, key) => {
+        const Q = [A, B, C].map(v => [(v[0] - VG.x0) / VC, (v[1] - VG.z0) / VC]), us = Q.map(v => v[0]), vs = Q.map(v => v[1]);
+        for (let i = Math.floor(Math.min(...us)); i <= Math.floor(Math.max(...us)); i++) for (let j = Math.floor(Math.min(...vs)); j <= Math.floor(Math.max(...vs)); j++) for (const up of [0, 1]) {
+          let R = cut(cut(Q, p => up ? i + 1 - p[0] : p[0] - i), p => up ? j + 1 - p[1] : p[1] - j); if (R.length < 3) continue;
+          R = cut(R, p => (up ? 1 : -1) * (p[0] - i + p[1] - j - 1)); if (R.length < 3) continue;
+          R = cut(R, p => beyondBar(VG.x0 + p[0] * VC, VG.z0 + p[1] * VC)); for (let k = 1; k + 1 < R.length; k++) put(R[0], R[k], R[k + 1], tone || ASPH, key || 'parkTris');   // (and by the barrier's line)
+        }
+      };
+      for (const K of PARKS) {
+        for (const [a, b, d] of THREE.ShapeUtils.triangulateShape(K.o.map(v => new THREE.Vector2(v[0], v[1])), [])) lay(K.o[a], K.o[b], K.o[d]);
+        const free = (x, z, m) => { const n = vrNear(x, z); return inPoly(K.o, x, z) && API.polyDist(K.o, x, z) > m && !(n.i >= 0 && n.dd < m) && !HOUSES.some(b => Math.hypot(b.x - x, b.z - z) < Math.hypot(b.L, b.W) / 2 + 2.5); };
+        for (const [x, z] of K.board || []) {   // (a plain board on two posts, facing the plot's middle; no letters)
+          const mx = K.o.reduce((a, v) => a + v[0], 0) / K.o.length, mz = K.o.reduce((a, v) => a + v[1], 0) / K.o.length, a = Math.atan2(mz - z, mx - x) + Math.PI / 2, g = scen.get(x, z), y = G(x, z), c = Math.cos(a), s = Math.sin(a);
+          for (const u of [-0.7, 0.7]) box(g, x + c * u, y - 0.2, z + s * u, 0.09, 2.0, 0.09, a, [0.42, 0.36, 0.3]);
+          box(g, x, y + 0.75, z, 1.7, 1.0, 0.07, a, [0.86, 0.82, 0.72]); st.boards++;
+        }
+        for (const [x, z] of K.bench || []) {   // (a stone bench without a back)
+          const n = vrNear(x, z), a = n.i >= 0 ? T.hd[n.i] : 0, g = scen.get(x, z), y = G(x, z), c = Math.cos(a), s = Math.sin(a);
+          for (const u of [-0.7, 0.7]) box(g, x + c * u, y - 0.1, z + s * u, 0.14, 0.52, 0.4, a, [0.6, 0.57, 0.52]);
+          box(g, x, y + 0.42, z, 1.9, 0.09, 0.46, a, lime); st.benches++;
+        }
+        if (K.fence) for (let k = 1; k < K.fence.length; k++) {   // (posts every ~3 m, two rails)
+          const [ax, az] = K.fence[k - 1], [bx, bz] = K.fence[k], l = Math.hypot(bx - ax, bz - az), m = Math.max(1, Math.round(l / 3)), a = Math.atan2(bz - az, bx - ax);
+          for (let q = k > 1 ? 1 : 0; q <= m; q++) {
+            const x = ax + (bx - ax) * q / m, z = az + (bz - az) * q / m, nn = vrNear(x, z); if (nn.i >= 0 && nn.dd < 0.4) continue;
+            const y = G(x, z); box(scen.get(x, z), x, y - 0.2, z, 0.07, 1.3, 0.07, a, steel); st.fencePosts++;
+            if (!q) continue;
+            const x0 = ax + (bx - ax) * (q - 0.5) / m, z0 = az + (bz - az) * (q - 0.5) / m, y0r = (y + G(ax + (bx - ax) * (q - 1) / m, az + (bz - az) * (q - 1) / m)) / 2;
+            for (const h of [0.55, 1.02]) box(scen.get(x0, z0), x0, y0r + h, z0, l / m, 0.05, 0.05, a, steel);
+          }
+        }
+        // a few parked cars, light colours, along the plot's long sides (the map has no bays; def.parkedLight: no black roofs)
+        const COLS = [[0.94, 0.94, 0.93], [0.78, 0.79, 0.8], [0.72, 0.66, 0.55], [0.86, 0.3, 0.24], [0.3, 0.46, 0.7], [0.9, 0.9, 0.88]];
+        for (let k = 0, tries = 0; k < Math.round((K.cars || 0) * (dens < 0.6 ? 0.5 : 1)) && tries < 400; tries++) {
+          const e = Math.floor(RP() * K.o.length), A = K.o[e], B = K.o[(e + 1) % K.o.length], t = RP(), l = Math.hypot(B[0] - A[0], B[1] - A[1]); if (l < 8) continue;
+          const ex = (B[0] - A[0]) / l, ez = (B[1] - A[1]) / l, x0 = A[0] + (B[0] - A[0]) * t, z0 = A[1] + (B[1] - A[1]) * t, sd = inPoly(K.o, x0 - ez * 4, z0 + ex * 4) ? 1 : -1, x = x0 - ez * sd * 4, z = z0 + ex * sd * 4;
+          if (!free(x, z, 3.2) || (K.spots || (K.spots = [])).some(v => Math.hypot(v[0] - x, v[1] - z) < 3.4)) continue;
+          K.spots.push([x, z]); parkedCar(scen.get(x, z), x, Y(x, z), z, Math.atan2(-ex * sd, ez * sd) + (RP() < 0.5 ? Math.PI : 0), COLS[(k + st.parks * 3) % COLS.length], [1, 3, 0, 5][k % 4]); st.parkCars++; k++;
+        }
+        K.spots = null; st.parks++;
+      }
+      // the side road: a 4 m strip of older, paler asphalt along the map's line, laid on the ground as it is (no cut, no fill), from the outer edge of the road's verge
+      {
+        const N = SERVICE.length, E = [], TONE = [0.42, 0.41, 0.4];
+        for (let k = 0; k < N; k++) {
+          const a = SERVICE[Math.max(0, k - 1)], b = SERVICE[k], c = SERVICE[Math.min(N - 1, k + 1)], l1 = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, l2 = Math.hypot(c[0] - b[0], c[1] - b[1]) || 1;
+          let mx = -(b[1] - a[1]) / l1 * (k > 0) - (c[1] - b[1]) / l2 * (k < N - 1), mz = (b[0] - a[0]) / l1 * (k > 0) + (c[0] - b[0]) / l2 * (k < N - 1); const ml = Math.hypot(mx, mz) || 1; mx /= ml; mz /= ml;
+          const w = SERVICE_HW / Math.max(0.6, k > 0 ? mx * -(b[1] - a[1]) / l1 + mz * (b[0] - a[0]) / l1 : 1);   // (mitred corners)
+          E.push([[b[0] + mx * w, b[1] + mz * w], [b[0] - mx * w, b[1] - mz * w]]);
+        }
+        for (let k = 1; k < N; k++) { lay(E[k - 1][0], E[k - 1][1], E[k][1], TONE, 'serviceTris'); lay(E[k - 1][0], E[k][1], E[k][0], TONE, 'serviceTris'); }
+      }
+    }
+    flat.addTo(root, fMat, false, true);
+
+    // the masts and the water tank (OpenStreetMap's nodes): plain, pale, no letters
+    {
+      const steelM = [0.74, 0.75, 0.76], conc = [0.82, 0.8, 0.75];
+      for (const t of TOWERS) {
+        const [x, z, m] = towerAt(t), g = scen.get(x, z), y = G(x, z);
+        box(g, x, y - 0.8, z, 1.8, 1.1, 1.8, 0, conc);
+        cyl(g, x, y + 0.3, z, 0.42, 12, 8, steelM, steelM, 0.3); cyl(g, x, y + 12.3, z, 0.3, 10, 8, steelM, steelM, 0.18); cyl(g, x, y + 22.3, z, 0.05, 2.2, 4, steelM, steelM, 0.03);
+        for (let q = 0; q < 3; q++) { const a = q * TAU / 3 + 0.4; box(g, x + Math.cos(a) * 0.55, y + 19.6, z + Math.sin(a) * 0.55, 0.16, 2.0, 0.34, a, [0.9, 0.9, 0.88]); }
+        st.masts++; if (m > 0) st.mastMoved = Math.max(st.mastMoved, Math.round(m * 10) / 10);
+      }
+      const [x, z] = TANK, R = 5; let lo = 1e9, hi = -1e9; for (let q = 0; q < 8; q++) { const yq = G(x + Math.cos(q * TAU / 8) * R, z + Math.sin(q * TAU / 8) * R); lo = Math.min(lo, yq); hi = Math.max(hi, yq); }
+      cyl(scen.get(x, z), x, lo - 0.5, z, R, hi - lo + 5.5, 16, [0.86, 0.84, 0.79], [0.8, 0.78, 0.73]); st.storage++;
+    }
+
+    // the cliffs: a ledge of limestone blocks along each of the map's lines, each block long along the line and sunk into the ground, taller
+    // where the game's own ground falls more to the map's low side (the right of the way's direction); none on the road's verge, the car parks,
+    // the houses or the side road; a ledge's ends are lower blocks
+    {
+      const RC = rng(LOOK.seed + 97), VG = API.VR.G, VC = API.VRC, x1 = VG.x0 + (VG.nx - 1) * VC - 20, z1 = VG.z0 + (VG.nz - 1) * VC - 20;
+      const segD = (L, x, z) => { let d = 1e9; for (let k = 1; k < L.length; k++) { const ax = L[k - 1][0], az = L[k - 1][1], vx = L[k][0] - ax, vz = L[k][1] - az, t = clamp(((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1), 0, 1); d = Math.min(d, Math.hypot(x - ax - vx * t, z - az - vz * t)); } return d; };
+      const spots = TOWERS.map(t => towerAt(t)).concat([[TANK[0], TANK[1]]]);
+      const clear = (x, z) => x > VG.x0 + 20 && z > VG.z0 + 20 && x < x1 && z < z1 && beyondBar(x, z) >= 1.5 && segD(SERVICE, x, z) > SERVICE_HW + 2
+        && !PARKS.some(K => inPoly(K.o, x, z) || API.polyDist(K.o, x, z) < 2.5) && !HOUSES.some(b => Math.hypot(b.x - x, b.z - z) < Math.hypot(b.L, b.W) / 2 + 2.5)
+        && !spots.some(v => Math.hypot(v[0] - x, v[1] - z) < (v === spots[3] ? 9 : 3.5));
+      for (const W of CLIFFS) {
+        const S = [];
+        for (let k = 1; k < W.length; k++) { const [ax, az] = W[k - 1], [bx, bz] = W[k], m = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / CLIFF_STEP)); for (let q = k > 1 ? 1 : 0; q <= m; q++) S.push([ax + (bx - ax) * q / m, az + (bz - az) * q / m]); }
+        const N = S.length, V = [];
+        for (let k = 0; k < N; k++) {
+          const a = S[Math.max(0, k - 1)], b = S[Math.min(N - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, tx = (b[0] - a[0]) / l, tz = (b[1] - a[1]) / l, nx = -tz, nz = tx, [x, z] = S[k];
+          const r = [RC(), RC(), RC(), RC(), RC(), RC()];
+          if (!(x > VG.x0 + 30 && z > VG.z0 + 30 && x < x1 - 10 && z < z1 - 10 && vrDist(x, z) < CLIFF_FAR)) { V.push(null); continue; }
+          const h = clamp(0.4 * (G(x - nx * 8, z - nz * 8) - G(x + nx * 8, z + nz * 8)), 1.1, 4.2) * (0.7 + 0.6 * r[0]), rz = 0.9 + 0.38 * h * (0.8 + 0.4 * r[1]), rx = CLIFF_STEP * (0.58 + 0.22 * r[2]);
+          const free = clear(x, z) && clear(x + nx * (rz + 1.6), z + nz * (rz + 1.6)) && clear(x - nx * (rz + 0.6), z - nz * (rz + 0.6)) && clear(x + tx * rx, z + tz * rx) && clear(x - tx * rx, z - tz * rx);
+          V.push(free ? { x, z, tx, tz, nx, nz, h, rx, rz, r } : null);
+        }
+        let run = false;
+        for (let k = 0; k < N; k++) {
+          const v = V[k]; if (!v) { run = false; continue; }
+          const end = !V[k - 1] || !V[k + 1], h = v.h * (end ? 0.55 : 1), { x, z, nx, nz, r } = v, rot = Math.atan2(v.tz, v.tx) + (r[3] - 0.5) * 0.4;
+          const cx = x + nx * (r[4] - 0.5) * 0.8, cz = z + nz * (r[4] - 0.5) * 0.8, lo = Math.min(G(cx + nx * v.rz, cz + nz * v.rz), G(cx - nx * v.rz, cz - nz * v.rz), G(cx + v.tx * v.rx, cz + v.tz * v.rx), G(cx - v.tx * v.rx, cz - v.tz * v.rx)) - 0.5;
+          const ry = G(cx, cz) + h - lo, col = vary(LOOK.rockCols[Math.floor(r[5] * LOOK.rockCols.length) % LOOK.rockCols.length], RC, 0.04);
+          API.rock(scen.get(cx, cz), cx, lo + 0.4 * ry, cz, v.rx, ry, v.rz, rot, col, RC, 0.3, 0.6, 6); st.cliffRocks++;
+          if (RC() < 0.4 && !end) {   // (a fallen block at the ledge's foot)
+            const q = 0.5 + RC() * 0.6, fx = cx + nx * (v.rz + 0.5 + RC() * 0.9) + v.tx * (RC() - 0.5) * 3, fz = cz + nz * (v.rz + 0.5 + RC() * 0.9) + v.tz * (RC() - 0.5) * 3;
+            API.rock(scen.get(fx, fz), fx, G(fx, fz) + q * 0.18, fz, q * (1 + RC() * 0.4), q * 1.1, q, RC() * TAU, vary(col, RC, 0.05), RC, 0.3, 0.6, 5); st.cliffRocks++;
+          }
+          if (!run) { run = true; st.cliffBands++; }
+        }
       }
     }
 

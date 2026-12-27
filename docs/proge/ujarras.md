@@ -37,3 +37,5 @@ Okolica:
 - **Približki**: drevesa, skale, živali in gledalci so razporejeni po rabi tal in naklonu, ne po resničnih legah; razgledišče je poenostavljeno in generično, kavni nasadi samo v daljnem pogledu (ob cesti 224 jih ni ne v WorldCover ne v OSM, preverjeno 5. 12. 2026), table generične (START, FINISH, HILL CLIMB), brez imen podjetij in prireditev.
 
 - **Izletna cona** (izmerjeno v igri 9. 12. 2026: `node tools/izletna-cona.js ujarras`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 5,8 m od roba): izletna cona je.
+
+**Širina ceste (25. 12. 2026, odločitev uporabnika: vse ceste vsaj 9 m)**: cesta je široka 9 m, prej 6,6 m; sredinska črta je enaka, ograje ob razširjenih odsekih so ostale na svojem mestu, kjer je bilo prostora.
