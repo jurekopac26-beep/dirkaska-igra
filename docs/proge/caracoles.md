@@ -53,6 +53,15 @@ Vreme: dež na približno vsaki peti dirki (`rainP` 0,2), pozimi sneg ali mrzel 
   - *Meritev* (`PERF_ONLY=caracoles`, telefon): 166 klicev na okvir (največ 222) in 479 tisoč oglišč (največ 716 tisoč), enako kot pred krogom.
   - *Ostane za skupne datoteke*: hribi v ozadju, zobat teren ob zidovih (1800, 9200 m; #2102), izvozni pasovi in odcep (#2062). Prstni odtis sveta potrebuje nov golden (`golden.yml`).
 
+- **Ob zidovih in cesti (27. 12., sedmi krog videza)**: samo `js/world-caracoles.js`; potek, višine za vožnjo, širine in fizika enaki. Viri kot v šestem krogu; oblike in mere so **ocena**.
+  - *Vznožje opornih zidov (1800, 2900, 8100, 9200 m; #2102)*: mreža terena po 5 m je skozi zid gledala v zobeh. Narisana tla so ob vznožju zdaj znižana na raven pod zidom (`caZidTla`), ob koncih zidu se v 8 m vrnejo na pobočje; rob ceste in senčenje jim sledita. Višine igre (`G.h`) so nespremenjene.
+  - *Zidovi*: beton svetlejši, da se stiki in sledi vode vidijo tudi v senci; vzorec betona nima več tal ob zidu (prej 89 trikotnikov). Krona zidu ima barvo bankine s prodom namesto svetlih stopnic.
+  - *Skale*: razpoke tanjše in neenakomerne; relief imajo tudi napol zakopani balvani.
+  - *Reka*: rob vode brez zobcev, prehod v moker prod.
+  - *Barve*: stranske makadamske ceste kot bankina; manj okre na pobočjih; mehkejše svetle lise ob cesti; blazinaste rastline bliže izmerjenemu odtenku trave `#60584d`; streha galerij pri tleh v barvi melišča.
+  - *Čas sličice* (NIZKA, avto stoji, mediana 40 sličic, isti računalnik z risanjem v procesorju, prej → potem): 1900 m 106,9 → 104,8 ms; 2900 m 169,3 → 158,6 ms; 8100 m 122,8 → 121,7 ms; 9200 m 148,7 → 139,5 ms.
+  - *Ostane za skupne datoteke*: gladki hribi v ozadju (`js/core.js`); prstni odtis sveta potrebuje nov golden (`golden.yml`).
+
 Viri: sredinska črta, galeriji, most, jezera, stavbe, železnica, žičnice in stranske ceste iz OpenStreetMap (ODbL), višine in teren Copernicus DEM GLO-30, raba tal ESA WorldCover 2021 (`README.md`, »Zasluge«).
 
 ## Realizem G: rastje in teren po meritvah
