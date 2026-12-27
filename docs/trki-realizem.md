@@ -2822,6 +2822,8 @@ Gneče različica 3 ne poveča (proti različici 1, start 22 avtov, po 30 s, pov
 
 Cela dirka 13 avtov na Ujarrasu (4 semena): Nova enaka do zadnje številke, klasična 77,5 → 89,5 dotikov in 34,0 → 36,9 % škode, vsi tekmeci pridejo na cilj. V eni od štirih klasičnih dirk se je igralčev avto (orodje ga vozi samo) zasukal počez in obstal ob ograji; igralca igra ne reši sama, tekmece po 3,5 s.
 
+Na nadgradnji trkov (`trki/nadgradnja-2512` @ `10c7c003f`) velja enako, največji zasuk pri istih hitrostih: Nova 33/15/8/8/8° → 33/31/32/30/29°, klasična 60/49/10/10/10° → 60/61/63/66/70°. Če tekmec zadene tekmeca, je učinek v fiziki Nova manjši (200 km/h: 8 → 14°), v klasični skoraj enak (10 → 56°). Sprememba je ena vrstica v `kGripR` (`js/core.js`): `Vs = clamp(V1, 12, 25)` namesto `Math.max(V1, 12)`.
+
 **2. Globina zmečkanine po masi.** Globina (`xCrush`) gleda samo hitrost približevanja, mase ne; v togo steno je prava (56 km/h: 0,60 m; cilj 0,5–0,8 m). Različica 2 jo množi z deležem spremembe hitrosti po masi (enako kot škoda, popravek 1), različica 3 računa s pravo spremembo hitrosti vsakega avta (enako težka avta torej s polovico).
 
 | globina, lažji/težji avto (m) | 1 kot zdaj | 2 delež mase (priporočeno) | 3 prava sprememba hitrosti | ocena resnične |
@@ -2836,6 +2838,8 @@ Različica 3 je pri lahkem v težkega najbližja resnični, enako težkima avtom
 
 Potrjeno v brskalniku s privzetimi podrobnimi poškodbami (Spa, Nova, čelno v stoječe vozilo; skrajšanje nosu ti/tekmec): v tovornjak pri 60 km/h različica 1 0,67/0,67, 2 0,70/0,01, 3 0,49/0,01 m, pri 120 km/h različica 1 0,70/0,70, 2 0,70/0,01 m; v enak avto pri 60 km/h različica 1 0,67/0, 3 0,01/0 m. Enako težkemu tekmecu ostane nos pri 60 km/h cel, ker tekmec, narisan iz enega kosa, čaka do vdrtine 0,04 ali 5 % škode (`XUN` v `js/render.js`). Skrajša se samo nos; zadek zadetega avta ostane pri vseh različicah cel (nalet s 60 km/h: 0 oziroma 0,02 m), v resnici bi se zmečkal tudi ta. Slike: `docs/slike/trki-m4/vdrtina-60-1-2.jpg` in `vdrtina-60-1-3.jpg`. Orodje `tools/trki/slike.mjs` brez `--a-nast dmgDet=1 --b-nast dmgDet=1` riše stari videz poškodb, v katerem se nos ne skrajša.
 
+Na nadgradnji trkov so vdrtine že po masi (`hitOf`, delež `q`), skrajšanje nosu (`xCrush`) pa še ne: v tovornjak pri 60 km/h ti/tekmec 0,67/0,67 m, z deležem mase 0,70/0,05 m (0,05 m je vdrtina nadgradnje). Sprememba je tam ena vrstica v `xDent` (`js/render.js`): hitrost za `xCrush` pomnoži `2 · _xHi.q`.
+
 **Brez vprašanja (samo zapisano; vsako bi vožnjo ali škodo občutno spremenilo):**
 
 - **Ozek dotik pri veliki razliki hitrosti.** Avto stoječega zadene samo z robom. Do ~100 km/h se izguba ujema z energijo, ki jo požre raztrgan vogal (10 % širine ~110 kJ), nad tem je prevelika. Poskus s sunkom, omejenim s to energijo, in drsenjem mimo: 200 km/h, 10 % širine, po trku 151 → 191 km/h; 25 % 104 → 161; 300 km/h 227 → 292 in 156 → 251; pri 100 km/h enako (75 in 51). V dirki takih razlik hitrosti skoraj ni; pozna se ob stoječem avtu, v prometu in v neskončni vožnji, zato bi moralo isto veljati tudi za promet (`_hitVehR`).
@@ -2849,4 +2853,6 @@ Potrjeno v brskalniku s privzetimi podrobnimi poškodbami (Spa, Nova, čelno v s
 
 Jeklena ograja: izstopni kot je še pod ciljem (5–20°); brez vnosa avto pri 100 km/h in 30° ter pri 60 km/h pri vseh kotih ob jeklu še drsi (hitrosti obdrži več: 100 km/h, 30°, po 1 s 44 → 51 km/h), z voznikom pa ga zapusti; pri 45° avto pri 60 in 100 km/h obstane z nosom v jeklu (pred in po); težka vozila (7 t) se od jekla ne ločijo, izgubijo pa manj hitrosti (100 km/h, 30°, po 1 s: 41 → 44 km/h); v novi fiziki avto drži ob vsaki ograji guma, zato tam ostane ob njej kot prej.
 
-Testi: `tests/trki.test.js` (delež mase, 12 mest v koraku, predmeti, svetilka ob ograji, meja vrtenja v fiziki Nova), `tests/promet-trki.test.js` (promet, 12 mest v koraku), `tests/drsenje.test.js` (jeklena ograja) in `tests/cisterna.test.js` (nalet cisterne); vsak brez svojega popravka pade.
+Svetilko ob ograji (7) in mejo vrtenja v fiziki Nova (8) preverja `tests/trki.test.js`.
+
+Testi: `tests/trki.test.js` (delež mase, 12 mest v koraku, predmeti), `tests/promet-trki.test.js` (promet, 12 mest v koraku), `tests/drsenje.test.js` (jeklena ograja) in `tests/cisterna.test.js` (nalet cisterne); vsak brez svojega popravka pade.

@@ -762,11 +762,11 @@ Ella, hiše na strmini (slika `docs/slike/dodelava/ella-realizem-pred-po.webp`, 
 
 Slike: `docs/slike/trki-m4/vogal-200-1-2.jpg` (možnosti 1 in 2), `docs/slike/trki-m4/vogal-200-1-3.jpg` (možnosti 1 in 3): isti udarec pri 200 km/h, privzeta fizika.
 
-Pošteno: cilj 20–40° je učbeniški izračun, meritev iz resničnosti za visoke hitrosti ni bilo mogoče najti. Številke: `docs/trki-realizem.md`, »Trki M4«, »Predlogi«, 1.
+Pošteno: cilj 20–40° je učbeniški izračun, meritev iz resničnosti za visoke hitrosti ni bilo mogoče najti. Na nadgradnji trkov (`trki/nadgradnja-2512`) so številke skoraj enake (razlika do 3°). Številke: `docs/trki-realizem.md`, »Trki M4«, »Predlogi«, 1.
 
 ### `trki-m4-vdrtina` (27. 12. 2026, veja `trki/m4-realizem-2512`, jure.kopac26)
 
-**Globina zmečkanine: lahek avto v težko vozilo.** Ko avto s 60 km/h čelno trči v 7-tonski tovornjak, se nosova obeh zmečkata enako globoko (vsak za 0,67 m). V resnici se zmečka predvsem lahki avto (približno 0,55 proti 0,09 m). Velja samo za nos vozila; zadek se tudi zdaj ne skrajša. Kako naj bo?
+**Globina zmečkanine: lahek avto v težko vozilo.** Ko avto s 60 km/h čelno trči v 7-tonski tovornjak, se nosova obeh zmečkata enako globoko (vsak za 0,67 m). V resnici se zmečka predvsem lahki avto (približno 0,55 proti 0,09 m). Velja samo za skrajšanje nosu; vdrtine drugod ureja nadgradnja trkov. Kako naj bo?
 
 1. **Kot zdaj:** oba enako globoko, ne glede na maso.
 2. **Po masi (priporočeno):** lahki avto 0,70 m, tovornjak 0,01 m; enako težka avta se zmečkata kot zdaj.
@@ -774,4 +774,4 @@ Pošteno: cilj 20–40° je učbeniški izračun, meritev iz resničnosti za vis
 
 Slike: `docs/slike/trki-m4/vdrtina-60-1-2.jpg` (možnosti 1 in 2, avto v tovornjak: glej nos tovornjaka), `docs/slike/trki-m4/vdrtina-60-1-3.jpg` (možnosti 1 in 3, dva enaka avta: glej nos spodnjega avta s številko 7), 60 km/h, privzeta fizika in privzete podrobne poškodbe.
 
-Številke: `docs/trki-realizem.md`, »Trki M4«, »Predlogi«, 2.
+Na nadgradnji trkov (`trki/nadgradnja-2512`) je enako: nos tovornjaka 0,67 m, po možnosti 2 0,05 m. Številke: `docs/trki-realizem.md`, »Trki M4«, »Predlogi«, 2.
