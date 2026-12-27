@@ -5,3 +5,5 @@ Izoard, slike krogov videza (27. 12.). Levo prej, desno potem; 500, 1700, 2900, 
 `krog4/`: levo krog 3, desno krog 4; 3300, 4000, 4300, 4880 m.
 
 `krog5/`: levo krog 4, desno krog 5; suho 2620, 3300, 4300, 4880 m, dež 3300, 4000, 4300, 4880 m.
+
+`main-novo/`: levo `main` 42056c1, desno 655ee81 (krogi 1, 3, 4, 5 skupaj); suho 500, 3300, 4000, 4300 m, dež 4300 m; vsaka polovica 1280 × 720.
