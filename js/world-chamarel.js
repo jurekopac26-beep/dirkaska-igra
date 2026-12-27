@@ -574,8 +574,9 @@
     st.farLod = 0;
     if (!root || LOD.tier !== 0) return;
     const ref = new Map(), mk = (key, fn) => { if (!ref.has(key)) ref.set(key, API.ownRnd(fn)); return ref.get(key); };   // (World's own numbers: the seeded race as it was)
+    const cvet = (g) => World.podrast ? World.podrast.enota(1, g) : g;   // (kot v js/world-prelaz.js, sicer enote ne prepozna)
     const KINDS = [['t0', () => plant(0, false), () => plant(0, true), FAR.tree], ['t1', () => plant(1, false), () => plant(1, true), FAR.shrub],
-      ['t2', () => plant(2, false), () => plant(2, true), FAR.shrub], ['p1', () => API.btPlantGeo(1), () => API.btPlantGeo(1, true), FAR.low], ['p3', () => API.btPlantGeo(3), () => API.btPlantGeo(3, true), FAR.low]];
+      ['t2', () => plant(2, false), () => plant(2, true), FAR.shrub], ['p1', () => cvet(API.btPlantGeo(1)), () => cvet(API.btPlantGeo(1, true)), FAR.low], ['p3', () => API.btPlantGeo(3), () => API.btPlantGeo(3, true), FAR.low]];
     KINDS.push(['own0', () => woodGeo(), () => woodGeo(true), FAR.tree], ['own1', () => thicketGeo(), () => thicketGeo(true), FAR.shrub], ['own2', () => palmGeo(), () => palmGeo(true), FAR.tree]);
     const L = [];
     for (const m of root.children) {

@@ -3,7 +3,7 @@
      dlje           slika iste oblike: ena ploskev na drevo, obrnjena h kameri (štirje pogledi po višini kamere, dve strani, zrcaljeno),
      vmes           osem metrov prehoda z vzorcem pik, da oblika ne preskoči.
    Razpored, velikosti, barve, sence in trki ostanejo graditeljevi: oblika se zamenja šele v IChunks.addTo (js/world.js). Samo žive proge
-   (World.rastje.prava); na NIZKI stopnji podrobnosti samo podrast, drevesa ostanejo stara; ?vrste=0 v naslovu jih izklopi. Katera oblika je katera vrsta: js/data/vrste.js. */
+   (World.rastje.nova); na NIZKI stopnji podrobnosti samo podrast, drevesa ostanejo stara; ?vrste=0 v naslovu jih izklopi. Katera oblika je katera vrsta: js/data/vrste.js. */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.vrsteLiki || typeof THREE === 'undefined') return;
@@ -16,7 +16,7 @@
   const DOMET = [40, 75, 95], NAJVEC = [60, 120, 240];   // (po stopnjah: do koliko m od kamere stoji prava oblika in največ koliko dreves)
   const VEC = 4000, KOS = 4, SV = Math.sqrt, VID = new THREE.Matrix4(), FR = new THREE.Frustum(), SF = new THREE.Sphere(), TEX = {};
   const cd = new Float32Array(VEC), cv = new Uint8Array(VEC), cq = new Uint16Array(VEC), ci = new Int32Array(VEC), red = new Uint16Array(VEC), zac = new Int32Array(34);
-  let S = null, Z = { grm: [], makija: [] }; API.sync.push(() => { S = null; Z = { grm: [], makija: [] }; });
+  let S = null, Z = { grm: [], makija: [] }, popis = []; API.sync.push(() => { S = null; Z = { grm: [], makija: [] }; popis = []; });   // (popis: katera oblika proge je dobila katero vrsto; bere ga tests/browser/vrste.test.mjs)
 
   /* ---------------- 1. snovi ---------------- */
   // uBliz: kamera in domet prave oblike; uMere: R in H slike (izotropno), razmerje sxz : sy, premik vzorca sence proti luči (krošnja ne stoji v svoji stari senci); uVrW: čas vetra
@@ -144,8 +144,8 @@
   const sivina = c => (c[0] + c[1] + c[2]) / 3;
   const ZASNEZENE = { zasnezena: 1, zasnezenbor: 1, tykky: 1 };   // sneg in iglice pobarva js/world-vrste-liki.js, barva lista je le skupno merilo slike za daljavo
   function za(ic) {
-    const T = API.T, def = T && T.def; if (brez() || !def || !World.rastje || !World.rastje.prava(def) || ic.constructor !== API.IChunks || ic.mat.map || ic.mat.transparent || !ic.mat.color) return null;
-    const m = mere(ic), v = m && (ic.vrsta || vrsta(def.id, m)); if (!v) return null;
+    const T = API.T, def = T && T.def; if (brez() || !def || !World.rastje || !World.rastje.nova(def) || ic.constructor !== API.IChunks || ic.mat.map || ic.mat.transparent || !ic.mat.color) return null;
+    const m = mere(ic), v = m && (ic.vrsta || vrsta(def.id, m)); if (m && !ic.vrsta) popis.push({ znak: m.sig, vrsta: v, h: m.h, a: m.R * m.asp / m.H, H: m.H, R: m.R, foot: m.foot, delez: m.delez, list: m.list }); if (!v) return null;
     if (v === 'macesen') { m.R = Math.max(m.R, 0.17 * m.H / m.asp); const e = sivina(m.list); m.list = m.list.map(q => (q + (e - q) * 0.3) * 0.8); }   // (stari macesni so vitki koli: krošnja vsaj tretjina višine; polna krošnja v njihovi barvi bi bila kričeča)
     if (ZASNEZENE[v]) { m.list = [0.5, 0.56, 0.55]; m.lub = [0.31, 0.25, 0.2]; }
     if (!S) S = { ics: [], bliz: { value: new THREE.Vector4(0, 0, 0, 0) }, wind: { value: 0 }, tier: API.LOD.tier, R: 0, px: 1e9, pz: 1e9 };
@@ -166,13 +166,13 @@
   /* zelene krogle, ki jih graditelji zlagajo naravnost v mrežo tal (ico v Chunks): grm iz listja na istem mestu, iste velikosti in barve. Nizke blazine gredo
      k podrasti (js/world-podrast.js), višje so rastline kot druge: blizu oblika, daleč slika. Rjavkasto zelene so suhe grmovnice (makija). */
   function krogla(x, y, z, r, sy, c) {
-    const d = API.T && API.T.def; if (brez() || !d || r < 0.25 || r > 4.5 || c[1] < c[0] * 1.04 || c[1] < c[2] * 1.15 || !World.rastje || !World.rastje.prava(d)) return false;
+    const d = API.T && API.T.def; if (brez() || !d || r < 0.25 || r > 4.5 || c[1] < c[0] * 1.04 || c[1] < c[2] * 1.15 || !World.rastje || !World.rastje.nova(d)) return false;
     const h = 1.5 * r * sy; y -= 0.5 * r * sy; if (h < 0.85 && World.podrast && World.podrast.sop(1, x, y, z, r, h, c, API.crH(x, z, 5) * 6.283)) return true;
     Z[c[0] > c[1] * 0.82 ? 'makija' : 'grm'].push(x, y, z, r, h, c[0], c[1], c[2]); return true;
   }
   // posamezna rastlina vrste v, ki jo je graditelj doslej zložil naravnost v mrežo tal (mlada drevesa in drevesne praproti: js/world-gore.js); false = stara oblika
   function posadi(v, x, y, z, r, h, c) {
-    const d = API.T && API.T.def; if (brez() || !d || !World.rastje || !World.rastje.prava(d)) return false;
+    const d = API.T && API.T.def; if (brez() || !d || !World.rastje || !World.rastje.nova(d)) return false;
     (Z[v] = Z[v] || []).push(x, y, z, r, h, c[0], c[1], c[2]); return true;
   }
   function stozec(x, y, z, r, h, n, c, a) {   // nizek zelen ali slamnat stožec: pet stranic = šop trave, šest ali sedem = blazina (drugo, npr. senčniki in špice streh, ostane)
@@ -224,5 +224,5 @@
     st.bliz.value.set(p.x, p.y, p.z, st.R);
   }
 
-  World.vrste = { za, krogla, posadi, stozec, finish, atlas, geo, lahkaSenca, get IZKLOP() { return brez(); }, IZKLOP_URL: IZKLOP, DOMET, NAJVEC, stanje: () => S };
+  World.vrste = { popis: () => popis, za, krogla, posadi, stozec, finish, atlas, geo, lahkaSenca, get IZKLOP() { return brez(); }, IZKLOP_URL: IZKLOP, DOMET, NAJVEC, stanje: () => S };
 })();

@@ -90,11 +90,10 @@
   // the roadside look 'koliCist': LOOK.koli's bands, seed, colours and counts (js/world-chase-bt19.js), drawn with sunk feet
   function cleanLook(L, A) {
     const TAU = A.TAU, vary = A.vary, mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-    const tuft = (g, x, y, z, w, h, col, R, n) => { const a = R() * TAU; if (World.podrast && World.podrast.sop(0, x, y + 0.05, z, w, h, col, a)) return; sunk(A, g, x, y - 0.08, z, w, h, n, [col[0] * 0.62, col[1] * 0.66, col[2] * 0.6], col, a); };
+    const tuft = (g, x, y, z, w, h, col, R, n) => sunk(A, g, x, y - 0.08, z, w, h, n, [col[0] * 0.62, col[1] * 0.66, col[2] * 0.6], col, R() * TAU);
     const blade = (S, x, y, z, h, R, h0, hk) => { tuft(S.g(x, z), x, y - 0.05, z, 0.14 + h * 0.12, h0 + h * hk, vary(mix3(S.c.straw, S.c.stalk, R()), R, 0.03), R, 4); S.st.bilke++; };
-    const spruce = (S, g, x, y, z, ht, wd, R) => { const c = vary(S.c.spruce, R, 0.025), a = R() * TAU, b = vary(S.c.blue, R, 0.012), a2 = R() * TAU; S.st.smrecice++;
-      if (World.podrast && World.podrast.sop(2, x, y, z, wd * 1.15, ht * 1.06, [1, 1, 1], a)) return;   // (js/world-podrast.js: whorls of snowy boughs instead of the two cones)
-      sunk(A, g, x, y - 0.13, z, wd, ht, 6, [c[0] * 0.62, c[1] * 0.66, c[2] * 0.6], c, a); A.cone(g, x, y + ht * 0.56, z, wd * 0.6, ht * 0.5, 6, b, S.c.snow, a2); };
+    const spruce = (S, g, x, y, z, ht, wd, R) => { tuft(g, x, y - 0.05, z, wd, ht, vary(S.c.spruce, R, 0.025), R, 6);
+      A.cone(g, x, y + ht * 0.56, z, wd * 0.6, ht * 0.5, 6, vary(S.c.blue, R, 0.012), S.c.snow, R() * TAU); S.st.smrecice++; };
     return Object.assign({}, L, {
       edge: Object.assign({}, L.edge, { put: (S, x, y, z, h, R) => blade(S, x, y, z, h, R, 0.34, 0.34) }),
       mid: Object.assign({}, L.mid, { put: (S, x, y, z, h, R, w) => {
@@ -106,7 +105,7 @@
   // pas 2: the outer part of the snowy strip between the asphalt and the barrier (from 2.6 m off the asphalt to the barrier's foot): young
   // spruces, bushes and stones under the snow, drawn only (no obstacle, nothing on the asphalt or by the buildings, the runs and the side roads)
   function strip(ctx, A, offSide) {
-    const T = A.T, S0 = T.startS || 0, gH = A.vrGround, R = A.rng(23123), SK = A.rng(23124), PD = World.podrast, scen = ctx.scen, ex = ctx.excluded || (() => false), st = { smreke: 0, grmi: 0, skale: 0 };
+    const T = A.T, S0 = T.startS || 0, gH = A.vrGround, R = A.rng(23123), scen = ctx.scen, ex = ctx.excluded || (() => false), st = { smreke: 0, grmi: 0, skale: 0 };
     for (let m = 0; m < T.len; m += 3.5) for (const sd of [-1, 1]) {
       if (R() > 0.62) continue;
       const i = T.idx(S0 + m + R() * 3.5), bar = sd > 0 ? T.br[i] : T.bl[i], e0 = (T.wAt ? T.wAt(i) : T.w) + 2.6, e1 = bar - 0.5;
@@ -117,17 +116,16 @@
       const g = scen.get(x, z), y = Math.max(gH(x, z) + 0.05, T.hy[i] + 0.03) - 0.06, u = R(), h = R(), rot = R() * A.TAU;
       if (u < 0.4) {   // a young spruce, its upper half under the crown snow
         const ht = 0.9 + h * 1.7, wd = 0.36 + h * 0.3;
-        if (!(PD && PD.sop(2, x, y, z, wd * 1.15, ht * 1.04, [1, 1, 1], rot))) { sunk(A, g, x, y, z, wd, ht, 6, [NEEDLE[0] * 0.8, NEEDLE[1] * 0.8, NEEDLE[2] * 0.8], NEEDLE2, rot);
-          A.cone(g, x, y + ht * 0.5, z, wd * 0.62, ht * 0.54, 6, RIME, SNOWC, rot + 0.5); } st.smreke++;
+        sunk(A, g, x, y, z, wd, ht, 6, [NEEDLE[0] * 0.8, NEEDLE[1] * 0.8, NEEDLE[2] * 0.8], NEEDLE2, rot);
+        A.cone(g, x, y + ht * 0.5, z, wd * 0.62, ht * 0.54, 6, RIME, SNOWC, rot + 0.5); st.smreke++;
       } else if (u < 0.75) {   // a bush under the snow: a low white mound, a few bare twigs out of it
         const wd = 0.55 + h * 0.5, ht = 0.3 + h * 0.3;
-        if (!(PD && PD.sop(3, x, y, z, wd * 1.1, ht * 0.9, SNOWC, rot))) A.cone(g, x, y, z, wd, ht, 6, RIME, SNOWC, rot);
+        A.cone(g, x, y, z, wd, ht, 6, RIME, SNOWC, rot);
         for (let k = 0; k < 3; k++) { const a = rot + k * 2.1 + R(), d = wd * (0.15 + R() * 0.3); A.cone(g, x + Math.cos(a) * d, y + ht * 0.3, z + Math.sin(a) * d, 0.035, 0.45 + R() * 0.5, 3, TWIGS, TWIGS, a); }
         st.grmi++;
       } else {   // a stone under its snow cap
         const wd = 0.45 + h * 0.5, ht = 0.4 + h * 0.35, c = STONE[R() < 0.5 ? 0 : 1];
-        if (PD && PD.sop(3, x, y + ht * 0.42, z, wd * 0.8, ht * 0.36, SNOWC, rot + 0.4)) A.ico(g, x, y + ht * 0.08, z, wd * 0.9, 0.62 * ht / wd, c, SK, 0.22);   // (a round stone, its cap a snow mound)
-        else { A.cone(g, x, y - 0.08, z, wd, ht * 0.7, 6, c, c, rot); A.cone(g, x, y + ht * 0.4, z, wd * 0.6, ht * 0.42, 6, SNOWC, SNOWC, rot + 0.4); } st.skale++;
+        A.cone(g, x, y - 0.08, z, wd, ht * 0.7, 6, c, c, rot); A.cone(g, x, y + ht * 0.4, z, wd * 0.6, ht * 0.42, 6, SNOWC, SNOWC, rot + 0.4); st.skale++;
       }
     }
     return st;
@@ -605,9 +603,7 @@
     let slabs = 0;
     for (const [x, z, size] of P.rock) slabs += outcrop(scen.get(x, z), x, z, size, R, A);
     const rs = A.ROCK_SMOOTH; A.ROCK_SMOOTH = true;   // (the snow round and soft)
-    // (smreke pasu in stolpi iz snega so rastline iz listnih ploskev: js/world-vrste.js; stara oblika stolpa se zloži v prazno, ker je tok R skupen)
-    const NOV = World.vrste && World.vrste.posadi, siv = (x, z) => { const q = 0.93 + A.crH(x, z, 3) * 0.14; return [0.5 * q, 0.56 * q, 0.55 * q]; };
-    for (const [x, z, h] of P.tyk) tykky(NOV && NOV('tykky', x, gH(x, z) - 0.3, z, h * (0.15 + A.crH(x, z, 4) * 0.05), h, siv(x, z)) ? new A.GB() : scen.get(x, z), x, gH(x, z) - 0.3, z, h, R, A);
+    for (const [x, z, h] of P.tyk) tykky(scen.get(x, z), x, gH(x, z) - 0.3, z, h, R, A);
     A.ROCK_SMOOTH = rs;
     // (what stands under the line's cable goes into no geometry, but takes its random numbers: the others keep their shapes)
     const NONE = new Proxy({}, { get: () => () => {} }), under = P.wireOff || (() => false); let cut = 0;
@@ -623,9 +619,7 @@
     // the answers of 23. 12. 2026: the belt of spruces behind the barrier (gozd 2), the snowy strip's young spruces, bushes and stones (pas 2)
     const RT = A.rng(23122); A.ROCK_SMOOTH = true;
     let cutB = 0;
-    for (const [x, z, h, off] of P.belt || []) {
-      if (!off && NOV && NOV('zasnezena', x, gH(x, z) - 0.2, z, h * (0.18 + A.crH(x, z, 4) * 0.06), h, siv(x, z))) continue;
-      beltSpruce(off ? NONE : scen.get(x, z), x, gH(x, z), z, h, RT, A); if (off) cutB++; }
+    for (const [x, z, h, off] of P.belt || []) { beltSpruce(off ? NONE : scen.get(x, z), x, gH(x, z), z, h, RT, A); if (off) cutB++; }
     out.koli.pasDreves = (P.belt || []).length - cutB; out.koli.podVodom = cut + cutB; out.koli.pas = strip(ctx, A, P.offSide || (() => true));
     A.ROCK_SMOOTH = rs;
     World.ext.koli.plan = P;   // (for the checks: tests/browser)

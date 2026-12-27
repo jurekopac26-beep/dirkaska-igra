@@ -8,7 +8,7 @@
    mreža primerkov (trava, grmi; na Koliju še smrečice in snežne kope), v katero gredo vsako sličico celice, ki jih kamera vidi do DOMET m: 1 ali 2 klica
    risanja na vso progo (Koli 3). Na koncu dometa se šop zmanjša do nič.
    Letni časi (js/render.js) barvajo seznam (nevidni nosilec z instanceColor.ground = trava), od tam gredo barve v mreži.
-   Samo odprte proge (World.rastje.prava: zamrznjene in testne ostanejo, kot so); ?vrste=0 in ?podrast=0 pokažeta staro obliko. */
+   Samo odprte proge (World.rastje.nova: zamrznjene in testne ter proge s seznama staro v js/data/vrste.js ostanejo, kot so); ?vrste=0 in ?podrast=0 pokažeta staro obliko. */
 (function () {
   const API = World.api, LK = World.vrsteLiki, VR = World.vrste; if (!API || !LK || !VR) return;
   const { ownRnd, crH } = API, KV = 14, DOMET = [58, 74, 92], NAJVEC = [[900, 260, 110, 110, 140, 60], [1500, 420, 190, 190, 240, 100], [2200, 620, 280, 280, 360, 150]], IME = ['trava', 'grmi', 'smrecice', 'kope', 'praproti', 'agave'], ZK = Math.PI * (3 - Math.sqrt(5));
@@ -19,7 +19,7 @@
   const lastna = () => { const d = API.T && API.T.def; return !!(d && typeof VRSTE_DATA !== 'undefined' && VRSTE_DATA.lastnaTla && VRSTE_DATA.lastnaTla[d.id]); };   // proga gola tla riše sama (js/data/vrste.js)
   const zacni = () => {   // stanje nastane ob prvem šopu ali zaplati; null = ta proga ostane, kot je
     if (IZKLOP()) return null;
-    if (!S) { const d = API.T && API.T.def; S = { ok: !!(d && World.rastje && World.rastje.prava(d)), konec: false, L: IME.map(() => []), T: new Map(), P: [], tier: API.LOD.tier, wind: { value: 0 }, kam: { value: new THREE.Vector4(0, 0, 0, DOMET[API.LOD.tier]) } }; }
+    if (!S) { const d = API.T && API.T.def; S = { ok: !!(d && World.rastje && World.rastje.nova(d)), konec: false, L: IME.map(() => []), T: new Map(), P: [], tier: API.LOD.tier, wind: { value: 0 }, kam: { value: new THREE.Vector4(0, 0, 0, DOMET[API.LOD.tier]) } }; }
     return S.ok && !S.konec ? S : null;
   };
   // graditelj postavlja šop (vr 0 trava, 1 grm, 2 mlada smreka pod snegom, 3 snežna kopa): true = prevzet, piramide ni treba
@@ -205,5 +205,7 @@
     }
   }
 
-  World.podrast = { sop, cvetje, kos, finish, DOMET, NAJVEC, stanje: () => S };
+  // enota rastlinja z visokogorja (btPlantGeo v js/world-beartooth.js, zamrznjena proga, zato dodatek tu in pri klicateljih): trava (0) je šop, cvetje (1) zvezdice
+  function enota(k, g) { if (k === 0) { g.sop = 0.75; g.sopB = [0.44, 0.5, 0.26]; } return (k === 1 && cvetje(false)) || g; }
+  World.podrast = { sop, cvetje, enota, kos, finish, DOMET, NAJVEC, stanje: () => S };
 })();

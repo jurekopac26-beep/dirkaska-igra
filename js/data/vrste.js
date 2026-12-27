@@ -3,6 +3,7 @@
    loči [merilo, meja, pod njo, nad njo]: 'a' = polmer : višina, 'h' = višina v metrih (srednji primerek). Vrste so iz graditeljev samih (vsaka
    proga je svoje drevje izbrala po virih svojega dokumenta v docs/proge/); tu so samo imena, nič razporeda ali barv. */
 var VRSTE_DATA = {
+  staro: { koli: 1, london: 1, pikes: 1, pikesg: 1 },   // proge, ki obdržijo prejšnje rastje: Koli in London nista na seznamu urejanja, Pikes Peak ima svoje
   lastnaTla: { bathurst: 1 },   // proge, ki zaplate golih tal rišejo same s sliko: js/world-podrast.js jih ne prevzame
   skupno: {
     f22v26: 'smreka', f28v33: 'smreka', f10v12: 'smreka', f15v19: 'smreka', f7v9: 'smreka', f38v29: 'bukev', f20v12: 'bukev', f62v59: 'bor', f16v48: 'bor', f64v80: 'breza', f16v19: 'breza',
@@ -31,12 +32,10 @@ var VRSTE_DATA = {
     kanaba: { f105v66: 'evkalipt', f122v82: 'tropsko', f276v180: 'bambus' },
     katu: { f29v35: 'macesen', f168v112: 'cemprin', f52v52: 'breza', f100v60: 'grm' },
     killar: { f44v132: 'smreka', f27v81: 'smreka', f26v26: 'breza', f50v150: null },
-    koli: { f72v216: null, f230v690: 'zasnezena', f130v94: 'zasnezenbor' },
     kotor: { f80v48: 'makija' }, sacalobra: { f80v48: 'makija' },
     krasnahorka: { f70v58: 'bukev' },
     livorno: { f42v40: 'pinija', f28v28: 'hrast', f15v45: ['h', 3, null, 'cipresa'] },
     llogara: { f64v192: 'jelka', f105v66: 'bor' },
-    london: { f30v34: 'listavec' },
     luanda: { f28v28: 'tropsko', f86v258: 'baobab' }, mombasa: { f28v28: 'tropsko', f86v258: 'baobab' },
     lusail: { f60v180: null, f132v396: 'datlja', f36v108: 'datlja', f58v58: 'akacija', f26v78: 'akacija', f48v144: null, f20v12: 'grm' },
     medeu: { f65v42: 'listavec' },
