@@ -207,7 +207,7 @@
     tag(() => mtJunctions(ctx), 'mtJunctions');
     let fadeB = null; tag(() => { fadeB = mtBrv(ctx); }, 'mtBrv');
     let fade = null; tag(() => { fade = mtBridges(ctx); }, 'mtBridges');   // (before the trees: none through the ramp)
-    tag(() => mtTrees(ctx), 'mtTrees'); MG.H0 = null;
+    tag(() => mtTrees(ctx), 'mtTrees'); mtShade(ctx); MG.H0 = null;
     tag(() => mtBasin(ctx), 'mtBasin');
     const ships = mtShips(ctx), far = mtFar(ctx);
     out.dyn.ext = (t, car, cam) => { ships(t); far(cam); fade(t, car); fadeB(t, car); };
@@ -241,7 +241,7 @@
      mower's lighter and darker ones, its stripes, the leaf litter and bare soil: js/world-chase-bt58.js, bt83.js, shared code, left as
      it is) are each drawn in around their own middle and toned towards the lawn, here, after they are built. A patch is a connected
      flat piece wider than 2 m; the tufts, cushions and shrubs stay, and so do the dust and rubber on the asphalt. ---- */
-  const MT_PATCH = { k: 0.6, green: 0.85, brown: 0.6 };
+  const MT_PATCH = { k: 0.5, green: 0.96, brown: 0.7 };   // (3rd look round: smaller and nearer still, each corner toned to the lawn under itself)
   function mtPatches(C, n0) {
     const { root, near } = C, st = { zelene: 0, rjave: 0 }, avg = C.tex.grass && C.tex.grass.avgCol || [0.35, 0.53, 0.23];   // (the grass picture's mean colour: the lawn's is this times its vertex colour)
     const ms = []; for (let q = n0; q < root.children.length; q++) root.children[q].traverse(m => { if (m.isMesh && !m.isInstancedMesh && m.geometry && m.position.lengthSq() === 0 && m.parent.position.lengthSq() === 0) ms.push(m); });
@@ -260,12 +260,19 @@
         if (x < e.x0) e.x0 = x; if (x > e.x1) e.x1 = x; if (z < e.z0) e.z0 = z; if (z > e.z1) e.z1 = z; if (l < e.lo) e.lo = l; if (l > e.hi) e.hi = l; }
       let ch = false;
       for (const e of comp.values()) {
+        // (the cushions and tufts behind the barrier: drawn towards the lawn's colour, darker at the foot, so that they grow out of it)
+        if (e.hi > 0.12 && e.hi < 1.7 && e.g > 1.05 * e.r && Math.hypot(e.x1 - e.x0, e.z1 - e.z0) < 4) {
+          const lawn = C.gcol(e.sx / e.n, e.sz / e.n).map((v, q) => v * avg[q]), lm = (lawn[0] + lawn[1] + lawn[2]) / 3;
+          for (const i of e.v) { const t = clamp((pa[i * 3 + 1] - mtGround(pa[i * 3], pa[i * 3 + 2])) / Math.max(0.1, e.hi), 0, 1), k = 0.84 + 0.42 * t, cm = (ca[i * 3] + ca[i * 3 + 1] + ca[i * 3 + 2]) / 3 || 1;
+            for (let c = 0; c < 3; c++) ca[i * 3 + c] = lerp(ca[i * 3 + c] * Math.min(1.1, lm / cm), lawn[c], 0.55) * k; }
+          st.blazine = (st.blazine || 0) + 1; ch = true; continue; }
         if (e.hi > 0.3 || e.lo < -0.3 || Math.hypot(e.x1 - e.x0, e.z1 - e.z0) < 2) continue;
         const cx = e.sx / e.n, cz = e.sz / e.n, green = e.g > 1.25 * e.r;
         if (!green && near(cx, cz).d < 0.3) continue;   // (the dust and the rubber by the asphalt, inside the walls)
-        const kc = green ? MT_PATCH.green : MT_PATCH.brown, ks = MT_PATCH.k, lawn = C.gcol(cx, cz).map((v, q) => v * avg[q]);
+        const kc = green ? MT_PATCH.green : MT_PATCH.brown, ks = MT_PATCH.k;
         for (const i of e.v) { const x = pa[i * 3], z = pa[i * 3 + 2], l = pa[i * 3 + 1] - mtGround(x, z), X = cx + (x - cx) * ks, Z = cz + (z - cz) * ks;
           pa[i * 3] = X; pa[i * 3 + 2] = Z; pa[i * 3 + 1] = mtGround(X, Z) + l;
+          const lawn = C.gcol(X, Z).map((v, q) => v * avg[q]);
           for (let c = 0; c < 3; c++) ca[i * 3 + c] += (lawn[c] - ca[i * 3 + c]) * kc; }
         st[green ? 'zelene' : 'rjave']++; ch = true;
       }
@@ -300,9 +307,11 @@
       if (h < WL) { const t = sstep(WL, WL - 2, h); col = [lerp(col[0], 0.42, t), lerp(col[1], 0.42, t), lerp(col[2], 0.36, t)]; }
       return col;
     };
+    const shade = C.shade = new Float32Array(G.nx * G.nz).fill(1);   // (the soft shade on the ground under the crowns and along the houses' walls, mtShade; until then 1)
+    const nodeSh = (gi, gj) => { const c = nodeCol(gi, gj), k = shade[gj * G.nx + gi]; return k < 1 ? c.map(v => v * k) : c; };
     C.gcol = (x, z) => {   // (between the nodes as the mesh's own two triangles show it)
-      const u0 = clamp((x - G.x0) / G.c, 0, G.nx - 1.001), v0 = clamp((z - G.z0) / G.c, 0, G.nz - 1.001), i = Math.floor(u0), j = Math.floor(v0), u = u0 - i, v = v0 - j, b = nodeCol(i + 1, j), c = nodeCol(i, j + 1);
-      const o = u + v <= 1 ? nodeCol(i, j) : nodeCol(i + 1, j + 1), ko = u + v <= 1 ? 1 - u - v : u + v - 1, kb = u + v <= 1 ? u : 1 - v, kc = u + v <= 1 ? v : 1 - u;
+      const u0 = clamp((x - G.x0) / G.c, 0, G.nx - 1.001), v0 = clamp((z - G.z0) / G.c, 0, G.nz - 1.001), i = Math.floor(u0), j = Math.floor(v0), u = u0 - i, v = v0 - j, b = nodeSh(i + 1, j), c = nodeSh(i, j + 1);
+      const o = u + v <= 1 ? nodeSh(i, j) : nodeSh(i + 1, j + 1), ko = u + v <= 1 ? 1 - u - v : u + v - 1, kb = u + v <= 1 ? u : 1 - v, kc = u + v <= 1 ? v : 1 - u;
       return [0, 1, 2].map(q => o[q] * ko + b[q] * kb + c[q] * kc);
     };
     for (let cj = 0; cj < G.nz - 1; cj += S) for (let ci = 0; ci < G.nx - 1; ci += S) {
@@ -364,6 +373,19 @@
     }
   }
   const MT_GLOD = 64;
+  /* the soft shade on the ground (3rd look round): the open sky the crowns and the houses' walls take from the lawn round them, on the 4 m
+     grid's own corners, in the vertex colours only (nothing more to draw); none inside the circuit's barriers, whose verge is made before */
+  const MT_SHADE = { tree: 0.3, wall: 0.24, floor: 0.68 };
+  function mtShadeAt(C, x, z, r, a) {
+    const G = MG, i0 = Math.max(0, Math.ceil((x - r - G.x0) / G.c)), i1 = Math.min(G.nx - 1, Math.floor((x + r - G.x0) / G.c)), j0 = Math.max(0, Math.ceil((z - r - G.z0) / G.c)), j1 = Math.min(G.nz - 1, Math.floor((z + r - G.z0) / G.c));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const d = Math.hypot(G.x0 + i * G.c - x, G.z0 + j * G.c - z) / r; if (d < 1) C.shade[j * G.nx + i] *= 1 - a * (1 - d * d); }
+  }
+  function mtShade(C) {
+    const G = MG, S = C.shade;
+    for (let k = 0; k < S.length; k++) if (S[k] < 1) { const x = G.x0 + (k % G.nx) * G.c, z = G.z0 + Math.floor(k / G.nx) * G.c; S[k] = G.wet[k] || C.near(x, z).d < 0.5 ? 1 : Math.max(MT_SHADE.floor, S[k]); }
+    for (const m of C.out.ground.children) { const g = m.geometry, P = g.attributes.position, c = g.attributes.color; if (!g.index || !c || m.material.map !== C.tex.grass) continue;
+      for (let v = 0; v < P.count; v++) { const q = S[Math.round((P.getZ(v) - G.z0) / G.c) * G.nx + Math.round((P.getX(v) - G.x0) / G.c)]; if (q < 1) c.setXYZ(v, c.getX(v) * q, c.getY(v) * q, c.getZ(v) * q); } }
+  }
 
   /* ---- the water: one plane at the water's level (the river, the seaway, the rowing basin, the lake, the canals: the ground keeps it out where
      it is land), the shore band along the waterline near the island (paler shallows, the foam lapping on the bank). Its colour: a dark grey-green,
@@ -455,8 +477,8 @@
     const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), tyMat = new THREE.MeshLambertMaterial({ map: tex.tires, vertexColors: true });
     const fMat = new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });
     const conc = [0.9, 0.9, 0.88], concD = [0.62, 0.62, 0.6], W1 = [1, 1, 1];
-    const wallRow = (gr, i, side) => { const bar = (side > 0 ? T.br[i] : T.bl[i]) + back(i, side), o = side * (bar + 0.1), o2 = side * (bar + 0.5), o3 = side * (bar + 0.7);   // a jersey profile: a sloped foot, the upright face, the top
-      let p = [Pt(i, o - side * 0.1, -0.3), Pt(i, o - side * 0.08, 0.12), Pt(i, o + side * 0.12, 0.3), Pt(i, o + side * 0.2, 1.05), Pt(i, o2, 1.05), Pt(i, o3, 0.2)], c = [concD, concD, conc, conc, [0.96, 0.96, 0.94], concD];
+    const wallRow = (gr, i, side) => { const bar = (side > 0 ? T.br[i] : T.bl[i]) + back(i, side), o = side * (bar + 0.1), o2 = side * (bar + 0.5), o3 = side * (bar + 0.7), dirt = 0.93 + 0.05 * Math.sin(i * 0.37 + side) + 0.04 * hash(i, 5 + side), ft = [0.5 * dirt, 0.49 * dirt, 0.45 * dirt], fc = conc.map(v => v * dirt * 0.95);   // (the foot dirty, the face unevenly weathered) a jersey profile: a sloped foot, the upright face, the top
+      let p = [Pt(i, o - side * 0.1, -0.3), Pt(i, o - side * 0.08, 0.12), Pt(i, o + side * 0.12, 0.3), Pt(i, o + side * 0.2, 1.05), Pt(i, o2, 1.05), Pt(i, o3, 0.2)], c = [ft, ft, fc, conc, [0.96, 0.96, 0.94], concD];
       if (side < 0) { p = p.reverse(); c = c.slice().reverse(); }
       return gr.row(p, c);
     };
@@ -478,6 +500,10 @@
           fence[side2(side)][i] = k;
         }
       }
+      // the joints between the 4 m blocks: a dark line down the face and over the top (in the walls' own mesh; not in NIZKA's far one)
+      for (const side of [-1, 1]) for (let ii = c0 + (c0 & 1); ii < Math.min(c0 + CH, N - 1); ii += 2) { const i = ii % N, j = ii + 1; if (kindAt(i, side) !== 1 || kindAt(j, side) !== 1) continue;
+        const e = 0.075 / ds, b = (side > 0 ? T.br[i] : T.bl[i]) + back(i, side), b1 = (side > 0 ? T.br[j] : T.bl[j]) + back(j, side), jc = [0.4, 0.4, 0.38], at = (f, o, y) => { const A = Pt(i, side * (b + o), y), B = Pt(j, side * (b1 + o), y); return [lerp(A[0], B[0], f), y, lerp(A[2], B[2], f)]; };
+        const L = [[0.205, 0.3], [0.285, 1.058], [0.5, 1.058]], ra = gr.row(L.map(q => at(0, q[0], q[1])), [jc, jc, jc]), rb = gr.row(L.map(q => at(e, q[0], q[1])), [jc, jc, jc]); if (side > 0) gr.link(ra, rb, 0, 2); else gr.link(rb, ra, 0, 2); }
       const mr = addM(gr, rMat, true); addM(gt, tyMat, true);
       if (mr && World.api && World.api.LOD && World.api.LOD.tier === 0) {   // NIZKA: far off, the concrete on every 4th sample (C.wallLo, the switch at the end of mtGroundMesh)
         const gc = new K.RB(), e = Math.min(c0 + CH, N), pts = [];
@@ -488,7 +514,9 @@
             if (k !== 1) { pk = k; continue; }
             if ((ii & 3) && ii < e && prev >= 0 && kindAt((ii + 1) % N, side) === 1) continue;
             const r = wallRow(gc, i, side); if (prev >= 0) gc.link(prev, r, 0, 5); prev = r; pk = k; } }
-        if (!gc.empty) (C.wallLo || (C.wallLo = [])).push({ m: mr, f: mr.geometry, c: gc.geometry(), pts });
+        if (!gc.empty) { const t = { m: mr, f: mr.geometry, c: gc.geometry(), pts }; (C.wallLo || (C.wallLo = [])).push(t);
+          // the world let go (Render's buildWorld frees the one shape the mesh has just then): the other one too, else one a chunk stayed on the GPU after every visit
+          let gone = false; const free = () => { if (gone) return; gone = true; t.f.dispose(); t.c.dispose(); }; t.f.addEventListener('dispose', free); t.c.addEventListener('dispose', free); }
       }
     }
     // the places round the track on the concrete walls (Tex.krajiTex: 4 m boards), where the wall runs straight along the road
@@ -830,7 +858,7 @@
         if (now && ins && Math.abs(row) % 2 === 0) { const g = mark.get(x, z), yb = Math.max(mtGround(x, z), WL + 0.05) + 0.06, p = (s, t) => [x + ux * s + vx * t, yb, z + uz * s + vz * t]; g.quadUp(p(-1.3, -2.6), p(-1.18, -2.6), p(-1.18, 2.6), p(-1.3, 2.6), [W1, W1, W1, W1]); }
         if (C.excluded(x, z, true)) continue;
         if (R() < 0.5 && C.near(x, z).d < 260) { const yaw = Math.atan2(vz, vx) + (R() < 0.5 ? Math.PI : 0) + (R() - 0.5) * 0.06, col = CARC[Math.floor(R() * CARC.length)], k = 0.85 + 0.25 * R();
-          const px = x + ux * (R() - 0.5) * 0.3, pz = z + uz * (R() - 0.5) * 0.3; if (now) { cars.add(px, Math.max(mtGround(x, z), WL + 0.05) + 0.04, pz, -yaw, 1, 1, [col[0] * k, col[1] * k, col[2] * k]); nCars++; } }
+          const px = x + ux * (R() - 0.5) * 0.3, pz = z + uz * (R() - 0.5) * 0.3; if (now) { cars.add(px, Math.max(mtGround(x, z), WL + 0.05) + 0.04, pz, -yaw, 0.94 + 0.09 * hash(Math.round(px * 3), Math.round(pz)), 0.96 + 0.2 * hash(Math.round(pz * 3), Math.round(px)) ** 2, [col[0] * k, col[1] * k, col[2] * k]); nCars++; } }
       }
     }
     cars.addTo(root, true); C.out.parkedCars = nCars;
@@ -847,6 +875,9 @@
     const P = [[2.2, 0.25], [2.25, 0.62], [0.95, 0.92], [-2.1, 0.95], [-2.25, 0.6], [-2.2, 0.25]], hw = 0.89;
     for (const z of [-hw, hw]) for (let k = 1; k + 1 < P.length; k++) g.triO([P[0][0], P[0][1], z], [P[k][0], P[k][1], z], [P[k + 1][0], P[k + 1][1], z], W1, M);
     for (let k = 0; k + 1 < P.length; k++) { const [ax, ay] = P[k], [bx, by] = P[k + 1]; g.quadO([ax, ay, -hw], [bx, by, -hw], [bx, by, hw], [ax, ay, hw], W1, M); }
+    for (const z of [-0.62, 0.62]) { g.quadO([2.245, 0.46, z - 0.2], [2.245, 0.46, z + 0.2], [2.262, 0.61, z + 0.2], [2.262, 0.61, z - 0.2], [1.15, 1.13, 1.0], M); g.quadO([-2.236, 0.45, z - 0.2], [-2.236, 0.45, z + 0.2], [-2.262, 0.6, z + 0.2], [-2.262, 0.6, z - 0.2], [0.75, 0.07, 0.06], M); }   // (the lamps)
+    for (const z of [-0.9, 0.9]) g.quadO([-2.1, 0.25, z], [2.1, 0.25, z], [2.1, 0.37, z], [-2.1, 0.37, z], [0.2, 0.2, 0.21], M);   // (the dark sills)
+    { const y = 0.025, c = [0.09, 0.09, 0.1]; g.quadUp([-2.3, y, -0.98], [2.3, y, -0.98], [2.3, y, 0.98], [-2.3, y, 0.98], [c, c, c, c]); }   // (the dark ground under it)
     const lo = [[0.95, -0.8], [0.95, 0.8], [-1.45, 0.8], [-1.45, -0.8]], hi = [[0.2, -0.62], [0.2, 0.62], [-0.95, 0.62], [-0.95, -0.62]], at = (p, y) => [p[0], y, p[1]];
     for (let k = 0; k < 4; k++) { const n = (k + 1) % 4; g.quadO(at(lo[k], 0.92), at(lo[n], 0.92), at(hi[n], 1.42), at(hi[k], 1.42), gl, [-0.3, 0.9, 0]); }
     g.quadO(at(hi[0], 1.42), at(hi[1], 1.42), at(hi[2], 1.42), at(hi[3], 1.42), W1, M);
@@ -861,7 +892,7 @@
   const BCOL = [[0.86, 0.8, 0.7], [0.74, 0.62, 0.52], [0.8, 0.8, 0.78], [0.9, 0.89, 0.85], [0.72, 0.72, 0.7], [0.66, 0.6, 0.55], [0.88, 0.88, 0.86]];
   const BDEF = [6, 12, 10, 5.5, 8, 14, 7.5];
   function mtBuildings(C) {
-    const { D, root, scen, exclPush, near, def, T, N, Pt } = C, glass = [0.26, 0.34, 0.42], roofC = [0.5, 0.5, 0.5];
+    const { D, root, scen, exclPush, near, def, T, N, Pt } = C, glass = [0.3, 0.39, 0.47], glT = [0.15, 0.2, 0.25], roofC = [0.5, 0.5, 0.5];
     // a building of OSM inside a grandstand's footprint or the paddock building's (the hut at 4221-4227 m stood through the start stand's seats) is not drawn
     const fp = (C.standFp || []).slice(); if (def.pitBld) { const [a, b, o0, o1] = def.pitBld; fp.push({ sa: C.sAt(a), len: b - a, side: def.pit && def.pit[0] > 0 ? 1 : -1, o0, o1 }); }
     const inFp = (x, z) => { const q = near(x, z); if (q.i < 0) return false; const s = q.i * C.ds, lat = q.lat; for (const f of fp) if (lat * f.side > f.o0 && lat * f.side < f.o1 && (((s - f.sa) % C.L) + C.L) % C.L <= f.len) return true; return false; };
@@ -913,18 +944,22 @@
         let r = 0; for (const p of ring) r = Math.max(r, Math.hypot(p[0] - cx, p[1] - cz)); exclPush(cx, cz, r * 0.9 + 1, inWall ? 1 : 0); if (C.CR) C.CR.exclAdd(cx, cz, r);   // (inWall: on the paved run-off inside the circuit's wall, nothing to hit)
         continue;
       }
-      // the walls (and the fins or the windows)
+      // the walls (and the fins or the windows): dirtier and in less light towards the ground
+      const cLo = col.map((v, q) => v * (0.72 - 0.02 * q)), cHi = col.map(v => v * 1.03);
       for (let k = 0; k < ring.length; k++) {
         const a = ring[k], b = ring[(k + 1) % ring.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 0.3) continue;
-        g.quadO([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], col, ins);
+        g.quadO([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], col, ins, null, [cLo, cLo, cHi, cHi]);
+        if (near(cx, cz).d < 260) for (let t = 0; t < l; t += 4) mtShadeAt(C, a[0] + (b[0] - a[0]) * t / l, a[1] + (b[1] - a[1]) * t / l, 6.5, MT_SHADE.wall);   // (the ground along the walls)
         const ox = (b[1] - a[1]) / l, oz = -(b[0] - a[0]) / l, sgn = ((a[0] + b[0]) / 2 - cx) * ox + ((a[1] + b[1]) / 2 - cz) * oz > 0 ? 0.05 : -0.05;   // (outward)
         if (fins) { for (let t = 0.75; t < l - 0.5; t += 1.6) { const px = a[0] + (b[0] - a[0]) * t / l, pz = a[1] + (b[1] - a[1]) * t / l; box(g, px + ox * sgn * 6, y0 + 0.4, pz + oz * sgn * 6, 0.18, H - 0.4, 0.5, Math.atan2(b[1] - a[1], b[0] - a[0]), [0.82, 0.84, 0.87], [0.9, 0.91, 0.93]); } }
         else if (floors && l > 3) for (let f = 0; f < floors; f++) { const yb = y0 + 0.2 + f * 3.6 + 1.0, yt = yb + 1.5; if (yt > y1 - 0.3) break;
           const A = [a[0] + ox * sgn + (b[0] - a[0]) * 0.6 / l, yb, a[1] + oz * sgn + (b[1] - a[1]) * 0.6 / l], B = [b[0] + ox * sgn - (b[0] - a[0]) * 0.6 / l, yb, b[1] + oz * sgn - (b[1] - a[1]) * 0.6 / l];
-          g.quadO(A, B, [B[0], yt, B[2]], [A[0], yt, A[2]], glass, ins); }
+          g.quadO(A, B, [B[0], yt, B[2]], [A[0], yt, A[2]], glass, ins, null, [glass, glass, glT, glT]); }
       }
+      const rf = roofC.map(v => v * (0.96 + 0.2 * hv)), rfE = rf.map(v => v * 0.74);
       // the roof: a fan from the centre (the outlines are near enough convex; a darker rim)
-      for (let k = 0; k < ring.length; k++) { const a = ring[k], b = ring[(k + 1) % ring.length]; g.triO([cx, y1, cz], [a[0], y1, a[1]], [b[0], y1, b[1]], roofC.map(v => v * (0.9 + 0.2 * hv)), [cx, y1 - 5, cz]); }
+      for (let k = 0; k < ring.length; k++) { const a = ring[k], b = ring[(k + 1) % ring.length]; g.triO([cx, y1, cz], [a[0], y1, a[1]], [b[0], y1, b[1]], rf, [cx, y1 - 5, cz], rfE, rfE);
+        if (area > 60) { const rk = (p) => { const f = Math.min(0.4, 0.45 / (Math.hypot(p[0] - cx, p[1] - cz) || 1)); return [p[0] + (cx - p[0]) * f, y1 + 0.05, p[1] + (cz - p[1]) * f]; }; g.quadO([a[0], y1 + 0.05, a[1]], [b[0], y1 + 0.05, b[1]], rk(b), rk(a), [0.8, 0.8, 0.78], [cx, y1 - 5, cz]); } }   // (the light metal edge of the roof)
       let r = 0; for (const p of ring) r = Math.max(r, Math.hypot(p[0] - cx, p[1] - cz)); exclPush(cx, cz, r * 0.9 + 1, late ? 1 : 0); if (C.CR) C.CR.exclAdd(cx, cz, r);
     }
     /* narrow steel towers right behind the barrier (def.towers [metres after the start, side, from, to (metres from the axis), length along
@@ -982,18 +1017,26 @@
     const { AB, aPuff, aTrunk } = World.api, b = new AB(), R = rng(900 + kind), bk = [0.36, 0.31, 0.26], sh = (c, k) => c.map(v => v * k);
     if (kind === 0) {   // a broad, open crown (108 faces)
       const lf = [0.3, 0.45, 0.21]; aTrunk(b, 0, -0.02, 0, 0.026, 0.48, 4, bk, 0.017);
-      aPuff(b, 0.02, 0.67, 0, 0.25, 1.1, lf, R, 0.3, 0.5, 1.2); aPuff(b, 0.2, 0.58, 0.07, 0.17, 0.95, sh(lf, 0.96), R, 0.3, 0.5, 1.15);
-      aPuff(b, -0.13, 0.6, 0.17, 0.18, 0.95, sh(lf, 1.04), R, 0.3, 0.5, 1.15); aPuff(b, -0.1, 0.55, -0.18, 0.18, 0.95, sh(lf, 0.93), R, 0.3, 0.5, 1.15);
-      aPuff(b, 0.05, 0.87, -0.04, 0.15, 0.8, sh(lf, 1.06), R, 0.3, 0.7, 1.2, -0.3);
+      aPuff(b, 0.02, 0.67, 0, 0.25, 1.1, lf, R, 0.2, 0.5, 1.2); aPuff(b, 0.2, 0.58, 0.07, 0.17, 0.95, sh(lf, 0.96), R, 0.2, 0.5, 1.15);
+      aPuff(b, -0.13, 0.6, 0.17, 0.18, 0.95, sh(lf, 1.04), R, 0.2, 0.5, 1.15); aPuff(b, -0.1, 0.55, -0.18, 0.18, 0.95, sh(lf, 0.93), R, 0.2, 0.5, 1.15);
+      aPuff(b, 0.05, 0.87, -0.04, 0.15, 0.8, sh(lf, 1.06), R, 0.2, 0.7, 1.2, -0.3);
     } else if (kind === 1) {   // a taller, narrower one
       const lf = [0.27, 0.42, 0.19]; aTrunk(b, 0, -0.02, 0, 0.022, 0.4, 3, bk, 0.015);
-      aPuff(b, 0, 0.57, 0, 0.18, 1.45, lf, R, 0.28, 0.5, 1.15); aPuff(b, 0.04, 0.82, 0.02, 0.13, 1.3, sh(lf, 1.06), R, 0.28, 0.7, 1.2, -0.3); aPuff(b, -0.08, 0.55, 0.06, 0.13, 1.2, sh(lf, 0.95), R, 0.28, 0.5, 1.1);
+      aPuff(b, 0, 0.57, 0, 0.18, 1.45, lf, R, 0.2, 0.5, 1.15); aPuff(b, 0.04, 0.82, 0.02, 0.13, 1.3, sh(lf, 1.06), R, 0.2, 0.7, 1.2, -0.3); aPuff(b, -0.08, 0.55, 0.06, 0.13, 1.2, sh(lf, 0.95), R, 0.2, 0.5, 1.1);
     } else {   // a willow by the water: a wide dome of hanging branches over a trunk that shows
       const lf = [0.38, 0.49, 0.26]; aTrunk(b, 0, -0.02, 0, 0.034, 0.5, 4, bk, 0.024);
       aPuff(b, 0, 0.72, 0, 0.26, 0.95, lf, R, 0.22, 0.55, 1.15); aPuff(b, 0.19, 0.55, 0.06, 0.16, 1.4, sh(lf, 0.96), R, 0.22, 0.5, 1.12);
       aPuff(b, -0.13, 0.54, 0.16, 0.16, 1.4, sh(lf, 1.04), R, 0.22, 0.5, 1.12); aPuff(b, -0.09, 0.55, -0.18, 0.16, 1.35, sh(lf, 0.93), R, 0.22, 0.5, 1.12);
     }
-    return b.geometry();
+    const g = b.geometry(), P = g.attributes.position, Nn = g.attributes.normal, c = g.attributes.color, cy = kind === 1 ? 0.62 : 0.63, ry = kind === 1 ? 0.38 : 0.34, rx = kind === 1 ? 0.22 : 0.36;
+    // one crown out of the clumps (3rd look round): their normals half turned to the whole crown's, and the light on them by where in the crown
+    // a corner lies (deep between the clumps and underneath dark, out at the top sunlit); the trunk darker up under the leaves
+    for (let v = 0; v < P.count; v++) { const x = P.getX(v), y = P.getY(v), z = P.getZ(v), leaf = c.getY(v) > c.getX(v) * 1.05;
+      if (!leaf) { if (y > 0.3) c.setXYZ(v, c.getX(v) * 0.7, c.getY(v) * 0.7, c.getZ(v) * 0.7); continue; }
+      const ex = x / rx, ey = (y - cy) / ry, ez = z / rx, d = Math.hypot(ex, ey, ez) || 1, nx = Nn.getX(v) + 1.1 * ex / d, ny = Nn.getY(v) + 1.1 * ey / d + 0.15, nz = Nn.getZ(v) + 1.1 * ez / d, l = Math.hypot(nx, ny, nz) || 1;
+      Nn.setXYZ(v, nx / l, ny / l, nz / l);
+      const k = (0.62 + 0.42 * sstep(0.25, 1, d)) * (0.8 + 0.32 * sstep(-0.8, 0.7, ey)), w = sstep(0.1, 0.9, ey); c.setXYZ(v, c.getX(v) * k * (1 + 0.1 * w), c.getY(v) * k * (1 + 0.03 * w), c.getZ(v) * k); }
+    return g;
   }
   const MT_WOODS = 0.5;   // (the chance of a tree in each further 4 m cell of the woods)
   function mtTrees(C) {
@@ -1005,7 +1048,7 @@
     for (const [x, z] of C.D.trees || []) {
       const q = near(x, z); if (q.d < 1.5 || C.excluded(x, z, true)) continue;
       const h = 8 + Ro() * 6, tone = 0.85 + 0.3 * Ro(), yaw = Ro() * TAU, now = !C.excluded(x, z);   // (now: nothing put up there since)
-      if (now) { IC[0].add(x, mtGround(x, z) - 0.1, z, yaw, h, h, [tone, tone, tone * 0.95]); n++; } C.exclPush(x, z, 4, now ? 0 : 2);
+      if (now) { IC[0].add(x, mtGround(x, z) - 0.1, z, yaw, h, h, [tone, tone, tone * 0.95]); mtShadeAt(C, x, z, 0.5 * h + 1.5, MT_SHADE.tree); n++; } C.exclPush(x, z, 4, now ? 0 : 2);
     }
     for (let j = 1; j < G.nz - 1; j += 2) for (let i = 1; i < G.nx - 1; i += 2) {
       const k = j * G.nx + i, kd = G.kind[k]; if (G.wet[k] || kd === 4 || kd === 5 || kd === 7) continue;
@@ -1015,7 +1058,7 @@
       const sd = G.SD[k], sp = sd < 14 && R() < 0.6 ? 2 : R() < 0.12 ? 1 : 0, h = sp === 1 ? 14 + R() * 7 : sp === 2 ? 9 + R() * 5 : 9 + R() * 8;   // (the broad crowns; the narrow ones; willows by the water)
       const tone = 0.85 + 0.3 * R(), col = [tone * (0.95 + 0.1 * R()), tone, tone * (0.9 + 0.1 * R())];
       const yaw = R() * TAU; if (C.excluded(x, z)) continue;
-      IC[sp].add(x, mtGround(x, z) - 0.1, z, yaw, sp === 1 ? h * 0.9 : h, h, col); n++;
+      IC[sp].add(x, mtGround(x, z) - 0.1, z, yaw, sp === 1 ? h * 0.9 : h, h, col); mtShadeAt(C, x, z, (sp === 1 ? 0.35 : 0.5) * h + 1.5, MT_SHADE.tree); n++;
     }
     // the woods four times as dense (the chosen "gozd 1"): the cells the loop above leaves out, woods only, with their own random
     // numbers, so every tree above stays where it was
@@ -1028,7 +1071,7 @@
       const sd = G.SD[k], sp = sd < 14 && Rw() < 0.6 ? 2 : Rw() < 0.12 ? 1 : 0, h = sp === 1 ? 13 + Rw() * 7 : sp === 2 ? 8 + Rw() * 5 : 7.5 + Rw() * 8;
       const tone = 0.8 + 0.32 * Rw(), col = [tone * (0.95 + 0.1 * Rw()), tone, tone * (0.9 + 0.1 * Rw())];
       const yaw = Rw() * TAU; if (C.excluded(x, z)) continue;
-      IC[sp].add(x, mtGround(x, z) - 0.1, z, yaw, sp === 1 ? h * 0.9 : h, h, col); n++; nw++;
+      IC[sp].add(x, mtGround(x, z) - 0.1, z, yaw, sp === 1 ? h * 0.9 : h, h, col); mtShadeAt(C, x, z, (sp === 1 ? 0.35 : 0.5) * h + 1.5, MT_SHADE.tree); n++; nw++;
     }
     const LT = World.rastje ? World.rastje.listje(C.def, IC) : null;   // (Realizem G: the leaves' measured hue, js/world-rastje.js)
     for (const ic of IC) ic.addTo(root, true);

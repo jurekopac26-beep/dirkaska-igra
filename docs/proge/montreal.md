@@ -30,6 +30,15 @@ Proga po parkovnih cestah umetnega otoka Île Notre-Dame sredi reke Sv. Lovrenca
   - *Obremenitev* (`PERF_ONLY=montreal`, šest mest): 192 klicev risanja (največ 246) in 496 tisoč oglišč (največ 672 tisoč); prej 189 (241) in 465 tisoč (617 tisoč).
   - *Približki:* pri stavbi v boksih število vrst sedežev, razmik stebrov (13 m), velikost trikotnikov, steklena stena 9 m za robom, barve in to, da je stran proti boksom enaka fotografiranemu vogalu (te strani ne kaže nobena slika, ki smo jo dobili); 3. nadstropje je poravnano z drugim, na fotografiji je 6,3–6,5 m za njim; višina plavajoče poti nad vodo (0,35 m); podlaga poti brez oznake (asfalt, kot večina označenih); vrbe ob vodi; barva robnikov.
   - *Ostane odprto:* terasa z rastlinami v 3. nadstropju in stekleno dvigalo stavbe v boksih (lega neznana), rebra na igralnici in njena višina, fasada paviljona pri 2626–2668 m levo, lega manjših predmetov iz OpenStreetMap (klopi, stojala, pitniki, zapornice, postajališča), močvirje 1052–1392 m desno, manjši mostovi, osvežitev goldna. Vira za barvo asfalta in za svetlobo nismo našli.
+- **Dodelava 27. 12. 2026, 3. krog videza: svetloba, sence in drobni detajli (#2308):** brez novih predmetov ob progi in brez novih virov; potek, širine, višine, trki in kamera so nespremenjeni. Vse spremembe so v `js/world-montreal.js`.
+  - *Krošnje:* svetloba pada na krošnjo kot na celoto in ne na vsako kroglo posebej (`mtTreeGeo`), med kroglami in spodaj je temneje, vrh je osvetljen, deblo je pod listjem temnejše. Število oglišč drevesa je enako.
+  - *Senca na tleh* (`mtShade`, `MT_SHADE`): trava je mehko temnejša pod drevesi in ob stenah stavb, samo v barvah tal. Znotraj pregrad proge je ni, ker je rob ob asfaltu narejen prej.
+  - *Zid ob progi:* stiki med bloki na 4 m, umazan spodnji rob, neenakomerno obledelo lice. Na NIZKI daljni kosi zidu stikov nimajo. Dolžina bloka je približek.
+  - *Stavbe:* stene so spodaj temnejše, steklo je zgoraj temnejše, streha ima svetlo pločevinasto obrobo in ob njej temnejši pas (približek).
+  - *Parkirani avti:* luči spredaj in zadaj, temna pragova, temna tla pod avtom, majhne razlike v dolžini in višini.
+  - *Lise in grmički* za ogrado so v barvi trate pod sabo; prej so bili svetlo zeleni stožci in lise z ostrim robom.
+  - *Spomin:* zid ima dve obliki (bližnjo in daljno), ob menjavi proge se zdaj sprostita obe; prej je ena ostala.
+  - *Obremenitev* (`PERF_ONLY=montreal`): 191 klicev risanja (največ 246) in 502 tisoč oglišč (največ 679 tisoč); prej 192 (246) in 496 tisoč (672 tisoč). Čas sličice na NIZKI, 844 × 390, avto stoji, mediana 48 sličic, programsko risanje na istem računalniku, prej → potem: 900 m 215,4 → 209,7 ms, 1380 m 235,6 → 226,6 ms, 2590 m 230,9 → 227,7 ms, 3450 m 220,6 → 211,5 ms.
 
 ## Realizem G: rastje po meritvah
 
