@@ -64,4 +64,20 @@ Izvedeni sta dve odločitvi uporabnika, nič drugega. Besedila kartic v repozito
 
 Ostane: v samem vrhu lasnic (zadnji ~2 m) so ozki trikotniki bankine vidni kot tanke temne črte, enako kot prej (tudi pri 560 m).
 
+## Bližje resničnosti (25. 12. 2026, veja `proge/chamarel-posodobitev-2512`)
+
+Spremenjena je samo datoteka videza `js/world-chamarel.js`; trasa, širina, ograja, fizika in `js/tracks/chamarel.js` so enake. Primerjanih je bilo 16 točk s kamero za avtom, v treh krogih.
+
+- **Gozd**: višina krošenj je na vsakem mestu po javnem zemljevidu višin krošenj (mreža 40 m; pobočje večinoma nizek gozd do ~10 m, višji nad Rivière Noire). Prej so bila drevesa prevelika, z golimi debli in krošnjami nad cesto. Zdaj ima drevo več tankih debel in razrahljano krošnjo, nad cesto ne sega nobena. Oblike so splošne, vrsta drevesa na posameznem mestu ni v viru.
+- **Podrast**: goščava grmovja namesto okroglih blazin, na robu gozda gostejša; tu in tam palma ali pandan, več ob hišah in v nižini (delež je ocena).
+- **Tla**: pod drevesi rjavo zelena gozdna tla namesto pašniške trave, na odprtem posamezne suhe zaplate (konec sušne dobe).
+- **Rob ob asfaltu**: zaplate gole prsti ostajajo na istih mestih (odločitev 313), a so nazobčane, mehko izginejo v travo in so široke do ~1 m; prej so bile ravne deske širine 0,45 m.
+- **Skale in brežine**: temnejši bazalt in rjava prst namesto oranžnih kamnov.
+- **Cerkev**: svetle stene tudi v senci, okna, vrata in manj živa streha. Tloris je iz OpenStreetMap, okna in vrata so ocena.
+- **Gledalci**: ob lasnicah in cesti manj kot polovica prejšnjih. Vrsti ob štartu riše skupna koda in sta ostali.
+
+Pogled na morje: kamera za avtom gleda navzdol in obzorja ne pokaže, zato morja s ceste ni mogoče videti drugače kot čez rob; tu ni spremembe.
+
+Meritev na telefonu (`perf.test.mjs`): povprečno 155 in največ 174 klicev risanja, povprečno 619 in največ 825 tisoč oglišč (meja 300 in 900 tisoč). Na najnižji stopnji grafike so krošnje preprostejše.
+
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py chamarel --zapisi`, nastavitve v `tools/proga/proge.json`). Vire glej v `README.md` pod »Zasluge«.

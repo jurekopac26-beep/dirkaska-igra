@@ -33,7 +33,7 @@
   function vrPrep() {
     const def = T.def, N = T.N, M = 460; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (let i = 0; i < N; i++) { x0 = Math.min(x0, T.px[i]); x1 = Math.max(x1, T.px[i]); z0 = Math.min(z0, T.pz[i]); z1 = Math.max(z1, T.pz[i]); }
-    const P = VR = { bx0: x0, bx1: x1, bz0: z0, bz1: z1, pads: [], gul: [], lakes: [], rivers: [] };
+    const P = VR = { bx0: x0, bx1: x1, bz0: z0, bz1: z1, pads: [], gul: [], lakes: [], rivers: [], tight: T.def.id === 'vrsic' };
     P.sea = def.sea && def.sea.y != null ? def.sea.y - def.dem.base : null;   // (by the sea, def.sea.y: its level above the road's zero; the land below it under the water, vrFar)
     x0 -= M; x1 += M; z0 -= M; z1 += M; P.x0 = x0; P.z0 = z0;
     // every 2nd road sample (and the last one) in a hash grid
@@ -112,7 +112,7 @@
   }
   function vrNear(x, z) {   // Shepard blend of the road heights around (x, z): weights fall with the distance beyond each sample's barrier, so the legs of a hairpin blend smoothly
     const P = VR, cx = Math.floor(x / VRHC) - P.cx0, cz = Math.floor(z / VRHC) - P.cz0, ds = T.ds;
-    let ws = 0, hs = 0, bd = 1e9, bi = -1, bl = 0, ba = 0, bdd = 1e9;
+    let ws = 0, hs = 0, bd = 1e9, bi = -1, bl = 0, ba = 0, bdd = 1e9, bc = 1e9; const tight = P.tight;
     for (let b = Math.max(0, cz - 2); b <= Math.min(P.ncz - 1, cz + 2); b++) for (let a = Math.max(0, cx - 2); a <= Math.min(P.ncx - 1, cx + 2); a++) {
       const L = P.cells[b * P.ncx + a]; if (!L) continue;
       for (let q = 0; q < L.length; q++) {
@@ -122,9 +122,10 @@
         ws += wq; hs += wq * T.hy[i];
         if (d < bd) { bd = d; bi = i; bl = lat; ba = al; }
         if (dd < bdd) bdd = dd;
+        if (tight && dd < 7) { const cq = T.hy[i] + Math.abs(al) * 0.2 + 1.5 / (7.5 - dd); if (cq < bc) bc = cq; }   // (vrH: the ground's cap beside every leg near)
       }
     }
-    VRN.i = bi; VRN.d = bd; VRN.dd = bdd; VRN.lat = bl;
+    VRN.i = bi; VRN.d = bd; VRN.dd = bdd; VRN.lat = bl; VRN.cap = bc;
     if (bi < 0) return VRN;
     VRN.h = hs / ws;
     const f = clamp(bi + ba / ds, 0, T.N - 1), i0 = Math.min(T.N - 2, Math.floor(f)); VRN.hn = T.hy[i0] + (T.hy[i0 + 1] - T.hy[i0]) * (f - i0);   // road height across from the point
@@ -153,7 +154,7 @@
     const w = sstep(1, 42, dd), d = T.def; return dd <= 9 || vrStaro || d.test || d.pending ? w : Math.max(w, sstep(9, 20, dd));   // (vrStaro: vrGroundRail)
   }
   function vrH(x, z) {   // terrain height
-    const n = vrNear(x, z), i = n.i, dd = n.dd, hn = n.hn; let h;
+    const n = vrNear(x, z), i = n.i, dd = n.dd, hn = n.hn, cap = n.cap; let h;
     if (i < 0) h = vrFar(x, z);
     else { const hr = lerp(hn, n.h, sstep(0, 6, dd)) - 0.3; h = dd <= 1 ? hr : lerp(hr, vrFar(x, z), vrBlend(dd)); }
     const pads = VR.pads; for (let k = 0; k < pads.length; k++) { const p = pads[k], d = Math.hypot(x - p.x, z - p.z), pb = p.b || 12; if (d < p.r + pb) h = lerp(p.h, h, sstep(p.r, p.r + pb, d)); }   // level plots: the huts, the car park at the pass
@@ -163,6 +164,10 @@
       if (al < b.half + 14 && lat < 60) h = Math.min(h, lerp(h, b.y, sstep(60, 22, lat)) + Math.max(0, al - b.bw / 2) * 1.2);
     }
     if (i >= 0 && dd < 6) h = Math.min(h, hn - 0.3 + 0.12 * dd * dd);   // never above the road inside the barriers, only a gentle rise right behind them
+    // Vršič (VR.tight): the same beside every leg near, not only the nearest one, and so gently out to 7 m that the 5 m grid's triangles stay under the
+    // road inside the barrier line (the stacked legs of the hairpins: the bank of the upper leg lay on the lower leg's verge; now a shelf, the steep
+    // bank behind it and the upper leg's own skirt down to it)
+    if (VR.tight && i >= 0 && cap < 1e8) h = Math.min(h, cap - 0.3);
     if (STG) h = vrStubH(x, z, h, i >= 0 ? dd : 999);   // the side roads: the ground levelled under them
     if (VR.hfix) h = VR.hfix(x, z, h, i >= 0 ? dd : 999);   // a world's own shaping of the ground after vrPrep (Hakone: the railway's bed)
     VRN.dd = i >= 0 ? dd : 999;
@@ -724,6 +729,9 @@
     const out = { root, dyn: {}, groundH: vrGround, camFloor: vrGround, props: [], farClip: true, ownTex: [], season: VRS, paintFor: (s) => (s === 'autumn' || s === 'winter' ? 'autumn' : 'summer') };
     vrPrep(); vrStubs();
     const P = VR, iE = N - 1, sStart = T.startS, sFin = T.finishS, base = P.D.base;
+    // the zebra crossings drawn: def.zebras and, on Vršič, the one 25 m before the start (OSM 24. 12. 2026: highway=crossing; drawn only, not in
+    // def.zebras: the walkers' and the traffic's AI keep to the road as it was)
+    const zebD = (def.zebras || []).concat(def.id === 'vrsic' ? [-25] : []);
     // the buildings (def.bld [x, z, length, width, angle, height (0: unknown), kind, name]; kind 0 house, 1 hotel, 2 chapel or church, 3 shed or garage,
     // 4 mountain hut): the ones clear of the road (the hairpins were widened) and of the lakes; the big hotel blocks cut down to a size that reads as one
     // building; the huts and the chapel get a level plot (pushed before the terrain is sampled)
@@ -825,11 +833,19 @@
     };
     // the verge's cross-section per sample and side (5 points: [offset, height above the road]): the grass out to the ditch past the barrier line, onto the
     // ground; a bridge: its deck out past the parapet, then the deck's edge down
+    const legGap = (i, side) => { const bar = side > 0 ? T.br[i] : T.bl[i], x = T.px[i] + T.nx[i] * side * bar, z = T.pz[i] + T.nz[i] * side * bar, ds = T.ds; let best = 9;   // (from the barrier line to another leg's)
+      for (let j = 0; j < N; j++) { const dx = x - T.px[j], dz = z - T.pz[j]; if (Math.abs(dx) > 30 || Math.abs(dz) > 30 || Math.abs(j - i) * ds < 60) continue;
+        if (Math.abs(dx * T.tx[j] + dz * T.tz[j]) > ds) continue; const lat = dx * T.nx[j] + dz * T.nz[j], d = Math.abs(lat) - (lat > 0 ? T.br[j] : T.bl[j]); if (d < best) best = d; }
+      return best; };
     const vProf0 = (i, side) => { const bar = side > 0 ? T.br[i] : T.bl[i], e = wE(side > 0 ? 1 : 0, i), sw = EDGE.sw(i, side);
       if (onBr[i]) return [[e + sw, -0.02], [bar - 0.45, -0.02], [bar + 0.58, -0.02], [bar + 0.62, -1.3], [bar + 0.68, -1.4]];
       const y = T.hy[i], gAt = (o) => { const q = side * o; return vrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; }, lift = (o, h) => [o, Math.max(h, gAt(o) + 0.05)];
       const ms = stubVerge(SB, i, side, e + sw, bar); if (ms) return ms;   // a side road's mouth: no ditch, the verge at its surface
-      return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };
+      // Vršič: where the verge drops onto another leg of the road right below (the stacked legs of the hairpins: their barrier lines down to 1.2 m apart),
+      // it ends 0.15 m short of that leg's barrier line, not 0.7 m inside it
+      let o2 = 0.45, o3 = 1.15, o4 = 1.9;
+      if (VR.tight && gAt(bar + 1.9) < -2.5) { const c = legGap(i, side); if (c < 2.05) { o4 = Math.max(0.5, c - 0.15); o3 = Math.min(1.15, o4 - 0.3); o2 = Math.min(0.45, o3 - 0.2); } }
+      return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + o2, Math.min(-0.42, gAt(bar + o2) - 0.25)], lift(bar + o3, -0.3), [bar + o4, gAt(bar + o4) + 0.03]]; };
     const vProf = (i, side) => EDGE.prof(i, side, vProf0(i, side).map((q, k) => [q[0], q[1], k]));   // (each point tagged with its role: the old five 0-4, the shoulder's own letters)
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
     {
@@ -882,7 +898,7 @@
         (s0 === sFin ? gqF : gq).quadUp([a[0], y(a), a[1]], [b[0], y(b), b[1]], [c[0], y(c), c[1]], [d[0], y(d), d[1]], [W1, W1, W1, W1], [[0, 0], [uM, 0], [uM, 0.5], [0, 0.5]]); }
       for (const s0 of T.cpS) { const a = atSf(s0 - 0.25, -w + 0.1), b = atSf(s0 - 0.25, w - 0.1), c = atSf(s0 + 0.25, w - 0.1), d = atSf(s0 + 0.25, -w + 0.1), y = (p) => T.hy[p[3]] + 0.042;
         gw.quadUp([a[0], y(a), a[1]], [b[0], y(b), b[1]], [c[0], y(c), c[1]], [d[0], y(d), d[1]], [wht, wht, wht, wht]); }
-      for (const z0 of def.zebras || []) { const s0 = sStart + z0;   // the zebra crossings: white bars along the road, 0.5 m wide and 0.5 m apart, 3 m long, over the carriageway
+      for (const z0 of zebD) { const s0 = sStart + z0;   // the zebra crossings: white bars along the road, 0.5 m wide and 0.5 m apart, 3 m long, over the carriageway
         for (let o = -w + 0.35; o + 0.5 <= w - 0.3; o += 1.0) { const a = atSf(s0 - 1.5, o), b = atSf(s0 - 1.5, o + 0.5), c = atSf(s0 + 1.5, o + 0.5), d = atSf(s0 + 1.5, o), y = (p) => T.hy[p[3]] + 0.04;
           gw.quadUp([a[0], y(a), a[1]], [b[0], y(b), b[1]], [c[0], y(c), c[1]], [d[0], y(d), d[1]], [wht, wht, wht, wht]); } }
       tex.checker.repeat.set(1, 1); const qMat = new THREE.MeshLambertMaterial({ map: tex.checker }); addM(gq, qMat); addM(gqF, qMat, false, finG); addM(gw, lMat);
@@ -990,7 +1006,7 @@
           else { g.quadO(L(fx, 2.12, -0.22), L(fx, 2.12, 0.22), L(fx, 2.4, 0.22), L(fx, 2.4, -0.22), wh, inn); g.quadO(L(f * 0.034, 2.26, -0.19), L(f * 0.034, 2.26, 0.19), L(f * 0.034, 2.36, 0.19), L(f * 0.034, 2.36, -0.19), blue, inn); } }
         exclPush(x, z, 1.2); return [x, y, z, i];
       };
-      for (const z0 of def.zebras || []) for (const side of [-1, 1]) board(sStart + z0 - side * 4, side, 'zebra');
+      for (const z0 of zebD) for (const side of [-1, 1]) board(sStart + z0 - side * 4, side, 'zebra');
       (def.stops || []).forEach(([d, side, name]) => { const b = board(sStart + d, side, 'bus'); if (!b) return;
         const [x, y, z, i] = b, g = scen.get(x, z), o = side * (wE(side > 0 ? 1 : 0, i) + 1.9), bx = T.px[i] + T.nx[i] * o - T.tx[i] * 2.2, bz = T.pz[i] + T.nz[i] * o - T.tz[i] * 2.2, by = vrGround(bx, bz);
         if (excluded(bx, bz)) return;
@@ -1025,6 +1041,37 @@
 
     /* ---- the building at the top of the run from the police, just past the pass (vrHideout; only in that mode) ---- */
     out.dyn.vrHide = vrHideout({ root, matV, sMat, exclPush, CR });
+
+    /* ---- by OSM (24. 12.): the wayside cross (»Ruski križ«, historic=wayside_cross: a plain wooden cross, its look an estimate; on the retaining wall
+       9 m before the real place, which the game's wider road has under the bank) and the boundary stone on the pass (historic=boundary_stone).
+       Both behind the barrier line: nothing to drive into. ---- */
+    {
+      { const [x, z, i] = onSide(sStart + 5904, 1, 2.4), y = T.hy[i] + 2, g = scen.get(x, z), wood = [0.3, 0.2, 0.12];
+        box(g, x, y, z, 0.18, 3.2, 0.18, T.hd[i], wood, null, true); box(g, x, y + 2.25, z, 1.5, 0.18, 0.18, T.hd[i], wood, null, true); exclPush(x, z, 2); }
+      { const [x, z, i] = onSide(sStart + 12298, 1, 0.7), y = vrGround(x, z);
+        box(scen.get(x, z), x, y, z, 0.3, 0.75, 0.3, T.hd[i], [0.74, 0.73, 0.7], [0.82, 0.81, 0.78], true); exclPush(x, z, 1); }
+    }
+
+    /* ---- by OSM (24. 12.): the retaining walls under the banks of the upper legs (barrier=retaining_wall; the second one height=2.5 in OSM, the
+       others' height and the stone an estimate). Behind the barrier line (nothing to drive into): a stone face right beyond it with a coping, the
+       ground filled in behind it up to the bank. The fourth wall of OSM (7089–7122 m, right) holds the road up from below: not drawn. Of the third
+       (10503–10691 m) only the part under the steep bank: before it the ground beside the road is level. ---- */
+    if (def.id === 'vrsic') for (const [m0, m1, side, H] of [[5898, 5929, 1, 2.2], [6027, 6081, -1, 2.5], [10627, 10691, 1, 2.2]]) {
+      const n = Math.round((m1 - m0) / 2), F = 0.06, C = 0.5, B = 6.4, R = rng(m0), pts = [];
+      for (let k = 0; k <= n; k++) {
+        const i = T.idx(sStart + m0 + (m1 - m0) * k / n), bar = side > 0 ? T.br[i] : T.bl[i], hy = T.hy[i], e = Math.min(1, Math.min(k, n - k) / 2);
+        const at = (q, y) => { const o = side * (bar + q); return [T.px[i] + T.nx[i] * o, y, T.pz[i] + T.nz[i] * o]; };
+        const y1 = hy + 0.3 + (H - 0.3) * e * e * (3 - 2 * e), b = at(B, 0), gb = vrGround(b[0], b[2]), yb = Math.max(y1 - 0.12, gb + 0.08);
+        pts.push({ f0: at(F, hy - 0.9), fm: at(F, (hy + y1) / 2), f1: at(F, y1), c1: at(C, y1), c0: at(C, y1 - 0.12), b1: at(B, yb), b0: at(B, Math.min(gb, hy) - 0.9),
+          in: at((F + B) / 2, hy - 2), gc: vrCol(b[0], b[2], yb, 0.95, B).map(v => v * 0.62), i, sh: [0.94 + R() * 0.1, 0.94 + R() * 0.1] });
+        if (k % 2 === 0) { const m = at((F + B) / 2, 0); exclPush(m[0], m[2], 3); } }
+      for (let k = 0; k < n; k++) {
+        const p = pts[k], q = pts[k + 1], g = scen.get(p.fm[0], p.fm[2]), st = (v, d) => [0.64 * v * d, 0.62 * v * d, 0.57 * v * d];
+        g.quadO(p.f0, q.f0, q.fm, p.fm, st(p.sh[0], 0.9), p.in); g.quadO(p.fm, q.fm, q.f1, p.f1, st(p.sh[1], 1), p.in);   // (the face: two courses)
+        g.quadO(p.f1, q.f1, q.c1, p.c1, st(1.16, 1), p.in); g.quadO(p.c1, q.c1, q.c0, p.c0, st(0.8, 1), p.in);          // (the coping and its back)
+        g.quadO(p.c0, q.c0, q.b1, p.b1, null, p.in, null, [p.gc, q.gc, q.gc, p.gc]); g.quadO(p.b1, q.b1, q.b0, p.b0, p.gc, p.in); }   // (the fill, the back)
+      for (const p of [pts[0], pts[n]]) { const g = scen.get(p.fm[0], p.fm[2]), o = pts[n >> 1].in; g.quadO(p.f0, p.f1, p.c1, p.b0, [0.58, 0.56, 0.52], o); g.quadO(p.c0, p.b1, p.b0, p.f0, p.gc, o); }
+    }
 
     /* ---- guardrails where the ground falls away and round the outside of the bends (not in the village), stone parapets round the cobbled hairpins
        and on the bridges; a marker post every ~50 m where there is neither (knockable where it fits: vrsicProps) ---- */

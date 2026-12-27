@@ -1,611 +1,611 @@
 {
  "jezero": {
-  "calls": 153,
-  "maxCalls": 185,
-  "kverts": 457,
-  "maxKverts": 569,
-  "jsMs": 0.84
+  "calls": 152,
+  "maxCalls": 186,
+  "kverts": 466,
+  "maxKverts": 578,
+  "jsMs": 2.93
  },
  "pikes": {
-  "calls": 133,
-  "maxCalls": 168,
-  "kverts": 372,
-  "maxKverts": 462,
-  "jsMs": 1.05
+  "calls": 151,
+  "maxCalls": 192,
+  "kverts": 628,
+  "maxKverts": 839,
+  "jsMs": 1.47
  },
  "pikesg": {
-  "calls": 130,
-  "maxCalls": 141,
-  "kverts": 437,
-  "maxKverts": 515,
-  "jsMs": 1.43
+  "calls": 142,
+  "maxCalls": 166,
+  "kverts": 672,
+  "maxKverts": 881,
+  "jsMs": 1.31
  },
  "nring": {
-  "calls": 171,
-  "maxCalls": 189,
-  "kverts": 382,
-  "maxKverts": 402,
-  "jsMs": 2.35
+  "calls": 163,
+  "maxCalls": 181,
+  "kverts": 420,
+  "maxKverts": 460,
+  "jsMs": 7.14
  },
  "spa": {
-  "calls": 157,
-  "maxCalls": 193,
-  "kverts": 373,
-  "maxKverts": 504,
-  "jsMs": 1.54
+  "calls": 155,
+  "maxCalls": 190,
+  "kverts": 390,
+  "maxKverts": 501,
+  "jsMs": 2.11
  },
  "rbring": {
   "calls": 198,
   "maxCalls": 255,
   "kverts": 342,
   "maxKverts": 409,
-  "jsMs": 2.31
+  "jsMs": 2.08
  },
  "caracoles": {
   "calls": 164,
   "maxCalls": 220,
-  "kverts": 436,
-  "maxKverts": 631,
-  "jsMs": 0.69
+  "kverts": 446,
+  "maxKverts": 639,
+  "jsMs": 1.84
  },
  "katu": {
-  "calls": 148,
-  "maxCalls": 177,
-  "kverts": 629,
-  "maxKverts": 809,
-  "jsMs": 0.75
+  "calls": 149,
+  "maxCalls": 180,
+  "kverts": 657,
+  "maxKverts": 868,
+  "jsMs": 1.14
  },
  "harju": {
-  "calls": 158,
-  "maxCalls": 193,
-  "kverts": 542,
-  "maxKverts": 777,
-  "jsMs": 0.45
+  "calls": 156,
+  "maxCalls": 191,
+  "kverts": 550,
+  "maxKverts": 785,
+  "jsMs": 0.56
  },
  "bathurst": {
   "calls": 159,
   "maxCalls": 221,
   "kverts": 424,
   "maxKverts": 517,
-  "jsMs": 2.13
+  "jsMs": 2.59
  },
  "chapman": {
-  "calls": 155,
-  "maxCalls": 189,
-  "kverts": 546,
-  "maxKverts": 626,
-  "jsMs": 1.39
+  "calls": 160,
+  "maxCalls": 199,
+  "kverts": 488,
+  "maxKverts": 593,
+  "jsMs": 1.69
  },
  "tianmen": {
   "calls": 194,
   "maxCalls": 244,
-  "kverts": 659,
-  "maxKverts": 794,
-  "jsMs": 1.48
+  "kverts": 668,
+  "maxKverts": 803,
+  "jsMs": 2.26
  },
  "rastro": {
-  "calls": 183,
-  "maxCalls": 222,
-  "kverts": 575,
-  "maxKverts": 727,
-  "jsMs": 1.72
+  "calls": 184,
+  "maxCalls": 223,
+  "kverts": 584,
+  "maxKverts": 736,
+  "jsMs": 2.05
  },
  "montreal": {
-  "calls": 190,
-  "maxCalls": 242,
-  "kverts": 457,
-  "maxKverts": 609,
-  "jsMs": 1.55
+  "calls": 189,
+  "maxCalls": 241,
+  "kverts": 465,
+  "maxKverts": 617,
+  "jsMs": 2.51
  },
  "livorno": {
-  "calls": 144,
-  "maxCalls": 190,
-  "kverts": 388,
-  "maxKverts": 534,
-  "jsMs": 2.67
+  "calls": 149,
+  "maxCalls": 193,
+  "kverts": 417,
+  "maxKverts": 589,
+  "jsMs": 6.5
  },
  "balea": {
   "calls": 157,
   "maxCalls": 172,
   "kverts": 488,
   "maxKverts": 532,
-  "jsMs": 1.72
+  "jsMs": 1.73
  },
  "silkeborg": {
-  "calls": 212,
-  "maxCalls": 263,
-  "kverts": 413,
-  "maxKverts": 488,
-  "jsMs": 2.06
+  "calls": 211,
+  "maxCalls": 264,
+  "kverts": 422,
+  "maxKverts": 497,
+  "jsMs": 2.18
  },
  "kagerod": {
-  "calls": 205,
-  "maxCalls": 235,
-  "kverts": 408,
-  "maxKverts": 472,
-  "jsMs": 1.49
+  "calls": 203,
+  "maxCalls": 233,
+  "kverts": 444,
+  "maxKverts": 537,
+  "jsMs": 1.99
  },
  "sosnova": {
-  "calls": 183,
+  "calls": 182,
   "maxCalls": 213,
-  "kverts": 411,
-  "maxKverts": 588,
-  "jsMs": 1.03
+  "kverts": 420,
+  "maxKverts": 597,
+  "jsMs": 1.49
  },
  "izoard": {
-  "calls": 161,
-  "maxCalls": 189,
-  "kverts": 476,
-  "maxKverts": 560,
-  "jsMs": 1.56
- },
- "pembrey": {
-  "calls": 197,
-  "maxCalls": 216,
-  "kverts": 606,
-  "maxKverts": 742,
-  "jsMs": 1.46
- },
- "kildare": {
-  "calls": 201,
-  "maxCalls": 226,
-  "kverts": 539,
-  "maxKverts": 616,
-  "jsMs": 1.43
- },
- "sacalobra": {
-  "calls": 211,
-  "maxCalls": 232,
-  "kverts": 749,
-  "maxKverts": 871,
+  "calls": 181,
+  "maxCalls": 208,
+  "kverts": 537,
+  "maxKverts": 629,
   "jsMs": 1.83
  },
+ "pembrey": {
+  "calls": 195,
+  "maxCalls": 214,
+  "kverts": 616,
+  "maxKverts": 752,
+  "jsMs": 1.34
+ },
+ "kildare": {
+  "calls": 198,
+  "maxCalls": 222,
+  "kverts": 546,
+  "maxKverts": 644,
+  "jsMs": 1.45
+ },
+ "sacalobra": {
+  "calls": 218,
+  "maxCalls": 241,
+  "kverts": 755,
+  "maxKverts": 889,
+  "jsMs": 1.77
+ },
  "kotor": {
-  "calls": 163,
+  "calls": 164,
   "maxCalls": 182,
-  "kverts": 383,
-  "maxKverts": 515,
-  "jsMs": 1.55
+  "kverts": 392,
+  "maxKverts": 524,
+  "jsMs": 1.7
  },
  "bikernieki": {
-  "calls": 183,
-  "maxCalls": 220,
-  "kverts": 381,
-  "maxKverts": 488,
-  "jsMs": 1.69
+  "calls": 182,
+  "maxCalls": 219,
+  "kverts": 389,
+  "maxKverts": 497,
+  "jsMs": 1.95
  },
  "zandvoort": {
-  "calls": 179,
-  "maxCalls": 207,
-  "kverts": 370,
-  "maxKverts": 453,
-  "jsMs": 1.33
+  "calls": 167,
+  "maxCalls": 198,
+  "kverts": 393,
+  "maxKverts": 507,
+  "jsMs": 1.55
  },
  "santoantao": {
   "calls": 144,
-  "maxCalls": 165,
-  "kverts": 504,
-  "maxKverts": 656,
-  "jsMs": 1.85
+  "maxCalls": 164,
+  "kverts": 512,
+  "maxKverts": 665,
+  "jsMs": 2.32
  },
  "gudauri": {
   "calls": 156,
   "maxCalls": 176,
-  "kverts": 588,
-  "maxKverts": 718,
-  "jsMs": 1.25
+  "kverts": 597,
+  "maxKverts": 727,
+  "jsMs": 3.03
  },
  "ngorongoro": {
-  "calls": 123,
-  "maxCalls": 138,
-  "kverts": 397,
-  "maxKverts": 450,
-  "jsMs": 1.16
+  "calls": 129,
+  "maxCalls": 147,
+  "kverts": 446,
+  "maxKverts": 510,
+  "jsMs": 2.29
  },
  "medeu": {
   "calls": 159,
   "maxCalls": 204,
   "kverts": 559,
   "maxKverts": 656,
-  "jsMs": 1.52
+  "jsMs": 1.99
  },
  "ella": {
-  "calls": 166,
+  "calls": 165,
   "maxCalls": 206,
-  "kverts": 511,
-  "maxKverts": 682,
-  "jsMs": 2.16
+  "kverts": 519,
+  "maxKverts": 690,
+  "jsMs": 2.48
  },
  "llogara": {
-  "calls": 167,
-  "maxCalls": 188,
-  "kverts": 505,
-  "maxKverts": 546,
-  "jsMs": 2.62
+  "calls": 166,
+  "maxCalls": 189,
+  "kverts": 514,
+  "maxKverts": 555,
+  "jsMs": 3.45
  },
  "portomoniz": {
   "calls": 202,
   "maxCalls": 234,
   "kverts": 702,
   "maxKverts": 885,
-  "jsMs": 1.85
+  "jsMs": 2.16
  },
  "seoul": {
-  "calls": 118,
-  "maxCalls": 124,
-  "kverts": 622,
-  "maxKverts": 730,
-  "jsMs": 1.23
+  "calls": 124,
+  "maxCalls": 134,
+  "kverts": 696,
+  "maxKverts": 808,
+  "jsMs": 1.12
  },
  "tuzla": {
-  "calls": 163,
-  "maxCalls": 213,
-  "kverts": 501,
-  "maxKverts": 613,
-  "jsMs": 0.9
+  "calls": 162,
+  "maxCalls": 211,
+  "kverts": 509,
+  "maxKverts": 620,
+  "jsMs": 1.94
  },
  "sepang": {
-  "calls": 162,
-  "maxCalls": 193,
-  "kverts": 333,
-  "maxKverts": 427,
-  "jsMs": 0.9
+  "calls": 164,
+  "maxCalls": 198,
+  "kverts": 353,
+  "maxKverts": 465,
+  "jsMs": 1.55
  },
  "lombok": {
-  "calls": 186,
-  "maxCalls": 206,
-  "kverts": 468,
-  "maxKverts": 565,
-  "jsMs": 1.6
+  "calls": 191,
+  "maxCalls": 212,
+  "kverts": 493,
+  "maxKverts": 587,
+  "jsMs": 1.9
  },
  "buriram": {
   "calls": 169,
-  "maxCalls": 212,
-  "kverts": 387,
-  "maxKverts": 501,
-  "jsMs": 1.74
+  "maxCalls": 211,
+  "kverts": 395,
+  "maxKverts": 510,
+  "jsMs": 1.58
  },
  "sakhir": {
-  "calls": 159,
-  "maxCalls": 186,
-  "kverts": 354,
-  "maxKverts": 411,
-  "jsMs": 1.4
+  "calls": 162,
+  "maxCalls": 188,
+  "kverts": 373,
+  "maxKverts": 433,
+  "jsMs": 1.64
  },
  "lusail": {
   "calls": 145,
-  "maxCalls": 176,
-  "kverts": 241,
-  "maxKverts": 326,
+  "maxCalls": 177,
+  "kverts": 280,
+  "maxKverts": 382,
   "jsMs": 1.57
  },
  "riohondo": {
-  "calls": 175,
+  "calls": 174,
   "maxCalls": 226,
-  "kverts": 342,
-  "maxKverts": 428,
-  "jsMs": 1.59
+  "kverts": 350,
+  "maxKverts": 435,
+  "jsMs": 1.36
  },
  "hakone": {
-  "calls": 172,
-  "maxCalls": 203,
-  "kverts": 386,
-  "maxKverts": 480,
-  "jsMs": 4.32
+  "calls": 173,
+  "maxCalls": 204,
+  "kverts": 395,
+  "maxKverts": 489,
+  "jsMs": 4.07
  },
  "killar": {
   "calls": 140,
-  "maxCalls": 165,
-  "kverts": 329,
-  "maxKverts": 462,
-  "jsMs": 0.97
+  "maxCalls": 163,
+  "kverts": 338,
+  "maxKverts": 471,
+  "jsMs": 2.31
  },
  "luanda": {
-  "calls": 107,
-  "maxCalls": 126,
-  "kverts": 216,
-  "maxKverts": 289,
-  "jsMs": 1.45
+  "calls": 115,
+  "maxCalls": 129,
+  "kverts": 255,
+  "maxKverts": 334,
+  "jsMs": 1.1
  },
  "ujarras": {
   "calls": 140,
   "maxCalls": 166,
   "kverts": 436,
   "maxKverts": 541,
-  "jsMs": 2.5
+  "jsMs": 2.34
  },
  "ghoufi": {
   "calls": 132,
   "maxCalls": 161,
   "kverts": 457,
   "maxKverts": 587,
-  "jsMs": 1.85
+  "jsMs": 1.13
  },
  "cusco": {
-  "calls": 133,
-  "maxCalls": 149,
-  "kverts": 444,
-  "maxKverts": 526,
-  "jsMs": 2.67
+  "calls": 124,
+  "maxCalls": 135,
+  "kverts": 454,
+  "maxKverts": 552,
+  "jsMs": 2.17
  },
  "mombasa": {
-  "calls": 139,
+  "calls": 140,
   "maxCalls": 199,
-  "kverts": 321,
-  "maxKverts": 380,
-  "jsMs": 0.91
+  "kverts": 372,
+  "maxKverts": 433,
+  "jsMs": 0.96
  },
  "isalo": {
-  "calls": 116,
-  "maxCalls": 142,
-  "kverts": 388,
-  "maxKverts": 467,
-  "jsMs": 1.1
+  "calls": 113,
+  "maxCalls": 140,
+  "kverts": 395,
+  "maxKverts": 473,
+  "jsMs": 0.98
  },
  "portobelo": {
-  "calls": 119,
-  "maxCalls": 134,
-  "kverts": 326,
-  "maxKverts": 407,
-  "jsMs": 0.63
+  "calls": 117,
+  "maxCalls": 133,
+  "kverts": 334,
+  "maxKverts": 416,
+  "jsMs": 0.96
  },
  "eljem": {
-  "calls": 122,
-  "maxCalls": 134,
-  "kverts": 248,
-  "maxKverts": 387,
-  "jsMs": 0.55
+  "calls": 128,
+  "maxCalls": 156,
+  "kverts": 262,
+  "maxKverts": 395,
+  "jsMs": 0.84
  },
  "isuna": {
-  "calls": 133,
-  "maxCalls": 145,
-  "kverts": 263,
-  "maxKverts": 357,
-  "jsMs": 1.69
+  "calls": 107,
+  "maxCalls": 116,
+  "kverts": 279,
+  "maxKverts": 394,
+  "jsMs": 2.34
  },
  "hiva": {
   "calls": 157,
   "maxCalls": 191,
   "kverts": 514,
   "maxKverts": 584,
-  "jsMs": 1.86
+  "jsMs": 1.71
  },
  "mapileng": {
-  "calls": 117,
-  "maxCalls": 139,
-  "kverts": 447,
-  "maxKverts": 501,
-  "jsMs": 0.92
+  "calls": 116,
+  "maxCalls": 137,
+  "kverts": 455,
+  "maxKverts": 510,
+  "jsMs": 1.61
  },
  "batangas": {
-  "calls": 212,
-  "maxCalls": 242,
-  "kverts": 694,
-  "maxKverts": 734,
-  "jsMs": 1.91
+  "calls": 228,
+  "maxCalls": 259,
+  "kverts": 783,
+  "maxKverts": 835,
+  "jsMs": 1.49
  },
  "quezaltepeque": {
   "calls": 207,
   "maxCalls": 231,
   "kverts": 433,
   "maxKverts": 550,
-  "jsMs": 1.65
+  "jsMs": 1.46
  },
  "aguascalientes": {
-  "calls": 174,
-  "maxCalls": 200,
-  "kverts": 459,
-  "maxKverts": 599,
-  "jsMs": 1.6
+  "calls": 172,
+  "maxCalls": 197,
+  "kverts": 466,
+  "maxKverts": 605,
+  "jsMs": 1.94
  },
  "koli": {
   "calls": 139,
   "maxCalls": 246,
   "kverts": 627,
-  "maxKverts": 824,
-  "jsMs": 2.19
+  "maxKverts": 823,
+  "jsMs": 1.66
  },
  "kanaba": {
-  "calls": 199,
-  "maxCalls": 269,
-  "kverts": 611,
-  "maxKverts": 832,
-  "jsMs": 1.11
+  "calls": 200,
+  "maxCalls": 271,
+  "kverts": 620,
+  "maxKverts": 841,
+  "jsMs": 2.41
  },
  "tapini": {
-  "calls": 137,
-  "maxCalls": 148,
-  "kverts": 560,
-  "maxKverts": 596,
-  "jsMs": 0.54
+  "calls": 138,
+  "maxCalls": 149,
+  "kverts": 566,
+  "maxKverts": 601,
+  "jsMs": 0.73
  },
  "canaries": {
-  "calls": 197,
-  "maxCalls": 209,
-  "kverts": 655,
-  "maxKverts": 794,
-  "jsMs": 0.86
+  "calls": 210,
+  "maxCalls": 231,
+  "kverts": 704,
+  "maxKverts": 865,
+  "jsMs": 1.9
  },
  "savusavu": {
   "calls": 165,
   "maxCalls": 192,
-  "kverts": 562,
-  "maxKverts": 644,
-  "jsMs": 1.02
+  "kverts": 570,
+  "maxKverts": 653,
+  "jsMs": 2.33
  },
  "koror": {
-  "calls": 145,
-  "maxCalls": 186,
-  "kverts": 449,
-  "maxKverts": 596,
-  "jsMs": 1.66
+  "calls": 156,
+  "maxCalls": 201,
+  "kverts": 477,
+  "maxKverts": 661,
+  "jsMs": 1.54
  },
  "vaoala": {
   "calls": 128,
   "maxCalls": 136,
   "kverts": 385,
   "maxKverts": 471,
-  "jsMs": 1.93
- },
- "krasnahorka": {
-  "calls": 113,
-  "maxCalls": 121,
-  "kverts": 502,
-  "maxKverts": 580,
-  "jsMs": 1.82
- },
- "trebevic": {
-  "calls": 136,
-  "maxCalls": 150,
-  "kverts": 364,
-  "maxKverts": 425,
-  "jsMs": 1.71
- },
- "chamarel": {
-  "calls": 160,
-  "maxCalls": 214,
-  "kverts": 573,
-  "maxKverts": 740,
-  "jsMs": 2.38
- },
- "tatev": {
-  "calls": 147,
-  "maxCalls": 186,
-  "kverts": 447,
-  "maxKverts": 508,
   "jsMs": 2.02
  },
+ "krasnahorka": {
+  "calls": 118,
+  "maxCalls": 126,
+  "kverts": 571,
+  "maxKverts": 639,
+  "jsMs": 1.85
+ },
+ "trebevic": {
+  "calls": 143,
+  "maxCalls": 160,
+  "kverts": 355,
+  "maxKverts": 434,
+  "jsMs": 2.28
+ },
+ "chamarel": {
+  "calls": 155,
+  "maxCalls": 209,
+  "kverts": 595,
+  "maxKverts": 774,
+  "jsMs": 2.19
+ },
+ "tatev": {
+  "calls": 156,
+  "maxCalls": 195,
+  "kverts": 455,
+  "maxKverts": 578,
+  "jsMs": 1.89
+ },
  "giza": {
-  "calls": 72,
-  "maxCalls": 83,
-  "kverts": 187,
-  "maxKverts": 197,
-  "jsMs": 1.28
+  "calls": 74,
+  "maxCalls": 91,
+  "kverts": 202,
+  "maxKverts": 215,
+  "jsMs": 1.66
  },
  "envalira": {
-  "calls": 123,
-  "maxCalls": 133,
-  "kverts": 433,
-  "maxKverts": 473,
-  "jsMs": 1.04
+  "calls": 116,
+  "maxCalls": 125,
+  "kverts": 484,
+  "maxKverts": 535,
+  "jsMs": 0.99
  },
  "cpalace": {
-  "calls": 187,
-  "maxCalls": 212,
-  "kverts": 518,
-  "maxKverts": 616,
-  "jsMs": 0.94
+  "calls": 186,
+  "maxCalls": 214,
+  "kverts": 526,
+  "maxKverts": 625,
+  "jsMs": 2.04
  },
  "medvode": {
   "calls": 120,
-  "maxCalls": 137,
-  "kverts": 498,
-  "maxKverts": 765,
-  "jsMs": 0.83
+  "maxCalls": 135,
+  "kverts": 506,
+  "maxKverts": 771,
+  "jsMs": 1.61
  },
  "marrakesh": {
-  "calls": 162,
+  "calls": 161,
   "maxCalls": 204,
-  "kverts": 652,
-  "maxKverts": 763,
-  "jsMs": 1.41
+  "kverts": 660,
+  "maxKverts": 772,
+  "jsMs": 1.63
  },
  "hafit": {
-  "calls": 109,
-  "maxCalls": 133,
-  "kverts": 472,
-  "maxKverts": 665,
-  "jsMs": 1.65
+  "calls": 117,
+  "maxCalls": 143,
+  "kverts": 529,
+  "maxKverts": 749,
+  "jsMs": 1.97
  },
  "kudowa": {
-  "calls": 136,
+  "calls": 135,
   "maxCalls": 145,
-  "kverts": 466,
-  "maxKverts": 563,
-  "jsMs": 1.58
+  "kverts": 474,
+  "maxKverts": 572,
+  "jsMs": 2.29
  },
  "london": {
-  "calls": 110,
-  "maxCalls": 140,
-  "kverts": 277,
-  "maxKverts": 307,
-  "jsMs": 0.57
+  "calls": 114,
+  "maxCalls": 145,
+  "kverts": 288,
+  "maxKverts": 349,
+  "jsMs": 1.1
  },
  "dades": {
-  "calls": 109,
-  "maxCalls": 131,
-  "kverts": 234,
-  "maxKverts": 276,
-  "jsMs": 0.88
+  "calls": 110,
+  "maxCalls": 132,
+  "kverts": 243,
+  "maxKverts": 285,
+  "jsMs": 1.63
  },
  "furka": {
   "calls": 133,
   "maxCalls": 167,
-  "kverts": 338,
-  "maxKverts": 460,
-  "jsMs": 1.8
+  "kverts": 346,
+  "maxKverts": 470,
+  "jsMs": 2.29
  },
  "irishtown": {
   "calls": 150,
   "maxCalls": 166,
-  "kverts": 541,
-  "maxKverts": 646,
-  "jsMs": 1.56
+  "kverts": 550,
+  "maxKverts": 655,
+  "jsMs": 1.97
  },
  "gneca-nring": {
   "cars": 101,
-  "calls": 158,
-  "maxCalls": 172,
-  "kverts": 433,
-  "maxKverts": 455,
-  "seen": 0.06,
-  "seenTop": 0.24,
-  "jsMs": 0.87,
+  "calls": 149,
+  "maxCalls": 161,
+  "kverts": 465,
+  "maxKverts": 485,
+  "seen": 0.05,
+  "seenTop": 0.25,
+  "jsMs": 3.27,
   "quiet": 89
  },
  "gneca-spa": {
   "cars": 101,
   "calls": 179,
   "maxCalls": 202,
-  "kverts": 420,
-  "maxKverts": 531,
+  "kverts": 434,
+  "maxKverts": 544,
   "seen": 0.07,
   "seenTop": 0.78,
-  "jsMs": 1.37,
+  "jsMs": 2.59,
   "quiet": 89
  },
  "gneca-killar": {
   "cars": 61,
   "calls": 155,
-  "maxCalls": 172,
-  "kverts": 368,
-  "maxKverts": 398,
+  "maxCalls": 175,
+  "kverts": 378,
+  "maxKverts": 408,
   "seen": 1.3,
   "seenTop": 2.5,
-  "jsMs": 1.33,
+  "jsMs": 2.11,
   "quiet": 49
  },
  "newmap": {
-  "calls": 260,
-  "maxCalls": 342,
-  "kverts": 1340,
-  "maxKverts": 1516,
+  "calls": 258,
+  "maxCalls": 340,
+  "kverts": 1355,
+  "maxKverts": 1531,
   "jsMs": 0
  },
  "spa101": {
-  "calls": 184,
-  "maxCalls": 227,
-  "kverts": 406,
-  "maxKverts": 503,
-  "jsMs": 3.46,
-  "jsMs1": 0.67,
+  "calls": 182,
+  "maxCalls": 228,
+  "kverts": 414,
+  "maxKverts": 519,
+  "jsMs": 3.9,
+  "jsMs1": 0.91,
   "cars": 66,
-  "x": 5.15,
+  "x": 4.31,
   "limits": {
-   "maxCalls": 255,
-   "maxKverts": 573,
+   "maxCalls": 256,
+   "maxKverts": 591,
    "cars": 70.3,
-   "x": 7.21
+   "x": 6.03
   }
  },
  "izjema-gneca-spa-visoka": {
@@ -620,13 +620,13 @@
   "maxCalls": 159,
   "kverts": 477,
   "maxKverts": 595,
-  "jsMs": 1.98
+  "jsMs": 2.29
  },
  "zurich": {
-  "calls": 135,
-  "maxCalls": 163,
-  "kverts": 486,
-  "maxKverts": 628,
-  "jsMs": 0.82
+  "calls": 127,
+  "maxCalls": 155,
+  "kverts": 521,
+  "maxKverts": 610,
+  "jsMs": 0.87
  }
 }
