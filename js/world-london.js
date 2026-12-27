@@ -23,6 +23,18 @@
   const RIVER = 1.0;   // the Thames in the game (m above the sea, as the track's heights): about half tide at Westminster
 
   // a crown's triangles that nobody sees, out: those inside another lobe, and those on a lobe's inner side, facing the trunk close before the crown's core
+  // A chunk of planes whose nearest tree is over 65 m from the camera is drawn from the simpler shape (kind 2). Both shapes lie in one
+  // geometry, one after the other, so a chunk stays one draw call; the shadow pass takes the shape of the last picture.
+  function lnFar(root, base, lite) {
+    const A = {}, n0 = base.attributes.position.count, idx = (g) => g.index ? Array.from(g.index.array) : Array.from({ length: g.attributes.position.count }, (_, k) => k), i0 = idx(base), i1 = idx(lite).map(k => k + n0);
+    for (const a of Object.keys(base.attributes)) { const p = base.attributes[a], q = lite.attributes[a], M = new Float32Array(p.array.length + q.array.length); M.set(p.array); M.set(q.array, p.array.length); A[a] = new THREE.BufferAttribute(M, p.itemSize); }
+    const I = new THREE.BufferAttribute(new Uint16Array(i0.concat(i1)), 1), e = new THREE.Vector3();
+    root.traverse(m => { if (!m.isInstancedMesh || m.geometry.attributes.normal !== base.attributes.normal) return;
+      const g = m.geometry, im = m.instanceMatrix.array, near = (cam) => { e.setFromMatrixPosition(cam.matrixWorld); const x = e.x - m.position.x, z = e.z - m.position.z;
+        for (let k = 12; k < im.length; k += 16) { const dx = im[k] - x, dz = im[k + 2] - z; if (dx * dx + dz * dz < 4225) return true; } return false; };
+      for (const a in A) g.setAttribute(a, A[a]); g.setIndex(I); g.setDrawRange(0, i0.length);
+      m.onBeforeRender = (r, sc, cam) => { if (near(cam)) g.setDrawRange(0, i0.length); else g.setDrawRange(i0.length, i1.length); }; });
+  }
   function lnPrune(g, LB) {
     const P = [], N = [], C = [], F0 = LB[0][5], keep = (t) => { for (let k = 0; k < 9; k++) { P.push(g.P[t + k]); N.push(g.N[t + k]); C.push(g.C[t + k]); } };
     for (let t = 0; t < g.P.length; t += 9) {
@@ -49,6 +61,13 @@
       for (let k = 0; k < 7; k++) { const a = k * TAU / 7 + 0.2, q = 0.33 + R() * 0.05, v = R() * 0.04; ico(g, Math.cos(a) * q, 0.5 + R() * 0.12, Math.sin(a) * q, 0.125 + R() * 0.03, 0.85, [0.25 + v, 0.34 + v, 0.16], R, 0.35); }
       for (let k = 0; k < 6; k++) { const a = k * TAU / 6 + 0.5, q = 0.25 + R() * 0.04, v = R() * 0.04; ico(g, Math.cos(a) * q, 0.7 + R() * 0.08, Math.sin(a) * q, 0.13 + R() * 0.03, 0.85, [0.29 + v, 0.39 + v, 0.18], R, 0.35); }
       for (let k = 0; k < 4; k++) { const a = k * TAU / 4 + 0.9; ico(g, Math.cos(a) * 0.13, 0.86 + R() * 0.05, Math.sin(a) * 0.13, 0.12 + R() * 0.03, 0.8, [0.36, 0.46, 0.22], R, 0.35); }
+      lnPrune(g, LB);
+    } else if (kind === 2) {   // (the plane of a far chunk: the same outline of nine lobes, a trunk of one piece; lnFar)
+      cyl(g, 0, -0.02, 0, 0.036, 0.44, 4, [0.56, 0.54, 0.45], null, 0.024);
+      const LB = [], ico = (g, x, y, z, r, sy, ...q) => { LB.push([x, y, z, r, sy, g.P.length]); API.ico(g, x, y, z, r, sy, ...q); };
+      ico(g, 0, 0.68, 0, 0.3, 0.95, [0.24, 0.33, 0.16], R, 0.2);
+      for (let k = 0; k < 5; k++) { const a = k * TAU / 5 + 0.2; ico(g, Math.cos(a) * 0.3, 0.55 + R() * 0.08, Math.sin(a) * 0.3, 0.18, 0.85, [0.27, 0.37, 0.17], R, 0.3); }
+      for (let k = 0; k < 3; k++) { const a = k * TAU / 3 + 0.9; ico(g, Math.cos(a) * 0.17, 0.82 + R() * 0.04, Math.sin(a) * 0.17, 0.17, 0.85, [0.33, 0.43, 0.2], R, 0.3); }
       lnPrune(g, LB);
     } else {
       cyl(g, 0, -0.02, 0, 0.035, 0.36, 5, [0.36, 0.31, 0.26], null, 0.026); ico(g, 0, 0.6, 0, 0.3, 0.95, [0.24, 0.35, 0.16], R, 0.25);
@@ -303,7 +322,9 @@
       if (dd < 6) { const t = sstep(6, 1, dd); r = lerp(r, 0.75, t); g = lerp(g, 0.745, t); b = lerp(b, 0.725, t); }
       o[0] = r; o[1] = g; o[2] = b; return o; };
     const gTex = ownTex(lnGroundTex()), gMat = new THREE.MeshLambertMaterial({ map: gTex, vertexColors: true });
-    gMat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.52 ) + diffuseColor.rgb * 0.22, smoothstep( 0.03, 0.14, vColor.g - vColor.r ) );\n#include <color_fragment>'); };   // (no flagstones on the lawns)
+    gMat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', 'float lnD = vColor.g - vColor.r, lnT = smoothstep( 0.05, 0.08, lnD ), lnA = clamp( lnD / 0.14, 0.0, 1.0 );\n' +
+      'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.52 ) + diffuseColor.rgb * 0.22, lnT );\n' +
+      'diffuseColor.rgb *= mix( vColor, mix( vec3( 0.75, 0.745, 0.725 ), vec3( 0.48, 0.61, 0.3 ), lnT ), 4.0 * lnA * ( 1.0 - lnA ) );'); };   // (no flagstones on the lawns; the grid's 4 m blend of a lawn's edge drawn as a sharp one)
     gMat.customProgramCacheKey = () => 'lnGround';
     const tiles = [];
     for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) { const on = nrTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; tiles.push(ti, tj, on); }
@@ -318,10 +339,11 @@
     const PM = Array.from({ length: Math.ceil(N / RC) }, () => []), WORN = [0.74, 0.74, 0.71];
     const paint = (s, len, o0, o1) => { const q = (ss, o) => { const p = atSf(ss, o); return [p[0], T.hy[p[3]] + 0.032, p[1]]; }, i = T.idx(s); PM[Math.min(PM.length - 1, Math.floor(i / RC))].push([q(s, o0), q(s, o1), q(s + len, o0), q(s + len, o1)]); };
     const CX = LN_CROSS.map(([x, z]) => nrNear(x, z)).filter(q => q.i >= 0).map(q => q.i * ds), byCross = (s) => CX.concat(LN_ZEBRA.map(([x, z]) => nrNear(x, z).i * ds)).some(c => { const d = Math.abs(s - c); return Math.min(d, L - d) < 6; });
-    for (let s = 0; s < L - 6; s += 6) { if (byCross(s)) continue; const w = T.wAt(T.idx(s)); paint(s, 4, -0.06, 0.06); if (w > 6.2) for (const sd of [-1, 1]) if (LN_OSM.bus.some(b => b[2] === sd && s >= b[0] && s + 6 <= b[1])) paint(s, 6, sd * w / 2 - 0.125, sd * w / 2 + 0.125); else paint(s, 2, sd * w / 2 - 0.05, sd * w / 2 + 0.05); }
+    for (let s = 0; s < L - 6; s += 6) { if (byCross(s)) continue; const w = T.wAt(T.idx(s)); paint(s, 4, -0.06, 0.06); if (w > 6.2) for (const sd of [-1, 1]) if (LN_OSM.bus.some(b => b[2] === sd && s >= b[0] && s + 6 <= b[1])) paint(s, 6, sd * w / 2 - 0.125, sd * w / 2 + 0.125); else if (sd < 0 || s < 6340 || s > 6423) paint(s, 2, sd * w / 2 - 0.05, sd * w / 2 + 0.05); }
     const ZB = LN_ZEBRA.map(([x, z]) => nrNear(x, z)).filter(q => q.i >= 0).map(q => q.i * ds), nearS = (a, b, r) => { const d = Math.abs(a - b); return Math.min(d, L - d) < r; };
     for (const c of ZB) { const w = T.wAt(T.idx(c)); for (let o = -w + 0.6; o < w - 0.9; o += 1.2) paint(c - 1.5, 3, o, o + 0.6); for (const d of [-2.7, 2.6]) for (let o = -w + 0.6; o < w - 0.8; o += 0.7) paint(c + d, 0.1, o, o + 0.5); }   // (the stripes, the give-way line of dashes before them)
     for (const [a, b, sd0, adv] of LN_LANES) for (const sd of sd0 ? [sd0] : [-1, 1]) for (let s = a; s < b - 1; s += 6) { if (CX.some(c => nearS(s, c, 6)) || ZB.some(c => nearS(s + 2, c, 7))) continue; const w = T.wAt(T.idx(s)), o = sd * (w - 1.8); paint(s, adv ? 4 : Math.min(6, b - s), o - 0.07, o + 0.07); }   // (1.5 m between its line and the edge line)
+    for (let s = 6345; s < 6423; s += 6) if (!byCross(s) && !byCross(s + 6)) for (const o of [1.2, 2.7]) paint(s, 6, o - 0.07, o + 0.07);   // (OSM ways 230503557, 1128951597: cycleway:right=lane, exclusive, of the southbound carriageway, so by the middle of the street)
     for (const c of CX) { const w = T.wAt(T.idx(c)); if (c < 8 || c > L - 8 || ZB.some(q => nearS(q, c, 8))) continue;
       for (const d of [-1.6, 1.6]) for (let o = -w + 0.6; o < w - 0.6; o += 0.6) paint(c + d, 0.14, o, o + 0.14);
       paint(c - 4, 0.3, -w + 0.45, w - 0.45); }
@@ -485,7 +507,7 @@
       gq.addTo(root, matV, true, true);
     }
 
-    const facC = new Chunks(256, true), roofs = new Chunks(256);   // (the walls, the roofs)
+    const facC = new Chunks(256, true), roofs = new Chunks(256, true);   // (the walls, the roofs)
     /* ---- the buildings' walls: storey by storey from lnFacadeTex: the ground floor (rusticated, stuccoed or a shop's), the windows, the top one under
        the cornice; by the road the string courses, the cornice and the parapet stand out ---- */
     const LP = []; for (let i = 0; i < N; i += Math.max(1, Math.round(4 / ds))) LP.push(T.px[i], T.pz[i]);
@@ -552,7 +574,7 @@
       beam(g, [hx, y, hz], [hx - tx * Math.cos(1.2) * r * 0.85, y + Math.sin(1.2) * r * 0.85, hz - tz * Math.cos(1.2) * r * 0.85], 0.16, DARK); } };
     const SIDES4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
     for (const m of marks) {
-      const o = obb(m.pts), g = scen.get(o.x, o.z), y = groundMin(m.pts) - 0.3, lab = m.lab, fac = facC.get(o.x, o.z), rf = roofs.get(o.x, o.z);
+      const o = obb(m.pts), g = scen.get(o.x, o.z), y = groundMin(m.pts) - 0.3, lab = m.lab, fac = facC.get(o.x, o.z), rf = roofs.get(o.x, o.z); rf.dUV = [o.c, o.s];
       nMark++; if (m.kind !== 'wheel' && Math.max(o.L, o.W) < 60) exclPush(o.x, o.z, Math.max(o.L, o.W) / 2 + 3);
       if (lab === 'Urni stolp') {   // the clock tower: a pale golden shaft with buttressed corners, the clock stage with four plain faces, the belfry, the spire
         const s = Math.max(o.L, o.W);
@@ -640,11 +662,16 @@
         cyl(g, o.x, y + 5.1, o.z, 1.75, 19.5, 4, [0.68, 0.6, 0.56], [0.68, 0.6, 0.56], 1.2); cone(g, o.x, y + 24.6, o.z, 1.2, 1.6, 4, [0.68, 0.6, 0.56], null, 0);
         CR.block(o.x, o.z, 7, 7, a);
       } else if (m.kind === 'brick') {   // the old brick palace by the river: red brick walls with pale stone bands, steep slate roofs, a squat gate tower with corner turrets
-        const H = 14, BR = [0.6, 0.32, 0.25]; wallsOf(fac, m.pts, y, H, [0.88, 0.62, 0.55], 3.8, false, 'b'); flatRoof(rf, m.pts, y + H - 0.4, SLATE);
+        const H = 14, BR = [0.5, 0.33, 0.27]; wallsOf(fac, m.pts, y, H, [0.88, 0.62, 0.55], 3.8, false, 'b'); flatRoof(rf, m.pts, y + H - 0.4, SLATE);
         gable(g, o.x, y + H - 0.4, o.z, o.L * 0.9, Math.min(o.W * 0.7, 14), 6, o.ang, SLATE, BR);
-        const [rx, rz] = roadOf(m), f = faceTo(m.pts, rx, rz), a = Math.atan2(f.nz, f.nx); box(g, f.x - f.nx * 4, y, f.z - f.nz * 4, 10, H + 6, 12, a, BR);
+        const [rx, rz] = roadOf(m), f = faceTo(m.pts, rx, rz), a = Math.atan2(f.nz, f.nx), GC = { x: f.x - f.nx * 4, z: f.z - f.nz * 4 }, gp = (u, v) => [GC.x + f.nx * u - f.nz * v, GC.z + f.nz * u + f.nx * v];
+        const GP = [gp(-5, -6), gp(5, -6), gp(5, 6), gp(-5, 6)]; wallsOf(fac, GP, y, H + 6, [0.88, 0.62, 0.55], 3.8, false, 'b'); flatRoof(rf, GP, y + H + 5.4, [0.46, 0.46, 0.47]);
+        for (const [r, u, c] of [[2.6, 5.06, STONE], [2, 5.12, [0.13, 0.12, 0.12]]]) {   // (the gateway: a round arch in a stone surround)
+          const E = [[-r, -0.5], [r, -0.5]]; for (let k = 0; k <= 8; k++) E.push([Math.cos(k * Math.PI / 8) * r, 3.6 + Math.sin(k * Math.PI / 8) * r]); const p3 = ([v, h]) => { const q = gp(u, v); return [q[0], y + h, q[1]]; };
+          for (let k = 1; k + 1 < E.length; k++) g.triO(p3(E[0]), p3(E[k]), p3(E[k + 1]), c, [GC.x, y + 2, GC.z]); }
+        for (let v = -5; v <= 5; v += 2) for (const u of [-4.8, 4.8]) { const q = gp(u, v); box(g, q[0], y + H + 6, q[1], 0.45, 0.9, 1.05, a, BR, STONE, true); }   // (the battlements)
         box(g, f.x - f.nx * 4, y + H - 2, f.z - f.nz * 4, 10.2, 0.8, 12.2, a, STONE);
-        for (const [px, pz] of corners4({ x: f.x - f.nx * 4, z: f.z - f.nz * 4, c: Math.cos(a), s: Math.sin(a) }, 11, 0.95)) { cyl(g, px, y, pz, 1.6, H + 8, 8, BR, BR); cone(g, px, y + H + 8, pz, 1.7, 2.4, 8, SLATE, null, 0); }
+        for (const [px, pz] of corners4({ x: f.x - f.nx * 4, z: f.z - f.nz * 4, c: Math.cos(a), s: Math.sin(a) }, 11, 0.95)) { cyl(g, px, y, pz, 1.6, H + 8, 8, BR, BR); for (const h of [H - 2, H + 7.4]) cyl(g, px, y + h, pz, 1.72, 0.6, 8, STONE, STONE); cone(g, px, y + H + 8, pz, 1.7, 2.4, 8, SLATE, null, 0); }
       } else {   // the halls across the river and the rest: a big stone block, red tiles on its roof
         const H = 24; wallsOf(fac, m.pts, y, H, STONE, 4.4, true); flatRoof(rf, m.pts, y + H, [0.56, 0.32, 0.26]);
       }
@@ -706,7 +733,7 @@
       const pi = crH(bx, bz, 12), tag = MAT.get(n) || (kind === 5 || kind === 6 ? (pi < 0.8 ? 's' : 'b') : pi < 0.55 ? 'b' : pi < 0.8 ? 's' : 'w');   // (untagged: in the shares of OSM's tagged ones, the offices mostly stone)
       const sty = tag === 'g' ? 'm' : tag === 's' || tag === 'w' ? 's' : 'b', col = vary(tag === 'b' ? BRK[Math.floor(crH(bx, bz, 13) * 3)] : tag === 'y' ? [1, 0.98, 0.84] : tag === 'r' ? [0.92, 0.64, 0.54] : tag === 'w' ? [0.95, 0.94, 0.91] : tag === 'g' ? [0.8, 0.83, 0.85] : PAL[Math.floor(crH(bx, bz, 13) * PAL.length)], R, 0.04), shop = !small && (kind === 5 || kind === 6 || nrDist(bx, bz) < 30);
       y0 -= 0.2; wallsOf(facC.get(bx, bz), pts, y0, H, col, kind === 5 ? 4.0 : 3.6, shop, sty);
-      const o = outOf.has(n) || cutB ? obb(pts) : { x: bx, z: bz, L: Lb, W: Wb, ang }, rg = roofs.get(bx, bz);
+      const o = outOf.has(n) || cutB ? obb(pts) : { x: bx, z: bz, L: Lb, W: Wb, ang }, rg = roofs.get(bx, bz); rg.dUV = o.c === undefined ? [Math.cos(ang), Math.sin(ang)] : [o.c, o.s];
       // the roof: OSM's colour, shape and attic storeys (LN_ROOF); an untagged one flat or gabled by its size, its colour in the tagged ones' shares
       const pit = !(area > 500 || !small && crH(bx, bz, 15) < 0.6), sl = pit ? vary(SLATE, R, 0.05) : SLATE, rf = ROOF.get(n), full = Math.abs(ar) / 2 > o.L * o.W * 0.85;
       const rk = rf && rf[1] !== '-' ? rf[1] : n === 342 || pit ? '' : crH(bx, bz, 16) < 0.5 ? 'g' : 'd', rc = RCOL[rk] || (pit ? sl : [0.46, 0.46, 0.47]), lv = rf ? +rf[3] : 0, sh = rf ? rf[2] || (lv ? 'm' : '') : '';
@@ -727,11 +754,25 @@
     { const prev = facMat.onBeforeCompile, key = facMat.customProgramCacheKey();   // (the night's lit windows, js/render.js litWindows, by whole numbers of vUv: there each storey of a stack gets its own)
       facMat.onBeforeCompile = (sh, r) => { prev.call(facMat, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', 'vec2 lnV = vec2( vUv.x, vUv.y + floor( vUv.y * ' + FR + '.0 ) );\n#define vUv lnV\n#include <emissivemap_fragment>\n#undef vUv'); };
       facMat.customProgramCacheKey = () => key + '|lnF'; }
+    {   // the flat roofs, over their footprint's own direction (uv: its cosine and sine): felt in 1.1 m sheets with lapped seams, stains; glass (the blueish ones) in panes of 1.2 x 3 m between bars
+      const prev = matB.onBeforeCompile, key = matB.customProgramCacheKey();
+      matB.onBeforeCompile = (sh, r) => { prev.call(matB, sh, r);
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLnR;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLnR = vec3( normal.y, uv );');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLnR;\nfloat lnH( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }\n' +
+          'float lnN( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( lnH( i ), lnH( i + vec2( 1.0, 0.0 ) ), f.x ), mix( lnH( i + vec2( 0.0, 1.0 ) ), lnH( i + 1.0 ), f.x ), f.y ); }\n' +
+          'float lnL( float x, float w, float px ) { float d = abs( fract( x ) - 0.5 ); return smoothstep( 0.5 - w - px, 0.5 - w + px, d ) * clamp( w * 3.0 / px, 0.0, 1.0 ); }')
+          .replace('#include <color_fragment>', '#include <color_fragment>\nif ( vLnR.x > 0.97 ) { vec2 d = dot( vLnR.yz, vLnR.yz ) > 0.5 ? vLnR.yz : vec2( 1.0, 0.0 ), q = vec2( dot( vOuW.xz, d ), dot( vOuW.xz, vec2( -d.y, d.x ) ) );\n' +
+            '  float px = vHjC.w * 0.0016;\n' +
+            '  if ( vColor.b - vColor.r > 0.08 && vColor.g - vColor.r > 0.04 && vColor.b > vColor.g ) { float b = max( lnL( q.x / 1.2, 0.05, px / 1.2 ), lnL( q.y / 3.0, 0.03, px / 3.0 ) ); diffuseColor.rgb = mix( diffuseColor.rgb * ( 0.62 + 0.3 * lnH( floor( q / vec2( 1.2, 3.0 ) + 0.5 ) ) ), vec3( 0.78, 0.79, 0.78 ), b ); }\n' +
+            '  else { float s = lnL( q.y / 1.1, 0.04, px / 1.1 ), t = lnL( q.x / 8.0 + 0.37 * floor( q.y / 1.1 + 0.5 ), 0.006, px / 8.0 ); diffuseColor.rgb *= ( 0.8 + 0.3 * lnN( q * 0.16 ) + 0.12 * lnN( q * 0.9 ) ) * ( 0.95 + 0.1 * lnH( vec2( floor( q.y / 1.1 + 0.5 ), 3.0 ) ) ) * ( 1.0 - 0.18 * max( s, t ) ); } }'); };
+      matB.customProgramCacheKey = () => key + '|lnR';
+    }
     facC.addTo(root, facMat, true, true); roofs.addTo(root, matB, true, true);
 
     /* ---- the other streets within 70 m: asphalt ribbons on the paving (cut away inside the race's barriers) ---- */
     {
-      const gs = new Chunks(256), asp = [0.4, 0.4, 0.41], KB = [0.72, 0.71, 0.69], WL = [0.78, 0.78, 0.75], ST = [], SH = new Map(), y = (x, z) => nrGround(x, z);
+      const gs = new Chunks(256, true), asp = [0.84, 0.84, 0.85], KB = [1.72, 1.67, 1.55], WL = [1.84, 1.79, 1.68],   // (over the lap's asphalt texture, whose mean is ~0.42)
+         ST = [], SH = new Map(), y = (x, z) => nrGround(x, z);
       LD.roads.forEach(([hw, lanes, wd, brg, fl], id) => { if (brg || /foot|path|cycle|steps|pedestrian|track/.test(hw)) return;
         const pts = flat2(fl).filter((p, k, A) => !k || Math.hypot(p[0] - A[k - 1][0], p[1] - A[k - 1][1]) > 0.2); if (pts.length < 2) return; const W = (parseFloat(wd) || (hw === 'service' ? 4 : hw === 'residential' ? 6 : 9)) / 2; ST.push({ id, pts, W, lanes: +lanes || 0, hw });
         for (let k = 0; k + 1 < pts.length; k++) { const [ax, az] = pts[k], [bx, bz] = pts[k + 1]; for (let a = Math.floor((Math.min(ax, bx) - 8) / 32); a <= Math.floor((Math.max(ax, bx) + 8) / 32); a++) for (let b = Math.floor((Math.min(az, bz) - 8) / 32); b <= Math.floor((Math.max(az, bz) + 8) / 32); b++) { const h = a + ',' + b; let Lc = SH.get(h); if (!Lc) SH.set(h, Lc = []); Lc.push([ax, az, bx, bz, W, id]); } } });
@@ -747,14 +788,15 @@
         const band = (o0, o1, h, col, mark, dash) => {   // a strip along the street; pieces in one straight line and slope (to 1 cm) are one quad
           const A = Q.map(q => P2(q, o0, h)), B = Q.map(q => P2(q, o1, h)), ok = near.map((v, k) => v && !(dash && k % 2 === 0) && [A[k], B[k], B[k + 1], A[k + 1]].every(p => free(p[0], p[2])) && !(mark && other((A[k][0] + B[k + 1][0]) / 2, (A[k][2] + B[k + 1][2]) / 2, id)));
           const onLine = (E, k, q, e) => { const a = E[k], b = E[e], p = E[q], dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy + (p[2] - a[2]) * dz) / (dx * dx + dy * dy + dz * dz || 1); return Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dy * t, p[2] - a[2] - dz * t) < 0.01; };
+          for (let k = 0; k < ok.length;) { let e = k; while (e < ok.length && ok[e]) e++; if (e > k && !dash && (k || e < ok.length) && Q[e][4] - Q[k][4] < 12) ok.fill(false, k, e); k = e + 1; }   // (a scrap under 12 m between two barriers: left out)
           for (let k = 0; k + 1 < Q.length;) { if (!ok[k]) { k++; continue; } let e = k + 1;
             while (e + 1 < Q.length && ok[e] && e - k < 8) { let line = true; for (let q = k + 1; q <= e && line; q++) line = onLine(A, k, q, e + 1) && onLine(B, k, q, e + 1); if (!line) break; e++; }
-            gs.get((A[k][0] + B[e][0]) / 2, (A[k][2] + B[e][2]) / 2).quadUp(A[k], B[k], B[e], A[e], [col, col, col, col]); k = e; } };
+            gs.get((A[k][0] + B[e][0]) / 2, (A[k][2] + B[e][2]) / 2).quadUp(A[k], B[k], B[e], A[e], [col, col, col, col], [A[k], B[k], B[e], A[e]].map(p => [p[0] / 8, p[2] / 8])); k = e; } };
         band(-W, 0, 0, asp); band(0, W, 0, asp); if (hw === 'service' && W < 1.6) continue;
         for (const sd of [-1, 1]) band(sd > 0 ? W : -W - 0.3, sd > 0 ? W + 0.3 : -W, 0.02, KB, true);
         if (lanes > 1) band(-0.06, 0.06, 0.025, WL, true, true);
       }
-      gs.addTo(root, matV, false, true);
+      gs.addTo(root, aMat, false, true);
     }
 
     /* ---- the start: a gantry over the road with its five lights (no words); the crowd behind the fences, few ---- */
@@ -876,15 +918,17 @@
       {   // the ship: the hull by its outline, a white deckhouse, the wheels' boxes at its widest place, one funnel, two masts
         const pts = flat2(LN_OSM.ship), o = slab(pts, RIVER - 0.5, RIVER + 2.4, [0.16, 0.2, 0.3], [0.62, 0.52, 0.38]); bandOf(pts); const g = scen.get(o.x, o.z), at = (u, v) => [o.x + o.c * u - o.s * v, o.z + o.s * u + o.c * v];
         box(g, o.x, RIVER + 2.4, o.z, o.L * 0.56, 2.5, 6.4, o.ang, WHITE, [0.8, 0.8, 0.78]); box(g, o.x, RIVER + 3.4, o.z, o.L * 0.54, 0.8, 6.46, o.ang, [0.2, 0.24, 0.28]);
+        const sp = (u, v) => at(o.L * u, v); for (const [u, v, h0, l, h, w, c, t] of [[0.17, 0, 4.9, 4, 2.2, 4.4, WHITE, [0.55, 0.45, 0.34]], [-0.12, 2.3, 5.1, 5, 0.9, 1.5, WHITE, [0.5, 0.44, 0.34]], [-0.12, -2.3, 5.1, 5, 0.9, 1.5, WHITE, [0.5, 0.44, 0.34]], [0.17, 0, 5.8, 4.06, 0.7, 4.46, [0.2, 0.24, 0.28], null]]) { const q = sp(u, v); box(g, q[0], RIVER + h0, q[1], l, h, w, o.ang, c, t, true); }   // (the wheelhouse with its windows, two boats on the deckhouse)
+        pts.forEach((p, k) => { const q = pts[(k + 1) % pts.length]; if (Math.hypot(q[0] - p[0], q[1] - p[1]) > 0.6) for (const [h, w] of [[2.3, 0.22], [3.4, 0.07]]) beam(g, [p[0], RIVER + h, p[1]], [q[0], RIVER + h, q[1]], w, WHITE); });   // (the white strake and the rail)
         cyl(g, o.x, RIVER + 4.9, o.z, 0.85, 4.6, 8, [0.72, 0.62, 0.42], DARK); for (const u of [-0.32, 0.32]) { const q = at(o.L * u, 0); cyl(g, q[0], RIVER + 2.4, q[1], 0.14, 11, 4, [0.6, 0.48, 0.32], null, 0.08); }
       }
-      const gsC = new Chunks(384), cy = flat2(LN_OSM.cycle), CY = [0.33, 0.33, 0.35], CL = [0.78, 0.78, 0.75], yc = (x, z) => { const q = nrNear(x, z); return Math.max(RIVER + 3, nrGround(x, z) + 0.12, q.i >= 0 && q.dd < 5 ? T.hy[q.i] + ((r, t) => lerp(r[4][1], r[5][1], t))(vergeRow(q.i, q.lat >= 0 ? 1 : -1), clamp((q.dd - 0.8) / 2.2, 0, 1)) + 0.07 : -99); }; let pv = null, ac = 0;   // (beyond the barrier on the river's pavement, over the verge's outer part where it lies on it)
+      const gsC = new Chunks(384, true), cy = flat2(LN_OSM.cycle), CY = [0.78, 0.78, 0.81], CL = [1.84, 1.79, 1.68], cq = (g, c, ...q) => g.quadUp(...q, [c, c, c, c], q.map(p => [p[0] / 8, p[2] / 8])), yc = (x, z) => { const q = nrNear(x, z); return Math.max(RIVER + 3, nrGround(x, z) + 0.12, q.i >= 0 && q.dd < 5 ? T.hy[q.i] + ((r, t) => lerp(r[4][1], r[5][1], t))(vergeRow(q.i, q.lat >= 0 ? 1 : -1), clamp((q.dd - 0.8) / 2.2, 0, 1)) + 0.07 : -99); }; let pv = null, ac = 0;   // (beyond the barrier on the river's pavement, over the verge's outer part where it lies on it)
       for (let k = 0; k + 1 < cy.length; k++) { const [ax, az] = cy[k], [bx, bz] = cy[k + 1], l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / 4)), nx = -(bz - az) / l, nz = (bx - ax) / l;
         for (let j = 0; j <= n; j++) { if (j === 0 && pv) continue; const x = lerp(ax, bx, j / n), z = lerp(az, bz, j / n), q = nrNear(x, z), sd = q.i >= 0 && (x - T.px[q.i]) * nx + (z - T.pz[q.i]) * nz < 0 ? -1 : 1, in0 = q.i >= 0 ? Math.max(-1.87, 0.5 - q.dd) : -1.87;
           if (in0 > 0.4) { pv = null; continue; } const v = (o, h) => { const X = x + nx * sd * o, Z = z + nz * sd * o; return [X, yc(X, Z) + (h || 0), Z]; }, r = [v(in0), v(1.88), v(-0.06, 0.03), v(0.06, 0.03), v((in0 + 1.88) / 2)];
-          if (pv) { const g = gsC.get(x, z); g.quadUp(pv[0], pv[4], r[4], r[0], [CY, CY, CY, CY]); g.quadUp(pv[4], pv[1], r[1], r[4], [CY, CY, CY, CY]); if (in0 < -1 && ac++ % 2) g.quadUp(pv[2], pv[3], r[3], r[2], [CL, CL, CL, CL]); }
+          if (pv) { const g = gsC.get(x, z); cq(g, CY, pv[0], pv[4], r[4], r[0]); cq(g, CY, pv[4], pv[1], r[1], r[4]); if (in0 < -1 && ac++ % 2) cq(g, CL, pv[2], pv[3], r[3], r[2]); }
           pv = r; CR.avoid(x, z, 2); } }
-      gsC.addTo(root, matV, false, true);
+      gsC.addTo(root, aMat, false, true);
     }
 
     /* ---- the trees: OSM's (the planes along the embankment and the avenue), the gardens' from the land cover, within 60 m ---- */
@@ -900,7 +944,7 @@
         .replace('#include <color_fragment>', '#include <color_fragment>\nif ( vColor.g > vColor.r * 1.12 ) { float lK = smoothstep( 0.008, 0.024, gl_FragCoord.w ), lB = lN( vLf * 0.4 ), lA = lN( vLf ) * 0.5 + lN( vLf * 2.3 ) * 0.5; if ( lA * 0.75 + lB * 0.25 < 0.36 * lK ) discard; diffuseColor.rgb *= 0.62 + 0.25 * lB + 0.6 * mix( 0.4, smoothstep( 0.3, 0.75, lA ), lK ); }');   // (the crowns' leaves in clumps, light and dark, with gaps between them, even from ~100 m on so that nothing shimmers; not the bark)
     };
     tMat.customProgramCacheKey = () => 'lnTreeLeaf';
-    const TK = [new IChunks(lnTreeGeo(0), tMat, 256), new IChunks(lnTreeGeo(1), tMat, 256)];
+    const TK = [new IChunks(lnTreeGeo(0), tMat, 176), new IChunks(lnTreeGeo(1), tMat, 256)];
     let nTrees = 0;
     const TG = new Set(), tgK = (x, z) => Math.floor(x / 5) + ',' + Math.floor(z / 5);
     const nearTree = (x, z) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (TG.has(tgK(x + a * 5, z + b * 5))) return true; return false; };
@@ -924,7 +968,7 @@
         }
       }
     }
-    for (const t of TK) t.addTo(root, true);
+    for (const t of TK) t.addTo(root, true); lnFar(root, TK[0].base, lnTreeGeo(2));
 
     /* ---- OSM's walls and railings by the road (within 40 m): low stone walls and black railings ---- */
     const railC = new Chunks(256, true);
