@@ -132,20 +132,26 @@
     } };
   };
 
-  // gorse: a low uneven bush (an icosahedron of 80 faces, its corners pushed in and out, squashed, its foot in the ground), dark green, lighter
-  // on top, small yellow flowers scattered over the upper half; one
+  // gorse: a low dense spiny bush: a dark uneven core (peGruda) and round it 34 separate short upright sprays, each leaning its own way, dark at the foot and
+  // light at the tip, and over its upper half 17 small separate yellow flowers (from a distance: a rough green bush speckled yellow, not a stone); one
   // instanced mesh per 512 m (IChunks), on the open grass of the old airfield in clumps (the noise), 12-58 m past the barriers, not by the
   // pit lane, the buildings, the stands
   function peBushGeo() {
-    const s0 = new THREE.IcosahedronGeometry(0.5, 1), s = s0.index ? s0.toNonIndexed() : s0, p = s.attributes.position, R = rng(6023), V = new Map(), P = [], C = [];
-    const at = (k) => { const x = p.getX(k), y = p.getY(k), z = p.getZ(k), key = [x, y, z].map((v) => Math.round(v * 100)).join();   // (one corner, one push: no gaps between the faces)
-      if (!V.has(key)) { const f = 0.8 + R() * 0.38; V.set(key, { q: [x * f, Math.max(-0.1, y * f) + 0.1, z * f], v: 0.8 + R() * 0.4, fl: y > 0.05 && R() < 0.26 }); } return V.get(key); };
-    for (let k = 0; k < p.count; k += 3) {
-      const F = [at(k), at(k + 1), at(k + 2)]; if (F.every((f) => f.q[1] < 0.01)) continue;   // (the underside: in the ground)
-      for (const f of F) { P.push(...f.q); const t = f.v * (0.62 + (f.q[1] + 0.3) * 0.55); C.push(...(f.fl ? [0.5 * t, 0.46 * t, 0.1] : [0.19 * t, 0.29 * t, 0.12 * t])); }
+    const g = new GB(), R = rng(6062), rs = API.ROCK_SMOOTH, inn = [0, 0, 0]; API.ROCK_SMOOTH = true;
+    peGruda(g, 0, 0, 0, 0.42, 0.44, 8, 5, [0.2, 0.31, 0.12], R, false);
+    const at = (k, n, lo) => { const v = 0.98 - (k + 0.5) / n * (0.98 - lo), q = Math.sqrt(1 - v * v), a = k * 2.39996 + (R() - 0.5) * 0.7; return [Math.cos(a) * q, v, Math.sin(a) * q]; };   // (evenly round, from the top down to lo)
+    for (let k = 0; k < 34; k++) {
+      const N = at(k, 34, 0.02), e = 0.9 + R() * 0.24, x = N[0] * 0.43 * e, z = N[2] * 0.43 * e, y = N[1] * 0.42 * e, a = Math.atan2(N[2], N[0]) + (R() - 0.5) * 1.3, c = Math.cos(a), s = Math.sin(a);
+      const b0 = 0.1 + R() * 0.055, l = 0.1 + R() * 0.11, o = 0.02 + R() * 0.07, w = (R() - 0.5) * 0.14, n = [N[0] * 0.8, 0.4 + N[1] * 0.55, N[2] * 0.8];
+      const t = (0.62 + N[1] * 0.42) * (0.75 + R() * 0.5), dk = [0.22 * t, 0.33 * t, 0.12 * t], hi = [0.48 * t, 0.64 * t, 0.24 * t];
+      g.triON([x - s * b0, y - 0.06, z + c * b0], [x + s * b0, y - 0.06, z - c * b0], [x + c * o - s * w, y + l, z + s * o + c * w], n, n, n, inn, dk, dk, hi);
     }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeVertexNormals(); return g;
+    for (let k = 0; k < 17; k++) {
+      const N = at(k, 17, 0.15), e = 1.12 + R() * 0.16, m = [N[0] * 0.43 * e, N[1] * 0.45 * e, N[2] * 0.43 * e], r = 0.04 + R() * 0.036, a = R() * TAU, y = 0.9 + R() * 0.4;
+      const [A, B, C] = [0, 1, 2].map((i) => { const h = a + i / 3 * TAU; return [m[0] + Math.cos(h) * r, m[1] - (Math.cos(h) * N[0] + Math.sin(h) * N[2]) * r, m[2] + Math.sin(h) * r]; });
+      g.triON(A, B, C, N, N, N, inn, ...[0, 1, 2].map(() => [1.2 * y, 0.98 * y, 0.12]));
+    }
+    API.ROCK_SMOOTH = rs; const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
   function peGorse({ root, excluded, exclPush, CR, senca }, st) {
     const T = API.T, P = API.NR, pd = T.def.pit, PSD = pd && pd[0] < 0 ? -1 : 1, R = rng(6029);
@@ -160,7 +166,7 @@
           const x = x0 + (R() - 0.5) * 5, z = z0 + (R() - 0.5) * 5, q = nrNear(x, z); if (q.i >= 0 && q.dd < 10) continue;
           if (nrLC(x, z) !== 0 || nrDist(x, z) > 64 || excluded(x, z)) continue;
           const w = 1.7 + R() * 1.3, h = 0.9 + R() * 0.6, cv = 0.88 + R() * 0.2;
-          ic.add(x, nrGround(x, z) - 0.15, z, R() * TAU, w, h * 1.6, [cv, cv, cv * 0.95]);
+          ic.add(x, nrGround(x, z) - 0.15, z, R() * TAU, w * 1.08, h * 1.9, [cv, cv, cv * 0.95]);
           exclPush(x, z, w * 0.5 + 0.5); CR.avoid(x, z, w * 0.5); st.gorse++; if (senca) senca.push([x, z, w * 0.62, w * 0.62, 0, h * 0.7, 0.62]);   // (its shade on the grass: js/world-pembrey-obcestje.js)
         }
       }
