@@ -4164,7 +4164,7 @@ const Core = (function () {
   // the same way (three seeds of ten tracks, 120 s each; a light, slow car's knocks are harder than a limousine's by the formulas' own
   // speeds and masses: 3.4-11.5 %, 260 to 6200 knocks a model), so every model's count comes out at its hitsOf, not only the fleet's mean; a model without a row: HITS.avg
   // HITS.rawN, HITS.avgN (the user's, 27. 12. 2026, question 701-trki-vzdrzljivost = A: ~100 knocks in the driving physics Nova as well): the same
-  // for Nova, measured the same way in Realistična (FIZ=nova tools/trki/umeri.js: four seeds of the ten tracks, 120 s each, 66 thousand knocks).
+  // for Nova, measured the same way in Realistična (FIZ=nova tools/trki/umeri.js: four seeds of the ten tracks, 120 s each, 65 thousand knocks).
   // Its cars brake, slide and meet a wall at other speeds and their mean knock is softer (6.25 % by classic's 7.5 %): by the classic rows they stood
   // ~123 knocks on average, their goals' mean is 104. Only in Nova (O-23-4: the classic physics never changes) and only in Realistična (KR, the game's
   // version unless chosen otherwise; 1-5 to the last bit as they were)
