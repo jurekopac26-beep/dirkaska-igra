@@ -145,8 +145,12 @@ const POSKUS = {};
   const pics = new Map();
   // (the car's own part: the garage draws it only for a car without a kit, from the whole car; a kit's stock part asked the same way)
   const serijski = (M) => { let x = 0; return new Proxy(M, { get: (t, p) => p === 'kit' && !x++ ? false : t[p] }); };
-  // the part's picture (the garage's own drawer of pictures), kept by car, part and colour
+  // the part's picture, kept by car, part and colour: the garage's own drawer of pictures; the drawn ones (risbe.js) where it has none; a
+  // kit's stock wheel on its own rim (as the nuts' picture has it)
+  const NA_KOLESU = ['platisca', 'celjusti', 'zavore', 'matice', 'dim_gum', 'vzmeti', 'amortizerji', 'stabilizatorji'];
   P.pic = (el, k, cb) => {
+    if (k && RISBE[el]) { cb(RISBE[el]((k - 1) >> 2, (k - 1) & 3, G.cur.spec.color)); return; }
+    if (!k && G.cur.M.kit && NA_KOLESU.includes(el)) { el = 'matice'; k = 1; }
     const cv = G.cur, key = S.car + '|' + el + '|' + k + '|' + cv.spec.color, q = pics.get(key); if (q && q.u) { cb(q.u); return; } if (q) { q.w.push(cb); return; }
     const it = { u: null, w: [cb] }; pics.set(key, it);
     try { G.work(G.partThumbG(k ? cv.M : serijski(cv.M), el, k, cv.spec.color), 1, (u) => { it.u = u; it.w.forEach(f => f(u)); it.w = []; }); } catch (e) { pics.delete(key); }
@@ -186,7 +190,17 @@ const POSKUS = {};
   const KAZE = {}; for (const e of ['gume', 'zavore', 'celjusti', 'matice', 'dim_gum', 'vzmeti', 'amortizerji', 'stabilizatorji', 'lovilci_blata']) KAZE[e] = 'platisca'; for (const e of ['filter_zraka', 'turbo', 'cip', 'akumulator', 'zamasek']) KAZE[e] = 'hauba';   // (what sits in the wheel or under the bonnet: the wheel, the bonnet is outlined)
   P.mark = (el, on, x) => { if (!on) { G.markOff(); G.redraw(); return; } const keys = ['car:el:' + el], cv = G.cur, all = cv.wheels, v = new T.Vector3();
     if (P.room.blizu && all) cv.wheels = all.filter(w => w.obj && w.obj.getWorldPosition(v).z > P.mid.z);   // (close to a wheel: the far ones, seen under the car, are not outlined)
-    G.mark('car:el', keys, true, Object.assign({ el: KAZE[el] || el, part: null }, x)); G.redraw(); cv.wheels = all; };
+    G.mark('car:el', keys, true, Object.assign({ el: KAZE[el] || el, part: null }, el === 'zatemnitev' ? { part: 'doorR', win: true } : null, x)); G.redraw(); cv.wheels = all; };   // (the panes: the door's own glass, on the side all the views show)
+  // the middle of a small part (a mirror, a lamp) on the side of the car that is seen, null for a big one: the garage marks the part, its
+  // shapes are measured (on: it is marked already, the mark stays)
+  const sred = new Map();
+  P.middle = (el, on) => {
+    if (KAZE[el] || el === 'barva') return null; const z = G.camera.position.z > P.mid.z ? 1 : -1, key = S.car + '|' + el + '|' + z; if (sred.has(key)) return sred.get(key);
+    if (!on) P.mark(el, true); const r = G.cur.root, b = new T.Box3(), v = new T.Vector3(); r.updateMatrixWorld(true);
+    r.traverse((o) => { if (o.renderOrder !== 1e6 || o.userData.lit !== true || !o.geometry) return; const A = o.geometry.attributes.position, I = o.geometry.index, d = o.geometry.drawRange, e = Math.min(d.start + d.count, I ? I.count : A.count);
+      for (let i = d.start; i < e; i++) { v.fromBufferAttribute(A, I ? I.getX(i) : i).applyMatrix4(o.matrixWorld); if ((v.z - P.mid.z) * z > 0.1) b.expandByPoint(v); } });
+    if (!on) P.mark(null, false); b.getSize(v); const m = b.isEmpty() || Math.max(v.x, v.y, v.z) > 0.9 ? null : b.getCenter(new T.Vector3()); sred.set(key, m); return m;
+  };
 
   /* ---------------- start ---------------- */
   // (where the car's nose points in the room: the views are said from it)

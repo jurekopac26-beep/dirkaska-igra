@@ -176,6 +176,7 @@ html[data-poskus] #g-demo { display: none !important; }
 .pk-c .pk-cip .pk-krog { width: 40px; height: 40px; margin: 3px; opacity: 1; }
 .pk-c .pk-cip img.je { opacity: 1; }
 .pk-c .pk-cip img.rez { -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 98%); mask-image: radial-gradient(closest-side, #000 62%, transparent 98%); }
+.pk-c .pk-cip button b.oz { font-size: 10px; letter-spacing: -.1px; }
 .pk-c .pk-cip button b { font-weight: 700; height: 25px; display: grid; place-items: center; text-align: center; }
 /* the wheel */
 .pk-c .pk-list::before { content: ''; position: absolute; left: 50%; bottom: calc(-797px + env(safe-area-inset-bottom)); width: 1000px; height: 1000px; margin-left: -500px; border-radius: 50%; background: #fdfcf9; box-shadow: 0 -5px 24px rgba(46, 38, 24, .3), inset 0 0 0 7px #fff, inset 0 0 0 8.500px #ddd8cd; }
@@ -187,6 +188,7 @@ html[data-poskus] #g-demo { display: none !important; }
 .pk-c .pk-ce, .pk-c .pk-im, .pk-c .pk-vg { position: absolute; top: 86px; left: 50%; transform: translateX(-50%); height: 27px; padding: 0 10px; border-radius: 14px; background: #fff; box-shadow: 0 1px 5px rgba(46, 38, 24, .35); display: flex; align-items: center; font-size: 16px; }
 .pk-c .pk-pl:not(.on) .pk-ce, .pk-c .pk-pl:not(.on) .pk-im, .pk-c .pk-pl:not(.on) .pk-vg { font-size: 19px; height: 30px; }
 .pk-c .pk-vg { color: var(--vz); }
+.pk-c .pk-pl:not(.on) .pk-krog ~ .pk-im { display: none; }
 .pk-c .pk-pl b { position: absolute; top: 119px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 18px; font-weight: 800; opacity: 0; }
 .pk-c .pk-pl.on b { opacity: 1; }
 /* where on the car the chosen part is */

@@ -15,7 +15,7 @@
   // (the cube the cars mirror is made once at the start: remembered, so that the trial's room can be drawn into it; the drawing
   // passes the same, so that a marked part can be drawn in the look's own way)
   const cube = '<script>(() => { const R = THREE.WebGLCubeRenderTarget; window.__kocke = []; THREE.WebGLCubeRenderTarget = class extends R { constructor(...a) { super(...a); window.__kocke.push(this); } }; const M = THREE.ShaderMaterial; window.__materiali = []; THREE.ShaderMaterial = class extends M { constructor(p) { super(p); if (window.__naMaterial) window.__naMaterial(this); else window.__materiali.push(this); } }; })();<\/script>';
-  const js = ['jedro', 'prostori', 'meni'].map(n => '<script src="js/garaza-poskus/' + n + '.js"><\/script>').join('\n');
+  const js = ['risbe', 'jedro', 'prostori', 'meni'].map(n => '<script src="js/garaza-poskus/' + n + '.js"><\/script>').join('\n');
   document.open();
   document.write(t.replace('<html', '<html data-poskus="' + v + '"')
     .replace('</head>', '<link rel="stylesheet" href="css/garaza-poskus.css">\n</head>')
