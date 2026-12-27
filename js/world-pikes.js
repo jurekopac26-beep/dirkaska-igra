@@ -283,12 +283,14 @@
     diffuseColor.rgb *= mix( vec3( 1.0 ), mix( mix( vec3( 0.88, 0.93, 0.74 ), vec3( 0.94, 0.92, 0.86 ), smoothstep( 250.0, 340.0, vPkY ) ), vec3( 0.7, 0.62, 0.52 ), vCover.y ), smoothstep( 0.42, 0.66, pkB ) * pkOn * ( 1.0 - pkSn ) * ( 1.0 - 0.5 * vCover.x ) );
     // the forest floor: a brown carpet of needles, patches of pale dry grass and of green (moss, juniper mats, grouse whortleberry) between them, and bare light gravel where it wore through
     float pkFl = smoothstep( 0.35, 0.8, vCover.y ) * pkOn * ( 1.0 - pkSn ) * ( 1.0 - 0.85 * smoothstep( 0.2, 0.6, vCover.x ) );
+    if ( pkFl > 0.0 ) {   // (each kind of ground reads its own samples only where it lies: the phone's time)
     vec4 pkK3 = texture2D( pkRub, vUv * mat2( 0.13, 0.08, -0.08, 0.13 ) + 0.61 );
     float pkGv = pkK3.b * 0.62 + pkK2.b * 0.38, pkFi = 0.62 + 0.86 * texture2D( map, vUv * 3.1 ).r * mix( 0.55, 1.0, pkK1.r );
     vec3 pkFc = mix( vec3( 1.0, 0.92, 0.82 ), vec3( 1.32, 1.27, 1.04 ), smoothstep( 0.5, 0.62, pkGv + ( pkK1.r - 0.7 ) * 0.3 ) );
     pkFc = mix( pkFc, vec3( 0.8, 1.0, 0.66 ), smoothstep( 0.44, 0.34, pkGv + ( pkK1.r - 0.7 ) * 0.25 ) * 0.85 );
     pkFc = mix( pkFc, vec3( 1.42, 1.34, 1.24 ), smoothstep( 0.6, 0.72, pkK2.b * 0.5 + pkK1.b * 0.5 ) * 0.6 );
     diffuseColor.rgb *= mix( vec3( 1.0 ), pkFc * pkFi, pkFl );
+    }
     #if NUM_DIR_LIGHTS > 0   // (sunlit snow burnt out to flat white; rain and night keep their own white)
       vec3 pkLs = directionalLights[ 0 ].color;
       diffuseColor.rgb *= min( vec3( 1.0 ), mix( vec3( 1.0 ), vec3( 0.775, 0.745, 0.748 ), smoothstep( 0.6, 1.1, max( pkLs.r, max( pkLs.g, pkLs.b ) ) ) ) / max( vColor, vec3( 0.05 ) ) );
@@ -296,7 +298,7 @@
     #endif
     // wind-packed snow: long low ridges (sastrugi) across it, their sun side lit, and hollows a little greyer with blown grit; the grit's own pebbles do not show through
     vec2 pkSu = vUv * mat2( 0.26, 0.09, -0.2, 0.58 ), pkSv = vUv * mat2( 0.8, 0.28, -0.5, 1.5 ) + 0.23;
-    float pkSh = texture2D( pkRub, pkSu ).b * 0.7 + texture2D( pkRub, pkSv ).b * 0.3;
+    float pkSh = pkSn > 0.0 ? texture2D( pkRub, pkSu ).b * 0.7 + texture2D( pkRub, pkSv ).b * 0.3 : 0.0;
     diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 0.89, 0.885, 0.89 ), vec3( 1.03 ), smoothstep( 0.3, 0.66, pkSh ) ), pkSn );
     float pkHt = max( pkK1.g * 0.62, pkK2.g );
     float pkQ = smoothstep( 0.3, 0.62, vCover.x + ( 0.5 - pkB ) * 0.8 ) * pkOn * smoothstep( pkSn * 1.02 - 0.22, pkSn * 1.02 - 0.06, pkHt );
@@ -305,10 +307,12 @@
     diffuseColor.rgb = mix( diffuseColor.rgb, mix( pkBc, vec3( 1.08, 0.99, 0.93 ) * pkLu, 0.55 ) * pkZ * PKMEAN * 1.5 * ( 1.0 - 0.45 * pkSn ) / max( vColor, vec3( 0.05 ) ), pkQ );   // (the vertex colour is multiplied in after this)
     #if NUM_DIR_LIGHTS > 0
       vec2 pkOd = pkO / max( pkOl, 1e-3 );
-      float pkD = ( pkK1.g - texture2D( pkRub, vUv * 1.25 + pkOd * 0.008 ).g ) * 0.8 + ( pkK2.g - texture2D( pkRub, ( vUv + pkOd * 0.016 ) * mat2( 0.42, 0.25, -0.25, 0.42 ) + 0.37 ).g ) * 1.0;
+      if ( pkSn > 0.0 ) {
       vec2 pkSo = pkOd * 0.03; float pkSd = pkSh - texture2D( pkRub, pkSu + pkSo * mat2( 0.26, 0.09, -0.2, 0.58 ) ).b * 0.7 - texture2D( pkRub, pkSv + pkSo * mat2( 0.8, 0.28, -0.5, 1.5 ) ).b * 0.3;
-      pkE = mix( pkE, pkSd * 1.3 * min( pkOl / max( pkL.y, 0.2 ), 1.6 ), pkSn * 0.9 );
-      pkE = mix( pkE, pkD * min( pkOl / max( pkL.y, 0.2 ), 1.6 ), pkQ );
+      pkE = mix( pkE, pkSd * 1.3 * min( pkOl / max( pkL.y, 0.2 ), 1.6 ), pkSn * 0.9 ); }
+      if ( pkQ > 0.0 ) {
+      float pkD = ( pkK1.g - texture2D( pkRub, vUv * 1.25 + pkOd * 0.008 ).g ) * 0.8 + ( pkK2.g - texture2D( pkRub, ( vUv + pkOd * 0.016 ) * mat2( 0.42, 0.25, -0.25, 0.42 ) + 0.37 ).g ) * 1.0;
+      pkE = mix( pkE, pkD * min( pkOl / max( pkL.y, 0.2 ), 1.6 ), pkQ ); }
     #endif
     // steep ground: the bedrock comes through, in slabs and ribs (the granite of the rocks, from the side; ragged edges, tundra and needles left on the ledges)
     vec3 skN = ( vec4( normalize( vPkN ), 0.0 ) * viewMatrix ).xyz;
@@ -461,7 +465,7 @@
         '  }',
         '#endif'].join('\n'));
     };
-    m.customProgramCacheKey = () => lit ? 'pkGround9' : 'pkGround2';
+    m.customProgramCacheKey = () => lit ? 'pkGround10' : 'pkGround2';
     return m;
   }
   function pkAtlas(cps) {   // text boards (8 rows of 1024 x 128): START, CILJ, CP1-CP4 with altitude, the summit sign, the paddock banner

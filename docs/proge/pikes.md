@@ -373,4 +373,6 @@ Zadnji pregled obeh cest iz kamere za avtom, podnevi in v dežju. Spremenjena st
 | spoji v živi skali | ostre temne črte | mehkejši |
 | pešpot ob makadamu | svoja ploskev nad tlemi | v snovi tal, kot na asfaltni cesti |
 
+**Meritve** (NIZKA, 844 × 390, isti stroj, prej → zdaj): asfaltna cesta 159 → 151 klicev, 585 → 616 tisoč oglišč (največ 819); makadam 160 → 142 klicev, 644 → 660 tisoč oglišč (največ 859). Čas slike v programskem izrisu na 900, 3700, 4100 in 5300 m je v mejah meritve enak. Vzorce za gozdna tla, melišče in sneg senčilnik bere samo tam, kjer ta tla ležijo.
+
 **Ostaja**: podolgovata svetla brežina pri 5900 m na makadamu, zelenkast sneg na desni brežini pri 5800 m, svetla pasova ob robu makadama (snov ceste). **Vprašanji za uporabnika** (nespremenjeno do odgovora): potok pri 3564 m, previsne skale ob cesti.
