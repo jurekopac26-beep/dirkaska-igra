@@ -131,18 +131,25 @@
       const rob = ([x, z]) => { const nn = nrNear(x, z); return nn.i >= 0 && Math.abs(nn.dd) < 4 + HW; };   // (at a barrier)
       for (let q = 0; q + 1 < pts.length;) { const a = pts[q], b = pts[q + 1]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 2 && (rob(a) || rob(b))) pts.splice(q + 1, 0, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); else q++; }
       spFit(pts, HW, 0.08);
+      const rL = [], rR = []; (st.rame = st.rame || []).push(rL, rR); let prev0 = -1;
       let prev = -1, along = 0; const on = naCesti ? pts.map(na) : null, sv = [0]; for (let q = 1; q < pts.length; q++) sv.push(sv[q - 1] + Math.hypot(pts[q][0] - pts[q - 1][0], pts[q][1] - pts[q - 1][1]));
       const naDolgo = q => { for (let j = q; j >= 0 && sv[q] - sv[j] < 8.01; j--) if (!on[j]) return false; for (let j = q; j < pts.length && sv[j] - sv[q] < 8.01; j++) if (!on[j]) return false; return true; };   // (on it for 8 m both ways: the same road; a road that only joins it goes on over it)
       for (let q = 0; q < pts.length; q++) {
         const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
         const nn = nrNear(x, z), near = nn.i >= 0, dd = nn.dd;
-        if (on && naDolgo(q)) { prev = -1; continue; }   // (the side road is drawn there already; 8 m over its end, no gap)
-        const nx = -dz / dl, nz = dx / dl, e = [-HW, 0, HW].map(o => spPast(x + nx * o, z + nz * o)); if (e[0][2] + e[1][2] + e[2][2] > 2) { prev = -1; continue; }   // (inside the barriers)
+        if (on && naDolgo(q)) { prev = prev0 = -1; continue; }   // (the side road is drawn there already; 8 m over its end, no gap)
+        const nx = -dz / dl, nz = dx / dl, e = [-HW, 0, HW].map(o => spPast(x + nx * o, z + nz * o)); if (e[0][2] + e[1][2] + e[2][2] > 2) { prev = prev0 = -1; continue; }   // (inside the barriers)
         const row = e.map(([px, pz]) => [px, spTop(px, pz) + 0.08, pz]);   // (left to right in the way's direction: (nx, nz) its right)
         spCrease(row);
         const r = rb.row(row, [col, col, col], row.map((e, j) => [j * HW / 4, along / 4]));
         if (prev >= 0) rb.link(prev, r, 0, 2); prev = r;
+        if (prev0 < 0) { rL.push(null); rR.push(null); }
+        const nt = nrNear(x, z), far = nt && nt.dd > 70; if (far) { rL.push(null); rR.push(null); }
+        else for (const [sd, R1, e1] of [[-1, rL, e[0]], [1, rR, e[2]]]) {   // its shoulders (spObcestje): bare earth by the asphalt, thinning out into the grass, in patches; none at a barrier, nor over 70 m from the circuit's (too small to see from the road)
+          const f = API.NR.n3(x * 0.3 + 70 * sd, z * 0.3 - 20), f2 = API.NR.n3(x * 1.4 + 33 * sd, z * 1.4), k = e1[2] ? 0 : clamp(0.35 + f * 0.6 + (f2 - 0.5) * 0.5, 0.2, 0.95), W = 0.5 + 0.9 * f + 0.5 * f2;
+          const S3 = [[HW - 0.06, 0.85], [HW + W * 0.4, 0.5], [HW + W, 0]].map(([o, q]) => { const px = x + nx * o * sd, pz = z + nz * o * sd; return [[px, spTop(px, pz) + 0.07, pz], 0.8 - 0.5 * f, q * k]; }); R1.push(sd < 0 ? S3.reverse() : S3); }
+        prev0 = r;
         exclPush(x, z, HW + 1.5); if (near && dd < 70) CR.avoid(x, z, HW + 0.5);
         if (q) st.road += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
       }
@@ -150,6 +157,79 @@
     if (rb.empty) return;
     const m = new THREE.Mesh(rb.geometry(), new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
     m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'sepang service roads'; root.add(m);
+  }
+
+  // the ground by the road as it is worn (docs/proge/sepang.md: a thin turf on red-brown laterite soil): one mesh of soft-edged earth and sand
+  // over the grass, its edges fading out (a colour's fourth number: how much of it covers the grass), nothing here collides or changes the
+  // surface under a car. Along the asphalt and behind the kerbs a trodden, patchy edge, wider on the outside of the bends, where cars run wide;
+  // under the barriers a strip the mowers do not reach; round the gravel traps their stones thrown out into the turf, thinning out, and a
+  // tongue of them past each end, so that a trap's straight pieces and cut ends do not show; by the service roads their earthen shoulders (spRoads, st.rame)
+  const SP_ZEM = [0.62, 0.42, 0.27], SP_ZEM2 = [0.5, 0.4, 0.25], SP_PESEK = [0.84, 0.79, 0.67];   // (the earth, the earth grown through with dry grass, the traps' stones)
+  function spObcestje({ root, tex, vergeAt }, st) {
+    const T = API.T, NR = API.NR, N = T.N, w = T.w, ds = T.ds, L = T.len, CHM = 330, rbs = new Map(), uv = (p) => [p[0] / 2.3, -p[2] / 2.3];
+    const tile = (x, z) => { const k = Math.floor(x / CHM) + ',' + Math.floor(z / CHM); let g = rbs.get(k); if (!g) rbs.set(k, g = new RB(true, true)); return g; };
+    const n1 = (x, z, f, o) => NR.n3(x * f + o, z * f - o), mixC = (t, a) => [lerp(SP_ZEM[0], SP_ZEM2[0], t), lerp(SP_ZEM[1], SP_ZEM2[1], t), lerp(SP_ZEM[2], SP_ZEM2[2], t), a];
+    const pt = (i, side, o, h) => [T.px[i] + T.nx[i] * side * o, T.hy[i] + vergeAt(i, side, o) + h, T.pz[i] + T.nz[i] * side * o];
+    // a strip along the track: sec(i) gives [[offset, colour], ...] across it at sample i, or null where there is none
+    const pas = (side, n, h, sec) => {
+      let g = null, prev = -1; const Q = []; for (let i = 0; i < N; i++) Q.push(sec(i));
+      const near = (a, b) => a && b && Math.abs(a[0][0] - b[0][0]) < 0.35 && Math.abs(a[n - 1][0] - b[n - 1][0]) < 1.6;
+      for (let ii = 0; ii <= N; ii++) {
+        const i = ii % N, q = Q[i]; if (!q) { prev = -1; continue; }
+        if (i & 1 && Math.abs(T.k[i]) < 1 / 90 && near(Q[i - 1], q) && near(q, Q[(i + 1) % N])) continue;   // (4 m pieces where the road is nearly straight: half the vertices)
+        const P = q.map(([o]) => pt(i, side, o, h)), C = q.map(e => e[1]); if (side < 0) { P.reverse(); C.reverse(); }
+        const add = (G) => G.row(P, C, P.map(uv)), t = tile(P[0][0], P[0][2]);
+        if (prev >= 0) { const r = add(g); g.link(prev, r, 0, n - 1); prev = r; }
+        if (prev < 0 || t !== g) { g = t; prev = add(g); }
+      }
+    };
+    const kerb = [-1, 1].map(side => { const K = new Uint8Array(N); for (let i = 0; i < N; i++) if (T.curb[i]) { const k = T.k[i]; if (side * k > 0 || Math.abs(k) > 1 / 70) K[i] = 1; } return K; });   // (as the builder draws them)
+    // how much a car runs wide here, 0 .. 1: the outside of a bend and 70 m past it
+    const wide = [-1, 1].map(side => { const W = new Float32Array(N); let v = 0; for (let q = 0; q < N * 2; q++) { const i = q % N, on = -side * T.k[i] > 1 / 260 ? 1 : 0; v = on ? Math.min(1, v + ds / 45) : Math.max(0, v - ds / 70); W[i] = v; } return W; });
+    // is there pit asphalt between a and b (m from the centre, on the right) round sample i (Core's T._pv: the lane, its lanes in and out, the hatched gore)
+    const PV = T._pv || T._pave(), paved = (i, a, b) => { for (const d of [-1, 0, 1]) { const k = 3 * ((i + d + N) % N); if (PV[k + 1] > 0 && Math.max(a, PV[k]) < Math.max(PV[k + 1], PV[k + 2]) && PV[k] < b) return true; } return false; };
+    for (const side of [-1, 1]) {
+      const si = side > 0 ? 1 : 0, bar = side > 0 ? T.br : T.bl;
+      pas(side, 3, 0.03, (i) => {   // the edge along the asphalt
+        const e0 = w + (kerb[si][i] ? T.curbW : 0), room = bar[i] - 0.5 - e0; if (room < 0.6) return null; if (side > 0 && paved(i, e0, e0 + 2.6)) return null;
+        const x = T.px[i] + T.nx[i] * side * e0, z = T.pz[i] + T.nz[i] * side * e0, a = n1(x, z, 0.32, 40), b = n1(x, z, 1.3, 90), W = wide[si][i];
+        const k = clamp(0.2 + sstep(0.35, 0.75, a) * 0.5 + W * 0.45 + (b - 0.5) * 0.7, 0.1, 1), wd = Math.min(room, (0.35 + 0.8 * a + 1.3 * W * (0.4 + b)) * 1.15), t = 0.9 - 0.6 * k;
+        return [[e0 - 0.02, mixC(t, 0.9 * k)], [e0 + wd * 0.42, mixC(t, 0.55 * k)], [e0 + wd, mixC(t + 0.1, 0)]];
+      });
+      pas(side, 3, 0.03, (i) => {   // the strip under the barrier
+        if (side > 0 && paved(i, bar[i] - 1.2, bar[i] + 1.2)) return null;
+        const x = T.px[i] + T.nx[i] * side * bar[i], z = T.pz[i] + T.nz[i] * side * bar[i], a = n1(x, z, 0.24, 210), b = n1(x, z, 1.1, 330), k = clamp(0.35 + a * 0.5 + (b - 0.5) * 0.6, 0.15, 0.9);
+        const i0 = Math.min(0.5 + 0.7 * a + 0.4 * b, (bar[i] - w) * 0.45), t = 0.85 - 0.5 * a;
+        return [[bar[i] - i0, mixC(t, 0)], [bar[i] - 0.1, mixC(t, 0.85 * k)], [bar[i] + 0.8 + 0.3 * b, mixC(t, 0)]];
+      });
+      // the gravel traps (Core's T.gstrip, T.gstrip0): their edges as the builder draws them
+      if (!T.gstrip || !T.gstrip[si]) continue;
+      const nS = Math.round(5 / ds), o0 = w + T.curbW, on = (i) => T.gstrip[si][(i + N) % N] > 0;
+      const mean = (E, i) => { let sum = E[si][i], n = 1; for (const dir of [-1, 1]) for (let q = 1; q <= nS; q++) { const u = (i + dir * q + N * 2) % N; if (!on(u)) break; sum += E[si][u]; n++; } return sum / n; };
+      const edge = (i) => { if (!on(i)) return null;
+        let m = 4; for (let q = 1; q < 4; q++) if (!on(i - q) || !on(i + q)) { m = q; break; }
+        const a = o0 + (T.gstrip0 ? mean(T.gstrip0, i) : 0), b = Math.min(o0 + mean(T.gstrip, i), bar[i] - 0.7), c = (a + b) / 2, h = Math.max(0, b - a) / 2 * [0, 0.45, 0.75, 0.92, 1][m]; return [c - h, c + h, m]; };
+      const E = []; for (let i = 0; i < N; i++) E.push(edge(i));
+      // past a trap's ends, which the builder cuts straight: a tongue of stones drawing in and thinning out over 4 samples (8 m)
+      const Z = new Array(N).fill(null);
+      for (let i = 0; i < N; i++) if (E[i]) for (const dir of [-1, 1]) if (!E[(i + dir + N) % N]) for (let q = 0; q <= 4; q++) { const u = (i + dir * q + N * 2) % N; if (q && E[u]) break; const b = n1(T.px[u], T.pz[u], 0.6, 700), t = q / 4, c = (E[i][0] + E[i][1]) / 2 + (b - 0.5) * 1.2 * t; Z[u] = [c, (E[i][1] - E[i][0]) / 2 * (1 - t * t * 0.75), Math.min(1, (1 - t) * (1.1 + 0.4 * b)), 0.75 + 0.5 * t]; }
+      pas(side, 5, 0.06, (i) => { const z = Z[i]; if (!z) return null; const [c, h, v, m] = z, lo = w + (kerb[si][i] ? T.curbW : 0) + 0.1, hi = bar[i] - 0.3, a = v, co = (k, q) => [SP_PESEK[0] * k, SP_PESEK[1] * k, SP_PESEK[2] * k, q];
+        return [[c - h - m, co(0.95, 0)], [c - h, co(0.98, a * a)], [c, co(1, a)], [c + h, co(0.98, a * a)], [c + h + m, co(0.95, 0)]].map(([o, k]) => [clamp(o, lo, hi), k]); });
+      for (const s of [-1, 1]) pas(side, 4, 0.062, (i) => {   // (over the trap's own sand, 5 cm up)
+        const f = E[i]; if (!f) return null; const e = s < 0 ? f[0] : f[1], x = T.px[i] + T.nx[i] * side * e, z = T.pz[i] + T.nz[i] * side * e, a = n1(x, z, 0.5, 510 + 60 * s), b = n1(x, z, 1.7, 620);
+        const half = (f[1] - f[0]) / 2, fe = [0, 0.4, 0.7, 0.9, 1][f[2]], lim = s < 0 ? e - (w + (kerb[si][i] ? T.curbW : 0)) - 0.1 : bar[i] - 0.2 - e, j = (b - 0.5) * 0.9, W = Math.min(Math.max(0.3, lim), (0.7 + 2.1 * a * a + 0.9 * b) * (0.3 + 0.7 * fe)), P = (q) => clamp(q, -half, Math.max(0.1, lim));
+        const sa = (q) => [SP_PESEK[0] * (0.9 + 0.16 * b), SP_PESEK[1] * (0.88 + 0.16 * b), SP_PESEK[2] * (0.86 + 0.16 * b), q * fe], r = [-0.7, 0.05 + j * 0.5, 0.4 + j * 0.6 + W * 0.3, W + 0.25].map(P);
+        for (let q = 1; q < 4; q++) r[q] = Math.max(r[q], r[q - 1]);
+        const c = [sa(0), sa(0.9), sa(0.45), sa(0)], q = r.map((o, k) => [e + s * o, c[k]]); return s < 0 ? q.reverse() : q;
+      });
+    }
+    // the service roads' shoulders (spRoads collected them: rows of points with their alpha)
+    for (const run of st.rame || []) { let g = null, prev = -1; for (const row of run) { if (!row) { prev = -1; continue; } const P = row.map(e => e[0]), C = row.map(e => mixC(e[1], e[2])), t = tile(P[0][0], P[0][2]);
+      if (prev >= 0) { const r = g.row(P, C, P.map(uv)); g.link(prev, r, 0, P.length - 1); prev = r; } if (prev < 0 || t !== g) { g = t; prev = g.row(P, C, P.map(uv)); } } }
+    delete st.rame;
+    const mat = new THREE.MeshLambertMaterial({ map: tex.sand, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    st.obcestje = { pieces: 0, vertices: 0 };
+    for (const g of rbs.values()) { if (g.empty) continue; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'sepang roadside'; m.renderOrder = -1; root.add(m); st.obcestje.pieces++; st.obcestje.vertices += g.n; }
   }
 
   // round the circuit (def.okolica: OSM, tools/sepang/okolica.py): the link roads of the short circuits and the real pit entry road (12 m of
@@ -564,7 +644,8 @@
   // halls; flat roofs, grey, blue or red metal), the lone trees; before the crowds and the builder's trees, which keep clear of them
   function spExtra(o) {
     const { scen, exclPush, CR } = o, sk = API.T.def.sk || {}, R = rng(9137), st = { road: 0, buildings: 0, trees: 0 };
-    spRoads(o, st); spOkolica(o, st);
+    o.out.paveFine = 1.5;   // (the paving in front of the stands laid on the ground every 1.5 m: before PUTRAJAYA it rose and sank through the bank's grass)
+    spRoads(o, st); spObcestje(o, st); spOkolica(o, st);
     const b6 = (sk.bld || []).concat((API.T.def.okolica || {}).bld || []), WALL = [[0.94, 0.93, 0.9], [0.9, 0.87, 0.78], [0.84, 0.85, 0.86], [0.72, 0.74, 0.77]], ROOF = [[0.42, 0.44, 0.47], [0.24, 0.34, 0.52], [0.6, 0.26, 0.18]];
     for (let k = 0; k < b6.length; k += 6) {
       const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot);
@@ -584,7 +665,7 @@
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     sepang: { ban: SP_BAN, at: SP_AT, nums: 15, numC: ['#0b1f6b', '#fff', '#f5c400'], shirts: SP_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.04, 1.0, 0.88], gravel: true, noVid: true,
       pitBox: [-30, 300, 1], mow: 0.8,   // (the pit building on the right of the main straight; sand-coloured gravel traps, def.gravelStrips; no farms among the estates)
-      woods: SP_WOODS, extra: spExtra, lane: true, fl: { my: MY }, ck: 2, tableEnkrat: true, tierCast: false,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view; tableEnkrat: one set of braking boards a corner, not a second beside Track.brakeBoards)
+      woods: SP_WOODS, extra: spExtra, lane: true, postSh: false, fl: { my: MY }, ck: 2, tableEnkrat: true, tierCast: false,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view; tableEnkrat: one set of braking boards a corner, not a second beside Track.brakeBoards)
       flags: { stand: [{ my: 0.8, tm: 0.2 }, { my: 0.7, tm: 0.2, rb: 0.1 }], ga: { my: 0.75, tm: 0.25 }, camp: { my: 0.85, tm: 0.15 }, pole: 'my', podium: 'my' },
       vid: [], poles: [-220, 300, -1], runoff: ['SEPANG', 'SELANGOR', 'MALAYSIA'], straight: [4520, 4680, 1],
       farm: { wall: [0.93, 0.92, 0.88], roof: [0.42, 0.44, 0.47], end: [0.9, 0.88, 0.84], barn: [0.55, 0.45, 0.35], barnRoof: [0.42, 0.44, 0.47], barnEnd: [0.52, 0.42, 0.32] },
