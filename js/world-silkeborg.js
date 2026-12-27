@@ -26,7 +26,9 @@
     [0.3, 0.55, 0.85], [0.92, 0.92, 0.9], [0.56, 0.44, 0.32], [0.86, 0.32, 0.12]];   // the fans' shirts at the end of the summer: red and white, navy, grey and black, a few bright ones
   const DRY = 0.8;   // how much drier the unmown grass is than the mown (0 the same; an estimate)
   let SAND = () => 0;   // (the sand's mask of the build under way: colMod makes it, the verges use it)
-  API.skSand = (x, z) => SAND(x, z);   // (the sand's mask for the roadside tufts of js/world-chase-bt47.js: nothing grows on the sand)
+  let STRIP = null;   // (the drawn sand strips of the build under way, [left, right] per sample: sandTraps makes them)
+  const onStrip = (x, z) => { const T = API.T; if (!STRIP || !T) return false; const i = T.nearestIdx(x, z), o = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], q = STRIP[o > 0 ? 1 : 0][i], d = Math.abs(o); return !!q && d > q[0] - 0.4 && d < q[1] + 0.4; };
+  API.skSand = (x, z) => onStrip(x, z) ? 1 : SAND(x, z);   // (the sand for the roadside tufts of js/world-chase-bt47.js and bt69: nothing grows on it; the mask's 4 m cells alone left tufts on the narrow strips)
   const SK_SANDC = [2.1, 1.46, 2.3];   // (the sand's colour over the grass picture: pale, not green, so the grass shader leaves it)
   const SOIL = [1.85, 1.3, 1.6];   // (dry, thin grass with the sandy soil showing: the run-offs past OSM's sand; an estimate)
   const NJIVE = [[1.75, 1.36, 1.5], [0.95, 1.05, 0.85], [1.6, 1.28, 1.35]];   // (OSM's fields, landuse=farmland, at the end of the summer: stubble after the harvest, a green crop, stubble; OSM has no crops: estimates)
@@ -69,6 +71,11 @@
         const c = p[m].map((v, i) => (v + p[m + 1][i]) / 2); p = [c, ...p.slice(m + 1, n), ...p.slice(0, m + 1), c];
       }
       p = rounded(p);
+      { const T = API.T, q = [p[0]];   // (by the lap a point every 0.7 m: the builder drops a row that is all over the road, and with one every 3 m the asphalt ended up to 3 m short of the edge, cut square)
+        for (let k = 1; k < p.length; k++) { const a = p[k - 1], b = p[k], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.7);
+          let on = false; for (let j = 1; j <= n; j++) { const c = a.map((v, i) => lerp(v, b[i], j / n)), i = T.nearestIdx(c[0], c[1]), d = Math.abs((c[0] - T.px[i]) * T.nx[i] + (c[1] - T.pz[i]) * T.nz[i]), was = on; on = d < T.w + 5 && d > T.w - c[2] - 3;
+            if (on || was || j === n) q.push(c); } }
+        p = q; }
       return { p: p.flatMap(q => [q[0], q[1]]), w: p.map(q => q[2]), hw: Math.max(...p.map(q => q[2])), k: SK_PADK[kind] };
     });
   }
@@ -274,12 +281,19 @@
       }
       raw.push(best && best[1] - best[0] > 0.8 ? best : null);
     }
+    for (let i = 0; i < N; i++) {   // (the outline's slips: a gap of up to three samples inside a strip closes, a sliver under 14 m long or 2 m wide is left out)
+      if (!raw[i] || raw[(i + 1) % N]) continue;
+      let n = 1; while (n < 5 && !raw[(i + n) % N]) n++;
+      const a = raw[i], b = raw[(i + n) % N]; if (n < 5 && b && Math.min(a[1], b[1]) > Math.max(a[0], b[0])) for (let k = 1; k < n; k++) { const j = (i + k) % N, o0 = T.w + (kb && kb[j] ? T.curbW : 0) + 0.15, q = [Math.max(o0, a[0] + (b[0] - a[0]) * k / n), Math.min(bar[j] - 0.6, a[1] + (b[1] - a[1]) * k / n)]; if (q[1] - q[0] > 0.8) raw[j] = q; }
+    }
+    for (let i = 0; i < N; i++) if (raw[i] && !raw[(i - 1 + N) % N]) { let n = 1; while (n < N && raw[(i + n) % N]) n++; let W = 0; for (let k = 0; k < n; k++) { const q = raw[(i + k) % N]; W = Math.max(W, q[1] - q[0]); } if (n * T.ds < 14 || W < 2) for (let k = 0; k < n; k++) raw[(i + k) % N] = null; }
     const end = raw.map((q, i) => { let k = 0; while (q && k < 9 && raw[(i - k + N) % N] && raw[(i + k) % N]) k++; return k * T.ds; });   // (metres to the strip's end: its ends are round, not cut across)
     return raw.map((q, i) => {
       if (!q) return null;
       let a = 0, b = 0, n = 0; for (let k = -5; k <= 5; k++) { const r = raw[(i + k + N) % N], w = 6 - Math.abs(k); if (r) { a += r[0] * w; b += r[1] * w; n += w; } }
-      a = Math.max(a / n, T.w + (kb && kb[i] ? T.curbW : 0) + 0.15); b = Math.max(a + 0.1, Math.min(b / n, bar[i] - 0.6));
-      const m = (a + b) / 2, h = (b - a) / 2, R = Math.min(12, Math.max(4, h * 1.3)), t = 1 - Math.min(1, end[i] / R), f = Math.max(0.12, Math.sqrt(1 - t * t)); return [m - h * f, m + h * f];
+      let o0 = T.w + 0.15; for (let k = -8; k <= 8; k++) if (kb && kb[(i + k + N) % N]) o0 = Math.max(o0, T.w + 0.15 + T.curbW * (1 - Math.abs(k) / 8)); a = Math.max(a / n, o0);   // (it swings out round a kerb over 16 m)
+        b = Math.max(a + 0.1, Math.min(b / n, bar[i] - 0.6));
+      const m = (a + b) / 2, h = (b - a) / 2, R = 12, t = 1 - Math.min(1, end[i] / R), f = Math.max(0.12, Math.sqrt(1 - t * t)); return [m - h * f, m + h * f];
     });
   }
   function sandTraps(ctx, st) {
@@ -287,22 +301,28 @@
     if (!old.length) return;   // (the winter: the run-offs under snow as the builder has them)
     const mat = old[0].material, S = 384, ch = new Map(), LIP = [0.6, 0.66, 0.4]; st.pesek = 0;
     for (const m of old) { root.remove(m); m.geometry.dispose(); }
+    STRIP = [sandStrips(T, -1), sandStrips(T, 1)];
+    const ck = ctx.out && (ctx.out.cestaKrogi = (ctx.out.cestaKrogi || []).slice()), mix = (f, i, j, t) => lerp(f[i], f[j], t);
     for (const side of [-1, 1]) {
-      const E = sandStrips(T, side), flag = side > 0 ? T.gravR : T.gravL;
-      for (let i0 = 0; i0 < N; i0 += 2) {   // (a row every second sample, about 4 m)
-        const i1 = Math.min(N, i0 + 2), j0 = i1 % N, A = E[i0], B = E[j0]; if (!A && !B) continue;
+      const E = STRIP[side > 0 ? 1 : 0], flag = side > 0 ? T.gravR : T.gravL;
+      if (ck) for (let i = 0; i < N; i++) if (E[i]) for (let n = Math.max(1, Math.ceil((E[i][1] - E[i][0]) / 2)), k = 0; k < n; k++) { const o = side * lerp(E[i][0], E[i][1], (k + 0.5) / n); ck.push([T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, 2.8]); }   // (the shared verge()'s clumps and flowers keep off the sand)
+      for (let i0 = 0; i0 < N; i0++) {   // (a row every sample, about 2 m)
+        const i1 = i0 + 1, j0 = i1 % N, A = E[i0], B = E[j0]; if (!A && !B) continue;
         const key = Math.floor(T.px[i0] / S) + ',' + Math.floor(T.pz[i0] / S); let g = ch.get(key); if (!g) ch.set(key, g = { b: new API.RB(true), last: {} });
-        const row = (i, e, at) => {
+        const row = (q, at) => {   // (at: the place in samples, between two of them in the round ends)
           if (g.last[side] && g.last[side][0] === at) return g.last[side][1];
-          const q = e || (() => { const r = i === i0 ? B : A, m = (r[0] + r[1]) / 2; return [m - 0.05, m + 0.05]; })(), W = q[1] - q[0], lip = Math.min(0.7, W * 0.2), O = [q[0], q[0] + lip, q[1] - lip, q[1]], near = sstep(T.w + T.curbW + 0.9, T.w + T.curbW + 0.3, q[0]);
+          const i = at - i0 > 0.5 ? j0 : i0, u0 = at - i0, W = q[1] - q[0], lip = Math.min(0.7, W * 0.2), O = [q[0], q[0] + lip, q[1] - lip, q[1]], near = sstep(T.w + T.curbW + 0.9, T.w + T.curbW + 0.3, q[0]);
           const p = [], c = [], u = [];
-          O.forEach((o, k) => { const x = T.px[i] + side * T.nx[i] * o, z = T.pz[i] + side * T.nz[i] * o, y = Math.max(vergeAt(i, side, o) + 0.03, flag[i] ? 0.028 : -9);
+          O.forEach((o, k) => { const x = mix(T.px, i0, j0, u0) + side * mix(T.nx, i0, j0, u0) * o, z = mix(T.pz, i0, j0, u0) + side * mix(T.nz, i0, j0, u0) * o, y = Math.max(vergeAt(i, side, o) + 0.03, flag[i] ? 0.028 : -9);
             const v = (0.9 + 0.2 * P.n3(x * 1.4 + 20, z * 1.4)) * (0.96 + 0.1 * P.n5(x * 0.7, z * 0.7 + 60)), f = k === 0 ? 1 - near : k === 3 ? 1 : 0, C = [0.9, 0.87, 0.78];   // (paler than the builder's: washed inland dune sand)
-            p.push([x, T.hy[i] + y, z]); c.push(C.map((w, a) => lerp(w, LIP[a], f * 0.75) * v)); u.push([at * T.ds / 34, o / 3.2]); });   // (the picture drawn out along the track: the rake's lines)
+            p.push([x, mix(T.hy, i0, j0, u0) + y, z]); c.push(C.map((w, a) => lerp(w, LIP[a], f * 0.75) * v)); u.push([at * T.ds / 34, o / 3.2]); });   // (the picture drawn out along the track: the rake's lines)
           if (side < 0) { p.reverse(); c.reverse(); u.reverse(); }
           const r = g.b.row(p, c, u); g.last[side] = [at, r]; return r;
         };
-        const a = row(i0, A, i0), b = row(j0, B, i1); g.b.link(a, b, 0, 3); if (A && B) st.pesek += (A[1] - A[0]) * (i1 - i0) * T.ds;
+        let a; if (A && B) { a = row(A, i0); g.b.link(a, row(B, i1), 0, 3); st.pesek += (A[1] - A[0]) * T.ds; continue; }
+        // the last step of a strip: its half ellipse goes on to its tip, so the end is round and not cut across or pointed (sandStrips has it to its last sample)
+        const r = A || B, m = (r[0] + r[1]) / 2, h = (r[1] - r[0]) / 2, D = [1, 0.7, 0.42, 0.2, 0.06, 0], fe = (d) => { const t = 1 - d * T.ds / 12; return Math.sqrt(1 - t * t); };
+        for (const d of A ? D : D.slice().reverse()) { const f = Math.max(0.02, h * fe(d) / fe(1)), n = row([m - f, m + f], A ? i0 + 1 - d : i0 + d); if (a != null) g.b.link(a, n, 0, 3); a = n; }
       }
     }
     for (const g of ch.values()) { const m = new THREE.Mesh(g.b.geometry(), mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'pesek'; root.add(m); }
@@ -372,18 +392,26 @@
       } else if (side * o > 0 && m > sa - 3 && m < sb + 3 && d > Math.max(2.6, (front || 0) - bar) - 1.6 && d < Math.max(2.6, (front || 0) - bar) + rows * 0.95 + 2.5) return true;
       return false;
     };
+    const LEAST = 10;   // (m: what the openings leave of a fence, shorter than this, is left out: a lone panel in the grass looked like a mistake)
     const fg = new GB(true), keep = (x, z) => { const i = T.nearestIdx(x, z), o = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; return Math.abs(o) > (o > 0 ? T.br[i] : T.bl[i]) + 2.5 && !T.pitAt(i * T.ds) && !inStand(i, o); };
     for (const f of (sk.fence || []).concat(sk.fence2 || [])) {   // a fence: chain link 2 m high (the debris fences' picture), a post every 3 m; def.sk.fence2: the same one farther off, round the paddock and the car parks
-      let acc = 0;
+      let acc = 0; const G = [];
       for (let k = 2; k < f.length; k += 2) {
         const ax = f[k - 2], az = f[k - 1], bx = f[k], bz = f[k + 1], L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(L / 3));
         for (let q = 0; q < n; q++) {
           const x0 = ax + (bx - ax) * q / n, z0 = az + (bz - az) * q / n, x1 = ax + (bx - ax) * (q + 1) / n, z1 = az + (bz - az) * (q + 1) / n, d = L / n;
-          if (!keep(x0, z0) || !keep(x1, z1) || open(x0, z0) || open(x1, z1) || open((x0 + x1) / 2, (z0 + z1) / 2)) { acc += d; continue; }
-          const y0 = nrGround(x0, z0), y1 = nrGround(x1, z1), u0 = acc / 2.5, u1 = (acc + d) / 2.5, ins = [(x0 + x1) / 2 - (z1 - z0), y0 + 1, (z0 + z1) / 2 + (x1 - x0)];
+          if (!keep(x0, z0) || !keep(x1, z1) || open(x0, z0) || open(x1, z1) || open((x0 + x1) / 2, (z0 + z1) / 2)) { acc += d; G.push(null); continue; }
+          G.push([x0, z0, x1, z1, d, acc, Math.atan2(bz - az, bx - ax)]); acc += d;
+        }
+      }
+      for (let a = 0; a < G.length; a++) {
+        if (!G[a]) continue; let b = a, l = 0; while (b < G.length && G[b]) l += G[b++][4];
+        if (l < LEAST && b - a < G.length) { a = b; continue; }
+        for (; a < b; a++) {
+          const [x0, z0, x1, z1, d, acc, rot] = G[a], y0 = nrGround(x0, z0), y1 = nrGround(x1, z1), u0 = acc / 2.5, u1 = (acc + d) / 2.5, ins = [(x0 + x1) / 2 - (z1 - z0), y0 + 1, (z0 + z1) / 2 + (x1 - x0)];
           fg.quadO([x0, y0 + 0.05, z0], [x1, y1 + 0.05, z1], [x1, y1 + 2.05, z1], [x0, y0 + 2.05, z0], [1, 1, 1], ins, [[u0, 0], [u1, 0], [u1, 0.8], [u0, 0.8]]);
-          box(scen.get(x0, z0), x0, y0 - 0.2, z0, 0.08, 2.35, 0.08, Math.atan2(bz - az, bx - ax), [0.58, 0.6, 0.62]);
-          acc += d; st.fence += d;
+          box(scen.get(x0, z0), x0, y0 - 0.2, z0, 0.08, 2.35, 0.08, rot, [0.58, 0.6, 0.62]);
+          st.fence += d;
         }
       }
     }
@@ -407,6 +435,7 @@
     for (const [x, z] of sk.jambor || []) { mast(scen.get(x, z), x, nrGround(x, z), z, 40); exclPush(x, z, 4); st.mast = 1; }   // (no height in OSM: 40 m is an estimate)
     heather(ctx, (x, z) => open(x, z) || SAND(x, z) > 0.3, st);
     if (World.ext.silkeborgDan) st.dan = World.ext.silkeborgDan(ctx);   // the race day round the circuit (js/world-silkeborg-dan.js)
+    ctx.scen = blades(scen);   // (for the shared files' tufts after this: below)
     return st;
   }
 
@@ -449,11 +478,26 @@
       verge: (cols, pr, nb, i, side) => {   // the verges inside the barriers sandy where OSM has sand there (the run-offs without a sand trap of the game's)
         const T = API.T, flag = side > 0 ? T.gravR : T.gravL, P = API.NR, n = 7; let f = 0; for (let q = -n; q <= n; q++) f += flag[(i + q + T.N) % T.N] ? 1 / (2 * n + 1) : 0;   // (f: a run-off, eased over 28 m)
         for (let k = 0; k < pr.length; k++) { const o = side * pr[k][0], x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, sa = SAND(x, z) * 0.7;
-          if (f > 0 && Math.abs(o) < (side > 0 ? T.br : T.bl)[i] + 0.9) { const c = cols[k], t = f * (0.45 + 0.5 * sstep(0.3, 0.65, P.n3(x * 1.7 - 40, z * 1.7 + 8))); cols[k] = c.map((v, a) => lerp(v, SOIL[a], t)); }   // (a run-off past the sand: thin grass on sandy soil, patchy)
+          if (f > 0 && Math.abs(o) < (side > 0 ? T.br : T.bl)[i] + 0.9) { const c = cols[k], t = f * (0.45 + 0.5 * sstep(0.3, 0.65, P.n3(x * 1.7 - 40, z * 1.7 + 8))); const b = 0.88 + 0.26 * P.n3(x * 0.55 + 130, z * 0.55 - 20), gr = sstep(0.52, 0.72, P.n3(x * 0.9 - 170, z * 0.9 + 60)) * 0.45; cols[k] = c.map((v, a) => lerp(v, SOIL[a] * b, t * (1 - gr))); }   // (a run-off past the sand: thin grass on sandy soil, patchy)
           if (!(sa > 0)) continue;
           const c = cols[k]; cols[k] = [lerp(c[0], SK_SANDC[0], sa), lerp(c[1], SK_SANDC[1], sa), lerp(c[2], SK_SANDC[2], sa)]; }
       } },
   });
   World.keep('NR', 'silkeborg');   // (its grids kept between its builds; World.build frees the others')
-  World.ext.silkeborg = (scene, tex, opts) => World.ext.rbring(scene, tex, opts);   // (the shared builder: js/world-rbring.js)
+  /* the roadside tufts of the shared files (js/world-chase-bt47.js, bt69, js/world-realizem-bt.js) are five-sided cones: from the car small yellow
+     pyramids. Here every face of such a cone is a blade that leans out from the root, each of its own length, dark at its foot: as many
+     triangles as before, the same places and random draws. Only while this track's extra is built */
+  const hsh = (a, b) => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); };
+  const blade = (g, x, y, z, w, h, a, lo, hi, p, q, wide) => { const c = Math.cos(a), s = Math.sin(a), b = w * wide * (0.8 + 0.5 * p), l = w * (0.6 + 0.8 * q), u = [c * 0.45, 0.87, s * 0.45], f = 0.92 + 0.26 * p, y1 = y + h * (1.2 - 0.6 * q * p);
+    g.triON([x - s * b, y - 0.05, z + c * b], [x + s * b, y - 0.05, z - c * b], [x + c * l, y1, z + s * l], u, u, u, [x, y - 3, z], lo, lo, [hi[0] * f, hi[1] * f, hi[2] * f]); };
+  const spray = (n, wide, dk) => (g, x, y, z, w, h, col, R) => { const rot = R() * TAU, lo = col.map(v => v * dk);
+    for (let i = 0; i < n; i++) { const p = hsh(x + i, z), q = hsh(z - i, x); blade(g, x, y, z, w, h, rot + (i + (p - 0.5) * 0.7) / n * TAU, lo, col, p, q, wide); } };
+  const skSnop = spray(5, 0.2, 0.6), skBush = spray(6, 0.42, 0.62);
+  const blades = (scen) => { const M = new Map(); return Object.assign(Object.create(scen), { get(x, z) {   // (js/world-realizem-bt.js makes its cones itself: a low cone's face, apex second over its own axis, becomes a blade; everything else as it is)
+    const g = scen.get(x, z); if (!M.has(g)) M.set(g, Object.assign(Object.create(g), { triON(...v) { const [a, t, c, , , , I, lo, hi] = v, h = t[1] - a[1];
+      if (!(a[1] === c[1] && h > 0 && h < 0.8 && I[0] === t[0] && I[2] === t[2])) return g.triON(...v);
+      const w = Math.hypot(a[0] - t[0], a[2] - t[2]), p = hsh(a[0], c[2]), q = hsh(c[0], a[2]); blade(g, t[0], a[1] + 0.05, t[2], w, h, Math.atan2((a[2] + c[2]) / 2 - t[2], (a[0] + c[0]) / 2 - t[0]) + (p - 0.5) * 0.8, lo, hi, p, q, 0.2); } }));
+    return M.get(g); } }); };
+  const withBlades = (L) => { const all = L.extra; if (all.sk) return; L.extra = function (ctx) { const BT = API.chaseBt || {}, s0 = BT.snop, b0 = BT.bush; BT.snop = skSnop; BT.bush = skBush; try { return all.call(this, ctx); } finally { BT.snop = s0; BT.bush = b0; } }; L.extra.sk = true; };
+  World.ext.silkeborg = (scene, tex, opts) => { withBlades(API.rbLook.silkeborg); return World.ext.rbring(scene, tex, opts); };   // (the shared builder: js/world-rbring.js)
 })();

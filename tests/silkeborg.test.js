@@ -138,6 +138,21 @@ const pts2 = (p) => { const o = []; for (let k = 0; k < p.length; k += 2) o.push
     !bad && m > 700 && sandW / roW > 0.15 && sandW / roW < 0.6 && bare > 0 && step < 2.5 && !def.traps,
     `${Math.round(m)} m of traps, ${(sandW / roW * 100).toFixed(0)} % of the run-offs' ground, ${(bare / roS * 100).toFixed(0)} % of their length without sand, step ${step.toFixed(2)} m, ds ${T.ds.toFixed(2)}, bad ${bad}`);
 }
+// 5f. how the strips and the tufts look from the car: no slivers, no cut or kinked edges, the shared files' grass and flowers off the sand, their cones drawn as blades, the asphalt off the lap up to the road's edge
+{
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../js/world-silkeborg.js'), 'utf8'), a = src.indexOf('  const inPoly ='), b = src.indexOf('  function sandTraps(');
+  const strips = new Function(src.slice(a, b) + '; return sandStrips;')(); let short = 1e9, thin = 1e9, tip = 0, kink = 0;
+  for (const side of [-1, 1]) {
+    const E = strips(T, side), N = T.N;
+    for (let i = 0; i < N; i++) if (E[i] && !E[(i - 1 + N) % N]) {
+      let n = 0, W = 0; while (n < N && E[(i + n) % N]) { const q = E[(i + n) % N], p = E[(i + n - 1 + N) % N]; W = Math.max(W, q[1] - q[0]); if (p && n > 9 && E[(i + n + 9) % N]) kink = Math.max(kink, Math.abs(q[0] - p[0])); n++; }
+      short = Math.min(short, n * T.ds); thin = Math.min(thin, W); for (const j of [i, (i + n - 1) % N]) tip = Math.max(tip, (E[j][1] - E[j][0]) / W);
+    }
+  }
+  check('the strips of sand: none under 14 m long or 1.5 m wide, their ends at most 0.7 of the width, the inner edge moving under 0.8 m from sample to sample between the ends; the shared tufts off the sand and drawn as blades, put back after the build',
+    short >= 14 && thin >= 1.5 && tip <= 0.7 && kink < 0.8 && /API\.skSand = \(x, z\) => onStrip/.test(src) && /ctx\.out\.cestaKrogi/.test(src) && /finally \{ BT\.snop = s0; BT\.bush = b0; \}/.test(src),
+    `shortest ${short.toFixed(0)} m, narrowest ${thin.toFixed(1)} m, ends ${tip.toFixed(2)}, inner edge ${kink.toFixed(2)} m`);
+}
 // 6. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md)
 const race = (rain) => {
   const orig = Math.random; Math.random = seeded(3);
