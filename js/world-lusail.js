@@ -370,17 +370,47 @@
   // the kerbs maroon and white, in slanting stripes half a metre wide (the photographs of 2016-2021; the shared ones red and white in 1 m blocks);
   // one picture is 2 m of the kerb, its slant closing on itself
   const LU_MAR = '#7d1a35';
+  // and on 16 m of it (LU_CURB pictures' lengths in one, the paint worn: round 5, by eye) the rubber that tyres leave along it, thickest by the
+  // track, scuffs across, chips in the paint down to the concrete and the dust in the outer corner
+  const LU_CURB = 8;
   function luCurb() {
-    const W = 64, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    const W = 64, P = 256, H = P * LU_CURB, R = rng(9351), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
     x.fillStyle = '#f1eee6'; x.fillRect(0, 0, W, H); x.fillStyle = LU_MAR;
-    for (let k = -1; k < 3; k++) { const y = k * 128; x.beginPath(); x.moveTo(0, y); x.lineTo(W, y + 48); x.lineTo(W, y + 112); x.lineTo(0, y + 64); x.fill(); }
-    const g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.75, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.28)');
+    for (let k = -1; k < 2 * LU_CURB + 1; k++) { const y = k * 128; x.beginPath(); x.moveTo(0, y); x.lineTo(W, y + 48); x.lineTo(W, y + 112); x.lineTo(0, y + 64); x.fill(); }
+    const wrap = (y, h, f) => { f(y); if (y + h > H) f(y - H); if (y - h < 0) f(y + H); };   // (what runs over the picture's end goes on at its start)
+    for (let k = 0; k < 26 * LU_CURB; k++) {   // chips: bare concrete
+      const y = R() * H, u = R() * W, r = 0.8 + R() * R() * 3.4, h = r * (1.5 + 3 * R()); x.fillStyle = `rgba(150,145,135,${0.25 + 0.4 * R()})`;
+      wrap(y, h, (q) => { x.beginPath(); x.ellipse(u, q, r, h, 0.4 * (R() - 0.5), 0, 7); x.fill(); });
+    }
+    x.lineCap = 'round';
+    for (let k = 0; k < 7 * LU_CURB; k++) {   // rubber: long streaks along the kerb, bent off it at one end
+      const y = R() * H, h = 90 + R() * 330, u = W * (0.04 + 0.8 * R() * R()), v = u + W * (R() - 0.35) * 0.3; x.strokeStyle = `rgba(22,20,22,${0.07 + 0.17 * R()})`; x.lineWidth = 3 + R() * 9;
+      wrap(y, h, (q) => { x.beginPath(); x.moveTo(u, q); x.quadraticCurveTo(u, q + h * 0.6, v, q + h); x.stroke(); });
+    }
+    const g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(20,18,20,0.2)'); g.addColorStop(0.35, 'rgba(20,18,20,0.03)'); g.addColorStop(0.7, 'rgba(120,100,70,0.05)'); g.addColorStop(1, 'rgba(110,92,62,0.4)');
     x.fillStyle = g; x.fillRect(0, 0, W, H);
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.userData = { luCurb: true }; return t;
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 1 / LU_CURB); t.anisotropy = 4; t.userData = { luCurb: true }; return t;
+  }
+  // the dust and the sun on all that lies flat and is painted by vertex colours alone (the pit building's and the houses' roofs, the stands' steps,
+  // the walls' tops, the white lines): faint blotches of sand and a fine grain, walls and all that is green or dark left clean. In the shader, no extra draw
+  function luFlat(m) {
+    if (!m || m.userData.luFlat) return; m.userData.luFlat = true;
+    m.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vLuW; varying float vLuD, vLuN;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvLuW = (modelMatrix * vec4(transformed, 1.0)).xz; vLuD = -mvPosition.z; vLuN = normal.y;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLuN;\n' + LU_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
+        if (vLuN > 0.9) {
+          vec3 c = diffuseColor.rgb; float pale = smoothstep(0.25, 0.6, min(c.r, c.g)), near = 1.0 - smoothstep(45.0, 130.0, vLuD);
+          float n1 = luNoise(vLuW * 0.16 + 9.0) * 0.6 + luNoise(vLuW * 0.53 + 4.7) * 0.4, n2 = luNoise(vLuW * 2.3 + 1.9) * 0.5 + luNoise(vLuW * 7.1 + 6.1) * 0.5;
+          c = mix(c, vec3(0.72, 0.65, 0.52) * dot(c, vec3(0.42)), pale * (0.04 + 0.26 * smoothstep(0.3, 0.95, n1 + (n2 - 0.5) * 0.2 * near)));
+          diffuseColor.rgb = c * (1.0 - pale * 0.09 * near * smoothstep(0.45, 0.9, n2));
+        }`);
+    };
+    m.customProgramCacheKey = () => 'luFlat'; m.needsUpdate = true;
   }
   // the paint of the photographs: the concrete walls' tops in maroon and white blocks 4 m long, the length of a board on them; white lines across
   // the artificial grass on the stand's side of the main straight. All of it in the scenery's own chunks: no draw call of its own
-  function luPaint({ scen, root, out }) {
+  function luPaint({ scen, root, out, matV }) {
     const T = API.T, N = T.N, M = [0.36, 0.06, 0.13], W = [0.93, 0.93, 0.91], at = (i, side, o, y) => { const k = (i + N) % N; return [T.px[k] + T.nx[k] * side * o, T.hy[k] + y, T.pz[k] + T.nz[k] * side * o]; };
     for (const side of [-1, 1]) { const bar = side > 0 ? T.br : T.bl;
       for (let i = 0; i < N; i++) { const j = (i + 1) % N; if (out.barKind(i, side) !== 1 || out.barKind(j, side) !== 1) continue;
@@ -392,6 +422,7 @@
       for (let q = 0; q < 3; q++) { const a = at(k, -1, O[q], y(O[q])), b = at(k, -1, O[q + 1], y(O[q + 1])), sh = (p, d) => [p[0] + tx * d, p[1], p[2] + tz * d]; scen.get(a[0], a[2]).quadUp(sh(a, -1), sh(b, -1), sh(b, 1), sh(a, 1), [W, W, W, W]); }
     }
     root.traverse((o) => { const m = o.material; if (m && m.map && m.map.userData && m.map.userData.luCurb) m.userData.wet = true; });   // (Render finds what the rain darkens by the shared kerb's picture; this one by its mark)
+    luFlat(matV); root.traverse((o) => { const m = o.material; if (m && m.isMeshLambertMaterial && !m.map && m.vertexColors && !m.transparent && !o.isInstancedMesh) luFlat(m); });
   }
   // the small marks on the verge and the run-offs (round 3): the artificial grass in strips along the track, every second a shade paler; on the
   // run-offs' asphalt the lanes it was laid in, the tyre marks of cars that ran wide and the sand blown in along the barrier. Soft-edged,

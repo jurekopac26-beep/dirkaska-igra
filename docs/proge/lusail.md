@@ -45,3 +45,7 @@ Dirkališče v ravni obalni puščavi severno od Dohe pri novem mestu Lusail, v 
   - po puščavi vodijo tu in tam bledi pari kolesnic (ne po zelenicah in sivih parkiriščih);
   - zalivane zelenice so manj kričeče zelene; umetna trava ob stezi ostane taka kot v krogu 2.
   - Vse je v senčilnikih: klici risanja in oglišča ostanejo enaki kot v krogu 3.
+- **Materiali od blizu** (27. 12. 2026, krog 5; samo slika, vožnja enaka; `luCurb` in `luFlat` v `js/world-lusail.js`). Barvi in poševni pasovi robnikov so po fotografijah kot v krogu 2, obraba je **na oko, brez vira**.
+  - robniki so obrabljeni: ob stezi temne sledi gume, na barvi odkruški do betona, v zunanjem kotu prah; slika robnika se ponovi šele na 16 m (prej na 2 m);
+  - na strehah in drugih svetlih vodoravnih ploskvah je tanka, komaj opazna plast prahu; stene, barve sedežev in črte ob stezi ostanejo čiste;
+  - klici risanja in oglišča ostanejo enaki kot v krogu 4.
