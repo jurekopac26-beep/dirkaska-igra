@@ -269,16 +269,20 @@
       })), rob2 = (E, meja) => soft(E && meja ? E.map((S, si) => S.map((v, i) => (v > 0 ? Math.min(v, (si ? T.br : T.bl)[i] - 0.7 - w - T.curbW) : 0))) : E), GS = soft(rob2(T.gstrip, true)), G0 = soft(rob2(T.gstrip0));   // (twice over, the outer one held inside the barrier first: no corners where a slope changes)
       // the ends of the gravel and of the paved run-offs drawn round instead of cut square across: fE the share (0-1) of its width a strip has at
       // sample i, a quarter circle over the last metres (the look only: what the cars drive on, Core's strips, stays as it was)
-      const fE = (on, i, m) => { const n = Math.ceil(m / ds); let q = 1; while (q < n && on[(i + q) % N] > 0 && on[(i - q + N) % N] > 0) q++; const u = 1 - Math.min(1, (q - 0.5) / n); return Math.sqrt(Math.max(0, 1 - u * u)); };
+      const fE = (on, i, m, r = 0.5) => { const n = Math.ceil(m / ds); let q = 1; while (q < n && on[(i + q) % N] > 0 && on[(i - q + N) % N] > 0) q++; const u = 1 - Math.min(1, (q - r) / n); return Math.sqrt(Math.max(0, 1 - u * u)); };   // (r 1: closed to a point at its last sample)
       if (GS) for (let si = 0; si < 2; si++) { const on = T.gstrip[si]; for (let i = 0; i < N; i++) { if (!(GS[si][i] > 0)) continue;
-        const f = fE(on, i, 9); if (f >= 1) continue; const a = G0 ? G0[si][i] : 0, b = GS[si][i], c = a > 1 ? (a + b) / 2 : a;   // (from the kerb out: its outer edge comes in; a strip further out closes to its middle)
-        GS[si][i] = c + (b - c) * f; if (G0) G0[si][i] = c - (c - a) * f; } }
+        const f = fE(on, i, 9, 1); if (f >= 1) continue; const a = G0 ? G0[si][i] : 0, b = GS[si][i], c = a > 1 ? (a + b) / 2 : a;   // (from the kerb out: its outer edge comes in; a strip further out closes to its middle)
+        GS[si][i] = Math.max(0.01, c + (b - c) * f); if (G0) G0[si][i] = c - (c - a) * f; } }
       const roC = (p) => { const k = 1.06 + P.n3(p[0], p[2]) * 0.1; return [k, k * 0.99, k * 0.97]; };   // (the paler tone, in broad patches)
       for (const side of [-1, 1]) {
         const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl, K = kerb[side2(side)], S2 = GS ? GS[side2(side)] : null, S0 = G0 && G0[side2(side)], U = UP[side2(side)];
         const KE = new Float32Array(N), nE = Math.ceil(12 / ds);   // the kerb's width beside each sample, eased over 12 m past a kerb's end: the green band's outer edge runs on without a step
         for (let i = 0; i < N; i++) { let m = nE; for (let q = 1 - nE; q < nE; q++) if (K[(i + q + N) % N]) m = Math.min(m, Math.abs(q)); KE[i] = T.curbW * sstep(nE, 0, m); }
         const FE = new Float32Array(N); for (let i = 0; i < N; i++) if (flag[i]) FE[i] = fE(flag, i, 14);
+        // the green band's own width at each sample (0: none there), its ends drawn in over the last metres like the run-offs', not cut square
+        const GW = new Float32Array(N), nG = Math.ceil(9 / ds);
+        for (let i = 0; i < N; i++) if (flag[i]) { const a = w + (K[i] ? T.curbW : 0.05), gr = S2 && S2[i] > 0, m = gr ? Math.min(w + T.curbW + (S0 ? S0[i] : 0), bar[i] - 0.7) : lerp(a + 0.1, bar[i] - 0.7, FE[i]); GW[i] = Math.max(0, Math.min(m, w + 2.45 + KE[i]) - a); }
+        const GF = GW.map((v, i) => { if (v < 0.2) return 0; let q = 1; while (q < nG && GW[(i + q) % N] >= 0.2 && GW[(i - q + N) % N] >= 0.2) q++; const u = 1 - Math.min(1, (q - 1) / nG); return Math.sqrt(Math.max(0, 1 - u * u)); });
         // the green paint, on the asphalt's own grain: worn in patches, greyed by rubber and dust toward the road
         const grC = (p, o) => { const n = clamp(P.n3(p[0] * 2.1, p[2] * 2.1) + 0.5, 0, 1), m = P.n3(p[0] * 0.45, p[2] * 0.45), t = clamp(0.06 + 0.5 * n * n + (o ? 0 : 0.14), 0, 0.6), k = 0.98 + m * 0.16; return [lerp(0.42, 0.86, t) * k, lerp(1.62, 1.02, t) * k, lerp(0.68, 0.9, t) * k]; };
         for (let i = 0; i < N; i++) {
@@ -291,7 +295,7 @@
             rc.get(a[0], a[2]).quadUp(a, b, c, d, [roC(a), roC(b), roC(c), roC(d)], [uvp(a), uvp(b), uvp(c), uvp(d)]); };
           let sI = inI, sJ = inJ;   // where the pale asphalt starts: past the green band (side by side, not overlapping)
           const mI = grv ? rim(i, gI) : outI, mJ = grv ? rim(j, gJ) : outJ;   // (and where it ends: at the gravel, or near the barrier)
-          if (flag[i] && flag[j] && mI > inI + 0.2 && mJ > inJ + 0.2) { sI = Math.min(mI, w + 2.45 + KE[i]); sJ = Math.min(mJ, w + 2.45 + KE[j]); const a = Pt(i, side * inI, yI), b = Pt(i, side * sI, yI), c = Pt(j, side * sJ, yJ), d = Pt(j, side * inJ, yJ), uvp = (p) => [p[0] / 8, -p[2] / 8];
+          if (flag[i] && flag[j] && mI > inI + 0.2 && mJ > inJ + 0.2) { sI = lerp(inI, Math.min(mI, w + 2.45 + KE[i]), GF[i]); sJ = lerp(inJ, Math.min(mJ, w + 2.45 + KE[j]), GF[j]); const a = Pt(i, side * inI, yI), b = Pt(i, side * sI, yI), c = Pt(j, side * sJ, yJ), d = Pt(j, side * inJ, yJ), uvp = (p) => [p[0] / 8, -p[2] / 8];
             rc.get(a[0], a[2]).quadUp(a, b, c, d, [grC(a, 0), grC(b, 1), grC(c, 1), grC(d, 0)], [uvp(a), uvp(b), uvp(c), uvp(d)]); }
           if (!grv) tar(sI, sJ, outI, outJ);
           else { if (gI > 0 || gJ > 0) tar(sI, sJ, mI, mJ); tar(rim(i, S2[i]), rim(j, S2[j]), outI, outJ); }   // (up to the gravel, and past it)
@@ -331,10 +335,10 @@
           for (let i = 0; i < N; i++) {
             const j = (i + 1) % N; if (!(S2[i] > 0) || !(S2[j] > 0)) continue;
             const oI = Math.min(o0 + S2[i], bar[i] - 0.7), oJ = Math.min(o0 + S2[j], bar[j] - 0.7); const aI = o0 + (S0 ? S0[i] : 0), aJ = o0 + (S0 ? S0[j] : 0);   // (its inner edge)
-            if (oI < aI + 1 || oJ < aJ + 1) continue;
-            const A = Pt(i, side * (aI + 0.6), 0.036 + U[i]), B = Pt(i, side * oI, 0.036 + U[i]), C = Pt(j, side * oJ, 0.036 + U[j]), D = Pt(j, side * (aJ + 0.6), 0.036 + U[j]);
+            if (oI < aI + 1 && oJ < aJ + 1) continue; const eI = Math.min(aI + 0.6, oI), eJ = Math.min(aJ + 0.6, oJ);   // (the concrete edge's far side: to the tip at a strip's end)
+            const A = Pt(i, side * eI, 0.036 + U[i]), B = Pt(i, side * oI, 0.036 + U[i]), C = Pt(j, side * oJ, 0.036 + U[j]), D = Pt(j, side * eJ, 0.036 + U[j]);
             gs.get(A[0], A[2]).quadUp(A, B, C, D, [gcA(A, 0), gcA(B, 1), gcA(C, 1), gcA(D, 0)], [uvg(A), uvg(B), uvg(C), uvg(D)]);
-            gp.quadUp(Pt(i, side * aI, 0.038 + U[i]), Pt(i, side * (aI + 0.6), 0.038 + U[i]), Pt(j, side * (aJ + 0.6), 0.038 + U[j]), Pt(j, side * aJ, 0.038 + U[j]), new Array(4).fill(pcA(i, side2(side))));   // (the concrete edge: cast in pieces of ~6 m, each its own tone)
+            gp.quadUp(Pt(i, side * aI, 0.038 + U[i]), Pt(i, side * eI, 0.038 + U[i]), Pt(j, side * eJ, 0.038 + U[j]), Pt(j, side * aJ, 0.038 + U[j]), new Array(4).fill(pcA(i, side2(side))));   // (the concrete edge: cast in pieces of ~6 m, each its own tone)
           }
         }
         gs.addTo(root, new THREE.MeshLambertMaterial({ map: ownTex(API.rbGravelTex()), vertexColors: true }), false, true); addM(gp, lMat);
@@ -511,6 +515,21 @@
       for (let j = 0; j < o.length; j++) { const [ax, az] = o[j], [ex, ez] = o[(j + 1) % o.length]; m = Math.max(m, s * ((x - ax) * (ez - az) - (z - az) * (ex - ax)) / Math.hypot(ex - ax, ez - az)); } return m < r; });
     const pitZone = (x, z) => { if (!def.pit) return false; const i = T.nearestIdx(x, z), lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], d = dS(i * ds), dd = d > L / 2 ? d - L : d;
       return lat > 0 && lat < 80 && dd > def.pit[1] - 20 && dd < def.pit[2] + 20; };
+    // a flat roof as laid: the membrane in lanes 2.4 m wide along the building, each its own tone, greyed in broad patches and darker with dirt where
+    // the water stands along the edge (o: its convex outline in the world, y its height, col its tone, which stays the same on the whole)
+    const krov = (g, o, y, ang, col) => {
+      const ca = Math.cos(ang), sa = Math.sin(ang), q = o.map(([x, z]) => [ca * x + sa * z, -sa * x + ca * z]), vs = q.map(e => e[1]), v0 = Math.min(...vs), v1 = Math.max(...vs);
+      const cut = (v) => { let a = 1e9, b = -1e9; for (let j = 0; j < q.length; j++) { const [ax, ay] = q[j], [bx, by] = q[(j + 1) % q.length];
+        if ((ay - v) * (by - v) > 1e-9) continue; if (Math.abs(ay - by) < 1e-6) { a = Math.min(a, ax, bx); b = Math.max(b, ax, bx); continue; } const u = ax + (bx - ax) * (v - ay) / (by - ay); a = Math.min(a, u); b = Math.max(b, u); } return [a, b]; };
+      const rows = [v0, v1, ...vs]; if (v1 - v0 > 3) rows.push(v0 + 0.9, v1 - 0.9); for (let v = v0 + 2.4; v < v1 - 1; v += 2.4) rows.push(v);
+      rows.sort((a, b) => a - b); const R1 = rows.filter((v, j) => !j || v - rows[j - 1] > 0.02);
+      for (let j = 0; j < R1.length - 1; j++) { const A = cut(R1[j] + 1e-4), B = cut(R1[j + 1] - 1e-4), n = Math.max(1, Math.round(Math.max(A[1] - A[0], B[1] - B[0]) / 9)), lane = 0.95 + 0.1 * crH(Math.floor(((R1[j] + R1[j + 1]) / 2 - v0) / 2.4), v0, 71);
+        const at = (E, f, v) => { const u = lerp(E[0], E[1], f), x = ca * u - sa * v, z = sa * u + ca * v; return [x, y, z]; };
+        const tone = (p, f, v) => { const e = f < 1e-6 || f > 1 - 1e-6 || v - v0 < 0.05 || v1 - v < 0.05, k = lane * (1 + P.n3(p[0] * 0.5, p[2] * 0.5) * 0.16) * (e ? 0.8 : 1); return [col[0] * k, col[1] * k, col[2] * k * 0.99]; };
+        for (let m = 0; m < n; m++) { const a = at(A, m / n, R1[j]), b = at(A, (m + 1) / n, R1[j]), c = at(B, (m + 1) / n, R1[j + 1]), d = at(B, m / n, R1[j + 1]);
+          g.quadUp(a, b, c, d, [tone(a, m / n, R1[j]), tone(b, (m + 1) / n, R1[j]), tone(c, (m + 1) / n, R1[j + 1]), tone(d, m / n, R1[j + 1])]); } }
+    };
+    const krovP = (g, x, y, z, L, W, ang, col) => { const ca = Math.cos(ang), sa = Math.sin(ang); krov(g, [[-L / 2, -W / 2], [L / 2, -W / 2], [L / 2, W / 2], [-L / 2, W / 2]].map(([a, b]) => [x + ca * a - sa * b, z + sa * a + ca * b]), y + 0.03 * crH(x, z, 73), ang, col); };   // (a rectangle; its height a hair apart from its neighbour's)
     const SEATS = [[0.14, 0.3, 0.62], [0.72, 0.14, 0.14], [0.9, 0.72, 0.12], [0.2, 0.5, 0.3]];
     // (the houses: the builder of js/world-stavbe.js with Belgium's kit, where the track has it; the halls, the grandstands and the pits stay here)
     const HS = World.stavbe ? World.stavbe.setup({ Chunks, list: def.bld || [], T, near: nrNear, gH: nrGround }) : null; let bi = -1;
@@ -531,8 +550,8 @@
             if (o.some(([a, b]) => { const n = nrNear(a, b); return n.i >= 0 && n.dd < 1.5; })) continue;
             const mn = [0, 1].map((k) => Math.min(...q.map((e) => e[k]))), mx = [0, 1].map((k) => Math.max(...q.map((e) => e[k]))), mu = (mn[0] + mx[0]) / 2, mv = (mn[1] + mx[1]) / 2, cx = bx + ca * mu - sa * mv, cz = bz + sa * mu + ca * mv;
             for (let j = 0; j < o.length; j++) { const [ax, az] = o[j], [ex, ez] = o[(j + 1) % o.length];
-              gg.quadO([ax, nrGround(ax, az) - 0.6, az], [ex, nrGround(ex, ez) - 0.6, ez], [ex, yT, ez], [ax, yT, az], wall, [cx, yT, cz]);
-              gg.triUp([cx, yT, cz], [ax, yT, az], [ex, yT, ez], [roof, roof, roof]); }
+              gg.quadO([ax, nrGround(ax, az) - 0.6, az], [ex, nrGround(ex, ez) - 0.6, ez], [ex, yT, ez], [ax, yT, az], wall, [cx, yT, cz]); }
+            krov(gg, o, yT, ang, roof);
             halls.push(o); CR.block(cx, cz, mx[0] - mn[0], mx[1] - mn[1], ang); exclPush(cx, cz, Math.hypot(mx[0] - mn[0], mx[1] - mn[1]) / 2 + 1); continue;
           }
           const cs = [[l / 2, w / 2], [l / 2, -w / 2], [-l / 2, w / 2], [-l / 2, -w / 2], [0, 0]].map(([a, b]) => [x + ca * a - sa * b, z + sa * a + ca * b]);
@@ -559,18 +578,19 @@
         box(g, bx - sa * rb, ry, bz + ca * rb, Lb + 0.6, 0.35, rW, ang, [0.72, 0.74, 0.78], [0.93, 0.94, 0.95]);   // the roof
         box(g, bx - sa * (rb + fa * rW / 2), ry - 0.9, bz + ca * (rb + fa * rW / 2), Lb + 0.6, 0.9, 0.12, ang, [0.07, 0.18, 0.42], null, true);   // its fascia (the circuit's blue)
         exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 8); nStands++;
-      } else if (k === 3) {   // the support pits' buildings: garages open to their lane, offices with a glass front above, a flat roof
+      } else if (k === 3) { const STREHA3 = [0.66, 0.67, 0.7];   // the support pits' buildings: garages open to their lane, offices with a glass front above, a flat roof
         const n = nrNear(bx, bz), i = n.i >= 0 ? n.i : T.nearestIdx(bx, bz), fa = ((T.px[i] - bx) * -sa + (T.pz[i] - bz) * ca) > 0 ? 1 : -1;   // +1: the lane side is the local +b side
         const hh = H || 9.2, fb = fa * (Wb / 2 + 0.05), fx = bx - sa * fb, fz = bz + ca * fb;
         box(g, bx, y0 - 0.4, bz, Lb, hh + 0.4, Wb, ang, [0.88, 0.89, 0.9], [0.6, 0.61, 0.64]);
         for (let a = -Lb / 2 + 2.3; a < Lb / 2 - 1.8; a += 4.6) box(g, fx + ca * a, y0, fz + sa * a, 3.6, 3.7, 0.14, ang, [0.16, 0.17, 0.2], null, true);   // garage openings
         box(g, fx, y0 + 5.0, fz, Lb - 0.5, 2.8, 0.14, ang, [0.22, 0.3, 0.4], [0.3, 0.37, 0.46], true);   // the glass front of the first floor
         box(g, bx, y0 + hh, bz, Lb + 0.3, 0.35, Wb + 0.3, ang, [0.72, 0.73, 0.75], [0.66, 0.67, 0.7]);   // roof edge
+        krovP(g, bx, y0 + hh + 0.37, bz, Lb - 0.5, Wb - 0.5, ang, STREHA3);
         exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 4);
       } else if (k === 1) {   // hall: metal walls, a flat roof
         const hh = H || 8 + R() * 3, wc = vary([0.6, 0.64, 0.7], R, 0.12);
         if (H > 0 && H < 4) R();   // (a booth's height is the LiDAR's now; its old draw is kept, so that the camps and cars further on stay where they were)
-        box(g, bx, y0 - 0.4, bz, Lb, hh + 0.4, Wb, ang, wc, [0.46, 0.48, 0.52]);
+        box(g, bx, y0 - 0.4, bz, Lb, hh + 0.4, Wb, ang, wc, [0.46, 0.48, 0.52]); if (Lb > 6 && Wb > 5) krovP(g, bx, y0 + hh + 0.02, bz, Lb - 0.4, Wb - 0.4, ang, [0.46, 0.48, 0.52]);
         if (hh > 9) for (const sd of [1, -1]) {   // (the hotel above La Source, three floors as high as the LiDAR's roof: a band of windows on each floor of both long sides)
           const fb = sd * (Wb / 2 + 0.05), fx = bx - sa * fb, fz = bz + ca * fb;
           for (let fl = 0; fl < Math.floor(hh / 3.3); fl++) box(g, fx, y0 + 1.1 + fl * 3.3, fz, Lb - 1.2, 1.5, 0.14, ang, [0.22, 0.3, 0.4], [0.3, 0.37, 0.46], true);
@@ -667,15 +687,20 @@
         }
         exclPush(x + ux * 4, z + uz * 4, W / 2 + 4);
       }
-      // the walls (def.zidovi), 1 m over the ground, their tops along it
-      for (const L of def.zidovi || []) for (let k = 0; k < L.length - 2; k += 2) {
-        const ax = L[k], az = L[k + 1], dx = L[k + 2] - ax, dz = L[k + 3] - az, l = Math.hypot(dx, dz), n = Math.max(1, Math.ceil(l / 3)), ex = -dz / l * 0.15, ez = dx / l * 0.15;
-        for (let m = 0; m < n; m++) {
-          const q = [m / n, (m + 1) / n].map(f => { const px = ax + dx * f, pz = az + dz * f; return [px, nrGround(px, pz), pz]; }), I = [(q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2, (q[0][2] + q[1][2]) / 2], g = gp.get(I[0], I[2]);
-          const v = (e, s, h) => [q[e][0] + ex * s, q[e][1] + h, q[e][2] + ez * s];
-          for (const s of [-1, 1]) g.quadO(v(0, s, -0.5), v(1, s, -0.5), v(1, s, 1), v(0, s, 1), cw, I);
-          g.quadO(v(0, -1, 1), v(1, -1, 1), v(1, 1, 1), v(0, 1, 1), ct, I);
-          for (const e of [0, 1]) if ((e ? m === n - 1 && k + 4 >= L.length : !m && !k)) g.quadO(v(e, -1, -0.5), v(e, 1, -0.5), v(e, 1, 1), v(e, -1, 1), cw, I);
+      // the walls (def.zidovi), 1 m over the ground: concrete left out in the weather, darker at its foot and in runs down its faces, every piece its own
+      // tone; the top an even line, the ground's small steps (its cells) smoothed out along the wall
+      for (const L of def.zidovi || []) {
+        const Q = [];
+        for (let k = 0; k < L.length - 2; k += 2) { const ax = L[k], az = L[k + 1], dx = L[k + 2] - ax, dz = L[k + 3] - az, n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 3)); for (let m = 0; m < n; m++) Q.push([ax + dx * m / n, 0, az + dz * m / n]); }
+        Q.push([L[L.length - 2], 0, L[L.length - 1]]); for (const p of Q) p[1] = nrGround(p[0], p[2]);
+        const nQ = Q.length, top = Q.map((p, k) => { let v = 0, c = 0; for (let e = -4; e <= 4; e++) { const o = Q[k + e]; if (o) { v += o[1] * (5 - Math.abs(e)); c += 5 - Math.abs(e); } } return clamp(v / c + 1, p[1] + 0.65, p[1] + 1.5); });
+        const ton = Q.map((p, k) => 0.8 + 0.2 * crH(p[0], p[2], 75) + 0.1 * P.n3(p[0], p[2]));
+        for (let m = 0; m < nQ - 1; m++) {
+          const A = Q[m], B = Q[m + 1], dx = B[0] - A[0], dz = B[2] - A[2], l = Math.hypot(dx, dz) || 1, ex = -dz / l * 0.15, ez = dx / l * 0.15, I = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2], g = gp.get(I[0], I[2]);
+          const v = (e, s, h) => { const q = e ? B : A; return [q[0] + ex * s, h ? top[m + e] : q[1] - 0.5, q[2] + ez * s]; }, c = (e, h) => { const k = ton[m + e] * (h ? 0.94 : 0.5); return [cw[0] * k, cw[1] * k * (h ? 1 : 1.03), cw[2] * k * (h ? 0.98 : 0.86)]; }, t = (e) => ct.map(x => x * ton[m + e] * 0.95);
+          for (const s of [-1, 1]) g.quadO(v(0, s, 0), v(1, s, 0), v(1, s, 1), v(0, s, 1), cw, I, null, [c(0, 0), c(1, 0), c(1, 1), c(0, 1)]);
+          g.quadUp(v(0, -1, 1), v(1, -1, 1), v(1, 1, 1), v(0, 1, 1), [t(0), t(1), t(1), t(0)]);
+          for (const e of [0, 1]) if (e ? m === nQ - 2 : !m) g.quadO(v(e, -1, 0), v(e, 1, 0), v(e, 1, 1), v(e, -1, 1), cw, I, null, [c(e, 0), c(e, 0), c(e, 1), c(e, 1)]);
         }
       }
       ge.addTo(root, gMat, false, true);
