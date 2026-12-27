@@ -34,7 +34,7 @@
   }
   function seTreeGeo(kind) {
     const b = new AB(), R = rng(7110 + kind), sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
-    const pn = [0.15, 0.26, 0.12], oak = [0.23, 0.36, 0.14], BARK = [0.74, 0.36, 0.18], BARKF = [0.24, 0.19, 0.16];
+    const pn = [0.135, 0.215, 0.125], oak = [0.185, 0.27, 0.142], BARK = [0.74, 0.36, 0.18], BARKF = [0.24, 0.19, 0.16];
     if (kind === 0) {   // (the pine: three flat layers, the top one a low cone; the trunks lean and the oaks' fork, dark and stout, as the open photographs of the hill's ring road show them)
       // (the red pine by an open photograph: the bark grey and dark at the foot, orange-red higher up, the crown in flat layers with the trunk seen between them)
       seTrunk(b, 0.05, -0.02, -0.02, -0.05, 0.95, 0.02, 0.036, 3, BARK, BARKF);
@@ -63,6 +63,16 @@
     put(1700, 0.35, (t, q) => { x.fillStyle = g3(t < 0.5 ? 120 + q * 40 : 218 + q * 30, t < 0.5 ? 8 : 12); x.beginPath(); x.ellipse(0, 0, 2.4 + q * 1.6, 1.3 + t * 0.7, 0, 0, TAU); x.fill(); });   // a leaf, ~15 cm with its neighbour
     put(420, 0, (t, q) => { const e = 1 + q * 1.5; x.fillStyle = g3(112, 0); x.beginPath(); x.ellipse(0.7, 0.8, e, e * 0.8, 0, 0, TAU); x.fill(); x.fillStyle = g3(212 + t * 38, 0); x.beginPath(); x.ellipse(0, 0, e, e * 0.8, 0, 0, TAU); x.fill(); });   // a pebble and its shade
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+  }
+  const LIST_M = 5;   // (m on the crown in the leaves' texture)
+  function seListTex() {   // the crowns' leaves, a grey multiplier (256 px = 5 m, tileable, mean ~0.5): clumps of light leaves over dark gaps
+    const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(7121);
+    x.fillStyle = 'rgb(84,84,84)'; x.fillRect(0, 0, S, S);
+    const at = (px, py, m, f) => { for (const ox of px < m ? [0, S] : px > S - m ? [0, -S] : [0]) for (const oy of py < m ? [0, S] : py > S - m ? [0, -S] : [0]) f(px + ox, py + oy); };
+    for (let k = 0; k < 150; k++) { const px = r() * S, py = r() * S, e = 11 + r() * 15, v = Math.round(92 + r() * 40);   // a clump, 0.4-1 m, its light leaves toward the top left
+      for (let n = 0; n < 34; n++) { const a = r() * TAU, d = Math.sqrt(r()) * e, qx = Math.cos(a) * d, qy = Math.sin(a) * d, u = Math.round(v + (qy / e) * 34 + r() * 34), w = 1.5 + r() * 2.2, t = r() * TAU; x.fillStyle = 'rgb(' + u + ',' + u + ',' + u + ')';
+        at(px + qx, py + qy, 32, (X, Y) => { x.beginPath(); x.ellipse(X, Y, w, w * 0.6, t, 0, TAU); x.fill(); }); } }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.flipY = false; return t;
   }
   const BLOK_M = 8;   // (m along the barrier in the blocks' texture: four blocks, each with marks of its own)
   function seBlokTex() {   // the race blocks' concrete, a multiplier over their colours: u along the road, v 0..0.7 up the face, 0.7..1 across the top
@@ -111,6 +121,8 @@
       const pts = [ctr, ...Q.map(p => [ctr[0] + (p[0] - ctr[0]) * 1.2, p[1] + 0.005, ctr[2] + (p[2] - ctr[2]) * 1.2])], r0 = g.row(pts, pts.map((_, k) => [...c, k ? 0 : 0.8]), pts.map(p => [p[0] / 14, -p[2] / 14]));
       for (let q = 0; q < (open ? n - 1 : n); q++) { const u = 1 + q, v = 1 + (q + 1) % n; up(g, ctr, pts[u], pts[v], r0, r0 + u, r0 + v); }
     };
+    // the low growth's bright lawn green, down to the crowns' own dull one (everything that is clearly green; stone, earth and dry grass stay)
+    const zadusi = (k) => { if (!k) return k; const e = clamp((k[1] / (Math.max(k[0], k[2]) + 0.01) - 1.08) / 0.2, 0, 1); if (!e) return k; const y = k[1] * lerp(1, 0.74, e); return [lerp(k[0], y * 0.76, e), y, lerp(k[2], y * 0.5, e), ...k.slice(3)]; };
     const get = (x, z) => {
       const g = scen.get(x, z); let h = wrap.get(g); if (h) return h;
       h = Object.create(g); wrap.set(g, h);
@@ -124,7 +136,9 @@
             return g.triO(a, b, c, m(col), ins, m(cb), m(cc), ...r);
           }
         }
-        return g.triO(a, b, c, col, ins, cb, cc, ...r); };
+        return g.triO(a, b, c, zadusi(col), ins, zadusi(cb), zadusi(cc), ...r); };
+      h.tri = (a, b, c, col, cb, cc, ...r) => g.tri(a, b, c, zadusi(col), zadusi(cb), zadusi(cc), ...r);
+      h.triN = (a, b, c, na, nb, nc, col, cb, cc, ...r) => g.triN(a, b, c, na, nb, nc, zadusi(col), zadusi(cb), zadusi(cc), ...r);
       return h;
     };
     if (B) B.mehka = krpa;
@@ -174,13 +188,13 @@
     const GRASS0 = sStart + 2780, bank = (x, z) => { const kp = Object.assign({}, NRN), n = nrNear(x, z), i = n.i, lat = n.lat; Object.assign(NRN, kp); return i < 0 || lat >= 0 ? 0 : sstep(GRASS0, GRASS0 + 25, i * ds) * sstep(60, 48, -lat); };   // (NRN, nrNear's shared answer, is put back for the caller)
     P.colFn = (x, z, ny, dd, cov, o) => {
       const m = P.n3(x, z), q = P.n4(x, z), fo = nrLCf(x, z, 1), pk = nrLCf(x, z, 2), gb = bank(x, z), se = nrLCf(x, z, 3) * (1 - gb);
-      let r = 0.52 + (m - 0.5) * 0.1, g = 0.56 + (m - 0.5) * 0.08, b = 0.33 + (q - 0.5) * 0.06;
-      const wd = clamp(fo + cov * 0.6, 0, 1), gq = sstep(0.55, 0.9, q);
-      r = lerp(r, lerp(0.43, 0.34, gq) + m * 0.07, wd); g = lerp(g, lerp(0.355, 0.4, gq) + m * 0.06, wd); b = lerp(b, lerp(0.24, 0.2, gq) + m * 0.03, wd);   // (the woods' floor: brown with old leaves, a green patch here and there)
-      const sv = wd * sstep(0.35, 0.05, cov) * sstep(0.42, 0.62, m); r += 0.17 * sv; g += 0.15 * sv; b += 0.06 * sv;   // (lighter and drier where no crown stands over it)
-      r = lerp(r, 0.44 + m * 0.06, pk); g = lerp(g, 0.6 + m * 0.05, pk); b = lerp(b, 0.3, pk);
+      let r = 0.47 + (m - 0.5) * 0.14, g = 0.485 + (m - 0.5) * 0.1, b = 0.315 + (q - 0.5) * 0.06;
+      const wd = clamp(fo + cov * 0.6, 0, 1), gq = sstep(0.42, 0.8, q);
+      r = lerp(r, lerp(0.35, 0.27, gq) + m * 0.06, wd); g = lerp(g, lerp(0.305, 0.325, gq) + m * 0.055, wd); b = lerp(b, lerp(0.23, 0.185, gq) + m * 0.035, wd);   // (the woods' floor: brown with old leaves, a green patch here and there)
+      const sv = wd * sstep(0.35, 0.05, cov) * sstep(0.42, 0.62, m); r += 0.1 * sv; g += 0.1 * sv; b += 0.055 * sv;   // (lighter and drier where no crown stands over it)
+      r = lerp(r, 0.4 + m * 0.08, pk); g = lerp(g, 0.475 + m * 0.06, pk); b = lerp(b, 0.275, pk);
       const pv = se * (1 - clamp(cov, 0, 1) * 0.5); r = lerp(r, 0.78 + (m - 0.5) * 0.06, pv); g = lerp(g, 0.77 + (m - 0.5) * 0.06, pv); b = lerp(b, 0.74 + (q - 0.5) * 0.04, pv);
-      const st = sstep(0.85, 0.66, ny) * (1 - pv) * (1 - gb) * 0.7; r = lerp(r, 0.6, st); g = lerp(g, 0.52, st); b = lerp(b, 0.42, st);
+      const st = sstep(0.85, 0.66, ny) * (1 - pv) * (1 - gb) * 0.7; r = lerp(r, 0.5, st); g = lerp(g, 0.455, st); b = lerp(b, 0.38, st);
       o[0] = r; o[1] = g; o[2] = b; return o; };
     const gTex = ownTex(seGroundTex()), gMat = new THREE.MeshLambertMaterial({ map: gTex, vertexColors: true });
     const tiles = [];
@@ -692,21 +706,27 @@
 
     /* ---- the trees: the park's woods of red pine and oak (the woods' land cover), the lawns' and the town's
        few; within 250 m, farther than 70 m every other one and cheaper ---- */
-    const tMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    const tMat = new THREE.MeshLambertMaterial({ vertexColors: true }), listT = ownTex(seListTex());
     const WIND = { value: 0 }; out.dyn.wind = WIND;   // the crowns sway a little, each tree in its own rhythm (the higher up, the more)
     tMat.onBeforeCompile = (sh) => {
-      sh.uniforms.uWind = WIND;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
+      sh.uniforms.uWind = WIND; sh.uniforms.uList = { value: listT };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;\nvarying vec3 vLp, vLn;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
         '#ifdef USE_INSTANCING\nfloat wPh = instanceMatrix[3].x * 0.07 + instanceMatrix[3].z * 0.05;\n#else\nfloat wPh = 0.0;\n#endif\n' +
-        'float wK = position.y * position.y * 0.016;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );');
+        'float wK = position.y * position.y * 0.016;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );\n' +
+        '#ifdef USE_INSTANCING\nvLp = mat3( instanceMatrix ) * position + fract( instanceMatrix[3].xyz * 0.37 ) * 9.0;\nvLn = abs( mat3( instanceMatrix ) * objectNormal );\n#else\nvLp = position; vLn = abs( objectNormal );\n#endif');
+      // the leaves: clumps with light tips and dark gaps, one look-up by the face's main direction (in metres on the tree, so that they do not swim in the wind); the bark (not green) is left as it is
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uList;\nvarying vec3 vLp, vLn;').replace('#include <color_fragment>', '#include <color_fragment>\n{\n' +
+        'vec2 lq = vLn.y > max( vLn.x, vLn.z ) ? vLp.xz : vLn.x > vLn.z ? vLp.zy : vLp.xy;\nvec3 lw = fwidth( vLp );\n' +
+        'float ll = log2( max( max( lw.x, max( lw.y, lw.z ) ) * ' + (256 / LIST_M).toFixed(1) + ', 1.0 ) ), lk = textureLod( uList, lq / ' + LIST_M.toFixed(1) + ', ll ).r;\n' +
+        'diffuseColor.rgb *= vColor.g > vColor.r * 1.04 ? 0.33 + lk * 1.34 : 1.0;\n}');
     };
-    tMat.customProgramCacheKey = () => 'seTreeWind';
+    tMat.customProgramCacheKey = () => 'seTreeListje';
     const TK = [new IChunks(seTreeGeo(0), tMat, 192), new IChunks(seTreeGeo(1), tMat, 192)];
     const TF = [new IChunks(seTreeGeo(3), tMat, 256), new IChunks(seTreeGeo(4), tMat, 256)];
     let nTrees = 0;
     const TG = new Set(), tgK = (x, z) => Math.floor(x / 3) + ',' + Math.floor(z / 3);
     const CRW = [0.32, 0.32, 0, 0.29, 0.36];   // (each kind's crown radius in its width; no kind 2)
-    const KROSNJA = [[0.98, 1, 0.94], [1.42, 1.2, 0.86], [1.12, 1.1, 0.7], [0.72, 0.86, 0.9], [0.9, 1.02, 1.12]];   // (the crowns' own greens: the oaks' middle, fresh, olive and deep one; the pines' cooler one)
+    const KROSNJA = [[0.98, 1, 1], [1.3, 1.16, 0.92], [1.16, 1.06, 0.84], [0.74, 0.86, 0.94], [0.98, 1.02, 0.99]];   // (the crowns' own greens, measured on open photographs of Seoul's hills, darker and duller than a lawn: the oaks' middle, fresh, olive and deep one; the pines' cooler one)
     const plant = (sp, x, z, hgt, wid, c) => { TG.add(tgK(x, z)); const y = nrGround(x, z) - 0.1, rot = crH(x, z, 21) * TAU;
       if (sp >= 3) TF[sp - 3].add(x, y, z, rot, wid, hgt, c); else TK[sp].add(x, y, z, rot, wid, hgt, c); nrShade(x, z, wid * CRW[sp], sp === 0 || sp === 3 ? 0.8 : 1); nTrees++; };
     const noTree = (x, z) => excluded(x, z) || inBld(x, z) || inMark(x, z);
@@ -817,7 +837,7 @@
          and a dense low row of shrubs right behind the fence or the walkers' path. listje: how much of a wood stands behind the barrier, 0..1 ---- */
       const listje = [new Float32Array(N), new Float32Array(N)];
       for (let i = 0; i < N; i++) for (const side of [-1, 1]) { const p = Pt(i, side * (bar(i, side) + 7), 0); listje[side > 0 ? 1 : 0][i] = nrLCf(p[0], p[2], 1) * (1 - nrLCf(p[0], p[2], 3)); }
-      const GRM = [[0.2, 0.33, 0.13], [0.25, 0.38, 0.15], [0.29, 0.4, 0.17], [0.22, 0.31, 0.16]]; let nGrm = 0;
+      const GRM = [[0.165, 0.25, 0.125], [0.2, 0.285, 0.135], [0.235, 0.3, 0.15], [0.18, 0.24, 0.14]]; let nGrm = 0;
       // a shrub (9 faces, 8 vertices): five points at the ground, three round the top
       const grm = (gv, x, z, r, h, rot, col) => {
         const y = nrGround(x, z) - 0.08, P = [], C = [], lo = col.map(v => v * 0.5), I = gv.I;
