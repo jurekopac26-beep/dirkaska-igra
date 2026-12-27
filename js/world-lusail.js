@@ -109,10 +109,10 @@
           float peb = -0.16 * n3 + 0.1 * n4;   // (pebbles: darker flint, paler limestone)
           vec3 sc = diffuse * base * (0.92 + 0.16 * n1) * (1.0 + ((n2 - 0.5) * 0.12 + peb) * near) * mix(1.0, tl, 0.12);
           // the artificial grass by the track, a bluer green than the watered lawns (the colour's blue against its red tells them apart, also where
-          // either runs into the desert): one even colour, only the pile's fine grain near the camera; the sand lies on it in tongues, not in a fade
+          // either runs into the desert): one even colour, a muted olive as in the photographs (docs/proge/lusail.md), only the pile's fine grain near the camera; the sand lies on it in tongues, not in a fade
           float q = base.r / max(base.g, 0.001), tf = smoothstep(-0.03, 0.03, base.b / max(base.g, 0.001) - 0.43 - (q - 0.63) * 0.446) * gg;
           float sf = clamp((q * 0.382 - 0.175) / max(0.545 - 0.298 * q, 0.05), 0.0, 1.0), sn = luNoise(vLuW * 0.9 + 3.1) * 0.6 + luNoise(vLuW * 3.3 + 8.7) * 0.4;
-          vec3 tc = vec3(0.175, 0.382, 0.176) * (0.97 + 0.06 * n1) * (1.0 + ((luNoise(vLuW * vec2(11.0, 9.0)) - 0.5) * 0.16 + (luNoise(vLuW * 4.3 + 3.7) - 0.5) * 0.07) * near);
+          vec3 tc = vec3(0.292, 0.334, 0.19) * (0.97 + 0.06 * n1) * (1.0 + ((luNoise(vLuW * vec2(11.0, 9.0)) - 0.5) * 0.16 + (luNoise(vLuW * 4.3 + 3.7) - 0.5) * 0.07) * near);
           tc = diffuse * mix(tc, vec3(0.7, 0.66, 0.53) * (0.92 + 0.16 * n1), smoothstep(0.36, 0.72, sf + (sn - 0.5) * 0.75) * 0.92);
           diffuseColor.rgb = mix(mix(sc, gc, gg), tc, tf);
         }`);
@@ -343,12 +343,39 @@
   // LK.extra: the service roads, the paddock building, the buildings by the circuit (OSM outlines as boxes, those of no rectangle by their own outline: white, sand and stone-coloured
   // render, flat pale roofs; the taller ones with bands of windows on their long walls, the big ones all round), the low roofs over OSM's sculptures (luCanopies), the palms and the lone
   // trees, the horizon; before the crowds and the builder's trees, which keep clear of them. The glass of all of them one draw
+  // the kerbs maroon and white, in slanting stripes half a metre wide (the photographs of 2016-2021; the shared ones red and white in 1 m blocks);
+  // one picture is 2 m of the kerb, its slant closing on itself
+  const LU_MAR = '#7d1a35';
+  function luCurb() {
+    const W = 64, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    x.fillStyle = '#f1eee6'; x.fillRect(0, 0, W, H); x.fillStyle = LU_MAR;
+    for (let k = -1; k < 3; k++) { const y = k * 128; x.beginPath(); x.moveTo(0, y); x.lineTo(W, y + 48); x.lineTo(W, y + 112); x.lineTo(0, y + 64); x.fill(); }
+    const g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.75, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.28)');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.userData = { luCurb: true }; return t;
+  }
+  // the paint of the photographs: the concrete walls' tops in maroon and white blocks 4 m long, the length of a board on them; white lines across
+  // the artificial grass on the stand's side of the main straight. All of it in the scenery's own chunks: no draw call of its own
+  function luPaint({ scen, root, out }) {
+    const T = API.T, N = T.N, M = [0.36, 0.06, 0.13], W = [0.93, 0.93, 0.91], at = (i, side, o, y) => { const k = (i + N) % N; return [T.px[k] + T.nx[k] * side * o, T.hy[k] + y, T.pz[k] + T.nz[k] * side * o]; };
+    for (const side of [-1, 1]) { const bar = side > 0 ? T.br : T.bl;
+      for (let i = 0; i < N; i++) { const j = (i + 1) % N; if (out.barKind(i, side) !== 1 || out.barKind(j, side) !== 1) continue;
+        const c = Math.floor(i / 2) % 2 ? W : M, a = at(i, side, bar[i] + 0.11, 1.115);
+        scen.get(a[0], a[2]).quadUp(a, at(i, side, bar[i] + 0.46, 1.115), at(j, side, bar[j] + 0.46, 1.115), at(j, side, bar[j] + 0.11, 1.115), [c, c, c, c]); } }
+    for (let s = -280; s <= 350; s += 16) {   // (every second row of the grid; the spacing by eye from the photographs)
+      const i = T.idx(T.startS + s), k = (i + N) % N, V = API.rbVerge(k, -1), y = (o) => { let q = 1; while (q < V.length - 1 && o > V[q][0]) q++; const a = V[q - 1], b = V[q]; return a[1] + (b[1] - a[1]) * clamp((o - a[0]) / (b[0] - a[0] || 1), 0, 1) + 0.02; };
+      const tx = T.nz[k] * 0.09, tz = -T.nx[k] * 0.09, O = [T.w + 0.05, T.w + 1.5, T.w + 3.5, T.w + 6.5];
+      for (let q = 0; q < 3; q++) { const a = at(k, -1, O[q], y(O[q])), b = at(k, -1, O[q + 1], y(O[q + 1])), sh = (p, d) => [p[0] + tx * d, p[1], p[2] + tz * d]; scen.get(a[0], a[2]).quadUp(sh(a, -1), sh(b, -1), sh(b, 1), sh(a, 1), [W, W, W, W]); }
+    }
+    root.traverse((o) => { const m = o.material; if (m && m.map && m.map.userData && m.map.userData.luCurb) m.userData.wet = true; });   // (Render finds what the rain darkens by the shared kerb's picture; this one by its mark)
+  }
   function luExtra(o) {
     const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(9317), st = { road: 0, buildings: 0, canopies: 0, trees: 0, far: 0 }, fac = new GB(true);
     out.wearBare = () => true;   // (js/world.js, roadWear: no patches nor sealed cracks on the asphalt of 2023, only the racing line's rubber)
     out.wearGum = 1.6;   // (and that rubber laid down more strongly where the cars brake and turn, the straights nearly as pale as before: on an even new asphalt it is all there is to see)
     luRoads(o, st);
     luPaddock(o, st, fac);
+    luPaint(o);
     const WALL = [[0.94, 0.93, 0.9], [0.88, 0.82, 0.7], [0.8, 0.76, 0.66]], ROOF = [[0.8, 0.79, 0.76], [0.62, 0.63, 0.64]], GLASS = [[0.8, 0.86, 0.94], [0.72, 0.76, 0.8]];
     const boxes = (b6, R, far) => { for (let k = 0; k < b6.length; k += 6) {   // (far: the ground kept clear along the box, not in a circle round it)
       const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot), gl = GLASS[Math.floor(R() * 2)];
@@ -388,7 +415,7 @@
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     lusail: { ban: LU_BAN, at: LU_AT, nums: 16, numC: ['#8a1538', '#fff', '#fff'], shirts: LU_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.6, 1.2, 2.3], gravel: false, noVid: true,
       pitBox: [-290, 100, 1], vg: LU_TURF, mow: 0.001, verge: luVerge,   // (the pit building on the right of the main straight; the green verges by the track artificial grass: no mowing stripes; no farms in the desert)
-      garDoors: true, fence: { sides: [-1, 1], col: [0.55, 0.57, 0.6], top: 4.2, post: [0.6, 0.61, 0.64] },   // (two garage doors to a 10 m bay: 50 garages since 2023; the chain link galvanised grey, not white)
+      curbTex: luCurb, garDoors: true, fence: { sides: [-1, 1], col: [0.55, 0.57, 0.6], top: 4.2, post: [0.6, 0.61, 0.64] },   // (two garage doors to a 10 m bay: 50 garages since 2023; the chain link galvanised grey, not white)
       wear: [-1e9, 1e9, 0], roTaper: [14, 10],   // (the whole track resurfaced in 2023: no cracks nor patches; the run-offs' ends run out along the track, not cut square across)
       woods: LU_WOODS, extra: luExtra, ground: luGround, lane: true, fl: { qa: QA }, ck: 1,   // (ck: 1, the shared builder's 128 m chunks, not twice as big: with 256 m ones the busiest place on the phone tier, the esses after the first corners (x 345, z -569), drew 896k vertices of the budget's 900k; with 128 m ones more of the circuit falls outside the view: 613k there, at most 240 draw calls against 241; tests/browser/perf.test.mjs, 29. 11. 2026)
       flags: { stand: [{ qa: 0.8, tm: 0.2 }, { qa: 0.7, tm: 0.2, rb: 0.1 }], ga: { qa: 0.75, tm: 0.25 }, camp: { qa: 0.85, tm: 0.15 }, pole: 'qa', podium: 'qa' },
