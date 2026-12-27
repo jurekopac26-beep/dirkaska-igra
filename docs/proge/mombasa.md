@@ -240,7 +240,7 @@ Zadnji pregled iz kamere za avtom (18 mest, vsakih ~150 m in 1200 m). Novih viro
 
 Preverjen sklep NE pregleda prejšnjega kroga: zadeval je navedbo virov za siv pas in travnate bankine. Tabela šestega kroga zdaj loči, kaj pove OSM (`surface` na delih) in WorldCover (trava šele od ~2800 m) in kaj je **ocena**.
 
-NIZKA, stoječ avto, isti stroj, mediana časa slike (24 slik izmenično prej in potem; programsko risanje, zato velja samo primerjava):
+NIZKA, stoječ avto, isti stroj, mediana časa slike (21 slik na mesto, izmenično prej in potem; programsko risanje, zato velja samo primerjava):
 
 | Mesto | prej | potem | klici | oglišča |
 |---|---|---|---|---|
