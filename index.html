@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="css/napake.css">
 <link rel="stylesheet" href="css/missions.css">
 <link rel="stylesheet" href="css/zabava.css">
+<link rel="stylesheet" href="css/sola.css">
 <link rel="stylesheet" href="css/neskoncna.css">
 <link rel="stylesheet" href="css/kariera-mesta.css">
 <link rel="stylesheet" id="menu-css" href="css/menu.css" media="not all">
@@ -276,6 +277,8 @@
         <div class="set-note" id="crv-note"></div>
         <div class="row"><span class="rlbl">Poškodbe avtov</span><div class="seg" data-set="damage"><button data-v="0">Izklop</button><button data-v="1">Samo videz</button><button data-v="2">Vklop</button></div></div>
         <div class="row" title="Deli, ki ob trku odpadejo z avtov (odbijači, vrata, pokrov motorja, kolesa). Vklop (privzeto): obležijo na cesti; avto, ki jih zadene ali povozi, upočasnijo in zamajejo. Izklop: odletijo enako, a se jih noben avto ne dotakne; ko obležijo, izginejo s ceste. Velja takoj. V dirki s prijateljem vedno Vklop"><span class="rlbl">Odpadli deli</span><div class="seg" data-set="debris"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
+        <div class="row" title="Kaj se zgodi, ko tvojemu avtu na dirki odpade kolo. Konec dirke (privzeto, za vse avte): po hudih trkih guma zagori (pri Samo videz samo opozori, vožnja ostane enaka), ob naslednjem trku kolo odpade, avto obstane in dirke je konec. Dirka teče naprej: guma ne zagori; pri poškodbah Vklop kolo odpade z močno zmečkanega vogala in voziš naprej na treh (novo dobiš v boksih ali z gumbom Namesti kolo), pri Samo videz kolesa ostanejo na avtu (na močno zmečkanem vogalu zvita), vožnja ostane enaka. Velja od naslednje dirke"><span class="rlbl">Odpadlo kolo</span><div class="seg nw" data-set="wheelOver"><button data-v="1">Konec dirke</button><button data-v="0">Dirka teče naprej</button></div></div>
+        <div class="row" title="Pri poškodbah Vklop zmečkan sprednji vogal vleče krmilo na svojo stran, zvito sprednje kolo ga trese. Vsi avti (privzeto): velja tudi za tekmece, policijo in samodejnega voznika; zadeti tekmec lahko zdrsne v soseda. Samo moj avto: velja samo za avto, ki ga krmiliš sam. Pri Samo videz in Izklop vleke ni. Velja takoj. V dirki s prijateljem vleke ni"><span class="rlbl">Vleka krmila po trku</span><div class="seg nw" data-set="pullAll"><button data-v="1">Vsi avti</button><button data-v="0">Samo moj avto</button></div></div>
         <div class="row" title="Kako se pri trkih Realistično ob dotiku odzovejo vozila v prometu. Po masah (privzeto): kot trk dveh avtov, po teži obeh; tovornjak s polpriklopnikom (32 t) ostane na svojem pasu, tudi če ga zadeneš od zadaj pri 120 km/h. Tovornjak izbit od 120 km/h: enako, le da tovornjak pri hitrosti približevanja 120 km/h ali več izbije s pasu kot prej. Stari dotik: promet kot pri drugih različicah trkov. Velja takoj, samo pri trkih Realistično. V dirki s prijateljem ne velja"><span class="rlbl">Trk s prometom</span><div class="seg nw" data-set="crTf"><button data-v="0">Po masah</button><button data-v="1">Tovornjak izbit od 120 km/h</button><button data-v="2">Stari dotik</button></div></div>
         <div class="row" title="Podrobne (privzeto): avto se ob trku zmečka v gube, šipe počijo, barva se odrgne, odpadli deli ostanejo na cesti, viseči se vlečejo z iskrami, ob močnem trku se dvigne prah. Preproste: udrtine kot prej."><span class="rlbl">Podrobnosti poškodb</span><div class="seg" data-set="dmgDet"><button data-v="0">Preproste</button><button data-v="1">Podrobne</button></div></div>
         <div class="row" hidden title="Vsak trk avto vdre globlje: spredaj do šipe, vogali in ob ogledalih poševno, pločevina zmečkana v gube; pod strgano haubo se vidi motor"><span class="rlbl">Razbijanje: nove poškodbe karoserije</span><div class="seg" data-set="xBody"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
@@ -287,7 +290,6 @@
         <div class="row" hidden title="Odbijač, ki visi, se vleče po cesti in kreše iskre"><span class="rlbl">Razbijanje: vlečenje delov z iskrami</span><div class="seg" data-set="xDrag"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
         <div class="row" hidden title="Ob močnem trku se dvigne oblak prahu in letijo drobci"><span class="rlbl">Razbijanje: prah in drobci ob trkih</span><div class="seg" data-set="xDust"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
         <div class="row" hidden title="Kamera se ob močnem trku strese bolj kot doslej (le z vklopljenim tresenjem kamere ob trku)"><span class="rlbl">Razbijanje: močnejše tresenje kamere</span><div class="seg" data-set="xShake"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
-        <div class="row" title="Zmečkan sprednji vogal vleče avto na svojo stran (le pri vklopljenih poškodbah)"><span class="rlbl">Razbijanje: poškodbe vplivajo na vožnjo</span><div class="seg" data-set="xHandle"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
         <div class="row"><span class="rlbl">Okvare (predrta guma, vroče zavore in motor)</span><div class="seg" data-set="faults"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
         <div class="row" title="Za avtom pred sabo je manj zračnega upora, zato ga na ravnini dohitiš in prehitiš; izklop: brez zavetrja za vse avte; samo s polnim plinom: zavetrja ni, ko plin spustiš ali zaviraš"><span class="rlbl">Zavetrje</span><div class="seg" data-set="slip"><button data-v="0">Izklop</button><button data-v="1">Vklop</button><button data-v="2">Samo s polnim plinom</button></div></div>
         <div class="row"><span class="rlbl">Radio ekipe (razlike, postanki, vreme)</span><div class="seg" data-set="radio"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
@@ -767,6 +769,7 @@
 <script src="js/tracks/tatev.js"></script>
 <script src="js/tracks/giza.js"></script>
 <script src="js/tracks/envalira.js"></script>
+<script src="js/tracks/sola.js"></script>
 <script src="js/tracks/sipka.js"></script>
 <link rel="x-lazy-script" data-lazy="newmap" href="js/newmap.js">
 <link rel="x-lazy-script" data-lazy="nvpark" href="js/nvpark.js">
@@ -794,6 +797,7 @@
 <script src="js/deli/bok.js"></script>
 <script src="js/deli/barve.js"></script>
 <script src="js/deli/skriti.js"></script>
+<script src="js/deli/stara.js"></script>
 <script src="js/cars/miska.js"></script>
 <script src="js/cars/kolibri.js"></script>
 <script src="js/cars/raketa.js"></script>
@@ -1070,6 +1074,7 @@
 <script src="js/trki/potisk.js"></script>
 <script src="js/trki/pristanek-nova.js"></script>
 <script src="js/trki/splet.js"></script>
+<script src="js/makadam-relief.js"></script>
 <script src="js/core.js"></script>
 <script src="js/kariera.js"></script>
 <script src="js/tex.js"></script>
@@ -1254,6 +1259,7 @@
 <script src="js/world-kratke.js"></script>
 <script src="js/world-mapileng.js"></script>
 <script src="js/world-mapileng-dan.js"></script>
+<script src="js/world-tatev.js"></script>
 <script src="js/world-sneg.js"></script>
 <link rel="x-lazy-script" data-tema="london" href="js/data/london.js">
 <script src="js/world-london.js"></script>
@@ -1430,6 +1436,7 @@
 <script src="js/render-biom.js"></script>
 <script src="js/world-realizem-s4.js"></script>
 <script src="js/world-kotor.js"></script>
+<script src="js/world-sola.js"></script>
 <script src="js/world-sipka.js"></script>
 <script src="js/render.js"></script>
 <script src="js/telefon-spoj.js"></script>
@@ -1514,6 +1521,18 @@
 <script src="js/zabava/lov.js"></script>
 <script src="js/zabava/beg.js"></script>
 <script src="js/zabava/drag.js"></script>
+<script src="js/sola.js"></script>
+<script src="js/sola/vozila.js"></script>
+<script src="js/sola/svet-parkirisce.js"></script>
+<script src="js/sola/svet-steza.js"></script>
+<script src="js/sola/svet-mesto.js"></script>
+<script src="js/sola/svet-okolje.js"></script>
+<script src="js/sola/vodenje.js"></script>
+<script src="js/sola/telesa.js"></script>
+<script src="js/sola/stebricki.js"></script>
+<script src="js/sola/do-cilja.js"></script>
+<script src="js/sola/hud.js"></script>
+<script src="js/sola/izid.js"></script>
 <script src="js/neskoncna.js"></script>
 <script src="js/shramba.js"></script>
 <script src="js/data/voznja.js"></script>

@@ -7,7 +7,7 @@
 //   node tools/predaja.mjs --test "OK 12 testov"    the result of npm run test:related (or --test-datoteka <file>; without both
 //                                                   test-results/related.txt, if it exists: its last line)
 //   node tools/predaja.mjs --kratko [--seja-ime <ime>] [--pr <št.>]   the 5-line handoff for send_message (docs/predaja.md, O-2-17)
-//   node tools/predaja.mjs --tabla                  also the newest comment on the board #2098 (gh api; optional, its first --tabla-vrstic 5 lines)
+//   node tools/predaja.mjs --tabla                  also the newest comment on the board #2308 (gh api; optional, its first --tabla-vrstic 5 lines)
 // Merge commits are left out (a fresh main merged into the branch is not work).
 // What it lists: the changed files by theme (names only), the open questions (keys »vprasanje `ključ`« / »vprasanja: a, b« in the commit
 // messages, and lines the branch added to docs/vprasanja.md), what is left (commit lines that start with TODO, »ostane« or »ostane:«),
@@ -90,7 +90,7 @@ export function build(d) {
   L.push('Odprta vprašanja: ' + (q.keys.length || q.lines.length ? [...q.keys.map(k => '`' + k + '`'), ...q.lines].join('; ') : 'ni.'));
   L.push('Ostane: ' + (d.left.length ? d.left.join('; ') + '.' : 'nič.'));
   L.push('Testi (`npm run test:related`): ' + (d.test || 'ni shranjenega rezultata, poženi pred potiskom') + '.');
-  if (d.tabla && d.tabla.length) L.push('Tabla #2098: ' + d.tabla.map(t => cut(t, 80)).join(' | '));
+  if (d.tabla && d.tabla.length) L.push('Tabla #2308: ' + d.tabla.map(t => cut(t, 80)).join(' | '));
   if (d.seja) L.push('', d.seja);
   return L.join('\n') + '\n';
 }
@@ -140,7 +140,7 @@ function main() {
   }
   let tabla = null;
   if (has('--tabla')) {
-    const n = +(opt('--tabla-vrstic', '5')) || 5, body = lastComment(2098);
+    const n = +(opt('--tabla-vrstic', '5')) || 5, body = lastComment(2308);
     tabla = body == null ? null : body.split('\n').map(s => s.trim()).filter(s => s && !/^(---|_Generated)/.test(s)).slice(0, n);
   }
   let spori = null;
