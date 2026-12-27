@@ -43,6 +43,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // the middle duct, at the roof's front edge, a pod over the lower nose (stock: no indicators, no rally lamps)
       aero: { xf: 2.353, xr: -2.355, w: 0.72, yf: 0.2, yr: 0.36, sill: [-0.86, 0.98], ws: 0.875, ys: 0.15, lipF: [2.14, 0.146, 0.48, 0.054, 1.64],
         lipR: [-2.27, 0.31, 0.16, 0.05, 1.5], exh: [0.3, 0.035], archIn: 0 },
+      prtljaznik: { x: [-1.82, -1.22], w: 0.3, part: 'trunk', cells: 3 },   // (the engine cover's spine behind the top exits, in place of the stock louvres)
       hauba: { x0: 1.0, x1: 1.84, w: 0.36, rel: true, cells: 3 },
       maska: { x: 2.353, y0: 0.272, lean: 0, yc: 0.272, w: 0.4, h: 0.11, part: 'bumperF' },
       zmigavci: { front: { x: 2.19, y: 0.5, z: 0.36, w: 0.08, h: 0.04, part: 'hood' }, side: { x: 2.05, y: 0.45, z: 0.912, hosts: ['fenderL', 'fenderR'] },
@@ -51,7 +52,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         part: 'bumperF' },
 
       // (js/deli/zadaj.js) the tail lamps in the place of each half of the light bar; the exhaust's tips at the tail's foot under the mesh
-      // (in place of the top-exit pipes); no lid: the engine cover with its louvres and the top exits; the tow points on the faces (in front
+      // (in place of the top-exit pipes); the lid (prtljaznik) on the engine cover's spine in its louvres' place, behind the top exits; the tow points on the faces (in front
       // on the nose's face, none behind rally lamps before it; behind under the mesh); the mudflaps behind the wheels, the sills' guards
       zadnje_luci: { x: -2.332, zc: 0.4, yc: 0.745, w: 0.56, h: 0.1, hosts: ['tailL', 'tailR'] },
       auspuh: { x: -2.36, y: 0.395, z: 0.3, r: 0.035, len: 0.2, valve: true, part: 'bumperR' },
@@ -166,8 +167,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.deli('zmigavci', () => {});   // (stock: none; the garage's in the bonnet's edge, on the front wings, the tail's face, the mirrors)
         K.part('hood', () => K.deli('hauba', () => {}));   // (stock: none; the garage's lid top from the cowl to the ducts: mounts.hauba)
         // ---- the engine cover's louvres (on the spine, behind the exhausts) ----
-        D.top([[-1.22, -0.17], [-1.22, 0.17], [-1.82, 0.17], [-1.82, -0.17]], B, 0.006);
-        for (const x of [-1.32, -1.44, -1.56, -1.68]) D.top([[x, -0.17], [x, 0.17], [x - 0.04, 0.17], [x - 0.04, -0.17]], P, 0.01);
+        K.part('trunk', () => K.deli('prtljaznik', () => {   // (the garage's engine cover on the spine in their place: mounts.prtljaznik)
+          D.top([[-1.22, -0.17], [-1.22, 0.17], [-1.82, 0.17], [-1.82, -0.17]], B, 0.006);
+          for (const x of [-1.32, -1.44, -1.56, -1.68]) D.top([[x, -0.17], [x, 0.17], [x - 0.04, 0.17], [x - 0.04, -0.17]], P, 0.01); }));
         // ---- the top-exit exhausts through the engine cover behind the cabin: two big titanium pipes standing proud of it (over the roof's
         //      line seen from the front and the rear), their carbon collars (the engine's: they stay when the cover goes) ----
         K.deli('auspuh', () => { for (const sd of [-1, 1]) K.part('body', () => {   // (the garage's at the tail's foot in their place: mounts.auspuh)
