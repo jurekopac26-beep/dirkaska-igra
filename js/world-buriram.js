@@ -386,11 +386,66 @@
     x.fillStyle = '#121418'; x.fillRect(0, 0, 2, 64); x.fillStyle = '#c9c7c0'; for (const y of [12, 31, 50]) for (let k = 0; k < 4; k++) x.fillRect(14 + k * 32 + (y === 31 ? 8 : 0), y, 3, 3);
     const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
+  // the trap's gravel (js/world-rbring.js's rbGravelTex repeated every 2.4 m: a grid from the car): 9 m along the trap by 9 m across, coarse and
+  // fine stones, the rake's furrows along the lap, a few ruts where a car was dug out; an estimate from the two photographs of the patches
+  function brPesekTex() {
+    const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(2712), w2 = (X, Y, q, f) => { for (const a of [-S, 0, S]) for (const b of [-S, 0, S]) if (X + a > -q && X + a < S + q && Y + b > -q && Y + b < S + q) f(X + a, Y + b); };
+    x.fillStyle = '#97928a'; x.fillRect(0, 0, S, S);
+    for (let k = 0; k < 26; k++) { const q = 40 + r() * 70, d = r() < 0.5; w2(r() * S, r() * S, q, (X, Y) => { const g = x.createRadialGradient(X, Y, 0, X, Y, q); g.addColorStop(0, d ? 'rgba(84,76,66,0.2)' : 'rgba(214,208,196,0.2)'); g.addColorStop(1, 'rgba(150,146,138,0)'); x.fillStyle = g; x.fillRect(X - q, Y - q, 2 * q, 2 * q); }); }
+    const line = (y0, wd, st, am, f, ph) => { x.strokeStyle = st; x.lineWidth = wd; x.beginPath(); for (let X = -8; X <= S + 8; X += 8) { const Y = y0 + am * Math.sin(X / S * TAU * f + ph); if (X < 0) x.moveTo(X, Y); else x.lineTo(X, Y); } x.stroke(); };
+    for (let k = 0; k < 16; k++) { const y = (k + 0.5) * 32, am = 2 + r() * 3, ph = r() * TAU, a = 0.14 + r() * 0.2; line(y, 11, `rgba(66,56,46,${a})`, am, 1, ph); line(y + 10, 8, `rgba(232,226,212,${a * 0.9})`, am, 1, ph); }   // (a furrow every 0.56 m, its lit side)
+    for (const [y, a] of [[118, 0.3], [208, 0.26], [388, 0.16]]) { line(y, 15, `rgba(58,48,40,${a})`, 16, 1, y); line(y + 13, 6, `rgba(236,230,216,${a})`, 16, 1, y); }
+    for (let k = 0; k < 5200; k++) { const q = 0.7 + r() * r() * 3, v = 112 + Math.floor(r() * 104); w2(r() * S, r() * S, 5, (X, Y) => {
+      x.fillStyle = 'rgba(40,36,32,0.42)'; x.beginPath(); x.arc(X + 0.7, Y + 0.8, q, 0, TAU); x.fill(); x.fillStyle = `rgb(${v},${v - 5},${v - 13})`; x.beginPath(); x.arc(X, Y, q, 0, TAU); x.fill(); }); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+  }
+  // the wear of the asphalt run-offs (look only; the marks' places and number are an estimate): 72 m along by the run-off's whole width (v 0 at
+  // the kerb, 1 at the barrier): the paver's lanes and their seams, bleached and darker spots, the tracks of cars that ran wide, the plateau's
+  // red-brown dust blown up against the barrier. One mesh a few mm over js/world-rbring.js's run-offs (LK.roTaper), whose shape it follows
+  function brObrabaTex() {
+    const W = 1024, H = 512, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), r = rng(2713), wx = (X, q, f) => { for (const a of [-W, 0, W]) if (X + a > -q && X + a < W + q) f(X + a); };
+    const lanes = [0, 0.27, 0.52, 0.78, 1]; for (let k = 0; k < 4; k++) { x.fillStyle = ['rgba(18,18,22,0.12)', 'rgba(206,202,194,0.06)', 'rgba(18,18,22,0.05)', 'rgba(206,200,188,0.08)'][k]; x.fillRect(0, lanes[k] * H, W, (lanes[k + 1] - lanes[k]) * H); }
+    for (let k = 0; k < 46; k++) { const q = 26 + r() * 80, y = r() * H, d = r() < 0.5; wx(r() * W, q, (X) => { const g = x.createRadialGradient(X, y, 0, X, y, q), a = 0.07 + r() * 0.1, C = d ? '20,20,24' : '205,192,170'; g.addColorStop(0, `rgba(${C},${a})`); g.addColorStop(1, `rgba(${C},0)`); x.fillStyle = g; x.fillRect(X - q, y - q, 2 * q, 2 * q); }); }
+    x.lineCap = 'round';
+    for (const v of lanes.slice(1, 4)) { x.strokeStyle = 'rgba(12,12,15,0.62)'; x.lineWidth = 2.4; x.beginPath(); x.moveTo(0, v * H); for (let X = 16; X <= W; X += 16) x.lineTo(X, v * H + (X === W ? 0 : (r() - 0.5) * 2.4)); x.stroke(); }
+    for (const [X, a, b] of [[150, 0, 1], [610, 0, 0.52], [860, 0.27, 1]]) { x.strokeStyle = 'rgba(12,12,15,0.5)'; x.lineWidth = 2; x.beginPath(); x.moveTo(X, a * H); x.lineTo(X, b * H); x.stroke(); }   // (a day's joint across)
+    const PAR = [[30, 0.72, 330, 0.5], [120, 0.42, 420, 0.34], [330, 0.9, 380, 0.46], [470, 0.55, 300, 0.4], [600, 0.34, 460, 0.32], [700, 0.82, 340, 0.52], [860, 0.6, 420, 0.4], [945, 0.3, 260, 0.3]];   // (from px, how far across, over px, how dark)
+    for (const [x0, far, len, al] of PAR) for (const dv of [0, 0.105]) for (let k = 0; k < 40; k++) {   // (two wheels 1.6 m apart, away from the lap and slowly along; they thin out)
+      const f = (t) => [x0 + len * t, (0.01 + dv + (far - 0.1) * Math.sin(t * Math.PI / 2) ** 1.25) * H], t0 = k / 40, [ax, ay] = f(t0), [bx, by] = f(t0 + 1 / 40), a = al * 0.62 * Math.min(1, t0 * 7 + 0.15, (1 - t0) * 1.5) * (0.8 + 0.2 * Math.sin(k * 1.7 + x0));
+      for (const s of [-W, 0]) { if (Math.max(ax, bx) + s < -9 || ax + s > W + 9) continue; x.strokeStyle = `rgba(10,10,13,${a})`; x.lineWidth = 5.5; x.lineCap = 'butt'; x.beginPath(); x.moveTo(ax + s, ay); x.lineTo(bx + s, by); x.stroke(); }
+    }
+    for (let k = 0; k < 150; k++) { const q = 14 + r() * 46, y = H * (1 - 0.2 * r() * r()); wx(r() * W, q * 2, (X) => { const g = x.createRadialGradient(X, y, 0, X, y, q); g.addColorStop(0, 'rgba(178,146,114,0.17)'); g.addColorStop(1, 'rgba(178,146,114,0)'); x.fillStyle = g; x.save(); x.translate(X, 0); x.scale(2, 1); x.translate(-X, 0); x.fillRect(X - q, y - q, 2 * q, 2 * q); x.restore(); }); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+  }
+  function brObraba({ CR, root, out, vergeAt }, st) {
+    const T = API.T, N = T.N, ds = T.ds, w = T.w, rb = new RB(true, true), nT = Math.max(1, Math.round(API.rbLook.buriram.roTaper[0] / ds)), ST = 2, V = [0, 0.12, 0.5, 1]; st.obraba = 0;
+    for (const side of [-1, 1]) {
+      const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl; if (!flag) continue;
+      const O = new Float32Array(N), HO = new Float32Array(N).fill(0.028), I = new Float32Array(N);
+      for (let i = 0; i < N; i++) {
+        let k = 0; if (flag[i]) { k = 1; while (k < nT && flag[(i + k) % N] && flag[(i - k + N) % N]) k++; }
+        I[i] = w + (T.curb[i] ? T.curbW : 0.05); if (!k) continue;
+        O[i] = lerp(I[i] + 0.1, bar[i] - 0.7, sstep(0, 1, k / nT)); HO[i] = Math.max(0.028, vergeAt(i, side, O[i]) + 0.03);
+      }
+      for (let q = 0; q < 2 * N; q++) { const i = q % N, j = (i + 1) % N, a = N - 1 - i, b = (a - 1 + N) % N; if (flag[j]) HO[j] = Math.max(HO[j], HO[i] - 0.012); if (flag[b]) HO[b] = Math.max(HO[b], HO[a] - 0.012); }   // (as the builder's own rise)
+      let prev = -1;
+      for (let i = 0; i <= N; i += ST) {
+        const k = i % N; if (!flag[k] || O[k] - I[k] < 1.2) { prev = -1; continue; }
+        const row = [], col = [], uv = [], u = i * ds / 72 + (side > 0 ? 0.41 : 0), a = sstep(1.2, 5, O[k] - I[k]);
+        for (const v of V) { const o = lerp(I[k], O[k], v), y = T.hy[k] + lerp(0.028, HO[k], v) + 0.012; row.push([T.px[k] + T.nx[k] * side * o, y, T.pz[k] + T.nz[k] * side * o]); col.push([1, 1, 1, v ? a : 0.25 * a]); uv.push([u, 1 - v]); }
+        if (side < 0) { row.reverse(); col.reverse(); uv.reverse(); }
+        const r = rb.row(row, col, uv); if (prev >= 0) { rb.link(prev, r, 0, V.length - 1); st.obraba += ST * ds; } prev = r;
+      }
+    }
+    if (rb.empty) return;
+    const tx = brObrabaTex(), mt = new THREE.MeshLambertMaterial({ map: tx, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -3 }), m = new THREE.Mesh(rb.geometry(), mt);
+    mt.userData.wet = true; if (out.ownTex) out.ownTex.push(tx);   // (darker with the road in the rain: js/render.js, applyRoad)
+    m.renderOrder = -3; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'buriram run-off wear'; root.add(m);
+  }
   // the patches: one mesh, a row every 4 m, the edge towards the lap ragged; the service roads cross it (drawn over it). At the far edge of the
   // wide ones, as in the photograph: a wall of tyres under black belting and behind it a fence of welded mesh on grey posts, their tops bent
   // towards the lap (which bends have it is an estimate); none across a road, a marshal's hut or a grandstand (excluded)
   function brPesek({ scen, exclPush, CR, root, out, tex, excluded, vergeAt }, st) {
-    if (!API.rbGravelTex) return;
     const T = API.T, N = T.N, rb = new RB(true, true), rw = new RB(true), rf = new RB(true), Q = 9, STEP = 4, POST = [0.6, 0.61, 0.61], W1 = [1, 1, 1], TOP = [0.75, 0.75, 0.78], P2 = API.NR || { n1: () => 0.5 }; st.pesek = 0; st.zid = 0;
     const add = (r, mat, name, shade, ord) => { if (r.empty) return; const m = new THREE.Mesh(r.geometry(), mat); if (ord) m.renderOrder = ord; m.receiveShadow = shade; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = name; root.add(m); }, own = (t) => { if (out.ownTex) out.ownTex.push(t); return t; };
     for (const P of BR_PESEK) {
@@ -415,7 +470,7 @@
         const row = [], col = [], uv = [], r0 = (hi - lo) / Q * 0.6;
         for (let j = 0; j < Q; j++) {
           const rob = Math.min(0.9, (hi - lo) * 0.2), o = j === 0 ? lo : j === Q - 1 ? hi : lerp(lo + rob, zid ? hi - 0.05 : hi - rob, (j - 1) / (Q - 3)), p = brZaOgrajo(m, side, o, vergeAt), w = (0.86 + 0.26 * P2.n1(p[0] * 1.4, p[2] * 1.4)) * (j === 0 ? 0.84 : 1);   // (raked beds, a little lighter and darker; the outer 0.9 m thins out into the grass)
-          row.push([p[0], p[1] + 0.05, p[2]]); col.push([...PESEK.map(v => v * w), j === 0 || j === Q - 1 && !zid ? 0 : 1]); uv.push([p[0] / 2.4, p[2] / 2.4]);
+          row.push([p[0], p[1] + 0.05, p[2]]); col.push([...PESEK.map(v => v * w), j === 0 || j === Q - 1 && !zid ? 0 : 1]); uv.push([m / 9, (o + 2.6 * P2.n1(m * 0.7, a0 + 9)) / 9]);
           exclPush(p[0], p[2], r0 + 1.2); CR.avoid(p[0], p[2], r0 + 1);
         }
         if (side < 0) { row.reverse(); col.reverse(); uv.reverse(); }
@@ -433,7 +488,8 @@
         exclPush(F[0], F[2], 3); CR.avoid(F[0], F[2], 2.5);
       }
     }
-    add(rb, new THREE.MeshLambertMaterial({ map: own(API.rbGravelTex()), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 'buriram gravel', true, -3);
+    const gm = new THREE.MeshLambertMaterial({ map: own(brPesekTex()), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); gm.userData.wet = true;   // (wet gravel darkens with the road)
+    add(rb, gm, 'buriram gravel', true, -3);
     add(rw, new THREE.MeshLambertMaterial({ map: own(brGumaTex()), vertexColors: true }), 'buriram tyre walls', true);
     add(rf, new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide }), 'buriram mesh fences', false);
   }
@@ -461,7 +517,7 @@
     const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(8137), st = { road: 0, lakes: 0, reeds: 0, main: 0, buildings: 0, far: 0, way: [] };
     brWays(o, sk.svc || [], 2.5, [0.9, 0.9, 0.92], tex.asphalt, 'buriram service roads', st);
     if (o.vergeAt) brGates(o, API.rbLook.buriram.vrata, st);
-    brPesek(o, st); brStebri(o, st);
+    brPesek(o, st); brStebri(o, st); if (o.vergeAt) brObraba(o, st);
     const way = st.way; delete st.way;   // the animals of js/world-zivali.js keep off the service roads (flat on the ground: its cells do not show them)
     out.lifeAvoid = (x, z, r) => { const d2 = (r + 4) * (r + 4); for (let k = 0; k < way.length; k += 2) if ((way[k] - x) ** 2 + (way[k + 1] - z) ** 2 < d2) return true; return false; };
     brWater(o, st);
