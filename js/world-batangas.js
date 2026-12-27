@@ -14,7 +14,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
-  const { GB, RB, TAU, box, cyl, ico, lerp, nrGround, nrLCf, nrNear, puff, rng, sstep } = API;
+  const { GB, RB, TAU, box, clamp, cyl, ico, lerp, nrGround, nrLCf, nrNear, puff, rng, sstep } = API;
   // the text boards: place names (the province, the town by the circuit, the country, the province's towns, the lake and the volcano), the
   // grandstands' names (def.stands), the start line's, the DRS boards
   const BT_BAN = [['BATANGAS', '#0038a8', '#fff', '#ce1126'], ['ROSARIO', '#ce1126', '#fff', '#fcd116'], ['START · FINISH', '#16181c', '#fff', '#fcd116'], ['PILIPINAS', '#0038a8', '#fff', '#fcd116'],
@@ -466,23 +466,35 @@
   function btRunoff(o, st) {
     const { root, tex } = o, uv = (p) => [p[0] / 8, -p[2] / 8], eq = (p, q) => Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) + Math.abs(p[2] - q[2]) < 1e-6;
     const cut = (p, q, d) => { const n = Math.max(1, Math.min(BT_RO_MAX, Math.ceil(Math.hypot(q[0] - p[0], q[2] - p[2]) / BT_RO_CELL))), r = [];
-      for (let k = 0; k <= n; k++) { const t = k / n, x = lerp(p[0], q[0], t), z = lerp(p[2], q[2], t); r.push({ p: [x, lerp(p[1], q[1], t), z], c: btGrassIn(x, z, btEarthCol(x, z, Math.hypot(x - p[0], z - p[2])), d, (1 - t) * Math.hypot(q[0] - p[0], q[2] - p[2])), t }); } return r; };
+      for (let k = 0; k <= n; k++) { const t = k / n, x = lerp(p[0], q[0], t), z = lerp(p[2], q[2], t); r.push({ p: [x, lerp(p[1], q[1], t), z], c: btGrassIn(x, z, btEarthCol(x, z, Math.hypot(x - p[0], z - p[2])), d, (1 - t) * Math.hypot(q[0] - p[0], q[2] - p[2])).concat(sstep(0, 1.5 + 5 * BT_P.n3(x * 3.1 - 45, z * 3.1 + 160), d)), t }); } return r; };   // (the fourth: at its two ends the earth thins out over the grass, no line across)
+    const M = [], S = [];
     for (const m of root.children) {
       if (!m.isMesh || m.name || !m.material || m.material.map !== tex.sand) continue;
       const g0 = m.geometry, A = g0.attributes.position, n = A.count; if (g0.index || n % 6) continue;
-      const V = (k) => [A.getX(k), A.getY(k), A.getZ(k)], gb = new GB(true);
-      const tri = (e, f, h) => { const ux = f.p[0] - e.p[0], uz = f.p[2] - e.p[2], vx = h.p[0] - e.p[0], vz = h.p[2] - e.p[2];   // (wound to face up)
-        if (uz * vx - ux * vz < 0) gb.tri(e.p, h.p, f.p, e.c, h.c, f.c, uv(e.p), uv(h.p), uv(f.p)); else gb.tri(e.p, f.p, h.p, e.c, f.c, h.c, uv(e.p), uv(f.p), uv(h.p)); };
-      const Q = [];
+      const V = (k) => [A.getX(k), A.getY(k), A.getZ(k)], Q = [];
       for (let q = 0; q < n; q += 6) {   // (the builder's quad a b c d: a, d by the kerb, b, c by the barrier; two triangles, a b c and a c d, either may be turned over)
         const a = V(q), v1 = V(q + 1), v2 = V(q + 2), v4 = V(q + 4), v5 = V(q + 5), c1 = eq(v1, v4) || eq(v1, v5), c = c1 ? v1 : v2, b = c1 ? v2 : v1, d = eq(v4, c) ? v5 : v4;
         Q.push({ a, b, c, d, A: 0, D: 0 });
       }
-      for (let q = 0, e; q < Q.length; q = e) {   // (each run-off: quads one after another, each side d the next one's a; the metres from every edge to the nearer end)
-        for (e = q + 1; e < Q.length && eq(Q[e - 1].d, Q[e].a); e++);
-        let s = 0; for (let k = q; k < e; k++) { Q[k].A = s; s += Math.hypot(Q[k].d[0] - Q[k].a[0], Q[k].d[2] - Q[k].a[2]); Q[k].D = s; }
-        for (let k = q; k < e; k++) { Q[k].A = Math.min(Q[k].A, s - Q[k].A); Q[k].D = Math.min(Q[k].D, s - Q[k].D); }
+      for (let q = 0, e; q < Q.length; q = e) { for (e = q + 1; e < Q.length && eq(Q[e - 1].d, Q[e].a); e++); S.push(Q.slice(q, e)); }   // (quads one after another, each side d the next one's a)
+      M.push([m, Q]);
+    }
+    for (let k = 0; k < S.length; k++) for (let j = 0; j < S.length; j++) if (j !== k && S[k].length && S[j].length && eq(S[k][S[k].length - 1].d, S[j][0].a)) { S[k].push(...S[j]); S[j] = []; j = -1; }   // (a run-off the builder cut in two between its chunks is one)
+    const runs = S.filter(q => q.length);
+    for (const Q of runs) {   // (each run-off: the metres from every edge to the nearer end)
+      let s = 0; for (const q of Q) { q.A = s; s += Math.hypot(q.d[0] - q.a[0], q.d[2] - q.a[2]); q.D = s; }
+      for (const q of Q) {
+        q.A = Math.min(q.A, s - q.A); q.D = Math.min(q.D, s - q.D);
+        q.la = Math.abs(nrNear(q.a[0], q.a[2]).lat); q.ld = Math.abs(nrNear(q.d[0], q.d[2]).lat);   // (how far out the inner edge lies)
+        const e = q.la - q.ld, [p, o] = e > 0 ? [q.a, q.b] : [q.d, q.c], w = Math.hypot(o[0] - p[0], o[2] - p[2]);   // (where a kerb begins or ends that edge jumps by the kerb's width and left a wedge of grass by the white line: filled with earth)
+        if (Math.abs(e) > 0.3 && Math.abs(e) < 3 && w > 1) { const t = -Math.abs(e) / w, z = [lerp(p[0], o[0], t), p[1], lerp(p[2], o[2], t)]; if (e > 0) { q.a = z; q.la = q.ld; } else { q.d = z; q.ld = q.la; } }
       }
+    }
+    const mat = M.length ? new THREE.MeshLambertMaterial({ map: btEarthTex(tex.asphalt.anisotropy), vertexColors: true, transparent: true }) : null; if (mat) o.out.ownTex.push(mat.map);
+    for (const [m, Q] of M) {
+      const gb = new GB(true, true);
+      const tri = (e, f, h) => { const ux = f.p[0] - e.p[0], uz = f.p[2] - e.p[2], vx = h.p[0] - e.p[0], vz = h.p[2] - e.p[2];   // (wound to face up)
+        if (uz * vx - ux * vz < 0) gb.tri(e.p, h.p, f.p, e.c, h.c, f.c, uv(e.p), uv(h.p), uv(f.p)); else gb.tri(e.p, f.p, h.p, e.c, f.c, h.c, uv(e.p), uv(f.p), uv(h.p)); };
       for (const { a, b, c, d, A: dA, D: dD } of Q) {
         const E = cut(a, b, dA), F = cut(d, c, dD); let i = 0, j = 0;
         while (i < E.length - 1 || j < F.length - 1) {   // (the strip between the two edges: the next point on the edge that is behind)
@@ -490,8 +502,56 @@
         }
         st.runoff++;
       }
-      m.geometry = gb.geometry(); g0.dispose(); m.name = 'batangas run-off'; st.runoffV += gb.P.length / 3;
+      m.geometry.dispose(); m.geometry = gb.geometry(); m.material = mat; m.name = 'batangas run-off'; m.renderOrder = -2; st.runoffV += gb.P.length / 3;
     }
+    btTracks(root, runs, st);
+  }
+  // the earth's own picture (8 m of it, the mean colour of the sand picture, which the colours above are set on): clods, pebbles, ruts of rain
+  // and short dry stalks, where the sand picture is only a soft noise
+  function btEarthTex(aniso) {
+    const N = 512, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), R = rng(4471);
+    x.fillStyle = 'rgb(207,189,146)'; x.fillRect(0, 0, N, N);
+    const wrap = (px, py, r, f) => { for (const a of [0, -N, N]) for (const b of [0, -N, N]) if (px + a > -r && px + a < N + r && py + b > -r && py + b < N + r) f(px + a, py + b); };
+    const dab = (px, py, rx, ry, rot, col) => wrap(px, py, Math.max(rx, ry), (u, v) => { x.fillStyle = col; x.beginPath(); x.ellipse(u, v, rx, ry, rot, 0, TAU); x.fill(); });
+    for (let k = 0; k < 90; k++) { const px = R() * N, py = R() * N, r = 22 + R() * 46, d = k % 2;   // (soft, damp and dusty places)
+      wrap(px, py, r, (u, v) => { const g = x.createRadialGradient(u, v, 0, u, v, r); g.addColorStop(0, d ? 'rgba(120,98,66,0.2)' : 'rgba(250,236,200,0.2)'); g.addColorStop(1, d ? 'rgba(120,98,66,0)' : 'rgba(250,236,200,0)'); x.fillStyle = g; x.fillRect(u - r, v - r, 2 * r, 2 * r); }); }
+    for (let k = 0; k < 2600; k++) { const px = R() * N, py = R() * N, r = 0.9 + 3.4 * R() * R(), t = R() * 3, q = 0.55 + 0.4 * R();   // (clods and pebbles: a shadow, the lit top)
+      dab(px + r * 0.45, py + r * 0.45, r * 1.05, r * q * 1.05, t, `rgba(84,64,42,${0.3 + 0.25 * R()})`); dab(px, py, r, r * q, t, R() < 0.2 ? 'rgba(236,228,208,0.75)' : R() < 0.5 ? 'rgba(224,203,158,0.6)' : 'rgba(182,160,118,0.6)'); }
+    x.lineCap = 'round';
+    for (let k = 0; k < 26; k++) { let u = R() * N, v = R() * N, a = R() * TAU; const n = 5 + R() * 8 | 0, P = [[u, v]]; for (let q = 0; q < n; q++) { a += (R() - 0.5) * 1.3; u += Math.cos(a) * 9; v += Math.sin(a) * 9; P.push([u, v]); }   // (cracks and little ruts)
+      x.strokeStyle = `rgba(78,58,38,${0.22 + 0.2 * R()})`; x.lineWidth = 0.8 + R() * 1.2; for (const p of [0, -N, N]) for (const q of [0, -N, N]) { x.beginPath(); P.forEach(([e, f], j) => j ? x.lineTo(e + p, f + q) : x.moveTo(e + p, f + q)); x.stroke(); } }
+    for (let k = 0; k < 95; k++) { const px = R() * N, py = R() * N;   // (short dry stalks in tufts)
+      for (let q = 0; q < 9; q++) { const a = R() * TAU, l = 4 + R() * 8, w = R(); wrap(px, py, 14, (u, v) => { x.strokeStyle = w < 0.35 ? 'rgba(112,104,58,0.6)' : 'rgba(238,222,164,0.7)'; x.lineWidth = 1; x.beginPath(); x.moveTo(u, v); x.lineTo(u + Math.cos(a) * l, v + Math.sin(a) * l); x.stroke(); }); } }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso || 4; return t;
+  }
+  // the marks of cars that ran wide: pairs of darker, pressed ruts that leave the kerb, swing out over the earth and come back, a few on
+  // every longer run-off, one mesh for all of them. Where they lie is an estimate (no source shows them)
+  function btTracks(root, runs, st) {
+    const g = new GB(false, true), R = rng(9127), C = [0.24, 0.165, 0.115], TR = 0.78, HW = 0.15, UP = 0.022; let nT = 0;
+    for (const Q of runs) {
+      const S = [0]; for (const q of Q) S.push(S[S.length - 1] + Math.hypot(q.d[0] - q.a[0], q.d[2] - q.a[2])); const len = S[S.length - 1]; if (len < 28) continue;
+      const at = (s, o) => { let k = 0; while (k < Q.length - 1 && S[k + 1] < s) k++; const q = Q[k], t = clamp((s - S[k]) / Math.max(1e-6, S[k + 1] - S[k]), 0, 1), W = lerp(Math.hypot(q.b[0] - q.a[0], q.b[2] - q.a[2]), Math.hypot(q.c[0] - q.d[0], q.c[2] - q.d[2]), t), m = o - lerp(q.la, q.ld, t), u = clamp(m / W, 0, 1);   // (o from the middle of the road, so a rut does not jog where a kerb begins; m from the earth's edge)
+        return { W, m, l: lerp(q.la, q.ld, t), p: [0, 1, 2].map(j => lerp(lerp(q.a[j], q.d[j], t), lerp(q.b[j], q.c[j], t), u) + (j === 1 ? UP : 0)) }; };
+      const n = Math.min(4, Math.round(len / 32) + 1);
+      for (let k = 0; k < n; k++) {
+        const L = Math.min(len - 8, 24 + 30 * R()), s0 = 4 + (len - 8 - L) * R(), w = at(s0 + L / 2, 0).W, D = Math.min(w - 2, w * (0.25 + 0.4 * R()), L * 0.24), sk = 0.75 + 0.5 * R(), al = 0.4 + 0.25 * R(); if (D < 1.4) continue;
+        const N = Math.ceil(L / 2.2), in0 = Math.max(at(s0, 0).l, at(s0 + L, 0).l), off = (t) => in0 + D * Math.sin(Math.PI * Math.pow(t, sk)) - 0.5;
+        for (const e of [-TR, TR]) {
+          let pv = null;
+          for (let j = 0; j <= N; j++) {
+            const t = j / N, s = s0 + L * t, m = off(t) + e, sl = (off(Math.min(1, t + 0.01)) - off(Math.max(0, t - 0.01))) / (0.02 * L), h = HW * Math.sqrt(1 + sl * sl);   // (h: as wide across the rut, however it slants)
+            const m0 = at(s, m).m, a = al * sstep(0, 0.5, m0) * (0.75 + 0.25 * Math.sin(s * 0.7 + k)), row = m0 > h ? [at(s, m - h).p, at(s, m).p, at(s, m + h).p] : null, c = [...C, a], z = [...C, 0];
+            if (row && pv) for (const [i, ci, ck] of [[0, z, 1], [1, 1, z]]) { const A = pv.row[i], B = pv.row[i + 1], E = row[i], F = row[i + 1], cA = ci === z ? z : pv.c, cB = ck === z ? z : pv.c, cE = ci === z ? z : c, cF = ck === z ? z : c;
+              for (const [p, q, r, cp, cq, cr] of [[A, B, F, cA, cB, cF], [A, F, E, cA, cF, cE]]) { const y = (q[2] - p[2]) * (r[0] - p[0]) - (q[0] - p[0]) * (r[2] - p[2]); if (y < 0) g.tri(p, r, q, cp, cr, cq); else g.tri(p, q, r, cp, cq, cr); } }
+            pv = row ? { row, c } : null;
+          }
+        }
+        nT++;
+      }
+    }
+    if (!g.P.length) return;
+    const m = new THREE.Mesh(g.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    m.name = 'batangas tyre tracks'; m.renderOrder = -1; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); st.ruts = nT; st.rutsV = g.P.length / 3;
   }
 
   // LK.extra: the service roads, the links, the houses and the huts by the circuit (OSM outlines: btHouse), the horizon; before the crowds and the
