@@ -115,10 +115,10 @@
    "cars": 21,
    "winner": 603,
    "spins": 1,
-   "walls": 13,
+   "walls": 12,
    "rescues": 1,
    "nan": false,
-   "digest": "064463d90c3250219c2eae74"
+   "digest": "b9a60226021718d7f01b0604"
   },
   "livorno/cs/formula": {
    "finished": 21,
@@ -153,27 +153,27 @@
  },
  "world": {
   "livorno": {
-   "meshes": 2142,
-   "verts": 2981522,
-   "instances": 33622,
+   "meshes": 2314,
+   "verts": 3095635,
+   "instances": 37969,
    "props": 9,
-   "crowd": 393,
-   "world": "5ac0b8b9",
+   "crowd": 401,
+   "world": "e46fbdc",
    "propsHash": "bd604ff5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "49b21640",
+    "-:MeshLambertMaterial": "3a1aa44e",
     "-:MeshPhongMaterial": "27494344",
-    "crowd:MeshLambertMaterial": "cf514396",
-    "rob:MeshLambertMaterial": "ca9e8382",
+    "crowd:MeshLambertMaterial": "c09b6636",
+    "rob:MeshLambertMaterial": "f7edcc6b",
     "realizem-s4:MeshLambertMaterial": "63ed1e54",
     "flags:MeshLambertMaterial": "34784006",
-    "ao:MeshBasicMaterial": "dfef4217",
+    "ao:MeshBasicMaterial": "4c079dfb",
     "tyremarks:MeshBasicMaterial": "c2faa419",
     "roadwear:MeshLambertMaterial": "85e463e5",
     "zivice0:MeshLambertMaterial": "1ce1879b",
     "zivice2:MeshLambertMaterial": "fe289e79",
-    "worn:MeshLambertMaterial": "fb5561fc",
+    "worn:MeshLambertMaterial": "55114be9",
     "brakeBoards:MeshLambertMaterial": "43625280"
    }
   }
