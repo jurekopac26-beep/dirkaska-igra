@@ -130,3 +130,17 @@ Naročilo uporabnika (#2308, vprašanje 689, 25. 12. 2026): »Naredi še bolj po
 - **Stopnje podrobnosti:** na telefonu (NIZKA) ni lastnih šopov in listov na živih mejah, atlas je manjši.
 - **Poraba, prvi krog → zdaj:** telefon (`perf.test.mjs`) 222 → 206 klicev risanja (največ 251 → 232) in 617 → 591 tisoč oglišč (največ 669 → 640); srednja stopnja (`--h0`) največ 318 → 298 klicev in 971 → 960 tisoč oglišč, visoka največ 315 → 292 in 968 → 960 tisoč; `tools/robot.mjs` največ 161 → 146 klicev in 597 → 550 tisoč oglišč. Lastnih tekstur je 9; ob odhodu s proge se sprostijo vse, ob ponovnem obisku jih ni več.
 - **Slike:** izhodišče, prvi krog in zdaj na istih mestih: veja `slike/kildare-videz2-2512`. Potreben golden: `kildare` (ni osvežen).
+
+### Tretji krog (27. 12. 2026): svetloba, sence, drobni detajli
+
+Tretja stopnica lestvice (#2308). Os, širina, višine, podlage, vožnja, ograje, kamere in odtenek trave so enaki; vse je v `js/world-kildare.js`, brez novih tekstur in brez novih fotografij.
+
+- **Obrabljena trava ob robnikih** (`kdVerge`): ob robnikih in malo pred njimi ter za njimi, kjer kolesa zapeljejo čez rob, je v prvem metru do dveh zemlja, v neenakomernih lisah. Domneva po splošnem videzu dirkališč.
+- **Senca ob vznožju ograj**: tla na obeh straneh ograje so ob njej temnejša, prehod je mehak.
+- **Garaže** (`kdGarEnds`): konca in zadnja stena iz valovite pločevine s podstavkom, na koncih vrata z lučjo in okno, odtočne cevi, na strehi prosojne plošče, zračniki in sledi rje; ob vznožju pas gramoza (`kdFoot`), ob steni temen. Obris in višina sta kot prej (OSM), podrobnosti so domneva. Na strani vrat ni nič novega, ker tam visijo table igre.
+- **Hala in hiše**: gramoz ob hali in odtočne cevi, temnejši notranji rob poti ob hišah.
+- **Sosednje steze dirkališča** (`kdRace`): sredina asfalta je temnejša od gume, robova sta v starem tonu. Kjer se dve stezi prekrivata, temnejšega pasu ni, da ni vidnega šiva.
+- **Hišici sodnikov** (`kdPosts`): streha s previsom, vrata, okna, stopnica, gasilna aparata, zabojnik.
+- **Čas sličice, telefon (NIZKA)**, stoječ avto, 480 × 270, obe različici izmenično na istem stroju, mediana v ms, prej → zdaj: 0 m 104,9 → 103,6; 550 m 141,9 → 138,5; 700 m 104,5 → 106,5; 900 m 110,8 → 110,8 (prva meritev 123,8 → 126,2). Razlika je v šumu.
+- **Poraba:** meritev še teče.
+- **Slike** prej in zdaj na istih mestih: veja `slike/kildare-2712`. Potreben golden: `kildare` (ni osvežen).

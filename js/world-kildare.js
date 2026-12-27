@@ -226,6 +226,8 @@
     for (const e of [-1, 1]) { const a = e * (A - 0.14), b = sg(f) * B; bx(a - 0.045, a + 0.045, -0.2, yo - 0.08, b, b + sg(f) * 0.1, PIPE); }   // the downpipes
     const G = (a, b) => { const p = P(a, 0, b); return [p[0], nrGround(p[0], p[2]) + 0.05, p[2]]; }, J = P(0, -60, 0), o = 0.85, CON = [0.6, 0.6, 0.57], m = Math.ceil(L / 3), at = (j) => lerp(-A - o, A + o, j / m);
     for (const e of [-1, 1]) { for (let j = 0; j < m; j++) q4(G(at(j), e * B), G(at(j + 1), e * B), G(at(j + 1), e * (B + o)), G(at(j), e * (B + o)), CON, null, J); q4(G(e * A, -B), G(e * A, B), G(e * (A + o), B), G(e * (A + o), -B), CON, null, J); }   // the path round it
+    { const DK = [0.27, 0.27, 0.26], up = (p) => [p[0], p[1] + 0.02, p[2]];   // (third round: damp and shade where it meets the wall)
+      for (const e of [-1, 1]) { for (let j = 0; j < m; j++) { const a0 = clamp(at(j), -A, A), a1 = clamp(at(j + 1), -A, A); q4(up(G(a0, e * B)), up(G(a1, e * B)), up(G(a1, e * (B + 0.22))), up(G(a0, e * (B + 0.22))), DK, null, J); } q4(up(G(e * A, -B)), up(G(e * A, B)), up(G(e * (A + 0.22), B)), up(G(e * (A + 0.22), -B)), DK, null, J); } }
   }
 
   // the race-control tower on its own outline (OpenStreetMap way 88611275: 13 m by 6.4 m, its north end rounded, a step in by the line; four
@@ -257,7 +259,7 @@
   // the doors and windows of the hall by the finish straight, a lip round its flat roof (one floor: OpenStreetMap way 88611304; its walls and
   // roof on the outline: js/world-realizem15.js, the same corners): a window every 3.2 m, the door in the middle of its longest side
   const KD_HALL = [-61.8, -73.5, -50.3, -47.5, -62.6, -42.1, -68.4, -55.2, -64.6, -56.8, -67.5, -63.4, -81, -57.5, -83.8, -63.8];
-  function kdHall(g) {
+  function kdHall(g, gG) {
     const n = KD_HALL.length / 2, X = (k) => KD_HALL[2 * (k % n)], Z = (k) => KD_HALL[2 * (k % n) + 1]; let hi = -1e9, lo = 1e9, ar = 0, lk = 0, lm = 0;
     for (let k = 0; k < n; k++) { const u = nrGround(X(k), Z(k)), l = Math.hypot(X(k + 1) - X(k), Z(k + 1) - Z(k)); hi = Math.max(hi, u); lo = Math.min(lo, u); ar += X(k) * Z(k + 1) - X(k + 1) * Z(k); if (l > lm) { lm = l; lk = k; } }
     const WALL = [0.94, 0.92, 0.86], WHITE = [0.97, 0.97, 0.95], TRIM = [0.8, 0.79, 0.74], STN = [0.64, 0.64, 0.62], LIP = [0.3, 0.33, 0.32], top = hi + 4.5, sd = ar > 0 ? 1 : -1, LOW = [X(0), lo - 60, Z(0)];
@@ -271,6 +273,9 @@
         if (d) for (const e of [-1, 0]) face(a + e * w, a + (e + 1) * w, u0, u1, 0.09, [0.3, 0.42, 0.37], KD_H.door);
         else { face(a - w, a + w, u0, u1, 0.09, WHITE, kdPane(j % 2 ? KD_H.sash : KD_H.win)); kdBox(g, (i, h, o) => q(a + (i ? 1 : -1) * (w + 0.14), h ? u0 : u0 - 0.1, o ? 0.2 : 0), STN); }
       }
+      { const DK = [0.2, 0.2, 0.18], MD = [0.52, 0.51, 0.47], G = (a, o) => { const p = q(a, 0, o); return [p[0], nrGround(p[0], p[2]) + 0.05, p[2]]; }, mm = Math.max(1, Math.ceil(l / 3));   // (third round: gravel at its foot, dark by the wall; downpipes)
+        for (let j = 0; j < mm; j++) { const a0 = l * j / mm, a1 = l * (j + 1) / mm; gG.quadUp(G(a0, 0), G(a1, 0), G(a1, 0.8), G(a0, 0.8), [DK, DK, MD, MD]); }
+        for (const a of l > 12 ? [0.3, l / 2 + 1.6, l - 0.3] : [0.3]) kdBox(g, (i, h, o) => q(a + (i ? 0.055 : -0.055), h ? top - 0.28 : lo - 0.1, o ? 0.17 : 0.04), LIP); }
       kdBox(g, (i, h, o) => q(i ? l + 0.12 : -0.12, h ? top + 0.12 : top - 0.28, o ? 0.12 : -0.2), LIP);   // the roof's edge
     }
   }
@@ -279,6 +284,44 @@
   // their roller doors and a concrete apron to the pit lane, a green fascia under the roof's lip, the roof in sheets; the race-control tower by
   // the line (kdTower); the halls and big sheds in grey-green cladding, the paddock's other buildings white or cream render under a dark roof
   // (kdHouse; over 260 m2 a shed, not a house: OpenStreetMap)
+  // the garages' ends and roof (third round, seen from the camera behind the car at 850 to 1000 m): ribbed sheets on both ends and the back, in
+  // each end a door under a lamp and a window; downpipes at the corners and along the back; every fourth sheet of the roof a translucent one, a
+  // turning vent between them, rust and dirt washed down from the ridge side; a strip of gravel at the walls' foot, dark right by the wall.
+  // All of it assumed (OpenStreetMap has the outline only). Nothing on the doors' side: the game's boards hang there (kdPitGar)
+  function kdGarEnds(gs, g, { x, y, z, L, W, h, c, s, sd }) {
+    const P = (u, yy, v) => [x + c * u - s * sd * v, yy, z + s * u + c * sd * v], A = L / 2, B = W / 2, I = P(0, y + 1, 0), LOW = P(0, y - 60, 0), PIPE = [0.2, 0.22, 0.22], SHEET = [0.92, 0.95, 0.93];
+    for (const e of [-1, 1]) {
+      const on = (v0, v1, y0, y1, o, col, pic) => gs.quadO(P(e * (A + o), y0, v0), P(e * (A + o), y0, v1), P(e * (A + o), y1, v1), P(e * (A + o), y1, v0), col, I, pic || KD_H.plain), n = Math.max(1, Math.round(W / 2.4));
+      const gy = (v) => { const p = P(e * (A + 0.2), 0, v); return nrGround(p[0], p[2]); }, yd = clamp(gy(0) + 0.06, y, y + h - 2.75), yw = clamp(gy(-B + 1.3), y, y + h - 2.3);   // (the ground by this end: y is the lowest under the whole building)
+      for (let j = 0; j < n; j++) on(lerp(-B, B, j / n), lerp(-B, B, (j + 1) / n), y + 0.35, y + h, 0.02, SHEET, KD_H.rib);
+      for (let j = 0; j < n; j++) { const v0 = lerp(-B, B, j / n), v1 = lerp(-B, B, (j + 1) / n), g0 = Math.max(gy(v0), gy(v1)); on(v0, v1, y - 0.3, g0 + 0.32, 0.05, [0.42, 0.42, 0.41]); }
+      on(-0.62, 0.62, yd - 0.1, yd + 2.24, 0.05, [0.2, 0.22, 0.22]); on(-0.5, 0.5, yd + 0.03, yd + 2.12, 0.08, [0.12, 0.36, 0.26], KD_H.door);
+      if (B > 2.2) { on(-B + 0.7, -B + 1.9, yw + 1.0, yw + 2.1, 0.05, [0.2, 0.22, 0.22]); on(-B + 0.78, -B + 1.82, yw + 1.08, yw + 2.02, 0.08, [0.97, 0.97, 0.95], kdPane(KD_H.win)); }
+      kdBox(gs, (i, j, k) => P(e * (A + (i ? 0.26 : 0)), yd + (j ? 2.62 : 2.44), k ? 0.2 : -0.2), [0.9, 0.9, 0.84]);
+    }
+    const back = (u0, u1, y0, y1, o, col, pic) => gs.quadO(P(u0, y0, -B - o), P(u1, y0, -B - o), P(u1, y1, -B - o), P(u0, y1, -B - o), col, I, pic || KD_H.plain), nb = Math.round(L / 2.4);
+    for (let j = 0; j < nb; j++) back(lerp(-A, A, j / nb), lerp(-A, A, (j + 1) / nb), y + 0.35, y + h, 0.02, SHEET, KD_H.rib);
+    for (let j = 0; j < nb; j++) { const u0 = lerp(-A, A, j / nb), u1 = lerp(-A, A, (j + 1) / nb), gz = (u) => { const p = P(u, 0, -B - 0.2); return nrGround(p[0], p[2]); }; back(u0, u1, y - 0.3, Math.max(gz(u0), gz(u1)) + 0.32, 0.05, [0.42, 0.42, 0.41]); }
+    const np = Math.max(2, Math.round(L / 16)); for (let j = 0; j <= np; j++) { const u = lerp(0.12 - A, A - 0.12, j / np); kdBox(gs, (i, k, l) => P(u + (i ? 0.06 : -0.06), y + (k ? h : -0.2), -B - (l ? 0.18 : 0.04)), PIPE); }
+    // the roof: the shared sheets lie 0.35 m over the walls, these pieces 2 cm above them
+    const nd = 2 * Math.max(1, Math.floor(L / 4)), wR = B + 0.2, top = y + h + 0.37, Q = (u, v, o) => P(u, top + (o || 0), v), up = (u0, u1, v0, v1, c0, c1) => g.quadUp(Q(u0, v0), Q(u1, v0), Q(u1, v1), Q(u0, v1), [c0, c0, c1, c1]);
+    for (let j = 0; j < nd; j++) {
+      const u0 = (j / nd - 0.5) * L, u1 = ((j + 1) / nd - 0.5) * L, m = (u0 + u1) / 2;
+      if (j % 4 === 1) up(u0 + 0.45, u1 - 0.45, wR - 1.1, 1.3 - wR, [0.62, 0.68, 0.7], [0.5, 0.56, 0.56]);
+      else if (j % 4 === 3) { for (const [r, a, b, k] of [[0.3, 0, 0.22, 0.5], [0.42, 0.22, 0.5, 0.78]]) kdBox(gs, (i, q, l) => Q(m + (i ? r : -r), l ? r : -r, q ? b : a), [k, k * 1.01, k * 1.02]); }
+      const c0 = [0.34, 0.35, 0.36], c1 = j % 3 ? [0.25, 0.25, 0.25] : [0.36, 0.28, 0.22]; up(u0 + 0.06, u0 + 0.3, 0.4, 0.32 - wR, c0, c1);
+    }
+    kdFoot(g, P, A, B, [[-1, 0], [1, 0], [0, -1]]);
+  }
+  // the ground at a building's foot: 0.8 m of gravel, dark by the wall where no light reaches; laid on the ground in pieces of 3 m
+  function kdFoot(g, P, A, B, sides) {
+    const o = 0.8, DK = [0.2, 0.2, 0.18], MD = [0.46, 0.45, 0.41], ED = [0.4, 0.42, 0.33], G = (a, b) => { const p = P(a, 0, b); return [p[0], nrGround(p[0], p[2]) + 0.05, p[2]]; };
+    for (const [ea, eb] of sides) {
+      const H = ea ? B : A + o, m = Math.max(1, Math.ceil(2 * H / 3)), F = (t, d) => ea ? G(ea * (A + d), t) : G(t, eb * (B + d));
+      for (let j = 0; j < m; j++) { const t0 = lerp(-H, H, j / m), t1 = lerp(-H, H, (j + 1) / m);
+        g.quadUp(F(t0, 0), F(t1, 0), F(t1, 0.35), F(t0, 0.35), [DK, DK, MD, MD]); g.quadUp(F(t0, 0.35), F(t1, 0.35), F(t1, o), F(t0, o), [MD, MD, ED, ED]); }
+    }
+  }
   function kdBuildings({ scen, exclPush, CR }, st, GS) {
     const T = API.T, b7 = (T.def.sk || {}).bld || [], R = rng(6217), GREEN = [0.1, 0.36, 0.24];
     const WALL = [[0.94, 0.93, 0.9], [0.9, 0.87, 0.78], [0.82, 0.82, 0.8]], ROOF = [[0.26, 0.27, 0.3], [0.34, 0.35, 0.37]];
@@ -302,7 +345,7 @@
         { const Q = (u, v) => [x + c * u - s * sd * v, y + h + 0.35, z + s * u + c * sd * v], n = 2 * nd, w = W / 2 + 0.2;   // (the roof: a sheet every 2 m from front to back, the gutter along the back)
           for (let j = 0; j < n; j++) { const cl = [0.36, 0.37, 0.38].map(q => q * (j % 2 ? 0.96 : 1.03)); g.quadUp(Q((j / n - 0.5) * L, w), Q(((j + 1) / n - 0.5) * L, w), Q(((j + 1) / n - 0.5) * L, 0.3 - w), Q((j / n - 0.5) * L, 0.3 - w), [cl, cl, cl, cl]); }
           const cg = [0.17, 0.18, 0.19]; g.quadUp(Q(-L / 2, 0.3 - w), Q(L / 2, 0.3 - w), Q(L / 2, -w), Q(-L / 2, -w), [cg, cg, cg, cg]); }
-        st.garages++;
+        kdGarEnds(gs, scen.get(x, z), { x, y, z, L, W, h, c, s, sd }); st.garages++;
       } else if (kind === 6) { kdTower(gs, y, h, GREEN); st.tower++; }
       else {
         const hall = kind === 5 || L * W > 260, wc = kind === 5 ? [0.55, 0.6, 0.57] : WALL[Math.floor(R() * 3)], rc = kind === 5 ? [0.4, 0.43, 0.42] : ROOF[Math.floor(R() * 2)];
@@ -316,13 +359,19 @@
   // the verge's turf (LK.verge: the colours of one station's points from the road's edge out, times the grass texture). Not one flat green: the
   // pasture's own patches, 8 to 25 m across, run on over it. Beside the gravel (def.surf, T.sf 5) the cars throw stones and dust out: the first
   // 2 to 5 m go to the gravel's grey-brown, uneven, and fade out over 8 m at each end, so the lawn does not start on a line
-  const KD_DUST = [1.62, 1.13, 1.62];
+  // Third round: by the kerbs, where wheels run wide, the turf is worn to dark earth over the first metre or so, in patches; at the barrier's
+  // foot the ground lies in its shade (both sides of it), softly over the last band
+  const KD_DUST = [1.62, 1.13, 1.62], KD_WEAR = [1.7, 1.02, 1.45], KD_FOOT = 0.3;
   function kdVerge(cols, pr, nb, i, side) {
     const T = API.T, P = API.NR, N = T.N; let q = 0; for (let d = -4; d <= 4; d++) if (T.sf[(i + d + N) % N] === 5) q += 1 / 9;
+    let e = 0; if (T.curb) for (let d = -5; d <= 5; d++) if (T.curb[(i + d + N) % N]) e += 1 / 9; e = Math.min(1, e);
+    const oB = pr[nb][0]; let oP = pr[1][0]; for (let k = 2; k < nb; k++) if (pr[k][0] < oB - 0.01) oP = pr[k][0]; const ft = 1 - KD_FOOT * Math.min(1, 3 / Math.max(0.5, oB - oP));
     for (let k = 0; k <= nb + 1; k++) {
       const o = pr[k][0], x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o, v = 1 + (P.n5(x * 0.55 + 310, z * 0.55 - 170) - 0.5) * 0.3 + (P.n3(x * 1.6 - 60, z * 1.6 + 40) - 0.5) * 0.16;
       const w = q && q * clamp(1.15 - (o - T.w) / (2 + 3 * P.n3(x * 0.5 + 40, z * 0.5)), 0, 1), c = cols[k];
       cols[k] = [0, 1, 2].map(j => lerp(c[j] * (j === 0 ? 1 + (v - 1) * 1.25 : v), KD_DUST[j], w));
+      if (e && k < 3 && o < T.w + 2) { const u = e * sstep(0.12, 0.5, P.n3(x * 0.9 + 15, z * 0.9 - 35)) * 0.9; cols[k] = cols[k].map((a, j) => lerp(a, KD_WEAR[j] * (0.92 + 0.16 * P.n4(x * 2, z * 2)), u)); }
+      if (o >= oB - 0.01) cols[k] = cols[k].map(a => a * ft);
     }
   }
 
@@ -404,7 +453,7 @@
   // the line between the span's ends (positions, planar UVs and constant colours, so the span is the same surface); at most 48 sections
   const KD_TOL2 = 0.015 * 0.015;
   const kdSig = (S) => S.row.map(p => p.ok ? 1 : 0).join('') + (S.ln ? S.ln.map(l => l ? 1 : 0).join('') : '');
-  const kdPts = (S) => { const r = S.row.map(p => [p.x, p.y, p.z]); if (S.ln) for (const l of S.ln) if (l) r.push(l[0], l[1]); return r; };
+  const kdPts = (S) => { const r = S.row.map(p => [p.x, p.y, p.z]); if (S.ln) for (const l of S.ln) if (l) r.push(l[0], l[1]); if (S.f != null) r.push([S.f * 0.1, S.t, 0]); return r; };   // (f: the rubber's share, a span of its own where it changes)
   const kdOff2 = (p, a, b) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [p[0] - a[0], p[1] - a[1], p[2] - a[2]], dd = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
     const t = dd > 0 ? Math.max(0, Math.min(1, (w[0] * d[0] + w[1] * d[1] + w[2] * d[2]) / dd)) : 0; return (w[0] - t * d[0]) ** 2 + (w[1] - t * d[1]) ** 2 + (w[2] - t * d[2]) ** 2; };
   function kdSpans(secs) {
@@ -493,7 +542,7 @@
     const R0 = (API.T.def.sk || {}).race || []; if (!R0.length) return;
     const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
     const gMat = new THREE.MeshLambertMaterial({ map: tex.makadam || tex.sand, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
-    const CA = new Chunks(512, true), CG = new Chunks(512, true), ASP = [0.95, 0.95, 0.97], GRV = [0.92, 0.88, 0.8], LINE = [2.6, 2.6, 2.6], NA = 5;
+    const CA = new Chunks(512, true), CG = new Chunks(512, true), ASP = [0.95, 0.95, 0.97], GRV = [0.92, 0.88, 0.8], LINE = [2.6, 2.6, 2.6], NA = 5, RUB = 0.3;   // (RUB: how much darker the middle of the tarmac is, rubbered in and oiled by the cars; at the edges none, so two raceways meet in one tone)
     const { cut, inside } = kdCut(R0);
     const uv = (p, k) => [p[0] / k, -p[2] / k];
     // (popis #1627, 1) no edge line where it would lie on another raceway's asphalt (two layouts side by side or one leaving another are
@@ -514,6 +563,19 @@
       const Lr = cum[cum.length - 1]; if (Lr < 3) continue;
       const pos = (t) => { let k = 1; while (k < cum.length - 1 && cum[k] < t) k++; const f = (t - cum[k - 1]) / Math.max(1e-6, cum[k] - cum[k - 1]);
         return [lerp(P[k - 1][0], P[k][0], f), lerp(P[k - 1][1], P[k][1], f)]; };
+      // the rubbered-in middle: none where another raceway's tarmac lies over this one (their middles would cut each other's edges), 8 m to come
+      // back, evened over 24 m; a raceway that only goes on from this one's end does not count
+      const RF = []; if (!gv) { const n = Math.ceil(Lr / 3) + 1, f0 = [];
+        for (let q = 0; q < n; q++) { const [cx, cz] = pos(Math.min(Lr, q * 3)); let f = 1;
+          for (let j = 0; j < R0.length; j++) { if (j === ri) continue; const e = R0[j][1], reach = hw + KD_RACE_HW(R0[j][0]) - 1, m = e.length;
+            for (let k = 0; k + 3 < m; k += 2) { const dx = e[k + 2] - e[k], dz = e[k + 3] - e[k + 1], t = ((cx - e[k]) * dx + (cz - e[k + 1]) * dz) / (dx * dx + dz * dz || 1e-6); if ((t < 0 && k === 0) || (t > 1 && k + 4 >= m)) continue;
+              const u = clamp(t, 0, 1); f = Math.min(f, clamp((Math.hypot(cx - e[k] - dx * u, cz - e[k + 1] - dz * u) - reach) / 8, 0, 1)); } }
+          f0.push(f); }
+        for (let q = 0; q < n; q++) { let v = 0; for (let d = -4; d <= 4; d++) v += f0[clamp(q + d, 0, n - 1)] / 9; RF.push(v); } }
+      const rfAt = (t) => { const u = clamp(t / 3, 0, RF.length - 1), k = Math.floor(u); return lerp(RF[k], RF[Math.min(RF.length - 1, k + 1)], u - k); };
+      const tone = gv ? () => col : (x, z) => {   // (linear across the half-width, as the sections' points are: the pieces cut near the lap match the spans)
+        let d2 = 1e9, at = 0; for (let k = 1; k < P.length; k++) { const ax = P[k - 1][0], az = P[k - 1][1], dx = P[k][0] - ax, dz = P[k][1] - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1e-6), 0, 1), e = (x - ax - dx * t) ** 2 + (z - az - dz * t) ** 2; if (e < d2) { d2 = e; at = lerp(cum[k - 1], cum[k], t); } }
+        const v = 1 - RUB * rfAt(at) * (1 - Math.min(1, Math.sqrt(d2) / hw)); return [col[0] * v, col[1] * v, col[2] * v]; };
       const secs = [];   // the cross-sections: NA points (x, y, z, ok), the edge lines' points
       const mk = (t, base) => {
         const [cx, cz] = pos(t), [ex, ez] = pos(Math.min(Lr, t + 0.5)), [bx2, bz2] = pos(Math.max(0, t - 0.5)), dl = Math.hypot(ex - bx2, ez - bz2) || 1, nx = -(ez - bz2) / dl, nz = (ex - bx2) / dl;
@@ -526,7 +588,7 @@
             if (onOther(x0, z0, ri) || onOther(x1, z1, ri)) return null;
             const l = [[x0, nrGround(x0, z0) + 0.09, z0], [x1, nrGround(x1, z1) + 0.09, z1]]; l.inn = inside(x0, z0) || inside(x1, z1); return l; });
           if (base && row.some(p => p.ok)) { exclPush(cx, cz, hw + 1.5); if (rd < 60) CR.avoid(cx, cz, hw + 1); }
-          return { row, ln, t, rd };
+          return { row, ln, t, rd, f: gv ? null : rfAt(t) };
         }
         return { t, rd, none: true };
       };
@@ -545,7 +607,7 @@
       // the quads the straight ends run through, cut along them, and those on the verge (in eighths, on its rows); the rest in spans, as they are
       const part = (G, q, dy, c, k) => { for (const f of cut(q.map(v => [v[0], v[2]])).parts) { const v = f.map(e => [e[0], kdFloor(e[0], e[1]) + dy, e[1]]);
         for (let e = 2; e < v.length; e++) { const w = [v[0], v[e - 1], v[e]]; if (Math.abs((w[1][0] - w[0][0]) * (w[2][2] - w[0][2]) - (w[1][2] - w[0][2]) * (w[2][0] - w[0][0])) < 0.002) continue;
-          G.get(q[0][0], q[0][2]).triUp(w[0], w[1], w[2], [c, c, c], w.map(u => uv(u, k))); } } };
+          G.get(q[0][0], q[0][2]).triUp(w[0], w[1], w[2], c ? [c, c, c] : w.map(u => tone(u[0], u[2])), w.map(u => uv(u, k))); } } };
       const quads = (A, B) => { const q = []; for (let a = 0; a + 1 < NA; a++) q.push([A.row[a], B.row[a], B.row[a + 1], A.row[a + 1]].map(e => [e.x, e.y, e.z])); return q; };
       const lines = (A, B) => A.ln ? [0, 1].filter(m => A.ln[m] && B.ln[m]).map(m => [A.ln[m][0], B.ln[m][0], B.ln[m][1], A.ln[m][1]]) : [];
       const mid = (a, b, f) => [lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)], on = (q, u, v) => mid(mid(q[0], q[3], v), mid(q[1], q[2], v), u);
@@ -554,12 +616,12 @@
       const runs = [[]];
       for (let s = 0; s < secs.length; s++) { const A = secs[s], B = secs[s + 1]; runs[runs.length - 1].push(A);
         if (!A || !B || A.rd > 60) continue; const Q = quads(A, B), H = Q.map(high); if (!H.some(h => h) && !Q.some(q => cut(q.map(v => [v[0], v[2]])).hit)) continue;
-        Q.forEach((q, a) => { for (const e of H[a] ? sub(q, 2, 4) : [q]) part(C, e, 0, col, UVK); st.race++; });
+        Q.forEach((q, a) => { for (const e of H[a] ? sub(q, 2, 4) : [q]) part(C, e, 0, null, UVK); st.race++; });
         for (const q of lines(A, B)) for (const e of H.some(h => h) ? sub(q, 2, 1) : [q]) part(CA, e, 0.03, LINE, 8);
         runs.push([]); }
       for (const run of runs) for (const [ja, jb] of kdSpans(run)) {
         const A = run[ja], B = run[jb]; if (!A.row[0].ok) continue;
-        for (const v of quads(A, B)) { C.get(v[0][0], v[0][2]).quadUp(v[0], v[1], v[2], v[3], [col, col, col, col], v.map(q => uv(q, UVK))); st.race++; }
+        for (const v of quads(A, B)) { C.get(v[0][0], v[0][2]).quadUp(v[0], v[1], v[2], v[3], v.map(q => tone(q[0], q[2])), v.map(q => uv(q, UVK))); st.race++; }
         for (const v of lines(A, B)) CA.get(v[0][0], v[0][2]).quadUp(v[0], v[1], v[2], v[3], [LINE, LINE, LINE, LINE], v.map(q => uv(q, 8)));
       }
     }
@@ -1008,6 +1070,11 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
       const [wx, wz] = at(0, 0.4), [fx, fz] = at(1.8, 0), [lx, lz] = at(-1.9, 0), [px, pz] = at(-1.9, 0.1), [gx, gz] = at(-1.9, 0.2);
       box(g, x, y - 0.2, z, 2.4, 2.5, 2.2, hd, [0.94, 0.94, 0.92], [0.95, 0.45, 0.1], true);
       box(g, wx, y + 1.1, wz, 1.6, 0.6, 2.25, hd, [0.2, 0.28, 0.36], null, true);
+      // (third round) a floor on skids with a step, the roof's overhang, the door and the side windows, an extinguisher, brooms and a bin at the wall
+      { const B = (a, b, u, l, t, w, col) => { const [bx, bz] = at(a, b); box(g, bx, y + u, bz, l, t, w, hd, col, null, true); };
+        B(0, 0, 0.02, 2.9, 0.14, 2.8, [0.34, 0.31, 0.27]); B(0, 1.65, -0.08, 1.1, 0.14, 0.5, [0.42, 0.39, 0.33]); B(0, 0.15, 2.3, 2.8, 0.09, 2.9, [0.86, 0.4, 0.1]);
+        B(0, 0.4, 1.02, 1.9, 0.1, 2.0, [0.9, 0.45, 0.1]); B(0, -1.12, 0.15, 0.85, 1.95, 0.04, [0.3, 0.33, 0.34]); B(1.21, 0, 1.15, 0.04, 0.55, 1.2, [0.2, 0.28, 0.36]);
+        B(1.42, 0.75, 0.16, 0.24, 0.62, 0.24, [0.82, 0.1, 0.08]); B(1.42, 0.35, 0.16, 0.24, 0.62, 0.24, [0.82, 0.1, 0.08]); B(-1.4, -0.6, 0, 0.5, 0.85, 0.5, [0.16, 0.3, 0.2]); }
       API.cyl(g, fx, y, fz, 0.05, 4.2, 5, [0.85, 0.85, 0.87]); API.flags.add(fx, y + 4, fz, hd, [[0.98, 0.84, 0.1]], 0.9, 0.6);   // (the cloth waves: js/world-zastave.js)
       box(g, lx, y, lz, 0.14, 3.1, 0.14, hd, [0.5, 0.51, 0.54], null, true); box(g, px, y + 2.6, pz, 1.0, 0.75, 0.16, hd, [0.1, 0.1, 0.11]);   // the flag panel on its post, a green light towards the road
       box(g, gx, y + 2.72, gz, 0.62, 0.5, 0.04, hd, [0.35, 1.0, 0.4], null, true);
@@ -1017,7 +1084,7 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
   function kdExtra(o) {
     const T = API.T, st = { buildings: 0, garages: 0, tower: 0, bridge: 0, race: 0, prod: 0, pylons: 0, spans: 0, far: 0 };
     const gs = [new GB(true), new GB(true), new GB(true)], GS = (x, z) => gs[x < -180 ? 0 : x > 40 && z > -80 ? 2 : 1];   // (the houses in three meshes by place, the paddock, the pits, the car park: only the near one is drawn and throws a shadow)
-    kdBuildings(o, st, GS); kdHall(GS(-67, -56)); kdBridge(o, st); kdRace(o, st); kdShingle(o, st); kdPosts(o);
+    kdBuildings(o, st, GS); kdHall(GS(-67, -56), o.scen.get(-67, -56)); kdBridge(o, st); kdRace(o, st); kdShingle(o, st); kdPosts(o);
     // (popis #2125) the animals of js/world-zivali.js keep off the other raceways (tarmac flat on the ground: its cells do not show it;
     // two sheep stood on one): a place's own room and 6 m more from a raceway's edge, a walk's or a hop's length
     const RW = (T.def.sk || {}).race || [], RH = KD_RACE_HW();
