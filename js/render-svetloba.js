@@ -41,7 +41,7 @@
   'use strict';
   if (typeof Render === 'undefined' || !Render.ext || typeof THREE === 'undefined') return;
   const { clamp, sstep } = Core;
-  const PLUS = new Set(['monaco']);   // (a frozen track that gets the light too: a demo track of #2308; the user decides whether it goes on main)
+  const PLUS = new Set(['monaco']);   // (a frozen track that gets the light too: the new light goes on every track, Monte Carlo, London and Koli too: the user, 27. 12. 2026, question 716, A)
   const P = {
     BNC: 0.45, BNC_S: 0.8, LIT: 0.45, PALE: 0.4,   // the root of the ground's albedo (0.2; snow's 0.64), its share in the sun, how much paler than the theme's gnd
     DAY: 1.4, EXP_MAX: 1.22,                       // sunlit level ground at noon (the sky's light + the sun's), the most a track is lifted to it

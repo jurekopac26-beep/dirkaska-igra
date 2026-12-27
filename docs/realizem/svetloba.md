@@ -31,6 +31,8 @@ V odprti igri (konzola): `Render.ext.svet.P.DAY = 1.3`, nato drug del dneva in n
 - Temnih barv krošenj in skal ni treba svetliti na roko (dvigne jih `FLOOR`), zelo svetle (nad 0,8) pa izgubijo zrnatost.
 - Povprečna svetlost `look.gnd` nad 0,6 pomeni sneg ali pesek in nižjo osvetlitev (Koli, Envalira, Lusail, Sakhir, Giza).
 
+Nova svetloba velja povsod, tudi na progah Monte Carlo, London in Koli (uporabnik, 27. 12. 2026, vprašanje 716: A).
+
 ## Česa plast ne spreminja
 
 - Zamrznjenih prog (razen Monaca, `PLUS`), menija, izložbe in garaže: primerjava po slikovnih točkah 0,000 %.
