@@ -96,3 +96,9 @@ Monte Carlo je zamrznjena proga, ki jo veja izrecno vključi: ali dobi novo svet
 | Zürich, Švica (400 m) | NIZKA, dan | [prej / potem](svetloba/zurich-400m-nizka.webp) |
 | Monte Carlo, Monako (1200 m) | zamrznjena, vključena v vejo: odločitev uporabnika | [prej / potem](svetloba/monaco-1200m-dan.webp) |
 | Jezero Ring (600 m) | zamrznjena: brez razlike | [prej / potem](svetloba/jezero-600m-zamrznjena.webp) |
+
+## Orodje za meritve
+
+`orodja/meri.mjs`: klici, oglišča in čas slike na šestih mestih kroga (kamera za avtom). Uporaba iz korena repozitorija:
+`GAME_ROOT=<mapa veje> LIB=<koren>/tests/browser/lib.mjs node orodja/meri.mjs chapman,zurich,trebevic --sence 0 --detail low`.
+Meri izmenično `main` in vejo, vsaj 2 kroga, brez drugega dela na stroju; zanesljivejša od mediane je vrednost `min`.
