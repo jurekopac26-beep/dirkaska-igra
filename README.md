@@ -77,3 +77,22 @@ Zamrznjene proge se ne spremenijo. V vsaki sliki: levo prej, v sredini potem, de
 | Koli, Finska (1500 m) | NIZKA: stara drevesa, novi šopi | [prej / potem](rastje/koli-1500m-nizka.webp) |
 | Monte Carlo, Monako (798 m) | zamrznjena: brez razlike | [prej / potem](rastje/monaco-798m-zamrznjena.webp) |
 | Beartooth, ZDA (1500 m) | zamrznjena: brez razlike | [prej / potem](rastje/beartooth-1500m-zamrznjena.webp) |
+
+## Svetloba (`grafika/svetloba-2512`)
+
+Odboj svetlobe od tal (senčna stran ni več skoraj črna), enakomernejša osvetlitev čez dan, svetlejši večer, v dežju svetloba iz oblakov, svetli toni se mehko umirijo.
+Na NIZKI veljajo odboj, osvetlitev, večer in dež; trije dodatki na piksel so izpuščeni (da slika ni počasnejša), zato je NIZKA malo svetlejša od SREDNJE in VISOKE.
+Monte Carlo je zamrznjena proga, ki jo veja izrecno vključi: ali dobi novo svetlobo, odloči uporabnik. Druge zamrznjene proge se ne spremenijo. V vsaki sliki: levo prej, v sredini potem, desno označena razlika.
+
+| Proga | Kdaj | Slika |
+|---|---|---|
+| Chapman's Peak, Južna Afrika (800 m) | dan | [prej / potem](svetloba/chapman-800m-dan.webp) |
+| Chapman's Peak, Južna Afrika (800 m) | večer | [prej / potem](svetloba/chapman-800m-vecer.webp) |
+| Chapman's Peak, Južna Afrika (800 m) | dež | [prej / potem](svetloba/chapman-800m-dez.webp) |
+| Zürich, Švica (1500 m) | dan | [prej / potem](svetloba/zurich-1500m-dan.webp) |
+| Trebević, Bosna in Hercegovina (1200 m) | dan | [prej / potem](svetloba/trebevic-1200m-dan.webp) |
+| Chapman's Peak, Južna Afrika (800 m) | NIZKA, dan | [prej / potem](svetloba/chapman-800m-nizka.webp) |
+| Zürich, Švica (1500 m) | NIZKA, dan | [prej / potem](svetloba/zurich-1500m-nizka.webp) |
+| Zürich, Švica (400 m) | NIZKA, dan | [prej / potem](svetloba/zurich-400m-nizka.webp) |
+| Monte Carlo, Monako (1200 m) | zamrznjena, vključena v vejo: odločitev uporabnika | [prej / potem](svetloba/monaco-1200m-dan.webp) |
+| Jezero Ring (600 m) | zamrznjena: brez razlike | [prej / potem](svetloba/jezero-600m-zamrznjena.webp) |
