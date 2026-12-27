@@ -147,6 +147,9 @@ vec3 prBarva(vec3 c0, vec3 C, vec3 go) {
       for (let i = 0; i < N; i++) { const t = (Math.min(nb - 1, Math.floor(i / B)) * 2 + si) * 3, g = R.G[t + 1], zel = (g - Math.max(R.G[t], R.G[t + 2])) / Math.max(0.05, g), suho = 1 - LIN(-0.02, 0.15, zel);
         W0[i] = clean[si][i] ? 0 : k * (mesto != null ? mesto : krog ? (prod(i) ? 0.6 : 0.1) : 0.5 + 0.55 * suho); }
       for (let i = 0; i < N; i++) { let s = 0, n = 0, nic = clean[si][i]; for (let h = -3; h <= 3; h++) { const j = open ? i + h : (i + h + N) % N; if (j < 0 || j >= N) continue; s += W0[j]; n++; } W[i] = nic ? 0 : s / n; }
+      // (out of a clean stretch - a bridge, a gallery, a side road - it grows from nothing over 15 m, as the asphalt's own edge does: js/world-cesta.js, PRELAZ)
+      const D = new Float32Array(N).fill(1e6); for (let k = 0; k < 2 * N; k++) { const i = k % N, j = N - 1 - i, a = open ? i - 1 : (i + N - 1) % N, b = open ? j + 1 : (j + 1) % N; D[i] = clean[si][i] ? 0 : Math.min(D[i], a < 0 ? 1e6 : D[a] + ds); D[j] = clean[si][j] ? 0 : Math.min(D[j], b >= N ? 1e6 : D[b] + ds); }
+      for (let i = 0; i < N; i++) W[i] *= Math.min(1, D[i] / 15);
       // where a kerb begins or ends the edge jumps by its width: the layers fade out before it
       const K = KR[si], M = Math.ceil(7 / ds), F = new Float32Array(N).fill(1);
       for (let i = 0; i < N; i++) { const j = open ? Math.min(N - 1, i + 1) : (i + 1) % N; if ((K[i] > 0) === (K[j] > 0)) continue; for (let h = -M; h <= M + 1; h++) { const q = open ? i + h : (i + h + N) % N; if (q >= 0 && q < N) F[q] = Math.min(F[q], LIN(2.5, 7, Math.abs(h - 0.5) * ds)); } }
@@ -157,7 +160,7 @@ vec3 prBarva(vec3 c0, vec3 C, vec3 go) {
 
   // the ground and the shoulder, after everyone else has set their shaders (the grass, js/world.js grassLook)
   function sence(o, T, tex) {
-    const R = o.prehod; if (!R) return; const lite = !T.open || !!(World.api && World.api.LOD && World.api.LOD.tier === 0), mats = new Map(), U = mokro();
+    const R = o.prehod; if (!R) return; const lite = !T.open, mats = new Map(), U = mokro();
     for (const c of R.raba) {
       const { m, I, Ev, Fv } = c, g = m.geometry, n = I.length; if (g.attributes.aPr || g.attributes.aCgS || g.attributes.position.count !== n) continue;   // (a gravel road wears its own rim: js/world-cesta.js's prod)
       const A = new Int16Array(n * 2); let kaj = 0;
@@ -176,7 +179,7 @@ vec3 prBarva(vec3 c0, vec3 C, vec3 go) {
         VS('attribute vec2 aPr; varying vec4 vPr;' + (rama ? PC(1) : ''), `vPr = vec4(aPr.x * ${DOSEG}., aPr.y * ${SIR}., ${SVET});` + (rama ? ' vPc = aPc.xyz;' : ''))(s);
         s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vPr; uniform vec3 uPrT;' + (rama ? PC(0) : '\n') + KNJ(lite) + BARVA)
           .replace('#include <alphamap_fragment>', `if (vPr.y > .004 && vPr.x < 1. + 6. * vPr.y) { prSloj(vPr.x, vPr.y, vPr.zw); vec3 prK = ${rama ? 'vPc' : 'diffuse * vColor.rgb * uPrT'};
-          diffuseColor.rgb = prBarva(${rama ? 'prK * (.75 + .5 * prZ - .25)' : 'diffuseColor.rgb'}, prK, ${rama ? 'mix(diffuseColor.rgb, prPrah(prK), .7)' : 'prPrah(prK)'}); }
+          ${rama ? 'vec3 prO = diffuseColor.rgb; ' : ''}diffuseColor.rgb = prBarva(${rama ? 'prK * (.75 + .5 * prZ - .25)' : 'diffuseColor.rgb'}, prK, ${rama ? 'mix(diffuseColor.rgb, prPrah(prK), .7)' : 'prPrah(prK)'}); ${rama ? 'float prN = .2 * clamp((prZ - .8) * 2.5, 0., 1.); diffuseColor.rgb = mix(prO, diffuseColor.rgb, smoothstep(prN, prN + .08, vPr.y)); ' : ''}}
           #include <alphamap_fragment>`);
       });
     });
