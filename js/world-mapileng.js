@@ -55,6 +55,9 @@
       rel: [0.1, 0.03], shade: { far: 42, a: [0.5, 0.34] },   // (rel: krRel; shade: the contact shade under the bushes nearer the road than far m, on NIZKA and on the higher tiers, where they cast a shadow too)
       // (round 5: the close detail in the shaders, krDet: list [tiles a metre, contrast, the outline's raggedness], skala [tiles a metre, contrast], trava [the greenness from, to, the grass's tint])
       det: { list: [0.45, 1.5, 0.62], skala: [0.34, 1.7], trava: [0.02, 0.24, [0.94, 1.08, 0.66]] },
+      // (round 6: the slopes' cover in the ground's shader, krPob: grm [how dense the scrub, how much it changes from place to place], temno the scrub's tint, svetlo the open grass between, prst the bare red earth, police the old strips' edges;
+      // zid: how much of the terraces' walls is overgrown, and its green; dalec: the contrast on the far canyon sides)
+      pob: { grm: [0.5, 1.8], temno: [0.72, 0.84, 0.6], svetlo: [1.1, 1.07, 0.96], prst: [0.52, 0.39, 0.28], police: 0.3, zid: [0.46, 0.62], zel: [0.25, 0.34, 0.15], dalec: 1 },
       kinds: ['broad', 'shrub', 'tuft', 'maize'],
       sizes: { broad: { h: [4, 3.5], w: [0.85, 0, 0.6] }, shrub: { h: [1, 2], w: [0.45, 0.8, 0.9] } },
       mix: { 0: [0.3, [0.006, 0.784, 0.21, 0]], 1: [0.5, [0.03, 0.89, 0.08, 0]], 2: [0.46, [0.015, 0.845, 0.14, 0]], 3: [0.05, [0.12, 0.88, 0, 0]],
@@ -287,7 +290,7 @@
     x.lineWidth = 1; for (let q = 0; q < 700; q++) { const px = r() * S, py = r() * S, t = r() * TAU, l = 4 + r() * 7; x.strokeStyle = r() < 0.5 ? 'rgba(84,88,52,0.45)' : 'rgba(226,218,176,0.5)'; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(t) * l, py + Math.sin(t) * l); x.stroke(); }
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return (kRobTex = t);
   }
-  let kCTex = null, kDTex = null;
+  let kCTex = null, kDTex = null, kGTex = null;
   function krDetTex() {   // the close detail (round 5), one tile, a grey pattern in each channel round the same middle, so from afar (the small mips) nothing changes: r the leaves of
     // a bush (lit ones over dark gaps), g the weathered limestone (pits, runnels, cracks), b the grass (clumps of blades); made once and kept
     if (kDTex) return kDTex;
@@ -325,6 +328,41 @@
           'diffuseColor.rgb = mix( diffuseColor.rgb, mix( krL * vec3( 1.33, 1.25, 1.02 ), krL * vec3( ' + D.trava[2].map(num).join(', ') + ' ) * ( 0.72 + krA * 0.56 ), krW ), min( 1.0, krG * 4.0 ) ); }';
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D krDt;\n' + own).replace('#include <color_fragment>', '#include <color_fragment>\n{ ' + G + ' }'); };
     m.customProgramCacheKey = () => key + '|kr-' + kind + (m.map === kRobTex ? '1' : ''); return m;
+  }
+  function krGrmTex() {   // the scrub seen from above (round 6), one tile of 32 m: round bushes 0.7-2 m across, packed close; r how lit (their tops light, dark between them), g the bush's own
+    // number, 0-1: the slope's density picks whole bushes by it; made once and kept
+    if (kGTex) return kGTex;
+    const S = 256, r = rng(2716), d = new Uint8Array(S * S * 4), H = new Float32Array(S * S);
+    for (let k = 0; k < S * S; k++) { d[k * 4] = 70; d[k * 4 + 1] = 255; d[k * 4 + 3] = 255; }
+    for (let q = 0; q < 1500; q++) { const R = 3 + r() * r() * 6, cx = r() * S, cy = r() * S, id = r() * 235, e = 0.8 + r() * 0.4, w = r() * TAU, n = Math.ceil(R * 1.2);
+      for (let b = -n; b <= n; b++) for (let a = -n; a <= n; a++) { const i = Math.floor(cx) + a, j = Math.floor(cy) + b, u = i + 0.5 - cx, v = j + 0.5 - cy, l = Math.hypot(u, v) / (R * (1 + 0.16 * Math.sin(Math.atan2(v, u) * 5 + w))); if (l >= 1) continue;
+        const k = ((j + S) % S) * S + (i + S) % S, h = Math.sqrt(1 - l * l) * R * e; if (h <= H[k]) continue; H[k] = h;
+        d[k * 4] = clamp((0.3 + 0.62 * Math.sqrt(1 - l * l) * e + (r() - 0.5) * 0.12) * 215, 30, 255); d[k * 4 + 1] = id; } }
+    const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return (kGTex = t);
+  }
+  function krPob(m, kind, D) {   // the cover of the slopes (round 6) in the ground's own shader, from the world's position (no plants, no vertices), by the look's pob: 'tla' the ground:
+    // dark scrub in patches, open lighter grass between, a little bare red earth, the edges of old strips along the contours (from ~20 m on: nearer the plants themselves stand there);
+    // 'terase' the same and the terraces' walls overgrown, piled stones here and there; 'dalec' the far view (its nodes move with the camera: by their own places, kr0)
+    const prev = m.onBeforeCompile, key = m.customProgramCacheKey(), n = (v) => v.toFixed(3), v3 = (a) => 'vec3( ' + a.map(n).join(', ') + ' )', far = kind === 'dalec';
+    const P = far ? 'vec3 krQ = vKr0; float krD = 1.0;\n' : 'vec3 krQ = vec3( vUv.x * 10.0, vPkY, vUv.y * 10.0 ); float krD = smoothstep( 14.0, 60.0, length( vPkV ) );\n';
+    const G = P + 'float krV = smoothstep( 0.0, 0.1, ( vColor.g - max( vColor.r, vColor.b ) ) / max( vColor.g, 0.01 ) );\n' + (far ?
+      'vec2 krW = krQ.xz + krQ.y * vec2( 0.6, 0.5 ), krA = texture2D( krGt, krW / 230.0 ).rg; float krB = texture2D( krDt, krW / 700.0, 3.0 ).b + texture2D( krDt, krW / 1900.0 + 0.37, 3.0 ).b;\n' +
+      'float krS = smoothstep( -0.12, 0.12, ' + n(D.grm[0]) + ' + ( krB - 1.0 ) * ' + n(D.grm[1]) + ' - krA.y );\n' +
+      'diffuseColor.rgb *= mix( vec3( 1.0 ), mix( ' + v3(D.svetlo) + ', ' + v3(D.temno) + ' * ( 0.3 + krA.x ), krS ), ' + n(D.dalec) + ' * mix( 0.5, 1.0, krV ) );' :
+      'vec3 krN = abs( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz );\n' +
+      'vec2 krA = mix( texture2D( krGt, krQ.xz / 32.0 ).rg, texture2D( krGt, vec2( krN.x > krN.z ? krQ.z : krQ.x, krQ.y ) / 32.0 ).rg, step( krN.y / length( krN ), 0.66 ) );\n' +
+      'float krB = texture2D( krDt, krQ.xz / 130.0, 3.0 ).b, krC = texture2D( krDt, krQ.xz / 610.0 + 0.37, 3.0 ).b, krM = ' + n(D.grm[0]) + ' + ( krB + krC - 1.0 ) * ' + n(D.grm[1]) + ';\n' +
+      'float krS = smoothstep( -0.07, 0.07, krM - krA.y ), krE = smoothstep( 0.6, 0.72, krB * 0.55 + ( 1.0 - krC ) * 0.55 ) * ( 1.0 - krS );\n' +
+      'float krO = abs( fract( krQ.y / 2.4 + krC * 3.0 ) - 0.5 ) * 2.0;\n' +
+      'vec3 krK = mix( ' + v3(D.svetlo) + ' * ( 1.0 - ' + n(D.police) + ' * smoothstep( 0.45, 0.95, krO ) * smoothstep( 0.35, 0.65, 1.0 - krC ) ), ' + v3(D.temno) + ' * ( 0.25 + krA.x * 1.3 ), krS );\n' +
+      'diffuseColor.rgb *= mix( vec3( 1.0 ), krK, krD * krV );\n' +
+      'diffuseColor.rgb = mix( diffuseColor.rgb, ' + v3(D.prst) + ' * dot( diffuseColor.rgb, vec3( 0.75, 0.75, 0.75 ) ), krE * krV * krD * 0.8 );') +
+      (kind === 'terase' ? '\nif ( vSteep > 0.5 ) { vec2 krU = vec2( krQ.x + krQ.z, krQ.y ); float krT = texture2D( krDt, krU * 0.31 ).b * 0.5 + texture2D( krDt, krU * 0.06 ).b * 0.5, krH = texture2D( krDt, krU * 0.42 ).r;\n' +
+      'float krZ = 1.0 - smoothstep( ' + n(D.zid[0]) + ', ' + n(D.zid[1]) + ', krT );\ndiffuseColor.rgb = mix( diffuseColor.rgb * ( 0.45 + krH * 1.1 ), ' + v3(D.zel) + ' * ( 0.55 + krH * 0.9 ), max( krZ, 0.12 ) ); }' : '');
+    m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); sh.uniforms.krDt = { value: krDetTex() }; sh.uniforms.krGt = { value: krGrmTex() };
+      if (far) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 kr0;\nvarying vec3 vKr0;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvKr0 = kr0;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D krDt;\nuniform sampler2D krGt;\n' + (far ? 'varying vec3 vKr0;\n' : '')).replace('#include <color_fragment>', '#include <color_fragment>\n{ ' + G + ' }'); };
+    m.customProgramCacheKey = () => key + '|kp-' + kind; return m;
   }
   function krConcTex() {   // the concrete road (lines.concrete: Banaue's) in place of the asphalt: its slabs light grey, a fine grain, faint stains and a few
     // hairline cracks, a joint across it every 4 m (the road's uv: a repeat every 8 m along v); made once and kept, as the boards' atlases
@@ -563,7 +601,7 @@
 
     /* ---- terrain tiles ---- */
     let nFar = 0;
-    const tMat = pkGroundMat();
+    const tMat = pkGroundMat(); if (LK.pob) krPob(tMat, 'tla', LK.pob);
     {
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
@@ -1192,7 +1230,7 @@
           piece(g, [a, c, b]); piece(g, [b, c, d]);   // (the mesh's two triangles: split on the cell's anti-diagonal, as krTileGeo)
         }
       }
-      const tMt = pkGroundMat(); Object.assign(tMt, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });   // (the ground's own material: its grit, the walls' projected sideways)
+      const tMt = pkGroundMat(); Object.assign(tMt, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); if (LK.pob) krPob(tMt, 'terase', LK.pob);   // (the ground's own material: its grit, the walls' projected sideways)
       for (const g of terr.map.values()) { if (g.empty) continue; const geo = g.geometry(), N = geo.attributes.normal.array, st = new Float32Array(N.length / 3);
         for (let q = 0; q < st.length; q++) st[q] = sstep(0.78, 0.5, N[q * 3 + 1]);
         geo.setAttribute('steep', new THREE.BufferAttribute(st, 1)); const m = new THREE.Mesh(geo, tMt); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix();
@@ -1388,7 +1426,7 @@
     /* ---- the view beyond the corridor (def.farDem: the hills and the valleys round; irFar, World.update moves it with the camera); finish
        the meshes ---- */
     if (LK.wet) LK.far.wet = LK.wet;   // (the water's own colour in the far view: the Nho Quế's jade green)
-    const FAR = API.irFar ? API.irFar(LK.far, LK.farWet) : null; if (FAR) { FAR.th = 4; FAR.rim.forEach((v, k) => { FAR.rim[k] = v * 0.42; }); krFarFill(FAR); krFarSplit(FAR); FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update; th: moved on again once the camera is 4 m on, as Mount Baldy's, not every frame: the lines of sight to the hills hardly change; rim: the haze of its nearest edge beside the corridor's as the ground behind it, no white triangle there)
+    const FAR = API.irFar ? API.irFar(LK.far, LK.farWet) : null; if (FAR) { FAR.th = 4; FAR.rim.forEach((v, k) => { FAR.rim[k] = v * 0.42; }); krFarFill(FAR); if (LK.pob) { FAR.mesh.geometry.setAttribute('kr0', new THREE.BufferAttribute(new Float32Array(FAR.P0), 3)); krPob(FAR.mesh.material, 'dalec', LK.pob); } krFarSplit(FAR); FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update; th: moved on again once the camera is 4 m on, as Mount Baldy's, not every frame: the lines of sight to the hills hardly change; rim: the haze of its nearest edge beside the corridor's as the ground behind it, no white triangle there)
     if (LK.mist) krMist(root, out);
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true); ledg.addTo(sceneryGroup, matV, false, true);
