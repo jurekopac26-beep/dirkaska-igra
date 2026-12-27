@@ -146,6 +146,12 @@ const past = (x, z) => { const q = near(x, z); return Math.abs(q.lat) - (q.lat >
   check('closer look: the worn grass beside the asphalt in 200 or more pieces, up to 3.3 m wide, inside the barriers, off the road and off the run-offs; the service roads handed over for their dusty edges',
     n >= 200 && n === qs.length && far > 1 && far <= 3.3 && !off && !bad && /o\.rhWays = ways;/.test(fs.readFileSync(path.join(root, 'js', 'world-riohondo.js'), 'utf8')) && /of o\.rhWays/.test(rs),
     `${n} pieces, up to ${far.toFixed(1)} m wide, ${off} off the verge, ${bad} on a run-off`);
+  // the light and the small things of 27. 12.: the longer grass under the barriers, run the same way; the crowns green enough for the shared thinning by the road (world.js treeGeo: G over 1.08 R and B, bark counted in)
+  const s2 = (/\n  function podOgrajo\(Z, T\) \{[\s\S]*?\n  \}\n/.exec(rs) || [''])[0], q2 = [], n2 = s2 ? new Function('API', 'ss', 'nrGround', s2 + 'return podOgrajo;')(API, ss, () => -99)({ quad: (...q) => q2.push(q) }, T) : 0;
+  let wide = 0, road = 0; for (const q of q2) for (const p of q.slice(0, 4)) { const i = T.nearestIdx(p[0], p[2]), u = (p[0] - T.px[i]) * T.nx[i] + (p[2] - T.pz[i]) * T.nz[i]; wide = Math.max(wide, Math.abs(Math.abs(u) - (u > 0 ? T.br : T.bl)[i])); if (Math.abs(u) < T.w) road++; }
+  check('closer look: the longer grass under the barriers in 200 or more pieces, within 1.6 m of them, none on the road', n2 >= 200 && q2.length >= n2 && wide > 0.5 && wide <= 1.6 && !road, `${n2} pieces, up to ${wide.toFixed(1)} m from the barrier, ${road} on the road`);
+  const wr = fs.readFileSync(path.join(root, 'js', 'world-riohondo.js'), 'utf8'), LF = [...wr.matchAll(/const LF = (\[\[.*?\]\]);/g)].flatMap(m => JSON.parse(m[1])), low = LF.filter(c => c[1] < c[0] * 1.2 || c[1] < c[2] * 1.2);
+  check('trees: every crown colour clearly green (G 1.2 times R and B or more), so the shared thinning by the road knows them for trees', LF.length >= 7 && !low.length, `${LF.length} colours, ${low.length} too yellow${low.length ? ': ' + JSON.stringify(low) : ''}`);
 }
 // 6. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md)
 const race = (rain) => {

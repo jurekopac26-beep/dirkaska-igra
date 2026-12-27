@@ -13,6 +13,8 @@
       pits' paving or on the service roads; the bare earth's patches with soft edges.
    5. The dusty edges (27. 12.): the service roads' asphalt under uneven tongues of the plain's dust, a bare strip beside them; along the
       circuit's own asphalt the grass worn thin and dry in broken stretches, wider on the outside of the corners' exits. The lawns' green stays.
+   6. The light and the small things (27. 12.): soft shade where the shrubs, the tents and the people meet the ground, the camp's grass
+      trodden to dry earth and a footpath along its fence, the strip under the barriers the mower does not reach. Colours, widths: assumed.
    Data: OpenStreetMap (© OpenStreetMap contributors, ODbL); Wikipedia (CC BY-SA). */
 (function () {
   'use strict';
@@ -74,7 +76,7 @@
   }
 
   /* ---- the asphalt: joints, sealed cracks, the run-offs' seams, dust and tyre marks (one soft transparent mesh per 256 m) ---- */
-  function asfalt(o, T) {
+  function asfalt(o, T, grm) {
     const N = T.N || T.px.length, ds = T.ds, w = T.w, R = rng(2512), Z = API.chaseBt.fadeSoil(o.root), bk = T.bank && API.nrBankY ? API.nrBankY : () => 0;
     const P = (x, u, y) => { x = ((x % N) + N) % N; const i = Math.floor(x), j = (i + 1) % N, t = x - i, L = (a) => a[i] + (a[j] - a[i]) * t;   // x: a sample with its fraction
       return [L(T.px) + L(T.nx) * u, L(T.hy) + bk(i, u) * (1 - t) + bk(j, u) * t + y, L(T.pz) + L(T.nz) * u]; };
@@ -116,7 +118,7 @@
             const t0 = k / n, t1 = (k + 1) / n; line(x0 + L * t0, sd * f(t0), x0 + L * t1, sd * f(t1), 0.1, 0.06, RUB, A(t0), A(t1)); }
           st.sledi++; } }
     }
-    st.bankine = bankine(Z, T); Z.done(); return st;
+    st.bankine = bankine(Z, T); st.podOgrajo = podOgrajo(Z, T); st.sence = sence(Z, o, T); for (const [x, z, r, h] of grm) senca(Z, x, z, r, h, 0.8, 6); Z.done(); return st;
   }
 
   /* ---- the service roads' edges: the plain's dust and dry earth over the asphalt in uneven tongues, a bare strip beside it, dust between the wheels ---- */
@@ -158,11 +160,48 @@
     return n;
   }
 
+  /* ---- under the barriers: longer straw-coloured grass where no mower reaches, thinner and thicker along its way ---- */
+  function podOgrajo(Z, T) {
+    const N = T.px.length, ST = 4, C = [0.5, 0.47, 0.25], P = (i, u) => { const X = T.px[i] + T.nx[i] * u, Z1 = T.pz[i] + T.nz[i] * u; return [X, nrGround(X, Z1) + 0.07, Z1]; }; let n = 0;
+    const D = T.def, ps = Math.sign(D.pit[0]);
+    for (const sd of [-1, 1]) { const fl = sd > 0 ? T.gravR : T.gravL, bar = sd > 0 ? T.br : T.bl;
+      const at = (i) => { let d = i * T.ds - T.startS; if (d > T.len / 2) d -= T.len; if (sd === ps && d > D.pit[1] - 90 && d < D.pit[2] + 90) return null;
+        const b = API.NR.n1(i * 0.7 + 31, sd * 25); return { a: 0.75 * ss(0.3, 0.6, b), o: 0.35 + 0.9 * API.NR.n1(i * 1.3 + 3, sd * 70), i: fl && fl[i] ? 0 : 0.3 + 0.5 * b }; };
+      for (let i = 0; i + ST < N; i += ST) { const A = at(i), B = at(i + ST); if (!A || !B || A.a + B.a < 0.05) continue; n++; const a = bar[i], b = bar[i + ST];
+        Z.quad(P(i, sd * a), P(i, sd * (a + A.o)), P(i + ST, sd * (b + B.o)), P(i + ST, sd * b), [...C, A.a], [...C, 0], [...C, 0], [...C, B.a]);
+        if (A.i && B.i) Z.quad(P(i, sd * a), P(i, sd * (a - A.i)), P(i + ST, sd * (b - B.i)), P(i + ST, sd * b), [...C, A.a], [...C, 0], [...C, 0], [...C, B.a]); } }
+    return n;
+  }
+
+  /* ---- soft shade where things meet the ground, the camp's trodden grass ---- */
+  const SX = 0.73, SZ = 0.63, SH = [0.1, 0.1, 0.06];   // (away from this track's sun, def.look.sunOff: metres of shadow for one of height)
+  function senca(Z, x, z, r, h, al, k, c) {   // a soft disc of radius r, drawn out by a thing's height h away from the sun; k corners (even), densest in the middle
+    const y = 0.075, p = (u, v) => [x + u, nrGround(x + u, z + v) + y, z + v], m = p(SX * h * 0.4, SZ * h * 0.4), O = [], C = c || SH, E = [...C, 0];
+    for (let q = 0; q < k; q++) { const a = q / k * Math.PI * 2, u = Math.cos(a), v = Math.sin(a), f = Math.max(0, u * SX + v * SZ) * h * 0.9; O.push(p(u * r + SX * f, v * r + SZ * f)); }
+    for (let q = 0; q < k; q += 2) Z.quad(m, O[q], O[q + 1], O[(q + 2) % k], [...C, al], E, E, E);
+  }
+  function sence(Z, o, T) {
+    const st = { tabor: 0, ljudje: 0 }, R = rng(2713), EA = [0.62, 0.53, 0.37], PA = [0.64, 0.56, 0.39];
+    for (const L of o.rhTabor || []) { const n = L.kosi.length;
+      L.kosi.forEach(([x, z], q) => {   // (campLot's order: a camp's six tents, a flag, a grill; four motorhomes, tables; the fans' truck, gazebo, tables, a parasol, two portaloos, a flag)
+        const big = L.kind === 'kamp' ? q < 6 : L.kind === 'avtodomi' ? q < 4 : q < 2, van = big && L.kind !== 'kamp', w = 2.6 + R() * 1.6;
+        if (big) senca(Z, x, z, van ? w + 1.6 : w, 0, van ? 0.55 : 0.6, 8, EA);   // the grass trodden to dry earth round it
+        if (!van && !(q === n - 1 && L.kind === 'navijaci')) { senca(Z, x, z, big ? 2.1 : 0.9, big ? 0.9 : 0.5, big ? 0.85 : 0.45, big ? 8 : 6); st.tabor++; } }); }
+    for (const [x, z] of o.rhLjudje || []) { senca(Z, x, z, 0.42, 1.3, 0.6, 6); st.ljudje++; }
+    // the footpath along the camp's fence (its cells within 20 m of the barrier), a little wandering
+    const P = (i, u) => { const X = T.px[i] + T.nx[i] * u, Z1 = T.pz[i] + T.nz[i] * u; return [X, nrGround(X, Z1) + 0.06, Z1]; }, N = T.px.length, on = new Uint8Array(N);
+    for (const L of o.rhTabor || []) { const nn = nrNear(L.x, L.z); if (nn.i < 0 || nn.dd > 26) continue; const h = Math.ceil(12 / T.ds); for (let q = -h; q <= h; q++) on[(nn.i + q + N) % N] = 1; }
+    for (let i = 0; i + 3 < N; i += 3) { const a = on[i], b = on[i + 3]; if (!a && !b) continue;
+      const u = (j) => T.br[j] + 6.1 + 0.9 * (API.NR.n1(j * 0.8, 7) - 0.5), w = (j) => 0.55 + 0.5 * API.NR.n1(j * 1.1, 17), j = i + 3, A = [...PA, a ? 0.8 : 0], B = [...PA, b ? 0.8 : 0], E = [...PA, 0];
+      for (const g of [-1, 1]) Z.quad(P(i, u(i)), P(i, u(i) + g * w(i)), P(j, u(j) + g * w(j)), P(j, u(j)), A, E, E, B); }
+    return st;
+  }
+
   /* ---- the Chaco's low thorny shrubs behind the fences: ragged grey-green clumps, no stems (too small from the camera) ---- */
-  function grmi(o, T) {
+  function grmi(o, T, kje) {   // (kje: where they stand, for their shade)
     let low = 0;   // (a clump's faces turned to the ground, never seen from above, are left out)
     const R = rng(2513), soft = API.chaseBt.softScen(o.root, o.matV, o.naTribuni), N = T.px.length; let n = 0;
-    const LF = [[0.38, 0.42, 0.25], [0.44, 0.45, 0.28], [0.35, 0.4, 0.25], [0.47, 0.45, 0.3]];
+    const LF = [[0.52, 0.56, 0.36], [0.6, 0.6, 0.4], [0.48, 0.54, 0.37], [0.64, 0.6, 0.42]];
     const free = (x, z, r) => { const q = nrNear(x, z); return q.dd >= 6 && !o.excluded(x, z) && !o.excluded(x + r, z) && !o.excluded(x - r, z) && !o.excluded(x, z + r) && !o.excluded(x, z - r) && nrSlope(x, z) < 0.3; };
     // flat asphalt the shared cells do not know: the pits' side (the lane, the apron, the paddock 62 m deep) and the service roads (OSM)
     const D = T.def, ps = Math.sign(D.pit[0]), pq0 = Math.min(D.pit[1], LK.pitBox[0]) - 60, pq1 = Math.max(D.pit[2], LK.pitBox[1]) + 70, way = [], sv = (D.sk && D.sk.svc) || [];
@@ -177,8 +216,8 @@
         const gx = x + (R() - 0.5) * 7, gz = z + (R() - 0.5) * 7, h = 0.55 + R() * R() * 1.5, wd = h * (0.75 + R() * 0.5), co = LF[Math.floor(R() * 4)], k = 0.9 + R() * 0.2, a0 = R() * 6.28; if (!free(gx, gz, 2) || onWay(gx, gz) || (h < 0.7 && a > (sd > 0 ? T.br : T.bl)[i] + 18)) continue;   // (the smallest far ones: no more than specks)
         const sg = soft.get(gx, gz), y = nrGround(gx, gz), g = { triON: (...t) => { if ((t[0][1] + t[1][1] + t[2][1]) / 3 > t[6][1] - low) sg.triON(...t); } }, col = co.map((v) => v * k);
         for (let s = 0, m = h > 0.9 && a < (sd > 0 ? T.br : T.bl)[i] + 22 ? 2 : 1; s < m; s++) { const an = a0 + s * 2.1, rr = wd * (s ? 0.42 : 0.1), hh = h * (s ? 0.6 + R() * 0.3 : 0.95), r = wd * (s ? 0.42 : 0.55); low = hh * 0.16;   // loose rounded clumps, darker near the ground, as the trees' (js/world-riohondo.js)
-          API.puff(g, gx + Math.cos(an) * rr, y + hh * 0.42, gz + Math.sin(an) * rr, r, hh * 0.5 / r, col, R, 0.32, 0.5, 1.12, false); }
-        n++; }
+          API.puff(g, gx + Math.cos(an) * rr, y + hh * 0.42, gz + Math.sin(an) * rr, r, hh * 0.5 / r, col, R, 0.5, 0.46, 1.14, false); }
+        kje.push([gx, gz, wd * 0.85 + 0.15, h]); n++; }
     }
     API.ROCK_SMOOTH = smooth; soft.done(); return n;
   }
@@ -202,7 +241,7 @@
     const T = API.T, done = API.chaseBt && API.chaseBt.fadeSoil ? mehko(o.root) : null; let st;
     try { st = prev(o) || {}; } finally { if (done) done(); }
     boksi(o, T);
-    if (done) { st.asfalt = asfalt(o, T); st.ceste = ceste(o); st.grmi = grmi(o, T); }
+    if (done) { const g = []; st.grmi = grmi(o, T, g); st.asfalt = asfalt(o, T, g); st.ceste = ceste(o); }
     return st;
   };
 })();

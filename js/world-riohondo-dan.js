@@ -56,9 +56,10 @@
     const spot = (sa, sb, side, exs, r, dd, clr) => { for (let s = sa; s <= sb; s += 3) for (const ex of exs) { const p = pt(s, side, ex); if (free(p, r, dd) && (!clr || clear(p, r))) return claim(p, r); } return null; };
     const G = (p) => scen.get(p.x, p.z);
 
+    const ljudje = o.rhLjudje = [], tabor = o.rhTabor = [];   // (where our people and the camp's things stand: their soft shadows, js/world-riohondo-realizem.js)
     /* ---- the pieces ---- */
     const ours = (x, z) => mine.some((m) => (x - m[0]) ** 2 + (z - m[1]) ** 2 < (m[2] + 1.6) ** 2);   // (inside our own keep-out, not the world's)
-    const man = (x, z, fx, fz, col, pose) => { if (nrNear(x, z).dd < 1.5 || (excluded(x, z) && !ours(x, z))) return false; const ok = crowdPut(CR, x, nrGround(x, z), z, fx, fz, { col, staff: true, pose }, 1); if (ok) st.people++; return ok; };
+    const man = (x, z, fx, fz, col, pose) => { if (nrNear(x, z).dd < 1.5 || (excluded(x, z) && !ours(x, z))) return false; const ok = crowdPut(CR, x, nrGround(x, z), z, fx, fz, { col, staff: true, pose }, 1); if (ok) { st.people++; ljudje.push([x, z]); } return ok; };
     const marshal = (p, k) => man(p.x, p.z, -p.ox, -p.oz, k % 2 ? HIO : HIY, 0);
     const lightBar = (g, x, y, z, rot, c2) => box(g, x, y, z, 0.24, 0.12, 1.2, rot, WHITE, c2, true);
     // the shared parked car paints about one roof in five black (by the place's hash): a service vehicle's roof stays white, a thin cap (lx: its middle along the car)
@@ -133,7 +134,8 @@
         for (let s = s0 + 8; s <= s0 + len - 4; s += 16) for (const ex of big ? [e0 + 7, e0 + 23] : [e0 + 7]) {
           const p = pt(s, sd, ex); if (!free(p, 7.5, 9)) continue;
           const kind = big && ex > e0 + 10 && R() < 0.6 ? 'avtodomi' : R() < 0.7 ? 'kamp' : 'navijaci';
-          campLot(G(p), nrGround, p.x, p.z, p.rot, kind, Math.floor(s)); claim(p, 7.5, 7); n++; st.camp++;
+          { const kosi = []; campLot(G(p), (x, z) => { kosi.push([x, z]); return nrGround(x, z); }, p.x, p.z, p.rot, kind, Math.floor(s)); tabor.push({ x: p.x, z: p.z, rot: p.rot, kind, kosi }); }   // (it asks for the ground under each of its things, in its own order)
+          claim(p, 7.5, 7); n++; st.camp++;
           if (R() < 0.45) { const q = pt(s + (R() - 0.5) * 8, sd, e0 + 0.6), nm = 2;   // two between the camp and the fence, watching
             for (let k = 0; k < nm; k++) man(q.x + q.tx * (k - nm / 2) * 0.9, q.z + q.tz * (k - nm / 2) * 0.9, -q.ox, -q.oz, pick(FANS), 0); }
         }

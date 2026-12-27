@@ -41,4 +41,11 @@ Dirkališče na ravnini Gran Chaca v severozahodni Argentini, zahodno od mesta T
   - **Izletne cone:** stiki pasov in razlike v tonu so mehkejši in neenaki, prej je bil vzorec preveč pravilen. Podlaga (vprašanje 666) in robniki (665) ostajajo do odgovora uporabnika.
   - **Primerjava s fotografijami:** ni bila mogoča. Našli smo slike z odprto licenco, a jih strežnik 27. 12. ni izročil (omejitev števila zahtev), zato ni po njih povzeto nič. Prah, obrabljena trava in njihove barve so **privzeti, ne potrjeni**; lega servisnih cest je po OSM. Primerjavo je treba ponoviti v krogu 6.
   - Meritev: 193 klicev risanja (največ 252), 380 tisoč oglišč (največ 490 tisoč); čas slike na NIZKI enak kot prej (v mejah šuma).
+- **Posodobitev 27. 12., krog 3** (svetloba, sence, drobni detajli; samo slika; `js/world-riohondo-realizem.js`, `js/world-riohondo-dan.js`, `js/world-riohondo.js`):
+  - **Stik s tlemi:** mehka senca pod šotori, vozili tabora, ljudmi in grmi, zamaknjena stran od sonca proge; prej so stali na travi brez stika.
+  - **Tabor:** trava okoli šotorov pohojena do suhe zemlje, ob ograji shojena pešpot (6,1 m za ograjo).
+  - **Pod ograjami:** višja slamnata trava v prekinjenih odsekih, kjer kosilnica ne doseže.
+  - **Drevesa in grmi:** krošnje iz več manjših kep in svetlejše. Barva krošnje mora ostati izrazito zelena (G vsaj 1,2-krat R in B), sicer skupno redčenje dreves ob progi (`treeGeo` v `js/world.js`) oblike ne prepozna in posadi vsa drevesa; to preverja test.
+  - Barve in širine so **privzete, ne potrjene** (fotografij še vedno ni bilo mogoče dobiti).
+  - Meritev: 193 klicev risanja (največ 252, enako kot prej), 390 tisoč oglišč (največ 494 tisoč; prej 380 in 490).
 - **Test:** `tests/riohondo.test.js` (ime, dolžina, smer in zavitost, ovinki po vrsti in smeri, najožji 7. ovinek, lasnica na koncu dolge ravnine, višine in strmine, ravna ciljna ravnina, boksi levo, izletne cone, tribuni (ravni, dolžina, razmik od servisnih cest), hišica redarjev pri 200 m, servisne ceste, jezero, imena, dirka v suhem in v dežju).

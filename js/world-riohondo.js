@@ -39,19 +39,20 @@
     if (kind === 0) {
       cyl(g, 0, -0.02, 0, 0.055, 0.3, far ? 4 : 5, barkD, null, 0.045);
       if (!far) for (const [x, z] of [[0.09, 0.03], [-0.08, 0.05], [0.01, -0.09]]) cyl(g, x * 0.5, 0.26, z * 0.5, 0.03, 0.3, 4, bark, null, 0.02);   // (the trunk forked low into three limbs)
-      const LF = [[0.37, 0.45, 0.21], [0.41, 0.49, 0.23], [0.34, 0.42, 0.2], [0.39, 0.47, 0.22]];
+      const LF = [[0.52, 0.66, 0.31], [0.58, 0.72, 0.34], [0.48, 0.62, 0.3], [0.61, 0.74, 0.36]];   // (green enough, G 1.08 times R and more over the whole tree with its bark, for the shared thinning by the road to know a tree: world.js treeGeo)
       const cl = far ? [[0, 0.62, 0, 0.46, 0.45], [0.06, 0.74, 0.04, 0.3, 0.45]]
-        : [[0.28, 0.6, 0.06, 0.28, 0.48], [-0.27, 0.59, 0.1, 0.27, 0.48], [0.03, 0.6, -0.3, 0.27, 0.48], [0.04, 0.62, 0.3, 0.26, 0.5], [0, 0.72, 0, 0.32, 0.5]];   // (four round the edge of the flat crown, one on top)
-      cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, LF[q % 4], R, 0.24, 0.5, 1.12, !far));
+        : [[0.2, 0.6, 0.1, 0.33, 0.45], [-0.2, 0.59, 0.08, 0.33, 0.45], [0.02, 0.61, -0.22, 0.32, 0.45],   // (three big ones: the flat crown; seven small ones, its broken edge and top)
+          [0.45, 0.6, 0.0, 0.14, 0.6], [0.3, 0.63, 0.33, 0.15, 0.6], [-0.08, 0.62, 0.4, 0.16, 0.6], [-0.45, 0.62, 0.18, 0.14, 0.6], [-0.33, 0.6, -0.3, 0.15, 0.6], [0.28, 0.64, -0.36, 0.15, 0.6], [0.05, 0.76, 0.04, 0.2, 0.5]];
+      cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, LF[q % 4], R, q < 3 ? 0.3 : 0.45, 0.46, 1.12, !far && q < 3));
     } else if (kind === 1) {
       cyl(g, 0, -0.02, 0, 0.032, 0.58, far ? 3 : 5, bark, null, 0.022);
-      const LF = [[0.38, 0.47, 0.31], [0.43, 0.51, 0.34], [0.36, 0.45, 0.29]];
+      const LF = [[0.49, 0.62, 0.4], [0.55, 0.68, 0.44], [0.46, 0.59, 0.37]];
       const cl = far ? [[0, 0.7, 0, 0.36, 0.85], [0.04, 0.88, 0.02, 0.24, 0.8]]
         : [[0.14, 0.6, 0.04, 0.24, 0.8], [-0.15, 0.66, -0.06, 0.23, 0.82], [0.02, 0.74, 0.14, 0.22, 0.8], [-0.04, 0.86, -0.02, 0.22, 0.85], [0.12, 0.5, -0.12, 0.17, 0.7]];   // (loose clumps up the crown, one hanging low)
-      cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, LF[q % 3], R, 0.28, 0.55, 1.1, !far));
+      cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, LF[q % 3], R, 0.36, 0.5, 1.12, !far));
     } else {
       const cl = far ? [[0, 0.42, 0, 0.5, 0.75]] : [[0.12, 0.4, 0.05, 0.42, 0.75], [-0.16, 0.36, -0.06, 0.38, 0.75], [0.02, 0.48, -0.18, 0.32, 0.78]];
-      cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, q % 2 ? [0.36, 0.38, 0.22] : [0.41, 0.42, 0.25], R, 0.3, 0.55, 1.08, false));
+      cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, q % 2 ? [0.48, 0.5, 0.32] : [0.55, 0.55, 0.36], R, 0.42, 0.5, 1.1, false));
     }
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
