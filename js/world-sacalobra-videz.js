@@ -43,7 +43,9 @@
   // that the shared corners of the faces agree on
   const isRock = (r, g, b) => { const h = Math.max(r, g, b), l = Math.min(r, g, b); return h > 0.33 && h < 0.85 && h - l < 0.17 && r >= g - 0.02 && g >= b - 0.02; };
   function limestone(P, Nr, C, W) {
-    let n = 0; for (let v = 0, m = P.length / 3; v < m; v++) { const p = v * 3, c = v * W; if (!isRock(C[c], C[c + 1], C[c + 2])) continue;
+    let n = 0; for (let v = 0, m = P.length / 3; v < m; v++) { const p = v * 3, c = v * W, h = Math.max(C[c], C[c + 1], C[c + 2]);
+      if (h > 0.18 && h <= 0.335 && h - Math.min(C[c], C[c + 1], C[c + 2]) < 0.08) { const f = (0.335 + 0.45 * (h - 0.18)) / h; for (let q = 0; q < 3; q++) C[c + q] *= f; }   // (the clefts of the cliffs: dark, not black)
+      if (!isRock(C[c], C[c + 1], C[c + 2])) continue;
       const up = Nr[p + 1], x = P[p], y = P[p + 1], z = P[p + 2], s = hash(Math.round(x * 2), Math.round(z * 2)), k = lerp(0.9 + 0.3 * s, 0.84 + 0.14 * s, sstep(0.35, 0.85, up)) * bounce(Nr[p], up, Nr[p + 2], 1.35), w = up < 0.5 && hash(Math.round(x / 5), Math.round(z / 5)) > 0.8 ? [1.04, 0.99, 0.91] : [1, 1, 0.985];
       for (let q = 0; q < 3; q++) C[c + q] *= k * w[q]; n++; }
     return n;
