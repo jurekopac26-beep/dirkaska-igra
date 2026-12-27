@@ -84,4 +84,29 @@ Novi so samo širokolistni podrast in zelišča, stožčastih šopov ni. Lastne 
 
 **Obremenitev** (isti način kot zgoraj, 79 mest, @ `71217aa81`): največ 255 klicev risanja in 855 tisoč oglišč pri 3650 m (prvi krog 241 in 869 tisoč, `main` 216 in 865 tisoč), povprečje podnevi 159 klicev in 470 tisoč oglišč (prvi krog 152 in 500 tisoč). **Živali**: 20 (prvi krog 19): pri 3076 m je zdaj levo makak namesto obcestnega svetišča desno, ker je brežina tam nižja (vrh 233,1 namesto 235,5 m) in je mesto prosto; jasa je zato levo (pet rastlin manj) namesto desno (štiri več). Vse druge živali in svetišča so na istih mestih. Potek, širina, višine, ograje, tla med ograjama in tla za podrte količke so enaki kot v prvem krogu (145.678 in 154.700 primerjanih vrednosti, 0 razlik).
 
-**Še odprto**: klinast konec zidu pri 3205 m, kratek samostojen kos zidu levo pri 750 m in neravni konci zidov v serpentini pri 3606 m (vse že prej); preveč enakomerne temne lise na daljnih pobočjih (desno zgoraj pri 403 in 1500 m); skalne plošče desno pri 2350 m so malo podobne zloženim deskam.
+**Še odprto po drugem krogu** (odpravljeno v tretjem): klinast konec zidu pri 3205 m, kratek samostojen kos zidu levo pri 750 m in neravni konci zidov v serpentini pri 3606 m (vse že prej); preveč enakomerne temne lise na daljnih pobočjih (desno zgoraj pri 403 in 1500 m); skalne plošče desno pri 2350 m so malo podobne zloženim deskam.
+
+### Tretji krog (27. 12. 2026): zidovi, parapeti, drobni detajli
+
+Odpravljene so točke »Še odprto« iz drugega kroga. Novih virov ni (Commons je bil v tem krogu zaprt), zato so vsi detajli spodaj **ocena**; barve ostajajo v območju fotografij F1–F11.
+
+| Kaj | V drugem krogu | Zdaj |
+|---|---|---|
+| Konci podpornih zidov (3205, 3606 m) | ob koncu zidu je do 2 m visok greben zemlje s temnim trikotnim čelom | kamniti zid teče naprej pod parapetom, dokler je teren ob njem več kot 1,1 m nižji (prej 2,6 m) |
+| Konci parapetov (750, 3606 m) | odrezani, odprti, v prazno | v zadnjih dveh metrih se spustijo in so zaprti |
+| Parapeti | povsod enaka siva stran | bloki različnih odtenkov, umazanija ob tleh, temne sledi vode in mah na hrbtu |
+| Zidovi | enakomeren vzorec kamnov | navpične sledi vode in zaplate mahu |
+| Rob asfalta in bankina | enakomeren rob | odseki rdečega prahu na robu; bankina menja prod, odpadlo listje in vlažno zemljo |
+| Daljna pobočja (403, 1500 m) | enakomerne temne pike | neenakomerne skupine grmov dveh velikosti |
+| Skalne plošče (2350 m) | vzporedne, kot zložene deske | širše, različno zasukane in nagnjene |
+
+**Hitrost na NIZKI** (640×360, stoječ avto, programsko risanje, 30 sličic na mesto, izmenično stara in nova različica, mediana; klici in oglišča vseh prehodov):
+
+| Mesto | Prej | Zdaj |
+|---|---|---|
+| 750 m | 163,6 ms, 80 klicev, 257 tisoč | 162,5 ms, 80 klicev, 257 tisoč |
+| 2350 m | 129,9 ms, 39 klicev, 182 tisoč | 98,0 ms, 41 klicev, 184 tisoč |
+| 3205 m | 101,5 ms, 52 klicev, 255 tisoč | 104,6 ms, 52 klicev, 256 tisoč |
+| 3606 m | 111,7 ms, 53 klicev, 260 tisoč | 113,2 ms, 53 klicev, 260 tisoč |
+
+Razlika pri 2350 m je šum meritve, ne pohitritev. Potek, širina, višine in ograje (`br`, `bl`) so nespremenjeni.

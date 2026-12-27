@@ -263,10 +263,11 @@
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aFx;\nvarying vec2 vFx;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFx = aFx;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D eKrp;\nvarying vec2 vFx;').replace('#include <color_fragment>', [
         '#include <color_fragment>',
-        '  vec4 efA = texture2D( eKrp, vFx / 420.0 ), efB = texture2D( eKrp, vFx.yx / 1700.0 + 0.3 ), efC = texture2D( eKrp, vFx / 150.0 + 0.6 );',
+        '  vec4 efA = texture2D( eKrp, vFx / 420.0 ), efB = texture2D( eKrp, vFx.yx / 1700.0 + 0.3 ), efC = texture2D( eKrp, vFx / 150.0 + 0.6 ), efD = texture2D( eKrp, vFx.yx / 61.0 + 0.2 );',
         '  float efW = smoothstep( 0.4, 0.6, ( 0.365 - vColor.g ) / 0.115 + ( efB.a - 0.5 ) * 1.3 + ( efA.r - 0.5 ) * 0.7 ) * smoothstep( 0.42, 0.36, vColor.g );',   // (woods, with an edge)
-        '  float efG = mix( ( 0.82 + efC.a * 0.36 ) * ( 1.0 - 0.5 * smoothstep( 0.5, 0.9, efC.g ) ), 1.0, smoothstep( 0.5, 0.65, vColor.g ) );',   // (grass and its bushes; the cloud lying in the valley stays white)
-        '  diffuseColor.rgb = diffuse * mix( vColor.rgb * efG, vec3( 0.19, 0.245, 0.125 ) * ( 0.3 + efA.a * 1.4 ) * ( 0.75 + efC.a * 0.5 ), efW );'].join('\n'));
+        '  float efH = smoothstep( 0.57, 0.68, efC.a * 0.42 + efD.a * 0.58 + ( efB.r - 0.5 ) * 0.34 + ( efA.a - 0.5 ) * 0.3 );',   // (the bushes: single ones, clumps and thickets by the lie of the land, none alike)
+        '  float efG = mix( ( 0.74 + efC.a * 0.26 + efD.a * 0.28 ) * ( 1.0 - 0.42 * efH ), 1.0, smoothstep( 0.5, 0.65, vColor.g ) );',   // (grass and its bushes; the cloud lying in the valley stays white)
+        '  diffuseColor.rgb = diffuse * mix( vColor.rgb * efG, vec3( 0.19, 0.245, 0.125 ) * ( 0.3 + efA.a * 1.4 ) * ( 0.55 + efC.a * 0.45 + efD.a * 0.45 ), efW );'].join('\n'));
     };
     m.customProgramCacheKey = () => 'ellaDalj';
   }
@@ -297,6 +298,9 @@
         '    float egX = ( egV.r - egV.b ) / ( egV.r + egV.b ), egL = 0.3 + 1.45 * texture2D( eGnd, vec2( ( vEgP.x + vEgP.z ) * 0.05, vEgP.y * 0.3 + ( vEgP.x - vEgP.z ) * 0.025 ) ).g;',
         key === 'zid' ? '    egL = mix( egL * ( 0.66 + 0.68 * texture2D( eGnd, vec2( vUv.x * 4.3, vUv.y * 0.5 + 0.21 ) ).g ), 0.24 + texture2D( eGnd, vUv * 3.4 ).b * 1.25, 1.0 - smoothstep( 0.1, 0.13, egX ) );' : '',
         '    egC *= mix( 1.0, egL, egU * ( 1.0 - egM ) * smoothstep( 0.04, 0.055, egX ) );',
+        // (a stone wall: dark streaks where the water runs down from the coping, moss in patches, warmer and colder stones)
+        key === 'zid' ? '    float egY = egU * ( 1.0 - egM ) * ( 1.0 - smoothstep( 0.1, 0.13, egX ) ) * smoothstep( 0.04, 0.055, egX );' : '',
+        key === 'zid' ? '    if ( egY > 0.0 ) { vec4 egZ = texture2D( eKrp, vec2( vUv.x * 1.7, vUv.y * 0.13 ) ), egF = texture2D( eKrp, vUv * 0.83 + 0.3 ); egC *= mix( 1.0, ( 1.12 - 0.5 * smoothstep( 0.52, 0.8, egZ.a ) ) * ( 0.86 + 0.28 * egF.a ), egY ); egC = mix( egC, vec3( 0.25, 0.31, 0.14 ) * ( 0.5 + egL * 0.6 ), egY * 0.75 * smoothstep( 0.5, 0.78, egF.r * 0.7 + egZ.a * 0.4 ) ); }' : '',
         '  }',
         key === 'zid' ? '  float egG = smoothstep( 0.1, 0.13, ( egV.r - egV.b ) / ( egV.r + egV.b ) ) * ( 1.0 - smoothstep( 0.07, 0.1, ( egV.r - egV.g ) / ( egV.r + egV.g ) ) ) * ( 1.0 - egM );' : '',   // (gneiss: dark blotches, pale lichen)
         key === 'zid' ? '  if ( egG > 0.0 ) { egC *= mix( 1.0, 0.6 + 0.85 * texture2D( eGnd, vUv * 1.3 + 0.4 ).g, egG ); egC = mix( egC, vec3( 0.6, 0.6, 0.52 ), 0.55 * egG * smoothstep( 0.6, 0.74, texture2D( eGnd, vUv * 2.6 + 0.17 ).g ) ); }' : '',
@@ -753,8 +757,9 @@
     const vProf = (i, side) => { const bar = side > 0 ? T.br[i] : T.bl[i], e = w, lift = (o, h) => [o, Math.max(h, gAt(i, side, o) + 0.05)];   // (six points out from the shoulder)
       if (deck(i, side)) return [[e + sw, -0.02], [bar + 0.1, -0.035], [bar + 0.3, -0.04], [bar + 0.5, -0.05], [bar + 0.5, -1.25], [bar + 0.15, -1.3]];   // (a bridge: the deck's edge)
       if (bk[side > 0 ? 1 : 0][i]) return [[e + sw, -0.02], [bar + 0.2, -0.04], [bar + 0.2, -0.04], [bar + 0.42, -0.08], [bar + 0.42, -0.08], [bar + 0.42, -0.08]];   // (a bank down to the leg below: the verge, the wall's coping, then the bank)
-      if (gAt(i, side, bar + 0.45) < -2.6) return [[e + sw, -0.02], [bar + 0.2, -0.04], [bar + 0.2, -0.04], [bar + 0.42, -0.05], [bar + 0.42, gAt(i, side, bar + 0.42) - 0.08], [bar + 1.9, gAt(i, side, bar + 1.9) + 0.03]];   // (a retaining wall: the verge, its coping flush with it, its face down to the ground)
-      return [[e + sw, -0.02], lift(Math.max(e + sw + 0.3, Math.min(e + sw + 1.2, bar - 1.0)), -0.06), lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(i, side, bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(i, side, bar + 1.9) + 0.03]]; };   // (the verge: worn earth, grass; the ditch)
+      if (gAt(i, side, bar + 0.45) < -1.1) return Object.assign([[e + sw, -0.02], [bar + 0.2, -0.04], [bar + 0.2, -0.04], [bar + 0.42, -0.05], [bar + 0.42, gAt(i, side, bar + 0.42) - 0.08], [bar + 1.9, gAt(i, side, bar + 1.9) + 0.03]], { zid: 1 });   // (a retaining wall: the verge, its coping flush with it, its face down to the ground)
+      const yD = Math.min(-0.42, gAt(i, side, bar + 0.45) - 0.25);
+      return [[e + sw, -0.02], lift(Math.max(e + sw + 0.3, Math.min(e + sw + 1.2, bar - 1.0)), -0.06), lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, yD], lift(bar + 1.15, Math.min(-0.3, yD + 0.12)), [bar + 1.9, gAt(i, side, bar + 1.9) + 0.03]]; };   // (the verge: worn earth, grass; the ditch. Where the ground falls away, its outer edge goes down with it: at -0.3 m it stood as a ridge of earth up to 2 m high beside the parapet)
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
     // where a wall between two legs ends (the next station has none), its last station is drawn as a plain retaining wall: the coping, the face straight
     // down to the shelf, the ground. (Its own points all lie at the coping: the strip on to the next station would be a brown wedge from the wall's top to its foot.)
@@ -774,7 +779,7 @@
     let nWall = 0;
     {
       const offs = [-w, -w * 0.5, 0, w * 0.5, w], tileL = 8;
-      const shade = (i, o) => { const rl = T.rl[i]; let k = 0.8 - 0.12 * Math.exp(-((o - rl) * (o - rl)) / 5.5); if (Math.abs(o) > w * 0.86) k -= 0.05; k *= 0.96 + 0.08 * P.n2(T.px[i] * 0.5 + o, T.pz[i] * 0.5); return [k, k, k * 0.98]; };
+      const shade = (i, o) => { const rl = T.rl[i]; let k = 0.8 - 0.12 * Math.exp(-((o - rl) * (o - rl)) / 5.5); if (Math.abs(o) > w * 0.86) k -= 0.05; k *= 0.96 + 0.08 * P.n2(T.px[i] * 0.5 + o, T.pz[i] * 0.5); const du = Math.abs(o) > w * 0.86 ? 0.3 * sstep(0.35, 0.8, P.n4(T.px[i] * 3 + o, T.pz[i] * 3)) : 0; return [k * (1 + 0.32 * du), k * (1 + 0.02 * du), k * (0.98 - 0.4 * du)]; };   // (du: the red earth's dust washed onto the asphalt's edge, in stretches)
       const wht = [0.94, 0.93, 0.88], gc = [0.56, 0.44, 0.36], wallC = [0.62, 0.585, 0.525], copeC = [0.6, 0.58, 0.54], conc = [0.64, 0.63, 0.6];
       // the concrete drain on the cut's side: runs of 10 m and more; its colour begins at its own edge (vg: the grass's colour there, for the verge up to it, else the concrete's ran out over the whole verge as a white smear)
       const upR = [-1, 1].map((side) => { const a = []; for (let i = 0; i < N; i++) a.push(gAt(i, side, (side > 0 ? T.br[i] : T.bl[i]) + 1.9) > 0.35);
@@ -783,11 +788,12 @@
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
           if (deck(i, side)) { const q = (k < 3 ? 0.58 : 0.95) * (0.92 + 0.1 * rpHash(i >> 2, 81 + si)); return [conc[0] * q, conc[1] * q, conc[2] * q]; }   // (the deck's weathered top, its edge paler)
           if (bk[si][i] && k >= 2) { const q = 0.92 + 0.12 * rpHash(i >> 2, 61 + si); return k < 4 ? [copeC[0] * q, copeC[1] * q, copeC[2] * q] : [wallC[0] * q, wallC[1] * q, wallC[2] * q]; }
-          const wl = vp[si][i][4][1] < -2.6; if (wl && k >= 2 && k <= 4) { const q = 0.92 + 0.12 * rpHash(i >> 2, 51 + si); return k < 4 ? [copeC[0] * q, copeC[1] * q, copeC[2] * q] : [wallC[0] * 0.85 * q, wallC[1] * 0.85 * q, wallC[2] * 0.85 * q]; }
+          const wl = vp[si][i].zid; if (wl && k >= 2 && k <= 4) { const q = 0.92 + 0.12 * rpHash(i >> 2, 51 + si); return k < 4 ? [copeC[0] * q, copeC[1] * q, copeC[2] * q] : [wallC[0] * 0.85 * q, wallC[1] * 0.85 * q, wallC[2] * 0.85 * q]; }
           if (up && !bk[si][i] && (k === 2 || k === 3)) { if (k === 2) vg[si][i] = eCol(x, z, T.hy[i] + y, 1, Math.max(0, o - w - sw)).slice(); const q = (k === 3 ? 0.72 : 0.95) * (0.94 + 0.08 * rpHash(i >> 2, 91 + si)); return [conc[0] * q, conc[1] * q, conc[2] * q]; }   // (the concrete drain on the cut's side)
           if (k === 5) return eGCol(x, z);
           const sl = k === 3 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return eCol(x, z, T.hy[i] + y, 1 / l, Math.max(0, o - w - sw)).slice(); })); } return a; });
       const cEnd = (si, i, e) => { const c = vc[si][i].slice(), k = (si ? 1 : -1) * e[5][0]; c[5] = eGCol(T.px[i] + T.nx[i] * k, T.pz[i] + T.nz[i] * k); return c; };   // (a wall's last station: its foot in the ground's colour)
+      const gS = (i, si) => { const q = P.n4(T.px[i] * 4 + si * 37, T.pz[i] * 4 + 11), l = 0.6 * sstep(0.5, 0.75, q), v = 0.84 + 0.3 * rpHash(i, 41 + si); return [lerp(gc[0], 0.36, l) * v, lerp(gc[1], 0.25, l) * v, lerp(gc[2], 0.17, l) * v]; };   // (the shoulder: gravel, in places dead leaves and damp soil against the asphalt)
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
       const wS = [-1, 1].map((side, si) => { const a = [0]; for (let i = 1; i < N; i++) { const o = side * (vp[si][i][3][0]), p = Pt(i - 1, o, 0), q = Pt(i, o, 0); a.push(a[i - 1] + Math.hypot(q[0] - p[0], q[2] - p[2])); } return a; });   // (along the walls' faces: their stones' coordinate)
       const solid = (s) => hairS.some(h => Math.abs(s - h) < 55), dashOn = (s) => solid(s) || (s % 9) < 3;
@@ -806,17 +812,17 @@
           }
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, end = !bk[si][i] !== !bk[si][j], ei = end && vEnd[si][i], ej = end && vEnd[si][j], ci = ei ? cEnd(si, i, ei) : vc[si][i], cj = ej ? cEnd(si, j, ej) : vc[si][j], qi = ei || vp[si][i], qj = ej || vp[si][j];
-            { const a = Pt(i, side * w, 0.012), b = Pt(i, side * (w + sw), -0.02), c = Pt(j, side * (w + sw), -0.02), d = Pt(j, side * w, 0.012); gv.quadUp(a, b, c, d, [gc, ci[0], cj[0], gc], [wuv(a), wuv(b), wuv(c), wuv(d)]); }   // (the worn shoulder runs out into the verge's grass)
+            { const a = Pt(i, side * w, 0.012), b = Pt(i, side * (w + sw), -0.02), c = Pt(j, side * (w + sw), -0.02), d = Pt(j, side * w, 0.012); gv.quadUp(a, b, c, d, [gS(i, si), ci[0], cj[0], gS(j, si)], [wuv(a), wuv(b), wuv(c), wuv(d)]); }   // (the worn shoulder runs out into the verge's grass)
             for (let k = 0; k < 5; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
-              if (k === 3 && (qi[4][1] < -2.6 || qj[4][1] < -2.6 || end) && (end || !bk[si][i]) && !deck(i, side)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[4][1], qj[4][1]) * 0.5), [[wS[si][i] / 10, a[1] / 10], [wS[si][i] / 10, b[1] / 10], [wS[si][j] / 10, c[1] / 10], [wS[si][j] / 10, d[1] / 10]], [ci[k + 1], ci[k + 1], cj[k + 1], cj[k + 1]]);   // (the wall's face: out, over the drop)
+              if (k === 3 && (qi.zid || qj.zid || end) && (end || !bk[si][i]) && !deck(i, side)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[4][1], qj[4][1]) * 0.5), [[wS[si][i] / 10, a[1] / 10], [wS[si][i] / 10, b[1] / 10], [wS[si][j] / 10, c[1] / 10], [wS[si][j] / 10, d[1] / 10]], [ci[k + 1], ci[k + 1], cj[k + 1], cj[k + 1]]);   // (the wall's face: out, over the drop)
               else if (k >= 3 && deck(i, side)) gv.quadO(a, b, c, d, null, Pt(i, 0, 0.5), [wuv(a), wuv(b), wuv(c), wuv(d)], [ci[k], ci[k + 1], cj[k + 1], cj[k]]);   // (the deck's edge and its underside)
               else gv.quadUp(a, b, c, d, [ci[k], k === 1 && vg[si][i] || ci[k + 1], k === 1 && vg[si][j] || cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
             const bi = bk[si][i], bj = bk[si][j];   // the wall down to the leg below: its battered face from the coping to the shelf, the shelf out to the lower barrier
             if (bi && bj) { const top = (q, b2) => Pt(q, side * b2.p[0][0], b2.p[0][1]), foot = (q, b2) => Pt(q, side * b2.p[1][0], b2.p[1][1]), A = top(i, bi), B = top(j, bj), C = foot(j, bj), D = foot(i, bi);
               const q = 0.95 + 0.07 * rpHash(i >> 3, 71 + si), wc2 = [wallC[0] * q, wallC[1] * q, wallC[2] * q], dk = [wallC[0] * 0.86 * q, wallC[1] * 0.86 * q, wallC[2] * 0.86 * q];
               gw.quadO(A, B, C, D, null, Pt(i, 0, -bi.p[1][1] * 0.2 - 1), [[wS[si][i] / 10, A[1] / 10], [wS[si][j] / 10, B[1] / 10], [wS[si][j] / 10, C[1] / 10], [wS[si][i] / 10, D[1] / 10]], [wc2, wc2, dk, dk]);
-              const E = Pt(i, side * bi.o1, -(T.hy[i] - bi.hl) - 0.32), F = Pt(j, side * bj.o1, -(T.hy[j] - bj.hl) - 0.32), sc = [0.3, 0.36, 0.17];
-              gw.quadUp(D, C, F, E, [sc, sc, sc, sc], [wuv(D), wuv(C), wuv(F), wuv(E)]); nWall++; }
+              const E = Pt(i, side * bi.o1, -(T.hy[i] - bi.hl) - 0.32), F = Pt(j, side * bj.o1, -(T.hy[j] - bj.hl) - 0.32), sc = [0.3, 0.36, 0.17], sf = [0.18, 0.215, 0.105];   // (sf: the damp shade at the wall's foot)
+              gw.quadUp(D, C, F, E, [sf, sf, sc, sc], [wuv(D), wuv(C), wuv(F), wuv(E)]); nWall++; }
           }
         }
         addM(gr, aMat); addM(gl, lMat); addM(gv, gMat); addM(gw, gMat);
@@ -1195,13 +1201,14 @@
        on the bridges, a marker post every ~50 m where there is none (knockable where it fits: eProps); chevrons on the outside of each hairpin ---- */
     let nRail = 0;
     {
+      const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k], mix = (a, b, f) => [lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)];
       const mkPosts = [], need = [new Uint8Array(N), new Uint8Array(N)];
       for (const c of T.corners) if (c.sev >= 2) { const sd = -c.dir > 0 ? 1 : 0, side = sd ? 1 : -1;   // (the outside of the bend, where it is not against a cut)
         for (let k = Math.max(0, c.i0 - 8); k <= Math.min(N - 1, c.i1 + 8); k++) { const q = side * ((side > 0 ? T.br[k] : T.bl[k]) + 6); if (API.caGroundRail(T.px[k] + T.nx[k] * q, T.pz[k] + T.nz[k] * q) - T.hy[k] < -0.6) need[sd][k] = 1; } }
       for (let i = 0; i < N; i += 2) for (const side of [-1, 1]) { const bar = side > 0 ? T.br[i] : T.bl[i];
         for (const d of [4, 8, 13, 19, 26]) { const o = side * (bar + d);
           if (API.caGroundRail(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) < T.hy[i] - (d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[side > 0 ? 1 : 0][i] = 1; if (i + 1 < N) need[side > 0 ? 1 : 0][i + 1] = 1; break; } } }
-      const iS0 = T.idx(sStart + 30), iS1 = T.idx(sFin - 30), blk = [0.12, 0.12, 0.13], white = [0.93, 0.92, 0.88], stone = [0.56, 0.55, 0.52];
+      const iS0 = T.idx(sStart + 30), iS1 = T.idx(sFin - 30), blk = [0.12, 0.12, 0.13], white = [0.93, 0.92, 0.88], stone = [0.56, 0.55, 0.52], dirt = [0.4, 0.29, 0.2], moss = [0.27, 0.31, 0.19];
       const nearPad = (i) => { for (const p of views.concat(parks)) if (Math.hypot(T.px[i] - p.x, T.pz[i] - p.z) < p.r + 4) return true; return false; };
       for (const side of [-1, 1]) {
         const si = side > 0 ? 1 : 0, nd = need[si], bar = side > 0 ? T.br : T.bl;
@@ -1217,11 +1224,15 @@
         for (let i = 0; i < N - 1; i++) {
           if (nd[i] && nd[i + 1]) {   // the parapet: its face to the road and its top painted (black and white blocks; on a bridge all white), the back the bare concrete
             if (gap(i)) continue;
-            const g = scen.get(T.px[i], T.pz[i]), br = nd[i] === 2, cc = br ? white : Math.floor(i * T.ds / 2) % 2 ? blk : white, hgt = br ? 0.75 : 0.55, a = Q(i, -0.2), b = Q(i + 1, -0.2), c = Q(i + 1, hgt), d = Q(i, hgt);
-            const a2 = Q(i, br ? -0.2 : -0.6, 0.4), b2 = Q(i + 1, br ? -0.2 : -0.6, 0.4), c2 = Q(i + 1, hgt, 0.4), d2 = Q(i, hgt, 0.4), inn = Q(i, 0.2, 0.2);
-            g.quadO(a, b, c, d, cc, inn); g.quadO(a2, b2, c2, d2, br ? white : stone, inn); g.quadO(d, c, c2, d2, cc, inn);
-            if (gap(i - 1)) g.quadO(Q(i, -0.2), Q(i, hgt), Q(i, hgt, 0.4), Q(i, br ? -0.2 : -0.6, 0.4), cc, Q(i + 1, 0.2, 0.2));
-            if (gap(i + 1)) g.quadO(Q(i + 1, -0.2), Q(i + 1, hgt), Q(i + 1, hgt, 0.4), Q(i + 1, br ? -0.2 : -0.6, 0.4), cc, Q(i, 0.2, 0.2));
+            // weathered: every block a little different, the paint worn and splashed with red earth at the foot, the back streaked by the damp;
+            // every end comes down in a short ramp and is closed
+            const g = scen.get(T.px[i], T.pz[i]), br = nd[i] === 2, has = (k) => k >= 0 && k + 1 < N && nd[k] && nd[k + 1] && !gap(k), low = (k) => !br && (!has(k - 1) || !has(k)), kb = Math.floor(i * T.ds / 2), z = br ? -0.2 : -0.6;
+            const h0 = low(i) ? 0.2 : br ? 0.75 : 0.55, h1 = low(i + 1) ? 0.2 : br ? 0.75 : 0.55, wn = rpHash(kb, 17 + si), cc = mix(mul(br || !(kb % 2) ? white : blk, 0.86 + 0.16 * wn), stone, 0.08 + 0.22 * wn * wn);
+            const dF = (k) => mix(mul(cc, 0.72), dirt, 0.3 + 0.45 * rpHash(k, 23 + si)), dB = (k, t) => { const q = 0.8 + 0.3 * rpHash(k, 29 + si); return t ? mul(stone, 1.08 * q) : mix(mul(stone, 0.62 * q), moss, 0.35 + 0.5 * rpHash(k >> 1, 31 + si)); };
+            const a = Q(i, -0.2), b = Q(i + 1, -0.2), c = Q(i + 1, h1), d = Q(i, h0), a2 = Q(i, z, 0.4), b2 = Q(i + 1, z, 0.4), c2 = Q(i + 1, h1, 0.4), d2 = Q(i, h0, 0.4), inn = Q(i, 0, 0.2), ct = mul(cc, 0.94);
+            g.quadO(a, b, c, d, cc, inn, null, [dF(i), dF(i + 1), cc, cc]); g.quadO(a2, b2, c2, d2, stone, inn, null, [dB(i, 0), dB(i + 1, 0), dB(i + 1, 1), dB(i, 1)]); g.quadO(d, c, c2, d2, cc, inn, null, [cc, cc, ct, ct]);
+            if (!has(i - 1) || (br && nd[i - 1] === 1)) g.quadO(a, d, d2, a2, cc, Q(i + 1, 0.2, 0.2), null, [dF(i), cc, cc, dF(i)]);
+            if (!has(i + 1) || (br && nd[i + 1] === 1)) g.quadO(b, c, c2, b2, cc, Q(i, 0.2, 0.2), null, [dF(i + 1), cc, cc, dF(i + 1)]);
           } else if (!nd[i] && i % 25 === 0 && i > 2 && i < iE - 2 && !bk[si][i] && !(open && open[i] & 1)) mkPosts.push([i, side]);
         }
       }
@@ -1503,7 +1514,7 @@
       const eRock = (g, x, y, z, rx, ry, rz, rot, c, prof, n, bed) => {   // (RW draws as many numbers as for the rounded rocks of the first round: the places stay)
         for (let k = prof.length * (2 * n + 1); k > 0; k--) RW();
         let ok = 0; if (prof.length > 4) { const r = eStr + (rSl() - 0.5) * 0.24, cr = Math.cos(r), sr = Math.sin(r);   // (an outcrop: four parallel slabs in steps)
-          for (let q = 0; q < 4; q++) { const u = (rSl() - 0.5) * rx * 1.1, v = (q - 1.5) * rz * 0.62 + (rSl() - 0.5) * rz * 0.2; ok += eSlab(g, x + u * cr - v * sr, z + u * sr + v * cr, rx * (0.5 + 0.45 * rSl()), rz * (0.3 + 0.16 * rSl()), ry * (0.1 + 0.16 * rSl()), r + (rSl() - 0.5) * 0.12, eDip + (rSl() - 0.5) * 0.12, c); }
+          for (let q = 0; q < 4; q++) { const u = (rSl() - 0.5) * rx * 1.1, v = (q - 1.5) * rz * 0.62 + (rSl() - 0.5) * rz * 0.5; ok += eSlab(g, x + u * cr - v * sr, z + u * sr + v * cr, rx * (0.36 + 0.42 * rSl()), rz * (0.4 + 0.34 * rSl()), ry * (0.1 + 0.2 * rSl()), r + (rSl() - 0.5) * 0.7, eDip + (rSl() - 0.5) * 0.12, c); }
         } else { ok += eSlab(g, x, z, rx * 1.05, rz * 0.85, ry * (0.3 + 0.2 * rSl()), rot, 0.1 + 0.35 * rSl(), c); ok += eSlab(g, x + rx * (rSl() - 0.5), z + rz * (rSl() - 0.5), rx * 0.6, rz * 0.5, ry * (0.45 + 0.25 * rSl()), rot + 0.5 + rSl(), -0.3 + 0.9 * rSl(), c); }
         if (ok) nRock++; };
       const KAMEN = [[-0.25, 0.9], [0.18, 1.02], [0.6, 0.93], [0.9, 0.6]], GREBEN = [[-0.3, 1], [0.28, 0.98], [0.32, 0.84], [0.6, 0.8], [0.64, 0.64], [0.9, 0.52]];
