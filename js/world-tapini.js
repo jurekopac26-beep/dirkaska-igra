@@ -62,7 +62,7 @@
           if (k === 1) put(A, ab, ac); else { put(ab, B, C); put(ab, C, ac); } }
       }
     }
-    usek(ctx, onSlope, bareF); podrast(LC, R, busy, onSlope, bareF, vn, st);
+    usek(ctx, onSlope, bareF); kepe(LC); podrast(LC, R, busy, onSlope, bareF, vn, st);
   }
 
   /* How deep a tree's foot goes (24. 12. 2026; for the trees of gozd()): the canopy tree ('rain') stands on buttresses 0.1 of its crown's width out from the
@@ -96,13 +96,14 @@
      with a cut-out edge: leaves in rosettes, fern fronds with their pinnae, blades of grass, bark. The picture is drawn here, leaf by leaf, from fixed random numbers
      (no photograph, no foreign file), once: 1024 by 1024, on the lowest quality 512. LP: its parts, in 1024ths: x, y, wide, high (v grows upwards):
      krA a crown's tuft of broad leaves from outside, krB one of small dark leaves, prap a fern from the side, list a shrub's big leaves on their stems,
-     trava a tuft of grass, vis tall grass, zel low broad-leaved herbs, roza a tree fern's crown from above, lub bark, lij hanging roots and creepers. */
-  const LP = { krA: [0, 0, 512, 512], krB: [512, 0, 512, 512], prap: [0, 512, 512, 256], list: [512, 512, 256, 256], trava: [768, 512, 256, 256], roza: [0, 768, 256, 256], vis: [256, 768, 256, 256], zel: [512, 768, 256, 256], lub: [768, 768, 128, 256], lij: [896, 768, 128, 256] };
+     trava a tuft of grass, vis tall grass, zel low broad-leaved herbs, roza a tree fern's crown from above, lub bark, ban a wild banana's leaf. */
+  const LP = { krA: [0, 0, 512, 512], krB: [512, 0, 512, 512], prap: [0, 512, 512, 256], list: [512, 512, 256, 256], trava: [768, 512, 256, 256], roza: [0, 768, 256, 256], vis: [256, 768, 256, 256], zel: [512, 768, 256, 256], lub: [768, 768, 128, 256], ban: [896, 768, 128, 256] };
   const luv = (k, u, v) => { const q = LP[k]; return [(q[0] + q[2] * u) / 1024, (q[1] + q[3] * v) / 1024]; };
   const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], mul3 = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
-  let listT = null;
+  /* The drawn textures are kept for the next race on this track, one set for each detail tier's size; the graphics card's copies are freed when the track is left (out.ownTex: js/render.js), a disposed one is sent up again when it is next used. */
+  const listT = {};
   function listje(low) {
-    if (listT) return listT;
+    if (listT[+low]) return listT[+low];
     const N = low ? 512 : 1024, K = N / 1024, F = new Float32Array(N * N * 4), R = rng(50631);   // (F: the colour times its cover, and the cover)
     let w0 = 0, w1 = 0, h0 = 0, h1 = 0;   // the part being drawn: nothing goes over its edge
     const part = (k) => { const q = LP[k]; w0 = q[0] * K + 1; h0 = q[1] * K + 1; w1 = (q[0] + q[2]) * K - 2; h1 = (q[1] + q[3]) * K - 2; return q; };
@@ -135,7 +136,7 @@
       for (let n = 0; n < nr; n++) { const a = R() * TAU, r = Math.sqrt(R()) * (rim(a) - L * 0.75), x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r, m = 8 + Math.floor(R() * 5), t = clamp(0.3 + 0.6 * n / nr + (R() - 0.5) * 0.3, 0, 1), a0 = R() * TAU, wm = 0.9 + R() * 0.25;
         for (let j = 0; j < m; j++) { const l = L * (0.95 + R() * 0.3); leaf(x + 2, y - 3, a0 + j / m * TAU + (R() - 0.5) * 0.4, l * 1.12, l * wr * 1.3, mul3(tone(0.17), dk)); }
         for (let j = 0; j < m; j++) { const l = L * (0.62 + R() * 0.42), c = tone(clamp(t + (R() - 0.5) * 0.16, 0, 1)); leaf(x, y, a0 + j / m * TAU + (R() - 0.5) * 0.5, l, l * wr, [c[0] * dk * wm, c[1] * dk, c[2] * dk]); } } };
-    krosnja('krA', 1000, 235, 35, 0.46, 1); krosnja('krB', 1700, 390, 24, 0.42, 0.9);
+    krosnja('krA', 2000, 520, 23, 0.42, 1); krosnja('krB', 2400, 640, 18, 0.4, 0.9);   // (27. 12. 2026: leaves two thirds as long as before: from the car the crowns read as a few big stars)
     { const q = part('prap'), cx = q[0] + 256, y = q[1] + 6;   // a fern: the fronds rise from one foot, the outer ones bend to the ground
       const fr = []; for (let k = 0; k < 13; k++) { const u = (k + 0.5) / 13 * 2 - 1; fr.push([u + (R() - 0.5) * 0.1, Math.abs(u)]); } fr.sort((a, b) => b[1] - a[1]);
       for (const [u] of fr) { const L = 238 - 40 * (1 - Math.abs(u)) * R() - 26 * (1 - Math.abs(u)), t = 0.32 + 0.42 * R(); frond(cx + u * 14, y, Math.PI / 2 - u * 1.12, L, 34, -u * 1.05, mix3([0.1, 0.23, 0.065], [0.25, 0.42, 0.13], t), 22); } }
@@ -153,15 +154,17 @@
     { part('lub'); const hs = (i, j) => rpHash(((i % 16) + 16) % 16 + 311, j + 977), vn = (u, v) => { const i = Math.floor(u), j = Math.floor(v), p = u - i, r = v - j, a = p * p * (3 - 2 * p), b = r * r * (3 - 2 * r); return lerp(lerp(hs(i, j), hs(i + 1, j), a), lerp(hs(i, j + 1), hs(i + 1, j + 1), a), b); };   // bark: long furrows, pale lichen, moss at the foot
       for (let j = Math.floor(768 * K); j < N; j++) for (let i = Math.floor(768 * K); i < 896 * K; i++) { const u = (i / K - 768) / 128, v = (j / K - 768) / 256, fu = vn(u * 16, v * 5), li = sstep(0.55, 0.8, vn(u * 8 + 40, v * 9)), mo = sstep(0.42, 0.75, vn(u * 8 + 80, v * 12) + 0.75 * (1 - v * 3.2));
         const c = mix3(mix3(mul3([0.5, 0.46, 0.38], 0.62 + 0.62 * fu), [0.66, 0.65, 0.57], li * 0.6), [0.17, 0.25, 0.09], mo * 0.8); dot(i, j, c, 1, 1); } }
-    { const q = part('lij');   // creepers and roots that hang down from the picture's upper edge
-      for (let k = 0; k < 26; k++) { const x = q[0] + 8 + R() * 112, L = 80 + R() * 165, b = (R() - 0.5) * 0.5, y = q[1] + 252, br = R() < 0.4; let a = -Math.PI / 2 + (R() - 0.5) * 0.2, px = x, py = y; blade(x, y, a, L, br ? 4 : 2.6, 1.2, [0.24, 0.17, 0.1], br ? [0.36, 0.26, 0.16] : [0.2, 0.3, 0.1], b);
-        if (!br) for (let j = 0; j < 14; j++) { px += Math.cos(a) * L / 14; py += Math.sin(a) * L / 14; a += b / 14; const l = 13 + R() * 13; leaf(px, py, a + (j % 2 ? 1 : -1) * (0.7 + R() * 0.7), l, l * 0.6, tone(0.35 + R() * 0.45)); } } }
+    { const q = part('ban'), Z = [[], []];   // a banana's leaf from its stalk (below) to its tip: a pale midrib, fine veins across, torn by the wind into strips
+      for (const z of Z) for (let k = 0; k < 9; k++) z.push([0.12 + R() * 0.8, 0.15 + R() * 0.6, 0.004 + R() * 0.012]);
+      for (let j = h0; j <= h1; j++) for (let i = w0; i <= w1; i++) { const v = (j / K - q[1]) / q[3], u = ((i + 0.5) / K - q[0]) / q[2] * 2 - 1, au = Math.abs(u), w = 0.95 * sstep(0, 0.13, v) * Math.sqrt(Math.max(0, 1 - ((v - 0.45) / 0.55) ** 2));
+        const rib = au < 0.05 * (1.2 - v); if (!rib && (au > w || Z[u > 0 ? 1 : 0].some(([a, b, e]) => au > b * w && Math.abs(v - a - 0.1 * au) < e * (au - b * w) / w * 3 + 0.002))) continue;
+        const s = 0.86 + 0.14 * Math.sin((v - 0.1 * au) * 190), l = (u > 0 ? 1.08 : 0.88) * s * (0.8 + 0.3 * v), c = rib ? [0.5, 0.6, 0.26] : mix3(mul3([0.22, 0.42, 0.11], l), [0.46, 0.4, 0.16], sstep(0.82, 1, au / w) * 0.55); dot(i, j, c, 1, 1); } }
     // the colour back from its cover; where nothing is drawn the part's mean colour, so that the smaller copies get no dark edge
     const D = new Uint8Array(N * N * 4), S = [0, 0, 0, 1e-6];
     for (const k in LP) { const q = LP[k].map(v => v * K), m = [0, 0, 0, 1e-6]; for (let j = q[1]; j < q[1] + q[3]; j++) for (let i = q[0]; i < q[0] + q[2]; i++) for (let e = 0, n = (j * N + i) * 4; e < 4; e++) m[e] += F[n + e]; if (k !== 'lub') for (let e = 0; e < 4; e++) S[e] += m[e];
       for (let j = q[1]; j < q[1] + q[3]; j++) for (let i = q[0]; i < q[0] + q[2]; i++) { const n = (j * N + i) * 4, a = F[n + 3]; for (let e = 0; e < 3; e++) D[n + e] = clamp(Math.round((a > 0.02 ? F[n + e] / a : m[e] / m[3]) * 255), 0, 255); D[n + 3] = Math.round(clamp(a, 0, 1) * 255); } }
     const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = low ? 1 : 4; t.needsUpdate = true;
-    t.avgCol = [S[0] / S[3], S[1] / S[3], S[2] / S[3]]; return (listT = t);   // (the leaves' mean colour, 0..1: a shared code that asks for the land's colour beside the road gets the right green)
+    t.avgCol = [S[0] / S[3], S[1] / S[3], S[2] / S[3]]; return (listT[+low] = t);   // (the leaves' mean colour, 0..1: a shared code that asks for the land's colour beside the road gets the right green)
   }
   /* The plants' material: the picture above on the faces, cut out where nothing is drawn (in the shader, so that the shared coarse shadow of a tree still works; the edge is kept
      in the smaller copies of the picture too, otherwise far crowns would thin out), both faces lit as the outer one: a leaf lets the light through. */
@@ -239,7 +242,7 @@
         const c = vrLC(x, z), wood = c === 1 || c === 2, p = c === 1 ? TR.forest : c === 2 ? TR.forest * 0.25 : c === 0 ? TR.open : c === 3 ? TR.open * 1.2 : 0;
         let young = r1 > p && hd < 50 && c !== 6 && c !== 5 && r1 < p + TR.young * (wood ? 2 : 1);
         if (r1 > p && !young) continue;
-        const nn = vrNear(x, z), near = nn.i >= 0; if (near && (nn.dd < TR.near || (nn.dd < 6 && r2 < 0.3))) continue;
+        const nn = vrNear(x, z), near = nn.i >= 0; if (near && ((nn.lat < 0 && plaz(0, nn.i, nn.d) > 0.05) || nn.dd < TR.near || (nn.dd < 6 && r2 < 0.3))) continue;
         const d = DREVESA[r3 < 0.58 ? 0 : 1], i = near ? nn.i : iz[zi(z)], hgt = visina(i, near ? nn.lat < 0 : x < T.px[i]) * (0.7 + r4 * 0.6), wid = Math.max(4.6, hgt * (d.w[0] + d.w[1] * r2));
         if (!young && near && nn.dd < TR.near + TR.nearK * wid) young = true;
         if (excluded(x, z) || vrWater(x, z).e > -4) continue;
@@ -313,9 +316,9 @@
 
   /* The strip's two pictures, 6 m wide and periodic: the overgrown ground (the plants' own picture from above, tuft over tuft on dark litter; its alpha says how high the leaves stand, so that the
      clay shows between them first) and the bare clay with stones, roots and the rills of the rain. */
-  let tlaT = null;
+  const tlaT = {};
   function tlaSliki(low) {
-    if (tlaT) return tlaT;
+    if (tlaT[+low]) return tlaT[+low];
     const N = low ? 256 : 512, PX = N / 6, src = listje(low).image, SN = src.width / 4, S = new Float32Array(SN * SN * 4), R = rng(50641);
     for (let j = 0; j < src.width; j++) for (let i = 0; i < src.width; i++) { const n = (j * src.width + i) * 4, m = ((j >> 2) * SN + (i >> 2)) * 4, a = src.data[n + 3] / 255 / 16; for (let k = 0; k < 3; k++) S[m + k] += src.data[n + k] / 255 * a; S[m + 3] += a; }   // (the leaves at a quarter of their size: colour times cover, and the cover)
     const vn = (cu, cv, seed) => { const q = rng(seed), g = new Float32Array(cu * cv); for (let k = 0; k < g.length; k++) g[k] = q();
@@ -335,7 +338,7 @@
     const mean = [0, 0, 0], tex = (Q) => { const D = new Uint8Array(N * N * 4); for (let k = 0; k < D.length; k++) D[k] = clamp(Math.round(Q[k] * 255), 0, 255);
       const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = low ? 1 : 4; t.needsUpdate = true; return t; };
     for (let k = 0; k < F.length; k += 4) for (let q = 0; q < 3; q++) mean[q] += F[k + q] / (N * N);
-    return (tlaT = API.ownRnd(() => { const t = { F: tex(F), E: tex(E), mean }; t.F.avgCol = mean; return t; }));
+    return (tlaT[+low] = API.ownRnd(() => { const t = { F: tex(F), E: tex(E), mean }; t.F.avgCol = mean; return t; }));
   }
 
   /* The strip's material: the overgrown picture over the bare one; the vertices' aGoz says how much is overgrown (a number of its own: the colour stays a plain rgb, as the shared shaders over the ground read it), the leaves' height in the picture where the clay shows first. */
@@ -366,7 +369,8 @@
             if (pre) arc += Math.hypot(p[0] - pre[0], p[1] - pre[1], p[2] - pre[2]); pre = p;
             const z1 = zn(s / 4.7 + k * 13, 61 + e), z2 = zn(s / 11 + k * 7, 63 + e), f = bareF && e === 0 && k > 3 ? onSlope(p[0], p[2]) : 0;
             let al = k === 0 ? 0.3 + 0.35 * z1 : k === 1 ? 0.42 + 0.4 * z1 : k === 2 ? 0.5 + 0.35 * z1 - 0.34 * cs : k === 3 ? lerp(0.92, 0.02 + 0.16 * z1, cs) : k === 4 ? lerp(0.95, 0.12 + 0.34 * z1, cs) : 1 - 0.3 * z1; if (f > 0) al = lerp(al, clamp(0.5 - 2.5 * bareF(p[0], p[2]), 0, 1), f);
-            const l = 0.84 + 0.32 * z2, g = k > PK - 3 ? odten(p[0], p[2]) : null;
+            const pl = k > 2 ? plaz(e, i, pasO[e][i * PK + k]) : 0; if (pl > 0) al = lerp(al, 0.04, pl);
+            const l = (0.84 + 0.32 * z2) * lerp(1, 0.72 + 0.75 * zn(s / 2.1 + k * 5, 88), pl), g = k > PK - 3 ? odten(p[0], p[2]) : null;
             P.push(p[0], p[1], p[2]); Q.push(n[0], n[1], n[2]); U.push(s / 6, arc / 6); for (let j = 0; j < 3; j++) C.push(g ? g[j] : l); A.push(al); } }
         for (let r = 0; r + 1 < rows.length; r++) for (let k = 0; k + 1 < PK; k++) { const a = b0 + r * PK + k, c = a + PK; if (e) I.push(a, a + 1, c, a + 1, c + 1, c); else I.push(a, c, a + 1, a + 1, c, c + 1); } }
       const g = new THREE.BufferGeometry(), at = (n, v, k) => g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(v), k));
@@ -389,6 +393,28 @@
   const praprot = (g, R, P, L, f, n, c) => { const G = nrm(vs(n, 0.7, GOR, 0.7)), m = nrm(vs(G, 1, f, 0.2 + R() * 0.15)), a = R() * TAU, W = nrm(kri(m, f)), V = kri(m, W), X = vs(W, Math.cos(a), V, Math.sin(a)), Y = vs(V, Math.cos(a), W, -Math.sin(a));
     karta(g, R, P, 'prap', L, L * 0.95, f, 0.3, n, mul3(c, 0.92)); stirk(g, vs(vs(P, 1, G, 0.36 * L), 1, Y, -L), mul3(X, L), mul3(Y, 2 * L), 'roza', false, nrm(vs(n, 0.35, GOR, 0.85)), c, mul3(c, 1.06)); };
   const grmic = (g, R, P, h, f, n, c) => { const a = 0.55 + R() * 0.35; karta(g, R, P, 'list', h * 0.56, h, obrni(f, a), 0.22, n, c); karta(g, R, P, 'list', h * 0.5, h * 0.9, obrni(f, -a), 0.3, n, mul3(c, 0.9)); };
+  // a wild banana: a green false stem, long torn leaves that rise and bend over; h its height without them
+  const banana = (g, R, P, h, c) => { const T0 = [P[0] + (R() - 0.5) * 0.3 * h, P[1] + h, P[2] + (R() - 0.5) * 0.3 * h], n = 7, a0 = R() * TAU; deblo(g, R, [P[0], P[1] - 0.2, P[2]], 0.15, T0, 0.08, 3, [0.62 * c[0], 0.72 * c[1], 0.4 * c[2]]);
+    for (let k = 0; k < n; k++) { const a = a0 + k * 2.4, f = [Math.cos(a), 0, Math.sin(a)], W = [-f[2], 0, f[0]], L = h * (0.72 + R() * 0.3), hw = L * (0.15 + R() * 0.03), l = mul3(c, k < 2 ? 1.12 : 0.8 + R() * 0.26); let el = k < 2 ? 1.35 : 0.95 - R() * 0.35, A = T0;
+      for (let j = 0; j < 3; j++) { const d = vs(f, Math.cos(el), GOR, Math.sin(el)), B = vs(A, 1, d, L / 3), N = nrm([f[0] * 0.25, 1, f[2] * 0.25]), v0 = j / 3, v1 = (j + 1) / 3, q = [vs(A, 1, W, -hw), vs(A, 1, W, hw), vs(B, 1, W, hw), vs(B, 1, W, -hw)];
+        g.triN(q[0], q[1], q[2], N, N, N, l, l, l, luv('ban', 0, v0), luv('ban', 1, v0), luv('ban', 1, v1)); g.triN(q[0], q[2], q[3], N, N, N, l, l, l, luv('ban', 0, v0), luv('ban', 1, v1), luv('ban', 0, v1)); A = B; el -= 0.62; } } };
+  /* Fresh slips on the bank over the road (27. 12. 2026): after rain the soil and the trees on it slide down onto this road (The National, docs/proge/tapini.md; where, how many and how big here: an assumption).
+     A tongue of bare clay from the bank's foot to 24 m from the road's middle, half as wide at its head; on it and at its foot, past the barrier, lumps of clay, stones and a trunk. [metres after the start, half its width] */
+  const PLAZ = [[108, 6.5], [337, 8], [690, 6]];
+  const plaz = (e, i, o) => { if (e || !bregUp) return 0; const s = i * T.ds - T.startS; let m = 0; for (const [c, w] of PLAZ) { const d = Math.abs(s - c + (o - 6) * 0.12); if (d > w + 4) continue; const h = w * lerp(1, 0.45, clamp((o - 6) / 18, 0, 1)) + 5 * (zn(o / 2.3 + c, s > c ? 84 : 85) - 0.5); m = Math.max(m, sstep(h + 0.7, h - 0.7, d) * (1 - sstep(22, 25, o + 2 * zn(s / 2, 86)))); } return m * sstep(0.2, 0.5, bregUp[0][clamp(Math.round(i), 0, T.N - 1)]); };
+  function kepe(LC) {   // the lumps, the stones and the trunks of the slips
+    const R = rng(50671), st = World.ext.tapini.stats; st.slipStones = 0;
+    const kepa = (g, P, r, c) => { const a0 = R() * TAU, V = [], up = [P[0] + (R() - 0.5) * r * 0.5, P[1] + r * (0.55 + R() * 0.35), P[2] + (R() - 0.5) * r * 0.5], uv = luv('lub', 0.3 + R() * 0.4, 0.75 + R() * 0.15), k2 = mul3(c, 0.62); for (let j = 0; j < 5; j++) { const a = a0 + j / 5 * TAU, q = r * (0.75 + R() * 0.5); V.push([P[0] + Math.cos(a) * q, P[1] - r * 0.3, P[2] + Math.sin(a) * q]); }
+      for (let j = 0; j < 5; j++) { const A = V[j], B = V[(j + 1) % 5], n = nrm([(A[0] + B[0]) / 2 - P[0], r * 0.7, (A[2] + B[2]) / 2 - P[2]]); g.triN(up, A, B, n, n, n, c, k2, k2, uv, uv, uv); } st.slipStones++; };
+    for (const [s0, w] of PLAZ) { const at = (s, o) => { const q = crAt(s + T.startS); return [q.px - q.nx * o, pasAt(0, (s + T.startS) / T.ds, o), q.pz - q.nz * o]; }, bl = T.bl[T.idx(s0 + T.startS)];
+      for (let k = 0; k < 85; k++) { const foot = k < 48, s = s0 + (R() + R() - 1) * w * 1.05, o = foot ? bl + 0.55 + R() * R() * 2.6 : lerp(bl + 2, 21, R()), P = at(s, o); if (plaz(0, (s + T.startS) / T.ds, o) < 0.3) continue;
+        const sto = R() < 0.4, r = (foot ? 0.16 : 0.12) + 0.42 * Math.pow(R(), 3); kepa(LC.get(P[0], P[2]), P, r, sto ? mul3([0.7, 0.7, 0.72], 0.8 + R() * 0.4) : mul3([0.82, 0.58, 0.36], 0.75 + R() * 0.4)); }
+      // the trunk that came down with it, its root end lower
+      const A = at(s0 - w * 0.55, bl + 1.5), B = at(s0 + w * 0.25, bl + 5.6), g = LC.get(A[0], A[2]), d = nrm(vs(B, 1, A, -1)), U = nrm(kri(d, GOR)), Y = kri(U, d), n = 5; A[1] += 0.34; B[1] += 0.24;
+      for (let j = 0; j < n; j++) { const p = (q, C, r) => vs(C, 1, vs(U, Math.cos(q), Y, Math.sin(q)), r), a = j / n * TAU, b = (j + 1) / n * TAU, na = vs(U, Math.cos(a), Y, Math.sin(a)), nb = vs(U, Math.cos(b), Y, Math.sin(b)), c = [0.78, 0.62, 0.46], q = [p(a, A, 0.42), p(b, A, 0.42), p(b, B, 0.27), p(a, B, 0.27)], k = [luv('lub', j / n, 0.3), luv('lub', (j + 1) / n, 0.3), luv('lub', (j + 1) / n, 0.98), luv('lub', j / n, 0.98)];
+        g.triN(q[0], q[1], q[2], na, nb, nb, c, c, c, k[0], k[1], k[2]); g.triN(q[0], q[2], q[3], na, nb, na, c, c, c, k[0], k[2], k[3]); }
+      for (let j = 0; j < 7; j++) { const a = j / 7 * TAU, e = vs(A, 1, vs(U, Math.cos(a), Y, Math.sin(a)), 0.8 + R() * 0.6), m = mul3(vs(d, -1, U, 0), 1), c = [0.62, 0.45, 0.3], uv = luv('lub', 0.5, 0.8), e2 = vs(A, 1, vs(U, Math.cos(a + 0.5), Y, Math.sin(a + 0.5)), 0.3); g.triN(vs(A, 1, d, 0.35), e, e2, m, m, m, c, mul3(c, 0.6), mul3(c, 0.6), uv, uv, uv); } }   // (its roots)
+  }
   // the leaves' chunks more than FAR m from the camera (NIZKA 100, else 250: there a bush is 4 px high) are not drawn
   function skrij(out, M, FAR) { const F = M.map((m) => { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); const b = m.geometry.boundingSphere; return [m, b.center.x, b.center.z, b.radius + FAR]; }), prev = out.dyn.afterCam;
     out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); for (const f of F) { const dx = f[1] - cam.position.x, dz = f[2] - cam.position.z; f[0].visible = dx * dx + dz * dz < f[3] * f[3]; } }; }
@@ -400,7 +426,7 @@
     const zel = (g, P, f, n, a, b) => karta(g, R, P, 'zel', lerp(a, b, R()) * 0.75, lerp(a, b, R()), f, 0.4, n, ton(1.3)), tra = (g, P, f, n, a, b) => { const h = lerp(a, b, R()); karta(g, R, P, 'trava', h * (0.7 + R() * 0.4), h, f, 0.25, n, ton(1.12)); };
     const vis = (g, P, f, n, a, b) => { const h = lerp(a, b, R()); karta(g, R, P, 'vis', h * (0.55 + R() * 0.35), h, f, 0.16, n, ton(1.12)); };
     for (const e of [0, 1]) for (let i = 2; i < T.N - 3; i++) { const sd = e ? 1 : -1, last = pasO[e][i * PK + PK - 1] - 0.6, u = bregUp[e][i], cs = clamp(pasC[e][i] / 0.6, 0, 1);
-      const zone = (o0, o1, n, put) => { for (let j = num(n); j > 0; j--) { const a = i + R(), o = lerp(o0, o1, R()), th = 0.3 + (R() - 0.5) * 1.2; if (o > last) continue;
+      const zone = (o0, o1, n, put) => { for (let j = num(n); j > 0; j--) { const a = i + R(), o = lerp(o0, o1, R()), th = 0.3 + (R() - 0.5) * 1.2; if (o > last || (e === 0 && o > 6 && plaz(0, a, o) > 0.35)) continue;
         const q = crAt(a * ds), x = q.px + q.nx * o * sd, z = q.pz + q.nz * o * sd; if (busy(x, z, 0.6) || (e === 0 && onSlope(x, z) > 0.2) || (e && vrWater(x, z).e > -4)) continue;
         const gs = (pasAt(e, a + 0.5, o) - pasAt(e, a - 0.5, o)) / ds, go = (pasAt(e, a, o + 0.4) - pasAt(e, a, o - 0.4)) / 0.8 * sd, c = Math.cos(th), s = -Math.sin(th) * sd;
         put(LC.get(x, z), [x, pasAt(e, a, o) - 0.06, z], [q.nx * s - q.tx * c, 0, q.nz * s - q.tz * c], nrm([-(q.tx * gs + q.nx * go), 1, -(q.tz * gs + q.nz * go)]), o, cov(x, z), vn(x / 11.5 + 40, z / 11.5)); } };
@@ -413,7 +439,8 @@
       const big = (g, P, f, n, o, c, v) => { const p = R(); if (R() > c + 0.3) return p < 0.78 ? vis(g, P, f, n, 1.1, 1.9) : shr(g, P, f, n, 0.8, 1.7);
         if (p < 0.012) { drevPraprot(g, R, P[0], P[1], P[2], 1.6 + R() * 2.2, ton(1.25)); st.saplings++; return; } if (p < 0.05) { grm(g, R, P[0], P[1], P[2], 1.3 + R() * 1.3, ton(1.2)); st.shrubs++; return; }
         return p < 0.3 + 0.4 * v ? fern(g, P, f, n, 0.6, 1.15) : p < 0.88 ? shr(g, P, f, n, 0.8, 2) : zel(g, P, f, n, 0.5, 0.9); };
-      zone(8.9, 17.5, 4, big); if (u > 0.5) zone(17.5, 27, 3, big);
+      zone(8.9, 17.5, 4, big);
+      zone(7.6, 12.5, 0.1 + 0.32 * sstep(0.5, 0.72, zn(i * ds / 15, 87 + e)), (g, P, f, n) => { banana(g, R, P, 1.5 + R() * 1.3, ton(1.25)); st.bananas = (st.bananas || 0) + 1; });   // (in groves) if (u > 0.5) zone(17.5, 27, 3, big);
       // past the strip: the half-overgrown slope on the left and the open, grassy spurs
       const inS = e === 0 && i * ds - T.startS > SLOPE[0] - 10 && i * ds - T.startS < SLOPE[1] + 10, o0 = inS ? 7.6 : last;
       for (let j = num((OUT - o0) / 3); j > 0; j--) { const a = i + R(), o = lerp(o0, OUT, R()), th = 0.3 + (R() - 0.5) * 1.2, q = crAt(a * ds), x = q.px + q.nx * o * sd, z = q.pz + q.nz * o * sd, on = inS && onSlope(x, z) > 0.2;
@@ -505,9 +532,9 @@
      deep the ruts are nor what colour the mud is: an estimate, in the grey-brown of the Odločitve card "barva ceste" 2. ---- */
   const RUT = 0.95, TILE = 17.6, WR = 2.2, WE = 3;   // (m: a wheel's rut from the line the trucks drive, the texture's length along the road, the half width of its rutted half, the width of its edge half)
   const CLAY = [0.335, 0.29, 0.235], DRY = [0.45, 0.39, 0.31], WET = [0.19, 0.155, 0.115], LITTER = [0.24, 0.16, 0.09], BLADE = [0.27, 0.36, 0.13], STRAW = [0.42, 0.4, 0.2];
-  let glinaT = null;
+  const glinaT = {};
   function glina(low) {   // one texture with alpha: its left half the ruts (4.4 m wide), its right half the road's ragged edge (3 m, from inside to outside); it repeats along the road
-    if (glinaT) return glinaT;
+    if (glinaT[+low]) return glinaT[+low];
     const H = low ? 512 : 1024, W = H / 2, HW = W / 2, D = new Uint8Array(W * H * 4), PX = H / TILE;
     const vn = (cu, cv, seed) => { const q = rng(seed), g = new Float32Array((cu + 1) * cv); for (let k = 0; k < g.length; k++) g[k] = q();   // (value noise, cu x cv cells over a half, periodic along the road)
       return (i, j) => { const a = i / HW * cu, b = j / H * cv, m = a | 0, n = b | 0, fu = a - m, fv = b - n, su = fu * fu * (3 - 2 * fu), sv = fv * fv * (3 - 2 * fv), p = n * (cu + 1) + m, r = ((n + 1) % cv) * (cu + 1) + m;
@@ -549,7 +576,7 @@
       dot(x + r * 0.35, y - r * 0.35, r * 1.15, [0.13, 0.11, 0.085], 0.6); dot(x, y, r, c, 0.95); dot(x - r * 0.25, y + r * 0.25, r * 0.5, [t + 0.14, t + 0.13, t + 0.11], 0.7); }
     const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat);
     t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = low ? 1 : 4; t.needsUpdate = true;
-    return (glinaT = { t, wa, H });
+    return (glinaT[+low] = { t, wa, H });
   }
   const HLODI = [[493.5, 9], [638, 8], [746.5, 10]];   // the corduroy: metres after the start and its length, over the track's own dips there (def.bumps); its places are an assumption
   function cesta(ctx) {
@@ -634,6 +661,7 @@
     pads: () => { breg(); return []; },   // (called right after the terrain is laid out and before any of it is read; no level plots of its own)
     fans: 0.3,   // (a remote road with no village on it: only a few onlookers at the finish)
     animals: [{ kind: 'parrot', n: 8, clear: 28 }],   // (clear: at least 28 m over the ground all round their circles, over the canopy: the hill on the left rises faster than they flew)
-    extra: (c) => { const low = API.LOD.tier === 0, LM = listMat(c.out, low), LC = new API.Chunks(65, true); if (World.ext.tapiniDan) World.ext.tapiniDan(c); rob(c, LC); gozd(c, c.S.trees, opts.density || 1, LM, LC); const n0 = c.root.children.length; API.ownRnd(() => LC.addTo(c.root, LM, false, true)); skrij(c.out, c.root.children.slice(n0), low ? 100 : 250); brezPolic(c.root); cesta(c); dalec(c); },   // the race day beside the road: js/world-tapini-dan.js; the undergrowth at the road's edge and the half-overgrown slope: rob() above
+    extra: (c) => { const low = API.LOD.tier === 0, LM = listMat(c.out, low), LC = new API.Chunks(65, true); if (World.ext.tapiniDan) World.ext.tapiniDan(c); rob(c, LC); gozd(c, c.S.trees, opts.density || 1, LM, LC); const n0 = c.root.children.length; API.ownRnd(() => LC.addTo(c.root, LM, false, true)); skrij(c.out, c.root.children.slice(n0), low ? 100 : 250); brezPolic(c.root); cesta(c); dalec(c);
+      const q = tlaSliki(low); c.out.ownTex.push(listje(low), q.F, q.E, glina(low).t); if (!low) c.out.ownTex.push(krosnje().t); },   // the race day beside the road: js/world-tapini-dan.js; the undergrowth at the road's edge and the half-overgrown slope: rob() above
   });
 })();

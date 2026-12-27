@@ -149,6 +149,29 @@ Prvo nalaganje je daljše, ker se slike krošenj, listja, blata in kamnov nariš
 
 **Ostane** (skupna koda, samo opisano): plasti megle (`cloudMist` v `js/render.js`) imajo oster rob, kjer sekajo teren in krošnje (start desno); leva stran je v mraku in v senci skoraj črna (430 m); levi breg pri 800–965 m; voda za `riverBeds`; višinski profil v meniju. Polji `relief` (v `js/tracks/tapini.js` in barve v `js/world-tapini.js`) ne bere nič; relief čez cesto (`cross`, #2365) je že na `main`, zato se lahko izbrišeta po združitvi te veje.
 
+## Videz, krog 2: primerjava z resničnim krajem (27. 12. 2026, veja `proge/tapini-videz2-2712`)
+
+Samo narisano, v `js/world-tapini.js`. **Fotografij nisem videl**: `commons.wikimedia.org` je v okolju seje zaprt, z iskalnikom pa proste fotografije ceste Tapini–Woitape nisem našel. Primerjava je zato po besedilih (izvlečki iskalnika) in po slikah iz igre; primerjava s prostimi fotografijami ostane odprta.
+
+| V resnici | Vir | Prej v igri | Zdaj |
+|---|---|---|---|
+| po nalivih z istega gozdnatega pobočja drsijo zemlja in drevesa na cesto, ostanejo blato, kamenje in skale | The National (<https://www.thenational.com.pg/?p=4724>, <https://www.thenational.com.pg/?p=4926>), Liliope, več kot 40 km od Tapinija; mesta, število in velikost v igri so **domneva** | breg nad cesto enakomerno zelen | trije sveži plazovi levo (108, 337 in 690 m po startu): jezik gole ilovice do ~24 m od osi, brez rastlin in dreves, na njem kepe, kamni in deblo s koreninami (`plaz()`, `kepe()`), vse za robom trka |
+| na posekah v nižinskem papuanskem gozdu rastejo divje banane (*Musa*), pandan, *Macaranga*, *Piper aduncum* | <https://mdpi.com/1999-4907/13/3/434> (indonezijska stran otoka); za Tapini **domneva** | praproti, grmi in trava podobne višine | skupine divjih banan, 7,6–12,5 m od osi: zeleno steblo 1,5–2,8 m, dolgi listi s svetlo žilo, od vetra natrgani (`banana()`) |
+| gozd z drobnimi krošnjami na podobni višini (West Koiari) | <https://repository.usp.ac.fj/id/eprint/11439/1/Katovai_et_al._2015b.pdf> | krošnje iz nekaj velikih zvezdastih listov | listi za tretjino krajši, šopov približno dvakrat več |
+
+**Popravka po zadnjem pregledu**: slike listja, ilovice in krošenj se ob odhodu s proge sprostijo (`out.ownTex`), shranjene pa so ločeno po kakovosti. Štirje krogi Tapini–Jezero na NIZKI: na Jezeru ostane 45 slik (prej 49), oblik 127, nič ne raste. Obliki rastlin (bližnja in daljna) se sproščata že od prejšnjega kroga.
+
+**Čas sličice na NIZKI** (844×390, avto stoji, ista naprava s programskim risanjem, mediana, razpon treh do štirih meritev):
+
+| Mesto | Prej: klici, tisoč oglišč, ms | Zdaj |
+|---|---|---|
+| 60 m | 151, 593, 217–225 | 153, 598, 229–232 (približno 4 % več) |
+| 150 m | 145, 509, 206–207 | 146, 511, 203–215 |
+| 430 m | 135, 491, 218–222 | 135, 495, 213–228 |
+| 700 m | 132, 477, 212–227 | 132, 482, 221–222 |
+
+**Slike**: veja `slike/tapini-2712`, `docs/kanali/slike/biketraveler/tapini-2712/` (iste točke prej in zdaj, suho in dež). **Golden ni posodobljen** (`world` in `perf` za `tapini`).
+
 ## Dan dirke (9. 12. 2026, `js/world-tapini-dan.js`)
 
 Posnetka dirke ali zapore na cesti Tapini–Woitape nismo našli (Wikimedia Commons ima le stari letalski posnetek letališča). Po virih: tekmovanja v PNG (motocikli, Port Moresby, Lae) progo označijo z barvnim trakom in začnejo ob 8.00 ([The National](https://www.thenational.com.pg/?p=15879), [The National](https://www.thenational.com.pg/?p=3400)); zapore podeželskih cest so posekana debla in velike skale ([RNZ](https://www.radionz.co.nz/international/pacific-news/187413/)); redarji in policija v modrem ([NBC](https://www.nbc.com.pg/post/33367/)); cesta je 118 km makadama, ljudje pomagajo vozilom čez slabe odseke ([PNG Haus Bung](https://pnghausbung.com/tapini-highway-crumbling-away-with-no-government-assistance), [NBC](https://www.nbc.com.pg/post/31353/)). Viri so samo opisi (brez prevzetih slik ali podatkov, zato ne v »Zasluge«).
