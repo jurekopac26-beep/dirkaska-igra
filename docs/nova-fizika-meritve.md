@@ -388,7 +388,7 @@ Resnične vrednosti so okvirne. Igra ima približno 1,5- do 2,3-krat več oprije
 
 Krogi na makadamskih progah (pikesg, katu, killar, tapini) ob vožnji na meji zavor: B do +0,5 %, C do +1,2 %. Priporočilo: **B**.
 
-**2. Oprijem čez grebene in v dolinah.** Zdaj se oprijem ne zmeni za to, da avto čez greben postane lažji, v dolini pa težji. A: kot zdaj. B: polovica učinka. C: cel učinek.
+**2. Oprijem čez grebene in v dolinah: uporabnik je 27. 12. izbral C, izvedeno (razdelek 12).** Prej se oprijem ne zmeni za to, da avto čez greben postane lažji, v dolini pa težji. A: kot zdaj. B: polovica učinka. C: cel učinek.
 
 | | A | B | C |
 |---|---|---|---|
@@ -412,3 +412,44 @@ Opazno na okrog 12 progah (najbolj tapini, killar, bikernieki, harju, koror). Pr
 | Na zaslonu, širokem 1600 točk: kabina tovornjaka, točke | 0 | 0,5 | 0,8 |
 
 Iz kamere za avtom se tudi C komaj vidi. Hitrost današnjih vzmeti za robnike in travo zniža oprijem (`NVK.kerbG`), zato B in C ne smeta uporabiti istih: potrebujeta svoje vzmeti v `js/render.js`, da vožnja in časi ostanejo enaki. Poskusna koda za slike ni v nobeni veji. Priporočilo: **A**; C samo, če je uporabniku na animaciji všeč.
+
+## 12. Grebeni in doline: cel učinek (668 C, 27. 12. 2026)
+
+Uporabnik je izbral različico C. Velja samo za Novo (`NVK.gz`, `NVK.aiGz`). Klasična je do bita enaka: `golden` 560 voženj, `brez-dotika` 80 od 80, v širši primerjavi (`tools/trki/brez-dotika.mjs --proti`) vseh 29 prizorov Klasične.
+
+- **Oprijem.** Cesta, ki se pod avtom odmika, ga razbremeni, cesta v dolini ga pritisne ob tla (hitrost² × krivina vozišča). S tem se spremenijo zavijanje, pogon in zavore. Meje so 0,15 in 1,6 teže, sprememba je zglajena na 0,1 s. Pritisk kril ostane cel. Na ravnem in v zraku se ne spremeni nič. Enako velja za kolesa priklopnika.
+- **Računalniški vozniki** (`NVK.aiGz`). Hitrosti v ovinkih in zavorne poti računajo s težo na tistem mestu: čez greben zavrejo prej, v dolini smejo hitreje.
+
+| Vozilo | Bočni oprijem pri 100 km/h, g: ravno / greben −0,5 g / dolina +0,4 g | 100–0 km/h, m: ravno / greben / dolina |
+|---|---|---|
+| kaze (1240 kg) | 2,18 / 1,10 / 2,99 | 23,9 / 31,3 / 20,5 |
+| rally | 2,36 / 1,18 / 3,30 | 23,9 / 31,2 / 20,5 |
+| formula (798 kg) | 2,74 / 1,53 / 3,79 | 18,3 / 23,2 / 15,9 |
+| titan (5300 kg) | 1,80 / 0,95 / 2,39 | 31,6 / 40,3 / 27,4 |
+
+**Dirke na 12 progah z grebeni** (12 tekmecev, tapini in harju sam avtopilot; dotiki so koraki po 1/120 s):
+
+| | dirk | vrtenja | trdi dotiki ograje | rahli dotiki | reševanja |
+|---|---|---|---|---|---|
+| Suho, dva zagona na progo, prej → zdaj | 24 | 0 → 0 | 0 → 0 | 15 → 15 | 0 → 0 |
+| Suho, dež, formula, lm in drug avto na 14 progah (še llogara in zandvoort), prej → zdaj | 70 | 0 → 0 | 6 → 3 | 63 → 41 | 0 → 0 |
+| Cisterna, titan in dež na 5 progah (santoantao, tatev, mapileng, harju, nring), prej → zdaj | 15 | 11 → 0 | 41 → 16 | 1919 → 535 | 4 → 1 |
+| Cel učinek, vozniki kot prej → prilagojeni (suho in drug avto) | 23 | 0 | 4 → 1 | 47 → 12 | 0 |
+
+- Na grebenu se ograje ne dotakne nihče več. Preostali dotiki so v počasnih ovinkih in so bili tam že prej: nring 283–287 m po štartu, cisterna na harjuju, mapilengu, santoantau in tatevu, na harjuju še formula, lm in tovornjak po en trd dotik.
+- Cena je čas, ker vozniki čez grebene zavirajo:
+
+| Proga | najlažje / najtežje v krogu, g | delež kroga, lažji od −0,15 g | čas zmagovalca, dva zagona |
+|---|---|---|---|
+| tapini | −0,94 / +1,21 | 32 % | +3,4 % |
+| killar | −1,35 / +1,24 | 28 % | +4,5 in +4,7 % |
+| bikernieki | −0,70 / +0,53 | 18 % | +1,3 in +1,8 % |
+| harju | −0,51 / +0,59 | 14 % | +2,4 % |
+| koror | −0,77 / +0,51 | 13 % | +1,4 in +1,7 % |
+| portobelo | −0,73 / +0,45 | 12 % | +1,3 in +2,3 % |
+| ella | −0,61 / +0,54 | 12 % | +2,3 in +1,1 % |
+| santoantao | −1,01 / +1,59 | 11 % | +1,4 in +1,5 % |
+| mapileng | −0,65 / +0,66 | 11 % | +1,4 in +0,6 % |
+| seoul | −0,43 / +0,51 | 8 % | +2,7 in +0,7 % |
+| nring | −1,58 / +0,95 | 8 % | +1,1 in +1,1 % |
+| tatev | −0,48 / +0,67 | 7 % | +1,2 in +1,0 % |

@@ -1469,30 +1469,48 @@ const Core = (function () {
     // speed profile for a given lateral accel limit (m/s^2) and braking decel
     // aero: grip that grows with speed, latA (1 + aero v^2) (the formula's wings): v^2 (curvature - latA aero) = latA (no limit once the wings hold any bend);
     // settMu: the share of the grip left on the cobbles (def.setts); snow: a mixed stage in winter, the grip left on its snowy gravel against its tarmac (Race.cold.mk)
-    speedProfile(latA, brakeA, vtop, wMax, aero, settMu, snow, snowB) {
-      const N = this.N, rk = this.rk, rds = this.rds, la = latA * (aero || 0), gk = this.gk;
+    // gz (Nova's races, NVK.aiGz): the car is lighter over a crest, heavier in a dip, by the square of its speed (NVK.gz), so with cz the bend up (+) or
+    // down (-) there (_gzBend) v^2 (curvature - latA aero) = latA (1 + v^2 cz), and over a crest it brakes that much less
+    speedProfile(latA, brakeA, vtop, wMax, aero, settMu, snow, snowB, gz) {
+      const N = this.N, rk = this.rk, rds = this.rds, la = latA * (aero || 0), gk = this.gk, cz = gz && this.hasElev ? this._gzBend(gz) : null;
       const v = new Float32Array(N);
-      for (let i = 0; i < N; i++) { const kk = Math.max(Math.abs(rk[i]), 1e-5) - la; v[i] = kk > 1e-6 ? Math.min(vtop, Math.sqrt(latA / kk)) : vtop; }
+      const vAt = (A, kk, i) => {   // the speed at which the grip A (m/s^2) just holds the bend kk
+        if (!(kk > 1e-6)) return vtop;
+        let u = A / kk; const c = cz ? cz[i] : 0;
+        if (c < 0) u = Math.max(A / (kk - A * c), u * NVK.gzLo); else if (c > 0) u = kk > A * c ? Math.min(A / (kk - A * c), u * NVK.gzHi) : u * NVK.gzHi;
+        return Math.min(vtop, Math.sqrt(u));
+      };
+      const bz = cz ? (i, w) => clamp(1 + w * w * cz[i], NVK.gzLo, 1) : () => 1;   // (the share of the brakes left over a crest at w)
+      for (let i = 0; i < N; i++) v[i] = vAt(latA, Math.max(Math.abs(rk[i]), 1e-5) - la, i);
       const gAt = gk ? (i) => gk[i] * (snow && this.sf[i] >= 5 ? snow : 1) : null;   // (a road of several surfaces: the grip of each for the corners and the brakes)
       const bAt = gk && snowB && snowB !== snow ? (i) => gk[i] * (this.sf[i] >= 5 ? snowB : 1) : gAt;   // (snowB: the snow's share of the brakes there, when it is not the grip's: in the rain, Race._prof)
-      if (gk) for (let i = 0; i < N; i++) { const g = gAt(i); if (g !== 1) { const kk = Math.max(Math.abs(rk[i]), 1e-5) - la * g; v[i] = kk > 1e-6 ? Math.min(vtop, Math.sqrt(latA * g / kk)) : vtop; } }
-      if (this.settAt && settMu) for (let i = 0; i < N; i++) if (this.settAt[i]) { const kk = Math.max(Math.abs(rk[i]), 1e-5) - la * settMu; if (kk > 1e-6) v[i] = Math.min(v[i], Math.sqrt(latA * settMu / kk)); }
-      if (this.bank) for (let i = 0; i < N; i++) { const b = this.bank[i], kk = Math.max(Math.abs(rk[i]), 1e-5) - la; if (b > 0) v[i] = kk > 1e-6 ? Math.min(vtop, Math.sqrt((latA + G * b / Math.sqrt(1 + b * b)) / kk)) : vtop; }   // a banked bend carries part of the cornering force
+      if (gk) for (let i = 0; i < N; i++) { const g = gAt(i); if (g !== 1) v[i] = vAt(latA * g, Math.max(Math.abs(rk[i]), 1e-5) - la * g, i); }
+      if (this.settAt && settMu) for (let i = 0; i < N; i++) if (this.settAt[i]) { const kk = Math.max(Math.abs(rk[i]), 1e-5) - la * settMu; if (kk > 1e-6) v[i] = Math.min(v[i], vAt(latA * settMu, kk, i)); }
+      if (this.bank) for (let i = 0; i < N; i++) { const b = this.bank[i], kk = Math.max(Math.abs(rk[i]), 1e-5) - la; if (b > 0) v[i] = vAt(latA + G * b / Math.sqrt(1 + b * b), kk, i); }   // a banked bend carries part of the cornering force
       if (wMax) for (let i = 0; i < N; i++) v[i] = Math.min(v[i], wMax / Math.max(Math.abs(rk[i]), 1e-5));   // cs: the car turns no faster than wMax (rad/s) along its path
       if (this.open) {   // open road: come to a stop at the far end of the road, nothing wraps
         v[N - 1] = 0;
-        if (gk) { for (let i = N - 2; i >= 0; i--) v[i] = Math.min(v[i], Math.sqrt(v[i + 1] * v[i + 1] + 2 * brakeA * bAt(i) * rds[i])); return v; }   // a road of several surfaces (Harju): brake by each one's grip
+        if (gk) { for (let i = N - 2; i >= 0; i--) v[i] = Math.min(v[i], Math.sqrt(v[i + 1] * v[i + 1] + 2 * brakeA * bAt(i) * rds[i] * bz(i, v[i + 1]))); return v; }   // a road of several surfaces (Harju): brake by each one's grip
         const gd = this.def.descent && this.def.gradeForce && this.hasElev ? this.grade : null;   // a descent (def.descent): braking downhill takes longer, as on the closed circuits below
-        for (let i = N - 2; i >= 0; i--) { const a = gd ? Math.max(brakeA * 0.6, brakeA + G * gd[i]) : brakeA; v[i] = Math.min(v[i], Math.sqrt(v[i + 1] * v[i + 1] + 2 * a * rds[i])); }
+        for (let i = N - 2; i >= 0; i--) { const a = gd ? Math.max(brakeA * 0.6, brakeA + G * gd[i]) : brakeA; v[i] = Math.min(v[i], Math.sqrt(v[i + 1] * v[i + 1] + 2 * a * rds[i] * bz(i, v[i + 1]))); }
         return v;
       }
       // closed circuit with gravity on the slopes (def.gradeForce): braking downhill takes longer, uphill shorter
       const gr = this.def.gradeForce && this.hasElev ? this.grade : null;
       for (let pass = 0; pass < 3; pass++) {
-        if (gr) { for (let i = N - 1; i >= 0; i--) { const b = (i + 1) % N, a = Math.max(brakeA * 0.6, brakeA + G * gr[i]); v[i] = Math.min(v[i], Math.sqrt(v[b] * v[b] + 2 * a * rds[i])); } continue; }
-        for (let i = N - 1; i >= 0; i--) { const b = (i + 1) % N; v[i] = Math.min(v[i], Math.sqrt(v[b] * v[b] + 2 * brakeA * rds[i])); }
+        if (gr) { for (let i = N - 1; i >= 0; i--) { const b = (i + 1) % N, a = Math.max(brakeA * 0.6, brakeA + G * gr[i]); v[i] = Math.min(v[i], Math.sqrt(v[b] * v[b] + 2 * a * rds[i] * bz(i, v[b]))); } continue; }
+        for (let i = N - 1; i >= 0; i--) { const b = (i + 1) % N; v[i] = Math.min(v[i], Math.sqrt(v[b] * v[b] + 2 * brakeA * rds[i] * bz(i, v[b]))); }
       }
       return v;
+    }
+    // the road's bend up (+) or down (-) at every sample against gravity (s^2/m^2), as speedProfile's gz [the share over a crest, in a dip] reckons with it:
+    // evened out over some 12 m (the car feels it after about 0.1 s), then the lightest place within 4 m
+    _gzBend(gz) {
+      const N = this.N, c = this.curv, R = Math.max(1, Math.round(6 / this.ds)), D = Math.max(1, Math.round(4 / this.ds)), a = new Float32Array(N), o = new Float32Array(N);
+      const at = this.open ? (i) => clamp(i, 0, N - 1) : (i) => (i + N) % N;
+      for (let i = 0; i < N; i++) { let s = 0; for (let j = -R; j <= R; j++) s += c[at(i + j)]; a[i] = s / (2 * R + 1); }
+      for (let i = 0; i < N; i++) { let m = a[i]; for (let j = -D; j <= D; j++) m = Math.min(m, a[at(i + j)]); o[i] = m * (m < 0 ? gz[0] : gz[1]) * NVK.gz / G; }
+      return o;
     }
 
     _buildCorners() {
@@ -2688,6 +2706,10 @@ const Core = (function () {
     aiSpr: 0.6, aiPush: 0.02, aiFolM: 1.5,   // the rivals (the reference video: a tight field, ~10 passes a minute among 12, a train ~1.33 car lengths
                        // rear to rear): their spread of pace this share of cs's (DIFF: the slowest to the fastest skill; the fastest as in cs); right
                        // behind a car this much quicker, pressing it; following it aiFolM m bumper to bumper
+    gz: 1, gzT: 0.1, gzLo: 0.15, gzHi: 1.6,   // crests and dips (the user, 27. 12. 2026, the whole effect): over a crest the road falls away from under the car, in a dip it comes up
+                       //   against it, so its tyres carry 1 + v2 x the road's bend / G of its weight and hold, drive and brake by that much (nvLoad): x gz, evened out over
+                       //   gzT s as the springs do, never under gzLo (the springs stretch, the wheels stay down) nor over gzHi (their stops)
+    aiGz: [1.13, 0.6],   // the computer drivers' speeds (Race._prof) reckon with it: over a crest x this (a skill of 1.06 drives 6 % over them, and the load goes with v2), in a dip x that
     aiKerb: 1.2, aiSide: 0.35,   // the rivals (aiControl): out over the kerbs by up to aiKerb m where the line runs along the edge; the room they leave a car alongside (m; cs 0.6)
     carE: 0.4, carMu: 0.35, carYaw: 1,   // car contacts: restitution (cs 0.1: here they bounce apart), the bodies' friction (a side swipe turns them), the knock's turn
     slick: 0.7,        // slicks (model.loose) on loose ground keep their side grip but for this share of what cs takes away (the formula and the
@@ -2900,6 +2922,8 @@ const Core = (function () {
   // the new map's ground under a car (track.ground2): its height, slope and bend over a crest at its middle and 1 m each way. On the motocross
   // (track.rough2) the ground under its wheels instead: the body's height from its axles (it bridges the whoops' troughs, rides over a crest), its
   // pitch and the crest's bend over the wheelbase, its roll from the ground left and right (a berm: c.mxSl, the way across c.mxBx/mxBz, as a bank)
+  // the load on a car's tyres over crests and in dips (nova: NVK.gz), past its weight at rest: v m/s along the road, cv the road's bend (1/m, < 0 over a crest)
+  const nvLoad = (v, cv) => clamp(v * v * cv / G, NVK.gzLo - 1, NVK.gzHi - 1) * NVK.gz;
   function nvGround(c, trk) {
     const c2 = Math.cos(c.h), s2 = Math.sin(c.h), yR = c.y, g0 = trk.ground2(c.x, c.z, yR); c.mxSl = 0;
     if (trk.rough2 && trk.rough2(c.x, c.z)) { const L = Math.max(1, c.m.len * 0.3), W = Math.max(0.7, c.m.wid * 0.42), gF = trk.ground2(c.x + c2 * L, c.z + s2 * L, yR), gB = trk.ground2(c.x - c2 * L, c.z - s2 * L, yR), gl = trk.ground2(c.x + s2 * W, c.z - c2 * W, yR), gr = trk.ground2(c.x - s2 * W, c.z + c2 * W, yR);
@@ -3046,7 +3070,7 @@ const Core = (function () {
       m: { mass: D.mass, len: L, wid: W, a: L / 2, b: L / 2, kI: Math.sqrt((L * L + W * W) / 12) }, I: D.mass * (L * L + W * W) / 12,
       cx, xa: xa - cx, axS: cx / xa,   // (the box's middle from the kingpin, < 0; the axles' middle from the box's; the axles' share of its weight)
       back: -D.kp[0] + L - D.f - c.m.len / 2, kd2: xa * xa,   // (the AI's: its tail past the tractor's own, straight behind (m); the kingpin to the axles, squared: how far in it cuts a bend)
-      rel: 0, yA: 0, vyA: 0, airA: 0, yK: 0, pit: 0, slide: 0, fold: 0, fall: null, torn: 0,
+      rel: 0, yA: 0, vyA: 0, airA: 0, nv: { gz: 0 }, yK: 0, pit: 0, slide: 0, fold: 0, fall: null, torn: 0,
       q: { i: -1 }, qa: { i: -1 }, corners: [], circles: [], rad: W * 0.5 + 0.02, phys: 'nova', dmgMode: 0, dmg: 0, dz: [0, 0, 0, 0], cd: [0, 0, 0, 0],
       isPlayer: c.isPlayer, net: false, air: 0, xgl: 0, fuelKg: 0, inPit: false, ckT: null, pitWant: false, pitG: false, speed: 0, csKc: 0,
       hitWall: 0, hitCar: 0, fxCar: 0, fxWall: 0, fxQ: 0, contactX: 0, contactZ: 0, wallX: 0, wallZ: 0 };
@@ -3102,7 +3126,7 @@ const Core = (function () {
     const h = tlPlaceH(T, kx, kz, c.h, trk, c.q && c.q.i >= 0 ? c.q.i : -1);
     T.h = T.ph = h; T.rel = wrapPi(h - c.h); T.x = T.px = kx + Math.cos(h) * T.cx; T.z = T.pz = kz + Math.sin(h) * T.cx;
     const v = (c.vx || 0) * Math.cos(h) + (c.vz || 0) * Math.sin(h); T.vx = Math.cos(h) * v; T.vz = Math.sin(h) * v; T.w = 0;
-    T.fall = null; T.torn = 0; T.air = 0; T.vy = 0; T.vyA = 0; T.airA = 0; T.fold = 0; T.slide = 0; T.xgl = 0;
+    T.fall = null; T.torn = 0; T.air = 0; T.vy = 0; T.vyA = 0; T.airA = 0; T.nv.gz = 0; T.fold = 0; T.slide = 0; T.xgl = 0;
     T.yK = (c.y || 0) + D.kp[1]; T.yA = c.y || 0; T.y = T.py = c.y || 0; T.pit = 0; T.q.i = -1; T.qa.i = -1;
     if (T.next) tl2Place(c, T, T.next, trk);
   }
@@ -3120,7 +3144,7 @@ const Core = (function () {
     }
     T.h = T.ph = h; T.rel = wrapPi(h - P.h); T.x = T.px = kx + Math.cos(h) * T.cx; T.z = T.pz = kz + Math.sin(h) * T.cx;
     const v = (P.vx || 0) * Math.cos(h) + (P.vz || 0) * Math.sin(h); T.vx = Math.cos(h) * v; T.vz = Math.sin(h) * v; T.w = 0;
-    T.fall = null; T.torn = 0; T.air = 0; T.vy = 0; T.vyA = 0; T.airA = 0; T.fold = 0; T.slide = 0; T.xgl = 0;
+    T.fall = null; T.torn = 0; T.air = 0; T.vy = 0; T.vyA = 0; T.airA = 0; T.nv.gz = 0; T.fold = 0; T.slide = 0; T.xgl = 0;
     T.yA = P.yA; T.yK = tlHitchY(P, T) + D.kp[1]; T.y = T.py = P.yA; T.pit = 0; T.q.i = -1; T.qa.i = -1;
   }
   // a recorded or a friend's trailer (the replay, the network): its angle to the tractor rel, put on the kingpin, no physics. Posed where the
@@ -3130,7 +3154,7 @@ const Core = (function () {
     const T = c.tl; if (!T) return;
     const D = T.D, r = clamp(rel || 0, -TLK.lim, TLK.lim), h = c.h + r, kx = c.x + D.kp[0] * Math.cos(c.h), kz = c.z + D.kp[0] * Math.sin(c.h);
     T.h = T.ph = h; T.rel = r; T.x = T.px = kx + Math.cos(h) * T.cx; T.z = T.pz = kz + Math.sin(h) * T.cx; T.fall = null;
-    T.vx = c.vx || 0; T.vz = c.vz || 0; T.w = c.w || 0; T.vy = T.vyA = 0; T.air = T.airA = 0;
+    T.vx = c.vx || 0; T.vz = c.vz || 0; T.w = c.w || 0; T.vy = T.vyA = 0; T.air = T.airA = T.nv.gz = 0;
     let yA = c.y || 0;
     if (trk && trk.N) {
       if (!T._qp) Object.defineProperty(T, '_qp', { value: { i: -1 }, enumerable: false });
@@ -3146,7 +3170,7 @@ const Core = (function () {
   function tl2Pose(c, P, T, rel, trk) {
     const D = T.D, lim = T.lim || TLK.lim, r = clamp(rel || 0, -lim, lim), h = P.h + r, kx = P.x + D.kp[0] * Math.cos(P.h), kz = P.z + D.kp[0] * Math.sin(P.h);
     T.h = T.ph = h; T.rel = r; T.x = T.px = kx + Math.cos(h) * T.cx; T.z = T.pz = kz + Math.sin(h) * T.cx; T.fall = null;
-    T.vx = P.vx || 0; T.vz = P.vz || 0; T.w = P.w || 0; T.vy = T.vyA = 0; T.air = T.airA = 0;
+    T.vx = P.vx || 0; T.vz = P.vz || 0; T.w = P.w || 0; T.vy = T.vyA = 0; T.air = T.airA = T.nv.gz = 0;
     let yA = P.yA;
     if (trk && trk.N) {
       if (!T._qp) Object.defineProperty(T, '_qp', { value: { i: -1 }, enumerable: false });
@@ -3229,7 +3253,8 @@ const Core = (function () {
     else { const yb = T.yA + T.vyA * dt - JUMP_G * dt * dt;   // (over a crest faster than it falls: in the air)
       if (yb <= yR || !(trk.hasElev || trk.ground2)) { T.vyA = (yR - T.yA) / dt; T.yA = yR; T.airA = 0; } else { T.vyA -= JUMP_G * dt; T.yA = yb; T.airA = 1; } }
     if (T.vyA > 30 || T.vyA < -30) T.vyA = clamp(T.vyA, -30, 30);
-    const N = m * G * T.axS + (T2 && !T2.fall ? T.k2 * G : 0), mu = T.airA ? 0 : D.mu * S.lat * (c.wet || 1) * (c.glassK || 1) * (trk.snowK && (sf === 5 || sf === 6) ? trk.snowK / (c.wx ? c.wx.r : 1) : 1);
+    if (c.phys === 'nova') T.nv.gz += ((T.airA ? 0 : nvLoad(T.vx * ct + T.vz * st, cv)) - T.nv.gz) * Math.min(1, dt / NVK.gzT);   // (Nova: lighter over a crest, heavier in a dip, as the cars, NVK.gz)
+    const N = (m * G * T.axS + (T2 && !T2.fall ? T.k2 * G : 0)) * (1 + T.nv.gz), mu = T.airA ? 0 : D.mu * S.lat * (c.wet || 1) * (c.glassK || 1) * (trk.snowK && (sf === 5 || sf === 6) ? trk.snowK / (c.wx ? c.wx.r : 1) : 1);
     // ---- its forces: the slope (where the track has it), the rolling and its brakes along it, the air ----
     let vl = T.vx * ct + T.vz * st;
     if (trk.def.gradeForce && !T.airA) { const gH = gr * (ct * (q.tx || 0) + st * (q.tz || 0)), a = -G * gH / Math.sqrt(1 + gH * gH); T.vx += ct * a * dt; T.vz += st * a * dt; vl += a * dt; }
@@ -3291,7 +3316,8 @@ const Core = (function () {
     if (fresh) T.yA = yR;
     tlRide(T, yR, gr, cv, T.vx * ct + T.vz * st, dt);
     if (T.vyA > 30 || T.vyA < -30) T.vyA = clamp(T.vyA, -30, 30);
-    const N = m * G * T.axS, mu = T.airA ? 0 : D.mu * S.lat * (c.wet || 1) * (c.glassK || 1) * (trk.snowK && (sf === 5 || sf === 6) ? trk.snowK / (c.wx ? c.wx.r : 1) : 1);
+    if (c.phys === 'nova') T.nv.gz += ((T.airA ? 0 : nvLoad(T.vx * ct + T.vz * st, cv)) - T.nv.gz) * Math.min(1, dt / NVK.gzT);   // (as the first one's)
+    const N = m * G * T.axS * (1 + T.nv.gz), mu = T.airA ? 0 : D.mu * S.lat * (c.wet || 1) * (c.glassK || 1) * (trk.snowK && (sf === 5 || sf === 6) ? trk.snowK / (c.wx ? c.wx.r : 1) : 1);
     let vl = T.vx * ct + T.vz * st;
     if (trk.def.gradeForce && !T.airA) { const gH = gr * (ct * (q.tx || 0) + st * (q.tz || 0)), a = -G * gH / Math.sqrt(1 + gH * gH); T.vx += ct * a * dt; T.vz += st * a * dt; vl += a * dt; }
     const Fmax = mu * N, brk = c.locked && !(c.speed > 0.5) ? 1 : clamp(c.csB || 0, 0, 1);
@@ -3438,6 +3464,7 @@ const Core = (function () {
       this.wet = 1;   // grip left in the rain (Race.setRain): 1 dry
       this.wx = { k: 1, b: 1, w: 0, r: 1, rb: 1 };   // the weather's share of it and of the brakes, the water under the car (wxSet; an object: the golden references digest only the plain fields)
       this.dg = { k: 0.5 }; this.dg.k = 0;   // earth on its tyres after grass or sand (dirtGrip; first written as a fraction: a number field from the start)
+      this.nv = { gz: 0.5 }; this.nv.gz = 0;   // nova's: the load on its tyres over crests and in dips (nvLoad, evened out; an object as dg: the golden references digest only the plain fields)
       this.inPit = false; this.pitState = null; this.pitT = 0; this.pitDur = 0; this.pitDone = false; this.repairN = 0;   // pit lane: in it, stopping / repairing at the box
       this.cd = [0, 0, 0, 0]; this.lightOut = [0, 0, 0, 0]; this.lost = {}; this.detach = []; this.hitDebris = 0;
       this.winOut = [0, 0, 0, 0]; this.roofDmg = 0;   // broken windows (windscreen, rear, left, right); roof crumple 0..1   // corners FL/FR/RL/RR, broken lights, lost parts   // damage 0..1; zones front/rear/left/right; 0 off, 1 visual, 2 visual+handling
@@ -3495,7 +3522,7 @@ const Core = (function () {
       this.y = this.py = 0; this.vy = 0; this.air = 0; this.airT = 0; this.landT = 0;
       this.vx = this.vz = this.w = 0; this.gear = 1; this.rpm = this.m.idle; this.q.i = -1; this.cSx = this.cSz = 0; this.cSr = null; this.xgl = 0; this.xglT = 0; if (this.xgK) this.xgK = 0;   // (a knock's slide and lost grip gone: kTake; xgK: kTakeN's mark, a field only of a car it marked)
       this.wPath = 0; this.vAngP = null; this.csS = 0; this.csWd = 0; this.csB = 0; this.csBx = 0; this.csCo = 0; this.csLt = 0; this.csLp = 0; this.csThrP = 0; this.csK = 0; this.csKc = 0; this.csKs = null; this.csAn = 0; this.csAT = 0; this.csWcap = 1;
-      this.dg.k = 0;
+      this.dg.k = 0; this.nv.gz = 0;
       for (const q of this.wq) q.i = -1;
       if (this.tl) tlPlace(this);   // (its semi-trailer straight behind it, standing with it)
     }
@@ -3819,9 +3846,15 @@ const Core = (function () {
       this.onCurb = curb;
       const gd = grounded ? dirtGrip(this, dgL, dgH, spd * dt) : 1;   // (earth on the tyres after grass or sand)
       const wg = this.wet * (this.glassK || 1), muSurf = (muF + muR) * 0.5 * wg;
-      const wB = this.wx.b * skB * gd, muBrk = muSurf / (this.wx.k * skG);   // (the brakes, as cs: the road's own grip softened, times the weather's share of the brakes)
-      const muDrv = (M.drive === 'FF' ? muF * wg : M.drive === 'AWD' ? muSurf : muR * wg) * gd;
+      // crests and dips: the tyres' grip by the load they carry (nvLoad), evened out as the springs do; the wings press as hard over a crest, so theirs stays
+      const gzA = grounded && (trk.hasElev || trk.ground2) ? nvLoad(vl, this.curvNow) : 0;
+      if (gzA !== this.nv.gz) this.nv.gz += (gzA - this.nv.gz) * Math.min(1, dt / K.gzT);
+      const gz = this.nv.gz ? 1 + this.nv.gz / (this.aeroK ? 1 + this.aeroK * spd * spd : 1) : 1;
+      const wB = this.wx.b * skB * gd * gz, muBrk = muSurf / (this.wx.k * skG);   // (the brakes, as cs: the road's own grip softened, times the weather's share of the brakes)
+      const muDrv = (M.drive === 'FF' ? muF * wg : M.drive === 'AWD' ? muSurf : muR * wg) * gd * gz;
       latF *= wg * gd; latB *= wg * gd;
+      const latL = Math.min(1, latF, latB);   // (how loose the ground is: the body's slide, tv below, goes by it and not by the load, or the nose would swing over every crest)
+      latF *= gz; latB *= gz;
       let lFd = latF, lBd = latB;   // (what the steer and the assists reckon with: on the grass its bumps' share of the grip evened out over K.grT s, not step by step; the tyres feel each bump)
       if (gb) { const e = Math.min(1, dt / K.grT); this.nvBf = (this.nvBf || 1) + (bmF - (this.nvBf || 1)) * e; this.nvBr = (this.nvBr || 1) + (bmR - (this.nvBr || 1)) * e; lFd *= this.nvBf / bmF; lBd *= this.nvBr / bmR; } else if (this.nvBf) this.nvBf = this.nvBr = 0;
       const fwd = vl > 0.5;
@@ -3909,7 +3942,7 @@ const Core = (function () {
       this.csWcap = wCap;
       const lo = sstep(K.vLo, K.vHi, spd), sA = Math.min(1, Math.abs(s));                 // lo 0: parking (kinematic), 1: the tyres
       const kB = fwd ? Math.min(1, Math.sqrt(Math.max(0.04, K.comb * K.comb - (fb / m / Math.max(0.1, mu0 * G * Math.min(lFd, lBd * balR))) ** 2))) : 1;   // (the side grip the brakes leave: the friction ellipse, as cs's aN)
-      const tv = clamp(KC.tv0 * Math.pow(v / 27.78, KC.tvE), KC.tvLo, KC.tvHi) * (1 + KC.tvLoose * (1 - Math.min(1, latF, latB))) * (CP.tv || 1), cpT = P.tz ? CP.turn * P.tz : CP.turn;   // (cs's tau_v and turn-in share)
+      const tv = clamp(KC.tv0 * Math.pow(v / 27.78, KC.tvE), KC.tvLo, KC.tvHi) * (1 + KC.tvLoose * (1 - latL)) * (CP.tv || 1), cpT = P.tz ? CP.turn * P.tz : CP.turn;   // (cs's tau_v and turn-in share)
       const loC = sstep(2.5, 8, spd), c7 = 0.7 * KC.ceil, c3 = 0.3 * KC.ceil, tO = KC.tOutK * CP.out * CA.out * tv;   // (cs's: the slide's share by the speed, its soft ceiling, the time it goes out in)
       let kC = 1;   // (cs's soft ceiling of the slide, KC.ceil: past 0.7 of it the nose and with it the travel turn less than the steer asks for; the same share here)
       if (fwd && grounded) { const aU = Math.abs(tv * s * wCap * loC + (this.csBx || 0) + Math.sign(s) * sA * (CP.coast * (this.csCo || 0) + CP.thr * thr) * loC); if (aU > c7) kC = 1 - loC * (1 - (c7 + c3 * Math.tanh((aU - c7) / c3)) / aU); }
@@ -8758,17 +8791,18 @@ const Core = (function () {
       const cg = this.cold.gk, mk = this.cold.mk, snG = mk ? mk / (w / cg) : 0, snB = mk ? mk / (this.wxB / cg) : 0;
       const lat = latA0 * (F ? ARC[F.id].amax / 1.8 : 1), fb = F ? (F.brakeK || 1) : 1, br = brA0 * fb, wM = wM0 * (F ? CSP[F.id].w : 1), aero = F ? F.aero : 0, bG = WT ? BRAKE_G * fb * kB : BRAKE_G * fb;
       const sM = (this.wst && this.wst.on ? this.wst.water : this.rain) > 0 ? 0.78 : 0.9;   // the cobbles' grip (CSSURF 7 / 8, relative: the rain is already in w)
-      this.vprof = track.speedProfile(lat, br, 85, wM, aero, sM, snG, snB);
+      const gz = this.opts.phys === 'nova' && NVK.gz ? NVK.aiGz : null;   // (Nova: slower over the crests, where the car is lighter)
+      this.vprof = track.speedProfile(lat, br, 85, wM, aero, sM, snG, snB, gz);
       if (this.field) {   // a field race: every model's own profile (its grip, brakes, path-rate cap, wings), for each AI car and the player's autopilot
         const own = new Map(), of = (M) => {
           let v = own.get(M.id);
-          if (!v) { v = track.speedProfile(latA0 * (ARC[M.id] || ARC.kaze).amax / 1.8, brA0 * (M.brakeK || 1), 85, wM0 * (CSP[M.id] || CSP.kaze).w, M.aero || 0, sM, snG, snB); own.set(M.id, v); }
+          if (!v) { v = track.speedProfile(latA0 * (ARC[M.id] || ARC.kaze).amax / 1.8, brA0 * (M.brakeK || 1), 85, wM0 * (CSP[M.id] || CSP.kaze).w, M.aero || 0, sM, snG, snB, gz); own.set(M.id, v); }
           return v;
         };
         for (const c of this.cars) if (!c.net && !c.isPlayer) c.vprof = of(c.m);
         const P = this.player;   // (upgraded brakes: its own model's profile, braking later by as much)
-        if (P) { const Mp = P.m, bP = WT ? BRAKE_G * (Mp.brakeK || 1) * kB : BRAKE_G * (Mp.brakeK || 1); P.vprof = P.upg && P.brakeG !== bP ? track.speedProfile(latA0 * (ARC[Mp.id] || ARC.kaze).amax / 1.8, brA0 * (Mp.brakeK || 1) * P.brakeG / bP, 85, wM0 * (CSP[Mp.id] || CSP.kaze).w, Mp.aero || 0, sM, snG, snB) : of(Mp); }
-      } else if (this.player && this.player.upg && this.player.brakeG !== bG) this.player.vprof = track.speedProfile(lat, br * this.player.brakeG / bG, 85, wM, aero, sM, snG, snB);
+        if (P) { const Mp = P.m, bP = WT ? BRAKE_G * (Mp.brakeK || 1) * kB : BRAKE_G * (Mp.brakeK || 1); P.vprof = P.upg && P.brakeG !== bP ? track.speedProfile(latA0 * (ARC[Mp.id] || ARC.kaze).amax / 1.8, brA0 * (Mp.brakeK || 1) * P.brakeG / bP, 85, wM0 * (CSP[Mp.id] || CSP.kaze).w, Mp.aero || 0, sM, snG, snB, gz) : of(Mp); }
+      } else if (this.player && this.player.upg && this.player.brakeG !== bG) this.player.vprof = track.speedProfile(lat, br * this.player.brakeG / bG, 85, wM, aero, sM, snG, snB, gz);
       this._voznja();
     }
 

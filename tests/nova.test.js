@@ -23,6 +23,11 @@
 //   puddle about as long as on the makadam beside it; on the makadam as in cs
 // - moving off uphill (NVK.hillA): a truck gets away at full throttle in the rain on Spa's steepest climb (before 25. 12. it rolled back, as it
 //   does in cs); a car, with the grip for it, moves off there as in cs
+// - crests and dips (NVK.gz, the user's choice 27. 12.: the whole effect; before it the grip did not mind them): on a road that bends away under
+//   the car so that at 100 km/h it weighs 0.5 g less, it corners at about half the grip of a flat one and brakes over a longer way; on one that
+//   bends up (0.4 g more) harder and shorter; a flat hilly road is the plane to the bit, and cs minds neither. The computer drivers reckon with
+//   it (NVK.aiGz): their speeds over a crest are lower than the same drivers' without it, in a dip higher, and in a race on Santo Antao's crests nobody hits a wall hard
+//   (without it they do, twice)
 // - the Kolibri's own tyres (Car.kt): worn ones, or a burning one, corner less hard (as in cs)
 // - the rivals' pace (NVK.aiSpr): their skills spread 0.6 as far as in cs, the fastest the same
 // - the low assist: full throttle in a corner steps a rear-driven car's tail out (the V8: at least as far as in
@@ -238,6 +243,37 @@ for (const id of ['rally', 'kaze']) {
   const n = off('titan', 'nova', { rain: 1 }), s = off('titan', 'cs', { rain: 1 }), kn = off('kaze', 'nova', { rain: 1 }), ks = off('kaze', 'cs', { rain: 1 });
   ok(`hill: a truck moves off in the rain on Spa's steepest climb (${f(top * 100, 0)} %: 25 m within 10 s; cs rolls back)`, n.d >= 25 && n.t < 10 && s.d < 0, `nova ${f(n.d, 1)} m in ${f(n.t, 1)} s, cs ${f(s.d, 1)} m in ${f(s.t, 1)} s`);
   ok('hill: a car, with the grip for it, moves off there as in cs (25 m within 2 %)', kn.d >= 25 && ks.d >= 25 && Math.abs(kn.t / ks.t - 1) < 0.02, `nova ${f(kn.t, 2)} s, cs ${f(ks.t, 2)} s`);
+}
+
+// ---- crests and dips (NVK.gz, NVK.aiGz) ----
+{
+  const G = 9.81, V = 100 / 3.6, bend = (g) => g * G / (V * V);   // the road's bend at which the load at 100 km/h changes by g
+  const road = (curv, hilly = true) => ({ hasElev: hilly, def: {}, open: false, rings: [], altC: [], surface: () => 0,
+    query: (x, z, h, o = {}) => Object.assign(o, { i: 0, a: 0, s: x, d: z, tx: 1, tz: 0, nx: 0, nz: 1, x, z, bl: 1e9, br: 1e9 }),
+    elevAt: (s, o = {}) => Object.assign(o, { y: 0, grade: 0, curv }) });
+  const start = (H, id) => { const c = H.mkCar(id, { v: 100 }); c.place(0, 0, 0); c.locked = false; c.vx = V; return c; };
+  const turn = (H, id, T) => { const c = start(H, id); let om = 0, n = 0, vm = 0;   // full lock, the speed held: the path's turn over the last 0.5 s of 1.5
+    for (let i = 0; i < 1.5 / DT; i++) { const v = Math.hypot(c.vx, c.vz), a = Math.atan2(c.vz, c.vx); c.inSteer = c.steer = Math.min(1, i * DT * 6); c.inThr = Math.max(0, Math.min(1, 0.3 + V - v)); c.inBrk = 0; c.step(DT, T);
+      if (i > 1 / DT) { const d = Math.atan2(c.vz, c.vx) - a; om += Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) / DT; vm += v; n++; } }
+    return { g: om / n * vm / n / G, x: c.x, z: c.z }; };
+  const stop = (H, id, T) => { const c = start(H, id); for (let t = 0; t < 15 && Math.hypot(c.vx, c.vz) > 0.3; t += DT) { c.inBrk = 1; c.inThr = c.inSteer = 0; c.step(DT, T); } return c.x; };
+  for (const id of ['kaze', 'titan']) {
+    const all = (H, q) => [0, bend(-0.5), bend(0.4)].map(cv => q(H, id, road(cv))), [n0, nU, nD] = all(HN, turn), [s0, sU, sD] = all(HC, turn), p = turn(HN, id, road(0, false));
+    const [b0, bU, bD] = all(HN, stop), [q0, qU, qD] = all(HC, stop);
+    ok(`crest ${id}: 0.5 g lighter it corners at 0.45-0.6x the grip of a flat road, 0.4 g heavier in a dip at 1.25-1.45x`, nU.g / n0.g > 0.45 && nU.g / n0.g < 0.6 && nD.g / n0.g > 1.25 && nD.g / n0.g < 1.45, `flat ${f(n0.g)} g, crest ${f(nU.g)}, dip ${f(nD.g)}`);
+    ok(`crest ${id}: 100-0 km/h over it 1.2-1.4x as far as on a flat road, in a dip 0.8-0.92x`, bU / b0 > 1.2 && bU / b0 < 1.4 && bD / b0 > 0.8 && bD / b0 < 0.92, `${f(b0, 1)} m, crest ${f(bU, 1)}, dip ${f(bD, 1)}`);
+    ok(`crest ${id}: a flat road among hills is the plane to the bit; cs minds neither a crest nor a dip`, n0.x === p.x && n0.z === p.z && s0.x === sU.x && s0.z === sU.z && s0.x === sD.x && s0.z === sD.z && q0 === qU && q0 === qD, `cs ${f(s0.g)} g, ${f(q0, 1)} m`);
+  }
+  Math.random = seeded(4);
+  const T = new C.Track(C.TRACKS.find(d => d.id === 'santoantao')), kg = C.NVK.aiGz;
+  const mk = () => new C.Race(T, { numAI: 12, playerGrid: 12, laps: 2, playerModel: C.MODELS[4], assist: 2, seed: 12, difficulty: 1, phys: 'nova' });
+  C.NVK.aiGz = null; const v0 = Float32Array.from(mk().vprof); C.NVK.aiGz = kg;
+  const race = mk(); let up = 1, dn = 1, k0 = 0; for (let i = 0; i < T.N; i++) if (v0[i] > 1) { const q = race.vprof[i] / v0[i]; if (q < up) up = q, k0 = i; dn = Math.max(dn, q); }
+  ok('crest santoantao: the drivers go slower at its sharpest one than without reckoning with it (0.5-0.8x), and faster in its deepest dip (1.1-1.4x)', up > 0.5 && up < 0.8 && dn > 1.1 && dn < 1.4, `${f(up)}x at ${f(k0 * T.len / T.N, 0)} m, up to ${f(dn)}x`);
+  race.start(); let hard = 0, brush = 0, nan = false;
+  for (let k = 1; k <= 400 / DT && race.cars.some(c => !c.finished); k++) { Math.random = seeded(5000 + k); C.aiControl(race.player, race, DT); race.step(DT);
+    for (const c of race.cars) { if (!Number.isFinite(c.x + c.z + c.vx + c.vz)) nan = true; if (c.finished) continue; if (c.hitWall > 3) hard++; else if (c.hitWall > 0) brush++; c.hitWall = 0; } }
+  ok('crest santoantao: a race of two laps, 13 cars: all finish, nobody hits a wall hard', !nan && race.cars.every(c => c.finished) && !hard, `${hard} hard, ${brush} light contact steps`);
 }
 
 // ---- races ----
