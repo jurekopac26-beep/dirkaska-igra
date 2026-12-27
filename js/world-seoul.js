@@ -37,14 +37,14 @@
     const pn = [0.15, 0.26, 0.12], oak = [0.23, 0.36, 0.14];
     if (kind === 0) {   // (33 faces; the trunks lean and the oaks' fork, dark and stout, as the open photographs of the hill's ring road show them)
       seTrunk(b, 0.05, -0.02, -0.02, -0.05, 0.8, 0.02, 0.032, 3, [0.44, 0.27, 0.19]);
-      aPuff(b, -0.04, 0.8, 0.02, 0.2, 0.42, pn, R, 0.35, 0.5, 1.3); aPuff(b, 0.09, 0.67, -0.05, 0.15, 0.45, sh(pn, 1.08), R, 0.35, 0.5, 1.3, -0.4);
+      aPuff(b, -0.04, 0.8, 0.02, 0.2, 0.42, pn, R, 0.35, 0.56, 1.42); aPuff(b, 0.09, 0.67, -0.05, 0.15, 0.45, sh(pn, 1.08), R, 0.35, 0.56, 1.42, -0.4);
     } else if (kind === 1) {   // (36 faces)
       seTrunk(b, 0.05, -0.02, 0, -0.05, 0.6, -0.02, 0.046, 3, [0.27, 0.23, 0.19]); seTrunk(b, 0.03, 0.12, 0, 0.15, 0.58, 0.08, 0.032, 3, [0.27, 0.23, 0.19]);
-      aPuff(b, -0.03, 0.62, -0.02, 0.32, 0.85, oak, R, 0.24, 0.55, 1.35); aPuff(b, 0.12, 0.55, 0.08, 0.22, 0.85, sh(oak, 1.06), R, 0.22, 0.55, 1.35, -0.4);
-    } else if (kind === 3) {   // (23 faces)
-      aTrunk(b, 0, -0.02, 0, 0.03, 0.7, 3, [0.45, 0.3, 0.22]); aPuff(b, 0, 0.76, 0, 0.22, 0.5, pn, R, 0.3, 0.5, 1.3);
-    } else {   // (20 faces)
-      aPuff(b, 0, 0.58, 0, 0.36, 0.9, oak, R, 0.25, 0.55, 1.35);
+      aPuff(b, -0.03, 0.62, -0.02, 0.32, 0.85, oak, R, 0.24, 0.6, 1.46); aPuff(b, 0.12, 0.55, 0.08, 0.22, 0.85, sh(oak, 1.06), R, 0.22, 0.6, 1.46, -0.4);
+    } else if (kind === 3) {   // (17 faces: the crown's underside, hidden among the other crowns, left out)
+      aTrunk(b, 0, -0.02, 0, 0.03, 0.7, 3, [0.45, 0.3, 0.22]); aPuff(b, 0, 0.76, 0, 0.22, 0.5, pn, R, 0.3, 0.56, 1.42, -0.4);
+    } else {   // (14 faces)
+      aPuff(b, 0, 0.58, 0, 0.36, 0.9, oak, R, 0.25, 0.6, 1.46, -0.4);
     }
     return b.geometry();
   }
@@ -95,7 +95,8 @@
           if (q.i < 0 || Math.abs(q.lat) > wAt(q.i) + 0.05) {
             const fan = ins[0] === a[0] && ins[2] === a[2] && cb && cb === cc && cb !== col && Math.hypot(b[0] - a[0], b[2] - a[2]) > 0.8;
             if (fan) { const Q = [b, c]; Q.closed = false; return krpa(a, Q, col); }
-            const t = gc(a[0], a[2]).map((v, k) => v * TEXM[k]), m = (k) => k && k.map((v, j) => lerp(t[j], v, 0.35)); return g.triO(a, b, c, m(col), ins, m(cb), m(cc), ...r);
+            const ob = q.i < 0 ? 9 : (q.lat < 0 ? T.bl : T.br)[q.i] - Math.abs(q.lat), sn = ob > -0.2 ? lerp(0.62, 1, sstep(0.1, 1.4, ob)) : 1, t = gc(a[0], a[2]).map((v, k) => v * TEXM[k]), m = (k) => k && k.map((v, j) => lerp(t[j], v, 0.35) * sn);   // (sn: in the shade at the barrier's foot, as the verge)
+            return g.triO(a, b, c, m(col), ins, m(cb), m(cc), ...r);
           }
         }
         return g.triO(a, b, c, col, ins, cb, cc, ...r); };
@@ -107,7 +108,7 @@
       if (!map.size) return;
       const mat = gMat.clone(), grp = new THREE.Group(); mat.transparent = true; mat.depthWrite = false; mat.polygonOffset = true; mat.polygonOffsetFactor = -1; mat.polygonOffsetUnits = -2;
       for (const g of map.values()) { const m = new THREE.Mesh(g.geometry(), mat); m.name = 'rob'; m.userData.rob = m.userData.lj = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); }
-      root.add(grp);
+      root.add(grp); return mat;
     } };
   }
 
@@ -151,6 +152,7 @@
       let r = 0.52 + (m - 0.5) * 0.1, g = 0.56 + (m - 0.5) * 0.08, b = 0.33 + (q - 0.5) * 0.06;
       const wd = clamp(fo + cov * 0.6, 0, 1), gq = sstep(0.55, 0.9, q);
       r = lerp(r, lerp(0.43, 0.34, gq) + m * 0.07, wd); g = lerp(g, lerp(0.355, 0.4, gq) + m * 0.06, wd); b = lerp(b, lerp(0.24, 0.2, gq) + m * 0.03, wd);   // (the woods' floor: brown with old leaves, a green patch here and there)
+      const sv = wd * sstep(0.35, 0.05, cov) * sstep(0.42, 0.62, m); r += 0.17 * sv; g += 0.15 * sv; b += 0.06 * sv;   // (lighter and drier where no crown stands over it)
       r = lerp(r, 0.44 + m * 0.06, pk); g = lerp(g, 0.6 + m * 0.05, pk); b = lerp(b, 0.3, pk);
       const pv = se * (1 - clamp(cov, 0, 1) * 0.5); r = lerp(r, 0.78 + (m - 0.5) * 0.06, pv); g = lerp(g, 0.77 + (m - 0.5) * 0.06, pv); b = lerp(b, 0.74 + (q - 0.5) * 0.04, pv);
       const st = sstep(0.85, 0.66, ny) * (1 - pv) * (1 - gb) * 0.7; r = lerp(r, 0.6, st); g = lerp(g, 0.52, st); b = lerp(b, 0.42, st);
@@ -620,6 +622,7 @@
     let nTrees = 0;
     const TG = new Set(), tgK = (x, z) => Math.floor(x / 3) + ',' + Math.floor(z / 3);
     const CRW = [0.2, 0.32, 0, 0.22, 0.36];   // (each kind's crown radius in its width; no kind 2)
+    const KROSNJA = [[0.98, 1, 0.94], [1.42, 1.2, 0.86], [1.12, 1.1, 0.7], [0.72, 0.86, 0.9], [0.9, 1.02, 1.12]];   // (the crowns' own greens: the oaks' middle, fresh, olive and deep one; the pines' cooler one)
     const plant = (sp, x, z, hgt, wid, c) => { TG.add(tgK(x, z)); const y = nrGround(x, z) - 0.1, rot = crH(x, z, 21) * TAU;
       if (sp >= 3) TF[sp - 3].add(x, y, z, rot, wid, hgt, c); else TK[sp].add(x, y, z, rot, wid, hgt, c); nrShade(x, z, wid * CRW[sp], sp === 0 || sp === 3 ? 0.8 : 1); nTrees++; };
     const noTree = (x, z) => excluded(x, z) || inBld(x, z) || inMark(x, z);
@@ -646,7 +649,7 @@
           let capH = 99, capW = 99, low = false;   // (by the road a tree's crown stays on its side of the barrier: no taller than 9 m + 0.7 m per metre from it, no wider than 3 m + 1.4 m per metre; the canopy model's 16 m cells do not tell the wood's edge from the road)
           if (!far) { const nn = nrNear(x, z); if (nn.i >= 0 && (nn.dd < 2.6 || (nn.dd < 6 && h1 > p * 0.5))) continue; if (nn.i >= 0) { capH = 9 + nn.dd * 0.7; capW = 3 + nn.dd * 1.4; const s = nn.i * ds - sStart; low = nn.lat > 0 && s > 2180 && s < 2420; } }   // (low: the low wood on the right at ~2200-2400 m, its crowns wider: the user's choice)
           const k = tgK(x, z); if (seen.has(k) || TG.has(k) || noTree(x, z) || !far && onStreet(x, z)) continue; seen.add(k);
-          const pine = crH(xx, zz, 84) < 0.15, ht = cl === 1 ? clamp((ch || 3) * 1.1 * (0.8 + crH(xx, zz, 85) * 0.4), 4, 24) : 0, hq = crH(xx, zz, 85), cv = 0.88 + crH(xx, zz, 86) * 0.24, c = [cv * 0.98, cv, cv * 0.94];
+          const pine = crH(xx, zz, 84) < 0.15, ht = cl === 1 ? clamp((ch || 3) * 1.1 * (0.8 + crH(xx, zz, 85) * 0.4), 4, 24) : 0, hq = crH(xx, zz, 85), cv = 0.88 + crH(xx, zz, 86) * 0.24, tn = KROSNJA[pine ? 4 : crH(xx, zz, 88) < 0.42 ? 0 : 1 + Math.floor(crH(xx, zz, 89) * 2.999)], c = [cv * tn[0], cv * tn[1], cv * tn[2]];
           if (!far && DAN.length) { const sp = pine ? 0 : 1, r0 = 4 * CRW[sp], rr = danFit(x, z, 9); if (rr < r0) continue; if (rr < 9) capW = Math.min(capW, rr / CRW[sp]); }
           if (pine) { const hgt = Math.min(capH, ht || 13 + hq * 8); plant(far ? 3 : 0, x, z, hgt, Math.min(capW, hgt * (far ? 1.0 : 0.9)), c); }
           else { const hgt = Math.min(capH, ht || (11 + hq * 7) * (far ? 1.08 : 1)); plant(far ? 4 : 1, x, z, hgt, Math.min(capW, hgt * (0.86 + crH(xx, zz, 87) * 0.2) * (low ? lerp(1.6, 1, sstep(8, 13, hgt)) : 1)), c); }
@@ -746,10 +749,10 @@
         const gv = new RB(true), pv = [-1, -1], c1 = Math.min(c0 + RC, N - 1);
         for (let i = c0; i <= c1; i++) {
           for (const side of [-1, 1]) {
-            const si = side > 0 ? 1 : 0, vr = vergeRow(i, side), w = vr[0][0], om = Math.min(w + 0.5 + 0.45 + 0.35 * crH(i, side, 403), (w + 0.5 + vr[2][0]) / 2 + 0.2, vr[2][0] - 0.03); vr.splice(2, 0, [om, vergeAt(i, side, om)]);
-            const cols = vr.map(([o, h], k) => { const p = Pt(i, side * o, h), c = API.nrGCol(p[0], p[2]).slice(), t = k <= 1 ? 0.5 : k === 2 ? 0.12 + 0.2 * crH(i, side, 404) : k === 3 ? 0.2 : 0, u = k ? listje[si][i] * [0, 0.12, 0.2, 0.38, 0.6, 0.5][k] * (0.55 + 0.45 * crH(i >> 1, side * k, 407)) : 0; return c.map((v, q) => lerp(lerp(v, GRIT[q], t), LIST[q], u)); });
+            const si = side > 0 ? 1 : 0, vr = vergeRow(i, side), w = vr[0][0], om = Math.min(w + 0.5 + 0.45 + 0.35 * crH(i, side, 403), (w + 0.5 + vr[2][0]) / 2 + 0.2, vr[2][0] - 0.03), os = Math.max(om + 0.02, vr[2][0] - 0.75); vr.splice(2, 0, [om, vergeAt(i, side, om)], [os, vergeAt(i, side, os)]);
+            const cols = vr.map(([o, h], k) => { const p = Pt(i, side * o, h), c = API.nrGCol(p[0], p[2]).slice(), t = k <= 1 ? 0.5 : k === 2 ? 0.12 + 0.2 * crH(i, side, 404) : k === 3 ? 0.16 : k === 4 ? 0.2 : 0, sn = k === 4 ? 0.6 : k === 5 ? 0.72 : 1, u = k ? listje[si][i] * [0, 0.12, 0.2, 0.3, 0.42, 0.6, 0.5][k] * (0.55 + 0.45 * crH(i >> 1, side * k, 407)) : 0; return c.map((v, q) => lerp(lerp(v, GRIT[q], t), LIST[q], u) * sn); });   // (sn: the soft shade at the barrier's foot)
             const rv = rowV(gv, i, side, vr, cols);
-            if (pv[si] >= 0) gv.link(pv[si], rv, 0, 5); pv[si] = rv;
+            if (pv[si] >= 0) gv.link(pv[si], rv, 0, 6); pv[si] = rv;
           }
         }
         for (const side of [-1, 1]) for (const run of tek(side > 0 ? 1 : 0, 2, c0, c1)) for (let q = 0; q + 1 < run.length; q++) {
@@ -766,6 +769,11 @@
             if (noTree(x, z) || onStreet(x, z) || noTree(x - T.nx[i] * side * (r + 0.35), z - T.nz[i] * side * (r + 0.35)) || danFit(x, z, r) < r || Math.abs(nrGround(x, z) - T.hy[i]) > 3.5) continue;
             if (nrNear(x, z).dd < 0.7 + r) break; grm(gv, x, z, r, 0.7 + 0.5 * h2, h1 * TAU, GRM[Math.floor(h2 * 4)]); break; }
         }
+        for (const side of [-1, 1]) for (let s = c0 * ds + 9; s < c1 * ds - 2; s += 28) {   // (the gutter's drains: a pale collar, a dark grate, two bars; none at a mouth or a crossing)
+          const s0 = s + crH(s, side, 431) * 9; if (s0 > c1 * ds - 2 || nearCross(s0, 5) || !tek(side > 0 ? 1 : 0, 2, c0, c1).some(r => r[0] * ds < s0 - 1 && r[r.length - 1] * ds > s0 + 1)) continue;
+          const pl = (ha, d0, d1, h, c) => { const at = (t) => { const f = (s0 + t) / ds, w = wAtF(f); return rowV(gv, f, side, [[w + d0, h], [w + d1, h + 0.008]], [c, c]); }; gv.link(at(ha[0]), at(ha[1]), 0, 1); };
+          pl([-0.5, 0.5], -0.02, 0.3, 0.052, [0.62, 0.61, 0.58]); pl([-0.4, 0.4], 0.03, 0.27, 0.06, [0.09, 0.09, 0.1]); for (const t of [-0.16, 0.12]) pl([t, t + 0.05], 0.03, 0.27, 0.066, [0.4, 0.4, 0.42]);
+        }
         for (const [u, v, c] of drobno.get(c0)) gv.link(gv.row(u, c, u.map(uvG)), gv.row(v, c, v.map(uvG)), 0, u.length - 1);
         if (SC) SC.robovi(gv, c0, Math.min(c0 + RC, N - 1), API.nrGCol);   // (the side roads' shoulders out to the ground)
         addM(gv, gMat);
@@ -778,8 +786,34 @@
       }
     }
 
+    /* ---- the rain (Render's applyRoad, dyn.wet): water in the gutter and shallow puddles on the trodden verge, both off the asphalt (an open road
+       has none of the race's puddles, so nothing on it may look like one); the ground darkens with the road by a fifth ---- */
+    {
+      const grp = new THREE.Group(), vMat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }); grp.name = 'puddles'; grp.visible = false; root.add(grp);
+      const NEBO = [0.52, 0.56, 0.6], TEMNA = [0.12, 0.115, 0.1];
+      for (let c0 = 0; c0 < N - 1; c0 += RC * 2) {
+        const g = new RB(false, true), c1 = Math.min(c0 + RC * 2, N - 1), v4 = (c, a) => [c[0], c[1], c[2], a];
+        for (const side of [-1, 1]) {
+          for (const run of tek(side > 0 ? 1 : 0, 2, c0, c1)) { let p = -1;
+            for (const f of run) { const w = wAtF(f), k = Math.floor(f), a = 0.35 + 0.6 * sstep(0.3, 0.75, crH(k >> 2, side, 421) * 0.6 + crH(k, side, 422) * 0.4), P3 = [PtF(f, side * (w - 0.12), 0.03), PtF(f, side * (w + 0.06), 0.04), PtF(f, side * (w + 0.3), 0.05)], C3 = [v4(NEBO, 0), v4(NEBO, a), v4(TEMNA, a * 0.6)]; if (side < 0) { P3.reverse(); C3.reverse(); }
+              const q = g.row(P3, C3); if (p >= 0) g.link(p, q, 0, 2); p = q; } }
+          for (let s = c0 * ds + 5; s < c1 * ds - 5; s += 9) {
+            const h = crH(s, side, 423), i = Math.min(N - 1, Math.round(s / ds)), w = T.wAt(i), b = bar(i, side), wide = b - w - 0.5; if (h > 0.62 || wide < 1.5 || nearCross(s, 6)) continue;
+            const hw = Math.min(0.95, wide * 0.3) * (0.7 + h * 0.5), hl = hw * (1.25 + crH(s, side, 424) * 1.1), d = lerp(w + 0.7 + hw, b - 0.35 - hw, crH(s, side, 425)), n = 14, at = (q, m) => { const a = q / n * TAU, k = m * (0.74 + 0.42 * crH((s + q) >> 1, side, 426)), ca = Math.cos(a), sa = Math.sin(a), o = d + (sa * (1 - 0.3 * h * (1 + ca)) + 0.3 * ca * (h - 0.3)) * hw * k, f = clamp((s + ca * hl * k) / ds, 0, N - 1); return PtF(f, side * o, vergeAt(Math.round(f), side, o) + 0.03); };
+            if (SC && naCesti(T.px[i] + T.nx[i] * side * d, T.pz[i] + T.nz[i] * side * d, hl)) continue;
+            const ctr = PtF(s / ds, side * d, vergeAt(i, side, d) + 0.035), I = [], O = []; for (let q = 0; q < n; q++) { I.push(at(q, 0.86)); O.push(at(q, 1.2)); }
+            const r0 = g.row([ctr, ...I, ...O], [v4(NEBO, 0.7), ...I.map((_, j) => v4(NEBO.map(v => v * (j & 1 ? 0.62 : 0.7)), 0.66)), ...O.map(() => v4(TEMNA, 0))]);
+            for (let q = 0; q < n; q++) { const m = (q + 1) % n, T3 = [[0, 1 + q, 1 + m], [1 + q, 1 + n + q, 1 + n + m], [1 + q, 1 + n + m, 1 + m]]; for (const [a, e, c] of T3) { if (side > 0) g.I.push(r0 + a, r0 + c, r0 + e); else g.I.push(r0 + a, r0 + e, r0 + c); } }
+          }
+        }
+        if (g.I.length) { const m = new THREE.Mesh(g.geometry(), vMat); m.matrixAutoUpdate = false; m.updateMatrix(); m.receiveShadow = true; m.renderOrder = 1; grp.add(m); }
+      }
+      const nop = { setScalar() {}, setHex() {} }, tla = [gMat]; out.dyn.mokraTla = tla; for (const m of tla) m.userData.dry = m.color.clone();
+      out.dyn.wet = { puddles: grp, road: { color: nop, specular: nop }, ground: { color: { setScalar: (v) => { for (const m of tla) m.color.copy(m.userData.dry || m.color).multiplyScalar(v); } } }, base: { sh: 0, sp: 0 } };
+    }
+
     const krpe = mehkeKrpe(root, gMat, scen, (i) => T.wAt(i));
-    try { if (World.ext.seoulRob) World.ext.seoulRob({ scen: krpe.scen, noTree, nearCross, out }); } finally { krpe.konec(); }   // (the forest floor by the road: js/world-realizem-bt.js)
+    try { if (World.ext.seoulRob) World.ext.seoulRob({ scen: krpe.scen, noTree, nearCross, out }); } finally { const km = krpe.konec(); if (km) { km.userData.dry = km.color.clone(); out.dyn.mokraTla.push(km); } }   // (the forest floor by the road: js/world-realizem-bt.js)
     G.col = G.cov = P.edge = null;   // (build only)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
