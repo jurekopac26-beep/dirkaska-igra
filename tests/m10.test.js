@@ -36,7 +36,8 @@ for (let t = 0; t < 5; t += 1 / 30) { put(r, c.s - 9, 0, 1.5); r.step(1 / 30); }
 check('followed at 9 m: the cow walks on ahead, on the path', c.s > S0 + 87 && Math.abs(c.d) < r.wall(c.s, c.d) && c.st === 'free', `${(c.s - S0).toFixed(1)} ${c.d.toFixed(2)}`);
 const s1 = c.s; for (let t = 0; t < 4; t += 1 / 30) { put(r, c.s - 60, 0, 0); r.step(1 / 30); }
 check('left alone: it stops going on and wanders off sideways', Math.abs(c.s - s1) < 3 && Math.abs(c.d) > 1.0, `${(c.s - s1).toFixed(1)} ${c.d.toFixed(2)}`);
-for (let t = 0; t < 60 && c.st === 'free'; t += 1 / 30) { put(r, c.s - 60, 0, 0); r.step(1 / 30); }
+// (75 s: the walls stand 0.7 m further out since the road is 9 m wide, 25. 12. 2026; at K.DRIFT m/s that takes a little over a minute)
+for (let t = 0; t < 75 && c.st === 'free'; t += 1 / 30) { put(r, c.s - 60, 0, 0); r.step(1 / 30); }
 check('left alone long: past the wall into the forest, lost (V GOZDU 1 / 3)', c.st === 'lost' && r.vals.lost.text === '1 / 3', `${c.st} ${c.d.toFixed(1)}`);
 F = mk(); r = new Missions.Run(D, F); D.begin.call(D, r); c = one(r, 0); c.s = S0 + 82; c.d = 0.5;
 put(r, c.s - 12, 0, 10); r.step(1 / 30);

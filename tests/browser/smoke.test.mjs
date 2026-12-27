@@ -3,27 +3,31 @@
 // title demo runs, a Pikes Peak run, an Ouninpohja run, a Harju run and a Katu-Jaryk descent finish and their records are
 // saved (Ouninpohja also in the rain, apart), Vršič's four ways to drive it (the run from the police: the checkpoint, the
 // chase, the police radio, the arrows, the mission in the building at the top). Zero page errors allowed.
-//   node tests/browser/smoke.test.mjs            the first half of the tracks (every other one from the first), the settings (1-1c), file://
+//   node tests/browser/smoke.test.mjs            the first part of the tracks (tests/lib/smoke-deli.js), the settings (1-1c), file://
 //                                                and the slow device (7)
-//   node tests/browser/smoke2.test.mjs           the other half of the tracks (SMOKE_DEL=2), the title demo, the rain and the runs (5-6e):
-//                                                each part within GitHub's time limit (over 60 min with every track in one; tests/run.js SECS)
-//   SMOKE_DEL=vse node tests/browser/smoke.test.mjs  everything in one go (PROGE: all of it in the first part, the second has nothing)
+//   node tests/browser/smoke2.test.mjs           the second part (SMOKE_DEL=2): a few tracks, the title demo, the rain and the runs (5-6e)
+//   node tests/browser/smoke3.test.mjs … smoke6  the other tracks (SMOKE_DEL=3 … 6): each part within ~20 min on a slow GitHub machine
+//                                                (60 s a track; tests/run.js SECS)
+//   SMOKE_DEL=vse node tests/browser/smoke.test.mjs  everything in one go (PROGE: all of it in the first part, the others have nothing)
 //   SMOKE_SEME=<n>                               another seed for the 20 s races (3, the test mode) and the run from the police on Vršič (6d)
 import path from 'node:path';
 import url from 'node:url';
 import { ROOT, serve, launch, openGame, startTrack, trackIds, izbrane, simulate, checker } from './lib.mjs';
+import smokeDeli from '../lib/smoke-deli.js';
 
 const T = checker('smoke');
-const DEL = process.env.SMOKE_DEL || '1', PROGE = !!(process.env.PROGE || '').trim(), DRUGI = DEL === '2', VSE = DEL === 'vse';
-const ENA = !DRUGI, DVA = DEL !== '1' || PROGE;   // (the checks of the first part, of the second; both with SMOKE_DEL=vse or PROGE)
+const { DELI, mojDel } = smokeDeli;
+const DEL = process.env.SMOKE_DEL || '1', PROGE = !!(process.env.PROGE || '').trim(), VSE = DEL === 'vse';
+if (!VSE && !(/^\d+$/.test(DEL) && +DEL >= 1 && +DEL <= DELI)) throw new Error(`SMOKE_DEL=${DEL}: 1 … ${DELI} or vse`);
+const ENA = VSE || DEL === '1', DVA = VSE || DEL === '2' || PROGE;   // (the checks of the first part, of the second; both with SMOKE_DEL=vse or PROGE)
 const SEME = +process.env.SMOKE_SEME || 7;   // (the 20 s races repeatable, the game's test mode's seed (3), and the run from the police on Vršič: the dice its race's seed is drawn from at its start, 6d)
-if (DRUGI && PROGE) { T.check('the second half: PROGE\'s tracks and every other check in the first part (smoke.test.mjs)', true, ''); T.done(); process.exit(0); }
+if (PROGE && !ENA) { T.check(`part ${DEL}: PROGE's tracks and every other check in the first part (smoke.test.mjs)`, true, ''); T.done(); process.exit(0); }
 const srv = await serve();
 const browser = await launch();
 try {
   // 1. settings: the row Fizika vožnje (Klasična, Nova; tests/browser/nova.test.mjs) and the migration of old saves (the 'rally' and 'arcade'
-  // physics were removed: Klasična; Nova kept; no physics stored: Nova, the default since 25. 12. 2026)
-  if (ENA) for (const [seed, want] of [[null, 'nova'], ['{"phys":"rally"}', 'cs'], ['{"phys":"arcade"}', 'cs'], ['{"sound":0}', 'nova'], ['{"phys":"nova"}', 'nova']]) {
+  // physics were removed: Klasična; Nova kept; no physics stored: Klasična, the default)
+  if (ENA) for (const [seed, want] of [[null, 'cs'], ['{"phys":"rally"}', 'cs'], ['{"phys":"arcade"}', 'cs'], ['{"sound":0}', 'cs'], ['{"phys":"nova"}', 'nova']]) {
     const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', seed);
     const got = await page.evaluate(() => window.__game.S.phys);
     T.check(`saved settings ${seed || '(none)'} -> physics '${want}'`, got === want && !errors.length, `got '${got}'${errors.length ? ', errors: ' + errors.join(' | ') : ''}`);
@@ -76,8 +80,8 @@ try {
   const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html?proga=bathurst&seme=' + SEME, { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2 });
   await page.waitForFunction(() => window.__game.quick && window.__game.quick.done, null, { timeout: 120000 });
   const menu = await trackIds(page, true), all = await page.evaluate(() => Core.TRACKS.map(d => d.id));
-  const test = await page.evaluate(() => Core.TRACKS.filter(d => d.test).map(d => d.id)), real = menu.filter(id => !test.includes(id)), sel = izbrane(real), ids = VSE || PROGE ? sel : sel.filter((_, i) => i % 2 === (DRUGI ? 1 : 0));   // (the half of this part)
-  T.check('track menu lists every track of the game', [...menu].sort().join(',') === [...all].sort().join(',') && real.length >= 8, menu.join(','));   // (in the menu's order: a road variant, def.variantOf, is a choice on its track's card)
+  const test = await page.evaluate(() => Core.TRACKS.filter(d => d.test).map(d => d.id)), real = menu.filter(id => !test.includes(id)), sel = izbrane(real), ids = VSE || PROGE ? sel : mojDel(sel, +DEL);   // (this part's tracks)
+  if (ENA || DVA) T.check('track menu lists every track of the game', [...menu].sort().join(',') === [...all].sort().join(',') && real.length >= 8, menu.join(','));   // (in the menu's order: a road variant, def.variantOf, is a choice on its track's card)
   // the 20 s as simulate (lib.mjs) runs them (a second on autopilot, a drawn frame), and the player stuck or the wrong way out for more than
   // 3 s put back on the road after each second, like a player tapping Na progo: the autopilot has no reverse gear and the race rescues only
   // the rivals (Trki med avti, Simulacija: a rival's tap on a rear quarter spins the player; out of Tianmen's first hairpin the rival behind it on its left
@@ -208,7 +212,7 @@ try {
   }
 
   // 6b. the Ouninpohja rally stage to the flying finish: the distance to go under the clock (no altitude), the record under
-  //     'ouninpohja2@cs' (def.recId: the 9.7 km stage), the stage's own words on the results screen, the split table with the
+  //     'ouninpohja3@cs' (def.recId: the 9.7 km stage), the stage's own words on the results screen, the split table with the
   //     distances, the medal and the longest jump (the Yellow House kept with the record), the co-driver's calls ready
   if (DVA) {
     await startTrack(page, 'ouninpohja');
@@ -219,7 +223,7 @@ try {
       for (let i = 0; i < 300 && g.phase !== 'done'; i++) { g.sim(1, true); if (i % 10 === 0) await new Promise(r => setTimeout(r, 0)); }
       await new Promise(r => setTimeout(r, 800));
       const rec = JSON.parse(localStorage.getItem('tdgp-records') || '{}'), head = [...document.querySelectorAll('#res-tt th')].map(e => e.textContent);
-      return { phase: g.phase, t: g.race.player.finishTime, left, calls, again: document.getElementById('res-restart').textContent, head: head.join('|'), sub: document.getElementById('res-sub').textContent, rec: rec.tracks && rec.tracks['ouninpohja2@cs'] };
+      return { phase: g.phase, t: g.race.player.finishTime, left, calls, again: document.getElementById('res-restart').textContent, head: head.join('|'), sub: document.getElementById('res-sub').textContent, rec: rec.tracks && rec.tracks['ouninpohja3@cs'] };
     });
     T.check('Ouninpohja stage finishes, record saved for cs, the distance to go on the HUD, the stage\'s words on the results',
       r.phase === 'done' && r.rec && r.rec.bestTime > 0 && /^še \d+,\d km$/.test(r.left) && r.again === 'Ponovi preizkušnjo' && r.head.startsWith('Točka|Razdalja|'),
@@ -230,7 +234,7 @@ try {
   }
 
   // 6c. Ouninpohja in the rain (Dež on the track menu): the stage's puddles drawn and on the road (Track.inRain) while the race runs, no birds,
-  //     to the finish; a time trial keeps its records in the rain apart ('ouninpohja2-wet@cs'); then back to dry, the puddles gone
+  //     to the finish; a time trial keeps its records in the rain apart ('ouninpohja3-wet@cs'); then back to dry, the puddles gone
   if (DVA) {
     const r = await page.evaluate(async () => {
       const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -244,7 +248,7 @@ try {
       g.sim(2, true); const onRoad = g.race.track.inRain === true;
       for (let i = 0; i < 300 && g.phase !== 'done'; i++) { g.sim(1, true); if (i % 10 === 0) await wait(0); }
       await wait(800);
-      const rec = JSON.parse(localStorage.getItem('tdgp-records') || '{}'), out = { drawn, onRoad, birdsWet, phase: g.phase, t: g.race.player.finishTime, rec: rec.tracks && rec.tracks['ouninpohja2-wet@cs'], sub: document.getElementById('res-sub').textContent };
+      const rec = JSON.parse(localStorage.getItem('tdgp-records') || '{}'), out = { drawn, onRoad, birdsWet, phase: g.phase, t: g.race.player.finishTime, rec: rec.tracks && rec.tracks['ouninpohja3-wet@cs'], sub: document.getElementById('res-sub').textContent };
       g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(250); document.querySelector('[data-set="weather"] button[data-v="dry"]').click(); await wait(600); await frame();
       out.dry = g.S.weather === 'dry' && !Render.raining && !W.puddles.visible; out.birdsDry = Render.birds.mesh.visible;
       return out;
@@ -414,7 +418,7 @@ try {
   }
   // 6e. Katu-Jaryk, the descent: the card shows the drop; first the course flyover (def.fly: the captions in order, the camera down into the valley,
   //     a key skips it); the run down to the flying finish on the autopilot: the altitude falling on the HUD (from 1.242 m) with the height profile,
-  //     the co-driver's calls ready, the record under 'katu@cs', the descent's words on the results (Ponovi spust, the splits with the altitudes), a medal line
+  //     the co-driver's calls ready, the record under 'katu2@cs' (24. 12. 2026: def.recId since the relief across the road, a different road to drive; 'katu@cs' before), the descent's words on the results (Ponovi spust, the splits with the altitudes), a medal line
   if (DVA) {
     const r = await page.evaluate(async () => {
       const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -433,7 +437,7 @@ try {
       for (let i = 0; i < 300 && g.phase !== 'done'; i++) { g.sim(1, true); if (i % 10 === 0) await wait(0); }
       await wait(800);
       const rec = JSON.parse(localStorage.getItem('tdgp-records') || '{}').tracks || {}, head = [...document.querySelectorAll('#res-tt th')].map(e => e.textContent);
-      return { meta, fly, alt0, alt1, prof, calls, phase: g.phase, t: g.race.player.finishTime, again: document.getElementById('res-restart').textContent, head: head.join('|'), sub: document.getElementById('res-sub').textContent, rec: rec['katu@cs'] };
+      return { meta, fly, alt0, alt1, prof, calls, phase: g.phase, t: g.race.player.finishTime, again: document.getElementById('res-restart').textContent, head: head.join('|'), sub: document.getElementById('res-sub').textContent, rec: rec['katu2@cs'] };
     });
     const a1 = +r.alt1.replace(/\D/g, ''), f = r.fly;
     T.check('Katu-Jaryk: the course flyover first (START at 1.242 m, the captions in order down to the finish, the camera ~500 m lower over the finish), a key skips it',
@@ -443,7 +447,7 @@ try {
     T.check('Katu-Jaryk: the card shows the drop, the altitude falling on the HUD with the profile, the co-driver\'s calls ready',
       /spust 559 m/.test(r.meta) && / kronometer/.test(r.meta) && r.alt0 === '1.242 m' && a1 > 683 && a1 < 1150 && r.prof && r.calls > 10,
       `card "${r.meta}", HUD "${r.alt0}" -> "${r.alt1}" after 60 s, profile ${r.prof}, ${r.calls} co-driver calls`);
-    T.check('Katu-Jaryk: down to the flying finish, the record under katu@cs, Ponovi spust, the splits with the altitudes, a medal line',
+    T.check('Katu-Jaryk: down to the flying finish, the record under katu2@cs, Ponovi spust, the splits with the altitudes, a medal line',
       r.phase === 'done' && r.rec && r.rec.bestTime > 0 && r.again === 'Ponovi spust' && r.head.startsWith('Točka|Višina|') && /medalj/.test(r.sub),
       `time ${r.t && r.t.toFixed(2)} s, record ${r.rec && r.rec.bestTime}, button "${r.again}", splits "${r.head}", "${r.sub}"`);
   }
