@@ -156,7 +156,7 @@ zadnjih krogov (postopek v `docs/krog-testov.md`), da ostanejo deli enako dolgi.
 
 Ista koda se ne testira dvakrat (`docs/krog-testov.md`; uspel kratek krog shrani `kratek-<odtis>`, ki velja samo za krog vrste »proge«): posel »Koda« izračuna prstni odtis kode (`node tests/run.js --koda`: vse
 datoteke commita razen `.md`; `docs/gorske-proge.md` šteje, ker ga bere `tests/lib/gore.js`), posel »Zapis« pa po krogu, v katerem so
-uspeli vsi težki posli (Fizika, AI in dirke, vsi deli Igre v brskalniku, Vozila), shrani artefakt `koda-<odtis>` (30 dni). Če krog najde
+uspeli vsi težki posli (Fizika, AI in dirke, vsi deli Igre v brskalniku, vsi štirje deli Vozil), shrani artefakt `koda-<odtis>` (30 dni). Če krog najde
 artefakt iste kode iz teka tega repozitorija, težki posli odpadejo (preskočen posel šteje kot uspešen, »Igra v brskalniku« je zelen) in
 teče samo posel »Dokumenti« (`node tests/run.js --dokumenti`: testi, ki berejo `.md`, ne da bi jih imenovali, `MD_TESTS`: imena znamk v vseh
 datotekah, `fleet.test.js`, in zamrznjene datoteke testnih prog, `testne-proge.test.js`, tudi `docs/proge/<id>.md`). Tako odpadeta krog na `main` po združitvi
