@@ -8,5 +8,6 @@ Slike iz igre, kamera za avtom, 1280 × 720; zgoraj prej, spodaj potem. Točke: 
 - `krog5/`: prej `b35ee9399`, potem `e17563aeb`.
 - `krog6/`: prej `e17563aeb`, potem `ed682cda3`.
 - `krog7/`: prej `ed682cda3`, potem `bfe582b93`; podnevi še 280, 400, 620, 860, 1180 in 1520 m.
+- `main-novo/`: levo `main` `55d28bfff`, desno `bfe582b93`; 150, 500 in 970 m, podnevi.
 
 Videz je ocena; odprte fotografije ovala ni bilo.
