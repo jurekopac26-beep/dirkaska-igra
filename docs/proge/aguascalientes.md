@@ -59,4 +59,8 @@ Oval na visoki planoti južno od mesta Aguascalientes v osrednji Mehiki, v prave
   - Trava je bolj slamnata in manj zelena, ker deževna doba traja približno od junija do septembra (`agTla`).
   - Asfalt notranjih cest (v OSM `surface=asphalt`) ima srednji šiv, zalite razpoke, zakrpane kvadrate in sledi zavrtenih koles (`agObraba`, v mreži `agStik`, brez novega klica risanja).
   - Obremenitev (NIZKA): 176 klicev (največ 203), 540 tisoč oglišč (največ 679; meja 686).
+- **Videz ovala, krog 7 (27. 12. 2026):** zadnji pregled, deset najšibkejših mest. Vse spodaj je **ocena** (brez fotografije).
+  - Popravljeno: notranje ceste tečejo gladko skozi točke OSM (samo slika, `def.pads` je nespremenjen); boksarska steza ima različno sive pasove, stik, kolesnici, razpoke in krpe; sledi in stiki se končajo mehko; skupnih čačk iz bitumna in bledih krp ni več; zelene lise v travi so umirjene; tlak za ograjo prehaja v zemljo; portala predora sta iz preperelega betona z venci; listje dreves je ožje in gostejše.
+  - Bližnji meskit ima `treeH = 0`: z gostejšim listjem bi ga skupna koda štela za zeleno drevo in ob cesti redčila; gostota ostaja, kot jo je izbral uporabnik.
+  - Ostane: raven rob boksarskega tlaka pri ~150 in ~1090 m (čaka na `def.pitEdge` iz faze 3), groba reševalna vozila za zidom (~400 in ~970 m, skupna koda), gladke prikolice in prazne modre table.
 - **Test:** `tests/aguascalientes.test.js`.
