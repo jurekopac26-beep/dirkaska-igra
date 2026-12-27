@@ -19,3 +19,12 @@ Brez sprememb fizike vožnje, zamrznjenih prog, kamer in gledalcev.
   Čas sličice se ne spremeni (v šumu ±10 %, tudi na 2 jedrih), ker zvočna nit teče na svojem jedru.
 - Pridobitev pod ~5 %: tema ustavljena. Možna korist le baterija in toplota (odločitev Mateja).
 - Opazka zunaj teme: Hakone ima konice `Sfx.update` 21–27 ms na glavni niti; vredno ločenega pregleda.
+
+## Ton vozil (27. 12. 2026): nižji in polnejši
+
+- Prošnja uporabnika: vozila naj zvenijo bolj kot pravi avti, z nizkimi toni. Vse ostane sintetizirano; fizika, vrtljaji in prestave nespremenjeni.
+- `js/sfx.js`, ena vrstica `const TON = 'A'`: **A** nižje in polnejše (privzeto), **B** zelo globoko in grobo, **C** kot serijski cestni avto. Tabela
+  `TONI` velja za obe vrsti glasov (stare `ENG` in nove `KITS`), za tekmece, promet in garažo; zvokov okolja ne spreminja.
+- Telefonski zvočnik ne predvaja pod ~300 Hz, zato nizki ton nosijo tudi harmoniki 150–400 Hz. Glasnost med vožnjo je enaka kot prej (±1 dB; C
+  1 dB, električni 2–3 dB tišji).
+- Vozlišč Web Audio je 12–14 več na prizor (~+7 %, rally 226 → 248). Test: `tests/browser/zvok-nizki.test.mjs`.

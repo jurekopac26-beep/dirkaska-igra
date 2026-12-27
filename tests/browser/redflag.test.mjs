@@ -7,7 +7,8 @@
 // Posnetek do sem in the queue: the replay has the red flag where it was out and none before it, and the race goes on with the red flag
 // as it was (and the race's own pit state for the crew, not the replay's). The hold (PONOVNI ŠTART ČEZ 7 s), the restart
 // (PONOVNI ŠTART, the radio, the commentator 'redGo', the safety car's board, the exit's light green), the hand-back once out of the lane
-// (VOZIŠ TI!: the bar and the sign gone), the safety car in and green at the line; no page errors.
+// (VOZIŠ TI!: the bar and the sign gone), the safety car in and green at the line. The green flag to the player leading, over the line in
+// drawn frames as in the game: its message shown, the new lap's own (ZADNJI KROG!) only after it; no page errors.
 //   node tests/browser/redflag.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
@@ -104,6 +105,24 @@ try {
   let s5 = s, toldEnd = [];
   for (let k = 0; k < 120 && (s5.red !== '-' || s5.sc !== '-') && s5.phase === 'racing'; k++) { await sim(2); s5 = await st(); toldEnd.push(...await told()); }
   T.check('... the safety car in, green at the line: the red flag over', s5.red === '-' && s5.sc === '-' && (toldEnd.includes('h-msg: ZELENA ZASTAVA!') || s5.phase !== 'racing'), JSON.stringify({ s5, told: toldEnd }));
+
+  // 6. the green flag to the player leading: it comes in the very step that begins the player's new lap, and that lap's own message (ZADNJI KROG!,
+  // BOKSI V TEM KROGU) came in the same drawn frame's HUD, over ZELENA ZASTAVA! before it was ever seen. (Part 5 has the player leading only
+  // in some runs, and the line then nearly always in its steps, without the HUD: it failed when a drawn frame had it, GitHub 27. 12.) So here every
+  // time: the player put 40 m before the line, ahead of the field, the safety car just gone, the last lap to begin there; drawn frames only
+  const g6 = await page.evaluate(() => new Promise(res => {
+    const g = window.__game, r = g.race, P = r.player, Tr = r.track, lap = r.order[0].lap, i = Tr.idx(Tr.len - 40), e = document.getElementById('h-msg');
+    P.place(Tr.px[i] + Tr.nx[i] * Tr.rl[i], Tr.pz[i] + Tr.nz[i] * Tr.rl[i], Tr.hd[i]); if (Tr.hasElev) P.y = P.py = Tr.hy[i]; P.roadY = P.y;
+    P.q = Tr.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.lap = lap; P.dist = lap * Tr.len - (Tr.len - P.q.s); P.speed = 30; P.vx = Math.cos(P.h) * 30; P.vz = Math.sin(P.h) * 30;
+    r.laps = lap + 1; r.fl.sc = { car: null, state: 'gone', t: 0, lap0: lap };
+    const out = { lap, phase: g.phase, green: null, frames: 0, seen: [] };   // (seen: the message at the end of each drawn frame from the green on, n: in how many)
+    const f = () => { out.frames++; const t = +r.time.toFixed(2); if (!out.green && !r.fl.sc) out.green = { t, lap: P.lap, lead: r.order[0] === P };
+      if (out.green) { const l = out.seen[out.seen.length - 1]; if (l && l.m === e.textContent) l.n++; else out.seen.push({ m: e.textContent, t, n: 1 }); }
+      if (out.frames > 900 || (out.green && t > out.green.t + 5)) { g.pause(); res(out); } else requestAnimationFrame(f); };
+    g.resume(); requestAnimationFrame(f); }));
+  // (1.8 s of it: at least 18 drawn frames, as one counts for at most 0.1 s; in frames, as on a slow machine the race runs slower than the clock)
+  T.check('the green flag to the player leading, in the step that begins its last lap (drawn frames only): ZELENA ZASTAVA! at once and for its time, ZADNJI KROG! only then',
+    !!g6.green && g6.green.lap === g6.lap + 1 && g6.green.lead && !!g6.seen[0] && g6.seen[0].m === 'ZELENA ZASTAVA!' && g6.seen[0].n >= 15 && g6.seen.some(x => x.m === 'ZADNJI KROG!'), JSON.stringify(g6));
 
   T.check('no page errors', errors.length === 0, errors.slice(0, 5).join(' | '));
 } catch (e) {
