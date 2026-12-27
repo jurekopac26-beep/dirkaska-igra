@@ -24,7 +24,7 @@
 
   // ---- the trees (unit height 1, instanced): 0 a palm (a slender leaning trunk, a crown of fronds), 1 a round crown (the city's shade trees;
   //      squat and sunk: the bushes of the dry scrub), 2 a baobab (a thick short trunk, a sparse wide flat crown) ----
-  function luTreeGeo(kind) {
+  function luTreeGeo(kind, grm) {   // (grm: kind 1 sunk as a bush, without its trunk and its underside, which stay in the ground)
     const g = new GB(), R = rng(1575 + kind), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
     const bark = [0.52, 0.44, 0.34];
     if (kind === 0) {
@@ -47,6 +47,8 @@
       ico(g, 0.02, 0.82, -0.02, 0.19, 0.55, [0.37, 0.45, 0.23], R, 0.28);
     }
     API.ROCK_SMOOTH = rs;
+    if (grm) { const p = g.P, on = []; for (let k = 0; k < p.length; k += 9) { const ux = p[k + 3] - p[k], uy = p[k + 4] - p[k + 1], uz = p[k + 5] - p[k + 2], vx = p[k + 6] - p[k], vy = p[k + 7] - p[k + 1], vz = p[k + 8] - p[k + 2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; if (Math.max(p[k + 1], p[k + 4], p[k + 7]) > 0.45 && ny > -0.6 * Math.hypot(nx, ny, nz)) on.push(k); }
+      for (const n of ['P', 'N', 'C']) g[n] = on.flatMap(k => g[n].slice(k, k + 9)); }
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
   // the houses' walls (512 px: 4 windows across, 4 floors up; the lowest row is the ground floor with its doors, gates and shutters). Off-white, the
@@ -805,12 +807,12 @@
         'float wK = position.y * position.y * 0.018;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );');
     };
     tMat.customProgramCacheKey = () => 'luTreeWind';
-    const TK = [new IChunks(luTreeGeo(0), tMat, 256), new IChunks(luTreeGeo(1), tMat, 256), new IChunks(luTreeGeo(2), tMat, 256)];
+    const TK = [new IChunks(luTreeGeo(0), tMat, 256), new IChunks(luTreeGeo(1), tMat, 256), new IChunks(luTreeGeo(2), tMat, 256), new IChunks(luTreeGeo(1, true), tMat, 256)];
     let nTrees = 0;
     const NEAR = 60;
     const plant = (sp, x, z, hgt, wid, c) => {   // sp: 0 palm, 1 shade tree, 2 baobab, 3 a bush (sunk)
       const y = nrGround(x, z) - 0.1, rot = crH(x, z, 21) * TAU;
-      if (sp === 3) TK[1].add(x, y - 0.42 * hgt, z, rot, wid * 1.3, hgt * 1.3, c);
+      if (sp === 3) TK[3].add(x, y - 0.42 * hgt, z, rot, wid * 1.3, hgt * 1.3, c);
       else TK[sp].add(x, y, z, rot, wid, hgt, c);
       nrShade(x, z, wid * (sp === 0 ? 0.25 : sp === 3 ? 0.4 : 0.42), sp === 3 ? 0.6 : 1); nTrees++; };
     {
