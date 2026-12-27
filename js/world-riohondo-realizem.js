@@ -122,7 +122,7 @@
             const t0 = k / n, t1 = (k + 1) / n; line(x0 + L * t0, sd * f(t0), x0 + L * t1, sd * f(t1), 0.1, 0.06, RUB, A(t0), A(t1)); }
           st.sledi++; } }
     }
-    st.bankine = bankine(Z, T); st.podOgrajo = podOgrajo(Z, T); st.robniki = robniki(Z, T, P); st.sence = sence(Z, o, T); for (const [x, z, r, h] of grm) senca(Z, x, z, r, h, 0.8, 6); Z.done(); return st;
+    st.bankine = bankine(Z, T); st.podOgrajo = podOgrajo(Z, T); st.robniki = robniki(Z, T, P); st.zelena = zelena(o, Z); st.sence = sence(Z, o, T); for (const [x, z, r, h] of grm) senca(Z, x, z, r, h, 0.8, 6); Z.done(); return st;
   }
 
   /* ---- the service roads' edges: the plain's dust and dry earth over the asphalt in uneven tongues, a bare strip beside it, dust between the wheels ---- */
@@ -238,7 +238,7 @@
   function grmi(o, T, kje, soft) {   // (kje: where they stand, for their shade)
     let low = 0;   // (a clump's faces turned to the ground, never seen from above, are left out)
     const R = rng(2513), N = T.px.length; let n = 0;
-    const LF = [[0.52, 0.56, 0.36], [0.6, 0.6, 0.4], [0.48, 0.54, 0.37], [0.64, 0.6, 0.42]];
+    const LF = [[0.47, 0.56, 0.33], [0.55, 0.61, 0.38], [0.43, 0.53, 0.34], [0.58, 0.6, 0.39]];
     const { free, pits, onWay } = prosto(o, T);
     const smooth = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
     for (let i = 0; i < N; i += 8) for (const sd of [-1, 1]) {
@@ -247,8 +247,9 @@
       for (let q = 0, c = 1 + Math.floor(r2 * 3); q < c; q++) {
         const gx = x + (R() - 0.5) * 7, gz = z + (R() - 0.5) * 7, h = 0.55 + R() * R() * 1.5, wd = h * (0.75 + R() * 0.5), co = LF[Math.floor(R() * 4)], k = 0.9 + R() * 0.2, a0 = R() * 6.28; if (!free(gx, gz, 2) || onWay(gx, gz) || (h < 0.7 && a > (sd > 0 ? T.br : T.bl)[i] + 18)) continue;   // (the smallest far ones: no more than specks)
         const sg = soft.get(gx, gz), y = nrGround(gx, gz), g = { triON: (...t) => { if ((t[0][1] + t[1][1] + t[2][1]) / 3 > t[6][1] - low) sg.triON(...t); } }, col = co.map((v) => v * k);
-        for (let s = 0, m = h > 0.9 && a < (sd > 0 ? T.br : T.bl)[i] + 22 ? 2 : 1; s < m; s++) { const an = a0 + s * 2.1, rr = wd * (s ? 0.42 : 0.1), hh = h * (s ? 0.6 + R() * 0.3 : 0.95), r = wd * (s ? 0.42 : 0.55); low = hh * 0.16;   // loose rounded clumps, darker near the ground, as the trees' (js/world-riohondo.js)
-          API.puff(g, gx + Math.cos(an) * rr, y + hh * 0.42, gz + Math.sin(an) * rr, r, hh * 0.5 / r, col, R, 0.5, 0.46, 1.14, false); }
+        const near = h > 0.9 && a < (sd > 0 ? T.br : T.bl)[i] + 22, r = wd * 0.62;   // a dark loose core and thin sprays of twigs out of it (LK.sprays, js/world-riohondo.js); the far ones the sprays alone
+        if (near) { low = h * 0.12; API.puff(g, gx, y + h * 0.3, gz, r * 0.86, h * 0.44 / (r * 0.86), col.map((v, e) => v * [0.62, 0.74, 0.68][e]), R, 0.5, 0.42, 1, false); }
+        LK.sprays(sg, gx, y, gz, r * 1.25, h, col, R, near ? 13 : 9, near ? 0.72 : 0.5);
         kje.push([gx, gz, wd * 0.85 + 0.15, h]); n++; }
     }
     API.ROCK_SMOOTH = smooth; return n;
@@ -358,6 +359,21 @@
         if (r < 0.2) { const t = k ? (r1 < 0.5 ? [0.7, 0.69, 0.65] : [0.82, 0.82, 0.8]) : r1 < 0.6 ? [0.66, 0.67, 0.68] : r1 < 0.85 ? [0.88, 0.89, 0.9] : [0.7, 0.62, 0.54], y0 = k ? 0.1 : 0.34, y1 = k ? 0.98 : 0.59;   // (the length from this splice to the next, bent as the rail at the sample between them)
           for (const [a, ta, b, tb] of [[i, 0.5, i + 1, 0], [i + 1, 0, i + 1, 1], [i + 2, 0, i + 2, 0.5]]) g.quadO(P(a, ta, 0.112, y0), P(b, tb, 0.112, y0), P(b, tb, 0.112, y1), P(a, ta, 0.112, y1), t, ins); } } }
     return st;
+  }
+  /* ---- the run-offs' green line (js/world-rbring.js): it lies 6 mm over the asphalt and broke up into dashes from some 60 m on: drawn before the
+     asphalt in depth (its own material, a polygon offset), and each of its blunt ends drawn out to a point ---- */
+  function zelena(o, Z) {
+    const G = [0.22, 0.55, 0.32], is = (c, k) => Math.abs(c.getX(k) - G[0]) < 0.004 && Math.abs(c.getY(k) - G[1]) < 0.004 && Math.abs(c.getZ(k) - G[2]) < 0.004, M = [], E = new Map(); let mat = null, konci = 0;
+    o.root.traverse((m) => { const c = m.isMesh && !m.isInstancedMesh && !m.material.map && !m.material.transparent && m.geometry.attributes.color; if (c && c.itemSize === 3 && c.count > 2 && is(c, 0) && is(c, c.count - 1)) M.push(m); });
+    const K = (p) => p.map((v) => Math.round(v * 50)).join(',');
+    for (const m of M) { if (!mat) { mat = m.material.clone(); mat.polygonOffset = true; mat.polygonOffsetFactor = -2; mat.polygonOffsetUnits = -8; } m.material = mat;
+      const p = m.geometry.attributes.position, ix = m.geometry.index, at = (k) => { const v = ix ? ix.getX(k) : k; return [p.getX(v), p.getY(v), p.getZ(v)]; };
+      for (let k = 0; k < (ix ? ix.count : p.count); k += 3) for (let e = 0; e < 3; e++) { const a = at(k + e), b = at(k + (e + 1) % 3), d = at(k + (e + 2) % 3), A = K(a), B = K(b), q = A < B ? A + '|' + B : B + '|' + A; E.set(q, E.has(q) ? null : [a, b, d]); } }
+    // an edge of one triangle alone, across the line (1.3 m; those along it run 2 m and more with the next quad's diagonal behind them): an end
+    for (const v of E.values()) { if (!v) continue; const [a, b, d] = v, L = Math.hypot(a[0] - b[0], a[2] - b[2]); if (L < 1.1 || L > 1.45) continue;
+      const mx = (a[0] + b[0]) / 2, mz = (a[2] + b[2]) / 2; let nx = -(b[2] - a[2]) / L, nz = (b[0] - a[0]) / L; if (nx * (d[0] - mx) + nz * (d[2] - mz) > 0) { nx = -nx; nz = -nz; }
+      const R = 7, up = 0.02, C = [...G, 1], y = (p) => [p[0], p[1] + up, p[2]], t = [mx + nx * R, (a[1] + b[1]) / 2 + up, mz + nz * R]; Z.quad(y(a), y(b), t, t, C, C, [...G, 0.5], [...G, 0.5]); konci++; }
+    return { kosi: M.length, konci };
   }
   /* ---- the kerbs' tops: rubber where the cars run over them (most in a corner's middle and at its exit), the plain's dust along the outer edge ---- */
   function robniki(Z, T, P) {

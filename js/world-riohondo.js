@@ -33,6 +33,17 @@
   // ---- the trees (unit height 1, instanced; LK.woods): 0 a carob tree of the monte (a short trunk forking low, a wide flat crown of fine
   //      light leaves in loose clumps), 1 a quebracho (a taller straight trunk, a loose grey-green crown in clumps, higher than wide), 2 a
   //      thorny shrub (low olive clumps); far from the road (k >= 3) plainer ----
+  // sprays: a shrub's twigs, n leafy triangles that grow out of the skin of its core (an ellipsoid on the ground, k of its size) all round, up and
+  // out, so its outline is broken and it does not pass for a boulder, of which the plain has none; r wide, h high, paler at the tips
+  function rhSprays(g, x, y, z, r, h, col, R, n, k = 0.72) {
+    const cy = y + h * 0.3, D = [x, y - 6, z], O = [x, cy, z];
+    for (let q = 0; q < n; q++) {
+      const a = (q + R() * 0.8) * 2.4, s = 0.04 + 0.94 * ((q + 0.5) / n), c = Math.sqrt(1 - s * s), X = Math.cos(a) * c, Z = Math.sin(a) * c, w = r * (0.2 + R() * 0.12), f = 1.02 + R() * 0.42, m = 0.84 + R() * 0.3;
+      const P = (e, u, t) => [x + X * r * e - Math.sin(a) * t, cy + s * h * 0.62 * e + u, z + Z * r * e + Math.cos(a) * t], up = h * (0.08 + 0.1 * c), ni = [X * 0.5, 0.8, Z * 0.5];
+      const A = P(k * 0.86, -h * 0.05, -w), B = P(k * 0.86, -h * 0.05, w), C = P(k * f * 1.12, up, (R() - 0.5) * w * 2), lo = col.map((v) => v * 0.74 * m), hi = col.map((v) => v * 1.1 * m);
+      g.triON(A, B, C, ni, ni, ni, O, lo, lo, hi); if (s > 0.4) g.triON(A, B, C, ni, ni, ni, D, lo, lo, hi);   // (the outer face; the upper ones from the inside too, seen across the shrub)
+    }
+  }
   function rhTreeGeo(kind, far) {
     const g = new GB(), R = rng(8411 + kind * 7 + (far ? 1 : 0)), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
     const bark = [0.42, 0.36, 0.3], barkD = [0.33, 0.28, 0.23];
@@ -51,8 +62,8 @@
         : [[0.14, 0.6, 0.04, 0.24, 0.8], [-0.15, 0.66, -0.06, 0.23, 0.82], [0.02, 0.74, 0.14, 0.22, 0.8], [-0.04, 0.86, -0.02, 0.22, 0.85], [0.12, 0.5, -0.12, 0.17, 0.7]];   // (loose clumps up the crown, one hanging low)
       cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, LF[q % 3], R, 0.36, 0.5, 1.12, !far));
     } else {
-      const cl = far ? [[0, 0.42, 0, 0.5, 0.75]] : [[0.12, 0.4, 0.05, 0.42, 0.75], [-0.16, 0.36, -0.06, 0.38, 0.75], [0.02, 0.48, -0.18, 0.32, 0.78]];
-      cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, q % 2 ? [0.48, 0.5, 0.32] : [0.55, 0.55, 0.36], R, 0.42, 0.5, 1.1, false));
+      if (far) puff(g, 0, 0.42, 0, 0.5, 0.75, [0.47, 0.54, 0.33], R, 0.5, 0.5, 1.1, false);
+      else for (const [x, z, r, h, c] of [[0.14, 0.06, 0.46, 0.86, [0.5, 0.58, 0.35]], [-0.2, -0.05, 0.4, 0.74, [0.44, 0.53, 0.32]], [0.02, -0.2, 0.34, 1, [0.54, 0.6, 0.38]]]) { puff(g, x, h * 0.3, z, r * 0.7, h * 0.44 / (r * 0.7), c.map((v, q) => v * [0.62, 0.74, 0.68][q]), R, 0.5, 0.42, 1, false); rhSprays(g, x, 0, z, r, h, c, R, 9); }
     }
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
@@ -203,7 +214,7 @@
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     riohondo: { ban: RH_BAN, at: RH_AT, nums: 14, numC: ['#5b97cf', '#fff', '#fff'], shirts: RH_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.12, 1.04, 0.9], gravel: false, noVid: true,
       pitBox: [-140, 150, -1], mow: 0.4,   // (the pit garages on the left of the main straight; faint mowing stripes; no farms by the circuit)
-      woods: RH_WOODS, extra: rhExtra, lane: true, fl: { ar: AR }, ck: 2, tableEnkrat: true, postSh: false, mowStep: 2, wearCell: 512, lineCh: 2, roEnd: 14, gbSoft: 28,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view; postSh, mowStep: the phone's budget; tableEnkrat: one set of braking boards a corner, not a second beside Track.brakeBoards; roEnd: the run-offs' ends slant into the grass over so many metres and close up to the track at a kerb's end, js/world-rbring.js)
+      woods: RH_WOODS, extra: rhExtra, lane: true, fl: { ar: AR }, ck: 2, tableEnkrat: true, postSh: false, mowStep: 2, wearCell: 512, lineCh: 2, roEnd: 14, gbSoft: 28, kerbMin: 12, sprays: rhSprays,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view; postSh, mowStep: the phone's budget; tableEnkrat: one set of braking boards a corner, not a second beside Track.brakeBoards; roEnd: the run-offs' ends slant into the grass over so many metres and close up to the track at a kerb's end, js/world-rbring.js)
       flags: { stand: [{ ar: 0.8, tm: 0.2 }, { ar: 0.7, tm: 0.15, rb: 0.15 }], ga: { ar: 0.8, tm: 0.2 }, camp: { ar: 0.85, tm: 0.15 }, pole: 'ar', podium: 'ar' },
       vid: [], poles: [-200, 160, 1], runoff: ['RÍO HONDO', 'ARGENTINA', 'SANTIAGO'], straight: [-210, 170, 1],
       farm: { wall: [0.93, 0.9, 0.84], roof: [0.55, 0.32, 0.24], end: [0.9, 0.87, 0.8], barn: [0.55, 0.45, 0.35], barnRoof: [0.6, 0.62, 0.64], barnEnd: [0.52, 0.42, 0.32] },
