@@ -59,7 +59,7 @@ Ocene 1–5 je dala seja sama po popisu in slikah s kamero za avtom na 31 mestih
 - **Teren ob cesti** čaka odločitev uporabnika (d12-pikes-teren).
 - **Gozd od ~2600 do ~3300** je delo odprtega #1581.
 - **Melišča** (po krajih d ~2791, 2951, 3072, 3217 in 3423): preizkušene ploskve na slikah niso bile videti kot melišče, zato jih v kodi ni.
-- **Vprašanja**: zbiralnik pri 205, enotna preslikava; potok pri 3564 v OSM ni zapisan, zato je njegov izvor neznan (žičnica pri 1959 je odstranjena, glej spodaj).
+- **Vprašanja**: zbiralnik pri 205, enotna preslikava; potok pri 3564 v OSM ni zapisan, zato je njegov izvor neznan; odločeno A, 24. 12.: potok, prepust in tabla ostanejo (žičnica pri 1959 je odstranjena, glej spodaj).
 
 Popravki in slike: [pikes-osm.md](pikes-osm.md).
 
@@ -154,7 +154,7 @@ Ni spremenjeno: »črn madež« desno pri 3050 m so sence skal čez cesto; »vrs
 
 Samo asfaltna proga `pikes`, za stikalom proge v `js/render.js` (nastavitev noči): svetloba neba 0,55 → 0,8, luna 0,2 → 0,4, odsev tal `0x06080b` → `0x0e1420`. Drevesa in tla pod gozdno mejo so ponoči vidna, tundra nad njo se loči od asfalta. Meritev razlike slik ponoči: `pikes` 300 m 12,6 %, 1500 m 14,6 %, 3000 m 2,5 %, 3300 m 37,8 %; `pikesg` 300, 3000, 3300, 4200 m 0 %; Spa 1500 m 0 %; `pikes` podnevi 0 %. Slike prej/potem (kamera za avtom): `docs/slike/pikes-demo-2412/noc-B-izvedeno-300m-prej-potem.webp`, `…-1500m-…`, `…-3000m-…`.
 
-Odprto vprašanje za uporabnika (ni izvedeno): potok pri 3564 m (sliki A in B: »Cela proga proti virom«); **noč 0–3900 m** (odločeno B in izvedeno, glej zgoraj; prvotno vprašanje:) (drevesa in tla so skoraj nevidna): A = zdaj, B = malo več lunine svetlobe (v prototipu: svetloba neba 0,55 → 0,8, luna 0,2 → 0,4, odsev tal svetlejši), slike `docs/slike/pikes-demo-2412/noc-300m-A.webp` / `-B.webp`, `noc-1500m-…`, `noc-3000m-…` (kamera za avtom).
+Vprašanji za uporabnika, obe odločeni: potok pri 3564 m (odločeno A, 24. 12.: potok, prepust in tabla ostanejo); **noč 0–3900 m** (odločeno B in izvedeno, glej zgoraj; prvotno vprašanje:) (drevesa in tla so skoraj nevidna): A = zdaj, B = malo več lunine svetlobe (v prototipu: svetloba neba 0,55 → 0,8, luna 0,2 → 0,4, odsev tal svetlejši), slike `docs/slike/pikes-demo-2412/noc-300m-A.webp` / `-B.webp`, `noc-1500m-…`, `noc-3000m-…` (kamera za avtom).
 
 ### Cela proga proti virom (24. 12. 2026)
 
@@ -171,7 +171,7 @@ Od najbolj do najmanj vidne razlike:
 | 5 | Glen Cove brez desnega parkirišča | OSM, asfaltno parkirišče 2799–2849 m, 9 m od ceste | zgrajeno 2828–2872 m, dva uvoza, črte, parkirani avti |
 | 6 | Center za obiskovalce na vrhu stoji levo, v OSM 57 m desno | OSM | prestavljen na asfaltu skupaj s postajo, progo železnice in parkiriščem, glej »Vrh po OSM«; v 2. krogu kamnite stene in okna z okvirji |
 | 7 | Rjav oglat stožec pri 3500 m desno | v virih ga ni | odstranjen |
-| 8 | Potok s prepustom in tablo pri 3564 m | v OSM ga ni (Glen Cove Creek teče levo med 1692 in 2381 m) | vprašanje, sliki A in B |
+| 8 | Potok s prepustom in tablo pri 3564 m | v OSM ga ni (Glen Cove Creek teče levo med 1692 in 2381 m) | odločeno A, 24. 12.: potok, prepust in tabla ostanejo |
 | 9 | Obledela tabla in jasa žičnice pri 1959 m | v OSM ju ni | odstranjeni v 2. krogu, tam je gozd (B) |
 | 10 | Miljniki 8, 9, 12 in 13 na napačnih mestih | OSM, `highway=milestone` | 581, 1094, 2531 in 2892 m; 10 in 11 enakomerno vmes, 14–19 kot prej |
 | 11 | Veliko zastav, šotorov in avtodomov med 3000 in 3400 m | dan dirke, ni v OSM | ni spremenjeno |
@@ -197,7 +197,7 @@ Kamera za avtom, levo prej (b2b4d7b06), desno potem:
 
 **Vprašanji** (potok: čaka uporabnika, v igri je A; jasa: v 2. krogu izvedena B):
 
-1. Potok pri 3564 m, ki ga v OSM ni. A: potok, prepust in tabla ostanejo. B: suho melišče. Predlog: B, ker resnični kraj potoka tam nima.
+1. Potok pri 3564 m, ki ga v OSM ni. A: potok, prepust in tabla ostanejo. B: suho melišče. **Odločeno A (uporabnik, 24. 12.).**
 2. Tabla in jasa žičnice pri 1959 m, ki ju v OSM ni. A: ostaneta. B: gozd. Razlika je majhna, tabla se s kamero za avtom na teh mestih ne vidi. Predlog: B.
 
 | | A, sedanje | B |
@@ -283,7 +283,7 @@ Os, višina in širina ceste, fizika vožnje, narisane ograje in vsi podrtljivi 
 
 **Vir**: lega jase, pešpoti in vrha je iz OSM. Barve, oblika snega, skal in dreves ter razporeditev gledalcev so ocena, ne meritev: odprtih fotografij ni bilo mogoče pregledati (strežnik jih ni dal).
 
-**Znano, ni popravljeno**: zaplate megle pri 4200 m (odpravljeno v tretjem krogu). Potok pri 3564 m čaka odločitev uporabnika.
+**Znano, ni popravljeno**: zaplate megle pri 4200 m (odpravljeno v tretjem krogu). Potok pri 3564 m: odločeno A, 24. 12.: potok, prepust in tabla ostanejo.
 
 **Meritve** (`tests/browser/perf.test.mjs`): največ 164 klicev risanja in 519 tisoč oglišč na sličico na asfaltu, 144 in 522 tisoč na makadamu (meja testa 528 tisoč). Chapman in Vršič (1000, 2500 m) sta na slikah enaka stanju pred 1. krogom. `pikesg` se razlikuje pri 2700 m (3,25 % slike: ograje pod hribom ni več, grmi in skale so malo premaknjeni) in pri 5900 m (1,13 %). Prstna odtisa `pikes` in `pikesg` v `world.test.mjs` sta do novega goldna rdeča.
 
@@ -301,7 +301,7 @@ Samo videz in samo asfalt (`pikes`); makadam (`pikesg`) ostane, kot je. Os, šir
 - **Tabla vrha** (2. krog, `becab9b15`) je preverjena v suhem, dežju in ponoči: napis je berljiv, sprememb ni.
 - **Stranska cesta pri 350 m**: kamen na posnetku stoji 1,2 m zunaj roba makadama, zato ostane.
 
-**Čaka odločitev uporabnika**: potok pri 3564 m (A ostane, B suho melišče; predlog B); viseče skale ob cesti (kartica, zato nedotaknjene).
+**Odločeno**: viseče skale ob cesti so vsajene v breg (27. 12.; »Viseče skale«, spodaj). Potok pri 3564 m: odločeno A, 24. 12.: potok, prepust in tabla ostanejo.
 
 **Vir**: lega cest, odstavališč in ribnika © OpenStreetMap contributors (ODbL 1.0), zasluge so v `README.md`. Barve so ocena.
 
@@ -357,3 +357,39 @@ V oklepaju je največji premik na odseku v metrih; drugod je do 0,2 m. Avto zdaj
 - **Vožnja v brežine** (`tests/pikes.test.js`, 1116 voženj, 10, 20 in 30 m/s, 10°, 30° in 60°): nobenega udarca ali škode, nikjer pod terenom, nikjer obtičal.
 - **Videz po spoju `main`**: na vseh 17 potrjenih mestih enak (razlikuje se 0,04–0,15 % slikovnih točk, ob zadnjih lučeh avta in ponoči na koncu snopa žarometov).
 - **Meritev** (nastavitev telefona): asfalt povprečno 159 klicev risanja in 585 tisoč oglišč (največ 196 in 788 tisoč), makadam 160 in 644 tisoč (največ 181 in 826 tisoč).
+
+## Sedmi krog videza: najšibkejša mesta (27. 12. 2026, veja `proge/pikes-demo-7-2712`)
+
+Zadnji pregled obeh cest iz kamere za avtom, podnevi in v dežju. Spremenjena sta samo `js/world-pikes.js` in `js/world-pikes-osm.js`; trasa, višine, širina, ograje in meje v hribu (`def.hills`) so ostale enake, enako Chapman's Peak, ki uporablja iste gradnike.
+
+| Mesto | Prej | Zdaj |
+|---|---|---|
+| osamelci na 4100 m, skale svizcev, breg jezera, možic | oglate, ravno senčene skale | granit z razpokami, obrušenimi robovi, lišajem in senco ob tleh |
+| skale ob brežini, v katero avto zapelje | oglate | enaka oblika do zadnjega oglišča (`plStara`: na njej je izmerjena meja), granit in obrušeni robovi |
+| vrbovje ob potoku, šopi in blazinice ob cesti | gladke zelene krogle | šopi iz listnih kart, ob brežini nizki |
+| gozdna tla (900 m) | temna, z rumenimi oglatimi kamenčki | svetlejša, z listjem in iglicami |
+| melišče ob makadamu (3700 m) | gladka zelenkasta tla | grušč s kamni, kot na asfaltni cesti |
+| sneg (5200–5300 m) | enakomerno zrnat, beli trikotniki na skali | mehka struktura zastrug, krpe samo tam, kjer je prostora najmanj 13 m |
+| spoji v živi skali | ostre temne črte | mehkejši |
+| pešpot ob makadamu | svoja ploskev nad tlemi | v snovi tal, kot na asfaltni cesti |
+
+**Meritve** (NIZKA, 844 × 390, isti stroj, prej → zdaj): asfaltna cesta 159 → 151 klicev, 585 → 628 tisoč oglišč (največ 839); makadam 160 → 143 klicev, 644 → 673 tisoč oglišč (največ 881, meja 900). Čas slike v programskem izrisu na 900, 3700, 4100 in 5300 m je v mejah meritve enak. Vzorce za gozdna tla, melišče in sneg senčilnik bere samo tam, kjer ta tla ležijo.
+
+**Ostaja**: podolgovata svetla brežina pri 5900 m na makadamu, zelenkast sneg na desni brežini pri 5800 m, svetla pasova ob robu makadama (snov ceste). Viseče skale so odločene (spodaj). Potok pri 3564 m ni več vprašanje: odločeno A, 24. 12.: potok, prepust in tabla ostanejo.
+
+### Viseče skale (odločeno, 27. 12.)
+
+Na strmih bregovih ob cesti so skale na spodnji strani visele nad tlemi, najbolj očitno pri **5640 m** na desnem zasneženem bregu. Odločitev uporabnika 27. 12. (vprašanje 709, možnost A): **skale v bregu**.
+
+- Skale, ki ne določajo roba trka (336 na `pikes`, 325 na `pikesg`), so spuščene v breg; zložene skale sedejo globlje.
+- Skale, ki rob trka določajo (26 in 29), ostanejo na svojem mestu in so v barvi kamna podaljšane do tal.
+- Ob vznožju drugih leži ozko in enakomerno podnožje iz snega ali melišča.
+
+Skale, ki do 30 m od ceste visijo več kot 1 m (pregledanih 2499 na `pikes` in 2338 na `pikesg`):
+
+| | prej | vmesni poskus | zdaj |
+|---|---|---|---|
+| `pikes` | 35 | 9 | 0 |
+| `pikesg` | 42 | 11 | 0 |
+
+Največ, kar še visi, je 0,9 m. Rob trka in `def.hills` sta nespremenjena (`tools/pikes-hribi.mjs --check` zelen). Slike na veji `slike/pikes-2712`, mapa `skale/`: `skale-5640-A.jpg` (prej) in `skale-5640-C.jpg` (zdaj), enako za 5655 m in `skale-pikesg-5640`.
