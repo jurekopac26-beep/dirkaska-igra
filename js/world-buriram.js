@@ -427,7 +427,7 @@
     const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; return t;
   }
   function brObraba({ CR, root, out, vergeAt }, st) {
-    const T = API.T, N = T.N, ds = T.ds, w = T.w, rp = new RB(true), nB = Math.max(1, Math.round(API.rbLook.buriram.roTaper[1] / ds)), rb = new RB(true, true), nT = Math.max(1, Math.round(API.rbLook.buriram.roTaper[0] / ds)), ST = 2, V = [0, 0.12, 0.5, 1], kerb = [new Uint8Array(N), new Uint8Array(N)]; st.obraba = 0;
+    const T = API.T, N = T.N, ds = T.ds, w = T.w, rp = new RB(true), nB = Math.max(1, Math.round(API.rbLook.buriram.roTaper[1] / ds)), rb = new RB(true, true), nT = Math.max(1, Math.round(API.rbLook.buriram.roTaper[0] / ds)), ST = 2, V = [0, 0.12, 0.5, 1], RIM = [[0.6, 1, 0.98], [2.6, 0, 0.93]], kerb = [new Uint8Array(N), new Uint8Array(N)]; st.obraba = 0;
     for (let i = 0; i < N; i++) if (T.curb[i]) for (const side of [-1, 1]) if (side * T.k[i] > 0 || Math.abs(T.k[i]) > 1 / 70) kerb[side > 0 ? 1 : 0][i] = 1;   // (the kerbs as the builder lays them: the inside of a bend, both sides of a tight one)
     pitKerbs(kerb);
     for (const side of [-1, 1]) {
@@ -451,8 +451,10 @@
         const k = i % N; if (!flag[k] || O[k] - I[k] < 1.2) { prev = -1; continue; }
         const row = [], col = [], uv = [], u = i * ds / 72 + (side > 0 ? 0.41 : 0), a = sstep(1.2, 5, O[k] - I[k]);
         for (const v of V) { const o = lerp(I[k], O[k], v), y = T.hy[k] + lerp(0.028, HO[k], v) + 0.012; row.push([T.px[k] + T.nx[k] * side * o, y, T.pz[k] + T.nz[k] * side * o]); col.push([1, 1, 1, v ? a : 0.25 * a]); uv.push([u, 1 - v]); }
+        const sl = Math.min(4, Math.hypot(1, (O[(k + ST) % N] - O[(k - ST + N) % N]) / (2 * ST * ds)));   // (where the edge cuts across the road's direction, the rim as wide square to it)
+        for (const [d, al, tv] of RIM) { const m = d * sl * (0.75 + 0.5 * Math.sin(i * 0.9 + side) * Math.sin(i * 0.37)), o = Math.min(O[k] + m, bar[k] - 0.15); row.push([T.px[k] + T.nx[k] * side * o, T.hy[k] + Math.max(0.03, vergeAt(k, side, o) + 0.045), T.pz[k] + T.nz[k] * side * o]); col.push([1, 1, 1, a * al]); uv.push([u, 1 - tv]); }   // (over the edge onto the grass, dust and grit unevenly: no knife-cut line between the asphalt and the turf)
         if (side < 0) { row.reverse(); col.reverse(); uv.reverse(); }
-        const r = rb.row(row, col, uv); if (prev >= 0) { rb.link(prev, r, 0, V.length - 1); st.obraba += ST * ds; } prev = r;
+        const r = rb.row(row, col, uv); if (prev >= 0) { rb.link(prev, r, 0, V.length + RIM.length - 1); st.obraba += ST * ds; } prev = r;
       }
     }
     if (rb.empty) return;
@@ -535,6 +537,7 @@
   // LK.extra: the service roads, the pond and the wetlands, the main grandstand, the building behind the pits (an OSM outline as a box:
   // white render, a grey roof), the horizon; before the crowds and the trees, which keep clear of them
   function brExtra(o) {
+    if (o.excluded) { const ex = o.excluded; o.excluded = (x, z) => { CALM.at = [x, z]; return ex(x, z); }; }   // (each lawn patch asks this right before its colour: CALM.tint)
     const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(8137), st = { road: 0, lakes: 0, reeds: 0, main: 0, buildings: 0, far: 0, way: [] };
     brWays(o, sk.svc || [], 2.5, [0.9, 0.9, 0.92], tex.asphalt, 'buriram service roads', st);
     if (o.vergeAt) brGates(o, API.rbLook.buriram.vrata, st);
@@ -575,9 +578,11 @@
   // hues (DRY). Taken over by the grass of js/world-chase-bt41.js, js/world-chase-bt62.js and js/world-realizem-bt.js (World.buriramHooks.grass)
   const lum = (r, g, b) => 0.2126 * r + 0.7152 * g + 0.0722 * b, OL = [88 / 255, 124 / 255, 56 / 255];   // (OL: the olive grass map the ground's vertex colours multiply: nrGrassTex in js/world.js)
   const TURF = [0.365, 0.447, 0.216];   // (the turf as it stands in the picture: the grass map under the lawn's vertex colour, calmed)
+  const groundAt = (x, z) => { const c = [1, 1.02, 0.97]; API.NR.colMod(x, z, c, nrDist(x, z)); return c; };   // (not API.nrGCol: it keeps the ground's colours before the trees have shaded them)
   const CALM = { k: 0.45, h: [0.323, 0.334, 0.272].map(v => v / lum(0.323, 0.334, 0.272)),
     map: (c, q) => { const y = lum(c[0] * OL[0], c[1] * OL[1], c[2] * OL[2]), k = CALM.k * q; for (let i = 0; i < 3; i++) c[i] = lerp(c[i], CALM.h[i] * y / OL[i], k); return c; },   // (a vertex colour on the grass map, in place; q: how much of k)
-    tint: (c, far) => { const y = lum(c[0], c[1], c[2]), k = CALM.k * (far ? 0.5 : 1), t = far ? 0 : sstep(0.3, 0.4, y) * 0.86; return c.map((v, i) => lerp(lerp(v, CALM.h[i] * y, k), TURF[i], t)); } };   // (a colour of its own: tufts, patches; the lawn's patches by the asphalt, the lighter ones, all but the turf's own colour: they were hard-edged flat scraps)
+    at: null,   // (the place the lawn's patches are asked for: brExtra)
+    tint: (c, ...f) => { const far = f[0], A = f.length && !far && CALM.at, G = A ? groundAt(A[0], A[1]).map((v, i) => v * OL[i] * 0.88) : TURF, y = lum(c[0], c[1], c[2]), k = CALM.k * (far ? 0.5 : 1), t = far ? 0 : 0.92; return c.map((v, i) => lerp(lerp(v, CALM.h[i] * y, k), G[i], t)); } };   // (a colour of its own: tufts, patches; the lawn's patches, the light ones and the dark ones, all but the turf's own colour: they were hard-edged flat scraps. Called with two arguments, js/world-chase-bt41.js: the lawn behind the barriers, there the ground's own colour at the very place)
   World.buriramHooks = Object.assign(World.buriramHooks || {}, { grass: () => (World.buriramHooks.dry && World.buriramHooks.dry()) || CALM });   // (what colours the grass of this build: the dry season or the calmer green)
 
   // the worn edge of the asphalt (look only; an estimate from the plateau's red-brown sandy soil, no measured source): the first 1.2 m of the
