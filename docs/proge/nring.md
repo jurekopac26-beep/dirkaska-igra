@@ -215,3 +215,14 @@ Samo videz; potek, širine, trki, fizika in mesta robnikov so nespremenjeni. Spr
 - **Popis brez popravka**: posamezni 2 m dolgi robniki (npr. 1,25, 6,25, 17,25 km levo; vezani na trke in vožnjo); topi konci makadamskih poti (`js/world-stavbe.js`); krošnje in izkop podvoza 18,72 km (`js/world.js`); jez pri 8,4 km in oporniki mostu 19,7 km (brez podatkov v OSM).
 - **Skupna datoteka** (partyslo): `curbAt` v `js/world-chase-bt77.js` ne upošteva, kje proga robnik res nariše, zato pas skače tudi na drugih progah s to skupino.
 - **Meritve** (telefon): 158 klicev na sliko (največ 175; prej 163 / 181), 418 tisoč oglišč (največ 459; prej 420 / 460), v okviru proge v testu (213 / 462). `test:related`: 24 od 24. `world.test.mjs` pade pri referenci v istih štirih skupinah kot že četrti krog; osveži jo `golden.yml`.
+
+### Šesti krog (27. 12.)
+
+Samo videz; potek, širine, višine, trki, fizika in mesta robnikov so nespremenjeni. Spremenjena sta `js/world-nring.js` in `js/tracks/nring.js` (nov seznam `potoki`).
+
+- **Robniki, pregled**: vseh 147 narisanih robnikov (3925 točk osi) je preverjenih računsko, ali pas zemlje leži nad robnikom. Prekriva ga samo na enem 2 m dolgem koncu (202 m od začetka osi, levo, 40 % tega kosa). Popravek petega kroga drži.
+- **Gozd ob taborih gledalcev**: okoli taborov je bil v gozdu gol rjav krog. Zdaj med šotori in avti rastejo smreke in bukve, kjer je po pokrovnosti tal gozd (OSM, ESA WorldCover); 1192 dreves, najmanj 8,5 m za ograjo, odmaknjena od šotorov, avtov in ljudi. Odseki po 50 m brez drevesa v gozdu ob progi: prej 18, zdaj 1. Posamezna mesta, vrsta in višina dreves so **ocena**.
+- **Podrast na jasah**: gozdna tla, kjer ni krošenj, prehajajo iz rjave v zeleno (praprot, robidovje, mah). Odtenek je **ocena**.
+- **Potoki**: štirje iz OSM (`waterway=stream`, way 827659102, 245166624, 245166632, 437726561; © OpenStreetMap contributors, ODbL, dostop 27. 12. 2026), do 75 m od proge. Potoki z opombo o grobi oceni lege niso vzeti. Najlepše se vidijo pri 8,8 in 8,9 km levo. Širina vode (okoli 1,4 m) in barvi sta **ocena**; višina sledi tlom.
+- **Primerjava s fotografijami ni bila mogoča**: strežnik fotografij z odprto licenco iz te seje ni bil dosegljiv. Ta krog se opira samo na OSM.
+- **Žične mreže** niso v igri (predlog petega kroga čaka na izbiro uporabnika); ta krog tega ne spreminja.

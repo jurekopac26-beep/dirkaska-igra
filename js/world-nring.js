@@ -43,9 +43,15 @@
   const NR_T0 = 2.0, NR_T1 = 4.5;
   function nrForestFloor(P) {   // NR.colMod: in the woods the mown verge ends ~2 m past the barrier, the forest floor from ~4 m (fallen leaves and needles, browner than the grass; lighter where no crown is above) and on through the woods, also in the gaps between the crowns
     const fl = API.nrLCf;
+    const crown = (x, z) => {   // the crowns' shade within ~12 m (G.cov summed): 0 in a clearing
+      const G = P.G; if (!G || !G.cov) return 1; const i = Math.round((x - G.x0) / API.NRC), j = Math.round((z - G.z0) / API.NRC); let s = 0;
+      for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const q = i + a, w = j + b; if (q >= 0 && w >= 0 && q < G.nx && w < G.nz) s += Math.min(1, G.cov[w * G.nx + q]) * (a || b ? 0.5 : 1); }
+      return s; };
     return (x, z, c, dd) => { if (dd < 1.2) return; const fo = fl(x, z, 1); if (fo < 0.05) return;
       const m = P.n3(x, z), t = fo * sstep(1.2, 4, dd) * lerp(0.86, 0.7, sstep(9, 30, dd));
-      c[0] = lerp(c[0], 0.7 + m * 0.26, t); c[1] = lerp(c[1], 0.52 + m * 0.12, t); c[2] = lerp(c[2], 0.56 + m * 0.08, t); };
+      c[0] = lerp(c[0], 0.7 + m * 0.26, t); c[1] = lerp(c[1], 0.52 + m * 0.12, t); c[2] = lerp(c[2], 0.56 + m * 0.08, t);
+      const u = t * (1 - sstep(0.6, 3, crown(x, z)));   // a clearing in the woods: green undergrowth (bracken, brambles, moss), no bare brown floor
+      if (u > 0) { const q = P.n4(x, z); c[0] = lerp(c[0], 0.6 + q * 0.22, u); c[1] = lerp(c[1], 0.74 + q * 0.14, u); c[2] = lerp(c[2], 0.56 + q * 0.12, u); } };
   }
 
   /* The bare, littered and shaded patches of the roadside ground (soil of js/world-chase-bt6.js, laid by the chase groups' files) with no outline:
@@ -384,14 +390,15 @@
     const fans = [[0.9, 0.2, 0.15], [0.96, 0.82, 0.2], [0.2, 0.45, 0.9], [0.95, 0.95, 0.95], [0.2, 0.7, 0.3], [1, 0.55, 0.1], [0.15, 0.5, 0.55], [0.7, 0.2, 0.5], [0.12, 0.14, 0.2]];
     const CR = crowdCtx({ gH: nrGround, near: (x, z) => nrNear(x, z).dd, maxSlope: 0.8 });   // spectators (instanced)
     if (SC) for (const k of SC.krogi) CR.avoid(k[0], k[1], k[2]);   // (nobody stands on a side road)
-    const carPk = (x, z, rot, col) => { const g = scen.get(x, z), y = nrGround(x, z), c = Math.cos(rot), s = Math.sin(rot);
+    const tabor = [];   // [x, z, r]: the fans' tents and parked cars (the woods between them: the trees keep off each)
+    const carPk = (x, z, rot, col) => { tabor.push([x, z, 3.4]); const g = scen.get(x, z), y = nrGround(x, z), c = Math.cos(rot), s = Math.sin(rot);
       parkedCar(g, x, y, z, rot, col); };   // (the car: parkedCar in js/world.js)
     const DR = rng(9330);   // (the camp props' own random stream: R() is not drawn from)
     const FLAGS = [[[0.08, 0.08, 0.09], [0.82, 0.1, 0.1], [0.96, 0.78, 0.06]], [[0.76, 0.1, 0.14], [0.95, 0.95, 0.95], [0.12, 0.3, 0.62]], [[0.82, 0.1, 0.12], [0.95, 0.95, 0.95], [0.82, 0.1, 0.12]], [[0.08, 0.08, 0.09], [0.97, 0.82, 0.06], [0.84, 0.12, 0.14]]];   // stripes: German, Dutch, Austrian, Belgian (upright)
     const flagPole = (g, x, y, z, rot, k) => { const c = Math.cos(rot), s = Math.sin(rot), F = FLAGS[k % FLAGS.length]; cyl(g, x, y - 0.2, z, 0.05, 6.4, 5, [0.86, 0.86, 0.88]);
       API.flags.add(x + c * 0.05, y + 6.16, z + s * 0.05, rot, k % FLAGS.length === 3 ? { up: F } : F, 1.5, 0.96); };   // (the cloth waves: js/world-zastave.js)
     const tent = (x, z, rot, col) => {   // the fans' camp, by hash: a dome tent, a ridge tent, a gazebo or a caravan; now and then a flag on a pole beside it
-      const g = scen.get(x, z), y = nrGround(x, z), h = crH(x, z, 31), c = Math.cos(rot), s = Math.sin(rot), dk = [col[0] * 0.72, col[1] * 0.72, col[2] * 0.72], dark = [0.16, 0.2, 0.26];
+      tabor.push([x, z, 3.6]); const g = scen.get(x, z), y = nrGround(x, z), h = crH(x, z, 31), c = Math.cos(rot), s = Math.sin(rot), dk = [col[0] * 0.72, col[1] * 0.72, col[2] * 0.72], dark = [0.16, 0.2, 0.26];
       if (h < 0.34) nrLump(g, x, y + 0.05, z, 1.5, 0.78, col, DR, 0.05);
       else if (h < 0.56) gable(g, x, y, z, 3.4, 2.4, 1.35, rot, col, dk);
       else if (h < 0.78) { for (const [a, b] of [[1.45, 1.45], [1.45, -1.45], [-1.45, 1.45], [-1.45, -1.45]]) cyl(g, x + c * a - s * b, y - 0.1, z + s * a + c * b, 0.04, 2.25, 4, [0.86, 0.86, 0.88]);
@@ -607,7 +614,7 @@
     // (the ways to the houses, def.yard from def.houseWays on (tools/dovozi-osm.mjs): the fans' camp keeps off them)
     const waySeg = []; if (def.houseWays >= 0) for (const w of (def.yard || []).slice(def.houseWays)) if (w[0] < 2) for (let j = 1; j + 3 < w.length; j += 2) waySeg.push([w[j], w[j + 1], w[j + 2] - w[j], w[j + 3] - w[j + 1], w[0] ? 1 : 2]);
     const onWay = (x, z, r) => { for (const [ax, az, ux, uz, hw] of waySeg) { const t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))), dx = x - ax - ux * t, dz = z - az - uz * t; if (dx * dx + dz * dz < (hw + r) * (hw + r)) return true; } return false; };
-    let nFans = 0; const crE0 = excl.length;
+    let nFans = 0; const crE0 = excl.length, camps = [];
     for (const q of T.names) {
       const wgt = FANS[q.n]; if (!wgt) continue;
       const sm = sAt(q.d), side = roomSide(sm), half = 18 + wgt * 12;
@@ -626,7 +633,7 @@
           // (not into a building added later: its corner stood in the car, Breidscheid; 3.2 m: the car's half diagonal and room to walk round; the same draws whether it is parked or not)
           if (!way && !nrLateB.some(([bx, bz, L, W, ca, sa]) => Math.abs((x - bx) * ca + (z - bz) * sa) < L / 2 + 3.2 && Math.abs((z - bz) * ca - (x - bx) * sa) < W / 2 + 3.2)) carPk(x, z, rot, col); }
       }
-      const [ex, ez] = onSide(sm, side, 14); exclPush(ex, ez, half + 10);
+      const [ex, ez] = onSide(sm, side, 14); exclPush(ex, ez, half + 10); camps.push(excl[excl.length - 1]);
     }
     for (const q of T.names) {   // the fans' scaffold towers behind the camps (two at the big three, one at the other big places), a banner in their colours on top
       const wgt = FANS[q.n] || 0; if (wgt < 2) continue; const sm = sAt(q.d), side = roomSide(sm);
@@ -871,6 +878,16 @@
       for (const q of def.jarki || []) for (let k = 0; k + 3 < q.length; k += 2) { const [ax, az, bx, bz] = q.slice(k, k + 4), l = Math.hypot(bx - ax, bz - az) || 1, ox = -(bz - az) / l * 0.45, oz = (bx - ax) / l * 0.45;
         lay(pk.get(ax, az), [[ax + ox, az + oz], [bx + ox, bz + oz], [bx - ox, bz - oz], [ax - ox, az - oz]], [0.5, 0.47, 0.33], (p) => [p[0], nrGround(p[0], p[1]) + 0.07, p[1]]);
         for (let e = 0; e <= l; e += 1.5) nrLate.push([ax + (bx - ax) * e / l, az + (bz - az) * e / l, 1.6]); nPr.things++; }
+      // streams (def.potoki, OpenStreetMap): about 1.4 m of water between damp banks, winding over the ground as mapped; the width and the colours are an estimate
+      for (const q of def.potoki || []) { const V = []; for (let k = 0; k + 1 < q.length; k += 2) {   // (the mapped corners rounded: a curve through the middles of the lines)
+          const p = q.slice(k, k + 2), a = k ? [(q[k - 2] + p[0]) / 2, (q[k - 1] + p[1]) / 2] : p, b = k + 3 < q.length ? [(p[0] + q[k + 2]) / 2, (p[1] + q[k + 3]) / 2] : p, n = Math.max(1, Math.round((Math.hypot(a[0] - p[0], a[1] - p[1]) + Math.hypot(b[0] - p[0], b[1] - p[1])) / 5));
+          for (let e = 0; e < n; e++) { const u = e / n, w = 1 - u; V.push([w * w * a[0] + 2 * w * u * p[0] + u * u * b[0], w * w * a[1] + 2 * w * u * p[1] + u * u * b[1]]); } } V.push(q.slice(-2));
+        const E = V.map((p, k) => { const a = V[Math.max(0, k - 1)], b = V[Math.min(V.length - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, n = nrNear(p[0], p[1]), w = 0.8 + 0.4 * crH(p[0], p[1], 201);
+          return { p, nx: -(b[1] - a[1]) / l * w, nz: (b[0] - a[0]) / l * w, on: nrDist(p[0], p[1]) < 75 && !(n.i >= 0 && n.dd < 4) && !naCesti(p[0], p[1], 1.5) && !naPark(p[0], p[1], 1.5) }; });
+        for (let k = 0; k + 1 < E.length; k++) { const A = E[k], B = E[k + 1]; if (!A.on || !B.on) continue;
+          for (const [w, h, col] of [[1.3, 0.05, [0.5, 0.45, 0.3]], [0.7, 0.09, [0.43, 0.6, 0.65]]])
+            lay(pk.get(A.p[0], A.p[1]), [[A.p[0] + A.nx * w, A.p[1] + A.nz * w], [B.p[0] + B.nx * w, B.p[1] + B.nz * w], [B.p[0] - B.nx * w, B.p[1] - B.nz * w], [A.p[0] - A.nx * w, A.p[1] - A.nz * w]], col, (p) => [p[0], nrGround(p[0], p[1]) + h, p[1]]);
+          for (const f of [0, 0.5]) nrLate.push([lerp(A.p[0], B.p[0], f), lerp(A.p[1], B.p[1], f), 2]); nPr.potok = (nPr.potok || 0) + 1; } }
       for (const { p } of bazeni) {
         const cx = p.reduce((a, b) => a + b[0], 0) / p.length, cz = p.reduce((a, b) => a + b[1], 0) / p.length, g = scen.get(cx, cz), y = Math.max(...p.map(e => nrGround(e[0], e[1]))) + 0.06, m = p.length;
         let ar = 0; for (let k = 0; k < m; k++) { const a = p[k], b = p[(k + 1) % m]; ar += a[0] * b[1] - b[0] * a[1]; } const sg = ar > 0 ? 1 : -1;
@@ -960,6 +977,16 @@
         }
       }
       for (const [x, z] of lone) { const hq = crH(x, z, 151), hgt = 8 + hq * 4, cv = 0.9 + crH(x, z, 152) * 0.2; tk[1].add(x, nrGround(x, z) - 0.1, z, hq * TAU, hgt * 0.95, hgt, [cv, cv, cv * 0.95]); nrShade(x, z, hgt * 0.95 * CR0[1], 1); nTrees++; }   // the single trees on the map
+      // the woods round the fans' camps: their one big circle (exclPush above) keeps the forest's draws off, though the map has woods there. Spruce and beech between the
+      // tents and the cars, on hashed spots (no draws from R: the forest elsewhere stays as it is), clear of the crowd, the camp and everything else that stands there
+      const cset = new Set(camps), other = (x, z, m) => { for (const e of eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)) || []) if (!cset.has(e) && Math.hypot(x - e.x, z - e.z) < e.r + m) return true; return tabor.some(e => Math.hypot(x - e[0], z - e[1]) < e[2] + m); };
+      let nCamp = 0;
+      for (const e of camps) for (let a = Math.ceil((e.x - e.r) / 6.8); a * 6.8 < e.x + e.r; a++) for (let b = Math.ceil((e.z - e.r) / 6.8); b * 6.8 < e.z + e.r; b++) {
+        const x = (a + (crH(a, b, 211) - 0.5) * 0.8) * 6.8, z = (b + (crH(a, b, 212) - 0.5) * 0.8) * 6.8; if (Math.hypot(x - e.x, z - e.z) > e.r || camps.find(q => Math.hypot(x - q.x, z - q.z) < q.r) !== e || nrLC(x, z) !== 1 || crH(a, b, 213) > 0.9) continue;
+        const n = nrNear(x, z), hq = crH(a, b, 214); if ((n.i >= 0 && n.dd < 8.5) || other(x, z, 1)) continue;
+        const sp = P.n1(x * 2.2 + 500, z * 2.2) < 0.55 ? 0 : 1, hgt = sp ? 8.5 + hq * 4.5 : 10 + hq * 5.5, cv = 0.86 + crH(a, b, 215) * 0.28;
+        if (plant(sp, nrDist(x, z) > 45, x, nrGround(x, z) - 0.1, z, crH(a, b, 216) * TAU, hgt * (sp ? 1.05 : 1), hgt, [cv, cv, cv])) nCamp++; }
+      nPr.camp = nCamp;
       for (const side of [-1, 1]) for (let d = 17930; d < 19560; d += 13) {   // Döttinger Höhe: a row of poplars and beech along the field edge, both sides
         const [x, z] = onSide(sAt(d + (crH(d, side, 61) - 0.5) * 6), side, 15 + crH(d, side, 62) * 5); if (nrLC(x, z) === 1 || excluded(x, z) || !clear(x, z, 2)) continue;
         const hq = crH(d, side, 63), pop = hq < 0.6, hgt = pop ? 15 + hq * 9 : 10 + hq * 4, cv = 0.9 + crH(d, side, 64) * 0.2;
