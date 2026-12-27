@@ -52,3 +52,28 @@ V vsaki sliki: levo prej, v sredini potem, desno označena razlika.
 | Llogara, Albanija (5503 m) | zima | [prej / potem](sled-ograje/llogara-5503m-zima.webp) |
 | Krásna Hôrka, Slovaška (552 m) | NIZKA | [prej / potem](sled-ograje/krasnahorka-552m-nizka.webp) |
 | Savusavu, Fidži (716 m) | NIZKA | [prej / potem](sled-ograje/savusavu-716m-nizka.webp) |
+
+## Rastje (`grafika/rastje-2512`)
+
+Drevesa, grmi in šopi trave dobijo naravnejše oblike po vrstah (iglavci, listavci, palme, podrast) namesto gladkih stožcev in kock.
+Na NIZKI ostanejo drevesa in grmi stari (da slika ni počasnejša), novi so samo šopi trave in nizka podrast.
+Zamrznjene proge se ne spremenijo. V vsaki sliki: levo prej, v sredini potem, desno označena razlika.
+
+| Proga | Kdaj | Slika |
+|---|---|---|
+| Nürburg, Nemčija (2398 m) | dan | [prej / potem](rastje/nring-2398m-dan.webp) |
+| Nürburg, Nemčija (898 m) | dan | [prej / potem](rastje/nring-898m-dan.webp) |
+| Canaries, Sveta Lucija (1198 m) | dan | [prej / potem](rastje/canaries-1198m-dan.webp) |
+| Koli, Finska (1500 m) | dan | [prej / potem](rastje/koli-1500m-dan.webp) |
+| Savusavu, Fidži (714 m) | dan | [prej / potem](rastje/savusavu-714m-dan.webp) |
+| Izoard, Francija (2124 m) | dan | [prej / potem](rastje/izoard-2124m-dan.webp) |
+| Pikes Peak, ZDA (2500 m) | dan | [prej / potem](rastje/pikes-2500m-dan.webp) |
+| Livorno, Italija (799 m) | dan | [prej / potem](rastje/livorno-799m-dan.webp) |
+| Šipka, Bolgarija (1498 m) | dan | [prej / potem](rastje/sipka-1498m-dan.webp) |
+| London, Anglija (1000 m) | dan | [prej / potem](rastje/london-1000m-dan.webp) |
+| Nürburg, Nemčija (898 m) | jesen | [prej / potem](rastje/nring-898m-jesen.webp) |
+| Nürburg, Nemčija (898 m) | NIZKA: stara drevesa, novi šopi | [prej / potem](rastje/nring-898m-nizka.webp) |
+| Canaries, Sveta Lucija (1198 m) | NIZKA: stara drevesa, novi šopi | [prej / potem](rastje/canaries-1198m-nizka.webp) |
+| Koli, Finska (1500 m) | NIZKA: stara drevesa, novi šopi | [prej / potem](rastje/koli-1500m-nizka.webp) |
+| Monte Carlo, Monako (798 m) | zamrznjena: brez razlike | [prej / potem](rastje/monaco-798m-zamrznjena.webp) |
+| Beartooth, ZDA (1500 m) | zamrznjena: brez razlike | [prej / potem](rastje/beartooth-1500m-zamrznjena.webp) |
