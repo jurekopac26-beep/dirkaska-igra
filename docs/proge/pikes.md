@@ -301,7 +301,7 @@ Samo videz in samo asfalt (`pikes`); makadam (`pikesg`) ostane, kot je. Os, šir
 - **Tabla vrha** (2. krog, `becab9b15`) je preverjena v suhem, dežju in ponoči: napis je berljiv, sprememb ni.
 - **Stranska cesta pri 350 m**: kamen na posnetku stoji 1,2 m zunaj roba makadama, zato ostane.
 
-**Čaka odločitev uporabnika**: viseče skale ob cesti (sliki in opis: »Viseče skale«, spodaj). Potok pri 3564 m: odločeno A, 24. 12.: potok, prepust in tabla ostanejo.
+**Odločeno**: viseče skale ob cesti so vsajene v breg (27. 12.; »Viseče skale«, spodaj). Potok pri 3564 m: odločeno A, 24. 12.: potok, prepust in tabla ostanejo.
 
 **Vir**: lega cest, odstavališč in ribnika © OpenStreetMap contributors (ODbL 1.0), zasluge so v `README.md`. Barve so ocena.
 
@@ -373,15 +373,23 @@ Zadnji pregled obeh cest iz kamere za avtom, podnevi in v dežju. Spremenjena st
 | spoji v živi skali | ostre temne črte | mehkejši |
 | pešpot ob makadamu | svoja ploskev nad tlemi | v snovi tal, kot na asfaltni cesti |
 
-**Meritve** (NIZKA, 844 × 390, isti stroj, prej → zdaj): asfaltna cesta 159 → 151 klicev, 585 → 616 tisoč oglišč (največ 819); makadam 160 → 142 klicev, 644 → 660 tisoč oglišč (največ 859). Čas slike v programskem izrisu na 900, 3700, 4100 in 5300 m je v mejah meritve enak. Vzorce za gozdna tla, melišče in sneg senčilnik bere samo tam, kjer ta tla ležijo.
+**Meritve** (NIZKA, 844 × 390, isti stroj, prej → zdaj): asfaltna cesta 159 → 151 klicev, 585 → 628 tisoč oglišč (največ 839); makadam 160 → 143 klicev, 644 → 673 tisoč oglišč (največ 881, meja 900). Čas slike v programskem izrisu na 900, 3700, 4100 in 5300 m je v mejah meritve enak. Vzorce za gozdna tla, melišče in sneg senčilnik bere samo tam, kjer ta tla ležijo.
 
-**Ostaja**: podolgovata svetla brežina pri 5900 m na makadamu, zelenkast sneg na desni brežini pri 5800 m, svetla pasova ob robu makadama (snov ceste). **Vprašanje za uporabnika** (nespremenjeno do odgovora): viseče skale. Potok pri 3564 m ni več vprašanje: odločeno A, 24. 12.: potok, prepust in tabla ostanejo.
+**Ostaja**: podolgovata svetla brežina pri 5900 m na makadamu, zelenkast sneg na desni brežini pri 5800 m, svetla pasova ob robu makadama (snov ceste). Viseče skale so odločene (spodaj). Potok pri 3564 m ni več vprašanje: odločeno A, 24. 12.: potok, prepust in tabla ostanejo.
 
-### Viseče skale (vprašanje, 27. 12.)
+### Viseče skale (odločeno, 27. 12.)
 
-Na strmih bregovih ob cesti skale na spodnji strani visijo nad tlemi. Do 30 m od ceste jih več kot 1 m visi 92 na `pikes` in 107 na `pikesg`. Najbolj očitno je pri **5640 m** na asfaltu, desni zasneženi breg.
+Na strmih bregovih ob cesti so skale na spodnji strani visele nad tlemi, najbolj očitno pri **5640 m** na desnem zasneženem bregu. Odločitev uporabnika 27. 12. (vprašanje 709, možnost A): **skale v bregu**.
 
-- **A**: kot zdaj (ta veja). Slika `skale/skale-A.jpg` na veji `slike/pikes-2712`.
-- **B**: skale so vsajene v breg, mehka senca leži tam, kjer skala pride iz tal. Slika `skale/skale-B.jpg`, koda samo na veji `poskus/pikes-skale-2712`. Več kot 1 m jih visi še 49 in 63.
+- Skale, ki ne določajo roba trka (336 na `pikes`, 325 na `pikesg`), so spuščene v breg; zložene skale sedejo globlje.
+- Skale, ki rob trka določajo (26 in 29), ostanejo na svojem mestu in so v barvi kamna podaljšane do tal.
+- Ob vznožju drugih leži ozko in enakomerno podnožje iz snega ali melišča.
 
-V B se rob trka ne spremeni (`tools/pikes-hribi.mjs --check` zelen), ker skale ob nasipih, na katere avto lahko zapelje, ostanejo kot zdaj: na sliki B sta to spodnji skali desno. Če bi premaknili še te, bi bilo treba `def.hills` izračunati znova. Največ oglišč na sliko: `pikes` 831 tisoč, `pikesg` 873 tisoč (A: 859 tisoč), meja 900 tisoč.
+Skale, ki do 30 m od ceste visijo več kot 1 m (pregledanih 2499 na `pikes` in 2338 na `pikesg`):
+
+| | prej | vmesni poskus | zdaj |
+|---|---|---|---|
+| `pikes` | 35 | 9 | 0 |
+| `pikesg` | 42 | 11 | 0 |
+
+Največ, kar še visi, je 0,9 m. Rob trka in `def.hills` sta nespremenjena (`tools/pikes-hribi.mjs --check` zelen). Slike na veji `slike/pikes-2712`, mapa `skale/`: `skale-5640-A.jpg` (prej) in `skale-5640-C.jpg` (zdaj), enako za 5655 m in `skale-pikesg-5640`.

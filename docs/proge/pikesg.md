@@ -111,7 +111,7 @@ Napake, opažene ob tretji fazi okolice (površina je del te naloge), odpravljen
 
 ## Sedmi krog videza (27. 12. 2026, veja `proge/pikes-demo-7-2712`)
 
-Skupaj z asfaltno cesto (`docs/proge/pikes.md`, »Sedmi krog videza«). Na makadamu je najbolj viden grušč s kamni namesto gladkih zelenkastih tal nad gozdno mejo (3700 m), sneg brez belih trikotnikov (5200 m) in pešpot v snovi tal.
+Skupaj z asfaltno cesto (`docs/proge/pikes.md`, »Sedmi krog videza«). Na makadamu je najbolj viden grušč s kamni namesto gladkih zelenkastih tal nad gozdno mejo (3700 m), sneg brez belih trikotnikov (5200 m) in pešpot v snovi tal. Viseče skale ob cesti so vsajene v breg (odločitev 27. 12., »Viseče skale« v `docs/proge/pikes.md`).
 
 ## Vir
 
