@@ -112,3 +112,11 @@ Odločitev uporabnika (4 B). Slika pred | po: `docs/slike/izoard/serpentina-1080
 - **Rekordi** začnejo znova (`recId: 'izoard3'`). **Medalje** so izmerjene znova na enak način: avtopilot 182,3 s na suhem in 217,7 s v dežju. Število tekmecev (do 95) in čas trka v testih (`CRASH_AT`) sta enaka.
 - **Zemljevid v meniju** je pri serpentini narisan znova. Prelet, posnetek ovinka in široka slika v meniju so še s staro serpentino.
 - **Risanje**: 171 klicev in 405 tisoč oglišč na sličico (pred serpentino 181 in 436), največ 216 in 486 tisoč (prej 252 in 557).
+
+## Rob ceste (27. 12. 2026, krog videza 1: obcestje)
+Samo risanje (`js/world-izoard-obcestje.js`); vožnja, os, višine, bankina in ograje so enake. Slike pred in potem: veja `slike/izoard-2712`.
+- **Prej**: ob asfaltu enakomeren rjav pas z ostrim robom, na bankini ostro izrezane sive, rumene in oranžne lise (skupna datoteka `js/world-chase-bt46.js`; to je izvor lis, ki je bil prej odprto vprašanje) in rumeni stožci trave.
+- **Zdaj**: ob asfaltu apnenčast gramoz z nazobčanim robom, na notranji strani ovinkov in na melišču širši. Od ograje proti cesti raste trava, v gozdu zelena, višje suha, na melišču je skoraj ni. Ob vznožju brežin je plitva vlažna mulda. Lise so mehke in v barvi tal, stožci so šopi bilk.
+- **Kako**: prosojne ploskve ležijo na narisani bankini, ena mreža na 256 m in ena slika, narisana v kodi. Kavlja skupnih datotek (`chaseBt.mehka`, `chaseBt.snop`) sta nastavljena samo med gradnjo te okolice, skupne datoteke niso spremenjene. Drevesa in skale so na istih mestih.
+- **Po virih**: apnenec, melišča, macesnov gozd in suhi pašniki so iz raziskave zgoraj. Širina gramoza, šopi in mulda so približek: OpenStreetMap ob tej cesti nima podatkov o bankini ali jarkih.
+- **Risanje, NIZKA** (`perf.test.mjs`): 163 klicev in 506 tisoč oglišč na sličico (prej 161 in 476), največ 191 in 590 tisoč (prej 189 in 560), JS 2,7 ms (enako). Čas sličice (risanje v programskem izrisovalniku, izmenično prej in potem): 189 in 196 ms, razlika je manjša od razpršenosti med zagoni.

@@ -176,6 +176,10 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const r12 = rd('js/world-realizem12.js'), iz = r12.slice(r12.indexOf('\n    izoard: {'), r12.indexOf('\n  };', r12.indexOf('\n    izoard: {')));
   check('markings: no centre line before the col, the cycle lane\'s line as OpenStreetMap has it (right, left between the two bridges, right on the second one); the roadside furniture not drawn twice',
     nc && +nc[1] === 4879 && cyc === '-160 2365 1, 2365 3527 -1, 3527 3545 1' && +nc[1] < T.finishS - T.startS && /walls: \[/.test(iz) && !/\bpts:/.test(iz), `centre line from ${nc && nc[1]} m, cycle lane ${cyc}`);
+  // the roadside (docs/proge/izoard.md, »Rob ceste«): only drawn, after all the extras, and the shared edge files' hooks put back for the next world
+  const rob = rd('js/world-izoard-obcestje.js');
+  check('roadside: gravel, grass and channel lie on the drawn verge (its own see-through meshes, no depth written), the shared hooks set only while the extras run, no even strip',
+    /depthWrite: false, polygonOffset: true/.test(rob) && /finally \{ if \(B && dec\) \{ B\.mehka = old\[0\]; B\.snop = old\[1\]; \} \}/.test(rob) && /LK\.shoulderAt = \(\) => 0;/.test(rob) && !/T\.(hy|px|pz|w)(\[[^\]]*\])? [-+*]?= /.test(rob));
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
