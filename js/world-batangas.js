@@ -51,7 +51,7 @@
       cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, LF[q % 4], R, 0.22, 0.5, 1.12, !far));
     } else {
       const cl = far ? [[0, 0.45, 0, 0.5, 0.8]] : [[0.12, 0.42, 0.05, 0.42, 0.8], [-0.16, 0.38, -0.06, 0.38, 0.8], [0.02, 0.5, -0.18, 0.34, 0.8]];
-      cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, q % 2 ? [0.25, 0.32, 0.15] : [0.31, 0.36, 0.17], R, 0.28, 0.55, 1.08, false));
+      cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, q % 2 ? [0.25, 0.32, 0.15] : [0.31, 0.36, 0.17], R, 0.2, 0.45, 1.12, q === 0 && !far && !(API.LOD && API.LOD.tier === 0)));   // (the top clump finer; on NIZKA as plain as the others)
     }
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
@@ -554,6 +554,46 @@
     m.name = 'batangas tyre tracks'; m.renderOrder = -1; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); st.ruts = nT; st.rutsV = g.P.length / 3;
   }
 
+  // the foot of the rails and walls, where no mower reaches: a band of dry, dusty ground under them and clumps of long grass, higher and closer in
+  // patches, along both faces; not by the pit road nor on the side roads. In eight parts of the lap (out of view: not drawn); on NIZKA a fifth
+  // of the clumps, four blades each. The clumps: eight blades leaning out, lit like the ground
+  function btFoot(o, st) {
+    const { root, naCesti, vergeAt } = o, T = API.T, P = BT_P, low = API.LOD && API.LOD.tier === 0, R = rng(6173), NP = 8, step = low ? 2.4 : 0.5, bs = low ? 6 : 2.5; if (!P) return;
+    const gs = Array.from({ length: NP }, () => [new GB(false, true), new GB(false, true)]), n1 = Math.floor(T.len / step), D = [0.3, 0.22, 0.14];
+    st.foot = 0;
+    for (const side of [-1, 1]) {
+      const br = side > 0 ? T.br : T.bl, pt = (i, d, up) => { const l = side * (br[i] + d); return [T.px[i] + T.nx[i] * l, T.hy[i] + vergeAt(i, side, br[i] + d) + up, T.pz[i] + T.nz[i] * l]; };
+      const ok = (i) => { const l = side * br[i], x = T.px[i] + T.nx[i] * l, z = T.pz[i] + T.nz[i] * l; return !btByPit(x, z) && !naCesti(x, z, 0.5); };
+      let pv = null;
+      for (let q = 0; q * bs <= T.len; q++) {   // the band (on NIZKA in longer pieces and on the road's side only)
+        const i = T.idx(q * bs % T.len), u = P.n3(T.px[i] * 2.3 + side * 31, T.pz[i] * 2.3), a = 0.42 + 0.34 * u, on = ok(i), row = on ? [pt(i, -0.75 - 0.5 * u, 0.02), pt(i, -0.1, 0.02), pt(i, 0.35, 0.02), pt(i, 1.2, 0.02)] : null, c = [[...D, 0], [...D, a], [...D, a], [...D, 0]];
+        if (row && pv) { const g = gs[Math.min(NP - 1, Math.floor(q * bs / T.len * NP))][0];
+          for (let k = 0; k < (low ? 2 : 3); k++) for (const [A, B, C, cA, cB, cC] of [[pv.row[k], pv.row[k + 1], row[k + 1], pv.c[k], pv.c[k + 1], c[k + 1]], [pv.row[k], row[k + 1], row[k], pv.c[k], c[k + 1], c[k]]]) {
+            const y = (B[2] - A[2]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[2] - A[2]); if (y < 0) g.tri(A, C, B, cA, cC, cB); else g.tri(A, B, C, cA, cB, cC); } }
+        pv = row ? { row, c } : null;
+      }
+      for (let q = 0; q < n1; q++) {   // the clumps
+        const s = (q + R()) * step, r1 = R(), r2 = R(), r3 = R(), i = T.idx(s % T.len), x0 = T.px[i], z0 = T.pz[i], w = sstep(0.3, 0.62, P.n4(x0 * 2.6 + side * 57, z0 * 2.6 + 19));
+        if (r1 > 0.12 + 0.88 * w || !ok(i)) continue;
+        const d = r2 < 0.62 ? -0.32 + 0.3 * r3 : 0.15 + 0.45 * r3, b = pt(i, d, -0.02), h = (0.26 + 0.4 * w) * (0.7 + 0.6 * R()), sz = (low ? 1.4 : 1) * (0.3 + 0.2 * w + 0.16 * R()), a0 = R() * TAU, dry = clamp(btDryF(b[0], b[2]) * 0.7 + 0.45 * R(), 0, 1), v = 0.8 + 0.4 * R();
+        b[0] += T.tx[i] * (R() - 0.5) * 2; b[2] += T.tz[i] * (R() - 0.5) * 2;
+        const lo = [lerp(0.2, 0.32, dry) * v, lerp(0.25, 0.27, dry) * v, lerp(0.08, 0.13, dry) * v, 1], hi = [lerp(0.32, 0.55, dry) * v, lerp(0.42, 0.5, dry) * v, lerp(0.13, 0.27, dry) * v, 1], g = gs[Math.min(NP - 1, Math.floor((s % T.len) / T.len * NP))][1];
+        for (let k = 0, n = low ? 4 : 8; k < n; k++) {   // (its face up: the camera is always above it)
+          const a = a0 + k / n * TAU + (R() - 0.5) * 1.1, c = Math.cos(a), e = Math.sin(a), wd = sz * (low ? 0.28 : 0.17), hh = h * (0.7 + 0.6 * R()), t = 0.45 + 0.6 * R(), ox = b[0] + (R() - 0.5) * sz * 1.1, oz = b[2] + (R() - 0.5) * sz * 1.1, tn = 0.8 + 0.4 * R();
+          g.tri([ox - e * wd, b[1] + h * 0.1, oz + c * wd], [ox + c * sz * t, b[1] + hh, oz + e * sz * t], [ox + e * wd, b[1] + h * 0.1, oz - c * wd], lo, [hi[0] * tn, hi[1] * tn, hi[2] * tn, 1], lo);
+        }
+        st.foot++;
+      }
+    }
+    const mb = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), mt = new THREE.MeshLambertMaterial({ vertexColors: true });
+    st.footV = 0;
+    gs.forEach((pr, k) => pr.forEach((g, j) => {
+      if (!g.P.length) return;
+      const geo = g.geometry(), N = geo.attributes.normal; for (let q = 0; q < N.count; q++) N.setXYZ(q, 0, 1, 0);
+      const m = new THREE.Mesh(geo, j ? mt : mb); m.name = j ? 'batangas long grass' : 'batangas barrier foot'; if (!j) m.renderOrder = -1; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); st.footV += g.P.length / 3;
+    }));
+  }
+
   // LK.extra: the service roads, the links, the houses and the huts by the circuit (OSM outlines: btHouse), the horizon; before the crowds and the
   // trees, which keep clear of them. A hut whose outline lies inside the game's barriers (two, on the wide run-offs at 0.35 and 3.03 km:
   // the cars drove through them) stands straight behind the barrier
@@ -565,6 +605,7 @@
     btWays(o, sk.svc || [], 2.5, [0.92, 0.82, 0.74], tex.asphalt, 'batangas service roads', st, (rb) => btTrench(o, rb, st));
     btWays(o, sk.trk || [], 1.75, [0.7, 0.55, 0.58], tex.sand, 'batangas dirt tracks', st, (rb) => btYard(rb));
     btLink(o, st);
+    btFoot(o, st);
     const b6 = sk.bld || [];
     for (let k = 0; k < b6.length; k += 6) {
       if (b6[k] === 62.9 && b6[k + 1] === -60.2) continue;   // (the third of the pit buildings: a garage of the complex, LK.pitGaps)
@@ -598,7 +639,8 @@
     const T = API.T, P = BT_P, j = ((Math.round(i) % T.N) + T.N) % T.N; if (!P) return c;
     const x = T.px[j] + side * 40, z = T.pz[j], u = P.n3(x * 1.7, z * 1.7), r = sstep(0.55, 0.75, P.n4(x * 1.1 + 210, z * 1.1 - 35)), v = 0.9 + 0.2 * u;
     const A = k === 0 ? [[0.47, 0.46, 0.44], [0.31, 0.3, 0.29], [0.5, 0.49, 0.46], [0.58, 0.56, 0.53], [0.46, 0.45, 0.42]] : [[0.36, 0.33, 0.28], [0.5, 0.48, 0.42], [0.54, 0.52, 0.46], [0.58, 0.56, 0.5], [0.52, 0.5, 0.45]], D = k === 0 ? [0.4, 0.26, 0.18] : [0.34, 0.33, 0.27];
-    return A.map(e => e.map((q, n) => lerp(q, D[n], 0.45 * r) * v));
+    const f = Math.sin(Math.floor(j * T.ds / 4) * 12.9898 + side * 78.233) * 43758.5453, h = f - Math.floor(f), w = v * (0.86 + 0.26 * h), rr = clamp(0.45 * r + (h > 0.8 ? 0.3 : 0.08 * h), 0, 0.7);   // (each 4 m panel its own age: some duller, one in five rusty; the red earth splashed up its foot)
+    return A.map((e, m) => e.map((q, n) => lerp(lerp(q, D[n], rr) * w, [0.36, 0.24, 0.16][n], m === 0 ? 0.55 : m === 1 ? 0.25 : 0)));
   }
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)

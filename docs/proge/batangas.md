@@ -100,5 +100,11 @@ Dirkališče na planoti province Batangas južno od Manile pri Rosariu, v pravi 
   - *Primerjava s fotografijami ni bila mogoča:* strežnik slik Wikimedia Commons je prenos zavrnil po svojih pravilih, drugi strežniki fotografij so zunaj dovoljenega omrežja. Neogledane ostajajo »BRC drag.jpg« (CC BY 4.0), »Batangas Racing CIrcuit Starting Line.jpg«, »Batangas Racing Circuit Corner.jpg« (CC BY-SA 4.0) in »Batangasjf7824 16.JPG«, »17.JPG« (CC BY-SA 3.0).
   - *Izris* (`perf.test.mjs`, telefon, NIZKA): prej 212 klicev (največ 241) in 711 tisoč oglišč (največ 757 tisoč), 1,92 ms JS na sliko; potem 214 (244), 735 (781) in 1,77 ms.
   - *Slike pred/po:* veja `slike/batangas-2712`. *Golden:* potreben za `batangas`.
+- **Posodobitev 27. 12. 2026 (krog 3: drobnarije ob ograji):** samo izris v `js/world-batangas.js`; os, višine, ograje in oprijem so enaki.
+  - *Vznožje ograj:* ob ograjah in zidovih je pas suhe, prašne zemlje in šopi dolge trave, ki je kosilnica ne doseže (`btFoot`); ob boksih in čez stranske ceste ju ni. Gostota in višina šopov sta **ocena**.
+  - *Jeklena ograja:* vsak 4-metrski kos je svoje starosti, vsak peti rjast, spodnji vrsti umazani od rdeče zemlje (`btBarTone`); **ocena**.
+  - *Grmi:* bolj okrogli in z mehkejšimi prehodi; oblika dreves ostaja po odločitvi »mehke krogle«.
+  - *Izris* (`perf.test.mjs`, telefon, NIZKA): prej 214 klicev (največ 244) in 735 tisoč oglišč (največ 781 tisoč), 1,77 ms JS na sliko; potem 226 (255), 776 (828) in 1,82 ms. Meja proge je 837 tisoč, zato za naslednje kroge skoraj ni prostora za nova oglišča. Na NIZKA je trava redkejša in pas preprostejši.
+  - *Slike pred/po:* veja `slike/batangas-2712`. *Golden:* potreben za `batangas`.
 - **Viri raziskave:** Copernicus DEM GLO-30 (ploščice N13–N14, E120–E121), ESA WorldCover 2021, © OpenStreetMap (ODbL 1.0); vsi so že v »Zaslugah« v `README.md`.
 - **Table razdalj pred ovinki** (300, 200, 100 m; `tableEnkrat` v `js/world-batangas.js`): en niz na ovinek in nobene table čez drug počasen ovinek; ostane 11 od 21 tabel skupnega graditelja (3 podvojene, 7 čez sosednji ovinek). Tri ob široki asfaltni coni (200 m pri 1.070 m, 300 in 200 m pri 3.038 in 3.138 m) stojijo tik ob stezi, 3,4 m od asfalta, in ne pri ograji (O-23-17). Ostala scena, rob trka in vožnja so enaki.
