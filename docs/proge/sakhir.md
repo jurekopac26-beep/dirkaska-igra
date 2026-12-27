@@ -154,6 +154,17 @@ Navodilo: komentar 8121472508 na #2308. Primerjava s fotografijami z odprto lice
 - Obremenitev (844×390): NIZKA največ 207 klicev in 439,8 tisoč oglišč (prej 207 in 437,0 tisoč), VISOKA 261 in 821,6 tisoč (prej 261 in 809,4 tisoč).
 - Slike prej in potem: veja `slike/sakhir-2712`.
 
+## Krog 3 videza (27. 12. 2026)
+
+Sledi vožnje in vetra (`skSledi`), samo videz: ena nova lastnost oglišč (`skRob1`), brez novih teles in klicev risanja. Razporeditev in moč sta **ocena**; vir pove samo, da veter na progo nosi pesek (spletni povzetek, stran ni bila prebrana).
+
+- **Robniki:** temne sledi gum v pasovih, največ na notranji polovici, stiki med bloki, pesek na zunanjem robu.
+- **Barva na tleh** (zeleni pas, imena na izletnih conah): obrabljena do asfalta v drobnih krpah; bele črte obrabljene precej manj.
+- **Rob ceste:** napihan pesek v krpah na zunanjih 0,35 do 2,25 m; v dežju ga je manj in je temnejši.
+- Nespremenjeno: pas ob progi (671), sedeži (670), trasa, višine, trki in oprijem (pesek na cesti ne vpliva na vožnjo).
+- Obremenitev (844×390): enaka kot po krogu 2, NIZKA največ 207 klicev in 439,8 tisoč oglišč, VISOKA 261 in 821,6 tisoč.
+- Slike prej in potem: veja `slike/sakhir-2712`.
+
 ## Dan dirke (9. 12. 2026, P988; možnost C v #1625, odločitev 17.45)
 
 - Prostih (licenciranih) fotografij dneva dirke na Wikimedia Commons ni, zato samo opis po virih: formula1.com, »Hidden heroes: the marshals who make Bahrain happen« (prostovoljni redarji v oranžnem, 1155 v letu 2015); gdnonline (zdravniška ekipa 90 ljudi, 7 reševalnih vozil, 2 helikopterja); fia.com 2023 in gdnonline 2019 (150 gasilcev, 100 redarjev za odvoz).
