@@ -57,3 +57,11 @@ Okna z odsevom in zavesami, pas zemlje ob hišah.
 Hiše ob priključku: pas zemlje, okna, temnejši zid pod napuščem.
 
 ![3110 m, dež, prej in potem](slike/savusavu-2712/3110m-dez-prej-potem.webp)
+
+## Vprašanje: sonce po pravi legi kraja
+
+Levo zdaj, desno poskus s poljem `sonce` (21. 6.; igra za prave proge nariše pozno popoldne z nizkim soncem). Poskusa na delovni veji ni.
+
+![2300 m, sonce zdaj in po legi kraja](slike/savusavu-2712/vprasanje-sonce-2300m.webp)
+
+![3110 m, sonce zdaj in po legi kraja](slike/savusavu-2712/vprasanje-sonce-3110m.webp)
