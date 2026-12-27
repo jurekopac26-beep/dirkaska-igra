@@ -31,11 +31,13 @@
     // café by the road
     mapileng: {
       seed: 5311, dan: 'mapilengDan', dust: [0.56, 0.52, 0.45],
-      pal: { grass: [0.45, 0.52, 0.28], dry: [0.6, 0.58, 0.4], soil: [0.5, 0.42, 0.32], shrub: [0.3, 0.4, 0.2], tree: [0.22, 0.33, 0.17],
-        field: [0.47, 0.56, 0.25], field2: [0.64, 0.6, 0.38], wall: [0.62, 0.62, 0.6], built: [0.6, 0.58, 0.54], bare: [0.6, 0.6, 0.58],
-        rock: [0.64, 0.64, 0.62], rock2: [0.5, 0.51, 0.5], path: [0.56, 0.5, 0.4], verge: [0.5, 0.47, 0.41], karst: 0.75 },
+      // (round 2 of the look, by openly licensed photographs of the pass: a deep green under dense scrub, not a dry meadow; the bank: the raw cut behind the ditch)
+      pal: { grass: [0.32, 0.43, 0.24], dry: [0.47, 0.51, 0.32], soil: [0.47, 0.41, 0.31], shrub: [0.21, 0.33, 0.18], tree: [0.17, 0.29, 0.15], bank: [0.56, 0.52, 0.41],
+        field: [0.4, 0.52, 0.24], field2: [0.57, 0.56, 0.35], wall: [0.62, 0.62, 0.6], built: [0.6, 0.58, 0.54], bare: [0.6, 0.6, 0.58],
+        rock: [0.64, 0.64, 0.62], rock2: [0.5, 0.51, 0.5], path: [0.56, 0.5, 0.4], verge: [0.5, 0.47, 0.41], karst: 0.5, scrub: 0.75 },
+      scrub: { sp: 3, near: 75, share: 0.7, bare: 0.17, h: [0.6, 1.3] },   // (the dense low scrub by the road, over the mix below: a 3 m grid, its share in the closed patches and between them)
       far: (A, sl, q) => { const rk = Math.min(1, sstep(0.42, 0.85, sl) * 0.75), wood = sstep(1250, 1600, A) * 0.4;
-        let c = [0.41 + q * 0.05, 0.48 + q * 0.04, 0.3 + q * 0.03]; c = [lerp(c[0], 0.25, wood), lerp(c[1], 0.34, wood), lerp(c[2], 0.21, wood)];
+        let c = [0.32 + q * 0.05, 0.42 + q * 0.04, 0.27 + q * 0.03]; c = [lerp(c[0], 0.21, wood), lerp(c[1], 0.31, wood), lerp(c[2], 0.2, wood)];
         return [lerp(c[0], 0.6 + q * 0.06, rk), lerp(c[1], 0.6 + q * 0.05, rk), lerp(c[2], 0.57 + q * 0.04, rk)]; },
       wet: [0.2, 0.4, 0.35],   // (the Nho Quế down in its canyon: jade green, as it is seen from the pass)
       // the terraces of maize on the slopes between the limestone (no paddies on the dry karst: level strips of earth held by dry-stone walls of
@@ -50,7 +52,7 @@
       // by the road); sizes: over KS, for this look
       kinds: ['broad', 'shrub', 'tuft', 'maize'],
       sizes: { broad: { h: [4, 3.5], w: [0.85, 0, 0.6] }, shrub: { h: [1, 2], w: [0.45, 0.8, 0.9] } },
-      mix: { 0: [0.08, [0.012, 0.388, 0.6, 0]], 1: [0.42, [0.035, 0.865, 0.1, 0]], 2: [0.34, [0.02, 0.8, 0.18, 0]], 3: [0.05, [0.12, 0.88, 0, 0]],
+      mix: { 0: [0.3, [0.006, 0.784, 0.21, 0]], 1: [0.5, [0.03, 0.89, 0.08, 0]], 2: [0.46, [0.015, 0.845, 0.14, 0]], 3: [0.05, [0.12, 0.88, 0, 0]],
         4: [0.008, [0, 1, 0, 0]], 5: [0, [0, 1, 0, 0]], 6: [0.55, [0.004, 0.036, 0.06, 0.9]] },
       house: { cols: [[0.66, 0.56, 0.44], [0.72, 0.66, 0.56], [0.86, 0.85, 0.8]], roof: [0.34, 0.34, 0.36], flat: [0.56, 0.55, 0.52], gable: 0.85, tall: 0.15 },
       words: { start: 'XUẤT PHÁT', finish: 'VỀ ĐÍCH', fin: 'MÃ PÍ LÈNG', title: 'MÃ PÍ LÈNG', sub: 'ĐỒNG VĂN · QL4C', cp: ['#1f4f8f', '#f7d116'], finBg: '#1d4f9a', ban: ['#c8261c', '#f7d116'] },
@@ -100,7 +102,25 @@
     const ca = S.cols[Math.floor(rpHash(k, 17) * n)], cb = S.cols[Math.floor(rpHash(k + 1, 17) * n)], t = sstep(0.8, 1, fr), sh = 0.86 + 0.18 * sstep(0, 0.7, fr);
     BCOL[0] = lerp(ca[0], cb[0], t) * sh; BCOL[1] = lerp(ca[1], cb[1], t) * sh; BCOL[2] = lerp(ca[2], cb[2], t) * sh; return BCOL;
   }
-  const BCOL = [0, 0, 0];
+  const BCOL = [0, 0, 0], krScrub = (x, z) => sstep(0.4, 0.6, API.VR.c4(x * 1.5 + 57, z * 1.5));   // (krScrub: where the scrub closes, 0-1, in patches: the ground's colour under it and the bushes themselves)
+  function krFarSplit(F) {   // the far view (irFar: one mesh, drawn whole wherever the camera looks) in 8 meshes by the compass round the corridor, all on the
+    // same vertices: the ones out of the picture aren't drawn. The nodes move with the camera, so each part's bounding sphere is measured again
+    // after every move (from all its nodes, so exact: between two moves they stand still). The picture stays the same
+    const m = F.mesh, g = m.geometry, I = g.index.array, P0 = F.P0, V = API.VR, cx = (V.bx0 + V.bx1) / 2, cz = (V.bz0 + V.bz1) / 2, NS = 8, L = Array.from({ length: NS }, () => []);
+    for (let k = 0; k < I.length; k += 3) { const a = I[k] * 3; L[Math.floor((Math.atan2(P0[a + 2] - cz, P0[a] - cx) / TAU + 1) * NS) % NS].push(I[k], I[k + 1], I[k + 2]); }
+    const parts = [];
+    for (const idx of L) { if (!idx.length) continue; let q = m;
+      if (parts.length) { q = new THREE.Mesh(new THREE.BufferGeometry(), m.material); for (const n in g.attributes) q.geometry.setAttribute(n, g.attributes[n]);
+        q.renderOrder = m.renderOrder; q.matrixAutoUpdate = false; q.name = m.name; q.onBeforeRender = m.onBeforeRender; m.add(q); }
+      q.geometry.setIndex(idx); q.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e9); q.frustumCulled = true; q.userData.v = Uint16Array.from(new Set(idx)); parts.push(q); }
+    F.upd = (F2, cam) => { const x = F2.cx, y = F2.cy, z = F2.cz, f = F2.cf; API.irFarUpdate(F2, cam); if (x === F2.cx && y === F2.cy && z === F2.cz && f === F2.cf) return;
+      const p = g.attributes.position.array;
+      for (const q of parts) { const J = q.userData.v, b = q.geometry.boundingSphere; let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9;
+        for (let k = 0; k < J.length; k++) { const v = J[k] * 3, a = p[v], c = p[v + 1], d = p[v + 2]; if (a < x0) x0 = a; if (a > x1) x1 = a; if (c < y0) y0 = c; if (c > y1) y1 = c; if (d < z0) z0 = d; if (d > z1) z1 = d; }
+        b.center.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); const o = b.center; let r = 0;
+        for (let k = 0; k < J.length; k++) { const v = J[k] * 3, a = p[v] - o.x, c = p[v + 1] - o.y, d = p[v + 2] - o.z, e = a * a + c * c + d * d; if (e > r) r = e; }
+        b.radius = Math.sqrt(r) + 1; } };
+  }
   function krCol(x, z, h, ny, dd) {   // ground colour (times the grey grit map), from the look's palette (LK.pal): the grass (lc 0) with patches of dry
     // grass and of bare soil, the shrubs (lc 2) and the trees (lc 1) darker, the fields (lc 6) in bands along the contours with their walls
     // between, the yards (lc 3) grey, the bare rock (lc 4); the limestone (pal.karst) showing through the grass in patches; on the steep faces
@@ -110,7 +130,7 @@
     const mix = (c, t) => { if (t > 0) { R = lerp(R, c[0], t); G = lerp(G, c[1], t); B = lerp(B, c[2], t); } };
     mix(C.dry, sstep(0.5, 0.82, m) * 0.5);
     mix(C.soil, sstep(0.66, 0.88, q) * 0.38);
-    mix(C.shrub, vrLCf(x, z, 2) * 0.7);
+    mix(C.shrub, Math.max(vrLCf(x, z, 2) * 0.7, C.scrub ? krScrub(x, z) * C.scrub : 0));
     const tr = vrLCf(x, z, 1); mix(C.tree, tr * 0.75);
     const fd = vrLCf(x, z, 6) * 0.85;
     if (fd > 0) { const fbd = C.fband, band = 0.5 + 0.5 * Math.sin(A / (fbd || 2.2) + P.c3(x, z) * 3), wall = sstep(0.82, 0.96, band) * 0.8 * (fbd ? sstep(330, 220, vrDist(x, z)) * sstep(0.68, 0.88, ny) : 1);   // (fband: closer bands, gone where the grid's 5 m and 10 m can't draw them: far out, on the steep)
@@ -130,7 +150,9 @@
       const ledge = sstep(0.5, 0.75, s5) * 0.4 * sstep(0.3, 0.5, ny);
       const rr = lerp(lerp(C.rock[0], C.rock2[0], alt) * k, R, ledge), rg = lerp(lerp(C.rock[1], C.rock2[1], alt) * k, G, ledge), rb = lerp(lerp(C.rock[2], C.rock2[2], alt) * k, B, ledge);
       R = lerp(R, rr, st); G = lerp(G, rg, st); B = lerp(B, rb, st); }
+    if (C.scrub && st > 0) mix(C.shrub, st * sstep(0.12, 0.3, ny) * sstep(0.42, 0.6, P.c4(x * 2.1 + 131, z * 2.1 + h * 0.8)) * 0.62);   // (the scrub holds on the steep too, in ragged patches between the rock)
     const pd = pathD(x, z); if (pd < 1.3) mix(C.path, sstep(1.3, 0.4, pd) * 0.7);
+    if (C.bank && dd < 15) { const n = vrNear(x, z), up = n.i >= 0 ? h - n.h : 0; if (up > 0.25) mix(C.bank, sstep(0.25, 0.8, up) * sstep(2.8, 1.3, up + (s5 - 0.5) * 2.4) * sstep(0.985, 0.93, ny) * 0.85); }   // (the cut above the ditch: raw earth and broken limestone, ragged at its top)
     if (dd < 1.8) mix(C.verge, sstep(1.8, 0.2, dd) * 0.45);
     SCOL[0] = R; SCOL[1] = G; SCOL[2] = B; return SCOL;
   }
@@ -249,7 +271,14 @@
       API.ROCK_SMOOTH = true; cyl(g, 0, -0.02, 0, 0.022, 0.4, 4, [0.38, 0.3, 0.24], null, 0.014);
       cone(g, 0, 0.22, 0, 0.26, 0.42, 6, [0.17, 0.27, 0.15], [0.2, 0.31, 0.17], 0); cone(g, 0, 0.45, 0, 0.2, 0.36, 6, [0.19, 0.3, 0.16], [0.22, 0.33, 0.18], 0); cone(g, 0, 0.66, 0, 0.13, 0.34, 6, [0.2, 0.32, 0.17], [0.24, 0.35, 0.19], 0);
     } else if (kind === 'shrub') {
-      API.ROCK_SMOOTH = true; ico(g, 0, 0.42, 0, 0.52, 0.8, [0.3, 0.4, 0.2], R, 0.4); ico(g, 0.28, 0.32, 0.16, 0.32, 0.85, [0.35, 0.44, 0.22], R, 0.4); ico(g, -0.24, 0.3, -0.18, 0.3, 0.8, [0.27, 0.36, 0.19], R, 0.4);
+      // (three blobs as ico's smooth ones, without the faces turned to the ground and those inside another blob: never seen, a third fewer)
+      const B = [[0, 0.42, 0, 0.52, 0.8, [0.3, 0.42, 0.22]], [0.28, 0.32, 0.16, 0.32, 0.85, [0.35, 0.47, 0.24]], [-0.24, 0.3, -0.18, 0.3, 0.8, [0.27, 0.38, 0.2]]], p = new THREE.IcosahedronGeometry(1, 0).attributes.position;
+      const inB = (q, b) => Math.hypot(q[0] - b[0], (q[1] - b[1]) / b[4], q[2] - b[2]) < b[3] * 0.92;
+      for (const b of B) { const jit = new Map(), at = (i) => { const k = [0, 1, 2].map(j => p.array[i * 3 + j].toFixed(3)).join(); if (!jit.has(k)) jit.set(k, 1 + (R() - 0.5) * 0.4); const u = b[3] * jit.get(k); return [b[0] + p.getX(i) * u, b[1] + p.getY(i) * u * b[4], b[2] + p.getZ(i) * u]; };
+        const nn = (q) => { const x = (q[0] - b[0]) / b[3], y = (q[1] - b[1]) / (b[3] * b[4] * b[4]), z = (q[2] - b[2]) / b[3], l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
+        const sc = (q) => { const k = 0.66 + 0.5 * clamp((q[1] - b[1]) / (b[3] * b[4]) * 0.5 + 0.5, 0, 1); return [b[5][0] * k, b[5][1] * k, b[5][2] * k]; };
+        for (let f = 0; f < p.count; f += 3) { const v = [at(f), at(f + 1), at(f + 2)]; if ((p.getY(f) + p.getY(f + 1) + p.getY(f + 2)) / 3 < -0.45 || B.some(o => o !== b && v.every(q => inB(q, o)))) continue;
+          g.triON(v[0], v[1], v[2], nn(v[0]), nn(v[1]), nn(v[2]), [b[0], b[1], b[2]], sc(v[0]), sc(v[1]), sc(v[2])); } }
     } else if (kind === 'tuft') {
       const gc = [[0.5, 0.52, 0.28], [0.58, 0.56, 0.32]], gt = [0.72, 0.66, 0.42];
       for (let k = 0; k < 7; k++) { const a = k / 7 * TAU + R() * 0.5; frond(0, 0, 0, a, 0.28 + R() * 0.12, 0.62, -0.3, 0.035, gc[k % 2], gt); }
@@ -483,7 +512,7 @@
       for (let k = 1; k < pr.length; k++) if (d <= pr[k][0]) { const o = side * d; return Math.max(lerp(pr[k - 1][1], pr[k][1], clamp((d - pr[k - 1][0]) / (pr[k][0] - pr[k - 1][0] || 1), 0, 1)), caGround(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) - T.hy[i]); }
       return -9; };
     const edgeTone = (i) => { let sd = 1; for (const u of SR.ustja) if (i * T.ds >= u[0] - T.ds && i * T.ds <= u[1] + T.ds) sd = u[2]; const o = sd * w, rl = T.rl[i];   // (the asphalt's tone at its edge on the mouth's side: shade below)
-      return (0.84 - 0.07 * Math.exp(-((o - rl - 0.9) ** 2) / 0.6) - 0.07 * Math.exp(-((o - rl + 0.9) ** 2) / 0.6)) * (0.95 + 0.1 * P.n2(T.px[i] * 0.5 + o, T.pz[i] * 0.5)); };
+      return 1.16 * (0.84 - 0.07 * Math.exp(-((o - rl - 0.9) ** 2) / 0.6) - 0.07 * Math.exp(-((o - rl + 0.9) ** 2) / 0.6)) * (0.95 + 0.1 * P.n2(T.px[i] * 0.5 + o, T.pz[i] * 0.5)); };
     const drzava = ((c) => World.cesta && World.cesta.CRTE && World.cesta.CRTE[c] ? c : null)(String(def.name || '').split(',').pop().trim());
     const srB = [];   // (the side roads' shoulders as built, for the lanes that leave them)
     const SR = World.cesta && World.cesta.stranske && def.stranske ? World.cesta.stranske(T, def.stranske, { tla: caGround, rob: vergeAt, ton: edgeTone, odprta: !!T.open, drzava: drzava || undefined, barva: drzava ? undefined : false }) : null;
@@ -494,7 +523,7 @@
     {
       const offs = [-w, -w * 0.5, 0, w * 0.5, w], tileL = 8, LN = LK.lines;
       const shade = (i, o) => { const rl = T.rl[i]; let k = 0.88 - 0.07 * Math.exp(-((o - rl - 0.9) * (o - rl - 0.9)) / 0.6) - 0.07 * Math.exp(-((o - rl + 0.9) * (o - rl + 0.9)) / 0.6); if (Math.abs(o) > w * 0.86) k -= 0.04;
-        k *= 0.95 + 0.1 * P.n2(T.px[i] * 0.5 + o, T.pz[i] * 0.5); return [k, k, k * 1.02]; };
+        k *= 1.16 * (0.95 + 0.1 * P.n2(T.px[i] * 0.5 + o, T.pz[i] * 0.5)); return [k, k, k * 1.02]; };   // (1.16, as in edgeTone: the pale, dusty asphalt of the photographs)
       const wallC = LK.para.wall, copeC = LK.para.cope;
       const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const bar = side > 0 ? T.br[i] : T.bl[i];
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
@@ -1075,7 +1104,7 @@
        share of the 4 m grid's points planted, the weight of each kind); the small ones only near the road (KS.near) ---- */
     const tMatT = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
     const KN = LK.kinds, KZ = KN.map(k => ({ ...KS[k], ...((LK.sizes || {})[k] || {}) })), tk = KN.map(k => new IChunks(krTreeGeo(k), tMatT, 96));
-    let nTrees = 0, nShrubs = 0; const cropK = LK.terr && LK.terr.crop ? KN.indexOf(LK.terr.crop) : -1;
+    let nTrees = 0, nShrubs = 0, nScrub = 0; const cropK = LK.terr && LK.terr.crop ? KN.indexOf(LK.terr.crop) : -1;
     {
       const G = P.G, Lt = VRC * VRT, maxT = Math.round(60000 * dens), RT = rng(LK.seed + 30), SP = 4 / Math.sqrt(dens);
       const pick = (wt, r) => { let t = 0; for (let k = 0; k < wt.length; k++) t += wt[k]; let a = r * t; for (let k = 0; k < wt.length; k++) { a -= wt[k]; if (a <= 0 && wt[k] > 0) return k; } return wt.length - 1; };
@@ -1101,6 +1130,16 @@
           if (nTrees + nShrubs >= maxT) break grid;
         }
       }
+      const SC = LK.scrub, ks = KN.indexOf('shrub');   // (the dense scrub on the slopes by the road, in the same chunks as the shrubs: no draw call of its own)
+      if (SC && ks >= 0) { const SP2 = SC.sp / Math.sqrt(dens), rad = LOD.radius(SC.near), RS = rng(LK.seed + 77), S = KZ[ks];
+        for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) { if (!G.on[tj * G.ntx + ti]) continue; const xa = G.x0 + ti * Lt, za = G.z0 + tj * Lt;
+          for (let zz = za; zz < za + Lt - 0.01; zz += SP2) for (let xx = xa; xx < xa + Lt - 0.01; xx += SP2) {
+            const x = xx + (RS() - 0.5) * SP2, z = zz + (RS() - 0.5) * SP2, r1 = RS(), r2 = RS(), r3 = RS(); if (vrDist(x, z) > rad) continue;
+            if (r1 > lerp(SC.bare, SC.share, krScrub(x, z))) continue;
+            const lc = vrLC(x, z); if (lc > 2 || (TG && tfG(x, z) > 0.05)) continue;   // (not on the yards, the bare rock, the water, the fields, the terraces)
+            const nn = vrNear(x, z); if (nn.i >= 0 && nn.dd < 3.2) continue; if (excluded(x, z) || pathD(x, z) < 1.4) continue; const sl = caSlope(x, z); if (sl > 2.6) continue;
+            const hgt = SC.h[0] + r2 * r2 * SC.h[1], wid = hgt * (0.9 + r3 * 0.5) + 0.4;
+            tk[ks].add(x, caGround(x, z) - 0.12 * hgt - Math.min(0.55 * hgt, sl * wid * 0.3), z, r1 * 90, wid, hgt, [S.c[0] + r3 * 0.22, S.c[2] + r2 * 0.12, S.c[4] + r3 * 0.1]); nScrub++; } } }
       const kb = KN.indexOf('broad');
       if (kb >= 0) for (const [x, z] of def.trees || []) { if (excluded(x, z) || vrNear(x, z).dd < 3) continue; tk[kb].add(x, caGround(x, z) - 0.1, z, 1.3, 6, 6, [1, 1, 0.95]); nTrees++; }   // (the map's lone trees)
     }
@@ -1222,13 +1261,13 @@
     /* ---- the view beyond the corridor (def.farDem: the hills and the valleys round; irFar, World.update moves it with the camera); finish
        the meshes ---- */
     if (LK.wet) LK.far.wet = LK.wet;   // (the water's own colour in the far view: the Nho Quế's jade green)
-    const FAR = API.irFar ? API.irFar(LK.far, LK.farWet) : null; if (FAR) { FAR.th = 4; FAR.rim.forEach((v, k) => { FAR.rim[k] = v * 0.42; }); FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update; th: moved on again once the camera is 4 m on, as Mount Baldy's, not every frame: the lines of sight to the hills hardly change; rim: the haze of its nearest edge beside the corridor's as the ground behind it, no white triangle there)
+    const FAR = API.irFar ? API.irFar(LK.far, LK.farWet) : null; if (FAR) { FAR.th = 4; FAR.rim.forEach((v, k) => { FAR.rim[k] = v * 0.42; }); krFarSplit(FAR); FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update; th: moved on again once the camera is 4 m on, as Mount Baldy's, not every frame: the lines of sight to the hills hardly change; rim: the haze of its nearest edge beside the corridor's as the ground behind it, no white triangle there)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true); ledg.addTo(sceneryGroup, matV, false, true);
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: krAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: krAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
-    out.stats = { trees: nTrees, shrubs: nShrubs, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), walls: nWall, views: views.length, marks: nMarks, boards: nBoards, gates: nGates, karst: nKarst, far: !!FAR };   // (read by the tests)
+    out.stats = { trees: nTrees, shrubs: nShrubs + nScrub, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), walls: nWall, views: views.length, marks: nMarks, boards: nBoards, gates: nGates, karst: nKarst, far: !!FAR };   // (read by the tests)
     if (LK.rocks.ledges) out.stats.ledges = nLedge; if (LK.extras) out.stats.extras = nX; if ((def.bld || []).length) Object.assign(out.stats, { bldMoved: nBldMoved, bldOut: nBldOut });
     if (LK.terr) Object.assign(out.stats, { terr: nTerr, terrWalls: nTerrW });
     if (LK.rocks.boulders) out.stats.granite = nGranite; if ((def.lanes || []).length) out.stats.lanes = nLane; if ((def.plazas || []).length) out.stats.plaza = nPlaza; if ((def.stops || []).length) out.stats.stops = nStops;
