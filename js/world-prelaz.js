@@ -685,7 +685,7 @@
         const on = plTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; else nFar++;
         const m = new THREE.Mesh(plTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
       }
-      const wMat = new THREE.MeshPhongMaterial({ map: tex.water, vertexColors: true, shininess: 70, specular: 0x2a3a44 }), glob = !!World.voda && !def.test && !def.pending; wMat.userData.globina = glob;   // (js/world-voda.js: the depth in uv.x, for the shallows and the foam at the shore)
+      const wMat = new THREE.MeshPhongMaterial({ map: tex.water, vertexColors: true, shininess: 70, specular: 0x2a3a44 }), glob = !!World.voda && World.voda.live(def); wMat.userData.globina = glob;   // (js/world-voda.js: the depth in uv.x, for the shallows and the foam at the shore)
       for (const Lk of P.lakes) {   // a 4 m grid near the road, 8 m farther out: the glacial lake's deep blue-green, paler at the shore, the sky in it
         const deep = [0.05, 0.2, 0.26], shal = [0.22, 0.4, 0.4], sky = [0.5, 0.62, 0.74];
         const g = new GB(true), uv = (q) => glob ? [Lk.h - caGround(q[0], q[2]), 0] : [q[0] / 14, -q[2] / 14], cc = new Map();

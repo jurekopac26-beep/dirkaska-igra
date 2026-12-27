@@ -79,7 +79,8 @@
   }
 
   /* ---------------- the dome of the live tracks ---------------- */
-  const live = (def) => !!def && !def.test && !def.pending;
+  const MIRUJE = { london: 1, koli: 1 };   // (not on the list of tracks to change, though their files carry no flag: their look stays)
+  const live = (def) => !!def && !def.test && !def.pending && !MIRUJE[def.id];
   // the clouds' texture (256 x 256, it tiles, made once in ~10 ms when the sky is first seen): R: puffs in three sizes (round heads, the
   // cauliflower of a cumulus), G: soft streaks (the high wisps), B: the small puffs alone (the frayed edges)
   let tx = null;

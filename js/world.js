@@ -918,7 +918,7 @@ const World = (function () {
   // the view low over the water mirrors the land round it, dark, instead of the sky's horizon: a lake among trees, 0..1), shal (the shallows' paler tint, 0..1),
   // lap (the foam lapping at the waterline, 0..1), surf (the surf rolling in, 0..1), band (the shore band's copy: its 'shore' attribute, metres from the waterline)
   // (a live track's water is js/world-voda.js's, the same options; a frozen one's this one's)
-  const liveW = () => !!(World.voda && T && T.def && !T.def.test && !T.def.pending);
+  const liveW = () => !!(World.voda && T && T.def && World.voda.live(T.def));
   function waterMat(tex, o) {
     o = o || {};
     if (!o.sky && liveW()) return World.voda.mat(tex, o, T.def);

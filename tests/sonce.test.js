@@ -89,8 +89,8 @@ check('the fog chunks carry the haze, its uniforms one shared value', /hzV/.test
 {
   const T = (def) => ({ def, len: 1000, elevAt: () => ({ y: 0 }) }), sun = { r: 1, g: 1, b: 1 }, air = { color: { r: 0.8, g: 0.86, b: 0.9 } }, dust = { color: { r: 0.9, g: 0.84, b: 0.76 } };
   const at = (def, fog, rain, root) => { M.frame(T(def), [0, 3, 4], sun, fog, false, rain, root); return Array.from(M.U.hzR); };
-  const day = at({ id: 'x' }, air, 0), gulf = at({ id: 'x' }, dust, 0), wet = at({ id: 'x' }, air, 1), off = [at({ id: 'x', test: true }, air, 0), at({ id: 'x', pending: true }, air, 0)];
-  check('the air\'s blue: red less, blue more on a live track, 0 on a test and a pending one', day[0] < 0 && day[2] > 0 && off.every(v => v.every(x => x === 0)), day.map(x => x.toFixed(2)).join(' '));
+  const day = at({ id: 'x' }, air, 0), gulf = at({ id: 'x' }, dust, 0), wet = at({ id: 'x' }, air, 1), off = [at({ id: 'x', test: true }, air, 0), at({ id: 'x', pending: true }, air, 0), at({ id: 'koli' }, air, 0), at({ id: 'london' }, air, 0)];
+  check('the air\'s blue: red less, blue more on a live track, 0 on a test and a pending one, on Koli and London', day[0] < 0 && day[2] > 0 && off.every(v => v.every(x => x === 0)), day.map(x => x.toFixed(2)).join(' '));
   check('the air\'s blue: weaker in dusty air and in the rain, none of it lost', gulf[2] > 0 && gulf[2] < day[2] * 0.75 && wet[2] > 0 && wet[2] < day[2] * 0.5, `day ${day[2].toFixed(2)}, dust ${gulf[2].toFixed(2)}, rain ${wet[2].toFixed(2)}`);
   const FF = ctx.THREE.ShaderChunk.fog_fragment, m = /fogColor, (\( .* \)) \);/.exec(FF), f = m && new Function('fogFactor', 'hzR', 'return ' + m[1]);
   let ok = !!f, grows = ok; for (const b of [...M.AIR, ...M.FAR]) { ok = ok && f(0, b) === 0 && f(1, b) === 1 && f(0.37, 0) === 0.37; for (let i = 0; i < 100; i++) grows = grows && f((i + 1) / 100, b) > f(i / 100, b); }

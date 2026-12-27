@@ -76,7 +76,8 @@
     m = Infinity; const n = 400, o = {}; for (let i = 0; i < n; i++) m = Math.min(m, T.elevAt(T.len * i / n, o).y);
     low.set(T, m = isFinite(m) ? m : 0); return m;
   }
-  const live = (def) => !!def && !def.test && !def.pending, real = (def) => live(def) && !!def.megla;
+  const MIRUJE = { london: 1, koli: 1 };   // (not on the list of tracks to change, though their files carry no flag: their look stays)
+  const live = (def) => !!def && !def.test && !def.pending && !MIRUJE[def.id], real = (def) => !!def && !def.test && !def.pending && !!def.megla;
 
   // the far views' own mix (the same line in each of them), its share per channel
   const MIX = 'mix( gl_FragColor.rgb, uHz, vHz )', DECL = 'uniform vec3 uHz;';

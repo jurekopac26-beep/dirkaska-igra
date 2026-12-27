@@ -179,9 +179,11 @@
   // the older plain waters of the live tracks (tex.water under the vertices' colours, which hold the depth: Koror's lagoon, mountain lakes, rivers): the same
   // waves and sky on them. Not the ones with a shader of their own, nor the see-through films. Once a world is built (World.build, as js/render-megla.js).
   const STARA = [0.64, 0.76, 0.72], MORJE = [0.45, 0.50, 0.52];   // (their colours were lighter, for the blue picture they lay under)
+  // the tracks whose water changes: not the frozen ones, nor London and Koli (not on the list of tracks to change, though their files carry no flag)
+  const MIRUJE = { london: 1, koli: 1 }, live = (def) => !!def && !def.test && !def.pending && !MIRUJE[def.id];
   const LED = { balea: 1, caracoles: 1 };   // (the mountain lakes that lie under ice and snow in winter)
   function finish(o, tex, T) {
-    const d = T && T.def, done = new Set(), sea = o.sea != null; if (!d || d.test || d.pending || !o.root) return;
+    const d = T && T.def, done = new Set(), sea = o.sea != null; if (!live(d) || !o.root) return;
     const stara = (m) => {
       if (m.map !== tex.water || m.userData.voda || Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile')) return;
       if (m.isMeshBasicMaterial && m.transparent && m.vertexColors) pena(m, tex);
@@ -200,5 +202,5 @@
 
   const build = World.build;
   World.build = function (scene, track, tex) { const w = build.apply(this, arguments); if (w) finish(w, tex, track); return w; };
-  World.voda = { mat, shade, izbire, valovi, finish, BARVE };
+  World.voda = { live, mat, shade, izbire, valovi, finish, BARVE };
 })();
