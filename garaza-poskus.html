@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Garaža – poskus treh različic</title>
+</head>
+<body style="background:#dfe3e8">
+<script>
+// PREDLOG (27. 12. 2026), not a part of the game: three looks of the garage, garaza-poskus.html?razlicica=a|b|c (&car=<id>).
+// Today's garaza.html as it is, with the trial's style and scripts added to it; the game's own garage is not touched.
+(async () => {
+  const t = await (await fetch('garaza.html', { cache: 'no-store' })).text(), v = (/[?&]razlicica=([abc])/.exec(location.search) || [0, 'a'])[1];
+  // (the cube the cars mirror is made once at the start: remembered, so that the trial's room can be drawn into it; the drawing
+  // passes the same, so that a marked part can be drawn in the look's own way)
+  const cube = '<script>(() => { const R = THREE.WebGLCubeRenderTarget; window.__kocke = []; THREE.WebGLCubeRenderTarget = class extends R { constructor(...a) { super(...a); window.__kocke.push(this); } }; const M = THREE.ShaderMaterial; window.__materiali = []; THREE.ShaderMaterial = class extends M { constructor(p) { super(p); if (window.__naMaterial) window.__naMaterial(this); else window.__materiali.push(this); } }; })();<\/script>';
+  const js = ['jedro', 'prostori', 'meni'].map(n => '<script src="js/garaza-poskus/' + n + '.js"><\/script>').join('\n');
+  document.open();
+  document.write(t.replace('<html', '<html data-poskus="' + v + '"')
+    .replace('</head>', '<link rel="stylesheet" href="css/garaza-poskus.css">\n</head>')
+    .replace(/(<script src="js\/vendor\/three[^>]*><\/script>)/, '$1\n' + cube)
+    .replace('</body>', js + '\n</body>'));
+  document.close();
+})();
+</script>
+</body>
+</html>

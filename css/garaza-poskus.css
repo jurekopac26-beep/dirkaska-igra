@@ -1,0 +1,90 @@
+/* PREDLOG (27. 12. 2026): the trial garage (garaza-poskus.html); the old garage's own screen is put away. */
+.poskus-on .g-head, .poskus-on #g-low, .poskus-on #g-menu, .poskus-on #g-demo, .poskus-on #g-guide, .poskus-on #g-vrsta, .poskus-on #g-popravi, .poskus-on #g-chip, .poskus-on #g-pp { display: none !important; }
+html[data-poskus] #g-demo { display: none !important; }
+.poskus-on #g-load { display: none; }
+
+/* ---- what all three looks share ---- */
+.pk { position: fixed; inset: 0; z-index: 30; pointer-events: none; overflow: hidden; font: 500 14px/1.2 ApexMenu, var(--f); color: var(--tx); -webkit-user-select: none; user-select: none;
+  --tx: #131b2a; --tx2: #5b6679; --pl: #fff; --pl2: #eef1f6; --rob: #d9dfe9; --po: #1666f0; --po2: #e3edff; --go: #e02a2a; --vz: #12905a; --rad: 18px; --senca: 0 6px 22px rgba(18, 28, 48, .16); }
+.pk button { font: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; pointer-events: auto; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.pk button:focus-visible { outline: 3px solid var(--po); outline-offset: 2px; }
+.pk svg { width: 24px; height: 24px; display: block; flex: none; }
+.pk [hidden] { display: none !important; }
+.pk-kr { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.pk-top { position: absolute; left: 12px; right: 12px; top: calc(12px + env(safe-area-inset-top)); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pk-avto { display: flex; align-items: center; min-width: 0; }
+.pk .pk-avto b, .pk .pk-glava b, .pk .pk-gl, .pk .pk-tog, .pk .pk-pop { font-family: ApexMenu, var(--f); font-style: italic; font-weight: 900; }
+.pk-avto b { font-size: 21px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; min-width: 92px; }
+.pk-den { display: flex; align-items: center; gap: 6px; height: 48px; padding: 0 14px 0 10px; border-radius: 24px; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pk i { font-style: normal; }
+.pk-den > i, .pk-ce i, .pk-gl small i, .pk-pop small i { display: inline-block; border-radius: 50%; background: radial-gradient(circle at 36% 32%, #fff3b0 0 12%, #ffd23c 30%, #f0a915 74%, #c98308); box-shadow: inset 0 0 0 1.500px rgba(140, 84, 0, .5); }
+.pk-den > i { width: 22px; height: 22px; }
+.pk-ce i, .pk-pop small i { width: 13px; height: 13px; margin-left: 4px; vertical-align: -2px; }
+.pk-gl small i { width: 17px; height: 17px; margin-left: 6px; vertical-align: -2px; }
+.pk-dno { position: absolute; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); display: flex; gap: 8px; }
+.pk-tog, .pk-pop, .pk-gl { height: 62px; border-radius: 16px !important; display: flex; align-items: center; justify-content: center; line-height: 1.050; }
+.pk .pk-tog { flex: 0 0 136px; gap: 9px; font-size: 18px; text-align: left; padding: 0 12px !important; }
+.pk-tog span { flex: 0 1 auto; }
+.pk .pk-pop { flex: 0 0 96px; flex-direction: column; gap: 3px; font-size: 18px; }
+.pk-pop small { font: 700 13px/1 ApexMenu, var(--f); }
+.pk .pk-gl { flex: 1 1 0; min-width: 0; gap: 4px; font-size: 22px; flex-direction: column; }
+.pk-gl.vgrajeno { flex-direction: row; gap: 8px; }
+.pk-gl small { font: 800 18px/1 ApexMenu, var(--f); font-variant-numeric: tabular-nums; }
+.pk-gl:disabled { cursor: default; }
+.pk-list { position: absolute; pointer-events: auto; visibility: hidden; }
+.pk[data-st="del"] .pk-list, .pk[data-st="odprt"] .pk-list { visibility: visible; }
+.pk-glava { display: flex; align-items: center; justify-content: space-between; }
+.pk-glava b { font-size: 24px; }
+.pk-cip, .pk-moz, .pk-sk { display: flex; overflow: auto; scrollbar-width: none; overscroll-behavior: contain; }
+.pk-cip::-webkit-scrollbar, .pk-moz::-webkit-scrollbar, .pk-sk::-webkit-scrollbar { display: none; }
+.pk-cip { gap: 8px; position: relative; }
+.pk-cip button { flex: none; height: 44px; padding: 0 16px !important; border-radius: 22px !important; font-size: 15px; font-weight: 700; white-space: nowrap; }
+.pk-moz { gap: 8px; position: relative; }
+.pk-pl { flex: none; display: flex; flex-direction: column; align-items: center; position: relative; }
+.pk-pl img { object-fit: contain; opacity: 0; }
+.pk-pl img.je { opacity: 1; }
+.pk-pl img.rez { -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 98%); mask-image: radial-gradient(closest-side, #000 62%, transparent 98%); }
+.pk-krog { width: 58px; height: 58px; margin: 4px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18), inset 8px 10px 16px rgba(255, 255, 255, .35), inset -8px -10px 16px rgba(0, 0, 0, .22); }
+.pk-pl b { font-weight: 700; font-size: 13px; line-height: 1.120; text-align: center; }
+.pk-ce, .pk-im, .pk-vg { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pk-vg { display: inline-flex; align-items: center; gap: 2px; }
+.pk-vg svg { width: 16px; height: 16px; stroke-width: 3; }
+.pk-znaki { position: absolute; inset: 0; visibility: hidden; }
+.pk-znaki.je { visibility: visible; }
+.pk-znaki button { position: absolute; left: 0; top: 0; }
+.pk-nam { position: absolute; display: flex; align-items: center; gap: 8px; }
+.pk.klik .pk-nam, .pk:not([data-st="zaprt"]) .pk-nam { display: none; }
+@media (min-width: 620px) { .pk-top, .pk-dno, .pk-list { left: 50% !important; right: auto !important; width: 560px; transform: translateX(-50%); } }
+
+/* ---- A: the bright studio, white cards at the bottom, dots on the car ---- */
+.pk-a .pk-kr, .pk-a .pk-den, .pk-a .pk-avto { background: var(--pl); box-shadow: var(--senca); }
+.pk-a .pk-avto { border-radius: 24px; }
+.pk-a .pk-avto .pk-kr { background: none; box-shadow: none; width: 46px; color: var(--po); }
+.pk-a .pk-dno { z-index: 2; }
+.pk-a .pk-tog { background: #15203a !important; color: #fff; }
+.pk-a .pk-pop { background: #ff9d1c !important; color: #2b1800; }
+.pk-a .pk-gl { background: var(--go) !important; color: #fff; }
+.pk-a .pk-gl.kupi { background: var(--po) !important; }
+.pk-a .pk-gl.vgrajeno { background: #dff3e8 !important; color: var(--vz); }
+.pk-a .pk-gl:disabled:not(.vgrajeno) { background: #cfd6e2 !important; color: #55607a; }
+.pk-a .pk-list { left: 0; right: 0; bottom: 0; background: var(--pl); border-radius: 24px 24px 0 0; box-shadow: 0 -8px 34px rgba(18, 28, 48, .18); padding: 10px 0 calc(90px + env(safe-area-inset-bottom)); }
+.pk-a .pk-glava { padding: 0 8px 4px 18px; }
+.pk-a .pk-glava .pk-kr { background: var(--pl2); box-shadow: none; }
+.pk-a .pk-cip, .pk-a .pk-moz, .pk-a .pk-sk { padding: 4px 14px; }
+.pk-a .pk-cip button { background: var(--pl2); color: var(--tx); }
+.pk-a .pk-cip button.on { background: #15203a; color: #fff; }
+.pk-a .pk-pl { width: 106px; height: 136px; border-radius: 16px !important; background: var(--pl2) !important; padding: 6px 6px 8px !important; justify-content: space-between; }
+.pk-a .pk-pl img { width: 94px; height: 66px; }
+.pk-a .pk-pl.on { background: var(--po2) !important; box-shadow: inset 0 0 0 3px var(--po); }
+.pk-a .pk-ce { color: var(--tx); }
+.pk-a .pk-im, .pk-a .pk-vg { color: var(--vz); }
+.pk-a[data-st="del"] .pk-sk { display: none; }
+.pk-a[data-st="odprt"] .pk-glava { display: none; }
+.pk-a .pk-sk { gap: 4px; justify-content: space-between; }
+.pk-a .pk-sk button { flex: 1 1 0; min-width: 60px; height: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 14px; color: var(--tx2); font-size: 11.500px; font-weight: 700; }
+.pk-a .pk-sk svg { width: 28px; height: 28px; }
+.pk-a .pk-sk button.on { background: var(--po2); color: var(--po); }
+.pk-a .pk-nam { left: 50%; transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom)); height: 44px; padding: 0 18px 0 12px; border-radius: 22px; background: rgba(21, 32, 58, .92); color: #fff; font-size: 16px; font-weight: 700; white-space: nowrap; }
+.pk-a .pk-znaki button { width: 48px; height: 48px; margin: -24px 0 0 -24px; display: grid; place-items: center; }
+.pk-a .pk-znaki button i { width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle, var(--po) 0 34%, #fff 38%); box-shadow: 0 0 0 2px rgba(22, 102, 240, .55), 0 2px 8px rgba(0, 0, 0, .35); }
+.pk-a .pk-znaki button:active i { transform: scale(1.250); }
