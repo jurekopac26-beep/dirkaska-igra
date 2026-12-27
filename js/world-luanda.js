@@ -79,11 +79,11 @@
     x.fillStyle = 'rgba(120,112,100,0.55)'; for (let i = 0; i < 4; i++) { x.fillRect(i * 64, 0, 3, S); x.fillRect(0, i * 64, S, 3); }
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
-  function luGroundTex() {   // the ground under the vertex colours (256 px = 14 m, tileable): a warm dusty tone with flecks
+  function luGroundTex() {   // the ground under the vertex colours (256 px = 14 m, tileable): a dusty tone, only a little warm, with flecks
     const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(1576), img = x.createImageData(S, S), d = img.data;
     const n1 = valueNoise2(1577, 40), n2 = valueNoise2(1578, 9), wr = (f, i, j) => { const u = i / S, v = j / S; return f(i, j) * (1 - u) * (1 - v) + f(i - S, j) * u * (1 - v) + f(i, j - S) * (1 - u) * v + f(i - S, j - S) * u * v; };
     for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const o = (j * S + i) * 4, k = 0.78 + wr(n1, i, j) * 0.16 + wr(n2, i, j) * 0.1 + (r() - 0.5) * 0.12;
-      d[o] = Math.min(255, 210 * k); d[o + 1] = Math.min(255, 190 * k); d[o + 2] = Math.min(255, 165 * k); d[o + 3] = 255; }
+      d[o] = Math.min(255, 206 * k); d[o + 1] = Math.min(255, 198 * k); d[o + 2] = Math.min(255, 186 * k); d[o + 3] = 255; }
     x.putImageData(img, 0, 0);
     for (let k = 0; k < 500; k++) { const px = r() * S, py = r() * S, g = 80 + r() * 60; x.fillStyle = `rgba(${g + 14},${g},${g - 16},0.35)`; x.fillRect(px, py, 1 + r() * 2, 1 + r() * 2); }
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
@@ -193,7 +193,8 @@
     const dolIn = (x, z, m) => { for (const { cl, b } of DOL) if (x > b[0] - m && x < b[1] + m && z > b[2] - m && z < b[3] + m && (inPoly(cl, x, z) || segD(cl, x, z) < m)) return true; return false; };
     P.colFn = (x, z, ny, dd, cov, o) => {
       const m = P.n3(x, z), q = P.n4(x, z), fo = nrLCf(x, z, 1), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3), sd = seaD(x, z), h = nrDem(x, z);
-      let r = 0.92 + (m - 0.5) * 0.18, g = 0.74 + (m - 0.5) * 0.12 + (q - 0.5) * 0.06, b = 0.56 + (q - 0.5) * 0.08;
+      // (the city's ground is packed dust, beige to grey-brown with a little red left in it: docs/proge/luanda.md, »Krog 2«)
+      let r = 0.82 + (m - 0.5) * 0.16, g = 0.735 + (m - 0.5) * 0.13 + (q - 0.5) * 0.05, b = 0.62 + (m - 0.5) * 0.08 + (q - 0.5) * 0.06;
       const gr = sstep(0.5, 0.85, P.n2(x, z)) * 0.6; r = lerp(r, 0.72, gr); g = lerp(g, 0.7, gr); b = lerp(b, 0.45, gr);   // (dry grass)
       r = lerp(r, 0.66, sc * 0.6); g = lerp(g, 0.62, sc * 0.6); b = lerp(b, 0.4, sc * 0.6);
       const cv = clamp(cov, 0, 1), can = fo * (1 - cv);
@@ -201,7 +202,7 @@
       r = lerp(r, 0.62, cv * 0.8); g = lerp(g, 0.5, cv * 0.8); b = lerp(b, 0.38, cv * 0.8);
       const k = 0.96 + (q - 0.5) * 0.12; r = lerp(r, 0.8 * k, se * 0.55); g = lerp(g, 0.66 * k, se * 0.55); b = lerp(b, 0.52 * k, se * 0.55);
       const rk = sstep(0.9, 0.66, ny) * 0.95;
-      r = lerp(r, 0.82 + q * 0.06, rk); g = lerp(g, 0.56 + q * 0.05, rk); b = lerp(b, 0.42 + q * 0.04, rk);
+      r = lerp(r, 0.78 + q * 0.06, rk); g = lerp(g, 0.6 + q * 0.05, rk); b = lerp(b, 0.47 + q * 0.04, rk);
       const qd = QU.length && sd > -40 ? quayD(x, z) : 1e9;
       // (OSM's woods, parks and lawns: the green ground under them; then the paved walk along the shore, from the bank's top: OSM's footways 8-15 m
       // from the coastline, ways 527981635-527981645)
@@ -211,7 +212,7 @@
       if (zl > 0) { r = lerp(r, 0.5 * zt, zl); g = lerp(g, 0.62 * zt, zl); b = lerp(b, 0.33 * zt, zl); }
       if (qd < 40) { const t = sstep(17, 12, qd) * sstep(QB - 1, QB + 1, qd), pv = 0.97 + (q - 0.5) * 0.08;
         r = lerp(r, 0.86 * pv, t); g = lerp(g, 0.83 * pv, t); b = lerp(b, 0.76 * pv, t);
-        const bk = sstep(QB + 1, QB - 1, qd); r = lerp(r, 0.82 + q * 0.06, bk); g = lerp(g, 0.56 + q * 0.05, bk); b = lerp(b, 0.42 + q * 0.04, bk); }   // (the bank: the red rock of the shore)
+        const bk = sstep(QB + 1, QB - 1, qd); r = lerp(r, 0.8 + q * 0.06, bk); g = lerp(g, 0.65 + q * 0.05, bk); b = lerp(b, 0.53 + q * 0.05, bk); }   // (the bank: the shore's reddish rock, dusted over)
       else if (sd > -22 && h < 3.0) { const t = sstep(-22, -6, sd) * sstep(3.0, 1.2, h); r = lerp(r, 1.1, t); g = lerp(g, 1.0, t); b = lerp(b, 0.82, t); }
       const pw = parkW(x, z); if (pw > 0) { const v = 0.52 + (q - 0.5) * 0.06; r = lerp(r, v, pw); g = lerp(g, v, pw); b = lerp(b, v * 1.02, pw); }
       if (dd < 4) { const t = sstep(4, 0.5, dd); r = lerp(r, 0.86, t); g = lerp(g, 0.8, t); b = lerp(b, 0.72, t); }
@@ -345,7 +346,7 @@
           const e = sr ? null : [-1, 1].map(sd => gl.row([nasP(r, sd * (w - 0.3) - 0.07, 0.016), nasP(r, sd * (w - 0.3) + 0.07, 0.016)], [WL, WL]));
           const kr = sr ? null : [-1, 1].map(sd => { if (r.lift > 0.05) return mostRob(gl, r, sd);
             const g0 = nasP(r, sd * (w + 1.3), 0); g0[1] = Math.min(nrGround(g0[0], g0[2]) - 0.05, r.y + 0.1);
-            let p = [nasP(r, sd * w, 0), nasP(r, sd * w, 0.13), nasP(r, sd * (w + 0.22), 0.13), nasP(r, sd * (w + 0.24), 0.06), g0], gc = gCol(g0[0], g0[2]).map(v => v * 0.86), c = [kc, kt, kt, gc, gc]; if (sd < 0) { p = p.reverse(); c = c.reverse(); } return gl.row(p, c); });
+            let p = [nasP(r, sd * w, 0), nasP(r, sd * w, 0.13), nasP(r, sd * (w + 0.22), 0.13), nasP(r, sd * (w + 0.24), 0.06), g0], gc = gCol(g0[0], g0[2]).map((v, j) => lerp(v * TEK[j], VG2[j], 0.6)), c = [kc, kt, kt, gc, gc]; if (sd < 0) { p = p.reverse(); c = c.reverse(); } return gl.row(p, c); });
           const sf = r.lift > MOST.deb + 0.2 ? gl.row([nasP(r, w + 0.3, -MOST.deb), nasP(r, -w - 0.3, -MOST.deb)], [kb, kb]) : null;   // (the deck's underside)
           if (r.steber) mostSteber(gl, r);
           if (pr >= 0 && r.mo && !r.poln !== !q.poln) mostStena(gl, r.poln ? r : q);
@@ -361,6 +362,7 @@
        the cars drive on is as it was). OSM maps the pavement beside the road at 268-580 m (way 530916961); on the rest of the city's streets
        (TLAK: to the offices with their footbridge, and from the interchange along the avenue to the finish) it is an estimate. On the left the median
        stays bare with its kerb, as decided ---- */
+    const TEK = [0.735, 0.705, 0.665], VG2 = [0.61, 0.57, 0.51];   // (the ground's texture on the average, for what lies on the ground and has none; the dust at the kerb)
     let barvaTal = null; const TLAK = [[0, 1420], [2452, L]], ROB_H = 0.06, naTlak = (i, side) => side > 0 && TLAK.some(([a, b]) => i * ds >= a && i * ds <= b);
     const tlMat = new THREE.MeshLambertMaterial({ map: ownTex(luTlakTex()), vertexColors: true });
     tlMat.polygonOffset = true; tlMat.polygonOffsetFactor = 1; tlMat.polygonOffsetUnits = 2;
@@ -638,7 +640,7 @@
       const FM = [];
       for (let k = 0; k * 30 + 10 < L; k++) { const s = k * 30 + 10, i = T.idx(s), sd = k % 2 ? 1 : -1, p = Pt(i, sd * (bar(i, sd) + 0.64), 0), x = p[0], z = p[2], tox = -sd * T.nx[i], toz = -sd * T.nz[i];
         if (inSR(x, z, 0.3) || seaD(x, z) > -1 || dolIn(x, z, 0.5) || NAS.some(Rn => Rn.some(r => r.lift > 1.5 && Math.hypot(x - r.x, z - r.z) < r.hw + 3))) continue;
-        const y = Math.max(nrGround(x, z), T.hy[i] - 0.2); World.cesta.svetilka(scen.get(x, z), x, y, z, Math.atan2(toz, tox), 8.4); FM.push([x + tox * 1.6, y + 8.1, z + toz * 1.6]); nLuci++; }
+        const y = Math.max(nrGround(x, z), T.hy[i] - 0.2); World.cesta.svetilka(scen.get(x, z), x, y, z, Math.atan2(toz, tox), 8.4); CR.avoid(x, z, 0.9); FM.push([x + tox * 1.6, y + 8.1, z + toz * 1.6]); nLuci++; }
       const vsa = [[-T.startS - 1, L]];   // (metres after the start: the whole lap is in the city)
       out.floodMasts = FM; out.floodLook = { size: 5.5 };
       Object.defineProperty(out, 'lampZones', { get: () => vsa, set() {}, enumerable: true, configurable: true });   // (js/world.js, roadside: an open track without its own row there gets an empty list after the world is built)
@@ -739,7 +741,7 @@
 
     /* ---- the rocks along the shore within 60 m of the road (red laterite and sandstone where the land meets the sea, not on the beaches) ---- */
     {
-      const rk = [0.72, 0.55, 0.44]; let nR = 0;
+      const rk = [0.68, 0.57, 0.48]; let nR = 0;
       CO.forEach(([ax, az, bx, bz], n) => {
         const len = Math.hypot(bx - ax, bz - az), qu = isQuay.has(n);
         for (let t = 0; t < len; t += 3.5) {   // (along the Marginal's bank too, which lies farther from the road: to 115 m)
@@ -787,7 +789,7 @@
     {
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
-      const vg = [0.92, 0.82, 0.68], dirt = [0.96, 0.78, 0.6];
+      const vg = [0.83, 0.78, 0.71], dirt = [0.8, 0.72, 0.62];
       for (let c0 = 0; c0 < N - 1; c0 += RC) {
         const gv = new RB(true), pv = [-1, -1];
         for (let i = c0; i <= Math.min(c0 + RC, N - 1); i++) {
@@ -833,17 +835,26 @@
     // built past scen) have those triangles taken out after they are built; the counts in the stats stay those of the decision)
     const obCesti = (x, z) => { const n = nrNear(x, z), i = n.i; if (i < 0 || n.dd > 0.6) return false; const o = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], sd = o > 0 ? 1 : -1, d = Math.abs(o) - T.wAt(i);
       return d > -0.2 && (d < 0.45 || (naTlak(i, sd) && d < bar(i, sd) - T.wAt(i) + 0.3)); };   // (on the kerb or on the pavement)
-    const naTlaku = (x, z) => (TG.length && trgW(x, z) > 0.3) || dolIn(x, z, 2) || samoNov(x, z) || obCesti(x, z);
+    // (the median between the two carriageways where it is narrow, up to 14 m: a swept strip between two kerbs, no wild tufts and patches on it)
+    const locP = new Map(); for (const Rn of NAS) for (const r of Rn) if (!r.k) { const d = -((r.x - T.px[r.i]) * T.nx[r.i] + (r.z - T.pz[r.i]) * T.nz[r.i]) - r.hw; if (d < T.wAt(r.i) + 14) for (let j = 0; j < NST; j++) locP.set(r.i + j, d); }
+    const locilni = (x, z) => { const n = nrNear(x, z), i = n.i; if (i < 0 || !locP.has(i)) return false; const o = -((x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]); return o > T.wAt(i) - 0.2 && o < locP.get(i) + 0.3; };
+    const naTlaku = (x, z) => locilni(x, z) || (TG.length && trgW(x, z) > 0.3) || dolIn(x, z, 2) || samoNov(x, z) || obCesti(x, z);
     const excludedR = (x, z) => { const Lc = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!Lc) return false; for (const e of Lc) if (!e.dol && e.vz !== 2 && (x - e.x) ** 2 + (z - e.z) ** 2 < e.r * e.r) return true; return false; };
     const nRob0 = root.children.length;
-    const rob = World.ext.luandaRob ? World.ext.luandaRob({ scen: { get: (x, z) => naTlaku(x, z) ? off : scen.get(x, z) }, excluded: (x, z) => excludedR(x, z) || parkW(x, z) > 0.3 || zelW(x, z, 1, 3) > 0.3, seaD, inFort, root, out }) : null;   // (the roadside ground from the camera behind the car: js/world-realizem-bt4.js)
+    // (the first group's bare patches come as triangles through scen.get, its tufts as smooth ones: the patches take the ground's colour like the others below)
+    const kotTla = (g) => { const f = (c, p, k) => { if (!barvaTal) return c; const z = barvaTal(p[0], p[2]); return c.map((v, j) => lerp(v, z[j] * TEK[j], k || 0.8)); };
+      return { triON: (a, b, c, na, nb, nc, ins, ca, cb, cc) => g.triON(a, b, c, na, nb, nc, ins, f(ca, a, 0.35), f(cb || ca, b, 0.35), f(cc || ca, c, 0.35)), triO: (a, b, c, col, ins, cb, cc) => g.triO(a, b, c, f(col, a), ins, f(cb || col, b), f(cc || col, c)) }; };
+    const rob = World.ext.luandaRob ? World.ext.luandaRob({ scen: { get: (x, z) => naTlaku(x, z) ? off : kotTla(scen.get(x, z)) }, excluded: (x, z) => excludedR(x, z) || parkW(x, z) > 0.3 || zelW(x, z, 1, 3) > 0.3, seaD, inFort, root, out }) : null;   // (the roadside ground from the camera behind the car: js/world-realizem-bt4.js)
     if (rob) {
       const L = []; let nT = 0;
       for (let c = nRob0; c < root.children.length; c++) root.children[c].traverse(m => { if (m.isMesh && m.name === 'rob' && m.geometry && !m.geometry.index) L.push(m); });
-      const blag = new Set();   // (the reddish patches of bare earth, drawn for open country, half as strong here: the city's strips are packed sand)
+      // (the patches lie flat on the ground, the tufts and bushes stand: the patches, drawn for open country, keep a fifth of their colour here,
+      // as stains in the packed dust, not as painted polygons; the tufts are dusted over by a third)
+      const blag = new Set(), lezi = (A, v) => { const ux = A[v + 3] - A[v], uy = A[v + 4] - A[v + 1], uz = A[v + 5] - A[v + 2], wx = A[v + 6] - A[v], wy = A[v + 7] - A[v + 1], wz = A[v + 8] - A[v + 2],
+        nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx; return Math.abs(ny) > 0.93 * Math.hypot(nx, ny, nz); };
       for (const m of L) {
         const Cg = m.geometry.attributes.color; if (Cg && !blag.has(Cg)) { blag.add(Cg); const A = Cg.array, q = Cg.itemSize, Pp = m.geometry.attributes.position.array;
-          for (let v = 0; v < Cg.count; v++) { const a = v * q, k = sstep(1.35, 1.75, A[a] / (A[a + 1] || 1e-3)) * 0.65; if (k > 0) { const z = barvaTal(Pp[v * 3], Pp[v * 3 + 2]); for (let j = 0; j < 3; j++) A[a + j] = lerp(A[a + j], z[j], k); } } Cg.needsUpdate = true; }
+          for (let v = 0; v < Cg.count; v++) { const a = v * q, k = lezi(Pp, (v - v % 3) * 3) ? 0.8 : 0.35; { const z = barvaTal(Pp[v * 3], Pp[v * 3 + 2]); for (let j = 0; j < 3; j++) A[a + j] = lerp(A[a + j], z[j] * TEK[j], k); } } Cg.needsUpdate = true; }
         const g = m.geometry, P = g.attributes.position.array, nV = P.length / 3, keep = [];
         for (let v = 0; v + 2 < nV; v += 3) { if (naTlaku((P[v * 3] + P[v * 3 + 3] + P[v * 3 + 6]) / 3, (P[v * 3 + 2] + P[v * 3 + 5] + P[v * 3 + 8]) / 3)) nT++; else keep.push(v); }
         if (keep.length * 3 === nV) continue;
@@ -853,10 +864,32 @@
       }
       barvaTal = null; rob.tlak = nT;   // (triangles of the later groups' roadside ground not shown: on the paving, in a long building, on the bridge's way)
     }
+    // (OSM's car parks within 80 m of the road: on the grey asphalt the rows of bays along their edges, 2.5 x 5 m, with their lines, and cars in about
+    // half of them, nose in; where the bays are is an approximation, OSM gives the outline only. By the place's hash, no draw from a random stream)
+    let nMest = 0, nPark = 0;
+    if (API.parkedCar) {
+      const LAK = [[0.86, 0.86, 0.84], [0.72, 0.74, 0.76], [0.62, 0.66, 0.7], [0.8, 0.77, 0.68], [0.36, 0.5, 0.68], [0.68, 0.3, 0.26]], CRTA = [0.8, 0.8, 0.77];
+      for (const { pts } of PK) {
+        const inP = (x, z) => inPoly(pts, x, z) && nrDist(x, z) > 6 && nrDist(x, z) < 80 && !excludedR(x, z) && !inSR(x, z, 1) && !naTlaku(x, z) && seaD(x, z) < -3, vrste = [];
+        for (let k = 0; k + 1 < pts.length; k++) {
+          const [ax, az] = pts[k], len = Math.hypot(pts[k + 1][0] - ax, pts[k + 1][1] - az); if (len < 9) continue;
+          const ux = (pts[k + 1][0] - ax) / len, uz = (pts[k + 1][1] - az) / len, sg = inPoly(pts, ax + ux * len / 2 - uz * 0.5, az + uz * len / 2 + ux * 0.5) ? 1 : -1, vx = -uz * sg, vz = ux * sg;
+          const at = (t, o) => [ax + ux * t + vx * o, az + uz * t + vz * o], crta = (t) => { const [x0, z0] = at(t, 0.4), [x1, z1] = at(t, 5.2), w = 0.06, h = 0.045, q = (x, z, e) => [x + ux * e, nrGround(x + ux * e, z + uz * e) + h, z + uz * e], m = at(t, 2.8);
+            scen.get(m[0], m[1]).quadUp(q(x0, z0, -w), q(x0, z0, w), q(x1, z1, w), q(x1, z1, -w), [CRTA, CRTA, CRTA, CRTA]); };
+          let prej = false;
+          for (let t = 1.2; t + 2.5 < len - 1; t += 2.5) {
+            const c = at(t + 1.25, 2.9), prosto = [[t + 0.1, 0.5], [t + 2.4, 0.5], [t + 0.1, 5.3], [t + 2.4, 5.3]].every(([a, b]) => inP(...at(a, b))) && !vrste.some(([x, z, e]) => e !== k && Math.hypot(x - c[0], z - c[1]) < 5.2);
+            if (!prosto) { prej = false; continue; }
+            if (!prej) crta(t); crta(t + 2.5); prej = true; nMest++; vrste.push([c[0], c[1], k]); }
+          for (const [x, z, e] of vrste) if (e === k && crH(x, z, 61) < 0.5) { const h = crH(x, z, 62), y = nrGround(x, z);
+            API.parkedCar(scen.get(x, z), x, y + 0.02, z, Math.atan2(vz, vx) + (h < 0.7 ? Math.PI : 0) + (crH(x, z, 63) - 0.5) * 0.06, LAK[Math.floor(crH(x, z, 64) * LAK.length)]); CR.avoid(x, z, 2.4); nPark++; }
+        }
+      }
+    }
     scen.addTo(sceneryGroup, matV, true, true);
     stene.addTo(sceneryGroup, new THREE.MeshLambertMaterial({ map: fasada, vertexColors: true }), true, true);
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, fill: nFill, brez: nBrez, stone: nStone, fans: nFans, cannons: nCan, rocks: out.rocks, rob, dan, pasovi: nPas, nasprotno: nNas, bloki: nLoc, semaforji: nSem, most: out.most ? { ...out.most, narisani: nSteb } : null, trg: TG.length, dolge: dolS, brv: brvS, dolgeHise: nDolF, mostHise: nMostF, svetilke: nLuci };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, fill: nFill, brez: nBrez, stone: nStone, fans: nFans, cannons: nCan, rocks: out.rocks, rob, dan, pasovi: nPas, nasprotno: nNas, bloki: nLoc, semaforji: nSem, most: out.most ? { ...out.most, narisani: nSteb } : null, trg: TG.length, dolge: dolS, brv: brvS, dolgeHise: nDolF, mostHise: nMostF, svetilke: nLuci, parkirna: nMest, parkirani: nPark };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nPost });
     return out;
   }
