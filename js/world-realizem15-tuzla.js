@@ -112,11 +112,12 @@
     const end = (sg) => { let l = 5; while (l < 20 && nat(sg * l) - low(sg * l) > 0.4) l += 1; return sg * l; };
     const L = [end(-1)]; for (let l = Math.ceil(L[0] / 3) * 3; l <= end(1) - 1; l += 3) if (l > L[0] + 0.5) L.push(l); L.push(end(1));   // (3 m apart: the opening's edges, OPEN[0], among them)
     const yo = M.y + OPEN[1], inn = V(0, -3, M.y + 1);
+    const tone = (c, k, s) => { const h = Math.sin((k + 1) * 12.99 + M.d * 0.37 + M.p[0] * 0.11 + s * 4.1) * 43758.5, f = 0.86 + 0.16 * (h - Math.floor(h)); return [c[0] * f, c[1] * f * 0.995, c[2] * f * (0.94 + 0.05 * f)]; };   // (each 3 m pour weathered in its own tone, not one clean new sheet of concrete)
     for (let k = 1; k < L.length; k++) {
       const a = L[k - 1], b = L[k], ya = nat(a) + PAR, yb = nat(b) + PAR, op = a >= -OPEN[0] - 0.01 && b <= OPEN[0] + 0.01, fa = op ? yo : low(a) - 1, fb = op ? yo : low(b) - 1;
-      g.quadO(V(a, 0, fa), V(b, 0, fb), V(b, 0, yb), V(a, 0, ya), CON, inn, null, op ? [CON, CON, CON, CON] : [FOOT, FOOT, CON, CON]);
-      g.quadO(V(a, -TK, ya - PAR - 0.6), V(b, -TK, yb - PAR - 0.6), V(b, -TK, yb), V(a, -TK, ya), CON, V(0, 5, M.y));   // (the parapet's back, to the road over it)
-      g.quadUp(V(a, 0, ya), V(b, 0, yb), V(b, -TK, yb), V(a, -TK, ya), [TOP, TOP, TOP, TOP]);
+      g.quadO(V(a, 0, fa), V(b, 0, fb), V(b, 0, yb), V(a, 0, ya), CON, inn, null, op ? [tone(CON, k, 0), tone(CON, k, 0), tone(CON, k, 1), tone(CON, k, 1)] : [tone(FOOT, k, 2), tone(FOOT, k, 3), tone(CON, k, 1), tone(CON, k, 1)]);
+      g.quadO(V(a, -TK, ya - PAR - 0.6), V(b, -TK, yb - PAR - 0.6), V(b, -TK, yb), V(a, -TK, ya), tone(CON, k, 1), V(0, 5, M.y));   // (the parapet's back, to the road over it)
+      g.quadUp(V(a, 0, ya), V(b, 0, yb), V(b, -TK, yb), V(a, -TK, ya), [0, 1, 2, 3].map(() => tone(TOP, k, 1)));
     }
     for (const l of [L[0], L[L.length - 1]]) g.quadO(V(l, 0, low(l) - 1), V(l, -TK, low(l) - 1), V(l, -TK, nat(l) + PAR), V(l, 0, nat(l) + PAR), CON, V(0, -TK / 2, M.y));
     // the opening: 7 m of the passage, darker inwards, black at its end

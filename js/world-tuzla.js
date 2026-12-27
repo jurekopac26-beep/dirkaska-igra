@@ -54,14 +54,14 @@
         for (let k = 0; k < 16; k++) {
           const t = k / 15, a = 0.6 + k * 2.4, y = 0.5 + 0.41 * t + (R() - 0.5) * 0.04, d = (0.21 - 0.16 * t * t) * (0.65 + 0.5 * R()), c = Math.cos(a), s = Math.sin(a);
           tzBough(b, y - 0.05, c * d, y, s * d, 0.009, [0.5, 0.35, 0.23]);
-          tzTuft(b, c * d, y, s * d, 0.135 - 0.045 * t, 0.032, 6, P, R, 0.85 + 0.35 * t);
+          tzTuft(b, c * d, y, s * d, 0.128 - 0.043 * t, 0.046, 6, P, R, 0.85 + 0.35 * t);
         }
         tzTuft(b, 0, 0.94, 0, 0.08, 0.06, 6, P, R, 1.2);
       }
     } else {
       const P = [0.25, 0.31, 0.16];
-      aTrunk(b, 0, -0.02, 0, 0.05, 0.36, 3, [0.33, 0.28, 0.23]);
-      if (far) aPuff(b, 0, 0.55, 0, 0.4, 0.75, P, R, 0.26, 0.5, 1.28);
+      if (!far) aTrunk(b, 0, -0.02, 0, 0.05, 0.36, 3, [0.33, 0.28, 0.23]);
+      if (far) aPuff(b, 0, 0.4, 0, 0.42, 1.06, P, R, 0.34, 0.5, 1.28);   // (down to the ground as the near one's low boughs: a crown on a bare stem stood on the hills like a mushroom)
       else { tzClump(b, -0.05, 0.56, 0, 0.36, 0.8, P, R, 0.5, 1.28); aPuff(b, 0.22, 0.32, 0.14, 0.26, 0.85, P, R, 0.45, 0.5, 1.2, -0.4); aPuff(b, -0.14, 0.28, -0.24, 0.24, 0.85, P, R, 0.45, 0.5, 1.15, -0.4); }   // (the low ones to the ground: the kermes oak's bush branches from its foot)
     }
     return b.geometry();
@@ -86,12 +86,12 @@
     const p = [b.v(-s * w, y0, c * w, -s, 0.3, c, col), b.v(s * w, y0, -c * w, s, 0.3, -c, col), b.v(0, y0 - w * 1.6, 0, 0, -1, 0, col), b.v(x, y, z, c, 0, s, col)];
     b.t(p[0], p[1], p[3], inn); b.t(p[1], p[2], p[3], inn); b.t(p[2], p[0], p[3], inn);
   }
-  // a tuft of needles: a shallow cushion of radius r and height h with n uneven points round it (4n faces), lit on top, dark in the notches and underneath
+  // a tuft of needles: a shallow cushion of radius r and height h with n uneven points round it (4n faces), lit on top, dark in the notches and underneath (the notches shallow: from the chase camera deep ones read as a big maple leaf)
   function tzTuft(b, cx, cy, cz, r, h, n, col, R, lit) {
     const sh = (k, t) => [col[0] * k * lit * (1 + 0.1 * t), col[1] * k * lit, col[2] * k * lit * (1 - 0.18 * t)], up = [], un = [], inn = [cx, cy + h * 0.2, cz], a0 = R() * TAU;
     for (let k = 0; k < 2 * n; k++) {
-      const a = a0 + (k + (R() - 0.5) * 0.5) / (2 * n) * TAU, c = Math.cos(a), s = Math.sin(a), out = !(k & 1), q = r * (out ? 0.85 + 0.35 * R() : 0.5 + 0.15 * R()), y = cy + h * (out ? R() * 0.9 - 0.7 : 0.35);
-      up.push(b.v(cx + c * q, y, cz + s * q, c * 0.7, 0.71, s * 0.7, sh(out ? 1.0 : 0.72, 0.5))); un.push(b.v(cx + c * q, y, cz + s * q, c * 0.5, -0.86, s * 0.5, sh(0.5, 0)));
+      const a = a0 + (k + (R() - 0.5) * 0.5) / (2 * n) * TAU, c = Math.cos(a), s = Math.sin(a), out = !(k & 1), q = r * (out ? 0.86 + 0.3 * R() : 0.72 + 0.16 * R()), y = cy + h * (out ? R() * 0.9 - 0.7 : 0.35);
+      up.push(b.v(cx + c * q, y, cz + s * q, c * 0.7, 0.71, s * 0.7, sh(out ? 0.98 : 0.8, 0.5))); un.push(b.v(cx + c * q, y, cz + s * q, c * 0.5, -0.86, s * 0.5, sh(0.5, 0)));
     }
     const top = b.v(cx, cy + h, cz, 0, 1, 0, sh(1.28, 1)), bot = b.v(cx, cy - h * 0.3, cz, 0, -1, 0, sh(0.4, 0));
     for (let k = 0; k < 2 * n; k++) { const j = (k + 1) % (2 * n); b.t(up[k], up[j], top, inn); b.t(un[k], un[j], bot, inn); }
@@ -343,8 +343,8 @@
           vec3 rC = mix(vec3(1.12, 1.09, 1.03), vec3(1.34, 1.29, 1.19), n1);   // (aged: paler, warmer, in patches of ~10 m)
           rC *= 0.95 + 0.1 * n2;
           float cell = floor(dS / 23.0), ch = tzHash(vec2(cell * 1.7, vTzRd.y * 3.1)), cu = dS - cell * 23.0, cw = 1.6 + 5.0 * tzHash(vec2(cell, 5.0)), c0 = 4.0 + 10.0 * tzHash(vec2(cell, 9.0));
-          float half_ = step(0.5, tzHash(vec2(cell, 3.0))) > 0.5 ? 1.0 : -1.0, inP = step(ch, 0.2) * step(c0, cu) * step(cu, c0 + cw) * step(0.35, dE) * step(0.0, half_ * (vTzRd.x - 0.5 * vTzRd.y));
-          rC = mix(rC, vec3(0.86, 0.87, 0.9), inP * 0.75);   // (a mended piece: newer, darker, on one side)
+          float half_ = step(0.5, tzHash(vec2(cell, 3.0))) > 0.5 ? 1.0 : -1.0, wob = (n3 - 0.5) * 0.24, pe = max(0.09, dAs), inP = step(ch, 0.2) * smoothstep(c0 - pe, c0 + pe, cu + wob) * (1.0 - smoothstep(c0 + cw - pe, c0 + cw + pe, cu - wob)) * smoothstep(0.3, 0.48, dE + wob) * smoothstep(-0.09, 0.09, half_ * (vTzRd.x - 0.5 * vTzRd.y) + wob);
+          rC = mix(rC, vec3(0.98, 0.97, 0.95) * (0.95 + 0.1 * n2), inP * (0.5 + 0.25 * tzHash(vec2(cell, 37.0))));   // (a mended piece: newer, a little darker, on one side, its edges crumbled, each of its own age)
           float ck = floor(dS / 9.0), cp = 9.0 * ck + 1.5 + 6.0 * tzHash(vec2(ck, 17.0)) + (tzNoise(vec2(vTzRd.x * 1.6, ck * 3.0)) - 0.5) * 1.4;
           float crk = tzLine(abs(dS - cp), 0.03, dAs) * step(tzHash(vec2(ck, 29.0)), 0.6), lng = tzLine(abs(vTzRd.x - 0.5 * vTzRd.y - 0.12 + (tzNoise(vec2(dS * 0.35, 3.0)) - 0.5) * 0.7), 0.025, dAx) * smoothstep(0.45, 0.6, tzNoise(vec2(dS * 0.045, 71.0)));
           rC *= 1.0 - 0.38 * max(crk, lng) * (1.0 - inP);
@@ -541,9 +541,9 @@
       if (excluded(x, z) || tzApron(nn)) continue;   // (nor on the asphalt before the garages)
       const y = nrGround(x, z) - 0.03, g = scen.get(x, z);
       if (r2 < mq / (dry + mq + 1e-6) * 0.8 || r2 < 0.2) {   // a low bush of the maquis: one or two soft lumps, dark olive
-        const h = 0.7 + 0.8 * r3, c = [0.22 + 0.04 * r3, 0.28 + 0.03 * r3, 0.14];
-        nrLump(g, x, y + h * 0.15, z, h * 0.8, 0.75, c, R, 0.3);   // (a cushion: its widest at the ground)
-        if (r3 > 0.5) nrLump(g, x + 0.6 * h, y + h * 0.08, z - 0.35 * h, h * 0.55, 0.7, [c[0] * 1.08, c[1] * 1.05, c[2]], R, 0.3);
+        const h = 0.7 + 0.8 * r3, v = (r3 * 7.31) % 1, c = [0.23 + 0.07 * v, 0.28 + 0.045 * v, 0.14 + 0.05 * v];   // (from dark olive to the dusty grey-green of the thyme and the burnet)
+        nrLump(g, x, y + h * 0.2, z, h * 0.8, 0.8, c, R, 0.62);   // (a cushion: its widest at the ground, uneven: no smooth ball)
+        if (r3 > 0.5) nrLump(g, x + 0.6 * h, y + h * 0.12, z - 0.35 * h, h * 0.55, 0.75, [c[0] * 1.12, c[1] * 1.08, c[2] * 1.04], R, 0.6);
         n[2]++;
       } else if (r2 < 0.36) { tzStalk(g, x, y, z, 1.1 + 0.8 * r3, R); n[1]++; }
       else { tzTussock(g, x, y, z, 0.85 + 0.6 * r3, R); n[0]++; }
@@ -659,7 +659,37 @@
     tzVeg(o, st);   // (after the buildings: they and the roads are kept clear already, tzKeep)
     const F = API.T.def.far;
     if (F && API.rsFar) { out.dyn.far = API.rsFar(root, F, 'summer', 6, tzFarCol(F)); st.far = 1; }   // (World.update: no car, back where it was built)
+    tzLate = [o, st];
     return st;
+  }
+  let tzLate = null;   // (what tzSoftRob needs once every other file's `extra` has run: World.ext.tuzla, below)
+
+  /* the worn edge along the asphalt and the uncut grass at the fence's foot (js/world-chase-bt59.js, shared with Lombok): there they are solid
+     quads, and from behind the car they lay on the lawn as olive boards with sawn-off ends. Here, once every group's `extra` has run, the same
+     triangles get an opacity per corner in place of the solid colour: full by the asphalt (or the fence), none on the lawn's side, thinned out
+     over ~3 m at a length's ends. No triangle, no draw more. The group is known by its count: bt59 reports how many quads it laid (out.robBt59) */
+  function tzSoftRob({ root, out }, st) {
+    const B = out.robBt59, want = B ? (B.rob + B.ograja) * 6 : 0; if (!want) return;
+    const grp = root.children.find(g => g.isGroup && g.children.length && g.children.every(m => m.name === 'rob' && m.geometry && !m.geometry.index) && g.children.reduce((n, m) => n + m.geometry.attributes.position.count, 0) === want);
+    if (!grp) return;
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    for (const m of grp.children) {
+      const P = m.geometry.attributes.position, C = m.geometry.attributes.color, n = P.count, A = new Float32Array(n * 4), Q = [];
+      const key = (k) => P.getX(k).toFixed(3) + ',' + P.getZ(k).toFixed(3);
+      for (let q = 0; q < n; q += 6) {   // quadUp(before in, before out, now out, now in): (a, b, c) and (a, c, d), either one perhaps turned over
+        const K = [0, 1, 2, 3, 4, 5].map(k => key(q + k)), c = K[1] === K[4] || K[1] === K[5] ? 1 : 2, c2 = K[4] === K[c] ? 4 : 5;
+        Q.push({ q, role: [0, 1, 2, 3, 4, 5].map(k => k % 3 === 0 ? 0 : k < 3 ? (k === c ? 2 : 1) : k === c2 ? 2 : 3), from: K[0], to: K[9 - c2] });   // (role: 0 before in, 1 before out, 2 now out, 3 now in)
+      }
+      for (let a = 0; a < Q.length;) {   // a length: the quads that follow on from one another
+        let b = a + 1; while (b < Q.length && Q[b].from === Q[b - 1].to) b++;
+        const len = b - a, env = (k) => Math.min(1, Math.min(k, len - k) / 2);
+        for (let k = a; k < b; k++) { const { q, role } = Q[k], dust = C.getZ(q) > 0.33;   // (its inner side the pale dust: the asphalt's edge; the lawn's green: the fence's foot)
+          for (let v = 0; v < 6; v++) { const r = role[v], inner = r === 0 || r === 3, e = env(k - a + (r > 1 ? 1 : 0)); A.set([C.getX(q + v), C.getY(q + v), C.getZ(q + v), inner === dust ? 0.8 * e : 0], (q + v) * 4); } }
+        a = b;
+      }
+      m.geometry.setAttribute('color', new THREE.BufferAttribute(A, 4)); m.material = mat; m.castShadow = false;
+    }
+    st.softRob = want / 6;
   }
 
   // the shaders' hash and noise (the run-offs', the ground's)
@@ -762,12 +792,15 @@
           float rDu = (1.0 - smoothstep(0.5, 9.0, vTzRo.z)) * (0.2 + 0.8 * rN) * (0.45 + 0.55 * rN2) + (1.0 - smoothstep(0.0, 1.4, vTzRo.z)) * 0.5;
           rDu = max(rDu, (1.0 - smoothstep(0.0, 5.5, vTzRe + (rN - 0.5) * 5.0)) * (0.45 + 0.55 * rN2));   // (and over a sheet's two ends, where nobody drives: no clean cut of new grey across the lawn)   // dust and grit toward the outer edge, a strip of it along the edge itself
           diffuseColor.rgb *= rC * vec3(1.29, 1.27, 1.2) * mix(vec3(1.0), vec3(1.18, 1.12, 1.0), clamp(rDu, 0.0, 1.0) * 0.55);   // (1.3: paler than the track, ~1.5 times its reflectance in Sentinel-2)
-          float rBl = 0.0;   // the blue strips (TZ_BLUE)
-          ${TZ_BLUE.map(([sd, a, b]) => `rBl = max(rBl, ${sd > 0 ? 'rSd' : '(1.0 - rSd)'} * smoothstep(${(a - 1).toFixed(1)}, ${(a + 1).toFixed(1)}, rS) * (1.0 - smoothstep(${(b - 1).toFixed(1)}, ${(b + 1).toFixed(1)}, rS)));`).join('\n          ')}
-          rBl *= clamp((1.5 - abs(rL - ${(w + 2.8).toFixed(2)})) / max(rAl, 0.02) + 0.5, 0.0, 1.0);   // (by the distance from the track, not from the sheet's edge: straight past a kerb's end)
-          float rWr = clamp(0.25 * rN + 0.3 * tzNoise(vTzRw * 1.9) + 0.25 * tzNoise(vTzRw * vec2(7.0)) * clamp(0.1 / max(rAi, 1e-4), 0.0, 1.0), 0.0, 0.7);   // (worn: the asphalt through the paint)
+          float rBb = clamp((1.5 - abs(rL - ${(w + 2.8).toFixed(2)})) / max(rAl, 0.02) + 0.5, 0.0, 1.0);   // the blue strips (TZ_BLUE), by the distance from the track, not from the sheet's edge: straight past a kerb's end
+          if (rBb > 0.0) {   // (their noises only where they lie)
+          float rBl = 0.0, rBe = (tzNoise(vTzRw * vec2(1.3)) - 0.5) * 5.0;   // (worn away over the last metres, unevenly)
+          ${TZ_BLUE.map(([sd, a, b]) => `rBl = max(rBl, ${sd > 0 ? 'rSd' : '(1.0 - rSd)'} * smoothstep(${(a - 1).toFixed(1)}, ${(a + 5).toFixed(1)}, rS + rBe) * (1.0 - smoothstep(${(b - 5).toFixed(1)}, ${(b + 1).toFixed(1)}, rS - rBe)));`).join('\n          ')}
+          rBl *= rBb;
+          float rWr = clamp(0.55 * smoothstep(0.45, 0.85, tzNoise(vTzRw * 0.23 + 71.0)) + 0.25 * rN + 0.3 * tzNoise(vTzRw * 1.9) + 0.25 * tzNoise(vTzRw * vec2(7.0)) * clamp(0.1 / max(rAi, 1e-4), 0.0, 1.0), 0.0, 0.9);   // (worn: the asphalt through the paint, in places of ~4 m most of it)
           float rLu = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2, 0.47, 0.6) * (0.55 + 1.1 * rLu), rBl * (1.0 - 0.6 * rWr));
+          }
         }`);
     };
     mat.customProgramCacheKey = () => 'tzRunoff';
@@ -902,5 +935,5 @@
       } },
   });
   World.keep('NR', 'tuzla');   // (its grids kept between its builds; World.build frees the others')
-  World.ext.tuzla = (scene, tex, opts) => World.ext.rbring(scene, tex, opts);   // (the shared builder: js/world-rbring.js)
+  World.ext.tuzla = (scene, tex, opts) => API.extThen(World.ext.rbring(scene, tex, opts), (o) => { if (tzLate) tzSoftRob(tzLate[0], tzLate[1]); tzLate = null; return o; });   // (the shared builder: js/world-rbring.js; then the soft edges)
 })();
