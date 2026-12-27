@@ -126,5 +126,10 @@ Dirkališče na planoti province Batangas južno od Manile pri Rosariu, v pravi 
   - *Vzorci so **ocena**:* fotografije ni (vira kroga 2 in 6 sta nedosegljiva); osnova je star asfalt v vlažnih tropih in vulkanska zemlja.
   - *Izris* (`perf.test.mjs`, telefon, NIZKA, isti stroj): prej in potem 226 klicev (največ 255) in 781 tisoč oglišč (največ 833 tisoč, meja 837).
   - *Slike pred/po:* veja `slike/batangas-2712` (`k5m-*`). *Golden:* potreben za `batangas`.
+- **Posodobitev 27. 12. 2026 (krog 4: značaj kraja, bananovci):** samo izris v `js/world-batangas.js` (`btTreeGeo`, `BT_WOODS.at`); os, višine, ograje, trki in oprijem so enaki.
+  - *Bananovci:* na delih ob ograji, dolgih po 40 m, stojijo namesto dela grmov: dve stebli, široki svetlo zeleni viseči listi in en suh list. Visoki so 4–6 m, 140 jih je, najbližji je 3,9 m za ograjo. Kjer bi igra visoko rastlino ob progi izpustila (redčenje dreves), ostane grm.
+  - *Razporeditev je **ocena**:* karta višine krošenj pove samo, kje rastje je, ne pa vrste.
+  - *Izris* (`perf.test.mjs`, telefon, NIZKA, isti stroj): prej 226 klicev (največ 255) in 781 tisoč oglišč (največ 833); potem 228 (259) in 782 (833). Meja je 837 tisoč.
+  - *Slike pred/po:* veja `slike/batangas-2712` (`k4b-*`). *Golden:* potreben za `batangas`.
 - **Viri raziskave:** Copernicus DEM GLO-30 (ploščice N13–N14, E120–E121), ESA WorldCover 2021, © OpenStreetMap (ODbL 1.0); vsi so že v »Zaslugah« v `README.md`.
 - **Table razdalj pred ovinki** (300, 200, 100 m; `tableEnkrat` v `js/world-batangas.js`): en niz na ovinek in nobene table čez drug počasen ovinek; ostane 11 od 21 tabel skupnega graditelja (3 podvojene, 7 čez sosednji ovinek). Tri ob široki asfaltni coni (200 m pri 1.070 m, 300 in 200 m pri 3.038 in 3.138 m) stojijo tik ob stezi, 3,4 m od asfalta, in ne pri ograji (O-23-17). Ostala scena, rob trka in vožnja so enaki.

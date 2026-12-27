@@ -28,7 +28,8 @@
 
   // ---- the trees (unit height 1, instanced; LK.woods): 0 a coconut palm (a slender ringed trunk leaning a little, a crown of drooping
   //      fronds, both faces), 1 a broadleaf tree of the wet tropics (a mango) (a short trunk, a wide crown of soft clumps in two tiers), 2 a bush
-  //      (low green clumps); far from the road (k >= 3) plainer ----
+  //      (low green clumps), 3 bananas (two stems, long drooping leaves torn at the edge, dry ones hanging under them; only along the fence:
+  //      BT_WOODS.at, in the place of bushes); far from the road (k >= 4) plainer ----
   function btTreeGeo(kind, far) {
     const g = new GB(), R = rng(7331 + kind * 7 + (far ? 1 : 0)), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
     const bark = [0.52, 0.45, 0.36], barkD = [0.41, 0.35, 0.28];
@@ -49,6 +50,17 @@
       const cl = far ? [[0, 0.64, 0, 0.38, 0.6], [0.1, 0.8, 0.05, 0.26, 0.6]]
         : [[0.24, 0.62, 0.1, 0.27, 0.7], [-0.22, 0.63, 0.12, 0.26, 0.7], [0, 0.62, -0.25, 0.26, 0.7], [0.02, 0.67, 0.26, 0.23, 0.7], [0.04, 0.8, 0.02, 0.27, 0.72]];   // (four round the lower tier, one on top)
       cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, LF[q % 4], R, 0.22, 0.5, 1.12, !far));
+    } else if (kind === 3) {
+      const LF = [[0.56, 0.72, 0.2], [0.47, 0.64, 0.18], [0.66, 0.76, 0.26]], DRY = [0.6, 0.44, 0.24];
+      for (const [x, z, h, a0] of far ? [[0, 0, 0.6, 0.4]] : [[-0.15, 0.04, 0.6, 0.4], [0.21, -0.12, 0.42, 1.3]]) {
+        cyl(g, x, 0, z, 0.042, h, 3, [0.5, 0.5, 0.24], null, 0.028);
+        const n = far ? 4 : h > 0.5 ? 6 : 4;
+        for (let f = 0; f <= n; f++) {   // (the last one dry, hanging along the stem)
+          const dry = f === n, a = a0 + f * 2.4, c = Math.cos(a), s = Math.sin(a), k = h / 0.6, st = R(), L = (dry ? 0.16 : 0.52 - 0.2 * st) * k, up = (dry ? -0.12 : 0.17 + 0.2 * st) * k, dn = (dry ? -0.42 : -0.06 + 0.44 * st) * k, w = (dry ? 0.045 : 0.115) * k, y = h - (dry ? 0.06 : 0);
+          const at = (u, v, e) => [x + c * L * u - s * e, y + v, z + s * L * u + c * e], B = at(0.04, 0, 0), M0 = at(0.42, up, w), M1 = at(0.42, up, -w), M = at(0.45, up + 0.03 * k, 0), E = at(1, dn, 0), cA = dry ? DRY : LF[f % 3], cB = cA.map(q => q * 0.84), cU = cA.map(q => q * 0.72);
+          for (const [p, q, r, o] of [[B, M, M0, cA], [B, M1, M, cB], [M0, M, E, cA], [M, M1, E, cB]]) { g.tri(p, q, r, o); if (!far) g.tri(p, r, q, cU); }
+        }
+      }
     } else {
       const cl = far ? [[0, 0.45, 0, 0.5, 0.8]] : [[0.12, 0.42, 0.05, 0.42, 0.8], [-0.16, 0.38, -0.06, 0.38, 0.8], [0.02, 0.5, -0.18, 0.34, 0.8]];
       cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, q % 2 ? [0.25, 0.32, 0.15] : [0.31, 0.36, 0.17], R, 0.2, 0.45, 1.12, q === 0 && !far && !(API.LOD && API.LOD.tier === 0)));   // (the top clump finer; on NIZKA as plain as the others)
@@ -87,7 +99,7 @@
   };
   const BT_WOODS = {
     skip: (x, z) => btByPit(x, z) || btByStand(x, z) || late.some(([a, b, r]) => (x - a) * (x - a) + (z - b) * (z - b) < r * r), done() { for (const e of late) lateExcl(...e); },
-    n: 3, geo: (k) => btTreeGeo(k % 3, k >= 3), cr: [0.3, 0.44, 0.42], p: [0.012, 0.6, 0.32, 0.03],
+    n: 4, geo: (k) => btTreeGeo(k % 4, k >= 4), cr: [0.3, 0.44, 0.42, 0.34], p: [0.012, 0.6, 0.32, 0.03],
     pick(cl, R, far, x, z) {
       const r = R(), r2 = R(), r3 = R();
       let sp = cl === 1 ? (r < 0.4 ? 1 : r < 0.85 ? 0 : 2) : cl === 2 ? (r < 0.85 ? 2 : r < 0.95 ? 1 : 0) : cl === 3 ? (r < 0.7 ? 0 : 1) : r < 0.4 ? 0 : r < 0.6 ? 1 : 2;
@@ -114,7 +126,9 @@
       const T = API.T; for (let s = 4; s < T.len; s += 8) for (const side of [-1, 1]) for (let q = 0; q < 3; q++) {
         const i = T.idx(s), u = f(s * side, q + 0.5), l = side * ((side > 0 ? T.br : T.bl)[i] + 4 + q * 3.4 + u * 2), a = (f(q + s, side) - 0.5) * 7, x = T.px[i] + T.nx[i] * l + T.tx[i] * a, z = T.pz[i] + T.nz[i] * l + T.tz[i] * a, ch = btCanopy(x, z);
         if (ch < 2 || nrNear(x, z).dd < 3) continue;
-        const v = f(x, z), sp = ch >= 4 && v > 0.86 ? 1 : 2, h = sp === 1 ? 3 + 2 * u : 1 + 1.5 * f(z, x); out.push([x, z, sp, h, h * (sp === 1 ? 1.05 : 1.3) + 0.4 * u]);
+        const v = f(x, z), sp = ch >= 4 && v > 0.86 ? 1 : 2, h = sp === 1 ? 3 + 2 * u : 1 + 1.5 * f(z, x);
+        if (f(Math.floor(s / 40) + 3, side * 5) < 0.66 && API.crH(x, z, 7.7) < 0.5) { const b = 4 + 2 * f(z, x); out.push([x, z, 3, b, b]); continue; }   // (stands of bananas, 40 m of the fence at a time: an estimate, no map has them; where IChunks would thin a tall plant out, the bush stays)
+        out.push([x, z, sp, h, h * (sp === 1 ? 1.05 : 1.3) + 0.4 * u]);
       }
       return out;
     },
