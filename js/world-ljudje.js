@@ -2212,7 +2212,8 @@
         const nB = len < 9 ? 1 : Math.max(1, Math.round(len / BLOCK)), hw = AISLE / 2 * (uB - uA) / len, aisles = [];
         for (let k = 1; k < nB; k++) { const c = uA + (uB - uA) * k / nB; aisles.push([c - hw, c + hw, c]); }
         const hs = (hsh * 7 + mid * 131 + si * 17) % 9973, c1 = SEAT_COLS[hs % 6], c2 = SEAT_COLS[(hs % 6 + 1 + (hs >> 3) % 7) % SEAT_COLS.length], scheme = (hs >> 5) % 5;
-        const frontC = c1.map(v => v * 0.62), colOf = (ri, blk) => bench ? BENCH_COL[bench] : scheme === 1 && blk % 2 ? c2 : scheme === 2 && ri >= rows.length * 0.6 ? c2 : scheme === 3 && ri % 6 === 5 ? c2 : c1;   // (one colour; by blocks; the upper rows; a stripe; a bench its timber or aluminium)
+        const LS = ((A.rbLook || {})[def.id] || {}).seats;   // (rbLook's seats: a track's own seat colour, all of one colour)
+        const frontC = (LS || c1).map(v => v * 0.62), colOf = (ri, blk) => bench ? BENCH_COL[bench] : LS ? LS : scheme === 1 && blk % 2 ? c2 : scheme === 2 && ri >= rows.length * 0.6 ? c2 : scheme === 3 && ri % 6 === 5 ? c2 : c1;   // (one colour; by blocks; the upper rows; a stripe; a bench its timber or aluminium)
         const nAisle = (u) => aisles.findIndex(a => u > a[0] && u < a[1]);
         // the fans' flags (FLAGS: the track's country's stripes, now and then a team's colours; no writing), seen from the road over its barrier:
         // a stand whose first row is 1.4 m over the ground in front has them over its front handrail (standAround); another over the seats of
@@ -2413,7 +2414,7 @@
     for (const mm of meshes) { o.root.add(mm); const bs = mm.geometry.boundingSphere; if (o.cull) o.cull.push({ m: mm, x: bs.center.x, z: bs.center.z, r: bs.radius }); }
     // the steep ones' pictures: their seats empty (nobody on them)
     let ms = 0; for (const [M, cv] of flat) {
-      A.ownRnd(() => { M.map = Tex.crowdSeats(hsh % 997 + ms++ * 31); });
+      A.ownRnd(() => { M.map = Tex.crowdSeats(hsh % 997 + ms++ * 31, ((A.rbLook || {})[T.def.id] || {}).seats); });
       const uCV = { value: new THREE.Vector3(cv[0], cv[1], cv[2]) };
       M.onBeforeCompile = (sh) => { sh.uniforms.uCV = uCV; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uCV;').replace('#include <map_fragment>', STAND_EMPTY_FS); };
       M.customProgramCacheKey = () => 'standSeats'; M.needsUpdate = true; M.userData.seats = true; yield;
