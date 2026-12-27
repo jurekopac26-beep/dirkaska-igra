@@ -102,7 +102,8 @@
     zadnje_luci: [[['Žarnice', 'Bulbs']], [['LED', 'LED'], 'LED', 3000], [['LED-trak', 'LED strip'], 'LED strip', 6000], [['OLED', 'OLED'], 'OLED', 9000]],
     zmigavci: [[['Oranžne žarnice', 'Amber bulbs']], [['Prozorni', 'Clear'], 'Clear', 1500], [['LED', 'LED'], 'LED, clear', 3000], [['Tekoči', 'Sequential'], 'Sequential', 5000]] };
   // (a part with no drawer or shelf of its own: the menus its link is in, the first of them the car shows; the tyres' and the rims' are on every car)
-  const REL = { relijske_luci: ['zarometi', 'platisca'], matice: ['platisca'], vlecne_kljuke: ['zadnje_luci', 'gume'], lovilci_blata: ['gume'], soncni_pas: ['zatemnitev', 'gume'], zaluzije: ['zatemnitev', 'gume'], crte: ['nalepke', 'gume'], antena: ['ogledala', 'gume'] };
+  const REL = { relijske_luci: ['zarometi', 'platisca'], matice: ['platisca'], vlecne_kljuke: ['zadnje_luci', 'gume'], lovilci_blata: ['gume'], soncni_pas: ['zatemnitev', 'gume'], zaluzije: ['zatemnitev', 'gume'], crte: ['nalepke', 'gume'], antena: ['ogledala', 'gume'],
+    zavore: ['platisca', 'gume'], celjusti: ['zavore', 'gume'], vzmeti: ['platisca', 'gume'], amortizerji: ['vzmeti', 'gume'], stabilizatorji: ['vzmeti', 'gume'], auspuh: ['zadnje_luci', 'gume'] };   // (25. 12. 2026, no view from below: the wheel leads to the brakes and the suspension, the tail to the exhaust; their places to tap on the car, the shelf and the drawers stay)
   // (24. 12. 2026: what no tap finds on a car, by a link too, out of its tyres' menu (every car has it): no mirrors or bumper as sold, no
   // glass in the doors, no filter in the bay, the grille one with the tilting bonnet, no roof part to tap on a body without a kit or a short roof)
   const REL_GUME = { aero: ['formula', 'lm', 'truck', 'muscle', 'kaze', 'ev', 'rally', 'hudournik', 'pescenjak', 'srsen', 'bizon'],
@@ -123,7 +124,11 @@
   // its coins, the cars bought and their four upgrade levels are the game's, bought here or there (what is bought in the garage the career
   // has and the other way round); what only the garage knows of each car (its parts, colour, wear) is kept in the career too (career.garage).
   // The mockup's three (a new player, the full game, a veteran) keep their own test money and cars in apex-garage, apart from the game.
-  const KEY = 'apex-garage', CKEY = 'tdgp-career', CAR0 = Core.CAREER.car0;
+  const KEY = 'apex-garage', CAR0 = Core.CAREER.car0;
+  // (in the game's page the career open there, the real one or the TEST one (js/game.js careerKey), asked at every reading of the profile:
+  // what was read from one is never written into the other)
+  let CKEY = 'tdgp-career';
+  const ckeyNow = () => { try { if (EMB && parent.__careerKey) return parent.__careerKey(); } catch (_) { } return 'tdgp-career'; };
   const carNew = (id, own) => ({ own: !!own, parts: {}, have: {}, color: color0(id), stripe: true, sc: -1, num: 0, cond: { clean: 1, body: 1, engine: 1 } });
   // (the parts a car has bought, each element's options 1 .. 16 (have): a part taken off stays that car's, fitted again free (the user's
   // choice 2. 11. 2026, NAMESTI); every part on the car is among them)
@@ -250,6 +255,7 @@
   // the real profile from the career: its coins, the cars it has (a retired model's: its heir), each car's parts, colour and wear (the
   // garage's, kept in the career) with the game's levels: a level the game set (its upgrade screen) the parts of it
   function fromCareer() {
+    CKEY = ckeyNow();
     const c = careerRead(), g = c.garage && typeof c.garage === 'object' ? c.garage : {}, gc = g.cars && typeof g.cars === 'object' ? g.cars : {};
     const d = { v: 2, mode: 'game', money: Number.isFinite(c.money) ? Math.max(0, Math.floor(c.money)) : 0, car: CAR0, cars: {}, lang: S0lang(), sound: S0sound(), guide: 0, flag: '' };
     const has = new Set((Array.isArray(c.cars) ? c.cars : []).map(heirId)); has.add(CAR0);
@@ -386,37 +392,41 @@
 
   /* ---------------- the IZBERI PROGO button: the flag of the selected track's country, no words (odlocitve 30. 10.); the country from the
      game (index.html opens the garage with &drzava=, kept in the profile); none known: a chequered flag ---------------- */
-  // (each a flag in 30 x 20: [its field, stretched over the button; its emblem, kept in proportion; where the emblem stands])
-  const hz = (...c) => c.map((f, i) => '<rect y="' + (i * 20 / c.length).toFixed(2) + '" width="30" height="' + (20 / c.length + 0.05).toFixed(2) + '" fill="' + f + '"/>').join('');
-  const vt = (...c) => c.map((f, i) => '<rect x="' + (i * 10) + '" width="10.05" height="20" fill="' + f + '"/>').join('');
-  const star = (cx, cy, r, f) => { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.4 : r; d += (i ? 'L' : 'M') + (cx + Math.cos(a) * q).toFixed(2) + ' ' + (cy + Math.sin(a) * q).toFixed(2); } return '<path d="' + d + 'Z" fill="' + f + '"/>'; };
+  // The menu's own drawings (assets/flags, to the official rules; until 26. 12. 2026 about 20 simplified ones here, the Slovenian arms wrong),
+  // whole and in their own proportions, the button's rest filled by thin slivers of the flag stretched: [the file; where: its share of the
+  // width (0 the hoist, 1 the far edge), the sliver's share of the rest, ...], always where the flag has plain stripes, so no emblem, cross
+  // or star is ever stretched. No places given: at the far edge (as the menu's buttons). MID: half at each end, the flag in the middle;
+  // VT: an upright tricolour, its three stripes alike
+  const MID = [0, 0.5, 1, 0.5], VT = [1 / 6, 1 / 3, 0.5, 1 / 3, 5 / 6, 1 / 3];
   const FLAGS = {
-    'Slovenija': [hz('#fff', '#0b4ea2', '#ed1c24'), '<g transform="translate(3 0)"><path d="M5.6 3.6h6.4v5.8c0 2.9-1.6 4.4-3.2 5.1-1.6-.7-3.2-2.2-3.2-5.1z" fill="#0b4ea2" stroke="#ed1c24" stroke-width=".7"/><path d="M6.1 10.4l1.3-2.2.9 1.3.5-.8 1.6 2.6c-.6 1.4-1.4 2.1-1.6 2.3-.4-.2-2.1-1.3-2.7-3.2z" fill="#fff"/><g fill="#ffd200"><circle cx="7" cy="5.2" r=".45"/><circle cx="8.8" cy="4.7" r=".45"/><circle cx="10.6" cy="5.2" r=".45"/></g></g>', 'xMinYMid'],
-    'Nemčija': [hz('#000', '#dd0000', '#ffce00')], 'Avstrija': [hz('#c8102e', '#fff', '#c8102e')], 'Rusija': [hz('#fff', '#0039a6', '#d52b1e')], 'Monako': [hz('#ce1126', '#fff')],
-    'Belgija': [vt('#000', '#fdda24', '#ef3340')], 'Peru': [vt('#d91023', '#fff', '#d91023')], 'Francija': [vt('#0055a4', '#fff', '#ef4135')], 'Italija': [vt('#009246', '#fff', '#ce2b37')],
-    'Kostarika': ['<rect width="30" height="20" fill="#002b7f"/><rect y="3.33" width="30" height="13.34" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#ce1126"/>'],
-    'Tajska': ['<rect width="30" height="20" fill="#a51931"/><rect y="3.33" width="30" height="13.34" fill="#f4f5f8"/><rect y="6.67" width="30" height="6.67" fill="#2d2a4a"/>'],
-    'Finska': ['<rect width="30" height="20" fill="#fff"/><rect y="7.25" width="30" height="5.5" fill="#002f6c"/>', '<rect x="8" width="5.5" height="20" fill="#002f6c"/>', 'xMinYMid'],
-    'Anglija': ['<rect width="30" height="20" fill="#fff"/><rect y="8" width="30" height="4" fill="#ce1124"/>', '<rect x="13" width="4" height="20" fill="#ce1124"/>', 'xMidYMid'],
-    'Japonska': ['<rect width="30" height="20" fill="#fff"/>', '<circle cx="15" cy="10" r="6" fill="#bc002d"/>', 'xMidYMid'],
-    'ZDA': ['<rect width="30" height="20" fill="#fff"/>' + Array.from({ length: 7 }, (_, i) => '<rect y="' + (i * 40 / 13).toFixed(2) + '" width="30" height="' + (20 / 13).toFixed(2) + '" fill="#b22234"/>').join(''),
-      '<rect width="12" height="10.77" fill="#3c3b6e"/>' + Array.from({ length: 20 }, (_, i) => '<circle cx="' + (1.2 + (i % 5) * 2.4 + ((i / 5 | 0) % 2) * 1.2).toFixed(1) + '" cy="' + (1.3 + (i / 5 | 0) * 2.6).toFixed(1) + '" r=".42" fill="#fff"/>').join(''), 'xMinYMin'],
-    'Kanada': ['<rect width="30" height="20" fill="#fff"/><rect width="7.5" height="20" fill="#d52b1e"/><rect x="22.5" width="7.5" height="20" fill="#d52b1e"/>',
-      '<path d="M15 4l1 2.2 1.2-.6-.4 3 2.2-1.6-.4 1.4 2 .4-1 1.4.6.6-3.2 2.2.4 1-2.1-.3V16h-.6v-2.3l-2.1.3.4-1-3.2-2.2.6-.6-1-1.4 2-.4-.4-1.4 2.2 1.6-.4-3 1.2.6z" fill="#d52b1e"/>', 'xMidYMid'],
-    'Avstralija': ['<rect width="30" height="20" fill="#012169"/>', '<rect width="15" height="10" fill="#012169"/><path d="M0 0L15 10M15 0L0 10" stroke="#fff" stroke-width="2"/><path d="M0 0L15 10M15 0L0 10" stroke="#c8102e" stroke-width=".8"/><path d="M7.5 0V10M0 5H15" stroke="#fff" stroke-width="3.3"/><path d="M7.5 0V10M0 5H15" stroke="#c8102e" stroke-width="2"/>'
-      + star(7.5, 15, 2.2, '#fff') + star(22.5, 15.8, 1, '#fff') + star(20, 9.2, 1, '#fff') + star(22.5, 4.2, 1, '#fff') + star(25.4, 8, 1, '#fff') + star(23.6, 11, 0.55, '#fff'), 'xMinYMid'],
-    'Brazilija': ['<rect width="30" height="20" fill="#009c3b"/>', '<path d="M15 2.2L27.6 10 15 17.8 2.4 10z" fill="#ffdf00"/><circle cx="15" cy="10" r="4.4" fill="#002776"/><path d="M10.8 9.2q4.6-1.4 8.6 1.6" stroke="#fff" stroke-width=".7" fill="none"/>', 'xMidYMid'],
-    'Čile': [hz('#fff', '#d52b1e'), '<rect width="10" height="10" fill="#0039a6"/>' + star(5, 5, 2.4, '#fff'), 'xMinYMin'],
-    'Južna Afrika': ['<rect width="30" height="10" fill="#e03c31"/><rect y="10" width="30" height="10" fill="#001489"/><rect y="7" width="30" height="6" fill="#fff"/><rect y="8.2" width="30" height="3.6" fill="#007749"/>',
-      '<path d="M0 0h4.6L14 7h.2v6H14l-9.4 7H0z" fill="#fff"/><path d="M0 0h2.6l10 8.2v3.6l-10 8.2H0z" fill="#007749"/><path d="M0 3.4L9 10 0 16.6z" fill="#ffb81c"/><path d="M0 5L7 10 0 15z" fill="#000"/>', 'xMinYMid'],
-    'Kitajska': ['<rect width="30" height="20" fill="#de2910"/>', star(5, 5, 3, '#ffde00') + star(10, 2, 1, '#ffde00') + star(12, 4, 1, '#ffde00') + star(12, 7, 1, '#ffde00') + star(10, 9, 1, '#ffde00'), 'xMinYMin'],
-    'Maroko': ['<rect width="30" height="20" fill="#c1272d"/>', '<path d="M15 5.2L17.8 13.9 10.4 8.5h9.2L12.2 13.9z" stroke="#006233" stroke-width=".8" fill="none" stroke-linejoin="round"/>', 'xMidYMid'],
+    'Albanija': ['albania', MID], 'Alžirija': ['algeria', MID], 'Andora': ['andorra', [0.16, 0.32, 0.36, 0.18, 0.64, 0.18, 0.84, 0.32]], 'Anglija': ['england', MID], 'Angola': ['angola', MID], 'Argentina': ['argentina', MID],
+    'Armenija': ['armenia'], 'Avstralija': ['australia'], 'Avstrija': ['austria'], 'Bahrajn': ['bahrain'], 'Belgija': ['belgium', VT], 'Bolgarija': ['bulgaria'], 'Bosna in Hercegovina': ['bosnia-and-herzegovina'],
+    'Brazilija': ['brazil', MID], 'Butan': ['bhutan', MID], 'Češka': ['czechia'], 'Čile': ['chile'], 'Črna gora': ['montenegro', [0.17, 0.5, 0.83, 0.5]], 'Danska': ['denmark'], 'Egipt': ['egypt', MID], 'Fidži': ['fiji'],
+    'Filipini': ['philippines', [0, 0.12, 1, 0.88]], 'Finska': ['finland'], 'Francija': ['france', VT], 'Gruzija': ['georgia', MID], 'Indija': ['india', MID], 'Indonezija': ['indonesia'], 'Irska': ['ireland', VT], 'Italija': ['italy', VT],
+    'Jamajka': ['jamaica', MID], 'Japonska': ['japan', MID], 'Južna Afrika': ['south-africa'], 'Južna Koreja': ['south-korea', MID], 'Kanada': ['canada', [0.12, 0.25, 0.28, 0.25, 0.72, 0.25, 0.88, 0.25]], 'Katar': ['qatar'],
+    'Kazahstan': ['kazakhstan', [0.24, 0.5, 0.88, 0.5]], 'Kenija': ['kenya', MID], 'Kitajska': ['china'], 'Kostarika': ['costa-rica'], 'Latvija': ['latvia'], 'Madagaskar': ['madagascar'], 'Malezija': ['malaysia'],
+    'Maroko': ['morocco', MID], 'Mavricij': ['mauritius'], 'Mehika': ['mexico', [1 / 6, 1 / 3, 0.354, 1 / 6, 0.645, 1 / 6, 5 / 6, 1 / 3]], 'Monako': ['monaco'], 'Nemčija': ['germany'], 'Nizozemska': ['netherlands'], 'Norveška': ['norway'],
+    'Palau': ['palau', MID], 'Panama': ['panama', MID], 'Papua Nova Gvineja': ['papua-new-guinea', MID], 'Peru': ['peru', VT], 'Poljska': ['poland'], 'Portugalska': ['portugal', [0.1, 0.4, 0.8, 0.6]], 'Romunija': ['romania', VT],
+    'Rusija': ['russia'], 'Salvador': ['el-salvador'], 'Samoa': ['samoa'], 'Slovaška': ['slovakia'], 'Slovenija': ['slovenia'], 'Sveta Lucija': ['saint-lucia', MID], 'Španija': ['spain'], 'Šrilanka': ['sri-lanka', [0.095, 0.25, 0.22, 0.25, 0.3229, 0.25, 0.959, 0.25]],
+    'Švedska': ['sweden'], 'Švica': ['switzerland', MID], 'Tajska': ['thailand'], 'Tanzanija': ['tanzania', MID], 'Tunizija': ['tunisia', MID], 'Turčija': ['turkey'], 'Uganda': ['uganda', MID], 'Uzbekistan': ['uzbekistan'],
+    'Vietnam': ['vietnam', MID], 'Wales': ['wales', MID], 'ZDA': ['usa'], 'Združeni arabski emirati': ['united-arab-emirates'], 'Zelenortski otoki': ['cape-verde'],
   };
-  const CHECK = ['<rect width="30" height="20" fill="#fff"/>' + Array.from({ length: 30 }, (_, i) => (i % 10 + (i / 10 | 0)) % 2 ? '' : '<rect x="' + (i % 10) * 3 + '" y="' + (i / 10 | 0) * 6.67 + '" width="3" height="6.67" fill="#111"/>').join('')];
+  const CHECK = '<svg class="fl" viewBox="0 0 30 20" preserveAspectRatio="none" aria-hidden="true"><rect width="30" height="20" fill="#fff"/>' + Array.from({ length: 30 }, (_, i) => (i % 10 + (i / 10 | 0)) % 2 ? '' : '<rect x="' + (i % 10) * 3 + '" y="' + (i / 10 | 0) * 6.67 + '" width="3" height="6.67" fill="#111"/>').join('') + '</svg>';
+  // (a flag's drawing cut at those places: its parts in their proportions, between them the slivers; inline, js/sence.js)
+  function flagCut(txt, at) {
+    const vb = /viewBox="([^"]+)"/.exec(txt)[1].trim().split(/[\s,]+/).map(Number), body = txt.slice(txt.indexOf('>', txt.indexOf('<svg')) + 1, txt.lastIndexOf('</svg>')).replace(/<title>[^]*?<\/title>|<!--[^]*?-->/g, '');
+    const [x, y, w, h] = vb, part = (a, b, css, cls) => '<svg class="' + cls + '" viewBox="' + [x + a * w, y, (b - a) * w, h].join(' ') + '" preserveAspectRatio="none" style="' + css + '">' + body + '</svg>';
+    let o = '', a = 0; const whole = (b) => { if (b - a > 0.01) o += part(a, b, 'aspect-ratio:' + (b - a) * w + '/' + h, 'w'); a = b; };
+    for (let i = 0; i < at.length; i += 2) { const c = Math.min(0.9975, Math.max(0.0025, at[i])); whole(c); o += '<span class="s" style="flex-grow:' + at[i + 1] + '">' + part(c - 0.0025, c + 0.0025, '', 'x') + '</span>'; }
+    whole(1); return '<span class="fl" aria-hidden="true">' + o + '</span>';
+  }
   function flagButton() {
     const b = $('g-track'), k = FLAGS[S.flag] ? S.flag : ''; b.setAttribute('aria-label', tr('Izberi progo')); b.title = tr('Izberi progo'); if (b.dataset.flag === k && b.firstElementChild) return;
-    const f = FLAGS[k] || CHECK; b.dataset.flag = k; b.classList.add('flag');
-    b.innerHTML = '<svg class="fl" viewBox="0 0 30 20" preserveAspectRatio="none" aria-hidden="true">' + f[0] + '</svg>' + (f[1] ? '<svg class="fl" viewBox="0 0 30 20" preserveAspectRatio="' + (f[2] || 'xMidYMid') + ' meet" aria-hidden="true">' + f[1] + '</svg>' : '');
+    b.dataset.flag = k; b.classList.add('flag');
+    if (!k) { b.innerHTML = CHECK; return; }
+    const put = (h) => { if (b.dataset.flag === k && b.classList.contains('flag')) b.innerHTML = h; };   // (another flag, or the words, meanwhile: theirs)
+    b.innerHTML = '<span class="fl"></span>';
+    fetch('assets/flags/' + FLAGS[k][0] + '.svg').then(r => (r.ok ? r.text() : Promise.reject())).then(t => put(flagCut(t, FLAGS[k][1] || [1, 1]))).catch(() => put(CHECK));
   }
 
   /* ---------------- the page's buttons: the money, the car's name, the cars before and after it, the go button ---------------- */
@@ -658,9 +668,9 @@
     if (el === 'servis') { const ids = m.sel[1] === 3 ? ['clean', 'body', 'engine'] : [SRV[m.sel[1]].id], p = svcCost(c, ids).p; if (denarZa(c) < p) { premalo(p, denarZa(c)); return; } closeMenu(); doService(ids); return; }   // (too little money: the menu stays, as a part's)
     const [t, j] = m.sel; if (el === 'aero' && t >= 2 && raceLocked(c)) return;
     const mine = haveIt(c, el, [t, j]), p = mine ? 0 : price(el, t, j); if (!pay(p)) { drawMenu(); return; }   // (a part the car has: fitted again free)
-    const from = m.key; haveAdd(c, el, [t, j]); closeMenu(); lastCost = p; fit(el, [t, j], from);
+    const from = m.key; haveAdd(c, el, [t, j]); closeMenu(); lastCost = p; fit(el, [t, j], from, !mine && GarageShop.zrak(el, t, j));   // (a part in the air bought now, not one fitted again: the wind tunnel after its show)
   }
-  function fit(el, v, from) {
+  function fit(el, v, from, wind) {
     ppArm();   // (PREJ/POTEM: the car as it was, before this part)
     const c = C(), L0 = levels(c.parts), was = c.parts[el]; if (v && !isStock(el, v)) c.parts[el] = v; else delete c.parts[el]; const L1 = levels(c.parts), k = EL[el].k; save(); render();
     if (el === 'zarometi') lampsOut = c.parts[el] ? null : S.car;   // (K223, 24. 12.: back to the stock lamps: out when the show ends, lampsStock)
@@ -670,9 +680,9 @@
     // (D, mašina B: vsak del kratko, ≈ 2 s; dolge predstave z rokami ostanejo v garage3d za kasneje)
     if (!LONG_FIT.on) { G.fitQuick(el, spec(S.car)); return; }
     // (the long shows by the ring's arms: kept, only for the tests now — __garage.longFit = true)
-    if (el === 'gume' || el === 'platisca') { const key = v ? keyOfOpt(el, v[0], v[1]) : null; G.fit(el, spec(S.car), { src: key && key.startsWith('rgl:') ? key : null }); return; }
+    if (el === 'gume' || el === 'platisca') { const key = v ? keyOfOpt(el, v[0], v[1]) : null; G.fit(el, spec(S.car), { src: key && key.startsWith('rgl:') ? key : null, wind: !!wind }); return; }
     const key = v ? keyOfOpt(el, v[0], v[1], from) : null, lvc = !!k && L1[k] !== L0[k], sp = spec(S.car), real = (w) => w && !isStock(el, w) ? w : null; if (lvc) sp.upg = L0;
-    G.fitPart(el, sp, { src: key, from: real(was) ? optN(was) : 0, to: real(v) ? optN(v) : 0, fromK: slotOf(el, real(was)), toK: slotOf(el, real(v)), up: lvc ? [k, L1[k]] : null });
+    G.fitPart(el, sp, { src: key, from: real(was) ? optN(was) : 0, to: real(v) ? optN(v) : 0, fromK: slotOf(el, real(was)), toK: slotOf(el, real(v)), up: lvc ? [k, L1[k]] : null, wind: !!wind });
   }
   let lastFit = null, lastCost = 0;
   // (K223, 24. 12.: ↺ SERIJSKO of the head lamps: the fitting's show ends with the lamps' test, both lit, which suits the lamps bought;
@@ -788,16 +798,12 @@
     chip(tr('NAJET ZA ENO DIRKO'), esc(M().name));
   }
   // a tap on the picture: a part of the regal (its element's menu, its option chosen), a drawer of the cabinet (its element's menu, it comes
-  // out), a maquette (its car onto the table), the SERVICE button,
-  // a colour circle (the paint in that colour), the lift (the car up, seen from below; again: down), the car (its wheels: the tyres; its body: the
-  // aero kits); elsewhere: the menu closed
+  // out), a maquette (its car onto the table), the SERVICE button, a colour circle (the paint in that colour), the car (its wheels: the
+  // tyres; its body: the aero kits); elsewhere: the menu closed
   function onTap(x, y) {
     const h = G.pick(x, y); G.sound(S.sound);
-    if (h && h.kind === 'pod') { closeMenu(); return; }   // (seen from below, no part by the finger: nothing but an open menu shut; the view stays)
     if (!h) { closeMenu(); return; }
     if (h.kind === 'zaslon') { closeMenu(); const V = window.GarageVidez; if (V && V.mon) V.mon.setClassic(!V.classic()); return; }   // (a monitor: both screens 3D <-> classic, nothing to open)
-    if (h.kind === 'lift') { const m0 = !!menu; closeMenu(); if (!(m0 && G.under)) G.below(!G.under); return; }   // (the lift: the car up, seen from below; again: down. Under the car with a menu open: the tap closes the menu first)
-    if (h.kind === 'und') { if (h.key === 'und:kolesa' && !UND_TAGS && EL.gume) { openMenu({ el: 'gume', key: null, car: true }); return; } { const m0 = !!menu; closeMenu(); if (!m0 && G.under) G.lift(); } return; }   // (under the car: a wheel shows »Kolesa«; N20: the bare underside as anywhere else: the car down, the camera back)
     // (a head lamp on the car (Kolibri, 15. 12.: each lamp on its own): the first tap lights it and opens the lamps' menu, the second puts
     // it out and closes the menu, a third lights it again; kept for the car till another comes, Garage3D.lamp)
     if (h.lamp != null && G.lamp) { const on = !G.lampT(h.lamp); for (const i of [0, 1]) G.lamp(i, on); if (!on) { closeMenu(); return; } }   // (#1766, 19. 12.: a tap on either lamp lights or puts out both at once)
@@ -824,7 +830,7 @@
     if (m.sel) m.tab = m.sel[0];
     G.markOff(); G.ghostOff(); menu = null; openMenu(m);
     if (menu && m.part) G.openPart(m.part);
-    G.bayCam(!!(menu && m.part === 'hood'));   // (#1766: a part's tap leaves the camera where it is; only the bonnet (and the lift) move it; tyres and wing no longer)
+    G.bayCam(!!(menu && m.part === 'hood'));   // (#1766: a part's tap leaves the camera where it is; only the bonnet moves it; tyres and wing no longer)
     hoodView = !!(menu && m.part === 'hood');   // (into the bay with the bonnet up, home again otherwise)
   }
   /* ---------------- e1 and f1 (Matej 27. 11. 2026, #1068): two cars side by side (the car »Za to progo« went, Matej 16. 12.) ----------------
@@ -843,9 +849,7 @@
       case 'go': { const go = $('g-go'); go.classList.add('done'); go.textContent = tr('Izbran ✓'); toast(tr('{0} je izbran za naslednjo dirko.', M().name)); setTimeout(() => head(), 1600); break; }
       case 'osebna': vrsta(0); break;
       case 'velika': vrsta(1); break;
-      case 'under': closeMenu(); G.below(!G.under); break;
-      case 'back': if (G.under) { closeMenu(); G.below(false); return true; }   // (from below first back to the garage, the garage closed only by the next one)
-        if (EMB) { embClose(GAME_CAR ? S.car : null, ''); break; } location.href = 'index.html?zaslon=avto' + (GAME_CAR ? '&avto=' + encodeURIComponent(S.car) : ''); break;   // (the game's car screen, on the car shown)
+      case 'back': if (EMB) { embClose(GAME_CAR ? S.car : null, ''); break; } location.href = 'index.html?zaslon=avto' + (GAME_CAR ? '&avto=' + encodeURIComponent(S.car) : ''); break;   // (the game's car screen, on the car shown)
       case 'track': if (!C().own && S.rent !== S.car) break; if (EMB) { embClose(S.car, 'proga'); break; } location.href = 'index.html?zaslon=avto&avto=' + encodeURIComponent(S.car) + '&naprej=proga'; break;   // (the game's track screen with the car shown, when it is the player's)
       case 'skip': G.skip(); break;
       case 'pp': ppTap(); break;
@@ -902,11 +906,9 @@
     });
     document.addEventListener('pointerdown', () => G.sound(S.sound), { once: true });
     window.addEventListener('resize', resize);
-    window.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1); else if (e.key === 'Escape') { const m0 = !!menu; closeMenu(); if (!m0) G.below(false); } });   // (Escape: an open menu first, then out of the view from below)
-    window.addEventListener('popstate', () => { if (!EMB) G.below(false); });
+    window.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1); else if (e.key === 'Escape') closeMenu(); });
     G.onTap = onTap;
     G.onHud = (k, d) => {
-      if (k === 'under') { if (!EMB) { const h = history.state && history.state.under; if (d && !h) history.pushState({ under: 1 }, ''); else if (!d && h) history.back(); } return; }   // (the page on its own: the phone's Back leaves the view, not the page)
       if (k === 'busy') { $('g-stage').classList.toggle('busy', !!d); B = null; stepsOff(!d); cancelAnimationFrame(barRaf); barRaf = 0; if (d) { barZero(); if (pp && !pp.armed && !pp.tap) ppOff(); } else { if (pp) pp.tap = false; ppShow(); lampsStock(); } return; }
       if (k === 'fit') { const s = d.step.replace(/\./g, '_');   // (a show's step: its plan the show's start (the queued one's after the one before), the element's sentences)
         if (s === 'plan' || s === 'plain') { if (!B || B.fin) B = barNew(d.el === 'turbo' && d.lid === false ? 'turbo_c' : d.el); if (s === 'plan') { if (!B.P) B.pair = !!(d.jobs && d.jobs[0] && d.jobs[0].arm === '0+1'); B.P = d; } }
@@ -927,7 +929,7 @@
   // cyan with its name, the next ones their numbers, the last one Končano), the step now as a sentence (which arm does what, from where to
   // where), a line as far as the show has run (its own clock, Garage3D.showTime); PRESKOČI runs the show to its end at once (Garage3D.skip:
   // the same end, only sooner). Shown from the show's first sentence till it is over
-  const STG = { gume: ['Izberi', 'Dvig', 'Snemanje', 'Nove gume'], platisca: ['Izberi', 'Dvig', 'Snemanje', 'Nova platišča'], auspuh: ['Izberi', 'Snemanje', 'Montaža', 'Zvok'],
+  const STG = { gume: ['Izberi', 'Priprava', 'Snemanje', 'Nove gume'], platisca: ['Izberi', 'Priprava', 'Snemanje', 'Nova platišča'], auspuh: ['Izberi', 'Snemanje', 'Montaža', 'Zvok'],
     krilo: ['Tapni', 'Izberi', 'Priprava', 'Menjava', 'Montaža'], turbo: ['Izberi', 'Hauba gor', 'Montaža', 'Preizkus moči'], zarometi: ['Izberi', 'Roki dol', 'Menjava', 'Preizkus luči'],
     barva: ['Izberi barvo', 'Komora dol', 'Barvanje', 'Sušenje'], def: ['Izberi', 'Snemanje', 'Menjava', 'Montaža'], fin: ['Končano'] };
   STG.aero = STG.krilo; STG.turbo_c = ['Izberi', 'Montaža', 'Preizkus moči'];   // (a car without a bonnet of its own: the turbo on through the closed one)
@@ -938,10 +940,10 @@
       grab: (d) => [2, d.rgl != null ? 'Roka {0} vzame nov del z regala' : 'Roka {0} vzame nov del z vozička', null],
       hop: [3, 'Roka {0} namesti nov del', null], swap: [3, 'Roka {0} namesti nov del', null], snap: [3, 'Del zaskoči'], screws: [3, 'Vijaki so priviti'], hoses: [3, 'Cevi so priklopljene'],
       put: (d) => d.where === 'regal' ? [3, 'Roka {0} postavi stari del na prazno mesto v regalu', null] : d.where === 'cart' ? [3, 'Roka {0} odloži stari del na voziček', null] : null,
-      down: [3, 'Avto dol · roki gresta počivat'], revs: [3, 'Motor zaturira'], lights: [3, 'Preizkus luči'], cart_out: [3, 'Voziček odpelje'] },
+      revs: [3, 'Motor zaturira'], lights: [3, 'Preizkus luči'], cart_out: [3, 'Voziček odpelje'] },
     // (the tyres by the plate: both arms on one wheel (the bridge turns between them), its number and the place of the next ones; the
     // wheels one by one (the rims, a tyre without the regal): the arm, the old one off, onto the regal or the trolley, the new one on)
-    gume: { plan: [1, 'Kupljeno · avto gre na dvigalko, roki se zbudita'],
+    gume: { plan: [1, 'Kupljeno · roki se zbudita'],
       cart_in: (d, B) => [1, B.el === 'platisca' ? 'Vozička pripeljeta nova platišča' : 'Vozička pripeljeta nove gume'],
       off: (d, B) => { const n = B.P && B.P.n || 4, at = d.wf ? (d.ws > 0 ? 'spredaj desno' : 'spredaj levo') : (d.ws > 0 ? 'zadaj desno' : 'zadaj levo');
         if (!B.pair) return [2, 'Roka {0} sname {1}', null, B.el === 'platisca' ? 'staro platišče' : 'staro gumo'];
@@ -951,7 +953,7 @@
       swap: (d, B) => !B.pair ? [3, 'Roka {0} namesti {1}', null, B.el === 'platisca' ? 'novo platišče' : 'novo gumo'] : d.j ? null : [3, 'Roka 2 natakne novo gumo na platišče · kolo {0}/{1}', 1, B.P && B.P.n || 4],
       put: (d, B) => { if (!B.pair) { const w = B.el === 'platisca' ? 'staro platišče' : 'staro gumo'; return d.where === 'regal' ? [2, 'Roka {0} postavi {1} na prazno mesto v regalu', null, w] : d.where === 'cart' ? [2, 'Roka {0} odloži {1} na voziček', null, w] : null; }
         const n = B.P && B.P.n || 4; return d.j === n - 1 ? [3, n === 4 ? 'Vse 4 gume zamenjane · roki gresta gor' : 'Vse gume zamenjane · roki gresta gor'] : d.j ? null : [3, 'Roka 1 postavi staro gumo na prazno mesto v regalu']; } },
-    auspuh: { plan: [1, 'Kupljeno · roki se zbudita · avto gre gor'],
+    auspuh: { plan: [1, 'Kupljeno · roki se zbudita'],
       grab: (d, B) => [B.P && B.P.two ? 2 : 1, d.rgl != null ? 'Roka {0} dvigne nov auspuh z regala' : 'Roka {0} vzame nov auspuh z vozička', null],
       wrench: (d, B) => d.n === 1 ? [2, B.P && B.P.two ? 'Roka 2 z vijačnikom privije objemko' : 'Roka 1 z vijačnikom privije objemko'] : [1, 'Roka 1 z vijačnikom odvije objemko pod odbijačem'],
       off: [1, 'Roka 1 izvleče stari auspuh'], pass: [2, 'Most se zavrti za pol kroga: stari auspuh k regalu, nov k avtu'],
@@ -1067,7 +1069,7 @@
     // Matej 5. 12. 2026, garaza-dirka-0512)
     const gc = S.mode === 'game' ? (careerRead().garage || {}).cars : null, kept = !!(gc && gc[id] && Number.isInteger(gc[id].color));
     const hx = parseInt(P.get('color') || '', 16), ci = COLORS.findIndex(c => c[0] === hx); if (ci >= 0 && !kept) S.cars[id].color = ci;
-    const dz = (P.get('drzava') || '').trim(); if (FLAGS[dz]) S.flag = dz;   // (the selected track's country: its flag on IZBERI PROGO)
+    const dz = (P.get('drzava') || '').trim(); if (dz) S.flag = FLAGS[dz] ? dz : '';   // (the selected track's country: its flag on IZBERI PROGO; one unknown: the chequered one, not the last)
     save();
   }
 
@@ -1076,42 +1078,10 @@
   let run = true, looping = false;   // (run: the loop goes on; in the game's frame only while the garage is shown)
   /* the engine bay's tags (the user's choice, 15. 12.): with the bonnet up every part that can be changed has its numbered tag in its own
      colour at the screen's edge and a thin line to the part; a part tapped: its tag alone. Only read, never tapped (the taps go to the car). */
-  /* the tags of the view from under the car (N18, 15. 12.): with the car up on the lift and the camera under it every part seen from below
-     that can be changed has its tag at the screen's edge, in the bay's style, a line to the part; a tag tapped opens the part's menu,
-     »Kolesa« is one tag for the rims and the tyres (tapped: the two to choose from). Down each edge in the parts' order: no line crosses. */
-  const UND_TAGS = false, BAY_TAGS = false;   // (N20: over the bay no tags and no lines either: »ko kliknes haubo zbrisi napise in crte ki povezujejo napise in elemente.«)
+  const BAY_TAGS = false;   // (N20: over the bay no tags and no lines: »ko kliknes haubo zbrisi napise in crte ki povezujejo napise in elemente.«)
   // (the free part of the screen for the camera over the bay: under the top buttons, over the cars' buttons or an open menu's top)
   function bayRoom() { if (!G.bayFree) return; let bot = UFREE.bot; if (menu) { const r = $('g-menu').getBoundingClientRect(), c = $('g-menu').parentNode.getBoundingClientRect(); if (r.height > 0) bot = r.top - c.top; } G.bayFree(UFREE.top, bot); }
-  const UFREE = { top: 122, bot: 0 }; let undBox = null, undSig = '', undWh = false;
-  function underTags() {
-    // (the user, 15. 12. late: under the car no tags and no lines, as under the bonnet; the parts themselves are tapped. UND_TAGS keeps the tags' code for a later say)
-    const ms = (UND_TAGS && G.underMarks ? G.underMarks() : []).filter((q) => q.el === 'kolesa' ? EL.platisca && EL.gume && shows('platisca') && shows('gume') : EL[q.el] && shows(q.el));
-    if (!ms.length) { undWh = false; if (undBox && undSig) { undBox.innerHTML = ''; undSig = ''; } return; }
-    if (!undBox) { undBox = document.createElement('div'); undBox.className = 'g-bay g-und'; $('g-menu').parentNode.insertBefore(undBox, $('g-menu'));
-      for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup']) undBox.addEventListener(ev, (e) => { if (e.target.closest('[data-und]')) e.stopPropagation(); });
-      undBox.addEventListener('click', (e) => { const b = e.target.closest('[data-und]'); if (!b) return; e.stopPropagation(); e.preventDefault(); const el = b.dataset.und; G.sound(S.sound);
-        if (el === 'kolesa') { undWh = !undWh; return; } undWh = false; if (EL[el]) openMenu({ el, key: null, car: true }); }); }
-    const W = innerWidth, H = innerHeight, lo = (menu ? 96 : UFREE.top) + 4, hi = (UFREE.bot > lo + 60 ? UFREE.bot : H - 150) - 28;
-    const sig = ms.map((q) => q.el + Math.round(q.x) + ':' + Math.round(q.y)).join('|') + Lang.cur + (undWh ? 'w' : '') + (menu ? menu.el : '') + lo + ':' + hi;
-    if (sig === undSig) return; undSig = sig;
-    const UN = { kolesa: 'Kolesa', auspuh: 'Izpuh', stabilizatorji: 'Stabilizator', celjusti: 'Čeljusti' }, txt = (q) => UN[q.el] ? esc(tr(UN[q.el])) : esc(L2(EL[q.el].n));
-    const tag = (q) => '<button type="button" class="g-bt" data-und="' + q.el + '" style="' + (q.left ? 'left:6px' : 'right:6px') + ';border-color:' + q.col + ';color:' + q.col + '"><b style="background:' + q.col + '">' + q.n + '</b>' + txt(q) + '</button>' +
-      (q.el === 'kolesa' && undWh ? ['platisca', 'gume'].map((el, i) => '<button type="button" class="g-bt g-ut2" data-und="' + el + '" data-i="' + i + '" style="' + (q.left ? 'left:6px' : 'right:6px') + ';border-color:' + q.col + ';color:' + q.col + '">' + esc(L2(EL[el].n)) + '</button>').join('') : '');
-    undBox.innerHTML = '<svg width="' + W + '" height="' + H + '"></svg>' + ms.map(tag).join('');
-    const divs = {}; undBox.querySelectorAll('.g-bt').forEach((d) => { divs[d.dataset.und] = d; });
-    let ln = '';
-    for (const sd of [true, false]) {
-      const col = ms.filter((q) => q.left === sd).sort((a, b) => a.y - b.y), n = col.length; if (!n) continue;
-      const hgt = (q) => q.el === 'kolesa' && undWh ? 86 : 30, ty = col.map((q) => q.y - 12);
-      ty[0] = Math.max(lo, ty[0]); for (let i = 1; i < n; i++) ty[i] = Math.max(ty[i], ty[i - 1] + hgt(col[i - 1]));
-      const end = hi - (hgt(col[n - 1]) - 30); if (ty[n - 1] > end) { ty[n - 1] = end; for (let i = n - 2; i >= 0; i--) ty[i] = Math.min(ty[i], ty[i + 1] - hgt(col[i])); }
-      col.forEach((q, i) => { const d = divs[q.el], w = d.offsetWidth || 37 + txt(q).length * 6.1; d.style.top = ty[i] + 'px';
-        if (q.el === 'kolesa' && undWh) ['platisca', 'gume'].forEach((el, k) => { if (divs[el]) divs[el].style.top = ty[i] + 28 * (k + 1) + 'px'; });
-        const ax = sd ? 7 + w : W - 7 - w, ay = ty[i] + 12;
-        ln += '<line x1="' + ax.toFixed(1) + '" y1="' + ay.toFixed(1) + '" x2="' + q.x.toFixed(1) + '" y2="' + q.y.toFixed(1) + '" stroke="' + q.col + '"/><circle cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '" r="2.6" fill="' + q.col + '"/>'; });
-    }
-    undBox.firstChild.innerHTML = ln;
-  }
+  const UFREE = { top: 122, bot: 0 };
   let bayBox = null, baySig = '';
   function bayTags() {
     const on = !!(menu && menu.part === 'hood'), ms = on ? G.bayMarks() : [];
@@ -1163,7 +1133,7 @@
     const step = Math.max(dt, skip); skip = 0;
     if (!mpOn && !hold && G.ready && G.calm) { mpOn = true; G.work(menuPrep(), 1); }
     if (!hold) G.frame(step);
-    if (BAY_TAGS) bayTags(); underTags(); bayRoom();
+    if (BAY_TAGS) bayTags(); bayRoom();
     // (24. 12. 2026: no picture drawn while the finger turns the car (each builds a whole car: a long frame in the turn); they wait
     // in their queues and come once the turn stops)
     if (!G.turning) { if (thumbQ.length) thumbStep(); if (pthQ.length) partStep(); }
