@@ -80,10 +80,11 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Garaža: zatemnitev stekel in barva kabine (K224) | biketraveler | `garaza/barva-zatemnitev-b-2412` | brez PR | Pregled DA; gre v `zbirna/garaza-e-2412` (24. 12.). |
 | Kildare, Irska: faza 3 | partyslo | `proge/kildare-faza-3-2412` | brez PR | Pregled DA; gre v `zbirna/faza-3-jure-2412` (24. 12.). |
 | Skale ob cesti na strmem bregu v zraku (K243) | biketraveler | brez veje | brez PR | Čaka »ok« uporabnika (kartica `d15-skale`, 24. 12.). |
+| Canaries: videz, krogi 1–3 | jure.kopac26 | `osvezi/canaries-videz-2712` | #2391 | Uporabnikov »ok« 27. 12.; reference osvežene v Actions, čaka zelen CI. Kroga 4 in 5 sta ločena. |
 | Nova proga: Maracas, Trinidad in Tobago | brez lastnika | `nove-proge/maracas` | #1503 | Osnutek brez oznake (23. 12.); novih prog ne začenjamo (O-13-1), usodo določi uporabnik. |
 | Kanali in pošta računov (ne združuj) | vsak račun svoj | `claude/kanal-*`, `posta/*` | #1161, #1162, #1163, #1621, #1625, #1626, #1627 | Stalni osnutki; niso za `main`. |
 | Proge: nove (začete) in pregledi | partyslo | razne | #1330, #1365, #1504, #1544 | Ready 1, osnutkov 3 (22. 12.). |
-| Trki: M2 sledi in steklo, M3 okvare | partyslo | `trki/m*`, `osvezi/m3-okvare-b-2512` | #1596 | Osnutek (25. 12.), še na `trki/m3-okvare`; osvežena veja ima vsebinsko DA, pred združitvijo spoj z `main`. |
+| Trki: M3 okvare | jure.kopac26 | `osvezi/m3-okvare-c-2512` | #2374 | Reference osvežene v Actions (27. 12.: Livorno, Pikes Peak z makadamom), čaka zelen CI. Za njim M4 (`osvezi/m4-realizem-c-2612`), nato se zapre #1596. |
 | Podaljšave prog | biketraveler | `podaljsava/*` | #1682, #1914 | Ready 1, osnutkov 1 (22. 12.). |
 | Izbris 36 prog (34 zamrznjenih, Harju in Giza) | jure.kopac26 | `izbris/proge-avti`, `zbirna/izbris-prog-c-2512` | #1756 | Osnutek (22. 12.); `zbirna/izbris-prog-c-2512` ima DA in čaka vrsto (25. 12.). |
 | Vreme med dirko: ploha (jedro in posnetek) | jure.kopac26 | `vreme-med-dirko/jedro-cista` | #1962 | Ready (22. 12.). |

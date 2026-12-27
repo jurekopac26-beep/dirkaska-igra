@@ -768,7 +768,7 @@ Ella, hiše na strmini (slika `docs/slike/dodelava/ella-realizem-pred-po.webp`, 
 2. **Meja neha rasti pri 120 km/h:** v privzeti fiziki se skoraj ne pozna (11 do 12°), v klasični avto zasuka za 41°.
 3. **Meja neha rasti pri 90 km/h (priporočeno):** isti udarec avto pri vsaki hitrosti zasuka približno enako (32°, v klasični fiziki 60 do 70°). Lahek dotik gume še vedno ujamejo. Zastojev ne poveča: na štartu 22 avtov je dotikov enako ali v meji naključja, noben avto ne obstane.
 
-Slike: `docs/slike/trki-m4/vogal-200-1-2.jpg` (možnosti 1 in 2), `docs/slike/trki-m4/vogal-200-1-3.jpg` (možnosti 1 in 3): isti udarec pri 200 km/h, privzeta fizika.
+Slike: `docs/slike/trki-m4/vogal-200-1-2.jpg` (možnosti 1 in 2), `docs/slike/trki-m4/vogal-200-1-3.jpg` (možnosti 1 in 3): isti udarec pri 200 km/h, privzeta fizika. Slike so samo na veji `trki/m4-realizem-2512`.
 
 Pošteno: cilj 20–40° je učbeniški izračun, meritev iz resničnosti za visoke hitrosti ni bilo mogoče najti. Na nadgradnji trkov (`trki/nadgradnja-2512`) so številke skoraj enake (razlika do 3°). Številke: `docs/trki-realizem.md`, »Trki M4«, »Predlogi«, 1.
 
@@ -780,7 +780,7 @@ Pošteno: cilj 20–40° je učbeniški izračun, meritev iz resničnosti za vis
 2. **Po masi (priporočeno):** lahki avto 0,70 m, tovornjak 0,01 m; enako težka avta se zmečkata kot zdaj.
 3. **Po pravi spremembi hitrosti vsakega avta:** lahki avto 0,49 m, tovornjak 0,01 m; enako težkima avtoma pa se čelo do približno 100 km/h ne skrajša več, zato bi bili navadni trki videti prešibki.
 
-Slike: `docs/slike/trki-m4/vdrtina-60-1-2.jpg` (možnosti 1 in 2, avto v tovornjak: glej nos tovornjaka), `docs/slike/trki-m4/vdrtina-60-1-3.jpg` (možnosti 1 in 3, dva enaka avta: glej nos spodnjega avta s številko 7), 60 km/h, privzeta fizika in privzete podrobne poškodbe.
+Slike: `docs/slike/trki-m4/vdrtina-60-1-2.jpg` (možnosti 1 in 2, avto v tovornjak: glej nos tovornjaka), `docs/slike/trki-m4/vdrtina-60-1-3.jpg` (možnosti 1 in 3, dva enaka avta: glej nos spodnjega avta s številko 7), 60 km/h, privzeta fizika in privzete podrobne poškodbe. Slike so samo na veji `trki/m4-realizem-2512`.
 
 Na nadgradnji trkov (`trki/nadgradnja-2512`) je enako: nos tovornjaka 0,67 m, po možnosti 2 0,05 m. Številke: `docs/trki-realizem.md`, »Trki M4«, »Predlogi«, 2.
 

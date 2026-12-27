@@ -2887,7 +2887,7 @@ M4 stoji na M3 (`3d6fe8ddc`); združen je `main` `dc4e80e`. Koda sprememb 1–8 
 - **Meritve** potrdijo tabele zgoraj, razen pri cisterni v fiziki Nova: brez vnosa je poškodba pri 30° in 200 km/h 23 → 17 % (v tabeli 25 → 18), pri 15° in 200 km/h pa 7 → 7 % (v tabeli 15 → 11).
 - **Goldni** (na veji niso osveženi): `tests/golden/trki.json` (M3 in M4) ter `tests/golden/proge/*.json`, del `sim` (449 prizorov, samo M3; od tega je odvisen tudi `tests/odpadli-deli.test.js`).
 
-Slike pred in po (kamera za avtom), `docs/slike/trki-m4/`:
+Slike pred in po (kamera za avtom), na veji `trki/m4-realizem-2512` v `docs/slike/trki-m4/`:
 
 | slika | kaj kaže | +0,30 s pred → po |
 |---|---|---|
