@@ -26,7 +26,9 @@
       leaves the rest alone (at 0.3 it is 5 % more); see-through things (glass, water, smoke) are left out.
    5. RAIN FALLS FROM CLOUDS. The themes keep 38 % of the sun in a downpour, so sharp shadows and golden walls stood in the rain. Under a
       closed sky the light comes from all of it: with the rain (whole from CLD_R on) the share CLD of the sun's light goes over to the sky's,
-      level ground as light as before, a shadow hardly to be seen.
+      level ground as light as before, a shadow hardly to be seen. The puddles mirror that same sky: with the road lighter by 3 and 5 and the sky
+      in them as it was, they were gone from the asphalt. uW (1 in the dry, at night and where the light is off) is how much lighter the sky in
+      the water is: as much as the road round it, WET of the way (js/render.js puddles(), js/world-zurich.js zhMat, js/world-dez.js).
    Only on the real tracks (not test: true or pending: true, those stay as they are until they are deleted: CLAUDE.md) and on PLUS (Monaco:
    frozen, but one of the demo tracks of #2308); the menu, the garage and the cars' pictures are drawn outside frame .. off, so they too stay
    the same to the bit.
@@ -48,13 +50,14 @@
     EVE_T: [1.03, 0.985, 0.97], EVE_SH: [0.95, 0.97, 1.08], EVE_K: 0.8,   // the evening's tint, its shade's, how far towards them from the golden hour's brown
     LIN: 1, KNEE: 0.8,                             // how much of 2 (0 none .. 1), the shoulder's start (0 none)
     CLD: 0.85, CLD_R: 0.7,                         // how much of the sun's light the rain clouds spread over the sky, the rain (0 .. 1) from which on
+    WET: 1,                                        // how far the sky in the puddles follows the road's light
     FLOOR: 0.205, CRV: 0.2,                        // the darkest a surface outdoors is (0 none), the film's curve on the finished picture (quality high; 0 none)
   };
   let lowT = false;   // (the world was built at quality low: tier(), below)
   const debug = { on: null, low: null };   // (null: as the track says, as the quality says; 0, 1: the harness and the tests)
   const real = (def) => !!def && ((!def.test && !def.pending) || PLUS.has(def.id));
   const on = (def) => debug.on != null ? !!debug.on && !!def : real(def);
-  const uK = { value: new THREE.Vector4(0, 0, 0, 0) }, uT = { value: new THREE.Vector4(0, 0, 0, 0) }, uF = { value: 0 }, uF0 = { value: 0 }, uC = { value: 0 };
+  const uK = { value: new THREE.Vector4(0, 0, 0, 0) }, uT = { value: new THREE.Vector4(0, 0, 0, 0) }, uF = { value: 0 }, uF0 = { value: 0 }, uC = { value: 0 }, uW = { value: 1 };
 
   // the shader (2 and the shoulder of 3)
   {
@@ -114,6 +117,9 @@
     if (g > 1e-3) S.gnd.multiplyScalar(want / g); else S.gnd.setRGB(want, want, want);
     S.gnd.lerp(_c.setRGB(want, want, want), P.PALE);
   }
+  // 5: how much lighter the road is than it was (q0: level() before), half of it in the open, half where a house or a wood takes the sun away; with the rain r
+  let wetD = 1, wetK = 1;
+  function wetter(q0, S, r) { const q = level(S), a = (q.h + q.s) / (q0.h + q0.s || 1), b = q.h / (q0.h || 1); return 1 + clamp(Math.sqrt(a * b) - 1, 0, 0.8) * P.WET * sstep(0, 0.4, r); }
   const mix3 = (a, b) => a.map((v, k) => v + (b[k] - v) * P.EVE_K);   // (a new array: the theme's own stays)
   // the hour's states of a track, once the theme, the track's sun and its sky have set them (js/render.js applyTheme): D the day, K the dusk
   // (dawn: the morning). o: { r the rain 0 .. 1, snow: a winter's day on snow, gnd: the theme's own ground colour, before the rain's }
@@ -122,9 +128,10 @@
     const dry = (S) => { const q = level(S); return q.h / (1 + 0.3 * o.r) + q.s / (1 - 0.62 * o.r) || 1; };   // (the exposure is the dry hour's: the rain stays as much darker as it was)
     const pale = o.gnd == null ? 0 : sstep(P.PALE_G[0], P.PALE_G[1], lum(_c.set(o.gnd))), m = Math.min(P.EXP_MAX + (P.EXP_PALE - P.EXP_MAX) * pale, o.snow ? P.EXP_SNOW : 9);
     const e = clamp(P.DAY / dry(D), Math.min(1, m), m), x = clamp(Math.sqrt(P.EVE / (dry(K) * e)), 1, P.EVE_MAX);
+    const d0 = level(D), k0 = level(K);
     D.hemiI *= e; D.sunI *= e; K.hemiI *= e * x; K.sunI *= e * (1 + (x - 1) * P.EVE_S);
     if (!dawn) { K.tint = mix3(K.tint, P.EVE_T); K.shT = mix3(K.shT, P.EVE_SH); }
-    cloud(D, o.r); cloud(K, o.r); bounce(D, o.snow); bounce(K, o.snow);
+    cloud(D, o.r); cloud(K, o.r); wetD = wetter(d0, D, o.r); wetK = wetter(k0, K, o.r); bounce(D, o.snow); bounce(K, o.snow);
   }
 
   // each frame, just before the scene is drawn: 2's scale from the lights as they are now (after the weather's, the tunnel's and Pikes'
@@ -134,8 +141,9 @@
     const y = Math.max(0, sunOff[1]) / (Math.hypot(sunOff[0], sunOff[1], sunOff[2]) || 1), a = sun.intensity * y, b = 2 * hemi.intensity, s = sun.color, h = hemi.color;
     uK.value.set(s.r * a + h.r * b, s.g * a + h.g * b, s.b * a + h.b * b, P.LIN * (1 - sstep(0.5, 0.85, todK)));
     uT.value.set(P.KNEE, 1 / (1 - P.KNEE), 0, 0); uF.value = P.FLOOR ** 4; uC.value = P.CRV * (1 - sstep(0.5, 0.85, todK));
+    uW.value = 1 + (wetD + (wetK - wetD) * clamp(todK * 2, 0, 1) - 1) * (1 - sstep(0.5, 0.85, todK));
   }
-  function off() { uK.value.set(0, 0, 0, 0); uT.value.set(0, 0, 0, 0); uF.value = uC.value = 0; }
+  function off() { uK.value.set(0, 0, 0, 0); uT.value.set(0, 0, 0, 0); uF.value = uC.value = 0; uW.value = 1; }
   // the quality the world was built at (js/render.js buildWorld, after the world is built and before it is first drawn). When it changes
   // between low and the others, the materials that live on (the cars', the sky's) are compiled again, so the whole picture is of one kind.
   function tier(t, scene) {
@@ -143,5 +151,5 @@
     if (scene) scene.traverse((o) => { const m = o.material; if (!m) return; (Array.isArray(m) ? m : [m]).forEach((q) => { if (q && q.isMeshLambertMaterial) q.needsUpdate = true; }); });
   }
 
-  Render.ext.svet = { on, light, frame, off, tier, level, P, debug, uK, uT, uF, uC };
+  Render.ext.svet = { on, light, frame, off, tier, level, P, debug, uK, uT, uF, uC, uW };
 })();

@@ -24,7 +24,7 @@ const race = async (page, id, m) => {
 // it, the lights, the draw calls, triangles and programs, the picture's pixels (sh: the soft, calm shadows of js/render-senca.js held on in
 // both, else they go with the light and give the sun's box another size; rain: 0 .. 1), what the sky and the sun give level ground (lev)
 const frame = (page, tod, on, sh = null, rain = 0) => page.evaluate(([tod, on, sh, rain]) => {
-  const S = Render.ext.svet, P = window.__game.race.player, I = Render.info(), f0 = S.frame, val = () => ({ k: S.uK.value.toArray(), t: S.uT.value.x, f: S.uF.value, c: S.uC.value });
+  const S = Render.ext.svet, P = window.__game.race.player, I = Render.info(), f0 = S.frame, val = () => ({ k: S.uK.value.toArray(), t: S.uT.value.x, f: S.uF.value, c: S.uC.value, w: S.uW.value });
   S.debug.on = on; Render.ext.senca.debug.soft = sh; window.__game.race.rain = window.__game.race.water = rain; Render.setAtmos({ season: 'summer', tod: tod === 'day' ? 'night' : 'day' }, true); Render.setAtmos({ season: 'summer', tod }, true);
   Render.frame(0, 1, P, 'chase', {}); let u = null; S.frame = (...a) => { f0(...a); u = val(); };
   I.autoReset = false; I.reset(); Render.frame(0, 1, P, 'chase', {}); const calls = I.render.calls, tris = I.render.triangles; I.autoReset = true; S.frame = f0;
@@ -36,7 +36,7 @@ const frame = (page, tod, on, sh = null, rain = 0) => page.evaluate(([tod, on, s
   return { u, lev, after: val(), calls, tris, progs: I.programs.length, px, hemiI: hemi.intensity, sunI: sun.intensity, gnd: hemi.groundColor.toArray() };
 }, [tod, on, sh, rain]);
 const near = (a, b) => Math.abs(a - b) < 1e-9;   // (the blend of the two hours rounds in the last places)
-const zero = (u) => !!u && u.k.every((v) => v === 0) && u.t === 0 && u.f === 0 && u.c === 0;
+const zero = (u) => !!u && u.k.every((v) => v === 0) && u.t === 0 && u.f === 0 && u.c === 0 && u.w === 1;   // (w: the sky in a puddle as it was)
 const diff = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 6) n++; return +(n / (a.length / 4) * 100).toFixed(3); };
 // the picture's darkest tenth and its middle, 0 .. 1
 const tone = (px) => { const l = []; for (let i = 0; i < px.length; i += 16) l.push(px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114); l.sort((a, b) => a - b); return { d: +(l[Math.floor(l.length * 0.1)] / 255).toFixed(3), m: +(l[l.length >> 1] / 255).toFixed(3) }; };
@@ -45,7 +45,7 @@ try {
   // 1. the shader changed once, the texts other files hang on still there; the title screen's uniforms 0
   const t0 = await page.evaluate(() => {
     const S = Render.ext && Render.ext.svet, f = THREE.ShaderLib.lambert.fragmentShader, n = (q) => f.split(q).length - 1;
-    return { ext: !!S, n: ['uniform vec4 uSvK;', 'uniform vec4 uSvT;', 'uniform float uSvF;', '#include <emissivemap_fragment>', '#include <envmap_fragment>', '#include <tonemapping_fragment>', '#include <fog_fragment>', 'gl_FragColor = vec4( outgoingLight, diffuseColor.a );'].map(n), u: S && { k: S.uK.value.toArray(), t: S.uT.value.x, f: S.uF.value, c: S.uC.value } };
+    return { ext: !!S, n: ['uniform vec4 uSvK;', 'uniform vec4 uSvT;', 'uniform float uSvF;', '#include <emissivemap_fragment>', '#include <envmap_fragment>', '#include <tonemapping_fragment>', '#include <fog_fragment>', 'gl_FragColor = vec4( outgoingLight, diffuseColor.a );'].map(n), u: S && { k: S.uK.value.toArray(), t: S.uT.value.x, f: S.uF.value, c: S.uC.value, w: S.uW.value } };
   });
   T.check('js/render-svetloba.js loaded: the Lambert shader changed once, the anchors of the other files kept, the uniforms 0 on the title screen', t0.ext && t0.n.every((v) => v === 1) && zero(t0.u), JSON.stringify(t0));
 
@@ -68,7 +68,10 @@ try {
   T.check('Chapman, night: the moon and the sky as they were, no film\'s curve, the sun\'s part of the shader off', near(n1.hemiI, n0.hemiI) && near(n1.sunI, n0.sunI) && n1.gnd.every((v, i) => near(v, n0.gnd[i])) && n1.u.k[3] === 0 && n1.u.c === 0, JSON.stringify([n1.u, n1.hemiI, n0.hemiI]));
 
   // in the rain the light comes from the clouds: next to nothing left of the sun, level ground no darker for it; dry again as it was; at night no change
-  const w = {}; for (const tod of ['day', 'dusk', 'night']) for (const on of [null, 0]) { const q = (await frame(page, tod, on, null, 1)).lev; w[tod + (on == null ? 1 : 0)] = [+(q.h + q.s).toFixed(4), +(q.s / (q.h + q.s)).toFixed(4)]; }
+  const pud = {}, w = {}; for (const tod of ['day', 'dusk', 'night']) for (const on of [null, 0]) { const fr = await frame(page, tod, on, null, 1), q = fr.lev; pud[tod + (on == null ? 1 : 0)] = [fr.u.w, fr.after.w]; w[tod + (on == null ? 1 : 0)] = [+(q.h + q.s).toFixed(4), +(q.s / (q.h + q.s)).toFixed(4)]; }
+  // the puddles mirror the sky, which light() makes lighter with the ground: their sky goes with it (uW), else they are gone from the wet asphalt
+  T.check('Chapman, rain: the sky in the puddles lighter with the ground by day (not more than P.WET lets it), as it was at night, with the light off, in the dry and after the frame',
+    pud.day1[0] > 1.1 && pud.day1[0] <= 1.8 && pud.dusk1[0] >= 1 && pud.dusk1[0] <= 1.8 && pud.night1[0] === 1 && pud.day0[0] === 1 && pud.dusk0[0] === 1 && Object.values(pud).every((v) => v[1] === 1) && d1.u.w === 1, JSON.stringify([pud, d1.u.w]));
   const y = (await frame(page, 'day', null, 1)).lev;
   T.check('Chapman, rain: light from the clouds, the sun\'s share below 7 % by day and in the evening, level ground no darker, the night as it was',
     w.day1[1] < 0.07 && w.dusk1[1] < 0.07 && w.day0[1] > 0.15 && w.day1[0] >= w.day0[0] && w.dusk1[0] >= w.dusk0[0] && String(w.night1) === String(w.night0), JSON.stringify(w));

@@ -164,7 +164,7 @@
     world.root.traverse((o) => { if (o.isInstancedMesh && o.userData.th) all.push(o); });
     for (const o of all) { let m = lo.get(o) || o; const b = o.userData.tb;
       if (m === o && !o.castShadow && tree(o, H)) { if (!b || b.attributes.position === o.geometry.attributes.position) o.castShadow = true; else list.push([m = own(() => copy(o)), o]); }
-      if (!m.castShadow || m.customDepthMaterial) continue;
+      if (!m.castShadow || m.customDepthMaterial || (b && b.userData.open)) continue;   // (open: a palm of single fronds, the light already falls between them; with holes in them too its shadow was only crumbs)
       m.customDepthMaterial = leafMat || (leafMat = own(leafDepth)); n++; }
     return n;
   }

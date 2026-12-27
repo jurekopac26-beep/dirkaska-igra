@@ -7,8 +7,8 @@ Naloga z #2308 (razdelitev grafike, partyslo): sonce in nebo, barvno preslikavan
 - **Sonce, nebo, odboj od tal** (`js/render-svetloba.js`): osončena tla vržejo na steno ali krošnjo približno toliko svetlobe kot nebo; prej je bilo vse, kar gleda stran od sonca, skoraj črno. Sonce se neba prišteje kot svetloba (koren vsote), zato poševne ploskve niso prežgane. Ravna tla ohranijo barvo.
 - **Osvetlitev:** opoldne povsod približno enako svetla ravna tla, zvečer se oko napol privadi. Svetla tla (pesek, sneg) dobijo manj, da ostane zrnatost.
 - **Svetli toni** se nad 0,8 mehko umirijo pod belo in obdržijo barvni ton; pred meglico, za senco oblakov.
-- **Dež:** svetloba sonca gre v oblačno nebo, sence skoraj izginejo.
-- **Sence** (`js/render-senca.js`): zvezen mehak rob, mirna mreža, svetlobne pege skozi krošnje, senca tudi za drevesa ob cesti, ki jih proga postavi brez nje, in za oddaljena drevesa, narisana kot slika. Senčilniki vseh vrst senc (krošnje, črede) nastanejo že za nalagalnim zaslonom, ne ob prvem srečanju na cesti.
+- **Dež:** svetloba sonca gre v oblačno nebo, sence skoraj izginejo. Nebo, ki se zrcali v lužah, se posvetli skupaj s tlemi (`WET`), da luže na mokrem asfaltu ostanejo vidne.
+- **Sence** (`js/render-senca.js`): zvezen mehak rob, mirna mreža, svetlobne pege skozi krošnje, senca tudi za drevesa ob cesti, ki jih proga postavi brez nje, in za oddaljena drevesa, narisana kot slika. Senčilniki vseh vrst senc (krošnje, črede) nastanejo že za nalagalnim zaslonom, ne ob prvem srečanju na cesti. Palma iz posameznih listov (`geometry.userData.open`, zdaj na Kororju) meče celo senco, brez dodatnih lukenj.
 - **Avto na tleh** (`js/render-stik.js`): mehka senca neba po obrisu avta in priklopnika.
 
 ## Kje se nastavi
@@ -18,7 +18,7 @@ Naloga z #2308 (razdelitev grafike, partyslo): sonce in nebo, barvno preslikavan
 | osvetlitev dneva `DAY`, `EXP_MAX`; svetla tla `PALE_G`, `EXP_PALE`, zimski sneg `EXP_SNOW` | `P` v `js/render-svetloba.js` |
 | odboj od tal `BNC`, `LIT`, `PALE`, sneg `BNC_S` | isto |
 | večer `EVE`, `EVE_MAX`, `EVE_S`, barvi `EVE_T`, `EVE_SH`, `EVE_K` | isto |
-| dež `CLD`, `CLD_R`; najtemnejša površina `FLOOR`; svetli toni `KNEE`; krivulja `CRV` (samo VISOKA) | isto |
+| dež `CLD`, `CLD_R`, nebo v lužah `WET`; najtemnejša površina `FLOOR`; svetli toni `KNEE`; krivulja `CRV` (samo VISOKA) | isto |
 | pege skozi krošnje `LEAF`, najnižje drevo s senco `TREE`, razdalja od ceste `NEAR`, korak okvira `KEEP` | `js/render-senca.js` |
 | velikost in moč sence pod avtom `CAR` | `js/render-stik.js` |
 | barva in moč sonca ter neba ene proge | `look` proge (`sun`, `sunI`, `sky`, `gnd`, `hemiI`, `sunOff`), kot prej |

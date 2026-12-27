@@ -143,6 +143,12 @@ try {
   T.check('Kanarski otoki on SREDNJA: one shader program for all of them, no draw call and no triangle more', lv.progs === 1 && l1.calls === l0.calls && l1.tris === l0.tris && l1.progs === l0.progs, JSON.stringify([lv.progs, l1.calls, l0.calls, l1.tris, l0.tris, l1.progs, l0.progs]));
   const g1 = await grid(p2, null, null), g0 = await grid(p2, null, 0);
   T.check('Kanarski otoki on SREDNJA, the car at 25 m/s: the same in the 160 m square (before, the point ran over the whole texel)', g1.w < 0.1 && g0.w > 0.5 && g1.sizes.join() === '160.0x160.0', JSON.stringify([g1, g0]));
+  // a palm of single fronds (geometry.userData.open): its shadow whole, holes in it too left only crumbs; the other crowns there with the light
+  await race(p2, 'koror', 700);
+  const pl = await p2.evaluate(() => { const own = (m) => !!m && !!m.customProgramCacheKey && m.customProgramCacheKey() === 'senca-leaf'; let open = 0, holes = 0, crowns = 0;
+    Render.world.root.traverse((o) => { if (!o.isInstancedMesh || !o.castShadow) return; const tb = o.userData.tb; if (tb && tb.userData.open) { open++; if (own(o.customDepthMaterial)) holes++; } else if (own(o.customDepthMaterial)) crowns++; });
+    return { open, holes, crowns }; });
+  T.check('Koror on SREDNJA: the palms of single fronds cast a whole shadow, the other crowns the one with the light through them', pl.open > 0 && pl.holes === 0 && pl.crowns > 0, JSON.stringify(pl));
   T.check('no page errors on SREDNJA', e2.length === 0, e2.slice(0, 5).join(' | '));
 } catch (e) {
   T.check('test ran through', false, e.stack || String(e));
