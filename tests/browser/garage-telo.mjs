@@ -478,11 +478,11 @@ try {
       && ur0.S.money - ur1.S.money === pr && ur1.S.cars.muscle.parts.platisca.join() === '2,1' && ur1.S.cars.muscle.parts.gume.join() === ur0.S.cars.muscle.parts.gume.join(), JSON.stringify({ fr, rwhy, rr, paid: ur0.S.money - ur1.S.money, pr }));
     // the wing by its plan's plate (krilo): the GT wing off the regal onto the bare lid: the far arm's reach brings it, the near one's
     // gripper takes the two caps off the lid, the wing stands 12 cm over it, snaps on (no old part: nothing back onto the regal), its aero
-    // level's parts on with it (no show of the level after), the look from behind, KONČANO: within 11 s (20,5 s before); SERIJSKO: off
+    // level's parts on with it (no show of the level after), the look from behind, KONČANO, the wind tunnel's smoke over it: within 11 s; SERIJSKO: off
     // again by the trolley (the aero level 0 again)
-    const uw0 = await ui();
+    const uw0 = await ui(), wn = () => page.evaluate(() => Garage3D._dbg.WIND.n), wn0 = await wn();
     await page.evaluate(() => { __garage.openMenu({ el: 'krilo', key: 'rgl:GT WING', sel: __garage.findOpt('krilo', 'GT wing') }); document.querySelector('#g-menu [data-mact="buy"]').click(); }); const rw = await run();
-    const fw = await fitOf(), uw1 = await ui();
+    const fw = await fitOf(), uw1 = await ui(), wn1 = await wn();
     T.check('the GT wing off the regal onto the bare lid: two caps off it, the snap, no old part back, the aero level with it, KONČANO (' + rw.t + ' s: within 11); the arms parked',
       fw.log === 'plan,grab,snap,swap' && fw.plan.regal && fw.plan.arm === 1 && fw.plan.el === 'krilo' && fw.plan.caps === 2 && !fw.plan.hop && fw.old === 'none' && !fw.stay && fw.parked && /KONČANO/.test(fw.chip) && rw.t <= 11
       && uw1.info.upg.aero > uw0.info.upg.aero && uw1.info.parts.aero > 0 && uw0.S.money > uw1.S.money, JSON.stringify({ fw, rw, upg: uw1.info.upg, parts: uw1.info.parts }));
@@ -491,6 +491,12 @@ try {
     T.check('SERIJSKO: the wing off again by the trolley (a parts case on, the old one onto the trolley and off with it), the aero level and its parts as before',
       /^plan,cart\.in,/.test(fw2.log) && /,put,cart\.out$/.test(fw2.log) && fw2.plan.caps === 0 && fw2.put === 'cart' && fw2.cart && !fw2.cart.on && fw2.parked && !uw2.S.cars.muscle.parts.krilo && uw2.info.upg.aero === uw0.info.upg.aero && uw2.info.parts.aero === uw0.info.parts.aero,
       JSON.stringify({ fw2, upg: uw2.info.upg, parts: uw2.info.parts }));
+    // (the parts in the air, js/garage-shop.js ZRAK: one list for every element of the game's list of parts)
+    const zr = await page.evaluate(() => { const Z = GarageShop.zrak, n = (el) => { let k = 0; for (let t = 0; t < 4; t++) for (let j = 0; j < 4; j++) if (Z(el, t, j)) k++; return k; }, o = {};
+      for (const el of ['krilo', 'aero', 'stresna_zajemalka', 'hauba', 'prtljaznik', 'ogledala', 'platisca', 'maska', 'gume', 'zavore', 'filter_zraka', 'lovilci_blata', 'vlecne_kljuke', 'vzmeti', 'barva']) o[el] = n(el); return o; });
+    T.check('the parts in the air by one list: every wing, aero kit and roof scoop, a bonnet with vents or a scoop, a lid with a spoiler, the aero mirrors and rim; the air filter with a scoop; no tyre, brake, mud flap or tow hook',
+      zr.krilo === 16 && zr.aero === 16 && zr.stresna_zajemalka === 16 && zr.hauba === 9 && zr.prtljaznik === 5 && zr.ogledala === 3 && zr.platisca === 1 && zr.maska === 1 && !zr.gume && !zr.zavore && zr.filter_zraka === 1 && !zr.lovilci_blata && !zr.vlecne_kljuke && !zr.vzmeti && !zr.barva, JSON.stringify(zr));
+    const wn2 = await wn(); T.check('the wind tunnel once with a wing bought, none with SERIJSKO, its smoke gone after', wn1 - wn0 === 1 && wn2 === wn1 && await page.evaluate(() => { let n = 0; Garage3D.cur.v.bodyG.traverse(o => { if (o.geometry && o.geometry.attributes.pha) n++; }); return n === 0; }), JSON.stringify({ wn0, wn1, wn2 }));
     // (N13, 15. 12.: a tap on the car's body opens no paint menu; the paint has none, its own call opens nothing either; N24, 16. 12.: the paint show is back, by a colour circle)
     const mb = await page.evaluate(async () => { const fr = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); __garage.closeMenu(); const b = Garage3D.box('car'), c0 = __garage.S.cars[__garage.S.car].color; __garage.onTap(b.x + b.w / 2, b.y + b.h * 0.35); await fr(); const m = __garage.menu && __garage.menu.el; __garage.closeMenu(); __garage.openMenu({ el: 'barva', color: 5, key: 'col5', sel: [0, 0] }); await fr(); const m2 = __garage.menu && __garage.menu.el; __garage.closeMenu(); return { m, m2, cols: document.querySelectorAll('#g-menu [data-col], #g-menu [data-sc], #g-menu [data-num]').length, tag: !!document.getElementById('g-tag'), same: __garage.S.cars[__garage.S.car].color === c0, paint: typeof Garage3D.paint, doPaint: typeof __garage.doPaint }; });
     T.check('N13: a tap on the car\'s body: no paint menu (nor by its own call), no colour cards, stripes\' row or number in the menu, the car\'s colour kept; N24: the paint show and its entry there again', mb.m !== 'barva' && mb.m2 == null && mb.cols === 0 && !mb.tag && mb.same && mb.paint === 'function' && mb.doPaint === 'function', JSON.stringify(mb));
@@ -555,10 +561,10 @@ try {
       exLog(fx2) && !ex2.plain && fx2.plan.wrench && ex2.wr === '2+1' && fx2.put === 'regal' && !fx2.stay && fx2.parked && /MOČ/.test(fx2.chip) && /kW → /.test(fx2.chip) && !/KONČANO/.test(fx2.chip) && ux2.info.upg.motor === 1 && ux2.info.parts.motor >= 1 && rx2.t <= 15,
       JSON.stringify({ fx2, ex2, t: rx2.t, upg: ux2.info.upg, parts: ux2.info.parts }));
     // (the GT wing again, the car's own now (NAMESTI): the SPORT kit's wing stands on the lid: no caps there, the snap, the old part back onto the regal)
-    await page.evaluate(() => { __garage.openMenu({ el: 'krilo', key: 'rgl:GT WING', sel: __garage.findOpt('krilo', 'GT wing') }); document.querySelector('#g-menu [data-mact="buy"]').click(); }); const rw3 = await run();
+    const wn3a = await wn(); await page.evaluate(() => { __garage.openMenu({ el: 'krilo', key: 'rgl:GT WING', sel: __garage.findOpt('krilo', 'GT wing') }); document.querySelector('#g-menu [data-mact="buy"]').click(); }); const rw3 = await run(); const wn3b = await wn();
     const fw3 = await fitOf(), uw3 = await ui();
-    T.check('the GT wing again with the SPORT kit\'s wing on the lid: no caps, the snap, the old part back onto the regal, KONČANO (' + rw3.t + ' s: within 12.5); the arms parked',
-      fw3.log === 'plan,grab,snap,swap,put' && fw3.plan.caps === 0 && fw3.old === 'regal' && fw3.put === 'regal' && fw3.ret >= 1 && !fw3.stay && fw3.parked && /KONČANO/.test(fw3.chip) && rw3.t <= 12.5 && uw3.info.upg.aero >= 2 && !!uw3.S.cars.muscle.parts.krilo,
+    T.check('the GT wing again with the SPORT kit\'s wing on the lid: no caps, the snap, the old part back onto the regal, KONČANO, no wind tunnel for a part the car has (' + rw3.t + ' s: within 12.5); the arms parked',
+      fw3.log === 'plan,grab,snap,swap,put' && fw3.plan.caps === 0 && fw3.old === 'regal' && fw3.put === 'regal' && fw3.ret >= 1 && !fw3.stay && fw3.parked && /KONČANO/.test(fw3.chip) && rw3.t <= 12.5 && wn3b === wn3a && uw3.info.upg.aero >= 2 && !!uw3.S.cars.muscle.parts.krilo,
       JSON.stringify({ fw3, rw3, upg: uw3.info.upg }));
     // (the GT wing for a ducktail on a car that draws its wing (a kit's, K.deli: the Merjasec): by both arms (an_common) roka 1 takes the old
     // one off as the car drew it, roka 2 the new one off the regal, the bridge's half turn, the old one onto the regal, the new one down to
@@ -701,6 +707,28 @@ try {
     await viewport(412, 915, 300);
     T.check('a low screen (360 x 560): the inner drawers still on it (the inner ends of the outer ones show at this width, N15), each out under its menu (the picture lowered for the ones the menu would cover: ' + D2.tap.map(q => q.drop).join(', ') + ' px), raised again when closed',
       D2.whole && !bad2.length && (D2.tap[0].port ? D2.tap.every(q => q.drop <= 0) : D2.tap.some(q => q.drop > 0)) && D2.back, JSON.stringify(D2));
+  }
+
+  // 4c. the air filter with a scoop is a part in the air (the user, 24. 12.): bought, the wind tunnel plays once at the end of its show; a
+  // plain filter, one fitted again and SERIJSKO: none. Then the same purchase on every vehicle that draws a filter (the shows not
+  // played: only what the page asks of them)
+  if (DEL === 2 && VSE) {
+    const kupi = async (ime) => { const n0 = await page.evaluate(() => Garage3D._dbg.WIND.n);
+      await page.evaluate((ime) => { __garage.S.money = 1e6; __garage.openMenu({ el: 'filter_zraka', key: null, sel: ime && __garage.findOpt('filter_zraka', ime) }); document.querySelector('#g-menu [data-mact="' + (ime ? 'buy' : 'stock') + '"]').click(); }, ime);
+      await run(); return page.evaluate((n0) => ({ wind: Garage3D._dbg.WIND.n - n0, part: (__garage.S.cars[__garage.S.car].parts.filter_zraka || []).join() }), n0); };
+    const z1 = await kupi('Carbon with scoop'), s1 = await kupi(null), z2 = await kupi('Carbon with scoop'), n1 = await kupi('Racing carbon'), s2 = await kupi(null);
+    T.check('the air filter with a scoop bought: the wind tunnel once; taken off, fitted again, a plain filter bought or taken off: none',
+      z1.wind === 1 && z1.part === '3,2' && s1.wind === 0 && !s1.part && z2.wind === 0 && z2.part === '3,2' && n1.wind === 0 && n1.part === '3,3' && s2.wind === 0 && !s2.part, JSON.stringify({ z1, s1, z2, n1, s2 }));
+    const vsa = await page.evaluate(() => { const g = __garage, S = g.S, G = Garage3D, car0 = S.car, cars0 = JSON.parse(JSON.stringify(S.cars)), fp = G.fitPart, bad = []; let wind = null, n = 0; const brez = [];
+      const klik = (sel, act) => { wind = null; g.openMenu({ el: 'filter_zraka', key: null, sel }); const b = document.querySelector('#g-menu [data-mact="' + act + '"]'); if (b) b.click(); g.closeMenu(); return wind; };
+      G.fitPart = (el, sp, o) => { wind = !!o.wind; };
+      try { for (const id of g.ORDER) { if (!g.shows('filter_zraka', id)) { brez.push(id); continue; } n++;
+        S.car = id; S.money = 1e6; const c = S.cars[id]; c.own = true; delete c.parts.filter_zraka; delete c.have.filter_zraka;
+        const r = []; for (let t = 0; t < 4; t++) for (let j = 0; j < 4; j++) r.push(klik([t, j], 'buy')); r.push(klik([3, 2], 'buy'), klik(null, 'stock'));   // (each of the 16 bought, the scoop's again, SERIJSKO)
+        if (r.some((w, i) => w !== (i === 14))) bad.push(id + ':' + r.map(w => w == null ? '-' : +w).join('')); } }
+      finally { G.fitPart = fp; for (const id in cars0) S.cars[id] = cars0[id]; S.car = car0; g.render(); }
+      return { n, vseh: g.ORDER.length, brez, bad: bad.slice(0, 5), nBad: bad.length }; });
+    T.check('every vehicle that draws an air filter (' + vsa.n + ' of ' + vsa.vseh + '): of its 16 only the one with a scoop asks for the wind tunnel, not fitted again nor taken off', vsa.n > 0 && vsa.n + vsa.brez.length === vsa.vseh && !vsa.nBad, JSON.stringify(vsa));
   }
 
   // 5. the service by the SERVICE button (the rally car: dirty, scratched, its engine worn): its prices by the wear and the car's worth,

@@ -18,7 +18,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
-  const { box, cyl, lerp, nrGround, rng } = API;
+  const { box, cyl, lerp, nrGround, rng, sstep } = API;
   // the text boards: place names only (the pass, the village below it, the country), the start line's
   const EV_BAN = [['ENVALIRA', '#1d3f8e', '#fff', '#f2c21a'], ['PORT D\'ENVALIRA', '#1d3f8e', '#fff', '#d0103a'], ['START', '#16181c', '#fff', '#d0103a'], ['ANDORRA', '#d0103a', '#fff', '#f2c21a'],
     ['PAS DE LA CASA', '#1d3f8e', '#fff', '#f2c21a'], ['GRAU ROIG', '#1d3f8e', '#fff', '#d0103a'], ['CANILLO', '#245a8a', '#fff', '#fff'], ['PIRINEUS', '#245a8a', '#fff', '#f2c21a']];
@@ -29,7 +29,79 @@
   const SNOW = [[0.78, 0.82, 0.9], [0.9, 0.92, 0.97], [0.95, 0.96, 0.99], [0.99, 0.99, 1], [0.96, 0.97, 1]];
   // the road's ice: pale blue-white, worn darker where the cars run (the tint of the asphalt's material: the render leaves the road's
   // materials alone in every season)
-  const ICE = [2.0, 2.2, 2.55];   // (over the asphalt's dark picture: brighter than 1)
+  const ICE = [2.3, 2.36, 2.44];   // (over the ice's picture, kept as dark as the asphalt's: brighter than 1)
+  // the ice's own picture (8 m a tile, tileable) in the asphalt's place: grey-white ice, clearer and greyer in some patches, snow dust lying in
+  // others, a fine grain (the scratches of the tyres lie over it: scratches)
+  function iceTex() {
+    const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), img = x.createImageData(S, S), d = img.data, r = rng(6143), TAU = Math.PI * 2, W = [];
+    for (let k = 0; k < 26; k++) { const a = Math.round((r() - 0.5) * 10), b = Math.round((r() - 0.5) * 10); W.push([a || 1, b, r() * TAU, 1 / Math.sqrt(1 + a * a + b * b)]); }   // (whole waves across the tile)
+    const wv = (m, n, u, v) => { let t = 0; for (let k = m; k < n; k++) t += W[k][3] * Math.sin(TAU * (W[k][0] * u + W[k][1] * v) + W[k][2]); return t; };
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+      const u = i / S, v = j / S, dust = sstep(-1.6, 1.8, wv(0, 13, u, v)), clear = sstep(-0.3, 2.2, wv(13, 26, u, v)), k = 95 + 9 * dust - 7 * clear + (r() - 0.5) * 8, o = (j * S + i) * 4;
+      d[o] = k - 2 * clear; d[o + 1] = k + 0.5; d[o + 2] = k + 2 + 2 * clear; d[o + 3] = 255; }
+    x.putImageData(img, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+  }
+
+  // the white scratches of the winter tyres along the racing line, there from the start (the user's choice V2 = B, 25. 12. 2026,
+  // docs/proge/envalira.md; their pattern is assumed): one ribbon SCR.w wide on Track's line over the whole lap (one draw, about 720
+  // vertices), its picture fine streaks along the road, denser in the two wheel tracks, each broken off here and there. Lit as the ice
+  // (dark in the shadows and at night), nothing the cars feel
+  const SCR = { w: 3.4, tile: 24, edge: 0.45 };   // (m: its width, its picture's length along the lap, what stays free inside the road's edge)
+  function scratchTex() {
+    const W = 256, H = 1024, A = new Float32Array(W * H), d = new Uint8Array(W * H * 4), r = rng(2512), TAU = Math.PI * 2;
+    for (let k = 0; k < 150; k++) {
+      const tr = k % 5 ? (k % 2 ? -0.75 : 0.75) + (r() + r() + r() - 1.5) * 0.62 : (r() - 0.5) * 2.9, x0 = (tr / SCR.w + 0.5) * W, a0 = 0.28 + 0.6 * r() * r(), wd = 0.6 + 0.7 * r();
+      const f1 = r() * TAU, f2 = r() * TAU, m1 = 5 * r(), m2 = 2 * r(), y0 = Math.floor(r() * H), L = Math.floor(H * (0.25 + 0.7 * r()));
+      for (let q = 0; q < L; q++) {
+        const y = (y0 + q) % H, x = x0 + m1 * Math.sin(TAU * y / H + f1) + m2 * Math.sin(2 * TAU * y / H + f2), a = a0 * Math.min(1, q / 90, (L - q) / 90) * (0.75 + 0.25 * r());
+        for (let i = Math.max(0, Math.floor(x - 2)); i <= Math.min(W - 1, Math.ceil(x + 2)); i++) { const o = y * W + i; A[o] += (1 - A[o]) * a * Math.max(0, Math.min(1, wd + 0.5 - Math.abs(i - x))); }
+      }
+    }
+    for (let o = 0; o < W * H; o++) { const i = o % W; d[o * 4] = 250; d[o * 4 + 1] = 252; d[o * 4 + 2] = 255; d[o * 4 + 3] = Math.round(255 * A[o] * Math.min(1, i / 12, (W - 1 - i) / 12)); }
+    const t = new THREE.DataTexture(d, W, H, THREE.RGBAFormat);   // (a DataTexture: a canvas premultiplies the alpha and leaves dark fringes)
+    t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t;
+  }
+  // the ribbon's rows [left, right, alpha, along (tiles)] round the lap, the last one on the first: its middle on the racing line, moved in where it would reach the road's edge
+  function scratchRows(T) {
+    const N = T.N, line = T.gl || T.rl, n = Math.round(T.len / 2), hw = SCR.w / 2, rep = Math.round(T.len / SCR.tile), rows = [], bk = { dy: 0, sl: 0 };
+    for (let k = 0; k <= n; k++) {
+      const i = Math.round(k / n * N) % N, u = i / N * Math.PI * 2, lim = (T.wAt ? T.wAt(i) : T.w) - SCR.edge - hw, o = Math.max(-lim, Math.min(lim, line[i] + 0.12 * Math.sin(u * 23)));
+      const at = (q) => [T.px[i] + T.nx[i] * q, (T.hasElev ? T.hy[i] : 0) + 0.03 + (T.bank ? T.bankAt(i * T.ds, q, bk).dy : 0), T.pz[i] + T.nz[i] * q];
+      rows.push([at(o - hw), at(o + hw), 0.82 + 0.1 * Math.sin(u * 7 + 1) + 0.08 * Math.sin(u * 17), k / n * rep]);
+    }
+    return rows;
+  }
+  // the two triangles between the rows k - 1 and k (corners: row * 2 left, + 1 right), facing up: the other way round they are not drawn
+  function scratchFaces(rows, k) {
+    const [l, r] = rows[k - 1], n = rows[k][0], b = k * 2 - 2, up = (r[2] - l[2]) * (n[0] - l[0]) - (r[0] - l[0]) * (n[2] - l[2]) > 0;
+    return up ? [b, b + 1, b + 2, b + 1, b + 3, b + 2] : [b, b + 2, b + 1, b + 1, b + 2, b + 3];
+  }
+  function scratches(T, ownTex) {
+    const rows = scratchRows(T), P = [], C = [], U = [], Q = [], I = [];
+    rows.forEach(([l, r, a, v], k) => { P.push(...l, ...r); C.push(1, 1, 1, a, 1, 1, 1, a); U.push(0, v, 1, v); Q.push(0, 1, 0, 0, 1, 0);
+      if (k) I.push(...scratchFaces(rows, k)); });
+    const g = new THREE.BufferGeometry(), F = (a, n) => new THREE.BufferAttribute(new Float32Array(a), n), col = F(C, 4); col.noSeason = true;   // (noSeason: the render's winter leaves its colours)
+    g.setAttribute('position', F(P, 3)); g.setAttribute('normal', F(Q, 3)); g.setAttribute('uv', F(U, 2)); g.setAttribute('color', col); g.setIndex(I);
+    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: new THREE.Color(1.3, 1.3, 1.3), map: ownTex(scratchTex()), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
+    m.name = 'icescratches'; m.renderOrder = 1; m.receiveShadow = true; m.matrixAutoUpdate = false; return m;   // (renderOrder 1: the baked tyre marks' place, js/world.js ROAD DECAL ORDER)
+  }
+
+  // the snow's own picture on the ground (256 px = 14 m, tileable; LK.ground), in the meadow's place: wind-packed snow, soft low waves with no
+  // one direction and a fine grain. The render's shared snow picture (snowTexture, 128 px) repeats its waves in a herringbone over open slopes
+  function snowTex() {
+    const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), img = x.createImageData(S, S), d = img.data, r = rng(8207), TAU = Math.PI * 2, W = [];
+    for (let k = 0; k < 40; k++) { const q = 3 + 15 * r(), h = r() * TAU, a = Math.round(q * Math.cos(h)), b = Math.round(q * Math.sin(h)); W.push([a, b, r() * TAU, 1 / Math.sqrt(4 + Math.hypot(a, b))]); }   // (whole waves across the tile, every direction)
+    let sr = 0, sg = 0, sb = 0;
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+      let t = 0; for (const [a, b, f, m] of W) t += m * Math.sin(TAU * (a * i + b * j) / S + f);
+      const n = 0.955 + 0.013 * t + (r() - 0.5) * 0.035, o = (j * S + i) * 4;
+      sr += d[o] = Math.min(255, 226 * n); sg += d[o + 1] = Math.min(255, 233 * n); sb += d[o + 2] = Math.min(255, 244 * n); d[o + 3] = 255; }
+    x.putImageData(img, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.avgCol = [sr / S / S, sg / S / S, sb / S / S]; return t;
+  }
+  let GROUND = null;   // (the ground's material of the world being built)
+
+  // the ice's shade across the road (LK.road): polished and greyer on the racing line (the builder's own), the snow swept to the edges whiter
+  const iceShade = (i, o, k) => { const w = API.T.wAt ? API.T.wAt(i) : 5, u = i / API.T.N * Math.PI * 2; return 0.9 * k + sstep(0.5 * w, w, Math.abs(o)) * (0.13 + 0.05 * Math.sin(u * 31 + (o > 0 ? 2 : 0)) + 0.03 * Math.sin(u * 83)); };
 
   // a thin square beam from A to B (r: its half-width), its four sides facing away from its axis (as js/world-gudauri-obcestje.js)
   function beam(g, A, B, r, col) {
@@ -65,8 +137,10 @@
     const a = ((B[2] - Cc[2]) * (x - Cc[0]) + (Cc[0] - B[0]) * (z - Cc[2])) / d, b = ((Cc[2] - A[2]) * (x - Cc[0]) + (A[0] - Cc[0]) * (z - Cc[2])) / d;
     return a * A[1] + b * B[1] + (1 - a - b) * Cc[1];
   }
-  // the colours by the ring (no logos, no firms' colours: the fuel stations plain white and grey)
-  const C = { road: [0.3, 0.31, 0.33], line: [0.92, 0.92, 0.9], packed: [0.8, 0.82, 0.86], side: [0.86, 0.9, 0.96], bank: [0.96, 0.97, 1.0],
+  // the colours by the ring (no logos, no firms' colours: the fuel stations plain white and grey). side: the ground's own snow, as measured on
+  // pictures of the two side by side, packed: the same, trodden. Both blue enough (HSL saturation over 0.12) that the winter
+  // of js/render.js (seasonCol) leaves them as they are: it whitened parts of the car parks and the closed ways, cell by cell
+  const C = { road: [0.3, 0.31, 0.33], line: [0.92, 0.92, 0.9], packed: [0.735, 0.775, 0.86], side: [0.72, 0.757, 0.88], foot: [0.82, 0.86, 0.94], bank: [0.96, 0.97, 1.0],
     steel: [0.56, 0.58, 0.61], wire: [0.36, 0.37, 0.4], conc: [0.7, 0.7, 0.68], white: [0.93, 0.93, 0.92], glass: [0.42, 0.56, 0.68],
     door: [0.74, 0.76, 0.8], win: [0.3, 0.38, 0.47], entr: [0.4, 0.33, 0.27], hut: [0.94, 0.94, 0.92], orange: [0.95, 0.48, 0.1], cat: [0.84, 0.16, 0.14], track: [0.36, 0.37, 0.4], wood: [0.62, 0.52, 0.4],
     pist: [[0.2, 0.62, 0.3], [0.12, 0.36, 0.82], [0.84, 0.12, 0.14], [0.2, 0.2, 0.22]], lamp: [1.0, 0.98, 0.88], yellow: [0.98, 0.84, 0.1] };
@@ -77,6 +151,7 @@
   // packed snow, the ring's other ways under snow (closed by its banks), the pistes' marker poles, the 110 kV line and the lighter lines on
   // their lattice towers, the fuel stations' roofs over their pumps, the ring's floodlights (lit=yes), race control and the pits in its
   // buildings, a small stand with few people, the marshals' posts, a snowcat. All into the scenery's chunks (no draws of their own).
+  const TOPS = [];   // (the floodlights' lamps, for the glow at night: js/render.js floodlights, world.floodMasts)
   function evExtra({ scen, exclPush, excluded, CR }) {
     const T = API.T, sk = T.def.sk || {}, R = rng(7231), st = { buildings: 0, road: 0, park: 0, side: 0, piste: 0, tower: 0, wire: 0, canopy: 0, flood: 0, stand: 0, people: 0, post: 0, cat: 0 };
     const dm = T.def.dem || { x0: -1e4, z0: -1e4, nx: 1e3, nz: 1e3, cell: 20 }, inDem = (x, z) => x > dm.x0 + 8 && z > dm.z0 + 8 && x < dm.x0 + dm.nx * dm.cell - 8 && z < dm.z0 + dm.nz * dm.cell - 8;
@@ -85,6 +160,15 @@
     const gy = (x, z) => nrGround(x, z), keep = (x, z, r) => { exclPush(x, z, r); CR.avoid(x, z, r); };
     const foot = (x, z, L, W, rot) => { const c = Math.cos(rot), s = Math.sin(rot); let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]]) y = Math.min(y, gy(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2)); return y; };
     const up = (A, B, Cc, D, col) => scen.get((A[0] + Cc[0]) / 2, (A[2] + Cc[2]) / 2).quadUp(A, B, Cc, D, [col, col, col, col]);
+    // seen(g): the chunk g without the faces that look away from every place the camera can stand at (within 47 m of
+    // the ring's middle: the race's cameras and the photo mode, 40 m from the car) or stand 440 m and more from it (the fog closes at 400 m).
+    // Only the slow flight before the start goes further out (to 98 m from the track): there a far bank's back may be missing. For the banks, the lattice towers with their cables and the pistes' poles
+    const EYE = []; for (let i = 0; i < N; i += 6) EYE.push([T.px[i], T.hy[i] + 3, T.pz[i]]);
+    const away = (a, b, c, d, ins) => { const ux = c[0] - a[0], uy = c[1] - a[1], uz = c[2] - a[2], vx = d[0] - b[0], vy = d[1] - b[1], vz = d[2] - b[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz); if (l < 1e-9) return false;
+      const mx = (a[0] + b[0] + c[0] + d[0]) / 4, my = (a[1] + b[1] + c[1] + d[1]) / 4, mz = (a[2] + b[2] + c[2] + d[2]) / 4, q = ((mx - ins[0]) * nx + (my - ins[1]) * ny + (mz - ins[2]) * nz < 0 ? -1 : 1) / l; nx *= q; ny *= q; nz *= q;
+      return !EYE.some((e) => (e[0] - mx) * nx + (e[1] - my) * ny + (e[2] - mz) * nz > -47 && Math.hypot(e[0] - mx, e[2] - mz) < 440); };
+    const seen = (g) => ({ quadO: (a, b, c, d, col, ins, ...r) => { if (!away(a, b, c, d, ins)) g.quadO(a, b, c, d, col, ins, ...r); }, triO: (a, b, c, col, ins, ...r) => { if (!away(a, b, c, a, ins)) g.triO(a, b, c, col, ins, ...r); },
+      quadON: (a, b, c, d, na, nb, nc, nd, ins, ...r) => { if (!away(a, b, c, d, ins)) g.quadON(a, b, c, d, na, nb, nc, nd, ins, ...r); } });
     const free = (x, z) => ringD(x, z) > 8.6;   // (beyond the ring's banks of snow)
 
     // the buildings: boxes on their lowest corner, roofs under snow; one by its OSM outline (sk.bldP: a prism, its plan an L); a fuel
@@ -92,18 +176,21 @@
     // beside it, plain: no signs, no firm's colours. One wall colour a building, drawn as before.
     const b6 = sk.bld || [], WALL = [[0.88, 0.86, 0.82], [0.62, 0.58, 0.52], [0.72, 0.66, 0.58], [0.8, 0.8, 0.8]], ROOF = [0.94, 0.95, 0.98], BL = [];
     const OL = new Map((sk.bldP || []).map((o) => [o[0], pairs(o, 1)])), FU = new Map((sk.fuel || []).map((f) => [f[0], f]));
+    // (roofed: a building's height, or as much more as the hill behind it needs: its roof 0.6 m over the highest snow within its outline)
+    const roofed = (poly, y, h) => { let t = -1e9, x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; poly.forEach(([ax, az], i) => { const [bx, bz] = poly[(i + 1) % poly.length], n = Math.ceil(Math.hypot(bx - ax, bz - az) / 1.5) || 1; x0 = Math.min(x0, ax); z0 = Math.min(z0, az); x1 = Math.max(x1, ax); z1 = Math.max(z1, az); for (let k = 0; k < n; k++) t = Math.max(t, gy(lerp(ax, bx, k / n), lerp(az, bz, k / n))); });
+      for (let x = x0; x < x1; x += 1.5) for (let z = z0; z < z1; z += 1.5) if (API.inPoly(poly, x, z)) t = Math.max(t, gy(x, z)); return Math.max(h, t + 0.6 - y); };
     const rect = (x, z, L, W, rot) => { const c = Math.cos(rot), s = Math.sin(rot); return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2]); };
     for (let k = 0; k < b6.length; k += 6) {
-      const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, wc = WALL[Math.floor(R() * WALL.length)], ol = OL.get(k / 6), fu = FU.get(k / 6), d = ringD(x, z);
+      const [x, z, L, W, deg, h0] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, wc = WALL[Math.floor(R() * WALL.length)], ol = OL.get(k / 6), fu = FU.get(k / 6), d = ringD(x, z);
       if (fu) { const [, rx, rz, rL, rW, kx, kz, kL, kW, fd] = fu, fr = fd * Math.PI / 180, c = Math.cos(fr), s = Math.sin(fr), g = scen.get(rx, rz), y = Math.min(foot(rx, rz, rL, rW, fr), foot(kx, kz, kL, kW, fr));
         box(scen.get(kx, kz), kx, y - 0.6, kz, kL, 3.8, kW, fr, wc, ROOF, true);
         box(g, rx, y + 4.2, rz, rL, 0.6, rW, fr, C.white, ROOF, false); box(g, rx, y - 0.2, rz, rL * 0.5, 0.38, 0.9, fr, C.conc, C.conc, true);
         for (const u of [-0.34, 0.34]) cyl(g, rx + u * rL * c, y - 0.3, rz + u * rL * s, 0.24, 4.6, 6, C.conc, C.conc);
         for (const u of [-0.11, 0.11]) { const px = rx + u * rL * c, pz = rz + u * rL * s; box(g, px, y + 0.15, pz, 0.6, 1.75, 0.45, fr, C.white, C.white, true); box(g, px, y + 1.2, pz, 0.62, 0.38, 0.47, fr, C.glass, C.glass, true); }
         BL.push({ x: kx, z: kz, L: kL, W: kW, rot: fr, y, h: 3.2, d, poly: rect(kx, kz, kL, kW, fr), face: [rx, rz] }); st.fuel = (st.fuel || 0) + 1;
-      } else if (ol) { const y = Math.min(...ol.map(([px, pz]) => gy(px, pz)));
+      } else if (ol) { const y = Math.min(...ol.map(([px, pz]) => gy(px, pz))), h = roofed(ol, y, h0);
         prism(scen.get(x, z), ol, y - 0.6, y + h, wc, ROOF); BL.push({ x, z, L, W, rot, y, h, d, poly: ol });
-      } else { const y = foot(x, z, L, W, rot);
+      } else { const y = foot(x, z, L, W, rot), h = roofed(rect(x, z, L, W, rot), y, h0);
         box(scen.get(x, z), x, y - 0.6, z, L, h + 0.6, W, rot, wc, ROOF, true); BL.push({ x, z, L, W, rot, y, h, d, poly: rect(x, z, L, W, rot) }); }
       keep(x, z, Math.hypot(L, W) / 2 + 2); st.buildings++;
     }
@@ -111,64 +198,109 @@
     // a ribbon along a line (w wide, lift over the ground; its cells within the ring's banks left out), with a bank of ploughed snow along each
     // edge (bank: its height) and lines (lines: the edges' and the middle's dashes; mk [lanes forward, lanes backward], OSM lanes and
     // cycleway=lane: a cycle lane's line 1.3 m in from each edge, a full line between the directions where one of them has two lanes, dashes
-    // between the lanes of one direction; the widths are not in OSM). The lines lie on the road's own two triangles (0.03 m over them), not on
+    // between the lanes of one direction; the widths are not in OSM). The lines lie on the road's own triangles (0.03 m over them), not on
     // the ground under them. soft (m): a way under snow, cut to steps and strips this wide, 0.9 m skirts down into the snow at its edges, so
     // its light band is not broken by the ground. Where a bank passes the opening of a car park's bank (sk.berm) it is left out over the
     // opening's width and rises to its height over the next 1.2 m; a road's only on the car park's side.
     // heap: the two banks along a line as one heap of snow, flat on top (no trough between them).
+    // A way's cells are 2.5 m long (a service road's to 2.9 m) and cut to strips of 2 m or so across, so the ground (a 3D mesh of its own) never comes through between
+    // their corners. A bank runs out to the snow over its last 2.4 m at a way's open end and stops where its crest would stand on another
+    // way (self: the way's own number in sk.road).
+    // The service roads (kind 1) turn in a curve: each corner of OSM's line cut 3.5 m before and after it at most (within 1.3 m of the line).
+    const round = (P) => { const Q = [P[0]]; for (let k = 1; k + 1 < P.length; k++) { const [a, b, c] = [P[k - 1], P[k], P[k + 1]], la = Math.hypot(a[0] - b[0], a[1] - b[1]), lc = Math.hypot(c[0] - b[0], c[1] - b[1]), d = Math.min(3.5, la * 0.45, lc * 0.45), p = [lerp(b[0], a[0], d / la), lerp(b[1], a[1], d / la)], q = [lerp(b[0], c[0], d / lc), lerp(b[1], c[1], d / lc)];
+      if ((b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1]) > 0.97 * la * lc) { Q.push(b); continue; }   // (a turn under 14 degrees: as it is)
+      for (const t of [0, 0.5, 1]) Q.push([0, 1].map((m) => (1 - t) * (1 - t) * p[m] + 2 * t * (1 - t) * b[m] + t * t * q[m])); } Q.push(P[P.length - 1]); return Q; };
+    const LINE = (sk.road || []).map((r) => { const P = pairs(r, 2); return r[0] === 1 && P.length > 2 ? round(P) : P; }), WAYS = (sk.road || []).map((r, i) => [r[1] / 20, r[0] < 2 ? LINE[i] : []]); st.ways = WAYS;
+    const offWay = (x, z, self) => { let m = 1e9; WAYS.forEach(([hw, P], i) => { if (i !== self) for (let k = 0; k + 1 < P.length; k++) { const [ax, az] = P[k], dx = P[k + 1][0] - ax, dz = P[k + 1][1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); m = Math.min(m, Math.hypot(ax + dx * t - x, az + dz * t - z) - hw); } }); return m; };   // (m from the edge of the nearest other way)
+    const PRO = [[0, 0], [0.35, 0.5], [0.68, 0.9], [1.0, 1], [1.6, 0.66], [2.4, 0]], HEAP = [[0, 1], [0.5, 0.97], [1.0, 0.82], [1.5, 0.5], [2.0, 0.18], [2.5, 0]], BC = [C.foot, C.bank, C.bank, C.bank, C.bank, C.side];   // (a bank's profile: m out, the share of its height; its shades)
     const OPEN = (sk.berm || []).map((b) => [b[2], b[3], b[4] / 20]), along = (o, ax, az, bx, bz) => { const L = Math.hypot(bx - ax, bz - az) || 1, ux = (bx - ax) / L, uz = (bz - az) / L; return [(o[0] - ax) * ux + (o[1] - az) * uz, (o[1] - az) * ux - (o[0] - ax) * uz, L]; };   // ([m along a line to the opening's middle, m to its side, the line's length])
-    function ribbon(pts, w, col, lift, bank, lines, mk, soft, heap) {
-      const Q = [], BK = [], stp = soft || 5, hw = w / 2;   // (the line cut to steps; BK: the bank's share of its height at a point, by the opening's side)
-      for (let k = 0; k + 1 < pts.length; k++) { const [ax, az] = pts[k], [bx, bz] = pts[k + 1], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / stp)), ts = []; for (let j = 0; j < n; j++) ts.push(j / n);
+    function ribbon(pts, w, col, lift, bank, lines, mk, soft, heap, self) {
+      const Q = [], BK = [], stp = soft || 2.5, hw = w / 2, ns = Math.max(1, Math.round(w / (soft || 2.1)));   // (the line cut to steps; BK: the bank's share of its height at a point, by the opening's side)
+      for (let k = 0; k + 1 < pts.length; k++) { const [ax, az] = pts[k], [bx, bz] = pts[k + 1], L5 = Math.hypot(bx - ax, bz - az), n = soft ? Math.max(1, Math.ceil(L5 / stp)) : lines ? 2 * Math.max(1, Math.ceil(L5 / 5)) : Math.max(1, Math.ceil(L5 / 2.9)), ts = []; for (let j = 0; j < n; j++) ts.push(j / n);
         const o = bank ? OPEN.find((q) => { const [u, v, L] = along(q, ax, az, bx, bz); return u > 0 && u < L && Math.abs(v) < 6; }) : null, [u, v, L] = o ? along(o, ax, az, bx, bz) : [0, 0, 1];
         if (o) { for (const e of [-o[2] - 1.2, -o[2], o[2], o[2] + 1.2]) if (u + e > 0 && u + e < L) ts.push((u + e) / L); ts.sort((a, b) => a - b); }
         for (const t of ts) { if (o) BK[Q.length] = [w < 1 ? 0 : Math.sign(v), Math.max(0, Math.min(1, (Math.abs(t * L - u) - o[2]) / 1.2))]; Q.push([lerp(ax, bx, t), lerp(az, bz, t)]); } }
       Q.push(pts[pts.length - 1]); let n = 0;
       const xz = (j, o) => { const a = Q[Math.max(0, j - 1)], b = Q[Math.min(Q.length - 1, j + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [Q[j][0] - (b[1] - a[1]) / L * o, Q[j][1] + (b[0] - a[0]) / L * o]; };
       const at = (j, o, l) => { const [x, z] = xz(j, o); return [x, gy(x, z) + l, z]; };
+      const fold = (j, o) => { const [x, z] = xz(j, o); for (let k = Math.max(0, j - 8); k < Math.min(Q.length - 1, j + 8); k++) { const [ax, az] = Q[k], dx = Q[k + 1][0] - ax, dz = Q[k + 1][1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(ax + dx * t - x, az + dz * t - z) < Math.abs(o) - 0.12) return true; } return false; };
+      const bt = (j, o, l) => { for (let d = 0; d < 6; d++) for (const k of d ? [j - d, j + d] : [j]) if (k >= 0 && k < Q.length && !fold(k, o)) return at(k, o, l); return at(j, o, l); };   // (a bank's point; inside a sharp bend, where the offsets cross over, the nearest one that does not)
+      const CU = [0], last = Q.length - 1, open = (p) => self != null && offWay(p[0], p[1], self) > 0; for (let j = 0; j < last; j++) CU.push(CU[j] + Math.hypot(Q[j + 1][0] - Q[j][0], Q[j + 1][1] - Q[j][1]));
+      const e0 = bank && open(Q[0]), e1 = bank && open(Q[last]), HK = new Map();
+      const hk = (i, sd) => { const key = 2 * i + (sd > 0 ? 1 : 0); if (HK.has(key)) return HK.get(key);   // (the bank's height at a point, by side)
+        const b = BK[i], [x, z] = xz(i, heap ? 0 : sd * (hw + 1.0)); let f = b && (!b[0] || b[0] === sd) ? b[1] : 1;
+        if (e0) f = Math.min(f, CU[i] / 2.4); if (e1) f = Math.min(f, (CU[last] - CU[i]) / 2.4);
+        f = Math.min(f, Math.max(0, heap ? (offWay(x, z, self) - 1.2) / 1.2 : (offWay(x, z, self) - 0.4) / 0.6)); f *= Math.min(1, 0.76 + 0.3 * (0.5 + 0.5 * Math.sin(x * 0.55 + 1.3 * Math.sin(z * 0.47)))); HK.set(key, f * bank); return f * bank; };   // (an uneven crest, never over its height)
+      // a bank's cross-section at a point: six points with smooth normals (as the ring's own mounds, js/world-envalira-okolica.js)
+      const sect = (j, sd, h) => { const q = (heap ? HEAP : PRO).map(([o, f], k) => heap ? at(j, sd * o, k < 5 ? h * f : -0.05) : bt(j, sd * (hw + o), k ? k < 5 ? h * f : -0.05 : lift));
+        return q.map((p, k) => { const a = q[Math.max(0, k - 1)], c = q[Math.min(5, k + 1)], dx = c[0] - a[0], dy = c[1] - a[1], dz = c[2] - a[2], l = Math.hypot(dx, dz), m = Math.hypot(l, dy);
+          return { p, n: l < 0.05 || (heap && !k) ? [0, 1, 0] : [-dy * dx / l / m, l / m, -dy * dz / l / m] }; }); };
       for (let j = 0; j + 1 < Q.length; j++) {
         const cx = (Q[j][0] + Q[j + 1][0]) / 2, cz = (Q[j][1] + Q[j + 1][1]) / 2;
         if (!inDem(cx, cz) || ringD(cx, cz) < 7.6 + w / 2) continue;
         const L0 = at(j, -hw, lift), L1 = at(j + 1, -hw, lift), R1 = at(j + 1, hw, lift), R0 = at(j, hw, lift); n++;
-        if (soft) { const ns = Math.max(1, Math.round(w / soft)); let A = L0, B = L1;
-          for (let k = 1; k <= ns; k++) { const o = -hw + w * k / ns, D = k < ns ? at(j, o, lift) : R0, E = k < ns ? at(j + 1, o, lift) : R1; up(A, B, E, D, col); A = D; B = E; }
-          up(at(j, -hw - 0.9, -0.15), at(j + 1, -hw - 0.9, -0.15), L1, L0, col); up(R0, R1, at(j + 1, hw + 0.9, -0.15), at(j, hw + 0.9, -0.15), col);
-        } else up(L0, L1, R1, R0, col);   // (quadUp: the triangles L0 L1 R1 and L0 R1 R0)
-        if (bank) for (const sd of [-1, 1]) {   // (the bank: up from the edge to its top 1 m out, down to the snow 2.4 m out)
-          const hk = (i) => { const b = BK[i]; return b && (!b[0] || b[0] === sd) ? b[1] * bank : bank; }, h0 = hk(j), h1 = hk(j + 1); if (h0 + h1 < 0.01) continue;   // (the opening)
-          const t = sd * (hw + 1.0), f = sd * (hw + 2.4), A = heap ? at(j, 0, h0) : sd > 0 ? R0 : L0, B = heap ? at(j + 1, 0, h1) : sd > 0 ? R1 : L1, Ct = at(j, t, h0), Dt = at(j + 1, t, h1), Ef = at(j, f, 0), Ff = at(j + 1, f, 0);
-          if (sd > 0) { up(A, B, Dt, Ct, C.bank); up(Ct, Dt, Ff, Ef, C.bank); } else { up(Ct, Dt, B, A, C.bank); up(Ef, Ff, Dt, Ct, C.bank); }
+        const S0 = [L0], S1 = [L1];   // (the strips' corners across the cell)
+        for (let k = 1; k <= ns; k++) { const o = -hw + w * k / ns; S0.push(k < ns ? at(j, o, lift) : R0); S1.push(k < ns ? at(j + 1, o, lift) : R1); up(S0[k - 1], S1[k - 1], S1[k], S0[k], col); }   // (quadUp: the triangles A B E and A E D)
+        if (soft) { up(at(j, -hw - 0.9, -0.15), at(j + 1, -hw - 0.9, -0.15), L1, L0, col); up(R0, R1, at(j + 1, hw + 0.9, -0.15), at(j, hw + 0.9, -0.15), col);
+        }
+        if (bank) for (const sd of [-1, 1]) {   // (the bank: a rounded heap up from the edge to its top 1 m out, down to the snow 2.4 m out)
+          const h0 = hk(j, sd), h1 = hk(j + 1, sd); if (h0 + h1 < 0.01) continue;   // (an opening, another way)
+          const A = sect(j, sd, h0), B = sect(j + 1, sd, h1), m = A[3].p, g = seen(scen.get(m[0], m[2])), ins = [m[0], m[1] - 6, m[2]];
+          const rd = ringD(m[0], m[2]), I = rd < 30 ? [0, 1, 2, 3, 4, 5] : rd > 60 ? [0, heap ? 2 : 3, 5] : heap ? [0, 2, 3, 5] : [0, 1, 3, 5];   // (30 m and more from the ring: three faces of the same rounded heap, from 60 m two)
+          for (let q = 0; q + 1 < I.length; q++) { const k = I[q], l = I[q + 1]; g.quadON(A[k].p, B[k].p, B[l].p, A[l].p, A[k].n, B[k].n, B[l].n, A[l].n, ins, BC[k], BC[k], BC[l], BC[l]); }
         }
         if (lines) {
-          const dx = R1[0] - L0[0], dz = R1[2] - L0[2], sL = dx * (L1[2] - L0[2]) - dz * (L1[0] - L0[0]);
-          const P = (t, o) => { const a = xz(j, o), b = xz(j + 1, o), x = lerp(a[0], b[0], t), z = lerp(a[1], b[1], t); return [x, ((dx * (z - L0[2]) - dz * (x - L0[0])) * sL >= 0 ? triY(L0, L1, R1, x, z) : triY(L0, R1, R0, x, z)) + 0.03, z]; };
-          const ln = (o, t1) => { const f = (o + hw) / w, cut = f > 0.05 && f < t1 - 0.05 ? [0, f, t1] : [0, t1];   // (cut where it crosses the quad's diagonal)
+          const kOf = (o) => Math.max(0, Math.min(ns - 1, Math.floor((o + hw) / w * ns)));
+          const P = (t, o) => { const a = xz(j, o), b = xz(j + 1, o), x = lerp(a[0], b[0], t), z = lerp(a[1], b[1], t), k = kOf(o), A = S0[k], B = S1[k], E = S1[k + 1], D = S0[k + 1], dx = E[0] - A[0], dz = E[2] - A[2];
+            return [x, ((dx * (z - A[2]) - dz * (x - A[0])) * (dx * (B[2] - A[2]) - dz * (B[0] - A[0])) >= 0 ? triY(A, B, E, x, z) : triY(A, E, D, x, z)) + 0.03, z]; };
+          const ln = (o, t1) => { const f = (o + hw) / w * ns - kOf(o), cut = f > 0.05 && f < t1 - 0.05 ? [0, f, t1] : [0, t1];   // (cut where it crosses the strip's diagonal)
             for (let k = 0; k + 1 < cut.length; k++) up(P(cut[k], o - 0.08), P(cut[k + 1], o - 0.08), P(cut[k + 1], o + 0.08), P(cut[k], o + 0.08), C.line); };
+          const dash = (o) => { if (j % 4 < 2) ln(o, j % 4 ? 0.2 : 1); };   // (3 m of each 10 m)
           if (mk) { const cl = hw - 1.3, nl = mk[0] + mk[1], lw = 2 * cl / nl; for (const o of [0.2 - hw, hw - 0.2, -cl, cl]) ln(o, 1);
-            for (let k = 1; k < nl; k++) { if (k === mk[0] && nl > 2) ln(cl - k * lw, 1); else if (j % 2 === 0) ln(cl - k * lw, 0.6); }
-          } else { ln(0.35 - hw, 1); ln(hw - 0.35, 1); if (lines > 1 && j % 2 === 0) ln(0, 1); }
+            for (let k = 1; k < nl; k++) { if (k === mk[0] && nl > 2) ln(cl - k * lw, 1); else dash(cl - k * lw); }
+          } else { ln(0.35 - hw, 1); ln(hw - 0.35, 1); if (lines > 1 && j % 4 < 2) ln(0, 1); }
         }
       }
       return n;
     }
+    // one of the ring's other ways, closed for the race: 10 m of rolled snow, which runs out into the snow beside it, at its ends and before the
+    // ring's banks without an edge (its height over the ground sinks below it there; smooth normals)
+    function snowWay(P) {
+      const O = [-6.4, -5, -2.5, 0, 2.5, 5, 6.4], H = [-0.2, 0.12, 0.2, 0.22, 0.2, 0.12, -0.2], Q = [], CU = [0]; let n = 0;
+      for (let k = 0; k + 1 < P.length; k++) { const [ax, az] = P[k], [bx, bz] = P[k + 1], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 2.5)); for (let j = 0; j < m; j++) Q.push([lerp(ax, bx, j / m), lerp(az, bz, j / m)]); }
+      Q.push(P[P.length - 1]); for (let j = 1; j < Q.length; j++) CU.push(CU[j - 1] + Math.hypot(Q[j][0] - Q[j - 1][0], Q[j][1] - Q[j - 1][1]));
+      const row = (j) => { const a = Q[Math.max(0, j - 1)], b = Q[Math.min(Q.length - 1, j + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, e = Math.min(1, CU[j] / 4, (CU[Q.length - 1] - CU[j]) / 4);
+        return O.map((o, k) => { const x = Q[j][0] - (b[1] - a[1]) / L * o, z = Q[j][1] + (b[0] - a[0]) / L * o, s = Math.max(0, Math.min(e, (ringD(x, z) - 9) / 3)), y = gy(x, z), gx = gy(x + 1, z) - gy(x - 1, z), gz = gy(x, z + 1) - gy(x, z - 1), m = Math.hypot(gx, 2, gz);
+          return { p: [x, y - 0.2 + (H[k] + 0.2) * s, z], n: [-gx / m, 2 / m, -gz / m], c: C.side.map((v) => v * (1 + 0.05 * s * (H[k] + 0.2) / 0.42 + 0.035 * Math.sin(x * 0.31 + 2 * Math.sin(z * 0.17)) + 0.025 * Math.sin(z * 0.73 + x * 0.41))) }; }); };
+      let A = row(0);
+      for (let j = 0; j + 1 < Q.length; j++) { const B = row(j + 1), [x, , z] = A[3].p;
+        if (inDem(x, z) && ringD(x, z) > 7.6) { const g = scen.get(x, z), ins = [x, A[3].p[1] - 6, z]; for (let k = 0; k < 6; k++) g.quadON(A[k].p, B[k].p, B[k + 1].p, A[k + 1].p, A[k].n, B[k].n, B[k + 1].n, A[k + 1].n, ins, A[k].c, B[k].c, B[k + 1].c, A[k + 1].c); n++; }
+        A = B; }
+      return n;
+    }
     const MK = new Map((sk.mark || []).map((m) => [m[0], [m[1], m[2]]]));
     (sk.road || []).forEach((r, i) => {   // the pass road (kind 0: asphalt, ploughed, its lines) and the service roads, the driveways (packed snow)
-      const kind = r[0], w = r[1] / 10, P = pairs(r, 2);
-      st.road += kind === 0 ? ribbon(P, w, C.road, 0.08, 1.1, 2, MK.get(i)) : ribbon(P, w, C.packed, 0.1, kind === 1 ? 0.7 : 0, 0, null, kind === 2 ? 2.5 : 0);
+      const kind = r[0], w = r[1] / 10, P = LINE[i];
+      st.road += kind === 0 ? ribbon(P, w, C.road, 0.08, 1.1, 2, MK.get(i), 0, false, i) : ribbon(P, w, C.packed, 0.1, kind === 1 ? 0.7 : 0, 0, null, kind === 2 ? 2.5 : 0, false, i);
     });
-    for (const sd of sk.side || []) st.side += ribbon(pairs(sd), 10, C.side, 0.22, 0, 0, null, 2.5);   // the ring's other ways: under snow, its banks across them
+    for (const sd of sk.side || []) st.side += snowWay(pairs(sd));   // the ring's other ways: under snow, its banks across them
+    // the packed snow of a car park: trodden darker in soft patches, a pair of wheel tracks along each driving aisle (every 16 m along its
+    // longest edge), whiter where nobody drives: the corners' colours only
+    const lotCol = (poly) => { let e = [1, 0, 0]; poly.forEach(([ax, az], i) => { const [bx, bz] = poly[(i + 1) % poly.length], L = Math.hypot(bx - ax, bz - az); if (L > e[2]) e = [(bx - ax) / L, (bz - az) / L, L]; });
+      const [ox, oz] = poly[0]; return (x, z) => { const v = (z - oz) * e[0] - (x - ox) * e[1], u = (x - ox) * e[0] + (z - oz) * e[1], a = ((v % 16) + 16) % 16 - 8 + 0.9 * Math.sin(u * 0.11), aisle = 1 - sstep(1.6, 4.2, Math.abs(a));
+        const k = 1.03 - 0.13 * aisle + 0.035 * Math.sin(x * 0.37 + 2 * Math.sin(z * 0.21)) + 0.03 * Math.sin(z * 0.83 + 1.4 * Math.sin(x * 0.59)); return C.packed.map((c) => Math.min(1, c * k)); }; };
     const BERM = new Map((sk.berm || []).map((b) => [b[0], b[1] / 10]));
-    for (const [i, pk] of (sk.park || []).entries()) {   // the car parks: packed snow on 4 m cells, banks of ploughed snow at their edges (0.9 m, or sk.berm's height)
-      const poly = pairs(pk); let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const [x, z] of poly) { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); }
-      for (let x = x0; x < x1; x += 4) for (let z = z0; z < z1; z += 4) {
-        if (!API.inPoly(poly, x + 2, z + 2) || !free(x + 2, z + 2)) continue;
-        up([x, gy(x, z) + 0.05, z], [x, gy(x, z + 4) + 0.05, z + 4], [x + 4, gy(x + 4, z + 4) + 0.05, z + 4], [x + 4, gy(x + 4, z) + 0.05, z], C.packed); st.park++;
+    for (const [i, pk] of (sk.park || []).entries()) {   // the car parks: packed snow on 2 m cells, banks of ploughed snow at their edges (0.9 m, or sk.berm's height)
+      const poly = pairs(pk), lc = lotCol(poly); let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const [x, z] of poly) { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); }
+      for (let x = x0; x < x1; x += 2) for (let z = z0; z < z1; z += 2) {
+        if (!API.inPoly(poly, x + 1, z + 1) || !free(x + 1, z + 1)) continue;
+        scen.get(x + 1, z + 1).quadUp([x, gy(x, z) + 0.1, z], [x, gy(x, z + 2) + 0.1, z + 2], [x + 2, gy(x + 2, z + 2) + 0.1, z + 2], [x + 2, gy(x + 2, z) + 0.1, z], [lc(x, z), lc(x, z + 2), lc(x + 2, z + 2), lc(x + 2, z)]); st.park++;
       }
       st.park += ribbon(poly.concat([poly[0]]), 0.01, C.packed, 0.04, BERM.get(i) || 0.9, 0, null, 0, BERM.has(i));
     }
 
     // the pistes: marker poles (1.8 m, the piste's colour by its difficulty: green, blue, red, black) along an area's edge every 22 m, along
-    // a line's both sides 12 m out every 30 m
+    // a line's both sides 12 m out every 30 m (7 cm thick: three-sided, without lids)
     for (const p of sk.pist || []) {
       const col = C.pist[p[0]] || C.pist[1], area = p[1], P = pairs(p, 2), step = area ? 22 : 30; let run = 0;
       for (let k = 0; k + 1 < P.length; k++) {
@@ -176,7 +308,7 @@
         for (let d = (step - run) % step; d < L; d += step) {
           const x = lerp(ax, bx, d / L), z = lerp(az, bz, d / L), nx = -(bz - az) / L, nz = (bx - ax) / L;
           for (const o of area ? [0] : [-12, 12]) { const px = x + nx * o, pz = z + nz * o; if (!inDem(px, pz) || !free(px, pz) || excluded(px, pz)) continue;
-            const g = scen.get(px, pz), y = gy(px, pz) - 0.2; cyl(g, px, y, pz, 0.035, 2.0, 4, col, col); cyl(g, px, y + 1.55, pz, 0.045, 0.3, 4, C.orange, C.orange); st.piste++; }
+            const g = seen(scen.get(px, pz)), y = gy(px, pz) - 0.2; cyl(g, px, y, pz, 0.035, 2.0, 3, col); cyl(g, px, y + 1.55, pz, 0.045, 0.3, 3, C.orange); st.piste++; }
         }
         run = (run + L) % step;
       }
@@ -190,7 +322,7 @@
       const tops = [];
       P.forEach(([x, z], k) => {
         const a = P[Math.max(0, k - 1)], b = P[Math.min(P.length - 1, k + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, cx = -uz, cz = ux;
-        const y = gy(x, z) - 0.3, g = scen.get(x, z), show = inDem(x, z);
+        const y = gy(x, z) - 0.3, g = seen(scen.get(x, z)), show = inDem(x, z);
         tops.push(ATT.map(([o, h]) => [x + cx * o, y + h - 1.6, z + cz * o]));
         if (!show) return;
         const NP = 5, lv = (j) => { const t = j / NP, r = lerp(b0, b1, Math.pow(t, 0.8)), hh = t * (ATT[1][1] + 0.6); return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([p, q]) => [x + (ux * p + cx * q) * r, y + hh, z + (uz * p + cz * q) * r]); };
@@ -200,10 +332,10 @@
         keep(x, z, b0 + 2); st.tower++;
       });
       for (let k = 0; k + 1 < tops.length; k++) for (let c = 0; c < ATT.length; c++) {
-        const A = tops[k][c], B = tops[k + 1][c], span = Math.hypot(B[0] - A[0], B[2] - A[2]), sag = 0.03 * span, n = 10;
+        const A = tops[k][c], B = tops[k + 1][c], span = Math.hypot(B[0] - A[0], B[2] - A[2]), sag = 0.03 * span, n = 7;
         if (!inDem(A[0], A[2]) && !inDem(B[0], B[2])) continue;
         for (let j = 0; j < n; j++) { const t0 = j / n, t1 = (j + 1) / n, p = (t) => [lerp(A[0], B[0], t), lerp(A[1], B[1], t) - 4 * sag * t * (1 - t), lerp(A[2], B[2], t)], P0 = p(t0), P1 = p(t1);
-          if (inDem(P0[0], P0[2])) beam(scen.get(P0[0], P0[2]), P0, P1, 0.035, C.wire); }
+          if (inDem(P0[0], P0[2])) beam(seen(scen.get(P0[0], P0[2])), P0, P1, 0.035, C.wire); }
         st.wire++;
       }
     }
@@ -220,7 +352,7 @@
 
     // the ring's floodlights (OSM lit=yes): a mast of 13 m on the ring's outside every 60 m, 11 m from its middle, its lamps turned to the ice
     const ds = T.ds || 1, out = (i) => { const sx = T.px[i] + T.nx[i] * 3, sz = T.pz[i] + T.nz[i] * 3; return Math.hypot(sx - mx, sz - mz) > Math.hypot(T.px[i] - mx, T.pz[i] - mz) ? 1 : -1; };
-    const step = Math.max(1, Math.round(60 / ds)), spots = [];
+    const step = Math.max(1, Math.round(60 / ds)), spots = []; TOPS.length = 0;
     for (let i = Math.round(12 / ds); i < N; i += step) {
       const sd = out(i), x = T.px[i] + T.nx[i] * sd * 11, z = T.pz[i] + T.nz[i] * sd * 11;
       if (excluded(x, z) || ringD(x, z) < 10) continue;
@@ -228,7 +360,7 @@
       cyl(g, x, y, z, 0.2, 13.6, 6, C.steel, C.steel, 0.11);
       box(g, x + hx * 0.5, y + 13.2, z + hz * 0.5, 0.5, 0.9, 2.2, Math.atan2(hz, hx), C.steel, C.steel, false);
       box(g, x + hx * 0.78, y + 13.25, z + hz * 0.78, 0.08, 0.7, 2.0, Math.atan2(hz, hx), C.lamp, C.lamp, false);
-      keep(x, z, 1.6); spots.push(i); st.flood++;
+      TOPS.push([x + hx * 0.84, y + 13.6, z + hz * 0.84]); keep(x, z, 1.6); spots.push(i); st.flood++;
     }
 
     // race control and timing in the building nearest the start line (a glazed room on its roof, a mast), the pits in the next one (doors
@@ -300,24 +432,30 @@
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     envalira: { ban: EV_BAN, at: EV_AT, nums: 0, shirts: EV_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.0, 1.0, 1.02], gravel: true, noVid: true, noAds: true,
-      vg: [0.98, 0.99, 1.0], edge: [1.0, 1.0, 1.02], mow: 1e-3, ck: 2,   // (mow: no mowing stripes on the snow; ck: the short circuit much in view: bigger chunks, fewer draws)
+      vg: [0.98, 0.99, 1.0], edge: [1.0, 1.0, 1.02], mow: 1e-3, mowB: 0, noWear: true, road: iceShade, ck: 2,   // (mow, mowB: no mowing stripes on the snow, nor the lawns' bands: 5 cm over the ground they came through the pass road; ck: the short circuit much in view: bigger chunks, fewer draws)
       woods: { n: 1, geo: (k) => API.hjTreeGeo(1, k > 0), cr: [0.26, 0.33, 0.3], p: [0, 0, 0, 0], pick: () => [1, 6, 3] },   // (above the tree line: none)
+      ground: (m, ownTex) => { const t = snowTex(); t.repeat.copy(m.map.repeat); m.map = ownTex(t); GROUND = m; },   // (the snow's own picture)
       extra: evExtra, fl: { ad: AD },
       flags: { stand: [{ ad: 1 }], ga: { ad: 1 }, camp: { ad: 1 }, pole: 'ad', podium: 'ad' },
       vid: [], poles: [0, 0, -1], runoff: [], straight: [-8, 8, -1], fence: { sides: [], col: [1, 1, 1], top: 2 },
       allWall: true, wallLook: () => ({ c: SNOW, h: 1.0 }),
       farm: { wall: [0.88, 0.86, 0.82], roof: [0.94, 0.95, 0.98], end: [0.86, 0.84, 0.8], barn: [0.6, 0.56, 0.5], barnRoof: [0.94, 0.95, 0.98], barnEnd: [0.58, 0.54, 0.48] },
-      tvSkip: [], recov: [], photo: [], jets: [[0.97, 0.97, 0.97], [0.97, 0.97, 0.97], [0.97, 0.97, 0.97]], air: false,
+      tvSkip: [0, 1, 2, 3, 4, 5], recov: [], photo: [], jets: [[0.97, 0.97, 0.97], [0.97, 0.97, 0.97], [0.97, 0.97, 0.97]], air: false,
       colMod: (P) => (x, z, c) => {   // the snow over the pass: white, a blue shade in the hollows' noise, wind-blown ridges a little brighter
         const n = P.n5(x * 0.4 + 300, z * 0.4 - 120), m = P.n3(x * 1.4 - 80, z * 1.4 + 60), v = 0.94 + (n - 0.5) * 0.08 + (m - 0.5) * 0.05;
-        c[0] = lerp(c[0], 0.93 * v, 0.85); c[1] = lerp(c[1], 0.95 * v, 0.85); c[2] = lerp(c[2], 1.0 * v, 0.85);
+        c[0] = lerp(c[0], 0.93 * v, 0.97); c[1] = lerp(c[1], 0.95 * v, 0.97); c[2] = lerp(c[2], 1.0 * v, 0.97);
       } },
   });
+  API.envaliraScratch = { SCR, rows: scratchRows, faces: scratchFaces };   // (tests/envalira.test.js)
   World.keep('NR', 'envalira');   // (its grids kept between its builds; World.build frees the others')
   World.ext.envalira = (scene, tex, opts) => API.extThen(World.ext.rbring(scene, tex, opts), (out) => {   // (the shared builder: js/world-rbring.js, a generator)
     if (out) {
+      if (GROUND) { GROUND.color.setRGB(1, 1, 1); GROUND = null; }   // (white: the builder's tint from the land cover is the meadow's)
+      if (TOPS.length) out.floodMasts = TOPS.slice();   // (at night these masts glow, no others are added; the pools of light on the ice stay)
       out.forceSeason = 'winter';   // (snow all year: js/render.js seasonWorld)
+      if (out.asphaltMat && out.asphaltMat.color) { const t = iceTex(); if (out.ownTex) out.ownTex.push(t); out.asphaltMat.map = t; out.asphaltMat.userData.wear = true; }   // (wear: darker in the rain and the sun's glint on it, as the asphalt: js/render.js)
       if (out.asphaltMat && out.asphaltMat.color) out.asphaltMat.color.setRGB(ICE[0], ICE[1], ICE[2]);
+      if (out.root && API.T.rl) out.root.add(scratches(API.T, (t) => { if (out.ownTex) out.ownTex.push(t); return t; }));
     }
     return out;
   });
