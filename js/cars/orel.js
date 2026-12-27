@@ -49,8 +49,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // where the garage's parts go (js/deli.js, look units): the wing on the engine cover's lip, in the wing's part (in place of the wing on
     // its swan necks); the head lamps in the place of the slim slanting lamps (every option in their outline, SLANT, in their black frame),
     // in the lamps' parts; the rims
-    // (the other places after them; none for the boot lid (an engine cover, the wing's necks stand on it), the roof's spoiler and scoop
-    // (the duct on the spine is there) and the rear window's louvres (the duct runs over the window's middle))
+    // (the other places after them; K115: the engine cover as the lid, a sunroof and a scoop on the cab's roof (the scoop in place of
+    // the duct on the spine); none for the rear window's louvres (the duct runs over the window's middle))
     mounts: {
       krilo: { x: -2.06, w: 0.86, part: 'wing' },
       zarometi: { x: 2.492, y0: 0.4, lean: 0, zc: 0.6, yc: 0.4, s: 0.33, hosts: ['headL', 'headR'], shape: SLANT, bulge: 0, ringW: 0.008 },
@@ -65,6 +65,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       vlecne_kljuke: { f: [2.494, 0.3, -0.42], r: [-2.13, 0.41, 0.6], behindLamps: true },
       lovilci_blata: { x: [1.02, -1.66], z: [0.68, 0.95], y: [0.34, 0.07], sill: [-0.7, 1.0, 0.31, 0.95], part: 'body', parts: ['fenderL', 'fenderR', 'quarterL', 'quarterR'] },
       antena: { x: -0.45, z: 0.38, fin: [-0.62, 0.34], front: [0.08, 0.42], whip: -0.4, part: 'body' },
+      // (K115) the roof hatch ahead of the spine duct's mouth (back), the garage's scoops in the stock duct's place (its mouth; back: the
+      // duct's end on the engine cover), the engine cover as the lid
+      streha: { x0: -0.72, x1: 0.2, xf: 0.07, xr: -0.2, back: -0.27, wr: 0.5 },
+      stresna_zajemalka: { x: 0, z: 0, back: -0.27, wr: 0.5 },
+      prtljaznik: { x: [-2.05, -1.2], w: 0.8, cells: 4, part: 'trunk' },
       ogledala: { x: 0.74, y: 0.99, z: 1.04, w: 0.16, h: 0.07, d: 0.12, z0: 0.95 },
       vrata: { x: [-0.25, 0.9], y: [0.35, 0.83], handle: [-0.14, 0.79, 0.9605, 0.12, 0.025], win: [[-0.24, 0.07], [0.2, 0.07], [0.2, 0.93], [-0.24, 0.93]], rub: 0.40 },
       zavore: { s: 1 }, matice: { k: 5, r: 0.2, lock: true },
@@ -141,10 +146,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         for (const s of [-1, 1]) K.number(0.32, 0.56, s * 0.962, 0.3, { dir: s < 0 ? '-z' : 'z', host: s < 0 ? 'doorL' : 'doorR' });
         // ---- the duct on the spine: from the roof's middle back over the rear window onto the engine cover, its mouth facing forward (black
         //      carbon; the body's, whole: a crushed roof takes it down with it) ----
-        K.part('body', () => {
+        K.part('body', () => K.deli('stresna_zajemalka', () => {
           const R = (x, w, h) => { const y = K.topY(x, 0); return [[x, y - 0.03, -w], [x, y - 0.03, w], [x, y + h, w * 0.86], [x, y + h, -w * 0.86]]; };
           K.skin([R(-0.3, 0.15, 0.1), R(-0.55, 0.17, 0.11), R(-0.9, 0.17, 0.09), R(-1.12, 0.13, 0.02)], B, MESH, B);
-        }, { noCrush: true, noDent: true });
+        }), { noCrush: true, noDent: true });
         // ---- the nose: the slim slanting lamps (parts of their own on the bumper; the garage's in their place, in their frame), the wide
         //      brake ducts under them, the radiator's grille, the tow strap ----
         K.deli('zarometi', () => { for (const s of [-1, 1]) K.headLamp(2.492, 0.4, s * 0.6, 0.04, { pts: SLANT, d: 0.02, ring: B, ringW: 0.01, host: s < 0 ? 'headL' : 'headR' }); }, (zn) => {
@@ -194,7 +199,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.deli('ogledala', () => { for (const s of [-1, 1]) { K.mirror(0.74, 0.99, s * 1.04, { w: 0.16, h: 0.07, d: 0.12, col: B, arm: B, z0: s * 0.95 });
           K.bar([0.8, 0.86, s * 0.95], [0.75, 0.97, s * 1.0], 0.016, B, { n: 4, part: s < 0 ? 'mirrorL' : 'mirrorR' }); } });
         // (the garage's parts with nothing stock in their places: K.deli, mounts)
-        K.part('body', () => K.deli('antena', () => {}));
+        K.part('body', () => { K.deli('antena', () => {}); K.deli('streha', () => {}); });
+        K.part('trunk', () => K.deli('prtljaznik', () => {}));   // (K115: none stock; the stripe and the louvres of the stock cover under it)
         for (const id of ['zmigavci', 'relijske_luci', 'lovilci_blata', 'vrata', 'crte', 'nalepke', 'soncni_pas', 'celjusti', 'zamasek']) K.deli(id, () => {});
         K.bar([0.95, 0.86, -0.5], [0.9, 0.875, 0.24], 0.01, B, { n: 4, part: 'wiperFront' });
         // ---- the hinges: the bonnet at the cowl, the engine cover at the rear window's foot, the doors at their front edges, the bumpers ----
