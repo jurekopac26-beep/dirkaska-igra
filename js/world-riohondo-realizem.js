@@ -15,6 +15,8 @@
       circuit's own asphalt the grass worn thin and dry in broken stretches, wider on the outside of the corners' exits. The lawns' green stays.
    6. The light and the small things (27. 12.): soft shade where the shrubs, the tents and the people meet the ground, the camp's grass
       trodden to dry earth and a footpath along its fence, the strip under the barriers the mower does not reach. Colours, widths: assumed.
+   7. The place (27. 12.): outside the circuit a stock fence of the province's kind (quebracho posts, droppers, seven wires) and behind it the
+      dry Chaco's two tree-like cacti, the quimil and the cardon, alone or in small groups. Kinds and measures by sources, where they stand assumed.
    Data: OpenStreetMap (© OpenStreetMap contributors, ODbL); Wikipedia (CC BY-SA). */
 (function () {
   'use strict';
@@ -144,7 +146,7 @@
 
   /* ---- the grass beside the circuit's asphalt: worn thin and dry in broken stretches, wider where cars run out of a corner; none by a kerb or a run-off ---- */
   function bankine(Z, T) {   // (Z: the asphalt's own soft mesh, no draw calls of its own)
-    const N = T.px.length, w = T.w, C = [0.6, 0.52, 0.33], E = [0.55, 0.52, 0.3], ST = 3; let n = 0;
+    const N = T.px.length, w = T.w, C = [0.6, 0.52, 0.33], E = [0.55, 0.52, 0.3], ST = 4; let n = 0;
     const D = T.def, ps = Math.sign(D.pit[0]), out = [new Float32Array(N), new Float32Array(N)];   // out: how much a corner's exit wears its outer side
     for (const c of T.corners || []) { const len = (((c.i1 - c.i0) % N) + N) % N, mid = (c.i0 + (len >> 1)) % N, sd = T.k[mid] > 0 ? 0 : 1;
       for (let q = 0; q < 70; q++) { const i = (c.i0 + len - 10 + q + N) % N; out[sd][i] = Math.max(out[sd][i], Math.sin(Math.PI * q / 70)); } }
@@ -162,7 +164,7 @@
 
   /* ---- under the barriers: longer straw-coloured grass where no mower reaches, thinner and thicker along its way ---- */
   function podOgrajo(Z, T) {
-    const N = T.px.length, ST = 4, C = [0.5, 0.47, 0.25], P = (i, u) => { const X = T.px[i] + T.nx[i] * u, Z1 = T.pz[i] + T.nz[i] * u; return [X, nrGround(X, Z1) + 0.07, Z1]; }; let n = 0;
+    const N = T.px.length, ST = 6, C = [0.5, 0.47, 0.25], P = (i, u) => { const X = T.px[i] + T.nx[i] * u, Z1 = T.pz[i] + T.nz[i] * u; return [X, nrGround(X, Z1) + 0.07, Z1]; }; let n = 0;
     const D = T.def, ps = Math.sign(D.pit[0]);
     for (const sd of [-1, 1]) { const fl = sd > 0 ? T.gravR : T.gravL, bar = sd > 0 ? T.br : T.bl;
       const at = (i) => { let d = i * T.ds - T.startS; if (d > T.len / 2) d -= T.len; if (sd === ps && d > D.pit[1] - 90 && d < D.pit[2] + 90) return null;
@@ -197,17 +199,45 @@
     return st;
   }
 
-  /* ---- the Chaco's low thorny shrubs behind the fences: ragged grey-green clumps, no stems (too small from the camera) ---- */
-  function grmi(o, T, kje) {   // (kje: where they stand, for their shade)
-    let low = 0;   // (a clump's faces turned to the ground, never seen from above, are left out)
-    const R = rng(2513), soft = API.chaseBt.softScen(o.root, o.matV, o.naTribuni), N = T.px.length; let n = 0;
-    const LF = [[0.52, 0.56, 0.36], [0.6, 0.6, 0.4], [0.48, 0.54, 0.37], [0.64, 0.6, 0.42]];
+  /* ---- one mesh for all that stands behind the fences (shrubs, stock fence, cacti): cells of 64 m, of which only those near the camera are drawn.
+     The camera sees some 25 m past the barriers, the shared 256 m chunks would draw a quarter of the circuit; one draw call (and one for its shadow) instead of one a chunk ---- */
+  const OKNO = { cell: 64, far: 140, back: 20, sun: 80 };   // (metres: a cell's side, from the camera to the nearest a cell not drawn may be, ahead and behind; the farthest that still throws a shadow)
+  function okolica(o, shade) {   // (shade: throws a shadow; the fence's wires and droppers, some 2 to 4 cm, do not)
+    const ch = new API.Chunks(OKNO.cell), none = new API.Chunks(OKNO.cell), hide = o.naTribuni;
+    return { get: (x, z) => (hide && hide(x, z) ? none : ch).get(x, z), done() {
+      const G = [...ch.map.values()].filter((g) => !g.empty).map((g) => g.geometry()); if (!G.length) return;
+      const geo = new THREE.BufferGeometry(), cells = []; let n = 0;
+      for (const g of G) { g.computeBoundingSphere(); const c = g.attributes.position.count, b = g.boundingSphere; cells.push({ a: n, n: c, x: b.center.x, z: b.center.z, r: b.radius }); n += c; }
+      for (const k of Object.keys(G[0].attributes)) { const A = G[0].attributes[k], v = new A.array.constructor(n * A.itemSize); let q = 0; for (const g of G) { v.set(g.attributes[k].array, q); q += g.attributes[k].array.length; } geo.setAttribute(k, new THREE.BufferAttribute(v, A.itemSize, A.normalized)); }
+      geo.computeBoundingSphere(); for (const g of G) g.dispose();
+      const all = new Uint32Array(n), grp = new THREE.Group(); for (let q = 0; q < n; q++) all[q] = q;
+      const add = (cast, a, b) => {   // the cells from a to b metres off, by the camera's place and the way it looks; the index is written anew only when their set changes (whole until the first picture; the shadow follows a picture later)
+        const part = new THREE.BufferGeometry(), ix = new THREE.BufferAttribute(all.slice(), 1); for (const k of Object.keys(geo.attributes)) part.setAttribute(k, geo.attributes[k]);
+        part.setIndex(ix); part.boundingSphere = geo.boundingSphere.clone(); const m = new THREE.Mesh(part, o.matV); let was = '';
+        m.onBeforeRender = (R, S, cam) => {
+          const e = cam.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1, on = cells.filter((c) => { const x = c.x - e[12], z = c.z - e[14], d = Math.hypot(x, z) - c.r; return d >= a && d < b && (x * e[8] + z * e[10]) / l < OKNO.back + c.r; }), key = on.map((c) => c.a).join(); if (key === was) return; was = key;
+          let q = 0; for (const c of on) { ix.array.set(all.subarray(c.a, c.a + c.n), q); q += c.n; } ix.updateRange.count = q; ix.needsUpdate = true; part.setDrawRange(0, q); };
+        m.name = 'rob'; m.userData.rob = m.userData.lj = true; m.castShadow = cast; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); };
+      if (shade) { add(true, -1e9, OKNO.sun); add(false, OKNO.sun, OKNO.far); } else add(false, -1e9, OKNO.far); o.root.add(grp); } };
+  }
+
+  /* ---- where something may stand: free of the world's other things, off the pits' paving and the service roads ---- */
+  function prosto(o, T) {
     const free = (x, z, r) => { const q = nrNear(x, z); return q.dd >= 6 && !o.excluded(x, z) && !o.excluded(x + r, z) && !o.excluded(x - r, z) && !o.excluded(x, z + r) && !o.excluded(x, z - r) && nrSlope(x, z) < 0.3; };
     // flat asphalt the shared cells do not know: the pits' side (the lane, the apron, the paddock 62 m deep) and the service roads (OSM)
     const D = T.def, ps = Math.sign(D.pit[0]), pq0 = Math.min(D.pit[1], LK.pitBox[0]) - 60, pq1 = Math.max(D.pit[2], LK.pitBox[1]) + 70, way = [], sv = (D.sk && D.sk.svc) || [];
     for (let k = 0; k < sv.length; k += 1 + sv[k] * 2) for (let q = 0; q + 1 < sv[k]; q++) way.push(sv.slice(k + 1 + q * 2, k + 5 + q * 2));
     const pits = (i, sd) => { let d = i * T.ds - T.startS; if (d > T.len / 2) d -= T.len; return sd === ps && d > pq0 && d < pq1; };
     const onWay = (x, z) => way.some(([xa, za, xb, zb]) => { const ex = xb - xa, ez = zb - za, t = cl(((x - xa) * ex + (z - za) * ez) / (ex * ex + ez * ez || 1), 0, 1); return Math.hypot(x - xa - ex * t, z - za - ez * t) < 4.5; });
+    return { free, pits, onWay };
+  }
+
+  /* ---- the Chaco's low thorny shrubs behind the fences: ragged grey-green clumps, no stems (too small from the camera) ---- */
+  function grmi(o, T, kje, soft) {   // (kje: where they stand, for their shade)
+    let low = 0;   // (a clump's faces turned to the ground, never seen from above, are left out)
+    const R = rng(2513), N = T.px.length; let n = 0;
+    const LF = [[0.52, 0.56, 0.36], [0.6, 0.6, 0.4], [0.48, 0.54, 0.37], [0.64, 0.6, 0.42]];
+    const { free, pits, onWay } = prosto(o, T);
     const smooth = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
     for (let i = 0; i < N; i += 8) for (const sd of [-1, 1]) {
       const r0 = R(), r1 = R(), r2 = R(), a = (sd > 0 ? T.br : T.bl)[i] + 7 + Math.pow(r1, 1.2) * 26, x = T.px[i] + T.nx[i] * sd * a, z = T.pz[i] + T.nz[i] * sd * a, d = API.NR.n1(x * 1.1 + 70, z * 1.1 + 20);
@@ -219,7 +249,69 @@
           API.puff(g, gx + Math.cos(an) * rr, y + hh * 0.42, gz + Math.sin(an) * rr, r, hh * 0.5 / r, col, R, 0.5, 0.46, 1.14, false); }
         kje.push([gx, gz, wd * 0.85 + 0.15, h]); n++; }
     }
-    API.ROCK_SMOOTH = smooth; soft.done(); return n;
+    API.ROCK_SMOOTH = smooth; return n;
+  }
+
+  /* ---- the stock fence outside the circuit: posts every 10 m, droppers every 2 m, seven wires; in stretches of 80 m and more ---- */
+  const OG = { a: 14, post: 10, min: 8, h: 1.2 };   // (metres behind the barrier, between the posts, posts in the shortest stretch, height)
+  function ograjaLinija(T, ok) {   // the posts [x, z, i] of every stretch, along the barrier's outer side, its steps smoothed out
+    const N = T.px.length, st = Math.max(1, Math.round(OG.post / T.ds)), W = Math.round(70 / T.ds); let turn = 0; for (let i = 0; i < N; i++) turn += T.k[i];
+    const sd = turn > 0 ? -1 : 1, bar = sd > 0 ? T.br : T.bl, mx = (i) => { let m = 0; for (let q = -W; q <= W; q += 5) m = Math.max(m, bar[(i + q + N) % N]); return m; }, M = [], out = []; let run = [];
+    for (let i = 0; i < N; i += 5) M.push(mx(i));
+    const off = (i) => { let v = 0, n = 0; const c = Math.floor(i / 5), h = Math.round(W / 5); for (let q = -h; q <= h; q++, n++) v += M[(c + q + M.length) % M.length]; return v / n + OG.a; };
+    const end = () => { if (run.length >= OG.min) out.push(run); run = []; };
+    for (let i = 0; i + st < N; i += st) { const u = off(i) * sd, x = T.px[i] + T.nx[i] * u, z = T.pz[i] + T.nz[i] * u, l = run[run.length - 1];
+      if (!ok(x, z, i, sd) || (l && Math.hypot(l[0] - x, l[1] - z) > OG.post * 1.7)) end(); else if (l && Math.hypot(l[0] - x, l[1] - z) < OG.post * 0.6) continue;
+      if (ok(x, z, i, sd)) run.push([x, z, i]); }
+    end(); return { sd, out };
+  }
+  function ograja(T, soft, zice, pr) {
+    const PO = [0.36, 0.27, 0.21], VA = [0.45, 0.37, 0.3], WI = [0.5, 0.5, 0.47], R = rng(2719), L = ograjaLinija(T, (x, z, i, sd) => pr.free(x, z, 3) && !pr.pits(i, sd) && !pr.onWay(x, z) && nrNear(x, z).dd > 10); let n = 0;
+    for (const run of L.out) for (let q = 0; q < run.length; q++) { const [x, z, i] = run[q], g = soft.get(x, z), Z = zice.get(x, z), y = nrGround(x, z), v = 0.88 + R() * 0.24, ins = [x + T.nx[i] * L.sd * 6, y, z + T.nz[i] * L.sd * 6];
+      box(g, x, y - 0.2, z, 0.17, OG.h + 0.32 + R() * 0.12, 0.17, T.hd[i] + R() * 0.3, PO.map((c) => c * v), null, true); n++;
+      if (q + 1 === run.length) continue; const [x2, z2] = run[q + 1], y2 = nrGround(x2, z2), P = (t, h) => [x + (x2 - x) * t, y + (y2 - y) * t + h, z + (z2 - z) * t], l = Math.hypot(x2 - x, z2 - z), d = 0.022 / l;
+      for (let w = 1; w <= 7; w++) { const h = OG.h * w / 7; Z.quadO(P(0, h), P(1, h), P(1, h + 0.018), P(0, h + 0.018), WI, ins); }
+      for (let t = 1, m = Math.round(l / 2); t < m; t++) Z.quadO(P(t / m - d, 0.08), P(t / m + d, 0.08), P(t / m + d, OG.h + 0.05), P(t / m - d, OG.h + 0.05), VA, ins); }
+    return { n, L };
+  }
+
+  /* ---- the cacti behind it: the quimil (Opuntia quimilo: a short trunk, chains of thick flat pads), the cardon (Stetsonia coryne: a short thick trunk, many upright arms) ---- */
+  function limb(g, a, b, r0, r1, n, col, c2) {   // a tapered prism from a to b, its foot in col, its head in c2
+    const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d) || 1, D = d.map((v) => v / l), h = Math.hypot(D[0], D[2]), u = h < 1e-3 ? [1, 0, 0] : [D[2] / h, 0, -D[0] / h];
+    const v = [D[1] * u[2] - D[2] * u[1], D[2] * u[0] - D[0] * u[2], D[0] * u[1] - D[1] * u[0]], C = c2 || col;
+    const N = (q) => { const t = q / n * Math.PI * 2, c = Math.cos(t), s = Math.sin(t); return [u[0] * c + v[0] * s, u[1] * c + v[1] * s, u[2] * c + v[2] * s]; }, at = (p, k, r) => [p[0] + k[0] * r, p[1] + k[1] * r, p[2] + k[2] * r];
+    for (let q = 0; q < n; q++) { const A = N(q), B = N(q + 1); g.triON(at(a, A, r0), at(b, A, r1), at(b, B, r1), A, A, B, a, col, C, C); g.triON(at(a, A, r0), at(b, B, r1), at(a, B, r0), A, B, B, a, col, C, col); }
+  }
+  function kardon(g, x, y, z, h, R) {
+    const k = 0.92 + R() * 0.16, GR = [0.37 * k, 0.47 * k, 0.36 * k], TOP = [0.47 * k, 0.57 * k, 0.42 * k], BA = [0.4, 0.36, 0.28], f = h * (0.2 + R() * 0.06), r = 0.03 * h, m = 7 + Math.floor(R() * 4);
+    limb(g, [x, y - 0.1, z], [x, y + f, z], r * 1.15, r, 4, BA, GR); limb(g, [x, y + f, z], [x + (R() - 0.5) * 0.3, y + h, z + (R() - 0.5) * 0.3], r * 0.8, r * 0.5, 3, GR, TOP);
+    for (let q = 0; q < m; q++) { const a = (q + R() * 0.6) / m * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), o1 = h * (0.09 + R() * 0.08), y0 = y + f * (0.75 + R() * 0.9), y1 = y0 + o1 * (0.7 + R() * 0.6), y2 = y + h * (0.62 + R() * 0.33), M = [x + c * o1, y1, z + s * o1];
+      limb(g, [x, y0, z], M, r * 0.6, r * 0.62, 3, GR); limb(g, M, [x + c * o1 * (1.25 + R() * 0.4), y2, z + s * o1 * (1.25 + R() * 0.4)], r * 0.62, r * 0.42, 3, GR, TOP); }
+  }
+  function kvimil(g, x, y, z, h, R) {
+    const k = 0.92 + R() * 0.16, PD = [[0.5, 0.57, 0.42], [0.46, 0.54, 0.4], [0.54, 0.59, 0.43]].map((c) => c.map((v) => v * k)), BA = [0.42, 0.37, 0.29], m = 6, f = h * 0.34;
+    const pad = (B, phi, t, L, c) => {   // a flat oval pad on its base point B, turned by phi, leaning t from the vertical; its rim point at angle a from the tip is handed back
+      const n = [Math.cos(phi), 0, Math.sin(phi)], e = [-n[2], 0, n[0]], ct = Math.cos(t), st = Math.sin(t), d = [e[0] * st, ct, e[2] * st], w = [e[0] * ct, -st, e[2] * ct], W = L * 0.36, H = L * 0.52, C = B.map((v, q) => v + d[q] * L * 0.48), T = L * 0.03;
+      const P = (a) => C.map((v, q) => v + d[q] * Math.cos(a) * H + w[q] * Math.sin(a) * W);
+      for (const s of [1, -1]) { const nn = n.map((v) => v * s), Nr = (a) => { const o = d.map((v, q) => (v * Math.cos(a) + w[q] * Math.sin(a)) * 0.7 + nn[q] * 0.7), l = Math.hypot(...o); return o.map((v) => v / l); };
+        const V = Array.from({ length: m }, (_, q) => { const a = q / m * Math.PI * 2, t = 0.9 + 0.14 * Math.cos(a); return [P(a).map((v, k) => v + nn[k] * T), Nr(a), c.map((v) => v * t)]; }), I = C.map((v, k) => v - nn[k] * L);
+        for (let q = 1; q + 1 < m; q++) g.triON(V[0][0], V[q][0], V[q + 1][0], V[0][1], V[q][1], V[q + 1][1], I, V[0][2], V[q][2], V[q + 1][2]); }
+      return P; };
+    limb(g, [x, y - 0.1, z], [x + (R() - 0.5) * 0.2, y + f, z + (R() - 0.5) * 0.2], h * 0.055, h * 0.04, 5, BA);
+    const L = h * 0.27, n0 = 4 + Math.floor(R() * 2);
+    for (let q = 0; q < n0; q++) { const phi = q / n0 * Math.PI * 2 + R() * 0.7, t = 0.35 + R() * 0.4, P = pad([x, y + f * (0.8 + R() * 0.2), z], phi, t, L, PD[2]);
+      for (let e = 0; e < 2; e++) { const a = (e - 0.5) * 1.3 + (R() - 0.5) * 0.4, p2 = phi + (R() - 0.5) * 1.6, P2 = pad(P(a), p2, cl(t * 0.5 + a * 0.6, -0.8, 0.8), L * 0.92, PD[e]); if (R() < 0.35) pad(P2((R() - 0.5) * 0.8), p2 + (R() - 0.5) * 1.4, (R() - 0.5) * 0.7, L * 0.8, PD[2]); } }
+  }
+  function kraj(o, T, kje, soft, zice) {
+    const pr = prosto(o, T), { n, L } = ograja(T, soft, zice, pr), R = rng(2729), N = T.px.length, st = { kolov: n, kvimil: 0, kardon: 0 }, line = L.out.flat(), was = [], kje0 = [];
+    for (let q = 2; q < line.length; q += 3) kje0.push([...line[q], L.sd]);
+    for (let i = 0, sd = -L.sd, b = sd > 0 ? T.br : T.bl; i < N; i += Math.round(45 / T.ds)) kje0.push([T.px[i] + T.nx[i] * sd * (b[i] + 13), T.pz[i] + T.nz[i] * sd * (b[i] + 13), i, sd]);
+    for (const [x, z, i, sd] of kje0) {   // from 2 m behind the fence, fewer inside the circuit: a group about every 30 m where the ground's noise is up
+      const r0 = R(), r1 = R(), r2 = R(); if (r0 > (sd === L.sd ? 1 : 0.6) * ss(0.35, 0.62, API.NR.n1(x * 0.7 + 9, z * 0.7))) continue;
+      for (let c = 0, m = r1 < 0.45 ? 1 : r1 < 0.8 ? 2 : 3; c < m; c++) { const u = sd * (2 + r2 * 9 + R() * 5), v = (R() - 0.5) * 18, j = (i + 3) % N, tx = T.px[j] - T.px[i], tz = T.pz[j] - T.pz[i], tl = Math.hypot(tx, tz) || 1, gx = x + T.nx[i] * u + tx / tl * v, gz = z + T.nz[i] * u + tz / tl * v, kd = R() < 0.45, h = kd ? 4.2 + R() * 2.6 : 2.3 + R() * 1.7, lc = nrLC(gx, gz);
+        if (lc === 3 || !pr.free(gx, gz, 3) || pr.onWay(gx, gz) || pr.pits(i, sd) || was.some(([a, b]) => Math.hypot(a - gx, b - gz) < 4) || line.some(([a, b]) => Math.hypot(a - gx, b - gz) < 2.2)) continue;
+        (kd ? kardon : kvimil)(soft.get(gx, gz), gx, nrGround(gx, gz), gz, h, R); was.push([gx, gz]); kje.push([gx, gz, h * (kd ? 0.17 : 0.3), h]); st[kd ? 'kardon' : 'kvimil']++; } }
+    return st;
   }
 
   /* ---- the soil patches of the files enclosed (js/world-chase-bt55.js): the flat hard-edged polygons on the verges with soft rims ---- */
@@ -241,7 +333,7 @@
     const T = API.T, done = API.chaseBt && API.chaseBt.fadeSoil ? mehko(o.root) : null; let st;
     try { st = prev(o) || {}; } finally { if (done) done(); }
     boksi(o, T);
-    if (done) { const g = []; st.grmi = grmi(o, T, g); st.asfalt = asfalt(o, T, g); st.ceste = ceste(o); }
+    if (done) { const g = [], soft = okolica(o, true), zice = okolica(o, false); st.grmi = grmi(o, T, g, soft); st.kraj = kraj(o, T, g, soft, zice); soft.done(); zice.done(); st.asfalt = asfalt(o, T, g); st.ceste = ceste(o); }
     return st;
   };
 })();
