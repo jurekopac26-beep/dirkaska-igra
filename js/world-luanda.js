@@ -15,7 +15,7 @@
   const API = World.api;
   const {
     Chunks, GB, IChunks, NRC, RB, TAU, addShore, atS, atSf, box, clamp, cone, crH, crowdCtx, crowdFinish, crowdRun, cyl,
-    ico, inPoly, lerp, nrDem, nrDist, nrFarCut, nrGH, nrGround, nrLC, nrLCf, nrLump, nrNear, nrPrep, nrShade, nrTileGeo, nrTileOn, rng, shoreBand,
+    ico, inPoly, lerp, nrDem, nrDist, nrFarCut, nrGH, nrGround, nrLC, nrLCf, nrLump, nrNear, nrPrep, nrShade, nrSlope, nrTileGeo, nrTileOn, rng, shoreBand,
     sstep, valueNoise2, vary, waterMat, waterline
   } = API;
   let T;   // (World's, for the build under way)
@@ -713,6 +713,38 @@
       }
     }
     const dan = World.ext.luandaDan ? World.ext.luandaDan({ T, scen, exclPush, excluded, inSR, seaD, inFort, CR, sStart, sFin }) : null;   // (the race day, off until the »ok«: js/world-luanda-dan.js)
+    /* ---- the city's everyday: the shared minibuses (candongueiros, the lower half light blue, the upper white: en.wikipedia.org/wiki/Luanda), waiting along the road
+       at the bus stop and by the crossings, and beside some of them a street vendor (zungueira) with her basin on her head, and an umbrella over the goods.
+       Where they stand is an estimate; behind the barrier only, off the side roads, the houses and the sea. By the place's hash, no draw from a random stream ---- */
+    let nKombi = 0, nProd = 0, nSenc = 0;
+    const MODRA = [0.5, 0.78, 0.98], BELA = [0.93, 0.93, 0.9];
+    const kombi = (x, y, z, rot) => { const g = scen.get(x, z), c = Math.cos(rot), s = Math.sin(rot), at = (u) => [x + c * u, z + s * u];   // (4.6 x 1.9 m, 2.1 m high, no words)
+      API.parkedCar(g, x, y, z, rot, MODRA, 4); const [a, b] = at(-0.42); box(g, a, y + 1.6, b, 3.72, 0.46, 1.62, rot, BELA, [0.97, 0.97, 0.95], true);
+      for (const u of [-1.9, -0.95, 0.1]) { const [e, f] = at(u); box(g, e, y + 0.96, f, 0.14, 0.68, 1.84, rot, BELA, null, true); }   // (the pillars between the side windows)
+      nKombi++; };
+    {
+      const BLAGO = [[0.9, 0.3, 0.16], [0.94, 0.72, 0.16], [0.46, 0.64, 0.24], [0.74, 0.2, 0.3]], KRILO = [[0.86, 0.46, 0.12], [0.2, 0.46, 0.66], [0.76, 0.2, 0.26], [0.26, 0.52, 0.34], [0.9, 0.74, 0.2]], KOZA = [0.36, 0.23, 0.16];
+      const zasedeno = [], prost = (x, z, r, dd) => nrNear(x, z).dd >= dd && seaD(x, z) < -2 - r && !inSR(x, z, r) && !inFort(x, z, r + 2) && !dolIn(x, z, r) && nrSlope(x, z) < 0.12 && !zasedeno.some(([a, b, q]) => Math.hypot(x - a, z - b) < r + q) && !CR.avoidL.some(([a, b, q]) => Math.hypot(x - a, z - b) < r + q);
+      const najdi = (s0, sd, oo, r, dd, doM) => { for (let d = 0; d <= doM; d += 2) for (const e of d ? [1, -1] : [1]) for (const o of oo) { const i = T.idx(s0 + e * d), p = Pt(i, sd * (bar(i, sd) + o), 0), x = p[0], z = p[2], h = T.hd[i];
+          const c = Math.cos(h), s = Math.sin(h); if (![-1, 0, 1].every((u) => !excluded(x + c * u * r, z + s * u * r) && prost(x + c * u * r, z + s * u * r, r * 0.45, dd))) continue; return { x, z, i, h, sd, y: nrGround(x, z), s: s0 + e * d }; } return null; };
+      const prodajalka = (x, z, fx, fz, k) => { const g = scen.get(x, z), y = nrGround(x, z) - 0.03, rot = Math.atan2(fz, fx), kr = KRILO[Math.floor(crH(x, z, 72) * 5)], bl = KRILO[Math.floor(crH(x, z, 73) * 5)], sx = -Math.sin(rot), sz = Math.cos(rot);
+        cyl(g, x, y, z, 0.21, 0.86, 7, kr, null, 0.16); box(g, x, y + 0.84, z, 0.22, 0.56, 0.38, rot, bl, null, true); cyl(g, x, y + 1.38, z, 0.05, 0.1, 5, KOZA); box(g, x, y + 1.45, z, 0.19, 0.22, 0.17, rot, KOZA, null, true); cyl(g, x, y + 1.6, z, 0.12, 0.09, 6, kr);
+        box(g, x + sx * 0.25, y + 1.3, z + sz * 0.25, 0.08, 0.44, 0.09, rot, KOZA, null, true); box(g, x - sx * 0.24, y + 0.8, z - sz * 0.24, 0.08, 0.56, 0.09, rot, KOZA, null, true);   // (one arm up at the basin)
+        cyl(g, x, y + 1.69, z, 0.22, 0.13, 8, [0.86, 0.86, 0.84], null, 0.31); cone(g, x, y + 1.8, z, 0.27, 0.16, 7, BLAGO[k % 4], null, 0); CR.avoid(x, z, 0.8); zasedeno.push([x, z, 0.4]); nProd++; };
+      const sencnik = (x, z, h, k) => { const g = scen.get(x, z), y = nrGround(x, z), c = [[0.9, 0.24, 0.18], [0.94, 0.78, 0.22], [0.2, 0.48, 0.72], [0.94, 0.94, 0.9]][nSenc % 4];
+        cyl(g, x, y - 0.1, z, 0.03, 2.2, 5, [0.7, 0.7, 0.68]); cone(g, x, y + 1.9, z, 1.25, 0.42, 8, c, null, 0); const u = Math.cos(h), v = Math.sin(h);
+        for (const [a, m] of [[-0.62, 0], [0.06, 1], [0.7, 2]]) { const p = x + u * a - v * 0.35, q = z + v * a + u * 0.35; box(g, p, y - 0.05, q, 0.58, 0.4, 0.42, h, [0.62, 0.46, 0.28], BLAGO[(k + m) % 4], true); }
+        CR.avoid(x, z, 1.5); exclPush(x, z, 1.8); zasedeno.push([x, z, 1.3]); nSenc++; };
+      // (the bus stop, then the crossings and a few places between them: [metres of the line, how many minibuses, a vendor, an umbrella])
+      const MESTA = [[430, 1, 1, 0], [820, 1, 0, 0], [1180, 2, 0, 0], [1511, 1, 1, 1], [1651, 0, 1, 0], [1981, 1, 0, 0], [2230, 1, 0, 0], [2441, 1, 1, 1], [2622, 2, 1, 1], [2842, 0, 1, 1], [3040, 1, 0, 0], [3262, 1, 1, 0], [3500, 2, 0, 0], [3722, 1, 0, 0], [4027, 1, 1, 1], [4240, 1, 0, 0]], kje = [];
+      MESTA.forEach(([s0, nk, np, ns], k) => { let sd = 1, c0 = null;
+        for (let n = 0; n < Math.max(1, nk); n++) { let p = null; for (const e of c0 ? [sd] : [1, -1]) { p = najdi(c0 ? c0.s + 6 : s0, e, [2.4, 3.2, 4.4, 6], 2.5, 1.3, 36); if (p) { sd = e; break; } }
+          if (!p) break; c0 = p; if (!nk) break; kombi(p.x, p.y + 0.02, p.z, p.h + (sd > 0 ? 0 : Math.PI)); zasedeno.push([p.x, p.z, 1.6], [p.x + Math.cos(p.h) * 1.5, p.z + Math.sin(p.h) * 1.5, 1.3], [p.x - Math.cos(p.h) * 1.5, p.z - Math.sin(p.h) * 1.5, 1.3]); exclPush(p.x, p.z, 3.4); CR.avoid(p.x, p.z, 2.7); kje.push(['kombi', Math.round(p.s), sd]); }
+        const s1 = c0 ? c0.s - 5 : s0, mir = (oo, r) => { for (let d = 0; d < 24; d += 1.5) for (const o of oo) { const i = T.idx(s1 - d), p = Pt(i, sd * (bar(i, sd) + o), 0); if (prost(p[0], p[2], r, 1) && !excluded(p[0], p[2])) return [p[0], p[2], i, Math.round(s1 - d)]; } return null; };
+        if (ns) { const q = mir([2.6, 3.6], 1.3); if (q) { sencnik(q[0], q[1], T.hd[q[2]], k); kje.push(['sencnik', q[3], sd]); } }
+        if (np) { const q = mir([1.7, 2.3], 0.4); if (q) { prodajalka(q[0], q[1], T.tx[q[2]] * -0.6 - T.nx[q[2]] * sd * 0.8, T.tz[q[2]] * -0.6 - T.nz[q[2]] * sd * 0.8, k); kje.push(['prodajalka', q[3], sd]); } } });
+      out.vsakdan = kje;
+    }
     let nFans = 0;
     {   // few spectators (fewFans): at the start, under the fortress, at the finish
       const runs = [[-100, 120, 2, 0.4], [dFin - 90, dFin + 20, 2, 0.35]];
@@ -933,7 +965,8 @@
             if (!prosto) { prej = false; continue; }
             if (!prej) crta(t); crta(t + 2.5); prej = true; nMest++; vrste.push([c[0], c[1], k]); }
           for (const [x, z, e] of vrste) if (e === k && crH(x, z, 61) < 0.5) { const h = crH(x, z, 62), y = nrGround(x, z);
-            API.parkedCar(scen.get(x, z), x, y + 0.02, z, Math.atan2(vz, vx) + (h < 0.7 ? Math.PI : 0) + (crH(x, z, 63) - 0.5) * 0.06, LAK[Math.floor(crH(x, z, 64) * LAK.length)]); CR.avoid(x, z, 2.4); nPark++; }
+            const smer = Math.atan2(vz, vx) + (h < 0.7 ? Math.PI : 0) + (crH(x, z, 63) - 0.5) * 0.06; CR.avoid(x, z, 2.4); nPark++;
+            if (crH(x, z, 65) < 0.22) kombi(x, y + 0.02, z, smer); else API.parkedCar(scen.get(x, z), x, y + 0.02, z, smer, LAK[Math.floor(crH(x, z, 64) * LAK.length)]); }
         }
       }
     }
@@ -942,7 +975,7 @@
     crowdFinish(CR, root, out);
     out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, fill: nFill, brez: nBrez, stone: nStone, fans: nFans, cannons: nCan, rocks: out.rocks, rob, dan, pasovi: nPas, nasprotno: nNas, bloki: nLoc, semaforji: nSem, most: out.most ? { ...out.most, narisani: nSteb } : null, trg: TG.length, dolge: dolS, brv: brvS, dolgeHise: nDolF, mostHise: nMostF, svetilke: nLuci, parkirna: nMest, parkirani: nPark };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nPost });
-    Object.assign(out.stats, { krpe: nKrpe, jaski: nJaski, tlak: nTlak });
+    Object.assign(out.stats, { krpe: nKrpe, jaski: nJaski, tlak: nTlak, kombiji: nKombi, prodajalke: nProd, sencniki: nSenc });
     return out;
   }
 
