@@ -393,16 +393,22 @@
     for (const P of BR_PESEK) {
       const side = P[0], K = []; for (let k = 1; k < P.length; k += 3) K.push([P[k], P[k + 1], P[k + 2]]);
       const a0 = K[0][0], a1 = K[K.length - 1][0], m0 = a0 - 9, n = Math.round((a1 - a0 + 18) / STEP), at = (m, c) => { let k = 0; while (k < K.length - 2 && m > K[k + 1][0]) k++; return lerp(K[k][c], K[k + 1][c], clamp((m - K[k][0]) / (K[k + 1][0] - K[k][0]), 0, 1)); };
-      const avg = (m, c) => (at(m - 8, c) + at(m - 4, c) + at(m, c) + at(m + 4, c) + at(m + 8, c)) / 5, E = [];
+      const avg = (m, c) => (at(m - 8, c) + at(m - 4, c) + at(m, c) + at(m + 4, c) + at(m + 8, c)) / 5, E = [], LIM = [];
+      for (let q = 0; q <= n; q++) {   // (no further out than this stretch is the nearest part of the lap; at most 2.4 m a row: no teeth in the wall)
+        const m = m0 + q * STEP, lo = Math.max(0.55, avg(m, 1)); let hi = Math.max(lo + 0.4, avg(m, 2));
+        for (; hi > lo + 0.4; hi -= 1) { const p = brZaOgrajo(m, side, hi), nn = nrNear(p[0], p[2]); if (nn.i < 0) break; const di = Math.abs(nn.i - p[3]); if (Math.min(di, N - di) * T.ds < 45 && nn.dd > hi - 4) break; }
+        LIM.push(hi);
+      }
+      const even = (q) => { let v = 1e9; for (let k = 0; k <= n; k++) v = Math.min(v, LIM[k] + 2.4 * Math.abs(k - q)); return v; };
       for (let q = 0; q <= n; q++) {
         const m = m0 + q * STEP, end = Math.sqrt(clamp(Math.min(q, n - q) / 2.4, 0.01, 1)), mid = (avg(m, 1) + avg(m, 2)) / 2, hw = Math.max(1.2, (avg(m, 2) - avg(m, 1)) / 2) * end;
-        const lo = Math.max(0.55, mid - hw + (hsh(q, a0) - 0.5) * 1.6); let hi = Math.max(lo + 0.4, mid + hw);
-        for (; hi > lo + 0.4; hi -= 1) { const p = brZaOgrajo(m, side, hi), nn = nrNear(p[0], p[2]); if (nn.i < 0) break; const di = Math.abs(nn.i - p[3]); if (Math.min(di, N - di) * T.ds < 45 && nn.dd > hi - 4) break; }   // (no further out than this stretch is the nearest part of the lap)
+        const lo = Math.max(0.55, mid - hw + (hsh(q, a0) - 0.5) * 1.6), hi = Math.max(lo + 0.4, Math.min(mid + hw, even(q)));
         const w = brZaOgrajo(m, side, hi + 0.5), zid = q > 1 && q < n - 1 && hi - lo > 8 && !excluded(w[0], w[2]);
         E.push([m, lo, zid ? hi : Math.max(lo + 0.3, hi - hsh(q, a0 + 1) * 1.4), zid]);
       }
       let prev = -1;
       for (const [m, lo, hi] of E) {
+        if (hi - lo < 1.8 && m > m0 && m < m0 + n * STEP) { prev = -1; continue; }   // (no thread of sand between two parts)
         const row = [], col = [], uv = [], r0 = (hi - lo) / Q * 0.6;
         for (let j = 0; j < Q; j++) {
           const p = brZaOgrajo(m, side, lerp(lo, hi, j / (Q - 1)), vergeAt), w = (0.9 + 0.2 * brH(p[0], p[2], 5)) * (j === 0 ? 0.84 : 1);
@@ -437,7 +443,7 @@
     const T = API.T, L = T.len, GREY = [0.62, 0.64, 0.66], LAMP = [0.9, 0.9, 0.86], n = Math.round(L / 170); st.stebri = 0;
     for (let k = 0; k < n; k++) for (let t = 0; t < 8; t++) {
       const m = (k + 0.45) / n * L + (t % 4) * 9, side = (k + (t > 3 ? 1 : 0)) % 2 ? 1 : -1, o = 4 + (t % 2) * 5, [x, y, z, i] = brZaOgrajo(m, side, o), nn = nrNear(x, z), d = m > L / 2 ? m - L : m;
-      if (d > -200 && d < 120 && side < 0 || nn.i < 0 || nn.dd < 3 || excluded(x, z)) continue;   // (not among the pits)
+      if (d > -200 && d < 120 && side < 0 || T.k[i] * side > 1 / 120 || nn.i < 0 || nn.dd < 3 || excluded(x, z)) continue;   // (not among the pits, nor inside a bend: there it stands before the camera)
       const g = scen.get(x, z), fx = -T.nx[i] * side, fz = -T.nz[i] * side, rot = Math.atan2(T.tz[i], T.tx[i]), c = Math.cos(rot), s = Math.sin(rot);
       cyl(g, x, y - 0.3, z, 0.17, 22.3, 5, GREY, GREY, 0.09);
       box(g, x, y + 21.75, z, 3.4, 0.12, 0.12, rot, GREY, null, true);
