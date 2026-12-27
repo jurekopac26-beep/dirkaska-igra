@@ -66,7 +66,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // deck behind it carries the wing (its pylons would stand through a lid there); the tow points on the faces (in front beside the
       // mouth's left end, none behind rally lamps in front of the nose; behind beside the plate); the mudflaps behind the wheels, the
       // sills' guards between the arches (short of the skirts' front ends)
-      zadnje_luci: { x: -2.127, zc: 0.465, yc: 0.822, w: 0.14, h: 0.3, s: 1.2, shape: [[-0.178, -0.088], [-0.178, 0.088], [0.178, 0.088], [0.178, -0.088]], hosts: ['tailL', 'tailR'],
+      zadnje_luci: { x: -2.131, zc: 0.465, yc: 0.822, w: 0.14, h: 0.3, s: 1.2, shape: [[-0.178, -0.088], [-0.178, 0.088], [0.178, 0.088], [0.178, -0.088]], hosts: ['tailL', 'tailR'],
         bar: { x: -2.149, y: 0.822, w: 0.28, h: 0.05, part: 'body' } },
       auspuh: { x: -2.165, y: 0.215, z: -0.285, r: 0.042, len: 0.22, part: 'body', valve: true, drum: 0.215, pipe: 0.2 },
       vlecne_kljuke: { f: [2.147, 0.33, -0.42], r: [-2.147, 0.52, -0.33], behindLamps: true },
