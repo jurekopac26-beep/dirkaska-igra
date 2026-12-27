@@ -427,6 +427,8 @@ Uporabnik je izbral različico C. Velja samo za Novo (`NVK.gz`, `NVK.aiGz`). Kla
 | formula (798 kg) | 2,74 / 1,53 / 3,79 | 18,3 / 23,2 / 15,9 |
 | titan (5300 kg) | 1,80 / 0,95 / 2,39 | 31,6 / 40,3 / 27,4 |
 
+- **V dežju in s priklopnikom** velja enako (100–0 km/h, m: ravno / greben / dolina): kaze v dežju 32,8 / 42,6 / 28,2, titan v dežju 42,7 / 53,5 / 37,3, cisterna 47,1 / 57,8 / 45,3, cisterna v dežju 65,8 / 84,8 / 63,4. Ob polnem zaviranju z zavojem tja in nazaj priklopnik cisterne zaniha za 27° na ravnem, 21° čez greben in 33° v dolini (v dežju 22°, 17° in 27°) ter se vrne v smer. V Klasični je pot povsod enaka kot na ravnem.
+
 **Dirke na 12 progah z grebeni** (12 tekmecev, tapini in harju sam avtopilot; dotiki so koraki po 1/120 s):
 
 | | dirk | vrtenja | trdi dotiki ograje | rahli dotiki | reševanja |

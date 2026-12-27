@@ -26,7 +26,8 @@
 //   does in cs); a car, with the grip for it, moves off there as in cs
 // - crests and dips (NVK.gz, the user's choice 27. 12.: the whole effect; before it the grip did not mind them): on a road that bends away under
 //   the car so that at 100 km/h it weighs 0.5 g less, it corners at about half the grip of a flat one and brakes over a longer way; on one that
-//   bends up (0.4 g more) harder and shorter; a flat hilly road is the plane to the bit, and cs minds neither. The computer drivers reckon with
+//   bends up (0.4 g more) harder and shorter; the same in the rain, and with a trailer behind, which swings no further out of line over a crest than on
+//   a flat road when braking in a swerve; a flat hilly road is the plane to the bit, and cs minds neither. The computer drivers reckon with
 //   it (NVK.aiGz): their speeds over a crest are lower than the same drivers' without it, in a dip higher, and in a race on Santo Antao's crests nobody hits a wall hard
 //   (without it they do, twice)
 // - the Kolibri's own tyres (Car.kt): worn ones, or a burning one, corner less hard (as in cs)
@@ -267,6 +268,21 @@ for (const id of ['rally', 'kaze']) {
     ok(`crest ${id}: 0.5 g lighter it corners at 0.45-0.6x the grip of a flat road, 0.4 g heavier in a dip at 1.25-1.45x`, nU.g / n0.g > 0.45 && nU.g / n0.g < 0.6 && nD.g / n0.g > 1.25 && nD.g / n0.g < 1.45, `flat ${f(n0.g)} g, crest ${f(nU.g)}, dip ${f(nD.g)}`);
     ok(`crest ${id}: 100-0 km/h over it 1.2-1.4x as far as on a flat road, in a dip 0.8-0.92x`, bU / b0 > 1.2 && bU / b0 < 1.4 && bD / b0 > 0.8 && bD / b0 < 0.92, `${f(b0, 1)} m, crest ${f(bU, 1)}, dip ${f(bD, 1)}`);
     ok(`crest ${id}: a flat road among hills is the plane to the bit; cs minds neither a crest nor a dip`, n0.x === p.x && n0.z === p.z && s0.x === sU.x && s0.z === sU.z && s0.x === sD.x && s0.z === sD.z && q0 === qU && q0 === qD, `cs ${f(s0.g)} g, ${f(q0, 1)} m`);
+  }
+  // the same in the rain, and with a trailer behind (the review of 27. 12.: the two cases the checks above leave out)
+  {
+    Math.random = seeded(9); const P = new C.Race(new C.Track(C.TRACKS.find(d => d.id === 'spa')), { numAI: 0, playerGrid: 1, laps: 1, playerModel: C.MODELS[0], assist: 2, seed: 5, phys: 'nova', rain: 1 }).player;
+    const roads = [0, bend(-0.5), bend(0.4)], all = (H, id, q) => roads.map(cv => q(H, id, road(cv))), rain = (on) => { for (const H of [HN, HC]) H.wear(on ? (c) => { c.wet = P.wet; c.wx = { ...P.wx }; } : null); };
+    // a swerve to full lock there and back, hard on the brakes: how far the trailer swings out of line, and how far it still is when they stand
+    const swerve = (H, id, T) => { const c = start(H, id), out = () => { const a = c.tl.h - c.h; return Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) * D; }; let top = 0;
+      for (let t = 0; t < 15 && Math.hypot(c.vx, c.vz) > 0.3; t += DT) { c.inBrk = 1; c.inThr = 0; c.inSteer = t < 0.6 ? 1 : t < 1.2 ? -1 : 0; c.steer += Math.max(-6 * DT, Math.min(6 * DT, c.inSteer - c.steer)); c.step(DT, T); top = Math.max(top, out()); }
+      return { top, end: out() }; };
+    const [d0] = all(HN, 'kaze', stop), [t0, tU, tD] = all(HN, 'cisterna', stop), [u0, uU, uD] = all(HC, 'cisterna', stop), dry = all(HN, 'cisterna', swerve);
+    rain(1); const [b0, bU, bD] = all(HN, 'kaze', stop), [q0, qU, qD] = all(HC, 'kaze', stop), wet = all(HN, 'cisterna', swerve); rain(0);
+    ok('crest kaze in the rain: 100-0 km/h over it 1.2-1.4x as far as on a wet flat road, in a dip 0.8-0.92x; cs minds neither', b0 > d0 * 1.2 && bU / b0 > 1.2 && bU / b0 < 1.4 && bD / b0 > 0.8 && bD / b0 < 0.92 && q0 === qU && q0 === qD, `${f(b0, 1)} m (dry ${f(d0, 1)}), crest ${f(bU, 1)}, dip ${f(bD, 1)}`);
+    ok('crest cisterna, a trailer behind: 100-0 km/h over it 1.1-1.4x as far as on a flat road, in a dip 0.9-0.99x; cs minds neither', tU / t0 > 1.1 && tU / t0 < 1.4 && tD / t0 > 0.9 && tD / t0 < 0.99 && u0 === uU && u0 === uD, `${f(t0, 1)} m, crest ${f(tU, 1)}, dip ${f(tD, 1)}`);
+    ok('crest cisterna: a swerve there and back hard on the brakes, dry or wet: over a crest the trailer swings out less than on a flat road, in a dip at most 40 deg, and it is back in line (10 deg) when it stands', [dry, wet].every(([a, b, c]) => b.top < a.top && c.top < 40 && [a, b, c].every(o => o.top > 5 && o.end < 10)),
+      [dry, wet].map((o, i) => `${i ? 'wet' : 'dry'} ${o.map(x => f(x.top, 0)).join('/')} deg, at the end ${o.map(x => f(x.end, 0)).join('/')}`).join('; '));
   }
   Math.random = seeded(4);
   const T = new C.Track(C.TRACKS.find(d => d.id === 'santoantao')), kg = C.NVK.aiGz;
