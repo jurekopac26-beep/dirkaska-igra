@@ -14,6 +14,7 @@
 //   body goes down with them; gently the car sinks less and gets away sooner; put elsewhere it stands on top again
 // - out again: every vehicle of the game gets out of the hole it dug, held at full throttle, gently and in reverse, at the middle and the strong one, also on Spa's
 //   steepest sand (uphill; the tanker with its trailer not in reverse, as before)
+// - a car broken to the last (damage 100 %, a boiling engine) gets out as well; with both driven tyres burst in the rain, too, back down Spa's steepest sand
 // - two wheels on the sand at 120 km/h: the driver holds the car straight, no slide
 // - the computer drivers put on Spa's sand in a race: all of them back on the road by themselves within 25 s, none rescued
 //   node tests/pesek.test.js
@@ -101,11 +102,11 @@ const SPA = track('spa'), spaSand = spots(SPA, true);
 }
 
 // ---- out of the hole: every vehicle, from the hole it dug in 2.5 s ----
-// (T, p: a real spot, the nose uphill; else the plane)
-function out(id, go, back, T, p) {
+// (T, p: a real spot, the nose uphill; else the plane; hurt: what is broken on it, set before every step)
+function out(id, go, back, T, p, hurt) {
   let c; if (T) { const M = model(id), h = p.h + (p.g < 0 ? Math.PI : 0); c = new C.Car(M, { isPlayer: true, phys: 'nova', assist: 2 }); c.place(p.x, p.z, h); c.q = T.query(p.x, p.z, p.i, c.q); c.locked = false; c.y = c.py = T.hasElev ? T.yAt(c.q) : 0; } else c = car(id);
-  const G = T || SAND, h = c.h; for (let t = 0; t < 2.5; t += DT) drive(c, G, 1);
-  const x = c.x, z = c.z; let t = 0; while (t < 30) { const u = go(t); drive(c, G, u[0], u[1]); t += DT; if (((c.x - x) * Math.cos(h) + (c.z - z) * Math.sin(h)) * (back ? -1 : 1) > 4) return t; }
+  const G = T || SAND, h = c.h, st = (thr, brk) => { if (hurt) hurt(c); drive(c, G, thr, brk); }; for (let t = 0; t < 2.5; t += DT) st(1);
+  const x = c.x, z = c.z; let t = 0; while (t < 30) { const u = go(t); st(u[0], u[1]); t += DT; if (((c.x - x) * Math.cos(h) + (c.z - z) * Math.sin(h)) * (back ? -1 : 1) > 4) return t; }
   return Infinity;
 }
 const WAYS = [['full throttle', () => [1, 0]], ['gently', () => [0.3, 0]], ['in reverse', () => [0, 1], true]];
@@ -120,6 +121,18 @@ for (const l of [1, 2, 3]) at(l, () => {
     // (reversing, the nose down the slope: the car has to back up it)
     for (const id of IDS) { if (id === 'cisterna') continue; const t = out(id, WAYS[2][1], true, SPA, { x: p.x, z: p.z, i: p.i, h: p.h + Math.PI, g: p.g }); R.push(t); if (!(t < 25)) bad.push(id + ' back up the slope'); }
     ok(`${NAME[l]}: out of the hole on Spa's steepest sand (${f(Math.abs(p.g) * 100, 0)} %), uphill too`, !bad.length, bad.length ? bad.join(', ') : `${R.length} ways, the slowest ${f(Math.max(...R))} s`); });
+}
+{
+  // (broken as badly as it goes: damage 100 %, the engine without its water and boiling, ~0.4 of its power left)
+  const hurt = c => { c.dmgMode = 2; c.dmg = 1; c.flt = { pw: -1, pk: 0, brT: 20, enT: 140, brH: false, enH: true, ev: '' }; c.eng = { h: 1, t: 0, dead: false, hot: true, ev: '', f0: 0 }; };
+  const all = (ways, T, p, how) => { let worst = 0, who = ''; const bad = [];
+    for (const l of [1, 2, 3]) at(l, () => { for (const [nm, go, back] of ways) for (const M of C.MODELS) { const t = out(M.id, go, back, T, p, how); if (t > worst) { worst = t; who = `${M.id}, ${NAME[l]}`; } if (!(t < 20)) bad.push(`${M.id} ${NAME[l]} ${nm}`); } });
+    return [!bad.length, bad.length ? bad.slice(0, 12).join(', ') : `the slowest ${who} ${f(worst)} s`]; };
+  ok(`broken (damage 100 %, a boiling engine): all ${C.MODELS.length} vehicles out of their hole at every strength`, ...all(WAYS, null, null, hurt));
+  // (on top of it the rain and both driven tyres of an axle burst: up Spa's steepest sand not all of them have the pull, down it in reverse all do. The brake let go and
+  // pressed again: a car rolling back in a forward gear stops on the brake first, revNo)
+  const lo = spaSand[0], hi = spaSand[spaSand.length - 1], p = hi.g > -lo.g ? hi : lo;
+  ok(`and with both driven tyres burst in the rain, back down Spa's steepest sand`, ...all([['in reverse', t => [0, t > 1 && t < 1.1 ? 0 : 1], true]], SPA, p, c => { hurt(c); c.wet = 0.6; c.flat = c.m.drive === 'FF' ? 3 : 12; }));
 }
 
 // ---- two wheels on the sand at 120 km/h, the driver holding the line ----

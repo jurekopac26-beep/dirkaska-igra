@@ -483,7 +483,7 @@ Uporabnik je izbral različico C. Velja samo za Novo (`NVK.gz`, `NVK.aiGz`). Kla
 
 Ravna ploskev, suho, pomoč 2. »Iz luknje«: 3 s kopanja, ustavitev, nato 4 m vožnje. Zavorna pot je namenoma skoraj enaka kot prej. Na asfaltu ima kaze 225 km/h, 0–50 km/h 2,0 s in 24 m zaviranja.
 
-**Izhod iz peska.** Iz svoje luknje pride na ravnem vseh 80 vozil s polnim plinom, nežno in vzvratno, pri blagi in srednji najpozneje v 7 s, pri močni v 10 s. Na najbolj strmem pesku na Spaju in v Biķerniekih (do 15 %) prav tako vsa pri vseh treh močeh, razen cisterne s priklopnikom vzvratno v klanec, ki tega ni zmogla niti prej. Kratko pritiskanje plina (0,25 s da, 0,25 s ne) v klanec ne pomaga: 85 od 480 primerov ostane na mestu, dokler igralec plina ne drži.
+**Izhod iz peska.** Iz svoje luknje pride na ravnem vseh 80 vozil s polnim plinom, nežno in vzvratno, pri blagi in srednji najpozneje v 7 s, pri močni v 10 s. Na najbolj strmem pesku na Spaju in v Biķerniekih (do 15 %) prav tako vsa pri vseh treh močeh, razen cisterne s priklopnikom vzvratno v klanec, ki tega ni zmogla niti prej. Kratko pritiskanje plina (0,25 s da, 0,25 s ne) v klanec ne pomaga: 85 od 480 primerov ostane na mestu, dokler igralec plina ne drži. Popolnoma razbit avto (škoda 100 %, vrel motor, okoli 0,38 moči) pride iz luknje na ravnem prav tako vedno (najpočasneje titan pri močni, 9,6 s); z dvema praznima gumama v dežju pride tudi iz najbolj strmega peska, a vzvratno po klancu navzdol (do 3,8 s), težka vozila v klanec ne.
 
 **Računalniški vozniki.** V navadnih dirkah (13 prog, suho in dež) s sredino avta na pesek ne zapeljejo. Časi so enaki, razen na štirih progah, kjer kolo kdaj oplazi pesek (Sakhir, Lusail, Pembrey, Kagerod: do 1,1 s razlike). V poskusu, ko jih med dirko postavimo v pesek (12 prog, 282 avtov na moč), pridejo vsi nazaj: srednji čas 2–3 s, najdaljši 8,5 s (srednja) in 10,4 s (močna). Pri srednji in močni jih je igra pet prestavila na cesto; istih pet prestavi tudi brez novega peska. Pri nizki hitrosti v pesku držijo največ 45 % plina, da ne kopljejo, in dobijo več časa, preden jih igra prestavi.
 
@@ -499,4 +499,4 @@ Ravna ploskev, suho, pomoč 2. »Iz luknje«: 3 s kopanja, ustavitev, nato 4 m v
 - Izhod: nežen plin, vzvratno po lastnih sledeh, sunkovit plin koplje globlje (https://jobs.army.mod.uk/blog/how-to-get-your-car-out-of-the-sand/, https://expeditionportal.com/the-art-of-getting-unstuck-self-extraction-techniques-for-sand/).
 - Globine kolesnic osebnega avta v centimetrih nismo našli v nobenem viru. Vrednosti srednje moči so naš izračun po učbeniški enačbi za pogrezanje togega kolesa (lahek avto 8 cm, terenec 8 cm, tovornjak 13 cm brez upoštevanja terenskih gum); tudi številke za suh pesek v njem so po spominu in jih iskanje ni potrdilo.
 
-Poustvari: `node tests/pesek.test.js` (38 preverjanj, okoli 5 s).
+Poustvari: `node tests/pesek.test.js` (40 preverjanj, okoli 10 s).
