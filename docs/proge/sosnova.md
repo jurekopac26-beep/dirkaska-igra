@@ -81,3 +81,17 @@ Viri so isti kot v prvem krogu (OSM, model višine krošenj Meta in WRI, shranje
 | Dež | noben vir s podrobnostmi | tla skoraj kot v suhem | temnejša mokra zemlja in prod, lesk in luže v kotanjah (lega luž domneva) |
 
 - **Za skupne datoteke (drugi krog):** prosti skladi gum pri 550, 985, 1.010 in 1.120 m (`js/core.js`, `js/render.js`) so še vedno gladki valji; svetlo rumeni, praproti podobni suhi šopi (npr. za betonskim zidom pri 1.560 m) in bele kroglaste blazine rmana (`js/world-realizem-bt.js`) se po obliki ločijo od novih bilk; `brookMat` v `js/world.js` računa odsev s `cameraPosition`, ki je v three r128 v tem materialu vedno 0, 0, 0.
+
+## Popis razlik, tretji krog: svetloba, sence, drobni detajli (27. 12. 2026)
+
+Nov vir ni dodan; odprtih fotografij za primerjavo še vedno ni bilo mogoče prenesti. Oblika proge, višine, širine, fizika in klici risanja ostajajo, kakor so bili.
+
+| Kaj | V resnici (vir) | Drugi krog | Zdaj |
+| --- | --- | --- | --- |
+| Sonce | lega proge 50,65° S, 14,51° V; dan (26. 8.) in ura sta domneva | poljubna smer, visoko, brez barve | prava smer sonca za ta kraj in dan v poznem popoldnevu, toplejša luč, hladnejše in daljše sence (`def.sonce`, skupna `js/render-sonce.js` in `js/render-nebo.js`) |
+| Zrak nad travniki | noben vir s podrobnostmi; vidnost 23 km domneva | enaka barva do obzorja | rahla meglica z daljavo (`def.megla`, skupna `js/render-megla.js`) |
+| Senca ob vznožju ograj | senca neba ob zidu, gumah in odbojni ograji (fizikalno, ne po sliki) | ograje so lebdele nad travo | mehka temna senca na obeh straneh črte: najtemnejša ob gumah in zidu, svetlejša pod odbojno ograjo na stebrih |
+| Senca ob vznožju stavb in stebrov | tlorisi OSM | samo gola zemlja | mehka senca okrog vsakega tlorisa, širina po velikosti (0,4–1,6 m) |
+| Asfalt dirkališča | noben vir ne pokaže površine | enotna modrosiva | obledele in temnejše lise, zanesen prah, zrno od blizu (domneva) |
+
+Sence ob vznožju so v isti mreži in istem materialu kot mehka zemlja, zato ne dodajo nobenega klica risanja.

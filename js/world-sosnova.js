@@ -408,6 +408,17 @@
           for (let j = 0; j <= m; j++) { const r = row(a[0] + ux * l * j / m, a[1] + uz * l * j / m, -uz * out, ux * out); if (pr >= 0) g.link(pr, r, 0, 2); else first = r; pr = r; }
         }
         g.link(pr, first, 0, 2);
+        this.senca(P, out, clamp(P.reduce((t, p, k) => t + Math.hypot(p[0] - P[(k + 1) % n][0], p[1] - P[(k + 1) % n][1]), 0) / 12, 0.4, 1.6));
+      },
+      senca(P, out, r = 1.5, a0 = 0.62) {   // the shade round a foot (P: its outline, out: which way is outside, as obris has it): darkest at the wall, gone r metres out
+        const n = P.length, g = get(P[0][0], P[0][1], 'r'), O = [-0.12, 0.22, r * 0.5, r], A = [a0, a0 * 0.8, a0 * 0.3, 0];
+        const row = (x, z, nx, nz) => { const pts = O.map(o => { const X = x + nx * o, Z = z + nz * o; return [X, nrGround(X, Z) + 0.075, Z]; }), col = O.map((o, q) => soTla(1, A[q], 1, 2)), U = pts.map(uv); return out > 0 ? g.row(pts, col, U) : g.row(pts.reverse(), col.reverse(), U.reverse()); };
+        const N = P.map((p, k) => { const b = P[(k + 1) % n], l = Math.hypot(b[0] - p[0], b[1] - p[1]) || 1; return [-(b[1] - p[1]) / l * out, (b[0] - p[0]) / l * out, l]; }); let pr = -1, first = -1;
+        for (let k = 0; k <= n; k++) {   // (a corner: mitred, so that the strip closes round it)
+          const i = k % n, a = N[(i + n - 1) % n], b = N[i], d = 1 + a[0] * b[0] + a[1] * b[1], mx = d > 0.3 ? (a[0] + b[0]) / d : b[0], mz = d > 0.3 ? (a[1] + b[1]) / d : b[1];
+          const q = k === n ? first : row(P[i][0], P[i][1], mx, mz); if (pr >= 0) g.link(pr, q, 0, 3); else first = q; pr = q;
+          if (k < n) for (let j = 1, m = Math.round(b[2] / 6); j < m; j++) { const e = P[(i + 1) % n], t = j / m, w = row(lerp(P[i][0], e[0], t), lerp(P[i][1], e[1], t), b[0], b[1]); g.link(pr, w, 0, 3); pr = w; }
+        }
       },
       done(root, gMat) {
         const mat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }); mat.color.copy(gMat.color);
@@ -415,7 +426,9 @@
           float a = vColor.a, k = vColor.g, q = vColor.b;
           vec4 nA = texture2D(uSoN, vSoW * 0.0079), nB = texture2D(uSoN, vSoW * 0.034 + nA.gb * 0.3), nC = texture2D(uSoN, vSoW * 0.15 + nB.rg * 0.12), zz = texture2D(uSoZ, vSoW * 0.476);
           float no = ((nC.r - 0.5) * 0.8 + (nB.b - 0.5) * 0.4) * smoothstep(0.04, 0.3, a);
-          if (k < 0.5) {   // soil: it lies between the blades (q: how much grass there is), its stones and crumbs on past its edge
+          if (k > 1.5) {   // the shade at the foot of a barrier, a wall, a stack: no sky reaches the ground there, whatever the sun
+            diffuseColor = vec4(vec3(0.055, 0.062, 0.05) * diffuse, a * (0.86 + 0.3 * nC.b));
+          } else if (k < 0.5) {   // soil: it lies between the blades (q: how much grass there is), its stones and crumbs on past its edge
             float hi = (texture2D(uSoB, vSoW * 0.385).g * 0.6 + texture2D(uSoB, mat2(0.79, 0.61, -0.61, 0.79) * vSoW * 0.121 + nC.rg * 0.05).g * 0.4) * q;
             float s = a * 1.16 + zz.a - 0.62 + no * 1.3 - hi * 0.62;
             diffuseColor = vec4(zz.rgb * vec3(1.42, 1.35, 1.17) * diffuse * vColor.r * (0.9 + 0.32 * nC.b) * (0.74 + 0.26 * smoothstep(0.0, 0.3, s)), smoothstep(-0.05, 0.12, s) * smoothstep(0.0, 0.05, a));
@@ -434,7 +447,7 @@
             totalEmissiveRadiance += soNe * soFr * (lu * 2.6 + uSoM * (k < 0.5 ? 0.18 : 0.5 * zz.a));
           }
         }`);
-        mat.customProgramCacheKey = () => 'soSoft3';
+        mat.customProgramCacheKey = () => 'soSoft4';
         for (const g of map.values()) { if (g instanceof RB && g.empty) continue; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.renderOrder = 1; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'rob'; m.userData.rob = m.userData.lj = true; root.add(m); }
       },
     };
@@ -864,6 +877,19 @@
         const g = soft.get(T.px[a], T.pz[a], 'r'); if (pr < 0 || pg !== g) pr = row(g, a); if (i === N) break; const q = row(g, b); g.link(pr, q, 0, 7); pr = q; pg = g; }
     }
   }
+  /* the shade at the foot of the barriers, both sides of their line: a rail stands on posts and lets the sky through, a wall and tyres do not. The shadow
+     map draws the sun's shadow only, and NIZKA has the least of it: without this the barriers float over the grass */
+  function soSenceOgraj(soft, vergeAt, kind) {
+    const T = API.T, N = T.N, KJ = [[[-0.5, 0.05, 0.4, 1.0], 0.4], [[-0.8, 0.08, 0.5, 1.4], 0.66], [[-0.95, 0.1, 1.15, 2.1], 0.72]]; let n = 0;
+    for (const side of [-1, 1]) {
+      const b = side > 0 ? T.br : T.bl; let pr = -1, pg = null, pk = -1;
+      const row = (g, i, k) => { const [D, a] = KJ[k], pts = D.map(d => { const o = b[i] + d, x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o, v = vergeAt(i, side, o); return [x, (v < -5 ? nrGround(x, z) : T.hy[i] + v) + 0.075, z]; }), col = D.map((d, q) => soTla(1, q % 3 ? a : 0, 1, 2)), U = pts.map(soft.uv);
+        return side > 0 ? g.row(pts, col, U) : g.row(pts.reverse(), col.reverse(), U.reverse()); };
+      for (let i = 0; i < N; i++) { const j = (i + 1) % N, k = kind(i, side); if (!(k >= 0 && k <= 2) || Math.abs(b[i] - b[j]) > 2) { pr = -1; continue; }
+        const g = soft.get(T.px[i], T.pz[i], 'r'); if (pr < 0 || pg !== g || pk !== k) pr = row(g, i, k); const q = row(g, j, k); g.link(pr, q, 0, 3); pr = q; pg = g; pk = k; n++; }
+    }
+    return n;
+  }
   // no strip where the asphalt goes on past the road's edge: the wide asphalt right of the finish straight, the links joining it (js/world-sosnova-obcestje.js)
   function soPaved(i, side) {
     const T = API.T, s = i * T.ds; for (const v of T.def.verge || []) if (v[side > 0 ? 3 : 2] === 'asphalt' && s >= v[0] - 2 && s <= v[1] + 2) return true;
@@ -923,11 +949,20 @@
       float w = smoothstep(0.47, 0.62, nA.r * 0.3 + nB.g * 0.36 + nC.b * 0.34 + 0.02) * 0.8;
       diffuseColor.rgb = mix(diffuseColor.rgb * vec3(0.92, 0.9, 0.85) * (0.78 + 0.3 * nB.b), vec3(0.4, 0.39, 0.375) * (0.74 + 0.5 * nC.r), w);
     }`);
+    // the asphalt: no longer one blue-grey. Aged and bleached in broad patches, darker where the binder shows, dust and sand carried on in spots, a grain
+    // up close (an assumption, as the kerbs' wear); the rubber and the cracks are drawn over it by the shared layers
+    if (S.out.asphaltMat) lok(S.out.asphaltMat, 'soCesta', `{
+      vec4 nA = texture2D(uSoN, vSoW * 0.0083), nB = texture2D(uSoN, vSoW * 0.047 + nA.rg * 0.3), nC = texture2D(uSoN, vSoW * 0.61 + nB.gb * 0.1);
+      float st = nA.r * 0.55 + nB.g * 0.45, pr = smoothstep(0.52, 0.74, nB.b * 0.55 + nA.g * 0.3 + nC.r * 0.15), bl = 1.0 - smoothstep(18.0, 70.0, vSoD);
+      diffuseColor.rgb *= mix(vec3(0.95, 0.95, 0.96), vec3(1.14, 1.115, 1.06), smoothstep(0.28, 0.72, st));
+      diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.22, 1.14, 0.99), pr * 0.4 * (1.0 - 0.8 * uSoM));
+      diffuseColor.rgb *= 1.0 + (nC.g - 0.5) * 0.34 * bl;
+    }`);
   }
   API.soObris = (P) => { if (soSoil && API.T === soSoil.T) soSoil.soft.obris(P); };   // (asked by js/world-sosnova-stavbe.js while the scenery is built)
   function soAfter({ root, gMat }) {   // (after the terrain, the verges and every roadside layer)
     const B = API.chaseBt; if (B) for (const k of ['mehka', 'snop', 'bush']) if (B[k] && B[k].so) B[k] = null; const S = soSoil, Gz = soGozd; soSoil = soGozd = null; if (!S) return;
-    ownRnd(() => { soGozdFill(); if (Gz && Gz.T === API.T) soDrevesa(root, S, Gz.D); for (const n of API.soJambori || []) soNoga(n, (P) => S.soft.obris(P)); S.soft.done(root, gMat); const g = soTravaTex(); S.out.ownTex.push(g); soRob(S.tr, S.o); S.tr.done(root, g); soSopi(root, S, gMat, g); soRobniki(root, S); if (API.soOgraje) API.soOgraje({ root, out: S.out, vergeAt: S.o.vergeAt }); });
+    ownRnd(() => { soGozdFill(); if (Gz && Gz.T === API.T) soDrevesa(root, S, Gz.D); for (const n of API.soJambori || []) soNoga(n, (P) => S.soft.obris(P)); soSenceOgraj(S.soft, S.o.vergeAt, S.out.barKind); S.soft.done(root, gMat); const g = soTravaTex(); S.out.ownTex.push(g); soRob(S.tr, S.o); S.tr.done(root, g); soSopi(root, S, gMat, g); soRobniki(root, S); if (API.soOgraje) API.soOgraje({ root, out: S.out, vergeAt: S.o.vergeAt }); });
   }
 
   // LK.extra: the streams, the power lines, the buildings round the paddock and by the circuit (OSM outlines as boxes: plaster
