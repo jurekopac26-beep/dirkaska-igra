@@ -302,8 +302,7 @@
   // what the game's plain house of the tropics lacks, on the side facing the road: a door, frames round the windows, a porch on posts, a rain tank,
   // an air conditioner; on a big hall its roller doors under a canopy (assumed: OpenStreetMap has the footprints only)
   const FR = [0.93, 0.93, 0.9], DOOR = [[0.36, 0.24, 0.16], [0.2, 0.36, 0.4], [0.86, 0.85, 0.8]], SHUT = [[0.62, 0.65, 0.67], [0.3, 0.42, 0.5], [0.72, 0.7, 0.63]], CONC = [0.6, 0.59, 0.55], TIN = [[0.5, 0.52, 0.53], [0.52, 0.3, 0.24], [0.3, 0.42, 0.36]], TANK = [[0.16, 0.34, 0.22], [0.7, 0.71, 0.7]], GLS = [0.14, 0.17, 0.2];
-  // a yard's plants (the survey of Palau's home gardens, 2001: hibiscus, betel palms and bananas by the house; which house has which: assumed): bushes along
-  // the porch and the end wall, some in flower, and a clump of bananas
+  // a yard's plants: bushes along the porch and the end wall, some in flower (a general shape, no species; that they stand here and which are in flower: assumed)
   const ICO = (() => { const p = new THREE.IcosahedronGeometry(1, 0).toNonIndexed().attributes.position, F = []; for (let i = 0; i < 60; i += 3) F.push([0, 1, 2].map(q => [p.getX(i + q), p.getY(i + q), p.getZ(i + q)])); return F; })();
   const FLOWER = [[0.8, 0.12, 0.12], [0.86, 0.36, 0.48], [0.9, 0.72, 0.2], [0.9, 0.88, 0.82]];
   function yard(g, b, at, f, V0, ud, big) {
@@ -314,8 +313,6 @@
         const N = [Math.cos(a) * e, 0.8, Math.sin(a) * e]; for (const d of [0, 1.05]) { const P = [0, 1, 2].map(k => { const t = a + d + k * TAU / 3; return [o[0] + Math.cos(t) * s, o[1] + 0.02 * k, o[2] + Math.sin(t) * s]; }); g.triON(P[0], P[1], P[2], N, N, N, c, q, q, q); } } } };
     if (!big) for (let i = 0, m = Math.floor(b.L / 1.7); i < m; i++) { const u = (i + 0.5) / m * b.L - b.L / 2; if (Math.abs(u - ud) > 1.4 && r(40 + i) < 0.62) bush(u + (r(60 + i) - 0.5) * 0.6, f * (V0 + 0.3 + 0.7 * r(80 + i)), 0.45 + 0.4 * r(100 + i), 120 + 20 * i); }
     for (const e of [-1, 1]) for (let i = 0, m = Math.floor(b.W / 2.2); i < m; i++) if (r(300 + i + 9 * e) < (big ? 0.35 : 0.5)) bush(e * (b.L / 2 + 1.0 + 0.6 * r(320 + i)), (i + 0.5) / m * b.W - b.W / 2, 0.5 + 0.45 * r(340 + i + e), 400 + 20 * i + 200 * e);
-    if (!big && r(700) < 0.6) { const e = r(701) < 0.5 ? -1 : 1, [x0, z0] = at(e * (b.L / 2 + 2.6), f * (b.W / 2 - 0.5 + 2 * r(702))); if (free(x0, z0)) for (let k = 0; k < 3; k++) { const x = x0 + Math.cos(k * 2.1 + 1) * 0.8, z = z0 + Math.sin(k * 2.1 + 1) * 0.8, y = caGround(x, z), h = 1.5 + 1.1 * r(705 + k);
-      API.cyl(g, x, y - 0.1, z, 0.12, h, 5, [0.36, 0.4, 0.2], [0.42, 0.48, 0.22]); fan(g, x, y + h - 0.1, z, 0.05, 1.7, 0.9, 5, 0.3, [0.26, 0.46, 0.14], k, 0); fan(g, x, y + h, z, 0.05, 1.1, 1.5, 3, 0.26, [0.32, 0.52, 0.16], k + 0.7, 0); } }
   }
   function house(scen, b) {
     if (b.kind === 1) return; const q = vrNear(b.x, b.z); if (q.i < 0 || Math.abs(q.lat) > 50) return;
