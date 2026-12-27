@@ -55,4 +55,8 @@ Oval na visoki planoti južno od mesta Aguascalientes v osrednji Mehiki, v prave
 - **Videz ovala, krog 5 (27. 12. 2026):** material od blizu: suha trava. Vse je **ocena** (brez fotografije).
   Tla (`agTla`, `LK.ground`) imajo svojo sliko trave namesto enakomerne gorčične polsti: šopi z bilkami in senco ob vznožju, slamnate lise, olivne, kjer je gosto, in gola prst, kjer je redko; relief osvetli sonce. Slika (512 × 512, 16 m) nastane ob nalaganju (~0,1 s) in se bere v dveh merilih, zasukanih drugo proti drugemu, da se ne ponavlja; travniška slika skupnega graditelja se pri tej progi ne bere več (samo njena povprečna barva). Na snegu in sivih površinah je izključena.
   Breme: brez novih oglišč in klicev (176/203 klicev, 534/674 tisoč oglišč). Cel čas sličice v programskem risanju, tri izmenične meritve v isti strani: 158,5 ms prej, 165,7 ms potem (+3 do +6 %).
+- **Videz ovala, krog 6 (27. 12. 2026):** primerjava s podatki namesto s fotografijo. OSM (izvleček 27. 12.) in proga se ujemata; znani vrzeli ostajata (notranja cesta 184905704 čez bokse, ~100 m ceste 184905701). Vse spodaj je **ocena**.
+  - Trava je bolj slamnata in manj zelena, ker deževna doba traja približno od junija do septembra (`agTla`).
+  - Asfalt notranjih cest (v OSM `surface=asphalt`) ima srednji šiv, zalite razpoke, zakrpane kvadrate in sledi zavrtenih koles (`agObraba`, v mreži `agStik`, brez novega klica risanja).
+  - Obremenitev (NIZKA): 176 klicev (največ 203), 540 tisoč oglišč (največ 679; meja 686).
 - **Test:** `tests/aguascalientes.test.js`.

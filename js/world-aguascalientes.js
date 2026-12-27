@@ -307,6 +307,7 @@
         pr = row;
       });
     }
+    agObraba(K, pos, col, uv, idx);
     if (src && idx.length) {
       const g = new THREE.BufferGeometry(), up = new Float32Array(pos.length); for (let i = 1; i < up.length; i += 3) up[i] = 1;
       g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(up, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
@@ -321,6 +322,31 @@
       for (let q = 0; q < n; q++) for (const y of [0.98, 1.17]) { const a = s0 + (s1 - s0) * q / n, b = s0 + (s1 - s0) * (q + 1) / n, c = Q((a + b) / 2, 0, y), g = scen.get(c[0], c[2]);
         for (const o of [-0.03, 0.03]) g.quadO(Q(a, o, y - 0.03), Q(b, o, y - 0.03), Q(b, o, y + 0.03), Q(a, o, y + 0.03), Z, c); }
     }
+  }
+  // the infield's asphalt up close (27 December, an estimate; OSM says only that these are asphalt raceways): the middle seam between the two
+  // lanes it was laid in, cracks across it filled with tar, mended squares darker or paler than the rest and the marks of cars that spun or
+  // braked. Laid into agStik's own mesh (no draw call more), only on the drawn asphalt, and not where the pits' ground or the oval begins
+  function agObraba(K, pos, col, uv, idx) {
+    const { nrGround, nrNear } = K, TAR = [0.1, 0.1, 0.105], R = (n) => { const v = Math.sin(n * 71.3 + 9.7) * 24634.6345; return v - Math.floor(v); };
+    (K.def.pads || []).forEach(([ov, p], np) => {
+      const hw = ov ? 7 : 5, D = [0]; for (let j = 2; j + 1 < p.length; j += 2) D.push(D[D.length - 1] + Math.hypot(p[j] - p[j - 2], p[j + 1] - p[j - 1]));
+      const len = D[D.length - 1]; if (len < 30) return;
+      const at = (d, o) => { let j = 0; while (j + 2 < D.length && D[j + 1] < d) j++; const l = D[j + 1] - D[j] || 1, t = (d - D[j]) / l, dx = (p[j * 2 + 2] - p[j * 2]) / l, dz = (p[j * 2 + 3] - p[j * 2 + 1]) / l; return [p[j * 2] + dx * l * t - dz * o, p[j * 2 + 1] + dz * l * t + dx * o]; };
+      const prosto = (x, z) => { const n = nrNear(x, z); return n.i < 0 || n.dd > 1.5; };
+      const v = (d, o, c, a) => { const [x, z] = at(d, o); if (!prosto(x, z)) return -1; pos.push(x, nrGround(x, z) + 0.12, z); col.push(c[0], c[1], c[2], a); uv.push((o + hw) / 8, d / 8); return pos.length / 3 - 1; };
+      const quad = (a, b, c, d) => { if (a >= 0 && b >= 0 && c >= 0 && d >= 0) idx.push(a, b, c, b, d, c); };
+      { let pl = -1, pr = -1; for (let q = 0, n = Math.ceil(len / 9); q <= n; q++) { const d = len * q / n, o = 0.12 * Math.sin(d * 0.13 + np), a = 0.25 + 0.6 * agSum(d / 19 + np * 30), l = v(d, o - 0.06, TAR, a), r = v(d, o + 0.06, TAR, a); if (q) quad(pl, pr, l, r); pl = l; pr = r; } }
+      for (let d = 7 + 8 * R(np), n = np * 100; d < len - 7; d += 11 + 19 * R(n + 300), n++) {
+        const a = R(n + 20) < 0.45 ? -hw * R(n + 40) * 0.7 : -hw + 0.2, b = R(n + 60) < 0.45 ? hw * R(n + 80) * 0.8 + 1 : hw - 0.2, m = Math.max(2, Math.ceil((b - a) / 2.4)), w = 0.05 + 0.04 * R(n + 5); let pl = -1, pr = -1;
+        for (let q = 0; q <= m; q++) { const o = a + (b - a) * q / m, e = 1.3 * (agSum(o * 0.5 + n * 9) - 0.5) + 0.35 * (R(n * 31 + q) - 0.5), l = v(d + e - w, o, TAR, 0.7), r = v(d + e + w, o, TAR, 0.7); if (q) quad(pr, pl, r, l); pl = l; pr = r; }
+        if (R(n + 140) < 0.3) {   // a mended square
+          const l = 2.5 + 6 * R(n + 160), o0 = R(n + 180) < 0.5 ? -hw + 0.35 : 0.1, o1 = o0 + hw - 0.5, k = R(n + 200) < 0.6 ? 0.52 : 0.98, c = [k, k, k * 1.02], d1 = Math.min(len - 1, d + 2 + l); let pa = -1, pb = -1;
+          for (let q = 0; q <= 1; q++) { const e = d + 2 + (d1 - d - 2) * q, x = v(e, o0, c, 0.62), y = v(e, o1, c, 0.62); if (q) quad(pa, pb, x, y); pa = x; pb = y; } }
+        if (R(n + 220) < 0.32) {   // two wheels' marks, bending off
+          const l = 9 + 14 * R(n + 240), o0 = (R(n + 260) - 0.5) * hw * 0.8, bend = (R(n + 280) - 0.5) * 0.045; if (d + l > len - 1) continue;
+          for (const t of [-0.75, 0.75]) { let pa = -1, pb = -1; for (let q = 0; q <= 4; q++) { const u = l * q / 4, o = Math.max(-hw + 0.2, Math.min(hw - 0.2, o0 + t + bend * u * u)), al = 0.5 * Math.sin(Math.PI * Math.min(1, q / 4 + 0.12)), x = v(d + u, o - 0.12, TAR, al), y = v(d + u, o + 0.12, TAR, al); if (q) quad(pa, pb, x, y); pa = x; pb = y; } } }
+      }
+    });
   }
   // the oval's edge (25 December): no grass between the asphalt and the walls. Inside a flat pale apron from the white line to the low wall,
   // outside the last strip up to the concrete wall, dusty with rubber crumbs. It lies on the shared verge (rbVerge's rows, 3 cm over
@@ -590,9 +616,9 @@
           vec4 a = texture2D(uAgT, vAgW * 0.061), b = texture2D(uAgT, vec2(vAgW.x * 0.8 - vAgW.y * 0.6, vAgW.x * 0.6 + vAgW.y * 0.8) * 0.027);
           float L = dot(gc, vec3(0.3, 0.59, 0.11));
           float g = (a.r - ${M}) * vAgD.x + (b.r - ${M}) * 0.6 * vAgD.y, p = b.a;
-          vec3 s = mix(gc, L * vec3(1.14, 1.0, 0.72), 0.6 * k);   // (straw rather than mustard)
+          vec3 s = mix(gc, L * vec3(1.17, 0.99, 0.70), 0.82 * k);   // (straw rather than mustard)
           s *= 1.0 + k * ((p - 0.5) * 0.4 + g * 1.35);
-          s = mix(s, s * vec3(0.86, 1.0, 0.8), k * smoothstep(0.5, 0.32, p) * 0.8);   // (olive where it is thick)
+          s = mix(s, s * vec3(0.93, 0.98, 0.84), k * smoothstep(0.5, 0.32, p) * 0.8);   // (a tint of olive where it is thick: the dry season, October to May)
           float e = k * smoothstep(0.5, 0.66, p + (0.5 - a.a) * 0.22 - g * 0.55);   // (thin: the earth between the tussocks)
           s = mix(s, L * vec3(1.32, 1.02, 0.72) * (0.98 + g * 0.8), e * 0.62);
           diffuseColor.rgb = s;
