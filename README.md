@@ -11,3 +11,5 @@ Izoard, slike krogov videza (27. 12.). Levo prej, desno potem; 500, 1700, 2900, 
 `prizidek/`: velika hiša ob 3930 m, ista kamera, 1280 × 720. A: prizidek kot ločena stavba (tloris BD TOPO), hiša za toliko krajša; B: zdaj, prizidek je del ene hiše (tloris OSM).
 
 `krog7/`: levo krog 5 z novim `main` (c3425bf), desno krog 7; suho in dež, od zgoraj navzdol 1620, 2380, 2760, 3420, 4100, 4450 m.
+
+`krog7/zima-pred-po.webp`: zima, levo 0123b67, desno s popravkom; 1620, 2760, 3420, 4100 m, spodaj 4100 m pri nastavitvi za telefone.
