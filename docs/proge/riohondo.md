@@ -54,4 +54,11 @@ Dirkališče na ravnini Gran Chaca v severozahodni Argentini, zahodno od mesta T
   - **Privzeto, ne potrjeno:** lega ograje in kaktusov ob sami progi, gostota, barve. Viri so bili prebrani samo kot povzetki iskalnika, fotografij ni bilo.
   - **Risanje:** ograja, kaktusi in grmi so ena mreža s celicami 64 m; rišejo se samo celice do 140 m, brez tistih za kamero, senco mečejo samo do 80 m (žice je nimajo).
   - Meritev: 190 klicev risanja (največ 250; prej 193 in 252), 389 tisoč oglišč (največ 499 tisoč, **tik na meji**; prej 390 in 494).
-- **Test:** `tests/riohondo.test.js` (ime, dolžina, smer in zavitost, ovinki po vrsti in smeri, najožji 7. ovinek, lasnica na koncu dolge ravnine, višine in strmine, ravna ciljna ravnina, boksi levo, izletne cone, tribuni (ravni, dolžina, razmik od servisnih cest), hišica redarjev pri 200 m, servisne ceste, jezero, pašna ograja in kaktusi, imena, dirka v suhem in v dežju).
+- **Posodobitev 27. 12., krog 5** (materiali od blizu; samo slika; `js/world-riohondo-realizem.js`):
+  - **Robniki:** guma tam, kjer avti vozijo čeznje (največ na sredini in izhodu ovinka), in prah ravnice ob zunanjem robu. Rdeča in bela ostaneta, kot sta bili (vprašanje 665 je odprto).
+  - **Tabor:** avtodomi, prikolice in tovornjak s hrano imajo okna, vrata, strešni loputi, luči in pas; kupolasti šotori šive na ogrodju. Vidni so do ~80 m od kamere, dlje ostane stara preprosta oblika.
+  - **Varovalna ograja in zid:** stik na vsake ~4 m, vsak peti kos novejši ali bolj obrabljen.
+  - **Privzeto, ne potrjeno:** vse velikosti, mesta in jakosti; fotografij ni bilo.
+  - Da ostane v meji, so redkejši odseki prahu ob servisnih cestah, trave pod ograjo in sence v taboru; na slikah razlike ni videti.
+  - Meritev: 191 klicev risanja (največ 250), 388 tisoč oglišč (največ 499 tisoč, **tik na meji**; prej 389 in 499).
+- **Test:** `tests/riohondo.test.js` (ime, dolžina, smer in zavitost, ovinki po vrsti in smeri, najožji 7. ovinek, lasnica na koncu dolge ravnine, višine in strmine, ravna ciljna ravnina, boksi levo, izletne cone, tribuni (ravni, dolžina, razmik od servisnih cest), hišica redarjev pri 200 m, servisne ceste, jezero, pašna ograja in kaktusi, obraba robnikov, imena, dirka v suhem in v dežju).

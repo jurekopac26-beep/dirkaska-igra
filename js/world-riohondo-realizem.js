@@ -17,6 +17,8 @@
       trodden to dry earth and a footpath along its fence, the strip under the barriers the mower does not reach. Colours, widths: assumed.
    7. The place (27. 12.): outside the circuit a stock fence of the province's kind (quebracho posts, droppers, seven wires) and behind it the
       dry Chaco's two tree-like cacti, the quimil and the cardon, alone or in small groups. Kinds and measures by sources, where they stand assumed.
+   8. The materials near by (27. 12.): the vans' roofs and sides (hatch, cooler, rails, solar panel, band, door, lamps), the domes' poles, the rail's
+      splices and single newer or duller lengths, the pit walls' joints, rubber and dust on the kerbs. Their colours stay; sizes and places assumed.
    Data: OpenStreetMap (© OpenStreetMap contributors, ODbL); Wikipedia (CC BY-SA). */
 (function () {
   'use strict';
@@ -115,12 +117,12 @@
       // tyre marks: out of each corner's braking zone and its exit, a pair of lines leaving the road at a shallow angle and fading
       for (const c of T.corners || []) { if (!(c.sev >= 2)) continue; const len = wrap(c.i1 - c.i0);
         for (let m = 0; m < 5; m++) { const r = R(), x0 = c.i0 - 12 + r * (len + 20), L = 14 + R() * 26, reach = 4 + R() * 15, u0 = w - 1.5 - R() * 2.5, al = 0.16 + R() * 0.24, two = R() < 0.75, i1 = wrap(Math.round(x0 + L));
-          if (!fl[wrap(Math.round(x0))] || !fl[i1]) continue; const lim = Math.min(Out(i1), Out(Math.round(x0 + L / 2))) - 2.2, n = 6;
+          if (!fl[wrap(Math.round(x0))] || !fl[i1]) continue; const lim = Math.min(Out(i1), Out(Math.round(x0 + L / 2))) - 2.2, n = 5;
           for (const g of two ? [0, 1.55] : [0]) for (let k = 0; k < n; k++) { const f = (t) => Math.min(lim, u0 + reach * Math.pow(t, 1.35)) + g, A = (t) => al * ss(0, 0.12, t) * (1 - ss(0.55, 1, t));
             const t0 = k / n, t1 = (k + 1) / n; line(x0 + L * t0, sd * f(t0), x0 + L * t1, sd * f(t1), 0.1, 0.06, RUB, A(t0), A(t1)); }
           st.sledi++; } }
     }
-    st.bankine = bankine(Z, T); st.podOgrajo = podOgrajo(Z, T); st.sence = sence(Z, o, T); for (const [x, z, r, h] of grm) senca(Z, x, z, r, h, 0.8, 6); Z.done(); return st;
+    st.bankine = bankine(Z, T); st.podOgrajo = podOgrajo(Z, T); st.robniki = robniki(Z, T, P); st.sence = sence(Z, o, T); for (const [x, z, r, h] of grm) senca(Z, x, z, r, h, 0.8, 6); Z.done(); return st;
   }
 
   /* ---- the service roads' edges: the plain's dust and dry earth over the asphalt in uneven tongues, a bare strip beside it, dust between the wheels ---- */
@@ -128,7 +130,7 @@
     const Z = API.chaseBt.fadeSoil(o.root), R = rng(2712), HW = 2.5, D = [0.66, 0.55, 0.4], E = [0.6, 0.48, 0.34]; let n = 0;
     for (const pts of o.rhWays || []) {
       const row = []; let q = 0;
-      for (; q < pts.length; q += 2) {
+      for (; q < pts.length; q += 3) {
         const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / dl, nz = (b[0] - a[0]) / dl;
         const nn = nrNear(x, z), P = (u, y) => { const X = x + nx * u, Z1 = z + nz * u; return [X, nrGround(X, Z1) + y, Z1]; };
         row.push({ on: nn.i >= 0 && nn.dd < 80, P, i: [0.25 + R() * R() * 1.3, 0.25 + R() * R() * 1.3], o: [0.8 + R() * 1.5, 0.8 + R() * 1.5], al: [0.5 + R() * 0.4, 0.5 + R() * 0.4], m: 0.12 + R() * 0.2 });
@@ -164,7 +166,7 @@
 
   /* ---- under the barriers: longer straw-coloured grass where no mower reaches, thinner and thicker along its way ---- */
   function podOgrajo(Z, T) {
-    const N = T.px.length, ST = 6, C = [0.5, 0.47, 0.25], P = (i, u) => { const X = T.px[i] + T.nx[i] * u, Z1 = T.pz[i] + T.nz[i] * u; return [X, nrGround(X, Z1) + 0.07, Z1]; }; let n = 0;
+    const N = T.px.length, ST = 8, C = [0.5, 0.47, 0.25], P = (i, u) => { const X = T.px[i] + T.nx[i] * u, Z1 = T.pz[i] + T.nz[i] * u; return [X, nrGround(X, Z1) + 0.07, Z1]; }; let n = 0;
     const D = T.def, ps = Math.sign(D.pit[0]);
     for (const sd of [-1, 1]) { const fl = sd > 0 ? T.gravR : T.gravL, bar = sd > 0 ? T.br : T.bl;
       const at = (i) => { let d = i * T.ds - T.startS; if (d > T.len / 2) d -= T.len; if (sd === ps && d > D.pit[1] - 90 && d < D.pit[2] + 90) return null;
@@ -187,8 +189,8 @@
     for (const L of o.rhTabor || []) { const n = L.kosi.length;
       L.kosi.forEach(([x, z], q) => {   // (campLot's order: a camp's six tents, a flag, a grill; four motorhomes, tables; the fans' truck, gazebo, tables, a parasol, two portaloos, a flag)
         const big = L.kind === 'kamp' ? q < 6 : L.kind === 'avtodomi' ? q < 4 : q < 2, van = big && L.kind !== 'kamp', w = 2.6 + R() * 1.6;
-        if (big) senca(Z, x, z, van ? w + 1.6 : w, 0, van ? 0.55 : 0.6, 8, EA);   // the grass trodden to dry earth round it
-        if (!van && !(q === n - 1 && L.kind === 'navijaci')) { senca(Z, x, z, big ? 2.1 : 0.9, big ? 0.9 : 0.5, big ? 0.85 : 0.45, big ? 8 : 6); st.tabor++; } }); }
+        if (big) senca(Z, x, z, van ? w + 1.6 : w, 0, van ? 0.55 : 0.6, 6, EA);   // the grass trodden to dry earth round it
+        if (!van && !(q === n - 1 && L.kind === 'navijaci')) { senca(Z, x, z, big ? 2.1 : 0.9, big ? 0.9 : 0.5, big ? 0.85 : 0.45, big ? 6 : 4); st.tabor++; } }); }
     for (const [x, z] of o.rhLjudje || []) { senca(Z, x, z, 0.42, 1.3, 0.6, 6); st.ljudje++; }
     // the footpath along the camp's fence (its cells within 20 m of the barrier), a little wandering
     const P = (i, u) => { const X = T.px[i] + T.nx[i] * u, Z1 = T.pz[i] + T.nz[i] * u; return [X, nrGround(X, Z1) + 0.06, Z1]; }, N = T.px.length, on = new Uint8Array(N);
@@ -199,11 +201,11 @@
     return st;
   }
 
-  /* ---- one mesh for all that stands behind the fences (shrubs, stock fence, cacti): cells of 64 m, of which only those near the camera are drawn.
+  /* ---- one mesh for all that stands behind the fences (shrubs, stock fence, cacti): cells of 64 m (the thin things: 32), of which only those near the camera are drawn.
      The camera sees some 25 m past the barriers, the shared 256 m chunks would draw a quarter of the circuit; one draw call (and one for its shadow) instead of one a chunk ---- */
-  const OKNO = { cell: 64, far: 140, back: 20, sun: 80 };   // (metres: a cell's side, from the camera to the nearest a cell not drawn may be, ahead and behind; the farthest that still throws a shadow)
+  const OKNO = { cell: 64, far: 140, back: 20, sun: 80, thin: 80 };   // (metres: a cell's side, from the camera to the nearest a cell not drawn may be, ahead and behind; the farthest that still throws a shadow; the same for wires, splices and the camp's small parts, thinner than a pixel past it)
   function okolica(o, shade) {   // (shade: throws a shadow; the fence's wires and droppers, some 2 to 4 cm, do not)
-    const ch = new API.Chunks(OKNO.cell), none = new API.Chunks(OKNO.cell), hide = o.naTribuni;
+    const side = shade ? OKNO.cell : OKNO.cell / 2, ch = new API.Chunks(side), none = new API.Chunks(side), hide = o.naTribuni;
     return { get: (x, z) => (hide && hide(x, z) ? none : ch).get(x, z), done() {
       const G = [...ch.map.values()].filter((g) => !g.empty).map((g) => g.geometry()); if (!G.length) return;
       const geo = new THREE.BufferGeometry(), cells = []; let n = 0;
@@ -218,7 +220,7 @@
           const e = cam.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1, on = cells.filter((c) => { const x = c.x - e[12], z = c.z - e[14], d = Math.hypot(x, z) - c.r; return d >= a && d < b && (x * e[8] + z * e[10]) / l < OKNO.back + c.r; }), key = on.map((c) => c.a).join(); if (key === was) return; was = key;
           let q = 0; for (const c of on) { ix.array.set(all.subarray(c.a, c.a + c.n), q); q += c.n; } ix.updateRange.count = q; ix.needsUpdate = true; part.setDrawRange(0, q); };
         m.name = 'rob'; m.userData.rob = m.userData.lj = true; m.castShadow = cast; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); };
-      if (shade) { add(true, -1e9, OKNO.sun); add(false, OKNO.sun, OKNO.far); } else add(false, -1e9, OKNO.far); o.root.add(grp); } };
+      if (shade) { add(true, -1e9, OKNO.sun); add(false, OKNO.sun, OKNO.far); } else add(false, -1e9, OKNO.thin); o.root.add(grp); } };
   }
 
   /* ---- where something may stand: free of the world's other things, off the pits' paving and the service roads ---- */
@@ -314,6 +316,61 @@
     return st;
   }
 
+  /* ---- the materials near by: what makes the shared plain boxes of the camp (campLot, js/world.js) and the barriers read as things (in the mesh near the camera, no shadow of their own) ---- */
+  // campLot's own chance numbers (js/world.js, crH), so that every part lands on the thing it belongs to
+  const crH = (a, b, c) => { let h = Math.imul(Math.round(a * 16) | 0, 0x27d4eb2d) ^ Math.imul(Math.round(b * 16) | 0, 0x165667b1) ^ Math.imul(((Math.round(c * 16) | 0) + 0x3c6ef372) | 0, 0x9e3779b1);
+    h = Math.imul(h ^ (h >>> 15), 0x85ebca6b); h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+  const SOTOR = [[0.94, 0.48, 0.12], [0.18, 0.6, 0.28], [0.18, 0.39, 0.79], [0.85, 0.15, 0.16], [0.94, 0.76, 0.18], [0.54, 0.23, 0.55], [0.13, 0.52, 0.56], [0.9, 0.9, 0.86]];
+  const okvir = (x, y, z, rot) => { const c = Math.cos(rot), s = Math.sin(rot); return (a, h, b) => [x + a * c - b * s, y + h, z + a * s + b * c]; };
+  function vozilo(g, x, z, rot, kind, R) {   // kind 0: a motorhome, 1: a caravan, 2: a food truck (campVan's own sizes)
+    const P = okvir(x, nrGround(x, z) - 0.03, z, rot), L = [3.3, 2.6, 2.8][kind], W = kind === 1 ? 1.1 : 1.15, H = [3, 2.5, 2.8][kind], a0 = -L, a1 = [L - 1.25, L, L - 1.4][kind], m = (a0 + a1) / 2, ins = P(m, H / 2, 0);
+    const RA = [0.6, 0.61, 0.62], FR = [0.72, 0.72, 0.7], GL = [0.27, 0.3, 0.33], SO = [0.12, 0.16, 0.27], DU = [0.8, 0.75, 0.65], ST = [[0.36, 0.42, 0.5], [0.55, 0.36, 0.26], [0.42, 0.5, 0.42], [0.5, 0.5, 0.5]][Math.floor(R() * 4)];
+    const top = (a, b, sa, sb, h, col) => g.quadO(P(a - sa, H + h, b - sb), P(a + sa, H + h, b - sb), P(a + sa, H + h, b + sb), P(a - sa, H + h, b + sb), col, ins);
+    const side = (e, a, b, h0, h1, d, col) => g.quadO(P(a, h0, e * (W + d)), P(b, h0, e * (W + d)), P(b, h1, e * (W + d)), P(a, h1, e * (W + d)), col, ins);
+    const back = (b0, b1, h0, h1, d, col) => g.quadO(P(a0 - d, h0, b0), P(a0 - d, h0, b1), P(a0 - d, h1, b1), P(a0 - d, h1, b0), col, ins);
+    top(m, 0, (a1 - a0) / 2 - 0.12, W * 0.62, 0.02, DU);                                                      // dust left by the rain along the roof's middle
+    for (const e of [-1, 1]) top(m, e * (W - 0.06), (a1 - a0) / 2, 0.06, 0.03, RA); for (const a of [a0 + 0.06, a1 - 0.06]) top(a, 0, 0.06, W, 0.03, RA);   // the edge rails
+    { const a = a0 + 0.9 + R() * 0.4, b = (R() - 0.5) * 0.4; top(a, b, 0.36, 0.36, 0.05, FR); top(a, b, 0.26, 0.26, 0.07, GL); }                                 // the hatch
+    { const a = m + 0.5 + R() * 0.3; box(g, ...P(a, H, 0), 0.95, 0.24, 0.7, rot, [0.66, 0.67, 0.67], [0.88, 0.88, 0.86], true); }                               // the cooler
+    if (kind < 2 && R() < 0.5) { const a = a1 - 0.62; for (const b of [-0.5, 0.5]) top(a, b, 0.42, 0.44, 0.06, SO); }                                         // two solar panels
+    for (const e of [-1, 1]) { side(e, a0 + 0.02, a1 - 0.02, H * 0.36, H * 0.42, 0.008, ST); side(e, a0 + 0.02, a1 - 0.02, 0.36, 0.52, 0.006, [0.6, 0.55, 0.46]); }   // a painted band, a dusty sill
+    if (kind < 2) { const a = a1 - 0.95; side(1, a, a + 0.62, 0.5, 2.15, 0.012, FR); side(1, a + 0.12, a + 0.5, 1.45, 1.9, 0.016, GL); }                      // the door on the awning's side
+    back(-W * 0.6, W * 0.6, H * 0.55, H * 0.78, 0.008, GL); for (const b of [-W + 0.14, W - 0.14]) back(b - 0.09, b + 0.09, 0.62, 0.95, 0.01, [0.62, 0.12, 0.1]);
+  }
+  function kupola(g, x, z, rot, col) {   // a dome's two crossing poles under the cloth: a darker seam down four of its eight edges
+    const P = okvir(x, nrGround(x, z) - 0.03, z, rot), ins = P(0, 0.4, 0), c = col.map((v) => v * 0.6);
+    for (const k of [1, 3, 5, 7]) { const a = (k + 0.5) / 8 * Math.PI * 2, pt = (r, h, d) => { const q = a + d / r; return P(Math.cos(q) * r, h, Math.sin(q) * r); }, V = [[1.17, 0], [0.84, 0.84], [0.06, 1.24]];
+      for (let q = 0; q < 2; q++) { const [r0, h0] = V[q], [r1, h1] = V[q + 1], w = 0.035, w1 = q ? 0.012 : w; g.quadO(pt(r0, h0, -w), pt(r0, h0, w), pt(r1, h1, w1), pt(r1, h1, -w1), c, ins); } }
+  }
+  function blizu(o, T, zice) {
+    const st = { vozil: 0, kupol: 0, spojev: 0 }, R = rng(2739), N = T.px.length;
+    for (const L of o.rhTabor || []) { const C = (k) => crH(L.x, L.z, 300 + k + L.h * 17);
+      if (L.kind === 'kamp') { const gz = Math.floor(C(1) * 6);
+        for (let k = 0; k < 6 && k < L.kosi.length; k++) { if (k === gz || C(50 + k) < 0.3) continue; const [x, z] = L.kosi[k]; kupola(zice.get(x, z), x, z, L.rot + (C(40 + k) - 0.5) * 1.4, SOTOR[Math.floor(C(30 + k) * 8)]); st.kupol++; } }
+      else if (L.kind === 'avtodomi') { let k = 0; for (const b of [-4.2, 4.2]) for (const a of [-4.1, 4.1]) { const [x, z] = L.kosi[k++]; vozilo(zice.get(x, z), x, z, L.rot + (b > 0 ? Math.PI : 0), C(70 + a + b) < 0.55 ? 0 : 1, R); st.vozil++; } }
+      else { const [x, z] = L.kosi[0]; vozilo(zice.get(x, z), x, z, L.rot, 2, R); st.vozil++; } }
+    // the barriers (js/world-rbring.js, railRow: the rail 0.32 to 0.95 m, the wall 1.1 m, their face 0.12 m past the line): a splice every 4 m, one length in five newer or duller; the walls' joints
+    const kind = o.out && o.out.barKind; if (!kind) return st;
+    for (const sd of [-1, 1]) { const bar = sd > 0 ? T.br : T.bl, P = (i, t, u, y) => { const j = (i + 1) % N, v = sd * (bar[i] + (bar[j] - bar[i]) * t + u); return [T.px[i] + (T.px[j] - T.px[i]) * t + (T.nx[i] + (T.nx[j] - T.nx[i]) * t) * v, T.hy[i] + (T.hy[j] - T.hy[i]) * t + y, T.pz[i] + (T.pz[j] - T.pz[i]) * t + (T.nz[i] + (T.nz[j] - T.nz[i]) * t) * v]; };
+      for (let i = 0; i + 2 < N; i += 2) { const k = kind(i, sd), r = R(), r1 = R(); if ((k !== 0 && k !== 1) || kind(i + 1, sd) !== k || kind(i + 2, sd) !== k || Math.abs(bar[i + 2] - bar[i]) > 0.8) continue;
+        const g = zice.get(...((p) => [p[0], p[2]])(P(i, 0, 0, 0))), ins = P(i, 0.5, 3, 0.3), h = k ? 1.1 : 0.95, lo = k ? 0.02 : 0.32, d = 0.014, c = k ? [0.45, 0.45, 0.43] : [0.42, 0.44, 0.47];
+        g.quadO(P(i, 0.5 - d, 0.108, lo), P(i, 0.5 + d, 0.108, lo), P(i, 0.5 + d, 0.108, h + 0.006), P(i, 0.5 - d, 0.108, h + 0.006), c, ins); st.spojev++;
+        if (r < 0.2) { const t = k ? (r1 < 0.5 ? [0.7, 0.69, 0.65] : [0.82, 0.82, 0.8]) : r1 < 0.6 ? [0.66, 0.67, 0.68] : r1 < 0.85 ? [0.88, 0.89, 0.9] : [0.7, 0.62, 0.54], y0 = k ? 0.1 : 0.34, y1 = k ? 0.98 : 0.59;   // (the length from this splice to the next, bent as the rail at the sample between them)
+          for (const [a, ta, b, tb] of [[i, 0.5, i + 1, 0], [i + 1, 0, i + 1, 1], [i + 2, 0, i + 2, 0.5]]) g.quadO(P(a, ta, 0.112, y0), P(b, tb, 0.112, y0), P(b, tb, 0.112, y1), P(a, ta, 0.112, y1), t, ins); } } }
+    return st;
+  }
+  /* ---- the kerbs' tops: rubber where the cars run over them (most in a corner's middle and at its exit), the plain's dust along the outer edge ---- */
+  function robniki(Z, T, P) {
+    const N = T.px.length, w = T.w, RU = [0.09, 0.09, 0.095], DU = [0.6, 0.52, 0.4], runs = []; let n = 0;
+    const on = (i, sd) => T.curb[i] && (sd * T.k[i] > 0 || Math.abs(T.k[i]) > 1 / 75);
+    for (const sd of [-1, 1]) { let a = -1; for (let i = 0; i < N; i++) { const c = on(i, sd); if (c && a < 0) a = i; if ((!c || i === N - 1) && a >= 0) { if (i - a > 5) runs.push([sd, a, i - 1]); a = -1; } } }
+    for (const [sd, a, b] of runs) { const A = (i) => { const t = (i - a) / (b - a), v = API.NR.n1(i * 0.9 + 40, sd * 23), z = ss(0, 0.12, t) * (1 - ss(0.9, 1, t)); return [z * (0.12 + 0.62 * ss(0.3, 0.7, v)) * (0.55 + 0.45 * ss(0.2, 0.75, t)), z * (0.15 + 0.5 * API.NR.n1(i * 0.7, sd * 51 + 9)), 0.55 + 0.6 * API.NR.n1(i * 1.3 + 7, sd * 31)]; };
+      for (let i = a, j; i < b; i = j) { j = Math.min(b, i + (Math.abs(T.k[i]) > 1 / 60 ? 2 : 4)); const [r0, d0, u0] = A(i), [r1, d1, u1] = A(j), y = 0.105, e = w + 0.12, f = w + 1.36;
+        if (r0 + r1 > 0.2) Z.quad(P(i, sd * e, y), P(i, sd * (e + u0), y), P(j, sd * (e + u1), y), P(j, sd * e, y), [...RU, r0], [...RU, 0], [...RU, 0], [...RU, r1]);
+        if (d0 + d1 > 0.5) Z.quad(P(i, sd * f, y), P(i, sd * (f - 0.55), y), P(j, sd * (f - 0.55), y), P(j, sd * f, y), [...DU, d0], [...DU, 0], [...DU, 0], [...DU, d1]); n++; } }
+    return n;
+  }
+
   /* ---- the soil patches of the files enclosed (js/world-chase-bt55.js): the flat hard-edged polygons on the verges with soft rims ---- */
   function mehko(root) {
     const BT = API.chaseBt, was = BT.mehka, ch = new Map();
@@ -333,7 +390,7 @@
     const T = API.T, done = API.chaseBt && API.chaseBt.fadeSoil ? mehko(o.root) : null; let st;
     try { st = prev(o) || {}; } finally { if (done) done(); }
     boksi(o, T);
-    if (done) { const g = [], soft = okolica(o, true), zice = okolica(o, false); st.grmi = grmi(o, T, g, soft); st.kraj = kraj(o, T, g, soft, zice); soft.done(); zice.done(); st.asfalt = asfalt(o, T, g); st.ceste = ceste(o); }
+    if (done) { const g = [], soft = okolica(o, true), zice = okolica(o, false); st.grmi = grmi(o, T, g, soft); st.kraj = kraj(o, T, g, soft, zice); st.blizu = blizu(o, T, zice); soft.done(); zice.done(); st.asfalt = asfalt(o, T, g); st.ceste = ceste(o); }
     return st;
   };
 })();

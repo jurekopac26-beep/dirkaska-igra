@@ -134,7 +134,7 @@
         for (let s = s0 + 8; s <= s0 + len - 4; s += 16) for (const ex of big ? [e0 + 7, e0 + 23] : [e0 + 7]) {
           const p = pt(s, sd, ex); if (!free(p, 7.5, 9)) continue;
           const kind = big && ex > e0 + 10 && R() < 0.6 ? 'avtodomi' : R() < 0.7 ? 'kamp' : 'navijaci';
-          { const kosi = []; campLot(G(p), (x, z) => { kosi.push([x, z]); return nrGround(x, z); }, p.x, p.z, p.rot, kind, Math.floor(s)); tabor.push({ x: p.x, z: p.z, rot: p.rot, kind, kosi }); }   // (it asks for the ground under each of its things, in its own order)
+          { const kosi = []; campLot(G(p), (x, z) => { kosi.push([x, z]); return nrGround(x, z); }, p.x, p.z, p.rot, kind, Math.floor(s)); tabor.push({ x: p.x, z: p.z, rot: p.rot, kind, kosi, h: Math.floor(s) }); }   // (it asks for the ground under each of its things, in its own order)
           claim(p, 7.5, 7); n++; st.camp++;
           if (R() < 0.45) { const q = pt(s + (R() - 0.5) * 8, sd, e0 + 0.6), nm = 2;   // two between the camp and the fence, watching
             for (let k = 0; k < nm; k++) man(q.x + q.tx * (k - nm / 2) * 0.9, q.z + q.tz * (k - nm / 2) * 0.9, -q.ox, -q.oz, pick(FANS), 0); }
