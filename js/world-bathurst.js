@@ -65,7 +65,7 @@
     const n1 = nrPN(4, 4802), n2 = nrPN(12, 4803), n3 = nrPN(40, 4804), n4 = nrPN(8, 4805);
     for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
       const u = i / S, v = j / S, n = n1(u, v) * 0.35 + n2(u, v) * 0.4 + n3(u, v) * 0.25, k = 0.8 + n * 0.38 + (r() - 0.5) * 0.12, dry = sstep(0.55, 0.82, n4(u, v)) * 0.6, o = (j * S + i) * 4;
-      d[o] = clamp(lerp(86, 132, dry) * k, 0, 255); d[o + 1] = clamp(lerp(120, 118, dry) * k, 0, 255); d[o + 2] = clamp(lerp(54, 70, dry) * k, 0, 255); d[o + 3] = 255;
+      d[o] = clamp(lerp(91, 134, dry) * k, 0, 255); d[o + 1] = clamp(lerp(114, 118, dry) * k, 0, 255); d[o + 2] = clamp(lerp(57, 73, dry) * k, 0, 255); d[o + 3] = 255;
     }
     x.putImageData(img, 0, 0); const avg = pixAvg(d);
     const wrap = (px, py, rad, fn) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const qx = px + a * S, qy = py + b * S; if (qx > -rad && qx < S + rad && qy > -rad && qy < S + rad) fn(qx, qy); } };   // (across the edges too: tileable)

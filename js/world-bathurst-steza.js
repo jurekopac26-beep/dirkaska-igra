@@ -188,7 +188,7 @@
    every 10 m, each level in itself; on the straight's slope (up to 4 %) their flat white roofs made a row of steps. Over them lies one sheet-metal
    roof along the whole building, with its eaves, and before the glazed floor runs an open balcony over the pit lane. Sources: OpenStreetMap (way
    80890302, building:levels=2: from 122 m before the line to 184 m past it, four blocks about 10 m wide standing out 9 m at its back; © OpenStreetMap
-   contributors, ODbL) and the owner's description of the building (rooms over the garages, a large open-air balcony over the pit lane; no
+   contributors, ODbL) and the owner's description of the building (not an open source: what rests on it alone is an estimate; rooms over the garages, a large open-air balcony over the pit lane; no
    picture was used). No open source gives the roof's sheet and its grey, the balcony's depth or its rail: they are assumed.
    All of it is one mesh of its own: the shared scenery chunks (ctx.scen) drop whatever stands within 7 m of a garage's middle. */
 (function () {

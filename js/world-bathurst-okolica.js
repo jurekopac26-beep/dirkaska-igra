@@ -617,7 +617,8 @@
       const x = P[A], y = P[A + 1], zz = P[A + 2], n = R.length; let r = 0, lo = 1e9, hi = -1e9; for (const q of R) { r += Math.hypot(P[q] - x, P[q + 2] - zz) / n; lo = Math.min(lo, P[q + 1]); hi = Math.max(hi, P[q + 1]); }
       const g = gH(x, zz), stoz = hi - lo < 1e-4 && y - hi > 0.1, dn = Math.abs(y - g), t0 = Math.floor(A / 9);
       if (stoz ? r > 1.6 || y - hi > 1.7 || Math.abs(hi - g) > 0.45 : r > 7 || dn > 0.3 || n < 6 || hi - lo > r * 1.6) { for (let k = 0; k < n; k++) rest(t0 + k); return; }
-      const h = Math.sin(x * 12.9898 + zz * 78.233) * 43758.5453, f = h - Math.floor(h), o = kv(x, zz), m = o.p.length / 3, r8 = K[A], g8 = K[A + 1], b8 = K[A + 2];
+      const h = Math.sin(x * 12.9898 + zz * 78.233) * 43758.5453, f = h - Math.floor(h), o = kv(x, zz), m = o.p.length / 3; let r8 = K[A], g8 = K[A + 1], b8 = K[A + 2];
+      if (!stoz && r8 > g8 * 1.1) { const l = (r8 + g8 + b8) / 3; r8 = lerp(r8, l * 1.24, 0.65); g8 = lerp(g8, l * 1.02, 0.65); b8 = lerp(b8, l * 0.74, 0.65); }   // (bare soil: dry and dusty, not rust-red)
       const cel = stoz ? (n === 6 ? 3 : Math.floor(f * 3)) : (g8 > r8 * 1.04 ? 6 : 4) + (f < 0.5 ? 0 : 1), F = f * 97 % 6.283, D = r * (stoz ? 1.62 : 1.38), v = stoz ? Math.min((y - hi) * 0.72, r * 0.85) : 0, sred = stoz ? v > 0.45 : r > 1.1, k0 = stoz ? 1.02 : 1.1, k1 = stoz ? 1.2 : 1.1;
       const U = (cel % 4) * 0.25 + 0.125, V = (cel >> 2) * 0.5 + 0.25; let sx = 0, sz = 0;
       if (!stoz) { let a = 0, b = 0, c = 0, d = 0, e = 0; for (const q of R) { const u = P[q] - x, w = P[q + 2] - zz, hh = P[q + 1] - y; a += u * u; b += u * w; c += w * w; d += u * hh; e += w * hh; } const q = a * c - b * b; if (Math.abs(q) > 1e-6) { sx = (d * c - e * b) / q; sz = (e * a - d * b) / q; } }   // (the slope under it)
@@ -702,4 +703,69 @@
     return r;
   };
   LK.after = function (o) { if (after) after.call(this, o); zeleno(o.root); const z = zapis; zapis = null; if (z) try { if (z.polica) polica(o, z.polica); z.r.btPesek = pesek(o.root, z.sand, z.out); tla(o.root, z); } catch (e) { console.error('bathurst-tla:', e); } };
+})();
+
+/* The verge close up (27. 12. 2026): the public road's worn edge, dust and grit from the asphalt into the grass, broader where the cars run wide; the grass left
+   long and dry at the foot of the walls, where no mower reaches; bark, twigs and leaves under the gums. One computed picture, one material; the lines are the track's
+   own (T.w, T.br, T.bl) and the planted trees' places. Assumed: the edge 1.1-2.7 m wide, the grass at the wall up to 0.4 m high. */
+(function () {
+  'use strict';
+  if (typeof World === 'undefined' || !World.api) return;
+  const API = World.api, LK = (API.rbLook || {}).bathurst;
+  if (!LK) return;
+  const { lerp, sstep, clamp, rng } = API;
+  const robTex = () => {   // 512 x 512 px, 6.4 m along the road, seamless along: 0-127 the asphalt's edge (left: the asphalt), 128-383 the litter, 384-511 the grass at a wall's foot (right: the wall)
+    const W = 512, H = 512, D = new Uint8Array(W * H * 4), R = rng(2712);
+    const sum = (s) => { const n = W / s, m = H / s, G = Float32Array.from({ length: n * m }, R); return (x, y) => { const a = x / s, b = y / s, i = a | 0, j = b | 0, f = a - i, g = b - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), i1 = (i + 1) % n, j1 = (j + 1) % m;
+      return lerp(lerp(G[j * n + i], G[j * n + i1], u), lerp(G[j1 * n + i], G[j1 * n + i1], u), v) - 0.5; }; };
+    const A = sum(64), B = sum(16), C = sum(4), put = (x, y, c, a) => { x |= 0; y = ((y | 0) % H + H) % H; const k = (y * W + x) * 4, b = D[k + 3] / 255 * (1 - a), s = a + b; for (let e = 0; e < 3; e++) D[k + e] = clamp((c[e] * 255 * a + D[k + e] * b) / s, 0, 255); D[k + 3] = s * 255; };
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = A(x, y), b = B(x, y), c = C(x, y), k = (y * W + x) * 4; let K, al;
+      if (x < 128) { const u = x / 128, e = 0.42 + a * 0.5 + b * 0.55, g = sstep(0.34, 0.02, u + b * 0.2), f = 1 + b * 0.22 + c * 0.24; al = sstep(e + 0.2, e - 0.12, u) * sstep(0.98, 0.86, u) * (0.93 + c * 0.2); K = [[0.56, 0.45], [0.485, 0.43], [0.36, 0.385]].map(([p, q]) => lerp(p, q, g) * f); }
+      else if (x < 384) { const f = 1 + b * 0.3 + c * 0.3; al = clamp(0.55 + a * 0.5 + b * 0.7 + c * 0.3, 0, 0.82); K = [0.37 * f, 0.295 * f, 0.205 * f]; }
+      else { const u = (x - 384) / 128, f = 1 + b * 0.3 + c * 0.25; al = sstep(0.55 + b * 0.5 + a * 0.3, 0.95, u) * 0.6; K = [0.36 * f, 0.32 * f, 0.19 * f]; }
+      for (let e = 0; e < 3; e++) D[k + e] = clamp(K[e], 0, 1) * 255; D[k + 3] = clamp(al, 0, 1) * 255; }
+    for (let k = 0; k < 2600; k++) { const x = R() * R() * 100, y = R() * H, v = R() < 0.5 ? 0.33 + R() * 0.1 : 0.62 + R() * 0.16, c = [v * 1.03, v * 0.98, v * 0.9], r = R() < 0.85 ? 1 : 2; for (let j = 0; j < r; j++) for (let i = 0; i < r; i++) put(x + i, y + j, c, 0.85); }   // (grit)
+    const crta = (x, y, f, l, c, a, x0, x1) => { for (let j = 0; j < l; j++) { if (x < x0 || x >= x1) return; put(x, y, c, a * (1 - 0.4 * j / l)); x += Math.cos(f); y += Math.sin(f); } };
+    for (let k = 0; k < 260; k++) { const v = 0.8 + R() * 0.5; crta(126 - R() * R() * 80, R() * H, Math.PI + (R() - 0.5) * 1.8, 4 + R() * 9, R() < 0.6 ? [0.32 * v, 0.4 * v, 0.17 * v] : [0.6 * v, 0.55 * v, 0.33 * v], 0.8, 2, 127); }   // (the grass creeping back over the dust)
+    for (let k = 0; k < 1500; k++) { const v = 0.75 + R() * 0.55, b = R(); crta(132 + R() * 248, R() * H, R() * 6.283, b < 0.08 ? 16 + R() * 26 : 3 + R() * 6, b < 0.08 ? [0.66 * v, 0.58 * v, 0.47 * v] : b < 0.5 ? [0.5 * v, 0.37 * v, 0.23 * v] : [0.3 * v, 0.24 * v, 0.17 * v], 0.85, 130, 382); }   // (strips of bark, leaves)
+    for (let k = 0; k < 2300; k++) { const v = 0.72 + R() * 0.5, c = R() < 0.62 ? [0.67 * v, 0.6 * v, 0.36 * v] : [0.4 * v, 0.47 * v, 0.2 * v]; crta(511 - R() * R() * 60, R() * H, Math.PI + (R() - 0.5) * 1.1, 14 + R() * R() * 72, c, 0.9, 386, 512); }   // (the long grass, from the wall outwards)
+    const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 2; t.needsUpdate = true; return t;
+  };
+  const obcestje = (root, z) => {
+    const T = API.T, N = T.N, { n4 } = API.NR, gH = API.nrGround, M = new Map(), st = { rob: 0, trava: 0, listje: 0, kosi: 0 }, _q = {};
+    const kos = (x, zz) => { const k = Math.floor(x / 512) + ',' + Math.floor(zz / 512); let o = M.get(k); if (!o) M.set(k, o = { p: [], n: [], c: [], t: [], i: [] }); return o; };
+    const v = (o, x, y, zz, n, t, a, u, w) => { o.p.push(x, y, zz); o.n.push(n[0], n[1], n[2]); o.c.push(t[0], t[1], t[2], a); o.t.push(u, w); return o.p.length / 3 - 1; }, GOR = [0, 1, 0];
+    const trava = (i, s, d) => T.surface(T.query(T.px[i] + s * T.nx[i] * d, T.pz[i] + s * T.nz[i] * d, i, _q)) === 2;
+    const trak = (s, prerez, kaj) => {   // a strip along the lap: prerez(i) gives its two points [m out, height, alpha, tint, u] or null; a sample every 4 m, every 2 in bends and at its ends
+      let pr = null, po = null, pi = -1;
+      for (let i = 0; i <= N; i++) { const k = i % N, q = prerez(k); if (!q) { pr = null; continue; }
+        if (pr && i % 2 && Math.abs(T.k[k]) < 0.004 && i % 64 && prerez((k + 1) % N)) continue;
+        const o = kos(T.px[k - k % 64], T.pz[k - k % 64]), w = i * T.ds / 6.4, put = (o) => q.map(([d, y, a, t, u, n]) => v(o, T.px[k] + s * T.nx[k] * d, T.hy[k] + y, T.pz[k] + s * T.nz[k] * d, n || GOR, t, a, u, w));
+        if (pr) { const b = put(po); if (s > 0) po.i.push(pr[0], pr[1], b[1], pr[0], b[1], b[0]); else po.i.push(pr[0], b[1], pr[1], pr[0], b[0], b[1]); st[kaj] += (i - pi) * T.ds; pr = o === po ? b : put(o); } else pr = put(o);
+        po = o; pi = i; } };
+    for (const s of [-1, 1]) { const B = s > 0 ? T.br : T.bl, vg = (i, d) => { const h = z.vergeAt(i, s, d); return h > -5 ? h : 0; };
+      const izlet = new Float32Array(N); for (let i = 0; i < N; i++) { let e = 0; for (let j = -6; j < 26; j++) e = Math.max(e, sstep(0.004, 0.02, -s * T.k[(i - j + N) % N]) * sstep(26, 12, j)); izlet[i] = e; }   // (outside a bend and past it: the cars run wide there)
+      trak(s, (i) => { let a = T.w - 0.05; if (!trava(i, s, T.w + 0.15)) { a = T.w + T.curbW - 0.03; if (!trava(i, s, a + 0.2)) return null; }
+        const x = T.px[i], zz = T.pz[i], w = Math.min(1.1 + 0.9 * n4(x * 1.9 + s * 40, zz * 1.9) + 0.7 * izlet[i], B[i] - 0.15 - a); if (w < 0.3) return null;
+        const k = clamp(0.55 + 0.75 * n4(x * 1.1 + 70, zz * 1.1 + s * 30) + 0.35 * izlet[i], 0, 1), f = 0.93 + 0.18 * n4(x * 2.3, zz * 2.3 + 60), t = [f, f, f];
+        return [[a, vg(i, a) + 0.03, k, t, 0.004], [a + w, vg(i, a + w) + 0.035, k, t, 0.247]]; }, 'rob');
+      trak(s, (i) => { const b = B[i], a = Math.max(b - 1.15, T.w + 0.1); if (z.bk(i, s) !== 1 || b - a < 0.35 || !trava(i, s, b - 0.2) || !trava(i, s, a)) return null;
+        const x = T.px[i], zz = T.pz[i], h = 0.16 + 0.24 * n4(x * 2.1 + 15, zz * 2.1 + s * 80), k = clamp(0.35 + 0.95 * n4(x * 1.3 - 90, zz * 1.3 + s * 55), 0, 1), f = 0.9 + 0.2 * n4(x + 33, zz - 12), t = [f, f, f];
+        return [[a, vg(i, a) + 0.035, k, t, 1 - 0.247 * (b - a) / 1.15], [b + 0.08, vg(i, b) + h, k, t, 0.996]]; }, 'trava');
+    }
+    const seen = new Set(), m4 = new THREE.Matrix4(), e = m4.elements;   // the litter: two rings round the stem on the ground, thinning out
+    root.traverse((o) => { if (!o.isInstancedMesh || !o.geometry.attributes.uv || !o.geometry.attributes.uv.bt) return;
+      for (let j = 0; j < o.count; j++) { o.getMatrixAt(j, m4); const x = e[12] + o.position.x, zz = e[14] + o.position.z, h = Math.hypot(e[4], e[5], e[6]), key = Math.round(x * 4) + ',' + Math.round(zz * 4); if (h < 9 || seen.has(key)) continue; seen.add(key);
+        const q = API.nrNear(x, zz); if (q.i < 0 || q.d > 45 || q.dd < 1.6) continue; const f = n4(x * 7, zz * 7), r = Math.min(1.9 + h * 0.07 + f, q.dd - 0.25), G = kos(x, zz), w = f * 9, k = 0.8 + 0.2 * f, t = [k, k, k];
+        const at = (a, d, al) => { const X = x + Math.cos(a) * d, Z = zz + Math.sin(a) * d, gx = gH(X + 0.8, Z) - gH(X - 0.8, Z), gz = gH(X, Z + 0.8) - gH(X, Z - 0.8), l = Math.hypot(gx, 1.6, gz); return v(G, X, gH(X, Z) + 0.055, Z, [-gx / l, 1.6 / l, -gz / l], t, al, 0.5 + Math.cos(a) * d / r * 0.24, w + Math.sin(a) * d / 6.4); };
+        const c = at(0, 0, 1), A = [], C = []; for (let n = 0; n < 6; n++) { const a = f * 40 + n * 1.0472; A.push(at(a, r * 0.55, 0.85)); C.push(at(a + 0.2, r * (0.82 + 0.18 * Math.sin(n * 2.4 + f * 30)), 0)); }
+        for (let n = 0; n < 6; n++) { const b = (n + 1) % 6; G.i.push(c, A[b], A[n], A[n], A[b], C[b], A[n], C[b], C[n]); } st.listje++; } });
+    const tx = robTex(), mat = new THREE.MeshLambertMaterial({ map: tx, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); z.out.ownTex.push(tx);
+    for (const o of M.values()) { if (!o.i.length) continue; const g = new THREE.BufferGeometry(), F = (a, k) => new THREE.BufferAttribute(new Float32Array(a), k); g.setAttribute('position', F(o.p, 3)); g.setAttribute('normal', F(o.n, 3)); g.setAttribute('color', F(o.c, 4)); g.setAttribute('uv', F(o.t, 2)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(o.i), 1));
+      const m = new THREE.Mesh(g, mat); m.name = 'btObcestje'; m.renderOrder = -2; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); st.kosi++; st.tock = (st.tock || 0) + o.p.length / 3; }
+    return st;
+  };
+  const base = LK.extra, after = LK.after; let zapis = null;
+  LK.extra = function (ctx) { const r = (base ? base.call(this, ctx) : null) || {}; zapis = { out: ctx.out, vergeAt: ctx.vergeAt, bk: ctx.out.barKind, r }; return r; };
+  LK.after = function (o) { if (after) after.call(this, o); const z = zapis; zapis = null; if (z && z.vergeAt && z.bk) try { z.r.btObcestje = obcestje(o.root, z); } catch (e) { console.error('bathurst-obcestje:', e); } };
 })();
