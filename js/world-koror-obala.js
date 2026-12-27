@@ -83,18 +83,39 @@
       frond(b, lean, 0.92, 0, a, 0.33 + R() * 0.07, low ? 0.0 : 0.06 + R() * 0.03, low ? 0.16 : 0.1 + R() * 0.05, 0.05, k % 2 ? [0.15, 0.31, 0.09] : [0.2, 0.36, 0.11], [0.3, 0.41, 0.15]); }
     return b.geometry();
   }
+  /* ---- the scrub: the shared world's two low plants are the Alps' (dwarf pine, juniper: dark flat mats); here two shapes of the tropical shore instead ---- */
+  // one unit tall, one unit wide: a low dark heart and leaves over it in rings that lean out, light at the tips. broad: a rounded shrub of broad
+  // leaves; else a loose clump of long arching ones (the ferns and tall grasses at the wood's edge)
+  function scrubGeo(seed, broad) {
+    const b = new API.AB(), R = rng(seed), inn = [0, 0.1, 0], dark = broad ? [0.13, 0.24, 0.08] : [0.16, 0.27, 0.08], n = 6, lo = [], mid = [], hr = broad ? 0.4 : 0.24, hh = broad ? 0.62 : 0.4;
+    for (let k = 0; k < n; k++) { const a = k / n * TAU, c = Math.cos(a), s = Math.sin(a), r = hr * (0.85 + R() * 0.3); lo.push(b.v(c * r, -0.05, s * r, c * 0.8, 0.5, s * 0.8, dark.map(v => v * 0.7))); mid.push(b.v(c * r * 0.72, hh * (0.75 + R() * 0.25), s * r * 0.72, c * 0.45, 0.85, s * 0.45, dark)); }
+    const top = b.v(0, hh * 1.1, 0, 0, 1, 0, dark);
+    for (let k = 0; k < n; k++) { const j = (k + 1) % n; b.t(lo[k], lo[j], mid[j], inn); b.t(lo[k], mid[j], mid[k], inn); b.t(mid[k], mid[j], top, inn); }
+    const rings = broad ? [[11, 0.3, 0.14, 0.24, 0.12], [9, 0.22, 0.42, 0.24, 0.13], [6, 0.07, 0.66, 0.22, 0.13]] : [[11, 0.06, 0.12, 0.46, 0.05], [9, 0.04, 0.2, 0.34, 0.045]];
+    const c0 = broad ? [0.2, 0.36, 0.11] : [0.24, 0.38, 0.12], c1 = broad ? [0.34, 0.5, 0.17] : [0.42, 0.5, 0.2];
+    rings.forEach(([m, r, y, l, w], q) => { for (let k = 0; k < m; k++) {   // a leaf: a kite from its foot over its widest place to the tip
+      const a = (k + q * 0.5 + (R() - 0.5) * 1.1) / m * TAU, c = Math.cos(a), s = Math.sin(a), L1 = l * (0.6 + R() * 0.8), v = 0.74 + R() * 0.46, up = broad ? 0.1 + R() * 0.1 : 0.42 + R() * 0.3, dn = broad ? -0.02 : -0.14 - R() * 0.12;
+      const y0 = y + (R() - 0.5) * 0.2, lt = c0.map(x => x * v), tp = c1.map(x => x * v), at = (t, h, o, col) => b.v(c * (r + L1 * t) - s * o, y0 + h, s * (r + L1 * t) + c * o, c * 0.35, 0.93, s * 0.35, col);
+      const i0 = at(0, 0, 0, dark), i1 = at(0.5, up, w, lt), i2 = at(0.5, up, -w, lt), i3 = at(1, up + dn, 0, tp), under = [c * (r + L1 * 0.4), y0 - 2, s * (r + L1 * 0.4)];
+      b.t(i0, i1, i2, under); b.t(i1, i3, i2, under); } });
+    return b.geometry();
+  }
   const geo0 = L.treeGeo, tree0 = L.tree; let first = 0;
-  L.treeGeo = () => { const a = geo0 ? geo0() : []; first = a.length; return a.concat([palmGeo(7341, 0.14)]); };
+  L.treeGeo = () => { const a = geo0 ? geo0() : []; first = a.length; return a.concat([palmGeo(7341, 0.14), scrubGeo(7352, true), scrubGeo(7353, false)]); };
   let blds = [];
   const nearHouse = (x, z) => { for (const b of blds) { const dx = x - b.x, dz = z - b.z; if (dx * dx + dz * dz < 26 * 26) return true; } return false; };
   const palm = (r2, r3, r4) => { const h = 7 + r4 * 8; return [h, h * (0.92 + r2 * 0.2), [0.92 + r3 * 0.16, 0.94 + r4 * 0.12, 0.9 + r2 * 0.1]]; };
-  L.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
+  const scrub = (t, r2, r3, r4, own) => {   // (the mats' places; the sizes of a shrub, not of a mat: higher and not as wide)
+    if (t[0] !== 1 && t[0] !== 2) return t; const b = t[0] === 1, h = b ? 1.2 + r4 * 1.6 : 0.8 + r4 * 0.8, w = b ? 2.2 + r2 * 2.4 : 1.6 + r2 * 1.4;
+    return [own + first + (b ? 1 : 2), h, w, [0.88 + r3 * 0.26, 0.9 + r4 * 0.2, 0.86 + r2 * 0.24]]; };
+  const tree1 = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
     if (tree0) { const t = tree0(x, z, c, sp, hgt, wid, col, r2, r3, r4, own); if (!t) return null; [sp, hgt, wid, col] = t; }
     const y = caGround(x, z), sea = API.VR.sea, up = sea === null ? 99 : y - sea, dd = vrDist(x, z);
     if (dd < 7) return [sp, hgt, wid, col];
     if (c === 0 ? (up < 6 || nearHouse(x, z)) && r3 < 0.62 : c !== 4 && sp === 0 && ((up < 3.5 && r2 < 0.3) || (r2 < 0.45 && nearHouse(x, z)))) { const p = palm(r2 > 0.45 ? r2 : r2 * 2, r3, r4); return [own + first, p[0], p[1], p[2]]; }
     return [sp, hgt, wid, col];
   };
+  L.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => { const t = tree1(x, z, c, sp, hgt, wid, col, r2, r3, r4, own); return t && scrub(t, r2, r3, r4, own); };
   const pre0 = L.pre;
   L.pre = function (k) { if (pre0) pre0.call(this, k); blds = k.blds || []; };
 
@@ -240,6 +261,40 @@
     for (const b of blds) if (b.kind !== 1 && Math.hypot(b.x - x, b.z - z) < b.L * 0.5 + 9) { e = Math.max(e, sstep(b.L * 0.5 + 9, b.L * 0.5 + 4, Math.hypot(b.x - x, b.z - z))); }
     shd.set(key, e); return e;
   };
+
+  /* ---- the patches of grass, gravel and soil on the verges ---- */
+  // the chase camera's files lay them as fans round a middle with a hard rim in one colour (js/world-chase-bt6.js soil: the rim's colour is made
+  // from the middle's): pale and brown polygons on the green, all along the road. Here, while Koror's own layers are built, each such triangle goes
+  // to a see-through mesh instead, its colour strongest in the middle and gone at the rim: worn grass and bare spots without an outline. The
+  // same places and triangles, no new draws of chance. (Wrapped when a world is built, L.pre: only then are all the files chained.)
+  // their low bushes (dark flat cones) and tufts (green cones) in Koror's shapes: a small rounded shrub of leaves, a spray of blades; the same places, one draw of chance each as theirs
+  const fan = (g, x, y, z, r0, r1, h, n, wd, col, rot, up) => { const under = [x, y - 3, z], ix = Math.round(x * 7), iz = Math.round(z * 7);
+    for (let i = 0; i < n; i++) { const q = API.rpHash(ix + 5 * i, iz - i), p = API.rpHash(iz - 3 * i, ix + i), a = rot + (i + (q - 0.5) * 0.7) / n * TAU, c = Math.cos(a), s = Math.sin(a), l = r1 * (0.75 + 0.5 * p), b = wd * (0.8 + 0.4 * q), f = 0.95 + 0.4 * q, u = [c * 0.45, 0.87, s * 0.45], lo = [col[0] * 0.6, col[1] * 0.64, col[2] * 0.58];
+      g.triON([x + c * r0 - s * b, y - 0.03 + up, z + s * r0 + c * b], [x + c * r0 + s * b, y - 0.03 + up, z + s * r0 - c * b], [x + c * l, y + h * (1.05 - 0.45 * p), z + s * l], u, u, u, under, lo, lo, [col[0] * f, col[1] * f, col[2] * f]); } };
+  const blades = (g, x, y, z, w, h, col, R) => fan(g, x, y, z, 0, w * 1.15, h, 5, w * 0.24, col, R() * TAU, 0);
+  const lowBush = (g, x, y, z, w, h, col, R) => { const rot = R() * TAU, k = API.rpHash(Math.round(x * 7), Math.round(z * 7)), c = [lerp(col[0], 0.27, 0.55 * k + 0.25), lerp(col[1], 0.45, 0.55 * k + 0.25), lerp(col[2], 0.15, 0.55 * k + 0.25)], m = 0.8 + k * 0.5;
+    fan(g, x, y, z, w * 0.12, w * m, h * 0.7, 6, w * 0.3, c.map(v => v * 0.82), rot, 0); fan(g, x, y, z, 0, w * m * 0.55, h * 1.25, 4, w * 0.26, c, rot + 0.5, h * 0.25); };
+  const isRim = (c, r) => Math.abs(r[0] - c[0] * 0.9 - 0.05) + Math.abs(r[1] - c[1] * 0.9 - 0.07) + Math.abs(r[2] - c[2] * 0.9 - 0.03) < 1e-6;
+  const softly = (build) => function (k) {
+    const seen = new Set(), B = new Map(), Ch = API.Chunks, S0 = k.scen;
+    const soft = (g) => { if (seen.has(g)) return g; seen.add(g); const triO = g.triO;
+      g.triO = function (a, b, c, col, inn, cb, cc, ...uv) {
+        if (!(cb && cb === cc && isRim(col, cb))) return triO.call(this, a, b, c, col, inn, cb, cc, ...uv);
+        const key = Math.floor(a[0] / 600) + ',' + Math.floor(a[2] / 600); let q = B.get(key); if (!q) B.set(key, q = { P: [], C: [] });
+        const up = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) >= 0, V = up ? [a, b, c] : [a, c, b];
+        for (const v of V) { q.P.push(v[0], v[1], v[2]); q.C.push(col[0], col[1], col[2], v === a ? 0.62 : 0); } };
+      return g; };
+    API.Chunks = class extends Ch { get(x, z) { return soft(super.get(x, z)); } };
+    k.scen = { __proto__: S0, get: (x, z) => soft(S0.get(x, z)) };
+    const BT = API.chaseBt || {}, bu = BT.bush, sn = BT.snop; BT.bush = lowBush; BT.snop = blades;
+    try { build.call(this, k); } finally { API.Chunks = Ch; k.scen = S0; BT.bush = bu; BT.snop = sn; for (const g of seen) delete g.triO; }
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    for (const q of B.values()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(q.P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(q.C, 4)); g.computeVertexNormals();
+      const m = new THREE.Mesh(g, mat); m.name = 'rob-mehko'; m.userData.lj = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); k.root.add(m); }
+    k.out.robKoror = { mreze: B.size };
+  };
+  const pre1 = L.pre;
+  L.pre = function (k) { if (pre1) pre1.call(this, k); const all = L.extra, one = softly(all); L.extra = function (e) { L.extra = all; return one.call(this, e); }; };
 
   const extra0 = L.extra;
   L.extra = function (k) {

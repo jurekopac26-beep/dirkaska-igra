@@ -131,12 +131,15 @@
 
   // the laid ground on a 5 m grid over each ring and the skirt beyond it, where it stands above the game's
   function land(scen) {
-    const S = 5; TRI.clear();
+    const S = 5; TRI.clear(); let EDGE0 = 0; while (EDGE0 > -SKIRT && lerp(SHORE, DEEP, sstep(0, SKIRT, -EDGE0)) > 0) EDGE0 -= 0.05;   // (where the skirt goes under the water)
     for (const R of LAND) {
       const X = R.p.filter((_, i) => !(i & 1)), Z = R.p.filter((_, i) => i & 1), x0 = Math.min(...X) - SKIRT - S, z0 = Math.min(...Z) - SKIRT - S;
       const nx = Math.ceil((Math.max(...X) + SKIRT + S - x0) / S) + 1, nz = Math.ceil((Math.max(...Z) + SKIRT + S - z0) / S) + 1, V = [];
       for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
-        const x = x0 + i * S + (rpHash(i, j) - 0.5) * 1.5, z = z0 + j * S + (rpHash(j, i + 50) - 0.5) * 1.5, sd = shore(R, x, z), v = [x, 0, z]; V.push(v); v.sd = sd;
+        let x = x0 + i * S + (rpHash(i, j) - 0.5) * 1.5, z = z0 + j * S + (rpHash(j, i + 50) - 0.5) * 1.5, sd = shore(R, x, z);
+        // a corner of the grid near the waterline is moved onto it: the water's edge then runs along the grid's sides, not in 5 m teeth across them
+        if (Math.abs(sd - EDGE0) < S * 0.62) { const gx = shore(R, x + 0.5, z) - shore(R, x - 0.5, z), gz = shore(R, x, z + 0.5) - shore(R, x, z - 0.5), g = Math.hypot(gx, gz); if (g > 0.5) { x -= gx / g * (sd - EDGE0); z -= gz / g * (sd - EDGE0); sd = shore(R, x, z); } }
+        const v = [x, 0, z]; V.push(v); v.sd = sd;
         if (sd < -SKIRT - 9) continue;   // (out in the water)
         const n = vrNear(x, z); v[1] = landY(R, x, z, sd); v.over = v[1] > caGround(x, z) + 0.05 && !(n.i >= 0 && n.dd < 1);
         const k = 0.9 + 0.2 * rpHash(i + 9, j + 4), c = sd < 0 ? mix(SAND, WET, sstep(0, 4, -sd)) : mix(SAND, GRASS, sstep(1, 5, sd)), q = sd > 4 ? 0.7 * rpHash(Math.floor(x / 17) + 3, Math.floor(z / 17) + 7) * rpHash(i + 31, j + 17) : 0; v.c = mix(c, DRY, q).map(a => a * k);
@@ -146,7 +149,10 @@
       for (let j = 0; j + 1 < nz; j++) for (let i = 0; i + 1 < nx; i++) {
         const a = V[j * nx + i], b = V[j * nx + i + 1], c = V[(j + 1) * nx + i], d = V[(j + 1) * nx + i + 1];
         if (!(a.c && b.c && c.c && d.c) || Math.max(a.sd, b.sd, c.sd, d.sd) < -SKIRT || !(a.over || b.over || c.over || d.over)) continue;
-        scen.get(a[0], a[2]).quadUp(a, b, d, c, [a.c, b.c, d.c, c.c]); keep(a, b, d); keep(a, d, c);
+        // (split along the waterline, not across it)
+        const off = (v) => Math.min(S, Math.abs(v.sd - EDGE0));
+        if (off(b) + off(c) < off(a) + off(d) - 0.5) { scen.get(a[0], a[2]).quadUp(b, d, c, a, [b.c, d.c, c.c, a.c]); keep(b, d, c); keep(b, c, a); }
+        else { scen.get(a[0], a[2]).quadUp(a, b, d, c, [a.c, b.c, d.c, c.c]); keep(a, b, d); keep(a, d, c); }
       }
     }
   }
@@ -257,6 +263,12 @@
     }
     return out;
   }
+  // one stone of the edge: broader at its foot, its corners and its top uneven (no box: a row of equal boxes read as a kerb); as many faces as a box without its floor
+  function rock(g, x, z, su, y0, y1, sv, r, col, top, k) {
+    const c = Math.cos(r), s = Math.sin(r), h = (n) => rpHash(k * 13 + n, Math.round(x)) - 0.5, off = h(20) * 0.3, F = [], T4 = [];
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b], q) => { const p = (f, y, e) => { const u = a * su / 2 * (f + h(q + e) * 0.3), v = b * sv / 2 * (f + h(q + e + 4) * 0.34) + off; return [x + c * u - s * v, y, z + s * u + c * v]; }; F.push(p(1.16, y0, 0)); T4.push(p(0.88, y1 + h(q + 12) * 0.16, 8)); });
+    const m = [x, (y0 + y1) / 2, z]; for (let q = 0; q < 4; q++) { const j = (q + 1) % 4; g.quadO(F[q], F[j], T4[j], T4[q], col.map(v => v * (0.94 + h(q + 16) * 0.2)), m); } g.quadO(T4[0], T4[1], T4[2], T4[3], top, m);
+  }
   // the stone edge: a stone about every 1.3 m where the bank's ground goes under the water, its top 0.3-0.45 m above it; none where the land goes on
   function edge(scen, R) {
     let n = 0;
@@ -273,7 +285,7 @@
         const u = p[k], v = p[k + 1]; if (!u || !v) continue;
         const l = Math.hypot(v[0] - u[0], v[1] - u[1]); if (l > 3) continue;
         const x = (u[0] + v[0]) / 2, z = (u[1] + v[1]) / 2, c = 0.86 + R() * 0.28, top = 0.3 + R() * 0.15;
-        box(scen.get(x, z), x, SEA - 0.7, z, l * 1.04, top + 0.7, 0.75 + R() * 0.25, Math.atan2(v[1] - u[1], v[0] - u[0]) + (R() - 0.5) * 0.12, ROCK.map(q => q * c), ROCK_TOP.map(q => q * c), true); n++;
+        rock(scen.get(x, z), x, z, l * (1.02 + 0.36 * rpHash(k, 71 + sg)), SEA - 0.7, SEA + top, 0.75 + R() * 0.25, Math.atan2(v[1] - u[1], v[0] - u[0]) + (R() - 0.5) * 0.12 + (rpHash(k, 73 + sg) - 0.5) * 0.3, ROCK.map(q => q * c), ROCK_TOP.map(q => q * c), k * 2 + (sg > 0 ? 1 : 0)); n++;
       }
     }
     return n;
