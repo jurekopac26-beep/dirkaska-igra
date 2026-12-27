@@ -96,6 +96,8 @@ Monte Carlo je zamrznjena proga, ki jo veja izrecno vključi: ali dobi novo svet
 | Zürich, Švica (400 m) | NIZKA, dan | [prej / potem](svetloba/zurich-400m-nizka.webp) |
 | Monte Carlo, Monako (1200 m) | zamrznjena, vključena v vejo: odločitev uporabnika | [prej / potem](svetloba/monaco-1200m-dan.webp) |
 | Jezero Ring (600 m) | zamrznjena: brez razlike | [prej / potem](svetloba/jezero-600m-zamrznjena.webp) |
+| Zürich, Švica (700 m) | dež, popravek luž: `main` s svežnjem 4, pred popravkom, po popravku | [trije izrezi](svetloba/zurich-700m-luze-popravek.webp) |
+| Koror, Palau (700 m) | dan, popravek sence palme: pred, po | [prej / potem](svetloba/koror-700m-palma-popravek.webp) |
 
 ## Cesta (`grafika/cesta-b-2512`)
 
