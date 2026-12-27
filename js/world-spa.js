@@ -54,7 +54,7 @@
     } else if (kind === 1) {   // (10 faces)
       aTier(b, 0, 0.1, 0, 0.18, 0.52, 5, sh(sp, 0.66), sh(spT, 1.2), 0.3); aTier(b, 0, 0.5, 0, 0.11, 0.5, 5, sh(sp, 0.8), sh(spT, 1.3), 1.1);
     } else {   // (40 faces)
-      aTrunk(b, 0, -0.02, 0, 0.022, 0.66, 3, [0.9, 0.9, 0.86], 0.016);
+      for (const [y, h, k, a, z] of [[-0.02, 0.09, 0.3, 0.025, 0.022], [0.07, 0.17, 0.9, 0.022, 0.0205], [0.24, 0.025, 0.22, 0.021, 0.021], [0.265, 0.13, 0.94, 0.0205, 0.019], [0.395, 0.02, 0.26, 0.0195, 0.0195], [0.415, 0.225, 0.9, 0.019, 0.016]]) aTrunk(b, 0, y, 0, a, h, 3, [k, k, k * 0.955], z);   // the bark: dark and rough at the foot, white above with dark bands
       const be = [0.36, 0.52, 0.2]; aPuff(b, 0, 0.68, 0, 0.19, 1.3, be, R, 0.3, 0.6, 1.3); aPuff(b, 0.06, 0.52, 0.04, 0.14, 1.1, sh(be, 1.08), R, 0.25, 0.6, 1.3, -0.4);
     }
     return b.geometry();
@@ -76,6 +76,16 @@
     const g = x.createLinearGradient(0, 200, 0, 256); g.addColorStop(0, 'rgba(92,84,66,0)'); g.addColorStop(1, 'rgba(92,84,66,0.62)'); x.fillStyle = g; x.fillRect(0, 200, W, 56);
     x.fillStyle = 'rgba(44,44,42,0.85)'; x.fillRect(0, 128, 4, 128); x.fillStyle = 'rgba(255,255,255,0.5)'; x.fillRect(4, 128, 2, 110);
     const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+  }
+  function spaRobnikTex() {   // the kerbs, 8 m (eight painted blocks of 1 m) by the whole width: concrete where the paint has worn off along the road side, dark rubber rubbed on lengthwise, dirt towards the grass
+    const W = 128, H = 1024, B = 128, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), r = rng(4521);
+    for (let k = 0; k < 8; k++) { const t = 0.93 + r() * 0.07, q = k % 2 ? [240, 237, 229] : [204, 52, 42]; x.fillStyle = 'rgb(' + q.map(v => Math.round(v * t)).join(',') + ')'; x.fillRect(0, k * B, W, B); }
+    const po = (y, h, f) => { for (const q of [-H, 0, H]) if (y + q < H && y + q + h > 0) f(y + q); };   // (tileable along the road)
+    for (let k = 0; k < 150; k++) { const a = Math.pow(r(), 2.2) * W * 0.8, l = 2 + r() * 7, h = 6 + r() * 34, y = r() * H; x.fillStyle = 'rgba(158,152,140,' + (0.3 + r() * 0.45).toFixed(2) + ')'; po(y, h, (v) => x.fillRect(a, v, l, h)); }   // chipped paint
+    for (let k = 0; k < 46; k++) { const a = W * (0.04 + 0.66 * r()), l = 3 + r() * 9, h = 90 + r() * 330, y = r() * H; po(y, h, (v) => { const g = x.createLinearGradient(0, v, 0, v + h), m = 0.1 + r() * 0.22; g.addColorStop(0, 'rgba(30,30,32,0)'); g.addColorStop(0.5, 'rgba(30,30,32,' + m.toFixed(2) + ')'); g.addColorStop(1, 'rgba(30,30,32,0)'); x.fillStyle = g; x.fillRect(a, v, l, h); }); }   // rubber
+    for (let k = 0; k < 8; k++) { x.fillStyle = 'rgba(48,44,40,0.55)'; x.fillRect(0, k * B, W, 3); }   // the joints
+    const g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(70,66,60,0.38)'); g.addColorStop(0.12, 'rgba(70,66,60,0)'); g.addColorStop(0.7, 'rgba(74,70,48,0)'); g.addColorStop(1, 'rgba(74,70,48,0.6)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    const t = new THREE.CanvasTexture(c); t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
   function spaAtlas(names) {   // text boards (4 x 16 cells of 256 x 64): the braking boards 300-100 m, DRS, the corner names, banners
     if (spaATex) spaATex.dispose();
@@ -184,7 +194,8 @@
        kerbs (256 m chunks, culled; the grass verges at the end) ---- */
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
     const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }); out.asphaltMat = aMat;
-    const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), cMat = new THREE.MeshLambertMaterial({ map: tex.curb, vertexColors: true });
+    const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), cMat = new THREE.MeshLambertMaterial({ map: ownTex(spaRobnikTex()), vertexColors: true }); cMat.userData.wet = true;   // (userData.wet: darker in the rain)
+   
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const kerb = [new Uint8Array(N), new Uint8Array(N)];   // inside of every bend, outside in the tighter ones
     for (let i = 0; i < N; i++) if (T.curb[i]) { const k = T.k[i]; for (const side of [-1, 1]) { const inside = side * k > 0; if (inside || Math.abs(k) > 1 / 70) kerb[side2(side)][i] = 1; } }
@@ -201,12 +212,13 @@
         const i = ii % N, v = ii * ds / tileL;
         const r = gr.row(offs.map(o => Pt(i, o, 0.02)), offs.map(o => shade(i, o)), offs.map(o => [(o + w) / tileL, v]));
         if (pr >= 0) gr.link(pr, r, 0, offs.length - 1); pr = r;
-        const wl = [0.95, 0.95, 0.92], l = gl.row([Pt(i, -w + 0.2, 0.034), Pt(i, -w + 0.5, 0.034), Pt(i, w - 0.5, 0.034), Pt(i, w - 0.2, 0.034)], [wl, wl, wl, wl]);
+        const crta = (o, q) => { const u = 0.93 - 0.2 * crH(ii % N, o > 0 ? 1 : 2, 58 + q) - 0.3 * Math.exp(-Math.pow((T.gl || T.rl)[i] - o, 2) / 3); return [u, u, u * 0.965]; };   // (the edge lines: greyer in patches, and dark where the cars run over them)
+        const l = gl.row([Pt(i, -w + 0.2, 0.034), Pt(i, -w + 0.5, 0.034), Pt(i, w - 0.5, 0.034), Pt(i, w - 0.2, 0.034)], [crta(-w, 0), crta(-w, 1), crta(w, 1), crta(w, 0)]);
         if (pl >= 0) { gl.link(pl, l, 0, 1); gl.link(pl, l, 2, 3); } pl = l;
         for (const side of [-1, 1]) {
           const si = side2(side);
           if (kerb[si][i]) {   // red/white kerb in 1 m blocks: a sloped inner edge, a flat top, a low outer lip; a run's first and last 2 m ramp up from the road, and the paint is dulled here and there
-            const cw = T.curbW, pf = [[w - 0.02, 0.035], [w + 0.14, 0.078], [w + cw - 0.12, 0.085], [w + cw + 0.02, 0.03]], vv = ii * ds / 2;
+            const cw = T.curbW, pf = [[w - 0.02, 0.035], [w + 0.14, 0.078], [w + cw - 0.12, 0.085], [w + cw + 0.02, 0.03]], vv = ii * ds / 8;
             const kon = kerb[si][(i + 1) % N] && kerb[si][(i + N - 1) % N] ? 1 : 0, um = 0.97 - 0.12 * clamp(P.n3(Pt(i, side * w, 0)[0] * 3, Pt(i, side * w, 0)[2] * 3) + 0.4, 0, 1), sh = [0.8, 1, 1, 0.74].map(k => [k * um, k * um, k * um * 0.985]), us = [0, 0.1, 0.92, 1], o = side > 0 ? [0, 1, 2, 3] : [3, 2, 1, 0];
             const rk = gk.row(o.map(k => Pt(i, side * pf[k][0], kon ? pf[k][1] : 0.03 + (pf[k][1] - 0.03) * 0.08)), o.map(k => sh[k]), o.map(k => [us[k], vv]));
             if (pk[si] >= 0) gk.link(pk[si], rk, 0, 3); pk[si] = rk;
@@ -921,6 +933,7 @@
     }
     if (World.rastje) out.rastje = World.rastje.barve(def, { tla: gMat, drevesa: tMat, chunks: tk.concat(tf), trava: { lc: nrLC, dist: nrDist, gcol: nrGCol, avg: gMat.map.avgCol,
       x0: G.x0, z0: G.z0, x1: G.x0 + G.ntx * NRC * NRT, z1: G.z0 + G.ntz * NRC * NRT } });   // (Realizem G0: the measured colours, js/world-rastje.js)
+    if (out.rastje && out.rastje.drevesa) for (const t of tk) { const m = out.rastje.drevesa, a = t.base.attributes.color, q = a.array; for (let k = 0; k < q.length; k += a.itemSize) if (q[k + 1] <= q[k]) for (let e = 0; e < 3; e++) q[k + e] /= m[e]; a.needsUpdate = true; }   // (the measured colour is the leaves': the bark keeps its own, not a pink one)
     for (const t of tk) t.addTo(root, true);
     for (const t of tf) t.addTo(root, false);
 

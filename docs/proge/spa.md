@@ -48,3 +48,7 @@ Prava proga v Belgiji v pravem merilu: krog meri 7,0 km (uradno 7,004 km), dva k
   - Tla pod smrekami so rjava od iglic, pod bukvami svetlejša od listja, vmes je mah. Prej se je rjava množila z zeleno sliko trave in je bila videti kot travnik.
   - Gozdni rob: pas višje, suhe trave in praproti med travnikom in drevesi; košeni pas za ograjo je pri gozdu manj izrazit.
   - Travniki: seneni so bolj rumeni, vlažni temnejši.
+- **Krog videza 5: materiali od blizu** (27. 12. 2026; samo videz v `js/world-spa.js`; mere in lega robnikov, os, višine, ograje in vožnja so nespremenjene). Obraba in lubje so ocena brez fotografije, preveri jih krog 2:
+  - Robniki imajo svojo sliko (`spaRobnikTex`, 8 m z osmimi polji): ob cesti se kruši barva do betona, po dolžini so sledi gum, med polji stiki, ob travi umazanija. V dežju potemnijo kot cesta (`userData.wet`), malo bolj kot prej.
+  - Beli robni črti sta mestoma sivi, temnejši tam, kjer čez njiju teče idealna linija.
+  - Debla: podnebni množilnik listja je obarval tudi lubje (breze so bile rožnate, bukve vijolične); lubje zdaj ohrani svojo barvo. Breza ima temno, razpokano dnišče in temne pasove na belem deblu (na NIZKI do ~1 % več oglišč, klici enaki).
