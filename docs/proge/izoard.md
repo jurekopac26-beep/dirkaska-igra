@@ -113,6 +113,20 @@ Odločitev uporabnika (4 B). Slika pred | po: `docs/slike/izoard/serpentina-1080
 - **Zemljevid v meniju** je pri serpentini narisan znova. Prelet, posnetek ovinka in široka slika v meniju so še s staro serpentino.
 - **Risanje**: 171 klicev in 405 tisoč oglišč na sličico (pred serpentino 181 in 436), največ 216 in 486 tisoč (prej 252 in 557).
 
+## Tretja faza: pregled vse proge s kamero za avtom (24. 12. 2026)
+Prenesena 27. 12. z veje `proge/izoard-faza-3-2412` (ni bila na `main`), samo datoteke te proge. Samo risanje: os, višine, širina ceste, trki in vožnja so enaki.
+- **Svetli klini zemlje ob koncih zidov** (`bkEnd`; na tej veji ga nastavi `js/world-izoard-obcestje.js`): kjer se brežina konča ob zidu, je do vrha zidu štrlel 3,2–4,2 m visok svetel trikotnik (npr. 1755, 3708, 3771, 4170, 4702 m). Zdaj gre čez samo venec zidu. Slika: `docs/slike/izoard/zid-klin-4150-pred-po.webp`.
+- **Višine stavb po BD TOPO** (sloj `batiment`, `hauteur` = tla do žleba) so v podatkih proge (`bld`): velika hiša pri ~3930 m 9,2 m (v viru dve nadstropji), njena sosednja 2,7 m, stavbi na prelazu 4,6 in 3,8 m, koča pri (115, 331) 2,8 m. Stavba pri (992, 1906) ostane brez višine: v viru je 1,6 m, kar se ne ujema z njegovo višino strehe. **Narisane še niso**: igra riše 3,2 m (velika hiša 6,2 m), dokler skupna `js/world-prelaz.js` ne dobi `bldH` z veje faze 3. Tako bi bilo videti: `stavbe-visine-4000-pred-po.webp`, `stavbe-visine-4900-pred-po.webp`.
+- **Ni preneseno**: odstranitev pete stavbe (vprašanje v zadnjem razdelku) in golden.
+- **Odprto, ni popravljeno**:
+  - majhen klin terena pri ograji ~163–170 m D in visoka strma ploskev 20–30 m od ceste pri 160–180 m;
+  - temne strme stene pri 350 in 3850–3900 m, svetlo rumen teren ob zidu pri 2800–2900 m;
+  - vzorec na zgornjem robu prečke vrat START in CP2 (skupna koda);
+  - zidovi so proti OpenStreetMap zamaknjeni za ~4–5 m (cesta v igri je širša, zato ni dokazana napaka);
+  - stavbe nad 200 m od ceste po višini niso primerjane.
+- **Parkirišča ob cesti** ostanejo, kot so (odločitev O-23-33, izbira B).
+- **Vprašanje za uporabnika, prizidek ob veliki hiši** (~3930 m, lahka gradnja, 8,7 m) je v BD TOPO, v igri ga ni. **A** doda se (priporočeno; nova stavba ima tudi trk, a je za ograjo); **B** ostane brez. Slika zdaj: `stavbe-visine-4000-pred-po.webp`.
+
 ## Rob ceste (27. 12. 2026, krog videza 1: obcestje)
 Samo risanje (`js/world-izoard-obcestje.js`); vožnja, os, višine, bankina in ograje so enake. Slike pred in potem: veja `slike/izoard-2712`.
 - **Prej**: ob asfaltu enakomeren rjav pas z ostrim robom, na bankini ostro izrezane sive, rumene in oranžne lise (skupna datoteka `js/world-chase-bt46.js`; to je izvor lis, ki je bil prej odprto vprašanje) in rumeni stožci trave.
