@@ -4,3 +4,7 @@ Levo prej (`09a10dd23`), desno potem (`3d5e08439`), kamera za avtom, 440, 1500, 
 
 - `primerjava-dan.jpg`: suho
 - `primerjava-dez.jpg`: dež
+
+## Krog 3 (svetloba, sence, drobni detajli)
+
+`krog3-dan.jpg` in `krog3-dez.jpg`: levo krog 2 (`3d5e08439`), desno krog 3 (`bccf48b6b`), iste štiri točke (440, 1500, 2700, 3500 m), kamera za avtom.
