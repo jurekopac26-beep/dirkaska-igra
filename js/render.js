@@ -3676,6 +3676,7 @@ const Render = (function () {
     tierNow = tier == null ? 2 : tier;
     if (World.begin) { World.begin(scene, track, tex, { density, tier, season: atmos.season }); while (World.step()) yield; }   // (its pieces one by one: World.build below takes the world they made)
     world = World.build(scene, track, tex, { density, tier, season: atmos.season });   // (a world may paint itself for the season: Vršič; tier: the graphics detail level, see World's LOD)
+    if (EXT.svet) EXT.svet.tier(tierNow, scene);   // (quality low keeps main's own shader: js/render-svetloba.js)
     if (track.open && world.root) farSigns(world.root);   // (the signs' own picture meshes: the far beam whole)
     yield;
     if (World.zaslon) { const Z = World.zaslon.build(world, track, tierNow);   // (the big screen by the main grandstand, js/world-zaslon.js; its live picture: zaslonFeed)

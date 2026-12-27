@@ -50,7 +50,8 @@
     CLD: 0.85, CLD_R: 0.7,                         // how much of the sun's light the rain clouds spread over the sky, the rain (0 .. 1) from which on
     FLOOR: 0.205, CRV: 0.2,                        // the darkest a surface outdoors is (0 none), the film's curve on the finished picture (quality high; 0 none)
   };
-  const debug = { on: null };   // (null: as the track says; 0, 1: the harness and the tests)
+  let lowT = false;   // (the world was built at quality low: tier(), below)
+  const debug = { on: null, low: null };   // (null: as the track says, as the quality says; 0, 1: the harness and the tests)
   const real = (def) => !!def && ((!def.test && !def.pending) || PLUS.has(def.id));
   const on = (def) => debug.on != null ? !!debug.on && !!def : real(def);
   const uK = { value: new THREE.Vector4(0, 0, 0, 0) }, uT = { value: new THREE.Vector4(0, 0, 0, 0) }, uF = { value: 0 }, uF0 = { value: 0 }, uC = { value: 0 };
@@ -59,24 +60,40 @@
   {
     const L = THREE.ShaderLib.lambert, sum = 'vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;', em = '#include <emissivemap_fragment>', fg = '#include <fog_fragment>', C = THREE.ShaderChunk;
     if ([sum, em, fg].every((q) => L.fragmentShader.split(q).length === 2)) {
-      L.fragmentShader = '#define SV_LAM\nuniform vec4 uSvK;\nuniform vec4 uSvT;\nuniform float uSvF;\n' + L.fragmentShader.replace(em, em + '\n' +
+      L.fragmentShader = '#define SV_LAM\nuniform vec4 uSvK;\nuniform vec4 uSvT;\nuniform float uSvF;\n' + L.fragmentShader.replace(em, em + '\n#ifndef SV_LOW\n' +
         '\tif ( uSvF > 0.0 ) {\n' +
         '\t\tfloat svL = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) ) + 0.002, svQ = svL * svL;\n' +
         '\t\tdiffuseColor.rgb = ( diffuseColor.rgb + 0.002 ) * ( sqrt( sqrt( svQ * svQ + uSvF ) ) / svL );\n' +
-        '\t}').replace(sum,
-        'if ( uSvK.a > 0.0 ) {\n' +
+        '\t}\n#endif').replace(sum,
+        '\n#ifndef SV_LOW\n\tif ( uSvK.a > 0.0 ) {\n' +
         '\t\tvec3 svH = reflectedLight.indirectDiffuse, svD = reflectedLight.directDiffuse;\n' +
         '\t\treflectedLight.directDiffuse = mix( svD, sqrt( svH * svH + svD * diffuseColor.rgb * uSvK.rgb ) - svH, uSvK.a );\n' +
-        '\t}\n\t' + sum);
+        '\t}\n#endif\n\t' + sum);
       // the shoulder at the head of the fog's chunk (outside its USE_FOG): after what a material's own patch puts in front of the include
-      C.fog_fragment = '#ifdef SV_LAM\n' +
+      // (1 - e^-u as 1 - 1 / (1 + u + u²/2 + u³/6 + u⁴/24): within 0.6 of a 255th of the screen, and no exp for every pixel: on quality low the
+      // software renderer's frame was 7 to 12 % slower with it, 27. 12.)
+      C.fog_fragment = '#if defined( SV_LAM ) && ! defined( SV_LOW )\n' +
         '\tif ( uSvT.x > 0.0 ) {\n' +
         '\t\tfloat svM = max( gl_FragColor.r, max( gl_FragColor.g, gl_FragColor.b ) );\n' +
-        '\t\tif ( svM > uSvT.x ) gl_FragColor.rgb *= ( uSvT.x + ( 1.0 - uSvT.x ) * ( 1.0 - exp( ( uSvT.x - svM ) / ( 1.0 - uSvT.x ) ) ) ) / svM;\n' +
+        '\t\tif ( svM > uSvT.x ) {\n' +
+        '\t\t\tfloat svU = ( svM - uSvT.x ) * uSvT.y, svP = 1.0 + svU * ( 1.0 + svU * ( 0.5 + svU * ( 0.16666667 + svU * 0.04166667 ) ) );\n' +
+        '\t\t\tgl_FragColor.rgb *= ( svP - 1.0 + uSvT.x ) / ( svP * svM );\n' +
+        '\t\t}\n' +
         '\t}\n' +
         '#endif\n' + C.fog_fragment;
       const b0 = THREE.Material.prototype.onBuild;
-      THREE.Material.prototype.onBuild = function (sh, r) { if (sh && sh.uniforms) { sh.uniforms.uSvK = uK; sh.uniforms.uSvT = uT; sh.uniforms.uSvF = this.transparent ? uF0 : uF; } return b0.call(this, sh, r); };
+      // quality low (NIZKA): the three per-pixel parts are not compiled in (SV_LOW), the shader is main's own. Measured on the software renderer,
+      // 27. 12., Zürich and Trebević without shadows: each of the three cost 4 to 8 % of the frame, together 8 to 11 %; what light() does (1, 5 and
+      // the exposure of 3) costs nothing and stays on every quality. The tier is part of the program's key, so a program built on another
+      // quality is not taken over.
+      const low = () => debug.low != null ? !!debug.low : lowT;
+      THREE.Material.prototype.onBuild = function (sh, r) {
+        if (sh && sh.uniforms) { sh.uniforms.uSvK = uK; sh.uniforms.uSvT = uT; sh.uniforms.uSvF = this.transparent ? uF0 : uF; }
+        if (sh && low() && typeof sh.fragmentShader === 'string' && sh.fragmentShader.indexOf('#define SV_LAM') === 0) sh.fragmentShader = '#define SV_LOW\n' + sh.fragmentShader;
+        return b0.call(this, sh, r);
+      };
+      const k0 = THREE.Material.prototype.customProgramCacheKey;
+      THREE.Material.prototype.customProgramCacheKey = function () { return k0.call(this) + (low() ? '|svLow' : ''); };
     } else console.warn('render-svetloba: three.js Lambert shader not as expected, the light as before');
   }
 
@@ -116,9 +133,15 @@
     if (!on(def)) { off(); return; }
     const y = Math.max(0, sunOff[1]) / (Math.hypot(sunOff[0], sunOff[1], sunOff[2]) || 1), a = sun.intensity * y, b = 2 * hemi.intensity, s = sun.color, h = hemi.color;
     uK.value.set(s.r * a + h.r * b, s.g * a + h.g * b, s.b * a + h.b * b, P.LIN * (1 - sstep(0.5, 0.85, todK)));
-    uT.value.set(P.KNEE, 0, 0, 0); uF.value = P.FLOOR ** 4; uC.value = P.CRV * (1 - sstep(0.5, 0.85, todK));
+    uT.value.set(P.KNEE, 1 / (1 - P.KNEE), 0, 0); uF.value = P.FLOOR ** 4; uC.value = P.CRV * (1 - sstep(0.5, 0.85, todK));
   }
   function off() { uK.value.set(0, 0, 0, 0); uT.value.set(0, 0, 0, 0); uF.value = uC.value = 0; }
+  // the quality the world was built at (js/render.js buildWorld, after the world is built and before it is first drawn). When it changes
+  // between low and the others, the materials that live on (the cars', the sky's) are compiled again, so the whole picture is of one kind.
+  function tier(t, scene) {
+    const l = t === 0; if (l === lowT) return; lowT = l;
+    if (scene) scene.traverse((o) => { const m = o.material; if (!m) return; (Array.isArray(m) ? m : [m]).forEach((q) => { if (q && q.isMeshLambertMaterial) q.needsUpdate = true; }); });
+  }
 
-  Render.ext.svet = { on, light, frame, off, level, P, debug, uK, uT, uF, uC };
+  Render.ext.svet = { on, light, frame, off, tier, level, P, debug, uK, uT, uF, uC };
 })();

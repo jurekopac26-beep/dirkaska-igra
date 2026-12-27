@@ -8,7 +8,7 @@ import { serve, launch, openGame, checker } from './lib.mjs';
 const T = checker('the light as in reality (js/render-svetloba.js)');
 const srv = await serve();
 const browser = await launch();
-const SET = { quality: 'high', detail: 'low', shadows: 1, camera: 'chase', weather: 'dry', tod: 'day', season: 'summer' };
+const SET = { quality: 'high', detail: 'med', shadows: 1, camera: 'chase', weather: 'dry', tod: 'day', season: 'summer' };
 const race = async (page, id, m) => {
   await page.goto(srv.base + '/index.html?proga=' + id + '&t=0.5');
   await page.waitForFunction(() => window.__game && window.__game.quick && window.__game.quick.done, null, { timeout: 300000 });
@@ -51,8 +51,8 @@ try {
 
   // 2. Chapman's Peak (a real track) by day: on by itself, the uniforms set for the scene only; the built shaders' texts read as they are
   // handed to WebGL: the shoulder after the drifting clouds' shade (js/world.js clouds()) and before the haze (else snow in the sun turns grey)
-  await page.addInitScript(() => { const Q = ['gl_FragColor.rgb *= vCloud;', 'if ( uSvT.x > 0.0 )', 'fogColor, fogFactor )']; window.__svOrd = [];
-    for (const C of [window.WebGL2RenderingContext, window.WebGLRenderingContext]) if (C) { const f = C.prototype.shaderSource; C.prototype.shaderSource = function (s, t) { if (t.includes('#define SV_LAM') && t.includes(Q[0])) window.__svOrd.push(Q.map((q) => t.indexOf(q))); return f.call(this, s, t); }; } });
+  await page.addInitScript(() => { const Q = ['gl_FragColor.rgb *= vCloud;', 'if ( uSvT.x > 0.0 )', 'fogColor, fogFactor )']; window.__svOrd = []; window.__svLow = [0, 0];
+    for (const C of [window.WebGL2RenderingContext, window.WebGLRenderingContext]) if (C) { const f = C.prototype.shaderSource; C.prototype.shaderSource = function (s, t) { if (t.includes('#define SV_LAM')) window.__svLow[t.includes('#define SV_LOW') ? 1 : 0]++; if (t.includes('#define SV_LAM') && t.includes(Q[0])) window.__svOrd.push(Q.map((q) => t.indexOf(q))); return f.call(this, s, t); }; } });
   await race(page, 'chapman', 1200);
   const ord = await page.evaluate(() => window.__svOrd);
   T.check('Chapman: in the built shaders the light, then the clouds\' shade, the shoulder, the haze', ord.length > 2 && ord.every((o) => o[0] > 0 && o[1] > o[0] && o[2] > o[1]), JSON.stringify([ord.length, ord[0]]));
@@ -92,7 +92,20 @@ try {
   const j1 = await frame(page, 'day', null), jx = await frame(page, 'day', 1), j0 = await frame(page, 'day', 0);
   T.check('Jezero (frozen): the uniforms 0, the picture as with the light off', zero(j1.u) && diff(j1.px, j0.px) === 0, JSON.stringify([j1.u, diff(j1.px, j0.px)]));
   T.check('Jezero: forced on (debug.on 1) the light works there too', !zero(jx.u) && diff(jx.px, j0.px) > 5, JSON.stringify([jx.u, diff(jx.px, j0.px)]));
+  const lowM = await page.evaluate(() => window.__svLow);
+  T.check('quality med: no shader built as quality low\'s', lowM[0] > 2 && lowM[1] === 0, JSON.stringify(lowM));
   T.check('no page errors', errors.length === 0, errors.slice(0, 5).join(' | '));
+
+  // 4. quality low (the phone's): the three per-pixel parts are not compiled in (the shader costs what main's does), the light of light()
+  // (the ground's, the exposure) works as on the other qualities
+  const L = await openGame(browser, srv.base + '/index.html', { ...SET, detail: 'low' }, { width: 640, height: 300 }, { seed: 11 });
+  await L.page.addInitScript(() => { window.__svLow = [0, 0];
+    for (const C of [window.WebGL2RenderingContext, window.WebGLRenderingContext]) if (C) { const f = C.prototype.shaderSource; C.prototype.shaderSource = function (s, t) { if (t.includes('#define SV_LAM')) window.__svLow[t.indexOf('#define SV_LOW') >= 0 && t.indexOf('#define SV_LOW') < t.indexOf('#define SV_LAM') ? 1 : 0]++; return f.call(this, s, t); }; } });
+  await race(L.page, 'chapman', 1200);
+  const lowL = await L.page.evaluate(() => window.__svLow), l1 = await frame(L.page, 'day', null, 1), l0 = await frame(L.page, 'day', 0, 1), la = tone(l1.px), lb = tone(l0.px);
+  T.check('quality low: every changed shader built without the per-pixel parts', lowL[1] > 2 && lowL[0] === 0, JSON.stringify(lowL));
+  T.check('quality low, day: the ground\'s light and the exposure as on the other qualities, the picture not burnt out', l1.gnd[1] > l0.gnd[1] * 1.3 && near(l1.hemiI, d1.hemiI) && near(l1.sunI, d1.sunI) && la.d > lb.d * 1.1 && la.m < 0.7, JSON.stringify([la, lb, l1.gnd, l0.gnd]));
+  T.check('quality low: no page errors', L.errors.length === 0, L.errors.slice(0, 5).join(' | '));
 } catch (e) {
   T.check('test ran through', false, e.stack || String(e));
 } finally {

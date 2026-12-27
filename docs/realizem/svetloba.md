@@ -49,6 +49,12 @@ Povprečje 15 mest (Monaco, Chapman, Zürich, Llogara, Trebević na 300, 1200 in
 
 Risano brez grafične kartice, zato velja samo razlika; na pravem telefonu ni merjeno. Senca bere sliko senc 16-krat na točko (prej 17-krat). Proračun za telefon (`tests/browser/perf.test.mjs`, Chapman, Zürich, Llogara, Trebević): največ 190 klicev in 634 tisoč oglišč (prej 188 in 634).
 
+### NIZKA (27. 12. 2026)
+
+Na NIZKI se trije dodatki na piksel (seštevek sonca in neba, najtemnejša ploskev, mehko rame svetlih tonov) ne prevedejo v senčilnik (`SV_LOW`); senčilnik je tak kot na `main`. Odboj od tal, osvetlitev, večer in oblaki v dežju (izračun v `light()`, nič na piksel) veljajo na vseh ravneh. Raven pride iz `js/render.js` (`EXT.svet.tier`) in je del ključa programa. Rame je brez `exp` (racionalni približek, odstopanje pod 0,6 od 255).
+
+Razlog: meritev brez grafične kartice, NIZKA, brez senc, 844×390, kamera za avtom, 6 mest po 12 slik, izmenično `main` in veja, 4 krogi. Vsak od treh dodatkov je stal 4 do 8 % časa slike, skupaj 8 do 11 % (Zürich 63,2 → 70,4 ms, Trebević 58,0 → 62,7 ms). Z izpuščenimi dodatki (mediana, `main` → veja): Chapman 87,2 → 86,5 ms, Zürich 64,0 → 63,8, Monaco 51,1 → 52,1, Trebević 53,0 → 54,5; klici in oglišča enaki. Na NIZKI je zato slika malo svetlejša kot na SREDNJI in VISOKI (svetli toni niso umirjeni: delež skoraj belih pikslov na Chapmanu 0,6 → 1,6 %, v Zürichu 2,3 → 3,9 %). Na pravem telefonu ni merjeno.
+
 ## Viri
 
 Številke so iz zadetkov spletnega iskanja, strani same iz seje niso bile dosegljive.
