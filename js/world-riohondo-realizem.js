@@ -90,8 +90,11 @@
     const TAR = [0.13, 0.13, 0.14], RUB = [0.1, 0.1, 0.105], DUST = [0.72, 0.63, 0.48];
     // the transverse joints of the newer surface: a bitumen line and, on the older side, a rougher paler edge
     for (const [d, e] of [[NEW0, -1], [NEW1, 1]]) { const x = I(d);
-      for (let u = -w; u < w - 0.01; u += w / 3) { const c0 = [...TAR, 0.75], v = u + w / 3;
-        Z.quad(P(x, u, 0.03), P(x, v, 0.03), P(x + 0.14 / ds, v, 0.03), P(x + 0.14 / ds, u, 0.03), c0, c0, c0, c0);
+      // (the bitumen of a hand's width, 5 to 13 cm, worn through here and there: never one even black bar across the road)
+      const M = 10, J = Array.from({ length: M + 1 }, (_, q) => [API.NR.n1(q * 1.3, d) * 0.16, 0.05 + 0.08 * API.NR.n1(q * 0.9 + 30, d), 0.2 + 0.5 * API.NR.n1(q * 1.1 + 70, d)]);
+      for (let q = 0; q < M; q++) { const u = -w + 2 * w * q / M, v = u + 2 * w / M, [a, b, m] = J[q], [a1, b1, m1] = J[q + 1], c0 = [...TAR, m], c1 = [...TAR, m1];
+        Z.quad(P(x + a / ds, u, 0.03), P(x + a1 / ds, v, 0.03), P(x + (a1 + b1) / ds, v, 0.03), P(x + (a + b) / ds, u, 0.03), c0, c1, c1, c0); }
+      for (let u = -w; u < w - 0.01; u += w / 3) { const v = u + w / 3;
         const c1 = [0.62, 0.61, 0.58, 0.45], c2 = [0.62, 0.61, 0.58, 0]; Z.quad(P(x, u, 0.028), P(x, v, 0.028), P(x + e * 1.6 / ds, v, 0.028), P(x + e * 1.6 / ds, u, 0.028), c1, c1, c2, c2); } }
     // sealed cracks on the older half: long wandering ones along the paving's joints, short ones across
     for (let i = 0; i < N; i += 7) { const r = R(), u0 = (R() - 0.5) * 2, n = 4 + Math.floor(R() * 7), j0 = R();
@@ -193,10 +196,10 @@
         if (!van && !(q === n - 1 && L.kind === 'navijaci')) { senca(Z, x, z, big ? 2.1 : 0.9, big ? 0.9 : 0.5, big ? 0.85 : 0.45, big ? 6 : 4); st.tabor++; } }); }
     for (const [x, z] of o.rhLjudje || []) { senca(Z, x, z, 0.42, 1.3, 0.6, 6); st.ljudje++; }
     // the footpath along the camp's fence (its cells within 20 m of the barrier), a little wandering
-    const P = (i, u) => { const X = T.px[i] + T.nx[i] * u, Z1 = T.pz[i] + T.nz[i] * u; return [X, nrGround(X, Z1) + 0.06, Z1]; }, N = T.px.length, on = new Uint8Array(N);
-    for (const L of o.rhTabor || []) { const nn = nrNear(L.x, L.z); if (nn.i < 0 || nn.dd > 26) continue; const h = Math.ceil(12 / T.ds); for (let q = -h; q <= h; q++) on[(nn.i + q + N) % N] = 1; }
+    const P = (i, u) => { const X = T.px[i] + T.nx[i] * u, Z1 = T.pz[i] + T.nz[i] * u; return [X, nrGround(X, Z1) + 0.06, Z1]; }, N = T.px.length, on = new Float32Array(N);
+    for (const L of o.rhTabor || []) { const nn = nrNear(L.x, L.z); if (nn.i < 0 || nn.dd > 26) continue; const h = Math.ceil(30 / T.ds); for (let q = -h; q <= h; q++) { const j = (nn.i + q + N) % N; on[j] = Math.max(on[j], 1 - ss(9, 30, Math.abs(q) * T.ds)); } }   // (lost in the grass over some 20 m)
     for (let i = 0; i + 3 < N; i += 3) { const a = on[i], b = on[i + 3]; if (!a && !b) continue;
-      const u = (j) => T.br[j] + 6.1 + 0.9 * (API.NR.n1(j * 0.8, 7) - 0.5), w = (j) => 0.55 + 0.5 * API.NR.n1(j * 1.1, 17), j = i + 3, A = [...PA, a ? 0.8 : 0], B = [...PA, b ? 0.8 : 0], E = [...PA, 0];
+      const u = (j) => T.br[j] + 6.1 + 0.9 * (API.NR.n1(j * 0.8, 7) - 0.5), w = (j) => 0.55 + 0.5 * API.NR.n1(j * 1.1, 17), j = i + 3, A = [...PA, 0.8 * a], B = [...PA, 0.8 * b], E = [...PA, 0];
       for (const g of [-1, 1]) Z.quad(P(i, u(i)), P(i, u(i) + g * w(i)), P(j, u(j) + g * w(j)), P(j, u(j)), A, E, E, B); }
     return st;
   }
@@ -322,6 +325,7 @@
   const crH = (a, b, c) => { let h = Math.imul(Math.round(a * 16) | 0, 0x27d4eb2d) ^ Math.imul(Math.round(b * 16) | 0, 0x165667b1) ^ Math.imul(((Math.round(c * 16) | 0) + 0x3c6ef372) | 0, 0x9e3779b1);
     h = Math.imul(h ^ (h >>> 15), 0x85ebca6b); h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
   const SOTOR = [[0.94, 0.48, 0.12], [0.18, 0.6, 0.28], [0.18, 0.39, 0.79], [0.85, 0.15, 0.16], [0.94, 0.76, 0.18], [0.54, 0.23, 0.55], [0.13, 0.52, 0.56], [0.9, 0.9, 0.86]];
+  if (LK.sonce) for (const c of SOTOR) c.splice(0, 3, ...LK.sonce(c));   // (the cloths faded as js/world-riohondo-dan.js fades them)
   const okvir = (x, y, z, rot) => { const c = Math.cos(rot), s = Math.sin(rot); return (a, h, b) => [x + a * c - b * s, y + h, z + a * s + b * c]; };
   function vozilo(g, x, z, rot, kind, R) {   // kind 0: a motorhome, 1: a caravan, 2: a food truck (campVan's own sizes)
     const P = okvir(x, nrGround(x, z) - 0.03, z, rot), L = [3.3, 2.6, 2.8][kind], W = kind === 1 ? 1.1 : 1.15, H = [3, 2.5, 2.8][kind], a0 = -L, a1 = [L - 1.25, L, L - 1.4][kind], m = (a0 + a1) / 2, ins = P(m, H / 2, 0);
@@ -375,6 +379,17 @@
       const R = 7, up = 0.02, C = [...G, 1], y = (p) => [p[0], p[1] + up, p[2]], t = [mx + nx * R, (a[1] + b[1]) / 2 + up, mz + nz * R]; Z.quad(y(a), y(b), t, t, C, C, [...G, 0.5], [...G, 0.5]); konci++; }
     return { kosi: M.length, konci };
   }
+  /* ---- the shared builder's marks on the asphalt (js/world-rbring.js: strips of the decal atlas, 4 x 8 cells, one alpha along each strip): the sealed
+     cracks and the tyre marks (cells 24 to 27) cut off square at both ends come and go over a quarter of their length, the repair patches (28 to 31) not so black ---- */
+  function oznake(root) {
+    const st = { razpoke: 0, sledi: 0, krpe: 0 }, V1 = 1 - 6 / 8 - 1 / 1024, V0 = 1 - 7 / 8 + 1 / 1024;
+    root.traverse((m) => { const g = m.isMesh && m.renderOrder === 0.45 && m.material.transparent && m.material.map && m.geometry.attributes, c = g && g.color, t = g && g.uv; if (!c || !t || c.itemSize !== 4) return;
+      for (let k = 0; k < c.count; k++) { const u = t.getX(k), v = t.getY(k);
+        if (v < 1 / 8) { c.setW(k, c.getW(k) * 0.66); st.krpe++; }
+        else if (v < 2 / 8) { const f = (v - V0) / (V1 - V0); c.setW(k, c.getW(k) * ss(0, 0.26, Math.min(f, 1 - f))); st[u > 0.5 ? 'sledi' : 'razpoke']++; } }
+      c.needsUpdate = true; });
+    return st;
+  }
   /* ---- the kerbs' tops: rubber where the cars run over them (most in a corner's middle and at its exit), the plain's dust along the outer edge ---- */
   function robniki(Z, T, P) {
     const N = T.px.length, w = T.w, RU = [0.09, 0.09, 0.095], DU = [0.6, 0.52, 0.4], runs = []; let n = 0;
@@ -405,8 +420,8 @@
   LK.extra = (o) => {
     const T = API.T, done = API.chaseBt && API.chaseBt.fadeSoil ? mehko(o.root) : null; let st;
     try { st = prev(o) || {}; } finally { if (done) done(); }
-    boksi(o, T);
-    if (done) { const g = [], soft = okolica(o, true), zice = okolica(o, false); st.grmi = grmi(o, T, g, soft); st.kraj = kraj(o, T, g, soft, zice); st.blizu = blizu(o, T, zice); soft.done(); zice.done(); st.asfalt = asfalt(o, T, g); st.ceste = ceste(o); }
+    boksi(o, T); const oz = oznake(o.root);
+    if (done) { const g = [], soft = okolica(o, true), zice = okolica(o, false); st.grmi = grmi(o, T, g, soft); st.kraj = kraj(o, T, g, soft, zice); st.blizu = blizu(o, T, zice); soft.done(); zice.done(); st.asfalt = asfalt(o, T, g); st.oznake = oz; st.ceste = ceste(o); }
     return st;
   };
 })();

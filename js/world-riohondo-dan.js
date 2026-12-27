@@ -29,6 +29,10 @@
 
   const MOZNOST = 'C';   // default C (Matej, 9. 12.): 'A' the service and three small camps, 'B' the service only, 'C' the service and a big camp
 
+  // the camp's cloths after a summer in this sun: the shared camp's full colours (js/world.js campLot) a third of the way to their own grey, a little lighter; white and grey as they were
+  const sonce = (c) => { const l = 0.3 * c[0] + 0.55 * c[1] + 0.15 * c[2], m = Math.max(...c), q = m > 0 ? (m - Math.min(...c)) / m : 0, k = 0.36 * Math.min(1, q * 1.6); return c.map((v) => v + (l * 1.12 + 0.04 - v) * k); };
+  if (API.rbLook && API.rbLook.riohondo) API.rbLook.riohondo.sonce = sonce;   // (js/world-riohondo-realizem.js: the tents' seams by the same colours)
+
   World.ext.riohondoDan = function (o) {
     const { scen, exclPush, excluded, CR } = o, R = rng(5207), T = API.T, L = T.len, PI = Math.PI, st = { amb: 0, fire: 0, police: 0, camp: 0, cars: 0, people: 0 };
     const WHITE = [0.94, 0.94, 0.92], RED = [0.84, 0.1, 0.08], BLUE = [0.16, 0.34, 0.74], ORANGE = [0.96, 0.44, 0.08], STEEL = [0.66, 0.68, 0.7];
@@ -134,7 +138,9 @@
         for (let s = s0 + 8; s <= s0 + len - 4; s += 16) for (const ex of big ? [e0 + 7, e0 + 23] : [e0 + 7]) {
           const p = pt(s, sd, ex); if (!free(p, 7.5, 9)) continue;
           const kind = big && ex > e0 + 10 && R() < 0.6 ? 'avtodomi' : R() < 0.7 ? 'kamp' : 'navijaci';
-          { const kosi = []; campLot(G(p), (x, z) => { kosi.push([x, z]); return nrGround(x, z); }, p.x, p.z, p.rot, kind, Math.floor(s)); tabor.push({ x: p.x, z: p.z, rot: p.rot, kind, kosi, h: Math.floor(s) }); }   // (it asks for the ground under each of its things, in its own order)
+          { const kosi = [], g = G(p), c0 = g.C.length; campLot(g, (x, z) => { kosi.push([x, z]); return nrGround(x, z); }, p.x, p.z, p.rot, kind, Math.floor(s));
+            for (let k = c0, e = g.A ? 4 : 3; k < g.C.length; k += e) { const c = sonce([g.C[k], g.C[k + 1], g.C[k + 2]]); g.C[k] = c[0]; g.C[k + 1] = c[1]; g.C[k + 2] = c[2]; }
+            tabor.push({ x: p.x, z: p.z, rot: p.rot, kind, kosi, h: Math.floor(s) }); }   // (it asks for the ground under each of its things, in its own order)
           claim(p, 7.5, 7); n++; st.camp++;
           if (R() < 0.45) { const q = pt(s + (R() - 0.5) * 8, sd, e0 + 0.6), nm = 2;   // two between the camp and the fence, watching
             for (let k = 0; k < nm; k++) man(q.x + q.tx * (k - nm / 2) * 0.9, q.z + q.tz * (k - nm / 2) * 0.9, -q.ox, -q.oz, pick(FANS), 0); }

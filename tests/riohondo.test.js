@@ -167,6 +167,14 @@ const past = (x, z) => { const q = near(x, z); return Math.abs(q.lat) - (q.lat >
   const r5 = s5 ? new Function(s5 + 'return zelena;')()({ root: { traverse: f => [gm, gy].forEach(f) } }, { quad: (...q) => q5.push(q) }) : {}, tips = q5.map(q => q[2][2]).sort((a, b) => a - b);
   check('the run-offs\' green line: found by its colour, lifted off the asphalt, each blunt end drawn out to a point 7 m on; no scrap of a kerb under 12 m drawn; the shrubs with their twigs',
     r5.kosi === 1 && r5.konci === 2 && gm.material.polygonOffset === true && !gy.material.polygonOffset && Math.abs(tips[0] + 7) < 0.01 && Math.abs(tips[1] - 11) < 0.01 && /st\.zelena = zelena\(o, Z\)/.test(rs) && /kerbMin: 12\b/.test(wr) && /LK\.sprays\(/.test(rs), `${r5.kosi} mesh, ${r5.konci} ends, tips at ${tips.map(v => v.toFixed(1))}`);
+  // the last look (27. 12.): the shared builder's marks on the asphalt, run here on two made-up strips: a mark's square ends gone, its middle as it was, a patch a third paler; and the camp's colours faded, white left alone
+  const s6 = (/\n  function oznake\(root\) \{[\s\S]*?\n  \}\n/.exec(rs) || [''])[0], V = (k, f) => 1 - (k + 1) / 8 + 1 / 1024 + f * (1 / 8 - 2 / 1024);
+  const pas = (uv) => { const A = uv.map(() => 0.5); return { A, isMesh: true, renderOrder: 0.45, material: { transparent: true, map: {} }, geometry: { attributes: { uv: { getX: k => uv[k][0], getY: k => uv[k][1] }, color: { itemSize: 4, count: uv.length, getW: k => A[k], setW: (k, v) => { A[k] = v; } } } } }; };
+  const m6 = pas([0.1, 0.6].flatMap(u => [0, 0.5, 1].map(f => [u, V(6, f)])).concat([[0.3, V(7, 0)], [0.3, V(7, 1)], [0.1, V(2, 0)]])), n6 = pas([[0.6, V(6, 0)]]); n6.renderOrder = 0;
+  const r6 = s6 ? new Function('ss', s6 + 'return oznake;')(ss)({ traverse: f => [m6, n6].forEach(f) }) : {}, a6 = m6.A.map(v => +v.toFixed(3)).join();
+  const dn = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-riohondo-dan.js'), 'utf8'), s7 = /const sonce = (\(c\) => \{.*\});\n/.exec(dn), sonce = s7 ? eval(s7[1]) : (c) => c, red = sonce([0.85, 0.15, 0.16]), wh = sonce([0.94, 0.94, 0.92]);
+  check('the last look: cracks and tyre marks on the asphalt fade out at both ends, patches are a third paler, the rest is left alone; the camp\'s red faded but still red, white as it was',
+    r6.razpoke === 3 && r6.sledi === 3 && r6.krpe === 2 && a6 === '0,0.5,0,0,0.5,0,0.33,0.33,0.5' && n6.A[0] === 0.5 && /const oz = oznake\(o\.root\)/.test(rs) && red[0] < 0.8 && red[0] > 2 * red[1] && wh.every((v, k) => Math.abs(v - [0.94, 0.94, 0.92][k]) < 0.02) && /LK\.sonce\(c\)/.test(rs), `${a6}; red ${red.map(v => v.toFixed(2))}`);
 }
 // 6. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md)
 const race = (rain) => {
