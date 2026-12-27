@@ -316,7 +316,7 @@
   }
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
-    pembrey: { ban: PE_BAN, at: PE_AT, nums: 0, shirts: PE_SHIRTS, smoke: false, camps: 0, seC: [1.06, 1.04, 0.9], gravel: true, noVid: true,
+    pembrey: { tablaZad: true, ban: PE_BAN, at: PE_AT, nums: 0, shirts: PE_SHIRTS, smoke: false, camps: 0, seC: [1.06, 1.04, 0.9], gravel: true, noVid: true,
       curbTex: () => {   // the kerbs red and light blue, as OSM tags them on the circuit (colour=#E0292E;#21BCFF), 1 m blocks as the shared red and white ones
         const c = document.createElement('canvas'); c.width = 32; c.height = 64; const x = c.getContext('2d');
         x.fillStyle = '#e0292e'; x.fillRect(0, 0, 32, 32); x.fillStyle = '#21bcff'; x.fillRect(0, 32, 32, 32);

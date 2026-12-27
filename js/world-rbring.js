@@ -1481,7 +1481,7 @@
           const oF = roof ? oN + H : oN + H * 0.55, yF = roof ? yN - RT * H / (M2.o1 - M2.o0) : yN + H * 0.83, [xn, zn] = at(M2, oN), [xf, zf] = at(M2, oF);
           const A = [xn - rx * Wd / 2, yN, zn - rz * Wd / 2], B = [xn + rx * Wd / 2, yN, zn + rz * Wd / 2], C = [xf + rx * Wd / 2, yF, zf + rz * Wd / 2], D = [xf - rx * Wd / 2, yF, zf - rz * Wd / 2];
           ban.quadO(A, B, C, D, W1, [(xn + xf) / 2 + M2.ox * 1.5, (yN + yF) / 2 - 2, (zn + zf) / 2 + M2.oz * 1.5], [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
-          if (!roof) { const [xb, zb] = at(M2, oF + 0.08); box(scen.get(xf, zf), xb, yN - 0.1, zb, Wd + 0.1, (yF - yN) + 0.1, 0.12, M2.hd, [0.3, 0.31, 0.33], null, true); } }   // (the board it leans on, behind it)
+          if (!roof) { const [xb, zb] = LK.tablaZad ? at(M2, oF + 0.08) : [(xn + xf) / 2, (zn + zf) / 2]; box(scen.get(xf, zf), xb, yN - 0.1, zb, Wd + 0.1, (yF - yN) + 0.1, 0.12, M2.hd, [0.3, 0.31, 0.33], null, true); } }   // (the board it leans on; LK.tablaZad: behind it, else through its middle, over half the name)
         nStands++;
       }
       if (sa0 < 0 && sb0 > 0 && def.wing) {
