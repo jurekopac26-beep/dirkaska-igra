@@ -49,13 +49,33 @@
     }
     return b.geometry();
   }
-  function seGroundTex() {   // the ground under the vertex colours (256 px = 14 m, tileable): a soft grey mottle and fine grit, no hue of its own
-    const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(7101), img = x.createImageData(S, S), d = img.data;
-    const n1 = valueNoise2(7102, 40), n2 = valueNoise2(7103, 9), wr = (f, i, j) => { const u = i / S, v = j / S; return f(i, j) * (1 - u) * (1 - v) + f(i - S, j) * u * (1 - v) + f(i, j - S) * (1 - u) * v + f(i - S, j - S) * u * v; };
-    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const o = (j * S + i) * 4, k = 0.84 + wr(n1, i, j) * 0.12 + wr(n2, i, j) * 0.08 + (r() - 0.5) * 0.08;
+  function seGroundTex() {   // the ground under the vertex colours (512 px = 14 m, tileable): a soft mottle, grit, and what lies on a wood's floor: tufts, needles, fallen leaves, pebbles; hardly a hue of its own (its mean: mehkeKrpe's TEXM)
+    const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(7101), img = x.createImageData(S, S), d = img.data;
+    const n1 = valueNoise2(7102, 80), n2 = valueNoise2(7103, 18), n3 = valueNoise2(7104, 34), wr = (f, i, j) => { const u = i / S, v = j / S; return f(i, j) * (1 - u) * (1 - v) + f(i - S, j) * u * (1 - v) + f(i, j - S) * (1 - u) * v + f(i - S, j - S) * u * v; };
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const o = (j * S + i) * 4, k = 0.83 + wr(n1, i, j) * 0.12 + wr(n2, i, j) * 0.13 + (r() - 0.5) * 0.13;
       d[o] = Math.min(255, 214 * k); d[o + 1] = Math.min(255, 212 * k); d[o + 2] = Math.min(255, 206 * k); d[o + 3] = 255; }
     x.putImageData(img, 0, 0);
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+    const put = (n, m, f) => { for (let k = 0; k < n; k++) { const px = r() * S, py = r() * S, a = r() * TAU, t = r(), q = r(); if (wr(n3, px, py) < m) continue;   // (each mark again over the opposite edges, so that the tile has no seam)
+      for (const ox of px < 16 ? [0, S] : px > S - 16 ? [0, -S] : [0]) for (const oy of py < 16 ? [0, S] : py > S - 16 ? [0, -S] : [0]) { x.save(); x.translate(px + ox, py + oy); x.rotate(a); f(t, q); x.restore(); } } };
+    const g3 = (v, w) => 'rgb(' + [v + w, v, v - w * 1.6].map(n => clamp(Math.round(n), 0, 255)).join(',') + ')';
+    put(1500, 0.45, (t, q) => { x.strokeStyle = g3(t < 0.6 ? 128 + q * 30 : 226 + q * 20, 2); x.lineWidth = 0.9; for (const b of [-0.5, 0, 0.45]) { x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.sin(b) * 6, -Math.cos(b) * (4 + q * 4)); x.stroke(); } });   // a tuft: three blades
+    put(2600, 0.3, (t, q) => { x.strokeStyle = g3(t < 0.55 ? 138 + q * 30 : 222 + q * 26, 8); x.lineWidth = 0.8; x.beginPath(); x.moveTo(-3 - q * 2, 0); x.lineTo(3 + q * 2, 0.6); x.stroke(); });   // a needle or a twig
+    put(1700, 0.35, (t, q) => { x.fillStyle = g3(t < 0.5 ? 120 + q * 40 : 218 + q * 30, t < 0.5 ? 8 : 12); x.beginPath(); x.ellipse(0, 0, 2.4 + q * 1.6, 1.3 + t * 0.7, 0, 0, TAU); x.fill(); });   // a leaf, ~15 cm with its neighbour
+    put(420, 0, (t, q) => { const e = 1 + q * 1.5; x.fillStyle = g3(112, 0); x.beginPath(); x.ellipse(0.7, 0.8, e, e * 0.8, 0, 0, TAU); x.fill(); x.fillStyle = g3(212 + t * 38, 0); x.beginPath(); x.ellipse(0, 0, e, e * 0.8, 0, 0, TAU); x.fill(); });   // a pebble and its shade
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+  }
+  const BLOK_M = 8;   // (m along the barrier in the blocks' texture: four blocks, each with marks of its own)
+  function seBlokTex() {   // the race blocks' concrete, a multiplier over their colours: u along the road, v 0..0.7 up the face, 0.7..1 across the top
+    const W = 1024, H = 128, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), r = rng(7110), img = x.createImageData(W, H), d = img.data, n1 = valueNoise2(7111, 60), n2 = valueNoise2(7112, 14);
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const o = (j * W + i) * 4, u = i / W, m = (f) => f(i, j) * (1 - u) + f(i - W, j) * u, k = 0.86 + m(n1) * 0.12 + m(n2) * 0.07 + (r() - 0.5) * 0.05; d[o] = Math.min(255, 247 * k); d[o + 1] = Math.min(255, 245 * k); d[o + 2] = Math.min(255, 240 * k); d[o + 3] = 255; }
+    x.putImageData(img, 0, 0);
+    const yF = H * 0.3, at = (px, w, f) => { for (const o of px < w ? [0, W] : px > W - w ? [0, -W] : [0]) f(px + o); };   // (yF: the top edge of the face in the picture)
+    for (let k = 0; k < 90; k++) { const w = 2 + r() * 7, l = (0.25 + r() * 0.75) * (H - yF), a = 0.1 + r() * 0.2, w0 = r(), rj = w0 < 0.3; at(r() * W, 10, (px) => { const g = x.createLinearGradient(0, yF, 0, yF + l), q = rj ? '118,84,52,' : '62,60,54,'; g.addColorStop(0, 'rgba(' + q + a + ')'); g.addColorStop(1, 'rgba(' + q + '0)'); x.fillStyle = g; x.fillRect(px, yF, w, l); }); }   // the rain's runs down the face, some rusty
+    const sp = x.createLinearGradient(0, H - 38, 0, H); sp.addColorStop(0, 'rgba(74,66,54,0)'); sp.addColorStop(1, 'rgba(74,66,54,0.5)'); x.fillStyle = sp; x.fillRect(0, H - 38, W, 38);   // the road's spray at the foot
+    for (let k = 0; k < 15; k++) { const l = 30 + r() * 90, y = yF + 20 + r() * 40, h = 1.5 + r() * 4, s = (r() - 0.5) * 6, a = 0.22 + r() * 0.3; at(r() * W, 130, (px) => { x.fillStyle = 'rgba(28,28,30,' + a + ')'; x.beginPath(); x.moveTo(px, y); x.quadraticCurveTo(px + l * 0.4, y - h + s * 0.4, px + l, y + s); x.quadraticCurveTo(px + l * 0.4, y + h + s * 0.4, px, y); x.fill(); }); }   // scuffs of rubber
+    for (let k = 0; k < 700; k++) { const v = r(); x.fillStyle = v < 0.7 ? 'rgba(60,58,54,0.4)' : 'rgba(255,255,252,0.35)'; x.fillRect(r() * W, r() * H, 1 + r() * 1.6, 1 + r() * 1.2); }   // pores
+    for (let k = 0; k < 4; k++) for (const e of [0, 1]) if (r() < 0.75) { const px = (k + e) * W / 4, q = 5 + r() * 9; x.fillStyle = 'rgba(120,116,108,0.75)'; for (const o of [px, px - W]) { x.beginPath(); x.moveTo(o - q, yF - 4); x.lineTo(o + q, yF - 4); x.lineTo(o + q * 0.3, yF + q); x.lineTo(o - q * 0.4, yF + q * 0.7); x.fill(); } }   // corners knocked off at the joints
+    const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 8; return t;
   }
   const flat2 = (fl) => { const p = []; for (let k = 0; k + 1 < fl.length; k += 2) p.push([fl[k], fl[k + 1]]); return p; };
   function obb(pts) {   // the oriented box of a footprint along its longest wall
@@ -232,7 +252,7 @@
 
     /* ---- the barriers (Core's T.bl / T.br): the concrete blocks of a street race, 2 m each in two greys, red and white on the bends; the catch
        fence over them all the way; blocks across both ends of the road ---- */
-    const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+    const rMat = new THREE.MeshLambertMaterial({ map: ownTex(seBlokTex()), vertexColors: true, side: THREE.DoubleSide }), mokro = [rMat];   // (mokro: what else darkens in the rain)
     const CON = [0.74, 0.74, 0.72], COND = [0.58, 0.58, 0.57], RED = [0.78, 0.18, 0.16], WHT = [0.92, 0.92, 0.9];
     const bend = new Uint8Array(N); for (let i = 0; i + 4 < N; i++) { const a = T.hd[i], b = T.hd[i + 4]; let d = Math.abs(b - a); if (d > Math.PI) d = TAU - d; if (d > 0.22) for (let k = -6; k <= 10; k++) bend[clamp(i + k, 0, N - 1)] = 1; }
     /* a block is 2 m long: a foot darkened by the road's spray, the face, a worn slanted edge, the top, and a dark joint to the next one (hard
@@ -240,10 +260,10 @@
     const STEEL = [0.64, 0.66, 0.67], JOINT = [0.2, 0.2, 0.2], JW = 0.035;   // (JW: a joint's width in samples, ~7 cm)
     const drobno = new Map();   // c0 -> [row, row, colours]: the joints, the posts and the tube, drawn in the verges' mesh (no shadow of their own, no more draws)
     for (let c0 = 0; c0 < N - 1; c0 += RC) {
-      const gr = new RB(), dr = []; drobno.set(c0, dr);
+      const gr = new RB(true), dr = []; drobno.set(c0, dr);
       for (const side of [-1, 1]) {
         const flip = (r) => side < 0 ? r.reverse() : r, strip = (fa, fb, pts, cols) => {   // (one strip along the road between two cross-sections: pts [lateral past the barrier's line, height])
-          const [u, v] = [fa, fb].map(f => { const o = barF(f, side); return gr.row(flip(pts.map(([d, y]) => PtF(f, side * (o + d), y))), flip(cols.slice())); }); gr.link(u, v, 0, pts.length - 1); };
+          const [u, v] = [fa, fb].map(f => { const o = barF(f, side); return gr.row(flip(pts.map(([d, y]) => PtF(f, side * (o + d), y))), flip(cols.slice()), flip(pts.map(([d, y]) => [f * ds / BLOK_M, d <= 0.1 ? (y + 0.1) / 0.85 * 0.7 : 0.7 + (d - 0.1) * 0.6]))); }); gr.link(u, v, 0, pts.length - 1); };
         const drob = (fa, fb, pts, col) => { const [u, v] = [fa, fb].map(f => { const o = barF(f, side); return flip(pts.map(([d, y]) => PtF(f, side * (o + d), y))); }); dr.push([u, v, pts.map(() => col)]); };
         for (const run of tek(side > 0 ? 1 : 0, 1, c0, Math.min(c0 + RC, N - 1))) for (let q = 0; q + 1 < run.length; q++) {   // (open at the side roads' mouths: a block's end face there)
           const fa = run[q], fb = run[q + 1], kb = Math.floor(fa * ds / 2), blk = kb % 2, bd = bend[clamp(Math.floor(fa), 0, N - 1)], wear = 0.93 + 0.1 * crH(kb, side, 401);
@@ -257,7 +277,7 @@
             const o = barF(fa, side) + 0.38, P3 = (y) => flip([[-0.03, 0.02], [0, -0.035], [0.03, 0.02]].map(([t, d]) => PtF(fa + t, side * (o + d), y))), lo = P3(0.8), hi = P3(3.42);   // (a V towards the road: its back is never seen)
             for (const k of [0, 1]) dr.push([[lo[k], hi[k]], [lo[k + 1], hi[k + 1]], [STEEL, STEEL]]);
           }
-          const cap = (f) => { const b = barF(f, side), o0 = side * (b + 0.1), o1 = side * (b + 0.6); gr.link(gr.row([PtF(f, o0, -0.4), PtF(f, o1, -0.4)], [foot, foot]), gr.row([PtF(f, o0, 0.8), PtF(f, o1, 0.8)], [face, face]), 0, 1); };
+          const cap = (f) => { const b = barF(f, side), o0 = side * (b + 0.1), o1 = side * (b + 0.6); gr.link(gr.row([PtF(f, o0, -0.4), PtF(f, o1, -0.4)], [foot, foot], [[0, 0], [0.06, 0]]), gr.row([PtF(f, o0, 0.8), PtF(f, o1, 0.8)], [face, face], [[0, 0.7], [0.06, 0.7]]), 0, 1); };
           if (q === 0 && run.z0) cap(fa);
           if (q + 2 === run.length && run.z1) cap(fb);
         }
@@ -650,7 +670,7 @@
       gs.addTo(root, matV, false, true); out.walkQuads = nWalk;
     }
 
-    if (API.seRealizem15) API.seRealizem15({ T, scen, out, exclPush, inBld, bar, vergeRow });   // what OSM maps by the road and this world did not draw yet (js/world-realizem15-seoul.js); before the lamps and the trees, which keep clear of it
+    if (API.seRealizem15) API.seRealizem15({ T, scen, out, exclPush, inBld, bar, vergeRow, addM, ownTex, mokro });   // what OSM maps by the road and this world did not draw yet (js/world-realizem15-seoul.js); before the lamps and the trees, which keep clear of it
     const DAN = [];   // the race day's footprints (tents, vans, closures): [x, z, r]; the trees' crowns keep off them, below
     if (World.ext.seoulDan) out.seoulDan = World.ext.seoulDan({ T, scen, CR, exclPush: (x, z, r) => { DAN.push([x, z, r]); exclPush(x, z, r); }, excluded, inBld, bar, nearCross, cross: CROSS, SC, naCesti, sStart, sFin, L });   // the race day by the road (js/world-seoul-dan.js)
 
@@ -820,11 +840,11 @@
           }
         }
         for (const side of [-1, 1]) for (const run of tek(side > 0 ? 1 : 0, 2, c0, c1)) for (let q = 0; q + 1 < run.length; q++) {
-          const fa = run[q], fb = run[q + 1], k = Math.floor(fa), t = 0.86 + 0.16 * crH(k, side, 405), st = [t, t, t * 0.985], fc = st.map(v => v * 0.72), lg = listje[side > 0 ? 1 : 0][k] * sstep(0.35, 0.9, crH(k >> 1, side, 408)) * 0.75, gt = GUT.map((v, m) => lerp(v * (0.72 + 0.08 * crH(k >> 1, side, 406)), LISTM[m], lg));
+          const fa = run[q], fb = run[q + 1], k = Math.floor(fa), t = 0.66 + 0.22 * crH(k, side, 405), st = [t, t * 0.995, t * 0.97], fc = st.map(v => v * 0.72), lg = listje[side > 0 ? 1 : 0][k] * sstep(0.35, 0.9, crH(k >> 1, side, 408)) * 0.75, gt = GUT.map((v, m) => lerp(v * (0.72 + 0.08 * crH(k >> 1, side, 406)), LISTM[m], lg));
           const strip = (f0, f1, pts, cols) => { const at = (f, m) => rowV(gv, f, side, pts(wAtF(f), nearCross(f * ds, 2.6) ? 0.055 : 0.125), cols.map(c => c.map(v => v * m))); const u = at(f0, 1), v = at(f1, 1); gv.link(u, v, 0, cols.length - 1); };
           strip(fa, fb, (w) => [[w - 0.03, 0.022], [w + 0.3, 0.04]], [gt, gt.map(v => v * 0.86)]);
           strip(fa, fb, (w, h) => [[w + 0.3, 0.03], [w + 0.32, h]], [fc, fc]);
-          strip(fa, fb - 0.012, (w, h) => [[w + 0.32, h], [w + 0.5, h + 0.004]], [st, st]);   // (its back is never seen from the road)
+          strip(fa, fb - 0.026, (w, h) => [[w + 0.32, h], [w + 0.5, h + 0.004]], [st, st]);   // (its back is never seen from the road)
         }
         for (const side of [-1, 1]) for (let s = c0 * ds; s < c1 * ds; s += 2.5) {   // (the shrubs: none before a mouth, a crossing, a path, a tent or a lamp)
           const i = Math.min(N - 1, Math.round(s / ds)), li = listje[side > 0 ? 1 : 0][i], h1 = crH(s, side, 409), h2 = crH(s, side, 410); if (h1 > li * 0.86 || nearCross(s, 12)) continue;
@@ -872,7 +892,7 @@
         }
         if (g.I.length) { const m = new THREE.Mesh(g.geometry(), vMat); m.matrixAutoUpdate = false; m.updateMatrix(); m.receiveShadow = true; m.renderOrder = 1; grp.add(m); }
       }
-      const nop = { setScalar() {}, setHex() {} }, tla = [gMat]; out.dyn.mokraTla = tla; for (const m of tla) m.userData.dry = m.color.clone();
+      const nop = { setScalar() {}, setHex() {} }, tla = [gMat, ...mokro]; out.dyn.mokraTla = tla; for (const m of tla) m.userData.dry = m.color.clone();
       out.dyn.wet = { puddles: grp, road: { color: nop, specular: nop }, ground: { color: { setScalar: (v) => { for (const m of tla) m.color.copy(m.userData.dry || m.color).multiplyScalar(v); } } }, base: { sh: 0, sp: 0 } };
     }
 
