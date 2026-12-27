@@ -330,16 +330,32 @@
     // (a blade's foot stays under 0.25 m: from there on the shared shade at the ground, aoWorld, lays a strip along it, 17 thousand corners here)
     for (let k0 = 0, n = Math.floor(N * ds / 13); k0 < n; k0++) for (const sd of [-1, 1]) {
       const r = hash(k0 * 3 + 1, sd + 91), r2 = hash(k0 * 3 + 2, sd + 91), i = wr(Math.round((k0 + r) * 13 / ds)), b = bar(i, sd), s = i * ds; if (r2 < 0.66 || (sd === PSD && T.pitAt && (T.pitAt(s) || T.pitLead && T.pitLead(s) >= 0))) continue;   // (none by the pit lane)
-      const d0 = b + 3.4 + 15 * r * r2, cnt = 3 + Math.floor(4 * hash(k0, sd + 97));
+      const d0 = b + 3.4 + 15 * r * r2, cnt = 5 + Math.floor(5 * hash(k0, sd + 97)), sp = 0.75 + 0.5 * hash(k0, sd + 99);
       for (let q = 0; q < cnt; q++) {
-        const h1 = hash(k0 * 11 + q, sd + 101), h2 = hash(k0 * 11 + q, sd + 103), h3 = hash(k0 * 11 + q, sd + 107), [x0, z0] = xz(i, sd, d0 + (h1 - 0.5) * 2.8), x = x0 + T.tx[i] * (h2 - 0.5) * 4.4, z = z0 + T.tz[i] * (h2 - 0.5) * 4.4, w = A.nrNear(x, z);
+        const h1 = hash(k0 * 11 + q, sd + 101), h2 = hash(k0 * 11 + q, sd + 103), h3 = hash(k0 * 11 + q, sd + 107), [x0, z0] = xz(i, sd, d0 + (h1 - 0.5) * 2.2 * sp), x = x0 + T.tx[i] * (h2 - 0.5) * 3.2 * sp, z = z0 + T.tz[i] * (h2 - 0.5) * 3.2 * sp, w = A.nrNear(x, z);
         if (w.i < 0 || w.dd < 2.6 || A.nrLC(x, z) !== 0 || (excluded && excluded(x, z)) || inPad(x, z) || LK.link(x, z, 0.8) || LK.sand(x, z, 0.8) || (naCesti && naCesti(x, z, 1)) || WSEG.some((S, j) => segD(S, x, z) < WAYS[j][1] + 0.8)) continue;
-        const y = A.nrGround(x, z) - 0.05, H = 0.75 + 0.5 * h3, W = 0.36 + 0.26 * h2, fx = -T.tx[i] * 0.8 - T.nx[i] * sd * 0.6, fz = -T.tz[i] * 0.8 - T.nz[i] * sd * 0.6, ax = -fz, az = fx, back = [x - fx * 5, y, z - fz * 5], up = [0, 1, 0], g = scen.get(x, z);
+        const y = A.nrGround(x, z) - 0.05, H = (0.7 + 0.55 * h3) * (1.15 - 0.45 * Math.abs(h1 - 0.5) - 0.45 * Math.abs(h2 - 0.5)), W = 0.3 + 0.2 * h2, fx = -T.tx[i] * 0.8 - T.nx[i] * sd * 0.6, fz = -T.tz[i] * 0.8 - T.nz[i] * sd * 0.6, ax = -fz, az = fx, back = [x - fx * 5, y, z - fz * 5], up = [0, 1, 0], g = scen.get(x, z);
         const lo = [0.13, 0.17, 0.08], hi = mix([0.3, 0.37, 0.17], [0.47, 0.4, 0.23], h1);
-        for (let v = 0; v < 5; v++) { const t = (v / 4 - 0.5) * 2, u = hash(k0 * 11 + q, v * 7 + sd + 113), e = (v % 2 - 0.5) * 0.24, X = x + ax * t * W + fx * e, Z = z + az * t * W + fz * e, l = t * (0.12 + 0.24 * u), hh = H * (1 - 0.3 * t * t) * (0.75 + 0.4 * u);
-          g.triON([X - ax * 0.12, y, Z - az * 0.12], [X + ax * 0.12, y, Z + az * 0.12], [X + ax * l, y + hh, Z + az * l], up, up, up, back, lo, lo, hi); }
+        for (let v = 0; v < 8; v++) { const t = v < 2 ? v - 0.5 : (v - 4.5) / 2.5, u = hash(k0 * 11 + q, v * 7 + sd + 113), e = (u - 0.5) * 0.3, bw = v < 2 ? 0.115 : 0.045 + 0.025 * u, X = x + ax * t * W + fx * e, Z = z + az * t * W + fz * e, l = t * (0.05 + 0.26 * u), hh = H * (v < 2 ? 0.62 : 1 - 0.25 * t * t) * (0.75 + 0.4 * u);   // (two broad dark ones as the body, six narrow ones)
+          g.triON([X - ax * bw, y, Z - az * bw], [X + ax * bw, y, Z + az * bw], [X + ax * l, y + hh, Z + az * l], up, up, up, back, lo, lo, v < 2 ? mix(lo, hi, 0.45) : hi); }
         st.rushes++;
       }
+    }
+    // 4c) the tussocks of the old grazing past the barriers (»Videz, 6. krog«: on the photographs the airfield's grass is rough and straw-coloured, never mown,
+    // not a lawn): close together in drifts, a dark foot under dry bents, turned towards the cars as they come; one instanced shape in three sizes and colours, without a shadow
+    {
+      const G = new A.GB(), R = A.rng(6143), ic0 = [-4, 0.2, 0], up = [0, 1, 0];
+      for (let v = 0; v < 8; v++) { const t = v < 2 ? v - 0.5 : (v - 4.5) / 2.5, u = R(), e = (u - 0.5) * 0.3, bw = v < 2 ? 0.24 : 0.055 + 0.035 * R(), X = e * 1.6 + (v < 2 ? -0.1 : v % 2 ? 0.16 : -0.12), Z = t * 0.4, l = t * (0.1 + 0.32 * R()), hh = v < 2 ? 0.5 : (1 - 0.3 * t * t) * (0.75 + 0.4 * R()), q = 0.85 + 0.3 * R(), hi = v < 2 ? [0.52, 0.5, 0.25] : [0.88 * q, 0.78 * q, 0.44 * q], lo = v < 2 ? [0.17, 0.2, 0.08] : [0.27, 0.28, 0.12];
+        G.triON([X, -0.06, Z + bw], [X, -0.06, Z - bw], [X + (u - 0.5) * 0.3, hh, Z + l], up, up, up, ic0, lo, lo, hi); }
+      const geo = G.geometry(); geo.computeBoundingSphere(); const ic = new A.IChunks(geo, new THREE.MeshLambertMaterial({ vertexColors: true }), 256);
+      for (let s = 0; s < T.len; s += 1) for (const sd of [-1, 1]) {
+        const i = T.idx(s), q = R(), o = bar(i, sd) + 3.8 + 30 * q * (0.4 + 0.6 * q), c1 = R(), c2 = R(), c3 = R(), [x, z] = xz(i, sd, o); if (sd === PSD && T.pitAt && (T.pitAt(s) || T.pitLead && T.pitLead(s) >= 0)) continue;
+        const cl = A.sstep(0.42, 0.56, A.NR.n4(x * 1.6 + 30, z * 1.6 - 12) * 0.55 + A.NR.n7(x + 7, z) * 0.45); if (c1 > cl) continue;
+        const w = A.nrNear(x, z); if (w.i < 0 || w.dd < 4.5 || A.nrLC(x, z) !== 0 || (excluded && excluded(x, z)) || inPad(x, z) || LK.link(x, z, 1) || LK.sand(x, z, 1) || (naCesti && naCesti(x, z, 1.2)) || WSEG.some((S, j) => segD(S, x, z) < WAYS[j][1] + 1)) continue;
+        const fa = Math.atan2(-T.tz[w.i] * 0.85 - T.nz[w.i] * sd * 0.5, -T.tx[w.i] * 0.85 - T.nx[w.i] * sd * 0.5), k = 0.8 + 0.9 * c2 * c2 + 0.3 * c3, g = c3 < 0.3;
+        ic.add(x, A.nrGround(x, z), z, -fa + (c3 - 0.5) * 0.9, k, (0.5 + 0.4 * c2) * (0.85 + 0.4 * c3), g ? [0.72, 0.84, 0.66] : [0.92 + 0.12 * c2, 0.92 + 0.08 * c2, 0.9]); st.bilje = (st.bilje || 0) + 1;
+      }
+      ic.addTo(root, false);
     }
     // 5: the wheel tracks: off the lap at the end of a bend, up to 2.6 m out on the grass and back on
     for (const [i1, sd, k0] of outs) {
