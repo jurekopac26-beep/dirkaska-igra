@@ -244,7 +244,7 @@
        along the kerb; gravel where the map has it, from the kerb or from further out (def.gravelStrips: Core's gravel there; def.wide moves the
        barrier back for it at Blanchimont), a pale strip of painted concrete along its inner edge ---- */
     {
-      const rc = new Chunks(128, true), gb = new Chunks(128), grn = [0.3, 0.56, 0.34];
+      const rc = new Chunks(128, true), hs = (a, b) => crH(a * 1.7 + 0.3, b * 2.3 + 0.7, 57);
       // the gravel's edges as drawn, from the kerb's outer edge (GS the outer one, G0 the inner one): Core's (steps every 5 m, from the map) as the
       // mean over ~5 m each way within a strip, so they run in curves
       const nS = Math.round(5 / ds), soft = (E) => E && E.map((S, si) => S.map((v, i) => {
@@ -252,14 +252,23 @@
         let sum = v, n = 1; for (const dir of [-1, 1]) for (let q = 1; q <= nS; q++) { const u = (i + dir * q + N) % N; if (!(on[u] > 0)) break; sum += S[u]; n++; }
         return sum / n;
       })), rob2 = (E, meja) => soft(E && meja ? E.map((S, si) => S.map((v, i) => (v > 0 ? Math.min(v, (si ? T.br : T.bl)[i] - 0.7 - w - T.curbW) : 0))) : E), GS = soft(rob2(T.gstrip, true)), G0 = soft(rob2(T.gstrip0));   // (twice over, the outer one held inside the barrier first: no corners where a slope changes)
+      // the ends of the gravel and of the paved run-offs drawn round instead of cut square across: fE the share (0-1) of its width a strip has at
+      // sample i, a quarter circle over the last metres (the look only: what the cars drive on, Core's strips, stays as it was)
+      const fE = (on, i, m) => { const n = Math.ceil(m / ds); let q = 1; while (q < n && on[(i + q) % N] > 0 && on[(i - q + N) % N] > 0) q++; const u = 1 - Math.min(1, (q - 0.5) / n); return Math.sqrt(Math.max(0, 1 - u * u)); };
+      if (GS) for (let si = 0; si < 2; si++) { const on = T.gstrip[si]; for (let i = 0; i < N; i++) { if (!(GS[si][i] > 0)) continue;
+        const f = fE(on, i, 9); if (f >= 1) continue; const a = G0 ? G0[si][i] : 0, b = GS[si][i], c = a > 1 ? (a + b) / 2 : a;   // (from the kerb out: its outer edge comes in; a strip further out closes to its middle)
+        GS[si][i] = c + (b - c) * f; if (G0) G0[si][i] = c - (c - a) * f; } }
       const roC = (p) => { const k = 1.06 + P.n3(p[0], p[2]) * 0.1; return [k, k * 0.99, k * 0.97]; };   // (the paler tone, in broad patches)
       for (const side of [-1, 1]) {
         const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl, K = kerb[side2(side)], S2 = GS ? GS[side2(side)] : null, S0 = G0 && G0[side2(side)], U = UP[side2(side)];
         const KE = new Float32Array(N), nE = Math.ceil(12 / ds);   // the kerb's width beside each sample, eased over 12 m past a kerb's end: the green band's outer edge runs on without a step
         for (let i = 0; i < N; i++) { let m = nE; for (let q = 1 - nE; q < nE; q++) if (K[(i + q + N) % N]) m = Math.min(m, Math.abs(q)); KE[i] = T.curbW * sstep(nE, 0, m); }
+        const FE = new Float32Array(N); for (let i = 0; i < N; i++) if (flag[i]) FE[i] = fE(flag, i, 14);
+        // the green paint, on the asphalt's own grain: worn in patches, greyed by rubber and dust toward the road
+        const grC = (p, o) => { const n = clamp(P.n3(p[0] * 2.1, p[2] * 2.1) + 0.5, 0, 1), m = P.n3(p[0] * 0.45, p[2] * 0.45), t = clamp(0.06 + 0.5 * n * n + (o ? 0 : 0.14), 0, 0.6), k = 0.98 + m * 0.16; return [lerp(0.42, 0.86, t) * k, lerp(1.62, 1.02, t) * k, lerp(0.68, 0.9, t) * k]; };
         for (let i = 0; i < N; i++) {
           const j = (i + 1) % N; if (!flag[i] && !flag[j]) continue;
-          const fi = flag[i] ? 1 : 0, fj = flag[j] ? 1 : 0, inI = w + (K[i] && K[j] ? T.curbW : 0.05), inJ = inI, yI = 0.028 + U[i], yJ = 0.028 + U[j];
+          const fi = FE[i], fj = FE[j], inI = w + (K[i] && K[j] ? T.curbW : 0.05), inJ = inI, yI = 0.028 + U[i], yJ = 0.028 + U[j];
           const outI = lerp(inI + 0.1, bar[i] - 0.7, fi), outJ = lerp(inJ + 0.1, bar[j] - 0.7, fj);
           const grv = S2 && S2[i] > 0 && S2[j] > 0, rim = (k, v) => Math.min(w + T.curbW + v, bar[k] - 0.7), gI = grv && S0 ? S0[i] : 0, gJ = grv && S0 ? S0[j] : 0;
           const tar = (sI, sJ, eI, eJ) => { if (sI > eI - 0.05 && sJ > eJ - 0.05) return;   // pale asphalt between two edges
@@ -267,15 +276,41 @@
             rc.get(a[0], a[2]).quadUp(a, b, c, d, [roC(a), roC(b), roC(c), roC(d)], [uvp(a), uvp(b), uvp(c), uvp(d)]); };
           let sI = inI, sJ = inJ;   // where the pale asphalt starts: past the green band (side by side, not overlapping)
           const mI = grv ? rim(i, gI) : outI, mJ = grv ? rim(j, gJ) : outJ;   // (and where it ends: at the gravel, or near the barrier)
-          if (fi && fj && mI > inI + 0.2 && mJ > inJ + 0.2) { sI = Math.min(mI, w + 2.45 + KE[i]); sJ = Math.min(mJ, w + 2.45 + KE[j]); const a = Pt(i, side * inI, yI);
-            gb.get(a[0], a[2]).quadUp(a, Pt(i, side * sI, yI), Pt(j, side * sJ, yJ), Pt(j, side * inJ, yJ), [grn, grn, grn, grn]); }
+          if (flag[i] && flag[j] && mI > inI + 0.2 && mJ > inJ + 0.2) { sI = Math.min(mI, w + 2.45 + KE[i]); sJ = Math.min(mJ, w + 2.45 + KE[j]); const a = Pt(i, side * inI, yI), b = Pt(i, side * sI, yI), c = Pt(j, side * sJ, yJ), d = Pt(j, side * inJ, yJ), uvp = (p) => [p[0] / 8, -p[2] / 8];
+            rc.get(a[0], a[2]).quadUp(a, b, c, d, [grC(a, 0), grC(b, 1), grC(c, 1), grC(d, 0)], [uvp(a), uvp(b), uvp(c), uvp(d)]); }
           if (!grv) tar(sI, sJ, outI, outJ);
           else { if (gI > 0 || gJ > 0) tar(sI, sJ, mI, mJ); tar(rim(i, S2[i]), rim(j, S2[j]), outI, outJ); }   // (up to the gravel, and past it)
         }
       }
-      rc.addTo(root, new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }), false, true); gb.addTo(root, lMat, false, true);
+      // the paved run-offs as laid and used: the joints between the paver's lanes along them, and here and there a pair of tyre marks leaving the
+      // road, running out toward the barrier and fading (thin strips over the asphalt, in its own meshes)
+      {
+        const uvp = (p) => [p[0] / 8, -p[2] / 8], tone = (p, k) => roC(p).map(v => v * k);
+        const strip = (side, i, j, a0, a1, b0, b1, ki, kj, h) => { const U = UP[side2(side)], a = Pt(i, side * a0, h + U[i]), b = Pt(i, side * a1, h + U[i]), c = Pt(j, side * b1, h + U[j]), d = Pt(j, side * b0, h + U[j]);
+          rc.get(a[0], a[2]).quadUp(a, b, c, d, [tone(a, ki), tone(b, ki), tone(c, kj), tone(d, kj)], [uvp(a), uvp(b), uvp(c), uvp(d)]); };
+        for (const side of [-1, 1]) {
+          const si = side2(side), flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl, K = kerb[si];
+          // how far out the asphalt reaches from the green band at sample i (0: none): to the gravel, or near the barrier
+          const out1 = (i) => { if (!flag[i]) return 0; const e = GS && GS[si][i] > 0 ? w + T.curbW + (G0 ? G0[si][i] : 0) : lerp(w, bar[i] - 0.7, fE(flag, i, 14)); return Math.min(e, bar[i] - 0.7); };
+          const E = new Float32Array(N); for (let i = 0; i < N; i++) E[i] = out1(i);
+          const in0 = w + 2.6 + T.curbW;
+          for (let i = 0; i < N; i++) { const j = (i + 1) % N; for (let o = in0 + 3.4; o < Math.min(E[i], E[j]) - 1; o += 4.2) strip(side, i, j, o, o + 0.09, o, o + 0.09, 0.72, 0.72, 0.034); }
+          const len = Math.round(34 / ds); let next = 0;
+          for (let i = 0; i < N; i++) { if (i < next || !(E[i] > in0 + 3)) continue;
+            const h0 = hs(i, side), n = Math.round(len * (0.6 + 0.7 * hs(i, side + 5))), ang = 0.1 + 0.16 * hs(i, side + 9); next = i + Math.round((9 + 34 * h0) / ds);
+            const o0 = w + 0.5 + (K[i] ? T.curbW : 0) + 2 * hs(i, side + 13), at = (q) => o0 + ang * q * ds + 0.0035 * q * q * ds * ds;
+            // from where it leaves the green band to where it stops, short of the barrier or the gravel: faded in and out over that length
+            let q0 = 0; while (q0 < n && at(q0) < in0) q0++;
+            let q1 = q0; while (q1 < n && at(q1 + 1) + 2.1 < Math.min(E[(i + q1) % N], E[(i + q1 + 1) % N])) q1++;
+            if ((q1 - q0) * ds < 9) continue;
+            const dark = (q) => { const u = (q - q0) / (q1 - q0); return 1 - (0.2 + 0.18 * h0) * sstep(0, 0.3, u) * (1 - sstep(0.55, 1, u)); };
+            for (let q = q0; q < q1; q++) for (const g of [0, 1.55]) strip(side, (i + q) % N, (i + q + 1) % N, at(q) + g, at(q) + g + 0.24, at(q + 1) + g, at(q + 1) + g + 0.24, dark(q), dark(q + 1), 0.035); }
+        }
+      }
+      rc.addTo(root, new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }), false, true);
       if (GS) {
-        const gs = new Chunks(128, true), gcl = [1.14, 1.04, 0.86], pc = [0.94, 0.93, 0.9], uvg = (p) => [p[0] / 2.5, -p[2] / 2.5], gp = new GB();
+        const gs = new Chunks(128, true), gcA = (p, o) => { const k = 1 + P.n3(p[0] * 0.8, p[2] * 0.8) * 0.32 - (o ? 0.14 : 0), v = P.n3(p[0] * 0.3 + 9, p[2] * 0.3) * 0.08; return [1.14 * k, (1.04 + v * 0.4) * k, (0.86 + v) * k]; },   // (raked up and driven through: lighter and darker, dusty by the barrier)
+          pcA = (i, si) => { const k = 0.74 + 0.15 * hs(Math.floor(i * ds / 6), si + 21); return [k, k * 0.985, k * 0.94]; }, uvg = (p) => [p[0] / 2.5, -p[2] / 2.5], gp = new GB();
         for (const side of [-1, 1]) {
           const S2 = GS[side2(side)], S0 = G0 && G0[side2(side)], bar = side > 0 ? T.br : T.bl, o0 = w + T.curbW, U = UP[side2(side)];
           for (let i = 0; i < N; i++) {
@@ -283,8 +318,8 @@
             const oI = Math.min(o0 + S2[i], bar[i] - 0.7), oJ = Math.min(o0 + S2[j], bar[j] - 0.7); const aI = o0 + (S0 ? S0[i] : 0), aJ = o0 + (S0 ? S0[j] : 0);   // (its inner edge)
             if (oI < aI + 1 || oJ < aJ + 1) continue;
             const A = Pt(i, side * (aI + 0.6), 0.036 + U[i]), B = Pt(i, side * oI, 0.036 + U[i]), C = Pt(j, side * oJ, 0.036 + U[j]), D = Pt(j, side * (aJ + 0.6), 0.036 + U[j]);
-            gs.get(A[0], A[2]).quadUp(A, B, C, D, [gcl, gcl, gcl, gcl], [uvg(A), uvg(B), uvg(C), uvg(D)]);
-            gp.quadUp(Pt(i, side * aI, 0.038 + U[i]), Pt(i, side * (aI + 0.6), 0.038 + U[i]), Pt(j, side * (aJ + 0.6), 0.038 + U[j]), Pt(j, side * aJ, 0.038 + U[j]), [pc, pc, pc, pc]);   // (the concrete edge)
+            gs.get(A[0], A[2]).quadUp(A, B, C, D, [gcA(A, 0), gcA(B, 1), gcA(C, 1), gcA(D, 0)], [uvg(A), uvg(B), uvg(C), uvg(D)]);
+            gp.quadUp(Pt(i, side * aI, 0.038 + U[i]), Pt(i, side * (aI + 0.6), 0.038 + U[i]), Pt(j, side * (aJ + 0.6), 0.038 + U[j]), Pt(j, side * aJ, 0.038 + U[j]), new Array(4).fill(pcA(i, side2(side))));   // (the concrete edge: cast in pieces of ~6 m, each its own tone)
           }
         }
         gs.addTo(root, new THREE.MeshLambertMaterial({ map: ownTex(API.rbGravelTex()), vertexColors: true }), false, true); addM(gp, lMat);
@@ -547,6 +582,15 @@
     if (def.pit) { pitLaneScenery({ R, scen, prop: (kind, x, z, yaw, col) => out.props.push({ kind, x, z, yaw: yaw || 0, col: col || 0 }), excl: exclPush, root, out, ownTex, Y: (s) => T.elevAt(s).y, spa: true, lightGarages: true });
       for (let d = def.pit[1]; d <= def.pit[2]; d += 6) { const s = sAt(d), p = T.pitAt(s); if (!p) continue;   // no trees, no crowd from the rail to behind the garages
         const r = (p.o + 20 - p.wall) / 2, [x, z] = onSide(s, 1, r); exclPush(x, z, r + 2); }
+      // the crews' apron as concrete in slabs: the grain of a real surface, each slab its own tone, the joints between them, darker where the cars stop
+      { const ga = new GB(true), at = (i, o) => Pt(i, o, 0.027), uv = (p) => [p[0] / 5, -p[2] / 5], jt = [0.62, 0.63, 0.58], SL = 4.5;
+        for (let q = def.pit[1]; q < def.pit[2]; q += 2) { const i = T.idx(sStart + q), j = T.idx(sStart + q + 2), pi = T.pitAt(i * ds), pj = T.pitAt(j * ds); if (!pi || !pj || !(pi.t > 0.999 && pj.t > 0.999)) continue;
+          const e = Math.floor((q - def.pit[1]) / 6), jn = (q - def.pit[1]) % 6 >= 4;
+          for (let c = 0; c < 2; c++) { const a0 = pi.o + 3.5 + c * SL, b0 = pj.o + 3.5 + c * SL, k = 1.62 + 0.2 * (crH(e + 0.5, c + 0.5, 61) - 0.5) - (c ? 0 : 0.08), cc = [k, k * 0.985, k * 0.92];
+            const quad = (u0, u1, col, P0, P1) => { const A = at(P0, a0 + u0), B = at(P0, a0 + u1), C = at(P1, b0 + u1), D = at(P1, b0 + u0); ga.quadUp(A, B, C, D, [col, col, col, col], [uv(A), uv(B), uv(C), uv(D)]); };
+            quad(0.06, SL, cc, i, j); quad(0, 0.06, jt, i, j);
+            if (jn) { const A = at(j, a0 + 0.06), B = at(j, a0 + SL), dx = -T.tx[j] * 0.08, dz = -T.tz[j] * 0.08, up = (p, f) => [p[0] + dx * f, p[1] + 0.004, p[2] + dz * f], C = up(B, 0), D = up(A, 0), A1 = up(A, 1), B1 = up(B, 1); ga.quadUp(A1, B1, C, D, [jt, jt, jt, jt], [uv(A1), uv(B1), uv(C), uv(D)]); } } }
+        const map = tex.asphalt.clone(); addM(ga, new THREE.MeshLambertMaterial({ map, vertexColors: true })); }   // (its own texture object, the same picture: concrete does not go as dark in the rain as the road, js/render.js wetMats)
       pitExcl(exclPush); }   // (nor anything on the deceleration and acceleration lanes)
     /* ---- the support pit lane (the endurance series' pits on the way down to Eau Rouge: scenery, behind the pit wall): asphalt from the wall to the
        garages of the pit buildings off the pit straight, a white line along it; the strip between the road and the wall in concrete ---- */
@@ -919,7 +963,8 @@
         for (const g of SC.asfalt(RB, nrGCol)) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; }
         nStb = SC.predmeti((x, z) => scen.get(x, z)); out.stebricki = SC.stebricki;   // (where the posts stand: read by the tests)
       }
-      if (World.ext.spaRob) out.rob = World.ext.spaRob({ excluded, inBrook, root, matV });   // the roadside ground from the camera behind the car: js/world-chase-bt9.js
+      if (World.ext.spaRob) out.rob = (() => { const m = matV.clone(); m.color.setRGB(0.6, 0.56, 0.72); return World.ext.spaRob({ excluded, inBrook, root, matV: m }); })();   // (the bracken in the shade of the wood's edge, not lime green)
+        // the roadside ground from the camera behind the car: js/world-chase-bt9.js
       G.col = G.cov = P.edge = null;   // (build only)
     }
 

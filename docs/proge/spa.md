@@ -38,3 +38,9 @@ Prava proga v Belgiji v pravem merilu: krog meri 7,0 km (uradno 7,004 km), dva k
   - Jeklena ograja je iz dveh valovitih odbojnikov, eden nad drugim, z režo med njima in vidnimi stebrički; na 4 m je spoj z vijaki. Betonski zid ima stike na 4 m, sledi dežja in umazano peto. Profil in dolžina odbojnika sta splošna oblika cestnih odbojnikov, ne meritev te proge.
   - Rob asfalta: ozek pas obrabljene, prašne zemlje spreminjajoče se širine ob cesti in za robniki, ob peti ograje daljša, temnejša trava. Pas je ocena brez fotografije, preveri ga krog 2.
   - Robniki se na začetku in koncu dvignejo s ceste, barva je mestoma obrabljena. Narisani robovi peska so zglajeni (pesek, po katerem računa vožnja, je isti). Črta v pasu boksov teče gladko, pred garažami ni več krp trave.
+
+- **Krog videza 3: luč, sence in drobnarije** (27. 12. 2026; samo videz v `js/world-spa.js`, os, višine, ograje, pesek za vožnjo in vožnja so nespremenjeni; obraba, sledi in plošče so ocena brez fotografije, preveri jih krog 2):
+  - Asfaltne izletne cone: zeleni pas je barva na zrnu asfalta, mestoma obrabljena; vidni so vzdolžni stiki polaganja in posamezni pari sledi gum, ki zbledijo pred pregrado ali peskom. Konci con so zaobljeni, prej so bili ravno odrezani.
+  - Pesek: narisani konci pasov so zaobljeni, zrno je svetlejše in temnejše, proti ograji bolj prašno; betonski rob je iz ~6 m dolgih kosov različnih tonov. Pas, po katerem računa vožnja (`gravelStrips`), je isti, zato je na zadnjih ~9 m pasu narisan ožji.
+  - Plošča pred boksi je beton v poljih s stiki namesto enobarvne ploskve; v dežju ostane svetlejša od asfalta.
+  - Praprot ob gozdu je temnejša (prej živo rumeno zelena).
