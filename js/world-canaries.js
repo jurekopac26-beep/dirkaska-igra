@@ -733,9 +733,10 @@ ${o.kinds ? `    if ( vCaK > 0.5 ) {
     m.customProgramCacheKey = () => key; m.extensions = { derivatives: true }; m.needsUpdate = true;
   }
 
-  LOOK.extra = ({ scen, root, out, excluded, onSide, verge, addM }) => {
+  LOOK.extra = ({ scen, root, out, excluded, onSide, verge, addM, tMat }) => {
     copingOff(root);
     closeUp(out.matV, { scale: 2.2, rag: 0, gain: 1.5, kinds: 1 });
+    closeUp(tMat, { scale: 3.2, rag: 0, gain: 1.1 });   // (round 7: the bare slopes past the barrier: the low growth on them, as on the patches lying on them)
     root.traverse(o => { if (o.isInstancedMesh && o.material.customProgramCacheKey() === 'ouCut') closeUp(o.material, { scale: 3, rag: 0.55, gain: 1.7 }); });
     const RL = rng(LOOK.seed + 71), G = (x, z) => caGround(x, z);
     for (const b of own) {
