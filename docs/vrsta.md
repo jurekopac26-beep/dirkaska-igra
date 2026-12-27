@@ -80,6 +80,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Garaža: zatemnitev stekel in barva kabine (K224) | biketraveler | `garaza/barva-zatemnitev-b-2412` | brez PR | Pregled DA; gre v `zbirna/garaza-e-2412` (24. 12.). |
 | Kildare, Irska: faza 3 | partyslo | `proge/kildare-faza-3-2412` | brez PR | Pregled DA; gre v `zbirna/faza-3-jure-2412` (24. 12.). |
 | Skale ob cesti na strmem bregu v zraku (K243) | biketraveler | brez veje | brez PR | Čaka »ok« uporabnika (kartica `d15-skale`, 24. 12.). |
+| Canaries: videz, krogi 1–3 | jure.kopac26 | `osvezi/canaries-videz-2712` | #2391 | Uporabnikov »ok« 27. 12.; reference osvežene v Actions, čaka zelen CI. Kroga 4 in 5 sta ločena. |
 | Nova proga: Maracas, Trinidad in Tobago | brez lastnika | `nove-proge/maracas` | #1503 | Osnutek brez oznake (23. 12.); novih prog ne začenjamo (O-13-1), usodo določi uporabnik. |
 | Kanali in pošta računov (ne združuj) | vsak račun svoj | `claude/kanal-*`, `posta/*` | #1161, #1162, #1163, #1621, #1625, #1626, #1627 | Stalni osnutki; niso za `main`. |
 | Proge: nove (začete) in pregledi | partyslo | razne | #1330, #1365, #1504, #1544 | Ready 1, osnutkov 3 (22. 12.). |
