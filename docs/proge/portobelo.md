@@ -181,6 +181,23 @@ Spremenjena sta `js/world-portobelo.js` in `tests/portobelo-obzidje.test.js`. Vi
 - **Odprto za uporabnika**: OSM ima na glavni cesti do ~1945 m `lane_markings=no` (w238396991), igra pa po odločitvi 4. 12. dvojno rumeno črto po vsej progi. Nespremenjeno.
 - **Golden** (`world`) ni osvežen; naredi Združevanje po paketu.
 
+## Videz, sedmi krog (27. 12., K780, veja `proge/portobelo-videz7-2712` iz `proge/portobelo-videz6-2612`)
+
+Spremenjeni so `js/tracks/portobelo.js` (samo `stranske`, za videz), `js/world-portobelo.js`, `js/world-realizem15-portobelo.js` in `tests/portobelo-obzidje.test.js`. Potek, višine, širine in fizika so enaki. Vir poti in potokov: © OpenStreetMap contributors (ODbL 1.0).
+
+- **Priključki na glavno cesto** pri 1737 m (w744632084), 1996 m (w744927422) in 2402 m (w604025441), vsi levo: poti iz šestega kroga se zdaj začnejo na glavni cesti v svojem vozlišču OSM in imajo zaporo kot druge stranske ceste. Prej so se slepo končale za ograjo.
+- **Še slep konec**: betonska ulica w338713127 (~1607 m, L). Po priključku teče kakih 90 m tik ob ograji igre, zato je stranska cesta tam ne more prečkati.
+- **Potoki**: rob vode in brežin je nepravilen, brežine so nižje in zemeljske, s šopi trave in kamni; čelne stene prepustov so nižje, ožje in mahovnate. Potok w1348398312 ima čelno steno tudi na začetku.
+- **Parkirišče** pri ~130 m: dva para kolesnic, pet plitvih luž, trava ob robu; dovoz pri 222 m se konča tik za robom parkirišča.
+- **Pločniki** ob ulicah samo v kosih, dolgih vsaj ~6 m (prej kratki prekinjeni kosi); tlak trgov ima bolj različne plošče.
+- **Trata** ob cesti ima obrabljene in bolj suhe lise.
+- **Cerkev** (w604025451): vrata in okna s polkrožnim vrhom, visoka okna ob straneh. S kamere za avtom pri 1965 in 2125 m se ne vidi.
+- **Ocena, ne podatek**: število, mere in lega oken in vrat cerkve, luže, kolesnice, kamni, šopi in lise (OSM jih ne opisuje).
+- **Meritve** (844 × 390, NIZKA, sence), prej → potem: `tools/obremenitev.mjs`, najvišji vzorec: klici 150 → 150, oglišča 482,9 → 490,5 tisoč; `perf` potem, povprečno / največ: klici 125 / 140, oglišča 383 / 462 tisoč (meja 151 in 478 tisoč, nespremenjena).
+- **Čas sličice** (NIZKA, avto stoji, mediana, programsko risanje v oblaku, dve meritvi v obratnem vrstnem redu), prej → potem: 130 m 85,7 in 86,7 → 88,0 in 86,8 ms; 1975 m 78,3 in 80,1 → 84,2 in 83,1 ms; 2405 m 94,5 in 89,7 → 89,2 in 90,4 ms; 2590 m 69,6 in 68,1 → 71,8 in 68,1 ms. Pri 1975 m je približno 4–7 % več, drugod v okviru raztrosa.
+- **Preizkus** `tests/portobelo-obzidje.test.js`: ulic je 14 namesto 15, ker je dovoz w744632084 zdaj v celoti stranska cesta.
+- **Golden** (`world`) ni osvežen; naredi Združevanje po paketu.
+
 ## Dodelava 8. 12. (merilo Pikes Peak, O-28-6)
 
 - **Brez snega:** svet ima `noSnow` (9,5° N, 4 m: snega tu ni); zimski meni pomeni sušno dobo (`js/world-portobelo.js`).

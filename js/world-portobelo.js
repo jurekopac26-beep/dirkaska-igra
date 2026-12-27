@@ -95,23 +95,23 @@
 
   /* ---- the town's streets away from the road (26. 12. 2026, OpenStreetMap, up to 62 m from the road): the houses stood in one lawn. Each: its surface
      (t), half its width in m (w: not mapped; an estimate by the kind of the way), its line (x, z in turn), its pavements by the stretch of the line
-     (p: 1 right of it, -1 left, 2 both, 0 none; mapped), its layer over the ground where two cross (n). Ways: 744927422, 624771823, 338542032, 30741516,
+     (p: 1 right of it, -1 left, 2 both, 0 none; mapped), its layer over the ground where two cross (n). Where a way meets the main road, its first stretch is a side road of def.stranske (27. 12.: 744632084
+     whole, 744927422 and 604025441 up to their first point here). Ways: 744927422, 624771823, 338542032, 30741516,
      624771824, 624771825 | 744632082, 744632081 | 604025448 | 604025449 | 338713127, 338713002, 1437021093 | 744632084 |
      744632086 | 624771831, 624771832 | 338713003 | 624771830 | 670927185 | 744632080 | 604025441 | 604025442 | 604025443 ---- */
   const ULICE = [
-    { t: 'asfalt', w: 2.4, n: 1, p: [0, 0, 2, -1, -1, -1, 0, 0, 0], xy: [1847.0, -689.4, 1851.7, -698.0, 1858.4, -703.0, 1876.6, -706.8, 1887.9, -707.9, 1909.3, -709.4, 1944.1, -711.0, 1986.2, -707.6, 2018.0, -705.6, 2084.9, -709.0] },
+    { t: 'asfalt', w: 2.4, n: 1, p: [2, -1, -1, -1, 0, 0, 0], xy: [1858.4, -703.0, 1876.6, -706.8, 1887.9, -707.9, 1909.3, -709.4, 1944.1, -711.0, 1986.2, -707.6, 2018.0, -705.6, 2084.9, -709.0] },
     { t: 'asfalt', w: 2.4, n: 2, p: [2, 2, 2], xy: [1867.5, -760.1, 1869.6, -742.1, 1873.0, -737.9, 1876.6, -706.8] },
     { t: 'asfalt', w: 2.4, n: 0, p: [0, 0, 0], xy: [1909.3, -709.4, 1908.1, -741.1, 1941.6, -743.2, 1944.1, -711.0] },
     { t: 'plosce', w: 2.4, n: 1, p: [2, 2], xy: [1908.1, -741.1, 1904.2, -739.1, 1873.0, -737.9] },
     { t: 'beton', w: 2.4, n: 1, p: [0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, 1, 1], xy: [1466.4, -708.9, 1472.4, -721.5, 1476.9, -723.8, 1527.7, -727.8, 1564.6, -726.8, 1576.8, -726.7, 1589.0, -728.0, 1596.9, -730.6, 1611.0, -736.8, 1621.9, -740.2, 1653.6, -749.8, 1661.1, -752.4, 1676.3, -757.4, 1720.5, -770.0] },
-    { t: 'beton', w: 1.5, n: 0, xy: [1596.9, -730.6, 1596.1, -705.7] },
     { t: 'beton', w: 1.5, n: 0, xy: [1661.1, -752.4, 1672.2, -709.1] },
     { t: 'tlak', w: 2.4, n: 1, p: [2, 2, -1, -1], xy: [1751.7, -736.0, 1739.5, -732.6, 1731.6, -730.5, 1678.4, -712.5, 1675.6, -710.7] },
     { t: 'tlak', w: 2.4, n: 0, p: [2], xy: [1720.5, -770.0, 1731.6, -730.5] },
     { t: 'tlak', w: 2.4, n: 0, p: [2], xy: [1782.6, -775.7, 1788.1, -748.5] },
     { t: 'tlak', w: 1.25, n: 1, xy: [1788.1, -748.5, 1828.5, -754.4] },
     { t: 'zemlja', w: 1.5, n: 0, xy: [1847.7, -703.2, 1843.6, -739.1, 1869.6, -742.1] },
-    { t: 'dovoz', w: 1.5, n: 0, xy: [2235.0, -678.6, 2231.4, -700.7, 2230.1, -721.9, 2222.5, -796.0] },
+    { t: 'dovoz', w: 1.5, n: 0, xy: [2230.1, -721.9, 2222.5, -796.0] },
     { t: 'dovoz', w: 1.2, n: 0, xy: [2259.5, -728.7, 2250.2, -814.9] },
     { t: 'dovoz', w: 2.4, n: 0, xy: [2289.3, -724.2, 2276.6, -841.4] },
   ];
@@ -265,6 +265,7 @@
       const m = P.n3(x, z), q = P.n4(x, z), fo = nrLCf(x, z, 1), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3), sd = seaD(x, z), h = nrDem(x, z);
       let r = 0.42 + (m - 0.5) * 0.1, g = 0.58 + (m - 0.5) * 0.1 + (q - 0.5) * 0.06, b = 0.26 + (q - 0.5) * 0.06;
       const gr = sstep(0.5, 0.85, P.n2(x, z)) * 0.5; r = lerp(r, 0.54, gr); g = lerp(g, 0.64, gr); b = lerp(b, 0.3, gr);   // (paler grass)
+      const su = (0.25 + 0.6 * sstep(0.42, 0.72, P.n2(x * 2.7 + 311, z * 2.7 - 97))) * (1 - fo); r = lerp(r, 0.56, su); g = lerp(g, 0.55, su); b = lerp(b, 0.33, su);   // (27. 12.: the open lawns worn and drier in patches)
       r = lerp(r, 0.38, sc * 0.5); g = lerp(g, 0.5, sc * 0.5); b = lerp(b, 0.24, sc * 0.5);
       const cv = clamp(cov, 0, 1), can = fo * (1 - cv);
       r = lerp(r, 0.22 + m * 0.05, can * 0.85); g = lerp(g, 0.34 + m * 0.05, can * 0.85); b = lerp(b, 0.15, can * 0.85);
@@ -522,7 +523,17 @@
         box(g, bx, y0 - 0.6, bz, Lb, hh + 0.6, Wb, ang, LIME, LIME, true);
         box(g, bx, y0 - 0.6, bz, Lb + 0.1, 1.1, Wb + 0.1, ang, [0.7, 0.68, 0.64], null, true);   // (the grey plinth)
         gable(g, bx, y0 + hh, bz, Lb + 0.6, Wb + 0.8, Math.min(4.5, Wb * 0.22), ang, TILE, LIME);
-        const [fx, fz] = at(toRoad * (Lb / 2 + 0.05), 0); box(g, fx, y0, fz, 0.2, 4.2, 2.6, ang, [0.4, 0.28, 0.2], null, true);   // (the door)
+        // (27. 12.) the front's round-headed door in a stone frame with a round-headed window over it, tall windows along both sides (an
+        // estimate: the map has only its outline)
+        const oko = (face, u, v, hw, h, col, na = 5) => {   // face 0: the front, ±1: the long sides; u along it, v the sill's height; na: the arch's parts
+          const pt = (a, b, o) => { const [x, z] = face ? at(a, face * (Wb / 2 + o)) : at(toRoad * (Lb / 2 + o), a); return [x, y0 + b, z]; }, inn = [bx, y0 + v, bz];
+          for (const [w, c, o, d] of [[hw + 0.28, [0.72, 0.69, 0.62], 0.07, 0.28], [hw, col, 0.1, 0]]) {
+            const ar = v + h - hw, b = v - (v > 0.5 ? d : 0); g.quadO(pt(u - w, b, o), pt(u + w, b, o), pt(u + w, ar, o), pt(u - w, ar, o), c, inn);
+            for (let e = 0; e < na; e++) { const e0 = e / na * Math.PI, e1 = (e + 1) / na * Math.PI; g.triO(pt(u, ar, o), pt(u + w * Math.cos(e0), ar + w * Math.sin(e0), o), pt(u + w * Math.cos(e1), ar + w * Math.sin(e1), o), c, inn); }
+          }
+        };
+        oko(0, 0, 0, 1.3, 4.4, [0.36, 0.24, 0.16], 8); oko(0, 0, 5.9, 0.7, 2.2, [0.16, 0.2, 0.22]);
+        for (let n = Math.max(3, Math.round(Lb / 7)), q = 0; q < n; q++) for (const f of [-1, 1]) oko(f, ((q + 0.5) / n - 0.5) * (Lb - 2 * tw), 3.4, 0.6, 3.4, [0.16, 0.2, 0.22]);
         const [tx, tz] = at(toRoad * (Lb / 2 - tw / 2), Wb / 2 - tw / 2 + 0.6), th = 19;   // (the bell tower on the front corner)
         box(g, tx, y0 - 0.6, tz, tw, th + 0.6, tw, ang, LIME, LIME, true);
         box(g, tx, y0 + th - 4.2, tz, tw + 0.06, 2.4, tw * 0.45, ang, DARK, null, true); box(g, tx, y0 + th - 4.2, tz, tw * 0.45, 2.4, tw + 0.06, ang, DARK, null, true);   // (the belfry openings)

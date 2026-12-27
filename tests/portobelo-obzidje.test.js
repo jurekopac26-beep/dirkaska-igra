@@ -91,6 +91,6 @@ check('the walls: two unbroken lines, no step over 2.6 m, all at least 1 m behin
     const x = p.getX(k + j), z = p.getZ(k + j), q = A.nrNear(x, z), h = p.getY(k + j) - A.nrGround(x, z); all++; if (q.i >= 0 && q.dd < 0.75) front++; if (h < 0.05) buried++; y1 = Math.max(y1, h);
     if (B.some((b) => { const c = Math.cos(b[4]), s = Math.sin(b[4]), u = x - b[0], v = z - b[1]; return Math.abs(u * c + v * s) < b[2] / 2 && Math.abs(-u * s + v * c) < b[3] / 2; })) house++; } }
   check('the town\'s streets: two meshes, on the ground, behind the barrier, in no house', M.length === 2 && all > 900 && !front && !house && !buried && y1 < 0.2, `${all} points, ${front} in front, ${house} in a house, ${buried} buried, at most ${y1.toFixed(2)} m over the ground`);
-  check('the town\'s streets: each on the map is drawn, with pavements; four masts at the lit pitch', st.ulice.length === 15 && st.ulice.every((m) => m >= 10) && st.plocnik > 150 && st.stebri === 4, `${st.ulice.join(', ')} m, pavements ${st.plocnik} m, ${st.stebri} masts`);
+  check('the town\'s streets: each on the map is drawn, with pavements; four masts at the lit pitch', st.ulice.length === 14 && st.ulice.every((m) => m >= 10) && st.plocnik > 150 && st.stebri === 4, `${st.ulice.join(', ')} m, pavements ${st.plocnik} m, ${st.stebri} masts`);
 }
 console.log(`${n - bad}/${n} OK`); process.exit(bad ? 1 : 0);

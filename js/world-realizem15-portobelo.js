@@ -107,7 +107,7 @@
   // the pitch's concrete, years in the tropical rain (25. 12.: nearly white before, brighter than any concrete under this sun), its joints
   const PITCH_C = [0.44, 0.43, 0.39], PAVE_C = [0.45, 0.39, 0.32], JOINT = 0.62, WALK = [0.47, 0.46, 0.42], WALK_EDGE = [0.36, 0.35, 0.32];
   const DIRT = [0.52, 0.44, 0.33], STEEL = [0.62, 0.63, 0.63], PLATE = [0.82, 0.82, 0.78];
-  const WATER = [0.23, 0.33, 0.32], WET = [0.3, 0.29, 0.24], BANK = [0.45, 0.41, 0.33], MOUTH = [0.07, 0.07, 0.07];
+  const WATER = [0.27, 0.32, 0.26], WET = [0.25, 0.23, 0.17], BANK = [0.4, 0.36, 0.25], TRAVA = [0.36, 0.45, 0.2], MOUTH = [0.07, 0.07, 0.07];
 
   function add(out) {
     if (!out || !out.root || !out.matV) return;
@@ -119,9 +119,9 @@
 
     // a slab on the ground: cells of at most 1.5 m, 12 cm over the terrain, a kerb's height of side round what is drawn of it
     // (fuga: a joint's dark line on every such cell line, cells of the slab, along it and across)
-    const RF = rng(15509), slab = (P, col, edge, fuga) => {
+    const RF = rng(15509), slab = (P, col, edge, fuga, raz = 0.07) => {
       const nu = Math.ceil(len(P[0], P[1]) / 1.5), nv = Math.ceil(len(P[0], P[3]) / 1.5), V = [];
-      for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const [x, z] = bil(P, i / nu, j / nv), y = nrGround(x, z); V.push({ p: [x, y + 0.12, z], f: [x, y - 0.15, z], c: vary(col, R, 0.07), ok: clear(x, z) }); }
+      for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const [x, z] = bil(P, i / nu, j / nv), y = nrGround(x, z); V.push({ p: [x, y + 0.12, z], f: [x, y - 0.15, z], c: vary(col, R, raz), ok: clear(x, z) }); }
       const at = (i, j) => V[j * (nu + 1) + i];
       const cell = (i, j) => i >= 0 && j >= 0 && i < nu && j < nv && at(i, j).ok && at(i + 1, j).ok && at(i + 1, j + 1).ok && at(i, j + 1).ok;
       for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
@@ -139,8 +139,8 @@
       }
     };
     slab(PITCH, PITCH_C, CONCRETE_EDGE, 3);
-    slab(SQ1, PAVE_C, PAVING_EDGE, 1);
-    slab(SQ2, PAVE_C, PAVING_EDGE, 1);
+    const PAVE_V = 0.13; slab(SQ1, PAVE_C, PAVING_EDGE, 1, PAVE_V);
+    slab(SQ2, PAVE_C, PAVING_EDGE, 1, PAVE_V);
 
     // the pavements of the town's side streets, where OpenStreetMap maps them (WALKS: the street by its metre in def.stranske, the sides of
     // it seen from the main road); the main road itself has none mapped (way 745697233: sidewalk:both=no). A strip of concrete 1.2 m wide
@@ -150,8 +150,11 @@
       const xy = c[6], L = every(xy.reduce((o, v, k) => (k % 2 ? o : [...o, [v, xy[k + 1]]]), []), 1.5), hw = c[3] / 2;
       const nm = L.map((p, k) => { const a = L[Math.max(0, k - 2)], b = L[Math.min(L.length - 1, k + 2)], l = len(a, b) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });   // (the right-hand side: x east, z south)
       for (const sg of w) {
+        const cel = (k) => { const q = (o) => [L[k][0] + nm[k][0] * sg * o, L[k][1] + nm[k][1] * sg * o], a = q(hw + 0.15), b = q(hw + 1.35), m = q(hw + 0.75); return clear(a[0], a[1]) && clear(b[0], b[1]) && bldD(m[0], m[1]) >= 0.9; };
+        const dolg = L.map(() => 0); for (let k = 0; k < L.length - 1; k++) { let e = k; while (e < L.length - 1 && cel(e)) e++; for (let q = k; q < e; q++) dolg[q] = e - k; k = e; }   // (27. 12.: only pieces at least 6 m long, no stubs)
         let pr = null;
         for (let k = 0; k < L.length - 1; k++) {
+          if (dolg[k] < 5) { pr = null; continue; }
           const at = (o) => [L[k][0] + nm[k][0] * sg * o, L[k][1] + nm[k][1] * sg * o], a = at(hw + 0.15), b = at(hw + 1.35), m = at(hw + 0.75);
           if (!clear(a[0], a[1]) || !clear(b[0], b[1]) || bldD(m[0], m[1]) < 0.9) { pr = null; continue; }
           const y = Math.max(...[-hw, 0, hw, hw + 1.35].map((o) => { const q = at(o); return nrGround(q[0], q[1]); })) + 0.2, col = vary(WALK, RF, 0.09), r = [[a[0], y, a[1]], [b[0], y, b[1]]];
@@ -178,19 +181,23 @@
     // the streams: six points across each 1.25 m (the banks' feet in the ground, their crests 20 cm over it, the water level between them),
     // drawn where the stream is on land and within 60 m of the road and all six are behind the barriers, in stretches of at least 7.5 m;
     // narrower where a mapped building stands closer than a bank's foot (to 0.3 of the width; closer than that the stream is not drawn)
-    const OFF = [-FOOT, -CREST, -HW, HW, CREST, FOOT], HEADS = [];
+    // (27. 12.) the water's edge and the crests wander a little, the feet are grass, the crests bare earth in patches; stones and tufts of grass on
+    // the banks (RP: draws of their own)
+    const RP = rng(15510), HEADS = [], CEP = [];
+    const tuft = (g, x, y, z, h, col) => { const a0 = RP() * 6.28, tip = col.map((v) => v * 1.25), inn = [x, y - 1, z]; for (let q = 0; q < 3; q++) { const a = a0 + q * 2.09, c = Math.cos(a), s = Math.sin(a), w = h * 0.42; g.triO([x + c * w - s * w * 0.55, y, z + s * w + c * w * 0.55], [x + c * w + s * w * 0.55, y, z + s * w - c * w * 0.55], [x + c * w * 1.1, y + h * (0.7 + RP() * 0.5), z + s * w * 1.1], col, [x, y, z], col, tip); g.triO([x + c * w - s * w * 0.55, y, z + s * w + c * w * 0.55], [x + c * w + s * w * 0.55, y, z + s * w - c * w * 0.55], [x + c * w * 1.1, y + h, z + s * w * 1.1], col, [x + c * w * 3, y, z + s * w * 3], col, tip); } };
+    const kamen = (g, x, y, z, r) => { const a0 = RP() * 6.28, c = vary([0.42, 0.41, 0.37], RP, 0.12), top = [x, y + r * 0.6, z], inn = [x, y - r, z]; for (let q = 0; q < 5; q++) { const p = (k) => { const a = a0 + k * 1.2566, e = r * (0.8 + 0.25 * Math.sin(k % 5 * 2.3 + a0)); return [x + Math.cos(a) * e, y - 0.06, z + Math.sin(a) * e]; }; g.triO(p(q), p(q + 1), top, c.map((v) => v * 0.8), inn, c.map((v) => v * 0.8), c); } };
     for (const L of LINES) {
-      const n = L.length, rows = [], cut = [];   // cut[k]: point k is left out only because the road is there
+      const n = L.length, rows = [], cut = []; const val = L.map((q, k) => [0, 1].map((j) => 0.13 * Math.sin(k * 1.31 + j * 2.1) + 0.1 * Math.sin(k * 2.9 + j * 4.4)));      // cut[k]: point k is left out only because the road is there
       for (let k = 0; k < n; k++) {
         const [x, z] = L[k], a = L[Math.max(0, k - 1)], b = L[Math.min(n - 1, k + 1)], dl = len(a, b) || 1, nx = -(b[1] - a[1]) / dl, nz = (b[0] - a[0]) / dl, y0 = nrGround(x, z);
         const f = Math.min(1, (bldD(x, z) - 0.1) / FOOT);
         let ok = f >= 0.3 && nrDist(x, z) <= 60 && y0 > 0.05;
         const land = ok;
-        const row = OFF.map((o) => { const px = x + nx * o * f, pz = z + nz * o * f; if (!clear(px, pz)) ok = false; return [px, nrGround(px, pz), pz]; });
+        const row = [-FOOT, -CREST + val[k][0], -HW + val[k][0] * 1.2, HW + val[k][1] * 1.2, CREST + val[k][1], FOOT].map((o) => { const px = x + nx * o * f, pz = z + nz * o * f; if (!clear(px, pz)) ok = false; return [px, nrGround(px, pz), pz]; });
         cut.push(land && !ok);
         if (!ok) { rows.push(null); continue; }
         const w = Math.max(row[2][1], y0, row[3][1]) + 0.06;
-        row[0][1] -= 0.12; row[5][1] -= 0.12; row[1][1] = Math.max(row[1][1] + 0.2, w + 0.12); row[4][1] = Math.max(row[4][1] + 0.2, w + 0.12); row[2][1] = row[3][1] = w;
+        row[0][1] -= 0.12; row[5][1] -= 0.12; row[1][1] = Math.max(row[1][1] + 0.13, w + 0.07 + Math.abs(val[k][0]) * 0.3); row[4][1] = Math.max(row[4][1] + 0.13, w + 0.07 + Math.abs(val[k][1]) * 0.3); row[2][1] = row[3][1] = w;
         rows.push(row);
       }
       for (let k = 0; k < n; k++) {
@@ -199,31 +206,35 @@
         if (e - k >= 6) {
           // a stretch begins and ends in the ground; where only the road stops it, its water runs to a culvert's headwall instead
           for (const [q, o, i] of [[k, k - 1, k + 1], [e, e + 1, e - 1]]) {
-            if (!cut[o]) { for (const p of rows[q]) p[1] = nrGround(p[0], p[2]) - 0.12; continue; }
+            if (!cut[o] && !(L === LINES[1] && o < 0)) { for (const p of rows[q]) p[1] = nrGround(p[0], p[2]) - 0.12; continue; }
             for (const [j, up] of [[q, 0.14], [i, 0.14], [2 * i - q, 0.07]]) for (let m = 1; m < 5; m++) rows[j][m][1] += up;   // (over the verge's slope, which rises between the last rows)
             HEADS.push([rows[q], rows[i]]);
           }
-          const cb = []; for (let q = k; q <= e; q++) cb.push([vary(BANK, R, 0.12), vary(BANK, R, 0.12)]);
+          const mix = (a, b, t) => a.map((v, j) => v * (1 - t) + b[j] * t), cb = [], ft = []; for (let q = k; q <= e; q++) { cb.push([vary(BANK, R, 0.12), vary(BANK, R, 0.12)].map((c) => mix(c, TRAVA, RP() * 0.8))); ft.push([0, 5].map((m) => (inPoly(CARPARK, rows[q][m][0], rows[q][m][2]) ? DIRT : vary(TRAVA, RP, 0.1)))); }
+          for (let q = k + 1; q < e; q++) for (const [m, o] of [[1, 0], [4, 5]]) {
+            const u = RP(), t = RP() * 0.7, P0 = rows[q][m], P1 = rows[q][o], x = lerp(P0[0], P1[0], t), y = lerp(P0[1], P1[1] + 0.12, t), z = lerp(P0[2], P1[2], t);
+            if (u < 0.3) CEP.push([0, x, y - 0.03, z, 0.35 + RP() * 0.45]); else if (u < 0.44) CEP.push([1, x, y, z, 0.16 + RP() * 0.2]); }
           for (let q = k; q < e; q++) {
             const r0 = rows[q], r1 = rows[q + 1], g = ch.get(r0[2][0], r0[2][2]), c0 = cb[q - k], c1 = cb[q + 1 - k];
-            g.quadUp(r0[0], r0[1], r1[1], r1[0], [c0[0], c0[0], c1[0], c1[0]]);
+            g.quadUp(r0[0], r0[1], r1[1], r1[0], [ft[q - k][0], c0[0], c1[0], ft[q + 1 - k][0]]);
             g.quadUp(r0[1], r0[2], r1[2], r1[1], [WET, WET, WET, WET]);
             g.quadUp(r0[2], r0[3], r1[3], r1[2], [WATER, WATER, WATER, WATER]);
             g.quadUp(r0[3], r0[4], r1[4], r1[3], [WET, WET, WET, WET]);
-            g.quadUp(r0[4], r0[5], r1[5], r1[4], [c0[1], c0[1], c1[1], c1[1]]);
+            g.quadUp(r0[4], r0[5], r1[5], r1[4], [c0[1], ft[q - k][1], ft[q + 1 - k][1], c1[1]]);
           }
         }
         k = e;
       }
     }
+    for (const [k, x, y, z, h] of CEP) { const g = ch.get(x, z); if (k) kamen(g, x, y, z, h); else tuft(g, x, y, z, h, vary([0.3, 0.42, 0.15], RP, 0.15)); }
     // the headwalls (OSM: culverts, ways 1348398317, 1348398321 and 1554289313, and the road's two bridges): a low concrete wall across the
-    // stream's last row, 30 cm thick and 25 cm over its crests, wholly on the stream's side of that row (so no nearer the road than the
+    // stream's last row, 30 cm thick and 12 cm over its crests (27. 12.: lower, narrower and stained by the damp), wholly on the stream's side of that row (so no nearer the road than the
     // stream), the pipe's dark mouth on the water. The size is an estimate: the map gives only the place.
     for (const [r0, r1] of HEADS) {
-      const wx = r0[5][0] - r0[0][0], wz = r0[5][2] - r0[0][2], w = Math.hypot(wx, wz), rot = Math.atan2(wz, wx), mx = (r0[0][0] + r0[5][0]) / 2, mz = (r0[0][2] + r0[5][2]) / 2;
+      const wx = r0[5][0] - r0[0][0], wz = r0[5][2] - r0[0][2], w = Math.hypot(wx, wz), rot = Math.atan2(wz, wx), wd = Math.min(w, 2.3), MAH = [0.36, 0.37, 0.3], mx = (r0[0][0] + r0[5][0]) / 2, mz = (r0[0][2] + r0[5][2]) / 2;
       let ax = -wz / w, az = wx / w; if (ax * (r1[2][0] - r0[2][0]) + az * (r1[2][2] - r0[2][2]) < 0) { ax = -ax; az = -az; }
-      const y0 = Math.min(...r0.map((p) => p[1])) - 0.4, top = Math.max(r0[1][1], r0[4][1]) + 0.25, water = r0[2][1], g = ch.get(mx, mz);
-      box(g, mx + ax * 0.15, y0, mz + az * 0.15, w, top - y0, 0.3, rot, CONCRETE_EDGE, CONCRETE, true);
+      const y0 = Math.min(...r0.map((p) => p[1])) - 0.4, top = Math.max(r0[1][1], r0[4][1]) + 0.12, water = r0[2][1], g = ch.get(mx, mz);
+      box(g, mx + ax * 0.15, y0, mz + az * 0.15, wd, top - y0, 0.3, rot, MAH, vary([0.46, 0.46, 0.4], RP, 0.08), true);
       box(g, mx + ax * 0.31, water - 0.05, mz + az * 0.31, Math.min(0.9, w * 0.4), top - water - 0.08, 0.04, rot, MOUTH, MOUTH, true);
     }
     const R2 = rng(15508);   // (its own draws: the slabs and the streams above keep theirs)
@@ -233,6 +244,20 @@
       const near = (x, z) => { let d = 1e9, q = null; for (let i = 0, j = CARPARK.length - 1; i < CARPARK.length; j = i++) { const a = CARPARK[j], b = CARPARK[i], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))), p = [a[0] + dx * t, a[1] + dz * t], e = Math.hypot(x - p[0], z - p[1]); if (e < d) { d = e; q = p; } } return [q, d]; };
       const V = new Map(), at = (i, j) => { const key = i * 1000 + j; let v = V.get(key); if (!v) { const x0 = 146 + i * 2, z0 = -214 + j * 2, ins = inPoly(CARPARK, x0, z0), [q, d] = near(x0, z0), x = ins ? x0 : q[0], z = ins ? z0 : q[1], y = nrGround(x, z); v = { ins, ok: clear(x, z) && y > 0.1, p: [x, y + (ins && d > 0.6 ? 0.07 : 0.02), z], c: vary(DIRT, R2, 0.08).map(w => w * (ins && d > 4 ? 1.08 : 0.94)) }; V.set(key, v); } return v; };
       for (let i = 0; i < 38; i++) for (let j = 0; j < 29; j++) { const q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]; if (!q.some(v => v.ins) || !q.every(v => v.ok)) continue; ch.get(q[0].p[0], q[0].p[2]).quadUp(q[0].p, q[1].p, q[2].p, q[3].p, q.map(v => v.c)); }
+      // (27. 12.) what the cars leave on it: two worn pairs of wheel tracks from the driveway's mouth, hollows with rain water, tufts round its edge
+      const lies = (x, z, m) => inPoly(CARPARK, x, z) && near(x, z)[1] > m && clear(x, z) && LINES[1].every((q) => Math.hypot(q[0] - x, q[1] - z) > 2.4), yy = (x, z) => nrGround(x, z) + 0.1;
+      const KOL = [[[216.5, -201.8], [207, -198.5], [198, -191.5], [190, -182], [181, -168.5]], [[216.5, -202.2], [206, -203.5], [195, -203.8], [184, -200], [173, -193.5]]], SLED = [0.4, 0.335, 0.25];
+      for (const K of KOL) { const L = every(soften(K), 1.2); for (const s of [-0.8, 0.8]) for (let k = 1, pr = null; k + 1 < L.length; k++) {
+        const a = L[k - 1], b = L[k + 1], l = len(a, b), nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, e = [s - 0.2, s + 0.2].map((o) => [L[k][0] + nx * o, L[k][1] + nz * o]);
+        if (!e.every((q) => lies(q[0], q[1], 0.6))) { pr = null; continue; }
+        const f = Math.min(1, (L.length - 1 - k) / 6), c = vary(SLED, RP, 0.1).map((v, j) => v * f + DIRT[j] * (1 - f)), r = e.map((q) => [q[0], yy(q[0], q[1]), q[1]]).concat([c]);
+        if (pr) ch.get(r[0][0], r[0][2]).quadUp(pr[0], pr[1], r[1], r[0], [pr[2], pr[2], c, c]); pr = r; } }
+      for (const [x, z, a, b] of [[204, -198, 2.3, 1.2], [188, -196, 1.8, 1], [193.5, -181, 2, 1.1], [183, -171.5, 1.5, 0.9], [168, -165, 1.9, 1.2]]) {
+        const rt = RP() * 3, P = []; let ok = true, y = -9; for (let q = 0; q < 9; q++) { const e = q / 9 * Math.PI * 2, k = 0.8 + RP() * 0.35, u = Math.cos(e) * a * k, v = Math.sin(e) * b * k, p = [x + u * Math.cos(rt) - v * Math.sin(rt), 0, z + u * Math.sin(rt) + v * Math.cos(rt)]; if (!lies(p[0], p[2], 0.3)) ok = false; P.push(p); }
+        if (!ok) continue; for (const p of P) y = Math.max(y, yy(p[0], p[2])); const g = ch.get(x, z), M = [x, y + 0.02, z];   // (level, as water is)
+        for (let q = 0; q < 9; q++) { const p = P[q], n = P[(q + 1) % 9], h = (w, k) => [x + (w[0] - x) * k, k > 1 ? yy(w[0], w[2]) : y + 0.02, z + (w[2] - z) * k], d = [0.34, 0.29, 0.21], t = [0.4, 0.43, 0.4];
+          g.triO(M, h(p, 1), h(n, 1), t, [x, y - 1, z], t, t); g.quadUp(h(p, 1), h(n, 1), h(n, 1.3), h(p, 1.3), [d, d, DIRT, DIRT]); } }
+      for (const p of every(CARPARK.concat([CARPARK[0]]), 1.1)) { const x = p[0] + (RP() - 0.5) * 1.6, z = p[1] + (RP() - 0.5) * 1.6, h = 0.3 + RP() * 0.4; if (RP() < 0.6 && clear(x, z) && nrGround(x, z) > 0.2 && Math.hypot(x - 217.5, z + 202) > 4) tuft(ch.get(x, z), x, nrGround(x, z) - 0.02, z, h, vary([0.3, 0.42, 0.15], RP, 0.15)); }
     }
 
     // the steps: a tread of concrete every 0.9 m along the line, each level across, its front down to the one below
