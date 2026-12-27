@@ -60,6 +60,12 @@ Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js`, lasten sv
   - Jarek ob gozdni cesti na strani brega, samo narisan (temnejši pas, brez poglobitve; avto pelje čezenj kot prej).
   - **Približek**: OSM ob cesti nima jarkov, robnikov, ograj, zidov in tabel; lega in širina jarka, barva zemlje ter višina trave so brez vira. Novih tabel in ograj zato ni.
   - Poraba (NIZKA, 844 × 390, 6 mest, prej → potem): klici največ 230 → 236, oglišča največ 762 → 790 tisoč; šopi se dlje od 95 m in pas dlje od 220 m ne rišejo. Čas sličice (programsko risanje, izmenično na istem stroju): povprečje 463 → 468 ms (+1,1 %), po mestih od −2,3 do +6,2 %.
+- **Videz, krog 3: svetloba, sence, drobne podrobnosti** (27. 12. 2026). Samo videz v `js/world-canaries.js`; svetloba proge (odločitev 29. 11., C) ostane. Slike: veja `slike/canaries-2712`.
+  - Ob oviri v gozdu pas rjavega odpadlega listja, ki se proti cesti razredči (1–5 m); na njem posamezni suhi listi in tu in tam suh palmov list. V vasi in ob hišah ga ni.
+  - Skale temnejše, sivo-rjave (andezit). Lega in velikost ostaneta.
+  - Zelene in rjave enobarvne zaplate na pasu med asfaltom in oviro se ne rišejo več: prekrivale so zemljo in travo. Dlje od ceste imajo barvo tal pod seboj, tudi kjer so vozlišča tal redka.
+  - **Približek**: raziskava ima listje in rdečerjavo glino, količina listja in lega listov pa sta brez vira.
+  - Poraba pri NIZKA: 204 klicev in 679 tisoč oglišč na sličico, največ 216 in 837 tisoč (`perf.json`: 197, 663, 209, 804); čas sličice enak kot na `main` v mejah merjenja (−1,9 %).
 - **Približki**: obrisi hiš so iz OSM; hiše in stavbe, ki jih v OSM ni (avtobusno zavetišče ob startu, zid pri 4.200 m levo), so približek brez vira; 37 hiš ob oviri je do 10 m dlje od ceste kot v resnici; drevesa, palme, grmovje in hiše so razporejeni po rabi tal in obrisih iz OSM, ne po resničnih legah; hiše so generične.
 - **Pravno**: samo zemljepisna imena (Canaries, Anse La Verdue, Anse La Raye, Sveta Lucija); brez imen gora po osebah, lokalov in trgovin ob cesti.
 
