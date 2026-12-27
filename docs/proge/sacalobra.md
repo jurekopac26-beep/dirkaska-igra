@@ -183,4 +183,13 @@ Krog 2 (primerjava s fotografijami) čaka na vir odprtih fotografij, ki je iz te
 - **Oranžni bregovi** (1850 m levo) so bližje kamnu.
 - **Obremenitev** (NIZKA, pred → po): klici 219 → 219 (največ 243), oglišča 763k → 763k (največ 895k), JS 3,2 → 3,5 ms (povprečje sedmih parov; posamezne meritve nihajo 2,6–4,1 ms). Cel izris slike brez grafičnega čipa, mediana na štirih mestih: 240 m 208 → 216 ms, 900 m 153 → 157, 1850 m 112 → 109, 2600 m 51 → 51 (0–4 %). Na telefonu ni izmerjeno.
 
-Še odprto: beli količki in opozorilne table so slabo vidni; skale kot ravne prizme (600 m levo, 1360 in 2590 m desno); grmi skozi zidec (3600 m desno); zobat rob terena (836 in 1590 m levo); reža pri 636 m desno. Oblike skal, grmov in rumenih šopov so v skupnih datotekah.
+### Videz, krog 7 (27. 12. 2026): najslabša mesta
+
+- **Strma pobočja** med cestami niso več gladka siva ali rjava ploskev: vidne so plasti apnenca z razpokami, na policah je ostala zemlja s suho travo. Vzorec je ena majhna slika (512 × 256), ki jo igra naredi sama; brez novih oglišč in klicev, z razdaljo zbledi.
+- **Rumene in zelene piramide** ob cesti so zdaj šopi bilk, šopi càrritxa in nizki grmički z listi (enako ali manj trikotnikov).
+- **Skala v zanki vozla** (120 m) je razgibana in nima več bleščečega roba.
+- **Obremenitev** (NIZKA, pred → po): klici 219 → 218 (največ 243), oglišča 763k → 756k (največ 895k → 889k), JS brez razlike zunaj nihanja (2,9–3,7 ms). Cel izris slike brez grafičnega čipa, mediana štirih parov: 240 m 224 → 226 ms, 900 m 153 → 165, 1850 m 110 → 115, 2600 m 49 → 51 (1–8 %). Na telefonu ni izmerjeno.
+
+Kroga 2 in 6 (primerjava s fotografijami) nista narejena: v tem okolju ni dosegljivega vira odprtih fotografij.
+
+Še odprto: beli količki in opozorilne table so slabo vidni; skale kot ravne prizme (240 in 600 m levo, 1360 in 2590 m desno); plasti se na nagubanem terenu lomijo (1360 m desno); grmi skozi zidec (3600 m desno); zobat rob terena (836 in 1590 m levo) in raven odrez (560 m desno); reža pri 636 m desno; stebri portalov ne segajo do tal (1026, 2006 in 2954 m, skupna datoteka).

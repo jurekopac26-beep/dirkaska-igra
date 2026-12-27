@@ -84,5 +84,13 @@ check('one picture for all of them, small, with mipmaps, neither lighter nor dar
 const bank = ground([0.56, 0.49, 0.39]);   // (the dry grass, yellower, is held by round 4's check above)
 check('the orange bank comes nearer to the stone', bank[0] - bank[2] < 0.1, txt(bank));
 
+// round 7: the steep ground in its beds (each ground material patched once, its shader whole, no texture read inside a condition), the pyramids of the roadside made into blades and leaves
+const pl = new Set(), plT = new Set(); scene.traverse(m => { for (const q of [].concat(m.material || [])) if (q.userData && q.userData.plasti) pl.add(q); });
+const plOk = [...pl].every(q => { const sh = { uniforms: {}, vertexShader: LB.vertexShader, fragmentShader: LB.fragmentShader }; q.onBeforeCompile(sh, {}); const vs = sh.vertexShader, fs = sh.fragmentShader;
+  return sh.uniforms.plT && (plT.add(sh.uniforms.plT.value), true) && vs.split('plP = vec4(').length === 2 && fs.split('varying vec4 plP;').length === 2 && fs.split('texture2D( plT').length === 2 && !/if \([^)]*\)\s*\{[^}]*texture2D\( plT/.test(fs) && q.customProgramCacheKey().split('plasti|').length === 2; });
+check('the steep ground\'s beds: every ground material once, its shader whole, one picture for all, read once a pixel, as light as the ground', pl.size >= 2 && pl.size === st.beds && plOk && plT.size === 1 && [...plT][0].mean > 0.85 && [...plT][0].mean < 1.15, `${pl.size} materials, ${[...plT].map(q => q.mean.toFixed(2))}`);
+const CB = ctx.World.api.chaseBt;
+check('no straw pyramid is left: the clumps and the tussocks are blades, and the hooks of the shared tufts are given back', st.clumps > 100 && st.grass > 0 && (!CB || (!CB.mehka && !CB.snop && !CB.bush)), `${st.clumps} clumps, ${st.grass} tussock meshes`);
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;

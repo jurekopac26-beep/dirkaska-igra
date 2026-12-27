@@ -314,28 +314,28 @@
   }
   LOOK.crag = (rx, x, z) => { if (rx >= CRAG_R && vrDist(x, z) <= CRAG_D) return crag; CRAG.plain++; return null; };
 
-  // the knot's low limestone mound: closed all the way round (rings from the foot, buried in the elevation model's ground, up to a rounded
-  // top; no back, no gap), behind the walls; light grey rock below, lichen and a little garrigue on top
+  // the knot's low limestone mound: closed all the way round (rings from the foot, buried in the elevation model's ground: a broken face, a ledge,
+  // a second face, the top; no back, no gap), behind the walls; light grey rock below, lichen and a little garrigue on top
   function knot(scen, st) {
-    const R = LOOK.rockCols, cx = -35.7, cz = -71, P = resample(KNOT, 0, 5.6), RING = [[1, 0], [0.78, 0.36], [0.54, 0.74], [0.3, 1]], g = scen.get(cx, cz);
+    const R = LOOK.rockCols, cx = -35.7, cz = -71, P = resample(KNOT, 0, 5.6), RING = [[1, 0], [0.88, 0.5], [0.6, 0.56], [0.46, 1]], g = scen.get(cx, cz);
     if (Math.hypot(P[0].x - P[P.length - 1].x, P[0].z - P[P.length - 1].z) < 2.8) P.pop();   // (the outline ends where it starts)
     const n = P.length, H = 3, topY = caGround(cx, cz) + H, inside = [cx, topY - H - 3, cz], c = (k, q) => {
       const base = mix(R[Math.floor(hsh(q, 71) * R.length)], R[0], k > 2 ? 1 : 0.5);
       const e = k > 2 ? 0 : clamp((P[q].x - cx) / 7 + (P[q].z - cz) / 22, 0, 1) * (1 - 0.2 * k);   // (the side away from the sun: warmer, lighter stone, so that it is no dark face)
-      return mul(mix(mix(mix(base, LOOK.rockWarm, e), LOOK.lichen, 0.12 * k), LOOK.shrub, k < 2 ? 0 : k > 2 ? 0.25 : 0.1 + 0.25 * hsh(q, 90 + k)), k > 2 ? 1 : 1.12 - 0.05 * k + 0.12 * hsh(q, 80 + k) + 0.8 * e);
+      return mul(mix(mix(mix(base, LOOK.rockWarm, e), LOOK.lichen, 0.12 * k), LOOK.shrub, k < 2 ? 0 : k > 2 ? 0.25 : 0.1 + 0.25 * hsh(q, 90 + k)), k > 2 ? 1 : 1.12 - 0.05 * k + 0.12 * hsh(q, 80 + k) + 0.45 * e);
     };
     const V = RING.map(([r, h], k) => P.map((p0, q) => {   // (every other ring turned by half a step: facets, not spokes)
       const p1 = P[(q + 1) % n], w = k % 2 / 2, p = { x: p0.x + (p1.x - p0.x) * w, z: p0.z + (p1.z - p0.z) * w };
-      let f = r * (k ? 0.93 + 0.14 * hsh(q, 60 + k) : 1), x, z;
+      let f = r * (k ? 0.8 + 0.18 * hsh(q >> 1, 60 + (k > 2 ? 1 : 0)) + 0.12 * hsh(q, 60 + k) : 1), x, z;   // (blocks two faces wide stand forward and back)
       for (let it = 0; it < 12; it++, f *= 0.96) { x = cx + (p.x - cx) * f; z = cz + (p.z - cz) * (k ? 0.25 + 0.75 * f : f); const v = vrNear(x, z); if (v.i < 0 || v.dd >= 1.2) break; }
       const y0 = caGround(x, z);
-      return [x, k ? y0 + (topY - y0) * (k < 3 ? h * (0.86 + 0.28 * hsh(q, 50 + k)) : 1) : y0 - 0.6, z];
+      return [x, k ? y0 + (topY - y0) * (k < 3 ? h * (0.72 + 0.4 * hsh(q >> 1, 51) + 0.1 * hsh(q, 50 + k)) : 0.68 + 0.42 * hsh(q >> 1, 55)) : y0 - 0.6, z];
     }));
     const C = RING.map((_, k) => P.map((_p, q) => c(k, q))), top = [cx, topY + 0.05, cz], cT = c(3, n);
     for (let q = 0; q < n; q++) {
       const j = (q + 1) % n;
-      for (let k = 0; k < 3; k++) { const o = [[k, q], [k, j], [k + 1, j], [k + 1, q]]; if (k % 2 === 0) o.push(o.shift()); g.quadO(...o.map(([a, b]) => V[a][b]), null, inside, null, o.map(([a, b]) => C[a][b])); }
-      g.triO(V[3][q], V[3][j], top, C[3][q], inside, C[3][j], cT);
+      for (let k = 0; k < 3; k++) { const o = [[k, q], [k, j], [k + 1, j], [k + 1, q]]; if (k % 2 === 0) o.push(o.shift()); g.quadO(...o.map(([a, b]) => V[a][b]), null, inside, null, o.map(([a, b]) => mul(C[a][b], 0.8 + 0.26 * hsh(q, 30 + k) + (k === 1 ? 0.06 : 0)))); }   // (each face its own tone, the ledge the lightest: broken rock, not one sheet)
+      g.triO(V[3][q], V[3][j], top, ...[C[3][q], inside, C[3][j], cT].map((v) => v === inside ? v : mul(v, 0.8 + 0.3 * hsh(q >> 1, 34))));
     }
     st.knot = n;
   }

@@ -11,7 +11,9 @@
    of 90 sections at most; fewer rows where the road is straight and even). Round 4 (»Videz, krog 4«): the rock is the Tramuntana's grey
    limestone (weathered grey on top, paler and streaked down its faces, ochre only here and there), not peach; the ground between the
    bushes is the dry garrigue of the summer instead of a lawn, with grey ribs of bare rock down the steep slopes. Colours only again. Round 5 (»Videz, krog 5«):
-   the grey stones have the grain of weathered limestone when seen close up (grain() below), the orange banks go toward the stone. */
+   the grey stones have the grain of weathered limestone when seen close up (grain() below), the orange banks go toward the stone. Round 7 (»Videz, krog 7«): the steep ground is limestone in its
+   beds (beds(), one picture made here), the straw pyramids of the verge are blades of grass (clumps(), sop()), the tussocks of càrritx too, the low
+   cushions have leaves (grm()); as many triangles as before or fewer. */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK || !World.api.PL_LOOK.sacalobra) return;
@@ -140,18 +142,86 @@
     m.customProgramCacheKey = () => key; m.needsUpdate = true; return true;
   }
 
+  /* round 7 (»Videz, krog 7«): the steep ground between the legs was one smooth grey sheet. Here it is limestone in its beds: each a little paler or
+     darker, dark at the joint under it, broken across every few metres, the ground's own colour (earth, dry grass) left lying on the ledges.
+     Laid on by the terrain tiles' own material (tMat: made for this world alone) from the world's metres; the gentle ground stays as it was, not
+     a vertex or a draw call more. The beds are worked out once, into one picture that repeats every 48 m along and 13.6 m up (worked out for every
+     pixel it cost a fifth of the frame); its mipmaps and the fading with the distance keep it from shimmering */
+  let bedPic = null;
+  function bedTex() {
+    if (bedPic) return bedPic;
+    const W = 512, H = 256, D = new Uint8Array(W * H * 4), G = grainTex().image, gr = (u, v, k) => { let q = 0; for (let j = 0; j < 4; j++) q += G.data[((Math.floor(v * G.height + (j >> 1) * 2) % G.height) * G.width + Math.floor(u * G.width + (j & 1) * 2) % G.width) * 4 + k]; return q * 1.25 / 1020; };
+    const h = (a) => { const q = Math.sin(a * 12.9898) * 4375.85; return q - Math.floor(q); }, n = 8, top = [0]; for (let k = 0; k < n; k++) top.push(top[k] + 0.6 + 0.9 * h(k + 31)); let sum = 0;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const v = y / H, u = x / W, a = gr(u * 9 % 1, v * 3 % 1, 0), b = gr(u * 9 % 1, v * 3 % 1, 1), c = gr(u * 2 % 1, v, 0);
+      const Y = v * top[n]; let k = 0; while (k < n - 1 && Y >= top[k + 1]) k++;
+      const F = Y - top[k], m = Math.round(48 / (3 + 6 * h(k + 9))), C = u * m + h(k) * 7 + 0.35 * (b - 0.9), J = Math.floor(C), g = C - J, tone = 0.89 + 0.2 * h(k + 17 * ((J % m + m) % m) + 3);
+      const K = Math.max((1 - sstep(0, 0.2, F)) * (0.2 + 0.75 * sstep(0.75, 1.1, b)), (0.25 + 0.4 * c) * (1 - sstep(0, 0.035, Math.min(g, 1 - g))));
+      const l = tone * (0.3 + 0.8 * a) * 1.12 * (1 - 0.5 * K), q = (y * W + x) * 4; sum += l;
+      D[q] = Math.min(255, l * 160); D[q + 1] = 255 * sstep(0.62, 0.95, F / (top[k + 1] - top[k]) + 0.5 * (c - 0.9)); D[q + 3] = 255;
+    }
+    const t = bedPic = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; t.mean = sum / (W * H); return t;
+  }
+  function beds(m) {
+    if (!m || m.userData.plasti || !m.isMeshLambertMaterial || !m.map) return false; m.userData.plasti = true;
+    const prev = m.onBeforeCompile, key = 'plasti|' + m.customProgramCacheKey(), pic = bedTex(), tex = { value: pic };
+    m.onBeforeCompile = (sh, r) => {
+      prev.call(m, sh, r); sh.uniforms.plT = tex;
+      // plP: along x, along z, up (they dip and swell), and how near; plN: which way it faces, how much of a rock it is, how much stays on the ledges
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 plP;\nvarying vec4 plN;').replace('#include <project_vertex>', '#include <project_vertex>\n{ vec3 p = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz, n = normalize( mat3( modelMatrix ) * objectNormal );'
+        + ' plP = vec4( p.x / 48.0, p.z / 48.0, p.y / 13.6 + 0.0035 * ( p.x + p.z ) + 0.03 * sin( 0.22 * ( p.x + p.z ) + 0.4 * p.y ), 0.4 + 0.6 * ( 1.0 - smoothstep( 60.0, 190.0, -mvPosition.z ) ) );'
+        + ' plN = vec4( abs( n.x ), abs( n.z ), n.y, 0.8 * smoothstep( 0.45, 0.75, n.y ) ); }');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D plT;\nvarying vec4 plP;\nvarying vec4 plN;').replace('#include <color_fragment>', '#include <color_fragment>\n' + [
+        '{ vec2 plA = texture2D( plT, vec2( plN.x > plN.y ? plP.y : plP.x, plP.z ) ).rg;',
+        '  vec3 plR = mix( diffuseColor.rgb, vec3( 1.02, 1.0, 0.95 ) * dot( diffuseColor.rgb, vec3( 0.333 ) ), 0.75 ) * mix( ' + pic.mean.toFixed(3) + ', plA.r * 1.594, plP.w );',
+        '  diffuseColor.rgb = mix( diffuseColor.rgb, mix( plR, diffuseColor.rgb * 1.05, plN.w * plA.g ), 1.0 - smoothstep( 0.72, 0.9, plN.z ) ); }'].join('\n'));   // (from about 26 degrees on, all of it from 44)
+    };
+    m.customProgramCacheKey = () => key; m.needsUpdate = true; return true;
+  }
+
+  // the tussock of càrritx was two jagged cones; the same triangles as blades leaning out of one foot, grey-green there and straw at the tips
+  function carritx(g) {
+    if (!g || g.userData.sopi || !g.attributes.color) return false; g.userData.sopi = true; const p = g.attributes.position, c = g.attributes.color, q = g.attributes.normal, R = rng(7707), n = Math.floor(p.count / 3);
+    for (let t = 0; t < n; t++) { const a = t * 2.39996 + (R() - 0.5) * 0.5, inner = t % 3 === 0, l = inner ? 0.16 + 0.14 * R() : 0.34 + 0.2 * R(), h = inner ? 0.8 + 0.25 * R() : 0.42 + 0.34 * R(), b = 0.075, x = Math.cos(a), z = Math.sin(a), k = 0.86 + 0.24 * R();
+      const V = [[-z * b, -0.06, x * b], [x * l, h, z * l], [z * b, -0.06, -x * b]], u = [h * x * -0.3, 0.9, h * z * -0.3], len = Math.hypot(...u);
+      for (let v = 0; v < 3; v++) { const w = t * 3 + v, col = v === 1 ? [0.7 * k, 0.64 * k, 0.44 * k] : [0.33 * k, 0.35 * k, 0.21 * k]; p.setXYZ(w, ...V[v]); if (q) q.setXYZ(w, u[0] / len, u[1] / len, u[2] / len); c.setX(w, col[0]); c.setY(w, col[1]); c.setZ(w, col[2]); } }
+    p.needsUpdate = c.needsUpdate = true; if (q) q.needsUpdate = true; return true;
+  }
+  /* the clumps of tall grass on the verge (js/world-realizem8.js) were five-sided cones in the scenery's own chunks, olive pyramids with a shadow.
+     Found by their straw apex and turned into five blades out of the same foot, triangle for triangle */
+  const TIP = [0.62, 0.6, 0.42];
+  function clumps(g) {
+    const { P, N, C } = g, W = g.A ? 4 : 3; let n = 0; const tip = (v) => TIP.every((t, q) => Math.abs(C[v * W + q] - t) < 1e-4);
+    for (let v = 0, m = P.length / 3; v + 15 <= m; v += 3) {
+      let a = -1; for (let q = 0; q < 3; q++) if (tip(v + q)) a = v + q; if (a < 0) continue;
+      let k = 1; for (; k < 5; k++) { let same = false; for (let q = 0; q < 3; q++) if (tip(v + 3 * k + q) && [0, 1, 2].every((u) => Math.abs(P[(v + 3 * k + q) * 3 + u] - P[a * 3 + u]) < 1e-4)) same = true; if (!same) break; } if (k < 5) continue;
+      const b = a === v ? v + 1 : v, x = P[a * 3], z = P[a * 3 + 2], y = P[b * 3 + 1], h = P[a * 3 + 1] - y, r = Math.hypot(P[b * 3] - x, P[b * 3 + 2] - z), rot = 6.28 * hash(Math.round(x * 7), Math.round(z * 7));
+      for (let q = 0; q < 5; q++) { const u = hash(Math.round(x * 7) + 3 * q, Math.round(z * 7) - q), w = hash(Math.round(z * 7) + 5 * q, Math.round(x * 7) + q), ang = rot + (q + 0.6 * (u - 0.5)) * 1.257, c = Math.cos(ang), t = Math.sin(ang), wd = 0.05 + 0.1 * r, l = r * (0.55 + 0.75 * w), top = h * (1.1 - 0.5 * w), f = 0.9 + 0.24 * u;
+        const V = [[x - t * wd, y, z + c * wd], [x + c * l, y + top, z + t * l], [x + t * wd, y, z - c * wd]], nn = [-c * 0.35, 0.87, -t * 0.35];   // (seen from above and from its hollow side)
+        for (let e = 0; e < 3; e++) { const i = v + q * 3 + e, col = e === 1 ? [0.7 * f, 0.64 * f, 0.42 * f] : [0.33 * f, 0.35 * f, 0.2 * f]; for (let d = 0; d < 3; d++) { P[i * 3 + d] = V[e][d]; N[i * 3 + d] = nn[d]; C[i * W + d] = col[d]; } } }
+      n++; v += 12; }
+    return n;
+  }
+  // its shape among the instanced ones: straw at the tips, 24 triangles
+  const isCarritx = (g) => { const c = g.attributes.color; if (!c || g.index || c.count !== 72) return false; let s = 0; for (let k = 0; k < c.count; k++) if (c.getX(k) > 0.7 && c.getX(k) < 0.84 && c.getZ(k) < 0.54) s++; return s === 24; };
+
   LK.extra = (function (base) { return function (o) {
     if (!T) T = API.T; const { root, out } = o, B = API.chaseBt, grit = API.vrGritTex(), soft = [];
     if (!T || !root || !out) return base ? base.call(this, o) : undefined;
     const ground = [], stone = [];
     for (const m of root.children) if (m.isMesh && m.geometry.attributes.color && !m.geometry.index && m.material.map) { if (m.material.map === grit && !m.material.transparent) ground.push(m); else if ((out.ownTex || []).includes(m.material.map)) stone.push(m); }
-    const was = B && B.mehka; if (B) B.mehka = (ctr, P, col) => { soft.push([ctr, P, col]); };
-    let r; try { r = base ? base.call(this, o) : undefined; } finally { if (B) B.mehka = was || null; }
-    const st = { verge: verge(ground, o.P.n6), patches: soft.length }, W = parapet(stone); st.walls = walls(stone); st.ends = W.ends.length; st.rock = 0;
+    const was = B && [B.mehka, B.snop, B.bush]; if (B) { B.mehka = (ctr, P, col) => { soft.push([ctr, P, col]); }; B.snop = sop; B.bush = grm; }
+    let r; try { r = base ? base.call(this, o) : undefined; } finally { if (B) { B.mehka = was[0] || null; B.snop = was[1] || null; B.bush = was[2] || null; } }
+    const st = { verge: verge(ground, o.P.n6), patches: soft.length }, W = parapet(stone); st.walls = walls(stone); st.ends = W.ends.length; st.rock = 0; st.clumps = 0;
+    for (const g of o.scen.map.values()) st.clumps += clumps(g);
     for (const g of o.scen.map.values()) st.rock += limestone(g.P, g.N, g.C, g.A ? 4 : 3);
     root.traverse((m) => { if (!m.isMesh || !m.userData.rob || m.material.transparent) return; const { position: p, normal: q, color: c } = m.geometry.attributes; if (p && q && c) { st.rock += limestone(p.array, q.array, c.array, c.itemSize); c.needsUpdate = true; } });
     const done = new Set([o.matV]); st.grain = grain(o.matV) ? 1 : 0;
     root.traverse((m) => { const q = m.isInstancedMesh && m.material; if (!q || Array.isArray(q) || done.has(q) || q.side !== THREE.FrontSide || q.transparent) return; done.add(q); if (grain(q)) st.grain++; });
+    st.beds = beds(o.tMat) ? 1 : 0;
+    root.traverse((m) => { const q = !m.isInstancedMesh && m.isMesh && m.material; if (q && !Array.isArray(q) && q.isMeshLambertMaterial && q.map === grit && !q.transparent && beds(q)) st.beds++; });   // (the banks under the walls: the verge's own material)
+    st.grass = 0; const seen = new Set();
+    root.traverse((m) => { if (!m.isInstancedMesh) return; const g = m.geometry, p = g.attributes.position; if (seen.has(p)) { st.grass++; return; } if (isCarritx(g) && carritx(g)) { seen.add(p); st.grass++; } });
     Object.assign(st, edge(o, soft, W, grit)); out.sacalobraVidez = st; return r; }; })(LK.extra);
 
   function edge(o, soft, W, grit) {
@@ -205,6 +275,19 @@
     for (const [i, sd, dir] of W.ends) if (!fade[i]) for (let k = 0; k < 5; k++) put(i, sd, barAt(i, sd) + 0.05 + (R() - 0.5) * 0.5, dir * (0.2 + 1.5 * R()), 0.18 + 0.2 * R());
     return st;
   }
+  /* the roadside's tufts and cushions (js/world-chase-bt6.js) were four- and six-sided cones: yellow and green pyramids. A tuft is blades out of
+     one foot, a cushion a low dark heart with leaves that lean out and break its outline. One R() as the cone, so the rest stays where it stood;
+     two fifths of the tufts left out (the others wider) pay for the cushions' leaves */
+  const sop = (g, x, y, z, w, h, col, R) => { const rot = R() * 6.28, ix = Math.round(x * 7), iz = Math.round(z * 7); if (hash(ix + 3, iz + 8) < 0.4) return;
+    const lo = [col[0] * 0.52, col[1] * 0.56, col[2] * 0.5], under = [x, y - 3, z];
+    for (let q = 0; q < 4; q++) { const u = hash(ix + 5 * q, iz - q), v = hash(iz - 3 * q, ix + q), a = rot + (q + 0.6 * (u - 0.5)) * 1.57, c = Math.cos(a), t = Math.sin(a), b = 0.05 + 0.13 * w, l = w * (0.7 + 0.75 * v), k = h * (1.3 - 0.55 * v), f = 0.86 + 0.26 * u, n = [c * 0.4, 0.88, t * 0.4];
+      g.triON([x - t * b, y - 0.05, z + c * b], [x + t * b, y - 0.05, z - c * b], [x + c * l, y + k, z + t * l], n, n, n, under, lo, lo, [col[0] * f, col[1] * f, col[2] * f]); } };
+  const grm = (g, x, y, z, w, h, col, R) => { const rot = R() * 6.28, ix = Math.round(x * 7), iz = Math.round(z * 7), r = w * (0.85 + 0.4 * hash(ix, iz)), H = h * (0.85 + 0.4 * hash(iz, ix + 9)), inn = [x, y - 0.1, z], sh = (k) => [col[0] * k + 0.02, col[1] * k + 0.02, col[2] * k + 0.01], B = [];
+    const nor = (p) => { const a = p[0] - x, b = (p[1] - y) * 1.4 + H * 0.5, c = p[2] - z, l = Math.hypot(a, b, c) || 1; return [a / l, b / l, c / l]; };
+    for (let q = 0; q < 5; q++) { const a = rot + (q + 0.5 * hash(ix + q, iz)) * 1.257, f = r * (0.6 + 0.25 * hash(ix, iz + q)); B.push([x + Math.cos(a) * f, y - 0.08, z + Math.sin(a) * f]); }
+    const top = [x + 0.15 * r, y + 0.72 * H, z]; for (let q = 0; q < 5; q++) { const a = B[q], b = B[(q + 1) % 5]; g.triON(a, top, b, nor(a), [0, 1, 0], nor(b), inn, sh(0.62), sh(1.05), sh(0.62)); }
+    for (let q = 0; q < 5; q++) { const u = hash(ix + 13 * q, iz - 9 * q), v = hash(iz + 17 * q, ix), up = q > 3, a = rot + (q + 0.7 * u) * 1.57, c = Math.cos(a), t = Math.sin(a), a0 = r * (up ? 0.05 : 0.3), a1 = r * (up ? 0.5 : 1.05) * (0.8 + 0.4 * v), b = r * 0.3, ya = y + H * (up ? 0.5 : 0.12), yb = y + H * (up ? 1.1 : 0.62) * (0.8 + 0.4 * u), e = [x + c * a1, yb, z + t * a1], n = nor(e);
+      g.triON([x + c * a0 - t * b, ya, z + t * a0 + c * b], [x + c * a0 + t * b, ya, z + t * a0 - c * b], e, n, n, n, [x, y - 3, z], sh(0.75), sh(0.75), sh(1.4)); } };
   // a dry tuft: narrow blades leaning out of one foot, dark there and pale at the tips
   const tuft = (g, x, y, z, w, h, col, R) => { const n = 5, a0 = R() * 6.28, lo = [col[0] * 0.55, col[1] * 0.58, col[2] * 0.55];
     for (let q = 0; q < n; q++) { const a = a0 + q * 6.28 / n + (R() - 0.5) * 0.7, c = Math.cos(a), t = Math.sin(a), l = w * (0.7 + 0.6 * R()), k = h * (0.65 + 0.45 * R()), b = 0.055;
