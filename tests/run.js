@@ -3,8 +3,8 @@
 //   node tests/run.js node      only the Node tests (physics, AI, races; ~4 min)
 //   node tests/run.js browser   only the browser tests (Playwright; ~75 min with software WebGL)
 //   node tests/run.js fleet     only the vehicle fleet (the render kit's rules, the garage's parts, the registry, every vehicle's handling, destruction and AI; how each is drawn; the car screen; ~30 min on GitHub)
-//   node tests/run.js browser --shard 2/10        one share of a suite (GitHub runs the browser tests on 10 machines at once, see SECS)
-//   node tests/run.js browser --shard 2/10 --list only print which tests that share has
+//   node tests/run.js browser --shard 2/15        one share of a suite (GitHub runs the browser tests on 15 machines at once, see SECS)
+//   node tests/run.js browser --shard 2/15 --list only print which tests that share has
 //   node tests/run.js --related   only the tests related to what changed against main (npm run test:related; see RELATED below)
 //                 a test passed on exactly this code is not run again: a stopped run, started again, goes on (PREJ below); --znova: every test
 //                 the browser tests only named (they run on GitHub, CI_BRSKALNIK below); --brskalnik: here too
@@ -15,7 +15,7 @@
 //   node tests/run.js --dokumenti only the tests that read the .md files (MD_TESTS below): what GitHub runs when that code has passed
 //   node tests/run.js --krog [--base <ref>] [--head <ref>]   which tests a change needs on GitHub (tests/lib/krog.js): only documents, only
 //                 tracks (the short round) or everything; the commits from base (default: where the branch left main) to head (HEAD)
-//   node tests/run.js --kratek seoul,spa [--files a,b] [node|browser] [--shard 1/3]   the short round of a change of only these tracks: the
+//   node tests/run.js --kratek seoul,spa [--files a,b] [node|browser] [--shard 1/4]   the short round of a change of only these tracks: the
 //                 related tests and the tests over every track (PO_PROGAH) only on them (PROGE), testne-proge.test.js always
 //   node tests/run.js --vzrok --od <sha> --padli <file>   the pull requests merged into main since that commit (the last green nightly
 //                 round) that changed what the failed tests (their names in the file) test: GitHub's job Vzrok after a red nightly round
@@ -37,7 +37,9 @@ if (NABOR.napake.length) { console.error('the tests\' suites (tests/lib/nabor.js
 // How long each browser test takes on GitHub (seconds, on a machine of middle speed: the median of three full rounds, main 22. 11. 2026,
 // run 44994892896, and 23. 11. #1031 in eight shares, run 45153277100, and #953 in six, run 45165119735, each job's times divided by
 // its speed, the median of time/SECS over its tests of 20 s or more; the machines were loaded, eight shares took 64-109 min and six
-// 94-115 min, so the browser tests run in ten shares of ~61 min, ~90 min on a machine 1.5 times slower):
+// 94-115 min, so they ran in ten shares of ~61 min; by 26. 12. 2026 the tests had grown to ~91 min a share, 100-160 min
+// on the machines of run 51913858715 (1.15-1.7 times slower), two shares stopped at the job's 160 min: since then fifteen shares of ~63 min;
+// perf's halves, memory3, online, llogara, sever, znamenitost-asfalt by that run):
 // --shard deals the tests out by it (memory, memory2 and perf each in its own share), and a test's time limit grows with
 // it (LIMIT_OF). Update it from the summaries when a test grows a lot (smoke, memory, perf, gfx and world grow with every track); a test not
 // listed counts as DEF_SECS
@@ -45,14 +47,14 @@ if (NABOR.napake.length) { console.error('the tests\' suites (tests/lib/nabor.js
 // on 27. 11. 2026, each part under 15 min: its share of the 1374 s by the parts' own times on a cloud session, 342, 312 and 344 s; 322 checks as before)
 if (!SUITES.browser.includes('browser/seoul-okolica.test.mjs')) SUITES.browser.push('browser/seoul-okolica.test.mjs');   // (Seoul's wall, shelters and pavements; until the suites come from the folders)
 const SECS = {
-  'browser/memory.test.mjs': 1750, 'browser/memory4.test.mjs': 1370, 'browser/memory5.test.mjs': 1370, 'browser/memory3.test.mjs': 200, 'browser/perf.test.mjs': 2629, 'browser/perf-2.test.mjs': 5, 'browser/memory2.test.mjs': 2577, 'browser/smoke2.test.mjs': 1544,
-  'browser/smoke.test.mjs': 1348, 'browser/crash.test.mjs': 750, 'browser/crash-2.test.mjs': 750, 'browser/menu.test.mjs': 471, 'browser/menu-2.test.mjs': 430, 'browser/menu-3.test.mjs': 474, 'browser/gfx.test.mjs': 560,
-  'browser/garage.test.mjs': 1000, 'browser/garage-2.test.mjs': 900, 'browser/garage-3.test.mjs': 590, 'browser/garage-4.test.mjs': 460, 'browser/garage-5.test.mjs': 600, 'browser/garage-spodaj.test.mjs': 300, 'browser/garaza-dirka.test.mjs': 170, 'browser/world.test.mjs': 953, 'browser/world2.test.mjs': 937, 'browser/gfx2.test.mjs': 510, 'browser/gfx3.test.mjs': 510, 'browser/gfx4.test.mjs': 510, 'browser/gfx5.test.mjs': 510, 'browser/gfx6.test.mjs': 510,
+  'browser/memory.test.mjs': 1750, 'browser/memory4.test.mjs': 1370, 'browser/memory5.test.mjs': 1370, 'browser/memory3.test.mjs': 640, 'browser/perf.test.mjs': 2629, 'browser/perf-2.test.mjs': 5, 'browser/memory2.test.mjs': 2577, 'browser/smoke2.test.mjs': 540,
+  'browser/smoke.test.mjs': 510, 'browser/smoke3.test.mjs': 520, 'browser/smoke4.test.mjs': 520, 'browser/smoke5.test.mjs': 520, 'browser/smoke6.test.mjs': 520, 'browser/crash.test.mjs': 750, 'browser/crash-2.test.mjs': 750, 'browser/menu.test.mjs': 471, 'browser/menu-2.test.mjs': 430, 'browser/menu-3.test.mjs': 474, 'browser/gfx.test.mjs': 560,
+  'browser/garage.test.mjs': 1000, 'browser/garage-2.test.mjs': 900, 'browser/garage-3.test.mjs': 590, 'browser/garage-4.test.mjs': 460, 'browser/garage-5.test.mjs': 600, 'browser/garage-brez-dvigala.test.mjs': 300, 'browser/garaza-dirka.test.mjs': 170, 'browser/world.test.mjs': 953, 'browser/world2.test.mjs': 937, 'browser/gfx2.test.mjs': 510, 'browser/gfx3.test.mjs': 510, 'browser/gfx4.test.mjs': 510, 'browser/gfx5.test.mjs': 510, 'browser/gfx6.test.mjs': 510,
   'browser/garages.test.mjs': 656, 'browser/pitstats.test.mjs': 530, 'browser/covers.test.mjs': 520, 'browser/crew.test.mjs': 506,
   'browser/pitcam.test.mjs': 490, 'browser/okolje.test.mjs': 481, 'browser/pitkit.test.mjs': 418, 'browser/hudcol.test.mjs': 358,
   'browser/sovoznik.test.mjs': 340, 'browser/cesta.test.mjs': 1000, 'browser/kolibri.test.mjs': 315, 'browser/notes.test.mjs': 310,
-  'browser/pauseinfo.test.mjs': 309, 'browser/online.test.mjs': 267, 'browser/nova.test.mjs': 510, 'browser/pitahead.test.mjs': 242,
-  'browser/pitreplay.test.mjs': 231, 'browser/carlow.test.mjs': 228, 'browser/lestvica.test.mjs': 228, 'browser/startcam.test.mjs': 227, 'browser/sever.test.mjs': 60,
+  'browser/pauseinfo.test.mjs': 309, 'browser/online.test.mjs': 630, 'browser/nova.test.mjs': 510, 'browser/pitahead.test.mjs': 242,
+  'browser/pitreplay.test.mjs': 231, 'browser/carlow.test.mjs': 228, 'browser/lestvica.test.mjs': 228, 'browser/startcam.test.mjs': 227, 'browser/sever.test.mjs': 260, 'browser/llogara.test.mjs': 260, 'browser/znamenitost-asfalt.test.mjs': 530,
   'browser/kerb.test.mjs': 222, 'browser/zastave.test.mjs': 217, 'browser/online4.test.mjs': 216, 'browser/look.test.mjs': 213,
   'browser/telefon.test.mjs': 200, 'browser/pitjoin.test.mjs': 201, 'browser/zaslon.test.mjs': 200, 'browser/marks.test.mjs': 199, 'browser/radio.test.mjs': 193,
   'browser/quali.test.mjs': 185, 'browser/look2.test.mjs': 182, 'browser/school.test.mjs': 172, 'browser/onchamp.test.mjs': 171,
@@ -90,15 +92,16 @@ const SECS = {
   'browser/m49.test.mjs': 15, 'browser/m19.test.mjs': 13,
   'browser/najboljse.test.mjs': 80,   // (Najboljše vožnje, docs/najboljse-voznje.md: 55 s on 11. 11. 2026 here, a run up Bâlea and tools/voznja.mjs)
   'browser/replay-cilj.test.mjs': 20,   // (the race behind the results after a replay: 17 s on 27. 11. 2026 here, a race round Jezero to its end and two replays)
-  'browser/garaza-kariera-skoda.test.mjs': 190, 'browser/garaza-povsod.test.mjs': 70, 'browser/meni-kot-garaza.test.mjs': 30,   // (one car in the menu, the garage and the race; a session's container, 24. 12. 2026)
-  'browser/poskodbe.test.mjs': 300, 'browser/sled-zapah.test.mjs': 30,   // (the crashes' damage, and the latch of a knock's source while a rival's dents wait: docs/trki-realizem.md; measured in a session's container on M2, 7. 12. 2026, not yet in a round of main)
+  'browser/garaza-kariera-skoda.test.mjs': 190, 'browser/garaza-povsod.test.mjs': 195, 'browser/meni-kot-garaza.test.mjs': 30,   // (one car in the menu, the garage and the race; a session's container, 24. 12. 2026)
+  'browser/poskodbe.test.mjs': 360, 'browser/poskodbe2.test.mjs': 500,   // (the crashes' damage, sections 1-6 and 7-10: 177 and 249 s alone in a session's container on 25. 12. 2026, on GitHub about twice that, estimated from the log of a round stopped at 1800 s in the one test they were)
+  'browser/sled-zapah.test.mjs': 30,   // (the crashes' damage, and the latch of a knock's source while a rival's dents wait: docs/trki-realizem.md; measured in a session's container on M2, 7. 12. 2026, not yet in a round of main)
 };
 // The tests that go over every real track (trackIds: tests/lib/sim.js, tests/browser/lib.mjs): in the short round only over its tracks
 // (PROGE). Every test that calls trackIds is here (tests/shards.test.js checks). PROGA_SECS: [s besides the tracks, s a track] on GitHub, for
 // the short round's shares: with one track (Bâlea) measured on 9. 11. 2026, a track's share from SECS (5. 11., 43 real tracks then), on a
 // machine of middle speed (docs/krog-testov.md)
 const PO_PROGAH = ['golden.test.js', 'races.test.js', 'serpentine.test.js', 'lestvica.test.js', 'browser/smoke.test.mjs', 'browser/world.test.mjs', 'browser/perf.test.mjs', 'browser/gfx.test.mjs', 'browser/memory.test.mjs'];
-const PROGA_SECS = { 'browser/memory.test.mjs': [474, 74], 'browser/smoke.test.mjs': [498, 28], 'browser/perf.test.mjs': [65, 46], 'browser/gfx.test.mjs': [50, 21], 'browser/gfx2.test.mjs': [5, 0], 'browser/gfx3.test.mjs': [5, 0], 'browser/gfx4.test.mjs': [5, 0], 'browser/gfx5.test.mjs': [5, 0], 'browser/gfx6.test.mjs': [5, 0], 'browser/world.test.mjs': [17, 22], 'browser/world2.test.mjs': [5, 0], 'browser/memory2.test.mjs': [5, 0], 'browser/memory4.test.mjs': [5, 0], 'browser/memory5.test.mjs': [5, 0], 'browser/smoke2.test.mjs': [5, 0], 'golden.test.js': [5, 12], 'races.test.js': [5, 20] };
+const PROGA_SECS = { 'browser/memory.test.mjs': [474, 74], 'browser/smoke.test.mjs': [498, 28], 'browser/perf.test.mjs': [65, 46], 'browser/gfx.test.mjs': [50, 21], 'browser/gfx2.test.mjs': [5, 0], 'browser/gfx3.test.mjs': [5, 0], 'browser/gfx4.test.mjs': [5, 0], 'browser/gfx5.test.mjs': [5, 0], 'browser/gfx6.test.mjs': [5, 0], 'browser/world.test.mjs': [17, 22], 'browser/world2.test.mjs': [5, 0], 'browser/memory2.test.mjs': [5, 0], 'browser/memory4.test.mjs': [5, 0], 'browser/memory5.test.mjs': [5, 0], 'browser/smoke2.test.mjs': [5, 0], 'browser/smoke3.test.mjs': [5, 0], 'browser/smoke4.test.mjs': [5, 0], 'browser/smoke5.test.mjs': [5, 0], 'browser/smoke6.test.mjs': [5, 0], 'golden.test.js': [5, 12], 'races.test.js': [5, 20] };
 let nProg = 0;   // (--kratek: how many tracks)
 // The node and fleet suites' long tests (over 3 min): s on GitHub (the jobs »Fizika, AI in dirke« and »Vozila«, 19. 11. 2026, 68 real
 // tracks), for their time limit (LIMIT_OF) as SECS for a browser test; without a time they had 15 min, too little on a cloud session's
@@ -115,8 +118,8 @@ const AVTO_SECS = { 'deli.test.js': [20, 20], 'deli-2.test.js': [20, 20], 'deli-
 let nAvtov = 0, vGarazi = {};   // (vGarazi: the garage's parts whose own sections use a changed car: they run whole, their whole time)
 const DEF_SECS = 60, secs = (f) => (nAvtov && AVTO_SECS[f] && !vGarazi[f] ? AVTO_SECS[f][0] + nAvtov * AVTO_SECS[f][1]
   : /^browser\/ograje(-[23])?\.test/.test(f) ? (ogrProg > 20 ? 30 + Math.ceil(ogrProg / 3) * 40 : /-[23]\./.test(f) ? 5 : 30 + (ogrProg || 4) * 40)
-  : f === 'browser/perf-2.test.mjs' ? (perfDva ? 65 + (perfProg ? Math.floor(perfProg / 2) * 46 : 1250) : 5)
-  : f === 'browser/perf.test.mjs' && perfDva ? 65 + (perfProg ? Math.ceil(perfProg / 2) * 46 : 1400)
+  : f === 'browser/perf-2.test.mjs' ? (perfDva ? 65 + (perfProg ? Math.floor(perfProg / 2) * 46 : 1545) : 5)
+  : f === 'browser/perf.test.mjs' && perfDva ? 65 + (perfProg ? Math.ceil(perfProg / 2) * 46 : 1900)
   : f === 'browser/perf.test.mjs' && perfProg ? Math.round(PROGA_SECS[f][0] + perfProg * PROGA_SECS[f][1])
   : memProg && /^browser\/memory[245]?\.test/.test(f) ? 474 + memProg * 74
   : nProg && PROGA_SECS[f] ? Math.round(PROGA_SECS[f][0] + nProg * PROGA_SECS[f][1]) : SECS[f] || NODE_SECS[f] || NABOR.secs[f] || DEF_SECS);
@@ -170,6 +173,7 @@ const RELATED = [
   [/^js\/(game|nalozi-podatke)\.js$/, ['browser/nalaganje-vmes.test.mjs']],   // (another track chosen while one is loading: only the last choice counts)
   [/^js\/data\/|^index\.html$|^maketa-menija\/orodja\/dio2\.mjs$/, ['browser/nalozi-podatke.test.mjs']],   // (the tracks' scenery data loaded only when the track is chosen: js/nalozi-podatke.js, docs/nalaganje-telefon.md)
   [/^js\/world-(prelaz|gore)\.js$/, ['lod-dreves.test.js']],   // (the trees' LOD past 60 m on NIZKA: docs/optimizacija-lod-dreves.md)
+  [/^js\/world(-(prelaz|izoard|portomoniz|balea|medeu|sacalobra))?\.js$|^tests\/lib\/svet\.js$/, ['skale-tla.test.js']],   // (the rocks beside the road stand on the ground: `cragSit`)
   [/^js\/(core|render)\.js$/, ['boks-praske.test.js']],   // (the side scrapes on the pit road, xtScrape: only a real touch of its walls)
   [/^js\/render\.js$/, ['promet-barve.test.js']],   // (the traffic's colours: none dark, CLAUDE.md »Barve avtov«)
   [/^js\/(core|render)\.js$|^js\/promet\//, ['promet.test.js', 'promet-trki.test.js', 'promet-razbit-hitrost.test.js', 'browser/promet.test.mjs']],   // (the traffic's own vehicles and their knocks: the bumper, the lamps and the windscreen of every model off head-on, a wheel off when hit at it; #1627)
@@ -186,6 +190,7 @@ const RELATED = [
   [/^js\/izdelava\.js$|^js\/tracks\//, ['izdelava.test.js', 'browser/menu.test.mjs']],   // (the tracks' completion, js/izdelava.js: every id a track, none frozen; the row's cell)
   [/^(js|css)\/|^index\.html$|^garaza\.html$|^sw\.js$|^tools\/stamp\.js$/, ['stamp.test.js']],   // (the pages' links: every file there, no stamps; the publish step's stamping)
   [/^js\/menu(-data)?\.js$|^tools\/predogled|^sw\.js$|^\.github\/workflows\/stran\.yml$/, ['predogled.test.js']],   // (the site's previews: main's videos in the menu's vidSrc, main's files of assets/ through the preview's sw.js)
+  [/^js\/tracks\//, ['sirina-cest.test.js']],   // (every live track at least 9 m wide)
   [/^js\/tracks\/|^docs\/proge\/|^assets\/|^maketa-menija\//, ['testne-proge.test.js']],   // (where the test tracks' files are: frozen until they are deleted, CLAUDE.md »Testne proge«)
   [/^tools\/razdeli-proge\.mjs$|^js\/(game|render|world[\w-]*)\.js$|^js\/tracks\/|^index\.html$/, ['razdelitev.test.js']],   // (the real tracks' own settings and world parts in their own files, docs/razdelitev-prog.md)
   [/^js\/core\.js$/, ['golden.test.js', 'cilj-odprte-ceste.test.js', 'start.test.js', 'quick.test.js', 'repro.test.js', 'nova.test.js', 'nova-zavijanje.test.js', 'teza.test.js', 'trki.test.js', 'serpentine.test.js', 'browser/repro.test.mjs']],
@@ -212,11 +217,12 @@ const RELATED = [
   [/^js\/(render|game)\.js$|^css\/style\.css$/, ['browser/startcam.test.mjs']],   // (the camera before the start: its flights, its six start lights)
   [/^js\/render\.js$/, ['browser/ostrenje.test.mjs']],   // (the sharpening in the post pass: casK)
   [/^js\/render-(sonce|megla|nebo)\.js$|^js\/tracks\/(spa|killar)\.js$/, ['sonce.test.js']],   // (the sun from the place and the hour, the height fog: H3, H4)
+  [/^js\/makadam-relief\.js$|^js\/tracks\/(katu|pikesg|tapini|kildare|krasnahorka|ouninpohja|darvaz)\.js$|^js\/world\.js$|^tools\/makadam-relief\.mjs$/, ['makadam-relief.test.js', 'killar.test.js', 'katu.test.js', 'pikesg.test.js', 'pikes.test.js', 'tapini.test.js', 'kildare.test.js', 'krasnahorka.test.js', 'ouninpohja.test.js', 'darvaz.test.js', 'lestvica.test.js'].filter(f => require('fs').existsSync(path.join(__dirname, f)))],   // (the relief across the gravel roads, as Killar's: the surface the wheels feel and the road drawn on it, js/makadam-relief.js)
   [/^js\/render(-senca)?\.js$/, ['browser/senca.test.mjs']],   // (the sun's shadow box: its soft edge, H6, js/render-senca.js)
   [/^js\/render\.js$/, ['browser/soj.test.mjs']],   // (the night's light laid on a banked road: the lamps' pools, the car's beam)
   [/^js\/render(-vecer)?\.js$/, ['browser/atmos.test.mjs', 'browser/vecer.test.mjs']],   // (the time of day's lights: the evening's, js/render-vecer.js)
   [/^js\/(menu|menu-data)\.js$|^css\/menu\.css$/, ['browser/menu.test.mjs', 'browser/menu-2.test.mjs', 'browser/menu-3.test.mjs', 'browser/prelet-kamera2.test.mjs', 'browser/darktip.test.mjs']],
-  [/^js\/menu\.js$/, ['browser/menu-zvok.test.mjs']],   // (the intro's sounds let go: js/menu.js make)
+  [/^js\/menu\.js$/, ['browser/menu-zvok.test.mjs', 'browser/atlas-klik.test.mjs', 'browser/kariera-avto.test.mjs']],   // (the intro's sounds let go: js/menu.js make)
   [/^temni-nacin\.html$/, ['browser/darktip.test.mjs']],
   [/^js\/sence\.js$/, ['browser/menu.test.mjs', 'browser/menu-2.test.mjs', 'browser/menu-3.test.mjs', 'browser/darktip.test.mjs', 'browser/hud.test.mjs']],
   [/^js\/net\.js$/, ['net-core.test.js', 'browser/online.test.mjs']],
@@ -232,18 +238,19 @@ const RELATED = [
   [/^js\/tracks\/|^js\/core\.js$|^js\/routes\.js$|^tools\/menu-lens\.js$|^assets\/maps\/fly-/, ['menu-lens.test.js']],
   [/^js\/tracks\/|^js\/core\.js$/, ['kariera.test.js', 'kariera-pot.test.js']],   // (the career's path of 1.0 from the real tracks and the classes: its cups, their km, the rewards; docs/kariera-1-0.md)
   [/^js\/game\.js$/, ['browser/kariera-pot.test.mjs']],   // (the path in the game: the menu's bridge to it, an old or a damaged save loaded, a race's end paid; js/kariera.js: by its name)
+  [/^js\/kariera\.js$|^js\/tracks\//, ['kariera-krog.test.js']],   // (CIRCUIT, P862: its 22 circuits (the Nordschleife in OPEN ROADS), 5 cups, laps, pits, stars, buttons, an older save)
   [/^js\/kariera(-mesta(-[a-z]+)?)?\.js$|^css\/kariera-mesta\.css$|^js\/tracks\//, ['kariera-mesta.test.js']],   // (Kariera Atlas: the truck depot and the airfield, their windows and the map's hook, PR #1573)
-  [/^js\/kariera(-atlas-[a-z]+|-dolina)?\.js$|^js\/tracks\//, ['kariera-atlas.test.js', 'browser/kariera-atlas.test.mjs', 'browser/atlas-telefon.test.mjs']],   // (Kariera Atlas, the map: its places, stages, roads and limits, PR #1572)
+  [/^js\/kariera(-atlas-[a-z]+|-dolina)?\.js$|^js\/tracks\//, ['kariera-atlas.test.js', 'browser/kariera-atlas.test.mjs', 'browser/atlas-telefon.test.mjs', 'browser/atlas-klik.test.mjs', 'browser/kariera-avto.test.mjs']],   // (Kariera Atlas, the map: its places, stages, roads and limits, PR #1572)
   [/^js\/tracks\/|^js\/core\.js$/, ['rivals-n.test.js', 'grid.test.js']],   // (the menu's Opponents: the most rivals each track's start and finish take, def.maxRivals)   // (the menu's tables of the tracks' lengths and heights)
   [/^js\/tracks\/|^js\/geo\.js$|^tools\/menu-globe\.mjs$|^assets\/flags\/|^assets\/geo\/earth-s\.webp$/, ['menu-globe.test.js']],   // (the countries: the flags, the globe's outlines and places)
   [/^js\/tracks\/|^js\/menu-data\.js$|^tools\/menu-corner|^assets\/maps\/corner-/, ['menu-corner.test.js', 'browser/menu.test.mjs', 'browser/menu-2.test.mjs', 'browser/menu-3.test.mjs']],   // (the corner camera: its corners, videos and posters, MENU.corners)
   [/^tools\/(stavbe-osm|osm-lega)\.mjs$|^js\/world-stavbe\.js$/, ['stavbe-osm.test.js']],   // (the buildings' data tool: its copy of the styles' roofs and finishes is the builder's, its options are ones put() reads)
-  [/^js\/cars\//, ['kit.test.js', 'deli.test.js', 'deli-2.test.js', 'deli-3.test.js', 'deli-4.test.js', 'deli-5.test.js', 'deli-6.test.js', 'fleet.test.js', 'browser/garage.test.mjs', 'browser/garage-2.test.mjs', 'browser/garage-3.test.mjs', 'browser/garage-4.test.mjs', 'browser/garage-5.test.mjs', 'browser/garage-spodaj.test.mjs', 'browser/cars-ui.test.mjs']],   // (a vehicle must fit the garage's lane, under its door and lamps at 3.3 m, and stand in its place in the car screen's strip by its career price)
+  [/^js\/cars\//, ['kit.test.js', 'deli.test.js', 'deli-2.test.js', 'deli-3.test.js', 'deli-4.test.js', 'deli-5.test.js', 'deli-6.test.js', 'fleet.test.js', 'browser/garage.test.mjs', 'browser/garage-2.test.mjs', 'browser/garage-3.test.mjs', 'browser/garage-4.test.mjs', 'browser/garage-5.test.mjs', 'browser/garage-brez-dvigala.test.mjs', 'browser/cars-ui.test.mjs']],   // (a vehicle must fit the garage's lane, under its door and lamps at 3.3 m, and stand in its place in the car screen's strip by its career price)
   [/^js\/core\.js$/, ['cisterna.test.js', 'zrcalni.test.js']],   // (the semi-trailer: its joint, its AI, its grid, in a race of six rigs)
   [/^js\/avti-realizem\.js$/, ['browser/fleet.test.mjs', 'browser/kit.test.mjs', 'browser/garage.test.mjs', 'browser/cars-ui.test.mjs', 'browser/perf.test.mjs']],   // (the race cars' details over their looks: the kit's budgets, the draw calls, the fields' cost, the garage and the car screen)
   [/^js\/core\.js$|^js\/cars\//, ['rezervna-kolesa.test.js']],   // (the spare wheels: off at 80 % of the damage, docs/deli.md »Rezervno kolo«)
   [/^js\/core\.js$/, ['debris.test.js', 'odpadli-deli.test.js']],   // (the parts a car sheds: how they stop on the road, what they do to the cars; docs/trki-realizem.md »Odpadli deli«)
-  [/^js\/(core|game|render)\.js$|^index\.html$/, ['poskodbe.test.js', 'browser/poskodbe.test.mjs']],   // (the damage's looks by default: the settings of Podrobnosti poškodb, the draws of Math.random in a crash scene; the looks' load: docs/realizem/paket-p.md, P1.12 and P1.13)
+  [/^js\/(core|game|render)\.js$|^index\.html$/, ['poskodbe.test.js', 'browser/poskodbe.test.mjs', 'browser/poskodbe2.test.mjs']],   // (the damage's looks by default: the settings of Podrobnosti poškodb, the draws of Math.random in a crash scene; the looks' load: docs/realizem/paket-p.md, P1.12 and P1.13)
   [/^js\/render\.js$/, ['browser/sled-zapah.test.mjs']],   // (the latch of a contact's source and speed while a rival's dents wait: docs/trki-realizem.md, P4.1)
   [/^js\/game\.js$/, ['trki.test.js', 'browser/zvok-izklopljen.test.mjs']],   // (the online race's rule, js/game.js testOf: with a friend online the version of the knocks stays the default; the test reads it there)
   [/^js\/render\.js$|^js\/cars\/(kamen|pescenjak|medved|cisterna)\.js$/, ['browser/rezervna-kolesa.test.mjs']],   // (their rocking from 50 %, their pieces)
@@ -282,16 +289,25 @@ const RELATED = [
   [/^tests\/lib\/police\.js$/, ['police.test.js', 'police-cv6.test.js', 'police-cv6-2.test.js', 'police-cv6-3.test.js']],   // (the whole runs from the police, one seed at a time)
   [/^tests\/lib\/drive\.js$|^tests\/browser\/misdrive\.mjs$/, ['m39.test.js', 'browser/m39.test.mjs', 'm50.test.js', 'browser/m50.test.mjs', 'm34.test.js', 'browser/m34.test.mjs', 'm55.test.js', 'browser/m55.test.mjs', 'm10.test.js', 'browser/m10.test.mjs', 'm02.test.js', 'browser/m02.test.mjs']],   // (the missions' drivers for the tests)
   [/^js\/zabava(\.js$|\/)|^css\/zabava\.css$/, ['zabava.test.js', 'browser/zabava.test.mjs', 'lang.test.js']],   // (Zabava: the novelties, docs/zabava.md)
+  [/^js\/sola(\.js$|\/)|^js\/world-sola\.js$|^js\/tracks\/sola\.js$|^css\/sola\.css$/, ['sola.test.js', 'sola-parkirisce.test.js', 'sola-mesto.test.js', 'browser/sola.test.mjs', 'browser/sola-hud.test.mjs', 'browser/school.test.mjs', 'lang.test.js']],   // (Šola vožnje's drive through the school: the hidden track and its frame)
+  [/^js\/sola\/vodenje\.js$|^tests\/(browser\/)?sola-vodenje\.test\.m?js$/, ['sola-vodenje.test.js', 'browser/sola-vodenje.test.mjs']],   // (Šola vožnje T6: the guidance, the rings, the arrows, the sequence of tasks)
+  [/^js\/sola\/naloge-parkirisce\.js$|^tests\/sola-naloge-parkirisce\.test\.js$/, ['sola-naloge-parkirisce.test.js']],   // (Šola vožnje T9: the parking lot's tasks)
+  [/^js\/sola(\.js$|\/telesa\.js$)|^js\/tracks\/sola\.js$/, ['sola-telesa.test.js']],   // (Šola vožnje: the solid bodies, T7)
+  [/^js\/sola\/svet-steza\.js$|^tests\/(browser\/)?sola-steza\.test\.m?js$/, ['sola-steza.test.js', 'browser/sola-steza.test.mjs']],   // (Šola vožnje T3: the race track's world)
+  [/^js\/sola\/tekmeci-steza\.js$|^tests\/sola-tekmeci-steza\.test\.js$/, ['sola-tekmeci-steza.test.js']],   // (Šola vožnje T10: the rivals on the track)
+  [/^js\/sola(\.js$|\/)|^js\/tracks\/sola\.js$/, ['sola-telesa-svet.test.js']],   // (Šola vožnje: the car against the real bodies of every part, T7b)
+  [/^js\/sola\/svet-okolje\.js$|^tests\/(browser\/)?sola-okolje\.test\.m?js$/, ['sola-okolje.test.js']],   // (Šola vožnje T5: the land round the zones)
+  [/^js\/sola(\.js$|\/(stebricki|telesa|svet-parkirisce|svet-steza|svet-mesto|svet-okolje)\.js$)|^js\/tracks\/sola\.js$|^tests\/sola-stebricki\.test\.js$/, ['sola-stebricki.test.js']],   // (Šola vožnje T8: the posts to knock over and their counter)
+  [/^js\/sola\/ulicna\.js$|^tests\/sola-ulicna\.test\.js$/, ['sola-ulicna.test.js']],   // (Šola vožnje T11: the street race and traffic)
   [/^js\/shramba\.js$/, ['browser/share.test.mjs', 'browser/profil.test.mjs']],   // (the saved game kept safe: the profile file and its import go through it)
   [/^js\/render\.js$/, ['browser/marks.test.mjs', 'browser/sledi.test.mjs']],
   [/^js\/render\.js$/, ['browser/ptice.test.mjs']],   // (no birds over a circuit; the kind of bird by the country: Birds, BIRD_KIND; a track's ptice)
   [/^js\/core\.js$|^js\/data\/voznja\.js$/, ['zgumirana-linija.test.js']],   // (the rubbered-in line by the player's driving: the line itself and the driving not changed, docs/zgumirana-linija.md)
   [/^js\/(render|game)\.js$|^js\/data\/voznja\.js$/, ['browser/zgumirana-linija.test.mjs']],   // (... its layer and marbles in the page, the frozen tracks without it)
-  [/^js\/garaza-dno\.js$/, ['browser/garage-spodaj.test.mjs']],   // (the garage's bottom under the vehicles without their own: the view from below)
   [/^js\/denar\.js$|^js\/garage\.js$|^(index|garaza)\.html$/, ['browser/denar.test.mjs']],   // (the test money in the address, ?denar: read before the career, the garage on Kariera)
   [/^js\/game\.js$|^js\/garage\.js$|^js\/missions\.js$/, ['browser/garaza-dirka.test.mjs']],   // (the garage's paint, parts and number on the car in the race, the career off: Matej 5. 12. 2026)
   [/^js\/(tester|game)\.js$|^(index|garaza)\.html$/, ['browser/tester.test.mjs']],   // (Test s prijatelji: sends only with ?tester=<code> and consent, never in a test's browser)
-  [/^js\/garage[\w-]*\.js$|^garaza\.html$/, ['browser/garage.test.mjs', 'browser/garage-2.test.mjs', 'browser/garage-3.test.mjs', 'browser/garage-4.test.mjs', 'browser/garage-5.test.mjs']],   // (the garage's shared code and its page: the whole garage, every part; js/garage3d.js and the page named no garage test before 23. 12. 2026)
+  [/^js\/garage[\w-]*\.js$|^garaza\.html$/, ['browser/garage.test.mjs', 'browser/garage-2.test.mjs', 'browser/garage-3.test.mjs', 'browser/garage-4.test.mjs', 'browser/garage-5.test.mjs', 'browser/garage-brez-dvigala.test.mjs']],   // (the garage's shared code and its page: the whole garage, every part; js/garage3d.js and the page named no garage test before 23. 12. 2026)
   [/^js\/(garage|game)\.js$|^garaza\.html$/, ['browser/denarnica.test.mjs']],   // (the garage's real profile: the career's coins, cars and upgrades, shared with the game)   // (the tyre marks of the last runs and a friend's: Render.setOldMarks)
   [/^js\/nv(boat|water)\.js$/, ['browser/nvwater.test.mjs', 'browser/newver.test.mjs']],   // (the water course's bed, its jet skis at the pier, driving on the water)
   [/^js\/(core|game|lang)\.js$|^index\.html$/, ['zaviranje.test.js']],   // (Samodejno zaviranje: Core.autoBrake, the game's abStep on the player's pedals, its row in the settings)
@@ -300,6 +316,16 @@ const RELATED = [
   [/^tests\/lib\//, ['quick.test.js']],
   [/^tests\/browser\/lib\.mjs$/, ['browser/quick.test.mjs']],
 ];
+// deli-pregled.test.js looks at one vehicle's parts (its id is the argument, KOLIBRI without it: the rule of js/deli above): a changed
+// js/cars/<id>.js with mounts runs it for that vehicle, as a test of its own in the list (deli-pregled.<id>.test.js), so the shares divide
+// them. Its time: 163 s on GitHub (24. 12. 2026), here 121-147 s a vehicle, all 57 ~2 h of work: so never every vehicle at once
+const PREGLED = 'deli-pregled.test.js', PREGLED_ID = /^deli-pregled\.([a-z0-9]+)\.test\.js$/;
+NODE_SECS[PREGLED] = 163;
+function pregledi(files) {
+  const ids = files.map(f => (/^js\/cars\/([a-z0-9]+)\.js$/.exec(f) || [])[1]).filter(id => id && id !== 'kolibri');
+  return [...new Set(ids)].filter(id => { try { const s = require('fs').readFileSync(path.join(__dirname, '..', 'js', 'cars', id + '.js'), 'utf8'); return /\bmounts\s*[:=]/.test(s) && new RegExp("\\bid:\\s*'" + id + "'").test(s); } catch (e) { return false; } })   // (the file's own vehicle: js/cars/promet.js holds the traffic's rows, no vehicle »promet«)
+    .map(id => { const t = `deli-pregled.${id}.test.js`; NODE_SECS[t] = NODE_SECS[PREGLED]; return t; });
+}
 const stem = (f) => path.basename(f).replace(/\.test\.m?js$/, '').replace(/\.[^.]+$/, '').toLowerCase();
 function related(files, all) {
   const want = new Set(), parts = (f) => stem(f).split(/[-_.]/).filter(Boolean);
@@ -309,7 +335,7 @@ function related(files, all) {
     if (!asset) for (const t of all) { const ts = stem(t); if (ts === stem(f) || fp.includes(ts) || fp.includes(ts.split('-')[0])) want.add(t); }
     for (const [re, ts] of [...RELATED, ...NABOR.related]) if (re.test(f)) for (const t of ts) want.add(t);
   }
-  return all.filter(t => want.has(t));
+  return [...all.filter(t => want.has(t)), ...(all.includes(PREGLED) ? pregledi(files) : [])];
 }
 // what changed against main: the commits since the branch left it, what is not committed yet, the new files
 const git = (...a) => { const r = spawnSync('git', a, { encoding: 'utf8', cwd: path.join(__dirname, '..'), maxBuffer: 256 * 1024 * 1024 }); return r.status === 0 ? r.stdout.trim() : null; };
@@ -510,7 +536,7 @@ const SLOW = +process.env.TEST_SLOW || 4;
 // cancelled the job and the hung test's last lines were never said; under it the runner stops it and says them)
 const MEJA = +process.env.TEST_MEJA_MIN > 0 ? +process.env.TEST_MEJA_MIN * 60000 : Infinity;
 const LIMIT_OF = (f) => Math.min(MEJA, LIMIT_OF0(f));
-const LIMIT_OF0 = (f) => Math.round(Math.max((/memory[245]?\.test/.test(f) ? 3 : /smoke2?\.test|perf\.test|browser\/fleet(-\d)?\.test|browser\/garage(-\d)?\.test/.test(f) ? 2 : 1) * LIMIT, SLOW * secs(f) * 1000) / 60000) * 60000;   // (the memory test: three times; in whole minutes)
+const LIMIT_OF0 = (f) => Math.round(Math.max((/memory[245]?\.test/.test(f) ? 3 : /smoke[2-6]?\.test|perf\.test|browser\/fleet(-\d)?\.test|browser\/garage(-\d)?\.test/.test(f) ? 2 : 1) * LIMIT, SLOW * secs(f) * 1000) / 60000) * 60000;   // (the memory test: three times; in whole minutes)
 // every minute without a word, the tests still running and how long (a hung one is seen before its limit); TEST_UTRIP: s, 0 = never
 // (quiet: the heartbeat also says the last line a running test wrote, so a job cancelled from outside still shows where its test stood)
 const zadnja = (out) => { if (!out || !out.length) return ''; const l = Buffer.concat(out.slice(-8)).toString('utf8').split('\n').map(x => x.trim()).filter(Boolean).pop(); return l ? ` (zadnja: ${l.slice(0, 160)})` : ''; };
@@ -557,6 +583,10 @@ const sec = (t) => ((Date.now() - t) / 1000).toFixed(0);
 // a test runs in its own process group (detached), so a stopped test takes its browser and the browser's helpers with it: none is left
 // holding the output pipe or the processors (a test killed alone left Chromium running, the next tests slower)
 const killGroup = (ch) => { try { process.kill(-ch.pid, 'SIGKILL'); } catch (e) { try { ch.kill('SIGKILL'); } catch (e2) { /* gone */ } } };
+// golden.test.js drives its scenarios on every processor; beside a browser test (software WebGL, the page's one thread) it leaves two of them
+// free (25. 12. 2026, docs/nestabilni-testi.md 25: the first track of a page not built in 190 s; every such failure found was in a share with it)
+const ENV = (f) => f === 'golden.test.js' && JOBS > 1 && !process.env.GOLDEN_JOBS && list.some(t => t.startsWith('browser/'))
+  ? { ...process.env, GOLDEN_JOBS: String(Math.max(1, require('os').cpus().length - 2)) } : process.env;
 function run(i) {
   const f = list[i], t0 = Date.now(), live = JOBS === 1 && !opt.quiet, out = [];
   if (PREJ && PREJ.passed(f) != null) {   // (passed on this very code already: prejsnji)
@@ -566,7 +596,7 @@ function run(i) {
   }
   if (live) say(`\n### ${f}`);
   return new Promise((resolve) => {
-    const ch = spawn(process.execPath, [path.join(__dirname, f)], { stdio: live ? ['ignore', 'inherit', 'inherit'] : ['ignore', 'pipe', 'pipe'], detached: true });
+    const id = (PREGLED_ID.exec(f) || [])[1], ch = spawn(process.execPath, id ? [path.join(__dirname, PREGLED), id] : [path.join(__dirname, f)], { stdio: live ? ['ignore', 'inherit', 'inherit'] : ['ignore', 'pipe', 'pipe'], detached: true, env: ENV(f) });
     running.set(f, { ch, t0, out });
     if (!live) { ch.stdout.on('data', d => out.push(d)); ch.stderr.on('data', d => out.push(d)); }
     let timedOut = false;

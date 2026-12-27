@@ -145,3 +145,5 @@ Odgovori na vprašanja druge faze: postaja vzpenjače **da**, vmesni drogovi **d
 **Slike** pred in po (100, 1805, 1890, 2892, 3535 m): veja `slike/koli-faza-3`, mapa `slike/koli-faza-3/`.
 
 **Ni narejeno**: devet preostalih izpuščenih stavb OSM (336 L, 346 D, 358 L, 380 D, 486 D, 528 L, 536 D, 3208 D, 3977 L), ločena naloga; nadaljevanje voda od transformatorja čez cesto (255 m).
+
+**Širina ceste (25. 12. 2026, odločitev uporabnika: vse ceste vsaj 9 m)**: cesta je široka 9 m, prej 7,2 m; sredinska črta je enaka, ograje ob razširjenih odsekih so ostale na svojem mestu, kjer je bilo prostora.

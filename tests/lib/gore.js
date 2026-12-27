@@ -66,12 +66,12 @@ function goreTrack(id, o = {}) {   // (o: { km: [min, max] } or, as the older te
     check('the side roads in order within the road drawn, on a side each, no names (Pravna varnost); the lifts with their lines', okS && okL && (T.stubs || []).length === SR.length,
       `${SR.length} side roads, ${LF.length} lifts, ${(def.bld || []).length} buildings`);
   }
-  // 4. a whole race on autopilot
+  // 4. a whole race on autopilot (o.dice: another draw of the race's dice, for a track whose usual draw has the player knocked off the road)
   {
     const orig = Math.random; Math.random = seeded(3);
     const r = new C.Race(T, opts({})), P = r.player; r.start();
     let t = 0, k = 0, resc = 0;
-    while (t < 600 && r.cars.some(c => !c.finished)) { Math.random = seeded(5000 + (++k)); C.aiControl(P, r, DT); r.step(DT); t += DT; if (P.stuckT > 3 || P.wrongT > 3) { r.rescue(P); resc++; } }
+    while (t < 600 && r.cars.some(c => !c.finished)) { Math.random = seeded((o.dice || 5000) + (++k)); C.aiControl(P, r, DT); r.step(DT); t += DT; if (P.stuckT > 3 || P.wrongT > 3) { r.rescue(P); resc++; } }
     for (let s = 0; s < 120 * 30; s++) { Math.random = seeded(90000 + s); C.aiControl(P, r, DT); r.step(DT); }
     Math.random = orig;
     const fin = r.cars.filter(c => c.finished).sort((a, b) => a.finishPos - b.finishPos);
