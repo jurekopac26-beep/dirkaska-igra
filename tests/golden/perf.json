@@ -354,7 +354,7 @@
   "maxCalls": 156,
   "kverts": 262,
   "maxKverts": 395,
-  "jsMs": 1.39
+  "jsMs": 0.67
  },
  "isuna": {
   "calls": 107,
@@ -438,7 +438,7 @@
   "maxCalls": 186,
   "kverts": 458,
   "maxKverts": 605,
-  "jsMs": 1.26
+  "jsMs": 1.43
  },
  "vaoala": {
   "calls": 128,
