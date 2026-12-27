@@ -346,7 +346,7 @@
           const e = sr ? null : [-1, 1].map(sd => gl.row([nasP(r, sd * (w - 0.3) - 0.07, 0.016), nasP(r, sd * (w - 0.3) + 0.07, 0.016)], [WL, WL]));
           const kr = sr ? null : [-1, 1].map(sd => { if (r.lift > 0.05) return mostRob(gl, r, sd);
             const g0 = nasP(r, sd * (w + 1.3), 0); g0[1] = Math.min(nrGround(g0[0], g0[2]) - 0.05, r.y + 0.1);
-            let p = [nasP(r, sd * w, 0), nasP(r, sd * w, 0.13), nasP(r, sd * (w + 0.22), 0.13), nasP(r, sd * (w + 0.24), 0.06), g0], gc = gCol(g0[0], g0[2]).map((v, j) => lerp(v * TEK[j], VG2[j], 0.6)), c = [kc, kt, kt, gc, gc]; if (sd < 0) { p = p.reverse(); c = c.reverse(); } return gl.row(p, c); });
+            let p = [nasP(r, sd * w, 0), nasP(r, sd * w, 0.13), nasP(r, sd * (w + 0.22), 0.13), nasP(r, sd * (w + 0.24), 0.06), g0], gc = gCol(g0[0], g0[2]).map((v, j) => lerp(v * TEK[j], VG2[j], 0.6)), gz = gCol(g0[0], g0[2]).map((v, j) => v * TEK[j] * 1.12), c = [kc, kt, kt, gc, gz]; if (sd < 0) { p = p.reverse(); c = c.reverse(); } return gl.row(p, c); });
           const sf = r.lift > MOST.deb + 0.2 ? gl.row([nasP(r, w + 0.3, -MOST.deb), nasP(r, -w - 0.3, -MOST.deb)], [kb, kb]) : null;   // (the deck's underside)
           if (r.steber) mostSteber(gl, r);
           if (pr >= 0 && r.mo && !r.poln !== !q.poln) mostStena(gl, r.poln ? r : q);
@@ -482,7 +482,7 @@
     /* ---- the buildings (OSM footprints within 60 m): houses and blocks in pastel ochre, pink, cream, pale blue and green and white, most with
        a flat roof and its parapet, some old houses with a tiled roof; the shops and the public buildings in three or four floors ---- */
     const WALL = [[0.93, 0.8, 0.58], [0.95, 0.78, 0.74], [0.96, 0.92, 0.8], [0.78, 0.86, 0.9], [0.8, 0.88, 0.76], [0.97, 0.96, 0.93], [0.92, 0.74, 0.56]];
-    const ROOF = [[0.68, 0.36, 0.24], [0.62, 0.32, 0.22], [0.72, 0.42, 0.3]];
+    const ROOF = [[0.58, 0.36, 0.28], [0.53, 0.33, 0.26], [0.62, 0.43, 0.35]];
     /* a wall from a to c (x, z), its foot at y0 - 0.5, h above y0: the ground floor, then the floors above in lifts of up to three (luFacadeTex); hashed, so that
        R runs on as before. A wall shorter than 2.4 m has no openings */
     const stena = (g, a, c, y0, h, col, inn) => {
@@ -842,19 +842,19 @@
     const excludedR = (x, z) => { const Lc = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!Lc) return false; for (const e of Lc) if (!e.dol && e.vz !== 2 && (x - e.x) ** 2 + (z - e.z) ** 2 < e.r * e.r) return true; return false; };
     const nRob0 = root.children.length;
     // (the first group's bare patches come as triangles through scen.get, its tufts as smooth ones: the patches take the ground's colour like the others below)
-    const kotTla = (g) => { const f = (c, p, k) => { if (!barvaTal) return c; const z = barvaTal(p[0], p[2]); return c.map((v, j) => lerp(v, z[j] * TEK[j], k || 0.8)); };
+    const kotTla = (g) => { const f = (c, p, k) => { if (!barvaTal) return c; const z = barvaTal(p[0], p[2]); return c.map((v, j) => lerp(v, z[j] * TEK[j], k || 0.9)); };
       return { triON: (a, b, c, na, nb, nc, ins, ca, cb, cc) => g.triON(a, b, c, na, nb, nc, ins, f(ca, a, 0.35), f(cb || ca, b, 0.35), f(cc || ca, c, 0.35)), triO: (a, b, c, col, ins, cb, cc) => g.triO(a, b, c, f(col, a), ins, f(cb || col, b), f(cc || col, c)) }; };
     const rob = World.ext.luandaRob ? World.ext.luandaRob({ scen: { get: (x, z) => naTlaku(x, z) ? off : kotTla(scen.get(x, z)) }, excluded: (x, z) => excludedR(x, z) || parkW(x, z) > 0.3 || zelW(x, z, 1, 3) > 0.3, seaD, inFort, root, out }) : null;   // (the roadside ground from the camera behind the car: js/world-realizem-bt4.js)
     if (rob) {
       const L = []; let nT = 0;
       for (let c = nRob0; c < root.children.length; c++) root.children[c].traverse(m => { if (m.isMesh && m.name === 'rob' && m.geometry && !m.geometry.index) L.push(m); });
-      // (the patches lie flat on the ground, the tufts and bushes stand: the patches, drawn for open country, keep a fifth of their colour here,
+      // (the patches lie flat on the ground, the tufts and bushes stand: the patches, drawn for open country, keep a tenth of their colour here,
       // as stains in the packed dust, not as painted polygons; the tufts are dusted over by a third)
       const blag = new Set(), lezi = (A, v) => { const ux = A[v + 3] - A[v], uy = A[v + 4] - A[v + 1], uz = A[v + 5] - A[v + 2], wx = A[v + 6] - A[v], wy = A[v + 7] - A[v + 1], wz = A[v + 8] - A[v + 2],
         nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx; return Math.abs(ny) > 0.93 * Math.hypot(nx, ny, nz); };
       for (const m of L) {
         const Cg = m.geometry.attributes.color; if (Cg && !blag.has(Cg)) { blag.add(Cg); const A = Cg.array, q = Cg.itemSize, Pp = m.geometry.attributes.position.array;
-          for (let v = 0; v < Cg.count; v++) { const a = v * q, k = lezi(Pp, (v - v % 3) * 3) ? 0.8 : 0.35; { const z = barvaTal(Pp[v * 3], Pp[v * 3 + 2]); for (let j = 0; j < 3; j++) A[a + j] = lerp(A[a + j], z[j] * TEK[j], k); } } Cg.needsUpdate = true; }
+          for (let v = 0; v < Cg.count; v++) { const a = v * q, k = lezi(Pp, (v - v % 3) * 3) ? 0.9 : 0.35; { const z = barvaTal(Pp[v * 3], Pp[v * 3 + 2]); for (let j = 0; j < 3; j++) A[a + j] = lerp(A[a + j], z[j] * TEK[j], k); } } Cg.needsUpdate = true; }
         const g = m.geometry, P = g.attributes.position.array, nV = P.length / 3, keep = [];
         for (let v = 0; v + 2 < nV; v += 3) { if (naTlaku((P[v * 3] + P[v * 3 + 3] + P[v * 3 + 6]) / 3, (P[v * 3 + 2] + P[v * 3 + 5] + P[v * 3 + 8]) / 3)) nT++; else keep.push(v); }
         if (keep.length * 3 === nV) continue;
