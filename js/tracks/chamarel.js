@@ -25,13 +25,14 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Chamarel',
     zivali: { a: ['macaque', 'egret'], t: ['signPost', 'fallenTree'] },   // (the long-tailed macaques of the forests of the south-west, the cattle egrets on the cane fields)
     roadWear: 1.15,
-    id: 'chamarel', name: 'Chamarel, Mavricij', theme: 'chamarel', open: true, leftHand: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 3.6,
+    id: 'chamarel', name: 'Chamarel, Mavricij', theme: 'chamarel', open: true, leftHand: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5,
+    recId: 'chamarel2',   // (the road at least 9 m wide since 25. 12. 2026: its records and ghost apart from the narrower one's)
     desc: 'Chamarel na jugozahodu Mavricija: 5,0 km ceste od obale nad Case Noyale do 373 m. Ravnina z obale, ovinki pod gozdom in niz ozkih serpentin po strmem pobočju, nato razgledišče nad zahodno obalo, laguno in polotokom Le Morne, vas Chamarel na rdeče-rjavi vulkanski prsti med sladkornim trsom in zadnji vzpon skozi gozd proti Plaine Champagne. Ozka cesta, levi promet.',
     en: { name: 'Chamarel, Mauritius', desc: 'Chamarel in the south-west of Mauritius: 5.0 km of the road from the coast above Case Noyale up to 373 m. The straight in from the coast, the bends under the forest and a string of tight hairpins up the steep slope, then the viewpoint above the west coast, the lagoon and the Le Morne peninsula, the village of Chamarel on its red-brown volcanic earth among the sugar cane and the last climb through the forest toward Plaine Champagne. A narrow road, left-hand traffic.', escTo: 'To Plaine Champagne' },
     runoff: 0.5, inner: 2.4, side: 2.8, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: CHAMAREL_H.map((h, i) => [i / (CHAMAREL_H.length - 1), h / 10]),
     // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (tools/nova-proga.mjs --medalje)
-    medals: {cs:[164,172,185],wet:{cs:[198,208,224]},winter:{cs:[192,202,217],wet:{cs:[237,249,268]}}},
+    medals: {cs:[163,171,184],wet:{cs:[197,206,222]},winter:{cs:[191,201,215],wet:{cs:[235,247,266]}}},
     // the traffic of the open road: [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the south-west of Mauritius:
     // the cars above all, the vans and the pick-ups, the tour minibuses up to the village, the scooters, a lorry of the cane now and then
     traffic: { mix: [0.58, 0.16, 0.08, 0.12, 0.06], bike: 5000 },

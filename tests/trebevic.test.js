@@ -24,7 +24,7 @@ const altD = (d) => T.altAt(T.hy[T.idx(T.startS + d)]);
 // 1. the track: an open road, four ways to drive it, its checkpoints; at full scale, about 4.3 km; its name as the rules want it; no sea;
 // right-hand traffic; no fall off the edge (the rule: only Killar), the drop side held by the rails
 check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, two narrow lanes, named "Kraj, Država", no sea, right-hand traffic',
-  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 3 && def.name === 'Trebević, Bosna in Hercegovina' && def.en.name === 'Trebević, Bosnia and Herzegovina' && !def.sea && !def.leftHand,
+  def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 4.5 && def.name === 'Trebević, Bosna in Hercegovina' && def.en.name === 'Trebević, Bosnia and Herzegovina' && !def.sea && !def.leftHand,
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt.join(' -> ')} m, modes ${(def.modes || []).join(',')}`);
 check('track: from Dolovi (~813 m) up the hairpins, past the bob track and the viewpoint, past Draguljac to the line (~1114 m), 4.2-4.4 km', Math.abs(def.alt[0] - 813) < 3 && Math.abs(def.alt[1] - 1114.3) < 3 && T.raceLen > 4200 && T.raceLen <= 4400 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 0.5,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m`);
