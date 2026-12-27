@@ -1,4 +1,4 @@
-// Kariera Atlas: the truck depot and the airfield hooked to the map (#1573 on #1572). The map (js/kariera-atlas-zemljevid.js, MenuAtlas)
+// Kariera Atlas: the truck depot hooked to the map (#1573 on #1572; the airfield off the map 17. 12.). The map (js/kariera-atlas-zemljevid.js, MenuAtlas)
 // draws both places itself (AtlasSvet: the depot's hall and lorries, the runway and the helicopter), so js/kariera-mesta-svet.js is not
 // loaded; a tap on the capsule TRUCK DEPOT or AIRFIELD opens this PR's window (js/kariera-mesta-ui.js) with the views the game's bridge
 // gives (MenuBridge.kariera().mesta: depo, letalisce, start, film). start: the depot's race in its lent truck (js/game.js depoStart); film:
@@ -23,6 +23,5 @@
     w = fn(o.root, m);
   };
   A.on('truck', odpri((root, m) => M.ui.depo(root, { view: m.depo, sl: sl(), start: (id) => !!(m.start && m.start(id)), close: () => { w = null; } })));
-  A.on('airfield', odpri((root, m) => M.ui.letalisce(root, { view: m.letalisce, sl: sl(), film: (id) => { const ok = !!(m.film && m.film(id)); if (ok) w = null; return ok; }, close: () => { w = null; } })));
   M.priklop = { okno: () => w };
 })();
