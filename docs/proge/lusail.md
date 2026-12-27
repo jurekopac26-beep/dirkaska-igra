@@ -54,3 +54,6 @@ Dirkališče v ravni obalni puščavi severno od Dohe pri novem mestu Lusail, v 
   - beli ločni most čez ciljno ravnino s fotografij 2013 in 2016 ni v današnjem OpenStreetMap (posnetek 27. 12. 2026), zato ga ni tudi v igri;
   - peš mostovi za glavno tribuno in skulpture (OSM) so skriti kameri za avtom ali pa ni podatka o višini in obliki: niso dodani;
   - fotografije s prosto licenco po prenovi 2023 nismo našli; klici risanja in oglišča ostanejo enaki kot v krogu 5.
+- **Končni pregled najšibkejših mest** (27. 12. 2026, krog 7; samo slika, vožnja enaka; vse na oko, brez posebnega vira; `js/world-lusail.js`):
+  zeleni pas ob izletnih conah ima svoj material (`luGreen`): asfalt ne proseva več skozenj v progah, barva je obrabljena in prašna; servisne ceste (`luDust`) imajo ravnejše robove, tanek prah in čisti kolesnici namesto lis kot dim; robniki se končajo z betonsko klančino (`luKerbEnds`, samo slika); strehe (`luFlat`) so brez drobnih pik; puščava (`luGround`) ima temnejše krpe drobnega proda in svetlejši pesek; bližnje stavbe (`luRoof`) imajo strešni venec, hladilne naprave ter vrata in okno na kratkih stenah.
+  Ostane za skupno `js/world-rbring.js`: oster rogelj in pregib na koncih izletnih con in zelenega pasu (1000, 1800, 3600 m), pas samo 6 mm nad asfaltom, barva cone, osamljen kos mrežne ograje na pesku (4900 m), živobarvni šotori (200, 800 m).

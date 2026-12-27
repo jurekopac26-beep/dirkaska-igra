@@ -101,18 +101,20 @@
         {
           vec3 base = vColor * uLuAvg;   // (the colour the vertex colours mean: over the grass picture's average)
           float gg = clamp((base.g - max(base.r, base.b)) * 8.0, 0.0, 1.0), near = 1.0 - smoothstep(35.0, 110.0, vLuD);
-          float n1 = luNoise(vLuW * 0.021) * 0.6 + luNoise(vLuW * 0.067 + 7.1) * 0.4, n2 = luNoise(vLuW * 0.5 + 2.3) * 0.55 + luNoise(vLuW * 1.7 + 5.9) * 0.45, n3 = luStone(mat2(0.8, 0.6, -0.6, 0.8) * vLuW * 1.9), n4 = luStone(mat2(0.6, -0.8, 0.8, 0.6) * vLuW * 3.7 + 11.3);
+          float na = luNoise(vLuW * 0.021), nb = luNoise(vLuW * 0.067 + 7.1), n1 = na * 0.6 + nb * 0.4, n2 = luNoise(vLuW * 0.5 + 2.3) * 0.55 + luNoise(vLuW * 1.7 + 5.9) * 0.45, n3 = luStone(mat2(0.8, 0.6, -0.6, 0.8) * vLuW * 1.9), n4 = luStone(mat2(0.6, -0.8, 0.8, 0.6) * vLuW * 3.7 + 11.3);
           vec3 gc = diffuseColor.rgb;
           gc *= mix(1.0, 0.87 + 0.26 * n1, gg);
           float L = dot(gc, vec3(0.3, 0.59, 0.11)); gc = mix(gc, mix(vec3(L), gc, 0.72) * vec3(1.0, 0.92, 0.88), gg * 0.85);
           float tl = dot(texelColor.rgb, vec3(0.3, 0.59, 0.11)) / dot(uLuAvg, vec3(0.3, 0.59, 0.11));
-          float peb = -0.16 * n3 + 0.1 * n4;   // (pebbles: darker flint, paler limestone)
-          vec3 sc = diffuse * base * (0.92 + 0.16 * n1) * (1.0 + ((n2 - 0.5) * 0.12 + peb) * near) * mix(1.0, tl, 0.12);
+          // the plain in two grounds (round 7): pale blown sand and, in broad patches with a ragged edge, a darker pavement of fine gravel, its pebbles closer
+          float dz = smoothstep(0.06, 0.16, (base.r - base.b) / max(base.r, 0.001)), gp = dz * smoothstep(0.46, 0.6, luNoise(vLuW * 0.0085 + 23.0) * 0.62 + nb * 0.26 + n2 * 0.12);
+          float peb = (-0.16 * n3 + 0.1 * n4) * (0.75 + 0.9 * gp);   // (pebbles: darker flint, paler limestone)
+          vec3 sc = diffuse * base * (0.92 + 0.16 * n1) * (1.0 + ((n2 - 0.5) * 0.12 + peb) * near) * mix(1.0, tl, 0.12) * mix(vec3(1.0), vec3(0.83, 0.835, 0.87), gp);
           // the wheel tracks of cars over the plain: pairs of paler lines winding across it, here and there, none on the grey car parks
           vec2 tw = vLuW + 34.0 * vec2(luNoise(vLuW * 0.011 + 3.0), luNoise(vLuW * 0.011 + 41.0));
           vec2 tq = abs(abs(mod(vec2(dot(tw, vec2(0.86, 0.51)), dot(tw, vec2(-0.34, 0.94))), vec2(43.0, 61.0)) - vec2(21.0, 30.0)) - 0.82);
           vec2 tm = (1.0 - smoothstep(0.1, 0.3, tq)) * vec2(smoothstep(0.45, 0.62, luNoise(vLuW * 0.017 + 19.0)), smoothstep(0.45, 0.62, luNoise(vLuW * 0.015 + 67.0)));
-          sc *= 1.0 + 0.1 * max(tm.x, tm.y) * (0.6 + 0.4 * n2) * near * smoothstep(0.06, 0.16, (base.r - base.b) / max(base.r, 0.001));
+          sc *= 1.0 + 0.1 * max(tm.x, tm.y) * (0.6 + 0.4 * n2) * near * dz;
           // the artificial grass by the track, a bluer green than the watered lawns (the colour's blue against its red tells them apart, also where
           // either runs into the desert): one even colour, a muted olive as in the photographs (docs/proge/lusail.md), only the pile's fine grain near the camera; the sand lies on it in tongues, not in a fade
           float q = base.r / max(base.g, 0.001), tf = smoothstep(-0.03, 0.03, base.b / max(base.g, 0.001) - 0.43 - (q - 0.63) * 0.446) * gg;
@@ -134,8 +136,8 @@
   // along it, LU_GATE m short (the user's choice; nothing within the barriers, no underpass: OSM has them, their depth is not known): by
   // the barrier walked every metre and laid over the lap's verge there (luTop). The trees and the people off them (at every 8 m point)
   const LU_GATE = 0.35;
-  // the sand on the service roads: their edges run out under it in tongues, wider here and narrower there, and a thin dust lies across them
-  // in places. The road is let through to the ground drawn under it (its own colour, whatever that is there): no extra draw nor vertex.
+  // the sand on the service roads: their edges run out under it, a little further here and there, and a thin dust lies on them, thicker in
+  // places, swept off where the wheels run (round 7: the edges straighter, no more smoke-like patches). The road is let through to the ground drawn under it (its own colour, whatever that is there): no extra draw nor vertex.
   function luWidth(g) {   // (each point given its row's width in the picture's u, 4 m to one: a row is two points, u 0 and the width)
     const u = g.attributes.uv, a = new Float32Array(u.count); for (let k = 0; k + 1 < a.length; k += 2) a[k] = a[k + 1] = Math.max(u.getX(k), u.getX(k + 1));
     g.setAttribute('luU', new THREE.BufferAttribute(a, 1)); return g;
@@ -146,9 +148,11 @@
         .replace('#include <project_vertex>', '#include <project_vertex>\nvLuW = (modelMatrix * vec4(transformed, 1.0)).xz; vLuE = vec2(uv.x, luU - uv.x) * 4.0; vLuD = -mvPosition.z;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vLuE;\n' + LU_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
         {
-          float n1 = luNoise(vLuW * 0.055 + 13.0), n2 = luNoise(vLuW * 0.7 + 3.1) * 0.6 + luNoise(vLuW * 2.6 + 8.7) * 0.4, d = min(vLuE.x, vLuE.y);
-          float e = 0.02 + 0.75 * n1 * n1 + (n2 - 0.5) * 0.5;
-          diffuseColor.a *= smoothstep(e - 0.1, e + 0.55, d) * (1.0 - 0.6 * smoothstep(0.52, 0.78, luNoise(vLuW * 0.038 + 51.0) * 0.65 + n2 * 0.35));
+          float n1 = luNoise(vLuW * 0.055 + 13.0), n2 = luNoise(vLuW * 0.45 + 3.1) * 0.5 + luNoise(vLuW * 2.6 + 8.7) * 0.5, d = min(vLuE.x, vLuE.y), c = abs(vLuE.x - vLuE.y) * 0.5;
+          float e = 0.02 + 0.42 * n1 * n1 + (n2 - 0.5) * 0.2, tr = 1.0 - smoothstep(0.16, 0.42, abs(c - 0.8));   // (tr: where the wheels run and sweep it clean)
+          float du = smoothstep(0.4, 0.85, luNoise(vLuW * 0.038 + 51.0) * 0.8 + n2 * 0.2);
+          diffuseColor.a *= smoothstep(e - 0.04, e + 0.24, d) * (1.0 - (0.1 + 0.42 * du) * (1.0 - 0.75 * tr) * (0.75 + 0.5 * n2));
+          diffuseColor.rgb *= 1.0 - 0.1 * tr;
         }`);
     };
     m.customProgramCacheKey = () => 'luDust'; return m;
@@ -424,12 +428,60 @@
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLuN;\n' + LU_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
         if (vLuN > 0.9) {
           vec3 c = diffuseColor.rgb; float pale = smoothstep(0.25, 0.6, min(c.r, c.g)), near = 1.0 - smoothstep(45.0, 130.0, vLuD);
-          float n1 = luNoise(vLuW * 0.16 + 9.0) * 0.6 + luNoise(vLuW * 0.53 + 4.7) * 0.4, n2 = luNoise(vLuW * 2.3 + 1.9) * 0.5 + luNoise(vLuW * 7.1 + 6.1) * 0.5;
-          c = mix(c, vec3(0.72, 0.65, 0.52) * dot(c, vec3(0.42)), pale * (0.04 + 0.26 * smoothstep(0.3, 0.95, n1 + (n2 - 0.5) * 0.2 * near)));
-          diffuseColor.rgb = c * (1.0 - pale * 0.09 * near * smoothstep(0.45, 0.9, n2));
+          float n1 = luNoise(vLuW * 0.16 + 9.0) * 0.6 + luNoise(vLuW * 0.53 + 4.7) * 0.4, n2 = luNoise(vLuW * 1.3 + 1.9);
+          c = mix(c, vec3(0.72, 0.65, 0.52) * dot(c, vec3(0.42)), pale * (0.04 + 0.26 * smoothstep(0.3, 0.95, n1 + (n2 - 0.5) * 0.3 * near)));
+          diffuseColor.rgb = c * (1.0 - pale * 0.05 * near * n2);
         }`);
     };
     m.customProgramCacheKey = () => 'luFlat'; m.needsUpdate = true;
+  }
+  // the green band along the run-offs (the shared builder's, 6 mm over the asphalt): its own material, drawn a little nearer (else the asphalt's
+  // wide pieces show through it in stripes), the paint worn to the asphalt in specks and long scuffs and dusted (by eye); same meshes, no extra draw
+  function luGreen(root) {
+    let mat = null;
+    root.traverse((o) => {
+      const c = o.isMesh && !o.material.map && o.geometry.attributes.color; if (!c || Math.abs(c.getX(0) - 0.22) + Math.abs(c.getY(0) - 0.55) + Math.abs(c.getZ(0) - 0.32) > 0.01) return;
+      if (!mat) {
+        mat = API.ownRnd(() => new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3 })); mat.userData.wet = mat.userData.luFlat = true;   // (luFlat: its own dust, not the roofs')
+        mat.onBeforeCompile = (sh) => {
+          sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vLuW; varying float vLuD;')
+            .replace('#include <project_vertex>', '#include <project_vertex>\nvLuW = (modelMatrix * vec4(transformed, 1.0)).xz; vLuD = -mvPosition.z;');
+          sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + LU_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
+            {
+              float n1 = luNoise(vLuW * 0.12 + 5.0), n2 = luNoise(vLuW * 1.1 + 2.0), n3 = luNoise(vLuW * 9.0 + 7.0), near = 1.0 - smoothstep(40.0, 110.0, vLuD);
+              float w = smoothstep(0.42, 0.72, n1 * 0.4 + n2 * 0.35 + mix(0.5, n3, near) * 0.25);
+              diffuseColor.rgb = mix(diffuseColor.rgb * (0.86 + 0.2 * n2), diffuse * vec3(0.3, 0.3, 0.3), 0.14 + 0.56 * w);
+            }`);
+        };
+        mat.customProgramCacheKey = () => 'luGreen';
+      }
+      o.material = mat;
+    });
+  }
+  // the kerbs' ends (round 7, by eye): bare concrete that runs down to the verge over the next sample and narrows towards the track, not cut square
+  function luKerbEnds({ scen, out }) {
+    const T = API.T, N = T.N, w = T.w, C = [0.62, 0.6, 0.55], D = [0.5, 0.485, 0.44], kerb = [0, 1].map(h => {
+      if (T.kerbLR || T.curbS) return (T.kerbLR || T.curbS)[h];
+      const a = new Uint8Array(N); for (let i = 0; i < N; i++) if (T.curb[i]) { const k = T.k[i]; if ((h ? 1 : -1) * k > 0 || Math.abs(k) > 1 / 70) a[i] = 1; } return a; });
+    let n = 0;
+    for (const side of [-1, 1]) { const K = kerb[side > 0 ? 1 : 0], at = (i, o, y) => { const b = T.bank ? API.nrBankY(i, side * o) : 0; return [T.px[i] + T.nx[i] * side * o, T.hy[i] + y + b, T.pz[i] + T.nz[i] * side * o]; };
+      for (let i = 0; i < N; i++) for (const d of [-1, 1]) { const j = (i + d + N) % N; if (!K[i] || K[j]) continue;
+        const V = API.rbVerge(j, side), vy = (o) => { let q = 1; while (q < V.length - 1 && o > V[q][0]) q++; const a = V[q - 1], b = V[q]; return Math.max(0.03, a[1] + (b[1] - a[1]) * clamp((o - a[0]) / (b[0] - a[0] || 1), 0, 1) + 0.012); };
+        const A = [[w - 0.02, 0.035], [w + 0.14, 0.078], [w + T.curbW - 0.12, 0.085], [w + T.curbW + 0.02, 0.03]], B = [w, w + 0.1, w + 0.42, w + 0.5].map(o => [o, vy(o)]), g = scen.get(T.px[i], T.pz[i]);
+        for (let q = 0; q < 3; q++) { const c = q === 1 ? C : D; g.quadUp(at(i, ...A[q]), at(i, ...A[q + 1]), at(j, ...B[q + 1]), at(j, ...B[q]), [c, c, c, c]); }
+        n++; } }
+    return n;
+  }
+  // what stands on the flat roofs near the track and breaks up the blank end walls (round 7, by eye; OSM gives outlines alone): a parapet round
+  // the roof, a few cooling units with a darker fan side, a door and a window on an end without a band of windows
+  function luRoof(g, x, z, L, W, rot, y0, y1, wall, R, ends) {
+    const c = Math.cos(rot), s = Math.sin(rot), at = (a, b) => [x + a * c - b * s, z + a * s + b * c], P = wall.map(v => Math.min(1, v * 1.02)), IN = wall.map(v => v * 0.8);
+    for (const e of [-1, 1]) { const [ax, az] = at(0, e * (W / 2 - 0.14)), [bx, bz] = at(e * (L / 2 - 0.14), 0); box(g, ax, y1 - 0.05, az, L, 0.5, 0.28, rot, IN, P); box(g, bx, y1 - 0.05, bz, 0.28, 0.5, W - 0.56, rot, IN, P); }
+    const n = Math.min(5, 1 + Math.floor(L * W / 160)), b0 = (R() - 0.5) * (W - 5) * 0.6;
+    for (let k = 0; k < n; k++) { const [ux, uz] = at((k + 0.5) / n * (L - 4) - (L - 4) / 2 + (R() - 0.5) * 1.6, W > 6 ? b0 + (R() - 0.5) * 0.8 : 0), h = 0.8 + R() * 0.5; box(g, ux, y1, uz, 1.5 + R() * 1.3, h, 1.1 + R() * 0.5, rot, [0.6, 0.61, 0.61], [0.74, 0.75, 0.75]); }
+    if (!ends || W < 5) return;
+    for (const e of [-1, 1]) { const q = (b, w, a0, a1, col) => { const o = e * (L / 2 + 0.03), [ax, az] = at(o, b - w / 2), [bx, bz] = at(o, b + w / 2); g.quadO([ax, a0, az], [bx, a0, bz], [bx, a1, bz], [ax, a1, az], col, [x, (a0 + a1) / 2, z]); };
+      q(-W * 0.2, 1.2, y0, y0 + 2.2, [0.4, 0.42, 0.43]); q(W * 0.2, 1.6, y0 + 1, y0 + 2.2, [0.26, 0.31, 0.36]); }
   }
   // the paint of the photographs: the concrete walls' tops in maroon and white blocks 4 m long, the length of a board on them; white lines across
   // the artificial grass on the stand's side of the main straight. All of it in the scenery's own chunks: no draw call of its own
@@ -515,13 +567,14 @@
     out.wearGum = 1.6;   // (and that rubber laid down more strongly where the cars brake and turn, the straights nearly as pale as before: on an even new asphalt it is all there is to see)
     luRoads(o, st);
     luPaddock(o, st, fac);
-    luPaint(o);
+    luGreen(root); luPaint(o); st.kerbEnds = luKerbEnds(o);
     st.marks = luMarks(o);
     const WALL = [[0.94, 0.93, 0.9], [0.88, 0.82, 0.7], [0.8, 0.76, 0.66]], ROOF = [[0.8, 0.79, 0.76], [0.62, 0.63, 0.64]], GLASS = [[0.8, 0.86, 0.94], [0.72, 0.76, 0.8]];
-    const boxes = (b6, R, far) => { for (let k = 0; k < b6.length; k += 6) {   // (far: the ground kept clear along the box, not in a circle round it)
-      const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot), gl = GLASS[Math.floor(R() * 2)];
+    const RR = rng(9371), boxes = (b6, R, far) => { for (let k = 0; k < b6.length; k += 6) {   // (far: the ground kept clear along the box, not in a circle round it)
+      const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot), gl = GLASS[Math.floor(R() * 2)], wall = WALL[Math.floor(R() * 3)];
       let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2));
-      box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, WALL[Math.floor(R() * 3)], ROOF[Math.floor(R() * 2)], true);
+      box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, wall, ROOF[Math.floor(R() * 2)], true);
+      if (!far) luRoof(scen.get(x, z), x, z, L, W, rot, y, y + h, wall, RR, W < 14 || h < 5);
       if (h >= 5) for (const sg of [-1, 1]) {   // (the long walls; the ends too where they are long enough for windows)
         luBand(fac, x - s * sg * (W / 2 + 0.03), z + c * sg * (W / 2 + 0.03), c, s, L / 2 - 2.5, y + 0.9, y + h - 1, x, z, gl);
         if (W >= 14) luBand(fac, x + c * sg * (L / 2 + 0.03), z + s * sg * (L / 2 + 0.03), -s, c, W / 2 - 2.5, y + 0.9, y + h - 1, x, z, gl);
