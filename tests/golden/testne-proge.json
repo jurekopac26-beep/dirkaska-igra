@@ -1135,6 +1135,11 @@
    "datum": "2026-12-26",
    "proga": "baldy",
    "razlog": "Uporabnik 18. 12. 2026: --dovoli baldy za #1596, samo semena v tests/baldy.test.js"
+  },
+  {
+   "datum": "2026-12-27",
+   "proga": "monaco",
+   "razlog": "uporabnik 27. 12. 2026 ob 18.06 na strani Odločitve, vprašanje 691: »A · Da, novi Monaco« (na main), in 692: »A · Jahte ostanejo«"
   }
  ]
 }
