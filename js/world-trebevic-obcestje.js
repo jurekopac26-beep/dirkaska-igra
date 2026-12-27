@@ -227,46 +227,67 @@
     const rows = run.map((p, k) => { const s = S[k], y = fl[k], w = p.w, up = Math.min(1.5, Math.abs(kk[k]) * 28), hl = 0.95 + (kk[k] > 0 ? up : 0), hr = 0.95 + (kk[k] < 0 ? up : 0);
       const at = (o, h) => [p.x + s.nx * o, h, p.z + s.nz * o];   // (a bend to the right, k > 0: its outer wall is the left one)
       return [at(-w, Math.min(s.gl, y) - 0.4), at(-w, y + hl), at(-w + 0.22, y + hl), at(-w + 0.36, y + 0.32), at(-w + 0.66, y), at(w - 0.66, y), at(w - 0.36, y + 0.32), at(w - 0.22, y + hr), at(w, y + hr), at(w, Math.min(s.gr, y) - 0.4)]; });
-    const mid = (a, b, c, d) => [(a[0] + b[0] + c[0] + d[0]) / 4, (a[1] + b[1] + c[1] + d[1]) / 4, (a[2] + b[2] + c[2] + d[2]) / 4];
-    for (let k = 0; k + 1 < rows.length; k++) {
-      const A = rows[k], B = rows[k + 1], p = run[k], s = S[k], g = scen.get(p.x, p.z), old = R() < 0.35 ? MOSS : CONC;
-      const nrm = [[-1, 0], [0, 1], [1, 0.2], [1, 1], [0, 1], [-1, 1], [-1, 0.2], [0, 1], [1, 0]];   // (each face's outward way: across, up)
-      for (let j = 0; j < 9; j++) { const m = mid(A[j], A[j + 1], B[j], B[j + 1]), [o, u] = nrm[j];
-        flat(g, A[j], A[j + 1], B[j + 1], B[j], vary(j === 4 ? LEAF : j === 1 || j === 7 ? CONC_T : j === 0 || j === 8 ? old : CONC, R, 0.05), [m[0] - s.nx * o, m[1] - u, m[2] - s.nz * o]); }
+    // the ends in the open: the walls come down over the last ~7 m, each at its own pace, the floor sinks into the soil. A clean cut only where something
+    // goes on from there (another stretch, the double bend, a start house)
+    const Z = rng(LK.seed + 140 + rows.length + Math.round(Math.abs(run[0].x))), N = rows.length, soil = run.map(() => 0), open = [0, N - 1].map((k) => !goesOn(run, run[k]));
+    [0, N - 1].forEach((k0, e) => { if (!open[e]) return; const E = Math.min(3, Math.floor((N - 1) / 2));
+      for (let d = 0; d < E; d++) { const k = e ? k0 - d : d, A = rows[k], y = fl[k], base = d / E, fa = [0, 5].map(() => Math.min(1, base * 0.9 + 0.1 + Z() * 0.3)), sink = 0.34 * (1 - base); soil[k] = 1 - base;
+        for (let q = 1; q < 9; q++) { const f = fa[q < 5 ? 0 : 1]; A[q][1] = y - sink + (A[q][1] - y) * f; } } });
+    // the faces: each row of points has tones of its own (the foot damp and mossy, the top washed out, the moss in long patches that come and go) and one normal
+    // for the two pieces that meet there, so the wall runs on without a seam and its points are shared
+    const wave = (f0) => { const a = Z() * 6.3, b = Z() * 6.3; return (k) => 0.5 + 0.3 * Math.sin(k * f0 + a) + 0.2 * Math.sin(k * f0 * 2.7 + b); }, mossL = wave(0.31), mossR = wave(0.27), stain = wave(0.9), mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+    const nrm = [[-1, 0], [0, 1], [1, 0.2], [1, 1], [0, 1], [-1, 1], [-1, 0.2], [0, 1], [1, 0]];   // (each face's outward way: across, up)
+    const tone = rows.map((A, k) => { const G = API.plGCol(run[k].x, run[k].z), t = 0.9 + 0.12 * stain(k) + (Z() - 0.5) * 0.06, ml = Math.max(0, mossL(k) - 0.35), mr = Math.max(0, mossR(k) - 0.35);
+      const c = (v, f, m) => mix(mix(v, MOSS, Math.min(0.85, m)).map(q => q * t * f), G, soil[k] * 0.6);
+      return [[c(CONC, 0.5, 0.45 + ml), c(CONC, 0.92, ml * 0.9)], [c(CONC_T, 0.98, ml), c(CONC_T, 0.94, ml * 0.8)], [c(CONC_T, 0.94, ml * 0.7), c(CONC, 0.8, 0.1)], [c(CONC, 0.8, 0.1), c(LEAF, 1.1, 0.1)], [c(LEAF, 1, 0), c(LEAF, 1.06, 0.15)],
+        [c(LEAF, 1.1, 0.1), c(CONC, 0.8, 0.1)], [c(CONC, 0.8, 0.1), c(CONC_T, 0.94, mr * 0.7)], [c(CONC_T, 0.94, mr * 0.8), c(CONC_T, 0.98, mr)], [c(CONC, 0.92, mr * 0.9), c(CONC, 0.5, 0.45 + mr)]]; });
+    const face = rows.map((A, k) => { const a = rows[Math.max(0, k - 1)], b = rows[Math.min(N - 1, k + 1)], s = S[k];
+      return nrm.map(([o, u], j) => { const e = A[j + 1].map((v, i) => v - A[j][i]), t = b[j].map((v, i) => v - a[j][i] + b[j + 1][i] - a[j + 1][i]), n = [e[1] * t[2] - e[2] * t[1], e[2] * t[0] - e[0] * t[2], e[0] * t[1] - e[1] * t[0]], l = (n[0] * s.nx * o + n[1] * u + n[2] * s.nz * o < 0 ? -1 : 1) * (Math.hypot(...n) || 1); return n.map(v => v / l); }); });
+    for (let k = 0; k + 1 < N; k++) {
+      const A = rows[k], B = rows[k + 1], p = run[k], s = S[k], g = scen.get(p.x, p.z); R();
+      for (let j = 0; j < 9; j++) { vary(CONC, R, 0.05);   // (the draws of chance of the plain blocks it was kept: what is placed after it stays)
+        const a = A[j], b = A[j + 1], c = B[j + 1], d = B[j], [o, u] = nrm[j], m = [(a[0] + c[0]) / 2 - s.nx * o, (a[1] + c[1]) / 2 - u, (a[2] + c[2]) / 2 - s.nz * o], F = face[k][j], H = face[k + 1][j], K = tone[k][j], M = tone[k + 1][j];
+        g.triON(a, b, c, F, F, H, m, K[0], K[1], M[1]); g.triON(a, c, d, F, H, H, m, K[0], M[1], M[0]); }
     }
     if (LK.gozd !== false) { const Q = rng(LK.seed + 74 + rows.length); for (let k = 0; k + 1 < rows.length; k++) { const A = rows[k], B = rows[k + 1], p = run[k], g = scen.get(p.x, p.z), eye = [p.x, A[4][1] + 1, p.z];
       API.trebevicGrafit(g, A[3], A[2], B[2], B[3], Q, eye); API.trebevicGrafit(g, A[6], A[7], B[7], B[6], Q, eye); } }
-    for (const [k, q] of [[0, -1], [rows.length - 1, 1]]) {   // (the cut ends)
-      const A = rows[k], p = run[k], g = scen.get(p.x, p.z), y = Math.min(A[0][1], A[9][1]);
-      for (let j = 1; j < 8; j++) { const a = A[j], b = A[j + 1], m = mid(a, b, a, b); g.quadO(a, b, [b[0], y, b[2]], [a[0], y, a[2]], CONC, [m[0] - p.tx * q, (m[1] + y) / 2, m[2] - p.tz * q]); }
+    for (const [k, q, e] of [[0, -1, 0], [N - 1, 1, 1]]) {   // (the cut ends)
+      const A = rows[k], p = run[k], g = scen.get(p.x, p.z), y = Math.min(A[0][1], A[9][1]), C = tone[k];
+      for (let j = 1; j < 8; j++) { const a = A[j], b = A[j + 1], col = mix(C[j][0], C[j][1], 0.5).map(v => v * 0.8); g.quadO(a, b, [b[0], y, b[2]], [a[0], y, a[2]], col, [(a[0] + b[0]) / 2 - p.tx * q, ((a[1] + b[1]) / 2 + y) / 2, (a[2] + b[2]) / 2 - p.tz * q]); }
+      if (open[e]) for (let w = 0; w < 3; w++) { const u = (Z() - 0.5) * 2.6 * p.w, v = q * (Z() * 3.2 - 1.6), r = 0.16 + Z() * 0.26, x = p.x + S[k].nx * u + p.tx * v, z = p.z + S[k].nz * u + p.tz * v, n = near(x, z); if (n.d < n.bar + 0.8) continue;
+        ico(scen.get(x, z), x, caGround(x, z) + r * 0.15, z, r, 0.6, vary(w % 2 ? CONC.map(c => c * 0.8) : mix(CONC, MOSS, 0.6).map(c => c * 0.75), Z, 0.1), Z, 0.4); }   // (what broke off)
     }
   }
+  // does the old track (or a start house) go on within ~5 m of this end of a stretch?
+  const goesOn = (run, p) => [...RUNS, ...RAVNI].some(r => r !== run && r.some(q => Math.hypot(q.x - p.x, q.z - p.z) < 5)) || JOINTS.some(([x, z]) => Math.hypot(x - p.x, z - p.z) < 6)
+    || HOUSES.some(H => H.some((x, k) => k % 2 === 0 && Math.hypot(x - p.x, H[k + 1] - p.z) < 5));
 
-  // a ruin without its roof: walls of blocks broken off at uneven heights (one line along their tops, no steps; half a metre thick, the plaster off them in places: ESTIMATES, the map has the outlines and building=ruins alone), the openings of its windows, rubble and young growth inside.
+  // a ruin without its roof: masonry broken off in steps, piers between the gaps where its windows and doors were, half a metre thick, the plaster off it in places on
+  // both sides (ESTIMATES: the map has the outlines and building=ruins alone), rubble and young growth inside.
   // The game's verge is wider than the real one: what of an outline reaches over the barrier's line has fallen
-  function ruin(scen, H, st, WALL = [0.58, 0.55, 0.49]) {
-    const R = rng(LK.seed + 75 + Math.round(H[0])), X = bounds(H), c = [(X[0] + X[2]) / 2, (X[1] + X[3]) / 2], lin = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
-    const DARK = [0.2, 0.2, 0.18];
-    const TH = 0.5, BARE = WALL.map(v => v * 0.6), foot = (v) => v.map(t => t * 0.6);
-    // (a wall's face is three rows of points, each with a tone of its own: damp and dark at the foot, washed out in the middle, mossy along the broken top.
-    // One exact normal a face, so its points are shared once welded)
+  function ruin(scen, H, st, WALL = [0.6, 0.55, 0.46]) {
+    const R = rng(LK.seed + 75 + Math.round(H[0])), X = bounds(H), c = [(X[0] + X[2]) / 2, (X[1] + X[3]) / 2];
+    const TH = 0.5, BARE = [0.42, 0.29, 0.21], MID = 0.85, foot = (v) => v.map((t, i) => t * 0.42 + MOSS[i] * 0.12);
+    // (a wall's face is three rows of points, each with a tone of its own: damp and dark at the foot, washed out or bare in the middle, dark and mossy along the
+    // broken top. One exact normal a face, so its points are shared once welded; only the top row is each piece's own: the steps)
     for (let k = 0; k + 3 < H.length; k += 2) {
-      const dx = H[k + 2] - H[k], dz = H[k + 3] - H[k + 1], l = Math.hypot(dx, dz), n = Math.max(2, Math.round(l / 1.6)); let nx = -dz / l, nz = dx / l; if ((c[0] - H[k]) * nx + (c[1] - H[k + 1]) * nz < 0) { nx = -nx; nz = -nz; }   // (n: inwards)
-      const Q = []; let h = 1.8 + R() * 1.4;
-      for (let q = 0; q <= n; q++) { const x = H[k] + dx * q / n, z = H[k + 1] + dz * q / n; h = Math.max(0.7, Math.min(3.4, h + (R() - 0.48) * 1.5)); const gap = R() < 0.16 ? 0.4 : 1, m = R() < 0.3;   // (gap: where a piece of the wall has come down)
-        Q.push({ x, z, g: caGround(x, z), h: q % n ? h * gap : Math.max(h, 2.2), c: [foot(vary(WALL, R, 0.16)), vary(WALL, R, 0.16), vary(m ? MOSS : WALL, R, 0.12).map(v => v * 0.88)], ok: API.clearance(x, z) > 1.2 }); if (Q[q].ok) st.places.push([x, z, 0.5]); }
-      for (let q = 0; q < n; q++) { const a = Q[q], b = Q[q + 1]; if (!a.ok || !b.ok) continue; const g = scen.get(a.x, a.z), P = (p, y, o) => [p.x + nx * o, p.g + y, p.z + nz * o], m = [(a.x + b.x) / 2 + nx * TH / 2, a.g + 1, (a.z + b.z) / 2 + nz * TH / 2];
-        for (const [o, N] of [[0, [-nx, 0, -nz]], [TH, [nx, 0, nz]]]) { const Y = (p) => [-0.5, p.h * 0.55, p.h], A = Y(a).map(y => P(a, y, o)), B = Y(b).map(y => P(b, y, o));
-          for (let e = 0; e < 2; e++) { g.triON(A[e], B[e], B[e + 1], N, N, N, m, a.c[e], b.c[e], b.c[e + 1]); g.triON(A[e], B[e + 1], A[e + 1], N, N, N, m, a.c[e], b.c[e + 1], a.c[e + 1]); }
-          // (where the plaster has fallen: the bare wall, an uneven patch)
-          if (!o && R() < 0.24) { const u = 0.3 + R() * 0.4, y = 0.5 + R() * 0.45 * Math.min(a.h, b.h), t0 = R() * 6, col = vary(BARE, R, 0.14), V = [0, 1, 2, 3, 4].map(w => { const r = 0.6 + R() * 0.5, t = t0 + w * 1.257, p = lin(P(a, 0, 0), P(b, 0, 0), u + Math.cos(t) * r * 0.42), f = o ? TH + 0.015 : -0.015; return [p[0] + nx * f, p[1] + Math.max(0.1, y + Math.sin(t) * r * 0.55), p[2] + nz * f]; });
-            if (Math.max(...V.map(v => v[1])) < Math.min(P(a, a.h, 0)[1], P(b, b.h, 0)[1])) for (let w = 1; w < 4; w++) g.triON(V[0], V[w], V[w + 1], N, N, N, m, col, col, col); } }
-        flat(g, P(a, a.h, 0), P(b, b.h, 0), P(b, b.h, TH), P(a, a.h, TH), a.c[2].map(v => v * 1.1), m);
-        for (const [e, w] of [[a, Q[q - 1]], [b, Q[q + 2]]]) if (w && !w.ok) g.quadO(P(e, -0.5, 0), P(e, -0.5, TH), P(e, e.h, TH), P(e, e.h, 0), foot(WALL), m);   // (the broken end)
-        if (q % 2 && Math.min(a.h, b.h) > 2.1) { const F = (t, y) => lin(P(a, y, -0.02), P(b, y, -0.02), t); flat(g, F(0.12, 0.9), F(0.88, 0.9), F(0.88, 1.9), F(0.12, 1.9), DARK, m); } }
+      const dx = H[k + 2] - H[k], dz = H[k + 3] - H[k + 1], l = Math.hypot(dx, dz); let nx = -dz / l, nz = dx / l; if ((c[0] - H[k]) * nx + (c[1] - H[k + 1]) * nz < 0) { nx = -nx; nz = -nz; }   // (n: inwards)
+      // the pieces along the wall: a pier, a gap (a window down to its sill, a door, a piece come down), a pier ...
+      const W = []; for (let u = 0, gap = false; u < l; gap = !gap) W.push([u += gap ? 1 + R() * 0.7 : 1.7 + R() * 1.6, gap]);
+      if (W.length > 1 && (l < 3 || W[W.length - 1][1])) W.pop(); const f = l / W[W.length - 1][0], n = W.length;
+      const at = (u) => { const x = H[k] + dx * u, z = H[k + 1] + dz * u; return { x, z, g: caGround(x, z), c: [foot(vary(WALL, R, 0.12)), vary(R() < 0.3 ? BARE : WALL, R, 0.14)], ok: API.clearance(x, z) > 1.2 }; };
+      const Q = [at(0), ...W.map(w => at(Math.min(1, w[0] * f / l)))]; let h = 1.9 + R() * 1.3; for (const q of Q) if (q.ok) st.places.push([q.x, q.z, 0.5]);
+      const Y = W.map(([, gap], q) => { if (gap) { const y = R() < 0.2 ? 0.3 : MID + 0.05 + R() * 0.2; return [y, y]; } h = Math.max(1.3, Math.min(3.4, h + (R() - 0.5) * 1.8)); if (!q || q === n - 1) h = Math.max(h, 2.3); return R() < 0.5 ? [h, h - R() * 0.5] : [h - R() * 0.5, h]; });
+      for (let q = 0; q < n; q++) { const a = Q[q], b = Q[q + 1]; if (!a.ok || !b.ok) continue; const g = scen.get(a.x, a.z), P = (p, y, o) => [p.x + nx * o, p.g + y, p.z + nz * o], m = [(a.x + b.x) / 2 + nx * TH / 2, a.g + 0.6, (a.z + b.z) / 2 + nz * TH / 2];
+        const [ya, yb] = Y[q], low = ya < MID, top = vary(R() < 0.4 ? MOSS : R() < 0.3 ? BARE : WALL, R, 0.12).map(v => v * 0.78);
+        for (const [o, V] of [[0, [-nx, 0, -nz]], [TH, [nx, 0, nz]]]) { const A = [P(a, -0.5, o), P(a, MID, o), P(a, ya, o)], B = [P(b, -0.5, o), P(b, MID, o), P(b, yb, o)], K = [...a.c, top], L = [...b.c, top];
+          for (const [e, w] of low ? [[0, 2]] : [[0, 1], [1, 2]]) { g.triON(A[e], B[e], B[w], V, V, V, m, K[e], L[e], L[w]); g.triON(A[e], B[w], A[w], V, V, V, m, K[e], L[w], K[w]); } }
+        flat(g, P(a, ya, 0), P(b, yb, 0), P(b, yb, TH), P(a, ya, TH), top.map(v => v * 1.15), m);
+        // (the step up from the lower neighbour, the whole side where there is none)
+        for (const [p, y, w, z0] of [[a, ya, Q[q - 1], q ? Y[q - 1][1] : 0], [b, yb, Q[q + 2], q < n - 1 ? Y[q + 1][0] : 0]]) { const y0 = !w ? 9 : w.ok ? z0 : -0.5; if (y - y0 > 0.05) g.quadO(P(p, y0, 0), P(p, y0, TH), P(p, y, TH), P(p, y, 0), top.map(v => v * 0.85), m); } }
     }
-    for (let t = 0, n = 0; t < 60 && n < 9; t++) { const x = X[0] + R() * (X[2] - X[0]), z = X[1] + R() * (X[3] - X[1]), r = 0.3 + R() * 0.6; if (!inside(H, x, z) || API.clearance(x, z) < 1.8) continue; n++;
-      const leaf = n % 3 === 0; ico(scen.get(x, z), x, caGround(x, z) + r * (leaf ? 0.8 : 0.1), z, leaf ? r * 1.5 : r, leaf ? 1 : 0.5, vary(leaf ? [0.24, 0.36, 0.13] : WALL, R, 0.14), R, 0.4); }
+    for (let t = 0, n = 0; t < 60 && n < 7; t++) { const x = X[0] + R() * (X[2] - X[0]), z = X[1] + R() * (X[3] - X[1]), r = 0.2 + R() * 0.4; if (!inside(H, x, z) || API.clearance(x, z) < 1.8) continue; n++;
+      const leaf = n % 3 === 0; ico(scen.get(x, z), x, caGround(x, z) + r * (leaf ? 0.8 : 0.1), z, leaf ? r * 2 : r, leaf ? 1 : 0.6, vary(leaf ? [0.24, 0.36, 0.13] : n % 3 === 1 ? BARE : WALL.map(v => v * 0.7), R, 0.14), R, 0.4); }
     st.ruins++;
   }
 
@@ -364,14 +385,14 @@
 
   // a path: a strip on the ground that thins out into the grass at both edges, up to the barrier's line, not over the side roads, the car parks, the ruins or the
   // bobsleigh track; steps: the same strip with a riser every ~0.9 m where it climbs
-  const LAID = { Z: [0.43, 0.36, 0.26], M: [0.56, 0.54, 0.48], A: [0.37, 0.37, 0.36], B: [0.58, 0.58, 0.55], S: [0.5, 0.48, 0.43] };
+  const LAID = { Z: [0.43, 0.36, 0.26], M: [0.56, 0.54, 0.48], A: [0.33, 0.32, 0.295], B: [0.58, 0.58, 0.55], S: [0.5, 0.48, 0.43] };
   function path(scen, [id, what, w, L], R, st) {
     const PT = []; let len = 0; for (let k = 0; k + 3 < L.length; k += 2) len += Math.hypot(L[k + 2] - L[k], L[k + 3] - L[k + 1]);
     const step = what === 'S' ? Math.min(0.9, len / 6) : 2.4;
     for (let k = 0; k + 3 < L.length; k += 2) { const dx = L[k + 2] - L[k], dz = L[k + 3] - L[k + 1], l = Math.hypot(dx, dz), n = Math.max(1, Math.round(l / step)); for (let q = 0; q < n; q++) PT.push([L[k] + dx * q / n, L[k + 1] + dz * q / n]); }
     PT.push(L.slice(-2));
     const M = PT.length - 1, P = PT.map((p, k) => k && k < M ? [0, 1].map(j => (PT[k - 1][j] + 2 * p[j] + PT[k + 1][j]) / 4) : p);   // (its corners rounded)
-    const soft = what === 'Z' || what === 'M' ? 0.55 : 0.18, O = [-w - soft, -w * 0.6, w * 0.6, w + soft], c0 = LAID[what], SEG = [], RUN = [], ROWS = []; let prev = null, any = 0;
+    const soft = what === 'Z' || what === 'M' ? 0.55 : what === 'A' ? 0.35 : 0.18, O = [-w - soft, -w * 0.6, w * 0.6, w + soft], c0 = LAID[what], SEG = [], RUN = [], ROWS = []; let prev = null, any = 0;
     P.forEach(([x, z], k) => {
       const a = P[Math.max(0, k - 1)], b = P[Math.min(M, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, t = 0.9 + R() * 0.2, j = (R() - 0.5) * 0.3 * (soft > 0.3 ? 1 : 0.3), q = near(x, z);
       if (q.d < q.bar + w + soft + 0.3 || q.d > FAR || roadGap(x, z) < 2.6 + w || BLOCK.some(H => inside(H, x, z)) || onBob(x, z, w + 0.5)) { prev = null; return; }
@@ -388,7 +409,7 @@
     // in the ground's colour, no square end. Not where another path or a side road goes on, nor steps
     if (what !== 'S') for (const run of RUN) { const m = run.length; if (m < 4) continue;
       for (const e of [0, m - 1]) { const at = ROWS[run[e]]; if (roadGap(at.x, at.z) < 6 + w || (run[e] === 0 || run[e] === M) && [...POTI, ...POTI2].some(p => p[0] !== id && toLine(p[3], at.x, at.z) < 1.5)) continue;
-        [[0, 0.35, 1], [1, 0.75, 0.5]].forEach(([d, f, g]) => { const r = ROWS[run[e ? e - d : d]]; r.row.forEach((v, q) => { const X = r.x + (v[0] - r.x) * f, Z = r.z + (v[2] - r.z) * f, G = API.plGCol(X, Z); v[0] = X; v[2] = Z; v[1] = caGround(X, Z) + (q % 3 && !d ? 0.03 : q % 3 ? 0.07 : 0.015); r.C[q] = r.C[q].map((h, i) => h + (G[i] - h) * g); }); }); st.konci = (st.konci || 0) + 1; } }
+        [[0, 0.35, 1], [1, 0.75, 0.6], ...(m > 6 ? [[2, 0.95, 0.25]] : [])].forEach(([d, f, g]) => { const r = ROWS[run[e ? e - d : d]]; r.row.forEach((v, q) => { const X = r.x + (v[0] - r.x) * f, Z = r.z + (v[2] - r.z) * f, G = API.plGCol(X, Z); v[0] = X; v[2] = Z; v[1] = caGround(X, Z) + (q % 3 && !d ? 0.03 : q % 3 ? 0.07 : 0.015); r.C[q] = r.C[q].map((h, i) => h + (G[i] - h) * g); }); }); st.konci = (st.konci || 0) + 1; } }
     // (one normal a point, of all the triangles that meet there: the points of a strip are shared, four a piece instead of eighteen once welded)
     const NN = new Map();
     for (const [, t] of SEG) { const [a, b, c] = t.map(([w3, , e]) => w3[e]), ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2], m = uz * vx - ux * vz < 0 ? -1 : 1;
