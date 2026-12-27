@@ -508,6 +508,15 @@
         const y = T.hy[i] + verge(i, side, d) + 0.05; if (e > 0.985) { dryFrond(fg, x, y, z, 1.5 + f, f * 40); continue; }
         const an = e * 57, L = 0.13 + 0.14 * f, W = L * 0.55, c = Math.cos(an), n = Math.sin(an);
         leaf1(fg, [x - c * L, y, z - n * L], [x - n * W, y + 0.05, z + c * W], [x + c * L, y + 0.02, z + n * L], [x + n * W, y + 0.05, z - c * W], DEAD[Math.floor(e * 997) % DEAD.length]); st.leaves++; }
+      // (round 7: the wide verges' short grass is not one even face: low tufts and broad-leaved weeds in patches of a few metres, from a metre off the asphalt to the barrier)
+      const wide = Math.min(w - 0.4, 9) - 1; if (wide > 2.2) for (let k = 0; k < 5; k++) {
+        const f = hh(Math.round(s * 20) + k * 6151, side + 95), e = hh(Math.round(s * 20) + k * 6151, side + 97), d = ed + 1 + f * wide;
+        if (e > 0.12 + 0.75 * hh(Math.floor(s / 3.5) * 31 + Math.floor(f * wide / 1.6), side + 99)) continue;
+        const x = T.px[i] + T.nx[i] * side * d + T.tx[i] * (e - 0.5), z = T.pz[i] + T.nz[i] * side * d + T.tz[i] * (e - 0.5);
+        if (excluded(x, z) || skip(x, z) || inHouse(x, z, 1.5)) continue;
+        const y = T.hy[i] + verge(i, side, d); if (k) { tuft(fg, x, y - 0.02, z, 0.24 + 0.3 * f, e * 90, true); continue; }
+        for (let n = 0; n < 5; n++) { const an = e * 90 + n * 1.26, c = Math.cos(an), m = Math.sin(an), L = 0.32 + 0.3 * f, W = L * 0.42;   // (a weed's rosette)
+          leaf1(fg, [x, y, z], [x + c * L * 0.55 - m * W, y + 0.13, z + m * L * 0.55 + c * W], [x + c * L, y + 0.08, z + m * L], [x + c * L * 0.55 + m * W, y + 0.13, z + m * L * 0.55 - c * W], n % 2 ? BUSH : BUSH2); } st.weeds = (st.weeds || 0) + 1; }
       const a = hh(Math.round(s * 20), side + 81), b = hh(Math.round(s * 20), side + 83), inV = village(s), lw = a < 0.14, fr = Math.min(w - 0.4, front(s, side));
       if (inV && !lw && a > 0.4) continue;
       const o = lw ? 0.55 + 0.5 * b : fr + 0.15 + b * b * b * Math.max(0, Math.min(4.5, w - 0.5 - fr)), d = ed + o, x = T.px[i] + T.nx[i] * side * d, z = T.pz[i] + T.nz[i] * side * d;
