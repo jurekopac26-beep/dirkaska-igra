@@ -2809,16 +2809,18 @@ Vprašanja so v `docs/vprasanja.md`: `trki-m4-vogal` in `trki-m4-vdrtina` s slik
 | klasična: 2 | 60° | 49° | 42° | 41° | 41° |
 | klasična: 3 | 60° | 61° | 63° | 66° | 70° |
 
-V `js/core.js` je to `KG_VN` = 25 m/s: `kGripR` računa z `Vs = clamp(V1, 12, KG_VN)` za avto v fiziki Nova, za klasično z `Math.max(V1, 12)` kot prej. Velja za tvoj avto in za tekmece, ne pa za starejše različice trkov in ne za varnostni avto. Izmerjeno na `osvezi/m4-realizem-d-2712` @ `1b171d356` s tem popravkom, največji zasuk pred → po:
+Izvedeno je tako, da se do 100 km/h ne spremeni nič: `kGripR` (`js/core.js`) do `KG_VN` (100 km/h) računa kot prej z `Vs = Math.max(V1, 12)`, nad njo pa za avto v fiziki Nova `Vs` pade na `KG_VM` (90 km/h; tam je od 110 km/h naprej), zato je zasuk pri vsaki hitrosti približno tak kot pri 100 km/h. Prva izvedba je prag samo ustavila pri 90 km/h in s tem malo spremenila tudi udarce pri 90 do 100 km/h; `tests/potiskanje.test.js` je na prenovljeni fiziki Nova pokazal, da dolgo potiskanje v sredino boka pri 100 km/h avto zato zasuka v drugo stran (z omiljenim potiskanjem −15,7° namesto 10,6°). S končnim pravilom je spet 10,6° in test je zelen. Velja za tvoj avto in za tekmece, ne pa za starejše različice trkov in ne za varnostni avto; v klasični je vse kot prej. Izmerjeno na `osvezi/m4-realizem-d-2712` @ `1b171d356` s tem popravkom, največji zasuk pred → po:
 
 | fizika Nova, udarec v zadnji vogal | 60 | 80 | 100 | 120 | 160 | 200 | 250 | 300 km/h |
 |---|---|---|---|---|---|---|---|---|
 | tvoj avto, 4 m/s v stran | 16° | 7° | 5° | 4° | 2° | 2° | 2° | 2° |
-| tvoj avto, 6 m/s | 35° | 26° | 10 → 14° | 5 → 11° | 5 → 8° | 5 → 7° | 5 → 7° | 5 → 7° |
+| tvoj avto, 6 m/s | 35° | 26° | 10° | 5 → 11° | 5 → 8° | 5 → 7° | 5 → 7° | 5 → 7° |
 | tvoj avto, 8 m/s | 43° | 37° | 33° | 15 → 33° | 8 → 32° | 7 → 32° | 7 → 32° | 8 → 29° |
 | tekmec zadene tekmeca, 8 m/s | 27° | 22° | 18° | 11 → 16° | 8 → 13° | 7 → 14° | 7 → 14° | 8 → 14° |
 
-Zadeti avto je v 0,7 s spet naravnost in čez 2 s vozi 156 namesto 168 km/h (pri 200 km/h). Udarec v sprednji vogal je praktično enak (100 km/h 14 → 14°, 200 km/h 8 → 8°). Drugi avti, 8 m/s pri 200 km/h: formula 4 → 33°, mali avto 12 → 38°, 4,5-tonski 5 → 23°, cisterna v cisterno 2 → 1°. Kdor je veliko lažji, ga zavrti že počasnejši dotik: rally ob 4,5-tonskem avtu pri 4 m/s 6 → 15°, ob cisterni 5 → 9° (pri 100 km/h pa 11 → 41°). Klasična fizika je do zadnje številke enaka.
+Prehod nad 100 km/h je brez skoka: 102, 104, 106 in 110 km/h, 8 m/s, 31 → 34°, 28 → 35°, 26 → 34° in 21 → 34°.
+
+Zadeti avto je v 0,7 s spet naravnost in čez 2 s vozi 156 namesto 168 km/h (pri 200 km/h). Udarec v sprednji vogal je praktično enak (100 km/h 14 → 14°, 200 km/h 8 → 8°). Drugi avti, 8 m/s pri 200 km/h: formula 4 → 33°, mali avto 12 → 38°, 4,5-tonski 5 → 23°, cisterna v cisterno 2 → 1°. Kdor je veliko lažji, ga zavrti že počasnejši dotik: rally ob 4,5-tonskem avtu pri 4 m/s in 200 km/h 6 → 15°, ob cisterni 5 → 9° (pri 120 km/h 7 → 30°; pri 90 km/h ga tak dotik cisterne tudi prej zasuka za 45°). Klasična fizika je do zadnje številke enaka.
 
 Gneče ne poveča. Fizika Nova na isti veji, pred → po:
 
@@ -2826,10 +2828,10 @@ Gneče ne poveča. Fizika Nova na isti veji, pred → po:
 |---|---|---|---|---|
 | štart 22 avtov, 30 s, Spa (12 semen, 9 enakih) | 80,2 → 79,5 | 18,6 → 18,4 | 7,3 → 7,0 % | 0 → 0 |
 | štart, Ujarras in Tianmen (po 12 semen) | vse enako | vse enako | vse enako | 0 → 0 |
-| cela dirka 13 avtov, Ujarras (4 semena, 3 enaka) | 34,5 → 34,5 | – | 0,6 → 0,6 % | 0 → 0 |
-| cela dirka 13 avtov, Koli (16 semen, 13 enakih) | 45,9 → 51,6 | 9,1 → 8,9 | 1,4 → 1,5 % | 0 → 0 |
+| cela dirka 13 avtov, Ujarras (4 semena) | vse enako | vse enako | vse enako | 0 → 0 |
+| cela dirka 13 avtov, Koli (48 semen, 42 enakih) | 49,3 → 51,7 | 7,4 → 7,4 | 1,2 → 1,2 % | 0 → 0 |
 
-Na Koliju so tri od šestnajstih dirk imele več lahkih dotikov (84 → 121, 33 → 73, 44 → 58); razlika povprečij je 5,7 ± 3,3, močnejših dotikov in škode ni več. Orodje: `FIZ=nova node tools/trki/cv6-meritve.js start` (oziroma `dirka`).
+Na Koliju je bilo v prvih 16 semenih lahkih dotikov več (razlika 5,7 ± 3,3), zato je bilo dodanih še 32 novih semen: tam je razlika 0,7 ± 0,6, skupaj 2,4 ± 1,2. Lahkih dotikov je torej kvečjemu malo več; dotikov nad 3 m/s (0,0 ± 0,3) in škode (0,05 ± 0,07 %) ni več. Orodje: `FIZ=nova node tools/trki/cv6-meritve.js start` (oziroma `dirka`).
 
 Na nadgradnji trkov (`trki/nadgradnja-2512` @ `10c7c003f`) velja enako, največji zasuk pri 100/120/160/200/250 km/h: Nova 33/15/8/8/8° → 33/31/32/30/29°; popravek se tja prenese brez spora. Za klasično fiziko, če bi jo uporabnik kdaj želel spremeniti: različica 3 bi zasuk povečala z 10° na 60–70° (tudi med tekmeci, 10 → 56°), štart 22 avtov Spa 64,8 → 66,5 in Ujarras 78,1 → 76,8 dotikov, škoda 6,1 → 8,5 in 19,7 → 18,1 %; cela dirka 13 avtov na Ujarrasu 77,5 → 89,5 dotikov in 34,0 → 36,9 % škode, v eni od štirih dirk je igralčev avto (orodje ga vozi samo) obstal počez ob ograji.
 
@@ -2889,7 +2891,7 @@ Klasična tabela ostane po odločitvi enaka. Za zapis: popravka 1 in 6 sta deset
 
 Jeklena ograja: izstopni kot je še pod ciljem (5–20°); brez vnosa avto pri 100 km/h in 30° ter pri 60 km/h pri vseh kotih ob jeklu še drsi (hitrosti obdrži več: 100 km/h, 30°, po 1 s 44 → 51 km/h), z voznikom pa ga zapusti; pri 45° avto pri 60 in 100 km/h obstane z nosom v jeklu (pred in po); težka vozila (7 t) se od jekla ne ločijo, izgubijo pa manj hitrosti (100 km/h, 30°, po 1 s: 41 → 44 km/h); v novi fiziki avto drži ob vsaki ograji guma, zato tam ostane ob njej kot prej.
 
-Svetilko ob ograji (7), mejo vrtenja v fiziki Nova (8) in udarec v zadnji vogal v fiziki Nova pri 160, 200 in 250 km/h (»Predlogi«, 1) preverja `tests/trki.test.js`.
+Svetilko ob ograji (7), mejo vrtenja v fiziki Nova (8) in udarec v zadnji vogal v fiziki Nova pri 120, 160, 200 in 250 km/h (»Predlogi«, 1) preverja `tests/trki.test.js`; da je potiskanje pri 60 in 100 km/h tako kot prej, pa `tests/potiskanje.test.js`.
 
 Vzdržljivost po vseh popravkih je v »Predlogi«, 3. Prizori s trkom iz `tests/golden.test.js` (80 prog × 4 postavitve, klasična fizika) po popravkih vsi izpolnijo pogoj testa (vsaj 20 % škode, vsaj en odpadel del, na progah z boksi še popravilo): 320 od 320. V `tests/golden/trki.json` se spremeni 10 odtisov, vsi `/real`: popravek 1 `knock/stand`, `knock/tbone-front-120`, `knock/tbone-rear-60`, `knock/head-off-120`, `knock/rear-off-120`; popravek 3 `prop/cone-120`, `prop/tyre-60`, `prop/bale-120`, `prop/bstack-60`, `prop/lamp-60`.
 

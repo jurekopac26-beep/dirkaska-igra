@@ -754,7 +754,7 @@ Ella, hiše na strmini (slika `docs/slike/dodelava/ella-realizem-pred-po.webp`, 
 
 ### `trki-m4-vogal` (27. 12. 2026, veja `trki/m4-realizem-2512`, jure.kopac26) — **odločeno 27. 12.: 3**
 
-**Odločeno 27. 12.: 3** (stran Odločitve, `699-trki-vogal` = C). Izvedeno na veji `trki/m4-realizem-2512`, samo v fiziki Nova; klasična ostane, kot je (O-23-4). Kdor vozi v klasični, spremembe ne opazi.
+**Odločeno 27. 12.: 3** (stran Odločitve, `699-trki-vogal` = C). Izvedeno na veji `trki/m4-realizem-2512`, samo v fiziki Nova; klasična ostane, kot je (O-23-4). Kdor vozi v klasični, spremembe ne opazi. Do 100 km/h ostane tudi v fiziki Nova vse, kot je bilo; nad tem je zasuk približno tak kot pri 100 km/h (32°).
 
 **Udarec v zadnji vogal pri visoki hitrosti.** Če avto pri 100 km/h od strani zadeneš v zadnji vogal, ga zasuka za 33° (klasična fizika 60°). Pri 160 km/h in več ga isti udarec zasuka samo še za 7 do 10°, ker igra mejo, pri kateri zadnje gume popustijo, z višjo hitrostjo zvišuje brez konca. Kako naj bo? Velja enako zate in za tekmece.
 
