@@ -10,7 +10,8 @@
    streaks, ochre where the earth washes through): colours only, not a vertex more. The band's draw calls pay for the soft ones (one mesh for each stretch
    of 90 sections at most; fewer rows where the road is straight and even). Round 4 (»Videz, krog 4«): the rock is the Tramuntana's grey
    limestone (weathered grey on top, paler and streaked down its faces, ochre only here and there), not peach; the ground between the
-   bushes is the dry garrigue of the summer instead of a lawn, with grey ribs of bare rock down the steep slopes. Colours only again. */
+   bushes is the dry garrigue of the summer instead of a lawn, with grey ribs of bare rock down the steep slopes. Colours only again. Round 5 (»Videz, krog 5«):
+   the grey stones have the grain of weathered limestone when seen close up (grain() below), the orange banks go toward the stone. */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK || !World.api.PL_LOOK.sacalobra) return;
@@ -34,7 +35,7 @@
   LK.gcol = (function (base) { return (x, z, A, c, dd) => {
     if (base) base(x, z, A, c, dd);
     const l = (c[0] + c[1] + c[2]) / 3, green = sstep(-0.03, 0.02, c[1] - c[0]) * sstep(0.03, 0.08, c[1] - c[2]), t = (0.6 + 0.35 * field(x, z, 2)) * green, lt = lerp(l, 0.42, 0.6 * sstep(0.45, 0.3, l)),   // (greener than dry grass: toward the garrigue, the darkest of it lighter)
-      pale = 0.55 * sstep(0.04, 0.12, c[0] - c[2]) * sstep(0.42, 0.55, l);   // (the peach of the bare bank: toward the stone)
+      pale = Math.max(0.55 * sstep(0.04, 0.12, c[0] - c[2]) * sstep(0.42, 0.55, l), 0.72 * sstep(0.06, 0.13, c[0] - c[2]) * sstep(0.015, 0.05, c[0] - c[1]) * sstep(0.27, 0.34, (c[0] - c[1]) / Math.max(0.01, c[0] - c[2])) * sstep(0.36, 0.45, l));   // (the peach of the bare bank: toward the stone; the dry grass is yellower and stays)
     for (let q = 0; q < 3; q++) c[q] = lerp(lerp(c[q], GARIGA[q] * lt / 0.413, t), KAMEN[q] * l / 0.542, pale);
     if (dd > 3) { const sl = API.caSlope ? API.caSlope(x, z) : 0, rib = sstep(0.62, 0.86, field(x * 1.9, z * 1.9, 5)) * sstep(0.35, 0.8, sl) * sstep(3, 9, dd), k = 0.86 + 0.24 * hash(Math.round(x), Math.round(z));   // (bare rock down the slope: patches a few grid cells wide)
       for (let q = 0; q < 3; q++) c[q] = lerp(c[q], KAMEN[q] * k, rib * 0.75); } }; })(LK.gcol);
@@ -104,6 +105,41 @@
     return { top, ends };
   }
 
+  /* round 5 (»Videz, krog 5«): the limestone close up. Its faces were flat, one colour from corner to corner; here every grey stone of the scenery
+     and of the instanced boulders gets the rock's grain from one small picture (made here, no file): R the faces (the runnels the rain cuts down
+     the karst, short cracks), G the tops (pits, lichen). Laid from the world's metres, so no texture coordinates and not a vertex or a draw call
+     more; its mipmaps fade it with the distance, so nothing shimmers. Only what is grey is touched (roofs, bushes and paint stay as they are) */
+  let grainT = null;
+  function grainTex() {
+    if (grainT) return grainT;
+    const n = 256, D = new Uint8Array(n * n * 4), R = rng(8815), L = Array.from({ length: 6 }, () => Float32Array.from({ length: 4096 }, () => R()));
+    const vn = (q, x, y, a, b) => { const u = x / n * a, v = y / n * b, i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, F = f * f * (3 - 2 * f), G = g * g * (3 - 2 * g), h = (p, r) => L[q][((r % b) * 64 + (p % a)) & 4095];   // (repeats without a seam: a, b cells across, 64 at most)
+      return lerp(lerp(h(i, j), h(i + 1, j), F), lerp(h(i, j + 1), h(i + 1, j + 1), F), G); };
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const w = 14 * (vn(0, x, y, 5, 5) - 0.5), X = (x + w + n) % n, Y = (y + 2 * w + 2 * n) % n, fine = vn(1, x, y, 64, 64), mid = vn(2, x, y, 20, 20), big = vn(3, x, y, 7, 7);
+      const run = vn(4, X, y, 24, 11), crack = 1 - sstep(0.02, 0.09, Math.abs(vn(5, X, Y, 11, 4) - 0.5)), pit = sstep(0.68, 0.86, mid);
+      const face = 0.86 + 0.16 * run + 0.34 * (big - 0.5) + 0.2 * (fine - 0.5) - 0.16 * pit - 0.26 * crack * sstep(0.5, 0.72, big), top = 0.93 + 0.34 * (big - 0.5) + 0.2 * (fine - 0.5) - 0.24 * pit, o = (y * n + x) * 4;
+      D[o] = clamp(face, 0, 1.25) * 204; D[o + 1] = clamp(top, 0, 1.25) * 204; D[o + 2] = 204; D[o + 3] = 255;
+    }
+    const t = grainT = new THREE.DataTexture(D, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 2; t.needsUpdate = true;
+    return t;
+  }
+  function grain(m) {
+    if (!m || m.userData.zrno || !m.isMeshLambertMaterial || !m.vertexColors || m.map) return false; m.userData.zrno = true;
+    const prev = m.onBeforeCompile, key = 'zrno|' + m.customProgramCacheKey(), tex = { value: grainTex() };
+    m.onBeforeCompile = (sh, r) => {
+      prev.call(m, sh, r); sh.uniforms.zrT = tex;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 zrU;\nvarying vec2 zrK;').replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 zrP = vec4( transformed, 1.0 ); vec3 zrN = objectNormal; vec3 zrC = vec3( 1.0 );\n' +
+        '#ifdef USE_INSTANCING\nzrP = instanceMatrix * zrP; zrN = mat3( instanceMatrix ) * zrN;\n#endif\n#ifdef USE_COLOR\nzrC = vColor.rgb;\n#endif\n' +
+        'zrP = modelMatrix * zrP; zrN = abs( normalize( mat3( modelMatrix ) * zrN ) ); float zrA = max( zrC.r, max( zrC.g, zrC.b ) ), zrB = min( zrC.r, min( zrC.g, zrC.b ) );\n' +
+        'zrK = vec2( ( 1.0 - smoothstep( 0.11, 0.17, zrA - zrB ) ) * ( 1.0 - smoothstep( 0.015, 0.04, zrC.g - max( zrC.r, zrC.b ) ) ) * smoothstep( 0.2, 0.32, zrA ) * ( 1.0 - smoothstep( 0.8, 0.95, zrA ) ), step( 0.72, zrN.y ) );\n' +
+        'zrU = ( zrN.y > 0.72 ? zrP.xz : zrN.x > zrN.z ? zrP.zy : zrP.xy ) / 4.2; }');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D zrT;\nvarying vec2 zrU;\nvarying vec2 zrK;').replace('#include <color_fragment>', '#include <color_fragment>\n' +
+        '{ vec2 zrG = texture2D( zrT, zrU ).rg * 1.25, zrH = texture2D( zrT, zrU * 0.27 + 0.37 ).rg * 1.25; diffuseColor.rgb *= mix( 1.0, mix( zrG.x * ( 0.45 + 0.6 * zrH.x ), zrG.y * ( 0.4 + 0.65 * zrH.y ), zrK.y ) * 1.12, zrK.x ); }');
+    };
+    m.customProgramCacheKey = () => key; m.needsUpdate = true; return true;
+  }
+
   LK.extra = (function (base) { return function (o) {
     if (!T) T = API.T; const { root, out } = o, B = API.chaseBt, grit = API.vrGritTex(), soft = [];
     if (!T || !root || !out) return base ? base.call(this, o) : undefined;
@@ -114,6 +150,8 @@
     const st = { verge: verge(ground, o.P.n6), patches: soft.length }, W = parapet(stone); st.walls = walls(stone); st.ends = W.ends.length; st.rock = 0;
     for (const g of o.scen.map.values()) st.rock += limestone(g.P, g.N, g.C, g.A ? 4 : 3);
     root.traverse((m) => { if (!m.isMesh || !m.userData.rob || m.material.transparent) return; const { position: p, normal: q, color: c } = m.geometry.attributes; if (p && q && c) { st.rock += limestone(p.array, q.array, c.array, c.itemSize); c.needsUpdate = true; } });
+    const done = new Set([o.matV]); st.grain = grain(o.matV) ? 1 : 0;
+    root.traverse((m) => { const q = m.isInstancedMesh && m.material; if (!q || Array.isArray(q) || done.has(q) || q.side !== THREE.FrontSide || q.transparent) return; done.add(q); if (grain(q)) st.grain++; });
     Object.assign(st, edge(o, soft, W, grit)); out.sacalobraVidez = st; return r; }; })(LK.extra);
 
   function edge(o, soft, W, grit) {

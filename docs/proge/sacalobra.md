@@ -175,6 +175,12 @@ Krog 2 (primerjava s fotografijami) čaka na vir odprtih fotografij, ki je iz te
 - **Skale:** apnenec je siv, ne več breskov (viri zgoraj: siv jurski apnenec, razbrazdan od vode, rdečkasta zemlja samo v žepih). Zgoraj temnejši, po ploskvah navzdol svetlejši in progast; okrast odtenek ima približno petina mest.
 - **Tla med grmi:** namesto zelene trate suha gariga; goli breskovi bregovi so bližje kamnu, po strmih pobočjih sive lise gole skale.
 - Samo barve oglišč, brez novih oglišč in klicev. Odtenki so izbrani na oko po opisih v virih, niso izmerjeni s fotografij (krog 2 čaka).
-- **Obremenitev** (NIZKA, pred → po): klici 217 → 217 (največ 239), oglišča 750k → 750k (največ 888k), JS 3,52 → 3,72 ms na sličico (med krogi niha 3,5–3,7 ms, tudi brez sprememb v risanju).
+- **Obremenitev** (NIZKA, pred → po): klici 217 → 217 (največ 239), oglišča 750k → 750k (največ 888k), JS 3,52 → 3,72 ms na sličico (med krogi niha 3,5–3,7 ms, tudi brez sprememb v risanju). S fazo 3 (pečine s policami in razpokami, petlja vozla brez sredinske črte): 219 klicev (največ 243), 763k oglišč (največ 895k), 3,79 ms.
+
+### Videz, krog 5 (27. 12. 2026): materiali od blizu
+
+- **Zrno apnenca:** sive skale in pečine niso več enobarvne ploskve; po bokih imajo žlebiče od dežja in kratke razpoke, zgoraj jamice in lišaj. Ena majhna slika (256 × 256), ki jo igra naredi sama; položena je po metrih sveta, zato ni novih oglišč in klicev, z razdaljo pa zbledi. Zeleno grmičevje, strehe in barva ostanejo brez nje.
+- **Oranžni bregovi** (1850 m levo) so bližje kamnu.
+- **Obremenitev** (NIZKA, pred → po): klici 219 → 219 (največ 243), oglišča 763k → 763k (največ 895k), JS 3,2 → 3,5 ms (povprečje sedmih parov; posamezne meritve nihajo 2,6–4,1 ms). Cel izris slike brez grafičnega čipa, mediana na štirih mestih: 240 m 208 → 216 ms, 900 m 153 → 157, 1850 m 112 → 109, 2600 m 51 → 51 (0–4 %). Na telefonu ni izmerjeno.
 
 Še odprto: beli količki in opozorilne table so slabo vidni; skale kot ravne prizme (600 m levo, 1360 in 2590 m desno); grmi skozi zidec (3600 m desno); zobat rob terena (836 in 1590 m levo); reža pri 636 m desno. Oblike skal, grmov in rumenih šopov so v skupnih datotekah.

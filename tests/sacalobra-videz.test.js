@@ -72,5 +72,17 @@ const lawn = ground([0.29, 0.34, 0.2]), dry = ground([0.5, 0.46, 0.34]), txt = (
 check('the limestone is grey (its colours nearly without hue) and the rocks standing there have it', LK.rockCols.every(c => Math.max(...c) - Math.min(...c) < 0.08) && st.rock > 50000, `${st.rock} vertices`);
 check('green ground becomes dry grass, dry ground stays as it is', lawn[0] > lawn[1] && lawn[1] > lawn[2] && lawn[0] < 0.55 && dry.every((v, j) => Math.abs(v - [0.5, 0.46, 0.34][j]) < 0.04), `${txt(lawn)}; ${txt(dry)}`);
 
+// round 5: the limestone's grain: each stone material patched once, its shader's places found, one shared picture that fades with the distance; the orange bank toward the stone
+const zr = new Set(), LB = ctx.THREE.ShaderLib.lambert; scene.traverse(m => { for (const q of [].concat(m.material || [])) if (q.userData && q.userData.zrno) zr.add(q); });
+const pics = new Set(), whole = [...zr].every(q => { const sh = { uniforms: {}, vertexShader: LB.vertexShader, fragmentShader: LB.fragmentShader }; q.onBeforeCompile(sh, {}); if (sh.uniforms.zrT) pics.add(sh.uniforms.zrT.value);
+  const vs = sh.vertexShader, fs = sh.fragmentShader; return vs.split('zrU = (').length === 2 && vs.split('varying vec2 zrU;').length === 2 && fs.split('varying vec2 zrU;').length === 2 && fs.split('texture2D( zrT').length === 3 && !/if \([^)]*\)\s*\{[^}]*texture2D\( zrT/.test(fs) && q.customProgramCacheKey().split('zrno|').length === 2; });
+// (GLSL leaves smoothstep undefined where its first edge is not the smaller one)
+const edges = [...code.matchAll(/smoothstep\( ([\d.]+), ([\d.]+),/g)];
+check('the limestone\'s grain: every stone material once, its shader whole', zr.size >= 2 && zr.size === st.grain && whole && edges.length >= 4 && edges.every(e => +e[1] < +e[2]), `${zr.size} materials, ${edges.length} smoothsteps`);
+const pic = [...pics][0], D = pic && pic.image.data, avg = (o) => { let v = 0; for (let k = o; k < D.length; k += 4) v += D[k] * 1.25 / 255; return v / (D.length / 4); };
+check('one picture for all of them, small, with mipmaps, neither lighter nor darker than the stone by much', pics.size === 1 && pic.image.width <= 256 && pic.generateMipmaps && avg(0) > 0.75 && avg(0) < 1.05 && avg(1) > 0.75 && avg(1) < 1.05, pic && `${avg(0).toFixed(2)}, ${avg(1).toFixed(2)}`);
+const bank = ground([0.56, 0.49, 0.39]);   // (the dry grass, yellower, is held by round 4's check above)
+check('the orange bank comes nearer to the stone', bank[0] - bank[2] < 0.1, txt(bank));
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
