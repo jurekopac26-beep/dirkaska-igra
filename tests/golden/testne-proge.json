@@ -740,7 +740,7 @@
   "maketa-menija/izbira-proge/orodja/proge/suzuka.json": "c2bd63dbfb363a58",
   "maketa-menija/orodja/geo_monaco.py": "e240c4ea72f8bc8a",
   "maketa-menija/orodja/glasba/monaco.py": "175a9ec7cb667681",
-  "tests/baldy.test.js": "befe1a577e7f0ded",
+  "tests/baldy.test.js": "3746e48cdc43b955",
   "tests/bangsaen.test.js": "02c21d8efe12f66c",
   "tests/beartooth.test.js": "2a2c00ed21a2fbb4",
   "tests/bigsur.test.js": "4068fc7d414012dd",
@@ -1130,6 +1130,11 @@
    "datum": "2026-12-27",
    "proga": "monaco",
    "razlog": "uporabnik 27. 12. 2026 ob 18.06 na strani Odločitve, vprašanje 691: »A · Da, novi Monaco« (na main), in 692: »A · Jahte ostanejo«"
+  },
+  {
+   "datum": "2026-12-26",
+   "proga": "baldy",
+   "razlog": "Uporabnik 18. 12. 2026: --dovoli baldy za #1596, samo semena v tests/baldy.test.js"
   }
  ]
 }
