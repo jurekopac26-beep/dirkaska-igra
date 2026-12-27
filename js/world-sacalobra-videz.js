@@ -5,7 +5,9 @@
    earth and dry straw at the wall's foot, the same patches with soft rims, the parapet's top uneven from stone to stone, its foot stained,
    its free ends stepped down, a few stones fallen from it and dry tufts at its foot. What the limestone, the reddish earth in the pockets and
    the dry-stone walls look like: docs/proge/sacalobra.md. Graphics only: where the wall stands, its line for the cars and the road's shape are
-   the shared builder's. The band's draw calls pay for the soft ones (one mesh for each stretch
+   the shared builder's. Round 3 (»Videz, krog 3«): the high retaining walls and the bare banks turned away from the sun were nearly black;
+   pale limestone and a pale road throw light back on them, so their colour is lifted there, warm, and they are uneven along the road (rain's
+   streaks, ochre where the earth washes through): colours only, not a vertex more. The band's draw calls pay for the soft ones (one mesh for each stretch
    of 90 sections at most; fewer rows where the road is straight and even). */
 (function () {
   'use strict';
@@ -23,24 +25,40 @@
   LK.shoulderAt = () => 0;   // (the strip beside the asphalt goes into the verge's own mesh, in the verge's colour: no orange band, its meshes saved)
 
   // the road's section a built vertex stands on: the builder's points lie on the sections' normals, one after another
-  function finder() {
+  function finder(deep = 14) {
     let last = 0; const at = (k, x, y, z) => { if (k < 0 || k >= T.N) return null; const dx = x - T.px[k], dz = z - T.pz[k];
-      if (Math.abs(dx * T.tx[k] + dz * T.tz[k]) > 0.02 || Math.abs(y - T.hy[k]) > 14) return null; const o = dx * T.nx[k] + dz * T.nz[k]; return Math.abs(o) < 30 ? o : null; };
+      if (Math.abs(dx * T.tx[k] + dz * T.tz[k]) > 0.02 || Math.abs(y - T.hy[k]) > deep) return null; const o = dx * T.nx[k] + dz * T.nz[k]; return Math.abs(o) < 30 ? o : null; };
     return (x, y, z) => { for (const d of [0, 1, -1, 2, -2, 3]) { const o = at(last + d, x, y, z); if (o !== null) return [last += d, o]; }
       const n = vrNear(x, z); if (n.i < 0) return null; for (const d of [0, 1, -1]) { const o = at(n.i + d, x, y, z); if (o !== null) return [last = n.i + d, o]; } return null; };
   }
   const each = (m, f) => { const p = m.geometry.attributes.position, c = m.geometry.attributes.color, P = p.array, C = c.array, W = c.itemSize;
     for (let v = 0; v < p.count; v++) f(P, v * 3, C, v * W); c.needsUpdate = p.needsUpdate = true; };
 
+  // how much a face turned away from the sun is lifted by the light the bright stone and road throw on it (n: its normal; 1 where the sun is on it)
+  const SUN = (() => { const d = (typeof TRACK_DEFS !== 'undefined' && TRACK_DEFS.find((t) => t.id === 'sacalobra') || {}).look, o = d && d.sunOff || [-92, 80, 26], l = Math.hypot(...o); return o.map((v) => v / l); })();
+  const bounce = (x, y, z, k) => lerp(k, 1, sstep(-0.05, 0.4, x * SUN[0] + y * SUN[1] + z * SUN[2]));
+  const normals = (m) => { const a = m.geometry.attributes.normal; return a ? a.array : null; };
+
+  // the retaining walls: lifted in the shade, uneven from piece to piece (every second section, so that the streaks run down the face), a darker
+  // streak where the water comes over the top, ochre where the earth washes through the joints
+  function walls(meshes) {
+    let n = 0;
+    for (const m of meshes) { const find = finder(60), Nr = normals(m); if (Nr) each(m, (P, p, C, c) => {
+      const q = find(P[p], P[p + 1], P[p + 2]); if (!q) return; const [i, o] = q, y = P[p + 1] - T.hy[i]; if (y > -0.41 || Math.abs(Nr[p + 1]) > 0.7) return;
+      const sd = o > 0 ? 1 : -1, h = hash(i >> 1, sd + 21), g = hash(i >> 1, sd + 27), low = sstep(-1, -5, y), k = bounce(Nr[p], Nr[p + 1], Nr[p + 2], 1.9) * (0.84 + 0.3 * h) * (g > 0.86 ? 0.74 : 1), t = g < 0.2 ? [1.08, 0.97, 0.8] : [1.03, 1, 0.94];
+      for (let v = 0; v < 3; v++) C[c + v] *= k * lerp(1, t[v], 0.4 + 0.6 * low); n++; }); }
+    return n;
+  }
+
   // the verge as it is drawn, tinted: grit by the asphalt, earth and straw at the wall, and the bank below it uneven
   function verge(meshes, N3) {
     const find = finder(); let n = 0;
-    for (const m of meshes) each(m, (P, p, C, c) => {
+    for (const m of meshes) { const Nr = normals(m); each(m, (P, p, C, c) => {
       const q = find(P[p], P[p + 1], P[p + 2]); if (!q) return; const [i, o] = q, sd = o > 0 ? 1 : -1, d = Math.abs(o), bar = barAt(i, sd), s = i * T.ds, a = wave(s, sd * 3), b = N3(P[p] * 0.9, P[p + 2] * 0.9); let col = [C[c], C[c + 1], C[c + 2]];
       if (d < T.w + 0.6) col = mix(col, GRIT, 0.22 + 0.3 * a);
       else if (d < bar + 0.06) col = mix(col, a > 0.5 ? STRAW : EARTH, 0.35 + 0.35 * b);
-      else { const k = 0.8 + 0.36 * b; col = mix(col, STONE, 0.3 * sstep(0.45, 0.8, wave(s * 1.7, sd + 7))).map((v) => v * k); }
-      C[c] = col[0]; C[c + 1] = col[1]; C[c + 2] = col[2]; n++; });
+      else { const k = (0.8 + 0.36 * b) * (Nr ? bounce(Nr[p], Nr[p + 1], Nr[p + 2], 1.7) : 1); col = mix(col, STONE, 0.3 * sstep(0.45, 0.8, wave(s * 1.7, sd + 7))).map((v) => v * k); }
+      C[c] = col[0]; C[c + 1] = col[1]; C[c + 2] = col[2]; n++; }); }
     return n;
   }
 
@@ -66,7 +84,7 @@
     for (const m of root.children) if (m.isMesh && m.geometry.attributes.color && !m.geometry.index && m.material.map) { if (m.material.map === grit && !m.material.transparent) ground.push(m); else if ((out.ownTex || []).includes(m.material.map)) stone.push(m); }
     const was = B && B.mehka; if (B) B.mehka = (ctr, P, col) => { soft.push([ctr, P, col]); };
     let r; try { r = base ? base.call(this, o) : undefined; } finally { if (B) B.mehka = was || null; }
-    const st = { verge: verge(ground, o.P.n6), patches: soft.length }, W = parapet(stone); st.ends = W.ends.length;
+    const st = { verge: verge(ground, o.P.n6), patches: soft.length }, W = parapet(stone); st.walls = walls(stone); st.ends = W.ends.length;
     Object.assign(st, edge(o, soft, W, grit)); out.sacalobraVidez = st; return r; }; })(LK.extra);
 
   function edge(o, soft, W, grit) {
@@ -101,7 +119,7 @@
         let soft = 1; for (let q = 1; q < 4; q++) if (fade[i - q] || fade[i + q]) { soft = (q - 1) / 3; break; }
         const e = [w - 0.27, w + 0.03 + 0.12 * a, Math.min(w + 0.4 + 0.4 * b, w + room * 0.45), Math.min(w + 0.95 + 1.1 * a, bar - 0.12)]; e.push(Math.max(e[3], bar - 0.45 - 0.8 * b), bar - 0.05);
         const wall = W.top[sd > 0 ? 1 : 0][i], cg = GRIT.map((v) => v * (0.92 + 0.14 * b)), ce = mix(EARTH, STRAW, sstep(0.35, 0.7, wave(s * 0.6, sd + 11))), al = [0, 0.52 + 0.3 * b, 0.4 + 0.3 * a, 0, 0, wall ? 0.8 : 0.35];
-        const pts = e.map((d) => at(i, sd, d, yAt(i, sd, d))), row = g.row(pts, pts.map((_, q) => [...(q < 4 ? cg : ce), al[q] * soft]), pts.map(uv));
+        const pts = e.map((d) => at(i, sd, d, yAt(i, sd, d))), row = g.row(pts, pts.map((_, q) => [...(q < 4 ? cg : q === 5 && wall ? ce.map((v) => v * 0.72) : ce), al[q] * soft]), pts.map(uv));
         // (inside the tightest hairpins the sections cross before they reach the wall: no piece there, it would face down)
         const on = (q) => (pts[q][0] - prev[q][0]) * T.tx[i] + (pts[q][2] - prev[q][2]) * T.tz[i] > 0.01;
         if (last >= 0) for (const q of [0, 1, 2, 4]) if (on(q) && on(q + 1)) sd > 0 ? g.link(last, row, q, q + 1) : flip(g, last, row, q);

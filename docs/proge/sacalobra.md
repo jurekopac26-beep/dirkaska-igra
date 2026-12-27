@@ -114,4 +114,14 @@ Samo videz, v `js/world-sacalobra-videz.js` (nad skupnim `js/world-prelaz.js`, b
 - **Obremenitev** (`PERF_ONLY=sacalobra`, NIZKA, isti računalnik, pred → po): klici povprečno 212 → 217, največ 234 → 239; oglišča povprečno 759k → 750k, največ 880k → 888k (meja 900k); JS 4,56 in 4,88 → 4,77 ms na sličico.
 - **Slike:** veja `slike/sacalobra-2712`.
 
+### Videz, krog 3 (27. 12. 2026): svetloba, sence
+
+Krog 2 (primerjava s fotografijami) čaka na vir odprtih fotografij, ki je iz te seje dosegljiv.
+
+- **Senca:** visoki podporni zidovi in gole brežine, obrnjeni stran od sonca, so bili skoraj črni (900 m levo). Svetel apnenec in cesta odbijata svetlobo vanje, zato so tam svetlejši in toplejši; zidovi na soncu ostanejo, kot so bili. Barve oglišč, brez novih oglišč.
+- **Zidovi:** neenakomerni po dolžini: temnejše proge, kjer čez vrh teče voda, okra, kjer se izpira zemlja.
+- **Vznožje zidca:** temnejši stik s tlemi.
+- **Svetloba proge** (`look` v `js/tracks/sacalobra.js`): odboj od tal svetlejši (`gnd`, `hemiI` 0,6 → 0,78), zrak bolj moder (`fog`), sonce malo toplejše. Vrednosti so izbrane na oko, niso izmerjene.
+- **Obremenitev** (NIZKA, pred → po): klici 217 → 217 (največ 239), oglišča 750k → 750k (največ 888k), JS 3,65 → 3,52 ms na sličico (meritvi ena za drugo; razlika je v mejah šuma).
+
 Še odprto: beli količki in opozorilne table so slabo vidni; skale kot ravne prizme (600 m levo, 1360 in 2590 m desno); grmi skozi zidec (3600 m desno); zobat rob terena (836 in 1590 m levo); reža pri 636 m desno. Oblike skal, grmov in rumenih šopov so v skupnih datotekah.

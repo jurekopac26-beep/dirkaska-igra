@@ -50,5 +50,18 @@ let rim = 0; for (const m of rob) { const K = m.geometry.attributes.color; for (
 check('the rims end in nothing (soft, not cut)', rim > verts * 0.4, `${(100 * rim / verts).toFixed(0)} % of the vertices`);
 check('the budget: the ribbon to 50 thousand vertices, the tufts and stones to 30 thousand', verts <= 50000 && st.tufts * 15 + st.stones * 36 <= 30000, `${verts}, ${st.tufts * 15 + st.stones * 36}`);
 
+// round 3: the retaining walls' faces, by the sun of the track's own look: the shaded ones lifted (they were as dark a colour as the sunny ones), all in range
+const look = C.TRACK_DEFS ? C.TRACK_DEFS.find(d => d.id === 'sacalobra').look : null, off = look ? look.sunOff : [-92, 80, 26], sl = Math.hypot(...off), sum = { shade: [0, 0], sun: [0, 0] }; let odd = 0;
+const own = []; scene.traverse(q => { if (q.isMesh && (out.ownTex || []).includes(q.material.map) && q.geometry.attributes.color && q.geometry.attributes.normal) own.push(q); });
+for (const m of own) {
+  const K = m.geometry.attributes.color, Nr = m.geometry.attributes.normal.array, P = m.geometry.attributes.position.array;
+  // (the walls below the road only: the parapet on them, in the same mesh, is not lifted)
+  const below = (x, y, z) => { let b = 1e9, i = 0; for (let q = 0; q < T.N; q++) { const d = (T.px[q] - x) ** 2 + (T.pz[q] - z) ** 2 + (T.hy[q] - y) ** 2 * 0.05; if (d < b) { b = d; i = q; } } return y - T.hy[i] < -0.41; };
+  for (let v = 0; v < K.count; v++) { const q = v * K.itemSize, l = (K.array[q] + K.array[q + 1] + K.array[q + 2]) / 3; if (!(l > 0.1 && l < 3.2)) odd++; if (Math.abs(Nr[v * 3 + 1]) > 0.5 || !below(P[v * 3], P[v * 3 + 1], P[v * 3 + 2])) continue;
+    const d = (Nr[v * 3] * off[0] + Nr[v * 3 + 1] * off[1] + Nr[v * 3 + 2] * off[2]) / sl, k = d < -0.1 ? 'shade' : d > 0.4 ? 'sun' : null; if (k) { sum[k][0] += l; sum[k][1]++; } }
+}
+const mean = (k) => sum[k][0] / sum[k][1];
+check('the walls in the shade are lifted by the light of the pale stone, the sunny ones are not', st.walls > 5000 && sum.shade[1] > 3000 && mean('shade') > 1.4 * mean('sun') && mean('sun') < 1.25 && odd === 0, `${st.walls} vertices, shade ${mean('shade').toFixed(2)}, sun ${mean('sun').toFixed(2)}, ${odd} out of range`);
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
