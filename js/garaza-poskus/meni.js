@@ -38,7 +38,7 @@ const MENI = (() => {
     const kol = () => { const w = P.points().kolesa; return w[1] || w[0]; };   // (the right front wheel)
     const tocka = (e) => { const p = P.points(), k = KJE[e]; return k ? p[k] : kol(); };
     // the camera on a part: from its best side, the part in the middle of the free piece of the screen
-    const kadar = (e) => { const g = POGLED[KJE[e] || 'kolo'] || POGLED.kolo, t = tocka(e) || kol(), z = o.blizu || 1, c = P.carBox(), m = c.getCenter(new THREE.Vector3()), p = t.p.clone(); p.lerp(m, o.sredina != null ? o.sredina : 0.35); p.y = Math.max(0.45, p.y);
+    const kadar = (e) => { const g = POGLED[KJE[e] || 'kolo'] || POGLED.kolo, t = tocka(e) || kol(), z = typeof o.blizu === 'function' ? o.blizu(KJE[e] || 'kolo') : o.blizu || 1, c = P.carBox(), m = c.getCenter(new THREE.Vector3()), p = t.p.clone(); p.lerp(m, o.sredina != null ? o.sredina : 0.35); p.y = Math.max(0.45, p.y);
       return Object.assign({ yaw: n - g[0], pitch: g[1], box: P.boxAt(p, g[2] * z) }, o.del ? o.del(e, st) : null); };
     const okvir = (r) => { const w = innerWidth, h = innerHeight; return [r[0] * w / 412, r[1] * h / 915, r[2] * w / 412, r[3] * h / 915]; };   // (said for 412 x 915)
     const kam = (s) => { const v = st.el ? kadar(st.el) : Object.assign({}, st.odprt && o.odprtPogled || {}); v.rect = okvir(v.rect || (st.odprt ? o.okvir.odprt : st.el ? o.okvir.del : o.okvir.zaprt)); P.look(v, s == null ? 0.65 : s); };
@@ -106,6 +106,7 @@ const MENI = (() => {
   return {
     // (a: the whole car always in the picture, it only turns so that the part faces the player)
     a: (P) => make(P, Object.assign({ okvir: { zaprt: [-12, 190, 424, 720], del: [-8, 110, 420, 556], odprt: [-8, 100, 420, 540] }, del: (e) => { const g = POGLED[KJE[e] || 'kolo'], bok = g[0] > 0.9 && g[0] < 2.2; return Object.assign({ box: undefined, fov: 34 }, !KJE[e] ? { yaw: P.nose - 0.74, pitch: 0.12 } : bok ? { rect: [14, 110, 398, 556] } : null); } }, pike(P))),
-    b: (P) => make(P, { okvir: { zaprt: [10, 170, 402, 720], del: [14, 120, 398, 548], odprt: [14, 120, 398, 470] } }),
+    // (b: the camera flies close to the part, its choices run down the right side; the open menu adds the rail of groups on the left)
+    b: (P) => make(P, { blizu: (t) => ({ kolo: 0.5, lucD: 0.55, stekloD: 0.7 })[t] || 0.8, sredina: 0.14, okvir: { zaprt: [-10, 330, 422, 640], del: [2, 190, 266, 760], odprt: [66, 180, 278, 720] }, del: (e, st) => { const g = POGLED[KJE[e] || 'kolo']; return e === 'barva' ? { box: undefined, yaw: P.nose - 0.5, pitch: 0.14, fov: 30, rect: st.odprt ? [66, 290, 284, 640] : [2, 290, 274, 640] } : { fov: 30, pitch: g[1] * 0.75 }; } }),
     c: (P) => make(P, { okvir: { zaprt: [10, 170, 402, 720], del: [14, 120, 398, 548], odprt: [14, 120, 398, 470] } }) };
 })();

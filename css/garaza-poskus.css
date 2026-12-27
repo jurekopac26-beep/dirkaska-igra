@@ -88,3 +88,41 @@ html[data-poskus] #g-demo { display: none !important; }
 .pk-a .pk-znaki button { width: 48px; height: 48px; margin: -24px 0 0 -24px; display: grid; place-items: center; }
 .pk-a .pk-znaki button i { width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle, var(--po) 0 34%, #fff 38%); box-shadow: 0 0 0 2px rgba(22, 102, 240, .55), 0 2px 8px rgba(0, 0, 0, .35); }
 .pk-a .pk-znaki button:active i { transform: scale(1.250); }
+
+/* ---- B: the workshop in the evening, dark glass, amber; the choices down the right side, the groups on a rail on the left ---- */
+.pk-b { --tx: #fff; --tx2: #c2c6d0; --pl: rgba(15, 17, 22, .84); --pl2: rgba(44, 48, 58, .94); --po: #ffb224; --go: #ffb224; --vz: #6fe0a0; }
+.pk-b::before { content: ''; position: absolute; inset: auto 0 0; height: 300px; background: linear-gradient(rgba(9, 10, 13, 0), rgba(9, 10, 13, .82) 62%); }
+.pk-b::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(9, 10, 13, .84), rgba(9, 10, 13, 0) 30%, rgba(9, 10, 13, 0) 58%, rgba(9, 10, 13, .84)); opacity: 0; transition: opacity .3s; }
+.pk-b[data-st="odprt"]::after { opacity: 1; }
+.pk-b .pk-kr, .pk-b .pk-den { background: var(--pl); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+.pk-b .pk-avto { position: fixed; left: 12px; right: 12px; bottom: calc(98px + env(safe-area-inset-bottom)); justify-content: space-between; }
+.pk-b .pk-avto b { font-size: 42px; letter-spacing: -.5px; text-shadow: 0 2px 14px rgba(0, 0, 0, .7); }
+.pk-b .pk-avto .pk-kr { width: 56px; height: 56px; color: var(--po); }
+.pk-b .pk-avto svg { width: 30px; height: 30px; }
+.pk-b:not([data-st="zaprt"]) .pk-avto { display: none; }
+.pk-b .pk-nam { left: 50%; transform: translateX(-50%); bottom: calc(176px + env(safe-area-inset-bottom)); height: 44px; font-size: 17px; font-weight: 700; white-space: nowrap; color: var(--po); text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+.pk-b .pk-dno { z-index: 2; }
+.pk-b .pk-tog { background: var(--pl2) !important; box-shadow: inset 0 0 0 1.500px rgba(255, 255, 255, .26); }
+.pk-b .pk-pop { background: rgba(60, 40, 10, .92) !important; color: var(--po); box-shadow: inset 0 0 0 1.500px var(--po); }
+.pk-b .pk-gl { background: var(--po) !important; color: #1c1300; }
+.pk-b .pk-gl.vgrajeno { background: rgba(18, 62, 42, .95) !important; color: var(--vz); }
+.pk-b .pk-gl:disabled:not(.vgrajeno) { background: #3a3e49 !important; color: #c2c6d0; }
+.pk-b .pk-list { inset: 0; pointer-events: none; }
+.pk-b .pk-glava { position: absolute; left: 14px; right: 12px; top: calc(70px + env(safe-area-inset-top)); height: 48px; pointer-events: none; }
+.pk-b .pk-glava b { font-size: 31px; letter-spacing: -.3px; text-shadow: 0 2px 12px rgba(0, 0, 0, .8); }
+.pk-b .pk-moz { position: absolute; right: 8px; top: calc(126px + env(safe-area-inset-top)); bottom: calc(90px + env(safe-area-inset-bottom)); width: 134px; flex-direction: column; gap: 8px; padding: 10px 2px 14px; pointer-events: auto; -webkit-mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 26px), transparent); }
+.pk-b .pk-pl { width: 130px; height: 126px; border-radius: 14px !important; padding: 5px 5px 8px !important; justify-content: space-between; background: linear-gradient(rgba(84, 91, 107, .96), rgba(36, 39, 48, .96) 72%) !important; }
+.pk-b .pk-pl img { width: 104px; height: 64px; }
+.pk-b .pk-pl.on { box-shadow: inset 0 0 0 3px var(--po); background: linear-gradient(rgba(122, 104, 72, .97), rgba(58, 45, 22, .97) 72%) !important; }
+.pk-b .pk-krog { width: 52px; height: 52px; }
+.pk-b .pk-ce { color: var(--po); }
+.pk-b .pk-im, .pk-b .pk-vg { color: var(--vz); }
+.pk-b .pk-sk { position: absolute; left: 8px; top: calc(134px + env(safe-area-inset-top)); width: 70px; flex-direction: column; gap: 6px; pointer-events: auto; }
+.pk-b .pk-sk button { flex: none; width: 70px; height: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border-radius: 14px; background: var(--pl); color: var(--tx2); font-size: 11.500px; font-weight: 700; }
+.pk-b .pk-sk svg { width: 30px; height: 30px; }
+.pk-b .pk-sk button.on { background: var(--po); color: #1c1300; }
+.pk-b .pk-cip { position: absolute; left: 0; right: 0; bottom: calc(86px + env(safe-area-inset-bottom)); padding: 4px 10px; pointer-events: auto; }
+.pk-b .pk-cip button { background: var(--pl2); color: #fff; }
+.pk-b .pk-cip button.on { background: #fff; color: #14161c; }
+.pk-b[data-st="odprt"] .pk-moz { bottom: calc(140px + env(safe-area-inset-bottom)); }
+.pk-b[data-st="odprt"] .pk-glava .pk-kr, .pk-b[data-st="del"] .pk-sk, .pk-b[data-st="del"] .pk-cip { display: none; }

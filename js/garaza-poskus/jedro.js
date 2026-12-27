@@ -37,23 +37,23 @@ const POSKUS = {};
   }
 
   /* ---------------- the floor with the car's mirror ---------------- */
-  // (the garage draws the room mirrored each frame (REF); o: { barva, map, sirina, odsev 0..1, mehko, zbledi: [r0, r1, colour] })
+  // (the garage draws the room mirrored each frame (REF); o: { barva, map, sirina, odsev 0..1, mehko, visina: how fast it fades with height, najmanj: how much of it is seen from above, zbledi: [r0, r1, colour] })
   P.floor = (o) => {
     const R = D.REF, m = new T.MeshPhongMaterial({ color: o.barva, map: o.map || null, shininess: o.sijaj || 12, specular: new T.Color(o.spec || 0x080808) });
-    const far = new T.Color(o.zbledi ? o.zbledi[2] : 0), u = { uTexM: { value: R.tm }, uRefl: { get value() { return (R.gt || R.rt).texture; } }, uK: { value: o.odsev }, uSoft: { value: o.mehko || 1 },
+    const far = new T.Color(o.zbledi ? o.zbledi[2] : 0), u = { uTexM: { value: R.tm }, uRefl: { get value() { return (R.gt || R.rt).texture; } }, uK: { value: o.odsev }, uSoft: { value: o.mehko || 1 }, uHm: { value: new T.Vector2(o.visina == null ? 0.55 : o.visina, o.najmanj == null ? 0.22 : o.najmanj) },
       uFar: { value: new T.Vector4(far.r, far.g, far.b, 0) }, uRad: { value: new T.Vector4(P.mid.x, P.mid.z, o.zbledi ? o.zbledi[0] : 1e3, o.zbledi ? o.zbledi[1] : 2e3) } };
     m.userData.u = u;
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, u);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 uTexM; varying vec4 vRf; varying vec3 vWp;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvec4 wpR = modelMatrix * vec4(transformed, 1.0); vWp = wpR.xyz; vRf = uTexM * wpR;');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uRefl; uniform float uK, uSoft; uniform vec4 uFar, uRad; varying vec4 vRf; varying vec3 vWp;')
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uRefl; uniform float uK, uSoft; uniform vec2 uHm; uniform vec4 uFar, uRad; varying vec4 vRf; varying vec3 vWp;')
         .replace('#include <tonemapping_fragment>', `{
           vec2 ru = vRf.xy / vRf.w; vec4 r0 = texture2D(uRefl, ru); float hh = 25.0 * r0.a * r0.a; vec3 rc = r0.rgb; float wS = 1.0;
           float rad = (0.0025 + 0.02 * min(1.0, hh * 0.8)) * uSoft; vec2 asp = vec2(1.0, 0.45);
           for (int i = 0; i < 10; i++) { float fi = float(i) + 0.5, an = 2.39996 * fi, rr = sqrt(fi / 10.0) * rad; vec4 s1 = texture2D(uRefl, ru + vec2(cos(an), sin(an)) * rr * asp); rc += s1.rgb; hh += 25.0 * s1.a * s1.a; wS += 1.0; }
-          rc /= wS; hh /= wS; vec3 vd = normalize(cameraPosition - vWp); float fr = 0.22 + 0.78 * pow(1.0 - clamp(vd.y, 0.0, 1.0), 3.0);
-          float k = uK * fr * exp(-0.55 * hh); gl_FragColor.rgb = mix(gl_FragColor.rgb, rc, clamp(k, 0.0, 1.0));
+          rc /= wS; hh /= wS; vec3 vd = normalize(cameraPosition - vWp); float fr = uHm.y + (1.0 - uHm.y) * pow(1.0 - clamp(vd.y, 0.0, 1.0), 3.0);
+          float k = uK * fr * exp(-uHm.x * hh); gl_FragColor.rgb = mix(gl_FragColor.rgb, rc, clamp(k, 0.0, 1.0));
           float d = distance(vWp.xz, uRad.xy); gl_FragColor.rgb = mix(gl_FragColor.rgb, uFar.rgb, smoothstep(uRad.z, uRad.w, d));
         }\n#include <tonemapping_fragment>`);
     };
@@ -178,7 +178,10 @@ const POSKUS = {};
     if (MALI[el]) { const k = P.points().kolesa.find((k) => { const a = P.toScreen(k.p), u = P.toScreen(k.p.clone().add(new T.Vector3(0, k.r, 0))); return P.faces(k) > 0 && Math.hypot(a[0] - x, a[1] - y) < 1.35 * Math.hypot(a[0] - u[0], a[1] - u[1]); });
       el = k ? 'platisca' : el === 'auspuh' && P.faces(P.points().zadaj) > 0.1 ? el : el === 'stabilizatorji' || el === 'luc_pod_avtom' ? 'aero' : 'barva'; }
     return el && yes(el) ? { el, part: h.el === el || PART[h.key] === el ? h.part : null, lamp: h.lamp } : { el: 'barva', part: null }; };
-  P.mark = (el, on, x) => { if (!on) { G.markOff(); G.redraw(); return; } const keys = ['car:el:' + el]; G.mark('car:el', keys, true, Object.assign({ el, part: null }, x)); G.redraw(); };
+  const KAZE = {}; for (const e of ['gume', 'zavore', 'celjusti', 'matice', 'dim_gum', 'vzmeti', 'amortizerji', 'stabilizatorji', 'lovilci_blata']) KAZE[e] = 'platisca'; for (const e of ['filter_zraka', 'turbo', 'cip', 'akumulator', 'zamasek']) KAZE[e] = 'hauba';   // (what sits in the wheel or under the bonnet: the wheel, the bonnet is outlined)
+  P.mark = (el, on, x) => { if (!on) { G.markOff(); G.redraw(); return; } const keys = ['car:el:' + el], cv = G.cur, all = cv.wheels, v = new T.Vector3();
+    if (P.room.blizu && all) cv.wheels = all.filter(w => w.obj && w.obj.getWorldPosition(v).z > P.mid.z);   // (close to a wheel: the far ones, seen under the car, are not outlined)
+    G.mark('car:el', keys, true, Object.assign({ el: KAZE[el] || el, part: null }, x)); G.redraw(); cv.wheels = all; };
 
   /* ---------------- start ---------------- */
   // (where the car's nose points in the room: the views are said from it)
@@ -192,7 +195,11 @@ const POSKUS = {};
   function marking(m) {
     const f = m.fragmentShader; if (!f || f.indexOf('gl = (1.0 - m) * (1.0 - b) * g') < 0) return; const r = P.room, n = (x) => Number(x).toFixed(3);
     m.fragmentShader = f.replace(/v = 0\.\d+ \*/, 'v = ' + n(r.zatemni) + ' *').replace('vec3(0.18, 0.63, 0.97)', 'vec3(' + r.obris.map(n).join(', ') + ')').replace('p(d * 2.9)', 'p(d * ' + n(r.debel || 2.9) + ')')
-      .replace('g / 12.0 * 0.55', 'g / 12.0 * ' + n(r.soj == null ? 0.55 : r.soj)).replace('p(d * 7.0)', 'p(d * ' + n(r.sojR || 7) + ')').replace('float w = m *', 'float w = ' + n(r.notri == null ? 1 : r.notri) + ' * m *'); m.needsUpdate = true;
+      .replace('g / 12.0 * 0.55', (r.sojR > 12 ? 'pow(g / 12.0, 1.6) * ' : 'g / 12.0 * ') + n(r.soj == null ? 0.55 : r.soj)).replace('p(d * 7.0)', r.sojR > 12 ? '0.5 * (p(d * ' + n(r.sojR) + ') + p(d * ' + n(r.sojR * 0.5) + '))' : 'p(d * ' + n(r.sojR || 7) + ')').replace('float w = m *', 'float w = ' + n(r.notri == null ? 1 : r.notri) + ' * m *')
+      .replace('(1.0 - min(1.0, r * 2.0));', '(1.0 - min(1.0, r * 2.0)) + ' + n(r.zatemniAvto || 0) + ' * min(1.0, r * 2.0) * (1.0 - m);')
+      // (a thin gap inside the part, the part on nearly every side of it: no ring, no glow; `tancica`: the room behind a light veil instead of a dark one)
+      .replace('smoothstep(0.85, 0.95, f / 12.0)', 'smoothstep(0.7, 0.82, f / 12.0)').replace('gl = (1.0 - m) *', 'gl = (1.0 - smoothstep(0.7, 0.82, f / 12.0)) * (1.0 - m) *')
+      .replace('vec4(c * o,', r.tancica ? 'vec4(c * o + vec3(' + r.tancica.map(n).join(', ') + ') * v * (1.0 - o),' : 'vec4(c * o,'); m.needsUpdate = true;
   }
   function start() {
     takeView(); const tt = table(); P.mid = new T.Vector3(tt.position.x, 0, tt.position.z); P.nose = nose(); P.room = PROSTORI[V](P); P.home = Object.assign({ rect: (() => { const [w, h] = scr(); return [w * 0.04, h * 0.28, w * 0.96, h * 0.62]; })() }, P.room.pogled); P.tla = P.room.tla || null;
