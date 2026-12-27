@@ -192,7 +192,8 @@
         {
           float rob = min(vSkR.x, vSkR.y), n1 = skNoise(vSkW * 0.35 + 3.0), n2 = skNoise(vSkW * 1.7 + 9.0), n3 = skNoise(vSkW * 0.08 + 21.0);
           // (how far in the sand reaches: from a bare 0.4 m to 2.8 m, over some 10-25 m of the road, each side its own; thinning out evenly, the fine noise only in the thin of it)
-          float sr = step(vSkR.x, vSkR.y) * 37.0, sir = 0.4 + 2.4 * smoothstep(0.28, 0.66, skNoise(vSkW * 0.05 + 5.0 + sr) * 0.65 + skNoise(vSkW * 0.14 + 31.0 + sr) * 0.35), p = 1.0 - clamp(rob / sir, 0.0, 1.0);
+          float p = 0.0;
+          if (rob < 2.8) { float sr = step(vSkR.x, vSkR.y) * 37.0, sir = 0.4 + 2.4 * smoothstep(0.28, 0.66, skNoise(vSkW * 0.05 + 5.0 + sr) * 0.65 + skNoise(vSkW * 0.14 + 31.0 + sr) * 0.35); p = 1.0 - clamp(rob / sir, 0.0, 1.0); }   // (further in there is none: not worked out there)
           float s = 0.95 * clamp(p * p * (1.6 - 0.6 * p) + (n1 * 0.4 + n2 * 0.6 - 0.5) * 1.3 * p * (1.0 - p), 0.0, 1.0), tl = 0.75 * (1.0 - smoothstep(0.15, 0.9, rob));   // (at the very edge the ground's own colour there, so a lawn or dark grit has no bright rim)
           s = max(s, smoothstep(0.66, 0.9, n3 * 0.55 + n1 * 0.3 + n2 * 0.15) * 0.45);
           s = max(s, 0.05 + 0.13 * n1);
@@ -352,9 +353,10 @@
       else patch(m, 'skBarva', '', barva);
     }
     patch(out.asphaltMat, 'skCesta', 'varying float vSkO;\n', `
+      if (vSkO > HW - 2.5) {   // (the sand never reaches further in: the rest of the road is left alone, most of the picture)
       float n1 = skNoise(vSkW * 0.13 + 3.0), n2 = skNoise(vSkW * 0.9 + 29.0), d = HW - vSkO, sir = 0.35 + 1.9 * n1 * n1;
-      float p = (1.0 - smoothstep(sir * 0.35, sir, d + (n2 - 0.5) * 0.5)) * step(0.5, vSkO) * (0.3 + 0.5 * n1) * (0.8 + 0.4 * skNoise(vSkW * 7.0));
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(SK_PES) * diffuse * diffuse, clamp(p, 0.0, 0.65) * mix(0.55, 1.0, smoothstep(0.7, 1.0, diffuse.r)));`.replace('HW', T.w.toFixed(3)), ' vSkO = skRob1;');
+      float p = (1.0 - smoothstep(sir * 0.35, sir, d + (n2 - 0.5) * 0.5)) * (0.3 + 0.5 * n1) * (0.8 + 0.4 * skNoise(vSkW * 7.0));
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(SK_PES) * diffuse * diffuse, clamp(p, 0.0, 0.65) * mix(0.55, 1.0, smoothstep(0.7, 1.0, diffuse.r))); }`.replace(/HW/g, T.w.toFixed(3)), ' vSkO = skRob1;');
   }
 
   // the ponds (def.sk.lakes: [name, x, z, ...]) per build: the outline, its box, the water's level: a little under the ground round its
