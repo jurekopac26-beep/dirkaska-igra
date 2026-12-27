@@ -1,6 +1,8 @@
 # Kratke proge izven Evrope (Mã Pí Lèng, Wadi Mujib, Sans Souci, Banaue, Atitlán): the game's track data from each track's data
 # (tools/<id>/<id>.json and its PNG grids, made by tools/proga-podatki.py with tools/<id>/config.json). Plan: docs/nove-proge-1-0.md (Del 4),
-# the tracks: docs/proge/<id>.md. One tool for the five, as their one world builder (js/world-kratke.js); the parts of each in PAR below.
+# the tracks: docs/proge/<id>.md. One tool for them all, as their one world builder (js/world-kratke.js); the parts of each in PAR below.
+# Tatev has its own world builder (js/world-tatev.js); the data of its look (def.videz: the ground's colours from Copernicus Sentinel-2 L2A,
+# 2023-2025, the plants from the Meta/WRI canopy heights) stand after »konec podatkov« in js/tracks/tatev.js: this tool neither makes nor writes them.
 #   python3 -I tools/kratke/build.py <id> --osm RAW   -> first tools/<id>/extra.json from the tool's OSM download (RAW/<id>-osm.json): the
 #                                                        houses within 450 m, the paths, the fields, the woods and the water, the viewpoints,
 #                                                        the boards and the landmarks by the road (monuments, shrines, temples: generic in the

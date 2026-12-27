@@ -73,15 +73,17 @@ const race = (rain, ice) => {
 {
   const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), World = { api: { rng: C.rng }, ext: {} };
   new Function('World', read('js/world-envalira-okolica.js'))(World);
-  let quads = 0, broken = 0, ice = 1e9, lo = 1e9, hi = -1e9;
+  let quads = 0, broken = 0, dark = 1e9, tones = new Set(), ice = 1e9, lo = 1e9, hi = -1e9;
   const g = { quadON(...a) { quads++;
     if (!a.flat().every(Number.isFinite)) broken++;
+    for (const c of a.slice(9)) { dark = Math.min(dark, ...c); tones.add(c[0].toFixed(3)); }   // (the corners' colours)
     if (quads % 5 === 1) { const [x, , z] = a[0], q = near(x, z); ice = Math.min(ice, q.off - T.wAt(q.i)); }   // (the toe on the ice side)
     if (quads % 5 === 4) { const [x, y, z] = a[0], h = y - T.hy[near(x, z).i]; lo = Math.min(lo, h); hi = Math.max(hi, h); } } };   // (the crest)
   const st = World.ext.envaliraOkolica({ scen: { get: () => g }, excluded: () => false, gy: (x, z) => T.hy[near(x, z).i], ringD: (x, z) => near(x, z).off, T });
   check('banks: a mound of snow on both sides all round, whole numbers, its toe over 1 m off the ice, the crest 1.1-1.7 m high, loaded by index.html after js/world-envalira.js',
     st.mound === 2 * T.N && quads === 10 * T.N && !broken && ice > 1 && lo > 1.05 && hi < 1.8 && /js\/world-envalira\.js"[\s\S]*js\/world-envalira-okolica\.js"/.test(read('index.html')),
     `${st.mound} pieces, toe ${ice.toFixed(2)} m off the ice, crest ${lo.toFixed(2)}-${hi.toFixed(2)} m, ${broken} broken`);
+  check('banks: the snow in lumps of many shades, all of them still snow (no channel under 0.6)', tones.size > 50 && dark > 0.6, `${tones.size} shades, the darkest ${dark.toFixed(2)}`);
 }
 
 // 7. the surroundings by OSM (js/world-envalira.js), built here without a browser on a stand-in for the scenery: the pass road beside
@@ -89,9 +91,9 @@ const race = (rain, ice) => {
 //    an L plan, a door on every building with its leaf down to the wall's foot (no contact shadow of its own on the snow)
 {
   const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), sk = def.sk, src = read('js/world-envalira.js');
-  const gy = (x, z) => T.hy[near(x, z).i] + 0.02 * (x + z), R = { quadO: [], quadUp: [], box: [], tri: 0 }; let cur = '';
-  const g = { quadO: (...a) => R.quadO.push({ a, at: cur }), quadUp: (...a) => R.quadUp.push(a), triO: () => R.tri++ };
-  const World = { keep() {}, ext: {}, api: { T, rng: C.rng, lerp: (a, b, t) => a + (b - a) * t, nrGround: gy, box: (...a) => R.box.push(a.slice(1)), cyl() {}, crowdPut: () => true, inPoly: () => false, hjTreeGeo: () => null } };
+  const gy = (x, z) => T.hy[near(x, z).i] + 0.02 * (x + z), R = { quadO: [], quadUp: [], bank: [], box: [], tri: 0 }; let cur = '';
+  const g = { quadO: (...a) => R.quadO.push({ a, at: cur }), quadUp: (...a) => R.quadUp.push(a), quadON: (...a) => R.bank.push([...a.slice(0, 4), a.slice(9, 13)]), triO: () => R.tri++ };
+  const World = { keep() {}, ext: {}, api: { T, rng: C.rng, sstep: C.sstep, lerp: (a, b, t) => a + (b - a) * t, nrGround: gy, box: (...a) => R.box.push(a.slice(1)), cyl() {}, crowdPut: () => true, inPoly: () => false, hjTreeGeo: () => null } };
   new Function('World', src)(World);
   const st = World.api.rbLook.envalira.extra({ scen: { get: (x, z) => { cur = x + ',' + z; return g; } }, exclPush() {}, excluded: () => false, CR: { avoid() {} } });
   const same = (c, d) => Array.isArray(c) && Math.abs(c[0] - d[0]) + Math.abs(c[1] - d[1]) + Math.abs(c[2] - d[2]) < 1e-6, pairs = (r, o) => { const P = []; for (let k = o; k + 1 < r.length; k += 2) P.push([r[k], r[k + 1]]); return P; };
@@ -146,7 +148,7 @@ const race = (rain, ice) => {
 
   // the car park at 303-442 m on the left (sk.berm): its bank 0.5 m high and an 8 m opening by its access, where neither its own bank nor the
   // access road's (on the car park's side) stands; the road's other bank and the other car park's (0.9 m) stay
-  const [bi, bh, ox, oz, ow] = sk.berm[0], lot = pairs(sk.park[bi], 0), far = pairs(sk.park[1 - bi], 0), bank = R.quadUp.filter((q) => same(q[4][0], [0.96, 0.97, 1.0]));
+  const [bi, bh, ox, oz, ow] = sk.berm[0], lot = pairs(sk.park[bi], 0), far = pairs(sk.park[1 - bi], 0), bank = R.bank.filter((q) => q[4].some((c) => same(c, [0.96, 0.97, 1.0])));   // (the banks' rounded heaps: quads with smooth normals)
   const e = lot.map((a, k) => [a, lot[(k + 1) % lot.length]]).sort((p, q) => Math.hypot((p[0][0] + p[1][0]) / 2 - ox, (p[0][1] + p[1][1]) / 2 - oz) - Math.hypot((q[0][0] + q[1][0]) / 2 - ox, (q[0][1] + q[1][1]) / 2 - oz))[0];
   const eL = Math.hypot(e[1][0] - e[0][0], e[1][1] - e[0][1]), ux = (e[1][0] - e[0][0]) / eL, uz = (e[1][1] - e[0][1]) / eL;
   const mid = [lot.reduce((a, v) => a + v[0], 0) / 4, lot.reduce((a, v) => a + v[1], 0) / 4], inw = Math.sign((mid[1] - oz) * ux - (mid[0] - ox) * uz);
@@ -158,6 +160,30 @@ const race = (rain, ice) => {
   check('surroundings: the car park beside the ring (303-442 m on the left) has a bank 0.5 m high with an 8 m opening by its access, the road opposite and the other car park keep theirs',
     sk.berm.length === 1 && bh === 5 && ow === 80 && Math.abs(hLot - 0.5) < 0.01 && Math.abs(hFar - 0.9) < 0.01 && inGap === 0 && beside > 4 && over > 0,
     `bank ${hLot.toFixed(2)} m, the other car park's ${hFar.toFixed(2)} m; in the opening ${inGap} pieces of bank, beside it ${beside}, across the road ${over}`);
+
+  // the third stage's second round (docs/proge/envalira.md, 24. 12. 2026): the ways lie on the snow in small cells, no bank stands on a way,
+  // the roofs are over the hill behind them, no asphalt's wear on the ice, no mowing stripes on the snow, the floodlights' own glow only
+  const cells = R.quadUp.filter((q) => same(q[4][0], [0.3, 0.31, 0.33])), lens = cells.map((q) => Math.hypot(q[1][0] - q[0][0], q[1][2] - q[0][2])), wids = cells.map((q) => Math.hypot(q[3][0] - q[0][0], q[3][2] - q[0][2]));
+  check('surroundings: the pass road is laid in cells to 3 m long and 2.4 m wide (the snow does not come through it)', cells.length > 500 && Math.max(...lens) < 3 && Math.max(...wids) < 2.4, `${cells.length} cells, to ${Math.max(...lens).toFixed(2)} x ${Math.max(...wids).toFixed(2)} m`);
+  const osmW = sk.road.map((r, i) => [r, i]).filter(([r]) => r[0] < 2), ways = osmW.map(([, i]) => st.ways[i]), segs = (x, z, P) => Math.min(...P.slice(1).map((b, k) => { const a = P[k], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz); }));
+  const devs = osmW.map(([r, i]) => [r[0], Math.max(...st.ways[i][1].map(([x, z]) => segs(x, z, pairs(r, 2))), ...pairs(r, 2).map(([x, z]) => segs(x, z, st.ways[i][1])))]);
+  check('surroundings: the pass road keeps OSM\'s line, a service road rounds its corners within 1.8 m of it', devs.every(([k, d]) => d < (k ? 1.8 : 1e-6)) && devs.some(([k, d]) => k && d > 0.3), `to ${Math.max(...devs.map((d) => d[1])).toFixed(2)} m`);
+  const onWay = (x, z) => Math.min(...ways.map(([hw, P]) => Math.min(...P.slice(1).map((b, k) => { const a = P[k], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz); })) - hw));
+  const crest = bank.flatMap((q) => q.slice(0, 4)).filter((v) => v[1] - gy(v[0], v[2]) > 0.15), cut = crest.map((v) => onWay(v[0], v[2])), low = Math.min(...cut);
+  check('surroundings: no bank of ploughed snow stands on a road or a service road (junctions, sharp bends)', crest.length > 200 && low > 0.2, `${crest.length} corners of crests, the nearest ${low.toFixed(2)} m from a way's edge`);
+  { const { SCR, rows, faces } = World.api.envaliraScratch, RW = rows(T), mid = RW.map(([l, r]) => [(l[0] + r[0]) / 2, (l[2] + r[2]) / 2]), line = T.gl || T.rl;
+    const at = mid.map(([x, z]) => { const q = near(x, z), i = q.i, o = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; return [o, line[i], T.wAt ? T.wAt(i) : T.w]; });
+    const over = Math.max(...at.map(([o, , w]) => Math.abs(o) + SCR.w / 2 - w)), off = Math.max(...at.map(([o, l, w]) => { const m = w - SCR.edge - SCR.w / 2; return Math.abs(o - Math.max(-m, Math.min(m, l))); })), a = RW[0], b = RW[RW.length - 1];
+    const step = Math.max(...mid.slice(1).map((m, k) => Math.hypot(m[0] - mid[k][0], m[1] - mid[k][1])));
+    const cor = RW.flatMap(([l, r]) => [l, r]), down = RW.slice(1).flatMap((_, k) => { const f = faces(RW, k + 1); return [f.slice(0, 3), f.slice(3)]; }).filter((t) => { const [p, q, r] = t.map((i) => cor[i]); return (q[2] - p[2]) * (r[0] - p[0]) - (q[0] - p[0]) * (r[2] - p[2]) <= 0; }).length;
+    check('look: the scratches face up (turned down they are not drawn)', down === 0, `${down} triangles face down`);
+    check('look: white scratches of winter tyres lie on the ice from the start (V2 = B): one ribbon round the whole lap on the racing line, inside the road, closed at the line, in few vertices',
+      over < -0.3 && off < 0.35 && same(a[0], b[0]) && same(a[1], b[1]) && Number.isInteger(b[3]) && step < 3 && RW.length < 500 && RW.every((r) => r[2] > 0.5 && r[2] <= 1) && /out\.root\.add\(scratches\(API\.T/.test(src),
+      `${RW.length} rows, ${(-over).toFixed(2)} m inside the road's edge, to ${off.toFixed(2)} m from the line`); }
+  check('look: the ground wears its own snow picture (LK.ground: no herringbone of the shared one), no television towers by the corners',
+    /ground: \(m, ownTex\) => \{ const t = snowTex\(\)/.test(src) && /if \(LK\.ground\) LK\.ground\(gMat, ownTex\)/.test(read('js/world-rbring.js')) && def.turns.every((_, k) => new RegExp(`tvSkip: \\[[^\\]]*\\b${k}\\b`).test(src)));
+  check('look: no wear of asphalt on the ice (roadWear 0, noWear), no mowing stripes on the snow (mowB 0), the night glow on the ring\'s own floodlights only (floodMasts)',
+    def.roadWear === 0 && /noWear: true/.test(src) && /if \(LK\.noWear\) dcs\.length = 0/.test(read('js/world-rbring.js')) && /mowB: 0,/.test(src) && /LK\.mowB \?\? 5/.test(read('js/world-rbring.js')) && /out\.floodMasts = TOPS\.slice\(\)/.test(src) && st.flood > 0, `${st.flood} floodlights`);
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
