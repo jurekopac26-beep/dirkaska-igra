@@ -23,7 +23,7 @@
     grass: [0.33, 0.46, 0.21], grassDry: [0.49, 0.49, 0.3], grassLush: [0.26, 0.44, 0.17], shrub: [0.15, 0.26, 0.12],
     rock: [0.35, 0.33, 0.31], rockWarm: [0.45, 0.37, 0.31], lichen: [0.42, 0.43, 0.36], scree: [0.4, 0.37, 0.33],
     sat: 0.5, satV: 1.15, snowLine: 9000, snowC: [1.0, 1.02, 1.06],
-    rockCols: [[0.34, 0.33, 0.31], [0.4, 0.37, 0.34], [0.29, 0.28, 0.27], [0.46, 0.41, 0.36], [0.37, 0.33, 0.3], [0.31, 0.3, 0.29]],   // (the basalt: dark grey, a little brown, the red-brown of the tuff)
+    rockCols: [[0.44, 0.43, 0.41], [0.5, 0.47, 0.43], [0.39, 0.38, 0.37], [0.55, 0.49, 0.43], [0.47, 0.42, 0.38], [0.41, 0.4, 0.39]],   // (the basalt: dark grey, a little brown, the red-brown of the tuff)
     centre: [0.95, 0.95, 0.92], dash: [4, 10], solidNear: 70,
     shoulder: [0.68, 0.78, 0.92],
     cragFar: 1, blockFar: 22, noRockLC: [1, 3], flowers: 0, plantR: [140, 45],   // (the ledges below carry the rock: no lone smooth boulders on the green slopes, no cushions of mixed flowers, no source names them here)
@@ -299,7 +299,7 @@
     b.tube([[0, -0.4, 0, 0.32, 0.7], [0.12, 2.6, 0.08, 0.22, 0.9], [0.5, 5, 0.3, 0.1, 0.7]], 5, bark); b.tube([[0.1, 2.2, 0.06, 0.15, 0.85], [-1.3, 4.6, -0.7, 0.07, 0.7]], 3, bark);
     const lobes = [[0, 6.5, 0, 2.75, 2.5], [2.25, 5.1, 0.9, 1.95, 1.75], [-2.1, 5.3, -1.1, 2.05, 1.8], [0.4, 4.8, -2.4, 1.85, 1.6], [-1.5, 5.6, 2.1, 1.8, 1.65], [2.3, 6.6, -1.5, 1.35, 1.25], [0.2, 5.0, 0.6, 2.1, 1.9]];
     b.core(0, 5.4, 0, 2.35, 2.3, 6, col, 1.75);
-    crown(b, lobes, LOD.tier > 0 ? 122 : 86, LOD.tier > 0 ? 0.72 : 0.85, CE.laur, col, R, 2.7, 9);   // (NIZKA: fewer and larger)
+    crown(b, lobes, LOD.tier > 0 ? 122 : 66, LOD.tier > 0 ? 0.72 : 0.94, CE.laur, col, R, 2.7, 9);   // (NIZKA: fewer and larger)
     if (LOD.tier > 0) { b.far(130); b.tube([[0, -0.4, 0, 0.32, 0.7], [0.4, 4.6, 0.25, 0.14, 0.75]], 3, bark); b.core(0, 5.4, 0, 2.35, 2.3, 4, col, 1.75); crown(b, lobes, 26, 1.42, CE.laur, col, R, 2.7, 9); }   // (from afar: ~70 faces)
     return b.geometry();
   }
@@ -573,13 +573,13 @@
       const F = sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D pmRk;\nvarying vec3 vPmN;').replace('#include <color_fragment>', [
         '#include <color_fragment>',
         'float pmSu = 0.0, pmA = vUv.x * 7.0, pmH = clamp( ( vColor.r - 1.0 ) * 2.7, 0.0, 1.0 ); vec3 pmAm = vec3( 1.4, 1.3, 1.24 ), pmBo = vec3( 0.0 );',
-        'diffuseColor.rgb *= ( 0.62 + 0.9 * texture2D( map, vUv * 0.23 + vec2( 0.4, 0.2 ), 4.0 ).g ) * mix( vec3( 0.84, 0.84, 0.85 ), vec3( 1.16, 1.12, 1.05 ), 0.5 + 0.28 * sin( pmA * 0.21 + 1.3 ) + 0.22 * sin( pmA * 0.57 + vUv.y * 3.0 ) );',
+        'diffuseColor.rgb *= ( 0.62 + 0.9 * ' + (LOW() ? '0.42' : 'texture2D( map, vUv * 0.23 + vec2( 0.4, 0.2 ), 4.0 ).g') + ' ) * mix( vec3( 0.84, 0.84, 0.85 ), vec3( 1.16, 1.12, 1.05 ), 0.5 + 0.28 * sin( pmA * 0.21 + 1.3 ) + 0.22 * sin( pmA * 0.57 + vUv.y * 3.0 ) );',
         'vec3 pmF = texture2D( pmRk, vUv * 0.4375 + vec2( 0.0, 0.31 ) ).rgb; float pmC = smoothstep( 0.34, 0.6, pmF.b * smoothstep( -0.35, 0.75, sin( pmA * 0.173 ) + 0.7 * sin( pmA * 0.41 + 2.0 ) ) * ( 0.25 + 1.2 * pmH ) );',
-        'diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( 0.225, 0.305, 0.155 ), vec3( 0.345, 0.4, 0.205 ), pmF.g ) * ( 0.28 + 1.5 * pmF.r ), pmC );',
+        'diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( 0.275, 0.35, 0.185 ), vec3( 0.4, 0.44, 0.245 ), pmF.g ) * ( 0.42 + 1.45 * pmF.r ), pmC );',
         '#if NUM_DIR_LIGHTS > 0', '  vec3 pmLc; float pmLs; ' + SUNC, '  pmBo = pmLc * vec3( 1.5, 1.52, 1.66 ); pmSu = clamp( dot( normalize( vPmN ), ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz ) * 1.6, 0.0, 1.0 );', '#endif'].join('\n')).replace(...BLIT).replace(/\* getShadowMask\(\)/g, '* pmSh');
       if (!/pmAm \+ pmBo/.test(F) || !/\* pmSh/.test(F) || !/pmRk, vUv/.test(F)) throw new Error('portomoniz: wall shader');
     };
-    m.customProgramCacheKey = () => 'pmWall2'; m.needsUpdate = true;
+    m.customProgramCacheKey = () => 'pmWall3-' + (LOW() ? 0 : 1); m.needsUpdate = true;
   }
 
   /* ---- roofs. Most houses of the island have a roof with four slopes (vortexmag.net/?p=87085, the Santana ebook on issuu.com/ebookadrama), the
@@ -703,11 +703,11 @@
     '    float pmG = smoothstep( 0.14, 0.32, pmSl );', '    if ( pmG > 0.0 ) {',
     LOW() ? '      vec3 pmV = ' + t + '.rgb;' :
     '      vec3 pmV = mix( texture2D( map, vec2( vUv.x, ' + y + ' * 0.1 ) ).rgb, texture2D( map, vec2( vUv.y, ' + y + ' * 0.1 ) ).rgb, smoothstep( 0.4, 0.6, abs( pmNw.x ) / ( abs( pmNw.x ) + abs( pmNw.z ) + 1e-4 ) ) );',
-    '      diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( 0.235, 0.335, 0.135 ), vec3( 0.39, 0.415, 0.2 ), smoothstep( 0.12, 0.42, pmQ + ( pmV.g - 0.5 ) * 0.2 ) ) * ( 0.02 + 1.53 * pmV.r ), pmG * ' + w + ' );', '    }',
+    '      diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( 0.315, 0.4, 0.195 ), vec3( 0.47, 0.475, 0.275 ), smoothstep( 0.12, 0.42, pmQ + ( pmV.g - 0.5 ) * 0.2 ) ) * ( 0.3 + 1.2 * pmV.r ), pmG * ' + w + ' );', '    }',
     '    if ( pmK > -0.4 ) {',
     '      float pmY = ' + y + ' * 0.0625 + pmQ * 0.3; vec3 pmF = ' + (LOW() ? 'texture2D( pmRk, vec2( ' + SIDE + ' < 0.5 ? vUv.x * 0.625 : vUv.y * 0.625 + 0.37, pmY ) ).rgb;' : 'mix( texture2D( pmRk, vec2( vUv.x * 0.625, pmY ) ).rgb, texture2D( pmRk, vec2( vUv.y * 0.625 + 0.37, pmY ) ).rgb, smoothstep( 0.4, 0.6, ' + SIDE + ' ) );'),
-    '      vec3 pmC = mix( mix( vec3( 0.36, 0.365, 0.37 ), vec3( 0.42, 0.4, 0.365 ), smoothstep( 0.05, 0.45, pmF.g ) ), vec3( 0.475, 0.41, 0.32 ), smoothstep( 0.5, 0.95, pmF.g ) ) * ( 0.3 + 1.75 * pmF.r );',
-    '      pmC = mix( pmC, mix( vec3( 0.225, 0.305, 0.155 ), vec3( 0.345, 0.4, 0.205 ), pmF.g ) * ( 0.28 + 1.5 * pmF.r ), smoothstep( 0.35, 0.65, pmF.b ) );',
+    '      vec3 pmC = mix( mix( vec3( 0.36, 0.365, 0.37 ), vec3( 0.42, 0.4, 0.365 ), smoothstep( 0.05, 0.45, pmF.g ) ), vec3( 0.475, 0.41, 0.32 ), smoothstep( 0.5, 0.95, pmF.g ) ) * ( 0.46 + 1.75 * pmF.r );',
+    '      pmC = mix( pmC, mix( vec3( 0.275, 0.35, 0.185 ), vec3( 0.4, 0.44, 0.245 ), pmF.g ) * ( 0.42 + 1.45 * pmF.r ), smoothstep( 0.35, 0.65, pmF.b ) );',
     '      diffuseColor.rgb = mix( diffuseColor.rgb, ' + vec(EARTH) + ' * ( 0.3 + ' + t + '.r ), 0.75 * smoothstep( -0.4, 0.0, pmK ) * ' + w + ' );',
     '      diffuseColor.rgb = mix( diffuseColor.rgb, pmC, smoothstep( 0.0, 0.22, pmK + ( pmF.r - 0.5 ) * 0.5 ) * ' + w + ' );',
     '    }'].join('\n');
@@ -717,7 +717,7 @@
   const TURN = 'mat2( 0.8, 0.6, -0.6, 0.8 )', CLUMP = (w) => [
     LOW() ? '  { float pmH = pmM.r, pmP = pmM.b, pmR = 0.0;' : '  { vec2 pmU = ' + TURN + ' * vUv * 0.34 + vec2( 0.37, 0.11 ); float pmH = texture2D( map, pmU, 1.6 ).r, pmP = texture2D( map, vUv * 0.083 + vec2( 0.77, 0.35 ), 3.0 ).b, pmR = 0.0;',
     ...(LOD.tier > 0 ? ['    #if NUM_DIR_LIGHTS > 0', '    vec3 pmD = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz;', '    pmR = pmH - texture2D( map, pmU + ' + TURN + ' * normalize( vec2( pmD.x, -pmD.z ) + 1e-4 ) * 0.0065, 1.6 ).r;', '    #endif'] : []),
-    '    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 1.03, 1.0, 0.97 ), vec3( 0.66, 0.8, 0.74 ), smoothstep( 0.02, 0.34, pmP ) ) * clamp( 1.0 + ( pmH - ' + GMEAN.toFixed(3) + ' ) * 0.9 + pmR * 1.1, 0.5, 1.5 ), ' + w + ' ); }'].join('\n');
+    '    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 1.03, 1.0, 0.97 ), vec3( 0.78, 0.86, 0.72 ), smoothstep( 0.02, 0.34, pmP ) ) * clamp( 1.0 + ( pmH - ' + GMEAN.toFixed(3) + ' ) * 0.9 + pmR * 1.1, 0.5, 1.5 ), ' + w + ' ); }'].join('\n');
   const PMM = () => (LOW() ? ' vec4 pmM = texture2D( map, vUv * 0.113 + vec2( 0.31, 0.57 ), 3.2 );' : ''), PMQ = () => (LOW() ? 'pmQ = pmM.b' : 'pmQ = texture2D( map, vUv * 0.047 + vec2( 0.13, 0.71 ), 5.5 ).b');
   function ground(m, out) {   // (m: this build's own ground material, js/world-pikes.js pkGroundMat; the shared shader first, then the picture's own mean and the colour of the earth)
     const M = API.pkGMean, k = M / (GMEAN * (0.45 + 0.55 * GMEAN / M)), ks = M / (0.75 * GMEAN + 0.25 * M), first = m.onBeforeCompile, at = '  #if NUM_DIR_LIGHTS > 0\n    vec3 pkL';
@@ -739,7 +739,7 @@
         '  }'].join('\n') + '\n' + at).replace(...BLIT).replace(/\* getShadowMask\(\)/g, '* pmSh');
       if (!/pmAm \+ pmBo/.test(F) || !/\* pmSh/.test(F)) throw new Error('portomoniz: ground shader');
     };
-    m.customProgramCacheKey = () => 'pkGround3-pm10-' + (LOD.tier > 0 ? 1 : 0); m.needsUpdate = true;
+    m.customProgramCacheKey = () => 'pkGround3-pm11-' + (LOD.tier > 0 ? 1 : 0); m.needsUpdate = true;
   }
   // the strip between the asphalt and the barrier and the banks beside it (this build's own material, js/world-prelaz.js gMat): the same picture at the
   // same scale and place, so the grass runs on from the slope to the road; the relief towards the sun as on the slopes, a little less bare earth
@@ -765,14 +765,14 @@
           '  diffuseColor.rgb *= mix( vec3( 1.0 ), ' + vec(LOOK.grass) + ' * 1.1 / max( vColor.rgb, vec3( 0.05 ) ), pmS * pmC ); }'].join('\n')).replace(...BLIT).replace(/\* getShadowMask\(\)/g, '* pmSh');
       if (!/pmAm \+ pmBo/.test(F) || !/\* pmSh/.test(F)) throw new Error('portomoniz: verge shader');
     };
-    m.customProgramCacheKey = () => 'vrGrit-pm10-' + (LOD.tier > 0 ? 1 : 0); m.needsUpdate = true;
+    m.customProgramCacheKey = () => 'vrGrit-pm11-' + (LOD.tier > 0 ? 1 : 0); m.needsUpdate = true;
   }
 
   // the grass is not one green: lush patches and dry ones, 13 to 34 m across, on the slopes and along the road alike (rock and earth keep their
   // colour); on banks steeper than about 45 degrees basalt and earth show through it
   LOOK.gcol = (x, z, A, C) => {
     if (C[1] <= C[0] || C[1] <= C[2]) return;
-    const a = patchAt(x, z, 34, 3), b = patchAt(x, z, 13, 47), u = 0.5 * sstep(0.5, 0.78, a * 0.65 + b * 0.35), d = 0.42 * sstep(0.56, 0.84, b * 0.7 + (1 - a) * 0.3), l = (C[0] + C[1] + C[2]) / 1.17;
+    const a = patchAt(x, z, 34, 3), b = patchAt(x, z, 13, 47), u = 0.34 * sstep(0.46, 0.84, a * 0.65 + b * 0.35), d = 0.34 * sstep(0.5, 0.88, b * 0.7 + (1 - a) * 0.3), l = (C[0] + C[1] + C[2]) / 1.17;
     C[0] = lerp(lerp(C[0], 0.3 * l, u), 0.47 * l, d); C[1] = lerp(lerp(C[1], 0.45 * l, u), 0.44 * l, d); C[2] = lerp(lerp(C[2], 0.17 * l, u), 0.25 * l, d);
     if (inWood(x, z)) { const n = vrNear(x, z), r = 0.6 * (n.i < 0 ? 1 : sstep(0.6, 3.5, n.dd)); C[0] = lerp(C[0], 0.2, r); C[1] = lerp(C[1], 0.225, r); C[2] = lerp(C[2], 0.12, r); }   // (the litter and the shade under the low forest)
     const sl = caSlope(x, z); if (sl > 0.9) { const r = sstep(0.9, 1.4, sl) * 0.35; C[0] = lerp(C[0], 0.42, r); C[1] = lerp(C[1], 0.385, r); C[2] = lerp(C[2], 0.335, r); }
@@ -885,7 +885,7 @@
         const gx = (G(p.x + 2, p.z) - G(p.x - 2, p.z)) / 4, gz = (G(p.x, p.z + 2) - G(p.x, p.z - 2)) / 4, s = Math.hypot(gx, gz), c = lcAt(p.x, p.z), bare = c === 4 || c === 7;
         if (s < (bare ? 0.6 : 0.95)) return null;
         const n = vrNear(p.x, p.z); if (n.i < 0 || n.dd < 1.6 || excluded(p.x, p.z)) return null;
-        if (patchAt(p.x, p.z, 19, 29) * 0.7 + patchAt(p.x, p.z, 7, 57) * 0.3 < (bare ? 0.2 : n.dd < 7 ? 0.42 : inWood(p.x, p.z) || c === 1 ? 0.6 : 0.5)) return null;
+        if (patchAt(p.x, p.z, 19, 29) * 0.7 + patchAt(p.x, p.z, 7, 57) * 0.3 < (bare ? 0.2 : n.dd < 7 ? 0.42 : inWood(p.x, p.z) || c === 1 ? (LOW() ? 0.65 : 0.6) : 0.5)) return null;
         return { x: p.x, z: p.z, ux: gx / s, uz: gz / s, s, dd: n.dd, yT: seaY + 1.3 + p.k * lvl };
       });
       for (let a = 0; a < Q.length; a++) {
@@ -990,7 +990,7 @@
           for (let b = 0; b < 15; b++) { const a = a0 + b * 2.39996, L = (s + R() * l) * z, q = 0.72 + R() * 0.62, bx = Math.cos(a) * L, by = y + Math.sin(a) * L * 0.8 - L * 0.12; both(u, 26, rgb(c, q), 1, (x) => { x.lineWidth = 1.5 + 0.5 * z; x.beginPath(); x.moveTo(0, y); x.quadraticCurveTo(bx * 0.5, (y + by) / 2 - 2, bx, by); x.stroke(); }); } };
         for (let i = 0; i < (n ? 170 : 600); i++) { const u = at(0), g = 1 - bare(u), m0 = n ? 0.6 - 0.5 * g : 0.42 - 0.6 * g, m = m0 + (1.32 - m0) * Math.pow(R(), 1.15); tuft(u, Y(m), (0.75 + R() * 0.7) * (m < 0.1 ? 0.8 : 1), 15, 7); }
         for (let g = 0; g < (n ? 6 : 13); g++) { const u0 = at(0), l = 36 + R() * 100, d = 0.16 + R() * 0.34; for (let i = 0; i < l / 3.6; i++) { const e = R() + R() - 1; tuft(u0 + e * l, Y(0.1 - (0.1 + d) * (1 - e * e) * Math.sqrt(R())), 0.62 + R() * 0.45, 11, 6); } }   // (tongues of it creeping over the asphalt)
-        for (let i = 0; i < 90; i++) { const y = Y(-0.3 + R() * 1.1), a = R() * TAU, L = 3 + R() * 7; both(R() * W, 12, rgb(Q([[142, 104, 62], [168, 134, 80], [104, 74, 50]]), 0.9 + R() * 0.3), 0.95, (x) => { x.lineWidth = 2; x.beginPath(); x.moveTo(0, y); x.lineTo(Math.cos(a) * L, y + Math.sin(a) * L); x.stroke(); }); }   // (leaves blown from the gums)
+        for (let i = 0; i < 260; i++) { const y = Y(-0.34 + 1.15 * Math.pow(R(), 1.3)), a = R() * TAU, L = 3 + R() * 9; const u = R() * W; both(u, 14, 'rgb(52,48,38)', 0.5, (x) => { x.lineWidth = 2.6; x.beginPath(); x.moveTo(1.4, y + 1.8); x.lineTo(1.4 + Math.cos(a) * L, y + 1.8 + Math.sin(a) * L); x.stroke(); }); both(u, 12, rgb(Q([[142, 104, 62], [168, 134, 80], [104, 74, 50]]), 0.9 + R() * 0.3), 0.95, (x) => { x.lineWidth = 2; x.beginPath(); x.moveTo(0, y); x.lineTo(Math.cos(a) * L, y + Math.sin(a) * L); x.stroke(); }); }   // (leaves blown from the gums)
         for (const x of [C, A]) x.restore();
       }
       const c = C.getImageData(0, 0, W, H).data, a = A.getImageData(0, 0, W, H).data, D = new Uint8Array(W * H * 4);   // (as plain numbers: a canvas would lose the colour where the cover is nil, and the edges would turn dark)
@@ -1026,6 +1026,7 @@
   }
 
   LOOK.extra = function ({ scen, root, out, P, excluded, matV, tMat }) {
+    out.fogAt = () => (LOD.tier > 0 ? 1.3 : 1);   // (a clear summer afternoon: the haze starts further out; not on NIZKA, whose budget has no room for the longer view)
     ROOT = root; OUT = out; MAS = out.ownTex[0]; ground(tMat, out);   // (the first own picture of the shared builder: its retaining walls')
     const matT = CARD = cardMat(out);
     const RL = rng(LOOK.seed + 71), G = (x, z) => caGround(x, z), seaY = -P.D.base, dens = Math.min(1, LOD.dens != null ? LOD.dens : 1), sFin = T.finishS;
