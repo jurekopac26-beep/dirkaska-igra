@@ -423,9 +423,9 @@
         }
         if (i < e) for (let q = 0; q < 2; q++) { const m = n0 + q; if (side < 0) I.push(m, m + 3, m + 1, m + 1, m + 3, m + 4); else I.push(m, m + 1, m + 3, m + 1, m + 4, m + 3); }
       }
-      for (const [x, z, w, a, dry, m] of bins.get((p0 - i0) / PART) || []) {   // a disc of six on the ground, darkest in the middle, gone at its rim
-        const n0 = P.length / 3, t0 = x * 3.1 + z; P.push(x, gy(x, z) + 0.07, z); U.push(x / 3.4, z / 3.4); Q.push(m || -1, a, dry || 0, 1);
-        for (let q = 0; q < 6; q++) { const t = t0 + q * 1.0472, px = x + Math.cos(t) * w, pz = z + Math.sin(t) * w; P.push(px, gy(px, pz) + 0.05, pz); U.push(px / 3.4, pz / 3.4); Q.push(m || -1, a, dry || 0, 0); I.push(n0, n0 + 1 + (q + 1) % 6, n0 + 1 + q); }
+      for (const [x, z, w, a, dry, m] of bins.get((p0 - i0) / PART) || []) {   // a disc of six on the ground (of four under a bush, which hides it), darkest in the middle, gone at its rim
+        const n0 = P.length / 3, t0 = x * 3.1 + z, K = m ? 4 : 6; P.push(x, gy(x, z) + 0.07, z); U.push(x / 3.4, z / 3.4); Q.push(m || -1, a, dry || 0, 1);
+        for (let q = 0; q < K; q++) { const t = t0 + q * 6.2832 / K, px = x + Math.cos(t) * w, pz = z + Math.sin(t) * w; P.push(px, gy(px, pz) + 0.05, pz); U.push(px / 3.4, pz / 3.4); Q.push(m || -1, a, dry || 0, 0); I.push(n0, n0 + 1 + (q + 1) % K, n0 + 1 + q); }
       }
       for (const o of yards.get((p0 - i0) / PART) || []) {   // the bare strip under the eaves round a house: dark at the wall, gone in the grass
         const n0 = P.length / 3; o.forEach((c, q) => { for (const [d, y, f] of [[-0.1, 0.05, 1], [0.75, 0.05, 0.85], [1.9, 0.04, 0]]) { const x = c[0] + c[2] * d, z = c[1] + c[3] * d, e = vrNear(x, z), v = f && e.i >= 0 && e.dd > 0.7 && vrWater(x, z).e < -0.5 ? f * c[4] : 0, sd = d < 0 ? 0.5 : 0.92;
@@ -797,9 +797,9 @@
       const x = ax + dx * t, z = az + dz * t, q = (a, yy, d) => [x + dx * a + ox * d, yy, z + dz * a + oz * d], ins = q(0, y, -1);
       if (col === GLASS && y < caGround(x + ox * 0.4, z + oz * 0.4) + 0.25) return;
       if (col === GLASS && !far) {   // the glass: dark under the lintel, below it the sky's pale light; in one window of three a curtain
-        const e = rpHash(Math.round(x * 9), Math.round(z * 9 + y * 5)), m = y + h * 0.62, lo = e < 0.33 ? [0.62, 0.6, 0.54] : [0.3 + 0.1 * e, 0.38 + 0.1 * e, 0.43 + 0.1 * e], up = e < 0.33 ? [0.3, 0.29, 0.27] : [0.07, 0.09, 0.11], md = mix(lo, up, 0.55), W2 = w / 2;
+        const e = rpHash(Math.round(x * 9), Math.round(z * 9 + y * 5)), lo = e < 0.33 ? [0.62, 0.6, 0.54] : [0.3 + 0.1 * e, 0.38 + 0.1 * e, 0.43 + 0.1 * e], up = e < 0.33 ? [0.3, 0.29, 0.27] : [0.07, 0.09, 0.11], W2 = w / 2;
         g.quadO(q(-W2 - 0.1, y - 0.1, 0.03), q(W2 + 0.1, y - 0.1, 0.03), q(W2 + 0.1, y + h + 0.1, 0.03), q(-W2 - 0.1, y + h + 0.1, 0.03), FRAME, ins);
-        for (const [y0, y1, c0, c1] of [[y, m, lo, md], [m, y + h, md, up]]) quadG(g, q(-W2, y0, 0.06), q(W2, y0, 0.06), q(W2, y1, 0.06), q(-W2, y1, 0.06), ox, oz, c0, c1);
+        quadG(g, q(-W2, y, 0.06), q(W2, y, 0.06), q(W2, y + h, 0.06), q(-W2, y + h, 0.06), ox, oz, lo, up);
         return;
       }
       for (const [m, d, cl] of far ? [[0, 0.05, col]] : [[0.1, 0.03, FRAME], [0, 0.06, col]]) g.quadO(q(-w / 2 - m, y - m, d), q(w / 2 + m, y - m, d), q(w / 2 + m, y + h + m, d), q(-w / 2 - m, y + h + m, d), cl, ins);

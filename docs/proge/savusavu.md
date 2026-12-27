@@ -150,6 +150,6 @@ Tretji krog videza: svetloba, sence in drobni detajli na veji `proge/savusavu-vi
 - **Hiše**: ob zidovih bližnjih hiš je pod napuščem do 1,9 m širok obrabljen pas zemlje, vznožek zidu je umazan, pod napuščem je zid temnejši. Okna imajo okvir in odsev neba, približno vsako tretje zaveso.
 - **Palme**: na tleh pod krošnjo ležijo do trije suhi listi, tik ob cesti nobeden.
 - **Predpostavke** (vir jih ne potrdi): širina in barva pasu ob hišah, umazanija zidov, delež zaves, število suhih listov.
-- **Čas sličice na NIZKI** (mirujoč avto, programsko risanje, 844 × 390, mediana, izmenično prej → potem na istem računalniku): 240 m 395 → 385 ms, 1390 m 341 → 349 ms, 2300 m 370 → 363 ms, 3110 m 400 → 383 ms. Pri 1390 m je bila prva krajša meritev 341 → 364 ms, ponovitev z dvakrat več vzorci razlike ni potrdila.
-- **Obremenitev na istih mestih**: 117–125 → 117–127 klicev, 495–556 → 511–583 tisoč oglišč.
+- **Čas sličice na NIZKI** (mirujoč avto, programsko risanje, 844 × 390, mediana 16 sličic, izmenično prej → potem na istem računalniku): 240 m 378 → 373 ms, 1390 m 333 → 354 ms, 2300 m 380 → 365 ms, 3110 m 376 → 381 ms. Pri 1390 m je bila sličica v treh meritvah 2–7 % počasnejša, drugje je razlika v šumu.
+- **Obremenitev na istih mestih**: 117–125 → 117–127 klicev, 495–556 → 509–578 tisoč oglišč. `tests/browser/perf.test.mjs`: 152 klicev (največ 169), 636 tisoč oglišč (največ 729; referenca proge 738).
 - **Slike prej/potem** (dan in dež): veja `slike/savusavu-2712`.
