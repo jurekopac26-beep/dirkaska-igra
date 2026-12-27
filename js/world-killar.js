@@ -585,18 +585,29 @@
   /* Killar's own trees (the user's choice »cedre, bori, orehi, topoli«, 24. 12. 2026), unit trees as unTreeGeo's: 0 the deodar cedar (broad, blue-grey-green, four
      wide tiers with air between them), 1 the same far from the road, 2 the walnut (a broad, round, lumpy crown on a short trunk), 4 the cedar under snow, 5 the pine
      (a bare trunk, the crown only at the top), 6 the poplar (a tall, narrow crown almost from the ground); lo: the lighter shape of the far chunks */
+  // one tier of a conifer's boughs (the faces of World's starCone, as many vertices): the bough tips in the light, the notches between them darker, the top of
+  // a tier that hides under the next one (top: false) dark, each lower tier in more shade (f 0 the lowest .. 1 the top one); the normals half the face's own,
+  // half out from the trunk: the crown round in the sun, no longer a stack of flat facets
+  function klTier(g, y, r, h, n, col, tip, rot, droop, f, top) {
+    const m = 2 * n, pts = [], inn = [0, y + h * 0.3, 0], apex = [0, y + h, 0], q = 0.74 + 0.3 * f, mx = (t, k) => [0, 1, 2].map((c) => lerp(col[c], tip[c], t) * k * q);
+    const cT = mx(1, 1.16), cN = mx(0.2, 0.8), cA = top ? mx(1, 1.12) : mx(0, 0.62);
+    for (let k = 0; k < m; k++) { const a = rot + k / m * TAU, t = k % 2 === 0, rr = t ? r : r * 0.58; pts.push([Math.cos(a) * rr, y + (t ? -droop : h * 0.12), Math.sin(a) * rr]); }
+    const out = (p, u) => { const l = Math.hypot(p[0], p[2]) || 1, L = Math.hypot(1, u); return [p[0] / l / L, u / L, p[2] / l / L]; };
+    for (let k = 0; k < m; k++) { const a = pts[k], b = pts[(k + 1) % m], mid = [(a[0] + b[0]) / 2, 0, (a[2] + b[2]) / 2]; g.triON(a, b, apex, out(a, 0.55), out(b, 0.55), out(mid, 1.1), inn, k % 2 ? cN : cT, k % 2 ? cT : cN, cA); }
+  }
   function klTreeGeo(kind, lo) {
     const g = new GB(), R = rng(660 + kind), rs = API.ROCK_SMOOTH, au = UNS !== 'summer', snow = [0.93, 0.95, 0.99];
     API.ROCK_SMOOTH = false;
     if (kind === 0 || kind === 1 || kind === 4) {
       const col = kind === 4 ? snow : [0.13, 0.215, 0.18], tip = kind === 4 ? [0.8, 0.86, 0.86] : [0.225, 0.345, 0.29], n = lo ? 3 : kind === 1 ? 4 : 5;
       (lo && kind === 1 ? [[0.08, 0.5, 0.5, 0.03], [0.46, 0.3, 0.54, 0.02]] : lo ? [[0.06, 0.5, 0.36, 0.03], [0.36, 0.38, 0.32, 0.025], [0.62, 0.23, 0.38, 0.02]] : kind === 1 ? [[0.08, 0.5, 0.36, 0.03], [0.36, 0.36, 0.33, 0.025], [0.63, 0.21, 0.37, 0.015]]
-        : [[0.06, 0.5, 0.28, 0.035], [0.31, 0.41, 0.23, 0.03], [0.51, 0.3, 0.22, 0.025], [0.7, 0.18, 0.3, 0.015]]).forEach(([y, r, h, dr], k) => {
-        const kk = k % 2 ? 1.12 : 1; starCone(g, 0, y, 0, r, h, n > 4 && k > 1 ? 4 : n, [col[0] * kk, col[1] * kk, col[2] * kk], tip, k * 0.7, dr); });
+        : [[0.06, 0.5, 0.28, 0.035], [0.31, 0.41, 0.23, 0.03], [0.51, 0.3, 0.22, 0.025], [0.7, 0.18, 0.3, 0.015]]).forEach(([y, r, h, dr], k, L) => {
+        const kk = k % 2 ? 1.12 : 1, m = n > 4 && k > 1 ? 4 : n; if (kind === 4) starCone(g, 0, y, 0, r, h, m, [col[0] * kk, col[1] * kk, col[2] * kk], tip, k * 0.7, dr);
+        else klTier(g, y, r, h, m, col, tip, k * 0.7, dr, k / (L.length - 1), k === L.length - 1); });
     } else if (kind === 5) {
       const col = [0.17, 0.27, 0.13], tip = [0.24, 0.37, 0.2], n = 3;
       if (!lo) cyl(g, 0, -0.02, 0, 0.032, 0.6, 3, [0.36, 0.28, 0.22], null, 0.02);
-      (lo ? [[0.42, 0.37, 0.3, 0.02], [0.64, 0.27, 0.36, 0.015]] : [[0.4, 0.38, 0.2, 0.05], [0.55, 0.35, 0.2, 0.04], [0.69, 0.27, 0.31, 0.03]]).forEach(([y, r, h, dr], k) => starCone(g, 0, y, 0, r, h, n, col, tip, k * 0.9, dr));
+      (lo ? [[0.42, 0.37, 0.3, 0.02], [0.64, 0.27, 0.36, 0.015]] : [[0.4, 0.38, 0.2, 0.05], [0.55, 0.35, 0.2, 0.04], [0.69, 0.27, 0.31, 0.03]]).forEach(([y, r, h, dr], k, L) => klTier(g, y, r, h, n, col, tip, k * 0.9, dr, k / (L.length - 1), k === L.length - 1));
     } else if (kind === 6) {
       const leaf = au ? [0.95, 0.74, 0.18] : [0.36, 0.54, 0.22];
       if (!lo) cyl(g, 0, -0.02, 0, 0.026, 0.3, 3, [0.72, 0.7, 0.62], null, 0.02);
@@ -850,6 +861,8 @@
         const y4 = gAt(bar + 1.9) + 0.03, y2 = Math.max(-0.12, gAt(bar + 0.4) + 0.05), r = [[e + sw, -0.02], lift(Math.max(e + sw + 0.4, bar - 0.6), -0.1), [bar + 0.4, y2], [bar + 1.1, Math.max(lerp(y2, y4, 0.47), gAt(bar + 1.1) + 0.05)], [bar + 1.9, y4]];
         r.mead = 1; return r; }
       return [[e + sw, -0.02], lift(Math.max(e + sw + 0.4, bar - 0.6), -0.1), [bar + 0.4, Math.min(-0.35, gAt(bar + 0.4) - 0.2)], lift(bar + 1.1, -0.25), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };
+    const klAirM = [], klWet = [tMat];   // (klWet: what the rain darkens besides the road)
+    const klG = [], klWin = opts.season === 'winter';   // (Killar's ground by the road, for the shade under the trees; under winter's snow no shade in the colours: they tell it where the snow lies)
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
     {
       const RLF = !!T.bank, offs = RLF ? [-w, -w * 0.8, -w * 0.62, -w * 0.44, -w * 0.22, 0, w * 0.22, w * 0.44, w * 0.62, w * 0.8, w] : [-w, -w * 0.5, 0, w * 0.5, w], tileL = 8;   // (RLF: the road's relief across, below)
@@ -877,9 +890,35 @@
           if (onBr[i]) return k < 3 ? deck : [0.5, 0.49, 0.47];
           if (galAt[i]) return k < 2 ? [0.55, 0.54, 0.51] : conc;
           const lip = UNW && UNW[si][i] > 0.5; if (lip && (k === 1 || k === 2)) { const q = 0.9 + 0.16 * rpHash(i >> 1, 51 + si); return k === 1 ? [rockL[0] * q * 1.1, rockL[1] * q * 1.08, rockL[2] * q * 1.05] : [rockL[0] * q, rockL[1] * q * 0.94, rockL[2] * q * 0.9]; }   // (the rock lip of a drop)
-          if (k === 4 || vp[si][i].mead) return unGCol(x, z);
+          if (vp[si][i].mead) { const c = unGCol(x, z), q = vp[si][i], up = k ? clamp((q[4][1] - q[2][1]) / 1.5, 0, 1) : 0, d = klWin ? 1 : 1 - [0, 0.14, 0.34, 0.2, 0][k] * up; return [c[0] * d, c[1] * d, c[2] * d]; }   // (Killar: the crease where the slope rises from the road in its own shade)
+          if (k === 4) return unGCol(x, z);
           const sl = k === 2 ? unSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return unCol(x, z, T.hy[i] + y, 1 / l, 0, Math.max(0, o - bar)).slice(); })); } return a; });
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
+      // Killar in the rain: water standing in the deepest places of the road's own relief (the ruts and the dips, Track.bankAt, def.roadBase), at least 11 m apart and none on
+      // the bridge; brown and muddy at the rim, the grey sky in the middle. For the eye alone: the car's grip knows nothing of them. One group, hidden in the dry
+      // (Render: world.dyn.wet, which also darkens the road and the ground)
+      const klPuddles = () => {
+        if (!RLF) return; const RP = rng(7543), C = [], ds2 = 1.5;
+        const yAt = (s, d) => { const f = clamp(s / T.ds, 0, N - 1.001), i = Math.floor(f), t = f - i; let c = 0; while (c < NO - 2 && d > offs[c + 1]) c++; const u = clamp((d - offs[c]) / (offs[c + 1] - offs[c]), 0, 1), h = (j) => T.hy[j] + lerp(ry[j * NO + c], ry[j * NO + c + 1], u); return lerp(h(i), h(i + 1), t); };
+        for (let s = sStart + 14; s < sFin - 6; s += ds2) { const i = T.idx(s); if (onBr[i] || galAt[i]) continue; let b = null;   // (the lowest place across the road here)
+          for (let d = -w * 0.7; d <= w * 0.7; d += 0.35) { const y = yAt(s, d) - T.hy[i], e = y + (UB ? 0.35 * ub(i) : 0) + 0.02 * Math.abs(d); if (!b || e < b[0]) b = [e, s, d]; } C.push(b); }
+        C.sort((a, b) => a[0] - b[0]); const L = [], most = Math.round((sFin - sStart) / 17);
+        for (const c of C) { if (L.length >= most) break; if (L.every((o) => Math.abs(o[1] - c[1]) > 11)) L.push(c); }
+        const n = LOD.tier === 0 ? 10 : 18, CH = 24, m = new THREE.Group(), pm = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), RG = [[0.45, [0.33, 0.355, 0.37], 0.95], [0.78, [0.27, 0.28, 0.28], 0.92], [0.9, [0.17, 0.16, 0.14], 0.7], [1.15, [0.09, 0.078, 0.064], 0]]; if (LOD.tier === 0) RG.splice(0, 1);   // (its rings: how far out, the colour, how solid; the last one, wet mud, runs out into the road)
+        L.sort((a, b) => a[1] - b[1]);
+        for (let q0 = 0; q0 < L.length; q0 += CH) { const P3 = [], C4 = [], I3 = [];   // (in pieces of about 400 m: only the near ones are drawn)
+        for (const [, s, d] of L.slice(q0, q0 + CH)) { const hl = 2.1 + RP() * 3, hw = Math.min(0.75 + RP() * 0.6, w * 0.95 - Math.abs(d)), ph = RP() * TAU, v = P3.length / 3;
+          const put = (a, o, c, al) => { const f = clamp(a / T.ds, 0, N - 1.001), i = Math.floor(f), t = f - i; P3.push(lerp(T.px[i] + T.nx[i] * o, T.px[i + 1] + T.nx[i + 1] * o, t), yAt(a, clamp(o, -w, w)) + 0.04, lerp(T.pz[i] + T.nz[i] * o, T.pz[i + 1] + T.nz[i + 1] * o, t)); C4.push(c[0], c[1], c[2], al); };
+          put(s, d, [0.37, 0.4, 0.42], 0.95);
+          RG.forEach(([f, c, al], q) => { for (let k = 0; k < n; k++) { const a = k / n * TAU, r = f * (0.84 + 0.13 * Math.sin(a * 3 + ph) + 0.09 * Math.sin(a * 5 - ph * 2)); put(s + Math.cos(a) * hl * r, d + Math.sin(a) * hw * r, c, al);
+            const m = (k + 1) % n, b = v + 1 + q * n; if (!q) I3.push(v, b + k, b + m); else I3.push(b + k, b + m, b - n + k, b + m, b - n + m, b - n + k); } }); }
+        { const p = P3, [a, b, c] = I3; if ((p[b * 3 + 2] - p[a * 3 + 2]) * (p[c * 3] - p[a * 3]) - (p[b * 3] - p[a * 3]) * (p[c * 3 + 2] - p[a * 3 + 2]) < 0) I3.reverse(); }   // (face up)
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P3, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C4, 4)); g.setIndex(I3); g.computeBoundingSphere();
+          const pc = new THREE.Mesh(g, pm); pc.matrixAutoUpdate = false; m.add(pc); }
+        m.name = 'puddles'; m.visible = false; m.matrixAutoUpdate = false; root.add(m); klAirM.push(pm);
+        out.dyn.wet = { puddles: m, road: rMat, base: { sh: rMat.shininess, sp: rMat.specular.getHex() }, ground: { color: { setScalar: (v) => { for (const q of klWet) { if (!q.userData.dry) q.userData.dry = q.color.clone(); q.color.copy(q.userData.dry).multiplyScalar(0.5 + v * 0.5); } } } } };
+        out.klPuddles = L.map((q) => [q[1] - sStart, q[2]]);   // (read by the tests)
+      };
       /* Killar: the shoulder, the verge and the lip of a drop in the terrain's own material (gt; the user's decision of 9. 11. 2026: no strip beside the road). vn: each vertex's normal (at the road level,
          at its outer edge the terrain's), ks: its cover for the shader (-1 the road's gravel, 0 the meadow, 1 bare rock); the places and heights stay vProf's */
       const UP = [0, 1, 0], gravK = [0.5, 0.43, 0.345], ES = w + sw, vn = UNK && [-1, 1].map((side, si) => vp[si].map((q, i) => { const g = unGN(T.px[i] + T.nx[i] * side * q[4][0], T.pz[i] + T.nz[i] * side * q[4][0]);
@@ -913,8 +952,9 @@
         }
         SB.emit(c0, c0 + 60, gr, gs, gl);   // (the side roads whose junctions are in this chunk)
         addM(gr, UNK ? rMat : aMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat);
-        if (gt.P.length) { const tg = new THREE.BufferGeometry(); for (const [k, A, n] of [['position', gt.P, 3], ['normal', gt.N, 3], ['color', gt.C, 3], ['uv', gt.U, 2], ['steep', gt.S, 1]]) tg.setAttribute(k, new THREE.Float32BufferAttribute(A, n)); const m = new THREE.Mesh(tg, tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); }
+        if (gt.P.length) { const tg = new THREE.BufferGeometry(); for (const [k, A, n] of [['position', gt.P, 3], ['normal', gt.N, 3], ['color', gt.C, 3], ['uv', gt.U, 2], ['steep', gt.S, 1]]) tg.setAttribute(k, new THREE.Float32BufferAttribute(A, n)); const m = new THREE.Mesh(tg, tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); klG.push(m); }
       }
+      if (UNK && !klWin) klPuddles();   // (in winter it snows)
       // chequered start and finish lines, a white line at each checkpoint
       const gq = new GB(true), gw = new GB(), uM = Math.round(w * 2 / 0.8) / 16, W1 = [1, 1, 1];
       for (const s0 of [sStart, sFin]) { const a = atSf(s0 - 0.8, -w), b = atSf(s0 - 0.8, w), c = atSf(s0 + 0.8, w), d = atSf(s0 + 0.8, -w), y = (p) => T.hy[p[3]] + 0.045;
@@ -942,8 +982,9 @@
     const icMerge = (ic, T) => { const b = ic.base, n = b.index ? b.index.count : b.attributes.position.count; cellMerge(ic.map, (L) => L.length / 9 * n, (P) => [].concat(...P), T, 2); };
 
     /* ---- scenery (vertex coloured, 55 m cells, merged as above) ---- */
-    const rkG = UNK ? new Chunks(110, true) : null, rkMat = UNK ? klRockMat(cut) : null, RB1 = rng(5727);
-    const rk = !UNK ? rock : (g, x, y, z, rx, ry, rz, rot, col, R, jit) => { for (let q = 0; q < 63; q++) R(); if (jit > 0.38 && unSlope(x, z) > 1.2) return; klRock(rkG.get(x, z), x, unGround(x, z), z, rx, ry, rz, rot, col, RB1, unGround, jit > 0.38); };   // (Killar's own blocks where World's boulders stood; as many draws of the seeded row as they took: the rest keeps its place; no crags on walls over 50 degrees, where they would stand out like fins: the wall shows its own beds)
+    const rkG = UNK ? new Chunks(110, true) : null, rkMat = UNK ? klRockMat(cut) : null, RB1 = rng(5727); if (UNK) klWet.push(rkMat);
+    const klS = UNK ? [] : null;   // (what stands on the ground: [x, z, radius, kind: 0 a conifer, 1 a broadleaf, 2 a bush, 3 a rock], for the shade at its foot: klShade)
+    const rk = !UNK ? rock : (g, x, y, z, rx, ry, rz, rot, col, R, jit) => { for (let q = 0; q < 63; q++) R(); if (jit > 0.38 && unSlope(x, z) > 1.2) return; klS.push([x, z, Math.max(rx, rz), 3]); klRock(rkG.get(x, z), x, unGround(x, z), z, rx, ry, rz, rot, col, RB1, unGround, jit > 0.38); };   // (Killar's own blocks where World's boulders stood; as many draws of the seeded row as they took: the rest keeps its place; no crags on walls over 50 degrees, where they would stand out like fins: the wall shows its own beds)
     const scen = new Chunks(55), det = scen, ban = new GB(true), ban2 = new GB(true), W1 = [1, 1, 1];   // (det: the flat details on the ground, in the scenery's chunks: no draws of their own; ban: the race's boards, ban2: the signs)
     const fans = [[0.7, 0.13, 0.17], [0.95, 0.95, 0.95], [0.16, 0.2, 0.42], [0.36, 0.5, 0.3], [0.95, 0.95, 0.95], [0.9, 0.62, 0.16], [0.24, 0.26, 0.3], [0.5, 0.3, 0.2], [0.2, 0.42, 0.62], [0.95, 0.5, 0.12]];
     const CR = crowdCtx({ gH: unGround, near: (x, z) => vrNear(x, z).dd, excluded, maxSlope: 0.6, water: (x, z) => vrWater(x, z).e > -4, shirts: fans }), crSoft = new Set();
@@ -1481,7 +1522,7 @@
           const asp = sstep(0.5, 0.66, P.n7(x * 0.8 + 300, z * 0.8)) * (1 - sstep(3050, 3250, A)) * (1 - sstep(0.75, 1.05, sl)) * (UNK ? 0.45 : 1);   // (aspen groves: patches on the gentler, lower slopes)
           const near = hd < NEAR;
           if (c === 2 || (c === 0 && r3 < 0.18) || (c === 4 && r3 < 0.1 && hd < 40)) {   // willow and currant scrub, a lone bush on the meadows and the scree (merged: no draw of their own)
-            if (hd < 70) { const sz = 0.8 + r4 * 1.4, g = scen.get(x, z); API.ROCK_SMOOTH = true; puff(g, x, y + sz * 0.32, z, sz, 0.62, vary(shrubC[Math.floor(r2 * shrubC.length)], RT, 0.16), RT, 0.35, 0.62, 1.12); API.ROCK_SMOOTH = false; nShrub++; }
+            if (hd < 70) { const sz = 0.8 + r4 * 1.4, g = scen.get(x, z); API.ROCK_SMOOTH = true; puff(g, x, y + sz * 0.32, z, sz, 0.62, vary(shrubC[Math.floor(r2 * shrubC.length)], RT, 0.16), RT, 0.35, 0.62, 1.12); API.ROCK_SMOOTH = false; nShrub++; if (UNK) klS.push([x, z, sz, 2]); }
             continue; }
           const sp = r3 < asp * 0.95 ? 1 : 0, shrink = lerp(1, 0.6, sstep(3200, 3500, A)) * (sl > 0.95 ? 0.75 : 1);
           let hgt, wid, col, kind;
@@ -1502,6 +1543,7 @@
             if (kind === 2) { if (alt) hgt *= 1.3; else { hgt *= 0.85; wid = Math.min(wid * 1.1, room / 0.72); } }
             else if (alt && kind !== 3) { tkK[0].add(x, y - 0.15, z, r1 * 70, Math.min(wid, room / 0.4), hgt * 0.9, col); }
             else wid = Math.min(wid, room / 0.5);
+            klS.push([x, z, wid * (kind === 2 ? (alt ? 0.2 : 0.62) : alt ? 0.38 : 0.5), kind === 2 ? 1 : 0]);
             if (kind === 2 && alt) tkK[1].add(x, y - 0.15, z, r1 * 70, wid, hgt, col); else if (kind === 2 || kind === 3 || !alt) tk[kind].add(x, y - 0.15, z, r1 * 70, wid, hgt, col);
           } else tk[kind].add(x, y - 0.15, z, r1 * 70, wid, hgt, col);
           if (sp === 0 && c === 1 && r2 > 0.86 && hd > 6 && hd < 80 && sl < 0.9) {   // a fallen trunk on the forest floor, along the slope's contour (merged)
@@ -1592,6 +1634,9 @@
         for (let s = 14; s < T.len - 14; s += 0.8 / dens) for (const side of [-1, 1]) { const i = T.idx(s), a = RK(), b = RK(), r = RK(), q = RK(); if (dropAt(i, side) || galAt[i] || onBr[i]) continue;
           const [x, z] = onSide(s, side, 0.5 + a * a * 6), sl = unSlope(x, z); if (b > 0.1 + 0.8 * P.n5(x * 5.1 + 3, z * 5.1) * sstep(0.1, 0.6, sl) || sl > 1.3 || vrNear(x, z).dd < 0.35 || excluded(x, z) || vrWater(x, z).e > -3) continue;
           const sc = 0.26 + 0.9 * r * r * r, k = 0.86 + q * 0.26; pk.add(x, unGround(x, z) - 0.03, z, q * 40, sc, sc * (0.7 + b * 0.6), [k, k * 0.97, k * 0.93]); nS++; } }
+      if (UNK && LOD.tier > 0) { const RD = rng(7549);   // (small slabs broken off round the blocks and washed against the trunks by the road)
+        for (const [x, z, r, k] of klS.slice()) { if (k === 2 || (k === 3 && r < 0.45) || vrDist(x, z) > 22) continue;
+          for (let q = k === 3 ? 4 : 2; q > 0; q--) { const a = RD() * TAU, l = (k === 3 ? r * 0.95 : 0.5) + RD() * RD() * 1.6, sc = 0.24 + 0.42 * RD() * RD(), rt = RD() * TAU, c = 0.84 + RD() * 0.28, X = x + Math.cos(a) * l, Z = z + Math.sin(a) * l; if (vrDist(X, Z) < w + 1.2 || onBr[Math.max(0, vrNear(X, Z).i)] || unSlope(X, Z) > 1.1) continue; pk.add(X, unGround(X, Z) - 0.02, Z, rt, sc, sc * 0.9, [c, c * 0.97, c * 0.93]); nS++; } } }
       pk.addTo(root, false);
       for (let s = sStart + 40; s < sFin - 40; s += 9) for (const side of [-1, 1]) {   // a few rocks fallen from the cut onto the mountain side's shoulder (beyond the edge line, clear of the lane)
         const i = T.idx(s); if (dropAt(i, side) || galAt[i] || onBr[i] || RV() > 0.08) continue;
@@ -1631,6 +1676,27 @@
       band(2700, 3000, 2, 2, 0.05, 0.45, null);
       band(1500, 2100, 3, 6, 0.0, 0.35, 0);    // elk on the meadow
       }
+    }
+
+    /* ---- Killar: the shade at the foot of what stands on the ground (klS), baked: no light and no shadow pass of its own. The ground's own colours darker under
+       the crowns (its 5 m cells: free), and by the road a soft dark patch under every tree (brown: its needles and leaves), bush and block, so they sit in the slope (not on NIZKA: the see-through patches
+       cost 7-10 % of the frame there, only the ground's own colours) ---- */
+    if (UNK) {
+      const G = P.G, F = new Float32Array(G.nx * G.nz).fill(1), K = [0.3, 0.3, 0.16, 0.12];
+      if (!klWin) {
+        for (const [x, z, r, k] of klS) { if (k === 3 && r < 1.2) continue; const R = r + (k < 2 ? 3.2 : 2.6), i0 = Math.ceil((x - R - G.x0) / VRC), i1 = Math.floor((x + R - G.x0) / VRC), j0 = Math.ceil((z - R - G.z0) / VRC), j1 = Math.floor((z + R - G.z0) / VRC);
+          for (let j = Math.max(0, j0); j <= Math.min(G.nz - 1, j1); j++) for (let i = Math.max(0, i0); i <= Math.min(G.nx - 1, i1); i++) { const d = Math.hypot(G.x0 + i * VRC - x, G.z0 + j * VRC - z); if (d < R) F[j * G.nx + i] *= 1 - K[k] * sstep(R, r * 0.4, d); } }
+        const f = (x, z) => { const u = clamp((x - G.x0) / VRC, 0, G.nx - 1.001), v = clamp((z - G.z0) / VRC, 0, G.nz - 1.001), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, o = j * G.nx + i; return Math.max(0.58, lerp(lerp(F[o], F[o + 1], a), lerp(F[o + G.nx], F[o + G.nx + 1], a), b)); };
+        for (const m of out.ground.children.concat(klG)) { const p = m.geometry.attributes.position.array, c = m.geometry.attributes.color.array; for (let k = 0; k < p.length; k += 3) { const q = f(p[k], p[k + 2]); c[k] *= q; c[k + 1] *= q; c[k + 2] *= q; } }
+      }
+      const B = new Map(), n = 7, S = [[0.095, 0.07, 0.045, 0.46], [0.09, 0.075, 0.04, 0.36], [0.05, 0.055, 0.035, 0.5], [0.05, 0.045, 0.04, 0.55]];
+      if (LOD.tier > 0 && !klWin) for (const [x, z, r, k] of klS) { if (vrDist(x, z) > 34 || (k === 3 && r < 0.3)) continue; const R = k < 2 ? Math.min(3.4, r * 0.85 + 0.3) : r * 1.3 + 0.25, nn = vrNear(x, z); if (nn.i >= 0 && nn.dd < R * 0.35) continue;
+        const key = Math.floor(x / 160) + ',' + Math.floor(z / 160); let b = B.get(key); if (!b) B.set(key, b = { P: [], C: [], I: [] }); const v = b.P.length / 3, [cr, cg, cb, a] = S[k], h = rpHash(Math.round(x * 7) & 1023, Math.round(z * 7) & 1023) * TAU;
+        b.P.push(x, unGround(x, z) + 0.06, z); b.C.push(cr, cg, cb, a);
+        for (let q = 0; q < n; q++) { const w0 = h + q / n * TAU, l = R * (q % 2 ? 1.12 : 0.92), px = x + Math.cos(w0) * l, pz = z + Math.sin(w0) * l; b.P.push(px, unGround(px, pz) + 0.05, pz); b.C.push(cr, cg, cb, 0); b.I.push(v, v + 1 + (q + 1) % n, v + 1 + q); } }
+      const sm = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }); klAirM.push(sm);
+      for (const b of B.values()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(b.P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(b.C, 4)); g.setIndex(b.I); g.computeBoundingSphere();
+        const m = new THREE.Mesh(g, sm); m.name = 'klSence'; m.matrixAutoUpdate = false; root.add(m); }
     }
 
     /* ---- finish the meshes ---- */
@@ -1724,8 +1790,9 @@
     let dropM = 0; if (T.dropAt) for (let i = 0; i < N; i++) dropM += (T.dropAt[0][i] | T.dropAt[1][i]) * T.ds;
     const onDeck = (x, z) => { const n = vrNear(x, z), i = n.i; if (i < 0 || !(onBr[Math.max(0, i - 1)] || onBr[Math.min(N - 1, i + 1)])) return false;   // (the bridge's bare concrete deck and 2 m past its edges: no grit, stones or grass on it)
       const lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; return Math.abs(lat) < (lat > 0 ? T.br[i] : T.bl[i]) + 2; };
+    const tlaM = UNK ? Object.assign(unSharp(pkGroundMat()), { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, userData: { tla: true } }) : null; if (UNK) klWet.push(tlaM);
     const tla = UNK && API.chaseBt && API.chaseBt.fadeSoil ? API.chaseBt.fadeSoil(root, { mix: 0.9, tone: unGCol,   // (the patches by the road: a soft edge, a colour near the ground's and its grain; the user's decision of 23. 12. 2026)
-      mat: Object.assign(unSharp(pkGroundMat()), { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, userData: { tla: true } }) }) : null;
+      mat: tlaM }) : null;
     const rob = (i, lat) => { const P = vp[lat > 0 ? 1 : 0][i], o = Math.abs(lat); if (o <= w) return 0; let a = w, b = 0;   // (the verge as drawn, m over the road at i, lat from its middle; null past it: the ground itself)
       for (const [c, d] of P) { if (o <= c) return lerp(b, d, (o - a) / Math.max(0.01, c - a)); a = c; b = d; } return null; };
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root: new THREE.Group(), out: { matV: out.matV } }, 'killar', { gH: unGround, slope: unSlope, bad: onDeck, tla, rob });   // (the roadside ground for the chase camera: js/world-chase-bt13.js)
@@ -1734,7 +1801,7 @@
     if (FL && FL.length) { for (const c of FL) out.ownTex.push(c.full, c.lo);   // (both shapes freed with the scenery: Render finds only the one hung at the switch)
       const prev = out.dyn.afterCam; out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); farLoRun(FL, cam); }; }
     const AIR = UNK ? { value: new THREE.Vector3(0.17, 150, 192) } : null;   // (per km; the plants melt away between these two distances)
-    if (UNK) { const own = new Set([aMat, lMat, sMat, gMat, rMat, tMat, rkMat]); root.traverse(o => { for (const m of [].concat(o.material || [])) { const k = m && m.fog && m.customProgramCacheKey ? m.customProgramCacheKey() : ''; const pl = /^(ouCut|tuftWindCut)$/.test(k); if (pl || own.has(m) || /^(pkGround2-killar|klCreek)/.test(k)) klAir(m, AIR, pl); } }); }
+    if (UNK) { const own = new Set([aMat, lMat, sMat, gMat, rMat, tMat, rkMat, ...klAirM]); root.traverse(o => { for (const m of [].concat(o.material || [])) { const k = m && m.fog && m.customProgramCacheKey ? m.customProgramCacheKey() : ''; const pl = /^(ouCut|tuftWindCut)$/.test(k); if (pl || own.has(m) || /^(pkGround2-killar|klCreek)/.test(k)) klAir(m, AIR, pl); } }); }
     if (UNK) out.ownTex.push(klGround(), klCliff(), klPat(), klTurf(), klBlades());   // (kept between the builds, but in the uniforms, where Render does not look: off the GPU with the scenery, up again at the next build)
     if (UNK) Object.defineProperty(out.dyn, 'irFar', { configurable: true, enumerable: true, get: () => undefined, set(V) { Object.defineProperty(out.dyn, 'irFar', { configurable: true, enumerable: true, writable: true, value: V && V.mesh && V.P0 && V.rim ? klValley(V, T.def, AIR, out.ownTex) : V }); } });   // (js/world-dolina-bt.js hands the view over the edge over after this build: klValley draws it)
     return out;

@@ -105,3 +105,32 @@ Vprašanja za uporabnika (slika: `docs/slike/killar/faza3-dez-noc.webp`; zgoraj 
 
 1. **Dež: bel rob bližnjega pobočja in dreves pred temnejšo dolino.** Megla je v dežju polna pri ~164 m (suho 231 m), dolina za njo pa dobi največ 40 % meglice. Poskus z 90 % meglice na dolini je skoraj enak, zato to ni rešitev. A pusti (priporočeno); B v dežju za Killar redkejša bližnja megla (polna dlje od ceste; spremeni vidljivost, ne vožnje; še ni preizkušeno). **Odgovor uporabnika 24. 12.: B.** Megla v polnem dežju sega od 80 do 328 m (prej 40–164 m): `near` 1,64 in `far` 1,6 v `LOOK.killar`, `js/world-dez.js`; samo Killar in samo dež, suho in vožnja nespremenjena. Daljni rez kamere je sledil suhi megli (~245 m) in bi v redkejši megli odrezal pobočja pri približno dveh tretjinah meglice; v dežju zdaj sega do konca dežne megle (+40 m, isti `js/world-dez.js`, samo proge z redkejšo dežno meglo, torej Killar). Meritev v dežju (nizka raven, avto stoji, vsakih 100 m, 45 mest): klici risanja povprečno 125, največ 177 (0 m; prej 118 in 165); oglišča povprečno 325 tisoč, največ 483 tisoč (4300 m; prej 305 in 448 tisoč); pod mejama 300 in 900 tisoč. Slike prej/potem pogledane na 11 mestih (200–4200 m, vsakih 400 m, kamera za avtom): drevesa in pobočje pod cesto so zdaj temni in razločni namesto belih, praznin na robu sveta ali doline ni; na 3400 m je levo ob cesti viden svetlejši del bližnjega pobočja z ostrim robom (bil je že prej, zdaj je bolj razločen). Dež ponoči in vožnja med mesti nista pogledana.
 2. **Noč: snop žarometov ponekod skoraj ves izgine v cesto** (2150, 2350 m) ali ga odreže rob vozišča (200 m). Vzrok ni dokazan (morda nagib avta na posnetku, ki je postavljen, ne odpeljan). A pusti; B posebna naloga za žaromete, ker je koda skupna vsem progam.
+
+### Nov videz (25. in 26. 12. 2026, veja `proge/killar-videz-2512`)
+
+Os, višine, širina, trki in vožnja so nespremenjeni.
+
+- **Pogled čez rob**: dolina ima svoj material (`klValley`): gozd iz krošenj, skalne plasti, suhi travniki, melišča in reka po ESA WorldCover in Copernicus DEM. Bližnji svet ima isti zrak kot dolina (`klAir`), v dežju je dolina temnejša.
+- **Tla ob cesti**: prah, skrilaste plošče, suha trava; delež ruše po razredih WorldCover (`klTurf`). Stene in skale v plasteh skrilavca, potok med balvani, melišče in listavci v izmerjenih barvah.
+- **Zima in jesen**: pozimi sneg tudi na strmejši travi in v dolini, jeseni brez zelenega tona.
+- **Popravki**: živali spet na svojih mestih, beton mostu z ostrim robom in prahom, teksture in oblike se ob menjavi proge sprostijo, dolina dela tudi brez WebGL2.
+
+### Krog 3: svetloba, sence, drobni detajli (27. 12. 2026, veja `proge/killar-videz3-2712`)
+
+Spremenjen je samo `js/world-killar.js`. Novega vira ni: senčenje in luže sledijo legi dreves, skal in reliefu ceste, ki so že v progi. Slike (levo prej, desno potem): veja `slike/killar-2712`.
+
+- **Iglavci** (`klTier`): konice vej so svetlejše, zareze med njimi temnejše, notranjost pod naslednjim nadstropjem temna, spodnja nadstropja bolj v senci; krošnja je obla, prej iz ravnih ploskev. Barvni ton je isti, oglišč je enako.
+- **Senca ob vznožju** (`klS`): tla pod drevesi in ob velikih skalah so temnejša (barva tal, brez dodatnega risanja). Na SREDNJI in VISOKI je do 34 m od osi ceste še mehka temna lisa pod vsakim drevesom, grmom in skalo; na NIZKI je ni, ker je vzela 7–10 % časa sličice. Temnejši je tudi pregib, kjer se pobočje dvigne od ceste. Pozimi teh senc ni: barva tal določa, kje leži sneg, lise pa so bile na snegu videti umazane.
+- **Drobir**: majhne plošče skrilavca ob skalah in deblih do 22 m od ceste (samo SREDNJA in VISOKA).
+- **Dež** (`klPuddles`, `dyn.wet`): luže na najnižjih mestih reliefa ceste, najmanj 11 m narazen, nobene na mostu in pozimi; cesta se blešči, tla so temnejša. Luže so samo za oko, oprijem jih ne pozna.
+
+Izmerjeno (isti računalnik, programsko risanje, avto pri miru; mediana dveh meritev, ms pri 500 / 1470 / 2680 / 4095 m):
+
+| | prej | potem |
+|---|---|---|
+| NIZKA, suho | 262 / 264 / 165 / 207 | 277 / 256 / 162 / 189 |
+| NIZKA, klici risanja | 125–129 / 100 / 105 / 81–83 | 127–129 / 100 / 105 / 81 |
+| NIZKA, dež, oglišča (tisoč) | 314 / 329 / 211 / 226 | 322 / 337 / 218 / 233 |
+| VISOKA, suho (ena meritev) | 407 / 466 / 578 / 427 | 413 / 455 / 592 / 442 |
+
+Razlike so v mejah raztrosa med meritvami (posamezna do 20 %). Pomnilnik po trikratni menjavi Killar in Jezero je stalen (NIZKA 128 oblik in 47 tekstur, SREDNJA 144 in 47).
