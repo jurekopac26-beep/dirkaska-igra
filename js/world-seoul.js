@@ -161,13 +161,17 @@
     const tiles = [];
     for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) { const on = nrTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; tiles.push(ti, tj, on); }
 
-    /* ---- the road: asphalt in sections, the white edge lines (no dashes between the lanes: the user's choice), the zebra crossings, the start's line and the finish's
+    /* ---- the road: asphalt in sections (the park's stretch dark red), the yellow edge lines (both the user's choice of 27. 12. 2026, 674 B and
+       675 B; no dashes between the lanes: the user's choice), the white zebra crossings, the start's line and the finish's
        chequered line ---- */
     const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }); out.asphaltMat = aMat;
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true });
-    const RC = 128, tileL = 8, secT = new Float32Array(N), WL = [0.9, 0.9, 0.86];
+    const RC = 128, tileL = 8, secT = new Float32Array(N), WL = [0.9, 0.9, 0.86], YL = [0.95, 0.7, 0.13];
+    // the dark red asphalt of the park's bus road (RDEC: its tint; from and to, metres after the start: an assumption, the photograph shows only that the
+    // road is red, not where it begins and ends); a clean joint across the road at both ends, as between two pavings
+    const RDEC = [1, 0.585, 0.49], RED0 = 240, RED1 = 2550, redAt = (i) => { const s = i * ds - sStart; return s >= RED0 && s <= RED1; };
     for (let i0 = 0, k = 0; i0 < N; k++) { const n = 30 + Math.floor(crH(k, 3, 71) * 50), t = 0.9 + crH(k, 5, 71) * 0.14; for (let i = i0; i < Math.min(N, i0 + n); i++) secT[i] = t; i0 += n; }
-    const shade = (i, o, w) => { const rl = T.rl[i]; let k = (0.78 - 0.1 * Math.exp(-((o - rl) * (o - rl)) / 5)) * secT[i]; if (Math.abs(o) > w * 0.9) k -= 0.04; return [k, k, k * 1.02]; };
+    const shade = (i, o, w) => { const rl = T.rl[i]; let k = (0.78 - 0.1 * Math.exp(-((o - rl) * (o - rl)) / 5)) * secT[i]; if (Math.abs(o) > w * 0.9) k -= 0.04; return redAt(i) ? [k * RDEC[0], k * RDEC[1], k * 1.02 * RDEC[2]] : [k, k, k * 1.02]; };
     /* ---- the verges between the asphalt and the blocks and a little beyond: a concrete kerb, then the ground's own colours (the woods' floor,
        the lawns, the town's paving), lifted onto the ground where it rises ---- */
     const vergeRow = (i, side) => {
@@ -195,7 +199,7 @@
       }
       for (const si of [0, 1]) for (const run of tek(si, 2, c0, Math.min(c0 + RC, N - 1))) {   // (the edge lines, open at the side roads' mouths)
         let pl = -1;
-        for (const f of run) { const w = wAtF(f), l = gl.row(si ? [PtF(f, w - 0.38, 0.034), PtF(f, w - 0.22, 0.034)] : [PtF(f, -w + 0.22, 0.034), PtF(f, -w + 0.38, 0.034)], [WL, WL]); if (pl >= 0) gl.link(pl, l, 0, 1); pl = l; }
+        for (const f of run) { const w = wAtF(f), l = gl.row(si ? [PtF(f, w - 0.38, 0.034), PtF(f, w - 0.22, 0.034)] : [PtF(f, -w + 0.22, 0.034), PtF(f, -w + 0.38, 0.034)], [YL, YL]); if (pl >= 0) gl.link(pl, l, 0, 1); pl = l; }
       }
       addM(gr, aMat); addM(gl, lMat);
     }
