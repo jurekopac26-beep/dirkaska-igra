@@ -40,6 +40,15 @@ try {
   const hs = await page.evaluate(() => World.ext.koli.houses.map(q => { let m = 1e9; q.forEach((p, k) => { const e = q[(k + 1) % q.length], n = Math.ceil(Math.hypot(e[0] - p[0], e[1] - p[1]) * 2);
     for (let j = 0; j < n; j++) { const v = World.api.vrNear(p[0] + (e[0] - p[0]) * j / n, p[1] + (e[1] - p[1]) * j / n); if (v.i >= 0) m = Math.min(m, v.dd); } }); return +m.toFixed(2); }));
   T.check(`the ${hs.length} houses stand at least 1.5 m behind the barrier (${hs.join(', ')} m)`, hs.length === 8 && hs.every(d => d >= 1.5));
+  // the seventh round: the cliff lines as unbroken walls: neighbouring stations close together, the top without steps, nothing nearer than 1.5 m to the
+  // barrier, and the one right of the road at ~3570-3600 m a single piece
+  const zid = await page.evaluate(() => { const A = World.api, T = A.T, Z = World.ext.koli.plan.zid; return Z.map(st => { let gap = 0, step = 0, near = 1e9, high = 0, m0 = 1e9, m1 = -1e9;
+    st.forEach((p, k) => { const v = A.vrNear(p[0], p[1]); if (v.i >= 0) { near = Math.min(near, v.dd); const m = v.i * T.ds - T.startS; m0 = Math.min(m0, m); m1 = Math.max(m1, m); } high = Math.max(high, p[5] - p[4]);
+      if (k) { const q = st[k - 1]; gap = Math.max(gap, Math.hypot(p[0] - q[0], p[1] - q[1])); if (k > 5 && k < st.length - 5) step = Math.max(step, Math.abs(p[5] - q[5])); } });
+    return { n: st.length, gap, step, near, high, m0, m1 }; }); });
+  T.check(`the ${zid.length} cliff walls have no gap and no step (${zid.map(z => `${z.m0.toFixed(0)}-${z.m1.toFixed(0)} m: ${z.n} stations, ${z.gap.toFixed(2)} m apart, top ${z.step.toFixed(2)} m, ${z.near.toFixed(1)} m behind the barrier`).join('; ')})`,
+    zid.length >= 3 && zid.every(z => z.gap < 2.2 && z.step < 0.7 && z.near > 1.5 && z.high > 1.2));
+  T.check('the wall right of the road at 3580-3600 m is one piece', zid.filter(z => z.m0 < 3602 && z.m1 > 3578).length === 1);
   // the sixth round: the plain houses of the map (VAS): each wing behind the barrier, one ruin, and no ski-run nets (only cross-country tracks come to the road)
   const vas = await page.evaluate(() => [...World.ext.koli.vas, { q: [World.ext.koli.osm.rusevina], ruin: true }].map(H => { let m = 1e9; for (const q of H.q) q.forEach((p, k) => { const e = q[(k + 1) % q.length], n = Math.ceil(Math.hypot(e[0] - p[0], e[1] - p[1]) * 2);
     for (let j = 0; j < n; j++) { const v = World.api.vrNear(p[0] + (e[0] - p[0]) * j / n, p[1] + (e[1] - p[1]) * j / n); if (v.i >= 0) m = Math.min(m, v.dd); } }); return { m, ruin: !!H.ruin, wings: H.q.length, bad: H.q.some(q => q.length !== 4) }; }));

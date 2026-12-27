@@ -264,7 +264,7 @@ Samo narisano: potek, širine, podlaga in fizika so nespremenjeni. Točke poti, 
 
 **Testi**: `tests/koli.test.js` 14 od 14 preverjanj, `tests/browser/koli.test.mjs` 13 od 13, `perf` za Koli v mejah; `test:related` 117 od 118. Pade `golden` (7 voženj na Koliju); prstni odtisi vseh 7 so enaki kot na izhodišču `dc7568e0d`. V brskalniku na Koliju padeta še `world` (primerjava z golden, rdeča že v drugem krogu) in `cesta`: 10 stranskih cest namesto pričakovanih 9 in 18 oglišč pešpoti (ne smučine) pri (−157, 1311) nad stransko cesto, na izhodišču enako; oglišča so odpravljena v popravku spodaj.
 
-**Ostane**: videz cerkve po prenovi, center narave pri 3910 m in zid (čakajo odločitev); ustje Kolintie med cesto in ograjo (podlaga igre je tam sneg), pot 628041080 in pločnik nad ~3536 m (med cesto in ograjo ni prostora), stopnice 835590514, zabojnik na stranski cesti pri ~118 m (node 13108452304), redkejši gozd.
+**Ostane**: videz cerkve po prenovi, center narave pri 3910 m (čakata odločitev; zid je rešen v krogu Videz7); ustje Kolintie med cesto in ograjo (podlaga igre je tam sneg), pot 628041080 in pločnik nad ~3536 m (med cesto in ograjo ni prostora), stopnice 835590514, zabojnik na stranski cesti pri ~118 m (node 13108452304), redkejši gozd.
 
 ## Različica za `main` brez skupnih datotek (26. 12. 2026, naloga K535)
 
@@ -311,7 +311,7 @@ Samo videz: potek, širina in vožnja so nespremenjeni. Vir vseh vrstic: OSM © 
 | kaj | vir | zdaj v igri |
 |---|---|---|
 | rdeča stena pri 2400 m levo | way 253763486 (`building=yes`, brez višine, nadstropij in barve) | pritlična hiša z dvema zamaknjenima kriloma in snežno streho; prej 3 naključna nadstropja v živo rdeči |
-| 68 navadnih hiš v naselju in ob cesti | obrisi `building`; hiše z oznako ob cesti imajo `building:levels=1` (way 628041076, 185010165, 185010013), hotel 2 (185010010) | eno nadstropje, dvokapnica s snegom, 5 hiš po krilih; prej naključno 2–4 nadstropja. Višina 3 m in ena etaža pri neoznačenih sta **ocena** |
+| 68 navadnih hiš v naselju in ob cesti | obrisi `building`; hiše z oznako ob cesti imajo `building:levels=1` (way 185010165; poleg nje še lopa 628041076 in trgovina 185010013, ki nista hiši), hotel 2 (185010010) | eno nadstropje, dvokapnica s snegom, 5 hiš po krilih; prej naključno 2–4 nadstropja. Višina 3 m in ena etaža pri neoznačenih sta **ocena**, oprta na en sam označen primer hiše; med 68 so tudi šola (185010171), vrstne hiše in restavracija (185010014), kjer je eno nadstropje prav tako **ocena** |
 | barve hiš | v viru jih ni | zamolkla rdeča, oker, les, siva: **ocena** |
 | ruševina pri 356 m levo | way 399346589 (`building=ruins`) | nizki podrti zidovi brez strehe, sneg med njimi; prej je ni bilo. V igri 3 m dlje od ceste, ker bankina seže v obris; višina zidov (0,5–1,3 m) je **ocena** |
 | oranžne varovalne mreže | ob cesti so samo tekaške proge (`piste:type=nordic`: way 335423501, 880346239, 50436999, 330713292, 330713291); smučišča (`downhill`) so od pregrade najmanj ~35 m | mrež ni več (prej na 10 mestih, npr. 1900 in 3050 m). Mreža za gledalce pri 3450 m je del dneva dirke in ostane |
@@ -329,3 +329,30 @@ Samo videz: potek, širina in vožnja so nespremenjeni. Vir vseh vrstic: OSM © 
 **Slike** prej in potem (350, 1900, 2400 m, za avtom): veja `slike/koli-videz6-2612`, mapa `koli-videz6/`; uporabnikov »ok« še ni potrjen.
 
 **Testi** (oddaja K694): `test:related` 25 od 25; `koli` (16 preverjanj, dve novi za hiše in ruševino, eno za mreže), `cesta` (56), `sever`, `ograje`, `ljudje`, `world2`, `perf`, `gfx`–`gfx6`, `atlas-telefon`, `kariera-atlas` zeleni; `golden --only=koli` 7 od 7 enakih. `world` je rdeč samo proti goldnu (835 mrež), pričakovano. `menu`, `menu-2`, `menu-3` tu niso tekli (meni ni spremenjen).
+
+## Videz7: zid po pobočju, skale, svetloba (27. 12. 2026, naloga K772)
+
+Samo videz: potek, višine, širina in vožnja so nespremenjeni. Lege: OSM © OpenStreetMap contributors, ODbL, in višine igre. Fotografij s prosto licenco tokrat ni bilo mogoče odpreti (strežnik Wikimedia Commons iz okolja seje ni dosegljiv), zato so **vse barve in višine skal ocena**.
+
+| kaj | vir | zdaj v igri |
+|---|---|---|
+| zid desno pri 3572–3604 m (odločitev uporabnika: en povezan zid) | `natural=cliff` | en neprekinjen zid 1,4 m, ki gre po pobočju, na vrhu sneg; prej vrsta ločenih kosov. V zemljevidu je to **skalni rob, ne betonski zid**, zato je siv kot skala; snov in odtenek sta **ocena** |
+| skalni robovi pri 3452–3488 m desno, 3704–3740 m levo, 3927–3931 m | `natural=cliff` | isti povezani zid; kamni in drevesa iz naključne zasaditve na njem se ne rišejo |
+| oporni zid ob hotelu pri ~4037 m | way 290139303 | sklenjeni vogali in en raven vrh; višina 1,6 m nad najvišjo točko tal je **ocena** |
+| skale v pobočju | lege kot prej | nižje in daljše, na strmini ne štrlijo več kot kupi plošč; temnejše sive |
+| center narave pri 3890 m, koča pri 3560 m in druge hiše | obrisi `building` | betonski podstavek se vidi samo 0,5 m, stena gre s tlemi navzdol; prej do več metrov betona (**ocena**) |
+| oker hiše | barve v viru ni | malo manj živ odtenek (**ocena**) |
+| svetloba | sonce kot v Videz5 | moč sonca 1,3 namesto 1,6 (`sunI`): sneg na soncu ni več povsem bel in brez površine (**ocena**, ena številka v `js/tracks/koli.js`) |
+
+| čas slike na NIZKI (mediana, avto stoji, ista naprava, programsko risanje) | prej | zdaj |
+|---|---|---|
+| 600 m | 201,1 ms | 206,5 ms |
+| 2370 m | 189,5 ms | 186,0 ms |
+| 3575 m | 234,4 ms | 231,3 ms |
+| 3700 m | 202,4 ms | 206,8 ms |
+
+**Ostaja v skupnih datotekah** (`js/world-gore.js` in drugje, ne spremenjeno): beli žarki v snegu znotraj ovinka pri 3700 m, vidni rob traku stranske ceste pri 3545–3570 m levo, ustja stranskih cest kot siv pesek (1800, 1900, 2300, 2500 m), konec nasipa pri 1900 m, oglate krošnje. Strmo pobočje desno pri 3575–3590 m je na soncu še vedno precej enolično.
+
+**Slike** prej in potem (2370, 3575, 3700, 3890 m, za avtom, suho in dež): veja `slike/koli-2712`, mapa `koli-videz7/`; uporabnikov »ok« še ni potrjen.
+
+**Testi**: `golden --only=koli` 7 od 7 enakih; drugi v teku.
