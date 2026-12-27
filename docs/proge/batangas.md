@@ -131,5 +131,9 @@ Dirkališče na planoti province Batangas južno od Manile pri Rosariu, v pravi 
   - *Razporeditev je **ocena**:* karta višine krošenj pove samo, kje rastje je, ne pa vrste.
   - *Izris* (`perf.test.mjs`, telefon, NIZKA, isti stroj): prej 226 klicev (največ 255) in 781 tisoč oglišč (največ 833); potem 228 (259) in 782 (833). Meja je 837 tisoč.
   - *Slike pred/po:* veja `slike/batangas-2712` (`k4b-*`). *Golden:* potreben za `batangas`.
+- **Posodobitev 27. 12. 2026 (tla ob ograji, odločitev uporabnika 678 = A):** samo narisana tla v `js/world-batangas.js` (`btPad`, `FLAT`); os, višina vožnje, ograje, trki in oprijem so enaki.
+  - Mreža terena ima celice 8 m, zato je visok vogal za ograjo dvignil tudi tla pred njo in avto je bil tik ob ograji videti pogreznjen. Vogali do 4 m za ograjo so zdaj pod višino ceste: desno 1100–1132, 1200–1268, 1300–1348, 1412–1448 in 1552–1576 m, levo 1336–1376 m. Kjer je bližje ograja drugega kraka, ostane teren enak.
+  - Avto tik ob ograji (1336 točk): nad 0,15 m pogreznjen prej v 45, zdaj v 7 točkah. Ostane 748 m desno 0,21 m, 1264 m desno 0,32 m, 428 m levo 0,18 m; pri 580–592 m desno je to tribuna, ne teren.
+  - Zadnje vrstice betona za boksi so dvignjene za 0,5 m, da spuščen teren ob njih ne odpre špranje.
 - **Viri raziskave:** Copernicus DEM GLO-30 (ploščice N13–N14, E120–E121), ESA WorldCover 2021, © OpenStreetMap (ODbL 1.0); vsi so že v »Zaslugah« v `README.md`.
 - **Table razdalj pred ovinki** (300, 200, 100 m; `tableEnkrat` v `js/world-batangas.js`): en niz na ovinek in nobene table čez drug počasen ovinek; ostane 11 od 21 tabel skupnega graditelja (3 podvojene, 7 čez sosednji ovinek). Tri ob široki asfaltni coni (200 m pri 1.070 m, 300 in 200 m pri 3.038 in 3.138 m) stojijo tik ob stezi, 3,4 m od asfalta, in ne pri ograji (O-23-17). Ostala scena, rob trka in vožnja so enaki.

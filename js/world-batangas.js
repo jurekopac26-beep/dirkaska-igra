@@ -297,7 +297,7 @@
     const T = API.T; let prev = -1;
     yard.forEach(([i, w], n) => {
       if (!w) { prev = -1; return; }
-      const row = YD.map((e, k) => { const l = T.br[i] + YD[0] + (e - YD[0]) * (w - YD[0]) / (YD[6] - YD[0]), x = T.px[i] + T.nx[i] * l, z = T.pz[i] + T.nz[i] * l; return [x, btTop(x, z) + YH[k], z]; });
+      const row = YD.map((e, k) => { const l = T.br[i] + YD[0] + (e - YD[0]) * (w - YD[0]) / (YD[6] - YD[0]), x = T.px[i] + T.nx[i] * l, z = T.pz[i] + T.nz[i] * l; return [x, btTop(x, z) + YH[k] + (k < 2 && n > yard.length - 9 ? 0.5 : 0), z]; });   // (its last rows: over the edge of the garages' pad, the ground beside it lowered by FLAT)
       const cs = row.map((e, k) => { const v = 0.94 + 0.12 * BT_P.n4(e[0] * 1.3 + 70, e[2] * 1.3 - 30), ed = k === 6 || !n || n === yard.length - 1 ? 0.86 : 1; return [0.84 * v * ed, 0.83 * v * ed, 1 * v * ed, 1]; });   // (pale concrete, nearly white: Sentinel-2, 10 m, since 2024)
       const r = rb.row(row, cs, row.map(e => [e[0] / 8, -e[2] / 8])); if (prev >= 0) rb.link(prev, r, 0, 6); prev = r;
       const m = row[3]; late.push([m[0], m[2], 13]);
@@ -373,7 +373,7 @@
   // the higher one, so its slope lay up to 0.2 m over the lower road's right kerb. the ground there now starts 0.1 m under the lower road and rises from its barrier
   function btPad(pad0) {
     const LOW = [2640, 2670];
-    const FLAT = [[1100, 1132, 1], [1200, 1268, 1], [1300, 1348, 1], [1412, 1448, 1], [1552, 1576, 1], [1336, 1376, -1]].map(([a, b, s]) => [API.T.idx(API.T.startS + a), API.T.idx(API.T.startS + b), s]);
+    const FLAT = [[1100, 1132, 1, 4], [1200, 1268, 1], [1300, 1348, 1], [1412, 1448, 1], [1552, 1576, 1], [1336, 1376, -1]].map(([a, b, s, o = 0.5]) => [API.T.idx(API.T.startS + a), API.T.idx(API.T.startS + b), s, o]);
     const T = API.T, mod = (v) => ((v % T.len) + T.len) % T.len, FROM = -300, SPAN = 480;   // (the straight and its two ends: -300 ... 180 m from the start line)
     const i0 = T.idx(T.startS + LOW[0]), i1 = T.idx(T.startS + LOW[1]), low = (x, z, h) => {
       for (let i = i0; i <= i1; i++) {
@@ -392,11 +392,14 @@
       return lerp(h, p, sstep(2, 9, dd));
     }
     // FLAT: the terrain's cells are 8 m, so a high corner behind the barrier lifts the ground before it too, up to 0.9 m over the height the
-    // car drives at (the road's own, T.hy). a corner up to 4 m behind the barrier stays under that road, then the land rises steeply (2 m per m)
+    // car drives at (the road's own, T.hy). a corner up to 4 m behind the barrier stays under that road, then the land rises steeply (2 m per m).
+    // not where another leg's barrier is nearer (0.56-0.76 km, up to 2 m higher, 4-7 m between the barriers): its own verge would fall away
+    // (o: the metres by which it may be nearer)
     function flat(x, z, h) {
-      for (const [i0, i1, s] of FLAT) for (let i = i0; i <= i1; i++) {
+      const near = nrNear(x, z).dd;
+      for (const [i0, i1, s, o] of FLAT) for (let i = i0; i <= i1; i++) {
         const dx = x - T.px[i], dz = z - T.pz[i]; if (Math.abs(dx * T.tx[i] + dz * T.tz[i]) > T.ds) continue;
-        const l = (dx * T.nx[i] + dz * T.nz[i]) * s, dd = l - (s > 0 ? T.br[i] : T.bl[i]); if (l > 0 && dd < 24) h = Math.min(h, T.hy[i] - 0.2 + 2 * Math.max(0, dd - 4));
+        const l = (dx * T.nx[i] + dz * T.nz[i]) * s, dd = l - (s > 0 ? T.br[i] : T.bl[i]); if (l > 0 && dd < 24 && dd < near + o) h = Math.min(h, T.hy[i] - 0.2 + 2 * Math.max(0, dd - 4));
       }
       return h;
     }
