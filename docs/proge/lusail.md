@@ -49,3 +49,8 @@ Dirkališče v ravni obalni puščavi severno od Dohe pri novem mestu Lusail, v 
   - robniki so obrabljeni: ob stezi temne sledi gume, na barvi odkruški do betona, v zunanjem kotu prah; slika robnika se ponovi šele na 16 m (prej na 2 m);
   - na strehah in drugih svetlih vodoravnih ploskvah je tanka, komaj opazna plast prahu; stene, barve sedežev in črte ob stezi ostanejo čiste;
   - klici risanja in oglišča ostanejo enaki kot v krogu 4.
+- **Druga primerjava z resničnostjo** (27. 12. 2026, krog 6; samo slika, vožnja enaka; `luPalmLight` v `js/world-lusail.js`):
+  - datljeve palme ob stezi (do 70 m) so v mraku in ponoči od spodaj osvetljene zeleno, kot na fotografiji iz leta 2021 (vir v `docs/zasluge/lusail.md`). Najmočnejša je luč nizko na deblu, z ene strani, proti krošnji pojema. Fotografija kaže en odsek; da so tako osvetljene vse palme ob stezi, je **domneva**. Barva reflektorjev in noč kot celota se ne spremenita, čez dan je slika enaka;
+  - beli ločni most čez ciljno ravnino s fotografij 2013 in 2016 ni v današnjem OpenStreetMap (posnetek 27. 12. 2026), zato ga ni tudi v igri;
+  - peš mostovi za glavno tribuno in skulpture (OSM) so skriti kameri za avtom ali pa ni podatka o višini in obliki: niso dodani;
+  - fotografije s prosto licenco po prenovi 2023 nismo našli; klici risanja in oglišča ostanejo enaki kot v krogu 5.

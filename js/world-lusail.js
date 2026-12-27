@@ -242,9 +242,32 @@
   // instances, its geometry swapped each frame: luLod, World.update's dyn.ext), as those 70 m off the road seen from it; its shadow with it
   // (NIZKA's coarse shadow copy as it was)
   const LU_LOD = 120;
+  // the date palms by the track at night: a green light at the foot of each (a photograph of 2021, docs/proge/lusail.md), strongest low on the
+  // trunk and on the lamp's side of it, fading into the crown, no two alike. Glow of the palm's own surface by its height (told
+  // from the shade trees by the instance's proportions: a palm is taller than wide); no lamp, no mesh, no draw call. By day uLuP is 0 (out.nightK, from Render's litWindows)
+  function luPalmLight(m, out) {
+    const u = { value: 0 }, prev = out.nightK;
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uLuP = u;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uLuP; varying float vLuP;').replace('#include <project_vertex>', `#include <project_vertex>
+        vLuP = 0.0;
+        #ifdef USE_INSTANCING
+          if (uLuP > 0.0 && length(instanceMatrix[1].xyz) > length(instanceMatrix[0].xyz)) {
+            float own = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453), up = clamp(position.y, 0.0, 1.0);
+            float side = up > 0.7 ? 0.8 : 0.3 + 0.7 * max(0.0, normal.x * 0.8 + normal.z * 0.6);
+            vLuP = uLuP * (0.4 + 0.6 * own) * side * mix(0.85, 0.2, sqrt(up));
+          }
+        #endif`);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLuP;')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(0.02, 0.95, 0.46) * diffuseColor.g * 2.4 * vLuP;');
+    };
+    m.customProgramCacheKey = () => 'luPalm';
+    out.nightK = (k) => { if (prev) prev(k); u.value = k; };
+  }
   function luLoneTrees({ root, exclPush, excluded, out }, st) {
     const tr = (API.T.def.sk || {}).tr || [], R = rng(9319), mat = new THREE.MeshLambertMaterial({ vertexColors: true });
-    const ch = [[0, false], [1, false], [0, true], [1, true]].map(([k, far]) => new IChunks(luTreeGeo(k, far), mat, far ? 512 : 128));   // (in chunks: those behind the camera not drawn)
+    const matF = API.ownRnd(() => new THREE.MeshLambertMaterial({ vertexColors: true })); luPalmLight(mat, out);   // (matF: those farther off, not lit)
+    const ch = [[0, false], [1, false], [0, true], [1, true]].map(([k, far]) => new IChunks(luTreeGeo(k, far), far ? matF : mat, far ? 512 : 128));   // (in chunks: those behind the camera not drawn)
     const old = [0, 1].map(() => ({ map: new Set(), gone: new Set() }));   // (the full ones' chunks as they were, 384 m: how many names they took)
     for (let k = 0; k + 1 < tr.length; k += 2) {
       const x = tr[k], z = tr[k + 1], kind = (k >> 1) % 7 === 3 ? 1 : 0, nn = nrNear(x, z), r1 = R(), r2 = R(), r3 = R();
