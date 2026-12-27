@@ -94,10 +94,14 @@ Monte Carlo je zamrznjena proga, ki jo veja izrecno vključi: ali dobi novo svet
 | Chapman's Peak, Južna Afrika (800 m) | NIZKA, dan | [prej / potem](svetloba/chapman-800m-nizka.webp) |
 | Zürich, Švica (1500 m) | NIZKA, dan | [prej / potem](svetloba/zurich-1500m-nizka.webp) |
 | Zürich, Švica (400 m) | NIZKA, dan | [prej / potem](svetloba/zurich-400m-nizka.webp) |
-| Monte Carlo, Monako (1200 m) | zamrznjena, vključena v vejo: odločitev uporabnika | [prej / potem](svetloba/monaco-1200m-dan.webp) |
+| Monte Carlo, Monako (1200 m) | stara različica proge, nova luč (odločitev uporabnika: povsod) | [prej / potem](svetloba/monaco-1200m-dan.webp) |
 | Jezero Ring (600 m) | zamrznjena: brez razlike | [prej / potem](svetloba/jezero-600m-zamrznjena.webp) |
 | Zürich, Švica (700 m) | dež, popravek luž: `main` s svežnjem 4, pred popravkom, po popravku | [trije izrezi](svetloba/zurich-700m-luze-popravek.webp) |
 | Koror, Palau (700 m) | dan, popravek sence palme: pred, po | [prej / potem](svetloba/koror-700m-palma-popravek.webp) |
+| Monte Carlo, Monako (nova različica, #2395) | 700 in 1900 m: dan, noč, dež, NIZKA (vrste); levo #2395, desno #2395 z novo lučjo | [plošča](svetloba/monaco-novi-tri-proge.webp) |
+| Monte Carlo, Monako (stara različica) | 700 in 1900 m: dan, noč, dež, NIZKA (vrste); levo sveženj 4, desno nova luč | [plošča](svetloba/monaco-stari-tri-proge.webp) |
+| London, Združeno kraljestvo | 700 in 1900 m: dan, noč, dež, NIZKA (vrste); levo sveženj 4, desno nova luč | [plošča](svetloba/london-tri-proge.webp) |
+| Koli, Finska | 700 in 1900 m: dan, noč, dež, NIZKA (vrste); levo sveženj 4, desno nova luč | [plošča](svetloba/koli-tri-proge.webp) |
 
 ## Cesta (`grafika/cesta-b-2512`)
 
