@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 'use strict';
 // Umeritev vzdržljivosti v enem ukazu: požene tools/trki/udarci.js (deset prog, vsi avti) za vsa našteta semena, proge razdeli na štiri procese, udarce
-// po avtih sešteje, izpiše, koliko udarcev avti zdržijo proti cilju (hitsOf), in tabelo povprečnih surovih udarcev po avtih (HITS.raw v js/core.js).
-// Vsaka dirka ima svoje seme, zato je izid enak kot v enem procesu. Ko je nova tabela v igri, meritev ponovi: bolj poškodovan avto trči močneje, zato se
-// tabela še malo premakne. Eno seme: približno 10 minut na štirih jedrih.
+// po avtih sešteje, izpiše, koliko udarcev avti zdržijo proti cilju (hitsOf), povprečen surov udarec vseh avtov in tabelo povprečnih surovih udarcev po
+// avtih (js/core.js: klasična fizika HITS.avg in HITS.raw, FIZ=nova pa HITS.avgN in HITS.rawN). Vsaka dirka ima svoje seme, zato je izid enak kot v enem
+// procesu. Udarci po semenih nihajo za približno desetino, zato tabela iz vsaj štirih semen, nadzor pa na semenu, ki ga v njej ni; tabela sama udarcev ne
+// spremeni (izmerjeno 27. 12. 2026), zato popravek nazaj ni potreben. Eno seme: približno 10 minut na štirih jedrih.
 //   FIZ=nova node tools/trki/umeri.js [semena=1,2,3,4] [sekund=120] [avto,…]     (GAME_ROOT=<mapa>: druga kopija igre; CV: različica trkov, privzeto 6)
 const { spawn } = require('child_process'), path = require('path');
 const { loadCore } = require(path.join(__dirname, '..', '..', 'tests', 'lib', 'core.js'));
@@ -18,8 +19,8 @@ const pozeni = (seme, proge) => new Promise((ok, ne) => {
 const pristej = (o, d) => { for (const id in d) { const p = o[id] || (o[id] = { n: 0, raw: 0, dmg: 0, ev: 0 }); for (const k in p) p[k] += d[id][k]; } };
 const oceni = (ime, o) => {
   const M = C.MODELS.filter((m) => o[m.id] && o[m.id].dmg > 0), h = (m) => o[m.id].n / o[m.id].dmg, r = (m) => h(m) / C.hitsOf(m);
-  const pov = (f) => M.reduce((s, m) => s + f(m), 0) / M.length, po = M.slice().sort((a, b) => r(a) - r(b)), kaj = (m) => m.id + ' ' + h(m).toFixed(0) + '/' + C.hitsOf(m).toFixed(0);
-  console.log(ime + ': avtov ' + M.length + ', udarcev ' + M.reduce((s, m) => s + o[m.id].n, 0) + ', zdržijo ' + pov(h).toFixed(1) + ' (cilj ' + pov(C.hitsOf).toFixed(1) + '), proti cilju × ' + pov(r).toFixed(3)
+  const vs = (k) => M.reduce((s, m) => s + o[m.id][k], 0), pov = (f) => M.reduce((s, m) => s + f(m), 0) / M.length, po = M.slice().sort((a, b) => r(a) - r(b)), kaj = (m) => m.id + ' ' + h(m).toFixed(0) + '/' + C.hitsOf(m).toFixed(0);
+  console.log(ime + ': avtov ' + M.length + ', udarcev ' + vs('n') + ' (povprečen surov ' + (vs('raw') / vs('n') * 100).toFixed(2) + ' %), zdržijo ' + pov(h).toFixed(1) + ' (cilj ' + pov(C.hitsOf).toFixed(1) + '), proti cilju × ' + pov(r).toFixed(3)
     + '; najmanj ' + po.slice(0, 3).map(kaj).join(', ') + '; največ ' + po.slice(-3).map(kaj).join(', '));
 };
 (async () => {

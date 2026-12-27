@@ -4163,6 +4163,11 @@ const Core = (function () {
   // HITS.raw (the user's, 14. 12. 2026: »umeri po avtih«, the Kolibri's aim 150, the Mravlja's 70): each model's own mean knock, measured
   // the same way (three seeds of ten tracks, 120 s each; a light, slow car's knocks are harder than a limousine's by the formulas' own
   // speeds and masses: 3.4-11.5 %, 260 to 6200 knocks a model), so every model's count comes out at its hitsOf, not only the fleet's mean; a model without a row: HITS.avg
+  // HITS.rawN, HITS.avgN (the user's, 27. 12. 2026, question 701-trki-vzdrzljivost = A: ~100 knocks in the driving physics Nova as well): the same
+  // for Nova, measured the same way in Realistična (FIZ=nova tools/trki/umeri.js: four seeds of the ten tracks, 120 s each, 66 thousand knocks).
+  // Its cars brake, slide and meet a wall at other speeds and their mean knock is softer (6.25 % by classic's 7.5 %): by the classic rows they stood
+  // ~123 knocks on average, their goals' mean is 104. Only in Nova (O-23-4: the classic physics never changes) and only in Realistična (KR, the game's
+  // version unless chosen otherwise; 1-5 to the last bit as they were)
   const HITS = { n: 100, avg: 0.075, lo: 70, hi: 140, exp: 1.4, log: null,
     raw: { kaze: 0.049, vortex: 0.052, pico: 0.053, strega: 0.052, rally: 0.109, p206: 0.088, formula: 0.075, lm: 0.081, muscle: 0.097, ev: 0.095,
       truck: 0.093, miska: 0.065, kolibri: 0.066, raketa: 0.083, jezek: 0.073, sokol: 0.115, panter: 0.103, jelen: 0.067, lisica: 0.083,
@@ -4171,10 +4176,21 @@ const Core = (function () {
       titan: 0.060, kamen: 0.055, superkombi: 0.101, predsednik: 0.069, goljat: 0.072, levs: 0.072, levk: 0.085, osa: 0.084, sakal: 0.081,
       gams: 0.077, orel: 0.081, merjasec: 0.085, kuna: 0.093, ris: 0.085, vidra: 0.090, tur: 0.089, vran: 0.081, cisterna: 0.034, zrcalni: 0.040,
       kondor: 0.080, pmestni: 0.054, pobli: 0.062, pkompaktnix: 0.063, pdruzinski: 0.050, pkompaktni: 0.056, pmalix: 0.058, postri: 0.065,
-      pkupex: 0.060, pterenec: 0.056, pokrogli: 0.067, pelektricni: 0.057, plimuzina: 0.050 } };
+      pkupex: 0.060, pterenec: 0.056, pokrogli: 0.067, pelektricni: 0.057, plimuzina: 0.050 },
+    avgN: 0.0625,
+    rawN: { kaze: 0.0401, vortex: 0.0592, pico: 0.0526, strega: 0.0488, rally: 0.1000, p206: 0.1095, formula: 0.0771, lm: 0.0730, muscle: 0.0885,
+      ev: 0.0908, truck: 0.0961, miska: 0.0601, kolibri: 0.0530, raketa: 0.0685, jezek: 0.0691, sokol: 0.1075, panter: 0.0876, jelen: 0.0587,
+      lisica: 0.0755, perun: 0.0629, skorpijon: 0.0722, modras: 0.0666, jastreb: 0.0577, gad: 0.0718, blisk: 0.0550, lev: 0.0604, zmaj: 0.0586,
+      pescenjak: 0.0517, medved: 0.0464, hrosc: 0.0525, gozdar: 0.0515, kozorog: 0.0651, tiger: 0.0531, tornado: 0.0721, strelica: 0.0574,
+      mravlja: 0.0610, bizon: 0.0724, titan: 0.0472, kamen: 0.0457, superkombi: 0.0826, predsednik: 0.0507, goljat: 0.0664, levs: 0.0661,
+      levk: 0.0659, osa: 0.0623, sakal: 0.0692, gams: 0.0560, orel: 0.0716, merjasec: 0.0628, kuna: 0.0751, ris: 0.0664, vidra: 0.0704, tur: 0.0687,
+      vran: 0.0712, cisterna: 0.0230, zrcalni: 0.0203, kondor: 0.0620, zlatica: 0.0662, mrmot: 0.0586, skobec: 0.0567, mrozdirka: 0.0657,
+      sovadirka: 0.0660, hudournik: 0.0791, srsen: 0.0691, los4x4: 0.0852, mamut: 0.0606, nosorogmt: 0.0572, slonmt: 0.0570, pmestni: 0.0459,
+      pobli: 0.0575, pkompaktnix: 0.0535, pdruzinski: 0.0394, pkompaktni: 0.0509, pmalix: 0.0564, postri: 0.0552, pkupex: 0.0519, pterenec: 0.0420,
+      pokrogli: 0.0583, pelektricni: 0.0461, plimuzina: 0.0522 } };
   const hitsOf = (M) => clamp(HITS.n / Math.pow(M.dmgK || 1, HITS.exp), HITS.lo, HITS.hi) / (M.knockK || 1);
-  const rawOf = (M) => HITS.raw[M.id] || HITS.avg;
-  const knockK = (c) => c.dmgK ? 1 : 1 / (rawOf(c.m) * hitsOf(c.m) * (c.m.dmgK || 1));
+  const rawOf = (M, nova) => nova ? HITS.rawN[M.id] || HITS.avgN : HITS.raw[M.id] || HITS.avg;
+  const knockK = (c) => c.dmgK ? 1 : 1 / (rawOf(c.m, KR && c.phys === 'nova') * hitsOf(c.m) * (c.m.dmgK || 1));
   // the roof's sag (roofDmg 0..1, the renderer's) by the damage: from model.roof0 (def.phys.roof0; 0.4 without one) to 95 %; the Kolibri's from
   // 0 (the user's: its roof, what the camera behind it sees most, more caved in with every per cent)
   const roofOf = (c) => { const r0 = c.m.roof0; return r0 == null ? clamp((c.dmg - 0.4) / 0.55, 0, 1) : clamp((c.dmg - r0) / (0.95 - r0), 0, 1); };   // (without one: exactly as it always was, to the last bit)

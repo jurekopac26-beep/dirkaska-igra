@@ -790,7 +790,7 @@ Z nadgradnjo trkov, ki je od 27. 12. združena na tej veji, je enako: nos tovorn
 
 ### `trki-m4-vzdrzljivost` (27. 12. 2026, veja `trki/m4-realizem-2512`, jure.kopac26) — **odločeno 27. 12.: 2**
 
-**Odločeno 27. 12.: 2** (stran Odločitve, `701-trki-vzdrzljivost` = A). Klasična ostane enaka. Umeritev pride na vrsto, ko bodo M3 (#2374), M4 in nadgradnja trkov skupaj; načrt: `docs/trki-realizem.md`, »Trki M4«, »Predlogi«, 3.
+**Odločeno 27. 12.: 2** (stran Odločitve, `701-trki-vzdrzljivost` = A). Izvedeno na združeni kodi (M3, M4, nadgradnja trkov), samo v fiziki Nova in samo v Realistični; klasična ostane enaka. Povprečje na štirih semenih je bilo 123 udarcev pri cilju 104; na kontrolnem semenu, ki ga umeritev ni videla, 127 → 108. Številke: `docs/trki-realizem.md`, »Trki M4«, »Predlogi«, 3.
 
 **Koliko udarcev avto zdrži v fiziki Nova.** Dogovorjeno je, da avto zdrži približno 100 udarcev, preden je uničen (en trk jih ima pogosto več zapored). To je bilo izmerjeno v klasični fiziki. V Novi jih v enaki meritvi zdrži približno 124, v klasični 103: isti trk ga poškoduje enako, vendar je udarcev manj in so rahlejši. Popravki trkov tega niso spremenili. Kako naj bo?
 
