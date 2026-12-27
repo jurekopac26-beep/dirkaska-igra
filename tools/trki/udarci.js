@@ -17,6 +17,7 @@ const secs = +(process.argv[3] || 120), only = process.argv[4] ? process.argv[4]
 const by = new Map(), all = { n: 0, raw: 0, ev: 0, list: [] };
 const PULSE = (process.env.SUNEK || '0.25,0.55,0').split(',').map(Number);   // (sunek volana: od, do sekund; 1 = s polnim plinom)
 if (process.env.CV) C.setTest({ cv: +process.env.CV });   // (CV=6: Realistična, privzeta različica igre; brez: jedrova privzeta, Simulacija)
+const FIZ = process.env.FIZ || SIM.PHYSICS;   // (FIZ=nova: fizika Nova, privzeta v igri od 25. 12. 2026; brez: klasična)
 const SEME = +(process.env.SEME || 0);   // (drugo seme = druga vrsta dirk; IZPIS=json: na koncu še vrstica s seštevki po modelih, za umerjanje HITS.raw)
 let now = 0;
 C.HITS.log = (c, amt, k) => {
@@ -42,7 +43,7 @@ for (const tid of ids) {
   {
     for (const pm of cars) {   // (vsak izbrani model enkrat za volanom; tekmeci so dirkini)
       Math.random = SIM.seeded(77 + SEME);
-      const race = SIM.makeRace(C, tid, (C2, tt) => Object.assign(SIM.SETUPS.race.opts(C2, tt, SIM.PHYSICS), { playerModel: pm, laps: 99 }));
+      const race = SIM.makeRace(C, tid, (C2, tt) => Object.assign(SIM.SETUPS.race.opts(C2, tt, FIZ), { playerModel: pm, laps: 99 }));
       const n = Math.round(secs / SIM.DT), drive = clumsy();
       for (let k = 1; k <= n; k++) { now = k * SIM.DT; for (const c of race.cars) { c.hitWall = 0; c.hitCar = 0; c.hitDebris = 0; if (c.dmg > 0.6) race.repairCar(c); } SIM.stepRace(C, race, k, drive); }
     }
