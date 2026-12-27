@@ -109,3 +109,21 @@ Odprta cesta RN7 na jugu Madagaskarja ob narodnem parku Isalo: s travnate planot
   - **Nepreverjeno:** dež in noč; uporabnikovega »ok« za ta krog še ni.
   - **Golden:** potreben je `tests/golden/proge/isalo.json`, ni pognan ne osvežen.
   - **Viri:** vsebuje spremenjene podatke Copernicus Sentinel 2025 (Sentinel-2 L2A, ploščica 38KNV, prosta uporaba z navedbo; posnetki `S2A_38KNV_20250112`, `S2B_38KNV_20250328`, `S2C_38KNV_20250820` in septembrska iz 4. in 19. 9. 2025); raba tal ESA WorldCover 2021, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); cesta © OpenStreetMap contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+- **Videz bližje resničnemu kraju, sedmi krog** (27. 12. 2026; slike prej in potem, suho in dež, na veji `slike/isalo-2712`), samo videz (`js/world-isalo.js`), izhodišče `6a124e8` (šesti krog in svež `main`). Deset najšibkejših mest iz kamere za avtom:
+  - **Tla:** okrogle temne pege (»leopardji vzorec«) so omehčane, dodane so kratke suhe slamnate bilke. Barva in gostota bilk sta **ocena**.
+  - **Svetla gola lisa pri 1100 m** (opomba pregleda šestega kroga): svetla mesta so na 30 % izmerjene razlike (prej 45 %), meje popasene trave in grmov so prilagojene; moč je **ocena**.
+  - **Bankina:** med asfaltom in nasipom rastejo posamezni nizki šopi (3576), gostejši proti nasipu, nobeden na asfaltu, ob ustjih stranske ceste ali ob zidu štarta in cilja (**ocena**).
+  - **Nasip:** šopi sledijo njegovemu vrhu in se po svetlosti ločijo od zemlje (**ocena**).
+  - **Pahljačaste palme:** suhi listi so sivorjavi in visijo ob deblu, prej oranžen ovratnik (**ocena**).
+  - **Termitnjaki:** neenakomerni stožci, manj rdeči; mesta in število (951) so ista. Oblika in barva sta **ocena**.
+  - **Krošnje:** vsaka ima svoj odtenek, strani so temnejše od vrha, vzorec listov je drobnejši (**ocena**).
+  - **Pogorišča:** strnišča so rjava in pepelnata namesto povsem črnih, nižja in širša (**ocena**).
+  - **Skale:** ob vznožju je nasut pesek, brez ostrega roba s travo (**ocena**).
+  - **Grmi:** temnejši in manj zeleni (**ocena**); zaradi nove meje jih je 515 (prej 546).
+  - **Enako kot prej (izmerjeno):** `tools/isalo/meri.mjs` ima iste odtise (vse `a1ed546d`, fizika `0a4c012a`), dreves je 513; potek, širina in rob so isti.
+  - **Meritev po vsej progi** (vsakih 40 m, 63 mest, največ, prej → potem): NIZKA 109 → 110 klicev in 833 → 805 tisoč oglišč; visoka 139 → 139 in 1117 → 1080 tisoč. Visoka je nad 900 tisoč na 12 mestih (prej 14). Ceneje je zato, ker ima šop trave 9 bilk namesto 10. Telefonski `perf`: največ 121 klicev in 473 tisoč oglišč (prej 121 in 486).
+  - **Čas sličice na NIZKI** (stoječ avto, isti računalnik, programsko risanje, povprečje median dveh krogov, prej → potem): 300 m 308 → 292 ms, 1100 m 277 → 263, 1870 m 330 → 263, 2330 m 249 → 230. Kroga se razlikujeta do ~60 ms, zato je zanesljivo samo, da ni opazno počasneje.
+  - **Ni popravljeno (skupne datoteke):** oblika in enobarvnost goveda, krpe na asfaltu, sence oblakov, oglat oddaljeni masiv.
+  - **Nepreverjeno:** noč in pokončni telefon; odprte fotografije kraja v tej seji niso bile dosegljive, primerjava je z zapisanimi viri. Uporabnikovega »ok« za ta krog še ni.
+  - **Golden:** potreben je `tests/golden/proge/isalo.json` (`world` je rdeč že na izhodišču, iste tri skupine), ni pognan ne osvežen.
+  - **Viri:** isti kot v petem in šestem krogu (Copernicus Sentinel-2 2025, ESA WorldCover 2021, © OpenStreetMap contributors), novih ni.
