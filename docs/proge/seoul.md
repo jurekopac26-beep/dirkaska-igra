@@ -95,6 +95,7 @@ Mestna proga čez hrib Namsan sredi Seula, ceste zaprte za dirko (odločitev upo
 - **Viri:** © OpenStreetMap (ODbL 1.0, prek API OpenStreetMap), Copernicus DEM GLO-30 (tudi obzorje), ESA WorldCover 2021, višina krošenj Meta in WRI (glej »Zasluge« v `README.md`). Orodji: `tools/proga-podatki.py` (nastavitve `tools/seoul/config.json`) in `tools/seoul/build.py` (proga in podatki okolice).
 - **Meni:** maketa terena `assets/tracks/seoul.webp` in `seoul-rain.webp`, video dvojnega desnega iz drona (`assets/maps/corner-seoul.*`, kamera v `tools/menu-corners.json`), zastava `assets/flags/south-korea.svg`, kraj in obris države na globusu (`tools/menu-globe.mjs`).
 - **Test:** `tests/seoul.test.js` (ime, načini, dolžina, višine in strmine, ovinki, kraji na HUD-u, širine in ograje, stavbe, stolpnice, obzidje, opisne oznake znamenitosti, prehodi in postajališča, promet, startna mreža, cela dirka, dvoboj v prometu, medalje). `tests/browser/seoul-okolica.test.mjs` (obzidje, zavetišča, pločniki, znaki za hitrost, kažipoti).
+Jesen in zima sta pregledani na vseh štirih glavnih mestih (240, 1500, 2690, 2950 m); robne črte ostanejo rumene tudi pozimi (prej jih je sneg pobelil).
 
 ## Dan dirke
 

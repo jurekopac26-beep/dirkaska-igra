@@ -256,7 +256,7 @@
         let pl = -1;
         for (const f of run) { const w = wAtF(f), l = gl.row(si ? [PtF(f, w - 0.38, 0.034), PtF(f, w - 0.22, 0.034)] : [PtF(f, -w + 0.22, 0.034), PtF(f, -w + 0.38, 0.034)], [YL, YL]); if (pl >= 0) gl.link(pl, l, 0, 1); pl = l; }
       }
-      addM(gr, aMat); addM(gl, lMat);
+      addM(gr, aMat); const ml = addM(gl, lMat); if (ml) ml.geometry.attributes.color.noSeason = true;   // (the lines stay yellow in winter too: render.js would snow their hue over as soil)
     }
     const CROSS = SD.cross.map(([s, sig]) => ({ s, sig }));
     const nearCross = (s, m) => CROSS.some(c => Math.abs(c.s - s) < m);
