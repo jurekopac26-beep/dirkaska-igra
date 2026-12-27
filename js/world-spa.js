@@ -156,15 +156,18 @@
     P.colFn = (x, z, ny, dd, cov, o) => {
       const m = P.n3(x, z), q = P.n4(x, z), fo = nrLCf(x, z, 1), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3);
       let r = 0.97 + (m - 0.5) * 0.14 + (q - 0.5) * 0.12, g = 1.0 + (m - 0.5) * 0.12 + (q - 0.5) * 0.08, b = 0.98 + (m - 0.5) * 0.1;
-      const hay = sstep(0.62, 0.8, P.n5(x, z)) * 0.55; r += hay * 0.3; g += hay * 0.1; b -= hay * 0.08;   // a few hay meadows
-      const lu = sstep(0.55, 0.8, P.n2(x, z)) * 0.6; r -= lu * 0.12; g -= lu * 0.04;   // lush, darker patches
-      let fl = Math.max(sstep(0, 0.55, clamp(cov, 0, 1)), fo * lerp(0.35, 1, sstep(225, 250, nrDist(x, z)))), fr = 0.74 + m * 0.12, fg = 0.52 + m * 0.08, fb = 0.46;   // needles under the spruce
-      if (fo > 0.5 && comp(x, z).kind === 2) { fl = Math.max(fl, fo * 0.85); fr = 1.22; fg = 0.8; fb = 0.6; }   // a felled compartment: dry bracken and heather
+      const hay = sstep(0.58, 0.74, P.n5(x, z)) * 0.8; r += hay * 0.34; g += hay * 0.06; b -= hay * 0.12;   // a few hay meadows
+      const lu = sstep(0.55, 0.8, P.n2(x, z)) * 0.6; r -= lu * 0.22; g -= lu * 0.12; b -= lu * 0.08;   // lush, darker patches
+      const rb = sstep(0.02, 0.2, fo) * sstep(0.85, 0.5, fo) * (0.6 + 0.4 * sstep(0.35, 0.65, q)); r = lerp(r, 1.3, rb); g = lerp(g, 0.8, rb); b = lerp(b, 0.66, rb);   // the wood's edge: tall, dry grass and bracken nobody mows
+      const kd = fo > 0.5 ? comp(x, z).kind : -1, av = gMat.map.avgCol, tlo = kd === 3 ? [0.36, 0.315, 0.17] : [0.265, 0.25, 0.145], ton = 0.84 + m * 0.3;   // the forest floor's own colour, in the grass picture's terms (multiplied over the green it came out olive): needles under the spruce, last year's leaves under the beech
+      let fl = Math.max(sstep(0, 0.5, clamp(cov, 0, 1)) * lerp(0.8, 1, fo), fo * lerp(0.75, 1, sstep(225, 250, nrDist(x, z)))), fr = tlo[0] * ton / av[0], fg = tlo[1] * ton / av[1], fb = tlo[2] * ton / av[2];
+      const mah = sstep(0.56, 0.78, q) * 0.55; fr = lerp(fr, 0.7, mah); fg = lerp(fg, 0.62, mah); fb = lerp(fb, 0.5, mah);   // moss and grass where the light comes through
+      if (kd === 2) { fl = Math.max(fl, fo * 0.85); fr = 1.22; fg = 0.8; fb = 0.6; }   // a felled compartment: dry bracken and heather
       r = lerp(r, fr, fl); g = lerp(g, fg, fl); b = lerp(b, fb, fl);
       r = lerp(r, 0.95, sc * 0.5); g = lerp(g, 0.9, sc * 0.5); b = lerp(b, 0.78, sc * 0.5);   // scrub
       r = lerp(r, 1.02, se * 0.6); g = lerp(g, 0.98, se * 0.6); b = lerp(b, 0.96, se * 0.6);   // lawns and car parks
       const st = sstep(0.86, 0.62, ny) * 0.85; r = lerp(r, 1.1, st); g = lerp(g, 0.8, st); b = lerp(b, 0.86, st);   // earth and slate on the steep banks
-      if (dd < 5) { const t = sstep(5, 0.5, dd); r = lerp(r, 0.97, t); g = lerp(g, 1.08, t); b = lerp(b, 0.95, t); }   // mown right behind the barriers
+      if (dd < 5) { const t = sstep(5, 0.5, dd) * (1 - 0.6 * fo); r = lerp(r, 0.97, t); g = lerp(g, 1.08, t); b = lerp(b, 0.95, t); }   // mown right behind the barriers
       o[0] = r; o[1] = g; o[2] = b; return o;
     };
     out.bounds = { minX: P.x0, maxX: P.x1, minZ: P.z0, maxZ: P.z1 };

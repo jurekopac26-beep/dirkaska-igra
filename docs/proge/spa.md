@@ -44,3 +44,7 @@ Prava proga v Belgiji v pravem merilu: krog meri 7,0 km (uradno 7,004 km), dva k
   - Pesek: narisani konci pasov so zaobljeni, zrno je svetlejše in temnejše, proti ograji bolj prašno; betonski rob je iz ~6 m dolgih kosov različnih tonov. Pas, po katerem računa vožnja (`gravelStrips`), je isti, zato je na zadnjih ~9 m pasu narisan ožji.
   - Plošča pred boksi je beton v poljih s stiki namesto enobarvne ploskve; v dežju ostane svetlejša od asfalta.
   - Praprot ob gozdu je temnejša (prej živo rumeno zelena).
+- **Krog videza 4: značaj kraja** (27. 12. 2026; samo barva tal v `js/world-spa.js`, `P.colFn`; brez novih klicev in oglišč, os, višine, ograje in vožnja so nespremenjene). Kje je gozd, določa raba tal kot doslej; toni so ocena brez fotografije, preveri jih krog 2:
+  - Tla pod smrekami so rjava od iglic, pod bukvami svetlejša od listja, vmes je mah. Prej se je rjava množila z zeleno sliko trave in je bila videti kot travnik.
+  - Gozdni rob: pas višje, suhe trave in praproti med travnikom in drevesi; košeni pas za ograjo je pri gozdu manj izrazit.
+  - Travniki: seneni so bolj rumeni, vlažni temnejši.
