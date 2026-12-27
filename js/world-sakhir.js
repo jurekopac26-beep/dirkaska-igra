@@ -35,7 +35,7 @@
   function skTreeGeo(kind, far) {
     const g = new GB(), R = rng(7311 + kind * 7 + (far ? 1 : 0)), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
     if (kind === 0) {
-      const tr = [0.49, 0.43, 0.35], trD = [0.4, 0.35, 0.28], lean = 0.035, seg = far ? 1 : 7;
+      const tr = [0.72, 0.63, 0.51], trD = [0.61, 0.53, 0.42], lean = 0.035, seg = far ? 1 : 7;
       for (let k = 0; k < seg; k++) { const y0 = 0.84 * k / seg; const r0 = 0.036 - 0.009 * k / seg + (!far && !k ? 0.009 : 0), sv = far ? 1 : 0.88 + 0.2 * R();
         cyl(g, lean * y0, y0 - 0.02, 0, r0 * (far ? 1 : 0.86), 0.84 / seg + 0.02, far ? 3 : 5, (k % 2 ? trD : tr).map(v => v * sv), null, far ? 0.028 : (0.036 - 0.009 * (k + 1) / seg) * 1.16); }   // (near: rings standing out at their tops, the stubs of the old fronds)
       const top = [lean * 0.84, 0.86, 0], FR = [0.45, 0.51, 0.36], FRB = [0.35, 0.41, 0.29], FRD = [0.4, 0.46, 0.32], DEAD = [0.62, 0.52, 0.36], DEADB = [0.5, 0.42, 0.3];
@@ -52,7 +52,7 @@
         const l = [b[0] - w[0], b[1], b[2] - w[2]], r = [b[0] + w[0], b[1], b[2] + w[2]]; g.tri(l, r, tip, k % 2 ? DEAD : DEADB);
       }
     } else if (kind === 1) {
-      const BR = [0.44, 0.38, 0.3], LF = [[0.35, 0.43, 0.24], [0.3, 0.38, 0.21], [0.39, 0.46, 0.27]];
+      const BR = [0.44, 0.38, 0.3], LF = [[0.34, 0.46, 0.24], [0.28, 0.4, 0.2], [0.4, 0.5, 0.28]];
       cyl(g, 0, -0.02, 0, 0.032, 0.5, far ? 3 : 4, BR, null, 0.02);
       if (far) puff(g, 0, 0.68, 0, 0.35, 0.7, LF[0], R, 0.3, 0.6, 1.1, false);
       else {   // (a low spreading crown of soft clumps of several sizes, none standing out as a ball of its own)
@@ -136,12 +136,14 @@
           vec3 base = vColor * uSkAvg;   // (the colour the vertex colours mean: over the grass picture's average)
           float gz = clamp((base.g - max(base.r, base.b)) * 8.0, 0.0, 1.0), near = 1.0 - smoothstep(60.0, 150.0, vSkD);
           float n1 = skNoise(vSkW * 0.03) * 0.6 + skNoise(vSkW * 0.09 + 11.3) * 0.4, n2 = skNoise(vSkW * 0.6 + 3.7) * 0.6 + skNoise(vSkW * 1.9 + 9.1) * 0.4;
+          float par = smoothstep(0.84, 0.91, base.b / max(base.r, 0.01)) * (1.0 - gz);   // (the car parks: a grey of their own among the sands)
           float gg = smoothstep(0.2, 0.8, gz + (n2 - 0.5) * 0.4);   // (a lawn ends on the sand along a ragged line, not in a wide smear of the two colours)
           vec3 pes = vec3(SK_PES); base = mix(base, pes * dot(base, vec3(0.3, 0.59, 0.11)) / dot(pes, vec3(0.3, 0.59, 0.11)), (1.0 - gg) * min(1.0, gz * 3.0));   // (the sand's hue at the ground's own brightness: no pale ring round a lawn)
           vec3 gc = diffuseColor.rgb;
           gc *= mix(1.0, 0.86 + 0.28 * n1, gg); gc *= 1.0 + gg * (n2 - 0.5) * 0.2 * near;
           float L = dot(gc, vec3(0.3, 0.59, 0.11)); gc = mix(gc, mix(vec3(L), gc, 0.5) * vec3(1.08, 0.93, 0.86), gg * 0.8);
-          float suh = smoothstep(0.52, 0.8, skNoise(vSkW * 0.055 + 51.0) * 0.55 + skNoise(vSkW * 0.37 + 17.0) * 0.45); gc = mix(gc, vec3(L) * vec3(1.32, 1.1, 0.72), suh * 0.5 * gg);   // (straw where the sprinklers do not reach)
+          float sn = skNoise(vSkW * 0.055 + 51.0) * 0.55 + skNoise(vSkW * 0.37 + 17.0) * 0.45, suh = smoothstep(0.44, 0.76, sn); gc = mix(gc, vec3(L) * vec3(1.32, 1.1, 0.72), suh * 0.66 * gg);
+          gc *= 1.0 - 0.2 * gg * smoothstep(0.5, 0.75, skNoise(vSkW * 0.13 + 87.0)) * (1.0 - suh);   // (straw where the sprinklers do not reach)
           float tl = dot(texelColor.rgb, vec3(0.3, 0.59, 0.11)) / dot(uSkAvg, vec3(0.3, 0.59, 0.11));
           float rip = skNoise(vec2(dot(vSkW, vec2(0.83, 0.55)) * 1.4, dot(vSkW, vec2(-0.55, 0.83)) * 0.22));
           float near2 = 1.0 - smoothstep(25.0, 80.0, vSkD), near3 = 1.0 - smoothstep(10.0, 32.0, vSkD), pel = smoothstep(0.68, 0.86, skNoise(vSkW * 4.7 + 17.0));   // (pale grains near the camera)
@@ -151,8 +153,14 @@
           vec3 sc = diffuse * base * (0.93 + 0.14 * n1) * (1.0 + ((n2 - 0.5) * 0.12 + (rip - 0.5) * 0.08) * near) * (1.0 + pel * 0.05 * near2) * mix(1.0, tl, 0.16);
           float gvd = 1.0 - smoothstep(110.0, 260.0, vSkD);
           sc *= mix(vec3(1.0), vec3(0.87, 0.85, 0.84), gv * gvd) * (1.0 + dr * 0.06 * gvd) * (1.0 + (fg - 0.25 * (near2 + near3)) * 0.3) * (1.0 - st * 0.22);
+          if (par > 0.0) {   // (old asphalt: resurfaced in large pieces, bleached and worn in patches, the wind's sand lying across it in long drifts)
+            float vet = skNoise(vec2(dot(vSkW, vec2(-0.55, 0.83)) * 0.38 + n2 * 0.7, dot(vSkW, vec2(0.83, 0.55)) * 0.07 + n1 * 1.2));
+            vec3 pa = diffuse * base * (0.82 + 0.34 * n1) * (1.0 - 0.14 * smoothstep(0.55, 0.62, skNoise(wp * 0.075 + 131.0))) * (0.93 + 0.14 * n2) * (1.0 + (fg - 0.25 * (near2 + near3)) * 0.2);
+            pa = mix(pa, diffuse * pes * (0.94 + 0.12 * n2), smoothstep(0.42, 0.85, vet * 0.45 + n1 * 0.55) * (0.3 + 0.35 * n2));
+            sc = mix(sc, pa, par);
+          }
           diffuseColor.rgb = mix(sc, gc, gg);
-        }`.replace('SK_PES', skPes()));
+        }`.replace(/SK_PES/g, skPes()));
     };
     m.customProgramCacheKey = () => 'skGround';
     m.needsUpdate = true;
@@ -202,6 +210,14 @@
           s = max(s, smoothstep(0.66, 0.9, n3 * 0.55 + n1 * 0.3 + n2 * 0.15) * 0.45);
           s = max(s, 0.05 + 0.13 * n1);
           float dn = mix(1.0, 0.9 + 0.2 * skNoise(vSkW * 9.3), 1.0 - smoothstep(20.0, 70.0, vSkD));
+          float sirok = 1.0 - smoothstep(0.01, 0.05, vColor.r - vColor.b);   // (the other layouts' wide asphalt, by its cooler grey: laid in three strips, their joints, bleached and worn patches, sand in long drifts down the wind)
+          if (sirok > 0.0) {
+            float u = vUv.x * 4.0 / 4.33, w = vUv.y * 4.0 / 60.0 + skHash(vec2(floor(u), 7.0)), dj = min(abs(fract(u + 0.5) - 0.5) * 4.33, abs(fract(w + 0.5) - 0.5) * 60.0), sw = 0.03 + 0.0012 * vSkD;
+            float vet = skNoise(vec2(dot(vSkW, vec2(-0.55, 0.83)) * 0.45 + n2 * 0.7, dot(vSkW, vec2(0.83, 0.55)) * 0.07 + n1 * 0.8));
+            vec3 a = diffuseColor.rgb * (0.92 + 0.14 * skHash(vec2(floor(u), floor(w)))) * (0.84 + 0.3 * n3) * (1.0 - 0.12 * smoothstep(0.55, 0.75, n1));
+            a *= 1.0 - 0.24 * (1.0 - smoothstep(sw * 0.5, sw * 1.6, dj)) * (1.0 - smoothstep(35.0, 120.0, vSkD));
+            diffuseColor.rgb = mix(diffuseColor.rgb, a, sirok); s = max(s, sirok * smoothstep(0.42, 0.84, vet * 0.45 + n3 * 0.2 + n1 * 0.35) * (0.3 + 0.35 * n2));
+          }
           diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(SK_PES), vSkT, tl) * dn, s);
         }`.replace('SK_PES', skPes()));
     };
@@ -275,7 +291,8 @@
 
   // the run-offs' asphalt (the shared builder's own mesh; here only its look): laid in strips 4.2 m wide along the lap, their joints and slightly
   // different tones, a cross joint every 70 m (each strip's in its own place), worn patches, and the wind's sand: thin streaks lying on it, thicker towards the barrier.
-  // skPas: metres past the road's edge, metres to the barrier, metres along the lap
+  // skPas: metres past the road's edge, metres to the barrier, metres along the lap, metres to the asphalt's own outer edge (where it runs out it narrows to
+  // nothing across the sand: ragged there under the blown sand, no cut line)
   function skIzletne(out, tex) {
     const T = API.T, N = T.N, by = new Map(), mats = new Set();
     out.root.traverse(o => {
@@ -283,20 +300,22 @@
       if (!by.has(m)) by.set(m, []); by.get(m).push(o);
     });
     const nV = (l) => l.reduce((a, o) => a + o.geometry.attributes.position.count, 0), naj = [...by.values()].sort((a, b) => nV(b) - nV(a))[0] || [];   // (the largest of them: the others are the side roads' strips through the gates)
+    const rob = [new Float32Array(N), new Float32Array(N)];   // (the asphalt's outer edge at each sample of the road, left and right)
     for (const o of naj) {
-      const m = o.material, P = o.geometry.attributes.position, A = new Float32Array(P.count * 3);
+      const m = o.material, P = o.geometry.attributes.position, A = new Float32Array(P.count * 4), I = o.userData.skI = new Int32Array(P.count);
       for (let v = 0; v < P.count; v++) {
         const x = P.getX(v), z = P.getZ(v), i0 = T.nearestIdx(x, z); let i = i0, e = 1e9;
         for (let q = -10; q <= 10; q++) { const j = (i0 + q + N) % N, d = Math.abs((x - T.px[j]) * T.tx[j] + (z - T.pz[j]) * T.tz[j]) + 0.02 * Math.abs(q); if (d < e) { e = d; i = j; } }   // (its own cross-section: straight out from a sample of the road)
-        const lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], a = Math.abs(lat); A[v * 3] = a - T.w; A[v * 3 + 1] = (lat > 0 ? T.br[i] : T.bl[i]) - a; A[v * 3 + 2] = i * T.ds;
+        const lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], a = Math.abs(lat), h = lat > 0 ? 1 : 0; A[v * 4] = a - T.w; A[v * 4 + 1] = (h ? T.br[i] : T.bl[i]) - a; A[v * 4 + 2] = i * T.ds; A[v * 4 + 3] = a; I[v] = i * 2 + h; rob[h][i] = Math.max(rob[h][i], a);
       }
-      o.geometry.setAttribute('skPas', new THREE.BufferAttribute(A, 3)); o.name = 'sakhir izletne'; mats.add(m);
+      o.geometry.setAttribute('skPas', new THREE.BufferAttribute(A, 4)); o.name = 'sakhir izletne'; mats.add(m);
     }
+    for (const o of naj) { const A = o.geometry.attributes.skPas.array, I = o.userData.skI; for (let v = 0; v < I.length; v++) A[v * 4 + 3] = rob[I[v] & 1][I[v] >> 1] - A[v * 4 + 3]; delete o.userData.skI; }
     for (const m of mats) {
       m.onBeforeCompile = (sh) => {
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 skPas; varying vec2 vSkW; varying float vSkD; varying vec3 vSkP;')
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 skPas; varying vec2 vSkW; varying float vSkD; varying vec4 vSkP;')
           .replace('#include <project_vertex>', '#include <project_vertex>\nvSkW = (modelMatrix * vec4(transformed, 1.0)).xz; vSkD = -mvPosition.z; vSkP = skPas;');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSkP;\n' + SK_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vSkP;\n' + SK_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
         {
           float pu = vSkP.x / 4.2 + 0.5, ps = vSkP.z / 70.0 + skHash(vec2(floor(pu), 3.0)), n1 = skNoise(vSkW * 0.21 + 5.0), n2 = skNoise(vSkW * 1.3 + 19.0), n3 = skNoise(vSkW * 0.05 + 37.0), bl = 1.0 - smoothstep(35.0, 120.0, vSkD);
           float ds = abs(fract(pu + 0.5) - 0.5) * 4.2, dp = abs(fract(ps + 0.5) - 0.5) * 70.0, sw = 0.03 + 0.0012 * vSkD;   // (the joints: metres to the nearest)
@@ -306,10 +325,26 @@
           float vet = skNoise(vec2(dot(vSkW, vec2(-0.55, 0.83)) * 1.15 + (n1 + n2) * 1.6, dot(vSkW, vec2(0.83, 0.55)) * 0.16 + n2 * 0.5));   // (streaks down the wind: the shamal, from the north-west)
           float s = (1.0 - smoothstep(0.7, 2.2 + 4.5 * n1, vSkP.y + (n2 - 0.5) * 1.2)) * 0.8;
           s = max(s, smoothstep(0.52, 0.72, vet * 0.35 + n1 * 0.3 + n3 * 0.35) * (0.16 + 0.26 * n2) * smoothstep(1.5, 9.0, vSkP.x));
-          diffuseColor.rgb = mix(c, vec3(SK_PES) * (0.93 + 0.12 * n2), s);
+          float rb = 1.0 - smoothstep(0.35, 1.4 + 3.2 * n1, vSkP.w * (0.55 + 0.9 * n2)); s = max(s, rb);
+          diffuseColor.rgb = mix(c, vec3(SK_PES) * (0.93 + 0.12 * n2) * (1.0 + 0.05 * rb), s);
         }`.replace('SK_PES', skPes()));
       };
       m.customProgramCacheKey = () => 'skIzletne'; m.needsUpdate = true;
+    }
+    // the side roads' strips through the gates (World.cesta.stranske's, the smaller of the asphalts found above): the dust and the thin drifts of the service roads they
+    // go on into (skNanos), so the one does not change its colour at the other
+    for (const [m, l] of by) if (l !== naj) {
+      m.onBeforeCompile = (sh) => {
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSkW; varying float vSkD;')
+          .replace('#include <project_vertex>', '#include <project_vertex>\nvSkW = (modelMatrix * vec4(transformed, 1.0)).xz; vSkD = -mvPosition.z;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + SK_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
+        {
+          float n1 = skNoise(vSkW * 0.35 + 3.0), n2 = skNoise(vSkW * 1.7 + 9.0), n3 = skNoise(vSkW * 0.08 + 21.0);
+          float s = max(smoothstep(0.66, 0.9, n3 * 0.55 + n1 * 0.3 + n2 * 0.15) * 0.45, 0.05 + 0.13 * n1 + 0.16 * smoothstep(0.45, 0.8, n1 * 0.5 + n2 * 0.5));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(SK_PES), s);
+        }`.replace('SK_PES', skPes()));
+      };
+      m.customProgramCacheKey = () => 'skVrata'; m.needsUpdate = true;
     }
   }
 
@@ -378,31 +413,43 @@
       if (hi - lo > T.len / 2) for (let v = 0; v < A.length; v += 2) if (A[v] < T.len / 2) A[v] += T.len;   // (across the lap's seam)
       o.geometry.setAttribute('skZid', new THREE.BufferAttribute(A, 2));
     };
+    // the green band's ends: metres along the lap to the nearest of them (99: far, or a white line), so it wears away there instead of ending in a point
+    const konci = (L) => {
+      const N = T.N, ima = [new Uint8Array(N), new Uint8Array(N)], I = [];
+      for (const o of L) { const P = o.geometry.attributes.position, C = o.geometry.attributes.color, J = new Int32Array(P.count).fill(-1); I.push(J);
+        for (let v = 0; v < P.count; v++) { if (C.getY(v) - Math.max(C.getX(v), C.getZ(v)) < 0.05) continue; const x = P.getX(v), z = P.getZ(v), i = T.nearestIdx(x, z), h = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i] > 0 ? 1 : 0; ima[h][i] = 1; J[v] = i * 2 + h; } }
+      const d = ima.map(m => { const D = new Float32Array(N).fill(99); for (let q = 0; q < 2 * N; q++) { const i = q % N, a = N - 1 - i; D[i] = m[i] ? Math.min(D[i], D[(i - 1 + N) % N] + T.ds) : 0; D[a] = m[a] ? Math.min(D[a], D[(a + 1) % N] + T.ds) : 0; } return D; });
+      L.forEach((o, q) => { const J = I[q], A = new Float32Array(J.length); for (let v = 0; v < J.length; v++) A[v] = J[v] < 0 ? 99 : d[J[v] & 1][J[v] >> 1]; o.geometry.setAttribute('skKon', new THREE.BufferAttribute(A, 1)); });
+    };
+    const pasovi = [];
     out.root.traverse(o => {
       const m = o.isMesh && !o.isInstancedMesh && o.material; if (!m || Array.isArray(m) || !m.isMeshLambertMaterial || m.map || !m.vertexColors || m.transparent || m.onBeforeCompile !== pr) return;
-      if (m.userData.crte) { crte.add(m); vzdolz(o, 1); } else if (m.side === THREE.DoubleSide && o.castShadow && o.parent === out.root) { zid.add(m); vzdolz(o, 0); }
+      if (m.userData.crte) { crte.add(m); vzdolz(o, 1); pasovi.push(o); } else if (m.side === THREE.DoubleSide && o.castShadow && o.parent === out.root) { zid.add(m); vzdolz(o, 0); }
     });
+    konci(pasovi);
     // the plain concrete walls OpenStreetMap maps behind the barriers (js/world-realizem13.js, in the scenery's own chunks, a panel each 4 m):
     // each panel its own shade, a little darker along the top, the sand's colour up its foot; vertex colours only
     const BET = [0.76, 0.76, 0.74], P0 = SK_PESEK.map((v, k) => v * skAvg[k] * 0.9);
     out.root.traverse(o => {
       const m = o.isMesh && !o.isInstancedMesh && o.material; if (!m || Array.isArray(m) || !m.isMeshLambertMaterial || m.map || !m.vertexColors || m.transparent || m.side !== THREE.FrontSide || o.geometry.index) return;
-      const P = o.geometry.attributes.position, C = o.geometry.attributes.color, bet = (v) => Math.abs(C.getX(v) - BET[0]) < 0.004 && Math.abs(C.getY(v) - BET[1]) < 0.004 && Math.abs(C.getZ(v) - BET[2]) < 0.004; let n = 0;
+      const P = o.geometry.attributes.position, C = o.geometry.attributes.color, N = o.geometry.attributes.normal, bet = (v) => Math.abs(C.getX(v) - BET[0]) < 0.004 && Math.abs(C.getY(v) - BET[1]) < 0.004 && Math.abs(C.getZ(v) - BET[2]) < 0.004; let n = 0;
+      const isti = (a, b) => Math.abs(P.getX(a) - P.getX(b)) + Math.abs(P.getY(a) - P.getY(b)) + Math.abs(P.getZ(a) - P.getZ(b)) < 0.002;
+      const par = (v) => { if (N.getX(v) * N.getX(v + 3) + N.getY(v) * N.getY(v + 3) + N.getZ(v) * N.getZ(v + 3) < 0.999) return false; let n = 0; for (let a = v; a < v + 3; a++) for (let b = v + 3; b < v + 6; b++) if (isti(a, b)) n++; return n === 2; };   // (the two triangles of one face)
       for (let v = 0; v + 5 < P.count; v += 3) {
-        if (!bet(v)) continue;
+        if (!bet(v) || !par(v)) continue;
         let lo = 1e9, hi = -1e9, x = 0, z = 0, k = 0; while (k < 6 && bet(v + k)) { const y = P.getY(v + k); if (y < lo) lo = y; if (y > hi) hi = y; x += P.getX(v + k) / 6; z += P.getZ(v + k) / 6; k++; }
-        if (k < 6 || hi - lo < 1.6 || hi - lo > 4) continue;
+        if (k < 6) continue; if (hi - lo < 1.6 || hi - lo > 4) { v += 3; continue; }   // (a panel's top or bottom: past the whole of it, else the next faces are taken half and half, light and dark triangles)
         const h = Math.sin(Math.round(x) * 12.9898 + Math.round(z) * 78.233) * 43758.5453, sv = 0.8 + 0.2 * (h - Math.floor(h));
         for (let q = v; q < v + 6; q++) { const t = (P.getY(q) - lo) / (hi - lo), f = t < 0.5 ? 0.75 : 0, w = sv * (t < 0.5 ? 1 : 0.94); C.setXYZ(q, ...BET.map((c, i) => lerp(c * w, P0[i], f))); }
         v += 3; n++;
       }
       if (n) C.needsUpdate = true;
     });
-    const patch = (m, key, code) => {
+    const patch = (m, key, code, kon) => {
       m.onBeforeCompile = (sh) => {
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 skZid; varying vec2 vSkW; varying float vSkD; varying vec2 vSkZ;')
-          .replace('#include <project_vertex>', '#include <project_vertex>\nvSkW = (modelMatrix * vec4(transformed, 1.0)).xz; vSkD = -mvPosition.z; vSkZ = skZid;');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vSkZ;\n' + SK_GLSL).replace('#include <color_fragment>', '#include <color_fragment>\n{' + code.replace(/SK_PES/g, skPes()) + '}');
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 skZid; varying vec2 vSkW; varying float vSkD; varying vec2 vSkZ;' + (kon ? ' attribute float skKon; varying float vSkK;' : ''))
+          .replace('#include <project_vertex>', '#include <project_vertex>\nvSkW = (modelMatrix * vec4(transformed, 1.0)).xz; vSkD = -mvPosition.z; vSkZ = skZid;' + (kon ? ' vSkK = skKon;' : ''));
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vSkZ;' + (kon ? ' varying float vSkK;' : '') + '\n' + SK_GLSL).replace('#include <color_fragment>', '#include <color_fragment>\n{' + code.replace(/SK_PES/g, skPes()) + '}');
       };
       m.customProgramCacheKey = () => key; m.needsUpdate = true;
     };
@@ -425,6 +472,7 @@
     for (const m of crte) patch(m, 'skPas', `
       vec3 c = diffuseColor.rgb; float s = vSkZ.x, l = vSkZ.y, zel = smoothstep(0.03, 0.12, c.g - max(c.r, c.b)), bl = 1.0 - smoothstep(25.0, 90.0, vSkD);
       float n1 = skNoise(vec2(s * 0.045, 3.0)), n2 = skNoise(vec2(s * 0.3, l * 1.6 + 11.0)), n3 = skNoise(vSkW * 5.3 + 41.0), n4 = skNoise(vSkW * 14.0 + 5.0), L = dot(c, vec3(0.3, 0.59, 0.11));
+      if (vSkK < 26.0 && n2 * 0.5 + n3 * 0.3 + n4 * 0.2 > (vSkK - 3.0) / 24.0 + 0.1) discard;   // (worn away towards its ends: the asphalt and the sand under it show)
       vec3 z = mix(c, vec3(L) * vec3(1.02, 1.04, 0.92), 0.12 + 0.3 * n1) * (0.84 + 0.2 * n2 + 0.08 * n3);
       float w = n2 * 0.4 + n3 * 0.35 + n4 * 0.25 + (n1 - 0.5) * 0.3, obr = mix(smoothstep(0.45, 0.8, w) * 0.5, smoothstep(0.57, 0.64, w), bl);
       z = mix(z, vec3(0.29, 0.29, 0.3), obr * 0.7);
@@ -432,7 +480,7 @@
       z = mix(z, vec3(0.1), gu * 0.5);
       z = mix(z, vec3(SK_PES), 0.05 + smoothstep(0.45, 0.8, n1 * 0.45 + n2 * 0.35 + n3 * 0.2) * 0.28);
       vec3 b = mix(c * (0.93 + 0.1 * n3), vec3(0.3), mix(smoothstep(0.55, 0.85, w) * 0.4, smoothstep(0.66, 0.71, w), bl) * 0.35); b = mix(b, vec3(SK_PES), 0.12 * n1);
-      diffuseColor.rgb = mix(b, z, zel);`);
+      diffuseColor.rgb = mix(b, z, zel);`, true);
   }
 
   // the ponds (def.sk.lakes: [name, x, z, ...]) per build: the outline, its box, the water's level: a little under the ground round its
@@ -599,7 +647,7 @@
   // usual height by a service road. One that OSM has on the road's ribbon stands at its edge; none inside the barriers
   const LAMP_H = 8;
   function skLamps({ scen, exclPush, CR }, st) {
-    const sk = API.T.def.sk || {}, M = sk.lamp || [], S = sk.svc || [], T = API.T, col = [0.66, 0.67, 0.68], head = [0.9, 0.9, 0.86], R = [];
+    const sk = API.T.def.sk || {}, M = sk.lamp || [], S = sk.svc || [], T = API.T, col = [0.8, 0.81, 0.81], head = [0.93, 0.93, 0.89], R = [];
     for (let k = 0; k < S.length;) { const n = Math.abs(S[k]); for (let q = 0; q + 1 < n; q++) R.push(S.slice(k + 1 + q * 2, k + 5 + q * 2)); k += 1 + n * 2; }
     for (let k = 0; k + 1 < M.length; k += 2) {
       let x = M[k], z = M[k + 1], bd = 1e9, fx = 0, fz = 0, tx = 1, tz = 0;
@@ -726,6 +774,16 @@
       for (const [v, t] of [[0.46, 0.18], [0.72, 0.18]]) box(g, x, y + h * v, z, L + 0.3, h * t, W + 0.3, a, [0.24, 0.31, 0.38], [0.62, 0.63, 0.65], true);
       for (const [v, t, d] of [[0.41, 0.03, 2.6], [0.67, 0.03, 2.6], [0.97, 0.05, 3.4]]) box(g, x, y + h * v, z, L + 0.6, h * t, W + d, a, [0.95, 0.94, 0.91], [0.84, 0.82, 0.77], true);
       for (let t = -L / 2; t <= L / 2; t += 12) { const px = x + Math.cos(a) * t, pz = z + Math.sin(a) * t; exclPush(px, pz, W / 2 + 3); CR.avoid(px, pz, W / 2 + 1); }
+    }
+    {   // the shut garages (the shared builder's plain shutters, js/world-rbring.js: LK.pitBox, every 10 m, their front 18 m past the pit wall): roller doors, two to a garage, a post between, the slats' lines
+      const T = API.T, [q0, q1, sd] = API.rbLook.sakhir.pitBox, ekipe = new Set((out.pitBoxes || []).map(b => Math.round((b.s - T.startS + T.len) % T.len)));
+      for (let q = q0; q < q1; q += 10) {
+        if (ekipe.has(Math.round((q + 5 + T.len) % T.len))) continue;
+        const s = (T.startS + q + 5 + T.len) % T.len, i = T.idx(s), f = (sd > 0 ? T.br[i] : T.bl[i]) + 18 - 0.03, dt = s - i * T.ds, g = scen.get(T.px[i] + sd * T.nx[i] * (f - 8), T.pz[i] + sd * T.nz[i] * (f - 8));   // (the chunk of the ground before the doors: the shared builder drops what is asked for at a garage itself)
+        const at = (e, y) => [T.px[i] + sd * T.nx[i] * f + T.tx[i] * (e + dt), T.hy[i] + y, T.pz[i] + sd * T.nz[i] * f + T.tz[i] * (e + dt)], ins = [T.px[i] + sd * T.nx[i] * (f + 4), T.hy[i] + 1.8, T.pz[i] + sd * T.nz[i] * (f + 4)];
+        const kv = (a, b, y0, y1, c) => g.quadO(at(a, y0), at(b, y0), at(b, y1), at(a, y1), c, ins);
+        kv(-0.3, 0.3, 0, 3.6, [0.9, 0.9, 0.88]); for (const y of [0.55, 1.25, 1.95, 2.65]) { kv(-4.6, -0.3, y, y + 0.09, [0.5, 0.52, 0.55]); kv(0.3, 4.6, y, y + 0.09, [0.5, 0.52, 0.55]); }
+      }
     }
     skTower(o, st);
     st.tops = []; skMasts(o, st);

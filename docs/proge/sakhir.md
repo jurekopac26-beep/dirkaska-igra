@@ -190,6 +190,29 @@ Materiali od blizu; samo videz, brez novih klicev risanja (`skOgraje`, `skTreeGe
 - Obremenitev (844×390): NIZKA največ 212 klicev in 441,9 tisoč oglišč (kot krog 4), VISOKA 281 in 854,3 tisoč (krog 4: 281 in 834,8 tisoč).
 - Slike prej in potem: veja `slike/sakhir-2712`.
 
+## Kroga 6 in 7 videza (27. 12. 2026)
+
+Druga primerjava z resničnostjo in zadnji pregled najšibkejših mest; samo videz, vse v `js/world-sakhir.js`.
+
+**Primerjava.** Fotografij z odprto licenco ni bilo mogoče odpreti, zato samo povzetki spletnega iskanja (strani niso bile prebrane). Z njimi se ujemajo rdeče-beli robniki, velike asfaltne izletne cone, rjavkast odtenek trdnih površin in stalno nanašanje peska. Za pročelja, palme, trate in obnovljene krpe asfalta vira ni.
+
+**Popravljeno:**
+
+- **Konec izletnih con** (560, 2600, 3500 m): namesto trde poševne črte se asfalt izgublja pod pihanim peskom.
+- **Prehodi ob servisnih cestah:** pas pri vratih je po barvi bližji cesti.
+- **Velike sive površine** (2600, 2850, 4600 m; parkirišča): stiki, krpe obnovljenega asfalta in mehke lise peska.
+- **Betonski zidovi:** plošče nimajo več trikotnih senc (pri veliki povečavi so še komaj vidne).
+- **Zeleni pas:** začetek in konec sta obrabljena, brez ostre konice.
+- **Zaprte garaže** (60, 5200 m): dvojna rolo vrata z letvami in stebričem.
+- **Trate:** slamnate in temnejše krpe. **Palme in svetilke:** svetlejša debla in drogovi.
+
+Razpored krp, peska in obrabe ter videz garažnih vrat so **ocena**.
+
+**Ostaja v skupnih datotekah:** zareza peska ob začetku robnikov (1330, 3300, 3500 m; `js/world-rbring.js`), svetlo sivi pravokotniki na cesti (`js/world-cesta.js`), zelo vzporedne dvojne sledi gum.
+
+- Obremenitev (844×390): meritev teče, izid v naslednjem popravku.
+- Slike prej in potem: veja `slike/sakhir-2712`.
+
 ## Dan dirke (9. 12. 2026, P988; možnost C v #1625, odločitev 17.45)
 
 - Prostih (licenciranih) fotografij dneva dirke na Wikimedia Commons ni, zato samo opis po virih: formula1.com, »Hidden heroes: the marshals who make Bahrain happen« (prostovoljni redarji v oranžnem, 1155 v letu 2015); gdnonline (zdravniška ekipa 90 ljudi, 7 reševalnih vozil, 2 helikopterja); fia.com 2023 in gdnonline 2019 (150 gasilcev, 100 redarjev za odvoz).
