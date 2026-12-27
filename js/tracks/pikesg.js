@@ -27,7 +27,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     'Summit': ['The summit in sight, bring it home on the gravel!', 'Up to the summit, the dust drifting over the granite!', 'The top of the mountain in sight, bring it home!'],
   };
   TRACK_DEFS.push(Object.assign({}, P, {
-    recId: 'pikesg2',   // (the heights of 'pikes' since 23. 12. 2026, its own key: without it the copy above would share the asphalt road's)
+    recId: 'pikesg3',   // (its own key: without it the copy above would share the asphalt road's; 'pikesg2' the heights of 'pikes' since 23. 12. 2026, 'pikesg3' the relief across since 24. 12. 2026)
+    // the relief across the gravel (js/makadam-relief.js; the user, 24. 12. 2026: every gravel road is creased in 3D as Killar's): a wide
+    // graded highway, kept by the grader every season: gentler than Killar's (1.3)
+    cross: (t) => typeof MakadamRelief !== 'undefined' ? MakadamRelief.cross({ K: 0.85, seed: 4301 })(t) : null,
     id: 'pikesg', name: 'Pikes Peak (makadam), ZDA', variantOf: 'pikes', roadSurface: 'makadam',
     desc: 'Zgodovinski vzpon na Pikes Peak po makadamu, kot pred letom 2011: ista cesta od 2862 m do vrha na 4301 m, a po rožnato sivem granitnem gramozu s kolesnicami in valovi. Manj oprijema, prah na grmičju ob cesti, kamenje za avtom in popoldanske nevihte. Od starta med rumenimi bori, duglazijami in trepetlikami skozi smrekov gozd do ščetinastih borov na gozdni meji, nad njo tundra, granitne skale in sneg pod vrhom.',
     en: { name: 'Pikes Peak (gravel), USA', desc: 'The historic climb up Pikes Peak on gravel, as before 2011: the same road from 2,862 m to the summit at 4,301 m, but on pinkish grey granite gravel with ruts and washboard. Less grip, dust on the bushes by the road, stones behind the car and the afternoon storms. From the start among ponderosa pines, Douglas firs and aspens, through the spruce forest to the bristlecone pines at the treeline, then tundra, granite boulders and snow below the summit.' },   // (the English page: Jezik · Language)
