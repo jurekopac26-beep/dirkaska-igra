@@ -592,11 +592,11 @@
     for (const [a, b] of def.bridges || []) for (let s = sStart + a - 3; s <= sStart + b + 3; s += T.ds / 2) onBr[T.idx(s)] = 1;
     const altAt = (i) => T.hy[i] + base, gr0 = (x, z) => niz ? caNizG(x, z, niz) : caGround(x, z);   // (the ground as drawn)
     const SB = API.stubGeo({ gCol: caGCol, paveC: [0.8, 0.8, 0.81], gravC: [0.8, 0.9, 1.07], shC: [0.8, 0.9, 1.07], line: 'solid' });   // the side roads (their mouths; their surfaces in the road's chunks below)   // (the side roads' gravel the colour of the road's own shoulder: gc below)
-    const vProf = (i, side) => { const bar = side > 0 ? T.br[i] : T.bl[i], e = w;
+    const vProf = (i, side, gf = gr0) => { const bar = side > 0 ? T.br[i] : T.bl[i], e = w;
       if (onBr[i]) return [[e + sw, -0.02], [bar - 0.45, -0.02], [bar + 0.58, -0.02], [bar + 0.62, -1.3], [bar + 0.68, -1.4]];
       const ms = API.stubVerge(SB, i, side, e + sw, bar); if (ms) return ms;   // (a side road's mouth: no ditch, the verge at its surface)
       if (galAt[i]) return [[e + sw, -0.02], [bar - 0.3, -0.02], [bar + 0.2, 0.18], [bar + 0.5, 0.2], [bar + 0.9, 0.2]];   // (a gallery: a concrete kerb along its walls)
-      const y = T.hy[i], se = e + swA(i, side), gAt = (o) => { const q = side * o; return gr0(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; }, lift = (o, h) => [o, Math.max(h, gAt(o) + 0.05)];
+      const y = T.hy[i], se = e + swA(i, side), gAt = (o) => { const q = side * o; return gf(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; }, lift = (o, h) => { const q = side * o; return [o, Math.max(h, caGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y + 0.05)]; };   // (up to the barrier always the ground the car drives on)
       if (caGround(T.px[i] + T.nx[i] * side * (bar + 0.45), T.pz[i] + T.nz[i] * side * (bar + 0.45)) - y < -2.6) { const g = gAt; return [[se, -0.02], [bar + 0.3, -0.04], [bar + 0.42, Math.min(-2.61, g(bar + 0.42) - 0.08)], [bar + 1.15, g(bar + 1.15) + 0.03], [bar + 1.9, g(bar + 1.9) + 0.03]]; }   // (a retaining wall: its top flush with the verge)
       const g1 = gAt(bar + 0.45), g2 = gAt(bar + 1.15), fall = sstep(0.25, 0.75, -0.3 - g2);   // (0: level ground, a ditch; 1: the ground falls away past the barrier, so the verge runs down onto it: a ditch's outer lip stood in the air there, up to 2.3 m over the slope)
       return [[se, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, lerp(Math.min(-0.42, g1 - 0.25), g1 + 0.04, fall)], [bar + 1.15, lerp(Math.max(-0.3, g2 + 0.05), g2 + 0.05, fall)], [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };
@@ -906,7 +906,7 @@
         }
       }
       out.barKind = (i, side) => (onBr[i] || galAt[i] ? 1 : need[side > 0 ? 1 : 0][i] ? 0 : -1);   // (Render: what stands on the barrier line at sample i: 1 the bridge's parapet, a gallery's wall and parapet, 0 the W-beam, -1 nothing)
-      const kp = caProps(out, mkPosts, (i, side) => vp[side > 0 ? 1 : 0][i]).spots;
+      const kp = caProps(out, mkPosts, (i, side) => vProf(i, side, caGround)).spots;   // (the props' floor: the game's own ground, not the drawn one)
       for (const sp of mkPosts) { if (kp.has(sp)) continue;
         const [i, side] = sp, o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.42), p = [T.px[i] + T.nx[i] * o, T.hy[i], T.pz[i] + T.nz[i] * o], g = scen.get(p[0], p[2]), tall = altAt(i) > 2760 ? 1.9 : 1;
         box(g, p[0], p[1] - 0.2, p[2], 0.13, 1.2 * tall, 0.13, T.hd[i], tall > 1 ? [0.95, 0.5, 0.12] : [0.94, 0.94, 0.92], null, true);

@@ -54,7 +54,7 @@ Vreme: dež na približno vsaki peti dirki (`rainP` 0,2), pozimi sneg ali mrzel 
   - *Ostane za skupne datoteke*: hribi v ozadju, zobat teren ob zidovih (1800, 9200 m; #2102), izvozni pasovi in odcep (#2062). Prstni odtis sveta potrebuje nov golden (`golden.yml`).
 
 - **Ob zidovih in cesti (27. 12., sedmi krog videza)**: samo `js/world-caracoles.js`; potek, višine za vožnjo, širine in fizika enaki. Viri kot v šestem krogu; oblike in mere so **ocena**.
-  - *Vznožje opornih zidov (1800, 2900, 8100, 9200 m; #2102)*: mreža terena po 5 m je skozi zid gledala v zobeh. Narisana tla so ob vznožju zdaj znižana na raven pod zidom (`caZidTla`), ob koncih zidu se v 8 m vrnejo na pobočje; rob ceste in senčenje jim sledita. Višine igre (`G.h`) so nespremenjene.
+  - *Vznožje opornih zidov (1800, 2900, 8100, 9200 m; #2102)*: mreža terena po 5 m je skozi zid gledala v zobeh. Narisana tla so ob vznožju zdaj znižana na raven pod zidom (`caZidTla`), ob koncih zidu se v 8 m vrnejo na pobočje; rob ceste in senčenje jim sledita. Višine igre (`G.h`), bankina do ograje in tla za podrte predmete so nespremenjeni.
   - *Zidovi*: beton svetlejši, da se stiki in sledi vode vidijo tudi v senci; vzorec betona nima več tal ob zidu (prej 89 trikotnikov). Krona zidu ima barvo bankine s prodom namesto svetlih stopnic.
   - *Skale*: razpoke tanjše in neenakomerne; relief imajo tudi napol zakopani balvani.
   - *Reka*: rob vode brez zobcev, prehod v moker prod.
