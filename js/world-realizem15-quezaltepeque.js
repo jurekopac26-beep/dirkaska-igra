@@ -31,6 +31,9 @@
   const STEZA = [[162.3, 159.8, 165.7, 150.8, 166.7, 142.5, 167.6, 133.4, 166.8, 125.3, 162.9, 119, 154.6, 115.9, 147.8, 113.1, 145.6, 107.9, 145.9, 103.2, 147.5, 98.1, 152.1, 90.9]];   // (w142175514)
   const TREE = [-14.6, 178.6, 166.2, 215.7, -67, 223.6, -86.3, 225.6, 91.3, 236.6, 88.6, 251.1, 92.9, 258.7, 99.3, 244.5];
   const TABLE = [87.5, 98.8, 50, 90.3, 94, 50, 92.2, 89.6, 53, 95.9, 86.8, 53, 96.9, 90.1, 50, 99, 92.8, 50, 100.4, 87.7, 50, 98.4, 85, 53, 101, 82.5, 53, 98.3, 79.9, 53, 96.2, 81.9, 53, 94.9, 78.5, 56];
+  // the lone trees: those past the barriers by 1.5 m. The user found the tree by the barrier at 1890 m not right on 23. 11. and chose on 25. 11.
+  // (docs/slike/quezaltepeque) all of them smaller, 6 m high with a narrower crown, not 9 m
+  LK.samo = () => { const r = []; for (let k = 0; k < TREE.length; k += 2) { const n = A.nrNear(TREE[k], TREE[k + 1]); if (n.i < 0 || n.dd >= 1.5) r.push([TREE[k], TREE[k + 1]]); } return r; };
   const base = LK.extra;
   LK.extra = function (o) { const st = base(o) || {}; add(o, st); return st; };
 
@@ -115,19 +118,8 @@
       const b0 = lo ? y + lo : y - 0.4; box(scen.get(x, z), x, b0, z, L + 0.08, y + h + 0.02 - b0, W + 0.08, rot, col, col, true); lo = h; st.tower++;
     }
 
-    // the lone trees: the valley's broadleaf tree (the world's own, LK.woods), instanced. The user found the second picture of the PR (the tree
-    // by the barrier at 1890 m) not right on 23. 11.; the user chose on 25. 11. (docs/slike/quezaltepeque): IZBIRA 'b' all four smaller (6 m high, a narrower
-    // crown); 'a' would draw none; 9 m (the picture the user turned down) is no longer drawn
-    const IZBIRA = 'b', sc = [5.5, 6, 5.5];
-    const pts = []; if (IZBIRA === 'b') for (let k = 0; k < TREE.length; k += 2) if (past(TREE[k], TREE[k + 1], 1.5)) pts.push([TREE[k], TREE[k + 1]]);
-    st.trees = pts.length;
-    if (pts.length && LK.woods && LK.woods.geo) {
-      const im = new THREE.InstancedMesh(LK.woods.geo(1), new THREE.MeshLambertMaterial({ vertexColors: true }), pts.length), mx = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
-      pts.forEach(([x, z], k) => {
-        q.setFromAxisAngle(up, k * 2.4); mx.compose(new THREE.Vector3(x, nrGround(x, z) - 0.1, z), q, new THREE.Vector3(...sc)); im.setMatrixAt(k, mx);
-        exclPush(x, z, 5); CR.avoid(x, z, 2);
-      });
-      im.castShadow = true; im.name = 'quezaltepeque lone trees'; root.add(im);
-    }
+    // the lone trees keep the people clear of them; drawn with the thickets' trees (LK.samo above, qzTreeList in js/world-quezaltepeque.js)
+    const pts = LK.samo(); st.trees = pts.length;
+    for (const [x, z] of pts) { exclPush(x, z, 5); CR.avoid(x, z, 2); }
   }
 })();

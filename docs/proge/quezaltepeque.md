@@ -112,3 +112,13 @@ Uporabnikov odgovor 25. 12. (vprašanje 697): »Da, dodajte pa še drevesa, viso
 - **Predpostavke:** vrste dreves (viri jih ne povedo, zato niso imenovane), oblike krošenj, veje, razmiki in odtenki; vrh drevesa 1,25 × povprečje celice + 1,6 m (± 16 %), ker je povprečje 10 m nižje od vrhov.
 - **Obremenitev** (`PERF_ONLY=quezaltepeque node tests/browser/perf.test.mjs`): v povprečju 212 klicev in 510 tisoč oglišč, v najbolj obremenjeni sliki 238 in 597 tisoč (prvi krog 210 in 456, 235 in 564; meja 300 / 900 tisoč, v testu za to progo 259 / 625 tisoč). Ob ponovnem obisku proge število tekstur ne raste (četrtič 63, drugič 63).
 - **Slike** (`main` | prvi krog | zdaj, ista mesta; dan, večer, dež, suha doba): veja `slike/quezaltepeque-videz2-2512`.
+
+## Svetloba, sence in drobni detajli (27. 12. 2026)
+
+Tretji krog po lestvici na #2308. Spremenjen je samo videz (`js/world-quezaltepeque.js`, `js/world-realizem15-quezaltepeque.js`); trasa, višine, širine, ograje, kamera in fizika so iste. Novih virov ni: lege rastja in dreves so iz prejšnjih krogov (OSM). Na `main` gre šele po neodvisnem pregledu in uporabnikovem »ok« slik.
+
+- **Krpe tal ob cesti.** **Prej:** ploskve z ostrimi robovi (svetlo rumene, zelene, sive), najbolj pri 60, 900, 1200, 2100 in 2800 m. **Zdaj:** iste krpe v zrnu in barvi okoliških tal, ki proti robu izginejo (`qzPatches`).
+- **Šopi in nizki grmi.** **Prej:** stožci. **Zdaj:** šopi nagnjenih listov in nizki listnati grmi na istih mestih, približno tretjina jih odpade (`qzSnop`, `qzGrm`); v suhi dobi porumenijo (prej zeleni). Riše jih skupna plast, oblika je zamenjana samo med gradnjo te proge.
+- **Samostojna drevesa** (OSM). **Prej:** gladke krogle. **Zdaj:** listnata krošnja kot pri drevesih med grmovjem; lega in višina 6 m sta isti (izbira uporabnika 25. 11.). Tudi druge samostojne krošnje in temni grmi na tratah (1200, 1420, 1860, 2800 m) so iz listov.
+- **Mehke sence.** Trava ob vznožju ograj je temnejša (do 26–38 %, izgine v 1,6 m); pod robnimi in samostojnimi krošnjami je mehka temna lisa, vidna tudi brez karte senc (NIZKA). Jakost je **predpostavka**.
+- **Odtenek trave** je isti: množilnik znotraj dovoljene razlike 0,005 (`tools/quezaltepeque/mnozilnik.mjs`).

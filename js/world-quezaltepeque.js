@@ -84,6 +84,17 @@
   function qzTreeGeo(kind, far) {
     const g = new GB(), R = rng(7331 + kind * 7 + (far ? 1 : 0)), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
     const bark = [0.52, 0.45, 0.36], barkD = [0.41, 0.35, 0.28];
+    // a clump of leaves: a small dark heart and round it n sprays of leaves, each a triangle lying nearly along the clump's skin, its tip out of
+    // it (a ragged rim, no smooth ball), dark at the foot and below, light at the tip and on top
+    const leafy = (x, y, z, r, sy, c, n, w) => {
+      puff(g, x, y, z, r * 0.86, sy, c, R, 0.3, 0.5, 0.95, false); const inn = [x, y, z];
+      for (let k = 0; k < n; k++) {
+        const v = 1 - 1.75 * (k + 0.5) / n, a = k * 2.39996 + (R() - 0.5) * 0.9, h = Math.sqrt(1 - v * v), t = R() * TAU, S = r * w * (0.75 + 0.6 * R()), N = [h * Math.cos(a), v, h * Math.sin(a)], A = [-Math.sin(a), 0, Math.cos(a)], B = [-v * Math.cos(a), h, -v * Math.sin(a)];
+        const pt = (e, f, q) => { const u = Math.cos(t) * e - Math.sin(t) * f, m = Math.sin(t) * e + Math.cos(t) * f, i = (j) => N[j] * r * q + (A[j] * u + B[j] * m) * S; return [x + i(0), y + i(1) * sy, z + i(2)]; };
+        const ny = N[1] / sy + 0.3, l = Math.hypot(N[0], ny, N[2]) || 1, nn = [N[0] / l, ny / l, N[2] / l], b = (0.62 + 0.5 * (v * 0.5 + 0.5)) * (0.84 + 0.32 * R()), lo = [c[0] * b * 0.72, c[1] * b * 0.72, c[2] * b * 0.72], hi = [c[0] * b * 1.22, c[1] * b * 1.17, c[2] * b * 1.02];
+        g.triON(pt(-0.62, -0.55, 0.84), pt(0.62, -0.55, 0.84), pt(0, 1.05, 1.06), nn, nn, nn, inn, lo, lo, hi);
+      }
+    };
     if (kind === 0) {
       const lean = 0.06, seg = far ? 2 : 4;
       for (let s = 0; s < seg; s++) { const y0 = 0.9 * s / seg, y1 = 0.9 * (s + 1) / seg; cyl(g, lean * y0 * y0, y0, 0, 0.028 - 0.008 * s / seg, y1 - y0 + 0.01, far ? 3 : 5, s % 2 ? bark : barkD, null, 0.028 - 0.008 * (s + 1) / seg); }
@@ -100,10 +111,10 @@
       const LF = [[0.16, 0.34, 0.11], [0.2, 0.4, 0.13], [0.24, 0.45, 0.15], [0.18, 0.37, 0.12]].map(c => qzLeaf(c, 'tree'));
       const cl = far ? [[0, 0.64, 0, 0.38, 0.6], [0.1, 0.8, 0.05, 0.26, 0.6]]
         : [[0.24, 0.62, 0.1, 0.27, 0.7], [-0.22, 0.63, 0.12, 0.26, 0.7], [0, 0.62, -0.25, 0.26, 0.7], [0.02, 0.67, 0.26, 0.23, 0.7], [0.04, 0.8, 0.02, 0.27, 0.72]];   // (four round the lower tier, one on top)
-      cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, LF[q % 4], R, 0.22, 0.5, 1.12, !far));
+      cl.forEach(([x, y, z, r, sy], q) => leafy(x, y, z, r, sy, LF[q % 4], far ? 16 : 54, far ? 0.5 : 0.28));
     } else {
       const cl = far ? [[0, 0.45, 0, 0.5, 0.8]] : [[0.12, 0.42, 0.05, 0.42, 0.8], [-0.16, 0.38, -0.06, 0.38, 0.8], [0.02, 0.5, -0.18, 0.34, 0.8]];
-      cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, qzLeaf(q % 2 ? [0.17, 0.3, 0.155] : [0.21, 0.35, 0.18], 'shrub'), R, 0.28, 0.55, 1.08, false));
+      cl.forEach(([x, y, z, r, sy], q) => leafy(x, y, z, r, sy, qzLeaf(q % 2 ? [0.17, 0.3, 0.155] : [0.21, 0.35, 0.18], 'shrub'), far ? 10 : 32, far ? 0.56 : 0.34));
     }
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
@@ -132,7 +143,7 @@
   };
   let qzKind = 0;
   const QZ_WOODS = {
-    n: 3, geo: (k) => qzTreeGeo(k % 3, k >= 3), cr: [0.3, 0.44, 0.42], p: [0.012, 0.6, 0.32, 0.03],
+    done: () => qzNear(null), n: 3, geo: (k) => qzTreeGeo(k % 3, k >= 3), cr: [0.3, 0.44, 0.42], p: [0.012, 0.6, 0.32, 0.03],
     pick(cl, R, far, x, z) {
       const r = R(), r2 = R(), r3 = R();
       qzKind = x != null && qzLava(x, z) > 0.5 ? 2 : -1;
@@ -492,6 +503,9 @@
       if (i >= 0) for (const q of [1.3, 3, 4.7]) if (cov(t.x + s * T.nx[i] * (t.r + q), t.z + s * T.nz[i] * (t.r + q)) < 0.35) f++;
       t.e = c >= 3 || f >= 2;
     }
+    // the lone trees OSM maps on the lawns (LK.samo: js/world-realizem15-quezaltepeque.js, 6 m high with a narrow crown): the same crowns as the thickets'
+    const LK = API.rbLook.quezaltepeque;
+    (LK.samo ? LK.samo() : []).forEach(([x, z], k) => { const n = nrNear(x, z); list.push({ x, z, y: nrGround(x, z), h: 6, r: 2.3, sh: k % 2 ? 2 : 0, dd: n.i < 0 ? 64 : n.dd, m: 5, a: 9001 + k, b: 77, e: true }); });
     return { list, cov };
   }
   /* the trees in two meshes to a square of 160 m. The foliage: a body of leaves (an uneven dome with qzLeafTex's picture, light on top, dark and
@@ -577,10 +591,83 @@
     }
     st.drevesa = tr.list.length;
   }
+  /* The ground beside the road for the camera behind the car. The game's shared roadside layers (js/world-chase-bt47.js, -bt68.js,
+     js/world-realizem-bt.js) plant their tufts, cushions and patches of bare ground through API.chaseBt's shapes; from close behind the car the
+     plain ones showed as cones and hard-edged polygons, so while this world is built they are its own: a tuft of leaning blades, a low bush
+     of leaves, and patches kept for qzPatches. The same random draws as the plain ones, so nothing moves. realizem-bt.js draws its cones
+     straight into the chunks: those are caught there (a cone of a tuft's size and colour, its five faces with one tip) and drawn as the tufts */
+  let qzKrpe = [];
+  const dryTuft = (c) => (qzDry && c[1] > c[0] * 1.05 ? qzLeaf(c, 'shrub') : c);   // (what a shared layer still plants green in the dry season)
+  const qzSnop = (g, x, y, z, w, h, c, rot) => {
+    c = dryTuft(c);
+    const a0 = Math.round(x * 7), b0 = Math.round(z * 7), under = [x, y - 3, z], lo = [c[0] * 0.56, c[1] * 0.6, c[2] * 0.54]; if (hash3(a0, b0, 131) < 0.35) return;   // (a third left out, the others fuller)
+    for (let i = 0; i < 5; i++) {
+      const q = hash3(a0, b0, 132 + i), p = hash3(a0, b0, 140 + i), a = rot + (i + (q - 0.5) * 0.9) / 5 * TAU, C = Math.cos(a), S = Math.sin(a), b = w * (0.13 + 0.07 * p), l = w * (0.35 + 0.65 * p), f = 0.86 + 0.26 * q, u = [C * 0.45, 0.87, S * 0.45];
+      g.triON([x - S * b, y - 0.05, z + C * b], [x + S * b, y - 0.05, z - C * b], [x + C * l, y + h * (1.2 - 0.5 * p), z + S * l], u, u, u, under, lo, lo, [c[0] * f, c[1] * f, c[2] * f * 0.95]);
+    }
+  };
+  const qzGrm = (g, x, y, z, w, h, c, rot) => { c = dryTuft(c);   // (eight sprays in two rings round the root, the upper ring steeper)
+    const a0 = Math.round(x * 7), b0 = Math.round(z * 7), under = [x, y - 3, z]; if (hash3(a0, b0, 151) < 0.25) return;
+    for (let i = 0; i < 8; i++) {
+      const up = i > 4, n = up ? 3 : 5, q = hash3(a0, b0, 152 + i), p = hash3(a0, b0, 162 + i), a = rot + (i + (q - 0.5) * 0.6 + (up ? 0.5 : 0)) / n * TAU, C = Math.cos(a), S = Math.sin(a), b = w * (up ? 0.34 : 0.4) * (0.8 + 0.4 * p), r0 = w * (up ? 0.02 : 0.12), r1 = w * (up ? 0.5 : 1.12) * (0.8 + 0.4 * q);
+      const y0 = y + (up ? 0.3 * h : -0.06), y1 = y + h * (up ? 1.12 : 0.62) * (0.8 + 0.4 * p), m = up ? 0.3 : 0.6, u = [C * m, Math.sqrt(1 - m * m), S * m], k = up ? 0.72 : 0.54, f = (up ? 1.16 : 0.94) * (0.9 + 0.24 * q);
+      g.triON([x + C * r0 - S * b, y0, z + S * r0 + C * b], [x + C * r0 + S * b, y0, z + S * r0 - C * b], [x + C * r1, y1, z + S * r1], u, u, u, under, [c[0] * k, c[1] * k, c[2] * k], [c[0] * k, c[1] * k, c[2] * k], [c[0] * f, c[1] * f, c[2] * f]);
+    }
+  };
+  let qzOff = null;
+  function qzNear(scen) {   // scen: the builder's chunks, from here on with this world's shapes; null: as they were
+    if (qzOff) { qzOff(); qzOff = null; }
+    const B = API.chaseBt; if (!scen || !B) return;
+    const get = scen.get, own = Object.prototype.hasOwnProperty.call(scen, 'get'), seen = new Set();
+    B.snop = (g, x, y, z, w, h, c, R) => qzSnop(g, x, y, z, w, h, c, R() * TAU);
+    B.bush = (g, x, y, z, w, h, c, R) => qzGrm(g, x, y, z, w, h, c, R() * TAU);
+    B.mehka = (ctr, P, c) => { qzKrpe.push([ctr, P, c]); };
+    const wrap = (g) => {
+      if (seen.has(g)) return g; seen.add(g); let tip = null;
+      g.triON = function (a, b, c, na, nb, nc, inn, ca, cb, cc, ua, ub, uc) {
+        if (b === tip) return;   // (the cone's other faces)
+        const h = b[1] - a[1]; tip = null;
+        if (ca === cc && ca !== cb && b[0] === inn[0] && b[2] === inn[2] && h > 0.38 && h < 0.95 && cb[1] > cb[2] * 1.25) {
+          const r = Math.hypot(a[0] - b[0], a[2] - b[2]); if (r > 0.5 && r < 1.3) { tip = b; qzSnop(g, b[0], a[1] + 0.08, b[2], r, h, cb, Math.atan2(a[2] - b[2], a[0] - b[0])); return; }
+        }
+        GB.prototype.triON.call(g, a, b, c, na, nb, nc, inn, ca, cb, cc, ua, ub, uc);
+      };
+      return g;
+    };
+    scen.get = function (x, z) { return wrap(get.call(scen, x, z)); };
+    const off = qzOff = () => { B.snop = B.bush = B.mehka = null; if (own) scen.get = get; else delete scen.get; for (const g of seen) delete g.triON; };
+    Promise.resolve().then(() => { if (qzOff === off) { off(); qzOff = null; } });   // (a build given up on between two of its steps leaves nothing behind for the next track's)
+  }
+  /* the patches: the ground's own grain and colour, a little barer (or, under the crowns, darker), thinning out to nothing at the rim: no
+     outline on the grass. After the ground is coloured (LK.after); one see-through mesh to a square of 512 m */
+  function qzPatches({ root, gMat }) {
+    const K = qzKrpe, map = new Map(), REF = [0.4, 0.5, 0.25]; qzKrpe = []; if (!K.length) return;
+    for (const [c, P, col] of K) {
+      const key = Math.floor(c[0] / 512) + ',' + Math.floor(c[2] / 512), gc = API.nrGCol(c[0], c[2]), n = P.length, up = (a, b, d, i, j, k) => ((b[2] - a[2]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[2] - a[2]) > 0 ? g.I.push(i, j, k) : g.I.push(i, k, j));
+      let g = map.get(key); if (!g) map.set(key, g = new RB(true, true));
+      const m = typeof col === 'number' ? col : qzDry ? Math.min(1.22, Math.max(0.82, (col[0] + col[1] + col[2]) / (gc[0] + gc[1] + gc[2]))) : 0, k = m ? [m, m, m] : col.map((v, i) => lerp(1, Math.min(1.6, Math.max(0.6, v / REF[i])), 0.85)), t = [gc[0] * k[0], gc[1] * k[1], gc[2] * k[2]], q = typeof col === 'number' ? 1 : 1.25;
+      const O = P.map((p) => [c[0] + (p[0] - c[0]) * q, p[1] + (p[1] - c[1]) * (q - 1), c[2] + (p[2] - c[2]) * q]), pts = [c, ...O], r = g.row(pts, pts.map((_, i) => [...t, i ? 0 : 0.85]), pts.map((p) => [p[0] / 14, -p[2] / 14]));
+      for (let i = 0; i < n; i++) up(c, O[i], O[(i + 1) % n], r, r + 1 + i, r + 1 + (i + 1) % n);
+    }
+    const mat = gMat.clone(); mat.transparent = true; mat.depthWrite = false; mat.polygonOffset = true; mat.polygonOffsetFactor = -1; mat.polygonOffsetUnits = -2;
+    for (const g of map.values()) { const m = new THREE.Mesh(g.geometry(), mat); m.name = 'rob'; m.userData.rob = m.userData.lj = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); }
+  }
+  // the soft shade on the grass under the crowns that stand open by the road (a crown darkens the ground at any hour, also where the map of the shadows is off: LOW)
+  function qzCrownShade(list) {
+    const S = list.filter((t) => t.e && t.dd < 18); let n = 0;
+    for (const t of S) {
+      if (S.some((o) => o !== t && o.dd < t.dd - 1 && Math.hypot(o.x - t.x, o.z - t.z) < (o.r + t.r) * 0.7)) continue;   // (behind another crown: not seen from the road)
+      const R = Math.min(t.r * 1.3, t.dd + 1.5), P = []; for (let q = 0; q < 6; q++) { const a = q / 6 * TAU, x = t.x + Math.cos(a) * R, z = t.z + Math.sin(a) * R; P.push([x, nrGround(x, z) + 0.06, z]); }
+      qzKrpe.push([[t.x, t.y + 0.08, t.z], P, 0.5]); n++;
+    }
+    return n;
+  }
+
   // LK.extra: the service roads, the houses and the huts by the circuit (OSM outlines as boxes: white or pale render, a grey or rusty red
   // roof of sheet metal), the horizon; before the crowds and the trees, which keep clear of them
   function qzExtra(o) {
     const { scen, exclPush, CR, root, out } = o, sk = API.T.def.sk || {}, R = rng(7341), st = { road: 0, buildings: 0, far: 0 };
+    qzKrpe = []; qzNear(scen);
     qzWays(o, sk, st);
     const b6 = sk.bld || [], WALL = [[0.94, 0.93, 0.9], [0.9, 0.88, 0.82]], ROOF = [[0.5, 0.52, 0.54], [0.56, 0.3, 0.22]];
     const part = (k) => { for (let q = 0; q < b6.length; q += 6) if (q !== k && Math.hypot(b6[q] - b6[k], b6[q + 1] - b6[k + 1]) < 4) return true; return false; };   // (the observation tower: OSM's parts one on the other; its colours: js/world-realizem15-quezaltepeque.js)
@@ -594,14 +681,14 @@
     if (API.T.def.far && API.rsFar) { out.dyn.far = API.rsFar(root, API.T.def.far, 'summer', 6, qzFarCol); st.far = 1; }   // (World.update: no car, back where it was built)
     if (World.ext && World.ext.quezaltepequeDan) st.dan = World.ext.quezaltepequeDan(o);   // the race day (js/world-quezaltepeque-dan.js)
     if (sk.lava) qzRock(o, st);
-    qzTr = qzTreeList(o); qzScrub(o, st, qzTr); qzTrees(o, st, qzTr); out.qzTrees = qzTr.list;   // (the list: tools/quezaltepeque/drevesa.mjs)
+    qzTr = qzTreeList(o); qzScrub(o, st, qzTr); qzTrees(o, st, qzTr); out.qzTrees = qzTr.list; st.sence = qzCrownShade(qzTr.list);   // (the list: tools/quezaltepeque/drevesa.mjs)
     return st;
   }
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     quezaltepeque: { ban: QZ_BAN, at: QZ_AT, nums: 11, numC: ['#0047ab', '#fff', '#fff'], shirts: QZ_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.04, 1.06, 0.9], gravel: false, noVid: true,
       pitBox: [-72, 72, 1], mow: 0.1,   // (the pit building on the right of the main straight, its garages; no mowing stripes, their mean kept in verge and colMod; no farms by the circuit)
-      woods: QZ_WOODS, extra: qzExtra, lane: true, fl: { sv: SV }, ck: 2,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
+      woods: QZ_WOODS, extra: qzExtra, after: qzPatches, lane: true, fl: { sv: SV }, ck: 2,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
       /* the level pit ground (pitBox: up to 70 m right of the main straight) reached the leg after Turn 4, 55-70 m from the straight and some
          6 m lower, and lay as a mound of grass over its asphalt (1008-1046 m). Inside that leg's barriers the ground is the road's own again;
          behind its right barrier (950-1030 m) it stays level for 8 m and climbs to the pit's level by 18 m,
@@ -612,9 +699,9 @@
       farm: { wall: [0.94, 0.92, 0.86], roof: [0.6, 0.3, 0.2], end: [0.9, 0.88, 0.82], barn: [0.55, 0.45, 0.35], barnRoof: [0.6, 0.3, 0.2], barnEnd: [0.52, 0.42, 0.32] },
       tvSkip: [2, 3, 6], recov: [0, 7, 10], photo: [0, 4, 7, 8, 10], jets: [SV[0], SV[1], SV[0]],   // (TV towers at the big corners, not at the second parts of the double corners)
       verge: (cols, pr, nb, i, side) => {   // (the grass between the asphalt and the barrier: soft patches instead of stripes, at the stripes' former mean, so its tint stays; the dry season: the grassland's tint; new arrays: the builder shares its own)
-        const T = API.T, P = API.NR;
+        const T = API.T, P = API.NR, bar = side > 0 ? T.br[i] : T.bl[i];   // (and at the foot of the barrier darker: longer, trodden and shaded grass; it thins out in the first metres)
         for (let k = 0; k <= nb; k++) {
-          const o = side * pr[k][0], x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, a = P.n4(x * 0.8 + 210, z * 0.8 - 90) - 0.5, b = P.n7(x * 1.1 - 60, z * 1.1 + 340) - 0.5, f = 1 + a * 0.24 + b * 0.16;
+          const o = side * pr[k][0], x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, a = P.n4(x * 0.8 + 210, z * 0.8 - 90) - 0.5, b = P.n7(x * 1.1 - 60, z * 1.1 + 340) - 0.5, f = (1 + a * 0.24 + b * 0.16) * (1 - (0.26 + 0.12 * a) * sstep(1.6, 0.2, Math.abs(Math.abs(o) - bar)));
           const c = [cols[k][0] * QZ_MOW[0] * (f + a * 0.1), cols[k][1] * QZ_MOW[1] * f, cols[k][2] * QZ_MOW[2] * (f - a * 0.06)];
           const so = qzSoil(x, z); if (so > 0) for (let j = 0; j < 3; j++) c[j] *= 1 + (QZ_BARE_C[j] - 1) * so;
           cols[k] = qzDry ? qzDryOf(c, QZ_DRYN.grass) : c;
