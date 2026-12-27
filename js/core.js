@@ -41,6 +41,67 @@ const Core = (function () {
   // first, as ever) and its time trial alone against the clock (Kronometer na vseh progah)
   const ways = (d) => !d ? ['race'] : d.modes ? d.modes : d.timeTrial ? ['tt'] : d.test || d.pending || d.open ? ['race'] : ['race', 'tt'];   // (the frozen tracks, test and pending: as they were; a road without def.modes: its race)
 
+  // the medal times of a time trial in the physics Nova (docs/nova-fizika-meritve.md, razdelek 15): the tracks keep Klasična's (def.medals.cs) and Nova's
+  // are those, longer by as much as the autopilot's lap on the track is longer in Nova, in per cent, for every weather of its own: dry, rain, winter, snow
+  // (dry, rain alone on a track without winter times). So Nova's medal is as hard to win as Klasična's, and its times follow when a track's own change.
+  // On a track never shorter than Klasična's (a medal won stays won). Pikes Peak has a row for each class (js/game.js, PK_MED). A track with no row, or an
+  // empty one, has Klasična's times in Nova; a track file's own def.medals.nova goes before the table.
+  // MED_NOVA:ZACETEK (writes node tools/medalje-nova.mjs)
+  const MED_NOVA = {
+    pikes: { unl: [1.5, 1.1, 1.1, 0.5], open: [1.5, 0.4, 0.7, 0], ppo: [1.7, 1.1, 1.3, 0.5], ta1: [1.6, 0.8, 1, 0.1] },
+    pikesg: { unl: [-4.5, -5.3, -3.9, -3.9], open: [0.4, -0.7, -0.7, -0.7], ppo: [-0.6, 0.8, 0.9, 0.9], ta1: [0, -0.3, 0.2, 0.2] },
+    caracoles: [2, 1.7, 1.7, 1.2],
+    katu: [1.2, 0.2, 0.3, 0.3],
+    harju: [3, 2.2, 1.5, 1.1],
+    chapman: [1.7, 1.8, 1.8, 1.5],
+    tianmen: [1.8, 1.4, 1.6, 0],
+    rastro: [1.5, 0.5, 0.7, 0],
+    balea: [1.9, 1.5, 1.6, 0.8],
+    izoard: [2.1, 1.2, 1.4, 0.1],
+    sacalobra: [2.6, 1.4, 1.5, 0.6],
+    kotor: [1.9, 0.6, 0.7, 0.2],
+    santoantao: [3.8, 2.6, 3.1, 2.3],
+    gudauri: [1.6, 1.2, 1.2, 0.8],
+    ngorongoro: [2.3, 1.6, 1.9, 1.5],
+    medeu: [1.5, 1.4, 1.4, 1],
+    ella: [3.1, 2.1, 2.2, 1.6],
+    llogara: [1.6, 1.1],
+    portomoniz: [2.6, 1.8],
+    seoul: [2.8, 2.2, 2.4, 1.8],
+    killar: [4.8, 2.5],
+    luanda: [1.2, 1.2, 1.4, 0.9],
+    ujarras: [1.8, 1.5, 1.6, 1.2],
+    ghoufi: [1.6, 1.5, 1.5, 1.3],
+    cusco: [1.6, 1.4, 1.4, 1.1],
+    mombasa: [1.6, 1.6, 1.6, 1.2],
+    isalo: [0.5, 0.5, 0.5, 0.3],
+    portobelo: [2.6, 2.3, 2.4, 1.7],
+    eljem: [0.9, 1, 1, 0.8],
+    isuna: [0.9, 0.9, 1, 0.7],
+    mapileng: [2.4, 1.7, 1.8, 1.2],
+    koli: [],
+    kanaba: [2, 1.8, 1.9, 1.6],
+    tapini: [4.4, 3.9],
+    canaries: [1.8, 1.6, 1.6, 1.2],
+    savusavu: [2.4, 2.4, 2.5, 1.8],
+    koror: [2.3, 2, 2.1, 1.5],
+    vaoala: [1.4, 1.3, 1.3, 1.1],
+    krasnahorka: [1.4, 0.9, 1, 0.4],
+    trebevic: [2, 1.6, 1.7, 1.2],
+    chamarel: [1.8, 1.4, 1.5, 0.8],
+    tatev: [2.3, 1, 1.3, 0.2],
+    giza: [],
+    sipka: [2.1, 1.8, 1.8, 1.3],
+  };
+  // MED_NOVA:KONEC
+  const medScale = (M, p) => { const k = M.every(Number.isInteger) ? 1 : 10; return M.map(t => Math.round(t * (1 + (p || 0) / 100) * k) / k); };   // (whole seconds stay whole)
+  function medalTimes(d, phys, wet, winter) {   // [gold, silver, bronze] in s of track d in a physics and weather, null: it has none
+    const M = d && d.medals, W = M && (winter && M.winter || M), S = W && (wet ? W.wet : W); if (!S) return null;
+    const p = phys === 'nova' && !S.nova ? (MED_NOVA[d.id] || [])[(W !== M ? 2 : 0) + (wet ? 1 : 0)] : 0;
+    return p > 0 ? medScale(S.cs, p) : S[phys] || S.cs || null;
+  }
+  const medalClass = (id, A, wet, winter) => { const R = MED_NOVA[id], o = {}; if (!R) return A; for (const c in A) o[c] = medScale(A[c], (R[c] || [])[(winter ? 2 : 0) + (wet ? 1 : 0)]); return o; };   // (Nova's times of a Pikes road's classes A = { class: [gold, silver, bronze] })
+
   // centripetal Catmull-Rom through the control points. Closed loop by default; open = a road with two ends
   // (phantom end points mirror the first / last segment, and the last point itself is appended).
   function catmullRom(pts, n, open) {
@@ -10886,6 +10947,7 @@ const Core = (function () {
     aiDriver, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, DRIVER_OLD, nameNow, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK,
     TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, applyDamage, HITS, hitsOf, rawOf, knockK, AIF, careerWear, wreckOf, wreckWear, detachPart, DEB, KT, ktGrip, ktWear, wreckCar, maskHeld, partDz, aiModel, fieldSize, statsOf, ARC, heirOf, heirGarage, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
     MAN, manRev, DRAG, PWR_MULT, SW_DRAG,
+    MED_NOVA, medalTimes, medalClass,
     dmgSteer, ENG, engStep, engK };   // (Trki M3, for the tests: the hooks an undamaged car must pass untouched, tests/neposkodovan.test.js)
 })();
 

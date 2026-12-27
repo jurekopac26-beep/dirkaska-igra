@@ -398,7 +398,7 @@ Krogi na makadamskih progah (pikesg, katu, killar, tapini) ob vožnji na meji za
 
 Opazno na okrog 12 progah (najbolj tapini, killar, bikernieki, harju, koror). Priporočilo: **B**.
 
-**3. Svoji časi medalj za Novo.** Odločitev O-23-4 jih predvideva, zdaj pa Nova uporablja čase Klasične. Isti avtopilot potrebuje v Novi od 0,43 % manj do 1,92 % več časa (mediana 0,75 % več). Na 42 progah z medaljami dobi v Klasični 1 zlato in 41 srebrnih, v Novi 1 zlato, 34 srebrnih in 7 bronastih (katu, tianmen, rastro, izoard, ngorongoro, killar, tatev). A: kot zdaj. B: enoten dodatek 0,75 %. C: svoji časi po progah (koda `medals.nova` že bere, manjkajo samo številke v datotekah prog). Priporočilo: **C**.
+**3. Svoji časi medalj za Novo: uporabnik je 27. 12. izbral C, izvedeno (razdelek 15).** Odločitev O-23-4 jih predvideva, prej pa je Nova uporabljala čase Klasične. Isti avtopilot je takrat potreboval v Novi od 0,43 % manj do 1,92 % več časa (mediana 0,75 % več). Na 42 progah z medaljami je dobil v Klasični 1 zlato in 41 srebrnih, v Novi 1 zlato, 34 srebrnih in 7 bronastih (katu, tianmen, rastro, izoard, ngorongoro, killar, tatev). A: kot prej. B: enoten dodatek 0,75 %. C: svoji časi po progah. Priporočilo: **C**.
 
 **4. Nihanje avta na makadamu in kockah** (samo videz). Zdaj avto zaniha samo na robnikih in travi. A: kot zdaj. B: rahlo tudi na makadamu in kockah. C: močneje, težka vozila počasneje.
 
@@ -542,3 +542,51 @@ Na `pikesg` 2 od 12 voženj v dežju in 4 od 12 v snegu ne pridejo do cilja, pre
 - Ustavitev za ciljem na progi Killar: avto zapelje čez svoje mesto največ 0,2 m na suhem in 0,5 m v dežju, titan 0,9 m (prej 0,7 m). Mesta so 9 m narazen.
 
 Poustvari: `node tests/nova.test.js` (»the brakes on the makadam« in »the brakes on loose ground«).
+
+## 15. Svoji časi medalj (669 C, 27. 12. 2026)
+
+Odločitev uporabnika: 669 C »Vsaka proga svoj čas«. Velja samo za Novo; Klasična ima iste čase kot prej, datoteke prog se ne spremenijo.
+
+**Kako nastanejo.** Serijski reli avto na avtopilotu odpelje vsako progo enkrat v Klasični in enkrat v Novi, za suho, dež, zimo in sneg posebej. Za kolikor odstotkov je krog v Novi daljši, za toliko so daljši tudi zlati, srebrni in bronasti čas. Odstotki so v tabeli `MED_NOVA` v `js/core.js`, čase iz nje sestavi `Core.medalTimes`. Meritev že upošteva grebene (razdelek 12), pesek srednje moči (13) in zaviranje na makadamu (14).
+
+| | Proge | Najmanj | Mediana | Največ |
+|---|---|---|---|---|
+| Suho | 40 | 0,5 % (Isalo) | 1,9 % | 4,8 % (Killar) |
+| Dež | 40 | 0,2 % (Katu-Jaryk) | 1,5 % | 3,9 % (Tapini) |
+| Zima | 36 | 0,3 % (Katu-Jaryk) | 1,6 % | 3,1 % (Santo Antão) |
+| Sneg | 36 | 0 % (Tianmen) | 1,1 % | 2,3 % (Santo Antão) |
+
+Zlato/srebro/bron v sekundah, na suhem in v dežju:
+
+| Proga | Klasična, suho | **Nova, suho** | Klasična, dež | **Nova, dež** |
+|---|---|---|---|---|
+| Harju | 92/96/103 | **95/99/106** | 109/114/123 | **111/117/126** |
+| Los Caracoles | 293/308/331 | **299/314/338** | 350/368/396 | **356/374/403** |
+| Izoard | 184/193/208 | **188/197/212** | 220/231/248 | **223/234/251** |
+| Katu-Jaryk | 133/140/150 | **135/142/152** | 160/168/181 | **160/168/181** |
+| Killar | 125/132/142 | **131/138/149** | 155/163/175 | **159/167/179** |
+
+Največ prinesejo grebeni iz razdelka 12: brez njih bi bil krog v Novi na progi Killar daljši za 0,2 % namesto za 4,8 %, na progi Harju za 0,6 % namesto za 3,0 %.
+
+**Ali so medalje enako zahtevne.** Število medalj istega avtopilota z istim avtom na 42 progah (zlato/srebro/bron):
+
+| | Suho | Dež | Zima | Sneg |
+|---|---|---|---|---|
+| Klasična | 42/0/0 | 42/0/0 | 38/0/0 | 38/0/0 |
+| Nova s časi Klasične (prej) | 5/37/0 | 11/31/0 | 9/29/0 | 23/15/0 |
+| **Nova s svojimi časi** | **40/2/0** | **40/2/0** | **37/1/0** | **37/1/0** |
+
+Srebrne ostanejo samo na progah Koli in Giza (spodaj).
+
+**Pravila**
+
+- **Osvojena medalja ostane.** Na progah čas v Novi ni nikoli krajši od časa v Klasični, zato kartica proge ne izgubi nobene medalje.
+- **Pikes Peak** ima medalje po razredih, zato ima vsak razred svojo vrstico: razmerje med najhitrejšima avtoma razreda v Novi in Klasični, izmed vseh 80 vozil. Na stari makadamski cesti (`pikesg`) je Nova v razredu Unlimited hitrejša, zato so časi tam do 5,3 % krajši. Že osvojene medalje ostanejo, ker jih igra shrani ob cilju.
+- **Zamrznjene proge** imajo v Novi čase Klasične. Enako velja za Koli in Gizo: v tabeli imata prazno vrstico, ker ju pravila štejejo med zamrznjene. Dodata se tako, da se prazni vrstici izbrišeta iz tabele in požene `node tools/medalje-nova.mjs koli giza`.
+- **Tapini** meri orodje s cisterno (`def.vehicle`), ker so z njo izmerjeni tudi časi proge.
+- Časi `medals.nova` v datoteki proge imajo prednost pred tabelo. Proga brez vrstice ima čase Klasične.
+- Med dirko in v rezultatih štejejo časi fizike, v kateri dirka teče; v meniju časi izbrane fizike.
+
+**Nova proga ali sprememba Nove.** `node tools/medalje-nova.mjs <id>` izmeri in zapiše vrstico proge, brez imena vse vrstice (nekaj minut), `--check` samo preveri, ali tabela še drži (odstopanje do 0,5 odstotne točke). Če se spremenijo samo časi Klasične v datoteki proge, se Nova prilagodi sama.
+
+Poustvari: `node tools/medalje-nova.mjs --check`, `node tests/medalje-nova.test.js`.
