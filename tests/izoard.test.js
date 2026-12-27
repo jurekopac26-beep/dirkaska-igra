@@ -180,6 +180,8 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const rob = rd('js/world-izoard-obcestje.js');
   check('roadside: gravel, grass and channel lie on the drawn verge (its own see-through meshes, no depth written), the shared hooks set only while the extras run, no even strip',
     /depthWrite: false, polygonOffset: true/.test(rob) && /finally \{ if \(B && dec\) \{ B\.mehka = old\[0\]; B\.snop = old\[1\]; \} \}/.test(rob) && /LK\.shoulderAt = \(\) => 0;/.test(rob) && !/T\.(hy|px|pz|w)(\[[^\]]*\])? [-+*]?= /.test(rob));
+  check('roadside, round 3: the banks run out into the ground, the verge lit as the ground it lies on, wet gravel in the rain',
+    /LK\.bkEnd = 1;/.test(rob) && /LK\.vergeN = 1;/.test(rob) && /mat\.userData\.wet = true;/.test(rob));
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

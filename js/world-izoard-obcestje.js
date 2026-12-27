@@ -242,6 +242,7 @@
     const tri = (B, a, b, c) => { const P = B.p, up = (P[b * 3 + 2] - P[a * 3 + 2]) * (P[c * 3] - P[a * 3]) - (P[b * 3] - P[a * 3]) * (P[c * 3 + 2] - P[a * 3 + 2]) > 0; if (up) B.i.push(a, b, c); else B.i.push(a, c, b); };
     return { at, v, tri, done(root) {
       const mat = new THREE.MeshLambertMaterial({ map: robTex(), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, alphaTest: lo() ? 0.06 : 0 }); let n = 0;   // (NIZKA: where the picture shows nothing, no light or shadow is worked out)
+      mat.userData.wet = true; mat.color.multiplyScalar = function (k) { return THREE.Color.prototype.multiplyScalar.call(this, 1 - (1 - k) * 0.45); };   // (wet gravel and grass darker in the rain, js/render.js applyRoad: under half as much as the asphalt)
       for (const B of ch.values()) { if (!B.i.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(B.n, 3));
         g.setAttribute('color', new THREE.Float32BufferAttribute(B.c, 4)); g.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2)); g.setIndex(B.i); g.computeBoundingSphere();
         const m = new THREE.Mesh(g, mat); m.name = 'rob'; m.userData.rob = m.userData.lj = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); n++; }
@@ -255,7 +256,7 @@
       g.triN(A, B, P, up, up, up, dk, dk, [Math.min(1, col[0] * v), Math.min(1, col[1] * v), Math.min(1, col[2] * v)]); }
   }
   function roadside(o, dec) {
-    const N = T.px.length, w = T.w, ds = T.ds, n2 = API.VR.n2, st = { gravel: 0, turf: 0, ditch: 0, tufts: 0, stones: 0 }, step = Math.max(1, Math.round(3 / ds));
+    const N = T.px.length, w = T.w, ds = T.ds, n2 = API.VR.n2, st = { gravel: 0, turf: 0, ditch: 0, cloth: 0, tufts: 0, stones: 0 }, step = Math.max(1, Math.round(3 / ds));
     const turn = (i) => { const a = Math.max(0, i - 4), b = Math.min(N - 1, i + 4); return (T.tx[a] * T.nx[b] + T.tz[a] * T.nz[b]) / ((b - a) * ds); };   // (1/m; its sign: the side the road turns away from)
     const far = lo() ? [0.008, 0.02] : [0, 0.008], calm = (i, k) => Math.abs(turn(Math.min(N - 1, i))) < k;   // (a row every 3 m in the bends, every 6 m in gentle ones, 9 m on straights on NIZKA)
     const seq = []; for (let i = 0; i < N - 1;) { seq.push(i); const run = (q, k) => { for (let j = 0; j <= q; j++) if (!calm(i + j * step, k)) return false; return true; }; i += (run(3, far[0]) ? 3 : run(2, far[1]) ? 2 : 1) * step; } seq.push(N - 1);
@@ -275,7 +276,7 @@
       // across: the strip's own points and the verge profile's corners between them
       const prof = o.vp[sd > 0 ? 1 : 0], cross = (i, a, b) => [a, ...prof[i].slice(0, 2).map((p) => Math.max(a, Math.min(b, p[0]))), b];
       const strip = (base, f) => { let p = null; row.forEach((r, q) => { const e = f(r, E[q], q); if (!e) { p = null; return; }
-        if (p) { const B = dec.at(r.P(w, 0)[0], r.P(w, 0)[2]), one = (h) => h.D.map((d, m) => dec.v(B, r === h.r ? r.P(d, h.Y && h.Y[m]) : h.r.P(d, h.Y && h.Y[m]), h.C, h.r.s / 12.8 * sd, base + Math.max(2, Math.min(h.max, h.V[m] * PXM)), h.A ? h.A[m] : 1)), a = one(p), b = one({ r, ...e });
+        if (p) { const B = dec.at(r.P(w, 0)[0], r.P(w, 0)[2]), one = (h) => h.D.map((d, m) => dec.v(B, r === h.r ? r.P(d, h.Y && h.Y[m]) : h.r.P(d, h.Y && h.Y[m]), h.CC ? h.CC[m] : h.C, h.r.s / 12.8 * sd, base + Math.max(2, Math.min(h.max, h.V[m] * PXM)), h.A ? h.A[m] : 1)), a = one(p), b = one({ r, ...e });
           for (let m = 0; m < a.length - 1; m++) { if (e.D[m + 1] - e.D[m] < 0.02 && p.D[m + 1] - p.D[m] < 0.02) continue; dec.tri(B, a[m], a[m + 1], b[m]); dec.tri(B, a[m + 1], b[m + 1], b[m]); } st[base === GRAV ? 'gravel' : base === TURF ? 'turf' : 'ditch']++; }
         p = { r, ...e }; }); };
       // (each strip only as wide as its picture has anything to show there: 3.8 m of the gravel, 3.4 m of the grass)
@@ -285,8 +286,20 @@
         return { D, V: D.map((d) => d - w + 1.5 - sh), Y: [0.012], C: mix(mix(C_GRAV, C_GRAVW, e.wood), C_GRAV, e.rock * 0.7), max: 316 }; });
       // the grass: from the barrier's foot towards the road
       strip(TURF, (r, e) => { const m = 2.3 * n2(r.s / 21, 13.1 + sd) + 0.9 * n2(r.s / 6, 18.2 + sd) - 0.3 - e.rock * 1.6, sh = Math.min(1.5, m), a = e.lim, b = Math.max(w + 0.5, a - 1.9 - sh); if (a < w + 1.4 || b > a - 0.3) return null;
-        const D = cross(r.i, b, a), A = D.map((d) => 0.12 + 0.88 * sm(0, 0.8, a - d)); const c = mix(mix(C_DRY, C_GREEN, 0.75 * n2(r.s / 34, 23.4 + sd)), C_WOOD, e.wood * 0.8);
-        return { D, V: D.map((d) => a - d + 1.5 - sh), A, C: c, max: 316 }; });
+        const c = mix(mix(C_DRY, C_GREEN, 0.75 * n2(r.s / 34, 23.4 + sd)), C_WOOD, e.wood * 0.8), foot = sm(0.5, 0.1, r.b - a), q = Math.max(b, a - 0.45), D = [...cross(r.i, b, q), a];   // (darker at the foot of a rail or a wall, where the sky does not reach)
+        const A = D.map((d) => 0.12 + 0.88 * sm(0, 0.8, a - d) * (1 - foot) + foot * (0.88 - 0.5 * sm(0.45, 0, a - d))), CC = D.map((d) => { const t = 1 - 0.42 * foot * sm(0.5, 0, a - d); return c.map((v) => v * t); });
+        return { D, V: D.map((d) => a - d + 1.5 - sh), A, CC, max: 316 }; });
+      // inside a hairpin where its two legs run close (the other road's middle within 15 m of a point 9 m out), past the barrier, the verge and the
+      // terrain cross within a few centimetres: one cloth of grass over both; on an open slope there is nothing to cover
+      { const U = [0.12, 0.7, 1.4, 2.1, 2.8, 3.5, 4.2], at = (r, d, m) => { const p = r.P(d, 0), n = near(p[0], p[2]); if (!n || Math.abs(n.i - r.i) * ds > 4.5) return null; let y = -1e9, lo = 1e9, g = 1e9;
+          const i = r.i, ox = T.nx[i] * sd * 0.4, oz = T.nz[i] * sd * 0.4, tx = T.tx[i] * 0.8, tz = T.tz[i] * 0.8; for (const [a, b] of [[0, 0], [ox, oz], [tx, tz], [-tx, -tz], ...(m ? [[-ox, -oz]] : [])]) { const h = API.vergeTop(p[0] + a, p[2] + b), t = caGround(p[0] + a, p[2] + b); y = Math.max(y, h); lo = Math.min(lo, h); g = Math.min(g, t); }
+          return y - lo > 0.75 || y - g > 0.8 ? null : { x: p[0], z: p[2], y: y + 0.05 }; };
+        const wedge = (r) => { const p = r.P(9, 0); for (let j = 0; j < N; j += 2) if (Math.abs(j - r.i) * ds > 24 && Math.hypot(T.px[j] - p[0], T.pz[j] - p[2]) < 15) return true; return false; };
+        let p = null; row.forEach((r, q) => { let t = 0; for (let j = Math.max(0, q - 14); j <= Math.min(row.length - 1, q + 14); j++) if (Math.abs(row[j].s - r.s) < 42) t = Math.max(t, -row[j].k); if (t < 0.045 || !wedge(r)) { p = null; return; }
+          const c = mix(mix(C_DRY, C_GREEN, 0.75 * n2(r.s / 34, 23.4 + sd)), C_WOOD, E[q].wood * 0.8), h = { r, c: mix(c, [0.8, 0.79, 0.67], 0.5 + 0.4 * E[q].rock), G: U.map((u, m) => at(r, r.b + u, m)) };
+          if (p) { const B = dec.at(r.P(w, 0)[0], r.P(w, 0)[2]), id = [p, h].map((f) => f.G.map((o, m) => o && dec.v(B, [o.x, o.y, o.z], f.c, f.r.s / 12.8 * sd, TURF + (0.2 + 0.65 * (2 - Math.abs(m % 4 - 2))) * PXM, m === U.length - 1 ? 0.05 : m ? 1 : 0.6)));
+            for (let m = 0; m < U.length - 1; m++) { const a = id[0][m], b = id[0][m + 1], d = id[1][m], f = id[1][m + 1]; if ([a, b, d, f].some((v) => v === null)) continue; dec.tri(B, a, b, d); dec.tri(B, b, f, d); st.cloth++; } }
+          p = h; }); }
       // the channel at the foot of a bank
       strip(DITCH, (r, e) => { if (e.bank < 1.2 || e.own < r.b - 0.5 || r.b - w < 3.4) return null; const c = r.b - 1.15 + 0.3 * (n2(r.s / 11, 31.2 + sd) - 0.5), D = cross(r.i, c - 0.95, Math.min(r.b - 0.1, c + 0.95));
         return { D, V: D.map((d) => d - c + 1), C: mix(C_DAMP, [0.72, 0.68, 0.6], e.rock), max: 158 }; });
@@ -324,5 +337,7 @@
       return r;
     };
   }
+  LK.bkEnd = 1;   // (a bank ending at a wall runs down into the ground: its open end stood out as a pale wedge up to 4 m high)
+  LK.vergeN = 1;   // (the verge is lit as the terrain where the two surfaces cross: no crumpled grey patches inside the hairpins)
   LK.shoulderAt = () => 0;   // (the shared builder's even strip takes the verge's own colour)
 })();
