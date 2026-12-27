@@ -117,7 +117,7 @@
   };
   L.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => { const t = tree1(x, z, c, sp, hgt, wid, col, r2, r3, r4, own); return t && scrub(t, r2, r3, r4, own); };
   const pre0 = L.pre;
-  L.pre = function (k) { if (pre0) pre0.call(this, k); blds = k.blds || []; };
+  L.pre = function (k) { if (pre0) pre0.call(this, k); blds = k.blds || []; L.luci = []; panes.length = 0; };
 
   /* ---- the sea ---- */
   // the composite's colours are of the water seen from above with the haze over it: darker and more saturated here, as from a car's height
@@ -125,7 +125,9 @@
   function sea(root, out, P) {
     const WO = { len: 1.7, amp: 0.9, refl: 0.22, land: 0.1, shal: 0, lap: 0.45 }, map = out.dyn.water, Y = out.sea, C8 = new Map(), k8 = (i, j) => i * 65536 + j;
     const own = (m) => { const build = m.onBeforeCompile, key = m.customProgramCacheKey;   // (the picture stays the material's, for its clock and the rain's grey; its net of white lines is not drawn)
-      m.onBeforeCompile = function (sh, r) { build.call(this, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', ''); };
+      m.onBeforeCompile = function (sh, r) { build.call(this, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '')
+        // under a rain sky (grey: hardly any blue left in uWTop, and no warm horizon as in the evening) the sea loses its sunlit colour: a grey green, paler over the deep channel, which else turned to ink
+        .replace('#include <color_fragment>', ['#include <color_fragment>', 'float kO = ( 1.0 - smoothstep( 0.16, 0.25, 1.0 - uWTop.r / max( uWTop.b, 0.01 ) ) ) * smoothstep( -0.02, 0.05, uWHor.b - uWHor.r );', 'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.13, 0.2, 0.21 ) + 0.55 * dot( diffuseColor.rgb, vec3( 0.3, 0.55, 0.15 ) ), 0.62 * kO );'].join('\n')); };
       m.customProgramCacheKey = () => key() + '|koror'; return m; };
     const m = own(waterMat({ water: map }, Object.assign({ vc: true }, WO)));
     let old = null;
@@ -227,6 +229,24 @@
     const F0 = Math.max(lo, hi - H1 * 0.5) + 0.25, dx = T.px[q.i] - b.x, dz = T.pz[q.i] - b.z, f = -s * dx + c * dz > 0 ? 1 : -1, r = (n) => API.rpHash(b.x, b.z, n), V = b.W / 2;
     const B = (u, v, y, su, sy, sv, col, top) => { const p = at(u, f * v); box(g, p[0], y, p[1], su, sy, sv, b.ang, col, top || col); };
     const yg = Math.min(caGround(...at(-b.L / 4, f * (V + 1.5))), caGround(...at(b.L / 4, f * (V + 1.5)))), steep = F0 - yg > 1.6;
+    // both long sides: the gutter under the eaves, a downpipe at each corner (they part the wall from the roof from afar)
+    let E = null; const gut = r(11) < 0.5 ? FR : [0.62, 0.64, 0.64], win = (put, a, y, w, h) => { put(a, 0.03, y - 0.09, w + 0.22, h + 0.18, 0.05, FR); put(a, 0.06, y, w, h, 0.06, GLS); put(a, 0.08, y, 0.06, h, 0.06, FR); put(a, 0.14, y - 0.12, w + 0.34, 0.07, 0.24, CONC); if (API.rpHash(b.x + a, b.z, y) > 0.55) glow(put, a, y, w, h); };
+    const glow = (put, a, y, w, h) => { const n = API.rpHash(b.x - a, b.z, y + 7); panes.push(put === E ? [at(e * (b.L / 2 + 0.12), a), [-s, c], w, h, y, n] : [at(a, f * (V + 0.12)), [c, s], w, h, y, n]); };
+    for (const q of [1, -1]) { if (q < 0 && !big) continue; const G = (u, v, y, su, sy, sv) => { const p = at(u, f * q * v); box(g, p[0], y, p[1], su, sy, sv, b.ang, gut); }; G(0, V + 0.43, F0 + H1 - 0.16, b.L + 0.8, 0.17, 0.12); for (const e of [-1, 1]) G(e * (b.L / 2 - 0.14), V + 0.06, F0 - 0.1, 0.1, H1, 0.1); }
+    // the end wall the driver comes towards, bare till now: framed windows with sills, a ledge between a hall's two floors, a side door where the ground lets one in
+    const k2 = (q.i + 1) % T.N, tx = T.px[k2] - T.px[q.i], tz = T.pz[k2] - T.pz[q.i], along = (c * tx + s * tz) / Math.max(0.01, Math.hypot(tx, tz)), e = along > 0 ? -1 : 1;
+    if (Math.abs(along) > 0.3 && b.W > 4) {
+      E = (v, o, y, sv, sy, su, col) => { const p = at(e * (b.L / 2 + o), v); box(g, p[0], y, p[1], su, sy, sv, b.ang, col); }; const gnd = (v) => caGround(...at(e * (b.L / 2 + 0.4), v));
+      const m = big ? clamp(Math.floor(b.W / 3.6), 2, 6) : b.W < 6.5 ? 1 : 2, d = (b.W - 1.2) / m, dr = big && m > 2 ? Math.floor(r(12) * m) : -1;
+      for (let i = 0; i < m; i++) { const v = (i + 0.5 - m / 2) * d, y = gnd(v);
+        if (i === dr && y < F0 + 0.3) { E(v, 0.03, F0 - 0.05, 1.2, 2.25, 0.06, FR); E(v, 0.05, F0 - 0.05, 1.0, 2.1, 0.08, DOOR[Math.floor(r(13) * 3)]); E(v, 0.5, F0 + 2.35, 1.6, 0.09, 1.0, gut); } else if (y < F0 + 0.8) win(E, v, F0 + 1.15, big ? 1.5 : 1.15, big ? 1.15 : 1.0);
+        if (big && y < F0 + 3.9) win(E, v, F0 + 4.2, 1.5, 1.15); }
+      if (big) E(0, 0.05, F0 + 3.1, b.W, 0.16, 0.1, gut);
+    }
+    if (big && caGround(...at(0, f * (V + 0.5))) > F0 + 0.6) {   // (cut into the bank under the road: only the upper floor shows there)
+      const U = (u, o, y, su, sy, sv, col) => B(u, V + o, y, su, sy, sv, col), m = clamp(Math.floor(b.L / 4), 2, 9), d = (b.L - 1.5) / m;
+      for (let i = 0; i < m; i++) { const u = (i + 0.5 - m / 2) * d; if (caGround(...at(u, f * (V + 0.4))) < F0 + 4.4) win(U, u, F0 + 4.75, 1.5, 0.85); }
+    }
     if (big) {   // a hall: roller doors, a canopy of tin over them, a concrete apron
       const n = Math.max(2, Math.min(5, Math.floor((b.L - 2) / 4.6))), d = (b.L - 1.5) / n, col = SHUT[Math.floor(r(1) * 3)];
       if (caGround(...at(0, f * (V + 0.5))) > F0 + 0.6) return;
@@ -237,7 +257,7 @@
     } else {
       if (caGround(...at(0, f * (V + 0.5))) > F0 + 0.5) return;
       const L3 = b.L < 7 ? [0] : [-b.L * 0.28, 0, b.L * 0.28], ud = b.L < 7 ? b.L * 0.3 : b.L * 0.14 * (r(4) < 0.5 ? 1 : -1);
-      for (const u of L3) { if (Math.abs(u - ud) < 1.05) continue; B(u, V + 0.02, F0 + 1.68, 1.24, 1.12, 0.05, FR); B(u, V + 0.05, F0 + 1.76, 1.0, 0.92, 0.06, GLS); B(u, V + 0.07, F0 + 1.76, 0.06, 0.92, 0.06, FR); }
+      for (const u of L3) { if (Math.abs(u - ud) < 1.05) continue; B(u, V + 0.02, F0 + 1.68, 1.24, 1.12, 0.05, FR); B(u, V + 0.05, F0 + 1.76, 1.0, 0.92, 0.06, GLS); B(u, V + 0.07, F0 + 1.76, 0.06, 0.92, 0.06, FR); if (r(20 + u) > 0.55) glow(B, u, F0 + 1.76, 1.0, 0.92); }
       B(ud, V + 0.03, F0, 1.1, 2.15, 0.07, FR); B(ud, V + 0.06, F0, 0.92, 2.05, 0.07, DOOR[Math.floor(r(5) * 3)]);
       const w = Math.min(b.L - 0.4, 4 + r(6) * 5), uc = clamp(ud, -(b.L - w) / 2, (b.L - w) / 2), D = 2.1, t = TIN[Math.floor(r(7) * 3)];   // the porch: a slab, posts, a lean-to roof
       B(uc, V + D / 2, Math.min(yg, F0) - 0.3, w, F0 - Math.min(yg, F0) + 0.27, D, CONC);
@@ -247,6 +267,34 @@
       if (r(8) < 0.55) { const p = at(b.L / 2 + 1.0, f * (V - 1.2)), y = caGround(p[0], p[1]); API.cyl(g, p[0], y - 0.2, p[1], 0.75, 1.9, 8, TANK[r(9) < 0.6 ? 0 : 1], TANK[r(9) < 0.6 ? 0 : 1]); }
       if (r(10) < 0.6 && b.L >= 7) B(-ud * 1.2, V + 0.25, F0 + 0.6, 0.85, 0.6, 0.35, [0.84, 0.84, 0.81]);
     }
+  }
+
+  /* ---- the evening's and the night's lights ---- */
+  // the road's lamps (OSM: lit=yes; their places are the ones drawn, js/world-koror-most.js and js/world-realizem15-koror.js) light a pool on the road and
+  // glow; some of the windows by the road are lit (which: assumed). One additive mesh, built the first time it gets dark and hidden by day: no
+  // light of three.js, nothing to pay on a day's race. Its strength: Render's litWindows (out.nightK: day 0, dusk 0.4, night 1)
+  const panes = [];
+  function night(root, out) {
+    const lamps = L.luci || [], uK = { value: 0 }, prev = out.nightK; let mesh = null;
+    const build = () => {
+      const T = API.T, P = [], C = [], I = [], V = (p, c) => { P.push(p[0], p[1], p[2]); C.push(c[0], c[1], c[2]); return P.length / 3 - 1; };
+      const WARM = [1, 0.8, 0.52], NS = 8, NO = 7, RS = 15;
+      for (const [s, o, y] of lamps) { const id = [];
+        for (let a = 0; a <= NS; a++) { const da = (a / NS * 2 - 1) * RS, i = T.idx(T.startS + s + da), l = T.bl[i], r = T.br[i];
+          for (let b = 0; b <= NO; b++) { const v = lerp(-l + 0.1, r - 0.1, b / NO), x = T.px[i] + T.nx[i] * v, z = T.pz[i] + T.nz[i] * v, d = Math.hypot(da / RS, (v - o * 0.7) / 11), f = Math.max(0, 1 - d * d), k = 0.3 * f * f;
+            id.push(V([x, Math.max(T.hy[i], Math.abs(v) > T.w + 0.3 ? caGround(x, z) : -1e9) + 0.07, z], WARM.map(c => c * k))); } }
+        for (let a = 0; a < NS; a++) for (let b = 0; b < NO; b++) { const q = a * (NO + 1) + b; I.push(id[q], id[q + 1], id[q + NO + 2], id[q], id[q + NO + 2], id[q + NO + 1]); }
+        const i = T.idx(T.startS + s), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, m = V([x, y - 0.02, z], [1, 0.9, 0.7]), n = V([x, y + 0.35, z], [1, 0.9, 0.7]);   // the lantern: a small bright bulb in a soft halo, seen from above and from the side
+        for (const [c, h] of [[m, y - 0.02], [n, y + 0.35]]) { let e0 = -1, e1 = -1; for (let a = 0; a <= 8; a++) { const e = a === 8 ? e0 : V([x + Math.cos(a * TAU / 8) * 0.75, h, z + Math.sin(a * TAU / 8) * 0.75], [0, 0, 0]); if (a) I.push(c, e1, e); else e0 = e; e1 = e; } }
+      }
+      for (const [p, u, w, h, y, n] of panes) { const c = n < 0.8 ? [0.95, 0.66, 0.32] : [0.6, 0.72, 0.85], q = [[-1, 0], [1, 0], [1, 1], [-1, 1]].map(([a, b]) => V([p[0] + u[0] * a * w / 2, y + b * h, p[1] + u[1] * a * w / 2], c.map(v => v * (0.55 + 0.35 * n) * (b ? 1 : 0.8)))); I.push(q[0], q[1], q[2], q[0], q[2], q[3]); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I);
+      mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { uK }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
+        vertexShader: 'attribute vec3 color; varying vec3 vC; void main(){ vec4 q = modelViewMatrix * vec4( position, 1.0 ); vC = color * ( 1.0 - smoothstep( 120.0, 480.0, -q.z ) ); gl_Position = projectionMatrix * q; }',
+        fragmentShader: 'uniform float uK; varying vec3 vC; void main(){ gl_FragColor = vec4( vC * uK, 1.0 ); }' }));
+      mesh.name = 'koror-noc'; mesh.frustumCulled = false; mesh.matrixAutoUpdate = false; mesh.renderOrder = 2; root.add(mesh); mesh.updateMatrixWorld(true);
+    };
+    out.nightK = (k) => { if (prev) prev(k); uK.value = k; if (k > 0.02 && !mesh) build(); if (mesh) mesh.visible = k > 0.02; };
   }
 
   /* ---- the road's edge ---- */
@@ -300,7 +348,7 @@
   L.extra = function (k) {
     if (extra0) extra0.call(this, k);
     const { scen, root, out, P, excluded: ex0 } = k, T = API.T; if (!T || !T.def || T.def.id !== 'koror' || P.sea === null || !out.dyn.water) return;
-    sea(root, out, P); piers(scen, out.sea); play(scen); palms(k); for (const b of blds) house(scen, b);
+    sea(root, out, P); piers(scen, out.sea); play(scen); palms(k); for (const b of blds) house(scen, b); if (API.LOD.tier > 0) night(root, out);   // (NIZKA: no lights, as Zürich's)
     k.excluded = (x, z) => (ex0 && ex0(x, z)) || bare(x, z) > 0.3 || (API.vrLC && API.vrLC(x, z) === 2);   // (the grass banks the chase camera's files lay after this one: none on the gravel, none in the scrub)
   };
 })();

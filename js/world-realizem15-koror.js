@@ -362,7 +362,7 @@
     for (const o of ok) DRAW[o.kind](k.scen.get(o.x, o.z), o, R);
     brooks(k.scen, wet, rng(L.seed + 1504));
     const stones = edge(k.scen, rng(L.seed + 1505)), lit = World.cesta && World.cesta.svetilka ? lamp : [];
-    for (const p of lit) { World.cesta.svetilka(k.scen.get(p.x, p.z), p.x, ground(p.x, p.z), p.z, p.a); if (k.CR) k.CR.avoid(p.x, p.z, 0.7); }
+    for (const p of lit) { World.cesta.svetilka(k.scen.get(p.x, p.z), p.x, ground(p.x, p.z), p.z, p.a); if (k.CR) k.CR.avoid(p.x, p.z, 0.7); if (L.luci) L.luci.push([p.d, 1.6 - T.bl[T.idx(T.startS + p.d)] - LAMP_O, ground(p.x, p.z) + 8.02]); }   // (their light in the evening: js/world-koror-obala.js, night)
     if (k.out && k.out.marks) k.out.marks.road = { lamps: lit.map(p => p.d), stones };   // (for the tests)
     if (k.out && k.out.marks) k.out.marks.park = { items: ok.length, houses: okB.length, brooks: wet.map(Q => Math.round(Q.length * STEP)) };   // (for the tests)
   };

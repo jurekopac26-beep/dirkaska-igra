@@ -93,7 +93,7 @@
       beam(s - 0.08, s + 0.08, side * (o - 0.08), side * (o + 0.08), 0.4, 8.6, STEEL, STEEL, true);
       beam(s - 0.05, s + 0.05, side * (o - 2.4), side * o, 8.5, 8.6, STEEL, STEEL, true);
       beam(s - 0.14, s + 0.14, side * (o - 3.0), side * (o - 2.3), 8.44, 8.6, LENS, STEEL, true);
-      lamps++;
+      lamps++; if (L.luci) L.luci.push([s, side * (o - 2.65), T.hy[T.idx(T.startS + s)] + 8.42]);   // (their light in the evening: js/world-koror-obala.js, night)
     }
     out.most = { s0: S0, s1: S1, piloni: PYL.slice(), zatege: 4 * 2 * NC, luci: lamps };
   };
