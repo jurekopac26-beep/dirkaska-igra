@@ -45,5 +45,9 @@ Dirkališče sredi riževih polj na planoti severovzhodne Tajske (pokrajina Isan
 - **Materiali od blizu, 5. krog videza (27. 12. 2026):** samo barve in risba v `js/world-buriram.js`; pesek je enaka ploskev kot prej, trk in oprijem sta enaka.
   - **Asfaltne izletne cone** (`brObraba`): stiki pasov finišerja, zbledele in temnejše lise, sledi gum od robnika proti ograji in rdečkast prah planote ob zunanjem robu. Ena prosojna plast tik nad asfaltom, v dežju potemni s cesto. **Približek:** lega, število in moč sledi so ocena, ne posnetek posameznega ovinka.
   - **Pesek** (`brPesekTex`): debelejši in drobnejši kamenčki, brazde grabelj vzdolž proge in nekaj kolesnic namesto drobnega vzorca, ki se je ponavljal na 2,4 m. **Približek:** razmik brazd (~0,6 m) je ocena.
+- **Druga primerjava s fotografijami, 6. krog videza (27. 12. 2026):** samo barve in risba v `js/world-buriram.js`. Fotografiji z odprto licenco iz 2. kroga (glej »Zasluge«) tokrat nista bili dosegljivi (strežnik je zavračal zahteve), zato je primerjava narejena po takrat zapisanih ugotovitvah in razmerjih barv.
+  - **Meja steze** (`brPasTex`, v `brObraba`): moder pas z belima robovoma ob izletnih conah, naslikan čez zelenega skupnega graditelja. **Približek:** da je tak ob vseh conah, širina belih robov in odtenek modre so ocena po enem posnetku z glavne tribune.
+  - **Prod:** barva po razmerju s fotografije (1 : 0,82 : 0,64, izrisano 1 : 0,82 : 0,62); konci polj se stanjšajo.
+  - **Žarometni stebri:** hladno sivi namesto rumenkasti.
 - **Table razdalj pred ovinki** (23. 12. 2026; 300, 200, 100 m; `tableEnkrat` v `js/world-buriram.js`): en niz na ovinek: ena sama tabla »300« graditelja ob splošni pred 12. ovinkom je odpadla; ostanejo splošne table.
 - **Test:** `tests/buriram.test.js` (ime, dolžina, smer in zavitost, ovinki po vrsti in smeri, višine in strmine, ravna ciljna ravnina, boksi, izletne cone, tribune, ribnik in mokrišča, servisne ceste, imena, dirka v suhem in v dežju).

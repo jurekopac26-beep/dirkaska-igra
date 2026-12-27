@@ -15,7 +15,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
-  const { GB, IChunks, NRC, RB, TAU, addShore, atSf, box, clamp, cyl, inPoly, lerp, mergeBands, nrDem, nrDist, nrGH, nrGround, nrLCf, nrNear, polyDist, puff, rng, shoreBand, sstep, tuftGeo, tuftWindMat, waterMat, waterline, wrapS } = API;
+  const { GB, IChunks, NRC, RB, TAU, addShore, atSf, box, clamp, cyl, inPoly, lerp, mergeBands, nrDem, nrDist, nrGH, nrGround, nrLCf, nrNear, pitKerbs, polyDist, puff, rng, shoreBand, sstep, tuftGeo, tuftWindMat, waterMat, waterline, wrapS } = API;
   // the text boards: place names (the town and the province, the region, the country, the towns and the districts round it, the old
   // temple's hill), the grandstands' names (def.stands), the start line's, the DRS boards
   const BR_BAN = [['BURIRAM', '#a51931', '#fff', '#fff'], ['ISAN', '#2d2a4a', '#fff', '#a51931'], ['START · FINISH', '#16181c', '#fff', '#a51931'], ['THAILAND', '#a51931', '#fff', '#fff'],
@@ -372,7 +372,7 @@
     [1, 2659, 8, 13, 2671, 9, 14, 2683, 8, 13, 2695, 5, 12, 2707, 3, 10, 2719, 1, 8, 2731, 1, 6, 2743, 1, 5, 2755, 1, 9, 2767, 6, 11, 2779, 11, 14],
     [1, 3627, 1, 4, 3639, 1, 5, 3651, 1, 7, 3663, 1, 7, 3675, 1, 6, 3687, 1, 6, 3699, 1, 6, 3711, 1, 8, 3723, 1, 13, 3735, 4, 10, 3747, 7, 13, 3759, 9, 15, 3771, 12, 18, 3783, 14, 18]
   ];
-  const PESEK = [1.26, 1.08, 0.98];
+  const PESEK = [1.2, 1.12, 1.14];
   // -> [x, y, z, sample]: m metres after the line (fractional), o metres past the barrier on that side; y on the ground, or on the drawn verge by the barrier
   const brZaOgrajo = (m, side, o, vergeAt) => {
     const T = API.T, N = T.N, f = m / T.ds, i = ((Math.floor(f) % N) + N) % N, j = (i + 1) % N, t = f - Math.floor(f), L = (A) => lerp(A[i], A[j], t), d = L(side > 0 ? T.br : T.bl) + o, x = L(T.px) + L(T.nx) * side * d, z = L(T.pz) + L(T.nz) * side * d;
@@ -417,17 +417,35 @@
     for (let k = 0; k < 150; k++) { const q = 14 + r() * 46, y = H * (1 - 0.2 * r() * r()); wx(r() * W, q * 2, (X) => { const g = x.createRadialGradient(X, y, 0, X, y, q); g.addColorStop(0, 'rgba(178,146,114,0.17)'); g.addColorStop(1, 'rgba(178,146,114,0)'); x.fillStyle = g; x.save(); x.translate(X, 0); x.scale(2, 1); x.translate(-X, 0); x.fillRect(X - q, y - q, 2 * q, 2 * q); x.restore(); }); }
     const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; return t;
   }
+  // the band along the track limit: blue between white lines, as in the photograph from the main grandstand (its widths and the blue's shade an
+  // estimate), painted over the builder's green one (js/world-rbring.js, roSeg) along its own line; worn, thin where the wheels cross it
+  function brPasTex() {
+    const W = 1024, H = 64, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), r = rng(2714);
+    x.fillStyle = '#2b57a6'; x.fillRect(0, 0, W, H); x.fillStyle = '#e4e2da'; x.fillRect(0, 0, W, 9); x.fillRect(0, H - 9, W, 9);
+    for (let k = 0; k < 900; k++) { x.fillStyle = r() < 0.6 ? `rgba(74,74,78,${0.1 + r() * 0.22})` : `rgba(206,206,206,${0.05 + r() * 0.1})`; const X = r() * W, l = 3 + r() * 26; for (const a of [-W, 0]) x.fillRect(X + a, r() * H, l, 1 + r() * 2.4); }
+    for (let k = 0; k < 12; k++) { const X = r() * W, q = 30 + r() * 60; for (const a of [-W, 0, W]) { const g = x.createLinearGradient(X + a - q, 0, X + a + q, 0); g.addColorStop(0, 'rgba(60,60,64,0)'); g.addColorStop(0.5, `rgba(60,60,64,${0.14 + r() * 0.2})`); g.addColorStop(1, 'rgba(60,60,64,0)'); x.fillStyle = g; x.fillRect(X + a - q, 0, 2 * q, H); } }
+    const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+  }
   function brObraba({ CR, root, out, vergeAt }, st) {
-    const T = API.T, N = T.N, ds = T.ds, w = T.w, rb = new RB(true, true), nT = Math.max(1, Math.round(API.rbLook.buriram.roTaper[0] / ds)), ST = 2, V = [0, 0.12, 0.5, 1]; st.obraba = 0;
+    const T = API.T, N = T.N, ds = T.ds, w = T.w, rp = new RB(true), nB = Math.max(1, Math.round(API.rbLook.buriram.roTaper[1] / ds)), rb = new RB(true, true), nT = Math.max(1, Math.round(API.rbLook.buriram.roTaper[0] / ds)), ST = 2, V = [0, 0.12, 0.5, 1], kerb = [new Uint8Array(N), new Uint8Array(N)]; st.obraba = 0;
+    for (let i = 0; i < N; i++) if (T.curb[i]) for (const side of [-1, 1]) if (side * T.k[i] > 0 || Math.abs(T.k[i]) > 1 / 70) kerb[side > 0 ? 1 : 0][i] = 1;   // (the kerbs as the builder lays them: the inside of a bend, both sides of a tight one)
+    pitKerbs(kerb);
     for (const side of [-1, 1]) {
-      const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl; if (!flag) continue;
+      const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl, K = kerb[side > 0 ? 1 : 0]; if (!flag) continue;
       const O = new Float32Array(N), HO = new Float32Array(N).fill(0.028), I = new Float32Array(N);
       for (let i = 0; i < N; i++) {
         let k = 0; if (flag[i]) { k = 1; while (k < nT && flag[(i + k) % N] && flag[(i - k + N) % N]) k++; }
-        I[i] = w + (T.curb[i] ? T.curbW : 0.05); if (!k) continue;
+        I[i] = w + (K[i] ? T.curbW : 0.05); if (!k) continue;
         O[i] = lerp(I[i] + 0.1, bar[i] - 0.7, sstep(0, 1, k / nT)); HO[i] = Math.max(0.028, vergeAt(i, side, O[i]) + 0.03);
       }
       for (let q = 0; q < 2 * N; q++) { const i = q % N, j = (i + 1) % N, a = N - 1 - i, b = (a - 1 + N) % N; if (flag[j]) HO[j] = Math.max(HO[j], HO[i] - 0.012); if (flag[b]) HO[b] = Math.max(HO[b], HO[a] - 0.012); }   // (as the builder's own rise)
+      for (let i = 0, pr = -1; i <= N; i++) {   // (the band, sample by sample as the green one)
+        const k = i % N; if (!O[k] || O[k] - I[k] < 0.5) { pr = -1; continue; }
+        let m = nB; for (let q = 0; q < nB; q++) if (K[(k + q) % N] || K[(k - q + N) % N]) { m = q; break; }
+        const b0 = w + lerp(T.curbW, 0.05, sstep(0, 1, m / nB)), row = [0.76, 2.34].map(o => { const v = Math.min(b0 + o, Math.max(I[k] + 0.05, O[k] - 0.2)); return [T.px[k] + T.nx[k] * side * v, T.hy[k] + 0.038 + (HO[k] - 0.028) * clamp((v - I[k]) / (O[k] - I[k]), 0, 1), T.pz[k] + T.nz[k] * side * v]; }), uv = [[i * ds / 40, 0.01], [i * ds / 40, 0.99]];
+        if (side < 0) { row.reverse(); uv.reverse(); }
+        const r = rp.row(row, [[1, 1, 1], [1, 1, 1]], uv); if (pr >= 0) rp.link(pr, r, 0, 1); pr = r;
+      }
       let prev = -1;
       for (let i = 0; i <= N; i += ST) {
         const k = i % N; if (!flag[k] || O[k] - I[k] < 1.2) { prev = -1; continue; }
@@ -441,6 +459,9 @@
     const tx = brObrabaTex(), mt = new THREE.MeshLambertMaterial({ map: tx, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -3 }), m = new THREE.Mesh(rb.geometry(), mt);
     mt.userData.wet = true; if (out.ownTex) out.ownTex.push(tx);   // (darker with the road in the rain: js/render.js, applyRoad)
     m.renderOrder = -3; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'buriram run-off wear'; root.add(m);
+    if (rp.empty) return;
+    const tp = brPasTex(), mp = new THREE.MeshLambertMaterial({ map: tp, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -3 }), b = new THREE.Mesh(rp.geometry(), mp);   // (transparent for its place in the order only: the tyre marks and the dust go over it)
+    mp.userData.wet = true; if (out.ownTex) out.ownTex.push(tp); b.renderOrder = -4; b.receiveShadow = true; b.matrixAutoUpdate = false; b.updateMatrix(); b.name = 'buriram track limit band'; root.add(b);
   }
   // the patches: one mesh, a row every 4 m, the edge towards the lap ragged; the service roads cross it (drawn over it). At the far edge of the
   // wide ones, as in the photograph: a wall of tyres under black belting and behind it a fence of welded mesh on grey posts, their tops bent
@@ -467,10 +488,10 @@
       let prev = -1;
       for (const [m, lo, hi, zid] of E) {
         if (hi - lo < 1.8 && m > m0 && m < m0 + n * STEP) { prev = -1; continue; }   // (no thread of sand between two parts)
-        const row = [], col = [], uv = [], r0 = (hi - lo) / Q * 0.6;
+        const row = [], col = [], uv = [], r0 = (hi - lo) / Q * 0.6, kon = Math.min(1, Math.max(0, hi - lo - 1.6) / 3, Math.min(m - m0, m0 + n * STEP - m) / 7);   // (kon: it thins out towards its ends, no cut corner)
         for (let j = 0; j < Q; j++) {
-          const rob = Math.min(0.9, (hi - lo) * 0.2), o = j === 0 ? lo : j === Q - 1 ? hi : lerp(lo + rob, zid ? hi - 0.05 : hi - rob, (j - 1) / (Q - 3)), p = brZaOgrajo(m, side, o, vergeAt), w = (0.86 + 0.26 * P2.n1(p[0] * 1.4, p[2] * 1.4)) * (j === 0 ? 0.84 : 1);   // (raked beds, a little lighter and darker; the outer 0.9 m thins out into the grass)
-          row.push([p[0], p[1] + 0.05, p[2]]); col.push([...PESEK.map(v => v * w), j === 0 || j === Q - 1 && !zid ? 0 : 1]); uv.push([m / 9, (o + 2.6 * P2.n1(m * 0.7, a0 + 9)) / 9]);
+          const rob = Math.min(1.7, (hi - lo) * 0.24), o = j === 0 ? lo : j === Q - 1 ? hi : lerp(lo + rob, zid ? hi - 0.05 : hi - rob, (j - 1) / (Q - 3)), p = brZaOgrajo(m, side, o, vergeAt), w = (0.86 + 0.26 * P2.n1(p[0] * 1.4, p[2] * 1.4)) * (j === 0 ? 0.84 : 1);   // (raked beds, a little lighter and darker; the outer 0.9 m thins out into the grass)
+          row.push([p[0], p[1] + 0.05, p[2]]); col.push([...PESEK.map(v => v * w), j === 0 || j === Q - 1 && !zid ? 0 : kon]); uv.push([m / 9, (o + 2.6 * P2.n1(m * 0.7, a0 + 9)) / 9]);
           exclPush(p[0], p[2], r0 + 1.2); CR.avoid(p[0], p[2], r0 + 1);
         }
         if (side < 0) { row.reverse(); col.reverse(); uv.reverse(); }
@@ -499,7 +520,7 @@
   // roads and the buildings); in the scenery's chunks, no draws of their own.
   // At night the game's own 9 m poles stay the light: from the chase camera these lamps are above the picture
   function brStebri({ scen, exclPush, CR, excluded }, st) {
-    const T = API.T, L = T.len, GREY = [0.62, 0.64, 0.66], LAMP = [0.9, 0.9, 0.86], n = Math.round(L / 170); st.stebri = 0;
+    const T = API.T, L = T.len, GREY = [0.44, 0.48, 0.54], LAMP = [0.9, 0.9, 0.86], n = Math.round(L / 170); st.stebri = 0;
     for (let k = 0; k < n; k++) for (let t = 0; t < 8; t++) {
       const m = (k + 0.45) / n * L + (t % 4) * 9, side = (k + (t > 3 ? 1 : 0)) % 2 ? 1 : -1, o = 4 + (t % 2) * 5, [x, y, z, i] = brZaOgrajo(m, side, o), nn = nrNear(x, z), d = m > L / 2 ? m - L : m;
       if (d > -200 && d < 120 && side < 0 || T.k[i] * side > 1 / 120 || nn.i < 0 || nn.dd < 3 || excluded(x, z)) continue;   // (not among the pits, nor inside a bend: there it stands before the camera)
