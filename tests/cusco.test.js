@@ -63,5 +63,8 @@ const G = goreTrack('cusco', [2900, 3050]);
   { const i0 = T.idx(T.startS + 2367), nb = [1e9, 0]; for (let m = 2367; m <= 2423; m += 8) { const i = T.idx(T.startS + m); for (let j = 0; j < T.px.length; j++) if (Math.abs(j - i) > 12) { const d = Math.hypot(T.px[j] - T.px[i], T.pz[j] - T.pz[i]); if (d < nb[0]) { nb[0] = d; nb[1] = T.br[i] + T.bl[j]; } } }
     G.check('the hairpin at 2394 m: the arms\' barrier lines all but meet on the inside (why 7 of the row\'s 21 trees are left out)', i0 >= 0 && nb[0] < nb[1] + 2 && /const ROWIN = 0\.7;/.test(rd('world-cusco-realizem.js')), nb.map(v => v.toFixed(1)).join(' m apart, barriers '));
   }
+  // 27. 12. 2026: the soft dark foot lies only under the trees still planted (RASTE, after the world's thinning), never under all the places (MESTA)
+  { const c = rd('world-cusco.js'), f = c.slice(c.indexOf('function stiki('), c.indexOf('let EVK = null'));
+    G.check('the dark feet of the trees: only under the planted ones', /RASTE\.length/.test(f) && !/MESTA/.test(f) && /tk\.map\.values\(\)/.test(c)); }
 }
 G.done();
