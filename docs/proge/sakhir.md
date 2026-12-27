@@ -133,9 +133,9 @@ Samo videz; os, širina, nagib, višine, ograje, trki, podlaga (oprijem) in fizi
 
 **Brez vira:** barve sedežev, robnikov in izletnih con, podlaga ob zidovih, nadstropja boksov in talne črte v Bahrajnu. Wikimedia Commons (429, sličice 403) in `www.fia.com` iz okolja seje nista bila dosegljiva, zato primerjave s fotografijami ni bilo. Vrstica `Bahrajn` v `js/data/drzave.js` ponovi vrednosti, ki jih je igra tu risala že prej, in je označena z »brez vira«; slika je z njo in brez nje enaka (0 % na 8 točkah).
 
-**Vprašanji za uporabnika (slike na veji `slike/sakhir-2512`; pas ob zidu še čaka in ga v igri ni):**
+**Vprašanji za uporabnika (slike na veji `slike/sakhir-2512`; obe odločeni 27. 12.):**
 - sedeži glavne tribune: **odločeno 27. 12.: rdeči in beli** (vprašanje 670, možnost C; glej krog 2);
-- pas med robom ceste in zidom na ravninah: zdaj pesek; 1 asfalt; 2 prašen asfalt. Slika kaže samo barvo: pri 1 in 2 je treba odločiti še o oprijemu, ki je zdaj oprijem peska.
+- pas med robom ceste in zidom na ravninah: **odločeno 27. 12.: pesek, kot zdaj** (vprašanje 671, možnost A); videz in oprijem ostaneta.
 
 **Obremenitev (844×390):** telefon NIZKA največ 207 klicev risanja in 439,5 tisoč oglišč (prej 207 in 439,2 tisoč); računalnik VISOKA 261 in 811,8 tisoč (prej 261 in 813,3 tisoč).
 
