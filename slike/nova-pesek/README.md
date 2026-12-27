@@ -13,7 +13,7 @@ Najvišja hitrost na pesku in globina koles po 3 s polnega plina iz mirovanja:
 | **Srednja** | 109 km/h, 9 cm | 170 km/h, 2 cm | 32 km/h, 13 cm |
 | Močna | 50 km/h, 13 cm | 163 km/h, 3 cm | 26 km/h, 19 cm |
 
-Iz svoje luknje pride na ravnem vseh 80 vozil igre (izmerjeno pri srednji in močni). Najpočasnejše, težki tovornjak, potrebuje pri srednji 6,6 s s polnim plinom, 4,9 s z nežnim in 5,1 s vzvratno; pri močni 9,6, 6,5 in 6,5 s. Na najbolj strmem pesku v igri (15 %) pridejo ven vsa pri vseh treh močeh, samo cisterna vzvratno navzgor ne, kar ni šlo niti prej.
+Iz svoje luknje pride na ravnem vseh 80 vozil igre, pri vseh treh močeh. Najpočasnejše, težki tovornjak, potrebuje pri srednji 6,6 s s polnim plinom, 4,9 s z nežnim in 5,1 s vzvratno; pri močni 9,6, 6,5 in 6,5 s. Na najbolj strmem pesku v igri (15 %) pridejo ven vsa pri vseh treh močeh, samo cisterna vzvratno navzgor ne, kar ni šlo niti prej.
 
 ## Slike (kamera za avtom, Zandvoort, peščena past)
 
