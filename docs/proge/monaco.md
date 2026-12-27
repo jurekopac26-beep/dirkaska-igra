@@ -26,7 +26,7 @@ Ulični krog po Monaku: od ovinka Sainte Dévote po Avenue d'Ostende navzgor na 
 - **Vseh 22 avtov tik pred kamero** (najslabši primer, 12 mest): pri visoki podrobnosti je bilo suho največ 345 klicev, dež 346, dež ponoči 374. Vzrok niso bili samo avti: nova proga je v isti gneči risala do 36 klicev več kot stara. Zdaj: suho **316**, dež **291**, dež ponoči **318** (neodvisen pregled je izmeril do 328); pred dodano peno ob obrežju 312, 289 in 316 ter največ 694 tisoč oglišč (po dodani peni oglišč nismo znova izpisali, pas ima okoli 26 tisoč indeksov). Kar ostane nad mejo, so avti s senco: na 1180 m sami okoli 229 klicev. Pri nizki podrobnosti (5 mest, pred spremembo) 235, 237 in 256.
 - **Predmeti za meglo** (`world.fogOut`, `js/world.js` `fogMeshes`, `js/render.js` `cullByDistance`): mirujoči predmeti sveta, ki so v celoti za koncem megle (164 m v dežju, 231 m suho), se ne rišejo, ker so tam povsem v barvi megle. Velja samo za Monako. Polna dirka s 13 avti pred kamero: suho 271 → **242** klicev, dež 275 → **232**, dež ponoči 293 → **250**; oglišč 844 → 642 tisoč. Preverjeno po točkah slike, z izpuščanjem in brez, brez tekmecev: suh dan, suh mrak in deževna noč po 12 mest pri visoki, suh dan 6 mest pri nizki podrobnosti; nobene različne točke. Dežja podnevi tako nismo primerjali.
 - **Pena ob obrežju** (`World.monaco.shore`, `js/world-monaco.js`): ozek pas pene ob vznožju obalnega zidu, po obali iz OpenStreetMap, samo do 260 m od ceste in brez robov izreza podatkov; 4 ploščice, 2 do 4 klici več. Izza avta se vidi predvsem na nasprotnem pomolu pri ~2040 m; bližnjo obalo zakriva pomol. Ponoči ne žari.
-- **Čolni in jahte** (25. 12. 2026; `js/world-monaco.js`, `boats`): prej zaboj s trikotnim premcem in kabino, zdaj pet vrst po dolžini: do 7,5 m odprt čoln s konzolo ali gumenjak (124), 7,5–11 m motorni čoln s poševnim vetrobranom (169), čoln s kabino (93) ali jadrnica (94), nad 11 m jadrnica (74) ali jahta z dvema palubama in radarskim lokom (145). Tri stopnje po razdalji do proge: do 55 m podrobni (82 čolnov), do 120 m brez drobne opreme, ki je s ceste ni videti (214), dlje poenostavljeni (403); pri nizki podrobnosti srednje stopnje ni. Lege, dolžine in smeri so ostale; vsi so v istih zlitih mrežah kot prej. Poraba (največ, prej → zdaj, kamera za avtom): pri visoki podrobnosti na 34 mestih kroga podnevi 238 → 238 klicev risanja in 668 → 776 tisoč oglišč, ponoči 267 → 267 in 674 → 777 tisoč; pri nizki podrobnosti (844 × 390) 173 → 173 in 571 → 632 tisoč; vseh 22 avtov tik pred kamero (10 mest) suho 306 → 306 in 784 → **886** tisoč (1900 m), dež ponoči 329 → 329 in 690 → 829 tisoč. S podrobnimi čolni do 120 m bi bilo v najhujši gneči 982 tisoč, čez mejo 900 tisoč, zato tri stopnje. Od posodobitve videza istega dne (spodaj) sta meji 34 in 66 m namesto 55 in 120 m, obris prvih dveh stopenj se konča pri 80 m (nad 11 m dolžine pri 130 m); števila čolnov po stopnjah in poraba v tem odstavku so še za stari meji. Nočne luči na čolnih nad 11 m so na istih mestih kot prej, višina se ravna po obliki čolna.
+- **Čolni in jahte** (stanje 25. 12.; novejše v razdelku »Krog 8«) (25. 12. 2026; `js/world-monaco.js`, `boats`): prej zaboj s trikotnim premcem in kabino, zdaj pet vrst po dolžini: do 7,5 m odprt čoln s konzolo ali gumenjak (124), 7,5–11 m motorni čoln s poševnim vetrobranom (169), čoln s kabino (93) ali jadrnica (94), nad 11 m jadrnica (74) ali jahta z dvema palubama in radarskim lokom (145). Tri stopnje po razdalji do proge: do 55 m podrobni (82 čolnov), do 120 m brez drobne opreme, ki je s ceste ni videti (214), dlje poenostavljeni (403); pri nizki podrobnosti srednje stopnje ni. Lege, dolžine in smeri so ostale; vsi so v istih zlitih mrežah kot prej. Poraba (največ, prej → zdaj, kamera za avtom): pri visoki podrobnosti na 34 mestih kroga podnevi 238 → 238 klicev risanja in 668 → 776 tisoč oglišč, ponoči 267 → 267 in 674 → 777 tisoč; pri nizki podrobnosti (844 × 390) 173 → 173 in 571 → 632 tisoč; vseh 22 avtov tik pred kamero (10 mest) suho 306 → 306 in 784 → **886** tisoč (1900 m), dež ponoči 329 → 329 in 690 → 829 tisoč. S podrobnimi čolni do 120 m bi bilo v najhujši gneči 982 tisoč, čez mejo 900 tisoč, zato tri stopnje. Od posodobitve videza istega dne (spodaj) sta meji 34 in 66 m namesto 55 in 120 m, obris prvih dveh stopenj se konča pri 80 m (nad 11 m dolžine pri 130 m); števila čolnov po stopnjah in poraba v tem odstavku so še za stari meji. Nočne luči na čolnih nad 11 m so na istih mestih kot prej, višina se ravna po obliki čolna.
 - **Izhod iz predora**: streha je bila pri 1886–1890 m spet narisana in je zakrila avto. Zdaj ostane skrita do 26 m za ustjem (1900 m); odmev se neha ob ustju kot prej. Preverjeno s slikami od 1868 do 1910 m, suho, podnevi (`docs/slike/monaco/predor-izhod.webp`, levo prej, desno zdaj).
 - **Pregled risanja**: cel krog po ~100 m v suhem, 14 mest v dežju in ponoči, 10 mest v nasprotni smeri. Cesta je sklenjena, stavb na njej ni.
 - **Tempo dveh avtov** (`tests/fleet.test.js`, del 9): PANTER 6 je na novi osi v krogu 2,52 % hitrejši od KAZE RS (na stari 2,05 %), SOKOL R 0,57 %. Splošna meja testa ostane 2,5 %; samo za Monako je 2,55 % (odločeno 24. 12. 2026), razlog in izmerjena vrednost sta zapisana v testu. Avta nista spremenjena.
@@ -133,7 +133,7 @@ Z 22 avti pri visoki kakovosti največ klicev preseže 300 (317, prej 294). Šte
 
 **Menjava vremena, ure in letnega časa v isti strani** (550, 950 in 2300 m): napak WebGL in sporočil strani ni, po vrnitvi na suh poletni dan je slika enaka kot na začetku (razlika so samo oblaki in valovi). Pri tem najdena napaka je popravljena: skupna koda letnih časov je sliko s podrobnostmi (listje, balkoni, ograja) po povprečni barvi štela za travo, zato je bila jeklena ograja jeseni oranžna, pozimi pa so palme in balkoni izgubili obris (slednje tudi v različici 6). Ostane: zelen parkiran kombi je jeseni lisast, ker skupna koda (`js/render.js`, `seasonCol`) zelena oglišča barva kot listje.
 
-**Ostane**: vrste zabojev in dostavnih vozil na nabrežju so si precej podobne; oprema na ploščadih je ocena (vprašanje 3).
+**Ostane**: vrste zabojev (od kroga 8 pestrejše) in dostavnih vozil na nabrežju so si precej podobne; oprema na ploščadih je ocena (vprašanje 3).
 
 V vsaki vrstici levo različica 6, desno 7.
 
@@ -154,6 +154,34 @@ V vsaki vrstici levo različica 6, desno 7.
 ![Noč: 1450, 2200, 2600 m](../slike/monaco-demo-7/noc-2.webp)
 
 Zbirni plošči: `../slike/monaco-demo-7/plosca-1-dan.webp` in `../slike/monaco-demo-7/plosca-2-dez-noc.webp`.
+
+## Krog 8 (27. 12. 2026): čolni, jahte in obala
+
+Uporabnik želi bolj podrobne čolne. Spremenjen je samo `js/world-monaco.js`; os, širina, višine, oprijem, ograje in premični predmeti so isti. Novih gledalcev ni.
+
+| Kaj | Različica 7 | Krog 8 | Vir |
+|---|---|---|---|
+| Čolni in jahte do 22 m | pet vrst po dolžini, malo opreme | bolj zaobljen premec, črta ob vodni črti, krov iz desk, ograjice, okna v okvirjih, lopute, sidro, boki in obroči, senčniki, mize, radarske kupole, krmne zastave v barvah držav brez grbov | dolžine in razporeditev kot prej (pomoli in privezi OpenStreetMap); vrsta, barve in oprema ocena |
+| Velike jahte, 22–32 m | jih ni bilo | največ 12, s krmo privezanih ob dolgih ravnih robovih nabrežja; ponoči svetijo | rob nabrežja OpenStreetMap; število, lega in oblika **ocena** (vprašanje 11) |
+| Zaloga na nabrežju | povsod enak 6-metrski zaboj | velik zaboj v petih barvah, majhen zaboj z zaboji ob njem, odprt nadstrešek, zložene pregrade | ocena |
+| Šotori | enobarvni | z obrobo v štirih barvah | ocena |
+
+Podrobni čolni so do 48 m od proge (pri nizki podrobnosti do 34 m), srednji do 84 m, dlje poenostavljeni.
+
+**Poraba, ista naprava, različica 7 → krog 8** (kamera za avtom, največ na sliko):
+
+| Primer | Klici | Oglišča (tisoč) |
+|---|---|---|
+| Nizka, 1900–2700 m vsakih 50 m | 134 → 134 | 558 → 567 (na 2300 m 532 → 562) |
+| Visoka, 1900–2700 m vsakih 50 m | 159 → 160 | 689 → 730 (na 2300 m 623 → 705) |
+| Nizka, 13 avtov, mesta iz `perf.test.mjs` | 196 → 196 | 691 → 698 |
+| Visoka, 13 avtov, ista mesta | 247 → 245 | 813 → 819 |
+
+Čas sličice pri nizki (programsko risanje, mediana na 850, 2140, 2200, 2260, 2320 in 2400 m): 187, 412, 479, 466, 521, 367 ms → 182, 380, 479, 434, 430, 400 ms, torej v mejah raztrosa meritve enako. Pravi telefon ni preverjen.
+
+**Ni narejeno**: primerjave s fotografijami z odprto licenco v tem krogu ni, ker je Wikimedia Commons zavrnil poizvedbe (preveč zahtev). **Ostane**: gole plošče na pobočju desno na 2260 m, prazna ploščad desno na 2400 m, podobni si šotori; na 2400 in 2480 m je razlika majhna.
+
+Slike (dan in dež, `main` proti krogu 8 in različica 7 proti krogu 8): veja `slike/monaco-2712`.
 
 ## Vprašanja
 
@@ -202,6 +230,8 @@ Obe smeri na šestih mestih (levo v smeri vožnje, desno obratno):
 
 10. **Stavba boksov.** V resnici stoji samo nekaj tednov na leto. Odločeno 24. 12. 2026: ostane; njena višina je približna.
 
+11. **Velike jahte ob nabrežju** (krog 8). Do 12 jaht dolžine 22–32 m; v podatkih jih ni, število in lega sta ocena. **A** (zdaj na veji): ostanejo. **B**: samo čolni po kartiranih privezih, voda ob nabrežju ostane prazna kot v različici 7.
+
 ## Razlike proti resničnemu kraju
 
 Cela proga je pregledana po ~100 m iz kamere za avtom, od najbolj vidne razlike. Vir resničnega stanja je OpenStreetMap (oznaka v oklepaju), pri višinah IGN RGE ALTI in Copernicus DEM. Fotografij z licenco ni bilo mogoče pregledati (strežnik jih je zavrnil), zato razlike v videzu pročelij in opreme niso preverjene s slikami.
@@ -247,7 +277,7 @@ Isto stanje v dežju podnevi (zgoraj) in v suhem ponoči (spodaj) na 330, 1530, 
 
 ## Približki in nepreverjeno
 
-- Lege posameznih čolnov so razporejene po kartiranih pomolih in privezih, niso posamezno kartirane; njihove vrste, barve in oprema so izbrane po dolžini, brez vira. Višine 643 stavb so ocena.
+- Lege posameznih čolnov so razporejene po kartiranih pomolih in privezih, niso posamezno kartirane; njihove vrste, barve in oprema so izbrane po dolžini, brez vira. Velike jahte (krog 8) so v celoti ocena. Višine 643 stavb so ocena.
 - Svetilke in palme tik ob ograji so iz skupnega dela sveta (kot prej), niso iz OpenStreetMap.
 - Pločniki so široki 2 m, ker širine v podatkih ni; umaknjeni so 13 m od morja in ob predoru.
 - Ulice so dvignjeni trakovi na terenu; križišča in konci niso izrisani posebej.
