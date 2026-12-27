@@ -196,6 +196,7 @@ Spremenjeni so `js/tracks/portobelo.js` (samo `stranske`, za videz), `js/world-p
 - **Meritve** (844 × 390, NIZKA, sence), prej → potem: `tools/obremenitev.mjs`, najvišji vzorec: klici 150 → 150, oglišča 482,9 → 490,5 tisoč; `perf` potem, povprečno / največ: klici 125 / 140, oglišča 383 / 462 tisoč (meja 151 in 478 tisoč, nespremenjena).
 - **Čas sličice** (NIZKA, avto stoji, mediana, programsko risanje v oblaku, dve meritvi v obratnem vrstnem redu), prej → potem: 130 m 85,7 in 86,7 → 88,0 in 86,8 ms; 1975 m 78,3 in 80,1 → 84,2 in 83,1 ms; 2405 m 94,5 in 89,7 → 89,2 in 90,4 ms; 2590 m 69,6 in 68,1 → 71,8 in 68,1 ms. Pri 1975 m je približno 4–7 % več, drugod v okviru raztrosa.
 - **Preizkus** `tests/portobelo-obzidje.test.js`: ulic je 14 namesto 15, ker je dovoz w744632084 zdaj v celoti stranska cesta.
+- **Rdeč test do uskladitve skupne datoteke**: `tests/browser/ograje.test.mjs`, 7 vzorcev (od vzorca 927, L): v ustjih novih priključkov ni več ograje, `js/data/ograje.js` pa jo še ima. Datoteka je skupna in ustvarjena; uskladi jo `node tools/trki/barkind.mjs portobelo --zapisi`. Trk se zaradi tega ne spremeni, ker mesto brez ograje v fiziki velja za beton kot doslej.
 - **Golden** (`world`) ni osvežen; naredi Združevanje po paketu.
 
 ## Dodelava 8. 12. (merilo Pikes Peak, O-28-6)
