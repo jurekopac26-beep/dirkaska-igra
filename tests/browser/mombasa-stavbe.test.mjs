@@ -2,6 +2,7 @@
 // no drawn building stands on its asphalt (3.5 m each side of its axis), not the whole ones, not the cut-back ones, not the invented
 // ones of the old town, on the whole road and on the straight 270-510 m beside it; the six of OSM's buildings that reach onto it in the
 // source are still there, cut back by the world's own rule (none removed; docs/proge/mombasa.md).
+// And the drawn centre line: yellow on the two-way streets, white on the one-way ones.
 //   node tests/browser/mombasa-stavbe.test.mjs
 import fs from 'node:fs';
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
@@ -43,6 +44,22 @@ try {
   T.check('the six of OSM\'s buildings that reach onto it in the source are cut back, none removed: at least half of each one\'s outline stands, in at most three blocks',
     r.six.every(b => b.src < 3.5 && b.n >= 1 && b.n <= 3 && b.area >= 0.5 * b.full && b.area <= 1.05 * b.full) && r.st.cutOpp === 6 && r.st.cutNo.join(',') === '78,79',
     r.six.map(b => `${b.k}: ${b.n} blocks, ${Math.round(b.area)} of ${Math.round(b.full)} m2 = ${Math.round(b.area / b.full * 100)} % (box ${Math.round(b.area / b.box * 100)} %)`).join('; ') + `; cutOpp ${r.st.cutOpp}, cutNo ${r.st.cutNo.join(',')}`);
+  // the drawn line in the middle of the road: where its colour changes (m from the start line), against the streets of OpenStreetMap under
+  // the lap: white on the one-way ones, yellow on the two-way ones (World.ext.mombasaCrta gets metres, not samples)
+  const crta = await page.evaluate(() => {
+    const Tr = window.__game.race.track, rows = [], out = [], je = (C, k, c) => Math.abs(C.getX(k) - c[0]) < 0.01 && Math.abs(C.getY(k) - c[1]) < 0.01 && Math.abs(C.getZ(k) - c[2]) < 0.01;
+    Render.world.root.traverse((m) => {
+      const g = m.geometry; if (!g || !g.attributes || !g.attributes.color) return; const P = g.attributes.position, C = g.attributes.color;
+      for (let k = 0; k < P.count; k++) {
+        const y = je(C, k, [0.86, 0.66, 0.16]); if (!y && !je(C, k, [0.9, 0.9, 0.86])) continue;
+        let b = 0.12, i = -1; for (let j = 0; j < Tr.N; j++) { const d = Math.hypot(Tr.px[j] - P.getX(k), Tr.pz[j] - P.getZ(k)); if (d < b) { b = d; i = j; } }
+        if (i >= 0) rows.push([i * Tr.ds - Tr.startS, y ? 'Y' : 'W']);
+      }
+    });
+    rows.sort((a, b) => a[0] - b[0]); let l = ''; for (const [d, c] of rows) if (c !== l) { out.push([Math.round(d), c]); l = c; } return out;
+  });
+  const CRTA = [[-120, 'W'], [576, 'Y'], [930, 'W'], [1002, 'Y'], [1212, 'W'], [1230, 'Y'], [1290, 'W'], [1326, 'Y']];
+  T.check('the centre line yellow on the two-way streets, white on the one-way ones, as drawn', crta.length === CRTA.length && CRTA.every(([d, c], k) => crta[k][1] === c && Math.abs(crta[k][0] - d) < 12), crta.map(q => q.join('')).join(' '));
   T.check('no errors', errors.length === 0, errors.slice(0, 3).join(' | '));
 } finally {
   await browser.close(); await srv.close();

@@ -39,26 +39,31 @@ try {
   // Bakreni gozd: at racing speed full throttle and full left lock for 2.5 s (damage, loose panels on the track), then on
   // autopilot into the pits (rescued when stuck, like a player pressing the button) until the car is repaired: the
   // renderer swaps in a fresh car while the panels still lie on the track; the next race start frees them.
-  // How hard the car hits depends on the traffic around it (the random numbers drawn on the tracks before, the real-time
-  // frames in between): when no panel came off, the car is put back on the road and sent into the barrier again (at most 3 more times)
+  // Every round the same crash: the race started anew with Math.random from a fixed seed, paused in the same step (before its first frame)
+  // and stepped and drawn only here. With the random numbers the tracks before had left over and the game's own real-time frames in
+  // between, the hit was another one every time, and now and then it tore a wheel off: a race over (phase 'done'), so the car never
+  // came to the pits and there was no repair. The ramming ends with the first panel off, for the same reason; when none came
+  // off, the car is put back on the road and sent into the barrier again (at most 3 more times)
   // The knocks of the ramming count in full (P.dmgK 1, the core's own switch, as in the run from the police): since #1932 a car takes
   // ~100 knocks (Core's HITS), so a few seconds of it do ~10 % damage and no panel comes off; without a loose panel there is nothing
   // here to leak. The durability itself: the core's tests. Off again before the drive to the pits
   const crashAndRepair = async () => {
     await startTrack(page, 'gozd');
     return page.evaluate(async () => {
-      const g = window.__game, P = g.race.player, raf = () => new Promise(r => requestAnimationFrame(r));
+      const g = window.__game, rnd = Math.random; let seed = 1; Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+      g.onAction('restart'); g.pause();
+      const P = g.race.player, draw = () => { for (let i = 0; i < 2; i++) Render.frame(1 / 60, 1, P, g.S.camera, {}); };
       for (let i = 0; i < 40 && g.race.time < 6; i++) g.sim(0.5, true);
       P.dmgK = 1;
-      for (let k = 0; k < 4 && (k === 0 || !g.race.debris.length); k++) { if (k) { g.race.rescue(P); g.sim(4, true); } g.sim(2.5, false, -1); await raf(); await raf(); }
+      for (let k = 0; k < 4 && !g.race.debris.length; k++) { if (k) { g.race.rescue(P); g.sim(4, true); } for (let i = 0; i < 25 && !g.race.debris.length; i++) g.sim(0.1, false, -1); draw(); }
       P.dmgK = 0;
       let dmg = P.dmg, loose = g.race.debris.length;
       for (let i = 0; i < 180 && !P.repairN; i++) {
         if (P.stuckT > 3 || P.wrongT > 3) g.race.rescue(P);
-        if (!P.inPit) P.pitWant = true; g.sim(1, true); if (i % 10 === 0) await raf();
+        if (!P.inPit) P.pitWant = true; g.sim(1, true); if (i % 10 === 0) draw();
         dmg = Math.max(dmg, P.repairN ? 0 : P.dmg); loose = Math.max(loose, g.race.debris.length);
       }
-      P.pitWant = false; for (let i = 0; i < 3; i++) await raf();
+      P.pitWant = false; draw(); Math.random = rnd;
       return { dmg: +dmg.toFixed(2), loose, repaired: P.repairN || 0, looseAtRepair: g.race.debris.length };
     });
   };
@@ -69,8 +74,11 @@ try {
   // nothing a car still draws; the next race the rest. Its broken panes: since #1932 a kit car's are cut out of the body, what
   // is left of them drawn in a mesh and a picture of its own (Render's XC.pane, v.xtO; holes: the wrecks with one); one of the 11's keep
   // the crack decals (cracks: v.crack). clean: the repairs after which the car has neither
+  // (the KAZE RS with »Odpadlo kolo: Dirka teče naprej«, S.wheelOver 0: since 13. 11. 2026 (paket-p K) the 11 older models are under the wheel
+  // rule in a race at Vklop too, where a car at 80 % loses a wheel and the game is over (wheels.test.js 12); their wreck that burns and is
+  // repaired where it stands is one of a race without the rule. The RAKETA keeps the rule: Core.wreckCar takes its wheels, its fire the rule's)
   const kitWreck = async (id) => {
-    const S0 = await page.evaluate((id) => { const g = window.__game, s = g.S.car; g.S.car = Core.MODELS.findIndex(m => m.id === id); return s; }, id);
+    const S0 = await page.evaluate((id) => { const g = window.__game, s = g.S.car; g.S.car = Core.MODELS.findIndex(m => m.id === id); g.S.wheelOver = id === 'kaze' ? 0 : 1; return s; }, id);
     await startTrack(page, 'gozd');
     const r = await page.evaluate(async () => {
       const g = window.__game, P = g.race.player, raf = () => new Promise(r => requestAnimationFrame(r)); g.pause();
@@ -86,7 +94,7 @@ try {
       dead = 3 * Object.keys(Core.partsOf(P.m)).length - g.race.debris.length; g.resume(); await raf();
       return { pieces, dead, fire, cracks, sooted, holes, clean, kit: !!Render.viewOf(P).kit };
     });
-    await page.evaluate((s) => { window.__game.S.car = s; }, S0);
+    await page.evaluate((s) => { const g = window.__game; g.S.car = s; g.S.wheelOver = 1; }, S0);
     return r;
   };
   // browse the car menu: through every car twice (each change builds a new showroom car); every car is drawn before the
