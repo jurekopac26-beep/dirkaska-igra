@@ -565,7 +565,7 @@
     const shade = PER ? (i, o) => { const rl = (T.gl || T.rl)[i]; let k = (0.84 - (0.1 + 0.08 * brk[i]) * Math.exp(-((o - rl) * (o - rl)) / 5)) * secT[i]; if (Math.abs(o) > w * 0.6) k += 0.06 * sstep(w * 0.6, w, Math.abs(o)); return [k * 1.04, k, k * 0.92]; }   // (the 1930s: a warmer tar macadam, the racing line less rubbered, its edges paler where the cars seldom run and the dust settles)
       : (i, o) => { const rl = (T.gl || T.rl)[i]; let k = (0.85 - (0.16 + 0.12 * brk[i]) * Math.exp(-((o - rl) * (o - rl)) / 5)) * secT[i]; if (Math.abs(o) > w * 0.92) k -= 0.03; if (LK.road) k = LK.road(i, o, k); return [k, k, k * 1.02]; };   // (LK.road: Rio's worn asphalt)
     const MOW_D = LK.trees === 'rio' ? [0.05, 0.035, 0.045] : [0.22, 0.15, 0.18].map(v => v * (LK.mow || 1)), vg = LK.vg || (LK.trees === 'rio' ? [0.92, 0.95, 0.78] : [0.9, 0.99, 0.86]), vgD = vg.map((v, k) => v * (1 - MOW_D[k]));   // (Rio: the verge drier in the sun, the stripes fainter)   // the verge inside the barriers: mown, in stripes along the track (MOW_W m bands, dark and light in turn, from 1.2 m past the edge; the dark ones a deeper green)
-    const MOW_W = 3, MOW_N = 6, MOW_B = 5, MOW_O = 3.5, MOW_S = LK.mowStep || 1;   // (MOW_B: the darker bands, MOW_O m wide, on the lawns out past the barrier)
+    const MOW_W = 3, MOW_N = 6, MOW_B = LK.mowB ?? 5, MOW_O = 3.5, MOW_S = LK.mowStep || 1;   // (MOW_B: the darker bands, MOW_O m wide, on the lawns out past the barrier; LK.mowB, opt-in: another number of them, 0 on snow)
     const LN_G = LK.lineCh || 1; let glS = null;
     const cwAt = (side, i) => LK.zidOsm ? clamp((side > 0 ? T.br : T.bl)[i] - w - 0.12, 0.3, T.curbW) : T.curbW;   // (LK.zidOsm: walls right beside the road, Bathurst: the kerb ends at the wall, not out behind it)
     for (let c0 = 0; c0 < N; c0 += CH) {
@@ -765,6 +765,7 @@
             put((j - nb + Math.floor(RG() * nb * 0.4) + N) % N, Math.max(6, Math.floor(nb * (0.5 + RG() * 0.4))), (RG() - 0.5) * 1.4, 1.25, 26 + (RG() < 0.35 ? 1 : 0), 0.4 + RG() * 0.3, 2, true);
         }
       }
+      if (LK.noWear) dcs.length = 0;   // (Envalira: a road of ice, nothing of the tarmac's)
       dcs.sort((a, b) => a[6] - b[6]);   // (patches under cracks under tyre marks)
       const rbs = new Map();
       for (const [i0, n, c, hw, cell, a, , fol] of dcs) {
