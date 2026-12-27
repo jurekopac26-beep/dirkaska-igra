@@ -136,7 +136,7 @@
     }
   }
   function brWays({ root, exclPush, CR, naCesti, vergeAt }, S, HW, col, map, name, st) {
-    const rb = new RB(true), na = (p) => !!naCesti && naCesti(p[0], p[1], -1.8);   // (on a side road's asphalt: World.cesta's, def.stranske)
+    const rb = new RB(true, true), NP = API.NR, na = (p) => !!naCesti && naCesti(p[0], p[1], -1.8);   // (on a side road's asphalt: World.cesta's, def.stranske)
     const T = API.T, L = T.len, PL = API.rbLook.buriram.poles, VR = API.rbLook.buriram.vrata || [], UA = API.rbLook.buriram.ustjeAsfalt || [], zs = T.def.zaslon, zi = zs ? T.idx((((T.startS || 0) + zs.d) % L + L) % L) : -1;
     const zx = zs ? T.px[zi] + T.nx[zi] * zs.side * zs.off : 0, zz = zs ? T.pz[zi] + T.nz[zi] * zs.side * zs.off : 0;
     const byPoles = (i) => { let d = i * T.ds - (T.startS || 0); if (d > L / 2) d -= L; else if (d < -L / 2) d += L; return d > PL[0] - 4 && d < PL[1] + 4; };
@@ -162,24 +162,26 @@
         }
         // (its shoulders: worn, sandy ground beside the asphalt, 0.35-1 m wide, not under the barrier; at the gates none)
         const sh = [0, 1].map(j => { const e = ed[j], sg = j ? 1 : -1; if (gate) return e; let wd = (0.35 + 0.65 * brH(x, z, 11 + j)) * uf[q]; if (ni >= 0 && nd < HW + 3 && Math.abs(e) < HW + 0.01) { const la = ((x + nx * e - T.px[ni]) * T.nx[ni] + (z + nz * e - T.pz[ni]) * T.nz[ni]) * Math.sign(nn.lat || 1), lc = Math.abs(nn.lat); if (la < lc) wd = Math.min(wd, Math.max(0, nd - (lc - la) - 0.2)); } else if (Math.abs(e) < HW) wd = Math.min(wd, 0.2); return e + sg * wd; });
-        const os = [sh[0], ed[0], ed[0] + 0.5, ed[1] - 0.5, ed[1], sh[1]];
-        let row = os.map((o, j) => { const px = x + nx * o, pz = z + nz * o; return gate ? brObOgraji(px, pz, vergeAt) : [px, nrGround(px, pz) + (j === 0 || j === 5 ? 0.05 : 0.08), pz]; });   // (left to right in the way's direction: (nx, nz) its right)
+        const mi = (ed[0] + ed[1]) / 2, os = [sh[0], ed[0], ed[0] + 0.5, mi, ed[1] - 0.5, ed[1], sh[1]];   // (mi: the crown between the wheel tracks)
+        let row = os.map((o, j) => { const px = x + nx * o, pz = z + nz * o; return gate ? brObOgraji(px, pz, vergeAt) : [px, nrGround(px, pz) + (j === 0 || j === 6 ? 0.05 : 0.08), pz]; });   // (left to right in the way's direction: (nx, nz) its right)
         const znotraj = gate && row.every(p => p[3]); if (znotraj && prev < 0) continue;   // (wholly inside the barrier: one row closes the road along it)
         if (gate) row = row.map(p => p.slice(0, 3));
         if (zs && Math.hypot(x - zx, z - zz) < 6) prev = -1;
         else {
-          const soil = (j) => { const w = 0.95 + 0.35 * brH(x, z, j); return [1.2 * w, 1.02 * w, 0.74 * w]; };
-          const wear = (j) => { const w = (0.35 + 0.5 * brH(x, z, j)) * uf[q]; return [col[0] + (1.28 - col[0]) * w, col[1] + (1.16 - col[1]) * w, col[2] + (0.94 - col[2]) * w]; };
-          const r = rb.row(row, [soil(4), wear(0), col, col, wear(1), soil(5)], os.map(o => [(o + HW) / 4, along / 4]));
-          if (prev >= 0) for (let j = 0; j < 5; j++) rb.link(prev, r, j, j + 1); prev = znotraj ? -1 : r;
+          const soil = (j) => { const w = 0.95 + 0.35 * brH(x, z, j); return [1.2 * w, 1.02 * w, 0.74 * w, gate ? 1 : 0]; };   // (the shoulder runs out into the grass)
+          const wear = (j) => { const w = (0.35 + 0.5 * brH(x, z, j)) * uf[q]; return [col[0] + (1.28 - col[0]) * w, col[1] + (1.16 - col[1]) * w, col[2] + (0.94 - col[2]) * w, 1]; };
+          const fade = NP ? sstep(0.3, 0.72, NP.n1(x * 1.3 + 40, z * 1.3)) : 0.5, sand = NP ? sstep(0.5, 0.75, NP.n4(x * 0.9 - 70, z * 0.9)) : 0;   // (asphalt bleached by the sun, in long stretches; red-brown dust blown over some of them, thickest on the crown)
+          const track = (d) => { const g = 1 + 0.34 * fade + d * 0.2, e = sand * (0.16 + 0.3 * d); return [lerp(col[0] * g * 1.03, 1.55, e), lerp(col[1] * g, 1.3, e), lerp(col[2] * g * 0.94, 0.98, e), 1]; };
+          const r = rb.row(row, [soil(4), wear(0), track(0), track(1), track(0), wear(1), soil(5)], os.map(o => [(o + HW) / 4, along / 4]));
+          if (prev >= 0) for (let j = 0; j < 6; j++) rb.link(prev, r, j, j + 1); prev = znotraj ? -1 : r;
         }
         if (q % 2 === 0) { exclPush(x, z, HW + 1.5); if (ni >= 0 && nd < 70) { CR.avoid(x, z, HW + 0.5); st.way.push(x, z); } }
         st.road += gate ? 1 : 4;
       }
     }
     if (rb.empty) return;
-    const m = new THREE.Mesh(rb.geometry(), new THREE.MeshLambertMaterial({ map, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
-    m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = name; root.add(m);
+    const m = new THREE.Mesh(rb.geometry(), new THREE.MeshLambertMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));   // (its soft edges: the vertices' alpha)
+    m.renderOrder = -2; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = name; root.add(m);
   }
 
   // outlines from the track's file: [x, z, ...] from k0 on, with their boxes
@@ -251,14 +253,14 @@
     const wetIn = (x, z) => { for (const L of BRL) if (inPoly(L.poly, x, z) && polyDist(L.poly, x, z) > 0.8) return true; return false; };
     const H = World.buriramHooks, DS = H && typeof H.dry === 'function' ? H.dry() : null;   // (the dry season, js/world-realizem9.js: the wetlands' rank grass yellowed with the ground under it; the reeds at the pond's waterline stay green)
     const tuft = (x, z, s, shore) => {
-      const dry = P.n3(x * 0.7 + 40, z * 0.7), cv = 0.9 + R() * 0.2, y = nrGround(x, z) - 0.05, c = [lerp(0.4, 0.6, dry) * cv, lerp(0.52, 0.6, dry) * cv, lerp(0.24, 0.3, dry) * cv];
-      tu.add(x, y, z, R() * TAU, s * (1 + R() * 0.3), s * (1.1 + R() * 0.5), DS ? (shore ? c : DS.tint(c, true)) : CALM.tint(c)); st.reeds++;
+      const dry = P.n3(x * 0.7 + 40, z * 0.7), cv = 0.9 + R() * 0.2, y = nrGround(x, z) - 0.05, c = [lerp(0.3, 0.5, dry) * cv, lerp(0.41, 0.49, dry) * cv, lerp(0.17, 0.24, dry) * cv];
+      tu.add(x, y, z, R() * TAU, s * (1 + R() * 0.3), s * (1.1 + R() * 0.5), DS ? (shore ? c : DS.tint(c, true)) : CALM.tint(c, true)); st.reeds++;
     };
     for (const { p, b } of brPolys(sk.wet, 0)) {
-      for (let z = b[2]; z <= b[3]; z += 2.8) for (let x = b[0]; x <= b[1]; x += 2.8) {
-        const px = x + (R() - 0.5) * 2.2, pz = z + (R() - 0.5) * 2.2; if (!inPoly(p, px, pz) || R() > sstep(0.25, 0.6, P.n2(px * 0.8, pz * 0.8))) continue;   // (in clumps and beds, open water-meadow between)
+      for (let z = b[2], w = 0; z <= b[3]; z += 2.42, w++) for (let x = b[0] - (w % 2) * 1.6; x <= b[1]; x += 3.2) {   // (a grid turned to triangles, each clump off its place by more than half of it: no rows)
+        const px = x + (R() - 0.5) * 3.6, pz = z + (R() - 0.5) * 3.6; if (!inPoly(p, px, pz) || R() > sstep(0.25, 0.6, P.n2(px * 0.8, pz * 0.8))) continue;   // (in clumps and beds, open water-meadow between)
         if (near(px, pz) || far(px, pz) || excluded(px, pz) || wetIn(px, pz)) continue;
-        tuft(px, pz, 1.0 + R() * 0.8);
+        tuft(px, pz, 0.6 + 1.2 * R() * R() + 0.5 * P.n3(px * 0.5, pz * 0.5 + 60));
       }
     }
     for (const L of BRL) {   // the pond's margin: a ring of reeds at the waterline, in stretches with gaps
@@ -389,8 +391,8 @@
   // towards the lap (which bends have it is an estimate); none across a road, a marshal's hut or a grandstand (excluded)
   function brPesek({ scen, exclPush, CR, root, out, tex, excluded, vergeAt }, st) {
     if (!API.rbGravelTex) return;
-    const T = API.T, N = T.N, rb = new RB(true), rw = new RB(true), rf = new RB(true), Q = 7, STEP = 4, POST = [0.6, 0.61, 0.61], W1 = [1, 1, 1], TOP = [0.75, 0.75, 0.78]; st.pesek = 0; st.zid = 0;
-    const add = (r, mat, name, shade) => { if (r.empty) return; const m = new THREE.Mesh(r.geometry(), mat); m.receiveShadow = shade; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = name; root.add(m); }, own = (t) => { if (out.ownTex) out.ownTex.push(t); return t; };
+    const T = API.T, N = T.N, rb = new RB(true, true), rw = new RB(true), rf = new RB(true), Q = 9, STEP = 4, POST = [0.6, 0.61, 0.61], W1 = [1, 1, 1], TOP = [0.75, 0.75, 0.78], P2 = API.NR || { n1: () => 0.5 }; st.pesek = 0; st.zid = 0;
+    const add = (r, mat, name, shade, ord) => { if (r.empty) return; const m = new THREE.Mesh(r.geometry(), mat); if (ord) m.renderOrder = ord; m.receiveShadow = shade; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = name; root.add(m); }, own = (t) => { if (out.ownTex) out.ownTex.push(t); return t; };
     for (const P of BR_PESEK) {
       const side = P[0], K = []; for (let k = 1; k < P.length; k += 3) K.push([P[k], P[k + 1], P[k + 2]]);
       const a0 = K[0][0], a1 = K[K.length - 1][0], m0 = a0 - 9, n = Math.round((a1 - a0 + 18) / STEP), at = (m, c) => { let k = 0; while (k < K.length - 2 && m > K[k + 1][0]) k++; return lerp(K[k][c], K[k + 1][c], clamp((m - K[k][0]) / (K[k + 1][0] - K[k][0]), 0, 1)); };
@@ -403,17 +405,17 @@
       const even = (q) => { let v = 1e9; for (let k = 0; k <= n; k++) v = Math.min(v, LIM[k] + 2.4 * Math.abs(k - q)); return v; };
       for (let q = 0; q <= n; q++) {
         const m = m0 + q * STEP, end = Math.sqrt(clamp(Math.min(q, n - q) / 2.4, 0.01, 1)), mid = (avg(m, 1) + avg(m, 2)) / 2, hw = Math.max(1.2, (avg(m, 2) - avg(m, 1)) / 2) * end;
-        const lo = Math.max(0.55, mid - hw + (hsh(q, a0) - 0.5) * 1.6), hi = Math.max(lo + 0.4, Math.min(mid + hw, even(q)));
+        const lo = Math.max(0.55, mid - hw + (P2.n1(m * 0.9, a0) - 0.5) * 2.4), hi = Math.max(lo + 0.4, Math.min(mid + hw, even(q)));
         const w = brZaOgrajo(m, side, hi + 0.5), zid = q > 1 && q < n - 1 && hi - lo > 8 && !excluded(w[0], w[2]);
-        E.push([m, lo, zid ? hi : Math.max(lo + 0.3, hi - hsh(q, a0 + 1) * 1.4), zid]);
+        E.push([m, lo, zid ? hi : Math.max(lo + 0.3, hi - P2.n1(m * 0.9 + 50, a0) * 1.8), zid]);
       }
       let prev = -1;
-      for (const [m, lo, hi] of E) {
+      for (const [m, lo, hi, zid] of E) {
         if (hi - lo < 1.8 && m > m0 && m < m0 + n * STEP) { prev = -1; continue; }   // (no thread of sand between two parts)
         const row = [], col = [], uv = [], r0 = (hi - lo) / Q * 0.6;
         for (let j = 0; j < Q; j++) {
-          const p = brZaOgrajo(m, side, lerp(lo, hi, j / (Q - 1)), vergeAt), w = (0.9 + 0.2 * brH(p[0], p[2], 5)) * (j === 0 ? 0.84 : 1);
-          row.push([p[0], p[1] + 0.05, p[2]]); col.push(PESEK.map(v => v * w)); uv.push([p[0] / 2.4, p[2] / 2.4]);
+          const rob = Math.min(0.9, (hi - lo) * 0.2), o = j === 0 ? lo : j === Q - 1 ? hi : lerp(lo + rob, zid ? hi - 0.05 : hi - rob, (j - 1) / (Q - 3)), p = brZaOgrajo(m, side, o, vergeAt), w = (0.86 + 0.26 * P2.n1(p[0] * 1.4, p[2] * 1.4)) * (j === 0 ? 0.84 : 1);   // (raked beds, a little lighter and darker; the outer 0.9 m thins out into the grass)
+          row.push([p[0], p[1] + 0.05, p[2]]); col.push([...PESEK.map(v => v * w), j === 0 || j === Q - 1 && !zid ? 0 : 1]); uv.push([p[0] / 2.4, p[2] / 2.4]);
           exclPush(p[0], p[2], r0 + 1.2); CR.avoid(p[0], p[2], r0 + 1);
         }
         if (side < 0) { row.reverse(); col.reverse(); uv.reverse(); }
@@ -431,7 +433,7 @@
         exclPush(F[0], F[2], 3); CR.avoid(F[0], F[2], 2.5);
       }
     }
-    add(rb, new THREE.MeshLambertMaterial({ map: own(API.rbGravelTex()), vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 'buriram gravel', true);
+    add(rb, new THREE.MeshLambertMaterial({ map: own(API.rbGravelTex()), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 'buriram gravel', true, -3);
     add(rw, new THREE.MeshLambertMaterial({ map: own(brGumaTex()), vertexColors: true }), 'buriram tyre walls', true);
     add(rf, new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide }), 'buriram mesh fences', false);
   }
@@ -495,9 +497,10 @@
   // their golds half as far. How far is an estimate: the whole way the grass would be all but grey. The winter's dry season keeps its own
   // hues (DRY). Taken over by the grass of js/world-chase-bt41.js, js/world-chase-bt62.js and js/world-realizem-bt.js (World.buriramHooks.grass)
   const lum = (r, g, b) => 0.2126 * r + 0.7152 * g + 0.0722 * b, OL = [88 / 255, 124 / 255, 56 / 255];   // (OL: the olive grass map the ground's vertex colours multiply: nrGrassTex in js/world.js)
+  const TURF = [0.365, 0.447, 0.216];   // (the turf as it stands in the picture: the grass map under the lawn's vertex colour, calmed)
   const CALM = { k: 0.45, h: [0.323, 0.334, 0.272].map(v => v / lum(0.323, 0.334, 0.272)),
     map: (c, q) => { const y = lum(c[0] * OL[0], c[1] * OL[1], c[2] * OL[2]), k = CALM.k * q; for (let i = 0; i < 3; i++) c[i] = lerp(c[i], CALM.h[i] * y / OL[i], k); return c; },   // (a vertex colour on the grass map, in place; q: how much of k)
-    tint: (c, far) => { const y = lum(c[0], c[1], c[2]), k = CALM.k * (far ? 0.5 : 1); return c.map((v, i) => lerp(v, CALM.h[i] * y, k)); } };   // (a colour of its own: tufts, patches)
+    tint: (c, far) => { const y = lum(c[0], c[1], c[2]), k = CALM.k * (far ? 0.5 : 1), t = far ? 0 : sstep(0.3, 0.4, y) * 0.86; return c.map((v, i) => lerp(lerp(v, CALM.h[i] * y, k), TURF[i], t)); } };   // (a colour of its own: tufts, patches; the lawn's patches by the asphalt, the lighter ones, all but the turf's own colour: they were hard-edged flat scraps)
   World.buriramHooks = Object.assign(World.buriramHooks || {}, { grass: () => (World.buriramHooks.dry && World.buriramHooks.dry()) || CALM });   // (what colours the grass of this build: the dry season or the calmer green)
 
   // the worn edge of the asphalt (look only; an estimate from the plateau's red-brown sandy soil, no measured source): the first 1.2 m of the
@@ -536,7 +539,7 @@
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     buriram: { ban: BR_BAN, at: BR_AT, nums: 12, numC: ['#a51931', '#fff', '#fff'], shirts: BR_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.08, 1.04, 0.92], gravel: false, noVid: true,
-      pitBox: [-160, 50, -1], pitTower: 0, mow: 0.3, vg: [0.96, 0.98, 0.76],   // (the pit garages on the left of the main straight, under the main grandstand, as long as the building in OSM, way 442694158: 162 m before the line to 53 m after it; race control stays at the line; the coarse tropical turf hardly shows the mower's stripes; no farms by the circuit)
+      pitBox: [-160, 50, -1], pitTower: 0, mow: 0.55, vg: [0.96, 0.98, 0.76],   // (the pit garages on the left of the main straight, under the main grandstand, as long as the building in OSM, way 442694158: 162 m before the line to 53 m after it; race control stays at the line; the coarse tropical turf hardly shows the mower's stripes; no farms by the circuit)
       woods: BR_WOODS, build: brBuild, extra: brExtra, pad: brPad, lane: true, fl: { th: TH }, ck: 2, tableEnkrat: true, roTaper: [14, 10],
       ustjeAsfalt: [845, 960, 1264, 1445, 1531, 2864, 3152, 3409, 3599, 4009, 4152],   // (the mouths, def.stranske's metres, in the service roads' asphalt instead of pale gravel: the user's decision of 23 December 2026)
       vrata: [[1606, -1, 3.3, 1575, 1640], [1717, -1, 3.3, 1708, 1734], [2182, 1, 3.3, 2158, 2218], [2461, 1, 3.3, 2454, 2470], [2814, -1, 3.3, 2798, 2826], [3575, 1, 3.3, 3557, 3593], [3757, -1, 3.3, 3737, 3766], [3739, 1, 3.3, 3733, 3748], [4223, 1, 3.3, 4217, 4230],
@@ -562,8 +565,8 @@
           const lawn = fm * sstep(150, 70, dd) * 0.8;   // (the lawns by the track: no fields, no hay)
           if (lawn > 0) { c[0] = lerp(c[0], 0.97 * v, lawn); c[1] = lerp(c[1], 1.07 * v, lawn); c[2] = lerp(c[2], 0.84 * v, lawn); }
           if (lawn > 0) {   // (the turf of the tropics, coarse and uneven: paler, yellower beds where the red soil of the plateau drains fast, deeper green in the hollows)
-            const d = sstep(0.4, 0.7, P.n4(x * 0.07 + 90, z * 0.07)) * lawn * 0.8, g = sstep(0.55, 0.8, P.n2(x * 0.16 + 510, z * 0.16)) * lawn * 0.3;
-            c[0] = lerp(c[0], 1.2 * v, d) * (1 - 0.1 * g); c[1] = lerp(c[1], 1.05 * v, d) * (1 - 0.04 * g); c[2] = lerp(c[2], 0.74 * v, d) * (1 - 0.12 * g);
+            const d = sstep(0.4, 0.7, P.n4(x * 0.07 + 90, z * 0.07)) * lawn * 0.8, g = sstep(0.45, 0.72, P.n2(x * 0.16 + 510, z * 0.16)) * lawn;
+            c[0] = lerp(c[0], 1.32 * v, d) * (1 - 0.27 * g); c[1] = lerp(c[1], 1.08 * v, d) * (1 - 0.17 * g); c[2] = lerp(c[2], 0.76 * v, d) * (1 - 0.24 * g);
           }
           const w = WET.length ? wet(x, z) : 0; let q0 = 1;
           if (pd > 0) { const t = pd * far * (1 - w); if (t > 0) { const q = paddy(x, z, P); c[0] = lerp(c[0], q[0] * v, t); c[1] = lerp(c[1], q[1] * v, t); c[2] = lerp(c[2], q[2] * v, t); q0 = 1 - 0.5 * t; } }
