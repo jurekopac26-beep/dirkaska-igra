@@ -369,6 +369,68 @@
     }
     root.traverse((o) => { const m = o.material; if (m && m.map && m.map.userData && m.map.userData.luCurb) m.userData.wet = true; });   // (Render finds what the rain darkens by the shared kerb's picture; this one by its mark)
   }
+  // the small marks on the verge and the run-offs (round 3): the artificial grass in strips along the track, every second a shade paler; on the
+  // run-offs' asphalt the lanes it was laid in, the tyre marks of cars that ran wide and the sand blown in along the barrier. Soft-edged,
+  // see-through, in a few pieces of the lap (LU_PART m), each a single draw; only the drawing, the grip is Core's. By eye, no photograph
+  // shows them near enough to measure (docs/proge/lusail.md)
+  const LU_PART = 900;
+  function luMarks({ root }) {
+    const T = API.T, N = T.N, ds = T.ds, R = rng(9341), W = (i) => ((i % N) + N) % N, cells = new Map(), st = { marks: 0, sand: 0 };
+    const vt = (c, i, q, y, col, a) => { const k = W(i), b = T.bank ? API.nrBankY(k, q) : 0; c.P.push(T.px[k] + T.nx[k] * q, T.hy[k] + y + b, T.pz[k] + T.nz[k] * q); c.C.push(col[0], col[1], col[2], a); return c.P.length / 3 - 1; };
+    // a ribbon: rows of [sample, [[offset, height, alpha]...]], from the track outwards; a new piece of the lap begins with the last row again
+    const ribbon = (rows, side, col) => {
+      let p = null, pr = null, pc = null;
+      for (const r of rows) {
+        const key = Math.floor(W(r[0]) * ds / LU_PART); let c = cells.get(key); if (!c) cells.set(key, c = { P: [], C: [], I: [] });
+        const put = (e) => e[1].map(([o, y, a]) => vt(c, e[0], side * o, y, col, a));
+        if (pr && pc !== c) p = put(pr);
+        const ids = put(r);
+        if (p) for (let q = 0; q + 1 < ids.length; q++) { const A = p[q], B = p[q + 1], C = ids[q + 1], D = ids[q]; if (side > 0) c.I.push(A, B, C, A, C, D); else c.I.push(A, C, B, A, D, C); }
+        p = ids; pr = r; pc = c;
+      }
+    };
+    const DARK = [0.05, 0.05, 0.055], PALE = [0.62, 0.62, 0.42], LANE = [0.1, 0.1, 0.11], SAND = [0.74, 0.67, 0.52];
+    for (const side of [-1, 1]) {
+      const bar = side > 0 ? T.br : T.bl, flag = side > 0 ? T.gravR : T.gravL, inn = T.w + T.curbW, nT = Math.max(1, Math.round(14 / ds));
+      const V = []; for (let i = 0; i < N; i++) V.push(API.rbVerge(i, side));
+      const vy = (i, o) => { const v = V[W(i)]; let q = 1; while (q < v.length - 1 && o > v[q][0]) q++; const a = v[q - 1], b = v[q]; return a[1] + (b[1] - a[1]) * clamp((o - a[0]) / (b[0] - a[0] || 1), 0, 1); };
+      // the run-off's outer edge and its height there, as the shared builder draws them (roTaper)
+      const out = new Float32Array(N), hO = new Float32Array(N).fill(0.028);
+      for (let i = 0; i < N; i++) { let k = 0; if (flag[i]) { k = 1; while (k < nT && flag[W(i + k)] && flag[W(i - k)]) k++; } if (!k) continue; let t = k / nT; t = t * t * (3 - 2 * t); out[i] = lerp(inn + 0.1, bar[i] - 0.7, t); hO[i] = Math.max(0.028, vy(i, out[i]) + 0.03); }
+      for (let q = 0; q < 2 * N; q++) { const i = q % N, j = W(i + 1), a = N - 1 - i, b = W(a - 1); if (flag[j]) hO[j] = Math.max(hO[j], hO[i] - 0.012); if (flag[b]) hO[b] = Math.max(hO[b], hO[a] - 0.012); }
+      const ry = (i, o) => { const k = W(i), a = Math.min(T.w, inn); return 0.04 + (hO[k] - 0.028) * clamp((o - a) / (out[k] - a || 1), 0, 1); };
+      // stretches of samples where ok holds, as lists (the lap's seam cut)
+      const runs = (ok, f) => { let a = -1; for (let i = 0; i <= N; i++) { const y = i < N && ok(i); if (y && a < 0) a = i; if (!y && a >= 0) { if (i - a > 3) f(a, i - 1); a = -1; } } };
+      const every = (a, b) => { const l = []; for (let i = a; i < b; i += 2) l.push(i); l.push(b); return l; };   // (the soft bands and marks on every second sample: half the triangles, the same picture)
+      const band = (ok, o0, o1, y, col, al) => runs(ok, (a, b) => { const rows = []; for (const i of every(a, b)) { const e = Math.min(1, (i - a) / 3, (b - i) / 3) * al; rows.push([i, [[o0, y(i, o0), e], [o1, y(i, o1), e]]]); } ribbon(rows, side, col); });
+      for (const o of [2.2, 10.2, 18.2]) band((i) => !flag[i] && !flag[W(i + 1)] && !flag[W(i - 1)] && bar[i] - 2.4 > T.w + o + 4, T.w + o, T.w + o + 4, (i, q) => vy(i, q) + 0.018, PALE, 0.06);
+      for (const o of [3.4, 11.4, 19.4]) band((i) => flag[i] && out[i] > inn + o + 4.2, inn + o, inn + o + 4, ry, LANE, 0.1);
+      runs((i) => flag[i] && out[i] > inn + 1.5, (a, b) => {
+        const rows = []; for (const i of every(a, b)) { const s = i * ds, w = Math.min(out[i] - inn - 0.4, 0.6 + 4.4 * luWave(s, side) * (0.6 + 0.4 * Math.sin(s * 0.9))), e = Math.min(1, (i - a) / 4, (b - i) / 4), O = out[i]; rows.push([i, [[O - w, ry(i, O - w), 0], [O - w * 0.35, ry(i, O - w * 0.35), 0.42 * e], [O, ry(i, O), 0.85 * e]]]); }
+        ribbon(rows, side, SAND); st.sand++;
+        const len = (b - a) * ds; if (len < 40) return;
+        for (let s = 6 + R() * 14; s < len - 24; s += 16 + R() * 44) {
+          const L = Math.min(len - s - 4, 34 + R() * 44), n = Math.max(4, Math.round(L / ds)), i0 = a + Math.round(s / ds), back = R() < 0.6, deep = Math.min(L * 0.11, 2 + R() * 7), al = 0.25 + R() * 0.3;   // (back: it comes back onto the track; else it runs out and stops)
+          const lat = (t) => back ? inn - 0.4 + deep * Math.sin(Math.PI * t) : inn - 0.4 + deep * t * (0.6 + 0.4 * t);
+          for (const h of [0, 1.55]) { let rows = []; const end = () => { if (rows.length > 3) ribbon(rows, side, DARK); rows = []; };
+            for (const q of every(0, n)) { const i = i0 + q, t = q / n, o = lat(t) + h, e = Math.min(1, t * 5, (1 - t) * (back ? 5 : 9)) * al; if (i > b || o < inn + 0.2 || o > out[i] - 0.5) { end(); continue; }
+              rows.push([i, [[o - 0.2, ry(i, o - 0.2) + 0.004, 0], [o, ry(i, o) + 0.004, 1.3 * e], [o + 0.2, ry(i, o + 0.2) + 0.004, 0]]]); }
+            end(); }
+          st.marks++;
+        }
+      });
+    }
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    mat.userData.wet = true;   // (Render: darker in the rain, as the asphalt under it)
+    for (const c of cells.values()) {
+      if (!c.I.length) continue;
+      const g = new THREE.BufferGeometry(), n = new Float32Array(c.P.length); for (let k = 1; k < n.length; k += 3) n[k] = 1;
+      g.setAttribute('position', new THREE.Float32BufferAttribute(c.P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c.C, 4));
+      g.setIndex(c.I); g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, mat); m.name = 'lusail marks'; m.receiveShadow = true; m.renderOrder = 0.4; m.matrixAutoUpdate = false; root.add(m); st.verts = (st.verts || 0) + c.P.length / 3;
+    }
+    return st;
+  }
   function luExtra(o) {
     const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(9317), st = { road: 0, buildings: 0, canopies: 0, trees: 0, far: 0 }, fac = new GB(true);
     out.wearBare = () => true;   // (js/world.js, roadWear: no patches nor sealed cracks on the asphalt of 2023, only the racing line's rubber)
@@ -376,6 +438,7 @@
     luRoads(o, st);
     luPaddock(o, st, fac);
     luPaint(o);
+    st.marks = luMarks(o);
     const WALL = [[0.94, 0.93, 0.9], [0.88, 0.82, 0.7], [0.8, 0.76, 0.66]], ROOF = [[0.8, 0.79, 0.76], [0.62, 0.63, 0.64]], GLASS = [[0.8, 0.86, 0.94], [0.72, 0.76, 0.8]];
     const boxes = (b6, R, far) => { for (let k = 0; k < b6.length; k += 6) {   // (far: the ground kept clear along the box, not in a circle round it)
       const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot), gl = GLASS[Math.floor(R() * 2)];

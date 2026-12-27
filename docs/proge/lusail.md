@@ -36,3 +36,7 @@ Dirkališče v ravni obalni puščavi severno od Dohe pri novem mestu Lusail, v 
   - **bele črte čez travo** na strani glavne tribune ob ciljni ravnini (fotografija 2016); razmik (16 m) in dolžina sta ocenjena na oko.
   - Vse tri fotografije so izpred prenove leta 2023 (nov asfalt, robniki, izletne cone in ograje); fotografije z odprto licenco po njej nismo našli, zato barve za čas po prenovi niso potrjene.
   - Obremenitev (NIZKA, `tools/obremenitev.mjs`): klici risanja enaki (največ 189), oglišča na štartu 328,6 → 333,2 tisoč, drugod do +0,7 tisoč.
+- **Drobne podrobnosti** (27. 12. 2026, krog 3; samo slika, oprijem in vožnja enaka; `luMarks` v `js/world-lusail.js`). Vse je ocenjeno **na oko, brez vira**: nobena pogledana fotografija tega ne pokaže dovolj od blizu.
+  - umetna trava ima rahlo svetlejše vzdolžne pasove po 4 m (položena v trakovih);
+  - izletne cone imajo pasove polaganja asfalta, pare sledi gum avtov, ki so zašli široko, in pesek, nanesen ob zunanjo ograjo; v dežju vse potemni kot asfalt.
+  - Obremenitev (NIZKA): +1 do +3 klice risanja (največ 192), +0,8 do +12,8 tisoč oglišč (največ 392 tisoč).
