@@ -5458,7 +5458,7 @@ const Core = (function () {
   // a hard tap on a rear quarter spins it. The player's turn and grip by yawP and glP, the others' grip by glA (o the other car: a rival's, glR of it).
   // kMin (Realistična, kCollide's guard, kTurnR): at least that share of the turn into the yaw rate
   // Nova's turn of a knock (kTake, kTurnR): all of it, a push that goes on by POT's share; Realistična: the yaw rate after it at most wMax, as at its
-  // other places (wallR, kTakeR, boxCollide): without it a hard blow on a corner left the car turning at up to 1015 deg/s
+  // other places (wallR, kTakeR, crashCollide): without it a hard blow on a corner left the car turning at up to 1015 deg/s
   function kTurnN(c, dw, K, fp) {
     const d = fp < 1 && !c.air && !c.rl ? POT.zasuk(c.w, dw, fp) : dw;
     return krOn(c) ? clamp(c.w + d, -K.wMax, K.wMax) - c.w : d;
