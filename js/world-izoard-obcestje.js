@@ -248,6 +248,8 @@
         const m = new THREE.Mesh(g, mat); m.name = 'rob'; m.userData.rob = m.userData.lj = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); n++; }
       return n; } };
   }
+  // above the tree line the verge is dry and stony too: the grass paler with the height
+  const high = (r, c) => mix(c, [0.86, 0.82, 0.68], 0.7 * sm(2170, 2300, API.T.hy[r.i] + API.VR.D.base));
   // a tuft of grass: narrow blades leaning out of one foot, lit from above (three corners a blade)
   function blades(g, x, y, z, w, h, col, R) {
     const n = lo() ? 4 : 6, a0 = R() * 6.28, up = [0, 1, 0], dk = [col[0] * 0.58, col[1] * 0.62, col[2] * 0.55];
@@ -260,7 +262,7 @@
     const turn = (i) => { const a = Math.max(0, i - 4), b = Math.min(N - 1, i + 4); return (T.tx[a] * T.nx[b] + T.tz[a] * T.nz[b]) / ((b - a) * ds); };   // (1/m; its sign: the side the road turns away from)
     const far = lo() ? [0.008, 0.02] : [0, 0.008], calm = (i, k) => Math.abs(turn(Math.min(N - 1, i))) < k;   // (a row every 3 m in the bends, every 6 m in gentle ones, 9 m on straights on NIZKA)
     const seq = []; for (let i = 0; i < N - 1;) { seq.push(i); const run = (q, k) => { for (let j = 0; j <= q; j++) if (!calm(i + j * step, k)) return false; return true; }; i += (run(3, far[0]) ? 3 : run(2, far[1]) ? 2 : 1) * step; } seq.push(N - 1);
-    const soft = new API.Chunks(256), R = API.rng(77121);
+    const soft = new API.Chunks(256), R = API.rng(77121), R0 = API.rng(40711);
     for (const sd of [-1, 1]) {
       const row = seq.map((i) => { const b = bar(i, sd), s = i * ds, k = turn(i) * sd, kk = Math.max(-0.12, Math.min(0.12, k));
         const P = (d, y) => { const x = T.px[i] + T.nx[i] * sd * d, z = T.pz[i] + T.nz[i] * sd * d; return [x, T.hy[i] + (y === undefined ? o.verge(i, sd, d) : y) + 0.012, z]; };
@@ -286,23 +288,31 @@
         return { D, V: D.map((d) => d - w + 1.5 - sh), Y: [0.012], C: mix(mix(C_GRAV, C_GRAVW, e.wood), C_GRAV, e.rock * 0.7), max: 316 }; });
       // the grass: from the barrier's foot towards the road
       strip(TURF, (r, e) => { const m = 2.3 * n2(r.s / 21, 13.1 + sd) + 0.9 * n2(r.s / 6, 18.2 + sd) - 0.3 - e.rock * 1.6, sh = Math.min(1.5, m), a = e.lim, b = Math.max(w + 0.5, a - 1.9 - sh); if (a < w + 1.4 || b > a - 0.3) return null;
-        const c = mix(mix(C_DRY, C_GREEN, 0.75 * n2(r.s / 34, 23.4 + sd)), C_WOOD, e.wood * 0.8), foot = sm(0.5, 0.1, r.b - a), q = Math.max(b, a - 0.45), D = [...cross(r.i, b, q), a];   // (darker at the foot of a rail or a wall, where the sky does not reach)
+        const c = high(r, mix(mix(C_DRY, C_GREEN, 0.75 * n2(r.s / 34, 23.4 + sd)), C_WOOD, e.wood * 0.8)), foot = sm(0.5, 0.1, r.b - a), q = Math.max(b, a - 0.45), D = [...cross(r.i, b, q), a];   // (darker at the foot of a rail or a wall, where the sky does not reach)
         const A = D.map((d) => 0.12 + 0.88 * sm(0, 0.8, a - d) * (1 - foot) + foot * (0.88 - 0.5 * sm(0.45, 0, a - d))), CC = D.map((d) => { const t = 1 - 0.42 * foot * sm(0.5, 0, a - d); return c.map((v) => v * t); });
         return { D, V: D.map((d) => a - d + 1.5 - sh), A, CC, max: 316 }; });
       // inside a hairpin where its two legs run close (the other road's middle within 15 m of a point 9 m out), past the barrier, the verge and the
       // terrain cross within a few centimetres: one cloth of grass over both; on an open slope there is nothing to cover
-      { const U = [0.12, 0.7, 1.4, 2.1, 2.8, 3.5, 4.2], at = (r, d, m) => { const p = r.P(d, 0), n = near(p[0], p[2]); if (!n || Math.abs(n.i - r.i) * ds > 4.5) return null; let y = -1e9, lo = 1e9, g = 1e9;
+      { const U = [0.12, 0.7, 1.4, 2.1, 2.8, 3.5, 4.2], folds = new Map(), at = (r, d, m) => { const p = r.P(d, 0), n = near(p[0], p[2]); if (!n || Math.abs(n.i - r.i) * ds > 4.5) return null; let y = -1e9, lo = 1e9, g = 1e9;
           const i = r.i, ox = T.nx[i] * sd * 0.4, oz = T.nz[i] * sd * 0.4, tx = T.tx[i] * 0.8, tz = T.tz[i] * 0.8; for (const [a, b] of [[0, 0], [ox, oz], [tx, tz], [-tx, -tz], ...(m ? [[-ox, -oz]] : [])]) { const h = API.vergeTop(p[0] + a, p[2] + b), t = caGround(p[0] + a, p[2] + b); y = Math.max(y, h); lo = Math.min(lo, h); g = Math.min(g, t); }
-          return y - lo > 0.75 || y - g > 0.8 ? null : { x: p[0], z: p[2], y: y + 0.05 }; };
+          if (y - lo > 0.75 || y - g > 0.8) return null; return { x: p[0], z: p[2], y: y + 0.05 }; };
         const wedge = (r) => { const p = r.P(9, 0); for (let j = 0; j < N; j += 2) if (Math.abs(j - r.i) * ds > 24 && Math.hypot(T.px[j] - p[0], T.pz[j] - p[2]) < 15) return true; return false; };
         let p = null; row.forEach((r, q) => { let t = 0; for (let j = Math.max(0, q - 14); j <= Math.min(row.length - 1, q + 14); j++) if (Math.abs(row[j].s - r.s) < 42) t = Math.max(t, -row[j].k); if (t < 0.045 || !wedge(r)) { p = null; return; }
           const c = mix(mix(C_DRY, C_GREEN, 0.75 * n2(r.s / 34, 23.4 + sd)), C_WOOD, E[q].wood * 0.8), h = { r, c: mix(c, [0.8, 0.79, 0.67], 0.5 + 0.4 * E[q].rock), G: U.map((u, m) => at(r, r.b + u, m)) };
           if (p) { const B = dec.at(r.P(w, 0)[0], r.P(w, 0)[2]), id = [p, h].map((f) => f.G.map((o, m) => o && dec.v(B, [o.x, o.y, o.z], f.c, f.r.s / 12.8 * sd, TURF + (0.2 + 0.65 * (2 - Math.abs(m % 4 - 2))) * PXM, m === U.length - 1 ? 0.05 : m ? 1 : 0.6)));
             for (let m = 0; m < U.length - 1; m++) { const a = id[0][m], b = id[0][m + 1], d = id[1][m], f = id[1][m + 1]; if ([a, b, d, f].some((v) => v === null)) continue; dec.tri(B, a, b, d); dec.tri(B, b, f, d); st.cloth++; } }
-          p = h; }); }
+          p = h; });
+        // where the banks of the two legs meet in a step (dark thin faces), long grass the mower does not reach stands in front of it
+        const legs = (r) => { const p = r.P(11, 0); for (let j = 0; j < N; j += 4) if (Math.abs(j - r.i) * ds > 16 && Math.hypot(T.px[j] - p[0], T.pz[j] - p[2]) < 17) return true; return false; };
+        for (const r of row) if (legs(r)) for (let d = r.b + 0.3; d < r.b + 12; d += 0.6) { const f = r.P(d, 0), x = f[0], z = f[2], k = Math.round(x / 0.6) + ',' + Math.round(z / 0.6); if (folds.has(k)) continue;
+          const y = API.vergeTop(x, z); let up = 0; for (const [a, b] of [[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]]) up = Math.max(up, API.vergeTop(x + a, z + b) - y); if (up > 0.5 && up < 2.6) folds.set(k, [x, y, z, up, r]); }
+        for (const [x, y, z, up, r] of folds.values()) for (let k = lo() ? 1 : 0; k < 2; k++) { const c = high(r, mix(C_DRY, C_GREEN, 0.6 + 0.4 * R0())).map((v) => v * 0.78); blades(soft.get(x, z), x + (R0() - 0.5) * 0.4, y, z + (R0() - 0.5) * 0.4, 0.45 + R0() * 0.25, Math.min(1, 0.35 + up * 0.35 + R0() * 0.2), c, R0); st.folds = (st.folds || 0) + 1; } }
       // the channel at the foot of a bank
-      strip(DITCH, (r, e) => { if (e.bank < 1.2 || e.own < r.b - 0.5 || r.b - w < 3.4) return null; const c = r.b - 1.15 + 0.3 * (n2(r.s / 11, 31.2 + sd) - 0.5), D = cross(r.i, c - 0.95, Math.min(r.b - 0.1, c + 0.95));
-        return { D, V: D.map((d) => d - c + 1), C: mix(C_DAMP, [0.72, 0.68, 0.6], e.rock), max: 158 }; });
+      // (only a run of 16 m or more, thinning out over its last 6 m: a short piece cut straight across lay on the grass like a brown plank)
+      const run = E.map((e, q) => e.bank < 1.2 || e.own < row[q].b - 0.5 || row[q].b - w < 3.4 ? 0 : 1);
+      for (let q = 0; q < run.length;) { if (!run[q]) { q++; continue; } let j = q; while (j + 1 < run.length && run[j + 1]) j++; const l = Math.abs(row[j].s - row[q].s); for (let m = q; m <= j; m++) run[m] = l < 16 ? 0 : 0.02 + 0.98 * sm(0, 6, Math.min(Math.abs(row[m].s - row[q].s), Math.abs(row[j].s - row[m].s))); q = j + 1; }
+      strip(DITCH, (r, e, q) => { if (!run[q]) return null; const c = r.b - 1.15 + 0.3 * (n2(r.s / 11, 31.2 + sd) - 0.5), D = cross(r.i, c - 0.95, Math.min(r.b - 0.1, c + 0.95));
+        return { D, V: D.map((d) => d - c + 1), A: D.map(() => run[q]), C: mix(C_DAMP, [0.72, 0.68, 0.6], e.rock), max: 158 }; });
       // tufts at the barrier's foot, stones fallen from the banks
       const few = lo() ? 0.45 : 1;
       row.forEach((r, q) => { const e = E[q], h = n2(r.s / 9, 41.3 + sd), g = h > 0.42 ? 1 : 0.25; if (e.own < r.b - 0.5) return;

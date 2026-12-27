@@ -139,11 +139,72 @@
     }
     return { stones: n, blocks: blk };
   }
+  // the ground above the tree line (LK.gcol: over the shared world's colour of each vertex of the terrain): the green goes out of the pasture from
+  // ~2180 m up (dry grass and juniper, the place's July), and where the satellite sees bare ground (SCREE) it is pale limestone scree with the
+  // yellowish cargneule in patches; darker rock shows through on the steep faces. The verge inside the barriers fades into it.
+  const SX = 720, SZ = 1488, SN = 54, SM = 70; let BARE = null;
+  function bareAt(x, z) {   // 0-1, smooth over the 8 m cells (blurred once: the satellite's pixel is 10 m)
+    if (!BARE) { const g = new Float32Array(SN * SM), b = BARE = new Float32Array(SN * SM); for (const [cx, cz, k] of SCREE) { const i = Math.round((cx - SX) / 8), j = Math.round((cz - SZ) / 8); if (i >= 0 && j >= 0 && i < SN && j < SM) g[j * SN + i] = [0, 0.6, 0.85, 1][k]; }
+      for (let j = 1; j < SM - 1; j++) for (let i = 1; i < SN - 1; i++) { let t = 0; for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) t += g[(j + q) * SN + i + p] * (q || p ? 0.09 : 0.28); b[j * SN + i] = t; } }
+    const u = (x - SX) / 8, w = (z - SZ) / 8, i = Math.floor(u), j = Math.floor(w); if (i < 0 || j < 0 || i > SN - 2 || j > SM - 2) return 0;
+    const a = u - i, c = w - j, k = j * SN + i; return (BARE[k] * (1 - a) + BARE[k + 1] * a) * (1 - c) + (BARE[k + SN] * (1 - a) + BARE[k + SN + 1] * a) * c;
+  }
+  const DRYG = [0.57, 0.55, 0.42], PALE = [0.77, 0.77, 0.75], OCHRE = [0.76, 0.68, 0.54], GREY = [0.55, 0.55, 0.54];
+  LK.gcol = function (x, z, A, C, dd) {
+    const V = API.VR, al = sstep(2160, 2290, A), b = bareAt(x, z); if (al <= 0 && b <= 0) return;
+    const n = V.n2(x * 0.5, z * 0.5), m = V.n3(x, z), q = V.c3(x, z), mx = (c, t) => { C[0] += (c[0] - C[0]) * t; C[1] += (c[1] - C[1]) * t; C[2] += (c[2] - C[2]) * t; };
+    mx(DRYG, al * (0.6 + 0.35 * sstep(0.25, 0.7, n)));
+    const t = Math.min(1, sstep(0.12, 0.75, b + 0.5 * (n - 0.5) + 0.12 * (m - 0.5)) + 0.35 * al * sstep(0.62, 0.8, m)) * (0.55 + 0.45 * sstep(1, 9, dd));
+    if (t > 0) { mx(PALE, t * 0.9); mx(OCHRE, t * 0.6 * sstep(0.56, 0.72, q)); mx(GREY, t * 0.5 * sstep(0.58, 0.8, V.n2(x * 1.4 + 31, z * 1.4 + 7))); }
+  };
+  // the broken stone lying on that ground, seen from the chase camera: see-through sheets over the terrain's own 5 m triangles, so it
+  // fits them exactly, with a picture of angular scree painted here (a repeat of 6 m). Thick where the satellite sees bare ground, thin and in
+  // patches in the dry pasture above the tree line; none inside the barriers (the roadside's own gravel and grass) or on what is kept clear.
+  function stoneTex(lo) {
+    const S = lo ? 256 : 512, cv = document.createElement('canvas'); cv.width = cv.height = S; const x = cv.getContext('2d'), R = API.rng(77130), px = S / 6;
+    x.fillStyle = 'rgba(150,146,138,0.5)'; x.fillRect(0, 0, S, S);   // (the fine grit between the stones: half see-through)
+    const one = (cx, cy, r, v) => { const n = 4 + (R() * 3 | 0), t = R() * 6.28, sq = 0.6 + R() * 0.35, P = Array.from({ length: n }, (_, q) => { const b = t + (q + R() * 0.5) / n * 6.28, m = r * (0.75 + R() * 0.4), a = Math.cos(b) * m, c = Math.sin(b) * m * sq; return [a * Math.cos(t) - c * Math.sin(t), a * Math.sin(t) + c * Math.cos(t)]; });
+      const w = [1, 0.985, 0.95], rgb = (k, al) => 'rgba(' + w.map((q) => Math.min(255, q * v * k * 255) | 0) + ',' + al + ')';
+      for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { const X = cx + ox, Y = cy + oy; if (X < -2 * r || Y < -2 * r || X > S + 2 * r || Y > S + 2 * r) continue;
+        const poly = (dx, dy, k) => { x.beginPath(); P.forEach((p, q) => x[q ? 'lineTo' : 'moveTo'](X + dx + p[0] * k, Y + dy + p[1] * k)); x.closePath(); x.fill(); };
+        x.fillStyle = 'rgba(52,50,48,0.75)'; poly(r * 0.32, r * 0.36, 1.04); x.fillStyle = rgb(0.74, 1); poly(0, 0, 1); x.fillStyle = rgb(1, 1); poly(-r * 0.12, -r * 0.14, 0.74); } };   // (its shadow, its shaded sides, its lit top)
+    const k = lo ? 0.45 : 1;
+    for (let q = 0; q < 5200 * k; q++) one(R() * S, R() * S, px * (0.018 + 0.03 * R()), 0.55 + R() * 0.4);
+    for (let q = 0; q < 900; q++) one(R() * S, R() * S, px * (0.045 + 0.06 * R()), 0.62 + R() * 0.38);
+    for (let q = 0; q < 95; q++) one(R() * S, R() * S, px * (0.1 + 0.11 * R()), 0.7 + R() * 0.3);
+    const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = lo ? 2 : 8; return t;
+  }
+  function stoneCloth(o, lo) {
+    const T = API.T, V = API.VR, G = V.G, L = 5, { caGround, vrNear } = API, pads = V.pads || [], ids = new Map(), P = [], C = [], U = [], N = [], parts = new Map(), base = V.D.base;
+    const at = (i, j) => { const k = j * G.nx + i; let v = ids.get(k); if (v !== undefined) return v; const x = G.x0 + i * L, z = G.z0 + j * L, nr = vrNear(x, z); v = null;
+      if (nr.i >= 0) { const b = (nr.lat >= 0 ? T.br[nr.i] : T.bl[nr.i]), d = Math.abs(nr.lat) - b, y = caGround(x, z), A = y + base, al = sstep(2170, 2300, A), n = V.n2(x * 0.9, z * 0.9), m = V.n2(x * 0.23 + 50, z * 0.23), bare = bareAt(x, z);
+        let a = Math.max(sstep(0.1, 0.7, bare + 0.6 * (n - 0.5)), 0.8 * al * sstep(0.36, 0.66, 0.6 * n + 0.4 * m)) * sstep(0.2, 2.2, d) * sstep(78, 55, d);
+        if (a > 0 && ((o.excluded && o.excluded(x, z)) || pads.some((p) => (x - p.x) ** 2 + (z - p.z) ** 2 < (p.r + 3) ** 2))) a = 0;
+        const q = sstep(0.54, 0.72, V.c3(x, z)), g = sstep(0.55, 0.8, V.n2(x * 0.6 + 11, z * 0.6 + 5)), h = [0, 1, 2].map((e) => { const c = [0.98, 0.97, 0.94][e], w = [0.98, 0.86, 0.66][e], r = [0.74, 0.74, 0.75][e], s = c + (w - c) * q * 0.8; return s + (r - s) * g * 0.7; });
+        v = { x, y, z, a, h, id: -1 }; }
+      ids.set(k, v); return v; };
+    const put = (v) => { if (v.id < 0) { v.id = P.length / 3; P.push(v.x, v.y + 0.015, v.z); C.push(v.h[0], v.h[1], v.h[2], v.a); const w = 1.2 * V.n2(v.x / 5, v.z / 5); U.push(v.x / 6 + w * 0.3, -v.z / 6 + w * 0.3); const a = caGround(v.x + 4, v.z) - caGround(v.x - 4, v.z), b = caGround(v.x, v.z + 4) - caGround(v.x, v.z - 4), l = Math.hypot(a / 8, 1, b / 8); N.push(-a / 8 / l, 1 / l, -b / 8 / l); } return v.id; };
+    for (let j = 2; j < G.nz - 3; j++) for (let i = 2; i < G.nx - 3; i++) {
+      const nr = vrNear(G.x0 + (i + 0.5) * L, G.z0 + (j + 0.5) * L); if (nr.i < 0 || Math.abs(nr.lat) > 85) continue;
+      const p = at(i, j), q = at(i + 1, j), c = at(i, j + 1), d = at(i + 1, j + 1); if (!p || !q || !c || !d) continue;
+      const k = Math.floor(i * L / 220) + ',' + Math.floor(j * L / 220);   // (in squares of 220 m: what the camera does not see is not drawn; nor the triangles that would hardly show)
+      for (const t of [[p, c, q], [q, c, d]]) if (t[0].a + t[1].a + t[2].a > 0.3) { if (!parts.has(k)) parts.set(k, []); parts.get(k).push(put(t[0]), put(t[1]), put(t[2])); } }
+    if (!parts.size) return 0;
+    const A = { position: new THREE.Float32BufferAttribute(P, 3), normal: new THREE.Float32BufferAttribute(N, 3), color: new THREE.Float32BufferAttribute(C, 4), uv: new THREE.Float32BufferAttribute(U, 2) };
+    const mat = new THREE.MeshLambertMaterial({ map: stoneTex(lo), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, alphaTest: lo ? 0.06 : 0 });
+    mat.userData.wet = true; mat.color.multiplyScalar = function (k) { return THREE.Color.prototype.multiplyScalar.call(this, 1 - (1 - k) * 0.45); };   // (wet stone darker in the rain, as the roadside's gravel)
+    for (const I of parts.values()) {   // (the vertices are shared, each square has its own triangles and its own bounds)
+      const g = new THREE.BufferGeometry(), b = new THREE.Box3(), v = new THREE.Vector3(); for (const e in A) g.setAttribute(e, A[e]); g.setIndex(I); for (const e of I) b.expandByPoint(v.set(P[3 * e], P[3 * e + 1], P[3 * e + 2])); g.boundingBox = b; g.boundingSphere = b.getBoundingSphere(new THREE.Sphere());
+      const m = new THREE.Mesh(g, mat); m.name = 'melisce'; m.userData.lj = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.renderOrder = -1; o.root.add(m); }
+    return P.length / 3;
+  }
+
   let LO = false;   // (the phones' tier: a third of the stones; set by the builder below before the passes' world runs)
   const baseX = LK.extra;
   LK.extra = function (o) {
     const r = baseX ? baseX.call(this, o) : undefined;
-    if (API.T && SCREE.length && o && o.scen) { const st = scree(o, LO); if (o.out) o.out.izoardScree = st; }
+    if (API.T && SCREE.length && o && o.scen) { const st = scree(o, LO); st.cloth = o.root ? stoneCloth(o, LO) : 0; if (o.out) o.out.izoardScree = st; }
+    if (o && o.out) o.out.cloudTh = 0.34;   // (the shadows of the afternoon's cumulus over the bare slopes, deeper than elsewhere: above the trees nothing else breaks up the light)
     return r;
   };
 
