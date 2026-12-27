@@ -37,7 +37,12 @@
   const BIKES = [[-167.2, 189.5]];
 
   const prev = LK.extra;
-  LK.extra = function (o) { const st = prev(o) || {}; st.dan = World.ext.zandvoortDan.last = World.ext.zandvoortDan(o); return st; };   // (.last: what was laid, for the tests)
+  LK.extra = function (o) { const st = prev(o) || {}; st.dan = World.ext.zandvoortDan.last = World.ext.zandvoortDan(o);
+    // the shared edge files (js/world-chase-bt6.js, -bt34, -bt63) chained after this one read o.excluded when their own part runs: here they lay nothing, for
+    // their flat angular patches on the raked sand and the lawns and their dark pointed cushions looked like paper and stones from the camera behind the
+    // car (25. 12. 2026); the dunes' own marram, buckthorn, uncut grass and open sand stand instead (js/world-zandvoort.js zvDunes, colMod)
+    o.excluded = () => true;
+    return st; };   // (.last: what was laid, for the tests)
 
   World.ext.zandvoortDan = function (o) {
     const V = opt(), T = A.T, { scen, exclPush, excluded, CR, naCesti } = o, { box, cone, cyl, parkedCar, crowdPut, crAt, nrGround: gy, nrNear, nrSlope, rng } = A;
@@ -80,10 +85,15 @@
     /* ---- the pieces ---- */
     const staff = (x, z, fx, fz, k) => { if (crowdPut(CR, x, gy(x, z), z, fx, fz, { col: k % 2 ? HIO : HIY, staff: true, pose: 0 }, 1)) st.staff++; };
     const fan = (x, z, fx, fz) => { if (crowdPut(CR, x, gy(x, z), z, fx, fz, { col: pick(FANS), staff: true, pose: R() < 0.5 ? 0 : 4 }, 1)) st.fans++; };
-    // a site-fence panel: 3.5 m x 2 m of galvanised mesh (two faces, see-through look by a lighter tone), its two feet
-    const panel = (x0, z0, x1, z1) => { const g = G(x0, z0), y0 = gy(x0, z0), y1 = gy(x1, z1), dx = x1 - x0, dz = z1 - z0, l = Math.hypot(dx, dz) || 1, r = Math.atan2(dz, dx);
-      dq(g, [x0, y0 + 0.12, z0], [x1, y1 + 0.12, z1], [x1, y1 + 2.0, z1], [x0, y0 + 2.0, z0], [0.72, 0.74, 0.74], [-dz / l, dx / l]);
-      for (const [x, z, y] of [[x0, z0, y0], [x1, z1, y1]]) { box(g, x, y - 0.02, z, 0.6, 0.14, 0.24, r + PI / 2, FOOT, null, true); box(g, x, y, z, 0.05, 2.05, 0.05, r, STEEL, null, true); } };
+    // a site-fence panel: 3.5 m x 2 m of galvanised mesh, seen through (the builder's chain-link picture, one quad a panel, all of them in one mesh);
+    // a post and a foot at each joint, one for the two panels that meet there
+    const net = new A.GB(true); let joint = null, run = 0;
+    const post = (x, z, y, r) => { const g = G(x, z); box(g, x, y - 0.02, z, 0.6, 0.14, 0.24, r + PI / 2, FOOT, null, true); box(g, x, y, z, 0.05, 2.05, 0.05, r, STEEL, null, true); };
+    const panel = (x0, z0, x1, z1) => { const y0 = gy(x0, z0), y1 = gy(x1, z1), dx = x1 - x0, dz = z1 - z0, l = Math.hypot(dx, dz) || 1, r = Math.atan2(dz, dx);
+      if (!joint || Math.hypot(joint[0] - x0, joint[1] - z0) > 0.05) { run = 0; post(x0, z0, y0, r); }
+      const u0 = run / 1.4, u1 = (run += l) / 1.4;
+      net.quadO([x0, y0 + 0.12, z0], [x1, y1 + 0.12, z1], [x1, y1 + 2.0, z1], [x0, y0 + 2.0, z0], [1, 1, 1], [(x0 + x1) / 2 - dz, y0 + 1, (z0 + z1) / 2 + dx], [[u0, 0], [u1, 0], [u1, 1.34], [u0, 1.34]]);
+      post(x1, z1, y1, r); joint = [x1, z1]; };
     // a line of site fence along points, panel by panel (3.5 m)
     const siteFence = (pts) => { for (let k = 0; k + 1 < pts.length; k++) { const [ax, az] = pts[k], [bx, bz] = pts[k + 1], l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / 3.5));
       for (let q = 0; q < n; q++) { const x0 = ax + (bx - ax) * q / n, z0 = az + (bz - az) * q / n, x1 = ax + (bx - ax) * (q + 1) / n, z1 = az + (bz - az) * (q + 1) / n;
@@ -169,6 +179,10 @@
     // (c) the fan zone behind the banked last corner: a big screen facing the track's side, a loose crowd in front of it
     if (V === 'c') { const p = behind(3700, 3820, -1, 34, 70, 5); if (p) { const F = frame(p[0], p[1], 0); screen(p[0], p[1], 8, 4.5, 2.6, -F.ox, -F.oz, true); claim(p[0], p[1], 5);
       for (let k = 0; k < 10; k++) { const [x, z] = F.at((R() - 0.5) * 12, -8 - R() * 8); if (free(x, z, 0.3)) fan(x, z, F.ox, F.oz); } } }
+    if (!net.empty && o.tex && o.tex.fence) {
+      const m = new THREE.Mesh(net.geometry(), new THREE.MeshLambertMaterial({ map: o.tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide }));
+      m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'siteFence'; o.root.add(m);
+    }
     return st;
   };
 })();
