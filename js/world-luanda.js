@@ -774,8 +774,8 @@
         cyl(g, x, y - 0.1, z, 0.03, 2.2, 5, [0.7, 0.7, 0.68]); cone(g, x, y + 1.9, z, 1.25, 0.42, 8, c, null, 0); const u = Math.cos(h), v = Math.sin(h);
         for (const [a, m] of [[-0.62, 0], [0.06, 1], [0.7, 2]]) { const p = x + u * a - v * 0.35, q = z + v * a + u * 0.35; box(g, p, y - 0.05, q, 0.58, 0.4, 0.42, h, [0.62, 0.46, 0.28], BLAGO[(k + m) % 4], true); }
         CR.avoid(x, z, 1.5); exclPush(x, z, 1.8); zasedeno.push([x, z, 1.3]); nSenc++; };
-      // (the bus stop, then the crossings and a few places between them: [metres of the line, how many minibuses, a vendor, an umbrella])
-      const MESTA = [[430, 1, 1, 0], [820, 1, 0, 0], [1180, 2, 0, 0], [1511, 1, 1, 1], [1651, 0, 1, 0], [1981, 1, 0, 0], [2230, 1, 0, 0], [2441, 1, 1, 1], [2622, 2, 1, 1], [2842, 0, 1, 1], [3040, 1, 0, 0], [3262, 1, 1, 0], [3500, 2, 0, 0], [3722, 1, 0, 0], [4027, 1, 1, 1], [4240, 1, 0, 0]], kje = [];
+      // (the bus stop, then the crossings and a few places between them: [metres of the line, how many minibuses, a vendor, an umbrella]; four vendors at most, each under her own umbrella: few people by the road)
+      const MESTA = [[430, 1, 0, 0], [820, 1, 0, 0], [1180, 2, 0, 0], [1511, 1, 1, 1], [1981, 1, 0, 0], [2230, 1, 0, 0], [2441, 1, 1, 1], [2622, 2, 1, 1], [3040, 1, 0, 0], [3262, 1, 0, 0], [3500, 2, 0, 0], [3722, 1, 0, 0], [4027, 1, 1, 1], [4240, 1, 0, 0]], kje = [];
       MESTA.forEach(([s0, nk, np, ns], k) => { let sd = 1, c0 = null;
         for (let n = 0; n < Math.max(1, nk); n++) { let p = null; for (const e of c0 ? [sd] : [1, -1]) { p = najdi(c0 ? c0.s + 6 : s0, e, [2.4, 3.2, 4.4, 6], 2.5, 1.3, 36); if (p) { sd = e; break; } }
           if (!p) break; c0 = p; if (!nk) break; kombi(p.x, p.y + 0.02, p.z, p.h + (sd > 0 ? 0 : Math.PI)); zasedeno.push([p.x, p.z, 1.6], [p.x + Math.cos(p.h) * 1.5, p.z + Math.sin(p.h) * 1.5, 1.3], [p.x - Math.cos(p.h) * 1.5, p.z - Math.sin(p.h) * 1.5, 1.3]); exclPush(p.x, p.z, 3.4); CR.avoid(p.x, p.z, 2.7); kje.push(['kombi', Math.round(p.s), sd]); }
