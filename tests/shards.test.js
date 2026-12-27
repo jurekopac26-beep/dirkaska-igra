@@ -44,7 +44,7 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
 }
 
 // 2. the browser tests in as many shares as on GitHub (each job's matrix 1..n, its --shard k/n and its name k/n: the full suite's, browser,
-// and the short round's, kratek-brskalnik): the full suite's about as long as each other
+// the short round's, kratek-brskalnik, and the vehicles', fleet): the full suite's about as long as each other
 {
   const wf = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'tests.yml'), 'utf8');
   const deli = (id) => {
@@ -53,8 +53,8 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
     const ks = mat ? mat[1].split(',').map(Number) : [], n = arg ? +arg[1] : 0;
     return { n, ok: n > 1 && ks.join() === Array.from({ length: n }, (_, i) => i + 1).join() && !!name && +name[1] === n, txt: `${id}: matrix [${ks.join(', ')}], --shard k/${arg ? arg[1] : '?'}, name k/${name ? name[1] : '?'}` };
   };
-  const B = deli('browser'), K = deli('kratek-brskalnik'), n = B.n;
-  check('the workflow\'s browser shares agree (the full suite\'s job and the short round\'s): the matrix 1..n, --shard k/n and the job\'s name k/n', B.ok && K.ok, `${B.txt}; ${K.txt}`);
+  const B = deli('browser'), K = deli('kratek-brskalnik'), V = deli('fleet'), n = B.n;
+  check('the workflow\'s browser shares agree (the full suite\'s job, the short round\'s and the fleet\'s): the matrix 1..n, --shard k/n and the job\'s name k/n', B.ok && K.ok && V.ok, `${B.txt}; ${K.txt}; ${V.txt}`);
   const head = lines(run('browser', '--shard', `1/${n || 4}`, '--list'))[0] || '', m = /the shares: ([\d, ]+) min/.exec(head), mins = m ? m[1].split(', ').map(Number) : [];
   check(`the browser tests in ${n} shares about as long as each other (the longest at most 15 % over the mean)`, n > 1 && mins.length === n && Math.max(...mins) <= 1.15 * mins.reduce((a, b) => a + b, 0) / n, head);
   // two at once (TEST_BROWSER_JOBS 2, tests.yml): still each test in exactly one share, the long alone ones (memory, memory2) each in a

@@ -85,7 +85,7 @@ console.log(JSON.stringify(/comments$/.test(u.pathname) ? all.slice((page - 1) *
     const board = (n) => {
       const x = spawnSync(process.execPath, [TOOL, '--base', 'main', '--tabla'], { cwd: dir, encoding: 'utf8', env: { ...env, FAKE_COMMENTS: String(n), PATH: bin + path.delimiter + env.PATH } });
       assert.strictEqual(x.status, 0, x.stderr);
-      return (/^Tabla #2098: (.*)$/m.exec(x.stdout) || [])[1];
+      return (/^Tabla #2308: (.*)$/m.exec(x.stdout) || [])[1];
     };
     for (const n of [1, 70, 100, 101, 250]) assert.strictEqual(board(n), `komentar ${n} | druga vrstica`);
     assert.strictEqual(board(0), undefined); assert.strictEqual(board(-1), undefined);   // an empty board, gh fails: no line
