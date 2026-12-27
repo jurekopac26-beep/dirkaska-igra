@@ -161,14 +161,18 @@ Samo narisano, v `js/world-tapini.js`. **Fotografij nisem videl**: `commons.wiki
 
 **Popravka po zadnjem pregledu**: slike listja, ilovice in krošenj se ob odhodu s proge sprostijo (`out.ownTex`), shranjene pa so ločeno po kakovosti. Štirje krogi Tapini–Jezero na NIZKI: na Jezeru ostane 45 slik (prej 49), oblik 127, nič ne raste. Obliki rastlin (bližnja in daljna) se sproščata že od prejšnjega kroga.
 
-**Čas sličice na NIZKI** (844×390, avto stoji, ista naprava s programskim risanjem, mediana, razpon treh do štirih meritev):
+**Čas sličice na NIZKI proti `main`** (`main` fbedd94; 844×390, avto stoji, ista naprava s programskim risanjem, mediana 25 sličic, izmenično po dve meritvi). Krog 1 in prva oddaja kroga 2 sta bila za 30–45 % počasnejša od `main`; prejšnja tabela je primerjala samo s krogom 1 in tega ni pokazala.
 
-| Mesto | Prej: klici, tisoč oglišč, ms | Zdaj |
-|---|---|---|
-| 60 m | 151, 593, 217–225 | 153, 598, 229–232 (približno 4 % več) |
-| 150 m | 145, 509, 206–207 | 146, 511, 203–215 |
-| 430 m | 135, 491, 218–222 | 135, 495, 213–228 |
-| 700 m | 132, 477, 212–227 | 132, 482, 221–222 |
+| Mesto | `main`: klici, tisoč oglišč, ms | Pred popravkom, ms | Zdaj: klici, tisoč oglišč, ms |
+|---|---|---|---|
+| 60 m | 143, 589, 152–156 | 224–232 | 153, 601, 154 |
+| 150 m | 149, 582, 156–158 | 212–217 | 146, 516, 157–159 |
+| 430 m | 132, 555, 171–200 | 223 | 135, 497, 142–146 |
+| 700 m | 130, 489, 168–171 | 223–248 | 132, 484, 150–157 |
+
+**Vzrok in popravek**: čas gre v računanje pik, ne v oglišča. (1) Tla so se izrisala pred rastlinami in bregom, ki jih nato zakrijejo; zdaj se rastline in breg narišejo prej (`vrstniRed()`), slika je ista, prihranek 55–60 ms, velja za vse kakovosti (VISOKA na 60 in 430 m 342–345 → 268–280 ms, `main` 240–257). (2) Na NIZKI listi in breg berejo senco s petimi vzorci namesto sedemnajstih (`senca5()`), prihranek okoli 20 ms. V suhem se na NIZKI vidno (nad 40 od 255) razlikuje največ 0,03 % pik.
+
+**Vrnjena saditev**: pas rastlin 17,5–27 m od osi v strnjenih zaplatah je bil v prvi oddaji pomotoma izklopljen (klic v komentarju); zdaj spet dela, zato so tudi nekatere banane drugje.
 
 **Slike**: veja `slike/tapini-2712`, `docs/kanali/slike/biketraveler/tapini-2712/` (iste točke prej in zdaj, suho in dež). **Golden ni posodobljen** (`world` in `perf` za `tapini`).
 
