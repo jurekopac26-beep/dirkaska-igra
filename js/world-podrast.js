@@ -12,13 +12,13 @@
 (function () {
   const API = World.api, LK = World.vrsteLiki, VR = World.vrste; if (!API || !LK || !VR) return;
   const { ownRnd, crH } = API, KV = 14, DOMET = [58, 74, 92], NAJVEC = [[900, 260, 110, 110, 140, 60], [1500, 420, 190, 190, 240, 100], [2200, 620, 280, 280, 360, 150]], IME = ['trava', 'grmi', 'smrecice', 'kope', 'praproti', 'agave'], ZK = Math.PI * (3 - Math.sqrt(5));
-  const IZKLOP = VR.IZKLOP || (() => { try { return new URLSearchParams(location.search).get('podrast') === '0'; } catch (e) { return false; } })();
+  const BREZ = (() => { try { return new URLSearchParams(location.search).get('podrast') === '0'; } catch (e) { return false; } })(), IZKLOP = () => BREZ || VR.IZKLOP_URL;   // (podrast je vključena tudi na NIZKI stopnji, kjer drevesa ostanejo stara: VR.IZKLOP)
   const VID = new THREE.Matrix4(), FR = new THREE.Frustum(), SF = new THREE.Sphere(), VC = 512, vc = new Int32Array(VC), vd = new Float32Array(VC), vn = new Int32Array(VC);
   let S = null; API.sync.push(() => { S = null; });
 
   const lastna = () => { const d = API.T && API.T.def; return !!(d && typeof VRSTE_DATA !== 'undefined' && VRSTE_DATA.lastnaTla && VRSTE_DATA.lastnaTla[d.id]); };   // proga gola tla riše sama (js/data/vrste.js)
   const zacni = () => {   // stanje nastane ob prvem šopu ali zaplati; null = ta proga ostane, kot je
-    if (IZKLOP) return null;
+    if (IZKLOP()) return null;
     if (!S) { const d = API.T && API.T.def; S = { ok: !!(d && World.rastje && World.rastje.prava(d)), konec: false, L: IME.map(() => []), T: new Map(), P: [], tier: API.LOD.tier, wind: { value: 0 }, kam: { value: new THREE.Vector4(0, 0, 0, DOMET[API.LOD.tier]) } }; }
     return S.ok && !S.konec ? S : null;
   };
