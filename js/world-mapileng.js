@@ -50,6 +50,8 @@
       rocks: { main: [[0.62, 0.62, 0.6], [0.68, 0.68, 0.65], [0.56, 0.57, 0.56], [0.72, 0.71, 0.68]], alt: [[0.47, 0.47, 0.46], [0.54, 0.52, 0.49]], karst: 1 },
       // the karst's scrub, 1-3 m, and a single tree here and there (the crowns' heights by the canopy height map: under 2 m almost everywhere
       // by the road); sizes: over KS, for this look
+      // (round 4: the thin mist hanging in the canyon under the road: sheets this far below the road, [m, the most it hides]; k: how much of it, dry and wet)
+      mist: { sheets: [[13, 0.85], [36, 0.95]], white: 0.35, cell: 24, near: [16, 60], far: [240, 330], k: [1, 1.35] },
       rel: [0.1, 0.03], shade: { far: 42, a: [0.5, 0.34] },   // (rel: krRel; shade: the contact shade under the bushes nearer the road than far m, on NIZKA and on the higher tiers, where they cast a shadow too)
       kinds: ['broad', 'shrub', 'tuft', 'maize'],
       sizes: { broad: { h: [4, 3.5], w: [0.85, 0, 0.6] }, shrub: { h: [1, 2], w: [0.45, 0.8, 0.9] } },
@@ -107,20 +109,58 @@
   function krFarSplit(F) {   // the far view (irFar: one mesh, drawn whole wherever the camera looks) in 8 meshes by the compass round the corridor, all on the
     // same vertices: the ones out of the picture aren't drawn. The nodes move with the camera, so each part's bounding sphere is measured again
     // after every move (from all its nodes, so exact: between two moves they stand still). The picture stays the same
-    const m = F.mesh, g = m.geometry, I = g.index.array, P0 = F.P0, V = API.VR, cx = (V.bx0 + V.bx1) / 2, cz = (V.bz0 + V.bz1) / 2, NS = 8, L = Array.from({ length: NS }, () => []);
-    for (let k = 0; k < I.length; k += 3) { const a = I[k] * 3; L[Math.floor((Math.atan2(P0[a + 2] - cz, P0[a] - cx) / TAU + 1) * NS) % NS].push(I[k], I[k + 1], I[k + 2]); }
+    const m = F.mesh, g = m.geometry, I = g.index.array, P0 = F.P0, V = API.VR, cx = (V.bx0 + V.bx1) / 2, cz = (V.bz0 + V.bz1) / 2, NS = 8, L = Array.from({ length: NS + 1 }, () => []), nf = F.fill || I.length;   // (the cells krFarFill put back: a part of their own; among the rest they'd bring every part up to the camera, never out of the picture)
+    for (let k = 0; k < I.length; k += 3) { const a = I[k] * 3; L[k >= nf ? NS : Math.floor((Math.atan2(P0[a + 2] - cz, P0[a] - cx) / TAU + 1) * NS) % NS].push(I[k], I[k + 1], I[k + 2]); }
     const parts = [];
     for (const idx of L) { if (!idx.length) continue; let q = m;
       if (parts.length) { q = new THREE.Mesh(new THREE.BufferGeometry(), m.material); for (const n in g.attributes) q.geometry.setAttribute(n, g.attributes[n]);
         q.renderOrder = m.renderOrder; q.matrixAutoUpdate = false; q.name = m.name; q.onBeforeRender = m.onBeforeRender; m.add(q); }
       q.geometry.setIndex(idx); q.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e9); q.frustumCulled = true; q.userData.v = Uint16Array.from(new Set(idx)); parts.push(q); }
-    F.upd = (F2, cam) => { const x = F2.cx, y = F2.cy, z = F2.cz, f = F2.cf; API.irFarUpdate(F2, cam); if (x === F2.cx && y === F2.cy && z === F2.cz && f === F2.cf) return;
+    F.upd = (F2, cam) => { const x = F2.cx, y = F2.cy, z = F2.cz, f = F2.cf; API.irFarUpdate(F2, cam); if (x === F2.cx && y === F2.cy && z === F2.cz && f === F2.cf) return; if (cam && F2.near) F2.near(cam);
       const p = g.attributes.position.array;
       for (const q of parts) { const J = q.userData.v, b = q.geometry.boundingSphere; let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9;
         for (let k = 0; k < J.length; k++) { const v = J[k] * 3, a = p[v], c = p[v + 1], d = p[v + 2]; if (a < x0) x0 = a; if (a > x1) x1 = a; if (c < y0) y0 = c; if (c > y1) y1 = c; if (d < z0) z0 = d; if (d > z1) z1 = d; }
         b.center.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); const o = b.center; let r = 0;
         for (let k = 0; k < J.length; k++) { const v = J[k] * 3, a = p[v] - o.x, c = p[v + 1] - o.y, d = p[v + 2] - o.z, e = a * a + c * c + d * d; if (e > r) r = e; }
         b.radius = Math.sqrt(r) + 1; } };
+  }
+  function krFarFill(F) {   // the far view leaves out everything nearer than 470 m to the road, and the ground's own tiles end at the camera's far plane, well before
+    // that: down in the canyon nothing was drawn between them (a flat pale patch). Its cells there put back in, their nodes as low as the lowest ground round
+    // them (always under the ground's own tiles) and at their own place while the camera's far plane reaches them, not pushed out as the far mountains are
+    const g = F.mesh.geometry, D = T.def.farDem, P0 = F.P0, c = D.cell, I = Array.from(g.index.array), had = new Set(I), cel = new Set(), J = []; F.fill = I.length; for (let k = 0; k < I.length; k += 6) cel.add(I[k]);
+    for (let j = 0; j + 1 < D.nz; j++) for (let i = 0; i + 1 < D.nx; i++) { const a = j * D.nx + i, b = a + 1, d = a + D.nx, e = d + 1; if (cel.has(a)) continue; I.push(a, d, b, b, d, e); for (const v of [a, b, d, e]) if (!had.has(v)) { had.add(v); J.push(v); } }
+    if (!J.length) return;
+    for (const v of J) { let h = P0[v * 3 + 1]; for (let q = -6; q <= 6; q++) for (let r = -6; r <= 6; r++) h = Math.min(h, vrFar(P0[v * 3] + q * c / 6, P0[v * 3 + 2] + r * c / 6)); P0[v * 3 + 1] = h - 3; }
+    g.attributes.position.array.set(P0); g.setIndex(I); g.computeVertexNormals();
+    F.near = (cam) => { const p = g.attributes.position.array, o = cam.position, R = cam.far - 70;
+      for (const v of J) { const k = v * 3; if (Math.hypot(P0[k] - o.x, P0[k + 1] - o.y, P0[k + 2] - o.z) < R) { p[k] = P0[k]; p[k + 1] = P0[k + 1]; p[k + 2] = P0[k + 2]; } } };
+  }
+  function krRoadY(x, z) {   // [the road's height by here (the near stretches weigh the most: smooth from one leg to the next), the distance to it]
+    let a = 0, b = 0, m = 1e18; for (let q = 0; q < T.N; q += 6) { const dx = x - T.px[q], dz = z - T.pz[q], d = dx * dx + dz * dz + 1, w = 1 / (d * d); a += w * T.hy[q]; b += w; if (d < m) m = d; }
+    return [a / b, Math.sqrt(m)];
+  }
+  function krMist(root, out) {   // the mist in the canyon (round 4): one mesh of flat sheets under the road, none by the road itself nor where the slope comes up to it (no
+    // hard edge on the ground), a soft drifting pattern over it. On NIZKA one sheet. Fixed in the world; it only drifts
+    const M = LK.mist, V = API.VR, sh = LOD.tier === 0 ? M.sheets.slice(-1) : M.sheets, c = M.cell, pad = M.far[1], x0 = V.bx0 - pad, z0 = V.bz0 - pad, nx = Math.ceil((V.bx1 - V.bx0 + 2 * pad) / c), nz = Math.ceil((V.bz1 - V.bz0 + 2 * pad) / c), pos = [], col = [], uv = [], idx = [];
+    const R = []; for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = x0 + i * c, z = z0 + j * c, r = krRoadY(x, z); R.push(r[1] < pad ? [x, z, r[0], r[1], vrFar(x, z)] : null); }
+    sh.forEach(([dy, am], s) => { const at = new Map(), al = (k) => { const r = R[k]; return r ? am * M.k[1] * sstep(3, 26, r[2] - dy - r[4]) * sstep(M.near[0], M.near[1], r[3]) * sstep(M.far[1], M.far[0], r[3]) : 0; };
+      const node = (k) => { let v = at.get(k); if (v === undefined) { const r = R[k], x = x0 + (k % (nx + 1)) * c, z = z0 + Math.floor(k / (nx + 1)) * c; at.set(k, v = pos.length / 3); pos.push(x, (r ? r[2] : 0) - dy, z); col.push(1, 1, 1, al(k)); uv.push(x / 260 + s * 0.37, z / 260 + s * 0.61); } return v; };
+      for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const k = j * (nx + 1) + i, q = [k, k + 1, k + nx + 1, k + nx + 2]; if (!q.every((v) => R[v]) || !q.some((v) => al(v) > 0.01)) continue;
+        const [a, b, d, e] = q.map(node); idx.push(a, d, b, b, d, e); } });
+    if (!idx.length) return;
+    const N0 = 128, cv = document.createElement('canvas'); cv.width = cv.height = N0; const x2 = cv.getContext('2d'), im = x2.createImageData(N0, N0);   // (soft, tileable value noise in the alpha)
+    const nse = (x, y, f, o) => { const i = Math.floor(x * f), j = Math.floor(y * f), u = x * f - i, v = y * f - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v), h = (p, q) => rpHash((p % f) + o, (q % f) + o * 3); return lerp(lerp(h(i, j), h(i + 1, j), a), lerp(h(i, j + 1), h(i + 1, j + 1), a), b); };
+    for (let j = 0; j < N0; j++) for (let i = 0; i < N0; i++) { const u = i / N0, v = j / N0, m = 0.52 * nse(u, v, 4, 11) + 0.3 * nse(u, v, 9, 23) + 0.18 * nse(u, v, 20, 37), k = (j * N0 + i) * 4; im.data[k] = im.data[k + 1] = im.data[k + 2] = 255; im.data[k + 3] = Math.round(255 * sstep(0.3, 0.72, m)); }
+    x2.putImageData(im, 0, 0); const tx = new THREE.CanvasTexture(cv); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; out.ownTex.push(tx);
+    const mt = new THREE.MeshBasicMaterial({ map: tx, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }), g = new THREE.BufferGeometry(), wh = new THREE.Color(0.96, 0.97, 0.97);
+    mt.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vMg;').replace('#include <project_vertex>', '#include <project_vertex>\nvMg = length( mvPosition.xyz );');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vMg;').replace('#include <dithering_fragment>', '#include <dithering_fragment>\n#ifdef USE_FOG\ngl_FragColor.a *= 1.0 - smoothstep( fogFar * 0.4, fogFar - 45.0, vMg );\n#endif'); };   // (gone before the far view's hills cut it: no hard line)
+    mt.customProgramCacheKey = () => 'krMist';
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeBoundingSphere();
+    const m = new THREE.Mesh(g, mt); m.name = 'meglica'; m.renderOrder = 3; m.matrixAutoUpdate = false; m.userData.rob = m.userData.lj = m.userData.noAO = true; root.add(m);
+    m.onBeforeRender = (r, sc, cm) => { if (sc && sc.fog) mt.color.copy(sc.fog.color).lerp(wh, M.white * Math.min(1, sc.fog.color.g * 1.15)); };   // (the colour of the haze, a little whiter by day)
+    const prev = out.dyn.ext; out.dyn.ext = (t, car, cam, race) => { if (prev) prev(t, car, cam, race); const q = car ? t : 0; tx.offset.set((q * 0.0045) % 1, (q * 0.0018) % 1); mt.opacity = lerp(M.k[0], M.k[1], race ? clamp(+race.rain || 0, 0, 1) : 0) / M.k[1]; };
+    out.meglica = pos.length / 3;
   }
   function krRel(x, z) {   // the lie of the land in the ground's own colour (round 3): a hollow keeps the damp and less of the sky, darker; a brow lies dry and open,
     // lighter. From the grid's own heights, 10 m and 25 m round; nothing at run time
@@ -1305,7 +1345,8 @@
     /* ---- the view beyond the corridor (def.farDem: the hills and the valleys round; irFar, World.update moves it with the camera); finish
        the meshes ---- */
     if (LK.wet) LK.far.wet = LK.wet;   // (the water's own colour in the far view: the Nho Quế's jade green)
-    const FAR = API.irFar ? API.irFar(LK.far, LK.farWet) : null; if (FAR) { FAR.th = 4; FAR.rim.forEach((v, k) => { FAR.rim[k] = v * 0.42; }); krFarSplit(FAR); FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update; th: moved on again once the camera is 4 m on, as Mount Baldy's, not every frame: the lines of sight to the hills hardly change; rim: the haze of its nearest edge beside the corridor's as the ground behind it, no white triangle there)
+    const FAR = API.irFar ? API.irFar(LK.far, LK.farWet) : null; if (FAR) { FAR.th = 4; FAR.rim.forEach((v, k) => { FAR.rim[k] = v * 0.42; }); krFarFill(FAR); krFarSplit(FAR); FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update; th: moved on again once the camera is 4 m on, as Mount Baldy's, not every frame: the lines of sight to the hills hardly change; rim: the haze of its nearest edge beside the corridor's as the ground behind it, no white triangle there)
+    if (LK.mist) krMist(root, out);
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true); ledg.addTo(sceneryGroup, matV, false, true);
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: krAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
