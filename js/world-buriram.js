@@ -352,12 +352,107 @@
     }
   }
 
+  // the tan gravel and bare sandy ground outside the bends, behind the game's barriers (inside them the source shows asphalt too: the game's
+  // surface stays as it was): per patch [side, m, from, to, m, from, to, ...]: metres after the line, metres past the barrier, read every
+  // 12 m from the mean of six clear Sentinel-2 L2A scenes (24. 11. 2023 - 8. 12. 2025, 10 m; contains modified Copernicus Sentinel data); its
+  // colour and coarse stones from two openly licensed photographs (docs/proge/buriram.md). Look only
+  const BR_PESEK = [
+    [-1, 287, 13, 29, 299, 13, 39, 311, 16, 39, 323, 17, 39, 335, 19, 39, 347, 20, 39, 359, 20, 39, 371, 20, 37, 383, 20, 33, 395, 18, 32, 407, 17, 32, 419, 15, 32, 431, 15, 25, 443, 11, 25, 455, 11, 24, 467, 12, 22],
+    [-1, 1303, 8, 39, 1315, 4, 39, 1327, 4, 39, 1339, 10, 39, 1351, 10, 35, 1363, 8, 25, 1375, 8, 20],
+    [-1, 2887, 4, 14, 2899, 1, 15, 2911, 5, 15, 2923, 5, 15, 2935, 3, 20, 2947, 6, 23, 2959, 12, 28, 2971, 16, 33, 2983, 18, 35, 2995, 19, 35, 3007, 19, 33, 3019, 18, 33, 3031, 17, 32, 3043, 16, 29, 3055, 14, 27, 3067, 12, 24, 3079, 11, 21, 3091, 9, 19, 3103, 9, 13],
+    [-1, 3247, 6, 34, 3259, 3, 34, 3271, 3, 31, 3283, 8, 31, 3295, 10, 31, 3307, 14, 30, 3319, 15, 28, 3331, 14, 25, 3343, 11, 18, 3355, 4, 9],
+    [-1, 3439, 15, 38, 3451, 5, 31, 3463, 1, 17, 3475, 1, 7],
+    [-1, 3839, 1, 7, 3851, 1, 15, 3863, 1, 20, 3875, 1, 22, 3887, 5, 22, 3899, 5, 20, 3911, 2, 17, 3923, 2, 17, 3935, 1, 16, 3947, 1, 16, 3959, 3, 18, 3971, 10, 24, 3983, 11, 24, 3995, 10, 23, 4007, 10, 22, 4019, 8, 21, 4031, 8, 16],
+    [-1, 4263, 12, 39, 4275, 5, 32, 4287, 5, 26, 4299, 6, 23],
+    [1, 2383, 34, 39, 2395, 31, 39, 2407, 28, 39, 2419, 25, 39, 2431, 20, 39, 2443, 19, 36],
+    [1, 2543, 17, 33, 2555, 9, 28, 2567, 7, 17, 2579, 9, 16, 2591, 12, 18, 2603, 7, 15, 2615, 6, 10],
+    [1, 2659, 8, 13, 2671, 9, 14, 2683, 8, 13, 2695, 5, 12, 2707, 3, 10, 2719, 1, 8, 2731, 1, 6, 2743, 1, 5, 2755, 1, 9, 2767, 6, 11, 2779, 11, 14],
+    [1, 3627, 1, 4, 3639, 1, 5, 3651, 1, 7, 3663, 1, 7, 3675, 1, 6, 3687, 1, 6, 3699, 1, 6, 3711, 1, 8, 3723, 1, 13, 3735, 4, 10, 3747, 7, 13, 3759, 9, 15, 3771, 12, 18, 3783, 14, 18]
+  ];
+  const PESEK = [1.26, 1.08, 0.98];
+  // -> [x, y, z, sample]: m metres after the line (fractional), o metres past the barrier on that side; y on the ground, or on the drawn verge by the barrier
+  const brZaOgrajo = (m, side, o, vergeAt) => {
+    const T = API.T, N = T.N, f = m / T.ds, i = ((Math.floor(f) % N) + N) % N, j = (i + 1) % N, t = f - Math.floor(f), L = (A) => lerp(A[i], A[j], t), d = L(side > 0 ? T.br : T.bl) + o, x = L(T.px) + L(T.nx) * side * d, z = L(T.pz) + L(T.nz) * side * d;
+    let y = nrGround(x, z); if (vergeAt && o < 3.2) y = Math.max(y, L(T.hy) + lerp(vergeAt(i, side, d), vergeAt(j, side, d), t));
+    return [x, y, z, i];
+  };
+  function brGumaTex() {   // a panel of the black belting over the tyres: 2.5 m, its seam, pale bolts in rows, dust along the foot
+    const c = document.createElement('canvas'); c.width = 128; c.height = 64; const x = c.getContext('2d'), r = rng(2310);
+    const g = x.createLinearGradient(0, 0, 0, 64); g.addColorStop(0, '#3a3d43'); g.addColorStop(0.55, '#2b2e34'); g.addColorStop(1, '#6a5a48'); x.fillStyle = g; x.fillRect(0, 0, 128, 64);
+    for (let k = 0; k < 40; k++) { x.fillStyle = `rgba(${r() < 0.5 ? '150,138,120' : '10,11,14'},0.12)`; x.fillRect(r() * 128, r() * 60, 6 + r() * 30, 1 + r() * 3); }
+    x.fillStyle = '#121418'; x.fillRect(0, 0, 2, 64); x.fillStyle = '#c9c7c0'; for (const y of [12, 31, 50]) for (let k = 0; k < 4; k++) x.fillRect(14 + k * 32 + (y === 31 ? 8 : 0), y, 3, 3);
+    const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+  }
+  // the patches: one mesh, a row every 4 m, the edge towards the lap ragged; the service roads cross it (drawn over it). At the far edge of the
+  // wide ones, as in the photograph: a wall of tyres under black belting and behind it a fence of welded mesh on grey posts, their tops bent
+  // towards the lap (which bends have it is an estimate); none across a road, a marshal's hut or a grandstand (excluded)
+  function brPesek({ scen, exclPush, CR, root, out, tex, excluded, vergeAt }, st) {
+    if (!API.rbGravelTex) return;
+    const T = API.T, N = T.N, rb = new RB(true), rw = new RB(true), rf = new RB(true), Q = 7, STEP = 4, POST = [0.6, 0.61, 0.61], W1 = [1, 1, 1], TOP = [0.75, 0.75, 0.78]; st.pesek = 0; st.zid = 0;
+    const add = (r, mat, name, shade) => { if (r.empty) return; const m = new THREE.Mesh(r.geometry(), mat); m.receiveShadow = shade; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = name; root.add(m); }, own = (t) => { if (out.ownTex) out.ownTex.push(t); return t; };
+    for (const P of BR_PESEK) {
+      const side = P[0], K = []; for (let k = 1; k < P.length; k += 3) K.push([P[k], P[k + 1], P[k + 2]]);
+      const a0 = K[0][0], a1 = K[K.length - 1][0], m0 = a0 - 9, n = Math.round((a1 - a0 + 18) / STEP), at = (m, c) => { let k = 0; while (k < K.length - 2 && m > K[k + 1][0]) k++; return lerp(K[k][c], K[k + 1][c], clamp((m - K[k][0]) / (K[k + 1][0] - K[k][0]), 0, 1)); };
+      const avg = (m, c) => (at(m - 8, c) + at(m - 4, c) + at(m, c) + at(m + 4, c) + at(m + 8, c)) / 5, E = [];
+      for (let q = 0; q <= n; q++) {
+        const m = m0 + q * STEP, end = Math.sqrt(clamp(Math.min(q, n - q) / 2.4, 0.01, 1)), mid = (avg(m, 1) + avg(m, 2)) / 2, hw = Math.max(1.2, (avg(m, 2) - avg(m, 1)) / 2) * end;
+        const lo = Math.max(0.55, mid - hw + (hsh(q, a0) - 0.5) * 1.6); let hi = Math.max(lo + 0.4, mid + hw);
+        for (; hi > lo + 0.4; hi -= 1) { const p = brZaOgrajo(m, side, hi), nn = nrNear(p[0], p[2]); if (nn.i < 0) break; const di = Math.abs(nn.i - p[3]); if (Math.min(di, N - di) * T.ds < 45 && nn.dd > hi - 4) break; }   // (no further out than this stretch is the nearest part of the lap)
+        const w = brZaOgrajo(m, side, hi + 0.5), zid = q > 1 && q < n - 1 && hi - lo > 8 && !excluded(w[0], w[2]);
+        E.push([m, lo, zid ? hi : Math.max(lo + 0.3, hi - hsh(q, a0 + 1) * 1.4), zid]);
+      }
+      let prev = -1;
+      for (const [m, lo, hi] of E) {
+        const row = [], col = [], uv = [], r0 = (hi - lo) / Q * 0.6;
+        for (let j = 0; j < Q; j++) {
+          const p = brZaOgrajo(m, side, lerp(lo, hi, j / (Q - 1)), vergeAt), w = (0.9 + 0.2 * brH(p[0], p[2], 5)) * (j === 0 ? 0.84 : 1);
+          row.push([p[0], p[1] + 0.05, p[2]]); col.push(PESEK.map(v => v * w)); uv.push([p[0] / 2.4, p[2] / 2.4]);
+          exclPush(p[0], p[2], r0 + 1.2); CR.avoid(p[0], p[2], r0 + 1);
+        }
+        if (side < 0) { row.reverse(); col.reverse(); uv.reverse(); }
+        const r = rb.row(row, col, uv); if (prev >= 0) { rb.link(prev, r, 0, Q - 1); st.pesek += (hi - lo) * STEP; } prev = r;
+      }
+      let w0 = -1, f0 = -1, al = 0;
+      for (let q = 0; q <= n; q++) {
+        const [m, , hi, zid] = E[q]; if (!zid || !(E[q - 1][3] || E[q + 1][3])) { w0 = f0 = -1; continue; }
+        const A = brZaOgrajo(m, side, hi + 0.1), B = brZaOgrajo(m, side, hi + 0.9), F = brZaOgrajo(m, side, hi + 1.3), C = brZaOgrajo(m, side, hi + 0.85), y = Math.min(A[1], B[1]), u = al / 2.5, yf = F[1]; al += STEP;
+        let p = [[A[0], y - 0.3, A[2]], [A[0], y + 1.02, A[2]], [B[0], y + 1.02, B[2]], [B[0], y - 0.3, B[2]]], uv = [[u, 0], [u, 0.98], [u, 0.8], [u, 0.05]], c = [W1, W1, TOP, W1];
+        let pf = [[F[0], yf + 0.1, F[2]], [F[0], yf + 2.7, F[2]], [C[0], yf + 3.15, C[2]]], uf = [[u, 0], [u, 1.06], [u, 1.3]], cf = [POST, POST, POST];
+        const g = scen.get(F[0], F[2]), rot = Math.atan2(T.tz[F[3]], T.tx[F[3]]); box(g, F[0], yf - 0.2, F[2], 0.08, 2.95, 0.1, rot, POST, null, true);
+        if (side < 0) { p.reverse(); uv.reverse(); c.reverse(); pf.reverse(); uf.reverse(); cf.reverse(); }
+        const r = rw.row(p, c, uv), rr = rf.row(pf, cf, uf); if (w0 >= 0) { rw.link(w0, r, 0, 3); rf.link(f0, rr, 0, 2); st.zid += STEP; } w0 = r; f0 = rr;
+        exclPush(F[0], F[2], 3); CR.avoid(F[0], F[2], 2.5);
+      }
+    }
+    add(rb, new THREE.MeshLambertMaterial({ map: own(API.rbGravelTex()), vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 'buriram gravel', true);
+    add(rw, new THREE.MeshLambertMaterial({ map: own(brGumaTex()), vertexColors: true }), 'buriram tyre walls', true);
+    add(rf, new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide }), 'buriram mesh fences', false);
+  }
+
+  // the floodlight masts round the circuit (seen in the photograph from the main grandstand: thin grey poles, 22 m, a cross-arm with four
+  // lamps; their height from the horizon in it, their places an estimate: every 170 m, by turns outside and inside the lap, clear of the
+  // roads and the buildings); in the scenery's chunks, no draws of their own.
+  // At night the game's own 9 m poles stay the light: from the chase camera these lamps are above the picture
+  function brStebri({ scen, exclPush, CR, excluded }, st) {
+    const T = API.T, L = T.len, GREY = [0.62, 0.64, 0.66], LAMP = [0.9, 0.9, 0.86], n = Math.round(L / 170); st.stebri = 0;
+    for (let k = 0; k < n; k++) for (let t = 0; t < 8; t++) {
+      const m = (k + 0.45) / n * L + (t % 4) * 9, side = (k + (t > 3 ? 1 : 0)) % 2 ? 1 : -1, o = 4 + (t % 2) * 5, [x, y, z, i] = brZaOgrajo(m, side, o), nn = nrNear(x, z), d = m > L / 2 ? m - L : m;
+      if (d > -200 && d < 120 && side < 0 || nn.i < 0 || nn.dd < 3 || excluded(x, z)) continue;   // (not among the pits)
+      const g = scen.get(x, z), fx = -T.nx[i] * side, fz = -T.nz[i] * side, rot = Math.atan2(T.tz[i], T.tx[i]), c = Math.cos(rot), s = Math.sin(rot);
+      cyl(g, x, y - 0.3, z, 0.17, 22.3, 5, GREY, GREY, 0.09);
+      box(g, x, y + 21.75, z, 3.4, 0.12, 0.12, rot, GREY, null, true);
+      for (const u of [-1.55, -0.55, 0.55, 1.55]) { box(g, x + c * u + fx * 0.25, y + 21.45, z + s * u + fz * 0.25, 0.55, 0.42, 0.4, rot, GREY, null, true); box(g, x + c * u + fx * 0.48, y + 21.5, z + s * u + fz * 0.48, 0.45, 0.32, 0.05, rot, LAMP, LAMP, true); }
+      exclPush(x, z, 2); CR.avoid(x, z, 1); st.stebri++; break;
+    }
+  }
+
   // LK.extra: the service roads, the pond and the wetlands, the main grandstand, the building behind the pits (an OSM outline as a box:
   // white render, a grey roof), the horizon; before the crowds and the trees, which keep clear of them
   function brExtra(o) {
     const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(8137), st = { road: 0, lakes: 0, reeds: 0, main: 0, buildings: 0, far: 0, way: [] };
     brWays(o, sk.svc || [], 2.5, [0.9, 0.9, 0.92], tex.asphalt, 'buriram service roads', st);
     if (o.vergeAt) brGates(o, API.rbLook.buriram.vrata, st);
+    brPesek(o, st); brStebri(o, st);
     const way = st.way; delete st.way;   // the animals of js/world-zivali.js keep off the service roads (flat on the ground: its cells do not show them)
     out.lifeAvoid = (x, z, r) => { const d2 = (r + 4) * (r + 4); for (let k = 0; k < way.length; k += 2) if ((way[k] - x) ** 2 + (way[k + 1] - z) ** 2 < d2) return true; return false; };
     brWater(o, st);
