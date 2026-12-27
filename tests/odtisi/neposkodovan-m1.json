@@ -1,5 +1,5 @@
 {
- "vir": "main 92e4932ed (pikes/miska: main f7c88f8a, progo je spremenil b9b80c11; prizori */nova*: main 31da0863): node tests/neposkodovan.test.js --odtisi <mapa z jedrom 92e4932ed>",
+ "vir": "main 92e4932ed (pikes/miska: main f7c88f8a, progo je spremenil b9b80c11; prizori */nova*: main 31da0863, kagerod/truck/nova: main 5465e2ab, speljevanje v klanec v Novi, #2389): node tests/neposkodovan.test.js --odtisi <mapa z jedrom 92e4932ed>",
  "prizori": {
   "spa/rally/vklop": {
    "koraki": 3600,
@@ -71,7 +71,7 @@
   },
   "kagerod/truck/nova": {
    "koraki": 3600,
-   "odtis": "a26bf00ec5c86b8ba9f0fe6e2133d7ea"
+   "odtis": "ec7b7e2a83ad52a690117cfd6d37e1f0"
   },
   "spa/polje6/nova": {
    "koraki": 1080,
