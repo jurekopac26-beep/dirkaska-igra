@@ -451,7 +451,7 @@
         'float zhRg( vec2 q, float w ) { vec2 c = floor( q ), f = fract( q ) - 0.5 - 0.24 * ( vec2( zhS( c + 3.7 ), zhS( c + 9.1 ) ) - 0.5 ); float h = zhS( c ), k = uZt * ( 0.8 + 0.5 * h ) + h * 7.0, p = fract( k ); return smoothstep( w, 0.0, abs( length( f ) - 0.36 * p ) ) * 4.0 * p * ( 1.0 - p ) * step( 0.35, zhS( c + 1.7 * floor( k ) ) ); }' : ''))
         .replace('#include <color_fragment>', '#include <color_fragment>\nvec4 z1 = texture2D( uZn, vSw.xz * 0.021 )' + (kind === 'asph' ? '' : ', z2 = texture2D( uZn, vSw.xz * 0.13 )') + ';\n' + lines.join('\n').replace('UVM', '0.8'));
       if (wet) sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_fragment>', [
-        '{ float zwt = clamp( ( 1.0 - diffuse.r ) / 0.36, 0.0, 1.0 );', 'if ( zwt > 0.01 ) {' + (kind === 'line' ? '' : ' outgoingLight *= mix( vec3( 1.0 ), vec3( 0.63, 0.67, 0.73 ), zwt );'),
+        '{ float zwt = clamp( ( 1.0 - diffuse.r ) / 0.36, 0.0, 1.0 );', 'if ( zwt > 0.01 ) {' + ' outgoingLight *= mix( vec3( 1.0 ), vec3( ' + (kind === 'line' ? '1.24, 1.26, 1.28' : kind === 'pave' ? '0.92, 0.96, 1.02' : '0.63, 0.67, 0.73') + ' ), zwt );',
         '  vec3 zcm = ( vec4( - viewMatrix[ 3 ].xyz, 0.0 ) * viewMatrix ).xyz, zvv = zcm - vSw; float zds = length( zvv ); zvv /= zds;',
         '  float zpq = z1.b * 0.35 + z1.r * 0.3 + ' + (kind === 'asph' ? 'texture2D( uZn, vSw.xz * 0.13 )' : 'z2') + '.r * 0.35' + (kind === 'pave' ? ' - 0.3 * zgn' : '') + ', zpd = zwt * ' + (kind === 'pave' ? 'smoothstep( 0.538, 0.555, zpq )' : 'smoothstep( 0.548, 0.562, zpq )') + '; outgoingLight *= 1.0 - 0.22 * zwt * smoothstep( 0.49, 0.538, zpq );',   // (a puddle's clear edge, dark wet asphalt round it)
         '  float zvy = clamp( zvv.y, 0.0, 1.0 ), zfr = 0.08 + 0.92 * pow( 1.0 - zvy, 3.0 );',
@@ -2401,7 +2401,7 @@
       for (let i = Math.min(ia, ib) + Math.round(14 / ds), k = 0; i < Math.max(ia, ib) - 8; i += st, k++) for (const side of [-1, 1]) {
         if (bend[i] || (k + (side > 0 ? 1 : 0)) % 2) continue;
         const bar = side > 0 ? T.br[i] : T.bl[i], S = 2.4, o0 = side * (bar + 0.5), y1 = 6.4, a = (u, v) => Pt(i, o0 + side * u * S, y1 - S * v), m = a(0.5, 0.5); if (!freeAt(m[0], m[2], 1.4)) continue; nFlag++;
-        const g = scenN.get(m[0], m[2]), f = [T.nz[i], 0, -T.nx[i]], pl = (p, c, e) => { for (const s of [-1, 1]) { const q = p.map(([u, v]) => { const w = a(u, v); return [w[0] + f[0] * e * s, w[1], w[2] + f[2] * e * s]; }); g.quadO(q[0], q[1], q[2], q[3], c, [m[0] - f[0] * s, m[1], m[2] - f[2] * s]); } };
+        const g = scenN.get(m[0], m[2]), f = [T.nz[i], 0, -T.nx[i]], pl = (p, c, e) => { for (const s of [-1, 1]) { const q = p.map(([u, v]) => { const w = a(u, v); return [w[0] + f[0] * e * s, w[1], w[2] + f[2] * e * s]; }); const n = [f[0] * s * 0.6, 0.8, f[2] * s * 0.6]; g.quadON(q[0], q[1], q[2], q[3], n, n, n, n, [m[0] - f[0] * s, m[1], m[2] - f[2] * s], c, c, c, c); } };   // (thin cloth lets the sky's light through: the normals leant up)
         if (k % 4 < 2) { pl([[0, 0], [1, 0], [1, 1], [1, 1]], WH, 0.01); pl([[0, 0], [1, 1], [0, 1], [0, 1]], BL, 0.01); }
         else { pl([[0, 0], [1, 0], [1, 1], [0, 1]], RD, 0.01); pl([[0.4, 0.2], [0.6, 0.2], [0.6, 0.8], [0.4, 0.8]], WH, 0.03); pl([[0.2, 0.4], [0.8, 0.4], [0.8, 0.6], [0.2, 0.6]], WH, 0.04); }
         const e0 = Pt(i, 0, 0), wo = o0 + side * S; box(g, T.px[i] + T.nx[i] * wo / 2, e0[1] + y1 + 0.03, T.pz[i] + T.nz[i] * wo / 2, 0.04, 0.04, Math.abs(wo), T.hd[i], [0.2, 0.2, 0.21], [0.2, 0.2, 0.21]);

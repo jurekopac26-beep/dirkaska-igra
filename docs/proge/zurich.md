@@ -76,6 +76,7 @@ Mestna dirka v Zürichu od jezera na hrib, po ulicah v pravem merilu: krog **7,0
   - **Asfalt** svetlejši in nevtralno siv; na asfaltnih pločnikih krpe in izkopi za kable z zalitimi robovi (nikoli čez ploščnik, trato, vodo ali hišo).
   - **Polkna** večinoma zelena in siva, rjava so redka. **Skrilaste strehe** (1400, 6400 m) svetlejše, z vidnimi vrstami, prepereli deli in sledmi dežja.
   - **Zastave nad Bahnhofstrasse** (belo-modra mesta Zürich in švicarska, na vsakih ~36 m izmenično levo in desno, ob cesti, da je ne zakrivajo): na fotografiji visijo, ali so stalne, vir ne pove (**vprašanje za uporabnika**).
+  - **Dež:** kamnit tlak je v mokrem svetlejši od asfalta, robniki in črte ostanejo vidni (prej se je tlak potemnil dvakrat).
   - **Hitrost:** čas slike v programskem izrisu, NIZKA, 12 avtov, slike izmenično na istih mestih (suho osem, dež in noč pet mest), `main`|7|8: suho 144|130|125 ms, dež 141|124|128 ms, noč 158|137|141 ms; največ klicev 196|189|189, 191|193|193, 208|204|204; oglišč največ 526|567|567, 506|574|574, 551|613|613 tisoč. Na pravem telefonu ni izmerjeno.
   - **Približki (ocena, ne po viru):** mesta, velikost in barva krp in izkopov; deleži barv polken; lestvica Cityja po eni fotografiji; razmik, velikost in višina zastav.
   - **Ostaja:** vogalni stolpiči in ograje na strehah (brez vira za posamezno hišo), širok gol asfalt desno pri 6600 m, svetlobniki v strehi glavne postaje, tira ±1,5 m od osi pri 1714–1839 m.
