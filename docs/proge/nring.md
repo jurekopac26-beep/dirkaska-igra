@@ -228,3 +228,16 @@ Samo videz; potek, širine, višine, trki, fizika in mesta robnikov so nespremen
 - **Žične mreže** niso v igri (predlog petega kroga čaka na izbiro uporabnika); ta krog tega ne spreminja.
 - **Popis brez popravka**: rdeč šotor pri 15,1 km desno sega skozi ograjo (že prej); rjava tla ostanejo pod krošnjami in v manjših vrzelih; odsek 8,9 km levo je še brez dreves.
 - **Meritve** (telefon): 159 klicev na sliko (največ 178), 418 tisoč oglišč (največ 460), v okviru proge v testu (213 / 462). Čas sličice na NIZKI ni merljivo daljši. `test:related`: 25 od 25; `ljudje` in `ograje` zelena. `world.test.mjs` pade pri referenci v skupinah `-` in `rob` (kot že prej) ter novi `life` (žival se umakne novemu drevesu); osveži jo `golden.yml`.
+
+### Sedmi krog (27. 12.)
+
+Zadnji pregled desetih najšibkejših mest: cela proga na sliki vsakih 350 m, 16 mest od blizu in računski popis vseh stvari ob ograji. Samo videz; potek, širine, višine, trki in fizika so nespremenjeni. Spremenjeni so `js/world-nring.js`, `js/world-nring-dan.js`, `js/tracks/nring.js` in `tests/nring.test.js`.
+
+- **Prenosna stranišča**: vseh 30 (deset mest) je stalo pred ograjo, večinoma na robu asfalta, ponekod dve na istem mestu. Zdaj stojijo v vrsti 3,7 do 8 m za ograjo.
+- **Tabori gledalcev**: šotori in avti so najmanj 2,9 m od gradbene mreže (prej 7 bližje; rdeči šotor pri 15,1 km je segal skoznjo) in ne stojijo več drug v drugem (prej 10 parov). Zato jih je 98 namesto 108.
+- **Zapornica pri 14,35 km levo** je stala v ograji; zdaj je v celoti za njo (0,8 m od črte ograje). Lega je zato za toliko drugačna kot v OSM.
+- **Javne ceste ob dolgi ravnini**: stiki odsekov nimajo več stopnice ali zareze, ampak skupen rob; širši odsek se razširi postopno. Najlepše se vidi pri 18,5 in 18,6 km.
+- **Tlak pod tribuno pri 20,65 km desno**: odstranjen je 17 m dolg odrezek ceste (zadnji vnos v `javne`), ki se ni začel in ne končal na nobeni cesti in je ležal čez tlak. Če se `javne` znova izvozijo (`tools/proga/nring-ceste.py`), ga je treba spet izpustiti; test zdaj preveri, da ima vsak odsek svojo črko v `javneCrte`.
+- **Primerjava s fotografijami** je še odprta: strežnik fotografij z odprto licenco iz te seje ni dosegljiv. Novih virov v tem krogu ni (OSM kot prej).
+- **Popis brez popravka**: izvoz pri 8,05 km (zelen jezik med izvozom in makadamsko potjo; stik riše skupna koda), kratka slepa steza pri 7,0 km, odsek 8,9 km levo brez dreves, gole jase pri 8,4 km desno ter 9,8 in 10,15 km levo.
+- **Meritve** (telefon): 159 klicev na sliko (največ 178), 418 tisoč oglišč (največ 460), enako kot prej. Čas sličice na NIZKI prej/potem, povprečje dveh vrstnih redov: 4,65 km 84/85 ms, 13,62 km 216/202 ms, 15,14 km 162/165 ms, 18,52 km 134/134 ms (programski izris brez grafične kartice; pomembna je razlika). `world.test.mjs` pade samo pri referenci (`-`, `rob`, `life` kot že prej, novi `flags` in `ao`: zastave in sence šotorov); osveži jo `golden.yml`.

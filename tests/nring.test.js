@@ -156,5 +156,8 @@ const race = (o) => {
   check('exits: a car drives into each, to the rail at its end, and out again', res.every(r => r.ok), res.map(r => r.txt).join('; '));
 }
 
+// the public roads' markings: one letter for each strip (a strip taken out or added without its letter shifts all the lines after it)
+check('public roads: a letter of markings for each strip', def.javneCrte.length === def.javne.length && /^[CP-]+$/.test(def.javneCrte), `${def.javneCrte.length} letters, ${def.javne.length} strips`);
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
