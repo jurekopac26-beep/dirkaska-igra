@@ -62,6 +62,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     pit: [-15, -230, 170, -45],   // pit lane on the left of the front straight, inside the oval: [centre offset (negative: left), from, to, the player's box] (metres from the finish line)
     pitEdge: [-215, 150],   // the pit road's outer edge (white line and asphalt) in one even curve out of the circuit's edge to -215 m, and from 150 m back to it (Core.Track.pitEdge; estimated)
     pitPave: [-215, 155, 20],   // [from, to, taper]: the paving beside the pit lane narrows to the lane's edge over its last 20 m (Core.Track.pitPaveEnd; estimated)
+    noTufts: true,   // no grass tufts or flowers beside the road: both sides are paved up to the walls (js/world.js, verge; estimated)
     pitRow: [-110, 10],   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.aguascalientes.pitBox)
     zaslon: { d: 234, side: 1, off: 16 },   // the big screen (js/world-zaslon.js) on the right by the start (across from the pits), turned towards the cars coming (node tools/zaslon-mesto.mjs aguascalientes)
     walls: [[-60, 700, 1, 0.4, 10], [650, 1390, 1, 0.4, 10], [-60, 700, -1, 4, 10], [650, 1390, -1, 4, 10], [-230, 170, -1, 2.5]],   // [from, to, side, metres past the road's edge, ease]: the outer wall at the asphalt's edge, the inner one past the apron, the pit wall

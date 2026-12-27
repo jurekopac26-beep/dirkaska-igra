@@ -118,8 +118,8 @@
         if (side < 0) return AG_VRATA.some(([a, b]) => s >= a && s <= b) ? { h: 0.8, c: [[0.4, 0.41, 0.42], [0.5, 0.51, 0.53], [0.56, 0.57, 0.59], [0.62, 0.63, 0.65], [0.5, 0.51, 0.53]] } : { h: 0.8, c: [G, G, Wt, [0.95, 0.95, 0.92], Wd] };   // (grey sheet metal at the gates)
         const k = Math.floor(((s % 1339.3) + 1339.3) % 1339.3 / 48) % 6, F = k === 2 ? G : k === 5 ? R : Wt, Fd = F.map((v) => v * 0.8);
         // (the corners' exits: the outer wall rubbed dark by the cars that ran wide, in long streaks below its top)
-        const x = ((s % 1339.3) + 1339.3) % 1339.3, z = Math.max(...AG_DRG.map(([a, b]) => sstep(a, a + 40, x) * (1 - sstep(b - 50, b, x)))), d = z * (0.2 + 0.36 * agSum(x / 9) * agSum(x / 31 + 7)), Q = (c, q) => c.map((v) => v * (1 - q) + 0.1 * q);
-        return { h: 1.1, c: [Q(Fd, d), Q(F, d), Q(F, d * 0.7), [0.95, 0.95, 0.92], Wd] };
+        const x = ((s % 1339.3) + 1339.3) % 1339.3, z = Math.max(...AG_DRG.map(([a, b]) => sstep(a, a + 40, x) * (1 - sstep(b - 50, b, x)))), d = Math.min(0.8, z * (0.24 + 0.34 * agSum(x / 9) + 0.5 * agSum(x / 4.3 + 11) * agSum(x / 31 + 7))), Q = (c, q) => c.map((v) => v * (1 - q) + 0.1 * q);
+        return { h: 1.1, c: [Q(Fd, Math.max(d, 0.3 + 0.18 * agSum(x / 13 + 3))), Q(F, d), Q(F, d * 0.7), [0.95, 0.95, 0.92], Wd] };   // (its foot grey with the dust and the rubber thrown against it)
       },
       // an oval's wear (25 December): one broad dark groove over the lower half, where the cars run wheel to wheel, and the pale
       // grey-white surface with the rubber crumbs above it (only the colour: the grip is the same all over)
@@ -227,7 +227,7 @@
       }
       exclPush(mx, mz, 9); CR.exclAdd(mx, mz, 7);
     }
-    agHalls(K); agRibnik(K); agCrte(K); agStik(K); agPas(K); agZaplate(K);
+    agHalls(K); agRibnik(K); agCrte(K); agStik(K); agPas(K); agMreza(K); agTlak(K); agZaplate(K);
     if (World.ext.aguascalientesDan) World.ext.aguascalientesDan(K);   // (the race day: js/world-aguascalientes-dan.js)
   }
   // the industrial estates north and east of the circuit (def.sk.ind, tools/aguascalientes/build.py: OSM's landuse=industrial where ESA
@@ -277,7 +277,7 @@
         const a = pts[Math.max(0, j - 1)], b = pts[Math.min(pts.length - 1, j + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L;
         if (j) v += Math.hypot(x - pts[j - 1][0], z - pts[j - 1][1]) / 8;
         const c = nrNear(x, z), near = c.i >= 0 && c.dd < hw + 4, cel = near || level(j, nx, nz);
-        if (!near && j % 3 && pr && !pr.near) return;
+        if (pr && j < pts.length - 1 && (near ? pr.near && j % 2 : !pr.near && j % 3)) return;
         const free = (o) => { const n = nrNear(x + nx * o, z + nz * o); return n.i < 0 || n.dd >= 0.1; }, ok = near ? O.filter(free) : O; if (!ok.length) { pr = null; return; }
         const cut = (o) => { if (!near || free(o)) return o; let a = o, b = ok.reduce((m, v) => Math.abs(v - o) < Math.abs(m - o) ? v : m); for (let h = 0; h < 7; h++) { const m = (a + b) / 2; if (free(m)) b = m; else a = m; } return b; };   // (the edge follows the wall)
         const end = Math.min(1, j / 3, (pts.length - 1 - j) / 3), row = { near, at: O.map((o0, q) => {   // (the loose ends fade too)
@@ -322,13 +322,17 @@
           const o2 = Math.max(w + 1.8, bar - 0.4), V = [[w, 0], [w + 1.2, -0.04], [o2, up(o2, -0.1)], [bar + 0.8, up(bar + 0.8, -0.16)]];
           const h = (o) => { let k = 1; while (k < 3 && o > V[k][0]) k++; const [a, ha] = V[k - 1], [b, hb] = V[k]; return b - a < 0.01 ? hb : ha + (hb - ha) * Math.min(1, Math.max(0, (o - a) / (b - a))); };
           const O = side > 0 ? [w - 0.02, bar + 0.02] : [w - 0.02, w + 0.7, w + 1.4, bar - 0.5, bar + 0.02], row = pos.length / 3;
-          const spot = 0.96 + 0.05 * Math.sin(s * 0.061) + 0.03 * Math.sin(s * 0.23 + 1.3);   // (weathered in long patches)
+          const spot = 0.96 + 0.05 * Math.sin(s * 0.061) + 0.03 * Math.sin(s * 0.23 + 1.3) + (side < 0 ? 0.13 * (agSum(Math.floor(i / 3) + 400) - 0.5) : 0);   // (weathered in long patches; inside slab by slab)
           O.forEach((o, q) => {
             const [x, z] = at(o), k = (side > 0 ? 0.98 : [1.2, 1.3, 1.32, 1.22, 0.92][q]) * spot;   // (dirt gathers at the wall's foot)
             pos.push(x, T.hy[i] + h(o) + 0.03, z); col.push(k * 1.04, k, k * 0.93); uv.push(o / 8, s / 8);
           });
           if (pr >= 0) for (let q = 0; q + 1 < O.length; q++) { const a = pr + q, b = row + q; if (side > 0) idx.push(a, a + 1, b, a + 1, b + 1, b); else idx.push(a, b, a + 1, a + 1, b, b + 1); }
           pr = row;
+          if (side < 0 && i % 3 === 0 && ii < c0 + CHN) {   // the joint between two concrete slabs, every 6 m, a dark gap filled with dirt
+            const j0 = pos.length / 3; O.forEach((o) => { const [x, z] = at(o); for (const e of [-0.04, 0.04]) { pos.push(x + T.tx[i] * e, T.hy[i] + h(o) + 0.05, z + T.tz[i] * e); col.push(0.5, 0.47, 0.42); uv.push(o / 8, (s + e) / 8); } });
+            for (let q = 0; q + 1 < O.length; q++) { const a = j0 + q * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+          }
         }
       }
       if (!idx.length) continue;
@@ -337,6 +341,53 @@
       const m = new THREE.Mesh(g, K.agPasMat || (K.agPasMat = new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })));
       m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'agPas'; root.add(m);
     }
+  }
+  // the oval's catch fence and walls (27 December, an estimate from what such fences have in common, no photograph of this one): the posts bent in
+  // over the track at the top, steel cables along the mesh, and the concrete of both walls cast in 6 m panels, a dark joint between two. All
+  // merged into the scenery; only the leaning mesh is one of its own (agMrezaVrh, with the shared builder's fence picture: LK.extra)
+  const AG_VRH = [[0.55, 4.1], [-0.35, 5]];   // (the leaning part: the offsets from the barrier line and the heights of its foot and its top)
+  function agMreza(K) {
+    const { T, scen } = K, N = T.N, F = API.rbLook.aguascalientes.fence, CB = [0.36, 0.31, 0.27];
+    const P = (i, side, e, y, d) => { const b = (side > 0 ? T.br : T.bl)[i] + e, t = d || 0; return [T.px[i] + T.nx[i] * side * b + T.tx[i] * t, T.hy[i] + y, T.pz[i] + T.nz[i] * side * b + T.tz[i] * t]; };
+    for (let i = 0; i < N; i++) {
+      const j = i + 3 < N ? i + 3 : 0, back = P(i, 1, 4, 1), g = scen.get(back[0], back[2]);
+      if (i % 3) continue;
+      for (const [e, y] of [[0.5, 2.1], [0.5, 3.1], [0.5, 4.05], AG_VRH[1]]) g.quadO(P(i, 1, e, y - 0.025), P(j, 1, e, y - 0.025), P(j, 1, e, y + 0.025), P(i, 1, e, y + 0.025), CB, back);   // the cables
+      { const [[e0, y0], [e1, y1]] = AG_VRH, w = 0.05, A = P(i, 1, e0, y0, -w), B = P(i, 1, e0, y0, w), C = P(i, 1, e1, y1, w), D = P(i, 1, e1, y1, -w), a = P(i, 1, e0, y0 + 0.12, -w), b = P(i, 1, e0, y0 + 0.12, w), c = P(i, 1, e1, y1 + 0.07, w), d = P(i, 1, e1, y1 + 0.07, -w), m = P(i, 1, 0.1, 4.6);   // the arm: its underside and its two cheeks
+        g.quadO(A, B, C, D, F.post, P(i, 1, 0.3, 6)); g.quadO(A, a, d, D, F.post, m); g.quadO(B, b, c, C, F.post, m); }
+      for (const side of [-1, 1]) {   // the panels' joints
+        const s = i * T.ds, pit = side < 0 && T.pitAt(s); if (pit && pit.gap || side < 0 && AG_VRATA.some(([a, b]) => s > a - 2 && s < b + 2)) continue;
+        const h = side > 0 ? 1.06 : 0.76, k = P(i, side, 3, 0.5), c = P(i, side, 0, 0.5);
+        scen.get(c[0], c[2]).quadO(P(i, side, 0.09, 0.02, -0.03), P(i, side, 0.09, 0.02, 0.03), P(i, side, 0.09, h, 0.03), P(i, side, 0.09, h, -0.03), side > 0 ? [0.42, 0.41, 0.39] : [0.3, 0.33, 0.31], k);
+      }
+    }
+  }
+  // the old asphalt's own drawing (27 December, an estimate): laid in lanes, so long seams with a sealed line here and there, each lane in sections
+  // a little lighter or darker than the next with a work joint across at their ends, wandering cracks across it filled with tar, and the
+  // rubber crumbs in a dusty band under the outer wall. One see-through mesh on the asphalt, only its colour (one draw call)
+  function agTlak(K) {
+    const { root, T } = K, N = T.N, L = T.len, pos = [], col = [], idx = [], R = (n) => { const v = Math.sin(n * 91.7 + 13.1) * 24634.6345; return v - Math.floor(v); };
+    const at = (s, o) => { const f = ((s % L) + L) % L / T.ds, i = Math.floor(f) % N, j = (i + 1) % N, t = f - Math.floor(f), m = (A) => A[i] + (A[j] - A[i]) * t; return [m(T.px) + m(T.nx) * o, m(T.hy) + 0.015, m(T.pz) + m(T.nz) * o]; };
+    const v = (s, o, c, a) => { pos.push(...at(s, o)); col.push(c[0], c[1], c[2], a); return pos.length / 3 - 1; };
+    const quad = (a, b, c, d) => idx.push(a, b, c, b, d, c);
+    const trak = (s0, s1, st, o, w, c, a) => { let p = -1; const n = Math.max(1, Math.round((s1 - s0) / st)); for (let q = 0; q <= n; q++) { const s = s0 + (s1 - s0) * q / n, m = o(s), l = v(s, m - w / 2, c, a(s)), r = v(s, m + w / 2, c, a(s)); if (p >= 0) quad(p, p + 1, l, r); p = l; } };
+    const TAR = [0.06, 0.06, 0.065], DARK = [0.1, 0.1, 0.11], PALE = [0.86, 0.84, 0.8], ROB = [-6.7, -3.4, 0.05, 3.5, 6.7];
+    for (let k = 0; k < 4; k++) {   // the lanes' sections and the work joints at their ends
+      let s = 0, n = 0; while (s < L - 1) { const l = s + 150 > L ? L - s : 55 + 80 * R(k * 40 + n), u = R(k * 57 + n * 3 + 5), dk = u < 0.5, a = dk ? 0.05 + 0.14 * u : 0.03 + 0.12 * (u - 0.5);
+        trak(s, s + l, 6, () => (ROB[k] + ROB[k + 1]) / 2, ROB[k + 1] - ROB[k], dk ? DARK : PALE, () => a);
+        { const p = v(s - 0.05, ROB[k], TAR, 0.55), q = v(s - 0.05, ROB[k + 1], TAR, 0.55), r1 = v(s + 0.05, ROB[k], TAR, 0.55), r2 = v(s + 0.05, ROB[k + 1], TAR, 0.55); quad(p, r1, q, r2); }
+        s += l; n++; }
+    }
+    ROB.slice(1, 4).forEach((o, k) => trak(0, L, 4, (s) => o + 0.03 * Math.sin(s * 0.9 + k), 0.09, TAR, (s) => 0.28 + 0.5 * agSum(((s % L) + L) % L / 23 + k * 60)));   // the seams between the lanes, sealed in stretches
+    for (let s = 9, n = 0; s < L - 9; s += 11 + 17 * R(n + 300), n++) {   // the cracks across, filled with tar
+      const a = -6.7 + (R(n + 20) < 0.4 ? 6 * R(n + 70) : 0), b = R(n + 120) < 0.4 ? a + 3 + 4 * R(n + 170) : 6.7, m = Math.ceil((b - a) / 1.4); let p = -1;
+      for (let q = 0; q <= m; q++) { const o = a + (b - a) * q / m, d = 0.9 * (agSum(o * 0.6 + n * 9) - 0.5) + 0.3 * (R(n * 31 + q) - 0.5), w = 0.035 + 0.03 * R(n * 17 + q), l = v(s + d - w, o, TAR, 0.62), r = v(s + d + w, o, TAR, 0.62); if (p >= 0) quad(p, p + 1, l, r); p = l; }
+    }
+    { let p = -1; for (let q = 0; q <= 446; q++) { const s = L * q / 446, a = 0.3 * agSum(s / 7) + 0.12, l = v(s, 5.2 + 0.5 * agSum(s / 17), DARK, 0), r = v(s, 6.68, DARK, a); if (p >= 0) quad(p, p + 1, l, r); p = l; } }   // the crumbs
+    const g = new THREE.BufferGeometry(), up = new Float32Array(pos.length); for (let i = 1; i < up.length; i += 3) up[i] = 1;
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(up, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); g.setIndex(idx);
+    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+    m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'agTlak'; root.add(m);
   }
   // the bare and olive patches of the plain (the user's choice, 23 December: soft, running into the grass): the shared roadside bands lay them
   // as hard-edged seven-sided leaves (js/world-chase-bt6.js, `soil`: a fan about a point, its inside 5 m under it). While this track's own LK.extra
@@ -354,13 +405,13 @@
       const ctx = Object.assign({}, ctx0, { excluded: (x, z) => ctx0.excluded(x, z) || near(x, z, 1.8) });
       const own = GB.prototype.triO, ownN = GB.prototype.triON, F = [], up = [0, 1, 0];
       // the same bands' tufts and low bushes are smooth cones (`tuft`, five sides; `cushion`, six): from above, rows of little pyramids. Each side
-      // of a tuft becomes two leaning blades of dry grass, each side of a bush a part of a low dome (25 December); the places stay
+      // of a tuft becomes a leaning blade of dry grass, each side of a bush a part of a low dome (25 December); the places stay
       const rob = (g, a, b, c, col, inn, tip) => {
         if (!tip || !inn || b[0] !== inn[0] || b[2] !== inn[2] || b[1] <= inn[1]) return false;
         const q = col[1] / tip[1], x = b[0], z = b[2], y = a[1], h = b[1] - y, w = Math.hypot(a[0] - x, a[2] - z), low = [x, y - 9, z];
         if (Math.abs(q - 0.66) < 0.005) {
-          const a0 = Math.atan2(a[2] - z, a[0] - x), lo = [tip[0] * 0.74, tip[1] * 0.74, tip[2] * 0.72], t = 0.13 * w;
-          for (let i = 0; i < 2; i++) { const u = Math.sin((a0 * 3.1 + x * 5.3 + z * 7.7 + i * 2.3) * 12.9) * 0.5 + 0.5, d = a0 + (i + 0.7 * u) * TAU / 10, cs = Math.cos(d), sn = Math.sin(d), r = w * (0.45 + 0.5 * u), e = 0.04 * w;
+          const a0 = Math.atan2(a[2] - z, a[0] - x), lo = [tip[0] * 0.74, tip[1] * 0.74, tip[2] * 0.72], t = 0.19 * w;
+          for (let i = 0; i < 1; i++) { const u = Math.sin((a0 * 3.1 + x * 5.3 + z * 7.7 + i * 2.3) * 12.9) * 0.5 + 0.5, d = a0 + 0.7 * u * TAU / 5, cs = Math.cos(d), sn = Math.sin(d), r = w * (0.45 + 0.5 * u), e = 0.04 * w;
             ownN.call(g, [x + cs * e - sn * t, y + 0.1, z + sn * e + cs * t], [x + cs * e + sn * t, y + 0.1, z + sn * e - cs * t], [x + cs * r, y + 0.08 + h * (1 - 0.55 * u), z + sn * r], up, up, up, low, lo, lo, tip); }
           return true; }
         if (Math.abs(q - 0.614) < 0.005) {
@@ -420,11 +471,25 @@
     }
   }
   API.rbLook.aguascalientes.build = agBuild;
-  // the paving in front of the grandstands (js/world-ljudje.js, slab: laid at yardH + 0.14 m, in pieces 1 m across and up to 4 m along) on the ground as drawn: the verge
-  // past the barrier lies up to 7 cm over the terrain there, and its grass came through the flat strip in a ragged edge along the whole stand
-  API.rbLook.aguascalientes.extra = ({ out, vergeAt }) => { const T = API.T; out.yardFront = 4;
-    out.yardH = (x, z) => { const i = T.nearestIdx(x, z), lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i];
-      return Math.max(out.groundH(x, z), T.hy[i] + vergeAt(i, lat > 0 ? 1 : -1, Math.abs(lat))) - 0.08; }; };   // (- 0.08: the paving 6 cm over it, as over the terrain before)
+  // behind the outer wall by the grandstands: worn concrete from the wall's back to the stands' feet, on the ground as drawn (the verge lies up to
+  // 7 cm over the terrain there, and its grass came through the shared builder's flat paving in a ragged edge); and the catch fence's leaning top
+  const AG_ZA = [[1206, 1276, (s) => 22.4 - 10.7 * sstep(1251, 1275, s) - 13 * (1 - sstep(1200, 1215, s))], [1276, 1582, () => 11.7]];   // (s from, to; how far out)
+  API.rbLook.aguascalientes.extra = ({ out, root, tex, vergeAt }) => {
+    const T = API.T, N = T.N, mesh = (pos, nor, col, uv, idx, mat, name) => {
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+      const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = name; root.add(m); };
+    const map = out.asphaltMat && out.asphaltMat.map;
+    if (map) { const pos = [], nor = [], col = [], uv = [], idx = [];
+      for (const [sa, sb, to] of AG_ZA) { const i0 = Math.round(sa / T.ds), i1 = Math.round(sb / T.ds), w = T.br[((i0 % N) + N) % N] + 0.35, m = sb < 1300 ? 10 : 3;
+        for (let ii = i0; ii <= i1; ii++) { const i = ii % N, s = ii * T.ds, k = 1.3 + 0.14 * (agSum(Math.floor(ii / 2) + 900) - 0.5), e = to(s);
+          for (let q = 0; q <= m; q++) { const o = w + (e - w) * q / m, x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, d = q ? k : k * 0.72; pos.push(x, Math.max(out.groundH(x, z), T.hy[i] + vergeAt(i, 1, o)) + 0.17, z); nor.push(0, 1, 0); col.push(d * 1.03, d, d * 0.94); uv.push(o / 8, s / 8);
+            if (ii > i0 && q) { const n = pos.length / 3 - 1; idx.push(n - m - 2, n - m - 1, n - 1, n - m - 1, n, n - 1); } } } }
+      mesh(pos, nor, col, uv, idx, new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 'agZaZidom'); }
+    if (tex && tex.fence) { const pos = [], nor = [], col = [], uv = [], idx = [], c = API.rbLook.aguascalientes.fence.col;
+      for (let i = 0; i <= N; i++) { const j = i % N; AG_VRH.forEach(([e, y], q) => { const o = T.br[j] + e; pos.push(T.px[j] + T.nx[j] * o, T.hy[j] + y, T.pz[j] + T.nz[j] * o); nor.push(-T.nx[j] * 0.7, 0.7, -T.nz[j] * 0.7); col.push(...c); uv.push(i * T.ds / 2.5, q * 0.52); });
+        if (i) { const n = i * 2; idx.push(n - 2, n - 1, n, n - 1, n + 1, n); } }
+      mesh(pos, nor, col, uv, idx, new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide }), 'agMrezaVrh'); }
+  };
   API.rbLook.aguascalientes.lotOk = (x, z) => { for (let k = 0; k < agInd.length; k += 3) if (Math.hypot(agInd[k] - x, agInd[k + 1] - z) < agInd[k + 2]) return false; return true; };   // (no fans' lots on the estates)
   // the horizon's colours by height (m a.s.l.) and distance: the dry plain, the scrub on the low hills, the oak woods higher up, the haze
   function agFarCol(h, d) {
