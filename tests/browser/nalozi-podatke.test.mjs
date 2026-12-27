@@ -1,5 +1,7 @@
 // Kasnejše nalaganje podatkov prog (js/nalozi-podatke.js, docs/nalaganje-telefon.md): podatki okolice prog z lastno datoteko (js/data/<tema>.js)
 // se ob zagonu igre ne naložijo, ampak šele ob izbiri proge; ob zagonu na taki progi pred prvo gradnjo sveta. Telefonski profil (844 × 390, dotik).
+// (its time: 41 s in a session's container on 25. 12. 2026, where quick.test.mjs took 75 s, 54 s on GitHub)
+// @run 30 s
 import fs from 'node:fs';
 import path from 'node:path';
 import { serve, launch, openGame, startTrack, checker, ROOT } from './lib.mjs';

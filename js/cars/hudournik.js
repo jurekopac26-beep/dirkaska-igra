@@ -101,7 +101,6 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         crush: { x0: 0, x1: 0, z: 0 } },
       wheels: { style: 'slick', w: 0.31, wR: 0.41, rimK: 0.72, rim: [0.2, 0.2, 0.22], arch: false, gap: 0.03 },
       regions: 'none',
-      ownBottom: true,   // (the floor, the plank and the diffuser below: too narrow for the garage's measure, which laid its own bottom over them)
       hi: true, budget: { outer: 1575, inner: 1400 }, budgetHi: { inner: 1750 },   // (the shell up to 1575, over the others' 1400, for this
       // car only: the open cockpit, po odločitvi uporabnika 23. 12.; the inside: the footwell, the power unit, the pods, the underside)
       build(K) {
