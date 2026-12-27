@@ -35,8 +35,9 @@
   function skTreeGeo(kind, far) {
     const g = new GB(), R = rng(7311 + kind * 7 + (far ? 1 : 0)), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
     if (kind === 0) {
-      const tr = [0.49, 0.43, 0.35], trD = [0.4, 0.35, 0.28], lean = 0.035, seg = far ? 1 : 3;
-      for (let k = 0; k < seg; k++) { const y0 = 0.84 * k / seg; cyl(g, lean * y0, y0 - 0.02, 0, 0.036 - 0.008 * k / seg, 0.84 / seg + 0.03, far ? 3 : 5, k % 2 ? trD : tr, null, 0.036 - 0.008 * (k + 1) / seg); }
+      const tr = [0.49, 0.43, 0.35], trD = [0.4, 0.35, 0.28], lean = 0.035, seg = far ? 1 : 7;
+      for (let k = 0; k < seg; k++) { const y0 = 0.84 * k / seg; const r0 = 0.036 - 0.009 * k / seg + (!far && !k ? 0.009 : 0), sv = far ? 1 : 0.88 + 0.2 * R();
+        cyl(g, lean * y0, y0 - 0.02, 0, r0 * (far ? 1 : 0.86), 0.84 / seg + 0.02, far ? 3 : 5, (k % 2 ? trD : tr).map(v => v * sv), null, far ? 0.028 : (0.036 - 0.009 * (k + 1) / seg) * 1.16); }   // (near: rings standing out at their tops, the stubs of the old fronds)
       const top = [lean * 0.84, 0.86, 0], FR = [0.45, 0.51, 0.36], FRB = [0.35, 0.41, 0.29], FRD = [0.4, 0.46, 0.32], DEAD = [0.62, 0.52, 0.36], DEADB = [0.5, 0.42, 0.3];
       const NF = far ? 13 : 27;   // (a full crown of narrow fronds; the material draws both their faces: LK.woods.obe)
       for (let k = 0; k < NF; k++) {   // a frond: from the crown out, up and over in an arc (the upper ones steeper), narrow at its foot, widest a third of the way out, to a thin tip
@@ -51,10 +52,13 @@
         const l = [b[0] - w[0], b[1], b[2] - w[2]], r = [b[0] + w[0], b[1], b[2] + w[2]]; g.tri(l, r, tip, k % 2 ? DEAD : DEADB);
       }
     } else if (kind === 1) {
-      cyl(g, 0, -0.02, 0, 0.035, 0.46, far ? 3 : 4, [0.47, 0.4, 0.31], null, 0.025);
-      const LF = [[0.36, 0.45, 0.24], [0.31, 0.4, 0.21], [0.4, 0.48, 0.27]];
-      const cl = far ? [[0, 0.68, 0, 0.36, 0.72]] : [[0.12, 0.64, 0.04, 0.28, 0.72], [-0.13, 0.66, -0.05, 0.27, 0.72], [0, 0.78, 0.06, 0.25, 0.7]];
-      cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, LF[q % 3], R, 0.25, 0.55, 1.1, !far));
+      const BR = [0.44, 0.38, 0.3], LF = [[0.35, 0.43, 0.24], [0.3, 0.38, 0.21], [0.39, 0.46, 0.27]];
+      cyl(g, 0, -0.02, 0, 0.032, 0.5, far ? 3 : 4, BR, null, 0.02);
+      if (far) puff(g, 0, 0.68, 0, 0.35, 0.7, LF[0], R, 0.3, 0.6, 1.1, false);
+      else {   // (a low spreading crown of soft clumps of several sizes, none standing out as a ball of its own)
+        const cl = [[0, 0.72, 0.01, 0.23, 0.72], [0.2, 0.64, 0.05, 0.19, 0.66], [-0.18, 0.66, -0.08, 0.2, 0.64], [0.03, 0.62, -0.2, 0.17, 0.66], [-0.08, 0.6, 0.19, 0.18, 0.66]];
+        cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, LF[q % 3], R, 0.3, 0.58, 1.12, q < 3));
+      }
     } else {
       if (!far) puff(g, 0, 0.34, 0, 0.19, 1.5, [0.39, 0.44, 0.34], R, 0.4, 0.6, 1.05, false);   // (the close middle of it; and stiff twigs with small grey-green leaves standing out all round)
       const nv = far ? 9 : 20;
@@ -357,6 +361,78 @@
       float n1 = skNoise(vSkW * 0.13 + 3.0), n2 = skNoise(vSkW * 0.9 + 29.0), d = HW - vSkO, sir = 0.35 + 1.9 * n1 * n1;
       float p = (1.0 - smoothstep(sir * 0.35, sir, d + (n2 - 0.5) * 0.5)) * (0.3 + 0.5 * n1) * (0.8 + 0.4 * skNoise(vSkW * 7.0));
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(SK_PES) * diffuse * diffuse, clamp(p, 0.0, 0.65) * mix(0.55, 1.0, smoothstep(0.7, 1.0, diffuse.r))); }`.replace(/HW/g, T.w.toFixed(3)), ' vSkO = skRob1;');
+  }
+
+  // the barriers' and the painted band's own look (the shared builder's plain vertex colours; only their look, no geometry, no draw more).
+  // The concrete walls: blocks 4 m long, each its own shade, the joints between them, stains run down from the top, rubber where cars have brushed
+  // along, the wind's sand up their foot; the steel rails: a lapped joint every 4 m, dust, some rust at the joints. skZid: metres along the lap,
+  // metres over the road (told apart by their colour: the concrete a little yellow, the steel a little blue)
+  function skOgraje(out) {
+    const T = API.T, zid = new Set(), crte = new Set(), pr = THREE.Material.prototype.onBeforeCompile;
+    const vzdolz = (o, lat) => {
+      const P = o.geometry.attributes.position, A = new Float32Array(P.count * 2); let lo = 1e9, hi = -1e9;
+      for (let v = 0; v < P.count; v++) {
+        const x = P.getX(v), z = P.getZ(v), i = T.nearestIdx(x, z), dx = x - T.px[i], dz = z - T.pz[i], s = i * T.ds + clamp(dx * T.tx[i] + dz * T.tz[i], -T.ds, T.ds);
+        A[v * 2] = s; A[v * 2 + 1] = lat ? Math.abs(dx * T.nx[i] + dz * T.nz[i]) : P.getY(v) - T.hy[i]; if (s < lo) lo = s; if (s > hi) hi = s;
+      }
+      if (hi - lo > T.len / 2) for (let v = 0; v < A.length; v += 2) if (A[v] < T.len / 2) A[v] += T.len;   // (across the lap's seam)
+      o.geometry.setAttribute('skZid', new THREE.BufferAttribute(A, 2));
+    };
+    out.root.traverse(o => {
+      const m = o.isMesh && !o.isInstancedMesh && o.material; if (!m || Array.isArray(m) || !m.isMeshLambertMaterial || m.map || !m.vertexColors || m.transparent || m.onBeforeCompile !== pr) return;
+      if (m.userData.crte) { crte.add(m); vzdolz(o, 1); } else if (m.side === THREE.DoubleSide && o.castShadow && o.parent === out.root) { zid.add(m); vzdolz(o, 0); }
+    });
+    // the plain concrete walls OpenStreetMap maps behind the barriers (js/world-realizem13.js, in the scenery's own chunks, a panel each 4 m):
+    // each panel its own shade, a little darker along the top, the sand's colour up its foot; vertex colours only
+    const BET = [0.76, 0.76, 0.74], P0 = SK_PESEK.map((v, k) => v * skAvg[k] * 0.9);
+    out.root.traverse(o => {
+      const m = o.isMesh && !o.isInstancedMesh && o.material; if (!m || Array.isArray(m) || !m.isMeshLambertMaterial || m.map || !m.vertexColors || m.transparent || m.side !== THREE.FrontSide || o.geometry.index) return;
+      const P = o.geometry.attributes.position, C = o.geometry.attributes.color, bet = (v) => Math.abs(C.getX(v) - BET[0]) < 0.004 && Math.abs(C.getY(v) - BET[1]) < 0.004 && Math.abs(C.getZ(v) - BET[2]) < 0.004; let n = 0;
+      for (let v = 0; v + 5 < P.count; v += 3) {
+        if (!bet(v)) continue;
+        let lo = 1e9, hi = -1e9, x = 0, z = 0, k = 0; while (k < 6 && bet(v + k)) { const y = P.getY(v + k); if (y < lo) lo = y; if (y > hi) hi = y; x += P.getX(v + k) / 6; z += P.getZ(v + k) / 6; k++; }
+        if (k < 6 || hi - lo < 1.6 || hi - lo > 4) continue;
+        const h = Math.sin(Math.round(x) * 12.9898 + Math.round(z) * 78.233) * 43758.5453, sv = 0.8 + 0.2 * (h - Math.floor(h));
+        for (let q = v; q < v + 6; q++) { const t = (P.getY(q) - lo) / (hi - lo), f = t < 0.5 ? 0.75 : 0, w = sv * (t < 0.5 ? 1 : 0.94); C.setXYZ(q, ...BET.map((c, i) => lerp(c * w, P0[i], f))); }
+        v += 3; n++;
+      }
+      if (n) C.needsUpdate = true;
+    });
+    const patch = (m, key, code) => {
+      m.onBeforeCompile = (sh) => {
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 skZid; varying vec2 vSkW; varying float vSkD; varying vec2 vSkZ;')
+          .replace('#include <project_vertex>', '#include <project_vertex>\nvSkW = (modelMatrix * vec4(transformed, 1.0)).xz; vSkD = -mvPosition.z; vSkZ = skZid;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vSkZ;\n' + SK_GLSL).replace('#include <color_fragment>', '#include <color_fragment>\n{' + code.replace(/SK_PES/g, skPes()) + '}');
+      };
+      m.customProgramCacheKey = () => key; m.needsUpdate = true;
+    };
+    for (const m of zid) patch(m, 'skZid', `
+      float s = vSkZ.x, h = vSkZ.y, k = floor(s / 4.0), bl = 1.0 - smoothstep(40.0, 140.0, vSkD), dj = abs(fract(s / 4.0 + 0.5) - 0.5) * 4.0, sw = 0.025 + 0.0011 * vSkD;
+      float bet = step(diffuseColor.b, diffuseColor.r), n1 = skNoise(vec2(s * 0.21, 3.0)), n2 = skNoise(vec2(s * 1.6, h * 1.3 + 9.0)), n3 = skNoise(vec2(s * 6.1, h * 5.0 + 21.0)), sp = (1.0 - smoothstep(sw, sw * 1.8, dj)) * bl;
+      vec3 c = diffuseColor.rgb, pes = vec3(SK_PES);
+      vec3 b = c * (0.84 + 0.18 * skHash(vec2(k, 5.0))) * (0.9 + 0.12 * n2 + 0.08 * n3);
+      float cur = smoothstep(0.45, 0.8, skNoise(vec2(s * 2.7, 31.0 + h * 0.25)) * 0.65 + skNoise(vec2(s * 0.5, 47.0)) * 0.35) * smoothstep(0.1, 1.05, h);
+      b *= mix(vec3(1.0), vec3(0.72, 0.68, 0.62), cur * 0.75 * mix(0.6, 1.0, bl));
+      float gu = smoothstep(0.62, 0.76, skNoise(vec2(s * 0.09, 63.0)) * 0.6 + skNoise(vec2(s * 0.45, h * 7.0 + 71.0)) * 0.4) * (1.0 - smoothstep(0.25, 0.5, abs(h - 0.5)));
+      b = mix(b, vec3(0.13), gu * 0.45);
+      b *= 1.0 - sp * 0.5;
+      b = mix(b, pes * 0.92, (1.0 - smoothstep(0.1, 0.2 + 0.55 * n1, h + (n2 - 0.5) * 0.25)) * 0.8);
+      float pr = 0.12 + 0.3 * n1 * n2; vec3 j = mix(c * (0.92 + 0.1 * skHash(vec2(k, 11.0))), pes * dot(c, vec3(0.33)) * 1.25, pr);
+      j = mix(j, vec3(0.4, 0.27, 0.18), (1.0 - smoothstep(0.05, 0.5, dj)) * smoothstep(0.5, 0.8, skHash(vec2(k, 17.0)) * 0.6 + n3 * 0.4) * 0.5);
+      j *= 1.0 - sp * 0.4;
+      diffuseColor.rgb = mix(j, b, bet);`);
+    // the paint: the green band bleached and worn unevenly along the lap, tyre marks along it, dust; the white lines a little (the same wear, much less)
+    for (const m of crte) patch(m, 'skPas', `
+      vec3 c = diffuseColor.rgb; float s = vSkZ.x, l = vSkZ.y, zel = smoothstep(0.03, 0.12, c.g - max(c.r, c.b)), bl = 1.0 - smoothstep(25.0, 90.0, vSkD);
+      float n1 = skNoise(vec2(s * 0.045, 3.0)), n2 = skNoise(vec2(s * 0.3, l * 1.6 + 11.0)), n3 = skNoise(vSkW * 5.3 + 41.0), n4 = skNoise(vSkW * 14.0 + 5.0), L = dot(c, vec3(0.3, 0.59, 0.11));
+      vec3 z = mix(c, vec3(L) * vec3(1.02, 1.04, 0.92), 0.12 + 0.3 * n1) * (0.84 + 0.2 * n2 + 0.08 * n3);
+      float w = n2 * 0.4 + n3 * 0.35 + n4 * 0.25 + (n1 - 0.5) * 0.3, obr = mix(smoothstep(0.45, 0.8, w) * 0.5, smoothstep(0.57, 0.64, w), bl);
+      z = mix(z, vec3(0.29, 0.29, 0.3), obr * 0.7);
+      float gu = smoothstep(0.55, 0.8, skNoise(vec2(l * 4.5 + n1 * 3.0, s * 0.05 + 19.0))) * smoothstep(0.35, 0.65, skNoise(vec2(s * 0.03, 51.0)));
+      z = mix(z, vec3(0.1), gu * 0.5);
+      z = mix(z, vec3(SK_PES), 0.05 + smoothstep(0.45, 0.8, n1 * 0.45 + n2 * 0.35 + n3 * 0.2) * 0.28);
+      vec3 b = mix(c * (0.93 + 0.1 * n3), vec3(0.3), mix(smoothstep(0.55, 0.85, w) * 0.4, smoothstep(0.66, 0.71, w), bl) * 0.35); b = mix(b, vec3(SK_PES), 0.12 * n1);
+      diffuseColor.rgb = mix(b, z, zel);`);
   }
 
   // the ponds (def.sk.lakes: [name, x, z, ...]) per build: the outline, its box, the water's level: a little under the ground round its
@@ -750,7 +826,7 @@
     if (out) { const d = out.dyn, e0 = d.ext; let done = false; d.ext = (t, car, cam, race) => {
       if (!done) { done = true; out.root.traverse(m => { if (m.name !== 'ao' || !m.material.map || !m.material.map.flipY) return; const u = m.geometry.attributes.uv; for (let k = 1; k < u.array.length; k += 2) u.array[k] = 1 - u.array[k]; u.needsUpdate = true; }); }
       if (e0) e0(t, car, cam, race); }; }
-    if (out) { skIzletne(out, tex); skSledi(out, tex); }
+    if (out) { skIzletne(out, tex); skSledi(out, tex); skOgraje(out); }
     if (out && SK_CROWD.length) out.crowdPts = Float32Array.from([...(out.crowdPts || []), ...SK_CROWD]);
     return out;
   });

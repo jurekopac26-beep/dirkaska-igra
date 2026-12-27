@@ -178,6 +178,18 @@ Značaj kraja: puščavsko grmičevje in sledi vetra. Samo videz, vse v `js/worl
 - Obremenitev (844×390): NIZKA na štirih mestih največ 212 klicev in 441,9 tisoč oglišč (krog 3: 207 in 439,8 tisoč), VISOKA 281 in 834,8 tisoč (krog 3: 261 in 821,6 tisoč).
 - Slike prej in potem: veja `slike/sakhir-2712`.
 
+## Krog 5 videza (27. 12. 2026)
+
+Materiali od blizu; samo videz, brez novih klicev risanja (`skOgraje`, `skTreeGeo` v `js/world-sakhir.js`):
+
+- **Betonski zidovi ob progi:** bloki po 4 m, vsak v svojem odtenku, s stiki, madeži od vrha navzdol, sledmi gume in peskom ob vznožju. **Jeklene ograje:** stiki na 4 m, prah, nekaj rje.
+- **Zidovi za ograjami** (OSM, `js/world-realizem13.js`; vidni pri 3300 in 3700 m): plošče po 4 m v različnih odtenkih, ob tleh v barvi peska. Prej ena gladka ploskev.
+- **Zeleni pas na izletnih conah:** zbledel in obrabljen, s sledmi gum in prahom; bele črte malo obrabljene.
+- **Palme:** obročkasto deblo. **Drevesa na trati:** pet mehkih krogel različnih velikosti (izbira uporabnika za krošnje: »A · mehke krogle«).
+- Delitev na bloke, madeži, rja in obraba so ocena; vira s podrobnostmi ni.
+- Obremenitev (844×390): NIZKA največ 212 klicev in 441,9 tisoč oglišč (kot krog 4), VISOKA 281 in 854,3 tisoč (krog 4: 281 in 834,8 tisoč).
+- Slike prej in potem: veja `slike/sakhir-2712`.
+
 ## Dan dirke (9. 12. 2026, P988; možnost C v #1625, odločitev 17.45)
 
 - Prostih (licenciranih) fotografij dneva dirke na Wikimedia Commons ni, zato samo opis po virih: formula1.com, »Hidden heroes: the marshals who make Bahrain happen« (prostovoljni redarji v oranžnem, 1155 v letu 2015); gdnonline (zdravniška ekipa 90 ljudi, 7 reševalnih vozil, 2 helikopterja); fia.com 2023 in gdnonline 2019 (150 gasilcev, 100 redarjev za odvoz).
