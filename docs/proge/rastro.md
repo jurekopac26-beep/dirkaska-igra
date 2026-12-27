@@ -94,3 +94,16 @@ Poraba (`tools/obremenitev.mjs rastro`, 6 mest): povprečno 204 klici in 611 tis
 **Ostane**: sidra, jeklene mreže in lovilne ograje na utrjenih pobočjih (vir znan samo prek povzetkov iskanja), manjši razgledišči pri ~1190 in ~2566 m (OSM `tourism=viewpoint`), klopi in kamniti zidec na glavnem razgledišču, obcestne svetilke (skupna koda), megla.
 
 Poraba (`tools/obremenitev.mjs rastro`, 6 mest): povprečno 205 klicev in 619 tisoč oglišč, največ 255 klicev in 784 tisoč oglišč (prej 204, 611, 253 in 774). Telefon (`perf`): povprečno 186 klicev in 634 tisoč oglišč, največ 227 in 812 tisoč (prej 184, 625, 226 in 798).
+
+**Videz 7, 27. 12. 2026** (samo `js/world-rastro.js`; potek, širine, trki in fizika so isti; pregledana najšibkejša mesta iz kamere za avtom):
+
+- **noč**: cesta zunaj snopa žarometov je malo svetlejša (odločitev uporabnika 27. 12.): asfalt, beton, črte in stranske ceste vračajo 13 % svoje barve; podnevi nič. Snop je v kodi isti, tudi v dežju; mokra cesta je temnejša, zato pridobi manj;
+- **potoki** so voda s svetlimi progami in peno, kjer teče strmo, prej gladke modre cevi; površina sledi tlom;
+- **čela prepustov** stojijo z obema vogaloma za pregrado (najmanj 0,36 m; prej 0,10 m pri 398 m), test to zdaj preverja;
+- **oporni zid** ima mehkejše stike plošč, **cvetoče krošnje** mirnejše barve brez ostrih lis;
+- **skale**: peščenjak ob spodnji cesti ni več oranžen in je zgoraj poraščen, plasti ne previsijo več na zgornjo stran (vidno pri 50 m), kamni ob vznožju vkopov imajo dve plasti namesto treh (manj oglišč);
+- **hiše na nagnjenih tleh** imajo ometan spodnji zid s kamnitim vznožjem namesto visokega golega kamna (3170 m).
+
+**Sklepi, ki jih vir ne pove**: moč nočne osvetlitve (izbrana po slikah), odtenki vode in skal, ometan spodnji del hiš.
+
+Poraba (`tools/obremenitev.mjs rastro`, 6 mest): povprečno 206 klicev in 619 tisoč oglišč, največ 256 klicev in 781 tisoč oglišč (prej 205, 619, 255 in 784).
