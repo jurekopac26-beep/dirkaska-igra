@@ -101,26 +101,32 @@
         {
           vec3 base = vColor * uLuAvg;   // (the colour the vertex colours mean: over the grass picture's average)
           float gg = clamp((base.g - max(base.r, base.b)) * 8.0, 0.0, 1.0), near = 1.0 - smoothstep(35.0, 110.0, vLuD);
-          float na = luNoise(vLuW * 0.021), nb = luNoise(vLuW * 0.067 + 7.1), n1 = na * 0.6 + nb * 0.4, n2 = luNoise(vLuW * 0.5 + 2.3) * 0.55 + luNoise(vLuW * 1.7 + 5.9) * 0.45, n3 = luStone(mat2(0.8, 0.6, -0.6, 0.8) * vLuW * 1.9), n4 = luStone(mat2(0.6, -0.8, 0.8, 0.6) * vLuW * 3.7 + 11.3);
-          vec3 gc = diffuseColor.rgb;
+          float na = luNoise(vLuW * 0.021), nb = luNoise(vLuW * 0.067 + 7.1), n1 = na * 0.6 + nb * 0.4, n2 = luNoise(vLuW * 0.5 + 2.3) * 0.55 + luNoise(vLuW * 1.7 + 5.9) * 0.45;
+          float q = base.r / max(base.g, 0.001), tf = smoothstep(-0.03, 0.03, base.b / max(base.g, 0.001) - 0.43 - (q - 0.63) * 0.446) * gg;   // (tf: the artificial grass, gg: anything green)
+          vec3 gc = diffuseColor.rgb, sc = gc, tc = gc;   // (each ground's noise is worked out only where that ground shows: the picture is the same, the frame shorter)
           gc *= mix(1.0, 0.87 + 0.26 * n1, gg);
           float L = dot(gc, vec3(0.3, 0.59, 0.11)); gc = mix(gc, mix(vec3(L), gc, 0.72) * vec3(1.0, 0.92, 0.88), gg * 0.85);
+          if (gg < 1.0) {
           float tl = dot(texelColor.rgb, vec3(0.3, 0.59, 0.11)) / dot(uLuAvg, vec3(0.3, 0.59, 0.11));
           // the plain in two grounds (round 7): pale blown sand and, in broad patches with a ragged edge, a darker pavement of fine gravel, its pebbles closer
           float dz = smoothstep(0.06, 0.16, (base.r - base.b) / max(base.r, 0.001)), gp = dz * smoothstep(0.46, 0.6, luNoise(vLuW * 0.0085 + 23.0) * 0.62 + nb * 0.26 + n2 * 0.12);
-          float peb = (-0.16 * n3 + 0.1 * n4) * (0.75 + 0.9 * gp);   // (pebbles: darker flint, paler limestone)
-          vec3 sc = diffuse * base * (0.92 + 0.16 * n1) * (1.0 + ((n2 - 0.5) * 0.12 + peb) * near) * mix(1.0, tl, 0.12) * mix(vec3(1.0), vec3(0.83, 0.835, 0.87), gp);
+          float peb = 0.0; if (near > 0.0) peb = (-0.16 * luStone(mat2(0.8, 0.6, -0.6, 0.8) * vLuW * 1.9) + 0.1 * luStone(mat2(0.6, -0.8, 0.8, 0.6) * vLuW * 3.7 + 11.3)) * (0.75 + 0.9 * gp);   // (pebbles: darker flint, paler limestone)
+          sc = diffuse * base * (0.92 + 0.16 * n1) * (1.0 + ((n2 - 0.5) * 0.12 + peb) * near) * mix(1.0, tl, 0.12) * mix(vec3(1.0), vec3(0.83, 0.835, 0.87), gp);
           // the wheel tracks of cars over the plain: pairs of paler lines winding across it, here and there, none on the grey car parks
+          if (near * dz > 0.0) {
           vec2 tw = vLuW + 34.0 * vec2(luNoise(vLuW * 0.011 + 3.0), luNoise(vLuW * 0.011 + 41.0));
           vec2 tq = abs(abs(mod(vec2(dot(tw, vec2(0.86, 0.51)), dot(tw, vec2(-0.34, 0.94))), vec2(43.0, 61.0)) - vec2(21.0, 30.0)) - 0.82);
           vec2 tm = (1.0 - smoothstep(0.1, 0.3, tq)) * vec2(smoothstep(0.45, 0.62, luNoise(vLuW * 0.017 + 19.0)), smoothstep(0.45, 0.62, luNoise(vLuW * 0.015 + 67.0)));
           sc *= 1.0 + 0.1 * max(tm.x, tm.y) * (0.6 + 0.4 * n2) * near * dz;
+          } }
           // the artificial grass by the track, a bluer green than the watered lawns (the colour's blue against its red tells them apart, also where
           // either runs into the desert): one even colour, a muted olive as in the photographs (docs/proge/lusail.md), only the pile's fine grain near the camera; the sand lies on it in tongues, not in a fade
-          float q = base.r / max(base.g, 0.001), tf = smoothstep(-0.03, 0.03, base.b / max(base.g, 0.001) - 0.43 - (q - 0.63) * 0.446) * gg;
+          if (tf > 0.0) {
           float sf = clamp((q * 0.382 - 0.175) / max(0.545 - 0.298 * q, 0.05), 0.0, 1.0), sn = luNoise(vLuW * 0.9 + 3.1) * 0.6 + luNoise(vLuW * 3.3 + 8.7) * 0.4;
-          vec3 tc = vec3(0.292, 0.334, 0.19) * (0.97 + 0.06 * n1) * (1.0 + ((luNoise(vLuW * vec2(11.0, 9.0)) - 0.5) * 0.16 + (luNoise(vLuW * 4.3 + 3.7) - 0.5) * 0.07) * near);
+          tc = vec3(0.292, 0.334, 0.19) * (0.97 + 0.06 * n1);
+          if (near > 0.0) tc *= 1.0 + ((luNoise(vLuW * vec2(11.0, 9.0)) - 0.5) * 0.16 + (luNoise(vLuW * 4.3 + 3.7) - 0.5) * 0.07) * near;
           tc = diffuse * mix(tc, vec3(0.7, 0.66, 0.53) * (0.92 + 0.16 * n1), smoothstep(0.36, 0.72, sf + (sn - 0.5) * 0.75) * 0.92);
+          }
           diffuseColor.rgb = mix(mix(sc, gc, gg), tc, tf);
         }`);
     };
@@ -426,7 +432,7 @@
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vLuW; varying float vLuD, vLuN;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvLuW = (modelMatrix * vec4(transformed, 1.0)).xz; vLuD = -mvPosition.z; vLuN = normal.y;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLuN;\n' + LU_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
-        if (vLuN > 0.9) {
+        if (vLuN > 0.9 && min(diffuseColor.r, diffuseColor.g) > 0.25) {
           vec3 c = diffuseColor.rgb; float pale = smoothstep(0.25, 0.6, min(c.r, c.g)), near = 1.0 - smoothstep(45.0, 130.0, vLuD);
           float n1 = luNoise(vLuW * 0.16 + 9.0) * 0.6 + luNoise(vLuW * 0.53 + 4.7) * 0.4, n2 = luNoise(vLuW * 1.3 + 1.9);
           c = mix(c, vec3(0.72, 0.65, 0.52) * dot(c, vec3(0.42)), pale * (0.04 + 0.26 * smoothstep(0.3, 0.95, n1 + (n2 - 0.5) * 0.3 * near)));
