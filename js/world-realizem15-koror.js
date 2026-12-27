@@ -156,15 +156,16 @@
       }
     }
   }
-  // the service roads: a strip on the laid ground in pieces of up to 5 m, none under the game's road or where the ground is the game's
+  // the service roads: a strip lying on the ground as drawn, in pieces of a metre and a half with a crown in the middle (longer ones let the lawn's corners through), none under the game's road or where the ground is the game's
   function paths(scen) {
+    const fine = API.LOD.tier > 0;
     for (const p of PATHS) for (let k = 0; k + 3 < p.length; k += 2) {
-      const dx = p[k + 2] - p[k], dz = p[k + 3] - p[k + 1], len = Math.hypot(dx, dz), n = Math.ceil(len / 5), ux = dx / len, uz = dz / len;
-      const row = (q) => { const x = p[k] + dx * q / n, z = p[k + 1] + dz * q / n; return [-WAY, WAY].map(w => { const a = x - uz * w, b = z + ux * w; return [a, ground(a, b) + 0.09, b]; }); };
+      const dx = p[k + 2] - p[k], dz = p[k + 3] - p[k + 1], len = Math.hypot(dx, dz), n = Math.ceil(len / (fine ? 1.5 : 5)), ux = dx / len, uz = dz / len;
+      const row = (q) => { const x = p[k] + dx * q / n, z = p[k + 1] + dz * q / n; return (fine ? [-WAY, 0, WAY] : [-WAY, WAY]).map(w => { const f = fine ? w * (1 + 0.1 * (rpHash(Math.round(x * 3), Math.round(z * 3) + w) - 0.5)) : w, a = x - uz * f, b = z + ux * f; return [a, fine ? drawn(a, b) + (w ? 0.07 : 0.11) : ground(a, b) + 0.09, b]; }); };
       for (let q = 0; q < n; q++) {
         const mx = p[k] + dx * (q + 0.5) / n, mz = p[k + 1] + dz * (q + 0.5) / n, v = vrNear(mx, mz);
         if ((v.i >= 0 && v.dd < WAY + 1.5) || caGround(mx, mz) > SEA + LAWN - 0.1 || !LAND.some(R => shore(R, mx, mz) > 2)) continue;
-        const a = row(q), b = row(q + 1); scen.get(mx, mz).quadUp(a[0], a[1], b[1], b[0], [ASPH, ASPH, ASPH, ASPH]);
+        const a = row(q), b = row(q + 1), g = scen.get(mx, mz); for (let e = 0; e + 1 < a.length; e++) { g.quadUp(a[e], a[e + 1], b[e + 1], b[e], [ASPH, ASPH, ASPH, ASPH]); if (fine && L.snov) L.snov(g, 2, 4.6); }
       }
     }
   }

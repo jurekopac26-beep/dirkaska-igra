@@ -142,7 +142,28 @@
       }
       limb([s, b + 0.9, TOP], [s, b + 0.9, TOP + 3.4], 0.06, STEEL, 3);
     }
-    deck.addTo(root, new THREE.MeshLambertMaterial({ vertexColors: true }), false, true);
+    // the strip's concrete up close: grain, wet and dirty patches, the cast slabs' edges every 2 m, hairline cracks, and the rusty runs from the rail's posts (a shader's work: nothing more to draw)
+    const beton = new THREE.MeshLambertMaterial({ vertexColors: true });
+    if (fine) {
+      const A = at(S0, 0, 0), B = at(S1, 0, 0), l = Math.hypot(B[0] - A[0], B[2] - A[2]), n5 = (v) => v.toFixed(5), U = 'vec2( ' + n5((B[0] - A[0]) / l) + ', ' + n5((B[2] - A[2]) / l) + ' )';   // (the bridge is straight: along it and across it)
+      beton.onBeforeCompile = (sh) => {
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMp = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', ['#include <common>', 'varying vec3 vMp;',
+          'vec3 k5C() { return - vec3( dot( viewMatrix[ 0 ].xyz, viewMatrix[ 3 ].xyz ), dot( viewMatrix[ 1 ].xyz, viewMatrix[ 3 ].xyz ), dot( viewMatrix[ 2 ].xyz, viewMatrix[ 3 ].xyz ) ); }',   // (the camera: a Lambert material gets no cameraPosition)
+          'float mH( vec2 p ) { return fract( sin( dot( p, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }',
+          'float mN( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( mH( i ), mH( i + vec2( 1.0, 0.0 ) ), f.x ), mix( mH( i + vec2( 0.0, 1.0 ) ), mH( i + 1.0 ), f.x ), f.y ); }'].join('\n'))
+          .replace('#include <color_fragment>', ['#include <color_fragment>',
+            '{ vec2 u = ' + U + ', q = vMp.xz - vec2( ' + n5(A[0]) + ', ' + n5(A[2]) + ' ), p = vec2( dot( q, u ), dot( q, vec2( -u.y, u.x ) ) ); float d = length( vMp - k5C() ), n = 1.0 - smoothstep( 25.0, 70.0, d ), n2 = 1.0 - smoothstep( 8.0, 26.0, d );',
+            '  float a = mN( p * vec2( 0.55, 1.5 ) ), b = mN( p * vec2( 1.7, 3.6 ) + 9.0 ), e = mN( p * 9.0 + 4.0 ), j = abs( fract( p.x / 2.055 ) - 0.5 ) * 2.055, s = mH( vec2( floor( p.x / 2.055 + 0.5 ), step( 0.0, p.y ) ) );',
+            '  vec3 c = diffuseColor.rgb * ( 0.9 + 0.13 * s ) * ( 0.78 + 0.42 * mix( 0.5, 0.6 * a + 0.4 * b, 0.4 + 0.6 * n ) );',
+            '  c = mix( c, vec3( 0.2, 0.205, 0.17 ), 0.42 * smoothstep( 0.42, 0.86, 0.5 * a + 0.3 * b + 0.2 * e ) );',
+            '  c *= mix( 1.0, 0.86 + 0.28 * e, n2 ) * ( 1.0 - 0.45 * n * smoothstep( 0.035, 0.01, 1.0275 - j ) );',
+            '  float k = abs( mN( p * vec2( 0.8, 1.3 ) + 0.5 * b + 40.0 ) - 0.5 ); c *= 1.0 - 0.4 * n2 * smoothstep( 0.012, 0.003, k ) * step( 0.45, a );',
+            '  diffuseColor.rgb = c; }'].join('\n'));
+      };
+      beton.customProgramCacheKey = () => 'kororPlocnik' + U + n5(A[0]) + n5(A[2]);
+    }
+    deck.addTo(root, beton, false, true);
     let lamps = 0;
     for (let s = S0 + LAMP / 2, e = 0; s < S1; s += LAMP, e++) {   // the lamp posts behind the rail
       const side = e % 2 ? 1 : -1, B = bar(s, side), o = B + 0.42;

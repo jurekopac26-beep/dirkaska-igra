@@ -94,33 +94,38 @@
   /* ---- the scrub: the shared world's two low plants are the Alps' (dwarf pine, juniper: dark flat mats); here two shapes of the tropical shore instead ---- */
   // one unit tall, one unit wide: a low dark heart and leaves over it in rings that lean out, light at the tips. broad: a rounded shrub of broad
   // leaves; else a loose clump of long arching ones (the ferns and tall grasses at the wood's edge)
+  // A leaf's own measure for its cut into leaflets (materials, below): on each corner the way along it (0 the foot, 1 the tip), across it (-1 to 1) and a number of its own (0: not a leaf)
+  const leafMarks = (b) => { const M = []; return { core: (f) => { const n0 = b.P.length / 3; f(); for (let i = n0; i < b.P.length / 3; i++) M[i * 3 + 2] = -1; },   // (core: a clump's heart, -1 in the number's place: leaves drawn on it)
+    m: (i, t, o, id) => { M[i * 3] = t; M[i * 3 + 1] = o; M[i * 3 + 2] = 1 + id; return i; },
+    geo: () => { const g = b.geometry(); if (!low()) { const a = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < a.length; i++) a[i] = M[i] || 0; g.setAttribute('k7L', new THREE.BufferAttribute(a, 3)); } return g; } }; };
   function scrubGeo(seed, broad) {
-    const b = new API.AB(), R = rng(seed), inn = [0, 0.1, 0], dark = broad ? [0.13, 0.24, 0.08] : [0.16, 0.27, 0.08], n = 6, lo = [], mid = [], hr = broad ? 0.4 : 0.24, hh = broad ? 0.62 : 0.4;
-    for (let k = 0; k < n; k++) { const a = k / n * TAU, c = Math.cos(a), s = Math.sin(a), r = hr * (0.85 + R() * 0.3); lo.push(b.v(c * r, -0.05, s * r, c * 0.8, 0.5, s * 0.8, dark.map(v => v * 0.7))); mid.push(b.v(c * r * 0.72, hh * (0.75 + R() * 0.25), s * r * 0.72, c * 0.45, 0.85, s * 0.45, dark)); }
-    const top = b.v(0, hh * 1.1, 0, 0, 1, 0, dark);
-    for (let k = 0; k < n; k++) { const j = (k + 1) % n; b.t(lo[k], lo[j], mid[j], inn); b.t(lo[k], mid[j], mid[k], inn); b.t(mid[k], mid[j], top, inn); }
+    const b = new API.AB(), LM = leafMarks(b), R = rng(seed), inn = [0, 0.1, 0], dark = broad ? [0.13, 0.24, 0.08] : [0.16, 0.27, 0.08], n = 6, lo = [], mid = [], hr = broad ? 0.4 : 0.24, hh = broad ? 0.62 : 0.4;
+    LM.core(() => {
+      for (let k = 0; k < n; k++) { const a = k / n * TAU, c = Math.cos(a), s = Math.sin(a), r = hr * (0.85 + R() * 0.3); lo.push(b.v(c * r, -0.05, s * r, c * 0.8, 0.5, s * 0.8, dark.map(v => v * 0.7))); mid.push(b.v(c * r * 0.72, hh * (0.75 + R() * 0.25), s * r * 0.72, c * 0.45, 0.85, s * 0.45, dark)); }
+      const top = b.v(0, hh * 1.1, 0, 0, 1, 0, dark);
+      for (let k = 0; k < n; k++) { const j = (k + 1) % n; b.t(lo[k], lo[j], mid[j], inn); b.t(lo[k], mid[j], mid[k], inn); b.t(mid[k], mid[j], top, inn); } });
     const rings = broad ? [[11, 0.3, 0.14, 0.24, 0.12], [9, 0.22, 0.42, 0.24, 0.13], [6, 0.07, 0.66, 0.22, 0.13]] : [[11, 0.06, 0.12, 0.46, 0.05], [9, 0.04, 0.2, 0.34, 0.045]];
     const c0 = broad ? [0.2, 0.36, 0.11] : [0.24, 0.38, 0.12], c1 = broad ? [0.34, 0.5, 0.17] : [0.42, 0.5, 0.2];
     rings.forEach(([m, r, y, l, w], q) => { for (let k = 0; k < m; k++) {   // a leaf: a kite from its foot over its widest place to the tip
       const a = (k + q * 0.5 + (R() - 0.5) * 1.1) / m * TAU, c = Math.cos(a), s = Math.sin(a), L1 = l * (0.6 + R() * 0.8), v = 0.74 + R() * 0.46, up = broad ? 0.1 + R() * 0.1 : 0.42 + R() * 0.3, dn = broad ? -0.02 : -0.14 - R() * 0.12;
       const y0 = y + (R() - 0.5) * 0.2, lt = c0.map(x => x * v), tp = c1.map(x => x * v), at = (t, h, o, col) => b.v(c * (r + L1 * t) - s * o, y0 + h, s * (r + L1 * t) + c * o, c * 0.35, 0.93, s * 0.35, col);
-      const i0 = at(0, 0, 0, dark), i1 = at(0.5, up, w, lt), i2 = at(0.5, up, -w, lt), i3 = at(1, up + dn, 0, tp), under = [c * (r + L1 * 0.4), y0 - 2, s * (r + L1 * 0.4)];
+      const i0 = at(0, 0, 0, dark), i1 = at(0.5, up, w, lt), i2 = at(0.5, up, -w, lt), i3 = at(1, up + dn, 0, tp), under = [c * (r + L1 * 0.4), y0 - 2, s * (r + L1 * 0.4)], id = k + q * 13; LM.m(i0, 0, 0, id); LM.m(i1, 0.5, 1, id); LM.m(i2, 0.5, -1, id); LM.m(i3, 1, 0, id);
       b.t(i0, i1, i2, under); b.t(i1, i3, i2, under); } });
-    return b.geometry();
+    return LM.geo();
   }
   /* ---- the wood's trees: the shared world's broadleaf is six smooth lumps; here crowns of leaves, the shore's she-oaks and the gardens' betel palms ---- */
   const low = () => !!(API.LOD && API.LOD.tier === 0);
   // a broadleaf, one unit tall and wide: a short trunk, boughs into every clump, and each clump a dark heart under sprays of leaves that stand out of it.
   // open: loose clumps in storeys with sky between them; else a dense dome (as a mango's)
   function crownGeo(seed, open) {
-    const b = new API.AB(), R = rng(seed), bark = [0.36, 0.32, 0.26], dark = [0.115, 0.215, 0.07], fk = open ? 0.4 : 0.3;
+    const b = new API.AB(), LM = leafMarks(b), R = rng(seed), bark = [0.36, 0.32, 0.26], dark = [0.115, 0.215, 0.07], fk = open ? 0.4 : 0.3;
     const K = open ? [[0.02, 0.86, 0, 0.17], [0.27, 0.7, 0.08, 0.17], [-0.2, 0.74, 0.18, 0.16], [-0.18, 0.62, -0.23, 0.18], [0.14, 0.56, -0.27, 0.15], [0.12, 0.52, 0.29, 0.15]]
       : [[0, 0.78, 0, 0.22], [0.24, 0.62, 0.1, 0.21], [-0.08, 0.6, 0.26, 0.21], [-0.26, 0.6, -0.04, 0.21], [0.06, 0.61, -0.25, 0.22]];
     tube(b, [0, -0.03, 0], [0.01, fk, 0.01], 0.034, 0.024, 5, bark);
     const N = low() ? 8 : open ? 42 : 46;
     K.forEach(([x, y, z, r], q) => {
       tube(b, [0.01, fk - 0.02, 0.01], [x * 0.9, y - r * 0.35, z * 0.9], 0.016, 0.008, 3, bark);
-      API.aPuff(b, x, y, z, r * (low() ? 0.96 : 0.74), 0.76, low() ? [0.16, 0.285, 0.092] : dark, R, 0.3, 0.6, 1.25);
+      LM.core(() => API.aPuff(b, x, y, z, r * (low() ? 0.96 : 0.74), 0.76, low() ? [0.16, 0.285, 0.092] : dark, R, 0.3, 0.6, 1.25));
       for (let k = 0; k < N; k++) {   // the sprays, evenly round the clump (a golden spiral), none straight under it
         const h = 1 - (k + 0.5) / N * 1.45, a = k * 2.39996 + q + R() * 0.5, s = Math.sqrt(Math.max(0, 1 - h * h)), dx = Math.cos(a) * s, dz = Math.sin(a) * s, tx = -Math.sin(a), tz = Math.cos(a);
         const l = r * (low() ? 0.8 : 0.52) * (0.8 + R() * 0.5), w = l * (0.34 + R() * 0.12), g = r * 0.6, X = x + dx * g, Y = y + h * g * 0.8, Z = z + dz * g, v = (0.76 + R() * 0.5) * (0.92 + 0.2 * h + 0.25 * (y - 0.6));
@@ -129,12 +134,13 @@
         const at = (f, u, o, c, q) => b.v(X + nx * l * f + px * o, Y + u, Z + nz * l * f + pz * o, dx * 0.7 + px * q, ny, dz * 0.7 + pz * q, c), under = [x, y - r, z];
         if (!low()) {   // a spray of three pointed leaves
           const ft = at(-0.15, 0.02 * l, 0, c1.map(e => e * 0.66), 0);
-          for (const [f, o, e] of [[1, 0.1 * w, 1], [0.78, 1.25 * w, 0.88], [0.74, -1.2 * w, 1.1]]) { const e2 = c2.map(q => q * e), sd = Math.sign(o), a1 = at(0.5 * f, l * (0.2 + dn * 0.4), o * 0.55 + w * 0.42, c1, 0.35), a2 = at(0.5 * f, l * (0.17 + dn * 0.4), o * 0.55 - w * 0.42, c1, -0.35), a3 = at(f, l * (dn - 0.12), o, e2, sd * 0.2);
+          for (const [f, o, e] of [[1, 0.1 * w, 1], [0.78, 1.25 * w, 0.88], [0.74, -1.2 * w, 1.1]]) { const e2 = c2.map(q => q * e), sd = Math.sign(o), a1 = at(0.5 * f, l * (0.2 + dn * 0.4), o * 0.55 + w * 0.5, c1, 0.35), a2 = at(0.5 * f, l * (0.17 + dn * 0.4), o * 0.55 - w * 0.5, c1, -0.35), a3 = at(f, l * (dn - 0.12), o, e2, sd * 0.2), id = k * 3 + q * 7 + e * 10;
+            LM.m(ft, 0, 0, id); LM.m(a1, 0.5, 1, id); LM.m(a2, 0.5, -1, id); LM.m(a3, 1, 0, id);
             b.t(ft, a1, a2, under); b.t(a1, a3, a2, under); }
           continue; }
         const i0 = at(-0.15, 0.02 * l, 0, c1.map(e => e * 0.72), 0), i1 = at(0.45, l * (0.2 + dn * 0.4), w, c1, 0.35), i2 = at(0.45, l * (0.2 + dn * 0.4), -w, c1, -0.35), i3 = at(1, l * (dn - 0.12), 0, c2, 0);
         b.t(i0, i1, i2, under); b.t(i1, i3, i2, under); } });
-    return b.geometry();
+    return LM.geo();
   }
   // a she-oak (Casuarina), one unit tall and wide: a thin straight trunk seen through an airy, ragged cone of drooping grey-green twigs
   function oakGeo(seed) {
@@ -182,19 +188,22 @@
 
   /* ---- the sea ---- */
   // the composite's colours are of the water seen from above with the haze over it: darker and more saturated here, as from a car's height
-  const tone = (q) => { const m = (C[0] + C[1] + C[2]) / 3; return Math.max(0, m + (C[q] - m) * 1.9) * [0.6, 0.64, 0.76][q]; };
+  const tone = (q) => { const m = (C[0] + C[1] + C[2]) / 3; return Math.max(0, m + (C[q] - m) * 1.45) * [0.62, 0.72, 0.7][q]; };
   function sea(root, out, P) {
     const WO = { len: 1.7, amp: 0.9, refl: 0.22, land: 0.1, shal: 0, lap: 0.45 }, map = out.dyn.water, Y = out.sea, C8 = new Map(), k8 = (i, j) => i * 65536 + j;
     const own = (m) => { const build = m.onBeforeCompile, key = m.customProgramCacheKey;   // (the picture stays the material's, for its clock and the rain's grey; its net of white lines is not drawn)
       m.onBeforeCompile = function (sh, r) { build.call(this, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '')
-        .replace('#include <common>', '#include <common>\nfloat kH( vec2 p ) { return fract( sin( dot( mod( p, 289.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }\nfloat kN( vec2 p ) { vec2 i = floor( p ), f = p - i; f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( kH( i ), kH( i + vec2( 1.0, 0.0 ) ), f.x ), mix( kH( i + vec2( 0.0, 1.0 ) ), kH( i + 1.0 ), f.x ), f.y ); }')
+        .replace('#include <common>', '#include <common>\nvec3 k5C() { return - vec3( dot( viewMatrix[ 0 ].xyz, viewMatrix[ 3 ].xyz ), dot( viewMatrix[ 1 ].xyz, viewMatrix[ 3 ].xyz ), dot( viewMatrix[ 2 ].xyz, viewMatrix[ 3 ].xyz ) ); }\nfloat kH( vec2 p ) { return fract( sin( dot( mod( p, 289.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }\nfloat kN( vec2 p ) { vec2 i = floor( p ), f = p - i; f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( kH( i ), kH( i + vec2( 1.0, 0.0 ) ), f.x ), mix( kH( i + vec2( 0.0, 1.0 ) ), kH( i + 1.0 ), f.x ), f.y ); }')
         // under a rain sky (grey: hardly any blue left in uWTop, and no warm horizon as in the evening) the sea loses its sunlit colour: a grey green, paler over the deep channel, which else turned to ink
         .replace('#include <color_fragment>', ['#include <color_fragment>',
           // the bed of the shallows: dark beds of seagrass with ragged edges and pale sand between them (none in the deep water: its colour is dark)
-          'float kS = smoothstep( 0.1, 0.26, diffuseColor.g ) * ( 1.0 - 0.65 * smoothstep( 120.0, 700.0, length( vWw - cameraPosition ) ) );',
+          'float kS = smoothstep( 0.1, 0.26, diffuseColor.g ) * ( 1.0 - 0.65 * smoothstep( 120.0, 700.0, length( vWw - k5C() ) ) );',
           'vec2 kP = vWw.xz + 0.25 * sin( vWw.zx * 1.3 + vWt * 40.0 );',
           'float kB = 0.58 * kN( kP * 0.045 ) + 0.28 * kN( kP * 0.17 + 5.1 )' + (low() ? ' + 0.07;' : ' + 0.14 * kN( kP * 0.62 + 9.7 );'),
-          'diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 1.2, 1.12, 1.04 ), vec3( 0.42, 0.56, 0.6 ), smoothstep( 0.47, 0.6, kB ) ), kS );',
+          'diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 1.0, 1.04, 1.09 ), vec3( 0.46, 0.6, 0.68 ), smoothstep( 0.47, 0.6, kB ) ), kS );',
+          // the wind on it and the tide's run through the channel: long uneven streaks and cat's paws, ruffled darker, smooth paler and greener
+          'vec2 kW = vec2( 0.86 * vWw.x + 0.51 * vWw.z, 0.86 * vWw.z - 0.51 * vWw.x ); kW += 6.0 * kN( kW * 0.05 + 3.0 ); float kV = 0.5 * kN( kW * vec2( 0.011, 0.06 ) + vWt * vec2( 0.6, 0.0 ) ) + 0.3 * kN( kW * vec2( 0.045, 0.19 ) + 7.0 )' + (low() ? ' + 0.1;' : ' + 0.2 * kN( kW * vec2( 0.3, 1.1 ) + vWt * vec2( 6.0, 0.0 ) );'),
+          'diffuseColor.rgb = mix( diffuseColor.rgb * vec3( 0.78, 0.86, 0.95 ), diffuseColor.rgb * vec3( 1.07, 1.07, 1.04 ) + vec3( 0.008, 0.012, 0.012 ), smoothstep( 0.36, 0.64, kV ) );',
           'float kO = ( 1.0 - smoothstep( 0.16, 0.25, 1.0 - uWTop.r / max( uWTop.b, 0.01 ) ) ) * smoothstep( -0.02, 0.05, uWHor.b - uWHor.r );', 'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.13, 0.2, 0.21 ) + 0.55 * dot( diffuseColor.rgb, vec3( 0.3, 0.55, 0.15 ) ), 0.62 * kO );'].join('\n')); };
       m.customProgramCacheKey = () => key() + '|koror'; return m; };
     const m = own(waterMat({ water: map }, Object.assign({ vc: true }, WO)));
@@ -293,6 +302,21 @@
   // what the game's plain house of the tropics lacks, on the side facing the road: a door, frames round the windows, a porch on posts, a rain tank,
   // an air conditioner; on a big hall its roller doors under a canopy (assumed: OpenStreetMap has the footprints only)
   const FR = [0.93, 0.93, 0.9], DOOR = [[0.36, 0.24, 0.16], [0.2, 0.36, 0.4], [0.86, 0.85, 0.8]], SHUT = [[0.62, 0.65, 0.67], [0.3, 0.42, 0.5], [0.72, 0.7, 0.63]], CONC = [0.6, 0.59, 0.55], TIN = [[0.5, 0.52, 0.53], [0.52, 0.3, 0.24], [0.3, 0.42, 0.36]], TANK = [[0.16, 0.34, 0.22], [0.7, 0.71, 0.7]], GLS = [0.14, 0.17, 0.2];
+  // a yard's plants (the survey of Palau's home gardens, 2001: hibiscus, betel palms and bananas by the house; which house has which: assumed): bushes along
+  // the porch and the end wall, some in flower, and a clump of bananas
+  const ICO = (() => { const p = new THREE.IcosahedronGeometry(1, 0).toNonIndexed().attributes.position, F = []; for (let i = 0; i < 60; i += 3) F.push([0, 1, 2].map(q => [p.getX(i + q), p.getY(i + q), p.getZ(i + q)])); return F; })();
+  const FLOWER = [[0.8, 0.12, 0.12], [0.86, 0.36, 0.48], [0.9, 0.72, 0.2], [0.9, 0.88, 0.82]];
+  function yard(g, b, at, f, V0, ud, big) {
+    const r = (n) => API.rpHash(b.x * 3, b.z * 3, n), put = [], free = (x, z) => { const v = vrNear(x, z); return !(v.i >= 0 && v.dd < 2.2) && !blds.some(q => q !== b && Math.hypot(q.x - x, q.z - z) < Math.max(q.L, q.W) * 0.5 + 0.8) && !put.some(p => Math.hypot(p[0] - x, p[1] - z) < 1.1); };
+    const bush = (u, v, w, n) => { const [x, z] = at(u, v); if (!free(x, z)) return; put.push([x, z]); const y = caGround(x, z), h = w * (0.95 + 0.5 * r(n)), c = [x, y + h * 0.62, z], col = [0.17 + 0.08 * r(n + 1), 0.34 + 0.08 * r(n + 2), 0.11];
+      leafBush((...a) => g.triO(...a), (...a) => g.triON(...a), ICO.map(t => [...t.map(p => [c[0] + p[0] * w, c[1] + p[1] * h, c[2] + p[2] * w]), col, c]));
+      if (r(n + 3) < 0.6) { const q = FLOWER[Math.floor(r(n + 4) * 4)]; for (let i = 0; i < 9; i++) { const a = i * 2.4 + n, e = 0.25 + 0.75 * r(n + 5 + i), ch = Math.sqrt(1 - 0.8 * e * e), o = [c[0] + Math.cos(a) * e * w * 1.02, c[1] + ch * h * 0.98, c[2] + Math.sin(a) * e * w * 1.02], s = 0.075;
+        const N = [Math.cos(a) * e, 0.8, Math.sin(a) * e]; for (const d of [0, 1.05]) { const P = [0, 1, 2].map(k => { const t = a + d + k * TAU / 3; return [o[0] + Math.cos(t) * s, o[1] + 0.02 * k, o[2] + Math.sin(t) * s]; }); g.triON(P[0], P[1], P[2], N, N, N, c, q, q, q); } } } };
+    if (!big) for (let i = 0, m = Math.floor(b.L / 1.7); i < m; i++) { const u = (i + 0.5) / m * b.L - b.L / 2; if (Math.abs(u - ud) > 1.4 && r(40 + i) < 0.62) bush(u + (r(60 + i) - 0.5) * 0.6, f * (V0 + 0.3 + 0.7 * r(80 + i)), 0.45 + 0.4 * r(100 + i), 120 + 20 * i); }
+    for (const e of [-1, 1]) for (let i = 0, m = Math.floor(b.W / 2.2); i < m; i++) if (r(300 + i + 9 * e) < (big ? 0.35 : 0.5)) bush(e * (b.L / 2 + 1.0 + 0.6 * r(320 + i)), (i + 0.5) / m * b.W - b.W / 2, 0.5 + 0.45 * r(340 + i + e), 400 + 20 * i + 200 * e);
+    if (!big && r(700) < 0.6) { const e = r(701) < 0.5 ? -1 : 1, [x0, z0] = at(e * (b.L / 2 + 2.6), f * (b.W / 2 - 0.5 + 2 * r(702))); if (free(x0, z0)) for (let k = 0; k < 3; k++) { const x = x0 + Math.cos(k * 2.1 + 1) * 0.8, z = z0 + Math.sin(k * 2.1 + 1) * 0.8, y = caGround(x, z), h = 1.5 + 1.1 * r(705 + k);
+      API.cyl(g, x, y - 0.1, z, 0.12, h, 5, [0.36, 0.4, 0.2], [0.42, 0.48, 0.22]); fan(g, x, y + h - 0.1, z, 0.05, 1.7, 0.9, 5, 0.3, [0.26, 0.46, 0.14], k, 0); fan(g, x, y + h, z, 0.05, 1.1, 1.5, 3, 0.26, [0.32, 0.52, 0.16], k + 0.7, 0); } }
+  }
   function house(scen, b) {
     if (b.kind === 1) return; const q = vrNear(b.x, b.z); if (q.i < 0 || Math.abs(q.lat) > 50) return;
     const T = API.T, g = scen.get(b.x, b.z), c = Math.cos(b.ang), s = Math.sin(b.ang), big = b.kind === 2, H1 = big ? 6.2 : 3.2, at = (u, v) => [b.x + c * u - s * v, b.z + s * u + c * v];
@@ -318,6 +342,7 @@
       const U = (u, o, y, su, sy, sv, col) => B(u, V + o, y, su, sy, sv, col), m = clamp(Math.floor(b.L / 4), 2, 9), d = (b.L - 1.5) / m;
       for (let i = 0; i < m; i++) { const u = (i + 0.5 - m / 2) * d; if (caGround(...at(u, f * (V + 0.4))) < F0 + 4.4) win(U, u, F0 + 4.75, 1.5, 0.85); }
     }
+    if (API.LOD.tier > 0 && b.L > 4) yard(g, b, at, f, V + (big ? 1 : 2.1), b.L < 7 ? b.L * 0.3 : b.L * 0.14 * (r(4) < 0.5 ? 1 : -1), big);
     if (big) {   // a hall: roller doors, a canopy of tin over them, a concrete apron
       const n = Math.max(2, Math.min(5, Math.floor((b.L - 2) / 4.6))), d = (b.L - 1.5) / n, col = SHUT[Math.floor(r(1) * 3)];
       if (caGround(...at(0, f * (V + 0.5))) > F0 + 0.6) return;
@@ -387,27 +412,31 @@
   // to a see-through mesh instead, its colour strongest in the middle and gone at the rim: worn grass and bare spots without an outline. The
   // same places and triangles, no new draws of chance. (Wrapped when a world is built, L.pre: only then are all the files chained.)
   // their low bushes (dark flat cones) and tufts (green cones) in Koror's shapes: a small rounded shrub of leaves, a spray of blades; the same places, one draw of chance each as theirs
-  const fan = (g, x, y, z, r0, r1, h, n, wd, col, rot, up) => { const under = [x, y - 3, z], ix = Math.round(x * 7), iz = Math.round(z * 7);
-    for (let i = 0; i < n; i++) { const q = API.rpHash(ix + 5 * i, iz - i), p = API.rpHash(iz - 3 * i, ix + i), a = rot + (i + (q - 0.5) * 0.7) / n * TAU, c = Math.cos(a), s = Math.sin(a), l = r1 * (0.75 + 0.5 * p), b = wd * (0.8 + 0.4 * q), f = 0.95 + 0.4 * q, u = [c * 0.45, 0.87, s * 0.45], lo = [col[0] * 0.6, col[1] * 0.64, col[2] * 0.58];
-      g.triON([x + c * r0 - s * b, y - 0.03 + up, z + s * r0 + c * b], [x + c * r0 + s * b, y - 0.03 + up, z + s * r0 - c * b], [x + c * l, y + h * (1.05 - 0.45 * p), z + s * l], u, u, u, under, lo, lo, [col[0] * f, col[1] * f, col[2] * f]); } };
+  const fan = (g, x, y, z, r0, r1, h, n, wd, col, rot, up, leaf) => { const under = [x, y - 3, z], ix = Math.round(x * 7), iz = Math.round(z * 7);
+    for (let i = 0; i < n; i++) { const q = API.rpHash(ix + 5 * i, iz - i), p = API.rpHash(iz - 3 * i, ix + i), a = rot + (i + (q - 0.5) * 0.7) / n * TAU, c = Math.cos(a), s = Math.sin(a), l = r1 * (0.75 + 0.5 * p), b = wd * (0.8 + 0.4 * q), f = 0.95 + 0.4 * q, u = [c * 0.45, 0.87, s * 0.45], cut = leaf && !low(), U = cut ? [[c * 120, 150, s * 120], [c * 120, 250, s * 120], [c * 140, 200, s * 140]] : [u, u, u], lo = [col[0] * 0.6, col[1] * 0.64, col[2] * 0.58];
+      g.triON([x + c * r0 - s * b, y - 0.03 + up, z + s * r0 + c * b], [x + c * r0 + s * b, y - 0.03 + up, z + s * r0 - c * b], [x + c * l, y + h * (1.05 - 0.45 * p), z + s * l], ...U, under, lo, lo, [col[0] * f, col[1] * f, col[2] * f]); } };
   const blades = (g, x, y, z, w, h, col, R) => fan(g, x, y, z, 0, w * 1.15, h, 5, w * 0.24, col, R() * TAU, 0);
   const lowBush = (g, x, y, z, w, h, col, R) => { const rot = R() * TAU, k = API.rpHash(Math.round(x * 7), Math.round(z * 7)), c = [lerp(col[0], 0.27, 0.55 * k + 0.25), lerp(col[1], 0.45, 0.55 * k + 0.25), lerp(col[2], 0.15, 0.55 * k + 0.25)], m = 0.8 + k * 0.5;
-    fan(g, x, y, z, w * 0.12, w * m, h * 0.7, 6, w * 0.3, c.map(v => v * 0.82), rot, 0); fan(g, x, y, z, 0, w * m * 0.55, h * 1.25, 4, w * 0.26, c, rot + 0.5, h * 0.25); };
+    fan(g, x, y, z, w * 0.12, w * m, h * 0.7, 6, w * 0.3, c.map(v => v * 0.82), rot, 0, true); fan(g, x, y, z, 0, w * m * 0.55, h * 1.25, 4, w * 0.26, c, rot + 0.5, h * 0.25, true); };
   // the verge's own bushes (js/world-realizem8.js: smooth lumps of twenty faces) as bushes of leaves: a darker, smaller heart and broad leaves lying
   // over it like shingles, their tips hanging; the same places and sizes, no draw of chance
   const leafBush = (triO, triON, F) => {
     const [cx, cy, cz] = F[0][4]; let r = 0, h = 0; for (const f of F) for (let q = 0; q < 3; q++) { r = Math.max(r, Math.hypot(f[q][0] - cx, f[q][2] - cz)); h = Math.max(h, f[q][1] - cy); }
     const ix = Math.round(cx * 7), iz = Math.round(cz * 7), k0 = API.rpHash(ix, iz), col = F[0][3], base = [lerp(col[0], 0.19, 0.6), lerp(col[1], 0.33, 0.6), lerp(col[2], 0.11, 0.6)].map(v => v * (0.85 + 0.35 * k0)), dk = base.map(v => v * 0.5), un = [cx, cy - 2, cz];
-    const sm = (p) => [cx + (p[0] - cx) * 0.78, cy + (p[1] - cy) * 0.82, cz + (p[2] - cz) * 0.78];
-    for (const f of F) { if ((f[0][1] + f[1][1] + f[2][1]) / 3 < cy - h * 0.55) continue; triO(sm(f[0]), sm(f[1]), sm(f[2]), dk, f[4]); }
-    const N = low() ? 5 : 22;
+    const K0 = low() ? 0.78 : 0.62, sm = (p) => [cx + (p[0] - cx) * K0, cy + (p[1] - cy) * (K0 + 0.04), cz + (p[2] - cz) * K0];
+    for (const f of F) { if ((f[0][1] + f[1][1] + f[2][1]) / 3 < cy - h * 0.55) continue; if (low()) triO(sm(f[0]), sm(f[1]), sm(f[2]), dk, f[4]); else { const nn = [0, 1, 2].map(q => { const a = [f[q][0] - cx, (f[q][1] - cy) * 1.2 + r * 0.25, f[q][2] - cz], l = 70 / (Math.hypot(...a) || 1); return a.map(e => e * l); }); triON(sm(f[0]), sm(f[1]), sm(f[2]), ...nn, f[4], dk, dk, dk); } }
+    const N = low() ? 5 : 30, fine = !low(), lobe = (a) => fine ? 0.66 + 0.6 * API.rpHash(ix + 3 * Math.floor(((a % TAU) + TAU) / TAU * 5 % 5), iz + 11) : 1;   // (fine: a bush of uneven lobes)
     for (let k = 0; k < N; k++) {
       const q = API.rpHash(ix + 7 * k, iz + k), p = API.rpHash(iz + 3 * k, ix - 5 * k), y = 1 - (k + 0.5) / N * 1.2, a = k * 2.39996 + k0 * 6, s = Math.sqrt(Math.max(0, 1 - y * y)), c = Math.cos(a), d = Math.sin(a), T0 = (q - 0.5) * 0.9, nx = c - d * T0, nz = d + c * T0;
-      const l = r * (low() ? 1.02 : 0.62) * (0.75 + 0.5 * p), w = l * 0.27, X = cx + c * s * r * 0.55, Y = cy + y * h * 0.72, Z = cz + d * s * r * 0.55, up = y > 0.5 ? 0.34 : 0.2, v = (0.8 + 0.45 * q) * (0.92 + 0.22 * y), lt = base.map(e => e * v), tp = [lt[0] * 1.28, lt[1] * 1.18, lt[2] * 1.15], n = [c * 0.45, 0.8, d * 0.45];
+      const e = lobe(a), l = r * (low() ? 1.02 : 0.56) * (0.75 + 0.5 * p), w = l * (fine ? 0.36 : 0.27), X = cx + c * s * r * 0.62 * e, Y = cy + y * h * 0.72 * (0.4 + 0.6 * e), Z = cz + d * s * r * 0.62 * e, up = y > 0.5 ? 0.34 : 0.2, v = (0.8 + 0.45 * q) * (0.92 + 0.22 * y), lt = base.map(e => e * v), tp = [lt[0] * 1.28, lt[1] * 1.18, lt[2] * 1.15], n = [c * 0.45, 0.8, d * 0.45], nr = (t, o) => fine ? [c * (100 + 40 * t), 200 + 50 * o, d * (100 + 40 * t)] : n, n0 = nr(0, 0), n1 = nr(0.5, 1), n2 = nr(0.5, -1), n3 = nr(1, 0);   // (fine: the way along the leaf and across it in its normal's length, for its cut: materials)
       const at = (t, u, o) => [X + nx * l * t - nz * o, Y + u * l, Z + nz * l * t + nx * o], a0 = at(-0.1, 0, 0), a1 = at(0.45, up, w), a2 = at(0.45, up, -w), a3 = at(1, up - 0.42, 0), l0 = lt.map(e => e * 0.7);
-      triON(a0, a1, a2, n, n, n, un, l0, lt, lt); triON(a1, a3, a2, n, n, n, un, lt, tp, lt); }
+      triON(a0, a1, a2, n0, n1, n2, un, l0, lt, lt); triON(a1, a3, a2, n1, n3, n2, un, lt, tp, lt); }
   };
   const isRim = (c, r) => Math.abs(r[0] - c[0] * 0.9 - 0.05) + Math.abs(r[1] - c[1] * 0.9 - 0.07) + Math.abs(r[2] - c[2] * 0.9 - 0.03) < 1e-6;
+  // their pebbles (lumps of the same twenty faces, under 0.62 m) lay in the grass in heaps of even brown balls: a part of them left out, the others smaller, sunk in and of the ground's own colour
+  const drobir = (F) => { const c = F[0][4]; let r = 0; for (const f of F) for (let q = 0; q < 3; q++) r = Math.max(r, Math.hypot(f[q][0] - c[0], f[q][2] - c[2])); if (r > 0.62) return;
+    const h = API.rpHash(Math.round(c[0] * 9), Math.round(c[2] * 9)); if (h < 0.5) { F.length = 0; return; } const k = (0.45 + 0.4 * h) * Math.min(1, 0.35 / r), t = API.plGCol(c[0], c[2]);
+    for (const f of F) { for (let q = 0; q < 3; q++) f[q] = [c[0] + (f[q][0] - c[0]) * k, c[1] + (f[q][1] - c[1]) * k - r * 0.25, c[2] + (f[q][2] - c[2]) * k]; f[3] = f[3].map((v, i) => lerp(v, t[i] * API.pkGMean * 0.9, 0.5)); } };
   const softly = (build) => function (k) {
     const seen = new Set(), B = new Map(), Ch = API.Chunks, S0 = k.scen;
     const soft = (g) => { if (seen.has(g)) return g; seen.add(g); const triO = g.triO, triO1 = (...f) => triO.apply(g, f), triON1 = (...f) => g.triON(...f); let F = [];
@@ -416,7 +445,7 @@
         if (!cb && inn && !uv.length) {   // (a lump of twenty faces round one middle: green, a bush; else as it is)
           if (F.length && F[0][4] !== inn) g.izlij();
           F.push([a, b, c, col, inn]); if (F.length < 20) return;
-          const lump = F.every(f => f[3][1] > f[3][0] * 1.12 && f[3][1] > f[3][2] * 1.2); if (lump) { const G = F; F = []; leafBush(triO1, triON1, G); } else g.izlij();
+          const lump = F.every(f => f[3][1] > f[3][0] * 1.12 && f[3][1] > f[3][2] * 1.2); if (lump) { const G = F; F = []; leafBush(triO1, triON1, G); } else { if (F.every(f => f[4] === F[0][4])) drobir(F); g.izlij(); }
           return; }
         if (!(cb && cb === cc && isRim(col, cb))) return triO.call(this, a, b, c, col, inn, cb, cc, ...uv);
         const key = Math.floor(a[0] / 600) + ',' + Math.floor(a[2] / 600); let q = B.get(key); if (!q) B.set(key, q = { P: [], C: [] });
@@ -443,20 +472,29 @@
   // Palau 2012, the census: houses of concrete blocks or on concrete foundations under metal roofs (docs/proge/koror.md, »Peti krog«)
   const FP = L.stavbe5 = [];   // (the footprints of the halls and of the park's houses: { x, z, L, W, ang, y0, y1 }, js/world-koror.js and js/world-realizem15-koror.js)
   L.snov = (g, n, len) => { for (let i = Math.max(0, g.N.length - n * 9); i < g.N.length; i++) g.N[i] *= len; };   // (the last n triangles of g)
-  const K5 = ['float k5H( vec2 p ) { return fract( sin( dot( mod( p, 289.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }',
+  // (where the camera is: three.js r128 does not give a Lambert material its cameraPosition, which stays zero; the view's matrix it does)
+  const K5 = ['vec3 k5C() { return - vec3( dot( viewMatrix[ 0 ].xyz, viewMatrix[ 3 ].xyz ), dot( viewMatrix[ 1 ].xyz, viewMatrix[ 3 ].xyz ), dot( viewMatrix[ 2 ].xyz, viewMatrix[ 3 ].xyz ) ); }',
+    'float k5H( vec2 p ) { return fract( sin( dot( mod( p, 289.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }',
     'float k5N( vec2 p ) { vec2 i = floor( p ), f = p - i; f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( k5H( i ), k5H( i + vec2( 1.0, 0.0 ) ), f.x ), mix( k5H( i + vec2( 0.0, 1.0 ) ), k5H( i + 1.0 ), f.x ), f.y ); }',
     // the grass: blades and tufts from close by, dry and lush patches, worn spots of sandy earth; its mean stays the colour given
-    'vec3 k5G( vec3 c, vec2 p, float d ) { float a = k5N( p * 7.0 ), b = k5N( p * vec2( 2.1, 2.4 ) + 7.0 ), t = k5N( p * 0.62 + 3.0 ), w = k5N( p * 0.17 + 11.0 ), n = 1.0 - smoothstep( 25.0, 70.0, d );',
-    '  c *= 1.0 + n * 0.55 * ( a - 0.5 ) + 0.5 * ( b - 0.5 ) * ( 0.4 + 0.6 * n );',
+    'vec3 k5G( vec3 c, vec2 p, float d ) { float a = k5N( p * 7.0 ), b = k5N( p * vec2( 2.1, 2.4 ) + 7.0 ), t = k5N( p * 0.62 + 3.0 ), w = k5N( p * 0.17 + 11.0 ), n = 1.0 - smoothstep( 32.0, 100.0, d );',
+    '  c *= 1.0 + n * 0.46 * ( a - 0.5 ) + 0.42 * ( b - 0.5 ) * ( 0.4 + 0.6 * n );',
     '  c = mix( c, dot( c, vec3( 0.3, 0.55, 0.15 ) ) * vec3( 1.2, 1.12, 0.66 ), 0.5 * smoothstep( 0.45, 0.8, 0.5 * t + 0.3 * w + 0.2 * b ) );',
-    '  c = mix( c, c * vec3( 0.5, 0.74, 0.46 ), 0.6 * smoothstep( 0.46, 0.76, 0.45 * k5N( p * 0.31 + 23.0 ) + 0.3 * b + 0.25 * a ) );',
+    '  c = mix( c, c * vec3( 0.56, 0.78, 0.5 ), 0.55 * smoothstep( 0.44, 0.8, 0.45 * k5N( p * 0.31 + 23.0 ) + 0.3 * b + 0.25 * a ) );',
     '  return mix( c, vec3( 0.43, 0.37, 0.26 ) * ( 0.8 + 0.4 * a ), 0.7 * smoothstep( 0.7, 0.8, 0.55 * k5N( p * 0.5 + 41.0 ) + 0.3 * k5N( p * 1.7 + 5.0 ) + 0.15 * a ) ); }'].join('\n');
+  // a leaf (t along it, o across it, i its number) cut into leaflets that sweep towards its tip, each of its own shade; x < 0: between two of them
+  const K7 = 'vec2 k7F( float t, float o, float i ) { float e = abs( o ) / max( min( t * 2.0, 2.0 - 2.0 * t ), 0.05 ), q = t * 6.0 - e * 1.3 + ( o > 0.0 ? 0.5 : 0.0 ) + i * 0.37, f = abs( fract( q ) - 0.5 ) * 2.0, w = 1.04 - 0.8 * e * e;' +
+    ' return vec2( e < 0.14 ? 1.0 : w - f, ( 0.74 + 0.5 * k5H( vec2( floor( q ), i + step( 0.0, o ) ) ) ) * ( 1.0 - 0.3 * f * e ) * ( 1.0 + 0.2 * ( 1.0 - smoothstep( 0.05, 0.14, e ) ) ) ); }' +
+    // the heart of a crown or a bush (seen from above it is most of it): four layers of such leaves lying over each other, a leaf in each cell turned its own way, the upper ones lighter, dark between them
+    ' vec3 k7C( vec3 c, vec3 p, float s ) { vec2 u = ( p.xz + p.y * vec2( 0.8, 0.55 ) ) * s; float m = 0.5; for ( int i = 0; i < 4; i ++ ) { float j = float( i ), a = j * 0.9; vec2 q = mat2( cos( a ), sin( a ), - sin( a ), cos( a ) ) * u + j * 7.3, k = floor( q ), f = q - k - 0.5;' +
+    ' float h = k5H( k + j * 31.0 ), b = h * 6.2832, t = dot( f, vec2( cos( b ), sin( b ) ) ) / 0.96 + 0.5, o = dot( f, vec2( - sin( b ), cos( b ) ) ) / 0.27; if ( t > 0.0 && t < 1.0 && abs( o ) < min( t * 2.0, 2.0 - 2.0 * t ) ) { vec2 g = k7F( t, o, h * 40.0 ); if ( g.x > 0.0 ) m = g.y * ( 0.95 + 0.26 * j ) * ( 0.75 + 0.5 * t ); } }' +
+    ' return c * m * vec3( 1.0 + 0.12 * m, 1.0, 1.0 ); }';
   const wrap = (m, id, vs, fs, vd, fd) => { const build = m.onBeforeCompile, key = m.customProgramCacheKey;
     m.onBeforeCompile = function (sh, r) { if (build) build.call(this, sh, r);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + vd).replace('#include <project_vertex>', vs + '\n#include <project_vertex>');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + fd + '\n' + K5).replace('#include <color_fragment>', '#include <color_fragment>\n' + fs); };
-    m.customProgramCacheKey = function () { return key.call(this) + '|k5' + id; }; m.needsUpdate = true; };
-  const TRAVA = 'float d = length( vec3( k5Q.x, cameraPosition.y - 11.0, k5Q.y ) - cameraPosition );';
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + fd + '\n' + K5 + '\n' + K7).replace('#include <color_fragment>', '#include <color_fragment>\n' + fs); };
+    m.customProgramCacheKey = function () { return key.call(this) + '|k5' + id; }; m.extensions = Object.assign({}, m.extensions, { derivatives: true }); m.needsUpdate = true; };
+  const TRAVA = 'float d = length( vec3( k5Q.x, k5C().y - 11.0, k5Q.y ) - k5C() );';
   // the verges: a mown strip by the road, from ~2 to 5 m off the asphalt with a ragged edge over into the ground's own colour (k5T, exactly the terrain's where the
   // verge sinks into it). fine (above NIZKA): grass instead of an even green, sandy grit and crumbs along the asphalt's edge with the grass growing over it
   function bankine(k, fine) {
@@ -467,7 +505,7 @@
       // (the narrow lip where the verge dips under the ground is lit as the level ground beside it: else a dark thread along the whole road)
       for (let i = 0; i < p.count; i++) { const a = N.getX(i) * 0.25, b = N.getY(i) * 0.25 + 0.75, c = N.getZ(i) * 0.25, l = Math.hypot(a, b, c) || 1; N.setXYZ(i, a / l, b / l, c / l); } N.needsUpdate = true;
       o.geometry.setAttribute('k5E', new THREE.BufferAttribute(e, 4)); nv += p.count; G.add(m); });
-    const rob = (fine ? 'c = mix( c, k5T.rgb,' : 'c = mix( c, k5T.rgb * clamp( 1.15 * c.g / max( vColor.g, 0.02 ), 0.6, 1.3 ),') + ' max( smoothstep( 1.6, 4.4, k5T.w + 3.2 * ( 0.6 * k5N( p * 0.42 + 2.0 ) + 0.4 * k5N( p * 1.7 ) - 0.5 ) ), smoothstep( 3.6, 4.8, k5T.w ) ) );';
+    const rob = (fine ? 'c = mix( c, k5T.rgb,' : 'c = mix( c, k5T.rgb * clamp( 1.15 * c.g / max( vColor.g, 0.02 ), 0.6, 1.3 ),') + ' max( smoothstep( 1.1, 3.9, k5T.w + 3.4 * ( 0.6 * k5N( p * 0.42 + 2.0 ) + 0.4 * k5N( p * 1.7 ) - 0.5 ) ), smoothstep( 3.6, 4.8, k5T.w ) ) );';
     for (const m of G) wrap(m, fine ? 'b' : 'c', 'k5Q = ( modelMatrix * vec4( transformed, 1.0 ) ).xz; k5T = k5E;', '{ vec2 p = k5Q; vec3 c = diffuseColor.rgb; ' + (fine ? [TRAVA + ' float a = k5N( p * 6.0 ), b = k5N( p * 1.4 + 17.0 ); ' + rob,
       '  if ( c.g > c.r * 1.02 ) c = k5G( c, p, d );',
       '  else c *= 0.84 + 0.32 * a;',
@@ -505,8 +543,11 @@
       for (const i of I) for (let q = i; q < i + 9; q += 3) { const v = V.get(Math.round(p[q] * 50) + ',' + Math.round(p[q + 1] * 50) + ',' + Math.round(p[q + 2] * 50)), l = Math.hypot(v[0], v[1], v[2]) || 1, l1 = Math.hypot(N[q], N[q + 1], N[q + 2]) || 1;
         const a = N[q] / l1 * 0.3 + v[0] / l * 0.7, b = N[q + 1] / l1 * 0.3 + v[1] / l * 0.7, c = N[q + 2] / l1 * 0.3 + v[2] / l * 0.7, m = 40 / (Math.hypot(a, b, c) || 1); N[q] = a * m; N[q + 1] = b * m; N[q + 2] = c * m; }
       n.skal += I.length; }
-    wrap(k.matV, 's', 'k5V = normal;', ['float k5M = length( k5V );', 'if ( k5M > 1.5 ) {',
-      '  vec3 n = k5V / k5M, p = vOuW, c = diffuseColor.rgb; float d = length( p - cameraPosition ), g = dot( c, vec3( 0.3, 0.55, 0.15 ) );',
+    wrap(k.matV, 's', 'k5V = normal;', ['float k5M = length( k5V );', 'if ( k5M > 90.0 ) { float d = length( vOuW - k5C() ), n = 1.0 - smoothstep( 45.0, 90.0, d ); vec2 f = k7F( clamp( ( length( k5V.xz ) - 100.0 ) / 40.0, 0.0, 1.0 ), ( k5V.y - 200.0 ) / 50.0, floor( atan( k5V.z, k5V.x ) * 20.0 ) );',
+      '  if ( f.x < 0.0 && n > 0.3 ) discard; diffuseColor.rgb *= mix( 1.0, f.y, n );',
+      '} else if ( k5M > 55.0 ) { float n = 1.0 - smoothstep( 50.0, 100.0, length( vOuW - k5C() ) ); if ( n > 0.0 ) diffuseColor.rgb = mix( diffuseColor.rgb, k7C( diffuseColor.rgb * 1.5, vOuW, 2.1 ), n );',
+      '} else if ( k5M > 1.5 ) {',
+      '  vec3 n = k5V / k5M, p = vOuW, W = fwidth( vOuW ), c = diffuseColor.rgb; float d = length( p - k5C() ), g = dot( c, vec3( 0.3, 0.55, 0.15 ) );',
       '  if ( k5M > 8.0 ) {',   // rock by the road: rough, cracked, stained red by the soil over it at its sides and foot, moss and small plants on what faces up
       '    vec2 u = abs( n.x ) > abs( n.z ) ? p.zy : p.xy; u = mix( u, p.xz, smoothstep( 0.5, 0.8, n.y ) ); float a = k5N( u * 1.1 ), b = k5N( u * 4.3 + 3.0 ), e = k5N( u * 13.0 ), f = 1.0 - smoothstep( 25.0, 70.0, d ), r = abs( k5N( u * 0.9 + 0.5 * b ) - 0.5 );',
       '    c *= 0.7 + 0.4 * a + 0.36 * b + 0.14 * f * ( e - 0.5 );',
@@ -516,12 +557,13 @@
       '  } else if ( k5M < 2.95 ) {',   // the sheets of the roof (0.9 m broad, 2.6 m long, each with its own fading), their ribs, laps and screws' rust, streaks of rust and dirt down the slope
       '    vec2 h = normalize( n.xz + vec2( 0.00001 ) ); float u = dot( p.xz, vec2( -h.y, h.x ) ), v = dot( p.xz, h ) / max( n.y, 0.3 ), w = ( k5M - 2.0 ) / 0.9, q = u / 0.9, i = floor( q ), r = v / 2.6 + 0.5 * mod( i, 2.0 ), f = 1.0 - smoothstep( 40.0, 90.0, d );',
       '    c = mix( c, vec3( g ) * vec3( 1.12, 1.08, 1.02 ) + 0.03, 0.12 + 0.4 * w * k5N( p.xz * 0.45 ) );',
-      '    c *= 0.93 + 0.13 * k5H( vec2( i, floor( r ) ) );',
-      '    float e = abs( fract( u / 0.3 ) - 0.5 ) * 2.0; c *= 1.0 + f * ( 0.2 * smoothstep( 0.62, 0.8, e ) - 0.3 * smoothstep( 0.4, 0.62, e ) * ( 1.0 - smoothstep( 0.62, 0.8, e ) ) );',
-      '    c *= 1.0 - f * 0.34 * smoothstep( 0.955, 0.985, fract( r ) );',
+      '    c *= 0.965 + 0.07 * k5H( vec2( i, floor( r ) ) );',
+      '    float e = abs( fract( u / 0.45 ) - 0.5 ) * 2.0; c *= 1.0 + f * ( 1.0 - smoothstep( 0.18, 0.5, dot( W.xz, abs( h.yx ) ) / 0.45 ) ) * ( 0.2 * smoothstep( 0.62, 0.8, e ) - 0.3 * smoothstep( 0.4, 0.62, e ) * ( 1.0 - smoothstep( 0.62, 0.8, e ) ) );',
+      '    c *= 1.0 - f * 0.2 * smoothstep( 0.965, 0.985, fract( r ) );',
       '    float s = k5N( vec2( u * 2.6, v * 0.28 ) ), t = k5N( p.xz * 0.6 + 9.0 );',
-      '    c *= 1.0 - 0.22 * smoothstep( 0.5, 0.85, s );',
-      '    c = mix( c, vec3( 0.36, 0.19, 0.1 ) * ( 0.75 + 0.5 * s ), ( 0.3 + 0.5 * w ) * smoothstep( 0.7 - 0.2 * w, 1.0 - 0.2 * w, 0.5 * s + 0.35 * t + 0.15 * k5N( p.xz * 5.0 ) ) );',
+      '    c *= 1.0 - 0.13 * smoothstep( 0.5, 0.85, s ); c *= 0.94 + 0.12 * k5N( p.xz * 0.8 + 21.0 );',
+      '    c = mix( c, vec3( 0.36, 0.19, 0.1 ) * ( 0.75 + 0.5 * s ), ( 0.25 + 0.4 * w ) * smoothstep( 0.74 - 0.12 * w, 0.92 - 0.12 * w, 0.42 * k5N( vec2( u * 5.2, v * 0.55 + 3.0 ) ) + 0.4 * t + 0.18 * k5N( p.xz * 6.0 ) ) );',
+      '    c = mix( c, vec3( 0.34, 0.2, 0.12 ), 0.3 * w * f * smoothstep( 0.84, 0.98, fract( r ) ) * step( 0.45, k5H( vec2( i, floor( r ) + 7.0 ) ) ) );',
       '  } else if ( k5M < 3.95 ) {',   // the painted wall: patchy, dark and damp at its foot, streaks under the eaves, the mildew of the wet tropics
       '    float h = ( k5M - 3.0 ) / 0.9 * 20.0 - 10.0, u = dot( p.xz, vec2( -n.z, n.x ) ), a = k5N( vec2( u, p.y ) * 1.3 ), b = k5N( vec2( u * 3.1, p.y * 0.35 ) ), f = 1.0 - smoothstep( 40.0, 90.0, d );',
       '    c *= 0.9 + 0.2 * a;',
@@ -533,12 +575,23 @@
       '    c *= ( 0.7 + 0.5 * a ) * ( 0.84 + 0.32 * b );',
       '    c = mix( c, vec3( 0.1, 0.12, 0.07 ) * ( 0.7 + 0.6 * b ), 0.88 * ( 1.0 - smoothstep( 0.05, 0.24, t ) ) );',
       '  } else if ( k5M < 4.8 ) c *= 0.82 + 0.3 * k5N( p.xz * 1.6 ) - 0.2 * smoothstep( 0.6, 0.9, k5N( p.xz * 0.5 + 3.0 ) );',
-      '  else if ( c.g > c.r * 1.03 ) c = k5G( c, p.xz, d ); else c *= 0.8 + 0.4 * k5N( p.xz * 3.0 );',
+      '  else if ( c.g > c.r * 1.03 ) c = k5G( mix( c, g * vec3( 1.1, 1.02, 0.6 ), 0.4 ) * 0.92, p.xz, d ); else c *= 0.8 + 0.4 * k5N( p.xz * 3.0 );',
       '  diffuseColor.rgb = c; }'].join('\n'), 'varying vec3 k5V;', 'varying vec3 k5V;');
     n.bankina = bankine(k, true);
     // the ground beyond them: the same grass in the same places of the world (no edge of the verge left to see), on the flat and the gentle slopes
     wrap(k.tMat, 't', 'k5Q = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;', ['if ( vSteep < 1.5 ) { vec3 c = diffuseColor.rgb;',
-      '  if ( c.g > c.r * 1.02 ) { ' + TRAVA + ' diffuseColor.rgb = mix( c, k5G( c, k5Q, d ), 1.0 - vSteep ); } }'].join('\n'), 'varying vec2 k5Q;', 'varying vec2 k5Q;');
+      '  if ( c.g > c.r * 1.02 ) { ' + TRAVA + ' diffuseColor.rgb = mix( c, k5G( c, k5Q, d ), 1.0 - vSteep ); }',
+      // the bare yards of sand and coral gravel round the houses: trodden paler ways, damp and dirty patches, and grass coming in from the sides in tufts
+      '  else if ( c.r > c.b * 1.12 ) { ' + TRAVA + ' vec2 p = k5Q; float a = k5N( p * 5.0 ), b = k5N( p * 1.3 + 13.0 ), e = k5N( p * 0.32 + 31.0 ), w = k5N( p * 0.11 + 5.0 ), r = abs( k5N( p * 0.075 + 0.35 * e ) - 0.5 );',
+      '    c *= 0.72 + 0.26 * b + 0.2 * a; c = mix( c, c * vec3( 0.68, 0.64, 0.56 ), 0.75 * smoothstep( 0.45, 0.75, 0.6 * e + 0.4 * b ) ); c = mix( c, c * 1.22, 0.7 * ( 1.0 - smoothstep( 0.02, 0.09, r ) ) );',
+      '    c = mix( c, k5G( vec3( 0.23, 0.32, 0.13 ), p, d ), 0.92 * smoothstep( 0.5, 0.6, 0.45 * w + 0.35 * e + 0.2 * b + 0.12 * ( a - 0.5 ) + 0.1 * smoothstep( 0.05, 0.2, r ) - 0.06 ) );',
+      '    diffuseColor.rgb = mix( c, diffuseColor.rgb, vSteep ); } }'].join('\n'), 'varying vec2 k5Q;', 'varying vec2 k5Q;');
+    // the leaves of the trees and of the scrub (their marks: leafMarks), cut into leaflets from close by
+    const TM = new Set(); k.root.traverse((o) => { if (o.isInstancedMesh && o.geometry.attributes.k7L) TM.add(o.material); });
+    for (const m of TM) wrap(m, 'l', 'k7V = k7L;', ['if ( k7V.z > 0.5 ) { float n = 1.0 - smoothstep( 50.0, 100.0, length( vOuW - k5C() ) ); vec2 f = k7F( clamp( k7V.x, 0.0, 1.0 ), k7V.y, floor( k7V.z + 0.5 ) );',
+      '  if ( f.x < 0.0 && n > 0.3 ) discard; diffuseColor.rgb *= mix( 1.0, f.y, n ); }',
+      'else if ( k7V.z < - 0.5 ) { float n = 1.0 - smoothstep( 70.0, 130.0, length( vOuW - k5C() ) ); if ( n > 0.0 ) diffuseColor.rgb = mix( diffuseColor.rgb, k7C( diffuseColor.rgb, vOuW, 1.15 ), n ); }'].join('\n'), 'attribute vec3 k7L;\nvarying vec3 k7V;', 'varying vec3 k7V;');
+    n.listi = TM.size;
     k.out.snovi5 = { ...n, stavbe: all.length };
   }
 
