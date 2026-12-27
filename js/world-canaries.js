@@ -426,6 +426,7 @@
   const farOff = (m, d) => { if (m) { m.geometry.computeBoundingSphere(); FARS.push([m, m.geometry.boundingSphere, d]); } };
   function band(addM, verge, skip, village, hill) {
     if (!bandM) bandM = new THREE.MeshLambertMaterial({ map: API.vrGritTex(), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    closeUp(bandM, { scale: 1.3, rag: 0, gain: 1.1 });
     const i0 = Math.ceil(T.idx((T.startS || 0) + 20) / 2) * 2, i1 = T.idx((T.finishS || T.len) - 20), part = Math.round(260 / T.ds / 2) * 2, up = [0, 1, 0];
     const wet = [0, 0], prev = [null, null], pl = [null, null];   // (wet: how much of a ditch there is, per side, eased in and out over some 10 m)
     for (let p0 = i0; p0 < i1; p0 += part) { const g = new API.GB(true, true);
@@ -494,7 +495,7 @@
     // (meshes of their own, one to 65 m, no shadow, not drawn past 95 m, where a blade is under a pixel: in the scenery's chunks they came to 140 thousand vertices in view, half of them in the shadow pass)
     // (round 4: the band's bush, ferns and tall grass and the banks' low plants in them too, for the same reason; drawn to 120 m)
     const FG = new Map(), low = (s) => { const p = Math.floor(s / 65); let g = FG.get(p); if (!g) FG.set(p, g = new API.GB()); return g; }; let fg = null;
-    if (!tuftM) tuftM = new THREE.MeshLambertMaterial({ vertexColors: true });
+    if (!tuftM) { tuftM = new THREE.MeshLambertMaterial({ vertexColors: true }); closeUp(tuftM, { scale: 1.1, rag: 0, gain: 1.4 }); }
     if (verge && addM) for (let s = s0 + 25; s < sF - 25; s += 0.7) for (const side of [-1, 1]) {
       fg = low(s);
       const i = T.idx(s), ed = T.wa ? T.wa[i] : T.w, w = (side > 0 ? T.br[i] : T.bl[i]) - ed; if (w < 1.7) continue;
@@ -637,12 +638,110 @@
     st.piers++;
   }
 
+  /* ---- round 5: the materials from close up (docs/proge/canaries.md). The crowns, the low growth, the houses and the rock are plain
+     coloured faces; here their materials get a pattern in the fragment shader, out of one small picture made in memory: overlapping
+     leaves with a midrib and dark gaps (R), the grain of rock, earth and plaster (G), bark and weathered wood (B), stains and rust (A).
+     Laid by the place in the world (no UVs, no vertices, no draw calls), it fades with the distance by its mip levels, each channel's
+     mean 0.5 leaving the colour as it was. In the rain everything darkens a little and the faces turned to the sky shine in its colour
+     (the wetness out of the material's own colour, which Render dims with the water on the road: userData.wet) ---- */
+  let leafT = null;
+  const leafTex = () => {
+    if (leafT) return leafT;
+    const N = 256, F = N * N, R = rng(5605), px = new Uint8Array(F * 4), L = new Float32Array(F).fill(0.05), W = (a) => ((a % N) + N) % N;
+    const noise = (nx, ny, seed) => { const q = rng(seed), V = Array.from({ length: nx * ny }, () => q()); return (x, y) => { const u = x / N * nx, v = y / N * ny, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, s = a * a * (3 - 2 * a), r = b * b * (3 - 2 * b), g = (m, n) => V[(n % ny) * nx + m % nx];
+      return (g(i, j) * (1 - s) + g(i + 1, j) * s) * (1 - r) + (g(i, j + 1) * (1 - s) + g(i + 1, j + 1) * s) * r; }; };
+    for (let k = 0; k < 400; k++) {   // the leaves, the later over the earlier and lighter: the lower ones in the shade
+      const cx = R() * N, cy = R() * N, an = R() * TAU, len = 15 + R() * 13, wd = len * (0.42 + R() * 0.2), c = Math.cos(an), s = Math.sin(an), lit = 0.2 + 0.62 * (k / 400) + R() * 0.2, m = Math.ceil(len) + 2;
+      for (let dy = -m; dy <= m; dy++) for (let dx = -m; dx <= m; dx++) {
+        const u = (dx * c + dy * s) / len, v = (-dx * s + dy * c) / wd; if (u < -1 || u > 1) continue;
+        const e = Math.abs(v) / Math.max(0.02, (1 - u * u) * (1 - 0.3 * u)); if (e > 1.12) continue;
+        const o = W(Math.round(cy + dy)) * N + W(Math.round(cx + dx));
+        L[o] = e > 1 ? L[o] * 0.45 : lit * (v > 0 ? 1.1 : 0.82) * (1 - 0.3 * e * e) * (Math.abs(v) < 0.09 ? 1.3 : 1) * (0.92 + 0.12 * Math.sin((u * 5 + Math.abs(v) * 2) * TAU));
+      } }
+    const g1 = noise(16, 16, 11), g2 = noise(48, 48, 12), g3 = noise(128, 128, 13), b1 = noise(40, 5, 14), b2 = noise(110, 12, 15), a1 = noise(5, 5, 16), a2 = noise(14, 14, 17), a3 = noise(40, 40, 18);
+    const ch = [L, new Float32Array(F), new Float32Array(F), new Float32Array(F)];
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const o = y * N + x, cr = Math.abs(g1(x, y) - 0.5);
+      ch[1][o] = 0.3 * g1(x, y) + 0.4 * g2(x, y) + 0.45 * g3(x, y) - (cr < 0.035 ? 0.3 : 0); ch[2][o] = 0.55 * b1(x, y) + 0.45 * b2(x, y); ch[3][o] = 0.5 * a1(x, y) + 0.32 * a2(x, y) + 0.18 * a3(x, y); }
+    ch.forEach((A, q) => { let s = 0, d = 0; for (const v of A) s += v; s /= F; for (const v of A) d += (v - s) * (v - s); const k = 0.2 / Math.sqrt(d / F); for (let o = 0; o < F; o++) px[o * 4 + q] = Math.max(0, Math.min(255, (0.5 + (A[o] - s) * k) * 255)); });
+    const mk = () => new THREE.DataTexture(px, N, N, THREE.RGBAFormat); leafT = API.ownRnd ? API.ownRnd(mk) : mk();
+    leafT.wrapS = leafT.wrapT = THREE.RepeatWrapping; leafT.minFilter = THREE.LinearMipmapLinearFilter; leafT.magFilter = THREE.LinearFilter; leafT.generateMipmaps = true; leafT.anisotropy = 1; leafT.needsUpdate = true;
+    return leafT;
+  };
+  // the kinds of the houses' faces (the attribute aCa of the scenery's chunks; 0: by the colour, green for leaves, the rest rock, earth, bark)
+  const K_TIN = 1,   // (1 to 1.4: how much of the sheet has rusted, each roof its own)
+     K_WOOD = 2, K_BLOCK = 3, K_LOUV = 4;
+  function mark(g, n0, kind) {
+    if (!g.caK) { g.caK = [];
+      g.geometry = function () { const geo = API.GB.prototype.geometry.call(this), A = new Float32Array(this.P.length / 3); for (const [a, b, k] of this.caK) A.fill(k, a, b); geo.setAttribute('aCa', new THREE.BufferAttribute(A, 1)); return geo; }; }
+    g.caK.push([n0, g.P.length / 3, kind]); return g.P.length / 3;
+  }
+  // o.scale: metres of one picture on leaves; o.rag: how ragged the edges of the crowns; o.gain: the leaves' contrast; o.kinds: has aCa
+  function closeUp(m, o) {
+    if (!m || m.userData.caUp) return; m.userData.caUp = true; m.userData.wet = true;
+    const prev = m.onBeforeCompile, key = m.customProgramCacheKey() + '|ca' + JSON.stringify(o), D = { value: leafTex() };
+    m.onBeforeCompile = (sh, r) => {
+      prev.call(m, sh, r); sh.uniforms.caT = D;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCaP;\nvarying vec4 vCaN;' + (o.kinds ? '\nattribute float aCa;\nvarying float vCaK;' : ''))
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvec4 caW = vec4( transformed, 1.0 );\nvec3 caN = objectNormal;\n#ifdef USE_INSTANCING\ncaW = instanceMatrix * caW;\ncaN = mat3( instanceMatrix ) * caN;\n#endif\n' +
+          'vCaP = ( modelMatrix * caW ).xyz;\nvCaN = vec4( normalize( mat3( modelMatrix ) * caN ), dot( normalize( transformedNormal ), normalize( - mvPosition.xyz ) ) );' + (o.kinds ? '\nvCaK = aCa;' : ''));
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D caT;\nvarying vec3 vCaP;\nvarying vec4 vCaN;' + (o.kinds ? '\nvarying float vCaK;' : '') + '\nfloat caGloss = 0.0;')
+        .replace('#include <color_fragment>', `#include <color_fragment>
+  {   // (one read of the picture for a pixel, outside the branches: where it is read is chosen first)
+    float caWet = clamp( ( 1.0 - diffuse.r ) / 0.36, 0.0, 1.0 ), caUp = clamp( vCaN.y, 0.0, 1.0 );
+    vec3 caC = diffuseColor.rgb / max( diffuse, vec3( 0.2 ) ), caA = abs( vCaN.xyz );
+    vec2 caQ = caA.y > max( caA.x, caA.z ) * 0.8 ? vCaP.xz : caA.x > caA.z ? vCaP.zy : vCaP.xy;
+    float caG = smoothstep( 0.0, 0.05, caC.g - max( caC.r, caC.b ) * 1.02 );
+    vec2 caO = caG > 0.5 ? caQ * ${(1 / o.scale).toFixed(4)} : caUp > 0.35 ? caQ * 0.45 : vec2( ( vCaP.x + vCaP.z ) * 0.7, vCaP.y * 0.28 );
+${o.kinds ? `    float caH = caA.x > caA.z ? vCaP.z : vCaP.x, caU = 0.0, caV = 0.0;
+    if ( vCaK > 0.5 ) {
+      vec2 caE = normalize( vec2( vCaN.z, - vCaN.x ) + 1e-4 ); caU = dot( vCaP.xz, caE ); caV = dot( vCaP.xz, vec2( caE.y, - caE.x ) );
+      caO = vCaK < 1.5 ? vec2( caU * 0.42, caV * 0.07 ) : vCaK < 2.5 ? vec2( vCaP.y * 0.5, caH * 0.12 ) : caQ * 0.4;
+    }
+    float caFu = fwidth( caU / 0.24 ), caFy = fwidth( vCaP.y );
+` : ''}    vec4 caX = texture2D( caT, caO );
+${o.kinds ? `    if ( vCaK > 0.5 ) {
+      if ( vCaK < 1.5 ) {   // corrugated tin: the ribs down the slope, the sheets' laps, rust running down from them
+        float caF = 1.0 - smoothstep( 0.25, 0.8, caFu ), caR = sin( caU * 26.18 );
+        float caL = smoothstep( 0.06, 0.0, abs( fract( caU / 0.96 ) - 0.5 ) ) + 0.8 * smoothstep( 0.03, 0.0, abs( fract( caV / 2.1 ) - 0.5 ) );
+        float caRu = smoothstep( 1.02 - ( vCaK - 1.0 ) * 1.35, 1.2 - ( vCaK - 1.0 ) * 1.1, 0.06 + 0.72 * caX.a + 0.36 * caX.b + 0.12 * caL );
+        caC = mix( caC, vec3( 0.42, 0.2, 0.1 ) * ( 0.7 + 0.6 * caX.g ), caRu * 0.72 );
+        caC *= ( 1.0 + 0.3 * caR * caF ) * ( 1.0 - 0.35 * min( caL, 1.0 ) * ( 0.3 + 0.7 * caF ) ); caGloss = caWet * 0.75 * ( 0.75 + 0.25 * caR * caF );
+      } else if ( vCaK < 2.5 ) {   // painted boards: the shadow under each, the paint worn to the grey wood
+        float caB = fract( vCaP.y / 0.2 ), caF = 1.0 - smoothstep( 0.06, 0.18, caFy );
+        caC = mix( caC, vec3( 0.5, 0.47, 0.42 ), smoothstep( 0.68, 0.9, 0.5 * caX.b + 0.55 * caX.a ) * 0.6 );
+        caC *= 1.0 - caF * 0.42 * smoothstep( 0.72, 1.0, caB ) + caF * 0.1 * smoothstep( 0.2, 0.0, caB );
+        caC *= 0.8 + 0.4 * caX.a - 0.1 * caWet;
+      } else if ( vCaK < 3.5 ) {   // concrete and block: the joints, damp and moss
+        vec2 caB = vec2( caH / 0.42, vCaP.y / 0.21 ); caB.x += 0.5 * floor( mod( caB.y, 2.0 ) );
+        float caF = 1.0 - smoothstep( 0.063, 0.19, caFy ); vec2 caJ = abs( fract( caB ) - 0.5 );
+        caC *= ( 1.0 - 0.3 * caF * ( 1.0 - caUp ) * max( smoothstep( 0.44, 0.5, caJ.x ), smoothstep( 0.4, 0.5, caJ.y ) ) ) * ( 0.75 + 0.5 * caX.g );
+        caC = mix( caC, vec3( 0.24, 0.27, 0.17 ), smoothstep( 0.55, 0.85, caX.a ) * 0.6 ); caC *= 1.0 - 0.22 * caWet;
+      } else caC *= 1.0 - 0.45 * ( 1.0 - smoothstep( 0.04, 0.105, caFy ) ) * smoothstep( 0.45, 1.0, fract( vCaP.y / 0.11 ) );
+    } else
+` : ''}    if ( caG > 0.5 ) {   // leaves
+      if ( caX.r < ${o.rag.toFixed(3)} * ( 1.0 - smoothstep( 0.08, 0.6, abs( vCaN.w ) ) ) ) discard;
+      float caK = ( caX.r - 0.5 ) * ${o.gain.toFixed(2)} + ( caX.a - 0.5 ) * ${(o.gain * 0.35).toFixed(2)}, caM = clamp( caK, -1.0, 1.0 );
+      vec3 caD = caC * max( 0.2, 1.0 + caK ) * ( caM > 0.0 ? vec3( 1.0 + 0.14 * caM, 1.0 + 0.04 * caM, 1.0 - 0.21 * caM ) : vec3( 1.0 + 0.2 * caM, 1.0 + 0.04 * caM, 1.0 - 0.08 * caM ) );
+      caC = mix( caC, caD * ( 1.0 - 0.16 * caWet ), caG ); caGloss = caWet * caG * smoothstep( 0.45, 0.95, caX.r ) * ( 0.25 + 0.6 * caUp );
+    } else {   // rock, earth, bark
+      caC *= ( 1.0 + ( ( caUp > 0.35 ? caX.g : caX.b ) - 0.5 ) * 1.1 + ( caX.a - 0.5 ) * 0.4 ) * ( 1.0 - 0.28 * caWet ); caGloss = caWet * 0.4 * caUp;
+    }
+    diffuseColor.rgb = caC;
+  }`)
+        .replace('#include <fog_fragment>', '#ifdef USE_FOG\nfloat caZ = 1.0 - min( abs( vCaN.w ), 1.0 );\ngl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, clamp( caGloss * ( 0.16 + 0.5 * caZ * caZ * caZ ), 0.0, 0.6 ) );\n#endif\n#include <fog_fragment>');
+    };
+    m.customProgramCacheKey = () => key; m.extensions = { derivatives: true }; m.needsUpdate = true;
+  }
+
   LOOK.extra = ({ scen, root, out, excluded, onSide, verge, addM }) => {
     copingOff(root);
+    closeUp(out.matV, { scale: 2.2, rag: 0, gain: 1.5, kinds: 1 });
+    root.traverse(o => { if (o.isInstancedMesh && o.material.customProgramCacheKey() === 'ouCut') closeUp(o.material, { scale: 3, rag: 0.55, gain: 1.7 }); });
     const RL = rng(LOOK.seed + 71), G = (x, z) => caGround(x, z);
     for (const b of own) {
       const g = scen.get(b.x, b.z), c = Math.cos(b.ang), s = Math.sin(b.ang), at = (u, v) => [b.x + c * u - s * v, b.z + s * u + c * v];
       let lo = 1e9, hi = -1e9; for (const [u, v] of [[-b.L / 2, -b.W / 2], [b.L / 2, -b.W / 2], [b.L / 2, b.W / 2], [-b.L / 2, b.W / 2], [0, 0]]) { const [x, z] = at(u, v), y = G(x, z); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+      const kTin = K_TIN + 0.4 * hh(Math.round(b.x * 10), Math.round(b.z * 10)); let n0 = g.P.length / 3;   // (the kinds of the faces from here on: mark)
       const det = vrDist(b.x, b.z) < 260, piers = hi - lo > 0.7, y0 = hi + (piers ? 0.6 : 0.3);
       // the foot: on a slope the concrete piers and the floor's slab over them, on the level a low plinth
       if (piers) { st.piers++;
@@ -650,20 +749,21 @@
         for (const u of us) for (const v of [-b.W / 2 + 0.25, b.W / 2 - 0.25]) { const [x, z] = at(u, v), yg = G(x, z); box(g, x, yg - 0.3, z, 0.4, y0 - yg + 0.1, 0.4, b.ang, CONC, null, true); }
         box(g, b.x, y0 - 0.25, b.z, b.L, 0.25, b.W, b.ang, CONC);
       } else box(g, b.x, lo - 0.4, b.z, b.L, y0 - lo + 0.4, b.W, b.ang, CONC, null, true);
+      n0 = mark(g, n0, K_BLOCK);
       const wi = Math.floor(RL() * WALLS.length), wall = vary(WALLS[wi], RL, 0.05), shut = SHUT[(wi + 1 + Math.floor(RL() * (SHUT.length - 1))) % SHUT.length], tin = vary(TIN[Math.floor(RL() * TIN.length)], RL, 0.06);
       if (b.kind === 1) {   // a shed or a stall: walls of tin sheet, a lean-to roof
         const H = 2.3; box(g, b.x, y0, b.z, b.L, H, b.W, b.ang, vary([0.6, 0.6, 0.58], RL, 0.08), null, true);
         const A = at(-b.L / 2 - 0.3, -b.W / 2 - 0.4), B = at(b.L / 2 + 0.3, -b.W / 2 - 0.4), C = at(b.L / 2 + 0.3, b.W / 2 + 0.4), D = at(-b.L / 2 - 0.3, b.W / 2 + 0.4);
         g.quadO([A[0], y0 + H + 0.45, A[1]], [B[0], y0 + H + 0.45, B[1]], [C[0], y0 + H, C[1]], [D[0], y0 + H, D[1]], tin, [b.x, y0, b.z]);
-        st.houses++; continue;
+        mark(g, n0, kTin); st.houses++; continue;
       }
       // the side towards the road (the veranda's): the long side facing it
       const n = vrNear(b.x, b.z), vs = n.i >= 0 && (-s * (T.px[n.i] - b.x) + c * (T.pz[n.i] - b.z)) < 0 ? -1 : 1;
       const big = b.kind === 2 && b.L * b.W > 55, dv = b.W >= 5.5 ? Math.min(2.2, b.W * 0.3) : 0, Wc = b.W - dv, [ex, ez] = at(0, -vs * dv / 2);
       let yT = y0;
-      if (big) { box(g, ex, y0, ez, b.L, 2.8, Wc, b.ang, vary(BLOCK, RL, 0.04), null, true); yT += 2.8; }   // (a big house's block ground floor)
+      if (big) { box(g, ex, y0, ez, b.L, 2.8, Wc, b.ang, vary(BLOCK, RL, 0.04), null, true); n0 = mark(g, n0, K_BLOCK); yT += 2.8; }   // (a big house's block ground floor)
       box(g, ex, yT, ez, b.L, 2.7, Wc, b.ang, wall, null, true);
-      const yTop = yT + 2.7;
+      const yTop = yT + 2.7; n0 = mark(g, n0, K_WOOD);
       if (dv > 0) { st.verandas++;   // the veranda: its floor (upstairs over the block floor), the posts to the roof, the white railing
         const ve = vs * (b.W / 2 - 0.1), [vx, vz] = at(0, vs * (b.W / 2 - dv / 2));
         if (big) box(g, vx, yT - 0.2, vz, b.L, 0.2, dv, b.ang, CONC);
@@ -671,6 +771,7 @@
         for (let k = 0; k < np; k++) { const [x, z] = at(-b.L / 2 + 0.15 + k * (b.L - 0.3) / (np - 1), ve); box(g, x, y0, z, 0.16, yTop - y0, 0.16, b.ang, TRIM, null, true); }
         if (det) { const [x, z] = at(0, ve); box(g, x, yT + 0.05, z, b.L - 0.3, 0.85, 0.06, b.ang, TRIM, null, true); }
       }
+      n0 = g.P.length / 3;
       if (det) {   // the windows' louvred shutters (and the door onto the veranda): on the long sides and on the ends of the bigger houses
         const nw = Math.max(1, Math.floor(b.L / 3.2));
         for (const yy of big ? [y0 + 0.9, yT + 0.8] : [y0 + 0.8]) {
@@ -679,8 +780,9 @@
             box(g, x, door ? yy - 0.75 : yy, z, door ? 1.0 : 0.95, door ? 2.05 : 1.2, 0.06, b.ang, door ? DOOR : shut, null, true); }
           if (b.W > 5) for (const su of [-1, 1]) { const [x, z] = at(su * (b.L / 2 + 0.03), -vs * dv / 2); box(g, x, yy, z, 0.06, 1.2, 0.95, b.ang, shut, null, true); }
         }
+        n0 = mark(g, n0, K_LOUV);
       }
-      tinRoof(g, b.x, yTop, b.z, b.L + 0.8, b.W + 0.8, Math.min(Math.min(b.L, b.W), 10) * 0.3, b.ang, tin, RL, det);
+      tinRoof(g, b.x, yTop, b.z, b.L + 0.8, b.W + 0.8, Math.min(Math.min(b.L, b.W), 10) * 0.3, b.ang, tin, RL, det); mark(g, n0, kTin);
       st.houses++;
     }
     // the fishing boats on the beach of the bay: on the sand above the water (0.3-1.6 m above the sea), their bows up the beach

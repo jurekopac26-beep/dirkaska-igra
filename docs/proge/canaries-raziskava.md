@@ -39,3 +39,4 @@ Podatkovni viri so že v `README.md` pod »Zasluge«.
 - Zvok: vas in zaselek (`VAS`), zemljepisna širina 13,91° za murne in škržate (`PLACE`); morje in galebi iz `def.sea`.
 - Stranske ceste (21. 12. 2026): potek, vrsta in priključki so iz OSM. Kjer OSM nima `surface`, velja: ulice (`residential`, `unclassified`) asfalt, `service` beton, `track` zemlja, `footway`/`path` utrjena pot. Kjer nima `width`, je širina po vrsti ceste. Barva zemlje je približek (rdečerjava vulkanska glina); stožci zapore so po splošni praksi.
 - Videz, krog 4 (27. 12. 2026): vrste po virih zgoraj, delež, velikost in lege posameznih rastlin so približek. Bambus, liane in epifiti nimajo vira, zato jih ni.
+- Videz, krog 5 (27. 12. 2026): valovita pločevina z rjo, lesene deske, betonski bloki in polkna so splošno znanje o hišah na otoku, brez vira; delež rje po hišah je izmišljen. Fotografije (krog 2 in 6) so še blokirane.
