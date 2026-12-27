@@ -373,6 +373,7 @@
   // the higher one, so its slope lay up to 0.2 m over the lower road's right kerb. the ground there now starts 0.1 m under the lower road and rises from its barrier
   function btPad(pad0) {
     const LOW = [2640, 2670];
+    const FLAT = [[1100, 1132, 1], [1200, 1268, 1], [1300, 1348, 1], [1412, 1448, 1], [1552, 1576, 1], [1336, 1376, -1]].map(([a, b, s]) => [API.T.idx(API.T.startS + a), API.T.idx(API.T.startS + b), s]);
     const T = API.T, mod = (v) => ((v % T.len) + T.len) % T.len, FROM = -300, SPAN = 480;   // (the straight and its two ends: -300 ... 180 m from the start line)
     const i0 = T.idx(T.startS + LOW[0]), i1 = T.idx(T.startS + LOW[1]), low = (x, z, h) => {
       for (let i = i0; i <= i1; i++) {
@@ -383,12 +384,22 @@
     };
     // the verge of the upper of two such legs ends before the lower road's barrier (2 m away): it ran on over it, half burying its rail
     const UP = [[690, 732], [2144, 2276]].map((q) => q.map((m) => T.idx(T.startS + m))); T.robRe = (i, side) => side > 0 && UP.some((q) => i >= q[0] && i <= q[1]) ? 1.6 : 3.2;
-    return (x, z, h0) => {
+    return (x, z, h0) => flat(x, z, shape(x, z, h0));
+    function shape(x, z, h0) {
       const h = low(x, z, h0), p = pad0(x, z, h); if (p === h) return h;
       const n = nrNear(x, z), dd = n.dd; if (n.i < 0) { n.dd = 999; return p; }   // (nrNear's one shared answer: left as js/world.js nrH leaves it)
       if (mod(n.i * T.ds - T.startS - FROM) <= SPAN) return p;
       return lerp(h, p, sstep(2, 9, dd));
-    };
+    }
+    // FLAT: the terrain's cells are 8 m, so a high corner behind the barrier lifts the ground before it too, up to 0.9 m over the height the
+    // car drives at (the road's own, T.hy). a corner up to 4 m behind the barrier stays under that road, then the land rises steeply (2 m per m)
+    function flat(x, z, h) {
+      for (const [i0, i1, s] of FLAT) for (let i = i0; i <= i1; i++) {
+        const dx = x - T.px[i], dz = z - T.pz[i]; if (Math.abs(dx * T.tx[i] + dz * T.tz[i]) > T.ds) continue;
+        const l = (dx * T.nx[i] + dz * T.nz[i]) * s, dd = l - (s > 0 ? T.br[i] : T.bl[i]); if (l > 0 && dd < 24) h = Math.min(h, T.hy[i] - 0.2 + 2 * Math.max(0, dd - 4));
+      }
+      return h;
+    }
   }
 
   // a house of the province at (x, z), its walls L x W x h, turned by rot: rendered or bare concrete-block walls, a low-pitched roof of
