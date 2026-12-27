@@ -20,6 +20,10 @@ Mestna proga čez hrib Namsan sredi Seula, ceste zaprte za dirko (odločitev upo
   4. **Črtkane črte** (izbira 1): ni jih več, ostaneta beli robni črti, prehodi za pešce in črte za ustavljanje.
   5. **Češnje ob ograji** (izbira 1): odstranjene, gozd zadaj ostane (dreves 30.238, prej 30.459).
   Slike pred in po: veja `slike/seoul-faza-3`, `docs/slike/seoul-faza-3/`. Obremenitev: največ 140 klicev risanja in 740 tisoč oglišč. Potreben golden: `world` in `perf` za `seoul` (ni osvežen).
+- **Tretja faza, ogled 24. 12.** (preneseno 27. 12. z veje `proge/seoul-faza-3-2412`, samo `js/world-seoul.js`; os, širina, višine in rob trka so enaki).
+  1. **Trakovi stranskih ulic in pločnikov** (levo ~2800–2950 m) so razrezani po trikotnikih terena in ležijo na njem; prej jih je teren prebadal.
+  2. **Pločnik pri ~2695 m desno**: kos, ki je segal pod bankino in puščal oster klin, odpade.
+  **Ni preneseno**, ker je v skupni datoteki `js/world-chase-bt82.js`: svetle plošče ob vozišču (~1401 m desno) naj berejo interpolirano višino ceste. Slike ogleda: veja `slike/seoul-faza-3-2412`.
 - **Krog videza 1, obcestje** (27. 12., `js/world-seoul.js`; samo risanje: os, širine, višine, ograje in rob trka so enaki).
   1. **Rob vozišča**: betonska mulda in nizek granitni robnik (12,5 cm, kamni po 2 m), ob prehodih za pešce znižan, ob ustjih stranskih ulic prekinjen. **Domneva:** OSM robnikov tu nima, mere in kamen so običajni za mestno cesto; ozek svetel robnik potrjujejo fotografije (krog 2), višine in dolžine kamnov ne.
   2. **Bankina**: tla do ograje v barvi trate, ob robniku malo peska; sivo-bež preliva ni več.
