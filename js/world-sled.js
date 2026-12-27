@@ -29,21 +29,21 @@
   const OD = new WeakMap();   // the last one made for a track (sledOd(T): the roadside's own copies of the profile)
 
   function mat(suh) {
-    const m = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true }), mean = pkMean().toFixed(3);
+    const m = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true }), mean = pkMean().toFixed(3), niz = !!API.LOD && API.LOD.tier === 0;   // (niz, NIZKA: without the relief of the grains, two readings of a texture less on every pixel of the ribbon; the colour, the slope and the mottle stay the terrain's)
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.slM = { value: pkTex() };
+      if (!niz) sh.uniforms.slM = { value: pkTex() };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float sled;\nvarying float vSled;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvSled = sled;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSled;\nuniform sampler2D slM;').replace('#include <map_fragment>', [   // (as pkGroundMat on level ground)
         'float slE = 0.0, slW = smoothstep( 0.76, 0.9, min( vColor.r, min( vColor.g, vColor.b ) ) );',
         'float slR = texture2D( map, vUv ).r, slG = slR * mix( 1.0, texture2D( map, vUv * 0.173 + vec2( 0.31, 0.57 ) ).r / ' + mean + ', 0.55 );',
         (suh ? 'diffuseColor.rgb = mix( diffuse, vec3( 1.0 ), vSled );\n' : '') + 'diffuseColor.rgb *= mix( slR, mix( slG, ' + mean + ' * 1.04, slW * 0.75 ), vSled );',
-        '#if NUM_DIR_LIGHTS > 0',
+        niz ? '#if 0' : '#if NUM_DIR_LIGHTS > 0',
         '  vec3 slL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; vec2 slO = vec2( slL.x, -slL.z ); float slOl = length( slO );',
         '  slE = ( texture2D( slM, vUv ).g - texture2D( slM, vUv + slO / max( slOl, 1e-3 ) * 0.008 ).g ) * 1.6 * min( slOl / max( slL.y, 0.2 ), 2.5 ) * ( 1.0 - 0.85 * slW ) * vSled;',
         '#endif'].join('\n'))
         .replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + slE, 0.4, 1.7 );');
     };
-    m.customProgramCacheKey = () => (suh ? 'sled1s' : 'sled1');
+    m.customProgramCacheKey = () => (suh ? 'sled1s' : 'sled1') + (niz ? 'n' : '');
     return m;
   }
 
