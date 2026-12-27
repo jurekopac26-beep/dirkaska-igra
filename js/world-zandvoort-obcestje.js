@@ -212,8 +212,11 @@
         for (let q = 1; q + 3 < V.length; q += 2) { const ax = V[q], az = V[q + 1], ux = V[q + 2] - ax, uz = V[q + 3] - az, t = Math.min(1, Math.max(0, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))); if (Math.hypot(ax + ux * t - x, az + uz * t - z) < 0.6) return WK[V[0]][0]; } }
       return null; };
     // the trodden sand has no edge of its own: full in its middle (SIN of its half width), thinning out into the grass by SOUT, uneven along the way
-    const SIN = 0.55, SOUT = 1.2, sandAt = (col, x, z) => { const f = 0.9 + 0.2 * patch(x * 1.7 + 90, z * 1.7), g = 0.35 * Math.max(0, patch(x * 2.3, z * 2.3 + 400) - 0.55); return [col[0] * f * (1 - g * 0.5), col[1] * f, col[2] * f * (1 - g)]; };
-    const wear = (x, z) => 0.72 + 0.28 * Math.min(1, 1.7 * patch(x * 2.1 + 31, z * 2.1));
+    const SIN = 0.55, SOUT = 1.2, sandAt = (col, x, z) => { const f = 0.8 + 0.34 * patch(x * 1.7 + 90, z * 1.7), g = 0.35 * Math.max(0, patch(x * 2.3, z * 2.3 + 400) - 0.55); return [col[0] * f * 0.98 * (1 - g * 0.5), col[1] * f, col[2] * f * 1.16 * (1 - g)]; };
+    const wear = (x, z) => 0.42 + 0.56 * Math.min(1, Math.max(0, 1.9 * patch(x * 1.5 + 31, z * 1.5) - 0.35));
+    // the service roads' asphalt: over a car park its own colour (one surface, no darker band across it), elsewhere weathered: paler and warmer where the
+    // dunes' sand is blown over it, in soft patches
+    const aspAt = (col, x, z) => { if (inPark(x, z)) return asphaltAt(x, z); const a = patch(x * 1.3 + 220, z * 1.3), b = patch(x * 0.5, z * 0.5 + 640), d = 0.35 + 0.65 * Math.min(1, Math.max(0, (a * 0.5 + b * 0.8 - 0.4) * 2.2)), f = 0.96 + 0.16 * a; return [col[0] * f * (1 + 0.42 * d), col[1] * f * (1 + 0.31 * d), col[2] * f * (1 + 0.1 * d)]; };
     for (const W of WAYS) {
       const [hw, mt, col] = WK[W[0]], U = mt ? 4 : 3, up = mt ? 0.1 : 0.13, pts = [], lift = [];   // (up: the asphalt over the sand where two ways cross)
       for (let q = 1; q + 3 < W.length; q += 2) {
@@ -275,7 +278,7 @@
           const P = edge([pts[p] + a[0] * ha * f0, pts[p + 1] + a[1] * ha * f0, pts[p] + a[0] * ha * f1, pts[p + 1] + a[1] * ha * f1, pts[q] + b[0] * hb * f1, pts[q + 1] + b[1] * hb * f1, pts[q] + b[0] * hb * f0, pts[q + 1] + b[1] * hb * f0], BAR, 0.1); if (!P) continue;
           const rb = rbAt(mt, (pts[p] + pts[q]) / 2, (pts[p + 1] + pts[q + 1]) / 2), n = P.length / 2, b0 = rb.n;
           for (let k = 0; k < n; k++) { const x = P[2 * k], z = P[2 * k + 1], u = x - pts[p], w = z - pts[p + 1], al = u * dx + w * dz, t = Math.min(1, Math.max(0, al / (L || 1))), la = w * dx - u * dz, h = ha + (hb - ha) * t;
-            const c = mt ? [...sandAt(col, x, z), wear(x, z) * Math.min(1, Math.max(0, (SOUT - Math.abs(la) / h) / (SOUT - SIN)))] : col;
+            const c = mt ? [...sandAt(col, x, z), wear(x, z) * Math.min(1, Math.max(0, (SOUT - Math.abs(la) / h) / (SOUT - SIN)))] : aspAt(col, x, z);
             rb.row([[x, nrGround(x, z) + up + (lift[p] || 0) * (1 - t) + (lift[q] || 0) * t, z]], [c], [mt ? [la / U, (v0 + al) / U] : [x / U, z / U]]); }
           for (let k = 1; k + 1 < n; k++) rb.I.push(b0, b0 + k, b0 + k + 1);
         }
@@ -292,7 +295,7 @@
         if (W1[k / 2]) { prev = null; exclPush(x, z, hw + 1); if (k % 4 === 0 && near(x, z, 45)) CR.avoid(x, z, hw + 0.4); continue; }
         const [nx, nz] = nrm(k), F = mt ? [-SOUT, -SIN, SIN, SOUT] : [-1, 1], row = F.map(f => [x + nx * sw * f, nrGround(x + nx * sw * f, z + nz * sw * f) + up + (lift[k] || 0), z + nz * sw * f]);
         // (the asphalt's picture by the place, not along the way: where two ways lie over each other at a fork they look the same)
-        const cols = F.map((f, q) => mt ? [...sandAt(col, row[q][0], row[q][2]), Math.abs(f) > 1 ? 0 : wear(row[q][0], row[q][2]) * Math.min(1, sw / hw)] : col), uvs = F.map((f, q) => mt ? [sw * f / U, along / U] : [row[q][0] / U, row[q][2] / U]), rb = rbAt(mt, x, z);
+        const cols = F.map((f, q) => mt ? [...sandAt(col, row[q][0], row[q][2]), Math.abs(f) > 1 ? 0 : wear(row[q][0], row[q][2]) * Math.min(1, sw / hw)] : aspAt(col, row[q][0], row[q][2])), uvs = F.map((f, q) => mt ? [sw * f / U, along / U] : [row[q][0] / U, row[q][2] / U]), rb = rbAt(mt, x, z);
         if (prev && rb !== prb) pi = rb.row(prev[0], prev[1], prev[2]);
         const r = rb.row(row, cols, uvs);
         if (prev) { rb.link(pi, r, 0, F.length - 1); st.wayM += along - pAl; } else st.ways++;

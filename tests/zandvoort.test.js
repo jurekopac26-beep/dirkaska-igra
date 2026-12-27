@@ -298,5 +298,13 @@ const race = (rain) => {
   check('the infiltration basin inside the hairpin: at least 5 m past the road\'s edge', gap > 5, `${gap.toFixed(1)} m`);
 }
 
+// the look of videz7: the bushes in a mesh fence's line are taken out after everything is built (zvCutBack finds the meshes by their names, given in three
+// other files), and a service road over a car park has the car park's own colour
+{
+  const R = (f) => fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'), Z = R('world-zandvoort.js');
+  check('the bushes along the mesh fences: the names zvCutBack looks for are the ones the meshes have, and it is run', /cut = zvCutBack\(scene\)/.test(Z) && /name = 'zvBush'/.test(Z) && /name = 'osmFences'/.test(R('world-realizem13.js')) && /name = 'siteFence'/.test(R('world-zandvoort-dan.js')));
+  check('the service roads over a car park in its own colour', /aspAt = \(col, x, z\) => \{ if \(inPark\(x, z\)\) return asphaltAt\(x, z\)/.test(R('world-zandvoort-obcestje.js')));
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exit(bad ? 1 : 0);
