@@ -177,17 +177,15 @@
     L(hod, R); return F; };
   const spTex = {
     // an old service road, 5 m across and 32 m along: weathered grey, the stones of the mix worn bare in the two wheel tracks, a little red-brown soil washed over
-    // its edges, which crumble into the grass (alpha), two mended pieces a little darker, a sealed crack or two and a net of open ones by the edge
+    // its edges, which crumble into the grass (alpha), a sealed crack or two and a net of open ones by the edge
     cesta() {
       const W = 256, H = 1024, a = spSum(8, 5101), b = spSum(32, 5102), c = spSum(64, 5103), R = rng(5104);
       const tar = spRazpoke(W, H, 5105, (hod, R) => { hod(60, 40, 1.5, 190, 0.7, 1, 0.006); hod(14, 700, 0.1, 150, 0.7, 1, 0); });
       const mreza = spRazpoke(W, H, 5106, (hod, R) => { for (let q = 0; q < 26; q++) hod(196 + R() * 34, 190 + R() * 90, R() * 6.3, 18, 0.2, 0.8, 0.06); });
-      const KR = [[24, 122, 400, 560, 0.86], [146, 236, 800, 860, 0.82]];   // (mended: x0, x1, y0, y1, tone)
       return spSlika(W, H, (i, j) => {
         const u = i / W, v = j / H, n = a(u * 8, v * 48), m = b(u * 32, v * 192), f = c(u * 64, v * 384), kol = Math.exp(-(((u - 0.32) / 0.075) ** 2)) + Math.exp(-(((u - 0.68) / 0.075) ** 2)), rob = Math.min(u, 1 - u) * 5 - 0.1;   // (m from the edge)
-        let k = 0.85 + 0.12 * n + 0.13 * (m - 0.5) + 0.12 * kol + (R() - 0.5) * 0.17, kr = 0; if (R() < 0.05 + 0.07 * kol) k += 0.28 * R(); if (R() < 0.05) k -= 0.22 * R();
-        for (const [x0, x1, y0, y1, t] of KR) { const e = Math.min(i - x0, x1 - i, j - y0, y1 - j) + (m - 0.5) * 3; if (e > 0) { k = lerp(k, 0.96, 0.5) * t; kr = 1; if (e < 1.6) k *= 0.72; } }
-        const o = j * W + i; k *= 1 - 0.5 * tar[o] * (0.7 + 0.3 * f); if (!kr) k *= 1 - 0.55 * mreza[o];
+        let k = 0.85 + 0.12 * n + 0.13 * (m - 0.5) + 0.12 * kol + (R() - 0.5) * 0.17; if (R() < 0.05 + 0.07 * kol) k += 0.28 * R(); if (R() < 0.05) k -= 0.22 * R();
+        const o = j * W + i; k *= 1 - 0.5 * tar[o] * (0.7 + 0.3 * f); k *= 1 - 0.55 * mreza[o];
         const z = clamp(1.15 - rob / (0.14 + 0.42 * n) + (f - 0.5) * 0.9, 0, 1) * 0.5, q = 0.88 + 0.24 * f + (R() - 0.5) * 0.14;   // (the soil on it)
         return [lerp(128 * k, 142 * q, z), lerp(127 * k, 106 * q, z), lerp(124 * k, 76 * q, z), rob < -0.02 + 0.3 * (m * 0.6 + n * 0.6 - 0.35) + (f - 0.5) * 0.1 ? 0 : 255];
       }, 8);
@@ -200,17 +198,42 @@
         const e = [212 * k, 194 * k, 164 * k]; if (s > 0) { const t = T[o]; e[0] = lerp(e[0], 216 * t, 0.8); e[1] = lerp(e[1], 206 * t, 0.8); e[2] = lerp(e[2], 188 * t, 0.8); }
         return [e[0], e[1], e[2], 255 * clamp(0.5 + (n - 0.5) * 0.75 + (m - 0.5) * 0.7 + (f - 0.5) * 0.5 - s * 0.3, 0.04, 0.96)]; }, 8);
     },
-    // the walls: the lower half of the picture ribbed metal sheet (the halls), the upper one render, each from the foot (v 0) to the eaves; 4 m across.
+    // the walls: the lowest quarter of the picture ribbed metal sheet (the halls), the next one render, the upper half roofs, each from the foot (v 0) to the eaves; 4 m across.
     // The rain of the lowlands draws black streaks of algae down from the eaves and splashes the red soil up the foot
     stena() {
-      const W = 512, H = 512, h = H / 2, a = spSum(8, 5301), b = spSum(48, 5302), c = spSum(128, 5303), R = rng(5304), P = new Float32Array(W);
+      const W = 512, H = 1024, h = H / 4, a = spSum(8, 5301), b = spSum(48, 5302), c = spSum(128, 5303), R = rng(5304), P = new Float32Array(W);
       for (let q = 0; q < 26; q++) { const x = R() * W, r = 2 + R() * 9, k = 0.3 + R() * 0.7; for (let i = -24; i <= 24; i++) P[(Math.floor(x) + i + W) % W] = Math.max(P[(Math.floor(x) + i + W) % W], k * Math.exp(-((i / r) ** 2))); }
-      return spSlika(W, H, (i, j) => { const kov = j < h, v = clamp((j % h - 3) / (h - 6), 0, 1), u = i / W, n = a(u * 8, v * 4), m = b(u * 48, v * 24), f = c(u * 128, v * 64), dol = 0.25 + 0.75 * a(u * 8 + 3.3, 1.5);
+      const pl = Array.from({ length: 16 }, () => 0.94 + R() * 0.1), Q = new Float32Array(W);
+      for (let q = 0; q < 30; q++) { const x = R() * W, r = 1.5 + R() * 6, k = 0.3 + R() * 0.7; for (let i = -18; i <= 18; i++) Q[(Math.floor(x) + i + W) % W] = Math.max(Q[(Math.floor(x) + i + W) % W], k * Math.exp(-((i / r) ** 2))); }
+      return spSlika(W, H, (i, j) => { if (j >= W) {   // a roof of ribbed sheets, 8 m of its length, from the eaves (v 0.5) to the ridge (v 1): the sheets' laps, a row of screws, dirt washed down the ribs and gathered at the eaves, algae
+          const v = clamp((j - W - 3) / (W - 6), 0, 1), u = i / W, n = a(u * 8, v * 4), m = b(u * 48, v * 24), f = c(u * 128, v * 64), g = (i % 16) / 16, sh = Math.floor(i / 64), y = (v * 3 + (sh & 1) * 0.06) % 1;
+          let k = pl[sh + (Math.floor(v * 3) & 1) * 8] * (0.97 + 0.12 * (n - 0.5) + 0.06 * (f - 0.5) + (R() - 0.5) * 0.03); k *= g < 0.16 ? 0.78 : g < 0.32 ? 1.06 : 1; if (i % 64 < 2) k *= 0.72; if (y < 0.012) k *= 0.6; else if (y < 0.03 && i % 16 > 12) k *= 0.8;
+          const t = clamp(Q[i] * (0.25 + 0.75 * (1 - v)) * (0.35 + 0.6 * m) * 0.75 + 0.45 * sstep(0.62, 0.95, n + (m - 0.5) * 0.5) + 0.4 * sstep(0.12, 0, v) * m, 0, 0.72); return [255 * lerp(k, 0.36, t), 255 * lerp(k, 0.36, t), 255 * lerp(k, 0.31, t), 255]; }
+        const kov = j < h, v = clamp((j % h - 3) / (h - 6), 0, 1), u = i / W, n = a(u * 8, v * 4), m = b(u * 48, v * 24), f = c(u * 128, v * 64), dol = 0.25 + 0.75 * a(u * 8 + 3.3, 1.5);
         let k = 0.97 + 0.07 * (n - 0.5) + 0.06 * (f - 0.5) + (R() - 0.5) * 0.03; const alge = P[i] * clamp((v - 1 + dol) / dol, 0, 1) * (0.6 + 0.5 * m) + 0.35 * sstep(0.9, 1, v) * m, blato = clamp(1 - v / (0.05 + 0.1 * n), 0, 1) * (0.5 + 0.5 * m);
         if (kov) { const g = (i % 32) / 32; k *= g < 0.14 ? 0.7 : g < 0.28 ? 1.08 : g > 0.92 ? 0.84 : 1; if (Math.abs(v - 0.5) < 0.008) k *= 0.62; }
         const t = clamp(alge * (kov ? 0.42 : 0.62), 0, 0.7), z = blato * 0.55; return [255 * lerp(lerp(k, 0.36, t), 0.6, z), 255 * lerp(lerp(k, 0.38, t), 0.45, z), 255 * lerp(lerp(k, 0.34, t), 0.32, z), 255]; }, 8);
     },
   };
+
+  // the mended pieces of a road, in the fragment shader: a texture of 32 m showed the same two all along every road. Every `cell` metres of the
+  // road's own length has one or none (its hash): in a wheel track, by an edge or right across, 1 to 6 m long, newer or older than the road round it, sealed with
+  // bitumen along its cut; and the whole road lighter and darker over tens of metres. sx, sy: metres of a texture's unit, x0 the road's left edge, w its width, fuga: a joint down its middle
+  function spKrpe(mat, key, { sx, sy, x0, w, cell, del, fuga }) {
+    const f = (v) => v.toFixed(3);
+    mat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+        float spKh( float a, float b ) { return fract( sin( mod( a * 12.9898 + b * 78.233, 6.2831853 * 40.0 ) ) * 4375.85 ); }
+        float spKn( float a ) { float i = floor( a ), g = a - i; g = g * g * ( 3.0 - 2.0 * g ); return mix( spKh( i, 9.0 ), spKh( i + 1.0, 9.0 ), g ); }`)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+      { vec2 kM = vec2( vUv.x * ${f(sx)} - ( ${f(x0)} ), vUv.y * ${f(sy)} ); float kC = floor( kM.y / ${f(cell)} ), kF = 0.03 + 0.0035 / gl_FragCoord.w, kL = dot( diffuseColor.rgb, vec3( 0.33 ) ), kW = ( kL - 0.4 ) * 0.12;
+        diffuseColor.rgb *= 0.86 + 0.26 * spKn( kM.y / 19.0 ) + 0.08 * ( spKn( kM.y / 4.3 + 50.0 ) - 0.5 );
+        if ( spKh( kC, 1.0 ) < ${f(del)} ) { float kS = spKh( kC, 2.0 ), kH = 0.5 + 2.4 * spKh( kC, 3.0 ) * spKh( kC, 4.0 ), kY = ( kC + 0.35 + 0.3 * spKh( kC, 5.0 ) ) * ${f(cell)};
+          vec2 kX = kS < 0.4 ? vec2( 0.14, 0.44 ) : kS < 0.78 ? vec2( 0.56, 0.9 ) : vec2( -0.1, 1.1 ); kX *= ${f(w)};
+          float kE = min( min( kM.x - kX.x, kX.y - kM.x ), kH - abs( kM.y - kY ) ) + kW, kA = smoothstep( 0.0, kF, kE ), kT = 0.66 + 0.42 * spKh( kC, 6.0 );
+          diffuseColor.rgb = mix( diffuseColor.rgb, mix( diffuseColor.rgb, vec3( 0.5, 0.5, 0.49 ), 0.45 ) * kT, kA ); diffuseColor.rgb *= 1.0 - 0.4 * kA * ( 1.0 - smoothstep( 0.05, 0.05 + kF, kE ) ); }
+        ${fuga ? `diffuseColor.rgb *= 1.0 - 0.16 * ( 1.0 - smoothstep( 0.015, 0.015 + kF, abs( kM.x - ${f(w / 2)} + kW ) ) );` : ''} }`); };
+    mat.customProgramCacheKey = () => key;
+  }
 
   // the rows of a road's ribbon ([points, colours, uvs]) put into the ribbons of(x, z) gives, without the ones that lie on the straight line
   // between their neighbours (4 cm across, 2 cm in height, a tenth in colour): spFit halves a piece for one fold of the terrain, and most
@@ -239,12 +262,20 @@
 
   function spRoads({ root, out, exclPush, CR, naCesti }, st) {
     const S = ((API.T.def.sk || {}).svc || []).concat((API.T.def.okolica || {}).svc || []), rbs = new Map(), of = (x, z) => { const k = Math.floor(x / 420) + ',' + Math.floor(z / 420); return rbs.get(k) || rbs.set(k, new RB(true)).get(k); }, col = [1, 1, 1], HW = 2.5, na = (p) => !!naCesti && naCesti(p[0], p[1], -1.8);   // (on a side road's asphalt: World.cesta's, def.stranske)
+    const spobi = [], dodaj = (Q, r, mine) => { for (let k = 0; Q && k < Q.length;) { const n = Q[k]; for (let q = 0; q + 1 < n; q++) spobi.push({ ax: Q[k + 1 + q * 2], az: Q[k + 2 + q * 2], bx: Q[k + 3 + q * 2], bz: Q[k + 4 + q * 2], r, p: mine ? k : -1, q }); k += 1 + n * 2; } };
+    const o4 = (p, b) => p.every(q => Math.hypot(q[0] - b[0], q[1] - b[1]) > 0.8); dodaj(S, 4.5, true); dodaj((API.T.def.okolica || {}).link, 8); st.konci = [];
     for (let k = 0; k < S.length;) {
-      const n = S[k], p = []; for (let q = 0; q < n; q++) p.push([S[k + 1 + q * 2], S[k + 2 + q * 2]]); k += 1 + n * 2;
+      const n = S[k], p = []; for (let q = 0; q < n; q++) p.push([S[k + 1 + q * 2], S[k + 2 + q * 2]]); const k0 = k; k += 1 + n * 2;
       const pts = []; for (let q = 0; q + 1 < n; q++) { const [ax, az] = p[q], [bx, bz] = p[q + 1], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 8)); for (let t = 0; t < m; t++) pts.push([lerp(ax, bx, t / m), lerp(az, bz, t / m)]); }
       pts.push(p[n - 1]);
       const rob = ([x, z]) => { const nn = nrNear(x, z); return nn.i >= 0 && Math.abs(nn.dd) < 4 + HW; };   // (at a barrier)
       for (let q = 0; q + 1 < pts.length;) { const a = pts[q], b = pts[q + 1]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 2 && (rob(a) || rob(b))) pts.splice(q + 1, 0, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); else q++; }
+      // an end that meets nothing (OSM's way just stops in the grass): its last 4 m narrow and crumble away, with bare earth round them (spSence)
+      const prost = [0, 1].map(e => { const a = p[e ? n - 1 : 0]; if (rob(a) || (naCesti && naCesti(a[0], a[1], -4))) return false;
+        let bl = 1e9, bp = null; for (const o of spobi) { if (o.p === k0 && (e ? o.q === n - 2 : o.q === 0)) continue; const dx = o.bx - o.ax, dz = o.bz - o.az, t = clamp(((a[0] - o.ax) * dx + (a[1] - o.az) * dz) / (dx * dx + dz * dz || 1), 0, 1), X = o.ax + dx * t, Z = o.az + dz * t, d = Math.hypot(a[0] - X, a[1] - Z) - o.r; if (d < bl) { bl = d; bp = [X, Z, d + o.r]; } }
+        if (bl < 2.5) { if (bp[2] > 1 && o4(p, bp)) { if (e) pts.push([bp[0], bp[1]]); else pts.unshift([bp[0], bp[1]]); } return false; }   // (a road ending within a road's width of another one runs into it: no strip of grass between)
+        const L = e ? pts.slice().reverse() : pts, A = L[0], B = L[1], l = Math.hypot(B[0] - A[0], B[1] - A[1]), nov = [0.25, 0.9, 1.9, 3, 4.2].filter(d => d < l - 0.3).map(d => [lerp(A[0], B[0], d / l), lerp(A[1], B[1], d / l)]);
+        if (e) pts.splice(pts.length - 1, 0, ...nov.reverse()); else pts.splice(1, 0, ...nov); (st.konci = st.konci || []).push([a[0], a[1], (B[0] - A[0]) / (l || 1), (B[1] - A[1]) / (l || 1)]); return true; });
       const lift = pts.every(([x, z]) => { const nn = nrNear(x, z); return nn.i < 0 || nn.dd > 90; }) ? 0.17 : 0.08; spFit(pts, HW, lift);   // (a road far from the circuit: higher over the grass, fewer pieces)
       let run = []; const konec = () => { if (run.length > 1) spTrak(run, of); run = []; }, zamik = k % 97;
       const rL = [], rR = []; (st.rame = st.rame || []).push(rL, rR); let prev0 = -1;
@@ -255,7 +286,8 @@
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
         const nn = nrNear(x, z), near = nn.i >= 0, dd = nn.dd;
         if (on && naDolgo(q)) { konec(); prev0 = -1; continue; }   // (the side road is drawn there already; 8 m over its end, no gap)
-        const nx = -dz / dl, nz = dx / dl, e = [-HW, 0, HW].map(o => spPast(x + nx * o, z + nz * o)); if (e[0][2] + e[1][2] + e[2][2] > 2) { konec(); prev0 = -1; continue; }   // (inside the barriers)
+        const kd = Math.min(prost[0] ? sv[q] : 9, prost[1] ? sv[pts.length - 1] - sv[q] : 9), hw = kd >= 4.2 ? HW : Math.max(0.3, HW * Math.sqrt(1 - (1 - kd / 4.2) ** 2) * (0.86 + 0.28 * API.NR.n3(x * 1.7, z * 1.7)));
+        const nx = -dz / dl, nz = dx / dl, e = [-hw, 0, hw].map(o => spPast(x + nx * o, z + nz * o)); if (e[0][2] + e[1][2] + e[2][2] > 2) { konec(); prev0 = -1; continue; }   // (inside the barriers)
         const row = e.map(([px, pz]) => [px, spTop(px, pz) + lift, pz]);   // (left to right in the way's direction: (nx, nz) its right)
         spCrease(row);
         const cr = e.map(([px, pz], j) => { const v = 0.8 + 0.26 * API.NR.n3(px * 0.09 + 15, pz * 0.09) + 0.14 * (API.NR.n3(px * 0.7, pz * 0.7 + 60) - 0.5), d = j === 1 ? 0 : 0.35 + 0.45 * API.NR.n3(px * 0.25 + 8, pz * 0.25); return [col[0] * v * (1 + 0.16 * d), col[1] * v * (1 + 0.02 * d), col[2] * v * (1 - 0.16 * d)]; });   // (old asphalt in lighter and darker lengths, the earth of the shoulders dusted over its edges)
@@ -264,7 +296,7 @@
         const nt = nrNear(x, z), far = nt && nt.dd > 70; if (far) { rL.push(null); rR.push(null); }
         else for (const [sd, R1, e1] of [[-1, rL, e[0]], [1, rR, e[2]]]) {   // its shoulders (spObcestje): bare earth by the asphalt, thinning out into the grass, in patches; none at a barrier, nor over 70 m from the circuit's (too small to see from the road)
           const f = API.NR.n3(x * 0.3 + 70 * sd, z * 0.3 - 20), f2 = API.NR.n3(x * 1.4 + 33 * sd, z * 1.4), k = e1[2] ? 0 : clamp(0.35 + f * 0.6 + (f2 - 0.5) * 0.5, 0.2, 0.95), W = 0.5 + 0.9 * f + 0.5 * f2;
-          const S3 = [[HW - 0.06, 0.85], [HW + W * 0.4, 0.5], [HW + W, 0]].map(([o, q]) => { const px = x + nx * o * sd, pz = z + nz * o * sd; return [[px, spTop(px, pz) + 0.07, pz], 0.8 - 0.5 * f, q * k]; }); R1.push(sd < 0 ? S3.reverse() : S3); }
+          const S3 = [[hw - 0.06, 0.85], [hw + W * 0.4, 0.5], [hw + W, 0]].map(([o, q]) => { const px = x + nx * o * sd, pz = z + nz * o * sd; return [[px, spTop(px, pz) + 0.07, pz], 0.8 - 0.5 * f, q * k]; }); R1.push(sd < 0 ? S3.reverse() : S3); }
         prev0 = 1;
         exclPush(x, z, HW + 1.5); if (near && dd < 70) CR.avoid(x, z, HW + 0.5);
         if (q) st.road += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
@@ -272,7 +304,7 @@
       konec();
     }
     const map = spTex.cesta(); if (out.ownTex) out.ownTex.push(map);
-    const mat = new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }); mat.userData.wear = true;   // (wear: the rain darkens it and the sun shines on it as on the asphalt: js/render.js)
+    const mat = new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }); spKrpe(mat, 'sepang-cesta', { sx: 5, sy: 32, x0: 0, w: 5, cell: 13, del: 0.55 }); mat.userData.wear = true;   // (wear: the rain darkens it and the sun shines on it as on the asphalt: js/render.js)
     for (const rb of rbs.values()) { if (rb.empty) continue; const m = new THREE.Mesh(rb.geometry(), mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'sepang service roads'; root.add(m); }
   }
 
@@ -379,7 +411,7 @@
         'float h2(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }\n' +
         'float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), f.x), f.y); }\n' +
         'float ring(vec2 q, float t) { vec2 c = floor(q), f = fract(q) - 0.5 - (vec2(h2(c), h2(c + 7.3)) - 0.5) * 0.3; float h = h2(c + 3.1), g = t * (0.55 + 0.5 * h) + h, ph = fract(g); return smoothstep(0.06, 0.0, abs(length(f) - ph * 0.42)) * (1.0 - ph) * step(0.35, h2(c + floor(g) * 1.7)); }\n' +
-        'void main(){ vec3 V = normalize(cameraPosition - vW); float cs = clamp(V.y, 0.0, 1.0), F = 0.04 + 0.96 * pow(1.0 - cs, 5.0), dp = vA + (ns(vW.xz * 1.3) - 0.5) * 0.55 + (ns(vW.xz * 4.1) - 0.5) * 0.3;\n' +   // (dp: how deep)
+        'void main(){ vec3 V = normalize(cameraPosition - vW); float cs = clamp(V.y, 0.0, 1.0), F = 0.04 + 0.96 * pow(1.0 - cs, 5.0), dp = vA + (ns(vW.xz * 0.75) - 0.5) * 0.5 + (ns(vW.xz * 2.3) - 0.5) * 0.12;\n' +   // (dp: how deep)
         '  float m0 = 0.42 + 0.5 * (1.0 - uK), a = smoothstep(m0, m0 + 0.13, dp), wet = smoothstep(m0 - 0.36, m0, dp), bl = smoothstep(0.5, 0.8, ns(vW.xz * vec2(5.0, 6.5))) * (1.0 - smoothstep(m0 + 0.05, m0 + 0.32, dp)), rg = (ring(vW.xz / 1.1, uT * 0.8) + ring(vW.xz / 0.8 + 11.7, uT)) * uRain;\n' +
         '  vec2 cl = V.xz / max(V.y, 0.15) * 1.6 + vW.xz * 0.05; float ob = ns(cl) * 0.65 + ns(cl * 2.3 + 5.0) * 0.35;\n' +   // (the clouds in it: they glide over the water as the camera moves)
         '  vec3 sky = mix(uHor, uTop, smoothstep(0.0, 0.6, cs)) * (0.55 + 0.95 * ob), mud = mix(vec3(0.36, 0.22, 0.12), vec3(0.2, 0.125, 0.07), smoothstep(m0, 1.1, dp)), c = mix(mud, sky, clamp(F + 0.27 + 0.3 * smoothstep(0.35, 0.7, ob) + rg * 0.3, 0.0, 1.0));\n' +
@@ -434,6 +466,10 @@
     for (const [x, z, r0] of krosnje) { const od = API.clearance(x, z); if (!by(x, z) || (od < 35 && API.crH(x, z, 7.7) >= (od < 12 ? 0.5 : 0.72))) continue;   // (not where the game leaves the tree out by the road: THIN in js/world.js, the same hash and distances)
       const g = tile(x, z); let prev = -1; for (let k = 0; k <= 7; k++) { const a = -(k % 7) * TAU / 7, c = Math.cos(a), s = Math.sin(a), f = NR.n3(x + c * 3 + 11, z + s * 3), r = r0 * (0.7 + 0.6 * f);
         const P = [top(x, z, 0.07), top(x + c * r * 0.5, z + s * r * 0.5, 0.07), top(x + c * r, z + s * r, 0.07)], q = g.row(P, [[0.34, 0.22, 0.13, 0.74], [0.4, 0.26, 0.15, 0.3 + 0.36 * f], [0.42, 0.31, 0.17, 0]], P.map(uv)); if (prev >= 0) g.link(prev, q, 0, 2); prev = q; } }
+    for (const [x, z, dx, dz] of st.konci || []) { const nn = nrNear(x, z); if (nn.i < 0 || nn.dd > 90) continue;   // where a service road runs out: trodden earth round its last metres, thinning out past it
+      const g = tile(x, z), cx = x + dx * 1.2, cz = z + dz * 1.2; let prev = -1; for (let k = 0; k <= 10; k++) { const a = -(k % 10) * TAU / 10, c = Math.cos(a), s = Math.sin(a), f = NR.n3(x + c * 4 + 31, z + s * 4), r = 3 + 2.4 * f;
+        const P = [top(cx, cz, 0.07), top(cx + c * r * 0.62, cz + s * r * 0.62, 0.07), top(cx + c * r, cz + s * r, 0.07)], q = g.row(P, [mixC(0.2, 0.95), mixC(0.35, 0.5 + 0.4 * f), mixC(0.7, 0)], P.map(uv)); if (prev >= 0) g.link(prev, q, 0, 2); prev = q; } }
+    delete st.konci;
     for (const [x, z, L, W, rot] of hise || []) { if (!by(x, z)) continue;
       const c = Math.cos(rot), s = Math.sin(rot), at = (a, b) => top(x + a * c - b * s, z + a * s + b * c, 0.07), Q = [], cor = [[-1, -1], [-1, 1], [1, 1], [1, -1]];
       for (let e = 0; e < 4; e++) { const A = cor[e], B = cor[(e + 1) % 4], l = e & 1 ? L : W, m = Math.max(1, Math.ceil(l / 6)); for (let q = 0; q < m; q++) Q.push([lerp(A[0], B[0], q / m), lerp(A[1], B[1], q / m)]); } Q.push(Q[0]);
@@ -486,14 +522,21 @@
         run.push([row, link ? col.map((c, j) => c === E && (inAt(q - 1, off[j]) || inAt(q, off[j]) || inAt(q + 1, off[j]) || onOther(p, row[j][0], row[j][2], 5.6)) ? A : c) : col, off.map(o => [o / 4, along / 4])]);   // (inAt: no edge line where the road ends at the barrier, nor in the rows beside it: a white wedge)
         if (run.length > 1) st[key] += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
       }
-      konec(); return pts;
+      konec();
+      if (link) for (const sd of [-1, 1]) { let rob = []; const kon = () => { if (rob.length > 1) spTrak(rob, st.tla.tile); rob = []; };   // their edges: the earth and thin turf mowers leave by the asphalt, no ruled line against the lawn
+        for (let q = 0; q < pts.length; q++) { const [x, z] = pts[q], [tx, tz] = dirAt(pts, q), nn = nrNear(x, z), f = API.NR.n3(x * 0.3 + 50 * sd, z * 0.3), f2 = API.NR.n3(x * 1.4 + 9 * sd, z * 1.4), W = 0.5 + 1.1 * f + 0.5 * f2;
+          const S3 = [[hw - 0.1, 0.85], [hw + W * 0.4, 0.5], [hw + W, 0]].map(([o, a]) => [x - tz * o * sd, z + tx * o * sd, a]); if (nn.i < 0 || nn.dd > 70 || past(S3[2][0], S3[2][1])[2] || onOther(p, S3[1][0], S3[1][1], 6.2)) { kon(); continue; }
+          const k = clamp(0.4 + f * 0.6 + (f2 - 0.5) * 0.5, 0.25, 0.95), R = S3.map(([a, b, c]) => [[a, spTop(a, b) + 0.07, b], st.tla.mixC(0.8 - 0.5 * f, c * k)]); if (sd < 0) R.reverse(); const P = R.map(e => e[0]); rob.push([P, R.map(e => e[1]), P.map(st.tla.uv)]); }
+        kon(); }
+      return pts;
     };
     const keep = (pts, hw) => { for (const [x, z] of pts) { exclPush(x, z, hw + 1.5); if (!out(x, z, 0) || out(x, z, 70)) continue; CR.avoid(x, z, hw + 0.5); } };
     const paths = []; lines(O.path, p => paths.push(ribbon(p, [-1.1, 1.1], [P, P], 0.07, 1.1, 'path')));
     lines(O.link, p => keep(ribbon(p, [-6, -5.75, -5.6, -2, 2, 5.6, 5.75, 6], [A, E, A, A, A, A, E, A], 0.11, 6, 'link'), 6));
     for (const p of paths) keep(p, 1.1);
     if (!rb.empty) {
-      const m = new THREE.Mesh(rb.geometry(), new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+      const lm = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }); spKrpe(lm, 'sepang-link', { sx: 4, sy: 4, x0: -6, w: 12, cell: 24, del: 0.45, fuga: true });
+      const m = new THREE.Mesh(rb.geometry(), lm);
       m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'sepang link roads'; root.add(m);
     }
     const CON = [0.5, 0.5, 0.485], WH = [0.95, 0.95, 0.93], N = 24;
@@ -520,14 +563,14 @@
       return false;
     };
     lines(O.fence, p => {
-      const pts = cut(p, 3); let prev = -1, along = 0;
-      for (let q = 0; q < pts.length; q++) {
-        const [x, z] = pts[q]; if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
-        if (!out(x, z, 3) || shut(x, z)) { prev = -1; continue; }
-        const y = nrGround(x, z), r = fb.row([[x, y - 0.05, z], [x, y + 2.2, z]], [W1, W1], [[along / 3, 0], [along / 3, 1]]);
-        if (prev >= 0) { fb.link(prev, r, 0, 1); st.fence += 3; }
-        prev = r; box(scen.get(x, z), x, y - 0.3, z, 0.07, 2.6, 0.07, 0, PO, null, true);
-      }
+      // (a run of less than 9 m between two roads says nothing: left out; a run's last post is held by a slanting stay, as a wire fence's is)
+      const pts = cut(p, 3), al = [0]; for (let q = 1; q < pts.length; q++) al.push(al[q - 1] + Math.hypot(pts[q][0] - pts[q - 1][0], pts[q][1] - pts[q - 1][1]));
+      let run = []; const konec = () => { const R = run; run = []; if (R.length < 4) return; let prev = -1;
+        R.forEach((q, e) => { const [x, z] = pts[q], y = nrGround(x, z), r = fb.row([[x, y - 0.05, z], [x, y + 2.2, z]], [W1, W1], [[al[q] / 3, 0], [al[q] / 3, 1]]), g = scen.get(x, z); if (prev >= 0) { fb.link(prev, r, 0, 1); st.fence += 3; } prev = r;
+          box(g, x, y - 0.3, z, 0.07, 2.6, 0.07, 0, PO, null, true);
+          if (!e || e === R.length - 1) { const [a, b] = pts[R[e ? e - 1 : 1]], X = lerp(x, a, 0.62), Z = lerp(z, b, 0.62); spLimb(g, [x, y + 1.95, z], [X, nrGround(X, Z) - 0.05, Z], 0.04, 0.04, PO); } }); };
+      for (let q = 0; q < pts.length; q++) { const [x, z] = pts[q]; if (!out(x, z, 3) || shut(x, z)) konec(); else run.push(q); }
+      konec();
     });
     // the closed gates where a service road goes through a fence: two leaves of mesh in a frame of pipes, posts beside the road
     st.gates = 0;
@@ -550,9 +593,22 @@
 
   // a building's four walls (their roof: spFacade's edge), ribbed sheet or streaked render (spTex.stena), one mesh for all of them
   function spStene(st, x, y, z, L, W, h, rot, col, hall) {
-    const g = st.stene || (st.stene = new RB(true)), c = Math.cos(rot), s = Math.sin(rot), P = (a, b, v) => [x + a * c - b * s, y + v, z + a * s + b * c], v0 = hall ? 0.004 : 0.504, K = [[-1, 1], [1, 1], [1, -1], [-1, -1]], zam = Math.abs(x * 0.37 + z * 0.21) % 1;
+    const g = st.stene || (st.stene = new RB(true)), c = Math.cos(rot), s = Math.sin(rot), P = (a, b, v) => [x + a * c - b * s, y + v, z + a * s + b * c], v0 = hall ? 0.002 : 0.252, K = [[-1, 1], [1, 1], [1, -1], [-1, -1]], zam = Math.abs(x * 0.37 + z * 0.21) % 1;
     for (let e = 0; e < 4; e++) { const [a0, b0] = K[e], [a1, b1] = K[(e + 1) % 4], l = (e & 1 ? W : L) / 4, k = e & 1 ? 0.95 : 1, C = col.map(q => q * k), A = [a0 * L / 2, b0 * W / 2], B = [a1 * L / 2, b1 * W / 2];
-      const r = g.row([P(...B, -0.4), P(...A, -0.4)], [C, C], [[zam + l, v0], [zam, v0]]), q = g.row([P(...B, h), P(...A, h)], [C, C], [[zam + l, v0 + 0.492], [zam, v0 + 0.492]]); g.link(q, r, 0, 1); }
+      const r = g.row([P(...B, -0.4), P(...A, -0.4)], [C, C], [[zam + l, v0], [zam, v0]]), q = g.row([P(...B, h), P(...A, h)], [C, C], [[zam + l, v0 + 0.246], [zam, v0 + 0.246]]); g.link(q, r, 0, 1); }
+  }
+
+  // a sheet roof's piece, eaves a -> b, ridge d -> c (seen from above; whichever way round they come), 8 m of the picture along the eaves
+  function spStreha(st, a, b, c, d, col, u0 = 0) {
+    const g = st.stene || (st.stene = new RB(true)), l = Math.hypot(b[0] - a[0], b[2] - a[2]) / 8, up = (b[2] - a[2]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[2] - a[2]) > 0; if (!up) { [a, b] = [b, a]; [c, d] = [d, c]; }
+    const r = g.row([b, a], [col, col], [[u0 + l, 0.503], [u0, 0.503]]), q = g.row([c, d], [col, col], [[u0 + l, 0.997], [u0, 0.997]]); g.link(q, r, 0, 1);
+  }
+  // a hall's or a house's roof over its edge (spFacade): two slopes of sheet to a ridge along its length, their gables and a cap; on a hall a row of turning vents
+  function spStrehe(st, g, x, y, z, L, W, h, rot, hall, rc) {
+    const c = Math.cos(rot), s = Math.sin(rot), dolga = L >= W, l = (dolga ? L : W) / 2 + 0.45, w = (dolga ? W : L) / 2 + 0.45, y0 = y + h + 0.16, n = hall ? w * 0.09 : w * 0.2;
+    const P = (u, v, k) => { const a = dolga ? u : v, b = dolga ? v : u; return [x + a * c - b * s, y0 + k, z + a * s + b * c]; }, inn = [x, y0 - 3, z], C = rc.map(q => Math.min(1, q * 1.3)), rob = rc.map(q => q * 0.72), zam = Math.abs(x * 0.21 + z * 0.13) % 1;
+    for (const e of [-1, 1]) { spStreha(st, P(-l, e * w, 0), P(l, e * w, 0), P(l, 0, n), P(-l, 0, n), C, zam); g.triO(P(e * l, -w, -0.02), P(e * l, w, -0.02), P(e * l, 0, n), rob, inn); g.quadO(P(-l, e * 0.35, n - 0.02), P(l, e * 0.35, n - 0.02), P(l, 0, n + 0.06), P(-l, 0, n + 0.06), rob, inn); }
+    if (hall) for (let u = -l + 5; u < l - 3; u += 11) { const p = P(u, 0, n - 0.05); box(g, p[0], p[1], p[2], 0.9, 0.55, 0.9, rot + 0.6, [0.66, 0.68, 0.7], [0.8, 0.82, 0.83], true); }
   }
 
   // a building's face (no blank boxes): a dark plinth, a band of windows in panes on each floor, a roof edge wider than the
@@ -778,7 +834,7 @@
         const A = P[k], B = P[k + 1]; if (!A || !B) continue;
         const g = scen.get(A.x, A.z), mx = (A.x + B.x + A.fx + B.fx) / 4, mz = (A.z + B.z + A.fz + B.fz) / 4, my = (A.yF + B.yF) / 2;
         if (Math.hypot(A.fx - B.fx, A.fz - B.fz) > 0.5) {   // (the bays' side edges: no roof of their own, the fascia only)
-          g.quadO([A.fx, A.yF, A.fz], [B.fx, B.yF, B.fz], [B.x, B.yR, B.z], [A.x, A.yR, A.z], RC, [mx, my - 5, mz]);
+          spStreha(st, [A.x, A.yR, A.z], [B.x, B.yR, B.z], [B.fx, B.yF, B.fz], [A.fx, A.yF, A.fz], [0.76, 0.77, 0.76], k * 1.25);
           g.quadO([A.fx, A.yF - 0.3, A.fz], [B.fx, B.yF - 0.3, B.fz], [B.x, B.yR - 0.3, B.z], [A.x, A.yR - 0.3, A.z], RU, [mx, my + 5, mz]);
           st.roofs++;
         }
@@ -798,7 +854,7 @@
         const rim = (rr, y) => { const q = []; for (let k = 0; k <= N; k++) { const a = k / N * TAU; q.push([cx + Math.cos(a) * rr, y, cz + Math.sin(a) * rr]); } return q; };
         const e0 = rim(r, y0 + H), e1 = rim(r, y0 + H - 0.35), w0 = rim(ri, y0 + H - 0.35), w1 = rim(ri, y0 + 3.0), w2 = rim(ri, y0 + 1.0), w3 = rim(ri, y0 - 0.6), ap = [cx, y0 + H + 1.6, cz], lo = [cx, y0, cz];
         for (let k = 0; k < N; k++) {
-          g.triO(e0[k], e0[k + 1], ap, RC, lo);   // the shallow cone
+          { const mid = [(e0[k][0] + e0[k + 1][0]) / 2, 0, (e0[k][2] + e0[k + 1][2]) / 2]; spStreha(st, e0[k], e0[k + 1], [ap[0] + (mid[0] - ap[0]) * 0.001, ap[1], ap[2] + (mid[2] - ap[2]) * 0.001], ap, [0.76, 0.77, 0.76], k * 0.31); }   // the shallow cone
           g.quadO(e0[k], e0[k + 1], e1[k + 1], e1[k], RE, lo);   // its edge
           g.quadO(e1[k], e1[k + 1], w0[k + 1], w0[k], RU, ap);   // the eaves from below
           g.quadO(w0[k], w0[k + 1], w1[k + 1], w1[k], WALL, lo); g.quadO(w1[k], w1[k + 1], w2[k + 1], w2[k], k % 3 ? GL : WALL, lo); g.quadO(w2[k], w2[k + 1], w3[k + 1], w3[k], WALL, lo);   // the hall: a band of windows
@@ -919,12 +975,12 @@
       const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot);
       let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2));
       const wc = h > 6 ? WALL[3] : WALL[Math.floor(R() * 3)], rc = ROOF[h > 6 ? 0 : Math.floor(R() * 3)];
-      spStene(st, x, y, z, L, W, h, rot, wc, h > 6); spFacade(scen.get(x, z), x, y, z, L, W, h, rot, h > 6, rc);
+      spStene(st, x, y, z, L, W, h, rot, wc, h > 6); spFacade(scen.get(x, z), x, y, z, L, W, h, rot, h > 6, rc); spStrehe(st, scen.get(x, z), x, y, z, L, W, h, rot, h > 6, rc);
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); (st.hise = st.hise || []).push([x, z, L, W, rot]); st.buildings++;
     }
+    spStandRoofs(o, st);
     if (st.stene) { const map = spTex.stena(), m = new THREE.Mesh(st.stene.geometry(), new THREE.MeshLambertMaterial({ map, vertexColors: true })); if (o.out.ownTex) o.out.ownTex.push(map); delete st.stene;
       m.receiveShadow = m.castShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'sepang walls'; o.root.add(m); }
-    spStandRoofs(o, st);
     spBanks(o, st);
     spLoneTrees(o, st);
     const kr = st.krosnje || [], hi = st.hise; delete st.krosnje; delete st.hise; const bliznja = []; spOdprto = { krosnje: kr, bliznja, konec() { spGozd(bliznja, o, st); spSence(kr, hi, st); spVoda(o, st); spTla(o, st); } };   // (closed by SP_WOODS.done)
