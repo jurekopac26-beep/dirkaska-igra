@@ -327,7 +327,8 @@ const orig = Math.random;
   for (let k = 0; k < 120 * 12; k++) { r2.step(DT); if (!w.pass && w.v < 0.5 && w.ind === -t2.sd) indBefore = true; if (w.pass && passT == null) passT = k * DT; }
   check('waiting behind a car standing in its lane: it indicates toward the other half before it pulls out round it', indBefore && passT != null, `indicated ${indBefore}, went round after ${passT != null ? passT.toFixed(1) : '-'} s`);
 
-  const dT = C.TRACKS.find(d => d.id === 'trebevic'), T3 = new C.Track(dT); Math.random = seeded(3);
+  // (Trebević as it was before 25. 12. 2026, 6 m wide: since #2318 every live road is at least 9 m, too wide for the two to have to give way)
+  const dT = { ...C.TRACKS.find(d => d.id === 'trebevic'), halfWidth: 3.0, walls: undefined }, T3 = new C.Track(dT); Math.random = seeded(3);
   const r3 = new C.Race(T3, opts({})); r3.start(); const t3 = r3.tf; for (const c of r3.cars) { c.locked = true; const i = T3.idx(T3.finishS - 60); c.place(T3.px[i], T3.pz[i], T3.hd[i]); c.q = T3.query(c.x, c.z, i, c.q); }
   const up = t3.veh.find(x => x.dir > 0 && x.kind === 0), dn = t3.veh.find(x => x.dir < 0 && x.kind === 0);
   let sm = -1; for (let s = T3.startS + 300; s < T3.finishS - 300; s += 10) if (T3.wS(s) * 2 - 0.6 < 5.45) { sm = s; break; }
