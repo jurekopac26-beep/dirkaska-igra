@@ -40,6 +40,7 @@
     return sum;
   }
 
+  const srednja = () => !!(World.api && World.api.LOD && World.api.LOD.tier < 2);   // (SREDNJA: two fetches in the place of four, on the ground and on the road's rim alike)
   /* the layers, the same on the ground, the shoulder and the road's rim. prSloj(e, w, p): e metres beyond the asphalt's edge, w the bare
      verge's width there, p the place in the world. prT 0 bare .. 1 grass, prS earth in the thin grass, prZ the grain, prC tufts in the bare */
   const KNJ = (L) => `#ifndef PR_KNJ
@@ -47,10 +48,9 @@
 uniform sampler2D uPrN; uniform vec4 uPrV;
   float prT, prS, prZ, prC, prF;
   vec3 prPrah(vec3 c) { float l = dot(c, vec3(.3, .59, .11)), r = max(c.r, c.g * .93), z = smoothstep(0., .15, (c.g - max(c.r, c.b)) / max(c.g, .05)); return mix(vec3(r, min(c.g, r * .96), c.b), l * vec3(1.08, 1., .86), .5) * mix(mix(1.08, .92, z), .84, smoothstep(.5, .85, l)); }
-  vec3 prZem(vec3 c) { return mix(prPrah(c), c, .4) * .8; }
   void prSloj(float e, float w, vec2 p) {
     float z = 1. / gl_FragCoord.w; prF = 1. - smoothstep(26., 70., z);
-    vec4 a = texture2D(uPrN, p / 23.), b = texture2D(uPrN, vec2(p.x * .78 + p.y * .625, p.y * .78 - p.x * .625) / 6.7);
+    vec4 a = texture2D(uPrN, p / 23.), b = vec4(.5); if (prF > 0.) { b = texture2D(uPrN, vec2(p.x * .78 + p.y * .625, p.y * .78 - p.x * .625) / 6.7); b.r = mix(.5, b.r, prF); }   // (nothing of the finer picture is left beyond 70 m)
     ${L ? '' : 'w *= .4 + 1.2 * texture2D(uPrN, vec2(p.y * .8 - p.x * .6, p.x * .8 + p.y * .6) / 87.).g;'}
     float am = .05 + .8 * w, g = w * (1.7 * a.r - .3) + am * (a.g * .65 + b.r * .65 - .65) + prF * min(1., .3 + 1.6 * w) * (.36 * (b.g - .5) + .18 * (b.b - .5));
     float s = .04 + .0025 * z; prT = smoothstep(g - s, g + s, e);
@@ -64,8 +64,8 @@ uniform sampler2D uPrN; uniform vec4 uPrV;
   // the bare part and the thin grass over a colour c0 of the full grass; C the land's colour, w0 the bare part's own colour (a shoulder's stones) or the dust
   const BARVA = `#ifndef PR_BARVA
 #define PR_BARVA
-vec3 prBarva(vec3 c0, vec3 C, vec3 go) {
-    float mo = 1. - .3 * uPrV.x, ze = smoothstep(-.02, .1, (C.g - max(C.r, C.b)) / max(C.g, .05)); vec3 t = mix(c0, prZem(C) * prZ * mo, prS * mix(.45, .85, ze)); t *= 1. - .2 * prF * prT * (1. - prT) * 4.;
+vec3 prBarva(vec3 c0, vec3 C, vec3 go, vec3 D) {   // (D: prPrah(C), worked out once)
+    float mo = 1. - .3 * uPrV.x, ze = smoothstep(-.02, .1, (C.g - max(C.r, C.b)) / max(C.g, .05)); vec3 t = mix(c0, mix(D, C, .4) * .8 * prZ * mo, prS * mix(.45, .85, ze)); t *= 1. - .2 * prF * prT * (1. - prT) * 4.;
     return mix(mix(go * prZ * mo, C * (.62 + .3 * prZ), prC * .8), t, prT);
   }
 #endif
@@ -160,7 +160,7 @@ vec3 prBarva(vec3 c0, vec3 C, vec3 go) {
 
   // the ground and the shoulder, after everyone else has set their shaders (the grass, js/world.js grassLook)
   function sence(o, T, tex) {
-    const R = o.prehod; if (!R) return; const lite = !T.open, mats = new Map(), U = mokro();
+    const R = o.prehod; if (!R) return; const lite = !T.open || srednja(), mats = new Map(), U = mokro();
     for (const c of R.raba) {
       const { m, I, Ev, Fv } = c, g = m.geometry, n = I.length; if (g.attributes.aPr || g.attributes.aCgS || g.attributes.position.count !== n) continue;   // (a gravel road wears its own rim: js/world-cesta.js's prod)
       const A = new Int16Array(n * 2); let kaj = 0;
@@ -178,8 +178,8 @@ vec3 prBarva(vec3 c0, vec3 C, vec3 go) {
         s.uniforms.uPrN = { value: N0 }; s.uniforms.uPrV = U; s.uniforms.uPrT = uT;
         VS('attribute vec2 aPr; varying vec4 vPr;' + (rama ? PC(1) : ''), `vPr = vec4(aPr.x * ${DOSEG}., aPr.y * ${SIR}., ${SVET});` + (rama ? ' vPc = aPc.xyz;' : ''))(s);
         s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vPr; uniform vec3 uPrT;' + (rama ? PC(0) : '\n') + KNJ(lite) + BARVA)
-          .replace('#include <alphamap_fragment>', `if (vPr.y > .004 && vPr.x < 1. + 6. * vPr.y) { prSloj(vPr.x, vPr.y, vPr.zw); vec3 prK = ${rama ? 'vPc' : 'diffuse * vColor.rgb * uPrT'};
-          ${rama ? 'vec3 prO = diffuseColor.rgb; ' : ''}diffuseColor.rgb = prBarva(${rama ? 'prK * (.75 + .5 * prZ - .25)' : 'diffuseColor.rgb'}, prK, ${rama ? 'mix(diffuseColor.rgb, prPrah(prK), .7)' : 'prPrah(prK)'}); ${rama ? 'float prN = .2 * clamp((prZ - .8) * 2.5, 0., 1.); diffuseColor.rgb = mix(prO, diffuseColor.rgb, smoothstep(prN, prN + .08, vPr.y)); ' : ''}}
+          .replace('#include <alphamap_fragment>', `if (vPr.y > .004 && vPr.x < .4 + 3.8 * vPr.y) { prSloj(vPr.x, vPr.y, vPr.zw); if (prT < .999 || prS > .002) { vec3 prK = ${rama ? 'vPc' : 'diffuse * vColor.rgb * uPrT'}, prD = prPrah(prK);
+          ${rama ? 'vec3 prO = diffuseColor.rgb; ' : ''}diffuseColor.rgb = prBarva(${rama ? 'prK * (.75 + .5 * prZ - .25)' : 'diffuseColor.rgb'}, prK, ${rama ? 'mix(diffuseColor.rgb, prD, .7), prD' : 'prD, prD'}); ${rama ? 'float prN = .2 * clamp((prZ - .8) * 2.5, 0., 1.); diffuseColor.rgb = mix(prO, diffuseColor.rgb, smoothstep(prN, prN + .08, vPr.y)); ' : ''}}}
           #include <alphamap_fragment>`);
       });
     });
@@ -209,10 +209,10 @@ vec3 prBarva(vec3 c0, vec3 C, vec3 go) {
       VS('attribute vec4 aPo, aPc; varying vec4 vPo; varying vec2 vPp; varying vec3 vPc;', `vPo = aPo * vec4(16., 16., ${SIR}., ${SIR}.); vPp = ${SVET}; vPc = aPc.xyz;`)(s);
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vPo; varying vec2 vPp; varying vec3 vPc;\n' + KNJ(lite) + BARVA)
         .replace('#include <alphamap_fragment>', `float poE = abs(vPo.x) - vPo.y, poW = vPo.x < 0. ? vPo.z : vPo.w;
-        if (poW > .004 && poE > -1.2) { prSloj(poE < 0. ? poE * 1.8 : poE, poW, vPp);
+        if (poW > .004 && poE > -1.2) { vec3 prD = prPrah(vPc); prSloj(poE < 0. ? poE * 1.8 : poE, poW, vPp);
           float poN = .6 * texture2D(uPrN, vPp / 5.3).g + .4 * texture2D(uPrN, vPp.yx / 1.9).b, poR = smoothstep(-.42, -.28, poE),
             poA = max(prT, min(1., poW * 2.) * (.3 + .6 * poR) * smoothstep(0., .3, poN - .58 + .5 * smoothstep(-.9, .05, poE)));
-          diffuseColor.rgb = mix(diffuseColor.rgb * (1. - .14 * poR), prBarva(vPc * (.5 + .5 * prZ), vPc, prPrah(vPc)), poA); }
+          diffuseColor.rgb = mix(diffuseColor.rgb * (1. - .14 * poR), prBarva(vPc * (.5 + .5 * prZ), vPc, prD, prD), poA); }
         #include <alphamap_fragment>`);
     });
   }
@@ -242,5 +242,5 @@ vec3 prBarva(vec3 c0, vec3 C, vec3 go) {
   const R0 = World.rob;
   World.rob = (o, T) => { const r = R0 ? R0(o, T) : null; if (TX) sence(o, T, TX); TX = null; return r; };
   Object.assign(World.rob, R0 || {});
-  World.prehod = { stopnja, barve, sumTex, KNJ, BARVA, PC, DOSEG, SIR, PRIVZETO };
+  World.prehod = { stopnja, barve, sumTex, srednja, KNJ, BARVA, PC, DOSEG, SIR, PRIVZETO };
 })();

@@ -43,7 +43,7 @@
   const SIG = [1, 0.86, 0.64, 0.42, 0.28, 0.16, 0.07, 0, 0];
   let DT = null;
   function detail() {
-    const mf = nizka() ? THREE.LinearMipmapNearestFilter : THREE.LinearMipmapLinearFilter;
+    const mf = World.api && World.api.LOD && World.api.LOD.tier < 2 ? THREE.LinearMipmapNearestFilter : THREE.LinearMipmapLinearFilter;
     if (DT) { if (DT.minFilter !== mf) { DT.minFilter = mf; DT.needsUpdate = true; } return DT; }
     const R = Core.rng(25127), n = NP * NP, T0 = new Float32Array(n), H0 = new Float32Array(n), A0 = new Float32Array(n);
     for (let i = 0; i < n; i++) {

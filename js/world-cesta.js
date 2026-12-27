@@ -169,8 +169,9 @@
      device). R: broad blotches; G: a finer grain; B: blobs (thresholded in the shader: stains, the paint's worn patches); A: streaks, long
      along v and fine across u (the dust's band, the oil line) ---- */
   let NOISE = null;
+  const mip = (t) => { const f = World.api && World.api.LOD && World.api.LOD.tier === 1 ? THREE.LinearMipmapNearestFilter : THREE.LinearMipmapLinearFilter; if (t.minFilter !== f) { t.minFilter = f; t.needsUpdate = true; } return t; };   // (SREDNJA: the nearest level alone, half the reads)
   function noiseTex() {
-    if (NOISE) return NOISE;
+    if (NOISE) return mip(NOISE);
     const S = 128, D = new Uint8Array(S * S * 4), R = Core.rng(60611), F = new Float32Array(S * S), X0 = new Uint16Array(S), X1 = new Uint16Array(S), XU = new Float32Array(S);
     const OCT = [[[4, 4, 0.55], [9, 9, 0.3], [20, 20, 0.15]], [[16, 16, 0.45], [37, 37, 0.33], [80, 80, 0.22]], [[6, 6, 0.55], [17, 17, 0.3], [41, 41, 0.15]], [[32, 3, 0.5], [64, 5, 0.3], [13, 2, 0.2]]];   // (per channel: value noise of px x py cells to the tile, its weight)
     for (let c = 0; c < 4; c++) {
@@ -187,8 +188,8 @@
       const q = 255 / (hi - lo); for (let k = 0; k < S * S; k++) D[k * 4 + c] = Math.round((F[k] - lo) * q);   // (each channel over its whole range)
     }
     const t = new THREE.DataTexture(D, S, S, THREE.RGBAFormat);
-    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
-    return (NOISE = t);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
+    return (NOISE = mip(t));
   }
 
   /* ---- the wear's atlas (the live tracks, V.raz; second round, 26. 12. 2026): one RGBA picture, made once per detail level, seeded.
@@ -203,7 +204,7 @@
        A  how low the surface lies: sunk patches and shallow dips under the wheels (where the rain's water stays) ---- */
   const OB_L = 25.6, OB_W = 6.4; let OBR = null;
   function obrabaTex() {
-    if (OBR) return OBR;
+    if (OBR) return mip(OBR);
     const q = 0.025, X = Math.round(OB_L / q), Y = Math.round(OB_W / q), D = new Uint8Array(X * Y * 8);
     for (let v = 0; v < 2; v++) {
       const R = Core.rng(25226 + 13 * v), u = (a, b) => a + (b - a) * R(), C = new Float32Array(X * Y).fill(0.5), A = new Float32Array(X * Y), F = [];
@@ -269,8 +270,8 @@
         const o = ((v * Y + b) * X + a) * 4; D[o] = Math.round(clamp(C[i] * 2, 0, 1) * 255); D[o + 1] = Math.round(clamp(0.5 + G[i] * 2, 0, 1) * 255); D[o + 2] = Math.round((Z[Math.floor(b / Zq) * ZX + Math.floor(a / Zq)] + 0.5) / nf * 255); D[o + 3] = Math.round(clamp(h, 0, 1) * 255); }
     }
     const t = new THREE.DataTexture(D, X, 2 * Y, THREE.RGBAFormat);
-    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;   // (no anisotropy, here and on the other tiles of this layer: measured, 3 to 7 % of the picture's time, and from the chase camera not to be seen)
-    return (OBR = t);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true;   // (no anisotropy, here and on the other tiles of this layer: measured, 3 to 7 % of the picture's time, and from the chase camera not to be seen)
+    return (OBR = mip(t));
   }
 
   /* ---- the road along the lap, for the shader: NP texels, each [the racing line's offset, how hard the cars brake there (0-1), the tone
@@ -333,7 +334,7 @@
      or so (vCeZ: the distance) ---- */
   // (the profile picture's rows: the asphalt; the edge's, with one; on a live track the water's; a picture is 1, 2 or 4 rows high: WebGL1)
   const vrsta = (V, k) => String((k + 0.5) / (V.pr ? (V.rob ? 8 : 4) : V.raz ? (V.rob ? 4 : 2) : V.rob ? 2 : 1));
-  // (the broad fields without a fetch of their own, V.hitro: a circuit, whose road fills the picture and wears little:
+  // (the broad fields without a fetch of their own, V.hitro: the live tracks, whose road fills the picture:
   //  the tile's other channels, over them slow waves whose lengths share no measure, so that the 9.7 m tile does not show along the lap)
   const HITRO = 'mix( ceN1.arbg, ceHt * ceHt * ( 3.0 - 2.0 * ceHt ), 0.45 )';
   const HEAD = (V) => `
@@ -367,21 +368,22 @@ ${V.hitro ? '\n  vec4 ceHt = 1.0 - abs( fract( vec4( 0.021168, -0.014483, 0.0186
      water's row says (profil: from the road's own slopes). uCeV is js/render-cesta.js's own (the wetness; the frame's, one for all) */
   const PLOSCICA = `
   vec2 ceU = vec2( ceS * uCeY.x, ceO * uCeY.y + uCeY.z ), ceI = floor( ceU );
-  float ceH = fract( sin( dot( ceI, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
+  float ceH = fract( dot( ceI, vec2( 0.754878, 0.569840 ) ) + 0.31 );
   vec3 ceFl = step( 0.5, fract( ceH * vec3( 7.13, 31.7, 113.3 ) ) );
   ceU = mix( ceU - ceI, 1.0 - ceU + ceI, ceFl.xy );
   vec4 ceC = texture2D( uCeR, vec2( ceU.x, ( ceU.y + ceFl.z ) * 0.5 ) + ( ceN1.rg - 0.5 ) * vec2( 0.006, 0.01 ) );`;   // (the atlas's tile at this place)
   const OBRABA = (V) => `${PLOSCICA}
   float ceAg = uCeX.x * clamp( 0.95 + 0.35 * ceT + 1.6 * ( ceN2.g - 0.5 ), 0.4, 1.45 );
-  float cePx = 0.005 + 0.0011 * vCeZ, ceTh = 0.112 * ceAg;
-  float ceCr = ( 1.0 - smoothstep( ceTh - 2.5 * cePx, ceTh + 2.5 * cePx, ceC.r * 0.5 ) ) * min( 1.0, 0.045 / cePx ) * smoothstep( 0.0, 0.15, ceAg );
-  float ceSd = ( ceC.g - 0.5 ) * 0.5, ceIz = smoothstep( 0.0, 0.05, uCeX.w * ( 0.55 + 0.6 * ceAg ) - abs( fract( ceC.b + ceH * 5.3 ) * 2.0 - 1.0 ) );
-  float ceIn = smoothstep( 0.06 - cePx, 0.06 + cePx, ceSd ) * ceIz, ceZa = smoothstep( - cePx, cePx, ceSd ) * ceIz - ceIn;
+  float cePx = 0.005 + 0.0011 * vCeZ, ceSd = ( ceC.g - 0.5 ) * 0.5;
+  // (edges a pixel or so wide: a straight ramp, no smoothstep: the same to the eye, cheaper)
+  vec4 ceEr = clamp( vec4( 0.42 * ( 0.112 * ceAg - 0.5 * ceC.r ), ceSd - 0.06, ceSd, 0.0 ) * ( 0.6 / cePx ) + 0.5, 0.0, 1.0 );
+  float ceIz = clamp( 20.0 * ( uCeX.w * ( 0.55 + 0.6 * ceAg ) - abs( fract( ceC.b + ceH * 5.3 ) * 2.0 - 1.0 ) ), 0.0, 1.0 );
+  float ceCr = ceEr.x * min( 1.0, 0.045 / cePx ) * min( 1.0, 7.0 * ceAg ), ceIn = ceEr.y * ceIz, ceZa = ceEr.z * ceIz - ceIn;
   float ceTo = 1.0 - abs( fract( ceC.b * 3.0 + ceH * 7.7 + 0.25 ) * 2.0 - 1.0 );
-  ceK = mix( ceK, mix( 0.56, 1.16, smoothstep( 0.4, 0.6, ceTo ) ) * ( 1.0 + 0.5 * ( ceK - 1.0 ) ), ceIn );
+  ceK = mix( ceK, ( 0.56 + 0.6 * clamp( 5.0 * ceTo - 2.0, 0.0, 1.0 ) ) * ( 1.0 + 0.5 * ( ceK - 1.0 ) ), ceIn );
   ceK *= ( 1.0 - 0.72 * ceCr * ( 1.0 - 0.85 * ceIn ) ) * ( 1.0 - 0.62 * ceZa );
   float ceSw = 0.014 + 0.0018 * vCeZ;
-  ceK *= 1.0 - uCeX.z * ( 0.5 + 0.5 * ceN2.a ) * ( 0.022 / ceSw ) * ( 1.0 - smoothstep( ceSw * 0.5, ceSw * 1.6, abs( ceO - 0.14 ) ) ) * ( 1.0 - ceIn );
+  ceK *= 1.0 - uCeX.z * ( 0.5 + 0.5 * ceN2.a ) * ( 0.022 / ceSw ) * clamp( 1.45 - 0.9 * abs( ceO - 0.14 ) / ceSw, 0.0, 1.0 ) * ( 1.0 - ceIn );
   if ( uCeV.x > 0.01 ) {
     vec4 ceVd = texture2D( uCeP, vec2( ceS * uCeA.x, ${vrsta(V, V.rob ? 2 : 1)} ) );
     float ceVr = ceW - 0.25 - ceAo;
@@ -421,15 +423,15 @@ ${V.pr ? RIM(V) : `  diffuseColor.rgb = mix( diffuseColor.rgb, texture2D( uCeM, 
      dust, here and there a tongue of thin grass comes over the edge (at most some 0.4 m in: where the road is stays clear); the dust and
      the leaves on the asphalt lie in patches, thinner inwards. A road without the broken edge (a town's) has only the dust by its edge */
   const RIM = (V) => `${V.rob ? '' : '\n  float ceEd = ceW - ceAo;'}
-  if ( ceEd < ${V.rob ? '1.6' : '0.8'} ) {
+  if ( ceEd < ${V.rob ? '1.2' : '0.8'} ) {
     vec4 prQ = texture2D( uCeP, vec2( ceS * uCeA.x, ceO < 0.0 ? ${vrsta(V, V.rob ? 3 : 2)} : ${vrsta(V, V.rob ? 4 : 3)} ) );
     if ( prQ.a > 0.004 ) {
-      float prW = prQ.a * 2.0;
+      float prW = prQ.a * 2.0; vec3 prD = prPrah( prQ.rgb );
       prSloj( - ${V.rob ? '1.8' : '2.4'} * ceEd, prW, vPrW );
-      float prA = ${V.rob ? `max( ceSh, step( 0.03, ceEm ) * uCeX.x * ( 0.85 - 0.004 * vCeZ ) * ( 1.0 - smoothstep( 1.1, 1.6, ceEd ) ) * smoothstep( 0.44, 0.62, 0.42 * ceN3.g + 0.3 * ceN1.g + 0.34 * ceN2.r + 0.2 * exp( - max( ceEd - ceE, 0.0 ) / 0.22 ) - 0.16 * ceEd ) )` :
+      float prA = ${V.rob ? `max( ceSh, step( 0.03, ceEm ) * uCeX.x * ( 0.85 - 0.004 * vCeZ ) * clamp( 3.0 - 2.5 * ceEd, 0.0, 1.0 ) * smoothstep( 0.44, 0.62, 0.42 * ceN3.g + 0.3 * ceN1.g + 0.34 * ceN2.r + 0.2 * exp( - max( ceEd - ceE, 0.0 ) / 0.22 ) - 0.16 * ceEd ) )` :
         '0.85 * smoothstep( 0.42, 0.62, 0.5 * ceN1.g + 0.5 * ceN2.r + 0.25 - ceEd / ( 0.2 + 0.8 * prW ) )'};
       prA = max( prA, prT );
-      diffuseColor.rgb = mix( diffuseColor.rgb, prBarva( prQ.rgb * ( 0.5 + 0.5 * prZ ), prQ.rgb, prPrah( prQ.rgb ) ), prA );
+      diffuseColor.rgb = mix( diffuseColor.rgb, prBarva( prQ.rgb * ( 0.5 + 0.5 * prZ ), prQ.rgb, prD, prD ), prA );
       ceVoda *= 1.0 - prA;
     }
   }`;
@@ -472,7 +474,7 @@ if ( uCeV.x > 0.01 ) {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vCe;' + (V.rob || V.raz ? '\nvarying float vCeZ;' : '')).replace('#include <project_vertex>', `#include <project_vertex>\nvCe = vec2( uv.y * ${TILE.toFixed(1)}, uv.x * ${TILE.toFixed(1)} );`);
       if (V.rob || V.raz) sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvCeZ = - mvPosition.z;');
       if (V.pr) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vPrW;').replace('#include <project_vertex>', '#include <project_vertex>\nvPrW = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uCeN, uCeP; uniform vec4 uCeA, uCeB, uCeC, uCeD; varying vec2 vCe;' + (V.rob ? (V.pr ? '' : '\nuniform sampler2D uCeM;') + '\nuniform vec4 uCeE, uCeF;' : '') + (V.raz ? '\nuniform sampler2D uCeR; uniform vec4 uCeX, uCeY, uCeV;' : '') + (V.rob || V.raz ? '\nvarying float vCeZ;' : '') + (V.pr ? '\nvarying vec2 vPrW;\n' + World.prehod.KNJ(false) + World.prehod.BARVA : ''))
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uCeN, uCeP; uniform vec4 uCeA, uCeB, uCeC, uCeD; varying vec2 vCe;' + (V.rob ? (V.pr ? '' : '\nuniform sampler2D uCeM;') + '\nuniform vec4 uCeE, uCeF;' : '') + (V.raz ? '\nuniform sampler2D uCeR; uniform vec4 uCeX, uCeY, uCeV;' : '') + (V.rob || V.raz ? '\nvarying float vCeZ;' : '') + (V.pr ? '\nvarying vec2 vPrW;\n' + World.prehod.KNJ(World.prehod.srednja()) + World.prehod.BARVA : ''))
         .replace('#include <color_fragment>', '#include <color_fragment>' + frag);
     };
     m.customProgramCacheKey = () => key; m.userData.cesta = 'asfalt'; m.userData.ceU = U;
@@ -550,7 +552,7 @@ if ( uCeV.x > 0.01 ) {
   const PROD = { killar: [1.2], tapini: [1.1], krasnahorka: [0.9], katu: [0.85], kildare: [0.65], harju: [0.6], pikesg: [0.55, 1.3, 0.6] };   // (potholes; the road's tone against its picture's: Pikes' own shader paints it 1.3 times as bright; the tracks' strength: Pikes has its own ruts too)
   const PR_L = 12.8, PR_W = 6.4; let PRT = null;
   function prodTex() {
-    if (PRT) return PRT;
+    if (PRT) return mip(PRT);
     const q = 0.0125, X = Math.round(PR_L / q), Y = Math.round(PR_W / q), D = new Uint8Array(X * Y * 4), R = Core.rng(71226), u = (a, b) => a + (b - a) * R();
     for (let k = 0; k < X * Y; k++) { D[k * 4 + 2] = 255; D[k * 4 + 3] = 128; }
     // f(texel, dx, dy) round (x, y), over the tile's borders
@@ -564,16 +566,16 @@ if ( uCeV.x > 0.01 ) {
     for (let n = 9000; n > 0; n--) { const g = R(), r = 0.014 + 0.052 * g * g * g, x = u(0, PR_L), y = u(0, PR_W), rk = Math.round(r > 0.04 ? u(90, 150) : u(100, 255)), tn = Math.round(u(40, 255)), e = u(1, 1.6), c = Math.cos(g * 40), s = Math.sin(g * 40);
       okoli(x, y, r * e, (k, dx, dy) => { const a = (dx * c + dy * s) / e, b = dy * c - dx * s; if (a * a + b * b < r * r) { D[k] = rk; D[k + 3] = tn; } }); }
     const t = new THREE.DataTexture(D, X, Y, THREE.RGBAFormat);
-    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
-    return (PRT = t);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
+    return (PRT = mip(t));
   }
   /* a gravel road has no edge at all: the land's own earth and grass reach over its rim, in the same layers as beside it
      (js/world-prehod.js; the place in the world comes back from the view position, so that no varying is spent on it) */
   const PROD_RIM = `
   if ( vCgO.z > 0.004 && cgB < 1.7 && vCgE.z > 0.0 ) {
-    float prW = vCgO.z * 4.0; prSloj( - 1.25 * cgB, prW, - ( vec4( viewMatrix[ 3 ].xyz + vViewPosition, 0.0 ) * viewMatrix ).xz );
+    float prW = vCgO.z * 4.0; vec3 prD = prPrah( vPc ); prSloj( - 1.25 * cgB, prW, - ( vec4( viewMatrix[ 3 ].xyz + vViewPosition, 0.0 ) * viewMatrix ).xz );
     float prA = max( prT, 0.75 * smoothstep( 0.42, 0.66, 0.5 * ceNz.g + 0.5 * cgN.b + 0.3 - cgB / ( 0.4 + 0.9 * prW ) ) ) * ( 1.0 - smoothstep( 1.1, 1.7, cgB ) );
-    diffuseColor.rgb = mix( diffuseColor.rgb, prBarva( vPc * ( 0.5 + 0.5 * prZ ), vPc, mix( diffuseColor.rgb, prPrah( vPc ), 0.6 ) ), prA );
+    diffuseColor.rgb = mix( diffuseColor.rgb, prBarva( vPc * ( 0.5 + 0.5 * prZ ), vPc, mix( diffuseColor.rgb, prD, 0.6 ), prD ), prA );
     ceVoda *= 1.0 - prA;
   }`;
   const PROD_FRAG = (pr) => `
@@ -642,7 +644,7 @@ float ceKol = 0.0; float ceVoda = 0.0; vec3 ceBla = vec3( 0.4 ); float ceNeb = 1
       const prev = m.onBeforeCompile, tn = { value: ton(m.map) }, key = 'cestaProd' + (PR ? 'T' : '') + '|' + m.customProgramCacheKey();
       m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); Object.assign(sh.uniforms, U, { uCgA: tn }); if (PR) { sh.uniforms.uPrN = { value: World.prehod.sumTex() }; sh.uniforms.uPrV = U.uCeV; }
         sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nattribute float aCgS; attribute ${vk} aCgO; attribute vec4 aCgE; varying float vCgS; varying ${vk} vCgO; varying vec4 vCgE;` + (PR ? World.prehod.PC(1) : '')).replace('#include <project_vertex>', '#include <project_vertex>\nvCgS = aCgS; vCgO = aCgO; vCgE = aCgE;' + (PR ? ' vPc = aPc.xyz;' : ''));
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uCeN, uCgM; uniform vec4 uCgK, uCgT, uCeV; uniform vec3 uCgS, uCgA; varying float vCgS; varying ' + vk + ' vCgO; varying vec4 vCgE;' + (PR ? World.prehod.PC(0) + World.prehod.KNJ(false) + World.prehod.BARVA : '')).replace('#include <color_fragment>', '#include <color_fragment>' + frag)
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uCeN, uCgM; uniform vec4 uCgK, uCgT, uCeV; uniform vec3 uCgS, uCgA; varying float vCgS; varying ' + vk + ' vCgO; varying vec4 vCgE;' + (PR ? World.prehod.PC(0) + World.prehod.KNJ(World.prehod.srednja()) + World.prehod.BARVA : '')).replace('#include <color_fragment>', '#include <color_fragment>' + frag)
           .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize( mix( normal, geometryNormal, 0.8 * ceKol ) );'); };
       m.customProgramCacheKey = () => key; m.userData.ceProd = U; m.bumpMap = null; m.needsUpdate = true;   // (the tile's own light and shade in the place of the old picture's bumps: three fetches less)
     }
@@ -795,7 +797,7 @@ float ceKol = 0.0; float ceVoda = 0.0; vec3 ceBla = vec3( 0.4 ); float ceNeb = 1
     const golo = T.def.roadWear === 0 || (!!o.wearBare && [0.1, 0.3, 0.5, 0.7, 0.9].filter((f) => o.wearBare(f * T.len)).length > 2);
     const ozka = [0.1, 0.3, 0.5, 0.7, 0.9].map((f) => T.wAt(Math.floor(f * (N - 1)))).sort((a, b) => a - b)[2] < 2.5;   // (one lane: the wheels run either side of the road's middle)
     const live = !staro(T.def), sir = [0.1, 0.3, 0.5, 0.7, 0.9].map((f) => 2 * T.wAt(Math.floor(f * (N - 1)))).sort((a, b) => a - b)[2];   // (sir: the road's usual width; the atlas's tile across it: one, or two on a wide circuit)
-    const V = { paint: road.some(m => !!m.geometry.attributes.paint), rob, hitro: live && cfg.vrsta === 'dirka',
+    const V = { paint: road.some(m => !!m.geometry.attributes.paint), rob, hitro: live,
       raz: live ? { k: golo ? 0 : cfg.kRaz, pas: cfg.samo && ozka ? 1 : 0, stik: golo || ozka || !cfg.kRaz ? 0 : 0.32, zap: golo || !cfg.kRaz ? 0 : cfg.vrsta === 'dirka' ? 0.4 * cfg.kRaz : 0.1 + 0.42 * cfg.kRaz, pol: ozka ? 0 : sir > 9 ? sir / 2 : sir } : null };
     /* where the rain stays, sample by sample: from the surface as built (a banked bend's or a crowned road's lower side) and the road's fall
        along; where the model is flat across, a road's usual shape: straight on a crown (both edges low), in a bend its inside low (a guess,
