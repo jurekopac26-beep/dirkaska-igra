@@ -3596,9 +3596,9 @@ const Render = (function () {
     // (three.js draws it after it has picked what the camera draws, so the camera never draws them), hidden again after
     { const sm = renderer.shadowMap, r0 = sm.render, show = (on, cam) => { const cut = (views.length > CROWD_N || fxLvl > 0) && !dbg.shAll; for (const v of views) { if (cut && v.fxD > fx2 && !v.car.isPlayer) { v.grp.visible = !on; if (v.tlG) v.tlG.visible = !on; }   // (gneča, 25. 11. 2026: in a big field only the FX_K cars nearest the camera cast a shadow, fxCut: the others out of the shadow map's pass, their soft contact shadow stays)
           if (v.shadowOnly) for (const m of v.shadowOnly) m.visible = on; }
+        const cc = castCut(on, cam), whole = tierNow === 1 && dbg.allCast;   // (SREDNJA: the plants whose shadow can be seen)
         if (world && world.shadowLo) { let fr = null; if (on) { sun.shadow.updateMatrices(sun); fr = sun.shadow.getFrustum(); }
-          for (const [m, of] of world.shadowLo) m.visible = on && (of.visible || !!of.userData.ov) && (!of.userData.vb || boxesIn(of, fr)); }   // (NIZKA: the plants' shadow copies, where their meshes are shown or only out of the view: where their plants are in the shadow box)
-        castCut(on, cam); };   // (SREDNJA: the plants whose shadow can be seen)
+          for (const [m, of] of world.shadowLo) m.visible = on && (of.visible || !!of.userData.ov) && (!of.userData.vb || whole || (cc ? castSeen(of, fr) : boxesIn(of, fr))); } };   // (the plants' shadow copies, NIZKA's and those of js/world-vrste.js: where their meshes are shown or only out of the view and their plants are in the shadow box; on SREDNJA by castCut's rule too)
       sm.render = function (...a) { show(true, a[2]); try { return r0.apply(this, a); } finally { show(false); } }; }
     scene = new THREE.Scene(); scene.autoUpdate = false;   // (its world matrices: worldMats, before each render of it)
     camera = new THREE.PerspectiveCamera(30, 16 / 9, 4, 700);
@@ -5363,11 +5363,12 @@ const Render = (function () {
     return true;
   }
   function castCut(on, cam) {   // (round the shadow map's pass, show: what it turned is turned back after it)
-    if (!on) { for (const m of castFl) m.visible = !m.visible; castFl.length = 0; return; }
-    if (cam !== camera || !castOn() || !world || !world.cull) return;
+    if (!on) { for (const m of castFl) m.visible = !m.visible; castFl.length = 0; return false; }
+    if (cam !== camera || !castOn() || !world || !world.cull) return false;
     sun.shadow.updateMatrices(sun); const fr = sun.shadow.getFrustum(); _cL.subVectors(sun.target.position, sun.position); castN = 0;
     _cFr.setFromProjectionMatrix(_vPm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); for (const p of _cFr.planes) if (p.normal.dot(_cL) <= 0) castPl[castN++] = p;
     for (const c of world.cull) { const m = c.m; if (!m.castShadow) continue; const v = (m.visible || !!m.userData.ov) && castSeen(m, fr); if (v !== m.visible) { m.visible = v; castFl.push(m); } }
+    return true;   // (castPl is this frame's: the shadow copies by it too, show)
   }
   function unviewCull() { for (const m of offView) { m.visible = true; m.userData.ov = false; } offView.length = 0; }
   // the big screen by the main grandstand (js/world-zaslon.js): its live picture (VISOKA) drawn after the frame from a TV post beside the
