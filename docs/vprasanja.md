@@ -758,7 +758,7 @@ Ella, hiše na strmini (slika `docs/slike/dodelava/ella-realizem-pred-po.webp`, 
 
 1. **Kot zdaj:** pri visoki hitrosti udarec v vogal avta skoraj ne zasuka.
 2. **Meja neha rasti pri 120 km/h:** v privzeti fiziki se skoraj ne pozna (11 do 12°), v klasični avto zasuka za 41°.
-3. **Meja neha rasti pri 90 km/h (priporočeno):** isti udarec avto pri vsaki hitrosti zasuka približno enako (32°, v klasični fiziki 60 do 70°). Lahek dotik gume še vedno ujamejo.
+3. **Meja neha rasti pri 90 km/h (priporočeno):** isti udarec avto pri vsaki hitrosti zasuka približno enako (32°, v klasični fiziki 60 do 70°). Lahek dotik gume še vedno ujamejo. Zastojev ne poveča: na štartu 22 avtov je dotikov enako ali v meji naključja, noben avto ne obstane.
 
 Slike: `docs/slike/trki-m4/vogal-200-1-2.jpg` (možnosti 1 in 2), `docs/slike/trki-m4/vogal-200-1-3.jpg` (možnosti 1 in 3): isti udarec pri 200 km/h, privzeta fizika.
 

@@ -2811,6 +2811,17 @@ Vprašanji s slikami sta v `docs/vprasanja.md` (`trki-m4-vogal`, `trki-m4-vdrtin
 
 Dotik do 4 m/s v stran gume ujamejo pri vseh treh (do 6°). Pri različici 3 ima zadeti avto pri 200 km/h čez 2 s 156 namesto 168 km/h (Nova) oziroma 129 namesto 162 km/h (klasična).
 
+Gneče različica 3 ne poveča (proti različici 1, start 22 avtov, po 30 s, povprečje 12 semen, `tools/trki/cv6-fiz.js start`):
+
+| | dotikov | vsota škode | stoječih |
+|---|---|---|---|
+| Nova, Spa | 80,0 → 78,8 | 7,3 → 7,0 % | 0 → 0 |
+| Nova, Ujarras | 52,3 → 52,3 | 2,5 → 2,5 % | 0 → 0 |
+| klasična, Spa | 64,8 → 66,5 | 6,1 → 8,5 % | 0 → 0 |
+| klasična, Ujarras | 78,1 → 76,8 | 19,7 → 18,1 % | 0 → 0 |
+
+Cela dirka 13 avtov na Ujarrasu (4 semena): Nova enaka do zadnje številke, klasična 77,5 → 89,5 dotikov in 34,0 → 36,9 % škode, vsi tekmeci pridejo na cilj. V eni od štirih klasičnih dirk se je igralčev avto (orodje ga vozi samo) zasukal počez in obstal ob ograji; igralca igra ne reši sama, tekmece po 3,5 s.
+
 **2. Globina zmečkanine po masi.** Globina (`xCrush`) gleda samo hitrost približevanja, mase ne; v togo steno je prava (56 km/h: 0,60 m; cilj 0,5–0,8 m). Različica 2 jo množi z deležem spremembe hitrosti po masi (enako kot škoda, popravek 1), različica 3 računa s pravo spremembo hitrosti vsakega avta (enako težka avta torej s polovico).
 
 | globina, lažji/težji avto (m) | 1 kot zdaj | 2 delež mase (priporočeno) | 3 prava sprememba hitrosti | ocena resnične |
