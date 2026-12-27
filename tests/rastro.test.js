@@ -157,6 +157,13 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const M6 = V6.spomenik ? Math.min(...[0, 1, 2, 3, 4, 5, 6, 7].map(a => cl(V6.spomenik[0] + 0.8 * Math.cos(a * Math.PI / 4), V6.spomenik[1] + 0.8 * Math.sin(a * Math.PI / 4)))) : -1;
   check('the map\'s streams, their culverts under the road and the drovers\' monument, clear of the road', V6.potoki > 600 && V6.prepusti === (def.prepusti || []).length && V6.prepusti === 9 && tock > 1000 && !znotraj && M6 > 0.4, `${Math.round(V6.potoki)} m of streams (${znotraj} of ${tock} points inside the barriers), ${V6.prepusti} culverts, the monument ${M6.toFixed(1)} m past the barrier`);
   const st = out.stats; check('trees in flower: some, but a small share of the forest', st.cvetoca > 100 && st.cvetoca < 0.06 * st.trees, `${st.cvetoca} of ${st.trees}`);
+  // the seventh round: a culvert's headwall stands behind the barrier with both of its corners; the road gives a little of its colour back at night only
+  const C7 = V6.celni || [], tesno = C7.filter(q => !(Math.min(...q[2]) > 0.25));
+  check('the culverts\' headwalls stand clear behind the barriers, corners too', C7.length > 0 && !tesno.length, `${C7.length} headwalls, the nearest corner ${Math.min(...C7.flatMap(q => q[2]))} m past the barrier${tesno.length ? ', too near: ' + JSON.stringify(tesno) : ''}`);
+  const noc = new Set(); let moc = -1; scene.traverse(o => { const m = o.material; if (!m || Array.isArray(m) || typeof m.customProgramCacheKey !== 'function' || !String(m.customProgramCacheKey()).includes('rrNoc') || noc.has(m)) return; noc.add(m);
+    const sh = { uniforms: {}, vertexShader: '#include <common>', fragmentShader: '#include <common>\n#include <emissivemap_fragment>' }; m.onBeforeCompile(sh, {}); const u = sh.uniforms.uRrNoc; if (!u) return;
+    const v = [0, 1].map(k => { out.nightK(k); return u.value; }); out.nightK(0); moc = v[0] === 0 && v[1] > 0.05 && v[1] <= 0.2 && /totalEmissiveRadiance \+= .*uRrNoc/.test(sh.fragmentShader) ? v[1] : -2; });
+  check('the road is a little lighter at night, and exactly as before by day', noc.size >= 2 && moc > 0, `${noc.size} materials, ${moc} of its own colour`);
   // (the user's choice rastro-trava-2512 = B: the sharp patches and the pointed little bushes of js/world-chase-bt6.js as they are)
   check('the pointed little bushes stand on the roadside', cones > 1000 && !bad3, `${cones} cones`);
 }
