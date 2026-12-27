@@ -58,7 +58,7 @@
     const P = API.VR, A = h + P.D.base, f = P.n4(x, z), q = P.c2(x, z), m = P.c1(x, z), s5 = P.c5(x * 1.3, z * 1.3);
     let R = 0.56, G = 0.49, B = 0.4;   // (the dry season's grass over the soil: the Sentinel-2 ratios of js/world-realizem5.js, so the verges and the terrain meet in one colour)
     const dry = sstep(0.4, 0.8, m) * 0.7; R = lerp(R, 0.63, dry); G = lerp(G, 0.555, dry); B = lerp(B, 0.45, dry);   // (straw)
-    const fr = sstep(0.55, 0.85, P.c3(x, z)) * 0.45; R = lerp(R, 0.38, fr); G = lerp(G, 0.48, fr); B = lerp(B, 0.22, fr);   // (fresh green)
+    const fr = sstep(0.55, 0.85, P.c3(x, z)) * 0.45; R = lerp(R, 0.48, fr); G = lerp(G, 0.45, fr); B = lerp(B, 0.36, fr);   // (olive in patches, G/R 0.94: between the dry season's grass, 0.85, and the scrub, 0.95-1.08, of Sentinel-2, videz6; an estimate; it was a fresh green)
     const fl = sstep(1880, 1830, A) * 0.7; R = lerp(R, 0.61, fl); G = lerp(G, 0.54, fl); B = lerp(B, 0.43, fl);   // (the floor's short grass)
     const gm = (s5 - 0.5) * 0.16 + (q - 0.5) * 0.12; R += gm; G += gm * 0.9; B += gm * 0.7;   // (the bunch grass: lighter where it stands thick, darker where it thins; two scales)
     const soil = sstep(0.6, 0.86, q * 0.72 + f * 0.28) * 0.55; R = lerp(R, 0.51, soil); G = lerp(G, 0.37, soil); B = lerp(B, 0.25, soil);   // (the red-brown soil, bare in soft patches)
@@ -95,8 +95,8 @@
     let k = 0;
     for (let b = 0; b < n; b++) for (let a = 0; a < n; a++, k++) {
       const i = i0 + a * st, j = j0 + b * st, x = G.x0 + i * VRC, z = G.z0 + j * VRC, h = caGH(i, j);
-      let nx = -(caGH(i + st, j) - caGH(i - st, j)) / (2 * VRC * st), nz = -(caGH(i, j + st) - caGH(i, j - st)) / (2 * VRC * st);
-      const wd = sstep(6, 14, G.dd[clamp(j, 0, G.nz - 1) * G.nx + clamp(i, 0, G.nx - 1)]) * 0.88, s3 = st * 6;   // (away from the road lit by the slope over a wider ground: no hard pleat at every cell down the steep wall)
+      let nx = -(caGH(i + 1, j) - caGH(i - 1, j)) / (2 * VRC), nz = -(caGH(i, j + 1) - caGH(i, j - 1)) / (2 * VRC);   // (over the same ground in the fine and the coarse tiles: with their own steps the light broke along a tile's edge, a pale wedge with a hard edge left of 300 m)
+      const wd = sstep(6, 14, G.dd[clamp(j, 0, G.nz - 1) * G.nx + clamp(i, 0, G.nx - 1)]) * 0.88, s3 = 6;   // (away from the road lit by the slope over a wider ground: no hard pleat at every cell down the steep wall)
       if (wd > 0) { nx = lerp(nx, -(caGH(i + s3, j) - caGH(i - s3, j)) / (2 * VRC * s3), wd); nz = lerp(nz, -(caGH(i, j + s3) - caGH(i, j - s3)) / (2 * VRC * s3), wd); }
       let l = Math.hypot(nx, 1, nz); nx /= l; nz /= l; const ny = 1 / l;
       pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z; nor[k * 3] = nx; nor[k * 3 + 1] = ny; nor[k * 3 + 2] = nz;
@@ -147,9 +147,10 @@
      the land cover: the walls' tawny grass, the forest on the rim, the floor's paler grass and its swamps, the fields outside; the soda lake
      milky blue-grey, a pink band round its edge (the flamingos) and its shore white with the soda. On the floor the herds: a wedge for each
      animal (about its size, so a dot or two at those distances), dark wildebeest, grey zebras, black buffalo, 900 m and more from the road ---- */
-  // the haze round the corridor's hole (full at the hole's edge, 470 m from the road, as the corridor's own edge in the fog), fading out to
-  // 1900 m from the road (an estimate by eye, not a measured value): over 250 m it read as a pale flat plane with a sharp edge against the floor
-  const ngRim = (d) => { const t = sstep(1900, 470, d); return t * t; };
+  // the haze at the corridor's end: full where the corridor itself ends in the fog (its far, some 231 m from the camera), thinning out to 1100 m from the
+  // camera (an estimate by eye). Measured from the camera, not from the road, and the land under the corridor drawn too (up to videz6 it was left out
+  // within 470 m of the road: from the wall the crater was an empty pale plane, only the fog's colour through the hole)
+  const ngEdge = (D) => Math.pow(sstep(1100, 235, D), 1.5);
   function ngFar(def) {
     const F = def.farDem; if (!F) return null;
     const nx = F.nx, nz = F.nz, n = nx * nz, b = atob(F.b64), base = API.VR.D.base, H = new Float32Array(n), wet = new Uint8Array(n), cls = new Uint8Array(n), dr = new Float32Array(n);
@@ -163,7 +164,8 @@
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = F.x0 + i * F.cell, z = F.z0 + j * F.cell; let m = 1e18;
       for (let q = 0; q < T.N; q += 5) { const dx = x - T.px[q], dz = z - T.pz[q], d = dx * dx + dz * dz; if (d < m) m = d; } dr[j * nx + i] = Math.sqrt(m); }
     const W = (i, j) => wet[clamp(j, 0, nz - 1) * nx + clamp(i, 0, nx - 1)];
-    const P0 = [], C = [], I = [], RIM = [], PT = [];   // (PT: the share of the grass's patches, none on the lake and the herds)
+    const P0 = [], C = [], I = [], IN = [], PT = [];   // (IN: the cells under the corridor, a mesh of their own: in the sectors they made every sector reach the camera, all of them drawn)
+      // (PT: the share of the grass's patches, none on the lake and the herds)
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
       const k = j * nx + i, h = H[k], A = h + base, sl = Math.hypot(H[j * nx + Math.min(nx - 1, i + 1)] - H[j * nx + Math.max(0, i - 1)], H[Math.min(nz - 1, j + 1) * nx + i] - H[Math.max(0, j - 1) * nx + i]) / (2 * F.cell), q = rpHash(i, j) - 0.5;
       const wn = W(i - 1, j) + W(i + 1, j) + W(i, j - 1) + W(i, j + 1);
@@ -181,15 +183,10 @@
         else if (cl === 3 || cl === 4) c = [0.6 + q * 0.05, 0.53 + q * 0.04, 0.42];
         const rk = Math.min(1, sstep(0.45, 0.9, sl) * 0.8); c = [lerp(c[0], 0.42 + q * 0.06, rk), lerp(c[1], 0.38 + q * 0.04, rk), lerp(c[2], 0.32, rk)];
       }
-      P0.push(F.x0 + i * F.cell, h, F.z0 + j * F.cell); PT.push(wet[k] || wn > 0 ? 0 : cls[k] === 1 ? 0.7 : 1); C.push(c[0], c[1], c[2]); RIM.push(ngRim(dr[k]));   // (the ring round the corridor's hole in the haze, as the corridor's edge; ngRim)
+      P0.push(F.x0 + i * F.cell, h - 170 * sstep(620, 200, dr[k]), F.z0 + j * F.cell);   // (under the corridor sunk: the 300 m grid stands tens of metres over the road in places)
+      PT.push(wet[k] || wn > 0 ? 0 : cls[k] === 1 ? 0.7 : 1); C.push(c[0], c[1], c[2]);
     }
-    const hole = new Uint8Array(n);
-    for (let j = 0; j + 1 < nz; j++) for (let i = 0; i + 1 < nx; i++) { const a = j * nx + i, b2 = a + 1, c = a + nx, d = c + 1;
-      if (Math.min(dr[a], dr[b2], dr[c], dr[d]) < 470) { hole[a] = hole[b2] = hole[c] = hole[d] = 1; continue; } I.push(a, c, b2, b2, c, d); }
-    // a cell left out can have corners up to 900 m from the road, where the ring's haze is thin: the hole's border all in the haze (it stood out
-    // as a pale quadrilateral with a hard edge above the hairpin), the nodes next to it at least half
-    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i; if (hole[k]) { RIM[k] = 1; continue; }
-      for (let b2 = Math.max(0, j - 1); b2 <= Math.min(nz - 1, j + 1); b2++) for (let a = Math.max(0, i - 1); a <= Math.min(nx - 1, i + 1); a++) if (hole[b2 * nx + a]) RIM[k] = Math.max(RIM[k], 0.5); }
+    for (let j = 0; j + 1 < nz; j++) for (let i = 0; i + 1 < nx; i++) { const a = j * nx + i, b2 = a + 1, c = a + nx; (Math.min(dr[a], dr[b2], dr[c], dr[c + 1]) < 470 ? IN : I).push(a, c, b2, b2, c, c + 1); }
     const fh = (x, z) => { const gx = clamp((x - F.x0) / F.cell, 0, nx - 1.001), gz = clamp((z - F.z0) / F.cell, 0, nz - 1.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, k = j * nx + i;
       return (H[k] * (1 - u) + H[k + 1] * u) * (1 - v) + (H[k + nx] * (1 - u) + H[k + nx + 1] * u) * v; };
     const RH = rng(7311), spots = [];
@@ -201,16 +198,16 @@
       const ox = uy * vz - uz * vy, oy = uz * vx - ux * vz, oz = ux * vy - uy * vx; if (ox * (ax - cx) + oy * (ay - cy) + oz * (az - cz) < 0) I.push(a, c, b2); else I.push(a, b2, c); };
     for (let hq = 0; hq < 18 && spots.length; hq++) {
       const k = spots[Math.floor(RH() * spots.length)], i = k % nx, j = (k - i) / nx, cx = F.x0 + i * F.cell + (RH() - 0.5) * F.cell, cz = F.z0 + j * F.cell + (RH() - 0.5) * F.cell;
-      const kind = RH(), col = kind < 0.55 ? [0.16, 0.15, 0.14] : kind < 0.85 ? [0.46, 0.45, 0.43] : [0.1, 0.09, 0.09], m = 16 + Math.floor(RH() * 40), rr = 40 + RH() * 110, an = RH() * PI, rim = ngRim(dr[k]);
+      const kind = RH(), col = kind < 0.55 ? [0.16, 0.15, 0.14] : kind < 0.85 ? [0.46, 0.45, 0.43] : [0.1, 0.09, 0.09], m = 16 + Math.floor(RH() * 40), rr = 40 + RH() * 110, an = RH() * PI;
       for (let a = 0; a < m; a++) {
         const u = (RH() - 0.5) * 2 * rr, v = (RH() - 0.5) * rr * 0.6, x = cx + Math.cos(an) * u - Math.sin(an) * v, z = cz + Math.sin(an) * u + Math.cos(an) * v, y = fh(x, z) - 0.2, hd = RH() * TAU, co = Math.cos(hd), si = Math.sin(hd), cc = vary(col, RH, 0.12), v0 = P0.length / 3;
-        for (const [lx, ly, lz] of [[-1.1, 0, -0.38], [1.1, 0, -0.38], [1.1, 0, 0.38], [-1.1, 0, 0.38], [-0.85, 1.45, 0], [0.95, 1.45, 0]]) { P0.push(x + lx * co - lz * si, y + ly, z + lx * si + lz * co); C.push(cc[0], cc[1], cc[2]); RIM.push(rim); }
+        for (const [lx, ly, lz] of [[-1.1, 0, -0.38], [1.1, 0, -0.38], [1.1, 0, 0.38], [-1.1, 0, 0.38], [-0.85, 1.45, 0], [0.95, 1.45, 0]]) { P0.push(x + lx * co - lz * si, y + ly, z + lx * si + lz * co); C.push(cc[0], cc[1], cc[2]); }
         const my = y + 0.5; tri(v0, v0 + 1, v0 + 5, x, my, z); tri(v0, v0 + 5, v0 + 4, x, my, z); tri(v0 + 2, v0 + 3, v0 + 4, x, my, z); tri(v0 + 2, v0 + 4, v0 + 5, x, my, z); tri(v0 + 1, v0 + 2, v0 + 5, x, my, z); tri(v0 + 3, v0, v0 + 4, x, my, z);
         nSpeck++; }
       nHerd++; }
     const g = new THREE.BufferGeometry(), nv = P0.length / 3;
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P0), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(C), 3));
-    g.setAttribute('aHz', new THREE.BufferAttribute(new Float32Array(nv).fill(0.5), 1)); const pt = new Float32Array(nv * 3); for (let v = 0; v < nv; v++) { pt[3 * v] = P0[3 * v] / 1000; pt[3 * v + 1] = P0[3 * v + 2] / 1000; pt[3 * v + 2] = PT[v] || 0; } g.setAttribute('aPt', new THREE.BufferAttribute(pt, 3)); g.setIndex(I); g.computeVertexNormals();
+    g.setAttribute('aHz', new THREE.BufferAttribute(new Float32Array(nv).fill(0.5), 1)); const pt = new Float32Array(nv * 3); for (let v = 0; v < nv; v++) { pt[3 * v] = P0[3 * v] / 1000; pt[3 * v + 1] = P0[3 * v + 2] / 1000; pt[3 * v + 2] = PT[v] || 0; } g.setAttribute('aPt', new THREE.BufferAttribute(pt, 3)); g.setIndex(I.concat(IN)); g.computeVertexNormals();
     // drawn by sectors (O-3-14, the phones): the triangles sorted into NG_FS sectors of azimuth round the road's middle, the index twice over so
     // that any run of sectors (round past the west too) is one range; ngFarUpdate boxes each sector's vertices where they are drawn and
     // ngFarCull draws only the run of sectors the camera's frustum touches (the same picture, one call, about half the vertices)
@@ -224,18 +221,22 @@
     I2.copyWithin(3 * nt, 0, 3 * nt); g.setIndex(new THREE.BufferAttribute(I2, 1)); g.setDrawRange(0, 3 * nt);
     const SV = [], SO = new Uint32Array(S + 1), seen = new Int16Array(nv).fill(-1);   // (each sector's vertices, once each)
     for (let s = 0; s < S; s++) { for (let k = 3 * so[s]; k < 3 * so[s + 1]; k++) { const v = I2[k]; if (seen[v] !== s) { seen[v] = s; SV.push(v); } } SO[s + 1] = SV.length; }
-    const U = { uHz: { value: new THREE.Color(0xc8d6e2) }, uNgV: { value: ngVzTex() } }, mt = new THREE.MeshLambertMaterial({ vertexColors: true, fog: false });
-    mt.onBeforeCompile = (sh) => { sh.uniforms.uHz = U.uHz; sh.uniforms.uNgV = U.uNgV;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aHz;\nvarying float vHz;\nattribute vec3 aPt;\nvarying vec3 vPt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHz = aHz; vPt = aPt;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uHz;\nvarying float vHz;\nuniform sampler2D uNgV;\nvarying vec3 vPt;').replace('#include <color_fragment>', ['#include <color_fragment>',
+    const U = { uHz: { value: new THREE.Color(0xc8d6e2) }, uFg: { value: 0 }, uNgV: { value: ngVzTex() } }, mt = new THREE.MeshLambertMaterial({ vertexColors: true, fog: false });
+    mt.onBeforeCompile = (sh) => { sh.uniforms.uHz = U.uHz; sh.uniforms.uFg = U.uFg; sh.uniforms.uNgV = U.uNgV;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aHz;\nvarying float vHz;\nattribute vec3 aPt;\nvarying vec3 vPt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHz = aHz; vPt = aPt;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\ngl_Position.z = mix( gl_Position.w, gl_Position.z, 0.1 );');   // (behind all of the corridor, which lies in front of it: the depths kept in their order)
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uHz;\nuniform float uFg;\nvarying float vHz;\nuniform sampler2D uNgV;\nvarying vec3 vPt;').replace('#include <color_fragment>', ['#include <color_fragment>',
         // the grass's patches (short and long, dry and still olive) in kilometres: most of the measured spread is wider than 400 m, a little of it finer
-        'float ngF = ( texture2D( uNgV, vPt.xy * 0.36 ).r - 0.5 ) * 0.9 + ( texture2D( uNgV, vec2( vPt.x * 0.8 - vPt.y * 0.6, vPt.x * 0.6 + vPt.y * 0.8 ) * 1.35 ).r - 0.5 ) * 0.75 + ( texture2D( uNgV, vPt.yx * 5.2 ).r - 0.5 ) * 0.5;',
-        'diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 0.8, 0.86, 0.83 ), vec3( 1.1, 1.1, 1.08 ), smoothstep( -0.38, 0.38, ngF ) ), vPt.z );'].join('\n')).replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.rgb = mix( gl_FragColor.rgb, uHz, vHz );'); };
+        'float ngF = ( texture2D( uNgV, vPt.xy * 0.36 ).r - 0.5 ) * 0.6 + ( texture2D( uNgV, vec2( vPt.x * 0.8 - vPt.y * 0.6, vPt.x * 0.6 + vPt.y * 0.8 ) * 1.35 ).r - 0.5 ) * 0.85 + ( texture2D( uNgV, vPt.yx * 5.2 ).r - 0.5 ) * 0.75;',
+        'diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 0.9, 0.93, 0.91 ), vec3( 1.08, 1.07, 1.05 ), smoothstep( -0.8, 0.8, ngF ) ), vPt.z );'].join('\n')).replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.rgb = mix( gl_FragColor.rgb, uHz, mix( vHz, 1.0, uFg ) );'); };
     mt.customProgramCacheKey = () => 'ngFar';
-    const mesh = new THREE.Mesh(g, mt); mesh.frustumCulled = false; mesh.renderOrder = -50; mesh.matrixAutoUpdate = false; mesh.name = 'ngFar';
-    const out = { mesh, P0: Float32Array.from(P0), rim: Float32Array.from(RIM), cx: 1e9, cy: 0, cz: 0, cf: 0, herds: nHerd, specks: nSpeck,
+    const mesh = new THREE.Mesh(g, mt); mesh.frustumCulled = false; mesh.renderOrder = 50; mesh.matrixAutoUpdate = false; mesh.name = 'ngFar';   // (drawn after the corridor, always behind it in the depth: only where nothing else is, not under it all)
+    const gn = new THREE.BufferGeometry(); for (const a of ['position', 'color', 'normal', 'aHz', 'aPt']) gn.setAttribute(a, g.getAttribute(a)); gn.setIndex(IN);
+    const near = new THREE.Mesh(gn, mt); near.frustumCulled = false; near.renderOrder = 50; near.matrixAutoUpdate = false; near.name = 'ngFarNear'; if (IN.length) mesh.add(near);
+    const out = { mesh, P0: Float32Array.from(P0), cx: 1e9, cy: 0, cz: 0, cf: 0, herds: nHerd, specks: nSpeck,
       S, nt, so, sv: Uint32Array.from(SV), svo: SO, bx: new Float32Array(6 * S), vis: new Uint8Array(S), full: true };
-    mesh.onBeforeRender = (r, sc, cam) => { if (sc && sc.fog) U.uHz.value.copy(sc.fog.color); ngFarCull(out, cam); };
+    // (uFg: in the rain the corridor's fog closes in, so the land beyond goes with it; before, dark hills stood behind the white shrubs)
+    mesh.onBeforeRender = (r, sc, cam) => { if (sc && sc.fog) { U.uHz.value.copy(sc.fog.color); U.uFg.value = 0.94 * sstep(222, 170, sc.fog.far); } ngFarCull(out, cam); };
     return out;
   }
   const NG_FS = 36, NG_M4 = new THREE.Matrix4(), NG_FR = new THREE.Frustum(), NG_BX = new THREE.Box3();
@@ -261,7 +262,7 @@
     F.cx = c.x; F.cy = c.y; F.cz = c.z; F.cf = cam.far;
     const p = pa.array, hz = ha.array, P0 = F.P0, R0 = cam.far - 70, R1 = cam.far - 6;
     for (let v = 0, k = 0; k < P0.length; v++, k += 3) { const dx = P0[k] - c.x, dy = P0[k + 1] - c.y, dz = P0[k + 2] - c.z, D = Math.max(1, Math.hypot(dx, dy, dz)), r = R0 + (R1 - R0) * (1 - Math.exp(-Math.max(0, D - 400) / 3000)), f = r / D;
-      p[k] = c.x + dx * f; p[k + 1] = c.y + dy * f; p[k + 2] = c.z + dz * f; hz[v] = Math.max(F.rim[v], 0.14 + 0.5 * (1 - Math.exp(-Math.max(0, D - 500) / 7000))); }
+      p[k] = c.x + dx * f; p[k + 1] = c.y + dy * f; p[k + 2] = c.z + dz * f; hz[v] = Math.max(ngEdge(D), 0.26 + 0.3 * (1 - Math.exp(-Math.max(0, D - 500) / 7000))); }
     pa.needsUpdate = ha.needsUpdate = true;
     const B = F.bx, sv = F.sv, svo = F.svo;   // (each sector's box where its vertices are drawn now, for ngFarCull)
     for (let s = 0; s < F.S; s++) { let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9;
@@ -326,9 +327,9 @@
     for (let k = 0; k < 2600; k++) { const px = Rr() * W, py = Rr() * H, r = 0.8 + Rr() * Rr() * 3.2, t = Rr() < 0.5 ? 0.72 + Rr() * 0.14 : 1.1 + Rr() * 0.14; x.fillStyle = col(t, t * 0.99, t * 0.97); wrap(px, 5, (q) => { x.beginPath(); x.ellipse(q, py, r, r * 0.8, 0, 0, TAU); x.fill(); }); }   // (gravel)
     x.lineCap = 'round';
     for (let k = 0; k < 3600; k++) { const px = Rr() * W, v = Rr(), py = v * H, e = v - edge(px); if (Rr() > sstep(-0.12, 0.3, e) * 0.95) continue;
-      const r = 5 + Math.pow(Rr(), 2.2) * 19, gn = Rr() < 0.25, sh = 0.68 + Rr() * 0.14, sq = 0.45 + Rr() * 0.5, an = Rr() * PI;
+      const r = 5 + Math.pow(Rr(), 2.2) * 19, gn = Rr() < 0.2, sh = 0.68 + Rr() * 0.14, sq = 0.45 + Rr() * 0.5, an = Rr() * PI;
       wrap(px, 32, (q) => { x.fillStyle = col(sh, sh * 0.95, sh * 0.86); x.globalAlpha = 0.45; x.beginPath(); x.ellipse(q + 1.5, py + 1.5, r * 0.75, r * 0.75 * sq, an, 0, TAU); x.fill(); x.globalAlpha = 1; });   // (the tuft's shade, then its blades)
-      const a0 = Rr() * TAU, nb = 11 + Math.floor(Rr() * 8); for (let b = 0; b < nb; b++) { const a = a0 + b / nb * TAU + Rr() * 0.5, l = r * (0.35 + Rr() * 0.95) * (0.7 + 0.5 * Math.abs(Math.cos(a - an))), t = 0.78 + Rr() * 0.42; x.strokeStyle = gn ? col(t * 0.78, t * 0.94, t * 0.72) : col(t, t, t * 0.93); x.lineWidth = 0.9 + Rr() * 1.1;
+      const a0 = Rr() * TAU, nb = 11 + Math.floor(Rr() * 8); for (let b = 0; b < nb; b++) { const a = a0 + b / nb * TAU + Rr() * 0.5, l = r * (0.35 + Rr() * 0.95) * (0.7 + 0.5 * Math.abs(Math.cos(a - an))), t = 0.78 + Rr() * 0.42; x.strokeStyle = gn ? col(t * 0.87, t * 0.93, t * 0.8) : col(t, t, t * 0.93); x.lineWidth = 0.9 + Rr() * 1.1;
         wrap(px, 32, (q) => { x.beginPath(); x.moveTo(q, py); x.lineTo(q + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); }); } }
     const e1 = x.getImageData(0, 0, W, H), ed = e1.data; let me = 0; for (let py = Math.floor(H * 0.7); py < H; py++) for (let px = 0; px < W; px++) me += ed[(py * W + px) * 4 + 1]; me = M / (me / (W * (H - Math.floor(H * 0.7))));   // (the outer, grassed part to the grit map's mean)
     for (let py = 0; py < H; py++) { const q = lerp(1, me, sstep(0.3, 0.75, py / H)); for (let px = 0; px < W; px++) for (let k = 0, o = (py * W + px) * 4; k < 3; k++) ed[o + k] = clamp(ed[o + k] * q, 0, 255); }
@@ -402,6 +403,12 @@
   function ngWallMat() {
     const m = pkGroundMat(), was = m.onBeforeCompile, U = { value: ngVzTex() };
     m.onBeforeCompile = (sh, r) => { was(sh, r); sh.uniforms.uNgV = U;
+      // the shared ground program's own lines, for this road only (a texture read less than before): the steep face's grit at one scale both ways (it was
+      // 3.5 times longer along the face: streaks), the pebbles' dark spots, the same every 10 m, softened, and the 58 m copy of them left out (the land's own
+      // patches, ngVzTex, do that below)
+      const sw = (a, b) => { sh.fragmentShader = sh.fragmentShader.replace(a, b); };
+      sw('vec2( vUv.x * 0.45, vPkY * 0.16 )', 'vec2( vUv.x * 0.9, vPkY * 0.09 )'); sw('vec2( vUv.y * 0.45 + 0.5, vPkY * 0.16 )', 'vec2( vUv.y * 0.9 + 0.5, vPkY * 0.09 )');
+      sw(/float pkG = pkT\.r \* mix\( 1\.0, texture2D\( map, [^;]*;/, 'float pkG = mix( pkT.r, ' + pkMean() + ', 0.5 );'); sw(') * 1.6 * min( pkOl', ') * 0.9 * min( pkOl');
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aBu;\nvarying float vBu;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBu = aBu;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uNgV;\nvarying float vBu;').replace('#include <color_fragment>', ['#include <color_fragment>',
         'if ( vBu > 0.02 ) {',
@@ -417,8 +424,8 @@
     m.customProgramCacheKey = () => 'ngWall'; return m;
   }
   let ngGM = 0; const pkMean = () => { if (!ngGM) { const im = pkGroundMat().map.image, d = im.getContext('2d').getImageData(0, 0, im.width, im.height).data; let a = 0, n = 0; for (let o = 0; o < d.length; o += 16) { a += d[o]; n++; } ngGM = a / n / 255; } return ngGM.toFixed(3); };   // (the grit map's mean, as pkGroundMat takes it)
-  /* the lava's surface (the scenery's own material; only the rocks, which carry u = 3): pits and grain, dark cracks, pale lichen in patches (the mist belt's
-     lichens: ngorongoro-raziskava.md); the patches' size and share an estimate. Vertices and draw calls as before */
+  /* the lava's surface (the scenery's own material; only the rocks, which carry u = 3): pits and grain, dark cracks, pale lichen in patches (an estimate:
+     the research has lichens on the mist belt's trees only, ngorongoro-raziskava.md; their size and share too). Vertices and draw calls as before */
   function ngRockMat(m) {
     const was = m.onBeforeCompile, U = { value: ngVzTex() };
     m.onBeforeCompile = (sh, r) => { was(sh, r); sh.uniforms.uNgV = U;
@@ -995,7 +1002,7 @@
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
               if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6)) waOf(i).quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[2][1], qj[2][1]) * 0.5), [[i * T.ds / 3.2, 0], [i * T.ds / 3.2, qi[2][1] / 1.6], [j * T.ds / 3.2, qj[2][1] / 1.6], [j * T.ds / 3.2, 0]], [ci[k], ci[k + 1], cj[k + 1], cj[k]]);   // (the wall's face: out, over the drop)
               else if (k === 0) gv.quadON(a, b, c, d, vn[si][i], vn[si][i], vn[si][j], vn[si][j], [(a[0] + c[0]) / 2, Math.min(a[1], b[1], c[1], d[1]) - 5, (a[2] + c[2]) / 2], ci[0], ci[1], cj[1], cj[0], [vuv(i, 0, side), vuv(i, 0.86, side), vuv(j, 0.86, side), vuv(j, 0, side)]);
-              else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [vuv(i, VV[k], side), vuv(i, VV[k + 1], side), vuv(j, VV[k + 1], side), vuv(j, VV[k], side)]); }
+              else gv.quadON(a, b, c, d, vn[si][i], vn[si][i], vn[si][j], vn[si][j], [(a[0] + c[0]) / 2, Math.min(a[1], b[1], c[1], d[1]) - 5, (a[2] + c[2]) / 2], ci[k], ci[k + 1], cj[k + 1], cj[k], [vuv(i, VV[k], side), vuv(i, VV[k + 1], side), vuv(j, VV[k + 1], side), vuv(j, VV[k], side)]); }
           }
         }
         addM(gr, aMat); addM(gm, mMat); addM(gv, veMat);
@@ -1030,7 +1037,7 @@
             const nx = -q.tz, nz = q.tx, sc = q.hf / rd.hw;
             let f = sstep(rd.L, rd.L - 6, q.t);   // (the far end: into the grass)
             if (rd.gravel && lay) f = Math.min(f, sstep(lay.r - 4, lay.r + 2, Math.hypot(q.x - lay.x, q.z - lay.z)));   // (the drive's end: into the lay-by's dust)
-            const us = [-(q.hf + 0.6), ...U.map(u => u * sc), q.hf + 0.6], row = []; let allIn = true;
+            const us = [-(q.hf + 1.3), ...U.map(u => u * sc), q.hf + 1.3], row = []; let allIn = true;
             for (let m = 0; m < us.length; m++) {
               const inner = m > 0 && m < us.length - 1, v = vert(q.x + nx * us[m], q.z + nz * us[m], sd, inner); if (!v.cl) allIn = false;
               const k0 = (0.92 + 0.12 * P.n2(v.p[0] * 0.3, v.p[2] * 0.3)) * (inner && ruts.some(u => Math.abs(us[m] / sc - u) < 0.01) ? 0.89 : 1);
@@ -1040,8 +1047,15 @@
             prev = { row, f, allIn };
           }
         }
-        const sm = addM(gs, new THREE.MeshLambertMaterial({ map: gMat.map, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }));
-        if (sm) { sm.renderOrder = -1; sm.name = 'sideRoads'; sm.material.userData.wet = true; }   // (the side roads' murram wet as the run-up's)
+        const sideMat = new THREE.MeshLambertMaterial({ map: gMat.map, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
+        sideMat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'diffuseColor *= vec4( mix( texture2D( map, vUv, 1.5 ).rgb, texture2D( map, vUv, 8.0 ).rgb, 0.4 ), 1.0 );'); };   // (the pebbles' dark spots softened, as in the ground's own shader)
+        sideMat.customProgramCacheKey = () => 'ngSide';
+        const sm = addM(gs, sideMat);
+        if (sm) { sm.renderOrder = -1; sm.name = 'sideRoads'; sm.material.userData.wet = true;   // (the side roads' murram wet as the run-up's)
+          const p = sm.geometry.attributes.position, n = sm.geometry.attributes.normal, at = new Map(), key = (i) => Math.round(p.getX(i) * 50) + ',' + Math.round(p.getZ(i) * 50);   // (one normal per corner: with a normal per quad the strip lay on the slope in flat facets, light and dark wedges)
+          for (let i = 0; i < p.count; i++) { const k = key(i); let a = at.get(k); if (!a) at.set(k, a = [0, 0, 0]); a[0] += n.getX(i); a[1] += n.getY(i); a[2] += n.getZ(i); }
+          for (let i = 0; i < p.count; i++) { const a = at.get(key(i)), l = Math.hypot(a[0], a[1], a[2]) || 1; n.setXYZ(i, a[0] / l, a[1] / l, a[2] / l); }
+          n.needsUpdate = true; }
       }
     }
 
