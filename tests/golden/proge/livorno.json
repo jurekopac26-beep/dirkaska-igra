@@ -144,11 +144,11 @@
    "finished": 21,
    "cars": 21,
    "winner": 517.82,
-   "spins": 3,
-   "walls": 14,
+   "spins": 0,
+   "walls": 5,
    "rescues": 0,
    "nan": false,
-   "digest": "5c7adcb48be7fff68da57bc2"
+   "digest": "7fd6720265f51641214571b4"
   }
  },
  "world": {
