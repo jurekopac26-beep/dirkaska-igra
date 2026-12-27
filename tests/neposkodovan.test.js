@@ -9,7 +9,8 @@
 //      node tests/neposkodovan.test.js --odtisi <mapa>          (writes the file; each run cut a second before that core's first touch)
 //    A run that differs here is M3's fault, to be mended in its part of the knocks, never by writing the fingerprints anew from M3.
 //    (pikes/miska alone: from main f7c88f8a, which changed the track, b9b80c11; the other scenes are the same bits from both cores;
-//    the scenes of the Nova physics: from main 31da0863, after it was turned as the classic one, #2277)
+//    the scenes of the Nova physics: from main 31da0863, after it was turned as the classic one, #2277;
+//    kagerod/truck/nova: from main 42056c17, which changed the brakes on loose ground and the climb, #2389)
 //      node tests/neposkodovan.test.js --primerjaj <mapa>       (both cores side by side: the first step, car and number that differ)
 // 2. The hooks M3 put into the step (Core.dmgSteer, engStep, engK): an undamaged car passes them untouched (0, 1, nothing
 //    laid on the car), in every damage mode.
