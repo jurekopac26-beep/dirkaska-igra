@@ -453,3 +453,50 @@ Uporabnik je izbral različico C. Velja samo za Novo (`NVK.gz`, `NVK.aiGz`). Kla
 | seoul | −0,43 / +0,51 | 8 % | +2,7 in +0,7 % |
 | nring | −1,58 / +0,95 | 8 % | +1,1 in +1,1 % |
 | tatev | −0,48 / +0,67 | 7 % | +1,2 in +1,0 % |
+
+## 13. Vožnja po pesku (27. 12. 2026)
+
+Želja uporabnika: »Avto naj vozi tudi pocasneje in koplje kot v resnici ko vozis po pesku. Za njim so tudi sledi«. Fizika velja samo za Novo (`Track.sandAt`, `NVK.sand`, `NVK.sandK`, `sandStep` v `js/core.js`). Klasična je do bita enaka. Kolesnice in curki peska (`Ruts`, `sandRut`, `sandJet` v `js/render.js`) so samo videz in se vidijo v obeh.
+
+**Kje je pesek.** Koda podlage 3 pomeni v igri pesek in utrjen gramoz, zato ju loči `Track.sandAt`:
+
+- Pesek je ob 13 nezamrznjenih krožnih progah (delež površine 1–16 m od roba): sakhir 70 %, lusail 67 %, silkeborg 37 %, kagerod 29 %, bikernieki 21 %, spa 8 %, zandvoort 7 %, pembrey 6 %, sepang 4 %, sosnova 3 %, bathurst 3 %, rbring in nring po 1 %. Od zamrznjenih ga imajo jezero, riverside, rio, suzuka, monterey in toronto (njihovih datotek se nismo dotaknili, pesek dobijo iz skupne fizike).
+- Lusail ima po podatkih o tleh večinoma gramozno ravnino. Igra jo riše in šteje kot pesek.
+- Utrjen gramoz ob odprtih cestah (60 prog, tudi giza, hafit in dades) in makadam vozita do bita enako kot prej. Vprašanja 667 (zaviranje na makadamu) ta sprememba ne rešuje.
+
+**Kako deluje.** Pesek zavira kolesa, ki so v njem (osnovni upor 0,15 / 0,22 / 0,31 teže pri blagi, srednji in močni, s hitrostjo raste), in slabše prenaša pogon. Pogonska kolesa kopljejo pri več kot pol plina in hitrosti pod približno 18 km/h (kratko pritiskanje šteje kot povprečje): avto se pogrezne, upor raste. Z nežnim plinom ali vzvratno se med vožnjo izkoplje, po 1,2 / 3 / 4 s kopanja pa tudi s polnim plinom, samo počasneje. Upor vkopanih koles je delež tega, kar kolesa v pesku zmorejo potegniti, zato avto vedno vsaj polzi naprej. Težka vozila se vkopljejo bolj, terenske gume do pol manj.
+
+| Vozilo | Moč | najvišja hitrost, km/h | 0–50 km/h, s | prvih 10 m, s | zaviranje 100–0, m | iztek s 100 km/h, m | globina po 3 s polnega plina, cm | iz luknje 4 m, s: poln plin / nežno / vzvratno |
+|---|---|---|---|---|---|---|---|---|
+| lahek avto (kaze, 1240 kg) | prej | 176 | 3,0 | 2,4 | 33 | 142 | 0 | 1,6 / 1,6 / 1,9 |
+| | blaga | 156 | 5,9 | 3,7 | 33 | 118 | 4 | 2,0 / 2,0 / 2,4 |
+| | **srednja** | 109 | 15,0 | 8,4 | 33 | 93 | 9 | 4,2 / 3,2 / 3,4 |
+| | močna | 50 | – | 11,6 | 34 | 78 | 13 | 6,6 / 4,3 / 4,5 |
+| terenec (truck, 1850 kg) | prej | 189 | 1,6 | 1,7 | 33 | 236 | 0 | 1,1 / 1,1 / 1,5 |
+| | blaga | 177 | 2,0 | 1,9 | 33 | 158 | 1 | 1,3 / 1,3 / 1,6 |
+| | **srednja** | 170 | 2,3 | 2,1 | 34 | 129 | 2 | 1,4 / 1,4 / 1,7 |
+| | močna | 163 | 2,8 | 2,3 | 36 | 107 | 3 | 1,6 / 1,5 / 1,9 |
+| tovornjak (titan, 5300 kg) | prej | 102 | 7,2 | 3,8 | 40 | 127 | 0 | 2,4 / 2,4 / 2,7 |
+| | blaga | 67 | 21,6 | 6,7 | 40 | 108 | 7 | 3,2 / 3,1 / 3,5 |
+| | **srednja** | 32 | – | 11,8 | 40 | 92 | 13 | 6,3 / 4,9 / 5,1 |
+| | močna | 26 | – | 15,7 | 39 | 82 | 19 | 9,4 / 6,5 / 6,5 |
+
+Ravna ploskev, suho, pomoč 2. »Iz luknje«: 3 s kopanja, ustavitev, nato 4 m vožnje. Zavorna pot je namenoma skoraj enaka kot prej. Na asfaltu ima kaze 225 km/h, 0–50 km/h 2,0 s in 24 m zaviranja.
+
+**Izhod iz peska.** Iz svoje luknje pride na ravnem vseh 80 vozil s polnim plinom, nežno in vzvratno, pri blagi in srednji najpozneje v 7 s, pri močni v 10 s. Na najbolj strmem pesku na Spaju in v Biķerniekih (do 15 %) prav tako vsa pri vseh treh močeh, razen cisterne s priklopnikom vzvratno v klanec, ki tega ni zmogla niti prej. Kratko pritiskanje plina (0,25 s da, 0,25 s ne) v klanec ne pomaga: 85 od 480 primerov ostane na mestu, dokler igralec plina ne drži.
+
+**Računalniški vozniki.** V navadnih dirkah (13 prog, suho in dež) s sredino avta na pesek ne zapeljejo. Časi so enaki, razen na štirih progah, kjer kolo kdaj oplazi pesek (Sakhir, Lusail, Pembrey, Kagerod: do 1,1 s razlike). V poskusu, ko jih med dirko postavimo v pesek (12 prog, 282 avtov na moč), pridejo vsi nazaj: srednji čas 2–3 s, najdaljši 8,5 s (srednja) in 10,4 s (močna). Pri srednji in močni jih je igra pet prestavila na cesto; istih pet prestavi tudi brez novega peska. Pri nizki hitrosti v pesku držijo največ 45 % plina, da ne kopljejo, in dobijo več časa, preden jih igra prestavi.
+
+**Dve kolesi v pesku pri 120 km/h.** Avto vleče v pesek za približno tretjino močneje kot prej (srednja), voznik ga z volanom zadrži, brez zdrsa (pri močni se nos zasuka največ 4°, avto odide s črte največ 4 m).
+
+**Sledi.** Ena mreža (največ en klic risanja več, šele ko prva kolesnica nastane), do 1200 odsekov na NIZKI in 4000 sicer, na prosti karti 6000 z iztekom po 10 min; najstarejši odseki izginejo. To je največ en klic in 16 tisoč oglišč več (na NIZKI 5 tisoč). Po zapisu v `tests/golden/perf.json` ima Zandvoort do 198 klicev in 507 tisoč oglišč, Sakhir 186 in 420 tisoč, zato ostane oboje pod mejo 300 klicev in 900 tisoč oglišč. Izmerjeno na Sakhirju med vožnjo po pesku na NIZKI: 134–140 klicev in do 329 tisoč oglišč, s kolesnicami vred. Curke rišejo obstoječi delci, na NIZKI jih je 40 % manj. Kolesa priklopnikov kolesnic ne puščajo.
+
+**Viri** (povzeto iz rezultatov iskanja, strani samih iz te seje ni bilo mogoče odpreti):
+
+- Upor kotaljenja: suh pesek 0,2–0,4, razrahljan gramoz 0,04–0,08, asfalt 0,01–0,015 teže (https://engineeringtoolbox.com/rolling-friction-resistance-d_1303.html); pesek 0,15–0,30 (https://www.engineersedge.com/calculators/rolling_resistance_force_14728.htm).
+- Pojemek v zadrževalnih pasovih iz proda okoli 0,3 g brez zavor (https://mdpi.com/2071-1050/12/5/1761), sipinski pesek 0,39 g (https://swov.nl/en/publicatie/report-arrestor-bed-tests-carried-out-new-south-wales-nsw-department-main-roads-march), rečni prod 0,52 g (https://apps.azdot.gov/adotlibrary/publications/project_reports/pdf/az280.pdf). V igri iztek s 100 km/h: 0,33 / 0,42 / 0,50 g (prej 0,28 g).
+- Globina raste z zdrsom kolesa in s težo vozila: https://tst.kglmeridian.com/view/journals/tist/42/2/article-p85.xml, https://mdpi.com/2076-3417/10/9/3175 (gosenično vozilo), https://kiss.caltech.edu/workshops/xTerra/presentations1/iagnemma_sc.pdf.
+- Izhod: nežen plin, vzvratno po lastnih sledeh, sunkovit plin koplje globlje (https://jobs.army.mod.uk/blog/how-to-get-your-car-out-of-the-sand/, https://expeditionportal.com/the-art-of-getting-unstuck-self-extraction-techniques-for-sand/).
+- Globine kolesnic osebnega avta v centimetrih nismo našli v nobenem viru. Vrednosti srednje moči so naš izračun po učbeniški enačbi za pogrezanje togega kolesa (lahek avto 8 cm, terenec 8 cm, tovornjak 13 cm brez upoštevanja terenskih gum); tudi številke za suh pesek v njem so po spominu in jih iskanje ni potrdilo.
+
+Poustvari: `node tests/pesek.test.js` (38 preverjanj, okoli 5 s).

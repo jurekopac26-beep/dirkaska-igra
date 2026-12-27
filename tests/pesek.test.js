@@ -1,6 +1,7 @@
 // Loose sand in the new physics (Nastavitve → Fizika vožnje: Nova; Track.sandAt, NVK.sand, NVK.sandK, sandStep and aiControl in core.js), without the
 // browser. The user, 27. 12.: on sand a car also drives slower and digs itself in as in reality. Three strengths (NVK.sand 1 mild, 2 middle, 3 strong; 0 off).
 // @run 45 s
+// @run with ^js/core\.js$
 // Checked here:
 // - where it is: the gravel traps, the sand of def.sand and the desert beside the circuits are sand (Spa, Bathurst, Sakhir); the firm gravel verge of an open
 //   road is not, though it has the same surface code (3), and neither is a makadam road (5)
@@ -108,13 +109,13 @@ function out(id, go, back, T, p) {
   return Infinity;
 }
 const WAYS = [['full throttle', () => [1, 0]], ['gently', () => [0.3, 0]], ['in reverse', () => [0, 1], true]];
-for (const l of [2, 3]) at(l, () => {
+for (const l of [1, 2, 3]) at(l, () => {
   for (const [nm, go, back] of WAYS) { let worst = 0, who = '', bad = []; for (const M of C.MODELS) { const t = out(M.id, go, back); if (t > worst) { worst = t; who = M.id; } if (!(t < 20)) bad.push(M.id); }
     ok(`${NAME[l]}: all ${C.MODELS.length} vehicles out of their hole ${nm} (4 m within 20 s)`, !bad.length, bad.length ? bad.join(' ') : `the slowest ${who} ${f(worst)} s`); }
 });
 {
   const lo = spaSand[0], hi = spaSand[spaSand.length - 1], p = hi.g > -lo.g ? hi : lo, IDS = ['kaze', 'perun', 'kolibri', 'miska', 'mravlja', 'formula', 'truck', 'kamen', 'titan', 'predsednik', 'cisterna'];
-  for (const l of [2, 3]) at(l, () => { const R = [], bad = [];
+  for (const l of [1, 2, 3]) at(l, () => { const R = [], bad = [];
     for (const [nm, go, back] of WAYS) for (const id of IDS) { if (back && id === 'cisterna') continue; const t = out(id, go, back, SPA, p); R.push(t); if (!(t < 25)) bad.push(id + ' ' + nm); }
     // (reversing, the nose down the slope: the car has to back up it)
     for (const id of IDS) { if (id === 'cisterna') continue; const t = out(id, WAYS[2][1], true, SPA, { x: p.x, z: p.z, i: p.i, h: p.h + Math.PI, g: p.g }); R.push(t); if (!(t < 25)) bad.push(id + ' back up the slope'); }
@@ -134,7 +135,7 @@ for (const l of [2, 3]) at(l, () => {
 }
 
 // ---- the computer drivers, put on Spa's sand in a race: standing and at 12 m/s, across and along ----
-for (const l of [2, 3]) at(l, () => {
+for (const l of [1, 2, 3]) at(l, () => {
   const V = l === 2 ? 0 : 12, orig = Math.random; Math.random = seeded(100); const rnd = seeded(7 + V);
   const r = new C.Race(SPA, { numAI: 11, playerGrid: 12, playerModel: model('kaze'), rain: 0, assist: 2, seed: 5, difficulty: 1, damage: 0, laps: 2, phys: 'nova' }); r.start();
   let nr = 0, t = 0; const rs = r.rescue.bind(r), left = new Map(), T1 = []; r.rescue = (c, ...a) => { if (left.has(c)) nr++; return rs(c, ...a); };
