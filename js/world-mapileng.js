@@ -53,6 +53,8 @@
       // (round 4: the thin mist hanging in the canyon under the road: sheets this far below the road, [m, the most it hides]; k: how much of it, dry and wet)
       mist: { sheets: [[13, 0.85], [36, 0.95]], white: 0.35, cell: 24, near: [16, 60], far: [240, 330], k: [1, 1.35] },
       rel: [0.1, 0.03], shade: { far: 42, a: [0.5, 0.34] },   // (rel: krRel; shade: the contact shade under the bushes nearer the road than far m, on NIZKA and on the higher tiers, where they cast a shadow too)
+      // (round 5: the close detail in the shaders, krDet: list [tiles a metre, contrast, the outline's raggedness], skala [tiles a metre, contrast], trava [the greenness from, to, the grass's tint])
+      det: { list: [0.45, 1.5, 0.62], skala: [0.34, 1.7], trava: [0.02, 0.24, [0.94, 1.08, 0.66]] },
       kinds: ['broad', 'shrub', 'tuft', 'maize'],
       sizes: { broad: { h: [4, 3.5], w: [0.85, 0, 0.6] }, shrub: { h: [1, 2], w: [0.45, 0.8, 0.9] } },
       mix: { 0: [0.3, [0.006, 0.784, 0.21, 0]], 1: [0.5, [0.03, 0.89, 0.08, 0]], 2: [0.46, [0.015, 0.845, 0.14, 0]], 3: [0.05, [0.12, 0.88, 0, 0]],
@@ -285,7 +287,45 @@
     x.lineWidth = 1; for (let q = 0; q < 700; q++) { const px = r() * S, py = r() * S, t = r() * TAU, l = 4 + r() * 7; x.strokeStyle = r() < 0.5 ? 'rgba(84,88,52,0.45)' : 'rgba(226,218,176,0.5)'; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(t) * l, py + Math.sin(t) * l); x.stroke(); }
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return (kRobTex = t);
   }
-  let kCTex = null;
+  let kCTex = null, kDTex = null;
+  function krDetTex() {   // the close detail (round 5), one tile, a grey pattern in each channel round the same middle, so from afar (the small mips) nothing changes: r the leaves of
+    // a bush (lit ones over dark gaps), g the weathered limestone (pits, runnels, cracks), b the grass (clumps of blades); made once and kept
+    if (kDTex) return kDTex;
+    const S = 256, r = rng(2715), ch = [0, 1, 2].map((k) => { const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'); x.fillStyle = ['#2c2c2c', '#909090', '#4a4a4a'][k]; x.fillRect(0, 0, S, S); return x; });
+    const wrap = (x, px, py, q, f) => { for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) if (px + dx > -q && px + dx < S + q && py + dy > -q && py + dy < S + q) { x.save(); x.translate(px + dx, py + dy); f(x); x.restore(); } };
+    const el = (x, a, b, t, k, al) => wrap(x, r() * S, r() * S, a + 2, (y) => { y.rotate(t); y.fillStyle = 'rgba(' + k + ',' + k + ',' + k + ',' + al + ')'; y.beginPath(); y.ellipse(0, 0, a, b, 0, 0, TAU); y.fill(); });
+    for (let q = 0; q < 900; q++) { const u = q / 900; el(ch[0], 6 + r() * 6, 3 + r() * 3, r() * TAU, Math.floor(60 + u * 120 + r() * 60), 0.85); }
+    for (let q = 0; q < 60; q++) el(ch[1], 14 + r() * 30, 8 + r() * 16, r() * TAU, r() < 0.5 ? 60 : 225, 0.12);
+    for (let q = 0; q < 420; q++) { const a = 1 + r() * 3; el(ch[1], a, a * 0.8, 0, r() < 0.7 ? 56 : 235, 0.35); }
+    for (let q = 0; q < 46; q++) { const L = 20 + r() * 60, w = 1 + r() * 2.4, d = r() < 0.75 ? 50 : 235; wrap(ch[1], r() * S, r() * S, L + 4, (y) => { y.strokeStyle = 'rgba(' + d + ',' + d + ',' + d + ',0.3)'; y.lineWidth = w; y.beginPath(); y.moveTo(0, 0); y.quadraticCurveTo(L * 0.12, L * 0.5, -L * 0.05, L); y.stroke(); }); }
+    for (let q = 0; q < 26; q++) el(ch[2], 16 + r() * 26, 12 + r() * 18, r() * TAU, r() < 0.5 ? 225 : 15, 0.5);
+    for (let q = 0; q < 2600; q++) { const L = 5 + r() * 9, t = r() * TAU, k = Math.floor(40 + r() * 200); wrap(ch[2], r() * S, r() * S, 16, (y) => { y.strokeStyle = 'rgba(' + k + ',' + k + ',' + k + ',0.6)'; y.lineWidth = 1.3; y.beginPath(); y.moveTo(0, 0); y.lineTo(Math.cos(t) * L, Math.sin(t) * L); y.stroke(); }); }
+    const D = ch.map((x) => x.getImageData(0, 0, S, S)), o = D[0], m = D.map((d) => { let a = 0; for (let i = 0; i < d.data.length; i += 4) a += d.data[i]; return a / (S * S); });
+    for (let i = 0; i < o.data.length; i += 4) { const v = D.map((d, k) => d.data[i] - m[k] + 128); o.data[i] = v[0]; o.data[i + 1] = v[1]; o.data[i + 2] = v[2]; }
+    ch[0].putImageData(o, 0, 0); const t = new THREE.CanvasTexture(ch[0].canvas); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 2; return (kDTex = t);
+  }
+  /* the close detail in a material of the track's own (on top of what its shader has already), by the look's det:
+     'list' the leaves on the round bushes and trees, their outline ragged; 'skala' the limestone's surface, on what is grey (the colour's own
+     greyness: not on the painted things); 'trava' the shoulder: the grass stands in clumps with gravel between them where the vertices only fade from the one to the other */
+  function krDet(m, kind, D) {
+    const prev = m.onBeforeCompile, key = m.customProgramCacheKey(), own = m.map ? '' : 'varying vec3 vKrP;\nvarying vec3 vKrN;\nvarying float vKrF;\n', num = (v) => v.toFixed(3);
+    m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); sh.uniforms.krDt = { value: krDetTex() };
+      if (own) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + own).replace('#include <project_vertex>', '#include <project_vertex>\n' +
+        '{ vec4 krQ = vec4( transformed, 1.0 );\nvec3 krM = objectNormal;\n#ifdef USE_INSTANCING\nkrQ = instanceMatrix * krQ; krM = mat3( instanceMatrix ) * krM;\n#endif\nvKrP = ( modelMatrix * krQ ).xyz;\n' +
+        'vKrN = normalize( mat3( modelMatrix ) * krM ); vKrF = abs( dot( normalize( transformedNormal ), normalize( mvPosition.xyz ) ) ); }');
+      const side = 'vec2 krU = abs( vKrN.y ) > 0.7 ? vKrP.xz : vec2( abs( vKrN.x ) > abs( vKrN.z ) ? vKrP.z : vKrP.x, vKrP.y );\n';
+      const G = kind === 'list' ? side + 'float krT = texture2D( krDt, krU * ' + num(D.list[0]) + ' ).r;\n' +
+          'if ( krT < ' + num(D.list[2]) + ' * smoothstep( 0.62, 0.05, vKrF ) ) discard;\ndiffuseColor.rgb *= 1.0 + ( krT - 0.5 ) * ' + num(D.list[1]) + ';\ndiffuseColor.r *= 1.0 + ( krT - 0.5 ) * 0.35;'
+        : kind === 'skala' ? 'float krH = max( max( vColor.r, vColor.g ), vColor.b ) - min( min( vColor.r, vColor.g ), vColor.b );\n' +
+          side + 'float krT = texture2D( krDt, krU * ' + num(D.skala[0]) + ' ).g * 0.65 + texture2D( krDt, krU * ' + num(D.skala[0] * 0.31) + ' ).g * 0.35;\ndiffuseColor.rgb *= 1.0 + ( krT - 0.5 ) * ' + num(D.skala[1]) + ' * smoothstep( 0.13, 0.06, krH );'
+        : 'float krG = smoothstep( ' + num(D.trava[0]) + ', ' + num(D.trava[1]) + ', ( vColor.g - max( vColor.r, vColor.b ) ) / max( vColor.g, 0.01 ) );\n' +
+          'if ( krG > 0.0 ) { vec2 krU = vUv * ' + num(m.map === kRobTex ? 1 : 2.5) + '; float krA = texture2D( krDt, krU * 1.7 ).b, krB = texture2D( krDt, krU * 0.23 ).b;\n' +
+          'float krW = smoothstep( -0.24, 0.24, krG * 1.1 - 0.62 + ( krA - 0.5 ) * 0.8 + ( krB - 0.5 ) * 1.5 );\n' +
+          'float krL = dot( diffuseColor.rgb, vec3( 0.34 ) );\n' +
+          'diffuseColor.rgb = mix( diffuseColor.rgb, mix( krL * vec3( 1.33, 1.25, 1.02 ), krL * vec3( ' + D.trava[2].map(num).join(', ') + ' ) * ( 0.72 + krA * 0.56 ), krW ), min( 1.0, krG * 4.0 ) ); }';
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D krDt;\n' + own).replace('#include <color_fragment>', '#include <color_fragment>\n{ ' + G + ' }'); };
+    m.customProgramCacheKey = () => key + '|kr-' + kind + (m.map === kRobTex ? '1' : ''); return m;
+  }
   function krConcTex() {   // the concrete road (lines.concrete: Banaue's) in place of the asphalt: its slabs light grey, a fine grain, faint stains and a few
     // hairline cracks, a joint across it every 4 m (the road's uv: a repeat every 8 m along v); made once and kept, as the boards' atlases
     if (kCTex) return kCTex;
@@ -394,7 +434,7 @@
       if (xs.length) PA = { x: Float32Array.from(xs), z: Float32Array.from(zs), H }; }
     out.bounds = { minX: P.bx0 - 170, maxX: P.bx1 + 170, minZ: P.bz0 - 170, maxZ: P.bz1 + 170 };
     const cut = out.dyn.ouCut = { uCam: { value: new THREE.Vector3() }, uCar: { value: new THREE.Vector3(1e6, 0, 1e6) } };   // (the trees between the camera and the car fade out)
-    const matV = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut); out.matV = matV;
+    const matV = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut); out.matV = matV; if (LK.det) krDet(matV, 'skala', LK.det);
     const excl = [], eh = new Map(), EHC = 32;   // exclusion circles (crowds, plots, signs) for the plants and the rocks, hashed
     const exclPush = (x, z, r) => { const e = { x, z, r }; excl.push(e); for (let a = Math.floor((x - r) / EHC); a <= Math.floor((x + r) / EHC); a++) for (let b = Math.floor((z - r) / EHC); b <= Math.floor((z + r) / EHC); b++) { const k = a + ',' + b; let L = eh.get(k); if (!L) eh.set(k, L = []); L.push(e); } return e; };
     const excluded = (x, z) => { const L = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!L) return false; for (let k = 0; k < L.length; k++) { const e = L[k], dx = x - e.x, dz = z - e.z; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };
@@ -541,6 +581,7 @@
     const aMat = new THREE.MeshLambertMaterial({ map: LK.lines.concrete ? krConcTex() : tex.asphalt, vertexColors: true }); out.asphaltMat = aMat;
     if (LK.lines.concrete) aMat.userData.wear = true;   // (the concrete: darker in the rain, the sun's glint on it, as the asphalt: Render applyRoad, asphaltLook)
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true }), sMat = new THREE.MeshLambertMaterial({ map: krRobTex(), vertexColors: true });
+    if (LK.det) { krDet(gMat, 'trava', LK.det); krDet(sMat, 'trava', LK.det); }
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const sw = 0.45, onBr = new Uint8Array(N), deck = [0.64, 0.63, 0.6];
     for (const [a, b] of def.bridges || []) for (let s = sStart + a - 3; s <= sStart + b + 3; s += T.ds / 2) onBr[T.idx(s)] = 1;
@@ -638,7 +679,8 @@
           }
         }
         addM(gr, aMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat); addM(gw, gMat);
-        if (SR) { const gsr = new API.RB(true); SR.robovi(gsr, c0, Math.min(c0 + 60, N), krGCol); addM(gsr, gMat); srB.push(gsr); }   // (the side roads' shoulders: the ground's colour and the verges' material)
+        if (SR) { const gsr = new API.RB(true); SR.robovi(gsr, c0, Math.min(c0 + 60, N), krGCol); const mB = addM(gsr, tMat); srB.push(gsr);   // (the side roads' banks: the ground's colour and its own material, so on a steep slope the grit is not smeared)
+          if (mB) { const g = mB.geometry, P0 = g.attributes.position, U0 = g.attributes.uv, N0 = g.attributes.normal, st = new Float32Array(P0.count); for (let k = 0; k < P0.count; k++) { U0.setXY(k, P0.getX(k) / 10, -P0.getZ(k) / 10); st[k] = sstep(0.78, 0.5, N0.getY(k)); } g.setAttribute('steep', new THREE.BufferAttribute(st, 1)); } }
       }
       if (SR) { const sM = aMat.clone(); for (const g of SR.asfalt(API.RB, krGCol)) { const m = addM(g, sM); if (m) m.userData.stranska = 1; } }   // (their strips: a clone of the asphalt's material)
       const gq = new GB(true), gw2 = new GB(), uM = Math.round(w * 2 / 0.8) / 16, W1 = [1, 1, 1], wht = [0.94, 0.93, 0.88];   // chequered start and finish lines, a white line at each checkpoint
@@ -1162,7 +1204,7 @@
     /* ---- the plants (instanced per 96 m chunk): the look's kinds (LK.kinds: krTreeGeo, KS) and their mix on each land cover (LK.mix[lc]: the
        share of the 4 m grid's points planted, the weight of each kind); the small ones only near the road (KS.near) ---- */
     const tMatT = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
-    const KN = LK.kinds, KZ = KN.map(k => ({ ...KS[k], ...((LK.sizes || {})[k] || {}) })), tk = KN.map(k => new IChunks(krTreeGeo(k), tMatT, 96));
+    const KN = LK.kinds, KZ = KN.map(k => ({ ...KS[k], ...((LK.sizes || {})[k] || {}) })), tMatL = LK.det ? krDet(ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut), 'list', LK.det) : tMatT, tk = KN.map(k => new IChunks(krTreeGeo(k), k === 'broad' || k === 'shrub' ? tMatL : tMatT, 96));
     let nTrees = 0, nShrubs = 0, nScrub = 0; const cropK = LK.terr && LK.terr.crop ? KN.indexOf(LK.terr.crop) : -1;
     {
       const G = P.G, Lt = VRC * VRT, maxT = Math.round(60000 * dens), RT = rng(LK.seed + 30), SP = 4 / Math.sqrt(dens);
