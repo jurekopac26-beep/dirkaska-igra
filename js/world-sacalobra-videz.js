@@ -1,0 +1,128 @@
+/* WORLD — Sa Calobra: the look of the road's edge (docs/proge/sacalobra.md, »Videz, krog 1«), on top of the shared world of the passes
+   (js/world-prelaz.js, PL_LOOK.sacalobra; its hook extra wrapped last, after every other file's). The shared builder drew the shoulder as one
+   even orange-brown band with a ruler-straight edge, the verge in one olive tone, the loose patches as flat stickers with hard corners and the
+   dry-stone parapet as an unbroken pale kerb that stops square. Here: no band; pale limestone grit that thins out unevenly from the asphalt,
+   earth and dry straw at the wall's foot, the same patches with soft rims, the parapet's top uneven from stone to stone, its foot stained,
+   its free ends stepped down, a few stones fallen from it and dry tufts at its foot. What the limestone, the reddish earth in the pockets and
+   the dry-stone walls look like: docs/proge/sacalobra.md. Graphics only: where the wall stands, its line for the cars and the road's shape are
+   the shared builder's. The band's draw calls pay for the soft ones (one mesh for each stretch
+   of 90 sections at most; fewer rows where the road is straight and even). */
+(function () {
+  'use strict';
+  if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK || !World.api.PL_LOOK.sacalobra) return;
+  const API = World.api, LK = API.PL_LOOK.sacalobra, { lerp, sstep, clamp, rng, vary, box, vrNear } = API;
+  let T; API.sync.push(() => { ({ T } = API); });
+
+  const GRIT = [0.62, 0.595, 0.53], EARTH = [0.47, 0.39, 0.3], STRAW = [0.6, 0.56, 0.42], STONE = [0.6, 0.59, 0.55];
+  const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+  const barAt = (i, sd) => (sd > 0 ? T.br[i] : T.bl[i]);
+  // 0..1 along the road, by its metres (k: another line of it)
+  const wave = (s, k) => 0.5 + 0.26 * Math.sin(s * 0.31 + k * 2.1) + 0.15 * Math.sin(s * 0.83 + k * 4.7) + 0.09 * Math.sin(s * 2.17 + k * 1.3);
+  const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+
+  LK.shoulderAt = () => 0;   // (the strip beside the asphalt goes into the verge's own mesh, in the verge's colour: no orange band, its meshes saved)
+
+  // the road's section a built vertex stands on: the builder's points lie on the sections' normals, one after another
+  function finder() {
+    let last = 0; const at = (k, x, y, z) => { if (k < 0 || k >= T.N) return null; const dx = x - T.px[k], dz = z - T.pz[k];
+      if (Math.abs(dx * T.tx[k] + dz * T.tz[k]) > 0.02 || Math.abs(y - T.hy[k]) > 14) return null; const o = dx * T.nx[k] + dz * T.nz[k]; return Math.abs(o) < 30 ? o : null; };
+    return (x, y, z) => { for (const d of [0, 1, -1, 2, -2, 3]) { const o = at(last + d, x, y, z); if (o !== null) return [last += d, o]; }
+      const n = vrNear(x, z); if (n.i < 0) return null; for (const d of [0, 1, -1]) { const o = at(n.i + d, x, y, z); if (o !== null) return [last = n.i + d, o]; } return null; };
+  }
+  const each = (m, f) => { const p = m.geometry.attributes.position, c = m.geometry.attributes.color, P = p.array, C = c.array, W = c.itemSize;
+    for (let v = 0; v < p.count; v++) f(P, v * 3, C, v * W); c.needsUpdate = p.needsUpdate = true; };
+
+  // the verge as it is drawn, tinted: grit by the asphalt, earth and straw at the wall, and the bank below it uneven
+  function verge(meshes, N3) {
+    const find = finder(); let n = 0;
+    for (const m of meshes) each(m, (P, p, C, c) => {
+      const q = find(P[p], P[p + 1], P[p + 2]); if (!q) return; const [i, o] = q, sd = o > 0 ? 1 : -1, d = Math.abs(o), bar = barAt(i, sd), s = i * T.ds, a = wave(s, sd * 3), b = N3(P[p] * 0.9, P[p + 2] * 0.9); let col = [C[c], C[c + 1], C[c + 2]];
+      if (d < T.w + 0.6) col = mix(col, GRIT, 0.22 + 0.3 * a);
+      else if (d < bar + 0.06) col = mix(col, a > 0.5 ? STRAW : EARTH, 0.35 + 0.35 * b);
+      else { const k = 0.8 + 0.36 * b; col = mix(col, STONE, 0.3 * sstep(0.45, 0.8, wave(s * 1.7, sd + 7))).map((v) => v * k); }
+      C[c] = col[0]; C[c + 1] = col[1]; C[c + 2] = col[2]; n++; });
+    return n;
+  }
+
+  // the parapet: its top uneven, its face greyer and stained at the foot, its free ends stepped down
+  function parapet(meshes) {
+    const top = [new Uint8Array(T.N), new Uint8Array(T.N)], hit = [];
+    for (const m of meshes) { const find = finder(); each(m, (P, p, C, c) => { const q = find(P[p], P[p + 1], P[p + 2]); if (!q) return; const [i, o] = q, sd = o > 0 ? 1 : -1, e = Math.abs(o) - barAt(i, sd), y = P[p + 1] - T.hy[i];
+      if (e < -0.2 || e > 0.5 || y > 0.9) return; if (y > 0.79) { top[sd > 0 ? 1 : 0][i] = 1; hit.push([P, p, C, c, i, sd, 1, e]); } else if (Math.abs(y + 0.4) < 0.01 && e < 0) hit.push([P, p, C, c, i, sd, 0, e]); }); }
+    // (how many sections to the wall's free end: 0 at it)
+    const far = (i, si) => { let k = 0; for (; k < 3; k++) if (!top[si][i - k - 1] || !top[si][i + k + 1]) break; return k; }, ends = [];
+    for (const [P, p, C, c, i, sd, up, e] of hit) { const si = sd > 0 ? 1 : 0, r = hash(i, sd + 5), r2 = hash(i >> 2, sd + 9), w = wave(i * T.ds, sd * 5);
+      let f = up ? 0.6 + 0.2 * r + 0.08 * r2 : 0.46 + 0.14 * w; const t = up ? [1, 0.985, 0.94] : [1, 0.94, 0.83];   // (up: weathered grey, stone by stone; down: the earth's stain)
+      if (up) { const k = far(i, si); P[p + 1] += k < 3 ? [-0.5, -0.3, -0.12][k] : (r - 0.55) * 0.13 - (r2 > 0.9 ? 0.16 : 0); if (e > 0.2) P[p + 1] -= 0.05 * hash(i, 31); if (r2 > 0.72) t[2] = 0.86; }
+      for (let q = 0; q < 3; q++) C[c + q] *= f * t[q] * (up ? 1.12 : 1); }
+    for (const si of [0, 1]) for (let i = 1; i < T.N - 1; i++) if (top[si][i] && (!top[si][i - 1] || !top[si][i + 1])) ends.push([i, si ? 1 : -1, top[si][i - 1] ? 1 : -1]);
+    return { top, ends };
+  }
+
+  LK.extra = (function (base) { return function (o) {
+    if (!T) T = API.T; const { root, out } = o, B = API.chaseBt, grit = API.vrGritTex(), soft = [];
+    if (!T || !root || !out) return base ? base.call(this, o) : undefined;
+    const ground = [], stone = [];
+    for (const m of root.children) if (m.isMesh && m.geometry.attributes.color && !m.geometry.index && m.material.map) { if (m.material.map === grit && !m.material.transparent) ground.push(m); else if ((out.ownTex || []).includes(m.material.map)) stone.push(m); }
+    const was = B && B.mehka; if (B) B.mehka = (ctr, P, col) => { soft.push([ctr, P, col]); };
+    let r; try { r = base ? base.call(this, o) : undefined; } finally { if (B) B.mehka = was || null; }
+    const st = { verge: verge(ground, o.P.n6), patches: soft.length }, W = parapet(stone); st.ends = W.ends.length;
+    Object.assign(st, edge(o, soft, W, grit)); out.sacalobraVidez = st; return r; }; })(LK.extra);
+
+  function edge(o, soft, W, grit) {
+    const { root, out, scen, vergeAt, excluded, P } = o, N = T.N, w = T.w, SEC = 90, R = rng(45127), st = { soft: 0, rows: 0, stones: 0, tufts: 0 };
+    // the bridge's deck over the lower road fades with its own materials: nothing of this stands on it
+    const fade = new Uint8Array(N), tun = out.dyn && out.dyn.tunnel; if (tun) for (const c of T.cross || []) { const a = Math.round(26 / T.ds); for (let i = Math.max(0, Math.round(c.up) - a); i <= Math.min(N - 1, Math.round(c.up) + a); i++) fade[i] = 1; }
+    const rb = Array.from({ length: Math.ceil(N / SEC) }, () => new API.RB(true, true)), uv = (p) => [p[0] / 3, p[2] / 3];
+    const at = (i, sd, d, y) => [T.px[i] + T.nx[i] * sd * d, T.hy[i] + y, T.pz[i] + T.nz[i] * sd * d];
+    const yAt = (i, sd, d) => (d <= w ? 0.026 : d < w + 0.45 ? 0.022 - 0.032 * (d - w) / 0.45 : Math.max(vergeAt(i, sd, d), -0.6) + 0.012);
+    // the patches the other files lay down: the same places and tones, the rim to nothing, the tone nearer to the ground's
+    // (soft as they are, five corners do for seven, of the smallest every other is enough and the ones far down the slope are not seen)
+    let small = 0; for (const [c, Q7, col] of soft) {
+      if (Math.max(...Q7.map((p) => Math.hypot(p[0] - c[0], p[2] - c[2]))) < 1.2 && small++ % 2) continue; const Q = Q7.length === 7 ? [0, 1, 3, 4, 6].map((q) => Q7[q]) : Q7;
+      let i = vrNear(c[0], c[2]).i; if (i < 0) { let b = 1600; for (let k = 0; k < N; k += 8) { const d = (T.px[k] - c[0]) ** 2 + (T.pz[k] - c[2]) ** 2; if (d < b) { b = d; i = k; } } if (i < 0) continue; } st.soft++;
+      const g = rb[Math.floor(i / SEC)], m = mix(col, API.plGCol(c[0], c[2]), 0.35), O = Q.map((p) => [c[0] + (p[0] - c[0]) * 1.2, c[1] + (p[1] - c[1]) * 1.2, c[2] + (p[2] - c[2]) * 1.2]);
+      const b = g.row([c, ...O], [[...m, 0.7], ...O.map(() => [...m, 0])], [uv(c), ...O.map(uv)]), A = O[0], D = O[1], up = (A[2] - c[2]) * (D[0] - c[0]) - (A[0] - c[0]) * (D[2] - c[2]) > 0;
+      for (let q = 0; q < O.length; q++) { const u = b + 1 + q, v = b + 1 + (q + 1) % O.length; up ? g.I.push(b, u, v) : g.I.push(b, v, u); }
+    }
+    // how far the next row may be: up to four sections where the road runs straight and even, so that neither the line nor the height is off by more than a few cm
+    const next = (i, sd, end) => { let n = i + 1;
+      for (let j = i + 2; j <= Math.min(i + 4, end); j++) { let ok = !fade[j];
+        for (let m = i + 1; ok && m < j; m++) { const t = (m - i) / (j - i); if (fade[m] || Math.abs(lerp(barAt(i, sd), barAt(j, sd), t) - barAt(m, sd)) > 0.12) { ok = false; break; }
+          for (const [f, tol] of [[0, 0.035], [0.5, 0.06], [1, 0.09]]) { const d = (k) => w + (barAt(k, sd) - w) * f, a = at(i, sd, d(i), yAt(i, sd, d(i))), b = at(j, sd, d(j), yAt(j, sd, d(j))), c = at(m, sd, d(m), yAt(m, sd, d(m)));
+            if (Math.hypot(lerp(a[0], b[0], t) - c[0], lerp(a[2], b[2], t) - c[2]) > tol || Math.abs(lerp(a[1], b[1], t) - c[1]) > 0.012) { ok = false; break; } } }
+        if (!ok) break; n = j; }
+      return n; };
+    // the grit along the asphalt and the earth at the wall's foot
+    for (const sd of [-1, 1]) for (let k0 = 0; k0 < N - 1; k0 += SEC) {
+      const g = rb[k0 / SEC]; let last = -1, prev = null;
+      for (let i = k0; i <= Math.min(k0 + SEC, N - 1);) {
+        const bar = barAt(i, sd), s = i * T.ds, a = wave(s, sd * 2 + 1), b = wave(s * 1.31, sd * 2 + 6), room = bar - w; if (fade[i] || room < 0.5) { last = -1; i++; continue; }
+        let soft = 1; for (let q = 1; q < 4; q++) if (fade[i - q] || fade[i + q]) { soft = (q - 1) / 3; break; }
+        const e = [w - 0.27, w + 0.03 + 0.12 * a, Math.min(w + 0.4 + 0.4 * b, w + room * 0.45), Math.min(w + 0.95 + 1.1 * a, bar - 0.12)]; e.push(Math.max(e[3], bar - 0.45 - 0.8 * b), bar - 0.05);
+        const wall = W.top[sd > 0 ? 1 : 0][i], cg = GRIT.map((v) => v * (0.92 + 0.14 * b)), ce = mix(EARTH, STRAW, sstep(0.35, 0.7, wave(s * 0.6, sd + 11))), al = [0, 0.52 + 0.3 * b, 0.4 + 0.3 * a, 0, 0, wall ? 0.8 : 0.35];
+        const pts = e.map((d) => at(i, sd, d, yAt(i, sd, d))), row = g.row(pts, pts.map((_, q) => [...(q < 4 ? cg : ce), al[q] * soft]), pts.map(uv));
+        // (inside the tightest hairpins the sections cross before they reach the wall: no piece there, it would face down)
+        const on = (q) => (pts[q][0] - prev[q][0]) * T.tx[i] + (pts[q][2] - prev[q][2]) * T.tz[i] > 0.01;
+        if (last >= 0) for (const q of [0, 1, 2, 4]) if (on(q) && on(q + 1)) sd > 0 ? g.link(last, row, q, q + 1) : flip(g, last, row, q);
+        last = row; prev = pts; st.rows++; if (i >= Math.min(k0 + SEC, N - 1)) break; i = next(i, sd, Math.min(k0 + SEC, N - 1));
+      }
+    }
+    const mat = new THREE.MeshLambertMaterial({ map: grit, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), grp = new THREE.Group();
+    for (const g of rb) if (!g.empty) { const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.renderOrder = 1; m.matrixAutoUpdate = false; m.name = 'robVidez'; m.userData.rob = m.userData.lj = true; grp.add(m); }
+    root.add(grp); st.meshes = grp.children.length;
+    // at the wall's foot: stones fallen from it, the dry tufts; the rubble where it ends
+    const put = (i, sd, d, along, sz) => { const p = at(i, sd, d, 0), x = p[0] + T.tx[i] * along, z = p[2] + T.tz[i] * along; if (excluded(x, z)) return; const y = T.hy[i] + yAt(i, sd, d), k = 0.86 + 0.24 * R();
+      box(scen.get(x, z), x, y - sz * 0.22, z, sz * (1 + 0.5 * R()), sz * (0.55 + 0.3 * R()), sz * 0.85, R() * 3.1, STONE.map((v) => v * k), null, true); st.stones++; };
+    for (let i = 4; i < N - 4; i++) for (const sd of [-1, 1]) { const q = R(), v = R(), bar = barAt(i, sd); if (!W.top[sd > 0 ? 1 : 0][i] || fade[i] || bar - w < 1.4) continue;
+      if (q < 0.055) put(i, sd, bar - 0.28 - 0.5 * v * v, v, 0.13 + 0.16 * R());
+      else if (q > 0.9) { const p = at(i, sd, bar - 0.2 - 0.25 * v, 0); if (!excluded(p[0], p[2])) { tuft(scen.get(p[0], p[2]), p[0], T.hy[i] + yAt(i, sd, bar - 0.3), p[2], 0.2 + 0.14 * v, 0.26 + 0.24 * R(), vary(v < 0.6 ? [0.62, 0.57, 0.4] : [0.42, 0.44, 0.27], R, 0.03), R); st.tufts++; } } }
+    for (const [i, sd, dir] of W.ends) if (!fade[i]) for (let k = 0; k < 5; k++) put(i, sd, barAt(i, sd) + 0.05 + (R() - 0.5) * 0.5, dir * (0.2 + 1.5 * R()), 0.18 + 0.2 * R());
+    return st;
+  }
+  // a dry tuft: narrow blades leaning out of one foot, dark there and pale at the tips
+  const tuft = (g, x, y, z, w, h, col, R) => { const n = 5, a0 = R() * 6.28, lo = [col[0] * 0.55, col[1] * 0.58, col[2] * 0.55];
+    for (let q = 0; q < n; q++) { const a = a0 + q * 6.28 / n + (R() - 0.5) * 0.7, c = Math.cos(a), t = Math.sin(a), l = w * (0.7 + 0.6 * R()), k = h * (0.65 + 0.45 * R()), b = 0.055;
+      g.triUp([x - t * b, y - 0.03, z + c * b], [x + t * b, y - 0.03, z - c * b], [x + c * l, y + k, z + t * l], [lo, lo, col]); } };
+  const flip = (g, r0, r1, k) => { const a = r0 + k, b = a + 1, c = r1 + k + 1, d = r1 + k; g.I.push(a, d, b, b, d, c); };
+})();

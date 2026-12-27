@@ -103,3 +103,15 @@ Cesta na 1950–4100 m je spuščena na višinski model Copernicus GLO-30. **Vo�
 - **Obremenitev** (telefon, šest vzorcev, pred → po): klici največ 301 → 301, oglišča največ 867,9k → 861,6k.
 - **Slike pred/po:** [3310 m](../slike/sacalobra-realizem-2312/visine-3310m-pred-po.webp), [4000 m](../slike/sacalobra-realizem-2312/visine-4000m-pred-po.webp). Naključna razporeditev skal in grmov se je zaradi novega terena spremenila.
 - **Golden**: posnetki vožnje se ujemajo (vozijo samo prvih ~1,6 km, pred spremembo višin); prstni odtis sveta (`world.test.mjs`) se ne (z referenco se ni ujemal že pred to spremembo), posodobi ga `golden.yml`.
+
+## Videz, krog 1 (27. 12. 2026): obcestje
+
+Samo videz, v `js/world-sacalobra-videz.js` (nad skupnim `js/world-prelaz.js`, brez spremembe skupnih datotek). Potek, višine, ograje in trki so enaki. Preizkus: `tests/sacalobra-videz.test.js`.
+
+- **Rob asfalta:** enakomernega oranžnega pasu ob beli črti ni več; ob asfaltu je bled apnenčast pesek, ki se neenakomerno izgubi v bankino.
+- **Bankina:** prej en oliven odtenek z ostrimi oranžnimi in belimi zaplatami; zdaj zemlja in suha trava ob vznožju zidca, zaplate imajo mehak rob. Izpuščene so zaplate več kot 40 m od ceste in polovica tistih pod 1,2 m.
+- **Zidec:** vrh ni več raven, kamni so različnih odtenkov, vznožje je umazano, prosti konci se stopničasto spustijo (46 koncev, ob njih nekaj odpadlih kamnov). Ob vznožju so suhi šopi trave.
+- **Obremenitev** (`PERF_ONLY=sacalobra`, NIZKA, isti računalnik, pred → po): klici povprečno 212 → 217, največ 234 → 239; oglišča povprečno 759k → 750k, največ 880k → 888k (meja 900k); JS 4,56 in 4,88 → 4,77 ms na sličico.
+- **Slike:** veja `slike/sacalobra-2712`.
+
+Še odprto: beli količki in opozorilne table so slabo vidni; skale kot ravne prizme (600 m levo, 1360 in 2590 m desno); grmi skozi zidec (3600 m desno); zobat rob terena (836 in 1590 m levo); reža pri 636 m desno. Oblike skal, grmov in rumenih šopov so v skupnih datotekah.
