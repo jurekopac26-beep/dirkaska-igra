@@ -141,3 +141,15 @@ Naročilo uporabnika 25. 12.: proga naj bo čim bolj podobna resničnemu kraju. 
 - **Predpostavke** (vir jih ne potrdi): naklon streh, globina in delež verand, barve sten, rja, vrata, vrste in velikosti rastlin na bankini in ob potoku, širina stez, kje je rob obrabljen. S fotografijami kraja videz še ni primerjan: Wikimedia Commons je zahteve omejil (HTTP 429), Mapillary omrežje seje ne dovoli.
 - **Obremenitev** (`tests/browser/perf.test.mjs`): prej 165 klicev (največ 192) in 570 tisoč oglišč (največ 653), zdaj 150 klicev (največ 167) in 605 tisoč oglišč (največ 702).
 - **Ostane v skupnih datotekah**: svetloba (na 16,8° J je sonce opoldne od začetka februarja do začetka novembra na severu, 21. 6. približno 50° visoko; v igri je podnevi na jugozahodu, približno 42° visoko, kot na vseh progah brez polja `sonce`), barva plitvega morja, napis STOP na priključku pri 1620 m, gledalci ob štartu in cilju, drobni kamni ob cesti.
+
+### Videz 27. 12. 2026
+
+Tretji krog videza: svetloba, sence in drobni detajli na veji `proge/savusavu-videz-2512`. Drugi krog (primerjava s fotografijami) čaka, ker zbirke fotografij z odprto licenco iz okolja seje niso dosegljive. Potek, višine, širina ceste, fizika in kamere so enaki; vse je v `js/world-savusavu.js`.
+
+- **Stik s tlemi**: pod grmi, tarom, drevesi, praprotmi, bananami in palmami so mehke temne lise, pri palmah in drevesih z odmrlim listjem. Sence grmov izginejo, preden se v daljavi neha risati grm (na NIZKI 38–63 m, sicer 65–106 m).
+- **Hiše**: ob zidovih bližnjih hiš je pod napuščem do 1,9 m širok obrabljen pas zemlje, vznožek zidu je umazan, pod napuščem je zid temnejši. Okna imajo okvir in odsev neba, približno vsako tretje zaveso.
+- **Palme**: na tleh pod krošnjo ležijo do trije suhi listi, tik ob cesti nobeden.
+- **Predpostavke** (vir jih ne potrdi): širina in barva pasu ob hišah, umazanija zidov, delež zaves, število suhih listov.
+- **Čas sličice na NIZKI** (mirujoč avto, programsko risanje, 844 × 390, mediana, izmenično prej → potem na istem računalniku): 240 m 395 → 385 ms, 1390 m 341 → 349 ms, 2300 m 370 → 363 ms, 3110 m 400 → 383 ms. Pri 1390 m je bila prva krajša meritev 341 → 364 ms, ponovitev z dvakrat več vzorci razlike ni potrdila.
+- **Obremenitev na istih mestih**: 117–125 → 117–127 klicev, 495–556 → 511–583 tisoč oglišč.
+- **Slike prej/potem** (dan in dež): veja `slike/savusavu-2712`.
