@@ -116,6 +116,26 @@ Ponoči je razlika majhna. Koli, London in zamrznjene proge ostanejo enaki. V vs
 | Koli, Finska (600 m) | brez razlike | [prej / potem](cesta/koli-600m-brez-razlike.webp) |
 | London, Anglija (600 m) | brez razlike | [prej / potem](cesta/london-600m-brez-razlike.webp) |
 
+## Voda in nebo (`grafika/voda-nebo-2512`)
+
+Morje in jezera v naravni barvi kraja namesto modre slikanice: valovi po izmerjenem spektru, prosojna plitvina, pena ob obali; daljave dobijo zračno meglico. Potoki obdržijo barvo tudi pozimi in jeseni.
+Razlika je vidna tam, kjer je voda ob cesti; neba kamera za avtom skoraj ne kaže. Ponoči je razlika majhna. Koror (ima svojo laguno), Koli, London in zamrznjene proge ostanejo enaki. V vsaki sliki: levo prej, v sredini potem, desno označena razlika.
+
+| Proga | Kdaj | Slika |
+|---|---|---|
+| Portobelo, Panama (600 m) | dan | [prej / potem](voda/portobelo-600m-dan.webp) |
+| Montréal, Kanada (1600 m) | dan | [prej / potem](voda/montreal-1600m-dan.webp) |
+| Montréal, Kanada (900 m) | jesen | [prej / potem](voda/montreal-900m-jesen.webp) |
+| Portobelo, Panama (600 m) | dež | [prej / potem](voda/portobelo-600m-dez.webp) |
+| Portobelo, Panama (600 m) | zima | [prej / potem](voda/portobelo-600m-zima.webp) |
+| Portobelo, Panama (600 m) | večer | [prej / potem](voda/portobelo-600m-vecer.webp) |
+| Montréal, Kanada (900 m) | noč | [prej / potem](voda/montreal-900m-noc.webp) |
+| Kotor, Črna gora (1500 m) | dan, daljava | [prej / potem](voda/kotor-1500m-dan.webp) |
+| Portobelo, Panama (600 m) | NIZKA, dan | [prej / potem](voda/portobelo-600m-nizka.webp) |
+| Koror, Palau (910 m) | dež, brez razlike | [prej / potem](voda/koror-910m-brez-razlike.webp) |
+| Koli, Finska (600 m) | brez razlike | [prej / potem](voda/koli-600m-brez-razlike.webp) |
+| London, Anglija (600 m) | brez razlike | [prej / potem](voda/london-600m-brez-razlike.webp) |
+
 ## Orodje za meritve
 
 `orodja/meri.mjs`: klici, oglišča in čas slike na šestih mestih kroga (kamera za avtom). Uporaba iz korena repozitorija:
