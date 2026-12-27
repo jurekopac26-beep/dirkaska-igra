@@ -1,11 +1,11 @@
 {
  "sim": {
   "santoantao/race/cs": {
-   "digest": "ffefd39ae0997dc91e8f72d1",
-   "lead": 1590.1,
+   "digest": "9fa32b24829204bc2ef9ce4c",
+   "lead": 1589.2,
    "car0": [
-    596.63,
-    -830
+    576.82,
+    -825.66
    ],
    "cover": {
     "dmg": 0,
@@ -43,57 +43,57 @@
    }
   },
   "santoantao/crash/cs": {
-   "digest": "713d2cb36820f4f6b66d3964",
+   "digest": "55cf1c035ab86f2b8f69af93",
    "lead": 1569.8,
    "car0": [
-    422.91,
-    -830.16
+    415.61,
+    -819.61
    ],
    "cover": {
-    "dmg": 0.77,
-    "loose": 3,
+    "dmg": 1,
+    "loose": 5,
     "rescues": 0,
     "repairs": 0
    }
   },
   "santoantao/formula/cs": {
-   "digest": "943ada9848cd9a61a70fab8f",
-   "lead": 1692.4,
+   "digest": "05b66bef76e30dec0c233194",
+   "lead": 1686.4,
    "car0": [
-    637.05,
-    -870.17
+    637.68,
+    -867.47
    ],
    "cover": {
-    "dmg": 0.44,
+    "dmg": 0.52,
     "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "santoantao/lm/cs": {
-   "digest": "fa97416385b554d48025b936",
-   "lead": 1687.8,
+   "digest": "3b05b02b34e81fc523b9d136",
+   "lead": 1690.1,
    "car0": [
-    629.19,
-    -876.02
+    626.75,
+    -881.47
    ],
    "cover": {
-    "dmg": 0.5,
-    "loose": 3,
+    "dmg": 0.59,
+    "loose": 4,
     "rescues": 0,
     "repairs": 0
    }
   },
   "santoantao/car/cs": {
-   "digest": "90d4deb3444517020eb79fa0",
-   "lead": 1569.8,
+   "digest": "eb8c5527102f561bde4d5e15",
+   "lead": 1570,
    "car0": [
-    380.2,
-    -846.5
+    328.06,
+    -861.94
    ],
    "cover": {
-    "dmg": 0.63,
-    "loose": 1,
+    "dmg": 1,
+    "loose": 9,
     "rescues": 1,
     "repairs": 0
    }
@@ -103,52 +103,52 @@
   "santoantao/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 186.52,
+   "winner": 187.75,
    "spins": 0,
    "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "859beccee92c96149718275a"
+   "digest": "fd1c0469bcbd6f3019e025a5"
   },
   "santoantao/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 237.8,
+   "winner": 237.81,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "739a4a45ec117613dafef40e"
+   "digest": "18a1ee5e5e76ed50249f75f2"
   },
   "santoantao/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 173.81,
+   "winner": 173.84,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "2f3360ab5eef0a2f813242f7"
+   "digest": "7bb21fd2532134b6885c8170"
   },
   "santoantao/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 175.98,
+   "winner": 175.58,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "da9624bad29fe869180b168c"
+   "digest": "cf552e1273cf7d6692f54b0d"
   },
   "santoantao/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 188.53,
+   "winner": 188.51,
    "spins": 0,
-   "walls": 4,
+   "walls": 5,
    "rescues": 0,
    "nan": false,
-   "digest": "863896a154aa21c24cb3ec61"
+   "digest": "fed8479ad5b9e28687c3a76a"
   }
  },
  "world": {

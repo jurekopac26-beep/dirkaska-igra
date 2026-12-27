@@ -1,5 +1,5 @@
-// The shares of the test runner (tests/run.js --shard k/n; GitHub runs the browser tests in 10 shares on 10 machines at once, see
-// .github/workflows/tests.yml): for every suite and 1-12 shares each test in exactly one share, none left out; the browser tests' shares
+// The shares of the test runner (tests/run.js --shard k/n; GitHub runs the browser tests in 15 shares on 15 machines at once, see
+// .github/workflows/tests.yml): for every suite and 1-15 shares each test in exactly one share, none left out; the browser tests' shares
 // as many as the workflow's (its matrix and its --shard k/n) and about as long as each other (by run.js's SECS); every browser test that
 // takes long (over 4 min) has its time in SECS, and SECS names only tests in the list; a bad --shard stops with an error, never runs
 // everything. --related (npm run test:related): the tests of the files given (--files) by their names and RELATED; --quiet: a passing test
@@ -25,12 +25,12 @@ const run = (...a) => spawnSync(process.execPath, [RUN, ...a], { encoding: 'utf8
 const par = (...a) => spawnSync(process.execPath, [RUN, ...a], { encoding: 'utf8', env: { ...cisto(), TEST_JOBS: '2', TEST_BROWSER_JOBS: '2' } });
 const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
 
-// 1. every suite, 1-12 shares: each test in exactly one share
+// 1. every suite, 1-15 shares: each test in exactly one share
 {
   const out = [];
   for (const suite of ['node', 'fleet', 'browser']) {
     const all = lines(run(suite, '--list'));
-    for (let k = 1; k <= 12; k++) {
+    for (let k = 1; k <= 15; k++) {
       let got = [];
       for (let j = 1; j <= k; j++) got = got.concat(lines(run(suite, '--shard', `${j}/${k}`, '--list')).slice(1));
       const ok = all.length > 0 && got.length === all.length && new Set(got).size === got.length && all.every(f => got.includes(f));
@@ -40,7 +40,7 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
       }
     }
   }
-  check('every suite in 1-12 shares: each test in exactly one share, none left out', !out.length, out.join('; ') || 'node, fleet, browser');
+  check('every suite in 1-15 shares: each test in exactly one share, none left out', !out.length, out.join('; ') || 'node, fleet, browser');
 }
 
 // 2. the browser tests in as many shares as on GitHub (each job's matrix 1..n, its --shard k/n and its name k/n: the full suite's, browser,
@@ -92,7 +92,7 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
   const cases = [
     ['docs/proge/medvode.md', ['testne-proge.test.js', 'medvode.test.js', 'medvode-props.test.js', 'medvode-fence.test.js', 'fleet.test.js', 'browser/medvode-castle.test.mjs', 'browser/medvode-fence.test.mjs', 'browser/medvode-net.test.mjs', 'browser/medvode-props.test.mjs']],
     ['js/world-montreal.js', ['stamp.test.js', 'razdelitev.test.js', 'montreal.test.js', 'browser/ograje.test.mjs', 'browser/world.test.mjs', 'browser/world2.test.mjs', 'browser/gfx.test.mjs', 'browser/gfx2.test.mjs', 'browser/gfx3.test.mjs', 'browser/gfx4.test.mjs', 'browser/gfx5.test.mjs', 'browser/gfx6.test.mjs']],
-    ['js/core.js', ['stamp.test.js', 'cene-nadgradenj.test.js', 'menu-lens.test.js', 'golden.test.js', 'repro.test.js', 'cilj-odprte-ceste.test.js', 'vnos.test.js', 'lestvica-preveri.test.js', 'dnevnik-udrtin.test.js', 'neposkodovan.test.js', 'poskodbe.test.js', 'poskodbe-m3.test.js', 'vleka-privzeta.test.js', 'brez-dotika.test.js', 'celo-zidu.test.js', 'ograje.test.js', 'snovi.test.js', 'drsenje.test.js', 'potiskanje.test.js', 'bocni-dotik.test.js', 'drevo-trk.test.js', 'udrtina-smer.test.js', 'nova.test.js', 'nova-zavijanje.test.js', 'teza.test.js', 'trki.test.js', 'boks-praske.test.js', 'padec.test.js', 'barve-avtov.test.js', 'kariera.test.js', 'kariera-pot.test.js', 'rally.test.js', 'sovoznik.test.js', 'sovoznik-glas.test.js', 'weather.test.js', 'oprijem.test.js', 'umazane-gume.test.js', 'zgumirana-linija.test.js', 'ljudje-mesta.test.js', 'katu.test.js', 'traffic.test.js', 'police.test.js', 'police-cv6.test.js', 'police-cv6-2.test.js', 'police-cv6-3.test.js', 'serpentine.test.js', 'start.test.js', 'grid.test.js', 'rivals-n.test.js', 'debris.test.js', 'garaza-barve.test.js', 'garaza-dedici.test.js', 'odpadli-deli.test.js', 'oblika-avta.test.js', 'quick.test.js', 'zaviranje.test.js', 'neskoncna.test.js', 'promet.test.js', 'promet-trki.test.js', 'promet-udrtina.test.js', 'promet-razbit-hitrost.test.js', 'kronometer.test.js', 'videz.test.js', 'cisterna.test.js', 'zrcalni.test.js', 'rezervna-kolesa.test.js', 'browser/garaza-povsod.test.mjs', 'browser/ograje.test.mjs', 'browser/poskodbe.test.mjs', 'browser/poskodbe2.test.mjs', 'browser/repro.test.mjs', 'browser/padec.test.mjs', 'browser/promet.test.mjs']],
+    ['js/core.js', ['stamp.test.js', 'cene-nadgradenj.test.js', 'menu-lens.test.js', 'golden.test.js', 'repro.test.js', 'cilj-odprte-ceste.test.js', 'vnos.test.js', 'lestvica-preveri.test.js', 'dnevnik-udrtin.test.js', 'neposkodovan.test.js', 'poskodbe.test.js', 'poskodbe-m3.test.js', 'vleka-privzeta.test.js', 'brez-dotika.test.js', 'celo-zidu.test.js', 'ograje.test.js', 'snovi.test.js', 'drsenje.test.js', 'potiskanje.test.js', 'bocni-dotik.test.js', 'drevo-trk.test.js', 'udrtina-smer.test.js', 'nova.test.js', 'nova-zavijanje.test.js', 'teza.test.js', 'trki.test.js', 'boks-praske.test.js', 'padec.test.js', 'barve-avtov.test.js', 'kariera.test.js', 'kariera-pot.test.js', 'rally.test.js', 'sovoznik.test.js', 'sovoznik-glas.test.js', 'weather.test.js', 'oprijem.test.js', 'umazane-gume.test.js', 'zgumirana-linija.test.js', 'ljudje-mesta.test.js', 'katu.test.js', 'traffic.test.js', 'police.test.js', 'police-cv6.test.js', 'police-cv6-2.test.js', 'police-cv6-3.test.js', 'serpentine.test.js', 'start.test.js', 'grid.test.js', 'rivals-n.test.js', 'debris.test.js', 'garaza-barve.test.js', 'garaza-dedici.test.js', 'odpadli-deli.test.js', 'oblika-avta.test.js', 'quick.test.js', 'zaviranje.test.js', 'neskoncna.test.js', 'promet.test.js', 'promet-trki.test.js', 'deli-stara.test.js', 'promet-udrtina.test.js', 'promet-razbit-hitrost.test.js', 'kronometer.test.js', 'videz.test.js', 'cisterna.test.js', 'zrcalni.test.js', 'rezervna-kolesa.test.js', 'sola-vozila.test.js', 'browser/garaza-povsod.test.mjs', 'browser/ograje.test.mjs', 'browser/poskodbe.test.mjs', 'browser/poskodbe2.test.mjs', 'browser/repro.test.mjs', 'browser/padec.test.mjs', 'browser/promet.test.mjs']],
     ['tests/browser/quick.test.mjs', ['quick.test.js', 'browser/quick.test.mjs']],   // (and the Node test of its theme)
     ['README.md', ['zasluge.test.js', 'viri.test.js', 'fleet.test.js']],
     ['tests/golden/proge/spa.json', ['golden.test.js', 'races.test.js', 'browser/world.test.mjs', 'browser/world2.test.mjs']],
@@ -157,6 +157,25 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
   check('the browser fleet, garage and crash tests\' parts: each a file of its own in its suite that runs its part, none missing or too many; every block of one part (DEL === n) in a part there is', res.every(q => q.ok), res.map(q => q.s).join('; '));
 }
 
+// 5c. the browser smoke test in parts (tests/lib/smoke-deli.js; smoke.test.mjs, smoke2.test.mjs …: a part each, SMOKE_DEL): every real track in
+// exactly one part, none longer than ~20 min at 60 s a track (its other checks counted as tracks, DODATEK, a minute to start); every part a file
+// in the browser suite that runs its part, with its time in SECS and nothing left to do in the short round (PROGA_SECS), none too many
+{
+  const { DELI, DODATEK, mojDel } = require('./lib/smoke-deli.js'), C = require('./lib/core.js').loadCore(), P = (C.Core || C).TRACKS.filter(d => !d.test).map(d => d.id);
+  const v = Array.from({ length: DELI }, (e, i) => mojDel(P, i + 1)), del = v.flat(), krat = P.filter(id => del.filter(q => q === id).length !== 1);
+  check(`the browser smoke test in ${DELI} parts: every real track (${P.length}) in exactly one, none empty`, P.length > 50 && !krat.length && del.length === P.length && v.every(l => l.length),
+    krat.length ? 'not in one part: ' + krat.map(id => `${id} ${del.filter(q => q === id).length}x`).join(', ') : v.map(l => l.length).join(' + '));
+  const min = v.map((l, i) => 1 + l.length + (DODATEK[i + 1] || 0));
+  check('the browser smoke test\'s parts: each within ~20 min on a slow GitHub machine (60 s a track); longer: more parts (DELI)', Math.max(...min) <= 20, min.join(', ') + ' min');
+  const src = fs.readFileSync(RUN, 'utf8'), telo = fs.readFileSync(path.join(__dirname, 'browser', 'smoke.test.mjs'), 'utf8'), want = v.map((l, i) => `browser/smoke${i ? i + 1 : ''}.test.mjs`);
+  const vrsta = (ime) => (new RegExp(`const ${ime} = \\{([\\s\\S]*?)\\};`).exec(src) || [])[1] || '';
+  const seznam = lines(run('browser', '--list')).filter(f => /^browser\/smoke\d*\.test\.mjs$/.test(f)), slabo = want.filter((f, i) => !fs.existsSync(path.join(__dirname, f))
+    || (i && !new RegExp(`^process\\.env\\.SMOKE_DEL = '${i + 1}';\\nawait import\\('\\./smoke\\.test\\.mjs'\\);`, 'm').test(fs.readFileSync(path.join(__dirname, f), 'utf8')))
+    || !vrsta('SECS').includes(`'${f}': `) || !vrsta('PROGA_SECS').includes(`'${f}': [`));
+  check('the browser smoke test\'s parts: each a file of its own in the browser suite that runs its part (SMOKE_DEL), with its times (SECS, PROGA_SECS), none missing or too many; the test takes its tracks from mojDel',
+    seznam.sort().join() === want.slice().sort().join() && !slabo.length && /mojDel\(sel, \+DEL\)/.test(telo), `${seznam.length} files${slabo.length ? ', not right: ' + slabo.join(', ') : ''}`);
+}
+
 // 6. --quiet: a passing test prints only its one progress line (OK [n/N] name (s)), the summary how many passed
 {
   const r = run('--related', '--files', 'tools/stamp.js', '--quiet'), out = r.stdout;
@@ -169,6 +188,14 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
   const r = spawnSync(process.execPath, [RUN, '--related', '--files', 'temni-nacin.html', '--quiet'], { encoding: 'utf8', env }), out = r.stdout;
   check('--related here: a browser test named for GitHub, not run (temni-nacin.html: browser/darktip.test.mjs); --list still has it',
     r.status === 0 && /^browser, on GitHub .*browser\/darktip\.test\.mjs/m.test(out) && !/OK   \[|FAIL/.test(out) && lines(run('--related', '--files', 'temni-nacin.html', '--list')).slice(1).join() === 'browser/darktip.test.mjs', out.trim().split('\n').slice(-3).join(' | '));
+}
+
+// 6c. deli-pregled.test.js: one vehicle a run, so each changed vehicle with mounts is a test of its own; KOLIBRI and the parts' code: the test itself
+{
+  const pr = (f) => lines(run('--related', '--files', f, '--list')).filter(t => /^deli-pregled\S*\.test\.js$/.test(t)).join();
+  const zel = [['js/cars/modras.js', 'deli-pregled.modras.test.js'], ['js/cars/modras.js,js/cars/gad.js,js/core.js', 'deli-pregled.modras.test.js,deli-pregled.gad.test.js'], ['js/cars/kolibri.js', 'deli-pregled.test.js'],
+    ['js/deli.js,js/cars/gad.js', 'deli-pregled.test.js,deli-pregled.gad.test.js'], ['js/cars/promet.js,js/cars/pobli-x.js,js/cars/nihce.js', '']], sl = zel.map(([f, w]) => [f, w, pr(f)]).filter(([, w, g]) => g !== w);
+  check('--related --files: every changed vehicle with parts (mounts) has its own look at them (deli-pregled.<id>.test.js); the traffic, an add-on, a vehicle that is gone: none', !sl.length, sl.map(([f, w, g]) => `${f}: "${g}", want "${w}"`).join('; '));
 }
 
 // 7. --koda: the code's fingerprint (in a repository of its own, a commit for each change): the same when only documents (.md) change or
