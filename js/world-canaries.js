@@ -326,7 +326,7 @@
     // (round 7: the sheets lie side by side down the slope and the hip cuts them, as laid; before they all narrowed to the ridge's end, a fan)
     const span = (n, e, r) => { const o = [-e]; if (r > 0.05) { const w = 2 * r / Math.max(1, Math.round(n * r / e)); for (let v = -r; v < r + 1e-6; v += w) o.push(v); } else o.push(0); o.push(e);
       for (let q = o.length; q < n + 1; q++) { let i = 0; for (let j = 1; j < o.length - 1; j++) if (o[j + 1] - o[j] > o[i + 1] - o[i] + 1e-6) i = j; o.splice(i + 1, 0, (o[i] + o[i + 1]) / 2); } return o; };
-    const face = (n, e, r, cc, at) => { const o = span(n, e, r), up = (v) => Math.min(1, (e - Math.abs(v)) / Math.max(0.01, e - r)); 
+    const face = (n, e, r, cc, at) => { const o = span(n, e, r), up = (v) => Math.min(1, (e - Math.abs(v)) / Math.max(0.01, e - r));
       for (let k = 0; k < n; k++) { const c1 = sheet(cc, k); if (k + 1 >= o.length) continue; const a0 = o[k], a1 = o[k + 1], u0 = up(a0), u1 = up(a1);
         if (u0 < 0.001) g.triO(at(a0, 0), at(a1, 0), at(a1, u1), c1, inn); else if (u1 < 0.001) g.triO(at(a0, 0), at(a1, 0), at(a0, u0), c1, inn); else g.quadO(at(a0, 0), at(a1, 0), at(a1, u1), at(a0, u0), c1, inn); } };
     for (const [sd, cc] of [[-1, col], [1, far]]) face(Math.max(3, Math.round(L / 0.9)), L / 2, r, cc, (v, u) => P(v, u * h, sd * D / 2 * (1 - u)));
