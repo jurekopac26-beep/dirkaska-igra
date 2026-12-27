@@ -151,6 +151,7 @@ Navodilo: komentar 8121472508 na #2308. Primerjava s fotografijami z odprto lice
 - **Sedeži glavne tribune** (`skSedezi`): po odločitvi uporabnika (vprašanje 670, možnost C, 27. 12.) po blokih med stopnicami izmenično rdeči in beli, brez napisov. Druge tribune ostanejo, kot so. Barva v resnici nima vira.
 - Nespremenjeno: pas ob progi (671), trasa, višine, trki in oprijem.
 - Iz spletnih povzetkov, strani niso bile prebrane: večina izletnih con je asfaltnih, pesek ob progi je utrjen z lepilom, pri T7 in T12 naj bi bil rjav beton. Zadnje čaka na boljši vir.
+- Obremenitev (844×390): NIZKA največ 207 klicev in 439,8 tisoč oglišč (prej 207 in 437,0 tisoč), VISOKA 261 in 821,6 tisoč (prej 261 in 809,4 tisoč).
 - Slike prej in potem: veja `slike/sakhir-2712`.
 
 ## Dan dirke (9. 12. 2026, P988; možnost C v #1625, odločitev 17.45)
