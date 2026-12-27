@@ -212,7 +212,7 @@
         const i = ii % N, v = ii * ds / tileL;
         const r = gr.row(offs.map(o => Pt(i, o, 0.02)), offs.map(o => shade(i, o)), offs.map(o => [(o + w) / tileL, v]));
         if (pr >= 0) gr.link(pr, r, 0, offs.length - 1); pr = r;
-        const crta = (o, q) => { const u = 0.93 - 0.2 * crH(ii % N, o > 0 ? 1 : 2, 58 + q) - 0.3 * Math.exp(-Math.pow((T.gl || T.rl)[i] - o, 2) / 3); return [u, u, u * 0.965]; };   // (the edge lines: greyer in patches, and dark where the cars run over them)
+        const crta = (o, q) => { const u = 0.96 - 0.04 * crH(ii % N, o > 0 ? 1 : 2, 58 + q) - 0.05 * Math.exp(-Math.pow((T.gl || T.rl)[i] - o, 2) / 3); return [u, u, u * 0.965]; };   // (the edge lines: a little greyer in patches and where the cars run over them; bright enough, 0.86, for js/world-cesta.js to know them as paint and wear them)
         const l = gl.row([Pt(i, -w + 0.2, 0.034), Pt(i, -w + 0.5, 0.034), Pt(i, w - 0.5, 0.034), Pt(i, w - 0.2, 0.034)], [crta(-w, 0), crta(-w, 1), crta(w, 1), crta(w, 0)]);
         if (pl >= 0) { gl.link(pl, l, 0, 1); gl.link(pl, l, 2, 3); } pl = l;
         for (const side of [-1, 1]) {
