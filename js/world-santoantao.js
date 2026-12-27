@@ -62,7 +62,7 @@
     const fc = clamp((nx || 0) * 0.8 + (nz || 0) * 0.5, -0.4, 0.4) * 2.5;   // (-1 west and north .. 1 east and south: the satellite's slopes, greener and browner)
     R += fc * 0.022; G -= fc * 0.014;
     const dry = sstep(0.45, 0.8, m) * 0.6; R = lerp(R, 0.6, dry); G = lerp(G, 0.555, dry); B = lerp(B, 0.375, dry);   // (straw)
-    const soil = sstep(0.62, 0.86, q) * 0.4; R = lerp(R, 0.5, soil); G = lerp(G, 0.415, soil); B = lerp(B, 0.32, soil);   // (the brown soil)
+    const soil = sstep(0.55, 0.84, q) * 0.6; R = lerp(R, 0.53, soil); G = lerp(G, 0.405, soil); B = lerp(B, 0.29, soil);   // (the red-brown soil)
     const sh = vrLCf(x, z, 2) * 0.55; R = lerp(R, 0.37, sh); G = lerp(G, 0.385, sh); B = lerp(B, 0.25, sh);
     const tr = vrLCf(x, z, 1) * 0.65; R = lerp(R, 0.29, tr); G = lerp(G, 0.32, tr); B = lerp(B, 0.205, tr);
     const fd = vrLCf(x, z, 6) * 0.85;
@@ -232,23 +232,23 @@ vec3 saLook( vec3 base, vec2 p, float y, vec3 n, float st, float dist ) {   // b
   g *= mix( 1.0, min( 1.0, cl.r * 2.0 ), 0.7 * ( 1.0 - sh ) * away );
   g = mix( g, vec3( 0.28, 0.305, 0.18 ) * ( 0.45 + 1.15 * cl.r ) * mix( mix( vec3( 1.0 ), t1, 0.35 ), vec3( 0.25 + 1.5 * vg.g ), nr * 0.85 ), sh * 0.85 );
   vec3 so = texture2D( saRockT, p / 2.9 ).rgb; so.r = mix( so.r, 0.5, 0.65 * smoothstep( 45.0, 110.0, dist ) );   // (bare earth and stones between the grass, spots of a metre or two)
-  g = mix( g, mix( base, vec3( 0.47, 0.415, 0.345 ), 0.65 ) * ( 0.4 + 1.15 * mix( so.r, vg.r, nr ) ), smoothstep( 0.55, 0.65, texture2D( saRockT, p.yx / 19.0 ).g * 0.7 + so.g * 0.3 + ( low - 0.5 ) * 0.16 + ( 0.45 - vg.b ) * 0.24 * nr ) * 0.72 * ( 1.0 - sh ) );
+  g = mix( g, mix( base, mix( vec3( 0.465, 0.41, 0.34 ), vec3( 0.54, 0.392, 0.282 ), smoothstep( 0.4, 0.6, low ) ), 0.75 ) * ( 0.4 + 1.15 * mix( so.r, vg.r, nr ) ), smoothstep( 0.55, 0.65, texture2D( saRockT, p.yx / 19.0 ).g * 0.7 + so.g * 0.3 + ( low - 0.5 ) * 0.16 + ( 0.45 - vg.b ) * 0.24 * nr ) * 0.72 * ( 1.0 - sh ) );
   float hy = y + ( low - 0.5 ) * 10.0 + ( nz.g - 0.5 ) * 2.2, fl = hy / 4.1, id = floor( fl ), f = fl - id, h = saH1( id + 3.0 );
   float want = st * mix( 1.3, 0.92, away ) + ( h - 0.5 ) * 0.45 + ( nz.g - 0.5 ) * 0.9 - 0.4, edge = 1.0 - want / 0.6;   // (a flow's face stands out in its upper part, the scree and the plants below it: rock where f > edge)
   float rk = smoothstep( 0.0, 0.07, f - edge ) * step( 0.004, st );
   float scr = smoothstep( 0.02, 0.3, st ) * smoothstep( -0.55, -0.05, f - edge ) * ( 1.0 - rk ) * smoothstep( 0.4, 0.55, nz.g * 0.5 + so.g * 0.5 + 0.05 ) * mix( 1.0, smoothstep( 0.46, 0.57, ri + ( so.g - 0.5 ) * 0.12 ), sl * away );   // (farther down in tongues, the grass between them)
-  g = mix( g, vec3( 0.455, 0.425, 0.378 ) * ( 0.26 + 1.36 * so.r ), scr * mix( 0.8, 0.5, away ) * ( 1.0 - sh ) );   // (the scree fallen from a face, thinning out downhill)
+  g = mix( g, mix( vec3( 0.455, 0.43, 0.39 ), vec3( 0.5, 0.415, 0.335 ), smoothstep( 0.4, 0.6, low ) ) * ( 0.26 + 1.36 * so.r ), scr * mix( 0.8, 0.5, away ) * ( 1.0 - sh ) );   // (the scree fallen from a face, thinning out downhill)
   if ( rk > 0.003 ) {
     float o = h * 7.0, up = smoothstep( 0.76, 0.84, n.y );
     vec2 u1 = mix( vec2( p.x, y ), p, step( 0.5, up ) ), u2 = mix( vec2( p.y, y ), p.yx, step( 0.5, up ) );   // (upright faces from the side, flat rock from above)
     vec3 q = mix( texture2D( saRockT, u1 / 8.0 + vec2( o, 0.0 ) ).rgb, texture2D( saRockT, u2 / 8.0 + vec2( o, 0.0 ) ).rgb, ax );
     float big = mix( texture2D( saRockT, u1 / 29.0 + vec2( 0.0, o ) ).r, texture2D( saRockT, u2 / 29.0 + vec2( 0.0, o ) ).r, ax );
-    vec3 c = mix( vec3( 0.325, 0.312, 0.293 ), vec3( 0.475, 0.446, 0.402 ), h ) * ( 0.74 + 0.52 * q.b );
+    vec3 c = mix( vec3( 0.385, 0.364, 0.336 ), vec3( 0.525, 0.478, 0.418 ), h ) * ( 0.74 + 0.52 * q.b );
     float cq = mix( p.x, p.y, step( 0.5, ax ) ) / mix( 0.9, 1.9, h ) + ( nz.g - 0.5 ) * 3.0 + ( q.b - 0.5 ) * 0.55 + h * 9.0, cf = fract( cq ), top = smoothstep( 0.7, 0.8, f + ( q.g - 0.5 ) * 0.16 );
     float bs = step( 0.3, saH1( id + 17.0 ) ) * ( 1.0 - up ) * ( 1.0 - top ) * ( 1.0 - smoothstep( 55.0, 120.0, dist ) );
-    c *= mix( 1.0, ( 0.8 + 0.4 * saH1( floor( cq ) + id * 7.0 ) ) * ( 0.42 + 0.58 * smoothstep( 0.0, 0.085, min( cf, 1.0 - cf ) ) ), bs * 0.85 );   // (upright cooling joints: the massive middle of a flow stands in rough columns)
-    c = mix( c, vec3( 0.475, 0.352, 0.278 ) * ( 0.7 + 0.6 * q.g ), step( 0.52, saH1( id + 41.0 ) ) * top * 0.78 );   // (red-brown scoria on top of some flows)
-    c *= min( q.r * 2.0, mix( 2.0, 1.25, away ) ) * mix( 1.0, 0.86, away ) * mix( 1.0, big * 2.0, 0.6 ) * mix( 1.0, 0.55 + 0.45 * smoothstep( 0.0, 0.2, f - max( edge, 0.0 ) ), 1.0 - up );   // (darker at its foot)
+    c *= mix( 1.0, ( 0.8 + 0.4 * saH1( floor( cq ) + id * 7.0 ) ) * ( 0.56 + 0.44 * smoothstep( 0.0, 0.085, min( cf, 1.0 - cf ) ) ), bs * 0.85 );   // (upright cooling joints: the massive middle of a flow stands in rough columns)
+    c = mix( c, vec3( 0.545, 0.372, 0.28 ) * ( 0.7 + 0.6 * q.g ), step( 0.52, saH1( id + 41.0 ) ) * top * 0.78 );   // (red-brown scoria on top of some flows)
+    c *= min( q.r * 2.0, mix( 2.0, 1.25, away ) ) * mix( 1.0, 0.86, away ) * mix( 1.0, big * 2.0, 0.6 ) * mix( 1.0, 0.68 + 0.32 * smoothstep( 0.0, 0.2, f - max( edge, 0.0 ) ), 1.0 - up );   // (darker at its foot)
     float pl = smoothstep( 0.55, 0.68, q.g + ( 1.0 - st ) * 0.12 + smoothstep( 0.84, 1.0, f ) * 0.25 );   // (plants in the joints and on the ledges)
     g = mix( g, mix( c, g * 0.9, pl ), rk );
   }
@@ -273,16 +273,16 @@ vec3 saLook( vec3 base, vec2 p, float y, vec3 n, float st, float dist ) {
   g *= mix( vec3( 1.0 ), mix( vec3( 0.84, 0.9, 0.84 ), vec3( 1.13, 1.07, 1.02 ), smoothstep( 0.36, 0.64, ri ) ), sl * ( 0.45 + 0.55 * away ) ) * ( 1.0 - 0.3 * cr );
   float sh = smoothstep( 0.36, 0.6, cl.g * ( 0.33 + 0.5 * low + 0.34 * green + 0.45 * cr ) ) * away;
   g *= mix( 1.0, min( 1.0, cl.r * 2.0 ), 0.7 * ( 1.0 - sh ) * away ); g = mix( g, vec3( 0.28, 0.305, 0.18 ) * ( 0.45 + 1.15 * cl.r ), sh * 0.85 );
-  g = mix( g, mix( base, vec3( 0.47, 0.415, 0.345 ), 0.65 ) * ( 0.4 + 1.15 * vg.r ), smoothstep( 0.55, 0.65, nz.g * 0.85 + 0.08 + ( 0.45 - vg.b ) * 0.24 ) * 0.72 * ( 1.0 - sh ) );
+  g = mix( g, mix( base, mix( vec3( 0.465, 0.41, 0.34 ), vec3( 0.54, 0.392, 0.282 ), smoothstep( 0.4, 0.6, low ) ), 0.75 ) * ( 0.4 + 1.15 * vg.r ), smoothstep( 0.55, 0.65, nz.g * 0.85 + 0.08 + ( 0.45 - vg.b ) * 0.24 ) * 0.72 * ( 1.0 - sh ) );
   float hy = y + ( low - 0.5 ) * 10.0 + ( nz.g - 0.5 ) * 2.2, fl = hy / 4.1, id = floor( fl ), f = fl - id, h = saH1( id + 3.0 );
   float want = st * mix( 1.3, 0.92, away ) + ( h - 0.5 ) * 0.45 + ( nz.g - 0.5 ) * 0.9 - 0.4, edge = 1.0 - want / 0.6, rk = smoothstep( 0.0, 0.07, f - edge ) * step( 0.004, st );
   float scr = smoothstep( 0.02, 0.3, st ) * smoothstep( -0.55, -0.05, f - edge ) * ( 1.0 - rk ) * smoothstep( 0.4, 0.55, nz.g + 0.05 ) * mix( 1.0, smoothstep( 0.46, 0.57, ri ), sl * away );
-  g = mix( g, vec3( 0.455, 0.425, 0.378 ) * ( 0.26 + 1.36 * vg.r ), scr * mix( 0.8, 0.5, away ) * ( 1.0 - sh ) );
+  g = mix( g, mix( vec3( 0.455, 0.43, 0.39 ), vec3( 0.5, 0.415, 0.335 ), smoothstep( 0.4, 0.6, low ) ) * ( 0.26 + 1.36 * vg.r ), scr * mix( 0.8, 0.5, away ) * ( 1.0 - sh ) );
   vec2 rq = ( tp ? p : vec2( u, y ) ) / 8.0 + vec2( h * 7.0, 0.0 );
   if ( rk > 0.003 ) {
-    vec3 q = texture2D( saRockT, rq ).rgb, c = mix( vec3( 0.325, 0.312, 0.293 ), vec3( 0.475, 0.446, 0.402 ), h ) * ( 0.74 + 0.52 * q.b );
-    c = mix( c, vec3( 0.475, 0.352, 0.278 ) * ( 0.7 + 0.6 * q.g ), step( 0.52, saH1( id + 41.0 ) ) * smoothstep( 0.7, 0.8, f + ( q.g - 0.5 ) * 0.16 ) * 0.78 );
-    c *= min( q.r * 2.0, mix( 2.0, 1.25, away ) ) * mix( 1.0, 0.86, away ) * ( tp ? 1.0 : 0.55 + 0.45 * smoothstep( 0.0, 0.2, f - max( edge, 0.0 ) ) );
+    vec3 q = texture2D( saRockT, rq ).rgb, c = mix( vec3( 0.385, 0.364, 0.336 ), vec3( 0.525, 0.478, 0.418 ), h ) * ( 0.74 + 0.52 * q.b );
+    c = mix( c, vec3( 0.545, 0.372, 0.28 ) * ( 0.7 + 0.6 * q.g ), step( 0.52, saH1( id + 41.0 ) ) * smoothstep( 0.7, 0.8, f + ( q.g - 0.5 ) * 0.16 ) * 0.78 );
+    c *= min( q.r * 2.0, mix( 2.0, 1.25, away ) ) * mix( 1.0, 0.86, away ) * ( tp ? 1.0 : 0.68 + 0.32 * smoothstep( 0.0, 0.2, f - max( edge, 0.0 ) ) );
     g = mix( g, mix( c, g * 0.9, smoothstep( 0.55, 0.68, q.g + ( 1.0 - st ) * 0.12 + smoothstep( 0.84, 1.0, f ) * 0.25 ) ), rk );
   }
   g *= mix( vec3( 1.0 ), g / max( base, 0.02 ), 0.5 * smoothstep( 35.0, 130.0, dist ) );
@@ -294,7 +294,9 @@ vec3 saLook( vec3 base, vec2 p, float y, vec3 n, float st, float dist ) {
      of light shows between them */
   const SA_FILL = `#if NUM_DIR_LIGHTS > 0 && NUM_HEMI_LIGHTS > 0
   { vec3 saM = vec3( 0.333 ); float saSu = max( dot( directionalLights[ 0 ].color, saM ), 1e-3 );
-    reflectedLight.indirectDiffuse *= 1.0 + 0.6 * smoothstep( 0.95, 1.35, saSu / max( dot( hemisphereLights[ 0 ].skyColor, saM ), 1e-3 ) ) * ( 1.0 - smoothstep( 0.0, 0.2, dot( vLightFront, saM ) / ( saSu * PI ) ) ); }
+    float saSt = smoothstep( 0.95, 1.35, saSu / max( dot( hemisphereLights[ 0 ].skyColor, saM ), 1e-3 ) );
+    reflectedLight.indirectDiffuse *= 1.0 + 0.6 * saSt * ( 1.0 - smoothstep( 0.0, 0.2, dot( vLightFront, saM ) / ( saSu * PI ) ) );
+    reflectedLight.indirectDiffuse *= mix( vec3( 1.0 ), vec3( 0.9, 1.0, 1.14 ), saSt ); reflectedLight.directDiffuse *= mix( vec3( 1.0 ), vec3( 1.09, 1.01, 0.91 ), saSt ); }   // (in the shade the sky's cooler light, in the sun its warm one; under the rain's overcast neither)
 #endif
 #include <aomap_fragment>`;
   function saGround(m) {   // the terrain's shared material (js/world-pikes.js pkGroundMat) with this track's look over its vertex colours
@@ -348,14 +350,14 @@ vec3 saPave( vec3 c, vec2 p, float o ) {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vSaP;\nvarying vec3 vSaN;\nvarying float vSaD;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 saV = ( modelViewMatrix * vec4( position, 1.0 ) ).xyz; vSaD = length( saV ); vSaN = normal; vSaP = vec4( position, 1.0 - abs( dot( saV / vSaD, normalize( normalMatrix * normal ) ) ) );');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vSaP;\nvarying vec3 vSaN;\nvarying float vSaD;\nuniform sampler2D saWallT, saEdgeT;\nuniform vec3 saWet;' + (lo ? SA_GLSL_LO : SA_GLSL) + saPv(lo)).replace('#include <map_fragment>', '').replace('#include <aomap_fragment>', SA_FILL).replace('#include <fog_fragment>', '  gl_FragColor.rgb = saShine( gl_FragColor.rgb, vSaP.w, saSh );\n#include <fog_fragment>').replace('#include <color_fragment>', `#include <color_fragment>
   float saSh = 0.0;
-  if ( vUv.x > 1000.0 ) { vec2 q = vec2( vUv.x - 2000.0, vUv.y ) * 10.0; diffuseColor.rgb *= texture2D( saWallT, vec2( q.x / 8.0, q.y / 4.0 ) ).rgb * 2.0 * ( 0.78 + 0.44 * texture2D( saRockT, q / 37.0 ).b ); }
+  if ( vUv.x > 1000.0 ) { vec2 q = vec2( vUv.x - 2000.0, vUv.y ) * 10.0; diffuseColor.rgb *= texture2D( saWallT, vec2( q.x / 8.0, q.y / 4.0 ) ).rgb * 2.0 * ( 0.78 + 0.44 * texture2D( saRockT, q / 37.0 ).b ) * mix( vec3( 1.1, 1.06, 0.98 ), vec3( 0.86, 0.85, 0.84 ), smoothstep( 0.0, 3.5, - q.y ) ); }
   else { vec2 p = vSaP.xz; vec3 md = texture2D( saRockT, p.yx / 19.0 ).rgb; vec2 q2 = vec2( p.y, - p.x ) / 7.2 + 0.37; ${lo ? 'float nb = 0.45;' : 'float fc = smoothstep( 0.47, 0.53, texture2D( saRockT, p / 9.1 ).g ), nb = mix( texture2D( saVergeT, p / 7.2, 3.0 ).b, texture2D( saVergeT, q2, 3.0 ).b, fc );'}   // (nb: how much grows round about: the same picture, blurred)
     vec3 vg = ${lo ? 'md.b > 0.5 ? texture2D( saVergeT, p / 7.2 ).rgb : texture2D( saVergeT, q2 ).rgb' : 'mix( texture2D( saVergeT, p / 7.2 ).rgb, texture2D( saVergeT, q2 ).rgb, fc )'};   // (the one picture laid two ways, so that it does not repeat: the earth, the grass, how eagerly each tussock grows)
     float wt = ${lo ? 'md.b' : 'texture2D( saRockT, p / 43.0 ).b'}, t = vUv.x < - 7500.0 ? abs( vUv.y ) : 0.0, rg = ( vg.b - 0.45 ) * 0.4 + ( md.g - 0.5 ) * 0.7, wd = 0.14 + 0.29 * smoothstep( 14.0, 80.0, vSaD );   // (t: the point of the section, 1 the ditch's near lip, 2 its bottom, 3 the top of the bank, 4 the slope)
     float gn = smoothstep( 0.4, 0.68, wt + ( md.g - 0.5 ) * 0.35 ), hu = abs( fract( vg.b * 5.0 ) - 0.5 ) * 2.0;
     vec3 sw = mix( diffuseColor.rgb, dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) * vec3( 1.1, 1.07, 0.93 ), 0.84 ) * ( 0.8 + 0.4 * md.b ), g0 = sw * ( 0.24 + 1.52 * vg.g ) * mix( vec3( 1.03, 0.99, 0.905 ), vec3( 0.74, 0.84, 0.69 ), clamp( gn * 0.6 + 0.75 * hu * hu * hu - 0.12, 0.0, 1.0 ) );   // (bleached on the dry rises, greener where the water stays, each tussock a tone of its own)
     float dn = clamp( 0.74 + 1.6 * ( wt - 0.5 ) - 1.4 * ( md.g - 0.5 ), 0.14, 1.0 ) * ( 1.0 - 0.75 * exp( - ( t - 2.0 ) * ( t - 2.0 ) / 0.1 ) );
-    vec3 er = mix( vec3( 0.476, 0.404, 0.33 ), vec3( 0.449, 0.405, 0.352 ), smoothstep( 0.42, 0.56, md.g ) ) * ( 0.08 + 1.84 * vg.r ) * ( 0.75 + 0.5 * wt ), g; er = mix( er, sw * mix( vec3( 0.93, 0.87, 0.77 ), vec3( 0.7, 0.75, 0.6 ), gn * 0.6 ) * ( 0.3 + 1.1 * vg.r ), 0.62 * smoothstep( 0.35, 1.0, dn + 1.3 * nb - 0.1 ) );   // (dead leaves and thatch lie round the tussocks, thicker where more of them stand)
+    vec3 er = mix( vec3( 0.508, 0.392, 0.297 ), vec3( 0.465, 0.402, 0.335 ), smoothstep( 0.42, 0.56, md.g ) ) * ( 0.08 + 1.84 * vg.r ) * ( 0.75 + 0.5 * wt ), g; er = mix( er, sw * mix( vec3( 0.93, 0.87, 0.77 ), vec3( 0.7, 0.75, 0.6 ), gn * 0.6 ) * ( 0.3 + 1.1 * vg.r ), 0.62 * smoothstep( 0.35, 1.0, dn + 1.3 * nb - 0.1 ) );   // (dead leaves and thatch lie round the tussocks, thicker where more of them stand)
     g0 = mix( er * 1.12, g0, 0.62 + 0.38 * dn ) * mix( vec3( 1.0 ), saWet, 0.2 ); float tb = vg.b + ( vg.g - 0.5 ) * 0.6 * step( 0.05, vg.b ); g = mix( er * mix( vec3( 1.0 ), saWet, 0.25 ), g0, smoothstep( 1.0 - dn - wd, 1.0 - dn + wd, tb ) );   // (tb: a tussock frays at its dark foot, its light blades stay)   // (thinner grass: fewer tussocks, the earth and its gravel between them)
     if ( t > 1.5 ) { float s = - 8000.0 - vUv.x; vec3 bk = texture2D( saRockT, vec2( s / 2.3, t / 3.1 ) ).rgb;
       vec3 bc = mix( vec3( 0.4, 0.335, 0.265 ), vec3( 0.47, 0.41, 0.34 ), wt ) * ( 0.36 + 1.2 * bk.r ) * mix( 1.0, 0.7, smoothstep( 2.5, 2.85, t ) );   // (the cut bank: earth and stones, darker under the sod)
@@ -413,7 +415,8 @@ vec3 saRk( vec2 p, float y, vec3 n ) {
         if ( saK > 4.5 ) { ch = max( ch, smoothstep( 0.9, 1.04, abs( fract( saQ.x / 4.0 ) * 4.0 - 2.0 ) + ( saB.g - 0.5 ) * 0.4 ) );   // (2 m blocks painted by hand, down over the edge of the top stones)
           if ( saV.y < 0.7 ) ch = max( ch, 1.0 - smoothstep( 0.6, 0.68, mod( saQ.y, 1.1 ) + ( saB.r - 0.5 ) * 0.25 ) ); }
         diffuseColor.rgb = mix( diffuseColor.rgb * ( 0.7 + 0.3 * min( saW.g, 1.25 ) ) * ( 0.86 + 0.28 * saB.b ), vec3( 0.56, 0.545, 0.51 ) * saW, ch ); }
-      else diffuseColor.rgb *= saW * ( 0.78 + 0.44 * saL ); } }`); };
+      else diffuseColor.rgb *= saW * ( 0.78 + 0.44 * saL );
+      if ( saK > 4.5 && saV.y < 0.7 ) diffuseColor.rgb *= 0.7 + 0.3 * smoothstep( 0.0, 0.34, mod( saQ.y, 1.1 ) ); } }`); };   // (dust and shade where a parapet stands on the ground)
     m.customProgramCacheKey = () => 'ouCutsaScen'; return saHaze(m);
   }
   // the plants' material: a crown or a bush (uv 1, metres to the tile) wears the leaves' texture by its place in the world, darker underneath, and its
@@ -447,7 +450,7 @@ mat3 lfM = mat3( instanceMatrix ); vLfN = lfM * ( vLfN / vec3( dot( lfM[ 0 ], lf
     for (let k = 0; k < n; k++) { const a = (k + (R() - 0.5) * 0.75) / n * TAU, q = 0.8 + R() * 0.36, u = Math.cos(a) * q * ex, v = Math.sin(a) * q / ex, X = (u * ca - v * sa) * r, Z = (u * sa + v * ca) * r, w = 0.66 + R() * 0.26;
       const gy = caGround(x + X, z + Z), dy = clamp(gy - y0, -r, r) * 0.7;   // (it lies with the slope)
       ft.push([x + X * (gy < y0 ? 0.92 : 1), gy - 0.5, z + Z * (gy < y0 ? 0.92 : 1)]); sh.push([x + X * w + tx, y0 + dy + h * (0.55 + R() * 0.32), z + Z * w + tz]); }
-    const top = [x + tx * 1.5, y0 + h, z + tz * 1.5], c1 = [t, t, t], c0 = [t * 0.42, t * 0.42, t * 0.42], c2 = [t * 1.12, t * 1.12, t * 1.1];
+    const top = [x + tx * 1.5, y0 + h, z + tz * 1.5], c1 = [t * 1.06, t * 1.01, t * 0.94], c0 = [t * 0.66, t * 0.61, t * 0.55], c2 = [t * 1.2, t * 1.15, t * 1.08];
     const nr = (p, f, up) => { let a = (p[0] - x) / r * 0.8 + f[0], b = up + f[1], c = (p[2] - z) / r * 0.8 + f[2]; const l = Math.hypot(a, b, c) || 1; return [a / l, b / l, c / l]; };
     const fn = (a, b, c) => { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2]; let X = uy * vz - uz * vy, Y = uz * vx - ux * vz, Z = ux * vy - uy * vx; const l = Math.hypot(X, Y, Z) || 1, s = X * (a[0] - x) + Z * (a[2] - z) + Y * (a[1] - y0 + 0.3) < 0 ? -1 / l : 1 / l; return [X * s, Y * s, Z * s]; };
     g.dUV = SA_ROCK;
@@ -456,11 +459,17 @@ mat3 lfM = mat3( instanceMatrix ); vLfN = lfM * ( vLfN / vec3( dot( lfM[ 0 ], lf
       g.triON(sh[k], sh[j], top, nr(sh[k], e, 0.35), nr(sh[j], e, 0.35), nr(top, e, 0.6), inn, c1, c1, c2); }
     g.dUV = null;
   }
+  // the sky's light on the ground: a hollow and a cliff's foot see less of it, a rib and an edge more (the height against the mean of eight places 20 and
+  // 50 m round about); in the vertex colours, so it costs a picture nothing
+  function saSky(i, j) {
+    const h = caGH(i, j); let a = 0, b = 0; for (const [u, v] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { a += caGH(i + u * 4, j + v * 4); b += caGH(i + u * 7 + v * 7, j + v * 7 - u * 7); }
+    return clamp(1.02 - (a / 4 - h) * 0.05 - (b / 4 - h) * 0.018, 0.8, 1.14);
+  }
   function saGCol(x, z) {   // the terrain mesh's own vertex colour at (x, z) (as caGCol, coloured by saCol)
     const G = API.VR.G, gx = clamp((x - G.x0) / VRC, 1, G.nx - 2.001), gz = clamp((z - G.z0) / VRC, 1, G.nz - 2.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, o = [0, 0, 0];
     for (const [a, b, w] of [[0, 0, (1 - u) * (1 - v)], [1, 0, u * (1 - v)], [0, 1, (1 - u) * v], [1, 1, u * v]]) { const ii = i + a, jj = j + b, h = caGH(ii, jj);
-      const nx = -(caGH(ii + 1, jj) - caGH(ii - 1, jj)) / (2 * VRC), nz = -(caGH(ii, jj + 1) - caGH(ii, jj - 1)) / (2 * VRC), l = Math.hypot(nx, 1, nz), c = saCol(G.x0 + ii * VRC, G.z0 + jj * VRC, h, 1 / l, G.dd[jj * G.nx + ii], nx / l, nz / l);
-      o[0] += c[0] * w; o[1] += c[1] * w; o[2] += c[2] * w; }
+      const nx = -(caGH(ii + 1, jj) - caGH(ii - 1, jj)) / (2 * VRC), nz = -(caGH(ii, jj + 1) - caGH(ii, jj - 1)) / (2 * VRC), l = Math.hypot(nx, 1, nz), c = saCol(G.x0 + ii * VRC, G.z0 + jj * VRC, h, 1 / l, G.dd[jj * G.nx + ii], nx / l, nz / l), k = w * saSky(ii, jj);
+      o[0] += c[0] * k; o[1] += c[1] * k; o[2] += c[2] * k; }
     return o;
   }
   function saTileGeo(ti, tj, st) {   // one 100 m terrain tile (every st-th grid vertex), as caTileGeo, coloured by saCol
@@ -470,7 +479,7 @@ mat3 lfM = mat3( instanceMatrix ); vLfN = lfM * ( vLfN / vec3( dot( lfM[ 0 ], lf
       const i = i0 + a * st, j = j0 + b * st, x = G.x0 + i * VRC, z = G.z0 + j * VRC, h = caGH(i, j);
       let nx = -(caGH(i + st, j) - caGH(i - st, j)) / (2 * VRC * st), nz = -(caGH(i, j + st) - caGH(i, j - st)) / (2 * VRC * st), l = Math.hypot(nx, 1, nz); nx /= l; nz /= l; const ny = 1 / l;
       pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z; nor[k * 3] = nx; nor[k * 3 + 1] = ny; nor[k * 3 + 2] = nz;
-      const c = saCol(x, z, h, ny, G.dd[clamp(j, 0, G.nz - 1) * G.nx + clamp(i, 0, G.nx - 1)], nx, nz); col[k * 3] = c[0]; col[k * 3 + 1] = c[1]; col[k * 3 + 2] = c[2];
+      const c = saCol(x, z, h, ny, G.dd[clamp(j, 0, G.nz - 1) * G.nx + clamp(i, 0, G.nx - 1)], nx, nz), ks = saSky(i, j); col[k * 3] = c[0] * ks; col[k * 3 + 1] = c[1] * ks; col[k * 3 + 2] = c[2] * ks;
       uv[k * 2] = x / 10; uv[k * 2 + 1] = -z / 10; stp[k] = Math.max(sstep(0.78, 0.5, ny), rockF(x, z) * 0.5);
     }
     if (st === 1) {   // (no cracks against a coarse neighbour: as vrTileGeo)
@@ -518,16 +527,30 @@ mat3 lfM = mat3( instanceMatrix ); vLfN = lfM * ( vLfN / vec3( dot( lfM[ 0 ], lf
   /* the roadside ground's plants where its cones stood (K: apex -> { n sides, foot's height y, height h, radius r, colours }), as large as they were:
      a tuft of grass blades for a five-sided cone, a low leafy bush for a six-sided one, an agave's rosette for the pair of a cushion and its heart.
      All in one mesh per 256 m square, one material (saLeaf: uv.x 1 a leafy crown, 2 a blade) */
+  // the bushes' shadow is their core's: a leaf is cut out of its triangle by the picture only (uv.x from 5 on), the whole triangles laid a dark patch round each bush
+  const SA_PDEPTH = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  SA_PDEPTH.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nif ( uv.x > 3.9 ) transformed = vec3( 0.0, - 1.0e4, 0.0 );'); };
+  SA_PDEPTH.customProgramCacheKey = () => 'saPlantDepth';
   function saPlants(root, K, mat) {
     const R = rng(7717), ch = new Chunks(256, true), low = LOD.tier === 0, at = (b) => b[0].toFixed(2) + ',' + b[2].toFixed(2), hearts = new Map(), base = new Map(), U = [0, 1, 2, 3, 4].map(k => k / 5 * TAU);
     for (const [b, L] of K) if (L.n === 6) { if (L.col[2] / L.tip[2] < 0.633) hearts.set(at(b), L); else base.set(at(b), L); }
-    const foot = [0.27, 0.25, 0.17], tips = [[0.66, 0.6, 0.43], [0.57, 0.53, 0.38], [0.5, 0.49, 0.34]], bush = [[0.32, 0.335, 0.24], [0.345, 0.345, 0.25], [0.29, 0.31, 0.225], [0.36, 0.34, 0.255]], ag0 = [0.45, 0.47, 0.34], ag1 = [[0.33, 0.4, 0.31], [0.38, 0.45, 0.34]], dry = [0.5, 0.42, 0.29];
+    const foot = [0.27, 0.25, 0.17], tips = [[0.66, 0.6, 0.43], [0.57, 0.53, 0.38], [0.5, 0.49, 0.34]], bush = [[0.4, 0.43, 0.265], [0.43, 0.435, 0.28], [0.36, 0.41, 0.25], [0.47, 0.44, 0.295]], ag0 = [0.45, 0.47, 0.34], ag1 = [[0.33, 0.4, 0.31], [0.38, 0.45, 0.34]], dry = [0.5, 0.42, 0.29];
     const blade = (g, x, y, z, a, r0, len, h, wb, c0, c1, up) => { const ux = Math.cos(a), uz = Math.sin(a), px = -uz * wb, pz = ux * wb, n = [ux * up, 0.95, uz * up], bx = x + ux * r0, bz = z + uz * r0;
       g.triON([bx + px, y, bz + pz], [bx - px, y, bz - pz], [x + ux * (r0 + len), y + h, z + uz * (r0 + len)], n, n, n, [x, y - 9, z], c0, c0, c1); };
-    const dome = (g, x, y, z, r, h, c) => {   // (an icosahedron's upper fifteen faces, uneven, its foot in the ground)
-      const a0 = R() * TAU, j = () => 0.86 + R() * 0.28, A = U.map(u => { const k = r * j(); return [x + Math.cos(u + a0) * k, y - h * 0.12, z + Math.sin(u + a0) * k]; }), B = U.map(u => { const k = r * 0.84 * j(); return [x + Math.cos(u + a0 + 0.628) * k, y + h * (0.5 + R() * 0.16), z + Math.sin(u + a0 + 0.628) * k]; }), C = [x + (R() - 0.5) * r * 0.4, y + h, z + (R() - 0.5) * r * 0.4];
-      const N = (p) => { const u = (p[0] - x) / (r * r), v = Math.max(0, p[1] - y) / (h * h), w = (p[2] - z) / (r * r), l = Math.hypot(u, v, w) || 1; return [u / l, v / l, w / l]; }, inn = [x, y + h * 0.3, z], lo = [c[0] * 0.72, c[1] * 0.72, c[2] * 0.72];
-      for (let k = 0; k < 5; k++) { const q = (k + 1) % 5; g.triON(A[k], A[q], B[k], N(A[k]), N(A[q]), N(B[k]), inn, lo, lo, c); g.triON(A[q], B[q], B[k], N(A[q]), N(B[q]), N(B[k]), inn, lo, c, c); g.triON(B[k], B[q], C, N(B[k]), N(B[q]), N(C), inn, c, c, c); } };
+    // a low bush: a dark core of five faces and sprays of leaves over it (one triangle each, the leaves' picture cuts it out: saLeaf), wider than it is
+    // high and longer one way, no ball; fewer corners on the lowest detail than the ball had
+    const shrub = (g, x, y, z, r, h, c) => {
+      const a0 = R() * TAU, ex = 0.8 + R() * 0.5, ca = Math.cos(a0), sa = Math.sin(a0), at = (u, v) => [x + (u * ca * ex - v * sa / ex) * r, z + (u * sa * ex + v * ca / ex) * r], up = [0, 1, 0], inn = [x, y - 1, z], dk = [c[0] * 0.42, c[1] * 0.42, c[2] * 0.42], d2 = [c[0] * 0.6, c[1] * 0.6, c[2] * 0.6];
+      const A = U.map(u => { const k = 0.62 + R() * 0.3, [X, Z] = at(Math.cos(u) * k, Math.sin(u) * k); return [X, y - h * 0.15, Z]; }), C = [x, y + h * 0.62, z]; g.dUV = [2, 0];
+      for (let k = 0; k < 5; k++) g.triON(A[k], A[(k + 1) % 5], C, up, up, up, inn, dk, dk, d2);
+      const n = low ? 7 : 15, w0 = R() * 6;
+      for (let k = 0; k < n; k++) {
+        const e = Math.sqrt((k + 0.4) / n), a = w0 + k * 2.4 + R() * 0.7, [X, Z] = at(Math.cos(a) * e * 0.86, Math.sin(a) * e * 0.86), Y = y + h * (0.12 + 0.8 * (1 - e * e) + (R() - 0.5) * 0.3), ox = (X - x) / r, oz = (Z - z) / r;
+        let nx = ox * 0.9 + (R() - 0.5) * 0.8, ny = 0.55 + R() * 0.5, nz = oz * 0.9 + (R() - 0.5) * 0.8, l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l;
+        const ql = Math.hypot(nz, nx) || 1, px = nz / ql, pz = -nx / ql, qx = ny * pz, qy = nz * px - nx * pz, qz = -ny * px, s = r * (low ? 0.62 : 0.46) * (0.8 + R() * 0.45), w = R() * TAU, K4 = Math.floor(R() * 16) * 4 + 5, t = (0.8 + 0.45 * (1 - e)) * (0.8 + R() * 0.4) * (low ? 0.82 : 1), cc = [c[0] * t, c[1] * t, c[2] * t], nn = [ox * 0.45, 0.9, oz * 0.45];
+        const V = [1.571, 3.665, 5.76].map(d => { const u = Math.cos(d + w) * 2 * s, v = Math.sin(d + w) * 2 * s; return [X + px * u + qx * v, Y + qy * v, Z + pz * u + qz * v]; }), T3 = [1.571, 3.665, 5.76].map(d => [K4 + 0.5 + Math.cos(d), 0.5 + Math.sin(d)]);
+        g.triON(V[0], V[1], V[2], nn, nn, nn, [X - nx, Y - ny, Z - nz], cc, cc, cc, T3[0], T3[1], T3[2]);
+      } };
     for (const [b, L] of K) {
       const x = b[0], z = b[2], g = ch.get(x, z), d = vrNear(x, z).d, q = 0.88 + R() * 0.24, w = L.r;
       if (L.n === 5) {   // grass: thin blades leaning out, the middle ones upright
@@ -538,11 +561,11 @@ mat3 lfM = mat3( instanceMatrix ); vLfN = lfM * ( vLfN / vec3( dot( lfM[ 0 ], lf
         for (const [n, e, f] of low ? [[6, 0.7, 1]] : [[7, 0.42, 1], [5, 0.98, 0.95]]) for (let k = 0; k < n; k++) { const a = a0 + (k + (n === 5 ? 0.5 : 0)) / n * TAU + (R() - 0.5) * 0.3, el = e + (R() - 0.5) * 0.24, s = (0.88 + R() * 0.24) * q, c = n === 7 && R() < 0.14 ? dry : g1;
           blade(g, x, y + 0.03, z, a, 0.05, Math.cos(el) * l * f, Math.sin(el) * l * f, 0.05 + l * 0.035, ag0.map(v => v * s), c.map(v => v * s), 0.35); }
       } else if (!hearts.has(at(b)) && R() < (d < 13 ? 0.7 : 0.5)) {   // a low bush (of the old cushions somewhat more than a half, each larger)
-        const c = bush[Math.floor(R() * 4)]; g.dUV = [1, 2.4]; dome(g, x, L.y + 0.06, z, w * 1.22, L.h * 1.3, [c[0] * q, c[1] * q, c[2] * q]);
+        const c = bush[Math.floor(R() * 4)]; shrub(g, x, L.y + 0.02, z, w * 1.25, L.h * 1.15, [c[0] * q, c[1] * q, c[2] * q]);
       }
       g.dUV = null;
     }
-    for (const g of ch.map.values()) { if (g.empty) continue; const m = new THREE.Mesh(g.geometry(), mat); m.name = 'rob'; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.userData.rob = m.userData.lj = m.userData.noAO = true; root.add(m); }
+    for (const g of ch.map.values()) { if (g.empty) continue; const m = new THREE.Mesh(g.geometry(), mat); m.name = 'rob'; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.userData.rob = m.userData.lj = m.userData.noAO = true; m.customDepthMaterial = SA_PDEPTH; root.add(m); }
   }
   function saMergeRob(root, S) {   // the roadside ground's meshes (name 'rob': the chase groups' tufts, cushions and patches, each group its own 256 m
     // chunks, js/world-chase-bt6.js softScen) joined where they fall in the same S m square: one draw call there instead of one per group;
@@ -605,28 +628,29 @@ varying vec4 vSaP; varying vec3 vSaN, vSaL;
 float saInside( vec2 w ) { vec2 e = min( w, 1.0 - w ); return smoothstep( 0.0, 0.03, min( e.x, e.y ) ); }
 vec3 saFarLook( vec3 c ) {
   vec3 p = vSaP.xyz / vSaP.w, n = normalize( vSaN ), L = normalize( vSaL ); vec2 wd = ( p.xz - saDemB.xy ) * saDemB.zw;
-  vec3 N = normalize( mix( n, texture2D( saDemT, wd ).xyz * 2.0 - 1.0, saInside( wd ) * 0.9 ) );
+  vec4 dm = texture2D( saDemT, wd ); float dmI = saInside( wd ); vec3 N = normalize( mix( n, dm.xyz * 2.0 - 1.0, dmI * 0.9 ) );
   vec3 big = texture2D( saRockT, p.xz / 330.0 ).rgb, mid = texture2D( saRockT, p.zx / 96.0 + 0.37 ).rgb;   // (g: patches of ~30 and ~10 m; ~9 and ~3 m)
   float ax = smoothstep( 0.35, 0.65, abs( N.x ) / ( abs( N.x ) + abs( N.z ) + 1e-4 ) ), st = 1.0 - smoothstep( 0.8, 0.96, N.y ), k = 1.0 / ( 380.0 * saFS ), e = 4.0 * saFS;
   float v = p.y * 0.45 + ( big.b - 0.5 ) * 60.0, w = ( big.g - 0.5 ) * 44.0 + ( mid.g - 0.5 ) * 14.0;   // (the ribs and gullies down the slopes, bent and broken by the patches)
   float x0 = texture2D( saRockT, vec2( p.x + w - e, v ) * k ).g, x1 = texture2D( saRockT, vec2( p.x + w + e, v ) * k ).g, z0 = texture2D( saRockT, vec2( p.z + w - e, v + 90.0 ) * k ).g, z1 = texture2D( saRockT, vec2( p.z + w + e, v + 90.0 ) * k ).g;
   float rib = mix( x0 + x1, z0 + z1, ax ) * 0.5; vec3 M = normalize( N - vec3( ( x1 - x0 ) * ( 1.0 - ax ), 0.0, ( z1 - z0 ) * ax ) * 1.5 * st );
-  float lit = ( 0.45 + max( 0.0, dot( M, L ) ) ) / ( 0.45 + max( 0.0, dot( n, L ) ) );
+  float lit = ( 0.36 + max( 0.0, dot( M, L ) ) ) / ( 0.36 + max( 0.0, dot( n, L ) ) );
+  float ao = mix( 1.0, 0.55 + 0.6 * dm.a, dmI );   // (saFarTex: how much of the sky a place sees, less where a ridge stands before the sun)
   vec3 cl = mix( texture2D( saClumpT, p.xz / ( 74.0 * saFS ) ).rgb, mix( texture2D( saClumpT, p.xy / ( 52.0 * saFS ) ).rgb, texture2D( saClumpT, p.zy / ( 52.0 * saFS ) ).rgb, ax ), 1.0 - smoothstep( 0.68, 0.84, N.y ) );   // (on the steep seen from the side, not stretched down it)
   vec2 wl = ( p.xz + ( mid.rg - 0.5 ) * 26.0 - saLcB.xy ) * saLcB.zw; vec3 lc = texture2D( saLcT, wl ).rgb * saInside( wl );   // (r woods, g shrubs, b bare or built)
   float l = dot( c, vec3( 0.3, 0.59, 0.11 ) ); c = mix( c, l * vec3( 1.07, 0.99, 0.79 ), 0.65 ) * 0.9;   // (the near ground's hue)
   vec3 c0 = max( c, 0.01 ); float cr = ( 1.0 - smoothstep( 0.015, 0.085, abs( rib - 0.5 ) ) ) * st;   // (cr: the gullies between the ribs)
   c *= 1.0 + ( big.g - 0.5 ) * 0.55 + ( mid.g - 0.5 ) * 0.45;   // (patches as strong as the satellite's: about +-15 %)
   c *= mix( vec3( 1.0 ), mix( vec3( 0.86, 0.92, 0.86 ), vec3( 1.12, 1.05, 1.0 ), smoothstep( 0.38, 0.62, rib ) ), st ) * ( 1.0 - 0.3 * cr );   // (greener folds, browner ribs)
-  float ea = smoothstep( 0.55, 0.72, mid.g * 0.6 + rib * 0.4 + ( 0.5 - big.g ) * 0.2 ) * ( 0.35 + 0.65 * st ); c = mix( c, l * vec3( 1.2, 1.03, 0.84 ) * 1.1, ea * 0.6 );   // (spots of bare earth)
+  float ea = smoothstep( 0.55, 0.72, mid.g * 0.6 + rib * 0.4 + ( 0.5 - big.g ) * 0.2 ) * ( 0.35 + 0.65 * st ); c = mix( c, l * vec3( 1.34, 1.0, 0.74 ) * 1.1, ea * 0.7 );   // (spots of bare earth)
   float sh = smoothstep( 0.44, 0.6, cl.g * ( 0.52 + 0.55 * lc.r + 0.4 * lc.g + 0.5 * cr + 0.9 * ( big.g - 0.5 ) ) + lc.r * 0.25 );
   c = mix( c, c * mix( vec3( 0.6, 0.69, 0.56 ), vec3( 0.5, 0.61, 0.52 ), lc.r ) * ( 0.55 + 0.9 * cl.r ), sh );
   c = mix( c, vec3( 0.5, 0.45, 0.385 ) * ( 0.7 + 0.6 * mid.r ), lc.b * 0.55 * ( 1.0 - sh ) );
   float hy = p.y + ( big.b - 0.5 ) * 46.0 + ( rib - 0.5 ) * 9.0, fl = hy / ( 13.0 * saFS ), id = floor( fl ), h = fract( sin( id * 12.9898 ) * 43758.5453 ), f = fl - id;
   float rk = ( 1.0 - smoothstep( 0.7, 0.92, N.y ) ) * smoothstep( 0.1, 0.22, f ) * ( 1.0 - smoothstep( 0.72, 0.98, f ) ) * smoothstep( 0.42, 0.62, h * 0.55 + mid.g * 0.35 + ( rib - 0.45 ) * 0.9 );
   vec3 q = mix( texture2D( saRockT, vec2( p.x, p.y * 1.6 ) / ( 58.0 * saFS ) ).rgb, texture2D( saRockT, vec2( p.z, p.y * 1.6 ) / ( 58.0 * saFS ) ).rgb, ax );
-  c = mix( c, mix( vec3( 0.33, 0.315, 0.295 ), vec3( 0.44, 0.405, 0.36 ), h ) * ( 0.36 + 1.28 * q.r ) * ( 0.6 + 0.4 * smoothstep( 0.12, 0.36, f ) ), rk * 0.9 * ( 1.0 - 0.6 * sh ) );   // (ledges of basalt, in shade at their foot)
-  return c0 * pow( max( c / c0, 0.05 ), vec3( 1.45 ) ) * lit;   // (stronger than life, for the haze takes half of it)
+  c = mix( c, mix( vec3( 0.36, 0.335, 0.31 ), vec3( 0.49, 0.415, 0.34 ), h ) * ( 0.36 + 1.28 * q.r ) * ( 0.6 + 0.4 * smoothstep( 0.12, 0.36, f ) ), rk * 0.9 * ( 1.0 - 0.6 * sh ) );   // (ledges of basalt, in shade at their foot)
+  return c0 * pow( max( c / c0, 0.05 ), vec3( 1.45 ) ) * lit * ao * mix( vec3( 0.88, 0.98, 1.16 ), vec3( 1.07, 1.0, 0.9 ), smoothstep( 0.62, 1.08, lit * ao ) );   // (stronger than life, for the haze takes half of it)
 }
 `;
   function saFar(mesh, P0, k, tx) {
@@ -648,13 +672,16 @@ vec3 saFarLook( vec3 c ) {
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + SA_FAR).replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = saFarLook( diffuseColor.rgb );'); };
     m.customProgramCacheKey = () => 'saFar'; m.needsUpdate = true;
   }
-  function saFarTex(def, groundH) {   // the height model's normals and the land cover's shares, a texel a node
+  function saFarTex(def, groundH) {   // the height model's normals with the light on it (alpha: the sky seen, the ridges' soft shadows towards def.look.sunOff) and the land cover's shares, a texel a node
     const D = def.dem, H = new Float32Array(D.nx * D.nz), a = new Uint8Array(D.nx * D.nz * 4), C = def.lc, b = new Uint8Array(C.nx * C.nz * 4), byte = v => Math.round(clamp(v, 0, 1) * 255);
     for (let j = 0, k = 0; j < D.nz; j++) for (let i = 0; i < D.nx; i++, k++) H[k] = groundH(D.x0 + i * D.cell, D.z0 + j * D.cell);
+    const SO = def.look.sunOff, sA = Math.atan2(SO[2], SO[0]), sE = Math.atan2(SO[1], Math.hypot(SO[0], SO[2])), at = (x, z) => { const i = clamp(Math.round(x), 0, D.nx - 1), j = clamp(Math.round(z), 0, D.nz - 1); return H[j * D.nx + i]; };
+    const hor = (i, j, h, a, st) => { const u = Math.cos(a), v = Math.sin(a); let t = 0; for (const d of st) t = Math.max(t, (at(i + u * d, j + v * d) - h) / (d * D.cell)); return Math.atan(t); }, S8 = [1.5, 3, 6, 11, 19], SS = [1, 2, 3, 4.5, 6, 8, 11];
+    const sky = (i, j, h) => { let o = 0; for (let q = 0; q < 8; q++) o += 1 - Math.sin(hor(i, j, h, q / 8 * TAU, S8)); return clamp((o / 8 - 0.35) / 0.6, 0, 1) * (1 - 0.6 * sstep(sE - 0.16, sE + 0.06, hor(i, j, h, sA, SS))); };
     for (let j = 0, k = 0; j < D.nz; j++) for (let i = 0; i < D.nx; i++, k++) {
       const i0 = Math.max(0, i - 1), i1 = Math.min(D.nx - 1, i + 1), j0 = Math.max(0, j - 1), j1 = Math.min(D.nz - 1, j + 1);
       const gx = (H[j * D.nx + i1] - H[j * D.nx + i0]) / ((i1 - i0) * D.cell), gz = (H[j1 * D.nx + i] - H[j0 * D.nx + i]) / ((j1 - j0) * D.cell), l = Math.hypot(gx, 1, gz);
-      a[k * 4] = byte(0.5 - gx / l / 2); a[k * 4 + 1] = byte(0.5 + 0.5 / l); a[k * 4 + 2] = byte(0.5 - gz / l / 2); a[k * 4 + 3] = 255; }
+      a[k * 4] = byte(0.5 - gx / l / 2); a[k * 4 + 1] = byte(0.5 + 0.5 / l); a[k * 4 + 2] = byte(0.5 - gz / l / 2); a[k * 4 + 3] = byte(sky(i, j, H[k])); }
     for (let j = 0, k = 0; j < C.nz; j++) for (let i = 0; i < C.nx; i++, k++) { const c = vrLC(C.x0 + (i + 0.5) * C.cell, C.z0 + (j + 0.5) * C.cell); b[k * 4] = c === 1 ? 255 : 0; b[k * 4 + 1] = c === 2 ? 255 : 0; b[k * 4 + 2] = c === 3 || c === 4 ? 255 : 0; b[k * 4 + 3] = 255; }
     const tex = (d, w, h) => { const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = false; t.needsUpdate = true; return t; };
     return { dem: tex(a, D.nx, D.nz), demB: new THREE.Vector4(D.x0 - D.cell / 2, D.z0 - D.cell / 2, 1 / (D.nx * D.cell), 1 / (D.nz * D.cell)), lc: tex(b, C.nx, C.nz), lcB: new THREE.Vector4(C.x0, C.z0, 1 / (C.nx * C.cell), 1 / (C.nz * C.cell)) };
@@ -743,7 +770,8 @@ vec3 saFarLook( vec3 c ) {
       lump(0.0, 0.86, 0.02, 0.15, 0.95, cs[1], 0.45); lump(0.15, 0.7, 0.07, 0.13, 0.8, cs[0], 0.45); lump(-0.14, 0.74, -0.08, 0.135, 0.85, cs[2], 0.45); lump(-0.05, 0.56, 0.12, 0.09, 0.8, cs[0], 0.45);
     } else if (kind === 2) {
       bark(); cyl(g, 0, -0.02, 0, 0.032, 0.6, 4, [0.35, 0.3, 0.25], null, 0.02); cyl(g, 0.09, 0.42, 0.03, 0.016, 0.3, 3, [0.35, 0.3, 0.25], null, 0.01); leaf(6);
-      lump(0.04, 0.8, 0.02, 0.23, 0.62, [0.31, 0.36, 0.205], 0.4); lump(0.28, 0.7, 0.15, 0.19, 0.6, [0.34, 0.385, 0.225], 0.45); lump(-0.24, 0.72, -0.1, 0.2, 0.58, [0.28, 0.33, 0.19], 0.45); lump(0.1, 0.64, -0.29, 0.16, 0.62, [0.3, 0.345, 0.205], 0.45); lump(-0.13, 0.63, 0.28, 0.17, 0.56, [0.325, 0.37, 0.21], 0.45);   // (an open umbrella of uneven clumps)
+lump(0.02, 0.72, 0.01, 0.3, 0.28, [0.24, 0.27, 0.155], 0.5);
+      spray([[0.04, 0.78, 0.02, 0.3, 0.42], [0.3, 0.7, 0.16, 0.22, 0.4], [-0.27, 0.72, -0.11, 0.24, 0.38], [0.11, 0.66, -0.31, 0.2, 0.42], [-0.14, 0.65, 0.3, 0.21, 0.4]], 56, 0.105, [[0.38, 0.43, 0.24], [0.54, 0.57, 0.33], [0.64, 0.61, 0.33]]);   // (an open, flat umbrella of feathery sprays, dark within)
     } else if (kind === 3) {
       const cs = [[0.28, 0.315, 0.205], [0.4, 0.415, 0.295], [0.52, 0.5, 0.25]], a0 = R() * TAU;
       const L = [[0.02, 0.2, -0.01, 0.36, 1.75]]; leaf(2.4); lump(0, 0.1, 0, 0.4, 1.45, [0.13, 0.14, 0.09], 0.3);   // (dark within; the middle one the highest, the rest lean out of it, each its own height)
@@ -770,7 +798,7 @@ vec3 saFarLook( vec3 c ) {
       for (let k = 0; k < n2; k++) blade(a0 + (k + 0.5 + (R() - 0.5) * 0.7) / n2 * TAU, 0.02 + R() * 0.06, 0.06 + R() * 0.2, 0.7 + R() * 0.3, 0.036 * wd, c0, tip[(k + 1) % 3], false);
     }
     API.ROCK_SMOOTH = rs;
-    const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+    const geo = g.geometry(); geo.computeBoundingSphere(); if (kind === 2) geo.userData.treeH = 0.94; return geo;   // (the acacia's olive is too brown for World's test of a tree by its colour: said here, so it is thinned by the road and cast as the other trees)
   }
   // the tree crowns by the road (def.ch: tools/santoantao/krosnje.py, from the canopy height model of Meta and World Resources Institute, CC BY 4.0;
   // 8 m cells within 280 m of the line): per cell its top height (m: 4-26, the model's 90th percentile of 3 m and more) and its cover's level
