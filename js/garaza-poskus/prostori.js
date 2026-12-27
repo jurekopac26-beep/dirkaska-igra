@@ -83,7 +83,7 @@ const PROSTORI = (() => {
     const lamp = new T.MeshBasicMaterial({ color: 0xffffff, fog: false, side: T.DoubleSide }), side = new T.Group(); side.position.copy(P.mid); side.rotation.y = n;
     for (const x of [-1, 1]) { const s = new T.Mesh(new T.PlaneGeometry(9, 0.55), lamp); s.position.set(x * 6, 2.3, 0); s.rotation.y = -x * Math.PI / 2; side.add(s); } side.visible = false; P.add(side);
     return { tla, ozadje: 0x15161a, zaKocko: (on) => { side.visible = on; }, obris: [1.0, 0.66, 0.12], zatemni: 0.66, zatemniAvto: 0.42, blizu: true, debel: 3.0, notri: 0, soj: 1.5, sojR: 26, vinjeta: 0.42, svetlost: 1.06, sij: 0.5,
-      luci: { nebo: 0xdfe8ff, tla: 0x6b5140, amb: 0.42, kljuc: 0xfff6ea, kljucM: 0.95, kljucSmer: [Math.sin(yaw - 0.35) * 0.6, 1.5, Math.cos(yaw - 0.35) * 0.6], polnilo: 0xcfe0ff, polniloM: 0.34, polniloSmer: [Math.sin(yaw + 0.5) * 6, 1.6, Math.cos(yaw + 0.5) * 6], rob: 0xffa451, robM: 0.75, robSmer: [Math.sin(back - 0.5) * 6, 2.2, Math.cos(back - 0.5) * 6], sencaR: 4, sencaMehko: 5 },
+      luci: { nebo: 0xdfe8ff, tla: 0x6b5140, amb: 0.42, kljuc: 0xfff6ea, kljucM: 0.95, kljucSmer: [Math.sin(yaw + 0.5) * 0.6, 1.5, Math.cos(yaw + 0.5) * 0.6], polnilo: 0xcfe0ff, polniloM: 0.5, blesk: 0, polniloSmer: [Math.sin(yaw + 0.5) * 6, 1.6, Math.cos(yaw + 0.5) * 6], rob: 0xffa451, robM: 0.75, robSmer: [Math.sin(back - 0.5) * 6, 2.2, Math.cos(back - 0.5) * 6], sencaR: 4, sencaMehko: 5 },
       pogled: { yaw, pitch: 0.07, fov: 40 } };
   }
 
@@ -95,13 +95,10 @@ const PROSTORI = (() => {
       c.fillStyle = 'rgba(255,255,255,0.20)'; c.fillRect(x + 1.6, j * bh + 1.6, bw - 3.2, 2); }
     for (let i = 0; i < 5200; i++) { c.fillStyle = r() < 0.5 ? 'rgba(90,80,66,0.10)' : 'rgba(255,255,255,0.14)'; c.fillRect(r() * w, r() * w, 1 + r() * 3, 1 + r() * 3); } }, [40 / 3.2, 40 / 3.2]);
   const grass = () => tex(512, 512, (c, w) => { const r = dice(5); c.fillStyle = '#7fb350'; c.fillRect(0, 0, w, w); for (let i = 0; i < 9000; i++) { c.fillStyle = ['rgba(98,150,60,0.55)', 'rgba(150,200,92,0.5)', 'rgba(120,176,74,0.6)'][Math.floor(r() * 3)]; c.fillRect(r() * w, r() * w, 1.5, 3 + r() * 6); } });
-  // what lies in the shade on the ground (24 x 24 m): the foot of the house, and a tree's leaves near the viewer
-  const shade = (W, z0, z1) => tex(1024, 1024, (c, w) => { const m = w / 24, X = (x) => (x + 12) * m, r = dice(23);
+  // what lies in the shade on the ground (24 x 24 m): the foot of the house
+  const shade = (W, z0, z1) => tex(1024, 1024, (c, w) => { const m = w / 24, X = (x) => (x + 12) * m;
     const foot = (za, zb, x, d, a) => { const g = c.createLinearGradient(X(x), 0, X(x + d), 0); g.addColorStop(0, 'rgba(38,44,62,' + a + ')'); g.addColorStop(1, 'rgba(38,44,62,0)'); c.fillStyle = g; c.fillRect(X(x), X(za), d * m, (zb - za) * m); };
-    foot(-9, z0, -W, 1.1, 0.42); foot(z1, 9, -W, 1.1, 0.42);
-    const k = document.createElement('canvas'); k.width = k.height = w; const q = k.getContext('2d'); q.fillStyle = 'rgb(38,46,66)';
-    const crown = (cx, cz, R, n) => { for (let i = 0; i < n; i++) { const a = r() * 6.283, d = Math.pow(r(), 0.62) * R, s = (0.07 + r() * 0.1) * m, u = r() * 3.14; q.globalAlpha = 0.55 + 0.45 * r(); q.beginPath(); q.ellipse(X(cx + Math.cos(a) * d), X(cz + Math.sin(a) * d), s * 1.5, s * 0.8, u, 0, 7); q.fill(); } };
-    crown(5.0, -2.1, 1.35, 520); crown(6.6, -3.2, 2.2, 1200); crown(7.6, -1.2, 1.9, 900); c.globalAlpha = 0.3; c.filter = 'blur(1.2px)'; c.drawImage(k, 0, 0); c.filter = 'none'; });
+    foot(-9, z0, -W, 1.1, 0.42); foot(z1, 9, -W, 1.1, 0.42); });
   // a bush or a tree's crown: a ball of flat faces, a little uneven
   function ball(r, seed, sy) { const g = new T.IcosahedronGeometry(r, 1).toNonIndexed(), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), h = Math.sin(x * 37.1 / r + y * 17.7 / r + z * 53.3 / r + seed) * 0.5 + 0.5, k = 0.86 + 0.24 * h; p.setXYZ(i, x * k, y * k * (sy || 1), z * k); } g.computeVertexNormals(); return g; }
   function c(P) {

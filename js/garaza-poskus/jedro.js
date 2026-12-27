@@ -32,8 +32,12 @@ const POSKUS = {};
     key.color.set(o.kljuc); key.intensity = o.kljucM; key.target.userData.luc = 1;
     const c = P.mid; key.target.position.copy(c); key.position.set(o.kljucSmer[0], o.kljucSmer[1], o.kljucSmer[2]).normalize().multiplyScalar(14).add(c);
     const sc = key.shadow.camera, r = o.sencaR || 6; sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r; sc.near = 2; sc.far = 30; sc.updateProjectionMatrix(); key.shadow.radius = o.sencaMehko || 4;
-    if (rest[0]) { rest[0].color.set(o.polnilo); rest[0].intensity = o.polniloM; if (o.polniloSmer) rest[0].position.set(...o.polniloSmer); }
+    // (the fill is a half-dome from its side, not a lamp: it brightens the car's flank and leaves no white spot on the nose's round corner)
+    if (rest[0]) { rest[0].intensity = 0; rest[0].visible = false; }
+    const fill = new T.HemisphereLight(o.polnilo, 0x000000, o.polniloM * 0.7); fill.position.set(...(o.polniloSmer || [0, 1, 0])); G.scene.add(fill);
     if (rest[1]) { rest[1].color.set(o.rob); rest[1].intensity = o.robM; if (o.robSmer) rest[1].position.set(...o.robSmer); }
+    // (the glint in the paint: today it comes from the hall's sunny right door; here from the room's own light, `blesk` its strength, `bleskSmer` its side)
+    const gl = Render.garageLight, d = new T.Vector3(...(o.bleskSmer || o.kljucSmer)), q = (o.blesk == null ? 0.15 : o.blesk) / 0.3; Render.garageLight = (x, c, k, e) => gl(d, o.bleskBarva || o.kljuc, k * q, e); Render.garageLight(null, 0, 0.3, 0xffffff);
   }
 
   /* ---------------- the floor with the car's mirror ---------------- */
@@ -188,8 +192,12 @@ const POSKUS = {};
       el = k ? 'platisca' : el === 'auspuh' && P.faces(P.points().zadaj) > 0.1 ? el : el === 'stabilizatorji' || el === 'luc_pod_avtom' ? 'aero' : 'barva'; }
     return el && yes(el) ? { el, part: h.el === el || PART[h.key] === el ? h.part : null, lamp: h.lamp } : { el: 'barva', part: null }; };
   const KAZE = {}; for (const e of ['gume', 'zavore', 'celjusti', 'matice', 'dim_gum', 'vzmeti', 'amortizerji', 'stabilizatorji', 'lovilci_blata']) KAZE[e] = 'platisca'; for (const e of ['filter_zraka', 'turbo', 'cip', 'akumulator', 'zamasek']) KAZE[e] = 'hauba';   // (what sits in the wheel or under the bonnet: the wheel, the bonnet is outlined)
-  P.mark = (el, on, x) => { if (!on) { G.markOff(); G.redraw(); return; } const keys = ['car:el:' + el], cv = G.cur, all = cv.wheels, v = new T.Vector3();
-    if (P.room.blizu && all) cv.wheels = all.filter(w => w.obj && w.obj.getWorldPosition(v).z > P.mid.z);   // (close to a wheel: the far ones, seen under the car, are not outlined)
+  // (a wheel is outlined by its face, a round disc that itself draws nothing: the tyre's inner side, seen under the car's edge, put a step in the ring; its middle stands out, so the hub does not make a hole in it)
+  const KROG = new T.CircleGeometry(1, 56); KROG.attributes.position.setZ(0, 0.36); const NIC = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: T.DoubleSide }), krogi = [];
+  const krog = (k, i) => { const m = krogi[i] || (krogi[i] = new T.Mesh(KROG, NIC)), r = G.cur.root; m.raycast = () => {}; m.visible = true; m.scale.set(k.r, k.r, k.r * k.n.z); m.position.copy(r.worldToLocal(k.p.clone().addScaledVector(k.n, 0.004))); r.add(m); return m; };
+  P.mark = (el, on, x) => { for (const m of krogi) if (m) m.visible = false; if (!on) { G.markOff(); G.redraw(); return; } const keys = ['car:el:' + el], cv = G.cur, all = cv.wheels, kol = P.points().kolesa;
+    // (close to a wheel, `blizu`: the far ones, seen under the car, are not outlined)
+    if (all && (KAZE[el] || el) === 'platisca') cv.wheels = all.map((w, i) => P.room.blizu && kol[i].p.z < P.mid.z ? null : Object.assign({}, w, { obj: krog(kol[i], i) })).filter(Boolean);
     G.mark('car:el', keys, true, Object.assign({ el: KAZE[el] || el, part: null }, el === 'zatemnitev' ? { part: 'doorR', win: true } : null, x)); G.redraw(); cv.wheels = all; };   // (the panes: the door's own glass, on the side all the views show)
   // the middle of a small part (a mirror, a lamp) on the side of the car that is seen, null for a big one: the garage marks the part, its
   // shapes are measured (on: it is marked already, the mark stays)

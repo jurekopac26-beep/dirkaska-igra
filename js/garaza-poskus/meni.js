@@ -11,7 +11,7 @@ const MENI = (() => {
     ['barva', 'Barva', ['barva', 'crte', 'nalepke', 'antena', 'vlecne_kljuke', 'dim_gum']],
     ['motor', 'Motor', ['auspuh', 'filter_zraka', 'turbo', 'cip', 'akumulator', 'zamasek', 'vzmeti', 'amortizerji', 'stabilizatorji']]];
   // where each part is on the car (P.points' names)
-  const REZ = { zatemnitev: 1 };   // (pictures cut out of the car: their edge fades)
+  const REZ = { zatemnitev: 'rez', gume: 'rez-s' };   // (pictures cut out of the car: their edge fades; the tyres' picture shows their upper part: its lower edge)
   const KJE = { hauba: 'hauba', crte: 'hauba', filter_zraka: 'hauba', turbo: 'hauba', cip: 'hauba', akumulator: 'hauba', zamasek: 'hauba', vrata: 'vrataD', nalepke: 'vrataD', barva: 'vrataD', ogledala: 'stekloD',
     zatemnitev: 'stekloD', soncni_pas: 'streha', zaluzije: 'prtljaznik', aero: 'spredaj', maska: 'spredaj', vlecne_kljuke: 'spredaj', relijske_luci: 'spredaj', zarometi: 'lucD', zmigavci: 'lucD',
     krilo: 'krilo', prtljaznik: 'prtljaznik', auspuh: 'zadaj', zadnje_luci: 'zadaj', streha: 'streha', stresna_zajemalka: 'streha', antena: 'streha', luc_pod_avtom: 'pragD' };
@@ -49,7 +49,7 @@ const MENI = (() => {
     const cena = (e, k) => e === 'barva' && k !== P.has(e) ? '<span class="pk-im">Brezplačno</span>' : k === P.has(e) ? '<span class="pk-vg">' + ic('kljukica') + 'Vgrajeno</span>' : P.owns(e, k) ? '<span class="pk-im">Imaš</span>' : '<span class="pk-ce">' + P.num(P.price(e, k)) + '<i></i></span>';
     const risiMoz = () => {
       const e = st.el; el.moz.innerHTML = ''; if (!e) return;
-      const C = P.options(e); el.moz.innerHTML = C.map(x => '<button class="pk-pl" data-a="k:' + x.k + '">' + (x.barva ? '<i class="pk-krog" style="background:' + x.barva + '"></i>' : '<img alt=""' + (!x.k && KJE[e] || REZ[e] ? ' class="rez"' : '') + '>') + '<b>' + x.ime + '</b>' + cena(e, x.k) + '</button>').join('');
+      const C = P.options(e); el.moz.innerHTML = C.map(x => '<button class="pk-pl" data-a="k:' + x.k + '">' + (x.barva ? '<i class="pk-krog" style="background:' + x.barva + '"></i>' : '<img alt=""' + (REZ[e] || !x.k && KJE[e] ? ' class="' + (REZ[e] || 'rez') + '"' : '') + '>') + '<b>' + x.ime + '</b>' + cena(e, x.k) + '</button>').join('');
       [...el.moz.children].forEach((b, i) => { if (!C[i].barva) slika(b.firstChild, e, C[i].k); }); izbrana(true);
     };
     const izbrana = (skok) => { for (const b of el.moz.children) { const on = b.dataset.a === 'k:' + st.k; b.classList.toggle('on', on); if (on) { const l = el.moz, v = getComputedStyle(l).flexDirection === 'column'; if (v) l.scrollTo({ top: b.offsetTop - (l.clientHeight - b.offsetHeight) / 2, behavior: skok ? 'auto' : 'smooth' }); else l.scrollTo({ left: b.offsetLeft - (l.clientWidth - b.offsetWidth) / 2, behavior: skok ? 'auto' : 'smooth' }); } } };
@@ -61,7 +61,7 @@ const MENI = (() => {
     };
     const risi = (moz) => {
       const M = moji(), g = M[st.sk] || M[0], pb = document.getElementById('g-popravi');
-      root.dataset.st = st.odprt ? 'odprt' : st.el ? 'del' : 'zaprt'; el.ime.textContent = G.cur ? G.cur.M.name : ''; el.den.textContent = P.num(S.money);
+      root.dataset.st = st.odprt ? 'odprt' : st.el ? 'del' : 'zaprt'; const ime = G.cur ? G.cur.M.name : ''; if (el.ime.textContent !== ime) { el.ime.textContent = ime; el.ime.className = ''; if (el.ime.scrollWidth > el.ime.clientWidth + 1) el.ime.className = 'dolgo'; } el.den.textContent = P.num(S.money);
       el.tog.innerHTML = ic(st.odprt ? 'zapri' : 'meni') + '<span>' + (st.odprt ? 'Zapri meni' : 'Odpri meni') + '</span>'; el.tog.setAttribute('aria-expanded', st.odprt);
       el.pop.hidden = !!(st.el || st.odprt || !pb || pb.hidden); if (!el.pop.hidden) { const s = pb.querySelector('small'); el.pop.innerHTML = '<span>' + pb.firstChild.textContent + '</span>' + (s ? '<small>' + P.num(parseInt(s.textContent.replace(/\D/g, ''), 10)) + '<i></i></small>' : ''); }
       el.sk.innerHTML = M.map((x, i) => '<button data-a="sk:' + i + '"' + (i === st.sk ? ' class="on"' : '') + '>' + ic(x[0]) + '<span>' + x[1] + '</span></button>').join('');
@@ -152,7 +152,7 @@ const MENI = (() => {
       risi: (st, el, m) => {
         mir = Math.min(mir, 2); prst = false; vrti(el); if (!st.odprt) return; const n = el.cip.children.length; el.cip.style.setProperty('--n', n < 6 ? n : Math.ceil(n / 2));
         // (the parts of the group as pictures: what is on the car now, the first one of the choice while it is the stock part)
-        for (const b of el.cip.children) { const e = b.dataset.a.split(':')[1], k = e === st.el ? st.k : P.has(e), x = e === 'barva' && P.options(e).find(q => q.k === k); if (!b.querySelector('b')) b.innerHTML = (x ? '<i class="pk-krog"></i>' : '<img alt=""' + (REZ[e] ? ' class="rez"' : '') + '>') + '<b' + (/\S{13}/.test(P.ime(e)) ? ' class="oz"' : '') + '>' + P.ime(e) + '</b>'; const i = b.firstChild; if (x) i.style.background = x.barva; else if (i.dataset.k !== String(k || 1)) { i.dataset.k = k || 1; m.slika(i, e, k || 1); } }
+        for (const b of el.cip.children) { const e = b.dataset.a.split(':')[1], k = e === st.el ? st.k : P.has(e), x = e === 'barva' && P.options(e).find(q => q.k === k); if (!b.querySelector('b')) b.innerHTML = (x ? '<i class="pk-krog"></i>' : '<img alt=""' + (REZ[e] ? ' class="' + REZ[e] + '"' : '') + '>') + '<b' + (/\S{13}/.test(P.ime(e)) ? ' class="oz"' : '') + '>' + P.ime(e) + '</b>'; const i = b.firstChild; if (x) i.style.background = x.barva; else if (i.dataset.k !== String(k || 1)) { i.dataset.k = k || 1; m.slika(i, e, k || 1); } }
       },
       sproti: (st, el, m) => {
         // (the garage's camera always sways a little: the threads follow it; a turn or a move hides the names until it stands still again)
