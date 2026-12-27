@@ -2816,12 +2816,14 @@ Dotik do 4 m/s v stran gume ujamejo pri vseh treh (do 6°). Pri različici 3 ima
 | globina, lažji/težji avto (m) | 1 kot zdaj | 2 delež mase (priporočeno) | 3 prava sprememba hitrosti | ocena resnične |
 |---|---|---|---|---|
 | 60 km/h, rally v rally | 0,67/0,67 | 0,67/0,67 | 0,00/0,00 | 0,32/0,32 |
-| 60 km/h, rally (1150 kg) v 7-tonski tovornjak | 0,67/0,67 | 0,70/0,00 | 0,48/0,00 | 0,55/0,09 |
+| 60 km/h, rally (1150 kg) v 7-tonski tovornjak | 0,67/0,67 | 0,70/0,01 | 0,49/0,01 | 0,55/0,09 |
 | 120 km/h, rally v rally | 0,70/0,70 | 0,70/0,70 | 0,67/0,67 | 0,64/0,64 |
 | 120 km/h, rally v 7-tonski tovornjak | 0,70/0,70 | 0,70/0,00 | 0,70/0,00 | 0,75/0,18 |
 | 200 km/h, rally v cisterno | 0,70/0,70 | 0,70/0,00 | 0,70/0,00 | 0,75/0,07 |
 
 Različica 3 je pri lahkem v težkega najbližja resnični, enako težkima avtoma pa se čelo do ~100 km/h približevanja sploh ne bi skrajšalo (guba čela se začne šele pri 14 m/s), ostale bi samo plitve vdrtine; zato je priporočena 2.
+
+Potrjeno v brskalniku s privzetimi podrobnimi poškodbami (Spa, Nova, čelno v stoječe vozilo; skrajšanje nosu ti/tekmec): v tovornjak pri 60 km/h različica 1 0,67/0,67, 2 0,70/0,01, 3 0,49/0,01 m, pri 120 km/h različica 1 0,70/0,70, 2 0,70/0,01 m; v enak avto pri 60 km/h različica 1 0,67/0, 3 0,01/0 m. Enako težkemu tekmecu ostane nos pri 60 km/h cel, ker tekmec, narisan iz enega kosa, čaka do vdrtine 0,04 ali 5 % škode (`XUN` v `js/render.js`). Skrajša se samo nos; zadek zadetega avta ostane pri vseh različicah cel (nalet s 60 km/h: 0 oziroma 0,02 m), v resnici bi se zmečkal tudi ta. Slike: `docs/slike/trki-m4/vdrtina-60-1-2.jpg` in `vdrtina-60-1-3.jpg`. Orodje `tools/trki/slike.mjs` brez `--a-nast dmgDet=1 --b-nast dmgDet=1` riše stari videz poškodb, v katerem se nos ne skrajša.
 
 **Brez vprašanja (samo zapisano; vsako bi vožnjo ali škodo občutno spremenilo):**
 
