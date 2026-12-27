@@ -8339,11 +8339,13 @@ const Render = (function () {
       if (xLz && !xNeed && c.dents && c.dents.length && !v.rep) { const xs = xSrcCol(v, c), sp = Math.max(v.xsW || 0, v.xsC || 0), L = v.dRe || (v.dRe = []);
         for (const d of c.dents) { L.push({ lx: d.lx, lz: d.lz, amt: d.amt, top: d.top, sc: d.sc, old: true, xcol: xs ? xs.getHex() : d.xcol, xsp: sp || d.xsp || 0, xhi: Core.dentHit(d) || d.xhi || null }); if (!d.old) { if (v.hitU && (d.top || !onFlank(v, d.lx, d.lz))) hitMark(v, d.lx, d.lz, HM.k0 + Math.min(HM.k1, d.amt * HM.kA)); if (v.scrS) xtScuff(v, d); } }
         v.xsW = v.xsC = 0; c.dents.length = 0; }
-      const xLate = xLater(v, c), xWant = xWants(v, c), xWait = (xNeed ? xLate || (v.xLt ? ltRb >= XLT_N : unRb++ >= 1) : xWant && (xLate || unRb++ >= 1)) || (xWant && !xAhead(xBase(v), xKp || v.xKw > X_KT ? Infinity : X_AH * (v.xKw = (v.xKw || 1) + 1), v));   // (xLate: the frame has bent enough metal; xWant: its body dense first, xDenser, once its model's is made, xAhead; at once in a pile-up, xKp, and on its tenth turn) (a pile-up: one rival's first knock a frame (its panels, dents and parts ~15 ms), the others the frames after (their knocks wait in c.dents), not all in one frame)
+      const xGo = c.pitState === 'repair' && !v.rep;   // (into the crew's hands: its repair starts in this frame, repairStep, from the damage as drawn, and none is drawn after that: nothing of it waits any more)
+      const xLate = !xGo && xLater(v, c), xWant = xWants(v, c), xKw = v.xKw = xWant ? (v.xKw || 0) + 1 : 0, xWait = ((xNeed ? xLate || (v.xLt ? ltRb >= XLT_N : unRb++ >= 1) : xWant && (xLate || unRb++ >= 1)) && !xGo) || (xWant && !xAhead(xBase(v), xGo || xKp || xKw > X_KT ? Infinity : X_AH * (xKw + 2), v));   // (xLate: the frame has bent enough metal; xWant: its body dense first, xDenser, once its model's is made, xAhead; at once in a pile-up, xKp, and once its knock is over X_KT frames old, xKw, whatever it has waited for) (a pile-up: one rival's first knock a frame (its panels, dents and parts ~15 ms), the others the frames after (their knocks wait in c.dents), not all in one frame)
       if (xWant && xWait) xKn++;
+      if (xWait && c.roofDmg >= 0.5 && v.parts && !v.rep) roofGear(v, c, true);   // (only the metal waits: what lies on its crushed roof goes in the knock's own frame, a patrol car's flashing lights first of all)
       if (xWant && !xWait) xDenser(v); else if (!v.xdA && xRival(v, c)) { const q = Math.hypot(x - camera.position.x, z - camera.position.z); if (q < X_AHR && (!xAhV || q < xAhD)) { xAhV = v; xAhD = q; } }   // (its model's dense body to be made ahead: the nearest one's, after the cars)
       if (xNeed && !xWait) unmerge(v);   // (Razbijanje · nov način: a rival one mesh while whole, its own panels again from its first knock)
-      if (v.dRe && !v.rep && !xWait && !xLate && !(v.xOn && v.mrg)) { if (v.xOn && !v.xt) xTogether(); for (let n = 0; n < 8 && v.dRe.length; n++) { const d = v.dRe.shift(); if (v.xOn) { _xT = d.xcol != null ? _xsc.set(d.xcol) : null; _xSp = d.xsp || 0; _xHi = d.xhi || null; xDent(v, d); _xT = null; _xSp = 0; _xHi = null; } else applyDent(v, d); dLog(v, d); } xFlush(v); if (!v.dRe.length) { v.dRe = null; if (v.xOn && v.xc && v.xc.rf && v.xc.rf.due) xRoofApply(v, v.xc); } }   // (the view built again mid-race, Nastavitve: its knocks' dents again, the dent only, with its mark and its crumple (P4, P6: the log's xcol, xsp), 8 a frame (dLog))
+      if (v.dRe && !v.rep && !xWait && !xLate && !(v.xOn && v.mrg)) { if (v.xOn && !v.xt) xTogether(); for (let n = 0; (n < 8 || xGo) && v.dRe.length; n++) { const d = v.dRe.shift(); if (v.xOn) { _xT = d.xcol != null ? _xsc.set(d.xcol) : null; _xSp = d.xsp || 0; _xHi = d.xhi || null; xDent(v, d); _xT = null; _xSp = 0; _xHi = null; } else applyDent(v, d); dLog(v, d); } xFlush(v); if (!v.dRe.length) { v.dRe = null; if (v.xOn && v.xc && v.xc.rf && v.xc.rf.due) xRoofApply(v, v.xc); } }   // (the view built again mid-race, Nastavitve: its knocks' dents again, the dent only, with its mark and its crumple (P4, P6: the log's xcol, xsp), 8 a frame (dLog))
       if (c.dents && c.dents.length && !v.rep && !xWait && !xLate) { const xs = v.xOn ? xSrcCol(v, c) : null, xTg = v.xOn && !v.xt; if (xTg) xTogether(); for (const d of c.dents) { udLog(v, d); _xT = d.old ? null : xs; _xSp = d.old || !v.xOn ? 0 : Math.max(v.xsW || 0, v.xsC || 0); _xHi = v.xOn ? Core.dentHit(d) : null; dLog(v, d, _xT, _xSp, _xHi); if (d.old) { if (v.xOn) xDent(v, d); else applyDent(v, d); continue; } if (v.hitU && (d.top || !onFlank(v, d.lx, d.lz))) hitMark(v, d.lx, d.lz, HM.k0 + Math.min(HM.k1, d.amt * HM.kA)); if (v.xOn) { xDent(v, d); if (v.xt) xChips(v, d, c, x, y, z, h); } else { applyDent(v, d); if (XT_MIN.has(c.m.id)) xtRoofKnock(v, d); } if (v.xt) xTabHit(v, d, c, x, y, z, h); if (v.scrS) xtScuff(v, d); } if (xTg) { xFlush(v); for (const d of c.dents) if (!d.old) { xChips(v, d, c, x, y, z, h); xMirror(v, d, c, x, y, z, h); } } if (v.xOn && v.xc && v.xc.rf && v.xc.rf.due) xRoofApply(v, v.xc); else if (v.xtR && v.xtR.rf.due) xRoofApply(v, v.xtR); _xT = null; _xSp = 0; _xHi = null; v.xsW = v.xsC = 0; c.dents.length = 0; }   // (d.old: the career's old knocks, Core.careerWear: the dent only; none taken while the crew repairs it: repairCar clears them; Razbijanje · nov način: xDent, the roof field; the Kolibri's table, xTabHit; its default body's roof field, xtRoof)
       if (v.parts && !v.rep && !xWait) {   // (a view's first frame (a car drawn afresh in a race under way: Render.attachRace on it, the title demo after a race): what it had
         // lost and broken already is no news: no bits, shards and sparks again (the 11's Math.random still drawn for them, as ever))
@@ -8823,7 +8825,7 @@ const Render = (function () {
     for (let j = L.length - 1; j >= 0; j--) if (!K.ajar[L[j].n] || K.dead[L[j].n]) L.splice(j, 1);
     if (!L.length) { K.hang = null; if (v.hangOn) { v.hangOn = false; K.sagV = undefined; } return; }
     if (!hangNear(v)) { for (let j = 0; j < L.length; j++) { L[j].a = L[j].s; L[j].w = 0; } return; }
-    if (!v.hangOn) { v.hangOn = true; K.sagV = undefined; }   // (from its first swing on a bumper that rides on the road no longer holds the body up: poseFit, kitSag)
+    if (!v.hangOn) { v.hangOn = true; K.sagV = undefined; }   // (from its first swing on a bumper that rides on the road gives way before the body does: poseFit, kitSag)
     const F = dt > 0 ? hangAcc(v, c, dt) : null, sp = Math.abs(c.speed || 0), sk = hangShake(c, sp);
     for (let j = 0; j < L.length; j++) { const H = L[j]; if (H.road) hangRoad(v, H); if (F) hangStep(H, dt, F.ax, F.ay, F.az, sp, sk, time);
       const d = H.a - H.s; if (Math.abs(d) >= 4e-4 || (H.a === 0 && H.s !== 0)) { kitTurn(v, H, d); H.s = H.a; } }
@@ -9121,8 +9123,10 @@ const Render = (function () {
       rows = A.map((r, p) => [r[0], r[1], r[2], b[p]]); }
     const s = kitSolve3(rows); if (!s) return;   // (y = s0 + s1 x + s2 z)
     if (!K) { v.sagQ = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-s[1], 1, -s[2]).normalize()); v.sagP = new THREE.Vector3(0, s[0], 0); return; }
-    const pa = v.body.geometry.attributes.position.array, dv = K.deadV, hs = hangSkip(v); let a = 1;   // (each point drops by about s0 + s1 x + s2 z: no lower than 1 cm over the road)
-    for (let i = 0, nO = v.body.geometry.userData.outerN; i < nO; i++) { if (dv && dv[i]) continue; if (hs) { const e = hangIn(hs, i); if (e) { i = e - 1; continue; } } const d = s[0] + s[1] * pa[i * 3] + s[2] * pa[i * 3 + 2]; if (d < 0) a = Math.min(a, Math.max(0, pa[i * 3 + 1] - 0.01) / -d); }
+    const pa = v.body.geometry.attributes.position.array, dv = K.deadV, hs = hangSkip(v); let a = 1;
+    const hold = (x, y, z) => { const d = s[0] + s[1] * x + s[2] * z; if (d < 0) a = Math.min(a, Math.max(0, y - 0.01) / -d); };   // (each point drops by about s0 + s1 x + s2 z: no lower than 1 cm over the road)
+    for (let i = 0, nO = v.body.geometry.userData.outerN; i < nO; i++) { if (dv && dv[i]) continue; if (hs) { const e = hangIn(hs, i); if (e) { i = e - 1; continue; } } hold(pa[i * 3], pa[i * 3 + 1], pa[i * 3 + 2]); }
+    if (hs) hangShut(v, hold);
     if (K.E.W.xm != null) for (const z of [-hw, hw]) { const d = s[0] + s[1] * K.E.W.xm + s[2] * z; if (d < 0) a = Math.min(a, K.E.W.gap / -d); }   // (wheels.mid: down onto the middle wheels by their arch's clearance at most)
     if (!(a > 1e-3)) return; s[0] *= a; s[1] *= a; s[2] *= a;
     v.sagQ = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-s[1], 1, -s[2]).normalize()); v.sagP = new THREE.Vector3(0, s[0], 0);
@@ -9133,10 +9137,16 @@ const Render = (function () {
   // (x, y, z) of the body moves by pitch * A + roll * B + |roll| * C along the road's normal. The candidates (the few points the
   // widest pose could bring that low) are kept until the body's shape, its sag or its springs change; most cars have none.
   // A body without a kit whose rear wheels are part of its mesh (v.wr empty) is left alone: its lowest points are those tyres.
-  // A bumper hanging onto the road rides on it (hangRoad): it does not hold the body up here nor in kitSag (hangSkip: the outer ranges of
-  // such parts of a car whose parts swing, null: none; hangIn: the end of the one point i lies in, 0: in none)
+  // A bumper hanging onto the road rides on it (hangRoad) and gives way before the body does: here and in kitSag it holds the body up only
+  // as it stands shut as far as it goes (H.lo), not as it hangs (hangSkip: the outer ranges of such parts of a car whose parts swing, null:
+  // none; hangIn: the end of the one point i lies in, 0: in none; hangShut: each of their points, stood so, to f)
   const hangSkip = (v) => v.hangOn && v.kit && v.kit.hang && v.kit.hang.some(H => H.road) ? v.kit.hang.filter(H => H.road).map(H => v.body.geometry.userData.ranges[H.n].o) : null;
   const hangIn = (L, i) => { for (let j = 0; j < L.length; j++) if (i >= L[j][0] && i < L[j][1]) return L[j][1]; return 0; };
+  function hangShut(v, f) {
+    const K = v.kit, geo = v.body.geometry, pa = geo.attributes.position.array, q = [0, 0, 0];
+    for (const H of K.hang) { if (!H.road || K.dead[H.n]) continue; const R = geo.userData.ranges[H.n].o, th = -H.lo - H.s, cs = Math.cos(th), sn = Math.sin(th);
+      for (let i = R[0]; i < R[1]; i++) { q[0] = pa[i * 3]; q[1] = pa[i * 3 + 1]; q[2] = pa[i * 3 + 2]; kitRot(q, 0, 1, H.A, H.u, cs, sn); f(q[0], q[1], q[2]); } }
+  }
   const POSE_ROOM = 0.01, POSE_P = 0.045, POSE_R = 0.06;   // (m; the widest dive and lean per M.sway, updateCars)
   function poseFit(v, roll, pitch, low) {
     if (!(roll || pitch) || !v.body || !(v.kit || (v.wr && v.wr.length))) return 1;
@@ -9145,11 +9155,12 @@ const Render = (function () {
       const pa = P.array, n = K ? geo.userData.outerN || 0 : P.count, dv = K ? K.deadV : null, sw = (v.car && v.car.m.sway) || 1, pm = Math.max(POSE_P * sw, ap), rm = Math.max(POSE_R * sw, ar), c = [];
       v.body.updateMatrix(); const e = v.body.matrix.elements, Q = v.sagQ, qx = Q ? Q.x : 0, qy = Q ? Q.y : 0, qz = Q ? Q.z : 0, qw = Q ? Q.w : 1;
       const nx = 2 * (qx * qy + qw * qz), ny = 1 - 2 * (qx * qx + qz * qz), nz = 2 * (qy * qz - qw * qx), sy = v.sagP ? v.sagP.y : 0;   // (the sag's own turn: a point p of the body's frame stands n . p + sagP.y over the road)
-      const hs = K ? hangSkip(v) : null;
-      for (let i = 0; i < n; i++) { if (dv && dv[i]) continue; if (hs) { const e1 = hangIn(hs, i); if (e1) { i = e1 - 1; continue; } }
-        const X = pa[i * 3], Y = pa[i * 3 + 1], Z = pa[i * 3 + 2], x = e[0] * X + e[4] * Y + e[8] * Z + e[12], y = e[1] * X + e[5] * Y + e[9] * Z + e[13], z = e[2] * X + e[6] * Y + e[10] * Z + e[14];
+      const hs = K ? hangSkip(v) : null, cand = (X, Y, Z) => {
+        const x = e[0] * X + e[4] * Y + e[8] * Z + e[12], y = e[1] * X + e[5] * Y + e[9] * Z + e[13], z = e[2] * X + e[6] * Y + e[10] * Z + e[14];
         const h0 = nx * x + ny * (y - low) + nz * z + sy, A = ny * x - nx * y, B = nz * y - ny * z, room = Math.max(0, h0 - Math.min(POSE_ROOM, h0 / 2));
-        if (room - pm * Math.abs(A) - rm * Math.abs(B) < 0.002) c.push(A, B, room); }
+        if (room - pm * Math.abs(A) - rm * Math.abs(B) < 0.002) c.push(A, B, room); };
+      for (let i = 0; i < n; i++) { if (dv && dv[i]) continue; if (hs) { const e1 = hangIn(hs, i); if (e1) { i = e1 - 1; continue; } } cand(pa[i * 3], pa[i * 3 + 1], pa[i * 3 + 2]); }
+      if (hs) hangShut(v, cand);
       F = v.poseC = { geo, pv: P.version, kv, q: v.sagQ, low, on: !!v.hangOn, pm, rm, c, C: 0.4 * ny };
     }
     const c = F.c, up = ar * F.C; let s = 1;
@@ -9525,12 +9536,14 @@ const Render = (function () {
      strips: no dent of a real shape in it). Its model's dense copy is made ahead, X_AH ms a frame in frames in which no rival is taken apart
      (updateCars, the nearest rival's first, none beyond X_AHR metres: a crowd's far ones took 2 ms of every frame and drove the near ones'
      out of the X_RIVN kept; xAhead), so at the knock only this car's own copy is left to make: one rival a frame (xWait). A model not made
-     by then: 2 X_AH ms of it in the knock's frame, X_AH more each frame after, the knock waits in c.dents meanwhile (all of it in the
-     knock's own frame was 8 to 29 ms; a slow telephone 10 frames late at most: what is still to make then is made whole, X_KT). A pile-up (xKp: over X_KQ knocks waiting, on until none is):
-     made whole in its car's own frame, so that the k-th one knocked shows its dents by the k + 1st frame however slow the machine.
+     by then: 3 X_AH ms of it in the knock's frame, X_AH more each frame after, the knock waits in c.dents meanwhile; what lies on a
+     crushed roof goes at once (roofGear). (All of it in the knock's own frame was 8 to 29 ms.) The frames count from the car's own knock,
+     whatever it waits for, its turn behind another too (v.xKw): over X_KT of them what is still to make is made whole, so that of a few
+     knocked at once the k-th shows its dents by the X_KT + k-th frame however slow the machine (xLater apart). A pile-up (xKp: over X_KQ
+     knocks waiting, on until none is): made whole in its car's own frame, the k-th one's dents by the k + 1st.
      Its colours, its number, its shadow as makeView gives them, its earlier grazes again (v.dRe). A car with a part or a pane already gone
      stays as it is, so does a damage table's (v.xt: its own dents) */
-  const X_RIV = 0.22, X_AH = 2, X_AHR = 45, X_RIVN = 24, X_KQ = 5, X_KT = 9; let xJob = null, xAhV = null, xAhD = 0, xKn = 0, xKp = false;   // (xKn: first knocks waiting this frame)
+  const X_RIV = 0.22, X_AH = 2, X_AHR = 45, X_RIVN = 24, X_KQ = 5, X_KT = 4; let xJob = null, xAhV = null, xAhD = 0, xKn = 0, xKp = false;   // (xKn: first knocks waiting this frame)
   function* xMake(base, w) { const g = yield* xDensify(base, X_RIV); yield; yield* xField(w, g); return g; }
   function xAhead(base, ms, v) {   // (true: this model's is made. One in the making at a time, but for one wanted at once (Infinity); uuRng not a step further for it: the looks after it the same whichever frame it is done in)
     const key = base.uuid + '|' + X_RIV; if (xDenseCache.has(key)) return true;
@@ -10238,9 +10251,9 @@ const Render = (function () {
      clock: the same on every machine */
   const X_PTS = 12000; let xPts = 0, xLwN = 0;   // (frame() sets them back)
   function xLater(v, c) {
-    if (xPts < X_PTS || !v.xOn || v.rep || c.isPlayer || !(c.dents && c.dents.length)) { v.xLw = 0; return false; }
-    if (v.xLw >= 3 + xLwN) { xLwN++; v.xLw = 0; return false; }
-    v.xLw = (v.xLw || 0) + 1; return true;
+    if (xPts < X_PTS || !v.xOn || v.rep || c.isPlayer || !(c.dents && c.dents.length)) { v.xLf = 0; return false; }
+    if (v.xLf >= 3 + xLwN) { xLwN++; v.xLf = 0; return false; }
+    v.xLf = (v.xLf || 0) + 1; return true;
   }
   // a blow (the core's dent: lx, lz in the car's frame, its amount): into the nearest cluster within reach, or a cluster of its own
   function xDent(v, d) {

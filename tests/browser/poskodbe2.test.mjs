@@ -15,6 +15,7 @@
 //     the 7 behind them are drawn light (one mesh again, v.xLt), fewer calls than with the rule off (Render.setDebug({ xLtK })) and no more
 //     vertices; a new knock on a light one: taken apart that very frame, the dent in its panels, none left waiting, and light again (that
 //     frame, or after a part's hold) with the dent in its one mesh (a page of its own: the rally car's race, rivals with panels of their own)
+// 11. five rivals knocked at once where the machine is slow (the clock 1000 times as fast): the k-th one's dents by the 4 + k-th frame (X_KT)
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 const T = checker('Poškodbe: the gouge, the grit and the pile-up (P4)');
 const srv = await serve(); const browser = await launch();
@@ -193,6 +194,25 @@ try {
   T.check('10. light again after it, the dent in its one mesh', pu.st5 === 'AAALLLLLLL' && pu.sum0 != null && pu.sum1 != null && pu.sum1 !== pu.sum0, `${pu.st5}, mesh ${pu.sum0} → ${pu.sum1}, calls ${pu.cOn3}`);
   T.check('10. left alone (no pile-up, XLT_S): the knocked rivals 6 m off or more light as well, fewer calls than each its own panels', /L/.test(pu.st6) && pu.st6.indexOf('m') < 0 && pu.cQ[0] < pu.cOff[0], `${pu.st6}, calls ${pu.cQ}, apart ${pu.cOff}`);
   T.check('10. no page errors', !p10.errors.length, p10.errors.slice(0, 2).join(' | '));
+  // 11. five rivals knocked at once on a slow machine (the clock its budgets go by a thousand times as fast, and no frames ahead): a body not made yet
+  // is made over a few frames and its knock waits, but by four frames from the knock on it is made whole (render.js X_KT), its turn behind the others
+  // counted in: one car a frame from then on, the k-th one's dents by the 4 + k-th frame however slow the machine
+  await p10.page.close();
+  const p11 = await openGame(browser, srv.base + '/index.html', { ...base, carId: 'rally' }, { width: 844, height: 390 }, { seed: 12345 });
+  await startTrack(p11.page, 'spa');
+  const sl = await p11.page.evaluate(() => { const g = window.__game, o = {}; Core.TX.cv = 6; g.onAction('restart'); g.pause(); const R = g.race, P = R.player;
+    for (const c of R.cars) { c.locked = true; c.vx = 0; c.vz = 0; c.inThr = 0; c.rpm = 0; }
+    for (let i = 0; i < 16; i++) { g.sim(0.5, true); for (const c of R.cars) { c.vx = 0; c.vz = 0; } }
+    const fx = Math.cos(P.h), fz = Math.sin(P.h), rv = R.cars.filter(c => c !== P && Render.viewOf(c) && Render.viewOf(c).xOn && Render.viewOf(c).det).slice(0, 5);
+    rv.forEach((c, i) => { const f = 9 + 6 * (i >> 1), l = i & 1 ? 1.7 : -1.7; c.place(P.x + fx * f - fz * l, P.z + fz * f + fx * l, P.h); c.y = c.py = P.y; c.roadY = P.roadY; });
+    for (const c of R.cars) if (c !== P && rv.indexOf(c) < 0) { c.place(P.x - fx * 400, P.z - fz * 400, P.h); }
+    const now = performance.now.bind(performance), t0 = now(); performance.now = () => t0 + (now() - t0) * 1000;
+    Render.resetCam(); const fr = () => Render.frame(1 / 60, 1, P, 'chase', {}); fr(); fr();
+    for (const c of rv) Core.applyDamage(c, 0.15, c.m.len / 2, 0);
+    o.f = rv.map(() => 0); for (let i = 1; i <= 60 && o.f.includes(0); i++) { fr(); rv.forEach((c, k) => { if (!o.f[k] && !(c.dents || []).length) o.f[k] = i; }); }
+    o.log = rv.map(c => (Render.viewOf(c).dLog || []).length); o.ids = rv.map(c => c.m.id).join(','); return o; });
+  T.check('11. five knocked at once on a slow machine: the k-th one\'s dents by the 4 + k-th frame', sl.f.length === 5 && sl.log.every(n => n > 0) && [...sl.f].sort((x, y) => x - y).every((f, k) => f > 0 && f <= 5 + k), `frames ${sl.f} (${sl.ids}), dents ${sl.log}`);
+  T.check('11. no page errors', !p11.errors.length, p11.errors.slice(0, 2).join(' | '));
   T.check('no page errors', !errors.length, errors.slice(0, 3).join(' | '));
 } finally { await browser.close(); await srv.close(); }
 T.done();
