@@ -1021,13 +1021,18 @@
     scen.addTo(sceneryGroup, matV, true, true);
     {   /* trodden paths: along the road a few metres behind the barrier, in stretches, and now and then one away from it across the open ground;
            four points across, the outer two in the ground's colour, so the path fades into it (docs/proge/luanda.md, »Krog 7«) */
-      const prosto = (x, z) => !inSR(x, z, 1) && !naTlaku(x, z) && !excludedR(x, z) && seaD(x, z) < -3 && nrDist(x, z) > 2.2, PES = [0.98, 0.9, 0.77];
+      // (the pieces of OSM's pavement that js/world-realizem7.js lays after this builder, behind the right barrier at ~1577-1612 m: their middles; no path over them)
+      const PLOSCE = [[778, -1453.5], [776.4, -1455.9], [776.9, -1449], [775.2, -1451.5], [760.5, -1480.8], [758.9, -1483.3], [760, -1473.5], [758.4, -1476], [756.7, -1478.4]];
+      const prosto = (x, z) => !inSR(x, z, 1) && !naTlaku(x, z) && !excludedR(x, z) && seaD(x, z) < -3 && nrDist(x, z) > 2.2 && parkW(x, z) < 0.05 && !PLOSCE.some(([a, b]) => Math.hypot(x - a, z - b) < 3.2), PES = [0.98, 0.9, 0.77];
       const steza = (tocke, sir, moc) => {
-        let pr = null; const n = tocke.length;
+        // (dl: how many points on to the nearest end or to the nearest place where no path goes: the path fades out there too, no straight-cut end)
+        const n = tocke.length, dl = tocke.map(([x, z], k) => prosto(x, z) ? Math.min(k, n - 1 - k) : -1); let pr = null;
+        for (let k = 1; k < n; k++) dl[k] = Math.min(dl[k], dl[k - 1] < 0 ? 0 : dl[k - 1] + 1);
+        for (let k = n - 2; k >= 0; k--) dl[k] = Math.min(dl[k], dl[k + 1] < 0 ? 0 : dl[k + 1] + 1);
         for (let k = 0; k < n; k++) {
           const [x, z] = tocke[k], a = tocke[Math.max(0, k - 1)], b = tocke[Math.min(n - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ox = -(b[1] - a[1]) / l, oz = (b[0] - a[0]) / l;
-          if (!prosto(x, z)) { pr = null; continue; }
-          const w = sir * (0.8 + crH(x, z, 175) * 0.4), kon = Math.min(1, k / 3, (n - 1 - k) / 3), m = moc * kon * (0.75 + crH(x, z, 176) * 0.25);
+          if (dl[k] < 0) { pr = null; continue; }
+          const w = sir * (0.8 + crH(x, z, 175) * 0.4), kon = Math.min(1, dl[k] / 3), m = moc * kon * (0.75 + crH(x, z, 176) * 0.25);
           const v = [-1, -0.45, 0.45, 1].map((o, j) => { const px = x + ox * w * o, pz = z + oz * w * o, c = barvaTla ? barvaTla(px, pz) : gCol(px, pz); return { p: [px, nrGround(px, pz) + 0.05, pz], c: j === 1 || j === 2 ? c.map((q, i) => lerp(q, PES[i], m)) : c }; });
           if (pr) { for (let j = 0; j < 3; j++) { const q = [pr[j], v[j], v[j + 1], pr[j + 1]]; tla.get(x, z).quadUp(...q.map(e => e.p), q.map(e => e.c), q.map(e => uvT(e.p))); } nStez += Math.hypot(x - pr.x, z - pr.z); }
           pr = v; pr.x = x; pr.z = z;
