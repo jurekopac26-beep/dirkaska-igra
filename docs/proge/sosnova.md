@@ -84,7 +84,7 @@ Viri so isti kot v prvem krogu (OSM, model višine krošenj Meta in WRI, shranje
 
 ## Popis razlik, tretji krog: svetloba, sence, drobni detajli (27. 12. 2026)
 
-Nov vir ni dodan; odprtih fotografij za primerjavo še vedno ni bilo mogoče prenesti. Oblika proge, višine, širine, fizika in klici risanja ostajajo, kakor so bili.
+Nov vir ni dodan; odprtih fotografij za primerjavo še vedno ni bilo mogoče prenesti. Oblika proge, višine, širine in fizika ostajajo, kakor so bili.
 
 | Kaj | V resnici (vir) | Drugi krog | Zdaj |
 | --- | --- | --- | --- |
@@ -94,4 +94,18 @@ Nov vir ni dodan; odprtih fotografij za primerjavo še vedno ni bilo mogoče pre
 | Senca ob vznožju stavb in stebrov | tlorisi OSM | samo gola zemlja | mehka senca okrog vsakega tlorisa, širina po velikosti (0,4–1,6 m) |
 | Asfalt dirkališča | noben vir ne pokaže površine | enotna modrosiva | obledele in temnejše lise, zanesen prah, zrno od blizu (domneva) |
 
-Sence ob vznožju so v isti mreži in istem materialu kot mehka zemlja, zato ne dodajo nobenega klica risanja.
+Sence ob vznožju so v isti mreži in istem materialu kot mehka zemlja, zato same ne dodajo klica risanja.
+
+**Meritve (isti stroj, 844 × 390, NIZKA, stoječ avto, programsko risanje brez grafične kartice, mediana 21 sličic; prej → zdaj):**
+
+| Mesto | Čas sličice (ms) | Klici | Oglišča (tisoč) |
+| --- | --- | --- | --- |
+| 550 m | 550 → 548 | 116 → 118 | 351 → 380 |
+| 1.000 m | 509 → 476 | 131 → 132 | 420 → 442 |
+| 1.120 m | 503 → 527 | 126 → 129 | 428 → 436 |
+| 1.660 m | 539 → 539 | 195 → 195 | 518 → 551 |
+
+Med vožnjo (`tests/browser/perf.test.mjs`): povprečno 194 klicev (največ 230) in 506 tisoč oglišč (največ 618 tisoč), v meji. Klicev je ponekod nekaj več, ker daljše sence zajamejo več predmetov.
+
+**Za skupne datoteke (tretji krog):** prosti skladi gum ob robu nimajo sence ob tleh, ker jih `js/world-rbring.js` postavi šele po kavlju proge; odprte točke drugega kroga ostajajo.
+
