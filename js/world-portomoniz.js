@@ -147,6 +147,7 @@
   let AT = null;
   // the picture, 4 x 4 cells: r = tone, g = how solid (the leaves' cut and their shadow's), b = hue (0 brown twig, 0.5 the plant's own green, 1 a
   // yellow young leaf or a dry blade); what is empty has the mean tone, so nothing dark bleeds into the edges
+  const aniso = (t, n) => { const k = LOD.tier === 0 ? 1 : n; if (t.anisotropy !== k) { t.anisotropy = k; t.needsUpdate = true; } };   // (NIZKA: one tap a look-up)
   function atlasTex() {
     if (AT) return AT;
     const c = document.createElement('canvas'), R = rng(6121), PI = Math.PI; c.width = c.height = AN;
@@ -218,7 +219,7 @@
       for (let i = 0; i < n; i++) { const a = i / n * TAU + g * 0.3; leaf(px, py, a, l, l * 0.62, (0.5 + g * 0.15) * rr(0.9, 1.1), 0.6 + g * 0.08); } } });
     // bark, solid: pale, in long strips
     into(3, 3, () => { x.fillStyle = col(0.62, 1, 0.5); x.fillRect(0, 0, AC, AC); for (let k = 0; k < 150; k++) { const px = rr(0, AC), py = rr(-60, AC), L = rr(40, 170); line([px, py, px + rr(-5, 5), py + L * 0.5, px + rr(-7, 7), py + L], rr(1.5, 7), rr(0.42, 0.82), R() < 0.2 ? 0.16 : 0.5); } });
-    AT = new THREE.CanvasTexture(c); AT.name = 'pmAtlas'; AT.anisotropy = 2; return AT;
+    AT = new THREE.CanvasTexture(c); AT.name = 'pmAtlas'; aniso(AT, 2); return AT;
   }
   // the plant's shape in metres (w, h: one unit of its instances' scales in the middle of their sizes); every corner lit as a part of the crown
   // the levels of a plant's shape above NIZKA (which has the shared builder's own): by its index, n = how many of its indices draw it in full, f = how many after them
@@ -396,15 +397,17 @@
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vPmU;\nvarying vec3 vPmP;').replace('#include <project_vertex>', '#include <project_vertex>\nvPmU = uv; vPmP = mvPosition.xyz;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D pmAt;\nvarying vec2 vPmU;\nvarying vec3 vPmP;')
         .replace('#include <color_fragment>', ['#include <color_fragment>',
+          ...(LOD.tier === 0 ? [   // (NIZKA: the gaps are thrown away at once, a plain edge, no fading)
+            'vec4 pmT = texture2D( pmAt, vPmU ); vec2 pmX = fwidth( vPmU ) * ' + AN.toFixed(1) + '; float pmL = max( 0.0, 0.5 * log2( max( dot( pmX, pmX ), 1e-6 ) ) ); if ( pmT.g * ( 1.0 + 0.28 * pmL ) < 0.5 ) discard;'] : [
           'vec4 pmT = texture2D( pmAt, vPmU ); vec2 pmX = dFdx( vPmU ) * ' + AN.toFixed(1) + ', pmY = dFdy( vPmU ) * ' + AN.toFixed(1) + ';',
           'float pmL = max( 0.0, 0.5 * log2( max( dot( pmX, pmX ), dot( pmY, pmY ) ) ) ), pmA = pmT.g * ( 1.0 + 0.28 * pmL );',
           'vec3 pmN = normalize( cross( dFdx( vPmP ), dFdy( vPmP ) ) ); if ( pmT.g < 0.995 || pmA > 1.2 ) pmA *= smoothstep( 0.05, 0.3, abs( dot( pmN, normalize( vPmP ) ) ) );',   // (a card seen from its edge fades, so none stands out as a blade)
-          'pmA = clamp( ( pmA - 0.5 ) / max( fwidth( pmA ), 0.001 ) + 0.5, 0.0, 1.0 ); if ( pmA < 0.2 ) discard; diffuseColor.a = pmA;',
+          'pmA = clamp( ( pmA - 0.5 ) / max( fwidth( pmA ), 0.001 ) + 0.5, 0.0, 1.0 ); if ( pmA < 0.2 ) discard; diffuseColor.a = pmA;']),
           'diffuseColor.rgb *= clamp( 1.0 + ( pmT.r / ' + AMEAN.toFixed(3) + ' - 1.0 ) * ( 1.0 + 0.24 * pmL ), 0.3, 1.5 ) * ( pmT.b < 0.5 ? mix( vec3( 1.5, 0.98, 0.72 ), vec3( 1.0 ), pmT.b * 2.0 ) : mix( vec3( 1.0 ), vec3( 1.5, 1.22, 0.7 ), pmT.b * 2.0 - 1.0 ) );'].join('\n'))
         .replace('reflectedLight.indirectDiffuse += ( gl_FrontFacing ) ? vIndirectFront : vIndirectBack;', 'reflectedLight.indirectDiffuse += max( vIndirectFront, vIndirectBack ) * 1.25;\n#if NUM_DIR_LIGHTS > 0\n  reflectedLight.indirectDiffuse += directionalLights[ 0 ].color * vec3( 0.86, 0.84, 0.52 );\n#endif')
         .replace('reflectedLight.directDiffuse = ( gl_FrontFacing ) ? vLightFront : vLightBack;', 'reflectedLight.directDiffuse = vLightFront + vLightBack * 0.28;');
     };
-    m.extensions = { derivatives: true }; m.alphaToCoverage = true; m.customProgramCacheKey = () => 'ouCut-pmT3'; m.name = 'pmTree'; return m;
+    m.extensions = { derivatives: true }; m.alphaToCoverage = LOD.tier > 0; m.customProgramCacheKey = () => 'ouCut-pmT4-' + (LOD.tier > 0 ? 1 : 0); m.name = 'pmTree'; return m;
   }
   /* the leaves on the crowns' soft clumps: sprays of leaves with dark gaps between them, 2.8 m a tile, laid on each clump from its own side; the
      clump's rim is ragged (what is gap in the picture is left out there). r = tone, b = how solid (this build's own materials only; a trunk or
@@ -521,7 +524,7 @@
       band(768, 1024, tone(0.6), () => {   // (rows of rounded tiles running down the slope, each row's edge over the next one)
         const nU = 18, w = W / nU; for (let r = 0; r < 8; r++) for (let k = 0; k < nU; k++) { const q = 0.84 + R() * 0.16, t = (R() - 0.5) * 0.08, y = 768 + r * 32; for (let p = 0; p < 7; p++) { x.fillStyle = tone(q * (0.5 + 0.5 * Math.pow(Math.sin((p + 0.5) / 7 * Math.PI), 0.7)), 1, t); x.fillRect(k * w + p * w / 7, y, w / 7 + 1, 33); } x.fillStyle = tone(0.12, 0.5); x.fillRect(k * w + w * 0.12, y + 29, w * 0.76, 3); x.fillStyle = tone(1, 0.25); x.fillRect(k * w + w * 0.2, y, w * 0.6, 3); }
       });
-      KT = new THREE.CanvasTexture(c); KT.wrapS = THREE.RepeatWrapping; KT.anisotropy = 4;
+      KT = new THREE.CanvasTexture(c); KT.wrapS = THREE.RepeatWrapping; aniso(KT, 4);
     }
     out.ownTex.push(KT); return KT;
   }
@@ -554,7 +557,7 @@
       for (let k = 0; k < 90; k++) { const [u, v, P] = ST[Math.floor(R() * ST.length)], q = P[Math.floor(R() * 14)]; stone(u + q[0], v + q[1], 13 + R() * 17, 10 + R() * 12, 0.3 + R() * 0.2); }
       for (let k = 0; k < 1500; k++) { const [u, v, P] = ST[Math.floor(R() * ST.length)], q = P[Math.floor(R() * 14)], a = u + q[0], b = v + q[1], r = 2.5 + R() * R() * 11, t = 0.35 + R() * 0.5, C = [58 + R() * 34, 76 + R() * 30, 34 + R() * 16]; if (Math.sin(a / S * TAU * 2 + 1) + Math.sin(b / S * TAU + 2.2) + R() * 1.5 < 0.75) continue; tile(a, b, r * 2, () => { x.fillStyle = rgb(C, 1, t); x.beginPath(); x.ellipse(0, 0, r * 1.5, r, 0, 0, TAU); x.fill(); }); }
       for (let k = 0; k < 30; k++) { const u = R() * S, v = R() * S, w = 10 + R() * 40, L = 160 + R() * 460, q = R() < 0.24 ? [204, 198, 182] : [18, 20, 17], a = 0.05 + R() * 0.05, j = Array.from({ length: 6 }, R); tile(u, v, L, () => { x.fillStyle = rgb(q, 1, a); j.forEach((e, m) => x.fillRect(-w * (1 - m * 0.15) / 2 + (e - 0.5) * 8, 0, w * (1 - m * 0.15), L * (1 - m * 0.13 * (0.6 + e)))); }); }
-      WT = new THREE.CanvasTexture(c); WT.wrapS = WT.wrapT = THREE.RepeatWrapping; WT.repeat.set(0.5, 0.5); WT.anisotropy = 8;
+      WT = new THREE.CanvasTexture(c); WT.wrapS = WT.wrapT = THREE.RepeatWrapping; WT.repeat.set(0.5, 0.5); aniso(WT, 8);
     }
     out.ownTex.push(WT); return WT;
   }
@@ -634,8 +637,8 @@
         const px = R() * S, py = R() * S, r = 5 + R() * 9, n = 5 + Math.floor(R() * 4), a0 = R() * TAU, v = 0.55 + R() * 0.4, W = []; for (let i = 0; i < n; i++) W.push([a0 + i / n * TAU + (R() - 0.5) * 0.4, r * (0.75 + R() * 0.4), v * (0.8 + R() * 0.4)]);
         wrap(px, py, 20, (X, Y) => { x.fillStyle = tone(0.4, 0.34, 0.06, 0.3); x.beginPath(); x.arc(X + 1, Y + 2, r * 0.9, 0, TAU); x.fill(); for (const [a, l, w] of W) { x.fillStyle = tone(w, 0.47, 0); x.beginPath(); x.ellipse(X + Math.cos(a) * l * 0.55, Y + Math.sin(a) * l * 0.55, l * 0.5, l * 0.24, a, 0, TAU); x.fill(); } });
       }
-      GT = new THREE.CanvasTexture(c); GT.wrapS = GT.wrapT = THREE.RepeatWrapping; GT.anisotropy = 4;
-    }
+      GT = new THREE.CanvasTexture(c); GT.wrapS = GT.wrapT = THREE.RepeatWrapping; }
+    aniso(GT, 4);
     out.ownTex.push(GT); return GT;
   }
   /* ---- a cut face of basalt, 16 m a tile: flows of dark blocky rock 2 to 3 m thick lying on one another, thin reddish tuff and clinker between
@@ -679,7 +682,7 @@
         while (px < S) { const w = rr(26, 150), long = 0.35 + R(), n = Math.round(w / 9); for (let k = 0; k < n; k++) { const u = R(), qx = px + u * w; strand(qx, edge(j, qx) + rr(-14, 4), rr(16, 100) * long * Math.sin(u * Math.PI), v); } for (let k = 0; k < w / 20; k++) { const qx = px + R() * w; tuft(qx, edge(j, qx) - rr(0, 10), rr(12, 30), 8, v); } px += w + rr(10, 120); } }
       for (let k = 0; k < 74; k++) { const px = R() * S, py = R() * S, r = rr(11, 27), n = 5 + Math.floor(R() * 4); for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i / (n - 1) - 0.5) * 3, v = rr(0.45, 0.9), h = rr(0.2, 0.7); for (let d = 0.15; d < 1; d += 0.14) { const fx = px + Math.cos(a) * r * d, fy = py + Math.sin(a) * r * d + r * d * d * 0.55; leaf(fx, fy, a + 1.25, r * 0.36 * (1.1 - d), 1.7, v, h); leaf(fx, fy, a - 1.25, r * 0.36 * (1.1 - d), 1.7, v * 0.8, h); } } }   // (ferns)
       for (let k = 0; k < 64; k++) { const px = R() * S, py = R() * S, r = rr(5, 12); for (let t = 0; t < 3; t++) for (let i = 0; i < 11; i++) leaf(px, py, i / 11 * TAU + t * 0.3, r * (1 - t * 0.28), r * 0.2, [0.5, 0.74, 0.98][t] * rr(0.88, 1.1), 0.55 + t * 0.18); }   // (aeonium)
-      RT = new THREE.CanvasTexture(c); RT.wrapS = RT.wrapT = THREE.RepeatWrapping; RT.anisotropy = 4;
+      RT = new THREE.CanvasTexture(c); RT.wrapS = RT.wrapT = THREE.RepeatWrapping; aniso(RT, 4);
     }
     if (!out.ownTex.includes(RT)) out.ownTex.push(RT); return RT;
   }
@@ -687,18 +690,22 @@
   // free of snow): past about 40 degrees the earth shows, then the basalt of the cut face, in patches some metres across with a ragged edge; seen from the
   // side, the flows level across the whole slope. pmBo: what the sunny ground before a steep face throws back on it, most where the face is turned from the
   // sun; it comes and goes with the sun's own colour, so in the rain there is none
+  // LOD.tier 0 (NIZKA) reads far fewer pictures here: the clumps, the patches and the edge of the rock all come from one look-up (pmM), the rock from the side
+  // the face looks to most, no relief (the ground is half of the screen: with every look-up a frame there took twice as long)
+  const SIDE = 'abs( pmNw.x ) / ( abs( pmNw.x ) + abs( pmNw.z ) + 1e-4 )', LOW = () => LOD.tier === 0;
   const BANK = (n, y, t, w) => [
     '    vec3 pmNw = ' + n + '; float pmSl = 1.0 - pmNw.y;',
-    '    float pmK = ( pmSl - 0.3 ) * 4.0 + ( texture2D( map, vUv * 0.16 + vec2( 0.57, 0.23 ), 3.5 ).b - 0.3 ) * 1.6 + ( 0.42 - ' + t + '.g ) * 0.9;',
+    '    float pmK = ( pmSl - 0.3 ) * 4.0 + ( ' + (LOW() ? 'pmM.b * 0.8 + 0.06' : 'texture2D( map, vUv * 0.16 + vec2( 0.57, 0.23 ), 3.5 ).b') + ' - 0.3 ) * 1.6 + ( 0.42 - ' + t + '.g ) * 0.9;',
     '    vec3 pmLc = vec3( 0.0 ); float pmLs = 0.0;',
     '    #if NUM_DIR_LIGHTS > 0', '    ' + SUNC, '    vec3 pmLw = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz;',
     '    pmBo = pmLc * mix( vec3( 0.46, 0.38, 0.12 ), vec3( 2.75, 2.62, 2.2 ), smoothstep( 0.03, 0.36, pmSl ) ); pmSu = clamp( dot( pmNw, pmLw ) * 1.6, 0.0, 1.0 );', '    #endif',
     '    pmAm = mix( mix( vec3( 1.08, 1.07, 1.02 ), vec3( 1.2, 1.1, 0.8 ), smoothstep( 0.2, 0.9, pmLs ) ), vec3( 1.85, 1.75, 1.6 ), smoothstep( 0.08, 0.4, pmSl ) );',
     '    float pmG = smoothstep( 0.14, 0.32, pmSl );', '    if ( pmG > 0.0 ) {',
+    LOW() ? '      vec3 pmV = ' + t + '.rgb;' :
     '      vec3 pmV = mix( texture2D( map, vec2( vUv.x, ' + y + ' * 0.1 ) ).rgb, texture2D( map, vec2( vUv.y, ' + y + ' * 0.1 ) ).rgb, smoothstep( 0.4, 0.6, abs( pmNw.x ) / ( abs( pmNw.x ) + abs( pmNw.z ) + 1e-4 ) ) );',
     '      diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( 0.235, 0.335, 0.135 ), vec3( 0.39, 0.415, 0.2 ), smoothstep( 0.12, 0.42, pmQ + ( pmV.g - 0.5 ) * 0.2 ) ) * ( 0.02 + 1.53 * pmV.r ), pmG * ' + w + ' );', '    }',
     '    if ( pmK > -0.4 ) {',
-    '      float pmY = ' + y + ' * 0.0625 + pmQ * 0.3; vec3 pmF = mix( texture2D( pmRk, vec2( vUv.x * 0.625, pmY ) ).rgb, texture2D( pmRk, vec2( vUv.y * 0.625 + 0.37, pmY ) ).rgb, smoothstep( 0.4, 0.6, abs( pmNw.x ) / ( abs( pmNw.x ) + abs( pmNw.z ) + 1e-4 ) ) );',
+    '      float pmY = ' + y + ' * 0.0625 + pmQ * 0.3; vec3 pmF = ' + (LOW() ? 'texture2D( pmRk, vec2( ' + SIDE + ' < 0.5 ? vUv.x * 0.625 : vUv.y * 0.625 + 0.37, pmY ) ).rgb;' : 'mix( texture2D( pmRk, vec2( vUv.x * 0.625, pmY ) ).rgb, texture2D( pmRk, vec2( vUv.y * 0.625 + 0.37, pmY ) ).rgb, smoothstep( 0.4, 0.6, ' + SIDE + ' ) );'),
     '      vec3 pmC = mix( mix( vec3( 0.36, 0.365, 0.37 ), vec3( 0.42, 0.4, 0.365 ), smoothstep( 0.05, 0.45, pmF.g ) ), vec3( 0.475, 0.41, 0.32 ), smoothstep( 0.5, 0.95, pmF.g ) ) * ( 0.3 + 1.75 * pmF.r );',
     '      pmC = mix( pmC, mix( vec3( 0.225, 0.305, 0.155 ), vec3( 0.345, 0.4, 0.205 ), pmF.g ) * ( 0.28 + 1.5 * pmF.r ), smoothstep( 0.35, 0.65, pmF.b ) );',
     '      diffuseColor.rgb = mix( diffuseColor.rgb, ' + vec(EARTH) + ' * ( 0.3 + ' + t + '.r ), 0.75 * smoothstep( -0.4, 0.0, pmK ) * ' + w + ' );',
@@ -708,23 +715,31 @@
   // the grass is not one height: clumps 0.3-1 m across, light on the sun's side and dark behind, and patches some metres wide, dry and pale or lush and dark (w: how much
   // of it, 0 on bare rock). LOD.tier 0 leaves out the light side (a look-up less)
   const TURN = 'mat2( 0.8, 0.6, -0.6, 0.8 )', CLUMP = (w) => [
-    '  { vec2 pmU = ' + TURN + ' * vUv * 0.34 + vec2( 0.37, 0.11 ); float pmH = texture2D( map, pmU, 1.6 ).r, pmP = texture2D( map, vUv * 0.083 + vec2( 0.77, 0.35 ), 3.0 ).b, pmR = 0.0;',
+    LOW() ? '  { float pmH = pmM.r, pmP = pmM.b, pmR = 0.0;' : '  { vec2 pmU = ' + TURN + ' * vUv * 0.34 + vec2( 0.37, 0.11 ); float pmH = texture2D( map, pmU, 1.6 ).r, pmP = texture2D( map, vUv * 0.083 + vec2( 0.77, 0.35 ), 3.0 ).b, pmR = 0.0;',
     ...(LOD.tier > 0 ? ['    #if NUM_DIR_LIGHTS > 0', '    vec3 pmD = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz;', '    pmR = pmH - texture2D( map, pmU + ' + TURN + ' * normalize( vec2( pmD.x, -pmD.z ) + 1e-4 ) * 0.0065, 1.6 ).r;', '    #endif'] : []),
     '    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 1.03, 1.0, 0.97 ), vec3( 0.66, 0.8, 0.74 ), smoothstep( 0.02, 0.34, pmP ) ) * clamp( 1.0 + ( pmH - ' + GMEAN.toFixed(3) + ' ) * 0.9 + pmR * 1.1, 0.5, 1.5 ), ' + w + ' ); }'].join('\n');
+  const PMM = () => (LOW() ? ' vec4 pmM = texture2D( map, vUv * 0.113 + vec2( 0.31, 0.57 ), 3.2 );' : ''), PMQ = () => (LOW() ? 'pmQ = pmM.b' : 'pmQ = texture2D( map, vUv * 0.047 + vec2( 0.13, 0.71 ), 5.5 ).b');
   function ground(m, out) {   // (m: this build's own ground material, js/world-pikes.js pkGroundMat; the shared shader first, then the picture's own mean and the colour of the earth)
     const M = API.pkGMean, k = M / (GMEAN * (0.45 + 0.55 * GMEAN / M)), ks = M / (0.75 * GMEAN + 0.25 * M), first = m.onBeforeCompile, at = '  #if NUM_DIR_LIGHTS > 0\n    vec3 pkL';
     m.map = groundTex(out); rockTex(out);
+    const low = (f) => {   // (NIZKA: the shared shader's own look-ups too)
+      for (const [a, b] of [['vec4 pkT = texture2D( map, vUv );', 'vec4 pkT = texture2D( map, vUv );' + PMM()], ['texture2D( map, vUv * 0.173 + vec2( 0.31, 0.57 ) ).r', 'pmM.r'],
+        ['mix( texture2D( map, vec2( vUv.x * 0.45, vPkY * 0.16 ) ).r, texture2D( map, vec2( vUv.y * 0.45 + 0.5, vPkY * 0.16 ) ).r, pkWx )', 'pkT.r'], ['pkT.g - texture2D( map, vUv + pkO / max( pkOl, 1e-3 ) * 0.008 ).g', '( pkT.g - 0.43 ) * 0.7']]) {
+        if (!f.includes(a)) throw new Error('portomoniz: ground shader, low'); f = f.replace(a, b);
+      }
+      return f;
+    };
     m.onBeforeCompile = (sh, r) => {
-      first(sh, r); sh.uniforms.pmRk = { value: RT };
+      first(sh, r); if (LOW()) sh.fragmentShader = low(sh.fragmentShader); sh.uniforms.pmRk = { value: RT };
       const F = sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D pmRk;').replace('float pkE = 0.0,', 'vec3 pmBo = vec3( 0.0 ); float pmSu = 0.0, pkE = 0.0, ').replace(at, [
-        '  float pmQ = texture2D( map, vUv * 0.047 + vec2( 0.13, 0.71 ), 5.5 ).b, pmB = pkT.b * ( 1.0 - pkSt ) * ( 1.0 - pkSc ) * smoothstep( 0.1, 0.24, pmQ ); vec3 pmAm = vec3( 1.0 );',   // (the bare patches come in groups: as PATCHY)
+        '  float ' + PMQ() + ', pmB = pkT.b * ( 1.0 - pkSt ) * ( 1.0 - pkSc ) * smoothstep( 0.1, 0.24, pmQ ); vec3 pmAm = vec3( 1.0 );',   // (the bare patches come in groups: as PATCHY)
         '  diffuseColor.rgb *= mix( mix( ' + k.toFixed(3) + ', ' + ks.toFixed(3) + ', pkSt ), 1.0, pkSc );',
         CLUMP('( 1.0 - pkSt ) * ( 1.0 - pkSc )'), '  diffuseColor.rgb = mix( diffuseColor.rgb, ' + vec(EARTH) + ' * ( 0.35 + pkT.r ), pmB );',
         '  if ( pkSc < 0.5 ) {', BANK('normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz )', 'vPkY', 'pkT', '( 1.0 - pkW )'),
         '  }'].join('\n') + '\n' + at).replace(...BLIT).replace(/\* getShadowMask\(\)/g, '* pmSh');
       if (!/pmAm \+ pmBo/.test(F) || !/\* pmSh/.test(F)) throw new Error('portomoniz: ground shader');
     };
-    m.customProgramCacheKey = () => 'pkGround3-pm9-' + (LOD.tier > 0 ? 1 : 0); m.needsUpdate = true;
+    m.customProgramCacheKey = () => 'pkGround3-pm10-' + (LOD.tier > 0 ? 1 : 0); m.needsUpdate = true;
   }
   // the strip between the asphalt and the barrier and the banks beside it (this build's own material, js/world-prelaz.js gMat): the same picture at the
   // same scale and place, so the grass runs on from the slope to the road; the relief towards the sun as on the slopes, a little less bare earth
@@ -735,22 +750,22 @@
       sh.uniforms.pmRk = { value: RT };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPmN;\nvarying float vPmY;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPmN = objectNormal; vPmY = position.y;');
       const F = sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D pmRk;\nvarying vec3 vPmN;\nvarying float vPmY;').replace('#include <map_fragment>', [
-        'vec4 pmT = texture2D( map, vUv ); float pmE = 0.0, pmSu = 0.0, pmQ = texture2D( map, vUv * 0.047 + vec2( 0.13, 0.71 ), 5.5 ).b; vec3 pmAm = vec3( 1.0 ); vec3 pmBo = vec3( 0.0 );',
-        'diffuseColor.rgb *= pmT.r * mix( 1.0, texture2D( map, vUv * 0.173 + vec2( 0.31, 0.57 ) ).r / ' + g + ', 0.55 ) * ' + (GRIT / GMEAN).toFixed(3) + ';',
+        'vec4 pmT = texture2D( map, vUv );' + PMM() + ' float pmE = 0.0, pmSu = 0.0, ' + PMQ() + '; vec3 pmAm = vec3( 1.0 ); vec3 pmBo = vec3( 0.0 );',
+        'diffuseColor.rgb *= pmT.r * mix( 1.0, ' + (LOW() ? 'pmM' : 'texture2D( map, vUv * 0.173 + vec2( 0.31, 0.57 ) )') + '.r / ' + g + ', 0.55 ) * ' + (GRIT / GMEAN).toFixed(3) + ';',
         'float pmS = smoothstep( 0.008, 0.03, vColor.r - vColor.g ) * smoothstep( 0.3, 0.45, vColor.r );', CLUMP('1.0 - 0.7 * pmS'), 'diffuseColor.rgb = mix( diffuseColor.rgb, ' + vec(EARTH) + ' * ( 0.35 + pmT.r ), pmT.b * 0.9' + PATCHY + ' );',
         '{', BANK('normalize( vPmN )', 'vPmY', 'pmT', '1.0'), '}',
         '#if NUM_DIR_LIGHTS > 0',
         '  vec3 pmL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; vec2 pmO = vec2( pmL.x, -pmL.z ); float pmOl = length( pmO );',
-        '  pmE = ( pmT.g - texture2D( map, vUv + pmO / max( pmOl, 1e-3 ) * 0.008 ).g ) * 1.6 * min( pmOl / max( pmL.y, 0.2 ), 2.5 );',
+        '  pmE = ( ' + (LOW() ? '( pmT.g - 0.43 ) * 0.7' : 'pmT.g - texture2D( map, vUv + pmO / max( pmOl, 1e-3 ) * 0.008 ).g') + ' ) * 1.6 * min( pmOl / max( pmL.y, 0.2 ), 2.5 );',
         '#endif'].join('\n'))
         .replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + pmE, 0.4, 1.7 );')
         .replace('#include <color_fragment>', [   // (the strip on top of a retaining wall is stone-coloured in the shared builder: grass has come up through most of its gravel)
           '#include <color_fragment>', 'if ( pmS > 0.0 ) {',
-          '  float pmC = 1.0 - smoothstep( 0.1, 0.42, texture2D( map, vUv * 0.27 + vec2( 0.19, 0.43 ), 2.2 ).b + ( 0.45 - pmT.g ) * 1.1 );',
+          '  float pmC = 1.0 - smoothstep( 0.1, 0.42, ' + (LOW() ? 'pmM' : 'texture2D( map, vUv * 0.27 + vec2( 0.19, 0.43 ), 2.2 )') + '.b + ( 0.45 - pmT.g ) * 1.1 );',
           '  diffuseColor.rgb *= mix( vec3( 1.0 ), ' + vec(LOOK.grass) + ' * 1.1 / max( vColor.rgb, vec3( 0.05 ) ), pmS * pmC ); }'].join('\n')).replace(...BLIT).replace(/\* getShadowMask\(\)/g, '* pmSh');
       if (!/pmAm \+ pmBo/.test(F) || !/\* pmSh/.test(F)) throw new Error('portomoniz: verge shader');
     };
-    m.customProgramCacheKey = () => 'vrGrit-pm9-' + (LOD.tier > 0 ? 1 : 0); m.needsUpdate = true;
+    m.customProgramCacheKey = () => 'vrGrit-pm10-' + (LOD.tier > 0 ? 1 : 0); m.needsUpdate = true;
   }
 
   // the grass is not one green: lush patches and dry ones, 13 to 34 m across, on the slopes and along the road alike (rock and earth keep their
@@ -980,7 +995,7 @@
       }
       const c = C.getImageData(0, 0, W, H).data, a = A.getImageData(0, 0, W, H).data, D = new Uint8Array(W * H * 4);   // (as plain numbers: a canvas would lose the colour where the cover is nil, and the edges would turn dark)
       for (let y = 0, q = 0; y < H; y++) { const m = (y % h + 0.5) / h, f = Math.min(1, m / 0.05, (1 - m) / 0.12); for (let u = 0; u < W; u++, q += 4) { const l = c[q] * 0.3 + c[q + 1] * 0.59 + c[q + 2] * 0.11; for (let j = 0; j < 3; j++) D[q + j] = clamp(l + (c[q + j] - l) * 0.8, 0, 255); D[q + 3] = a[q] * f; } }
-      ET = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); ET.wrapS = THREE.RepeatWrapping; ET.magFilter = THREE.LinearFilter; ET.minFilter = THREE.LinearMipmapLinearFilter; ET.generateMipmaps = true; ET.anisotropy = 8; ET.needsUpdate = true;
+      ET = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); ET.wrapS = THREE.RepeatWrapping; ET.magFilter = THREE.LinearFilter; ET.minFilter = THREE.LinearMipmapLinearFilter; ET.generateMipmaps = true; aniso(ET, 8); ET.needsUpdate = true;
     }
     out.ownTex.push(ET); return ET;
   }
