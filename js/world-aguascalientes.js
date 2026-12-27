@@ -227,7 +227,7 @@
       }
       exclPush(mx, mz, 9); CR.exclAdd(mx, mz, 7);
     }
-    agHalls(K); agRibnik(K); agCrte(K); agStik(K); agPas(K); agMreza(K); agTlak(K); agZaplate(K);
+    agHalls(K); agRibnik(K); agCrte(K); agStik(K); agPas(K); agMreza(K); agTlak(K); agSence(K); agZaplate(K);
     if (World.ext.aguascalientesDan) World.ext.aguascalientesDan(K);   // (the race day: js/world-aguascalientes-dan.js)
   }
   // the industrial estates north and east of the circuit (def.sk.ind, tools/aguascalientes/build.py: OSM's landuse=industrial where ESA
@@ -262,14 +262,14 @@
     m.receiveShadow = true; root.add(m);
   }
   // the infield's roads up to the inner wall: the shared ribbons (LK.pads) are cut square 1.2 m before it and end in a hard edge on the grass.
-  // Here the same asphalt on a 1 m grid as far as the wall, its edges fading into the grass over 1.3 m along the whole of the loops, and a
+  // Here the same asphalt on a 1 m grid as far as the wall, its edges breaking off into a pale dusty shoulder that runs into the grass (27 December), and a
   // closed gate of grey tubes in the wall where they meet it (AG_VRATA). Only to be seen: the strip before the wall stays grass (one draw call)
   function agStik(K) {
     const { root, nrGround, nrNear, scen, atSf, T, hyS } = K, NR = API.NR, pos = [], col = [], uv = [], idx = [], src = root.children.find((m) => m.material && m.material.polygonOffsetFactor === -1 && m.material.polygonOffsetUnits === -2 && m.material.map && m.name !== 'agPas');
     for (const [ov, p] of K.def.pads || []) {
       const hw = ov ? 7 : 5, k = ov ? 1 : 0.74, pts = []; let v = 0;
       for (let j = 0; j + 3 < p.length; j += 2) { const dx = p[j + 2] - p[j], dz = p[j + 3] - p[j + 1], n = Math.max(1, Math.ceil(Math.hypot(dx, dz))); for (let q = j ? 1 : 0; q <= n; q++) pts.push([p[j] + dx * q / n, p[j + 1] + dz * q / n]); }
-      const O = [-hw - 1.3]; for (let o = -hw; o <= hw + 0.01; o += 1) O.push(o); O.push(hw + 1.3);
+      const O = [-hw - 1.3, -hw - 0.3]; for (let o = -hw; o <= hw + 0.01; o += 1) O.push(o); O.push(hw + 0.3, hw + 1.3);
       // (on the pits' levelled ground the shared ribbon is left out: there the whole width too, 6 m past it at both ends)
       const level = (j, nx, nz) => { for (let d = -6; d <= 6; d += 3) { const p = pts[Math.max(0, Math.min(pts.length - 1, j + d))]; for (const o of [-hw, 0, hw]) if (NR.pad(p[0] + nx * o, p[1] + nz * o, 0) !== 0) return true; } return false; };
       let pr = null;
@@ -280,12 +280,13 @@
         if (pr && j < pts.length - 1 && (near ? pr.near && j % 2 : !pr.near && j % 3)) return;
         const free = (o) => { const n = nrNear(x + nx * o, z + nz * o); return n.i < 0 || n.dd >= 0.1; }, ok = near ? O.filter(free) : O; if (!ok.length) { pr = null; return; }
         const cut = (o) => { if (!near || free(o)) return o; let a = o, b = ok.reduce((m, v) => Math.abs(v - o) < Math.abs(m - o) ? v : m); for (let h = 0; h < 7; h++) { const m = (a + b) / 2; if (free(m)) b = m; else a = m; } return b; };   // (the edge follows the wall)
-        const end = Math.min(1, j / 3, (pts.length - 1 - j) / 3), row = { near, at: O.map((o0, q) => {   // (the loose ends fade too)
-          const o = cut(o0), px = x + nx * o, pz = z + nz * o, e = q === 0 || q === O.length - 1, n = nrNear(px, pz);
-          if (!cel && q > 2 && q < O.length - 3) return -1;
+        const end = Math.min(1, j / 3, (pts.length - 1 - j) / 3), wob = [-1, 1].map((d) => agSum(v * 1.9 + d * 40 + hw)), row = { near, at: O.map((o1, q) => {   // (the loose ends fade too)
+          const kr = Math.min(q, O.length - 1 - q), sd = o1 < 0 ? 0 : 1, o0 = kr > 1 ? o1 : o1 + (sd ? 1 : -1) * (wob[sd] - 0.5) * (kr ? 0.45 : 0.9);   // (the shoulder's own wandering line)
+          const o = cut(o0), px = x + nx * o, pz = z + nz * o, e = kr === 0, n = nrNear(px, pz);
+          if (!cel && kr > 3) return -1;
           if (n.i >= 0 && n.dd < 0.05) return -1;
           const w = 0.93 + 0.07 * Math.min(1, Math.abs(o) / hw), kk = k * w;
-          pos.push(px, nrGround(px, pz) + (e ? 0.05 : 0.1), pz); col.push(kk, kk, kk * 1.02, e && o === o0 ? 0 : end); uv.push((o + hw) / 8, v); return pos.length / 3 - 1; }) };
+          pos.push(px, nrGround(px, pz) + (e ? 0.05 : 0.1), pz); if (kr < 2) col.push(1.75, 1.5, 1.12, e ? 0 : 0.85 * end); else col.push(kk, kk, kk * 1.02, end); uv.push((o + hw) / 8, v); return pos.length / 3 - 1; }) };
         if (pr) for (let q = 0; q + 1 < O.length; q++) { const A = pr.at[q], B = pr.at[q + 1], C = row.at[q], D = row.at[q + 1]; if (A < 0 || B < 0 || C < 0 || D < 0) continue; idx.push(A, B, C, B, D, C); }
         pr = row;
       });
@@ -308,6 +309,10 @@
   // the oval's edge (25 December): no grass between the asphalt and the walls. Inside a flat pale apron from the white line to the low wall,
   // outside the last strip up to the concrete wall, dusty with rubber crumbs. It lies on the shared verge (rbVerge's rows, 3 cm over
   // them), so the ground a car drives on stays as it was; left out where the pit lane leaves and joins (its own paving is there)
+  function agRobH(w, bar, up) {   // the edge's height over the asphalt o metres from the axis (up: never under the ground there)
+    const o2 = Math.max(w + 1.8, bar - 0.4), V = [[w, 0], [w + 1.2, -0.04], [o2, up(o2, -0.1)], [bar + 0.8, up(bar + 0.8, -0.16)]];
+    return (o) => { let k = 1; while (k < 3 && o > V[k][0]) k++; const [a, ha] = V[k - 1], [b, hb] = V[k]; return b - a < 0.01 ? hb : ha + (hb - ha) * Math.min(1, Math.max(0, (o - a) / (b - a))); };
+  }
   function agPas(K) {
     const { root, nrGround, T, L } = K, w = T.w, N = T.N, map = K.out.asphaltMat && K.out.asphaltMat.map; if (!map) return;
     const CHN = 112;
@@ -319,8 +324,7 @@
           const i = ii % N, s = i * T.ds, bar = side > 0 ? T.br[i] : T.bl[i], pit = side < 0 && T.pitAt(s);
           if (pit && pit.gap) { pr = -1; continue; }
           const at = (o) => [T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o], up = (o, h) => { const [x, z] = at(o); return Math.max(h, nrGround(x, z) + 0.06 - T.hy[i]); };
-          const o2 = Math.max(w + 1.8, bar - 0.4), V = [[w, 0], [w + 1.2, -0.04], [o2, up(o2, -0.1)], [bar + 0.8, up(bar + 0.8, -0.16)]];
-          const h = (o) => { let k = 1; while (k < 3 && o > V[k][0]) k++; const [a, ha] = V[k - 1], [b, hb] = V[k]; return b - a < 0.01 ? hb : ha + (hb - ha) * Math.min(1, Math.max(0, (o - a) / (b - a))); };
+          const h = agRobH(w, bar, up);
           const O = side > 0 ? [w - 0.02, bar + 0.02] : [w - 0.02, w + 0.7, w + 1.4, bar - 0.5, bar + 0.02], row = pos.length / 3;
           const spot = 0.96 + 0.05 * Math.sin(s * 0.061) + 0.03 * Math.sin(s * 0.23 + 1.3) + (side < 0 ? 0.13 * (agSum(Math.floor(i / 3) + 400) - 0.5) : 0);   // (weathered in long patches; inside slab by slab)
           O.forEach((o, q) => {
@@ -389,6 +393,50 @@
     const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
     m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'agTlak'; root.add(m);
   }
+  // the feet of the walls (27 December, an estimate): the dirt and the soft shade that gather where a wall meets the ground, on the paving before it
+  // and on the earth behind it, where nothing grows a hand's breadth from the concrete; along the inner wall small iron drain grates in the slabs,
+  // the dirt washed towards them, and dry weeds in a joint here and there. One see-through mesh, only its colour (one draw call)
+  function agSence(K) {
+    const { root, nrGround, T, scen } = K, N = T.N, w = T.w, pos = [], col = [], idx = [], R = (n) => { const v = Math.sin(n * 57.3 + 4.7) * 24634.6345; return v - Math.floor(v); };
+    const P = (i, side, o, t, y) => [T.px[i] + T.nx[i] * side * o + T.tx[i] * t, y, T.pz[i] + T.nz[i] * side * o + T.tz[i] * t], v = (p, c, a) => { pos.push(...p); col.push(c[0], c[1], c[2], a); return pos.length / 3 - 1; };
+    const DIRT = [0.13, 0.115, 0.09], SOIL = [0.5, 0.4, 0.27], DARK = [0.045, 0.045, 0.05], IRON = [0.3, 0.29, 0.28];
+    // (the wall's foot only where the wall stands: not across the pit lane's way in and out nor along its two lanes; fading over the last 6 m)
+    const open = (i) => { const s = ((i % N) + N) % N * T.ds, p = T.pitAt(s); return !!(p && p.gap) || T.pitLead(s) >= 0; };
+    const kon = (i) => { for (let q = 0; q < 4; q++) if (open(i - q) || open(i + q)) return q / 4; return 1; };
+    for (const side of [-1, 1]) {
+      let pr = -1, pz = -1;
+      for (let ii = 0; ii <= N; ii++) {
+        const i = ii % N, s = i * T.ds, bar = side > 0 ? T.br[i] : T.bl[i], pit = side < 0 && T.pitAt(s), ko = side < 0 ? kon(i) : 1; if (!ko) { pr = pz = -1; continue; }
+        const gy = (o) => { const p = P(i, side, o, 0, 0); return nrGround(p[0], p[2]); }, h = agRobH(w, bar, (o, q) => Math.max(q, gy(o) + 0.06 - T.hy[i])), y = (o) => T.hy[i] + h(o) + 0.045;
+        const u = agSum(ii * 0.37 + side * 90), r = pos.length / 3, on = side > 0 ? 0.8 : 1;   // (before the wall: darkest in the corner, gone within a metre)
+        [[bar - 0.55 - 0.7 * u, 0], [bar - 0.22, 0.3 * on], [bar, 0.55 * on], [bar + 0.3, 0.6]].forEach(([o, a]) => v(P(i, side, o, 0, y(o)), DIRT, a * ko * (0.8 + 0.4 * u)));
+        if (pr >= 0) for (let q = 0; q < 3; q++) idx.push(pr + q, pr + q + 1, r + q, pr + q + 1, r + q + 1, r + q);
+        pr = r;
+        const paved = side < 0 ? !!pit : s > 1204 || s < 246; if (paved) { pz = -1; continue; }   // (behind it, where the ground is earth)
+        const b = pos.length / 3, e = 1 + 0.9 * u; [[bar + 0.2, SOIL, 0.95], [bar + 0.35 + 0.5 * e, SOIL, 0.72], [bar + 0.6 + 1.2 * e, SOIL, 0]].forEach(([o, c, a]) => v(P(i, side, o, 0, Math.max(gy(o), T.hy[i] - 0.16) + 0.13), c, a * ko));
+        if (pz >= 0) for (let q = 0; q < 2; q++) idx.push(pz + q, pz + q + 1, b + q, pz + q + 1, b + q + 1, b + q);
+        pz = b;
+        if (side < 0 && i % 3 === 0 && R(i) < 0.45) {   // the weeds in the joint, at the wall's foot
+          const c = P(i, side, bar - 0.12, 0, T.hy[i] + h(bar - 0.12) + 0.02), g = scen.get(c[0], c[2]), up = [0, 1, 0], low = [c[0], c[1] - 9, c[2]];
+          for (let q = 0; q < 4; q++) { const a = R(i * 7 + q) * TAU, l = 0.12 + 0.16 * R(i * 11 + q), hh = 0.16 + 0.2 * R(i * 13 + q), sn = Math.sin(a) * 0.045, cs = Math.cos(a) * 0.045, tip = q % 2 ? [0.62, 0.54, 0.3] : [0.42, 0.46, 0.22];
+            g.triON([c[0] - sn, c[1], c[2] + cs], [c[0] + sn, c[1], c[2] - cs], [c[0] + Math.cos(a) * l, c[1] + hh, c[2] + Math.sin(a) * l], up, up, up, low, [0.3, 0.27, 0.15], [0.3, 0.27, 0.15], tip); }
+        }
+      }
+    }
+    for (let i = 10; i < N; i += 21) {   // the grates, every 42 m
+      const bar = T.bl[i]; if (kon(i) < 1 || bar - w < 1.7) continue;
+      const h = agRobH(w, bar, (o, q) => { const p = P(i, -1, o, 0, 0); return Math.max(q, nrGround(p[0], p[2]) + 0.06 - T.hy[i]); }), o0 = bar - 0.95, o1 = bar - 0.4;
+      const box = (a, b, t0, t1, c, al, y) => { const q = [[a, t0], [b, t0], [a, t1], [b, t1]].map(([o, t]) => v(P(i, -1, o, t, T.hy[i] + h(o) + y), c, al)); idx.push(q[0], q[1], q[2], q[1], q[3], q[2]); };
+      { const m = v(P(i, -1, (o0 + o1) / 2, 0, T.hy[i] + h(o0) + 0.045), DIRT, 0.55), f = [[-0.9, 0], [-0.5, -1.4], [0.1, -2.6], [0.75, -1.2], [0.75, 1.2], [0.1, 2.6], [-0.5, 1.4]].map(([o, t]) => v(P(i, -1, Math.min(bar, (o0 + o1) / 2 + o), t, T.hy[i] + h(o0) + 0.045), DIRT, 0)); f.forEach((a, q) => idx.push(m, a, f[(q + 1) % f.length])); }   // (the dirt washed to it)
+      box(o0 - 0.05, o1 + 0.05, -0.5, 0.5, IRON, 1, 0.05); box(o0, o1, -0.45, 0.45, DARK, 1, 0.052); for (let q = 0; q < 6; q++) box(o0, o1, -0.4 + q * 0.15, -0.35 + q * 0.15, IRON, 1, 0.054);
+    }
+    for (let q = 0; q < idx.length; q += 3) {   // (all facing up: a back face would be lit from below)
+      const a = idx[q] * 3, b = idx[q + 1] * 3, c = idx[q + 2] * 3; if ((pos[b + 2] - pos[a + 2]) * (pos[c] - pos[a]) - (pos[b] - pos[a]) * (pos[c + 2] - pos[a + 2]) < 0) { idx[q + 1] = c / 3; idx[q + 2] = b / 3; } }
+    const g = new THREE.BufferGeometry(), up = new Float32Array(pos.length); for (let i = 1; i < up.length; i += 3) up[i] = 1;
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(up, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); g.setIndex(idx);
+    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -5 }));
+    m.receiveShadow = true; m.matrixAutoUpdate = false; m.renderOrder = 1; m.name = 'agSence'; root.add(m);
+  }
   // the bare and olive patches of the plain (the user's choice, 23 December: soft, running into the grass): the shared roadside bands lay them
   // as hard-edged seven-sided leaves (js/world-chase-bt6.js, `soil`: a fan about a point, its inside 5 m under it). While this track's own LK.extra
   // runs they are collected instead and laid in one mesh, wider, their rims fading to nothing (one draw call in place of the merged leaves).
@@ -415,9 +463,15 @@
             ownN.call(g, [x + cs * e - sn * t, y + 0.1, z + sn * e + cs * t], [x + cs * e + sn * t, y + 0.1, z + sn * e - cs * t], [x + cs * r, y + 0.08 + h * (1 - 0.55 * u), z + sn * r], up, up, up, low, lo, lo, tip); }
           return true; }
         if (Math.abs(q - 0.614) < 0.005) {
-          const m = (p) => [x + (p[0] - x) * 0.72, y + h * 0.78, z + (p[2] - z) * 0.72], n = (p, k) => { const dx = (p[0] - x) / w * k, dz = (p[2] - z) / w * k, l = Math.hypot(dx, 1, dz); return [dx / l, 1 / l, dz / l]; };
-          const A = m(a), C = m(c), mid = [(col[0] + 2 * tip[0]) / 3, (col[1] + 2 * tip[1]) / 3, (col[2] + 2 * tip[2]) / 3], inA = [x, y - h, z];
-          ownN.call(g, a, c, C, n(a, 1.6), n(c, 1.6), n(c, 0.6), inA, col, col, mid); ownN.call(g, a, C, A, n(a, 1.6), n(c, 0.6), n(a, 0.6), inA, col, mid, mid); ownN.call(g, A, C, b, n(a, 0.6), n(c, 0.6), up, inA, mid, mid, tip);
+          // (27 December: no smooth dome, which read as a green stone: a low dark heart, and out of every side of it four leafy twigs of their own
+          // lengths and lean, darker below and lighter at the tips; and a soft shade on the ground under the whole)
+          const H = (k) => { const v = Math.sin((a[0] * 7.3 + a[2] * 11.9) * 1.7 + k * 5.9) * 4375.85; return v - Math.floor(v); }, a0 = Math.atan2(a[2] - z, a[0] - x), inA = [x, y - 9, z];
+          const q3 = (k) => [tip[0] * k * 1.02, tip[1] * k * 0.92, tip[2] * k * 0.7], ft = q3(0.34), y1 = y + h * 0.1, c1 = (p, k) => [x + (p[0] - x) * k, y1, z + (p[2] - z) * k];
+          ownN.call(g, c1(a, 0.6), c1(c, 0.6), [x, y + h * 0.8, z], up, up, up, inA, ft, ft, q3(0.8));
+          for (let i = 0; i < 4; i++) {
+            const d = a0 + (i + H(i)) / 4 * TAU / 6, cs = Math.cos(d), sn = Math.sin(d), r = w * (i % 2 ? 0.55 + 0.25 * H(i + 9) : 0.85 + 0.35 * H(i + 9)), e = w * (i % 2 ? 0.05 : 0.18), t = w * (0.13 + 0.07 * H(i + 20)), hh = h * (i % 2 ? 1.05 + 0.4 * H(i + 30) : 0.5 + 0.4 * H(i + 30)), l = q3(0.75 + 0.45 * H(i + 40)), m = q3(0.5);
+            ownN.call(g, [x + cs * e - sn * t, y + h * 0.3, z + sn * e + cs * t], [x + cs * e + sn * t, y + h * 0.3, z + sn * e - cs * t], [x + cs * r, y + hh, z + sn * r], up, up, up, inA, m, m, l); }
+          F.push([[x, y, z], a, c, [0.2, 0.18, 0.1], 1.55]);
           return true; }
         return false; };
       GB.prototype.triON = function (a, b, c, na, nb, nc, inside, ca, cb, ...r) { if (rob(this, a, b, c, ca, inside, cb)) return; return ownN.call(this, a, b, c, na, nb, nc, inside, ca, cb, ...r); };
@@ -428,15 +482,15 @@
       };
       let res; try { res = base.call(this, ctx); } finally { GB.prototype.triO = own; GB.prototype.triON = ownN; }
       for (let i = F.length - 1; i >= 0; i--) { const [a, b, c] = F[i]; if (near(a[0], a[2], 3)) F.splice(i, 1); else if ((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) < 0) { F[i][1] = c; F[i][2] = b; } }   // (none on the asphalt; all facing up)
-      if (!F.length) return res;
+      if (!F.length) return res; const nSoil = F.reduce((n, f) => n + (f[4] ? 0 : 1), 0);
       const pos = new Float32Array(F.length * 9), nor = new Float32Array(F.length * 9), col = new Float32Array(F.length * 12), gH = API.nrGround;
-      F.forEach(([a, b, c, q], i) => [a, b, c].forEach((p, v) => {
-        const w = v ? 1.45 : 1, x = a[0] + (p[0] - a[0]) * w, z = a[2] + (p[2] - a[2]) * w, o = i * 9 + v * 3;
+      F.forEach(([a, b, c, q, wd], i) => [a, b, c].forEach((p, v) => {
+        const w = v ? wd || 1.45 : 1, x = a[0] + (p[0] - a[0]) * w, z = a[2] + (p[2] - a[2]) * w, o = i * 9 + v * 3;
         pos[o] = x; pos[o + 1] = gH(x, z) + 0.07; pos[o + 2] = z; nor[o + 1] = 1; col.set([q[0], q[1], q[2], v ? 0 : 0.85], i * 12 + v * 4);
       }));
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 4));
       const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
-      m.receiveShadow = true; m.name = 'agZaplate'; ctx.root.add(m); if (res) res.mehkeZaplate = F.length / 7;
+      m.receiveShadow = true; m.name = 'agZaplate'; ctx.root.add(m); if (res) res.mehkeZaplate = nSoil / 7;
       return res;
     };
   }
