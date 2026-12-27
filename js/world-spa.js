@@ -599,7 +599,7 @@
         box(g, bx - sa * rb, ry, bz + ca * rb, Lb + 0.6, 0.35, rW, ang, [0.72, 0.74, 0.78], [0.93, 0.94, 0.95]);   // the roof
         box(g, bx - sa * (rb + fa * rW / 2), ry - 0.9, bz + ca * (rb + fa * rW / 2), Lb + 0.6, 0.9, 0.12, ang, [0.07, 0.18, 0.42], null, true);   // its fascia (the circuit's blue)
         exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 8); nStands++;
-      } else if (k === 3) { const STREHA3 = [0.66, 0.67, 0.7];   // the support pits' buildings: garages open to their lane, offices with a glass front above, a flat roof
+      } else if (k === 3) { const STREHA3 = [0.4, 0.41, 0.43];   // the support pits' buildings: garages open to their lane, offices with a glass front above, a flat roof
         const n = nrNear(bx, bz), i = n.i >= 0 ? n.i : T.nearestIdx(bx, bz), fa = ((T.px[i] - bx) * -sa + (T.pz[i] - bz) * ca) > 0 ? 1 : -1;   // +1: the lane side is the local +b side
         const hh = H || 9.2, fb = fa * (Wb / 2 + 0.05), fx = bx - sa * fb, fz = bz + ca * fb;
         box(g, bx, y0 - 0.4, bz, Lb, hh + 0.4, Wb, ang, [0.88, 0.89, 0.9], [0.6, 0.61, 0.64]);

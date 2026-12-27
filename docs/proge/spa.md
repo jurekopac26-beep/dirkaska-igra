@@ -59,6 +59,6 @@ Prava proga v Belgiji v pravem merilu: krog meri 7,0 km (uradno 7,004 km), dva k
   - Beli robni črti sta mestoma sivi, temnejši tam, kjer čez njiju teče idealna linija.
   - Debla: podnebni množilnik listja je obarval tudi lubje (breze so bile rožnate, bukve vijolične); lubje zdaj ohrani svojo barvo. Breza ima temno, razpokano dnišče in temne pasove na belem deblu (na NIZKI do ~1 % več oglišč, klici enaki).
 - **Krog videza 7: zadnji pregled najšibkejših mest** (27. 12. 2026; `js/world-spa.js` in `js/tracks/spa.js`; os, višine, ograje in vožnja so nespremenjene):
-  - Ravne strehe (`krov`): kritina v pasovih po 2,4 m, vsak s svojim odtenkom, ob robu umazanija. Osnovna barva streh je ista kot prej.
+  - Ravne strehe (`krov`): kritina v pasovih po 2,4 m, vsak s svojim odtenkom, ob robu umazanija. Osnovna barva streh je ista kot prej. Strehe pomožnih boksov so po odločitvi uporabnika (682, 27. 12.) temno sive namesto svetlo sivih.
   - Zidovi (`zidovi`): vrh teče gladko, prej je sledil stopnicam tal; ob tleh so temnejši, vsak kos ima svoj odtenek. Šest zidov z zemljevida je iz `yard` (vrsta 3) prestavljenih v `zidovi`, na istih mestih; `houseWays` je zato 31.
   - Zeleni pas ob izletnih conah in prodišča se na koncih zožijo, prej so bili odrezani naravnost.
