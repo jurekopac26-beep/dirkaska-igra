@@ -390,8 +390,10 @@
     if (!plSTx) { const S = 64, d = new Uint8Array(S * S * 4); for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const r = Math.hypot(i - 31.5, j - 31.5) / 31.5; d[(j * S + i) * 4 + 3] = 255 * Math.pow(Math.max(0, 1 - r), 1.5); } plSTx = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); plSTx.generateMipmaps = true; plSTx.minFilter = THREE.LinearMipmapLinearFilter; plSTx.magFilter = THREE.LinearFilter; plSTx.needsUpdate = true; }
     return new THREE.MeshBasicMaterial({ map: plSTx, color: 0x0a0806, transparent: true, opacity: 0.62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   }
-  function plSenca(x, z, r, max) {   // (laid on the ground; not on the road)
-    if (!PL) return; const dd = plDd(x, z); if (dd < r * 0.75 || dd > (max || 60)) return; const g = PL.s.get(x, z), P = (u, v) => [x + u * r, pkGround(x + u * r, z + v * r) + 0.05, z + v * r], a = P(-1, -1), b = P(1, -1), c = P(1, 1), d = P(-1, 1), m = [x, pkGround(x, z) + 0.07, z];
+  function plSenca(x, z, r, max, dr) {   // (laid on the ground; not on the road)
+    if (!PL) return; const dd = plDd(x, z); if (dd < r * 0.75 || dd > (max || 60)) return; const g = PL.s.get(x, z), P = (u, v) => [x + u * r, pkGround(x + u * r, z + v * r) + 0.05, z + v * r];
+    if (dr) { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (const [k, l] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) { const u = (i + k) / 2 - 1, v = (j + l) / 2 - 1, o = P(u, v); g.P.push(o[0], o[1] + 0.03, o[2]); g.N.push(0, 1, 0); g.C.push(1, 1, 1); g.U.push((u + 1) / 2, (v + 1) / 2); } return; }   // (dr: on a steep bank, a finer grid that follows the ground)
+    const a = P(-1, -1), b = P(1, -1), c = P(1, 1), d = P(-1, 1), m = [x, pkGround(x, z) + 0.07, z];
     for (const [p, u, v, q, t, w] of [[a, 0, 0, b, 1, 0], [b, 1, 0, c, 1, 1], [c, 1, 1, d, 0, 1], [d, 0, 1, a, 0, 0]]) for (const [o, e, f] of [[q, t, w], [p, u, v], [m, 0.5, 0.5]]) { g.P.push(o[0], o[1], o[2]); g.N.push(0, 1, 0); g.C.push(1, 1, 1); g.U.push(e, f); }
   }
   const plH3 = (a, b, c) => { const v = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453; return v - Math.floor(v); }, plGry = (c) => { const m = (c[0] + c[1] + c[2]) / 3; return [lerp(c[0], m * 1.09, 0.55), lerp(c[1], m * 0.975, 0.55), lerp(c[2], m * 0.92, 0.55)]; };   // (weathered Pikes Peak granite: grey with a reddish cast)
@@ -403,8 +405,11 @@
   const ICO0 = { V: ICO_V.map(v => plN(v[0], v[1], v[2])), F: ICO_F };
   const ICO2 = (() => { const V = ICO1.V.map(v => v.slice()), F = [], M = new Map(), mid = (a, b) => { const k = a < b ? a + '|' + b : b + '|' + a; let i = M.get(k); if (i === undefined) { i = V.length; V.push(plN(V[a][0] + V[b][0], V[a][1] + V[b][1], V[a][2] + V[b][2])); M.set(k, i); } return i; };
     for (const [a, b, c] of ICO1.F) { const p = mid(a, b), q = mid(b, c), r = mid(c, a); F.push([a, p, r], [p, b, q], [r, q, c], [p, q, r]); } return { V, F }; })();
-  const plSkala = (cx, y0, cz, hx, hy, hz, rot, col, tip, box, mala) => {   // (Pikes Peak, both roads) a granite rock: a rounded box or ball (box: 0..1) broken along a few joints, uneven, its edges worn; y0 its foot, hx/hy/hz half its size; the joints and crystals come from the material
-    const H = plH(cx, cz, Math.round(y0 * 10) ^ 5303), dd = plDd(cx, cz), sz = Math.max(hx, hy, hz), I = (mala ? dd > 5 : dd > 30 && sz < 1.1) ? ICO0 : sz > 0.8 && dd < 15 || sz > 2 && dd < 40 || sz > 4 ? ICO2 : ICO1, g = PL.r.get(cx, cz), kk = lerp(2.1, 4.6, box * (0.7 + 0.3 * H())), cr = Math.cos(rot), sr = Math.sin(rot), cy = y0 + hy, pl = [];
+  let plDol = 0;   // how much lower the last rock lying on the ground was set (the stones stacked on it go down with it)
+  const plVBreg = (x, z, y0, hx, hy, hz) => {   // how much lower a rock lies on a steep bank: sunk into it, so that it leans on the bank all round and its lower side does not hang over it; 0 on gentle ground and by a bank a car drives up (T.hill: its limit was measured on the rocks there)
+    const sl = pkSlope(x, z), t = sstep(0.35, 0.95, sl) * (plHrib(x, z, 4) ? 0 : 1), r = (hx + hz) / 2; return t && Math.max(0, y0 + hy - pkGround(x, z) + 0.55 * Math.min(r, hy * 1.4) * Math.hypot(1, Math.min(sl, 2))) * t; };
+  const plSkala = (cx, y0, cz, hx, hy, hz, rot, col, tip, box, mala, nasl) => {   // (nasl: how much lower than y0 it is set (plDol, a stacked stone), true: it lies on the ground, plVBreg) (Pikes Peak, both roads) a granite rock: a rounded box or ball (box: 0..1) broken along a few joints, uneven, its edges worn; y0 its foot, hx/hy/hz half its size; the joints and crystals come from the material
+    const H = plH(cx, cz, Math.round(y0 * 10) ^ 5303), dd = plDd(cx, cz), sz = Math.max(hx, hy, hz), I = (mala ? dd > 5 : dd > 30 && sz < 1.1) ? ICO0 : sz > 0.8 && dd < 15 || sz > 2 && dd < 40 || sz > 4 ? ICO2 : ICO1, g = PL.r.get(cx, cz), kk = lerp(2.1, 4.6, box * (0.7 + 0.3 * H())), cr = Math.cos(rot), sr = Math.sin(rot), pl = []; if (nasl) y0 -= nasl === true ? plDol = plVBreg(cx, cz, y0, hx, hy, hz) : nasl; const cy = y0 + hy;
     for (let k = 0; k < 7; k++) { const a = (k + H()) / 7 * TAU, e = (H() - 0.3) * 1.5; pl.push([Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e), 0.74 + 0.24 * H()]); }
     const ph = [H() * 9, H() * 9, H() * 9], V = I.V.map(([a, b, c]) => { const q = Math.pow(Math.pow(Math.abs(a), kk) + Math.pow(Math.abs(b), kk) + Math.pow(Math.abs(c), kk), -1 / kk) * (0.97 + 0.075 * Math.sin(a * 3.1 + ph[0] + b * 2.3) + 0.06 * Math.sin(b * 4.7 + ph[1] - c * 3.9) + 0.045 * Math.sin(c * 7.3 + a * 5.9 + ph[2])); let p = [a * q, b * q, c * q];
       for (const [u, v, w, d] of pl) { const t = p[0] * u + p[1] * v + p[2] * w - d * (1 + 0.25 * box); if (t > 0) p = [p[0] - u * t * 0.92, p[1] - v * t * 0.92, p[2] - w * t * 0.92]; }
@@ -412,7 +417,8 @@
     const N = V.map(() => [0, 0, 0]), Q3 = I.F.map(([a, b, c]) => { const A = V[a], B = V[b], C = V[c], ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2], vx = C[0] - A[0], vy = C[1] - A[1], vz = C[2] - A[2]; let m = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]; const M = I.V[a]; if ((M[0] * cr - M[2] * sr) * m[0] + M[1] * m[1] + (M[0] * sr + M[2] * cr) * m[2] < 0) m = [-m[0], -m[1], -m[2]], m.f = 1; for (const k of [a, b, c]) for (let q = 0; q < 3; q++) N[k][q] += m[q]; const f = m.f; m = plN(m[0], m[1], m[2]); m.f = f; return m; });
     const c0 = plK(plGry(mala ? plGry(col) : col), mala ? 0.8 : 1.06), top = cy + hy, sn = plKapa(cx, cy, cz), Cc = V.map((p, k) => { const m = N[k] = plN(N[k][0], N[k][1], N[k][2]), t = clamp((p[1] - y0) / Math.max(0.3, hy * 2), 0, 1); return plVrh(plK(plSc(p, y0, top, c0, m[1]), 0.62 + 0.4 * sstep(0, 0.45, t)), sn, m[1], m[0], 0.5); });
     I.F.forEach((f, k) => { const m = Q3[k]; if (m[1] < -0.55) return; if (V[f[0]][1] < y0 - 0.3 && V[f[1]][1] < y0 - 0.3 && V[f[2]][1] < y0 - 0.3) return; for (const i of m.f ? [f[0], f[2], f[1]] : f) { const p = V[i], c = Cc[i], q = plN(N[i][0] + m[0] * 0.9, N[i][1] + m[1] * 0.9, N[i][2] + m[2] * 0.9); g.P.push(p[0], p[1], p[2]); g.N.push(q[0], q[1], q[2]); g.C.push(c[0], c[1], c[2]); } });
-    plSenca(cx, cz, Math.max(hx, hz) * 1.75);
+    let ox = 0, oz = 0; if (nasl === true && plDol > 0) { const q = Math.max(hx, hz), gx = (pkGround(cx + q, cz) - pkGround(cx - q, cz)) / 2 / q, gz = (pkGround(cx, cz + q) - pkGround(cx, cz - q)) / 2 / q, f = Math.max(0, pkGround(cx, cz) - cy) / (1 + gx * gx + gz * gz); ox = -gx * f; oz = -gz * f; }   // (a sunk rock comes out of the bank lower down than its middle: its soft shadow goes there)
+    plSenca(cx + ox, cz + oz, Math.max(hx, hz) * 1.75, 0, nasl === true && plDol > 0 && dd < 30);
   };
   function plHlod(g, x, z, p0, p1, rb, seed) {   // a fallen trunk: a tapering, slightly bent bole of silvery grey wood with darker streaks, the bark still on in places, ragged broken ends, a few stubs of its boughs
     const H = plH(x, z, seed | 0), n = 7, m = 5, dx = p1[0] - p0[0], dz = p1[2] - p0[2], l = Math.hypot(dx, dz) || 1, ca = dx / l, sa = dz / l, px = -sa, pz = ca, bend = (H() - 0.5) * l * 0.05, w = 0.85 + H() * 0.25, siv = [0.27 * w, 0.25 * w, 0.225 * w], lub = [0.19 * w, 0.145 * w, 0.105 * w], gol = H(), R = [], C = [], O = [];
@@ -5088,15 +5094,15 @@
         const sn = cap(cx, cy, cz), cs = vs.map((p, k) => onTop(sh(sc(p, yb, yt, c0, ICO1.V[k][1]), 0.9 + 0.2 * h3(k, cx, cz)), sn, ICO1.V[k][1], ICO1.V[k][0], h3(cz, k, cx)));
         ICO1.F.forEach((f, k) => { const t = 0.9 + 0.2 * h3(k, cz, cx); g.triO(vs[f[0]], vs[f[1]], vs[f[2]], sh(cs[f[0]], t), inn, sh(cs[f[1]], t), sh(cs[f[2]], t)); });
       };
-      const round = (g, cx, cy, cz, r, sy, col) => {
-        if (PL) { skala(cx, cy - r * sy * 0.75, cz, r * 1.06, r * sy * 0.88, r * 0.94, cx * 7.3, col, null, 0.25); g = plSlep; }
+      const round = (g, cx, cy, cz, r, sy, col, nasl) => {
+        if (PL) { skala(cx, cy - r * sy * 0.75, cz, r * 1.06, r * sy * 0.88, r * 0.94, cx * 7.3, col, null, 0.25, 0, nasl); g = plSlep; }
         if (PK_LEPO) { if (r > 0.55 && pkNear(cx, cz).dd < 16) return rock(g, cx, cy, cz, r, sy, col); col = gry(col); }   // a rounded granite boulder (an icosahedron, jittered, flat-bottomed; 60 vertices)
         const yb = cy - r * sy * 0.75, vs = ICO_V.map(v => { const k = 1 + (Q() - 0.5) * 0.4; return [cx + v[0] * r * k, Math.max(yb, cy + v[1] * r * sy * k), cz + v[2] * r * k]; }), inn = [cx, cy, cz], yt = cy + r * sy;
         const sn = cap(cx, cy, cz), cs = vs.map((p, k) => onTop(sc(p, yb, yt, col, ICO_V[k][1]), sn, ICO_V[k][1], ICO_V[k][0], h3(cz, k, cx)));
         for (const f of ICO_F) g.triO(vs[f[0]], vs[f[1]], vs[f[2]], cs[f[0]], inn, cs[f[1]], cs[f[2]]);
       };
-      const block = (g, cx, y0, cz, sx, sy, sz, rot, col, tip) => {   // a weathered granite block: 5 sunk foot corners on a rounded box outline, a bulging middle ring, an inset domed top (75 vertices); tip: lean of the top (x, z per m of height)
-        nat.block++; if (PL) { skala(cx, y0, cz, sx * 0.54, sy * 0.5, sz * 0.54, rot, col, tip, 0.8); g = plSlep; } if (PK_LEPO) col = gry(col); const c = Math.cos(rot), s = Math.sin(rot), tx = tip ? tip[0] * sy : 0, tz = tip ? tip[1] * sy : 0, n = 5, a0 = Q() * 0.5, cor = [];
+      const block = (g, cx, y0, cz, sx, sy, sz, rot, col, tip, nasl) => {   // a weathered granite block: 5 sunk foot corners on a rounded box outline, a bulging middle ring, an inset domed top (75 vertices); tip: lean of the top (x, z per m of height)
+        nat.block++; if (PL) { skala(cx, y0, cz, sx * 0.54, sy * 0.5, sz * 0.54, rot, col, tip, 0.8, 0, nasl); g = plSlep; } if (PK_LEPO) col = gry(col); const c = Math.cos(rot), s = Math.sin(rot), tx = tip ? tip[0] * sy : 0, tz = tip ? tip[1] * sy : 0, n = 5, a0 = Q() * 0.5, cor = [];
         for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU + (Q() - 0.5) * 0.3, ca = Math.cos(a), sa = Math.sin(a); cor.push([Math.sign(ca) * Math.pow(Math.abs(ca), 0.55), Math.sign(sa) * Math.pow(Math.abs(sa), 0.55)]); }   // (a squarish outline with rounded corners)
         const P = (a, b, y, f, ly) => { const lx = a * sx / 2 * f * (1 + (Q() - 0.5) * 0.16), lz = b * sz / 2 * f * (1 + (Q() - 0.5) * 0.16); return [cx + lx * c - lz * s + tx * ly, y, cz + lx * s + lz * c + tz * ly]; };
         const yt = y0 + sy, B = cor.map(([a, b]) => P(a, b, y0 - 0.3, 0.88, 0)), M = cor.map(([a, b]) => P(a, b, y0 + sy * (0.5 + (Q() - 0.5) * 0.2), 1, 0.5)), Tp = cor.map(([a, b]) => P(a, b, yt - sy * (0.08 + Q() * 0.14), 0.66, 0.92));
@@ -5172,16 +5178,16 @@
           if (PK_REDKO && s > sFin - 130 && CR.circ.some((e) => Math.hypot(x - e.x, z - e.z) < e.r + sz * 1.6)) continue;   // (at the summit a whole boulder keeps clear of the spectators, not only its middle)
           const y = pkGround(x, z), col = vary(above ? graniteC[Math.floor(R() * 3)] : greyC, R, 0.12), g = o > 40 ? noShadow(x, z) : scen.get(x, z);   // (a boulder's short shadow does not reach the road's surroundings from 40 m out)
           const sy = 0.62 + R() * 0.3, kd = Q(); skip(12);
-          if (kd < 0.5 || sz < 1.1 || pkNear(x, z).dd < sz * 1.4 + 1.5) round(g, x, y + sz * 0.25, z, sz, sy, col);
+          if (kd < 0.5 || sz < 1.1 || pkNear(x, z).dd < sz * 1.4 + 1.5) round(g, x, y + sz * 0.25, z, sz, sy, col, true);
           else if (kd < 0.75) {   // a block split in two, the halves leaning apart
             const rot = Q() * TAU, c = Math.cos(rot), sn = Math.sin(rot), gp = 0.1 + sz * 0.08, w = sz * 0.95, hh = sz * (0.9 + Q() * 0.5), y1 = groundMin(x, z, sz * 0.7) + 0.1;
-            for (const f of [-1, 1]) block(g, x + c * f * (w / 2 + gp), y1, z + sn * f * (w / 2 + gp), w, hh * (f > 0 ? 1 : 0.85 + Q() * 0.1), sz * 1.6, rot, vary(col, Q, 0.06), [c * f * 0.12, sn * f * 0.12]);
+            for (const f of [-1, 1]) block(g, x + c * f * (w / 2 + gp), y1, z + sn * f * (w / 2 + gp), w, hh * (f > 0 ? 1 : 0.85 + Q() * 0.1), sz * 1.6, rot, vary(col, Q, 0.06), [c * f * 0.12, sn * f * 0.12], true);
           } else { const rot = Q() * TAU, y1 = groundMin(x, z, sz * 0.8) + 0.1, tl2 = Q() < 0.5;   // a squat block (a slab tilted up on one side), sometimes a rounded stone on top: a small tor
-            block(g, x, y1, z, sz * 2, sz * (tl2 ? 0.7 : 1.1), sz * 1.5, rot, col, tl2 ? [Math.cos(rot) * 0.3, Math.sin(rot) * 0.3] : null);
-            if (!tl2 && sz > 1.2 && Q() < 0.6) round(g, x + (Q() - 0.5) * sz * 0.4, y1 + sz * 1.1 + sz * 0.12, z + (Q() - 0.5) * sz * 0.5, sz * 0.55, 0.75, vary(col, Q, 0.08)); }
+            block(g, x, y1, z, sz * 2, sz * (tl2 ? 0.7 : 1.1), sz * 1.5, rot, col, tl2 ? [Math.cos(rot) * 0.3, Math.sin(rot) * 0.3] : null, true);
+            if (!tl2 && sz > 1.2 && Q() < 0.6) round(g, x + (Q() - 0.5) * sz * 0.4, y1 + sz * 1.1 + sz * 0.12, z + (Q() - 0.5) * sz * 0.5, sz * 0.55, 0.75, vary(col, Q, 0.08), plDol); }
           if (y > 335 && Q() < 0.7) leeSnow(x, z, sz);
           if (R() < 0.4) { const bx = x + (R() - 0.5) * sz * 2.2, bz = z + (R() - 0.5) * sz * 2.2, c2 = vary(col, R, 0.1); skip(12);
-            if (pkNear(bx, bz).dd >= sz * 0.6 + 0.3) round(g, bx, y + sz * 0.1, bz, sz * 0.6, 0.7, c2); }
+            if (pkNear(bx, bz).dd >= sz * 0.6 + 0.3) round(g, bx, y + sz * 0.1, bz, sz * 0.6, 0.7, c2, true); }
         }
       }
       if (T.def.id === 'pikes') { R = rng(2376796038); Q = rng(2380260893); }   // (streams of their own from here on: the crags along the whole road do not move when something is built or taken away at the summit)
@@ -5194,12 +5200,12 @@
         for (let q = 0; q < n; q++) { const r0 = 2.2 + R() * 3.5, qx = x + (R() - 0.5) * 7, qz = z + (R() - 0.5) * 7, qy = pkGround(qx, qz); if (pkNear(qx, qz).dd < r0 + 1) continue;
           const ry = r0 * (0.8 + R() * 0.8), rz = r0 * (0.7 + R() * 0.4), rot = R() * TAU, col = vary(base, R, 0.08); skip(63); if (pkNear(qx, qz).dd < r0 * 1.3 + 1.5) continue; rm = Math.max(rm, r0);
           const y1 = groundMin(qx, qz, r0 * 0.75) + 0.1, top = Math.max(qy + ry * 0.55, y1 + ry * 0.7) - y1, kd = Q();
-          if (kd < 0.5) block(g, qx, y1, qz, r0 * 1.7, top, rz * 1.7, rot, col, [(Q() - 0.5) * 0.3, (Q() - 0.5) * 0.3]);
+          if (kd < 0.5) block(g, qx, y1, qz, r0 * 1.7, top, rz * 1.7, rot, col, [(Q() - 0.5) * 0.3, (Q() - 0.5) * 0.3], true);
           else if (kd < 0.8) { const c = Math.cos(rot), sn = Math.sin(rot), w = r0 * 0.85, gp = 0.15 + Q() * 0.2;   // split
-            for (const f of [-1, 1]) block(g, qx + c * f * (w / 2 + gp), y1, qz + sn * f * (w / 2 + gp), w, top * (f > 0 ? 1 : 0.8), rz * 1.6, rot, vary(col, Q, 0.06), [c * f * 0.15, sn * f * 0.15]); }
-          else { const h1 = top * 0.62; block(g, qx, y1, qz, r0 * 1.8, h1, rz * 1.7, rot, col);   // a tor: blocks stacked smaller upwards, a rounded cap
-            const r2 = r0 * (0.6 + Q() * 0.15); block(g, qx + (Q() - 0.5) * 0.6, y1 + h1 - 0.25, qz + (Q() - 0.5) * 0.6, r2 * 1.8, r2 * 0.9, r2 * 1.5, rot + 0.4 + Q(), vary(col, Q, 0.06));
-            if (Q() < 0.4) round(g, qx + (Q() - 0.5) * 0.5, y1 + h1 - 0.25 + r2 * 1.1, qz + (Q() - 0.5) * 0.5, r2 * 0.6, 0.7, vary(col, Q, 0.06)); }
+            for (const f of [-1, 1]) block(g, qx + c * f * (w / 2 + gp), y1, qz + sn * f * (w / 2 + gp), w, top * (f > 0 ? 1 : 0.8), rz * 1.6, rot, vary(col, Q, 0.06), [c * f * 0.15, sn * f * 0.15], true); }
+          else { const h1 = top * 0.62; block(g, qx, y1, qz, r0 * 1.8, h1, rz * 1.7, rot, col, null, true);   // a tor: blocks stacked smaller upwards, a rounded cap
+            const r2 = r0 * (0.6 + Q() * 0.15); block(g, qx + (Q() - 0.5) * 0.6, y1 + h1 - 0.25, qz + (Q() - 0.5) * 0.6, r2 * 1.8, r2 * 0.9, r2 * 1.5, rot + 0.4 + Q(), vary(col, Q, 0.06), null, plDol);
+            if (Q() < 0.4) round(g, qx + (Q() - 0.5) * 0.5, y1 + h1 - 0.25 + r2 * 1.1, qz + (Q() - 0.5) * 0.5, r2 * 0.6, 0.7, vary(col, Q, 0.06), plDol); }
           if (qy > 335 && Q() < 0.6) leeSnow(qx, qz, r0);
         }
         if (rm) { const k = nat.scree; scree(x, z, rm, far); if (nat.scree > k) nat.screeAt.push([s, side * Math.round(nd.dd)]); }
