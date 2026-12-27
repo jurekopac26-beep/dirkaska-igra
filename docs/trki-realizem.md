@@ -2784,7 +2784,7 @@ Stožci, gume, bale, sodi, pokrov motorja in odbijač (`predmeti.js --cv 6 --del
 
 ### 8. Omejitev vrtenja velja tudi v fiziki Nova (`kTurnN` v `js/core.js`)
 
-Vrtenje po trku je v različici Realistična povsod omejeno na 9 rad/s (516 °/s): ob ograji, pri klasični fiziki, ob stavbi. Pri trku avta z avtom v fiziki Nova omejitve ni bilo. Največje vrtenje takoj po trku, dva enaka avta:
+Vrtenje po trku je v različici Realistična povsod omejeno na 9 rad/s (516 °/s): ob ograji, pri klasični fiziki, pri begu pred policijo. Pri trku avta z avtom v fiziki Nova omejitve ni bilo. Največje vrtenje takoj po trku, dva enaka avta:
 
 | trk (fizika Nova) | 120 km/h | 200 km/h |
 |---|---|---|
