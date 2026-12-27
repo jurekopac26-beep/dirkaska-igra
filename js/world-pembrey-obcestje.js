@@ -96,7 +96,55 @@
   LK.lotOk = (x, z) => (!lotOk0 || lotOk0(x, z)) && !LK.lawn(x, z, 8) && (inPad(x, z) || !WSEG.some((S, k) => WAYS[k][0] === 1 && segD(S, x, z) < 14));
 
   const base = LK.extra;
-  LK.extra = function (o) { o.senca = o.senca || []; const mine = lay(o); mine.edge = edge(o); const st = base(o) || {}; mine.soft = soft(o); st.roadside = mine; footShade(o.out); return st; };
+  LK.extra = function (o) { o.senca = o.senca || []; o.tla = tla(o); const mine = lay(o); mine.edge = edge(o); const st = base(o) || {}; mine.soft = soft(o); st.roadside = mine; footShade(o.out); return st; };
+
+  // the ground's own pictures (»Videz, 5. krog«): no vertex and no draw call more, one small picture each in place of the shared sand and
+  // asphalt. Each keeps the mean brightness of the one it replaces, so the vertex colours and the edges between them stay as they were.
+  // pesek: the gravel traps, raked: soft furrows 40 cm apart along the trap, clusters of paler and darker stones; asfalt: the old tarmac of
+  // the links, the service roads and the paddock, as on the photographs (docs/proge/pembrey.md): dark brownish grey, pale chips, ravelled
+  // patches, fine cracks; zemlja: earth and grit at the road's edges, with pebbles. All three darker in the rain (js/render.js applyRoad)
+  const noise = (P, seed) => { const r = Core.rng(seed), g = new Float32Array(P * P); for (let k = 0; k < g.length; k++) g[k] = r();   // (value noise with the tile as its period; u, v in 0..1)
+    return (u, v) => { u *= P; v *= P; const i = Math.floor(u), j = Math.floor(v), f = u - i, e = v - j, s = f * f * (3 - 2 * f), t = e * e * (3 - 2 * e), i0 = i % P, i1 = (i + 1) % P, j0 = j % P * P, j1 = (j + 1) % P * P;
+      return (g[j0 + i0] * (1 - s) + g[j0 + i1] * s) * (1 - t) + (g[j1 + i0] * (1 - s) + g[j1 + i1] * s) * t; }; };
+  function pic(S, mean, seed, tone, draw) {   // S px, tone(u, v, random) -> brightness or [r, g, b]; draw(ctx, random, wrap) over it; then the whole brought to the mean
+    const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d', { willReadFrequently: true }), r = Core.rng(seed); let img = x.createImageData(S, S), d = img.data;
+    for (let j = 0, o = 0; j < S; j++) for (let i = 0; i < S; i++, o += 4) { const k = tone(i / S, j / S, r); d[o] = mean[0] * 0.9 * k; d[o + 1] = mean[1] * 0.9 * k; d[o + 2] = mean[2] * 0.9 * k; d[o + 3] = 255; }
+    x.putImageData(img, 0, 0);
+    draw(x, r, (px, py, m, fn) => { for (const a of [0, px < m ? S : px > S - m ? -S : 0]) for (const b of [0, py < m ? S : py > S - m ? -S : 0]) { fn(px + a, py + b); if (!b && !(py < m || py > S - m)) break; } });   // (across the edges too: no seam)
+    img = x.getImageData(0, 0, S, S); d = img.data; const n = S * S, m = [0, 0, 0]; for (let o = 0; o < d.length; o += 4) { m[0] += d[o]; m[1] += d[o + 1]; m[2] += d[o + 2]; }
+    const f = mean.map((v, q) => v * n / m[q]); for (let o = 0; o < d.length; o += 4) { d[o] *= f[0]; d[o + 1] *= f[1]; d[o + 2] *= f[2]; }
+    x.putImageData(img, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+  }
+  const PM = [208.6, 191, 146], OLD = [111, 106, 100], TAU = Math.PI * 2;   // (PM: the mean of js/tex.js's sand; OLD: as bright as its asphalt, browner)
+  function pesekTex() {   // 512 px = 8 m, the furrows along u
+    const n1 = noise(5, 7101), n2 = noise(26, 7102), n3 = noise(90, 7103);
+    return pic(512, PM, 7104, (u, v, r) => { const w = n1(u, v), q = n2(u, v), f = Math.sin(TAU * (20 * v + 0.8 * (w - 0.5) + 0.3 * q)); return 0.94 + 0.05 * (w - 0.5) + 0.1 * (q - 0.5) + 0.12 * (n3(u, v) - 0.5) + 0.09 * w * w * f + (r() - 0.5) * 0.13; }, (x, r, wrap) => {
+      for (let k = 0; k < 2600; k++) { const lite = r() < 0.5, s = 1.2 + r() * 2.6, h = s * (0.6 + r() * 0.5), a = 0.16 + r() * 0.26; x.fillStyle = lite ? `rgba(246,238,214,${a.toFixed(3)})` : `rgba(118,102,72,${a.toFixed(3)})`; wrap(r() * 512, r() * 512, 5, (px, py) => x.fillRect(px, py, s, h)); } });
+  }
+  function asfaltTex() {   // 512 px = 9 m
+    const n1 = noise(4, 7201), n2 = noise(11, 7202), n3 = noise(48, 7203), rav = (u, v) => Math.max(0, Math.min(1, (n2(u, v) * 0.7 + n1(u, v) * 0.45 - 0.68) * 5));
+    return pic(512, OLD, 7204, (u, v, r) => { const w = rav(u, v); return 0.96 + 0.1 * (n1(u, v) - 0.5) + 0.1 * (n3(u, v) - 0.5) - 0.09 * w + (r() - 0.5) * (0.16 + 0.16 * w); }, (x, r, wrap) => {
+      for (let k = 0; k < 3400; k++) { const px = r() * 512, py = r() * 512, w = rav(px / 512, py / 512), s = 1.2 + r() * 2.4, a = 0.12 + r() * 0.3 + 0.16 * w, lite = r() < 0.66; x.fillStyle = lite ? `rgba(202,196,184,${a.toFixed(3)})` : `rgba(44,42,40,${a.toFixed(3)})`; wrap(px, py, 5, (a1, b1) => x.fillRect(a1, b1, s, s * (0.7 + 0.5 * a))); }
+      x.lineJoin = 'round'; for (let k = 0; k < 9; k++) { let px = r() * 512, py = r() * 512, g = r() * TAU; const L = [[0, 0]], n = 5 + Math.floor(r() * 7); for (let q = 0; q < n; q++) { g += (r() - 0.5) * 1.1; const e = L[q]; L.push([e[0] + Math.cos(g) * 15, e[1] + Math.sin(g) * 15]); }
+        x.strokeStyle = 'rgba(30,29,28,0.5)'; x.lineWidth = 1.3 + r() * 0.8; for (const a of [-512, 0, 512]) for (const b of [-512, 0, 512]) { x.beginPath(); L.forEach(([lx, ly], q) => q ? x.lineTo(px + a + lx, py + b + ly) : x.moveTo(px + a, py + b)); x.stroke(); } } });
+  }
+  function zemljaTex() {   // 256 px = 3 m
+    const n1 = noise(6, 7301), n2 = noise(22, 7302);
+    return pic(256, PM, 7303, (u, v, r) => 0.94 + 0.2 * (n1(u, v) - 0.5) + 0.26 * (n2(u, v) - 0.5) + (r() - 0.5) * 0.16, (x, r, wrap) => {
+      for (let k = 0; k < 420; k++) { const s = 1.5 + r() * r() * 5, lite = r() < 0.55, a = 0.2 + r() * 0.3, g = r() * 3; wrap(r() * 256, r() * 256, 8, (px, py) => { x.fillStyle = 'rgba(84,70,46,0.3)'; x.beginPath(); x.ellipse(px + 0.8, py + 0.9, s, s * 0.7, g, 0, 7); x.fill(); x.fillStyle = lite ? `rgba(238,230,210,${a.toFixed(3)})` : `rgba(140,122,90,${a.toFixed(3)})`; x.beginPath(); x.ellipse(px, py, s, s * 0.7, g, 0, 7); x.fill(); }); } });
+  }
+  // tla: the three pictures, and the traps the builder has laid already (its sand) given theirs, the furrows along the lap, round its bends (uv: metres along the lap, metres beside it)
+  function tla(o) {
+    const { root, tex, out } = o, T = A.T, own = (t) => { if (out && out.ownTex) out.ownTex.push(t); return t; };
+    const pesek = own(pesekTex()), asfalt = own(asfaltTex()), zemlja = own(zemljaTex()); asfalt.repeat.set(1 / 3, 1 / 3);   // (the links' and roads' uv: 3 m to the unit)
+    const done = new Set(), mats = new Set();
+    root.traverse(m => { if (!m.isMesh || !m.material || m.material.map !== tex.sand) return; mats.add(m.material);
+      const P = m.geometry.attributes.position, U = m.geometry.attributes.uv; if (!P || !U || done.has(U)) return; done.add(U);
+      for (let k = 0; k < P.count; k++) { const x = P.getX(k), z = P.getZ(k), n = A.nrNear(x, z), i = n.i; if (i >= 0) U.setXY(k, (i * T.ds + (x - T.px[i]) * T.tx[i] + (z - T.pz[i]) * T.tz[i]) / 8, n.lat / 8); }
+      U.needsUpdate = true; });
+    for (const m of mats) { m.map = pesek; m.userData.wet = true; }
+    return { pesek, asfalt, zemlja };
+  }
 
   // the soft things on the ground, one see-through mesh for the whole circuit (one draw call): earth and dust blown over the edges of the
   // links (a ragged strip, so the tarmac ends in the grass and not along a ruler) and over the blunt ends of the service roads; darker
@@ -108,7 +156,7 @@
     const { root, tex, naCesti } = o, T = A.T, P = [], C = [], U = [], I = [], st = { strips: 0, ends: 0, repairs: 0, moss: 0, shades: 0 };
     const sun = T.def.sunOff || [-40, 92, 58], SX = -sun[0] / sun[1], SZ = -sun[2] / sun[1], SHADE = [0.05, 0.06, 0.05], DUST = [0.86, 0.8, 0.64], TAR = [0.34, 0.35, 0.38];
     const onHard = (x, z) => inPad(x, z) || LK.link(x, z, 0.05) || WSEG.some((S, k) => segD(S, x, z) < WAYS[k][1] + 0.3);
-    const onPit = (q) => { const p = T.pitAt && q.i >= 0 && T.pitAt(q.i * T.ds); return !!p && q.d < p.o + 5.5; };   // (the pit lane beside the straight, its way in and out)
+    const PSD = T.def.pit && T.def.pit[0] < 0 ? -1 : 1, onPit = (q) => { if (q.i < 0) return false; const s = q.i * T.ds, p = T.pitAt && T.pitAt(s); if (p) return q.d < p.o + 5.5; const u = T.pitLead ? T.pitLead(s) : -1; return u >= 0 && q.lat * PSD > 0 && q.d < T.w + 1.4 + 7 * u; };   // (the pit lane beside the straight, its way in and out)
     const put = (x, z, up, c, a) => { P.push(x, GROUND(x, z) + up, z); C.push(c[0], c[1], c[2], a); U.push(x / 3, z / 3); return P.length / 3 - 1; };
     const tri = (a, b, c) => { if (!C[4 * a + 3] && !C[4 * b + 3] && !C[4 * c + 3]) return; const up = (P[3 * b + 2] - P[3 * a + 2]) * (P[3 * c] - P[3 * a]) - (P[3 * b] - P[3 * a]) * (P[3 * c + 2] - P[3 * a + 2]); if (Math.abs(up) > 1e-5) { if (up > 0) I.push(a, b, c); else I.push(a, c, b); } };
     // the links' edges: every 2.6 m a row from the tarmac (nothing) over the edge (earth) out to the grass (nothing)
@@ -130,7 +178,7 @@
       for (let s = 9 + 20 * hash(me, e); l > 30 && s < l - 12; s += 26 + 34 * hash(me * 7 + e, Math.round(s))) {
         const L = 4 + 7 * hash(Math.round(s), me + 5), W = 1.1 + 1.3 * hash(Math.round(s), me + 6), d = 2.2 + 2.8 * hash(Math.round(s), me + 8), al = 0.2 + 0.16 * hash(Math.round(s), me + 9), ux = vx / l, uz = vz / l;
         const at = (a, b) => [ax + ux * (s + a) - ox * (d + b), az + uz * (s + a) - oz * (d + b)];
-        if (![[0, 0], [L, 0], [L, W], [0, W]].every(([a, b]) => { const [x, z] = at(a, b), q = A.nrNear(x, z); return A.inPoly(LPOLY[me], x, z) && !(q.i >= 0 && q.dd < 3); })) continue;
+        if (![[0, 0], [L, 0], [L, W], [0, W]].every(([a, b]) => { const [x, z] = at(a, b), q = A.nrNear(x, z); return A.inPoly(LPOLY[me], x, z) && !(q.i >= 0 && q.dd < 3) && !onPit(q); })) continue;
         const m = Math.ceil(L / 2); let p = -1; for (let k = 0; k <= m; k++) { const a = L * k / m, v = [0, 1].map(b => put(...at(a, b * W), 0.145, TAR, al)); if (p >= 0) { tri(p, p + 1, v[1]); tri(p, v[1], v[0]); } p = v[0]; }
         st.repairs++;
       }
@@ -163,8 +211,8 @@
     st.tris = I.length / 3; if (!st.tris) return st;
     const G = new THREE.BufferGeometry(), nm = new Float32Array(P.length); for (let k = 1; k < nm.length; k += 3) nm[k] = 1;
     G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('normal', new THREE.BufferAttribute(nm, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); G.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); G.setIndex(I);
-    const m = new THREE.Mesh(G, new THREE.MeshLambertMaterial({ map: tex.sand, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));
-    m.name = 'roadside-soft'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); return st;
+    const m = new THREE.Mesh(G, new THREE.MeshLambertMaterial({ map: o.tla.zemlja, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));
+    m.material.userData.wet = true; m.name = 'roadside-soft'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); return st;
   }
 
   // the soft shade at the foot of the walls (js/world.js aoWorld, added after this build): its picture is uploaded upside down (flipY), so
@@ -197,8 +245,8 @@
     const ease = (F, n) => F.map(f => f.map((v, i) => { let d = n; for (let q = 0; q < n; q++) if (!f[wr(i + q)] || !f[wr(i - q)]) { d = q; break; } return d / n; }));
     const open = ease(free, 3);
     // wear[side][i], 0..1: the outside from the middle of a bend to 50 m past it, its inside by the apex
-    // dry(i, sd, d): 0 on a link's or a side road's asphalt, else 1 (the sand lies on neither)
-    const dry = (i, sd, d) => { const [x, z] = xz(i, sd, d); return LK.link(x, z, 0.3) || (naCesti && naCesti(x, z, 0.3)) ? 0 : 1; };
+    // dry(i, sd, d): 0 on a link's or a side road's asphalt and on the lanes into and out of the pits, else 1 (the sand lies on none)
+    const dry = (i, sd, d) => { const u = sd === PSD && T.pitLead ? T.pitLead(i * ds) : -1; if (u >= 0 && d < T.w + 0.6 + 7 * u) return 0; const [x, z] = xz(i, sd, d); return LK.link(x, z, 0.3) || (naCesti && naCesti(x, z, 0.3)) ? 0 : 1; };
     const wear = [new Float32Array(N), new Float32Array(N)], outs = [];
     for (const c of T.corners) {
       const len = wr(c.i1 - c.i0) || 1, m = wr(c.i0 + (len >> 1)), a = wr(m - 2), b = wr(m + 2), out = (T.tx[b] - T.tx[a]) * T.nx[m] + (T.tz[b] - T.tz[a]) * T.nz[m] > 0 ? -1 : 1, e = Math.round(50 / ds), W = wear[S01(out)], I = wear[S01(-out)];
@@ -305,7 +353,7 @@
       }, 3);
       st.ruts++;
     }
-    const mat = new THREE.MeshLambertMaterial({ map: tex.sand, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+    const mat = new THREE.MeshLambertMaterial({ map: o.tla.zemlja, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }); mat.userData.wet = true;
     for (const g of B) {
       if (!g.I.length) continue;
       const G = new THREE.BufferGeometry(), nm = new Float32Array(g.P.length); for (let k = 1; k < nm.length; k += 3) nm[k] = 1;
@@ -452,13 +500,13 @@
     // where a link meets the lap: its outline cut to the verge's own triangles (rbVerge: from the lap's edge, or its kerb, to 3.2 m past the
     // barrier), so the tarmac lies on the verge from the lap on, under the barrier, which stays (closed for the race: the driving is as it
     // was); not over the pit lane, nor a gravel trap (there only from the barrier out, so the tarmac does not end in teeth before it), except beside the lane into and out of the pits (T.pitLead: tarmac, no trap there)
-    const N = T.N, box = LPOLY.map(P => [Math.min(...P.map(p => p[0])), Math.min(...P.map(p => p[1])), Math.max(...P.map(p => p[0])), Math.max(...P.map(p => p[1]))]);
+    const PSD = T.def.pit && T.def.pit[0] < 0 ? -1 : 1, N = T.N, box = LPOLY.map(P => [Math.min(...P.map(p => p[0])), Math.min(...P.map(p => p[1])), Math.max(...P.map(p => p[0])), Math.max(...P.map(p => p[1]))]);
+    // (beside the lanes into and out of the pits from the lane's own outer edge, T.pitLead: the old tarmac does not lie over the lane)
     const rowOf = (i, side) => {
-      const pr = rbVerge(i, side), kerb = T.curbS ? T.curbS[side > 0 ? 1 : 0][i] : T.curb[i], o0 = T.w + (kerb ? T.curbW : -0.05), bar = pr[2][0], o1 = Math.max(o0 + 0.05, T.w + 1.2);
-      const os = [o0, o1, o1 + (bar - o1) / 3, o1 + (bar - o1) * 2 / 3, bar, pr[3][0], pr[4][0]];
+      const pr = rbVerge(i, side), kerb = T.curbS ? T.curbS[side > 0 ? 1 : 0][i] : T.curb[i], u = side === PSD && T.pitLead ? T.pitLead(i * T.ds) : -1, o0 = Math.max(T.w + (kerb ? T.curbW : -0.05), u > 0 ? T.w + 0.05 + 7 * u : 0), bar = pr[2][0], o1 = Math.max(o0 + 0.05, T.w + 1.2);
+      const os = [o0, o1, o1 + (bar - o1) / 3, o1 + (bar - o1) * 2 / 3, bar, pr[3][0], pr[4][0]].map(q => Math.max(q, o0));   // (the lane is wider than the way to the barrier in places: never back over it)
       return os.map((q, k) => [T.px[i] + T.nx[i] * side * q, T.hy[i] + vergeH(pr, Math.min(q, pr[4][0])) + (k ? 0.05 : 0.02), T.pz[i] + T.nz[i] * side * q]);
     };
-    const PSD = T.def.pit && T.def.pit[0] < 0 ? -1 : 1;
     for (let i = 0; i < N; i++) for (const side of [-1, 1]) {
       const j = (i + 1) % N, gr = side > 0 ? T.gravR : T.gravL, lead = side === PSD && !!T.pitLead && T.pitLead(i * T.ds) >= 0, trap = !lead && (gr[i] || gr[j]);
       const pit = T.pitAt && T.pitAt(i * T.ds); if (pit && side === (pit.sd || 1)) continue;
@@ -479,12 +527,12 @@
 
     for (let k = 0; k < later.length; k += 3) exclPush(later[k], later[k + 1], later[k + 2]);
     if (o.out) { const K = o.out.cestaKrogi = (o.out.cestaKrogi || []).slice(); for (let k = 0; k < later.length; k += 3) if (near(later[k], later[k + 1], 16)) K.push([later[k], later[k + 1], later[k + 2] + 1]); }   // (nor the shared verge()'s clumps and flowers beside the lap: js/world.js)
-    const mat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
+    const mat = new THREE.MeshLambertMaterial({ map: o.tla.asfalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }); mat.userData.wear = true;   // (wear: the rain darkens it and the sun glints on it, as on the lap's asphalt)
     for (const rb of tiles.values()) {
       if (rb.empty) continue;
       const m = new THREE.Mesh(rb.geometry(), mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'roadside-asphalt'; root.add(m); st.meshes++;
     }
-    if (!sandRb.empty) { const m = new THREE.Mesh(sandRb.geometry(), new THREE.MeshLambertMaterial({ map: tex.sand, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'roadside-sand'; root.add(m); st.meshes++; }
+    if (!sandRb.empty) { const sMat = new THREE.MeshLambertMaterial({ map: o.tla.pesek, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }); sMat.userData.wet = true; const m = new THREE.Mesh(sandRb.geometry(), sMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'roadside-sand'; root.add(m); st.meshes++; }
     st.wayM = Math.round(st.wayM);
     return st;
   }

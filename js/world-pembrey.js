@@ -120,10 +120,11 @@
   API.peKrpe = (root) => {
     const map = new Map();
     const soil = (scen, gH, gx, gz, rr, col, R, lift) => {
-      const k = 7, a0 = R() * TAU, up = lift || 0.05, key = Math.floor(gx / 512) + ',' + Math.floor(gz / 512), P = [];
+      const k = 5, a0 = R() * TAU, up = lift || 0.05, key = Math.floor(gx / 512) + ',' + Math.floor(gz / 512), P = [];
       let g = map.get(key); if (!g) map.set(key, g = new GB(false, true));
       const m = (col[0] + col[1] + col[2]) / 3, q3 = [lerp(col[0], m * 1.02, 0.12) * 0.94, lerp(col[1], m, 0.12) * 0.94, lerp(col[2], m * 0.9, 0.12) * 0.94], ca = [...q3, 0.7], cr = [...q3, 0], ctr = [gx, gH(gx, gz) + up + 0.02, gz];
       for (let q = 0; q < k; q++) { const a = a0 + q / k * TAU, r = rr * 1.12 * (0.75 + R() * 0.45), x = gx + Math.cos(a) * r, z = gz + Math.sin(a) * r * 0.85; P.push([x, gH(x, z) + up, z]); }
+      R(); R();   // (five corners, once seven, for fewer vertices: the two draws keep the world's random numbers as they were)
       for (let q = 0; q < k; q++) g.triO(ctr, P[q], P[(q + 1) % k], ca, [gx, ctr[1] - 5, gz], cr, cr);
     };
     return { soil, done() {
