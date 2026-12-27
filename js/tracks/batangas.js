@@ -74,7 +74,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     walls: [[-320, 200, 1, 2.5]],   // the pit wall 2.5 m past the road's edge along the lane
     wide: [[-60, 30, -1, 9]],   // the barriers back behind a wide verge by the main grandstand on the left of the main straight
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: the main grandstand on the left of the main straight, open blocks inside Turn 1, inside Turn 2, outside Turn 3 and outside Turn 8
-    stands: [[-55, 25, -1, 12, 1, 3, 0, "BATANGAS"], [285, 345, 1, 6, 0, 2, 0, "ROSARIO"], [890, 1010, 1, 7, 0, 3, 0, "LIPA"], [1205, 1240, 1, 3, 0, 1, 0, "IBAAN"], [2330, 2410, -1, 7, 0, 2, 0, "PADRE GARCIA"]],
+    stands: [[-55, 25, -1, 12, 1, 3, 0, "BATANGAS"], [285, 345, 1, 6, 0, 2, 0, "ROSARIO"], [890, 1010, 1, 7, 0, 3, 0, "LIPA"], [2330, 2410, -1, 7, 0, 2, 0, "PADRE GARCIA"]],
     zaslon: { d: -20, side: -1, off: 27.5 },   // the big screen (js/world-zaslon.js) by the main grandstand, turned towards the cars coming (node tools/zaslon-mesto.mjs batangas)
     drs: [[7, -120, 80, 8], [13, -150, 40, 1]],   // the DRS zones: [turn, detection, activation (metres from that turn), the next turn]: the straight to the west from Turn 7 to Turn 8, the main straight from Turn 13 to Turn 1
     sectors: [1200, 2450],   // the three sectors of the timing screens: Turns 1-4, Turns 5-8, the chicane and the double right

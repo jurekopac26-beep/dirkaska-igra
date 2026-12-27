@@ -89,7 +89,7 @@ WIDE = [[-60, 30, -1, 9]]
 # long building opposite the pits stands), open blocks inside Turn 1, inside the long right of Turn 2, outside Turn 3, outside the western
 # hairpin; their names places of Batangas
 STANDS = [[-55, 25, -1, 12, 1, 3, 0, 'BATANGAS'], [285, 345, 1, 6, 0, 2, 0, 'ROSARIO'], [890, 1010, 1, 7, 0, 3, 0, 'LIPA'],
-          [1205, 1240, 1, 3, 0, 1, 0, 'IBAAN'], [2330, 2410, -1, 7, 0, 2, 0, 'PADRE GARCIA']]
+          [2330, 2410, -1, 7, 0, 2, 0, 'PADRE GARCIA']]
 SECTORS = [1200, 2450]
 # the two DRS zones (Race._drs): [turn, detection, activation (metres before / after that turn), the next turn]: detection 120 m before Turn
 # 7, open from 80 m after it down the straight to the west to Turn 8; detection 150 m before Turn 13, open from 40 m after it along the main
