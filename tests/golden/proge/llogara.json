@@ -1,21 +1,21 @@
 {
  "sim": {
   "llogara/race/cs": {
-   "digest": "928fa18a76ac8e8de9ae3a2e",
-   "lead": 1791.1,
+   "digest": "8d0a7763e16e995103da9822",
+   "lead": 1790.1,
    "car0": [
-    368.83,
-    1056.23
+    361.88,
+    1070.33
    ],
    "cover": {
-    "dmg": 0.01,
+    "dmg": 0,
     "loose": 0,
     "rescues": 0,
     "repairs": 0
    }
   },
   "llogara/demo/cs": {
-   "digest": "b6c5162299ca73af2e66b874",
+   "digest": "952ddbba69bde70b2d17dd8f",
    "lead": 1898.5,
    "car0": [
     350.58,
@@ -43,25 +43,25 @@
    }
   },
   "llogara/crash/cs": {
-   "digest": "479642dcb0de89ec747e2096",
+   "digest": "a996505d20bf685234deb7da",
    "lead": 1782.9,
    "car0": [
-    382.24,
-    1025.23
+    397.2,
+    1008.74
    ],
    "cover": {
-    "dmg": 0.74,
+    "dmg": 0.75,
     "loose": 3,
     "rescues": 0,
     "repairs": 0
    }
   },
   "llogara/formula/cs": {
-   "digest": "5b8e7b211d0defbd70f47b5b",
+   "digest": "89a026541f66250e79173c5c",
    "lead": 1936.2,
    "car0": [
-    310.43,
-    1190.78
+    319.85,
+    1204.01
    ],
    "cover": {
     "dmg": 0.78,
@@ -71,28 +71,28 @@
    }
   },
   "llogara/lm/cs": {
-   "digest": "2c0e9d3fed91f15a294282ee",
+   "digest": "490976ab8baf565f1cac9f07",
    "lead": 1915.8,
    "car0": [
-    308.73,
-    1156.58
+    312.04,
+    1155.95
    ],
    "cover": {
-    "dmg": 0.59,
+    "dmg": 0.6,
     "loose": 1,
     "rescues": 1,
     "repairs": 0
    }
   },
   "llogara/car/cs": {
-   "digest": "64f9d2cbc790fcc5326afb64",
+   "digest": "73454981bcd8d627da6806ea",
    "lead": 1782.6,
    "car0": [
-    402.3,
-    967.49
+    403.08,
+    965.31
    ],
    "cover": {
-    "dmg": 0.9,
+    "dmg": 0.73,
     "loose": 3,
     "rescues": 0,
     "repairs": 0
@@ -103,52 +103,52 @@
   "llogara/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 242.46,
+   "winner": 244.47,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "cb5c4e028971b5b4b3abed64"
+   "digest": "f8825adedcbc1b1eb8ef61eb"
   },
   "llogara/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 288.31,
+   "winner": 287.82,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "a7f35873c6a1caadb2e2d746"
+   "digest": "8355dd451e06d316eb6f8f6f"
   },
   "llogara/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 220.67,
+   "winner": 220.81,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "08336f8e55bab47ee1616db8"
+   "digest": "0e11e08d0831b7dc4bd3077b"
   },
   "llogara/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 223.36,
+   "winner": 222.81,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "aba4c8a26bdcf285250c45a2"
+   "digest": "3f7a06681000329a66eedddb"
   },
   "llogara/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 246.2,
+   "winner": 246.21,
    "spins": 0,
-   "walls": 3,
+   "walls": 4,
    "rescues": 0,
    "nan": false,
-   "digest": "d6513c27590830d34c28d1c2"
+   "digest": "0bba88d645cb4cd241691d06"
   }
  },
  "world": {
