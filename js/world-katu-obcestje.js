@@ -147,7 +147,7 @@
   const CELL = 160, STONE = [[0.5, 0.475, 0.43], [0.42, 0.4, 0.375], [0.58, 0.55, 0.495], [0.36, 0.345, 0.325]];
   function dress(ctx, o) {
     const { root, out } = ctx, mat = out.matKt || out.matV; if (!mat) return;
-    const R = API.rng(7871), w = T.w, cells = new Map(), Q = {}, st = { stones: 0, verts: 0, cells: 0 };
+    const R = API.rng(7871), w = T.w, cells = new Map(), Q = {}, st = { stones: 0, twigs: 0, verts: 0, cells: 0 };
     const cell = (x, z) => { const k = Math.floor(x / CELL) + ',' + Math.floor(z / CELL); let g = cells.get(k); if (!g) cells.set(k, g = new GB()); return g; };
     const free = (x, z, i) => { if ((o.bad && o.bad(x, z)) || (ctx.excluded && ctx.excluded(x, z)) || onWay(x, z, 0.3)) return false; T.queryLook(x, z, i, Q); return !(Q.k >= 0); };
     const soft = (g, n0) => { const a = g.N; for (let q = n0; q < a.length; q += 3) { const y = a[q + 1] + 1.6, l = Math.hypot(a[q], y, a[q + 2]) || 1; a[q] /= l; a[q + 1] = y / l; a[q + 2] /= l; } };   // (lit also by the sky: the shaded side does not go black)
@@ -155,9 +155,9 @@
       const g = cell(x, z), n0 = g.N.length, n = r > 0.13 ? 5 : 4, a0 = R() * 6.283, v = 0.86 + 0.28 * R(), c = STONE[Math.floor(R() * 4)].map(q => q * v), h = r * (0.55 + 0.6 * R()), sq = 0.7 + 0.3 * R(), ca = Math.cos(a0), sa = Math.sin(a0), lo = [], hi = [], mid = [x, y - r, z];
       const tx = (R() - 0.5) * r * 0.5, tz = (R() - 0.5) * r * 0.5, at = (a, q, yy, ex, ez) => { const u = Math.cos(a) * q, s = Math.sin(a) * q * sq; return [x + ex + u * ca - s * sa, yy, z + ez + u * sa + s * ca]; };
       for (let k = 0; k < n; k++) { const a = (k + 0.6 * R()) * 6.283 / n, q = r * (0.75 + 0.45 * R()); lo.push(at(a, q, y - 0.04, 0, 0)); if (n > 4) hi.push(at(a, q * 0.62, y + h * (0.8 + 0.35 * R()), tx, tz)); }
-      const top = [x + tx, y + h, z + tz], e = 1.06;
-      for (let k = 0; k < n; k++) { const m = (k + 1) % n; if (n === 4) { g.triO(lo[k], lo[m], top, c, mid); continue; }
-        g.triO(lo[k], lo[m], hi[m], c, mid); g.triO(lo[k], hi[m], hi[k], c, mid); if (k > 1) g.triO(hi[0], hi[k - 1], hi[k], [c[0] * e, c[1] * e, c[2] * e], mid); }
+      const top = [x + tx, y + h, z + tz], e = 1.12, d = [c[0] * 0.6, c[1] * 0.59, c[2] * 0.57];   // (d: its foot, in its own shade)
+      for (let k = 0; k < n; k++) { const m = (k + 1) % n; if (n === 4) { g.triO(lo[k], lo[m], top, d, mid, d, c); continue; }
+        g.triO(lo[k], lo[m], hi[m], d, mid, d, c); g.triO(lo[k], hi[m], hi[k], d, mid, c, c); if (k > 1) g.triO(hi[0], hi[k - 1], hi[k], [c[0] * e, c[1] * e, c[2] * e], mid); }
       soft(g, n0); st.stones++; st.verts += n === 4 ? 12 : 39; };
     for (let i = 3; i < T.N - 3; i++) for (const side of [-1, 1]) {
       const bar = barAt(i, side); if (bar < w + 1.6) continue;
@@ -167,6 +167,17 @@
         const foot = !wall && s < 0.45 * cut, off = foot ? bar - 0.6 + 2 * a : lerp(w + 0.35, bar - (wall ? 0.4 : 0.1), Math.pow(a, 0.75)), al = (b - 0.5) * T.ds, j = al < 0 ? i - 1 : i + 1;
         const x = T.px[i] + T.nx[i] * side * off + T.tx[i] * al, z = T.pz[i] + T.nz[i] * side * off + T.tz[i] * al; if (!free(x, z, i)) continue;
         stone(x, lerp(T.hy[i], T.hy[j], Math.abs(al) / T.ds) + vergeH(o, i, side, off, false), z, foot ? 0.1 + 0.26 * Math.pow(R(), 2.2) : 0.05 + 0.17 * Math.pow(R(), 3)); }
+    }
+    // what the wind and the wheels leave at the road's edge: dry stalks and larch twigs lying flat, in small drifts, and gravel thrown out of the ruts between them (its own numbers; the stones above stay where they were)
+    const RD = API.rng(7873), tier = API.LOD ? API.LOD.tier : 2, vej = (x, y, z, a, l) => { const g = cell(x, z), n0 = g.N.length, wd = 0.018 + 0.022 * RD(), v = 0.85 + 0.3 * RD(), c = RD() < 0.6 ? [0.66 * v, 0.58 * v, 0.4 * v] : [0.36 * v, 0.29 * v, 0.23 * v], u = Math.cos(a), s = Math.sin(a), b = (RD() - 0.5) * 0.25 * l;
+      const p0 = [x - u * l / 2 - s * wd, y + 0.012, z - s * l / 2 + u * wd], p1 = [x - u * l / 2 + s * wd, y + 0.012, z - s * l / 2 - u * wd], q = [x - s * b, y + 0.035, z + u * b], p2 = [x + u * l / 2, y + 0.015, z + s * l / 2], mid = [x, y - 1, z];
+      g.triO(p0, p1, q, c, mid); g.triO(p1, p2, q, c, mid); soft(g, n0); st.twigs++; };
+    for (let i = 4; i < T.N - 4; i++) for (const side of [-1, 1]) {
+      const bar = barAt(i, side); if (bar < w + 1.6) continue;
+      const drift = 0.5 + 0.5 * Math.sin(i * 0.31 + side * 2.3) * Math.sin(i * 0.083 + side), n = tier === 0 ? 1 : tier === 1 ? 5 : 8;
+      for (let k = 0; k < n; k++) { const u = RD(), a = RD(), b = RD(), q = RD(), r = RD(); if (u > 0.12 + 0.75 * drift * drift) continue;
+        const off = Math.max(lerp(w + 0.3, bar - 0.25, a * a), q < 0.45 ? w + 0.75 : 0), al = (b - 0.5) * T.ds, j = al < 0 ? i - 1 : i + 1, x = T.px[i] + T.nx[i] * side * off + T.tx[i] * al, z = T.pz[i] + T.nz[i] * side * off + T.tz[i] * al; if (!free(x, z, i)) continue;
+        const y = lerp(T.hy[i], T.hy[j], Math.abs(al) / T.ds) + vergeH(o, i, side, off, false); if (q < 0.45) vej(x, y, z, r * 6.283, 0.3 + 0.5 * RD()); else { const R0 = 0.05 + 0.09 * r * r; stone(x, y, z, R0); } }
     }
     for (const g of cells.values()) { const m = new THREE.Mesh(g.geometry(), mat); m.name = 'rob'; m.userData.rob = m.userData.lj = true; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); st.cells++; }
     out.katuRob = st;   // (read by tests/katu-obcestje.test.js)

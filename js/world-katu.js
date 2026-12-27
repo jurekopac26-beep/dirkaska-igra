@@ -241,28 +241,29 @@
     const mk = (c) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; };
     return (ktRdT = { map: mk(cm), bump: mk(cb) });
   }
-  function ktRoadLook(m) {   // the gravel up close: its patches do not repeat with the picture, and its edge breaks up into the verge (vertex colours: grey gravel to olive verge) in patches of half a metre, not along a line
+  function ktRoadLook(m, lo) {   // the gravel up close: its patches do not repeat with the picture, and its edge breaks up into the verge (vertex colours: grey gravel to olive verge) in patches of half a metre, not along a line
     const base = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
     m.onBeforeCompile = (sh, r) => { if (base) base(sh, r); sh.uniforms.uStr = { value: 0 }; sh.uniforms.uSd = { value: new THREE.Vector2(1, 0) };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGw; varying float vGd;').replace('#include <project_vertex>', '#include <project_vertex>\nvGw = (modelMatrix * vec4(transformed, 1.0)).xz; vGd = -mvPosition.z;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + GRASS_GLSL).replace('#include <color_fragment>', [
-        '{ float nr = 1.0 - smoothstep(50.0, 120.0, vGd), a = 0.5, a2 = 0.5, d0 = 0.5, b = 0.5, L = max(vColor.g, 0.01);',
+        '{ float nr = 1.0 - ' + (lo ? 'smoothstep(22.0, 50.0, vGd)' : 'smoothstep(50.0, 120.0, vGd)') + ', a = 0.5, a2 = 0.5, d0 = 0.5, b = 0.5, L = max(vColor.g, 0.01);',
         '  float q = (vColor.g - vColor.b) / L * 8.0 - 0.2, e = clamp(q, 0.0, 1.0), sh = smoothstep(0.05, 0.5, e), us = clamp(-q / 1.4, 0.0, 1.0), vk = smoothstep(0.3, 1.0, e) * 0.6; if (e > 0.0 || us > 0.0) b = gNoise(vGw * 1.1 + 7.3);',
         '  if (e > 0.0) { float c = 0.5; if (nr > 0.0) c = mix(0.5, gNoise(vGw * 4.7 + 41.7), nr); e = smoothstep(0.38, 0.72, e + (gNoise(vGw * 0.42 + 17.0) * 0.4 + b * 0.4 + c * 0.2 - 0.5) * 1.9 * smoothstep(0.0, 0.3, e) * (1.0 - 0.85 * smoothstep(1.0, 1.9, q))); }',   // (how much of it is verge: tongues of grass and of gravel, a metre or two long)
         '  if (e < 1.0 && sh < 1.0 && us < 1.0) { a = mix(gNoise(vec2(vUv.x * 5.6, vUv.y * 0.85)), 0.5, sh); d0 = mix(gNoise(vec2(vUv.x * 2.4 + 9.0, vUv.y * 0.4 + 3.0)), 0.5, sh); if (nr > 0.0) a2 = mix(gNoise(vec2(vUv.x * 19.0 + 3.0, vUv.y * 1.3)), 0.5, sh); }',   // (a: streaks along the road, as the wheels and the water leave them; none on the shoulder: its picture lies another way round)
         '  a = mix(a, b, us); a2 = mix(a2, 0.5, us); d0 = mix(d0, 0.3 + b * 0.4, us);',   // (nor in a side road's mouth, ustje below: there the two roads' ways cross and the gravel is spread evenly)
         '  vec3 gv = vec3(1.02, 1.0, 0.975) * L * (0.88 + 0.1 * a + 0.1 * d0 + (a2 - 0.5) * 0.12 * nr), ve = gv; if (e > 0.0) { float t = 0.5, t2 = 0.5; if (nr > 0.0) { t = gNoise(vGw * 1.9 + 3.7); t2 = gNoise(vGw * 1.9 + vec2(4.0, 3.76)); } ve = mix(vec3(1.16, 1.12, 0.96) * L, vColor.rgb, vk) * (0.95 + nr * ((t - 0.5) * 0.18 + (t - t2) * 0.26)); }',
         '  gv = mix(gv, vec3(1.07, 1.04, 0.985) * L, smoothstep(0.6, 0.9, d0) * 0.2);',   // (dust)
-        '  gv *= 1.0 - max(L - 1.13, 0.0) * 0.7 / L;',   // (the sunny sides of the ruts, which the gravel's relief, js/makadam-relief.js, draws up to 1.5 times as light: dry gravel in the sun, not burnt out to white; without the relief no gravel here is over 1.13)
+        '  gv *= 1.0 - max(L - 1.13, 0.0) * 0.85 / L;',   // (the sunny sides of the ruts, which the gravel's relief, js/makadam-relief.js, draws up to 1.5 times as light: dry gravel in the sun, not burnt out to white; without the relief no gravel here is over 1.13)
+        '  gv *= vec3(1.0) + max(0.93 - L, 0.0) * vec3(0.98, 0.93, 0.84) / L;',   // (and their shaded sides, which it draws down to half: dust and the light sky keep them grey-brown, not black)
         '  diffuseColor.rgb *= mix(gv, ve, e) / max(vColor.rgb, vec3(0.01)); }', '#include <color_fragment>'].join('\n')); };   // (the shared line stays, and multiplies by the vertex colour itself: the game's own gravel, js/world-cesta.js, hangs on it)
-    m.customProgramCacheKey = () => key + 'ktRoad';
+    m.customProgramCacheKey = () => key + 'ktRoad' + (lo ? 'L' : '');
     return m;
   }
   const ktToR = (c) => [c[0] * 1.547, c[1] * 1.611, c[2] * 1.744];   // a colour of the ground's materials in the units of the road's (the mean of its picture is another)
   function ktSoft(g, n0, k) {   // turns the normals added to g since n0 towards the sky by k: a small thing gets light also from the sky and the bright ground, its shaded side does not go black
     const a = g.N; for (let q = n0; q < a.length; q += 3) { const y = a[q + 1] + k, l = Math.hypot(a[q], y, a[q + 2]) || 1; a[q] /= l; a[q + 1] = y / l; a[q + 2] /= l; }
   }
-  function ktLeafLook(m, sh0) {   // the crowns up close: clumps of needles or leaves with ragged edges, in light and shade, instead of smooth facets (measured in metres, alike on a tree and on a shrub), and the trees' branches: a twig with its shoots of needles, or a spray of leaves, cut out of each triangle.
+  function ktLeafLook(m, sh0, lo) {   // the crowns up close: clumps of needles or leaves with ragged edges, in light and shade, instead of smooth facets (measured in metres, alike on a tree and on a shrub), and the trees' branches: a twig with its shoots of needles, or a spray of leaves, cut out of each triangle.
     // aEd: 0 at a clump's rim, 1 in its middle and on the trunk; on a branch how far along it (else -1), how far across, and its length (below 0: leaves). sh0: only the cuts, for the shadow (a depth material)
     const base = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
     m.onBeforeCompile = (sh, r) => { if (base) base(sh, r);
@@ -280,10 +281,10 @@
         sh0 ? 'float lN(vec3 p) { return dot(abs(fract(p * 0.37 + p.yzx * 0.21) - 0.5), vec3(0.667)); }' :   // (in the shadow a plain folded pattern is enough: as ragged, at a tenth of the work)
         'float lN(vec3 p) { vec3 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f); vec2 e = vec2(1.0, 0.0); return mix(mix(mix(lH(i), lH(i + e.xyy), f.x), mix(lH(i + e.yxy), lH(i + e.xxy), f.x), f.y), mix(mix(lH(i + e.yyx), lH(i + e.xyx), f.x), mix(lH(i + e.yxx), lH(i + e.xxx), f.x), f.y), f.z); }', cut].join('\n'));
       if (sh0) { sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', '{ float tw, fi; if (ktCut(1.0, tw, fi)) discard; }'); return; }
-      sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', ['#include <color_fragment>', '{ float nr = 1.0 - smoothstep(45.0, 120.0, vLk.z), tw, fi; if (ktCut(nr, tw, fi)) discard; else if (tw > 0.5) diffuseColor.rgb = vec3(0.34, 0.27, 0.2);',
+      sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', ['#include <color_fragment>', '{ float nr = 1.0 - ' + (lo ? 'smoothstep(20.0, 45.0, vLk.z)' : 'smoothstep(45.0, 120.0, vLk.z)') + ', tw, fi; if (ktCut(nr, tw, fi)) discard; else if (tw > 0.5) diffuseColor.rgb = vec3(0.34, 0.27, 0.2);',
         '  else if (vLk.x > 0.0) { float n6 = 0.5; if (nr > 0.0) n6 = mix(0.5, lN(vLp * 6.0 + 7.0), nr); diffuseColor.rgb *= mix(1.0, (0.45 + 1.1 * (lN(vLp * 1.6) * 0.5 + n6 * 0.5 + (fi - 0.5) * 0.4 * nr)) * (0.82 + 0.26 * vLk.y), vLk.x); } }'].join('\n'))
         .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(vec3(1.0), vec3(1.6, 1.62, 1.25), vLk.x);'); };   // (the last: light scattered through the crown, warmer than the sky's: its shaded side was nearly black)
-    m.customProgramCacheKey = () => key + (sh0 ? 'ktLeafS' : 'ktLeaf');
+    m.customProgramCacheKey = () => key + (sh0 ? 'ktLeafS' : lo ? 'ktLeafL' : 'ktLeaf');
     return m;
   }
   const ktRockGl = (fine, c) => [   // (ktRockLook's and ktFaceLook's pattern, laid on the colour c)
@@ -603,7 +604,8 @@
       cyl(g, 0, -0.02, 0, 0.035, 0.42, 4, [0.45, 0.43, 0.38], null, 0.025);
       crown(0.27, 0.88, 0.2, 0.45, 6, 4, [0.22, 0.29, 0.17], [0.32, 0.39, 0.23]); fronds(96, 0.23, 0.93, oval(0.46, 0.45), -0.2, 1.4, 1.3, [0.25, 0.32, 0.18], [0.44, 0.51, 0.31], true);
     } else if (kind === 4) {   // a shrub: two dozen clumps of leaves over a low, uneven dome
-      tufts(24, 4, 0.21, 0.14, [0.32, 0.34, 0.25], [0.48, 0.49, 0.36], [0, -0.3, 0], (f, c, s, q) => { const cy = 1 - f, sy = Math.sqrt(1 - cy * cy); return [c * 0.37 * sy * q, 0.1 + 0.5 * cy * q, s * 0.37 * sy * q, c * sy, cy + 0.35, s * sy]; });
+      const c0 = g.C.length; tufts(24, 4, 0.21, 0.14, [0.31, 0.33, 0.24], [0.49, 0.5, 0.365], [0, -0.3, 0], (f, c, s, q) => { const cy = 1 - f, sy = Math.sqrt(1 - cy * cy); return [c * 0.37 * sy * q, 0.1 + 0.5 * cy * q, s * 0.37 * sy * q, c * sy, cy + 0.35, s * sy]; });
+      for (let q = c0; q < g.C.length; q += 3) { const k = 0.5 + 0.56 * sstep(0.0, 0.5, g.P[q + 1]); g.C[q] *= k; g.C[q + 1] *= k; g.C[q + 2] *= k; }   // (dark where it meets the ground, light at the top: it stands on the slope, not over it)
     } else {   // juniper: a low, spreading, dull dark mat
       tufts(22, 4, 0.2, 0.11, [0.2, 0.245, 0.19], [0.36, 0.4, 0.31], [0, -0.4, 0], (f, c, s, q) => { const cy = 1 - f, sy = Math.sqrt(1 - cy * cy); return [c * 0.4 * sy * q, 0.16 + 0.5 * cy * q, s * 0.4 * sy * q, c * sy, cy + 0.6, s * sy]; });
     }
@@ -934,7 +936,7 @@
     /* ---- the road: crushed grey stone with two darker wheel tracks along the driving line (Ouninpohja's
        gravel, greyer), then the verge: a grassy shoulder with a ragged gravel edge, a ditch just past the barrier line, up or down onto the ground (120 m chunks, culled) ---- */
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
-    const rTex = ktRoadTex(), rMat = new THREE.MeshPhongMaterial({ map: rTex.map, bumpMap: rTex.bump, bumpScale: 0.05, shininess: 4, specular: 0x16130f, vertexColors: true }); ktRoadLook(rMat); out.asphaltMat = rMat;
+    const rTex = ktRoadTex(), rMat = new THREE.MeshPhongMaterial({ map: rTex.map, bumpMap: rTex.bump, bumpScale: 0.05, shininess: 4, specular: 0x16130f, vertexColors: true }); ktRoadLook(rMat, LOD.tier === 0); out.asphaltMat = rMat;
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; if (mat === gMat) m.renderOrder = 30; root.add(m); return m; };
     const altAt = (i) => T.hy[i] + base;
     // the verge's cross-section per sample and side (5 points: [offset, height above the road]): the stony shoulder, the ditch past the barrier line, onto the
@@ -1295,7 +1297,7 @@
           if (tp[i]) continue;
           if (nd[i] && nd[i + 1]) {   // the parapet: 0.7 m of concrete, 0.4 m thick, cast in lengths each a little lighter or darker (no stripes: the user's choice of 23. 12. 2026)
             const kB = 0.93 + 0.14 * crH(Math.floor(i / 3), side, 21), col = [beton[0] * kB, beton[1] * kB, beton[2] * kB], a = Q(i, -0.3, -0.05), b = Q(i + 1, -0.3, -0.05), c = Q(i + 1, 0.7, -0.05), d = Q(i, 0.7, -0.05), a2 = Q(i, -0.5, 0.35), b2 = Q(i + 1, -0.5, 0.35), c2 = Q(i + 1, 0.7, 0.35), d2 = Q(i, 0.7, 0.35), inn = Q(i, 0.2, 0.15);
-            const n0 = g.N.length; g.quadO(a, b, c, d, col, inn); g.quadO(a2, b2, c2, d2, [col[0] * 0.8, col[1] * 0.8, col[2] * 0.8], inn); ktSoft(g, n0, 0.9);
+            const n0 = g.N.length; g.quadO(a, b, c, d, col, inn); g.quadO(a2, b2, c2, d2, [col[0] * 0.9, col[1] * 0.88, col[2] * 0.84], inn); ktSoft(g, n0, 1.7);
             for (let q = n0; q < g.C.length; q += 3) if ((g.P[q] === a[0] && g.P[q + 1] === a[1]) || (g.P[q] === b[0] && g.P[q + 1] === b[1])) { g.C[q] *= 0.92; g.C[q + 1] *= 0.87; g.C[q + 2] *= 0.79; }   // (the road's dust at the foot)
             g.quadO(d, c, c2, d2, [col[0] * 1.04, col[1] * 1.04, col[2] * 1.04], inn);
           } else if (!nd[i] && i % 25 === 0 && i > 2 && i < iE - 2 && !SB.mouthV[side > 0 ? 1 : 0][i]) mkPosts.push([i, side]);
@@ -1337,10 +1339,10 @@
 
     /* ---- the woods (instanced per 96 m chunk): larch and stone pine on the plateau and the shady slopes, birches at the edges, poplars and willows down by
        the river; shrubs dotted over the steppe slopes, junipers on the rocks; lone larches out on the steppe, lone stone pines on the steppe and the rock at the plateau edge. Right up to the ditch, thinner farther out ---- */
-    const tMatT = ktLeafLook(ktSway(ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), cut), WIND));   // (the crowns sway in the wind)
+    const tMatT = ktLeafLook(ktSway(ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), cut), WIND), false, LOD.tier === 0);   // (the crowns sway in the wind)
     class KtChunks extends IChunks {}   // own class: the shared vegetation swaps only plain IChunks for its species shapes, which lack the drawn branches' edges (`aEd`) that the leaf cut and the shadows need
     const tk = [0, 1, 2, 3, 4, 5].map(k => new KtChunks(ktTreeGeo(k), tMatT, 96));
-    let nTrees = 0;
+    let nTrees = 0; const grmi = [];   // (grmi: the shrubs near the road, [x, z, radius]: dry grass and stones at their feet below)
     {
       const G = P.G, Lt = KTC * KTT, maxT = Math.round(90000 * dens), RT = rng(7841), SP = 5.2 / Math.sqrt(dens);   // (the cap is only a safety net)
       grid: for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
@@ -1376,7 +1378,9 @@
           else if (sp === 1) { hgt = 12 + r4 * 9; wid = hgt * (0.62 + r2 * 0.14); col = [0.9 + r2 * 0.2, 0.92 + r4 * 0.16, 0.9 + r3 * 0.2]; }
           else if (sp === 2) { hgt = 10 + r4 * 7; wid = hgt * (0.7 + r2 * 0.2); col = [1, 1, 1]; }
           else if (sp === 3) { hgt = 11 + r4 * 8; wid = hgt * (0.85 + r2 * 0.2); col = r2 < 0.5 ? [1, 1, 1] : [0.9, 1.05, 0.95]; }
-          else if (sp === 4) { hgt = 1.0 + r4 * 1.3; wid = 1.8 + r2 * 2.2; col = r2 < 0.35 ? [1.04, 1.02, 0.92] : [1, 1, 1]; }   // (some caragana yellower)
+          else if (sp === 4) { hgt = 1.0 + r4 * 1.3; wid = 1.8 + r2 * 2.2; col = r2 < 0.35 ? [1.04, 1.02, 0.92] : [1, 1, 1];   // (some caragana yellower)
+            const q = crH(xx, zz, 8.3), v = 0.8 + 0.32 * crH(xx, zz, 9.7); col = [col[0] * v * (q < 0.22 ? 1.1 : 1), col[1] * v * (q < 0.22 ? 0.97 : 1), col[2] * v * (q > 0.75 ? 1.12 : 1)];   // (each its own: lighter and darker, some dry, some greyer)
+            if (nn.i >= 0 && nn.dd < 12) grmi.push([x, z, wid * far * 0.5]); }
           else { hgt = 0.6 + r4 * 0.5; wid = 2.2 + r2 * 2.4; col = [1, 1, 1]; }
           tk[sp].add(x, y - 0.15, z, r1 * 70, wid * far, hgt * far, col);
           if (++nTrees >= maxT) break grid;
@@ -1391,12 +1395,12 @@
     /* ---- the rock: crags along the cliffs (OpenStreetMap) and where the slope is steep beside the road, boulders fallen onto the verges; clumps of the
        steppe's feather grass and its flowers on the shoulders ---- */
     {
-      const RV = rng(7851), scen = scenR, sch = [[0.475, 0.455, 0.42], [0.425, 0.41, 0.38], [0.525, 0.5, 0.455]];
+      const RV = rng(7851), RG = rng(7857), scen = scenR, sch = [[0.475, 0.455, 0.42], [0.425, 0.41, 0.38], [0.525, 0.5, 0.455]];
       API.ROCK_SMOOTH = false;   // (broken rock: edges, no rounded cobbles)
       // a stone standing on the slope: its foot down to the lowest ground around it (rock has no underside: on a slope its lower edge hung in the air), its
       // top where it was, but the whole no taller than 1.6 of its half width, less on a steep face (sunk into it: it stood out of the wall as a pillar)
-      const sit = (g, x, cy, z, rx, ry, rz, rot, col, R, jit) => { const n0 = g.N.length, v = sit0(g, x, cy, z, rx, ry, rz, rot, col, R, jit), y0 = ktGround(x, z); ktSoft(g, n0, 0.8);
-        for (let i = n0; i < g.P.length; i += 3) { const k = 0.66 + 0.34 * clamp((g.P[i + 1] - y0) / (0.6 * ry), 0, 1); g.C[i] *= k; g.C[i + 1] *= k; g.C[i + 2] *= k; }   // (darker towards the ground)
+      const sit = (g, x, cy, z, rx, ry, rz, rot, col, R, jit) => { const n0 = g.N.length, v = sit0(g, x, cy, z, rx, ry, rz, rot, col, R, jit), y0 = ktGround(x, z), st = ktSlope(x, z) > 0.7; ktSoft(g, n0, st ? 1.15 : 0.8);
+        for (let i = n0; i < g.P.length; i += 3) { const k = (0.66 + 0.34 * clamp((g.P[i + 1] - (st ? ktGround(g.P[i], g.P[i + 2]) : y0)) / ((st ? 0.3 : 0.6) * ry), 0, 1)) * (st ? 0.86 : 1); g.C[i] *= k; g.C[i + 1] *= st ? k * 0.97 : k; g.C[i + 2] *= k; }   // (darker towards the ground; on a steep face (st) towards the face itself, not the whole lower half: it was a dark patch on it)
         return v; }, sit0 = (g, x, cy, z, rx, ry, rz, rot, col, R, jit) => { const c = Math.cos(rot), s = Math.sin(rot); let lo = cy - 0.4 * ry, up = -1e9, dn = 1e9;
         for (let k = 0; k < 8; k++) { const a = k / 8 * TAU, u = Math.cos(a) * rx * 0.95, v = Math.sin(a) * rz * 0.95, y = ktGround(x + u * c - v * s, z + u * s + v * c); lo = Math.min(lo, y - 0.1); up = Math.max(up, y); dn = Math.min(dn, y); }
         const h = Math.min(cy + 0.6 * ry - lo, Math.max(ry, 1.6 * rx) * Math.min(1, 1.2 / Math.hypot(1, (up - dn) / (1.9 * Math.min(rx, rz))))); rock(g, x, lo + 0.4 * h, z, rx, h, rz, rot, col, R, jit); };
@@ -1414,8 +1418,8 @@
         let c = ktLC(x, z); if (KTR && c === 1 && ktKf(x, z) < 0.5) c = 2;   // (Realizem G: grass where def.lc's forest by the road is gone)
         if ((c !== 0 && c !== 2 && c !== 4) || excluded(x, z) || ktRiv(x, z) > -3) continue;
         const sl = ktSlope(x, z); if (sl > (c === 4 ? 0.22 : 0.9) || (c === 4 && crH(x, z, 14) > 0.6)) continue;   // (the bare flat ground: fewer)
-        const y = ktGround(x, z) - 0.02, u = crH(x, z, 7), gc = ktCol(x, z, y, 1 / Math.hypot(sl, 1), o - bar), m = API.pkGMean * (0.95 + 0.2 * crH(x, z, 8));
-        tu.add(x, y, z, u * 26, 0.5 + 0.6 * crH(x, z, 9), 0.35 + 0.35 * crH(x, z, 10), c === 4 ? [gc[0] * m * 1.1, gc[1] * m * 1.04, gc[2] * m * 0.76] : [gc[0] * m, gc[1] * m, gc[2] * m]);   // (on the bare ground dry, not in the colour of the stones)
+        const y = ktGround(x, z) - 0.02, u = crH(x, z, 7), gc = ktCol(x, z, y, 1 / Math.hypot(sl, 1), o - bar), dry = crH(x, z, 25) < 0.4 ? 1.35 : 1, m = API.pkGMean * (0.95 + 0.2 * crH(x, z, 8)) * dry;   // (dry: last year's stalks, lighter than the ground: these are what the eye finds from the car)
+        tu.add(x, y, z, u * 26, (0.5 + 0.6 * crH(x, z, 9)) * dry, (0.35 + 0.35 * crH(x, z, 10)) * dry, c === 4 ? [gc[0] * m * 1.1, gc[1] * m * 1.04, gc[2] * m * 0.76] : [gc[0] * m, gc[1] * m, gc[2] * m]);   // (on the bare ground dry, not in the colour of the stones)
         if (u < 0.22) { const f = 0.85 + 0.15 * crH(x, z, 11); fl.add(x + 0.2, y, z - 0.1, u * 41, 0.8 + 0.3 * crH(x, z, 12), 0.5 + 0.2 * crH(x, z, 13), [f, f, f]); }
       }
       const vgY = (i, side, off) => { const q = ktVp[side > 0 ? 1 : 0][i]; if (off > q[q.length - 1][0]) return null;   // (the height of the verge's surface off metres from the road's middle; null past its outer edge)
@@ -1424,9 +1428,15 @@
         if (crH(s, side, 15) > 0.3 + 0.45 * (0.5 + 0.5 * Math.sin(s * 0.083 + side * 2.1) * Math.sin(s * 0.031 + side))) continue;
         const i = T.idx(s), j = Math.min(N - 1, i + 1), bar = side > 0 ? T.br[i] : T.bl[i], wall = out.barKind(i, side) === 1, o = bar + (wall ? 0.6 : -0.6) + (wall ? 1.2 : 2.4) * crH(s, side, 16), al = crH(s, side, 17) * T.ds;
         const x = T.px[i] + T.nx[i] * side * o + T.tx[i] * al, z = T.pz[i] + T.nz[i] * side * o + T.tz[i] * al, h = vgY(i, side, o), c = ktLC(x, z); if (h === null || (c > 2 && (c !== 4 || ktSlope(x, z) > 0.22)) || excluded(x, z) || ktRiv(x, z) > -3) continue;
-        const gc = ktCol(x, z, h, 0.95, o - bar), m = API.pkGMean * (0.92 + 0.22 * crH(x, z, 18));
-        tu.add(x, h + (T.hy[j] - T.hy[i]) * al / T.ds - 0.02, z, crH(x, z, 19) * TAU, 0.3 + 0.4 * crH(x, z, 20), 0.22 + 0.26 * crH(x, z, 21), c === 4 ? [gc[0] * m * 1.1, gc[1] * m * 1.04, gc[2] * m * 0.76] : [gc[0] * m, gc[1] * m, gc[2] * m]);
+        const gc = ktCol(x, z, h, 0.95, o - bar), dry = crH(x, z, 26) < 0.45 ? 1.4 : 1, m = API.pkGMean * (0.92 + 0.22 * crH(x, z, 18)) * dry;
+        tu.add(x, h + (T.hy[j] - T.hy[i]) * al / T.ds - 0.02, z, crH(x, z, 19) * TAU, (0.3 + 0.4 * crH(x, z, 20)) * dry, (0.22 + 0.26 * crH(x, z, 21)) * dry, c === 4 ? [gc[0] * m * 1.1, gc[1] * m * 1.04, gc[2] * m * 0.76] : [gc[0] * m, gc[1] * m, gc[2] * m]);
       }
+      grmi.forEach(([gx, gz, gr], n) => { if (LOD.tier === 0 && n % 3) return;   // round the shrubs by the road: last year's grass in a broken ring, a stone or two caught in it (its own numbers: nothing else moves)
+        const m0 = 2 + Math.floor(crH(gx, gz, 23) * 3);
+        for (let k = 0; k < m0; k++) { const a = (k + crH(gx, gz, 24 + k)) / m0 * TAU, o = gr * (0.85 + 0.3 * crH(gx, gz, 31 + k)), x = gx + Math.cos(a) * o, z = gz + Math.sin(a) * o, sl = ktSlope(x, z); if (ktNear(x, z).dd < 0.9 || sl > 0.9 || excluded(x, z) || ktRiv(x, z) > -3) continue;
+          const y = ktGround(x, z), u = crH(x, z, 41), gc = ktCol(x, z, y, 1 / Math.hypot(sl, 1), 3), m = API.pkGMean * (1.12 + 0.36 * u);
+          tu.add(x, y - 0.02, z, u * TAU, 0.6 + 0.5 * crH(x, z, 42), 0.32 + 0.28 * crH(x, z, 43), [gc[0] * m * 1.08, gc[1] * m, gc[2] * m * 0.84]);
+          if (LOD.tier > 0 && u > 0.55) { const sz = 0.12 + 0.2 * crH(x, z, 44), sx = x + Math.cos(a) * 0.35, zz = z + Math.sin(a) * 0.35, v = 0.88 + 0.24 * crH(x, z, 45); sit(scen.get(sx, zz), sx, ktGround(sx, zz) + sz * 0.25, zz, sz * 1.25, sz * 0.8, sz, u * TAU, [0.5 * v, 0.475 * v, 0.435 * v], RG, 0.3); } } });
       const vgr = new THREE.Group(); vgr.name = 'verge'; root.add(vgr);
       out.nTufts = tu.addTo(vgr, false) + fl.addTo(vgr, false); vgr.traverse(m => { if (m.isInstancedMesh && m.instanceColor) m.instanceColor.ground = true; });   // (the seasons paint the clumps as grass)
       for (let s = 10; s < T.len - 10; s += 7) for (const side of [-1, 1]) {   // boulders at the foot of the cuts
@@ -1444,7 +1454,7 @@
           const u = RS(), big = k < 11 && q < 110, r0 = big ? 1.0 + RS() * 1.5 : 0.3 + RS() * 0.5, [x, z] = onSide(sStart + m + (u - 0.5) * 62, 1, r0 * 1.35 + 0.7 + Math.pow(RS(), 1.4) * (big ? 13 : 9)), rot = RS() * TAU, h = 0.7 + RS() * 0.5, c = vary(sch[Math.floor(RS() * 3)], RS, 0.08);
           if (ktNear(x, z).dd < r0 * 1.3 + 0.5 || excluded(x, z) || ktRiv(x, z) > -3) continue;
           const y = ktGround(x, z), g = scen.get(x, z); k++; nSk++;
-          if (ktSlope(x, z) > 0.9) ico(g, x, y, z, Math.min(1.35, r0 * 1.05), 0.7 + h * 0.25, c, RS, 0.5);
+          if (ktSlope(x, z) > 0.9) ico(g, x, y, z, Math.min(1.35, r0 * 1.05), 0.7 + h * 0.25, [c[0] * 1.24, c[1] * 1.14, c[2] * 1.1], RS, 0.5);   // (lighter: on the face it turns from the sun, and stood there as a dark patch)
           else sit(g, x, y + r0 * 0.25, z, r0 * 1.25, r0 * h, r0, rot, c, RS, 0.32);
         } }
       out.nSkaleDesno = nSk;

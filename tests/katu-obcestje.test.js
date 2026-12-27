@@ -66,7 +66,7 @@ check('every corner a number', [...gravel, ...ways, ...stones].every(p => p.ever
   check('trees: the two on a line taken out, the third left', scale.join() === '0,0,1' && st.cleared === 2, scale.join());
 }
 { // the road's own shader (js/world-katu.js ktRoadLook) keeps the lines of three.js that the shared layers hang on: the gravel's wheel tracks and holes (js/world-cesta.js), the rain (js/world-dez.js)
-  const src = fs.readFileSync(path.join(ROOT, 'js/world-katu.js'), 'utf8'), a = src.indexOf('function ktRoadLook(m)'), look = new Function('THREE', 'GRASS_GLSL', src.slice(a, src.indexOf('\n  }\n', a) + 4) + '\nreturn ktRoadLook;')(THREE, '');
+  const src = fs.readFileSync(path.join(ROOT, 'js/world-katu.js'), 'utf8'), a = src.indexOf('function ktRoadLook(m'), look = new Function('THREE', 'GRASS_GLSL', src.slice(a, src.indexOf('\n  }\n', a) + 4) + '\nreturn ktRoadLook;')(THREE, '');
   const m = look(new THREE.MeshPhongMaterial({ vertexColors: true })), P = THREE.ShaderLib.phong, sh = { uniforms: {}, vertexShader: P.vertexShader, fragmentShader: P.fragmentShader }, kos = (t) => (t.match(/#include <\w+>/g) || []).join(' ');
   m.onBeforeCompile(sh);
   check('the road\'s shader: every shared line kept, in its order', kos(sh.fragmentShader) === kos(P.fragmentShader) && kos(sh.vertexShader) === kos(P.vertexShader) && /ktRoad/.test(m.customProgramCacheKey()) && sh.fragmentShader.length > P.fragmentShader.length + 500);
