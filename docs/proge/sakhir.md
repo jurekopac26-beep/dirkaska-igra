@@ -139,6 +139,19 @@ Samo videz; os, širina, nagib, višine, ograje, trki, podlaga (oprijem) in fizi
 
 **Obremenitev (844×390):** telefon NIZKA največ 207 klicev risanja in 439,5 tisoč oglišč (prej 207 in 439,2 tisoč); računalnik VISOKA 261 in 811,8 tisoč (prej 261 in 813,3 tisoč).
 
+## Krog 2 videza (27. 12. 2026)
+
+Navodilo: komentar 8121472508 na #2308. Primerjava s fotografijami z odprto licenco **ni bila mogoča**: Wikimedia Commons je prenos slik zavrnil, drugi viri niso med dovoljenimi v nastavitvah seje. Zato so popravljena mesta, ki so bila na posnetkih igre najmanj podobna resničnim, brez trditev o točnih barvah.
+
+- **Izletne cone** (`skIzletne`): asfalt je položen v 4,2 m širokih pasovih s stiki, prečnimi stiki, različnimi toni in obrabljenimi krpami; proti ograji je na njem tanka plast napihanega peska. Prej je bila ena gladka siva ploskev.
+- **Trate** (`skGround`): raztrgan rob namesto širokega preliva, manj živa zelena, slamnate krpe, kjer zalivanje ne seže.
+- **Servisne ceste** (`skWays`, atribut `skTl`): rob preide v barvo tal, prej je bil ob njem svetel obris.
+- **Palme** (`skTreeGeo`): tanjše in bolj sivo deblo, 27 usločenih listov od blizu, 13 od daleč.
+- **Stavbe** (`skHisa`, `skOkna`): prašen spodnji del zidu, rob strehe, klimatske naprave na večjih bližnjih stavbah, plošče za senco nad okni, okna s prelivom.
+- Nespremenjeno: barva sedežev (670), pas ob progi (671), trasa, višine, trki in oprijem.
+- Iz spletnih povzetkov, strani niso bile prebrane: večina izletnih con je asfaltnih, pesek ob progi je utrjen z lepilom, pri T7 in T12 naj bi bil rjav beton. Zadnje čaka na boljši vir.
+- Slike prej in potem: veja `slike/sakhir-2712`.
+
 ## Dan dirke (9. 12. 2026, P988; možnost C v #1625, odločitev 17.45)
 
 - Prostih (licenciranih) fotografij dneva dirke na Wikimedia Commons ni, zato samo opis po virih: formula1.com, »Hidden heroes: the marshals who make Bahrain happen« (prostovoljni redarji v oranžnem, 1155 v letu 2015); gdnonline (zdravniška ekipa 90 ljudi, 7 reševalnih vozil, 2 helikopterja); fia.com 2023 in gdnonline 2019 (150 gasilcev, 100 redarjev za odvoz).
