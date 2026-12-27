@@ -9683,7 +9683,7 @@ const Render = (function () {
   const xAll = (it) => { let r; do r = it.next(); while (!r.done); return r.value; };
   function* xField(w, g) {   // (w: the car's kit and model, all that the roof's making reads of a view)
     const U = g.userData, p = g.attributes.position.array, n = p.length / 3; U._xN = yield* xNoise(p); yield;
-    U._xRoof = xRoofBuild({ kit: w.kit, car: w.car, body: { geometry: g } }, { rest: p, on: w.kit ? U.outerN : n, rig: xRig(U, n) });
+    U._xRoof = yield* xRoofMake({ kit: w.kit, car: w.car, body: { geometry: g } }, { rest: p, on: w.kit ? U.outerN : n, rig: xRig(U, n) });
   }
   function xInit(v) {
     if (v.xc) return v.xc;
@@ -9731,7 +9731,8 @@ const Render = (function () {
      paint's walked back along its warm way, no facet through a glass colour on the way: repShell). Open cars, karts: none */
   // the body's roof as built (cached on its geometry's user data: the clones of a model, a density, a colour share it): its entries (sI; a
   // point's own: vE, -1 none), limits (the deepest of them: dMax), lining, followers, riders and the masks xPush reads; null: none
-  function xRoofBuild(v, xc) {
+  function xRoofBuild(v, xc) { return xAll(xRoofMake(v, xc)); }
+  function* xRoofMake(v, xc) {   // (a yield every so many triangles, points or rows: made ahead a bit a frame, xAhead)
     const C = crushOf(v), K = v.kit, M = v.car.m; if (!C) return null;
     if (K && K.E.body.eye && K.E.body.eye.style !== 'closed') return null;   // (an open top: none)
     const U = v.body.geometry.userData || {}, p = xc.rest, n = p.length / 3, on = xc.on, rig = xc.rig, nT = (n / 3) | 0, nTo = (on / 3) | 0, Lcap = K ? 0.32 : 0.30;
@@ -9754,14 +9755,15 @@ const Render = (function () {
     const nrm = [0, 0, 0], tN = (t) => { const o = t * 9, ax = p[o + 3] - p[o], ay = p[o + 4] - p[o + 1], az = p[o + 5] - p[o + 2], bx = p[o + 6] - p[o], by = p[o + 7] - p[o + 1], bz = p[o + 8] - p[o + 2];
       const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx, l = Math.hypot(nx, ny, nz) || 1; nrm[0] = nx / l; nrm[1] = ny / l; nrm[2] = nz / l; return nrm; };
     // 4. the roof's top per cell (Rc: the top layer's lowest, so a bead a centimetre proud never counts) and the triangle that gives it (top)
-    const up = []; for (let t = 0; t < nTo; t++) if (!out(t * 3) && !out(t * 3 + 1) && !out(t * 3 + 2) && tN(t)[1] > 0.45) up.push(t);
+    const up = []; for (let t = 0; t < nTo; t++) { if (t % 400 === 399) yield; if (!out(t * 3) && !out(t * 3 + 1) && !out(t * 3 + 2) && tN(t)[1] > 0.45) up.push(t); }
     const Rmax = new Float32Array(NC).fill(-Infinity), Rc = new Float32Array(NC).fill(Infinity), top = new Int32Array(NC).fill(-1);
-    for (let pass = 0; pass < 2; pass++) for (const t of up) {
+    let yk = 0;
+    for (let pass = 0; pass < 2; pass++) for (const t of up) { if (++yk % 150 === 0) yield;
       const o = t * 9, N = tN(t), nx = N[0], ny = N[1], nz = N[2], ylo = Math.min(p[o + 1], p[o + 4], p[o + 7]), yhi = Math.max(p[o + 1], p[o + 4], p[o + 7]);
       tbox(t, 0, (c, i, k) => { const h = clamp(p[o + 1] - (nx * (gx0 + (i + 0.5) * gs - p[o]) + nz * (gz0 + (k + 0.5) * gs - p[o + 2])) / ny, ylo, yhi);
         if (!pass) { if (h > Rmax[c]) Rmax[c] = h; } else if (h >= Rmax[c] - 0.05 && h < Rc[c]) { Rc[c] = h; top[c] = t; } }); }
     const orig = new Uint8Array(NC); for (let c = 0; c < NC; c++) orig[c] = top[c] >= 0 ? 1 : 0;
-    for (let pass = 0; pass < 6; pass++) {   // (the empty cells: the highest filled neighbour's, six cells out at most)
+    for (let pass = 0; pass < 6; pass++) { yield;   // (the empty cells: the highest filled neighbour's, six cells out at most)
       const R0 = Rc.slice(), T0 = top.slice(); let any = false;
       for (let k = 0; k < NZ; k++) for (let i = 0; i < NX; i++) { const c = k * NX + i; if (T0[c] >= 0) continue; let b = -1;
         if (i > 0 && T0[c - 1] >= 0) b = c - 1; if (i < NX - 1 && T0[c + 1] >= 0 && (b < 0 || R0[c + 1] > R0[b])) b = c + 1;
@@ -9785,7 +9787,7 @@ const Render = (function () {
     // the roof's triangle over a point (x, z) as built (the up-facing shell's that holds it in plan: a coarse panel's sliver whose box only
     // covers the cell never counts) and the point's place in it (bl); dir 1: the lowest at or over y (what a post's top, a cage stands
     // under), 0: the nearest to y (what a rider's foot stands on); -1 none. upC: the up-facing triangles by the cells their boxes cover
-    const upC = new Map(); for (const t of up) tbox(t, 0, (c) => { const L = upC.get(c); if (L) L.push(t); else upC.set(c, [t]); });
+    const upC = new Map(); for (const t of up) { if (++yk % 200 === 0) yield; tbox(t, 0, (c) => { const L = upC.get(c); if (L) L.push(t); else upC.set(c, [t]); }); }
     const bl = [0, 0, 0], bq = [0, 0, 0], overT = (x, y, z, dir) => { let best = -1, bh = 0; const T = upC.get(cell(x, z)); if (!T) return -1;
       for (const t of T) { const o = t * 9, x1 = p[o], z1 = p[o + 2], x2 = p[o + 3], z2 = p[o + 5], x3 = p[o + 6], z3 = p[o + 8];
         if (x < Math.min(x1, x2, x3) - 1e-6 || x > Math.max(x1, x2, x3) + 1e-6 || z < Math.min(z1, z2, z3) - 1e-6 || z > Math.max(z1, z2, z3) + 1e-6) continue;
@@ -9799,7 +9801,7 @@ const Render = (function () {
       const t = top[c], o = t * 9, N = tN(t); return p[i * 3 + 1] < clamp(p[o + 1] - (N[0] * (x - p[o]) + N[2] * (z - p[o + 2])) / N[1], Math.min(p[o + 1], p[o + 4], p[o + 7]), Math.max(p[o + 1], p[o + 4], p[o + 7])) || overT(x, p[i * 3 + 1] + 0.003, z, 1) >= 0; };
     // 7. what each point is: 1 the shell's (an entry), 2 its lining, 3 a follower (a post's top, a bar along the roof), 4 in the way, 5 a rider
     const cls = new Uint8Array(n), W = new Float32Array(n);
-    for (let i = 0; i < on; i++) if (!out(i)) { const w = Wf(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]); if (w > 0) { cls[i] = 1; W[i] = w; } }
+    for (let i = 0; i < on; i++) { if (i % 1500 === 1499) yield; if (!out(i)) { const w = Wf(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]); if (w > 0) { cls[i] = 1; W[i] = w; } } }
     for (let i = on; i < n; i++) if (!out(i)) { const t = tw(i); if (t >= 0 && cls[t] === 1) cls[i] = 2; }
     const rid = [];
     if (U.noCrush && U.ranges) {   // (noCrush: grouped by part, outer and inner apart; the body's each on its own)
@@ -9809,7 +9811,7 @@ const Render = (function () {
         else for (const nm in U.ranges) { const Q = inner ? U.ranges[nm].i : U.ranges[nm].o; if (Q && s0 >= Q[0] && s0 < Q[1]) { name = nm; key = nm === 'body' ? 'b' + s0 : (inner ? 'i:' : 'o:') + nm; break; } }
         if (key == null) key = 'b' + s0;
         let g = Gs.get(key); if (!g) Gs.set(key, g = { name, inner, drv: !!drv[s0], ranges: [] }); g.ranges.push([s0, s1]); }
-      for (const g of Gs.values()) {
+      for (const g of Gs.values()) { yield;
         let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
         for (const [a, b] of g.ranges) for (let i = a; i < b; i++) { const x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
         let c = 0;
@@ -9819,13 +9821,13 @@ const Render = (function () {
             if (y0 < b - 0.05 && y1 >= cr - 0.12) c = 4;   // (a cage outside, up to the roof)
             else if (cen && y0 >= b + 0.55 * (cr - b)) c = 5; } }   // (on the roof: a rack, a fin, a spoiler, a deflector, a lamp bar)
         if (!c) {   // (an outer one under the roof (a cage up to a few cm under it, Goljat's): its points there in the way; a floor pan, a wiper: left alone)
-          for (const [a, b] of g.ranges) for (let i = a; i < b; i++) { const x = p[i * 3], z = p[i * 3 + 2]; if (!skip[i] && xf(x) * zf(z) > 0 && p[i * 3 + 1] >= colAt(bc, x) - 0.1 && und(i)) cls[i] = 4; }
+          for (const [a, b] of g.ranges) for (let i = a; i < b; i++) { if (++yk % 200 === 0) yield; const x = p[i * 3], z = p[i * 3 + 2]; if (!skip[i] && xf(x) * zf(z) > 0 && p[i * 3 + 1] >= colAt(bc, x) - 0.1 && und(i)) cls[i] = 4; }
           continue; }
         for (const [a, b] of g.ranges) for (let i = a; i < b; i++) if (!skip[i]) cls[i] = c;
         if (c === 5) rid.push({ name: g.name, ranges: g.ranges, x0, x1, y0 }); } }
     for (let i = 0; i < n; i++) if (drv[i]) cls[i] = 4;
     for (let t = nTo; t < nT; t++) {   // the cabin (inner, no twin): a post's top or a tube along the roof follows it; a seat, a cage under it, the dash are in the way
-      let yx = -Infinity, yn = Infinity, RT = Infinity, m = 0; const loc = [NaN, NaN, NaN];
+      if (t % 300 === 299) yield; let yx = -Infinity, yn = Infinity, RT = Infinity, m = 0; const loc = [NaN, NaN, NaN];
       for (let q = 0; q < 3; q++) { const i = t * 3 + q; if (out(i) || tw(i) >= 0) continue; const c = cell(p[i * 3], p[i * 3 + 2]), R = c >= 0 && top[c] >= 0 ? Rc[c] : Infinity, y = p[i * 3 + 1];
         loc[q] = R; m++; if (y > yx) yx = y; if (y < yn) yn = y; if (R < RT) RT = R; }
       if (!m) continue; const along = yx >= RT - 0.07 && yn >= RT - 0.2;
@@ -9834,10 +9836,10 @@ const Render = (function () {
     // 8. how high what is in the way stands per cell (3 cm round each triangle of it), draped in a cone (slope 0.5); only what is under the
     // roof's top (a cage over the roof, a Baja's, never holds the roof up: Oa, what a rider on it rests on)
     const O = new Float32Array(NC).fill(-Infinity), Oa = new Float32Array(NC).fill(-Infinity), un = new Uint8Array(n), obC = new Map();   // (un: in the way under the roof; obC: those by cell)
-    for (let i = 0; i < n; i++) if (cls[i] === 4 && und(i)) { un[i] = 1; const c = cell(p[i * 3], p[i * 3 + 2]); if (c >= 0) { const L = obC.get(c); if (L) L.push(i); else obC.set(c, [i]); } }
-    for (let t = 0; t < nT; t++) { let tp = -Infinity, ta = -Infinity; for (let q = 0; q < 3; q++) { const i = t * 3 + q, y = p[i * 3 + 1]; if (cls[i] !== 4) continue; if (un[i]) { if (y > tp) tp = y; } else if (y > ta) ta = y; }
+    for (let i = 0; i < n; i++) { if (cls[i] !== 4) continue; if (++yk % 200 === 0) yield; if (und(i)) { un[i] = 1; const c = cell(p[i * 3], p[i * 3 + 2]); if (c >= 0) { const L = obC.get(c); if (L) L.push(i); else obC.set(c, [i]); } } }
+    for (let t = 0; t < nT; t++) { if (t % 400 === 399) yield; let tp = -Infinity, ta = -Infinity; for (let q = 0; q < 3; q++) { const i = t * 3 + q, y = p[i * 3 + 1]; if (cls[i] !== 4) continue; if (un[i]) { if (y > tp) tp = y; } else if (y > ta) ta = y; }
       if (tp > -Infinity) tbox(t, 0.03, (c) => { if (tp > O[c]) O[c] = tp; }); if (ta > -Infinity) tbox(t, 0.03, (c) => { if (ta > Oa[c]) Oa[c] = ta; }); }
-    { const s1 = 0.5 * gs, s2 = s1 * Math.SQRT2;
+    yield; { const s1 = 0.5 * gs, s2 = s1 * Math.SQRT2;
       for (let k = 0; k < NZ; k++) for (let i = 0; i < NX; i++) { const c = k * NX + i; let o = O[c];
         if (i > 0) o = Math.max(o, O[c - 1] - s1); if (k > 0) { o = Math.max(o, O[c - NX] - s1); if (i > 0) o = Math.max(o, O[c - NX - 1] - s2); if (i < NX - 1) o = Math.max(o, O[c - NX + 1] - s2); } O[c] = o; }
       for (let k = NZ - 1; k >= 0; k--) for (let i = NX - 1; i >= 0; i--) { const c = k * NX + i; let o = O[c];
@@ -9853,7 +9855,7 @@ const Render = (function () {
     const xt = XT_MIN.has(M.id), PK = xt ? XT_PULL : 0.5, sig = (z) => Math.sign(z) * clamp(xt ? (Math.abs(z) / C.z - XT_SIG0) / (0.95 - XT_SIG0) : (Math.abs(z) / C.z - 0.45) / 0.5, 0, 1);
     const key = (i) => ((Math.round(p[i * 3] * 1e4) + 65536) * 131072 + Math.round(p[i * 3 + 1] * 1e4) + 65536) * 131072 + Math.round(p[i * 3 + 2] * 1e4) + 65536;
     const posMin = new Map();
-    for (let t = 0; t < nTo; t++) { const a = t * 3; if (cls[a] !== 1 && cls[a + 1] !== 1 && cls[a + 2] !== 1) continue;
+    for (let t = 0; t < nTo; t++) { const a = t * 3; if (cls[a] !== 1 && cls[a + 1] !== 1 && cls[a + 2] !== 1) continue; if (++yk % 100 === 0) yield;
       let low = false, sm = 0, xm = 0, lm = 0, x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
       for (let q = 0; q < 3; q++) { const i = a + q, x = p[i * 3], z = p[i * 3 + 2]; if (W[i] < 0.5) low = true; sm = Math.max(sm, Math.abs(sig(z))); xm += x / 3; if (xt) lm = Math.max(lm, colAt(Ls, x)); if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; }
       const dl = 0.03 + PK * (xt ? lm : colAt(Ls, xm)) * sm + (low ? 0.1 : 0) + 0.01, OT = Obox(x0 - dl, x1 + dl, z0 - dl, z1 + dl); if (OT === -Infinity) continue;
@@ -9867,32 +9869,32 @@ const Render = (function () {
           if (l1 < -1e-6 || l2 < -1e-6 || l3 < -1e-6) continue; const lq = [l1, l2, l3], h = l1 * p[o + 1] + l2 * p[o + 4] + l3 * p[o + 7], gap = h - p[k * 3 + 1]; if (gap < 0) continue;
           let sw = 0; for (let q = 0; q < 3; q++) if (cls[a + q] === 1) sw += lq[q] * W[a + q]; if (sw < 1e-6) continue;
           const lim = Math.max(0, gap - 0.01) / sw; for (let q = 0; q < 3; q++) { const i = a + q; if (cls[i] !== 1) continue; const kk = key(i), ov = posMin.get(kk); if (ov === undefined || lim < ov) posMin.set(kk, lim); } } }); } }
-    const sIa = []; for (let i = 0; i < on; i++) if (cls[i] === 1) sIa.push(i);
+    yield; const sIa = []; for (let i = 0; i < on; i++) if (cls[i] === 1) sIa.push(i);
     const nS = sIa.length; if (!nS) return null;
     const sI = Int32Array.from(sIa), ss = new Float32Array(nS), st = new Float32Array(nS), We = new Float32Array(nS), L = new Float32Array(nS), g1 = new Float32Array(nS), kc = new Float32Array(nS), sg = new Float32Array(nS), entOf = new Int32Array(n).fill(-1);
     let dMax = 0;   // (the deepest any entry can go, L W: the roof's paint darkest there, xPaint)
     const jg = xt ? new Float32Array(nS) : null;   // (the Kolibri's: its roof crumpled as it sinks, crumpleRoof's noise: xRoofApply)
-    for (let e = 0; e < nS; e++) { const i = sI[e], x = p[i * 3], z = p[i * 3 + 2], pm = posMin.get(key(i)); entOf[i] = e;
+    for (let e = 0; e < nS; e++) { if (e % 300 === 299) yield; const i = sI[e], x = p[i * 3], z = p[i * 3 + 2], pm = posMin.get(key(i)); entOf[i] = e;
       ss[e] = clamp((x - C.x0) / (C.x1 - C.x0), 0, 1); st[e] = clamp(z / C.z, -1.2, 1.2); We[e] = W[i]; L[e] = clamp(Math.min(colAt(Ls, x), pm === undefined ? Infinity : pm), 0, Lcap);
       g1[e] = jitN(1.3 * x, 0, 1.3 * z, 31); kc[e] = 1 - Math.abs(2 * jitN(1.6 * x, 0, 1.6 * z, 13) - 1); sg[e] = sig(z); if (jg) jg[e] = jitN(x, p[i * 3 + 1], z, 1); if (L[e] * We[e] > dMax) dMax = L[e] * We[e]; }
     // the pull-in's own limit (lp): a smooth lower envelope of L over the plan (the least L round each grid node, its slope at most 0.3,
     // bilinear between them): the rails drawn in alike along a bead, a gutter, a lip (L may jump between points a few millimetres apart
     // over a cage's tube: half of it sideways would fold such a strip over), never more than the point's own L lets it
-    const cmin = new Float32Array(NC).fill(Infinity), NN = (NX + 1) * (NZ + 1), Ln = new Float32Array(NN).fill(Infinity);
+    yield; const cmin = new Float32Array(NC).fill(Infinity), NN = (NX + 1) * (NZ + 1), Ln = new Float32Array(NN).fill(Infinity);
     for (let e = 0; e < nS; e++) { const i = sI[e], c = cell(p[i * 3], p[i * 3 + 2]); if (c >= 0 && L[e] < cmin[c]) cmin[c] = L[e]; }
     for (let k = 0; k < NZ; k++) for (let i = 0; i < NX; i++) { const q = cmin[k * NX + i]; if (q === Infinity) continue; for (const o of [k * (NX + 1) + i, k * (NX + 1) + i + 1, (k + 1) * (NX + 1) + i, (k + 1) * (NX + 1) + i + 1]) if (q < Ln[o]) Ln[o] = q; }
-    { const W1 = NX + 1, s1 = 0.3 * gs, s2 = s1 * Math.SQRT2;
+    yield; { const W1 = NX + 1, s1 = 0.3 * gs, s2 = s1 * Math.SQRT2;
       for (let k = 0; k <= NZ; k++) for (let i = 0; i <= NX; i++) { const o = k * W1 + i; let q = Ln[o];
         if (i > 0) q = Math.min(q, Ln[o - 1] + s1); if (k > 0) { q = Math.min(q, Ln[o - W1] + s1); if (i > 0) q = Math.min(q, Ln[o - W1 - 1] + s2); if (i < NX) q = Math.min(q, Ln[o - W1 + 1] + s2); } Ln[o] = q; }
       for (let k = NZ; k >= 0; k--) for (let i = NX; i >= 0; i--) { const o = k * W1 + i; let q = Ln[o];
         if (i < NX) q = Math.min(q, Ln[o + 1] + s1); if (k < NZ) { q = Math.min(q, Ln[o + W1] + s1); if (i < NX) q = Math.min(q, Ln[o + W1 + 1] + s2); if (i > 0) q = Math.min(q, Ln[o + W1 - 1] + s2); } Ln[o] = q; } }
-    const lp = new Float32Array(nS);
-    for (let e = 0; e < nS; e++) { const i = sI[e], fx = (p[i * 3] - gx0) / gs, fz = (p[i * 3 + 2] - gz0) / gs, i0 = clamp(Math.floor(fx), 0, NX - 1), k0 = clamp(Math.floor(fz), 0, NZ - 1), a = clamp(fx - i0, 0, 1), b = clamp(fz - k0, 0, 1), W1 = NX + 1;
+    const lp = new Float32Array(nS); yield;
+    for (let e = 0; e < nS; e++) { if (e % 800 === 799) yield; const i = sI[e], fx = (p[i * 3] - gx0) / gs, fz = (p[i * 3 + 2] - gz0) / gs, i0 = clamp(Math.floor(fx), 0, NX - 1), k0 = clamp(Math.floor(fz), 0, NZ - 1), a = clamp(fx - i0, 0, 1), b = clamp(fz - k0, 0, 1), W1 = NX + 1;
       const q = (Ln[k0 * W1 + i0] * (1 - a) + Ln[k0 * W1 + i0 + 1] * a) * (1 - b) + (Ln[(k0 + 1) * W1 + i0] * (1 - a) + Ln[(k0 + 1) * W1 + i0 + 1] * a) * b;
       lp[e] = xt ? colAt(Ls, p[i * 3]) : clamp(Math.min(q, L[e]), 0, L[e]); }   // (the Kolibri's: its column's own band limit, as far in as the limits above were measured over (dl): its side in towards the middle, never just a lip drawn in)
     // 11. the lining's own limit (its triangles span whole loft segments: its twin's drop alone could carry it into a seat)
     const posL = new Map(), lIa = [];
-    for (let t = nTo; t < nT; t++) { const a = t * 3; if (cls[a] !== 2 && cls[a + 1] !== 2 && cls[a + 2] !== 2) continue;
+    for (let t = nTo; t < nT; t++) { const a = t * 3; if (cls[a] !== 2 && cls[a + 1] !== 2 && cls[a + 2] !== 2) continue; if (++yk % 100 === 0) yield;
       let g = 0, x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
       for (let q = 0; q < 3; q++) { const i = a + q, x = p[i * 3], z = p[i * 3 + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z;
         if (cls[i] === 2) { const j = tw(i); g = Math.max(g, colAt(Ls, p[j * 3]) * Math.abs(sig(p[j * 3 + 2]))); } }
@@ -9900,19 +9902,19 @@ const Render = (function () {
       for (let q = 0; q < 3; q++) { const i = a + q; if (cls[i] !== 2) continue; const lim = p[i * 3 + 1] - OT - 0.015, k = key(i), o = posL.get(k); if (o === undefined || lim < o) posL.set(k, lim); } }
     for (let i = on; i < n; i++) if (cls[i] === 2) lIa.push(i);
     const nL = lIa.length, lI = Int32Array.from(lIa), lE = new Int32Array(nL), lL = new Float32Array(nL);
-    for (let l = 0; l < nL; l++) { const i = lI[l], q = posL.get(key(i)); lE[l] = entOf[tw(i)]; lL[l] = q === undefined ? 1e9 : Math.max(0, q); }
+    for (let l = 0; l < nL; l++) { if (l % 800 === 799) yield; const i = lI[l], q = posL.get(key(i)); lE[l] = entOf[tw(i)]; lL[l] = q === undefined ? 1e9 : Math.max(0, q); }
     // 12. followers: under the roof's triangle that holds them (as built): pulled in with it where it stands over them, down by the most a
     // corner of it drops, as much less as they stand under it, never less than its own drop there less their gap under it (a coarse
     // panel's long sliver, the roof drawn in over them: never through it)
     const fIa = [], fCa = [], fka = [], fBa = [], fga = [];
-    for (let i = on; i < n; i++) { if (cls[i] !== 3) continue; const x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2], c = cell(x, z); if (c < 0 || top[c] < 0) continue;
+    for (let i = on; i < n; i++) { if (cls[i] !== 3) continue; if (++yk % 100 === 0) yield; const x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2], c = cell(x, z); if (c < 0 || top[c] < 0) continue;
       let t = overT(x, y, z, 1), h; if (t >= 0) h = bl.h; else { t = top[c]; h = Rc[c]; bl[0] = bl[1] = bl[2] = 1 / 3; }   // (none over it in plan: the cell's top, as before)
       const e0 = entOf[t * 3], e1 = entOf[t * 3 + 1], e2 = entOf[t * 3 + 2]; if (e0 < 0 && e1 < 0 && e2 < 0) continue;
       fIa.push(i); fCa.push(e0, e1, e2); fBa.push(bl[0], bl[1], bl[2]); fga.push(Math.max(0, h - y)); fka.push(clamp(Wf(x, y, z) / Math.max(Wf(x, Math.max(h, y), z), 1e-3), 0, 1)); }
     const nF = fIa.length, fI = Int32Array.from(fIa), fC = Int32Array.from(fCa), fk = Float32Array.from(fka), fB = Float32Array.from(fBa), fg = Float32Array.from(fga);
     // 13. riders: their feet (one a cell, 48 at most) on the roof's triangles under them (that hold them in plan); one resting on a cage
     // over the roof stays with it
-    for (let r = rid.length - 1; r >= 0; r--) { const R = rid[r], fx = [], fc = [], seen = new Set(); let onCage = false;
+    for (let r = rid.length - 1; r >= 0; r--) { yield; const R = rid[r], fx = [], fc = [], seen = new Set(); let onCage = false;
       for (const [a, b] of R.ranges) for (let i = a; i < b && fx.length < 48; i++) { if (p[i * 3 + 1] > R.y0 + 0.03) continue; const c = cell(p[i * 3], p[i * 3 + 2]); if (c < 0 || seen.has(c)) continue;
         if (Oa[c] >= p[i * 3 + 1] - 0.06) onCage = true; if (top[c] < 0) continue; seen.add(c); let t = overT(p[i * 3], p[i * 3 + 1], p[i * 3 + 2], 0); if (t < 0) t = top[c];
         fx.push(p[i * 3]); fc.push(entOf[t * 3], entOf[t * 3 + 1], entOf[t * 3 + 2]); }
@@ -9920,12 +9922,12 @@ const Render = (function () {
       R.fx = Float32Array.from(fx); R.fc = Int32Array.from(fc); delete R.y0; }
     // 15. the masks xPush reads (static: its take-back stays exact): the roof's weight, what is in the way (never lifted into the roof)
     const rw = new Float32Array(n), obs = new Uint8Array(n), obsIa = [];
-    for (let i = 0; i < n; i++) { const c = cls[i], x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2];
+    for (let i = 0; i < n; i++) { if (i % 1000 === 999) yield; const c = cls[i], x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2];
       if (c === 1) rw[i] = W[i]; else if (c === 2) rw[i] = W[tw(i)]; else if (c === 3) rw[i] = Wf(x, y, z);
       else if (c === 4 && xf(x) * zf(z) > 0 && y >= colAt(bc, x) - 0.1) { obs[i] = 1; if (un[i]) obsIa.push(i); if (rig && rig[i] && !drv[i]) rw[i] = -Wf(x, y, z); }   // (a cage (rigid) under the roof: sideways as the shell at its height, -rw)
       else if (rig && rig[i] && c !== 5 && xf(x) * zf(z) > 0 && y >= colAt(bc, x) - 0.1 && und(i)) obsIa.push(i); }   // (what never crumples under the roof, whatever it is: the probe's too)
     // 16. for crashInfo: the limit's spread over the roof's middle, the probes' triangles (the roof's top, the headliner)
-    let Lq = []; for (let e = 0; e < nS; e++) if (We[e] >= 0.9 && Math.abs(st[e]) <= 0.6) Lq.push(L[e]); if (!Lq.length) Lq = Array.from(L); Lq.sort((a, b) => a - b);
+    yield; let Lq = []; for (let e = 0; e < nS; e++) if (We[e] >= 0.9 && Math.abs(st[e]) <= 0.6) Lq.push(L[e]); if (!Lq.length) Lq = Array.from(L); Lq.sort((a, b) => a - b);
     const upT = [], linT = [];
     for (let t = 0; t < nTo; t++) { const a = t * 3; if (entOf[a] >= 0 && entOf[a + 1] >= 0 && entOf[a + 2] >= 0 && W[a] >= 0.5 && W[a + 1] >= 0.5 && W[a + 2] >= 0.5 && tN(t)[1] > 0.45) upT.push(t); }
     for (let t = nTo; t < nT; t++) { const a = t * 3; if (cls[a] === 2 && cls[a + 1] === 2 && cls[a + 2] === 2 && tN(t)[1] < -0.45) linT.push(t); }
@@ -9933,7 +9935,7 @@ const Render = (function () {
     // it (fT; fTo its offsets, fTg the gap as built): xRoofApply holds it under whichever lies over it now (a coarse panel's sliver over the
     // one that holds it sinking faster, a neighbour drawn in over it: a post's top never through the roof)
     const fTo = new Int32Array(nF + 1), fTa = [], fTga = [], rr = 0.03 + PK * Lcap;
-    for (let f = 0; f < nF; f++) { const i = fI[f], x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2]; fTo[f] = fTa.length;
+    for (let f = 0; f < nF; f++) { if (f % 20 === 19) yield; const i = fI[f], x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2]; fTo[f] = fTa.length;
       for (const t of upT) { const o = t * 9; if (x < Math.min(p[o], p[o + 3], p[o + 6]) - rr || x > Math.max(p[o], p[o + 3], p[o + 6]) + rr || z < Math.min(p[o + 2], p[o + 5], p[o + 8]) - rr || z > Math.max(p[o + 2], p[o + 5], p[o + 8]) + rr) continue;
         const N = tN(t); if (Math.abs(N[1]) < 1e-9) continue; const h = p[o + 1] - (N[0] * (x - p[o]) + N[2] * (z - p[o + 2])) / N[1]; if (h < y) continue; fTa.push(t); fTga.push(h - y); } }
     fTo[nF] = fTa.length;
