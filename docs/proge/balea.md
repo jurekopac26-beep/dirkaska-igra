@@ -80,6 +80,24 @@ Naročilo uporabnika 25. 12.: veliko boljša grafika in realizem. Veja `proge/ba
 - **Obremenitev** (telefon, `tests/browser/perf.test.mjs`): povprečno 153 klicev in 535 tisoč oglišč, največ 176 in 656 tisoč (prej 171/580 tisoč, 206/722 tisoč).
 - **Domneve** (viri jih ne pokrijejo, fotografije z licenco niso bile dosegljive): oblika izdankov in blokov, rob grušča, videz krovov, opornikov in zidcev, barva struge, kolesnice, sneg na poteh.
 
+### Hitrost na NIZKI (27. 12. 2026)
+
+Pregled je oddani videz zavrnil iz enega razloga: tla so bila na NIZKI 2,5- do 3-krat počasnejša. Popravek velja samo za NIZKO; SREDNJA in VISOKA rišeta kot prej (slike pri 500 in 2900 m: razlika 0 %).
+
+- **Tla:** slika se na piksel prebere 2-krat namesto 8- do 9-krat, brez anizotropije. Velike lise so iz dveh lomljenih črt, zimski del in beton se računata samo tam, kjer sta; velikih plasti, mokrih prog, travnatih polic na skali in reliefa proti soncu ni.
+- **Potok:** 4 branja namesto 9, brez reliefa valov.
+- **Spomin:** po odhodu s proge je ves svet Bâlee ostal v pomnilniku (~100 MB), ker ga je držala spremenljivka za zimo (`WI`). Zdaj se sprosti: Jezero po Bâlei 149 MB (prej 248, `main` 146).
+- **Poskušeno in opuščeno:** redkejši skalni izdanki (−10 % njihovih oglišč, nič časa), cenejše filtriranje slike (nič časa).
+
+Mediana ms na sliko, stoječ avto, ista naprava, programsko risanje (pomembno je razmerje; meritve nihajo za ~10 %). Od `main` je zdaj pri 500 m počasnejša za 3–18 %, pri 1300 m za 17 %, pri 2900 m za 14–26 %, pri 2100 m hitrejša za 11–19 %; prej je bila počasnejša za 59–123 %:
+
+| mesto | `main` | prej | zdaj | klici / tisoč oglišč `main` → zdaj |
+|---|---|---|---|---|
+| 500 m | 84–100 | 173 | 99–105 | 141 / 462 → 115 / 513 |
+| 1300 m | 121 | 245 | 142 | 180 / 648 → 148 / 642 |
+| 2100 m | 93–99 | 165 | 80–83 | 146 / 479 → 104 / 432 |
+| 2900 m | 85–102 | 192 | 105–116 | 125 / 406 → 133 / 517 |
+
 ## Realizem G: rastje po meritvah
 
 Paket G (`docs/realizem.md`, »G«; `docs/realizem/paket-g.md`) samo na Bâlei (Matejeva odločitev 15. 11. 2026 ob 15.45, točka 2b, in ob 19.00). Trava, ruševje in listje dobijo odtenek izmerjene pokrovnosti; nobena rastlina ni dodana ali premaknjena.

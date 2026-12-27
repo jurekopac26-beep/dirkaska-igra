@@ -656,9 +656,9 @@
      coming out through the turf. Relief: the picture's height against its height a hand towards the sun, on the sun's light only. Snow (near
      white, the winter's too) stays smooth. No draw call and no vertex of its own ---- */
   const TLA = 512;
-  let tlaTex = null;
+  let tlaTex = null; const tlaLow = () => API.LOD.tier === 0, tlaAni = () => tlaLow() ? 1 : 4;   // (NIZKA: two reads of the picture a pixel instead of nine, no anisotropy: tlaFrag)
   function tlaMap() {
-    if (tlaTex) return tlaTex;
+    if (tlaTex) { if (tlaTex.anisotropy !== tlaAni()) { tlaTex.anisotropy = tlaAni(); tlaTex.needsUpdate = true; } return tlaTex; }
     const S = TLA, D = new Uint8Array(S * S * 4), R = rng(9161), W = S - 1, F = new Float32Array(S * S);
     const put = (n, amp, sx, sy) => {   // one octave of tiling noise, n cells across (sx, sy: more cells one way), added to F
       const nx = n * (sx || 1), ny = n * (sy || 1), a = new Float32Array(nx * ny); for (let k = 0; k < a.length; k++) a[k] = R();
@@ -706,12 +706,14 @@
         const px = f * thk[b], up = thk[b] - px, led = up < 2.6 ? 1.22 : 1, und = px < 2.4 ? 0.42 + px * 0.2 : 1;
         const h = (0.66 * tone + F[j * S + i] * 0.75 + 0.06 * f) * led * und * gap;
         D[(j * S + i) * 4 + 2] = Math.max(0, Math.min(1, h)) * 255; } }
-    const t = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
+    const t = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = tlaAni(); t.needsUpdate = true;
     return (tlaTex = t);
   }
   // the ground's own colour (vColor) and place (P: metres, N: the world's normal) -> its picture; own: a plain Lambert (the verges', banks' and
   // crags': its own varyings), else the shared terrain's (js/world-pikes.js pkGroundMat: vUv in tens of metres, vPkY, vPkN, its relief pkE)
-  const tlaFrag = (own) => `
+  // few (NIZKA): the picture read twice, the middle patches and then either the turf or the rock's face, whichever stands there; the large
+  // patches from two folded lines, the face's large beds, the wet streaks and the relief towards the sun left out; the winter's and the concrete's part only where there is any
+  const tlaFrag = (own, few) => `
 	float bgE = 0.0, bgR = 0.0;
 	{	vec3 bL = vec3( 0.0, 1.0, 0.0 );
 	#if NUM_DIR_LIGHTS > 0
@@ -719,42 +721,45 @@
 	#endif
 		vec3 P = ${own ? 'bgP' : 'vec3( vUv.x * 10.0, vPkY, -vUv.y * 10.0 )'}, N = normalize( ${own ? 'bgN' : '( vec4( vPkN, 0.0 ) * viewMatrix ).xyz'} ), c = vColor;
 		float mx = max( c.r, max( c.g, c.b ) ), mn = min( c.r, min( c.g, c.b ) ), sn = smoothstep( 0.76, 0.9, mn ), g = ${own ? 'smoothstep( 0.13, 0.33, ( mx - mn ) / max( mx, 0.001 ) )' : 'smoothstep( 0.1, 0.22, ( mx - mn ) / max( mx, 0.001 ) ) * smoothstep( - 0.05, 0.0, ( c.g - c.r ) / max( mx, 0.001 ) )'};
-		vec4 lo = texture2D( bgT, P.xz * 0.0137 + 0.31 ), md = texture2D( bgT, vec2( P.z, - P.x ) * 0.071 );
-		vec2 q = P.xz * 0.25 + ( lo.a - 0.5 ) * 0.8, sl = bL.xz / max( bL.y, 0.3 ) * 0.02;
-		vec4 a = texture2D( bgT, q ), b = texture2D( bgT, q + sl );
+		vec4 lo = ${few ? 'vec4( 0.24 + 0.52 * ( abs( fract( P.x * 0.0113 + P.z * 0.0041 ) - 0.5 ) + abs( fract( P.z * 0.0154 - P.x * 0.0059 + 0.3 ) - 0.5 ) ) )' : 'texture2D( bgT, P.xz * 0.0137 + 0.31 )'}, md = texture2D( bgT, vec2( P.z, - P.x ) * 0.071 );
+		vec2 q = P.xz * 0.25 + ( lo.a - 0.5 ) * 0.8;${few ? '' : `
+		vec2 sl = bL.xz / max( bL.y, 0.3 ) * 0.02;
+		vec4 a = texture2D( bgT, q ), b = texture2D( bgT, q + sl );`}
 		float kx = step( 0.5, N.x * N.x / max( N.x * N.x + N.z * N.z, 0.0001 ) + ( md.a - 0.5 ) * 0.6 ), tp = ${own ? 'smoothstep( 0.62, 0.7, N.y ) * ( 1.0 - step( 0.5, bgD ) ) * ( 1.0 - g )' : '0.0'};
 		vec2 rk = mix( vec2( mix( P.x, P.z + 1.9, kx ), P.y ), P.xz, step( 0.5, tp ) ); rk.y += rk.x * 0.21 + ( lo.a - 0.5 ) * 2.0 + ( md.a - 0.5 ) * 0.3;
-		vec2 rb = rk * vec2( 0.047, 0.056 ) + vec2( 0.4, 0.0 );
+${few ? `		float up = step( 0.5, max( 1.0 - smoothstep( 0.42, 0.66, N.y + ( ( md.a - 0.5 ) * 0.3 + ( lo.a - 0.5 ) * 0.4 ) * g ), tp ) );
+		vec4 a = texture2D( bgT, mix( q, rk * 0.2, up ) ), s = a, S = vec4( 0.35, 0.29, 0.54, 0.5 );
+` : `		vec2 rb = rk * vec2( 0.047, 0.056 ) + vec2( 0.4, 0.0 );
 		vec4 s = texture2D( bgT, rk * 0.2 ), S = texture2D( bgT, rb ), S2 = texture2D( bgT, rb + vec2( mix( bL.x, bL.z, kx ), bL.y ) * 0.013 );
-		float wi = bgW * smoothstep( 0.52, 0.74, N.y + ( md.a - 0.5 ) * 0.3 + ( a.a - 0.5 ) * 0.2 ); c = mix( c, vec3( 0.42, 0.385, 0.29 ), 0.8 * bgW * g );
-		float dry = clamp( ( md.a - 0.5 ) * 1.1 + ( lo.a - 0.5 ) * 1.3 + 0.45, 0.0, 1.0 ), st = max( 1.0 - smoothstep( 0.42, 0.66, N.y + ( ( md.a - 0.5 ) * 0.3 + ( lo.a - 0.5 ) * 0.4 ) * g ), tp );
-		float fc = max( 1.0 - smoothstep( 0.32, 0.5, N.y ), tp ), kb = mix( 0.1, 0.5, fc ), kg = mix( 1.54, 0.8, fc ), hf = s.b * kb + s.g * kg, hb = S.b * kb + S.g * kg, led = smoothstep( 0.53, 0.63, S.a * 0.5 + md.a * 0.5 ) * st * ( 1.0 - g ) * ( 1.0 - tp ) * ( 1.0 - smoothstep( 0.0, 0.012, c.b - c.g ) )${own ? ' * step( 0.5, bgD )' : ''};
-${own ? `		float dE = bgD - 1.0, by = step( 0.5, bgD ), con = step( 0.5, bgS.z ) * smoothstep( 0.3, 0.75, dE + ( md.a - 0.5 ) * 1.3 + ( a.a - 0.5 ) * 0.5 ) * smoothstep( 0.3, 1.0, bgS.y + ( md.a - 0.5 ) * 2.4 + ( a.a - 0.5 ) * 0.8 ), vW = max( 1.0 - smoothstep( 2.0, 4.0, dE ), ( 1.0 - smoothstep( 11.5, 13.5, dE ) ) * smoothstep( 0.55, 0.8, N.y ) ), gr = by * ( 1.0 - smoothstep( 0.2, 0.95, dE + ( md.a - 0.5 ) * 1.5 + ( a.a - 0.5 ) * 0.7 ) );
+`}		float wi = 0.0; ${few ? 'if ( bgW > 0.5 ) ' : ''}{ wi = bgW * smoothstep( 0.52, 0.74, N.y + ( md.a - 0.5 ) * 0.3 + ( a.a - 0.5 ) * 0.2 ); c = mix( c, vec3( 0.42, 0.385, 0.29 ), 0.8 * bgW * g ); }
+		float dry = clamp( ( md.a - 0.5 ) * 1.1 + ( lo.a - 0.5 ) * 1.3 + 0.45, 0.0, 1.0 ), st = ${few ? 'up' : 'max( 1.0 - smoothstep( 0.42, 0.66, N.y + ( ( md.a - 0.5 ) * 0.3 + ( lo.a - 0.5 ) * 0.4 ) * g ), tp )'};
+		float fc = max( 1.0 - smoothstep( 0.32, 0.5, N.y ), tp ), kb = mix( 0.1, 0.5, fc ), kg = mix( 1.54, 0.8, fc ), hf = s.b * kb + s.g * kg, hb = S.b * kb + S.g * kg, led = ${few ? '0.0' : `smoothstep( 0.53, 0.63, S.a * 0.5 + md.a * 0.5 ) * st * ( 1.0 - g ) * ( 1.0 - tp ) * ( 1.0 - smoothstep( 0.0, 0.012, c.b - c.g ) )${own ? ' * step( 0.5, bgD )' : ''}`};
+${own ? `		float dE = bgD - 1.0, by = step( 0.5, bgD ), con = ${few ? 'bgS.z < 0.5 ? 0.0 : ' : 'step( 0.5, bgS.z ) * '}smoothstep( 0.3, 0.75, dE + ( md.a - 0.5 ) * 1.3 + ( a.a - 0.5 ) * 0.5 ) * smoothstep( 0.3, 1.0, bgS.y + ( md.a - 0.5 ) * 2.4 + ( a.a - 0.5 ) * 0.8 ), vW = max( 1.0 - smoothstep( 2.0, 4.0, dE ), ( 1.0 - smoothstep( 11.5, 13.5, dE ) ) * smoothstep( 0.55, 0.8, N.y ) ), gr = by * ( 1.0 - smoothstep( 0.2, 0.95, dE + ( md.a - 0.5 ) * 1.5 + ( a.a - 0.5 ) * 0.7 ) );
 		c = mix( c, mix( vec3( 0.42, 0.46, 0.29 ), vec3( 0.42, 0.385, 0.29 ), bgW ), ( 1.0 - g ) * by * step( mn, 0.76 ) * ( 1.0 - gr ) * vW ); g = mix( g, ( 1.0 - gr ) * ( 1.0 - 0.75 * smoothstep( 2.5, 5.0, dE ) * smoothstep( 0.5, 0.74, lo.a + ( md.a - 0.5 ) * 0.55 + ( a.a - 0.5 ) * 0.4 ) ), by * vW );
 ` : ''}		float wG = max( smoothstep( 0.4, 0.6, g + ( a.r - a.g ) * 0.45 + ( md.a - 0.5 ) * 0.55 ), led );
 		vec3 cm = mix( c, mix( vec3( 0.41, 0.45, 0.28 ), vec3( 0.86, 0.89, 0.91 ), bgW ), led ); cm = mix( vec3( dot( cm, vec3( 0.3, 0.59, 0.11 ) ) ), cm, 0.56 );
 		vec3 cG = cm * mix( vec3( 0.7, 0.82, 0.7 ), vec3( 1.04, 0.96, 0.8 ), dry ) * ( 0.26 + 1.8 * a.r ) * ( 0.74 + 0.74 * md.r ) * mix( vec3( 0.98, 1.0, 0.98 ), vec3( 1.08, 1.0, 0.88 ), smoothstep( 0.25, 0.6, a.r ) );
-${own ? '' : `		float hp = smoothstep( 0.55, 0.63, texture2D( bgT, P.zx * 0.029 + 0.7 ).a + ( md.r - 0.35 ) * 0.25 ) * g; cG = mix( cG, vec3( 0.2, 0.26, 0.16 ) * ( 0.45 + 1.5 * md.r ) * ( 0.7 + 0.8 * a.r ), hp * 0.85 );
+${own ? '' : `		float hp = smoothstep( 0.55, 0.63, ${few ? '1.0 - lo.a' : 'texture2D( bgT, P.zx * 0.029 + 0.7 ).a'} + ( md.r - 0.35 ) * 0.25 ) * g; cG = mix( cG, vec3( 0.2, 0.26, 0.16 ) * ( 0.45 + 1.5 * md.r ) * ( 0.7 + 0.8 * a.r ), hp * 0.85 );
 `}		vec3 cS = mix( c, vec3( 0.47, 0.46, 0.43 ), g ) * mix( vec3( 0.93, 0.95, 1.0 ), vec3( 1.05, 1.0, 0.93 ), md.a ) * ( 0.42 + 1.4 * a.g );
-		float wet = smoothstep( 0.56, 0.7, texture2D( bgT, rk * vec2( 0.11, 0.012 ) + vec2( 0.0, 0.2 ) ).a ) * ( 1.0 - tp );
+		float wet = ${few ? '0.0' : 'smoothstep( 0.56, 0.7, texture2D( bgT, rk * vec2( 0.11, 0.012 ) + vec2( 0.0, 0.2 ) ).a ) * ( 1.0 - tp )'};
 		vec3 cR = mix( mix( c, vec3( 0.4, 0.4, 0.385 ), 0.4 + 0.6 * g ), mix( vec3( 0.27, 0.28, 0.25 ), vec3( 0.43, 0.38, 0.3 ), step( 0.5, lo.a ) ), smoothstep( 0.5, 0.72, md.a ) * 0.5 ) * ( 0.34 + 1.3 * hf ) * ( 0.34 + 1.3 * hb ) * ( 1.0 - 0.35 * wet );
 		bgR = st * mix( 1.0 - 0.92 * led, smoothstep( 0.5, 0.6, s.a * 0.3 + S.a * 0.35 + S.b * 0.35 + ( 1.0 - smoothstep( 0.2, 0.5, N.y ) ) * 0.16 - 0.03 ), g );
 		vec3 col = mix( mix( cS, cG, wG ), cR, bgR ); c = mix( c, vec3( 0.775, 0.812, 0.85 ) * ( 0.9 + 0.12 * md.a + 0.1 * lo.a ), wi ); sn = max( sn, wi );
-		bgE = mix( ( a.g - b.g ) * 1.1, ( a.r - b.r ) * 1.7, wG ) * min( length( bL.xz ) / max( bL.y, 0.3 ), 1.6 ) * ( 1.0 - st ); bgE = mix( bgE, ( hb - S2.b * kb - S2.g * kg ) * 2.1, bgR ) * ( 1.0 - sn ); bgR *= 1.0 - sn;
-		${own ? 'float jF = bgS.x / 5.0, jN = floor( jF ), jD = abs( fract( jF ) - 0.5 ); col = mix( col, vec3( 0.405, 0.41, 0.395 ) * ( 0.9 + 0.2 * fract( sin( jN * 12.9898 ) * 43758.5453 ) ) * ( 0.72 + 0.56 * md.a ) * ( 0.8 + 0.4 * a.a ) * ( 0.86 + 0.28 * a.r ) * ( 1.0 - 0.5 * smoothstep( 0.482, 0.492, jD ) ), con ); bgE *= 1.0 - con; bgR *= 1.0 - con; diffuseColor.rgb = diffuse * mix( col, c, sn );' : 'diffuseColor.rgb = mix( diffuse * mix( col, c, sn ), diffuseColor.rgb, pkSc ); bgR *= 1.0 - pkSc; pkE = mix( bgE, pkE, max( pkSc, sn ) );'}
+		${few ? '' : `bgE = mix( ( a.g - b.g ) * 1.1, ( a.r - b.r ) * 1.7, wG ) * min( length( bL.xz ) / max( bL.y, 0.3 ), 1.6 ) * ( 1.0 - st ); bgE = mix( bgE, ( hb - S2.b * kb - S2.g * kg ) * 2.1, bgR ) * ( 1.0 - sn ); `}bgR *= 1.0 - sn;
+		${own ? (few ? 'if ( con > 0.0 ) ' : '') + '{ float jF = bgS.x / 5.0, jN = floor( jF ), jD = abs( fract( jF ) - 0.5 ); col = mix( col, vec3( 0.405, 0.41, 0.395 ) * ( 0.9 + 0.2 * fract( sin( jN * 12.9898 ) * 43758.5453 ) ) * ( 0.72 + 0.56 * md.a ) * ( 0.8 + 0.4 * a.a ) * ( 0.86 + 0.28 * a.r ) * ( 1.0 - 0.5 * smoothstep( 0.482, 0.492, jD ) ), con ); bgE *= 1.0 - con; bgR *= 1.0 - con; } diffuseColor.rgb = diffuse * mix( col, c, sn );' : 'diffuseColor.rgb = mix( diffuse * mix( col, c, sn ), diffuseColor.rgb, pkSc ); bgR *= 1.0 - pkSc; pkE = mix( bgE, pkE, max( pkSc, sn ) );'}
 	}`;
   function tlaMat(m, own) {
-    const key = m.customProgramCacheKey(), prev = m.onBeforeCompile, t = tlaMap(), w = WI, sun = 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask()';
+    const key = m.customProgramCacheKey(), prev = m.onBeforeCompile, t = tlaMap(), few = tlaLow(), w = WI, sun = 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask()';
     m.onBeforeCompile = (sh, r) => {
       if (prev) prev.call(m, sh, r); sh.uniforms.bgT = { value: t }; sh.uniforms.bgW = w;
       if (own) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float bgD0;\nattribute vec3 bgS0;\nvarying float bgD;\nvarying vec3 bgS;\nvarying vec3 bgP;\nvarying vec3 bgN;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n\tbgP = ( modelMatrix * vec4( position, 1.0 ) ).xyz; bgN = mat3( modelMatrix ) * normal; bgD = bgD0; bgS = bgS0;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D bgT;\nuniform float bgW;' + (own ? '\nvarying float bgD;\nvarying vec3 bgS;\nvarying vec3 bgP;\nvarying vec3 bgN;' : ''))
-        .replace('#include <color_fragment>', '#include <color_fragment>' + tlaFrag(own))
+        .replace('#include <color_fragment>', '#include <color_fragment>' + tlaFrag(own, few))
         .replace('#include <lightmap_fragment>', '#include <lightmap_fragment>\n\treflectedLight.indirectDiffuse *= 1.0 + 0.4 * bgR;');
       if (own) sh.fragmentShader = sh.fragmentShader.replace(sun, sun + ' * clamp( 1.0 + bgE, 0.4, 1.7 )');
     };
-    m.customProgramCacheKey = () => key + 'baleaTla' + (own ? 1 : 0); m.needsUpdate = true; return m;
+    m.customProgramCacheKey = () => key + 'baleaTla' + (own ? 1 : 0) + (few ? 'n' : ''); m.needsUpdate = true; return m;
   }
   // the terrain, the verges and the banks (and the bridges' copies of them), the gravel strip along the asphalt (the verge's ground now, no band of its own)
   function ground(root, out, tMat) {
@@ -949,7 +954,7 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, texture2D( bgT, P.zx * 0.029 
   // the brook's bed and water: across the ribbon (bk.x: metres from its line) the ragged edge of the bed, its schist blocks (the ground's picture), dry
   // outside, dark and wet by the water; the water clear over the dark stones, the higher ones standing out of it, white where it falls (bk.z)
   function brookMat(U) {
-    const m = new THREE.MeshPhongMaterial({ map: TEX.water, shininess: 60, specular: 0x55605f, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }), t = tlaMap();
+    const m = new THREE.MeshPhongMaterial({ map: TEX.water, shininess: 60, specular: 0x55605f, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }), t = tlaMap(), few = tlaLow();   // (few, NIZKA: four reads of the picture instead of nine: the foam's second layer from the stones' picture, no ripples' relief)
     m.onBeforeCompile = (sh) => {
       sh.uniforms.bgT = { value: t }; sh.uniforms.uT = U.uT; sh.uniforms.uWHor = API.WSKY.hor;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 bk;\nvarying vec3 bkV;\nvarying vec2 bkP;').replace('#include <begin_vertex>', '#include <begin_vertex>\n\tbkV = bk; bkP = ( modelMatrix * vec4( position, 1.0 ) ).xz;');
@@ -960,18 +965,18 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, texture2D( bgT, P.zx * 0.029 
 	if ( au > 1.6 + ( k0.r - 0.35 ) * 1.4 + ( k1.g - 0.3 ) * 1.6 + ( k2.g - 0.3 ) * 0.7 ) discard;
 	float hs = k1.g * 0.8 + k2.g * 0.4, dp = 1.0 - au / ( 1.02 + ( k1.a - 0.5 ) * 0.5 );   // (the stones' height; the water's depth, 0 at its edge)
 	float wa = smoothstep( - 0.05, 0.05, dp - max( hs - 0.36, 0.0 ) * 1.7 );
-	float sp = 0.6 + 1.8 * fa, t1 = bkV.y - uT * sp, n1 = texture2D( bgT, vec2( u * 0.2, t1 * 0.052 ) ).a, n2 = texture2D( bgT, vec2( u * 0.6 + 0.3, ( bkV.y - uT * sp * 1.4 ) * 0.13 ) ).a;
+	float sp = 0.6 + 1.8 * fa, t1 = bkV.y - uT * sp, n1 = texture2D( bgT, vec2( u * 0.2, t1 * 0.052 ) ).a, n2 = ${few ? 'k2.a' : 'texture2D( bgT, vec2( u * 0.6 + 0.3, ( bkV.y - uT * sp * 1.4 ) * 0.13 ) ).a'};
 	float fo = smoothstep( mix( 0.86, 0.5, fa ), mix( 1.12, 0.86, fa ), n1 * 0.62 + n2 * 0.5 + k1.g * 0.5 ) * wa;
 	vec3 sto = mix( vec3( 0.46, 0.46, 0.44 ), vec3( 0.35, 0.37, 0.27 ), smoothstep( 0.45, 0.75, k0.a ) * 0.6 ) * ( 0.42 + 1.5 * hs ) * mix( 0.52, 1.0, smoothstep( 0.05, 0.6, - dp ) );
 	vec3 wat = mix( vec3( 0.25, 0.27, 0.235 ) * ( 0.5 + 1.5 * k2.g ), vec3( 0.12, 0.165, 0.155 ), smoothstep( 0.1, 0.8, dp ) * 0.75 );
 	diffuseColor.rgb = mix( mix( sto, wat, wa ), vec3( 0.78, 0.81, 0.82 ), fo * 0.92 );`)
         .replace('#include <specularmap_fragment>', '#include <specularmap_fragment>\n\tspecularStrength = mix( 0.12, 1.0, wa ) * ( 1.0 - 0.8 * fo );')
-        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        .replace('#include <normal_fragment_maps>', few ? '#include <normal_fragment_maps>' : `#include <normal_fragment_maps>
 	{ vec2 rq = vec2( u * 0.33, t1 * 0.16 ); float r0 = texture2D( bgT, rq ).a, r1 = texture2D( bgT, rq + vec2( 0.014, 0.0 ) ).a, r2 = texture2D( bgT, rq + vec2( 0.0, 0.014 ) ).a;
 	normal = normalize( normal + ( viewMatrix * vec4( r0 - r1, 0.0, r0 - r2, 0.0 ) ).xyz * 2.2 * wa ); }`)
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += uWHor * ( 0.02 + 0.98 * pow( 1.0 - clamp( dot( normalize( vViewPosition ), normal ), 0.0, 1.0 ), 5.0 ) ) * wa * ( 1.0 - fo ) * 0.7;');
     };
-    m.customProgramCacheKey = () => 'balea-brook'; return m;
+    m.customProgramCacheKey = () => 'balea-brook' + (few ? 'n' : ''); return m;
   }
   function brook(root, out, scen, rks) {
     if (!TEX || !TEX.water || !(T.def.streams || []).length) return;
@@ -1253,5 +1258,5 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, texture2D( bgT, P.zx * 0.029 
   }
 
   let TEX = null;   // (the build's textures: the brook's water)
-  World.ext.balea = (scene, tex, opts) => { TEX = tex; return API.buildPrelaz(scene, tex, opts, LOOK); };
+  World.ext.balea = (scene, tex, opts) => { TEX = tex; const out = API.buildPrelaz(scene, tex, opts, LOOK); TEX = null; WI = { value: 0 }; return out; };   // (WI let go: its getter holds this build's whole scenery, ~100 MB, on after the track is left)
 })();
