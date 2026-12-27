@@ -355,4 +355,6 @@ Samo videz: potek, višine, širina in vožnja so nespremenjeni. Lege: OSM © Op
 
 **Slike** prej in potem (2370, 3575, 3700, 3890 m, za avtom, suho in dež): veja `slike/koli-2712`, mapa `koli-videz7/`; uporabnikov »ok« še ni potrjen.
 
-**Testi**: `golden --only=koli` 7 od 7 enakih; drugi v teku.
+Klici risanja na telefonu: povprečje 142 → 143, največ 260 → 261; oglišča: povprečje 530 → 532 tisoč, največ 749 → 756 tisoč.
+
+**Testi** (oddaja K772): `test:related` 26 od 26; `koli` (18 preverjanj, dve novi za zidove), `cesta` (56), `sever`, `ograje`, `ljudje`, `world2`, `perf`, `gfx` zeleni; `golden --only=koli` 7 od 7 enakih. `world` je rdeč samo proti goldnu (832 mrež, prej 835; iste skupine kot pred tem krogom), pričakovano. `gfx2`–`gfx6`, `atlas-*` in `menu*` tu niso tekli.
