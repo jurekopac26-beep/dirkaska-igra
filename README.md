@@ -1,6 +1,6 @@
 # Savusavu, Fidži: slike prej in potem (tretji krog videza)
 
-Levo **prej** (2bd0f291: prvi krog in `main` 82df0a97a), desno **potem** (veja `proge/savusavu-videz3-2712`, koda iz 4a6cd6cb). Isto mesto, ista kamera za avtom, 1280 × 720 na sliko, najvišja kakovost.
+Levo **prej** (2bd0f291: prvi krog in `main` 82df0a97a), desno **potem** (veja `proge/savusavu-videz3-2712`, koda iz d023acf33). Isto mesto, ista kamera za avtom, 1280 × 720 na sliko, najvišja kakovost.
 
 Posnetki so iz igre. Podatki o kraju: © OpenStreetMap contributors (ODbL) in viri iz `docs/zasluge/savusavu.md` na delovni veji.
 
