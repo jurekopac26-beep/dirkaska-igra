@@ -7,8 +7,9 @@
       walls' windows and the tower. Storeys, length and the two ends: press and Wikipedia; every other size and the colours are assumed.
    2. The asphalt: half of the lap (about 2.4 km round the first four corners) resurfaced later than the rest (2012-13): LK.road darkens
       it, a transverse joint at both ends; the older half greyer, with sealed cracks.
-   3. The run-offs: paving seams every 4 m, lanes a shade apart, dust of the plain blown in along the barrier, tyre marks of cars that
-      ran wide out of the braking zones. Only drawing: Core's flags, grip and barriers stay.
+   3. The run-offs are sand (LK.gravel) and the kerbs light blue and white (LK.curbTex), both the user's choice of 27. 12.; here the sand
+      raked along the track, its outer edge thinning out into the grass, ruts of cars that ran wide. Only drawing: Core's flags, grip
+      (the cars drive on it as on asphalt) and barriers stay.
    4. The Chaco nearer the fences: low olive-green shrubs in loose groups from 7 m behind them, none on the
       pits' paving or on the service roads; the bare earth's patches with soft edges.
    5. The dusty edges (27. 12.): the service roads' asphalt under uneven tongues of the plain's dust, a bare strip beside them; along the
@@ -79,15 +80,15 @@
     add(g, o.matV, 'rhBoksi'); add(g2, o.matV, 'rhBoksiMali', true); add(f, new THREE.MeshLambertMaterial({ map: o.tex.facade, vertexColors: true }), 'rhBoksiOkna');
   }
 
-  /* ---- the asphalt: joints, sealed cracks, the run-offs' seams, dust and tyre marks (one soft transparent mesh per 256 m) ---- */
+  /* ---- the asphalt: joints, sealed cracks, the run-offs' raked sand, tyre marks and ruts (one soft transparent mesh per 256 m) ---- */
   function asfalt(o, T, grm) {
     const N = T.N || T.px.length, ds = T.ds, w = T.w, R = rng(2512), Z = API.chaseBt.fadeSoil(o.root), bk = T.bank && API.nrBankY ? API.nrBankY : () => 0;
     const P = (x, u, y) => { x = ((x % N) + N) % N; const i = Math.floor(x), j = (i + 1) % N, t = x - i, L = (a) => a[i] + (a[j] - a[i]) * t;   // x: a sample with its fraction
       return [L(T.px) + L(T.nx) * u, L(T.hy) + bk(i, u) * (1 - t) + bk(j, u) * t + y, L(T.pz) + L(T.nz) * u]; };
-    const I = (d) => (T.startS + d) / ds, wrap = (i) => ((i % N) + N) % N, st = { sledi: 0, fuge: 0 };
+    const I = (d) => (T.startS + d) / ds, wrap = (i) => ((i % N) + N) % N, st = { sledi: 0, fuge: 0, brazde: 0 };
     const line = (x0, u0, x1, u1, hw, y, c, a0, a1) => {   // a thin line from (x0, u0) to (x1, u1), hw its half width across the track
       Z.quad(P(x0, u0 - hw, y), P(x0, u0 + hw, y), P(x1, u1 + hw, y), P(x1, u1 - hw, y), [...c, a0], [...c, a0], [...c, a1], [...c, a1]); };
-    const TAR = [0.13, 0.13, 0.14], RUB = [0.1, 0.1, 0.105], DUST = [0.72, 0.63, 0.48];
+    const TAR = [0.13, 0.13, 0.14], RUB = [0.1, 0.1, 0.105], DUST = [0.72, 0.63, 0.48], RAKE = [0.42, 0.34, 0.22], RUT = [0.36, 0.29, 0.19];
     // the transverse joints of the newer surface: a bitumen line and, on the older side, a rougher paler edge
     for (const [d, e] of [[NEW0, -1], [NEW1, 1]]) { const x = I(d);
       // (the bitumen of a hand's width, 5 to 13 cm, worn through here and there: never one even black bar across the road)
@@ -101,31 +102,31 @@
       if (isNew(T, i) || isNew(T, wrap(i + 14)) || r > 0.62) continue;
       if (r < 0.42) { let u = (Math.round(u0 * 1.4) * w) / 2.1 + (j0 - 0.5) * 0.3; for (let q = 0; q < n; q++) { const v = cl(u + (R() - 0.5) * 0.22, -w + 0.5, w - 0.5); line(i + q, u, i + q + 1, v, 0.035, 0.026, TAR, q ? 0.5 : 0, q === n - 1 ? 0 : 0.5); u = v; } }
       else { let u = -w + 0.4 + j0 * 3, x = i; const m = u + 2.5 + (u0 + 1) * 3; while (u < m && u < w - 0.6) { const v = u + 0.8, y = x + (R() - 0.5) * 0.18, h = 0.03 / ds, c = [...TAR, 0.42]; Z.quad(P(x - h, u, 0.026), P(x + h, u, 0.026), P(y + h, v, 0.026), P(y - h, v, 0.026), c, c, c, c); u = v; x = y; } } st.fuge++; }
-    // the run-offs, by runs of Core's flags; their inner edge past the kerb, the outer 0.7 m before the barrier; nothing where the ends slant
+    // the run-offs' sand (LK.gravel), by runs of Core's flags: raked along the track, so lanes that shade from a darker to a lighter side, each stronger
+    // and weaker along its way; the outer edge, 0.7 m before the barrier, thins out into the grass instead of a cut line, and so do the ends that slant to the road (LK.roEnd)
     for (const sd of [-1, 1]) {
       const fl = sd > 0 ? T.gravR : T.gravL, bar = sd > 0 ? T.br : T.bl, In = (i) => w + T.curbW + 0.15, Out = (i) => bar[wrap(i)] - 0.75; if (!fl) continue;
       const runs = []; let a0 = 0; while (a0 < N && fl[a0]) a0++;
       for (let q = 0, a = -1; q <= N; q++) { const i = wrap(a0 + q), on = q < N && fl[i] > 0; if (on && a < 0) a = a0 + q; if (!on && a >= 0) { if (a0 + q - a > 20) runs.push([a + 8, a0 + q - 9]); a = -1; } }
-      for (const [a, b] of runs) {
-        const nK = Math.ceil((b - a) / 8), tone = Array.from({ length: 12 }, () => R()), dw = Array.from({ length: nK + 2 }, () => 1.2 + R() * R() * 5), sm = dw.map((v, q) => 0.1 + 0.2 * API.NR.n1(a * 1.7 + q * 9, sd * 60));
-        for (let k = 0; k < nK; k++) { const x0 = a + k * 8, x1 = Math.min(b, x0 + 8), o0 = Out(x0), o1 = Out(x1), en = (x) => ss(0, 6, Math.min(x - a, b - x)), e0 = en(x0), e1 = en(x1);
-          for (let l = 0; l < 11; l++) { const u = In(0) + 2.6 + l * 4, v = u + 4; if (Math.min(o0, o1) < u + 0.6) break;
-            line(x0, sd * u, x1, sd * u, 0.03, 0.05, TAR, sm[k] * e0, sm[k + 1] * e1);   // (a joint fainter and stronger along its way)
-            const t = tone[l], c = t < 0.5 ? [0.3, 0.3, 0.31] : [0.78, 0.76, 0.72], al = 0.02 + 0.11 * Math.abs(t - 0.5), m0 = Math.min(v, o0), m1 = Math.min(v, o1);
-            if (al > 0.045) Z.quad(P(x0, sd * u, 0.044), P(x0, sd * m0, 0.044), P(x1, sd * m1, 0.044), P(x1, sd * u, 0.044), [...c, al * e0], [...c, al * e0], [...c, al * e1], [...c, al * e1]); }
-          const w0 = Math.min(dw[k], o0 - In(0)), w1 = Math.min(dw[k + 1], o1 - In(0));   // the dust along the barrier, wider in tongues
-          if (w0 > 0.5 && w1 > 0.5) Z.quad(P(x0, sd * o0, 0.056), P(x0, sd * (o0 - w0), 0.056), P(x1, sd * (o1 - w1), 0.056), P(x1, sd * o1, 0.056), [...DUST, 0.62 * e0], [...DUST, 0], [...DUST, 0], [...DUST, 0.62 * e1]);
-          if (k % 5 === 3 && e0 > 0.9) { const c = [...TAR, 0.2], h = 0.03 / ds; Z.quad(P(x0 - h, sd * In(0), 0.05), P(x0 - h, sd * o0, 0.05), P(x0 + h, sd * o0, 0.05), P(x0 + h, sd * In(0), 0.05), c, c, c, c); } }
+      for (const [a, b] of runs) { const D = 10, nK = Math.ceil((b - a) / D);
+        for (let k = 0; k < nK; k++) { const x0 = a + k * D, x1 = Math.min(b, x0 + D), o0 = Out(x0), o1 = Out(x1), en = (x) => ss(0, 6, Math.min(x - a, b - x)), e0 = en(x0), e1 = en(x1);
+          for (let l = 0; l < 7; l++) { const u = In(0) + 1.2 + l * 3.4, v = u + 3.4; if (Math.min(o0, o1) < v) break;
+            const A = (x, e) => e * (0.1 + 0.42 * ss(0.3, 0.7, API.NR.n1(x * 0.05 + l * 7, sd * 60 + l))), s0 = A(x0, e0), s1 = A(x1, e1); if (s0 + s1 < 0.24) continue;
+            Z.quad(P(x0, sd * u, 0.044), P(x0, sd * v, 0.044), P(x1, sd * v, 0.044), P(x1, sd * u, 0.044), [...RAKE, s0], [...RAKE, 0], [...RAKE, 0], [...RAKE, s1]); st.brazde++; }
+          Z.quad(P(x0, sd * (o0 - 0.05), 0.056), P(x0, sd * (o0 + 0.7), 0.056), P(x1, sd * (o1 + 0.7), 0.056), P(x1, sd * (o1 - 0.05), 0.056), [...DUST, 0.75 * e0], [...DUST, 0], [...DUST, 0], [...DUST, 0.75 * e1]); }
+        const rn = Math.max(1, Math.round((LK.roEnd || 14) / ds)), U = (x, q) => { const s = w + 0.15; return s + (Math.max(s, Out(x) + 0.05) - s) * (1 - q / rn); };
+        for (const [e, g] of [[a - 8, -1], [b + 8, 1]]) for (let q = 0; q < rn; q += 2) { const r = Math.min(rn, q + 2), x0 = e + g * q, x1 = e + g * r, u0 = U(x0, q), u1 = U(x1, r);
+          Z.quad(P(x0, sd * u0, 0.05), P(x0 + g * 1.2 / ds, sd * (u0 + 0.7), 0.05), P(x1 + g * 1.2 / ds, sd * (u1 + 0.7), 0.05), P(x1, sd * u1, 0.05), [...DUST, 0.75], [...DUST, 0], [...DUST, 0], [...DUST, 0.75]); }
       }
-      // tyre marks: out of each corner's braking zone and its exit, a pair of lines leaving the road at a shallow angle and fading
+      // tyre marks: out of each corner's braking zone and its exit, a pair of lines leaving the road at a shallow angle and fading: rubber on the asphalt, past the kerb ruts in the sand
       for (const c of T.corners || []) { if (!(c.sev >= 2)) continue; const len = wrap(c.i1 - c.i0);
         for (let m = 0; m < 5; m++) { const r = R(), x0 = c.i0 - 12 + r * (len + 20), L = 14 + R() * 26, reach = 4 + R() * 15, u0 = w - 1.5 - R() * 2.5, al = 0.16 + R() * 0.24, two = R() < 0.75, i1 = wrap(Math.round(x0 + L));
           if (!fl[wrap(Math.round(x0))] || !fl[i1]) continue; const lim = Math.min(Out(i1), Out(Math.round(x0 + L / 2))) - 2.2, n = 5;
           for (const g of two ? [0, 1.55] : [0]) for (let k = 0; k < n; k++) { const f = (t) => Math.min(lim, u0 + reach * Math.pow(t, 1.35)) + g, A = (t) => al * ss(0, 0.12, t) * (1 - ss(0.55, 1, t));
-            const t0 = k / n, t1 = (k + 1) / n; line(x0 + L * t0, sd * f(t0), x0 + L * t1, sd * f(t1), 0.1, 0.06, RUB, A(t0), A(t1)); }
+            const t0 = k / n, t1 = (k + 1) / n; const pes = f((t0 + t1) / 2) > w + 0.3; line(x0 + L * t0, sd * f(t0), x0 + L * t1, sd * f(t1), pes ? 0.14 : 0.1, 0.06, pes ? RUT : RUB, A(t0) * (pes ? 1.5 : 1), A(t1) * (pes ? 1.5 : 1)); }
           st.sledi++; } }
     }
-    st.bankine = bankine(Z, T); st.podOgrajo = podOgrajo(Z, T); st.robniki = robniki(Z, T, P); st.zelena = zelena(o, Z); st.sence = sence(Z, o, T); for (const [x, z, r, h] of grm) senca(Z, x, z, r, h, 0.8, 6); Z.done(); return st;
+    st.bankine = bankine(Z, T); st.podOgrajo = podOgrajo(Z, T); st.robniki = robniki(Z, T, P); st.sence = sence(Z, o, T); for (const [x, z, r, h] of grm) senca(Z, x, z, r, h, 0.8, 6); Z.done(); return st;
   }
 
   /* ---- the service roads' edges: the plain's dust and dry earth over the asphalt in uneven tongues, a bare strip beside it, dust between the wheels ---- */
@@ -364,21 +365,6 @@
           for (const [a, ta, b, tb] of [[i, 0.5, i + 1, 0], [i + 1, 0, i + 1, 1], [i + 2, 0, i + 2, 0.5]]) g.quadO(P(a, ta, 0.112, y0), P(b, tb, 0.112, y0), P(b, tb, 0.112, y1), P(a, ta, 0.112, y1), t, ins); } } }
     return st;
   }
-  /* ---- the run-offs' green line (js/world-rbring.js): it lies 6 mm over the asphalt and broke up into dashes from some 60 m on: drawn before the
-     asphalt in depth (its own material, a polygon offset), and each of its blunt ends drawn out to a point ---- */
-  function zelena(o, Z) {
-    const G = [0.22, 0.55, 0.32], is = (c, k) => Math.abs(c.getX(k) - G[0]) < 0.004 && Math.abs(c.getY(k) - G[1]) < 0.004 && Math.abs(c.getZ(k) - G[2]) < 0.004, M = [], E = new Map(); let mat = null, konci = 0;
-    o.root.traverse((m) => { const c = m.isMesh && !m.isInstancedMesh && !m.material.map && !m.material.transparent && m.geometry.attributes.color; if (c && c.itemSize === 3 && c.count > 2 && is(c, 0) && is(c, c.count - 1)) M.push(m); });
-    const K = (p) => p.map((v) => Math.round(v * 50)).join(',');
-    for (const m of M) { if (!mat) { mat = m.material.clone(); mat.polygonOffset = true; mat.polygonOffsetFactor = -2; mat.polygonOffsetUnits = -8; } m.material = mat;
-      const p = m.geometry.attributes.position, ix = m.geometry.index, at = (k) => { const v = ix ? ix.getX(k) : k; return [p.getX(v), p.getY(v), p.getZ(v)]; };
-      for (let k = 0; k < (ix ? ix.count : p.count); k += 3) for (let e = 0; e < 3; e++) { const a = at(k + e), b = at(k + (e + 1) % 3), d = at(k + (e + 2) % 3), A = K(a), B = K(b), q = A < B ? A + '|' + B : B + '|' + A; E.set(q, E.has(q) ? null : [a, b, d]); } }
-    // an edge of one triangle alone, across the line (1.3 m; those along it run 2 m and more with the next quad's diagonal behind them): an end
-    for (const v of E.values()) { if (!v) continue; const [a, b, d] = v, L = Math.hypot(a[0] - b[0], a[2] - b[2]); if (L < 1.1 || L > 1.45) continue;
-      const mx = (a[0] + b[0]) / 2, mz = (a[2] + b[2]) / 2; let nx = -(b[2] - a[2]) / L, nz = (b[0] - a[0]) / L; if (nx * (d[0] - mx) + nz * (d[2] - mz) > 0) { nx = -nx; nz = -nz; }
-      const R = 7, up = 0.02, C = [...G, 1], y = (p) => [p[0], p[1] + up, p[2]], t = [mx + nx * R, (a[1] + b[1]) / 2 + up, mz + nz * R]; Z.quad(y(a), y(b), t, t, C, C, [...G, 0.5], [...G, 0.5]); konci++; }
-    return { kosi: M.length, konci };
-  }
   /* ---- the shared builder's marks on the asphalt (js/world-rbring.js: strips of the decal atlas, 4 x 8 cells, one alpha along each strip): the sealed
      cracks and the tyre marks (cells 24 to 27) cut off square at both ends come and go over a quarter of their length, the repair patches (28 to 31) not so black ---- */
   function oznake(root) {
@@ -395,10 +381,10 @@
     const N = T.px.length, w = T.w, RU = [0.09, 0.09, 0.095], DU = [0.6, 0.52, 0.4], runs = []; let n = 0;
     const on = (i, sd) => T.curb[i] && (sd * T.k[i] > 0 || Math.abs(T.k[i]) > 1 / 75);
     for (const sd of [-1, 1]) { let a = -1; for (let i = 0; i < N; i++) { const c = on(i, sd); if (c && a < 0) a = i; if ((!c || i === N - 1) && a >= 0) { if (i - a > 5) runs.push([sd, a, i - 1]); a = -1; } } }
-    for (const [sd, a, b] of runs) { const A = (i) => { const t = (i - a) / (b - a), v = API.NR.n1(i * 0.9 + 40, sd * 23), z = ss(0, 0.12, t) * (1 - ss(0.9, 1, t)); return [z * (0.12 + 0.62 * ss(0.3, 0.7, v)) * (0.55 + 0.45 * ss(0.2, 0.75, t)), z * (0.15 + 0.5 * API.NR.n1(i * 0.7, sd * 51 + 9)), 0.55 + 0.6 * API.NR.n1(i * 1.3 + 7, sd * 31)]; };
+    for (const [sd, a, b] of runs) { const A = (i) => { const t = (i - a) / (b - a), v = API.NR.n1(i * 0.9 + 40, sd * 23), z = ss(0, 0.12, t) * (1 - ss(0.9, 1, t)); return [z * (0.08 + 0.42 * ss(0.3, 0.7, v)) * (0.55 + 0.45 * ss(0.2, 0.75, t)), z * (0.08 + 0.34 * API.NR.n1(i * 0.7, sd * 51 + 9)), 0.55 + 0.6 * API.NR.n1(i * 1.3 + 7, sd * 31)]; };
       for (let i = a, j; i < b; i = j) { j = Math.min(b, i + (Math.abs(T.k[i]) > 1 / 60 ? 2 : 4)); const [r0, d0, u0] = A(i), [r1, d1, u1] = A(j), y = 0.105, e = w + 0.12, f = w + 1.36;
         if (r0 + r1 > 0.2) Z.quad(P(i, sd * e, y), P(i, sd * (e + u0), y), P(j, sd * (e + u1), y), P(j, sd * e, y), [...RU, r0], [...RU, 0], [...RU, 0], [...RU, r1]);
-        if (d0 + d1 > 0.5) Z.quad(P(i, sd * f, y), P(i, sd * (f - 0.55), y), P(j, sd * (f - 0.55), y), P(j, sd * f, y), [...DU, d0], [...DU, 0], [...DU, 0], [...DU, d1]); n++; } }
+        if (d0 + d1 > 0.34) Z.quad(P(i, sd * f, y), P(i, sd * (f - 0.55), y), P(j, sd * (f - 0.55), y), P(j, sd * f, y), [...DU, d0], [...DU, 0], [...DU, 0], [...DU, d1]); n++; } }
     return n;
   }
 
