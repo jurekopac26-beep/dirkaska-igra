@@ -1,7 +1,7 @@
 {
  "sim": {
   "lusail/race/cs": {
-   "digest": "4b23b85846b61b45b2efb5e5",
+   "digest": "c61e61d27f06fa6941d02c87",
    "lead": 2317.5,
    "car0": [
     651.61,
@@ -15,7 +15,7 @@
    }
   },
   "lusail/demo/cs": {
-   "digest": "987c86b744f4c648d3938f8c",
+   "digest": "e88c09a27ec5c17bd9fbe261",
    "lead": 2442.9,
    "car0": [
     696.9,
@@ -43,39 +43,39 @@
    }
   },
   "lusail/crash/cs": {
-   "digest": "021110c01222e511a1723543",
+   "digest": "f5b35de7d9bf9c52831356ad",
    "lead": 8149.5,
    "car0": [
-    102.31,
-    -535.52
+    102.45,
+    -538.4
    ],
    "cover": {
-    "dmg": 0.93,
+    "dmg": 0.8,
     "loose": 3,
     "rescues": 0,
     "repairs": 1
    }
   },
   "lusail/formula/cs": {
-   "digest": "2e0a9ae800be40809d58e923",
-   "lead": 10160.1,
+   "digest": "e2dd50cbc4b4ba15b5c5eff5",
+   "lead": 10159.8,
    "car0": [
-    604.55,
-    -372.97
+    603.12,
+    -369.1
    ],
    "cover": {
     "dmg": 1,
-    "loose": 4,
+    "loose": 5,
     "rescues": 0,
     "repairs": 1
    }
   },
   "lusail/lm/cs": {
-   "digest": "a7414ec084531d684d0ba74f",
+   "digest": "5c928af376c7cdb19a1c026d",
    "lead": 10067.3,
    "car0": [
-    642.38,
-    -462.74
+    658.1,
+    -485.77
    ],
    "cover": {
     "dmg": 1,
@@ -85,11 +85,11 @@
    }
   },
   "lusail/car/cs": {
-   "digest": "311a1c0d4450e4eff2bd5b15",
+   "digest": "317ea7df035c4ab1a2e34785",
    "lead": 8530.2,
    "car0": [
-    247.97,
-    -764.11
+    249.16,
+    -765.4
    ],
    "cover": {
     "dmg": 0.77,
@@ -108,47 +108,47 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "da32ceff723454c91a102866"
+   "digest": "b15590cf392ee62ac38b9073"
   },
   "lusail/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 292.66,
+   "winner": 291.88,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "ce18ae0b0858c4fec0566aec"
+   "digest": "dad7deb7874a3c934f17fd5c"
   },
   "lusail/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 214.81,
+   "winner": 214.77,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "67c8a963aa24d4faa5b8d6e1"
+   "digest": "58c1a19e926e781beabe7ba2"
   },
   "lusail/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 216.47,
+   "winner": 217.04,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "4298dee6e386828cf445ca4b"
+   "digest": "4b8390ffda36960a8d962af1"
   },
   "lusail/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 260.39,
+   "winner": 259.67,
    "spins": 0,
-   "walls": 2,
+   "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "70deefc32cfec731f6aeadff"
+   "digest": "945befa7b9667e7132c34c03"
   }
  },
  "world": {
