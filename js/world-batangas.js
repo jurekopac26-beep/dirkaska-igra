@@ -676,12 +676,15 @@
 
   // The kerbs: red and white blocks a metre long, sun-bleached and dirty: paint worn off to the concrete, dust, tyres' rubber (8 pairs of blocks
   // before the picture repeats, so the wear does not)
-  function btCurbTex() {
-    const c = document.createElement('canvas'); c.width = 64; c.height = 512; const x = c.getContext('2d'), R = rng(8125);
-    for (let k = 0; k < 16; k++) { const v = 0.9 + 0.14 * R(), C = k % 2 ? [196, 190, 176] : [168, 70, 58]; x.fillStyle = `rgb(${C.map(e => Math.min(255, e * v) | 0)})`; x.fillRect(0, k * 32, 64, 32); }
-    for (let k = 0; k < 420; k++) { const g = R(), a = 0.12 + 0.3 * R(); x.fillStyle = g < 0.55 ? `rgba(150,138,122,${a})` : `rgba(120,96,74,${a * 0.8})`; x.fillRect(R() * 64, R() * 512, 1 + R() * 7, 1 + R() * 5); }
-    for (let k = 0; k < 26; k++) { x.fillStyle = `rgba(38,36,34,${0.1 + 0.22 * R()})`; x.fillRect(R() * 40, R() * 512, 2 + R() * 5, 20 + R() * 90); }
-    const g = x.createLinearGradient(0, 0, 64, 0); g.addColorStop(0, 'rgba(60,54,48,0.22)'); g.addColorStop(0.3, 'rgba(60,54,48,0)'); g.addColorStop(0.7, 'rgba(110,88,66,0)'); g.addColorStop(1, 'rgba(96,76,56,0.5)'); x.fillStyle = g; x.fillRect(0, 0, 64, 512);
+  function btCurbTex() {   // 64 px a metre: the joints between the blocks, chipped corners, flaked paint
+    const W = 128, H = 1024, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), R = rng(8125);
+    const blob = (px, py, r, col) => { x.fillStyle = col; x.beginPath(); for (let q = 0; q < 7; q++) { const a = q / 7 * TAU, e = r * (0.55 + 0.6 * R()); x[q ? 'lineTo' : 'moveTo'](px + Math.cos(a) * e, py + Math.sin(a) * e * 1.3); } x.fill(); };
+    for (let k = 0; k < 16; k++) { const v = 0.86 + 0.2 * R(), C = k % 2 ? [200, 194, 180] : [172, 66, 54]; x.fillStyle = `rgb(${C.map(e => Math.min(255, e * v) | 0)})`; x.fillRect(0, k * 64, W, 64); }
+    for (let k = 0; k < 150; k++) { const y = R() * H, r = 1.5 + 7 * R() * R(); blob(R() * W, y, r, `rgba(${R() < 0.6 ? '148,138,122' : '124,112,98'},${0.55 + 0.4 * R()})`); }   // (flaked to the concrete)
+    for (let k = 0; k < 900; k++) { x.fillStyle = R() < 0.5 ? `rgba(150,138,122,${0.1 + 0.3 * R()})` : `rgba(110,82,60,${0.1 + 0.25 * R()})`; x.fillRect(R() * W, R() * H, 1 + R() * 5, 1 + R() * 4); }
+    for (let k = 0; k < 34; k++) { x.fillStyle = `rgba(38,36,34,${0.1 + 0.2 * R()})`; x.fillRect(R() * 84, R() * H, 3 + R() * 9, 40 + R() * 180); }   // (the tyres' rubber)
+    for (let k = 0; k < 16; k++) { x.fillStyle = 'rgba(52,44,38,0.75)'; x.fillRect(0, k * 64 - 1.5, W, 3); if (R() < 0.6) blob(R() < 0.5 ? 6 : W - 6, k * 64, 6 + 7 * R(), 'rgba(96,82,68,0.95)'); }
+    const g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(60,54,48,0.25)'); g.addColorStop(0.25, 'rgba(60,54,48,0)'); g.addColorStop(0.62, 'rgba(120,80,54,0)'); g.addColorStop(1, 'rgba(116,76,50,0.62)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 1 / 8); t.anisotropy = 4; return t;
   }
   // the rails and walls: not new zinc and white concrete, but weathered: dull steel with rust in places, concrete darkened by the rains
@@ -693,10 +696,99 @@
     return A.map((e, m) => e.map((q, n) => lerp(lerp(q, D[n], rr) * w, [0.36, 0.24, 0.16][n], m === 0 ? 0.55 : m === 1 ? 0.25 : 0)));
   }
 
+  // ---- the materials from close by (round 5): what the surfaces look like from the chase camera a few metres away. All in the shaders, by one
+  //      small noise picture: not a vertex and not a draw more. Everything multiplies the colour it finds, so the rain darkens it as before. The
+  //      patterns are an estimate (no photograph): an old surface in the wet tropics, red-brown volcanic earth beside it ----
+  const BT_UU = { s: 8126 }, BT_N = { value: null };
+  function btOwn(fn) {   // (THREE's objects named without Math.random: the race with a seed stays the same)
+    const r = Math.random; Math.random = () => { BT_UU.s = (BT_UU.s * 48271) % 2147483647; return BT_UU.s / 2147483647; };
+    try { return fn(); } finally { Math.random = r; }
+  }
+  // 256 px, repeats: r soft patches (4, 8, 16 cells), g the finer ones (16, 32, 64), b the net of cracks (0 on a crack, 10 x 10 cells), a the grain
+  function btNoiseTex() {
+    const S = 256, d = new Uint8Array(S * S * 4), R = rng(8127), G = 10, cx = [], cz = [];
+    const oct = (g) => { const v = new Float32Array(g * g); for (let k = 0; k < v.length; k++) v[k] = R();
+      return (u, w) => { const a = u * g, b = w * g, i = Math.floor(a), j = Math.floor(b), fu = a - i, fv = b - j, su = fu * fu * (3 - 2 * fu), sv = fv * fv * (3 - 2 * fv), at = (p, q) => v[(q % g) * g + (p % g)];
+        return lerp(lerp(at(i, j), at(i + 1, j), su), lerp(at(i, j + 1), at(i + 1, j + 1), su), sv); }; };
+    const A = [oct(4), oct(8), oct(16)], B = [oct(16), oct(32), oct(64)], sum = (n, u, w) => clamp(Math.round((0.5 + (n[0](u, w) * 0.5 + n[1](u, w) * 0.3 + n[2](u, w) * 0.2 - 0.5) * 1.8) * 255), 0, 255);
+    for (let k = 0; k < G * G; k++) { cx.push(0.1 + 0.8 * R()); cz.push(0.1 + 0.8 * R()); }
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+      const u = i / S, w = j / S, o = (j * S + i) * 4, a = u * G + (d[o] = sum(A, u, w)) * 0.0012, b = w * G + (d[o + 1] = sum(B, u, w)) * 0.0012, ca = Math.floor(a), cb = Math.floor(b); let d1 = 9, d2 = 9;
+      for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) { const n = ((cb + q + G) % G) * G + (ca + p + G) % G, e = Math.hypot(ca + p + cx[n] - a, cb + q + cz[n] - b); if (e < d1) { d2 = d1; d1 = e; } else if (e < d2) d2 = e; }
+      d[o + 2] = clamp(Math.round((d2 - d1) * 1020), 0, 255); d[o + 3] = Math.round(R() * 255);
+    }
+    const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+  }
+  function btLook(m, key, v, p, f) {   // its own lines in a Lambert material's shader: v the varyings, p what the vertices send, f on the colour
+    if (!m || m.userData.btLook) return; m.userData.btLook = true;
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uBtN = BT_N;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + v).replace('#include <project_vertex>', '#include <project_vertex>\nvBtW = (modelMatrix * vec4(transformed, 1.0)).xyz; vBtD = -mvPosition.z;\n' + p);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uBtN;\n' + v + '\nfloat btH(float n) { return fract(sin(n * 12.9898) * 43758.547); }').replace('#include <color_fragment>', '#include <color_fragment>\n{\n' + f + '\n}');
+    };
+    m.customProgramCacheKey = () => key; m.needsUpdate = true;
+  }
+  const BT_VW = 'varying vec3 vBtW; varying float vBtD;';
+  // the asphalt: laid in sections of 40-130 m, some older and paler and some newer and darker, a dark joint across the road where they meet and one
+  // along its middle; stains; nets of cracks in the older ones; pale stones close by; the red earth's dust along both edges (road: its uv is in
+  // units of 8 m from the left edge)
+  const btAsphalt = (m, road) => btLook(m, 'btAsphalt' + (road ? 'R' : ''), BT_VW + ' varying vec2 vBtU;', 'vBtU = uv * 8.0;', `
+      vec4 a = texture2D(uBtN, vBtW.xz * 0.017), b = texture2D(uBtN, vBtW.xz * 0.093), c = texture2D(uBtN, vBtW.xz * 0.61);
+      float near = 1.0 - smoothstep(25.0, 90.0, vBtD), close = 1.0 - smoothstep(8.0, 32.0, vBtD), old = a.g;
+      vec3 k = vec3(1.0);
+      ${road ? `float t = vBtU.y / 86.0, q = floor(t), g = q + 0.6 * btH(q); q -= step(t, g); float age = btH(q + 71.0), e1 = q + 0.6 * btH(q), e2 = q + 1.0 + 0.6 * btH(q + 1.0);
+      float side = step(6.0, vBtU.x), lane = age + 0.16 * (btH(q * 2.0 + side + 13.0) - 0.5); old = age;
+      k *= (0.86 + 0.42 * lane) * mix(vec3(1.05, 1.0, 0.93), vec3(1.01, 1.0, 0.98), age);
+      float wob = (b.g - 0.5) * 0.12, seam = min(min(t - e1, e2 - t) * 86.0 + wob * 0.5, abs(vBtU.x - 6.0 + wob) + 0.02);
+      k *= 1.0 - 0.42 * (1.0 - smoothstep(0.03, 0.09, seam)) * near;` : ''}
+      k *= 1.0 + (a.r - 0.5) * 0.2 + (b.r - 0.5) * 0.2;
+      k *= 1.0 - 0.13 * smoothstep(0.55, 0.95, b.g * 0.6 + a.b * 0.4) * (0.5 + 0.5 * near);
+      float net = smoothstep(0.42, 0.62, a.g * 0.6 + old * 0.4) * smoothstep(0.35, 0.6, b.r);
+      k *= 1.0 - 0.5 * net * (1.0 - smoothstep(0.05, 0.2, texture2D(uBtN, vBtW.xz * 0.14).b)) * near;
+      k *= 1.0 + (c.a - 0.5) * 0.24 * close + (c.g - 0.5) * 0.14 * near;
+      ${road ? `float ed = min(vBtU.x, 12.0 - vBtU.x), du = (1.0 - smoothstep(0.25, 0.9 + 3.4 * b.r * a.r + 0.8 * c.r, ed)) * (0.6 + 0.4 * b.g);
+      k = mix(k, vec3(1.5, 1.08, 0.74) * (0.9 + 0.2 * c.g), clamp(du * 0.85, 0.0, 0.85));` : ''}
+      diffuseColor.rgb *= k;`);
+  // the grass and the earth: tufts and bare soil a hand to a metre across, the dry straw, crumbs of earth close by (in place of World's grassLook, which
+  // leaves a marked material alone; its loud green toned down as there)
+  const btGround = (m) => { m.userData.grassLook = true; btLook(m, 'btGroundN', BT_VW, '', `
+      vec4 a = texture2D(uBtN, vBtW.xz * 0.0091), b = texture2D(uBtN, vBtW.xz * 0.047 + a.gb * 0.2), c = texture2D(uBtN, vBtW.xz * 0.31);
+      float near = 1.0 - smoothstep(60.0, 150.0, vBtD), close = 1.0 - smoothstep(12.0, 45.0, vBtD);
+      vec3 g = diffuseColor.rgb; float gg = clamp((g.g - max(g.r, g.b)) * 8.0 + 0.25, 0.0, 1.0);
+      g *= 0.88 + 0.24 * (a.r * 0.55 + b.r * 0.45);
+      float L = dot(g, vec3(0.3, 0.59, 0.11));
+      float straw = smoothstep(0.52, 0.78, a.g * 0.45 + b.g * 0.55) * gg; g = mix(g, L * vec3(1.32, 1.08, 0.62), straw * 0.6);
+      float tuft = smoothstep(0.5, 0.75, c.r * 0.6 + c.g * 0.4) * gg * near; g *= 1.0 - 0.3 * tuft;
+      float bare = smoothstep(0.5, 0.74, b.r * 0.5 + a.r * 0.28 + c.r * 0.22) * (0.5 + 0.5 * near); g = mix(g, L * vec3(1.42, 0.98, 0.68) * (0.8 + 0.3 * c.g), bare * 0.85);
+      g *= 1.0 + ((c.g - 0.5) * 0.3 + (c.a - 0.5) * 0.24 * close) * near;
+      diffuseColor.rgb = g;`); };
+  // the walls, the rails, the houses: the rains' dark streaks down what stands upright, the red dust on it, patches on what lies flat
+  const btWall = (m) => btLook(m, 'btWall', BT_VW + ' varying vec3 vBtN;', 'vBtN = mat3(modelMatrix) * normal;', `
+      vec3 n = abs(normalize(vBtN)); float near = 1.0 - smoothstep(40.0, 130.0, vBtD), s = n.x > n.z ? vBtW.z : vBtW.x;
+      if (n.y < 0.5) {
+        vec4 a = texture2D(uBtN, vec2(s * 0.043, vBtW.y * 0.021)), b = texture2D(uBtN, vec2(s * 0.37, vBtW.y * 0.031 + 0.3)), c = texture2D(uBtN, vec2(s, vBtW.y) * 0.29);
+        float run = smoothstep(0.5, 0.82, b.r * 0.65 + a.g * 0.35), dirt = smoothstep(0.45, 0.8, a.r * 0.6 + c.g * 0.4);
+        diffuseColor.rgb *= mix(vec3(1.05), vec3(0.6, 0.55, 0.48), run * 0.75 * near) * mix(vec3(1.0), vec3(0.98, 0.8, 0.64), dirt * 0.65) * (1.0 + (c.g - 0.5) * 0.2 * near);
+      } else {
+        vec4 a = texture2D(uBtN, vBtW.xz * 0.06), c = texture2D(uBtN, vBtW.xz * 0.37);
+        diffuseColor.rgb *= (0.86 + 0.26 * a.r) * mix(vec3(1.0), vec3(0.9, 0.76, 0.62), smoothstep(0.55, 0.8, a.g * 0.6 + c.r * 0.4) * 0.6) * (1.0 + (c.g - 0.5) * 0.16 * near);
+      }`);
+  // after the build: the road's own meshes apart from the other asphalt (whose uv has no edges), the rails and the walls, the houses
+  function btMaterials(o) {
+    let plain = null;
+    if (o.asphaltMat) o.root.traverse((q) => {
+      if (!q.isMesh || q.material !== o.asphaltMat) return; const u = q.geometry.attributes.uv; let mx = 0; for (let k = 0; k < u.count && mx < 1.6; k++) mx = Math.max(mx, u.getX(k), -u.getX(k) * 9);
+      if (mx > 1.52) q.material = plain || (plain = btOwn(() => o.asphaltMat.clone()));
+    });
+    btAsphalt(o.asphaltMat, true); if (plain) btAsphalt(plain, false);
+    btWall(o.matV);
+    o.root.traverse((q) => { const m = q.material; if (q.isMesh && !q.isInstancedMesh && m && !Array.isArray(m) && m.isMeshLambertMaterial && m.vertexColors && !m.map && !m.transparent && m.side === THREE.DoubleSide) btWall(m); });
+  }
+
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     batangas: { ban: BT_BAN, at: BT_AT, nums: 13, numC: ['#ce1126', '#fff', '#fff'], shirts: BT_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.04, 1.06, 0.9], gravel: true, noVid: true,
       pitBox: [-175, 30, 1], pitGaps: [[-100, -90], [-80, -50]], pitTower: -40, after: btCut, mow: 0.2, mowB: 0, vg: BT_VG, edge: [1.15, 0.92, 1.1], wear: [0, 3600, 1.8],
-      curbTex: btCurbTex, barTone: btBarTone, paveC: [0.5, 0.43, 0.38],
+      ground: (m, ownTex) => { BT_N.value = btOwn(() => ownTex(btNoiseTex())); btGround(m); }, curbTex: btCurbTex, barTone: btBarTone, paveC: [0.5, 0.43, 0.38],
       road: (i, o, k) => { const T = API.T, x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, P = BT_P; return P ? lerp(0.86, k, 0.55) + 0.1 * (P.n4(x * 0.8 + 12, z * 0.8 - 77) - 0.5) + 0.08 * (P.n3(x * 2.2 - 41, z * 2.2 + 8) - 0.5) : k; },   // (an old surface: the driven line fainter, blotches)
       // (the pit buildings on the right of the main straight, their garages: four buildings by OSM's outlines, 70, 10 and 80 m of garages, the small one
       // apart: btExtra; fainter mowing stripes; no farms by the circuit)
@@ -725,5 +817,5 @@
       } },
   });
   World.keep('NR', 'batangas');   // (its grids kept between its builds; World.build frees the others')
-  World.ext.batangas = (scene, tex, opts) => World.ext.rbring(scene, tex, opts);   // (the shared builder: js/world-rbring.js)
+  World.ext.batangas = function* (scene, tex, opts) { const o = yield* World.ext.rbring(scene, tex, opts); btMaterials(o); return o; };   // (the shared builder: js/world-rbring.js)
 })();

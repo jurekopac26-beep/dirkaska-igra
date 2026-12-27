@@ -118,5 +118,13 @@ Dirkališče na planoti province Batangas južno od Manile pri Rosariu, v pravi 
   - *Izris* (`perf.test.mjs`, telefon, NIZKA): prej 226 klicev (največ 255) in 779 tisoč oglišč (največ 831 tisoč); potem 226 (255) in 781 (833). Meja je 837 tisoč.
   - *Preverjeno:* podnevi, v dežju, ponoči in na NIZKI; v `tests/batangas.test.js` je preverjanje kosov in odmikov.
   - *Slike pred/po:* veja `slike/batangas-2712` (`k5-*`). *Golden:* potreben za `batangas`.
+- **Posodobitev 27. 12. 2026 (krog 5: materiali od blizu):** samo izris v `js/world-batangas.js` (`btMaterials`, `btGround`, `btCurbTex`); os, višine, ograje, trki in oprijem so enaki. Vse je v senčilnikih z eno majhno sliko šuma, brez novih oglišč in klicev.
+  - *Asfalt:* odseki, dolgi 40–130 m, svetlejši starejši in temnejši novejši, s temnim stikom čez cesto in po sredini; mreže razpok, madeži, zrna in rdeč prah ob robovih.
+  - *Trava in zemlja:* šopi, suha slama, gola rdečerjava mesta in grudice namesto enakomerne zelene.
+  - *Robniki:* stiki med bloki, okrušeni vogali, odluščena barva, sled gume, zemlja ob zunanjem robu.
+  - *Zidovi, ograje, hiše:* temne sledi dežja po pokončnih ploskvah in rdeč prah.
+  - *Vzorci so **ocena**:* fotografije ni (vira kroga 2 in 6 sta nedosegljiva); osnova je star asfalt v vlažnih tropih in vulkanska zemlja.
+  - *Izris* (`perf.test.mjs`, telefon, NIZKA, isti stroj): prej in potem 226 klicev (največ 255) in 781 tisoč oglišč (največ 833 tisoč, meja 837).
+  - *Slike pred/po:* veja `slike/batangas-2712` (`k5m-*`). *Golden:* potreben za `batangas`.
 - **Viri raziskave:** Copernicus DEM GLO-30 (ploščice N13–N14, E120–E121), ESA WorldCover 2021, © OpenStreetMap (ODbL 1.0); vsi so že v »Zaslugah« v `README.md`.
 - **Table razdalj pred ovinki** (300, 200, 100 m; `tableEnkrat` v `js/world-batangas.js`): en niz na ovinek in nobene table čez drug počasen ovinek; ostane 11 od 21 tabel skupnega graditelja (3 podvojene, 7 čez sosednji ovinek). Tri ob široki asfaltni coni (200 m pri 1.070 m, 300 in 200 m pri 3.038 in 3.138 m) stojijo tik ob stezi, 3,4 m od asfalta, in ne pri ograji (O-23-17). Ostala scena, rob trka in vožnja so enaki.
