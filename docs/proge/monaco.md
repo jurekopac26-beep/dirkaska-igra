@@ -189,6 +189,8 @@ Majhen popravek, samo barve v `js/world-monaco.js`, brez novih oglišč in klice
 - **Ploščad desno na 2400 m**: na neravnem asfaltu ni več ukrivljenih temnih zaplat. Ploščad je še vedno precej prazna.
 - **Zvite vrvi na nabrežju**: temnejše, v dežju niso več svetli krogi.
 
+Hitrost pri nizki, različica 7 → krog 9, ista naprava, programsko risanje: povprečje šestih mest iz kroga 8 v dveh meritvah 398 in 402 → 390 in 409 ms, torej v mejah raztrosa enako; največ 134 klicev in 567 tisoč oglišč.
+
 Slike (dan in dež; `main` proti novemu in različica 7 proti novemu): veja `slike/monaco-2712`.
 
 ## Vprašanja
