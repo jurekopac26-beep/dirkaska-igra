@@ -173,6 +173,8 @@ Spremeni se samo videz (`js/world-portomoniz.js`, svetloba v `js/tracks/portomon
 
 **Čas slike na nizkih podrobnostih** (stoječ avto, programski izris, mediana dveh ponovitev, `main` → zdaj, šum ±10–15 %): 300 m 366 → 440 ms, 1900 m 427 → 503, 2620 m 459 → 503, 2900 m 368 → 386; povprečno +13 %. Drugi krog, v ločeni meritvi proti `main`: 2,2–3-krat.
 
+**Zmogljivost na telefonu** (`perf.test.mjs`, povprečno / največ): 218 / 255 klicev, 728 / 873 tisoč oglišč (drugi krog 743 / 891; meja 300 in 900).
+
 **Viri**: novih ni. Fotografij z odprto licenco iz tega okolja ni bilo mogoče odpreti, zato so odtenki trave, bazalta in moč svetlobe domneva; primerjava s fotografijami ostane za naslednji krog.
 
 ## Raziskava kraja (dodelava, PR »Dodelava proge: Porto Moniz, Portugalska«)
