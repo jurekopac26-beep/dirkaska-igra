@@ -827,7 +827,7 @@
     const dvigI = (i, side) => { if (T.robDno == null) return 0; const M = DVIG[side > 0 ? 1 : 0]; let v = M.get(i); if (v === undefined) { v = vergeAt(i, side, (side > 0 ? T.br[i] : T.bl[i]) + 0.12) + 0.126; M.set(i, v = v > 0.03 ? v : 0); } return v; };
     const dvig = (f, side) => { const a = Math.floor(f), t = f - a, i = ((a % N) + N) % N; return t < 1e-4 ? dvigI(i, side) : lerp(dvigI(i, side), dvigI((i + 1) % N, side), t); };
     const drzava = def.name.split(',').pop().trim();
-    const SC = World.cesta && World.cesta.stranske && def.stranske ? World.cesta.stranske(T, def.stranske, { tla: nrGround, rob: vergeAt, ton: (i) => 0.85 * secT[i] - 0.03, drzava, dovoz: LK.dovoz, ustjeAsfalt: LK.ustjeAsfalt, vrata: LK.vrata }) : null;
+    const SC = World.cesta && World.cesta.stranske && def.stranske ? World.cesta.stranske(T, def.stranske, { tla: nrGround, rob: vergeAt, ton: (i) => 0.85 * secT[i] - 0.03, drzava, dovoz: LK.dovoz, ustjeAsfalt: LK.ustjeAsfalt, vrata: LK.garVrata }) : null;
     // the openings in the walls for the driveways (def.prehodi, the track model's own stubs: cars drive in): on each side the stations [f0, f1, stub]
     // between which the barrier line runs inside one. Outside them the wall stands exactly where the model's does (Track.stubPen)
     const PH = def.prehodi && T.stubs ? [[], []] : null, PHO = PH && [new Uint8Array(N), new Uint8Array(N)];
@@ -883,7 +883,7 @@
       return wallOn[side2(side)][i] || wallSOn[side2(side)][i] ? 1 : 0;
     };
     out.barKind = barM ? (i, side) => { const k = kindAt(i, side); return k === 5 ? 4 : k; } : kindAt;   // (Render: what a car that knocks the barrier at sample i on that side breaks grit off, a concrete wall only; the plastic barriers as the timber fence, neither grit nor steel)
-    if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => ((rz[side > 0 ? 1 : 0][i] & 5) === 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1; a closed gate, LK.vrata, stands as its barrier)
+    if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => ((rz[side > 0 ? 1 : 0][i] & 5) === 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1; a closed gate, LK.garVrata, stands as its barrier)
     if (PH) { const bk0 = out.barKind; out.barKind = (i, side) => (PHO[side > 0 ? 1 : 0][i] ? -1 : bk0(i, side)); }
     const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     const fMat = new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });
@@ -1179,10 +1179,10 @@
         B(s, f0 + 4.5, 4, 10.02, 0.4, 9.2, WH, WT);                                                 // ceiling
         if (open) { B(s, f0 + 4.6, -0.3, dk, 4.2, 8.6, DK); B(s, f0 - 0.02, 3.4, 9.4, 0.5, 0.08, tc || TC[(k / 3 | 0) % 6]); }   // open: dark inside, the team's band
         else if (LK.garDoors) {   // (Lusail: two doors to the bay, a pillar between them, a lintel over them, the slats' joints across them)
-          for (const e of [-2.45, 2.45]) { const se = sAt(q + 5 + e); B(se, f0 + 0.14, 0, 4.3, 3.4, 0.1, [0.4, 0.46, 0.55]); for (let y = 0.55; y < 3.2; y += 0.55) B(se, f0 + 0.08, y, 4.3, 0.04, 0.03, [0.28, 0.32, 0.38]); }
+          for (const e of [-2.45, 2.45]) { const se = sAt(q + 5 + e); B(se, f0 + 0.14, 0, 4.3, 3.4, 0.1, LK.garVrata || [0.4, 0.46, 0.55]); for (let y = 0.55; y < 3.2; y += 0.55) B(se, f0 + 0.08, y, 4.3, 0.04, 0.03, LK.garVrata ? LK.garVrata.map((v) => v * 0.7) : [0.28, 0.32, 0.38]); }   // (LK.garVrata: the doors' colour of the track)
           B(s, f0 + 0.02, 0, 0.6, 3.6, 0.2, WH); B(s, f0 + 0.02, 3.3, 9.7, 0.7, 0.2, WH);
         }
-        else B(s, f0 + 0.1, 0, 9.4, 3.6, 0.1, SH);                                                 // a shutter
+        else B(s, f0 + 0.1, 0, 9.4, 3.6, 0.1, LK.garVrata || SH);                                     // a shutter
         B(s, f0 + 5.2, 4.4, 10.02, 3.4, 7.8, GLS, WH); glass(s, f0 + 1.28, 5, 4.4, 7.8);           // the glazed floor, set back
         B(s, f0 + 4.4, 7.8, 10.02, 0.45, 10.4, WH, [0.84, 0.85, 0.87]);                             // the roof, overhanging the apron
         const [ex, ez] = atSf(s, sd * (f0 + 4.5)); exclPush(ex, ez, 12); CR.exclAdd(ex, ez, 10); garZ.push(ex, ez);
