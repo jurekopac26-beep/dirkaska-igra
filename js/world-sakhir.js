@@ -279,6 +279,53 @@
     }
   }
 
+  // the traces of the cars on the shared builder's kerbs, painted ground and road edge (only their look). The kerbs: dark rubber in strips along
+  // the lap, most of it on the inner half and in the stretches where the cars run over them, a thin joint between the blocks, sand on the low
+  // outer lip. The paint (the green band, the names on the run-offs): worn through to the asphalt in small patches (the white lines, painted anew more often, much less), dust.
+  // The road: the wind's sand on its outermost metre, in patches (skRob1: metres from the middle of the road; 0 on every other mesh of that material);
+  // in the rain (render.js darkens the material's own colour, `diffuse`) less of it and darker
+  function skSledi(out, tex) {
+    const T = API.T, one = new Map(), ima = (m) => m && !Array.isArray(m) && m.onBeforeCompile === THREE.Material.prototype.onBeforeCompile;
+    const patch = (m, key, decl, code, vtx = '') => {
+      if (!ima(m)) return;
+      m.onBeforeCompile = (sh) => {
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSkW; varying float vSkD;' + (vtx ? 'attribute float skRob1; varying float vSkO;' : ''))
+          .replace('#include <project_vertex>', '#include <project_vertex>\nvSkW = (modelMatrix * vec4(transformed, 1.0)).xz; vSkD = -mvPosition.z;' + vtx);
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + decl + SK_GLSL).replace('#include <color_fragment>', '#include <color_fragment>\n{' + code.replace(/SK_PES/g, skPes()) + '}');
+      };
+      m.customProgramCacheKey = () => key; m.needsUpdate = true;
+    };
+    const barva = `float n1 = skNoise(vSkW * 0.19 + 11.0), n2 = skNoise(vSkW * 1.7 + 23.0), n3 = skNoise(vSkW * 5.3 + 41.0), n4 = skNoise(vSkW * 14.0 + 5.0), bl = 1.0 - smoothstep(25.0, 80.0, vSkD);
+      float w = n2 * 0.4 + n3 * 0.35 + n4 * 0.25 + (n1 - 0.5) * 0.22, obr = mix(smoothstep(0.5, 0.8, w) * 0.5, smoothstep(0.62, 0.67, w), bl);
+      vec3 c = mix(diffuseColor.rgb * (0.9 + 0.16 * n3), vec3(0.27, 0.27, 0.28), obr * mix(0.7, 0.3, smoothstep(0.4, 0.7, min(diffuseColor.r, diffuseColor.b))));
+      diffuseColor.rgb = mix(c, vec3(SK_PES), smoothstep(0.5, 0.75, n1 * 0.5 + n3 * 0.3 + n4 * 0.2) * 0.22);`;
+    out.root.traverse(o => {
+      const m = o.isMesh && o.material; if (!m || Array.isArray(m)) return;
+      const g = o.geometry; if (!g || !g.attributes.position) return;
+      if (m === out.asphaltMat) {
+        const P = g.attributes.position, A = new Float32Array(P.count);
+        for (let v = 0; v < P.count; v++) { const x = P.getX(v), z = P.getZ(v), i = T.nearestIdx(x, z), a = Math.abs((x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]); A[v] = a <= T.w + 0.1 ? a : 0; }
+        g.setAttribute('skRob1', new THREE.BufferAttribute(A, 1));
+      } else if (m.map && m.map === tex.curb && m.vertexColors) one.set(m, 'rob');
+      else if (m.map && m.polygonOffset && m.polygonOffsetFactor === -1 && m.polygonOffsetUnits === -2 && !m.vertexColors && !m.transparent) one.set(m, 'ime');
+    });
+    for (const [m, k] of one) {
+      if (k === 'rob') patch(m, 'skRobnik', '', `
+        float bl = 1.0 - smoothstep(30.0, 110.0, vSkD), s = vUv.y * 2.0, cona = smoothstep(0.3, 0.7, skNoise(vec2(s * 0.045, 7.0)));
+        float pr = skNoise(vec2(vUv.x * 9.0, s * 0.16 + 3.0)) * 0.6 + skNoise(vec2(vUv.x * 23.0, s * 0.5)) * 0.4;
+        float gu = smoothstep(0.42, 0.74, pr) * (0.25 + 0.75 * cona) * (1.0 - 0.65 * vUv.x);
+        vec3 c = mix(diffuseColor.rgb, vec3(0.075), gu * 0.62) * (0.9 + 0.14 * skNoise(vSkW * 0.8));
+        c *= 1.0 - (1.0 - smoothstep(0.015, 0.05, abs(fract(s + 0.5) - 0.5))) * 0.35 * bl;
+        float p = smoothstep(0.62, 1.05, vUv.x + (skNoise(vSkW * 1.7 + 9.0) - 0.5) * 0.6) * 0.6 + smoothstep(0.5, 0.85, skNoise(vSkW * 0.31 + 71.0)) * 0.22;
+        diffuseColor.rgb = mix(c, vec3(SK_PES) * diffuse, clamp(p, 0.0, 0.7));`);
+      else patch(m, 'skBarva', '', barva);
+    }
+    patch(out.asphaltMat, 'skCesta', 'varying float vSkO;\n', `
+      float n1 = skNoise(vSkW * 0.13 + 3.0), n2 = skNoise(vSkW * 0.9 + 29.0), d = HW - vSkO, sir = 0.35 + 1.9 * n1 * n1;
+      float p = (1.0 - smoothstep(sir * 0.35, sir, d + (n2 - 0.5) * 0.5)) * step(0.5, vSkO) * (0.3 + 0.5 * n1) * (0.8 + 0.4 * skNoise(vSkW * 7.0));
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(SK_PES) * diffuse * diffuse, clamp(p, 0.0, 0.65) * mix(0.55, 1.0, smoothstep(0.7, 1.0, diffuse.r)));`.replace('HW', T.w.toFixed(3)), ' vSkO = skRob1;');
+  }
+
   // the ponds (def.sk.lakes: [name, x, z, ...]) per build: the outline, its box, the water's level: a little under the ground round its
   // shore (the lowest quarter of the terrain model there), under the road by it (0.9 m below the road within 40 m) (as Buriram's pond)
   const skPolys = (arr, k0) => (arr || []).map(a => {
@@ -670,7 +717,7 @@
     if (out) { const d = out.dyn, e0 = d.ext; let done = false; d.ext = (t, car, cam, race) => {
       if (!done) { done = true; out.root.traverse(m => { if (m.name !== 'ao' || !m.material.map || !m.material.map.flipY) return; const u = m.geometry.attributes.uv; for (let k = 1; k < u.array.length; k += 2) u.array[k] = 1 - u.array[k]; u.needsUpdate = true; }); }
       if (e0) e0(t, car, cam, race); }; }
-    if (out) skIzletne(out, tex);
+    if (out) { skIzletne(out, tex); skSledi(out, tex); }
     if (out && SK_CROWD.length) out.crowdPts = Float32Array.from([...(out.crowdPts || []), ...SK_CROWD]);
     return out;
   });
