@@ -109,6 +109,10 @@ Napake, opažene ob tretji fazi okolice (površina je del te naloge), odpravljen
 - **Poraba** (telefon, `tests/browser/perf.test.mjs`): 131 klicev risanja in 389 tisoč oglišč, na najbolj polnem mestu 147 in 463 tisoč (pred popravkom površine 133 in 441 tisoč, največ 148 in 517 tisoč); meja 300 klicev in 900 tisoč oglišč. Asfaltna `pikes`: 133 klicev in 372 tisoč oglišč (največ 169 in 462 tisoč).
 - **Slika** (kamera za avtom, prej/potem pri 4800 m: suho, dež, noč): `docs/slike/makadam-relief-2412-pikesg-povrsina.webp`.
 
+## Sedmi krog videza (27. 12. 2026, veja `proge/pikes-demo-7-2712`)
+
+Skupaj z asfaltno cesto (`docs/proge/pikes.md`, »Sedmi krog videza«). Na makadamu je najbolj viden grušč s kamni namesto gladkih zelenkastih tal nad gozdno mejo (3700 m), sneg brez belih trikotnikov (5200 m) in pešpot v snovi tal.
+
 ## Vir
 
 - **Pot in višine**: postavitev in višine (`points`, `elev` v `js/tracks/pikes.js`) sta ročno narisani, pomanjšana različica (~6,2 km, ~440 m vzpona) resnične ceste; ne uporabljata podatkov OpenStreetMap ne višinskega modela. Resnične številke (19,99 km, 156 ovinkov, start na 2862 m, vrh na 4301 m) so splošno znana zemljepisna dejstva.

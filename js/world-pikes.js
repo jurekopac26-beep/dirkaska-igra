@@ -615,11 +615,21 @@
       plQ(b, cl, [x + ca * o, y - h * 0.05, z + sa * o], [-sa * ww, 0, ca * ww], [ca * l * hh, hh, sa * l * hh], [ca * 0.6, 0.8, sa * 0.6], [ca * 0.6, 0.8, sa * 0.6], plN(ca * 0.45, 0.9, sa * 0.45), plN(ca * 0.45, 0.9, sa * 0.45), cb, cb, ct, ct, H() < 0.5); }
   }
   const plSlep = { tri() {}, triO() {}, triON() {}, quad() {}, quadO() {} };   // (takes the old shapes: their random draws are made as before)
+  const plStara = (cx, cy, cz, rm, col, draw) => {   // an old boulder kept to the last corner of its shape (a bank's limit was measured on it), but in granite and with worn, shaded edges
+    const T = [], g = PL.r.get(cx, cz), N = new Map(), k = (p) => Math.round(p[0] * 500) + ',' + Math.round(p[1] * 500) + ',' + Math.round(p[2] * 500), add = (a, b, c, o) => { let n = [(b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]), (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])]; if (n[0] * (a[0] - o[0]) + n[1] * (a[1] - o[1]) + n[2] * (a[2] - o[2]) < 0) { n = [-n[0], -n[1], -n[2]]; [b, c] = [c, b]; }
+      for (const p of [a, b, c]) { const q = k(p), m = N.get(q) || [0, 0, 0]; m[0] += n[0]; m[1] += n[1]; m[2] += n[2]; N.set(q, m); } T.push([a, b, c, plN(n[0], n[1], n[2])]); };
+    draw({ triO: (a, b, c, _, o) => add(a, b, c, o), quadO: (a, b, c, d, _, o) => { add(a, b, c, o); add(a, c, d, o); } });
+    let y0 = 1e9, y1 = -1e9; for (const t of T) for (let i = 0; i < 3; i++) { y0 = Math.min(y0, t[i][1]); y1 = Math.max(y1, t[i][1]); }
+    const c0 = plK(plGry(col), 1.06), sn = plKapa(cx, cy, cz);
+    for (const t of T) for (let i = 0; i < 3; i++) { const p = t[i], m = plN(...N.get(k(p))), q = plN(m[0] + t[3][0] * 0.5, m[1] + t[3][1] * 0.5, m[2] + t[3][2] * 0.5), h = clamp((p[1] - y0) / Math.max(0.3, y1 - y0), 0, 1), c = plVrh(plK(plSc(p, y0, y1, c0, m[1]), 0.62 + 0.4 * sstep(0, 0.45, h)), sn, m[1], m[0], 0.5); g.P.push(p[0], p[1], p[2]); g.N.push(q[0], q[1], q[2]); g.C.push(c[0], c[1], c[2]); }
+    plSenca(cx, cz, rm * 1.6);
+  };
   // the rocks of the older groups (the tors of Devil's Playground, the marmots' rocks, the lake's shore, the cairn): chunky faceted boulders everywhere else, on Pikes Peak (PL) the round granite of plSkala
-  // in the same place and of the same size; the old shape goes into plSlep, so its random draws, and with them everything built after it, stay as they were. By a bank a car drives up (T.hill) the old one stands: its limit was measured on it
-  const rock = (g, cx, cy, cz, rx, ry, rz, rot, col, R, jit, flat, sides) => { if (!PL || plHrib(cx, cz, 4)) return rock0(g, cx, cy, cz, rx, ry, rz, rot, col, R, jit, flat, sides);
+  // in the same place and of the same size; the old shape goes into plSlep, so its random draws, and with them everything built after it, stay as they were. By a bank a car drives up (T.hill) the old shape stands (plStara): its limit was measured on it
+  const rock = (g, cx, cy, cz, rx, ry, rz, rot, col, R, jit, flat, sides) => { if (!PL) return rock0(g, cx, cy, cz, rx, ry, rz, rot, col, R, jit, flat, sides);
+    if (plHrib(cx, cz, 4)) return plStara(cx, cy, cz, Math.max(rx, rz), col, (q) => rock0(q, cx, cy, cz, rx, ry, rz, rot, col, R, jit, flat, sides));
     rock0(plSlep, cx, cy, cz, rx, ry, rz, rot, col, R, jit, flat, sides); plSkala(cx, cy - 0.4 * ry, cz, rx, 0.54 * (0.4 + (flat == null ? 0.6 : flat)) * ry, rz, rot, col, null, 0.45, Math.max(rx, ry, rz) < 0.6 ? 1 : 0); };
-  const ico = (g, x, y, z, r, sy, col, R, jit) => { if (!PL || plHrib(x, z, 4)) return ico0(g, x, y, z, r, sy, col, R, jit); ico0(plSlep, x, y, z, r, sy, col, R, jit); plSkala(x, y - r * sy, z, r, r * sy * 1.04, r * 0.88, plH3(x, z, 3) * TAU, col, null, 0.35, 1); };
+  const ico = (g, x, y, z, r, sy, col, R, jit) => { if (!PL) return ico0(g, x, y, z, r, sy, col, R, jit); if (plHrib(x, z, 4)) return plStara(x, y, z, r, col, (q) => ico0(q, x, y, z, r, sy, col, R, jit)); ico0(plSlep, x, y, z, r, sy, col, R, jit); plSkala(x, y - r * sy, z, r, r * sy * 1.04, r * 0.88, plH3(x, z, 3) * TAU, col, null, 0.35, 1); };
   function plMatFlat(x, z, rr, col, n, H) {   // a low mat of herbs: cards lying on the ground, each tilted with it
     const b = PL.b.get(x, z);
     for (let i = 0; i < n; i++) { const a = H() * TAU, d = i ? rr * (0.35 + H() * 0.45) : 0, cx = x + Math.cos(a) * d, cz = z + Math.sin(a) * d, s = rr * (i ? 0.45 + H() * 0.25 : 0.75), t = H() * TAU, ca = Math.cos(t) * s, sa = Math.sin(t) * s, y = (u, v) => pkGround(u, v) + 0.05 + 0.015 * i;

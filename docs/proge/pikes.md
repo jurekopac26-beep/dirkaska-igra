@@ -357,3 +357,20 @@ V oklepaju je največji premik na odseku v metrih; drugod je do 0,2 m. Avto zdaj
 - **Vožnja v brežine** (`tests/pikes.test.js`, 1116 voženj, 10, 20 in 30 m/s, 10°, 30° in 60°): nobenega udarca ali škode, nikjer pod terenom, nikjer obtičal.
 - **Videz po spoju `main`**: na vseh 17 potrjenih mestih enak (razlikuje se 0,04–0,15 % slikovnih točk, ob zadnjih lučeh avta in ponoči na koncu snopa žarometov).
 - **Meritev** (nastavitev telefona): asfalt povprečno 159 klicev risanja in 585 tisoč oglišč (največ 196 in 788 tisoč), makadam 160 in 644 tisoč (največ 181 in 826 tisoč).
+
+## Sedmi krog videza: najšibkejša mesta (27. 12. 2026, veja `proge/pikes-demo-7-2712`)
+
+Zadnji pregled obeh cest iz kamere za avtom, podnevi in v dežju. Spremenjena sta samo `js/world-pikes.js` in `js/world-pikes-osm.js`; trasa, višine, širina, ograje in meje v hribu (`def.hills`) so ostale enake, enako Chapman's Peak, ki uporablja iste gradnike.
+
+| Mesto | Prej | Zdaj |
+|---|---|---|
+| osamelci na 4100 m, skale svizcev, breg jezera, možic | oglate, ravno senčene skale | granit z razpokami, obrušenimi robovi, lišajem in senco ob tleh |
+| skale ob brežini, v katero avto zapelje | oglate | enaka oblika do zadnjega oglišča (`plStara`: na njej je izmerjena meja), granit in obrušeni robovi |
+| vrbovje ob potoku, šopi in blazinice ob cesti | gladke zelene krogle | šopi iz listnih kart, ob brežini nizki |
+| gozdna tla (900 m) | temna, z rumenimi oglatimi kamenčki | svetlejša, z listjem in iglicami |
+| melišče ob makadamu (3700 m) | gladka zelenkasta tla | grušč s kamni, kot na asfaltni cesti |
+| sneg (5200–5300 m) | enakomerno zrnat, beli trikotniki na skali | mehka struktura zastrug, krpe samo tam, kjer je prostora najmanj 13 m |
+| spoji v živi skali | ostre temne črte | mehkejši |
+| pešpot ob makadamu | svoja ploskev nad tlemi | v snovi tal, kot na asfaltni cesti |
+
+**Ostaja**: podolgovata svetla brežina pri 5900 m na makadamu, zelenkast sneg na desni brežini pri 5800 m, svetla pasova ob robu makadama (snov ceste). **Vprašanji za uporabnika** (nespremenjeno do odgovora): potok pri 3564 m, previsne skale ob cesti.
