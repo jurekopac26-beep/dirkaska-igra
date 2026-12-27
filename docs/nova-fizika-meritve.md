@@ -316,7 +316,7 @@ Vozila iz vseh razredov (680–7000 kg in cisterna s priklopnikom), vse podlage,
 
 ### Popravljeno v Novi
 
-**1. Zavore na travi, pesku in v luži** (`NVK.brkLs`). Gume so tam zavirale skoraj kot na asfaltu, upor podlage pa se je še prištel: na travi se je avto ustavil prej kot na cesti. Zdaj delež gum sledi bočnemu oprijemu podlage. Trda podlaga in makadam sta enaka kot prej.
+**1. Zavore na travi, pesku in v luži** (`NVK.brkLs`). Gume so tam zavirale skoraj kot na asfaltu, upor podlage pa se je še prištel: na travi se je avto ustavil prej kot na cesti. Zdaj delež gum sledi bočnemu oprijemu podlage. Trda podlaga in makadam sta enaka kot prej (makadam od 27. 12. zavira malo dlje, razdelek 14).
 
 | 100–0 km/h, m (prej → zdaj) | asfalt | trava | visoka trava | pesek | luža |
 |---|---|---|---|---|---|
@@ -362,7 +362,7 @@ Resnične vrednosti so okvirne. Igra ima približno 1,5- do 2,3-krat več oprije
 | Ustavljanje: moker asfalt proti suhemu (kaze) | ×1,37 | ×1,3–1,5 |
 | sneg | ×2,0 | ×2,5–3 |
 | trava | ×1,21 (prej ×1,00) | ×1,8–2,5 |
-| makadam | ×0,98 | ×1,3–1,6 (predlog 1) |
+| makadam | ×1,10 (do 27. 12. ×0,98, razdelek 14) | ×1,3–1,6 |
 | tovornjak proti avtu, suho | ×1,32–1,49 | ×1,3–1,6 |
 | Bočni oprijem pri 80 km/h, delež suhega asfalta (kaze): moker asfalt | ×0,66 | ×0,65–0,8 |
 | sneg, led | ×0,46, ×0,21 | ×0,25–0,4, ×0,1–0,2 |
@@ -378,9 +378,9 @@ Resnične vrednosti so okvirne. Igra ima približno 1,5- do 2,3-krat več oprije
 
 ### Predlogi (ni izvedeno, odloči uporabnik)
 
-**1. Zaviranje na makadamu.** Zdaj je pot enaka kot na asfaltu.
+**1. Zaviranje na makadamu: uporabnik je 27. 12. izbral B, izvedeno (razdelek 14).** Prej je bila pot enaka kot na asfaltu.
 
-| 100–0 km/h, m | A: kot zdaj | B: zmerno | C: močno |
+| 100–0 km/h, m | A: kot prej | B: zmerno | C: močno |
 |---|---|---|---|
 | kaze (asfalt 23,9) | 23,5 | 26,2 | 29,4 |
 | titan (asfalt 31,6) | 30,1 | 33,4 | 37,0 |
@@ -458,11 +458,13 @@ Uporabnik je izbral različico C. Velja samo za Novo (`NVK.gz`, `NVK.aiGz`). Kla
 
 Želja uporabnika: »Avto naj vozi tudi pocasneje in koplje kot v resnici ko vozis po pesku. Za njim so tudi sledi«. Fizika velja samo za Novo (`Track.sandAt`, `NVK.sand`, `NVK.sandK`, `sandStep` v `js/core.js`). Klasična je do bita enaka. Kolesnice in curki peska (`Ruts`, `sandRut`, `sandJet` v `js/render.js`) so samo videz in se vidijo v obeh.
 
+Moč: uporabnik je 27. 12. med blago, srednjo in močno izbral **srednjo** (713 B, `NVK.sand: 2`).
+
 **Kje je pesek.** Koda podlage 3 pomeni v igri pesek in utrjen gramoz, zato ju loči `Track.sandAt`:
 
 - Pesek je ob 13 nezamrznjenih krožnih progah (delež površine 1–16 m od roba): sakhir 70 %, lusail 67 %, silkeborg 37 %, kagerod 29 %, bikernieki 21 %, spa 8 %, zandvoort 7 %, pembrey 6 %, sepang 4 %, sosnova 3 %, bathurst 3 %, rbring in nring po 1 %. Od zamrznjenih ga imajo jezero, riverside, rio, suzuka, monterey in toronto (njihovih datotek se nismo dotaknili, pesek dobijo iz skupne fizike).
 - Lusail ima po podatkih o tleh večinoma gramozno ravnino. Igra jo riše in šteje kot pesek.
-- Utrjen gramoz ob odprtih cestah (60 prog, tudi giza, hafit in dades) in makadam vozita do bita enako kot prej. Vprašanja 667 (zaviranje na makadamu) ta sprememba ne rešuje.
+- Utrjen gramoz ob odprtih cestah (60 prog, tudi giza, hafit in dades) in makadam vozita do bita enako kot prej. Zaviranje na makadamu (667) je ločena sprememba, razdelek 14.
 
 **Kako deluje.** Pesek zavira kolesa, ki so v njem (osnovni upor 0,15 / 0,22 / 0,31 teže pri blagi, srednji in močni, s hitrostjo raste), in slabše prenaša pogon. Pogonska kolesa kopljejo pri več kot pol plina in hitrosti pod približno 18 km/h (kratko pritiskanje šteje kot povprečje): avto se pogrezne, upor raste. Z nežnim plinom ali vzvratno se med vožnjo izkoplje, po 1,2 / 3 / 4 s kopanja pa tudi s polnim plinom, samo počasneje. Upor vkopanih koles je delež tega, kar kolesa v pesku zmorejo potegniti, zato avto vedno vsaj polzi naprej. Težka vozila se vkopljejo bolj, terenske gume do pol manj.
 
@@ -500,3 +502,43 @@ Ravna ploskev, suho, pomoč 2. »Iz luknje«: 3 s kopanja, ustavitev, nato 4 m v
 - Globine kolesnic osebnega avta v centimetrih nismo našli v nobenem viru. Vrednosti srednje moči so naš izračun po učbeniški enačbi za pogrezanje togega kolesa (lahek avto 8 cm, terenec 8 cm, tovornjak 13 cm brez upoštevanja terenskih gum); tudi številke za suh pesek v njem so po spominu in jih iskanje ni potrdilo.
 
 Poustvari: `node tests/pesek.test.js` (40 preverjanj, okoli 10 s).
+
+## 14. Zaviranje na makadamu: malo dlje (667 B, 27. 12. 2026)
+
+Odločitev uporabnika: 667 B »Malo dlje«. Velja samo za Novo (`NVK.brkLs` v `js/core.js`), Klasična je do bita enaka. Zavore se na makadamu (koda podlage 5) opirajo na enak oprijem gum kot zavijanje, zato se avto ustavlja okoli desetino dlje kot prej in malo dlje kot na asfaltu. Luža na makadamu (koda 6) je prilagojena, da razmerje med lužo in makadamom ob njej ostane kot prej.
+
+Pot ustavljanja s 100 km/h na ravnem, v metrih:
+
+| Vozilo | Asfalt | Makadam prej | **Makadam zdaj** | Luža zdaj |
+|---|---|---|---|---|
+| kaze (lahek avto) | 23,9 | 23,5 | **26,2** | 26,7 |
+| rally | 23,9 | 23,4 | **26,2** | 26,6 |
+| truck (terenec) | 23,6 | 22,6 | **25,5** | 26,3 |
+| titan (tovornjak) | 31,6 | 30,1 | **33,4** | 31,4 |
+| kamen | 35,5 | 32,9 | **36,7** | 33,4 |
+| formula | 18,3 | 21,0 | **22,7** | 21,9 |
+
+- Vseh 80 vozil z 80 km/h: srednje × 1,12 (od × 1,03 pri cisterni do × 1,13 pri terencu). Priklopnik ima enake zavore kot prej, saj so že prej upoštevale cel oprijem osi.
+- Razmerje je enako v vsakem vremenu. S 60 km/h na progi Katu: kaze suho 9,3 → 10,4 m, dež 12,5 → 14,0 m, sneg 17,9 → 20,0 m; titan 12,4 → 13,8 m, 16,4 → 18,3 m, 23,0 → 25,4 m.
+- Koda 5 je tudi zunaj ceste, zato se tam zavira enako: utrjena zemlja ob Batangasu, stranski makadamski odcepi, pas med makadamsko cesto in ograjo ter odprta tla sveta »NEW VERSION · TEST 1«.
+
+**Računalniški vozniki.** Načrt zaviranja je ostal, ker ima še dovolj rezerve: na makadamu računa z 10,8 m/s², kaze zmore 14,7 (prej 16,4); titan ima v načrtu 9,4 in zmore 11,6. Časi z istim načrtom, srednja sprememba (minus je krajši čas):
+
+| Proga | Suho | Dež | Sneg |
+|---|---|---|---|
+| Pikes, makadam (`pikesg`) | −0,21 % | +0,01 % | – |
+| Katu | −0,34 % | −0,15 % | −0,06 % |
+| Tapini | −0,07 % | −0,13 % | −0,22 % |
+| Harju | −0,04 % | −0,03 % | −0,02 % |
+| Killar, 12 tekmecev | −0,08 % | −0,16 % | +0,11 % |
+| Ngorongoro, 12 tekmecev | −0,01 % | 0,00 % | +0,02 % |
+| Krásna Hôrka, 12 tekmecev | 0,00 % | 0,00 % | 0,00 % |
+| Kildare, 12 tekmecev | +0,06 % | 0,00 % | −0,02 % |
+
+Na `pikesg` 2 od 12 voženj v dežju in 4 od 12 v snegu ne pridejo do cilja, prej in zdaj enako. Na Ngorongoru, Krásni Hôrki in Kildaru pridejo v dirkah s tekmeci do cilja vsi, najmočnejši trki so enako močni.
+
+- Ngorongoro v snegu: rahlih dotikov med avti je nekaj več, okoli 24 namesto 20 na dirko s 13 avti. Del tega je raztros, saj jih že zanemarljivo majhna sprememba premakne do 18 %. Na samem makadamu jih je enako (9 in 9), dodatni nastanejo daleč za njim.
+- Killar: cisterna na mokrem in zasneženem klancu zdrsi nazaj v ograjo pri 18–19 km/h, prej in zdaj; dotikov ograje je 6 → 9 v dežju in 34 → 46 v snegu.
+- Ustavitev za ciljem na progi Killar: avto zapelje čez svoje mesto največ 0,2 m na suhem in 0,5 m v dežju, titan 0,9 m (prej 0,7 m). Mesta so 9 m narazen.
+
+Poustvari: `node tests/nova.test.js` (»the brakes on the makadam« in »the brakes on loose ground«).

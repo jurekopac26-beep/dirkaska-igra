@@ -20,7 +20,8 @@
 //   cs (0.95-1.15 x: their stages as quick as in cs)
 // - the brakes on loose ground (NVK.brkLs): the tyres' share of them follows the side grip there, so 100-0 km/h on the grass, the tall
 //   grass and the sand is longer than on the asphalt (before 25. 12. as short, the drag on top of brakes almost as good as there), in a
-//   puddle about as long as on the makadam beside it; on the makadam as in cs
+//   puddle about as long as on the makadam beside it. On the makadam (the user's choice 27. 12.: a little longer; before it as short as on
+//   the asphalt, as in cs) about a tenth longer than in cs and longer than on the asphalt; on the asphalt and the cobbles as in cs
 // - moving off uphill (NVK.hillA): a truck gets away at full throttle in the rain on Spa's steepest climb (before 25. 12. it rolled back, as it
 //   does in cs); a car, with the grip for it, moves off there as in cs
 // - crests and dips (NVK.gz, the user's choice 27. 12.: the whole effect; before it the grip did not mind them): on a road that bends away under
@@ -145,10 +146,13 @@ for (const id of ['rally', 'kaze']) {
   ok('slicks on the makadam: the formula and the prototype corner about as hard as in cs (0.95-1.15 x; 70 km/h, full lock)', [fN / fS, lN / lS].every(r => r >= 0.95 && r <= 1.15),
     `formula ${f(fN)} g (cs ${f(fS)}), prototype ${f(lN)} g (cs ${f(lS)})`);
   const d100 = (H, id, sf) => { H.surf(sf); const r = H.longi(id).d100; H.surf(0); return r; };
-  const br = ['kaze', 'rally', 'titan'].map(id => { const as = d100(HN, id, 0); return { id, gr: d100(HN, id, 2) / as, tall: d100(HN, id, 9) / as, sand: d100(HN, id, 3) / as, pud: d100(HN, id, 6) / d100(HN, id, 5), mak: d100(HN, id, 5) - d100(HC, id, 5) }; });
-  ok('the brakes on loose ground (100-0 km/h): longer than on the asphalt on the grass (1.1-1.5 x) and on the sand (1.2-1.7 x), in a puddle no shorter than on the makadam beside it (0.9 x or more); on the makadam as in cs',
-    br.every(r => r.gr >= 1.1 && r.gr <= 1.5 && r.tall >= 1 && r.tall <= 1.5 && r.sand >= 1.2 && r.sand <= 1.7 && r.pud >= 0.9 && Math.abs(r.mak) < 0.05),
+  const br = ['kaze', 'rally', 'titan'].map(id => { const as = d100(HN, id, 0); return { id, gr: d100(HN, id, 2) / as, tall: d100(HN, id, 9) / as, sand: d100(HN, id, 3) / as, pud: d100(HN, id, 6) / d100(HN, id, 5), mak: d100(HN, id, 5) / as, makC: d100(HN, id, 5) / d100(HC, id, 5), hard: [0, 7, 8].map(sf => Math.abs(d100(HN, id, sf) - d100(HC, id, sf))) }; });
+  ok('the brakes on loose ground (100-0 km/h): longer than on the asphalt on the grass (1.1-1.5 x) and on the sand (1.2-1.7 x), in a puddle no shorter than on the makadam beside it (0.9 x or more)',
+    br.every(r => r.gr >= 1.1 && r.gr <= 1.5 && r.tall >= 1 && r.tall <= 1.5 && r.sand >= 1.2 && r.sand <= 1.7 && r.pud >= 0.9),
     br.map(r => `${r.id} grass ${f(r.gr)} x, tall ${f(r.tall)} x, sand ${f(r.sand)} x, puddle ${f(r.pud)} x`).join('; '));
+  ok('the brakes on the makadam (100-0 km/h): a little longer than on the asphalt (1.02-1.15 x) and about a tenth longer than in cs (1.05-1.15 x); on the hard ground as in cs (within 5 cm)',
+    br.every(r => r.mak >= 1.02 && r.mak <= 1.15 && r.makC >= 1.05 && r.makC <= 1.15 && r.hard.every(v => v < 0.05)),
+    br.map(r => `${r.id} ${f(r.mak)} x the asphalt, ${f(r.makC)} x cs; hard ground ${r.hard.map(v => v.toFixed(2)).join('/')} m off cs`).join('; '));
 }
 
 // ---- the Kolibri's own tyres (Car.kt, as cs): worn tyres corner less hard, a burning one less still ----

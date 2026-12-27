@@ -2679,9 +2679,10 @@ const Core = (function () {
     hillA: 1,          // moving off uphill (a track with the hills' pull, below 9 m/s, where a car creeping off may use 42 % of its drive grip, as in cs): the hill
                        //   is held on top of the drive the car has on the flat (of that up to this, m/s2), within the tyres' whole grip (without it a truck
                        //   on a wet climb of 11-18 % stood still or rolled back; the flat, downhill and a car already rolling as before)
-    brkLs: [0, 0, 1, 1, 0, 0, 1, 0, 0, 1],   // brakes: per surface (CSSURF), how far the tyres' share of them follows the surface's side grip instead of cs's softened drive
+    brkLs: [0, 0, 1, 1, 0, 1, 1.75, 0, 0, 1],   // brakes: per surface (CSSURF), how far the tyres' share of them follows the surface's side grip instead of cs's softened drive
                        // grip (0.55 + 0.45 x tr): on the grass, the sand and in a puddle the drag came on top of brakes almost as good as on asphalt, and the
-                       // car stopped sooner than there (0 = as cs: the hard ground, the makadam)
+                       // car stopped sooner than there; on the makadam (5) as short as there, now about a tenth longer; the puddle (6) lies on the makadam only: with its
+                       // water's drag as long as on the makadam beside it (0 = as cs: the hard ground; a trailer's brakes: its axles' whole grip on the makadam already)
     lockX: 0.05,       // full lock: this much more front slip than the demand needs (rad)
     capK: 1.0,         // full lock asks for this share of the steady limit (cs's own: the same turn at full lock; the yaw follow below keeps the tail)
     lag: 1.6, lagD: 16, lagV: 0.3, lagO: 0.85, lagOl: 1.25, leadO: 0.06, leadT: 0.02, knW: 0.05, knT: 0.6, knA: 0.3, knM: 0.45,   // the player's turn asked for builds and unwinds by cs's own times (CSK.tIn, tOutK x tau_v, tRev, rateN/rateB), so the
