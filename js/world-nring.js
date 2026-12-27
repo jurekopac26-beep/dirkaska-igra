@@ -983,7 +983,7 @@
       let nCamp = 0;
       for (const e of camps) for (let a = Math.ceil((e.x - e.r) / 6.8); a * 6.8 < e.x + e.r; a++) for (let b = Math.ceil((e.z - e.r) / 6.8); b * 6.8 < e.z + e.r; b++) {
         const x = (a + (crH(a, b, 211) - 0.5) * 0.8) * 6.8, z = (b + (crH(a, b, 212) - 0.5) * 0.8) * 6.8; if (Math.hypot(x - e.x, z - e.z) > e.r || camps.find(q => Math.hypot(x - q.x, z - q.z) < q.r) !== e || nrLC(x, z) !== 1 || crH(a, b, 213) > 0.9) continue;
-        const n = nrNear(x, z), hq = crH(a, b, 214); if ((n.i >= 0 && n.dd < 8.5) || other(x, z, 1)) continue;
+        const n = nrNear(x, z), hq = crH(a, b, 214); if ((n.i >= 0 && n.dd < 11.5) || other(x, z, 1)) continue;
         const sp = P.n1(x * 2.2 + 500, z * 2.2) < 0.55 ? 0 : 1, hgt = sp ? 8.5 + hq * 4.5 : 10 + hq * 5.5, cv = 0.86 + crH(a, b, 215) * 0.28;
         if (plant(sp, nrDist(x, z) > 45, x, nrGround(x, z) - 0.1, z, crH(a, b, 216) * TAU, hgt * (sp ? 1.05 : 1), hgt, [cv, cv, cv])) nCamp++; }
       nPr.camp = nCamp;
