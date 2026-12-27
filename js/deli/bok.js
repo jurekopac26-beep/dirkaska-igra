@@ -54,10 +54,10 @@
     ][n];
     if (!O) return;
     for (const sd of [-1, 1]) {
-      const nm = sd < 0 ? 'mirrorL' : 'mirrorR', part = K.parts.includes(nm) ? nm : undefined, o = { part }, w = m.w * (O.w || 1), h = m.h * (O.h || 1), d = m.d * (O.d || 1);
+      const nm = sd < 0 ? 'mirrorL' : 'mirrorR', part = K.parts.includes(nm) ? nm : undefined, o = { part: part || (m.parts ? m.parts[sd < 0 ? 0 : 1] : undefined) }, w = m.w * (O.w || 1), h = m.h * (O.h || 1), d = m.d * (O.d || 1);
       const x = m.x + (m.fwd || 0) + (O.dx || 0), y = m.y + (m.up || 0) + (O.dy || 0), zm = m.z + (O.dz || 0), z = sd * zm, bx = x - w / 2;   // (bx: the glass's plane, its back)
       const z0 = sd * (m.z0 != null ? m.z0 : m.z - m.d / 2 - 0.05);
-      K.mirror(bx + 0.011, y, z, { col: O.rim || BLK, w: 0.022, h, d, crack: part ? 1 : 0, arm: O.stalk || BLK, z0 });   // (the glass, its rim, the arm; its fold about the housing's inner rear corner)
+      K.mirror(bx + 0.011, y, z, { col: O.rim || BLK, w: 0.022, h, d, crack: part ? 1 : 0, arm: O.stalk || BLK, z0, part: o.part });   // (the glass, its rim, the arm; its fold about the housing's inner rear corner)
       // the housing's profile (along x from the back, up from the middle): k points round, the back's two by the glass
       const prof = O.shape === 'round' ? [[0.003, 0.5], [0.3, 0.56], [0.72, 0.48], [0.98, 0.18], [0.98, -0.2], [0.72, -0.48], [0.3, -0.54], [0.003, -0.5]]
         : O.shape === 'tear' ? [[0.003, 0.5], [0.35, 0.52], [0.75, 0.32], [1, 0.02], [0.8, -0.3], [0.4, -0.48], [0.003, -0.5]]
