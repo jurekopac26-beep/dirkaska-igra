@@ -13,7 +13,7 @@
   // šopi trave in nizka podrast (stozec, js/world-podrast.js) so novi na vseh stopnjah
   const brez = () => IZKLOP || (!!API.LOD && API.LOD.tier === 0);
   const LUC = 1.5;   // (listje prepušča svetlobo: krošnja iz ploskev je v povprečju enako svetla kot prejšnja gladka, izmerjeno na posnetkih)
-  const DOMET = [40, 75, 95], NAJVEC = [60, 120, 240];   // (po stopnjah: do koliko m od kamere stoji prava oblika in največ koliko dreves)
+  const DOMET = [40, 32, 95], NAJVEC = [60, 60, 240];   // (po stopnjah: do koliko m od kamere stoji prava oblika in največ koliko dreves)
   const VEC = 4000, KOS = 4, SV = Math.sqrt, VID = new THREE.Matrix4(), FR = new THREE.Frustum(), SF = new THREE.Sphere(), TEX = {};
   const cd = new Float32Array(VEC), cv = new Uint8Array(VEC), cq = new Uint16Array(VEC), ci = new Int32Array(VEC), red = new Uint16Array(VEC), zac = new Int32Array(34);
   let S = null, Z = { grm: [], makija: [] }, popis = []; API.sync.push(() => { S = null; Z = { grm: [], makija: [] }; popis = []; });   // (popis: katera oblika proge je dobila katero vrsto; bere ga tests/vrste.test.js)
