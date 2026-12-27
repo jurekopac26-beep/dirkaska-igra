@@ -179,7 +179,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   // the roadside (docs/proge/izoard.md, »Rob ceste«): only drawn, after all the extras, and the shared edge files' hooks put back for the next world
   const rob = rd('js/world-izoard-obcestje.js');
   check('roadside: gravel, grass and channel lie on the drawn verge (its own see-through meshes, no depth written), the shared hooks set only while the extras run, no even strip',
-    /depthWrite: false, polygonOffset: true/.test(rob) && /finally \{ if \(B && dec\) \{ B\.mehka = old\[0\]; B\.snop = old\[1\]; \} \}/.test(rob) && /LK\.shoulderAt = \(\) => 0;/.test(rob) && !/T\.(hy|px|pz|w)(\[[^\]]*\])? [-+*]?= /.test(rob));
+    /depthWrite: false, polygonOffset: true/.test(rob) && /finally \{ back\(\); if \(B && dec\) \{ B\.mehka = old\[0\]; B\.snop = old\[1\]; \}/.test(rob) && /LK\.shoulderAt = \(\) => 0;/.test(rob) && !/T\.(hy|px|pz|w)(\[[^\]]*\])? [-+*]?= /.test(rob));
   check('roadside, round 3: the banks run out into the ground, the verge lit as the ground it lies on, wet gravel in the rain',
     /LK\.bkEnd = 1;/.test(rob) && /LK\.vergeN = 1;/.test(rob) && /mat\.userData\.wet = true;/.test(rob));
   // the place itself (docs/proge/izoard.md, »Kamnita pokrajina«): the ground's colour run as the world runs it, on the data of js/world-izoard.js
@@ -193,6 +193,9 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   } else check('stony ground: js/world-izoard.js runs and sets the ground\'s colour', false, gErr || 'no LK.gcol');
   check('stony ground: see-through sheets of scree, without depth, darker in the rain',
     /name = 'melisce'/.test(w) && /depthWrite: false/.test(w) && /userData\.wet = /.test(w) && !/T\.(hy|px|pz|w)(\[[^\]]*\])? [-+*]?= /.test(w));
+  // round 5 (docs/proge/izoard.md, »Materiali od blizu«): bedded limestone in place of the shared smooth ribs and blocks, the shared drawing put back afterwards
+  check('materials close up: the rock\'s picture drawn in code, wet in the rain, one mesh of bedded blocks and ledges, own dwarf pine, juniper and stone pine; the ribs taken over only while the extras run',
+    /function rockTex/.test(w) && /createElement\('canvas'\)/.test(w) && /name = 'skale'/.test(w) && /LK\.noCrag = /.test(w) && /LK\.treeGeo = /.test(w) && /const back = ribs\(o\)/.test(rob) && /LK\.izSkale = null/.test(rob) && !/TextureLoader/.test(w));
   check('roadside, round 4: a channel shorter than 16 m is not drawn', /l < 16 \? 0 : /.test(rob) && /A: D\.map\(\(\) => run\[q\]\)/.test(rob));
 }
 

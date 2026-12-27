@@ -321,6 +321,11 @@
           const f = d > r.b - 0.9 ? 1 : 0.62; blades(soft.get(x, z), x, API.vergeTop(x, z), z, (0.2 + k * 0.17) * f, (0.2 + k * 0.2) * f, [c[0] * 0.86, c[1] * 0.86, c[2] * 0.86], R); st.tufts++; }
         if (e.bank > 1.6 && R() < (0.16 + 0.3 * e.rock) * (lo() ? 0.6 : 1)) for (let j = 0, m = 1 + (R() * 3 | 0); j < m; j++) { const [x, z] = sp(r.b - 0.3 - R() * 0.7), s = 0.07 + R() * R() * 0.16; pebble(soft.get(x, z), x, API.vergeTop(x, z), z, s, LK.rockCols[(R() * LK.rockCols.length) | 0], R); st.stones++; } });
     }
+    // the foot of the rocks on the slopes (LK.izFoot, js/world-izoard.js): the ground dark and damp round it, as where the sky does not reach, and dry grass the sheep leave there
+    const ft = LK.izFoot || []; st.feet = 0; ft.forEach(([x, z, r], q) => { const n = near(x, z); if (n && Math.hypot(T.px[n.i] - x, T.pz[n.i] - z) > 60) return; const B = dec.at(x, z), S = 10, id = []; st.feet++;
+      for (const [k, u, al] of [[0.62, 0.05, 1], [1.12, 0.42, 1], [1.7, 1, 0.9]]) for (let s = 0; s < S; s++) { const a = s / S * 6.283, c = Math.cos(a), e = Math.sin(a), X = x + c * r * k, Z = z + e * r * k; id.push(dec.v(B, [X, caGround(X, Z) + 0.03, Z], [0.4, 0.38, 0.33], ((q & 3) * 256 + 128 + c * u * 106) / TX, BLOB + 112 + e * u * 106, al)); }
+      for (let k = 0; k < 2; k++) for (let s = 0; s < S; s++) { const t = (s + 1) % S, a = k * S + s, b = k * S + t; dec.tri(B, a + id[0], b + id[0], a + S + id[0]); dec.tri(B, b + id[0], b + S + id[0], a + S + id[0]); }
+      for (let k = 0, m = lo() ? 1 : 4; k < m; k++) { const a = R0() * 6.283, d = r * (0.9 + 0.35 * R0()), X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d; blades(soft.get(X, Z), X, caGround(X, Z), Z, 0.3 + R0() * 0.2, 0.3 + R0() * 0.3, mix(C_DRY, C_GREEN, 0.7 * R0()).map((v) => v * 0.88), R0); } });
     const grp = new THREE.Group(); soft.addTo(grp, o.matV, false, true); for (const m of grp.children) { m.name = 'rob'; m.userData.rob = m.userData.lj = true; } o.root.add(grp);
     st.meshes = dec.done(o.root) + grp.children.length; return st;
   }
@@ -332,6 +337,20 @@
   /* the hooks last only while this world's extras run, the edge files' chained after this one too: the whole chain is wrapped once,
      when every file has loaded (the first LK.pre) */
   let wrapped = null;
+  /* the ribs of rock the edge files put along the hillside (rib in js/world-chase-bt6.js) were smooth tent-shaped wedges: while the extras
+     run, a wedge (six triangles about the point half a metre under the place the chunk was asked for) is not drawn but handed to this
+     world's own rocks, which build a bedded ledge on the same place (LK.izSkale, js/world-izoard.js). No random number changes. */
+  function ribs(o) {
+    const S = o && o.scen; if (!S || !S.get || !caGround) return () => {}; const own = Object.prototype.hasOwnProperty.call(S, 'get'), get = S.get, on = new Map(); let x = NaN, z = NaN, y = 0, part = [];
+    S.get = function (a, b) { const g = get.call(this, a, b); x = a; z = b; y = NaN; part = [];
+      if (g && !on.has(g)) { const had = Object.prototype.hasOwnProperty.call(g, 'triO'), tri = g.triO; on.set(g, () => { if (had) g.triO = tri; else delete g.triO; });
+        g.triO = function (p, q, r, c, inn, ...more) {
+          if (LK.izSkale && inn && inn[0] === x && inn[2] === z && inn[1] === (y === y ? y : y = caGround(x, z)) - 0.5) { part.push([p, q, r]);
+            if (part.length === 6) { const [A, C, F] = part[0], D = part[2][0], E = part[1][2], u = C[0] - A[0], v = C[2] - A[2], l = Math.hypot(u, v); LK.izSkale.rib(x, z, u / l, v / l, l / 2, Math.hypot(D[0] - C[0], D[2] - C[2]) / 2, Math.max(E[1], F[1]) - y); part = []; } return; }
+          return tri.call(this, p, q, r, c, inn, ...more); }; }
+      return g; };
+    return () => { if (own) S.get = get; else delete S.get; for (const f of on.values()) f(); };
+  }
   function wrapAll() {
     if (LK.extra === wrapped) return; const all = LK.extra;
     wrapped = LK.extra = function (o) {
@@ -342,7 +361,8 @@
           const uv = (u, v) => [(q * 256 + 128 + u * 106) / TX, BLOB + 112 + v * 106], id = [dec.v(G, ctr, c, ...uv(0, 0))]; let rm = 0; for (const p of P) rm = Math.max(rm, Math.hypot(p[0] - ctr[0], p[2] - ctr[2]));
           for (const p of P) { const a = (p[0] - ctr[0]) / rm, b = (p[2] - ctr[2]) / rm, x = ctr[0] + a * rm * 1.2, z = ctr[2] + b * rm * 1.2; id.push(dec.v(G, [x, p[1] + (p[1] - ctr[1]) * 0.2, z], c, ...uv(a, b))); }
           for (let k = 1; k < id.length; k++) dec.tri(G, id[0], id[k], id[k % (id.length - 1) + 1]); }; }
-      try { r = all.call(this, o); } finally { if (B && dec) { B.mehka = old[0]; B.snop = old[1]; } }
+      const back = ribs(o);
+      try { r = all.call(this, o); } finally { back(); if (B && dec) { B.mehka = old[0]; B.snop = old[1]; } if (LK.izSkale) { LK.izSkale.done(); LK.izSkale = null; } }
       if (dec && T) { const st = roadside(o, dec); if (o.out) { if (o.out.izoard) o.out.izoard.rob = st; else o.out.izoardRob = st; } }
       return r;
     };

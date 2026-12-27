@@ -137,3 +137,12 @@ Samo risanje; vožnja, os, višine in ograje so enake. Slike pred in potem: veja
 - **Snega ni**: viri ga omenjajo samo v najvišjih žlebovih, satelitska slika 9. 7. 2025 ga ob cesti ne kaže, kamera za avtom pa na nobenem od ~10 preverjenih mest ne pokaže obzorja. Poskus s snegom na daljnih vrhovih se iz vožnje ni videl, zato je odstranjen.
 - **Po virih**: apnenec, cargneule, melišče, suhi pašnik z brinom in gozdna meja so iz raziskave zgoraj, gola tla iz Sentinel-2. **Približek**: barvni odtenki, velikost drobirja, visoka trava in moč senc oblakov.
 - **Risanje, NIZKA** (`perf.test.mjs`): 165 klicev in 514 tisoč oglišč na sličico (krog 3: 163 in 511), največ 192 in 597 tisoč (191 in 595). Čas sličice v programskem izrisovalniku, 8 mest, trije zagoni vsake različice izmenično: povprečje 25 ms prej in 24 ms zdaj, razlike ni.
+
+## Materiali od blizu, krog 5 (27. 12. 2026: plastnate skale, rušje, brin, cemprin)
+Samo risanje; vožnja, os, višine in ograje so enake. Slike pred in potem: veja `slike/izoard-2712`, mapa `krog5`.
+- **Prej**: skale so bile gladki klini in »šotori« brez slike, grmi gladke krogle, cemprin gladek stožec.
+- **Zdaj**: skalni bloki in nizki pomoli (mreža `skale`) so iz plasti z razpokami in lišajem (slika narisana v kodi, `rockTex`), ob vznožju drobir, suha trava in temen stik s tlemi. Rušje in brin sta bodičasti blazini, cemprin ima nadstropja vej (`LK.treeGeo`). V dežju skala potemni za 40 % toliko kot asfalt.
+- **Pomoli iz skupne kode**: `ribs(o)` v `js/world-izoard-obcestje.js` med izvajanjem dodatkov prestreže njihovih šest ploskev in na istem mestu nariše plastnat pomol; skupne datoteke in zaporedje naključnih števil so enaki.
+- **Ostane iz skupne kode**: svetli kamni v obliki leče (`js/world-prelaz.js`, vrsta 2) in gladke skale ob vznožju vsekov (`rock()`); tu je spremenjena samo barva.
+- **Približek**: debelina plasti, barvni odtenki, oblika blazin in moč potemnitve so izbrani po videzu, ne izmerjeni; primerjava s fotografijami (krog 2) še čaka.
+- **Risanje, NIZKA** (`perf.test.mjs`): 181 klicev in 537 tisoč oglišč na sličico (krog 4: 165 in 514), največ 208 in 629 tisoč (192 in 597); referenca proge je 213 in 636 tisoč, zaloge je malo. Čas sličice v programskem izrisovalniku, 8 mest, trije zagoni vsake različice izmenično: povprečje 25 ms prej in 24 ms zdaj, razlike ni.
