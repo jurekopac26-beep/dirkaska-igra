@@ -269,7 +269,7 @@
     for (const [ov, p] of K.def.pads || []) {
       const hw = ov ? 7 : 5, k = ov ? 1 : 0.74, pts = []; let v = 0;
       for (let j = 0; j + 3 < p.length; j += 2) { const dx = p[j + 2] - p[j], dz = p[j + 3] - p[j + 1], n = Math.max(1, Math.ceil(Math.hypot(dx, dz))); for (let q = j ? 1 : 0; q <= n; q++) pts.push([p[j] + dx * q / n, p[j + 1] + dz * q / n]); }
-      const O = [-hw - 1.3, -hw - 0.3]; for (let o = -hw; o <= hw + 0.01; o += 1) O.push(o); O.push(hw + 0.3, hw + 1.3);
+      const O = [-hw - 1.3, -hw - 0.3]; for (let o = -hw; o <= hw + 0.01; o += 2) O.push(o); O.push(hw + 0.3, hw + 1.3);
       // (on the pits' levelled ground the shared ribbon is left out: there the whole width too, 6 m past it at both ends)
       const level = (j, nx, nz) => { for (let d = -6; d <= 6; d += 3) { const p = pts[Math.max(0, Math.min(pts.length - 1, j + d))]; for (const o of [-hw, 0, hw]) if (NR.pad(p[0] + nx * o, p[1] + nz * o, 0) !== 0) return true; } return false; };
       let pr = null;
@@ -407,8 +407,10 @@
       let pr = -1, pz = -1;
       for (let ii = 0; ii <= N; ii++) {
         const i = ii % N, s = i * T.ds, bar = side > 0 ? T.br[i] : T.bl[i], pit = side < 0 && T.pitAt(s), ko = side < 0 ? kon(i) : 1; if (!ko) { pr = pz = -1; continue; }
+        // (a row every 6 m; every 2 m only by the openings and where the wall moves nearer or further)
+        const B = side > 0 ? T.br : T.bl, i0 = (i + N - 3) % N, i1 = (i + 3) % N; if (ii % 3 && ii < N && Math.abs(B[i0] + B[i1] - 2 * bar) < 0.06 && (side > 0 || (kon(i0) === 1 && kon(i1) === 1))) continue;
         const gy = (o) => { const p = P(i, side, o, 0, 0); return nrGround(p[0], p[2]); }, h = agRobH(w, bar, (o, q) => Math.max(q, gy(o) + 0.06 - T.hy[i])), y = (o) => T.hy[i] + h(o) + 0.045;
-        const u = agSum(ii * 0.37 + side * 90), r = pos.length / 3, on = side > 0 ? 0.8 : 1;   // (before the wall: darkest in the corner, gone within a metre)
+        const u = agSum(ii * 0.25 + side * 90), r = pos.length / 3, on = side > 0 ? 0.8 : 1;   // (before the wall: darkest in the corner, gone within a metre)
         [[bar - 0.55 - 0.7 * u, 0], [bar - 0.22, 0.3 * on], [bar, 0.55 * on], [bar + 0.3, 0.6]].forEach(([o, a]) => v(P(i, side, o, 0, y(o)), DIRT, a * ko * (0.8 + 0.4 * u)));
         if (pr >= 0) for (let q = 0; q < 3; q++) idx.push(pr + q, pr + q + 1, r + q, pr + q + 1, r + q + 1, r + q);
         pr = r;
@@ -463,13 +465,13 @@
             ownN.call(g, [x + cs * e - sn * t, y + 0.1, z + sn * e + cs * t], [x + cs * e + sn * t, y + 0.1, z + sn * e - cs * t], [x + cs * r, y + 0.08 + h * (1 - 0.55 * u), z + sn * r], up, up, up, low, lo, lo, tip); }
           return true; }
         if (Math.abs(q - 0.614) < 0.005) {
-          // (27 December: no smooth dome, which read as a green stone: a low dark heart, and out of every side of it four leafy twigs of their own
+          // (27 December: no smooth dome, which read as a green stone: a low dark heart, and out of every side of it two leafy twigs of their own
           // lengths and lean, darker below and lighter at the tips; and a soft shade on the ground under the whole)
           const H = (k) => { const v = Math.sin((a[0] * 7.3 + a[2] * 11.9) * 1.7 + k * 5.9) * 4375.85; return v - Math.floor(v); }, a0 = Math.atan2(a[2] - z, a[0] - x), inA = [x, y - 9, z];
           const q3 = (k) => [tip[0] * k * 1.02, tip[1] * k * 0.92, tip[2] * k * 0.7], ft = q3(0.34), y1 = y + h * 0.1, c1 = (p, k) => [x + (p[0] - x) * k, y1, z + (p[2] - z) * k];
           ownN.call(g, c1(a, 0.6), c1(c, 0.6), [x, y + h * 0.8, z], up, up, up, inA, ft, ft, q3(0.8));
-          for (let i = 0; i < 4; i++) {
-            const d = a0 + (i + H(i)) / 4 * TAU / 6, cs = Math.cos(d), sn = Math.sin(d), r = w * (i % 2 ? 0.55 + 0.25 * H(i + 9) : 0.85 + 0.35 * H(i + 9)), e = w * (i % 2 ? 0.05 : 0.18), t = w * (0.13 + 0.07 * H(i + 20)), hh = h * (i % 2 ? 1.05 + 0.4 * H(i + 30) : 0.5 + 0.4 * H(i + 30)), l = q3(0.75 + 0.45 * H(i + 40)), m = q3(0.5);
+          for (let i = 0; i < 2; i++) {
+            const d = a0 + (i + H(i)) / 2 * TAU / 6, cs = Math.cos(d), sn = Math.sin(d), r = w * (i % 2 ? 0.55 + 0.25 * H(i + 9) : 0.85 + 0.35 * H(i + 9)), e = w * (i % 2 ? 0.05 : 0.18), t = w * (0.18 + 0.09 * H(i + 20)), hh = h * (i % 2 ? 1.05 + 0.4 * H(i + 30) : 0.5 + 0.4 * H(i + 30)), l = q3(0.75 + 0.45 * H(i + 40)), m = q3(0.5);
             ownN.call(g, [x + cs * e - sn * t, y + h * 0.3, z + sn * e + cs * t], [x + cs * e + sn * t, y + h * 0.3, z + sn * e - cs * t], [x + cs * r, y + hh, z + sn * r], up, up, up, inA, m, m, l); }
           F.push([[x, y, z], a, c, [0.2, 0.18, 0.1], 1.55]);
           return true; }
