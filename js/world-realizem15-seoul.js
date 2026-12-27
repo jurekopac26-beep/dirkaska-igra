@@ -247,7 +247,7 @@
     /* ---- the platforms by the tower: level, at the mean height of the ground under each: they stand out of the slope below and run into it above ---- */
     st.platforms = 0; st.platformWall = 0;   // (platformWall: the highest wall, m)
     for (const [id, kind, pts0] of fr ? PLATFORMS : []) {
-      const pts = pts0.map(([x, z]) => [x + fr[0], z + fr[1]]), xs = pts.map(p => p[0]), zs = pts.map(p => p[1]), top = [[0.6, 0.45, 0.3], [0.66, 0.65, 0.62], [0.42, 0.42, 0.43]][kind], wall = [0.52, 0.52, 0.51];
+      const pts = pts0.map(([x, z]) => [x + fr[0], z + fr[1]]), xs = pts.map(p => p[0]), zs = pts.map(p => p[1]), top = [[0.47, 0.41, 0.34], [0.58, 0.57, 0.54], [0.42, 0.42, 0.43]][kind], wall = [0.52, 0.52, 0.51];
       if (pts.some(([x, z]) => { const n = nrNear(x, z); return n.i >= 0 && n.dd < 4; })) { st.skipped.push(id); continue; }
       let sum = 0, cnt = 0;
       for (let x = Math.min(...xs); x <= Math.max(...xs); x++) for (let z = Math.min(...zs); z <= Math.max(...zs); z++) if (inPoly(pts, x, z)) { sum += nrGround(x, z); cnt++; exclPush(x, z, 0.9); }

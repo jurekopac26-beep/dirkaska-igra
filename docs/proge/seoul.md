@@ -68,6 +68,18 @@ Mestna proga čez hrib Namsan sredi Seula, ceste zaprte za dirko (odločitev upo
   3. **Podrast ob cesti in grmi**: isti zadušeni zeleni toni kot krošnje; svetlo zelenih blazin ni več.
   4. **Travnate brežine in park**: suha, sivkasta trava namesto živo zelene. **Domneva:** odtenek trave na brežini nad mestom.
   Slike pred in po: veja `slike/seoul-2712`, `docs/slike/seoul-2712/krog6/`. `perf` (NIZKA, isti stroj): klici 126, največ 137, oglišča 700 tisoč, največ 814 tisoč (enako kot prej). Golden za `seoul` (`world`, `perf`) še ni osvežen.
+- **Krog videza 7, zadnji pregled desetih najšibkejših mest** (27. 12., `js/world-seoul.js`, `js/world-realizem15-seoul.js`, `js/tracks/seoul.js`; potek ceste, ograje in trki so enaki).
+  1. **Obzidje** (1250, 1500 m): brez belih vodoravnih črt, manj karirasto, sivejši kamen in venec.
+  2. **Rdeč asfalt** (600, 1500, 2200 m): brez sivih krp in razpok čez rdečo plast; sivi del ceste ima malo več krp in razpok (`roadWear` 1,2, prej privzeto 0,8). **Domneva:** mera obrabe.
+  3. **Prehodi za pešce, ciljna in startna črta**: krpe in razpoke ne ležijo več čez nje.
+  4. **Grmi ob ograji** (600, 2200 m): v skupinah s presledki in različnih velikosti namesto v ravni vrsti.
+  5. **Debla borov**: rjavordeča namesto oranžna.
+  6. **Krošnje**: močnejši vzorec listja, druga barva manj rumena.
+  7. **Tlakovana ravnica ob parku** (2690 m): temnejša, z razbitim robom proti travi namesto prazne svetle ploskve.
+  8. **Razgledna ploščad in ploščadi ob stolpu**: posivel les namesto oranžnega.
+  9. **Ravne strehe do 110 m od ceste** (2350, 2760, 2850 m): nadzidek in nižja streha; delež zelenih streh. **Domneva:** višina nadzidka 0,4 m in delež zelenih.
+  10. **Travnata brežina nad mestom in druge ulice** (2850, 2950 m): manj rumena trava, ulice z razliko v tonu.
+  Slike pred in po: veja `slike/seoul-2712`, `docs/slike/seoul-2712/krog7/`. `perf` (NIZKA, isti stroj): klici 124, največ 134 (prej 126 in 137), oglišča 696 tisoč, največ 808 tisoč (prej 700 in 814). Golden za `seoul` (`world`, `perf`) še ni osvežen.
 - **Pešpoti, lesene brvi in stopnice** (21. 12., `js/world-realizem15-seoul.js`, črte iz `SE_DATA.roads`, do 60 m od ceste): ~5,1 km poti, ~1,5 km lesenih brvi na stebrih (OSM `bridge=boardwalk`) z ograjo na strani doline in ~300 m stopnic. Pešpot ob levem robu parkovne ceste (OSM, 2,4 km) je v resnici tik ob vozišču; v igri teče takoj za ograjo dirke, zato se cesta, ograje in vožnja ne spremenijo. Približki: širine, kjer jih OSM nima (pločnik 2 m, pot 1,6 m, stopnice 1,8 m, brv 2 m), barve in ograja brvi. Slike prej in potem: `docs/slike/seoul-pespoti/`.
 - **Znamenitosti samo kot generične oblike** (brez napisov, logotipov in imen): **stolp na vrhu** (betonski jašek, razgledna kabina, rdeče-beli antenski drog; ime stolpa je ime podjetja, zato ga v igri ni), ploščad ob njem, **osmerokotni paviljon** (rdeči stebri, poslikani tramovi, streha iz temnih strešnikov), parkirišče avtobusov z zelenimi avtobusi. Oznake v podatkih so opisne (»Stolp«, »Mestno obzidje«, »Osmerokotni paviljon« …; seznam preverja test).
 - **Prelet pred kronometrom** (`def.fly`): start, razgledišče, obzidje, vrh, pod stolpom, zahodno pobočje, v mesto, cilj. **Živali in stvari ob cesti** (`def.zivali`): srake, kažipoti, avtomati za pijačo, mize za piknik (mestna proga).
