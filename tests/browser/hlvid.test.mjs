@@ -9,8 +9,12 @@ import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 const T = checker('the best moment as a video');
 const srv = await serve();
 const browser = await launch();
-// (a phone: a coarse pointer and a share sheet that takes files; window.__noShare: a computer, no share sheet; what it was given kept)
+// (a phone: a coarse pointer and a share sheet that takes files; window.__noShare: a computer, no share sheet; what it was given kept.
+// window.__korak: the game's frames at most that many s apart, however slow the machine: the time over it left out of the frames' clock, for
+// good, so it never goes back)
 const init = { content: `(() => {
+  const raf = window.requestAnimationFrame.bind(window); let t0 = 0, brez = 0;
+  window.requestAnimationFrame = (f) => raf((t) => { if (t > t0) { if (window.__korak && t0) brez += Math.max(0, t - t0 - window.__korak * 1000); t0 = t; } f(t - brez); });
   const mm = window.matchMedia.bind(window);
   window.matchMedia = (q) => /pointer:\\s*coarse/.test(q) ? { matches: !window.__noShare, media: q, onchange: null, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent() { return false; } } : mm(q);
   navigator.canShare = (d) => !window.__noShare && !!(d && d.files && d.files.length);
@@ -30,11 +34,10 @@ try {
       shown: [...ui.querySelectorAll('.rp-bar button')].filter(b => getComputedStyle(b).display !== 'none').map(b => b.dataset.act), rec: g.hlv.rec, vid: g.hlv.vid }; });
 
   // (Skip as soon as more than s seconds of the moment are recorded, seen and tapped in the same frame: asked for by a second call to the page,
-  // on a loaded runner the recording could be seconds further by then, 3.15 s where 0.3 s was meant; the seconds recorded at the tap. With "till":
-  // up to 5 more frames, while the recording is shorter than that: one frame can count for 2 s, and a recording of one frame has no picture in it)
-  const skipAt = (s, till = 0) => page.evaluate(([s, till]) => new Promise((res) => { const none = performance.now() + 120000; let more = 5;
+  // on a loaded runner the recording could be seconds further by then, 3.15 s where 0.3 s was meant; the seconds recorded at the tap)
+  const skipAt = (s) => page.evaluate((s) => new Promise((res) => { const none = performance.now() + 120000;
     const step = () => { const g = window.__game, r = g.hlv.rec, d = r ? r.dur : 0;
-      if (d > s && (d >= till || !more--)) { g.onAction('rp-skip'); res(+d.toFixed(2)); } else if (performance.now() > none) res(null); else requestAnimationFrame(step); }; step(); }), [s, till]);
+      if (d > s) { g.onAction('rp-skip'); res(+d.toFixed(2)); } else if (performance.now() > none) res(null); else requestAnimationFrame(step); }; step(); }), s);
 
   // 1. the race over: the best moment plays by itself, recorded
   await startTrack(page, 'jezero');
@@ -105,11 +108,15 @@ try {
   // 7. Skip at once (under 3 s): no video
   await act('restart');
   await page.waitForFunction(() => { const g = window.__game; return g.race && g.phase !== 'done' && g.screen === 'none'; }, null, { timeout: 60000 });
+  // (a frame of the recording can count for 2 s on a loaded runner: from 1.07 s straight to 3.07, over the 3 s and so rightly a video, run
+  // 51913858715; at most 0.25 s a frame here, so many frames recorded and cut between 2.4 and 3 s on any machine)
+  await page.evaluate(() => { window.__korak = 0.25; });
   await race();
-  const d3 = await skipAt(0.3, 2.4);
+  const d3 = await skipAt(2.4);
+  await page.evaluate(() => { window.__korak = 0; });
   await page.waitForTimeout(1500);
   const s3 = await page.evaluate(() => ({ screen: window.__game.screen, vid: window.__game.hlv.vid, card: !document.getElementById('res-vid').classList.contains('off') }));
-  T.check('Skip at once (under 3 s): the results, no video', d3 !== null && s3.screen === 'results' && !s3.vid && !s3.card, JSON.stringify({ d3, s3 }));
+  T.check('Skip at once (under 3 s): the results, no video', d3 !== null && d3 > 2.39 && d3 < 3 && s3.screen === 'results' && !s3.vid && !s3.card, JSON.stringify({ d3, s3 }));
 
   // 8. switched off: the results straight away, no video (the setting kept)
   await page.evaluate(() => { const g = window.__game; g.onAction('to-settings'); document.querySelector('[data-set="hlv"] button[data-v="0"]').click(); document.querySelector('[data-set="lang"] button[data-v="sl"]').click(); g.onAction('settings-done'); });
