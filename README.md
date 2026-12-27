@@ -5,5 +5,6 @@ Slike iz igre, kamera za avtom, 1280 × 720; zgoraj prej, spodaj potem. Točke: 
 - `krog2/`: prej `e592d02e8` (krog 1 na svežem `main`), potem `652914a37` (`proge/aguascalientes-videz2-2712`).
 - `krog3/`: prej `652914a37`, potem `be652c67a`.
 - `krog4/`: prej `be652c67a`, potem `b35ee9399`.
+- `krog5/`: prej `b35ee9399`, potem `e17563aeb`.
 
 Videz je ocena; odprte fotografije ovala ni bilo.
