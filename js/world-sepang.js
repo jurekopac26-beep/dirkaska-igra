@@ -61,10 +61,55 @@
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
+  // ---- the lone trees by the road (within SP_BLIZU m), looked down on from the chase camera: 0 an oil palm with the stubs of its cut fronds up the
+  //      trunk and a fuller fountain of fronds, 1 a rain tree (Samanea saman, the broad umbrella planted along Malaysian roads): a short trunk that
+  //      forks low into spreading limbs, the crown a flat umbrella of many clumps with the light between them, a ragged rim of leaf sprays ----
+  const SP_BLIZU = 62, SP_BLIZU_GOZD = 40;   // (the lone trees, the woods' trees: many more of these)
+  function spClump(g, cx, cy, cz, r, sy, col, R) {   // the upper face of a clump of leaves (28 faces): the top sunlit, the rim ragged, dark and a little drooping
+    const n = 7, in0 = [cx, cy - r, cz], a0 = R() * TAU, top = [cx + (R() - 0.5) * r * 0.3, cy + r * sy, cz + (R() - 0.5) * r * 0.3], A = [], B = [], Na = [], Nb = [], Ca = [], Cb = [];
+    const sh = (k) => [col[0] * k * (1 + 0.12 * (k - 0.8)), col[1] * k, col[2] * k * 0.96];
+    for (let i = 0; i < n; i++) {
+      const a = a0 + (i + (R() - 0.5) * 0.4) / n * TAU, b = a0 + (i + 0.5 + (R() - 0.5) * 0.4) / n * TAU, q = r * (0.5 + R() * 0.16), u = r * (0.84 + R() * 0.32);
+      A.push([cx + Math.cos(a) * q, cy + r * sy * (0.66 + R() * 0.22), cz + Math.sin(a) * q]); B.push([cx + Math.cos(b) * u, cy - r * sy * (0.1 + R() * 0.35), cz + Math.sin(b) * u]);
+      Na.push([Math.cos(a) * 0.42, 0.9, Math.sin(a) * 0.42]); Nb.push([Math.cos(b) * 0.85, 0.5, Math.sin(b) * 0.85]); Ca.push(sh(0.94 + R() * 0.26)); Cb.push(sh(0.52 + R() * 0.2));
+    }
+    const ct = sh(1.24), up = [0, 1, 0];
+    for (let i = 0; i < n; i++) { const j = (i + 1) % n;
+      g.triON(top, A[i], A[j], up, Na[i], Na[j], in0, ct, Ca[i], Ca[j]); g.triON(A[i], B[i], A[j], Na[i], Nb[i], Na[j], in0, Ca[i], Cb[i], Ca[j]); g.triON(A[j], B[i], B[j], Na[j], Nb[i], Nb[j], in0, Ca[j], Cb[i], Cb[j]); }
+  }
+  function spLimb(g, a, b, r0, r1, col) {   // a limb from a to b, three sides
+    const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l = Math.hypot(dx, dy, dz) || 1, h = Math.hypot(dx, dz) || 1, u = [-dz / h, 0, dx / h], v = [-dy * dx / (h * l), h / l, -dy * dz / (h * l)], inn = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+    const P = (o, r, k) => { const t = k / 3 * TAU + 0.5, c = Math.cos(t) * r, s = Math.sin(t) * r; return [o[0] + u[0] * c + v[0] * s, o[1] + u[1] * c + v[1] * s, o[2] + u[2] * c + v[2] * s]; };
+    for (let k = 0; k < 3; k++) g.quadO(P(a, r0, k), P(b, r1, k), P(b, r1, k + 1), P(a, r0, k + 1), col, inn);
+  }
+  function spNearGeo(kind) {
+    const g = new GB(), R = rng(9171 + kind);
+    if (kind === 0) {
+      const top = 0.6, BR = [0.33, 0.28, 0.19], n = 13;
+      cyl(g, 0, -0.02, 0, 0.034, top + 0.04, 6, BR, null, 0.03);
+      for (let k = 0; k < 16; k++) { const a = k * 2.4, y = 0.05 + k * 0.034, c = Math.cos(a), s = Math.sin(a), w = 0.018; g.triO([c * 0.026 - s * w, y, s * 0.026 + c * w], [c * 0.026 + s * w, y, s * 0.026 - c * w], [c * 0.062, y + 0.05, s * 0.062], k % 4 === 1 ? [0.2, 0.32, 0.11] : [0.41, 0.34, 0.22], [0, y - 0.1, 0]); }   // (the stubs, a fern growing on some)
+      for (let k = 0; k < n; k++) {
+        const lay = k % 3, a = k * 2.4 + R() * 0.3, ca = Math.cos(a), sa = Math.sin(a), L = [0.34, 0.47, 0.52][lay] * (0.9 + R() * 0.18), w = 0.062 + R() * 0.014, ym = [0.25, 0.17, 0.08][lay], yt = [0.3, 0.08, -0.13][lay] - R() * 0.06;
+        const at = (t, y, o, d) => [ca * L * t - sa * o, top + y - d, sa * L * t + ca * o], b = at(0.04, 0, 0, 0), m = at(0.45, ym, 0, 0), q = at(0.8, lerp(ym, yt, 0.5) + 0.02, 0, 0), t = at(1, yt, 0, 0);
+        const old = k === 5 || k === 11, cU = old ? [0.47, 0.39, 0.18] : vary([[0.27, 0.45, 0.14], [0.21, 0.38, 0.11], [0.17, 0.31, 0.1]][lay], R, 0.08), cT = [cU[0] * 1.22, cU[1] * 1.18, cU[2] * 1.1], below = [m[0], m[1] - 1, m[2]];
+        for (const sd of [-1, 1]) { const p = at(0.36, ym, sd * w, 0.05), r = at(0.78, lerp(ym, yt, 0.5), sd * w * 0.9, 0.06); g.triO(b, p, m, cU, below); g.triO(m, p, r, cT, below); g.triO(m, r, q, cU, below); g.triO(q, r, t, cT, below); }
+        g.triO(b, at(0.4, ym, -w, 0.055), at(0.4, ym, w, 0.055), [cU[0] * 0.7, cU[1] * 0.7, cU[2] * 0.7], [m[0], m[1] + 1, m[2]]);
+      }
+    } else {
+      const BK = [0.4, 0.34, 0.27], BL = [0.34, 0.29, 0.22], K = 5, y0 = 0.2;
+      cyl(g, 0, -0.03, 0, 0.056, 0.09, 6, BK, null, 0.036); cyl(g, 0, 0.06, 0, 0.036, y0 - 0.05, 6, BK, null, 0.032);
+      for (let k = 0; k < K; k++) { const a = (k + (R() - 0.5) * 0.4) / K * TAU, c = Math.cos(a), s = Math.sin(a), d = 0.15 + R() * 0.05, e = [c * d, 0.45 + R() * 0.05, s * d]; spLimb(g, [c * 0.012, y0, s * 0.012], e, 0.024, 0.015, BL); spLimb(g, e, [c * (d + 0.15), 0.62, s * (d + 0.15)], 0.014, 0.006, BL); }
+      const gr = [[0.24, 0.42, 0.15], [0.28, 0.47, 0.17], [0.2, 0.37, 0.13], [0.31, 0.48, 0.19]];
+      for (let k = 0; k < 7; k++) { const a = (k + (R() - 0.5) * 0.35) / 7 * TAU, d = 0.31 + R() * 0.07; spClump(g, Math.cos(a) * d, 0.64 + R() * 0.06, Math.sin(a) * d, 0.165 + R() * 0.04, 0.62, vary(gr[k % 4], R, 0.06), R); }
+      for (let k = 0; k < 4; k++) { const a = (k + R() * 0.5) / 4 * TAU + 0.4, d = 0.13 + R() * 0.04; spClump(g, Math.cos(a) * d, 0.75 + R() * 0.05, Math.sin(a) * d, 0.17 + R() * 0.03, 0.68, vary(gr[(k + 1) % 4], R, 0.06), R); }
+      for (let k = 0; k < 18; k++) { const a = k / 18 * TAU + R() * 0.25, d = 0.43 + R() * 0.05, c = Math.cos(a), s = Math.sin(a), w = 0.03 + R() * 0.02, y = 0.6 + R() * 0.07; g.triO([c * d - s * w, y + 0.03, s * d + c * w], [c * d + s * w, y + 0.03, s * d - c * w], [c * (d + 0.09), y - 0.03, s * (d + 0.09)], vary(gr[k % 4], R, 0.1), [c * d, y - 1, s * d]); }   // (the rim's sprays)
+    }
+    const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+  }
   // on the land cover (0 the lawns and the grass, 1 the oil palms, 2 the other trees, 3 the car parks and the town): the estates' palms in
   // blocks of one age (the noise: replanted blocks young and low, the others grown), a few trees of the secondary growth along them; on the
   // circuit's grounds palms, rain trees and the dark secondary growth (bushes in its clearings); lone rain trees and palms on the lawns
-  let spOdprto = null, spPick = null;   // (the ground's mesh of the world now building, open until its trees stand: spObcestje; the tree just picked)
+  let spOdprto = null, spPick = null, spIzbran = null, spMokro = null;   // (the ground's mesh of the world now building, open until its trees stand: spObcestje; the tree just picked: its crown for the leaves under it, its kind and size; the water on the lawns, spVoda)
   const SP_WOODS = {
     n: 3, geo: (k) => spTreeGeo(k % 3, k >= 3), cr: [0.34, 0.42, 0.4], p: [0.006, 0.5, 0.42, 0.015],
     pick(cl, R, far, x, z) {
@@ -74,14 +119,19 @@
       else sp = r < 0.45 ? 1 : r < 0.8 ? 0 : 2;
       if (sp === 0) {
         const young = cl === 1 && API.NR.n1(x * 0.8 + 77, z * 0.8 - 31) < 0.32, h = (young ? 4 + r2 * 2.5 : 8.5 + r2 * 4.5) * (far ? 1.04 : 1);
-        spPick = null; return [0, h, h * (young ? 1.3 + r3 * 0.2 : 0.8 + r3 * 0.18)];
+        const wp = h * (young ? 1.3 + r3 * 0.2 : 0.8 + r3 * 0.18); spPick = null; spIzbran = far ? null : [0, h, wp]; return [0, h, wp];
       }
       const bush = sp === 2 && cl === 2 && r3 < 0.5;
       let h = sp === 1 ? 11 + r2 * 7 : bush ? 2 + r2 * 2 : 7 + r2 * 5; if (far) h *= 1.06;
-      const wd = h * (sp === 1 ? 1.0 + r3 * 0.3 : bush ? 1.3 + r3 * 0.3 : 0.8 + r3 * 0.2); spPick = far || bush || sp === 0 || cl === 1 ? null : [x, z, wd * 0.4];
+      const wd = h * (sp === 1 ? 1.0 + r3 * 0.3 : bush ? 1.3 + r3 * 0.3 : 0.8 + r3 * 0.2); spPick = far || bush || sp === 0 || cl === 1 ? null : [x, z, wd * 0.4]; spIzbran = !far && sp === 1 ? [1, h, wd] : null;
       return [sp, h, wd];
     },
-    skip() { if (spPick && spOdprto) spOdprto.krosnje.push(spPick); spPick = null; return false; },   // (asked last, just before the tree is planted: none left out, its place kept for the leaves under it, spSence)
+    // (asked last, just before the tree is planted: its place kept for the leaves under it, spSence; a palm or a rain tree by the road is left
+    // out here and planted as the near one instead, spNearGeo, in konec)
+    skip(x, z) {
+      if (spPick && spOdprto) spOdprto.krosnje.push(spPick); const b = spIzbran; spPick = spIzbran = null; if (!b || !spOdprto) return false;
+      const nn = nrNear(x, z); if (nn.i < 0 || nn.dd >= SP_BLIZU_GOZD) return false; spOdprto.bliznja.push([x, z, ...b]); return true;
+    },
     done() { if (spOdprto) spOdprto.konec(); spOdprto = null; },
   };
 
@@ -240,6 +290,44 @@
     delete st.rame;
     st.tla = { tile, uv, mixC };   // (the rest of the ground's wear comes in from spSence; spTla makes the meshes)
   }
+  // the water standing on the lawns in the afternoon's downpour (an estimate: where and how much; the climate's own: ~2500 mm a year, most of it in
+  // short storms the ground cannot take in): shallow pools in the hollows and on the flat, their edge ragged in the grass, the blades standing
+  // out of them, the soil round them dark with the wet, brown with the red soil, the sky in them and the drops' rings. Hidden while it is dry: spMokro, stepped by World.ext.sepang
+  function spVoda({ root, excluded }, st) {
+    const T = API.T, NR = API.NR, R = rng(9283), rbs = new Map(), shut = st.shut; delete st.shut; st.pools = 0; spMokro = null;
+    const PV = T._pv || T._pave(), top = (x, z) => [x, spTop(x, z) + 0.074, z];
+    for (let s = 6; s < T.len; s += 9) for (const sd of [-1, 1]) for (let ring = 0; ring < 3; ring++) {
+      const u = R(), v = R(), e = R(), i = T.idx(s + u * 8), b = sd > 0 ? T.br[i] : T.bl[i], room = b - T.w, si = sd > 0 ? 1 : 0; let r, o;
+      if (ring === 0) {   // between the road and the barrier
+        if (room < 5 || v < 0.45 || (T.gstrip && T.gstrip[si] && T.gstrip[si][i] > 0) || (sd > 0 && PV[3 * i + 1] > 0)) continue; r = Math.min(1.1 + e * 2.2, (room - 2.4) / 2.6); o = T.w + 1.3 + r * 1.3 + (room - 2.2 - r * 2.6) * R();
+      } else { if (v < 0.4) continue; r = 1.5 + e * e * 4.2; o = b + 2.4 + r * 1.3 + (ring - 1) * 15 + R() * 12; }
+      const x = T.px[i] + T.nx[i] * sd * o, z = T.pz[i] + T.nz[i] * sd * o, nn = nrNear(x, z), l = nn.i < 0 ? -1 : (nn.lat > 0 ? T.br[nn.i] : T.bl[nn.i]), d = nn.d; if (l < 0 || (ring ? d < l + 1.2 + r * 1.2 : d < T.w + 1 + r)) continue;   // (not on another part of the lap)
+      const y = spTop(x, z), H = [0, 1, 2, 3].map(k => spTop(x + [1, 0, -1, 0][k] * r * 1.2, z + [0, 1, 0, -1][k] * r * 1.2) - y), m = (H[0] + H[1] + H[2] + H[3]) / 4; if (Math.max(...H.map(Math.abs)) > 0.05 + r * 0.05 || m < -0.05) continue;   // (on the level or in a hollow)
+      let no = ring > 0 && excluded(x, z); const st2 = 0.7 + R() * 0.9, rot = R() * TAU, cr = Math.cos(rot), sr = Math.sin(rot), n = 9, P = [];
+      for (let k = 0; k < n; k++) { const a = -k / n * TAU, q = r * (0.72 + 0.56 * NR.n3(x + Math.cos(a) * 2.7, z + Math.sin(a) * 2.7)), c = Math.cos(a) * q * Math.sqrt(st2), w = Math.sin(a) * q / Math.sqrt(st2); P.push([c * cr - w * sr, c * sr + w * cr]); }
+      no = no || shut(x, z) || P.some(([a, c]) => shut(x + a * 1.05, z + c * 1.05)); if (no) continue;
+      const key = Math.floor(x / 420) + ',' + Math.floor(z / 420); let g = rbs.get(key); if (!g) rbs.set(key, g = { p: [], a: [], x: [] });
+      const n0 = g.a.length, put = (q, a) => { g.p.push(...q); g.a.push(a); }; put(top(x, z), 1); for (const [a, c] of P) { put(top(x + a * 0.6, z + c * 0.6), 0.8); put(top(x + a, z + c), 0); }
+      for (let k = 0; k < n; k++) { const A = n0 + 1 + k * 2, B = n0 + 1 + (k + 1) % n * 2; g.x.push(n0, A, B, A, A + 1, B, B, A + 1, B + 1); } st.pools++;
+    }
+    if (!rbs.size) return;
+    const W = World.waterSky || API.WSKY, U = Object.assign({ uK: { value: 0 }, uT: { value: 0 }, uRain: { value: 0 } }, THREE.UniformsLib.fog), mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, fog: true,
+      uniforms: Object.assign(THREE.UniformsUtils.clone(U), { uHor: W.hor, uTop: W.top }),
+      vertexShader: '#include <fog_pars_vertex>\nattribute float aW; varying float vA; varying vec3 vW;\nvoid main(){ vA = aW; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}',
+      fragmentShader: '#include <fog_pars_fragment>\nuniform float uK; uniform float uT; uniform float uRain; uniform vec3 uHor; uniform vec3 uTop; varying float vA; varying vec3 vW;\n' +
+        'float h2(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }\n' +
+        'float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), f.x), f.y); }\n' +
+        'float ring(vec2 q, float t) { vec2 c = floor(q), f = fract(q) - 0.5 - (vec2(h2(c), h2(c + 7.3)) - 0.5) * 0.3; float h = h2(c + 3.1), g = t * (0.55 + 0.5 * h) + h, ph = fract(g); return smoothstep(0.06, 0.0, abs(length(f) - ph * 0.42)) * (1.0 - ph) * step(0.35, h2(c + floor(g) * 1.7)); }\n' +
+        'void main(){ vec3 V = normalize(cameraPosition - vW); float cs = clamp(V.y, 0.0, 1.0), F = 0.04 + 0.96 * pow(1.0 - cs, 5.0), dp = vA + (ns(vW.xz * 1.3) - 0.5) * 0.55 + (ns(vW.xz * 4.1) - 0.5) * 0.3;\n' +   // (dp: how deep)
+        '  float m0 = 0.42 + 0.5 * (1.0 - uK), a = smoothstep(m0, m0 + 0.13, dp), wet = smoothstep(m0 - 0.36, m0, dp), bl = smoothstep(0.5, 0.8, ns(vW.xz * vec2(5.0, 6.5))) * (1.0 - smoothstep(m0 + 0.05, m0 + 0.32, dp)), rg = (ring(vW.xz / 1.1, uT * 0.8) + ring(vW.xz / 0.8 + 11.7, uT)) * uRain;\n' +
+        '  vec2 cl = V.xz / max(V.y, 0.15) * 1.6 + vW.xz * 0.05; float ob = ns(cl) * 0.65 + ns(cl * 2.3 + 5.0) * 0.35;\n' +   // (the clouds in it: they glide over the water as the camera moves)
+        '  vec3 sky = mix(uHor, uTop, smoothstep(0.0, 0.6, cs)) * (0.55 + 0.95 * ob), mud = mix(vec3(0.36, 0.22, 0.12), vec3(0.2, 0.125, 0.07), smoothstep(m0, 1.1, dp)), c = mix(mud, sky, clamp(F + 0.27 + 0.3 * smoothstep(0.35, 0.7, ob) + rg * 0.3, 0.0, 1.0));\n' +
+        '  a *= 1.0 - 0.7 * bl; float t = mix(0.42 * wet, 0.94, a); gl_FragColor = vec4(mix(vec3(0.1, 0.075, 0.04), c, a), t);\n#include <fog_fragment>\n}' });
+    const M = [];
+    for (const g of rbs.values()) { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(g.p, 3)); geo.setAttribute('aW', new THREE.Float32BufferAttribute(g.a, 1)); geo.setIndex(g.x); geo.computeBoundingSphere();
+      const m = new THREE.Mesh(geo, mat); m.name = 'sepang pools'; m.renderOrder = 0; m.visible = false; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); M.push(m); }
+    spMokro = { M, u: mat.uniforms };
+  }
   function spTla({ root, tex }, st) {
     const mat = new THREE.MeshLambertMaterial({ map: tex.sand, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
     st.obcestje = { pieces: 0, vertices: 0 };
@@ -274,7 +362,7 @@
     const top = (x, z, h) => [x, spTop(x, z) + h, z];
     for (const [x, z, r0] of krosnje) { const od = API.clearance(x, z); if (!by(x, z) || (od < 35 && API.crH(x, z, 7.7) >= (od < 12 ? 0.5 : 0.72))) continue;   // (not where the game leaves the tree out by the road: THIN in js/world.js, the same hash and distances)
       const g = tile(x, z); let prev = -1; for (let k = 0; k <= 7; k++) { const a = -(k % 7) * TAU / 7, c = Math.cos(a), s = Math.sin(a), f = NR.n3(x + c * 3 + 11, z + s * 3), r = r0 * (0.7 + 0.6 * f);
-        const P = [top(x, z, 0.07), top(x + c * r * 0.5, z + s * r * 0.5, 0.07), top(x + c * r, z + s * r, 0.07)], q = g.row(P, [[0.24, 0.21, 0.12, 0.62], [0.28, 0.26, 0.14, 0.22 + 0.3 * f], [0.32, 0.32, 0.17, 0]], P.map(uv)); if (prev >= 0) g.link(prev, q, 0, 2); prev = q; } }
+        const P = [top(x, z, 0.07), top(x + c * r * 0.5, z + s * r * 0.5, 0.07), top(x + c * r, z + s * r, 0.07)], q = g.row(P, [[0.34, 0.22, 0.13, 0.74], [0.4, 0.26, 0.15, 0.3 + 0.36 * f], [0.42, 0.31, 0.17, 0]], P.map(uv)); if (prev >= 0) g.link(prev, q, 0, 2); prev = q; } }
     for (const [x, z, L, W, rot] of hise || []) { if (!by(x, z)) continue;
       const c = Math.cos(rot), s = Math.sin(rot), at = (a, b) => top(x + a * c - b * s, z + a * s + b * c, 0.07), Q = [], cor = [[-1, -1], [-1, 1], [1, 1], [1, -1]];
       for (let e = 0; e < 4; e++) { const A = cor[e], B = cor[(e + 1) % 4], l = e & 1 ? L : W, m = Math.max(1, Math.ceil(l / 6)); for (let q = 0; q < m; q++) Q.push([lerp(A[0], B[0], q / m), lerp(A[1], B[1], q / m)]); } Q.push(Q[0]);
@@ -296,6 +384,9 @@
   // ring and the H), the wire fences (2.2 m, a post every 3 m); the roads up to the barriers (the second pit lane along the
   // back straight behind its own wall: def.walls, 4450-4846 m), the fences from 3 m past them on, open where a road crosses.
   // The roads and paths one mesh, the fences one, the rest in the scenery's chunks
+  // the gates on the service roads (OpenStreetMap's barrier=gate within ~60 m of the lap): x, z, the road's direction there in degrees
+  // (then, where two roads meet in it: half its width and how far its middle is off the point)
+  const SP_GATES = [[-342.1, -5.7, -95], [-237.5, -451.8, -4, 4.1, -0.6], [-226.1, -492.6, -18], [-206.9, -503.5, 85], [-190.8, -500.7, -16], [-81.6, -534.5, 150], [-314.2, 120.4, 176], [-320.5, 74.3, -4], [-261.4, 209.6, -145], [-65, 153.6, 121], [94.1, -33.7, 86], [71.1, -66.2, -93], [36.6, -35.1, -94]];
   function spOkolica({ root, tex, scen, exclPush, excluded, CR }, st) {
     const O = API.T.def.okolica; if (!O) return;
     { const T = API.T; for (let d = T.def.pit[1]; d <= T.def.pit[2]; d += 4) { const p = T.pitAt(T.startS + d), i = T.idx(T.startS + d); if (p) exclPush(T.px[i] + T.nx[i] * p.o * p.sd, T.pz[i] + T.nz[i] * p.o * p.sd, 5.5); } }   // (no random tree on the pit lane or its exit road past the barrier)
@@ -368,6 +459,19 @@
         prev = r; box(scen.get(x, z), x, y - 0.3, z, 0.07, 2.6, 0.07, 0, PO, null, true);
       }
     });
+    // the closed gates where a service road goes through a fence: two leaves of mesh in a frame of pipes, posts beside the road
+    st.gates = 0;
+    for (const [x, z, deg, hw = 2.95, o0 = 0] of SP_GATES) {
+      if (!out(x, z, 3)) continue; const a = deg * Math.PI / 180, ux = -Math.sin(a), uz = Math.cos(a), g = scen.get(x, z), at = (o, h) => { const X = x + ux * (o + o0), Z = z + uz * (o + o0); return [X, Math.max(spTop(X, Z), nrGround(X, Z)) + h, Z]; };
+      for (const o of [-hw, hw]) { const p = at(o, -0.3); box(g, p[0], p[1], p[2], 0.14, 2.75, 0.14, -a, PO, null, true); }
+      for (const sd of [-1, 1]) {
+        const e = [0.05, hw / 2 - 0.04, hw - 0.13].map(o => [at(sd * o, 0.14), at(sd * o, 2.12)]); let prev = -1; e.forEach(([lo, hi], k) => { const q = fb.row([lo, hi], [W1, W1], [[k * 0.47, 0], [k * 0.47, 0.9]]); if (prev >= 0) fb.link(prev, q, 0, 1); prev = q; });
+        for (const k of [0, 2]) { const p = e[k][0]; box(g, p[0], p[1], p[2], 0.07, 1.98, 0.07, -a, W1, null, true); }
+        for (const h of [0, 0.5, 1]) spLimb(g, [0, 1, 2].map(c => lerp(e[0][0][c], e[0][1][c], h)), [0, 1, 2].map(c => lerp(e[2][0][c], e[2][1][c], h)), 0.04, 0.04, W1);
+      }
+      st.gates++;
+    }
+    st.shut = shut;   // (spVoda: no water where a road, a building or a stand is)
     if (!fb.empty) {
       const m = new THREE.Mesh(fb.geometry(), new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide }));
       m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'sepang fences'; root.add(m);
@@ -393,14 +497,17 @@
   // the lone trees (def.sk.tr: [x, z, kind]: OSM natural=tree): the palms in the courtyard of the big grandstand, the broadleaved trees along
   // the service roads; not where the builder put a stand, a building or a road (excluded), nor by the track; one instanced draw a kind
   function spLoneTrees({ root, exclPush, excluded }, st) {
-    const tr = ((API.T.def.sk || {}).tr || []).concat((API.T.def.okolica || {}).tr || []), R = rng(9139), mat = new THREE.MeshLambertMaterial({ vertexColors: true }), ch = [0, 1].map(k => new IChunks(spTreeGeo(k, false), mat, 4096));
+    const tr = ((API.T.def.sk || {}).tr || []).concat((API.T.def.okolica || {}).tr || []), R = rng(9139), mat = new THREE.MeshLambertMaterial({ vertexColors: true }), ch = [0, 1].map(k => new IChunks(spTreeGeo(k, false), mat, 4096)), bl = [0, 1].map(k => new IChunks(spNearGeo(k), mat, 768));
+    st.blizu = 0;
     for (let k = 0; k + 2 < tr.length; k += 3) {
       const x = tr[k], z = tr[k + 1], kind = tr[k + 2], nn = nrNear(x, z);
       if ((nn.i >= 0 && nn.dd < 16) || excluded(x, z)) continue;
       const h = kind === 0 ? 9 + R() * 4 : 10 + R() * 6, w = h * (kind === 0 ? 0.75 + R() * 0.15 : 0.95 + R() * 0.3), cv = 0.9 + R() * 0.2;
-      ch[kind ? 1 : 0].add(x, nrGround(x, z) - 0.1, z, R() * TAU, w, h, [cv, cv, cv]); nrShade(x, z, w * (kind === 0 ? 0.34 : 0.42), 1); exclPush(x, z, w * 0.4); (st.krosnje = st.krosnje || []).push([x, z, w * 0.4]); st.trees++;
+      const near = nn.i >= 0 && nn.dd < SP_BLIZU; if (near) st.blizu++;
+      (near ? bl : ch)[kind ? 1 : 0].add(x, nrGround(x, z) - 0.1, z, R() * TAU, w, h, [cv, cv, cv]); nrShade(x, z, w * (kind === 0 ? 0.34 : 0.42), 1); exclPush(x, z, w * 0.4); (st.krosnje = st.krosnje || []).push([x, z, w * 0.4]); st.trees++;
     }
     for (const c of ch) c.addTo(root, true);
+    st.bl = bl;   // (the woods' near trees come in too: spGozd)
   }
 
   // ---- the race day (P990, PR #1706; after Pikes Peak's, #1702): what the grounds look like on a race day in Selangor, from the
@@ -415,6 +522,10 @@
   //      only; 'B' and the fans on the banks, the motorcycles and the buses; 'C' and the fans at every big corner too)
   const SP_DAN = 'C';   // (C chosen by Matej, 9. 12.; A and B: the pictures in docs/slike/sepang-dan-dirke/)
   const SP_FANS = true;   // the fans on the banks (with their umbrellas and fences): false leaves B without them (as A recommends, until Matej's choice)
+  function spGozd(drevesa, { root }, st) {   // the woods' palms and rain trees within SP_BLIZU_GOZD m of the road (SP_WOODS.skip), the near kind
+    const R = rng(9157); for (const [x, z, sp, h, w] of drevesa) { const c = 0.86 + R() * 0.28; st.bl[sp].add(x, nrGround(x, z) - 0.1, z, R() * TAU, w, h, [c * (0.95 + R() * 0.1), c, c * (0.95 + R() * 0.1)]); nrShade(x, z, w * SP_WOODS.cr[sp], 1); st.trees++; st.blizu++; }
+    for (const c of st.bl) c.addTo(root, true); delete st.bl;
+  }
   function spRaceDay({ scen, exclPush, excluded, CR }, st) {
     const T = API.T, def = T.def, R = rng(9143), L = T.len, PI = Math.PI, nrSlope = API.nrSlope, nrLCf = API.nrLCf, crAt = API.crAt, crowdPut = API.crowdPut;
     const WHITE = [0.95, 0.95, 0.93], POLE = [0.62, 0.63, 0.65], STEEL = [0.68, 0.7, 0.72], DARK = [0.2, 0.21, 0.23], HIO = [1, 0.5, 0.08], HIY = [0.95, 0.86, 0.12];
@@ -716,7 +827,7 @@
     spStandRoofs(o, st);
     spBanks(o, st);
     spLoneTrees(o, st);
-    const kr = st.krosnje || [], hi = st.hise; delete st.krosnje; delete st.hise; spOdprto = { krosnje: kr, konec() { spSence(kr, hi, st); spTla(o, st); } };   // (closed by SP_WOODS.done)
+    const kr = st.krosnje || [], hi = st.hise; delete st.krosnje; delete st.hise; const bliznja = []; spOdprto = { krosnje: kr, bliznja, konec() { spGozd(bliznja, o, st); spSence(kr, hi, st); spVoda(o, st); spTla(o, st); } };   // (closed by SP_WOODS.done)
     st.dan = { level: SP_DAN, rows: 0, canopies: 0, fences: 0, groups: 0, people: 0, bikes: 0, buses: 0 };
     spRaceDay(o, st);
     return st;
@@ -740,5 +851,10 @@
       } },
   });
   World.keep('NR', 'sepang');   // (its grids kept between its builds; World.build frees the others')
-  World.ext.sepang = (scene, tex, opts) => World.ext.rbring(scene, tex, opts);   // (the shared builder: js/world-rbring.js)
+  World.ext.sepang = (scene, tex, opts) => API.extThen(World.ext.rbring(scene, tex, opts), (out) => {
+    const v = spMokro; spMokro = null;
+    if (v && out && out.dyn) out.dyn.ext = (t, car, cam, race) => {   // the lawns' pools with the water on the road (race.water), the rings while it rains
+      const k = race ? Math.min(1, race.water || 0) : 0, on = k > 0.05; for (const m of v.M) m.visible = on; if (on) { v.u.uK.value = k; v.u.uT.value = t % 1000; v.u.uRain.value = Math.min(1, race.rain || 0); } };
+    return out;
+  });   // (the shared builder: js/world-rbring.js)
 })();
