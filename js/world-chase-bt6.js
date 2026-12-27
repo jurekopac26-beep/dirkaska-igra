@@ -15,8 +15,8 @@
   const mix3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
   const dk = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
   // (tuft in cushion: na odprtih progah ju nariše js/world-podrast.js kot travni šop in nizek grm, v katerikoli kos gresta; stožec ostane samo na zamrznjenih. Kos iz softScen označi World.podrast.kos: zaplate v njem dobijo mehak rob)
-  const tuft = (g, x, y, z, w, h, col, R, n, v) => { const a = R() * TAU; if (World.podrast && World.podrast.sop(v || 0, x, y, z, w, h, col, a)) return; cone(g, x, y - 0.08, z, w, h, n || 5, [col[0] * 0.62, col[1] * 0.66, col[2] * 0.6], col, a); };
-  const cushion = (g, x, y, z, w, h, col, R, v) => { const a = R() * TAU; if (World.podrast && World.podrast.sop(v || 1, x, y, z, w * (v === 4 ? 0.8 : 1), h * (v === 5 ? 1.5 : 1), col, a)) return true;   /* v: 4 = a fern, 5 = an agave (js/world-podrast.js) */  cone(g, x, y - 0.1, z, w, h, 6, dk(col, 0.7), [col[0] * 1.12, col[1] * 1.14, col[2] * 1.05], a); };   // a low wide shrub
+  const tuft = (g, x, y, z, w, h, col, R, n, v) => { const B = API.chaseBt; if (B && B.snop) return B.snop(g, x, y, z, w, h, col, R); const a = R() * TAU; if (World.podrast && World.podrast.sop(v || 0, x, y, z, w, h, col, a)) return; cone(g, x, y - 0.08, z, w, h, n || 5, [col[0] * 0.62, col[1] * 0.66, col[2] * 0.6], col, a); };
+  const cushion = (g, x, y, z, w, h, col, R, v) => { const B = API.chaseBt; if (B && B.bush) return B.bush(g, x, y, z, w, h, col, R); const a = R() * TAU; if (World.podrast && World.podrast.sop(v || 1, x, y, z, w * (v === 4 ? 0.8 : 1), h * (v === 5 ? 1.5 : 1), col, a)) return true;   /* v: 4 = a fern, 5 = an agave (js/world-podrast.js) */  cone(g, x, y - 0.1, z, w, h, 6, dk(col, 0.7), [col[0] * 1.12, col[1] * 1.14, col[2] * 1.05], a); };   // a low wide shrub (chaseBt.snop, chaseBt.bush: a track's own shape while its world is built, js/world-chapman.js)
   const soil = (scen, gH, gx, gz, rr, col, R, lift, sides) => {   // bare ground: a low irregular patch lying on the terrain (sides: its corners, 7 unless given)
     const k = sides || 7, a0 = R() * TAU, rim = [col[0] * 0.9 + 0.05, col[1] * 0.9 + 0.07, col[2] * 0.9 + 0.03], g = scen.get(gx, gz), up = lift || 0.05, ctr = [gx, gH(gx, gz) + up + 0.02, gz], P = [];
     for (let q = 0; q < k; q++) { const a = a0 + q / k * TAU, r = rr * (0.65 + R() * 0.6), x = gx + Math.cos(a) * r, z = gz + Math.sin(a) * r * 0.75; P.push([x, gH(x, z) + up, z]); }
@@ -40,7 +40,7 @@
      ground's colour there, the patch's own goes `mix` of the way from it; ax, az, len, wid: a tongue of that size along (ax, az). O's add takes no corners n: the tongue's four instead */
   const fadeSoil = (root, o) => { const { ro, skip, cell } = typeof o === 'number' && o > 1 ? { cell: o } : o || {}, CE = cell || 256, O = o && o.mat ? o : null, ch = new Map(); return {
     add(gH, gx, gz, rr, col, R, lift, ax, az, len, wid) {
-      if (O) col = mix3(O.tone(gx, gz), col, O.mix);
+      if (O) col = mix3(O.tone(gx, gz), col, O.mix); else if (API.chaseBt && API.chaseBt.vTla) col = API.chaseBt.vTla(col, gx, gz);   // (vTla: Chapman's, while its world is built)
       const k = O ? 7 : ax || 7; if (skip && skip(gx, gz, rr * 1.44)) { for (let q = 0; q <= k; q++) R(); return; }
       const small = rr < 1.1, a0 = R() * TAU, key = Math.floor(gx / CE) + ',' + Math.floor(gz / CE), up = lift || 0.05; let B = ch.get(key); if (!B) ch.set(key, B = { pos: [], col: [], idx: [] });
       const v0 = B.pos.length / 3, put = (x, z, a) => { B.pos.push(x, gH(x, z) + up, z); B.col.push(col[0], col[1], col[2], a); }; put(gx, gz, 0.75);
