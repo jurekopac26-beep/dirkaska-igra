@@ -136,6 +136,18 @@ Razlika je vidna tam, kjer je voda ob cesti; neba kamera za avtom skoraj ne kaž
 | Koli, Finska (600 m) | brez razlike | [prej / potem](voda/koli-600m-brez-razlike.webp) |
 | London, Anglija (600 m) | brez razlike | [prej / potem](voda/london-600m-brez-razlike.webp) |
 
+## Table na startu, vmesnih točkah in cilju (`grafika/table-start-2612`)
+
+Tri različice za izbiro; **brez izbire se v igri nič ne spremeni** (vklop samo z `?table=a`, `b` ali `c`, na progah Izoard, Tatev in Sepang).
+**A**: aluminijast paličnik s platnom, na dirkališču jekleno predalčje čez vso cesto. **B**: dva sidrana droga s platnom na vrveh, na dirkališču roka z ene strani. **C**: stolp s kovinsko tablo na vmesni točki in napihljiv lok na cilju, na dirkališču cev na dveh stolpih.
+V vsaki sliki: levo prej, v sredini potem, desno označena razlika.
+
+| Mesto | A | B | C |
+|---|---|---|---|
+| Izoard, Francija: vmesna točka (985 m) | [A](table/izoard-985m-a.webp) | [B](table/izoard-985m-b.webp) | [C](table/izoard-985m-c.webp) |
+| Izoard, Francija: cilj (4895 m) | [A](table/izoard-4895m-a.webp) | [B](table/izoard-4895m-b.webp) | [C](table/izoard-4895m-c.webp) |
+| Sepang, Malezija: start in cilj (5500 m) | [A](table/sepang-5500m-a.webp) | [B](table/sepang-5500m-b.webp) | [C](table/sepang-5500m-c.webp) |
+
 ## Orodje za meritve
 
 `orodja/meri.mjs`: klici, oglišča in čas slike na šestih mestih kroga (kamera za avtom). Uporaba iz korena repozitorija:
