@@ -207,3 +207,26 @@ Veja `proge/lombok-videz6-2612` (izhodišče `proge/lombok-videz5-2612` @ `580a2
 **Testi:** `test:related` (`PROGE=lombok`) 5 od 5, v `lombok.test.js` eno novo preverjanje (barva stožcev, po kateri jih `lbKupi` prepozna); `perf`, `gfx`, `ograje` v redu. `world`: 1 od 4 pade (»as in the reference«), kot že v petem krogu: potreben golden, ni osvežen. Pogledano tudi v dežju (2000, 3700 m) in ponoči (700, 3400 m).
 
 **Ostane:** notranjost ovinka pri 3700 m je še olivno zelena (vir barve ni ugotovljen); asfalt je na sliki nekoliko toplejši od meritve (0,87 proti 0,94); rdeče polje 1740–2010 m do 1830 m (fizika); ravni konci rdečih polj; ozke proge v travi pri 3150 m. V skupni kodi: stožci v `world-realizem-bt3.js` so verjetno videti enako tudi na drugih progah; skupni graditelj ima do 3 m za ograjo in v notranjosti ovinkov zeleno trato; ponoči pri ~2700 m ima snop žarometov trd zgornji rob.
+
+## Videz, sedmi krog (videz7, 27. 12. 2026)
+Veja `proge/lombok-videz7-2712` (izhodišče `proge/lombok-videz6-2612` in svež `main`), slike prej/potem pri 480, 1200, 2600 in 4000 m, suho in dež: veja `slike/lombok-2712`. Spremenjena sta `js/world-lombok.js` (samo risba) in `tests/lombok.test.js`; potek, višine, širine in fizika nespremenjeni. Čaka na neodvisen pregled in »ok«.
+
+| Razlika | Vir ali presoja | V igri zdaj |
+|---|---|---|
+| Mreža ob ograji se je pri 666 m desno in na drugih koncih končala brez stebra, z razcefranim robom | presoja (napaka risbe): skupni graditelj postavi steber samo na vsako tretjo oznako | `lbKonci` na vsak prost konec postavi steber in poševno oporo (en klic risanja) |
+| Olivno zelena tla za tribuno (1200 m) in v ovinku (3700 m) | Sentinel-2: R/G 1,10–1,16, B/G 0,74–0,80. Vzrok: senčilnik tal je pri tem razmerju barv delno pokazal zeleno sliko trave | zeleni razred je toplejši, prag suhe trave nižji: tla so rjavo olivna (na sliki pri 3700 m R/G 1,00 → 1,05, B/G 0,63 → 0,69, torej bližje viru, ne še enako) |
+| Rdeče rjave proge ob robnikih zunaj rdeče prsti | Sentinel-2: tam ni razreda rdeče prsti | barva prahu; na rdeči prsti nespremenjeno |
+| Temno zelene ozke proge v travi (3150 m) | presoja, brez vira | bolj suhe in mehkejše |
+| Trd raven prehod med sivim pasom in suho travo | presoja (Sentinel-2 ima točke 10 m, oblike roba ne pokaže) | nazobčan rob z zrnom |
+| Tla od blizu kot tlakovec | presoja, brez vira | nižji relief in mehkejše grude |
+| Slepi konci servisnih cest z ravnim rezom (4000 m levo) | OSM: pot se tam konča; oblika konca je presoja | zaobljen konec, ki preide v prah; stiki s stezo in boksi ostanejo |
+
+**Luknje v mrežah pri 676–684 m (pregled šestega kroga):** vsi neprosojni trikotniki med 655 in 700 m, preslikani na mrežo 0,2 m (101.250 celic), ne kažejo nobene luknje in nobenega skoka nad 0,12 m; vsako polje ograje ima oba trikotnika. Manjkajočih trikotnikov torej ni; kot luknja je bil najverjetneje videti prosti konec mreže pri 666 m, ki ima zdaj steber. Barva asfalta (`LB_ASF`) je ostala: hladnejša vrednost je na sliki dala B/G 0,99–1,02, prejšnja 0,94–0,96, vir ima 0,94. Zapisa o zelenem robu za ograjo (3 m tu, 5 m v oddaji) se nista ujemala; v `js/world-rbring.js` se temnejši pasovi trate začnejo 3,5 m za ograjo.
+
+**Viri (licence):** © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/); Contains modified Copernicus Sentinel data 2024–2026 (Sentinel-2 L2A; prosta uporaba z navedbo po pogojih programa Copernicus); Copernicus DEM GLO-30, produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Isti viri kot v šestem krogu, novih ni; celotne navedbe so v [`docs/zasluge/lombok.md`](../zasluge/lombok.md).
+
+**Meritve (telefon, `perf.test.mjs`, videz6 iz zapisa zgoraj → videz7):** povprečno 177 → 178 klicev risanja, največ 198 → 199; povprečno 455 → 457 tisoč oglišč, največ 537 → 539 tisoč. **Čas slike na NIZKA** (isti brskalnik, izhodišče in ta veja izmenično, mediana; programsko risanje brez grafične kartice, zato štejejo razmerja): 480 m 231,6 → 232,3 ms, 1200 m 216,5 → 214,9, 2600 m 267,1 → 276,2, 3700 m 263,4 → 252,6 (razmerja 1,00, 0,99, 1,03, 0,96): razlike ni mogoče izmeriti.
+
+**Testi:** `test:related` (`PROGE=lombok`) 5 od 5, v `lombok.test.js` eno novo preverjanje (mreža, po kateri `lbKonci` najde proste konce); `perf`, `gfx`, `ograje` v redu. `world`: 1 od 4 pade (»as in the reference«), enako tudi na izhodišču: potreben golden, ni osvežen.
+
+**Ostane:** zeleni bregovi potokov (760, 2600 m) so odločitev uporabnika 24. 12. in ostanejo (delež zelene na izrezu pri 2600 m 35 → 33 %); obrabljene lise na mokrem asfaltu so še rahlo modrikaste; rdeče polje 1740–2010 m do 1830 m (fizika); ravni konci rdečih polj (Sentinel-2 10 m). V skupni kodi: stebri na koncih mrež (`world-rbring.js`), stožci v `world-realizem-bt3.js`, trdi robovi lis v datotekah `world-chase-bt*.js`, trd zgornji rob snopa žarometov ponoči pri ~2700 m.
