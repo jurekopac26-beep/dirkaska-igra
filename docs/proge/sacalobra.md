@@ -124,4 +124,11 @@ Krog 2 (primerjava s fotografijami) čaka na vir odprtih fotografij, ki je iz te
 - **Svetloba proge** (`look` v `js/tracks/sacalobra.js`): odboj od tal svetlejši (`gnd`, `hemiI` 0,6 → 0,78), zrak bolj moder (`fog`), sonce malo toplejše. Vrednosti so izbrane na oko, niso izmerjene.
 - **Obremenitev** (NIZKA, pred → po): klici 217 → 217 (največ 239), oglišča 750k → 750k (največ 888k), JS 3,65 → 3,52 ms na sličico (meritvi ena za drugo; razlika je v mejah šuma).
 
+### Videz, krog 4 (27. 12. 2026): značaj kraja
+
+- **Skale:** apnenec je siv, ne več breskov (viri zgoraj: siv jurski apnenec, razbrazdan od vode, rdečkasta zemlja samo v žepih). Zgoraj temnejši, po ploskvah navzdol svetlejši in progast; okrast odtenek ima približno petina mest.
+- **Tla med grmi:** namesto zelene trate suha gariga; goli breskovi bregovi so bližje kamnu, po strmih pobočjih sive lise gole skale.
+- Samo barve oglišč, brez novih oglišč in klicev. Odtenki so izbrani na oko po opisih v virih, niso izmerjeni s fotografij (krog 2 čaka).
+- **Obremenitev** (NIZKA, pred → po): klici 217 → 217 (največ 239), oglišča 750k → 750k (največ 888k), JS 3,52 → 3,72 ms na sličico (med krogi niha 3,5–3,7 ms, tudi brez sprememb v risanju).
+
 Še odprto: beli količki in opozorilne table so slabo vidni; skale kot ravne prizme (600 m levo, 1360 in 2590 m desno); grmi skozi zidec (3600 m desno); zobat rob terena (836 in 1590 m levo); reža pri 636 m desno. Oblike skal, grmov in rumenih šopov so v skupnih datotekah.

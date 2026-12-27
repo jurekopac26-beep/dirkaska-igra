@@ -18,7 +18,7 @@ const code = read('js/world-sacalobra-videz.js').replace(/\/\*[\s\S]*?\*\//g, ''
 check('the module: graphics only (no Core, no collision bodies)', !/\bCore\.|\bCR\.|addBody/.test(code));
 
 Math.random = seeded(1);
-const C = loadCore(), { T, out, scene } = buildWorld(C, 'sacalobra'), st = out.sacalobraVidez, rob = [];
+const C = loadCore(), { T, out, scene, ctx } = buildWorld(C, 'sacalobra'), st = out.sacalobraVidez, rob = [];
 scene.traverse(m => { if (m.isMesh && m.name === 'robVidez') rob.push(m); });
 check('built: the ribbon, the patches, the stones, the tufts and the stepped ends', !!st && st.rows > 2000 && st.soft > 1000 && st.stones > 200 && st.tufts > 200 && st.ends > 10, JSON.stringify(st));
 check('one mesh for each stretch, all of one see-through material that writes no depth', !!st && rob.length === st.meshes && rob.length <= 30 && new Set(rob.map(m => m.material)).size === 1 && rob[0].material.transparent && !rob[0].material.depthWrite, `${rob.length}`);
@@ -62,6 +62,12 @@ for (const m of own) {
 }
 const mean = (k) => sum[k][0] / sum[k][1];
 check('the walls in the shade are lifted by the light of the pale stone, the sunny ones are not', st.walls > 5000 && sum.shade[1] > 3000 && mean('shade') > 1.4 * mean('sun') && mean('sun') < 1.25 && odd === 0, `${st.walls} vertices, shade ${mean('shade').toFixed(2)}, sun ${mean('sun').toFixed(2)}, ${odd} out of range`);
+
+// round 4: grey limestone and dry ground: the rock is recoloured (no peach), a lawn's green comes out as dry grass, a colour that is dry already stays; all in range
+const LK = ctx.World.api.PL_LOOK.sacalobra, ground = (c) => { const out = [0, 0, 0]; let k = 0; for (let i = 0; i < T.N; i += 9) { const q = c.slice(); LK.gcol(T.px[i] + 14 * T.nx[i], T.pz[i] + 14 * T.nz[i], 300, q, 2.5); for (let j = 0; j < 3; j++) out[j] += q[j]; k++; } return out.map(v => v / k); };
+const lawn = ground([0.29, 0.34, 0.2]), dry = ground([0.5, 0.46, 0.34]), txt = (c) => c.map(v => v.toFixed(2)).join(' ');
+check('the limestone is grey (its colours nearly without hue) and the rocks standing there have it', LK.rockCols.every(c => Math.max(...c) - Math.min(...c) < 0.08) && st.rock > 50000, `${st.rock} vertices`);
+check('green ground becomes dry grass, dry ground stays as it is', lawn[0] > lawn[1] && lawn[1] > lawn[2] && lawn[0] < 0.55 && dry.every((v, j) => Math.abs(v - [0.5, 0.46, 0.34][j]) < 0.04), `${txt(lawn)}; ${txt(dry)}`);
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;

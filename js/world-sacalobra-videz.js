@@ -8,7 +8,9 @@
    the shared builder's. Round 3 (»Videz, krog 3«): the high retaining walls and the bare banks turned away from the sun were nearly black;
    pale limestone and a pale road throw light back on them, so their colour is lifted there, warm, and they are uneven along the road (rain's
    streaks, ochre where the earth washes through): colours only, not a vertex more. The band's draw calls pay for the soft ones (one mesh for each stretch
-   of 90 sections at most; fewer rows where the road is straight and even). */
+   of 90 sections at most; fewer rows where the road is straight and even). Round 4 (»Videz, krog 4«): the rock is the Tramuntana's grey
+   limestone (weathered grey on top, paler and streaked down its faces, ochre only here and there), not peach; the ground between the
+   bushes is the dry garrigue of the summer instead of a lawn, with grey ribs of bare rock down the steep slopes. Colours only again. */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK || !World.api.PL_LOOK.sacalobra) return;
@@ -23,6 +25,28 @@
   const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 
   LK.shoulderAt = () => 0;   // (the strip beside the asphalt goes into the verge's own mesh, in the verge's colour: no orange band, its meshes saved)
+
+  // round 4: the limestone and the ground, for everything the shared builder makes of them
+  LK.rockCols = [[0.47, 0.475, 0.465], [0.53, 0.53, 0.51], [0.42, 0.425, 0.42], [0.53, 0.5, 0.455], [0.49, 0.48, 0.45], [0.51, 0.515, 0.505]]; LK.rock = [0.52, 0.52, 0.505];
+  const GARIGA = [0.48, 0.44, 0.315], KAMEN = [0.53, 0.545, 0.55];
+  const field = (x, z, k) => 0.5 + 0.25 * Math.sin(x * 0.11 + k + 1.7 * Math.sin(z * 0.07 + k)) + 0.25 * Math.sin(z * 0.13 - k + 1.7 * Math.sin(x * 0.09 - k));
+  LK.gcol = (function (base) { return (x, z, A, c, dd) => {
+    if (base) base(x, z, A, c, dd);
+    const l = (c[0] + c[1] + c[2]) / 3, green = sstep(-0.03, 0.02, c[1] - c[0]) * sstep(0.03, 0.08, c[1] - c[2]), t = (0.6 + 0.35 * field(x, z, 2)) * green, lt = lerp(l, 0.42, 0.6 * sstep(0.45, 0.3, l)),   // (greener than dry grass: toward the garrigue, the darkest of it lighter)
+      pale = 0.55 * sstep(0.04, 0.12, c[0] - c[2]) * sstep(0.42, 0.55, l);   // (the peach of the bare bank: toward the stone)
+    for (let q = 0; q < 3; q++) c[q] = lerp(lerp(c[q], GARIGA[q] * lt / 0.413, t), KAMEN[q] * l / 0.542, pale);
+    if (dd > 3) { const sl = API.caSlope ? API.caSlope(x, z) : 0, rib = sstep(0.62, 0.86, field(x * 1.9, z * 1.9, 5)) * sstep(0.35, 0.8, sl) * sstep(3, 9, dd), k = 0.86 + 0.24 * hash(Math.round(x), Math.round(z));   // (bare rock down the slope: patches a few grid cells wide)
+      for (let q = 0; q < 3; q++) c[q] = lerp(c[q], KAMEN[q] * k, rib * 0.75); } }; })(LK.gcol);
+
+  // the rocks that stand on it (boulders, cliffs, ribs): grey and darker where the rain and the lichen lie, paler down the faces, in streaks
+  // that the shared corners of the faces agree on
+  const isRock = (r, g, b) => { const h = Math.max(r, g, b), l = Math.min(r, g, b); return h > 0.33 && h < 0.85 && h - l < 0.17 && r >= g - 0.02 && g >= b - 0.02; };
+  function limestone(P, Nr, C, W) {
+    let n = 0; for (let v = 0, m = P.length / 3; v < m; v++) { const p = v * 3, c = v * W; if (!isRock(C[c], C[c + 1], C[c + 2])) continue;
+      const up = Nr[p + 1], x = P[p], y = P[p + 1], z = P[p + 2], s = hash(Math.round(x * 2), Math.round(z * 2)), k = lerp(0.9 + 0.3 * s, 0.84 + 0.14 * s, sstep(0.35, 0.85, up)) * bounce(Nr[p], up, Nr[p + 2], 1.35), w = up < 0.5 && hash(Math.round(x / 5), Math.round(z / 5)) > 0.8 ? [1.04, 0.99, 0.91] : [1, 1, 0.985];
+      for (let q = 0; q < 3; q++) C[c + q] *= k * w[q]; n++; }
+    return n;
+  }
 
   // the road's section a built vertex stands on: the builder's points lie on the sections' normals, one after another
   function finder(deep = 14) {
@@ -84,7 +108,9 @@
     for (const m of root.children) if (m.isMesh && m.geometry.attributes.color && !m.geometry.index && m.material.map) { if (m.material.map === grit && !m.material.transparent) ground.push(m); else if ((out.ownTex || []).includes(m.material.map)) stone.push(m); }
     const was = B && B.mehka; if (B) B.mehka = (ctr, P, col) => { soft.push([ctr, P, col]); };
     let r; try { r = base ? base.call(this, o) : undefined; } finally { if (B) B.mehka = was || null; }
-    const st = { verge: verge(ground, o.P.n6), patches: soft.length }, W = parapet(stone); st.walls = walls(stone); st.ends = W.ends.length;
+    const st = { verge: verge(ground, o.P.n6), patches: soft.length }, W = parapet(stone); st.walls = walls(stone); st.ends = W.ends.length; st.rock = 0;
+    for (const g of o.scen.map.values()) st.rock += limestone(g.P, g.N, g.C, g.A ? 4 : 3);
+    root.traverse((m) => { if (!m.isMesh || !m.userData.rob || m.material.transparent) return; const { position: p, normal: q, color: c } = m.geometry.attributes; if (p && q && c) { st.rock += limestone(p.array, q.array, c.array, c.itemSize); c.needsUpdate = true; } });
     Object.assign(st, edge(o, soft, W, grit)); out.sacalobraVidez = st; return r; }; })(LK.extra);
 
   function edge(o, soft, W, grit) {
