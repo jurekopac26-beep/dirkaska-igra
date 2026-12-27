@@ -133,8 +133,8 @@ Samo videz; os, širina, nagib, višine, ograje, trki, podlaga (oprijem) in fizi
 
 **Brez vira:** barve sedežev, robnikov in izletnih con, podlaga ob zidovih, nadstropja boksov in talne črte v Bahrajnu. Wikimedia Commons (429, sličice 403) in `www.fia.com` iz okolja seje nista bila dosegljiva, zato primerjave s fotografijami ni bilo. Vrstica `Bahrajn` v `js/data/drzave.js` ponovi vrednosti, ki jih je igra tu risala že prej, in je označena z »brez vira«; slika je z njo in brez nje enaka (0 % na 8 točkah).
 
-**Čaka na izbiro (slike na veji `slike/sakhir-2512`, v igri ni nič od tega):**
-- sedeži glavne tribune: zdaj oranžni; 1 peščeni in beli; 2 rdeči in beli;
+**Vprašanji za uporabnika (slike na veji `slike/sakhir-2512`; pas ob zidu še čaka in ga v igri ni):**
+- sedeži glavne tribune: **odločeno 27. 12.: rdeči in beli** (vprašanje 670, možnost C; glej krog 2);
 - pas med robom ceste in zidom na ravninah: zdaj pesek; 1 asfalt; 2 prašen asfalt. Slika kaže samo barvo: pri 1 in 2 je treba odločiti še o oprijemu, ki je zdaj oprijem peska.
 
 **Obremenitev (844×390):** telefon NIZKA največ 207 klicev risanja in 439,5 tisoč oglišč (prej 207 in 439,2 tisoč); računalnik VISOKA 261 in 811,8 tisoč (prej 261 in 813,3 tisoč).
@@ -148,7 +148,8 @@ Navodilo: komentar 8121472508 na #2308. Primerjava s fotografijami z odprto lice
 - **Servisne ceste** (`skWays`, atribut `skTl`): rob preide v barvo tal, prej je bil ob njem svetel obris.
 - **Palme** (`skTreeGeo`): tanjše in bolj sivo deblo, 27 usločenih listov od blizu, 13 od daleč.
 - **Stavbe** (`skHisa`, `skOkna`): prašen spodnji del zidu, rob strehe, klimatske naprave na večjih bližnjih stavbah, plošče za senco nad okni, okna s prelivom.
-- Nespremenjeno: barva sedežev (670), pas ob progi (671), trasa, višine, trki in oprijem.
+- **Sedeži glavne tribune** (`skSedezi`): po odločitvi uporabnika (vprašanje 670, možnost C, 27. 12.) po blokih med stopnicami izmenično rdeči in beli, brez napisov. Druge tribune ostanejo, kot so. Barva v resnici nima vira.
+- Nespremenjeno: pas ob progi (671), trasa, višine, trki in oprijem.
 - Iz spletnih povzetkov, strani niso bile prebrane: večina izletnih con je asfaltnih, pesek ob progi je utrjen z lepilom, pri T7 in T12 naj bi bil rjav beton. Zadnje čaka na boljši vir.
 - Slike prej in potem: veja `slike/sakhir-2712`.
 

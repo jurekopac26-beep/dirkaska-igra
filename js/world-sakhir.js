@@ -674,4 +674,33 @@
     if (out && SK_CROWD.length) out.crowdPts = Float32Array.from([...(out.crowdPts || []), ...SK_CROWD]);
     return out;
   });
+  // the main grandstand's seats (the user's choice, question 670, option C): its blocks between the stairs dark red and white by turns, every
+  // row of a block in one colour; the other stands keep theirs. The seats come only at the end of the build (World.peopleSteps, js/world-ljudje.js:
+  // standBuild cuts a stand into equal blocks of about 15 m), so they are painted there, before the first frame: only this stand's own vertices
+  const SEDEZ = [[0.64, 0.12, 0.11], [0.84, 0.84, 0.82]];
+  function skSedezi(root) {
+    const S = ((API.T.def.sk || {}).stands || [])[0]; if (!S) return 0;
+    const [x, z, L, W, deg, rows, front] = S, a = deg * Math.PI / 180, ux = Math.cos(a), uz = Math.sin(a), nx = -uz * front, nz = ux * front, nB = Math.max(1, Math.round(L / 15));
+    let n = 0;
+    root.traverse(m => {
+      if (m.name !== 'standSteps' || !m.geometry.attributes.aSeat) return;
+      const P = m.geometry.attributes.position.array, A = m.geometry.attributes.aSeat, C = m.geometry.attributes.color, Q = A.array, K = C.array; let ch = false;
+      for (let v = 0; v < P.length; v += 9) {   // (a triangle at a time, by its middle)
+        const mx = (P[v] + P[v + 3] + P[v + 6]) / 3 - x, mz = (P[v + 2] + P[v + 5] + P[v + 8]) / 3 - z, t = mx * ux + mz * uz, b = W / 2 - 0.3 - (mx * nx + mz * nz);
+        if (Math.abs(t) > L / 2 || b < -0.1 || b > rows * 0.95 + 0.1) continue;
+        if (Q[v] + Q[v + 1] + Q[v + 2] > 0) { const c = SEDEZ[Math.min(nB - 1, Math.floor((t / L + 0.5) * nB)) % 2]; for (let k = 0; k < 9; k++) Q[v + k] = c[k % 3]; n++; ch = true; }
+        else if (b < 0.02 && K[v] - K[v + 2] > 0.1 && Math.abs(P[v + 1] - P[v + 4]) + Math.abs(P[v + 1] - P[v + 7]) > 0.1) { for (let k = 0; k < 9; k++) K[v + k] = SEDEZ[1][k % 3] * 0.62; ch = true; }   // (the front under the first row, in the stand's colour, darker)
+      }
+      if (ch) { A.needsUpdate = true; C.needsUpdate = true; }
+    });
+    return n;
+  }
+  if (World.peopleSteps) {   // (as js/world-bikernieki.js does for its stands' roofs)
+    const base = World.peopleSteps;
+    World.peopleSteps = function* (o) {
+      const r = yield* base.call(this, o), T = World.api && World.api.T;
+      if (o && o.root && T && T.def && T.def.id === 'sakhir') { const n = skSedezi(o.root); if (o.st) o.st.sedezi = n; }
+      return r;
+    };
+  }
 })();
