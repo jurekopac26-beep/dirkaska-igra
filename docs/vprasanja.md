@@ -751,3 +751,23 @@ Ella, hiše na strmini (slika `docs/slike/dodelava/ella-realizem-pred-po.webp`, 
 
 1. **Videz spodnjega dela:** **A** zidan podzidek in terase, kot je v PR (priporočeno); **B** kot A, najvišji podzidki (nad 5 m, 10 hiš) pa na betonskih stebrih namesto polnega zidu; **C** kot prej, hiše vkopane v breg.
    **Odločeno 23. 12.: B.** Izvedeno na veji `dodelava/ella-odgovori-2312`: 10 hiš na betonskih stebrih, druge na strmini imajo zidan podstavek do tal.
+
+### `trki-m4-vogal` (27. 12. 2026, veja `trki/m4-realizem-2512`, jure.kopac26)
+
+**Udarec v zadnji vogal pri visoki hitrosti.** Če avto pri 100 km/h od strani zadeneš v zadnji vogal, ga zasuka za 33° (klasična fizika 60°). Pri 160 km/h in več ga isti udarec zasuka samo še za 7 do 10°, ker igra mejo, pri kateri zadnje gume popustijo, z višjo hitrostjo zvišuje brez konca. Kako naj bo? Velja enako zate in za tekmece.
+
+1. **Kot zdaj:** pri visoki hitrosti udarec v vogal avta skoraj ne zasuka.
+2. **Meja neha rasti pri 120 km/h:** v privzeti fiziki se skoraj ne pozna (11 do 12°), v klasični avto zasuka za 41°.
+3. **Meja neha rasti pri 90 km/h (priporočeno):** isti udarec avto pri vsaki hitrosti zasuka približno enako (32°, v klasični fiziki 60 do 70°). Lahek dotik gume še vedno ujamejo.
+
+Pošteno: cilj 20–40° je učbeniški izračun, meritev iz resničnosti za visoke hitrosti ni bilo mogoče najti. Številke: `docs/trki-realizem.md`, »Trki M4«, »Predlogi«, 1.
+
+### `trki-m4-vdrtina` (27. 12. 2026, veja `trki/m4-realizem-2512`, jure.kopac26)
+
+**Globina zmečkanine: lahek avto v težko vozilo.** Ko avto s 60 km/h zadene 7-tonski tovornjak, se zdaj čelo avta in tovornjak zmečkata enako globoko (vsak za 0,67 m). V resnici se zmečka predvsem lahki avto (približno 0,55 proti 0,09 m). Kako naj bo?
+
+1. **Kot zdaj:** oba enako globoko, ne glede na maso.
+2. **Po masi (priporočeno):** lahki avto 0,70 m, tovornjak skoraj nič; enako težka avta se zmečkata kot zdaj.
+3. **Po pravi spremembi hitrosti vsakega avta:** lahki avto 0,48 m, tovornjak skoraj nič; enako težkima avtoma pa se čelo do približno 100 km/h ne skrajša več, zato bi bili navadni trki videti prešibki.
+
+Številke: `docs/trki-realizem.md`, »Trki M4«, »Predlogi«, 2.
