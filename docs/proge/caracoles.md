@@ -59,7 +59,7 @@ Vreme: dež na približno vsaki peti dirki (`rainP` 0,2), pozimi sneg ali mrzel 
   - *Skale*: razpoke tanjše in neenakomerne; relief imajo tudi napol zakopani balvani.
   - *Reka*: rob vode brez zobcev, prehod v moker prod.
   - *Barve*: stranske makadamske ceste kot bankina; manj okre na pobočjih; mehkejše svetle lise ob cesti; blazinaste rastline bliže izmerjenemu odtenku trave `#60584d`; streha galerij pri tleh v barvi melišča.
-  - *Čas sličice* (NIZKA, avto stoji, mediana 40 sličic, isti računalnik z risanjem v procesorju, prej → potem): 1900 m 106,9 → 104,8 ms; 2900 m 169,3 → 158,6 ms; 8100 m 122,8 → 121,7 ms; 9200 m 148,7 → 139,5 ms.
+  - *Čas sličice* (NIZKA, avto stoji, mediana 20 sličic, isti računalnik z risanjem v procesorju, prej → potem): 1900 m 114,1 → 107,6 ms; 2900 m 166,1 → 161,7 ms; 8100 m 123,7 → 127,2 ms; 9200 m 156,6 → 155,1 ms; razlike so v okviru šuma. Klici 166 (največ 222), oglišča 480 tisoč (največ 716 tisoč).
   - *Ostane za skupne datoteke*: gladki hribi v ozadju (`js/core.js`); prstni odtis sveta potrebuje nov golden (`golden.yml`).
 
 Viri: sredinska črta, galeriji, most, jezera, stavbe, železnica, žičnice in stranske ceste iz OpenStreetMap (ODbL), višine in teren Copernicus DEM GLO-30, raba tal ESA WorldCover 2021 (`README.md`, »Zasluge«).
