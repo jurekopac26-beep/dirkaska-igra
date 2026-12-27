@@ -48,19 +48,25 @@
     return { ang, mid: at(L / 2, 0), ends: [at(-BR.tw / 2, 0), at(L + BR.tw / 2, 0)], L };
   }
 
+  const CLEAR = [[BR.a[0], BR.a[1], 9], [BR.b[0], BR.b[1], 9], [(BR.a[0] + BR.b[0]) / 2, (BR.a[1] + BR.b[1]) / 2, 6]];   // [x, z, radius]
   World.ext.isuna = (scene, tex, opts) => World.gore.build(scene, tex, opts, {
     seed: 1717, snow: 'none',
     road: { line: 'white' },
-    trees: { kinds: ['fir', 'fir', 'pine'], forest: 0.3, open: 0.04, young: 0.07, h: [8, 16] },   // (young: low shrubs within 50 m of the road, on the open grass and at the woods' edges: approximate, by the land cover)
+    trees: { kinds: ['fir', 'fir', 'pine'], forest: 0.3, open: 0.04, young: 0, h: [8, 16] },   // (young: none: the shrubs beside the road stand in js/world-isuna-faza3.js, plants)
     skiers: 0, nets: false, snowbanks: false,
+    poles: null,   // (25. 12. 2026: no snow poles, the shared default: no source has them on the floor of this dry valley at 2150 m)
+    // the ground of a dry valley (25. 12. 2026): sparse, dried-up grass over bare soil, blue pine litter under the woods (Würmli 1977, Erdkunde 31(1), 69-71:
+    // Thimphu and Paro are dry valleys); the rock is the Paro Formation's: quartzite, schist, marble, gneiss (USGS OFR 2010-1099)
+    ground: { grass: [0.45, 0.46, 0.27], dry: [0.6, 0.53, 0.37], forest: [0.38, 0.31, 0.2], shrub: [0.42, 0.42, 0.25], built: [0.5, 0.47, 0.4], rock: [0.53, 0.48, 0.41] },
+    rocks: false,
     animals: [{ kind: 'cow', n: 12 }],
-    excl: [[BR.a[0], BR.a[1], 9], [BR.b[0], BR.b[1], 9], [(BR.a[0] + BR.b[0]) / 2, (BR.a[1] + BR.b[1]) / 2, 6]],
+    excl: CLEAR, keepOut(push) { for (const c of CLEAR) push(c[0], c[1], c[2]); },   // no trees on the bridge and at its gate towers (js/world-gore.js reads keepOut)
     extra(ctx) {
       const g = new GB(), info = bridge(g), m = new THREE.Mesh(g.geometry(), ctx.out.matV);
       m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; ctx.root.add(m);
       ctx.out.bridge = m; ctx.out.marks = Object.assign(ctx.out.marks || {}, { Most: info.mid.slice() });
       if (World.znamenitost) World.znamenitost.add('isuna', ctx.root, { x: info.mid[0], z: info.mid[1], fallback: m, out: ctx.out });
-      if (World.ext.goreRob) World.ext.goreRob(ctx, 'isuna');   // (the roadside ground from the chase camera: js/world-chase-bt11.js)
+      // (the roadside ground from the chase camera is Isuna's own since 25. 12. 2026, js/world-isuna-faza3.js; no World.ext.goreRob)
       if (World.ext.isunaDan) ctx.out.dan = World.ext.isunaDan(ctx);   // (the race day: js/world-isuna-dan.js)
     },
   });
