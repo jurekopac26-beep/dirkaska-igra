@@ -8339,7 +8339,8 @@ const Render = (function () {
       if (xLz && !xNeed && c.dents && c.dents.length && !v.rep) { const xs = xSrcCol(v, c), sp = Math.max(v.xsW || 0, v.xsC || 0), L = v.dRe || (v.dRe = []);
         for (const d of c.dents) { L.push({ lx: d.lx, lz: d.lz, amt: d.amt, top: d.top, sc: d.sc, old: true, xcol: xs ? xs.getHex() : d.xcol, xsp: sp || d.xsp || 0, xhi: Core.dentHit(d) || d.xhi || null }); if (!d.old) { if (v.hitU && (d.top || !onFlank(v, d.lx, d.lz))) hitMark(v, d.lx, d.lz, HM.k0 + Math.min(HM.k1, d.amt * HM.kA)); if (v.scrS) xtScuff(v, d); } }
         v.xsW = v.xsC = 0; c.dents.length = 0; }
-      const xLate = xLater(v, c), xWant = xWants(v, c), xWait = (xNeed ? xLate || (v.xLt ? ltRb >= XLT_N : unRb++ >= 1) : xWant && (xLate || unRb++ >= 1)) || (xWant && !xAhead(xBase(v), X_AH * (v.xKw = (v.xKw || 1) + 1), v));   // (xLate: the frame has bent enough metal; xWant: its body dense first, xDenser, once its model's is made, xAhead) (a pile-up: one rival's first knock a frame (its panels, dents and parts ~15 ms), the others the frames after (their knocks wait in c.dents), not all in one frame)
+      const xLate = xLater(v, c), xWant = xWants(v, c), xWait = (xNeed ? xLate || (v.xLt ? ltRb >= XLT_N : unRb++ >= 1) : xWant && (xLate || unRb++ >= 1)) || (xWant && !xAhead(xBase(v), xKp || v.xKw > X_KT ? Infinity : X_AH * (v.xKw = (v.xKw || 1) + 1), v));   // (xLate: the frame has bent enough metal; xWant: its body dense first, xDenser, once its model's is made, xAhead; at once in a pile-up, xKp, and on its tenth turn) (a pile-up: one rival's first knock a frame (its panels, dents and parts ~15 ms), the others the frames after (their knocks wait in c.dents), not all in one frame)
+      if (xWant && xWait) xKn++;
       if (xWant && !xWait) xDenser(v); else if (!v.xdA && xRival(v, c)) { const q = Math.hypot(x - camera.position.x, z - camera.position.z); if (q < X_AHR && (!xAhV || q < xAhD)) { xAhV = v; xAhD = q; } }   // (its model's dense body to be made ahead: the nearest one's, after the cars)
       if (xNeed && !xWait) unmerge(v);   // (Razbijanje · nov način: a rival one mesh while whole, its own panels again from its first knock)
       if (v.dRe && !v.rep && !xWait && !xLate && !(v.xOn && v.mrg)) { if (v.xOn && !v.xt) xTogether(); for (let n = 0; n < 8 && v.dRe.length; n++) { const d = v.dRe.shift(); if (v.xOn) { _xT = d.xcol != null ? _xsc.set(d.xcol) : null; _xSp = d.xsp || 0; _xHi = d.xhi || null; xDent(v, d); _xT = null; _xSp = 0; _xHi = null; } else applyDent(v, d); dLog(v, d); } xFlush(v); if (!v.dRe.length) { v.dRe = null; if (v.xOn && v.xc && v.xc.rf && v.xc.rf.due) xRoofApply(v, v.xc); } }   // (the view built again mid-race, Nastavitve: its knocks' dents again, the dent only, with its mark and its crumple (P4, P6: the log's xcol, xsp), 8 a frame (dLog))
@@ -9525,16 +9526,17 @@ const Render = (function () {
      (updateCars, the nearest rival's first, none beyond X_AHR metres: a crowd's far ones took 2 ms of every frame and drove the near ones'
      out of the X_RIVN kept; xAhead), so at the knock only this car's own copy is left to make: one rival a frame (xWait). A model not made
      by then: 2 X_AH ms of it in the knock's frame, X_AH more each frame after, the knock waits in c.dents meanwhile (all of it in the
-     knock's own frame was 8 to 29 ms; a slow telephone not over ~10 frames late).
+     knock's own frame was 8 to 29 ms; a slow telephone 10 frames late at most: what is still to make then is made whole, X_KT). A pile-up (xKp: over X_KQ knocks waiting, on until none is):
+     made whole in its car's own frame, so that the k-th one knocked shows its dents by the k + 1st frame however slow the machine.
      Its colours, its number, its shadow as makeView gives them, its earlier grazes again (v.dRe). A car with a part or a pane already gone
      stays as it is, so does a damage table's (v.xt: its own dents) */
-  const X_RIV = 0.22, X_AH = 2, X_AHR = 45, X_RIVN = 24; let xJob = null, xAhV = null, xAhD = 0;
+  const X_RIV = 0.22, X_AH = 2, X_AHR = 45, X_RIVN = 24, X_KQ = 5, X_KT = 9; let xJob = null, xAhV = null, xAhD = 0, xKn = 0, xKp = false;   // (xKn: first knocks waiting this frame)
   function* xMake(base, w) { const g = yield* xDensify(base, X_RIV); yield; yield* xField(w, g); return g; }
-  function xAhead(base, ms, v) {   // (true: this model's is made. One in the making at a time; uuRng not a step further for it: the looks after it the same whichever frame it is done in)
+  function xAhead(base, ms, v) {   // (true: this model's is made. One in the making at a time, but for one wanted at once (Infinity); uuRng not a step further for it: the looks after it the same whichever frame it is done in)
     const key = base.uuid + '|' + X_RIV; if (xDenseCache.has(key)) return true;
-    const J = xJob || { key, it: xMake(base, { kit: v.kit && { E: v.kit.E }, car: { m: v.car.m } }) }, s = uuRng.s, t0 = performance.now(); let r;
+    const J = xJob && (xJob.key === key || ms < Infinity) ? xJob : { key, it: xMake(base, { kit: v.kit && { E: v.kit.E }, car: { m: v.car.m } }) }, s = uuRng.s, t0 = performance.now(); let r;
     ownRnd(() => { do r = J.it.next(); while (!r.done && performance.now() - t0 < ms); }); uuRng.s = s;
-    if (!r.done) { xJob = J; return false; } xJob = null;
+    if (!r.done) { xJob = J; return false; } if (J === xJob) xJob = null;
     r.value.uuid = J.key; xDenseCache.set(J.key, r.value);
     const L = [...xDenseCache.keys()].filter(k => k.endsWith('|' + X_RIV)); for (let i = 0; i < L.length - X_RIVN; i++) xDenseCache.delete(L[i]);   // (a field's worth of models kept)
     return J.key === key;
@@ -12913,7 +12915,7 @@ const Render = (function () {
     updateCrew(cdt);   // (first: it sets how far the player's car is up on the jacks)
     updateFlags();
     rdPmViews(); rdHitPose();
-    farRb = 0; unRb = 0; ltRb = 0; xPts = 0; xLwN = 0; updateCars(dt, alpha, opt);
+    farRb = 0; unRb = 0; ltRb = 0; xPts = 0; xLwN = 0; xKp = xKn > (xKp ? 0 : X_KQ); xKn = 0; updateCars(dt, alpha, opt);
     hypeStep(Math.min(dt, 0.1));
     updateRoad(dt);
     syncDebris(); syncProps(); rsGlints(target);
