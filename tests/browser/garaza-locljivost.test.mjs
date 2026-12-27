@@ -53,9 +53,10 @@ try {
   const next = await run(16, 0.016, true), k1 = next.k; await run(1, 0.016, false);
   const then = await run(16, 0.016, true); await run(1, 0.016, false);
   T.check('the next turn from a step above the last, and up again while it keeps up', Math.abs(k1 - (slow.k + 0.05)) < 1e-6 && Math.abs(then.k - Math.min(1, k1 + 0.05)) < 1e-6, JSON.stringify({ last: slow.k, k1, k2: then.k }));
-  // (the canvas read in the very task of the frame; another car tapped just before: still being built, the unchanged frames left out)
+  // (the canvas read in the very task of the frame; another car tapped just before: still being built, the unchanged frames left out.
+  // Two taps: the car after the next, as the next one is built beforehand and there at once)
   const full = (how) => page.evaluate(async (how) => { const u = Garage3D._dbg.user, gl = document.getElementById('g-gl'), k = Garage3D._dbg.adr.k;
-    __garage.hold = false; document.getElementById('g-next').click(); for (let i = 0; i < 20; i++) await null; u.drag = u.mv = how === 'turn'; Garage3D.frame(0.001);   // (the tap taken up; not held: the car built in steps, as on the page)
+    __garage.hold = false; const nx = document.getElementById('g-next'); nx.click(); nx.click(); for (let i = 0; i < 20; i++) await null; u.drag = u.mv = how === 'turn'; Garage3D.frame(0.001);   // (the tap taken up; not held: the car built in steps, as on the page)
     u.drag = false; u.mv = false; u.vy = 0; if (how === 'size') Garage3D.resize(gl.clientWidth, gl.clientHeight, Garage3D._dbg.adr.pr);
     Garage3D.frame(0.001); const ago = Math.round(Garage3D.tapAgo);
     const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); g.drawImage(gl, 0, 0, 32, 32); const d = g.getImageData(0, 0, 32, 32).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 12) n++;

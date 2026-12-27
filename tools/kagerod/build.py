@@ -165,8 +165,12 @@ def scenery():
     bld = []
     # (way 1489083264 is an L, its rectangle in the JSON 40 % too big: the long wing, and the short one run in under the long one's ridge)
     WINGS = {(-245.4, -199.5): [-246.5, -196.3, 30.3, 11.0, 34, 5.5, -251.9, -207.6, 12.5, 8.8, -55, 5.4]}
+    # (the big hall by 600 m: its OSM corner stood 5.8 m inside the game's barrier, wider than the real verge; the user's choice, 24. 12. 2026:
+    # moved 8 m square to its long side, into the paddock, 2 m behind the barrier, its size and angle kept)
+    MOVED = {(-159.9, -200.9): (-164.3, -194.2)}
     for b in J['bld']:
         x, z, l, w, ang, hgt, kind, s, d = b
+        x, z = MOVED.get((x, z), (x, z))
         if (x, z) in WINGS: bld += WINGS[(x, z)]; continue
         if -175 < (s if s < LEN - 200 else s - LEN) < 310 and 0 < d < 14 + 6 + math.hypot(l, w) / 2: continue   # (in the way of the pit lane: the game's lane is wider than the real one)
         hh = 7.5 if l * w > 500 else 5.5 if l * w > 100 else 3.2

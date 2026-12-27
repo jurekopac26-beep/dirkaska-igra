@@ -57,10 +57,14 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       auspuh: { x: -2.3, y: 0.335, z: -0.38, r: 0.055, len: 0.22, part: 'bumperR', valve: true, drum: 0.2, pipe: 0.19, pipeX: 0.4, round: { x: [-1.9, -1.1], z: 0.28 } },
       vlecne_kljuke: { f: [2.243, 0.3, -0.74], r: [-2.258, 0.47, -0.62], behindLamps: true },
       lovilci_blata: { x: [0.82, -1.76], z: [0.8, 0.98], y: [0.38, 0.08], sill: [-0.8, 0.74, 0.25, 0.86], part: 'body', parts: ['fenderL', 'fenderR', 'quarterL', 'quarterR'] },
-      // the aerials on the roof beside its start number, the louvres on the rear glass; no sunroof, no roof scoop (the start number is
-      // there, the cage's bars close under it) and no boot lid (the deck behind the glass 0.37 m short, the wing's uprights on it)
+      // the aerials on the roof beside its start number, the louvres on the rear glass; the sunroof, the roof scoop and
+      // the deck behind the glass as the lid (K115, below; no lip of its own under the garage's wing)
       antena: { x: -0.75, z: 0.42, fin: [-0.92, 0.42], front: [-0.2, 0.45], whip: -0.6, part: 'body' },
       zaluzije: { x0: -1.72, y0: 0.9876, x1: -1.06, y1: 1.1949, w: 0.5, part: 'trunk' },
+      // (K115) the roof hatch and scoop (the number goes with a hatch: render.js), the short lid behind the glass under the wing's uprights
+      streha: { x0: -0.98, x1: 0.1, xf: 0.07, xr: -0.45, back: -0.95, wr: 0.52 },
+      stresna_zajemalka: { x: 0.05, z: 0, back: -0.95, wr: 0.52 },
+      prtljaznik: { x: [-2.2, -1.86], w: 0.7, wing: true, part: 'trunk' },
       // the mirrors, the doors (their start number stays; no glass of the garage's: the windows lean in with the tumblehome), the fuel
       // cap on the left quarter behind the wheel, the brakes, the nuts
       ogledala: { x: 0.66, y: 0.92, z: 1.0, w: 0.14, h: 0.09, d: 0.12, z0: 0.9 },
@@ -176,8 +180,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // the small black mirrors
         K.deli('ogledala', () => { for (const sd of [-1, 1]) K.mirror(0.66, 0.92, sd * 1.0, { col: B }); });   // (the garage's: mounts.ogledala)
         // the garage's parts this car has none of stock (mounts)
-        K.part('trunk', () => K.deli('zaluzije', () => {}));
-        K.part('body', () => K.deli('antena', () => {}));
+        K.part('trunk', () => { K.deli('zaluzije', () => {}); K.deli('prtljaznik', () => {}); });
+        K.part('body', () => { K.deli('antena', () => {}); K.deli('streha', () => {}); K.deli('stresna_zajemalka', () => {}); });
         for (const id of ['zmigavci', 'relijske_luci', 'lovilci_blata', 'zamasek', 'crte', 'nalepke', 'soncni_pas', 'celjusti', 'cip', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});
         K.hinge('hood', [0.92, 0.86, -0.6], [0.92, 0.86, 0.6]);
         K.hinge('trunk', [-1.84, 0.95, -0.6], [-1.84, 0.95, 0.6]);
