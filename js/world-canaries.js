@@ -28,7 +28,7 @@
     sat: 0.58, satV: 1.3, satNear: 0.25, satL: 0.4, verge: [0.38, 0.47, 0.22, 0.3], snowLine: 9000, snowC: [1.0, 1.02, 1.06],
     rockCols: [[0.5, 0.47, 0.44], [0.56, 0.52, 0.48], [0.42, 0.4, 0.38], [0.6, 0.48, 0.38], [0.46, 0.44, 0.41], [0.53, 0.5, 0.46]],
     centre: [0.95, 0.95, 0.92], dash: [3, 9], solidNear: 70,
-    chev: ['#1c1c1c', '#f4f4f0'], warn: 'tri', rail: 'steel', railDown: true, vergeSoft: true, shoulder: [0.36, 0.36, 0.34],
+    chev: ['#1c1c1c', '#f4f4f0'], warn: 'tri', rail: 'steel', railDown: true, shoulder: [0.36, 0.36, 0.34],
     fans: [[0.98, 0.84, 0.12], [0.12, 0.3, 0.7], [0.95, 0.95, 0.95], [0.84, 0.14, 0.14], [0.2, 0.55, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.4, 0.75, 0.85]],
     cars: [[0.92, 0.92, 0.9], [0.62, 0.12, 0.1], [0.14, 0.26, 0.5], [0.86, 0.78, 0.52], [0.55, 0.57, 0.6], [0.2, 0.42, 0.3]],
     roofs: [[0.62, 0.22, 0.16], [0.5, 0.52, 0.54], [0.2, 0.38, 0.5], [0.3, 0.46, 0.28]],
@@ -227,7 +227,7 @@
     P.pads.push({ x: zav.x, z: zav.z, r: zav.r, b: 4, h: T.hy[iz] - 0.3, i: iz });
     for (const b of movedBack(P, [zav])) exclPush(b.x, b.z, Math.hypot(b.L, b.W) / 2 + 2.5);
     for (const b of own) { const i0 = Math.floor(b.x / HC), j0 = Math.floor(b.z / HC); for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) hc.add(hKey(i0 + di, j0 + dj)); }
-    st = { rain: 0, emergent: 0, fruit: 0, palm: 0, banana: 0, houses: 0, piers: 0, verandas: 0, boats: 0, fern: 0, heli: 0, wild: 0, croton: 0, culverts: 0, shelters: 0, grass: 0, ferns: 0, bush: 0, tufts: 0, band: 0 };
+    st = { rain: 0, emergent: 0, fruit: 0, palm: 0, banana: 0, houses: 0, piers: 0, verandas: 0, boats: 0, fern: 0, heli: 0, wild: 0, croton: 0, culverts: 0, shelters: 0, grass: 0, ferns: 0, bush: 0, tufts: 0, band: 0, coping: 0 };
   };
   LOOK.treeGeo = () => [rainGeo(), palmGeo(), bananaGeo()];   // (the kinds own, own + 1, own + 2 of LOOK.tree)
 
@@ -387,6 +387,14 @@
       }
       const m = addM(g, bandM); if (m) { m.renderOrder = -1; farOff(m, 220); }
     }
+  }
+  // the shared builder gives the barrier's line at a wall the coping's grey, and as the band is one face across, that grey ran from the wall over the whole
+  // verge to the asphalt. Those corners (known by the grey's own proportions) take the colour of the ground about them; the colours only: L.vergeSoft
+  // does it too, but moves the verge's heights at the tight bends
+  function copingOff(root) {
+    root.traverse(o => { const c = o.isMesh && !o.isInstancedMesh && o.geometry.attributes.color, p = c && o.geometry.attributes.position; if (!c) return;
+      for (let v = 0; v < c.count; v++) { const g = c.getY(v); if (g < 0.53 || g > 0.63 || Math.abs(c.getX(v) - g * 0.62 / 0.6) > 2e-4 || Math.abs(c.getZ(v) - g * 0.56 / 0.6) > 2e-4) continue;
+        const t = tlaBarva(p.getX(v), p.getZ(v), 1); if (t) { c.setXYZ(v, t[0], t[1], t[2]); st.coping++; } } });
   }
   function roadside(scen, excluded, onSide, verge, addM) {
     if (!onSide || !T || !T.idx) return;
@@ -548,7 +556,8 @@
     st.piers++;
   }
 
-  LOOK.extra = ({ scen, out, excluded, onSide, verge, addM }) => {
+  LOOK.extra = ({ scen, root, out, excluded, onSide, verge, addM }) => {
+    copingOff(root);
     const RL = rng(LOOK.seed + 71), G = (x, z) => caGround(x, z);
     for (const b of own) {
       const g = scen.get(b.x, b.z), c = Math.cos(b.ang), s = Math.sin(b.ang), at = (u, v) => [b.x + c * u - s * v, b.z + s * u + c * v];
