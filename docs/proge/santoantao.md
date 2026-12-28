@@ -128,10 +128,21 @@ Osnova je krog 4 (`c629c2248`). Spremenjen je samo `js/world-santoantao.js`; pod
 - **Tlakovci**: tri vrste bazalta (gost modrikasto siv, preperel rjavkast, malo rdečkaste žlindre z luknjicami), vrh vsakega kamna je iz dveh ploskev. Prej so bili skoraj enobarvni.
 - **Podporni zidovi in zidci**: kamni imajo nagnjene ploskve, svetlo sive in oker zaplate lišajev; pobeljeni zidci imajo sledi umazanije. Zidovi v senci so podnevi sivo rjavi, prej turkizni (dodana je topla svetloba, odbita od tal; v dežju je ni).
 - **Skale**: temne sledi vode in svetli lišaji na navpičnih ploskvah; na višjih kakovostih še drobno zrno do 45 m od kamere.
-- **Hitrost**: tla in daljna pobočja na višjih kakovostih ne berejo več slik, ki na tistem mestu nimajo deleža, slike skale in grmov pa se berejo brez anizotropije. Razlika na posnetkih je v povprečju okoli 1 od 255.
+- **Hitrost, VISOKA**: polni izris tal sega do 25 m od kamere, do 36 m preide v preprostejšega; slike se berejo samo tam, kjer imajo delež. Tla in daljna pobočja se narišejo za vsem, kar jih zakriva. V dežju in megli so daljna pobočja (vsaj 80 % jih je v meglici) izrisana preprosteje. Cena: pobočja nad ~30 m od kamere imajo manj oranžnih zaplat gole zemlje (najbolj pri 3640 m).
 - **Ocene, ne meritve**: deleži vrst bazalta, količina in barva lišajev, sledi vode, toplina odbite svetlobe. Fotografij ni bilo. Ni dodano: mah ali trava med tlakovci (ni najdenega vira).
-- **NIZKA**, isti računalnik, stoječ avto, mediana petih izmenjav, `main` → zdaj: 475 m 101 → 99 ms, 1205 m 106 → 112 ms, 3000 m 112 → 106 ms, 3640 m 114 → 112 ms.
-- **VISOKA je počasnejša kot na `main`**, programski izris, mediana treh izmenjav, `main` → krog 4 → zdaj: 475 m 113 → 429 → 257 ms, 1205 m 129 → 513 → 292 ms, 3000 m 130 → 481 → 287 ms, 3640 m 131 → 467 → 272 ms. Zaostanek je že iz kroga 2 (v krogih 3 in 4 ni bil izmerjen); največ ga je v senčilnikih tal in daljnih pobočij. Na pravi grafični kartici ali telefonu ni merjeno.
+- **Čas sličice proti `main`** (`1c313ed`; programski izris, isti računalnik, stoječ avto, izmenični teki, mediana petih na VISOKI in treh na NIZKI). Na pravi grafični kartici ali telefonu ni merjeno. V krogih od 2 do 4 je bila VISOKA dva- do štirikrat počasnejša od `main`.
+
+| Mesto (m) | VISOKA suho | VISOKA dež | NIZKA suho | NIZKA dež |
+|---|---|---|---|---|
+| 150 | +9 % | +1 % | −17 % | −17 % |
+| 250 | 0 % | +4 % | −17 % | −16 % |
+| 475 | −10 % | −13 % | −21 % | −21 % |
+| 1205 | −12 % | −6 % | −26 % | −23 % |
+| 3000 | −3 % | −2 % | −21 % | −24 % |
+| 3640 | −12 % | −3 % | −22 % | −25 % |
+| 4100 | −7 % | −3 % | −22 % | −25 % |
+| 4800 | +1 % | −1 % | −26 % | −24 % |
+
 - **Pogledano**: podnevi in v dežju 150, 1300, 3640 in 4100 m, na NIZKI podnevi prva tri. Ni pogledano: mrak, noč in celotna proga.
 - **Še šibko**: kamni velikega podpornega zidu pri 1300 m so precej enakomerni; na NIZKI so na vrhu zidcev drobne črne pike (že v krogu 4).
 
