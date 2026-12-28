@@ -128,3 +128,27 @@ Dodatna vira (prebrana v povzetkih iskalnika, ne v celoti):
 16. *Impatiens walleriana* (»china«), v Kostariki pogosto podivjana: <https://floracostaricensis.myspecies.info/magnoliopsida/impatiens-walleriana>; barva v igri je domneva.
 
 **Popravek 28. 12. 2026**: bele rože so odstranjene, ker zanje ni vira.
+
+## Šesti krog: značaj kraja (28. 12. 2026)
+
+Spremenjen je samo `js/world-ujarras-obcestje.js`; pot, višine, širine, fizika in golden so enaki.
+
+- **Gunera** (*Gunnera insignis*, »sombrilla de pobre«, vir 17): 830 rastlin v skupinah na gozdnatih brežinah, okrogli krpati listi, široki približno 1 do 2,5 m, na rdečkastih pecljih. Višina proge (1026 do 1314 m) je v razponu, ki ga za vrsto navajajo viri. **Domneva**: da raste prav ob cesti 224, kje natanko in kako gosto.
+- **Bromelije na drevesih** (vir 18): na 553 večjih drevesih po več skupaj, na deblu in vejah; približno tretjina rdečkastih. Raziskava, po kateri so razporejene, je iz okolice Monteverdeja na podobni višini, ne iz Ujarrása. **Domneva**: delež dreves, število, velikost in barva.
+- Oblakov ali megle na določeni višini ni dodanih, ker vira za Ujarrás ni.
+- Na NIZKA ima gunera štiri ravne liste brez pecljev, bromelije pa so tri na drevo.
+
+Čas sličice na NIZKA (844 × 390, programsko risanje, avto stoji, mediana, izmenično merjeno na istem računalniku, `main` 28. 12.):
+
+| Mesto | `main` | ta krog | klici / tisoč oglišč (`main` → ta krog) |
+|---|---|---|---|
+| 300 m | 213 ms | 220 ms (+3 %) | 106/448 → 130/433 |
+| 1100 m | 198 ms | 211 ms (+7 %) | 122/417 → 129/403 |
+| 2850 m | 214 ms | 231 ms (+8 %) | 127/441 → 125/442 |
+
+Po meritvi se je spremenil samo še odtenek listov gunere.
+
+Dodatna vira (prebrana v izvlečkih iskalnika, ne v celoti; besedila in slike niso prevzeti):
+
+17. *Gunnera insignis* v Kostariki: vlažna območja na 1000 do 2400 m, <https://revistas.ucr.ac.cr/index.php/rbt/article/view/24513>; primerki iz provinc Cartago in San José, <https://plantidtools.fieldmuseum.org/en/rrc/catalogue/3111034>; rastlina ob cesti 9, <https://umedia.lib.umn.edu/item/p16022coll361:27001>; listi do približno 3 m (revija), <https://howlermag.com/?p=62822>.
+18. Bromelije na drevesih v vlažnem gozdu na 950 do 1200 m (okolica Monteverdeja), tudi na gozdnem robu in drevesih na pašnikih: <https://pure.uva.nl/ws/files/1057533/68269_Cascante_Marin_et_al_Journal_of_Tropical_Ecology_2009.pdf>; gosto na nekaj večjih drevesih, na deblih in vejah: <https://kerwa.ucr.ac.cr/items/a09597d1-29e2-4944-af84-91858be90c5c>.

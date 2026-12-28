@@ -556,7 +556,7 @@
     const n = low ? 4 : 5 + Math.floor(rn() * 3), a0 = rn() * TAU, u0 = 3 / 4 + 0.003, v0 = 3 / 4 + 0.003, S = 0.244;
     for (let j = 0; j < n; j++) {
       const a = a0 + j * GOLD, mid = j === 0, r = R0 * (mid ? 0.8 : 0.72 + rn() * 0.4), q = mid ? 0.15 : R0 * (0.75 + rn() * 0.45), h = R0 * (mid ? 1.25 : 0.62 + rn() * 0.5), ca = Math.cos(a), sa = Math.sin(a), tl = mid ? 0.12 : 0.3 + rn() * 0.35, ct = Math.cos(tl), st = Math.sin(tl);
-      const cx = x + ca * q, cy = y + h, cz = z + sa * q, col = vary(rn, [0.84, 0.88, 0.82], 0.3);
+      const cx = x + ca * q, cy = y + h, cz = z + sa * q, col = vary(rn, [0.92, 0.95, 0.86], 0.24);
       if (!low) b.tube([[x, y - 0.2, z], [x + ca * q * 0.45, y + h * 0.7, z + sa * q * 0.45], [cx, cy - 0.02, cz]], [0.07, 0.055, 0.04], 3, [0.9, 0.62, 0.44], 0.6, 0.95);
       const m = low ? 1 : 2, at = b.n;
       for (let i = 0; i <= m; i++) for (let k = 0; k <= m; k++) {   // (e: outwards, w: across; the notch of the picture towards the plant's middle)
@@ -719,9 +719,9 @@
       // gunnera on the wooded banks, in groups; where exactly is not from a source
       for (let j = 0; j < 4; j++) {
         const h3 = hash(i * 47 + j, side * 29 + 3), o = bar + 2.4 + j * 3.4 + hash(i * 47 + j, side * 29 + 1) * 2.6, al = (hash(i * 47 + j, side * 29 + 2) - 0.5) * T.ds, x = T.px[i] + T.nx[i] * side * o + tx * al, z = T.pz[i] + T.nz[i] * side * o + tz * al;
-        if (patch(x * 0.3 + 90, z * 0.3 - 41) < 0.56 || h3 > 0.24 || vrLCf(x, z, 1) < 0.5 || vrLCf(x, z, 3) > 0.2) continue;
+        if (patch(x * 0.3 + 90, z * 0.3 - 41) < 0.56 || h3 > 0.34 || vrLCf(x, z, 1) < 0.5 || vrLCf(x, z, 3) > 0.2) continue;
         const nr = vrNear(x, z); if (nr.i < 0 || nr.dd < 2 || ctx.excluded(x, z) || inLawn(x, z) || World.ujarrasRastje.inBare(x, z, 1.5) || !free(x, z, 1.8) || (look && (x - look[0]) ** 2 + (z - look[1]) ** 2 < 22 * 22)) continue;
-        const rn = rng(Math.floor(hash(i * 47 + j, side * 29 + 4) * 2147483000) + 1); gunnera(buf(x, z, 'p'), rn, x, vrGround(x, z) - 0.05, z, 0.62 + rn() * 0.42, low); stats.gunnera = (stats.gunnera || 0) + 1;
+        const rn = rng(Math.floor(hash(i * 47 + j, side * 29 + 4) * 2147483000) + 1); gunnera(buf(x, z, 'p'), rn, x, vrGround(x, z) - 0.05, z, 0.78 + rn() * 0.42, low); stats.gunnera = (stats.gunnera || 0) + 1;
       }
       // the open slopes farther out: thickets with tall grass round them, single tufts in the pasture between
       for (let j = 0; j < WILD.length; j++) {
