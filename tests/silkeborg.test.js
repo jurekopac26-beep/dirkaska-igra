@@ -64,14 +64,15 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
       && P[3] > def.pitRow[0] && P[3] < def.pitRow[1] + 10 && def.walls.some(w => w[0] <= P[1] && w[1] >= P[2] && w[2] === 1),
     `lane ${P[1]} .. ${P[2]} m, ${P[0]} m to the right, tightest radius along the boxes ${(1 / kmax).toFixed(0)} m, ${nBox} boxes, the straight's sign ${Math.round(dfs - T.len)} m`);
 }
-// 5. the scenery data (tools/silkeborg/build.py): terrain and land cover round the track, the grandstands (named after the villages they
-// face), the sand round the circuit (OSM), the three burial mounds (one by barrow corner, within 60 m of the road), the buildings and the fences
+// 5. the scenery data (tools/silkeborg/build.py): terrain and land cover round the track, the six small grandstands (OSM's, each on its own
+// front line at its real place, 36-49 m from the centre line), the sand round the circuit (OSM), the three burial mounds (one by barrow corner, within 60 m of the road), the buildings and the fences
 {
   const sk = def.sk, gomila = def.names.find(c => c[0] === 'Ovinek pri gomili'), dG = near(gomila[1], gomila[2]).d;
   const mounds = sk.mounds.map(([x, z, r, h]) => ({ ...near(x, z), r, h })), byCorner = mounds.find(m => m.off < 60 && Math.abs(m.d - dG) < 80);
+  const tr = def.stands.map(s => { const [x0, z0, x1, z1] = s[9]; return { ...near((x0 + x1) / 2, (z0 + z1) / 2), L: Math.hypot(x1 - x0, z1 - z0) }; });
   const inGrid = (g) => { const x1 = g.x0 + g.nx * g.cell, z1 = g.z0 + g.nz * g.cell; for (let i = 0; i < T.N; i++) if (T.px[i] < g.x0 + 300 || T.px[i] > x1 - 300 || T.pz[i] < g.z0 + 300 || T.pz[i] > z1 - 300) return false; return true; };
-  check('scenery: terrain and land cover 300 m and more round the whole track; 2 grandstands (SKELLERUP, HÅRUP); the sand (5 or more outlines), 3 burial mounds 2-3 m high (one by barrow corner, within 60 m of the road), buildings and fences',
-    inGrid(def.dem) && inGrid(def.lc) && def.stands.length === 2 && def.stands.map(s => s[7]).join() === 'SKELLERUP,HÅRUP' && sk.sand.length >= 5 && sk.sand.every(p => p.length >= 8)
+  check('scenery: terrain and land cover 300 m and more round the whole track; the 6 small OSM grandstands 11.9 m long at their real places, two by the double left and four before the grandstand corner; the sand (5 or more outlines), 3 burial mounds 2-3 m high (one by barrow corner, within 60 m of the road), buildings and fences',
+    inGrid(def.dem) && inGrid(def.lc) && def.stands.length === 6 && tr.every(q => Math.abs(q.L - 11.9) < 0.2 && q.off > 30 && q.off < 46) && tr.filter(q => q.d > 200 && q.d < 235).length === 2 && tr.filter(q => q.d > 520 && q.d < 610).length === 4 && sk.sand.length >= 5 && sk.sand.every(p => p.length >= 8)
       && sk.mounds.length === 3 && mounds.every(m => m.h >= 2 && m.h <= 3) && !!byCorner && sk.bld.length / 6 >= 8 && sk.fence.length >= 8,
     `${sk.sand.length} sand outlines, mounds ${mounds.map(m => Math.round(m.off) + ' m off at ' + Math.round(m.d) + ' m').join(', ')}, ${sk.bld.length / 6} buildings, ${sk.fence.length} fences`);
 }
@@ -97,6 +98,60 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   check('off the lap: over 1.2 km of the circuit\'s own asphalt inside it (at least 8 of its pieces join the lap), over 1 km of dirt tracks and paths and 2 km of fences within 63 m of the road, none through a building or a mound; the gate on the side road',
     L[0] > 1200 && ends >= 8 && L[1] > 1000 && L[2] > 2000 && far(sk.poti.map(q => q[2])) < 63 && far(sk.fence) < 63 && !hit.length && sk.vrata.length === 1 && def.stranske.length > 0 && near(gx, gz).off < 40,
     `asphalt ${Math.round(L[0])} m (${ends} pieces join), dirt ${Math.round(L[1])} m, fences ${Math.round(L[2])} m, through buildings or mounds: ${hit.length}`);
+}
+const pts2 = (p) => { const o = []; for (let k = 0; k < p.length; k += 2) o.push([p[k], p[k + 1]]); return o; };
+// 5c. the surroundings (OSM too): the four car parks clear of the road, the mast 160 m off, the row of trees, the mown lawns, the seven buildings added; farther off
+// the metal wall going on where js/world-realizem13.js's one ends, the paddock's fences and roads, the fields beyond the woods, none on the road
+{
+  const sk = def.sk, area = (p) => { let a = 0; for (let k = 0; k < p.length; k += 2) { const j = (k + 2) % p.length; a += p[k] * p[j + 1] - p[j] * p[k + 1]; } return Math.abs(a) / 2; };
+  const A = sk.park.reduce((a, p) => a + area(p), 0), off = Math.min(...sk.park.flatMap(p => pts2(p).map(([x, z]) => near(x, z).off))), m = near(...sk.jambor.flat());
+  check('the surroundings: 4 car parks of 2.5-2.8 ha together, none on the road; the lattice mast 150-170 m off; a row of trees, over 20 mown lawns, 7 buildings more',
+    sk.park.length === 4 && A > 25000 && A < 28000 && off > 14 && m.off > 150 && m.off < 170 && sk.drevored.length === 1 && sk.trava.length > 20 && sk.hise.length === 42,
+    `${Math.round(A)} m2, ${off.toFixed(0)} m from the road's middle, mast ${m.off.toFixed(0)} m off at ${Math.round(m.d)} m, ${sk.trava.length} lawns`);
+  const len = (p) => { let a = 0; for (let k = 2; k < p.length; k += 2) a += Math.hypot(p[k] - p[k - 2], p[k + 1] - p[k - 1]); return a; }, sum = (l) => l.reduce((a, p) => a + len(p), 0), min = (l) => Math.min(...l.flatMap(p => pts2(p).map(([x, z]) => near(x, z).off)));
+  const W = sk.zid[0], C = sk.ceste.map(q => q[2]), D = [min(sk.zid), min(sk.fence2), min(C), min(sk.njive)], F = sk.njive.reduce((a, p) => a + area(p), 0) / 1e4;
+  check('farther off: the metal wall\'s other 110-130 m, over 500 m of fences and over 300 m of roads round the paddock and the car parks, over 10 ha of fields; the wall, the fences and the fields over 40 m from the road\'s middle, the roads clear of the barriers (over 20 m)',
+    sk.zid.length === 1 && len(W) > 110 && len(W) < 130 && sum(sk.fence2) > 500 && sum(C) > 300 && F > 10 && Math.min(D[0], D[1], D[3]) > 40 && D[2] > 20,
+    `wall ${Math.round(len(W))} m, fences ${Math.round(sum(sk.fence2))} m, roads ${Math.round(sum(C))} m, fields ${F.toFixed(1)} ha; the nearest ${D.map(d => d.toFixed(0)).join(', ')} m off`);
+}
+// 5d. the heath (OSM natural=heath) and what the world plants on it: three outlines, the nearest 10-40 m from the road's middle, none reaching the asphalt; the heather, the plantations' floor
+// and the young trees at their edge in js/world-silkeborg.js, each on random draws of its own (the trees that stood before stay where they are), no flowers in the winter
+{
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../js/world-silkeborg.js'), 'utf8'), R = def.sk.resa, off = R.map(p => Math.min(...pts2(p).map(([x, z]) => near(x, z).off))), seeds = [...src.matchAll(/\brng\((\d+)\)/g)].map(m => m[1]);
+  check('the heath: 3 outlines, the nearest 10-40 m from the road\'s middle, none on the road; the heather, the forest floor and the young trees on their own random draws, no flowers in the winter',
+    R.length === 3 && Math.min(...off) > 10 && Math.min(...off) < 40 && /function heather\(/.test(src) && /winter \? 0 : resaCvet/.test(src) && /IGLICE/.test(src) && ['9137', '4421'].every(s => seeds.filter(q => q === s).length === 1),
+    `${off.map(o => o.toFixed(0)).join(', ')} m off, seeds ${seeds.join(', ')}`);
+}
+// 5e. the sand traps are drawn on OSM's outlines (sandStrips of js/world-silkeborg.js): clear of the asphalt and the barrier, grass before or behind them, no sand on a good part of
+// the run-offs (OSM has none there); the grip stays the run-off's flags' (no def.traps: that would change the physics)
+{
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../js/world-silkeborg.js'), 'utf8'), a = src.indexOf('  const inPoly ='), b = src.indexOf('  function sandTraps(');
+  const strips = new Function(src.slice(a, b) + '; return sandStrips;')(); let bad = 0, sandW = 0, roW = 0, m = 0, roS = 0, bare = 0, step = 0;
+  for (const side of [-1, 1]) {
+    const E = strips(T, side), bar = side > 0 ? T.br : T.bl, flag = side > 0 ? T.gravR : T.gravL;
+    E.forEach((q, i) => {
+      if (q) { if (!(q[0] > T.w && q[1] > q[0] && q[1] < bar[i])) bad++; m += T.ds; const n = E[(i + 1) % T.N]; if (n) step = Math.max(step, Math.abs((n[0] + n[1] - q[0] - q[1]) / 2)); }
+      if (flag[i]) { roS++; roW += bar[i] - T.w; if (q) sandW += q[1] - q[0]; else bare++; }
+    });
+  }
+  check('the sand traps: on OSM\'s outlines, clear of the asphalt and the barrier, 15-60 % of the run-offs\' ground, their middle moving under 2.5 m from sample to sample; a part of the run-offs without sand; the flags of the grip as they were',
+    !bad && m > 700 && sandW / roW > 0.15 && sandW / roW < 0.6 && bare > 0 && step < 2.5 && !def.traps,
+    `${Math.round(m)} m of traps, ${(sandW / roW * 100).toFixed(0)} % of the run-offs' ground, ${(bare / roS * 100).toFixed(0)} % of their length without sand, step ${step.toFixed(2)} m, ds ${T.ds.toFixed(2)}, bad ${bad}`);
+}
+// 5f. how the strips and the tufts look from the car: no slivers, no cut or kinked edges, the shared files' grass and flowers off the sand, their cones drawn as blades, the asphalt off the lap up to the road's edge
+{
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../js/world-silkeborg.js'), 'utf8'), a = src.indexOf('  const inPoly ='), b = src.indexOf('  function sandTraps(');
+  const strips = new Function(src.slice(a, b) + '; return sandStrips;')(); let short = 1e9, thin = 1e9, tip = 0, kink = 0;
+  for (const side of [-1, 1]) {
+    const E = strips(T, side), N = T.N;
+    for (let i = 0; i < N; i++) if (E[i] && !E[(i - 1 + N) % N]) {
+      let n = 0, W = 0; while (n < N && E[(i + n) % N]) { const q = E[(i + n) % N], p = E[(i + n - 1 + N) % N]; W = Math.max(W, q[1] - q[0]); if (p && n > 9 && E[(i + n + 9) % N]) kink = Math.max(kink, Math.abs(q[0] - p[0])); n++; }
+      short = Math.min(short, n * T.ds); thin = Math.min(thin, W); for (const j of [i, (i + n - 1) % N]) tip = Math.max(tip, (E[j][1] - E[j][0]) / W);
+    }
+  }
+  check('the strips of sand: none under 14 m long or 1.5 m wide, their ends at most 0.7 of the width, the inner edge moving under 0.8 m from sample to sample between the ends; the shared tufts off the sand and drawn as blades, put back after the build',
+    short >= 14 && thin >= 1.5 && tip <= 0.7 && kink < 0.8 && /API\.skSand = \(x, z\) => onStrip/.test(src) && /ctx\.out\.cestaKrogi/.test(src) && /finally \{ BT\.snop = s0; BT\.bush = b0; \}/.test(src),
+    `shortest ${short.toFixed(0)} m, narrowest ${thin.toFixed(1)} m, ends ${tip.toFixed(2)}, inner edge ${kink.toFixed(2)} m`);
 }
 // 6. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md)
 const race = (rain) => {
