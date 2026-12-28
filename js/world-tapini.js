@@ -148,6 +148,7 @@
     API.ownRnd(() => { for (const t of by.values()) t.addTo(root, true); if (API.treeLod) { API.treeLod(root, out, mat); out.treeLod = (out.treeLod || 0) + lod0; } });
   }
   let onSlopeT = () => false;   // (the half-overgrown slope at 472-560 m keeps its young growth only: set by rob())
+  API.sync.push(() => { onSlopeT = () => false; });   // (the last build's holds that whole world)
 
   World.ext.tapini = (scene, tex, opts) => World.gore.build(scene, tex, opts, {
     seed: 505, snow: 'none',

@@ -21,6 +21,7 @@
   } = API;
   let T, LOD;   // (World's, for the build under way)
   API.sync.push(() => { ({ T, LOD } = API); });
+  const markFar = (w, t, o, sc) => World.perfMesta.mark(w, t, o, sc, 300);   // (made here and not in the build: js/perf-mesta.js keeps it, and one made in the build keeps that whole world with it, 490 MB)
   const LAKE = 0;   // the lake's and the Limmat's level: the track's heights are metres above the lake (405.9 m)
 
   // ---- the street's life: where the small things stand, from OpenStreetMap ((c) OpenStreetMap contributors, ODbL; read on 26. 12. 2026), in decimetres.
@@ -2757,7 +2758,7 @@
     crowdFinish(CR, root, out);
     out.stats = { life, patches: nPatch, flags: nFlag, relief: { roofs: nKit, onRoofs: nTop, walls: nRel, bay: nBay, balconies: nBalc, awnings: nAwn, rounded: nRound }, bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, pavement: nVs, trees: nTrees, treeKinds: nTrK, osmCrowns: nOsmCrown, lcTrees: nLcT, streetTrees: nStreetT, lowTrees: nLowT, buildings: nBld, realRoofs: nRf, joined: nJoin, movedBack: nRfB, dormerCheeks: nCheek, dormerFronts: nFrontD, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), roofsCut: nPolyR, roofsFit: nFitR, flatOutline: nFlatP, landmarks: nMark, markParts: nPart, gableWindows: nEnd, atticWindows: nAttW, farHouses: nFar, benches: nBench, fountains: nFount, hungLamps: nHang, wallLamps: nWallL, signals: nSig, bollards: nBoll, bikeStands: nBike, platforms: nPlat, bins: nBin, postBoxes: nPost, signs: nSign, hydrants: nHyd, barriers: nBarr, quays: nQuay, streets: nStreet, tramRails: nTramS, sideCross: nCrossS, portals: nPortal, footways: nFoot, pedAreas: nPed, sideWires: nWireS, sideLines: nLineS, sideKerbs: nKerbS, sideLamps: SDL.length, sideTrees: nSideT, boats: nBoat, poles: nPole, fans: nFans, facades: { styles: nSty, osmColour: nCol, osmLevels: nLv, osmRoofColour: nRc, osmRoofLevels: nRl, osmRoofMaterial: nRm, roofCover: nTk, dormers: nDorm, arcadeWalls: nArc } };   // (read by the tests)
     out.stats.lapMeshes = lapOrder(root, ORD);
-    if (World.perfMesta) World.perfMesta.BY.zurich = (w, t, o, sc) => World.perfMesta.mark(w, t, o, sc, 300);   // (only the stretch in view)
+    if (World.perfMesta) World.perfMesta.BY.zurich = markFar;   // (only the stretch in view)
     return out;
   }
 
