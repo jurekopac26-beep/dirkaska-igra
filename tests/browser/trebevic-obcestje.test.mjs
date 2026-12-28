@@ -32,7 +32,8 @@ async function world(on, sw = {}) {
 }
 try {
   const OLD = { gozd: false, grafiti: false, poti: false };
-  const [q, z, b, oq, oz] = await Promise.all([world(true), world(false), world(true, { poti: false }), world(true, OLD), world(false, OLD)]), s = q.st || {};
+  // (one page after another: five at once share the processor, and on GitHub's machine none was loaded in time)
+  const q = await world(true), z = await world(false), b = await world(true, { poti: false }), oq = await world(true, OLD), oz = await world(false, OLD), s = q.st || {};
   T.check('built: over 600 m of the old bobsleigh track in at least 8 pieces, two ruined start houses, the car park with a car or more, the scree, 19 small things', s.bobM > 600 && s.runs >= 8 && s.houses === 2 && s.lots === 1 && s.cars >= 1 && s.scree === 1 && s.items === 19, JSON.stringify(q));
   T.check('the third phase: the second car park\'s gravel, the footbridge (over 20 m, its deck at most 1.5 m above the ground), the rail on the left at 1454-1754 m', s.lot2 > 100 && s.brvM > 20 && s.brvUp <= 1.5 && s.fence >= 150 && q.kinds.every(k => k === 0) && z.kinds.every(k => k === -1), JSON.stringify([s.lot2, s.brvM, s.brvUp, s.fence, q.kinds, z.kinds]));
   T.check('the barrier\'s line and the road\'s heights the same with and without it', q.edge === z.edge, `${q.edge} / ${z.edge}`);

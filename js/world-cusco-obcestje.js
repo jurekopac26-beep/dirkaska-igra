@@ -312,6 +312,7 @@
       ctx.root.add(m); st.meshes++;
     }
   }
+  API.sync.push(() => { CO.tla = null; });   // (from lay: the last build's holds that whole world)
 
   // the hedges: a tube of the cross-section every 1.5 m (wider at the corners), its foot in the ground (in the ditch over the verge);
   // left out where it would stand inside the barrier line, in a building or on a car park, closed with a lid where it stops
