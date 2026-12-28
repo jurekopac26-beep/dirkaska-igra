@@ -88,7 +88,7 @@ Hitrost stanja ac69c13 proti `main` 88f007878 (28. 12., razmerje časa slike pri
 | 1560 m | 1,03 / 1,03 | 1,03 / 1,04 | 1,04 / 1,05 | 1,04 / 1,07 |
 | cela proga na 100 m, najvišje | 1,04 (100 m, dež) | 1,05 (100 m, suho) | 1,06 (200 m, suho) | 1,09 (200 m, dež) |
 
-NIZKA najvišje 1,03, SREDNJA 0,98 (cela proga na 300 m). Na telefonu ni merjeno.
+NIZKA (»Normalno«, polne sence) najvišje 1,03, SREDNJA 0,98 (cela proga na 300 m). Druge nastavitve na 100, 200, 460, 960 in 1560 m: SREDNJA najvišje 1,10 (»Normalno« in cenejše sence, 460 m, dež). **NIZKA s cenejšimi sencami je nad mejo**: 1,12 (460 m), z »Normalno« 1,10–1,14 suho in do 1,17 v dežju (100, 200 in 460 m); še ni popravljeno. Na telefonu ni merjeno.
 
 **Videz, krog 5: materiali od blizu (28. 12. 2026, čaka neodvisni pregled in uporabnikov »ok«)**: bankina in nanos ob asfaltu imata zrno drobirja z oglatimi kamni (3–17 cm), osvetljenimi s smeri dnevnega sonca; rob asfalta je kamnit in oster namesto zamegljen. Kamni so narisani v eni novi teksturi 512×512 (`rubble`, `GT.g` v `js/world-ghoufi.js`), ki v senčilniku nadomesti dosedanje branje, zato je branj na piksel enako in ni novih mrež ali klicev. Bankina ob počivališču prehaja v njegov bledi gramoz (barve oglišč), listi grmov na senčni strani niso več črni, sence najmanjših grmičev so svetlejše. Velikost in gostota kamenja sta domneva; novih virov ni. Splošna barva tal (308/309) je nespremenjena in ostaja odprta.
 
