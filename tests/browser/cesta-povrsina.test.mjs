@@ -19,13 +19,13 @@ import { serve, launch, openGame, checker } from './lib.mjs';
 const T = checker('the road\'s surface');
 const srv = await serve(), browser = await launch();
 const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', detail: 'high', shadows: 1, camera: 'chase' }, { width: 640, height: 360 });
-// a track's world built for the look alone (no race): what each of its materials took
-const build = (id, brez) => page.evaluate(async ([id, brez]) => {
+// a track's world built for the look alone (no race): what each of its materials took (the highest level of detail; `nizka`: the lowest, which keeps the old road)
+const build = (id, brez, nizka) => page.evaluate(async ([id, brez, nizka]) => {
   const C = World.cesta, had = Object.prototype.hasOwnProperty.call(C.PROGE, id), keep = C.PROGE[id];
   if (typeof NaloziPodatke !== 'undefined' && !NaloziPodatke.nalozeno(id)) await NaloziPodatke.nalozi(id);
   if (brez) C.PROGE[id] = null;
   try {
-    const t = new Core.Track(Core.TRACKS.find(d => d.id === id)), W = Render.buildWorld(t, 0.8, 0), A = W.asphaltMat;
+    const t = new Core.Track(Core.TRACKS.find(d => d.id === id)), W = Render.buildWorld(t, 0.8, nizka ? 0 : 2), A = W.asphaltMat;
     window.__t = t;
     const r = { cesta: W.cesta || null, meshes: 0, verts: 0, road: 0, paint: 0, cq: 0, cqLook: 0, both: 0, marks: 0, prod: 0, prodAt: 0, tla: 0, tlaCesta: 0, lastna: 0, prehod: W.prehod ? Math.max(...W.prehod.W[0], ...W.prehod.W[1]) : null, beton: null, raz: null, dirka: null, olje: null, key: null, dez: null }, seen = new Set();
     const U = W.cestaMat && W.cestaMat.userData.ceU;
@@ -47,7 +47,7 @@ const build = (id, brez) => page.evaluate(async ([id, brez]) => {
     r.phong = !!(A && A.isMeshPhongMaterial); r.mak = !!(A && A.userData.cqLook);
     return r;
   } finally { if (brez) { if (had) C.PROGE[id] = keep; else delete C.PROGE[id]; } }
-}, [id, !!brez]);
+}, [id, !!brez, !!nizka]);
 // changes for diff(): no water standing on the road of the kind k (the puddles' own share; the film of water between them stays), and one
 // number of the gravel layer's uniform `u` on every material of the world
 const BREZ_LUZ = (k) => `const u = X.K.${k}.uT.value, w = u.w; u.w = 0; return () => { u.w = w; };`;
@@ -188,12 +188,18 @@ try {
     const r = await build(id);
     T.check(id + ': none of the new grain, film, cracks, gravel layer or edge', r.cq === 0 && r.cqLook === 0 && r.raz === null && r.prod === 0 && r.prodAt === 0 && r.prehod === null && r.tla === 0 && r.lastna === 0, JSON.stringify(r).slice(0, 320));
   }
+
+  console.log('-- NIZKA: a phone keeps the road as it was, with the dry grain alone');
+  for (const id of ['izoard', 'zandvoort', 'luanda']) {
+    const r = await build(id, false, true);
+    T.check(id + ': no cracks, no verge, no layer of gravel, and no second film of water', r.cq > 0 && r.cqLook === 0 && !r.raz && r.prehod === null && r.tla === 0 && r.lastna === 0 && r.prodAt === 0 && r.both === 0, JSON.stringify(r).slice(0, 320));
+  }
   const p = await bad();
   T.check('every shader compiled', p === '', p);
 
   console.log('-- winter: the rain falls as snow (a race on Katu in the rain, its world built in the winter)');
   // (a page of its own: openGame writes the settings anew at every load)
-  const z = await openGame(browser, srv.base + '/index.html?proga=katu&t=0.5&vreme=dez', { quality: 'normal', detail: 'low', camera: 'chase', season: 'winter' }, { width: 480, height: 270 });
+  const z = await openGame(browser, srv.base + '/index.html?proga=katu&t=0.5&vreme=dez', { quality: 'normal', detail: 'high', camera: 'chase', season: 'winter' }, { width: 480, height: 270 });
   await z.page.waitForFunction(() => window.__game.quick && window.__game.quick.done, null, { timeout: 120000 });
   // what the layer is told in the frames drawn now: the water on the road, the rain, the gravel's grain and its pools
   const now = (sea) => z.page.evaluate(async (sea) => {
