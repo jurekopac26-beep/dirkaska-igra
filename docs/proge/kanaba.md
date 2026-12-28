@@ -305,3 +305,14 @@ Merjeno proti `main` 35b6786, izmenično, riše samo ena stran, kamera za avtom,
 | 4900 m | 103 → 82 ×0,79 | 105 → 81 ×0,77 | 125 → 100 ×0,80 | 123 → 97 ×0,79 | 137 → 120 ×0,88 | 133 → 115 ×0,86 |
 
 Ostaja: vulkanov v daljavi kamera za avtom ne pokaže; rjav trikotnik pri 2400 m in lom ograje pri 4350 m sta tudi na `main`.
+
+### Krog 5: materiali od blizu (28. 12. 2026, veja `proge/kanaba-videz5-2712`)
+
+- **Hiše ob cesti niso več narisane dvakrat** (napaka od kroga 2): skupni graditelj je na istem tlorisu narisal še svojo hišo, njena gladka streha pa je zakrila našo pločevino. Hiše do 45 m od ceste zdaj vzamemo s seznama, preden graditelj začne (`LK.pre`). Tlorisi so nespremenjeni.
+- **Hiše**: valovita pločevina z rjo in stiki plošč, omet s sledmi dežja in odpadlimi krpami, spodnja stran napušča.
+- **Tla**: rdeča zemlja z reliefom in kamenjem; v dežju potemni. Trava ob robu bere dve teksturi namesto štirih.
+- **Oporni zid** iz lomljenca ob vkopu (`kanabaZid`).
+- **Oddaljeno drevje**: krošnje evkaliptov so nepravilnih oblik, ob hišah pa dlje ostanejo podrobne.
+- **Približki, ne po viru**: barve strehe in ometa po posameznih hišah, razpored rje in krp, lega in videz opornega zidu. Viri prostorskih podatkov so isti kot v krogu 4 (OpenStreetMap, javni višinski model, WorldCover, Sentinel-2).
+
+Meritve: v oddaji na #2308.
