@@ -44,7 +44,7 @@ var VRSTE_DATA = {
     portomoniz: { f141v279: 'datlja', f105v66: 'evkalipt', f85v54: 'listavec', f39v28: 'listavec', f36v108: null },
     rastro: { f68v52: ['h', 22, 'tropsko', 'velikan'], f88v176: 'palma', f82v166: 'praprot', f114v342: 'araukarija' },
     riohondo: { f414v280: 'akacija', f48v40: 'akacija', f410v232: 'listavec', f46v38: 'listavec', f20v12: 'grm' },
-    sakhir: { f117v351: 'datlja', f32v96: 'datlja', f248v142: 'listavec', f26v78: 'listavec', f40v120: null },
+    sakhir: { f157v471: null, f288v166: null, f49v147: null, f32v96: null, f26v26: null, f14v42: null },
     santoantao: { f48v40: 'cipresa', f88v64: 'evkalipt', f74v66: 'akacija', f112v224: 'agava' },
     seoul: { f37v35: 'bor', f22v22: 'bor', f40v32: 'hrast', f14v12: 'hrast' },
     sepang: { f145v435: 'datlja', f333v395: 'tropsko', f64v192: 'datlja', f30v90: ['h', 3, null, 'datlja'], f58v58: 'tropsko', f40v38: 'tropsko', f26v26: 'tropsko' },
