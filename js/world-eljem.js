@@ -269,9 +269,9 @@
   // uSen, uSenR: the soft shade at the foot of the houses and under the crowns (ejSenca), its place on the ground [x0, z0, 1 / width, 1 / depth]
   // What changes slowly (the large blotches, the dust) is worked out once at the vertices when the track is built (dodajMesaj), the grain is read once a pixel, the parcels
   // and the shade only where there are any; polno (not on the lowest tier): the furrows wander and the fields have their own slow blotches, from the vertices too (28. 12. 2026)
-  // (eS: under the warm sun the soil's hue is held to what Sentinel-2 measured, July to October: greyer in the town, a redder brown on the fields; under the rain's
-  // neutral light the colours stay as they are; docs/proge/eljem.md, round 6)
-  function ejTlaMat(tex, par, smer, uSen, uSenR, polno, ostro, njive = true, senca = true) {   // (the lowest tier's picture has no such yellow cast: a weaker hold there, round 7)
+  // (eS: under the warm sun the soil's hue is held between Sentinel-2's grey (July to October) and the warmer sand of the open photographs, under the rain's neutral light
+  // it is warmed a little: the user, 28. 12. 2026: the new look with warmer colours; docs/proge/eljem.md, round 8)
+  function ejTlaMat(tex, par, smer, uSen, uSenR, polno, ostro, njive = true, senca = true) {
     const m = new THREE.MeshLambertMaterial({ vertexColors: true });
     m.customProgramCacheKey = () => 'ejTla' + [polno, ostro, njive, senca].map(Number).join('');
     m.onBeforeCompile = (sh) => {
@@ -283,7 +283,7 @@
     vEjB = vec4(aMix.x, aMix.y * 2.2 - 0.6, mix(0.96 - aMix.z, 1.2, eFar), 1.0 - smoothstep(25.0, 75.0, -mvPosition.z));
     vEjL = aLisa;
 #if NUM_DIR_LIGHTS > 0
-    { vec3 eS = directionalLights[0].color; vColor.rgb *= mix(vec3(1.0), ${polno ? 'vec3(0.885, 0.97, 1.13)' : 'vec3(0.98, 0.99, 1.02)'}, smoothstep(1.02, 1.2, eS.r / max(eS.b, 0.01))); }
+    { vec3 eS = directionalLights[0].color; vColor.rgb *= mix(vec3(1.03, 1.0, 0.93), ${polno ? 'vec3(1.0, 1.0, 0.96)' : 'vec3(1.02, 1.0, 0.97)'}, smoothstep(1.02, 1.2, eS.r / max(eS.b, 0.01))); }
 #endif
     vEjQ = vec4(dot(eW, uEjR.xy), dot(eW, vec2(-uEjR.y, uEjR.x)), 0.52 * (1.0 - 0.6 * eFar), 1.0 - aMix.w * 0.5);
   }`);
@@ -294,12 +294,12 @@ ${njive ? `    if (vEjB.x > 0.01) {
       vec2 eQ = vEjQ.xy; float eRow = floor(eQ.y / uEjR.w); eQ.x += uEjR.z * fract(eRow * 0.382);
       vec2 eI = floor(eQ / uEjR.zw), eF = eQ - eI * uEjR.zw; vec4 eP = texture2D(uEjP, (mod(eI, 32.0) + 0.5) / 32.0); float eB = ${polno ? 'vEjL' : '0.0'};
       vec2 eE = min(eF, uEjR.zw - eF); float eBd = 1.0 - clamp((min(eE.x, eE.y) + eH * 1.6 - 0.7) * 0.83, 0.0, 1.0), eK = vEjB.x * (1.0 - eBd);
-      c *= mix(vec3(1.0), mix(vec3(1.0), vec3(0.79, 0.765, 0.765), eP.r) * (0.88 + 0.24 * eP.b), eK) * (1.0 + eB * 0.2);
+      c *= mix(vec3(1.0), mix(vec3(1.0), vec3(0.8, 0.77, 0.765), eP.r) * (0.88 + 0.24 * eP.b), eK) * (1.0 + eB * 0.2);
       c *= 1.0 + eK * eP.r * vEjB.w * (cos((mix(eF.y, eF.x, eP.g) + eH * 0.55 + eB * 0.45) * 8.976) * 0.5 - 0.05) * 0.3;
       eG += vEjB.x * (eP.a * 0.35 + eBd * 0.6);
     }` : ''}
     c = mix(c, vec3(0.55, 0.5, 0.43) * (0.5 + 0.8 * eA.b), clamp((eG - 0.45) * 3.33, 0.0, 1.0) * clamp((eA.b - 0.12) * 4.35, 0.0, 1.0) * 0.85 * vEjQ.w);
-    c = mix(c, vec3(0.64, 0.59, 0.56) * (0.42 + 0.88 * eA.g), clamp((eA.a - vEjB.z) * 12.5, 0.0, 1.0) * vEjQ.w);
+    c = mix(c, vec3(0.67, 0.6, 0.52) * (0.42 + 0.88 * eA.g), clamp((eA.a - vEjB.z) * 12.5, 0.0, 1.0) * vEjQ.w);
 ${senca ? `    if (vEjA.z > 0.0 && vEjA.z < 1.0 && vEjA.w > 0.0 && vEjA.w < 1.0) c *= vec3(1.0) - texture2D(uEjS, vEjA.zw).r * (0.8 + 0.4 * eA.r) * vec3(0.6, 0.63, 0.65);` : ''}
     diffuseColor.rgb = c;
   }`);
@@ -454,7 +454,7 @@ ${senca ? `    if (vEjA.z > 0.0 && vEjA.z < 1.0 && vEjA.w > 0.0 && vEjA.w < 1.0)
     // the shader's mix at a place: dd metres beyond the barrier, e metres from the asphalt's edge
     const mesaj = (x, z, dd, e) => { const me = mesto(x, z), fo = nrLCf(x, z, 1), n = P.n2(x, z), pr = 1 - sstep(1, 9, dd); return [(1 - me) * sstep(1.5, 7, dd) * (1 - fo * 0.6), lerp(0.16 + 0.5 * n + pr * 0.16, 0.04 + 0.26 * n, me), clamp(0.2 + 0.22 * P.n4(x, z) + pr * 0.22 + me * 0.1 + sstep(3, 0.4, e) * 0.35, 0, 1), sstep(2.6, 0.1, e)]; };
     // the blotches and the dust into the vertex's colour, the field's edge and the grass (as (v + 0.6) / 2.2) into the mix, once
-    const DUST = [0.67, 0.595, 0.52], lise = (col, k, v, x, z) => {
+    const DUST = [0.69, 0.6, 0.49], lise = (col, k, v, x, z) => {
       const I = tlaT.image, N = I.width, c = (q) => ((Math.floor(q * N) % N) + N) % N, b = I.data[(c(x * 0.0213 + 0.37) * N + c(z * 0.0213 + 0.37)) * 4] / 255 - 0.5, t = clamp((clamp(v[0], 0, 1) + b * 0.5 - 0.35) / 0.3, 0, 1), w = clamp(v[3], 0, 1) * 0.5;
       v[0] = t * t * (3 - 2 * t); v[1] = (clamp(v[1], 0, 1) + b * 1.1 + 0.6) / 2.2;
       if (col) { const m = (1 + b * lerp(0.42, 0.34, v[0])) * (1 - w); col.setXYZ(k, col.getX(k) * m + DUST[0] * w, col.getY(k) * m + DUST[1] * w, col.getZ(k) * m + DUST[2] * w); }
@@ -874,6 +874,7 @@ ${senca ? `    if (vEjA.z > 0.0 && vEjA.z < 1.0 && vEjA.w > 0.0 && vEjA.w < 1.0)
     };
     pMat.onBeforeCompile = tMat.onBeforeCompile; tMat.customProgramCacheKey = pMat.customProgramCacheKey = () => 'ejTreeWind';
     const TK = [0, 1, 2, 3, 4].map(k => new IChunks(ejTreeGeo(k), k ? tMat : pMat, k ? 256 : 64)), dalj = !(API.LOD && API.LOD.tier === 0);
+    tMat.userData.noVz = pMat.userData.noVz = true;   // (never a ground to drive on: js/vzmetenje.js)
     let nTrees = 0;
     const NEAR = 60;
     const plant = (sp, x, z, hgt, wid, c) => {   // sp: 0 palm, 1 olive, 2 old olive, 3 a bush (sunk)
@@ -905,21 +906,29 @@ ${senca ? `    if (vEjA.z > 0.0 && vEjA.z < 1.0 && vEjA.w > 0.0 && vEjA.w < 1.0)
           plant(sp, x, z, hgt, wid, col);
         }
       }
-      // the olive groves of the open plain, row by row in their parcels (PAR: 6 x 4 trees 24 m apart in 144 x 96 m, a fifth of the places empty; over the whole plain about
-      // 4 a hectare, as the canopy height map has them) and loose old trees on the fallow; none on the ploughed land and the stubble
       const oljka = (x, z, old) => {
         if (nrDist(x, z) > NEAR || nrLC(x, z) !== 0) return;
         const hq = crH(x, z, 25), hgt = old ? 4.2 + hq * 1.8 : 3.4 + hq * 2.2, wid = hgt * (old ? 1.35 : 1.1), nn = nrNear(x, z), cv = 0.86 + crH(x, z, 27) * 0.28;
         if ((nn.i >= 0 && nn.dd < 3 + wid * 0.3) || excluded(x, z) || naPl(x, z) || seaD(x, z) > -2 || inFort(x, z, 6)) return;
         plant(old ? 2 : 1, x, z, hgt, wid, [cv * (0.95 + hq * 0.1), cv, cv * 0.98]); };
+      // the olives beside the road as they stood before the parcels (the user, 28. 12. 2026: »drevesa ob cesti nazaj«): on every parcel without a grove of its own the
+      // same places, a sixth of a 20 m grid (about 4 a hectare: the canopy height map has 3-7 crowns)
+      for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
+        if (!G.on[tj * G.ntx + ti]) continue;
+        const xa = G.x0 + ti * Lt, za = G.z0 + tj * Lt;
+        for (let zz = Math.ceil(za / 20) * 20; zz < za + Lt; zz += 20) for (let xx = Math.ceil(xa / 20) * 20; xx < xa + Lt; xx += 20) {
+          if (crH(xx, zz, 24) > 0.16) continue;
+          const x = xx + (crH(xx, zz, 22) - 0.5) * 2.4, z = zz + (crH(xx, zz, 23) - 0.5) * 2.4; if (PAR.pri(x, z).k) oljka(x, z, crH(x, z, 26) > 0.75); }
+      }
+      // the olive groves of the open plain, row by row in their parcels (PAR: 6 x 4 trees 24 m apart in 144 x 96 m, a fifth of the places empty)
       const kot = [0, 1, 2, 3].map(k => [G.x0 + (k & 1) * G.ntx * Lt, G.z0 + (k >> 1) * G.ntz * Lt]), U = kot.map(([x, z]) => x * PAR.c + z * PAR.q), V = kot.map(([x, z]) => z * PAR.c - x * PAR.q);
       for (let j = Math.floor(Math.min(...V) / PAR.B); j * PAR.B < Math.max(...V); j++) for (let i = Math.floor(Math.min(...U) / PAR.A) - 1; i * PAR.A < Math.max(...U) + PAR.A; i++) {
-        const [mx, mz] = PAR.nazaj(i, j, PAR.A / 2, PAR.B / 2); if (nrDist(mx, mz) > NEAR + 90) continue;
-        const k = PAR.pri(mx, mz).k, stara = crH(i, j, 81) > 0.6; if (k !== 0 && k !== 3) continue;
+        const [mx, mz] = PAR.nazaj(i, j, PAR.A / 2, PAR.B / 2); if (nrDist(mx, mz) > NEAR + 90 || PAR.pri(mx, mz).k) continue;
+        const stara = crH(i, j, 81) > 0.6;
         for (let b = 0; b < 4; b++) for (let a = 0; a < 6; a++) {
-          if (crH(i * 6 + a, j * 4 + b, 82) > (k ? 0.2 : 0.8)) continue;
-          const r = k ? 18 : 1.6, [x, z] = PAR.nazaj(i, j, 12 + 24 * a + (crH(i * 6 + a, j * 4 + b, 83) - 0.5) * r, 12 + 24 * b + (crH(i * 6 + a, j * 4 + b, 84) - 0.5) * r);
-          oljka(x, z, k === 3 || stara !== (crH(i * 6 + a, j * 4 + b, 85) > 0.85)); }
+          if (crH(i * 6 + a, j * 4 + b, 82) > 0.8) continue;
+          const r = 1.6, [x, z] = PAR.nazaj(i, j, 12 + 24 * a + (crH(i * 6 + a, j * 4 + b, 83) - 0.5) * r, 12 + 24 * b + (crH(i * 6 + a, j * 4 + b, 84) - 0.5) * r);
+          oljka(x, z, stara !== (crH(i * 6 + a, j * 4 + b, 85) > 0.85)); }
       }
       for (const [x, z] of LD.trees) {   // OSM's single trees (palms and olives in the town)
         const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 2.5) continue; if (excluded(x, z)) continue;
