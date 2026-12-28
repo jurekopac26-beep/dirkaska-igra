@@ -184,3 +184,71 @@ Lega, širina in prekinitve črte, os, širine, tla in drevesa so nespremenjeni.
 Ostane: zbiralniki vode na strehah, barvani robniki in svetilke (vira za to cesto ni); nadstrešek OSM 1482048866 (1224 m, 53 m levo) je narisan kot zaprta hiša; stavba OSM 543451531 (488 m, 36 m desno) ima v viru 12 nadstropij na 4 × 2,5 m, verjetno napaka vira.
 
 Viri (samo dejstva): [Road Design Manual, Part 5b](https://transport.go.ke/sites/default/files/2023-07/Part%205b%20-%20Road%20Markings.pdf), © avtorji OpenStreetMap (ODbL).
+
+## Videz, četrti krog (26. 12. 2026)
+
+| Razlika | Vir | Popravek |
+|---|---|---|
+| okna starega mesta brez polken | World Architecture: v starem mestu lesena okna s polkni, apneni omet | lesena polkna na oknih hiš med 410 in 1110 m, na stenah do 70 m od ceste; delež zaprtih oken (~polovica) in barve so **ocena** |
+| stene hiš prečiste | Nation: hiše na obali, tudi v Mombasi, so vlažne in progaste od plesni | temni madeži izpod roba strehe na stenah do 70 m od ceste; gostota, dolžina in temnost so **ocena** |
+| nizke betonske ograje povsod istega, čistega tona | SciDev: alge in plesen na poroznem betonu v tropih (splošno, ne za to cesto) | sivozeleno umazani odseki; dolžina in temnost so **ocena** |
+| tlakovec pločnika kot plošče ~0,6 × 0,9 m | concrete.co.ke, Capital Blocks: v Keniji so v rabi majhni betonski tlakovci (»cabro«) | kocke ~0,2 × 0,3 m; mera je **ocena**, vira za ta pločnik ni |
+
+Os, širine, tla in rob trka so nespremenjeni. Okna so izpuščena na 201 steni, ki je s ceste ni videti.
+
+Ostane: kar je našteto v tretjem krogu, in preostre rožnate in oker krpe v travi (rišejo jih skupne datoteke, zapisano na #2308).
+
+Ves svet: 892 tisoč oglišč (prej 899 tisoč). Risanje na telefonu: povprečno 140 klicev na sliko (največ 199), 372 tisoč oglišč (največ 436 tisoč; meja proge 438 tisoč): za naslednji krog skoraj ni rezerve. Golden (`world`) je treba osvežiti po združitvi.
+
+Viri (samo dejstva, prebrana v povzetkih iskanja, ne na celih straneh): [World Architecture](https://worldarchitecture.org/architecture-projects/hefgh/old-town-mombasa-mud-project-pages.html), [Nation](https://nation.africa/kenya/climate/how-modern-renovations-are-turning-coastal-ancient-homes-into-heat-traps-8448428), [SciDev](https://www.scidev.net/global/?p=42340), [concrete.co.ke](https://concrete.co.ke/?p=5355), [Capital Blocks](https://capitalblocks.com/paving-blocks-kenya/).
+
+## Videz, šesti krog (26. 12. 2026)
+
+Številka sledi nalogi; opis petega je zgoraj pod »četrti krog«. OSM do ~62 m od ceste je bil primerjan znova.
+
+| Razlika | Vir | Popravek |
+|---|---|---|
+| peščen pas med asfaltom in robnikom v mestu in ob sprehajališču | OSM: vozišče je tlakovano (`surface=paved`, `asphalt`) do ~291 m, na ~1190–1239 m in od ~1320 m naprej, tudi ob sprehajališču; na ~291–1190 m in ~1239–1320 m oznake `surface` ni, tam je siv pas **ocena** | siv, prašen pas brez krp zemlje (`mombasaBankina`, `naTlaku`); oznaka velja za vozišče, ne za pas ob njem; ton je **ocena** |
+| peščeni trikotniki, kjer je tlak pri križiščih odrezan | isto | isti sivi ton |
+| bankine zunaj mesta povsod peščene | WorldCover (celice 10 m, vzorci 9 in 12 m od osi): trava prevladuje šele na ~2800–3400 m (približno polovica); na ~1350–2800 m so pretežno pozidano in drevesa, zato je trava tam **ocena** | trava, pesek samo ob robu asfalta in v krpah; delež je **ocena** povsod |
+| debla baobabov pretemna | World Agroforestry, SANBI: gladko sivo deblo | svetlejše sivo deblo |
+| nadstrešek pri 1224 m narisan kot zaprta hiša | OSM 1482048866, `building=roof`, 19,7 × 4,3 m | odprta streha na desetih stebrih (`mombasaNadstresek`); višina 2,8 m in razmik stebrov sta **oceni** |
+
+Os, širine, tla in rob trka so nespremenjeni.
+
+Ostane: rožnate in oker krpe v travi zunaj mesta (rišejo jih skupne datoteke); zbiralniki vode na strehah, barvani robniki in svetilke (vira za to cesto ni); stavba OSM 543451531.
+
+Ves svet: 861 tisoč oglišč (prej 893 tisoč, isti način štetja). Risanje na telefonu: povprečno 139 klicev na sliko (največ 199), 361 tisoč oglišč (največ 429 tisoč; meja proge 438 tisoč). Golden (`world`) je treba osvežiti po združitvi.
+
+Viri (samo dejstva): © avtorji OpenStreetMap (ODbL), ESA WorldCover, baobab ([World Agroforestry](https://apps.worldagroforestry.org/usefultrees/pdflib/Adansonia_digitata_KEN.pdf), [SANBI](https://pza.sanbi.org/node/9652)).
+
+## Videz, sedmi krog (27. 12. 2026)
+
+Zadnji pregled iz kamere za avtom (18 mest, vsakih ~150 m in 1200 m). Novih virov ni; vsi toni in vzorci v tem krogu so **ocena** in ne trditev o tem, kakšna je posamezna stavba.
+
+| Najšibkejše mesto | Popravek |
+|---|---|
+| rožnate in oker krpe zemlje z ostrim robom, v mestu in na bankinah | rob krpe ima barvo tal pod njo, sredina je na pol poti do njih (`mehka` v `js/world-mombasa.js`); oglišč ni več |
+| rumena krpa na tlaku pri 1200 m | krpe se tlaku izognejo z 1,9 m rezerve (`naTlaku`) |
+| velike ravne strehe v enem tonu | streha nad 90 m² v 12 poljih (nad 400 m² v 18) z zračenimi lisami in temnejšim robom (`mombasaStreha`) |
+| tlak povsod enako rdeč | prah ob robniku in obledele lise (`mombasaPlocnik`) |
+| baobabi kot gladek stožec s kroglami | nagubano deblo s temnejšim dnom, sploščena in nepravilna krošnja (`moTreeGeo`) |
+| balkoni kot bele police | temnejša plošča in senca na steni (`mombasaBalkoni`) |
+| okna brez globine | preliv v šipi (`mombasaOkna`) |
+| rumena črta preveč živa | obledela rumena |
+| bankine v pasovih | mirnejši pesek ob asfaltu, bolj neenakomerna trava (`mombasaBankina`) |
+
+Preverjen sklep NE pregleda prejšnjega kroga: zadeval je navedbo virov za siv pas in travnate bankine. Tabela šestega kroga zdaj loči, kaj pove OSM (`surface` na delih) in WorldCover (trava šele od ~2800 m) in kaj je **ocena**.
+
+NIZKA, stoječ avto, isti stroj, mediana časa slike (21 slik na mesto, izmenično prej in potem; programsko risanje, zato velja samo primerjava):
+
+| Mesto | prej | potem | klici | oglišča |
+|---|---|---|---|---|
+| 200 m | 88,3 ms | 86,6 ms | 104 → 105 | 343 → 360 tisoč |
+| 650 m | 76,6 ms | 81,5 ms | 118 → 118 | 393 → 395 tisoč |
+| 1250 m | 93,9 ms | 88,8 ms | 114 → 115 | 379 → 382 tisoč |
+| 2000 m | 71,9 ms | 72,8 ms | 103 → 103 | 388 → 393 tisoč |
+
+Vožnja po celi progi na telefonu (`perf`): povprečno 140 klicev na sliko (prej 139), največ 199; 363 tisoč oglišč (prej 361 tisoč), največ 429 tisoč (nespremenjeno; meja proge 438 tisoč). Ves svet: 872 tisoč oglišč (prej 861 tisoč). Golden (`world`) je treba osvežiti po združitvi.
+
+Ostane: sedlo ograje pri ~950 m levo (rob trka, se ne spreminja), oster prehod trave za ograjo pri 2600 m levo. Os, širine, tla in rob trka so nespremenjeni.
