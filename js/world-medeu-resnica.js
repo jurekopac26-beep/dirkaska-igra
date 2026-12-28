@@ -162,7 +162,7 @@
     '  mdV *= mix( vec3( 1.0 + ( mdB.b - 0.5 ) * 0.25 ), vec3( 1.0 ) + ( mdB.b * 0.5 + mdC * 0.5 - 0.5 ) * vec3( 0.62, 0.34, 0.2 ) + ( mdA.b - 0.5 ) * 0.22, mdH ) * mdQ;',   // straw and green by turns
     '  float mdMn = min( vColor.r, min( vColor.g, vColor.b ) ), mdWi = smoothstep( 0.53, 0.57, mdMn ) * ' + (side ? '1.0' : 'step( 0.62, mdMn )') + ', mdSn = mdWi * smoothstep( 0.3, 0.62, ( mdMn - 0.6 ) * 3.4 + mdN * 0.8 );',   // the snow of the winter (js/render.js paints it into the vertex colours; in the other seasons no ground is this light)
     '  if ( mdWi > 0.0 ) { mdV = mix( mdV, dot( mdV, vec3( 0.4, 0.45, 0.15 ) ) * vec3( 0.66, 0.6, 0.5 ), mdWi ); float mdD = ( mdC - 0.5 ) * 0.5 + ( mdB.b - 0.5 ) * 0.34; mdV = mix( mdV, vColor * ( vec3( 0.82, 0.82, 0.83 ) + mdD * vec3( 0.8, 0.7, 0.52 ) ) * ( 1.0 + ( mdA.g - 0.5 ) * 0.24 ), mdSn ); mdSno = mdSn * mdK; }',   // wind-blown: bluish hollows, whiter ridges
-    side ? '  mdRo = smoothstep( 0.42, 0.56, mdSt * 0.66 + ( mdN - 0.5 ) * 0.75 + ( mdRk.r - 0.7 ) * 0.5 - 0.1 * mdG ); mdRk = mix( mdRk, dot( mdRk, vec3( 0.333 ) ) * vec3( 0.76, 0.77, 0.775 ), mdDez ); mdV = mix( mdV, mdRk * mix( vec3( 0.7, 0.665, 0.625 ), vec3( 0.42, 0.44, 0.47 ), mdWi ), mdRo ); mdSno *= 1.0 - mdRo; mdRok = mdRo * mdK;' : '',
+    side ? '  mdRo = smoothstep( 0.42, 0.56, mdSt * 0.66 + ( mdN - 0.5 ) * 0.75 + ( mdRk.r - 0.7 ) * 0.5 - 0.1 * mdG ); mdRk = mix( mdRk, dot( mdRk, vec3( 0.333 ) ) * vec3( 0.76, 0.77, 0.775 ), mdDez ); mdV = mix( mdV, mdRk * mix( mix( vec3( 0.668, 0.665, 0.672 ), vec3( 0.7, 0.665, 0.625 ), mdDez ), vec3( 0.42, 0.44, 0.47 ), mdWi ), mdRo ); mdSno *= 1.0 - mdRo; mdRok = mdRo * mdK;' : '',
     '  diffuseColor.rgb = mix( diffuseColor.rgb, diffuse * ' + mean + ' * mdV, mdK );',
     '  #if NUM_DIR_LIGHTS > 0',
     '#ifdef SV_LOW', '#define MD_REL 25.0, 40.0', '#else', '#define MD_REL 70.0, 110.0', '#endif',
@@ -177,12 +177,12 @@
   const PK_MAP = /#ifdef USE_MAP\n  vec4 pkT[\s\S]*?\n  #endif\n\n#endif/;
   function tla({ root, tMat, out }) {
     const t = tlaTex(), dez = out.medeuDez, gr = out.medeuGranit, mean = meanR(tMat.map).toFixed(3), u = (sh) => { sh.uniforms.mdTla = { value: t }; sh.uniforms.mdDez = dez; }, had = tMat.onBeforeCompile, G = TLA_GLSL(mean); (out.ownTex = out.ownTex || []).push(t); out.medeuTla = t;
-    tMat.onBeforeCompile = function (sh, r) { had.call(this, sh, r); u(sh); sh.fragmentShader = sh.fragmentShader.replace(PK_MAP, 'diffuseColor.rgb *= ' + mean + ';'); sh.uniforms.mdGra = { value: gr }; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdTla, mdGra; uniform float mdDez; float mdRok = 0.0, mdSno = 0.0;').replace('#include <color_fragment>', TLA_GLSL(mean, true)).replace(AMB, AMB.replace('diffuseColor.rgb', 'diffuseColor.rgb * mix( mix( vec3( 1.2, 1.07, 0.9 ), vec3( 0.94, 1.0, 1.08 ), mdSno ), mix( vec3( 1.45, 1.26, 1.03 ), vec3( 1.25, 1.2, 1.14 ), mdDez ), mdRok )')); };   // (the granite is painted for the sun, so its shade gets as much more)
-    tMat.customProgramCacheKey = () => 'medeuTla8'; tMat.needsUpdate = true; root.traverse((m) => { if (m.isMesh && m.material === tMat) m.renderOrder = 5; });   // (drawn last of the opaque: not worked out under trees, ways and houses)
+    tMat.onBeforeCompile = function (sh, r) { had.call(this, sh, r); u(sh); sh.fragmentShader = sh.fragmentShader.replace(PK_MAP, 'diffuseColor.rgb *= ' + mean + ';'); sh.uniforms.mdGra = { value: gr }; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdTla, mdGra; uniform float mdDez; float mdRok = 0.0, mdSno = 0.0;').replace('#include <color_fragment>', TLA_GLSL(mean, true)).replace(AMB, AMB.replace('diffuseColor.rgb', 'diffuseColor.rgb * mix( mix( vec3( 1.2, 1.07, 0.9 ), vec3( 0.94, 1.0, 1.08 ), mdSno ), mix( vec3( 1.39, 1.255, 1.08 ), vec3( 1.25, 1.2, 1.14 ), mdDez ), mdRok )')); };   // (the granite is painted for the sun, so its shade gets as much more)
+    tMat.customProgramCacheKey = () => 'medeuTla9'; tMat.needsUpdate = true; root.traverse((m) => { if (m.isMesh && m.material === tMat) m.renderOrder = 5; });   // (drawn last of the opaque: not worked out under trees, ways and houses)
     const grit = API.vrGritTex(), done = new Set(); root.traverse((m) => { const q = m.isMesh && m.material; if (!q || Array.isArray(q) || q.map !== grit || q.transparent || !q.vertexColors || !q.isMeshLambertMaterial || done.has(q)) return; done.add(q);
       q.onBeforeCompile = (sh) => { u(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdTla; uniform float mdDez; float mdSno = 0.0;')
         .replace('#include <map_fragment>', 'float pkE = 0.0, pkSt = 0.0, pkSc = 0.0, pkW = smoothstep( 0.76, 0.9, min( vColor.r, min( vColor.g, vColor.b ) ) );\ndiffuseColor.rgb *= ' + mean + ';').replace('#include <color_fragment>', G).replace(AMB, AMB.replace('diffuseColor.rgb', 'diffuseColor.rgb * mix( vec3( 1.2, 1.07, 0.9 ), vec3( 0.94, 1.0, 1.08 ), mdSno )')).replace(DIR, DIR.replace('getShadowMask()', 'getShadowMask() * clamp( 1.0 + pkE, 0.4, 1.7 )')); };
-      q.customProgramCacheKey = () => 'medeuTla6R'; q.needsUpdate = true; });
+      q.customProgramCacheKey = () => 'medeuTla7R'; q.needsUpdate = true; });
     return done.size;
   }
 
@@ -271,7 +271,7 @@
        st.ribs++;
       for (let m = 0; m < 3; m++) { if (rpHash(k * 3 + m, 710) > 0.6) continue; const t = rpHash(k * 3 + m, 711) * TAU, d = a * (1.1 + 0.8 * rpHash(k * 3 + m, 712)), px = x + Math.cos(t) * d, pz = z + Math.sin(t) * d, r = 0.25 + 0.5 * Math.pow(rpHash(k * 3 + m, 713), 2); if (past(px, pz) < r + OUT || taken(px, pz, r) || onLane(px, pz, r + 0.5)) continue; lump(G, px, pz, r, r * 0.8, r * 1.1, t, 5000 + k * 9 + m, 7, COB, 0.4); st.stones++; } });
     const t = out.medeuGranit, gm = new THREE.MeshLambertMaterial({ map: t, vertexColors: true }); gm.onBeforeCompile = (sh) => { sh.uniforms.mdDez = out.medeuDez; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float mdDez;')
-      .replace('#include <color_fragment>', '#include <color_fragment>\nfloat mdLu = dot( diffuseColor.rgb, vec3( 0.333 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, mdLu / ( 0.75 + 0.75 * mdLu ) * vec3( 0.8, 0.785, 0.76 ), mdDez );').replace(AMB, AMB.replace('diffuseColor.rgb', 'diffuseColor.rgb * mix( vec3( 1.2, 1.07, 0.9 ), vec3( 1.12, 1.08, 1.03 ), mdDez )')); }; gm.customProgramCacheKey = () => 'medeuGranit3';   // (wet and with no sun: grey and darker than the ground's grit, not chalk white)
+      .replace('#include <color_fragment>', '#include <color_fragment>\nfloat mdLu = dot( diffuseColor.rgb, vec3( 0.333 ) ); diffuseColor.rgb = mix( mix( diffuseColor.rgb, mdLu * vec3( 1.06, 1.0, 0.92 ), 0.8 ), mdLu / ( 0.75 + 0.75 * mdLu ) * vec3( 0.8, 0.785, 0.76 ), mdDez );').replace(AMB, AMB.replace('diffuseColor.rgb', 'diffuseColor.rgb * mix( vec3( 1.11, 1.06, 0.99 ), vec3( 1.12, 1.08, 1.03 ), mdDez )')); }; gm.customProgramCacheKey = () => 'medeuGranit4';   // (wet and with no sun: grey and darker than the ground's grit, not chalk white)
     for (const g of ch.map.values()) st.granite += g.P.length / 3; ch.addTo(root, gm, true, true);
   }
 
@@ -401,13 +401,13 @@
     'float mdF = 1.0 - smoothstep( 80.0, 125.0, distance( vOuW, ouCam ) ); mdF *= ( 1.0 - smoothstep( 0.24, 0.3, mdS ) ) * step( vColor.b, vColor.r + 0.03 ) * smoothstep( 0.2, 0.34, mdX );', 'if ( mdF > 0.01 ) {',
     'vec3 mdM = abs( cross( dFdx( vOuW ), dFdy( vOuW ) ) ); bool mdUp = mdM.y > max( mdM.x, mdM.z ) * 1.2; vec2 mdU = mdUp ? vOuW.xz : vec2( mdM.x > mdM.z ? vOuW.z : vOuW.x, vOuW.y );',
     'if ( mdS > 0.115 ) { vec3 mdT = texture2D( mdGra, mdU * 0.17, -0.5 ).rgb, mdT2 = texture2D( mdGra, mdU * 0.83, -0.5 ).rgb; diffuseColor.rgb *= mix( vec3( 1.0 ), mdT * mdT * 1.62, mdF * 0.72 ) * mix( vec3( 1.0 ), mdT2 * mdT2 * 1.62, mdF * 0.6 );',   // (twice: the big boulders' veins and, five times finer, the grain a stone of half a metre shows too)
-    '  float mdLu = dot( diffuseColor.rgb, vec3( 0.333 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, mdLu / ( 0.75 + 0.75 * mdLu ) * vec3( 1.02, 0.99, 0.95 ), mdDez * mdF ); }',   // (wet: grey, as the crags)
+    '  float mdLu = dot( diffuseColor.rgb, vec3( 0.333 ) ); diffuseColor.rgb = mix( mix( diffuseColor.rgb, mdLu * vec3( 1.01, 1.0, 0.98 ), 0.8 * mdF ), mdLu / ( 0.75 + 0.75 * mdLu ) * vec3( 1.02, 0.99, 0.95 ), mdDez * mdF ); }',   // (wet: grey, as the crags)
     'else { vec4 mdT = texture2D( mdTla, mdU * 0.23, -0.5 ); float mdR = texture2D( mdTla, mdUp ? mdU * 0.09 : mdU * vec2( 0.31, 0.02 ) ).b - 0.5; diffuseColor.rgb *= 1.0 + mdF * ( ( mdT.g - 0.5 ) * 0.3 + ( mdT.b - 0.5 ) * 0.22 + min( mdR, 0.1 ) * vec3( 0.55, 0.6, 0.68 ) ); }',
     '} }', '#endif'].join('\n');
   function scenMat(m, out) {
     const had = m.onBeforeCompile, key = m.customProgramCacheKey; m.onBeforeCompile = function (sh, r) { had.call(this, sh, r); sh.uniforms.mdGra = { value: out.medeuGranit }; sh.uniforms.mdTla = { value: out.medeuTla }; sh.uniforms.mdDez = out.medeuDez;
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdTla, mdGra; uniform float mdDez;').replace('#include <color_fragment>', SCEN_GLSL); };
-    m.customProgramCacheKey = function () { return key.call(this) + '|medeuBliz'; }; m.needsUpdate = true;
+    m.customProgramCacheKey = function () { return key.call(this) + '|medeuBliz2'; }; m.needsUpdate = true;
   }
 
   // The strewn stones and the boulders of the slopes (28. 12., instanced; the shared pasture's, found by their unit stone's grey, a little warm all over): their own copy of that material with the granite's
@@ -415,7 +415,7 @@
   const KAMEN = ['#include <color_fragment>', '{ float mdF = 1.0 - smoothstep( 80.0, 125.0, distance( vOuW, ouCam ) ); if ( mdF > 0.01 ) {',
     'vec3 mdM = abs( cross( dFdx( vOuW ), dFdy( vOuW ) ) ); vec2 mdU = mdM.y > max( mdM.x, mdM.z ) * 1.2 ? vOuW.xz : vec2( mdM.x > mdM.z ? vOuW.z : vOuW.x, vOuW.y );',
     'vec3 mdT = texture2D( mdGra, mdU * 0.71, -0.5 ).rgb; diffuseColor.rgb *= mix( vec3( 1.0 ), mdT * mdT * 1.62, mdF * 0.85 ); }',
-    'float mdLu = dot( diffuseColor.rgb, vec3( 0.333 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, mdLu / ( 0.75 + 0.75 * mdLu ) * vec3( 1.02, 0.99, 0.95 ), mdDez ); }'].join('\n');
+    'float mdLu = dot( diffuseColor.rgb, vec3( 0.333 ) ); diffuseColor.rgb = mix( mix( diffuseColor.rgb, mdLu * vec3( 1.01, 1.0, 0.98 ), 0.8 ), mdLu / ( 0.75 + 0.75 * mdLu ) * vec3( 1.02, 0.99, 0.95 ), mdDez ); }'].join('\n');
   function kamni({ root, out }) {
     const M = new Map(); let n = 0;
     root.traverse((q) => { const m = q.material; if (!q.isInstancedMesh || !m || m.map || !m.vertexColors || !/ouCut$/.test(m.customProgramCacheKey() + '')) return;
