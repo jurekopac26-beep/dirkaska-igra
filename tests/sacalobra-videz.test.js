@@ -55,7 +55,8 @@ const cl = out.sacalobra; check('phase 3: the high cliffs have ledges and cracks
 
 // round 3: the retaining walls' faces, by the sun of the track's own look: the shaded ones lifted (they were as dark a colour as the sunny ones), all in range
 const look = C.TRACK_DEFS ? C.TRACK_DEFS.find(d => d.id === 'sacalobra').look : null, off = look ? look.sunOff : [-92, 80, 26], sl = Math.hypot(...off), sum = { shade: [0, 0], sun: [0, 0] }; let odd = 0;
-const own = []; scene.traverse(q => { if (q.isMesh && (out.ownTex || []).includes(q.material.map) && q.geometry.attributes.color && q.geometry.attributes.normal) own.push(q); });
+// (not the boards over the road, js/world-table.js: their picture is the track's own too, their colours are not a wall's)
+const own = []; scene.traverse(q => { if (q.isMesh && !q.geometry.attributes.aTb && (out.ownTex || []).includes(q.material.map) && q.geometry.attributes.color && q.geometry.attributes.normal) own.push(q); });
 for (const m of own) {
   const K = m.geometry.attributes.color, Nr = m.geometry.attributes.normal.array, P = m.geometry.attributes.position.array;
   // (the walls below the road only: the parapet on them, in the same mesh, is not lifted)
