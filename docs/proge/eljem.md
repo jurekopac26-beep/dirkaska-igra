@@ -413,3 +413,37 @@ Cela proga je bila pregledana s kamero za avtom na 24 mestih (vsakih 230 m), VIS
 **Najslabše mesto: 1050 m, VISOKA, dež, +6 %** (suho +5 %). Pri 960 × 540 (VISOKA, 90 meritev): 1050 m +2 %, 2700 m −5 %, suho in dež enako.
 
 Šteje razmerje, ne ms. Pari slik (levo `main`, desno veja): veja `slike/eljem-2712`, mapa `eljem/krog7/` (`suho-`, `dez-`, `nizka-suho-`).
+
+### VISOKA in SREDNJA po nastavitvah (28. 12. 2026)
+
+Meja je do 10 % počasneje od `main` na vsakem mestu, tudi z »Grafika: Normalno« in s cenejšimi sencami. Videz je ostal, delo je manjše (`js/world-eljem.js`):
+
+- **tla v kosih po 128 m** namesto 256 m na SREDNJI in VISOKI (`cetrt`; iste točke in normale): kar je zunaj kadra, se ne računa;
+- **material tal za vsak kos posebej** (`gMatZa`): brez njiv, kjer njiv ni, in brez senc ob stenah, kjer jih ni;
+- **zvarjena oglišča** (`ejZvari`), palme v kosih po 64 m, lise tal izračunane vnaprej, za ograjo manj in širše bilke;
+- **senca ob vznožju sten** v kosih po 128 m (`out.aoCell`).
+
+`main` 7e7b1196a (z #2409) proti veji, 844 × 390, kamera za avtom, programsko risanje; mediana izmeničnih krogov (najmanj 40 meritev na mesto in nastavitev). V celici so razlike v % po vrsti: Visoko / Normalno / Visoko s cenejšimi sencami / Normalno s cenejšimi sencami. Šteje razmerje, ne ms.
+
+| Mesto | NIZKA | SREDNJA | VISOKA |
+|---|---|---|---|
+| 410 m, suho | −14 / −17 / −12 / −15 | −14 / −16 / −12 / −13 | −11 / −12 / −10 / −5 |
+| 450 m, suho | −9 / −13 / −10 / −11 | −10 / −12 / −10 / −9 | −8 / −6 / −8 / −8 |
+| 800 m, suho | −4 / −4 / −4 / −4 | 0 / −2 / −1 / 0 | −6 / 0 / +1 / +6 |
+| 1050 m, suho | −7 / −5 / −3 / −5 | −6 / −6 / −2 / −2 | −1 / 0 / 0 / −9 |
+| 1200 m, suho | −6 / −6 / −8 / −8 | −8 / −8 / −6 / −9 | −13 / −7 / −4 / −6 |
+| 1700 m, suho | 0 / +2 / +1 / +1 | −4 / −6 / −3 / −2 | −14 / −3 / −2 / +1 |
+| 2700 m, suho | −14 / −22 / −15 / −19 | −14 / −20 / −13 / −19 | −12 / −14 / −13 / −13 |
+| 4500 m, suho | −10 / −14 / −10 / −14 | −6 / −6 / −4 / −7 | +2 / −1 / −1 / −3 |
+| 410 m, dež | −12 / −16 / −9 / −15 | −14 / −15 / −12 / −13 | −9 / −9 / −10 / −4 |
+| 450 m, dež | −9 / −11 / −9 / −12 | −9 / −12 / −11 / −8 | −8 / −6 / −9 / −3 |
+| 800 m, dež | −4 / −6 / +1 / −4 | −2 / −4 / −2 / −3 | −2 / −5 / −1 / +4 |
+| 1050 m, dež | −7 / −6 / −8 / −2 | −5 / −5 / −3 / −3 | −4 / 0 / −1 / +1 |
+| 1200 m, dež | −5 / −7 / −9 / −8 | −8 / −9 / −7 / −10 | −2 / −6 / −4 / −1 |
+| 1700 m, dež | −2 / −1 / −2 / 0 | −6 / −5 / −1 / −4 | −5 / −3 / 0 / −1 |
+| 2700 m, dež | −14 / −21 / −13 / −18 | −15 / −18 / −10 / −18 | −14 / −11 / −11 / −14 |
+| 4500 m, dež | −9 / −13 / −5 / −12 | −3 / −6 / −6 / −9 | +5 / +2 / −3 / −2 |
+
+Cela proga vsakih 100 m (Normalno s cenejšimi sencami, suho): **najslabše +8 %, VISOKA, 800 in 1200 m** (25 meritev); s 120 meritvami +4 in −1 %. SREDNJA je imela v tem pregledu dva skoka (800 m +21 %, 1400 m +13 %), ko je bil stroj počasnejši; ponovitev s 125 meritvami: +2 in −8 %.
+
+Pari slik (levo `main`, desno veja): veja `slike/eljem-2712`, mapa `eljem/krog7c/`.
