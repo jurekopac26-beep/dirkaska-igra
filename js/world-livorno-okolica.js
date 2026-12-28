@@ -568,11 +568,53 @@
   const BRV = [
     [3075.2,5338.7,3088.6,5322.2]
   ];
+  // the roofs' shapes as OpenStreetMap has them (roof:shape; the ODbL 1.0, 26. 12. 2026): the houses' numbers in the track's list (gabled; hipped and pyramidal; flat)
+  const STREHE = [[80,141,243,272,285,301,302,305,306,308,313,331,332,333,362,371,372,375,424,445,459,475,499,500,511,527,529,540,547,548,549,550,554,560,561,562,563,564,565,566,567,700,740,756,757,758,777,778,779,784,785,786,796,802,804,815,816,817,821,828,829,836,841,842,852,853,854,865,866,868,874,878,879,880,891,895,897,900,901,902,915,922,923,931,944,950,951,953,1092,1093,1094,1096,1099,1101,1110,1111,1117,1119,1126,1176,1187,1188,1189,1192,1213,1216,1218,1219,1230,1236,1241,1278,1279,1286,1301,1312,1320,1321,1326,1339,1341,1413,1418,1464], [60,61,62,107,142,311,312,329,348,349,351,368,432,433,434,435,436,437,438,439,440,441,442,461,507,513,514,515,516,517,519,520,523,524,525,526,657,738,789,790,792,794,795,818,822,881,926,930,934,935,1011,1074,1084,1170,1178,1194,1198,1199,1206,1209,1210,1232,1233,1235,1259,1284,1288,1290,1297,1308,1309,1317,1324,1325,1327,1329,1334,1386,1463], [10,292,293,303,304,480,482,483,484,485,486,508,509,510,512,522,528,530,559,599,600,1131,1193,1287]];
   // ---- END DATA
+  /* OSM's rows of trees within 70 m of the road (api.openstreetmap.org, 26. 12. 2026, © OpenStreetMap, ODbL):
+     DREVOREDI [kind, x0, z0, x1, z1, ...]: 1 no species in OSM (a broad crown), 2 Cupressus sempervirens, 4 Chamaerops humilis (a dwarf palm:
+     a low bush), 5 olives. OSM has no spacing or heights: both are an estimate */
+  const DREVOREDI = [
+    [1, 96.2, 51.8, 100.7, 71.9],
+    [1, 99.6, 25.7, 96.5, 39.3, 95.9, 47.7],
+    [1, 111.9, 86.5, 117.7, 90.8, 125.6, 93, 138.7, 93.5],
+    [1, 258.4, 1293.9, 269.2, 1299],
+    [1, 386.4, -344.7, 392.5, -312.2, 388.9, -304, 375.5, -301.8],
+    [1, 503.6, -222.7, 505.2, -204.9],
+    [1, 525.3, -295.5, 519.3, -326.1, 481.1, -318.8, 485.6, -289.6],
+    [1, 552.5, 1973.9, 550, 1961.6],
+    [1, 571.2, -305.9, 603.6, -305.9, 611.4, -309.3, 618.1, -316.9, 660.7, -397.1],
+    [1, 575.5, -189, 558.6, -225, 551.8, -227.5, 545.3, -222, 545.5, -213.1, 568.8, -190.3],
+    [1, 612.1, 2080.6, 623.7, 2108],
+    [1, 617.7, 1792.3, 627.8, 1818.9, 619.9, 1820.8],
+    [1, 629.6, -87.5, 631.6, -73.9, 632.4, -64.6],
+    [1, 631.3, 2003.1, 636.8, 2017.9, 616.1, 2025.5],
+    [1, 645.8, -22.7, 662.9, -37.9],
+    [1, 650.2, 2049.4, 644, 2034.6],
+    [1, 655.1, 1982.4, 653.4, 1977.9],
+    [1, 665.4, -56.1, 651.3, -73.2, 645.7, -80.3, 637.3, -90.7],
+    [1, 693.1, 2044.1, 694.7, 2051.7],
+    [1, 739.3, 2438.3, 742.2, 2444.8, 749, 2450.2, 800.5, 2430.3],
+    [1, 773.5, 2359.9, 714.2, 2382.4, 719.8, 2394.9],
+    [1, 773.9, 2360.9, 794, 2413.7, 796.6, 2424.6],
+    [1, 961.7, 3008.1, 999.3, 2997.1],
+    [1, 964.1, 3000.9, 994.8, 2992.5],
+    [1, 1088.8, 234.8, 1108.5, 243.1, 1110.2, 237.3, 1163.8, 257.6, 1166.3, 256.8, 1167.5, 255.3, 1160.3, 201.9],
+    [1, 1154.7, 3541.6, 1119.4, 3556.1],
+    [1, 1345.2, 400.5, 1328.3, 377.7, 1316.3, 394.7],
+    [1, 1351.6, 412.7, 1325.4, 453.1],
+    [1, 2855.2, 1418.3, 2848.4, 1420, 2844.5, 1421.8, 2843, 1422.9, 2841.1, 1425.5, 2841.5, 1429.3, 2847, 1433.2, 2851.2, 1434.1, 2856.5, 1434.9, 2861, 1434.8, 2874, 1433.6],
+    [2, 2256.3, 1543.6, 2314.1, 1557.9, 2320.2, 1557.3, 2336.4, 1546.9, 2348.5, 1540.6, 2355.3, 1541.6, 2364.8, 1550.6, 2382.3, 1557.7],
+    [2, 2382.1, 1551.1, 2370.8, 1547.7, 2359.9, 1538.5, 2352.5, 1533.2, 2343.9, 1534.7, 2321.7, 1549.4, 2313.4, 1550.8, 2306, 1549.5, 2258.4, 1537],
+    [4, 89.7, 63.3, 90.5, 71, 92.9, 78.4, 96.3, 81.8],
+    [4, 93.9, 28.1, 86.2, 64.8, 87.8, 78.2, 92.7, 90],
+    [4, 111, -18, 99.6, 6.4, 96.8, 18.5],
+    [5, 1295.3, 435.8, 1310.5, 456, 1309.6, 464.2, 1258.1, 529.9]];
 
   const DIRT = [0.74, 0.65, 0.5], FINE = [0.84, 0.79, 0.68], ASF = [0.52, 0.51, 0.49], PAV = [0.78, 0.72, 0.64], STEP = [0.76, 0.71, 0.62];
   const COL = [DIRT, FINE, ASF, PAV, STEP];
   const GLASS = [0.2, 0.25, 0.29], FRAME = [0.9, 0.87, 0.8], DOOR = [[0.36, 0.23, 0.15], [0.22, 0.32, 0.24], [0.42, 0.31, 0.2]];
+  const TLA_STREHE = [[0.62, 0.6, 0.56], [0.66, 0.52, 0.43], [0.56, 0.55, 0.53], [0.7, 0.66, 0.58]];   // (a flat roof's floor: grey sheeting, terracotta tiles, older sheeting, light paving; an estimate, OSM has no roof:material on them)
   const mul = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
   const pairs = (a, k) => { const o = []; for (; k + 1 < a.length; k += 2) o.push([a[k], a[k + 1]]); return o; };
   const area2 = (P) => { let s = 0; for (let i = 0, n = P.length; i < n; i++) { const p = P[i], q = P[(i + 1) % n]; s += p[0] * q[1] - q[0] * p[1]; } return s; };
@@ -614,12 +656,58 @@
     return clean(Q);
   }
 
+  /* A roof whose sides all slope up from the outline E at one pitch until they meet in ridges: the outline moved in step by step, a side that has shrunk
+     to nothing left out, the outline cut in two where an inner corner reaches the side across. R: [outline, the outline moved in, distance from the
+     eaves of both]; V: [level piece, its distance] (the ridges and the slivers of the corners left out); D: the ridges' greatest distance */
+  function slemena(E) {
+    const R = [], W = [[E, 0, 0]], V = []; let Dm = 0;
+    // corners nearer than 0.35 m to the one before, on a straight line or in a spike (a wing shrunk to a line; inset() cannot go on from it) left out
+    const brez = (P, D) => {
+      const Q = P.slice();
+      for (let i = 0; i < Q.length && Q.length > 3;) {
+        const n = Q.length, a = Q[(i + n - 1) % n], b = Q[i], c = Q[(i + 1) % n], ux = b[0] - a[0], uz = b[1] - a[1], vx = c[0] - b[0], vz = c[1] - b[1], u = Math.hypot(ux, uz), v = Math.hypot(vx, vz);
+        if (u < 0.35 || Math.abs(ux * vz - uz * vx) < 0.05 * Math.hypot(ux + vx, uz + vz) || ux * vx + uz * vz < -0.84 * u * v) { if (area2([a, b, c]) > 1e-3) V.push([[a, b, c], D]); Q.splice(i, 1); i = 0; } else i++;
+      }
+      return Q;
+    };
+    while (W.length) {
+      let [Q, D, m] = W.pop();
+      for (; m < 40 && D < 14; m++) {
+        let lo = 0, N = null; for (let t = 4; t > 0.02; t /= 2) { const q = inset(Q, lo + t); if (q) { N = q; lo += t; } }   // (the farthest step no side turns round in)
+        if (!N) {   // (an inner corner has reached the side across)
+          const n = Q.length; let bi = -1, bj = 0, bd = 0.35;
+          for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+            const e = (j + 1) % n; if (i === j || i === e || (i + 1) % n === j || (e + 1) % n === i) continue;
+            const a = Q[j], ux = Q[e][0] - a[0], uz = Q[e][1] - a[1], t = Math.max(0, Math.min(1, ((Q[i][0] - a[0]) * ux + (Q[i][1] - a[1]) * uz) / (ux * ux + uz * uz || 1)));
+            const w = Math.hypot(a[0] + ux * t - Q[i][0], a[1] + uz * t - Q[i][1]); if (w < bd) { bd = w; bi = i; bj = j; }
+          }
+          if (bi >= 0) {
+            const from = (q, to) => { const o = []; for (; ; q = (q + 1) % n) { o.push(Q[q]); if (q === to) return o; } }, e = (bj + 1) % n;
+            V.push([[Q[bi], Q[bj], Q[e]], D]); W.push([brez(from(bi, bj), D), D, m + 1], [brez(from(e, bi), D), D, m + 1]); Q = null;
+          }
+          break;
+        }
+        R.push([Q, N, D, D + lo]); D += lo; Q = brez(N, D);
+        if (Math.abs(area2(Q)) < 1) break;
+      }
+      Dm = Math.max(Dm, D); if (Q) V.push([Q, D]);
+    }
+    return { R, V, D: Dm };
+  }
+  // which side of E the edge a-b of a moved-in outline belongs to: parallel to it and nearest
+  const stran = (E, a, b) => {
+    let k = 0, m = 1e9; const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, tx = (b[0] - a[0]) / l, tz = (b[1] - a[1]) / l;
+    for (let i = 0; i < E.length; i++) { const p = E[i], q = E[(i + 1) % E.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, ux = (q[0] - p[0]) / L, uz = (q[1] - p[1]) / L, w = Math.abs((a[0] - p[0]) * uz - (a[1] - p[1]) * ux) + 50 * (1 - ux * tx - uz * tz); if (w < m) { m = w; k = i; } }
+    return k;
+  };
   World.ext = World.ext || {};
   World.ext.livornoOkolica = function (o) {
     const { root, out, scen, matV, exclPush, CR, LD, T, BLD, krogi, vergeAt, sea, ROOF, WALL, SHUT } = o;
     const { RB, box, gable, crH, nrGround, nrNear, nrLump, rng } = A;
-    const st = { obris: 0, okna: 0, balkoni: 0, potiM: 0, stopnice: 0, potokiM: 0, kamni: 0, grobovi: 0, brv: 0 };
+    const st = { obris: 0, okna: 0, balkoni: 0, potiM: 0, stopnice: 0, potokiM: 0, kamni: 0, grobovi: 0, brv: 0, slemena: 0, dimniki: 0, stopnisca: 0, drevoredi: 0 };
     out.okolica = st;
+    const OBLIKA = new Map(); STREHE.forEach((l, t) => l.forEach(k => OBLIKA.set(k, t + 1)));   // (1 gabled, 2 hipped, 3 flat; no entry: OSM does not say)
+    const ravna = (k, flats) => { const t = OBLIKA.get(k); return t ? t === 3 : flats; };
     const OUT = new Map(OBRIS.map(r => [r[0], clean(pairs(r, 1))]));
 
     /* ---- the buildings ---- */
@@ -647,19 +735,41 @@
         if (balc) { const bx = e[0] + tx * u + e[4] * 0.55, bz = e[1] + tz * u + e[5] * 0.55, an = Math.atan2(tz, tx); box(g, bx, yb - 0.12, bz, step * 0.86, 0.16, 1.1, an, mul(S.wall, 0.9)); quad(g, e, u - step * 0.43, u + step * 0.43, yb + 0.04, yb + 1.0, 1.08, S.rail); st.balkoni++; }
       }
     }
-    // the roof over an outline: sloping up from the eaves (0.35 m out) to a level top; flat with a parapet for the flats
+    const plosca = (g, C, y, c) => { for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(C.map(p => new THREE.Vector2(p[0], p[1])), [])) g.triUp([C[i][0], y, C[i][1]], [C[j][0], y, C[j][1]], [C[k][0], y, C[k][1]], [c, c, c]); };
+    // a tiled roof over any outline: slemena() at one pitch, as before (0.36), lower on a broad house, so no ridge stands over 2.8 m
+    function hip(g, E, y, rc, k) {
+      const { R, V, D } = slemena(E), f = Math.min(0.36, 2.8 / (D || 1)), C = E.map(p => mul(rc, 0.93 + 0.12 * crH(p[0], p[1], k)));
+      for (const [P, N, d0, d1] of R) for (let i = 0, n = P.length; i < n; i++) {
+        const j = (i + 1) % n, c = P === E ? C[i] : C[stran(E, P[i], P[j])], y0 = y + d0 * f, y1 = y + d1 * f;
+        g.quadUp([P[i][0], y0, P[i][1]], [P[j][0], y0, P[j][1]], [N[j][0], y1, N[j][1]], [N[i][0], y1, N[i][1]], [c, c, c, c]);
+      }
+      for (const [Q, d] of V) plosca(g, Q, y + d * f, mul(rc, 0.97));
+      st.slemena++;
+    }
+    // the roof over an outline: hip() for tiles; a terrace with its parapet for the flats
     function roof(g, P, y, flats, rc, wall, k) {
       if (!flats) P = smooth(P);
-      const eave = flats ? P : inset(P, -0.35) || P; let top = null, d = 0;
-      if (!flats) for (const t of [3, 2.2, 1.5, 1, 0.6]) if ((top = inset(eave, t))) { d = t; break; }
-      if (flats) top = inset(P, 0.3);
-      const cx = P.reduce((s, p) => s + p[0], 0) / P.length, cz = P.reduce((s, p) => s + p[1], 0) / P.length, n = P.length, h = flats ? 0.55 : d * 0.36;
-      if (flats) for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n], ex = b[1] - a[1], ez = a[0] - b[0], l = Math.hypot(ex, ez) || 1; g.quadO([a[0], y, a[1]], [b[0], y, b[1]], [b[0], y + h, b[1]], [a[0], y + h, a[1]], mul(wall, 0.92), [(a[0] + b[0]) / 2 - ex / l, y, (a[1] + b[1]) / 2 - ez / l]); }
-      if (!flats && top) for (let i = 0; i < n; i++) { const j = (i + 1) % n, c = mul(rc, 0.93 + 0.12 * A.crH(P[i][0], P[i][1], k)); g.quadUp([eave[i][0], y - 0.08, eave[i][1]], [eave[j][0], y - 0.08, eave[j][1]], [top[j][0], y + h, top[j][1]], [top[i][0], y + h, top[i][1]], [c, c, c, c]); }
-      const cap = !flats && top ? top : eave, yc = flats ? y + (top ? 0.12 : h) : top ? y + h : y + 0.05, cc = flats ? [0.7, 0.65, 0.58] : rc;
-      const C = cap.map(p => new THREE.Vector2(p[0], p[1]));
-      for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(C, [])) g.triUp([cap[a][0], yc, cap[a][1]], [cap[b][0], yc, cap[b][1]], [cap[c][0], yc, cap[c][1]], [cc, cc, cc]);
-      return [cx, cz];
+      const eave = flats ? P : inset(P, -0.35) || P, top = flats ? inset(P, 0.3) : null;
+      if (!flats) { hip(g, eave, y - 0.08, rc, k); return; }
+      const n = P.length, h = 0.55, cp = mul(wall, 1.04), hk = A.crH(P[0][0], P[0][1], k), cc = TLA_STREHE[Math.floor(hk * TLA_STREHE.length)], ring = top || P;
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n, a = P[i], b = P[j], ex = b[1] - a[1], ez = a[0] - b[0], l = Math.hypot(ex, ez) || 1, mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
+        g.quadO([a[0], y, a[1]], [b[0], y, b[1]], [b[0], y + h, b[1]], [a[0], y + h, a[1]], mul(wall, 0.92), [mx - ex / l, y, mz - ez / l]);
+        if (top) {   // (the parapet's coping and its inner side down to the terrace)
+          const c = top[i], e = top[j]; g.quadUp([a[0], y + h, a[1]], [b[0], y + h, b[1]], [e[0], y + h, e[1]], [c[0], y + h, c[1]], [cp, cp, cp, cp]);
+          g.quadO([c[0], y + 0.12, c[1]], [e[0], y + 0.12, e[1]], [e[0], y + h, e[1]], [c[0], y + h, c[1]], mul(wall, 0.74), [mx + ex / l * 9, y, mz + ez / l * 9]);
+        }
+      }
+      plosca(g, ring, y + (top ? 0.12 : h), cc);
+      if (Math.abs(area2(ring)) / 2 > 120) stiki(g, ring, y + (top ? 0.12 : h) + 0.04, mul(cc, 0.8));
+    }
+    // the joints of a big flat roof's sheeting: a thin darker line every 3.2 m across its longest side, cut to the outline
+    function stiki(g, Q, y, col) {
+      const n = Q.length; let L = 0, ux = 1, uz = 0; for (let i = 0; i < n; i++) { const a = Q[i], b = Q[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > L) { L = l; ux = (b[0] - a[0]) / l; uz = (b[1] - a[1]) / l; } }
+      const V = Q.map(([x, z]) => [x * ux + z * uz, z * ux - x * uz]); let u0 = 1e9, u1 = -1e9; for (const [u] of V) { u0 = Math.min(u0, u); u1 = Math.max(u1, u); }
+      const p = (u, v) => [u * ux - v * uz, y, u * uz + v * ux];
+      for (let u = u0 + 3.2; u < u1 - 1; u += 3.2) { const X = []; for (let i = 0; i < n; i++) { const a = V[i], b = V[(i + 1) % n]; if ((a[0] > u) !== (b[0] > u)) X.push(a[1] + (b[1] - a[1]) * (u - a[0]) / (b[0] - a[0])); }
+        X.sort((a, b) => a - b); for (let k = 0; k + 1 < X.length; k += 2) if (X[k + 1] - X[k] > 1) { g.quadUp(p(u - 0.07, X[k]), p(u + 0.07, X[k]), p(u + 0.07, X[k + 1]), p(u - 0.07, X[k + 1]), [col, col, col, col]); st.stiki = (st.stiki || 0) + 1; } }
     }
     const obris = (k) => OUT.get(k) || null;   // (OSM's outline of building k, where it is not a rectangle)
     /* Houses that touch: a lean-to or an annex stays under the eaves of the bigger house it stands against, and two of one size differ by a step,
@@ -673,7 +783,7 @@
       const b = LD.bld[k], k0 = b[6], P = OUT.get(k) || [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([u, v]) => { const c = Math.cos(b[4]), s = Math.sin(b[4]); return [b[0] + c * u * b[2] / 2 - s * v * b[3] / 2, b[1] + s * u * b[2] / 2 + c * v * b[3] / 2]; });
       EAVE.set(k, null); if (k0 === 1 || k0 === 2 || k0 === 3 || k0 === 7 || k0 === 8 || b[2] < 2.2 || b[3] < 2.2) return null;
       let y0 = 1e9, hi = -1e9; for (const [x, z] of P.concat([[b[0], b[1]]])) { const n = nrNear(x, z), y = nrGround(x, z); if (n.i >= 0 && n.dd < 1.2) return null; y0 = Math.min(y0, y); hi = Math.max(hi, y); }
-      const e = size(b, k0); e.y0 = y0 + Math.max(0, hi - y0 - 2.5); e.rise = e.flats ? 0.55 : Math.min(2.8, b[3] * 0.24 + 0.2); e.js = [];
+      const e = size(b, k0); e.y0 = y0 + Math.max(0, hi - y0 - 2.5); e.rise = ravna(k, e.flats) ? 0.55 : Math.min(2.8, b[3] * 0.24 + 0.2); e.js = [];
       if (nrNear(b[0], b[1]).dd < 85) for (let j = 0; j < LD.bld.length; j++) { const q = LD.bld[j]; if (j !== k && Math.abs(q[0] - b[0]) + Math.abs(q[1] - b[1]) < 70 && touch(b, q)) e.js.push(j); }
       for (const j of e.js) {
         const q = LD.bld[j], a = q[2] * q[3]; if (a < e.area || (a === e.area && j > k)) continue;   // (the bigger one first: it keeps its height)
@@ -683,6 +793,41 @@
       }
       EAVE.set(k, e); return e;
     }
+    /* What stands on the roofs near the road: on a flat one the head of the staircase with its door side, two chimneys and an aerial, on a tiled one a
+       chimney or two through the slope. OSM has none of it (only roof:shape and roof:material): number, size and place are an estimate */
+    function naStrehi(g, P, y, flats, own, b, wc, rc, hk, h2) {
+      const [bx, bz, Lb, Wb, ang] = b, ca = Math.cos(ang), sa = Math.sin(ang), at = (u, v) => [bx + ca * u * Lb - sa * v * Wb, bz + sa * u * Lb + ca * v * Wb];
+      const fits = (x, z, r) => { if (!inside(P, x, z)) return false; for (let q = 0; q < 8; q++) if (!inside(P, x + r * Math.cos(q * 0.785), z + r * Math.sin(q * 0.785))) return false; return true; };
+      const brick = mul(wc, 0.86), cap = [0.6, 0.38, 0.28];
+      const dimnik = (u, v, yb, h) => { const [x, z] = at(u, v); if (!fits(x, z, 0.8)) return; box(g, x, yb, z, 0.62, h, 0.5, ang, brick, null, true); box(g, x, yb + h, z, 0.84, 0.16, 0.72, ang, cap); st.dimniki++; };
+      if (flats) {
+        if (Lb * Wb > 90) for (const [u, v] of [[(hk - 0.5) * 0.4, 0.12], [0, 0], [0.25, 0], [-0.25, 0], [0.1, -0.2]]) {
+          const [x, z] = at(u, v); if (!fits(x, z, 2.7)) continue;
+          box(g, x, y + 0.1, z, 3.6, 2.4, 2.6, ang, mul(wc, 0.97), null, true); box(g, x, y + 2.5, z, 4, 0.18, 3, ang, mul(wc, 0.8), [0.62, 0.5, 0.42]);
+          box(g, x + ca * 1.2, y + 2.6, z + sa * 1.2, 0.07, 2.6, 0.07, ang, [0.5, 0.5, 0.5]); box(g, x + ca * 1.2, y + 4.7, z + sa * 1.2, 1.3, 0.06, 0.06, ang + 0.6, [0.5, 0.5, 0.5]); st.stopnisca++; break;
+        }
+        dimnik(0.36, 0.3, y + 0.1, 1.5); dimnik(-0.34, -0.28, y + 0.1, 1.35);
+      } else {
+        const v = h2 < 0.5 ? 0.2 : -0.2, up = Math.max(0.2, (0.5 - Math.abs(v)) * Wb * 0.36);   // (its foot under the tiles, its head about 0.9 m over them)
+        dimnik(hk < 0.5 ? 0.24 : -0.24, v, y, up + 1.15); if (Lb * Wb > 130) dimnik(hk < 0.5 ? -0.28 : 0.28, -v, y, up + 1.15);
+      }
+    }
+    // OSM's rows of trees: plant(sp, x, z, height, width, colour) of js/world-livorno.js; free(x, z) = may a tree stand there
+    function drevje(plant, free) {
+      for (const r of DREVOREDI) {
+        const [k, ...f] = r, d = k === 2 ? 3.5 : k === 4 ? 2.5 : 7; let s = d / 2;
+        for (let i = 0; i + 3 < f.length; i += 2) {
+          const l = Math.hypot(f[i + 2] - f[i], f[i + 3] - f[i + 1]) || 1;
+          for (; s < l; s += d) {
+            const x = f[i] + (f[i + 2] - f[i]) * s / l, z = f[i + 1] + (f[i + 3] - f[i + 1]) * s / l, q = crH(x, z, 51); if (nrNear(x, z).i < 0 || !free(x, z, k === 2 ? 0.8 : k === 4 ? 1 : 2)) continue;
+            const h = k === 2 ? 9 + q * 4 : k === 4 ? 1.6 + q * 0.8 : k === 5 ? 4 + q * 1.5 : 6 + q * 2.5;
+            plant(k === 2 ? 2 : k === 4 ? 4 : 1, x, z, h, k === 2 ? h * 0.17 : k === 4 ? h * 1.1 : h * 0.85, k === 5 ? [1.02, 1.02, 1.1] : [0.95, 1, 0.95]); st.drevoredi++;
+          }
+          s -= l;
+        }
+      }
+      return st.drevoredi;
+    }
     // house k of LD.bld; false: not mine (churches, towers, castles, ruins, greenhouses stay as they are)
     function hisa(g, k, b, kind, y0, area) {
       if (kind === 1 || kind === 2 || kind === 3 || kind === 7 || kind === 8) return false;
@@ -691,7 +836,7 @@
       const fl = kind === 9 ? 3 + Math.floor(hk * 3) : flats ? 2 + Math.floor(hk * 2) : small ? 1 : 2, h0 = Hb || (flats ? fl * 3.1 : small ? 3 + hk : 5.8 + hk * 1.6), ev = eave(k), hh = ev ? Math.min(h0, ev.hh) : h0, F = Hb || hh < h0 - 0.5 ? Math.max(1, Math.round(hh / 3.1)) : fl;
       let P = OUT.get(k); const own = !!P;
       if (!P) P = clean([[Lb / 2, Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2], [Lb / 2, -Wb / 2]].map(([u, v]) => [bx + ca * u - sa * v, bz + sa * u + ca * v])); else st.obris++;
-      const n = P.length, base = mul(wc, 0.8);
+      const n = P.length, base = mul(wc, 0.8), rt = OBLIKA.get(k), fr = ravna(k, flats);   // (fr: a flat roof)
       for (let i = 0; i < n; i++) {
         const a = P[i], c = P[(i + 1) % n], l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1, inn = [(a[0] + c[0]) / 2 - (c[1] - a[1]) / l, y0 + hh / 2, (a[1] + c[1]) / 2 + (c[0] - a[0]) / l];
         g.quadO([a[0], y0 - 0.5, a[1]], [c[0], y0 - 0.5, c[1]], [c[0], y0 + 0.55, c[1]], [a[0], y0 + 0.55, a[1]], base, inn);   // (the plinth)
@@ -699,7 +844,8 @@
       }
       const S = { flats, small, shop: kind === 5, wall: wc, shut: SHUT[Math.floor(crH(bx, bz, 13) * SHUT.length)], doorC: DOOR[Math.floor(h2 * DOOR.length)], odd: hk > 0.5 ? 1 : 0, rail: h2 < 0.5 ? mul(wc, 0.95) : [0.46, 0.48, 0.47], done: false };
       if (!small || area > 20) for (let i = 0; i < n; i++) facade(g, P[i], P[(i + 1) % n], y0, hh, F, S);
-      if (!own && !flats && (small || h2 < 0.45)) {   // (the eaves 0.3 m out, but not on a side that stands against a higher house)
+      if (!own && !fr && (rt ? rt === 1 : small || h2 < 0.6)) {   // (OSM's shape; where it has none, gabled and hipped as 3 to 2, their share among the tagged houses here)
+          // (the eaves 0.3 m out, but not on a side that stands against a higher house)
         const over = (u, v) => { const x = bx + ca * u - sa * v, z = bz + sa * u + ca * v; return ev && ev.js.some(j => { const f = eave(j); return f && f.y0 + f.hh > y0 + hh && rect(LD.bld[j], 0.4, x, z); }) ? -0.02 : 0.3; };
         const e0 = over(-Lb / 2, 0), e1 = over(Lb / 2, 0), f0 = over(0, -Wb / 2), f1 = over(0, Wb / 2), u = (e1 - e0) / 2, v = (f1 - f0) / 2;
         const h = Math.min(1.5, Wb * 0.24), hs = f0 < 0 ? -1 : 1, tall = (f0 < 0) !== (f1 < 0) && Wb < 7 && ev.js.some(j => { const f = eave(j); return f && f.y0 + f.hh > y0 + hh + h && rect(LD.bld[j], 0.4, bx - sa * hs * Wb / 2, bz + ca * hs * Wb / 2); });
@@ -709,11 +855,12 @@
           for (const a of [-l, l]) g.quadO(Q(a, -w, ye), Q(a, w, ye), Q(a, w, ye + h), Q(a, w * 0.98, ye + h * 0.99), wc, inn);
           g.quadO(Q(-l, w, ye), Q(l, w, ye), Q(l, w, ye + h), Q(-l, w, ye + h), wc, inn);
         } else gable(g, bx + ca * u - sa * v, y0 + hh, bz + sa * u + ca * v, Lb + e0 + e1, Wb + f0 + f1, Math.min(2.6, Wb * 0.24), ang, rc, wc);
-      } else if (!own && !flats) {   // a hipped roof on a rectangular villa: four slopes to a short ridge
+      } else if (!own && !fr) {   // a hipped roof on a rectangular villa: four slopes to a short ridge
         const L2 = Lb / 2 + 0.4, W2 = Wb / 2 + 0.4, r = Math.max(0.05, L2 - W2), h = Math.min(2.8, W2 * 0.42), ye = y0 + hh - 0.06, Q = (u, v, y) => [bx + ca * u - sa * v, y, bz + sa * u + ca * v];
         const a = Q(-L2, -W2, ye), c = Q(L2, -W2, ye), d = Q(L2, W2, ye), e = Q(-L2, W2, ye), r0 = Q(-r, 0, ye + h), r1 = Q(r, 0, ye + h), c1 = mul(rc, 0.95), c2 = mul(rc, 1.05), c3 = mul(rc, 0.9);
         g.quadUp(a, c, r1, r0, [c1, c1, c1, c1]); g.quadUp(d, e, r0, r1, [c2, c2, c2, c2]); g.triUp(c, d, r1, [c3, c3, c3]); g.triUp(e, a, r0, [c3, c3, c3]);
-      } else roof(g, P, y0 + hh, flats, rc, wc, 16);
+      } else roof(g, P, y0 + hh, fr, rc, wc, 16);
+      if (nrNear(bx, bz).dd < 80 && !(small && area < 30)) naStrehi(g, P, y0 + hh, fr, own, b, wc, rc, hk, h2);
       exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 2);
       return true;
     }
@@ -764,7 +911,7 @@
         for (const [k, [x, z]] of P.entries()) if (strmo[k] && ok(x, z)) { keep(x, z); st.potiStrmo = (st.potiStrmo || 0) + 1; }
         st.potiM += strip(P, c === 0 && w > 2 ? [[-e, 0, edge], [-h * 0.35, 0.01, col], [h * 0.35, 0.01, col], [e, 0, edge]] : [[-e, 0, edge], [0, 0.01, col], [e, 0, edge]], (x, z) => ok(x, z) && lezi.has(x + ',' + z), keep, c > 1);
       }
-      const bed = [0.7, 0.66, 0.58], wet = [0.46, 0.47, 0.42], water = [0.36, 0.45, 0.46], reed = [[0.5, 0.56, 0.28], [0.62, 0.6, 0.34], [0.42, 0.5, 0.26]], okS = free(2.4), R = rng(1927);
+      const bed = [0.66, 0.61, 0.5], wet = [0.44, 0.42, 0.33], water = [0.36, 0.4, 0.34], reed = [[0.5, 0.56, 0.28], [0.62, 0.6, 0.34], [0.42, 0.5, 0.26]], okS = free(2.4), R = rng(1927);
       const izliv = (x, z, dx, dz) => {   // where a stream ends at the road: a low stone head wall across it with the dark mouth of the pipe (the road runs over it; its look is an estimate)
         const y = yAt(x, z), g = scen.get(x, z), an = Math.atan2(dx, -dz), st0 = [0.6, 0.56, 0.48], c = (f, o) => [x + dx * o - dz * f, z + dz * o + dx * f];
         for (const f of [-1.25, 1.25]) { const [X, Z] = c(f, 0.2); box(g, X, y + 0.05, Z, 1.5, 1.3, 0.4, an, st0); }
@@ -773,6 +920,7 @@
       for (const S of POTOKI) { const W = walk(pairs(S, 0), 2), cut = (p) => { const n = nrNear(p[0], p[1]); return n.i >= 0 && n.dd < 2.4; };
         for (let k = 0; k < W.length; k++) for (const s of [-1, 1]) { const a = W[k]; let b = W[k + s]; if (!b && W[k - s] && nrNear(a[0], a[1]).dd < 8) b = [2 * a[0] - W[k - s][0], 2 * a[1] - W[k - s][1]]; else if (b && !cut(b)) b = null;   // (OSM's line ends a few metres short of the road, or at it)
           if (b && okS(a[0], a[1])) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; izliv(a[0], a[1], (b[0] - a[0]) / l, (b[1] - a[1]) / l); } } }
+      // (the water dull grey-green and shallow over its bed, as the small streams of this coast in summer; blue-grey it shone under the sky's light as a pool)
       for (const S of POTOKI) st.potokiM += strip(walk(pairs(S, 0), 2), [[-1.7, 0.02, bed], [-0.6, 0, wet], [-0.4, 0, water], [0.4, 0, water], [0.6, 0, wet], [1.7, 0.02, bed]], okS, (x, z, dx, dz, k) => {
         exclPush(x, z, 2.2); CR.avoid(x, z, 2);
         for (const s of [-1, 1]) { const q = crH(x, z, 60 + s), f = s * (0.9 + q * 0.9), X = x - dz * f, Z = z + dx * f, y = yAt(X, Z), g = scen.get(X, Z);
@@ -789,7 +937,7 @@
       st.mreze = g.children.length;
     }
     function graves(P) {   // the plain rows of a walled cemetery: a low slab and a headstone each, gravel walks, the wall round it where OSM's walls leave it open
-      const stone = [[0.9, 0.89, 0.86], [0.82, 0.8, 0.77], [0.74, 0.72, 0.69]]; let L = 0, ang = 0;
+      const stone = [[0.68, 0.66, 0.62], [0.58, 0.56, 0.53], [0.47, 0.46, 0.45], [0.62, 0.57, 0.5]]; let L = 0, ang = 0;
       for (let i = 0; i + 1 < P.length; i++) { const l = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]); if (l > L) { L = l; ang = Math.atan2(P[i + 1][1] - P[i][1], P[i + 1][0] - P[i][0]); } }
       const c = Math.cos(ang), s = Math.sin(ang), cx = P.reduce((t, p) => t + p[0], 0) / P.length, cz = P.reduce((t, p) => t + p[1], 0) / P.length;
       const edge = (x, z) => { let b = 1e9; for (let i = 0; i + 1 < P.length; i++) { const [ax, az] = P[i], ux = P[i + 1][0] - ax, uz = P[i + 1][1] - az, t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))); b = Math.min(b, Math.hypot(x - ax - ux * t, z - az - uz * t)); } return b; };
@@ -797,8 +945,9 @@
         if (Math.abs(u) < 1.6 || Math.abs(v) < 1.6 || Math.abs(Math.abs(u) - 22) < 1.2) continue;   // (the walks)
         const x = cx + c * u - s * v, z = cz + s * u + c * v; if (!inside(P, x, z) || edge(x, z) < 2.4) continue;
         const n = nrNear(x, z); if (n.i < 0 || n.dd < 2.5 || n.dd > 62 || inB(x, z, 0.8)) continue;
-        const q = crH(x, z, 71), y = nrGround(x, z), g = scen.get(x, z), k = stone[Math.floor(q * 3)]; exclPush(x, z, 1.6); CR.avoid(x, z, 1.5); if (q > 0.92) continue;
-        box(g, x, y - 0.3, z, 0.8, 0.55, 1.9, ang, mul(k, 0.94), k, true); box(g, x - s * 0.9, y, z + c * 0.9, 0.7, 0.8 + q * 0.5, 0.14, ang, k, null, true); st.grobovi++;
+        const q = crH(x, z, 71), y = nrGround(x, z), g = scen.get(x, z), k = stone[Math.floor(crH(x, z, 72) * 4)], w = 0.72 + crH(x, z, 73) * 0.2; exclPush(x, z, 1.6); CR.avoid(x, z, 1.5); if (q > 0.92) continue;
+        box(g, x, y - 0.3, z, w + 0.3, 0.4, 2.2, ang, mul(stone[0], 0.8), mul(stone[0], 0.9), true);   // (the kerb round the grave, the darker slab on it, the headstone at its head)
+        box(g, x, y + 0.08, z, w, 0.14 + q * 0.12, 1.85, ang, mul(k, 0.8), mul(k, 0.88), true); box(g, x - s * 0.95, y, z + c * 0.95, w * 0.85, 0.75 + q * 0.55, 0.2, ang, mul(k, 0.92), null, true); st.grobovi++;
       }
       const near = (x, z) => { for (const [, f] of LD.walls) for (let i = 0; i + 3 < f.length; i += 2) { const ux = f[i + 2] - f[i], uz = f[i + 3] - f[i + 1], t = Math.max(0, Math.min(1, ((x - f[i]) * ux + (z - f[i + 1]) * uz) / (ux * ux + uz * uz || 1))); if (Math.hypot(x - f[i] - ux * t, z - f[i + 1] - uz * t) < 2.5) return true; } return false; };
       const W = walk(P, 4); for (let i = 0; i + 1 < W.length; i++) { const [ax, az] = W[i], [bx, bz] = W[i + 1], mx = (ax + bx) / 2, mz = (az + bz) / 2, n = nrNear(mx, mz); if (n.i < 0 || n.dd < 1 || n.dd > 62 || onS(mx, mz, 0.5) || inB(mx, mz, 0.3) || near(mx, mz)) continue;
@@ -820,10 +969,12 @@
     PO.forEach((p, k) => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of p[1]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
       for (let a = Math.floor(x0 / CELL); a <= Math.floor(x1 / CELL); a++) for (let b = Math.floor(z0 / CELL); b <= Math.floor(z1 / CELL); b++) { const q = a * 4096 + b, l = grid.get(q); if (l) l.push(k); else grid.set(q, [k]); } });
     const TLA = [[1.08, 1.0, 0.82], [0.9, 0.78, 0.62], [0.95, 0.88, 0.76]];
+    const SKALA = [0.74, 0.72, 0.62];   // (the bare rock inland, in the hills: grey and grown over with grass between, not the shore's ochre)
     function tla(x, z, c) {
       const l = grid.get(Math.floor(x / CELL) * 4096 + Math.floor(z / CELL)); if (!l) return;
-      for (const k of l) if (inside(PO[k][1], x, z)) { const t = TLA[PO[k][0]], q = 0.92 + crH(x, z, 81) * 0.14; for (let j = 0; j < 3; j++) c[j] += (t[j] * q - c[j]) * 0.85; return; }
+      for (const k of l) if (inside(PO[k][1], x, z)) { const nt = PO[k][0] === 1 && sea(x, z) < -80, t = nt ? SKALA : TLA[PO[k][0]], q = 0.92 + crH(x, z, 81) * 0.14, w = nt ? 0.6 : 0.85; for (let j = 0; j < 3; j++) c[j] += (t[j] * q - c[j]) * w; return; }
     }
-    return { obris, hisa, poti, tla };
+    return { obris, hisa, poti, tla, drevje };
   };
+  World.ext.livornoOkolica.strehe = () => OBRIS.map(r => { const P = smooth(clean(pairs(r, 1))), E = inset(P, -0.35) || P; return { hisa: r[0], area: Math.abs(area2(E)) / 2, E, ...slemena(E) }; });   // (tests/livorno.test.js)
 })();
