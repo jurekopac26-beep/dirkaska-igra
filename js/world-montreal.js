@@ -556,15 +556,19 @@
     // the start gantry: two posts outside the walls, a beam over the road with the five lights, a banner with the town's name
     { const i = T.idx(sStart), [x, z] = [T.px[i], T.pz[i]], h = T.hd[i], g = scen.get(x, z), nx = T.nx[i], nz = T.nz[i], gray = [0.2, 0.22, 0.26];
       const oL = T.bl[i] + 1.0, oR = T.br[i] + 1.0;
-      for (const o of [-oL, oR]) box(g, x + nx * o, -0.3, z + nz * o, 0.8, 7.9, 0.8, h, gray);
-      const cx = x + nx * (oR - oL) / 2, cz = z + nz * (oR - oL) / 2;
-      box(g, cx, 6.4, cz, 1.1, 1.3, oL + oR + 0.8, h, [0.14, 0.15, 0.18], [0.24, 0.25, 0.3]);
-      box(g, x, 5.2, z, 0.5, 1.4, 5.2, h, [0.08, 0.08, 0.09]);
-      const lights = [], lg = new THREE.BoxGeometry(0.62, 0.62, 0.62);
-      for (let k = 0; k < 5; k++) { const o = (k - 2) * 1.0, m = new THREE.Mesh(lg, new THREE.MeshBasicMaterial({ color: 0x2a0606 })); m.position.set(x + nx * o, 7.95, z + nz * o); m.rotation.y = -h; C.root.add(m); lights.push(m); }
-      out.dyn.lights = lights;
-      const bt = mtBoardTex(C, ['MONTRÉAL · QUÉBEC'], '#c8102e', '#ffffff', '#ffffff', 1024, 96);
-      for (const sd of [-1, 1]) { const m = mtPlane(C, bt, cx - T.tx[i] * 0.6 * sd, 6.45, cz - T.tz[i] * 0.6 * sd, oL + oR - 1, 1.2, sd > 0 ? Math.atan2(-T.tz[i], -T.tx[i]) : Math.atan2(T.tz[i], T.tx[i])); m.castShadow = false; }
+      const TB = World.table ? World.table.on(out, T, { ring: true, name: ['MONTRÉAL · QUÉBEC', '#c8102e', '#ffffff', '#ffffff'], ground: mtGround }) : null;   // (the frames over the road: js/world-table.js; null = the plain ones below)
+      if (TB) TB.frame(0, i, { aL: -oL, aR: oR, wall: -1 });
+      else {
+        for (const o of [-oL, oR]) box(g, x + nx * o, -0.3, z + nz * o, 0.8, 7.9, 0.8, h, gray);
+        const cx = x + nx * (oR - oL) / 2, cz = z + nz * (oR - oL) / 2;
+        box(g, cx, 6.4, cz, 1.1, 1.3, oL + oR + 0.8, h, [0.14, 0.15, 0.18], [0.24, 0.25, 0.3]);
+        box(g, x, 5.2, z, 0.5, 1.4, 5.2, h, [0.08, 0.08, 0.09]);
+        const lights = [], lg = new THREE.BoxGeometry(0.62, 0.62, 0.62);
+        for (let k = 0; k < 5; k++) { const o = (k - 2) * 1.0, m = new THREE.Mesh(lg, new THREE.MeshBasicMaterial({ color: 0x2a0606 })); m.position.set(x + nx * o, 7.95, z + nz * o); m.rotation.y = -h; C.root.add(m); lights.push(m); }
+        out.dyn.lights = lights;
+        const bt = mtBoardTex(C, ['MONTRÉAL · QUÉBEC'], '#c8102e', '#ffffff', '#ffffff', 1024, 96);
+        for (const sd of [-1, 1]) { const m = mtPlane(C, bt, cx - T.tx[i] * 0.6 * sd, 6.45, cz - T.tz[i] * 0.6 * sd, oL + oR - 1, 1.2, sd > 0 ? Math.atan2(-T.tz[i], -T.tx[i]) : Math.atan2(T.tz[i], T.tx[i])); m.castShadow = false; }
+      }
       exclPush(x, z, Math.max(oL, oR) + 6);
     }
   }
