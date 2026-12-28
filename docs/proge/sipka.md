@@ -114,21 +114,24 @@ Moč odbite svetlobe je ocena po fotografijah iz razdelka Viri. Čas slike na NI
 - **Kocka na parkirišču pri sedlu** (OSM `surface=sett`): kocke po ~11 cm, vsaka malo drugačna, pesek in mah v stikih, na VISOKI še obrabljene, vlažne in peščene lise; prej enakomerna mreža.
 - **Debla**: lišaj v lisah, komaj vidni kolobarji, mah ob vznožju.
 - **Ocena, ne vir**: način polaganja kock, vrsta in barva kamna v zidovih, količina mahu in lišaja.
-- **Manj risanja, ista slika**: senčilniki tal, skal in kocke podatke za barvo zdaj izračunajo za postavitvijo točk, zato skupna koda (`js/perf-mesta.js`) spet izpusti dele mreže zunaj pogleda. Telefon (NIZKA, `perf.test.mjs`): 148 → 140 klicev, 563 → 473 tisoč oglišč na sliko (največ 667 → 572; meja 675).
-- **SREDNJA** (popravek po pregledu): šopi trave so bili tako gosti kot na VISOKI. Zdaj jih je 0,6 toliko, zunaj kosa ob avtu imajo dve ploskvi namesto treh, kosi so dolgi 20 m namesto 40, da se jih manj riše zunaj pogleda. NIZKA in VISOKA sta ostali enaki.
+- **Manj risanja, ista slika**: senčilniki tal, skal in kocke podatke za barvo zdaj izračunajo za postavitvijo točk, zato skupna koda (`js/perf-mesta.js`) spet izpusti dele mreže zunaj pogleda. Telefon (NIZKA, `perf.test.mjs`): 148 → 142 klicev, 563 → 475 tisoč oglišč na sliko (največ 667 → 572; meja 675).
+- **SREDNJA** (popravka po dveh pregledih): šopov trave je 0,6 toliko kot na VISOKI, zunaj kosa ob avtu imajo dve ploskvi namesto treh, vidni so do 55 m (VISOKA 78 m). Drugi vzrok (+15 % na 150 m v dežju) so bile krošnje: SREDNJA je imela enake razdalje kot VISOKA. Zdaj krošnje preidejo v preprostejšo obliko pri 22 in 75 m (grmi 15 in 45 m), drobno listje se riše do 55 m, posamezne bilke na tleh do 45 m in brez reliefa.
+- **VISOKA**: krošnje preidejo v preprostejšo obliko pri 35 in 100 m (prej 50 in 130 m), kosi trave so dolgi 20 m. NIZKA je enaka kot prej.
 
 | Mesto | NIZKA suho | NIZKA dež | SREDNJA suho | SREDNJA dež | VISOKA suho | VISOKA dež |
 |---|---|---|---|---|---|---|
-| 150 m | 122,4 → 100,7 (−18 %) | 117,5 → 96,8 (−18 %) | 149,3 → 154,6 (+4 %) | 143,8 → 151,4 (+5 %) | 184,0 → 184,2 (0 %) | 186,5 → 191,7 (+3 %) |
-| 1450 m | 142,7 → 112,3 (−21 %) | 126,7 → 98,8 (−22 %) | 188,8 → 167,7 (−11 %) | 179,2 → 158,9 (−11 %) | 233,4 → 212,4 (−9 %) | 216,7 → 207,6 (−4 %) |
-| 1500 m | 122,9 → 100,5 (−18 %) | 105,5 → 86,6 (−18 %) | 149,4 → 142,4 (−5 %) | 147,7 → 141,4 (−4 %) | 189,6 → 174,6 (−8 %) | 190,5 → 182,3 (−4 %) |
-| 3420 m | 132,1 → 105,0 (−21 %) | 123,1 → 99,6 (−19 %) | 149,4 → 144,1 (−4 %) | 155,0 → 145,2 (−6 %) | 181,2 → 181,2 (0 %) | 191,6 → 178,5 (−7 %) |
-| 3500 m | 122,7 → 100,2 (−18 %) | 112,6 → 81,1 (−28 %) | 147,0 → 138,8 (−6 %) | 147,1 → 137,1 (−7 %) | 183,9 → 166,9 (−9 %) | 187,7 → 159,7 (−15 %) |
-| 4042 m | 103,9 → 92,3 (−11 %) | 101,2 → 87,5 (−14 %) | 119,5 → 113,7 (−5 %) | 110,2 → 119,6 (+9 %) * | 160,4 → 158,6 (−1 %) | 149,1 → 148,2 (−1 %) |
-| 4200 m | 127,8 → 107,2 (−16 %) | 120,3 → 96,6 (−20 %) | 142,4 → 139,2 (−2 %) | 133,4 → 134,9 (+1 %) | 197,8 → 185,7 (−6 %) | 180,9 → 179,4 (−1 %) |
-| 4700 m | 127,0 → 102,7 (−19 %) | 111,4 → 96,6 (−13 %) | 153,4 → 149,6 (−2 %) | 138,2 → 140,6 (+2 %) | 170,4 → 180,8 (+6 %) | 164,4 → 168,8 (+3 %) |
+| 150 m | 144,0 → 122,6 (−15 %) | 139,8 → 115,8 (−17 %) | 216,4 → 215,9 (0 %) | 213,4 → 215,8 (+1 %) | 385,1 → 405,0 (+5 %) | 364,8 → 394,4 (+8 %) |
+| 165 m | – | – | 216,9 → 220,9 (+2 %) | 212,5 → 217,0 (+2 %) | 392,5 → 410,4 (+5 %) | 372,6 → 401,9 (+8 %) |
+| 180 m | – | – | 216,6 → 220,5 (+2 %) | 207,1 → 217,5 (+5 %) | 392,0 → 410,6 (+5 %) | 376,2 → 402,0 (+7 %) |
+| 1450 m | 136,7 → 101,3 (−26 %) | 121,7 → 94,7 (−22 %) | 210,6 → 182,8 (−13 %) | 203,9 → 182,6 (−10 %) | 377,8 → 364,5 (−4 %) | 362,3 → 353,3 (−2 %) |
+| 1500 m | 117,6 → 90,8 (−23 %) | 122,2 → 95,3 (−22 %) | 160,5 → 154,1 (−4 %) | 162,7 → 154,0 (−5 %) | 308,9 → 326,6 (+6 %) | 303,5 → 315,2 (+4 %) |
+| 3420 m | 126,4 → 97,0 (−23 %) | 122,4 → 83,9 (−31 %) | 173,0 → 153,8 (−11 %) | 169,9 → 151,1 (−11 %) | 268,3 → 245,0 (−9 %) | 246,2 → 229,0 (−7 %) |
+| 3500 m | 125,8 → 97,3 (−23 %) | 125,3 → 93,6 (−25 %) | 183,2 → 152,9 (−17 %) | 182,2 → 154,2 (−15 %) | 301,0 → 270,3 (−10 %) | 291,9 → 261,3 (−10 %) |
+| 4042 m | 117,0 → 101,9 (−13 %) | 110,9 → 93,4 (−16 %) | 169,9 → 159,0 (−6 %) | 165,7 → 159,8 (−4 %) | 302,2 → 289,2 (−4 %) | 291,2 → 281,5 (−3 %) |
+| 4200 m | 97,1 → 91,4 (−6 %) | 100,7 → 89,0 (−12 %) | 130,7 → 130,3 (0 %) | 125,9 → 129,6 (+3 %) | 206,0 → 209,7 (+2 %) | 197,7 → 204,2 (+3 %) |
+| 4700 m | 123,1 → 118,6 (−4 %) | 132,0 → 111,9 (−15 %) | 181,6 → 185,9 (+2 %) | 177,6 → 184,5 (+4 %) | 308,8 → 302,9 (−2 %) | 296,7 → 292,9 (−1 %) |
 
-Čas slike v ms, `main` (091b87aa4) → krog 5. Mediana izmeničnih zagonov (SREDNJA in VISOKA 20, NIZKA 9; riše vedno samo ena stran), 844 × 390, stoječ avto, kamera za avtom, risanje s procesorjem (velja samo razmerje). * Najtežje mesto SREDNJE; ista koda v dveh ločenih meritvah z 20 zagoni, v obeh vrstnih redih strani: +6 in +5 %, 4040 m +5 in +5 %, 4050 m +2 in +7 %. Pred popravkom je bilo tu +14 do +16 %.
+Čas slike v ms, `main` (35b6786d4) → krog 5. Mediana izmeničnih zagonov (SREDNJA 24, VISOKA 16, oba vrstna reda strani po pol; NIZKA 10 v enem vrstnem redu, 165 in 180 m nista merjena), 844 × 390, stoječ avto, drugi avti na startu, kamera za avtom, risanje s procesorjem (velja samo razmerje). Najtesneje: VISOKA v dežju na 150 m (posamezna vrstna reda +9 in +8 %) in SREDNJA v dežju na 180 m (+6 in +4 %).
 
 ### Zima in jesen
 
