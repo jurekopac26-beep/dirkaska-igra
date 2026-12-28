@@ -650,9 +650,9 @@
         'float wK = position.y * position.y * 0.018;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );');
     };
     tMat.customProgramCacheKey = () => 'pbTreeWind';
-    // (28. 12. 2026, K1030, the speed: in chunks of 128 m and not 256 above NIZKA: a quarter fewer of the trees' faces are drawn outside the picture and
-    // the shadow map, every tree as it was, up to some 30 more draw calls. NIZKA, bound by its calls and with coarser shadows, keeps 256)
-    const TK = [0, 1, 2, 3, 4, 5, 6].map((k) => new IChunks(pbTreeGeo(k), tMat, API.LOD.tier > 0 ? 128 : 256));
+    // (28. 12. 2026, K1030, the speed: in chunks of 128 m and not 256: a fifth fewer of the trees' faces are drawn outside the picture and the shadow
+    // map, every tree as it was, for a few more draw calls; on NIZKA, bound by its calls, only the forest trees, by far the most of them)
+    const TK = [0, 1, 2, 3, 4, 5, 6].map((k) => new IChunks(pbTreeGeo(k), tMat, API.LOD.tier > 0 || k === 1 || k === 5 ? 128 : 256));
     let nTrees = 0;
     const NEAR = 60;
     const plant = (sp, x, z, hgt, wid, c, dd) => {   // sp: 0 palm, 1 forest tree, 2 tall forest tree, 3 undergrowth (sunk); dd: metres from the barrier
