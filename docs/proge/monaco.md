@@ -221,9 +221,9 @@ Avti, ki so od pregrade oddaljeni več kot 9 m, so poenostavljeni; drogovi šoto
 | VISOKA, klici na sličico | 226 (260) | 227 (262) |
 | VISOKA, tisoč oglišč | 707 (871) | 710 (898) |
 
-Čas sličice prej in potem: še ni izmerjen. VISOKA je tik pod mejo 900 tisoč oglišč, zato na ploščadi ni prostora za nove predmete.
+Čas JS na sličico (NIZKA, trije izmenični poskusi): prej 2,35–2,63 ms, potem 2,38–2,55 ms, torej enako v mejah šuma. Časa grafičnega čipa na pravem telefonu nismo merili. VISOKA je tik pod mejo 900 tisoč oglišč, zato na ploščadi ni prostora za nove predmete.
 
-**Testi**: povezani testi v Node 7 od 7 zeleni; povezani v brskalniku še tečejo. `tests/vzmetenje.test.js` (`PROGE=monaco:asfalt`) ima 6 rdečih od 37, enako kot prej: za robnikom je povsod trd tlak in pregrada na 0,4 m, zato mehke podlage, ki jo test pričakuje, na tej progi ni. Popravek sodi v skupni test.
+**Testi**: povezani testi v Node 7 od 7 zeleni; v brskalniku 13 od 14. Rdeč je `tests/browser/world.test.mjs`: posnetek sveta se zaradi novega videza razlikuje (trkalni predmeti in tla so enaki), osveži se v `golden` ob združitvi. `tests/vzmetenje.test.js` (`PROGE=monaco:asfalt`) ima 6 rdečih od 37, enako kot prej: za robnikom je povsod trd tlak in pregrada na 0,4 m, zato mehke podlage, ki jo test pričakuje, na tej progi ni. Popravek sodi v skupni test.
 
 **Ostane**: rdeče-beli robniki skoraj v vseh ovinkih; bled pas ob robu obale 1660–1700 m; 2400 m desno; povsod enaka ograja; morje ponoči na 2200 m.
 
