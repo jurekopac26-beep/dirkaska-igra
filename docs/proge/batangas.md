@@ -141,10 +141,10 @@ Dirkališče na planoti province Batangas južno od Manile pri Rosariu, v pravi 
   - *Robniki:* spet rdeče-beli. Skupna `js/world-prehod.js` je lastno sliko robnikov štela za tla in jo pobarvala rjavo; slika ima zdaj oznako `userData.wear`. Konci robnikov se spustijo v tla (`robKonec`).
   - *Povezave, izletne cone, servisna dvorišča:* namesto ostrih ravnih robov se prah, zemlja in pesek neenakomerno redčijo v travo (`btLink`, `btRunoff`, `btYard`); zemlja sega pod robnik.
   - *Boksi:* ob ravno odrezanih koncih betona (3.400 m in za ciljem) je zdrobljen rob s peskom (`btApronEnds`); samo narisan, vozna površina je enaka.
-  - *Asfalt, trava, listje:* prah ob robu ožji in neenakomeren, gola mesta večja in mirnejša, krošnje s svetlejšimi vrhovi in temnejšo notranjostjo (`btLeaf`).
+  - *Asfalt, trava, listje:* prah ob robu ožji in neenakomeren, gola mesta večja in mirnejša, krošnje s svetlejšimi vrhovi in temnejšo notranjostjo (`btLeaf`). Tlakovane poti ob tribunah so sivejše (`paveC`), tribune same enake.
   - *Barve in vzorci so **ocena**:* slik z odprto licenco ni bilo mogoče pregledati (Wikimedia Commons je zavrnila poizvedbo, napaka 429).
   - *Ostane:* ozek rjav klin ob koncu robnika desno pri 2.800 m; krošnje mangov so od blizu še vedno gladke krogle.
   - *Izris* (`perf.test.mjs`, telefon, NIZKA, isti stroj): prej 229 klicev (največ 259) in 789 tisoč oglišč (največ 849); potem 229 (259) in 787 (848).
-  - *Slike pred/po:* veja `slike/batangas-2812`. *Golden:* potreben za `batangas`.
+  - *Slike pred/po:* veja `slike/batangas-2812`. *Golden:* potreben za `batangas` (`world.test.mjs`: spremenjene samo skupine tega kroga).
 - **Viri raziskave:** Copernicus DEM GLO-30 (ploščice N13–N14, E120–E121), ESA WorldCover 2021, © OpenStreetMap (ODbL 1.0); vsi so že v »Zaslugah« v `README.md`.
 - **Table razdalj pred ovinki** (300, 200, 100 m; `tableEnkrat` v `js/world-batangas.js`): en niz na ovinek in nobene table čez drug počasen ovinek; ostane 11 od 21 tabel skupnega graditelja (3 podvojene, 7 čez sosednji ovinek). Tri ob široki asfaltni coni (200 m pri 1.070 m, 300 in 200 m pri 3.038 in 3.138 m) stojijo tik ob stezi, 3,4 m od asfalta, in ne pri ograji (O-23-17). Ostala scena, rob trka in vožnja so enaki.
