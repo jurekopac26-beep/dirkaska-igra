@@ -3185,9 +3185,8 @@ const Render = (function () {
 
   /* ---------------- skid marks ---------------- */
   class Skids {
-    constructor(max, fade = 0) {   // (fade: seconds over which a mark fades away, 0: kept until overwritten)
-      this.max = max; this.cur = 0; this.fade = fade;
-      if (fade) { this.born = new Float32Array(max); this.al = new Float32Array(max * 2); this.now = performance.now() / 1000; this.lastFade = this.now; }
+    constructor(max) {
+      this.max = max; this.cur = 0;
       this.pos = new Float32Array(max * 12); this.col = new Float32Array(max * 16);
       const idx = [];
       for (let i = 0; i < max; i++) { const b = i * 4; idx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); }
@@ -3216,9 +3215,8 @@ const Render = (function () {
       p[o + 6] = x1 - nx; p[o + 7] = yc; p[o + 8] = z1 - nz; p[o + 9] = x1 + nx; p[o + 10] = yc; p[o + 11] = z1 + nz;
       const c = this.col, q = i * 16;
       for (let k = 0; k < 4; k++) { c[q + k * 4] = r; c[q + k * 4 + 1] = g; c[q + k * 4 + 2] = b; c[q + k * 4 + 3] = k < 2 ? a0 : a1; }
-      if (this.fade) { this.born[i] = this.now; this.al[i * 2] = a0; this.al[i * 2 + 1] = a1; }
       this.dirty = true;
-      const L = this.log; if (L && !this.noLog && L.length < MK_LOG * 13) L.push(x0, z0, x1, z1, wd, r, g, b, a0, a1, y0 || 0, y1 == null ? (y0 || 0) : y1, this.off ? 1 : 0);   // (a time trial's run: every mark it lays and whether it is off the road, marksRec)
+      this.note(x0, z0, x1, z1, wd, r, g, b, a0, a1, y0, y1);
     }
     // an upright mark on a barrier's face from (x0, z0) to (x1, z1), lo .. hi m over the road's height there (y0, y1): a scrape along it
     // (rubWall). In the same buffer, so no draw call of its own; never in a time trial's log (that keeps the marks on the road)
@@ -3229,13 +3227,10 @@ const Render = (function () {
       p[o] = p[o + 3] = x0; p[o + 2] = p[o + 5] = z0; p[o + 1] = y0 + lo; p[o + 4] = y0 + hi;
       p[o + 6] = p[o + 9] = x1; p[o + 8] = p[o + 11] = z1; p[o + 7] = y1 + lo; p[o + 10] = y1 + hi;
       for (let k = 0; k < 4; k++) { c[q + k * 4] = r; c[q + k * 4 + 1] = g; c[q + k * 4 + 2] = b; c[q + k * 4 + 3] = k < 2 ? a0 : a1; }
-      if (this.fade) { this.born[i] = this.now; this.al[i * 2] = a0; this.al[i * 2 + 1] = a1; }
       this.dirty = true;
     }
-    tick(now) {   // (a fading set: every 2 s its marks a little fainter, gone after this.fade seconds)
-      this.now = now; if (!this.fade || now - this.lastFade < 2) return; this.lastFade = now; const B = this.born, A = this.al, c = this.col; let any = false;
-      for (let i = 0; i < this.n; i++) { if (!B[i]) continue; const f = 1 - (now - B[i]) / this.fade, q = i * 16; if (f <= 0) B[i] = 0; const a0 = f > 0 ? A[i * 2] * f : 0, a1 = f > 0 ? A[i * 2 + 1] * f : 0; c[q + 3] = c[q + 7] = a0; c[q + 11] = c[q + 15] = a1; any = true; }
-      if (any) { this.lo = 0; this.hi = this.n - 1; this.dirty = true; }
+    note(x0, z0, x1, z1, wd, r, g, b, a0, a1, y0, y1) {   // (a time trial's run: every mark it lays and whether it is off the road, marksRec)
+      const L = this.log; if (L && !this.noLog && L.length < MK_LOG * 13) L.push(x0, z0, x1, z1, wd, r, g, b, a0, a1, y0 || 0, y1 == null ? (y0 || 0) : y1, this.off ? 1 : 0);
     }
     flush() {
       if (!this.dirty) return;
@@ -3245,8 +3240,107 @@ const Render = (function () {
       }
       this.aPos.needsUpdate = true; this.aCol.needsUpdate = true; this.dirty = false; this.lo = 1e9; this.hi = -1;
     }
-    clear() { this.pos.fill(0); this.col.fill(0); this.dirty = true; this.lo = 1e9; this.hi = -1; this.n = this.cur = 0; this.mesh.geometry.setDrawRange(0, 0); this.aPos.updateRange.count = -1; this.aCol.updateRange.count = -1; this.aPos.needsUpdate = true; this.aCol.needsUpdate = true; this.dirty = false;
-      if (this.fade) this.born.fill(0); }
+    clear() { this.pos.fill(0); this.col.fill(0); this.dirty = true; this.lo = 1e9; this.hi = -1; this.n = this.cur = 0; this.mesh.geometry.setDrawRange(0, 0); this.aPos.updateRange.count = -1; this.aCol.updateRange.count = -1; this.aPos.needsUpdate = true; this.aCol.needsUpdate = true; this.dirty = false; }
+  }
+
+  /* ---------------- the wheels' ruts in loose sand (Track.sandAt: the gravel traps, the desert, the new map's run-offs) ----------------
+     A rut is a line of sections, one flat quad each, with the relief worked out per pixel: a trough as deep as the wheel sank (Nova: Car.nv.sz),
+     the sand pushed up along both sides, the sun on one wall and the other's shadow, the trough's own shade. The shader only darkens or lightens
+     the ground under it (2 x its own x the ground's colour), so it suits every sand, the night and the rain. One draw call; a ring of max
+     sections, the oldest give way; where a wheel passes again along the same line its new rut takes the old one's place (else the layers of a
+     car rocking to and fro would add up to black). lite (the low graphics): fewer, no cast shadow, no grain. fade: seconds after which a rut is
+     blown over (0: kept). It draws no random number. */
+  const RUT_VS = `
+    attribute vec4 aU; attribute vec4 aN; uniform float uNow; uniform float uFade;
+    varying vec4 vU; varying vec4 vN; varying vec3 vP;
+    void main() {
+      vU = aU; vN = aN; vP = position;
+      float k = uFade > 0.0 ? clamp(1.0 - (uNow - aN.w) / uFade, 0.0, 1.0) : 1.0;
+      vU.z = max(aU.z, 0.0) * k;
+      gl_Position = aU.z < 0.0 || k <= 0.0 ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * viewMatrix * vec4(position, 1.0);
+    }`;
+  const RUT_FS = `
+    uniform vec3 uSun; uniform vec2 uL; varying vec4 vU; varying vec4 vN; varying vec3 vP;
+    float st(float a, float b, float x) { x = clamp((x - a) / (b - a), 0.0, 1.0); return x * x * (3.0 - 2.0 * x); }
+    float hs(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+    float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hs(i), hs(i + vec2(1.0, 0.0)), f.x), mix(hs(i + vec2(0.0, 1.0)), hs(i + vec2(1.0, 1.0)), f.x), f.y); }
+    vec4 P;   // the floor's edge, the crest, the bank's outer edge, the bank's height
+    float D;
+    float H(float x) { x = abs(x); return P.w * (1.0 - st(P.y, P.z, x)) - (D + P.w) * (1.0 - st(P.x, P.y, x)); }
+    void main() {
+      float cd = distance(cameraPosition, vP), q = vU.z * (1.0 - st(45.0, 90.0, cd)), x = vU.x, T = vN.z, W = T + 0.14 + 3.0 * vU.y; if (q < 0.01) discard;
+      D = vU.y; vec2 w = vP.xz;
+      #ifdef LITE
+      float B = 0.35 * D, near = 0.0;
+      #else
+      float near = 1.0 - st(9.0, 26.0, cd), n1 = ns(w * 2.7), B = 0.35 * D * (0.55 + 0.9 * n1);
+      x += (ns(w * 6.1 + 17.0) - 0.5) * 0.05 * near;
+      #endif
+      P.x = T; P.w = B; P.y = T + max(0.035, 1.54 * (D + B)); P.z = min(P.y + max(0.05, 2.5 * B), W);
+      float h = H(x), dh = (H(x + 0.012) - H(x - 0.012)) / 0.024, in0 = 1.0 - st(P.x, P.y, abs(x)), in1 = 1.0 - st(P.y, P.z, abs(x)), sh = 1.0, rs = 0.0;
+      #ifndef LITE
+      float la = dot(uSun.xz, vN.xy), rise = max(uSun.y, 0.05) / max(abs(la), 0.02), sg = la < 0.0 ? -1.0 : 1.0, dd = min((D + B) / rise, W) / 3.5;
+      for (int i = 1; i <= 4; i++) { float d = dd * float(i); sh = min(sh, 1.0 - st(0.0, 0.016, H(x + sg * d) - h - d * rise)); }
+      rs = near * in0 * 0.16 * cos(vU.w * 62.83185);   // the tread's print across the floor
+      #endif
+      vec3 N = normalize(vec3(-dh * vN.x + rs * vN.y, 1.0, -dh * vN.y - rs * vN.x));
+      float ao = 1.0 - 0.75 * max(-h, 0.0) / (max(-h, 0.0) + T), f = (uL.x * ao + uL.y * max(0.0, dot(N, uSun)) * sh) / (uL.x + uL.y * max(uSun.y, 0.05));
+      f *= 1.0 - (0.2 + 0.18 * min(1.0, D * 11.0)) * in0 + 0.12 * (in1 - in0);   // (dug up: darker, damp, the deeper the more; the bank dry and loose)
+      #ifndef LITE
+      f *= 1.0 + near * in1 * ((hs(floor(w * 48.0)) - 0.5) * 0.2 + (ns(w * 15.0) - 0.5) * 0.24);
+      #endif
+      gl_FragColor = vec4(vec3(0.5 * mix(1.0, clamp(f, 0.0, 2.0), q * (1.0 - st(W - 0.05, W, abs(vU.x))))), 1.0);
+    }`;
+  class Ruts {
+    constructor(max, lite, fade = 0) {
+      this.max = max; this.lite = lite; this.fade = fade; this.n = this.cur = 0; this.t0 = performance.now() / 1000 - 1; this.now = 1;
+      const idx = []; for (let i = 0; i < max; i++) { const b = i * 4; idx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); }
+      const g = new THREE.BufferGeometry(), at = (n, k) => { const a = new THREE.BufferAttribute(new Float32Array(max * 4 * k), k); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, a); return a; };
+      this.aP = at('position', 3); this.aU = at('aU', 4); this.aN = at('aN', 4); g.setIndex(idx); g.setDrawRange(0, 0); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
+      this.uni = { uSun: { value: new THREE.Vector3(0, 1, 0) }, uL: { value: new THREE.Vector2(0.6, 0.9) }, uNow: { value: 0 }, uFade: { value: fade } };
+      const m = new THREE.ShaderMaterial({ uniforms: this.uni, vertexShader: RUT_VS, fragmentShader: RUT_FS, defines: lite ? { LITE: 1 } : {}, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2,
+        blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.DstColorFactor, blendDst: THREE.SrcColorFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
+      this.mesh = new THREE.Mesh(g, m); this.mesh.name = 'ruts'; this.mesh.frustumCulled = false; this.mesh.renderOrder = 2; this.mesh.visible = false;
+      this.born = new Float32Array(max); this.sec = new Float32Array(max * 5);   // (when it was laid, 0: gone; its middle, the unit across, half its length)
+      this.head = new Int32Array(1024).fill(-1); this.next = new Int32Array(max); this.lo = this.kLo = 1e9; this.hi = this.kHi = -1; this.lift = 0;   // (the sections by square metres, to find the ones under a new one; what to send to the card)
+    }
+    onWorld(w) { const o = (w && w.markOffset) || [-1, -2], m = this.mesh.material; this.lift = (w && w.markLift) || 0; m.polygonOffsetFactor = o[0]; m.polygonOffsetUnits = o[1]; }   // (as Skids)
+    cell(x, z) { return ((Math.floor(x) * 73856093) ^ (Math.floor(z) * 19349663)) & 1023; }
+    drop(i) {   // (section i out of its square's list)
+      const s = i * 5, c = this.cell(this.sec[s], this.sec[s + 1]); this.born[i] = 0;
+      if (this.head[c] === i) { this.head[c] = this.next[i]; return; }
+      for (let j = this.head[c]; j >= 0; j = this.next[j]) if (this.next[j] === i) { this.next[j] = this.next[i]; return; }
+    }
+    // a wheel's line L goes on to x, y, z (null: a new line starts there): d the rut's depth, w half the wheel's width, gx, gz the ground's rise
+    // along x and z, step the sections' length. Returns the line; a section is laid once the wheel is a step on, or sooner when it digs deeper
+    lay(L, x, y, z, d, w, gx, gz, step) {
+      const dx = L ? x - L.x : 0, dz = L ? z - L.z : 0, l = Math.hypot(dx, dz);
+      if (!L || l >= 4) return { x, y, z, d, w, nx: 0, nz: 0, gx, gz, s: 0, a: 0 };
+      if (l < step && !(l > 0.08 && Math.abs(d - L.d) > 0.012)) return L;
+      const nx = -dz / l, nz = dx / l, turn = L.nx * nx + L.nz * nz < 0.8, mx = turn ? nx : L.nx, mz = turn ? nz : L.nz, X = (x + L.x) / 2, Z = (z + L.z) / 2;
+      for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let j = this.head[this.cell(X + a, Z + b)], nj; j >= 0; j = nj) { nj = this.next[j];
+        const S = this.sec, q = j * 5, ex = S[q] - X, ez = S[q + 1] - Z;
+        if (Math.abs(ex * nx + ez * nz) > 0.08 + w + d || Math.abs(ex * nz - ez * nx) > l / 2 || Math.abs(S[q + 2] * nx + S[q + 3] * nz) < 0.9) continue;
+        this.drop(j); const u = this.aU.array, o = j * 16; u[o + 2] = u[o + 6] = u[o + 10] = u[o + 14] = -1; if (j < this.kLo) this.kLo = j; if (j > this.kHi) this.kHi = j; }
+      const i = this.cur; this.cur = (i + 1) % this.max; if (this.born[i]) this.drop(i);
+      if (i >= this.n) { this.n = i + 1; this.mesh.geometry.setDrawRange(0, this.n * 6); this.mesh.visible = true; }
+      if (i < this.lo) this.lo = i; if (i > this.hi) this.hi = i;
+      const p = this.aP.array, u = this.aU.array, n = this.aN.array, A = Math.min(1, L.a + l / 0.45); let o = i * 12, q = i * 16;   // (A: a rut comes in over its first half metre)
+      for (let k = 0; k < 4; k++, o += 3, q += 4) { const e = k > 1, sg = k & 1 ? 1 : -1, ax = e ? nx : mx, az = e ? nz : mz, hw = e ? w : L.w, W = sg * (hw + 0.14 + 3 * (e ? d : L.d));
+        p[o] = (e ? x : L.x) + ax * W; p[o + 1] = (e ? y + (gx * nx + gz * nz) * W : L.y + (L.gx * mx + L.gz * mz) * W) + 0.03 + this.lift; p[o + 2] = (e ? z : L.z) + az * W;
+        u[q] = W; u[q + 1] = e ? d : L.d; u[q + 2] = e ? A : L.a; u[q + 3] = e ? L.s + l : L.s; n[q] = ax; n[q + 1] = az; n[q + 2] = hw; n[q + 3] = this.now; }
+      const S = this.sec, s = i * 5, c = this.cell(X, Z); S[s] = X; S[s + 1] = Z; S[s + 2] = nx; S[s + 3] = nz; S[s + 4] = l / 2; this.born[i] = this.now; this.next[i] = this.head[c]; this.head[c] = i;
+      L.x = x; L.y = y; L.z = z; L.d = d; L.w = w; L.nx = nx; L.nz = nz; L.gx = gx; L.gz = gz; L.s = (L.s + l) % 60; L.a = A; return L;
+    }
+    // each frame: the light, the clock, the new sections to the card
+    frame(sunN, amb, sunI) {
+      const U = this.uni; this.now = performance.now() / 1000 - this.t0; U.uSun.value.copy(sunN); U.uL.value.set(Math.max(amb, 0.05), Math.max(sunI, 0)); U.uNow.value = this.now;
+      const put = (a, lo, hi) => { if (hi < lo) return; const k = a.itemSize * 4; a.updateRange.offset = lo * k; a.updateRange.count = (hi - lo + 1) * k; a.needsUpdate = true; };
+      put(this.aP, this.lo, this.hi); put(this.aN, this.lo, this.hi); put(this.aU, Math.min(this.lo, this.kLo), Math.max(this.hi, this.kHi)); this.lo = this.kLo = 1e9; this.hi = this.kHi = -1;
+    }
+    alive(adv = 0) { const t = performance.now() / 1000 - this.t0 + adv; let k = 0; for (let i = 0; i < this.n; i++) if (this.born[i] && !(this.fade && t - this.born[i] >= this.fade)) k++; return k; }
+    clear() { this.n = this.cur = 0; this.born.fill(0); this.head.fill(-1); this.lo = this.kLo = 1e9; this.hi = this.kHi = -1; this.mesh.geometry.setDrawRange(0, 0); this.mesh.visible = false; }
+    dispose() { scene.remove(this.mesh); this.mesh.geometry.dispose(); this.mesh.material.dispose(); }
   }
 
   /* ---------------- the marks of the last time trial runs on this track (marksRec, marksTake, setOldMarks) ----------------
@@ -3590,7 +3684,7 @@ const Render = (function () {
   const uuRng = { s: 4021 };
   function ownRnd(fn) { const r = Math.random; Math.random = () => { uuRng.s = (uuRng.s * 48271) % 2147483647; return uuRng.s / 2147483647; }; try { return fn(); } finally { Math.random = r; } }
   let mud = null;   // (the earth the cars carry back onto the road: mudTrail)
-  let particles, skids, sandRuts = null, views = [];   // (sandRuts: the player's tracks in the new map's run-offs, fading over 10 minutes; made when first needed)
+  let particles, skids, sandRuts = null, views = [];   // (sandRuts: the wheels' ruts in loose sand, class Ruts; made when first needed, rutSet)
   let rain = null, wet = -1, wetW = -1, dryLn = null, themeId = 'lake', birds = null, streaks = null, splash = null, pud = null;   // rain streaks; the weather drawn now (race.rain, the rain, and race.water, the water on the road; -1: not applied yet), the dry racing line, the world's theme
   let basePR = 1, dynScale = 1, saverK = 1, tierNow = 2;   // (saverK: the battery saver's lower resolution, setSaver; tierNow: the graphics detail tier the world was built at, buildWorld)
   let settings = { quality: 'high', shadows: true, shadowLite: false, camera: 'chase', carDetail: 'normal' }, carHi = false;   // (carHi: Nastavitve · Detajli avtov: Visoki)
@@ -3688,6 +3782,7 @@ const Render = (function () {
     tierNow = tier == null ? 2 : tier;
     if (World.begin) { World.begin(scene, track, tex, { density, tier, season: atmos.season }); while (World.step()) yield; }   // (its pieces one by one: World.build below takes the world they made)
     world = World.build(scene, track, tex, { density, tier, season: atmos.season });   // (a world may paint itself for the season: Vršič; tier: the graphics detail level, see World's LOD)
+    if (EXT.svet) EXT.svet.tier(tierNow, scene);   // (quality low keeps main's own shader: js/render-svetloba.js)
     if (track.open && world.root) farSigns(world.root);   // (the signs' own picture meshes: the far beam whole)
     yield;
     if (World.zaslon) { const Z = World.zaslon.build(world, track, tierNow);   // (the big screen by the main grandstand, js/world-zaslon.js; its live picture: zaslonFeed)
@@ -3698,7 +3793,8 @@ const Render = (function () {
     // hitch then, and what stays on the GPU from track to track is what the tracks driven use, not what happened to be seen (as numTex)
     if (world.root) { const sh = sharedTex(), pics = new Set(); world.root.traverse(o => { if (o.material) for (const m of Array.isArray(o.material) ? o.material : [o.material]) picsOf(m, pics); });
       for (const t of pics) if (sh.has(t)) renderer.initTexture(t); }
-    skids.onWorld(world); mud.onWorld(world);
+    skids.onWorld(world); mud.onWorld(world); if (sandRuts) sandRuts.onWorld(world);
+    if (EXT.senca) EXT.senca.plants(world, track.def, tierNow);   // (the light through the crowns: js/render-senca.js, before the season paints the plants)
     if (!world.farClip && camera.far !== 700) { camera.far = 700; camera.updateProjectionMatrix(); }
     { const d = track.def; if (d && d.look && d.theme && !THEMES[d.theme]) { THEMES[d.theme] = d.look; if (d.look.split) SPLIT[d.theme] = d.look.split; } }   // (a track with its own look in its file: the short roads of docs/gorske-proge.md)
     lookDef = track.def || null;   // (the light by the latitude of a real track with measurements: js/world-rastje.js, in applyTheme)
@@ -4125,7 +4221,11 @@ const Render = (function () {
     if (lookDef && lookDef.id === 'pikes') { N.gnd.setHex(0x0e1420); N.hemiI = 0.8; N.sunI = 0.4 * (1 - 0.6 * r); }   // (Pikes Peak on asphalt only: a little more moonlight, the trees and the ground below the tree line stay in sight; the gravel variant and every other track as they were)
     N.off = [-40, 110, 60]; N.tint = [0.86, 0.93, 1.12]; N.sat = D.sat * 0.85; N.uHaze = 0; N.postHaze = 0; N.hazeCol = K.hazeCol.slice();   // (no sun glow at night, not even Pikes Peak's)
     N.shT = [1, 1, 1]; N.hiT = [1.02, 1.0, 0.97]; N.bloom = 1.05 + 0.25 * r; N.bThr = 0.62; N.lit = [0.36, 0.4, 0.5];   // (the lamps' light a little warm)
+    if (t.night) {   // (theme.night: a circuit lit whole by its own masts (Sakhir): the night's light from above whiter and stronger; without it as above)
+      const L = t.night; if (L.sun != null) N.sunC.setHex(L.sun); if (L.sunI) N.sunI = L.sunI * (1 - 0.4 * r); if (L.sky != null) N.sky.setHex(L.sky); if (L.gnd != null) N.gnd.setHex(L.gnd); if (L.hemiI) N.hemiI = L.hemiI; if (L.off) N.off = L.off.slice(); if (L.tint) N.tint = L.tint.slice(); if (L.lit) N.lit = L.lit.slice();
+    }
     if (atmos.season === 'winter' && t.sunW) { D.off = t.sunW.off.slice(); D.sunC.copy(mix(t.sunW.c, 0xe8eef4, 0.8)); D.sunI = t.sunW.I * (1 - 0.62 * r); }   // (theme.sunW: its winter day's low sun; the dusk, the dawn and the night as they are)
+    if (EXT.svet && curTrack) EXT.svet.light(D, K, dawn, curTrack.def, { r, snow: snowy(), gnd: t.gnd });   // (the light back from the ground, the exposure: js/render-svetloba.js)
     const B = todK <= 0.5 ? blendSt(D, K, todK / 0.5, _bl) : blendSt(K, N, (todK - 0.5) / 0.5, _bl);
     scene.fog.color.copy(B.fog); hemi.color.copy(B.sky); hemi.groundColor.copy(B.gnd); hemi.intensity = B.hemiI; sun.color.copy(B.sunC); sun.intensity = B.sunI; sunOff = B.off.slice();
     let sat = B.sat, tint = B.tint.slice();
@@ -4400,14 +4500,14 @@ const Render = (function () {
     // the water: a dark mirror (looking down into it, the wet asphalt under a film of water; towards the horizon the sky, more of it the
     // flatter the view: Fresnel), the drops' rings spreading on it while it rains (two layers of cells, a drop in each now and then)
     const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3, fog: true,
-      uniforms: Object.assign({ tMap: { value: pudTex }, uK: { value: 0 }, uHor: { value: new THREE.Color() }, uTop: { value: new THREE.Color() }, uDark: { value: new THREE.Color(0.055, 0.06, 0.068) }, uT: { value: 0 }, uRain: { value: 0 }, uDry: { value: 0 } }, THREE.UniformsLib.fog),
+      uniforms: Object.assign({ tMap: { value: pudTex }, uK: { value: 0 }, uHor: { value: new THREE.Color() }, uTop: { value: new THREE.Color() }, uDark: { value: new THREE.Color(0.055, 0.06, 0.068) }, uT: { value: 0 }, uRain: { value: 0 }, uDry: { value: 0 }, uW: EXT.svet ? EXT.svet.uW : { value: 1 } }, THREE.UniformsLib.fog),
       vertexShader: '#include <fog_pars_vertex>\nattribute float aRl; attribute vec2 pW; varying vec2 vUv; varying vec3 vW; varying float vRl; varying vec2 vPW;\nvoid main(){ vUv = uv; vRl = aRl; vPW = pW; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}',
-      fragmentShader: '#include <fog_pars_fragment>\nuniform sampler2D tMap; uniform float uK; uniform vec3 uHor; uniform vec3 uTop; uniform vec3 uDark; uniform float uT; uniform float uRain; uniform float uDry; varying vec2 vUv; varying vec3 vW; varying float vRl; varying vec2 vPW;\n' +
+      fragmentShader: '#include <fog_pars_fragment>\nuniform sampler2D tMap; uniform float uK; uniform vec3 uHor; uniform vec3 uTop; uniform vec3 uDark; uniform float uT; uniform float uRain; uniform float uDry; uniform float uW; varying vec2 vUv; varying vec3 vW; varying float vRl; varying vec2 vPW;\n' +
         'float pH(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }\n' +
         'float pRing(vec2 q, float t) { vec2 c = floor(q), f = fract(q) - 0.5 - (vec2(pH(c), pH(c + 7.3)) - 0.5) * 0.3; float h = pH(c + 3.1), ph = fract(t * (0.55 + 0.5 * h) + h), r = ph * 0.42;\n' +
         '  return smoothstep(0.05, 0.0, abs(length(f) - r)) * (1.0 - ph) * step(0.35, pH(c + floor(t * (0.55 + 0.5 * h) + h) * 1.7)); }\n' +
         'void main(){ vec4 t = texture2D(tMap, vUv); vec3 V = normalize(cameraPosition - vW); float cs = clamp(V.y, 0.0, 1.0), F = 0.04 + 0.96 * pow(1.0 - cs, 5.0);\n' +
-        '  vec3 refl = mix(uHor, uTop, smoothstep(0.0, 0.6, cs));\n' +
+        '  vec3 refl = mix(uHor, uTop, smoothstep(0.0, 0.6, cs)) * uW;\n' +
         '  float rg = (pRing(vW.xz / 0.38, uT) + pRing(vW.xz / 0.3 + 11.7, uT * 1.13)) * uRain;\n' +
         '  vec3 c = mix(uDark, refl, clamp(F + 0.3 - 0.2 * vPW.y + rg * 0.4, 0.0, 1.0)) * (0.92 + 0.12 * t.r);\n' +
         '  gl_FragColor = vec4(c, t.a * uK * vPW.x * (1.0 - uDry * clamp((1.7 - abs(vRl)) / 0.75, 0.0, 1.0)));\n#include <fog_fragment>\n}' });   // (uDry: the dry line's band, dryLine: no water left on it)
@@ -4917,20 +5017,22 @@ const Render = (function () {
     const T = curTrack; if (lampK() <= 0 || !T || !world) return;
     if (!lampTex) lampTex = radialTex([[0, 1], [0.18, 0.86], [0.42, 0.46], [0.68, 0.16], [1, 0]]);
     const Z = world.lampZones, inZ = (s) => Z.some(z => s - T.startS > z[0] && s - T.startS < z[1]), own = [], spots = [];
-    const SL = EXT.vecer ? EXT.vecer.stands(world, T) : { glow: [], pool: [], mast: [] }, byStand = (i) => SL.pool.some(q => Math.hypot(q[1] - T.px[i], q[2] - T.pz[i]) < 16);   // (the stands' roof lamps, js/render-vecer.js: no pole between a stand and the road)
+    const SL = EXT.vecer ? EXT.vecer.stands(world, T) : { glow: [], pool: [], mast: [] }, BD = (world.floodLook && world.floodLook.band) || null; if (BD) SL.pool = [];
+    const byStand = (i) => SL.pool.some(q => Math.hypot(q[1] - T.px[i], q[2] - T.pz[i]) < 16);   // (the stands' roof lamps, js/render-vecer.js: no pole between a stand and the road)
     if (Z) for (const p of world.props || []) if (p.kind === 'mlamp' && inZ((p.i >= 0 ? p.i : T.nearestIdx(p.x, p.z)) * T.ds)) own.push(p);
     for (let k = 0, n = Math.floor(T.len / 30); k < n; k++) { const s = k * 30 + 10; if (Z && (!inZ(s) || own.some(p => Math.hypot(p.x - T.px[T.idx(s)], p.z - T.pz[T.idx(s)]) < 18))) continue; if (SL.pool.length && byStand(T.idx(s))) continue; spots.push(k); }
-    const FM = world.floodMasts || null, FL = world.floodLook || {}, np = FM ? 0 : spots.length;   // (a circuit's own masts, OSM: the lamps on them, none of the game's poles)
+    const FM = world.floodMasts || null, FL = world.floodLook || {}, np = FM ? 0 : spots.length;   // (floodLook.band [along, across] in metres, on a track with relief: the lit road an even band, the pools long, their light times the ground's own colour; a circuit's own masts, OSM: the lamps on them, none of the game's poles)
     const n = spots.length + own.length + SL.pool.length, nh = n - SL.pool.length + SL.glow.length + (FM ? FM.length : 0), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), rn = new THREE.Vector3();
     const laid = (T.hasElev || T.bank) && !frozenT() ? [] : null;   // (the pools laid on the road: laidPools; a flat track's and a frozen one's: flat planes, as before)
     const pm = new THREE.MeshBasicMaterial({ map: lampTex, color: FL.col || 0xffd9a6, transparent: true, opacity: 0.56, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, vertexColors: !!laid });
+    if (BD) Object.assign(pm, { blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.OneFactor, premultipliedAlpha: true, fog: false });   // (dst × (1 + light))
     let pools = laid ? null : new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), pm, Math.max(1, n));
     const poles = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.09, 0.12, 9, 5).translate(0, 4.5, 0), new THREE.MeshLambertMaterial({ color: 0x3a3d42 }), Math.max(1, np + SL.mast.length));
     const heads = new THREE.InstancedMesh(new THREE.BoxGeometry(0.9, 0.3, 0.5), new THREE.MeshBasicMaterial({ color: 0xfff1cf }), Math.max(1, np + SL.mast.length));
     const hp = new Float32Array(nh * 3), hc = new Float32Array(nh * 4), hs = new Float32Array(nh), fp = new Float32Array(n * 3);
     const pool = (k, i, x, z, w = T.w * (FL.w || 3.2)) => {   // the pool of light on the road at (x, z) (sample i; w: its width), its place for the wet road's reflections
       const y = T.hasElev && T.hy ? T.hy[i] : 0, gr = T.hasElev && T.grade ? T.grade[i] : 0; rn.set(-gr * T.tx[i], 1, -gr * T.tz[i]).normalize();   // (the pool in the road's plane: on a climb a level one would cut into the road ahead and float above it behind)
-      p.set(x, y + 0.07, z); q.setFromUnitVectors(up, rn); sc.set(w, 1, w); m4.compose(p, q, sc); if (laid) laid[k] = [x, z, i, sc.x, sc.z, 1]; else pools.setMatrixAt(k, m4); q.identity();
+      p.set(x, y + 0.07, z); q.setFromUnitVectors(up, rn); sc.set(w, 1, w); m4.compose(p, q, sc); if (laid) laid[k] = BD ? [x, z, i, BD[0], BD[1], 1] : [x, z, i, sc.x, sc.z, 1]; else pools.setMatrixAt(k, m4); q.identity();
       fp[k * 3] = p.x; fp[k * 3 + 1] = p.y - 0.03; fp[k * 3 + 2] = p.z; return y; };
     spots.forEach((kk, k) => {
       const s = kk * 30 + 10, i = T.idx(s), own1 = FL.pole ? FL.pole(kk, i) : null, sd = own1 ? own1[0] : kk % 2 ? 1 : -1, e = sd > 0 ? (T.br ? T.br[i] : T.w) : (T.bl ? T.bl[i] : T.w), BW = T.def.lampsBehind, P = BW ? T.pitAt(s) : null,   // (FL.pole: a track's own side and place of a pole, where a house stands in the usual one, and its glow's size)
@@ -5195,11 +5297,11 @@ const Render = (function () {
     rt.texture.generateMipmaps = false;
     const mat = new THREE.ShaderMaterial({
       uniforms: { tD: { value: rt.texture }, uRes: { value: new THREE.Vector2(4, 4) }, uMB: { value: 0 }, uMF: { value: new THREE.Vector2(0.5, 1) }, uMC: { value: new THREE.Vector2(0.5, 0.3) }, uHeat: { value: 0 }, uHorY: { value: 2 }, uTm: { value: 0 }, uFocus: { value: 0.45 }, uBand: { value: 0.22 }, uBlur: { value: 0.8 }, uGam: { value: 0.88 },
-        uTint: { value: new THREE.Vector3(1, 1, 1) }, uSat: { value: 1.1 }, uCon: { value: 1.04 }, uVig: { value: 0.17 },
+        uTint: { value: new THREE.Vector3(1, 1, 1) }, uSat: { value: 1.1 }, uCon: { value: 1.04 }, uVig: { value: 0.17 }, uCrv: EXT.svet ? EXT.svet.uC : { value: 0 },
         uSun: { value: new THREE.Vector2(0, 1.2) }, uHaze: { value: 0 }, uHazeCol: { value: new THREE.Vector3(1, 0.8, 0.6) }, tB: { value: null }, uBloom: { value: 0 }, uShT: { value: new THREE.Vector3(1, 1, 1) }, uHiT: { value: new THREE.Vector3(1, 1, 1) }, uCas: { value: 0 } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
       fragmentShader: [
-        'uniform sampler2D tD; uniform vec2 uRes; uniform float uFocus; uniform float uBand; uniform float uBlur; uniform float uGam; uniform vec3 uTint; uniform float uSat; uniform float uCon; uniform float uVig; uniform vec2 uSun; uniform float uHaze; uniform vec3 uHazeCol; uniform sampler2D tB; uniform float uBloom; uniform vec3 uShT; uniform vec3 uHiT; varying vec2 vUv;',
+        'uniform sampler2D tD; uniform vec2 uRes; uniform float uFocus; uniform float uBand; uniform float uBlur; uniform float uGam; uniform vec3 uTint; uniform float uSat; uniform float uCon; uniform float uCrv; uniform float uVig; uniform vec2 uSun; uniform float uHaze; uniform vec3 uHazeCol; uniform sampler2D tB; uniform float uBloom; uniform vec3 uShT; uniform vec3 uHiT; varying vec2 vUv;',
         'float lum(vec3 c){ return dot(c, vec3(0.299, 0.587, 0.114)); }',
         // sharpening (casK: Visoka, the picture drawn below the screen's pixels): AMD FidelityFX CAS's filter without scaling, on the
         // pixel's cross as FSR's RCAS reads it (only the four neighbours the edge smoothing has read already). The pixel C is pulled away
@@ -5236,6 +5338,7 @@ const Render = (function () {
         '  if (uMB > 0.0) { vec2 as = vec2(uRes.x / uRes.y, 1.0); float m = uMB * smoothstep(0.1, 0.5, length((vUv - uMF) * as) * 0.6) * smoothstep(0.07, 0.24, length((vUv - uMC) * as));',
         '    if (m > 0.01) { vec2 st = (vUv - uMF) * 0.022 * m; vec3 s = c + texture2D(tD, vUv - st).rgb + texture2D(tD, vUv - st * 2.0).rgb + texture2D(tD, vUv - st * 3.0).rgb + texture2D(tD, vUv + st).rgb; c = s * 0.2; } }',
         '  c *= uTint; c *= mix(uShT, uHiT, smoothstep(0.12, 0.72, lum(c))); float l = lum(c); c = mix(vec3(l), c, uSat); c = (c - 0.5) * uCon + 0.5; c = pow(max(c, vec3(0.0)), vec3(uGam));',
+        '  if (uCrv > 0.0) { c = min(c, vec3(1.0)); c = mix(c, c * c * (3.0 - 2.0 * c), uCrv); }',   // (the film's curve: js/render-svetloba.js)
         '  if (uHaze > 0.0) { vec2 sd = (vUv - uSun) * vec2(uRes.x / uRes.y, 1.0); float hg = exp(-dot(sd, sd) * 2.2); c = 1.0 - (1.0 - c) * (1.0 - uHazeCol * (uHaze * hg)); }',   // warm glow of the low sun just off screen (as in the reference)
         '  if (uBloom > 0.0) { vec3 bl = min(texture2D(tB, vUv).rgb * uBloom, vec3(1.0)); c = 1.0 - (1.0 - c) * (1.0 - bl); }',   // the lights' glow (dusk and night: bloomPass)
         '  vec2 q = vUv - 0.5; c *= 1.0 - uVig * dot(q, q) * 1.8;',
@@ -5331,6 +5434,10 @@ const Render = (function () {
     if (world && world.cullFog) {   // (NEW VERSION · TEST 1, js/nvbake.js: the new map's merged cells, past the fog's end not drawn, on every tier: the haze hides them anyway; on the lower tiers not past the detail distance either)
       const p = camera.position, f = Math.min(scene.fog ? scene.fog.far + 20 : Infinity, detailDist);
       for (const c of world.cullFog) { const s = c.geometry.boundingSphere; c.visible = s.center.distanceTo(p) - s.radius < f; }
+    }
+    if (world && world.fogOut) {   // (Monaco: the world's still meshes, wholly in the fog's colour past its end: not drawn there, on every tier. By the depth in view, as the fog itself; by the layer, not visible: a mesh's first tile holds the others)
+      camera.updateMatrixWorld(); const e = camera.matrixWorld.elements, p = camera.position, f = scene.fog ? scene.fog.far + 2 : Infinity;
+      for (const c of world.fogOut) { const s = c.geometry.boundingSphere, q = s.center; c.layers.mask = (p.x - q.x) * e[8] + (p.y - q.y) * e[9] + (p.z - q.z) * e[10] - s.radius < f ? 1 : 0; }
     }
     if (detailDist === Infinity || !world || !world.cull) return;
     const cx = camera.position.x, cz = camera.position.z;
@@ -5659,7 +5766,7 @@ const Render = (function () {
     const lat = clamp(T.w * Math.hypot(T.vx, T.vz), -16, 16);
     v.tlRoll += (clamp(-lat * 0.0036 * sw, -0.05 * sw, 0.05 * sw) - v.tlRoll) * Math.min(1, dt * 5);
     G.rotation.set((v.broll || 0) + v.tlRoll, -h, pit, 'YZX');
-    v.tlS.material = settings.shadows ? matBlob : matBlobS;
+    v.tlS.material = settings.shadows ? matBlob : matBlobS; if (EXT.stik) EXT.stik.fit(v.tlS, settings.shadows && curTrack && curTrack.def, 1.06, 1.3, D.f - D.len / 2);
     v.tlL.material = braking ? matTailOn : matTailOff;
     if (v.tlG2) tl2Draw(v, c, T, G, u, dt, braking, vis);
     if (v.tlR.sp) tlSpare(v, c);   // (its spare tyres rocking on the rack, thrown off)
@@ -5684,7 +5791,7 @@ const Render = (function () {
     const lat = clamp(T.w * Math.hypot(T.vx, T.vz), -16, 16);
     v.tlRoll2 += (clamp(-lat * 0.0036 * sw, -0.05 * sw, 0.05 * sw) - v.tlRoll2) * Math.min(1, dt * 5);
     G.rotation.set((v.broll || 0) + v.tlRoll2, -h, pit, 'YZX');
-    v.tlS2.material = settings.shadows ? matBlob : matBlobS;
+    v.tlS2.material = settings.shadows ? matBlob : matBlobS; if (EXT.stik) EXT.stik.fit(v.tlS2, settings.shadows && curTrack && curTrack.def, 1.06, 1.3, D.f - D.len / 2);
     v.tlL2.material = braking ? matTailOn : matTailOff;
     if (!vis) return;
     G.updateMatrixWorld(true);
@@ -8304,6 +8411,7 @@ const Render = (function () {
       const e = v.grp.matrixWorld.elements;   // (the car's forward, up and right)
       if (v.blob && vis) {   // without shadow maps: a shadow of the car's shape, cast a little away from the sun (with them: the soft contact shadow only)
         const off = !settings.shadows; if (v.blobOff !== off) { v.blobOff = off; v.blob.material = off ? matBlobS : matBlob; }
+        if (EXT.stik) EXT.stik.fit(v.blob, !off && curTrack && curTrack.def, 1.25, 1.45);   // (its size for the contact shade's picture: js/render-stik.js)
         let bx = 0, bz = 0; if (off && atmos.tod !== 'night') { const f = 0.55 / Math.max(0.25, _sunN.y), sx = -_sunN.x * f, sz = -_sunN.z * f, l = Math.hypot(sx, sz), q = l > 1.3 ? 1.3 / l : 1; bx = (sx * e[0] + sz * e[2]) * q; bz = (sx * e[8] + sz * e[10]) * q; }
         v.blob.position.x = bx; v.blob.position.z = bz;
       }
@@ -8366,6 +8474,7 @@ const Render = (function () {
     }
     if (xAhV) { if (!unRb && !ltRb && !farRb && xPts < X_PTS && xAhead(xBase(xAhV), X_AH, xAhV)) xAhV.xdA = true; xAhV = null; }   // (the rivals' dense bodies made ahead of their knocks: xDenser)
     if (pitL) pitGlow(wk);   // (the pits' lamps at dusk and at night)
+    if (world && world.table) world.table.glow(glows, streaks, wk, todK, cam);   // (the start lamps of the frames over the road: js/world-table.js)
     glows.end();
     if (wk && flood && flood.fp && flood.refl > 0) {   // (at night the floodlights too: those round the view; a real track's evening fainter, none where only their pools are drawn: floodLook's refl)
       const F = flood.fp, cx = cam.vcx || 0, cz = cam.vcz || 0, a = 0.38 * wk * flood.refl;
@@ -8373,7 +8482,7 @@ const Render = (function () {
     }
     streaks.end(); if (streaks.n) { const U = streaks.mat.uniforms; U.uT.value = time % 1000; U.uFog.value.set(scene.fog.near, scene.fog.far); U.uRip.value = wk > 0 ? 1 : 0; }   // (dry: only the pits' sheen, no ripples)
     skids.flush(); mud.flush(); mud.mesh.visible = mud.n > 0; if (mud.n) mud.mesh.material.color.setScalar(1 - 0.72 * todK);   // (unlit, as the marks: at dusk and at night as dark as the road round it)
-    if (sandRuts) { sandRuts.tick(performance.now() / 1000); sandRuts.flush(); }
+    if (sandRuts) sandRuts.frame(_sunN, lumC(hemi.color) * hemi.intensity, lumC(sun.color) * sun.intensity);
   }
 
   /* ---------------- detachable parts, broken lamps, debris ---------------- */
@@ -11740,6 +11849,45 @@ const Render = (function () {
           particles.emit(px, 0.3 + yb, pz, c.vx * 0.25 + (rRnd() - 0.5) * 2, 0.4 + rRnd() * 0.6, c.vz * 0.25 + (rRnd() - 0.5) * 2, 0.9 + rRnd() * 0.6, 0.7, 2.8 + rRnd() * 1.4, 0.4 + r * 0.6, 0.38 + g * 0.55, 0.34 + b * 0.55, 0.38, -0.03, 1.4, yb); particles.cap = Infinity; } }
     }
   }
+  // ---- loose sand under the wheels (Track.sandAt): the ruts and the sand thrown up. Only looks, in both physics; its draws are the renderer's own (rRnd) ----
+  const _rutQ = { i: -1 }, lumC = c => 0.3 * c.r + 0.59 * c.g + 0.11 * c.b, seenAt = (x, z, d) => Math.hypot(x - (cam.vcx || 0), z - (cam.vcz || 0)) < d;
+  const sandHere = (x, z, c) => { const T = curTrack; if (!T || !T.sandAt) return false; T.query(x, z, c.q ? c.q.i : -1, _rutQ); return T.sandAt(_rutQ); };   // (asked anew: a replay keeps the wheels' surfaces only, Car.ws)
+  function rutSet() {   // (low graphics: fewer and simpler ones; the new map's fade over 10 minutes)
+    const lite = tierNow === 0, fade = curTrack.free ? 600 : 0;
+    if (sandRuts && (sandRuts.lite !== lite || sandRuts.fade !== fade)) { sandRuts.dispose(); sandRuts = null; }
+    if (!sandRuts) { sandRuts = ownRnd(() => new Ruts(lite ? 1200 : fade ? 6000 : 4000, lite, fade)); sandRuts.onWorld(world); scene.add(sandRuts.mesh); }
+    return sandRuts;
+  }
+  // wheel k's rut goes on (L: its line so far). The front wheels' only where the rear ones do not roll over it: in a bend, a slide, backwards; a rut as deep as the
+  // wheel sank (Nova), in the other physics as deep as the car is heavy
+  function sandRut(L, c, k, wi, lx, h, px, pz) {
+    const M = c.m, ch = Math.cos(h), sh = Math.sin(h), spd = c.speed, T = curTrack;
+    if ((k === 2 || k === 3) && c.vx * ch + c.vz * sh > 0 && Math.abs(lx + M.b) * (Math.abs(c.vz * ch - c.vx * sh) / Math.max(spd, 0.5) + Math.abs(Math.tan(c.delta || 0)) / 2) < 0.12) return null;
+    const free = T.free, w = clamp(0.35 * M.rw + 0.015, 0.09, 0.26), d = c.phys === 'nova' ? Math.max(c.nv.sz[wi], 0.015) : clamp(0.03 * Math.pow(M.mass / 1240, 0.6), 0.02, 0.07) * (1 + 0.6 * Math.min(1, c.spin || 0));
+    // the ground under the wheel and its rise across the car and along it (the world's own surface where it lies over the track's)
+    let y, gx = 0, gz = 0;
+    if (free) y = (c.y || 0) + 0.045;
+    else { y = T.yAt(_rutQ); if (world && world.groundH) { const g = world.groundH(px, pz); if (g > y && g < y + 0.5) y = g; }
+      T.query(px + 0.4, pz, _rutQ.i, _rutQ); gx = clamp((T.yAt(_rutQ) - y) / 0.4, -0.5, 0.5); T.query(px, pz + 0.4, _rutQ.i, _rutQ); gz = clamp((T.yAt(_rutQ) - y) / 0.4, -0.5, 0.5); }
+    return rutSet().lay(L, px, y, pz, d, w, gx, gz, clamp(0.08 + 0.05 * spd, 0.12, 0.45) * (tierNow === 0 ? 1.6 : 1));
+  }
+  // the sand a wheel throws up: the driven ones backwards in an arc when they spin or pull hard at a low speed, at speed a low splash aside from every wheel (the dust: emitFx).
+  // Each grain lives as long as it flies; dark clods from below and a light dry veil, to stand out against the sand they fall on
+  const SJ_K = [1, 0.6, 0.35];
+  function sandJet(v, c, k, dt, px, pz, h) {
+    const M = c.m, spd = c.speed, fr = k > 1, drv = M.drive === 'AWD' || (M.drive === 'FF') === fr, ch = Math.cos(h), sh = Math.sin(h), rev = c.gear === -1, sg = k & 1 ? 1 : -1, A = v.ja || (v.ja = [0, 0, 0, 0]);
+    const thr = rev ? c.inBrk : c.inThr, jet = drv && (thr || 0) > 0.1 ? Math.max(Math.min(1, c.spin || 0), sstep(0.4, 0.95, thr)) * (1 - sstep(5, 16, spd)) : 0, splash = sstep(5, 20, spd) * (fr ? 1 : 0.5);
+    const nj = jet * (fr ? 55 : 130), ns = splash * 45;
+    A[k] += (nj + ns) * SJ_K[fxLvl] * (tierNow === 0 ? 0.6 : 1) * (c.isPlayer ? 1 : 0.5) * dt; if (A[k] < 1) return;
+    const dc = dust ? dust.col : world && world.dust, y0 = (c.y || 0) + 0.05, dir = rev ? 1 : -1;
+    for (; A[k] >= 1; A[k]--) {
+      const back = rRnd() * (nj + ns) < nj, veil = rRnd() < 0.45, f = veil ? 1 + 0.2 * rRnd() : 0.5 + 0.28 * rRnd(), cr = Math.min(1, (dc ? dc[0] : 0.84) * f), cg = Math.min(1, (dc ? dc[1] : 0.69) * f), cb = Math.min(1, (dc ? dc[2] : 0.48) * f);
+      const s0 = veil ? 0.3 + 0.2 * rRnd() : 0.13 + 0.14 * rRnd(), s1 = veil ? 1.2 + 0.9 * rRnd() : 0.3 + 0.25 * rRnd(), a = veil ? 0.62 : 0.95, q = 0.35 + 0.65 * rRnd();
+      const up = back ? (1.8 + 3.4 * jet) * (0.4 + 0.6 * rRnd()) : 0.9 + 1.9 * rRnd(), T = up / 4.9 * 1.25 + 0.15;
+      if (back) { const u = dir * (3.5 + 6.5 * jet) * q, sd = (rRnd() - 0.5) * 2; particles.emit(px + ch * dir * M.rw * 0.5, y0, pz + sh * dir * M.rw * 0.5, ch * u - sh * sd + c.vx * 0.6, up, sh * u + ch * sd + c.vz * 0.6, T, s0, s1, cr, cg, cb, a, 9.8, 0.3, c.y || 0); }
+      else { const u = (1.2 + 3 * q) * sg, w = 0.35 + 0.4 * rRnd(); particles.emit(px - sh * sg * 0.12, y0, pz + ch * sg * 0.12, c.vx * w - sh * u, up, c.vz * w + ch * u, T, s0, s1, cr, cg, cb, a * 0.85, 9.8, 0.4, c.y || 0); }
+    }
+  }
   function emitFx(v, c, dt, x, z, h) {
     const M = c.m, spd = c.speed;
     const tw = M.wid * 0.43, yb = c.y || 0;
@@ -11774,18 +11922,11 @@ const Render = (function () {
       const p = wheelWorld(c, lx, lz, x, z, h); const px = p.x, pz = p.z;
       let intens = front ? (c.lock ? 0.5 : 0) + Math.max(0, c.slipF - 0.3) * 1.4 : slide;
       if (spd < lv) intens = 0;
-      // the new map's run-offs: the sand gives way, the player's car leaves its tracks there whenever it rolls (darker in a slide); they fade over 10 minutes
-      // (sandRuts); no other marks in it, none from the other cars
-      if (surf === 3 && curTrack && curTrack.free) { v.sk[k] = null; const rk = v.rk || (v.rk = [null, null, null, null]);
-        if (c.isPlayer && spd > 0.8) { const y1 = yb + 0.075, last = rk[k];
-          if (!sandRuts) { sandRuts = new Skids(12000, 600); scene.add(sandRuts.mesh); }
-          if (last) { const d = Math.hypot(px - last[0], pz - last[1]); if (d > 0.5 && d < 4) { const a = clamp(0.62 + Math.min(1, intens) * 0.3, 0.62, 0.9); sandRuts.add(last[0], last[1], px, pz, 0.26, 0.26, 0.19, 0.12, a * 0.92, a, last[2], y1); rk[k] = [px, pz, y1]; } else if (d >= 4) rk[k] = [px, pz, y1]; }
-          else rk[k] = [px, pz, y1]; }
-        else rk[k] = null; }
-      else if (v.rk) v.rk[k] = null;
+      // loose sand: the wheel leaves its rut there and throws the sand up (sandRut, sandJet), no other marks
+      const sand = surf === 3 && sandHere(px, pz, c), runOff = sand && curTrack.free;   // (runOff: the new map's run-offs: the ruts of the player's car alone, for 10 minutes)
+      if (v.rk || sand) { const R = v.rk || (v.rk = [null, null, null, null, null, null]); R[k] = sand && (c.isPlayer || !runOff && seenAt(x, z, 120)) ? sandRut(R[k], c, k, wi, lx, h, px, pz) : null; }
       // skid marks
       const onHard = surf <= 1 || (rainy && surf === 4) || surf >= 7 || c.inPit;   // (rain: the paving sprays like the asphalt; the cobbles are a road; the pit road is paved: no dust off it)
-      const runOff = surf === 3 && curTrack && curTrack.free;   // (the new map's run-offs: sandRuts above, no other marks)
       const skidOn = intens > 0.14 && spd > lv && !(rainy && onHard) && !runOff;   // (no rubber laid on a wet road)
       const off = offRoad(c, wi, surf), rut = !skidOn && ruts && spd > 2 && off && !runOff;   // (a time trial: off the road every wheel leaves its rut, fainter than a slide's)
       if (skidOn || rut) {
@@ -11798,12 +11939,13 @@ const Render = (function () {
             if (onHard && curTrack && curTrack.def && curTrack.def.ice && !c.inPit) skids.add(last[0], last[1], px, pz, 0.2, 0.97, 0.98, 1.0, a * 0.5, a * 0.55, last[2], yb);   // (ice, def.ice: no rubber on it, the tyres scratch it white)
             else if (onHard) skids.add(last[0], last[1], px, pz, 0.2, 0.035, 0.035, 0.04, a * 0.92, a, last[2], yb);
             else if (surf === 6 || (rainy && surf === 5)) skids.add(last[0], last[1], px, pz, 0.22, 0.17, 0.14, 0.1, a * 0.9, a, last[2], yb);   // (wet gravel, a puddle: dark, muddy)
-            else if (surf === 3 || surf === 5) skids.add(last[0], last[1], px, pz, 0.22, 0.42, 0.27, 0.14, a * 0.85, a * 0.95, last[2], yb);
+            else if (surf === 3 || surf === 5) skids[sand ? 'note' : 'add'](last[0], last[1], px, pz, 0.22, 0.42, 0.27, 0.14, a * 0.85, a * 0.95, last[2], yb);
             else skids.add(last[0], last[1], px, pz, 0.22, 0.14, 0.2, 0.07, a * 0.75, a * 0.85, last[2], yb);
             v.sk[k] = [px, pz, yb];
           } else if (d >= 4) v.sk[k] = [px, pz, yb];
         } else v.sk[k] = [px, pz, yb];
       } else v.sk[k] = null;
+      if (sand && k < 4 && (c.isPlayer || seenAt(x, z, 60))) sandJet(v, c, k, dt, px, pz, h);
       // smoke / dust (rain: spray, mud)
       if (front || k > 3) continue;
       if (rainy && onHard) {   // a wet road: a mist of spray off the rear tyres at speed, thicker in a slide (no tyre smoke)
@@ -12287,12 +12429,12 @@ const Render = (function () {
   // of 16 m and on the shadow map's texels (the shadows do not crawl while the car drives); else the fixed 160 m square round the view's
   // centre. A caster whose shadow falls where the camera looks is in it (the box is the sun's view), the ones behind the camera are not
   const SH_NX = [-1, 1, 1, -1, 0, 0], SH_NY = [-1, -1, 1, 1, 1, -1], _shUp = new THREE.Vector3(0, 1, 0);
-  const _shX = new THREE.Vector3(), _shY = new THREE.Vector3(), _shZ = new THREE.Vector3(), _shF = new THREE.Vector3(), _shR = new THREE.Vector3(), _shU = new THREE.Vector3();
+  const _shX = new THREE.Vector3(), _shY = new THREE.Vector3(), _shZ = new THREE.Vector3(), _shF = new THREE.Vector3(), _shR = new THREE.Vector3(), _shU = new THREE.Vector3(); let _shW = 0, _shH = 0;   // (the fitted box's last size: calm)
   function fitShadow(on, px, py, pz, tx, ty, tz, cap) {
-    const sc = sun.shadow.camera, T = sun.target.position;
+    const sc = sun.shadow.camera, T = sun.target.position, calm = !!(EXT.senca && EXT.senca.calm(curTrack && curTrack.def));   // (calm: js/render-senca.js)
     let l = -80, r = 80, b = -80, t = 80;
+    if (on || calm) { _shZ.subVectors(sun.position, T).normalize(); _shX.crossVectors(_shUp, _shZ).normalize(); _shY.crossVectors(_shZ, _shX); }   // (the shadow camera's axes, as its lookAt makes them)
     if (on) {
-      _shZ.subVectors(sun.position, T).normalize(); _shX.crossVectors(_shUp, _shZ).normalize(); _shY.crossVectors(_shZ, _shX);   // (the shadow camera's axes, as its lookAt makes them)
       _shF.set(tx - px, ty - py, tz - pz).normalize(); _shR.crossVectors(_shF, _shUp).normalize(); _shU.crossVectors(_shR, _shF);
       const tv = Math.tan(camera.fov * Math.PI / 360), th = tv * camera.aspect, R = Math.hypot(tx - px, tz - pz) + 80;
       let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
@@ -12301,12 +12443,16 @@ const Render = (function () {
         const hd = Math.hypot(dx, dz) || 1e-6; let s = dy < -1e-4 ? (ty - py) / dy : Infinity; if (s * hd > R) s = R / hd;
         const gx = px + dx * s - T.x, gy = ty - T.y, gz = pz + dz * s - T.z, lx = gx * _shX.x + gy * _shX.y + gz * _shX.z, ly = gx * _shY.x + gy * _shY.y + gz * _shY.z;
         if (lx < x0) x0 = lx; if (lx > x1) x1 = lx; if (ly < y0) y0 = ly; if (ly > y1) y1 = ly; }
-      const ms = sun.shadow.mapSize.x, w = Math.min(cap, Math.ceil((x1 - x0 + 24) / 16) * 16), h = Math.min(cap, Math.ceil((y1 - y0 + 24) / 16) * 16);
+      const ms = sun.shadow.mapSize.x; let w = Math.min(cap, Math.ceil((x1 - x0 + 24) / 16) * 16), h = Math.min(cap, Math.ceil((y1 - y0 + 24) / 16) * 16);
+      if (calm) { if (w < _shW && _shW - w <= EXT.senca.KEEP) w = Math.min(cap, _shW); if (h < _shH && _shH - h <= EXT.senca.KEEP) h = Math.min(cap, _shH); _shW = w; _shH = h; }   // (its size kept: a new one is a new grid)
       const aX = T.x * _shX.x + T.y * _shX.y + T.z * _shX.z, aY = T.x * _shY.x + T.y * _shY.y + T.z * _shY.z, qx = w / ms, qy = h / ms;
       l = Math.round(((x0 + x1 - w) / 2 + aX) / qx) * qx - aX; r = l + w; b = Math.round(((y0 + y1 - h) / 2 + aY) / qy) * qy - aY; t = b + h;
+    } else if (calm) {   // (the 160 m square on the map's texels in the sun's axes: a point's shadow falls on the same texels in every frame)
+      const q = 160 / sun.shadow.mapSize.x, aX = T.x * _shX.x + T.y * _shX.y + T.z * _shX.z, aY = T.x * _shY.x + T.y * _shY.y + T.z * _shY.z;
+      l = Math.round((aX - 80) / q) * q - aX; r = l + 160; b = Math.round((aY - 80) / q) * q - aY; t = b + 160;
     }
     if (sc.left !== l || sc.right !== r || sc.bottom !== b || sc.top !== t) { sc.left = l; sc.right = r; sc.bottom = b; sc.top = t; sc.updateProjectionMatrix(); }
-    if (EXT.senca) EXT.senca.box(sc, curTrack && curTrack.def, tierNow);   // (H6: the box's soft edge, js/render-senca.js)
+    if (EXT.senca) EXT.senca.box(sc, curTrack && curTrack.def, tierNow, !!settings.shadowLite);   // (H6: the box's soft edge; the soft filter, the crowns' holes: js/render-senca.js)
   }
   let sunOff = [-80, 96, 70], lastMode = 'chase';
   // TV camera posts (the replay): every 170 m, 40 m past the start of its stretch, on the outside of the bend there (else alternating
@@ -12970,15 +13116,18 @@ const Render = (function () {
     rainFx(Math.min(dt, 0.1), target);
     // tunnel roof (and the hotel above it) fades out while the followed car is inside, so you can see it (Suzuka: the bridge, while it drives underneath)
     if (world && world.dyn.tunnel && target && target.q) {
-      const tn = world.dyn.tunnel, sq = target.q.s, inside = (tn.test ? tn.test(target) : tn.ranges ? tn.ranges.some(r => sq > r[0] - 30 && sq < r[1] + 12) : sq > tn.s0 - 30 && sq < tn.s1 + 12), goal = inside ? 0.14 : 1;   // (ranges: more than one, Los Caracoles' galleries)
+      const tn = world.dyn.tunnel, sq = target.q.s, inside = (tn.test ? tn.test(target) : tn.ranges ? tn.ranges.some(r => sq > r[0] - 30 && sq < r[1] + 12) : sq > tn.s0 - 30 && sq < tn.s1 + 12), goal = inside ? tn.min ?? 0.14 : 1;   // (ranges: more than one, Los Caracoles' galleries)
       tn.mat.opacity += (goal - tn.mat.opacity) * Math.min(1, dt * 5 + 0.02);
       const tr = tn.mat.opacity < 0.985; if (tn.mat.transparent !== tr) { tn.mat.transparent = tr; tn.mat.needsUpdate = true; } tn.mat.depthWrite = !tr;
+      if (tn.mesh) tn.mesh.visible = tn.mat.opacity > 0.02;   // (Monaco: min 0, gone altogether; its shadow is cast by a mesh of its own)
       if (tn.mats) for (const m of tn.mats) if (m !== tn.mat) { m.opacity = tn.mat.opacity; if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; } m.depthWrite = !tr; }   // (Suzuka: everything on the bridge)
     }
     { const on = !!((lastMode === 'tv' && !cam.shot) || (cam.shot && cam.shot.sky) || ((todK >= 0.3 || dawn) && !cam.shot && horizonSeen()));   // (dusk, night, the morning: the sky over the horizon)
       skyStep(on); nightSky(on); } cgSet(false);
     { const W = World.waterSky; W.hor.value.copy(scene.fog.color); skyTop(W.top.value); }   // (the sky the water mirrors)
     asStep(); xShardsSee(); sideNumSee(); farBeam(target);
+    if (EXT.svet) EXT.svet.frame(curTrack && curTrack.def, hemi, sun, sunOff, todK);
+    if (EXT.stik) EXT.stik.frame(curTrack && curTrack.def, hemi, sun, sunOff, todK, matBlob);   // (the contact shade: js/render-stik.js)
     if (postOn()) {
       if (target) {   // keep the sharp band of the tilt-shift on the followed car
         _pv.set(lerp(target.px, target.x, alpha), (target.y || 0) + 0.6, lerp(target.pz, target.z, alpha)).project(camera);
@@ -13003,6 +13152,7 @@ const Render = (function () {
     } else { casDrawn = 0; blobBatch(true); worldMats(scene, false); renderer.render(scene, camera); blobBatch(false); }
     unviewCull();   // (the plant chunks out of this frame's view: shown again, cullByDistance)
     zaslonFeed(dt);   // (the big screen's live picture, js/world-zaslon.js)
+    if (EXT.svet) EXT.svet.off(); if (EXT.senca) EXT.senca.off(); if (EXT.stik) EXT.stik.off();   // (the garage, the showroom and the cars' pictures stay as they are)
   }
   // a still of the view as it is now (the photo mode): drawn again at a higher resolution (the long side up to maxSide pixels, never less
   // than on the screen), copied to a 2D canvas at once (a WebGL canvas keeps its picture only until the page shows it)
@@ -13359,6 +13509,6 @@ const Render = (function () {
   function flagInfo() { return { sc: !!scView && !!scView.car, scCar: scView ? scView.car : null, lampOn: !!scView && scView.lamps.some(l => l.material === matScOn), flags: flagInst ? flagInst.men.count : 0 }; }   // (tests)
   // the dirt on a race car's body now (0..1; null: none drawn), for the career's garage (game.js careerAfter)
   const dirtOf = (c) => { const v = views && views.find(w => w.car === c); return v && v.dirtU ? v.dirtU.value : null; };
-  return { ext: EXT, birdsInfo: () => ({ kind: birds.kind ? birds.kind.form : null, old: !!birds.old, off: !!birds.off, shown: birds.mesh.visible, flocks: birds.flocks.map(f => ({ on: f.on, x: f.x, z: f.z, h: f.h, dur: f.dur, m: f.m.map(m => Object.assign({}, m)) })), drawn: birds.mesh.geometry.drawRange.count, step: (dt, x, z) => birds.update(dt, x, z, () => 0), col: (i) => Array.from(birds.col.subarray(i, i + 3)) }), dirtOf, poseFit, mudInfo: () => ({ n: mud ? mud.n : 0, col: mudCol }), prometBodies, stanjeOf, garageState, garageQuiet, garageCar, oldDeli, oldHood, fEngineGeo, garagePrep, garageWreck, garageTrailer: tlShow, garageLight, garageFree: disposeCarMesh, garageShared: sharedCarRes, setCrash, crashInfo, HM, xShOn, setDebug, fxStats, setFxLevel, getFxLevel, wetFx, pitWet, lookInfo, look2Info, flagInfo, casInfo, roadInfo, setAtmos, snapshot, clearSparks, get skyOn() { return !!sky && sky.mesh.visible; }, get atmos() { return atmos; }, get worldStale() { return !!(world && world.paintFor && world.paintFor(atmos.season) !== world.season); }, setGhost, pkFly, setGhostF, get ghostF() { return GV[1] ? { visible: GV[1].grp.visible, tag: GV[1].tagTxt, x: GV[1].grp.position.x, z: GV[1].grp.position.z } : null; }, init, buildWorld, buildWorldSteps, applySettings, resize, attachRace, frame, burning, setStartLights, shake, resetCam, crewSnap, setShot, startCamGo, startCamStop, startCam: sc, startCamK: () => sc.v && sc.t < sc.T ? scK(sc.t) : 0, goalShot, setShowCar, renderShowroom, setShowView, showBox, showRect, viewOf, scrFrame, debugShot, carShot, kitStatus, deliMesh, kitInfo, kitTry, kitGlassNear, setDynScale, getDynScale, setDetailDist, getDetailDist, setSaver, precompile, setTodK, rainbow, setStorm, setLine, setMarks, set onThunder(f) { storm.onThunder = f; }, get show() { return { todK, dawn, stars: !!sky && sky.mesh.visible && sky.u.uStar.value > 0, moon: !!nsky.moon && nsky.moon.visible, sky: !!sky && sky.mesh.visible, warm: sky ? sky.u.uWarmK.value : 0, win: winU.value, winMats: winCount(), bow: bow.a, storm: storm.on, strikes: storm.n, flash: storm.f, flashMax: storm.fMax || 0, flood: !!flood, pits: pitL ? { boxes: pitL.n, quads: pitL.q, lamps: pitL.lamps.length, k: +pitL.mesh.material.opacity.toFixed(3), kind: pitL.kind } : null, lamps: flood ? Array.from({ length: flood.pools.count }, (_, k) => [flood.fp[k * 3], flood.fp[k * 3 + 1], flood.fp[k * 3 + 2]]) : [], bolt: !!storm.bolt && storm.bolt.visible, streaks: streaks ? streaks.n : 0, mist: vfog ? vfog.meshes.length : 0, mistTop: vfog ? vfog.top : null, cloudMist: vfog && vfog.cloud ? { verts: vfog.meshes[0].geometry.attributes.position.count, tris: vfog.meshes[0].geometry.index.count / 3, k: +vfog.U.uK.value.toFixed(2) } : null, tags: views.filter(v => v.tag).map(v => v.car.name), line: rline.mesh && rline.mesh.visible ? { red: rline.red, green: rline.green, yellow: rline.yellow, brakes: rline.brakes } : null, marks: marks ? marks.children.length : 0 }; }, get pixelRatio() { return renderer.getPixelRatio(); }, info, cam, get scene() { return scene; }, get camera() { return camera; }, get world() { return world; }, get skidCount() { return skids ? skids.cur : 0; }, rutsInfo(adv) { if (!sandRuts) return null; if (adv) { sandRuts.lastFade = -1e9; sandRuts.tick(performance.now() / 1000 + adv); } let alive = 0; for (let i = 0; i < sandRuts.n; i++) if (sandRuts.born[i]) alive++; return { used: sandRuts.n, alive, fade: sandRuts.fade }; }, setOldMarks, marksRec, marksTake, marksPack, get oldMarks() { return oldMk ? oldMk.geometry.index.count / 6 : 0; }, get crew() { return crew; }, get pitCam() { return pcam.w; }, get pitCamInfo() { return pcam.dbg && Object.assign({}, pcam.dbg); }, get raining() { return !!rain && rain.mesh.visible; }, get birds() { return birds; } };
+  return { ext: EXT, birdsInfo: () => ({ kind: birds.kind ? birds.kind.form : null, old: !!birds.old, off: !!birds.off, shown: birds.mesh.visible, flocks: birds.flocks.map(f => ({ on: f.on, x: f.x, z: f.z, h: f.h, dur: f.dur, m: f.m.map(m => Object.assign({}, m)) })), drawn: birds.mesh.geometry.drawRange.count, step: (dt, x, z) => birds.update(dt, x, z, () => 0), col: (i) => Array.from(birds.col.subarray(i, i + 3)) }), dirtOf, poseFit, mudInfo: () => ({ n: mud ? mud.n : 0, col: mudCol }), prometBodies, stanjeOf, garageState, garageQuiet, garageCar, oldDeli, oldHood, fEngineGeo, garagePrep, garageWreck, garageTrailer: tlShow, garageLight, garageFree: disposeCarMesh, garageShared: sharedCarRes, setCrash, crashInfo, HM, xShOn, setDebug, fxStats, setFxLevel, getFxLevel, wetFx, pitWet, lookInfo, look2Info, flagInfo, casInfo, roadInfo, setAtmos, snapshot, clearSparks, get skyOn() { return !!sky && sky.mesh.visible; }, get atmos() { return atmos; }, get worldStale() { return !!(world && world.paintFor && world.paintFor(atmos.season) !== world.season); }, setGhost, pkFly, setGhostF, get ghostF() { return GV[1] ? { visible: GV[1].grp.visible, tag: GV[1].tagTxt, x: GV[1].grp.position.x, z: GV[1].grp.position.z } : null; }, init, buildWorld, buildWorldSteps, applySettings, resize, attachRace, frame, burning, setStartLights, shake, resetCam, crewSnap, setShot, startCamGo, startCamStop, startCam: sc, startCamK: () => sc.v && sc.t < sc.T ? scK(sc.t) : 0, goalShot, setShowCar, renderShowroom, setShowView, showBox, showRect, viewOf, scrFrame, debugShot, carShot, kitStatus, deliMesh, kitInfo, kitTry, kitGlassNear, setDynScale, getDynScale, setDetailDist, getDetailDist, setSaver, precompile, setTodK, rainbow, setStorm, setLine, setMarks, set onThunder(f) { storm.onThunder = f; }, get show() { return { todK, dawn, stars: !!sky && sky.mesh.visible && sky.u.uStar.value > 0, moon: !!nsky.moon && nsky.moon.visible, sky: !!sky && sky.mesh.visible, warm: sky ? sky.u.uWarmK.value : 0, win: winU.value, winMats: winCount(), bow: bow.a, storm: storm.on, strikes: storm.n, flash: storm.f, flashMax: storm.fMax || 0, flood: !!flood, pits: pitL ? { boxes: pitL.n, quads: pitL.q, lamps: pitL.lamps.length, k: +pitL.mesh.material.opacity.toFixed(3), kind: pitL.kind } : null, lamps: flood ? Array.from({ length: flood.pools.count }, (_, k) => [flood.fp[k * 3], flood.fp[k * 3 + 1], flood.fp[k * 3 + 2]]) : [], bolt: !!storm.bolt && storm.bolt.visible, streaks: streaks ? streaks.n : 0, mist: vfog ? vfog.meshes.length : 0, mistTop: vfog ? vfog.top : null, cloudMist: vfog && vfog.cloud ? { verts: vfog.meshes[0].geometry.attributes.position.count, tris: vfog.meshes[0].geometry.index.count / 3, k: +vfog.U.uK.value.toFixed(2) } : null, tags: views.filter(v => v.tag).map(v => v.car.name), line: rline.mesh && rline.mesh.visible ? { red: rline.red, green: rline.green, yellow: rline.yellow, brakes: rline.brakes } : null, marks: marks ? marks.children.length : 0 }; }, get pixelRatio() { return renderer.getPixelRatio(); }, info, cam, get scene() { return scene; }, get camera() { return camera; }, get world() { return world; }, get skidCount() { return skids ? skids.cur : 0; }, rutsInfo: adv => sandRuts && { used: sandRuts.n, alive: sandRuts.alive(adv), fade: sandRuts.fade }, setOldMarks, marksRec, marksTake, marksPack, get oldMarks() { return oldMk ? oldMk.geometry.index.count / 6 : 0; }, get crew() { return crew; }, get pitCam() { return pcam.w; }, get pitCamInfo() { return pcam.dbg && Object.assign({}, pcam.dbg); }, get raining() { return !!rain && rain.mesh.visible; }, get birds() { return birds; } };
 })();
 
