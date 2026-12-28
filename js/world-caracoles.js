@@ -227,11 +227,13 @@
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCaR;\nvarying float vCaD;\nvarying vec3 vCaL;\n' + caNoise +
           // the rock's height at a point: beds, lumps, and two sets of joints
           'float caJ( float d, float m ) { return ( 1.0 - smoothstep( 0.0, 0.015 + 0.06 * m, abs( fract( d ) - 0.5 ) ) ) * smoothstep( 0.5, 0.72, m ); }\n' +
-          'float caRk( vec3 p ) { vec3 w = p + 0.55 * vec3( cN( p * 1.3 ), cN( p * 1.3 + 17.0 ), cN( p * 1.3 + 41.0 ) ); float y = w.y + 0.32 * w.x - 0.14 * w.z;\n' +
-          '  float j = max( caJ( ( w.x * 0.86 - w.y * 0.28 + w.z * 0.42 ) * 0.62, cN( p * 0.7 + 3.0 ) ), max( caJ( ( w.z * 0.9 - w.x * 0.38 + w.y * 0.2 ) * 0.55, cN( p * 0.7 + 23.0 ) ), 0.8 * caJ( y * 0.8, cN( p * 0.6 + 53.0 ) ) ) );\n' +
+          // (at o: the same rock a step towards the sun: the warp w and the joints' masks m are so smooth that the two points share them)
+          'float caRk( vec3 w, vec3 m ) { float y = w.y + 0.32 * w.x - 0.14 * w.z;\n' +
+          '  float j = max( caJ( ( w.x * 0.86 - w.y * 0.28 + w.z * 0.42 ) * 0.62, m.x ), max( caJ( ( w.z * 0.9 - w.x * 0.38 + w.y * 0.2 ) * 0.55, m.y ), 0.8 * caJ( y * 0.8, m.z ) ) );\n' +
           '  return 0.5 * cN( vec3( w.x * 0.4, y * 3.2, w.z * 0.4 ) ) + 0.5 * cN( w * 2.6 ) - 0.45 * j; }')
-        .replace('#include <color_fragment>', '#include <color_fragment>\nif ( vCaR > 0.99 ) { float f = 1.0 - smoothstep( 60.0, 190.0, vCaD ), nf = 1.0 - smoothstep( 14.0, 45.0, vCaD ), h = caRk( vOuW ), s = h - caRk( vOuW + normalize( vCaL ) * 0.09 );\n' +
-          '  float g = cN( vOuW * 8.0 ) - 0.5, g2 = cN( vOuW * 25.0 ) - 0.5;\n' +
+        .replace('#include <color_fragment>', '#include <color_fragment>\nif ( vCaR > 0.99 && vCaD < 130.0 ) { float f = 1.0 - smoothstep( 50.0, 130.0, vCaD ), nf = 1.0 - smoothstep( 14.0, 45.0, vCaD ); vec3 p = vOuW; float a = cN( p * 1.3 ), b = cN( p * 1.3 + 17.0 ); vec3 w = p + 0.55 * vec3( a, b, 0.5 + 0.7 * ( a - b ) );\n' +
+          '  float ja = cN( p * 0.7 + 3.0 ), jb = cN( p * 0.7 + 23.0 ); vec3 jm = vec3( ja, jb, 0.5 + 0.7 * ( jb - ja ) ); float h = caRk( w, jm ), s = h - caRk( w + normalize( vCaL ) * 0.09, jm );\n' +
+          '  float g = cN( vOuW * 8.0 ) - 0.5, g2 = nf > 0.0 ? cN( vOuW * 25.0 ) - 0.5 : 0.0;\n' +
           '  diffuseColor.rgb *= mix( 1.0, clamp( ( 0.86 + 0.32 * h + 0.9 * s + 0.16 * g + 0.2 * nf * g2 ), 0.4, 1.35 ), f ); }'); };
     m.customProgramCacheKey = () => 'ouCutCaR';
     return m;

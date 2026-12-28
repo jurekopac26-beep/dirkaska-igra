@@ -49,7 +49,7 @@ Vreme: dež na približno vsaki peti dirki (`rainP` 0,2), pozimi sneg ali mrzel 
   - *Most (318 m)*: ostra ravna črta med betonom mostu in bankino je zdaj zabrisana s prodom na koncih in ob ograji (ocena).
   - *Reka in potoki*: vodni trak z ravnim robom ima zdaj nazobčan rob med kamni in motnejši tok; dno ob vodi je mokro, za 26 % temnejše (ocena).
   - *Oporni zidovi ob cesti*: prej enobarvna ploskev, zdaj lit beton s stiki na 5 m, delovnimi stiki na 1,25 m, odtočnimi luknjami in sledmi vode (mere so ocena, OSM teh zidov nima).
-  - *Balvani in skalni čoki*: prej gladki, zdaj s plastmi, razpokami in zrnom, osvetljenimi po smeri sonca; učinek z razdaljo izgine (60–190 m) (ocena).
+  - *Balvani in skalni čoki*: prej gladki, zdaj s plastmi, razpokami in zrnom, osvetljenimi po smeri sonca; učinek z razdaljo izgine (od 28. 12. 50–130 m, prej 60–190 m) (ocena).
   - *Meritev* (`PERF_ONLY=caracoles`, telefon): 166 klicev na okvir (največ 222) in 479 tisoč oglišč (največ 716 tisoč), enako kot pred krogom.
   - *Ostane za skupne datoteke*: hribi v ozadju, zobat teren ob zidovih (1800, 9200 m; #2102), izvozni pasovi in odcep (#2062). Prstni odtis sveta potrebuje nov golden (`golden.yml`).
 
@@ -67,6 +67,7 @@ Vreme: dež na približno vsaki peti dirki (`rainP` 0,2), pozimi sneg ali mrzel 
   - *Odtenek* je izmerjen na Sentinel-2 L2A (ploščica 19HCD, 8 poletnih prizorov 2023 in 2024, celice 10 m ob črti reke iz OpenStreetMap): 2024 je ob reki odbojnost R 0,18, G 0,18–0,19, B 0,16–0,17, na bregovih 0,13 / 0,115 / 0,097. Reka je ožja od celice; pri **predpostavljenem** polovičnem deležu vode je voda okoli R 0,23, G 0,26, B 0,24, torej mlečno sivozelena in svetlejša od tal. Leta 2023 je znak vode šibkejši.
   - *Ocena, brez vira*: proge toka, bela voda za kamni, mokri kamni v strugi in temnejša sredina. Ribnika ob reki imata isti odtenek. V dežju voda potemni z oblačnim nebom kot okolica.
   - Prej je tu pisalo »ledeniška reka«; vira, ki bi to potrdil, ni.
+  - *Hitrost*: relief skal porabi manj računanja (10 namesto 18 vzorcev šuma na piksel, nad 130 m nič), ker je bil odsek 7800–8200 m do 14 % počasnejši od `main`; zdaj je +5 do +11 %, slika je na pogled enaka.
 
 Viri: sredinska črta, galeriji, most, jezera, stavbe, železnica, žičnice in stranske ceste iz OpenStreetMap (ODbL), višine in teren Copernicus DEM GLO-30, raba tal ESA WorldCover 2021 (`README.md`, »Zasluge«).
 
