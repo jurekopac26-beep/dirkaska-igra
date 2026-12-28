@@ -50,7 +50,7 @@
   const CHILLI = [0.25, 0.062, 0.042], CHILLI2 = [0.3, 0.12, 0.055];
   const LUNGTA = [[0.16, 0.34, 0.78], [0.93, 0.93, 0.9], [0.82, 0.16, 0.12], [0.16, 0.58, 0.26], [0.95, 0.8, 0.16]];
   // (the fields in the dry season, as the grass about them: straw, stubble, turned earth, one in six green with a winter crop)
-  const FIELDS = [[0.72, 0.6, 0.37], [0.67, 0.565, 0.375], [0.61, 0.525, 0.37], [0.46, 0.38, 0.305], [0.41, 0.335, 0.27], [0.4, 0.45, 0.255]];
+  const FIELDS = [[0.66, 0.615, 0.5], [0.62, 0.57, 0.455], [0.585, 0.55, 0.455], [0.45, 0.38, 0.315], [0.4, 0.335, 0.28], [0.4, 0.45, 0.255]];
 
   const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
   const tint = (c, f) => [c[0] * f, c[1] * f, c[2] * f];

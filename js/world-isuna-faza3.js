@@ -238,7 +238,12 @@
       vec3 isJ = mix( isO, isF, isG );${steep ? `
       isJ = mix( isJ, vec3( 0.56, 0.55, 0.51 ) * ( 0.3 + 1.0 * isA.r ), smoothstep( 0.32, 0.62, vIsR + ( isB.b - 0.42 ) * 0.7 + ( isC.r - 0.46 ) * 0.5 ) * step( 0.01, vIsR ) );` : ''}${rows ? `
       isJ = mix( isJ, isV * ( 0.4 + 0.95 * isA.g ), 0.5 ) * ( 0.62 + 0.82 * texture2D( isT, vec2( ( vIsP.x + vIsP.z ) * 0.011 + vUv.x, vUv.y * 0.125 ) ).r );
-      isJ *= 1.0 + 0.1 * sin( vUv.y * 5.0 + ( isB.r - 0.46 ) * 5.0 ) * ( 1.0 - smoothstep( 60.0, 150.0, vIsD ) );   // (the rows, 1.26 m apart)
+      // a harvested field from near (28. 12. 2026): the stubble in its planted lines, 0.24 m apart, bare soil and lying straw between them; a turned one has clods
+      float isY = smoothstep( 0.46, 0.52, isV.r ), isZ = 1.0 - smoothstep( 9.0, 30.0, vIsD ), isI = 0.5 + 0.5 * sin( vUv.y * 26.0 + ( isB.r - 0.46 ) * 3.0 );
+      float isK = smoothstep( 0.4, 0.62, isB.b * 0.6 + isC.r * 0.5 + ( isA.r - 0.46 ) * 0.5 );
+      isJ = mix( isJ, vec3( 0.42, 0.385, 0.325 ) * ( 0.4 + 1.1 * isA.r ), isY * ( 0.2 + 0.62 * isK ) * ( 1.0 - 0.55 * isI * isZ ) );
+      isJ *= mix( 1.0, mix( 0.78 + 0.5 * smoothstep( 0.36, 0.62, isB.r ), 0.8 + 0.36 * isI, isY ), mix( 0.35 * ( 1.0 - isY ), 1.0, isZ ) );
+      isJ *= 1.0 + mix( 0.1, 0.12 * isB.g, isY ) * sin( vUv.y * 5.0 + ( isB.r - 0.46 ) * 5.0 ) * ( 1.0 - smoothstep( 60.0, 150.0, vIsD ) );   // (the rows, 1.26 m apart)
       diffuseColor.a = smoothstep( 0.36, 0.52, diffuseColor.a + ( isA.a - 0.35 ) * 0.16 + ( isB.r - 0.46 ) * 0.3 ) * step( 0.004, diffuseColor.a );` : ''}
       diffuseColor.rgb = diffuse * isJ * ( 0.84 + 0.36 * isB.b + 0.2 * ( isC.r - 0.46 ) );
       #if NUM_DIR_LIGHTS > 0
@@ -331,10 +336,49 @@
     }
     return (levels = out);
   }
-  function plantMat() {
+  // ---- the rock's own sharp picture (28. 12. 2026): r its tone, g its height; 4 mm a texel, 2 m a tile, it wraps: thin beds that run across, broken by joints into
+  // blocks of their own tone, dark open cracks, a little pale lichen. Why so: the bedded quartzite and schist of the Paro Formation (USGS OFR 2010-1099); the size of
+  // the blocks is an estimate ----
+  const RS = 512; let rockPix = null;
+  function rockTex() {
+    if (!rockPix) {
+      const R = rng(5281), n = RS, A = new Float32Array(n * n), H = new Float32Array(n * n), wave = (seed) => { const r = rng(seed), P = [1, 2, 3, 5, 8].map((k) => [k, r() * TAU, (r() - 0.5) * 2 / Math.sqrt(k)]); return (i) => { let v = 0; for (const [k, p, a] of P) v += a * Math.sin(i / n * TAU * k + p); return v; }; };
+      const cells = (nx, ny, seed) => { const r = rng(seed), g = new Float32Array(nx * ny).map(() => r()); return (i, j) => { const x = i / n * nx, y = j / n * ny, a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b, su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v), q = (c, d) => g[(d % ny) * nx + c % nx], t = q(a, b) + (q(a + 1, b) - q(a, b)) * su; return t + (q(a, b + 1) + (q(a + 1, b + 1) - q(a, b + 1)) * su - t) * sv; }; };
+      const big = cells(6, 9, 1), mid = cells(26, 40, 2), fine = cells(120, 170, 3), lam = cells(7, 128, 4), lich = cells(17, 17, 5);
+      const beds = []; for (let y = 0; y < n;) { const t = Math.min(n - y, 9 + R() * R() * 96); if (n - y - t < 9) { beds.push([y, n - y]); break; } beds.push([y, t]); y += t; }
+      const B = beds.map(([y, t], k) => { const J = []; for (let x = R() * 40; x < n - 12; x += t * (1.2 + R() * 3.4) + 30) J.push([x, (R() - 0.5) * 2.4, R(), R(), R() * R() * 2.6]); return { y, t, w: wave(60 + k), tone: R(), J }; });
+      const w0 = wave(50);
+      for (let i = 0; i < n; i++) { const sh = w0(i) * 11; for (let j = 0; j < n; j++) {
+        const y = (j + sh + (mid(i, j) - 0.5) * 16 + (big(i, j) - 0.5) * 22 + n * 2) % n; let k = 0; while (k + 1 < B.length && y >= B[k + 1].y) k++;
+        const b = B[k], f = y - b.y, e = Math.min(f, b.t - f), x = i + b.w(j) * 2 + (mid(i, j) - 0.5) * 20 + (fine(i, j) - 0.5) * 4; let q = b.J.length - 1, near = 99, wd = 1; const op = clamp((mid(j, i) - 0.22) * 4, 0.3, 1);
+        b.J.forEach((J, m) => { let d = x - (J[0] + J[1] * f); if (d > n / 2) d -= n; if (d < -n / 2) d += n; if (Math.abs(d) < near) { near = Math.abs(d); wd = J[4]; } }); for (let m = 0; m < b.J.length; m++) if (x >= b.J[m][0] + b.J[m][1] * f) q = m;
+        const J = b.J[q], c = Math.max(1 - clamp((e - 0.9) / 2.2, 0, 1), (1 - clamp((near - wd * 0.5) / 1.6, 0, 1)) * 0.9) * op, rim = clamp(1 - f / 7, 0, 1), o = j * n + i;   // (a crack; the lit upper lip of a bed)
+        H[o] = 0.42 + J[2] * 0.3 + (f / b.t) * 0.12 + (mid(i, j) - 0.5) * 0.14 + (fine(i, j) - 0.5) * 0.12 + (lam(i, j) - 0.5) * 0.12 - c * 0.42;
+        A[o] = (0.6 + (b.tone - 0.5) * 0.24 + (J[3] - 0.5) * 0.12 + (big(i, j) - 0.5) * 0.24 + (mid(i, j) - 0.5) * 0.13 + (lam(i, j) - 0.5) * 0.26 + (fine(i, j) - 0.5) * 0.18 + (R() - 0.5) * 0.06 + (lich(i, j) > 0.78 && fine(i, j) > 0.45 ? 0.13 : 0)) * (1 - c * 0.78) - rim * 0.03;
+      } }
+      rockPix = new Uint8Array(n * n * 4); for (let k = 0; k < n * n; k++) { rockPix[k * 4] = clamp(A[k], 0, 1) * 255; rockPix[k * 4 + 1] = clamp(H[k], 0, 1) * 255; rockPix[k * 4 + 3] = 255; }
+    }
+    const t = new THREE.DataTexture(rockPix, RS, RS, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+  }
+  function plantMat(own) {
     const L = plantLevels(), t = new THREE.DataTexture(L[0].data, AW, AH, THREE.RGBAFormat); t.mipmaps = L; t.generateMipmaps = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; t.needsUpdate = true;
     const m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true, alphaTest: CUT, side: THREE.DoubleSide });
-    m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace(/\(\s*gl_FrontFacing\s*\)/g, '( true )'); };   // (a leaf is lit as the ground under it, from whichever side it is seen)
+    const RT = { value: rockTex() }; if (own) own.push(RT.value);
+    m.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace(/\(\s*gl_FrontFacing\s*\)/g, '( true )');   // (a leaf is lit as the ground under it, from whichever side it is seen)
+      if (!sh.fragmentShader.includes(SUN)) return;
+      // the stone's cell of the picture: on it the rock's sharp one, laid on by the world's metres and the face's own direction
+      sh.uniforms.isK = RT;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vIsK;').replace('#include <project_vertex>', '#include <project_vertex>\nvIsK = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vIsK; uniform sampler2D isK;').replace('#include <color_fragment>', `#include <color_fragment>
+    float isE = 0.0;
+    {
+      vec3 isN = abs( cross( dFdx( vIsK ), dFdy( vIsK ) ) );
+      vec2 isU = ( isN.y > 1.5 * max( isN.x, isN.z ) ? vIsK.xz : isN.x > isN.z ? vIsK.zy : vIsK.xy ) * 0.5;
+      vec4 isR = texture2D( isK, isU ); float isB = texture2D( isK, isU + vec2( 0.006, 0.01 ) ).g;
+      if ( vUv.x > 0.75 && vUv.y > 0.5 ) { diffuseColor.rgb = diffuse * vColor.rgb * ( 0.16 + 1.12 * isR.r ) * mix( vec3( 1.04, 1.0, 0.93 ), vec3( 0.97, 1.0, 1.02 ), isR.g ); isE = ( isR.g - isB ) * 1.5; }
+    }`).replace(SUN, SUN + ' * clamp( 1.0 + isE, 0.5, 1.5 )');
+    };
     m.customProgramCacheKey = () => 'isunaRastje'; return m;
   }
 
@@ -547,7 +591,7 @@
   const uu = { s: 251225 }, own = (fn) => { const r = Math.random; Math.random = () => (uu.s = (uu.s * 48271) % 2147483647) / 2147483647; try { return fn(); } finally { Math.random = r; } };
   function extra(ctx, tier, gravel) {
     const st = VI.stats = { ground: 0, tufts: 0, shrubs: 0, stones: 0, crags: 0, quads: 0, pines: 0, litter: 0, dust: 0, ms: 0 }; if (!ctx || !ctx.root) return; const t0 = Date.now();
-    own(() => { if (VI.ground) ground(ctx, st); const mat = plantMat(); ctx.out.ownTex.push(mat.map); if (VI.plants) plants(ctx, st, tier, mat); const L = VI.pines ? pines(ctx, st, tier, mat.map) : null; if (VI.litter && L) litter(ctx, st, L); if (VI.dust) dust(ctx, st, gravel); }); st.ms = Date.now() - t0;
+    own(() => { if (VI.ground) ground(ctx, st); const mat = plantMat(ctx.out.ownTex); ctx.out.ownTex.push(mat.map); if (VI.plants) plants(ctx, st, tier, mat); const L = VI.pines ? pines(ctx, st, tier, mat.map) : null; if (VI.litter && L) litter(ctx, st, L); if (VI.dust) dust(ctx, st, gravel); }); st.ms = Date.now() - t0;
   }
 
   // ---- the hook: outermost of Isuna's own, so that this runs after everything else of its stands ----
