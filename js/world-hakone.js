@@ -67,7 +67,7 @@
     else { r = 0.62 + (m - 0.5) * 0.12 + (q - 0.5) * 0.08; g = 0.52 + (m - 0.5) * 0.1; b = 0.27 + (m - 0.5) * 0.05; }
     if (fo > 0) {
       const cn = Math.max(sstep(7, 34, dd), sstep(20, 46, vrDist(x, z))), t = P.n6(x, z), lit = sstep(0.42, 0.66, P.n7(x * 2.3, z * 2.3));   // (the canopy grows out of the floor past the barrier line: there the trees stand close)
-      let fr = su ? lerp(0.16, 0.265, lit) + m * 0.045 : 0.36 + m * 0.08, fg = su ? lerp(0.195, 0.205, lit) + m * 0.035 : 0.28 + m * 0.05, fb = su ? lerp(0.09, 0.13, lit) : 0.13;
+      let fr = su ? lerp(0.155, 0.222, lit) + m * 0.045 : 0.36 + m * 0.08, fg = su ? lerp(0.19, 0.198, lit) + m * 0.035 : 0.28 + m * 0.05, fb = su ? lerp(0.095, 0.132, lit) : 0.13;
       if (cn > 0) {
         let cr, cg, cb;
         if (su) { cr = 0.095 + 0.07 * t + 0.03 * q; cg = 0.16 + 0.085 * t + 0.04 * q; cb = 0.07 + 0.035 * t; }
@@ -81,7 +81,7 @@
     if (se > 0) { const gs = sstep(0.4, 0.7, P.n2(x * 1.5, z * 1.5)); r = lerp(r, lerp(0.52, 0.34, gs), se * 0.75); g = lerp(g, lerp(0.53, 0.43, gs), se * 0.75); b = lerp(b, lerp(0.53, 0.21, gs), se * 0.75); }
     const st = Math.max(rk * 0.9, sstep(0.78, 0.55, ny) * 0.9), so = st > 0 ? sstep(0.4, 0.68, P.n7(x * 1.7, z * 1.7)) : 0,   // (rock, in patches soil; in summer between them moss, ferns and sasa, less where it is steepest)
       ug = su && st > 0 ? sstep(0.36, 0.58, P.n5(x * 2.3, z * 2.3)) * (0.55 + 0.35 * fo) * sstep(0.4, 0.66, ny) : 0;
-    r = lerp(r, lerp(lerp(0.47, 0.34, so), 0.2, ug) + m * 0.06, st); g = lerp(g, lerp(lerp(0.44, 0.285, so), 0.285, ug) + m * 0.06, st); b = lerp(b, lerp(lerp(0.385, 0.205, so), 0.105, ug) + m * 0.04, st);
+    r = lerp(r, lerp(lerp(0.46, 0.318, so), 0.2, ug) + m * 0.06, st); g = lerp(g, lerp(lerp(0.44, 0.282, so), 0.285, ug) + m * 0.06, st); b = lerp(b, lerp(lerp(0.4, 0.228, so), 0.112, ug) + m * 0.04, st);
     if (HKV && dd < 60) { const v = hkBed(x, z), k = v && h > v.y - 1 ? sstep(1.6, 0.7, v.e / Math.max(v.q, 1)) * 0.62 * (1 - 0.6 * st) : 0; if (k > 0) { const s = (su ? 1 : 1.5) * (0.84 + 0.36 * q); r = lerp(r, 0.205 * s, k); g = lerp(g, 0.235 * s, k); b = lerp(b, 0.12 * s, k); } }   // (the river's banks: shrubs and damp earth, darker than the meadows)
     let wr = wa; if (wr > 0 && HKV) { const v = hkBed(x, z); if (v && h > v.y + 0.2) wr = 0; }   // (beside the dug river bed the land cover's 16 m water cells reach up its banks: those are land)
     r = lerp(r, 0.2, wr); g = lerp(g, 0.29, wr); b = lerp(b, 0.33, wr);   // (the water: Lake Ashi's surface in the corridor is the ground itself, levelled, hkFix)
@@ -348,7 +348,40 @@
      true: the shadows of the leaves themselves, at about twice the time of the frame */
   const HK_LEPO = false, hkFast = () => LOD.tier === 0 || !HK_LEPO;
   /* plants of cut-out leaves: planted as if opaque, so World gives each chunk the coarser copy for its shadow (shadowLo) */
-  const hkPlant = (t, root) => { const m = t.mat, at = m.alphaTest, lo = hkFast(); if (lo) m.alphaTest = 0; t.addTo(root, true, lo); m.alphaTest = at; };
+  const hkPlant = (t, root) => { const m = t.mat, at = m.alphaTest, lo = hkFast(); if (lo) m.alphaTest = 0; const n0 = root.children.length; t.addTo(root, true, lo); m.alphaTest = at; hkCrownSh(t.base, root.children.slice(n0)); };
+  /* the crown's shadow (28. 12. 2026): World's coarse copy of a tree is an octahedron, and its shadow on the road was a square standing on its corner. Here two
+     rings of seven points at the crown's own reach in each direction and a point above and below them, 28 faces in one draw call as before: the shadow keeps the
+     crown's lobes. The copies of one kind share the new points, and World's instances, spheres and leaf holes (js/render-senca.js) stay */
+  function hkCrownSh(base, ms) {
+    ms = ms.filter(o => o.isInstancedMesh && !o.visible && o.castShadow && o.geometry.index && o.geometry.index.count === 24); if (!ms.length) return;
+    const P = base.attributes.position, C = base.attributes.color, G = [], K = 7; let y0 = Infinity, y1 = -Infinity;
+    for (let i = 0; i < P.count; i++) if (C.getY(i) > C.getX(i) * 1.08 && C.getY(i) > C.getZ(i) * 1.08) { G.push(i); y0 = Math.min(y0, P.getY(i)); y1 = Math.max(y1, P.getY(i)); }
+    if (!G.length) return;
+    const h = y1 - y0 || 1, A = new Float32Array(K * 2), out = [0, y1, 0, 0, y0, 0], idx = [];
+    for (const i of G) { const x = P.getX(i), z = P.getZ(i), k = Math.round(Math.atan2(z, x) / TAU * K + K) % K, u = (P.getY(i) - y0) / h, q = (u < 0.5 ? 0 : 1) * K + k; A[q] = Math.max(A[q], Math.hypot(x, z)); }
+    for (let q = 0; q < K * 2; q++) { const k = q % K, a = k / K * TAU, up = q >= K, m = Math.max(A[q], 0.55 * (A[(q - k) + (k + 1) % K] + A[(q - k) + (k + K - 1) % K]) / 2), v = up ? 0.66 : 0.26; out.push(Math.cos(a) * m, y0 + h * (v + (k % 2 ? 0.05 : -0.05)), Math.sin(a) * m); }
+    for (let k = 0; k < K; k++) { const a = 2 + k, b = 2 + (k + 1) % K, c = a + K, d = b + K; idx.push(1, a, b, a, c, b, b, c, d, c, 0, d); }
+    const pos = new THREE.Float32BufferAttribute(out, 3), ix = new THREE.BufferAttribute(new Uint16Array(idx), 1);
+    for (const o of ms) { o.geometry.setAttribute('position', pos); o.geometry.setIndex(ix); }
+  }
+  /* the forest's floor from close by: needles, fallen leaves, moss and damp gaps between them, 5.5 x 5.5 m, repeats both ways; twice its colour times the ground's.
+     Laid only where the ground's own colour is the dark one of the woods, so not on the meadows, the yards and the lakes' shores */
+  let HKTL = null;
+  function hkTla() {
+    if (HKTL) return HKTL;
+    const S = 512, R = rng(6211), cv = document.createElement('canvas'); cv.width = cv.height = S; const cx = cv.getContext('2d');
+    cx.fillStyle = 'rgb(116,118,112)'; cx.fillRect(0, 0, S, S);
+    const at = (x, y, r, f) => { for (const i of [-S, 0, S]) for (const j of [-S, 0, S]) if (x + i > -r && x + i < S + r && y + j > -r && y + j < S + r) { cx.save(); cx.translate(x + i, y + j); f(); cx.restore(); } };
+    for (let k = 0; k < 90; k++) { const x = R() * S, y = R() * S, r = 16 + R() * 46, c = R() < 0.5 ? '70,112,40' : '66,58,50', q = 0.5 + R() * 0.5, a = R() * TAU;
+      at(x, y, r, () => { cx.rotate(a); cx.scale(1, q); const g = cx.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, `rgba(${c},0.85)`); g.addColorStop(1, `rgba(${c},0)`); cx.fillStyle = g; cx.fillRect(-r, -r, 2 * r, 2 * r); }); }
+    for (let k = 0; k < 2600; k++) { const x = R() * S, y = R() * S, a = R() * TAU, l = 4 + R() * 9, v = 80 + R() * 95; at(x, y, l, () => { cx.rotate(a); cx.strokeStyle = `rgba(${v * 1.08 | 0},${v * 0.94 | 0},${v * 0.76 | 0},0.6)`; cx.lineWidth = 1.2; cx.beginPath(); cx.moveTo(-l, 0); cx.lineTo(l, 0); cx.stroke(); }); }
+    for (let k = 0; k < 620; k++) { const x = R() * S, y = R() * S, a = R() * TAU, l = 4 + R() * 7, v = 135 + R() * 115, gr = R() < 0.3;
+      at(x, y, l + 2, () => { cx.rotate(a); cx.fillStyle = 'rgba(40,38,34,0.45)'; cx.beginPath(); cx.ellipse(1.5, 2, l, l * 0.5, 0, 0, TAU); cx.fill(); cx.fillStyle = gr ? `rgb(${v * 0.78 | 0},${v | 0},${v * 0.6 | 0})` : `rgb(${v * 1.03 | 0},${v * 0.92 | 0},${v * 0.7 | 0})`; cx.beginPath(); cx.ellipse(0, 0, l, l * 0.48, 0, 0, TAU); cx.fill(); }); }
+    const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; hkAniso(t); return (HKTL = t);
+  }
+  const hkTlaOn = (sh, steep) => { sh.uniforms.hkTl = { value: hkTla() };
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D hkTl;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\n{ float hkF = smoothstep( 0.34, 0.25, vColor.g )' + (steep ? ' * ( 1.0 - hkM )' : '') + '; if ( hkF > 0.01 ) diffuseColor.rgb *= mix( vec3( 1.0 ), texture2D( hkTl, vUv * 1.8 ).rgb * 2.3, hkF ); }'); };
   /* a shared picture's anisotropy a single look-up, unless HK_LEPO */
   const hkAniso = t => { const q = hkFast() ? 1 : 4; if (t.anisotropy !== q) { t.anisotropy = q; t.needsUpdate = true; } };
 
@@ -653,7 +686,8 @@
       if (hkFast()) sh.fragmentShader = sh.fragmentShader.replace('float pkR = mix( texture2D( map, vec2( vUv.x * 0.45, vPkY * 0.16 ) ).r, texture2D( map, vec2( vUv.y * 0.45 + 0.5, vPkY * 0.16 ) ).r, pkWx );', 'float pkR = pkT.r;')
         .replace(/hkR = mix\( texture2D\( hkRk,[^;]*;/, 'hkR = texture2D( hkRk, vec2( ( pkWx > 0.5 ? vUv.y : vUv.x ) * 1.6667, vPkY * 0.16667 ) ).rgb;')
         .replace(/pkE = \( pkT\.g - texture2D[^;]*;/, ''); };   // (nor the grit's relief towards the sun, 28. 12. 2026: at 844 x 390 it cost a tenth of the frame)
-    { const lo = hkFast(); tMat.customProgramCacheKey = () => (lo ? 'hkGroundLo' : 'hkGround'); }
+    { const lo = hkFast(), f0 = tMat.onBeforeCompile; tMat.onBeforeCompile = (sh, rr) => { f0(sh, rr); hkTlaOn(sh, 1); }; tMat.customProgramCacheKey = () => (lo ? 'hkGroundLo' : 'hkGround'); }
+    { const f0 = gMat.onBeforeCompile, k0 = SL ? gMat.customProgramCacheKey() : ''; gMat.onBeforeCompile = (sh, rr) => { f0(sh, rr); hkTlaOn(sh, 0); }; gMat.customProgramCacheKey = () => 'hkVerge' + k0; }
     yield;
     {
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
@@ -1007,9 +1041,10 @@
     const leafF = leafMk(), hyd = new IChunks(hkPlantGeo(4), leafF, 96);   // (a material of their own: out.treeMat is the trees')
     if (rail.length) {
       const bal = [0.42, 0.4, 0.38], balD = [0.34, 0.32, 0.3], top = [0.6, 0.6, 0.62], rust = [0.4, 0.3, 0.24], steel = [0.44, 0.47, 0.47], steelD = [0.3, 0.32, 0.32], conc = [0.68, 0.67, 0.64], mast = [0.5, 0.55, 0.52];
-      // (a wall that holds the bed: concrete cast in lifts of ~1.2 m, its joints, form ties and stains from the facade sheet, darker to the foot; ha, hb: how far the ground lies below A, B)
+      // (a wall that holds the bed: concrete cast in lifts of ~1.2 m, its joints, form ties and stains from the facade sheet, darker to the foot, damp in runs down from its top and mossy where it stands in the earth; ha, hb: how far the ground lies below A, B)
+      const damp = (P, h, H, c) => { const n = API.VR, w = sstep(0.46, 0.66, n.n6(P[0] * 2.4 + P[2] * 1.1, P[2] * 2.4 - P[0] * 1.1)) * (0.42 - 0.2 * h / H), m = Math.min(0.75, sstep(1.9, 0.1, H - h) * (0.35 + 0.6 * n.n5(P[0] * 1.8, P[2] * 1.8)) + w * 0.4); return [lerp(c[0] * (1 - w), 0.36, m), lerp(c[1] * (1 - w), 0.45, m), lerp(c[2] * (1 - w), 0.25, m)]; };
       const wallC = (A, B, ha, hb, ins, u0) => { const V = FT.v.C, u1 = u0 / 7.28, u2 = u1 + Math.hypot(B[0] - A[0], B[2] - A[2]) / 7.28, F = fac.get((A[0] + B[0]) / 2, (A[2] + B[2]) / 2), h0 = Math.max(ha, 0) + 0.3, h1 = Math.max(hb, 0) + 0.3, n = clamp(Math.round(Math.max(h0, h1) / 1.2), 1, 8);
-        for (let r = 0; r < n; r++) { const s = r / n, t = (r + 1) / n, [c0, c1] = [s, t].map(e => [0.88 - 0.23 * e, 0.94 - 0.245 * e, 1 - 0.26 * e]); F.quadO([A[0], A[1] - h0 * s, A[2]], [B[0], B[1] - h1 * s, B[2]], [B[0], B[1] - h1 * t, B[2]], [A[0], A[1] - h0 * t, A[2]], c0, ins, [[u1, V[1]], [u2, V[1]], [u2, V[0]], [u1, V[0]]], [c0, c0, c1, c1]); } };
+        for (let r = 0; r < n; r++) { const s = r / n, t = (r + 1) / n, [c0, c1] = [s, t].map(e => [0.93 - 0.2 * e, 0.94 - 0.21 * e, 0.93 - 0.22 * e]); F.quadO([A[0], A[1] - h0 * s, A[2]], [B[0], B[1] - h1 * s, B[2]], [B[0], B[1] - h1 * t, B[2]], [A[0], A[1] - h0 * t, A[2]], c0, ins, [[u1, V[1]], [u2, V[1]], [u2, V[0]], [u1, V[0]]], [damp(A, h0 * s, h0, c0), damp(B, h1 * s, h1, c0), damp(B, h1 * t, h1, c1), damp(A, h0 * t, h0, c1)]); } };
       /* the Deyama bridge over the Hayakawa (1917): the one span OpenStreetMap maps as a truss (way 242460443, 60 m). A through truss of the double Warren kind
          (two sets of diagonals, no posts), painted deep green (docs/proge/hakone.md); its depth is an estimate (clear of the overhead line). The other
          bridges of the line are plain girders: their colour is not known, so a neutral grey */

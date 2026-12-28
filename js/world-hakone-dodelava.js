@@ -397,7 +397,7 @@
     let m0 = 0;
     for (let y = 0, o = 0; y < S; y++) for (let x = 0; x < S; x++, o++) {
       const up = H[((y + 1) % S) * S + x] - H[((y + S - 1) % S) * S + x], si = H[y * S + (x + 1) % S] - H[y * S + (x + S - 1) % S], sh = (E[o] ? clamp(1 + up * 0.05 + si * 0.02, 0.6, 1.14) : clamp(1 + up * 0.085 + si * 0.03, 0.45, 1.5)) * AO[o], t = N1[o];
-      let c = E[o] ? [0.49 * TN[o], 0.465 * TN[o], 0.43 * TN[o]] : [lerp(0.27, 0.54, t), lerp(0.215, 0.45, t), lerp(0.16, 0.355, t)];
+      let c = E[o] ? [0.49 * TN[o], 0.465 * TN[o], 0.43 * TN[o]] : [lerp(0.245, 0.5, t), lerp(0.21, 0.445, t), lerp(0.172, 0.375, t)];
       const mo = sstep(0.56, 0.74, ma(x, y) * 0.7 + mb(x, y) * 0.3) * 0.55; c = [lerp(c[0], 0.3, mo), lerp(c[1], 0.36, mo), lerp(c[2], 0.17, mo)];
       for (let k = 0; k < 3; k++) { const v = clamp(c[k] * sh, 0, 1) * 255; d[o * 4 + k] = v; m0 += v; } d[o * 4 + 3] = 255; }
     cx.putImageData(img, 0, 0);

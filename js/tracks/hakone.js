@@ -33,7 +33,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // ---- HK-DATA end ----
   TRACK_DEFS.push({
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
-    look: { fog: 0xc8d5dc, sun: 0xfff0d4, sunI: 1.14, sky: 0xcadcee, gnd: 0x4a5a32, hemiI: 0.62, tint: [1.02, 1.0, 0.97], sat: 1.1, sunOff: [-84, 80, 52], split: [[0.96, 1.0, 1.05], [1.04, 1.0, 0.95]] },   // Hakone: a clear early-summer afternoon over the old Tōkaidō, the sun in the south-west over the caldera, a soft humid haze in the valleys (the split: cool shade under the cedars, a warm sun)
+    look: { fog: 0xc8d5dc, sun: 0xfff0d4, sunI: 1.17, sky: 0xcadcee, gnd: 0x5a6640, hemiI: 0.72, tint: [1.02, 1.0, 0.97], sat: 1.1, sunOff: [-84, 80, 52], split: [[0.96, 1.0, 1.05], [1.04, 1.0, 0.95]] },   // Hakone: a clear early-summer afternoon over the old Tōkaidō, the sun in the south-west over the caldera, a soft humid haze in the valleys (the split: cool shade under the cedars, a warm sun)
     say: 'Hakone',
     // (hillAt: the user, 24. 12. 2026: »Tam, kjer je hrib, ni treba, da je ograja, saj avto zapelje v hrib«. Where the ground rises right behind the
     // rail (docs/ograja-hrib.md): [from, to (m after the start), side -1 left / 1 right]. No rail and no ditch there, the car runs up into the bank:
