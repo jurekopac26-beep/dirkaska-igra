@@ -401,24 +401,36 @@
     return st;
   }
 
-  /* ---- what is far off, on NIZKA alone (the phones; K567): from the hairpins the clear air shows half of the road and all its small things at once.
-     Past 60 m the stones and the boulders take the light shape the trees have there (API.treeLod); beyond FAR_D m the tufts and the ribs of stone along
-     the road, the tyres' marks and the contact shade of the walls are not drawn (there a pixel high at most, in the haze). ---- */
+  /* ---- what is far off (K567 on NIZKA, K1014 everywhere): from the hairpins the clear air shows half of the road and all its small things at once.
+     On NIZKA the stones and the boulders past 60 m take the light shape the trees have there (API.treeLod); on every tier, beyond FAR_D metres the tufts
+     and the ribs of stone along the road, the tyres' marks and the contact shade of the walls are not drawn (there a pixel high at most, in the haze). ---- */
   const FAR_D = 240, FAR_N = { rob: 1, tyremarks: 1, ao: 1 };
-  function farOff(out) {
-    const root = out.root, unit = API.ownRnd(() => API.btPlantGeo(2)).attributes.position.array;
-    const stone = root.children.find(m => { if (!m.isInstancedMesh || !m.count) return false; const p = m.geometry.attributes.position.array; return p.length === unit.length && p.every((v, k) => Math.abs(v - unit[k]) < 1e-5); });
-    if (stone) { const n = out.treeLod; API.treeLod(root, out, stone.material); if (n) out.treeLod += n; }
-    const prev = out.dyn.afterCam; let far = null, kids = -1;   // (after treeLod: it hangs its own step there)
+  /* ---- the order of drawing (K1014): the road, its walls and all by it first, from near to far, then the plants and the stones, the ground last, near to far too.
+     What is covered is then not coloured in at all; the shaded ground under and behind the rest was. The picture stays the same, only the opaque
+     things of order 0 move, all of them between 0 and 1. In steps of ORD_M metres, so that the same materials still follow one another. ---- */
+  const ORD_M = 30, ORD_I = 0.3, ORD_G = 0.4;
+  function farOff(out, low) {
+    const root = out.root;
+    if (low) { const unit = API.ownRnd(() => API.btPlantGeo(2)).attributes.position.array;
+      const stone = root.children.find(m => { if (!m.isInstancedMesh || !m.count) return false; const p = m.geometry.attributes.position.array; return p.length === unit.length && p.every((v, k) => Math.abs(v - unit[k]) < 1e-5); });
+      if (stone) { const n = out.treeLod; API.treeLod(root, out, stone.material); if (n) out.treeLod += n; }
+      if (out.stats) out.stats.daljava = !!stone; }
+    const prev = out.dyn.afterCam; let far = null, ord = null, kids = -1;   // (after treeLod: it hangs its own step there)
     out.dyn.afterCam = (cam, car) => {
       if (prev) prev(cam, car);
       if (kids !== root.children.length) {   // (the marks and the shade come after this build: js/world.js, finish)
-        kids = root.children.length; far = [];
-        root.traverse(m => { if (!m.isMesh || m.isInstancedMesh || !FAR_N[m.name]) return; if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); far.push([m, m.geometry.boundingSphere]); });
+        kids = root.children.length; far = []; const old = new Set((ord || []).map(o => o[0])); ord = [];
+        root.traverse(m => { if (!m.isMesh) return; const M = m.material, opaque = M && !Array.isArray(M) && !M.transparent && (m.renderOrder === 0 || old.has(m));
+          if (m.isInstancedMesh) { if (opaque) m.renderOrder = ORD_I; return; }
+          const g = m.geometry; if (!g || !g.attributes.position) return; if (!g.boundingSphere) g.computeBoundingSphere();
+          if (FAR_N[m.name]) far.push([m, g.boundingSphere]);
+          if (opaque) ord.push([m, g.boundingSphere, g.attributes.steep ? ORD_G : 0]); });
       }
-      for (const [m, b] of far) m.visible = b.center.distanceTo(cam.position) - b.radius < FAR_D;
+      const P = cam.position;
+      for (const [m, b] of far) m.visible = b.center.distanceTo(P) - b.radius < FAR_D;
+      for (const [m, b, o] of ord) { const e = m.matrixWorld.elements, x = b.center.x + e[12] - P.x, y = b.center.y + e[13] - P.y, z = b.center.z + e[14] - P.z;   // (the far things are not turned, at most moved)
+        m.renderOrder = o + Math.min(200, Math.floor(Math.max(0, Math.sqrt(x * x + y * y + z * z) - b.radius) / ORD_M)) * 1e-3; }
     };
-    if (out.stats) out.stats.daljava = !!stone;
   }
 
   // The haze over the road's corridor (the sixth round). The game's haze ends in its own colour, wholly, some 500 m off; the land beyond the corridor (bay) stands in
@@ -462,7 +474,7 @@
     if (out && out.stats) out.stats.drobno = dr;
     const FAR = out && out.dyn && out.dyn.irFar;
     if (out && out.root && API.ownRnd) { const s = API.ownRnd(() => lighter(out)); if (out.stats) Object.assign(out.stats, { kosi: s }); }
-    if (out && out.root && out.dyn && API.ownRnd && opts && opts.tier === 0) farOff(out);
+    if (out && out.root && out.dyn && API.ownRnd) farOff(out, !!opts && opts.tier === 0);
     if (FAR && BAY && API.T && API.T.def.farDem) {
       const s = bay(FAR, API.T, API.VR.D.base, opts && opts.tier === 0);
       FAR.mesh.onAfterRender = (r) => r.clearDepth();   // (drawn right after the sky, before all else: whatever is nearer covers it, it never covers the road)
