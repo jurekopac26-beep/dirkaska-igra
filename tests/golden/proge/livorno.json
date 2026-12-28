@@ -154,16 +154,16 @@
  "world": {
   "livorno": {
    "meshes": 2316,
-   "verts": 3097120,
+   "verts": 3101930,
    "instances": 37969,
    "props": 9,
    "crowd": 401,
-   "world": "a586b847",
+   "world": "2da109bb",
    "propsHash": "bd604ff5",
    "floor": null,
    "groups": {
     "-:MeshLambertMaterial": "2c5e904a",
-    "-:MeshPhongMaterial": "27494344",
+    "-:MeshPhongMaterial": "1e5f26fb",
     "crowd:MeshLambertMaterial": "c09b6636",
     "rob:MeshLambertMaterial": "f7edcc6b",
     "realizem-s4:MeshLambertMaterial": "63ed1e54",

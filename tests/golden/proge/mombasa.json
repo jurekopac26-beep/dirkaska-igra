@@ -154,11 +154,11 @@
  "world": {
   "mombasa": {
    "meshes": 480,
-   "verts": 901858,
+   "verts": 903032,
    "instances": 1133,
    "props": 0,
    "crowd": 75,
-   "world": "f5eb4b3a",
+   "world": "f68a2801",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
@@ -168,7 +168,7 @@
     "roadside-pond:MeshPhongMaterial": "a2952868",
     "-:MeshLambertMaterial": "a3cad6fd",
     "plocnik:MeshLambertMaterial": "2e6d1ee9",
-    "-:MeshPhongMaterial": "68646727",
+    "-:MeshPhongMaterial": "6e0cbbe9",
     "rob:MeshLambertMaterial": "2533620e",
     "crowd:MeshLambertMaterial": "43bc8318",
     "flags:MeshLambertMaterial": "c85a37a6",

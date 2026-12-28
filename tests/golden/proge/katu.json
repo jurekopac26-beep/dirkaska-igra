@@ -154,17 +154,17 @@
  "world": {
   "katu": {
    "meshes": 1864,
-   "verts": 1423825,
+   "verts": 1425420,
    "instances": 17300,
    "props": 124,
    "crowd": 142,
-   "world": "eca208c4",
+   "world": "d398d9fc",
    "propsHash": "4f7c62f6",
    "floor": "40f622c8/10304",
    "groups": {
     "-:MeshLambertMaterial": "d291b6ac",
     "roadStrip:MeshLambertMaterial": "dc5b9348",
-    "-:MeshPhongMaterial": "256ffd1b",
+    "-:MeshPhongMaterial": "ac6daf81",
     "rapids:MeshLambertMaterial": "a65a0a4d",
     "crowd:MeshLambertMaterial": "9e2a6fcf",
     "katuLaybys:MeshPhongMaterial": "984ccc42",
