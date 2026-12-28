@@ -3214,7 +3214,7 @@ const Render = (function () {
       p[o] = x0 - nx; p[o + 1] = ya; p[o + 2] = z0 - nz; p[o + 3] = x0 + nx; p[o + 4] = ya; p[o + 5] = z0 + nz;
       p[o + 6] = x1 - nx; p[o + 7] = yc; p[o + 8] = z1 - nz; p[o + 9] = x1 + nx; p[o + 10] = yc; p[o + 11] = z1 + nz;
       const c = this.col, q = i * 16;
-      for (let k = 0; k < 4; k++) { c[q + k * 4] = r; c[q + k * 4 + 1] = g; c[q + k * 4 + 2] = b; c[q + k * 4 + 3] = k < 2 ? a0 : a1; }
+      for (let k = 0; k < 4; k++) { c[q + k * 4] = r; c[q + k * 4 + 1] = g; c[q + k * 4 + 2] = b; c[q + k * 4 + 3] = this.hid ? 0 : k < 2 ? a0 : a1; }
       this.dirty = true;
       this.note(x0, z0, x1, z1, wd, r, g, b, a0, a1, y0, y1);
     }
@@ -3776,7 +3776,7 @@ const Render = (function () {
       if (world.ownTex) world.ownTex.forEach(t => t.dispose());   // textures made for that track only (the shared ones stay cached)
       const sh = sharedTex(); pics.forEach(t => { if (!sh.has(t)) t.dispose(); });   // the track's pictures off the GPU too (a board atlas a builder keeps for its next build goes up again then)
       if (skids) skids.clear(); if (mud) mud.clear(); if (sandRuts) sandRuts.clear();
-      setOldMarks(null);
+      setOldMarks(null); if (EXT.vzmetenje) EXT.vzmetenje.free();   // (the old world's ground let go before the new one is built)
     }
     clearPropMeshes();
     tierNow = tier == null ? 2 : tier;
@@ -3800,6 +3800,7 @@ const Render = (function () {
     lookDef = track.def || null;   // (the light by the latitude of a real track with measurements: js/world-rastje.js, in applyTheme)
     applyTheme((track.def && track.def.theme) || 'lake'); wet = wetW = -1;   // (the weather again on the new world's road)
     curTrack = track; seasonWorld(); farShow(); floodlights(); pitLights(); litWindows(); asphaltWorld();   // (the season and the time of day on the new world; the asphalt's sheen)
+    if (EXT.vzmetenje) yield* EXT.vzmetenje.ground(world, track, atmos.season === 'winter');   // (the uneven ground beside the road, its look and what the wheels stand on: js/vzmetenje.js)
     if (dryLn) { scene.remove(dryLn); dryLn.geometry.dispose(); dryLn.material.dispose(); dryLn = null; }
     if (pud) { scene.remove(pud); pud.geometry.dispose(); pud.material.dispose(); pud = null; } splash.clear();
     birds.reset(!!(track.def && (track.def.sea || track.def.theme === 'monaco')), (track.def && !track.def.test && !track.def.pending && BIRD_KIND[track.def.ptice]) || null, !!(track.def && (track.def.test || track.def.pending)));   // (gulls by the sea; the kind of the track's country, its ptice; a frozen track's birds as they were)
@@ -4285,7 +4286,7 @@ const Render = (function () {
       g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 4)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(idx);
       g.computeVertexNormals();
       const base = world.asphaltMat, m = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-      if (base) m.color.copy(base.userData.dry || base.color); asphaltLook(m);
+      if (base) m.color.copy(base.userData.dry || base.color); asphaltLook(m, true);
       dryLn = new THREE.Mesh(g, m); dryLn.name = 'dryline'; dryLn.receiveShadow = true; dryLn.renderOrder = 0.25; dryLn.matrixAutoUpdate = false; scene.add(dryLn);
     }
     if (dryLn) { dryLn.visible = k > 0.01; dryLn.material.opacity = k; }
@@ -4865,11 +4866,12 @@ const Render = (function () {
      direction: brightest where the camera looks into the sun, warm and stronger in the low evening sun; none in the shade, at night or
      under the rain's cloud). Every material with the shared asphalt texture and the road's wear decals; own programs ---------------- */
   const asU = { uAsS: { value: new THREE.Vector3(0, 1, 0) }, uAsC: { value: new THREE.Color(0, 0, 0) } };
-  function asphaltLook(m) {
+  function asphaltLook(m, dry) {   // (dry: the drying line, never wet)
     if (!m || m.userData.asLook || !m.isMeshLambertMaterial) return;
     m.userData.asLook = true;
     m.defines = Object.assign(m.defines || {}, { FAR_FULL: '' });   // (the far beam on the road whole: farBeam's soft limit is for walls, fences and boards)
-    const prev = m.onBeforeCompile, key = 'asph|' + m.customProgramCacheKey();
+    const X = EXT.cesta ? EXT.cesta.look(m, curTrack && curTrack.def, dry, !!curTrack && curTrack.open, tex.asphalt) : null;   // (the grain and the film of water: js/render-cesta.js)
+    const prev = m.onBeforeCompile, key = 'asph|' + (X ? X.key : '') + m.customProgramCacheKey();
     m.onBeforeCompile = (sh, r) => {
       prev.call(m, sh, r);
       sh.uniforms.uAsS = asU.uAsS; sh.uniforms.uAsC = asU.uAsC;
@@ -4879,16 +4881,19 @@ const Render = (function () {
         .replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'float asSm = getShadowMask();\nreflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * asSm;')
         .replace('#include <envmap_fragment>', '{ vec3 asV = normalize( cameraPosition - vAsW ); float asL = max( dot( vec3( -asV.x, asV.y, -asV.z ), uAsS ), 0.0 ), asQ = asL * asL;\n' +
           '  outgoingLight += uAsC * ( asQ * asQ * asL * asSm ); }\n#include <envmap_fragment>');
+      if (X) X.patch(sh);
     };
     m.customProgramCacheKey = () => key; m.needsUpdate = true;
   }
   function asphaltWorld() {
     if (!world || !world.root) return;
     world.root.traverse(o => { if (!o.isMesh || !o.material) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m.map === tex.asphalt || m.userData.wear) asphaltLook(m); });
+    if (EXT.cesta) EXT.cesta.world(world, tex, curTrack && curTrack.def, !!curTrack && curTrack.open);   // (the gravel, the paving, the tyre marks)
   }
   function asStep() {   // (every frame: the sun, the time of day, the rain)
     const r = Math.max(0, wet), k = (0.065 + 0.085 * sstep(0, 0.5, todK)) * (1 - sstep(0.5, 0.8, todK)) * (1 - r);   // (by todK: stronger in the low sun, gone into the night)
     asU.uAsS.value.set(sunOff[0], sunOff[1], sunOff[2]).normalize(); asU.uAsC.value.copy(sun.color).multiplyScalar(k);
+    if (EXT.cesta) EXT.cesta.step(Math.max(0, wetW), snowy() ? 0 : r, time, scene.fog.color, atmos.tod === 'night' ? 0.8 : 1, skyTop, asU.uAsS.value, !!world && world.seasonKey === 'winter');   // (falling snow draws no drops' rings)
   }
   function seasonCol(c, seed, out, ground, lawn) {   // (lawn: a tint over a grass picture that is now snow)
     out.copy(c); if (seaW === 'summer') return out;
@@ -5883,6 +5888,7 @@ const Render = (function () {
     if (atmos.tod !== 'day') beams(v);
     carGlow(v);
     if (curTrack && curTrack.def.theme === 'pikes') pkCarDress(v);   // Pikes Peak: dust + morning glint on the paint
+    if (EXT.vzmetenje) EXT.vzmetenje.fit(v, c.m.id);   // (rear wheels, axles and springs drawn in the body: they move with the ground too)
     if (c.chr && c.chr.rival) nameTag(v, c.name, '#ff8a7a');   // the player's standing rival (the career): its name over the car
     if (tierNow === 0 && !c.isPlayer) ownRnd(() => farBuild(v));   // (NIZKA: far from the camera, one coarse mesh; its uuids without Math.random: ownRnd)
     if (c.tl && c.m.trailer && c.m.trailer.look) tlView(v, c);   // (its semi-trailer: a group of its own on the kingpin, tlDraw)
@@ -8377,7 +8383,7 @@ const Render = (function () {
       v.grp.rotation.set(v.broll + (c.nvR || 0), -h, v.gpitch + (jk ? crew.liftP : 0) + (c.nvP || 0), 'YZX');   // whole car (incl. separate front wheels) follows the slope (and the bank)
       if (vis && v.beam && v.beam.visible) beamFit(v, c, h, y);   // (the night beam's rows on the road ahead)
       const lowB = v.dl ? v.dl.low : 0, pf = c.rl || fb ? 1 : poseFit(v, v.roll, v.pitch, lowB), rollB = v.roll * pf;   // (pf: a low body leans and dives only as far as the road lets it, poseFit)
-      const by = Math.abs(rollB) * 0.4 + (c.onCurb ? Math.sin(time * 60) * 0.015 : 0) - lowB;
+      const by = Math.abs(rollB) * 0.4 + (c.onCurb && !(v.vz && v.vz.on) ? Math.sin(time * 60) * 0.015 : 0) - lowB;
       if (lazy) { v.lazy = true; v.poseY = by; v.poseF = pf; }   // (poseF: the share of its lean and dive the road lets it, kept for carPose)
       else { v.lazy = false; v.bodyG.rotation.set(rollB, 0, v.pitch * pf); v.bodyG.position.set(0, by, 0); }   // (all of it: the sag below turns the whole offset each frame)
       if (c.rl && !fb) xRollPose(v, c, h, dt); else { if (v.xRB) { v.xRB = false; if (v.blob) v.blob.visible = true; } if (v.xUnd && v.xUnd.visible) v.xUnd.visible = false; }   // (Razbijanje · nov način: rolling over, the core's c.rl; its black underside only then)
@@ -8388,6 +8394,7 @@ const Render = (function () {
       v.spin += c.vl * dt / M.rw;
       const bd = wheelBend(v, c);   // (P3: a bent wheel, both damage modes that show it: leaning out up to 12°, toed out up to 6°, its rim wobbling 2° as it turns; kept up out of the view too: v.bend, its sag)
       if (!lazy) wheelPose(v, c.delta, bd); else v.poseD = c.delta;
+      if (EXT.vzmetenje) { EXT.vzmetenje.car(v, c, curRace && curRace.track, x, y, z, h, dt, lazy || !!fb || !!c.rl || !!(jk && (crew.lift || crew.liftP)) || !!(v.far && v.far.on)); if (v.blob) v.blob.position.y += EXT.vzmetenje.mean(v); }   // (the wheels on the ground under them, the body on its springs)
       if (fb) fallPose(v, c, fb, u, dt);
       if (c.kt || v.ktHot != null) ktGlow(v, c);   // (the KOLIBRI's tyre on fire: that wheel a little red)
       if ((v.noHead || (v.fp && v.fp.lm)) && c.ty) { const tk = c.ty.k + (c.ty.c || ''); if (v.tyreK !== tk) {   // new tyres after a pit stop: their band on the sidewalls
@@ -8435,7 +8442,7 @@ const Render = (function () {
       if (v.marker) { v.marker.visible = !!markerOn; v.marker.position.y = 4 + Math.sin(time * 5) * 0.3; v.marker.rotation.y = time * 2; }
       // --- effects ---
       if (v.xOn) { const w = c.fxWall || 0, k = c.fxCar || 0; if (!(c.dents && c.dents.length)) { v.xsW = v.xsC = 0; v.xsK = null; } else { if (w > (v.xsW || 0)) v.xsW = w; if (k > (v.xsC || 0)) { v.xsC = k; v.xsK = xSrcCar(c); } } }   // (P4: what this frame's knock was against, before emitFx clears it: xSrcCol; kept while its dents wait, xWait: the stronger contact holds, with its car's paint (xsK: taken now, the core's fxKOf(c): the strongest knock's car, also of two in one frame); a touch without a dent leaves nothing for the next knock; c.fxQ mutes the sparks only)
-      if (!opt || !opt.noFx) { if (fb) fallFx(v, c, fb); else { emitFx(v, c, dt, x, z, h); mudTrail(v, c, dt, x, z, h); } }
+      if (!opt || !opt.noFx) { if (fb) fallFx(v, c, fb); else { emitFx(v, c, dt, x, z, h); mudTrail(v, c, dt, x, z, h); if (EXT.sledi) EXT.sledi.car(v, c, curRace, x, z, h, dt, wetW); } }
       v.wasAir = !!c.air;
       if (v.xOn && !c.isPlayer && (!v.mrg || v.xLt)) { const s = xLtSig(v, c); if (s !== v.xLs || (c.dents && c.dents.length) || v.dRe || v.rep || c.pitState === 'repair') { v.xLs = s; v.xLtT = time; } if (v.dRe || v.rep || c.pitState === 'repair' || (c.detach && c.detach.length)) v.xLq = time; }   // (a pile-up, xLtCut: when something last happened to this rival's bodywork; a light one is taken apart again this frame, before its knock goes into its panels)
       // (a graze, XUN: a whole rival's dents under XUN.amt, the car's damage under XUN.dmg, leave it one mesh: its panels' 15 to 19 draws against 7 or 8 were
@@ -8474,6 +8481,7 @@ const Render = (function () {
     }
     if (xAhV) { if (!unRb && !ltRb && !farRb && xPts < X_PTS && xAhead(xBase(xAhV), X_AH, xAhV)) xAhV.xdA = true; xAhV = null; }   // (the rivals' dense bodies made ahead of their knocks: xDenser)
     if (pitL) pitGlow(wk);   // (the pits' lamps at dusk and at night)
+    if (world && world.table) world.table.glow(glows, streaks, wk, todK, cam);   // (the start lamps of the frames over the road: js/world-table.js)
     glows.end();
     if (wk && flood && flood.fp && flood.refl > 0) {   // (at night the floodlights too: those round the view; a real track's evening fainter, none where only their pools are drawn: floodLook's refl)
       const F = flood.fp, cx = cam.vcx || 0, cz = cam.vcz || 0, a = 0.38 * wk * flood.refl;
@@ -11929,7 +11937,7 @@ const Render = (function () {
       const skidOn = intens > 0.14 && spd > lv && !(rainy && onHard) && !runOff;   // (no rubber laid on a wet road)
       const off = offRoad(c, wi, surf), rut = !skidOn && ruts && spd > 2 && off && !runOff;   // (a time trial: off the road every wheel leaves its rut, fainter than a slide's)
       if (skidOn || rut) {
-        skids.off = off;
+        skids.off = off; skids.hid = off && !!EXT.sledi && EXT.sledi.on(v, wi);   // (hid: js/sledi-tal.js draws the wheel's track there, this mark is only logged for the time trial)
         const last = v.sk[k];
         if (last) {
           const d = Math.hypot(px - last[0], pz - last[1]);
@@ -11944,6 +11952,7 @@ const Render = (function () {
           } else if (d >= 4) v.sk[k] = [px, pz, yb];
         } else v.sk[k] = [px, pz, yb];
       } else v.sk[k] = null;
+      skids.hid = false;
       if (sand && k < 4 && (c.isPlayer || seenAt(x, z, 60))) sandJet(v, c, k, dt, px, pz, h);
       // smoke / dust (rain: spray, mud)
       if (front || k > 3) continue;
@@ -12409,7 +12418,8 @@ const Render = (function () {
     if (camera.near !== near) { camera.near = near; camera.updateProjectionMatrix(); }
     camera.position.set(px, py, pz); camera.lookAt(tx, ty, tz); if (roll) camera.rotateZ(roll); cam.vcx = tx; cam.vcz = tz; cam.vd = vd || Math.hypot(px - tx, py - ty, pz - tz);   // (the camera before the start: the chase view's own reach, vd, for what is drawn in detail: the props round the view, the rivals near the camera)
     { let dC = shot ? shot.fogD : Math.min(fogCap, Math.hypot(px - tx, py - ty, pz - tz)); if (!shot && pw > 0 && dC < 30) dC += (30 - dC) * pw; dC *= shot ? 1 : ((THEMES[themeId] || {}).fogK || 1) * (world && world.fogAt ? world.fogAt(px, pz) : 1); const r = Math.max(0, wet); scene.fog.near = dC * (1.35 - 0.4 * r); scene.fog.far = dC * (5.5 - 1.6 * r); }   // (rain: a closer haze; theme.fogK: a clear day's longer view; world.fogAt: a longer view at a place of its own, the sea at Canaries' start; fogCap: the camera before the start; pw: the pit stop's side view, a 30 m view's haze)
-    if (EXT.megla) EXT.megla.frame(atmos.season === 'winter' ? null : curTrack, sunOff, sun.color, scene.fog);   // (a real track's height fog, on top of this one: js/render-megla.js)
+    if (EXT.vzmetenje) EXT.vzmetenje.light(sunOff, atmos.tod === 'night' || wetW > 0.1 ? 0.8 : 1);   // (the light on the uneven ground beside the road)
+    if (EXT.megla) EXT.megla.frame(curTrack, sunOff, sun.color, scene.fog, atmos.season === 'winter', Math.max(0, wet), world && world.root);   // (a real track's height fog, on top of this one, and the air's blue: js/render-megla.js)
     if (world && (world.farClip || fogCap < Infinity)) { const f = Math.min(700, scene.fog.far + 40); if (Math.abs(camera.far - f) > 6) { camera.far = f; camera.updateProjectionMatrix(); } }   // long corridor worlds (and the camera before the start, on every world): nothing past the fog is drawn
     else if (world && camera.far !== 700 && !shot) { camera.far = 700; camera.updateProjectionMatrix(); }   // (the flight over: the world's own far plane again)
     // sun/shadow follows view center
@@ -12720,6 +12730,7 @@ const Render = (function () {
     U.uCL.value.setRGB(1, 1, 1).lerp(sun.color, 0.22).lerp(_c1.setRGB(1.0, 0.7, 0.56).lerp(sun.color, 0.35), kD).lerp(_c1.setRGB(0.19, 0.21, 0.27), kN);
     U.uCD.value.copy(U.uTop.value).lerp(_c2.setRGB(0.66, 0.68, 0.72), 0.7).lerp(_c1.setRGB(0.44, 0.37, 0.5), kD).lerp(_c1.setRGB(0.05, 0.06, 0.09), kN);
     if (r > 0) { U.uCL.value.lerp(_c2.setRGB(0.7, 0.72, 0.75).multiplyScalar(nk), r); U.uCD.value.lerp(_c2.setRGB(0.42, 0.44, 0.47).multiplyScalar(nk), r); }
+    if (EXT.nebo) EXT.nebo.kupola(sky.mesh.material, curTrack && curTrack.def, { todK, r, low: settings.quality === 'retro' });   // (a live track's sky and clouds: js/render-nebo.js)
     sky.mesh.position.copy(camera.position); sky.mesh.scale.setScalar(camera.far * 0.8);
   }
 
