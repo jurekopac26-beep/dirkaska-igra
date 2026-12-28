@@ -65,3 +65,13 @@ Levo zdaj, desno poskus s poljem `sonce` (21. 6.; igra za prave proge nariše po
 ![2300 m, sonce zdaj in po legi kraja](slike/savusavu-2712/vprasanje-sonce-2300m.webp)
 
 ![3110 m, sonce zdaj in po legi kraja](slike/savusavu-2712/vprasanje-sonce-3110m.webp)
+
+## NIZKA: popravek senc 28. 12.
+
+Levo pred popravkom (`d023acf3`), desno zdaj. Na visoki nastavitvi je slika enaka do pike (240 in 3110 m).
+
+![240 m, NIZKA](slike/savusavu-2712/nizka-240m-prej-potem.webp)
+
+![2300 m, NIZKA](slike/savusavu-2712/nizka-2300m-prej-potem.webp)
+
+![3110 m, NIZKA](slike/savusavu-2712/nizka-3110m-prej-potem.webp)
