@@ -385,20 +385,38 @@
   const SCEN_GLSL = ['#include <color_fragment>', '#ifdef USE_COLOR', '{ float mdX = max( vColor.r, max( vColor.g, vColor.b ) ), mdS = ( mdX - min( vColor.r, min( vColor.g, vColor.b ) ) ) / max( mdX, 1e-3 );',
     'float mdF = 1.0 - smoothstep( 80.0, 125.0, distance( vOuW, ouCam ) ); mdF *= ( 1.0 - smoothstep( 0.24, 0.3, mdS ) ) * step( vColor.b, vColor.r + 0.03 ) * smoothstep( 0.2, 0.34, mdX );', 'if ( mdF > 0.01 ) {',
     'vec3 mdM = abs( cross( dFdx( vOuW ), dFdy( vOuW ) ) ); bool mdUp = mdM.y > max( mdM.x, mdM.z ) * 1.2; vec2 mdU = mdUp ? vOuW.xz : vec2( mdM.x > mdM.z ? vOuW.z : vOuW.x, vOuW.y );',
-    'if ( mdS > 0.115 ) { vec3 mdT = texture2D( mdGra, mdU * 0.17, -0.5 ).rgb; diffuseColor.rgb *= mix( vec3( 1.0 ), mdT * mdT * 1.62, mdF * 0.72 ); }',
+    'if ( mdS > 0.115 ) { vec3 mdT = texture2D( mdGra, mdU * 0.17, -0.5 ).rgb, mdT2 = texture2D( mdGra, mdU * 0.83, -0.5 ).rgb; diffuseColor.rgb *= mix( vec3( 1.0 ), mdT * mdT * 1.62, mdF * 0.72 ) * mix( vec3( 1.0 ), mdT2 * mdT2 * 1.62, mdF * 0.6 );',   // (twice: the big boulders' veins and, five times finer, the grain a stone of half a metre shows too)
+    '  float mdLu = dot( diffuseColor.rgb, vec3( 0.333 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, mdLu / ( 0.75 + 0.75 * mdLu ) * vec3( 1.02, 0.99, 0.95 ), mdDez * mdF ); }',   // (wet: grey, as the crags)
     'else { vec4 mdT = texture2D( mdTla, mdU * 0.23, -0.5 ); float mdR = texture2D( mdTla, mdUp ? mdU * 0.09 : mdU * vec2( 0.31, 0.02 ) ).b - 0.5; diffuseColor.rgb *= 1.0 + mdF * ( ( mdT.g - 0.5 ) * 0.3 + ( mdT.b - 0.5 ) * 0.22 + min( mdR, 0.1 ) * vec3( 0.55, 0.6, 0.68 ) ); }',
     '} }', '#endif'].join('\n');
   function scenMat(m, out) {
-    const had = m.onBeforeCompile, key = m.customProgramCacheKey; m.onBeforeCompile = function (sh, r) { had.call(this, sh, r); sh.uniforms.mdGra = { value: out.medeuGranit }; sh.uniforms.mdTla = { value: out.medeuTla };
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdTla, mdGra;').replace('#include <color_fragment>', SCEN_GLSL); };
+    const had = m.onBeforeCompile, key = m.customProgramCacheKey; m.onBeforeCompile = function (sh, r) { had.call(this, sh, r); sh.uniforms.mdGra = { value: out.medeuGranit }; sh.uniforms.mdTla = { value: out.medeuTla }; sh.uniforms.mdDez = out.medeuDez;
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdTla, mdGra; uniform float mdDez;').replace('#include <color_fragment>', SCEN_GLSL); };
     m.customProgramCacheKey = function () { return key.call(this) + '|medeuBliz'; }; m.needsUpdate = true;
+  }
+
+  // The strewn stones and the boulders of the slopes (28. 12., instanced; the shared pasture's, found by their unit stone's grey, a little warm all over): their own copy of that material with the granite's
+  // grain, and grey in the rain as the crags. The pasture's cushions of plants, which share the material, keep it as it is.
+  const KAMEN = ['#include <color_fragment>', '{ float mdF = 1.0 - smoothstep( 80.0, 125.0, distance( vOuW, ouCam ) ); if ( mdF > 0.01 ) {',
+    'vec3 mdM = abs( cross( dFdx( vOuW ), dFdy( vOuW ) ) ); vec2 mdU = mdM.y > max( mdM.x, mdM.z ) * 1.2 ? vOuW.xz : vec2( mdM.x > mdM.z ? vOuW.z : vOuW.x, vOuW.y );',
+    'vec3 mdT = texture2D( mdGra, mdU * 0.71, -0.5 ).rgb; diffuseColor.rgb *= mix( vec3( 1.0 ), mdT * mdT * 1.62, mdF * 0.85 ); }',
+    'float mdLu = dot( diffuseColor.rgb, vec3( 0.333 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, mdLu / ( 0.75 + 0.75 * mdLu ) * vec3( 1.02, 0.99, 0.95 ), mdDez ); }'].join('\n');
+  function kamni({ root, out }) {
+    const M = new Map(); let n = 0;
+    root.traverse((q) => { const m = q.material; if (!q.isInstancedMesh || !m || m.map || !m.vertexColors || !/ouCut$/.test(m.customProgramCacheKey() + '')) return;
+      const a = q.geometry.attributes.color, C = a.array, w = a.itemSize; for (let i = 0; i < C.length; i += w) if (C[i] - C[i + 1] < 0.01 || C[i + 1] < C[i + 2] || C[i] - C[i + 2] > 0.075) return;
+      let c = M.get(m); if (!c) { c = new THREE.MeshLambertMaterial({ vertexColors: true }); const had = m.onBeforeCompile, key = m.customProgramCacheKey; c.side = m.side;
+        c.onBeforeCompile = function (sh, r) { had.call(this, sh, r); sh.uniforms.mdGra = { value: out.medeuGranit }; sh.uniforms.mdDez = out.medeuDez; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdGra; uniform float mdDez;').replace('#include <color_fragment>', KAMEN); };
+        c.customProgramCacheKey = function () { return key.call(this) + '|medeuKamen'; }; M.set(m, c); }
+      q.material = c; n++; });
+    return n;
   }
 
   const baseX = LK.extra;
   const onLane = (x, z, m) => ESCAPE.some((q) => dLine(q[1], x, z) < q[0] / 2 + m) || !!(LK.medeuOnWay && LK.medeuOnWay(x, z, m));
   LK.medeuOnLane = () => true;   // (out here, not in the hook below: asked by js/world-chase-bt35.js, whose loose roadside patches stay off this road; kept free of the built world)
   LK.extra = function (o) { const r = baseX ? baseX.call(this, o) : undefined; if (!T) return r; o.out.medeuDez = { value: 0 }; const gr = o.out.medeuGranit = graTex(); (o.out.ownTex = o.out.ownTex || []).push(gr); o.tMatT = listje(o); o.out.medeuResnica = lay(o); o.out.medeuResnica.pokrov = pokrov(o, o.excluded);
-    o.out.medeuResnica.tla = tla(o); if (o.matV) scenMat(o.matV, o.out); o.out.medeuResnica.ribnik = ribnik(o); o.excluded = () => true; return r; };   // (the shared roadside patches and tufts, js/world-chase-bt20.js, -bt35.js, -bt80.js, stay off this road: its verges are drawn below, »Medeu, resnični kraj« 25. 12.)
+    o.out.medeuResnica.tla = tla(o); if (o.matV) scenMat(o.matV, o.out); o.out.medeuResnica.kamni = kamni(o); o.out.medeuResnica.ribnik = ribnik(o); o.excluded = () => true; return r; };   // (the shared roadside patches and tufts, js/world-chase-bt20.js, -bt35.js, -bt80.js, stay off this road: its verges are drawn below, »Medeu, resnični kraj« 25. 12.)
 
   function lay({ scen, root, out, P, excl, CR, tMatT }) {
     const st = { lamps: 0, low: 0, walls: 0, byroad: 0, rails: 0, fence: 0, fountain: 0, square: 0, escape: 0, trees: 0, faces: 0, ribs: 0, stones: 0, granite: 0, verts: 0 }, count = () => { let v = 0; for (const g of scen.map.values()) v += g.P.length / 3; return v; }, v0 = count();
