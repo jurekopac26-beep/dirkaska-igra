@@ -139,13 +139,13 @@ Razlike so v mejah raztrosa med meritvami (posamezna do 20 %). Pomnilnik po trik
 
 **Hitrost proti `main`** (28. 12., veja `proge/killar-videz3b-2712`; `main` 091b87aa). Prejšnja razpredelnica na tem mestu ne velja: merilna kamera je bila obrnjena narobe. Zdaj 844 × 390, kamera za avtom (preverjeno s sliko), ena stran naenkrat, `main` in veja izmenično, povprečje dveh krogov, programsko risanje; ms na sličico, `main` → veja, po metrih proge:
 
-| | 500 | 1000 | 1470 | 2400 | 2680 | 3000 | 3300 | 4095 |
-|---|---|---|---|---|---|---|---|---|
-| NIZKA, suho | 208 → 141 (−32 %) | 167 → 124 (−25 %) | 161 → 129 (−20 %) | 123 → 98 (−21 %) | 155 → 117 (−24 %) | 166 → 133 (−20 %) | 196 → 136 (−31 %) | 139 → 115 (−17 %) |
-| NIZKA, dež | 171 → 141 (−17 %) | 152 → 137 (−9 %) | 148 → 134 (−10 %) | 99 → 96 (−4 %) | 138 → 131 (−5 %) | 142 → 134 (−5 %) | 159 → 153 (−4 %) | 136 → 123 (−10 %) |
-| SREDNJA, suho | 208 → 162 (−22 %) | 177 → 145 (−18 %) | 177 → 149 (−16 %) | 123 → 101 (−18 %) | 162 → 138 (−15 %) | 176 → 137 (−22 %) | 201 → 163 (−19 %) | 138 → 121 (−12 %) |
-| SREDNJA, dež | 179 → 147 (−18 %) | 162 → 153 (−6 %) | 159 → 152 (−4 %) | 95 → 102 (+7 %) | 142 → 152 (+7 %) | 153 → 149 (−2 %) | 164 → 174 (+6 %) | 131 → 126 (−4 %) |
-| VISOKA, suho | 255 → 205 (−20 %) | 224 → 201 (−10 %) | 220 → 198 (−10 %) | 162 → 153 (−6 %) | 202 → 182 (−10 %) | 224 → 179 (−20 %) | 269 → 228 (−15 %) | 194 → 174 (−10 %) |
-| VISOKA, dež | 216 → 182 (−16 %) | 204 → 191 (−6 %) | 197 → 185 (−6 %) | 132 → 141 (+7 %) | 185 → 185 (0 %) | 185 → 180 (−3 %) | 216 → 230 (+7 %) | 178 → 176 (−1 %) |
+| | 500 | 1000 | 1470 | 2400 | 2600 | 2680 | 2800 | 3000 | 3200 | 3300 | 4095 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| NIZKA, suho | 188 → 148 (−21 %) | 155 → 123 (−20 %) | 160 → 127 (−21 %) | 118 → 95 (−19 %) | 133 → 114 (−14 %) | 142 → 114 (−20 %) | 152 → 120 (−21 %) | 153 → 118 (−23 %) | 150 → 116 (−23 %) | 183 → 131 (−28 %) | 137 → 111 (−19 %) |
+| NIZKA, dež | 172 → 125 (−27 %) | 153 → 130 (−15 %) | 155 → 140 (−10 %) | 100 → 95 (−5 %) | 126 → 111 (−12 %) | 127 → 125 (−1 %) | 113 → 120 (+6 %) | 136 → 117 (−14 %) | 132 → 119 (−10 %) | 153 → 141 (−8 %) | 125 → 118 (−6 %) |
+| SREDNJA, suho | 219 → 155 (−29 %) | 184 → 144 (−21 %) | 173 → 154 (−11 %) | 136 → 98 (−28 %) | 133 → 115 (−14 %) | 153 → 128 (−16 %) | 170 → 131 (−23 %) | 175 → 132 (−25 %) | 157 → 122 (−22 %) | 194 → 151 (−22 %) | 136 → 110 (−19 %) |
+| SREDNJA, dež | 168 → 137 (−18 %) | 151 → 140 (−7 %) | 149 → 149 (0 %) | 92 → 99 (+9 %) | 124 → 116 (−7 %) | 135 → 136 (0 %) | 118 → 130 (+10 %) | 139 → 141 (+2 %) | 130 → 119 (−8 %) | 153 → 154 (+1 %) | 120 → 118 (−2 %) |
+| VISOKA, suho | 241 → 182 (−25 %) | 212 → 172 (−19 %) | 207 → 173 (−17 %) | 156 → 132 (−15 %) | 182 → 167 (−8 %) | 199 → 168 (−15 %) | 211 → 175 (−17 %) | 199 → 162 (−18 %) | 210 → 185 (−12 %) | 252 → 202 (−20 %) | 214 → 163 (−24 %) |
+| VISOKA, dež | 215 → 173 (−19 %) | 198 → 176 (−11 %) | 190 → 171 (−10 %) | 124 → 133 (+7 %) | 161 → 153 (−5 %) | 172 → 172 (0 %) | 156 → 166 (+7 %) | 170 → 168 (−1 %) | 180 → 158 (−12 %) | 197 → 205 (+4 %) | 168 → 170 (+1 %) |
 
-Kaj je cenejše: tla ne računajo več skupnega vzorca zrn, ki ga je proga potem izničila (vse ravni); gozd v dolini je vnaprej narisan (`klCrowns`) in se samo še poišče v do šestih plasteh; teksture doline, tal in skal se berejo iz ene velikosti naenkrat in brez dodatnega ostrenja; rastline in cesta se narišejo pred dolino, tla za njo; oddaljene rastline imajo lažjo obliko na vseh ravneh. V dežju je dolina pri `main` skrita v megli, tu je vidna do 2,2 km, zato je tam prihranek manjši.
+Kaj je cenejše: tla ne računajo več skupnega vzorca zrn, ki ga je proga potem izničila (vse ravni); gozd v dolini je vnaprej narisan (`klCrowns`) in se samo še poišče v do šestih plasteh; teksture doline, tal in skal se berejo iz ene velikosti naenkrat in brez dodatnega ostrenja; rastline in cesta se narišejo pred dolino, tla za njo; oddaljene rastline imajo lažjo obliko na vseh ravneh. V dežju je dolina pri `main` skrita v megli, tu je vidna do 2,2 km, zato je tam prihranek manjši. V dežju se zato izpusti, česar se skozi dež ne vidi: relief zemlje in skale na tleh, vsaka druga plast krošenj v dolini, šopi trave dlje od 105 m. Skupine rastlin, ki so že povsem stopljene v zrak, se ne rišejo v nobenem vremenu.
