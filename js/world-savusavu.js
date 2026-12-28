@@ -26,6 +26,14 @@
   const { box, caGround, caSlope, cyl, ico, lerp, rng, rpHash, vary, vrLC, vrLCf, vrNear, vrWater } = API;
   let T, LOD; API.sync.push(() => { ({ T, LOD } = API); });
 
+  // THE ONE SWITCH for the source of the trees' heights near the road. true: Meta / WRI's open canopy-height map (CC BY 4.0). false: that map is not used at
+  // all; then only OpenStreetMap's road, ponds and coast say where the growth is low. OSM gives no tree's height here, so the heights are a plain assumption:
+  // 6 to 9 m, lower by the road, half of the spots with a tree; the ponds' and the shore's mangroves all alike.
+  const CANOPY_MAP = true;
+  const TREES = CANOPY_MAP
+    ? { share: (dd) => dd < 12 ? 0.34 : dd < 30 ? 0.5 : 0.56, low: 4.6, spread: 3.4, rise: 0.75, pond: (x) => x < 120 ? 3.6 : x < 210 ? 6.6 : 10, shore: 4.6, shoreSpread: 2 }
+    : { share: (dd) => dd < 12 ? 0.34 : 0.5, low: 6, spread: 3, rise: 0.4, pond: () => 6, shore: 5, shoreSpread: 1.5 };
+
   // the far sea: Savusavu bay and the Koro Sea seen from the ridge, open blue water instead of the default grey-blue
   L.far = Object.assign({}, L.far, { wet: [0.06, 0.28, 0.42] });
 
@@ -57,7 +65,17 @@
   // the ground beside the road: in the satellite's 10 m picture the asphalt, the roofs and the grass run together into a pale mixture; within some
   // 20 m of the barrier the ground goes back to grass here, in greener and drier patches, so that no straight edge runs beside the road
   const gcol0 = L.gcol, YARD = [0.5, 0.475, 0.415]; L.scree = [0.47, 0.455, 0.385];
+  // the open grass is no even lawn: over 26 m and over 9 m patches of taller dry grass (yellower, paler) and of damp low growth (darker, bluer green)
+  // take turns, about the measured mean (js, once at the build: nothing per picture). An assumption, not a map of the real patches
+  const vn = (x, z, d, k) => { x /= d; z /= d; const i = Math.floor(x), j = Math.floor(z), e = (t) => t * t * (3 - 2 * t), u = e(x - i), v = e(z - j), h = (a, b) => rpHash(a * 13 + k, b * 17 - k);
+    return lerp(lerp(h(i, j), h(i + 1, j), u), lerp(h(i, j + 1), h(i + 1, j + 1), u), v) * 2 - 1; };
   L.gcol = (x, z, A, c, dd) => {
+    ground(x, z, A, c, dd);
+    if (A < 0.8 || !(c[1] > c[0] && c[1] > c[2])) return;
+    const wood = vrLC(x, z), k = wood === 1 || wood === 2 ? 0.45 : 1, q = Math.max(-1, Math.min(1, 1.25 * vn(x, z, 26, 5) + 0.6 * vn(x, z, 9, 11))) * k;
+    if (q > 0) { c[0] *= 1 + 0.24 * q; c[1] *= 1 + 0.12 * q; } else { c[0] *= 1 + 0.24 * q; c[1] *= 1 + 0.13 * q; c[2] *= 1 + 0.16 * q; }
+  };
+  const ground = (x, z, A, c, dd) => {
     if (gcol0) gcol0(x, z, A, c, dd);
     if (A < 0.8) return;
     // the greens as measured (ESA WorldCover's Sentinel-2 composite of 2021, the pure cells of each class in this track's box, red : green : blue):
@@ -544,18 +562,18 @@
   // lowest ones dry), the bunch of nuts under it
   function palm(g, x, y, z, h, a, lean, q, r_) {
     const ca = Math.cos(a), sa = Math.sin(a), ring = [];
-    for (let k = 0; k <= 4; k++) {   // (the trunk's axis: out along a, most of the lean low down, the top coming back up; tapering)
-      const f = k / 4, off = lean * (1 - (1 - f) * (1 - f));
-      ring.push([x + ca * off, y - 0.3 + (h + 0.3) * f, z + sa * off, 0.22 - 0.08 * f]);
-    }
-    for (let k = 0; k < 4; k++) {
-      const A = ring[k], B = ring[k + 1], inn = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2], col = sh(PTRUNK, 0.92 + 0.05 * k);
+    // the trunk's axis: out along a, most of the lean low down, the top coming back up; tapering, thicker at the foot; the old fronds' scars as
+    // rings: each length pale at its lower end and dark at its upper one (a palm far from the road keeps four lengths)
+    const nr = vrNear(x, z), KN = nr.i >= 0 && nr.dd < 22 ? 11 : 4;
+    for (let k = 0; k <= KN; k++) { const f = k / KN, off = lean * (1 - (1 - f) * (1 - f)); ring.push([x + ca * off, y - 0.3 + (h + 0.3) * f, z + sa * off, 0.22 - 0.08 * f + (KN > 4 && !k ? 0.12 : 0)]); }
+    for (let k = 0; k < KN; k++) {
+      const A = ring[k], B = ring[k + 1], inn = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2], col = sh(PTRUNK, 0.92 + 0.2 * k / KN), lo = KN > 4 ? sh(col, 1.22) : col, up = KN > 4 ? sh(col, 0.74) : col;
       for (let i = 0; i < 5; i++) {
         const a0 = i / 5 * 6.283, a1 = (i + 1) / 5 * 6.283, c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
-        g.quadO([A[0] + c0 * A[3], A[1], A[2] + s0 * A[3]], [B[0] + c0 * B[3], B[1], B[2] + s0 * B[3]], [B[0] + c1 * B[3], B[1], B[2] + s1 * B[3]], [A[0] + c1 * A[3], A[1], A[2] + s1 * A[3]], col, inn);
+        g.quadO([A[0] + c0 * A[3], A[1], A[2] + s0 * A[3]], [B[0] + c0 * B[3], B[1], B[2] + s0 * B[3]], [B[0] + c1 * B[3], B[1], B[2] + s1 * B[3]], [A[0] + c1 * A[3], A[1], A[2] + s1 * A[3]], null, inn, null, [lo, up, up, lo]);
       }
     }
-    const px = ring[4][0], pz = ring[4][2], top = ring[4][1], gl = leafAt(px, pz);
+    const px = ring[KN][0], pz = ring[KN][2], top = ring[KN][1], gl = leafAt(px, pz);
     if (gl && few().fallen) for (let k = 0; k < 3; k++) {   // dry fronds fallen under the crown, lying on the ground (none on the road; only on VISOKA: with less detail they look like boards)
       const j = rpHash(k + 3, q * 47), an = k * 2.2 + q * 17, d = 0.9 + 2.2 * j, len = 2.9 + 0.8 * j, bx = px + Math.cos(an) * d, bz = pz + Math.sin(an) * d, ex = bx + Math.cos(an + 1.9) * len, ez = bz + Math.sin(an + 1.9) * len, n = vrNear(ex, ez), m = vrNear(bx, bz), y0 = caGround(bx, bz);
       if (j < 0.3 || (n.i >= 0 && n.dd < 0.6) || (m.i >= 0 && m.dd < 0.6)) continue;
@@ -789,12 +807,18 @@
   }
   // a wall from a to b: its foot splashed with earth, a clean middle, the top darker under the eaves
   const SOIL = [0.36, 0.31, 0.24];
-  function wall(g, ax, az, bx, bz, ox, oz, y0, yA, yB, wl) {
+  // boards (0 or the height of one, m): a timber house's weatherboards, each pale at its lower edge and shaded at the top by the next one
+  function wall(g, ax, az, bx, bz, ox, oz, y0, yA, yB, wl, boards) {
     const ga = Math.min(caGround(ax, az), yA - 1.6), gb = Math.min(caGround(bx, bz), yB - 1.6), dirt = mix(wl, SOIL, 0.5), low = mix(wl, SOIL, 0.62);
     const row = [[y0, y0, low], [Math.max(y0 + 0.02, ga + 0.05), Math.max(y0 + 0.02, gb + 0.05), dirt], [ga + 0.7, gb + 0.7, wl], [yA - 0.75, yB - 0.75, wl], [yA, yB, sh(wl, 0.62)]];
-    for (let q = 1; q < row.length; q++) { const l = row[q - 1], h = row[q]; if (h[0] - l[0] < 0.005 && h[1] - l[1] < 0.005) continue; quadG(g, [ax, l[0], az], [bx, l[1], bz], [bx, h[1], bz], [ax, h[0], az], ox, oz, l[2], h[2]); }
+    for (let q = 1; q < row.length; q++) { const l = row[q - 1], h = row[q];
+      if (boards && q === 3) {
+        const n = Math.max(1, Math.round((h[0] - l[0] + h[1] - l[1]) / 2 / boards)), a = sh(wl, 1.05), b = sh(wl, 0.8);
+        for (let j = 0; j < n; j++) { const t = j / n, u = (j + 1) / n, y = (k, f) => lerp(l[k], h[k], f); quadG(g, [ax, y(0, t), az], [bx, y(1, t), bz], [bx, y(1, u), bz], [ax, y(0, u), az], ox, oz, a, b); }
+        continue;
+      } if (h[0] - l[0] < 0.005 && h[1] - l[1] < 0.005) continue; quadG(g, [ax, l[0], az], [bx, l[1], bz], [bx, h[1], bz], [ax, h[0], az], ox, oz, l[2], h[2]); }
   }
-  function facade(g, ax, az, bx, bz, ox, oz, F0, nF, door, far) {   // the windows (none with its sill in the ground) and a door of the wall from a to b; (ox, oz): out of it
+  function facade(g, ax, az, bx, bz, ox, oz, F0, nF, door, far, stain) {   // the windows (none with its sill in the ground) and a door of the wall from a to b; (ox, oz): out of it
     const len = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.floor(len / 3.1)), dx = (bx - ax) / len, dz = (bz - az) / len; if (len < 2.2) return;
     const hole = (t, y, w, h, col) => {
       const x = ax + dx * t, z = az + dz * t, q = (a, yy, d) => [x + dx * a + ox * d, yy, z + dz * a + oz * d], ins = q(0, y, -1);
@@ -803,6 +827,8 @@
         const e = rpHash(Math.round(x * 9), Math.round(z * 9 + y * 5)), lo = e < 0.33 ? [0.62, 0.6, 0.54] : [0.3 + 0.1 * e, 0.38 + 0.1 * e, 0.43 + 0.1 * e], up = e < 0.33 ? [0.3, 0.29, 0.27] : [0.07, 0.09, 0.11], W2 = w / 2;
         g.quadO(q(-W2 - 0.1, y - 0.1, 0.03), q(W2 + 0.1, y - 0.1, 0.03), q(W2 + 0.1, y + h + 0.1, 0.03), q(-W2 - 0.1, y + h + 0.1, 0.03), FRAME, ins);
         quadG(g, q(-W2, y, 0.06), q(W2, y, 0.06), q(W2, y + h, 0.06), q(-W2, y + h, 0.06), ox, oz, lo, up);
+        if (stain && e > 0.3) for (const u of e < 0.7 ? [-W2 - 0.02] : [-W2 - 0.02, W2 + 0.02]) {   // (rain streaks down the plaster from the sill's ends)
+          const l = 0.45 + 0.7 * e, A = q(u - 0.05, y - 0.1 - l, 0.02), B = q(u + 0.05, y - 0.1 - l, 0.02), C = q(u + 0.13, y - 0.1, 0.02), D = q(u - 0.13, y - 0.1, 0.02); quadG(g, A, B, C, D, ox, oz, stain, sh(stain, 0.86)); }
         return;
       }
       for (const [m, d, cl] of far ? [[0, 0.05, col]] : [[0.1, 0.03, FRAME], [0, 0.06, col]]) g.quadO(q(-w / 2 - m, y - m, d), q(w / 2 + m, y - m, d), q(w / 2 + m, y + h + m, d), q(-w / 2 - m, y + h + m, d), cl, ins);
@@ -812,17 +838,22 @@
       if (door && !fl && j === n >> 1) hole(t, F0 + 0.02, 0.95, 2.05, DOOR); else hole(t, F0 + fl * FL + 0.95, Math.min(1.25, len * 0.4), 1.15, GLASS);
     }
   }
+  // what the houses within 40 m of the road have from close by: two in five of one storey weatherboards 0.26 m high, the others plaster with rain streaks
+  // under the windows; the roofs' sheets in ribs, dirtier at the eaves. OpenStreetMap maps no wall or roof material here: an assumption
+  const near = (b) => { const e = vrNear(b.x, b.z); return e.i >= 0 && e.dd < 40; }, DUST = [0.3, 0.27, 0.22];
+  const skin = (b, nF, wl) => { if (!near(b)) return [0, null]; return nF < 2 && rpHash(Math.round(b.x * 3), Math.round(b.z * 3)) < 0.4 ? [0.26, null] : [0, mix(wl, [0.33, 0.33, 0.3], 0.18)]; };
   function house(g, b, f, far, R) {   // a house on its rectangle, under a gable roof along it
     const c = Math.cos(b.ang), s = Math.sin(b.ang), p = (u, y, v) => [b.x + c * u - s * v, y, b.z + s * u + c * v], G = (u, v) => { const q = p(u, 0, v); return caGround(q[0], q[2]); };
     const nF = storeys(b), hl = b.L / 2, hw = b.W / 2, vd = far || R() < 0.25 ? 0 : b.W > 6.5 ? 1.9 : b.W > 5 ? 1.3 : 0, vA = f > 0 ? -hw : vd - hw, vB = f > 0 ? hw - vd : hw, nd = Math.max(1, Math.floor(b.L / 3.1)), ud = ((nd >> 1) + 0.5) / nd * b.L - hl;
     let lo = 1e9, hi = -1e9; for (const [u, v] of [[-hl, -hw], [hl, -hw], [hl, hw], [-hl, hw], [0, 0]]) { const y = G(u, v); lo = Math.min(lo, y); hi = Math.max(hi, y); }
     const F0 = Math.max(lo, hi - 1.55) + 0.3, yT = F0 + nF * FL, wl = vary(WALL[(R() * 5) | 0], R, 0.06), deck = vary([0.5, 0.4, 0.3], R, 0.1), open = !far && (vd > 0 || F0 - G(ud, f * (hw + 0.9)) < 1.6);   // (open: a door on this side, with a veranda or steps down to the ground)
+    const [boards, stain] = far ? [0, null] : skin(b, nF, wl), ribs = !far && near(b) ? 2 : 0;
     const bar = (u, y, v, lu, h, lv, col, nb) => { const q = p(u, y, v); box(g, q[0], y, q[2], lu, h, lv, b.ang, col, null, nb); };
     if (far) bar(0, lo - 0.4, (vA + vB) / 2, b.L, yT - lo + 0.4, vB - vA, wl, true);
     for (const o of [-1, 1]) {
       const v = o < 0 ? vA : vB, A = p(-hl, 0, v), B = p(hl, 0, v), C = p(o * hl, 0, vA), D = p(o * hl, 0, vB);
-      if (!far) { wall(g, A[0], A[2], B[0], B[2], -s * o, c * o, lo - 0.4, yT, yT, wl); wall(g, C[0], C[2], D[0], D[2], c * o, s * o, lo - 0.4, yT, yT, wl); }
-      facade(g, A[0], A[2], B[0], B[2], -s * o, c * o, F0, nF, o === f && open, far); facade(g, C[0], C[2], D[0], D[2], c * o, s * o, F0, nF, false, far);
+      if (!far) { wall(g, A[0], A[2], B[0], B[2], -s * o, c * o, lo - 0.4, yT, yT, wl, boards); wall(g, C[0], C[2], D[0], D[2], c * o, s * o, lo - 0.4, yT, yT, wl, boards); }
+      facade(g, A[0], A[2], B[0], B[2], -s * o, c * o, F0, nF, o === f && open, far, stain); facade(g, C[0], C[2], D[0], D[2], c * o, s * o, F0, nF, false, far, stain);
     }
     if (vd) {   // the veranda: its decks, its posts down to the ground, its rails
       const vo = f * (hw - 0.1), n = Math.max(2, Math.ceil(b.L / 3) + 1);
@@ -831,7 +862,9 @@
     } else if (open) for (let j = 0; j < 8; j++) { const v = f * (hw + 0.2 + 0.3 * j), y = F0 - 0.19 * j, gy = G(ud, v); if (y <= gy + 0.02) break; bar(ud, gy - 0.2, v, 1.3, y - gy + 0.2, 0.32, [0.66, 0.65, 0.62], true); }
     const ov = far ? 0.4 : 0.55, rise = Math.min(b.W, 14) * 0.24, yR = yT + 0.12 + rise, V = hw + ov, E = hl + ov, yE = yR - rise / hw * V, n = Math.max(2, Math.round(2 * E / (far ? 2.6 : 0.95))), cl = sheets(2 * n, R), in0 = p(0, yT - 3, 0), up = p(0, yR + 6, 0);
     for (const o of [-1, 1]) {
-      for (let j = 0; j < n; j++) { const u0 = -E + 2 * E * j / n, u1 = u0 + 2 * E / n; g.quadO(p(u0, yE, o * V), p(u1, yE, o * V), p(u1, yR, 0), p(u0, yR, 0), cl[j + (o > 0 ? n : 0)], in0); }
+      for (let j = 0; j < n; j++) { const u0 = -E + 2 * E * j / n, u1 = u0 + 2 * E / n, cs = cl[j + (o > 0 ? n : 0)];
+        for (let i = 0; i < ribs; i++) { const a = lerp(u0, u1, i / ribs), e = lerp(u0, u1, (i + 1) / ribs), w = mix(cs, DUST, 0.3); g.quadO(p(a, yE, o * V), p(e, yE, o * V), p(e, yR, 0), p(a, yR, 0), null, in0, null, [sh(w, 1.06), sh(w, 0.84), sh(cs, 0.88), sh(cs, 1.08)]); }
+        if (!ribs) g.quadO(p(u0, yE, o * V), p(u1, yE, o * V), p(u1, yR, 0), p(u0, yR, 0), cs, in0); }
       g.triO(p(o * hl, yT, -hw), p(o * hl, yT, hw), p(o * hl, yR - 0.1, 0), wl, p(0, yT, 0)); if (far) continue;
       g.quadO(p(-E, yE - 0.1, o * V), p(E, yE - 0.1, o * V), p(E, yR - 0.1, 0), p(-E, yR - 0.1, 0), sh(wl, 0.5), up);   // (the underside: also the roof's shade)
       g.quadO(p(-E, yE - 0.1, o * V), p(E, yE - 0.1, o * V), p(E, yE, o * V), p(-E, yE, o * V), FRAME, p(0, yE, 0));
@@ -848,10 +881,10 @@
     for (const q of W) { const e = p(q, 0), y = caGround(e[0], e[2]); lo = Math.min(lo, y); hi = Math.max(hi, y); v0 = Math.min(v0, q[1]); v1 = Math.max(v1, q[1]); u0 = Math.min(u0, q[0]); u1 = Math.max(u1, q[0]); }
     const nF = storeys(b), F0 = Math.max(lo, hi - 1.55) + 0.3, yT = F0 + nF * FL, vm = (v0 + v1) / 2, wl = vary(WALL[(R() * 5) | 0], R, 0.06), Y = (q) => yT + 0.12 + 0.2 * ((v1 - v0) / 2 - Math.abs(q[1] - vm)), Q = p([(u0 + u1) / 2, vm], 0);
     const split = (A) => { const o = []; A.forEach((a, i) => { const e = A[(i + 1) % A.length], d = a[1] - vm, h = e[1] - vm; o.push(a); if (d * h < 0) o.push([a[0] + (e[0] - a[0]) * d / (d - h), vm]); }); return o; };   // (a corner more where an edge runs under the ridge)
-    const e = vrNear(b.x, b.z), to = e.i < 0 ? [0, 0] : [T.px[e.i] - b.x, T.pz[e.i] - b.z]; let door = 0, best = -1e9;
+    const e = vrNear(b.x, b.z), to = e.i < 0 ? [0, 0] : [T.px[e.i] - b.x, T.pz[e.i] - b.z]; const [boards, stain] = skin(b, nF, wl), rib = near(b) ? 2 : 1; let door = 0, best = -1e9;
     W.forEach((a, i) => { const A = p(a, 0), B = p(W[(i + 1) % n], 0), w = (B[2] - A[2]) * to[0] - (B[0] - A[0]) * to[1]; if (w > best) { best = w; door = i; } });   // (the door: in the widest wall towards the road)
-    W.forEach((a, i) => { const A = p(a, 0), B = p(W[(i + 1) % n], 0), l = Math.hypot(B[0] - A[0], B[2] - A[2]); if (l > 0.05) facade(g, A[0], A[2], B[0], B[2], (B[2] - A[2]) / l, (A[0] - B[0]) / l, F0, nF, i === door, false); });
-    split(W).forEach((a, i, A) => { const h = A[(i + 1) % A.length], m = [(a[0] + h[0]) / 2 - (h[1] - a[1]) * 0.1, (a[1] + h[1]) / 2 + (h[0] - a[0]) * 0.1]; if (Math.hypot(h[0] - a[0], h[1] - a[1]) > 0.05) { const A0 = p(a, 0), H0 = p(h, 0), M = p(m, 0), ox = (A0[0] + H0[0]) / 2 - M[0], oz = (A0[2] + H0[2]) / 2 - M[2]; wall(g, A0[0], A0[2], H0[0], H0[2], ox, oz, lo - 0.4, Y(a) - 0.05, Y(h) - 0.05, wl); } });
+    W.forEach((a, i) => { const A = p(a, 0), B = p(W[(i + 1) % n], 0), l = Math.hypot(B[0] - A[0], B[2] - A[2]); if (l > 0.05) facade(g, A[0], A[2], B[0], B[2], (B[2] - A[2]) / l, (A[0] - B[0]) / l, F0, nF, i === door, false, stain); });
+    split(W).forEach((a, i, A) => { const h = A[(i + 1) % A.length], m = [(a[0] + h[0]) / 2 - (h[1] - a[1]) * 0.1, (a[1] + h[1]) / 2 + (h[0] - a[0]) * 0.1]; if (Math.hypot(h[0] - a[0], h[1] - a[1]) > 0.05) { const A0 = p(a, 0), H0 = p(h, 0), M = p(m, 0), ox = (A0[0] + H0[0]) / 2 - M[0], oz = (A0[2] + H0[2]) / 2 - M[2]; wall(g, A0[0], A0[2], H0[0], H0[2], ox, oz, lo - 0.4, Y(a) - 0.05, Y(h) - 0.05, wl, boards); } });
     const K = W.map((x, i) => {   // the roof's outline: each corner pushed out 0.5 m along its bisector (at most 0.9 m at a sharp one)
       const a = W[(i + n - 1) % n], h = W[(i + 1) % n], l1 = Math.hypot(x[0] - a[0], x[1] - a[1]) || 1, l2 = Math.hypot(h[0] - x[0], h[1] - x[1]) || 1, n1 = [(x[1] - a[1]) / l1, (a[0] - x[0]) / l1], n2 = [(h[1] - x[1]) / l2, (x[0] - h[0]) / l2];
       const mx = n1[0] + n2[0], mz = n1[1] + n2[1], ml = Math.hypot(mx, mz) || 1, d = Math.min(0.9, 0.5 / Math.max(0.2, (mx * n1[0] + mz * n1[1]) / ml)); return [x[0] + mx / ml * d, x[1] + mz / ml * d];
@@ -859,7 +892,7 @@
     const st = 1.05, k0 = Math.floor((u0 - 1) / st), nK = Math.ceil((u1 + 1) / st) - k0, cl = sheets(2 * nK, R), below = [Q[0], yT - 6, Q[2]], above = [Q[0], yT + 40, Q[2]], fan = (o, y, col, ins) => { for (let i = 2; i < o.length; i++) g.triO(p(o[0], Y(o[0]) + y), p(o[i - 1], Y(o[i - 1]) + y), p(o[i], Y(o[i]) + y), col, ins); };
     for (const t of THREE.ShapeUtils.triangulateShape(K.map(q => new THREE.Vector2(q[0], q[1])), [])) for (const o of [-1, 1]) {
       const h = cut(t.map(i => K[i]), 0, o, o * vm); if (h.length < 3) continue; fan(h, -0.12, sh(wl, 0.5), above);
-      for (let k = 0; k < nK; k++) fan(cut(cut(h, -1, 0, -(k0 + k) * st), 1, 0, (k0 + k + 1) * st), 0, cl[k + (o > 0 ? nK : 0)], below);
+      for (let k = 0; k < nK; k++) for (let i = 0; i < rib; i++) fan(cut(cut(h, -1, 0, -(k0 + k + i / rib) * st), 1, 0, (k0 + k + (i + 1) / rib) * st), 0, rib > 1 ? sh(cl[k + (o > 0 ? nK : 0)], i ? 0.9 : 1.05) : cl[k + (o > 0 ? nK : 0)], below);
     }
     split(K).forEach((a, i, A) => { const h = A[(i + 1) % A.length], m = [(a[0] + h[0]) / 2 - (h[1] - a[1]) * 0.1, (a[1] + h[1]) / 2 + (h[0] - a[0]) * 0.1]; if (Math.hypot(h[0] - a[0], h[1] - a[1]) > 0.05) g.quadO(p(a, Y(a) - 0.12), p(h, Y(h) - 0.12), p(h, Y(h)), p(a, Y(a)), FRAME, p(m, yT)); });
   }
@@ -923,7 +956,7 @@
       const filled = [...scen.map.entries()].filter(([, g]) => !g.empty).map(([key, g]) => { const [a, b] = key.split(',').map(Number); return [(a + 0.5) * scen.size, (b + 0.5) * scen.size, g]; });
       const nearest = (x, z) => { let best = null, bd = 1e18; for (const f of filled) { const d = (f[0] - x) ** 2 + (f[1] - z) ** 2; if (d < bd) { bd = d; best = f[2]; } } return best; };
       const clump = (x, z, h, near) => {
-        if (near && leaves) { swamp.push([x, Math.max(caGround(x, z), P.sea), z, 4.6 + 2 * h, 1.45, h]); st.mangrove++; return; }
+        if (near && leaves) { swamp.push([x, Math.max(caGround(x, z), P.sea), z, TREES.shore + TREES.shoreSpread * h, 1.45, h]); st.mangrove++; return; }
         const g = nearest(x, z); if (g) { mangrove(g, x, Math.max(caGround(x, z), P.sea), z, 3.2 + 1.6 * h, h, r_); st.mangrove++; } };
       MANGROVES.forEach((R, w) => {
         let area = 0; for (let j = 0; j + 3 < R.length; j += 2) area += R[j] * R[j + 3] - R[j + 2] * R[j + 1];
@@ -952,9 +985,9 @@
         clump(x, z, h, true);
       }
     }
-    // the three ponds by the shore are wooded in the land-cover map and the composite: crowns 7.5 m apart on them, as high as the canopy-height map has them
+    // the three ponds by the shore are wooded in the land-cover map and the composite: crowns 7.5 m apart on them, as high as the canopy-height map has them (TREES, at the top)
     // (its means there, from the west: 1 m, 6.6 m and 11 m); the easternmost keeps its wet middle open (NDVI below 0.6)
-    if (leaves) P.lakes.forEach((Lk) => { if (meadow(Lk)) return; const x9 = (Lk.x0 + Lk.x1) / 2, top = x9 < 120 ? 3.6 : x9 < 210 ? 6.6 : 10;
+    if (leaves) P.lakes.forEach((Lk) => { if (meadow(Lk)) return; const top = TREES.pond((Lk.x0 + Lk.x1) / 2);
       for (let x = Lk.x0 + 2; x < Lk.x1; x += 7.5) for (let z = Lk.z0 + 2; z < Lk.z1; z += 7.5) { const h = rpHash(Math.round(x), Math.round(z)), px = x + (h - 0.5) * 4.5, pz = z + (rpHash(Math.round(z), Math.round(x)) - 0.5) * 4.5;
         if (vrWater(px, pz).e < -1 || excluded(px, pz) || !clearOf(px, pz, 5) || nearHouse(px, pz, 4) || (top < 5 && h > 0.72) || (top > 9 && vrWater(px, pz).e > 8)) continue;
         swamp.push([px, Math.max(caGround(px, pz), Lk.h), pz, top * (1.15 + 0.4 * h), top > 9 ? 0.95 : 1.4, h]); st.mlaka = (st.mlaka || 0) + 1; } });
@@ -982,7 +1015,7 @@
     if (k.out) k.out.savusavu = st;
     if (leaves) k.excluded = () => true;   // (the shared roadside groups that come after draw angular patches and clumps on the ground: here the own edge stands instead)
   };
-  // The trees near the road are lower than the shared pass draws them (10 to 22 m): in the open canopy-height map (Meta / WRI, 1 m, the mean of each 10 m
+  // The trees near the road are lower than the shared pass draws them (10 to 22 m; the numbers: TREES, at the top): in the open canopy-height map (Meta / WRI, 1 m, the mean of each 10 m
   // cell) nine in ten wooded cells are at most 4 m high within 15 m of the road, 7 m to 30 m and 8 m to 60 m, and only every sixth, then every third has 3 m or more.
   const wood = [], brush = [], tree0 = L.tree, pre1 = L.pre;
   L.pre = function (...a) { wood.length = brush.length = 0; return pre1 ? pre1.apply(this, a) : undefined; };
@@ -991,9 +1024,9 @@
     if (sp > 2 || typeof document === 'undefined') return [sp, hgt, wid, col];
     const n = vrNear(x, z), dd = n.i < 0 ? 70 : n.dd, q = rpHash(Math.round(x * 16), Math.round(z * 16));
     if (sp) { if (dd < (c === 2 ? 71 : 45)) brush.push([x, z, 0.34 * wid, q, -1]); return null; }
-    const lim = dd < 12 ? 0.34 : dd < 30 ? 0.5 : 0.56;
+    const lim = TREES.share(dd);
     if (q > lim) { if (dd < 45) brush.push([x, z, 0.9 + 0.9 * r4, (q - lim) / (1 - lim), -1]); return null; }   // (undergrowth where no tree stands)
-    const f = Math.max(0, Math.min(1, dd / 60)); hgt = (4.6 + 3.4 * r4) * (1 + 0.75 * f); wid = hgt * (0.78 + 0.3 * r2);
+    const f = Math.max(0, Math.min(1, dd / 60)); hgt = (TREES.low + TREES.spread * r4) * (1 + TREES.rise * f); wid = hgt * (0.78 + 0.3 * r2);
     wood.push([x, z, hgt, wid, col, q / lim]); return null;
   };
 })();
