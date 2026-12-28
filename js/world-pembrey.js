@@ -21,7 +21,20 @@
   const PE_AT = { num: 0, brake: 0, ban: 3, rbr: 3, spielberg: 4 };   // atlas cells: the braking boards (no turn numbers), the banners
   const PE_SHIRTS = [[0.84, 0.06, 0.16], [0.95, 0.95, 0.93], [0.0, 0.5, 0.25], [0.12, 0.14, 0.2], [0.4, 0.42, 0.46], [0.14, 0.14, 0.16], [0.84, 0.06, 0.16], [0.2, 0.3, 0.5],
     [0.98, 0.82, 0.12], [0.9, 0.9, 0.88], [0.5, 0.42, 0.32], [0.3, 0.5, 0.75]];   // the fans' shirts: the national red, white and green, navy, grey and black, a daffodil yellow, a few others
-  const WL = ((w, g, r) => ({ grid: [[0, 0.24, 0.76, 1], [0, 0.2, 0.5, 0.84, 1], [[w, w, w], [w, r, w], [g, r, g], [g, g, g]]] }))([0.96, 0.96, 0.95], [0.0, 0.6, 0.29], [0.83, 0.04, 0.13]);   // the Welsh flag: white over green, the red dragon across both (World.flagMesh's grid, twelve cells)
+  // the Welsh flag: white over green, the red dragon passant across both (its body, legs, wings, tail and head as outlines, in the flag's height; World.flags' 'poly')
+  const WL_DRAGON = [
+    [0.358, 0.356, 0.4, 0.377, 0.445, 0.515, 0.478, 0.56, 0.526, 0.602, 0.601, 0.638, 0.905, 0.629, 1.019, 0.65, 1.091, 0.632, 1.121, 0.548, 1.079, 0.5, 1.025, 0.476, 0.713, 0.467, 0.577, 0.44, 0.466, 0.302, 0.427, 0.287, 0.364, 0.296],
+    [0.379, 0.284, 0.205, 0.266, 0.157, 0.29, 0.193, 0.32, 0.283, 0.326, 0.199, 0.374, 0.265, 0.38, 0.409, 0.362],
+    [0.361, 0.29, 0.391, 0.212, 0.409, 0.272, 0.451, 0.224, 0.451, 0.296, 0.493, 0.278, 0.481, 0.338],
+    [0.217, 0.32, 0.163, 0.332, 0.121, 0.314, 0.082, 0.335, 0.124, 0.326, 0.169, 0.344, 0.217, 0.332],
+    [0.511, 0.524, 0.436, 0.566, 0.367, 0.527, 0.289, 0.551, 0.301, 0.581, 0.355, 0.569, 0.427, 0.629, 0.535, 0.632],
+    [0.544, 0.623, 0.577, 0.713, 0.517, 0.815, 0.541, 0.833, 0.631, 0.734, 0.646, 0.605],
+    [0.944, 0.554, 0.893, 0.68, 0.899, 0.725, 0.923, 0.761, 0.884, 0.812, 0.908, 0.836, 0.965, 0.767, 0.956, 0.704, 1.052, 0.638],
+    [1.013, 0.644, 1.106, 0.707, 1.103, 0.773, 1.154, 0.836, 1.178, 0.812, 1.145, 0.77, 1.169, 0.68, 1.115, 0.56],
+    [0.625, 0.5, 0.674, 0.296, 0.637, 0.152, 0.74, 0.182, 0.794, 0.236, 0.866, 0.152, 0.926, 0.2, 0.95, 0.272, 1.046, 0.218, 1.052, 0.317, 0.908, 0.488],
+    [1.076, 0.62, 1.211, 0.608, 1.292, 0.542, 1.304, 0.494, 1.277, 0.425, 1.241, 0.398, 1.184, 0.398, 1.172, 0.356, 1.226, 0.305, 1.319, 0.272, 1.313, 0.248, 1.241, 0.269, 1.178, 0.302, 1.142, 0.341, 1.142, 0.389, 1.16, 0.422, 1.244, 0.446, 1.259, 0.494, 1.247, 0.521, 1.184, 0.551, 1.076, 0.536],
+    [1.292, 0.194, 1.436, 0.224, 1.328, 0.326, 1.346, 0.266]];
+  const WL = { grid: [[0, 1], [0, 0.5, 1], [[[0.96, 0.96, 0.95]], [[0.0, 0.6, 0.29]]]], sym: WL_DRAGON.map(p => ['poly', [0.83, 0.04, 0.13], p]) };
 
   // the crowns and the grass, Pembrey's own shapes (the user's choice of 23. 12. 2026: »šopi in drevesa preoblikovani samo na Pembreyju«)
   // a clump of a crown: two uneven rings (n points at its widest, m over them), a nearly flat top and an underside drawn in to a point, light on top and dark
@@ -58,7 +71,12 @@
   // top half; 1 the silver birch: a slim white trunk, a tall narrow crown, lighter; far: one plain clump, no underside
   function peTreeGeo(kind, far) {
     const g = new GB(), R = rng(9680 + kind * 2 + (far ? 1 : 0)), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
-    if (kind === 0) {
+    if (kind === 2) {   // (»Videz, 7. krog«: the pine standing alone on the open land, a pole with a ball on it before: low, the trunk leaning off the bay's wind, three uneven storeys of crown reaching low on the lee side)
+      const c = [0.2, 0.33, 0.15];
+      API.cyl(g, 0, -0.02, 0, 0.026, 0.42, 4, [0.4, 0.35, 0.3], null, 0.016);
+      if (far) { peGruda(g, 0.02, 0.4, -0.02, 0.27, 0.5, 6, 4, c, R, false); }
+      else { peKrosnja(g, -0.04, 0.5, 0.05, 0.2, 0.17, 26, 0.1, c, R); peKrosnja(g, 0.1, 0.64, -0.03, 0.22, 0.17, 30, 0.1, c, R); peKrosnja(g, 0.02, 0.82, -0.01, 0.16, 0.14, 22, 0.09, c, R); }
+    } else if (kind === 0) {
       const c = [0.19, 0.32, 0.15];
       API.cyl(g, 0, -0.02, 0, 0.018, 0.8, 3, [0.4, 0.35, 0.3], null, 0.009);
       if (far) peGruda(g, 0.01, 0.6, -0.01, 0.2, 0.36, 6, 4, c, R, false);
@@ -71,33 +89,38 @@
     }
     API.ROCK_SMOOTH = rs; const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
-  // a tuft of the coastal grass or the rushes: five separate narrow blades leaning out from one foot, unequal, dark at the foot and light at the tips (seen
-  // from both sides), instead of the shared five-sided cone. The same arguments and one draw from R as the cone's, so nothing after it moves
+  // a tussock of the coastal grass or the rushes (»Videz, 6. krog«: dense and upright, as on the photographs of the rough grazing; the five wide blades before it
+  // lay like a star): three broad dark blades as its body and seven narrow light ones round them, unequal, most upright, some bent over; each seen from the side the cars
+  // come from (three from the other side too, for another part of the lap). The same arguments, the same vertices and the same one draw from R as before, so nothing
+  // after it moves
   API.peTreeGeo = peTreeGeo;
   API.peSop = (g, x, y, z, w, h, col, R) => {
-    const a0 = R() * TAU, dk = [col[0] * 0.55, col[1] * 0.6, col[2] * 0.5];
-    for (let k = 0; k < 5; k++) {
-      const u = Math.abs(Math.sin(a0 * 91.7 + k * 12.9898) * 43758.5453) % 1, v = Math.abs(Math.sin(a0 * 57.3 + k * 78.233) * 24634.6345) % 1;
-      const a = a0 + (k + (u - 0.5) * 0.7) / 5 * TAU, c = Math.cos(a), s = Math.sin(a), hh = h * (0.7 + v * 0.55), lean = w * (0.45 + u * 0.75), b = w * (0.15 + v * 0.07), f = w * 0.16;
-      const A = [x + c * f - s * b, y - 0.06, z + s * f + c * b], B = [x + c * f + s * b, y - 0.06, z + s * f - c * b], P = [x + c * lean, y + hh, z + s * lean], m = 0.94 + v * 0.18, tip = [col[0] * m, col[1] * m, col[2] * m];
-      const n = [c * 0.45, 0.89, s * 0.45], io = [x + c * 9, y + 1, z + s * 9], ii = [x - c * 9, y + 1, z - s * 9];
-      g.triON(A, B, P, n, n, n, ii, dk, dk, tip); g.triON(A, B, P, n, n, n, io, dk, dk, tip);
+    const a0 = R() * TAU, T = API.T, q = nrNear(x, z), i = q.i, sd = q.lat > 0 ? 1 : -1;
+    const fa = i >= 0 ? Math.atan2(-T.tz[i] * 0.85 - T.nz[i] * sd * 0.5, -T.tx[i] * 0.85 - T.nx[i] * sd * 0.5) : a0;   // (towards the cars as they come)
+    const C = (k, l) => [col[0] * k, col[1] * k * (1 + l), col[2] * k], foot = C(0.42, 0.12), mid = C(0.74, 0.04);
+    for (let k = 0; k < 10; k++) {
+      const u = Math.abs(Math.sin(a0 * 91.7 + k * 12.9898) * 43758.5453) % 1, v = Math.abs(Math.sin(a0 * 57.3 + k * 78.233) * 24634.6345) % 1, body = k < 3, t = body ? (k - 1) * 0.55 : (k - 6) / 3;   // (t: across the tussock, -1..1)
+      const a = fa + (k % 4 === 3 ? Math.PI : 0) + (u - 0.5) * 1.1, c = Math.cos(a), s = Math.sin(a), b = body ? Math.min(0.115, w * 0.26) : 0.022 + 0.03 * v;
+      const cx = -Math.sin(fa), cz = Math.cos(fa), o = t * w * 0.5 + (v - 0.5) * w * 0.2, d = (u - 0.5) * w * 0.5, X = x + cx * o + Math.cos(fa) * d, Z = z + cz * o + Math.sin(fa) * d;
+      const hh = h * (body ? 0.62 + 0.25 * v : 0.8 + 0.5 * v - 0.28 * t * t), l = t * (0.25 + 0.5 * u) * h * (body ? 0.4 : 0.75) + (v - 0.5) * 0.1, m = body ? mid : C(0.98 + 0.26 * u, 0);
+      g.triON([X - s * b, y - 0.06, Z + c * b], [X + s * b, y - 0.06, Z - c * b], [X + cx * l, y + hh, Z + cz * l], UP, UP, UP, [X - c * 9, y, Z - s * 9], foot, foot, m);
     }
   };
+  const UP = [0, 1, 0];
 
   // the trees (LK.woods, on the builder's land cover: 0 open, 1 the woods, 2 the fields, 3 built-up): 0 pine (the Corsican pines of the
   // coast's plantations: peTreeGeo above), 1 silver birch; 2-3 the plainer ones far from the road. The woods
   // nearly all pine, birch at their edges; on the open land of the airfield lone birches and low wind-bent pines, birches by the buildings
   const PE_WOODS = {
-    n: 2, geo: (k) => peTreeGeo(k % 2, k >= 2),
-    cr: [0.28, 0.3], p: [0.012, 0.9, 0.004, 0.02],
+    n: 3, geo: (k) => peTreeGeo(k % 3, k >= 3),
+    cr: [0.28, 0.3, 0.34], p: [0.012, 0.9, 0.004, 0.02],
     pick(cl, R, far, x, z) {
       const r = R(), r2 = R(); let sp, h;
       if (cl === 1) { sp = r < 0.1 ? 1 : 0; h = sp === 0 ? 15 + r2 * 7 : 11 + r2 * 5; }
       else if (cl === 3) { sp = r < 0.75 ? 1 : 0; h = 7 + r2 * 6; }
-      else { sp = r < 0.55 ? 1 : 0; h = sp === 0 ? 6 + r2 * 6 : 8 + r2 * 6; }   // (on the open land the wind off the bay keeps them low)
+      else { sp = r < 0.4 ? 1 : 2; h = sp === 2 ? 5.5 + r2 * 4 : 7 + r2 * 5; }   // (on the open land the wind off the bay keeps them low)
       if (far) h *= 1.08;
-      return [sp, h, h * (sp === 0 ? 0.58 + r2 * 0.22 : 0.56 + r2 * 0.2)];
+      return [sp, h, h * (sp === 2 ? 0.95 + r2 * 0.35 : cl === 0 ? 0.85 + r2 * 0.3 : sp === 0 ? 0.58 + r2 * 0.22 : 0.56 + r2 * 0.2)];
     },
   };
 
@@ -116,38 +139,58 @@
 
   // the patches of the ground (dry and damp grass, sand, the pines' needles: js/world-chase-bt39.js, js/world-chase-bt78.js) with a soft edge:
   // in the middle most of their colour, at the rim none, so the grass changes over a metre or two instead of along a hard line. As bt6's
-  // soil (the same arguments, the same number of draws from R), in meshes of its own, see-through, one per 512 m
+  // soil (the same arguments, the same number of draws from R), in meshes of its own, see-through, one per 512 m. Since »Videz, 6. krog« with a picture of their own:
+  // lying bents, with gaps between them, so a patch breaks up into the grass and is no smooth blot; and the pale sandy ones out past the barriers straw-coloured
+  // (on the photographs the airfield's old grazing is straw all over, with no bare sand in it)
+  function bilkeTex() {   // 256 px = 3.2 m; white to grey, see-through between the bents
+    const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), r = rng(6113); x.fillStyle = 'rgba(214,214,206,0.3)'; x.fillRect(0, 0, 256, 256); x.lineCap = 'round';
+    for (let k = 0; k < 2300; k++) {
+      const px = r() * 256, py = r() * 256, a = (r() - 0.5) * 1.5 + (Math.sin(px * 0.049) + Math.cos(py * 0.049)) * 0.7, l = 5 + r() * 12, v = Math.round(150 + r() * 105), dx = Math.cos(a) * l, dy = Math.sin(a) * l;
+      x.strokeStyle = `rgba(${v},${v},${v - 8},${(0.35 + r() * 0.5).toFixed(2)})`; x.lineWidth = 0.8 + r() * 1.3;
+      for (const ox of [0, px + dx > 256 ? -256 : px + dx < 0 ? 256 : 0]) for (const oy of [0, py + dy > 256 ? -256 : py + dy < 0 ? 256 : 0]) { x.beginPath(); x.moveTo(px + ox, py + oy); x.lineTo(px + dx + ox, py + dy + oy); x.stroke(); }
+    }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+  }
   API.peKrpe = (root) => {
     const map = new Map();
     const soil = (scen, gH, gx, gz, rr, col, R, lift) => {
-      const k = 7, a0 = R() * TAU, up = lift || 0.05, key = Math.floor(gx / 512) + ',' + Math.floor(gz / 512), P = [];
-      let g = map.get(key); if (!g) map.set(key, g = new GB(false, true));
-      const m = (col[0] + col[1] + col[2]) / 3, q3 = [lerp(col[0], m * 1.02, 0.12) * 0.94, lerp(col[1], m, 0.12) * 0.94, lerp(col[2], m * 0.9, 0.12) * 0.94], ca = [...q3, 0.7], cr = [...q3, 0], ctr = [gx, gH(gx, gz) + up + 0.02, gz];
+      const k = 5, a0 = R() * TAU, up = lift || 0.05, key = Math.floor(gx / 512) + ',' + Math.floor(gz / 512), P = [];
+      let g = map.get(key); if (!g) map.set(key, g = new GB(true, true));
+      let m = (col[0] + col[1] + col[2]) / 3; const n = nrNear(gx, gz);
+      if (m > 0.4 && col[0] > col[1] && (n.i < 0 || n.dd > 1)) { const f = 0.3 * API.NR.n3(gx * 1.3 + 40, gz * 1.3), q = m / 0.51; col = [(0.6 - f * 0.35) * q, (0.55 - f * 0.16) * q, (0.3 - f * 0.12) * q]; m = (col[0] + col[1] + col[2]) / 3; }
+      const q3 = [lerp(col[0], m * 1.02, 0.12) * 1.08, lerp(col[1], m, 0.12) * 1.08, lerp(col[2], m * 0.9, 0.12) * 1.08], ca = [...q3, 0.95], cr = [...q3, 0], ctr = [gx, gH(gx, gz) + up + 0.02, gz], uv = (p) => [p[0] / 3.2, p[2] / 3.2];
       for (let q = 0; q < k; q++) { const a = a0 + q / k * TAU, r = rr * 1.12 * (0.75 + R() * 0.45), x = gx + Math.cos(a) * r, z = gz + Math.sin(a) * r * 0.85; P.push([x, gH(x, z) + up, z]); }
-      for (let q = 0; q < k; q++) g.triO(ctr, P[q], P[(q + 1) % k], ca, [gx, ctr[1] - 5, gz], cr, cr);
+      R(); R();   // (five corners, once seven, for fewer vertices: the two draws keep the world's random numbers as they were)
+      for (let q = 0; q < k; q++) { const B = P[q], C = P[(q + 1) % k]; g.triO(ctr, B, C, ca, [gx, ctr[1] - 5, gz], cr, cr, uv(ctr), uv(B), uv(C)); }
     };
     return { soil, done() {
-      const mat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+      const mat = new THREE.MeshLambertMaterial({ map: bilkeTex(), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
       for (const g of map.values()) { if (g.empty) continue; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'krpe'; root.add(m); }
     } };
   };
 
-  // gorse: a low uneven bush (an icosahedron of 80 faces, its corners pushed in and out, squashed, its foot in the ground), dark green, lighter
-  // on top, small yellow flowers scattered over the upper half; one
+  // gorse: a low dense spiny bush: a dark uneven core (peGruda) and round it 34 separate short upright sprays, each leaning its own way, dark at the foot and
+  // light at the tip, and over its upper half 17 small separate yellow flowers (from a distance: a rough green bush speckled yellow, not a stone); one
   // instanced mesh per 512 m (IChunks), on the open grass of the old airfield in clumps (the noise), 12-58 m past the barriers, not by the
   // pit lane, the buildings, the stands
   function peBushGeo() {
-    const s0 = new THREE.IcosahedronGeometry(0.5, 1), s = s0.index ? s0.toNonIndexed() : s0, p = s.attributes.position, R = rng(6023), V = new Map(), P = [], C = [];
-    const at = (k) => { const x = p.getX(k), y = p.getY(k), z = p.getZ(k), key = [x, y, z].map((v) => Math.round(v * 100)).join();   // (one corner, one push: no gaps between the faces)
-      if (!V.has(key)) { const f = 0.8 + R() * 0.38; V.set(key, { q: [x * f, Math.max(-0.1, y * f) + 0.1, z * f], v: 0.8 + R() * 0.4, fl: y > 0.05 && R() < 0.26 }); } return V.get(key); };
-    for (let k = 0; k < p.count; k += 3) {
-      const F = [at(k), at(k + 1), at(k + 2)]; if (F.every((f) => f.q[1] < 0.01)) continue;   // (the underside: in the ground)
-      for (const f of F) { P.push(...f.q); const t = f.v * (0.62 + (f.q[1] + 0.3) * 0.55); C.push(...(f.fl ? [0.5 * t, 0.46 * t, 0.1] : [0.19 * t, 0.29 * t, 0.12 * t])); }
+    const g = new GB(), R = rng(6062), rs = API.ROCK_SMOOTH, inn = [0, 0, 0]; API.ROCK_SMOOTH = true;
+    peGruda(g, 0, 0, 0, 0.42, 0.44, 8, 5, [0.2, 0.31, 0.12], R, false);
+    const at = (k, n, lo) => { const v = 0.98 - (k + 0.5) / n * (0.98 - lo), q = Math.sqrt(1 - v * v), a = k * 2.39996 + (R() - 0.5) * 0.7; return [Math.cos(a) * q, v, Math.sin(a) * q]; };   // (evenly round, from the top down to lo)
+    for (let k = 0; k < 34; k++) {
+      const N = at(k, 34, 0.02), e = 0.9 + R() * 0.24, x = N[0] * 0.43 * e, z = N[2] * 0.43 * e, y = N[1] * 0.42 * e, a = Math.atan2(N[2], N[0]) + (R() - 0.5) * 1.3, c = Math.cos(a), s = Math.sin(a);
+      const b0 = 0.1 + R() * 0.055, l = 0.1 + R() * 0.11, o = 0.02 + R() * 0.07, w = (R() - 0.5) * 0.14, n = [N[0] * 0.8, 0.4 + N[1] * 0.55, N[2] * 0.8];
+      const t = (0.62 + N[1] * 0.42) * (0.75 + R() * 0.5), dk = [0.22 * t, 0.33 * t, 0.12 * t], hi = [0.48 * t, 0.64 * t, 0.24 * t];
+      g.triON([x - s * b0, y - 0.06, z + c * b0], [x + s * b0, y - 0.06, z - c * b0], [x + c * o - s * w, y + l, z + s * o + c * w], n, n, n, inn, dk, dk, hi);
     }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeVertexNormals(); return g;
+    for (let k = 0; k < 17; k++) {
+      const N = at(k, 17, 0.15), e = 1.12 + R() * 0.16, m = [N[0] * 0.43 * e, N[1] * 0.45 * e, N[2] * 0.43 * e], r = 0.04 + R() * 0.036, a = R() * TAU, y = 0.9 + R() * 0.4;
+      const [A, B, C] = [0, 1, 2].map((i) => { const h = a + i / 3 * TAU; return [m[0] + Math.cos(h) * r, m[1] - (Math.cos(h) * N[0] + Math.sin(h) * N[2]) * r, m[2] + Math.sin(h) * r]; });
+      g.triON(A, B, C, N, N, N, inn, ...[0, 1, 2].map(() => [1.2 * y, 0.98 * y, 0.12]));
+    }
+    API.ROCK_SMOOTH = rs; const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
-  function peGorse({ root, excluded, exclPush, CR }, st) {
+  function peGorse({ root, excluded, exclPush, CR, senca }, st) {
     const T = API.T, P = API.NR, pd = T.def.pit, PSD = pd && pd[0] < 0 ? -1 : 1, R = rng(6029);
     const ic = new IChunks(peBushGeo(), new THREE.MeshLambertMaterial({ vertexColors: true }), 512);
     for (let s = 0; s < T.len; s += 4.5) {
@@ -156,12 +199,13 @@
         if (sd === PSD && pd && T.pitAt(s)) continue;
         const o = (sd > 0 ? T.br[i] : T.bl[i]) + 12 + R() * 46, x0 = T.px[i] + T.nx[i] * sd * o, z0 = T.pz[i] + T.nz[i] * sd * o;
         const cl = sstep(0.55, 0.7, P.n4(x0, z0) * 0.6 + P.n3(x0 + 77, z0 - 31) * 0.4); if (R() > cl) continue;
-        for (let b = 0, nb = 2 + Math.floor(R() * 3); b < nb; b++) {   // (a clump: two to four bushes grown together)
-          const x = x0 + (R() - 0.5) * 5, z = z0 + (R() - 0.5) * 5, q = nrNear(x, z); if (q.i >= 0 && q.dd < 10) continue;
+        const nb = 3 + Math.floor(R() * 3), a0 = R() * TAU, big = 0.8 + 0.5 * R();   // (a clump grown together: a tall old bush in the middle, lower and narrower ones against its sides; »Videz, 6. krog«: before, two to four of one size a stride apart, which read as rows of stones)
+        for (let b = 0; b < nb; b++) {
+          const a = a0 + b * 2.2 + (R() - 0.5) * 0.9, r = b ? big * (1.05 + 0.75 * R()) : 0, k = b ? 0.5 + 0.38 * R() : 1, x = x0 + Math.cos(a) * r, z = z0 + Math.sin(a) * r, q = nrNear(x, z); if (q.i >= 0 && q.dd < 10) continue;
           if (nrLC(x, z) !== 0 || nrDist(x, z) > 64 || excluded(x, z)) continue;
-          const w = 1.7 + R() * 1.3, h = 0.9 + R() * 0.6, cv = 0.88 + R() * 0.2;
-          ic.add(x, nrGround(x, z) - 0.15, z, R() * TAU, w, h * 1.6, [cv, cv, cv * 0.95]);
-          exclPush(x, z, w * 0.5 + 0.5); CR.avoid(x, z, w * 0.5); st.gorse++;
+          const w = (2.1 + R() * 0.7) * big * k, h = (1.25 + R() * 0.45) * big * (b ? k * 0.95 : 1), cv = 0.84 + R() * 0.24;
+          ic.add(x, nrGround(x, z) - 0.15, z, R() * TAU, w * 1.08, h * 1.9, [cv, cv, cv * 0.95]);
+          exclPush(x, z, w * 0.5 + 0.5); CR.avoid(x, z, w * 0.5); st.gorse++; if (senca) senca.push([x, z, w * 0.62, w * 0.62, 0, h * 0.7, 0.62]);   // (its shade on the grass: js/world-pembrey-obcestje.js)
         }
       }
     }
@@ -187,6 +231,7 @@
   // a building on its OSM outline (L along rot, W across, h to the ridge) under a gabled roof, the ridge along the longer side; what OSM does
   // not say (the windows, the doors) kept plain and small, no writing. The hall (kind 5): profiled cladding, a shallow roof with light
   // panels, two roller doors on the side towards the road; the others: rendered walls on a dark plinth, windows, a door
+  const TRIM = [0.2, 0.36, 0.27];   // (the hall's green gutters and door frames)
   function peHisa(g, x, z, y, L0, W0, rot0, h, wc, rc, hall, sd) {
     const turn = W0 > L0, L = turn ? W0 : L0, W = turn ? L0 : W0, rot = rot0 + (turn ? Math.PI / 2 : 0), c = Math.cos(rot), s = Math.sin(rot);
     const rise = Math.min(hall ? W * 0.09 : W * 0.24, h * 0.42), e = h - rise, ov = hall ? 0.15 : 0.35, dk = (q, k) => q.map((v) => v * k);
@@ -196,14 +241,14 @@
       g.triO(pt(q * L / 2, e, -W / 2), pt(q * L / 2, e, W / 2), pt(q * L / 2, h, 0), wc, mid);
       const yo = e - rise * ov * 2 / W, A = L / 2 + ov, B = W / 2 + ov;
       g.quadO(pt(-A, yo + 0.06, q * B), pt(A, yo + 0.06, q * B), pt(A, h + 0.06, 0), pt(-A, h + 0.06, 0), rc, low, null, [dk(rc, 0.9), dk(rc, 0.9), dk(rc, 1.08), dk(rc, 1.08)]);
-      g.quadO(pt(-A, yo - 0.12, q * B), pt(A, yo - 0.12, q * B), pt(A, yo + 0.06, q * B), pt(-A, yo + 0.06, q * B), dk(rc, 0.7), mid);   // (the gutter)
+      g.quadO(pt(-A, yo - 0.12, q * B), pt(A, yo - 0.12, q * B), pt(A, yo + 0.06, q * B), pt(-A, yo + 0.06, q * B), hall ? TRIM : dk(rc, 0.7), mid);   // (the gutter)
       const roof = (a0, a1, t0, t1, col) => { const R_ = (a, t) => pt(a, lerp(h, yo, t) + 0.1, q * B * t); g.quadO(R_(a0, t1), R_(a1, t1), R_(a1, t0), R_(a0, t0), col, low); };
       if (hall) for (let a = -L / 2 + 3; a < L / 2 - 2; a += 5.6) roof(a, a + 1, 0.2, 0.82, [0.66, 0.71, 0.72]);   // (the light panels)
       else for (let t = 0.2; t < 0.95; t += 0.2) roof(-A, A, t, t + 0.03, dk(rc, 0.8));   // (the courses of the slates)
       const wall = (a0, a1, u0, u1, col, out) => { const b = q * (W / 2 + (out || 0.03)); g.quadO(pt(a0, u0, b), pt(a1, u0, b), pt(a1, u1, b), pt(a0, u1, b), col, mid); };
       if (hall) {
         for (let a = -L / 2 + 0.6; a < L / 2 - 0.3; a += 1.2) wall(a, a + 0.22, 0.5, e, dk(wc, 0.86));
-        if (q === sd) for (const a of [-L * 0.24, L * 0.24]) { wall(a - 2.1, a + 2.1, 0, 4.2, dk(wc, 0.62), 0.05); for (let u = 0.35; u < 4; u += 0.5) wall(a - 2, a + 2, u, u + 0.4, [0.62, 0.64, 0.65], 0.07); }
+        if (q === sd) for (const a of [-L * 0.24, L * 0.24]) { wall(a - 2.1, a + 2.1, 0, 4.2, TRIM, 0.05); for (let u = 0.35; u < 4; u += 0.5) wall(a - 2, a + 2, u, u + 0.4, [0.62, 0.64, 0.65], 0.07); }
       } else {
         const n = Math.max(2, Math.round(L / 2.8));
         for (let k = 0; k < n; k++) { const a = (-0.5 + (k + 0.5) / n) * L;
@@ -215,7 +260,7 @@
   }
 
   // LK.extra: the gorse, the buildings round the paddock and by the pits (OSM outlines, peHisa: white or grey render under dark slate,
-  // the hall in green-grey cladding; the marshals' huts round the lap, white with a band of windows under a flat roof), the horizon;
+  // the hall in cream sheet with green trim, as the halls beside it in the photographs; the marshals' huts round the lap, white with a band of windows under a flat roof), the horizon;
   // before the crowds and the trees, which keep clear of them
   function peExtra(o) {
     const { scen, exclPush, CR, root, out, tex, naCesti } = o, T = API.T, sk = T.def.sk || {}, R = rng(6011), st = { gorse: 0, buildings: 0, huts: 0, fence: 0, far: 0 };
@@ -225,12 +270,21 @@
       let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2));
       if (kind === 4) {   // a marshals' hut: white walls, a band of windows all round, a flat roof with a lip
         const Lh = Math.max(L, 2.4), Wh = Math.max(W, 2.2);
-        box(g, x, y - 0.3, z, Lh, h + 0.3, Wh, rot, [0.93, 0.93, 0.91], [0.32, 0.33, 0.35], true);
-        box(g, x, y + h * 0.5, z, Lh + 0.04, 0.8, Wh + 0.04, rot, [0.22, 0.28, 0.34]);
-        box(g, x, y + h, z, Lh + 0.4, 0.16, Wh + 0.4, rot, [0.86, 0.38, 0.1], [0.3, 0.3, 0.32]);
-        exclPush(x, z, Math.hypot(Lh, Wh) / 2 + 1.5); CR.avoid(x, z, Math.hypot(Lh, Wh) / 2 + 0.5); st.huts++; continue;
+        // (»Videz, 7. krog«: a plain box before: now on a footing, the walls weathered unequally, white posts and a sill round the window band, a door with a step on the side away from the lap, a thinner edge of the roof, a pipe down a corner)
+        const wv = 0.86 + 0.08 * API.NR.n1(x * 9.1, z * 9.1), wl = [0.95 * wv, 0.95 * wv, 0.91 * wv], qh = nrNear(x, z), away = qh.i >= 0 && (T.px[qh.i] - x) * -s + (T.pz[qh.i] - z) * c > 0 ? -1 : 1;
+        const at = (a, d) => [x + a * c - d * s, z + a * s + d * c], bx = (a, d, y0, l, hh, w, col, top) => { const [X, Z] = at(a, d); box(g, X, y + y0, Z, l, hh, w, rot, col, top); };
+        bx(0, 0, -0.3, Lh + 0.2, 0.42, Wh + 0.2, [0.5, 0.49, 0.46]);
+        bx(0, 0, 0.1, Lh, h - 0.1, Wh, wl, [0.32, 0.33, 0.35]);
+        bx(0, 0, 0.12, Lh + 0.02, 0.22, Wh + 0.02, [0.62 * wv, 0.63 * wv, 0.55 * wv]);
+        bx(0, 0, h * 0.48, Lh + 0.04, h * 0.36, Wh + 0.04, [0.2, 0.26, 0.32]);
+        bx(0, 0, h * 0.48 - 0.07, Lh + 0.16, 0.07, Wh + 0.16, [0.9, 0.9, 0.87]);
+        for (const [a, d] of [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5], [0, -0.5], [0, 0.5]]) bx(a * Lh, d * Wh, h * 0.48, 0.13, h * 0.36, 0.13, wl);
+        bx(Lh * 0.22, away * (Wh / 2 + 0.01), 0.12, 0.86, h * 0.82, 0.08, [0.42, 0.46, 0.45]); bx(Lh * 0.22, away * (Wh / 2 + 0.4), -0.1, 1.1, 0.24, 0.7, [0.56, 0.55, 0.52]);
+        bx(Lh / 2 + 0.05, -away * (Wh / 2 - 0.25), 0, 0.09, h, 0.09, [0.4, 0.42, 0.44]);
+        bx(0, 0, h, Lh + 0.36, 0.1, Wh + 0.36, [0.86, 0.38, 0.1], [0.3, 0.3, 0.32]); bx(0, 0, h + 0.1, Lh + 0.16, 0.05, Wh + 0.16, [0.36, 0.36, 0.37], [0.36, 0.36, 0.37]);
+        exclPush(x, z, Math.hypot(Lh, Wh) / 2 + 1.5); CR.avoid(x, z, Math.hypot(Lh, Wh) / 2 + 0.5); st.huts++; if (o.senca) o.senca.push([x, z, Lh / 2 + 0.7, Wh / 2 + 0.7, rot, 1, 0.8]); continue;
       }
-      const wc = kind === 5 ? [0.56, 0.6, 0.56] : WALL[Math.floor(R() * 3)], rc = kind === 5 ? [0.4, 0.43, 0.42] : ROOF[Math.floor(R() * 2)];
+      const wc = kind === 5 ? [0.86, 0.83, 0.72] : WALL[Math.floor(R() * 3)], rc = kind === 5 ? [0.46, 0.44, 0.4] : ROOF[Math.floor(R() * 2)];
       const qn = nrNear(x, z), lx = W > L ? -Math.cos(rot) : -Math.sin(rot), lz = W > L ? -Math.sin(rot) : Math.cos(rot);   // (across the ridge)
       const sd = qn.i >= 0 && (T.px[qn.i] - x) * lx + (T.pz[qn.i] - z) * lz < 0 ? -1 : 1;   // (the side towards the road: the doors)
       peHisa(g, x, z, y, L, W, rot, h, wc, rc, kind === 5, sd);
@@ -262,7 +316,7 @@
   }
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
-    pembrey: { ban: PE_BAN, at: PE_AT, nums: 0, shirts: PE_SHIRTS, smoke: false, camps: 0, seC: [1.06, 1.04, 0.9], gravel: true, noVid: true,
+    pembrey: { tablaZad: true, ban: PE_BAN, at: PE_AT, nums: 0, shirts: PE_SHIRTS, smoke: false, camps: 0, seC: [1.06, 1.04, 0.9], gravel: true, noVid: true,
       curbTex: () => {   // the kerbs red and light blue, as OSM tags them on the circuit (colour=#E0292E;#21BCFF), 1 m blocks as the shared red and white ones
         const c = document.createElement('canvas'); c.width = 32; c.height = 64; const x = c.getContext('2d');
         x.fillStyle = '#e0292e'; x.fillRect(0, 0, 32, 32); x.fillStyle = '#21bcff'; x.fillRect(0, 32, 32, 32);
@@ -276,25 +330,33 @@
         if (inn(2057, PE_L) || inn(0, 117) || inn(286, 402)) return 0;
         if (inn(117, 286) || inn(402, 860)) return 2;
         return undefined; },
-      pitBox: [-140, -10, 1], mow: 0.4, vg: [0.87, 0.88, 0.72], noAds: true, banBlank: true,   // (the garages on the right of the straight; faint mowing stripes on an olive verge; no boards with any content on the walls; banBlank: the banners only in their colours, no words)
-      woods: PE_WOODS, brezStebrov: [[608, 1]], extra: peExtra, pad: pePad, lane: true, fl: { wl: WL }, ck: 2, tableEnkrat: true, air: false,   // (ck: chunks twice as big: from most places much of the short circuit is in view; tableEnkrat: one set of braking boards a corner, not a second beside Track.brakeBoards)
+      pitBox: [-140, -10, 1], mow: 0.4, mowB: 0, vg: [0.87, 0.88, 0.72], noAds: true, banBlank: true,   // (the garages on the right of the straight; faint mowing stripes on an olive verge, none past the barriers: that is rough grazing; no boards with any content on the walls; banBlank: the banners only in their colours, no words)
+      woods: PE_WOODS, brezStebrov: [[608, 1], [935, 1], [1360, 1]], railProfil: true, robKonec: 6, extra: peExtra, pad: pePad, lane: true, fl: { wl: WL }, ck: 2, tableEnkrat: true, air: false,   // (ck: chunks twice as big: from most places much of the short circuit is in view; tableEnkrat: one set of braking boards a corner, not a second beside Track.brakeBoards)
       flags: { stand: [{ wl: 0.7, tm: 0.2, rb: 0.1 }, { wl: 0.6, tm: 0.25, rb: 0.15 }], ga: { wl: 0.65, tm: 0.25, rb: 0.1 }, camp: { wl: 0.8, tm: 0.2 }, pole: 'wl', podium: 'wl' },
       vid: [], poles: [-100, 100, -1], runoff: ['PEMBREY', 'CYMRU', 'WALES'], straight: [-150, 120, -1],
       farm: { wall: [0.93, 0.92, 0.88], roof: [0.26, 0.27, 0.3], end: [0.92, 0.91, 0.87], barn: [0.52, 0.54, 0.52], barnRoof: [0.3, 0.33, 0.31], barnEnd: [0.52, 0.54, 0.52] },   // a white farmhouse under slate, a grey barn under dark sheeting
       tvSkip: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], noPosts: true, recov: [], photo: [0, 5, 9], jets: [[0.83, 0.04, 0.13], [0.95, 0.95, 0.95], [0.0, 0.6, 0.29]],   // (no TV towers and no builder's marshal huts: OSM maps no towers, and its five raceway=marshal_post huts stand where peExtra puts them, 15. 12.)
-      colMod: (P) => (x, z, c) => {   // the coastal plain under the dunes of Pembrey Burrows: thin salt-bitten grass on sand, olive and pale, in lighter and darker patches, bare sand and dry bents here and there, rushes in the wet slacks; the old aprons weathered
+      colMod: (P) => (x, z, c, dd) => {   // the coastal plain under the dunes of Pembrey Burrows: thin salt-bitten grass on sand, olive and pale, in lighter and darker patches, bare sand and dry bents here and there, rushes in the wet slacks; the old aprons weathered
         const n = P.n5(x * 0.55 - 410, z * 0.55 + 260), m = P.n3(x * 1.6 + 90, z * 1.6), k = 0.93 + (n - 0.5) * 0.2 + (m - 0.5) * 0.1;
         c[0] *= k * 1.0; c[1] *= k * 0.94; c[2] *= k * 0.84; { const g = (c[0] + c[1] + c[2]) / 3; c[0] = lerp(c[0], g, 0.25); c[1] = lerp(c[1], g, 0.25); c[2] = lerp(c[2], g, 0.25); }   // (muted, a quarter towards grey)
         { const fm = nrLCf(x, z, 0), dry = sstep(0.52, 0.8, P.n3(x * 0.8 + 340, z * 0.8 - 120)) * 0.6 * fm, wet = sstep(0.64, 0.84, P.n1(x * 1.2 - 60, z * 1.2 + 230)) * 0.4 * fm;
           c[0] = lerp(c[0], c[0] * 1.25 + 0.06, dry); c[1] = lerp(c[1], c[1] * 1.1 + 0.03, dry); c[2] = lerp(c[2], c[2] * 0.85 + 0.02, dry);
           c[0] = lerp(c[0], c[0] * 0.8, wet); c[1] = lerp(c[1], c[1] * 0.9, wet); c[2] = lerp(c[2], c[2] * 0.75, wet); }
+        // past the mown strip by the barriers the rough grazing of the old airfield (photographs, docs/proge/pembrey.md, »Videz, 2. krog«): standing hay and bents,
+        // yellow-green to straw, in broad soft-edged drifts, the damp hollows between them a fresher, darker green
+        // (less of it where the dry patches above have yellowed the grass already)
+        if (dd > 3) { const fm = nrLCf(x, z, 0) * sstep(3, 16, dd), v = P.n2(x * 0.9 + 77, z * 0.9 - 31) * 0.6 + P.n4(x + 19, z + 53) * 0.25 + P.n7(x, z) * 0.15, dry = sstep(0.52, 0.8, P.n3(x * 0.8 + 340, z * 0.8 - 120)) * 0.6, hay = sstep(0.44, 0.62, v) * fm * (1 - 1.5 * dry), lush = sstep(0.42, 0.28, v) * fm;
+          const bent = sstep(0.36, 0.66, P.n7(x * 1.7 + 11, z * 1.7 - 23) * 0.6 + P.n4(x * 1.3 - 70, z * 1.3) * 0.4) * fm * (1 - 0.7 * lush);
+          c[0] *= 1 + 0.36 * hay - 0.18 * lush + 0.34 * bent; c[1] *= 1 + 0.1 * hay - 0.06 * lush + 0.17 * bent; c[2] = c[2] * (1 - 0.16 * lush) * (1 + 0.35 * hay) + 0.15 * hay + 0.06 * bent; }   // (bent: the small dry tussocky spots all over it, »Videz, 6. krog«)
         const f = nrLCf(x, z, 2);   // the fields: pasture, a silage field cut paler
-        if (f > 0) { const cut = sstep(0.55, 0.7, P.n1(x * 0.3 + 900, z * 0.3)), col = cut > 0.5 ? [1.12, 1.1, 0.7] : [0.86, 1.04, 0.74];
+        if (f > 0) { const cut = sstep(0.55, 0.7, P.n1(x * 0.3 + 900, z * 0.3)), col = cut > 0.5 ? [1.0, 1.0, 0.92] : [0.86, 1.0, 0.8];
           c[0] = lerp(c[0], c[0] * col[0], f * 0.8); c[1] = lerp(c[1], c[1] * col[1], f * 0.8); c[2] = lerp(c[2], c[2] * col[2], f * 0.8); }
         const wd = nrLCf(x, z, 1);   // under the pines: the brown litter of needles, moss and grass through it
         if (wd > 0) { const t = wd * (0.42 + (m - 0.5) * 0.5); c[0] = lerp(c[0], 0.33, t); c[1] = lerp(c[1], 0.27, t); c[2] = lerp(c[2], 0.17, t); }
         const a = nrLCf(x, z, 3);   // the paddock and the old aprons: the concrete grey through the grass
         if (a > 0) { const g = 0.5 + (m - 0.5) * 0.1; c[0] = lerp(c[0], g, a * 0.55); c[1] = lerp(c[1], g, a * 0.55); c[2] = lerp(c[2], g * 0.97, a * 0.55); }
+        { const l = c[0] * 0.35 + c[1] * 0.6 + c[2] * 0.05, k2 = l > 1.08 ? (1.08 + (l - 1.08) * 0.4) / l : 1; c[0] *= k2; c[1] *= k2; c[2] *= k2; }   // (no patch glares: where dry, hay and cut field fell together the grass was yellow as rape, »Videz, 7. krog«)
+        c[2] = Math.min(c[2], Math.max(c[0], c[1]) * 0.86);   // (every tint of the land clearly warm: one nearly without a hue the render's winter does not know as grass, seasonCol, and it stayed on the snow as a lilac or grey patch with hard edges)
       } },
   });
   World.keep('NR', 'pembrey');   // (its grids kept between its builds; World.build frees the others')
