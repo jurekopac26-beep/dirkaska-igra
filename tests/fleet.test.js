@@ -283,6 +283,19 @@ const MEAS = {};
     check('durability: ~100 average knocks to a wreck (toughness 1: 100; the frailest 70, the toughest 140, the KOLIBRI 150 and the most of all); a police run\'s knock as it was',
       H.n === 100 && n('rally') === 100 && n('mravlja') === 70 && n('titan') === 140 && Math.abs(n('kolibri') - 150) < 1e-9 && all.every(([id, N, one]) => N >= 70 && N <= 150 + 1e-9 && (id === 'kolibri' || N <= 140) && Math.abs(one - 1) < 1e-9) && C.knockK(pc) === 1 && Object.keys(H.raw).every(id => C.MODELS.some(M => M.id === id) && H.raw[id] > 0.02 && H.raw[id] < 0.2) && C.rawOf({ id: 'ni-ga' }) === H.avg,
       `rally ${n('rally')}, mravlja ${n('mravlja')}, titan ${n('titan')}, kolibri ${n('kolibri').toFixed(1)}; ${Math.min(...all.map(a => a[1])).toFixed(0)}-${Math.max(...all.map(a => a[1])).toFixed(0)} over ${all.length} models; police ${C.knockK(pc)}`);
+    // the same count in the driving physics Nova (question 701-trki-vzdrzljivost = A): its own table of mean knocks (HITS.rawN, HITS.avgN without a
+    // row), only in Realistična (version 6); the classic physics in every version, and Nova in the versions 1-5, by the table they always had, to the last bit
+    const car = (M, phys) => new C.Car(M, { phys }), asEver = (M) => 1 / ((H.raw[M.id] || H.avg) * C.hitsOf(M) * (M.dmgK || 1)), kept = [1, 2, 3, 4, 5, 6].map(cv => { C.setTest({ cv });
+      return C.MODELS.every(M => C.knockK(car(M, 'cs')) === asEver(M)) && (cv === 6 || C.MODELS.every(M => C.knockK(car(M, 'nova')) === asEver(M))); });
+    const nova = C.MODELS.map(M => C.knockK(car(M, 'nova')) * C.rawOf(M, true) * (M.dmgK || 1) * C.hitsOf(M)), pn = car(model('rally'), 'nova'), Z = model('kaze'), heard = []; pn.dmgK = 0.6;   // (Realistična is still on)
+    H.log = (c, amt) => { if (c.m === Z) heard.push(amt); };
+    const [zd] = ((x, y) => { x.dmgMode = y.dmgMode = 2; x.place(0, 0, 0); y.place((Z.len + O.len) / 2 - 0.03, 0, Math.PI); x.vx = 4; y.vx = -4; C.carCollide(x, y); return [x.dmg]; })(car(Z, 'nova'), car(O, 'nova'));
+    H.log = null; C.setTest({ cv: null });
+    const raw = heard.reduce((q, w) => q + w, 0);
+    check('durability in Nova: ~100 average knocks as well, by its own table (Realistična alone); the classic physics in every version and Nova in 1-5 to the last bit as ever; a knock of a race, a police run\'s',
+      kept.every(Boolean) && nova.every(one => Math.abs(one - 1) < 1e-9) && raw > 0.0005 && Math.abs(zd / (raw / (H.rawN.kaze * C.hitsOf(Z))) - 1) < 1e-9 && C.knockK(pn) === 1 &&
+      Object.keys(H.rawN).every(id => C.MODELS.some(M => M.id === id) && H.rawN[id] > 0.01 && H.rawN[id] < 0.2) && C.rawOf({ id: 'ni-ga' }, true) === H.avgN && H.avgN > 0.01 && H.avgN < 0.2,
+      `as ever in 1-6: ${kept.map(k => (k ? 'yes' : 'NO')).join(' ')}; ${nova.length} models in Nova, ${Object.keys(H.rawN).length} rows; kaze: a knock of ${raw.toFixed(4)} costs ${zd.toFixed(5)} (by the classic row ${(raw * asEver(Z) * (Z.dmgK || 1)).toFixed(5)}); police ${C.knockK(pn)}`);
   }
   { // the wreck queue: the most battered zone's parts first; whatever is already off is not queued (a tail hit to 97 %: the rear's parts off at
     // once, then the wheel at the crushed rear corner, then the front's)
