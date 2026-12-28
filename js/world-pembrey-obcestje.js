@@ -251,7 +251,7 @@
   // over the lap's edge; where the mower does not reach, at the barrier's foot, a strip of longer dry grass with tufts. See-through strips
   // on the verge's own rows (rbVerge), one mesh per EDGE_M of the lap; the tufts in the builder's scenery (no new draw call). From the place alone, no draw from the
   // world's random numbers; none by the pit lane, on the links' and side roads' mouths or in the traps
-  const EDGE_M = 234, EARTH = [0.74, 0.7, 0.6], TRAP = [0.84, 0.8, 0.7], STRAW = [0.8, 0.82, 0.56], DAMP = [0.64, 0.59, 0.48], RUT = [0.42, 0.37, 0.29];
+  const EDGE_M = 234, EARTH = [0.74, 0.7, 0.6], TRAP = [0.84, 0.8, 0.7], STRAW = [0.74, 0.73, 0.5], DAMP = [0.64, 0.59, 0.48], RUT = [0.42, 0.37, 0.29];
   function edge(o) {
     const { root, scen, tex, naCesti, excluded } = o, { rbVerge, clamp, lerp, sstep } = A, T = A.T, N = T.N, ds = T.ds, st = { quads: 0, tufts: 0, rushes: 0, ruts: 0, meshes: 0 };
     const wr = (i) => ((i % N) + N) % N, PSD = T.def.pit && T.def.pit[0] < 0 ? -1 : 1, S01 = (sd) => sd > 0 ? 1 : 0;
@@ -313,7 +313,7 @@
       const long = ease([open[h].map((o, i) => o && !isTrap(i) && bar(i, sd) - lapEdge(i, sd) >= 2.2 ? 1 : 0)], 6)[0];   // (fading in and out over 12 m, no end like a cut)
       strip(sd, 0, N, (i) => {
         const o = open[h][i], b = bar(i, sd); if (!o || !long[i] && !long[wr(i - 2)] && !long[wr(i + 2)]) return null;
-        const n = noise(i, sd, 11, 3), m = noise(i, sd, 29, 4), g = sstep(0.24, 0.62, 0.5 * n + 0.5 * m), a = o * Math.min(1, long[i] * (0.5 + n)) * (0.04 + 0.78 * g), wd = 0.25 + 1.15 * g * (0.4 + 0.6 * n) + 0.5 * hash(i, sd + 61);
+        const n = noise(i, sd, 11, 3), m = noise(i, sd, 29, 4), g = sstep(0.24, 0.62, 0.5 * n + 0.5 * m), a = o * Math.min(1, long[i] * (0.5 + n)) * (0.04 + 0.6 * g), wd = 0.25 + 1.0 * g * (0.4 + 0.6 * n) + 0.75 * hash(i, sd + 61);
         return [[b - wd, 0.02, STRAW, 0], [b - wd * 0.5, 0.02, STRAW, a], [b + 0.35, 0.03, STRAW, a]];
       }, 3, 2);
       // 3: the sand: out of the traps past their ends, thinning over 9 m, and as dust over the lap's edge beside them
@@ -380,9 +380,9 @@
     // not a lawn): close together in drifts, a dark foot under dry bents, turned towards the cars as they come; one instanced shape in three sizes and colours, without a shadow
     {
       const G = new A.GB(), R = A.rng(6143), ic0 = [-4, 0.2, 0], up = [0, 1, 0];
-      for (let v = 0; v < 8; v++) { const t = v < 2 ? v - 0.5 : (v - 4.5) / 2.5, u = R(), e = (u - 0.5) * 0.3, bw = v < 2 ? 0.24 : 0.055 + 0.035 * R(), X = e * 1.6 + (v < 2 ? -0.1 : v % 2 ? 0.16 : -0.12), Z = t * 0.4, l = t * (0.1 + 0.32 * R()), hh = v < 2 ? 0.5 : (1 - 0.3 * t * t) * (0.75 + 0.4 * R()), q = 0.85 + 0.3 * R(), hi = v < 2 ? [0.52, 0.5, 0.25] : [0.88 * q, 0.78 * q, 0.44 * q], lo = v < 2 ? [0.17, 0.2, 0.08] : [0.27, 0.28, 0.12];
+      for (let v = 0; v < 8; v++) { const t = v < 2 ? v - 0.5 : (v - 4.5) / 2.5, u = R(), e = (u - 0.5) * 0.3, bw = v < 2 ? 0.24 : 0.055 + 0.035 * R(), X = e * 1.6 + (v < 2 ? -0.1 : v % 2 ? 0.16 : -0.12), Z = t * 0.46, l = t * (0.05 + 0.2 * R()), hh = v < 2 ? 0.58 : (1 - 0.3 * t * t) * (0.75 + 0.4 * R()), q = 0.85 + 0.3 * R(), hi = v < 2 ? [0.52, 0.5, 0.25] : [0.88 * q, 0.78 * q, 0.44 * q], lo = v < 2 ? [0.17, 0.2, 0.08] : [0.27, 0.28, 0.12];
         G.triON([X, -0.06, Z + bw], [X, -0.06, Z - bw], [X + (u - 0.5) * 0.3, hh, Z + l], up, up, up, ic0, lo, lo, hi); }
-      const geo = G.geometry(); geo.computeBoundingSphere(); const ic = new A.IChunks(geo, new THREE.MeshLambertMaterial({ vertexColors: true }), 256);
+      const geo = G.geometry(); geo.computeBoundingSphere(); const mt = new THREE.MeshLambertMaterial({ vertexColors: true }); mt.userData.noVz = true; const ic = new A.IChunks(geo, mt, 256);   // (noVz: leaves, not ground; the blades upright rather than spread like a star, »Videz, 8. krog«)
       for (let s = 0; s < T.len; s += 1) for (const sd of [-1, 1]) {
         const i = T.idx(s), q = R(), o = bar(i, sd) + 3.8 + 30 * q * (0.4 + 0.6 * q), c1 = R(), c2 = R(), c3 = R(), [x, z] = xz(i, sd, o); if (sd === PSD && T.pitAt && (T.pitAt(s) || T.pitLead && T.pitLead(s) >= 0)) continue;
         const cl = A.sstep(0.42, 0.56, A.NR.n4(x * 1.6 + 30, z * 1.6 - 12) * 0.55 + A.NR.n7(x + 7, z) * 0.45); if (c1 > cl) continue;
