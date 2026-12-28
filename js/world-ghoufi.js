@@ -386,8 +386,8 @@
         if (!on) continue; on = false; for (let z = b0; z <= b1 && !on; z += 1) for (let x = a0; x <= a1; x += 1) if (cov(x, z) > 126) { on = true; break; }
         if (!on) continue; const T = [I[k], I[k + 1], I[k + 2]], u = T.map(uv), key = Math.floor(u[0][0] / 260); let c = C.get(key); if (!c) C.set(key, c = { p: [], n: [], c: [], u: [] });
         T.forEach((i, j) => { for (let q = 0; q < 3; q++) { c.p.push(p[i * 3 + q]); c.n.push(nn[i * 3 + q]); c.c.push(cc[i * 3 + q]); } c.u.push(u[j][0], u[j][1]); }); } }
-    let nm = 0; for (const c of C.values()) { const g = new THREE.BufferGeometry(); for (const [k, a, s] of [['position', c.p, 3], ['normal', c.n, 3], ['color', c.c, 3], ['uv', c.u, 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, s));
-      g.addEventListener('dispose', () => FLOOR.t.dispose()); const m = new THREE.Mesh(g, mat); m.name = 'struga'; m.receiveShadow = true; m.customDepthMaterial = new THREE.MeshDepthMaterial(); m.userData.noAO = m.userData.lj = true; m.matrixAutoUpdate = false; m.updateMatrix(); ctx.root.add(m); nm++; }
+    const map = FLOOR.t; let nm = 0; for (const c of C.values()) { const g = new THREE.BufferGeometry(); for (const [k, a, s] of [['position', c.p, 3], ['normal', c.n, 3], ['color', c.c, 3], ['uv', c.u, 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, s));
+      g.addEventListener('dispose', () => map.dispose()); const m = new THREE.Mesh(g, mat); m.name = 'struga'; m.receiveShadow = true; m.customDepthMaterial = new THREE.MeshDepthMaterial(); m.userData.noAO = m.userData.lj = true; m.matrixAutoUpdate = false; m.updateMatrix(); ctx.root.add(m); nm++; }
     return nm;
   }
   function river(ctx, tex) {
@@ -1292,6 +1292,12 @@
     if (sc.isScene && cast.length) { SHADE = { scene: sc, run }; hookScene(sc); }
     return nm;
   }
+  /* The build's own plans, needed only while the world is made: let go at its end, or they keep the whole world alive once the track is left
+     (SKIN.h alone held all of it: 435 MB instead of 199). Each build makes them anew. */
+  function letGo() {
+    SKIN.h = null; VAS.CH = null; VAS.list = []; RL = BQ = BQL = PAD = null; RIMS.length = 0; FOOT = [];
+    FLOOR.plan = FLOOR.t = FLOOR.solid = null; FLOOR.trees = [];
+  }
   function extra(ctx, tex) {
     const { scen, R, exclPush } = ctx, A = World.api, T = A.T, gH = A.vrGround;
     // the road's height and distance near (x, z): the nearest of the track's samples
@@ -1344,6 +1350,7 @@
     if (G0) ctx.root.traverse((o) => { if (!o.isMesh || Array.isArray(o.material) || o.material.transparent) return; const k = String(o.material.customProgramCacheKey()); if (/^(pkGround2-ghoufi(-s)?|ghoufi-rob)-lo$/.test(k)) wideAttr(o.geometry); if (/^(skala|vas|struga|rastje|kamni)$/.test(o.name) || k === 'ghoufi-rob-lo') weld(o.geometry); if (o.material === G0.material) o.renderOrder = 3; else if (k === 'ghoufi-rob-lo') o.renderOrder = 2; else if (o.name === 'vas') o.renderOrder = 4; else if (o.name === 'struga') o.renderOrder = 5; else if (o.name === 'rastje') o.renderOrder = 6; });
     if (G0) ctx.out.ghoufi.along = alongRoad(ctx, (o) => o.material === G0.material || String(o.material.customProgramCacheKey()) === 'ghoufi-rob-lo');
     if (G0) ctx.out.ghoufi.behind = hideBehind(ctx, /^(skala|kamni|vas|struga|rastje|rob-ceste)$/);
+    letGo();
   }
 
   World.ext.ghoufi = (scene, tex, opts) => World.gore.build(scene, tex, opts, {
