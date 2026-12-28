@@ -6,6 +6,7 @@
 //   node tests/champ.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
+const { PROGA } = require('./lib/proga.js');   // the plain test circuit, chosen in one place
 const { DT, seeded } = require('./lib/sim.js');
 
 const C = loadCore();
@@ -20,7 +21,7 @@ check('points per place: 25 18 15 12 10 8 6 4 2 1, then 0', pts.join(' ') === '2
 // an older championship's 12 (kept before there were 19) the first 12 of them
 const CH_AI = 19, keys = C.champKeys(CH_AI);
 Math.random = seeded(5);
-const race = new C.Race(new C.Track(C.TRACKS.find(d => d.id === 'jezero')), { numAI: CH_AI, playerGrid: 12, laps: 1, playerModel: C.MODELS[0], seed: 3, champ: true });
+const race = new C.Race(new C.Track(C.TRACKS.find(d => d.id === PROGA)), { numAI: CH_AI, playerGrid: 12, laps: 1, playerModel: C.MODELS[0], seed: 3, champ: true });
 const ai = race.cars.filter(c => !c.isPlayer);
 check('drivers: the player and 19 AI drivers, all different; an older championship\'s 12 the first of them', keys.length === 20 && new Set(keys).size === 20 && keys[0] === C.PLAYER_KEY && C.champKeys(12).every((k, i) => keys[i] === k), keys.join(', '));
 check("drivers: the race's AI drivers are the championship's (same names, cars and colours)", ai.every((c, k) => c.name === keys[k + 1] && c.m === C.aiDriver(k).model && c.color === C.aiDriver(k).color),

@@ -9,7 +9,7 @@
 // Igre ne spreminja; izpiše tabelo (najpočasnejše prve), --out zapiše JSON po vsaki progi (če datoteka obstaja, izmerjene proge
 // preskoči in nadaljuje); če se brskalnik sesuje, ga zažene znova.
 import fs from 'node:fs';
-import { serve, launch, openGame, startTrack, trackIds } from '../tests/browser/lib.mjs';
+import { serve, launch, openGame, startTrack, trackIds, PROGA, DRUGA } from '../tests/browser/lib.mjs';
 
 const argv = process.argv.slice(2), arg = (k, d) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : d; };
 const CPU = +arg('--cpu', 4), NET = arg('--net', 'slow4g'), SAMO = arg('--samo', ''), OUT = arg('--out', ''), FROM = arg('--from', '');
@@ -29,7 +29,7 @@ const srv = await serve(); let browser = await launch(['--disable-accelerated-2d
 const out = { when: new Date().toISOString(), cpu: CPU, net: NET, chromium: browser.version(), tracks: [] };
 if (OUT && fs.existsSync(OUT)) out.tracks = JSON.parse(fs.readFileSync(OUT, 'utf8')).tracks.filter(r => !r.err);
 const done = new Set(out.tracks.map(r => r.id));
-const phone = { width: 844, height: 390 }, settings = { track: 'jezero', quality: 'normal', detail: 'med', shadows: 1, camera: 'chase' };
+const phone = { width: 844, height: 390 }, settings = { track: PROGA, quality: 'normal', detail: 'med', shadows: 1, camera: 'chase' };
 let ids;
 { const { ctx, page } = await openGame(browser, srv.base + '/index.html', settings, phone, { touch: true, context: { isMobile: true } }); ids = await trackIds(page); await ctx.close(); }
 if (SAMO) ids = SAMO.split(',');
@@ -37,7 +37,7 @@ console.log(`${ids.length} prog, CPU ${CPU}×, omrežje ${NET}`);
 for (const id of ids) {
   if (done.has(id)) continue;
   if (!browser.isConnected()) browser = await launch(['--disable-accelerated-2d-canvas']);
-  const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', Object.assign({}, settings, { track: id === 'jezero' ? 'toskana' : 'jezero' }), phone, { touch: true, context: { isMobile: true } });
+  const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', Object.assign({}, settings, { track: id === PROGA ? DRUGA : PROGA }), phone, { touch: true, context: { isMobile: true } });
   const row = { id };
   try {
     await page.waitForFunction(() => window.__game && window.__game.screen && typeof World !== 'undefined' && typeof Render !== 'undefined', null, { timeout: 180000 });
