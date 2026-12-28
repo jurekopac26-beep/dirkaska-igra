@@ -18,12 +18,17 @@ try {
       const mul = (...c) => [0, 1, 2].map(i => c.reduce((p, q) => p * q[i], 1)), mat = (m) => [m.color.r, m.color.g, m.color.b];
       // (the far picture's trunk: its lowest eighth)
       const trunk = (v) => { const t = v.tex.image, s = [0, 0, 0]; let n = 0; for (let y = 0; y < t.height / 8; y++) for (let x = 0; x < t.width; x++) { const i = (y * t.width + x) * 4; if (t.data[i + 3] < 200) continue; n++; for (let k = 0; k < 3; k++) s[k] += (t.data[i + k] / 255) ** 2; } return n ? s.map(x => x / n) : null; };
-      const look = () => V.map(v => { const p = plants(v), f = v.geo.attributes.color, d = trunk(v); return { v: v.v, near: mul(avg(v.near.attributes.color.array), p, mat(v.matN)), trunk: d && mul(d, [f.getX(0), f.getY(0), f.getZ(0)], p, mat(v.mat)) }; });
+      // (the near plant's bark: the vertices in the bark's cell of the leaves' picture; its trunk takes only the plant's lightness, not its leaves' tint. As drawn on the mean plant and, green : red, on the greenest tenth of the plants)
+      const bark = (v, p) => { const c = v.near.attributes.color, u = v.near.attributes.uv, s = [0, 0, 0]; let n = 0; for (let i = 0; i < c.count; i++) { if (Math.abs(u.getX(i) - 0.625) > 0.125 || Math.abs(u.getY(i) - 0.625) > 0.125) continue; n++; s[0] += c.getX(i); s[1] += c.getY(i); s[2] += c.getZ(i); }
+        if (!n) return null; const D = v.deblo && v.deblo.value, on = (q) => { const L = 0.3 * q[0] + 0.59 * q[1] + 0.11 * q[2]; return mul(s.map(x => x / n), D && D.w ? [L * D.x, L * D.y, L * D.z] : q, mat(v.matN)); }, g = [];
+        for (const k of v.kosi) { const a = k.im.instanceColor && k.im.instanceColor.array; if (a) for (let i = 0; i < a.length; i += 3) { const q = on([a[i], a[i + 1], a[i + 2]]); g.push(q[1] / q[0]); } }
+        return { c: on(p), green: g.sort((x, y) => x - y)[Math.floor(g.length * 0.9)] || 0 }; };
+      const look = () => V.map(v => { const p = plants(v), f = v.geo.attributes.color, d = trunk(v); return { v: v.v, bark: bark(v, p), stem: !!(v.deblo && !v.deblo.value.w), near: mul(avg(v.near.attributes.color.array), p, mat(v.matN)), trunk: d && mul(d, [f.getX(0), f.getY(0), f.getZ(0)], p, mat(v.mat)) }; });
       const sum = () => V.map(v => [v.near.attributes.color.array, v.near.index.array, v.near.attributes.kot.array, v.geo.attributes.color.array, v.tex.image.data, ...v.kosi.map(k => k.im.instanceColor ? k.im.instanceColor.array : [])].map(a => { let h = 7; for (let i = 0; i < a.length; i++) h = (h * 31 + Math.round(a[i] * 1e5)) | 0; return h; }).join());
       const o = {}, to = (s) => Render.setAtmos({ season: s, tod: 'day' }); o.summer = look(); const before = sum(); to('autumn'); o.autumn = look(); to('winter'); o.winter = look(); to('summer'); const after = sum();
       o.same = before.every((q, i) => q === after[i]); return o;
     });
-    if (process.argv.includes('--izpis')) for (const s of ['summer', 'autumn', 'winter']) console.log(s, r[s].map(q => `${q.v} ${q.near.map(x => x.toFixed(2)).join('/')} ${q.trunk ? q.trunk.map(x => x.toFixed(2)).join('/') : '-'}`).join(' | '));
+    if (process.argv.includes('--izpis')) for (const s of ['summer', 'autumn', 'winter']) console.log(s, r[s].map(q => `${q.v} ${q.near.map(x => x.toFixed(2)).join('/')} ${q.trunk ? q.trunk.map(x => x.toFixed(2)).join('/') : '-'} bark ${q.bark ? q.bark.c.map(x => x.toFixed(2)).join('/') + ' ' + q.bark.green.toFixed(2) : '-'}`).join(' | '));
     T.check(id + ': no errors', !errors.length, errors.slice(0, 3).join(' '));
     T.check(id + ': summer again as built', r.same);
     // (the crowns' own shadow, a silhouette, lets the sun through as the other plants' do: js/render-senca.js, leaves)
@@ -37,6 +42,8 @@ try {
     // (a birch's bark is white and its leaves green, also where the old bark had a green tint: Spa)
     const br = list(r.summer, q => q.v === 'breza' && (q.near[2] > 0.65 * q.near[1] || !q.trunk || q.trunk[0] + q.trunk[1] + q.trunk[2] < 0.3));
     T.check(id + ': summer, birches green with a white trunk', !br, br);
+    // (near by every trunk brown or grey, a birch's white, in summer and autumn, whatever its plant's leaves; a green stem, a bamboo's, stays green)
+    for (const t of ['summer', 'autumn']) { const g = r[t].filter(q => q.bark && !q.stem && (q.bark.green > 1.04 || q.v === 'breza' && Math.min(...q.bark.c) < 0.85 * Math.max(...q.bark.c))).map(q => `${q.v} ${q.bark.c.map(x => x.toFixed(2)).join('/')} ${q.bark.green.toFixed(2)}`).join(', '); T.check(`${id}: ${t} near by, no trunk in its leaves' colour`, !g, g); }
     const w = list(r.winter, q => Math.max(...q.near) > 1.1 || tint(q.near, 0.75, 1.1)), red = (c) => Math.max(c[0], c[2]) / c[1],
       // (a trunk may be as red as in summer: the bark of a Scots pine is orange)
       trunks = (a, hi) => list(a.filter((q, i) => q.trunk && red(q.trunk) > Math.max(hi, 1.1 * red(r.summer[i].trunk))), () => true), wt = trunks(r.winter, 1.6), at = trunks(r.autumn, 2.2);

@@ -178,8 +178,8 @@
     v(x, y, z, nr, c, u, v, s, b) { if (c === 'gosto') v *= 0.42; const r = CI[c], P = 0.012, B = b || this.m.list; this.p.push(x, y, z); this.n.push(nr[0], nr[1], nr[2]); this.u.push(((r % 4) + P + (1 - 2 * P) * u) / 4, (((r / 4) | 0) + P + (1 - 2 * P) * v) / 4); this.c.push(B[0] * s, B[1] * s, B[2] * s); this.o.push(0, 0, 0); return this.p.length / 3 - 1; }
     q(a, b, c, d) { this.i.push(a, b, c, a, c, d); }
     // listna ploskev: središče, pol-vektorja (a po u, b po v), smer osvetlitve n, svetlost spodaj/zgoraj
-    pl(c, x, y, z, a, b, n, s0, s1) { this.dvo = true;
-      const k = [[-1, -1, 0, 0], [1, -1, 1, 0], [1, 1, 1, 1], [-1, 1, 0, 1]].map(([i, j, u, v]) => { const dx = a[0] * i + b[0] * j, dy = a[1] * i + b[1] * j, dz = a[2] * i + b[2] * j, l = Math.hypot(dx, dy, dz) || 1; return this.v(x + dx, y + dy, z + dz, nor(n[0] + dx / l * 0.45, n[1] + dy / l * 0.45, n[2] + dz / l * 0.45), c, u, v, j < 0 ? s0 : s1); });
+    pl(c, x, y, z, a, b, n, s0, s1, B) { this.dvo = true;
+      const k = [[-1, -1, 0, 0], [1, -1, 1, 0], [1, 1, 1, 1], [-1, 1, 0, 1]].map(([i, j, u, v]) => { const dx = a[0] * i + b[0] * j, dy = a[1] * i + b[1] * j, dz = a[2] * i + b[2] * j, l = Math.hypot(dx, dy, dz) || 1; return this.v(x + dx, y + dy, z + dz, nor(n[0] + dx / l * 0.45, n[1] + dy / l * 0.45, n[2] + dz / l * 0.45), c, u, v, j < 0 ? s0 : s1, B); });
       this.q(k[0], k[1], k[2], k[3]);
     }
     // šop, obrnjen h kameri (v pogonu in na sliki enako): središče, pol stranice g, zasuk slike q, nagib iz ravnine zaslona nx in ny, smer osvetlitve n
@@ -296,8 +296,17 @@
     }
   };
   const zvon = (a, b) => t => Math.sin(PI * (a + (b - a) * t));
+  // breza: belo lubje s temnimi vodoravnimi zarezami in razbrazdanim temnim dnom (ploskvice tik nad deblom, po dva trikotnika)
+  const zareze = (L, m, P, f, d) => {
+    const H = m.H, r = rng(77), T = [0.09, 0.07, 0.06], vrh = Math.min(f * 1.5, H * 0.5); for (let j = 0; j < 18; j++) L.c[j] = T[j % 3] * 1.6;   // (prvi obroč debla)
+    for (let k = 0; k < P.zareze; k++) {
+      const y = 0.03 * H + (vrh - 0.03 * H) * (k + 0.2 + 0.6 * r()) / P.zareze, a = k * ZK, C = Math.cos(a), S = Math.sin(a), o = d(y), t = y / (0.94 * H), q = P.d * H * 1.06 * (t < 0.12 ? mes(1.35, 0.95, t / 0.12) : mes(0.95, 0.68, (t - 0.12) / 0.43)), w = q * mes(0.65, 0.95, r()), h = q * mes(0.3, 0.75, r());
+      L.pl('skorja', o[0] + C * q, y, o[2] + S * q, [0, h, 0], [-S * w, 0, C * w], [C, 0.12, S], 1, 1, T);
+    }
+  };
   const visece = (L, r, m, P) => {   // breza, evkalipt: svetlo deblo, listje visi v zavesah z vej
     const { H, R } = m, f = Math.max(m.foot, P.f * H), d = deblo(L, m, P.d, H * 0.94, 5, r, P.nag);
+    if (P.zareze) zareze(L, m, P, f, d);
     for (let k = 0; k < P.n; k++) {
       const t = (k + 0.5) / P.n, a = k * ZK + r() * 0.5, y = mes(f + (H - f) * 0.1, H * 0.9, t), g = R * P.g * (1 - 0.25 * t), q = Math.max(0, R * P.obl(t) - g * 0.7) * (0.65 + 0.45 * r()), o = d(y), x = o[0] + Math.cos(a) * q, z = o[2] + Math.sin(a) * q;
       if (k % 2 === 0) veja(L, d(Math.max(f * 0.8, y - q * 0.7)), [x, y + g * 0.2, z], P.d * 0.35 * H, 0.0025 * H, 0.9);
@@ -333,7 +342,7 @@
     tropsko: (L, r, m) => listavec(L, r, m, { f: 0.36, rez: [6, 3], y0: 0.1, y1: 0.66, oz: 0.56, g: 0.5, h: 0.8, p: 8, vel: 0.72, d: 0.02, s0: 0.44, s1: 0.86 }),
     velikan: (L, r, m) => listavec(L, r, m, { f: 0.56, rez: [7, 3], y0: 0.1, y1: 0.7, oz: 0.55, g: 0.42, h: 0.8, p: 7, vel: 0.72, d: 0.026, s0: 0.46, jedro: 0.62 }),
     topol: (L, r, m) => listavec(L, r, m, { f: 0.1, rez: [2, 3, 2, 2, 2], y0: 0, y1: 0.9, oz: 0.5, g: 0.8, h: 1.35, p: 6, vel: 0.8, d: 0.016, jedro: 0.5 }),
-    breza: (L, r, m) => visece(L, r, m, { f: 0.26, n: 14, g: 0.46, h: 1.05, p: 3, obl: zvon(0.3, 0.92), d: 0.011, nag: 0.05, cel: 'breza' }),
+    breza: (L, r, m) => { const b = Math.max(...m.lub) * 1.4; m.lub = [b, b * 0.985, b * 0.94]; visece(L, r, m, { f: 0.26, n: 14, g: 0.46, h: 1.05, p: 3, obl: zvon(0.3, 0.92), d: 0.011, nag: 0.05, cel: 'breza', zareze: 13 }); },
     evkalipt: (L, r, m) => visece(L, r, m, { f: 0.42, n: 11, g: 0.5, h: 0.72, p: 4, obl: zvon(0.34, 0.8), d: 0.018, nag: 0.14, cel: 'evkalipt' }),
     cipresa: (L, r, m) => {
       const { H, R } = m, f = Math.min(m.foot, 0.07 * H), P = t => (t < 0.3 ? mes(0.66, 1, t / 0.3) : Math.pow(Math.max(0, 1 - (t - 0.3) / 0.7), 0.6)), y = t => mes(f, H, t);
@@ -345,7 +354,7 @@
     },
     palma: (L, r, m) => { const { H, R } = m, l = Math.min(R * 1.14, H * 0.6), v = H - l * 0.44, x = 0.09 * H, T = [0, 0.3, 0.65, 1].map(t => [x * (t * t - t * 0.4), v * t, 0]);
       L.cev(T, [0.021 * H, 0.0135 * H, 0.012 * H, 0.0125 * H], 6, null, 0.78, 1, 'skorja'); listi(L, r, m, { n: 18, l, gor: 1.2, dol: -0.42, lok: 1.25, sir: 0.2, cel: 'palma', zv: 0.5, sek: 4, kr: 0.72 }, T[3]); },
-    banana: (L, r, m) => { const { H, R } = m;   // (trije zeleni steblaji, široki povešeni listi)
+    banana: (L, r, m) => { const { H, R } = m; m.lub = m.list.slice();   // (trije zeleni steblaji, kot v naravi, široki povešeni listi)
       for (let k = 0; k < 3; k++) { const a = k / 3 * TAU + r() * 0.6, q = R * 0.26, h = H * (0.58 - 0.1 * k), x = Math.cos(a) * q, z = Math.sin(a) * q;
         L.cev([[x * 0.7, 0, z * 0.7], [x, h, z]], [0.036 * H, 0.02 * H], 5, m.list, 0.86, 1.1, 'skorja');
         listi(L, r, m, { n: 6, l: Math.min(R * 0.86, H * 0.6), gor: 1.3, dol: 0.1, lok: 1.05, sir: 0.46, cel: 'agava', zv: -0.25, sek: 3, kr: 0.8, s0: 0.66, st: 1 }, [x, h * 0.97, z]); } },
