@@ -4,7 +4,8 @@
 // next lap then) and never in on the last lap (a stop with less than 0.6 of a lap to race after it); at most three AI cars on their way in or
 // in the lane, the others a lap later; after the stop out of the box only with the lane clear behind it (a safe release). Races as the game
 // sets them up (tyres, compounds, failures, flags, characters, slipstream, the team radio): every rival that stops is repaired, none is
-// rescued on its way in or in the lane, everybody to the line.
+// rescued on its way in or in the lane (of six damaged at once one may be, if another car knocks it off on its way in: it comes in a lap later),
+// everybody to the line.
 //   node tests/aipits.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
@@ -17,21 +18,28 @@ const f2 = (x) => (Number.isFinite(x) ? x.toFixed(2) : String(x));
 
 // a race (the player on the autopilot at the back) to its end or until stop(r, t); ev(r, t) before each step (the test's damage). Per car:
 // its stops ({ lap, dmg at the way in, t, out: its damage leaving the lane }), the first moment it was told to come in (want: { t, dist, dmg }),
-// rescues on its way in or in the lane; the most AI cars in for a stop at once. The releases from the boxes: each AI car pulling out of its
-// box after the stop (from standing to 2 m/s there), held: the steps one stood there ready while a car came down the lane, and the releases
-// into one (a car in the lane beside it or less than ~2.5 s behind it)
+// rescues on its way in or in the lane (pitR); the most AI cars in for a stop at once. The releases from the boxes: each AI car pulling out of
+// its box after the stop (from standing to 2 m/s there), held: the steps one stood there ready while a car came down the lane, and the releases
+// into one (a car in the lane beside it or less than ~2.5 s behind it).
+// off: of pitR, the laps on which ANOTHER CAR knocked it off on its way in (the game then has it in a lap later): hit at over 5 m/s while it went
+// along the road (under 60° to it), across the road within 2 s of that, and from then on not going along it again (under 45° at over 5 m/s)
+// until it was rescued before the way in, or out of the lane again. Measured in all 26 such races of 480 (section 3 with seeds 1 to 240, before
+// #2374 and since): hit at 8 to 21 m/s, turned to 71 to 180°, rescued 5 to 12 s later (one out of the lane again after 2 s), never going along
+// the road in between. A car that goes off by itself does not count, nor one that is only hit once it stands there
 const lane = (r, c, sp) => r.cars.find(o => { const g = c.dist - o.dist; return o !== c && o.inPit && (sp ? sp.get(o) || 0 : o.speed) > 2 && g > -(o.m.len + c.m.len) * 0.5 && g < 8 + o.speed * 2.5; });
 function race(tid, opts, ev, stop) {
   const T = new C.Track(C.TRACKS.find(d => d.id === tid)), orig = Math.random; Math.random = seeded(7);
   try {
     const r = new C.Race(T, Object.assign({ numAI: 12, playerGrid: 13, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 5, difficulty: 1, damage: 2, tyres: true, compounds: true, launch: false }, opts));
-    r.start(); const P = r.player, st = new Map(r.cars.map(c => [c, { stops: [], want: null, lane: false, pitR: 0 }]));
-    const resc = r.rescue.bind(r); r.rescue = (c) => { if (c.pitWant || c.inPit) st.get(c).pitR++; return resc(c); };
+    r.start(); const P = r.player, st = new Map(r.cars.map(c => [c, { stops: [], want: null, lane: false, pitR: 0, off: [], al: 1, hit: -99, knocked: false }]));
+    const cut = (c, s) => { s.pitR++; if (s.knocked) s.off.push(c.lap); };
+    const resc = r.rescue.bind(r); r.rescue = (c, jam) => { const s = st.get(c); if (c.inPit) s.pitR++; else if (c.pitWant) cut(c, s); return resc(c, jam); };
     let t = 0, k = 0, maxIn = 0; const rel = { n: 0, held: 0, into: [] }, v0 = new Map(), sp0 = new Map();   // (sp0: every car's speed before the step: what Core went by when it let the car out)
     while (t < 1800 && !r.cars.every(c => c.finished || r.isOut(c)) && !(stop && stop(r, t))) {
       Math.random = seeded(5000 + (++k));
       if (ev) ev(r, t);
       if (P.stuckT > 3 || P.wrongT > 3) r.rescue(P);
+      for (const c of r.cars) c.hitCar = 0;   // (this step's contact only, as in the game)
       C.aiControl(P, r, DT); r.step(DT); t += DT;
       let nIn = 0;
       for (const c of r.cars) {
@@ -39,8 +47,12 @@ function race(tid, opts, ev, stop) {
         if (c.pitWant || c.inPit) nIn++;
         if (c.pitWant && !s.want) s.want = { t, dist: c.dist, dmg: c.dmg };
         if (c.inPit && !s.lane) s.stops.push({ lap: c.lap, dmg: c.dmg, t, out: null });
-        if (!c.inPit && s.lane) s.stops[s.stops.length - 1].out = c.dmg;
+        if (!c.inPit && s.lane) { if (s.knocked) { s.stops.pop(); cut(c, s); } else s.stops[s.stops.length - 1].out = c.dmg; }
         s.lane = c.inPit;
+        const al = Math.cos(c.h - T.hd[c.q.i]);
+        if (c.hitCar > 5 && s.al > 0.5) s.hit = t;
+        if (al < 0.5 && t - s.hit < 2) s.knocked = true; else if (al > 0.7 && c.speed > 5) s.knocked = false;
+        s.al = al;
         const atBox = c.inPit && c.pitDone && Math.abs(r.track.boxX(c.q.s, r._boxD(c))) < 5;
         if (atBox && c.speed < 0.1 && lane(r, c)) rel.held++;
         if (atBox && (v0.get(c) || 0) < 2 && c.speed >= 2) { rel.n++; const o = lane(r, c, sp0); if (o) rel.into.push(`${c.name} into ${o.name}`); }
@@ -96,18 +108,22 @@ const dE = (T, c) => (((T.startS + T.def.pit[1] - c.q.s) % T.len) + T.len) % T.l
 
 // 3. six cars badly damaged at once (Crystal Palace, 4 laps): the lane full at the end of the lap (three in: the first of them, with any
 // the race itself damaged badly enough), the others once it has room, a lap or two later; never more than three on their way in or in the
-// lane; each repaired (in again only if the race damages it badly once more); everybody to the line; out of the boxes by a safe release
+// lane; each repaired (in again only if the race damages it badly once more); everybody to the line; out of the boxes by a safe release.
+// Slow cars among the field on this narrow road: in about one race of twenty (seeds 1 to 240: in 14, before #2374 in 12) another car knocks one
+// of them off just before the way in; since the rivals' steering pulls too (#2374) this race, seed 5, is one of those. The game puts that car
+// back and has it in a lap later: at most one such car, then one fewer at the end of the lap, and it is repaired like the others
 {
   let hit = false;
   const G = [2, 3, 4, 5, 6, 7];
   const R = race('cpalace', { laps: 4 }, (r) => { const lead = r.order && r.order[0]; if (!hit && r.state === 'racing' && lead && lead.lap === 1 && lead.dist > r.track.len * 0.3) { hit = true; for (const g of G) byGrid(r, g).dmg = 0.8; } });
   const S = G.map(g => R.st.get(byGrid(R.r, g))), laps = S.map(x => x.stops.length ? String(x.stops[0].lap) : '-'), again = S.flatMap(x => x.stops.slice(1));
   const first = R.r.cars.filter(c => !c.isPlayer && R.st.get(c).stops.some(p => p.lap === 1)), more = first.filter(c => !G.includes(c.grid)).map(c => c.name);
-  check('six damaged at once: never more than three AI cars on their way in or in the lane; three in at the end of the lap (the six first, with any the race damaged itself), the others a lap or two later',
-    hit && R.maxIn <= 3 && first.length === 3 && laps.filter(l => l === '1').length === 3 - more.length && laps.filter(l => l === '2' || l === '3').length === 3 + more.length,
-    `at most ${R.maxIn} at once; laps of the six's stops ${laps.join(', ')}${more.length ? '; in at the end of the first lap too: ' + more.join(', ') : ''}`);
-  check('... each repaired by that stop (in again only when the race damaged it badly once more); everybody to the line, nobody rescued on the way in or in the lane',
-    S.every(x => x.stops.length >= 1 && x.stops[0].out < 0.05) && again.every(p => p.dmg > 0.4) && R.fin === R.r.cars.length && [...R.st.values()].every(x => !x.pitR),
+  const off = R.r.cars.flatMap(c => R.st.get(c).off.map(lap => ({ name: c.name, lap }))), off1 = off.filter(x => x.lap === 1).length, in1 = first.length - more.length;
+  check('six damaged at once: three AI cars at once on their way in or in the lane, never more; three in at the end of the lap (the six first, with any the race damaged itself; one fewer if another car knocked one off on its way in), the others a lap or two later',
+    hit && R.maxIn === 3 && off.length <= 1 && first.length <= 3 && first.length >= 3 - off1 && laps.filter(l => l === '1').length === in1 && laps.filter(l => l === '2' || l === '3').length === 6 - in1,
+    `at most ${R.maxIn} at once; laps of the six's stops ${laps.join(', ')}${more.length ? '; in at the end of the first lap too: ' + more.join(', ') : ''}${off.length ? '; knocked off on the way in: ' + off.map(x => `${x.name} on lap ${x.lap}`).join(', ') : ''}`);
+  check('... each repaired by that stop, the one knocked off too (in again only when the race damaged it badly once more); everybody to the line, nobody else rescued on the way in or in the lane',
+    S.every(x => x.stops.length >= 1 && x.stops[0].out < 0.05) && again.every(p => p.dmg > 0.4) && R.fin === R.r.cars.length && [...R.st.values()].every(x => x.pitR === x.off.length),
     `${R.fin}/${R.r.cars.length} at the line${again.length ? '; in again at ' + again.map(p => f2(p.dmg)).join(', ') : ''}`);
   check('... a safe release: each pulls out of its box after the stop only with no car coming down the lane beside it or less than ~2.5 s behind it (waiting in the box till it has passed)',
     R.rel.n >= 6 && !R.rel.into.length, `${R.rel.n} releases, ${(R.rel.held * DT).toFixed(1)} s held in all${R.rel.into.length ? '; INTO A CAR: ' + R.rel.into.join(', ') : ''}`);
