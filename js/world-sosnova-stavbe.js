@@ -27,7 +27,8 @@
   const { nrGround, nrNear } = A;
 
   const GREY = [0.86, 0.83, 0.78], CREAM = [0.98, 0.91, 0.77], RENDER = [0.94, 0.89, 0.81], WHITE = [1.02, 0.98, 0.92], SHEET = [0.72, 0.75, 0.76];
-  const DARK = [0.34, 0.35, 0.37], FLAT = [0.42, 0.42, 0.43], ROOF = [1.12, 1.12, 1.1], RUST = [0.5, 0.31, 0.25], GLASS = [0.26, 0.34, 0.42], DOOR = [0.48, 0.5, 0.52], BLUE = [0.2, 0.36, 0.6];
+  /* the roofs' colours: Sentinel-2 L2A, the median of 13 clear August days 2023-2025 (Contains modified Copernicus Sentinel data 2023-2025): the three halls and the pit row light, the hall of the west dark brown */
+  const DARK = [0.46, 0.38, 0.32], FLAT = [0.42, 0.42, 0.43], ROOF = [1.12, 1.12, 1.1], RUST = [0.5, 0.31, 0.25], GLASS = [0.26, 0.34, 0.42], DOOR = [0.48, 0.5, 0.52], BLUE = [0.2, 0.36, 0.6];
   /* at: the centre in sk.bld (matched to the nearest one, moved along with it); w, r: the walls, the roof; then either
      f: a flat roof's height over the outline p (x, z, ...), st: its storeys, d: garage doors to the circuit; or
      s: halls, each [ax, az, bx, bz, W, side, roof]: from the base edge a-b across W to its right (side 1) or left (-1), roof = [v, height, ...]
@@ -36,10 +37,10 @@
     { at: [-92, 72.2], w: GREY, r: DARK, s: [
       [-103.6, 83.8, -101.5, 67.5, 20.1, 1, [0, 8.8, 3, 9.6, 6.5, 10.3, 8, 10.3, 20.1, 6.4], 1],
       [-101.5, 67.5, -100.3, 57.9, 7.5, 1, [0, 8.9, 3, 9.7, 6.5, 10.4, 7.5, 10.4], 2]] },
-    { at: [-41.9, 85.4], w: CREAM, r: DARK, s: [[-55.6, 92.6, -52.3, 73.9, 24.4, 1, [0, 5.8, 6.5, 6.9, 13.5, 6.2, 20, 7, 24.4, 6.2], 2]] },
-    { at: [-43.6, 107.6], own: true, w: CREAM, r: DARK, s: [[-58.5, 123.7, -54.35, 93.1, 25.1, 1, [0, 5.9, 6.5, 7, 12.5, 6.2, 18.5, 7, 25.1, 5.9], 1]] },
+    { at: [-41.9, 85.4], w: CREAM, r: ROOF, s: [[-55.6, 92.6, -52.3, 73.9, 24.4, 1, [0, 5.8, 6.5, 6.9, 13.5, 6.2, 20, 7, 24.4, 6.2], 2]] },
+    { at: [-43.6, 107.6], own: true, w: CREAM, r: ROOF, s: [[-58.5, 123.7, -54.35, 93.1, 25.1, 1, [0, 5.9, 6.5, 7, 12.5, 6.2, 18.5, 7, 25.1, 5.9], 1]] },
     { at: [-130.6, 101.1], own: true, w: SHEET, r: RUST, s: [[-154.4, 111.5, -105, 106.1, 15.5, -1, [0, 4.9, 7.7, 6.1, 15.5, 4.8], 3]] },
-    { at: [157.8, -85.7], w: SHEET, r: DARK, s: [[134.9, -98.2, 166.2, -61.2, 18.7, -1, [0, 2.8, 4.2, 3.7, 7.6, 5.7, 12.5, 6.4, 18.7, 5.5], 3]] },
+    { at: [157.8, -85.7], w: SHEET, r: ROOF, s: [[134.9, -98.2, 166.2, -61.2, 18.7, -1, [0, 2.8, 4.2, 3.7, 7.6, 5.7, 12.5, 6.4, 18.7, 5.5], 3]] },
     { at: [27.9, 21.1], w: WHITE, r: FLAT, f: 9.3, st: 3, p: [23.9, 19.3, 30.5, 20, 26.6, 25.3] },
     { at: [182.3, -59.3], w: CREAM, r: FLAT, f: 7.1, st: 2, p: [175.4, -58.2, 184.7, -65.9, 189.2, -60.3, 179.9, -52.7] },
     { at: [120.3, 32.1], w: RENDER, r: ROOF, f: 8.1, st: 2, d: true, p: [105.6, 27.4, 135.6, 31.2, 134.9, 36.7, 104.9, 32.9] },

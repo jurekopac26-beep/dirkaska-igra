@@ -334,29 +334,30 @@
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n#if __VERSION__ >= 300\n#define SO_TG(s, p, x, y) textureGrad(s, p, x, y)\n#else\n#define SO_TG(s, p, x, y) texture2D(s, p)\n#endif\nuniform sampler2D uSoN, uSoB, uSoZ, uSoG; uniform float uSoM;\nvarying vec2 vSoW; varying float vSoD; varying vec3 vSoV;').replace('#include <color_fragment>', '#include <color_fragment>\n' + frag);
   };
   /* the ground: the patches, the straw, the worn soil and the woods' floor, of one noise, one sward and the woods' map (NIZKA: niz, the soil without its own picture) */
-  /* the mown meadow: paler stubble, straw left lying, the swaths 3 m wide laid to and fro (the grass bent away from you light, towards you dark); two directions, one to each parcel (soKosnja). SO_ROB: sand showing at the woods' edge */
+  /* the mown meadow, the farmed one east of the circuit's fence only: the swaths 3 m wide laid to and fro (the grass bent away from you light, towards you dark), faint and green, as from above in August (Sentinel-2). SO_ROB: sand showing at the woods' edge */
   const SO_KOS = `if (gm.g > 0.01) {
-        float ko = (gm.b > 0.5 ? dot(vSoW, vec2(-0.01509, 0.16598)) : dot(vSoW, vec2(0.12675, -0.10820))) + nB.b * 0.16, pa = abs(fract(ko) - 0.5) * 4.0 - 1.0, ks = gm.g * gg;
-        cg = mix(cg, vec3(lum) * vec3(1.41, 1.29, 0.76) * (1.13 + 0.17 * clamp(pa * 4.0, -1.0, 1.0) + clamp(pa * 8.0 - 7.0, 0.0, 1.0) * (0.06 + 0.2 * b1.g)), ks * 0.7);
+        float pa = abs(fract(dot(vSoW, vec2(0.12675, -0.10820)) + nB.b * 0.16) - 0.5) * 4.0 - 1.0;
+        cg = mix(cg, vec3(lum) * vec3(1.12, 1.27, 0.72) * (1.06 + 0.07 * clamp(pa * 4.0, -1.0, 1.0) + clamp(pa * 8.0 - 7.0, 0.0, 1.0) * (0.04 + 0.12 * b1.g)), gm.g * gg * 0.6);
       }`, SO_ROB = '0.62 * clamp(gm.r * (0.52 - gm.r) * 24.0 - 0.35, 0.0, 1.0) * clamp(nB.g * 5.5 - 2.2, 0.0, 1.0) * gg';
   // what of the ground's colour the mesh carries anyway, worked out at its corners and not at every point of the picture: the grass a little drier than the shared green, how green it is (a), how worn (vSoU)
   const SO_TLAV = (av) => `
       vec3 soC = uSoD * vColor.rgb * vec3(${av.map(v => (+v).toFixed(3)).join(', ')}); float soGg = clamp((soC.g - max(soC.r, soC.b)) * 8.0, 0.0, 1.0);
-      vSoK = vec4(mix(soC, mix(vec3(dot(soC, vec3(0.3, 0.59, 0.11))), soC, 0.7) * vec3(1.06, 1.0, 0.82), soGg * 0.85), soGg); vSoU = smoothstep(1.24, 1.72, vColor.r / max(vColor.g, 0.05));`;
+      vSoK = vec4(mix(soC, mix(vec3(dot(soC, vec3(0.3, 0.59, 0.11))), soC, 0.72) * vec3(0.98, 0.95, 0.88), soGg * 0.85), soGg); vSoU = smoothstep(1.24, 1.72, vColor.r / max(vColor.g, 0.05));`;
   const SO_TLA = (niz) => `{
       vec4 nB = texture2D(uSoN, vSoW * 0.021), b1 = texture2D(uSoB, vSoW * ${niz ? '0.3' : '0.1925'});
       float za = b1.a * 0.6;   // (the soil's stones: of the sward's own grain)
-      vec4 gm = texture2D(uSoG, vSoW * vec2(0.00128205, 0.00161290) + vec2(0.576923, 0.661290));   // (r the woods, g mown, b which parcel)
+      vec4 gm = texture2D(uSoG, vSoW * vec2(0.00128205, 0.00161290) + vec2(0.576923, 0.661290));   // (r the woods, g mown, b how light the bare ground is, a how green: SO_S2)
       float n1 = nB.r * 0.6 + nB.b * 0.4, gg = vSoK.a, worn = vSoU;   // (vSoK, vSoU: soTlaV)
       vec3 cg = vSoK.rgb * (1.0 + gg * (0.44 * n1 - 0.22));
-      float lum = dot(cg, vec3(0.299, 0.587, 0.114)), dry = (nB.g - 0.5) * 1.5 + (b1.b - 0.5) * 0.95;
-      cg = mix(cg, vec3(lum) * vec3(1.44, 1.24, 0.76), smoothstep(-0.1, 0.55, dry) * 0.64 * gg);
+      float lum = dot(cg, vec3(0.299, 0.587, 0.114)), su = clamp((0.66 - gm.a) * 3.0, 0.0, 1.0), dry = (nB.g - 0.5) * 1.5 + (b1.b - 0.5) * 0.95 + su * 0.75 - 0.22,
+            ut = smoothstep(0.235, 0.135, gm.a + (nB.r - 0.5) * 0.14 - b1.g * 0.03);   // (su: how dry the grass is here; ut: no plants, trodden gravel)
+      cg = mix(cg, vec3(lum) * vec3(1.44, 1.24, 0.76), smoothstep(-0.1, 0.55, dry) * (0.38 + 0.46 * su) * gg);
       ${SO_KOS}
       cg *= mix(1.0, 0.16 + b1.r * 1.68 - 0.55 * max(b1.r * 1.68 - 1.0, 0.0), 0.35 + 0.65 * gg);
-      float bare = smoothstep(0.62, 0.84, n1) * (0.7 - 0.36 * gm.g) * gg, s = max(worn * 1.3, bare) + (nB.g - 0.5) * 0.7 * smoothstep(0.0, 0.3, worn + bare) - b1.g * 0.92 - 0.05 + (za - 0.3) * 0.3 + ${SO_ROB};
-      float so = smoothstep(-0.08, 0.12, s);
-      ${niz ? `cg = mix(cg, mix(vec3(0.36, 0.265, 0.175), vec3(0.66, 0.5, 0.345), clamp(b1.a * 0.7 + (nB.b - 0.5) * 0.6 + 0.1, 0.0, 1.0)) * diffuse * (0.72 + 0.28 * smoothstep(0.0, 0.35, s)), so);` : `vec2 dX = dFdx(vSoW) * 0.476, dY = dFdy(vSoW) * 0.476;   // (the soil's own picture, looked up only where it shows)
-      if (so > 0.004) cg = mix(cg, SO_TG(uSoZ, vSoW * 0.476, dX, dY).rgb * vec3(1.42, 1.35, 1.17) * diffuse * (0.84 + 0.32 * nB.b) * (0.72 + 0.28 * smoothstep(0.0, 0.35, s)), so);`}
+      float bare = smoothstep(0.62, 0.84, n1) * (0.45 + 0.3 * su - 0.3 * gm.g) * gg, s = max(worn * 1.3, bare) + (nB.g - 0.5) * 0.7 * smoothstep(0.0, 0.3, worn + bare) - b1.g * 0.92 - 0.05 + (za - 0.3) * 0.3 + ${SO_ROB};
+      float so = max(smoothstep(-0.08, 0.12, s), ut); s = max(s, ut * 0.35); vec3 cu = mix(vec3(1.0), vec3(1.6, 1.78, 2.2) * gm.b, ut);
+      ${niz ? `cg = mix(cg, mix(vec3(0.36, 0.265, 0.175), vec3(0.66, 0.5, 0.345), clamp(b1.a * 0.7 + (nB.b - 0.5) * 0.6 + 0.1, 0.0, 1.0)) * cu * diffuse * (0.72 + 0.28 * smoothstep(0.0, 0.35, s)), so);` : `vec2 dX = dFdx(vSoW) * 0.476, dY = dFdy(vSoW) * 0.476;   // (the soil's own picture, looked up only where it shows)
+      if (so > 0.004) cg = mix(cg, SO_TG(uSoZ, vSoW * 0.476, dX, dY).rgb * vec3(1.42, 1.35, 1.17) * cu * diffuse * (0.84 + 0.32 * nB.b) * (0.72 + 0.28 * smoothstep(0.0, 0.35, s)), so);`}
       float gz = smoothstep(0.3, 0.52, gm.r + (nB.r - 0.5) * 0.6 - b1.g * 0.16) * gg;
       diffuseColor.rgb = cg;
       if (gz > 0.004) {
@@ -380,7 +381,7 @@
       sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '').replace('#include <common>', 'varying vec4 vSoK; varying float vSoU;\n#include <common>'); sh.uniforms.uSoD = { value: m.color };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', 'uniform vec3 uSoD; varying vec4 vSoK; varying float vSoU;\n#include <common>').replace('#include <project_vertex>', '#include <project_vertex>' + SO_TLAV(av)); soWorld(sh, SO_TLA(niz));
     };
-    m.customProgramCacheKey = () => niz ? 'soGround0' : 'soGround5';
+    m.customProgramCacheKey = () => niz ? 'soGround6n' : 'soGround6';
   }
   /* how worn the grass beside the road is at each sample, 0 to 1, [on the left, on the right]: inside the corners and where the cars run wide out of them */
   function soWear(T) {
@@ -469,7 +470,16 @@
   }
   /* what grows here, drawn as cards: the tall trees where they really stand, the grass at the foot of the barriers, the stream's banks */
   const SO_CHM = '///00000000000000000000000000000000000iiiihikhe9/00000000000000000000000000000000hghhhjjjlllk9dc9/000000000000000000000000000009efeefgfikkmlmkh96/00000000000000000000000000008bdbbadddghjljllk843/00000000000000000000000000027ac980542dgjkjkkjc332/0000000000000000000000000000478850000cgjjikjhe43/0000000000000000000250000000005600003cehigghgf5/000000000000000a7008a20000000002000028acdcbdfc3002/0000000000000023002ca200000000000000024689abcb95374/0000000000000000005c700000000000000000002477abc76b72/0000000000000000009a22000000000000000000004589a5343/000000000000000004740000000000000000000000002/0000000000000000003//0000000022/0000000242////////0000000000000000000000000000000000000000000000000000000h93/0000000000000000000000000000000000000000000000000000000cnb03/00000000000000000000000000000000000000000000000000000003a0002//0000000000000000000000000000000000000000000000000000000000000000000033/0000000000000000000000000000000000000000000000000000000000000000058/0000000000000000000000000000000000000000000000000000000000000000003/00000000000000000000000000000000000000000000000000000000000000000384/000000000000000000000000000000000000000000000000000000000000000003a7002045/000430034000000000000000000000000000000000000000000000000000000000540000786/0009867a6000000000000000000000000000000000000000000000000000000002647003858/000defed9200000000000000000000000000000000000000000000000000000005bce606995/000eefge90000000000000000000000000000000000000000000000000000000009fhlgi842/0000gefea0000000000000000000000000000000000000000000000000000000002bcejg979/0000iheea20000000000000000000000000000000000000000000000000000000666899558g/0000hgec900000000000000000000000000000000000000000000000000000003bddca8ba6a/00000fcc700000000030000000000000000000000000000000000000000000002befggggdb8/00000ecc5000000000900000000000000000000000000000000000000000000009eghjklkji/00000ebb3000000003950000000000000000000000000000000000000000000547dfijjlmml/000000bb5000000007b75300000000000000000000000000000000000000000564degjklnnn/000000a93000000007db5000000000000000000000000000000000000000003ab3dgfffgij/00000007000000000dhd3000000000000000000000000000000000000000000880dggbcehi/00000007000000000fk80000000000000000000000000000000000000000000000cfgfhgg/00000000000000000fnd80000000500000000000000000000000000000000000009ddddef/00000000000000002jmbf600000070000000000000000000000000000000000020bffdbd/00000000000000007jkcff200002700000000000000000000000022000000000005fhgf/00000000000000007fhgfe600000300000000000000000000000037400000000002cgh/00000000000000048aa9b97663000000000000000000000000000588633000000003e/0000000000000009cb87eb9ddd9200000000000000000000000006abcac72/0000000000000000da5bffiihhd8000000000000000000002600039cddfj82/00000000000000000000hikj0000000000000000000000000000007bdgikggb3/0000000000000000000000000000000000000000000000000000000befhijk'.split('/');   // the trees' mean height (m, base 36; under 2 m: 0) on a 10 m grid from (-450, -410): Meta/WRI canopy height, tools/sosnova/chm.png
-  const soCanopy = (x, z) => { const i = Math.floor((x + 450) / 10), j = Math.floor((z + 410) / 10); if (i < 0 || j < 0 || i > 77 || j > 61) return -1; const c = (SO_CHM[j] || '')[i]; return c ? parseInt(c, 36) : 0; };
+  /* SO_KROSNJE: the one switch of the canopy model (Meta/WRI, SO_CHM). false: the trees stand where ESA WorldCover 2021 (10 m) has tree cover, 14 m high (assumed), and nothing here reads
+     the model any more (SO_WC: 78 x 62 cells as in SO_CHM, five to a character). Which of the two is the user's decision (docs/proge/sosnova.md) */
+  const SO_KROSNJE = true, SO_WC = 'vnvvvvvvvv1000o7/vnvvvvvvvv100001/vjvvvvuvvv1/vjvvvvvvvv1/u7vvvnvvvv1/sfv1vjvvvv/ofu1utvvvv/jfu1stvvvv/vfu70svvvv/vfun1ovvvv1/v8ov307uvv1/v1sv300vvv1/v3sv300uvv1/v3ov1000uv/v3ov100csf/vjpg0000o7/vj900000o7/vh00000004/v10000000e/f000000008/7///00000000003/00000000007//001/023000000001/0j3000000002/003/003/0g30000000004/0s3000000000g1/0s1000000000g3/0u10000000000704/ov0000000000gfg7/uv0000000000gfo7/uv00000000000vs7/uv00000000000vv7/uv00000000000vv7/uv00000000000uv7/vv0000000000ovv7/vv0600000000svv7/vv2u10000000ovv7/sv0u30000000svv7/sv0v30000000svv7/ov0u30000000svv7/ov0u30000000ovv7/gfgv1c000000svv7/gf0v1000000gsvv7/0f0v180000gvvvv7/0f0v380000gvvvv7/0e0v300000gvvvv7/0cgv300000ovvvv7/0egvv00000ovvvv7/06gvv70000ovvvv7/02gvv70000ovvvv7/02gvv70000ovvrv7/00gvv70000ovv3v7/00ovvf0000ovv7u7/00ovvf0000svv7u7/00ovvvj000ovv7u7'.split('/');
+  const soCanopy = (x, z) => { const i = Math.floor((x + 450) / 10), j = Math.floor((z + 410) / 10); if (i < 0 || j < 0 || i > 77 || j > 61) return -1; if (!SO_KROSNJE) return parseInt((SO_WC[j] || '')[Math.floor(i / 5)] || '0', 36) >> (i % 5) & 1 ? 14 : 0; const c = (SO_CHM[j] || '')[i]; return c ? parseInt(c, 36) : 0; };
+  /* how green the ground is, 10 m cells as in SO_CHM: Sentinel-2 L2A, the median of 13 clear days in August 2023 to 2025 (Contains modified Copernicus Sentinel data 2023-2025), the road and the asphalt
+     by it taken out of the mixed cells. 0..b: no plants on it (NDVI under 0.25: gravel, sand, paving), as light as it is in red; c..z: NDVI 0.25 (dry grass) to 0.85 (lush). What the bare ground is made of
+     no open source says: drawn as trodden gravel; the strip between the straight and the pits is narrower than a cell: dry grass, assumed. soZel: the NDVI at a place */
+  const SO_S2 = 'vwxyyxvoouxyyyyyyywvvwxxxxyyyvrrvxyyyzzzyxwxxyxxxxxxxvuttttuuvvvwxxyyyyzzzzzzz/uwyyyxvpntwyyzzzyxvtvxxxxxyywsrvxxxyyzzzyxxxxxxxxxyxwvutttuuuvvvwwxxxyyzzzzzzz/twyzzywrmrwxzzzzxurswxwwwxyxtptxyxxyyzzzyyxxxxxxyyyxvuttttuvvvvvvwwwxxyyzzzzzz/svyzzyxtmovxzzzyvposwwuvwxxuoovyyyyyyzzzyyxxyyyyzzzxvutsstuvvvvvvvwwwwxyyyyyyy/ptwyzzxunnuxzzyvpmpuvttvwxvpmsxyyyyyyyyyyxxyyyyzzzzxvttssstuuuuvvvvvwwxxxxxxxx/mpuxzzxvpmtxyywpjjossrtwwvplovyyyzzzyyyyxxxxyyzzzzzxuttsssstttuvwwwwwwxxxwwwww/mmpvyyywrlpwxwslghlmmptvurkksxyyyxyyyyyxxxxxxyzzzzywutsssstttuvvwwwxxxxxxwwwww/sonrvxyxtlnuwuomllkijlopojgmuxyywvvwxxxxxxxxxyzzzzxvtssttuuvvvwwwwwxxxxxxwwwww/wtporvxxtlksurpsspmlkkkjg2dltwxxvtstvwxxxxxxxxyzzywuutttuvwwwwwwwwwxxxxxwwwwww/ywvsoptuskimpruvtporroni22djosvwurrstvxxxxxxxxxxxwwvuttuvwwwxxwwxxxwwxxxwwwwwv/yyxvsnmmlhdhmtvvspsvvtrkdejlmnrspnnosvwxxxxxxywvuvwwvuuvvwwxxxxxxxxwwwwxwwwwww/yyyxvrkec22dnvvtssvxwuojimoppoppnkkmpstuvxxyyyxvuwwwvvvvvwxxxxxxxxxwwwwxxwxxxx/yyyxwund333epvtrruwxwsljnrrssssrommooonoruxxyyyvvxxwwvvvwwxxxxxyyxxxwwxxxwxyyz/yyxxxwrg222eousrsvxwuojkprpppprronprrpmllpuwxxwuvxxxwvvwwxxxyyyyyyyxxxxxxxyyzz/yxxxywrh2eegmsstuvwvrljnpomkklmnmlnoprpnnorsuusswyyxwvvwxxxxyyyyyyyyyxxxxxyzzz/xyyyyvohinlgkptvvutrljmpomighjkkkkkklmmmmnoppnnrwyyxwvvxxyxxyyyyzzzzyyyxxxyyyz/xxyzxtljpurijpuvusrnikppmjhehiijkjjjjijjjkmnnllrwyyyxwwxyyyyyyzzzzzzyyyyxxxxyy/xyyywpkovxsjjpuutrpkhnrokhgghhijjiijiiijjkllkknruwyyyxxyyyyyyzzzzzzzyyyyxxxxxx/zzzxsnovyxtjiptsrrnijppmjhhihhhihggijlmooonkhhlrsuwyzyyzzyyyzzzzzzzzyyyyxxxwwx/zzyuopvyzxtljrsrrpkhmrpmjiijihgeghknonnnooonhehmrsuxzzzzzyyyzzzzzzzzyyyyxxwwww/zzwrouyzzyvnkprrsnijopomkjhhiijloooooonnnnonleeimpsuxzzzzzyyzzzzzzzzzzyyxxwwwx/zytotxzzzywoinrsrlimrponmkiilopprrpppooononmlkeeinrtvyzzzzyyyzzzyyzzyyyyxxxwxx/zwrrwyzzzyvmhlprnjjorrpommmmnprsssrrrrrrrrpnnpjghlrttxzzzzyyyyyyyyyyyyyyxxxxxx/ytpuyyyzzyukekookikorrpmmnooopsttssstuuuttssrspjknstsuxyzzzyyyxxxyyyyyyyxxxxxx/wrswyyyyyxtkeilliiknonmmoprpopsuuuttuvvuuuutsssnnprtsswyzzzyyyyyxyyyyyzyyyyyxx/truyyyyyywslggjihikkklmoprppoortuuttuvutuutssrronprrootxzzzzyyyyyxyyyzzzyyzyyy/rrvyyyxxxwsmgehhiijikmopppnnnoopprrsttsrssrppponnorpmlpvyyyyyzyyyyyyzzzzzzzyyy/oswxxxxxxvrmgceiiijkmopponmmnnnoppoorrpoprpoppnnnorrnmnsuuuvxyyyyyzzzzzzzyyyyy/ntwxwwwxxtpme2giijkmorrpnmmmnooprrooooooopononnopprttpnnnlkmtxyyyzzzzzzzzzyyyy/ouwwvvwxwtpngchjikmnpsrronmnnopprroopnhkkijnponoprrtutnjhd4djsxyzzzzzzzzzzzzyy/pvxxvvwxwtpohdhiilnorspppooonmmmopoprlekjhjnrrpprrsstuoje3565jtxzzzzzzzzzzzzzz/rwyxwwwxwspngdiiilnprrppprrrmkiilnnoolkllikossuvutttttrkg46655kuxyzzzzzyyzzzzz/sxyyxxxxvroldcijilnprsrrrssrliegiiijkkklmlmpttvwxwvvttslid56555muxyzzzyxxyyzzz/uxyyyyyxvsoj2cijjlnprsrrsttpkgcegcdeikllmnpsuuwwxxwvvtrlkhc6555epwyzzzyxxxyyyy/uxyyyyyxwtoh2dijlnopsssssttnjd33343cijkmnortuvwwwwvutsromkh45555mvxyzzyxxxxxxy/uxxxxyyxwtng2dijnrprsttttuslic32333cijmmnortuvwwwvusrsrromje455cnvxyzzzyxxxxxy/vxxxyyyxvsme2dhkptsrsttuuurli222333cjmoomortuvwwwvtrrssspkihd33gnvxyzzzzyxxxyy/wxyyzzyxvrkd22gltvtsssttuuomh222333chmoomnrtuuwwwvusrttsoh5eggdeluyzzzzzyxxxyy/xyyzzzyxvrjd22emuvtssssturllh222333ceilnnnrstuwxwutssstspi78ehgdjtyzzzzzyyyyyy/yyyyzyyxvpid22enuvspsttttjije2233333eklmmnoplouvrrrssssspi885ggdhrxzzzzzzzyyyy/zzyyyyxwunigdcenuvrmpttskdhh2223333cnrrpopnje222dkprrppole885ghgjrwyzzzzzzyyyy/yyyyxxxwtniigdgnuvslijkg4dhg2223343jrttsssrmiec234334hlje888chijnuwxyyyyyyyyxx/wvwxxxxwtnjjgdhovvtnjgddehhc2223444ktuuprtsokjhfffffffffffffdgilouwxxxxxxxxxxx/ontxyxxwtnjjgcgovwvsoljjkje23333443drtmkmopnlliffffffffffffffdjmntwxxxxxxxxxww/gjrwxxxwtnjjgcenvwwvurpnmi2333333333eeehjjjiiig55555555555555dlnnswwxwwxxxwxxx/hlswxxxwtnjjecenvwwxwtrnjd334333333223cghhhggec44455544455555hoppsvwwwxxxxwxxx/npsvxyyxtnjiecgovwwxuplic333333333222333ccehec43334433333343chnrpruwwxxxxxxxxx/rposxzzxunjiedhpvwxwskec3333c23333223334444d455433eec33333322elooouwxxxxxxxxxx/lkjnuyyxtnjiedipvwxxtlc3332cgc3333333335555445554cgec333333cdgjmlouxxxxxxxxxxx/hedintwwrkhgcdjpuwxxvoe3222gke33333344455555444443c3333333cehikmnruwxxxxxxxxxx/gddgjottnhdc2dkpuwxxwsh222cjmg3444444445555544443dd443ehijkmnortutuwxxxxxxxxxx/eghjlosrmgc22cjouxxyxtk222dkme455554445555554433djh55enrttuuvvwxxusuwxxxxxxxxx/hjjlorssnhd23ciovxyyyvojgeejkd455554434555544333gli55jsvwwxxxxxxxurrvwxxxxxxxx/ijklosssnid33elswyyyyxuspmihe3345554334555543c33inkccmtuvwxxxxxxxuposvwxwxxxxx/ijjkmpssnhc3cipuxyyyyxwwvtojc2234544333455433c3ckpmggotuuvwwxxxxwvrnouwwwwwwww/jjkklossng23ckswxyyyyyxwwvtne222334444444432222dlpnghpuuuuvvwwxxxwtnmruwwwwwvv/llllmrtsme33dltwxxyyyyxwwvuph233344445555432222dmpmegpuvvuuvwwwwxwvplnsvwwvvuu/mlkknsusld33dmuwxxyyyyxwwvupi334444445555544443dmpkehpuvvvvvvvwwwwurmlotvvvuuu/mkijnrtrld33enuwxxxyyyxwwvuph233334445555545554eloiejpuuvvvvvvvvvvuspnnruvvvvv/kiijlorrld33gpvwxxxyyyxxwvupjd12223445555445554ekmjhlruuvvvvvvvvvvtssrnnsuvvvw/kkkklnoold44hrvwwxxxyyyxwwvsokiggd23234443555555glllortuvvvvvvvvvvtsttpnotvvww/klmmnoonkc44irvwwxxxxyyxwwvutsponkigghhec2555555clnmortuvuuvvvvvuutsuvtonruvww'.split('/');
+  const soS2 = (i, j, k) => { const c = parseInt(SO_S2[clamp(j, 0, 61)][clamp(i, 0, 77)], 36), g = c > 11; return k ? (g ? -1 : 0.3 + c * 0.7 / 11) : g ? 0.25 + (c - 12) * 0.6 / 23 : 0.06; };
+  const soZel = (x, z) => { const u = (x + 445) / 10, v = (z + 405) / 10, i = Math.floor(u), j = Math.floor(v), f = u - i, e = v - j; if (i < 0 || j < 0 || i > 76 || j > 60) return 0.65; return lerp(lerp(soS2(i, j), soS2(i + 1, j), f), lerp(soS2(i, j + 1), soS2(i + 1, j + 1), f), e); };
   // none in the run-off: a tree of a cell which the barrier crosses stands behind the barrier, 1.2 m past it at least
   const soZaOgrajo = (x, z) => {
     const T = API.T, q = nrNear(x, z), i = q.i, lat = q.lat; if (i < 0) return [x, z];
@@ -497,7 +507,7 @@
   // how much a place is woodland, 0 to 1 (a picture over the canopy model's cells, 2.5 m a pixel, nothing within 2 m of a barrier): the ground's shader and the plants read it
   const SO_GW = 312, SO_GH = 248;
   function soGozdTla() {
-    const c = document.createElement('canvas'); c.width = SO_GW; c.height = SO_GH; const t = new THREE.CanvasTexture(c); t.flipY = false; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; return t;
+    const t = new THREE.DataTexture(new Uint8Array(SO_GW * SO_GH * 4), SO_GW, SO_GH, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.LinearFilter; return t;
   }
   // the mown meadow outside the barriers, 0 to 1. Not mown: what the mower does not reach (a ragged strip along the barriers, the streams, the pylons' feet) and what is no meadow
   const soVzhod = (x, z) => (x - 45) * 193 - (z + 201) * 133 > 0;   // (east of the circuit's fence, OSM: the farmed meadow; west of it the circuit's own ground)
@@ -515,12 +525,14 @@
       let k = lerp(lerp(w(i, j), w(i + 1, j), f), lerp(w(i, j + 1), w(i + 1, j + 1), f), e); if (k < 0.01) continue;
       const q = nrNear(x, z); if (q.i >= 0) k *= sstep(0.4, 3, Math.abs(q.lat) - (q.lat < 0 ? T.bl[q.i] : T.br[q.i])); F[b * SO_GW + a] = k;
     }
-    const M = new Float32Array(SO_GW * SO_GH), E = new Uint8Array(SO_GW * SO_GH);
+    const M = new Float32Array(SO_GW * SO_GH), I = soGozdM.image.data, B = (v) => clamp(Math.round(v * 255), 0, 255);
     for (let b = 0; b < SO_GH; b++) for (let a = 0; a < SO_GW; a++) {
-      const k = b * SO_GW + a, x = a * 2.5 - 448.75, z = b * 2.5 - 408.75; E[k] = soVzhod(x, z) ? 0 : 255; if (F[k] > 0.2) continue; M[k] = soKosnja(x, z, naCesti) * (1 - sstep(0.02, 0.2, F[k]));
+      const k = b * SO_GW + a, x = a * 2.5 - 448.75, z = b * 2.5 - 408.75; if (F[k] <= 0.2) M[k] = soKosnja(x, z, naCesti) * (1 - sstep(0.02, 0.2, F[k]));
+      const rob = a < 2 || b < 2 || a > SO_GW - 3 || b > SO_GH - 3, u = (x + 445) / 10, v = (z + 405) / 10, i = Math.floor(u), j = Math.floor(v); let l = 0, n = 0;   // (the picture's edge goes on for ever: plain grass there)
+      for (const [p, q] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const s = soS2(i + p, j + q, 1), g = (p ? u - i : 1 - u + i) * (q ? v - j : 1 - v + j) + 0.01; if (s >= 0) { l += s * g; n += g; } }
+      I[k * 4] = B(F[k]); I[k * 4 + 1] = B(soVzhod(x, z) ? M[k] : 0); I[k * 4 + 2] = B(n ? l / n : 0.5); I[k * 4 + 3] = B(rob ? 0.65 : soZel(x, z));
     }
-    const x = soGozdM.image.getContext('2d'), I = x.createImageData(SO_GW, SO_GH); for (let k = 0; k < F.length; k++) { I.data[k * 4] = Math.round(F[k] * 255); I.data[k * 4 + 1] = Math.round(M[k] * 255); I.data[k * 4 + 2] = E[k]; I.data[k * 4 + 3] = 255; }
-    x.putImageData(I, 0, 0); soGozdM.needsUpdate = true; soGozdM.px = F; soGozdM.ko = M;
+    soGozdM.needsUpdate = true; soGozdM.px = F; soGozdM.ko = M;
   }
   const soGozdV = (x, z, ko) => { const F = soGozdM && (ko ? soGozdM.ko : soGozdM.px), a = Math.floor((x + 450) / 2.5), b = Math.floor((z + 410) / 2.5); return !F || a < 0 || b < 0 || a >= SO_GW || b >= SO_GH ? 0 : F[b * SO_GW + a]; };
   // a plant's own random numbers, from its place (the layers' R stays as it is), and clumps about c metres across
@@ -608,7 +620,7 @@
     return tr;
   }
   function soRob(tr, o) {   // this world's own growth: at the foot of the barriers, thinning out into the meadow; on the stream's banks
-    const T = API.T, P = API.NR, H = soHash, grn = [0.42, 0.53, 0.25], str = [0.55, 0.52, 0.31], free = (x, z, m) => !(API.soAsfalt && API.soAsfalt(x, z, m)) && !o.naCesti(x, z, m);
+    const T = API.T, P = API.NR, H = soHash, grn = [0.42, 0.53, 0.25], str = [0.55, 0.52, 0.31], free = (x, z, m) => soZel(x, z) > 0.21 && !(API.soAsfalt && API.soAsfalt(x, z, m)) && !o.naCesti(x, z, m);
     const sop = (x, z, big, y) => {
       const a = H(x, z, 21), c = H(x, z, 22), d = H(x, z, 23), dry = sstep(0.42, 0.74, P.n3(x * 0.7 - 60, z * 0.7 + 210)), t = clamp(dry * 0.75 + (d - 0.35) * 0.6, 0, 1), q = 0.82 + 0.18 * a, n = 0.78 + 0.16 * a;
       const cell = c < 0.06 ? 3 : c < 0.1 ? 7 : c < (dry > 0.5 ? 0.14 : 0.22) ? 6 : t > 0.5 ? (c < 0.68 ? 0 : 2) : c < 0.76 ? 1 : 2, real = cell === 3 || cell === 7 || cell === 6;
@@ -663,15 +675,15 @@
   function soTon(x, z, vc, av) {   // the ground's own colour at a place as soGround works it out there: [r, g, b, light, dryness, bareness]
     const A = soNs(x * 0.0079, z * 0.0079), B = soNs(x * 0.034 + A[1] * 0.3, z * 0.034 + A[2] * 0.3), C = soNs(x * 0.15 + B[0] * 0.12, z * 0.15 + B[1] * 0.12);
     let r = vc[0] * av[0], g = vc[1] * av[1], b = vc[2] * av[2]; const k = clamp((g - Math.max(r, b)) * 8, 0, 1), L = r * 0.3 + g * 0.59 + b * 0.11, f = lerp(1, 0.84 + 0.32 * (A[2] * 0.5 + B[0] * 0.5), k);
-    r = lerp(r, lerp(L, r, 0.7) * 1.06, k * 0.85) * f; g = lerp(g, lerp(L, g, 0.7), k * 0.85) * f; b = lerp(b, lerp(L, b, 0.7) * 0.82, k * 0.85) * f;
-    return [r, g, b, r * 0.299 + g * 0.587 + b * 0.114, (A[0] * 0.5 + B[1] * 0.5 - 0.5) * 0.9 + (C[1] - 0.5) * 0.4, sstep(0.62, 0.84, B[0] * 0.5 + C[1] * 0.5)];
+    r = lerp(r, lerp(L, r, 0.72) * 0.98, k * 0.85) * f; g = lerp(g, lerp(L, g, 0.72) * 0.95, k * 0.85) * f; b = lerp(b, lerp(L, b, 0.72) * 0.88, k * 0.85) * f;
+    return [r, g, b, r * 0.299 + g * 0.587 + b * 0.114, (A[0] * 0.5 + B[1] * 0.5 - 0.5) * 0.9 + (C[1] - 0.5) * 0.4 + clamp((0.66 - soZel(x, z)) * 3, 0, 1) * 0.6 - 0.18, sstep(0.62, 0.84, B[0] * 0.5 + C[1] * 0.5)];
   }
   /* The mown grass beside the road and the meadow's near edge, tuft by tuft: two crossed cards each, in the ground's own colour at its place. One instanced mesh per 32 m (64 m at low detail); each tuft shows up
      to its own distance and sinks into the ground beyond it, so a mesh draws only as many as its distance from the camera asks for */
   function soSopi(root, S, gMat, tex) {
     const T = API.T, N = T.N, o = S.o, r = rng(5881), KB = soKerb(T), W = soWear(T), E = [-1, 1].map(sd => soPesekRob(T, sd)), av = (gMat.map && gMat.map.avgCol) || [0.35, 0.49, 0.22], vg = API.rbLook.sosnova.vg;
     const dens = 0.55, r0 = 12, r1 = 24, CE = 64, ch = new Map(), B = (v) => clamp(Math.round(v * 255), 0, 255);
-    const free = (x, z, m) => !(API.soAsfalt && API.soAsfalt(x, z, m)) && !o.naCesti(x, z, m);
+    const free = (x, z, m) => soZel(x, z) > 0.21 && !(API.soAsfalt && API.soAsfalt(x, z, m)) && !o.naCesti(x, z, m);
     const put = (x, y, z, w, h, vc, tall) => {
       const koR = 0.75, t = soTon(x, z, vc, av), gz = soGozdV(x, z), ko = tall ? soGozdV(x, z, true) : 0; if (r() < t[5] * 0.8 || r() < gz * 0.8 || r() < ko * koR) return; if (ko > 0.3) { h *= 1 - 0.62 * ko; w *= 1 - 0.3 * ko; tall = false; }
       const c = r(), dry = Math.max(sstep(-0.1, 0.55, t[4] + (r() - 0.5) * 1.1) * 0.8, ko * 0.62), f = 1.3 * (0.8 + 0.4 * r()) * (1 - 0.3 * gz) * (1 - 0.3 * dry), L = t[3], cell = dry > 0.42 ? (tall && c < 0.4 ? 2 : 0) : tall && c < 0.22 ? 2 : c < 0.8 ? 1 : 5;
