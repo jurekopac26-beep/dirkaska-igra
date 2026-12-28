@@ -1,0 +1,54 @@
+high | rain | high | polne | 1000 m | 16 parov | 324->297 ms | mediana -9.0 % | vsota -10.5 %
+high | rain | high | polne | 1100 m | 16 parov | 328->304 ms | mediana -9.4 % | vsota -7.6 %
+high | rain | high | polne | 1800 m | 16 parov | 290->290 ms | mediana -2.6 % | vsota 1.6 %
+high | rain | high | polne | 2700 m | 16 parov | 277->268 ms | mediana -4.8 % | vsota -5.1 %
+high | rain | normal | polne | 1000 m | 16 parov | 274->258 ms | mediana -5.8 % | vsota -0.4 %
+high | rain | normal | polne | 1100 m | 16 parov | 292->271 ms | mediana -9.1 % | vsota -10.2 %
+high | rain | normal | polne | 1800 m | 16 parov | 244->237 ms | mediana -1.4 % | vsota -6.2 %
+high | rain | normal | polne | 2700 m | 16 parov | 246->230 ms | mediana -6.2 % | vsota -7.7 %
+high | rain | high | cenejse | 1000 m | 16 parov | 248->251 ms | mediana 1.4 % | vsota -3.7 %
+high | rain | high | cenejse | 1100 m | 16 parov | 268->270 ms | mediana 0.9 % | vsota 7.5 %
+high | rain | high | cenejse | 1800 m | 44 parov | 245->258 ms | mediana 4.7 % | vsota 3.5 %
+high | rain | high | cenejse | 2700 m | 16 parov | 260->237 ms | mediana -3.9 % | vsota -9.8 %
+high | rain | normal | cenejse | 1000 m | 16 parov | 228->239 ms | mediana 4.2 % | vsota 4.6 %
+high | rain | normal | cenejse | 1100 m | 16 parov | 269->287 ms | mediana 2.7 % | vsota 4.1 %
+high | rain | normal | cenejse | 1800 m | 44 parov | 220->238 ms | mediana 7.9 % | vsota 5.6 %
+high | rain | normal | cenejse | 2700 m | 16 parov | 217->217 ms | mediana -0.6 % | vsota 1.7 %
+napake 0 0
+high | dry | high | polne | 1000 m | 16 parov | 356->354 ms | mediana -0.0 % | vsota 0.4 %
+high | dry | high | polne | 1100 m | 16 parov | 376->354 ms | mediana 5.5 % | vsota 2.0 %
+high | dry | high | polne | 1800 m | 16 parov | 331->329 ms | mediana 1.0 % | vsota 0.8 %
+high | dry | high | polne | 2700 m | 16 parov | 345->310 ms | mediana -10.2 % | vsota -10.9 %
+high | dry | normal | polne | 1000 m | 44 parov | 314->319 ms | mediana -0.3 % | vsota 2.1 %
+high | dry | normal | polne | 1100 m | 16 parov | 328->316 ms | mediana -2.6 % | vsota -8.7 %
+high | dry | normal | polne | 1800 m | 16 parov | 286->296 ms | mediana 0.9 % | vsota -3.0 %
+high | dry | normal | polne | 2700 m | 16 parov | 306->282 ms | mediana -9.8 % | vsota -13.3 %
+high | dry | high | cenejse | 1000 m | 16 parov | 290->299 ms | mediana 4.3 % | vsota 6.0 %
+high | dry | high | cenejse | 1100 m | 16 parov | 302->297 ms | mediana -1.2 % | vsota 0.7 %
+high | dry | high | cenejse | 1800 m | 16 parov | 267->276 ms | mediana 2.8 % | vsota 4.6 %
+high | dry | high | cenejse | 2700 m | 16 parov | 299->263 ms | mediana -14.2 % | vsota -14.7 %
+high | dry | normal | cenejse | 1000 m | 16 parov | 259->266 ms | mediana 1.4 % | vsota -2.3 %
+high | dry | normal | cenejse | 1100 m | 16 parov | 286->284 ms | mediana 0.5 % | vsota 0.3 %
+high | dry | normal | cenejse | 1800 m | 16 parov | 255->257 ms | mediana 1.7 % | vsota 2.3 %
+high | dry | normal | cenejse | 2700 m | 16 parov | 267->237 ms | mediana -11.8 % | vsota -11.0 %
+napake 0 0
+med | dry | normal | polne | 1000 m | 16 parov | 293->298 ms | mediana 2.6 % | vsota 0.2 %
+med | dry | normal | polne | 1100 m | 16 parov | 306->276 ms | mediana -9.0 % | vsota -9.6 %
+med | dry | normal | polne | 1800 m | 16 parov | 267->284 ms | mediana 1.9 % | vsota 7.7 %
+med | dry | normal | polne | 2700 m | 16 parov | 338->272 ms | mediana -16.9 % | vsota -16.2 %
+napake 0 0
+med | rain | normal | polne | 1000 m | 16 parov | 267->242 ms | mediana -6.6 % | vsota -6.7 %
+med | rain | normal | polne | 1100 m | 16 parov | 279->245 ms | mediana -10.5 % | vsota -10.1 %
+med | rain | normal | polne | 1800 m | 16 parov | 239->222 ms | mediana -6.4 % | vsota -4.6 %
+med | rain | normal | polne | 2700 m | 16 parov | 250->256 ms | mediana -8.4 % | vsota -3.7 %
+napake 0 0
+low | dry | normal | polne | 1000 m | 16 parov | 266->235 ms | mediana -10.1 % | vsota -12.4 %
+low | dry | normal | polne | 1100 m | 16 parov | 258->219 ms | mediana -14.8 % | vsota -13.2 %
+low | dry | normal | polne | 1800 m | 16 parov | 241->206 ms | mediana -16.0 % | vsota -17.5 %
+low | dry | normal | polne | 2700 m | 16 parov | 258->211 ms | mediana -19.1 % | vsota -22.9 %
+napake 0 0
+low | rain | normal | polne | 1000 m | 16 parov | 232->193 ms | mediana -15.5 % | vsota -16.1 %
+low | rain | normal | polne | 1100 m | 16 parov | 247->209 ms | mediana -17.4 % | vsota -17.3 %
+low | rain | normal | polne | 1800 m | 16 parov | 216->179 ms | mediana -15.2 % | vsota -23.6 %
+low | rain | normal | polne | 2700 m | 16 parov | 210->180 ms | mediana -14.5 % | vsota -13.5 %
+napake 0 0
