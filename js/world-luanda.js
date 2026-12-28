@@ -20,6 +20,8 @@
   } = API;
   let T;   // (World's, for the build under way)
   API.sync.push(() => { ({ T } = API); });
+  // out.lampZones' getter, made here and not in the build: the browser keeps a getter with the object's shape, and one made in the build keeps that whole world with it (75 MB)
+  const zonesOf = (z) => ({ get: () => z, set() {}, enumerable: true, configurable: true });
   const SEA = 0;   // the sea's level: the track's heights are metres above the sea
 
   // ---- the trees (unit height 1, instanced): 0 a palm (a slender leaning trunk, a crown of fronds), 1 a round crown (the city's shade trees;
@@ -733,7 +735,7 @@
         const y = Math.max(nrGround(x, z), T.hy[i] - 0.2); World.cesta.svetilka(scen.get(x, z), x, y, z, Math.atan2(toz, tox), 8.4); CR.avoid(x, z, 0.9); FM.push([x + tox * 1.6, y + 8.1, z + toz * 1.6]); nLuci++; }
       const vsa = [[-T.startS - 1, L]];   // (metres after the start: the whole lap is in the city)
       out.floodMasts = FM; out.floodLook = { size: 5.5 };
-      Object.defineProperty(out, 'lampZones', { get: () => vsa, set() {}, enumerable: true, configurable: true });   // (js/world.js, roadside: an open track without its own row there gets an empty list after the world is built)
+      Object.defineProperty(out, 'lampZones', zonesOf(vsa));   // (js/world.js, roadside: an open track without its own row there gets an empty list after the world is built)
     }
     /* ---- the start: a banner over the road on two masts at the line (no words), flags along the walls; a banner at the finish too ---- */
     const TB = World.table ? World.table.on(out, T, { at: vergeAt, ground: nrGround }) : null;   // (the frames over the road: js/world-table.js; null = the plain ones below)

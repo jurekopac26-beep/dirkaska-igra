@@ -52,6 +52,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
+        timeout-minutes: 5
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
@@ -83,6 +84,7 @@ jobs:
       delov: ${{ steps.d.outputs.delov }}
     steps:
       - uses: actions/checkout@v5
+        timeout-minutes: 5
         with:
           fetch-depth: 2   # (pull request: združitveni commit in njegov prvi starš, main)
       - id: r
@@ -199,6 +201,7 @@ jobs:
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v5
+        timeout-minutes: 5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -234,6 +237,7 @@ jobs:
         shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
     steps:
       - uses: actions/checkout@v5
+        timeout-minutes: 5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -269,6 +273,7 @@ jobs:
         shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v5
+        timeout-minutes: 5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -299,6 +304,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
+        timeout-minutes: 5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -323,6 +329,7 @@ jobs:
         shard: [1, 2, 3, 4]   # (štirje od 25. 12. 2026: s pravima časoma testov poškodb, SECS, bi bili trije po ~33 min, meja je 30)
     steps:
       - uses: actions/checkout@v5
+        timeout-minutes: 5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -357,6 +364,7 @@ jobs:
         shard: ${{ fromJSON(needs.koda.outputs.deli || '[1,2,3,4,5,6,7,8]') }}
     steps:
       - uses: actions/checkout@v5
+        timeout-minutes: 5
         with:
           fetch-depth: 2   # (pull request: združitveni commit in main; potisk: prejšnji commit na main)
       - uses: actions/setup-node@v5
@@ -425,6 +433,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
+        timeout-minutes: 5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -467,6 +476,7 @@ jobs:
       actions: read   # (zadnji zeleni nočni krog, artefakti padli-*)
     steps:
       - uses: actions/checkout@v5
+        timeout-minutes: 5
         with:
           fetch-depth: 300   # (commiti in drevesa zadnjih tednov na main; vsebina datotek samo za HEAD)
           filter: blob:none
