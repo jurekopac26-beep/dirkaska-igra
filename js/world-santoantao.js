@@ -223,13 +223,33 @@ vec3 saLook( vec3 base, vec2 p, float y, vec3 n, float st, float dist ) {   // b
   vec3 nz = texture2D( saRockT, p / 61.0 ).rgb; base = mix( base, vec3( 0.44, 0.437, 0.335 ) * ( 0.78 + 0.44 * nz.b ), ( 0.6 + 0.2 * smoothstep( 14.0, 60.0, dist ) ) * smoothstep( 0.08, 0.45, st ) );   // (a steep slope is baked in the grey of its rock: between the faces grows dry grass)
   float low = nz.b, away = smoothstep( 14.0, 34.0, dist ), nr = 1.0 - smoothstep( 30.0, 64.0, dist ), fc = 1.0 - smoothstep( 0.77, 0.81, n.y );
   vec2 pf = vec2( abs( n.x ) > abs( n.z ) ? p.y : p.x, - y );   // (steep ground seen from the side: its grass is not drawn out down the slope)
+  float ax = smoothstep( 0.47, 0.53, abs( n.x ) / ( abs( n.x ) + abs( n.z ) + 1e-4 ) );
+  float hy = y + ( low - 0.5 ) * 10.0 + ( nz.g - 0.5 ) * 2.2, fl = hy / 4.1, id = floor( fl ), f = fl - id, h = saH1( id + 3.0 );
+  float want = st * mix( 1.3, 0.92, away ) + ( h - 0.5 ) * 0.45 + ( nz.g - 0.5 ) * 0.9 - 0.4, edge = 1.0 - want / 0.6;   // (a flow's face stands out in its upper part, the scree and the plants below it: rock where f > edge)
+  float rk = smoothstep( 0.0, 0.07, f - edge ) * step( 0.004, st );
+  vec3 c = vec3( 0.0 ), g; float pl = 1.0;
+  if ( rk > 0.003 ) {
+    float o = h * 7.0, up = smoothstep( 0.76, 0.84, n.y );
+    vec2 u1 = mix( vec2( p.x, y ), p, step( 0.5, up ) ), u2 = mix( vec2( p.y, y ), p.yx, step( 0.5, up ) );   // (upright faces from the side, flat rock from above)
+    vec3 q = saMx( saRockT, u1 / 8.0 + vec2( o, 0.0 ), u2 / 8.0 + vec2( o, 0.0 ), ax );
+    float big = 0.5; if ( dist < 40.0 ) big = mix( saMx( saRockT, u1 / 29.0 + vec2( 0.0, o ), u2 / 29.0 + vec2( 0.0, o ), ax ).r, 0.5, smoothstep( 28.0, 40.0, dist ) );
+    c = mix( vec3( 0.385, 0.364, 0.336 ), vec3( 0.525, 0.478, 0.418 ), h ) * ( 0.74 + 0.52 * q.b );
+    float cq = mix( p.x, p.y, step( 0.5, ax ) ) / mix( 0.9, 1.9, h ) + ( nz.g - 0.5 ) * 3.0 + ( q.b - 0.5 ) * 0.55 + h * 9.0, cf = fract( cq ), top = smoothstep( 0.7, 0.8, f + ( q.g - 0.5 ) * 0.16 );
+    float bs = step( 0.3, saH1( id + 17.0 ) ) * ( 1.0 - up ) * ( 1.0 - top ) * ( 1.0 - smoothstep( 55.0, 120.0, dist ) );
+    c *= mix( 1.0, ( 0.8 + 0.4 * saH1( floor( cq ) + id * 7.0 ) ) * ( 0.56 + 0.44 * smoothstep( 0.0, 0.085, min( cf, 1.0 - cf ) ) ), bs * 0.85 );   // (upright cooling joints: the massive middle of a flow stands in rough columns)
+    c = mix( c, vec3( 0.545, 0.372, 0.28 ) * ( 0.7 + 0.6 * q.g ), step( 0.52, saH1( id + 41.0 ) ) * top * 0.78 );   // (red-brown scoria on top of some flows)
+    c *= min( q.r * 2.0, mix( 2.0, 1.25, away ) ) * mix( 1.0, 0.86, away ) * mix( 1.0, big * 2.0, 0.6 ) * mix( 1.0, 0.68 + 0.32 * smoothstep( 0.0, 0.2, f - max( edge, 0.0 ) ), 1.0 - up );   // (darker at its foot)
+    pl = smoothstep( 0.55, 0.68, q.g + ( 1.0 - st ) * 0.12 + smoothstep( 0.84, 1.0, f ) * 0.25 );   // (plants in the joints and on the ledges)
+  }
+  if ( rk * ( 1.0 - pl ) > 0.996 ) g = c;   // (bare rock hides the ground: that is not even read there)
+  else {
   vec3 t1 = vec3( 1.0 ), vg = vec3( 0.45 ), cl = vec3( 0.5, 0.0, 0.0 ), t2 = texture2D( saTurfT, vec2( p.y, -p.x ) / 17.3 ).rgb * 2.0;
   if ( nr < 0.996 ) t1 = saMx( saTurfT, p / 6.0, pf / 6.0, fc ) * 2.0;   // (each picture only where it has a share)
   if ( nr > 0.004 ) vg = saMx( saVergeT, vec2( p.y, -p.x ) / 7.2 + 0.37, pf / 7.2, fc );
   if ( away > 0.004 ) cl = saMx( saClumpT, p / 28.0, pf / 28.0, fc );
-  vec3 g = base * mix( mix( vec3( 1.0 ), t1, 0.85 ), vec3( 0.25 + 1.5 * vg.g ), nr ) * mix( vec3( 1.0 ), t2, 0.55 );   // (near the camera the verge's own tussocks and earth)
+  g = base * mix( mix( vec3( 1.0 ), t1, 0.85 ), vec3( 0.25 + 1.5 * vg.g ), nr ) * mix( vec3( 1.0 ), t2, 0.55 );   // (near the camera the verge's own tussocks and earth)
   float green = smoothstep( -0.03, 0.03, base.g - base.r );
-  float ax = smoothstep( 0.47, 0.53, abs( n.x ) / ( abs( n.x ) + abs( n.z ) + 1e-4 ) ), sl = 1.0 - smoothstep( 0.86, 0.965, n.y );
+  float sl = 1.0 - smoothstep( 0.86, 0.965, n.y );
   vec2 gw = vec2( ( nz.g - 0.5 ) * 17.0, y * 0.42 + ( low - 0.5 ) * 24.0 );
   float ri = 0.5; if ( sl > 0.0 ) ri = saMx( saRockT, ( vec2( p.x, 0.0 ) + gw ) / 118.0, ( vec2( p.y, 37.0 ) + gw ) / 118.0, ax ).g;
   float cr = ( 1.0 - smoothstep( 0.015, 0.09, abs( ri - 0.5 ) ) ) * sl * ( 0.35 + 0.65 * away );   // (gullies washed down the slope, ~10 m apart; between them the drier ribs)
@@ -239,25 +259,9 @@ vec3 saLook( vec3 base, vec2 p, float y, vec3 n, float st, float dist ) {   // b
   g = mix( g, vec3( 0.28, 0.305, 0.18 ) * ( 0.45 + 1.15 * cl.r ) * mix( mix( vec3( 1.0 ), t1, 0.35 ), vec3( 0.25 + 1.5 * vg.g ), nr * 0.85 ), sh * 0.85 );
   vec3 so = texture2D( saRockT, p / 2.9 ).rgb; so.r = mix( so.r, 0.5, 0.65 * smoothstep( 45.0, 110.0, dist ) );   // (bare earth and stones between the grass, spots of a metre or two)
   g = mix( g, mix( base, mix( vec3( 0.465, 0.41, 0.34 ), vec3( 0.54, 0.392, 0.282 ), smoothstep( 0.4, 0.6, low ) ), 0.75 ) * ( 0.4 + 1.15 * mix( so.r, vg.r, nr ) ), smoothstep( 0.55, 0.65, texture2D( saRockT, p.yx / 19.0 ).g * 0.7 + so.g * 0.3 + ( low - 0.5 ) * 0.16 + ( 0.45 - vg.b ) * 0.24 * nr ) * 0.72 * ( 1.0 - sh ) );
-  float hy = y + ( low - 0.5 ) * 10.0 + ( nz.g - 0.5 ) * 2.2, fl = hy / 4.1, id = floor( fl ), f = fl - id, h = saH1( id + 3.0 );
-  float want = st * mix( 1.3, 0.92, away ) + ( h - 0.5 ) * 0.45 + ( nz.g - 0.5 ) * 0.9 - 0.4, edge = 1.0 - want / 0.6;   // (a flow's face stands out in its upper part, the scree and the plants below it: rock where f > edge)
-  float rk = smoothstep( 0.0, 0.07, f - edge ) * step( 0.004, st );
   float scr = smoothstep( 0.02, 0.3, st ) * smoothstep( -0.55, -0.05, f - edge ) * ( 1.0 - rk ) * smoothstep( 0.4, 0.55, nz.g * 0.5 + so.g * 0.5 + 0.05 ) * mix( 1.0, smoothstep( 0.46, 0.57, ri + ( so.g - 0.5 ) * 0.12 ), sl * away );   // (farther down in tongues, the grass between them)
   g = mix( g, mix( vec3( 0.455, 0.43, 0.39 ), vec3( 0.5, 0.415, 0.335 ), smoothstep( 0.4, 0.6, low ) ) * ( 0.26 + 1.36 * so.r ), scr * mix( 0.8, 0.5, away ) * ( 1.0 - sh ) );   // (the scree fallen from a face, thinning out downhill)
-  if ( rk > 0.003 ) {
-    float o = h * 7.0, up = smoothstep( 0.76, 0.84, n.y );
-    vec2 u1 = mix( vec2( p.x, y ), p, step( 0.5, up ) ), u2 = mix( vec2( p.y, y ), p.yx, step( 0.5, up ) );   // (upright faces from the side, flat rock from above)
-    vec3 q = saMx( saRockT, u1 / 8.0 + vec2( o, 0.0 ), u2 / 8.0 + vec2( o, 0.0 ), ax );
-    float big = 0.5; if ( dist < 40.0 ) big = mix( saMx( saRockT, u1 / 29.0 + vec2( 0.0, o ), u2 / 29.0 + vec2( 0.0, o ), ax ).r, 0.5, smoothstep( 28.0, 40.0, dist ) );
-    vec3 c = mix( vec3( 0.385, 0.364, 0.336 ), vec3( 0.525, 0.478, 0.418 ), h ) * ( 0.74 + 0.52 * q.b );
-    float cq = mix( p.x, p.y, step( 0.5, ax ) ) / mix( 0.9, 1.9, h ) + ( nz.g - 0.5 ) * 3.0 + ( q.b - 0.5 ) * 0.55 + h * 9.0, cf = fract( cq ), top = smoothstep( 0.7, 0.8, f + ( q.g - 0.5 ) * 0.16 );
-    float bs = step( 0.3, saH1( id + 17.0 ) ) * ( 1.0 - up ) * ( 1.0 - top ) * ( 1.0 - smoothstep( 55.0, 120.0, dist ) );
-    c *= mix( 1.0, ( 0.8 + 0.4 * saH1( floor( cq ) + id * 7.0 ) ) * ( 0.56 + 0.44 * smoothstep( 0.0, 0.085, min( cf, 1.0 - cf ) ) ), bs * 0.85 );   // (upright cooling joints: the massive middle of a flow stands in rough columns)
-    c = mix( c, vec3( 0.545, 0.372, 0.28 ) * ( 0.7 + 0.6 * q.g ), step( 0.52, saH1( id + 41.0 ) ) * top * 0.78 );   // (red-brown scoria on top of some flows)
-    c *= min( q.r * 2.0, mix( 2.0, 1.25, away ) ) * mix( 1.0, 0.86, away ) * mix( 1.0, big * 2.0, 0.6 ) * mix( 1.0, 0.68 + 0.32 * smoothstep( 0.0, 0.2, f - max( edge, 0.0 ) ), 1.0 - up );   // (darker at its foot)
-    float pl = smoothstep( 0.55, 0.68, q.g + ( 1.0 - st ) * 0.12 + smoothstep( 0.84, 1.0, f ) * 0.25 );   // (plants in the joints and on the ledges)
-    g = mix( g, mix( c, g * 0.9, pl ), rk );
-  }
+  g = mix( g, mix( c, g * 0.9, pl ), rk ); }
   g = base * pow( max( g / max( base, 0.02 ), 0.03 ), vec3( 1.0 + 0.5 * smoothstep( 35.0, 130.0, dist ) ) );   // (the haze takes the contrast of what lies farther: drawn stronger there)
   return g * vec3( 1.04, 1.0, 1.02 );
 }
@@ -272,35 +276,41 @@ vec3 saLook( vec3 base, vec2 p, float y, vec3 n, float st, float dist ) {
   float low = nz.b, away = smoothstep( 14.0, 34.0, dist ), u = ew ? p.y : p.x, sl = 1.0 - smoothstep( 0.86, 0.965, n.y );
   base = mix( base, vec3( 0.44, 0.437, 0.335 ) * ( 0.78 + 0.44 * low ), ( 0.6 + 0.2 * away ) * smoothstep( 0.08, 0.45, st ) );
   vec2 pf = tp ? p : vec2( u, - y ), gu = vec2( u + ( ew ? 37.0 : 0.0 ) + ( nz.g - 0.5 ) * 17.0, y * 0.42 + ( low - 0.5 ) * 24.0 ) / 118.0;
+  float hy = y + ( low - 0.5 ) * 10.0 + ( nz.g - 0.5 ) * 2.2, fl = hy / 4.1, id = floor( fl ), f = fl - id, h = saH1( id + 3.0 );
+  float want = st * mix( 1.3, 0.92, away ) + ( h - 0.5 ) * 0.45 + ( nz.g - 0.5 ) * 0.9 - 0.4, edge = 1.0 - want / 0.6, rk = smoothstep( 0.0, 0.07, f - edge ) * step( 0.004, st );
+  vec2 rq = ( tp ? p : vec2( u, y ) ) / 8.0 + vec2( h * 7.0, 0.0 );
+  vec3 c = vec3( 0.0 ), g; float pl = 1.0;
+  if ( rk > 0.003 ) {
+    vec3 q = texture2D( saRockT, rq ).rgb; c = mix( vec3( 0.385, 0.364, 0.336 ), vec3( 0.525, 0.478, 0.418 ), h ) * ( 0.74 + 0.52 * q.b );
+    c = mix( c, vec3( 0.545, 0.372, 0.28 ) * ( 0.7 + 0.6 * q.g ), step( 0.52, saH1( id + 41.0 ) ) * smoothstep( 0.7, 0.8, f + ( q.g - 0.5 ) * 0.16 ) * 0.78 );
+    c *= min( q.r * 2.0, mix( 2.0, 1.25, away ) ) * mix( 1.0, 0.86, away ) * ( tp ? 1.0 : 0.68 + 0.32 * smoothstep( 0.0, 0.2, f - max( edge, 0.0 ) ) );
+    pl = smoothstep( 0.55, 0.68, q.g + ( 1.0 - st ) * 0.12 + smoothstep( 0.84, 1.0, f ) * 0.25 );
+  }
+  if ( rk * ( 1.0 - pl ) > 0.996 ) g = c;
+  else {
   vec3 vg = tp ? texture2D( saVergeT, p / 7.2 ).rgb : texture2D( saVergeT, pf / 7.2 ).rgb, cl = tp ? texture2D( saClumpT, p / 28.0 ).rgb : texture2D( saClumpT, pf / 28.0 ).rgb;
   float green = smoothstep( -0.03, 0.03, base.g - base.r ), ri = 0.5; if ( sl > 0.0 ) ri = texture2D( saRockT, gu ).g;
   float cr = ( 1.0 - smoothstep( 0.015, 0.09, abs( ri - 0.5 ) ) ) * sl * ( 0.35 + 0.65 * away );
-  vec3 g = base * mix( 0.25 + 1.5 * vg.g, 0.62 + 0.76 * vg.g, smoothstep( 30.0, 64.0, dist ) );
+  g = base * mix( 0.25 + 1.5 * vg.g, 0.62 + 0.76 * vg.g, smoothstep( 30.0, 64.0, dist ) );
   g *= mix( vec3( 1.0 ), mix( vec3( 0.84, 0.9, 0.84 ), vec3( 1.13, 1.07, 1.02 ), smoothstep( 0.36, 0.64, ri ) ), sl * ( 0.45 + 0.55 * away ) ) * ( 1.0 - 0.3 * cr );
   float sh = smoothstep( 0.36, 0.6, cl.g * ( 0.33 + 0.5 * low + 0.34 * green + 0.45 * cr ) ) * away;
   g *= mix( 1.0, min( 1.0, cl.r * 2.0 ), 0.7 * ( 1.0 - sh ) * away ); g = mix( g, vec3( 0.28, 0.305, 0.18 ) * ( 0.45 + 1.15 * cl.r ), sh * 0.85 );
   g = mix( g, mix( base, mix( vec3( 0.465, 0.41, 0.34 ), vec3( 0.54, 0.392, 0.282 ), smoothstep( 0.4, 0.6, low ) ), 0.75 ) * ( 0.4 + 1.15 * vg.r ), smoothstep( 0.55, 0.65, nz.g * 0.85 + 0.08 + ( 0.45 - vg.b ) * 0.24 ) * 0.72 * ( 1.0 - sh ) );
-  float hy = y + ( low - 0.5 ) * 10.0 + ( nz.g - 0.5 ) * 2.2, fl = hy / 4.1, id = floor( fl ), f = fl - id, h = saH1( id + 3.0 );
-  float want = st * mix( 1.3, 0.92, away ) + ( h - 0.5 ) * 0.45 + ( nz.g - 0.5 ) * 0.9 - 0.4, edge = 1.0 - want / 0.6, rk = smoothstep( 0.0, 0.07, f - edge ) * step( 0.004, st );
   float scr = smoothstep( 0.02, 0.3, st ) * smoothstep( -0.55, -0.05, f - edge ) * ( 1.0 - rk ) * smoothstep( 0.4, 0.55, nz.g + 0.05 ) * mix( 1.0, smoothstep( 0.46, 0.57, ri ), sl * away );
   g = mix( g, mix( vec3( 0.455, 0.43, 0.39 ), vec3( 0.5, 0.415, 0.335 ), smoothstep( 0.4, 0.6, low ) ) * ( 0.26 + 1.36 * vg.r ), scr * mix( 0.8, 0.5, away ) * ( 1.0 - sh ) );
-  vec2 rq = ( tp ? p : vec2( u, y ) ) / 8.0 + vec2( h * 7.0, 0.0 );
-  if ( rk > 0.003 ) {
-    vec3 q = texture2D( saRockT, rq ).rgb, c = mix( vec3( 0.385, 0.364, 0.336 ), vec3( 0.525, 0.478, 0.418 ), h ) * ( 0.74 + 0.52 * q.b );
-    c = mix( c, vec3( 0.545, 0.372, 0.28 ) * ( 0.7 + 0.6 * q.g ), step( 0.52, saH1( id + 41.0 ) ) * smoothstep( 0.7, 0.8, f + ( q.g - 0.5 ) * 0.16 ) * 0.78 );
-    c *= min( q.r * 2.0, mix( 2.0, 1.25, away ) ) * mix( 1.0, 0.86, away ) * ( tp ? 1.0 : 0.68 + 0.32 * smoothstep( 0.0, 0.2, f - max( edge, 0.0 ) ) );
-    g = mix( g, mix( c, g * 0.9, smoothstep( 0.55, 0.68, q.g + ( 1.0 - st ) * 0.12 + smoothstep( 0.84, 1.0, f ) * 0.25 ) ), rk );
-  }
+  g = mix( g, mix( c, g * 0.9, pl ), rk ); }
   g *= mix( vec3( 1.0 ), g / max( base, 0.02 ), 0.5 * smoothstep( 35.0, 130.0, dist ) );
   return g * vec3( 1.04, 1.0, 1.02 );
 }
 `;
   /* the higher details: the full look only near the camera, where its finest layers can be seen; from 22 to 32 m it goes over into the simple one, and
      farther off only that one is read (most of a picture's ground lies there) */
-  const saBody = (g, name) => g.slice(g.indexOf('vec3 saLook(')).replace('vec3 saLook(', `vec3 ${name}(`), SA_GLSL_HI = SA_GLSL.slice(0, SA_GLSL.indexOf('vec3 saLook(')) + saBody(SA_GLSL, 'saLookN') + saBody(SA_GLSL_LO, 'saLookF') + `
+  const saBody = (g, name) => g.slice(g.indexOf('vec3 saLook(')).replace('vec3 saLook(', `vec3 ${name}(`), SA_GLSL_HI = '\n#define SA_DW\nuniform float saDw;\nfloat saRn() { return smoothstep( 0.0, 0.25, saDw ); }' + SA_GLSL.slice(0, SA_GLSL.indexOf('vec3 saLook(')) + saBody(SA_GLSL, 'saLookN') + saBody(SA_GLSL_LO, 'saLookF') + `
 vec3 saLook( vec3 base, vec2 p, float y, vec3 n, float st, float dist ) {
-  if ( dist > 36.0 ) return saLookF( base, p, y, n, st, dist );
-  vec3 a = saLookN( base, p, y, n, st, dist ); return dist < 25.0 ? a : mix( a, saLookF( base, p, y, n, st, dist ), smoothstep( 25.0, 36.0, dist ) ); }
+  float e = mix( 36.0, 16.0, saRn() );   // (in the rain sooner: its streaks and haze hide the finest layers)
+  if ( dist > 110.0 && saDw > 0.2 ) return base * ( 0.62 + 0.7 * texture2D( saClumpT, vec2( p.x + p.y, y * 1.4 ) / 28.0 ).r );   // (there the haze leaves only the tones)
+  if ( dist > e ) return saLookF( base, p, y, n, st, dist );
+  vec3 a = saLookN( base, p, y, n, st, dist ); return dist < e * 0.7 ? a : mix( a, saLookF( base, p, y, n, st, dist ), smoothstep( e * 0.7, e, dist ) ); }
 `;
   /* a face turned from the sun gets light back from the sunlit slopes across the valley: only while the sun is stronger than the sky (day 2.0 : 1,
      evening and morning 1.7-2.0; the rain's overcast 0.8 and less: none); the slopes, the strip along the road and the road alike, so that no step
@@ -320,8 +330,8 @@ vec3 saLook( vec3 base, vec2 p, float y, vec3 n, float st, float dist ) {
     const tx = saGroundTex(), lo = LOD.tier === 0, base = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
     m.onBeforeCompile = (sh, r) => { base(sh, r); const mean = +(/pkG = mix\( pkG, mix\( pkR, ([\d.]+)/.exec(sh.fragmentShader) || [0, 0.8])[1];
       if (lo) sh.fragmentShader = sh.fragmentShader.replace('#ifdef USE_MAP\n  vec4 pkT', '#if 0\n  vec4 pkT');   // (its own grit is not seen under this look)
-      else sh.fragmentShader = sh.fragmentShader.replace(/  vec4 pkT = [\s\S]*?(?=  #if NUM_DIR_LIGHTS)/, '  float pkFa = 1.0 - smoothstep( 22.0, 32.0, length( vPkV ) );\n  if ( pkFa > 0.0 ) { vec4 pkT = texture2D( map, vUv );\n').replace(/(    pkE = \( pkT[^\n]*\n  #endif\n)/, '$1  pkE *= pkFa; }\n');   // (of its own grit only the relief is seen under this look, and only near)
-      sh.uniforms.saRockT = { value: tx.rock }; sh.uniforms.saTurfT = { value: tx.turf }; sh.uniforms.saClumpT = { value: tx.clump }; sh.uniforms.saVergeT = { value: tx.verge };
+      else sh.fragmentShader = sh.fragmentShader.replace(/  vec4 pkT = [\s\S]*?(?=  #if NUM_DIR_LIGHTS)/, '  float pkFa = 1.0 - smoothstep( mix( 22.0, 10.0, saRn() ), mix( 32.0, 15.0, saRn() ), length( vPkV ) );\n  if ( pkFa > 0.0 ) { vec4 pkT = texture2D( map, vUv );\n').replace(/(    pkE = \( pkT[^\n]*\n  #endif\n)/, '$1  pkE *= pkFa; }\n');   // (of its own grit only the relief is seen under this look, and only near)
+      Object.assign(sh.uniforms, saDez()); sh.uniforms.saRockT = { value: tx.rock }; sh.uniforms.saTurfT = { value: tx.turf }; sh.uniforms.saClumpT = { value: tx.clump }; sh.uniforms.saVergeT = { value: tx.verge };
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + (lo ? SA_GLSL_LO : SA_GLSL_HI))
         .replace('#include <color_fragment>', `#include <color_fragment>\n  diffuseColor.rgb = mix( saLook( vColor * ${mean.toFixed(4)}, vec2( vUv.x, -vUv.y ) * 10.0, vPkY, normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz ), pkSt, length( vPkV ) ), diffuseColor.rgb, pkW );`)
         .replace('#include <aomap_fragment>', SA_FILL); };
@@ -331,7 +341,10 @@ vec3 saLook( vec3 base, vec2 p, float y, vec3 n, float st, float dist ) {
      of dust towards the edges and between the wheels, the stones bare where the wheels run (their place: an assumption). The road's own material and
      the strip along its edge (saVerge) both read it, so no seam shows between them. */
   const SA_PAVE = `
-uniform float saDw; uniform vec3 saDs;
+#ifndef SA_DW
+uniform float saDw;
+#endif
+uniform vec3 saDs;
 vec3 saShine( vec3 c, float e, float k ) { e = clamp( e, 0.0, 1.0 ); return mix( c, saDs, saDw * k * mix( 0.02 + 0.8 * pow( e, 5.0 ), 0.1 + 0.7 * pow( e, 1.5 ), 0.6 ) ); }   // (the rain's shine of js/world-dez.js without its puddles and rings; e: how flat the look is)
 vec3 saPave( vec3 c, vec2 p, float o ) {
   float a = abs( o ), n1 = texture2D( saRockT, p / 21.0 ).b, n2 = texture2D( saRockT, p.yx / 7.3 ).g, n3 = texture2D( saRockT, p / 83.0 ).b, l = c.g;
@@ -365,24 +378,26 @@ vec3 saPave( vec3 c, vec2 p, float o ) {
   function saVerge(m, wet) {
     const tx = saGroundTex(), lo = LOD.tier === 0;
     m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, saDez(), { saTurfT: { value: tx.turf }, saWallT: { value: tx.wall }, saRockT: { value: tx.rock }, saClumpT: { value: tx.clump }, saEdgeT: { value: tx.edge }, saVergeT: { value: tx.verge }, saWet: { value: wet } });
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vSaP;\nvarying vec3 vSaN;\nvarying float vSaD;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 saV = ( modelViewMatrix * vec4( position, 1.0 ) ).xyz; vSaD = length( saV ); vSaN = normal; vSaP = vec4( position, 1.0 - abs( dot( saV / vSaD, normalize( normalMatrix * normal ) ) ) );');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vSaP;\nvarying vec3 vSaN;\nvarying float vSaD;\nuniform sampler2D saWallT, saEdgeT;\nuniform vec3 saWet;' + (lo ? SA_GLSL_LO : SA_GLSL_HI) + saPv(lo)).replace('#include <map_fragment>', '').replace('#include <aomap_fragment>', saWarm('vUv.x > 1000.0') + SA_FILL).replace('#include <fog_fragment>', '  gl_FragColor.rgb = saShine( gl_FragColor.rgb, vSaP.w, saSh );\n#include <fog_fragment>').replace('#include <color_fragment>', `#include <color_fragment>
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float sled;\nvarying float vSled;\nvarying vec4 vSaP;\nvarying vec3 vSaN;\nvarying float vSaD;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 saV = ( modelViewMatrix * vec4( position, 1.0 ) ).xyz; vSaD = length( saV ); vSaN = normal; vSled = sled; vSaP = vec4( position, 1.0 - abs( dot( saV / vSaD, normalize( normalMatrix * normal ) ) ) );');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vSaP;\nvarying vec3 vSaN;\nvarying float vSaD;\nvarying float vSled;\nuniform sampler2D saWallT, saEdgeT;\nuniform vec3 saWet;' + (lo ? SA_GLSL_LO : SA_GLSL_HI) + saPv(lo)).replace('#include <map_fragment>', '').replace('#include <aomap_fragment>', saWarm('vUv.x > 1000.0') + SA_FILL).replace('#include <fog_fragment>', '  gl_FragColor.rgb = saShine( gl_FragColor.rgb, vSaP.w, saSh );\n#include <fog_fragment>').replace('#include <color_fragment>', `#include <color_fragment>
   float saSh = 0.0;
   if ( vUv.x > 1000.0 ) { vec2 q = vec2( vUv.x - 2000.0, vUv.y ) * 10.0; diffuseColor.rgb *= texture2D( saWallT, vec2( q.x / 8.0, q.y / 4.0 ) ).rgb * 2.0 * ( 0.78 + 0.44 * texture2D( saRockT, q / 37.0 ).b ) * mix( vec3( 1.1, 1.06, 0.98 ), vec3( 0.86, 0.85, 0.84 ), smoothstep( 0.0, 3.5, - q.y ) ); }
-  else { vec2 p = vSaP.xz; vec3 md = texture2D( saRockT, p.yx / 19.0 ).rgb; vec2 q2 = vec2( p.y, - p.x ) / 7.2 + 0.37; ${lo ? 'float nb = 0.45;' : 'float fc = smoothstep( 0.47, 0.53, texture2D( saRockT, p / 9.1 ).g ), nb = 0.45, na = 1.0 - smoothstep( 14.0, 22.0, vSaD ); if ( na > 0.0 ) nb = mix( nb, fc < 0.004 ? texture2D( saVergeT, p / 7.2, 3.0 ).b : fc > 0.996 ? texture2D( saVergeT, q2, 3.0 ).b : mix( texture2D( saVergeT, p / 7.2, 3.0 ).b, texture2D( saVergeT, q2, 3.0 ).b, fc ), na );'}   // (nb: how much grows round about: the same picture, blurred)
+  else { vec2 p = vSaP.xz; vec3 md = texture2D( saRockT, p.yx / 19.0 ).rgb; vec2 q2 = vec2( p.y, - p.x ) / 7.2 + 0.37; ${lo ? 'float nb = 0.45;' : 'bool fr = vSaD > 26.0 && saDw > 0.2; float fc = fr ? 1.0 - step( 0.5, md.b ) : smoothstep( 0.47, 0.53, texture2D( saRockT, p / 9.1 ).g ), nb = 0.45, na = 1.0 - smoothstep( mix( 14.0, 7.0, saRn() ), mix( 22.0, 11.0, saRn() ), vSaD ); if ( na > 0.0 ) nb = mix( nb, fc < 0.004 ? texture2D( saVergeT, p / 7.2, 3.0 ).b : fc > 0.996 ? texture2D( saVergeT, q2, 3.0 ).b : mix( texture2D( saVergeT, p / 7.2, 3.0 ).b, texture2D( saVergeT, q2, 3.0 ).b, fc ), na );'}   // (nb: how much grows round about: the same picture, blurred; fr: far in the rain, its haze hides the finer spots: fewer reads, as on the low tier)
     vec3 vg = ${lo ? 'md.b > 0.5 ? texture2D( saVergeT, p / 7.2 ).rgb : texture2D( saVergeT, q2 ).rgb' : 'saMx( saVergeT, p / 7.2, q2, fc )'};   // (the one picture laid two ways, so that it does not repeat: the earth, the grass, how eagerly each tussock grows)
-    float wt = ${lo ? 'md.b' : 'texture2D( saRockT, p / 43.0 ).b'}, t = vUv.x < - 7500.0 ? abs( vUv.y ) : 0.0, rg = ( vg.b - 0.45 ) * 0.4 + ( md.g - 0.5 ) * 0.7, wd = 0.14 + 0.29 * smoothstep( 14.0, 80.0, vSaD );   // (t: the point of the section, 1 the ditch's near lip, 2 its bottom, 3 the top of the bank, 4 the slope)
+    float wt = ${lo ? 'md.b' : 'fr ? md.b : texture2D( saRockT, p / 43.0 ).b'}, t = vUv.x < - 7500.0 ? abs( vUv.y ) : 0.0, rg = ( vg.b - 0.45 ) * 0.4 + ( md.g - 0.5 ) * 0.7, wd = 0.14 + 0.29 * smoothstep( 14.0, 80.0, vSaD );   // (t: the point of the section, 1 the ditch's near lip, 2 its bottom, 3 the top of the bank, 4 the slope)
     float gn = smoothstep( 0.4, 0.68, wt + ( md.g - 0.5 ) * 0.35 ), hu = abs( fract( vg.b * 5.0 ) - 0.5 ) * 2.0;
     vec3 sw = mix( diffuseColor.rgb, dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) * vec3( 1.1, 1.07, 0.93 ), 0.84 ) * ( 0.8 + 0.4 * md.b ), g0 = sw * ( 0.24 + 1.52 * vg.g ) * mix( vec3( 1.03, 0.99, 0.905 ), vec3( 0.74, 0.84, 0.69 ), clamp( gn * 0.6 + 0.75 * hu * hu * hu - 0.12, 0.0, 1.0 ) );   // (bleached on the dry rises, greener where the water stays, each tussock a tone of its own)
-    float dn = clamp( 0.74 + 1.6 * ( wt - 0.5 ) - 1.4 * ( md.g - 0.5 ), 0.14, 1.0 ) * ( 1.0 - 0.75 * exp( - ( t - 2.0 ) * ( t - 2.0 ) / 0.1 ) );
+    float op = 1.0 - smoothstep( 0.04, 0.32, vSled );   // (0 where no barrier stands: js/world-sled.js filled the ditch there, no bank and no dark bottom either)
+    float dn = clamp( 0.74 + 1.6 * ( wt - 0.5 ) - 1.4 * ( md.g - 0.5 ), 0.14, 1.0 ) * ( 1.0 - 0.75 * exp( - ( t - 2.0 ) * ( t - 2.0 ) / 0.1 ) * op );
     vec3 er = mix( vec3( 0.508, 0.392, 0.297 ), vec3( 0.465, 0.402, 0.335 ), smoothstep( 0.42, 0.56, md.g ) ) * ( 0.08 + 1.84 * vg.r ) * ( 0.75 + 0.5 * wt ), g; er = mix( er, sw * mix( vec3( 0.93, 0.87, 0.77 ), vec3( 0.7, 0.75, 0.6 ), gn * 0.6 ) * ( 0.3 + 1.1 * vg.r ), 0.62 * smoothstep( 0.35, 1.0, dn + 1.3 * nb - 0.1 ) );   // (dead leaves and thatch lie round the tussocks, thicker where more of them stand)
     g0 = mix( er * 1.12, g0, 0.62 + 0.38 * dn ) * mix( vec3( 1.0 ), saWet, 0.2 ); float tb = vg.b + ( vg.g - 0.5 ) * 0.6 * step( 0.05, vg.b ); g = mix( er * mix( vec3( 1.0 ), saWet, 0.25 ), g0, smoothstep( 1.0 - dn - wd, 1.0 - dn + wd, tb ) );   // (tb: a tussock frays at its dark foot, its light blades stay)   // (thinner grass: fewer tussocks, the earth and its gravel between them)
-    if ( t > 1.5 ) { float s = - 8000.0 - vUv.x; vec3 bk = texture2D( saRockT, vec2( s / 2.3, t / 3.1 ) ).rgb;
+    if ( t > 1.5 && op > 0.0 ) { float s = - 8000.0 - vUv.x; vec3 bk = texture2D( saRockT, vec2( s / 2.3, t / 3.1 ) ).rgb;
       vec3 bc = mix( vec3( 0.4, 0.335, 0.265 ), vec3( 0.47, 0.41, 0.34 ), wt ) * ( 0.36 + 1.2 * bk.r ) * mix( 1.0, 0.7, smoothstep( 2.5, 2.85, t ) );   // (the cut bank: earth and stones, darker under the sod)
-      g = mix( g, bc, smoothstep( 2.0, 2.3, t + rg * 0.5 ) * ( 1.0 - smoothstep( 2.7, 2.95, t + rg * 0.7 ) ) * 0.9 );
-      vec3 n = normalize( vSaN ); if ( t + rg > 3.0 ) g = mix( g, saLook( diffuseColor.rgb * 0.8, p, vSaP.y, n, 1.0 - smoothstep( 0.5, 0.78, n.y ), vSaD ), smoothstep( 3.0, 3.7, t + rg ) ); }   // (the last metre is the slope's own ground, with a ragged limit)
+      g = mix( g, bc, smoothstep( 2.0, 2.3, t + rg * 0.5 ) * ( 1.0 - smoothstep( 2.7, 2.95, t + rg * 0.7 ) ) * 0.9 * op ); }
+    float so = max( smoothstep( 3.0, 3.7, t + rg ) * step( 1.5, t ), smoothstep( 0.3, 0.75, vSled + ( rg * 0.9 + ( wt - 0.5 ) * 1.6 ) * 4.0 * vSled * ( 1.0 - vSled ) ) * ( 1.0 - op ) );
+    if ( so > 0.0 ) { vec3 n = normalize( vSaN ); g = mix( g, saLook( diffuseColor.rgb * 0.8, p, vSaP.y, n, 1.0 - smoothstep( 0.5, 0.78, n.y ), vSaD ), so ); }   // (the last metre is the slope's own ground, with a ragged limit)
     if ( vUv.x < - 1000.0 && t == 0.0 ) { float s = - 2000.0 - vUv.x, sd = step( 0.0, vUv.y ), o = abs( vUv.y );
-      ${lo ? 'vec3 rs = texture2D( saRockT, vec2( s / 29.0 + sd * 0.37, 0.31 ) ).rgb; float run = rs.b, spot = rs.g' : 'float run = texture2D( saRockT, vec2( s / 67.0 + sd * 0.37, 0.31 ) ).b, spot = texture2D( saRockT, vec2( s / 13.0, 0.77 - sd * 0.4 ) ).g'}, lost = smoothstep( 0.49, 0.62, run * 0.6 + spot * 0.4 );   // (stretches where the edge has gone)
+      ${lo ? 'vec3 rs = texture2D( saRockT, vec2( s / 29.0 + sd * 0.37, 0.31 ) ).rgb; float run = rs.b, spot = rs.g' : 'vec3 rs = texture2D( saRockT, vec2( s / 67.0 + sd * 0.37, 0.31 ) ).rgb; float run = rs.b, spot = fr ? rs.g : texture2D( saRockT, vec2( s / 13.0, 0.77 - sd * 0.4 ) ).g'}, lost = smoothstep( 0.49, 0.62, run * 0.6 + spot * 0.4 );   // (stretches where the edge has gone)
       vec3 e = texture2D( saEdgeT, vec2( ( s + sd * 4.8 ) / 12.8, ( o - 4.2 ) / 1.6 ) ).rgb;
       float d = o - 4.6 + ( md.g - 0.5 ) * 1.5 - 0.85 * smoothstep( 0.5, 0.6, spot ) * ( 1.0 - lost ) + 0.3 * ( 1.0 - smoothstep( 0.42, 0.52, spot ) ) + lost * 0.42 + 3.0 * max( 0.0, o - 5.5 );   // (the bare strip: now a metre of dust and gravel, now none, the grass up to the stones)
       vec3 ee = er * mix( ( 0.5 + e.r ) * ( 0.84 + 0.32 * spot ), 1.0, smoothstep( 0.5, 1.2, d ) );   // (the earth at the edge, darker beside the stones)
@@ -448,17 +463,17 @@ vec3 saRk( vec2 p, float y, vec3 n, float cd ) {   // (cd: metres from the camer
   // outline is ragged (the gaps between the leaves let through where the crown turns away from the camera); a blade (uv 2) is lit alike on both sides
   function saLeaf(m) {
     const tx = saGroundTex(), base = m.onBeforeCompile;
-    m.onBeforeCompile = (sh, r) => { base(sh, r); sh.uniforms.saLeafT = { value: tx.leaf };
+    m.onBeforeCompile = (sh, r) => { base(sh, r); sh.uniforms.saLeafT = { value: tx.leaf }; sh.uniforms.saDw = saDez().saDw;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vLfU; varying vec3 vLfN;').replace('#include <begin_vertex>', `#include <begin_vertex>
 vLfU = uv; vLfN = normal;
 #ifdef USE_INSTANCING
 mat3 lfM = mat3( instanceMatrix ); vLfN = lfM * ( vLfN / vec3( dot( lfM[ 0 ], lfM[ 0 ] ), dot( lfM[ 1 ], lfM[ 1 ] ), dot( lfM[ 2 ], lfM[ 2 ] ) ) );
 #endif`);
       sh.fragmentShader = sh.fragmentShader.replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront').replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront')
-        .replace('#include <common>', '#include <common>\nuniform sampler2D saLeafT; varying vec2 vLfU; varying vec3 vLfN;').replace('#include <color_fragment>', `#include <color_fragment>
-  if ( vLfU.x > 0.5 && vLfU.x < 1.5 ) { vec3 lfN = normalize( vLfN ), lfW = pow( abs( lfN ), vec3( 5.0 ) ), lfP = vOuW / vLfU.y; float lfD = distance( ouCam, vOuW ); lfW = max( lfW / ( lfW.x + lfW.y + lfW.z ) - mix( 0.1, 0.33, smoothstep( 14.0, 26.0, lfD ) ), 0.0 ); lfW /= lfW.x + lfW.y + lfW.z;
+        .replace('#include <common>', '#include <common>\nuniform float saDw; uniform sampler2D saLeafT; varying vec2 vLfU; varying vec3 vLfN;').replace('#include <color_fragment>', `#include <color_fragment>
+  if ( vLfU.x > 0.5 && vLfU.x < 1.5 ) { vec3 lfN = normalize( vLfN ), lfW = pow( abs( lfN ), vec3( 5.0 ) ), lfP = vOuW / vLfU.y; float lfD = distance( ouCam, vOuW ), lfR = smoothstep( 0.0, 0.25, saDw ); lfW = max( lfW / ( lfW.x + lfW.y + lfW.z ) - mix( 0.1, 0.33, smoothstep( 14.0 - 8.0 * lfR, 26.0 - 14.0 * lfR, lfD ) ), 0.0 ); lfW /= lfW.x + lfW.y + lfW.z;
     float lfT = 0.0; if ( lfW.x > 0.0 ) lfT += texture2D( saLeafT, lfP.zy ).r * lfW.x; if ( lfW.y > 0.0 ) lfT += texture2D( saLeafT, lfP.xz ).r * lfW.y; if ( lfW.z > 0.0 ) lfT += texture2D( saLeafT, lfP.xy ).r * lfW.z;   // (each side only where it has a share)
-    float lfC = 0.5; if ( lfD < 44.0 ) lfC = mix( texture2D( saLeafT, lfP.xz * 0.31 + lfP.y * 0.23 ).r, 0.5, smoothstep( 28.0, 44.0, lfD ) );   // (clumps, a few leaves' breadth)
+    float lfC = 0.5; if ( lfD < 44.0 - 24.0 * lfR ) lfC = mix( texture2D( saLeafT, lfP.xz * 0.31 + lfP.y * 0.23 ).r, 0.5, smoothstep( 28.0 - 16.0 * lfR, 44.0 - 24.0 * lfR, lfD ) );   // (clumps, a few leaves' breadth; lfR: the rain hides the finer ones sooner)
     if ( lfT < 0.5 * ( 1.0 - smoothstep( 0.05, 0.65, abs( dot( lfN, normalize( ouCam - vOuW ) ) ) ) ) ) discard;
     diffuseColor.rgb *= ( 0.42 + 1.18 * lfT ) * ( 0.7 + 0.9 * lfC ) * mix( 0.7, 1.08, smoothstep( -0.6, 0.6, lfN.y ) ); }
   else if ( vLfU.x > 3.5 ) { float lfK = floor( vLfU.x * 0.25 ) - 1.0; vec2 lfQ = vec2( mod( vLfU.x, 4.0 ) - 1.0, vLfU.y );   // (a card: its spray's number, the place on it)
@@ -971,7 +986,7 @@ lump(0.02, 0.72, 0.01, 0.3, 0.28, [0.24, 0.27, 0.155], 0.5);
        over the drop); by a leg below, the wall's coping, then the bank (120 m chunks, culled) ---- */
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
     const cob = saCobbleTex(), aMat = saRoad(saHaze(new THREE.MeshLambertMaterial({ map: cob, vertexColors: true })), w); aMat.userData.wear = true; out.asphaltMat = aMat;   // (wear: the rain darkens it as a road)
-    const lMat = saHaze(new THREE.MeshLambertMaterial({ vertexColors: true })), gMat = saVerge(new THREE.MeshLambertMaterial({ map: cob, vertexColors: true }), aMat.color);
+    const lMat = saHaze(new THREE.MeshLambertMaterial({ vertexColors: true })), SL = API.sled(T, { ground: caGround, gCol: saGCol }), gMat = saVerge(new THREE.MeshLambertMaterial({ map: cob, vertexColors: true }), aMat.color);
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const sw = 0.45;
     const along = (i, side, L, k) => { const t = i * T.ds / L + (side > 0 ? 41 : 0), a = Math.floor(t), f = t - a; return lerp(rpHash(a, k), rpHash(a + 1, k), f * f * (3 - 2 * f)); };   // (0..1, a slow change along the road, L metres to the step)
@@ -981,7 +996,7 @@ lump(0.02, 0.72, 0.01, 0.3, 0.28, [0.24, 0.27, 0.155], 0.5);
       if (!plain && bk[side > 0 ? 1 : 0][i]) return [[e + sw, -0.02], [bar - 0.15, -0.04], [bar - 0.1, -0.03], [bar + 0.42, -0.08], [bar + 0.42, -0.08]];   // (a bank down to the leg below: the grass up to the wall's coping, 0.5 m of stones)
       if (gAt(bar + 0.45) < -2.6) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, gAt(bar + 0.42) - 0.08], [bar + 1.15, gAt(bar + 1.15) + 0.03], [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (a retaining wall: its top flush with the verge)
       const A = along(i, side, 7, 91), B = along(i, side, 19, 92), C = along(i, side, 4.3, 93), o2 = bar + 0.25 + 0.4 * A;   // (a ditch dug by hand: its line, width and depth change, in places the earth has filled it)
-      return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.95 + 0.5 * C), -0.1), [o2, Math.min(-0.2 - 0.24 * B, gAt(o2) - 0.25)], lift(bar + 1.0 + 0.35 * C, -0.3 + 0.16 * (1 - B)), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };
+      const p = [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.95 + 0.5 * C), -0.1), [o2, Math.min(-0.2 - 0.24 * B, gAt(o2) - 0.25)], lift(bar + 1.0 + 0.35 * C, -0.3 + 0.16 * (1 - B)), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; return SL ? SL.prof(i, side, p) : p; };   // (js/world-sled.js: no ditch and no edge on the barrier's line where no barrier stands)
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
     let nWall = 0;
     {
@@ -1041,6 +1056,7 @@ lump(0.02, 0.72, 0.01, 0.3, 0.28, [0.24, 0.27, 0.155], 0.5);
               gw.quadUp(D, C, F, E, [sc, sc, sc, sc], [wuv(D), wuv(C), wuv(F), wuv(E)]); nWall++; } }
           }
         }
+        if (SL) { SL.tla(gv, vp, c0, Math.min(c0 + 60, N - 1)); SL.nic(gw); }   // (nic: saMergeRoad joins the two)
         addM(gr, aMat); addM(gv, gMat); addM(gw, gMat);
       }
       const gq = new GB(true), gw2 = new GB(), uM = Math.round(w * 2 / 0.8) / 16, W1 = [1, 1, 1], wht = [0.94, 0.93, 0.88];   // chequered start and finish lines, a white line at each checkpoint

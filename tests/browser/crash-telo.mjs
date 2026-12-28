@@ -31,7 +31,8 @@
 //    round them, to a brown-black, 40 % darker or more in the dent's deep half; a reddish black's too); a pit stop's repair brings its
 //    colour back (black paint walked back along its way: at none of the 16 steps newly glass to the shader); an open car's paint never
 //    darkened so
-// 12. P6 · the crumple zone: a head-on knock over 50 km/h shortens the nose 0.4-0.7 m, the bonnet bows, the front wheels go back; the cabin as it was
+// 12. P6 · the crumple zone: a head-on knock over 50 km/h shortens the nose 0.4-0.7 m, the bonnet bows, the front wheels go back; the cabin as it was;
+//    of two cars each by its share of the closing speed by the two weights (question 700-trki-vdrtina = A), a light rival struck by a heavy car too
 // In two parts (24. 12. 2026: whole it ran over 38 min on a slow GitHub machine and was stopped): part 1 points 1-6, 8-10 and the marks (P4),
 // part 2 points 11, 12 (P6) and 7.
 //   node tests/browser/crash.test.mjs   (part 1), node tests/browser/crash-2.test.mjs   (part 2)
@@ -151,7 +152,7 @@ try {
   const on = await run({ xBody: 1, xPaint: 1, carDet: 'normal' }, (hs) => {
     const hit = eval(hs), g = window.__game, P = g.race.player, info = () => Render.crashInfo().cars.find(q => q.player), out = {};
     const me = info(), v = Render.viewOf(P), geo = v.body.geometry, U = geo.userData;
-    out.dense = { xd: me.xd, outerN: me.outerN, kit: Render.kitInfo('tornado').outerN, rivals: Render.crashInfo().cars.filter(q => !q.player && q.xd).length };
+    out.dense = { xd: me.xd, outerN: me.outerN, kit: Render.kitInfo('tornado').outerN, rivals: Render.crashInfo().cars.filter(q => !q.player && q.xd && !(q.cl && q.cl.length)).length };   // (rivals: those dense without a dent; how many of them touched in the first seconds is up to the race)
     let okR = true; for (const n in U.ranges) { const R = U.ranges[n]; if (R.o[0] > R.o[1] || R.o[1] > U.outerN || R.o[0] % 3 || R.o[1] % 3) okR = false; if (R.i && (R.i[0] < U.outerN || R.i[1] > U.N)) okR = false; }
     out.ranges = okR && U.paint.i.length > 0 && Math.max(...U.paint.i) < U.N && geo.drawRange.count === U.outerN;
     // the nose, blow after blow
@@ -689,6 +690,32 @@ try {
     kits.push(Z[0].kit);
   }
   T.check('P6 crumple zone: one of the bodies above is an older one without a kit (the fallback covered)', kits.includes(false), JSON.stringify(kits));
+  // P6 by the two weights (question 700-trki-vdrtina = A, »Po masi«): a car's knock folds a nose by the closing speed times its share, told beside
+  // the dent (Core.dentHit(d).s: tests/trki.test.js): a heavy car's (0.28) not at all at 60 km/h, two alike's as a wall's, a light car's (1.72) to
+  // the end, at 36 km/h too, where two alike's stay whole; in the run from the police and a friend's push over the net, where the speed and the
+  // share alone are told (core.js hitSh), the same; a wall's dent by the whole speed whatever a car's share in the same frame; built again mid-race
+  // the same. A rival still one mesh: a light one struck so is taken apart and folded though its damage is a graze's (XUN: as deep as its own
+  // speed makes it), a heavy one struck harder is not
+  {
+    const bw = await run({ xBody: 1, xPaint: 1, carDet: 'normal', carId: 'rally' }, () => {
+      const g = window.__game, R = g.race, P = R.player, [A, B] = R.cars.filter(c => c !== P), V = (c) => Render.viewOf(c), out = {};
+      for (const c of R.cars) { c.locked = true; c.vx = 0; c.vz = 0; c.inThr = 0; }
+      [A, B].forEach((c, i) => { c.x = P.x + Math.cos(P.h) * (9 + 7 * i); c.z = P.z + Math.sin(P.h) * (9 + 7 * i); c.y = P.y; c.px = c.x; c.pz = c.z; });   // (ahead of the player, in the picture)
+      const fr = (n) => { for (let i = 0; i < n; i++) Render.frame(0.016, 1, P, 'chase', {}); }, Lt = (c) => { const x = V(c).xc; return x && x.cz ? +x.cz.Lt.toFixed(3) : 0; };
+      const hit = (c, amt, hi) => Core.applyDamage(c, amt, c.m.len / 2, 0.3 * c.m.wid / 2, 1, hi), way = (v, s, w) => ({ ux: -1, uz: 0, nx: -1, nz: 0, v, w, q: w ? s / 2 : 1, s });   // (as core.js hitOf tells a nose's; w: how wide what struck it, 0 a wall)
+      const car = (c, o, sp, sh, amt, bare) => { Core.fxSrc(c, o, sp); c.fxCar = sp; hit(c, amt, bare ? { v: sp, s: sh } : way(sp, sh, o.m.wid)); };
+      fr(3); const st = (c) => ({ whole: !!V(c).mrg && !V(c).xLt, xOn: !!V(c).xOn, wait: V(c).dRe ? V(c).dRe.length : 0, Lt: Lt(c), dmg: +c.dmg.toFixed(3) });   // (whole: one mesh as built; a knocked one left alone is drawn as one mesh too, but light, its dents in it: render.js, xLt)
+      out.A0 = st(A); out.B0 = st(B); car(A, P, 12, 1.72, 0.02); car(B, P, 16.7, 0.28, 0.02); fr(20); out.A = st(A); out.B = st(B);   // (its dense body is made ahead over some frames, on the tenth at once: render.js, xAhead)
+      for (const [k, sp, sh, bare] of [['heavy', 16.7, 0.28], ['heavyRun', 16.7, 0.28, 1], ['alike', 16.7, 1], ['light', 16.7, 1.72], ['alike36', 10, 1], ['wall', 3, 0.28], ['lightRun', 10, 1.72, 1], ['light36', 10, 1.72]]) {
+        R.repairCar(P); fr(2); car(P, A, sp, sh, 0.15, bare); if (k === 'wall') { P.fxWall = 16.7; hit(P, 0.15, way(16.7, 1, 0)); } fr(1); out[k] = Lt(P); }
+      out.nan = [...V(P).body.geometry.attributes.position.array].some(x => !Number.isFinite(x));
+      const v0 = V(P); Render.setCrash({ body: 1, paint: 1, parts: 0, detail: 'full' }); fr(40); out.built = V(P) !== v0; out.again = Lt(P); return out; });
+    const W = bw.r, J = JSON.stringify(W) + ' ' + bw.errors.slice(0, 3).join(' | ');
+    T.check('P6 by the two weights: at 60 km/h a heavy car\'s nose keeps its shape, two alike\'s fold as a wall\'s, a light car\'s to the end; at 36 km/h only the light car\'s folds; so in the run from the police; a wall\'s by the whole speed; a view built again has the same nose',
+      W.heavy === 0 && W.alike >= 0.4 && W.light === 0.7 && W.alike < W.light && W.alike36 === 0 && W.wall === W.alike && W.light36 > W.alike && W.light36 <= W.light && W.heavyRun === 0 && W.lightRun === W.light36 && !W.nan && W.built && Math.abs(W.again - W.light36) < 0.01 && !bw.errors.length, J);
+    T.check('P6 by the two weights: a rival in one mesh, a graze\'s damage: a light one struck by a heavy car is taken apart and folded; a heavy one struck harder stays one mesh, its dent waiting',
+      W.A0.whole && W.A0.xOn && W.B0.whole && W.B0.xOn && W.A.dmg > 0 && W.A.dmg < 0.05 && !W.A.whole && W.A.Lt === 0.7 && W.B.dmg > 0 && W.B.dmg < 0.05 && W.B.whole && W.B.wait === 1 && W.B.Lt === 0, J);
+  }
   // an older body's panels (boxes over the skin: the bonnet, the front bumper, the front wings) go back with the nose the crumple zone
   // shortened: none stands out ahead of the skin more than as built, the bonnet's rear edge at the windscreen where it was (shorter and
   // steeper, not pushed into the screen); a pit repair has them as built before the car is built afresh; a kit car and the LM: none of it
@@ -699,14 +726,19 @@ try {
       const knock = (sp) => { P.fxWall = sp; Core.applyDamage(P, 0.15, P.m.len / 2, 0.3 * P.m.wid / 2); Render.frame(0.016, 1, P, 'chase', {}); };
       let v = fresh(), parts = v.parts || {};
       const ext = (m) => { const a = m.geometry.attributes.position.array, c = Math.cos(m.rotation.z), s = Math.sin(m.rotation.z); let lo = Infinity, hi = -Infinity, top = -Infinity, sum = 0;
-        for (let j = 0; j < a.length; j += 3) { const x = m.position.x + a[j] * c - a[j + 1] * s, y = m.position.y + a[j] * s + a[j + 1] * c; lo = Math.min(lo, x); hi = Math.max(hi, x); top = Math.max(top, y); sum += Math.abs(a[j]) + Math.abs(a[j + 1]) + Math.abs(a[j + 2]); }
+        const ix = m.geometry.index && m.geometry.index.array, nt = (ix ? ix.length : a.length / 3) / 3, V = [0, 0, 0];
+        for (let t = 0; t < nt; t++) { for (let k = 0; k < 3; k++) { const j = V[k] = (ix ? ix[t * 3 + k] : t * 3 + k) * 3, x = m.position.x + a[j] * c - a[j + 1] * s, y = m.position.y + a[j] * s + a[j + 1] * c; lo = Math.min(lo, x); hi = Math.max(hi, x); top = Math.max(top, y); }
+          // (sum: the integral of 1 + x² + y² + z² over its faces: a panel's faces are split at its first dent, neither their number nor their points' is a measure of its shape)
+          const [i, j, k] = V, e = [0, 1, 2].map(o => a[j + o] - a[i + o]), f = [0, 1, 2].map(o => a[k + o] - a[i + o]); let q = 1;
+          for (let o = 0; o < 3; o++) { const p = a[i + o], r = a[j + o], u = a[k + o]; q += (p * p + r * r + u * u + p * r + r * u + u * p) / 6; }
+          sum += q * Math.hypot(e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]) / 2; }
         return { lo, hi, top, sum }; };
       const st = () => { const a = v.body.geometry.attributes.position.array; let nose = -Infinity; for (let i = 0, n = v.xc ? v.xc.on : a.length / 3; i < n; i++) nose = Math.max(nose, a[i * 3]);
         let front = -Infinity, sum = 0; for (const n in parts) { if (!parts[n].isMesh) continue; const e = ext(parts[n]); sum += e.sum; if (parts[n].visible) front = Math.max(front, e.hi); }
         const h = parts.hood && parts.hood.isMesh ? ext(parts.hood) : null;
         const eg = v.under && v.under.hood && v.under.hood.children[1], ea = eg && eg.geometry.attributes.position.array; let e0 = Infinity, e1 = -Infinity; if (ea) for (let j = 0; j < ea.length; j += 3) { e0 = Math.min(e0, ea[j]); e1 = Math.max(e1, ea[j]); }   // (the engine under the bonnet: its length)
         return { nose, front, sum, eng: ea ? e1 - e0 : 0, hood: h ? [h.lo, h.hi, h.top] : null, hoodOn: !!(parts.hood && parts.hood.visible), rz: parts.hood ? parts.hood.rotation.z : 0, n: v.oNose ? v.oNose.size : 0, cz: !!(v.xc && v.xc.cz), calls: v.det ? v.det.children.length : 0 }; };
-      out.kit = !!v.kit; out.fp = !!v.fp; knock(0); out.new = st();   // (the same knock under 50 km/h: its dent without the zone)
+      out.kit = !!v.kit; out.fp = !!v.fp; out.built = st(); knock(0); out.new = st();   // (built: before any knock; new: the same knock under 50 km/h: its dent without the zone, an older body's panels go in with it)
       v = fresh(); parts = v.parts || {}; knock(20); out.hit = st();
       for (let k = 0; k < 20; k++) Render.frame(0.05, 1, P, 'chase', {}); out.later = st();   // (the bonnet ajar meanwhile, if it is: turned on its hinge, its points as the knock left them)
       P.pitState = 'repair'; P.pitDur = 10;
@@ -714,11 +746,11 @@ try {
       out.same = Render.viewOf(P) === v; return out; });
     const Q = on.r, f = (o) => o && JSON.stringify(o, (k, x) => typeof x === 'number' ? +x.toFixed(3) : x);
     if (!Q.kit && !Q.fp) {
-      T.check(`P6 crumple zone, ${id}: the bonnet, bumper and wings of an older body go back with the shortened nose (none ahead of the skin more than as built, the bonnet's front edge not ahead of the nose: 3 cm), the bonnet's rear edge where it was; the engine under it shorter with it, not pressed flat`,
-        Q.hit.cz && Q.new.n === 0 && Q.hit.n > 0 && Q.hit.hoodOn && Q.new.nose - Q.hit.nose >= 0.4 && Q.hit.front - Q.hit.nose <= Q.new.front - Q.new.nose + 0.03 && Q.hit.hood[1] <= Q.hit.nose + 0.03
+      T.check(`P6 crumple zone, ${id}: the bonnet, bumper and wings of an older body go back with the shortened nose (none ahead of the skin more than as built, at a slow knock too, the bonnet's front edge not ahead of the nose: 3 cm), the bonnet's rear edge where it was; the engine under it shorter with it, not pressed flat`,
+        Q.hit.cz && Q.built.n === 0 && !Q.new.cz && Q.new.front - Q.new.nose <= Q.built.front - Q.built.nose + 0.03 && Q.hit.n > 0 && Q.hit.hoodOn && Q.new.nose - Q.hit.nose >= 0.4 && Q.hit.front - Q.hit.nose <= Q.new.front - Q.new.nose + 0.03 && Q.hit.hood[1] <= Q.hit.nose + 0.03
         && Q.new.hood[1] - Q.hit.hood[1] >= 0.3 && Math.abs(Q.hit.hood[0] - Q.new.hood[0]) < 0.03 && Q.new.eng > 0.2 && Q.hit.eng < Q.new.eng && Q.hit.eng > 0.25 * Q.new.eng && Q.hit.calls === Q.new.calls && !on.errors.length, f(Q) + ' ' + on.errors.slice(0, 3).join(' | '));
       T.check(`P6 crumple zone, ${id}: the shortened bonnet stays so as it stands (and opens on its hinge as before); a pit repair has the panels as built again before the car is built afresh`,
-        Math.abs(Q.later.sum - Q.hit.sum) < 1e-3 && Q.later.hood[1] <= Q.later.nose + 0.03 && Q.rep && Q.same && Q.rep.n === 0 && Math.abs(Q.rep.sum - Q.new.sum) < 1e-3 && Math.abs(Q.rep.front - Q.new.front) < 1e-3 && Math.abs(Q.rep.eng - Q.new.eng) < 1e-3, f(Q));
+        Math.abs(Q.later.sum - Q.hit.sum) < 1e-3 && Q.later.hood[1] <= Q.later.nose + 0.03 && Q.rep && Q.same && Q.rep.n === 0 && Math.abs(Q.rep.sum - Q.built.sum) < 1e-3 && Math.abs(Q.rep.front - Q.built.front) < 1e-3 && Math.abs(Q.rep.eng - Q.built.eng) < 1e-3, f(Q));
     } else T.check(`P6 crumple zone, ${id} (${Q.kit ? 'a kit' : 'its own body'}): no panel of it touched by the older bodies' follow-the-nose`, Q.new.n === 0 && Q.hit.n === 0 && Q.later.n === 0 && Math.abs(Q.hit.sum - Q.new.sum) < 1e-6 && !on.errors.length, f(Q) + ' ' + on.errors.slice(0, 3).join(' | '));
   }
   // open cars, a kart: no roof field; a rollover's roof contact moves nothing; blows on the ends never lift the driver, a hoop, a roll bar
