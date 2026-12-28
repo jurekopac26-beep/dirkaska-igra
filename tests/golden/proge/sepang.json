@@ -158,11 +158,11 @@
    "instances": 7454,
    "props": 90,
    "crowd": 156,
-   "world": "bd1e5706",
+   "world": "cd9afe27",
    "propsHash": "9ed2cc39",
    "floor": "d6e544bf/11060",
    "groups": {
-    "-:MeshLambertMaterial": "7c3e86a9",
+    "-:MeshLambertMaterial": "15581874",
     "sepang service roads:MeshLambertMaterial": "e4504993",
     "sepang link roads:MeshLambertMaterial": "2f486403",
     "sepang fences:MeshLambertMaterial": "f31ac0a0",
