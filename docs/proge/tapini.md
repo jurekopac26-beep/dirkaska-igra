@@ -361,6 +361,34 @@ Najslabše mesto ostaja 280 m. SREDNJA dež je v ponovitvi pokazala +12 %; dalj�
 
 **Slike**: veja `slike/tapini-2712`, `docs/kanali/slike/biketraveler/tapini-2712/krog7-*`. **Golden ni posodobljen** (`world` za `tapini`).
 
+## Pohitritev brez spremembe videza (28. 12. 2026, K1064, veja `proge/tapini-videz7-2712`)
+
+Samo `js/world-tapini.js`; trasa, fizika in skupne datoteke so iste. **Vzrok**: cenejše sence na tej progi niso dražje od polnih, z njimi le `main` prihrani več: veja je senco še vedno brala petkrat, osnovni strošek listja pa je bil visok (podvojena oglišča, trikotniki zunaj kadra, risanje od zadaj naprej).
+
+- **Listje**: enaka oglišča združena z indeksom (683 → 346 tisoč), trikotniki razvrščeni ob cesti, del kosa zunaj kadra se ne riše (`World.perfMesta.markOne`; tako tudi breg, daljni gozd, glina, debla in reka). Kosi se rišejo od bližnjega k daljnemu. Na 280 m odda 958 tisoč oglišč (`main` 1661), 213 klicev (`main` 216).
+- **Senčilnik**: na VISOKI s cenejšimi sencami en pogled v karto senc (ne pri cesti in glini); senca lista in prosojnost pred avtom se računata samo tam, kjer se vidita; relief tal ne velja za listje; povsem prosojna glina se ne riše.
+
+**Slike pred/po** (100, 280, 700 m; suho in dež, dan in mrak; polne in cenejše sence): v suhem se za več kot 8 od 255 stopenj razlikuje do 1,2 % točk pri polnih in do 3,1 % pri cenejših sencah, za več kot 40 nobena. V dežju se razlikujejo skoraj samo kapljice, ki so ob vsakem zagonu drugje. Veja `slike/tapini-2712`, `krog8-*`.
+
+**Čas sličice proti `main`** (844×390, kamera 1,4, stoječ avto, mediana razmerij 16 izmeničnih parov, riše samo ena stran naenkrat; V visoka in N običajna ločljivost, P polne in C cenejše sence)
+
+| Mesto | VISOKA suho VP | VC | VISOKA dež VP | VC |
+|---|---|---|---|---|
+| 0 m | −15 % | −1 % | | |
+| 100 m | −15 % | +4 % | −21 % | +3 % |
+| 280 m | −9 % | +11 % | −12 % | **+14 %** |
+| 600 m | −18 % | −1 % | | |
+| 700 m | −23 % | 0 % | −25 % | +1 % |
+| 800 m | −24 % | 0 % | | |
+
+| Mesto | SREDNJA suho VP | NC | SREDNJA dež VP | NC | NIZKA suho VP | NC | NIZKA dež VP | NC |
+|---|---|---|---|---|---|---|---|---|
+| 100 m | −21 % | +6 % | −13 % | +4 % | +10 % | +11 % | −11 % | −2 % |
+| 280 m | −16 % | **+16 %** | −15 % | **+17 %** | 0 % | +4 % | −10 % | −4 % |
+| 700 m | −21 % | +1 % | −26 % | +9 % | −8 % | +7 % | −18 % | +1 % |
+
+VISOKA na 280 m, suho, še: NP +5 %, NC **+12 %**. **Nad ciljem (~10 %) ostaja samo 280 m s cenejšimi sencami** (pred tem suho VC +33 %, NC +34 %): tam listje zapolni polovico slike in porabi tretjino časa; manj bi šlo samo z redkejšim listjem, kar bi se videlo. Manjši kosi daljnih dreves in drug vrstni red risanja niso pomagali. Golden ni posodobljen.
+
 ## Dan dirke (9. 12. 2026, `js/world-tapini-dan.js`)
 
 Posnetka dirke ali zapore na cesti Tapini–Woitape nismo našli (Wikimedia Commons ima le stari letalski posnetek letališča). Po virih: tekmovanja v PNG (motocikli, Port Moresby, Lae) progo označijo z barvnim trakom in začnejo ob 8.00 ([The National](https://www.thenational.com.pg/?p=15879), [The National](https://www.thenational.com.pg/?p=3400)); zapore podeželskih cest so posekana debla in velike skale ([RNZ](https://www.radionz.co.nz/international/pacific-news/187413/)); redarji in policija v modrem ([NBC](https://www.nbc.com.pg/post/33367/)); cesta je 118 km makadama, ljudje pomagajo vozilom čez slabe odseke ([PNG Haus Bung](https://pnghausbung.com/tapini-highway-crumbling-away-with-no-government-assistance), [NBC](https://www.nbc.com.pg/post/31353/)). Viri so samo opisi (brez prevzetih slik ali podatkov, zato ne v »Zasluge«).
