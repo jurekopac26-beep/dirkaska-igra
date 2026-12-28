@@ -200,12 +200,16 @@
     klVT.o = new THREE.Vector4(L.x0, L.z0, 1 / (L.nx * L.cell), 1 / (L.nz * L.cell)); return klVT;
   }
   const klRain = { value: 0 };   // how far the rain's air has come in (klValley's w): the relief of the ground needs the sun, so in the rain its texture reads are left out
+  const klRM = []; let klRn = false;   // the materials with a shader of their own for the full rain (KL_RAIN: compiled without what the rain leaves out; a branch alone would still cost it)
+  function klRainOn(on) { if (on === klRn) return; klRn = on; for (const m of klRM) { m.defines = Object.assign({}, m.defines); if (on) m.defines.KL_RAIN = 1; else delete m.defines.KL_RAIN; m.needsUpdate = true; } }
+  function klRainMat(m) { if (klRM.includes(m)) return; klRM.push(m); if (klRn) { m.defines = Object.assign({}, m.defines, { KL_RAIN: 1 }); m.needsUpdate = true; } }
   function unSharp(m) {
+    klRainMat(m);
     const f0 = m.onBeforeCompile, hi = LOD.tier > 0, au = UNS !== 'summer';   // (au: painted for autumn, which winter snows over: the vertex colours' darkest part is then over a half, as never in the other seasons)
     m.onBeforeCompile = (sh, rr) => {
       f0(sh, rr); sh.uniforms.uKw = klRain; sh.uniforms.uKG = { value: klGround() }; sh.uniforms.uKC = { value: klCliff() }; sh.uniforms.uKP = { value: klPat() }; sh.uniforms.uKV = { value: klTurf() }; sh.uniforms.uKVo = { value: klTurf().o }; const mean = +/pkG = mix\( pkG, mix\( pkR, ([\d.]+)/.exec(sh.fragmentShader)[1];
       sh.fragmentShader = sh.fragmentShader.replace(/#ifdef USE_MAP\n  vec4 pkT = [\s\S]*?\n  #endif\n[\s\S]*?#endif/, '#ifdef USE_MAP\n  diffuseColor.rgb *= ' + mean.toFixed(3) + ';\n  #if NUM_DIR_LIGHTS > 0\n    vec3 pkL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; vec2 pkO = vec2( pkL.x, -pkL.z ); float pkOl = length( pkO );\n  #endif\n#endif');   // (World's grit is not even read: its own below; up to five texture reads a pixel less)
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uKw;\nuniform sampler2D uKG;\nuniform sampler2D uKC;\nuniform sampler2D uKP;\nuniform sampler2D uKV;\nuniform vec4 uKVo;').replace('pkSt = min( vSteep, 1.0 )', 'pkSt = clamp( vSteep, 0.0, 1.0 )').replace('#include <color_fragment>', [
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n#ifdef KL_RAIN\n#define KSUN false\n#else\n#define KSUN ( uKw < 0.99 )\n#endif\nuniform float uKw;\nuniform sampler2D uKG;\nuniform sampler2D uKC;\nuniform sampler2D uKP;\nuniform sampler2D uKV;\nuniform vec4 uKVo;').replace('pkSt = min( vSteep, 1.0 )', 'pkSt = clamp( vSteep, 0.0, 1.0 )').replace('#include <color_fragment>', [
         '#ifdef USE_MAP',
         '  vec3 kVc = vColor.rgb, kC = kVc;',
         '  if ( pkSc < 0.5 ) {',
@@ -216,7 +220,7 @@
         '    kO = pkO / max( pkOl, 1e-3 ) * 0.0034;',
         '#endif',
         hi ? '    { mat2 kR = mat2( 0.61, -0.47, 0.47, 0.61 ); vec2 kY = kR * kX + vec2( 0.37, 0.11 ), kOy = normalize( kR * kO + 1e-6 ) * 0.0034;   // (two turned copies of the tile by turns; both read only where one goes over into the other)\n' +
-          '      vec2 kH = kS < 0.98 && uKw < 0.99 ? kA.ga - texture2D( uKG, kX + kO ).ga : vec2( 0.0 ); if ( kS > 0.02 ) { vec4 kB = texture2D( uKG, kY ); if ( uKw < 0.99 ) kH = mix( kH, kB.ga - texture2D( uKG, kY + kOy ).ga, kS ); kA = mix( kA, kB, kS ); } kO = kH * ( 1.0 - uKw ); }' : '    kO = vec2( 0.0 );',
+          '      vec2 kH = kS < 0.98 && KSUN ? kA.ga - texture2D( uKG, kX + kO ).ga : vec2( 0.0 ); if ( kS > 0.02 ) { vec4 kB = texture2D( uKG, kY ); if ( KSUN ) kH = mix( kH, kB.ga - texture2D( uKG, kY + kOy ).ga, kS ); kA = mix( kA, kB, kS ); } kO = kH * ( 1.0 - uKw ); }' : '    kO = vec2( 0.0 );',
         '    float kGn = texture2D( uKV, ( vec2( vUv.x, -vUv.y ) * 10.0 + ( kP.rb - 0.45 ) * 9.0 - uKVo.xy ) * uKVo.zw ).r;',   // (WorldCover's grass: klTurf; its cells' edges broken up)
         '#ifdef USE_COLOR_ALPHA',
         '    kGn *= smoothstep( -0.05, 0.02, kVc.g - kVc.r );',   // (the soft patches: bare where their colour is of earth)
@@ -234,7 +238,7 @@
         '      mat2 kR = mat2( 0.98, 0.33, -0.33, 0.98 ); vec2 kU = kR * vec2( vUv.x, vPkY * 0.1 ), kV = kR * vec2( vUv.y + 0.5, vPkY * 0.1 ); vec4 kT = kWx < 0.02 ? texture2D( uKC, kU ) : kWx > 0.98 ? texture2D( uKC, kV ) : mix( texture2D( uKC, kU ), texture2D( uKC, kV ), kWx );',
         '      float kSt = smoothstep( 0.3, 0.62, pkSt + ( kT.g - 0.55 ) * 0.5 + ( kP.g - 0.49 ) * 1.1 ), kEr = 0.0;',   // (the blocks that stand out come through the grass first)
         hi ? '#if NUM_DIR_LIGHTS > 0\n' +
-          '      vec2 kW = kWx < 0.5 ? kU + kR * normalize( vec2( pkL.x, pkL.y + 1e-3 ) ) * 0.0036 : kV + kR * normalize( vec2( -pkL.z, pkL.y + 1e-3 ) ) * 0.0036; if ( uKw < 0.99 ) kEr = ( 1.0 - uKw ) * ( ( kWx < 0.02 || kWx > 0.98 ? kT.g : texture2D( uKC, kWx < 0.5 ? kU : kV ).g ) - texture2D( uKC, kW ).g ) * 1.3 * min( 1.0, abs( kWx - 0.5 ) * 3.0 );\n#endif' : '',
+          '      vec2 kW = kWx < 0.5 ? kU + kR * normalize( vec2( pkL.x, pkL.y + 1e-3 ) ) * 0.0036 : kV + kR * normalize( vec2( -pkL.z, pkL.y + 1e-3 ) ) * 0.0036; if ( KSUN ) kEr = ( 1.0 - uKw ) * ( ( kWx < 0.02 || kWx > 0.98 ? kT.g : texture2D( uKC, kWx < 0.5 ? kU : kV ).g ) - texture2D( uKC, kW ).g ) * 1.3 * min( 1.0, abs( kWx - 0.5 ) * 3.0 );\n#endif' : '',
         '      kC = mix( kC, mix( kVc, vec3( 0.49, 0.43, 0.375 ), 0.35 ) * mix( vec3( 0.93, 0.97, 1.04 ), vec3( 1.07, 1.02, 0.94 ), kT.r ) * kT.r * 2.0, kSt ); kE = mix( kE, kEr * ( 1.0 - 0.85 * pkW ), kSt );',
         '    }',
         '    pkE = kE; kC = mix( kC, kVc, pkW );',   // (snow keeps World's look)
@@ -373,7 +377,7 @@
       if (melt) sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'void main() {\n#ifdef USE_FOG\n  if ( fogDepth > uKlA.y && fract( 52.9829189 * fract( dot( floor( gl_FragCoord.xy ), vec2( 0.06711056, 0.00583715 ) ) ) ) < ( fogDepth - uKlA.y ) / ( uKlA.z - uKlA.y ) ) discard;\n#endif'); };
     m.customProgramCacheKey = () => key;
   }
-  function klValley(V, def, air, own) {   // V: the shared valley { mesh, P0, rim, .. }: its own material and place in depth (own: out.ownTex)
+  function klValley(V, def, air, own, dyn) {   // V: the shared valley { mesh, P0, rim, .. }: its own material and place in depth (own: out.ownTex, dyn: out.dyn)
     const P = API.VR, Q = P.D, L = P.L, lo = LOD.tier === 0, tex = (d, w, h) => { const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; };
     // the slope at every node of the elevation model, and how hollow the ground is there (the gullies darker, the ribs paler)
     const nx = Q.nx, nz = Q.nz, h = klSoft(P), A = new Uint8Array(nx * nz * 4), at = (i, j) => h[clamp(j, 0, nz - 1) * nx + clamp(i, 0, nx - 1)];
@@ -396,7 +400,7 @@
           'float kD = length( position - uCam ), kR = uKR.x + ( uKR.y - uKR.x ) * ( 1.0 - exp( -max( 0.0, kD - 400.0 ) / 3000.0 ) );',
           'gl_Position.z = -projectionMatrix[ 2 ][ 2 ] * gl_Position.w + projectionMatrix[ 3 ][ 2 ] * kD / kR;   // (as if it stood at kR on the same line of sight)'].join('\n'));
       const KL = lo ? [0.74, 0.56, 0.41, 0.28, 0.17, 0.07] : [0.78, 0.62, 0.48, 0.35, 0.22, 0.09];
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', ['#include <common>', 'uniform sampler2D tN, tL, tP, tC;', 'uniform vec3 uCam, uHz;', 'uniform vec3 uAir;', 'uniform vec3 uFg;', 'uniform vec4 uDem, uLc;', 'varying vec3 vKW;', 'varying float vKr;', 'vec3 kDir, kInd;'].join('\n'))
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', ['#include <common>', '#ifdef KL_RAIN', '#define KWET true', '#else', '#define KWET ( uFg.z > 0.5 )', '#endif', 'uniform sampler2D tN, tL, tP, tC;', 'uniform vec3 uCam, uHz;', 'uniform vec3 uAir;', 'uniform vec3 uFg;', 'uniform vec4 uDem, uLc;', 'varying vec3 vKW;', 'varying float vKr;', 'vec3 kDir, kInd;'].join('\n'))
         .replace('#include <map_fragment>', [
           'vec4 kn = texture2D( tN, ( vKW.xz - uDem.xy ) * uDem.zw ), kl = texture2D( tL, ( vKW.xz - uLc.xy ) * uLc.zw );',
           'vec3 kN; kN.xz = kn.xy * 2.0 - 1.0; kN.y = sqrt( max( 0.03, 1.0 - dot( kN.xz, kN.xz ) ) );',
@@ -406,7 +410,7 @@
           '// the wood: the baked crowns looked at in ' + KL.length + ' layers from the top down along the line of sight; the first one a crown reaches is seen',
           'if ( kf > 0.03 ) {',
           '  vec3 kv = vKW - uCam; float kse = max( 0.3 * length( kv ), - kv.y - dot( kN.xz, kv.xz ) / kN.y ); vec2 kb = vKW.xz / 128.0, kd = kv.xz * ( 27.0 / 128.0 / kse ); vec4 kC; float kg = 0.0, kp = -0.3, kH = 0.0, kY = 1.0;',
-          ...KL.map((y, i) => '  ' + 'if ( ' + (i ? 'kg <= 0.0' : 'true') + (i % 2 === 0 ? ' && uFg.z < 0.5' : '') + ' ) { ' + (i ? 'if ( kY < 1.0 ) kp = min( kg, -1e-3 ); ' : '') + 'kC = texture2D( tC, kb - kd * ' + y.toFixed(3) + ' ); kg = kC.b * smoothstep( kC.a - 0.03, kC.a + 0.03, kf * 1.2 - 0.1 ) - ' + y.toFixed(3) + '; kH = mix( ' + y.toFixed(3) + ', kY, clamp( kg / ( kg - kp ), 0.0, 1.0 ) ); kY = ' + y.toFixed(3) + '; }'),   // (in the rain every other one)
+          ...KL.map((y, i) => '  ' + 'if ( ' + (i ? 'kg <= 0.0' : 'true') + (i % 2 === 0 ? ' && ! KWET' : '') + ' ) { ' + (i ? 'if ( kY < 1.0 ) kp = min( kg, -1e-3 ); ' : '') + 'kC = texture2D( tC, kb - kd * ' + y.toFixed(3) + ' ); kg = kC.b * smoothstep( kC.a - 0.03, kC.a + 0.03, kf * 1.2 - 0.1 ) - ' + y.toFixed(3) + '; kH = mix( ' + y.toFixed(3) + ', kY, clamp( kg / ( kg - kp ), 0.0, 1.0 ) ); kY = ' + y.toFixed(3) + '; }'),   // (in the rain every other one)
           '  kT = smoothstep( -0.03, 0.02, kg ); kH = max( kH, kC.b * 0.7 );',
           '  vec3 kCn; kCn.xz = kC.xy * 2.0 - 1.0; kCn.y = sqrt( max( 0.05, 1.0 - dot( kCn.xz, kCn.xz ) ) );',
           '  kc = mix( vec3( 0.11, 0.18, 0.14 ), vec3( 0.225, 0.345, 0.27 ), kH * 1.1 ) * ( 0.8 + 0.4 * fract( kC.a * 7.31 ) ); kM = mix( kN, kCn, kT ); kAo = mix( kAo * ( 1.0 - 0.45 * kf ), 0.4 + 0.85 * kH, kT );',
@@ -418,7 +422,7 @@
           '  kq = mix( kq, vec3( 0.145, 0.155, 0.11 ) * ( 0.6 + kg.b ), kf * 0.9 );   // (the wood\'s floor)',
           '  float kpg = 0.5;',
           '  if ( kr > 0.02 ) {   // (rock: along the contour and up, by the nearer of two directions; the warm brown of the rocks by the road)',
-          '    vec2 ka = abs( kN.xz ); float kA = smoothstep( 0.42, 0.58, ka.x / ( ka.x + ka.y + 1e-3 ) ); vec4 kp = kA < ( uFg.z > 0.5 ? 0.5 : 0.02 ) ? texture2D( tP, vKW.xy / 128.0 ) : kA > ( uFg.z > 0.5 ? 0.5 : 0.98 ) ? texture2D( tP, vKW.zy / 128.0 ) : mix( texture2D( tP, vKW.xy / 128.0 ), texture2D( tP, vKW.zy / 128.0 ), kA );',
+          '    vec2 ka = abs( kN.xz ); float kA = smoothstep( 0.42, 0.58, ka.x / ( ka.x + ka.y + 1e-3 ) ); vec4 kp = kA < ( KWET ? 0.5 : 0.02 ) ? texture2D( tP, vKW.xy / 128.0 ) : kA > ( KWET ? 0.5 : 0.98 ) ? texture2D( tP, vKW.zy / 128.0 ) : mix( texture2D( tP, vKW.xy / 128.0 ), texture2D( tP, vKW.zy / 128.0 ), kA );',
           '    kpg = kp.g; kr = smoothstep( 0.0, 1.0, clamp( kr + ( kpg - 0.5 ) * 0.6 * kr, 0.0, 1.0 ) ); kq = mix( kq, vec3( 0.47, 0.41, 0.36 ) * ( 0.86 + 0.28 * kl.a ) * kpg * 2.0, kr ); if ( kT < 0.5 ) kM.xz += ( kA > 0.5 ? vec2( 0.0, 1.0 ) : vec2( 1.0, 0.0 ) ) * ( 0.5 - kp.a ) * 0.9 * kr;',
           '  }',
           '  kq = mix( kq, vec3( 0.52, 0.5, 0.46 ) * kg.r * 2.0, smoothstep( 0.16, 0.36, kl.b ) * ( 1.0 - kr ) );   // (the river\'s gravel)',
@@ -428,7 +432,7 @@
           '}',
           ...(au ? ['kc = mix( kc, vec3( 0.86, 0.9, 0.95 ), kT * clamp( ( diffuse.b - 0.3 ) * 2.42, 0.0, 1.0 ) * 0.3 );'] : []),
           'kM = normalize( kM );',
-          'diffuseColor.rgb = kc * ( 1.0 - 0.36 * uFg.z * ( 1.0 - kwa ) );   // (wet in the rain)',
+          'diffuseColor.rgb = kc * ( 1.0 - 0.36 * uFg.z * ( 1.0 - kwa )' + (au ? ' * ( 1.0 - clamp( ( diffuse.b - 0.3 ) * 2.42, 0.0, 1.0 ) )' : '') + ' );   // (wet in the rain)',
           'kDir = kSc * saturate( dot( kM, kS ) ) * kLit * ( 1.0 - 0.5 * kf * ( 1.0 - kT ) ); kInd = ambientLightColor + kSc * 0.1 * saturate( - dot( kN.xz, kS.xz ) * 1.4 );   // (the floor in the trees\' shade; and the sunlit slope opposite shines back)',
           '#if NUM_HEMI_LIGHTS > 0', 'kInd += mix( hemisphereLights[ 0 ].groundColor, hemisphereLights[ 0 ].skyColor, 0.5 * kM.y + 0.5 );', '#endif',
           'kInd = kAo * mix( kInd, dot( kInd, vec3( 0.3333 ) ) * vec3( 1.12, 1.0, 0.88 ), 0.8 * kr * ( 1.0 - kT ) );   // (the rock stays warm in the shade too, like the rocks by the road)'].join('\n'))
@@ -441,9 +445,9 @@
         const u = clamp((x - Q.x0) / Q.cell, 0, nx - 1.001), v = clamp((z - Q.z0) / Q.cell, 0, nz - 1.001), o = Math.floor(v) * nx + Math.floor(u), a = u % 1, b = v % 1, d = (i) => h[i] - P.dem[i];
         g.attributes.position.array[k * 3 + 1] += lerp(lerp(d(o), d(o + 1), a), lerp(d(o + nx), d(o + nx + 1), a), b); } g.setAttribute('aRim', new THREE.BufferAttribute(F, 1)); }
     g.deleteAttribute('color'); g.deleteAttribute('aHz');
-    mesh.material = m; mesh.renderOrder = 0.4;   // (after the plants and the road, before the terrain tiles, some of which lie under it)
+    klRainMat(m); mesh.material = m; mesh.renderOrder = 0.4;   // (after the plants and the road, before the terrain tiles, some of which lie under it)
     mesh.userData.rob = mesh.userData.lj = true;   // (its true places reach over the near ground, where it is not drawn: no roof over the animals, World.life)
-    mesh.onBeforeRender = (r, sc) => { if (sc && sc.fog) { U.uHz.value.copy(sc.fog.color); const w = clamp((sc.fog.far / far - 0.95) / 0.35, 0, 1); U.uFg.value.set(sc.fog.near, sc.fog.far, w); klRain.value = w; air.value.set(3.912 / lerp(vis, 2.2, w), far - lerp(121, 95, w), far - 79); if (air.low) air.low.value.set(air.value.x, lerp(air.value.y, 70, w), lerp(air.value.z, 105, w)); } };   // (in the rain js/world-dez.js moves this track's fog out to 1.6 times its distance: the air clear to 2.2 km)
+    mesh.onBeforeRender = (r, sc) => { if (sc && sc.fog) { U.uHz.value.copy(sc.fog.color); const C = dyn && dyn.clouds, w = C && C.k0 > 0 ? clamp(1 - C.K.value / C.k0, 0, 1) : 0; U.uFg.value.set(sc.fog.near, sc.fog.far, w); klRain.value = w; if (w > 0.99) klRainOn(true); else if (w < 0.9) klRainOn(false); air.value.set(3.912 / lerp(vis, 2.2, w), far - lerp(121, 95, w), far - 79); if (air.low) air.low.value.set(air.value.x, lerp(air.value.y, 70, w), lerp(air.value.z, 105, w)); } };   // (w: how much it rains, read from the clouds' shadows, which Render takes away with the rain; the air is then clear to 2.2 km)
     V.upd = (v, cam) => { mesh.visible = !!cam; if (cam) { U.uCam.value.copy(cam.position); far = cam.far; U.uKR.value.set(far - 75, far - 11); } };
     return V;
   }
@@ -746,7 +750,7 @@
   function buildUncompahgre(scene, tex, opts) {
     const R = rng(5511), N = T.N, w = T.w, dens = opts.density || 1, def = T.def, PI = Math.PI;
     const root = new THREE.Group(); scene.add(root);
-    UNS = opts.season === 'autumn' || opts.season === 'winter' ? 'autumn' : 'summer';   // (as Vršič: summer green; autumn and winter the autumn look, which winter's season code snows over)
+    klRM.length = 0; klRn = false; UNS = opts.season === 'autumn' || opts.season === 'winter' ? 'autumn' : 'summer';   // (as Vršič: summer green; autumn and winter the autumn look, which winter's season code snows over)
     UNK = T.def.theme === 'killar';
     const out = { root, dyn: {}, groundH: unGround, camFloor: unGround, props: [], farClip: true, ownTex: [], dust: [0.66, 0.6, 0.52], season: UNS, paintFor: (s) => (s === 'autumn' || s === 'winter' ? 'autumn' : 'summer') };
     vrPrep();
@@ -1813,7 +1817,7 @@
     if (UNK) AIR.low = { value: AIR.value.clone() };   // (the tufts: in the rain sooner, 70 to 105 m, where they are a few pixels)
     if (UNK) { const own = new Set([aMat, lMat, sMat, gMat, rMat, tMat, rkMat, ...klAirM]); root.traverse(o => { for (const m of [].concat(o.material || [])) { const k = m && m.fog && m.customProgramCacheKey ? m.customProgramCacheKey() : ''; const pl = /^(ouCut|tuftWindCut)$/.test(k); if (pl || own.has(m) || /^(pkGround2-killar|klCreek)/.test(k)) klAir(m, /^tuft/.test(k) ? AIR.low : AIR, pl); } }); }
     if (UNK) out.ownTex.push(klGround(), klCliff(), klPat(), klTurf(), klBlades());   // (kept between the builds, but in the uniforms, where Render does not look: off the GPU with the scenery, up again at the next build)
-    if (UNK) Object.defineProperty(out.dyn, 'irFar', { configurable: true, enumerable: true, get: () => undefined, set(V) { Object.defineProperty(out.dyn, 'irFar', { configurable: true, enumerable: true, writable: true, value: V && V.mesh && V.P0 && V.rim ? klValley(V, T.def, AIR, out.ownTex) : V }); } });   // (js/world-dolina-bt.js hands the view over the edge over after this build: klValley draws it)
+    if (UNK) Object.defineProperty(out.dyn, 'irFar', { configurable: true, enumerable: true, get: () => undefined, set(V) { Object.defineProperty(out.dyn, 'irFar', { configurable: true, enumerable: true, writable: true, value: V && V.mesh && V.P0 && V.rim ? klValley(V, T.def, AIR, out.ownTex, out.dyn) : V }); } });   // (js/world-dolina-bt.js hands the view over the edge over after this build: klValley draws it)
     return out;
   }
 
