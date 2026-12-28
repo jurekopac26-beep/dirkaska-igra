@@ -70,7 +70,7 @@ Ghoufi (Alžirija). Proga 17 sklopa kratkih prog (`docs/gorske-proge.md`): kratk
 
 Cenejša slika na VISOKI (28. 12., po pregledu, ki je krog 6 zavrnil zaradi časa slike): brez anizotropije; skala in bankina računata sonce na ogliščih in bereta manj tekstur (ena stran plasti namesto dveh, rob asfalta eno branje namesto dveh), relief ugasne med 18 in 36 m; kamni, grmi, šopi in palmovi listi, ki so v daljavi manjši od približno dveh pik slike, se ne rišejo (`bySize`, `byDist` v `js/world-ghoufi.js`). Rob asfalta ima malo drugačen vzorec grušča, drugo je na slikah enako.
 
-Hitrost proti `main` 88f007878 (28. 12., razmerje časa slike pri izmeničnem risanju, 844×390, kamera za avtom, povečava 1,4, programski izris; suho / dež), VISOKA:
+Hitrost stanja ac69c13 proti `main` 88f007878 (28. 12., razmerje časa slike pri izmeničnem risanju, 844×390, kamera za avtom, povečava 1,4, programski izris; suho / dež), VISOKA:
 
 | Mesto | polne sence | »Grafika: Normalno« | cenejše sence | »Normalno« in cenejše sence |
 |---|---|---|---|---|
