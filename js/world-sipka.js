@@ -399,9 +399,10 @@
       const seen = new Set(), dep = crownShade(P);
       const mx = new THREE.Matrix4(), obCesti = (q, m) => { for (let i = 0; i < q.count; i++) { q.getMatrixAt(i, mx); if (blizu(mx.elements[12] + q.position.x, mx.elements[14] + q.position.z, m).length) return true; } return false; };   // (only the groups that shade the asphalt: a tree within 12 m of it)
       // which faces a group draws: by how far its nearest plant stands from the camera; the shadow map comes first in every picture, so the group's range waits set for it
+      // (the middle tier changes over sooner: beside the start, under the trees, the crowns alone cost it a tenth of the picture; 28. 12. 2026)
       // (beside the road the tree's own shape, its shadow lies on the asphalt; else the simplest)
       const lod = (q, bush, near, leafy) => {
-        const L = LODI.get(q.geometry.index); if (!L) return; const G = q.geometry, B = G.boundingSphere, d1 = bush ? 25 : 50, d2 = bush ? 75 : 130, S = L[near && !bush ? 0 : near ? 1 : 2], c = new THREE.Vector3(), oko = new THREE.Vector3(); G.setDrawRange(S[0], S[1]);
+        const L = LODI.get(q.geometry.index); if (!L) return; const G = q.geometry, B = G.boundingSphere, mid = LOD.tier === 1, d1 = mid ? (bush ? 15 : 22) : bush ? 25 : 50, d2 = mid ? (bush ? 45 : 75) : bush ? 75 : 130, S = L[near && !bush ? 0 : near ? 1 : 2], c = new THREE.Vector3(), oko = new THREE.Vector3(); G.setDrawRange(S[0], S[1]);
         q.onBeforeRender = (r, sc, cam) => { const d = c.copy(B.center).applyMatrix4(q.matrixWorld).distanceTo(oko.setFromMatrixPosition(cam.matrixWorld)) - B.radius, A = L[d < d1 ? 0 : d < d2 ? 1 : 2]; G.setDrawRange(A[0], A[1]); };
         q.onAfterRender = () => G.setDrawRange(S[0], S[1]);
       };
