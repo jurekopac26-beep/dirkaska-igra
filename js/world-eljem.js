@@ -23,6 +23,19 @@
   // ---- the trees (unit height 1, instanced, each with its own picture of leaves): 0 a date palm (a ringed trunk, arched feathered fronds, the
   //      lowest ones dry), 1 an olive (a short forked trunk, a crown of several grey-green lobes with sprays of leaves breaking the outline),
   //      2 an old olive (a thick trunk, a wider and flatter crown), 3 a low dry shrub, 4 a plain olive for those far from the road ----
+  // the corners a quad's two triangles share made one vertex (the same place, normal, colour and picture point), so each is worked out once: the same faces,
+  // the picture as it was. Only among the last corners made, for a quick build; in place, so no new name is drawn (28. 12. 2026)
+  function ejZvari(g) {
+    const A = Object.values(g.attributes), n = g.attributes.position.count, idx = new Uint32Array(n), W = 12; let u = 0;
+    const isto = (a, i, j) => { const s = a.itemSize, v = a.array; for (let q = 0; q < s; q++) if (v[i * s + q] !== v[j * s + q]) return false; return true; };
+    for (let i = 0; i < n; i++) {   // (the kept corners packed to the front: u never passes i)
+      let j = u - 1; const kon = Math.max(0, u - W); while (j >= kon && !A.every(a => isto(a, i, j))) j--;
+      if (j < kon) { for (const a of A) { const s = a.itemSize; for (let q = 0; q < s; q++) a.array[u * s + q] = a.array[i * s + q]; } j = u++; }
+      idx[i] = j;
+    }
+    for (const k in g.attributes) { const a = g.attributes[k]; g.setAttribute(k, new THREE.BufferAttribute(a.array.slice(0, u * a.itemSize), a.itemSize, a.normalized)); }
+    g.setIndex(new THREE.BufferAttribute(u > 65535 ? idx : new Uint16Array(idx), 1));
+  }
   function ejTreeGeo(kind) {
     const g = new GB(true), R = rng(2895 + kind), fine = !(API.LOD && API.LOD.tier === 0) && kind !== 4;
     const limb = (a, b, ra, rb, n, ca, cb, v0, v1) => {   // (a round piece of trunk from a to b; u stays in the picture's left half: the palm's bark)
@@ -30,9 +43,9 @@
       for (let k = 0; k < n; k++) { const A = P(a, ra, k), B = P(a, ra, k + 1), C = P(b, rb, k + 1), D = P(b, rb, k), n0 = N(k), n1 = N(k + 1);
         g.triN(A, D, C, n0, n0, n1, ca, cb, cb, U(k, v0), U(k, v1), U(k + 1, v1)); g.triN(A, C, B, n0, n1, n1, ca, cb, ca, U(k, v0), U(k + 1, v1), U(k + 1, v0)); } };
     if (kind === 0) {
-      const n = fine ? 7 : 4, at = (f) => [0.07 * f * f, 0.95 * f - 0.02, 0.02 * Math.sin(f * 5)], c0 = [0.56, 0.52, 0.49], c1 = [0.72, 0.67, 0.64];
-      for (let k = 0; k < n; k++) { const q = (f) => lerp(0.026, 0.018, f); limb(at(k / n), at((k + 1) / n), q(k / n), q((k + 1) / n), fine ? 7 : 5, c0, c1, k / n * 6, (k + 1) / n * 6); }
-      const nF = fine ? 38 : 15, nS = fine ? 6 : 3, top = at(1);
+      const n = fine ? 5 : 4, at = (f) => [0.07 * f * f, 0.95 * f - 0.02, 0.02 * Math.sin(f * 5)], c0 = [0.56, 0.52, 0.49], c1 = [0.72, 0.67, 0.64];
+      for (let k = 0; k < n; k++) { const q = (f) => lerp(0.026, 0.018, f); limb(at(k / n), at((k + 1) / n), q(k / n), q((k + 1) / n), fine ? 6 : 5, c0, c1, k / n * 6, (k + 1) / n * 6); }
+      const nF = fine ? 38 : 15, nS = fine ? 5 : 3, top = at(1);
       for (let k = 0; k < nF; k++) {
         const q = (k + 0.5) / nF, az = k * 2.39996 + R() * 0.3, dry = q > 0.86, cx = Math.cos(az), cz = Math.sin(az), len = (dry ? 0.2 : 0.29 + 0.05 * R()) / nS, t = 0.85 + 0.35 * R();
         const G0 = dry ? [0.6, 0.52, 0.4] : [0.37 * t, 0.44 * t, 0.3 * t], G1 = G0.map(v => Math.min(1, v * 1.3)), w0 = dry ? 0.035 : 0.062;
@@ -263,12 +276,12 @@
     m.customProgramCacheKey = () => 'ejTla' + (polno ? 1 : 0) + (ostro ? 1 : 0);
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uEjT = { value: tex }; sh.uniforms.uEjP = { value: par }; sh.uniforms.uEjR = { value: smer }; sh.uniforms.uEjS = uSen; sh.uniforms.uEjSr = uSenR;
-      sh.vertexShader = 'attribute vec4 aMix; uniform vec4 uEjR, uEjSr; varying vec4 vEjA, vEjB, vEjQ; varying float vEjL;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      sh.vertexShader = 'attribute vec4 aMix; attribute float aLisa; uniform vec4 uEjR, uEjSr; varying vec4 vEjA, vEjB, vEjQ; varying float vEjL;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
   {
     vec2 eW = position.xz; float eFar = smoothstep(30.0, 110.0, -mvPosition.z);
     vEjA = vec4(eW * 0.125, (eW - uEjSr.xy) * uEjSr.zw);
     vEjB = vec4(aMix.x, aMix.y * 2.2 - 0.6, mix(0.96 - aMix.z, 1.2, eFar), 1.0 - smoothstep(25.0, 75.0, -mvPosition.z));
-    vEjL = 0.16 * sin(eW.x * 0.31 + 1.7 * sin(eW.y * 0.13)) + 0.13 * sin(eW.y * 0.37 + 1.9 * sin(eW.x * 0.11)) + 0.07 * sin((eW.x + eW.y) * 0.73);
+    vEjL = aLisa;
 #if NUM_DIR_LIGHTS > 0
     { vec3 eS = directionalLights[0].color; vColor.rgb *= mix(vec3(1.0), ${polno ? 'vec3(0.885, 0.97, 1.13)' : 'vec3(0.98, 0.99, 1.02)'}, smoothstep(1.02, 1.2, eS.r / max(eS.b, 0.01))); }
 #endif
@@ -429,7 +442,7 @@
       if (dd < 4) { const t = sstep(4, 0.5, dd); r = lerp(r, 0.79, t); g = lerp(g, 0.685, t); b = lerp(b, 0.55, t); }
       o[0] = r * 0.82; o[1] = g * 0.825; o[2] = b * 0.9; return o; };   // (the day's light here is warm and above one: held back, so that the soil comes out as on the photographs)
     const uSen = { value: null }, uSenR = { value: new THREE.Vector4(0, 0, 1, 1) }, senLiki = [], senKrogi = [];   // (the shade at the foot of what stands on the ground: filled as it is built, drawn before the ground)
-    const tlaT = ownTex(ejTla()), gMat = ejTlaMat(tlaT, PAR.tex, PAR.smer, uSen, uSenR, !nizka, visoka); if (visoka) tlaT.minFilter = THREE.LinearMipmapLinearFilter;   // (read a little sharper instead of along the slope: a quarter cheaper on the open fields)
+    const tlaT = ownTex(ejTla()), gMat = ejTlaMat(tlaT, PAR.tex, PAR.smer, uSen, uSenR, !nizka, visoka);   // (the nearest mipmap, read a little sharper instead of along the slope: a quarter cheaper on the open fields)
     // the shader's mix at a place: dd metres beyond the barrier, e metres from the asphalt's edge
     const mesaj = (x, z, dd, e) => { const me = mesto(x, z), fo = nrLCf(x, z, 1), n = P.n2(x, z), pr = 1 - sstep(1, 9, dd); return [(1 - me) * sstep(1.5, 7, dd) * (1 - fo * 0.6), lerp(0.16 + 0.5 * n + pr * 0.16, 0.04 + 0.26 * n, me), clamp(0.2 + 0.22 * P.n4(x, z) + pr * 0.22 + me * 0.1 + sstep(3, 0.4, e) * 0.35, 0, 1), sstep(2.6, 0.1, e)]; };
     // the blotches and the dust into the vertex's colour, the field's edge and the grass (as (v + 0.6) / 2.2) into the mix, once
@@ -438,7 +451,7 @@
       v[0] = t * t * (3 - 2 * t); v[1] = (clamp(v[1], 0, 1) + b * 1.1 + 0.6) / 2.2;
       if (col) { const m = (1 + b * lerp(0.42, 0.34, v[0])) * (1 - w); col.setXYZ(k, col.getX(k) * m + DUST[0] * w, col.getY(k) * m + DUST[1] * w, col.getZ(k) * m + DUST[2] * w); }
     };
-    const dodajMesaj = (geo, f) => { const p = geo.attributes.position, d = new Uint8Array(p.count * 4); for (let k = 0; k < p.count; k++) { const v = f(k, p.getX(k), p.getZ(k)); lise(geo.attributes.color, k, v, p.getX(k), p.getZ(k)); for (let c = 0; c < 4; c++) d[k * 4 + c] = clamp(v[c], 0, 1) * 255; } geo.setAttribute('aMix', new THREE.BufferAttribute(d, 4, true)); return geo; };
+    const dodajMesaj = (geo, f) => { const p = geo.attributes.position, d = new Uint8Array(p.count * 4); for (let k = 0; k < p.count; k++) { const v = f(k, p.getX(k), p.getZ(k)); lise(geo.attributes.color, k, v, p.getX(k), p.getZ(k)); for (let c = 0; c < 4; c++) d[k * 4 + c] = clamp(v[c], 0, 1) * 255; } geo.setAttribute('aMix', new THREE.BufferAttribute(d, 4, true)); if (!nizka) geo.setAttribute('aLisa', new THREE.BufferAttribute(Float32Array.from({ length: p.count }, (_, k) => { const x = p.getX(k), z = p.getZ(k); return 0.16 * Math.sin(x * 0.31 + 1.7 * Math.sin(z * 0.13)) + 0.13 * Math.sin(z * 0.37 + 1.9 * Math.sin(x * 0.11)) + 0.07 * Math.sin((x + z) * 0.73); }), 1)); return geo; };   // (aLisa: the fields' slow blotches, once here instead of at each vertex in every picture)
     const tiles = [];
     for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) { const on = nrTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; tiles.push(ti, tj, on); }
 
@@ -848,7 +861,7 @@
         'float wK = position.y * position.y * 0.018;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );');
     };
     pMat.onBeforeCompile = tMat.onBeforeCompile; tMat.customProgramCacheKey = pMat.customProgramCacheKey = () => 'ejTreeWind';
-    const TK = [0, 1, 2, 3, 4].map(k => new IChunks(ejTreeGeo(k), k ? tMat : pMat, 256)), dalj = !(API.LOD && API.LOD.tier === 0);
+    const TK = [0, 1, 2, 3, 4].map(k => new IChunks(ejTreeGeo(k), k ? tMat : pMat, k ? 256 : 64)), dalj = !(API.LOD && API.LOD.tier === 0);
     let nTrees = 0;
     const NEAR = 60;
     const plant = (sp, x, z, hgt, wid, c) => {   // sp: 0 palm, 1 olive, 2 old olive, 3 a bush (sunk)
@@ -997,7 +1010,8 @@
       for (let i = 2; i < N - 2; i++) for (const side of [-1, 1]) {
         const w = T.wAt(i), br = side > 0 ? T.br[i] : T.bl[i], me = mesto(T.px[i], T.pz[i]), go = GOST * (1 - 0.55 * me);
         const nog = (o) => { const p = Pt(i, side * o, 0); if (!prost(p[0], p[2])) return null; p[1] = o > br + 1 ? nrGround(p[0], p[2]) : T.hy[i] + vergeAt(i, side, o); return p; };
-        const poskus = (n, p0, o) => { if (crH(i * 3 + n, side * 7, 81) > p0 * go) return; const p = nog(o); if (!p) return; const h = crH(i, side * 5 + n, 82); st.travniki++; sop(p[0], p[1], p[2], 0.3 + 0.42 * h * h, h > 0.5 ? 9 : 7, 0.045 + 0.03 * h, bar(crH(side * 3 + n, i, 83)), 84); };
+        // (zad: beyond the barrier fewer, broader blades, the same tuft from the road)
+        const poskus = (n, p0, o) => { if (crH(i * 3 + n, side * 7, 81) > p0 * go) return; const p = nog(o); if (!p) return; const h = crH(i, side * 5 + n, 82); st.travniki++; const zad = n % 2 || n > 2; sop(p[0], p[1], p[2], 0.3 + 0.42 * h * h, zad ? (h > 0.5 ? 6 : 5) : h > 0.5 ? 9 : 7, (0.045 + 0.03 * h) * (zad ? 1.45 : 1), bar(crH(side * 3 + n, i, 83)), 84); };
         poskus(0, 0.75, br - 0.22 - 0.35 * crH(i, side, 85)); poskus(1, 0.7, br + 0.75 + 0.7 * crH(i, side, 86));
         { const o = lerp(w + 1.3, br - 0.7, crH(i, side, 87)), p = Pt(i, side * o, 0); if (P.n4(p[0], p[2]) > 0.56) poskus(2, 0.8, o); }
         for (let n = 3; n < 6; n++) { const h = crH(i, side * 11 + n, 88); poskus(n, 0.5, br + 1.4 + h * h * 15); }
@@ -1007,6 +1021,7 @@
       return st;
     })();
     scen.addTo(sceneryGroup, hMat, true, true);
+    root.traverse(o => { const g = o.isMesh && !o.isInstancedMesh && o.geometry; if (g && !g.index && !g.groups.length && g.attributes.position.count > 300) ejZvari(g); });
     crowdFinish(CR, root, out);
     out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, stone: nStone, fans: nFans, rocks: 0, rob, ploskve: nPlo, terase: nTer };   // (read by the tests)
     if (SR) Object.assign(out.stats, { stranske: SR.n, stebricki: nStb });
