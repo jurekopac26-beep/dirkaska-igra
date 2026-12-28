@@ -237,8 +237,44 @@
   // the limestone breaking out of the bare hill along the last climb: short broken ledges of pale rock across the slope, low stones below them, 14–45 m
   // from the asphalt (beyond the race day's things), none under the wood, on a way, on a person or on anything that stands there. After the race
   // day's scenery, so that nothing of it moves
+  // the two building sites by the road (OSM ways 1187075390 and 1187075391, landuse=construction, s 2580–2830 and 3125–3245; 26. 12. 2026): only their outlines
+  // are known, so only the ground is drawn: bare trodden earth and gravel, no trees, shrubs or undergrowth; the verge by the road stays green, P2 and the
+  // ways lie over it. sites(x, z): how far inside (> 0) or outside (< 0) the nearer of the two outlines the place is
+  const SITES = [[[-949, 1136.7], [-980.3, 1110.1], [-984.8, 1098.3], [-979.3, 1068.2], [-945.9, 1007.3], [-931.9, 976.2], [-928.3, 952], [-923, 941.7], [-906.5, 937.8], [-871.2, 948.6],
+    [-881.2, 965.4], [-896, 962.4], [-907.2, 973], [-931.5, 1031.5], [-948.4, 1074.5], [-951.6, 1089.9], [-946.6, 1101.3], [-936, 1107.8]],
+  [[-1250.5, 1232.7], [-1282.5, 1323.7], [-1256.9, 1343.6], [-1244.2, 1342.4], [-1240.9, 1318], [-1201.5, 1330.6], [-1171.4, 1328.8], [-1133, 1276.4], [-1173.5, 1258.7]]];
+  const SITEB = SITES.map(R => [Math.min(...R.map(p => p[0])) - 8, Math.max(...R.map(p => p[0])) + 8, Math.min(...R.map(p => p[1])) - 8, Math.max(...R.map(p => p[1])) + 8]);
+  const sites = (x, z) => { let best = -99;
+    SITES.forEach((R, q) => { const B = SITEB[q]; if (x < B[0] || x > B[1] || z < B[2] || z > B[3]) return; let d = 1e9, c = false;
+      for (let k = 0; k < R.length; k++) { const [ax, az] = R[k], [bx, bz] = R[(k + 1) % R.length], ux = bx - ax, uz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz)));
+        d = Math.min(d, Math.hypot(x - ax - ux * t, z - az - uz * t)); if ((az > z) !== (bz > z) && x < ux * (z - az) / uz + ax) c = !c; }
+      best = Math.max(best, c ? d : -d); });
+    return best; };
+  const ROCKS = [];   // (the limestone skale() has laid: [x, z, length]; the ground around it is stony, rob())
+
+  // the wood's colours and the shrubs' shape (the seventh round, 27. 12. 2026): every crown was the same green and every shrub two pale balls on stalks. The
+  // builder's own trees, not moved: the instances' tints by the kinds that grow here (oak and hornbeam, in groups, some beech; the shades are assumed),
+  // the shrubs (merged into the scenery) lowered to the ground, broader, darker below. No new geometry
+  const YOUNG = [];
+  function drevje(ctx) {
+    const P = ctx.P, KIND = [[0.76, 0.82, 0.72], [1.12, 1.04, 0.82], [0.95, 0.94, 0.95], [1.2, 1.02, 0.66]], gH = ctx.out.groundH, st = { drevesa: 0, grmi: 0 }, M = new THREE.Matrix4();
+    ctx.root.traverse(o => { if (!o.isInstancedMesh || !o.instanceColor || o.count < 1 || !o.material.vertexColors) return; o.getMatrixAt(0, M); const e = M.elements; if (Math.hypot(e[4], e[5], e[6]) < 7) return;
+      for (let k = 0; k < o.count; k++) { o.getMatrixAt(k, M); const x = e[12] + o.matrix.elements[12], z = e[14] + o.matrix.elements[14], g = P.n2(x / 14, z / 14) * 0.62 + hash(Math.round(x * 3), Math.round(z * 3)) * 0.38, c = KIND[g < 0.42 ? 0 : g < 0.56 ? 2 : g < 0.72 ? 1 : 3], b = 0.9 + 0.2 * hash(Math.round(x * 5), Math.round(z * 7)), a = o.instanceColor.array;
+        for (let j = 0; j < 3; j++) a[k * 3 + j] *= c[j] * b; st.drevesa++; } o.instanceColor.needsUpdate = true; });
+    const cell = new Map(), key = (x, z) => Math.floor(x / 4) + ',' + Math.floor(z / 4); for (const q of YOUNG) { const k = key(q[0], q[1]); if (!cell.has(k)) cell.set(k, []); cell.get(k).push(q); }
+    const near = (x, z, m) => { let b = null, bd = m; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const q of cell.get(key(x + i * 4, z + j * 4)) || []) { const d = Math.hypot(x - q[0], z - q[1]); if (d < bd) { bd = d; b = q; } } return b; };
+    const V = [];   // (every shrub's own vertices: the leaves, the stems; first how high the leaves begin)
+    for (const G of ctx.scen.map.values()) for (let v = 0; v < G.P.length; v += 3) { const C = G.C, leaf = C[v + 1] > C[v] * 1.08 && C[v + 1] > C[v + 2] * 1.15, x = G.P[v], z = G.P[v + 2]; if (!leaf && !(C[v] > C[v + 1] && C[v + 1] > C[v + 2] && C[v] < 0.85)) continue;
+      const b = near(x, z, leaf ? 1.9 : 0.6); if (!b) continue; const h = G.P[v + 1] - gH(b[0], b[1]); if (h < -0.6 || h > 4.6) continue; if (leaf) b[2] = Math.min(b[2] || 9, Math.max(0.01, h)); V.push([G, v, b, h, leaf]); }
+    for (const [G, v, b, h, leaf] of V) { if (!b[2]) continue; const x = G.P[v], z = G.P[v + 2]; if (!leaf) { G.P[v + 1] = gH(x, z) + Math.min(h * 0.2, 0.2); continue; }
+      const t = hash(Math.round(b[0] * 9), Math.round(b[1] * 9)), up = h - b[2], low = Math.min(1, up / 0.9), nx = b[0] + (x - b[0]) * 1.12, nz = b[1] + (z - b[1]) * 1.12, C = G.C;
+      G.P[v] = nx; G.P[v + 2] = nz; G.P[v + 1] = gH(nx, nz) - 0.12 + up * 1.35; const k = (0.58 + 0.44 * low) * (0.85 + 0.3 * t), w = t < 0.35 ? [0.92, 1.02, 0.7] : t < 0.7 ? [0.78, 0.94, 0.64] : [1.02, 0.96, 0.62]; for (let j = 0; j < 3; j++) C[v + j] *= k * w[j]; }
+    st.grmi = YOUNG.filter(q => q[2]).length; ctx.out.drevje = st; YOUNG.length = 0;   // (read by the tests)
+  }
+
   function skale(ctx) {
-    const A = World.api, T = A.T, C = ctx.CR, RK = [[0.66, 0.65, 0.6], [0.6, 0.59, 0.55], [0.53, 0.52, 0.48]], gH = ctx.out.groundH;
+    ROCKS.length = 0;
+    const A = World.api, T = A.T, C = ctx.CR, RK = [[0.55, 0.54, 0.49], [0.48, 0.475, 0.43], [0.41, 0.41, 0.37]], gH = ctx.out.groundH;
     const free = (x, z, r) => { const n = A.vrNear(x, z); if (n.i < 0 || n.dd < 14 || ctx.excluded(x, z) || A.vrStubAt(x, z, r + 1) || [1, 3, 5].includes(A.vrLC(x, z))) return false;
       for (const b of C.blocks) if (Math.hypot(x - b.x, z - b.z) < r + 0.5 + Math.hypot(b.hw, b.hd)) return false;
       for (const [ax, az, q] of C.avoidL) if (Math.hypot(x - ax, z - az) < r + q + 0.3) return false;
@@ -246,15 +282,57 @@
       return true; };
     const one = (x, z, L, H, W, rot, c, k) => { if (!free(x, z, L * 0.6)) return; const c0 = Math.cos(rot) * L * 0.5, s0 = Math.sin(rot) * L * 0.5;
       const y = gH(x, z); let lo = y; for (const [a, b] of [[c0, s0], [-c0, -s0], [-s0 * W / L, c0 * W / L], [s0 * W / L, -c0 * W / L]]) lo = Math.min(lo, gH(x + a, z + b));   // (its lower side in the slope too, its top out of it)
-      const top = y + H * 0.55, h = top - lo + 0.25; A.rock(ctx.scen.get(x, z), x, top - h * 0.6, z, L * 0.6, h, W * 0.7, rot, RK[c], krog(k), 0.24); };
+      const top = y + H * 0.42, h = top - lo + 0.25; ROCKS.push([x, z, L]); A.rock(ctx.scen.get(x, z), x, top - h * 0.6, z, L * 0.74, h, W * 0.7, rot, RK[c], krog(k), 0.24); };   // (low and long, a ledge that comes out of the slope, not a boulder on it)
     for (let s = T.len - 330, k = 1000; s < T.len + 60; s += 9) for (const sd of [-1, 1]) for (let q = 0; q < 4; q++, k += 10) {
       const i = T.idx(Math.min(s, T.len - 2) + hash(k, 1) * 9), over = Math.max(0, s - T.len), o = sd * (T.wAt(i) + 14 + hash(k, 2) * 31);
       const x = T.px[i] + T.nx[i] * o + Math.cos(T.hd[i]) * over, z = T.pz[i] + T.nz[i] * o + Math.sin(T.hd[i]) * over;
       if (Math.hypot(x - CX - DX, z - CZ - DZ) > 230) continue;
       // (a ledge runs along the contour: across the slope's fall)
       const a = Math.atan2(gH(x, z + 3) - gH(x, z - 3), gH(x + 3, z) - gH(x - 3, z)) + Math.PI / 2, m = 2 + Math.floor(hash(k, 3) * 4); let u = 0;
+      if (ROCKS.some(([p, q]) => Math.hypot(p - x, q - z) < 7)) continue;   // (the seventh round: ledges apart from each other, not a litter of slabs or a ring of them)
       for (let j = 0; j < m; j++) { const L = 1.5 + hash(k + j, 4) * 2.3, H = 0.5 + hash(k + j, 5) * 0.9, v = (hash(k + j, 6) - 0.5) * 1.2; one(x + Math.cos(a) * u - Math.sin(a) * v, z + Math.sin(a) * u + Math.cos(a) * v, L, H, 1 + hash(k + j, 7), a + (hash(k + j, 8) - 0.5) * 0.5, (hash(k + j, 9) * 3) | 0, k + j); u += L * (0.8 + hash(k + j, 10) * 0.5); }
     }
+  }
+
+  /* ---- the road's verge (videz, the fifth round, 26. 12. 2026): it was one flat sandy tone from the asphalt to the wood. The colours of the verge's own
+     ribbons and of the terrain just past them are laid anew (no new geometry): under the trees (the land cover, OSM landuse=forest) fallen leaves
+     along the asphalt and at the wood's edge with grass between them, by the meadows (landuse=meadow) grass alone, in patches. Returns the tone
+     (x, z, the old colour) for what is laid on that ground afterwards. The shades are assumed: OSM has none. ---- */
+  function rob(ctx, tex) {
+    const A = World.api, T = A.T, P = ctx.P, GR = [[0.3, 0.37, 0.17], [0.45, 0.46, 0.255]], LI = [[0.37, 0.28, 0.175], [0.29, 0.225, 0.145]], memo = new Map();
+    const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const at = (x, z) => { const key = Math.round(x * 20) + ',' + Math.round(z * 20); let r = memo.get(key); if (r !== undefined) return r; r = null;
+      const n = A.vrNear(x, z);
+      if (n.i >= 0 && n.dd < 9) { const e = Math.abs(n.lat) - T.wAt(n.i), sd = n.lat < 0 ? -1 : 1, ox = T.nx[n.i] * sd, oz = T.nz[n.i] * sd; let wood = 0;
+        for (const [u, v] of [[0, 0], [5, 0], [10, 0], [6, 7], [6, -7]]) wood += A.vrLC(x + ox * u - oz * v, z + oz * u + ox * v) === 1 ? 0.2 : 0;
+        const a = P.n4(x, z), b = P.n6(x, z), c = P.n2(x * 2.3, z * 2.3), g = mix(GR[0], GR[1], sm(0.3, 0.7, a * 0.6 + c * 0.4)), l = mix(LI[0], LI[1], b);
+        const near = (1 - sm(0.8, 2.6, e + (b - 0.5) * 1.6)) * (0.25 + 0.75 * sm(0.35, 0.62, P.n2(x / 9, z / 9))), far = sm(-0.5, 3.5, n.dd + (a - 0.5) * 5);
+        r = [mix(g, l, sm(0.3, 0.9, wood) * Math.min(0.92, near * 0.85 + far * 0.8)), 0.9 * (1 - sm(3.5, 9, n.dd))]; }
+      memo.set(key, r); return r; };
+    // the building sites' bare earth (none on the verge itself), and around the limestone pale stony ground with thin dry grass
+    const EARTH = [[0.47, 0.41, 0.315], [0.58, 0.53, 0.44], [0.37, 0.31, 0.235]], STONY = [[0.53, 0.52, 0.39], [0.64, 0.625, 0.55]], memo2 = new Map();
+    const bare = (x, z) => { const key = Math.round(x * 20) + ',' + Math.round(z * 20); let r = memo2.get(key); if (r !== undefined) return r; r = null;
+      const d = sites(x, z);
+      if (d > -2) { const n = A.vrNear(x, z), t = sm(-2, 2, d) * (n.i < 0 ? 1 : sm(2, 5, n.dd)); if (t > 0) r = [mix(mix(EARTH[0], EARTH[1], sm(0.25, 0.75, P.n4(x, z) * 0.6 + P.n2(x * 1.7, z * 1.7) * 0.4)), EARTH[2], 0.75 * sm(0.52, 0.7, P.n2(x / 11 + 40, z / 11))), 0.94 * t]; }
+      else if (Math.hypot(x - CX - DX, z - CZ - DZ) < 240) { let t = 0; for (const [a, b, l] of ROCKS) { const q = Math.abs(x - a) + Math.abs(z - b); if (q < 12) t = Math.max(t, 1 - sm(l * 0.4, l * 0.4 + 5, Math.hypot(x - a, z - b))); }
+        if (t > 0) r = [mix(STONY[0], STONY[1], P.n2(x * 1.7, z * 1.7)), 0.8 * t]; }
+      memo2.set(key, r); return r; };
+    const ton = (x, z, c) => { const r = at(x, z), b = bare(x, z); if (r) c = mix(c, r[0], r[1]); return b ? mix(c, b[0], b[1]) : c; }, grit = A.vrGritTex(), L = [];
+    ctx.root.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !o.name && o.material.map === grit && !o.material.transparent) L.push(o); }); const nv = L.length;
+    ctx.out.ground.traverse(o => { if (o.isMesh) L.push(o); });
+    let st = 0; for (const m of L) { const p = m.geometry.attributes.position, c = m.geometry.attributes.color;
+      for (let k = 0; k < p.count; k++) { const x = p.getX(k), z = p.getZ(k); if (!at(x, z) && !bare(x, z)) continue; const q = ton(x, z, [c.getX(k), c.getY(k), c.getZ(k)]); c.setXYZ(k, q[0], q[1], q[2]); st++; } }
+    // (the seventh round, 27. 12. 2026) the verge's ditch: its two banks, 0.4 m deep, took the light so differently that a pale and a dark stripe ran along
+    // the whole road. The ribbons' normals are drawn towards the slope's own (over 6 m), so a shallow hollow in the grass is left; no new geometry
+    const memo3 = new Map(), slopeN = (x, z) => { const key = Math.round(x) + ',' + Math.round(z); let r = memo3.get(key); if (r) return r; const h = ctx.out.groundH, a = h(x - 3, z) - h(x + 3, z), b = h(x, z - 3) - h(x, z + 3), l = Math.hypot(a, 6, b); memo3.set(key, r = [a / l, 6 / l, b / l]); return r; };
+    let ng = 0; for (const m of L.slice(0, nv)) { const p = m.geometry.attributes.position, q = m.geometry.attributes.normal;
+      for (let k = 0; k < p.count; k++) { const n = A.vrNear(p.getX(k), p.getZ(k)); if (n.i < 0 || n.dd > 4 || q.getY(k) < 0.3) continue; const e = slopeN(p.getX(k), p.getZ(k)), v = [0, 1, 2].map(j => q.array[k * 3 + j] * 0.18 + e[j] * 0.82), l = Math.hypot(...v); q.setXYZ(k, v[0] / l, v[1] / l, v[2] / l); ng++; } }
+    // the gravel strip beside the asphalt (0.6 m): it was one even brown band. Its outer edge overgrown in patches (grass, old leaves), bare grit between them
+    let np = 0; ctx.root.traverse(o => { if (!o.isMesh || o.isInstancedMesh || o.name || o.material.map !== tex.makadam || o.material.transparent) return; const p = o.geometry.attributes.position, c = o.geometry.attributes.color;
+      for (let k = 0; k < p.count; k++) { const x = p.getX(k), z = p.getZ(k), n = A.vrNear(x, z); if (n.i < 0) continue; const e = Math.abs(n.lat) - T.wAt(n.i); if (e < 0.35 || e > 0.8 || A.vrStubAt(x, z, 1)) continue;
+        const g = sm(0.3, 0.6, P.n2(x / 5, z / 5) * 0.7 + P.n2(x * 1.3, z * 1.3) * 0.3), t = ton(x, z, [0.4, 0.43, 0.22]), f = [1.35, 1.6, 1.5]; c.setXYZ(k, ...[0, 1, 2].map(j => c.array[k * 3 + j] * (1 - g) + t[j] * f[j] * g)); np++; } });
+    ctx.out.rob = { trakovi: nv, oglisca: st, normale: ng, pas: np };   // (read by the tests)
+    return ton;
   }
 
   // the wood's edge along the road (25. 12. 2026, the second round): between the barrier's line and the trunks no bare ground but patches of old oak and
@@ -262,7 +340,8 @@
   // out, past the verge. The leaves and the ferns in meshes of their own (170 m of the road each) with the terrain's texture, without shadows: a patch
   // ends in the ground's own colour, so it has no edge. After the race day's scenery and by hashes, so that nothing else moves; nothing on a way, a
   // person, a vehicle or a thing that stands there
-  function podrast(ctx) {
+  function podrast(ctx, tex) {
+    const ton = rob(ctx, tex), gCol = (x, z) => ton(x, z, ctx.gColAt(x, z));
     const A = World.api, T = A.T, C = ctx.CR, gH = ctx.out.groundH, TAU = Math.PI * 2;
     const LEAF = [[0.3, 0.235, 0.15], [0.25, 0.2, 0.135], [0.34, 0.27, 0.17], [0.2, 0.3, 0.11], [0.25, 0.36, 0.13]], FERN = [[0.24, 0.4, 0.13], [0.3, 0.45, 0.16], [0.2, 0.34, 0.13]], BARK = [0.33, 0.27, 0.21], CUT = [0.66, 0.53, 0.36], MOSS = [0.3, 0.4, 0.17];
     const tone = (c, k) => { const t = 0.86 + 0.28 * hash(k, 20); return [c[0] * t, c[1] * t, c[2] * t]; }, pick = (L, k) => L[(hash(k, 21) * L.length) | 0];
@@ -273,7 +352,7 @@
       return true; };
     const uv = (p) => [p[0] / 10, -p[2] / 10]; let G = null;
     const leaves = (x, z, r, k) => { const n = 8, P = [], K = [], c = tone(pick(LEAF, k), k), a0 = hash(k, 22) * TAU, Y = 0.04 + 0.03 * hash(k, 24), at = (px, pz) => [px, gH(px, pz) + Y, pz], m = at(x, z);
-      for (let q = 0; q < n; q++) { const a = a0 + q / n * TAU, l = r * (0.6 + 0.4 * hash(k + q, 23)), p = at(x + Math.cos(a) * l, z + Math.sin(a) * l); P.push(p); K.push(ctx.gColAt(p[0], p[2])); }
+      for (let q = 0; q < n; q++) { const a = a0 + q / n * TAU, l = r * (0.6 + 0.4 * hash(k + q, 23)), p = at(x + Math.cos(a) * l, z + Math.sin(a) * l); P.push(p); K.push(gCol(p[0], p[2])); }
       const nx = gH(x - 3, z) - gH(x + 3, z), nz = gH(x, z - 3) - gH(x, z + 3), l = Math.hypot(nx, 6, nz), c0 = G.N.length;   // (the slope's normal for the whole patch, as the terrain's)
       for (let q = 0; q < n; q++) { const j = (q + 1) % n; G.triO(m, P[q], P[j], c, [x, m[1] - 9, z], K[q], K[j], uv(m), uv(P[q]), uv(P[j])); }
       for (let q = c0; q < G.N.length; q += 3) { G.N[q] = nx / l; G.N[q + 1] = 6 / l; G.N[q + 2] = nz / l; } };
@@ -286,19 +365,37 @@
       const g = ctx.scen.get(x, z), p = [x - u, gH(x - u, z - v) + r * 0.7, z - v], q = [x + u, gH(x + u, z + v) + r * 0.7, z + v], mid = [x, (p[1] + q[1]) / 2, z], n = 6, b = tone(BARK, k);
       const E = (o, j) => { const c = Math.cos(j / n * TAU) * r, s = Math.sin(j / n * TAU) * r; return [o[0] - Math.sin(a) * c, o[1] + s, o[2] + Math.cos(a) * c]; };
       for (let j = 0; j < n; j++) { g.quadO(E(p, j), E(q, j), E(q, j + 1), E(p, j + 1), j === 1 ? MOSS : b, mid); g.triO(p, E(p, j), E(p, j + 1), CUT, mid); g.triO(q, E(q, j), E(q, j + 1), CUT, mid); } return 1; };
-    const st = { listje: 0, praprot: 0, stori: 0, debla: 0 }; let k = 50000;
-    const place = (s, sd) => {
+    const st = { listje: 0, praprot: 0, stori: 0, debla: 0, trava: 0, kamenje: 0 }; let k = 50000;
+    const place = (s, sd) => {   // (nothing on the building sites)
       const i = T.idx(s + hash(k, 1) * 4), o = sd * ((sd > 0 ? T.br[i] : T.bl[i]) + 2.1 + Math.pow(hash(k, 2), 1.5) * 11), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, h = hash(k, 3);
-      if (A.vrLC(x, z) !== 1 && A.vrLC(x + T.nx[i] * sd * 9, z + T.nz[i] * sd * 9) !== 1) return;
+      if (sites(x, z) > -1 || (A.vrLC(x, z) !== 1 && A.vrLC(x + T.nx[i] * sd * 9, z + T.nz[i] * sd * 9) !== 1)) return;
       if (h < 0.72) { const r = 1.5 + hash(k, 4) * 2.1; if (free(x, z, r * 0.8)) { leaves(x, z, r, k); st.listje++; } }
       else if (h < 0.965) { const m = 2 + ((hash(k, 5) * 3) | 0);
         for (let j = 0; j < m; j++) { const a = hash(k + j, 6) * TAU, l = j ? 0.6 + hash(k + j, 7) * 0.9 : 0, r = 0.4 + hash(k + j, 8) * 0.35, fx = x + Math.cos(a) * l, fz = z + Math.sin(a) * l; if (free(fx, fz, r)) { fern(fx, fz, r, k + j * 7); st.praprot++; } } }
       else if (h < 0.983) { if (free(x, z, 0.5)) { stump(x, z, k); st.stori++; } }
       else st.debla += log(x, z, T.hd[i] + (hash(k, 9) - 0.5) * 1.6, k); };
+    // grass on the verge itself, between the asphalt and the wood: tufts of long blades, low (a car drives through them), thicker away from the asphalt and in
+    // patches, none on the paths (WAYS), in the mouths, at the start, the finish and the checkpoints; beside the gravel at the end loose limestone
+    const GRASS = [[0.33, 0.5, 0.15], [0.41, 0.55, 0.19], [0.52, 0.56, 0.27], [0.27, 0.43, 0.13]], STONE = [[0.74, 0.73, 0.68], [0.64, 0.62, 0.56]], way = new Set(), cell = (x, z) => Math.floor(x) + ',' + Math.floor(z);
+    for (const W of WAYS) { const h = WAYC[W[0]][0] / 2 + 0.5; for (const [x, z] of dense(W, 1)) for (let a = -h; a <= h; a += 0.5) for (let b = -h; b <= h; b += 0.5) way.add(cell(x + a, z + b)); }
+    const quiet = [T.startS, T.finishS, ...T.cpS], onVerge = (s, sd, o) => { const i = T.idx(s), x = T.px[i] + T.nx[i] * sd * o, z = T.pz[i] + T.nz[i] * sd * o;
+      if (quiet.some(q => Math.abs(q - s) < 14) || way.has(cell(x, z)) || A.vrStubAt(x, z, 1.2) || Math.abs(A.vrNear(x, z).lat) < T.wAt(i) + 0.75) return null;
+      for (const b of C.blocks) if (Math.hypot(x - b.x, z - b.z) < 0.6 + Math.hypot(b.hw, b.hd)) return null;
+      return [x, ctx.vergeY(i, sd, o), z]; };
+    const tuft = ([x, y, z], k) => { const c = pick(GRASS, k), h = 0.32 + 0.24 * hash(k, 62), a0 = hash(k, 63) * TAU, inn = [x, y - 9, z];
+      for (let q = 0; q < 3; q++) { const a = a0 + (q + 0.6 * hash(k + q, 64)) / 3 * TAU, l = 0.34 + 0.36 * hash(k + q, 65), u = Math.cos(a), v = Math.sin(a), w = 0.22 + 0.12 * hash(k + q, 66), t = tone(c, k + q), d = [t[0] * 0.6, t[1] * 0.62, t[2] * 0.6];
+        G.triO([x - v * w, y - 0.02, z + u * w], [x + v * w, y - 0.02, z - u * w], [x + u * l, y + h, z + v * l], d, inn, d, t); } };
+    const stone = ([x, y, z], k) => { const r = 0.07 + 0.13 * hash(k, 72), c = tone(pick(STONE, k), k), a0 = hash(k, 73) * TAU, E = (q) => { const a = a0 + q % 4 / 4 * TAU, l = r * (0.8 + 0.5 * hash(k + q % 4, 74)); return [x + Math.cos(a) * l, y - 0.02, z + Math.sin(a) * l]; };
+      for (let q = 0; q < 4; q++) G.triO(E(q), E(q + 1), [x, y + r * 0.8, z], c, [x, y - 1, z]); };
+    let kv = 900000;   // (a count of its own: the leaves, ferns, stumps and trunks stay where they were)
+    const verge = (s, sd) => { let k; for (let q = 0; q < 3; q++) { k = kv += 60; const i = T.idx(s + hash(k, 80) * 4), e = T.wAt(i) + 0.9, b = (sd > 0 ? T.br[i] : T.bl[i]) + 1.7, o = e + (b - e) * Math.pow(hash(k, 81), 0.75), x = T.px[i] + T.nx[i] * sd * o, z = T.pz[i] + T.nz[i] * sd * o;
+        if (ctx.P.n4(x, z) * 0.7 + hash(k, 82) * 0.6 < 0.72) continue; const p = onVerge(i * T.ds, sd, o); if (p) { tuft(p, k); st.trava++; } }
+      if (s > T.startS + T.def.surf[0][0]) for (let q = 0; q < 5; q++) { k = kv += 60; const i = T.idx(s + hash(k, 80) * 4), p = onVerge(i * T.ds, sd, T.wAt(i) + 0.8 + Math.pow(hash(k, 81), 2) * 2.2); if (p) { stone(p, k); st.kamenje++; } } };
     const mat = new THREE.MeshLambertMaterial({ map: A.vrGritTex(), vertexColors: true });
     for (let s0 = 4; s0 < T.len - 8; s0 += 172) { G = new A.GB(true);
       for (let s = s0; s < Math.min(s0 + 172, T.len - 8); s += 4) for (const sd of [-1, 1]) for (let q = 0; q < 5; q++) { k += 60; place(s, sd); }
-      if (!G.empty) { const m = new THREE.Mesh(G.geometry(), mat); m.name = 'podrast'; m.userData.rob = true; m.receiveShadow = true; m.matrixAutoUpdate = false; ctx.root.add(m); } }
+      const first = G.P.length / 3; for (let s = s0; s < Math.min(s0 + 172, T.len - 8); s += 4) for (const sd of [-1, 1]) verge(s, sd);
+      if (!G.empty) { const m = new THREE.Mesh(G.geometry(), mat); m.name = 'podrast'; m.userData.rob = m.userData.noVz = true; m.userData.bankina = first; m.receiveShadow = true; m.matrixAutoUpdate = false; ctx.root.add(m); } }
     ctx.out.podrast = st;   // (read by the tests)
   }
 
@@ -448,10 +545,17 @@
     const joined = (W, x, z) => WAYS.some(V => { if (V === W) return false; for (let q = 2; q < V.length; q += 2) if (V[q] === x && V[q + 1] === z) return V[0] === 's' || V[0] === 'r' || V[0] === 'v' || open(x, z, WAYC[V[0]][0] / 2); return false; });
     // the cross-section, [share of the half width, opacity]: soft edges; a grade5 track (OSM tracktype) is two wheel tracks with grass between them
     const ROW = [[-1.25, 0], [-0.7, 1], [0.7, 1], [1.25, 0]], RUT = [[-1.15, 0], [-0.85, 1], [-0.45, 0.9], [0, 0.2], [0.45, 0.9], [0.85, 1], [1.15, 0]];
+    // (OSM's points are 5–40 m apart: a trodden way does not turn on the spot, so its corners are rounded over 6 m each side; the ends stay)
+    // (a point where another way ends stays where it is, so that the two meet on their centre lines)
+    const ENDS = WAYS.flatMap(W => [[W[2], W[3], W], [W[W.length - 2], W[W.length - 1], W]]);
+    const soft = (P, on, M, W) => { if (!on) return P; const pin = []; P.forEach((p, k) => { if (ENDS.some(e => e[2] !== W && Math.hypot(e[0] - p[0], e[1] - p[1]) < 0.05)) pin.push(k); });
+      return P.map((p, k) => { const m = Math.min(M, k, P.length - 1 - k, ...pin.map(q => Math.abs(q - k))); let x = 0, z = 0, c = 0; for (let q = -m; q <= m; q++) { const g = m + 1 - Math.abs(q); x += P[k + q][0] * g; z += P[k + q][1] * g; c += g; } return [x / c, z / c]; }); };
+    // (on the building sites' bare earth a footpath of the ground's own shade was lost: there its trodden grit is paler)
+    const onEarth = (x, z, c) => { const t = Math.max(0, Math.min(1, (sites(x, z) + 1) / 2)); return c.map((v, j) => v + ([0.63, 0.635, 0.62][j] - v) * t); };
     for (const W of WAYS) {
       if (W[0] === 's') continue;
       // (paved: the asphalt service roads: up to the race's own asphalt and into P2, no soft edges)
-      const paved = W[0] === 'r' || W[0] === 'v', [w, col] = WAYC[W[0]], h = w / 2, P = dense(W, paved ? 1 : 2), n = P.length, s = [0], gY = paved ? topN : gN, up = paved ? 0.085 : 0.07;
+      const paved = W[0] === 'r' || W[0] === 'v', [w, col] = WAYC[W[0]], h = w / 2, P = soft(dense(W, paved ? 1 : 2), !paved || W[0] === 'r', paved ? 7 : 3, W), n = P.length, s = [0], gY = paved ? topN : gN, up = paved ? 0.085 : 0.07;
       const rs = solidA, rf = fadingA, uw = UA;
       const nrm = (k) => { const a0 = P[Math.max(0, k - 1)], a1 = P[Math.min(n - 1, k + 1)], dl = Math.hypot(a1[0] - a0[0], a1[1] - a0[1]) || 1; return [-(a1[1] - a0[1]) / dl, (a1[0] - a0[0]) / dl]; };
       const SQ = {}, onStub = (x, z) => { const q = A.vrStubAt(x, z, 0); return !!q && q.t < q.S.Lend - 18; };   // (a side road's last 18 m fade out: a way goes on over them)
@@ -474,7 +578,7 @@
       for (let k = 0; k < n; k++) {
         if (!ok[k]) { prev = null; continue; }
         const [x, z] = P[k], [nx, nz] = nrm(k), m0 = mouth(k, -1);
-        const t = paved ? (W[1] & 1 ? Math.min(1, s[k] / 12) : 1) : Math.min(1, W[1] & 1 ? s[k] / FADE : 1, W[1] & 2 ? (s[n - 1] - s[k]) / FADE : 1, (cut[k] - 1) / 4), al = t * t * (3 - 2 * t), c = tone(col, x, z), c4 = [c[0], c[1], c[2], al];
+        const t = paved ? (W[1] & 1 ? Math.min(1, s[k] / 12) : 1) : Math.min(1, W[1] & 1 ? s[k] / FADE : 1, W[1] & 2 ? (s[n - 1] - s[k]) / FADE : 1, (cut[k] - 1) / 4), al = t * t * (3 - 2 * t), c = tone(paved ? col : onEarth(x, z, col), x, z), c4 = [c[0], c[1], c[2], al];
         if (!paved) {   // (all of them in the soft mesh; the edges wander a little)
           const X = W[0] === 't' && !GRADE3.has(W) ? RUT : ROW, hl = h * (0.88 + 0.24 * hash(k, WAYS.indexOf(W) + 60)), hr = h * (0.88 + 0.24 * hash(k, WAYS.indexOf(W) + 160)), F = X.map(([q]) => q * (q < 0 ? hl : hr));
           const j = fading.row(F.map(f => [x + nx * f, upY(x + nx * f, z + nz * f), z + nz * f]), X.map(([, a]) => [c[0], c[1], c[2], al * a]), F.map(f => [f / U, s[k] / U]));
@@ -582,6 +686,28 @@
       ctx.CR.block(x - fx * 1.6, z - fz * 1.6, 5, 5, a); } }
   }
 
+  // the unpaved end of the road (OSM way 159219553, surface=unpaved; 26. 12. 2026): two firm wheel tracks, loose stone between them and at the edges, and
+  // where the asphalt ends gravel carried out onto it in tongues up to 7 m long instead of a straight joint. The surface under the car changes where it did.
+  // How the wear lies is assumed (OSM has only the surface). One mesh over the road's own, the same picture at the same scale (4 m)
+  function makadam(ctx, tex) {
+    const A = World.api, T = A.T, G = new A.RB(true, true), s0 = T.startS + T.def.surf[0][0], C = [0.62, 0.7, 0.8], Y = 0.045;
+    const sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const row = (s, F, col) => { const i = Math.max(0, Math.min(T.N - 2, Math.floor(s / T.ds))), t = s / T.ds - i, L = (a) => a[i] + (a[i + 1] - a[i]) * t, w = T.wAt(i) + (T.wAt(i + 1) - T.wAt(i)) * t;
+      return G.row(F.map(f => [L(T.px) + L(T.nx) * f * w, L(T.hy) + Y, L(T.pz) + L(T.nz) * f * w]), F.map(f => col(f * w, f)), F.map(f => [f * w / 4, s / 4])); };
+    // the tongues: across it every 0.35 m or so, each with its own reach back over the asphalt, longest where the wheels run
+    const NC = 26, FT = Array.from({ length: NC + 1 }, (_, j) => (j / NC * 2 - 1) * 0.985), reach = FT.map((f, j) => 0.5 + 3.6 * hash(j, 910) * hash(j, 911) + 3 * hash(j >> 1, 912) * Math.exp(-Math.pow((Math.abs(f) - 0.32) / 0.2, 2)));
+    let prev = -1; for (let k = 0; k <= 15; k++) { const d = 7 * Math.pow(1 - k / 15, 1.4), r = row(s0 - d, FT, (o, f) => { const j = Math.round((f / 0.985 + 1) / 2 * NC), t = 0.88 + 0.2 * hash(j + k * 40, 913); return [C[0] * t, C[1] * t, C[2] * t, d < 0.01 ? 0.95 : 0.95 * sm(0, 0.8, reach[j] - d)]; });
+      if (prev >= 0) G.link(prev, r, 0, NC); prev = r; }
+    // the wheel tracks (1.5 m apart, the way wandering a little), paler loose stone between them and by the edges
+    const FW = [-1, -0.82, -0.6, -0.46, -0.34, -0.22, -0.1, 0, 0.1, 0.22, 0.34, 0.46, 0.6, 0.82, 1].map(f => f * 0.985); prev = -1;
+    for (let s = s0 + 0.2; s < T.len - 3; s += 2.5) { const wob = 0.35 * Math.sin(s / 17) + 0.2 * Math.sin(s / 7.3), in0 = sm(0, 6, s - s0) * sm(3, 12, T.len - s), k = Math.round(s);
+      const r = row(s, FW, (o, f) => { const a = Math.abs(o - wob), tr = Math.exp(-Math.pow((a - 0.95) / 0.5, 2)), lo = Math.max(Math.exp(-Math.pow(a / 0.35, 2)) * 0.8, sm(1.9, 3.6, a)), n = 0.75 + 0.5 * hash(k, Math.round(f * 50) + 960), q = tr > lo ? 0.6 : 1.22;
+        return [C[0] * q, C[1] * q, C[2] * q, in0 * Math.min(0.75, (tr > lo ? tr * 0.7 : lo * 0.5) * n)]; });
+      if (prev >= 0) G.link(prev, r, 0, FW.length - 1); prev = r; }
+    const m = new THREE.Mesh(G.geometry(), new THREE.MeshLambertMaterial({ map: tex.makadam, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+    m.receiveShadow = true; m.matrixAutoUpdate = false; m.renderOrder = 1; m.name = 'makadam'; ctx.root.add(m);
+  }
+
   // the building at 3150 m: plastered walls on a stone base down to the slope's lowest corner, a tiled gable roof as the village's below the
   // castle; the windows in two rows, the door in the long wall towards the road (blank: no sign on it)
   function stavba(ctx) {
@@ -611,7 +737,7 @@
     road: { line: 'white', shoulder: [0.66, 0.74, 0.84], gravel: [0.62, 0.7, 0.8] }, poles: null,
     // the broadleaf wood after ESA WorldCover's tree cover, low growth in it; no crown over the road between the camera and the car (nearK).
     // Dense and tall (the cards, 23. 12. 2026): 2.7 times the trees, their height after the canopy heights in the data (Meta and World Resources Institute, Canopy Height Map v2, CC BY 4.0: medians 6–16 m, the tall ones 18–21 m)
-    trees: { kinds: ['broad'], forest: 0.935, h: [8, 19], young: 0.12, nearK: 0.45 },
+    trees: { kinds: ['broad'], forest: 0.935, h: [8, 19], young: 0.12, nearK: 0.45, omit: (x, z) => { if (sites(x, z) > 0) return true; YOUNG.push([x, z, 0]); return false; } },   // (omit: none on the building sites, the others keep their places)
     // the ground: brown leaf litter of oak and hornbeam under the wood (on its steep faces too, not rock), dry limestone grassland on the open slopes, pale limestone
     ground: { grass: [0.45, 0.51, 0.28], forest: [0.345, 0.325, 0.215], shrub: [0.39, 0.41, 0.25], built: [0.5, 0.5, 0.46], rock: [0.66, 0.65, 0.6], dry: [0.6, 0.57, 0.39], woodSteep: 0.8 },
     skiers: 0, nets: false, snowbanks: false,
@@ -624,6 +750,6 @@
     keepOut, pullCar, stoji,
     tileR2: 400,   // (the coarse terrain out to the village below the castle: its houses stand 225–370 m from the road)
     fine: MAIN.filter((_, k) => k % 10 === 0 || k === MAIN.length - 1).map(([x, z]) => [x, z, 15]),   // (the full 5 m terrain all along the main road, the user's choice of 23. 12. 2026: past 190 m from the race road the 10 m tiles stood up to 0.9 m off the ground it lies on, so its edge had to ride over them)
-    extra: (ctx) => { castle(ctx); okolica(ctx); poti(ctx, tex); stavba(ctx); if (danExcl) danExcl.r = 0; if (stExcl) stExcl.r = 0; if (World.ext.krasnahorkaDan) World.ext.krasnahorkaDan(ctx); skale(ctx); podrast(ctx); },   // (the race day: js/world-krasnahorka-dan.js)
+    extra: (ctx) => { drevje(ctx); castle(ctx); okolica(ctx); poti(ctx, tex); stavba(ctx); if (danExcl) danExcl.r = 0; if (stExcl) stExcl.r = 0; if (World.ext.krasnahorkaDan) World.ext.krasnahorkaDan(ctx); skale(ctx); podrast(ctx, tex); makadam(ctx, tex); },   // (the race day: js/world-krasnahorka-dan.js)
   });
 })();
