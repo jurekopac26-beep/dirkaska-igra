@@ -773,10 +773,6 @@ ${own ? `		float dE = bgD - 1.0, by = step( 0.5, bgD ), con = ${few ? 'bgS.z < 0
 ` : ''}		float wG = max( smoothstep( 0.4, 0.6, g + ( a.r - a.g ) * 0.45 + ( md.a - 0.5 ) * 0.55 ), led );
 		vec3 cm = mix( c, mix( vec3( 0.41, 0.45, 0.28 ), vec3( 0.86, 0.89, 0.91 ), bgW ), led ); cm = mix( vec3( dot( cm, vec3( 0.3, 0.59, 0.11 ) ) ), cm, 0.56 );
 		vec3 cG = cm * mix( vec3( 0.7, 0.82, 0.7 ), vec3( 1.04, 0.96, 0.8 ), dry ) * ( 0.26 + 1.8 * a.r ) * ( 0.74 + 0.74 * md.r ) * mix( vec3( 0.98, 1.0, 0.98 ), vec3( 1.08, 1.0, 0.88 ), smoothstep( 0.25, 0.6, a.r ) );
-		// the grazed slopes' terracettes: narrow treads trodden along the contour every ~0.9 m of height, bare at the lip, the turf hanging dark over the step below; in patches, on 25-48 degrees, fading out where they get finer than the picture
-		float tw = smoothstep( 0.93, 0.87, N.y ) * smoothstep( 0.6, 0.7, N.y ) * smoothstep( 0.4, 0.56, 1.0 - lo.a + ( md.a - 0.5 ) * 0.5 ) * smoothstep( 0.008, 0.02, gl_FragCoord.w ) * ( 1.0 - bgW ), tf = fract( P.y * 1.1 + ( md.a - 0.5 ) * 0.7 + ( lo.a - 0.5 ) * 2.4 + ( a.r - 0.35 ) * 0.25 );
-		float tt = smoothstep( 0.0, 0.1, tf ) * ( 1.0 - smoothstep( 0.22, 0.36, tf ) ), tk = smoothstep( 0.62, 0.86, tf ) * ( 1.0 - smoothstep( 0.95, 1.0, tf ) );
-		cG = mix( cG, vec3( 0.42, 0.38, 0.29 ) * ( 0.55 + 1.1 * a.g ), tt * tw * 0.5 ) * ( 1.0 - 0.32 * tk * tw );
 ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, 1.0 - lo.a + ( md.r - 0.35 ) * 0.25 ) * g; cG = mix( cG, vec3( 0.2, 0.26, 0.16 ) * ( 0.45 + 1.5 * md.r ) * ( 0.7 + 0.8 * a.r ), hp * 0.85 );
 `}		vec3 cS = mix( c, vec3( 0.47, 0.46, 0.43 ), g ) * mix( vec3( 0.93, 0.95, 1.0 ), vec3( 1.05, 1.0, 0.93 ), md.a ) * ( 0.42 + 1.4 * a.g );
 		vec3 cR = mix( mix( c, vec3( 0.4, 0.4, 0.385 ), 0.4 + 0.6 * g ), mix( vec3( 0.27, 0.28, 0.25 ), vec3( 0.43, 0.38, 0.3 ), step( 0.5, lo.a ) ), smoothstep( 0.5, 0.72, md.a ) * 0.5 ) * ( 0.34 + 1.3 * hf ) * ( 0.34 + 1.3 * hb );

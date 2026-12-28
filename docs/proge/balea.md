@@ -129,7 +129,6 @@ Klici / tisoč oglišč v suhem, `main` → veja: NIZKA 136/461 → 126/501, 180
 Vse je v `js/world-balea.js`; trasa, višine, širine in fizika so iste. Nov je en klic risanja.
 
 - **Barva trave po satelitu** (`hueAt`): trava ima na vsakem mestu odtenek iz `def.col` (Sentinel-2, 26. 7. 2025; samo celice trave več kot 24 m od ceste, povprečje ~160 m). Meritev: razmerje zelene in rdeče je ob začetku proge (~1700 m) ~1,07, na 1800–1850 m ~1,14, pri koncu (~2030 m) ~1,09. Izmerjeni razpon je majhen, zato je v igri **2,4-krat povečan** (`HUE`), da se vidi iz kamere; smer je izmerjena, moč je izbrana.
-- **Stezice živine** na strmih pašnikih (naklon ~25–48°): ozke police po plastnicah na ~0,9 m višine, po zaplatah. Paša je na Bâlei (črede ob cesti), lega in razmik stezic pa sta **predpostavki**, ne podatek iz vira. Brez novega branja slike.
 - **Tanke meglice v dolini** pod serpentinami (`cloudlets`, 42 zaplat, ena mreža): samo nad pobočjem, ki pade pod cesto, vsaj 30 m od osi vsake ceste in vsaj 5 m pod sosednjo, zato nad cesto ne stojijo; z vrha lahko le tanko zastrejo oddaljen nižji ovinek. Premikajo se ~0,2 m/s, barva je barva meglice obzorja. Na NIZKI jih je manj. V dežju se zlijejo z dežno meglo in se skoraj ne vidijo. Lega in gostota sta predpostavki; ali ostanejo, odloči uporabnik.
 - **Izpuščeno:** zaplate starega snega ob cesti (odločitev »Sneg 2«: na Bâlei jih posnetek nima; sneg ostane v visokih žlebovih na obzorju), sence oblakov (kot v krogu 3).
 
@@ -164,7 +163,7 @@ Vse v `js/world-balea.js`; oblika sveta, cesta in barve palete so iste, nobenega
   in se je računal tudi pod cesto, bregovi, skalami in travo, ki ga potem zakrijejo. Zdaj se teren nariše zadnji od neprosojnih stvari
   (`ground()`, `renderOrder` 3); senčilniki, oblika in barve so isti. Pri 844 × 390 je VISOKA proti `main` (7 parov, suho in dež, polne in
   cenejše sence, Normalno in oboje skupaj) pri 600–660 m in 2600 m od −12 do +9 %, mediana cele proge na 100 m od −12 do −5 %.
-- Meglice in stezice živine so nespremenjene; odločitev je uporabnikova.
+- Meglice so nespremenjene; odločitev je uporabnikova. Stezice živine iz kroga 4 so odstranjene (odločitev uporabnika, 28. 12. 2026); trava ob ograji ostane.
 - **Za krog 7**: temni trikotnik desno za ograjo pri 3532 m (na `main` 2100 m) ni luknja. Tam cesta na mostu prečka grapo, dno je 4,7 m pod
   njo (3540–3550 m) in v senci mostu. Svetlost v senci je 29 od 255 (na `main` 51), brez senčenja reliefa (`shade()`) bi bila 38. Popravek
   spremeni videz na vseh treh ravneh, zato ni v krogu 5.
