@@ -897,12 +897,15 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
             float bl = tN.r - ${M}, far = smoothstep(60.0, 170.0, vKdD), dr = nz.a*2.0 - 1.0;
             gc *= (1.0 + bl*1.3 + (nz.b-0.5)*0.3) * mix(vec3(0.93,0.99,1.1), vec3(1.07,1.02,0.84), clamp(0.5 + bl*1.8, 0.0, 1.0));
             gc = mix(gc, dr > 0.0 ? vec3(0.86,0.87,0.8) : vec3(0.88,0.74,0.16), tN.a * abs(dr) * (1.0-far) * 0.85);
-            float mo = clamp(1.0 - nz.g*2.0, 0.0, 1.0), wp = nz.b + bl*0.28 - mix(1.02 - 0.32*mo, 0.86 - 0.30*mo + 0.08*nz.r, uKdR);   // (wet ground: dark and olive in the hollows, small pools there; in the rain more of them, a few on the lawn too)
+            float mo = clamp(1.0 - nz.g*2.0, 0.0, 1.0);   // (wet ground: dark and olive in the hollows; the mud and the pools only in the rain, a few on the lawn too: on a dry day they looked like grey patches, and nothing of them is worked out then)
             gc *= mix(vec3(1.0), vec3(0.60,0.60,0.54), max(mo, uKdR*0.2));
-            float vo = smoothstep(-0.02, 0.07, wp); gc = mix(gc, vec3(0.19,0.165,0.10), smoothstep(-0.14, 0.0, wp)*max(mo, uKdR*0.6)*0.6);
-            #ifdef USE_FOG
-              gc = mix(gc, fogColor*mix(0.55, 0.78, uKdR), vo*0.88);
-            #endif
+            if (uKdR > 0.0) {
+              float wp = nz.b + bl*0.28 - mix(1.02 - 0.32*mo, 0.86 - 0.30*mo + 0.08*nz.r, uKdR);
+              gc = mix(gc, vec3(0.19,0.165,0.10), smoothstep(-0.14, 0.0, wp)*max(mo, uKdR*0.6)*0.6*min(uKdR*4.0, 1.0));
+              #ifdef USE_FOG
+                gc = mix(gc, fogColor*mix(0.55, 0.78, uKdR), smoothstep(-0.02, 0.07, wp)*0.88*min(uKdR*4.0, 1.0));
+              #endif
+            }
             diffuseColor.rgb = mix(diffuseColor.rgb, gc, gg);
             #if NUM_DIR_LIGHTS > 0
               vec3 kdL = (vec4(directionalLights[0].direction, 0.0) * viewMatrix).xyz;
@@ -1117,7 +1120,7 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
   }
   // Where they stand: over the lawn inside the barriers, thick and tall at the barrier's foot where no mower gets, and over the pasture
   // behind it, thinner with the distance. A chunk draws all of its tufts close by and fewer with the distance (they lie in it in no order),
-  // none beyond KD_TR: past that a tuft is a pixel or two. None on the phone's tier.
+  // none beyond KD_TR: past that a tuft is a pixel or two (in the rain a quarter nearer: the haze takes them sooner). None on the phone's tier.
   const KD_TC = 0.78, KD_TB = 30, KD_TR = 62, KD_TN = 16, KD_TP = 4.4;   // the grid (m), how far behind the barrier, the farthest drawn, all of them drawn up to there, how far off the pit lane
   function kdOnRace(x, z, r) {   // (within r of one of the other raceways' edges)
     const RW = (API.T.def.sk || {}).race || [], d2 = (KD_RACE_HW() + r) ** 2;
@@ -1149,7 +1152,7 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
     const grp = new THREE.Group(); grp.name = 'kdTrava'; o.root.add(grp); tu.addTo(grp, false);
     grp.traverse(m => { if (!m.isInstancedMesh) return; if (m.instanceColor) m.instanceColor.ground = true;   // (the seasons paint it as grass)
       const n = m.count, x = m.position.x, z = m.position.z;
-      m.onBeforeRender = (R, sc, cam) => { const e = cam.matrixWorld.elements, d = Math.hypot(e[12] - x, e[14] - z), k = clamp((KD_TR - d) / (KD_TR - KD_TN), 0, 1); m.count = Math.round(n * k * k); };
+      m.onBeforeRender = (R, sc, cam) => { const e = cam.matrixWorld.elements, d = Math.hypot(e[12] - x, e[14] - z), w = 1 - 0.25 * kdDez.value, k = clamp((KD_TR * w - d) / ((KD_TR - KD_TN) * w), 0, 1); m.count = Math.round(n * k * k); };
     });
     return L.length;
   }

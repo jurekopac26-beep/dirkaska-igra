@@ -155,7 +155,7 @@ Tretja stopnica lestvice (#2308). Os, širina, višine, podlage, vožnja, ograje
 
 Četrta stopnica lestvice (#2308): slabo odcedna tla in spremenljivo oceansko vreme (`docs/proge/kildare-raziskava.md`, »Tla« in »Podnebje«). Os, širina, višine, vožnja, ograje in kamere so enaki; brez nove teksture, mreže in klica risanja.
 
-- **Vlažne kotanje** (`kdDol`, `kdMokro`): kjer je teren po višinah proge (`def.dem`) več kot 0,35 m nižji od povprečja okolice (7 × 7 celic, 48 m na vsako stran), je trava temnejša in bolj olivna, vmes so blato in luže z barvo neba. V suhem so luže majhne, v dežju večje, nekaj malih je takrat tudi na trati ob progi. Drugod sledijo istim vlažnim lisam kot ločje. Kotanje se začnejo 1,5 m za ograjo; v njih so šopi ločja višji in temnejši. Najbolj vidno levo pri 200, 470 in 950 m. **Lega kotanj je iz višinskega modela; kako mokre so in obrisi luž so domneva.** Barja ni.
+- **Vlažne kotanje** (`kdDol`, `kdMokro`): kjer je teren po višinah proge (`def.dem`) več kot 0,35 m nižji od povprečja okolice (7 × 7 celic, 48 m na vsako stran), je trava temnejša in bolj olivna, v dežju so vmes še blato in luže z barvo neba (v suhem jih ni, glej »Mlake v travi«), nekaj malih je takrat tudi na trati ob progi. Drugod sledijo istim vlažnim lisam kot ločje. Kotanje se začnejo 1,5 m za ograjo; v njih so šopi ločja višji in temnejši. Najbolj vidno levo pri 200, 470 in 950 m. **Lega kotanj je iz višinskega modela; kako mokre so in obrisi luž so domneva.** Barja ni.
 - **Sence oblakov** (`cloudTh` 0,08 → 0,2, privzeta vrednost igre): domneva po opisu podnebja.
 - Pozimi luž ni (sneg). Luže so samo videz, na vožnjo ne vplivajo.
 - `tools/kildare/build.py` je spet usklajen s `js/tracks/kildare.js` (`crewShadow`, `look`, `cloudTh`, `lawn`).
