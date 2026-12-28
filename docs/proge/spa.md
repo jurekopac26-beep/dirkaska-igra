@@ -62,3 +62,10 @@ Prava proga v Belgiji v pravem merilu: krog meri 7,0 km (uradno 7,004 km), dva k
   - Ravne strehe (`krov`): kritina v pasovih po 2,4 m, vsak s svojim odtenkom, ob robu umazanija. Osnovna barva streh je ista kot prej. Strehe pomožnih boksov so po odločitvi uporabnika (682, 27. 12.) temno sive namesto svetlo sivih.
   - Zidovi (`zidovi`): vrh teče gladko, prej je sledil stopnicam tal; ob tleh so temnejši, vsak kos ima svoj odtenek. Šest zidov z zemljevida je iz `yard` (vrsta 3) prestavljenih v `zidovi`, na istih mestih; `houseWays` je zato 31.
   - Zeleni pas ob izletnih conah in prodišča se na koncih zožijo, prej so bili odrezani naravnost.
+- **Krog videza 8: deset najšibkejših mest iz kamere za avtom** (28. 12. 2026; samo videz v `js/world-spa.js` in `js/tracks/spa.js`; os, višine, ograje, pesek za vožnjo in vožnja so nespremenjeni). Brez novih fotografij; toni in dolžine zaobljenih koncev so ocena:
+  - Robniki so spet jasno rdeči in beli. Skupni prehod tal (`js/world-prehod.js`) jih je imel za tla in jim zmešal barvi v rožnato; zdaj imajo `userData.prehod`.
+  - Pesek v izletnih conah je poravnan drobljenec: brez puščavskih sipin (`userData.noVz`), svetlo bež namesto rumen. Konci pasov in asfaltnih con so daljši in zaobljeni, brez konic, klinov in ravnih rezov (prej pri 1000, 2400, 3200, 4400, 4800, 5200 in 6000 m).
+  - Na cesti ni več temnih krp in razpok (`roadWear: 0`), ker je bil asfalt leta 2022 preplasten; med njimi je bila temna zaplata pri 500 m.
+  - Zeleni pas ob cesti je obrabljena barva na asfaltu in ne več neonska.
+  - Zidovi ob tribunah imajo svetlejšo, malo širšo krono, temnejši strani in vidne stike na 3 m; prej so bili videti kot bež cev.
+  - Bukve in breze ob cesti imajo okroglejšo, členjeno krošnjo (80 ploskev, prej 20 na krpo) in manj rumeno barvo; rjave lise v travi so blažje.
