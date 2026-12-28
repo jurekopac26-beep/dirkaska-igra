@@ -36,7 +36,7 @@ const G = goreTrack('cusco', [2900, 3050]);
   // clears it after its own build, so that it never reaches the next world
   const js = path.join(__dirname, '..', 'js'), rd = f => fs.readFileSync(path.join(js, f), 'utf8');
   const users = re => fs.readdirSync(js).filter(f => /^world.*\.js$/.test(f) && re.test(rd(f))).join();
-  const MEHKA = ['world-cusco.js', 'world-izoard-obcestje.js', 'world-nring.js', 'world-pikes.js', 'world-riohondo-realizem.js', 'world-sacalobra-videz.js', 'world-seoul.js'], leak = MEHKA.filter(f => { const s = rd(f); return !(Math.max(...['null', 'was', 'old['].map(v => s.lastIndexOf('.mehka = ' + v))) > s.lastIndexOf('.mehka = (')); });
+  const MEHKA = ['world-cusco.js', 'world-isalo.js', 'world-izoard-obcestje.js', 'world-nring.js', 'world-pikes.js', 'world-riohondo-realizem.js', 'world-sacalobra-videz.js', 'world-seoul.js'], leak = MEHKA.filter(f => { const s = rd(f); return !(Math.max(...['null', 'was', 'old['].map(v => s.lastIndexOf('.mehka = ' + v))) > s.lastIndexOf('.mehka = (')); });
   G.check('the shared switches: rocksIn in js/world-cusco.js only; mehka in the known files only, each of which clears it or puts the previous one back', users(/rocksIn: true/) === 'world-cusco.js' && users(/\.mehka = /) === MEHKA.join() && !leak.length,
     users(/rocksIn: true/) + ' | ' + users(/\.mehka = /) + ' | not cleared: ' + (leak.join() || 'none'));
   G.check('no rock reaches onto a path (rockOff): js/world-cusco-obcestje.js only; the paths stop before the terraces (naTerasi)', users(/rockOff,/) === 'world-cusco-obcestje.js' && /RE\.naTerasi\(x, z, hw\)/.test(rd('world-cusco-obcestje.js')) && users(/stats: null, naTerasi/) === 'world-cusco-realizem.js', users(/rockOff,/));

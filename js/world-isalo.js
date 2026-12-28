@@ -730,7 +730,7 @@
           return g; } };
       }
       World.ext.goreRob({ excluded, root, out }, 'isalo', { gH: nrGround, slope: API.nrSlope, lc: nrLC, near: nrNear, bad: (x, z) => nrNear(x, z).dd > -0.2 });   // (past the barrier line the savanna above covers the ground: only the strip by the asphalt is theirs)
-    } finally { if (BT) BT.mehka = BT.snop = null; API.Chunks = Ch; }
+    } finally { if (BT) { BT.mehka = null; BT.snop = null; } API.Chunks = Ch; }
     if (lise.size) {
       const grp = new THREE.Group(), mat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); root.add(grp);
       for (const B of lise.values()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(B.col, 4)); g.setIndex(B.idx); g.computeVertexNormals();
