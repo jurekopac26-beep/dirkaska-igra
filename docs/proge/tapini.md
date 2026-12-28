@@ -389,6 +389,28 @@ Samo `js/world-tapini.js`; trasa, fizika in skupne datoteke so iste. **Vzrok**: 
 
 VISOKA na 280 m, suho, še: NP +5 %, NC **+12 %**. **Nad ciljem (~10 %) ostaja samo 280 m s cenejšimi sencami** (pred tem suho VC +33 %, NC +34 %): tam listje zapolni polovico slike in porabi tretjino časa; manj bi šlo samo z redkejšim listjem, kar bi se videlo. Manjši kosi daljnih dreves in drug vrstni red risanja niso pomagali. Golden ni posodobljen.
 
+## Pohitritev na 280 m (28. 12. 2026, K1077, ista veja)
+
+Samo `js/world-tapini.js`. **Vzrok**: listje, ki na 280 m zapolni polovico slike, je sliko listov bralo na dveh pomanjšavah hkrati in v dveh točkah, kar je vzelo okoli desetino sličice.
+
+- **Slika listja**: ena točka na najbližji pomanjšavi. Tako bi bila nekoliko mehkejša, zato pomanjšave naredimo sami ob nalaganju (~30 ms) in jim barvo izostrimo (`OSTRI` 0,35; na NIZKI 0). Ostrina slike je ista (280 m 8,51 → 8,56; 700 m 8,42 → 8,45).
+- **Senčilnik**, brez vpliva na sliko: izpuščen je dvig temnih mest iz `js/render-svetloba.js`, ki ga ta proga nadomesti s svojim; osvetlitev zadnje strani lista podnevi; deljenje z 1 pri karti senc.
+- **Popravek**: svet se je v `tests/vzmetenje.test.js` ustavil pri `queueMicrotask` (od K1064); zdaj `Promise`.
+
+**Čas sličice proti `main`** (način meritve kot zgoraj; 280 m pri cenejših sencah in NIZKA 100 m 40 parov, drugje 15–20)
+
+| Mesto | Vreme | VP | VC | NP | NC | SREDNJA NP | SREDNJA NC | NIZKA NC |
+|---|---|---|---|---|---|---|---|---|
+| **280 m** | suho | −13 % | **+6 %** | −3 % | **+5 %** | | **+1 %** | +6 % |
+| **280 m** | dež | −18 % | **+9 %** | −8 % | **+10 %** | | **+6 %** | |
+| 100 m | suho | | −7 % | | −7 % | | | +11 % |
+| 100 m | dež | | −5 % | | −6 % | | | |
+| 300 m | suho | | | | | −15 % | −3 % | |
+| 700 m | suho | −24 % | −6 % | −15 % | −9 % | −20 % | −3 % | |
+| 700 m | dež | −28 % | +3 % | −21 % | −4 % | | | |
+
+NIZKA na 100 m ostaja tik nad ciljem (prej v isti meritvi +13 %). `tests/vzmetenje.test.js` za Tapini ni merilo: pregrade so tik ob cesti, do tal zunaj nje avto ne pride (0 od 364 mest), zato pade tudi na `main`. Slike: veja `slike/tapini-2712`, mapa `k1077/`. Golden ni posodobljen.
+
 ## Dan dirke (9. 12. 2026, `js/world-tapini-dan.js`)
 
 Posnetka dirke ali zapore na cesti Tapini–Woitape nismo našli (Wikimedia Commons ima le stari letalski posnetek letališča). Po virih: tekmovanja v PNG (motocikli, Port Moresby, Lae) progo označijo z barvnim trakom in začnejo ob 8.00 ([The National](https://www.thenational.com.pg/?p=15879), [The National](https://www.thenational.com.pg/?p=3400)); zapore podeželskih cest so posekana debla in velike skale ([RNZ](https://www.radionz.co.nz/international/pacific-news/187413/)); redarji in policija v modrem ([NBC](https://www.nbc.com.pg/post/33367/)); cesta je 118 km makadama, ljudje pomagajo vozilom čez slabe odseke ([PNG Haus Bung](https://pnghausbung.com/tapini-highway-crumbling-away-with-no-government-assistance), [NBC](https://www.nbc.com.pg/post/31353/)). Viri so samo opisi (brez prevzetih slik ali podatkov, zato ne v »Zasluge«).

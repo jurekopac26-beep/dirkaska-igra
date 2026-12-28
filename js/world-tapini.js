@@ -82,7 +82,7 @@
     const st = World.ext.tapini.stats, own = Object.prototype.hasOwnProperty.call(root, 'add'), add0 = root.add; let on = false; st.aoSteep = 0;
     root.add = function (...objs) {
       for (const o of objs) if (o && o.isMesh && o.name === 'ao' && o.geometry && o.geometry.index) {
-        if (!on) { on = true; queueMicrotask(() => { if (own) root.add = add0; else delete root.add; }); }   // (aoWorld adds all its cells at once)
+        if (!on) { on = true; Promise.resolve().then(() => { if (own) root.add = add0; else delete root.add; }); }   // (aoWorld adds all its cells at once)
         const P = o.geometry.attributes.position.array, I = o.geometry.index.array, keep = [];
         for (let i = 0; i + 5 < I.length; i += 6) { const n = I[i] * 3; if (vrSlope((P[n] + P[n + 3]) / 2, (P[n + 2] + P[n + 5]) / 2) > 0.9) st.aoSteep++; else for (let k = 0; k < 6; k++) keep.push(I[i + k]); }   // (a strip: 6 indices, the first its foot's corner n, then n + 1)
         if (keep.length < I.length) { o.geometry.setIndex(new THREE.BufferAttribute(new I.constructor(keep), 1)); if (!keep.length) o.visible = false; }
@@ -102,6 +102,19 @@
   const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], mul3 = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
   /* The drawn textures are kept for the next race on this track, one set for each detail tier's size; the graphics card's copies are freed when the track is left (out.ownTex: js/render.js), a disposed one is sent up again when it is next used. */
   const listT = {};
+  /* The leaves' picture is read once per point, from the nearest of its smaller copies (28. 12. 2026: before that from two copies, twice each: a tenth of the whole frame at 280 m).
+     Read so it would come out a little softer, so the copies are made here and their colours sharpened by OSTRI: the picture is then as crisp as before (NIZKA read it once per point already: no sharpening there). The cut-out (alpha) is a plain mean, as the card makes it. */
+  const OSTRI = 0.35;
+  function manjse(t, ostri) {
+    let n = t.image.width, P = t.image.data; t.minFilter = THREE.LinearMipmapNearestFilter; t.generateMipmaps = false; t.mipmaps = [{ data: P, width: n, height: n }];
+    while (n > 1) {
+      const m = n >> 1, w = m - 1, Q = new Float32Array(m * m * 4), B = new Uint8Array(m * m * 4), r = n * 4;
+      for (let y = 0; y < m; y++) for (let x = 0; x < m; x++) for (let c = 0, o = (y * m + x) * 4, p = (y * n + x) * 8; c < 4; c++) Q[o + c] = (P[p + c] + P[p + 4 + c] + P[p + r + c] + P[p + r + 4 + c]) / 4;
+      for (let y = 0; y < m; y++) for (let x = 0; x < m; x++) { const o = (y * m + x) * 4, a = x ? -4 : 0, b = x < w ? 4 : 0, d = y ? -m * 4 : 0, e = y < w ? m * 4 : 0;
+        for (let c = 0; c < 4; c++) { const q = Q[o + c]; B[o + c] = clamp(Math.round(c < 3 ? q + ostri * (q - (Q[o + a + c] + Q[o + b + c] + Q[o + d + c] + Q[o + e + c]) / 4) : q), 0, 255); } }
+      t.mipmaps.push({ data: B, width: m, height: m }); P = Q; n = m;
+    }
+  }
   function listje(low) {
     if (listT[+low]) return listT[+low];
     const N = low ? 512 : 1024, K = N / 1024, F = new Float32Array(N * N * 4), R = rng(50631);   // (F: the colour times its cover, and the cover)
@@ -169,7 +182,7 @@
     const D = new Uint8Array(N * N * 4), S = [0, 0, 0, 1e-6];
     for (const k in LP) { const q = LP[k].map(v => v * K), m = [0, 0, 0, 1e-6]; for (let j = q[1]; j < q[1] + q[3]; j++) for (let i = q[0]; i < q[0] + q[2]; i++) for (let e = 0, n = (j * N + i) * 4; e < 4; e++) m[e] += F[n + e]; if (k !== 'lub' && k !== 'skr' && k !== 'gol') for (let e = 0; e < 4; e++) S[e] += m[e];
       for (let j = q[1]; j < q[1] + q[3]; j++) for (let i = q[0]; i < q[0] + q[2]; i++) { const n = (j * N + i) * 4, a = F[n + 3]; for (let e = 0; e < 3; e++) D[n + e] = clamp(Math.round((a > 0.02 ? F[n + e] / a : m[e] / m[3]) * 255), 0, 255); D[n + 3] = Math.round(clamp(a, 0, 1) * 255); } }
-    const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = low ? 1 : 2; t.needsUpdate = true;
+    const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; manjse(t, low ? 0 : OSTRI); t.needsUpdate = true;
     t.avgCol = [S[0] / S[3], S[1] / S[3], S[2] / S[3]]; return (listT[+low] = t);   // (the leaves' mean colour, 0..1: a shared code that asks for the land's colour beside the road gets the right green)
   }
   /* The plants' material: the picture above on the faces, cut out where nothing is drawn (in the shader, so that the shared coarse shadow of a tree still works; the edge is kept
@@ -200,13 +213,15 @@
   const GETS = /getShadow\( directionalShadowMap\[ i \],([^?:;]*)vDirectionalShadowCoord\[ i \] \)/;
   /* In the rain (28. 12. 2026): the sky is closed, the sun behind it weak (js/render.js' theme: 0.38 of its light), so there are no flecks of sun and no fine edge to a shadow: the shadows on the ground let half of it through; one look into the shadow map
      in place of five or seventeen. tpJ is the shared cloud shadows' own strength (out.dyn.clouds.K: js/render.js applyWeather sets it to 0 under the rain's overcast). */
-  const TPG = '#ifdef USE_SHADOWMAP\nfloat tpG( sampler2D m, vec2 s, float b, float r, vec4 c ) {\n#ifndef TP_ENA\nif ( tpJ > TPJ ) return getShadow( m, s, b, r, c );\n#endif\nvec3 q = c.xyz / c.w; q.z += b; ' +
+  const TPG = '#ifdef USE_SHADOWMAP\nfloat tpG( sampler2D m, vec2 s, float b, float r, vec4 c ) {\n#ifndef TP_ENA\nif ( tpJ > TPJ ) return getShadow( m, s, b, r, c );\n#endif\nvec3 q = c.xyz; q.z += b; ' +   // (the sun's map: c.w is 1)
     'if ( min( min( q.x, q.y ), min( 1.0 - q.x, 1.0 - q.y ) ) < 0.0 || q.z > 1.0 ) return 1.0; return texture2DCompare( m, q.xy, q.z ); }\n#endif';
   let oblD = null, obl = null; const oblSence = () => { if (!obl && oblD && oblD.clouds) { obl = oblD.clouds; oblD = null; } return obl; };   // (js/world.js' one uniform for every world; the world itself is not held on to)
   /* The light of js/render-svetloba.js lifts every surface darker than its FLOOR to it, point by point: the dark gaps between the leaves of a drawn picture lay under it whole and the crowns came out in one flat green. Here the surface as a whole is lifted
      (its own colour times m, the picture's mean brightness) and the picture stays on it with all its lights and darks. On NIZKA there is no floor (SV_LOW), so nothing to do. */
   const SRED = { list: 0.3, breg: 0.21, dalec: 0.6 };   // (the leaves' picture 0.23, a little more for its bright parts, stones and bare trunks; the ground's 0.21; the far crowns set by eye: they are the forest's dark roof)
-  const vzorec = (f, m, c = 'vColor.rgb') => f.replace('#include <emissivemap_fragment>', 'vec3 tpV = diffuseColor.rgb;\n#include <emissivemap_fragment>')
+  // (that file's own lift, which this one replaces whole, is taken out: MRTVO)
+  const MRTVO = /(#include <emissivemap_fragment>)\n#ifndef SV_LOW\n\tif \( uSvF > 0\.0 \) \{[^}]*\}\n#endif/;
+  const vzorec = (f, m, c = 'vColor.rgb') => f.replace(MRTVO, '$1').replace('#include <emissivemap_fragment>', 'vec3 tpV = diffuseColor.rgb;\n#include <emissivemap_fragment>')
     .replace('#include <lightmap_fragment>', '#if defined( SV_LAM ) && ! defined( SV_LOW )\nif ( uSvF > 0.0 ) { float tpL = dot( ' + c + ', vec3( 0.299, 0.587, 0.114 ) ) * ' + m.toFixed(3) + ' + 0.002, tpQ = tpL * tpL; diffuseColor.rgb = tpV * ( sqrt( sqrt( tpQ * tpQ + uSvF ) ) / tpL ); }\n#endif\n#include <lightmap_fragment>');
   const sonce = (m, U, { dno = 0, list = 0, nebo = 0, kljuc }) => {
     const ena = kljuc !== 'glina' && API.LOD.tier === 1, prej = m.onBeforeCompile, C = THREE.ShaderChunk, mask = (t) => t.replace(GETS, 'tpS( tpG( directionalShadowMap[ i ],$1vDirectionalShadowCoord[ i ]' + (list ? '' : ' + tpO') + ' ) )');
@@ -228,7 +243,8 @@
         'if (lsT.a * (1.0 + lsL * 0.25) < 0.5) discard;\ndiffuseColor.rgb *= lsT.rgb;').replace(/\( gl_FrontFacing \) \? (v\w+Front) : v\w+Back/g, '$1'); sh.fragmentShader = vzorec(senca5(sh.fragmentShader), SRED.list)
         .replace(/float ouU = clamp[^\n]*\n/, 'float ouK = dot( ouD, ouD ), ouU = dot( vOuW - ouCam, ouD );\nif ( ouU < 0.97 * ouK ) { ouU = clamp( ouU / max( ouK, 1.0 ), 0.0, 1.0 );\n').replace('vec2 ouQ = mod(', 'if ( ouF > 0.0 ) { vec2 ouQ = mod(').replace('/ 16.0 ) discard;', '/ 16.0 ) discard; } }')   // (js/world.js' see-through dots: worked out only in front of the car, where there are any)
         .replace('* getShadowMask();', '* ( vLightFront.g > 0.0 ? getShadowMask() : 1.0 );')   // (a leaf turned away from the sun gets no light to take)
-        .replace('void main() {', '#define vVz vec3( 0.0 )\nvoid main() {'); };   // (the drawn relief of the ground, js/vzmetenje.js, is not for leaves)
+        .replace('void main() {', '#define vVz vec3( 0.0 )\nvoid main() {');
+      const ena = '#if NUM_SPOT_LIGHTS == 0\n#undef DOUBLE_SIDED\n#endif\n'; sh.fragmentShader = ena + sh.fragmentShader; sh.vertexShader = ena + sh.vertexShader; };   // (vVz: the drawn relief of the ground, js/vzmetenje.js, is not for leaves; ena: by day the light on a leaf's back, which nothing reads, is not worked out)
     m.extensions = { derivatives: true }; m.userData.prehod = true; return sonce(m, out.dyn.ouCut, { dno: 0.33, list: 0.38, nebo: 1.3, kljuc: 'list' + (low ? 1 : 0) });   // (userData.prehod: the soft edge of the road, js/world-prehod.js, paints the ground, not the leaves that stand on it)
   };
   const nrm = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
