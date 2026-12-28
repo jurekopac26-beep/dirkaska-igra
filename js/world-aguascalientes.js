@@ -136,7 +136,7 @@
       vid: [], noVid: true, poles: [0, 0, -1],   // (no flag poles along the pits: no source for them, 23 December)
       runoff: ['AGUASCALIENTES', 'CALVILLO', 'MÉXICO'], straight: [-230, 170, 1],
       farm: { wall: [0.82, 0.66, 0.5], roof: [0.66, 0.34, 0.22], end: [0.78, 0.62, 0.46], barn: [0.7, 0.6, 0.48], barnRoof: [0.62, 0.62, 0.6], barnEnd: [0.66, 0.56, 0.44] },   // adobe walls under clay tiles, a shed of corrugated iron
-      tvSkip: [1, 3], recov: [0, 2], photo: [0, 2], jets: [[0.04, 0.42, 0.28], [0.95, 0.95, 0.93], [0.81, 0.1, 0.12]],   // (the jets' smoke; their flight is off, World.ext.aguascalientes)
+      tvSkip: [1, 3], recov: [], photo: [0, 2], jets: [[0.04, 0.42, 0.28], [0.95, 0.95, 0.93], [0.81, 0.1, 0.12]],   // (the jets' smoke; their flight is off, World.ext.aguascalientes)
       screen: { name: ['AGUASCALIENTES', ''], km: '1,34 km', sub: '1860 m', fans: ['#0b5e3a', '#f4f4f0', '#ce1126', '#16181c', '#2f5fb0', '#e8c23a', '#0b5e3a'], glow: '206,17,38' },
       // the asphalt: the oval's old surface pale and sun-bleached, grey-white (its own colour on the real track); the infield's road course
       // (its loops off the oval, def.pads from OSM) newer and darker, as are the service roads
@@ -309,9 +309,15 @@
   // the infield's roads up to the inner wall: the shared ribbons (LK.pads) are cut square 1.2 m before it and end in a hard edge on the grass.
   // Here the same asphalt on a 1 m grid as far as the wall, its edges breaking off into a pale dusty shoulder that runs into the grass (27 December), and a
   // closed gate of grey tubes in the wall where they meet it (AG_VRATA). Only to be seen: the strip before the wall stays grass (one draw call)
+  // the infield's roads as segments, and whether a point lies on one of them or closer than m to it (bz: but for this one)
+  const agSeg = (K) => (K.def.pads || []).flatMap(([ov, p0], k) => { const S = []; for (let p = agGladko(p0), j = 0; j + 3 < p.length; j += 2) S.push([p[j], p[j + 1], p[j + 2] - p[j], p[j + 3] - p[j + 1], ov ? 7 : 5, k]); return S; });
+  const agNa = (seg, x, z, m, bz) => seg.some(([ax, az, dx, dz, hw, k]) => {
+    if (k === bz) return false;
+    const r = hw + m, u = x - ax, v = z - az; if (u < Math.min(0, dx) - r || u > Math.max(0, dx) + r || v < Math.min(0, dz) - r || v > Math.max(0, dz) + r) return false;
+    const t = Math.max(0, Math.min(1, (u * dx + v * dz) / (dx * dx + dz * dz || 1))); return (u - dx * t) ** 2 + (v - dz * t) ** 2 < r * r; });
   function agStik(K) {
-    const { root, nrGround, nrNear, scen, atSf, T, hyS } = K, NR = API.NR, pos = [], col = [], uv = [], idx = [], src = root.children.find((m) => m.material && m.material.polygonOffsetFactor === -1 && m.material.polygonOffsetUnits === -2 && m.material.map && m.name !== 'agPas');
-    for (const [ov, p0] of K.def.pads || []) {
+    const { root, nrGround, nrNear, scen, atSf, T, hyS } = K, NR = API.NR, pos = [], col = [], uv = [], idx = [], src = root.children.find((m) => m.material && m.material.polygonOffsetFactor === -1 && m.material.polygonOffsetUnits === -2 && m.material.map && m.name !== 'agPas'), seg = agSeg(K);
+    for (const [np, [ov, p0]] of (K.def.pads || []).entries()) {
       const p = agGladko(p0), hw = ov ? 7 : 5, k = ov ? 1 : 0.74, pts = []; let v = 0;
       for (let j = 0; j + 3 < p.length; j += 2) { const dx = p[j + 2] - p[j], dz = p[j + 3] - p[j + 1], n = Math.max(1, Math.ceil(Math.hypot(dx, dz))); for (let q = j ? 1 : 0; q <= n; q++) pts.push([p[j] + dx * q / n, p[j + 1] + dz * q / n]); }
       const O = [-hw - 1.3, -hw - 0.3]; for (let o = -hw; o <= hw + 0.01; o += 2) O.push(o); O.push(hw + 0.3, hw + 1.3);
@@ -331,12 +337,13 @@
           if (!cel && kr > 3) return -1;
           if (n.i >= 0 && n.dd < 0.05) return -1;
           const w = 0.93 + 0.07 * Math.min(1, Math.abs(o) / hw), kk = k * w;
-          pos.push(px, nrGround(px, pz) + (e ? 0.05 : 0.1), pz); if (kr < 2) col.push(1.42, 1.28, 1.06, e ? 0 : 0.7 * end); else col.push(kk, kk, kk * 1.02, end); uv.push((o + hw) / 8, v); return pos.length / 3 - 1; }) };
+          pos.push(px, nrGround(px, pz) + (e ? 0.05 : 0.1), pz); if (kr < 2) col.push(1.42, 1.28, 1.06, e || agNa(seg, px, pz, -0.2, np) ? 0 : 0.7 * end);   // (none where it runs over another road's asphalt)
+          else col.push(kk, kk, kk * 1.02, end); uv.push((o + hw) / 8, v); return pos.length / 3 - 1; }) };
         if (pr) for (let q = 0; q + 1 < O.length; q++) { const A = pr.at[q], B = pr.at[q + 1], C = row.at[q], D = row.at[q + 1]; if (A < 0 || B < 0 || C < 0 || D < 0) continue; idx.push(A, B, C, B, D, C); }
         pr = row;
       });
     }
-    agObraba(K, pos, col, uv, idx);
+    agObraba(K, pos, col, uv, idx); agBoksiRob(K, pos, col, uv, idx);
     if (src && idx.length) {
       const g = new THREE.BufferGeometry(), up = new Float32Array(pos.length); for (let i = 1; i < up.length; i += 3) up[i] = 1;
       g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(up, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
@@ -350,6 +357,22 @@
         for (const [a, b, d, e] of [[-w, -w, w, -w], [w, -w, w, w], [w, w, -w, w], [-w, w, -w, -w]]) g.quadO(Q(s + a, b, 0.1), Q(s + d, e, 0.1), Q(s + d, e, h), Q(s + a, b, h), h > 1.3 ? ZD : Z, c); }
       for (let q = 0; q < n; q++) for (const y of [0.98, 1.17]) { const a = s0 + (s1 - s0) * q / n, b = s0 + (s1 - s0) * (q + 1) / n, c = Q((a + b) / 2, 0, y), g = scen.get(c[0], c[2]);
         for (const o of [-0.03, 0.03]) g.quadO(Q(a, o, y - 0.03), Q(b, o, y - 0.03), Q(b, o, y + 0.03), Q(a, o, y + 0.03), Z, c); }
+    }
+  }
+  // the pits' paving against the grass (28 December): where it narrows at its two ends and along the lane that joins the circuit its edge was one straight cut
+  // line; the same wandering dusty shoulder as the infield's roads have runs along it, over its last half metre and into the grass
+  function agBoksiRob(K, pos, col, uv, idx) {
+    const { nrGround, nrNear, T, def } = K, L = T.len, LK = API.rbLook.aguascalientes; if (!def.pit || !def.pitPave || !LK.pitBox) return;
+    const [q0, q1] = LK.pitBox, sg = def.pit[0] < 0 ? -1 : 1;
+    let pr = -1, u = 0;
+    for (let q = def.pit[1]; q <= def.pit[2]; q += 2, u += 2) {
+      const s = (((T.startS + q) % L) + L) % L, p = T.pitAt(s), i = T.idx(s), bar = (sg > 0 ? T.br : T.bl)[i], full = bar + 18; if (!p) { pr = -1; continue; }
+      const e = Math.max(p.lout, q >= q0 - 20 && q <= q1 + 20 ? T.pitPaveEnd(q, p.lout, full) : 0), k = 1 - sstep(full - 1.5, full - 0.2, e), w = agSum(u / 3.1 + 610) - 0.5, w2 = agSum(u / 7.3 + 640), r = pos.length / 3;   // (not before the fence with its kerb)
+      [[-0.45 - 0.5 * w2, 0], [-0.05 + 0.35 * w, 0.75], [0.5 + 0.7 * w, 0.55], [1.3 + 1.3 * w2, 0]].forEach(([d, a]) => {
+        const o = sg * (e + d), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, n = nrNear(x, z), f = n.i < 0 ? 1 : sstep(0.3, 3, n.dd);
+        pos.push(x, Math.max(nrGround(x, z) + 0.1, d < 0.2 ? T.hy[i] + 0.06 : -1e9), z); col.push(1.42, 1.28, 1.06, a * k * f); uv.push((e + d) / 8, s / 8); });
+      if (pr >= 0) for (let h = 0; h < 3; h++) for (const [a, b, c] of [[pr + h, pr + h + 1, r + h], [pr + h + 1, r + h + 1, r + h]]) { const A = a * 3, B = b * 3, C = c * 3; idx.push(a, ...((pos[B + 2] - pos[A + 2]) * (pos[C] - pos[A]) - (pos[B] - pos[A]) * (pos[C + 2] - pos[A + 2]) < 0 ? [c, b] : [b, c])); }   // (facing up)
+      pr = r;
     }
   }
   // the infield's asphalt up close (27 December, an estimate; OSM says only that these are asphalt raceways): the middle seam between the two
@@ -367,8 +390,8 @@
       const quad = (a, b, c, d) => { if (a >= 0 && b >= 0 && c >= 0 && d >= 0) idx.push(a, b, c, b, d, c); };
       { let pl = -1, pr = -1; for (let q = 0, n = Math.ceil(len / 6); q <= n; q++) { const d = len * q / n, o = 0.12 * Math.sin(d * 0.13 + np), a = 0.25 + 0.6 * agSum(d / 19 + np * 30), l = v(d, o - 0.06, TAR, a), r = v(d, o + 0.06, TAR, a); if (q) quad(pl, pr, l, r); pl = l; pr = r; } }
       for (let d = 7 + 8 * R(np), n = np * 100; d < len - 7; d += 11 + 19 * R(n + 300), n++) {
-        const a = R(n + 20) < 0.45 ? -hw * R(n + 40) * 0.7 : -hw + 0.2, b = R(n + 60) < 0.45 ? hw * R(n + 80) * 0.8 + 1 : hw - 0.2, m = Math.max(2, Math.ceil((b - a) / 2.4)), w = 0.05 + 0.04 * R(n + 5); let pl = -1, pr = -1;
-        for (let q = 0; q <= m; q++) { const o = a + (b - a) * q / m, e = 1.3 * (agSum(o * 0.5 + n * 9) - 0.5) + 0.35 * (R(n * 31 + q) - 0.5), l = v(d + e - w, o, TAR, 0.7), r = v(d + e + w, o, TAR, 0.7); if (q) quad(pr, pl, r, l); pl = l; pr = r; }
+        const a = R(n + 20) < 0.45 ? -hw * R(n + 40) * 0.7 : -hw + 0.2, b = R(n + 60) < 0.45 ? hw * R(n + 80) * 0.8 + 1 : hw - 0.2, fa = a < -hw + 0.3, fb = b > hw - 0.3;
+        for (const P of agRazpoka(n, a, b, R, fa, fb, 0.05 + 0.03 * R(n + 5), 0.62)) { let pl = -1, pr = -1; P.forEach(([o, e, w, al], q) => { const l = v(d + e - w, o, TAR, al), r = v(d + e + w, o, TAR, al); if (q) quad(pr, pl, r, l); pl = l; pr = r; }); }
         if (R(n + 140) < 0.3) {   // a mended square
           const l = 2.5 + 6 * R(n + 160), o0 = R(n + 180) < 0.5 ? -hw + 0.35 : 0.1, o1 = o0 + hw - 0.5, k = R(n + 200) < 0.6 ? 0.52 : 0.98, c = [k, k, k * 1.02], d1 = Math.min(len - 1, d + 2 + l); let pa = -1, pb = -1;
           for (let q = 0; q <= 1; q++) { const e = d + 2 + (d1 - d - 2) * q, x = v(e, o0, c, 0.62), y = v(e, o1, c, 0.62); if (q) quad(pa, pb, x, y); pa = x; pb = y; } }
@@ -377,6 +400,15 @@
           for (const t of [-0.75, 0.75]) { let pa = -1, pb = -1; for (let q = 0; q <= 5; q++) { const u = l * q / 5, o = Math.max(-hw + 0.2, Math.min(hw - 0.2, o0 + t + bend * u * u)), al = 0.5 * Math.sin(Math.PI * Math.min(1, q / 5 + 0.1)), x = v(d + u, o - 0.12, TAR, al), y = v(d + u, o + 0.12, TAR, al); if (q) quad(pa, pb, x, y); pa = x; pb = y; } } }
       }
     });
+  }
+  // a crack across the asphalt, sealed with tar (28 December, an estimate): a line every ~0.8 m along it, running a little askew and wandering softly in
+  // two scales, now thicker, now thinner, thinning out where it ends on the asphalt; every third splits. fa, fb: that end runs to the edge. Each: [o, d along, half width, opacity]
+  function agRazpoka(n, a, b, R, fa, fb, w0, al) {
+    const mid = (a + b) / 2, sk = 0.34 * (R(n + 1500) - 0.5), W = (o) => sk * (o - mid) + 1.5 * (agSum(o * 0.3 + n * 9) - 0.5) + 0.32 * (agSum(o * 1.15 + n * 5 + 400) - 0.5);
+    const crta = (o0, o1, y, f0, f1, w1, a1) => { const m = Math.max(3, Math.ceil((o1 - o0) / 0.8)), P = []; for (let q = 0; q <= m; q++) { const o = o0 + (o1 - o0) * q / m, k = Math.min(f0 ? 1 : q / 2, f1 ? 1 : (m - q) / 2, 1), u = agSum(o * 0.8 + n * 13 + 800); P.push([o, y(o), w1 * (0.55 + 0.9 * u) * (0.35 + 0.65 * k), a1 * (0.65 + 0.5 * u) * k]); } return P; };
+    const out = [crta(a, b, W, fa, fb, w0, al)];
+    if (b - a > 4 && R(n + 1540) < 0.34) { const o0 = a + (b - a) * (0.25 + 0.35 * R(n + 1580)), l = 1.6 + 1.8 * R(n + 1620), sg = R(n + 1660) < 0.5 ? -1 : 1; out.push(crta(o0, Math.min(b, o0 + l), (o) => W(o) + sg * (0.75 * (o - o0) - 0.09 * (o - o0) ** 2), true, false, w0 * 0.75, al * 0.85)); }
+    return out;
   }
   // the oval's edge (25 December): no grass between the asphalt and the walls. Inside a flat pale apron from the white line to the low wall,
   // outside the last strip up to the concrete wall, dusty with rubber crumbs. It lies on the shared verge (rbVerge's rows, 3 cm over
@@ -456,8 +488,8 @@
     }
     ROB.slice(1, 4).forEach((o, k) => trak(0, L, 4, (s) => o + 0.03 * Math.sin(s * 0.9 + k), 0.09, TAR, (s) => 0.28 + 0.5 * agSum(((s % L) + L) % L / 23 + k * 60)));   // the seams between the lanes, sealed in stretches
     for (let s = 9, n = 0; s < L - 9; s += 11 + 17 * R(n + 300), n++) {   // the cracks across, filled with tar
-      const a = -6.7 + (R(n + 20) < 0.4 ? 6 * R(n + 70) : 0), b = R(n + 120) < 0.4 ? a + 3 + 4 * R(n + 170) : 6.7, m = Math.ceil((b - a) / 1.4); let p = -1;
-      for (let q = 0; q <= m; q++) { const o = a + (b - a) * q / m, d = 0.9 * (agSum(o * 0.6 + n * 9) - 0.5) + 0.3 * (R(n * 31 + q) - 0.5), w = 0.035 + 0.03 * R(n * 17 + q), l = v(s + d - w, o, TAR, 0.62), r = v(s + d + w, o, TAR, 0.62); if (p >= 0) quad(p, p + 1, l, r); p = l; }
+      const a = -6.7 + (R(n + 20) < 0.4 ? 6 * R(n + 70) : 0), b = R(n + 120) < 0.4 ? Math.min(6.7, a + 3 + 4 * R(n + 170)) : 6.7;
+      for (const P of agRazpoka(n, a, b, R, a < -6.6, b > 6.6, 0.045, 0.56)) { let p = -1; for (const [o, d, w, al] of P) { const l = v(s + d - w, o, TAR, al), r = v(s + d + w, o, TAR, al); if (p >= 0) quad(p, p + 1, l, r); p = l; } }
     }
     { let p = -1; for (let q = 0; q <= 446; q++) { const s = L * q / 446, a = 0.3 * agSum(s / 7) + 0.12, l = v(s, 5.2 + 0.5 * agSum(s / 17), DARK, 0), r = v(s, 6.68, DARK, a); if (p >= 0) quad(p, p + 1, l, r); p = l; } }   // the crumbs
     agBoksi(K, { pos, col, idx, at, quad, R });
@@ -478,8 +510,8 @@
     trak(s0, s1, 7, (s) => 0.04 * Math.sin(s * 0.7), 0.09, TAR, (s) => 0.35 + 0.45 * agSum(s / 17 + 200));   // the seam
     for (const t of [-0.78, 0.78]) trak(s0, s1, 7, (s) => 0.5 * (agSum(s / 40 + 330) - 0.2) + t, 0.5, RUB, (s) => 0.2 * (0.6 + 0.8 * agSum(s / 21 + 260 + t)));   // the wheels' two tracks
     for (let s = s0 + 6, n = 0; s < s1 - 5; s += 8 + 15 * R(n + 820), n++) {   // the cracks
-      const a = R(n + 840) < 0.35 ? -3.1 * R(n + 860) : -3.15, b = R(n + 880) < 0.35 ? 0.4 + 2.6 * R(n + 900) : 3.15, m = Math.ceil((b - a) / 1.6); let l = -1, r = -1;
-      for (let q = 0; q <= m; q++) { const o = a + (b - a) * q / m, d = 0.8 * (agSum(o * 0.7 + n * 7 + 50) - 0.5) + 0.25 * (R(n * 37 + q + 950) - 0.5), x = v(s + d - 0.045, o, TAR, 0.62), y = v(s + d + 0.045, o, TAR, 0.62); if (q) Q(l, r, x, y); l = x; r = y; }
+      const a = R(n + 840) < 0.35 ? -3.1 * R(n + 860) : -3.15, b = R(n + 880) < 0.35 ? 0.4 + 2.6 * R(n + 900) : 3.15;
+      for (const P of agRazpoka(n + 700, a, b, R, a < -3.1, b > 3.1, 0.042, 0.56)) { let l = -1, r = -1; P.forEach(([o, d, w, al], q) => { const x = v(s + d - w, o, TAR, al), y = v(s + d + w, o, TAR, al); if (q) Q(l, r, x, y); l = x; r = y; }); }
       if (R(n + 920) < 0.3) { const o = -2.9 + 3.2 * R(n + 940), k = R(n + 960) < 0.65 ? 0.12 : 0.75, w = 1.5 + 1.2 * R(n + 980), c = [k, k, k * 1.03], h = 1.6 + 3 * R(n + 990), A = k < 0.5 ? 0.24 : 0.2; Q(v(s + 1.5, o, c, A), v(s + 1.5, o + w, c, A), v(s + 1.5 + h, o, c, A), v(s + 1.5 + h, o + w, c, A)); }   // (mended)
     }
     const [q0, q1] = def.pitRow || [0, 0], nb = 13;
@@ -540,10 +572,7 @@
   function agZaplate(K) {
     const L = API.rbLook.aguascalientes, base = L.extra; if (!base || L.mehko) return;
     L.mehko = true;
-    const seg = []; for (const [ov, p0] of K.def.pads || []) for (let p = agGladko(p0), j = 0; j + 3 < p.length; j += 2) seg.push([p[j], p[j + 1], p[j + 2] - p[j], p[j + 3] - p[j + 1], ov ? 7 : 5]);
-    const near = (x, z, m) => seg.some(([ax, az, dx, dz, hw]) => {   // (on the asphalt or closer than m to it)
-      const r = hw + m, u = x - ax, v = z - az; if (u < Math.min(0, dx) - r || u > Math.max(0, dx) + r || v < Math.min(0, dz) - r || v > Math.max(0, dz) + r) return false;
-      const t = Math.max(0, Math.min(1, (u * dx + v * dz) / (dx * dx + dz * dz || 1))); return (u - dx * t) ** 2 + (v - dz * t) ** 2 < r * r; });
+    const seg = agSeg(K), near = (x, z, m) => agNa(seg, x, z, m, -1);
     L.extra = function (ctx0) {
       const ctx = Object.assign({}, ctx0, { excluded: (x, z) => ctx0.excluded(x, z) || near(x, z, 1.8) });
       const own = GB.prototype.triO, ownN = GB.prototype.triON, F = [], up = [0, 1, 0];
@@ -682,18 +711,18 @@
   API.rbLook.aguascalientes.build = agBuild; API.rbLook.aguascalientes.ground = agTla;
   // behind the outer wall by the grandstands: worn concrete from the wall's back to the stands' feet, on the ground as drawn (the verge lies up to
   // 7 cm over the terrain there, and its grass came through the shared builder's flat paving in a ragged edge); and the catch fence's leaning top
-  const AG_ZA = [[1206, 1276, (s) => 22.4 - 10.7 * sstep(1251, 1275, s) - 13 * (1 - sstep(1200, 1215, s))], [1276, 1582, () => 11.7]];   // (s from, to; how far out)
+  const AG_ZA = [[1200, 1276, (s) => 22.4 - 10.7 * sstep(1251, 1275, s) - 12 * (1 - sstep(1198, 1226, s))], [1276, 1582, () => 11.7]];   // (s from, to; how far out)
   API.rbLook.aguascalientes.extra = ({ out, root, tex, vergeAt }) => {
     const T = API.T, N = T.N, mesh = (pos, nor, col, uv, idx, mat, name) => {
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, col.length / pos.length * 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
       const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = name; root.add(m); };
     const map = out.asphaltMat && out.asphaltMat.map;
     if (map) { const pos = [], nor = [], col = [], uv = [], idx = [];
       for (const [sa, sb, to] of AG_ZA) { const i0 = Math.round(sa / T.ds), i1 = Math.round(sb / T.ds), w = T.br[((i0 % N) + N) % N] + 0.35, m = sb < 1300 ? 10 : 3;
         for (let ii = i0; ii <= i1; ii++) { const i = ii % N, s = ii * T.ds, k = 1.3 + 0.14 * (agSum(Math.floor(ii / 2) + 900) - 0.5), e = to(s) + (m > 3 ? 1.6 * (agSum(s / 7) - 0.5) + 0.8 * (agSum(s / 2.3 + 40) - 0.5) : 0);
-          for (let q = 0; q <= m; q++) { const o = w + (e - w) * q / m, x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, d = q ? k : k * 0.72, zm = m > 3 ? sstep(0.55, 1, q / m + 0.25 * (agSum(s / 5 + q * 3) - 0.5)) : 0; pos.push(x, Math.max(out.groundH(x, z), T.hy[i] + vergeAt(i, 1, o)) + 0.17, z); nor.push(0, 1, 0); col.push(lerp(d * 1.03, 1.5, zm), lerp(d, 1.24, zm), lerp(d * 0.94, 0.88, zm)); uv.push(o / 8, s / 8);   // (its free end trodden into the earth)
+          for (let q = 0; q <= m; q++) { const o = w + (e - w) * q / m, x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, d = q ? k : k * 0.72, zm = m > 3 ? sstep(0.55, 1, q / m + 0.25 * (agSum(s / 5 + q * 3) - 0.5)) : 0; pos.push(x, Math.max(out.groundH(x, z), T.hy[i] + vergeAt(i, 1, o)) + 0.17, z); nor.push(0, 1, 0); col.push(lerp(d * 1.03, 1.5, zm), lerp(d, 1.24, zm), lerp(d * 0.94, 0.88, zm), m > 3 ? (1 - sstep(0.72, 1, q / m + 0.22 * (agSum(s / 3.1 + q * 1.7 + 70) - 0.5))) * (q === m ? 0 : 1) * sstep(1201, 1219, s + 9 * (agSum(o / 2.6 + 30) - 0.5)) : 1); uv.push(o / 8, s / 8);   // (its free end trodden into the earth and thinning out over it, 28 December)
             if (ii > i0 && q) { const n = pos.length / 3 - 1; idx.push(n - m - 2, n - m - 1, n - 1, n - m - 1, n, n - 1); } } } }
-      mesh(pos, nor, col, uv, idx, new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 'agZaZidom'); }
+      mesh(pos, nor, col, uv, idx, new THREE.MeshLambertMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 'agZaZidom'); }
     if (tex && tex.fence) { const pos = [], nor = [], col = [], uv = [], idx = [], c = API.rbLook.aguascalientes.fence.col;
       for (let i = 0; i <= N; i++) { const j = i % N; AG_VRH.forEach(([e, y], q) => { const o = T.br[j] + e; pos.push(T.px[j] + T.nx[j] * o, T.hy[j] + y, T.pz[j] + T.nz[j] * o); nor.push(-T.nx[j] * 0.7, 0.7, -T.nz[j] * 0.7); col.push(...c); uv.push(i * T.ds / 2.5, q * 0.52); });
         if (i) { const n = i * 2; idx.push(n - 2, n - 1, n, n - 1, n + 1, n); } }
