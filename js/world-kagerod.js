@@ -653,7 +653,7 @@
     const nv = g.attributes.normal, n0 = new THREE.Vector3(), down = nv.getY(0) < 0;   // (soft snow: its foot lit as the flat snow it runs out into, its slope half-way, or the low sun drew it as a hard white strip)
     for (let v = 0; v < nv.count; v++) { const k = [1, 0.7, 0.55, 0.6][v % 4]; n0.set(nv.getX(v) * (1 - k), lerp(nv.getY(v), 1, k), nv.getZ(v) * (1 - k)).normalize(); nv.setXYZ(v, n0.x, n0.y, n0.z); }
     const pic = kgSnowPic().clone(); pic.needsUpdate = true; pic.repeat.copy(tex.sand.repeat); pic.anisotropy = tex.sand.anisotropy; out.ownTex.push(pic);
-    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: pic, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })); m.receiveShadow = true; m.name = 'zameti'; out.root.add(m);
+    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: pic, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })); m.receiveShadow = true; m.name = 'zameti'; m.userData.rob = 1; out.root.add(m);   // (rob: a layer with soft edges, js/vzmetenje.js: the wheels stand on it, they sank into it)
     if (down) console.warn('kagerod: drifts face down');
   }
 
@@ -664,9 +664,9 @@
     if (out) {
       // the side roads' strips (def.stranske) are gravel here: the gravel's own picture, not the asphalt's (in winter packed snow: render.js seasonWorld)
       let sm = null;
-      out.root.traverse(o => { if (!o.userData.stranska) return; if (!sm) { sm = o.material.clone(); sm.map = tex.makadam; sm.transparent = true; sm.depthWrite = false; API.rbLook.kagerod.ragged(sm, KGS === 'winter', false); }
+      out.root.traverse(o => { if (!o.userData.stranska) return; if (!sm) { sm = o.material.clone(); sm.map = tex.makadam; sm.transparent = true; sm.depthWrite = false; const rag = API.rbLook.kagerod.ragged; if (rag) rag(sm, KGS === 'winter', false); }   // (as dig below: from js/world-kagerod-obcestje.js, not there in a world built without it)
         // (five points across a strip, js/world-cesta.js asfalt: its two outer ones see-through and broken up by noise, as the other ways by the track; it was cut off as with a knife. Drawn before the run-offs' gravel, -1, which lies over it)
-        o.material = sm; o.renderOrder = -2; const g = o.geometry, c = g.attributes.color, s = c.itemSize, five = c.count % 5 === 0, a = new Float32Array(c.count * 4);
+        o.material = sm; o.renderOrder = -2; o.userData.rob = 1; const g = o.geometry, c = g.attributes.color, s = c.itemSize, five = c.count % 5 === 0, a = new Float32Array(c.count * 4);
         for (let v = 0; v < c.count; v++) { for (let k = 0; k < 3; k++) a[4 * v + k] = c.array[s * v + k] * [0.5, 0.56, 0.62][k]; a[4 * v + 3] = five && (v % 5 === 0 || v % 5 === 4) ? 0 : 1; }
         g.setAttribute('color', new THREE.BufferAttribute(a, 4)); });
       out.season = KGS; out.paintFor = (s) => (s === 'winter' ? 'winter' : 'summer');   // (built again when the winter comes or goes: render.js worldStale)
