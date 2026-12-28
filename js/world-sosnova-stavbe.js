@@ -13,7 +13,7 @@
      state orthophoto (ČÚZK, CC BY 4.0; seen 2026-12-23).
    Close up (second round, 26. 12.): the barriers, the fences and the buildings are drawn from three sheets painted here (soOgrTex, soMrezaTex,
      soStavbeTex), each in a near form (sills, frames in their reveal, gutters, downpipes, flashings, stacks of single tyres) and a far one,
-     which is also all the shadow pass sees; the near ones only within 30-110 m by the detail tier.
+     which is also all the shadow pass sees; the near ones only within 11-38 m by the detail tier.
    Assumed (no open source): the other colours, the fences' heights and mesh, the plaster and the trapezoidal sheet of the walls, the windows (a row
      a storey, ~3.6 m each), the doors and their canopies, the garages' doors, the halls' gates, the parapets of the flat roofs (30 cm high, 25 cm
      wide) and their covering, vents and hatches, gutters, downpipes, plinths, the slabs at the walls' foot, all the wear and dirt.
@@ -153,13 +153,13 @@
     band('blok', '#e9e7e2', (h) => { obrus(h, 0.17); for (let k = 0; k < 7; k++) { const x = k * 166; F('rgba(30,26,20,0.5)', x - 2, -4, 5, h + 8); F('rgba(255,255,255,0.35)', x + 4, 0, 3, h); F('rgba(25,20,12,0.42)', x + 5, h * 0.47, 154, 3); F('rgba(255,255,255,0.4)', x + 5, h * 0.47 + 3, 154, 2); for (const q of [34, 104]) { F('rgba(20,16,10,0.75)', x + q, h * 0.8, 26, 11); F('rgba(20,16,10,0.3)', x + q - 1, h * 0.12, 28, 12); F('rgba(255,255,255,0.35)', x + q - 1, h * 0.12 + 12, 28, 2); } for (let q = 0; q < 9; q++) { c.fillStyle = `rgba(92,88,80,${0.4 + r() * 0.4})`; c.beginPath(); c.ellipse(x + 6 + r() * 150, r() < 0.6 ? r() * 5 : r() * h, 2 + r() * 6, 1 + r() * 3, r() * 3, 0, 7); c.fill(); } } });
     band('pla', '#eeedea', (h) => { obrus(h, 0.13); for (let k = 0; k < 5; k++) { const x = k * 256; F('rgba(24,22,18,0.6)', x - 3, -4, 6, h + 8); F('rgba(255,255,255,0.4)', x + 4, 0, 3, h); for (let q = 0; q < 4; q++) { const a = x + 20 + q * 58; F('rgba(20,20,20,0.16)', a, h * 0.16, 42, h * 0.44); F('rgba(0,0,0,0.3)', a, h * 0.16, 42, 3); F('rgba(0,0,0,0.22)', a, h * 0.16, 3, h * 0.44); F('rgba(255,255,255,0.5)', a, h * 0.6 - 2, 42, 2); } for (const q of [56, 160]) F('rgba(16,14,10,0.78)', x + q, h * 0.84, 36, 13); } });
     band('bela', '#e6e4df', (h) => { zrno(1200, h, 0.12); pege(60, h, 6, ['#a89c86', '#c7c1b4'], 0.3); });
-    const t = new THREE.CanvasTexture(cv); t.wrapS = THREE.RepeatWrapping; A.soLah(t, 8); return t;
+    const t = new THREE.CanvasTexture(cv); t.wrapS = THREE.RepeatWrapping; A.soLah(t); return t;
   }
   // chain link, 5 cm diamonds of 3 mm wire: a 10 cm tile with an even colour, so that its mipmaps fade into a thin veil (blended, not cut)
   function soMrezaTex() {
     const n = 128, D = new Uint8Array(n * n * 4);
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const u = x / 64, v = y / 64, a = Math.abs(((u + v) % 1) - 0.5), b = Math.abs(((u - v + 4) % 1) - 0.5), up = a > b, d = Math.min(0.5 - a, 0.5 - b) * 64 * 0.707, k = (y * n + x) * 4, L = up ? 190 : 150; D[k] = L; D[k + 1] = L + 3; D[k + 2] = L + 5; D[k + 3] = clamp(1.9 - d, 0, 1) * 255; }
-    const t = new THREE.DataTexture(D, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; A.soLah(t, 8); t.needsUpdate = true; return t;
+    const t = new THREE.DataTexture(D, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; A.soLah(t); t.needsUpdate = true; return t;
   }
 
   class Og {   // (indexed, small attributes; q: a quad turned to its first corner's normal)
@@ -247,7 +247,7 @@
         F('rgba(20,20,20,0.7)', x - 1.5, -4, 3, h + 8); if (q < 2 || q === 3) F('#4a4a48', x + 120, h * 0.7, 16, 4);
         for (let k = 0; k < 9; k++) curek(x + r() * 250, h * r() * 0.6, 2 + r() * 6, h * (0.12 + r() * 0.3), r() < 0.35 ? '122,72,40' : '74,68,58', 0.16 + r() * 0.24);
       } sled(16, h * 0.55, h * 0.95, 14, 70, 0.4); F('rgba(24,22,20,0.75)', 0, h - 3, 1024, 7); dno(h, 40, 0.5, '94,80,58'); });
-    const t = new THREE.CanvasTexture(cv); t.wrapS = THREE.RepeatWrapping; A.soLah(t, 8); return t;
+    const t = new THREE.CanvasTexture(cv); t.wrapS = THREE.RepeatWrapping; A.soLah(t); return t;
   }
 
   // a roof's worn surface: lighter and darker by patches, dirt by its edge `e` m away (assumed; its colour itself as in the list above)
@@ -378,8 +378,8 @@
       for (let i = 0; i < 17; i++) { const q = k * 40 + i, f = F + 0.35 + 2.9 * hs(q, 31), r = (hs(q, 32) - 0.5) * (2.2 + f * 0.9), p = W(f, r, 0), R2 = 0.13 + 0.2 * hs(q, 33) ** 1.5; kamen(p[0], Math.max(nrGround(p[0], p[2]), h.y + 0.16) + 0.02, p[2], R2, q, KAM(q)); } });
     for (const { pts, nrm, lv, ok } of A.soTok || []) for (let k = 1; k < pts.length - 1; k++) { if (!ok[k] || !ok[k + 1]) continue;   // single stones by the water's edge
       for (let i = 0; i < 3; i++) { const q = k * 5 + i + pts.length * 31; if (hs(q, 41) > 0.42) continue; const sd = hs(q, 42) < 0.5 ? -1 : 1, t = hs(q, 43), e = sd * pts.hw[k] * (0.72 + 0.4 * hs(q, 44)), x = pts[k][0] + (pts[k + 1][0] - pts[k][0]) * t + nrm[k][0] * e, z = pts[k][1] + (pts[k + 1][1] - pts[k][1]) * t + nrm[k][1] * e; g = kje(x); kamen(x, Math.max(nrGround(x, z), lv[k] - 0.05), z, 0.1 + 0.2 * hs(q, 45) ** 2, q, KAM(q)); } }
-    for (const e of G) { const m = e.mesh(mat, [30, 70, 110][tier]); if (m) { m.name = 'so-stavbe'; root.add(m); } }
-    for (const e of V) { const m = e.mesh(mat, [24, 50, 80][tier]); if (m) { m.name = 'so-stavbe'; root.add(m); } }
+    for (const e of G) { const m = e.mesh(mat, [30, 34, 38][tier]); if (m) { m.name = 'so-stavbe'; root.add(m); } }
+    for (const e of V) { const m = e.mesh(mat, [24, 27, 30][tier]); if (m) { m.name = 'so-stavbe'; root.add(m); } }
   }
 
   A.soOgraje = ({ root, out, vergeAt }) => {
@@ -410,7 +410,7 @@
       if (w.includes('s')) for (const e of [-1, 1]) f([S.tx * e, 0, S.tz * e], P(e, d0, y0), P(e, d1, y0), P(e, d1, y1), P(e, d0, y1)); if (w.includes('t')) f([0, 1, 0], P(-1, d0, y1), P(1, d0, y1), P(1, d1, y1), P(-1, d1, y1)); };
 
     const wb = (y) => [[0.19, 0, 0.02], [0.13, 0.03, 0.12], [0.12, 0.06, 0.2], [0.13, 0.1, 0.32], [0.2, 0.135, 0.45], [0.2, 0.175, 0.55], [0.13, 0.21, 0.68], [0.12, 0.25, 0.8], [0.13, 0.28, 0.88], [0.19, 0.31, 0.98]].map(([d, h, t]) => [d, h + y, t]);
-    const W1 = wb(0.32), W2 = wb(0.64), fr = (y) => [[0.13, y, 0.02], [0.13, y + 0.31, 0.98]], F1 = fr(0.32), F2 = fr(0.64), G1 = 1 / 8;
+    const W1 = wb(0.32), W2 = wb(0.64), fr = (y) => [[0.13, y, 0.02], [0.13, y + 0.31, 0.98]], F1 = fr(0.32), F2 = fr(0.64), Z1 = fr(0.32).reverse(), Z2 = fr(0.64).reverse(), G1 = 1 / 8;
     const BET = [[0.12, -0.4, 0], [0.12, 0.04, 0.02], [0.12, 1.05, 0.96], [0.155, 1.1, 1]], BVR = [[0.155, 1.1, 0.98], [0.42, 1.1, 0.02]], BZA = [[0.42, 1.1, 1], [0.45, 1.05, 0.96], [0.45, -0.3, 0]], BD = [[0.12, -0.4, 0], [0.12, 1.1, 1]], BDZ = [[0.45, 1.1, 1], [0.45, -0.3, 0]];
     const bruto = (c, k) => [c[0] * k, c[1] * k, c[2] * k], SIV = [1, 1, 1];
     // a stack of five tyres (their road half) with its top one from above; the row behind shows its top tyre alone
@@ -424,8 +424,8 @@
       } };
 
     const tM = soOgrTex(), tF = soMrezaTex(); out.ownTex.push(tM, tF);
-    const mat = new THREE.MeshLambertMaterial({ map: tM, vertexColors: true, side: THREE.DoubleSide }); mat.color.setScalar(255 / 180);
-    const fence = new A.GB(true), CH = Math.max(8, Math.round(48 / ds)), R = tier === 2 ? 34 : tier ? 26 : 14; let stak = 0;
+    const mat = new THREE.MeshLambertMaterial({ map: tM, vertexColors: true, shadowSide: THREE.DoubleSide }); mat.color.setScalar(255 / 180);   // (one side drawn: what is seen from behind has faces of its own; short pieces, so that few are drawn in the near form, on NIZKA long ones for fewer draw calls)
+    const fence = new A.GB(true), CH = Math.max(8, Math.round((tier ? 24 : 48) / ds)), R = [11, 12, 13][tier]; let stak = 0;
     for (let c0 = 0; c0 < N; c0 += CH) {
       const g = new Og(), c1 = Math.min(c0 + CH, N);
       for (const side of [-1, 1]) { const si = side > 0 ? 1 : 0;
@@ -434,8 +434,8 @@
           if (k === 0) {   // the rail: a dent pushes it back, never towards the road
             const de = (q) => (hs(mod(q) + si * 5000, 23) < 0.09 ? [0.03 + hs(mod(q), 24) * 0.07, -0.02] : [0, 0]), w0 = de(i), w1 = de(i + 1), cz = [to * 0.99, to, to * 1.01], cs = [to * 0.93, to * 0.9, to * 0.85];
             pas(g, 0, S0, S1, W1, uu + u0, uu + u1, 'jek', cs, cs, true, w0, w1); pas(g, 0, S0, S1, W2, uu + u0, uu + u1, 'jek', cz, cz, true, w0, w1);
-            pas(g, 2, S0, S1, F1, uu + u0, uu + u1, 'jek', bruto(cs, 0.9), bruto(cs, 0.9), true); pas(g, 2, S0, S1, F2, uu + u0, uu + u1, 'jek', bruto(cz, 0.93), bruto(cz, 0.93), true);
-            const pc = bruto([0.92, 0.92, 0.9], 0.8 + hs(i, 25) * 0.25); skat(g, 0, S0, 0.2 + w0[0], 0.31 + w0[0], 0.38, 0.9, 0.045, 'kov', pc, 'st'); skat(g, 0, S0, 0.31 + w0[0], 0.41 + w0[0], -0.3, 0.99, 0.055, 'kov', bruto(pc, 0.86), 'rzst'); skat(g, 2, S0, 0.3, 0.4, -0.3, 0.97, 0.055, 'kov', bruto(pc, 0.8), 'rt');
+            for (const Z of [Z1, Z2]) pas(g, 1, S0, S1, Z, uu + u0, uu + u1, 'jek', bruto(cz, 0.8), bruto(cz, 0.8), true); pas(g, 2, S0, S1, F1, uu + u0, uu + u1, 'jek', bruto(cs, 0.9), bruto(cs, 0.9), true); pas(g, 2, S0, S1, F2, uu + u0, uu + u1, 'jek', bruto(cz, 0.93), bruto(cz, 0.93), true);
+            const pc = bruto([0.92, 0.92, 0.9], 0.8 + hs(i, 25) * 0.25); skat(g, 0, S0, 0.2 + w0[0], 0.31 + w0[0], 0.38, 0.9, 0.045, 'kov', pc, 'szt'); skat(g, 0, S0, 0.31 + w0[0], 0.41 + w0[0], -0.3, 0.99, 0.055, 'kov', bruto(pc, 0.86), 'rzst'); skat(g, 2, S0, 0.3, 0.4, -0.3, 0.97, 0.055, 'kov', bruto(pc, 0.8), 'rzt');
           } else if (k === 1) {   // the wall: elements of 4 m, each a little higher, lower, lighter
             const w = [hs(pl, 31) * 0.022, (hs(pl, 32) - 0.5) * 0.03], c = [to, to * 0.995, to * 0.98], ct = bruto(c, 1.02);
             pas(g, 0, S0, S1, BET, uu + u0, uu + u1, 'bet', c, c, false, w, w); pas(g, 1, S0, S1, BVR, uu + u0, uu + u1, 'vrh', ct, ct, false, w, w); pas(g, 0, S0, S1, BZA, uu + u0, uu + u1, 'bet', c, c, false, w, w); pas(g, 2, S0, S1, BD, uu + u0, uu + u1, 'bet', c, c); pas(g, 2, S0, S1, BDZ, uu + u0, uu + u1, 'bet', c, c);
@@ -444,8 +444,8 @@
           // the debris fence behind the walls and the tyres: tubes every 4 m, a tube along the top, two tension wires
           if (k > 0 && kj > 0) { const e = (k === 2 ? 1.25 : 0.55) + (k === 2 ? Tof[si][i] : 0), ej = (kj === 2 ? 1.25 : 0.55) + (kj === 2 ? Tof[si][mod(i + 1)] : 0), a = S0.p(e, 0.96), b = S1.p(ej, 0.96), cc = S1.p(ej, 4.2), d = S0.p(e, 4.2), x0 = i * ds * 10, x1 = (i + 1) * ds * 10;
             fence.quadO(a, b, cc, d, SIV, S0.p(-4, 2), [[x0, 0], [x1, 0], [x1, 32.4], [x0, 32.4]]);
-            if (i % 2 === 0) { skat(g, 0, S0, e - 0.03, e + 0.03, -0.1, 4.26, 0.03, 'kov', [0.95, 0.96, 0.96], 'rzst'); skat(g, 2, S0, e - 0.03, e + 0.03, 0.8, 4.24, 0.035, 'kov', [0.9, 0.91, 0.92], 'rs'); }
-            for (const [y, r, l] of [[4.18, 0.022, 1], [3.1, 0.006, 0], [2.05, 0.006, 0]]) { const w0 = [e, 0], w1 = [ej, 0], pr = [[-r, y - r, 0.2], [-r, y + r, 0.8], [r, y + r, 0.2]]; pas(g, l, S0, S1, pr, 0, 0.25, 'kov', SIV, SIV, false, w0, w1); } }
+            if (i % 2 === 0) { skat(g, 0, S0, e - 0.03, e + 0.03, -0.1, 4.26, 0.03, 'kov', [0.95, 0.96, 0.96], 'rzst'); skat(g, 2, S0, e - 0.03, e + 0.03, 0.8, 4.24, 0.035, 'kov', [0.9, 0.91, 0.92], 'rzs'); }
+            for (const [y, r, l] of [[4.18, 0.022, 1], [3.1, 0.006, 0], [2.05, 0.006, 0]]) { const w0 = [e, 0], w1 = [ej, 0], pr = [[-r, y - r, 0.2], [-r, y + r, 0.8], [r, y + r, 0.2], [r, y - r, 0.8]]; pas(g, l, S0, S1, pr, 0, 0.25, 'kov', SIV, SIV, false, w0, w1); } }
         }
         // the stacks, one every 63 cm along the whole track's line, so that they stand on where a stretch ends
         for (let k = Math.ceil(c0 * ds / SKL), n = Math.ceil(c1 * ds / SKL); k < n; k++) { const f = k * SKL / ds + 0.12, i = Math.floor(f); if (i >= c1 || kind(mod(i), side) !== 2) continue; const S = st(f, side), o = (Tof[si][mod(i)] || 0) + 0.42, kk = k + si * 9000; sklad(g, S, o, kk, VZ[k % 13], false); if (tier) sklad(g, st(f + 0.158, side), o + 0.5, kk + 20000, 0, true); stak++; }

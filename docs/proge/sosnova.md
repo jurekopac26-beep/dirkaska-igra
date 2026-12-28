@@ -131,7 +131,7 @@ Dirkališče leži med obdelovanimi travniki in peščenimi borovimi gozdovi. Vi
 
 | Kaj | V resnici (vir) | Tretji krog | Zdaj |
 | --- | --- | --- | --- |
-| Travnik vzhodno od proge | obdelovan travnik (OSM w319703926, `landuse=meadow`, `meadow=agricultural`); ograja dirkališča OSM w1532982736 | ista zelena trata kot ob cesti | pokošen: svetlejše strnišče, 3-metrske redi izmenično svetle in temne, vrstica slame med njimi, na SREDNJI in VISOKI še kolesnice (vzorec je domneva) |
+| Travnik vzhodno od proge | obdelovan travnik (OSM w319703926, `landuse=meadow`, `meadow=agricultural`); ograja dirkališča OSM w1532982736 | ista zelena trata kot ob cesti | pokošen: svetlejše strnišče, 3-metrske redi izmenično svetle in temne, vrstica slame med njimi (vzorec je domneva) |
 | Trava za ograjami dirkališča | površina OSM; da je košena, je domneva | enaka kot pred ograjo | pokošena v drugi smeri kot vzhodni travnik; ob ograjah, potoku in stebrih daljnovodov ostane visoka |
 | Bale sena | domneva (iz `meadow=agricultural`) | jih ni | 17 okroglih bal v vrstah po redeh, najmanj 12 m od ceste |
 | Gozdni rob | borov gozd (OSM) na pesku; pesek na robu in vresje sta domneva | podrast brez cvetja | svetel pesek med travo in na robu cvetoče vresje |
@@ -144,27 +144,36 @@ Namerno izpuščeno: 40-metrski dimnik južno od proge (OSM, 70 m vzhodno in 208
 
 | Mesto | NIZKA suho: `main` → zdaj (ms) | Razlika | NIZKA dež: `main` → zdaj (ms) | Razlika | Klici (suho) | Oglišča (tisoč, suho) |
 | --- | --- | --- | --- | --- | --- | --- |
-| 60 m | 162 → 146 | −9,8 % | 166 → 155 | −6,6 % | 130 → 144 | 449 → 452 |
-| 300 m | 145 → 135 | −6,7 % | 148 → 141 | −4,5 % | 115 → 120 | 411 → 378 |
-| 550 m | 115 → 120 | +4,1 % | 119 → 126 | +5,6 % | 117 → 117 | 333 → 295 |
-| 700 m | 116 → 122 | +5,2 % | 117 → 129 | +10,0 % | 94 → 102 | 321 → 319 |
-| 1.000 m | 116 → 110 | −5,3 % | 119 → 123 | +4,1 % | 137 → 140 | 428 → 416 |
-| 1.120 m | 133 → 131 | −1,9 % | 136 → 144 | +5,9 % | 109 → 132 | 322 → 371 |
-| 1.400 m | 154 → 145 | −6,4 % | 159 → 153 | −3,5 % | 133 → 158 | 399 → 462 |
-| 1.660 m | 139 → 134 | −3,3 % | 142 → 141 | −1,1 % | 155 → 165 | 545 → 531 |
+| 60 m | 166 → 148 | −11,1 % | 173 → 155 | −10,6 % | 130 → 143 | 449 → 461 |
+| 300 m | 150 → 140 | −7,0 % | 154 → 146 | −5,3 % | 115 → 119 | 411 → 397 |
+| 550 m | 121 → 122 | +1,1 % | 125 → 130 | +3,8 % | 117 → 115 | 333 → 300 |
+| 700 m | 118 → 127 | +8,0 % | 123 → 134 | +9,1 % | 94 → 101 | 321 → 334 |
+| 1.000 m | 119 → 120 | +1,2 % | 124 → 127 | +2,6 % | 137 → 139 | 428 → 429 |
+| 1.120 m | 138 → 137 | −1,1 % | 145 → 147 | +1,6 % | 109 → 131 | 322 → 380 |
+| 1.400 m | 159 → 150 | −5,2 % | 166 → 158 | −4,6 % | 133 → 157 | 399 → 470 |
+| 1.660 m | 143 → 139 | −2,8 % | 150 → 148 | −1,6 % | 155 → 164 | 545 → 547 |
 
-NIZKA: pet izmeničnih zagonov po 9 sličic. Najtežje je 700 m v dežju; ločena meritev iste kode v osmih zagonih je dala +6,4 % (550 m: +4,8 %).
+| Mesto | VISOKA suho: `main` → zdaj (ms) | Razlika | VISOKA dež: `main` → zdaj (ms) | Razlika | Klici (suho) | Oglišča (tisoč, suho) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 60 m | 195 → 186 | −4,6 % | 208 → 192 | −8,0 % | 172 → 174 | 537 → 463 |
+| 300 m | 176 → 173 | −2,1 % | 186 → 181 | −2,5 % | 142 → 146 | 458 → 401 |
+| 550 m | 149 → 153 | +3,2 % | 156 → 160 | +2,6 % | 138 → 132 | 360 → 296 |
+| 700 m | 148 → 157 | +5,9 % | 155 → 165 | +6,8 % | 123 → 128 | 364 → 333 |
+| 1.000 m | 147 → 153 | +3,9 % | 152 → 159 | +5,0 % | 167 → 167 | 495 → 433 |
+| 1.120 m | 164 → 173 | +5,2 % | 171 → 183 | +7,0 % | 136 → 158 | 371 → 380 |
+| 1.400 m | 184 → 185 | +0,9 % | 194 → 194 | +0,1 % | 164 → 196 | 479 → 487 |
+| 1.660 m | 177 → 172 | −2,9 % | 184 → 181 | −1,7 % | 184 → 201 | 616 → 552 |
 
-| Mesto | VISOKA: tretji krog → zdaj (ms) | Razlika | VISOKA: `main` → zdaj (ms) | Razlika |
-| --- | --- | --- | --- | --- |
-| 550 m | 455 → 437 | −3,9 % | 149 → 462 | +211,0 % |
-| 700 m | 356 → 351 | −1,6 % | 148 → 335 | +126,6 % |
-| 1.120 m | 453 → 433 | −4,4 % | 149 → 438 | +194,8 % |
-| 1.660 m | 377 → 369 | −2,0 % | 174 → 366 | +110,2 % |
+Osem izmeničnih zagonov, NIZKA po 9 in VISOKA po 5 sličic. Največji pribitek je na VISOKI +7,0 % (1.120 m, dež), na NIZKI +9,1 % (700 m, dež; ločena meritev v dvanajstih zagonih je dala isto). Klicev risanja je ponekod več kot na `main`.
 
-VISOKA (suho, trije zagoni po 5 sličic) proti tretjemu krogu ni počasnejša. Proti `main` je v programskem risanju 2,1- do 3,1-krat počasnejša; to prinašajo prejšnji krogi, na pravi grafični kartici ni izmerjeno.
+**Olajšana VISOKA (isti dan).** Pred tem je bila VISOKA zaradi prvih treh krogov 2,1- do 3,1-krat počasnejša od `main`. Zdaj velja za vse stopnje:
+- tla, asfalt, mehka zemlja, črte in drevesa rišejo lažji senčilniki, ki jih je v tretjem krogu dobila NIZKA; barva tal se računa v ogliščih, luže v dežju samo tam, kjer so;
+- pregrade so razdeljene na 24-metrske odseke (na NIZKI na 48-metrske, da je klicev manj), rišejo samo vidno stran in so podrobne do 11–13 m, stavbe do 24–38 m;
+- senco mečejo samo drevesa do 32 m od ceste, vsaka tretja krpa krošnje; šopi trave ob robu so redkejši in segajo do 24 m.
 
-Med vožnjo na NIZKI (`tests/browser/perf.test.mjs`): povprečno 193 klicev (največ 230) in 448 tisoč oglišč (največ 604 tisoč), v meji.
+Na SREDNJI in VISOKI zato ni več: kolesnic na pokošenem travniku in najdrobnejšega zrna tal in asfalta od blizu.
+
+Med vožnjo na NIZKI (`tests/browser/perf.test.mjs`): povprečno 193 klicev (največ 229) in 458 tisoč oglišč (največ 621 tisoč), v meji.
 
 **Odprto za uporabnika:** ali bale ostanejo (od vseh preverjenih mest se vidijo samo okrog 1.120 m; stikalo `SO_BALE` v `js/world-sosnova.js`).
 

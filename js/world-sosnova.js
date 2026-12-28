@@ -93,20 +93,13 @@
   function soBregMat() {
     const m = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
     const niz = soNiz();
-    m.onBeforeCompile = (sh) => soWorld(sh, niz ? `{   // (NIZKA: of one noise and one sward)
-      if (vColor.a < 0.02) discard; vec4 nC = texture2D(uSoN, vSoW * 0.12), b1 = texture2D(uSoB, vSoW * 0.3);
+    m.onBeforeCompile = (sh) => soWorld(sh, `{   // (of one noise and one sward)
+      if (vColor.a < 0.02) discard; vec4 nC = texture2D(uSoN, vSoW * 0.12), b1 = texture2D(uSoB, vSoW * ${niz ? '0.3' : '0.1925'});
       float e = vColor.r, tr = smoothstep(0.31, 0.43, e + (nC.r - 0.5) * 0.55 + (b1.g - 0.5) * 0.14), mo = smoothstep(0.42, 0.08, e + (nC.g - 0.5) * 0.24);
       vec3 zem = mix(vec3(0.34, 0.29, 0.22), vec3(0.2, 0.175, 0.13), mo) * (0.7 + 0.6 * b1.a);
       vec3 tra = mix(vec3(0.27, 0.36, 0.12), vec3(0.41, 0.4, 0.18), clamp(b1.b * 0.55 + nC.r * 0.5 - 0.1, 0.0, 1.0)) * (0.16 + b1.r * 1.68 - 0.55 * max(b1.r * 1.68 - 1.0, 0.0));
       diffuseColor.rgb = mix(zem, tra, tr) * (1.0 - 0.42 * smoothstep(0.12, 0.27, e) * smoothstep(0.5, 0.33, e)) * vColor.g;
-      diffuseColor.a = smoothstep(0.18, 0.62, vColor.a + (b1.g - 0.5) * 0.5 + (nC.b - 0.5) * 0.5); }` : `{
-      vec4 nA = texture2D(uSoN, vSoW * 0.0079), nB = texture2D(uSoN, vSoW * 0.034 + nA.gb * 0.3), nC = texture2D(uSoN, vSoW * 0.15 + nB.rg * 0.12), nD = texture2D(uSoN, vSoW * 0.61 + nC.gb * 0.1);
-      vec4 b1 = texture2D(uSoB, vSoW * 0.385), b2 = texture2D(uSoB, mat2(0.79, 0.61, -0.61, 0.79) * vSoW * 0.121 + nC.rg * 0.05), zz = texture2D(uSoZ, vSoW * 0.476);
-      float e = vColor.r, li = b1.r * 0.56 + b2.r * 0.44, tr = smoothstep(0.31, 0.43, e + (nC.r - 0.5) * 0.4 + (nD.g - 0.5) * 0.24 + (b1.g - 0.5) * 0.14), mo = smoothstep(0.42, 0.08, e + (nC.g - 0.5) * 0.24);
-      vec3 zem = zz.rgb * vec3(1.42, 1.35, 1.17) * mix(vec3(0.74, 0.67, 0.55), vec3(0.42, 0.38, 0.31), mo) * (0.78 + 0.44 * nD.b); zem = mix(zem, vec3(0.5, 0.47, 0.4), smoothstep(0.7, 0.8, nD.r) * 0.5); zem = mix(dot(zem, vec3(0.3, 0.59, 0.11)) * vec3(1.08, 1.0, 0.84), zem, 0.42);
-      vec3 tra = mix(vec3(0.27, 0.36, 0.12), vec3(0.41, 0.4, 0.18), clamp(b1.b * 0.55 + nB.r * 0.5 - 0.1, 0.0, 1.0)) * (0.16 + li * 1.68 - 0.55 * max(li * 1.68 - 1.0, 0.0));
-      diffuseColor.rgb = mix(zem, tra, tr) * (1.0 - 0.42 * smoothstep(0.12, 0.27, e) * smoothstep(0.5, 0.33, e)) * vColor.g;
-      diffuseColor.a = smoothstep(0.18, 0.62, vColor.a + (b1.g - 0.5) * 0.5 + (nC.b - 0.5) * 0.5) * step(0.004, vColor.a); }`);
+      diffuseColor.a = smoothstep(0.18, 0.62, vColor.a + (b1.g - 0.5) * 0.5 + (nC.b - 0.5) * 0.5); }`);
     m.customProgramCacheKey = () => niz ? 'soBreg0' : 'soBreg1';
     return m;
   }
@@ -275,13 +268,13 @@
   const soTile = (S, px) => { const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), img = x.createImageData(S, S), d = img.data;
     for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const q = px(i / S, j / S), o = (j * S + i) * 4; for (let k = 0; k < 3; k++) d[o + k] = clamp(Math.round(q[k] * 255), 0, 255); d[o + 3] = 255; }
     x.putImageData(img, 0, 0); return [c, x]; };
-  const soNiz = () => !!API.LOD && API.LOD.tier === 0, soLah = (t, a) => { if (soNiz()) { t.anisotropy = 1; t.minFilter = THREE.LinearMipmapNearestFilter; } else t.anisotropy = a; return t; }; API.soLah = soLah;   // NIZKA: the same surfaces out of far fewer looks into the pictures (soGround, soSoft, soRobniki, soAsf)
-  const soTexOf = (c) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; soLah(t, 4); return t; };
+  const soNiz = () => !!API.LOD && API.LOD.tier === 0, soLah = (t) => { t.anisotropy = 1; t.minFilter = THREE.LinearMipmapNearestFilter; return t; }; API.soLah = soLah;   // (every level: the surfaces out of as few looks into the pictures as will do; soNiz: NIZKA, still a little plainer)
+  const soTexOf = (c) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; soLah(t); return t; };
   function soNoiseTex() {   // three independent noises in r, g and b, each of four octaves, stretched round the middle
     const N = [0, 1, 2].map(k => [soPn(5, 5801 + k), soPn(11, 5811 + k), soPn(27, 5821 + k), soPn(64, 5831 + k)]);
     return soTexOf(soTile(256, (u, v) => N.map(n => 0.5 + (n[0](u, v) * 0.42 + n[1](u, v) * 0.28 + n[2](u, v) * 0.18 + n[3](u, v) * 0.12 - 0.5) * 1.9))[0]);
   }
-  const soPod = (d, S) => { const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; soLah(t, 4); t.needsUpdate = true; return t; };
+  const soPod = (d, S) => { const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; soLah(t); t.needsUpdate = true; return t; };
   /* the sward from above, drawn blade by blade at twice its size, the higher blade over the lower one (512 px = 2.6 m, tileable; the blades' sizes assumed: ordinary
      sown grass in tufts 15 to 20 cm apart): r a blade's light, its mean 0.5, g its height, b how dry it is, a leaves of clover, 0 between them */
   function soBilkeTex() {
@@ -302,7 +295,11 @@
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * 2 * S + i * 2, b = a + 1, c = a + S, e = c + 1, o = (j * N + i) * 4, h = (H[a] + H[b] + H[c] + H[e]) / 4;
       d[o + 1] = h; d[o + 2] = (V[a] + V[b] + V[c] + V[e]) / 4; d[o + 3] = (C[a] + C[b] + C[c] + C[e]) / 4; const l = (L[a] + L[b] + L[c] + L[e]) / 4 * (0.5 + 0.5 * Math.min(1, h / 130)); d[o] = l; m += l; }
     m /= N * N; for (let o = 0; o < d.length; o += 4) d[o] = clamp(128 * d[o] / m, 0, 255);
-    return soPod(d, N);
+    if (soNiz()) return soPod(d, N);
+    // (SREDNJA, VISOKA: 5.2 m on 1024 px, the sward at its size and at twice that, turned, laid into one picture beforehand: one look in the shader does for two)
+    const K = N * 2, D = new Uint8Array(K * K * 4), Q = [0.56, 0.6, 0.86, 1];
+    for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) { const o = (j * K + i) * 4, a = ((j % N) * N + i % N) * 4, b = ((((i + 317) >> 1) % N) * N + ((K - 1 - j) >> 1)) * 4; for (let k = 0; k < 4; k++) D[o + k] = d[a + k] * Q[k] + d[b + k] * (1 - Q[k]); }
+    return soPod(D, K);
   }
   /* sandy soil from above (512 px = 2.1 m, tileable): the sand of the Cretaceous sandstones, trodden, with small stones, crumbs of asphalt and bits of straw; r, g, b its colour, a its height (the
      stones stand out, so they lie on past the soil's own edge). What lies on it is assumed, its colour after the bare patches in the orthophoto */
@@ -325,7 +322,7 @@
       #ifdef USE_FOG
       soNe = fogColor;
       #endif
-      float soFr = 0.05 + 0.95 * pow(1.0 - clamp(normalize((vec4(vSoV, 0.0) * viewMatrix).xyz).y, 0.0, 1.0), 4.0); soFr = min(soFr, 0.07 + 0.5 * soFr);`;
+      float soFq = 1.0 - clamp(dot(vSoV, viewMatrix[1].xyz) * inversesqrt(dot(vSoV, vSoV)), 0.0, 1.0), soFr = soFq * soFq; soFr = 0.05 + 0.95 * soFr * soFr; soFr = min(soFr, 0.07 + 0.5 * soFr);`;
   const soMokro = (sh, k) => { sh.uniforms.uSoM = SO_MOK; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uSoM;').replace('#include <alphatest_fragment>', 'diffuseColor.rgb *= 1.0 - ' + k + ' * uSoM;\n#include <alphatest_fragment>'); };
   const soDez = (out) => { SO_MOK.value = 0; if (!out.dyn || out.dyn.wet) return; const nop = { setScalar() {}, setHex() {} };
     out.dyn.wet = { puddles: {}, road: { color: nop, specular: nop }, ground: { color: { setScalar: (v) => { SO_MOK.value = clamp((1 - v) / 0.2, 0, 1); } } }, base: { sh: 0, sp: 0 } }; };
@@ -333,87 +330,56 @@
     sh.uniforms.uSoN = { value: soNoise }; sh.uniforms.uSoB = { value: soBilke }; sh.uniforms.uSoZ = { value: soZemlja }; sh.uniforms.uSoG = { value: soGozdM }; sh.uniforms.uSoM = SO_MOK;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSoW; varying float vSoD; varying vec3 vSoV;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvSoW = (modelMatrix * vec4(transformed, 1.0)).xz; vSoD = -mvPosition.z; vSoV = -mvPosition.xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uSoN, uSoB, uSoZ, uSoG; uniform float uSoM;\nvarying vec2 vSoW; varying float vSoD; varying vec3 vSoV;').replace('#include <color_fragment>', '#include <color_fragment>\n' + frag);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n#if __VERSION__ >= 300\n#define SO_TG(s, p, x, y) textureGrad(s, p, x, y)\n#else\n#define SO_TG(s, p, x, y) texture2D(s, p)\n#endif\nuniform sampler2D uSoN, uSoB, uSoZ, uSoG; uniform float uSoM;\nvarying vec2 vSoW; varying float vSoD; varying vec3 vSoV;').replace('#include <color_fragment>', '#include <color_fragment>\n' + frag);
   };
-  /* the ground on NIZKA: the patches, the straw, the worn soil and the woods' floor as in soGround below, of one noise, one sward and the woods' map
-     (soGround: eight looks, each of them four times over), the same colours on the average */
-  /* the mown meadow: paler stubble, straw left lying, the swaths 3 m wide laid to and fro (the grass bent away from you light, towards you dark), the tractor's two wheels every
-     24 m; two directions, one to each parcel (soKosnja). SO_ROB: sand showing at the woods' edge */
-  const SO_KOS = (hi) => `if (gm.g > 0.01) {
-        float ko = mix(dot(vSoW, vec2(0.12675, -0.10820)), dot(vSoW, vec2(-0.01509, 0.16598)), step(0.5, gm.b)) + (nB.b - 0.5) * 0.16, pa = abs(fract(ko) - 0.5) * 4.0 - 1.0, fk = fract(ko * 0.25);
-        float ks = gm.g * gg, le = clamp(pa * 4.0, -1.0, 1.0), ro = smoothstep(0.86, 0.97, abs(pa));   // (le: which way it lies; ro: the row between two swaths, straw and longer grass)
-        cg = mix(cg, vec3(lum) * vec3(1.41, 1.29, 0.76), ks * (0.58 + 0.12 * nB.r)) * (1.0 + ks * (0.09 + 0.13 * le));
-        cg = mix(cg, vec3(lum) * vec3(1.78, 1.5, 0.86), ks * ro * step(0.0, pa) * (0.25 + 0.5 * ${hi}));
-        cg *= 1.0 - ks * 0.2 * smoothstep(0.022, 0.012, abs(abs(fk - 0.25) - 0.0375));
-      }`, SO_ROB = '0.62 * smoothstep(0.03, 0.14, gm.r) * smoothstep(0.52, 0.3, gm.r) * smoothstep(0.4, 0.58, nB.g) * gg';
-  // (NIZKA: the same swaths in one blend, without the wheel marks)
-  const SO_KOS0 = `if (gm.g > 0.01) {
+  /* the ground: the patches, the straw, the worn soil and the woods' floor, of one noise, one sward and the woods' map (NIZKA: niz, the soil without its own picture) */
+  /* the mown meadow: paler stubble, straw left lying, the swaths 3 m wide laid to and fro (the grass bent away from you light, towards you dark); two directions, one to each parcel (soKosnja). SO_ROB: sand showing at the woods' edge */
+  const SO_KOS = `if (gm.g > 0.01) {
         float ko = (gm.b > 0.5 ? dot(vSoW, vec2(-0.01509, 0.16598)) : dot(vSoW, vec2(0.12675, -0.10820))) + nB.b * 0.16, pa = abs(fract(ko) - 0.5) * 4.0 - 1.0, ks = gm.g * gg;
         cg = mix(cg, vec3(lum) * vec3(1.41, 1.29, 0.76) * (1.13 + 0.17 * clamp(pa * 4.0, -1.0, 1.0) + clamp(pa * 8.0 - 7.0, 0.0, 1.0) * (0.06 + 0.2 * b1.g)), ks * 0.7);
-      }`, SO_ROB0 = '0.62 * clamp(gm.r * (0.52 - gm.r) * 24.0 - 0.35, 0.0, 1.0) * clamp(nB.g * 5.5 - 2.2, 0.0, 1.0) * gg';
-  const SO_TLA0 = (av) => `{
-      vec4 nB = texture2D(uSoN, vSoW * 0.021), b1 = texture2D(uSoB, vSoW * 0.3);
+      }`, SO_ROB = '0.62 * clamp(gm.r * (0.52 - gm.r) * 24.0 - 0.35, 0.0, 1.0) * clamp(nB.g * 5.5 - 2.2, 0.0, 1.0) * gg';
+  // what of the ground's colour the mesh carries anyway, worked out at its corners and not at every point of the picture: the grass a little drier than the shared green, how green it is (a), how worn (vSoU)
+  const SO_TLAV = (av) => `
+      vec3 soC = uSoD * vColor.rgb * vec3(${av.map(v => (+v).toFixed(3)).join(', ')}); float soGg = clamp((soC.g - max(soC.r, soC.b)) * 8.0, 0.0, 1.0);
+      vSoK = vec4(mix(soC, mix(vec3(dot(soC, vec3(0.3, 0.59, 0.11))), soC, 0.7) * vec3(1.06, 1.0, 0.82), soGg * 0.85), soGg); vSoU = smoothstep(1.24, 1.72, vColor.r / max(vColor.g, 0.05));`;
+  const SO_TLA = (niz) => `{
+      vec4 nB = texture2D(uSoN, vSoW * 0.021), b1 = texture2D(uSoB, vSoW * ${niz ? '0.3' : '0.1925'});
       float za = b1.a * 0.6;   // (the soil's stones: of the sward's own grain)
       vec4 gm = texture2D(uSoG, vSoW * vec2(0.00128205, 0.00161290) + vec2(0.576923, 0.661290));   // (r the woods, g mown, b which parcel)
-      float gr = vColor.r / max(vColor.g, 0.05), n1 = nB.r * 0.6 + nB.b * 0.4;
-      vec3 cg = diffuse * vColor.rgb * vec3(${av.map(v => (+v).toFixed(3)).join(', ')}); float gg = clamp((cg.g - max(cg.r, cg.b)) * 8.0, 0.0, 1.0);
-      float L = dot(cg, vec3(0.3, 0.59, 0.11)); cg = mix(cg, mix(vec3(L), cg, 0.7) * vec3(1.06, 1.0, 0.82), gg * 0.85) * mix(1.0, 0.78 + 0.44 * n1, gg);
+      float n1 = nB.r * 0.6 + nB.b * 0.4, gg = vSoK.a, worn = vSoU;   // (vSoK, vSoU: soTlaV)
+      vec3 cg = vSoK.rgb * (1.0 + gg * (0.44 * n1 - 0.22));
       float lum = dot(cg, vec3(0.299, 0.587, 0.114)), dry = (nB.g - 0.5) * 1.5 + (b1.b - 0.5) * 0.95;
       cg = mix(cg, vec3(lum) * vec3(1.44, 1.24, 0.76), smoothstep(-0.1, 0.55, dry) * 0.64 * gg);
-      ${SO_KOS0}
+      ${SO_KOS}
       cg *= mix(1.0, 0.16 + b1.r * 1.68 - 0.55 * max(b1.r * 1.68 - 1.0, 0.0), 0.35 + 0.65 * gg);
-      float worn = smoothstep(1.24, 1.72, gr), bare = smoothstep(0.62, 0.84, n1) * (0.7 - 0.36 * gm.g) * gg, s = max(worn * 1.3, bare) + (nB.g - 0.5) * 0.7 * smoothstep(0.0, 0.3, worn + bare) - b1.g * 0.92 - 0.05 + (za - 0.3) * 0.3 + ${SO_ROB0};
+      float bare = smoothstep(0.62, 0.84, n1) * (0.7 - 0.36 * gm.g) * gg, s = max(worn * 1.3, bare) + (nB.g - 0.5) * 0.7 * smoothstep(0.0, 0.3, worn + bare) - b1.g * 0.92 - 0.05 + (za - 0.3) * 0.3 + ${SO_ROB};
       float so = smoothstep(-0.08, 0.12, s);
-      cg = mix(cg, mix(vec3(0.36, 0.265, 0.175), vec3(0.66, 0.5, 0.345), clamp(b1.a * 0.7 + (nB.b - 0.5) * 0.6 + 0.1, 0.0, 1.0)) * diffuse * (0.72 + 0.28 * smoothstep(0.0, 0.35, s)), so);
+      ${niz ? `cg = mix(cg, mix(vec3(0.36, 0.265, 0.175), vec3(0.66, 0.5, 0.345), clamp(b1.a * 0.7 + (nB.b - 0.5) * 0.6 + 0.1, 0.0, 1.0)) * diffuse * (0.72 + 0.28 * smoothstep(0.0, 0.35, s)), so);` : `vec2 dX = dFdx(vSoW) * 0.476, dY = dFdy(vSoW) * 0.476;   // (the soil's own picture, looked up only where it shows)
+      if (so > 0.004) cg = mix(cg, SO_TG(uSoZ, vSoW * 0.476, dX, dY).rgb * vec3(1.42, 1.35, 1.17) * diffuse * (0.84 + 0.32 * nB.b) * (0.72 + 0.28 * smoothstep(0.0, 0.35, s)), so);`}
       float gz = smoothstep(0.3, 0.52, gm.r + (nB.r - 0.5) * 0.6 - b1.g * 0.16) * gg;
-      vec3 st = mix(vec3(0.2, 0.135, 0.08), vec3(0.47, 0.335, 0.195), clamp(b1.g * 0.55 + b1.b * 0.35 + (nB.b - 0.5) * 0.7 + (za - 0.3) * 0.25, 0.0, 1.0));
-      st = mix(st, mix(vec3(0.1, 0.14, 0.045), vec3(0.33, 0.4, 0.13), b1.r), smoothstep(0.5, 0.66, nB.r * 0.62 + nB.g * 0.38) * 0.85);
-      diffuseColor.rgb = mix(cg, st * diffuse, gz * 0.94);
-      if (uSoM > 0.002) {   // (in the rain: as soGround)
+      diffuseColor.rgb = cg;
+      if (gz > 0.004) {
+        vec3 st = mix(vec3(0.2, 0.135, 0.08), vec3(0.47, 0.335, 0.195), clamp(b1.g * 0.55 + b1.b * 0.35 + (nB.b - 0.5) * 0.7 + (za - 0.3) * 0.25, 0.0, 1.0));
+        st = mix(st, mix(vec3(0.1, 0.14, 0.045), vec3(0.33, 0.4, 0.13), b1.r), smoothstep(0.5, 0.66, nB.r * 0.62 + nB.g * 0.38) * 0.85);
+        diffuseColor.rgb = mix(cg, st * diffuse, gz * 0.94);
+      }
+      if (uSoM > 0.002) {   // (in the rain: wet, puddles in the hollows)
         ${soLuza}
-        float sg = so * (1.0 - gz), lu = smoothstep(0.61, 0.66, nB.b * 0.92 + 0.1 * sg + (0.3 - za) * 0.22) * smoothstep(0.55, 0.95, sg) * uSoM;
-        diffuseColor.rgb = mix(diffuseColor.rgb * mix(vec3(1.0), mix(vec3(0.8, 0.86, 0.84), vec3(0.54, 0.51, 0.48), max(sg, gz * 0.8)), uSoM), vec3(0.1, 0.09, 0.07), lu * 0.75);
-        totalEmissiveRadiance += soNe * soFr * (lu * 2.6 + uSoM * (0.16 * sg + 0.3 * b1.g * b1.g * (1.0 - sg)));
+        float sg = so * (1.0 - gz), lu = 0.0;
+        diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(0.8, 0.86, 0.84), vec3(0.54, 0.51, 0.48), max(sg, gz * 0.8)), uSoM);
+        if (sg > 0.55) { lu = smoothstep(0.61, 0.66, nB.b * 0.92 + 0.1 * sg + (0.3 - za) * 0.22) * smoothstep(0.55, 0.95, sg) * uSoM; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.1, 0.09, 0.07), lu * 0.75); }
+        totalEmissiveRadiance += soNe * (soFr * (lu * 2.6 + uSoM * (0.16 * sg + 0.3 * b1.g * b1.g * (1.0 - sg))));
       }
     }`;
   function soGround(m, ownTex) {
     ownRnd(() => { soNoise = ownTex(soNoiseTex()); soBilke = ownTex(soBilkeTex()); soZemlja = ownTex(soZemljaTex()); soGozdM = ownTex(soGozdTla()); });
     m.userData.grassLook = true;   // (in place of World's grassLook, with what it does)
     const av = (m.map && m.map.avgCol) || [0.35, 0.49, 0.22], niz = soNiz();
-    m.onBeforeCompile = (sh) => soWorld(niz ? Object.assign(sh, { fragmentShader: sh.fragmentShader.replace('#include <map_fragment>', '') }) : sh, niz ? SO_TLA0(av) : `{
-      vec4 nA = texture2D(uSoN, vSoW * 0.0079), nB = texture2D(uSoN, vSoW * 0.034 + nA.gb * 0.3), nC = texture2D(uSoN, vSoW * 0.15 + nB.rg * 0.12);
-      vec4 b1 = texture2D(uSoB, vSoW * 0.385), b2 = texture2D(uSoB, mat2(0.79, 0.61, -0.61, 0.79) * vSoW * 0.121 + nC.rg * 0.05), zz = texture2D(uSoZ, vSoW * 0.476);   // (the blades at their size and three times that, turned)
-      float gr = vColor.r / max(vColor.g, 0.05);
-      vec3 cg = diffuse * vColor.rgb * vec3(${av.map(v => (+v).toFixed(3)).join(', ')}); float gg = clamp((cg.g - max(cg.r, cg.b)) * 8.0, 0.0, 1.0);   // (the picture under it left out: a blur; gg: where it is green)
-      float L = dot(cg, vec3(0.3, 0.59, 0.11)); cg = mix(cg, mix(vec3(L), cg, 0.7) * vec3(1.06, 1.0, 0.82), gg * 0.85);   // the loud green toned down
-      cg *= mix(1.0, 0.78 + 0.44 * (nA.b * 0.5 + nB.r * 0.5), gg);   // lighter and darker, tens of metres across
-      float li = b1.r * 0.56 + b2.r * 0.44, hi = b1.g * 0.6 + b2.g * 0.4, lum = dot(cg, vec3(0.299, 0.587, 0.114));
-      float dry = (nA.r * 0.5 + nB.g * 0.5 - 0.5) * 1.7 + (nC.g - 0.5) * 0.4 + (b1.b * 0.86 + b2.b * 0.14 - 0.5) * 0.95;   // which blades are dry: more of them in the drier patches
-      cg = mix(cg, vec3(lum) * vec3(1.44, 1.24, 0.76), smoothstep(-0.1, 0.55, dry) * 0.64 * gg);   // straw
-      vec4 gm = texture2D(uSoG, vSoW * vec2(0.00128205, 0.00161290) + vec2(0.576923, 0.661290));   // (r the woods, g mown, b which parcel)
-      ${SO_KOS('hi')}
-      float cl = smoothstep(0.6, 0.8, nC.b * 0.7 + nB.b * 0.3) * gg * (1.0 - 0.7 * gm.g);   // clover in patches
-      li = mix(li, 0.3 + b1.a * 0.5, cl * 0.6); cg = mix(cg, vec3(lum) * vec3(0.84, 1.1, 0.6), cl * 0.45);
-      cg *= mix(1.0, 0.16 + li * 1.68 - 0.55 * max(li * 1.68 - 1.0, 0.0), 0.35 + 0.65 * gg);   // (the brightest tufts held back)
-      float worn = smoothstep(1.24, 1.72, gr), bare = smoothstep(0.62, 0.84, nB.r * 0.5 + nC.g * 0.5) * (0.7 - 0.36 * gm.g) * gg;   // the worn verge (soVerge); bare spots in the meadow
-      float s = max(worn * 1.3, bare) + (nC.r - 0.5) * 0.9 * smoothstep(0.0, 0.3, worn + bare) - hi * 0.92 - 0.05 + (zz.a - 0.3) * 0.3 + ${SO_ROB};   // the soil lies between the blades, the high ones last above it
-      float so = smoothstep(-0.08, 0.12, s);
-      cg = mix(cg, zz.rgb * vec3(1.42, 1.35, 1.17) * diffuse * (0.84 + 0.32 * nC.b) * (0.72 + 0.28 * smoothstep(0.0, 0.35, s)), so);
-      float gz = gm.r;   // the woods' floor: needles and old leaves, moss on it, grass left between, its edge broken
-      gz = smoothstep(0.3, 0.52, gz + (nB.r - 0.5) * 0.46 + (nC.b - 0.5) * 0.34 - hi * 0.16) * gg;
-      float mh = smoothstep(0.5, 0.66, nC.r * 0.62 + nB.b * 0.38 + (b2.r - 0.5) * 0.18);
-      vec3 st = mix(vec3(0.2, 0.135, 0.08), vec3(0.47, 0.335, 0.195), clamp(b1.g * 0.55 + b2.b * 0.35 + (nC.g - 0.5) * 0.7 + (zz.a - 0.3) * 0.25, 0.0, 1.0));
-      st = mix(st, mix(vec3(0.1, 0.14, 0.045), vec3(0.33, 0.4, 0.13), b1.r * 0.7 + b2.r * 0.3), mh * 0.85);
-      diffuseColor.rgb = mix(cg, st * diffuse * (0.78 + 0.44 * nB.g), gz * 0.94);
-      if (uSoM > 0.002) {   // in the rain: the grass deeper, the soil dark, water standing in the bare hollows
-        ${soLuza}
-        float sg = so * (1.0 - gz), lu = smoothstep(0.61, 0.66, nC.b * 0.5 + nB.g * 0.42 + 0.1 * sg + (0.3 - zz.a) * 0.22) * smoothstep(0.55, 0.95, sg) * uSoM;
-        diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(0.8, 0.86, 0.84), vec3(0.54, 0.51, 0.48), max(sg, gz * 0.8)), uSoM);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.1, 0.09, 0.07), lu * 0.75);
-        totalEmissiveRadiance += soNe * soFr * (lu * 2.6 + uSoM * (0.16 * sg + 0.3 * hi * hi * (1.0 - sg)));
-      }
-    }`);
-    m.customProgramCacheKey = () => niz ? 'soGround0' : 'soGround4';
+    m.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '').replace('#include <common>', 'varying vec4 vSoK; varying float vSoU;\n#include <common>'); sh.uniforms.uSoD = { value: m.color };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', 'uniform vec3 uSoD; varying vec4 vSoK; varying float vSoU;\n#include <common>').replace('#include <project_vertex>', '#include <project_vertex>' + SO_TLAV(av)); soWorld(sh, SO_TLA(niz));
+    };
+    m.customProgramCacheKey = () => niz ? 'soGround0' : 'soGround5';
   }
   /* how worn the grass beside the road is at each sample, 0 to 1, [on the left, on the right]: inside the corners and where the cars run wide out of them */
   function soWear(T) {
@@ -435,7 +401,7 @@
      all of them grains of sand thinning out raggedly into the grass, not polygons with a straight edge. One material, a mesh per 256 m */
   const SO_TILE = 256;
   const soTla = (v, a, q, k) => [v, k || 0, q || 0, a];   // (a corner of the soft layer: its light, 0 soil or 1 gravel, how grassy or how far out, how much of it)
-  const SO_MEH0 = `{   // (NIZKA: the soil, the gravel and the shade of soSoft's own shader below, of one noise and one picture of soil)
+  const SO_MEH = (niz) => `{   // (k, the vertex colour's green: soil, 0; gravel, 1; the shade at the foot of a barrier, 2; of one noise and one picture of soil)
           float a = vColor.a, k = vColor.g, q = vColor.b; if (a < 0.02) discard;
           vec4 nB = texture2D(uSoN, vSoW * 0.09), zz = texture2D(uSoZ, vSoW * (k > 0.5 ? 0.6 : 0.476)); float no = (nB.r - 0.5) * 1.1 * smoothstep(0.04, 0.3, a);
           if (k > 1.5) diffuseColor = vec4(vec3(0.055, 0.062, 0.05) * diffuse, a * (0.86 + 0.3 * nB.b));
@@ -444,7 +410,8 @@
             diffuseColor = vec4(zz.rgb * vec3(1.42, 1.35, 1.17) * diffuse * vColor.r * (0.9 + 0.32 * nB.b) * (0.74 + 0.26 * smoothstep(0.0, 0.3, s)), smoothstep(-0.05, 0.12, s) * smoothstep(0.0, 0.05, a));
           } else {
             float h = 0.3 + (zz.a - 0.3) * 0.8, st = smoothstep(0.24, 0.62, h), s = a * 1.5 + h - 0.72 + no * 0.9;
-            vec3 g = mix(mix(vec3(0.5, 0.41, 0.28), vec3(0.95, 0.87, 0.72), 0.22 + 0.78 * st), zz.rgb * vec3(1.62, 1.48, 1.22), smoothstep(0.54, 0.78, nB.g) * 0.65);
+            vec3 g = mix(mix(vec3(0.5, 0.41, 0.28), vec3(0.95, 0.87, 0.72), 0.22 + 0.78 * st), zz.rgb * vec3(1.62, 1.48, 1.22), smoothstep(0.54, 0.78, nB.g) * 0.65);${niz ? '' : `
+            g *= 0.95 + 0.1 * sin(q * 11.0 + (nB.r - 0.5) * 5.0) * smoothstep(0.62, 0.36, nB.b);   // (raked along the road; q: metres from the asphalt)`}
             diffuseColor = vec4(g * diffuse * vColor.r * (0.82 + 0.36 * nB.b), smoothstep(-0.06, 0.1, s) * smoothstep(0.0, 0.05, a));
           }
           if (uSoM > 0.002) {
@@ -493,31 +460,7 @@
       done(root, gMat) {
         const mat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }); mat.color.copy(gMat.color);
         const niz = soNiz();
-        mat.onBeforeCompile = (sh) => soWorld(sh, niz ? SO_MEH0 : `{
-          float a = vColor.a, k = vColor.g, q = vColor.b;
-          vec4 nA = texture2D(uSoN, vSoW * 0.0079), nB = texture2D(uSoN, vSoW * 0.034 + nA.gb * 0.3), nC = texture2D(uSoN, vSoW * 0.15 + nB.rg * 0.12), zz = texture2D(uSoZ, vSoW * 0.476);
-          float no = ((nC.r - 0.5) * 0.8 + (nB.b - 0.5) * 0.4) * smoothstep(0.04, 0.3, a);
-          if (k > 1.5) {   // the shade at the foot of a barrier, a wall, a stack: no sky reaches the ground there, whatever the sun
-            diffuseColor = vec4(vec3(0.055, 0.062, 0.05) * diffuse, a * (0.86 + 0.3 * nC.b));
-          } else if (k < 0.5) {   // soil: it lies between the blades (q: how much grass there is), its stones and crumbs on past its edge
-            float hi = (texture2D(uSoB, vSoW * 0.385).g * 0.6 + texture2D(uSoB, mat2(0.79, 0.61, -0.61, 0.79) * vSoW * 0.121 + nC.rg * 0.05).g * 0.4) * q;
-            float s = a * 1.16 + zz.a - 0.62 + no * 1.3 - hi * 0.62;
-            diffuseColor = vec4(zz.rgb * vec3(1.42, 1.35, 1.17) * diffuse * vColor.r * (0.9 + 0.32 * nC.b) * (0.74 + 0.26 * smoothstep(0.0, 0.3, s)), smoothstep(-0.05, 0.12, s) * smoothstep(0.0, 0.05, a));
-          } else {   // gravel: rounded stones, raked along the road (q: metres from the asphalt), heaped here and there, soil and dust between them
-            vec4 z2 = texture2D(uSoZ, mat2(0.6, 0.8, -0.8, 0.6) * vSoW * 0.83), z3 = texture2D(uSoZ, mat2(-0.28, 0.96, -0.96, -0.28) * vSoW * 0.23);
-            float h = zz.a * 0.4 + z2.a * 0.36 + z3.a * 0.24, w = q * 11.0 + (nB.r - 0.5) * 5.0 + (nC.g - 0.5) * 1.6, r = sin(w) * smoothstep(0.62, 0.36, nB.b * 0.6 + nC.b * 0.4);
-            float st = smoothstep(0.24, 0.62, h), s = a * 1.5 + h - 0.72 + no * 0.9;
-            vec3 g = mix(vec3(0.5, 0.41, 0.28), mix(vec3(0.92, 0.8, 0.6), vec3(0.98, 0.94, 0.85), smoothstep(0.42, 0.6, z2.a * 0.5 + zz.a * 0.5)), 0.22 + 0.78 * st);
-            g = mix(g, zz.rgb * vec3(1.62, 1.48, 1.22), smoothstep(0.54, 0.78, nC.r * 0.6 + nB.g * 0.4) * 0.65) + 0.16 * smoothstep(0.72, 0.86, max(zz.a, z2.a));
-            diffuseColor = vec4(g * diffuse * vColor.r * (0.95 + 0.1 * r) * (0.82 + 0.36 * nC.b), smoothstep(-0.06, 0.1, s) * smoothstep(0.0, 0.05, a));
-          }
-          if (uSoM > 0.002) {   // (in the rain: as the ground; the gravel's stones deeper and glistening)
-            ${soLuza}
-            float lu = k < 0.5 ? smoothstep(0.62, 0.67, nC.b * 0.5 + nB.g * 0.3 + a * 0.2 + (0.3 - zz.a) * 0.25) * smoothstep(0.45, 0.8, a) * uSoM : 0.0;
-            diffuseColor.rgb = mix(diffuseColor.rgb * mix(vec3(1.0), k < 0.5 ? vec3(0.56, 0.53, 0.5) : vec3(0.68, 0.66, 0.63), uSoM), vec3(0.1, 0.09, 0.07), lu * 0.75);
-            totalEmissiveRadiance += soNe * soFr * (lu * 2.6 + uSoM * (k < 0.5 ? 0.18 : 0.5 * zz.a));
-          }
-        }`);
+        mat.onBeforeCompile = (sh) => soWorld(sh, SO_MEH(niz));
         mat.customProgramCacheKey = () => niz ? 'soSoft0' : 'soSoft4';
         for (const g of map.values()) { if (g instanceof RB && g.empty) continue; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.renderOrder = 1; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'rob'; m.userData.rob = m.userData.lj = true; root.add(m); }
       },
@@ -611,7 +554,7 @@
       sop(15, 28, 70, 13, 21, 96, mix([50, 80, 36], [112, 142, 66]));
     });
     cell(7, () => { sop(18, 28, 64, 4, 8, 72, mix([60, 82, 42], [120, 134, 80])); for (let k = 0; k < 11; k++) { const bx = 64 + (r() - 0.5) * 50, [a, b] = blade(bx, (bx - 64) * 0.8 + (r() - 0.5) * 34, 70 + r() * 44, 4, 'rgb(98,110,68)'); el(a, b + 2, 6.5, 5.5, 0, 'rgb(148,74,146)'); el(a, b - 1, 4.5, 2.8, 0, 'rgb(190,116,186)'); } });
-    const t = new THREE.CanvasTexture(c); soLah(t, 4); return t;
+    const t = new THREE.CanvasTexture(c); soLah(t); return t;
   }
   function soKarte() {   // one merged mesh per 128 m; a plant: two crossed cards leaning outwards (8 vertices), lit as the ground is
     const ch = new Map();
@@ -685,7 +628,7 @@
         const d = Math.min(bar[i] - 0.2, e - 0.25 + h1 * h1 * 1.6), al = (h2 - 0.4) * 0.8, x = x0 + T.nx[i] * side * d + T.tx[i] * al, z = z0 + T.nz[i] * side * d + T.tz[i] * al; sop(x, z, 0.5 + 0.34 * g, T.hy[i] + o.vergeAt(i, side, d));
       }
     }
-    const go = API.LOD ? API.LOD.dens : 1;   // the stream's banks: tussocks of sedge over the water's edge, reed in clumps on the lip, seeding and rank grass out into the meadow, mud showing between
+    const go = 0.6;   // the stream's banks: tussocks of sedge over the water's edge, reed in clumps on the lip, seeding and rank grass out into the meadow, mud showing between
     for (const { x, z, rot, b } of API.soJambori || []) {   // under a lattice pylon, where the mower does not reach: tall seeding grass, docks, knapweed
       const c = Math.cos(rot), s = Math.sin(rot), r = b + 0.5, m = Math.round(r * r * 4 * 2.4 * go);
       for (let q = 0; q < m; q++) {
@@ -726,10 +669,10 @@
      to its own distance and sinks into the ground beyond it, so a mesh draws only as many as its distance from the camera asks for */
   function soSopi(root, S, gMat, tex) {
     const T = API.T, N = T.N, o = S.o, r = rng(5881), KB = soKerb(T), W = soWear(T), E = [-1, 1].map(sd => soPesekRob(T, sd)), av = (gMat.map && gMat.map.avgCol) || [0.35, 0.49, 0.22], vg = API.rbLook.sosnova.vg;
-    const LD = API.LOD || { tier: 2, dens: 1 }, dens = LD.dens, r0 = [13, 24, 30][LD.tier], r1 = [26, 56, 68][LD.tier], CE = LD.tier ? 32 : 64, ch = new Map(), B = (v) => clamp(Math.round(v * 255), 0, 255);
+    const dens = 0.55, r0 = 12, r1 = 24, CE = 64, ch = new Map(), B = (v) => clamp(Math.round(v * 255), 0, 255);
     const free = (x, z, m) => !(API.soAsfalt && API.soAsfalt(x, z, m)) && !o.naCesti(x, z, m);
     const put = (x, y, z, w, h, vc, tall) => {
-      const koR = soNiz() ? 0.75 : 0.55, t = soTon(x, z, vc, av), gz = soGozdV(x, z), ko = tall ? soGozdV(x, z, true) : 0; if (r() < t[5] * 0.8 || r() < gz * 0.8 || r() < ko * koR) return; if (ko > 0.3) { h *= 1 - 0.62 * ko; w *= 1 - 0.3 * ko; tall = false; }
+      const koR = 0.75, t = soTon(x, z, vc, av), gz = soGozdV(x, z), ko = tall ? soGozdV(x, z, true) : 0; if (r() < t[5] * 0.8 || r() < gz * 0.8 || r() < ko * koR) return; if (ko > 0.3) { h *= 1 - 0.62 * ko; w *= 1 - 0.3 * ko; tall = false; }
       const c = r(), dry = Math.max(sstep(-0.1, 0.55, t[4] + (r() - 0.5) * 1.1) * 0.8, ko * 0.62), f = 1.3 * (0.8 + 0.4 * r()) * (1 - 0.3 * gz) * (1 - 0.3 * dry), L = t[3], cell = dry > 0.42 ? (tall && c < 0.4 ? 2 : 0) : tall && c < 0.22 ? 2 : c < 0.8 ? 1 : 5;
       const key = Math.floor(x / CE) + ',' + Math.floor(z / CE); let q = ch.get(key); if (!q) ch.set(key, q = { p: [], b: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] });
       q.p.push(x, y, z); q.b.push(B(lerp(t[0], L * 1.4, dry) * f), B(lerp(t[1], L * 1.24, dry) * f), B(lerp(t[2], L * 0.78, dry) * f), cell, B(r()), B(w / 1.2), B(h / 1.2), 0);
@@ -767,7 +710,7 @@
         .replace('#include <map_fragment>', 'vec4 soT = texture2D(map, vUv); diffuseColor *= vec4(vSoC * soT.rgb / max(soT.a, 0.05), min(1.0, soT.a * (1.0 + vSoD * 0.03)));')
         .replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront').replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront');
     };
-    m.customProgramCacheKey = () => 'soSopi' + LD.tier;
+    m.customProgramCacheKey = () => 'soSopi0';
     for (const q of ch.values()) {
       const n = q.p.length / 3, R = Array.from({ length: n }, (v, k) => k); for (let k = n - 1; k > 0; k--) { const j = Math.floor(r() * (k + 1)), t = R[k]; R[k] = R[j]; R[j] = t; }
       const p = new Float32Array(n * 3), c = new Uint8Array(n * 4), d = new Uint8Array(n * 4);
@@ -783,7 +726,7 @@
      young pine (orange), birch, oak. A crown: bunches of leaves on its boughs' ends, cards which turn to the camera (and to the sun in the shadow pass) and are lit by the crown's round shape */
   API.soTeks = () => ({ noise: soNoise, zemlja: soZemlja, mok: SO_MOK, luza: soLuza }); API.soPn = soPn;   // (js/world-sosnova-obcestje.js: the asphalt beside the circuit)
   function soListTex() {
-    const C = 256, q = API.LOD && API.LOD.tier === 0 ? 0.5 : 1, c = document.createElement('canvas'), r = rng(5893); c.width = c.height = 1024 * q; const x = c.getContext('2d');
+    const C = 256, q = 0.5, c = document.createElement('canvas'), r = rng(5893); c.width = c.height = 1024 * q; const x = c.getContext('2d');
     const col = (a, b, t) => { t = clamp(t, 0, 1); return `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * t)).join(',')})`; };
     const cell = (k, f) => { x.save(); x.scale(q, q); x.beginPath(); x.rect((k % 4) * C, (k >> 2) * C, C, C); x.clip(); x.translate((k % 4) * C, (k >> 2) * C); f(); x.restore(); };
     const list = (a, b, l, w, rot, st) => { const c = Math.cos(rot) * l / 2, s = Math.sin(rot) * l / 2, u = -Math.sin(rot) * w, v = Math.cos(rot) * w; x.fillStyle = st; x.beginPath(); x.moveTo(a - c, b - s); x.quadraticCurveTo(a + u, b + v, a + c, b + s); x.quadraticCurveTo(a - u, b - v, a - c, b - s); x.fill(); };
@@ -822,9 +765,9 @@
     cell(12, () => plo('rgb(48,39,33)', 170, 11, 25, [94, 78, 66], [150, 130, 112])); cell(13, () => plo('rgb(126,76,48)', 150, 12, 18, [140, 86, 54], [204, 144, 96]));
     cell(14, () => { plo('rgb(206,202,192)', 60, 20, 16, [196, 191, 180], [232, 229, 220]); for (let k = 0; k < 46; k++) { const a = r() * C, b = r() * C, w = 8 + r() * r() * 58; x.fillStyle = col([44, 40, 38], [120, 112, 104], r()); x.beginPath(); x.ellipse(a, b, w, 1.6 + r() * 4, (r() - 0.5) * 0.1, 0, TAU); x.fill(); } });
     cell(15, () => { x.fillStyle = 'rgb(52,45,38)'; x.fillRect(0, 0, C, C); for (let k = 0; k < 74; k++) { const a = r() * C; let b = -20; x.strokeStyle = col([86, 76, 64], [140, 128, 110], r()); x.lineWidth = 5 + r() * 6; x.beginPath(); x.moveTo(a, b); for (let e = 0; e < 7; e++) { b += 24 + r() * 26; x.lineTo(a + (r() - 0.5) * 16, b); } x.stroke(); } });
-    const t = new THREE.CanvasTexture(c); soLah(t, 4); return t;
+    const t = new THREE.CanvasTexture(c); soLah(t); return t;
   }
-  class SoKr {   // (indexed; aK: a leaf card's corner from its middle, in the view's plane; L: [near | both | far | far, and without a shadow on NIZKA])
+  class SoKr {   // (indexed; aK: a leaf card's corner from its middle, in the view's plane; L: [near | both | far | far, and without a shadow])
     constructor() { this.P = []; this.N = []; this.C = []; this.U = []; this.K = []; this.L = [[], [], [], []]; }
     v(x, y, z, a, b, c, col, f, u, v, k, l) { this.P.push(x, y, z); this.N.push(a * 127, b * 127, c * 127); this.C.push(col[0] * f * 180, col[1] * f * 180, col[2] * f * 180); this.U.push(u, v); this.K.push(k, l); }
     list(l, x, y, z, n, col, f, cell, s, rot, m) {
@@ -842,7 +785,7 @@
     }
     lezi(l, Q, col, f, cell) { const i = this.P.length / 3, u0 = (cell & 3) / 4 + 0.003, v0 = 0.753 - (cell >> 2) / 4; Q.forEach((p, k) => this.v(p[0], p[1], p[2], 0, 1, 0, col, f, u0 + (k === 1 || k === 2 ? 0.244 : 0), v0 + (k > 1 ? 0.244 : 0), 0, 0)); this.L[l].push(i, i + 1, i + 2, i, i + 2, i + 3); }
     mesh(mat, dep, R) {
-      const g = new THREE.BufferGeometry(), [J, B, F, F2] = this.L, n = this.P.length / 3, I = J.concat(B, F, F2), se = B.length + F.length + (soNiz() ? 0 : F2.length), U = Uint8Array.from(this.C, (v) => clamp(v, 0, 255));
+      const g = new THREE.BufferGeometry(), [J, B, F, F2] = this.L, n = this.P.length / 3, I = J.concat(B, F, F2), se = B.length + F.length, U = Uint8Array.from(this.C, (v) => clamp(v, 0, 255));
       g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.P), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(this.N), 3, true)); g.setAttribute('color', new THREE.BufferAttribute(U, 3, true));
       g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(this.U), 2)); g.setAttribute('aK', new THREE.BufferAttribute(new Float32Array(this.K), 2)); g.setIndex(new THREE.BufferAttribute(n > 65535 ? new Uint32Array(I) : new Uint16Array(I), 1));
       g.computeBoundingSphere(); g.boundingSphere.radius += 2; const m = new THREE.Mesh(g, mat), C = g.boundingSphere, set = (near) => g.setDrawRange(near ? 0 : J.length, near ? J.length + B.length : B.length + F.length + F2.length), sen = () => g.setDrawRange(J.length, se);
@@ -852,22 +795,22 @@
     }
   }
   function soDrevesa(root, S, D) {
-    const T = API.T, o = S.o, tier = API.LOD ? API.LOD.tier : 2, q = [0.5, 0.75, 1][tier], ss = [1.3, 1.12, 1][tier], R1 = [16, 52, 90][tier], r = rng(5897), ch = new Map(), UP = [0, 1, 0], W1 = [1, 1, 1];
+    const T = API.T, o = S.o, q = 0.5, ss = 1.3, R1 = 16, r = rng(5897), ch = new Map(), UP = [0, 1, 0], W1 = [1, 1, 1];
     const at = (x, z) => { const k = Math.floor(x / 64) + ',' + Math.floor(z / 64); let g = ch.get(k); if (!g) ch.set(k, g = new SoKr()); return g; }, rr = (a, b) => a + r() * (b - a);
     const nrm = (x, y, z) => { const d = Math.hypot(x, y, z) || 1; return [x / d, y / d, z / d]; };
     const free = (x, z, m, b) => { const nn = nrNear(x, z); return !(nn.i >= 0 && nn.dd < b) && !o.excluded(x, z) && !(API.soAsfalt && API.soAsfalt(x, z, m)) && !o.naCesti(x, z, m) && soRivDist(x, z) > 1.3; };
     // a lobe of a crown: cards about its shell, more of them above; O: the crown's middle
-    let nk = 0, dal = false;   // (NIZKA: every second lobe casts the shadow, and only within 45 m of the road)
+    let nk = 0, dal = false;   // (every third lobe casts the shadow, and only within 32 m of the road)
     const kep = (g, c, a, b, n, s, cell, col, O, f0, rot) => {
       const put = (l, k, m, sz) => { const t = k * 2.4 + r() * 0.9, y = 1 - 1.62 * (k + 0.5) / m, h = Math.sqrt(Math.max(0, 1 - y * y)), e = rr(0.62, 0.98), dx = Math.cos(t) * h, dz = Math.sin(t) * h, X = c[0] + dx * a * e, Y = c[1] + y * b * e, Z = c[2] + dz * a * e;
         const v = nrm(X - O[0], (Y - O[1]) * 0.9, Z - O[2]); g.list(l, X, Y, Z, nrm(dx * 0.55 + v[0] * 0.6, y * 0.55 + v[1] * 0.6 + 0.4, dz * 0.55 + v[2] * 0.6), col, f0 * (0.6 + 0.24 * (y + 0.62) + 0.14 * h) * rr(0.9, 1.1), cell + (r() < 0.5 ? 1 : 0), sz * rr(0.85, 1.15), (r() - 0.5) * rot, r() < 0.5 ? 1 : -1); };
-      const m = Math.max(3, Math.round(n * q)); for (let k = 0; k < m; k++) put(0, k, m, s * ss); const e = tier ? Math.max(2, Math.round(n * 0.28)) : 1; for (let k = 0; k < e; k++) put(k || (!tier && (dal || (nk++ & 1))) ? 3 : 2, k, e, s * (tier ? 1.65 : 1.95));
+      const m = Math.max(3, Math.round(n * q)); for (let k = 0; k < m; k++) put(0, k, m, s * ss); put(dal || nk++ % 3 ? 3 : 2, 0, 1, s * 1.95);
     };
     // a stem: h high from its foot, bent a little; returns the point at a share of its height
     const deb = (g, x, y, z, h, ra, top, bark, col, near) => {
       const bx = rr(-0.05, 0.05) * h, bz = rr(-0.05, 0.05) * h, p = (t) => [x + bx * t * t, y - 0.12 + (h + 0.12) * t, z + bz * t * t], rad = (t) => ra * (1 - 0.74 * t) * (t < 0.03 ? 1.4 : 1), n = Math.max(2, Math.min(9, Math.round(h * top / 2.4))), c = (t) => (typeof bark === 'function' ? bark(t) : bark);
       for (let k = 0; k < n; k++) { const a = k * top / n, b = (k + 1) * top / n; g.les(0, p(a), p(b), rad(k ? a : 0), rad(b), near, c((a + b) / 2), col, k ? 0.95 : 0.6, 0.95, k % 2, 1 - k % 2); }
-      const m = top * 0.5, l2 = !tier && dal ? 3 : 2; g.les(l2, p(0), p(m), rad(0.02), rad(m), 3, c(m / 2), col, 0.75, 0.95, 0, 1); g.les(l2, p(m), p(top), rad(m), rad(top), 3, c(m + top / 4), col, 0.95, 0.95, 1, 0); return [p, rad];
+      const m = top * 0.5, l2 = dal ? 3 : 2; g.les(l2, p(0), p(m), rad(0.02), rad(m), 3, c(m / 2), col, 0.75, 0.95, 0, 1); g.les(l2, p(m), p(top), rad(m), rad(top), 3, c(m + top / 4), col, 0.95, 0.95, 1, 0); return [p, rad];
     };
     const veja = (g, A, B, ra, bark, col) => g.les(0, A, B, ra, ra * 0.4, 3, bark, col, 0.85, 0.75, 0, 0.8);
     const bor = (g, x, y, z, h, R) => {
@@ -897,14 +840,14 @@
       const c = rr(0.85, 1.08), col = [c * rr(0.92, 1.12), c, c * rr(0.82, 1)], n = h > 1.6 ? 11 : 7, w = h * rr(0.5, 0.7), O = [x, y + h * 0.3, z];
       kep(g, [x, y + h * 0.5, z], w, h * 0.44, n, h * 0.33, 6, col, O, 1, 1.4); g.list(1, x, y + h * 0.3, z, UP, col, 0.42, 6, h * 0.36, 0, 1);
     };
-    const tree = (x, z, sp, h, wid) => { dal = nrDist(x, z) > 45; const y = nrGround(x, z), g = at(x, z); if (h < 3.2) grm(g, x, y, z, Math.max(1.5, h)); else (sp === 0 ? bor : sp === 1 ? breza : hrast)(g, x, y, z, h, wid * SO_WOODS.cr[sp]); };
+    const tree = (x, z, sp, h, wid) => { dal = nrDist(x, z) > 32; const y = nrGround(x, z), g = at(x, z); if (h < 3.2) grm(g, x, y, z, Math.max(1.5, h)); else (sp === 0 ? bor : sp === 1 ? breza : hrast)(g, x, y, z, h, wid * SO_WOODS.cr[sp]); };
     for (const [x, z, sp, h, wid] of D) tree(x, z, sp, h, wid);
     const tla = (g, x, z, s, cell, col, f) => { const y = nrGround(x, z); g.list(0, x, y + s * 0.82, z, UP, col, f, cell, s, (r() - 0.5) * 0.24, r() < 0.5 ? 1 : -1); };
-    for (let j = 0; j < 62; j++) for (let i = 0; i < 78; i++) {   // what stands and lies between (NIZKA: only where the edge does not hide it): thinner trees, bushes at the edge, ferns, bilberries, dead wood
+    for (let j = 0; j < 62; j++) for (let i = 0; i < 78; i++) {   // what stands and lies between (only where the edge does not hide it): thinner trees, bushes at the edge, ferns, bilberries, dead wood
       const cx = i * 10 - 445, cz = j * 10 - 405, v = soCanopy(cx, cz); if (v < 2) continue; const dr = nrDist(cx, cz); if (dr > 130) continue;
       const rob = [[-10, 0], [10, 0], [0, -10], [0, 10]].some(([a, b]) => soCanopy(cx + a, cz + b) < 2), P = () => [cx + rr(-5.5, 5.5), cz + rr(-5.5, 5.5)];
-      if (v >= 8 && (tier || (dr < 60 && rob))) for (let k = tier ? 0 : 1; k < 2; k++) { const [x, z] = P(); if (free(x, z, 1, 1.6)) { const h = v * rr(0.5, 0.84), b = r() < 0.45 ? 1 : 0; tree(x, z, b, h, h * (b ? 0.5 : 0.52)); } }
-      for (let k = 0, n = rob ? (v < 8 ? 3 : 4) : tier || dr < 25 ? (v < 8 ? 2 : 1) : 0; k < n; k++) { const [x, z] = P(); if (free(x, z, 1, 1.4)) grm(at(x, z), x, nrGround(x, z), z, rr(0.8, v < 4 ? 1.7 : 2.6)); }
+      if (v >= 8 && dr < 60 && rob) { const [x, z] = P(); if (free(x, z, 1, 1.6)) { const h = v * rr(0.5, 0.84), b = r() < 0.45 ? 1 : 0; tree(x, z, b, h, h * (b ? 0.5 : 0.52)); } }
+      for (let k = 0, n = rob ? (v < 8 ? 3 : 4) : dr < 25 ? (v < 8 ? 2 : 1) : 0; k < n; k++) { const [x, z] = P(); if (free(x, z, 1, 1.4)) grm(at(x, z), x, nrGround(x, z), z, rr(0.8, v < 4 ? 1.7 : 2.6)); }
       if (dr < 75) for (let k = 0, n = Math.round((v < 6 ? 5 : 11) * q); k < n; k++) { const [x, z] = P(), b = soGruce(x, z, 7, 95); if (free(x, z, 0.5, 0.8)) tla(at(x, z), x, z, b > 0.55 ? rr(0.3, 0.5) : rr(0.2, 0.34), b > 0.55 ? 9 : 10, [rr(0.8, 1.02), rr(0.86, 1), rr(0.72, 0.95)], 0.86); }
       if (v >= 8 && dr < 90) {
         if (r() < 0.55) { const [x, z] = P(), a = r() * TAU, l = rr(1.6, 5), X = x + Math.cos(a) * l, Z = z + Math.sin(a) * l, b = r() < 0.4 ? 14 : 12, w = rr(0.06, 0.16); if (free(x, z, 0.6, 1) && free(X, Z, 0.6, 1)) at(x, z).les(0, [x, nrGround(x, z) + w * 0.7, z], [X, nrGround(X, Z) + w * 0.6, Z], w, w * 0.6, 5, b, [0.86, 0.84, 0.8], 0.9, 0.9, 0, 1); }   // (a fallen stem)
@@ -918,7 +861,7 @@
       if (![[-10, 0], [10, 0], [0, -10], [0, 10]].some(([a, b]) => soCanopy(cx + a, cz + b) < 2)) continue;
       for (let k = 0; k < 5; k++) {
         const X = cx + V(-11, 11), Z = cz + V(-11, 11), m = Math.round(V(10, 22) * q), R = V(0.8, 2.3), t = V(0.9, 1.08), w = soGozdV(X, Z); if (w > 0.45 || w < 0.01) continue;
-        for (let e = 0; e < m; e++) { const a = e * 2.4 + r3(), d = Math.sqrt((e + 0.5) / m) * R, x = X + Math.cos(a) * d, z = Z + Math.sin(a) * d, s = V(0.22, 0.36) * (tier ? 1 : 1.25), g = r3() < 0.22;   // (some of it out of flower)
+        for (let e = 0; e < m; e++) { const a = e * 2.4 + r3(), d = Math.sqrt((e + 0.5) / m) * R, x = X + Math.cos(a) * d, z = Z + Math.sin(a) * d, s = V(0.22, 0.36) * 1.25, g = r3() < 0.22;   // (some of it out of flower)
           if (!free(x, z, 0.5, 0.9)) continue; at(x, z).list(0, x, nrGround(x, z) + s * 0.8, z, UP, g ? [0.86, 0.8, 0.8] : [1.38 * t, V(0.62, 0.74), 1.41 * t], 1, 10, s, V(-0.12, 0.12), r3() < 0.5 ? 1 : -1); }
       }
     }
@@ -1012,7 +955,7 @@
   // a kerb does not end square: its last row laid down to the road and the soil
   const soKonec = (T) => T._soKonec || (T._soKonec = soKerb(T).map(K => K.map((v, i) => v && (!K[(i + 1) % T.N] || !K[(i + T.N - 1) % T.N]) ? 1 : 0)));
   function soRobniki(root, S) {
-    const T = API.T, E = soKonec(T), niz = soNiz(), lok = (m, key, frag, f0) => { if (m.userData.so) return; m.userData.so = 1; m.onBeforeCompile = (sh) => soWorld(sh, niz ? f0 : frag); m.customProgramCacheKey = () => niz ? key + '0' : key; m.needsUpdate = true; };
+    const T = API.T, E = soKonec(T), lok = (m, key, frag) => { if (m.userData.so) return; m.userData.so = 1; m.onBeforeCompile = (sh) => soWorld(sh, frag); m.customProgramCacheKey = () => key + '0'; m.needsUpdate = true; };
     const kd = [], K = root.children, OFF = [-0.02, 0.14, T.curbW - 0.12, T.curbW + 0.02], Y = [0.032, 0.036, 0.034, -0.03];
     for (const h of [0, 1]) for (let i = 0; i < T.N; i++) if (E[h][i]) kd.push([i, h ? 1 : -1]);
     let crte = null;
@@ -1020,19 +963,6 @@
       if (m === S.out.asphaltMat && !crte) { const n = K[q + 1]; if (n && n.isMesh && n.material && !n.material.map && n.material.vertexColors) crte = n.material; }
       if (!m.map || !m.map.userData || !m.map.userData.soRobnik) continue;
       lok(m, 'soRobnik', `{
-        float soL = vUv.y * 8.0, soK = floor(soL), soU = vUv.x;
-        vec4 nA = texture2D(uSoN, vSoW * 0.031), nB = texture2D(uSoN, vSoW * 0.21 + nA.rg * 0.15), nC = texture2D(uSoN, vSoW * 1.07), zz = texture2D(uSoZ, vSoW * 0.476);
-        float h1 = fract(sin(soK * 12.9898) * 4375.85), h2 = fract(sin(soK * 78.233) * 1254.31), nS = texture2D(uSoN, vec2(soU * 0.42 + nA.b * 0.2, vUv.y * 0.31)).r, nT = texture2D(uSoN, vec2(soU * 1.3, vUv.y * 0.73)).g;
-        vec3 c = diffuseColor.rgb * (0.92 + 0.2 * h1);
-        c = mix(c, vec3(dot(c, vec3(0.3, 0.55, 0.15))) * vec3(1.1, 1.0, 0.92), 0.04 + 0.26 * h2 * nA.r);   // (faded, one block more than the next)
-        c *= mix(vec3(1.0), vec3(0.72, 0.68, 0.6), smoothstep(0.48, 0.82, nB.b * 0.7 + nC.g * 0.3) * 0.5);   // (dirt)
-        c = mix(c, vec3(0.105, 0.1, 0.098), 0.62 * smoothstep(0.85, 0.1, soU) * smoothstep(0.47, 0.74, nS * 0.56 + nT * 0.26 + (nA.g - 0.5) * 0.7 + 0.08));   // (rubber: along the road)
-        c = mix(c, vec3(0.16, 0.145, 0.125), 0.7 * smoothstep(0.075, 0.0, soU));
-        float ze = smoothstep(0.74, 1.04, soU + (nB.r - 0.5) * 0.7 + (nC.r - 0.5) * 0.22);
-        c = mix(c, zz.rgb * vec3(0.98, 0.86, 0.66), ze * 0.86);
-        c = mix(c, vec3(0.2, 0.24, 0.1) * (0.7 + 0.6 * nC.b), smoothstep(0.62, 0.8, nB.g + (soU - 0.8) * 0.5) * smoothstep(0.35, 0.8, soU) * 0.62);
-        diffuseColor.rgb = c;
-      }`, `{   // (NIZKA: one noise)
         float soU = vUv.x, h1 = fract(sin(floor(vUv.y * 8.0) * 12.9898) * 4375.85); vec4 nB = texture2D(uSoN, vSoW * 0.16);
         vec3 c = diffuseColor.rgb * (0.92 + 0.2 * h1); c = mix(c, vec3(dot(c, vec3(0.3, 0.55, 0.15))) * vec3(1.1, 1.0, 0.92), 0.04 + 0.13 * h1);
         c *= mix(vec3(1.0), vec3(0.72, 0.68, 0.6), smoothstep(0.48, 0.82, nB.b) * 0.5);
@@ -1048,29 +978,19 @@
     }
     // the white lines: worn through to the asphalt, soiled
     if (crte) lok(crte, 'soCrte', `{
-      vec4 nA = texture2D(uSoN, vSoW * 0.027), nB = texture2D(uSoN, vSoW * 0.31 + nA.rg * 0.2), nC = texture2D(uSoN, vSoW * 1.9);
-      float w = smoothstep(0.47, 0.62, nA.r * 0.3 + nB.g * 0.36 + nC.b * 0.34 + 0.02) * 0.8;
-      diffuseColor.rgb = mix(diffuseColor.rgb * vec3(0.92, 0.9, 0.85) * (0.78 + 0.3 * nB.b), vec3(0.4, 0.39, 0.375) * (0.74 + 0.5 * nC.r), w);
-    }`, `{
       vec4 nB = texture2D(uSoN, vSoW * 0.31);
       diffuseColor.rgb = mix(diffuseColor.rgb * vec3(0.92, 0.9, 0.85) * (0.78 + 0.3 * nB.b), vec3(0.4, 0.39, 0.375) * (0.74 + 0.5 * nB.r), smoothstep(0.47, 0.62, nB.g + 0.02) * 0.8);
     }`);
     // the asphalt: no longer one blue-grey. Aged and bleached in broad patches, darker where the binder shows, dust and sand carried on in spots, a grain
     // up close (an assumption, as the kerbs' wear); the rubber and the cracks are drawn over it by the shared layers
     if (S.out.asphaltMat) lok(S.out.asphaltMat, 'soCesta', `{
-      vec4 nA = texture2D(uSoN, vSoW * 0.0083), nB = texture2D(uSoN, vSoW * 0.047 + nA.rg * 0.3), nC = texture2D(uSoN, vSoW * 0.61 + nB.gb * 0.1);
-      float st = nA.r * 0.55 + nB.g * 0.45, pr = smoothstep(0.52, 0.74, nB.b * 0.55 + nA.g * 0.3 + nC.r * 0.15), bl = 1.0 - smoothstep(18.0, 70.0, vSoD);
-      diffuseColor.rgb *= mix(vec3(0.95, 0.95, 0.96), vec3(1.14, 1.115, 1.06), smoothstep(0.28, 0.72, st));
-      diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.22, 1.14, 0.99), pr * 0.4 * (1.0 - 0.8 * uSoM));
-      diffuseColor.rgb *= 1.0 + (nC.g - 0.5) * 0.34 * bl;
-    }`, `{
       vec4 nB = texture2D(uSoN, vSoW * 0.023);
       diffuseColor.rgb *= mix(vec3(0.95, 0.95, 0.96), vec3(1.14, 1.115, 1.06), smoothstep(0.28, 0.72, nB.r)) * mix(vec3(1.0), vec3(1.22, 1.14, 0.99), smoothstep(0.52, 0.74, nB.b) * 0.4 * (1.0 - 0.8 * uSoM));
     }`);
   }
   API.soObris = (P) => { if (soSoil && API.T === soSoil.T) soSoil.soft.obris(P); };   // (asked by js/world-sosnova-stavbe.js while the scenery is built)
   function soAfter({ root, gMat }) {   // (after the terrain, the verges and every roadside layer)
-    if (soNiz()) root.traverse(m => { if (m.isMesh && m.material === gMat) m.renderOrder = 1; });   // (NIZKA: the ground after all that hides it)
+    root.traverse(m => { if (m.isMesh && m.material === gMat) m.renderOrder = 1; });   // (the ground after all that hides it)
     const B = API.chaseBt; if (B) for (const k of ['mehka', 'snop', 'bush']) if (B[k] && B[k].so) B[k] = null; const S = soSoil, Gz = soGozd; soSoil = soGozd = null; if (!S) return;
     ownRnd(() => { soGozdFill(S.o.naCesti); if (Gz && Gz.T === API.T) soDrevesa(root, S, Gz.D); for (const n of API.soJambori || []) soNoga(n, (P) => S.soft.obris(P)); soSenceOgraj(S.soft, S.o.vergeAt, S.out.barKind); S.soft.done(root, gMat); const g = soTravaTex(); S.out.ownTex.push(g); soRob(S.tr, S.o); S.tr.done(root, g); soSopi(root, S, gMat, g); soRobniki(root, S); if (API.soOgraje) API.soOgraje({ root, out: S.out, vergeAt: S.o.vergeAt }); });
   }

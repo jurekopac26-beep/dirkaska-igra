@@ -148,7 +148,7 @@
       d[p + 1] = Math.max(d[p + 1], z * 215); d[p + 3] = 255;
     }
     g.setTransform(1, 0, 0, 1, 0, 0); g.putImageData(D, 0, 0);
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; A.soLah(t, 8); return t;
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; A.soLah(t); return t;
   }
   // how far in from the edge of the asphalt a place is: 1 m a pixel over 780 x 620 m (the frame of the woods' mask), 128 = the edge, 32 a metre.
   // SH: outlines, RO: roads (each a list of [x, z, half width, x, z, half width]). Where two shapes meet there is no edge between them
@@ -169,36 +169,8 @@
     const d = new Uint8Array(W * H); for (let p = 0; p < d.length; p++) d[p] = Math.max(0, Math.min(255, 128 + 32 * (a1[p] + Math.max(0, 1 + a2[p]))));
     const t = new THREE.DataTexture(d, W, H, THREE.LuminanceFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; return t;
   }
+  /* the lanes, their joints and cracks, the repairs, the dust and the ragged edge, of one noise and the one picture of cracks */
   const SO_ASF = `
-    vec4 nA = texture2D(uSoN, vSoW * 0.0079), nB = texture2D(uSoN, vSoW * 0.034 + nA.gb * 0.3), nC = texture2D(uSoN, vSoW * 0.15 + nB.rg * 0.12), nD = texture2D(uSoN, vSoW * 0.83);
-    float soF = step(3000.0, vSoQ.x), soE = 9.0;
-  #ifdef SO_ROB
-    vec2 soP = vSoW * vec2(0.00128205, 0.00161290) + vec2(0.576923, 0.661290), soB = abs(soP - 0.5);
-    if (max(soB.x, soB.y) < 0.4985) soE = texture2D(uSoR, soP).r * 7.96875 - 4.0 - (0.05 + 0.75 * nB.g * nB.g + 0.3 * nC.r + 0.12 * nD.g) * (1.0 - 0.8 * soF);
-    if (soE < 0.0) discard;
-  #endif
-    float li = floor(vSoQ.x / 3.75), fx = fract(vSoQ.x / 3.75), h1 = soH(li, 1.7), lb = vSoQ.y / 15.0 + soH(li, 5.3) * 7.0, lj = floor(lb), h3 = soH(li, lj + 0.5), h4 = soH(lj + 3.3, li), h5 = fract(h3 * 17.31 + h4 * 5.7);
-    float age = clamp(0.4 + 2.0 * (nA.r - 0.46) + 0.8 * (nB.b - 0.5), 0.0, 1.0) * (1.0 - 0.7 * soF), px = 0.004 + vSoD * 0.0022;
-    vec4 cr = SO_T(uSoA, vec2((floor(h1 * 3.999) + fx) * 0.25, lb), vSoQ / 15.0);
-    float y15 = fract(lb) * 15.0, p0 = 0.8 + h4 * 7.0, wx = min(fx, 1.0 - fx) * 3.75, hw = h5 < 0.55 ? 1.87 : 0.55 + 0.45 * h4;   // a repair in this piece of the lane: all its width or a trench
-    float ins = min(min(y15 - p0, p0 + 1.6 + h5 * 5.0 - y15), hw - abs((fx - 0.5) * 3.75 - (h5 < 0.55 ? 0.0 : (h4 - 0.5) * 1.5))), has = step(h3, 0.17 * (1.0 - 0.5 * soF));
-    float pt = has * smoothstep(-px, px, ins), se = has * (1.0 - smoothstep(0.028, 0.028 + 2.0 * px, abs(ins)));
-    vec3 c0 = diffuseColor.rgb, c = c0 * (0.9 + 0.26 * h1) * (1.0 + 1.05 * (cr.r - 0.5));
-    float du = smoothstep(0.40, 0.68, nB.r * 0.55 + nA.b * 0.45);   // bleached and dusty
-    c *= mix(vec3(0.94, 0.94, 0.95), vec3(1.2, 1.16, 1.07), du);
-    c = mix(c, c0 * vec3(0.72, 0.73, 0.76) * (0.86 + 0.42 * fract(h5 * 9.7)) * (1.0 + 0.8 * (cr.r - 0.5)) * mix(1.0, 1.1, du), pt);
-    c *= 1.0 - 0.66 * min(1.0, cr.g * (0.16 + 0.94 * age)) * (1.0 - pt);
-    c = mix(c, c0 * vec3(0.27, 0.27, 0.30), 0.9 * max(cr.b * (1.0 - pt) * smoothstep(0.3, 0.5, age), 0.62 * se));
-    float wd = smoothstep(0.46, 0.62, nB.b * 0.5 + nC.g * 0.5) * smoothstep(0.1, 0.5, age) * (1.0 - pt) * (1.0 - soF);   // weeds and moss in the joints and the open cracks
-    float wm = wd * max(smoothstep(0.09 + px, 0.02, wx - 0.13 * nD.r * nD.r), 0.75 * smoothstep(0.45, 0.8, cr.g * age));
-    c = mix(c, vec3(0.33, 0.37, 0.17) * (0.6 + 0.8 * nD.g), wm);
-    vec4 zz = texture2D(uSoZ, vSoW * 0.476);   // soil blown and washed in along the edge
-    float sd = clamp(1.0 - soE / (0.35 + 2.6 * nB.b * nC.b), 0.0, 1.0), sm = smoothstep(0.42, 0.70, sd + (zz.a - 0.3) * 0.55 + (nD.r - 0.5) * 0.4);
-    c = mix(c * mix(vec3(1.0), vec3(1.16, 1.08, 0.94), sd), zz.rgb * vec3(1.5, 1.36, 1.1) * (0.84 + 0.32 * nC.b), sm);
-    diffuseColor.rgb = c;
-  `;
-  /* NIZKA: the lanes, their joints and cracks, the repairs, the dust and the ragged edge as in SO_ASF, of one noise and the one picture of cracks */
-  const SO_ASF0 = `
     vec4 nB = texture2D(uSoN, vSoW * 0.034);
     float soF = step(3000.0, vSoQ.x), soE = 9.0;
   #ifdef SO_ROB
@@ -219,8 +191,7 @@
     diffuseColor.rgb = mix(c * mix(vec3(1.0), vec3(1.16, 1.08, 0.94), sd), vec3(0.62, 0.48, 0.3) * (0.7 + 0.6 * nB.r), smoothstep(0.42, 0.70, sd));
   `;
   function soAsf(m, tA, tR) {
-    const niz = A.LOD && A.LOD.tier === 0;
-    m.customProgramCacheKey = () => 'soAsf' + (tR ? 1 : 0) + (niz ? 'n' : '');
+    m.customProgramCacheKey = () => 'soAsf' + (tR ? 1 : 0);
     m.onBeforeCompile = (sh) => {
       const t = A.soTeks(); sh.uniforms.uSoN = { value: t.noise }; sh.uniforms.uSoZ = { value: t.zemlja }; sh.uniforms.uSoA = { value: tA }; sh.uniforms.uSoR = { value: tR };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSoQ, vSoW; varying float vSoD;').replace('#include <project_vertex>', '#include <project_vertex>\nvSoQ = uv * 3.0; vSoW = position.xz; vSoD = -mvPosition.z;');
@@ -230,7 +201,7 @@
         #define SO_T(s, p, q) textureGrad(s, p, dFdx(q), dFdy(q))
         #else
         #define SO_T(s, p, q) texture2D(s, p)
-        #endif`).replace('#include <color_fragment>', '#include <color_fragment>\n{' + (niz ? SO_ASF0 : SO_ASF) + '}');
+        #endif`).replace('#include <color_fragment>', '#include <color_fragment>\n{' + SO_ASF + '}');
     };
     return m;
   }
