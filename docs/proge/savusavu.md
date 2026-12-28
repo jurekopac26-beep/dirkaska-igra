@@ -219,3 +219,23 @@ Veja `proge/savusavu-videz6-2712`. Primerjava igre od zgoraj s kompozitom Sentin
   | 3110 m | +2 % | 0 % | +4 % | +6 % | +7 % | +7 % |
 - **Obremenitev** (`tests/browser/perf.test.mjs`): 145 klicev (največ 161), 513 tisoč oglišč (največ 595), enako kot v krogu 5.
 - **Slike** (`main` levo, zdaj desno; dan in dež; primerjava od zgoraj): veja `slike/savusavu-2712`, mapa `krog6`.
+
+### Videz 28. 12. 2026 (krog 7: zadnji pregled desetih najšibkejših mest)
+
+Veja `proge/savusavu-videz7-2712`. Pregled vse proge na 140 m, v suhem in dežju, s kamero za avtom. Potek, višine, širina ceste, fizika in kamere so enaki; spremenjen je samo `js/world-savusavu.js`.
+
+| Šibko mesto | Prej | Zdaj |
+|---|---|---|
+| Morje (2720, 2860, 3240–3300 m) | živo modro z risanimi valovi, oster rob | barva po Sentinel-2, drobno valovanje, ob vodni črti pas blata in peska |
+| Brežina makadamske ceste (1600 m) | gola in temna | porasla z grmi in šopi |
+| Strma brežina (1040 m) | gola | več grmov; najbolj strm del pod cesto v ozadju ostaja gol |
+| Makadamske stranske ceste (60, 200, 1600, 3140 m) | enako svetle, oglat rob | kolesnici, travnat greben na sredini, mehek rob |
+| Prazne trate (1180, 1460, 2020, 2900–3240 m) | skoraj brez rastlin | skupine nizkega grmičevja in šopov |
+| Velike stavbe (60, 340, 480, 2560 m) | gladke stene | ozke police med nadstropji s senco (predpostavka: OSM tega ne pove) |
+| Grmi (1040, 1740, 2900, 3240 m) | enake krogle v vrstah | različno visoki, široki in nesomerni |
+| Mangrove (2860–2900 m) | enobarven blok, oster rob | različni odtenki, nizko grmičevje na robu proti cesti |
+
+- **Barva morja** (R : G : B, linearno): Sentinel-2 iz leta 2021 na sredini zaliva 0,40 : 1 : 0,94 in ob obali 0,60 : 1 : 0,86; mediana 2025–26 0,38 : 1 : 0,97. Igra na sliki pri 3300 m: `main` 0,10 : 1 : 1,81, zdaj 0,34 : 1 : 0,80.
+- **Ostaja**: kratka odbojna ograja pri 1460–1480 m stoji na pobočju stran od ceste (skupno pravilo `railDrop`); kvadratne asfaltne zaplate, nazobčan rob asfalta in skupine gledalcev so skupni gradniki.
+- **Čas sličice** proti `main` 35b6786d: meritev še teče, tabela sledi.
+- **Slike** (`main` levo, zdaj desno; suho in dež): veja `slike/savusavu-2712`, mapa `krog7`.
