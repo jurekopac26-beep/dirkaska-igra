@@ -59,7 +59,7 @@
     const vProf = (i, side) => { const bar = barOf(i, side), e = w, g = (o) => gAt(i, side, o), lift = (o, h) => [o, Math.max(h, g(o) + 0.05)];
       if (onB0[i]) return [[e + sw, -0.02], [bar - 0.45, -0.02], [bar + 0.58, -0.02], [bar + 0.62, -1.3], [bar + 0.68, -1.4]];
       if (g(bar + 0.45) < -2.6) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, g(bar + 0.42) - 0.08], [bar + 1.15, g(bar + 1.15) + 0.03], [bar + 1.9, g(bar + 1.9) + 0.03]];
-      return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, g(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, g(bar + 1.9) + 0.03]]; };
+      return API.sledProf(T, i, side, [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, g(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, g(bar + 1.9) + 0.03]]); };   // (js/world-sled.js: filled as the builder's own)
     const key = (p) => Math.fround(p[0]) + ',' + Math.fround(p[1]) + ',' + Math.fround(p[2]);
     // the old verge (its four bands), the guardrail or the blocks, the posts: every corner the builder may have put on the span's samples
     // (where the barrier stands well out from the road, the inside of a hairpin, the verge's first band stays: the deck there is the verge)
@@ -292,7 +292,8 @@
     // the old face's corners (rows 1 and 2 of the verge's profile) of every sample beside a wall, as the builder makes them
     const rows = (i, side) => { const bar = barOf(i, side);
       if (!onB0[i] && gAt(i, side, bar + 0.45) < -2.6) return [[bar + 0.3, -0.04], [bar + 0.42, gAt(i, side, bar + 0.42) - 0.08]];
-      const o1 = Math.max(w + sw + 0.6, bar - 0.7); return [[o1, Math.max(-0.12, gAt(i, side, o1) + 0.05)], [bar + 0.45, Math.min(-0.42, gAt(i, side, bar + 0.45) - 0.25)]]; };
+      const o1 = Math.max(w + sw + 0.6, bar - 0.7), o3 = bar + 1.15;
+      return API.sledProf(T, i, side, [[w + sw, -0.02], [o1, Math.max(-0.12, gAt(i, side, o1) + 0.05)], [bar + 0.45, Math.min(-0.42, gAt(i, side, bar + 0.45) - 0.25)], [o3, Math.max(-0.3, gAt(i, side, o3) + 0.05)], [bar + 1.9, gAt(i, side, bar + 1.9) + 0.03]]).slice(1, 3); };   // (js/world-sled.js: filled as the builder's own)
     const key = (p) => Math.fround(p[0]) + ',' + Math.fround(p[1]) + ',' + Math.fround(p[2]);
     const face = new Set(); let segs = 0;
     for (const side of [-1, 1]) { const W = isWall[side > 0 ? 1 : 0];

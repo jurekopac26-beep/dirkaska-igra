@@ -158,11 +158,11 @@
    "instances": 16671,
    "props": 62,
    "crowd": 30,
-   "world": "4ea9cfd3",
+   "world": "4d998c57",
    "propsHash": "568e801a",
    "floor": "71243260/7308",
    "groups": {
-    "-:MeshLambertMaterial": "ee8695bb",
+    "-:MeshLambertMaterial": "b3a498ca",
     "-:MeshBasicMaterial": "40b47310",
     "ograje:MeshLambertMaterial": "5bd18f79",
     "poti:MeshLambertMaterial": "c1e62718",
@@ -181,7 +181,7 @@
     "life:MeshLambertMaterial": "37969780",
     "people:MeshLambertMaterial": "3ceba737",
     "umbrellas:MeshLambertMaterial": "80253bfd",
-    "standSteps:MeshLambertMaterial": "14d98c89",
+    "standSteps:MeshLambertMaterial": "5a6d5d62",
     "zaslon-okvir:MeshLambertMaterial": "599a93eb",
     "zaslon-slika:MeshBasicMaterial": "bb4a9af7"
    }
