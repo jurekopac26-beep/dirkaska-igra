@@ -150,6 +150,7 @@ Tretji krog videza: svetloba, sence in drobni detajli na veji `proge/savusavu-vi
 - **Hiše**: ob zidovih bližnjih hiš je pod napuščem do 1,9 m širok obrabljen pas zemlje, vznožek zidu je umazan, pod napuščem je zid temnejši. Okna imajo okvir in odsev neba, približno vsako tretje zaveso.
 - **Palme**: na tleh pod krošnjo ležijo do trije suhi listi, tik ob cesti nobeden.
 - **Predpostavke** (vir jih ne potrdi): širina in barva pasu ob hišah, umazanija zidov, delež zaves, število suhih listov.
-- **Čas sličice na NIZKI** (mirujoč avto, programsko risanje, 844 × 390, mediana 16 sličic, izmenično prej → potem na istem računalniku): 240 m 378 → 373 ms, 1390 m 333 → 354 ms, 2300 m 380 → 365 ms, 3110 m 376 → 381 ms. Pri 1390 m je bila sličica v treh meritvah 2–7 % počasnejša, drugje je razlika v šumu.
-- **Obremenitev na istih mestih**: 117–125 → 117–127 klicev, 495–556 → 509–578 tisoč oglišč. `tests/browser/perf.test.mjs`: 152 klicev (največ 169), 636 tisoč oglišč (največ 729; referenca proge 738).
+- **NIZKA, popravek 28. 12.**: listne kartice krošenj iz prvega kroga so se risale še enkrat v senčno karto. Na NIZKI zdaj senco meče polna krošnja brez kartic (skupne grobe kopije `shadowLo`); srednja in visoka nastavitev sta enaki kot prej.
+- **Čas sličice na NIZKI** (mirujoč avto, programsko risanje, 844 × 390, mediana treh izmeničnih zagonov po 12 sličic; `main` 82df0a97a → pred popravkom → zdaj): 240 m 127 → 137 → 119 ms, 740 m 124 → 141 → 118 ms, 1390 m 127 → 145 → 117 ms, 2300 m 124 → 140 → 119 ms, 3110 m 122 → 137 → 121 ms.
+- **Obremenitev** (`tests/browser/perf.test.mjs`): 148 klicev (največ 164), 573 tisoč oglišč (največ 666; referenca proge 738).
 - **Slike prej/potem** (dan in dež): veja `slike/savusavu-2712`.
