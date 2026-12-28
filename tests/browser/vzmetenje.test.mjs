@@ -47,7 +47,7 @@ const same = (a, b) => { for (let i = 0; i < Math.max(a.length, b.length); i++) 
 const rms = (a) => Math.sqrt(a.reduce((s, x) => s + x * x, 0) / Math.max(1, a.length)), sd = (a) => { const m = a.reduce((s, x) => s + x, 0) / Math.max(1, a.length); return rms(a.map(x => x - m)); }, most = (a) => a.reduce((m, x) => Math.max(m, Math.abs(x)), 0), cm = (x) => (x * 100).toFixed(1) + ' cm', deg = (x) => (x * 57.2958).toFixed(1) + '°';
 try {
   for (const phys of ['cs', 'nova']) {
-    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', track: 'kagerod', weather: 'dry', tod: 'day', season: 'summer', rivals: 3, carV: 3, carId: 'gozdar', phys }, { width: 480, height: 270 }, { seed: 7 });
+    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', detail: 'med', shadows: 0, camera: 'chase', track: 'kagerod', weather: 'dry', tod: 'day', season: 'summer', rivals: 3, carV: 3, carId: 'gozdar', phys }, { width: 480, height: 270 }, { seed: 7 });
     await startTrack(page, 'kagerod');
     await run(page, false, 14);   // (the first race of an opened page goes its own way with or without all this, from the second on they repeat)
     const A = await run(page, true, 14), B = await run(page, false, 14), name = phys === 'cs' ? 'Klasična' : 'Nova', W = [0, 1, 2, 3], at = same(A.states, B.states);
@@ -98,6 +98,15 @@ try {
       T.check('the picture: the ground beside the road is seen uneven, the asphalt as before', px.ground.length > 30 && px.road.length > 30 && mean(px.ground) > 1.5 && most(px.road) < 1.01, `the ground changes by ${mean(px.ground).toFixed(1)} of 255 (${px.ground.length} places), the asphalt by at most ${most(px.road).toFixed(1)} (${px.road.length}), drawn again ${px.again.toFixed(1)}`);
       T.check('without errors to the end', !errors.length, errors.slice(0, 2).join(' | '));
     }
+    await ctx.close();
+  }
+  // low detail (NIZKA): the ground beside the road drawn as before, no relief on it (it would cost a tenth of the picture); the wheels still know the ground they stand on
+  {
+    const { page, errors, ctx } = await openGame(browser, srv.base + '/index.html', { quality: 'low', detail: 'low', shadows: 0, camera: 'chase', track: 'kagerod', weather: 'dry', tod: 'day', season: 'summer' }, { width: 480, height: 270 });
+    await startTrack(page, 'kagerod');
+    const r = await page.evaluate(() => { let relief = 0; Render.world.root.traverse(o => { if (o.material && o.material.userData && o.material.userData.vzm) relief++; }); const G = Render.ext.vzmetenje.G; return { tier: World.api.LOD.tier, relief, meshes: G ? G.st.meshes : -1, tris: G ? G.st.tris : 0 }; });
+    T.check('low detail: no relief drawn on the ground, the ground under the wheels known', r.tier === 0 && r.relief === 0 && r.meshes === 0 && r.tris > 1000, JSON.stringify(r));
+    T.check('low detail without errors', !errors.length, errors.slice(0, 2).join(' | '));
     await ctx.close();
   }
   // the driving school: a free world with ground of its own (Track.free, surf2, ground2), nothing of this touches it
