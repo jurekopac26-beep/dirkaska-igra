@@ -385,7 +385,8 @@
      fine grain. Used by three of this road's own programs: the far floor (ngFar), the bush on the crater wall (ngWallMat), the lava (ngRockMat) */
   let ngVzT = null;
   function ngVzTex() {
-    if (ngVzT) return ngVzT;
+    const an = LOD.tier === 0 ? 1 : 2;   // (taps a read: the wall under the bush fills half the picture; with 8, and all three projections always read, the frame took up to half as long again; the picture is the same)
+    if (ngVzT) { if (ngVzT.anisotropy !== an) { ngVzT.anisotropy = an; ngVzT.needsUpdate = true; } return ngVzT; }
     const S = 256, R = rng(6151), c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), im = x.createImageData(S, S), d = im.data;
     const lat = [4, 8, 16, 32].map(n => { const a = new Float32Array(n * n); for (let k = 0; k < a.length; k++) a[k] = R(); return [n, a]; }), sm = (t) => t * t * (3 - 2 * t);
     const val = ([n, a], u, v) => { const gx = u * n, gy = v * n, i = Math.floor(gx), j = Math.floor(gy), fx = sm(gx - i), fy = sm(gy - j), at = (p, q) => a[((q % n) + n) % n * n + ((p % n) + n) % n]; return lerp(lerp(at(i, j), at(i + 1, j), fx), lerp(at(i, j + 1), at(i + 1, j + 1), fx), fy); };
@@ -395,7 +396,7 @@
       for (const e of cr) { let a = Math.abs(u + wb - e[0]), b = Math.abs(v - wb - e[1]); if (a > 0.5) a = 1 - a; if (b > 0.5) b = 1 - b; const q = (a * a + b * b) / (e[2] * e[2]); if (q < 1) g = Math.max(g, Math.sqrt(1 - q) * e[3]); }
       d[o] = clamp(0.5 + (f - 0.5) * 1.9, 0, 1) * 255; d[o + 1] = g * 255; d[o + 2] = R() * 255; d[o + 3] = 255; }
     x.putImageData(im, 0, 0);
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return (ngVzT = t);
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = an; return (ngVzT = t);
   }
   /* the crater wall under the bush (attribute aBu: the land cover's shrub share): the ground between the shrubs' models closed with low crowns, lit on
      top, dark at the foot, projected from the side on a steep face (the grit alone drew out into streaks down it). All in ratios to the ground's own
@@ -413,10 +414,11 @@
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uNgV;\nvarying float vBu;').replace('#include <color_fragment>', ['#include <color_fragment>',
         'if ( vBu > 0.02 ) {',
         '  vec3 ngN = abs( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz ); float ngX = smoothstep( 0.35, 0.65, ngN.x / ( ngN.x + ngN.z + 1e-4 ) ), ngS = smoothstep( 0.05, 0.5, vSteep );',
-        '  vec2 ngA = vec2( vUv.x, vPkY * 0.1 ), ngB = vec2( vUv.y + 0.37, vPkY * 0.1 );',   // (three projections, their colours mixed: mixed coordinates draw streaks)
-        '  vec3 ngG = mix( texture2D( uNgV, vUv * 1.7 ).rgb, mix( texture2D( uNgV, ngA * 1.7 ).rgb, texture2D( uNgV, ngB * 1.7 ).rgb, ngX ), ngS );',
+        '  vec2 ngA = vec2( vUv.x, vPkY * 0.1 ), ngB = vec2( vUv.y + 0.37, vPkY * 0.1 );',   // (three projections, their colours mixed: mixed coordinates draw streaks; only those with a share are read, mostly one or two of the three)
+        '  bool ngH = ngS < 1.0, ngI = ngS > 0.0 && ngX < 1.0, ngJ = ngS > 0.0 && ngX > 0.0; vec3 ngG = vec3( 0.0 ), ngT = vec3( 0.0 ), ngM = vec3( 1.0 - ngS, ngS * ( 1.0 - ngX ), ngS * ngX );',
+        '  if ( ngH ) ngG += texture2D( uNgV, vUv * 1.7 ).rgb * ngM.x; if ( ngI ) ngG += texture2D( uNgV, ngA * 1.7 ).rgb * ngM.y; if ( ngJ ) ngG += texture2D( uNgV, ngB * 1.7 ).rgb * ngM.z;',
         '  vec2 ngO = ( ngG.rg - 0.5 ) * 0.045;',
-        '  vec3 ngT = mix( texture2D( uNgV, vUv * 0.44 + ngO ).rgb, mix( texture2D( uNgV, ngA * 0.44 + ngO ).rgb, texture2D( uNgV, ngB * 0.44 + ngO ).rgb, ngX ), ngS );',
+        '  if ( ngH ) ngT += texture2D( uNgV, vUv * 0.44 + ngO ).rgb * ngM.x; if ( ngI ) ngT += texture2D( uNgV, ngA * 0.44 + ngO ).rgb * ngM.y; if ( ngJ ) ngT += texture2D( uNgV, ngB * 0.44 + ngO ).rgb * ngM.z;',
         '  float ngC = smoothstep( 0.1, 0.45, ngT.g + ( ngT.r - 0.5 ) * 0.5 ), ngL = ( 0.66 + 0.42 * ngT.g ) * ( 0.78 + 0.5 * ngG.g ) * ( 0.9 + 0.2 * ngG.b );',
         '  vec3 ngK = vColor.rgb * ' + pkMean() + ' * mix( vec3( 0.95, 1.06, 0.95 ), vec3( 1.2, 1.2, 1.1 ), ngT.r ) * ngL;',
         '  diffuseColor.rgb = mix( diffuseColor.rgb * ( 1.0 - 0.18 * vBu * ngS ), ngK, ngC * vBu * mix( 0.5, 0.9, ngS ) );',
