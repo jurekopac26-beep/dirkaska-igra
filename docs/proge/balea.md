@@ -151,7 +151,8 @@ Vse v `js/world-balea.js`; oblika sveta, cesta in barve palete so iste, nobenega
 
 - **Ruša na strmini** (`tlaFrag()`): slika ruše je bila na vsa pobočja položena od zgoraj, zato se je po strmem bregu raztegnila v črte. Zdaj
   na bregu, strmejšem od približno 40°, leži na njem samem. Naklon da trikotnik (ne zglajena normala, ki je ob robu grape bolj strma od tal).
-  Število branj slike je isto (NIZKA 2, VISOKA 4).
+  Slika se na slikovno piko bere na NIZKA in SREDNJA dvakrat, na VISOKA štirikrat. Na SREDNJA ruša nima več reliefa proti soncu in stena ne
+  velikih plasti; velike zaplate, ruša na policah in relief stene ostanejo.
 - **Stavbe** (`bldMat()`): koče, postaja, stojnice in njihovi podzidki so bili v eni barvi na ploskev. Zdaj so v svojem svežnju z enim
   materialom, ki snov prebere iz barve palete in naklona: pločevina s stoječimi zgibi in nekaj rje, lesene deske, omet z vremenskimi lisami,
   beton s sledmi opaža, zid iz skrilavca v neravnih vrstah, steklo z nebom. Podrobnost ugasne, ko bi bila drobnejša od slikovne pike
@@ -159,6 +160,9 @@ Vse v `js/world-balea.js`; oblika sveta, cesta in barve palete so iste, nobenega
 - **Vrstni red risanja**: stavbe in skale se narišejo pred tlemi, da se trava, ki jo zid zakrije, ne računa zaman. Ob
   postaji pri 3468 m (SREDNJA) je bil krog 4 21 % počasnejši od `main`, zdaj 11–12 %; drugod je razlika od −7 do +11 %.
 - Meglice in stezice živine so nespremenjene; odločitev je uporabnikova.
+- **Za krog 7**: temni trikotnik desno za ograjo pri 3532 m (na `main` 2100 m) ni luknja. Tam cesta na mostu prečka grapo, dno je 4,7 m pod
+  njo (3540–3550 m) in v senci mostu. Svetlost v senci je 29 od 255 (na `main` 51), brez senčenja reliefa (`shade()`) bi bila 38. Popravek
+  spremeni videz na vseh treh ravneh, zato ni v krogu 5.
 
 ## Realizem G: rastje po meritvah
 

@@ -185,14 +185,14 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const bl = []; scene.traverse(o => { if (o.isMesh && /balea-bld/.test(String(o.material.customProgramCacheKey && o.material.customProgramCacheKey()))) bl.push(o); });
   const bF = (() => { if (!bl.length) return ''; const L = THREE.ShaderLib.lambert, sh = { uniforms: {}, vertexShader: L.vertexShader, fragmentShader: L.fragmentShader }; bl[0].material.onBeforeCompile(sh); return sh.fragmentShader; })();
   check('look: the buildings have their materials up close, in few batches', bl.length > 0 && bl.length <= 24 && new Set(bl.map(o => o.material)).size === 1 && (bF.match(/texture2D\( bgT/g) || []).length <= 4 && !/#include <color_fragment>/.test(bF), `${bl.length} batches`);
-  // the ground's picture is read for every pixel of the slopes: on NIZKA at most twice (nine times took a frame there 2-2.5 times as long), on VISOKA, with its relief, at most four times (nine and the anisotropy: 1.7 times main's frame; six: 1.1)
+  // the ground's picture is read for every pixel of the slopes: on NIZKA and SREDNJA at most twice (nine times took a frame on NIZKA 2-2.5 times as long; four took one on SREDNJA by the station 1.12 times), on VISOKA, with its relief, at most four times (nine and the anisotropy: 1.7 times main's frame; six: 1.1)
   const reads = (root) => { const n = []; n.grit = 0;   // (grit: how many of them still read the shared grit, painted over by this picture)
     root.traverse(o => { const m = o.isMesh && !Array.isArray(o.material) && o.material; if (!m || !/baleaTla/.test(String(m.customProgramCacheKey()))) return;
     const L = THREE.ShaderLib.lambert, sh = { uniforms: {}, vertexShader: L.vertexShader, fragmentShader: L.fragmentShader }; m.onBeforeCompile(sh); const F = sh.fragmentShader; n.push((F.match(/texture2D\( bgT/g) || []).length);
     if (m.map && (/baleaTla0/.test(String(m.customProgramCacheKey())) ? !/#if 0\n  vec4 pkT/.test(F) : /#include <map_fragment>|texture2D\( map,|slE/.test(F))) n.grit++; }); return n; };
-  Math.random = seeded(1); const low = reads(require('./lib/svet.js').buildWorld(C, 'balea', { tier: 0 }).scene), high = reads(scene); Math.random = orig;
-  check('look: the ground reads its picture at most twice a pixel on NIZKA, four times on VISOKA', low.length > 50 && Math.max(...low) <= 2 && Math.min(...high) >= 3 && Math.max(...high) <= 4, `${low.length} meshes: NIZKA ${Math.max(...low)}, VISOKA ${Math.min(...high)}-${Math.max(...high)}`);
-  check('look: the ground does not read the shared grit under its picture', low.grit === 0 && high.grit === 0, `meshes that read it: NIZKA ${low.grit}, VISOKA ${high.grit}`);
+  Math.random = seeded(1); const low = reads(require('./lib/svet.js').buildWorld(C, 'balea', { tier: 0 }).scene), mid = reads(require('./lib/svet.js').buildWorld(C, 'balea', { tier: 1 }).scene), high = reads(scene); Math.random = orig;
+  check('look: the ground reads its picture at most twice a pixel on NIZKA and SREDNJA, four times on VISOKA', low.length > 50 && mid.length > 50 && Math.max(...low) <= 2 && Math.max(...mid) <= 2 && Math.min(...high) >= 3 && Math.max(...high) <= 4, `${low.length} meshes: NIZKA ${Math.max(...low)}, SREDNJA ${Math.max(...mid)}, VISOKA ${Math.min(...high)}-${Math.max(...high)}`);
+  check('look: the ground does not read the shared grit under its picture', low.grit === 0 && mid.grit === 0 && high.grit === 0, `meshes that read it: NIZKA ${low.grit}, SREDNJA ${mid.grit}, VISOKA ${high.grit}`);
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
