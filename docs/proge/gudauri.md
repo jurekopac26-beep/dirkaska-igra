@@ -231,3 +231,15 @@ Jeseni in pozimi: listje in kamni dobijo skupne barve letnega časa, lis v snegu
 `tests/gudauri.test.js` 18 od 18. V `browser/world` se razlikuje samo prstni odtis sveta (1879 mrež, 996.004 oglišč); ovire (122), gledalci (140) in primerki (79.559) so enaki.
 
 Ostaja: iskanje slike zidu v `ground()` še vedno vzame prvo sliko 256×256 iz `ownTex`; deluje, a je krhko.
+
+### Popravek po pregledu K862: čas sličice na NIZKI (28. 12. 2026)
+
+Senčilnik tal je na NIZKI bral teksturo večkrat na piksel, razlika proti `main` je prišla iz krogov 1 in 2. Zdaj na NIZKI bere sliko trave enkrat od blizu in enkrat od daleč, strmina dobi samo sliko s strani, kamor najbolj gleda, široke lise računa po ogliščih, odvečna branja skupnega materiala tal (`pkGroundMat`) pa so izpuščena. SREDNJA in VISOKA sta enaki. Videz na NIZKI je skoraj enak; v snegu ni več drobne zrnatosti, trava je malo bolj enakomerna.
+
+Mediana časa sličice v ms (844×390, sence, stoječ avto, izmenične sličice v istem brskalniku; programski izris brez grafične kartice, zato šteje razmerje; telefon ni izmerjen):
+
+| | 860 m | 1300 m | 3300 m | 4600 m | Povprečje |
+|---|---|---|---|---|---|
+| `main` (ace604630) | 112,5 | 98,0 | 103,3 | 101,5 | 103,8 |
+| krog 3 pred popravkom | 149,2 | 137,2 | 138,0 | 157,9 | 145,6 (+40 %) |
+| krog 3 po popravku | 97,4 | 93,0 | 93,0 | 102,4 | 96,5 (−7 %) |

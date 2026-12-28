@@ -200,18 +200,26 @@
     x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
   const FACE = -1e5;   // (a picture coordinate no terrain has: a rock face, whose second one says how level the place is)
+  // NIZKA (low; the frame's time there, docs/proge/gudauri.md): one picture of the grass near and one far instead of three to seven, a steep face from the one side it
+  // faces most, the broad patches by the vertex; and the shared material's own readings of its map, whose colour is replaced here, left out
   function groundShader(mat, G, verge, low) {   // onto a ground material (its map already in): replaces the picture's grey by the grass, the gravel, the rock
     const prev = mat.onBeforeCompile, f3 = (v) => v.toFixed(3), [mG, mS] = G.a.mean, mK = G.k.mean[0], c = TLA.gravel.map(f3).join(', ');
     mat.onBeforeCompile = (sh, r) => {
       prev.call(mat, sh, r); sh.uniforms.gdA = { value: G.a.t }; sh.uniforms.gdK = { value: G.k.t }; sh.uniforms.gdW = G.w;
-      const V = 'varying vec3 vGdP;\nvarying vec3 vGdN;\nvarying float vGdO;\n';
+      const V = 'varying vec3 vGdP;\nvarying vec3 vGdN;\nvarying float vGdO;\n' + (low ? 'varying float vGdB;\n' : '');
+      if (low) { const F = sh.fragmentShader, a = F.indexOf('  vec4 pkT = texture2D'), b = a < 0 ? -1 : F.indexOf('  #endif', a); if (b > 0) sh.fragmentShader = F.slice(0, a) + F.slice(b + 8); else sh.fragmentShader = F.replace('#include <map_fragment>', ''); }
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + (verge ? 'attribute float gdO;\n' : '') + V)
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGdP = position; vGdN = normal; vGdO = ' + (verge ? 'gdO' : '9.0') + ';' + (verge ? '' : '\nif ( uv.x < -5e4 ) vGdN = vec3( normalize( normal.xz + 1e-5 ) * sqrt( 1.0 - uv.y * uv.y ), uv.y ).xzy;'));
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGdP = position; vGdN = normal; vGdO = ' + (verge ? 'gdO' : '9.0') + ';' + (verge ? '' : '\nif ( uv.x < -5e4 ) vGdN = vec3( normalize( normal.xz + 1e-5 ) * sqrt( 1.0 - uv.y * uv.y ), uv.y ).xzy;') +
+          (low ? '\nvGdB = 0.5 + 0.1 * ( sin( position.x * 0.093 + 1.7 * sin( position.z * 0.041 ) ) + sin( position.z * 0.117 + 1.3 * sin( position.x * 0.053 + 2.0 ) ) + sin( ( position.x + position.z ) * 0.21 ) );' : ''));
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D gdA;\nuniform sampler2D gdK;\nuniform float gdW;\n' + V).replace('#include <color_fragment>', ['#include <color_fragment>',
         (verge ? 'float gdE = 0.0;' : ''),
         '#ifdef USE_COLOR',
         '{',
         '  vec2 gp = vGdP.xz; vec3 gn = normalize( vGdN );',
+        ...(low ? [
+        '  float gx = step( abs( gn.z ), abs( gn.x ) ), gv = smoothstep( 0.8, 0.6, gn.y ); vec2 gq0 = gv < 0.5 ? gp : gx > 0.5 ? vGdP.zy + 0.31 : vGdP.xy;',
+        '  vec3 g1 = texture2D( gdA, gq0 * ' + f3(TLA.near) + ' ).rgb, g2 = texture2D( gdA, vec2( gq0.y, -gq0.x ) * ' + f3(TLA.mid) + ' + 0.37 ).rgb;',
+        '  float gw = vGdB, gN = g2.b * 0.55 + gw * 0.45;'] : [
         '  vec3 g1 = texture2D( gdA, gp * ' + f3(TLA.near) + ' ).rgb, g2 = texture2D( gdA, vec2( gp.y, -gp.x ) * ' + f3(TLA.mid) + ' + 0.37 ).rgb;',
         '  float gx = smoothstep( 0.35, 0.65, abs( gn.x ) / ( abs( gn.x ) + abs( gn.z ) + 1e-4 ) ), gv = smoothstep( 0.8, 0.6, gn.y );',
         '  if ( gv > 0.01 ) {',   // (a steep face takes its pictures from the side: from above they were drawn out into a curtain)
@@ -219,7 +227,7 @@
         '    g1 = mix( g1, mix( texture2D( gdA, ga * ' + f3(TLA.near) + ' ).rgb, texture2D( gdA, gb * ' + f3(TLA.near) + ' ).rgb, gx ), gv );',
         '    g2 = mix( g2, mix( texture2D( gdA, vec2( ga.y, -ga.x ) * ' + f3(TLA.mid) + ' ).rgb, texture2D( gdA, vec2( gb.y, -gb.x ) * ' + f3(TLA.mid) + ' ).rgb, gx ), gv );',
         '  }',
-        '  float gw = texture2D( gdA, gp * ' + TLA.wide.toFixed(4) + ' + 0.11 ).b, gN = g2.b * 0.55 + gw * 0.45;',
+        '  float gw = texture2D( gdA, gp * ' + TLA.wide.toFixed(4) + ' + 0.11 ).b, gN = g2.b * 0.55 + gw * 0.45;']),
         '  vec3 gU = vColor;',   // (the summer's colour in every season: ground() keeps seasonWorld() off it)
         '  float gk = smoothstep( 0.32, 0.68, smoothstep( 0.05, 0.17, gU.g - gU.b ) + ( g2.b - 0.5 ) * 0.8 + ( g1.b - 0.5 ) * 0.3 );',   // (grass or bare ground)
         '  gk *= 1.0 - smoothstep( 0.72, 0.5, gn.y ) * smoothstep( 0.36, 0.56, gN + 0.25 * ( g1.b - 0.5 ) );',   // (the rock comes through the turf on the steepest faces)
@@ -233,6 +241,7 @@
         '  vec3 gC = mix( gS, gG, gk * ( 1.0 - gs ) );',
         '  float gr = smoothstep( 0.86, 0.72, gn.y ) * ( 1.0 - gk ), gq = 0.0;',
         '  if ( gr > 0.01 ) {',
+        low ? '    vec3 k1 = texture2D( gdK, gx > 0.5 ? vGdP.zy * ' + f3(TLA.rock) + ' + 0.5 : vGdP.xy * ' + f3(TLA.rock) + ' ).rgb;' :
         '    vec3 k1 = mix( texture2D( gdK, vGdP.xy * ' + f3(TLA.rock) + ' ).rgb, texture2D( gdK, vGdP.zy * ' + f3(TLA.rock) + ' + 0.5 ).rgb, gx );',
         '    float gl = smoothstep( 0.4, 0.62, gN + 0.35 * ( k1.b - 0.5 ) + 0.5 * ( gn.y - 0.62 ) + 0.18 * k1.g );',   // (ledges and gullies between the outcrops: earth, scree and thin grass)
         '    vec3 gR = gV * mix( vec3( 0.86, 0.87, 0.89 ), vec3( 1.02, 0.86, 0.76 ), smoothstep( 0.5, 0.85, k1.b ) * 0.7 ) * ( 0.12 + 0.88 * k1.r / ' + f3(mK) + ' );',   // (dark grey; some of it weathered reddish)
@@ -286,6 +295,7 @@
     const low = LOD.tier === 0, S = low ? 256 : 512, grit = API.vrGritTex(), G = { a: grassPic(S), k: rockPic(S / 2), w: { value: 0 } };
     const gi = grit.image, d = gi.getContext('2d').getImageData(0, 0, gi.width, gi.height).data; let m = 0; for (let q = 0; q < d.length; q += 4) m += d[q]; G.mean = m / (d.length / 4) / 255;
     if (o.out.ownTex) o.out.ownTex.push(G.a.t, G.k.t); groundShader(o.tMat, G, false, low);
+    if (low) G.a.t.anisotropy = G.k.t.anisotropy = 1;
     const seen = new Set(); let n = 0;
     o.root.traverse((q) => { const M = q.isMesh && q.material; if (!M || M !== o.tMat && (M.map !== grit || M.transparent)) return; if (q.geometry.attributes.color) q.geometry.attributes.color.noSeason = true;   // (its autumn and its snow are the shader's own)
       if (M === o.tMat) return; if (!seen.has(M)) { seen.add(M); groundShader(M, G, true, low); } vergeOff(q.geometry); n++; });
