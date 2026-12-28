@@ -203,6 +203,35 @@ VISOKA zdaj listje in breg senči s petimi vzorci (`senca5()`), kot prej samo NI
 
 **Slike**: veja `slike/tapini-2712`, `docs/kanali/slike/biketraveler/tapini-2712/krog3-*`. **Golden ni posodobljen** (`world` in `perf` za `tapini`).
 
+## Videz, krog 4: značaj kraja (28. 12. 2026, veja `proge/tapini-videz4-2712`)
+
+Samo narisano, v `js/world-tapini.js`; os, širine, višine in trki so enaki.
+
+| Kaj | Prej (krog 3) | Zdaj |
+|---|---|---|
+| potoka čez cesto (~96 m, ~604 m) | ju ni bilo | mokra temna struga z več nitmi vode in belino na stopnjah, kamni, na cesti blato, naplavljen prod in tanke niti vode (`potoki()`) |
+| rastje na bregu in pod cesto | praproti, banane, mlada rast | še pandani z opornimi koreninami (`pandani()`) |
+| vsek levo ob cesti | gladka ilovica | tanke nagnjene, mahovnate plasti skrilavca (`skrilavec()`) |
+| soteska Loloipe | samo gozd | pet krp oblaka na nasprotnem pobočju, samo VISOKA (`oblaki()`) |
+| senca v dežju | kot na soncu: pege, listnat rob | brez sončnih peg, na cesti pol svetlejša, prebrana z enim vzorcem (`tpG`) |
+
+**Viri.** Mesti potokov: odtok po višinskem modelu Copernicus GLO-30 (celice 16 m), cesto prečkata grapi pri ~90–110 m (prispevna površina 1,9 ha) in ~600–620 m (5,6 ha). Hitre reke, globoke doline in od vode poškodovana cesta: NBC PNG, januar 2026 (prebran samo izvleček v iskalniku). Pandani z divjimi bananami in makarango v gozdnih vrzelih: MDPI Forests 13/3/434 (izvleček). Skrilavec: metamorfne kamnine Kagi, že navedene zgoraj. **Domneva**: širina in videz potokov, število pandanov, oblaki v soteski (za Tapini vira nisem našel). Snega tu ni.
+
+**Popravek kroga 3.** Neodvisni pregled je krog 3 zavrnil, ker je bila VISOKA v dežju do 7,5 % počasnejša od `main`. V dežju je nebo zaprto in sonce šibko, zato tam zdaj ni peg, senca pa se bere enkrat namesto pet- ali sedemnajstkrat. Slika listja in bregu ima na VISOKI anizotropijo 2 namesto 4.
+
+**Čas sličice proti `main`** (`main` ace6046; 844×390, avto stoji, kamera za avtom, ista naprava s programskim risanjem, mediana izmeničnih zagonov, riše vedno ena stran):
+
+| Mesto | NIZKA suho, ms | NIZKA dež, ms | VISOKA suho, ms | VISOKA dež, ms | NIZKA klici; tisoč oglišč |
+|---|---|---|---|---|---|
+| 60 m | 185 → 187 (+1 %) | 185 → 154 (−17 %) | 305 → 299 (−2 %) | 293 → 277 (−5 %) | 147 → 159; 600 → 651 |
+| 150 m | 170 → 171 (0 %) | 166 → 142 (−15 %) | 278 → 280 (+1 %) | 276 → 264 (−4 %) | 149 → 150; 589 → 548 |
+| 430 m | 199 → 169 (−15 %) | 181 → 132 (−27 %) | 280 → 278 (−1 %) | 263 → 256 (−3 %) | 140 → 143; 591 → 537 |
+| 700 m | 189 → 178 (−6 %) | 179 → 144 (−20 %) | 295 → 291 (−1 %) | 283 → 265 (−6 %) | 131 → 135; 502 → 512 |
+
+VISOKA v dežju z obrnjenim vrstnim redom strani: `main` je počasnejši za 6, 8, 1 in 9 %. Ob potokih (NIZKA suho, pred popravkom dežja): 88 m +2 %, 590 m −8 %.
+
+**Slike**: veja `slike/tapini-2712`, `docs/kanali/slike/biketraveler/tapini-2712/krog4-*`. **Golden ni posodobljen** (`world` in `perf` za `tapini`).
+
 ## Dan dirke (9. 12. 2026, `js/world-tapini-dan.js`)
 
 Posnetka dirke ali zapore na cesti Tapini–Woitape nismo našli (Wikimedia Commons ima le stari letalski posnetek letališča). Po virih: tekmovanja v PNG (motocikli, Port Moresby, Lae) progo označijo z barvnim trakom in začnejo ob 8.00 ([The National](https://www.thenational.com.pg/?p=15879), [The National](https://www.thenational.com.pg/?p=3400)); zapore podeželskih cest so posekana debla in velike skale ([RNZ](https://www.radionz.co.nz/international/pacific-news/187413/)); redarji in policija v modrem ([NBC](https://www.nbc.com.pg/post/33367/)); cesta je 118 km makadama, ljudje pomagajo vozilom čez slabe odseke ([PNG Haus Bung](https://pnghausbung.com/tapini-highway-crumbling-away-with-no-government-assistance), [NBC](https://www.nbc.com.pg/post/31353/)). Viri so samo opisi (brez prevzetih slik ali podatkov, zato ne v »Zasluge«).
