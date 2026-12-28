@@ -15,7 +15,7 @@
 
 ## Rastje (ESA WorldCover 2021 v 500 m od ceste)
 - **Trava 89 %**, grmičevje 9 %, drevesa ~1 %, golo 0,1 %. Krošnje (Meta / WRI) redko nad 6 m, največ 12 m.
-- Travna savana, ki jo vsako suho dobo požgejo za pašo (javni viri o požigih na RN7 med Andringitro in Isalom): ob cesti so **požgane lise** (temno siva trava) in sveže zeleni poganjki na pogoriščih.
+- Travna savana, ki jo vsako suho dobo požgejo za pašo (javni viri o požigih na RN7 med Andringitro in Isalom): ob cesti so **požgane lise** (temno siva trava) in sveže zeleni poganjki na pogoriščih. Lega pogorišč ob progi: Copernicus Sentinel-2 L2A, 20. 8., 4. 9. in 19. 9. 2025 (»Contains modified Copernicus Sentinel data (2025)«, https://registry.opendata.aws/sentinel-2-l2a-cogs/; `tools/isalo/pozgano.py`).
 - Pahljačasta palma *Bismarckia nobilis* posamič na ravnini in v zavetnih legah; tapija (*Uapaca bojeri*) v svetlem gozdu na masivu; na skalah *Pachypodium rosulatum* (»slonja noga«, debelo deblo, rumeni cvetovi) in aloje.
 
 ## Živali
