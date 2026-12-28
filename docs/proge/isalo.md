@@ -147,3 +147,20 @@ Odprta cesta RN7 na jugu Madagaskarja ob narodnem parku Isalo: s travnate planot
   - **Nepreverjeno:** pravi telefon in srednja stopnja (uporablja nastavitve višje).
   - **Golden:** potreben je `tests/golden/proge/isalo.json`, ni pognan ne osvežen.
   - **Viri:** novih ni.
+- **Hitrost, dopolnitev osmega kroga** (28. 12. 2026; slike pred/po na veji `slike/isalo-2712`, mapa `hitrost2812`), samo `js/world-isalo.js`. Povod: na 3300–3500 m je bila proga pri »Normalno« in cenejših sencah nad `main` za več kot 10 %:
+  - **Vzrok:** kosi trave po 64 m; na zaslonu je bila manj kot polovica narisanih šopov (na 3500 m 1607 od 4016).
+  - **Popravek:** kosi trave so 30 m, pragova redčenja (merita se od roba kosa) sta 20 m dlje, da je gostota na zaslonu ista (1580 vidnih od 2850). Mesta, barve in število šopov so isti.
+  - **Čas proti `main`** (`88f0078`; VISOKA podrobnost, 480×270, kamera za avtom 1,4, stoječ avto brez tekmecev, programsko risanje, ena stran naenkrat; mediana ure):
+
+    | nastavitev | suho 3300–3600 m, prej | suho, potem | dež 3200–3600 m, potem | cela proga na 100 m, suho / dež (mediana 38 mest) |
+    |---|---|---|---|---|
+    | polne sence | +4 do +16 % | +6 do +8 % | −3 do +10 % | −4 / −4 % |
+    | Normalno | +10 do +30 % | +6 do +11 % | +6 do +9 % | −3 / −5,5 % |
+    | cenejše sence | −10 do +16 % | +5 do +8 % | +3 do +10 % | +1 / −5 % |
+    | Normalno + cenejše | +14 do +31 % | +9 do +12 % | +5 do +10 % | −2,5 / −4 % |
+
+    Posamezne meritve nihajo za ±5 % in več; ponovitev na 3000–3700 m (suho, 6 krogov): Normalno +2 do +13 %, s cenejšimi sencami +7 do +14 %. Mesta z največjim presežkom so za ciljem (2620 m).
+  - **Klici in oglišča** (cela proga, suho, največ, `main` → zdaj): 125 → 139 klicev, 704 → 578 tisoč oglišč.
+  - **Slika:** pred/po se v suhem razlikuje do 1,1 % točk; v dežju okoli 5 %, na pogled samo dežne kaplje.
+  - **Enako kot prej (izmerjeno):** odtisa `a1ed546d` in fizika `0a4c012a`, 513 dreves, 81.214 šopov.
+  - **Nepreverjeno:** pravi telefon in slike na NIZKI. **Golden:** potreben je `tests/golden/proge/isalo.json`, ni pognan ne osvežen. **Viri:** novih ni.
