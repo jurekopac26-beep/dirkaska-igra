@@ -51,7 +51,6 @@ uniform sampler2D uPrN; uniform vec4 uPrV;
   void prSloj(float e, float w, vec2 p) {
     float z = 1. / gl_FragCoord.w; prF = 1. - smoothstep(26., 70., z);
     vec4 a = texture2D(uPrN, p / 23.), b = vec4(.5); if (prF > 0.) { b = texture2D(uPrN, vec2(p.x * .78 + p.y * .625, p.y * .78 - p.x * .625) / 6.7); b.r = mix(.5, b.r, prF); }   // (nothing of the finer picture is left beyond 70 m)
-    ${L ? '' : 'w *= .4 + 1.2 * texture2D(uPrN, vec2(p.y * .8 - p.x * .6, p.x * .8 + p.y * .6) / 87.).g;'}
     float am = .05 + .8 * w, g = w * (1.7 * a.r - .3) + am * (a.g * .65 + b.r * .65 - .65) + prF * min(1., .3 + 1.6 * w) * (.36 * (b.g - .5) + .18 * (b.b - .5));
     float s = .04 + .0025 * z; prT = smoothstep(g - s, g + s, e);
     float r = 1. - smoothstep(g, g + .12 + 2.2 * w, e), q = .22 + .5 * b.g + .28 * mix(.5, b.b, prF); prS = smoothstep(q - .1, q + .1, r);
@@ -153,7 +152,10 @@ vec3 prBarva(vec3 c0, vec3 C, vec3 go, vec3 D) {   // (D: prPrah(C), worked out 
       // where a kerb begins or ends the edge jumps by its width: the layers fade out before it
       const K = KR[si], M = Math.ceil(7 / ds), F = new Float32Array(N).fill(1);
       for (let i = 0; i < N; i++) { const j = open ? Math.min(N - 1, i + 1) : (i + 1) % N; if ((K[i] > 0) === (K[j] > 0)) continue; for (let h = -M; h <= M + 1; h++) { const q = open ? i + h : (i + h + N) % N; if (q >= 0 && q < N) F[q] = Math.min(F[q], LIN(2.5, 7, Math.abs(h - 0.5) * ds)); } }
-      for (let i = 0; i < N; i++) W[i] *= F[i]; }
+      for (let i = 0; i < N; i++) W[i] *= F[i];
+      // wider and narrower in runs of tens of metres, worked out here once and not at every point of the picture
+      if (open) { const D = sumTex().image.data, m = (x) => ((Math.floor(x / 87 * 128) % 128) + 128) % 128;
+        for (let i = 0; i < N; i++) { const h = (si ? 1 : -1) * T.wAt(i), x = T.px[i] + T.nx[i] * h, z = T.pz[i] + T.nz[i] * h; W[i] *= 0.4 + 1.2 * D[(m(x * 0.8 + z * 0.6) * 128 + m(z * 0.8 - x * 0.6)) * 4 + 1] / 255; } } }
     // not among the world's own keys: js/perf-gore.js would take the ground and the shoulders for held by it, and leave their pieces unjoined
     return Object.defineProperty(o, 'prehod', { value: R, enumerable: false, configurable: true, writable: true }).prehod;
   }
@@ -172,14 +174,15 @@ vec3 prBarva(vec3 c0, vec3 C, vec3 go, vec3 D) {   // (D: prPrah(C), worked out 
     R.rame = () => { for (const c of R.raba.concat(R.robovi)) if (c.aC) { const aC = c.g && c.g.attributes.aPc || c.aC, D = aC.array; if (!D) continue; const o = c.o || 0; for (let q = 0; q < c.I.length; q++) { if (c.I[q] < 0) continue; for (let j = 0; j < 3; j++) D[(q + o) * 4 + j] = Math.round(Math.min(1, R.pri(c.I[q] >> 1, c.I[q] & 1, j)) * 255); } aC.needsUpdate = true; } };
     R.rame();
     const N0 = sumTex();
+    // (prY: beyond 60 m the verge is a pixel or two high; it narrows to nothing by 90 m, and the far ground costs nothing)
     mats.forEach((rama, mt) => {
       if (mt.userData.prehod) return; const sr = sredina(mt), uT = { value: new THREE.Vector3(sr[0], sr[1], sr[2]) }; R.info.materiali++; R.slike.push(() => uT.value.fromArray(sredina(mt)));
       zavij(mt, 'prehod' + (rama ? 'R' : '') + (lite ? 'L' : ''), (s) => {
         s.uniforms.uPrN = { value: N0 }; s.uniforms.uPrV = U; s.uniforms.uPrT = uT;
         VS('attribute vec2 aPr; varying vec4 vPr;' + (rama ? PC(1) : ''), `vPr = vec4(aPr.x * ${DOSEG}., aPr.y * ${SIR}., ${SVET});` + (rama ? ' vPc = aPc.xyz;' : ''))(s);
         s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vPr; uniform vec3 uPrT;' + (rama ? PC(0) : '\n') + KNJ(lite) + BARVA)
-          .replace('#include <alphamap_fragment>', `if (vPr.y > .004 && vPr.x < .4 + 3.8 * vPr.y) { prSloj(vPr.x, vPr.y, vPr.zw); if (prT < .999 || prS > .002) { vec3 prK = ${rama ? 'vPc' : 'diffuse * vColor.rgb * uPrT'}, prD = prPrah(prK);
-          ${rama ? 'vec3 prO = diffuseColor.rgb; ' : ''}diffuseColor.rgb = prBarva(${rama ? 'prK * (.75 + .5 * prZ - .25)' : 'diffuseColor.rgb'}, prK, ${rama ? 'mix(diffuseColor.rgb, prD, .7), prD' : 'prD, prD'}); ${rama ? 'float prN = .2 * clamp((prZ - .8) * 2.5, 0., 1.); diffuseColor.rgb = mix(prO, diffuseColor.rgb, smoothstep(prN, prN + .08, vPr.y)); ' : ''}}}
+          .replace('#include <alphamap_fragment>', `float prY = vPr.y * min(1., 3. - 1. / (30. * gl_FragCoord.w)); if (prY > .004 && vPr.x < .4 + 3.8 * prY) { prSloj(vPr.x, prY, vPr.zw); if (prT < .999 || prS > .002) { vec3 prK = ${rama ? 'vPc' : 'diffuse * vColor.rgb * uPrT'}, prD = prPrah(prK);
+          ${rama ? 'vec3 prO = diffuseColor.rgb; ' : ''}diffuseColor.rgb = prBarva(${rama ? 'prK * (.75 + .5 * prZ - .25)' : 'diffuseColor.rgb'}, prK, ${rama ? 'mix(diffuseColor.rgb, prD, .7), prD' : 'prD, prD'}); ${rama ? 'float prN = .2 * clamp((prZ - .8) * 2.5, 0., 1.); diffuseColor.rgb = mix(prO, diffuseColor.rgb, smoothstep(prN, prN + .08, prY)); ' : ''}}}
           #include <alphamap_fragment>`);
       });
     });
