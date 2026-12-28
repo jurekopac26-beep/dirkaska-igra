@@ -123,3 +123,24 @@ Poraba (`tools/obremenitev.mjs rastro`, 6 mest): povprečno 206 klicev in 619 ti
 | 3300 m | 147,5 (135–162) | 149,6 (146–171) | +1,5 % | 10 |
 
 Pred popravkom je bilo pri 3300 m +13,4 % (136,6 in 154,8 ms, 8 krogov). Meritve med ponovitvami nihajo za nekaj odstotnih točk (180 m: +0,2 % in +8,3 %; 3300 m med popravljanjem: +4,9 % in +8,0 %), na pravem telefonu ni merjeno. Slike: veja `slike/rastro-2712`, mapa `hitrost`.
+
+**Hitrost na vseh stopnjah, 28. 12. 2026** (nadaljevanje; samo `js/world-rastro.js`; potek, širine, trki in fizika so isti; kar zgoraj velja »samo za nizko stopnjo«, velja zdaj za vse):
+
+- **izrezovanje pred avtom** (`rrBrezReza`): drevesa in skale med kamero in avtom zbledijo, zato njihov senčilnik izpušča pike in grafika ne more preskočiti zakritih. Kosi, ki so dlje od te črte, se rišejo z dvojnikom materiala brez tega dela, z enako barvo;
+- **listje**: na vseh stopnjah eno branje vzorca (cvetoče drevo tri);
+- **daljne krošnje** (kos, katerega najbližje drevo je dlje kot 110 m na nizki in 120 m na srednji in visoki stopnji): manj ploskev, ista drevesa na istih mestih;
+- **araukarije**: kosi po 48 m namesto 96 m; brez tankih vej dlje kot 110 m na nizki in 90 m na srednji in visoki stopnji; njihova senca je na srednji in visoki povsod brez tankih vej;
+- **sence krošenj** na srednji in visoki stopnji: ko je sonce višje od 32°, se vanje ne rišejo ploskve, obrnjene v sonce (senca riše samo hrbtno stran); v mraku in ob zori so vse (`rrSonce`).
+
+Čas slike v primerjavi z `main` (`88f0078`): programsko risanje, 844 × 390, kamera za avtom, izmenični zagoni, 9 krogov, pet najslabših mest (250, 950, 2850, 3350, 3450 m). Povprečje petih mest, v oklepaju najslabše:
+
+| stopnja, vreme | polne sence, visoka kakovost | polne, »Normalno« | cenejše sence, visoka kakovost | cenejše, »Normalno« |
+|---|---|---|---|---|
+| visoka, suho | +3,8 % (5,2) | +5,2 % (12,0) | +9,4 % (14,2) | +8,7 % (12,0) |
+| visoka, dež | +6,9 % (11,1) | +7,1 % (10,1) | +7,8 % (16,5) | +9,4 % (12,6) |
+| srednja, suho | +4,4 % (8,1) | +6,6 % (10,6) | +5,0 % (8,1) | +7,6 % (12,7) |
+| srednja, dež | +4,8 % (9,0) | +7,2 % (9,5) | +7,2 % (12,5) | +8,2 % (11,5) |
+| nizka, suho | +6,8 % (12,3) | +7,0 % (10,1) | +9,7 % (12,4) | +7,6 % (11,6) |
+| nizka, dež | +7,8 % (10,0) | +6,2 % (12,2) | +8,4 % (11,6) | +9,3 % (11,7) |
+
+Povprečje vseh 120 meritev je +7,2 %; 21 jih je nad 10,5 %. Posamezna meritev med ponovitvami niha za okrog ±5 odstotnih točk. Najslabše mesto, 3350 m s cenejšimi sencami, je v ponovitvi s 13 krogi pokazalo +6,7 % suho in +12,0 % v dežju. Cela proga na 100 m (visoka, cenejše sence, »Normalno«, 4 krogi): srednja vrednost +3,8 % suho in +3,5 % v dežju. Na pravem telefonu ni merjeno. Slike pred in po (dan, dež, mrak): veja `slike/rastro-2712`, mapa `hitrost-2`.
