@@ -200,6 +200,11 @@
   const TPG = '#ifdef USE_SHADOWMAP\nfloat tpG( sampler2D m, vec2 s, float b, float r, vec4 c ) { if ( tpJ > TPJ ) return getShadow( m, s, b, r, c ); vec3 q = c.xyz / c.w; q.z += b; ' +
     'if ( min( min( q.x, q.y ), min( 1.0 - q.x, 1.0 - q.y ) ) < 0.0 || q.z > 1.0 ) return 1.0; return texture2DCompare( m, q.xy, q.z ); }\n#endif';
   let oblD = null, obl = null; const oblSence = () => { if (!obl && oblD && oblD.clouds) { obl = oblD.clouds; oblD = null; } return obl; };   // (js/world.js' one uniform for every world; the world itself is not held on to)
+  /* The light of js/render-svetloba.js lifts every surface darker than its FLOOR to it, point by point: the dark gaps between the leaves of a drawn picture lay under it whole and the crowns came out in one flat green. Here the surface as a whole is lifted
+     (its own colour times m, the picture's mean brightness) and the picture stays on it with all its lights and darks. On NIZKA there is no floor (SV_LOW), so nothing to do. */
+  const SRED = { list: 0.3, breg: 0.21, dalec: 0.6 };   // (the leaves' picture 0.23, a little more for its bright parts, stones and bare trunks; the ground's 0.21; the far crowns set by eye: they are the forest's dark roof)
+  const vzorec = (f, m, c = 'vColor.rgb') => f.replace('#include <emissivemap_fragment>', 'vec3 tpV = diffuseColor.rgb;\n#include <emissivemap_fragment>')
+    .replace('#include <lightmap_fragment>', '#if defined( SV_LAM ) && ! defined( SV_LOW )\nif ( uSvF > 0.0 ) { float tpL = dot( ' + c + ', vec3( 0.299, 0.587, 0.114 ) ) * ' + m.toFixed(3) + ' + 0.002, tpQ = tpL * tpL; diffuseColor.rgb = tpV * ( sqrt( sqrt( tpQ * tpQ + uSvF ) ) / tpL ); }\n#endif\n#include <lightmap_fragment>');
   const sonce = (m, U, { dno = 0, list = 0, nebo = 0, kljuc }) => {
     const ena = kljuc !== 'glina' && API.LOD.tier === 1, prej = m.onBeforeCompile, C = THREE.ShaderChunk, mask = (t) => t.replace(GETS, 'tpS( tpG( directionalShadowMap[ i ],$1vDirectionalShadowCoord[ i ]' + (list ? '' : ' + tpO') + ' ) )');
     m.onBeforeCompile = (sh, r) => { prej.call(m, sh, r); let f = sh.fragmentShader, v = sh.vertexShader; const ob = oblSence(); sh.uniforms.tpJ = ob ? ob.K : { value: 1 };
@@ -217,7 +222,7 @@
     const m = API.ownRnd(() => API.ouCutMat(new THREE.MeshLambertMaterial({ map: listje(low), vertexColors: true, side: THREE.DoubleSide }), out.dyn.ouCut)), cut = m.onBeforeCompile, N = low ? '512.0' : '1024.0';
     m.onBeforeCompile = (sh, r) => { if (cut) cut.call(m, sh, r);
       sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'vec4 lsT = mapTexelToLinear(texture2D(map, vUv)); vec2 lsX = dFdx(vUv) * ' + N + ', lsY = dFdy(vUv) * ' + N + '; float lsL = 0.5 * log2(max(max(dot(lsX, lsX), dot(lsY, lsY)), 1.0));\n' +
-        'if (lsT.a * (1.0 + lsL * 0.25) < 0.5) discard;\ndiffuseColor.rgb *= lsT.rgb;').replace(/\( gl_FrontFacing \) \? (v\w+Front) : v\w+Back/g, '$1'); sh.fragmentShader = senca5(sh.fragmentShader); };
+        'if (lsT.a * (1.0 + lsL * 0.25) < 0.5) discard;\ndiffuseColor.rgb *= lsT.rgb;').replace(/\( gl_FrontFacing \) \? (v\w+Front) : v\w+Back/g, '$1'); sh.fragmentShader = vzorec(senca5(sh.fragmentShader), SRED.list); };
     m.extensions = { derivatives: true }; m.userData.prehod = true; return sonce(m, out.dyn.ouCut, { dno: 0.33, list: 0.38, nebo: 1.3, kljuc: 'list' + (low ? 1 : 0) });   // (userData.prehod: the soft edge of the road, js/world-prehod.js, paints the ground, not the leaves that stand on it)
   };
   const nrm = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
@@ -393,7 +398,7 @@
       sh.vertexShader = 'attribute float aGoz;\nvarying float vGoz;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvGoz = aGoz;');   // (ahead of the lines that place the points: those stay three.js's own, so js/perf-mesta.js draws only the part in view)
       sh.fragmentShader = 'uniform sampler2D tG;\nvarying float vGoz;\n' + sh.fragmentShader
         .replace('#include <map_fragment>', 'vec4 zF = mapTexelToLinear(texture2D(map, vUv)), zG = texture2D(tG, vUv); float zk = smoothstep(0.38, 0.62, vGoz + (zF.a - 0.5) * 0.9); diffuseColor.rgb *= mix(zG.rgb, zF.rgb, zk);')
-        .replace('#include <color_fragment>', 'diffuseColor.rgb *= mix(vec3(dot(vColor.rgb, vec3(0.3333))), vColor.rgb, zk);'); sh.fragmentShader = senca5(sh.fragmentShader); };
+        .replace('#include <color_fragment>', 'diffuseColor.rgb *= mix(vec3(dot(vColor.rgb, vec3(0.3333))), vColor.rgb, zk);'); sh.fragmentShader = vzorec(senca5(sh.fragmentShader), SRED.breg); };
     return sonce(m, { get uCar() { return avto.uCar; } }, { dno: 0.26, nebo: 1.3, kljuc: 'breg' + (low ? 1 : 0) });
   }
   // the tone of the drawn undergrowth away from the road: in patches, on open land the paler, yellower green of tall grass
@@ -622,7 +627,7 @@
     const ena = API.LOD.tier === 1;
     m.onBeforeCompile = (sh) => {   // (uv.x: turns of the picture per metre; three projections, for a slope of any steepness; ena: on SREDNJA the one from above)
       sh.vertexShader = 'attribute float aGoz;\nvarying float vGoz; varying vec3 vKP; varying vec3 vKN;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvKP = position * uv.x; vKN = normal; vGoz = aGoz;');
-      sh.fragmentShader = 'varying float vGoz; varying vec3 vKP; varying vec3 vKN;\n' + sh.fragmentShader.replace('#include <map_fragment>', ena ? 'diffuseColor.rgb *= mix(vec3(1.0), texture2D(map, vKP.xz).rgb, vGoz);' : 'vec3 kn = normalize(vKN); kn *= kn; vec4 ka = texture2D(map, vKP.xz), kb = texture2D(map, vKP.zy + 0.37), kc = texture2D(map, vKP.xy + 0.71); vec3 kh = (vec3(ka.a, kb.a, kc.a) + 0.2) * vec3(kn.y * 1.5, kn.x, kn.z);\ndiffuseColor.rgb *= mix(vec3(1.0), kh.x > max(kh.y, kh.z) ? ka.rgb : kh.y > kh.z ? kb.rgb : kc.rgb, vGoz);'); };
+      sh.fragmentShader = 'varying float vGoz; varying vec3 vKP; varying vec3 vKN;\n' + sh.fragmentShader.replace('#include <map_fragment>', ena ? 'diffuseColor.rgb *= mix(vec3(1.0), texture2D(map, vKP.xz).rgb, vGoz);' : 'vec3 kn = normalize(vKN); kn *= kn; vec4 ka = texture2D(map, vKP.xz), kb = texture2D(map, vKP.zy + 0.37), kc = texture2D(map, vKP.xy + 0.71); vec3 kh = (vec3(ka.a, kb.a, kc.a) + 0.2) * vec3(kn.y * 1.5, kn.x, kn.z);\ndiffuseColor.rgb *= mix(vec3(1.0), kh.x > max(kh.y, kh.z) ? ka.rgb : kh.y > kh.z ? kb.rgb : kc.rgb, vGoz);'); sh.fragmentShader = vzorec(sh.fragmentShader, SRED.dalec); };
     m.customProgramCacheKey = () => 'tapiniDalec' + (ena ? 1 : '');
     streha(12, (x, z, d) => d - DALEC - 2, 660, (o, r, f, d, x, z) => lerp(lerp(-3, lerp(10.8 - 10 * sstep(280, 330, d), (d > 130 ? 11.5 : 10.8) + 6 * r, sstep(0.3, 0.6, f)), sstep(0, 24, o)), -6, odp(x, z)), m, false,
       (x, z, f, d, i, j) => { const q = 0.88 + 0.24 * hs(i * 12 >> 5, j * 12 >> 5); return [1 / M, 0, lerp(0.66, 1, f) * q, lerp(0.76, 1, f) * q, lerp(0.4, 1, f) * q, lerp(0.75, 1, f)]; });
