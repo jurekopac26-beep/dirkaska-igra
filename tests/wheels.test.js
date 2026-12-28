@@ -113,10 +113,11 @@ function until(r, fn, s) {
   check('no spare on the roof, no ZAMENJAJ KOLO (no Race.changeWheel), no second wheel to wait for: the rule holds over, fn, burn and kt only', typeof R.changeWheel === 'undefined' && Object.keys(Q).sort().join(',') === 'burn,fn,kt,over', Object.keys(Q).join(','));
 }
 
-// 8. a whole race: the player crashes into everything from the start; the AI never under the rule; the player over (a wheel off, stopped)
+// 8. a whole race: the player crashes into everything from the start; the AI never under the rule; the player over, one way or the other: a
+//    wheel off (seed 23) or, before it comes to that, the engine dead without its water (P2.3, seed 21), stopped
 {
-  const res = withRnd(21, () => {
-    const r = race({ numAI: 6, playerGrid: 4, seed: 21 }); r.start(); const P = r.player, W = P.wreck;
+  const crash = (seed) => withRnd(seed, () => {
+    const r = race({ numAI: 6, playerGrid: 4, seed }); r.start(); const P = r.player, W = P.wreck;
     let t = 0, over = null, n1 = null, k = 0;
     for (; t < 240 && over == null; t += DT) {
       Math.random = seeded(5000 + (++k));
@@ -128,10 +129,13 @@ function until(r, fn, s) {
       if (n1 == null && W.nL) n1 = { t, d: P.dmg };
       if (W.rule.over) over = t;
     }
-    return { over, n1, n: W.nL, ai: r.cars.filter(c => !c.isPlayer).every(c => !(c.wreck && c.wreck.rule)), out: r.isOut(P) };
+    return { over, n1, n: W.nL, ai: r.cars.filter(c => !c.isPlayer).every(c => !(c.wreck && c.wreck.rule)), out: r.isOut(P), dead: !!(P.eng && P.eng.dead), why: W.rule.why, d: P.dmg };
   });
+  const res = crash(23), eng = crash(21);
   check('a race driven into the walls: a wheel from 70 %, then over at once (stopped, out of the race); the AI never under the rule', res.over != null && res.n1 && res.n1.d >= 0.7 && res.n >= 1 && res.over - res.n1.t < 3 && res.out && res.ai,
-    res.over != null ? `wheel at ${res.n1.t.toFixed(1)} s (${Math.round(res.n1.d * 100)} %), over at ${res.over.toFixed(1)} s` : 'not over in 240 s');
+    res.over != null ? `${res.n1 ? `wheel at ${res.n1.t.toFixed(1)} s (${Math.round(res.n1.d * 100)} %)` : 'no wheel off'}, over at ${res.over.toFixed(1)} s` : 'not over in 240 s');
+  check('the same with the engine\'s end first: dead without its water before any wheel comes off, the race over for it (why engine); the AI never under the rule', eng.over != null && eng.dead && eng.why === 'engine' && !eng.n1 && eng.n === 0 && eng.d < 0.8 && eng.out && eng.ai,
+    eng.over != null ? `over at ${eng.over.toFixed(1)} s (${Math.round(eng.d * 100)} %), why ${eng.why}` : 'not over in 240 s');
 }
 
 // 9. a rollover (Razbijanje) that takes the damage past 80 % with its roof on the road: the wheel rule sees it (a wheel off), and the car
@@ -175,6 +179,88 @@ function until(r, fn, s) {
   check('the face and the tail stay on till 70 % (front knocks only, or all round; SOKOL, KAZE), then the nose and the bonnet go; the formula\'s front wing (downforce) breaks before, as before',
     !a.at69.length && !b.at69.length && !k.at69.length && a.at75.length === 2 && k.at75.length === 2 && f.at69.includes('bumperF'),
     `at 69 %: sokol front ${a.at69.join('+') || '-'}, sokol round ${b.at69.join('+') || '-'}, kaze ${k.at69.join('+') || '-'}, formula ${f.at69.join('+') || '-'}; at 75 %: ${a.at75.join('+')}`);
+}
+
+// 12. an older model (no kit of parts: KAZE) under the rule (paket-p K): the race's end as on the newer ones. Vklop: 80 % by small knocks
+//     takes a front wheel (only the front two: its parts are drawn so), the car stops, KONEC IGRE; Samo videz with its tyres (tyreRule):
+//     a tyre burns, the next real knock takes that wheel, the end. Without the rule: no wheel off, as before
+{
+  const KAZE = C.MODELS.find(m => m.id === 'kaze'), FW = ['wheelFL', 'wheelFR'];
+  const v = withRnd(4, () => { const r = race({ playerModel: KAZE, wheelRule: ['kaze'] }), P = r.player, W = P.wreck; P.vx = Math.cos(P.h) * 30; P.vz = Math.sin(P.h) * 30;
+    while (P.dmg < 0.8 && !W.nL) C.applyDamage(P, 0.015, P.m.len * 0.5, 0);
+    const lost = Object.keys(P.lost).filter(k => k.startsWith('wheel')), t = until(r, () => W.rule.over, 6); return { n: W.nL, lost, t, burn: W.rule.burn, dnf: W.dnf }; });
+  check('KAZE at Vklop under the rule: at 80 % a front wheel off, the whole car on fire, the car stops, the game over', v.n >= 1 && v.lost.every(k => FW.includes(k)) && v.burn === 2 && v.t < 3 && v.dnf, `${v.n} off (${v.lost.join(',')}), burn ${v.burn}, over in ${v.t.toFixed(2)} s`);
+  const s = withRnd(6, () => { const r = race({ playerModel: KAZE, wheelRule: ['kaze'], tyreRule: ['kaze'], damage: 1 }), P = r.player, W = P.wreck, K = P.kt; P.vx = Math.cos(P.h) * 30; P.vz = Math.sin(P.h) * 30;
+    let i = 0; while (K.hot < 0 && i++ < 400) C.applyDamage(P, 0.02, P.m.len * 0.5, (i & 1 ? 1 : -1) * P.m.wid * 0.5);
+    const hot = K.hot, n0 = W.nL, g = C.ktGrip(P).slice(); C.applyDamage(P, 0.01, P.m.len * 0.5, 0);
+    const lost = Object.keys(P.lost).filter(k => k.startsWith('wheel')), t = until(r, () => W.rule.over, 6); return { hot, n0, g, n: W.nL, lost, t }; });
+  check('KAZE at Samo videz with its tyres: a front tyre burns (no grip lost), the next knock takes that wheel, the car stops, the game over', (s.hot === 0 || s.hot === 1) && !s.n0 && s.g.every(x => x === 1) && s.n >= 1 && s.lost.every(k => FW.includes(k)) && s.t < 3,
+    `hot ${s.hot}, ${s.n} off (${s.lost.join(',')}), over in ${s.t.toFixed(2)} s`);
+  const o = withRnd(4, () => { const r = race({ playerModel: KAZE, wheelRule: undefined }), P = r.player; for (let i = 0; i < 80; i++) C.applyDamage(P, 0.015, P.m.len * 0.5, 0); return { w: Object.keys(P.lost).filter(k => k.startsWith('wheel')).length, rule: !!(P.wreck && P.wreck.rule) }; });
+  check('KAZE without the rule (Vklop, the race on): no wheel off, as before', !o.w && !o.rule, `${o.w} off`);
+}
+
+// 13. P2.3 the engine (paket-p; the user, 13. 11. 2026, trki-p2-pregrevanje: KONEC IGRE): at Vklop a hard knock in front (f 0.6: the front
+//     zone and corners) holes the radiator: the engine warms with the throttle (eng.h), at 0.5 'hot' for the game, then dies; the car rolls
+//     out, stops and the game is over (rule.why 'engine'). A light knock (f under 0.3), Samo videz and the AI: no eng (power exactly as before)
+{
+  const front = (P, f) => { P.dz = [f, 0, 0, 0]; P.cd = [f, f, 0, 0]; P.dmg = f * 0.5; };
+  const v = withRnd(7, () => { const r = race(); r.start(); const P = r.player, W = P.wreck; front(P, 0.6); P.vx = Math.cos(P.h) * 12; P.vz = Math.sin(P.h) * 12;
+    for (let t = 0; t < 4; t += DT) { P.inThr = 1; P.inBrk = 0; P.inSteer = 0; P.vx = P.vz = 0; r.step(DT); }   // (full throttle on the spot: off the walls)
+    const h4 = P.eng ? P.eng.h : 0;
+    P.eng.h = 1; P.eng.t = 2.9; P.vx = Math.cos(P.h) * 12; P.vz = Math.sin(P.h) * 12; const tOver = until(r, () => W.rule.over, 12);
+    return { h4, dead: P.eng.dead, tOver, why: W.rule.why, nL: W.nL, out: r.isOut(P), v: P.speed }; });
+  check('Vklop, a hard knock in front: the engine warms with the throttle, dies, the car rolls out and stops: the game over (rule.why engine), no wheel off',
+    v.h4 > 0.05 && v.h4 < 0.3 && v.dead && v.tOver < 12 && v.why === 'engine' && v.nL === 0 && v.out && v.v < 0.6, `h after 4 s ${v.h4.toFixed(2)}, over in ${v.tOver.toFixed(1)} s, ${v.why}, dead ${v.dead}, nL ${v.nL}, out ${v.out}, v ${v.v.toFixed(2)}`);
+  const none = (o, f) => withRnd(7, () => { const r = race(o); r.start(); const P = r.player; front(P, f); until(r, () => false, 3);
+    return !P.eng && r.cars.every(c => !c.eng); });
+  check('no engine trouble: a light knock (f 0.25), Samo videz (damage 1), without the rule; never on the AI', none({}, 0.25) && none({ damage: 1 }, 0.8) && none({ wheelRule: undefined }, 0.8));
+  const fix = withRnd(7, () => { const r = race(); r.start(); const P = r.player; front(P, 0.6); until(r, () => false, 1); const had = !!P.eng; r.repairCar(P); return had && !P.eng; });
+  check('a full repair puts a new radiator in (no eng)', fix);
+  // Nujno (_mend) leaves a new radiator with the front still bent: the baseline eng.f0 = the front damage, so the fresh radiator leaks only from a
+  // fresh knock, not at once from what Nujno left. A new radiator whose f0 is the bent front must stay cool at the throttle; the same radiator with
+  // f0 0 (no baseline) would warm straight away. (Guards engStep's fe = f - eng.f0 against a regression that drops the baseline.)
+  const mend = withRnd(7, () => { const r = race(); r.start(); const P = r.player, W = P.wreck; front(P, 0.6); until(r, () => false, 1);
+    const run = (f0) => { P.eng = { h: 0, t: 0, dead: false, hot: false, ev: '', f0 }; P.vx = P.vz = 0;
+      for (let t = 0; t < 3; t += DT) { P.inThr = 1; P.inBrk = 0; P.inSteer = 0; P.vx = P.vz = 0; r.step(DT); } return P.eng ? P.eng.h : 0; };
+    const kept = run(Math.max(P.dz[0], (P.cd[0] + P.cd[1]) / 2)), none = run(0); return { kept, none }; });
+  check('Nujno radiator: with the baseline (eng.f0 = the bent front) it stays cool at the throttle; without it (f0 0) the same front warms it', mend.kept < 0.05 && mend.none > 0.05, `h with baseline ${mend.kept.toFixed(3)}, without ${mend.none.toFixed(3)}`);
+}
+
+// 14. P2.3 the engine dies on the way into the pits (the user, 9. 12. 2026, trki-m3-motor-0812b): in the pit lane a dead engine does not end the
+//     game at once: the car may roll to its box (the crew: a new radiator, no eng). One that comes to stand short of it is over ENG.pit s
+//     (5) after it stood (before: never on a flat lane; only where the slope rolled it back out of the lane)
+{
+  const TP = new C.Track(C.TRACKS.find(d => d.id === 'pembrey'));
+  // the player pits after a lap; the engine dies off m into the lane (v0: at that speed, m/s; null: as it came in)
+  const pit = (off, v0) => withRnd(11, () => {
+    const r = new C.Race(TP, { numAI: 0, playerGrid: 1, laps: 5, playerModel: SOKOL, assist: 2, seed: 4, difficulty: 1, damage: 2, wheelRule: ['sokol'], tyres: true });
+    const P = r.player, W = P.wreck; r.start();
+    let tDead = null, tStand = null, sIn = null, sawSt = false;
+    for (let t = 0; t < 400; t += DT) {
+      if (tDead == null) {
+        if (!P.inPit && P.lap >= 1 && !TP.pitAt(P.q.s)) P.pitWant = true;
+        if (P.inPit && (sIn == null ? (sIn = P.dist, false) : P.dist - sIn >= off)) {
+          P.eng = { h: 1, t: 0, dead: true, hot: true, ev: 'dead', f0: 0 }; tDead = t;
+          if (v0 != null) { const k = v0 / Math.max(0.01, P.speed); P.vx *= k; P.vz *= k; }
+        }
+      }
+      if (!r.isOut(P)) C.aiControl(P, r, DT);
+      r.step(DT);
+      if (tDead != null && tStand == null && P.speed < 0.5) tStand = t;
+      if (P.eng && P.eng.st > 0) sawSt = true;
+      if (W.rule.over) return { over: true, why: W.rule.why, dt: t - tStand, roll: tStand - tDead, inPit: P.inPit, out: r.isOut(P), v: P.speed };
+      if (tDead != null && P.pitState === 'repair') { for (let u = 0; u < 60 && P.pitState === 'repair'; u += DT) r.step(DT); return { over: W.rule.over, fixed: !P.eng, sawSt, out: r.isOut(P), state: P.pitState }; }
+      if (tDead != null && t - tDead > 120) return { over: false, late: true };
+    }
+    return { over: false, never: true };
+  });
+  const a = pit(20, 5), b = pit(20, null);
+  check('the engine dead in the pit lane, the car stands short of its box: the game over (rule.why engine) ENG.pit s after it stood, not before',
+    a.over && a.why === 'engine' && a.inPit && a.out && a.v < 0.5 && Math.abs(a.dt - C.ENG.pit) < 0.2 && a.roll > 1,
+    a.over ? `over ${a.dt.toFixed(2)} s after standing (ENG.pit ${C.ENG.pit}), rolled ${a.roll.toFixed(1)} s, ${a.why}, inPit ${a.inPit}` : JSON.stringify(a));
+  check('the engine dead in the pit lane, the car rolls to its box: repaired (a new radiator, no eng), the game goes on',
+    !b.over && b.fixed && !b.out && b.state !== 'repair', JSON.stringify(b));
 }
 
 console.log(`\n${n - bad}/${n} checks passed`);

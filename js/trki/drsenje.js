@@ -28,6 +28,13 @@
    KC.wall.v0 × prag(c)); prej je vsak tak sunek veljal za nov udarec z odbojem, ki je avto od ograje odbil in trenje preskočil.
    Ob prvem dotiku je prag tak kot prej.
 
+   Zasuk ob jeklu (Trki M4, odstopanje 4): vogal, ki se nasloni na ograjo, je avtu dal samo CSK.wallYaw (0,3) zasuka, ki mu ga da
+   ročica. Avto, ki je v klasični fiziki s 15–30° pri 100 km/h udaril v jekleno ograjo, je zato ob njej ostal: gume so ustavile še to
+   malo vrtenja. Trak in stebrički avto v resnici poravnajo in spustijo (izhodni kot 5–20°, dotik 0,3–0,6 s: OCENA), zato ob jeklu
+   (in lesu) velja ves zasuk: v prvem dotiku in pri speljevanju (nos v ograji), v ustaljenem drsenju pri hitrosti pa spet delež jedra,
+   da ograja drseči avto zavira tako kot prej. Beton, gume in bale: kot prej (ob betonu bi avto s 7° nato obstal ob njem, gume bi
+   manj zavirale). Samo klasična fizika: v novi drži avto ob vsaki ograji guma, ne delež zasuka.
+
    Številke (docs/trki-realizem.md, odstopanja 13, 27 in 43: trenje avta ob betonu 0,15–0,4, karoserije ob jeklu 0,2–0,4; številke v
    dokumentu so navedene iz spomina, zato je vse spodaj OCENA; tako je potrdil uporabnik, kartica trki-c-drsenje, možnost 1:
    ograja občutno zavira, beton bolj kot jeklo):
@@ -38,12 +45,12 @@
    - bale kot gume, les kot jeklo (OGRAJE_DATA.kot, kot js/trki/snovi.js): OCENA (virov ni); tako je potrdil uporabnik
      23. 12. 2026 (kartica trki-c-bale, #1627).
    Odprto (izmerjeno, tools/trki/drsenje.js): skozi R 30 m je vožnja po ograji še vedno hitrejša kot po cesti (jeklo 7 %, beton 10 %,
-   gume 2 %), ker tam večino pritiska prevzamejo udarci (Core wallR, C2), ne naslon; skozi R 60 m je hitrejša samo še ob jeklu (3 %). */
+   gume 2 %), ker tam večino pritiska prevzamejo udarci (Core wallR, C2), ne naslon; skozi R 60 m je hitrejša samo še ob jeklu (4 %). */
 var TRKI_DRSENJE = (function () {
   var KOT = [0, 1, 2, 2, 0];   // (kot katera snov drsi: bale kot gume, les kot jeklo; velja OGRAJE_DATA.kot, če je naložen)
   // VSE vrednosti trenja po snoveh so tu (vse OCENA, glej zgoraj)
   var TABELA = {
-    0: { ime: 'jeklo', mu: 0.45 },
+    0: { ime: 'jeklo', mu: 0.45, zas: 1 },   // (zas: delež zasuka ob prvem dotiku in pri speljevanju, glej »Zasuk ob jeklu«; brez njega delež jedra)
     1: { ime: 'beton', mu: 0.60 },
     2: { ime: 'gume', mu: 0.80 }
   };
@@ -66,11 +73,13 @@ var TRKI_DRSENJE = (function () {
   function mu(c, sn, mu0, v) { var u = delez(c); if (u > 0 && v != null) u *= hitrost(v); return u > 0 ? mu0 + (TABELA[vrsta(sn)].mu - mu0) * u : mu0; }
   // -> množitelj praga udarca (KC.wall.v0) za avto, ki že drsi ob ograji: 1 ob prvem dotiku, do K_PRAG pri polnem drsenju
   function prag(c) { return 1 + (K_PRAG - 1) * delez(c); }
+  // -> delež zasuka iz ročice, ki ga naslonjeni vogal da avtu: w (jedro, CSK.wallYaw), ob jeklu zas; v ustaljenem drsenju pri hitrosti spet w
+  function zasuk(c, sn, v, w) { var z = TABELA[vrsta(sn)].zas; return z > w ? z - (z - w) * delez(c) * hitrost(v) : w; }
   // en korak stanja: stik = avto se je v tem koraku naslonil na ograjo (jedro kliče samo, če se je, ali če stanje že obstaja)
   function korak(c, stik, dt) {
     var h = dt > 0 ? dt : DT0, t = c.ogrT > 0 ? c.ogrT : 0;
     t = stik ? Math.min(T_POLNO, t + h) : Math.max(0, t - h * T_POLNO / T_PUSTI);
     c.ogrT = t;
   }
-  return { tabela: TABELA, kot: KOT, T_POLNO: T_POLNO, T_PUSTI: T_PUSTI, K_PRAG: K_PRAG, V_NIC: V_NIC, V_POLNO: V_POLNO, vrsta: vrsta, delez: delez, hitrost: hitrost, mu: mu, prag: prag, korak: korak };
+  return { tabela: TABELA, kot: KOT, T_POLNO: T_POLNO, T_PUSTI: T_PUSTI, K_PRAG: K_PRAG, V_NIC: V_NIC, V_POLNO: V_POLNO, vrsta: vrsta, delez: delez, hitrost: hitrost, mu: mu, prag: prag, zasuk: zasuk, korak: korak };
 })();
