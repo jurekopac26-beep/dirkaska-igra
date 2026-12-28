@@ -20,7 +20,7 @@ const SAMPLE = ['tianmen', 'harju', 'spa', 'hiva', 'giza', 'kotor', 'montreal', 
 // Every edge of a frame (post, rope, peg, board) against every part of the road, up to where a car is let go there (the barrier, or the soft limit up a hill), and against the
 // buildings and walls: what goes through a thing of the world more than 1.5 m over the ground and the road. Plants, people, flags and fences may touch the ropes.
 const DEEP = 0.25, HIGH = 1.5;
-const THROUGH = { bathurst: '0R', montreal: '0L 0R', zurich: '0L 0R', ella: '5L', katu: '1L', kotor: '2R 3L', vaoala: '2R 3R' };   // (a pit wall and a gantry that were there before, a fence's posts, a rock beside the post, leaves)
+const THROUGH = { bathurst: '0R', montreal: '0L 0R', zurich: '0L 0R', ella: '5L', katu: '1L', kotor: '2R 3L' };   // (a pit wall and a gantry that were there before, a fence's posts, a rock beside the post, the finish's red board right by the post at Katu)
 const around = ({ T, out, scene, THREE }) => {
   const tb = out.table, own = new Set(tb.fr.map(f => f.mesh)), all = [], M = new THREE.Matrix4(), I4 = new THREE.Matrix4(), v = [0, 1, 2].map(() => new THREE.Vector3()), s = new THREE.Vector3();
   scene.traverse(m => { if (!m.isMesh || own.has(m) || !m.visible || !m.geometry.attributes.position || m.material.transparent || m.material.alphaTest || /crowd|flag/.test(m.name + (m.parent ? m.parent.name : ''))) return; all.push(m); if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); });
