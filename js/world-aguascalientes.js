@@ -401,11 +401,11 @@
       }
     });
   }
-  // a crack across the asphalt, sealed with tar (28 December, an estimate): a line every ~0.8 m along it, running a little askew and wandering softly in
+  // a crack across the asphalt, sealed with tar (28 December, an estimate): a point every ~1.1 m along it, running a little askew and wandering softly in
   // two scales, now thicker, now thinner, thinning out where it ends on the asphalt; every third splits. fa, fb: that end runs to the edge. Each: [o, d along, half width, opacity]
   function agRazpoka(n, a, b, R, fa, fb, w0, al) {
     const mid = (a + b) / 2, sk = 0.34 * (R(n + 1500) - 0.5), W = (o) => sk * (o - mid) + 1.5 * (agSum(o * 0.3 + n * 9) - 0.5) + 0.32 * (agSum(o * 1.15 + n * 5 + 400) - 0.5);
-    const crta = (o0, o1, y, f0, f1, w1, a1) => { const m = Math.max(3, Math.ceil((o1 - o0) / 0.8)), P = []; for (let q = 0; q <= m; q++) { const o = o0 + (o1 - o0) * q / m, k = Math.min(f0 ? 1 : q / 2, f1 ? 1 : (m - q) / 2, 1), u = agSum(o * 0.8 + n * 13 + 800); P.push([o, y(o), w1 * (0.55 + 0.9 * u) * (0.35 + 0.65 * k), a1 * (0.65 + 0.5 * u) * k]); } return P; };
+    const crta = (o0, o1, y, f0, f1, w1, a1) => { const m = Math.max(3, Math.ceil((o1 - o0) / 1.1)), P = []; for (let q = 0; q <= m; q++) { const o = o0 + (o1 - o0) * q / m, k = Math.min(f0 ? 1 : q / 2, f1 ? 1 : (m - q) / 2, 1), u = agSum(o * 0.8 + n * 13 + 800); P.push([o, y(o), w1 * (0.55 + 0.9 * u) * (0.35 + 0.65 * k), a1 * (0.65 + 0.5 * u) * k]); } return P; };
     const out = [crta(a, b, W, fa, fb, w0, al)];
     if (b - a > 4 && R(n + 1540) < 0.34) { const o0 = a + (b - a) * (0.25 + 0.35 * R(n + 1580)), l = 1.6 + 1.8 * R(n + 1620), sg = R(n + 1660) < 0.5 ? -1 : 1; out.push(crta(o0, Math.min(b, o0 + l), (o) => W(o) + sg * (0.75 * (o - o0) - 0.09 * (o - o0) ** 2), true, false, w0 * 0.75, al * 0.85)); }
     return out;

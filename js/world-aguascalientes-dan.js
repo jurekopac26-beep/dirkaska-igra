@@ -54,8 +54,8 @@
     const onSides = (g, F, y, u0, u1, h0, h1, hv, col) => { for (const v of [-hv, hv]) { const P = (u, h) => { const [px, pz] = F(u, v); return [px, y + h, pz]; }, [ix, iz] = F((u0 + u1) / 2, 0); g.quadO(P(u0, h0), P(u1, h0), P(u1, h1), P(u0, h1), col, [ix, y + (h0 + h1) / 2, iz]); } };
     const onEnd = (g, F, y, u, e, v0, v1, h0, h1, col) => { const P = (v, h) => { const [px, pz] = F(u, v); return [px, y + h, pz]; }, [ix, iz] = F(u - e, (v0 + v1) / 2); g.quadO(P(v0, h0), P(v1, h0), P(v1, h1), P(v0, h1), col, [ix, y + (h0 + h1) / 2, iz]); };
     const TYRE = [0.13, 0.13, 0.14], RIM = [0.6, 0.62, 0.65];
-    const axle = (g, F, y, rot, u, r, hv) => {   // an axle's two wheels: round tyres with a rim, their treads as one dark block between them
-      const [bx, bz] = F(u, 0); box(g, bx, y + r * 0.12, bz, r * 1.5, r * 1.7, hv * 2 - 0.04, rot, TYRE, null, true);
+    const axle = (g, F, y, rot, u, r, hv, flat) => {   // an axle's two wheels: round tyres with a rim, their treads as one dark block between them
+      if (!flat) { const [bx, bz] = F(u, 0); box(g, bx, y + r * 0.12, bz, r * 1.5, r * 1.7, hv * 2 - 0.04, rot, TYRE, null, true); }
       for (const v of [-hv, hv]) for (const [k, q, n, col] of [[1, 0, 8, TYRE], [0.56, 0.012, 6, RIM]]) {
         const P = (i) => { const a = (i + 0.5) * 2 * PI / n, [px, pz] = F(u + Math.cos(a) * r * k, v + Math.sign(v) * q); return [px, y + r + Math.sin(a) * r * k, pz]; }, [ix, iz] = F(u, 0), p0 = P(0);
         for (let i = 1; i + 1 < n; i++) g.triO(p0, P(i), P(i + 1), col, [ix, y + r, iz]); }
@@ -68,21 +68,20 @@
       { const [cx, cz] = F(-2.1, 0); box(g, cx, y + 1.15, cz, 13.6, 2.85, 2.55, rot, side, col); box(g, cx, y + 0.98, cz, 13.5, 0.18, 2.4, rot, DARK, null, true); }   // the trailer, its frame
       onSides(g, F, y, -8.9, 4.7, 1.15, 1.3, 1.29, ALU); onSides(g, F, y, -8.9, 4.7, 3.88, 4.0, 1.29, ALU);   // its bottom and top rails
       onSides(g, F, y, -8.8, 4.6, 1.75, 2.12, 1.285, acc);
-      for (let u = -7.2; u < 4; u += 1.7) onSides(g, F, y, u - 0.02, u + 0.02, 1.3, 3.88, 1.295, seam);
+      for (let u = -7.2; u < 4; u += 2.4) onSides(g, F, y, u - 0.02, u + 0.02, 1.3, 3.88, 1.295, seam);
       onEnd(g, F, y, -8.92, -1, -1.22, -0.03, 1.25, 3.9, lite(col, 0.97)); onEnd(g, F, y, -8.92, -1, 0.03, 1.22, 1.25, 3.9, lite(col, 0.97));   // the doors, their lock rods
       for (const v of [-0.75, -0.22, 0.22, 0.75]) onEnd(g, F, y, -8.94, -1, v - 0.025, v + 0.025, 1.2, 3.95, STEEL);
       for (const v of [-1, 1]) onEnd(g, F, y, -8.93, -1, v - 0.16, v + 0.16, 1.0, 1.12, [0.75, 0.08, 0.07]);
-      { const [cx, cz] = F(-8.8, 0); box(g, cx, y + 0.5, cz, 0.1, 0.14, 2.3, rot, STEEL, null, true); }   // the bumper bar
-      for (const u of [-7.3, -6.1]) axle(g, F, y, rot, u, 0.5, 1.24);
-      for (const v of [-0.75, 0.75]) { const [lx, lz] = F(1.9, v); box(g, lx, y, lz, 0.14, 1.0, 0.14, rot, STEEL, null, true); }   // the landing legs
+      onEnd(g, F, y, -8.85, -1, -1.15, 1.15, 0.5, 0.64, STEEL);   // the bumper bar
+      for (const u of [-7.3, -6.1]) axle(g, F, y, rot, u, 0.5, 1.24, true);   // (flat: no tread, hidden under the trailer)
       { const [cx, cz] = F(5.6, 0); box(g, cx, y + 0.55, cz, 5.6, 0.4, 1.1, rot, DARK, null, true); }   // the tractor's frame
-      for (const u of [3.2, 4.4, 8.0]) axle(g, F, y, rot, u, 0.5, 1.2);
+      for (const u of [3.2, 4.4, 8.0]) axle(g, F, y, rot, u, 0.5, 1.2, u < 8);
       prof(g, F, y, [[5.2, 0.75], [7.3, 0.75], [7.3, 1.9], [6.95, 2.75], [6.2, 3.3], [5.2, 3.35]], 1.18, cab, [null, 0, GLASS, 0, lite(cab, 1.05)]);   // the sleeper cab, its windscreen
       onSides(g, F, y, 6.35, 7.0, 1.85, 2.5, 1.2, GLASS); onSides(g, F, y, 5.2, 7.3, 1.1, 1.32, 1.2, acc);
       prof(g, F, y, [[7.3, 0.7], [8.85, 0.7], [8.9, 1.55], [7.3, 1.85]], 0.92, cab, [null, [0.3, 0.31, 0.33]]);   // the bonnet, its grille
       onEnd(g, F, y, 8.96, 1, -1.15, 1.15, 0.42, 0.75, ALU);
       for (const v of [-0.78, 0.78]) onEnd(g, F, y, 8.92, 1, v - 0.13, v + 0.13, 0.95, 1.2, [0.95, 0.95, 0.88]);
-      for (const v of [-1.05, 1.05]) { const [fx, fz] = F(8.0, v); box(g, fx, y + 1.02, fz, 1.25, 0.12, 0.34, rot, cab, null, true); const [tx, tz] = F(5.9, v); box(g, tx, y + 0.45, tz, 1.3, 0.55, 0.45, rot, ALU, null, true); const [ex, ez] = F(5.1, v); box(g, ex, y + 1.0, ez, 0.14, 2.75, 0.14, rot, ALU, null, true); }   // wings, tanks, exhausts
+      for (const v of [-1.05, 1.05]) { const [fx, fz] = F(8.0, v); box(g, fx, y + 1.02, fz, 1.25, 0.12, 0.34, rot, cab, null, true); const [tx, tz] = F(5.9, v); box(g, tx, y + 0.45, tz, 1.3, 0.55, 0.45, rot, ALU, null, true); if (v > 0) { const [ex, ez] = F(5.1, v); box(g, ex, y + 1.0, ez, 0.14, 2.75, 0.14, rot, ALU, null, true); } }   // wings, tanks, the exhaust
     };
     // the hauler's awning: a flat roof off its side on two poles, v on the side
     const awning = (x, z, rot, v) => { const g = G(x, z), F = frame(x, z, rot), y = gy(x, z), s = Math.sign(v);
