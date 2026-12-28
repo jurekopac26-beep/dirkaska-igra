@@ -1,11 +1,11 @@
 {
  "sim": {
   "bathurst/race/cs": {
-   "digest": "dd3fd46d39f81f99e894b9fe",
-   "lead": 2490.9,
+   "digest": "d4d046f06be780e6a4cdfe20",
+   "lead": 2492.5,
    "car0": [
-    -1038.79,
-    1418.1
+    -1050.28,
+    1437.96
    ],
    "cover": {
     "dmg": 0,
@@ -43,57 +43,57 @@
    }
   },
   "bathurst/crash/cs": {
-   "digest": "5f5fb50c05a4fb4b531b920f",
-   "lead": 9631.6,
+   "digest": "752251c623a0391ea360e8bb",
+   "lead": 9633.6,
    "car0": [
-    -1016.64,
-    1689.59
+    -1013.53,
+    1694.54
    ],
    "cover": {
-    "dmg": 0.39,
+    "dmg": 0.35,
     "loose": 1,
     "rescues": 0,
     "repairs": 1
    }
   },
   "bathurst/formula/cs": {
-   "digest": "be80797548d6cb4753009905",
-   "lead": 12255.6,
+   "digest": "04ea3ce413332542155b0fb2",
+   "lead": 12239.6,
    "car0": [
-    140.95,
-    827.46
+    113.16,
+    961.97
    ],
    "cover": {
-    "dmg": 0.56,
-    "loose": 5,
+    "dmg": 0.85,
+    "loose": 6,
     "rescues": 0,
     "repairs": 1
    }
   },
   "bathurst/lm/cs": {
-   "digest": "efdf568244f9c2efcf708a67",
-   "lead": 12130.5,
+   "digest": "b46b2c8764e85d5ce6615679",
+   "lead": 12134.3,
    "car0": [
-    70.67,
-    1229.15
+    105.87,
+    1007.84
    ],
    "cover": {
-    "dmg": 1,
-    "loose": 3,
+    "dmg": 0.63,
+    "loose": 1,
     "rescues": 0,
     "repairs": 1
    }
   },
   "bathurst/car/cs": {
-   "digest": "ed276f1da2e0b53ad3c1739c",
-   "lead": 9968.5,
+   "digest": "f7a4312ec6f03fedc2162ae3",
+   "lead": 9968.2,
    "car0": [
-    -998.99,
-    1717.52
+    -955.76,
+    1780.03
    ],
    "cover": {
-    "dmg": 0.63,
-    "loose": 5,
+    "dmg": 0.57,
+    "loose": 3,
     "rescues": 0,
     "repairs": 1
    }
@@ -103,52 +103,52 @@
   "bathurst/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 274.76,
+   "winner": 274.86,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "bec995b18aa0810c5e96c930"
+   "digest": "2fc7a90da9dc77c202ea3ee9"
   },
   "bathurst/cs/rain": {
    "finished": 13,
    "cars": 13,
-   "winner": 321.19,
+   "winner": 321.17,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "4b76fb3edda2fe4c299e4a29"
+   "digest": "413ef456fb4606bb07c156be"
   },
   "bathurst/cs/formula": {
    "finished": 13,
    "cars": 13,
-   "winner": 235.08,
+   "winner": 235.5,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "363cac8a58c15d8ce14706fe"
+   "digest": "1a0edcfb787d0af5680e4181"
   },
   "bathurst/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 236.47,
+   "winner": 236.71,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "b4266e4d9012a28b8662b0a4"
+   "digest": "d64ed36dea52d3384879d0fa"
   },
   "bathurst/cs/car": {
    "finished": 13,
    "cars": 13,
-   "winner": 281.01,
+   "winner": 283.02,
    "spins": 0,
-   "walls": 2,
+   "walls": 3,
    "rescues": 0,
    "nan": false,
-   "digest": "dcf3b4b34292b1d2ec771edf"
+   "digest": "8cd25d703691a4fa39dd5a36"
   }
  },
  "world": {

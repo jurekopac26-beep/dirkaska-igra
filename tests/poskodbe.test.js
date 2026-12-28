@@ -38,7 +38,7 @@ const ALL = C.MODELS.map(m => m.id), MOD = (id) => C.MODELS.find(m => m.id === i
   const xd = /const xd = \+S\.dmgDet && \+S\.damage > 0 \? 1 : 0/.test(G) && ['body', 'paint', 'parts', 'drag', 'dust'].every(k => new RegExp(k + ': \\+S\\.x' + k[0].toUpperCase() + k.slice(1) + ' \\|\\| xd').test(G)) && !/\bglass: \+S\./.test(G);
   check('applySettings: Podrobne turns on the five looks of Razbijanje (body, paint, parts, drag, dust) only with damage on, no glass switch (one rule for the glass, XC.pane); the physics stay the rows\' own', xd);
   const xp = (G.match(/const xPhys = \(net\) => ([^;]*);/) || [])[1] || '';
-  check('xPhys: online {} (none of the rows, both phones drive the same); the broken glass laid in a local race (glass 1), its grip only at Vklop (Core)', /^net \? \{\} :/.test(xp) && /glass: 1/.test(xp), xp);
+  check('xPhys: online only net: 1 (none of the rows, no pull after a knock: both phones drive the same); the broken glass laid in a local race (glass 1), its grip only at Vklop (Core)', /^net \? \{ net: 1 \} :/.test(xp) && /glass: 1/.test(xp), xp);
   const row = (k) => (H.match(new RegExp('<div class="row"([^>]*)>(?:(?!<div class="row").)*data-set="' + k + '"', 's')) || [])[1];
   const det = row('dmgDet');
   check('index.html: the row Podrobnosti poškodb (Preproste / Podrobne) shown; the rows of Razbijanje hidden, none for the glass', det != null && !/\bhidden\b/.test(det) && /data-set="dmgDet"><button data-v="0">Preproste<\/button><button data-v="1">Podrobne/.test(H) && X.every(k => /\bhidden\b/.test(row(k) || 'none') || !H.includes(`data-set="${k}"`)) && !H.includes('data-set="xGlass"'),
