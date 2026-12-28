@@ -210,3 +210,62 @@ Dodatna vira (prebrana v izvlečkih iskalnika, ne v celoti; besedila in slike ni
 
 19. Material zunanjih sten v državni anketi gospodinjstev (INEC, ENAHO): opeka ali zidak, zócalo, les, montažne plošče, pločevina; brez deležev za Ujarrás: <https://catalog.ihsn.org/catalog/7036/variable/F2/V571?name=V3>.
 20. Montažni stebrički z vodoravnimi betonskimi ploščami, pogosti pri socialnih stanovanjih v Kostariki: <https://revistas.ucr.ac.cr/index.php/rmateriales/article/view/2105>.
+
+## Osmi krog: druga primerjava z resničnostjo (28. 12. 2026)
+
+Spremenjen je samo `js/world-ujarras-obcestje.js`; pot, višine, širine, fizika in golden so enaki. Primerjano je z OSM, ESA WorldCover (drevesni pokrov) in Sentinel-2 (barva od zgoraj). Overpass (OSM) in Wikimedia Commons iz delovnega okolja nista bila dosegljiva, zato novih podatkov od tam ni.
+
+| Kaj | V virih | Prej | Zdaj |
+|---|---|---|---|
+| Gozdni rob | vlažen gozd z več plastmi (vira 4 in 11); WorldCover kaže drevesni pokrov tik ob cesti | za podrastjo se je videlo golo pobočje med debli | mlada drevesa in visoka podrast zapirajo rob |
+| Barva krošenj | Sentinel-2: zelena/rdeča 1,03–1,14, modra/rdeča 0,89–0,91 | v sliki igre 1,41 in 0,56 | 1,35 in 0,75 |
+| Tla pod drevesi | – | živo rumene lise sonca | bledejše, mehkejše lise |
+
+Barva je povprečje devetih istih izrezov krošenj na 760, 1200, 2100 in 2650 m od štarta. Delež tal, ki jih v celicah z drevesnim pokrovom zakrije rastje (VISOKA):
+
+| Od roba | Prej | Zdaj |
+|---|---|---|
+| okoli 5 m | 40 % | 74 % |
+| okoli 10 m | 63 % | 82 % |
+| 20 m | 67 % | 72 % |
+| 30 m | 66 % | 66 % |
+
+**Domneva**: gostota, višina in vrste mladih dreves ter to, da je rob sklenjen. WorldCover šteje za drevesni pokrov že celico z vsaj 10 % krošenj, zato sklenjenosti sam ne dokazuje. Barva je samo delno približana satelitski, ker so v satelitskem slikovnem elementu tudi sence in vrzeli, list od blizu pa je bolj zelen.
+
+Skladi treh gum ob ograji ostajajo (odločitev uporabnika, 23. 12.).
+
+Čas sličice, merjen kot v sedmem krogu (`main` 35b6786, 28. 12.):
+
+| Mesto (od štarta) | NIZKA suho | NIZKA dež | SREDNJA suho | SREDNJA dež | VISOKA suho | VISOKA dež |
+|---|---|---|---|---|---|---|
+| 300 m | 140 → 134 ms (−4 %) | 137 → 137 ms (0 %) | 163 → 154 ms (−6 %) | 160 → 155 ms (−3 %) | 224 → 211 ms (−6 %) | 228 → 222 ms (−3 %) |
+| 870 m | 139 → 144 ms (+4 %) | 138 → 137 ms (0 %) | 167 → 161 ms (−4 %) | 159 → 154 ms (−3 %) | 222 → 220 ms (0 %) | 229 → 226 ms (−1 %) |
+| 890 m | 140 → 144 ms (+2 %) | 142 → 139 ms (−2 %) | 163 → 165 ms (+1 %) | 158 → 154 ms (−2 %) | 226 → 214 ms (−5 %) | 219 → 215 ms (−2 %) |
+| 910 m | 140 → 150 ms (+8 %) | 140 → 141 ms (0 %) | 168 → 169 ms (+1 %) | 161 → 158 ms (−2 %) | 224 → 216 ms (−4 %) | 240 → 220 ms (−8 %) |
+| 940 m | 145 → 146 ms (+1 %) | 141 → 138 ms (−2 %) | 172 → 161 ms (−6 %) | 166 → 156 ms (−6 %) | 235 → 212 ms (−10 %) | 234 → 209 ms (−11 %) |
+| 1060 m | 134 → 125 ms (−7 %) | 137 → 126 ms (−8 %) | 150 → 137 ms (−9 %) | 155 → 143 ms (−7 %) | 212 → 188 ms (−11 %) | 236 → 200 ms (−15 %) |
+| 1100 m | 129 → 130 ms (+1 %) | 130 → 133 ms (+2 %) | 142 → 143 ms (+1 %) | 144 → 144 ms (0 %) | 199 → 197 ms (−1 %) | 202 → 202 ms (0 %) |
+| 1130 m | 120 → 124 ms (+3 %) | 123 → 131 ms (+6 %) | 136 → 139 ms (+2 %) | 143 → 146 ms (+2 %) | 190 → 190 ms (0 %) | 192 → 193 ms (0 %) |
+| 1500 m | 120 → 114 ms (−5 %) | 121 → 117 ms (−4 %) | 135 → 124 ms (−8 %) | 136 → 126 ms (−7 %) | 179 → 168 ms (−6 %) | 177 → 172 ms (−3 %) |
+| 1850 m | 157 → 145 ms (−8 %) | 155 → 144 ms (−7 %) | 176 → 154 ms (−12 %) | 176 → 158 ms (−11 %) | 231 → 204 ms (−12 %) | 231 → 209 ms (−9 %) |
+| 2300 m | 125 → 116 ms (−7 %) | 126 → 122 ms (−3 %) | 137 → 122 ms (−11 %) | 141 → 127 ms (−10 %) | 190 → 174 ms (−8 %) | 202 → 178 ms (−12 %) |
+| 2850 m | 132 → 137 ms (+4 %) | 133 → 140 ms (+5 %) | 144 → 149 ms (+3 %) | 146 → 151 ms (+3 %) | 198 → 202 ms (+2 %) | 198 → 204 ms (+3 %) |
+
+Klici risanja in oglišča (suho):
+
+| Mesto (od štarta) | NIZKA klici | NIZKA oglišča | SREDNJA klici | SREDNJA oglišča | VISOKA klici | VISOKA oglišča |
+|---|---|---|---|---|---|---|
+| 300 m | 107 → 130 | 459k → 442k | 126 → 146 | 694k → 521k | 140 → 148 | 826k → 602k |
+| 870 m | 141 → 156 | 584k → 565k | 174 → 178 | 879k → 647k | 188 → 184 | 1145k → 714k |
+| 890 m | 135 → 148 | 568k → 551k | 166 → 173 | 858k → 634k | 180 → 179 | 1105k → 703k |
+| 910 m | 130 → 151 | 550k → 546k | 161 → 173 | 830k → 639k | 176 → 178 | 1102k → 704k |
+| 940 m | 134 → 146 | 562k → 521k | 153 → 169 | 808k → 615k | 165 → 167 | 1015k → 664k |
+| 1060 m | 122 → 120 | 460k → 393k | 132 → 130 | 604k → 416k | 143 → 135 | 773k → 463k |
+| 1100 m | 127 → 130 | 430k → 398k | 140 → 144 | 535k → 442k | 156 → 145 | 766k → 508k |
+| 1130 m | 128 → 125 | 431k → 377k | 143 → 140 | 542k → 417k | 152 → 139 | 693k → 475k |
+| 1500 m | 120 → 127 | 485k → 382k | 127 → 140 | 590k → 391k | 146 → 142 | 716k → 413k |
+| 1850 m | 129 → 148 | 489k → 542k | 145 → 171 | 573k → 584k | 172 → 173 | 775k → 613k |
+| 2300 m | 123 → 127 | 426k → 409k | 138 → 145 | 547k → 454k | 150 → 147 | 701k → 459k |
+| 2850 m | 129 → 130 | 456k → 449k | 133 → 137 | 523k → 484k | 153 → 144 | 754k → 525k |
+
+**Na nobenem mestu ni več kot 8 % počasneje od `main`.** Podrast in nizko rastje pod mladimi drevesi, ki ju ne bi bilo videti, nista narisana.
