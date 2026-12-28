@@ -1095,7 +1095,7 @@
       // (LK.gantryPit: the leg on the pits' side stands on the pit wall, thinner, not in the pit lane; the beam and the board end above it: Zandvoort.
       //  Without it o1 = span, mid = 0, wd = span * 2: the gantry as on every other track)
       const onW = LK.gantryPit && PD && T.pitAt(sStart), o1 = onW ? (PSD > 0 ? T.br : T.bl)[i] + 0.3 : span, mid = onW ? PSD * (o1 + 0.22 - span - 0.4) / 2 : 0, wd = onW ? o1 + 0.22 + span - 0.4 : span * 2;
-      const TB = World.table ? World.table.on(out, T, { tier: LOD.tier, name: LK.banBlank ? [''].concat(LK.ban[AT.rbr - AT.ban].slice(1)) : LK.ban[AT.rbr - AT.ban],   // (js/world-table.js; null = the plain gantry below)
+      const TB = World.table ? World.table.on(out, T, { tier: LOD.tier, ring: true, name: LK.banBlank ? [''].concat(LK.ban[AT.rbr - AT.ban].slice(1)) : LK.ban[AT.rbr - AT.ban],   // (js/world-table.js; null = the plain gantry below)
         top: (j, sd, d) => { const v = vergeAt(j, sd, d); return v > -8 ? T.hy[j] + v : nrGround(T.px[j] + T.nx[j] * sd * d, T.pz[j] + T.nz[j] * sd * d); } }) : null;
       if (TB) TB.frame(0, i, { aL: -(onW && PSD < 0 ? o1 : span), aR: onW && PSD > 0 ? o1 : span, wall: onW ? PSD : 0, wd, mid });
       else {

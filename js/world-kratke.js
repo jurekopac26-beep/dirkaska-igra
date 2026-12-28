@@ -1228,7 +1228,7 @@
     const carCols = [[0.9, 0.9, 0.88], [0.72, 0.12, 0.1], [0.62, 0.6, 0.56], [0.16, 0.16, 0.18], [0.82, 0.76, 0.62], [0.24, 0.36, 0.5], [0.95, 0.95, 0.94]];
     const fmtAlt = (m) => String(Math.round(m)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' m';
     const cpAlt = T.cpS.map(s => fmtAlt(T.altAt(T.hy[T.idx(s)])));
-    const TB = World.table ? World.table.on(out, T, { tier: LOD.tier, words: LK.words, alts: cpAlt,   // (the frames over the road: js/world-table.js; null = the plain ones below)
+    const TB = World.table ? World.table.on(out, T, { tier: LOD.tier, alts: cpAlt,   // (the frames over the road: js/world-table.js; null = the plain ones below)
       top: (i, sd, d) => { const v = vergeAt(i, sd, d); return v > -8 ? T.hy[i] + v : caGround(T.px[i] + T.nx[i] * sd * d, T.pz[i] + T.nz[i] * sd * d); } }) : null;
 
     /* ---- the houses (placed above): walls in the look's colours (LK.house), a tiled gable roof or a flat concrete one; by their kind (def.bld's

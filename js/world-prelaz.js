@@ -1188,7 +1188,7 @@
     const carCols = L.cars;
     const fmtAlt = (m) => String(Math.round(m)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' m';
     const cpAlt = T.cpS.map(s => fmtAlt(T.altAt(T.hy[T.idx(s)])));
-    const TB = World.table ? World.table.on(out, T, { tier: LOD.tier, words: { start: 'START', finish: 'FINISH' }, alts: cpAlt,   // (the frames over the road: js/world-table.js; null = the plain ones below)
+    const TB = World.table ? World.table.on(out, T, { tier: LOD.tier, alts: cpAlt,   // (the frames over the road: js/world-table.js; null = the plain ones below)
       top: (i, sd, d) => { const v = vergeAt(i, sd, d); return v > -8 ? T.hy[i] + v : caGround(T.px[i] + T.nx[i] * sd * d, T.pz[i] + T.nz[i] * sd * d); } }) : null;
 
     // a hipped roof over the box L x D turned by rot, its eaves at y: the ridge along L (L - D long; a pyramid on a square), the far slopes a shade darker
