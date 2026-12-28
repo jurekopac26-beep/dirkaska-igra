@@ -27,7 +27,9 @@ Ugotovljeno na slikah prvega kroga (`slike/cesta-2512`: Izoard, Seul, Zandvoort,
 
 **Beton** na Rastru ostane enakomerno siv, brez razpok, stikov in sledi (izbira 23. 12.); v dežju potemni in se svetlika, voda pa stoji ob nižjem robu in v plitvih vdolbinah, kjer so se plošče posedle (domneva); cesta je strma, zato so luže majhne.
 
-**Nizke podrobnosti** (telefon): pol manjši ploščici in manj branj teksture, isti vzorec.
+**Nizke podrobnosti** (telefon): cesta je skoraj taka kot prej, dodano je le suho zrno z enim branjem teksture; razpok, luž in novega roba tam ni, da igra ne teče počasneje. **Srednje**: isti vzorec kot na visokih, a z manj branji teksture.
+
+**Popravki po pregledu (27. 12.)**: luže v dežju so temnejše (prej so bile v Los Caracoles bele kot sneg); novi rob se na 15 m zlije v rob mostu ali galerije (Bâlea, 605 m); pas prsti ne pokrije več sosednjega vozišča (Luanda, 698 m); 60 do 90 m pred kamero se pas prsti ob cesti počasi izgubi, ker se od tam ne loči več.
 
 ### Koliko obrabe ima katera proga (`STANJE`)
 
@@ -131,31 +133,27 @@ V igri se to ne zgodi: med nalaganjem se sličica ne riše (`if (ldBusy)` v `js/
 
 ## Meritve
 
-Čas sličice pri 844×390 za avtom: `main`, prvi krog (`c3ac40746`) in končna koda na istem mestu. Vsako mesto ima 13 izmeničnih krogov (v vsakem krogu vse tri različice, vrstni red se menja). V tabeli je, za koliko je sličica daljša kot na `main` (mediana razmerij iz istega kroga): prvi krog → **zdaj**. Meri programski izris brez grafične kartice, zato velja razmerje, ne čas v milisekundah; na telefonu ni merjeno. Posamezna številka med ponovitvami niha za približno 2 odstotni točki.
+Čas sličice pri 844×390 za avtom, z osnovo `42f26d96c` in novo kodo izmenično, vsako mesto večkrat; mediana razmerij. Meri programski izris brez grafične kartice, zato velja razmerje, ne čas; na telefonu ni merjeno. Številka med ponovitvami niha za 1 do 2 odstotni točki.
 
-| Mesto | Klici, oglišča (nizke; visoke) | Nizke, suho | Visoke, suho | Visoke, dež |
+**Prejšnje številke v tem dokumentu so bile prenizke**: strani so med merjenjem risale še svoje sličice in s tem razliko zmanjšale. Te so merjene na novo, ko druga stran miruje.
+
+| Proga | Nizke, brez senc | Nizke, sence | Srednje, sence | Visoke, sence |
 |---|---|---|---|---|
-| Seul 1500 m (mesto) | 103, 627 tisoč; 145, 1245 tisoč | +7,5 % → **+5,3 %** | +5,2 % → **+5,2 %** | +7,1 % → **+5,3 %** |
-| Izoard 1900 m (stara gorska cesta) | 113, 366 tisoč; 167, 1011 tisoč | +8,2 % → **+8,4 %** | +1,7 % → **+9,4 %** | +8,1 % → **+9,7 %** |
-| Katu-Jaryk 400 m (makadam) | 152, 700 tisoč; 210, 1023 tisoč | +4,4 % → **−1,7 %** | +3,2 % → **+1,8 %** | +2,0 % → **+2,2 %** |
-| Zandvoort 1700 m (dirkališče) | 86, 197 tisoč; 117, 292 tisoč | +8,3 % → **+8,6 %** | +8,3 % → **+6,5 %** | +9,4 % → **+10,2 %** |
-| Kildare 700 m (makadamski odsek) | 106, 439 tisoč; 113, 458 tisoč | +12,3 % → **+4,9 %** | +10,4 % → **+8,7 %** | +10,1 % → **+9,0 %** |
-| Rio do Rastro 800 m (beton) | 141, 579 tisoč; 201, 1081 tisoč | +2,3 % → **+2,9 %** | +2,7 % → **+2,9 %** | +4,1 % → **+6,6 %** |
-| Los Caracoles 10300 m (gorska, suho podnebje) | 116, 252 tisoč; 144, 277 tisoč | +5,3 % → **+2,3 %** | +5,3 % → **+7,2 %** | – |
-| Kanaba 1000 m (največ klicev) | 162, 601 tisoč; 251, 3211 tisoč | +5,4 % → **+2,1 %** | +2,7 % → **+2,0 %** | – |
-| Porto Moniz 1000 m (največ oglišč) | –; 317, 2343 tisoč | – | +5,1 % → **+6,1 %** | – |
-| Santo Antão 1205 m (tlak) | –; 179, 837 tisoč | – | +3,0 % → **+6,8 %** | – |
-| **Povprečje** |  | +6,7 % → **+4,1 %** | +4,8 % → **+5,7 %** | +6,8 % → **+7,2 %** |
+| Izoard, suho | +0,6 % | +0,1 % | +4,1 % | +4,6 % |
+| Izoard, dež | – | – | +3,7 % | +5,4 do +6,3 % |
+| Zandvoort, suho | +2,5 % | – | +4,3 % | +4,7 % |
+| Zandvoort, dež | +1,6 % | – | – | – |
+| Kotor, suho | +1,0 % | +0,2 % | **+6 %** | **+7 %** |
 
-Krajši čas od prvega kroga prinesejo: teksture te plasti brez anizotropnega filtra, na cesti eno branje šuma in eno branje profila manj, pri nizkih podrobnostih samo najbližja stopnja zmanjšane teksture (na `main` in v prvem krogu se mešata dve), v senčilniku pa brez `exp` in `sin`.
+Kotor je najslabši primer: v sliki so hkrati trije ali štirje odseki ceste z robom. Približno polovico razlike naredi pas prsti ob cesti.
 
-Klici in oglišča so pri visokih podrobnostih na vseh teh mestih enaki kot na `main`. Pri nizkih so enaki ali za malenkost manjši (Rastro 2 klica in 12 tisoč oglišč manj, Los Caracoles in Kanaba nekaj oglišč manj), le Kanaba ima en klic več. Čas skripta na sličico se ne spremeni (0,2 do 0,8 ms). Na telefonu z grafično kartico še ni merjeno.
+Klici risanja so enaki (±1), oglišča tudi. Čas skripta na sličico se ne spremeni.
 
 Proračun za telefon (`tests/browser/perf.test.mjs`: nizke podrobnosti, sence, šest mest na krog) drži na vseh 28 izmerjenih progah, prej in potem. V povprečju je največ en klic in 3 tisoč oglišč več; na `caracoles`, `balea` in `rbring` je oglišč 12 do 14 tisoč manj, ker je spet narisan samo vidni odsek. Najvišji vrednosti sta enaki kot prej: 271 klicev (`kanaba`) in 885 tisoč oglišč (`portomoniz`).
 
 ## Kaj je ocena
 
-Moči zrna, razpok, luž in odseva ter stanje posamezne proge so nastavljeni po pogledu s kamere za avtom in po vrsti ceste, ne po meritvah iz virov (glej »Domneva« zgoraj). Luža na asfaltu od blizu odseva več neba kot prava (ob bregu 2, v globini 15 odstotkov namesto 3 do 6), da jo voznik z višine kamere sploh prepozna. Slik od drugod ni; vsi vzorci so narejeni v kodi z istim semenom, zato je cesta vsakič enaka.
+Moči zrna, razpok, luž in odseva ter stanje posamezne proge so nastavljeni po pogledu s kamere za avtom in po vrsti ceste, ne po meritvah iz virov (glej »Domneva« zgoraj). Luža na asfaltu od blizu odseva več neba kot prava (vseeno precej manj kot v prvem krogu, ko je bila bela), da jo voznik z višine kamere sploh prepozna. Slik od drugod ni; vsi vzorci so narejeni v kodi z istim semenom, zato je cesta vsakič enaka.
 
 ## Preverjanje
 
