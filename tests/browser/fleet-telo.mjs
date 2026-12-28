@@ -418,9 +418,9 @@ try {
     R5.filter(r => !lOk(r)).concat(R5.filter(lOk)).map(r => `${r.id} ${r.loose.part} ${r.loose.ajar ? 'loose' : 'not loose'} ${r.loose.moved} m${r.loose.rigid ? '' : ' NOT RIGID'}${r.loose.full ? '' : ' (inner block not drawn)'}`).slice(0, 6).join(', '));
   T.check('a part that carries downforce, and only such a part, goes by its own zone (the knocks\' whole strength): the car\'s zone at 65 % of its threshold leaves it in place', R5.every(wOk),
     R5.filter(r => !wOk(r)).concat(R5.filter(r => wOk(r) && r.loose.wing)).map(r => `${r.id} ${r.loose.part}${r.loose.wing ? '' : ' by the car\'s zone'}${r.loose.df ? '' : ' (no downforce)'}${r.loose.early ? ' LOOSE by the car\'s zone' : ''}`).slice(0, 8).join(', ') || 'none among these vehicles');
+  const oneOk = (r) => (!r.one.bumperR || r.one.tailOk) && (!r.one.wheel || ((r.one.fl < -0.01 || (!r.one.sag && r.one.rest <= 0.02)) && r.one.low >= 0.007));   // (the ones that fail named first)
   T.check('the rear bumper off alone: a tail lamp on the body (kitInfo tailHost: the part of the shell\'s surface nearest it) stays lit; the front left wheel off alone: that corner down, no point of the shell left on the car in the road (>= 7 mm over it)',
-    R5.every(r => (!r.one.bumperR || r.one.tailOk) && (!r.one.wheel || ((r.one.fl < -0.01 || (!r.one.sag && r.one.rest <= 0.02)) && r.one.low >= 0.007))),
-    R5.map(r => `${r.id} tail ${r.one.host.L}/${r.one.host.R} lit ${r.one.lit.join('') || '-'} of ${r.one.keep.join('') || '-'}${r.one.wheel ? `, FL ${r.one.fl.toFixed(3)} lowest ${r.one.low.toFixed(3)}${r.one.sag ? '' : ' (no room to sag: ' + r.one.rest.toFixed(3) + ')'}` : ''}`).slice(0, 6).join(' | '));
+    R5.every(oneOk), R5.filter(r => !oneOk(r)).concat(R5.filter(oneOk)).map(r => `${r.id} tail ${r.one.host.L}/${r.one.host.R} lit ${r.one.lit.join('') || '-'} of ${r.one.keep.join('') || '-'}${r.one.wheel ? `, FL ${r.one.fl.toFixed(3)} lowest ${r.one.low.toFixed(3)}${r.one.sag ? '' : ' (no room to sag: ' + r.one.rest.toFixed(3) + ')'}` : ''}`).slice(0, 6).join(' | '));
   T.check('Core.wreckCar: every lost part off the view (dead), its ranges collapsed to one point, the whole buffer drawn', R5.every(r => r.lost > 0 && !r.dead.length && !r.notOne.length && r.full),
     R5.map(r => `${r.id} ${r.lost} lost${r.dead.length ? ', not dead ' + r.dead.join(' ') : ''}${r.notOne.length ? ', not collapsed ' + r.notOne.join(' ') : ''}${r.full ? '' : ', not the whole buffer'}`).slice(0, 6).join(' | '));
   T.check('each piece on the road a mesh of its own: a body part\'s copy (its ranges\' vertex count, a real volume > 1e-4 m3, its own copy of the body\'s material: the same program, the char it came off with, kept while the car\'s goes on), a wheel the model\'s wheel',
@@ -455,7 +455,7 @@ try {
     const r = await page.evaluate((id) => {
       const g = window.__game, M = Core.MODELS.find(q => q.id === id), FL = window.__fl;
       let seed = 5150; Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-      g.S.car = Core.MODELS.indexOf(M); g.onAction('restart'); g.pause();
+      g.S.car = Core.MODELS.indexOf(M); g.S.wheelOver = M.kit ? 1 : 0; g.onAction('restart'); g.pause();   // (a car without parts that come off: »Odpadlo kolo: Dirka teče naprej«, see below)
       const R = g.race, P = R.player, S = Render.scene, world = S.children.filter(o => !o.isLight && !o.isPoints && !R.cars.some(c => Render.viewOf(c) && Render.viewOf(c).grp === o));
       const tl0 = P.tl; P.tl = null;   // (a semi-trailer's rig: its trailer off for the pictures (Render's tlDraw hides it): from behind its tank hides the tractor's fire, docs/titan-cisterna.md)
       const vis0 = world.map(o => o.visible); for (const o of world) o.visible = false;   // (the world hidden throughout; the cars, their pieces, the effects (points) drawn)
@@ -478,7 +478,10 @@ try {
       const intact = FL.costOf(v, P), f0 = Render.fxStats();
       // two frames free (the camera's own), the wreck, its fire burning six frames, then the wreck from the chase camera, pinned as before.
       // A car under the wheel rule (every vehicle with parts since 1. 11. 2026, its own tyres): the whole car's fire grows from its middle
-      // over render.js FIRE_SPREAD (3 s), so it burns 3 s first
+      // over render.js FIRE_SPREAD (3 s), so it burns 3 s first. The cars without parts that come off are under the rule too since paket-p K
+      // (13. 11. 2026), but Core.wreckCar takes no wheel off them, so the rule would light no fire and the renderer burns a rule's car only
+      // by its rule: they are wrecked in a race with »Odpadlo kolo: Dirka teče naprej« (S.wheelOver 0, no rule: the wreck burns as before K);
+      // the rule's own way with such a car (a wheel off at 80 %, the fire, the race over) is in browser/wheels.test.mjs
       Render.setShot(null); run(2, 'chase', false);
       Core.wreckCar(P); g.race.retire(P); P.wreck.stop = true; run(P.wreck && P.wreck.rule ? 30 : 6, 'chase', true);   // (out and parked: only then on fire, render.js stood)
       // the wreck from the chase camera, then the same frame without the particles (the flames, the smoke, the bits: what they add is what
@@ -512,6 +515,7 @@ try {
       for (const k in r.pics) fs.writeFileSync(path.join(dir, `${r.id}-${k}.png`), Buffer.from(r.pics[k].split(',')[1], 'base64')); delete r.pics; }
     R6.push(r);
   }
+  await page.evaluate(() => { window.__game.S.wheelOver = 1; });   // (»Odpadlo kolo: Konec dirke« again for the sections below)
   if (DEL === 2) {
     // ---- 4e. a field on fire (stage B2's caps): every car of a race wrecked where it stands (the field held still: no contact sparks, no
     //          dust), burning: at most 6 emit (the nearest to the camera), each at most 40 flames (sparks) and 12 smoke particles a second; the

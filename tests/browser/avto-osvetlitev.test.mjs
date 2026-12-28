@@ -16,8 +16,8 @@ const T = checker('Car paint: the sun behind the camera does not wash it out to 
 const srv = await serve();
 const browser = await launch();
 // the car on the ideal line m metres after the start, standing; the view behind it drawn with and without the car: the car's pixels are
-// the ones that differ (its shadow on the road left out). Of them: the share with every channel at 250 or more (white), the mean
-// saturation (max - min) / max, the mean luma
+// the ones that differ (its shadow on the road, in both pictures, left out). Of them: the share with every channel at 250 or more (white), the mean
+// saturation (max - min) / max of the paint (the dark grey pixels, tyres and glass, left out), the mean luma
 const MEASURE = async (m) => {
   const g = window.__game, R = g.race, Tr = R.track, P = R.player, raf = () => new Promise(r => requestAnimationFrame(r));
   g.pause(); Render.resize();
@@ -28,19 +28,24 @@ const MEASURE = async (m) => {
   Render.resetCam(); for (let k = 0; k < 6; k++) { Render.frame(1 / 60, 1, P, 'chase', {}); await raf(); }
   const others = R.cars.filter(c => c !== P).map(c => Render.viewOf(c)).filter(v => v && v.grp.visible);
   for (const v of others) v.grp.visible = false;
-  const a = Render.snapshot(P, 'chase', 960), pv = Render.viewOf(P); pv.grp.visible = false;
-  const b = Render.snapshot(P, 'chase', 960); pv.grp.visible = true; for (const v of others) v.grp.visible = true;
+  // (the second picture leaves out the car, not its shade: its materials write neither colour nor depth, so it still throws the sun's shadow and
+  // stands on its soft contact shade (v.blob, js/render-stik.js). Hidden whole, the pale rims of both on a light road counted as grey paint.
+  // The brake lamps' red glow, points of their own over the car's tail and the road, is off in both: how much of it counted hung on the road's lightness)
+  const pv = Render.viewOf(P), mats = new Set(); pv.grp.traverse(o => { if (o.material && o !== pv.blob) [].concat(o.material).forEach(m => mats.add(m)); });
+  const pts = Render.scene.children.filter(o => o.isPoints && o.visible); for (const o of pts) o.visible = false;
+  const a = Render.snapshot(P, 'chase', 960), was = [...mats].map(m => [m, m.colorWrite, m.depthWrite]); for (const m of mats) m.colorWrite = m.depthWrite = false;
+  const b = Render.snapshot(P, 'chase', 960); for (const [m, c, d] of was) { m.colorWrite = c; m.depthWrite = d; } for (const o of pts) o.visible = true; for (const v of others) v.grp.visible = true;
   const w = a.width, h = a.height, A = a.getContext('2d').getImageData(0, 0, w, h).data, B = b.getContext('2d').getImageData(0, 0, w, h).data;
-  let n = 0, white = 0, sumS = 0, sumL = 0;
+  let n = 0, nP = 0, white = 0, sumS = 0, sumL = 0;   // (nP: the paint's, without the dark grey ones, the tyres and the glass, light road or dark)
   for (let o = 0; o < w * h * 4; o += 4) {
     if (Math.max(Math.abs(A[o] - B[o]), Math.abs(A[o + 1] - B[o + 1]), Math.abs(A[o + 2] - B[o + 2])) < 14) continue;
     const mx = Math.max(A[o], A[o + 1], A[o + 2]), mn = Math.min(A[o], A[o + 1], A[o + 2]), L = 0.299 * A[o] + 0.587 * A[o + 1] + 0.114 * A[o + 2], L0 = 0.299 * B[o] + 0.587 * B[o + 1] + 0.114 * B[o + 2];
     if (L < L0 - 4 && mx - mn < 40 && L < 110) continue;
-    n++; if (mn >= 250) white++; sumS += mx ? (mx - mn) / mx : 0; sumL += L;
+    n++; if (mn >= 250) white++; sumL += L; if (mx - mn >= 40 || L >= 110) { nP++; sumS += (mx - mn) / mx; }
   }
   const sc = Render.scene, sun = sc.children.find(o => o.isDirectionalLight), cm = Render.camera;
   const sd = sun.position.clone().sub(sun.target.position).normalize(), vd = cm.position.clone().sub(new THREE.Vector3(P.x, P.y || 0, P.z)).normalize();
-  return { n, white: white / Math.max(1, n) * 100, S: sumS / Math.max(1, n), L: sumL / Math.max(1, n), nh: sd.add(vd).normalize().y, col: Render.viewOf(P).color };
+  return { n, white: white / Math.max(1, n) * 100, S: sumS / Math.max(1, nP), L: sumL / Math.max(1, n), nh: sd.add(vd).normalize().y, col: Render.viewOf(P).color };
 };
 try {
   // (colour 0 red, 1 white, 2 blue: game.js PLAYER_COLORS; carV 2 so that the chosen car and colour hold)
