@@ -177,14 +177,14 @@
     if (!I.length) return 0;
     const g = new THREE.BufferGeometry(), X = rockTex(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 4)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(I); g.computeVertexNormals();
     const mat = new THREE.MeshLambertMaterial({ map: A.vrGritTex(), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
-    mat.onBeforeCompile = (sh) => { sh.uniforms.ghT = { value: X.t };
-      sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D ghT;').replace('#include <color_fragment>', `#include <color_fragment>
+    mat.onBeforeCompile = (sh) => { sh.uniforms.ghT = { value: X.t }; sh.uniforms.ghG0 = { value: X.g };
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D ghT; uniform sampler2D ghG0;').replace('#include <color_fragment>', `#include <color_fragment>
 #ifdef USE_MAP
   vec2 ghP = vUv * 10.0;   // metres: x, -z
-  vec4 ghA = texture2D( ghT, ghP / 7.0 + 0.13 ), ghE = texture2D( ghT, ghP / 2.9 ), ghB = vec4( 0.5 );
+  vec4 ghA = texture2D( ghT, ghP / 7.0 + 0.13 ), ghE = texture2D( ghG0, ghP / 6.4 ), ghB = vec4( 0.5 );
   float ghS = diffuseColor.a;
   diffuseColor.a = smoothstep( 0.44, 0.6, ghS * 1.5 + ( ghA.b - 0.5 ) * 0.9 + ( ghE.b - 0.5 ) * 0.4 ) * smoothstep( 0.0, 0.16, ghS );
-  diffuseColor.rgb *= 1.0 + 0.42 * ( ghB.b - 0.5 ) + 0.3 * ( ghA.b - 0.5 ) + 0.34 * ( ghE.r - 0.45 );
+  diffuseColor.rgb *= 1.0 + 0.42 * ( ghB.b - 0.5 ) + 0.3 * ( ghA.b - 0.5 ) + 0.7 * ( ghE.r - 0.45 );
 #endif`); };
     const kP = 'ghoufi-prod-lo'; mat.customProgramCacheKey = () => kP;
     const o = new THREE.Mesh(g, mat); o.name = 'prod'; o.receiveShadow = true; o.renderOrder = 1; o.matrixAutoUpdate = false; ctx.root.add(o);
@@ -555,8 +555,25 @@
         const dx = i + p + 0.12 + px[k] - x, dy = j + q + 0.12 + pz[k] - y, e = Math.abs(dx * c + dy * s), f = Math.abs(dy * c - dx * s), M = Math.max(e, f), r = M > 0 ? Math.min(e, f) / M : 0, h = M * 0.72 + Math.sqrt(1 + r * r) * M * 0.28;
         if (h < a) { b = a; a = h; w = k; wx = dx; wy = dy; } else if (h < b) b = h; }
       o[0] = a; o[1] = (b - a) / m * L; o[2] = id[w]; o[3] = wx / m * L; o[4] = wy / m * L; return o; }; };
+  /* Loose stones seen from above, drawn into a tile L m wide: broken, angular, the small ones many; lit on the side of the day's sun (u: x, v: -z), a short
+     shade behind them. at: how likely one lies at (u, v); hg: the channel g takes their height too */
+  const GRUS = 7.3;
+  function rubble(d, n, L, R, count, r0, r1, base, at, hg) {
+    const q = n / L, sx = -0.74, sy = 0.67;
+    for (let k = 0; k < count; k++) {
+      const u = R(), v = R(), t = R(), r = (r0 + (r1 - r0) * t * t * t) * q, a = R() * 3.14, el = 0.62 + 0.38 * R(), tone = base * (1.02 + 0.5 * (R() - 0.35)), c = Math.cos(a), s = Math.sin(a), cut = [0, 1, 2, 3, 4].map((e) => [e * 1.2566 + R() * 0.8, 0.72 + 0.25 * R()]).map(([w, m]) => [Math.cos(w), Math.sin(w), m]);
+      if (R() > at(u, v)) continue; const w = Math.ceil(r * 1.9) + 1, cx = u * n, cy = v * n;
+      for (let y = Math.floor(cy - w); y <= cy + w; y++) for (let x = Math.floor(cx - w); x <= cx + w; x++) {
+        const o = (((y % n) + n) % n * n + ((x % n) + n) % n) * 4, dx = (x + 0.5 - cx) / r, dy = (y + 0.5 - cy) / r;
+        const far = (X, Y) => { const p = X * c + Y * s, z = (Y * c - X * s) / el; let m = 0; for (const e of cut) m = Math.max(m, (p * e[0] + z * e[1]) / e[2]); return m; };
+        const f = far(dx, dy), aa = Math.min(1, Math.max(0, (1 - f) * r + 0.5));
+        if (aa > 0) { const l = tone * (1 + 0.34 * (dx * sx + dy * sy) * Math.min(1, f * 1.5)) * 255; d[o] += (Math.min(255, l) - d[o]) * aa; if (hg) d[o + 1] += (Math.min(255, d[o + 1] + 34 * (1 - f * f)) - d[o + 1]) * aa; }
+        else { const h = far(dx + sx * 0.55, dy + sy * 0.55); if (h < 1.15) d[o] *= 1 - 0.42 * Math.min(1, (1.15 - h) * 3); }
+      }
+    }
+  }
   function rockTex() {
-    if (GT) { aniso(GT.t); aniso(GT.s); aniso(GT.w); return GT; }
+    if (GT) { aniso(GT.t); aniso(GT.g); aniso(GT.s); aniso(GT.w); return GT; }
     const A = World.api, R = A.rng(4181), ss = A.sstep, n = 512, L = 12, d = new Uint8Array(n * n * 4);
     const oct = m => tileNoise(R, m);
     const o4 = oct(4), o8 = oct(8), o16 = oct(16), o32 = oct(32), o64 = oct(64), o128 = oct(128);
@@ -586,6 +603,7 @@
       const seam = 1 - (1 - ss(0, 0.025 + r.h * 0.1, y)) * (0.2 + 0.55 * ss(0.3, 0.62, o8(v, u))), jt = 1 - (1 - ss(0.004, 0.035 + 0.03 * op, e)) * (0.12 + 0.3 * op) * js;
       d[k + 3] = 255 * A.clamp((0.54 + (r.t - 0.5) * 0.2 + (bt - 0.5) * 0.12 + (f0 - 0.5) * 0.16 + (f1 - 0.5) * 0.2 + (f2 - 0.5) * 0.2 + (f3 - 0.5) * 0.16 + (strk(u, v) - 0.5) * 0.14 * ss(0.4, 0.7, f8) + 0.1 * (y / r.h - 0.5)) * seam * jt * (1 - 0.6 * ck) * (1 - 0.5 * ho), 0, 1);
     }
+    rubble(d, n, L, R, 520, 0.045, 0.13, 0.5, () => 1, 1);
     const mk = (dat, w, h) => { const t = new THREE.DataTexture(dat, w, h, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = fine() ? 2 : 1; t.needsUpdate = true; return t; };
     const B = beds(), e = new Uint8Array(512 * 4);
     for (let q = 0; q < 512; q++) { const y = (q + 0.5) / 512 * BEDP, b = B[bedIdx(y)], f = (y - b.b) / b.h, ri = f < b.r + 0.12 ? b.s : 0, sd = f < b.r + 0.12 ? A.lerp(0.4, 1, f / (b.r + 0.12)) : A.lerp(1, 0.7, ss(0.6, 1, f));
@@ -595,7 +613,12 @@
     for (let q = 0; q < 1024; q++) { const y = (q + 0.5) / 1024 * BEDP, b = B[bedIdx(y)], f = (y - b.b) / b.h, up = b.h - (y - b.b), face = 0.7 + 0.18 * b.u;
       w[q * 4] = 255 * A.clamp((b.l - 0.7) / 0.6, 0, 1); w[q * 4 + 1] = 255 * b.s * (f < face ? 1 : 0); w[q * 4 + 2] = 255 * b.u;
       w[q * 4 + 3] = 255 * (b.s ? A.lerp(1, 0.88, ss(face, 1, f)) : b.h < 1.2 ? 0.5 : A.lerp(1, 0.5, 1 - ss(0.12, 0.75, up))); }
-    return (GT = { t: mk(d, n, n), s: mk(e, 512, 1), w: mk(w, 1024, 1) });
+    // the loose stones of the verge and of the road's edge from close by (GRUS m a tile, 14 mm a pixel): r their light, b soft noise (both read in one look-up, in place of ghT's second one)
+    const e4 = new Uint8Array(n * n * 4), h8 = oct(5), h20 = oct(20), h60 = oct(60), h256 = oct(256); let mr = 0;
+    for (let k = 0; k < n * n; k++) { const u = (k % n + 0.5) / n, v = ((k / n | 0) + 0.5) / n, so = h8(u, v) * 0.5 + h20(u, v) * 0.3 + h60(u, v) * 0.2; e4[k * 4] = 255 * A.clamp(0.45 + (h60(u, v) - 0.5) * 0.2 + (h256(u, v) - 0.5) * 0.14, 0, 1); e4[k * 4 + 2] = 255 * A.clamp(0.5 + (so - 0.5) * 1.5, 0, 1); }
+    rubble(e4, n, GRUS, R, 1000, 0.03, 0.17, 0.52, (u, v) => 0.25 + 0.75 * ss(0.4, 0.62, h8(u, v) * 0.6 + h20(u, v) * 0.4));
+    for (let k = 0; k < n * n; k++) mr += e4[k * 4] / (n * n); for (let k = 0; k < n * n; k++) e4[k * 4] = A.clamp(e4[k * 4] + 0.45 * 255 - mr, 0, 255);
+    return (GT = { t: mk(d, n, n), g: mk(e4, n, n), s: mk(e, 512, 1), w: mk(w, 1024, 1) });
   }
   /* The shared ground material (js/world-pikes.js pkGroundMat, untouched) with this track's rock on top; sk: the skin's own variant (its beds are in its
      vertex colours and its steps), else the terrain and the verge. Never cameraPosition here (Lambert in r128 keeps it at 0). */
@@ -829,16 +852,16 @@
     const X = rockTex(), grit = World.api.vrGritTex(); let mat = null, n = 0;
     ctx.root.traverse((o) => { const m = o.material; if (!o.isMesh || !m || !m.isMeshLambertMaterial || m.map !== grit || m.polygonOffset || o.userData.stranska) return;
       if (!mat) { mat = m.clone();
-        mat.onBeforeCompile = (sh) => { sh.uniforms.ghT = { value: X.t };
-          sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D ghT;' + ' varying vec2 vGh;').replace('#include <color_fragment>', `#include <color_fragment>
+        mat.onBeforeCompile = (sh) => { sh.uniforms.ghT = { value: X.t }; sh.uniforms.ghG0 = { value: X.g };
+          sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D ghT; uniform sampler2D ghG0; varying vec2 vGh;').replace('#include <color_fragment>', `#include <color_fragment>
 #ifdef USE_MAP
   vec2 ghP = vUv * 10.0;   // metres: x, -z
-  vec4 ghA = texture2D( ghT, ghP / 12.0 ), ghB = vec4( vGh.x ), ghC = vec4( vGh.y ), ghE = texture2D( ghT, ghP / 4.3 + 0.21 );
+  vec4 ghA = texture2D( ghT, ghP / 12.0 ), ghB = vec4( vGh.x ), ghC = vec4( vGh.y ), ghE = texture2D( ghG0, ghP / ${GRUS.toFixed(1)} + 0.21 );
   diffuseColor.rgb *= vec3( 1.01, 0.99, 0.94 ) * mix( vec3( 1.02, 0.97, 0.91 ), vec3( 1.02, 1.04, 1.05 ), smoothstep( 0.3, 0.7, ghB.b ) ) * ( 1.0 + 0.55 * ( ghC.b - 0.5 ) + 0.4 * ( ghE.b - 0.5 ) );
   float ghK = smoothstep( 0.52, 0.6, ( ghB.b * 0.55 + ghC.b * 0.45 ) * 0.7 + ghA.g * 0.36 );
   diffuseColor.rgb = mix( diffuseColor.rgb, vColor.rgb * vec3( 1.04, 1.02, 0.97 ) * mix( 0.46 + 1.06 * ghA.r, 0.92, 0.6 * smoothstep( 0.42, 0.3, ghA.r ) ), ghK * 0.85 );
   float ghG = smoothstep( 0.5, 0.66, ghE.b * 0.6 + ghC.b * 0.4 ) * ( 1.0 - ghK );
-  diffuseColor.rgb *= 1.0 + ghG * ( ghE.r - 0.42 ) * 1.1;
+  diffuseColor.rgb *= 1.0 + ( 0.55 + 0.75 * ghG ) * ( ghE.r - 0.45 ) * 1.5;   // (loose stones all over, thick in the drifts)
   diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ), diffuseColor.rgb, ${GSAT} );
 #endif`); wideVert(sh); };
         mat.customProgramCacheKey = () => 'ghoufi-rob-lo'; }
@@ -864,7 +887,9 @@
       if (o.material !== gm && !rob && !/^(skala|kamni|rob-ceste)$/.test(o.name)) return; const p = o.geometry.attributes.position, c = o.geometry.attributes.color; if (!c) return;
       for (let k = 0; k < p.count; k++) { if (c.itemSize === 4 && c.getW(k) < 0.999) continue; const x = p.getX(k), z = p.getZ(k), m = kraj(x, z); let e = 1;
         if (rob) { const n = A.vrNear(x, z); if (n.i >= 0) e = 1 - 0.075 * ss(0.4, 2.6, Math.abs(n.lat) - A.T.w); }   // (the verge meets the ground, whose light is in its colours, without a step)
-        c.setXYZ(k, c.getX(k) * m[0] * e, c.getY(k) * m[1] * e, c.getZ(k) * m[2] * e); }
+        c.setXYZ(k, c.getX(k) * m[0] * e, c.getY(k) * m[1] * e, c.getZ(k) * m[2] * e);
+        if (rob && PAD) { const n = A.vrNear(x, z), q = n.i < 0 ? 9 : past(x, z); if (q < 1 && q > -6) { const o = Math.sign(n.lat) * (1.6 - Math.min(0, q)), a = padAt(x + A.T.nx[n.i] * o, z + A.T.nz[n.i] * o) * ss(-5, -0.4, q) * 0.9;   // (beside a car park its pale trodden gravel runs out over the verge)
+          if (a > 0) { const G = ctx.gColAt(x, z), v = [c.getX(k), c.getY(k), c.getZ(k)].map((b, j) => b + ((G[j] * 0.5 + PAVE[j] * 0.5) * [1.0, 1.01, 1.04][j] - b) * a); c.setXYZ(k, v[0], v[1], v[2]); } } } }
       c.needsUpdate = true; });
   }
   /* Own plants: one texture drawn here (blades, twigs, leaves, fronds), one mesh per 130 m. Sources name the kinds of the Aures' southern slope (esparto grass, white wormwood, Phoenician juniper) and of its oases (oleander, tamarisk, fruit trees), not their places at Ghoufi: number and places are an assumption (on the canyon's floor their density follows the satellite: GREEN). */
@@ -931,7 +956,7 @@
     const a0 = R() * 6.28, b = 0.86 + R() * 0.28, lo = y0 ? -0.45 : 0.1;
     for (let e = 0; e < n; e++) {
       const s = Math.min(0.99, lo + (1 - lo) * (e + 0.2 + 0.6 * R()) / n), a = a0 + e * 2.4 + (R() - 0.5) * 0.5, c = Math.cos(a), d = Math.sin(a), o = Math.sqrt(1 - s * s), w = r * size * (0.82 + R() * 0.36), j = r * (0.72 + 0.2 * R()), y = y0 + (y0 ? h * (0.5 + 0.42 * s) : h * 0.84 * s), t = (s - lo) / (1 - lo);
-      leaf(Q, c * o * j + c * s * w, y - o * w, d * o * j + d * s * w, -d * w, c * w, -c * s * w * 2, o * w * 2, -d * s * w * 2, k, shade(tint, b * (0.56 + 0.42 * t)), shade(tint, b * (0.74 + 0.42 * t)), [c * o, 0.4 + 0.7 * s, d * o]);
+      leaf(Q, c * o * j + c * s * w, y - o * w, d * o * j + d * s * w, -d * w, c * w, -c * s * w * 2, o * w * 2, -d * s * w * 2, k, shade(tint, b * (0.56 + 0.42 * t)), shade(tint, b * (0.74 + 0.42 * t)), [c * o * 0.55, 0.72 + 0.4 * s, d * o * 0.55]);   // (light comes through a leaf: none is black on the side away from the sun)
     }
   }
   function plants(ctx) {
@@ -1011,22 +1036,22 @@
     const DARK = [0.13, 0.105, 0.075];
     for (const [x, y, z, r, dx, dz] of FOOT) { const nr = A.vrNear(x, z); if (nr.i < 0 || Math.abs(nr.lat) > 38) continue;   // (farther out it is a pixel or two)
       const C = chunk(nr.i), m = Math.hypot(dx, 1, dz), N = [-dx / m, 1 / m, -dz / m], R0 = [];
-      for (const [a, b] of [[-1, -1], [-1, 1], [1, 1], [1, -1]]) { const X1 = a * r, Z1 = b * r; R0.push(put(C, x + X1, y + 0.045 + X1 * dx + Z1 * dz, z + Z1, N, DARK, 0.66)); C.u[C.u.length - 2] = a; C.u[C.u.length - 1] = b; }
+      for (const [a, b] of [[-1, -1], [-1, 1], [1, 1], [1, -1]]) { const X1 = a * r, Z1 = b * r; R0.push(put(C, x + X1, y + 0.045 + X1 * dx + Z1 * dz, z + Z1, N, DARK, r < 0.75 ? 0.48 : 0.62)); C.u[C.u.length - 2] = a; C.u[C.u.length - 1] = b; }
       C.I.push(R0[0], R0[1], R0[2], R0[0], R0[2], R0[3]); }
     FOOT = [];
     const mat = new THREE.MeshLambertMaterial({ map: A.vrGritTex(), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
-    mat.onBeforeCompile = (sh) => { sh.uniforms.ghT = { value: X.t };
-      sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D ghT;').replace('#include <color_fragment>', `
+    mat.onBeforeCompile = (sh) => { sh.uniforms.ghT = { value: X.t }; sh.uniforms.ghG0 = { value: X.g };
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D ghT; uniform sampler2D ghG0;').replace('#include <color_fragment>', `
 #ifdef USE_MAP
   float ghS = vColor.a;
   if ( ghS < 0.999 ) diffuseColor = vec4( vColor.rgb, ghS * ( 1.0 - smoothstep( 0.1, 1.0, length( vUv ) ) ) );   // the shade under a plant (vUv: from its foot, -1 to 1)
   else {
     vec2 ghP = vUv * 10.0;   // metres: x, -z
-    vec4 ghA = texture2D( ghT, ghP / 5.1 + 0.13 ), ghE = texture2D( ghT, ghP / 1.9 + 0.4 ), ghC = vec4( 0.5 );
-    diffuseColor.rgb *= ( 0.63 + 0.62 * ghE.r ) * vColor.rgb * vec3( 1.0, 0.99, 0.96 ) * ( 0.98 + 0.4 * ( ghC.b - 0.5 ) + 0.55 * ( ghE.r - 0.45 ) );
+    vec4 ghA = texture2D( ghT, ghP / 5.1 + 0.13 ), ghE = texture2D( ghG0, ghP / 5.7 + 0.4 ), ghC = vec4( 0.5 );
+    diffuseColor.rgb *= ( 0.63 + 0.62 * ghE.r ) * vColor.rgb * vec3( 1.0, 0.99, 0.96 ) * ( 0.98 + 0.4 * ( ghC.b - 0.5 ) + 1.0 * ( ghE.r - 0.45 ) + 0.34 * ( ghE.b - 0.5 ) + 0.2 * ( ghA.b - 0.5 ) );
     diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ), diffuseColor.rgb, ${GSAT} );
     float ghQ = ghS - 1.0 + ( ghA.b - 0.5 ) * 0.7 + ( ghE.b - 0.5 ) * 0.4;   // grit, and a thin dust blown further in over the asphalt
-    diffuseColor.a = max( smoothstep( 0.46, 0.8, ghQ + ( ghE.r - 0.45 ) * 0.5 ), 0.5 * smoothstep( 0.08, 0.55, ghQ ) ) * smoothstep( 0.0, 0.2, ghS - 1.0 );
+    diffuseColor.a = max( smoothstep( 0.5, 0.68, ghQ + ( ghE.r - 0.45 ) * 1.3 ), 0.34 * smoothstep( 0.1, 0.6, ghQ ) ) * smoothstep( 0.0, 0.2, ghS - 1.0 );
   }
   if ( diffuseColor.a < 0.02 ) discard;
 #endif`); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', ''); };
