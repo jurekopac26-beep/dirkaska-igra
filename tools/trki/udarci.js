@@ -3,7 +3,7 @@
 // Koliko trkov zdrži avto (odločitev uporabnika 14. 12. 2026: v povprečju ~100, KOLIBRI ~150). Dirke kot v tools/trki/dirke.js
 // (tests/lib/sim.js, stepRace: igralca vozi AI med 12 tekmeci, a kot neroden voznik: vsakih nekaj sekund za hip zavije s polnim plinom,
 // kot igralec, ki zgreši ovinek ali zadene tekmeca; nad 60 % poškodb je avto popravljen), na vsaki progi po vrsti vsi izbrani avti; orodje posluša vsak udarec
-// (Core.HITS.log) in izpiše povprečen surov udarec (HITS.avg je ta številka), povprečno škodo udarca po modelih in iz nje število
+// (Core.HITS.log) in izpiše povprečen surov udarec (HITS.avg je ta številka, v fiziki Nova HITS.avgN), povprečno škodo udarca po modelih in iz nje število
 // udarcev do uničenja (1 / povprečna škoda udarca; »trk« = udarci istega avta manj kot 0,3 s narazen).
 //   node tools/trki/udarci.js [proga,…|10] [sekund=120] [avto,…]
 const path = require('path');
@@ -17,8 +17,8 @@ const secs = +(process.argv[3] || 120), only = process.argv[4] ? process.argv[4]
 const by = new Map(), all = { n: 0, raw: 0, ev: 0, list: [] };
 const PULSE = (process.env.SUNEK || '0.25,0.55,0').split(',').map(Number);   // (sunek volana: od, do sekund; 1 = s polnim plinom)
 if (process.env.CV) C.setTest({ cv: +process.env.CV });   // (CV=6: Realistična, privzeta različica igre; brez: jedrova privzeta, Simulacija)
-const FIZ = process.env.FIZ || SIM.PHYSICS;   // (FIZ=nova: fizika Nova, privzeta v igri od 25. 12. 2026; brez: klasična)
-const SEME = +(process.env.SEME || 0);   // (drugo seme = druga vrsta dirk; IZPIS=json: na koncu še vrstica s seštevki po modelih, za umerjanje HITS.raw)
+const FIZ = process.env.FIZ || SIM.PHYSICS;   // (FIZ=nova: fizika Nova; brez: klasična)
+const SEME = +(process.env.SEME || 0);   // (drugo seme = druga vrsta dirk; IZPIS=json: na koncu še vrstica s seštevki po modelih, za umerjanje HITS.raw in HITS.rawN: tools/trki/umeri.js)
 let now = 0;
 C.HITS.log = (c, amt, k) => {
   if (amt <= 0) return;
@@ -56,6 +56,7 @@ console.log('avto'.padEnd(14) + 'udarcev'.padStart(8) + 'trkov'.padStart(7) + 's
 for (const r of rows) console.log(String(r.id || r.m.name || "?").padEnd(14) + String(r.n).padStart(8) + String(r.ev).padStart(7) + (r.raw * 100).toFixed(2).padStart(9) + (r.dmg * 100).toFixed(3).padStart(9) + r.hits.toFixed(0).padStart(21) + r.crashes.toFixed(0).padStart(19) + r.N.toFixed(0).padStart(6));
 const tot = rows.reduce((s, r) => ({ n: s.n + r.n, ev: s.ev + r.ev, d: s.d + r.dmg * r.n }), { n: 0, ev: 0, d: 0 });
 all.list.sort((a, b) => a - b);
-console.log('skupaj: povprečen surov udarec ' + (all.raw / all.n * 100).toFixed(2) + ' %, srednji ' + (all.list[all.list.length >> 1] * 100).toFixed(2) + ' % (HITS.avg ' + (C.HITS.avg * 100).toFixed(1) + ' %), udarcev do uničenja ' + (tot.n / tot.d).toFixed(0) + ', trkov ' + (tot.ev / tot.d).toFixed(0)
+const AVG = FIZ === 'nova' && +process.env.CV === 6 && C.HITS.avgN || C.HITS.avg;   // (tabela, po kateri igra v tej meritvi deli škodo)
+console.log('skupaj: povprečen surov udarec ' + (all.raw / all.n * 100).toFixed(2) + ' %, srednji ' + (all.list[all.list.length >> 1] * 100).toFixed(2) + ' % (' + (AVG === C.HITS.avg ? 'HITS.avg ' : 'HITS.avgN ') + (AVG * 100).toFixed(1) + ' %), udarcev do uničenja ' + (tot.n / tot.d).toFixed(0) + ', trkov ' + (tot.ev / tot.d).toFixed(0)
   + '; povprečje po avtih ' + (rows.reduce((s, r) => s + r.hits, 0) / rows.length).toFixed(0));
 if (process.env.IZPIS === 'json') console.log(JSON.stringify(Object.fromEntries([...by.entries()].map(([id, r]) => [id, { n: r.n, raw: r.raw, dmg: r.dmg, ev: r.ev }]))));
