@@ -239,9 +239,26 @@
     }
     return new THREE.BufferAttribute(new Uint16Array(rest.concat(...cl.map(p => p.F)).flat()), 1);
   }
+  /* What stands between the camera and the car fades out (ouCutMat): its shader may throw a pixel away, so the graphics chip cannot skip the
+     pixels hidden behind nearer ones. Only what is within some 6 m of the line from the camera to the car can fade, so a mesh wholly farther
+     away is drawn with a twin of its material without that code: the same picture to the bit, the hidden pixels not computed */
+  function rrBrezReza(root, mats, cut) {
+    const F = new Map(mats.map(M => [M, { f: null, v: -1 }])), b = new THREE.Box3();
+    const twin = (M) => API.ownRnd(() => { const f = M.clone(); f.color = M.color; f.emissive = M.emissive; f.userData = M.userData;   // (one colour for both: the season and the light change them together)
+      f.onBeforeCompile = (sh, rd) => { M.onBeforeCompile(sh, rd); const F = sh.fragmentShader, a = F.indexOf('  vec3 ouD ='), z = F.indexOf('discard;', a); if (a >= 0 && z > a) sh.fragmentShader = F.slice(0, a) + F.slice(z + 8); };
+      f.customProgramCacheKey = () => M.customProgramCacheKey() + '|brez';
+      let on = false; const both = () => { if (on) return; on = true; M.dispose(); f.dispose(); on = false; }; M.addEventListener('dispose', both); f.addEventListener('dispose', both);   // (freed together, whichever the meshes hold then)
+      return f; });
+    root.traverse((o) => { const M = o.material, E = o.isMesh && F.get(M); if (!E) return;
+      o.updateWorldMatrix(true, false); const B = (o.userData.vb || (o.isInstancedMesh ? [] : [b.setFromBufferAttribute(o.geometry.attributes.position)])).map(q => q.clone().applyMatrix4(o.matrixWorld)); if (!B.length) return;
+      const prev = o.onBeforeRender;
+      o.onBeforeRender = function (rd, sc, cam, g, m, gr) { prev.call(this, rd, sc, cam, g, m, gr);
+        const f = E.f || (E.f = twin(M)); if (o.material !== M && o.material !== f) return;   // (another material put on it: left alone)
+        if (M.version + f.version !== E.v) { f.version = M.version = Math.max(M.version, f.version) + 1; E.v = 2 * M.version; }   // (one compiled afresh: the other too)
+        const p = cut.uCam.value, d = p.distanceTo(cut.uCar.value) + 16; o.material = B.some(q => q.distanceToPoint(p) < d) ? M : f; }; });   // (for the next frame: 10 m to spare)
+  }
   // the araucaria indexed (the corners its faces share are transformed once; the same faces, the same look), and its far index without the
-  // thin limbs (NIZKA alone), which at that distance are narrower than a phone's pixel: the trunk and the tufts of needles stay
-  // (from SREDNJA up the limbs stay too, and only the tufts' undersides go: seen from so far they are hidden)
+  // thin limbs, which at that distance are narrower than a phone's pixel: the trunk and the tufts of needles stay
   function rrArauc(geo) {
     const A = ['position', 'normal', 'color'].map(k => geo.attributes[k]), n = A[0].count, by = new Map(), I = [], keep = [];
     for (let i = 0; i < n; i++) { const key = A.map(a => a.array.slice(i * a.itemSize, (i + 1) * a.itemSize).join()).join('|'); if (!by.has(key)) { const j = by.size; by.set(key, j); keep.push(i); } I.push(by.get(key)); }
@@ -262,8 +279,8 @@
     return S;
   }
   // the chunks just added to root (its children from `from` on); far: the far index; low, high: the shadow's under a low and a high sun (none: the full one, NIZKA)
-  function rrDalec(chunks, root, from, far, S, low, high) {
-    const dalec = RR_DALEC(), full = chunks.base.index;
+  function rrDalec(chunks, root, from, far, S, low, high, dalec = RR_DALEC()) {
+    const full = chunks.base.index;
     for (let i = from; i < root.children.length; i++) { const m = root.children[i], g = m.geometry; if (!m.isInstancedMesh || g.index !== full) continue;
       const M = m.instanceMatrix.array; let r = 0; for (let k = 0; k < M.length; k += 16) r = Math.max(r, Math.hypot(M[k + 12], M[k + 14]));
       let rest = full; if (low) { g.index = rest = S.hi ? high : low; S.all.push((hi) => { g.index = rest = hi ? high : low; }); }
@@ -873,7 +890,7 @@
        trees over them, palms, tree ferns in the gullies, bamboo at the edges); on the plateau's grassland the araucarias, alone and in groves, and
        shrubs. Right up to the ditch, thinner and bigger farther out, none on the cliffs ---- */
     const leafT = rrLeafTex(); out.ownTex.push(leafT); const tMatT = rrLeafMat(ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut), leafT);
-    const arL = rrArauc(rrTreeGeo(4)), tk = [0, 1, 2, 3, 4, 5].map(k => new IChunks(k === 4 ? arL.geo : rrTreeGeo(k), tMatT, 96));
+    const arL = rrArauc(rrTreeGeo(4)), tk = [0, 1, 2, 3, 4, 5].map(k => new IChunks(k === 4 ? arL.geo : rrTreeGeo(k), tMatT, k === 4 ? 48 : 96));
     let nTrees = 0, nArauc = 0, nCvet = 0;
     {
       const G = P.G, Lt = VRC * VRT, maxT = Math.round(100000 * dens), RT = rng(3341), SP = 4.5 / Math.sqrt(dens);
@@ -919,7 +936,7 @@
     const sonce = rrSonce();
     tk.forEach((t, k) => { const n0 = root.children.length; t.addTo(root, LOD.tier > 0 || (k !== 3 && k !== 5)); const hi = LOD.tier > 0;
       if (k < 2) { const L = rrLahka(t.base, 0.6); rrDalec(t, root, n0, L, sonce, hi && L, hi && rrBrez(t.base, L, 1)); }
-      if (k === 4) rrDalec(t, root, n0, hi ? rrBrez(t.base, t.base.index, -1) : arL.lite, sonce, hi && t.base.index, hi && rrBrez(t.base, t.base.index, 1)); });   // (NIZKA: the tree ferns and the bamboo, low under the canopy, cast no shadow)
+      if (k === 4) rrDalec(t, root, n0, arL.lite, sonce, hi && t.base.index, hi && rrBrez(t.base, t.base.index, 1), hi ? 90 : undefined); });   // (NIZKA: the tree ferns and the bamboo, low under the canopy, cast no shadow)
 
     /* ---- the verges and the cliffs: ferns and shrubs right behind the barrier, the red earth and rocks at the foot of the cuts, crags of dark basalt
        (pink sandstone lower down) where the slope rises steep beside the road and out on the escarpment. All three share one random sequence, and one
@@ -1020,6 +1037,7 @@
       for (const [x, z, a] of LP) { const n = vrNear(x, z), ax = Math.cos(a), az = Math.sin(a); if (n.i < 0) continue; L.glow.push([x + ax * 1.6, caGround(x, z) + 7.65, z + az * 1.6, 4.5]); if (n.dd < 6) pool(n.i, x + ax * 3.2, z + az * 3.2); }
       out.cestneLuci = L;
     }
+    rrBrezReza(root, [matV, tMatT], cut);
     out.stats = { trees: nTrees, araucarias: nArauc, cvetoca: nCvet, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), falls: nFalls, mist: out.dyn.rrMist.L.length, stranske: SC ? SC.n : 0, stebricki: nStb, svetilke: nLamp, izogibalisca: IZ.length, vrata: nVrata };   // (read by the tests)
     return out;
   }
