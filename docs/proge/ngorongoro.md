@@ -152,3 +152,5 @@ Podatke proge pripravi `tools/proga-podatki.py` (nastavitve v `tools/ngorongoro/
   - *Popravek*: pozimi (`ngVergeSnow`) ima bankina zrno tal, zato proti tlom ni roba. Trava je samo še rahel siv relief (delež `NG_VSN` 0,3, **ocena**), ki se od jarka razpusti na obe strani. V drugih letnih časih je senčilnik nespremenjen.
   - *Barve* (300 m, zima suho, desno ob cesti, RGB `main` | prej | zdaj): VISOKA 229, 230, 217 | 239, 240, 214 | 229, 229, 217; SREDNJA 211, 231, 250 | 224, 245, 244 | 211, 230, 250.
   - *Poletje*: 30 slik (tri stopnje, suho in dež, 5 mest) je do točke enakih kot pred popravkom.
+  - *Čas sličice* (`main` de762a6aa → zdaj, programski WebGL, 480 × 270, stoječ avto, kamera za avtom 1,4, 16 izmeničnih parov, mediana razmerij, riše samo ena stran; najslabše od dveh mest, suho | dež): poletje VISOKA +1,9 | +2,2 %, »Normalno« +2,1 | +3,5 %, cenejše sence +1,8 | +4,3 %, »Normalno« s cenejšimi +2,4 | +4,2 %, SREDNJA +0,8 | +2,1 %, NIZKA +2,6 | +6,7 %; zima (suho | sneženje) VISOKA +4,7 | +7,3 %, SREDNJA +5,0 | +5,3 %, NIZKA +5,4 | +7,2 % (2.000 m v 42 parih +6,7 %).
+  - Slike `main` in zdaj: ista veja slik, mapa `k1102`.
