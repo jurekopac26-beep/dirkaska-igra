@@ -1011,7 +1011,7 @@
             float d = a * 0.62 + b * 0.26 + 0.06 + (c - 0.5) * 0.24 * nr;
             vec3 s = mix(vec3(L), gc, 0.52) * vec3(1.1, 0.98, 0.82);   // (olive)
             s = mix(s, L * vec3(1.3, 1.06, 0.62), smoothstep(0.42, 0.7, d) * 0.6 * uPat);   // (the drier parts, straw)
-            s = mix(s, L * vec3(1.2, 0.94, 0.68), smoothstep(0.58, 0.74, d) * 0.55 * uPat);   // (worn thin)
+            s = mix(s, L * vec3(1.13, 0.96, 0.7), smoothstep(0.58, 0.74, d) * 0.55 * uPat);   // (worn thin)
             diffuseColor.rgb = mix(gc, s * (1.0 + (a - 0.5) * 0.24 + ((b - 0.5) * 0.16 + (c - 0.5) * 0.24) * nr), gg);
           } }`);
     };
@@ -1068,15 +1068,15 @@
   World.keep('NR', 'sepang');   // (its grids kept between its builds; World.build frees the others')
   World.ext.sepang = (scene, tex, opts) => API.extThen(World.ext.rbring(scene, tex, opts), (out) => {
     const v = spMokro; spMokro = null;
-    const prod = spTex.prod(); if (out && out.ownTex) out.ownTex.push(prod);
+    const prod = spTex.prod(); if (out && out.ownTex) out.ownTex.push(prod); const pesek = [];
     (out && out.root || scene).traverse(m => {
       if (m.name === 'worn') { m.visible = false; return; }   // (the shared worn patches: square on these lawns, whose own colour has the worn grass in it: spTrava)
       if (!m.isMesh || m.name || !m.material || m.material.map !== tex.sand || !m.material.color) return;
-      m.material.map = prod; spMirno(m.material); m.material.color.setRGB(1.3, 1.33, 1.42);   // (the traps' stones: a pale cream, not a rippled yellow sand)
+      m.material.map = prod; spMirno(m.material); if (!pesek.includes(m.material)) pesek.push(m.material); m.material.color.setRGB(1.31, 1.32, 1.36);   // (the traps' stones: a pale cream, not a rippled yellow sand)
       const c = m.geometry.attributes.color; if (c) { const M = [0.84, 0.8, 0.7]; for (let i = 0; i < c.array.length; i++) { const q = i % c.itemSize; if (q < 3) c.array[i] = M[q] + (c.array[i] - M[q]) * 0.3; } c.needsUpdate = true; }   // (raked even: no waves over the stones)
     });
-    if (v && out && out.dyn) out.dyn.ext = (t, car, cam, race) => {   // the lawns' pools with the water on the road (race.water), the rings while it rains
-      const k = race ? Math.min(1, race.water || 0) : 0, on = k > 0.05; for (const m of v.M) m.visible = on; if (on) { v.u.uK.value = k; v.u.uT.value = t % 1000; v.u.uRain.value = Math.min(1, race.rain || 0); } };
+    if (out && out.dyn) out.dyn.ext = (t, car, cam, race) => {   // the traps' stones darker when wet; the lawns' pools with the water on the road (race.water), the rings while it rains
+      const k = race ? Math.min(1, race.water || 0) : 0, on = k > 0.05, w = 1 - 0.17 * k; for (const m of pesek) m.color.setRGB(1.31 * w, 1.32 * w, 1.36 * w * (1 - 0.05 * k)); if (!v) return; for (const m of v.M) m.visible = on; if (on) { v.u.uK.value = k; v.u.uT.value = t % 1000; v.u.uRain.value = Math.min(1, race.rain || 0); } };
     return out;
   });   // (the shared builder: js/world-rbring.js)
 })();
