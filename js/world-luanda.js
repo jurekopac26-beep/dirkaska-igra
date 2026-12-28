@@ -380,13 +380,16 @@
       for (let k = 0; k <= n; k++) { const x = lerp(ax, bx, k / n), z = lerp(az, bz, k / n); if (NAS.some(Rn => Rn.some(r => Math.hypot(x - r.x, z - r.z) < r.hw + 0.8))) return true; } return false; };
     const nasP = (r, u, y) => [r.x + r.nx * u, r.y + y, r.z + r.nz * u];
     const nasDraw = (gr, gl, c0) => {
-      const kc = [0.74, 0.73, 0.7], kt = [0.84, 0.83, 0.79], ko = [0.66, 0.65, 0.62], kb = [0.5, 0.5, 0.48];
+      const kc = [0.74, 0.73, 0.7], kt = [0.84, 0.83, 0.79], ko = [0.66, 0.65, 0.62], kb = [0.5, 0.5, 0.48], kz = [0.86, 0.84, 0.79], kd = [0.7, 0.66, 0.59];   // (kz, kd: the bridge's outer walls, pale above, dusty at the foot)
       // (the bridge and the bank up to it: a parapet instead of the kerb, its outer face down to the deck's underside, or to the ground where it stands on a bank or a wall)
       const tlaR = (r, u) => { const g = nasP(r, u, 0); return Math.min(nrGround(g[0], g[2]) - r.y, -r.lift) - 0.3; };
       const mostRob = (gl, r, sd) => { const w = r.hw, o = w + 0.3, h = Math.min(MOST.ograja, 0.13 + r.lift * 2), yb = r.poln ? tlaR(r, sd * o) : -MOST.deb;
-        let p = [nasP(r, sd * w, 0), nasP(r, sd * w, h), nasP(r, sd * o, h), nasP(r, sd * o, Math.max(yb, -0.3)), nasP(r, sd * o, yb)], c = [kc, kt, kt, ko, ko]; if (sd < 0) { p = p.reverse(); c = c.reverse(); } return gl.row(p, c); };
+        let p = [nasP(r, sd * w, 0), nasP(r, sd * w, h), nasP(r, sd * o, h), nasP(r, sd * o, Math.max(yb, -0.3)), nasP(r, sd * o, yb)], c = [kc, kt, kt, kz, kd]; if (sd < 0) { p = p.reverse(); c = c.reverse(); } return gl.row(p, c); };
       const mostStena = (gl, r) => { const o = r.hw + 0.3, yb = Math.min(tlaR(r, -o), tlaR(r, o)), A = [nasP(r, -o, -0.02), nasP(r, o, -0.02)], B = [nasP(r, -o, yb), nasP(r, o, yb)];   // (the wall across under the deck's end: seen from both sides)
-        for (const [a, b] of [[A, B], [B, A]]) gl.link(gl.row(a, [ko, ko]), gl.row(b, [ko, ko]), 0, 1); };
+        for (const [a, b] of [[A, B], [B, A]]) gl.link(gl.row(a, [kz, kz]), gl.row(b, [kd, kd]), 0, 1); };
+      /* (a rib down the bridge's outer wall at every panel's joint) */
+      const mostRebro = (gl, r, sd) => { const o = r.hw + 0.3, yb = r.y + (r.poln ? tlaR(r, sd * o) : -MOST.deb), yt = r.y + Math.min(MOST.ograja, 0.13 + r.lift * 2) - 0.02, tx = -r.nz, tz = r.nx, kr = kz.map(v => v * 1.06), K = [[0, -0.21], [0.13, -0.21], [0.13, 0.21], [0, 0.21]].map(([u, v]) => [r.x + r.nx * sd * (o + u) + tx * v, r.z + r.nz * sd * (o + u) + tz * v]);
+        if ((K[1][0] - K[0][0]) * (K[3][1] - K[0][1]) - (K[1][1] - K[0][1]) * (K[3][0] - K[0][0]) > 0) K.reverse(); gl.link(gl.row(K.map(q => [q[0], yt, q[1]]), K.map(() => kr)), gl.row(K.map(q => [q[0], yb, q[1]]), K.map(() => kd)), 0, 3); };
       const mostSteber = (gl, r) => { const pw = r.hw * 0.55, tx = -r.nz, tz = r.nx, K = [[-pw, -0.6], [pw, -0.6], [pw, 0.6], [-pw, 0.6], [-pw, -0.6]].map(([u, v]) => [r.x + r.nx * u + tx * v, r.z + r.nz * u + tz * v]);
         const yb = Math.min(...K.map(q => nrGround(q[0], q[1]))) - 0.5, yt = r.y - MOST.deb, cr = (K[1][0] - K[0][0]) * (K[3][1] - K[0][1]) - (K[1][1] - K[0][1]) * (K[3][0] - K[0][0]); if (cr > 0) K.reverse();   // (the faces outwards)
         gl.link(gl.row(K.map(q => [q[0], yt, q[1]]), K.map(() => ko)), gl.row(K.map(q => [q[0], yb, q[1]]), K.map(() => kb)), 0, 4); nSteb++; };
@@ -401,6 +404,7 @@
             let p = [nasP(r, sd * w, 0), nasP(r, sd * w, 0.13), nasP(r, sd * (w + 0.22), 0.13), nasP(r, sd * (w + 0.24), lerp(0.06, fy, kw)), g0], gc = gCol(g0[0], g0[2]).map((v, j) => lerp(v * TEK[j], VG2[j], 0.6)), gz = gCol(g0[0], g0[2]).map((v, j) => v * TEK[j] * 1.12), c = [kc, kt, kt, gc.map((v, j) => lerp(v, ko[j] * 0.72, kw)), gz]; if (sd < 0) { p = p.reverse(); c = c.reverse(); } return gl.row(p, c); });
           const sf = r.lift > MOST.deb + 0.2 ? gl.row([nasP(r, w + 0.3, -MOST.deb), nasP(r, -w - 0.3, -MOST.deb)], [kb, kb]) : null;   // (the deck's underside)
           if (r.steber) mostSteber(gl, r);
+          if (r.lift > 0.35 && q && Math.floor(r.s / 4) !== Math.floor(q.s / 4)) for (const sd of [-1, 1]) if (!us3(sd * w, 0.9)) mostRebro(gl, r, sd);
           if (pr >= 0 && r.mo && !r.poln !== !q.poln) mostStena(gl, r.poln ? r : q);
           if (pr >= 0 && sf !== null && ps !== null) gl.link(ps, sf, 0, 1);
           if (pr >= 0) { gr.link(pr, row, 0, 2);
@@ -561,7 +565,7 @@
     /* a wall from a to c (x, z), its foot at y0 - 0.5, h above y0: the ground floor, then the floors above in lifts of up to three (luFacadeTex); hashed, so that
        R runs on as before. A wall shorter than 2.4 m has no openings */
     const stena = (g, a, c, y0, h, col, inn) => {
-      const len = Math.hypot(c[0] - a[0], c[1] - a[1]), n = Math.max(1, Math.round(len / 3.4)), fl = Math.max(1, Math.round(h / 3.1)), fh = h / fl, u0 = Math.floor(crH(a[0] + c[0], a[1] + c[1], 151) * 4), uv = (u, v) => [u0 / 4 + u * n / 4, v / 4];
+      const len = Math.hypot(c[0] - a[0], c[1] - a[1]), n = Math.max(1, Math.round(len / 3.4)), fl = Math.max(1, Math.round(h / 3.1)), fh = h / fl, u0 = Math.floor(crH(a[0] + c[0], a[1] + c[1], 151) * 4), uv = (u, v) => [u0 / 4 + u * n / 4, v];
       const kos = (ya, yb, va, vb, k) => g.quadO([a[0], ya, a[1]], [c[0], ya, c[1]], [c[0], yb, c[1]], [a[0], yb, a[1]], k, inn, [uv(0, va), uv(1, va), uv(1, vb), uv(0, vb)]);
       if (len < 2.4) { g.quadO([a[0], y0 - 0.5, a[1]], [c[0], y0 - 0.5, c[1]], [c[0], y0 + h, c[1]], [a[0], y0 + h, a[1]], col, inn, [[0.01, 0.08], [0.04, 0.08], [0.04, 0.16], [0.01, 0.16]]); return; }
       kos(y0 - 0.5, y0, 0.002, 0.025, col.map(v => v * 0.8)); kos(y0, y0 + fh, 0.025, 0.248, col);
@@ -571,8 +575,15 @@
     /* a pitched roof in courses of tiles, without the chimney that the shared one (world.js, gable) puts on the larger houses: nobody heats a house in Luanda */
     const streha = (g, cx, cy, cz, L, D, h, rot, col, colEnd) => {
       const c = Math.cos(rot), s = Math.sin(rot), P = (lx, ly, lz) => [cx + lx * c - lz * s, cy + ly, cz + lx * s + lz * c], inn = [cx, cy + h * 0.3, cz];
-      const n = Math.max(2, Math.min(5, Math.round(Math.hypot(D / 2, h) / 1.1)));
-      for (const sd of [-1, 1]) for (let k = 0; k < n; k++) {
+      const drob = API.LOD.tier > 0, n = Math.max(2, Math.min(drob ? 12 : 5, Math.round(Math.hypot(D / 2, h) / (drob ? 0.42 : 1.1))));
+      if (drob) {   // (the courses: each dark where the next one lies over it, the fields of tiles of slightly different age; a pale mortared ridge, the verges' tiles)
+        const m = Math.max(2, Math.round(L / 2.4));
+        for (const sd of [-1, 1]) for (let k = 0; k < n; k++) { const t0 = k / n, t1 = (k + 1) / n, z0 = sd * D / 2 * (1 - t0), z1 = sd * D / 2 * (1 - t1), kf = k === 0 ? 0.88 : 1;
+          for (let j = 0; j < m; j++) { const x0 = lerp(-L / 2, L / 2, j / m), x1 = lerp(-L / 2, L / 2, (j + 1) / m), q = crH(cx + sd * 7 + j * 1.7, cz + k * 3, 156), f = kf * (0.92 + q * 0.14) * (q > 0.94 ? 0.8 : 1), a = col.map(v => v * f * 1.07), b = col.map(v => v * f * 0.76);
+            g.quadO(P(x0, h * t0, z0), P(x0, h * t1, z1), P(x1, h * t1, z1), P(x1, h * t0, z0), a, inn, null, [a, b, b, a]); } }
+        const gr = col.map(v => Math.min(1, v * 1.16 + 0.04)), W = 0.17; for (const sd of [-1, 1]) { g.quadO(P(-L / 2 - 0.05, h - 0.03, sd * W), P(-L / 2 - 0.05, h + 0.12, 0), P(L / 2 + 0.05, h + 0.12, 0), P(L / 2 + 0.05, h - 0.03, sd * W), gr, inn);
+          for (const e of [-1, 1]) g.quadO(P(e * L / 2, 0.07, sd * D / 2), P(e * L / 2, h + 0.07, 0), P(e * (L / 2 - 0.2), h + 0.07, 0), P(e * (L / 2 - 0.2), 0.07, sd * D / 2), gr.map(v => v * 0.93), inn); }
+      } else for (const sd of [-1, 1]) for (let k = 0; k < n; k++) {
         const t0 = k / n, t1 = (k + 1) / n, f = (k === 0 ? 0.86 : k === n - 1 ? 0.92 : 1) * (0.93 + crH(cx + sd * 7, cz + k * 3, 156) * 0.12), z0 = sd * D / 2 * (1 - t0), z1 = sd * D / 2 * (1 - t1);
         g.quadO(P(-L / 2, h * t0, z0), P(-L / 2, h * t1, z1), P(L / 2, h * t1, z1), P(L / 2, h * t0, z0), col.map(v => v * f), inn);
       }
@@ -691,6 +702,27 @@
           if (!cut) break; }
         if (I.length === 3) tr.push([pts[I[0]], pts[I[1]], pts[I[2]]]); return tr; };
       const dolY = [];
+      /* (the offices' walls: a sun ledge at every floor and an upright rib at every second bay, as on the city's concrete blocks of the 1960s; the roof: a coping and the
+         parapet's inner face, the joints of the roofing sheets, stair heads, tanks and air conditioners. All of it an estimate: docs/proge/luanda.md, »Približki«) */
+      const dolZid = (g, a, c, ox, oz, y0, hh, wc, len) => { if (len < 6) return;
+        const tx = (c[0] - a[0]) / len, tz = (c[1] - a[1]) / len, fl = Math.round(hh / 3.1), rot = Math.atan2(tz, tx), sv = wc.map(v => Math.min(1, v * 1.06)), n = Math.max(1, Math.round(len / 3.4));
+        for (let f = 1; f <= fl; f++) { const Y = y0 + f * hh / fl - 0.12; box(g, a[0] + tx * len / 2 + ox * 0.22, Y, a[1] + tz * len / 2 + oz * 0.22, len + 0.4, 0.16, 0.44, rot, sv, null, true); }
+        for (let k = 0; k <= n; k += 2) { const u = clamp(k / n * len, 0.15, len - 0.15); box(g, a[0] + tx * u + ox * 0.17, y0 + hh / fl, a[1] + tz * u + oz * 0.17, 0.24, hh - hh / fl, 0.34, rot, wc.map(v => v * 0.97), null, true); } };
+      const dolStreha = (g, pts, ar, cl, y1, wc) => { const n = pts.length, y2 = y1 + 0.6, P3 = (p, y) => [p[0], y, p[1]];
+        const nr = pts.map((a, k) => { const c = pts[(k + 1) % n], l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1; return [(c[1] - a[1]) / l * ar, -(c[0] - a[0]) / l * ar, l]; });
+        const J = pts.map((p, k) => { const u = nr[(k + n - 1) % n], v = nr[k], q = 0.28 / Math.max(0.4, 1 + u[0] * v[0] + u[1] * v[1]); return [p[0] - (u[0] + v[0]) * q, p[1] - (u[1] + v[1]) * q]; });
+        for (let k = 0; k < n; k++) { const m = (k + 1) % n; g.quadUp(P3(pts[k], y2), P3(pts[m], y2), P3(J[m], y2), P3(J[k], y2), Array(4).fill(wc.map(v => Math.min(1, v * 1.04)))); g.quadO(P3(J[k], y1), P3(J[m], y1), P3(J[m], y2), P3(J[k], y2), wc.map(v => v * 0.8), [(pts[k][0] + pts[m][0]) / 2, y1 + 0.3, (pts[k][1] + pts[m][1]) / 2]); }
+        // (the longest wall's direction rules the sheets' joints and all that stands on the roof)
+        let kd = 0; for (let k = 1; k < n; k++) if (nr[k][2] > nr[kd][2]) kd = k; const oz = nr[kd], rot = Math.atan2(oz[0], -oz[1]), c = Math.cos(rot), s = Math.sin(rot), L = pts.map(p => [p[0] * c + p[1] * s, -p[0] * s + p[1] * c]), W = (u, v) => [u * c - v * s, u * s + v * c], yr = y1 + 0.4;
+        const prs = (t, i, j) => { const X = []; for (let k = 0; k < n; k++) { const a = L[k], b = L[(k + 1) % n]; if ((a[i] > t) !== (b[i] > t)) X.push(a[j] + (b[j] - a[j]) * (t - a[i]) / (b[i] - a[i])); } return X.sort((a, b) => a - b); };
+        const us = L.map(p => p[0]), vs = L.map(p => p[1]), u0 = Math.min(...us), u1 = Math.max(...us), v0 = Math.min(...vs), v1 = Math.max(...vs), T0 = [0.36, 0.34, 0.31];
+        const trak = (i, t, w, col) => { const X = prs(t, i, 1 - i); for (let k = 0; k + 1 < X.length; k += 2) { const A = X[k] + 0.35, B = X[k + 1] - 0.35; if (B - A < 1) continue; const q = i ? [[A, t - w], [B, t - w], [B, t + w], [A, t + w]] : [[t - w, A], [t + w, A], [t + w, B], [t - w, B]]; g.quadUp(...q.map(e => P3(W(e[0], e[1]), yr)), Array(4).fill(col)); } };
+        for (let t = u0 + 5; t < u1 - 2; t += 6) trak(0, t, 0.09, T0); for (let t = v0 + 4; t < v1 - 2; t += 7) trak(1, t, 0.07, T0.map(v => v * 1.15));
+        for (let t = u0 + 9, k = 0; t < u1 - 4; t += 11, k++) { const X = prs(t, 0, 1); if (X.length < 2) continue; const A = X[0], B = X[1], h = crH(t, A, 181); if (B - A < 7) continue;
+          const v = lerp(A + 3.2, B - 3.2, 0.25 + 0.5 * crH(t, B, 182)), q = W(t, v), tc = KOTLI[Math.floor(crH(t, v, 183) * KOTLI.length)]; if (!inPoly(cl, q[0], q[1]) || segD(cl, q[0], q[1]) < 2.6) continue;
+          if (k % 3 === 0) box(g, q[0], y1 + 0.3, q[1], 4.2, 2.6, 3, rot, wc.map(e => e * 0.92), RAVNA, true);
+          else if (h < 0.5) for (const e of [-1, 1]) { const w = W(t + e * 0.95, v); box(g, w[0], y1 + 0.3, w[1], 1.5, 0.6, 1.5, rot, [0.6, 0.58, 0.54], null, true); cyl(g, w[0], y1 + 0.9, w[1], 0.62, 1.25, 7, tc, tc.map(z => Math.min(1, z * 1.25))); }
+          else for (let e = 0; e < 3; e++) { const w = W(t + (e - 1) * 1.7, v); box(g, w[0], y1 + 0.45, w[1], 1.1, 0.85, 0.8, rot, [0.78, 0.78, 0.75], [0.52, 0.53, 0.53], true); } } };
       // (how far a point stands outside the barrier's line, and the nearest point of the road)
       const odRoba = (x, z) => { let m = 1e9, mi = 0; for (let i = 0; i < N; i++) { const d = (x - T.px[i]) ** 2 + (z - T.pz[i]) ** 2; if (d < m) { m = d; mi = i; } } const o = (x - T.px[mi]) * T.nx[mi] + (z - T.pz[mi]) * T.nz[mi]; return { i: mi, o, gap: Math.abs(o) - (o > 0 ? T.br[mi] : T.bl[mi]) }; };
       for (const { B, pts, cl, b } of DOL) {
@@ -702,8 +734,9 @@
         const wc = WALL[Math.floor(crH(cx, cz, 12) * WALL.length)], ar = pts.reduce((a, p, k) => a + p[0] * pts[(k + 1) % n][1] - pts[(k + 1) % n][0] * p[1], 0) > 0 ? 1 : -1;
         for (let k = 0; k < n; k++) { const a = pts[k], c = pts[(k + 1) % n], len = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1, ox = (c[1] - a[1]) / len * ar, oz = -(c[0] - a[0]) / len * ar;   // (o: out of the building)
           const inn = [(a[0] + c[0]) / 2 - ox * 2, y0 + hh / 2, (a[1] + c[1]) / 2 - oz * 2];
-          stena(stene.get(cx, cz), a, c, y0, hh, wc, inn); g.quadO([a[0], y0 + hh, a[1]], [c[0], y0 + hh, c[1]], [c[0], y0 + hh + 0.6, c[1]], [a[0], y0 + hh + 0.6, a[1]], wc.map(v => v * 0.94), inn);
+          stena(stene.get(cx, cz), a, c, y0, hh, wc, inn); dolZid(g, a, c, ox, oz, y0, hh, wc, len); g.quadO([a[0], y0 + hh, a[1]], [c[0], y0 + hh, c[1]], [c[0], y0 + hh + 0.6, c[1]], [a[0], y0 + hh + 0.6, a[1]], wc.map(v => v * 0.94), inn);
         }
+        dolStreha(g, pts, ar, cl, y0 + hh, wc);
         // (the flat roof inside its parapet: dirt gathers along it, the middle is patchy; triangles halved on their longest side down to 7 m)
         const stB = [[0.62, 0.57, 0.52], [0.56, 0.54, 0.51], [0.64, 0.56, 0.48]][Math.floor(crH(cx, cz, 171) * 3)], stKv = (p) => { const k = segD(cl, p[0], p[1]) < 1 ? 0.62 : 0.86 + crH(Math.round(p[0] * 4), Math.round(p[1] * 4), 159) * 0.24; return [stB[0] * k, stB[1] * k, stB[2] * k]; }, stP = (p) => [p[0], y0 + hh + 0.35, p[1]];
         const stT = (a, c, d, r) => { const l = [Math.hypot(a[0] - c[0], a[1] - c[1]), Math.hypot(c[0] - d[0], c[1] - d[1]), Math.hypot(d[0] - a[0], d[1] - a[1])], m = Math.max(...l);
