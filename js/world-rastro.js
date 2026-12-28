@@ -215,7 +215,7 @@
      copies of their own, and from SREDNJA up it holds the index its shadow is drawn from (three.js calls onBeforeRender for the camera alone):
      the light crowns, and while the sun stands above 32 degrees without the faces that look up at it, which the shadow pass, drawing the far
      side of a body, skips anyway (at dusk and at dawn the sun is lower, and they are in: rrSonce) */
-  const RR_DALEC = () => LOD.tier === 0 ? 110 : 140;   // (farther where the picture is sharper)
+  const RR_DALEC = () => LOD.tier === 0 ? 110 : 120;   // (farther where the picture is sharper)
   function rrLahka(geo, keep) {   // the index of the light crowns, `keep` of the clumps' faces left (a clump: a closed part of 20 faces; the trunk stays whole)
     const I = geo.index.array, A = geo.attributes.position.array, n = A.length / 3, par = Array.from({ length: n }, (_, i) => i), root = (i) => { while (par[i] !== i) i = par[i]; return i; };
     for (let t = 0; t < I.length; t += 3) { par[root(I[t])] = root(I[t + 1]); par[root(I[t + 1])] = root(I[t + 2]); }
@@ -243,7 +243,7 @@
      pixels hidden behind nearer ones. Only what is within some 6 m of the line from the camera to the car can fade, so a mesh wholly farther
      away is drawn with a twin of its material without that code: the same picture to the bit, the hidden pixels not computed */
   function rrBrezReza(root, mats, cut) {
-    const F = new Map(mats.map(M => [M, { f: null, v: -1 }])), b = new THREE.Box3();
+    const F = new Map(mats.map(M => [M, { f: null, v: -1 }])), b = new THREE.Box3(), mid = new THREE.Vector3();
     const twin = (M) => API.ownRnd(() => { const f = M.clone(); f.color = M.color; f.emissive = M.emissive; f.userData = M.userData;   // (one colour for both: the season and the light change them together)
       f.onBeforeCompile = (sh, rd) => { M.onBeforeCompile(sh, rd); const F = sh.fragmentShader, a = F.indexOf('  vec3 ouD ='), z = F.indexOf('discard;', a); if (a >= 0 && z > a) sh.fragmentShader = F.slice(0, a) + F.slice(z + 8); };
       f.customProgramCacheKey = () => M.customProgramCacheKey() + '|brez';
@@ -255,7 +255,7 @@
       o.onBeforeRender = function (rd, sc, cam, g, m, gr) { prev.call(this, rd, sc, cam, g, m, gr);
         const f = E.f || (E.f = twin(M)); if (o.material !== M && o.material !== f) return;   // (another material put on it: left alone)
         if (M.version + f.version !== E.v) { f.version = M.version = Math.max(M.version, f.version) + 1; E.v = 2 * M.version; }   // (one compiled afresh: the other too)
-        const p = cut.uCam.value, d = p.distanceTo(cut.uCar.value) + 16; o.material = B.some(q => q.distanceToPoint(p) < d) ? M : f; }; });   // (for the next frame: 10 m to spare)
+        const p = mid.addVectors(cut.uCam.value, cut.uCar.value).multiplyScalar(0.5), d = p.distanceTo(cut.uCar.value) + 11; o.material = B.some(q => q.distanceToPoint(p) < d) ? M : f; }; });   // (round the middle of that line; for the next frame: 5 m to spare)
   }
   // the araucaria indexed (the corners its faces share are transformed once; the same faces, the same look), and its far index without the
   // thin limbs, which at that distance are narrower than a phone's pixel: the trunk and the tufts of needles stay
@@ -936,7 +936,7 @@
     const sonce = rrSonce();
     tk.forEach((t, k) => { const n0 = root.children.length; t.addTo(root, LOD.tier > 0 || (k !== 3 && k !== 5)); const hi = LOD.tier > 0;
       if (k < 2) { const L = rrLahka(t.base, 0.6); rrDalec(t, root, n0, L, sonce, hi && L, hi && rrBrez(t.base, L, 1)); }
-      if (k === 4) rrDalec(t, root, n0, arL.lite, sonce, hi && t.base.index, hi && rrBrez(t.base, t.base.index, 1), hi ? 90 : undefined); });   // (NIZKA: the tree ferns and the bamboo, low under the canopy, cast no shadow)
+      if (k === 4) rrDalec(t, root, n0, arL.lite, sonce, hi && arL.lite, hi && rrBrez(t.base, arL.lite, 1), hi ? 90 : undefined); });   // (NIZKA: the tree ferns and the bamboo, low under the canopy, cast no shadow)
 
     /* ---- the verges and the cliffs: ferns and shrubs right behind the barrier, the red earth and rocks at the foot of the cuts, crags of dark basalt
        (pink sandstone lower down) where the slope rises steep beside the road and out on the escarpment. All three share one random sequence, and one
