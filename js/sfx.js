@@ -1469,10 +1469,11 @@ const Sfx = (function () {
   // Los Caracoles: the engine's echo by the place (docs/proge/caracoles.md, Zvok): from the terrain the world draws (World's groundH, the
   // Copernicus DEM GLO-30), how steeply the slopes rise beside the road within 600 m on either side, every 25 m, once per built world: loud under the
   // rock wall over the river at the start and on the ladder and the traverses below the mountain, faint on the open Llano La Calavera and at Portillo
-  let caE = null;
+  const CAE = new WeakMap();   // by the world, weakly: a world that is gone is not kept here
   function caEcho(T, W, s) {
     if (!W || typeof W.groundH !== 'function' || !T.px) return 0.16;
-    if (!caE || caE.W !== W || caE.T !== T) {
+    let caE = CAE.get(W);
+    if (!caE || caE.T !== T) {
       const G = W.groundH, D = 25, n = Math.max(2, Math.ceil(T.len / D)), a = new Float32Array(n);
       for (let k = 0; k < n; k++) {
         const i = T.idx(Math.min(T.len - 0.01, k * D)), y = T.hy[i]; let m = 0;
@@ -1481,7 +1482,7 @@ const Sfx = (function () {
       }
       const b = new Float32Array(n);   // (eased over ~100 m: no jumps between two samples)
       for (let k = 0; k < n; k++) { let t = 0, c = 0; for (let j = Math.max(0, k - 2); j <= Math.min(n - 1, k + 2); j++) { t += a[j]; c++; } b[k] = t / c; }
-      caE = { W, T, b, D };
+      caE = { T, b, D }; CAE.set(W, caE);
     }
     const f = Math.max(0, Math.min(caE.b.length - 1.001, s / caE.D)), k = Math.floor(f), u = f - k;
     return 0.08 + 0.22 * (caE.b[k] + (caE.b[k + 1] - caE.b[k]) * u);

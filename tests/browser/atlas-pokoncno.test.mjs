@@ -36,7 +36,10 @@ try {
   await start([]); await map();
   T.check('NEXT before SCHOOL: SCHOOL, not the locked OPEN ROADS', await next() === 'school', await next());
   for (const [w, h] of [[390, 844], [360, 740], [320, 568]]) {
-    await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(500);
+    // (the capsules are laid out in the map's next frame: on a slow machine it came after the 500 ms, and the old size's places were read)
+    const n = await page.evaluate(() => MenuAtlas._R().frames), v = page.viewportSize(); await page.setViewportSize({ width: w, height: h });
+    if (v.width !== w || v.height !== h) await page.waitForFunction((n) => { const r = MenuAtlas._R(); return r.frames > n && !r.moving; }, n, { timeout: 30000 });
+    await page.waitForTimeout(500);
     const r = await read(), s = w + ' × ' + h + ': ';
     T.check(s + 'letters of 11 px or more', r.n >= 8 && r.px >= 11, JSON.stringify(r));
     T.check(s + 'nothing over anything else, all on the screen', !r.bad.length && !r.out.length, JSON.stringify(r));
