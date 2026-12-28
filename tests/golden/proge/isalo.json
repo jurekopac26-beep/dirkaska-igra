@@ -153,22 +153,23 @@
  },
  "world": {
   "isalo": {
-   "meshes": 481,
-   "verts": 796600,
+   "meshes": 485,
+   "verts": 799211,
    "instances": 6264,
    "props": 0,
    "crowd": 85,
-   "world": "d3c1e006",
+   "world": "40695b30",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "1deaa49b",
+    "-:MeshLambertMaterial": "d8e4445c",
     "crowd:MeshLambertMaterial": "6e03b00d",
     "rob:MeshLambertMaterial": "1817b912",
     "flags:MeshLambertMaterial": "c3d43254",
-    "ao:MeshBasicMaterial": "a63406a8",
+    "ao:MeshBasicMaterial": "5bb121bb",
     "tyremarks:MeshBasicMaterial": "356f0607",
     "roadwear:MeshLambertMaterial": "9d76c6be",
+    "-:MeshBasicMaterial": "164dd00f",
     "life:MeshLambertMaterial": "a139600e",
     "lifeShadow:MeshBasicMaterial": "90a687bb",
     "life:MeshBasicMaterial": "41ccb17d"
