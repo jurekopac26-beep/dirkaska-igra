@@ -48,6 +48,7 @@
       const bushC = S.med ? [sh, [0.3, 0.33, 0.22], [0.26, 0.3, 0.19]] : [sh, mid, [sh[0] * 1.06, sh[1] * 1.1, sh[2] * 1.04]];
       const clumpC = S.med ? [[0.4, 0.44, 0.27], [0.62, 0.6, 0.42]] : [L.grass, L.grassDry || L.grass];   // (the karst's tussocks: green blades, straw tips)
       const stoneC = L.rockCols || [L.rock];
+      const bush = L.grm || ico;   // (L.grm: a look's own bush by the road, the arguments of ico: g, x, y, z, radius, height : width, colour, rng, jitter)
       for (let s = S.step / 2; s < T.len - 1; s += S.step) for (let side = -1; side <= 1; side += 2) {
         const r0 = R(), a = R(), b = R(), c = R(), d = R(), e = R();   // (always six draws: the same spots at every tier)
         if (r0 > keep || bridges.some(q => s > q[0] - 10 && s < q[1] + 10)) continue;
@@ -58,8 +59,8 @@
         const y = caGround(x, z), g = scen.get(x, z);
         if (c < p[0]) {   // a bush (a broadleaf thicket in the tropics, macchia in the karst): smaller on a steep bank
           const rad = (S.bush[0] + d * (S.bush[1] - S.bush[0])) * (sl > 0.6 ? 0.65 : 1), col = vary(bushC[(e * bushC.length) | 0], RJ, 0.14);
-          ico(g, x, y + rad * S.bushSy * 0.45, z, rad, S.bushSy, col, RJ, 0.2);
-          if (rad > 1.4 && e < 0.5) ico(g, x + rad * 0.7, y + rad * S.bushSy * 0.3, z - rad * 0.4, rad * 0.6, S.bushSy, vary(col, RJ, 0.1), RJ, 0.2);
+          bush(g, x, y + rad * S.bushSy * 0.45, z, rad, S.bushSy, col, RJ, 0.2);
+          if (rad > 1.4 && e < 0.5) bush(g, x + rad * 0.7, y + rad * S.bushSy * 0.3, z - rad * 0.4, rad * 0.6, S.bushSy, vary(col, RJ, 0.1), RJ, 0.2);
         } else if (c < p[0] + p[1]) {   // a clump of tall grass (a tussock)
           const cr = S.clump[0] + d * (S.clump[1] - S.clump[0]), h = S.clump[2] + e * (S.clump[3] - S.clump[2]);
           cone(g, x, y - 0.05, z, cr, h, 5, vary(clumpC[0], RJ, 0.12), clumpC[1], d * 6.28);
