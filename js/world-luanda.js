@@ -1102,13 +1102,48 @@
         }
       }
     }
+    /* the bare ground beside the road from close by: packed and dusty patches, dry grass in clumps, stones, and on the car parks oil stains and sand blown in.
+       By the place's hash, not on NIZKA; how many and where is an estimate (docs/proge/luanda.md, »Krog 8«) */
+    let nTla = 0;
+    if (API.LOD.tier > 0) {
+      const barva = (x, z) => barvaTla ? barvaTla(x, z) : gCol(x, z);
+      const krpa = (x, z, r, kot, raz, cil, moc) => {   // (a spot with an uneven rim, two rings, fading into the ground's own colour)
+        const c = Math.cos(kot), q = Math.sin(kot), M = 9, T2 = (px, pz, w) => { const b = barva(px, pz); return { p: [px, nrGround(px, pz) + 0.04, pz], c: b.map((v, i) => lerp(v, v * cil[i], w * moc)) }; };
+        const O = T2(x, z, 1), ob = (f, w) => { const o = []; for (let k = 0; k < M; k++) { const a = k / M * Math.PI * 2, e = r * f * (0.72 + crH(x + k * 3.1, z - k * 1.7, 201) * 0.56), u = Math.cos(a) * e * raz, v = Math.sin(a) * e; o.push(T2(x + u * c - v * q, z + u * q + v * c, w)); } return o; };
+        const A = ob(0.55, 0.9), B = ob(1, 0), g = tla.get(x, z);
+        for (let k = 0; k < M; k++) { const l = (k + 1) % M; g.triO(O.p, A[k].p, A[l].p, O.c, [x, O.p[1] - 5, z], A[k].c, A[l].c, uvT(O.p), uvT(A[k].p), uvT(A[l].p)); g.quadUp(...[A[k], B[k], B[l], A[l]].map(e => e.p), [A[k], B[k], B[l], A[l]].map(e => e.c), [A[k], B[k], B[l], A[l]].map(e => uvT(e.p))); }
+        nTla++;
+      };
+      const SUHA = [[0.62, 0.54, 0.31], [0.7, 0.6, 0.36], [0.5, 0.49, 0.27]], KAM = [[0.6, 0.55, 0.47], [0.52, 0.48, 0.42], [0.68, 0.6, 0.48], [0.56, 0.44, 0.34]];
+      const sop = (x, z, h) => { const y = nrGround(x, z) - 0.03, g = scen.get(x, z), b = SUHA[Math.floor(crH(x, z, 202) * 3)], n = 6 + Math.floor(crH(x, z, 203) * 4);
+        for (let k = 0; k < n; k++) { const a = (k + crH(x + k, z, 204) * 0.7) / n * Math.PI * 2, c = Math.cos(a), q = Math.sin(a), e = h * (0.45 + crH(x, z + k, 205) * 0.6), t = h * (0.6 + crH(x + k, z + k, 206) * 0.5), w = 0.045, d = b.map(v => v * 0.55);
+          g.triO([x + c * 0.05 - q * w, y, z + q * 0.05 + c * w], [x + c * e, y + t, z + q * e], [x + c * 0.05 + q * w, y, z + q * 0.05 - c * w], d, [x + c * 0.2, y - 3, z + q * 0.2], b, d); } };
+      const kamen = (x, z, r) => { const y = nrGround(x, z) - r * 0.2, g = scen.get(x, z), b = KAM[Math.floor(crH(x, z, 207) * 4)], inn = [x, y, z], ob = (f, h) => [0, 1, 2, 3, 4].map(k => { const a = (k + crH(x + k, z, 208) * 0.6) / 5 * Math.PI * 2, e = r * f * (0.75 + crH(x, z + k, 209) * 0.5); return [x + Math.cos(a) * e, y + r * h * (0.85 + crH(x + k, z + k, 210) * 0.3), z + Math.sin(a) * e]; }), A = ob(1, 0), B = ob(0.7, 0.75), V = [x, y + r * 0.95, z];
+        for (let k = 0; k < 5; k++) { const l = (k + 1) % 5; g.quadO(A[k], A[l], B[l], B[k], b.map(v => v * 0.82), inn); g.triO(B[k], B[l], V, b, inn); } };
+      const gola = (x, z, m) => !inSR(x, z, m) && !naTlaku(x, z) && !vKrogu(x, z) && !inFort(x, z) && seaD(x, z) < -4 && zelW(x, z, 1, 3) < 0.05 && parkW(x, z) < 0.05 && zaRobom(x, z, 1.4);
+      const zaRobom = (x, z, m) => { let d = 1e9, i = 0; for (let k = 0; k < N; k += 2) { const e = (x - T.px[k]) ** 2 + (z - T.pz[k]) ** 2; if (e < d) { d = e; i = k; } } const o = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; return Math.abs(o) > (o > 0 ? T.br[i] : T.bl[i]) + m; };   // (behind the barrier)
+      for (const sd of [-1, 1]) for (let s = 6; s < T.len - 6; s += 2.4) {
+        if (sd > 0 && s > 1565 && s < 1625) continue;   // (js/world-realizem7.js lays pieces of pavement here)
+        const i = T.idx(s), h = crH(s, sd, 211), o = (sd < 0 ? T.bl[i] : T.br[i]) + 2.4 + Math.pow(crH(s, sd, 212), 1.5) * 32, p = Pt(i, sd * o, 0), x = p[0], z = p[2], r = 1.3 + crH(s, sd, 213) * 2.8, kot = crH(s, sd, 214) * 3.14;
+        if (!gola(x, z, r * 0.8)) continue;
+        if (h < 0.4) krpa(x, z, r, kot, 1.6, h < 0.2 ? [0.68, 0.66, 0.64] : [1.14, 1.15, 1.18], 0.9);
+        else if (h < 0.75) { krpa(x, z, r * 0.9, kot, 1.3, [0.8, 0.84, 0.66], 0.8); const n = 3 + Math.floor(r * 2.2); for (let k = 0; k < n; k++) { const a = crH(x + k * 2.3, z, 215) * 6.28, e = r * 1.1 * Math.sqrt(crH(x, z + k * 1.9, 216)), X = x + Math.cos(a) * e, Z = z + Math.sin(a) * e; if (gola(X, Z, 0.3)) sop(X, Z, 0.32 + crH(X, Z, 217) * 0.34); } }
+        else { krpa(x, z, r * 0.7, kot, 1.2, [0.82, 0.8, 0.78], 0.8); const n = 2 + Math.floor(crH(x, z, 218) * 5); for (let k = 0; k < n; k++) { const a = crH(x + k * 1.3, z, 219) * 6.28, e = r * 0.9 * crH(x, z + k * 2.7, 220), X = x + Math.cos(a) * e, Z = z + Math.sin(a) * e; if (gola(X, Z, 0.4)) kamen(X, Z, 0.13 + Math.pow(crH(X, Z, 221), 2) * 0.4); } }
+      }
+      // (the car parks: a net of places 5 m apart, about half of them used)
+      for (const { pts, b } of PK) for (let X = b[0]; X < b[1]; X += 5) for (let Z = b[2]; Z < b[3]; Z += 5) {
+        const x = X + (crH(X, Z, 222) - 0.5) * 4, z = Z + (crH(X, Z, 223) - 0.5) * 4, h = crH(X, Z, 224); if (h > 0.5) continue;
+        const d = nrDist(x, z); if (d < 4 || d > 60 || !inPoly(pts, x, z) || inSR(x, z, 1.5) || naTlaku(x, z) || excludedR(x, z) || !zaRobom(x, z, 2.5)) continue;
+        if (h < 0.3) krpa(x, z, 0.4 + h * 3, h * 20, 1.5, [0.5, 0.5, 0.52], 0.85); else krpa(x, z, 1.4 + (h - 0.3) * 9, h * 20, 2.6, [1.34, 1.26, 1.08], 0.5);
+      }
+    }
     scen.addTo(sceneryGroup, matV, true, true);
     {   /* trodden paths: along the road a few metres behind the barrier, in stretches, and now and then one away from it across the open ground;
            four points across, the outer two in the ground's colour, so the path fades into it (docs/proge/luanda.md, »Krog 7«) */
       // (the pieces of OSM's pavement that js/world-realizem7.js lays after this builder, behind the right barrier at ~1577-1612 m: their middles; no path over them)
       const PLOSCE = [[778, -1453.5], [776.4, -1455.9], [776.9, -1449], [775.2, -1451.5], [760.5, -1480.8], [758.9, -1483.3], [760, -1473.5], [758.4, -1476], [756.7, -1478.4]];
       const prosto = (x, z) => !inSR(x, z, 1) && !naTlaku(x, z) && !excludedR(x, z) && seaD(x, z) < -3 && nrDist(x, z) > 2.2 && parkW(x, z) < 0.05 && !PLOSCE.some(([a, b]) => Math.hypot(x - a, z - b) < 3.2), PES = [0.98, 0.9, 0.77];
-      const steza = (tocke, sir, moc) => {
+      const steza = (tocke, sir, moc, cil = PES) => {
         // (dl: how many points on to the nearest end or to the nearest place where no path goes: the path fades out there too, no straight-cut end)
         const n = tocke.length, dl = tocke.map(([x, z], k) => prosto(x, z) ? Math.min(k, n - 1 - k) : -1); let pr = null;
         for (let k = 1; k < n; k++) dl[k] = Math.min(dl[k], dl[k - 1] < 0 ? 0 : dl[k - 1] + 1);
@@ -1117,7 +1152,7 @@
           const [x, z] = tocke[k], a = tocke[Math.max(0, k - 1)], b = tocke[Math.min(n - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ox = -(b[1] - a[1]) / l, oz = (b[0] - a[0]) / l;
           if (dl[k] < 0) { pr = null; continue; }
           const w = sir * (0.8 + crH(x, z, 175) * 0.4), kon = Math.min(1, dl[k] / 3), m = moc * kon * (0.75 + crH(x, z, 176) * 0.25);
-          const v = [-1, -0.45, 0.45, 1].map((o, j) => { const px = x + ox * w * o, pz = z + oz * w * o, c = barvaTla ? barvaTla(px, pz) : gCol(px, pz); return { p: [px, nrGround(px, pz) + 0.05, pz], c: j === 1 || j === 2 ? c.map((q, i) => lerp(q, PES[i], m)) : c }; });
+          const v = [-1, -0.45, 0.45, 1].map((o, j) => { const px = x + ox * w * o, pz = z + oz * w * o, c = barvaTla ? barvaTla(px, pz) : gCol(px, pz); return { p: [px, nrGround(px, pz) + 0.05, pz], c: j === 1 || j === 2 ? c.map((q, i) => lerp(q, cil[i], m)) : c }; });
           if (pr) { for (let j = 0; j < 3; j++) { const q = [pr[j], v[j], v[j + 1], pr[j + 1]]; tla.get(x, z).quadUp(...q.map(e => e.p), q.map(e => e.c), q.map(e => uvT(e.p))); } nStez += Math.hypot(x - pr.x, z - pr.z); }
           pr = v; pr.x = x; pr.z = z;
         } };
@@ -1130,6 +1165,9 @@
           for (let u = 0; u < 60; u += 3) { const a = u * c, b = u * q + Math.sin(u * 0.12 + s) * 1.4 * Math.min(1, u / 9); w.push([p[0] + T.nx[i] * sd * a + T.tx[i] * b, p[2] + T.nz[i] * sd * a + T.tz[i] * b]); }
           steza(w, 0.9, 0.75); }
       }
+      // (the ruts of a car that turned off across the open ground, two wheels 1.5 m apart; an estimate, not on NIZKA)
+      if (API.LOD.tier > 0) for (const sd of [-1, 1]) for (let s = 75; s < T.len - 90; s += 75) { if (crH(s, sd, 225) > 0.55) continue;
+        const o0 = 5 + crH(s, sd, 226) * 8, uk = 6 + crH(s, sd, 227) * 16; for (const e of [-0.75, 0.75]) { const v = []; for (let u = 0; u < 48; u += 3) { const i = T.idx(s + u), p = Pt(i, sd * ((sd < 0 ? T.bl[i] : T.br[i]) + o0 + uk * sstep(0, 48, u) + e), 0); v.push([p[0], p[2]]); } steza(v, 0.26, 0.6, [0.5, 0.42, 0.33]); } }
     }
     barvaTla = null;
     const tlaMat = new THREE.MeshLambertMaterial({ map: gMat.map, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
@@ -1138,7 +1176,7 @@
     crowdFinish(CR, root, out);
     out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, fill: nFill, brez: nBrez, stone: nStone, fans: nFans, cannons: nCan, rocks: out.rocks, rob, dan, pasovi: nPas, nasprotno: nNas, bloki: nLoc, steze: Math.round(nStez), grmi: nGrm, semaforji: nSem, most: out.most ? { ...out.most, narisani: nSteb } : null, trg: TG.length, dolge: dolS, brv: brvS, dolgeHise: nDolF, mostHise: nMostF, svetilke: nLuci, parkirna: nMest, parkirani: nPark };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nPost });
-    Object.assign(out.stats, { krpe: nKrpe, jaski: nJaski, tlak: nTlak, kombiji: nKombi, prodajalke: nProd, sencniki: nSenc });
+    Object.assign(out.stats, { tlaKrpe: nTla, krpe: nKrpe, jaski: nJaski, tlak: nTlak, kombiji: nKombi, prodajalke: nProd, sencniki: nSenc });
     return out;
   }
 
