@@ -73,6 +73,8 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Tretja faza prog: skupni sveženj vej z oceno DA | jure.kopac26 | `zbirna/faza-3-ostali-c-2512`, `zbirna/faza-3-jure-d-2512` | brez PR | Obe veji imata DA in čakata vrsto in golden (25. 12.). |
 | Popravki #788 in majhni popravki: sveženj vej z oceno DA | partyslo | `zbirna/788-majhni-10-2512` (iz `zbirna/788-popravki-b-2512`, `zbirna/majhni-10-2512`) | brez PR | Spoj narejen, zadnji preverjanji (25. 12.); sveženj je začel jure.kopac26. |
 | Nova fizika: zavore zunaj asfalta, speljevanje v klanec, izhod iz boksov (po #2277) | partyslo | `fizika/nova-izboljsave-b-2512` | brez PR | Pregled DA, testi zeleni, slike narejene (25. 12.); čaka »ok« uporabnika in PR. |
+| Nova fizika: grebeni in doline (668 C), vožnja po pesku s kolesnicami (po `fizika/nova-izboljsave-b-2512`) | jure.kopac26 | `fizika/nova-pesek-2712` | brez PR | Oddano 27. 12., uporabnik je izbral srednjo moč peska (713 B); čaka neodvisen pregled. 668 C je ločen commit. |
+| Nova fizika: zaviranje na makadamu (667 B), nato svoji časi za medalje (669 C) | jure.kopac26 | `fizika/nova-makadam-2712` (iz `fizika/nova-pesek-2712`) | brez PR | Oboje oddano 27. 12. v ločenih commitih, čaka neodvisen pregled. |
 | Strehe ob prelazih (7 prog) | jure.kopac26 | `popravek/strehe-prelazi-2412` | brez PR | Čaka neodvisen pregled; #2309 je na `main` (25. 12.), golden v svežnju po njem. |
 | Vsi deli za BURJA R7, VIHAR V8 in STRELA EV | jure.kopac26 | `zbirna/garaza-d-2412` | brez PR | Popravljeno po NE, v ponovnem pregledu pri partyslo (24. 12.). |
 | Garaža: vrata pri LASTOVKI in GASILCU (B760) | jure.kopac26 | `garaza/vrata-lastovka-gasilec-2412` | brez PR | Pregled DA; na `main` šele za #685 (24. 12.). |
@@ -80,10 +82,11 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Garaža: zatemnitev stekel in barva kabine (K224) | biketraveler | `garaza/barva-zatemnitev-b-2412` | brez PR | Pregled DA; gre v `zbirna/garaza-e-2412` (24. 12.). |
 | Kildare, Irska: faza 3 | partyslo | `proge/kildare-faza-3-2412` | brez PR | Pregled DA; gre v `zbirna/faza-3-jure-2412` (24. 12.). |
 | Skale ob cesti na strmem bregu v zraku (K243) | biketraveler | brez veje | brez PR | Čaka »ok« uporabnika (kartica `d15-skale`, 24. 12.). |
+| Canaries: videz, krogi 1–3 | jure.kopac26 | `osvezi/canaries-videz-2712` | #2391 | Uporabnikov »ok« 27. 12.; reference osvežene v Actions, čaka zelen CI. Kroga 4 in 5 sta ločena. |
 | Nova proga: Maracas, Trinidad in Tobago | brez lastnika | `nove-proge/maracas` | #1503 | Osnutek brez oznake (23. 12.); novih prog ne začenjamo (O-13-1), usodo določi uporabnik. |
 | Kanali in pošta računov (ne združuj) | vsak račun svoj | `claude/kanal-*`, `posta/*` | #1161, #1162, #1163, #1621, #1625, #1626, #1627 | Stalni osnutki; niso za `main`. |
 | Proge: nove (začete) in pregledi | partyslo | razne | #1330, #1365, #1504, #1544 | Ready 1, osnutkov 3 (22. 12.). |
-| Trki: M2 sledi in steklo, M3 okvare | partyslo | `trki/m*`, `osvezi/m3-okvare-b-2512` | #1596 | Osnutek (25. 12.), še na `trki/m3-okvare`; osvežena veja ima vsebinsko DA, pred združitvijo spoj z `main`. |
+| Trki: M3 okvare | jure.kopac26 | `osvezi/m3-okvare-c-2512` | #2374 | Reference osvežene v Actions (27. 12.: Livorno, Pikes Peak z makadamom), čaka zelen CI. Za njim M4 (`osvezi/m4-realizem-c-2612`), nato se zapre #1596. |
 | Podaljšave prog | biketraveler | `podaljsava/*` | #1682, #1914 | Ready 1, osnutkov 1 (22. 12.). |
 | Izbris 36 prog (34 zamrznjenih, Harju in Giza) | jure.kopac26 | `izbris/proge-avti`, `zbirna/izbris-prog-c-2512` | #1756 | Osnutek (22. 12.); `zbirna/izbris-prog-c-2512` ima DA in čaka vrsto (25. 12.). |
 | Vreme med dirko: ploha (jedro in posnetek) | jure.kopac26 | `vreme-med-dirko/jedro-cista` | #1962 | Ready (22. 12.). |
@@ -100,6 +103,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Garaža: slike na gumbih « » in gumb za osebna ali velika vozila | partyslo | `garaza/gumb-vrsta-slike-2512` | #2324 | Ready (25. 12.); spor z `main`, čaka #2331 na `main`, nato osvežitev. |
 | Zürich, demo: frčade, ravne strehe z gramozom, okolica | partyslo | `proge/zurich-demo-6-2412` | #2325 | Ready (25. 12.); pregled DA, padli del testov teče znova. |
 | Chapman's Peak: natančnejša demo proga, manj klicev risanja | partyslo | `proge/chapman-demo-6-2412` | #2326 | Ready (25. 12.); pregled DA (s popravkom `popravek/chapman-stalen-svet-2512`, že v veji), golden narejen, zelen, čaka vrstni red. |
+| Pikes Peak, demo: videz po virih, brežina brez ograje (asfalt in makadam) | partyslo | `proge/pikes-demo-6-2512` | #2371 | Ready (26. 12.); videz in premik meje potrjena (685, 693), pregled DA, golden narejen, v testih. |
 | Proge v meniju: Hafit, Ouninpohja, Vršič, Rio | partyslo | `zbirna/menijske-proge-d-2512` | #2327 | Ready (25. 12.); golden zavrnjen (10 slik Ouninpohje ima v imenu »jezero«), čaka odgovor uporabnika o preimenovanju. Vsebuje `zbirna/menijske-proge-b-2412`; suzuka, dades, kudowa, sogeri ostanejo zamrznjene. |
 | Kariera: šola vožnje na parkirišču kot edina naloga (predogled) | jure.kopac26 | `kariera/sola-parkirisce-2512` | #2314 | Osnutek (25. 12.): samo za predogled, ne za združitev; čaka mnenje uporabnika. |
 | Garaža: krajše risanje zaslona ob hitri menjavi avta | partyslo | `popravek/garaza-tekoca-perun-2512` | #2331 | Osnutek (25. 12.); `garaza-tekoca-3` v CI rdeč, teče drugi krog. Pred #2322 in #2324. |
