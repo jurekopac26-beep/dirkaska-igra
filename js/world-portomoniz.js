@@ -1048,7 +1048,7 @@
     out.fogAt = () => 1;   // (a clear summer afternoon: the haze starts further out; the world's own distance, the longer view cost too much)
     ROOT = root; OUT = out; MAS = out.ownTex[0]; ground(tMat, out);   // (the first own picture of the shared builder: its retaining walls')
     const matT = CARD = cardMat(out);
-    const RL = rng(LOOK.seed + 71), G = (x, z) => caGround(x, z), seaY = -P.D.base, dens = Math.min(1, LOD.dens != null ? LOD.dens : 1), pd = dens * [0.8, 1, 0.75][LOD.tier], sFin = T.finishS;
+    const RL = rng(LOOK.seed + 71), G = (x, z) => caGround(x, z), seaY = -P.D.base, dens = Math.min(1, LOD.dens != null ? LOD.dens : 1), pd = dens * [0.8, 1, 0.58][LOD.tier], sFin = T.finishS;
     const st = { houses: 0, windows: 0, detailed: 0, frames: 0, doors: 0, balconies: 0, chimneys: 0, walls: 0, corrals: 0, eucalyptus: 0, laurels: 0, palms: 0, agapanthus: 0, views: 0, shrines: 0, rounds: 0, lights: 0, sea: 0, surf: 0, farSea: 0 };
     const white = [0.93, 0.92, 0.88], basalt = [0.3, 0.29, 0.28], stoneP = [0.62, 0.6, 0.56];
     // (a side road of the map's, drawn for the look (Realizem E, excluded(x, z) true but excluded(x, z, 1) not): a wall, plot or clump on it is
@@ -1193,7 +1193,7 @@
     // the low forest (WOODS) where the land cover has scrub or grass under the map's wood: laurels and tree heaths of 3-5 m, crown to crown by the
     // road, sparser and broader farther out; on their own numbers. The viewpoint in it keeps its view
     {
-      const tw = new IChunks(lowGeo(0), matT, 160), th = new IChunks(lowGeo(1), matT, 160), tf = new IChunks(lowGeo(2), matT, 160), RN = LOD.radius(42), RW = rng(LOOK.seed + 91), SP = 2.75 / Math.sqrt(pd), R0 = LOD.radius(60), R1 = LOD.radius(LOD.tier > 1 ? 145 : 170);
+      const tw = new IChunks(lowGeo(0), matT, 160), th = new IChunks(lowGeo(1), matT, 160), tf = new IChunks(lowGeo(2), matT, 160), RN = LOD.radius(42), RW = rng(LOOK.seed + 91), SP = 2.75 / Math.sqrt(pd), R0 = LOD.radius(60), R1 = LOD.radius(LOD.tier > 1 ? 112 : 170);
       const views = marks.filter(m => m[0] === 'view'), put = (x, z, hd, r3, rot, w, h, col) => (hd > RN ? tf : r3 < 0.3 ? th : tw).add(x, G(x, z) - 0.25, z, rot, w, h, col);   // (near the road the faya and the laurel or the heath, farther out plain ones)
       for (const W of WOODS) for (let zz = W.b[1][0]; zz < W.b[1][1]; zz += SP) for (let xx = W.b[0][0]; xx < W.b[0][1]; xx += SP) {
         const x = xx + (RW() - 0.5) * SP * 0.8, z = zz + (RW() - 0.5) * SP * 0.8, r1 = RW(), r2 = RW(), r3 = RW(), hd = vrDist(x, z);

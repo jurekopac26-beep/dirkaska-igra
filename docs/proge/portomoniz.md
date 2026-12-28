@@ -173,18 +173,25 @@ Spremeni se samo videz (`js/world-portomoniz.js`, svetloba v `js/tracks/portomon
 
 **Čas slike na nizkih podrobnostih** (stoječ avto, programski izris, mediana dveh ponovitev, `main` → zdaj, šum ±10–15 %): 300 m 366 → 440 ms, 1900 m 427 → 503, 2620 m 459 → 503, 2900 m 368 → 386; povprečno +13 %. Drugi krog, v ločeni meritvi proti `main`: 2,2–3-krat.
 
-**Popravek hitrosti na nizkih podrobnostih** (28. 12. 2026, po neodvisnem pregledu, ki je nameril povprečno +20 %): sence na tleh in brežinah berejo senčno karto petkrat namesto sedemnajstkrat (kot na telefonu), na krošnjah in grmih enkrat; naklon in sonce se računata v ogliščih; tla se narišejo za cesto, zidovi in rastlinami. Visoke podrobnosti so do piksla enake. Mediana izmeničnih zagonov, poln okvir 844 × 390, programski izris, tekmeci na cesti:
+**Popravek hitrosti na vseh treh stopnjah** (28. 12. 2026, po dveh neodvisnih pregledih; drugi je nizke podrobnosti meril s pravimi sencami telefona, `shadowLite: true`: +21 do +27 % na 300 in 900 m, srednje in visoke 2,4- do 3,7-krat `main`). Kaj je pocenilo sliko:
 
-| m po štartu | suho `main` | suho zdaj | | dež `main` | dež zdaj | |
+- sence krošenj so polne ploskve namesto izreza po sliki listov (prej 10–16 ms na nizkih, okoli 100 ms na visokih podrobnostih); obris ostane razčlenjen;
+- tla, brežine, zidovi in karte rastlin berejo na vseh stopnjah enako malo slik kot prej samo na nizkih; naklon in sonce se računata v ogliščih, senčna karta se bere petkrat (na krošnjah enkrat), prazni deli kart se zavržejo takoj;
+- rastline imajo daljni obliki od 32, 40 ali 60 m, šopi trav se rišejo do 75 m od kamere;
+- manj nizkega rastja (0,8 / 1 / 0,58 gostote na nizkih / srednjih / visokih), na visokih sega do 112 m od ceste.
+
+Mediana izmeničnih zagonov, `main` 091b87aa4 / veja, ms na okvir, programski izris, kamera za avtom, tekmeci na cesti (nizke 844 × 390 s `shadowLite`, srednje in visoke 1280 × 720):
+
+| m po štartu | nizke suho | nizke dež | srednje suho | srednje dež | visoke suho | visoke dež |
 |---|---|---|---|---|---|---|
-| 300 | 137 ms | 138 | 0 % | 126 | 127 | +1 % |
-| 900 | 136 | 145 | +7 % | 117 | 122 | +5 % |
-| 1900 | 160 | 146 | −9 % | 154 | 134 | −13 % |
-| 2620 | 173 | 167 | −3 % | 146 | 144 | −1 % |
-| 2900 | 135 | 129 | −5 % | 128 | 122 | −5 % |
-| 3900 | 126 | 109 | −13 % | 124 | 97 | −22 % |
+| 300 | 114/114 (0 %) | 107/108 (+1) | 360/372 (+3) | 355/362 (+2) | 402/400 (0) | 376/385 (+2) |
+| 900 | 113/122 (+8) | 103/109 (+6) | 343/367 (+7) | 302/312 (+3) | 356/380 (+7) | 333/340 (+2) |
+| 1900 | 131/125 (−5) | 135/123 (−9) | 408/395 (−3) | 396/342 (−14) | 407/414 (+2) | 389/402 (+3) |
+| 2620 | 145/138 (−5) | 129/126 (−2) | 389/361 (−7) | 376/363 (−3) | 412/388 (−6) | 383/343 (−10) |
+| 2900 | 111/109 (−2) | 106/97 (−8) | 363/336 (−7) | 323/326 (+1) | 376/359 (−5) | 362/328 (−9) |
+| 3900 | 104/90 (−13) | 106/94 (−11) | 340/311 (−9) | 330/304 (−8) | 338/329 (−3) | 343/312 (−9) |
 
-Suho štirje zagoni na stran; dež pet na 300 in 900 m, drugje dva. Šum posameznega zagona je do ±15 %.
+Trije krogi na stran; visoke na 900 m šest krogov po zadnjem redčenju rastja (pred njim +13 % suho, +10 % dež; druge vrednosti visokih so izmerjene pred njim, torej z več rastlinami). Šum posameznega zagona je do ±15 %.
 
 **Zmogljivost na telefonu** (`perf.test.mjs`, povprečno / največ): 218 / 255 klicev, 728 / 873 tisoč oglišč (drugi krog 743 / 891; meja 300 in 900).
 
