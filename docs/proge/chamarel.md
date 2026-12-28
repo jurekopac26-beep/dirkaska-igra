@@ -102,7 +102,7 @@ Spremenjena je samo datoteka videza `js/world-chamarel.js`; trasa, širina, ogra
 - [Végétation luxuriante à Chamarel (1)](https://commons.wikimedia.org/wiki/File:V%C3%A9g%C3%A9tation_luxuriante_%C3%A0_Chamarel_(1).jpg) in [(3)](https://commons.wikimedia.org/wiki/File:V%C3%A9g%C3%A9tation_luxuriante_%C3%A0_Chamarel_(3).jpg), 4. 3. 2020, CC0 1.0, posneti 2,4 km od proge. Ujema se vrsta visoke trave: gosta, do kolen, širokih listov, rumenozelena; gozd je v več odtenkih zelene.
 - Fotografije streh v vasi z odprto licenco ni bilo najti, zato strehe s fotografijo niso primerjane.
 
-**Čas slike na NIZKI (28. 12. 2026, veja `proge/chamarel-videz3-2712`).** Pregleda drugega in tretjega kroga je zavrnil samo čas slike na najnižji kakovosti. Srednja in visoka stopnja sta nespremenjeni. Na NIZKI (vse v `js/world-chamarel.js`):
+**Čas slike na NIZKI (28. 12. 2026, veja `proge/chamarel-videz3-2712`).** Pregleda drugega in tretjega kroga je zavrnil samo čas slike na najnižji kakovosti. Srednjo in visoko stopnjo popravlja poznejši razdelek spodaj. Na NIZKI (vse v `js/world-chamarel.js`):
 
 - trata: eno branje slike namesto štirih; široke lise in bledenje vzorca v daljavi se izračunajo v ogliščih; brez drobnega peska;
 - skala v usekih: eno branje slike s strani, v katero ploskev najbolj gleda, namesto več;
@@ -122,6 +122,49 @@ Meritev: 844 × 390, isti računalnik (risanje brez grafične kartice), stoječ 
 | 4423 | ni merjeno | 144 → 121 | 0,84× | 165 → 132 | 0,80× |
 
 Na pravem telefonu ni merjeno.
+
+**Čas slike na VISOKI in SREDNJI (28. 12. 2026, ista veja).** Ponovna meritev je pokazala, da je bila VISOKA na treh najslabših mestih od 71 do 164 % počasnejša od `main`. Vzrok: gosti venci listja z obojestranskim risanjem in mehko senco na vsakem listu, trata in skala z več branji slike, šopi trave v dveh prehodih ter polne krošnje v zemljevidu senc. Popravek (samo `js/world-chamarel.js`):
+
+- krošnje: listi z zunanje strani, senca se na listu bere enkrat; polna oblika do 8 m od kamere, naprej redkejša z večjimi listi, nad 80 m daljna; na SREDNJI redkejša že od blizu;
+- sence mečejo poenostavljene kopije krošenj; tla berejo senco šestkrat namesto večkrat;
+- trata: eno branje slike na vseh stopnjah; skala bere sliko z ene strani namesto treh, relief in stebri na VISOKI ostanejo; SREDNJA ima skalo z NIZKE;
+- šopi trave: manj listov, na SREDNJI brez mehkega roba; tla se rišejo za drevesi.
+
+Meritev: 480 × 270, kamera za avtom (1,4), isti računalnik brez grafične kartice, riše vedno samo ena stran, mediana 12 slik iz izmeničnih zagonov, glede na `main` 88f007878; metri od štartne črte. »Normalno« je nastavitev »Grafika: Normalno«, »cenejše« so cenejše sence, »oboje« oboje hkrati. Šum posamezne številke je 5 do 15 %.
+
+VISOKA:
+
+| mesto (m) | polne | Normalno | cenejše | oboje | polne, dež | Normalno, dež | cenejše, dež | oboje, dež |
+|---|---|---|---|---|---|---|---|---|
+| 211 | −13 % | −34 % | −20 % | −20 % | −32 % | −27 % | −20 % | −18 % |
+| 730 | −28 % | −20 % | −9 % | −10 % | −23 % | −22 % | −7 % | +6 % |
+| 1053 | −18 % | −20 % | −15 % | −19 % | −14 % | −19 % | −8 % | −12 % |
+| 1430 | −10 % | −11 % | +1 % | +4 % | −13 % | −12 % | +4 % | 0 % |
+| 1530 | −15 % | −10 % | +6 % | −1 % | −16 % | −16 % | +1 % | −5 % |
+| 1896 | −17 % | −26 % | −14 % | −11 % | −22 % | −25 % | −8 % | −18 % |
+| 2030 | −24 % | −23 % | −15 % | −17 % | −23 % | −19 % | −11 % | −9 % |
+| 2230 | −26 % | −12 % | −9 % | −14 % | −15 % | −26 % | +4 % | −18 % |
+| 2330 | −16 % | −14 % | −9 % | −6 % | −19 % | −9 % | −6 % | −7 % |
+| 2738 | −19 % | −26 % | −13 % | −30 % | −22 % | −15 % | −15 % | −15 % |
+| 3581 | −25 % | −31 % | −22 % | −31 % | −29 % | −38 % | −24 % | −24 % |
+| 4423 | −28 % | −31 % | −21 % | −27 % | −22 % | −26 % | −23 % | −18 % |
+
+SREDNJA:
+
+| mesto (m) | polne | Normalno | cenejše | oboje | polne, dež | Normalno, dež | cenejše, dež | oboje, dež |
+|---|---|---|---|---|---|---|---|---|
+| 211 | −29 % | −22 % | −17 % | −16 % | −28 % | −23 % | −14 % | −16 % |
+| 730 | −25 % | −17 % | −3 % | −4 % | −27 % | −16 % | −6 % | −10 % |
+| 1053 | −18 % | −13 % | −8 % | −6 % | −17 % | −8 % | −1 % | +9 % |
+| 1430 | −18 % | −15 % | −1 % | −2 % | −22 % | −10 % | −7 % | −1 % |
+| 1530 | −28 % | −24 % | −9 % | −11 % | −29 % | −35 % | −16 % | −14 % |
+| 1896 | −32 % | −24 % | −12 % | −8 % | −31 % | −25 % | −6 % | −15 % |
+| 2030 | −28 % | −25 % | −10 % | −11 % | −35 % | −24 % | −5 % | −13 % |
+| 2230 | −15 % | −10 % | −12 % | −3 % | −21 % | −14 % | −6 % | −1 % |
+| 2330 | −20 % | −10 % | −4 % | +1 % | −21 % | −10 % | 0 % | 0 % |
+| 2738 | −28 % | −30 % | −20 % | −21 % | −28 % | −25 % | −17 % | −16 % |
+| 3581 | −16 % | −13 % | −4 % | −1 % | −18 % | −7 % | −3 % | +2 % |
+| 4423 | −25 % | −24 % | −16 % | −16 % | −26 % | −31 % | −16 % | −19 % |
 
 Meritev za telefon (`perf.test.mjs`, telefon posnema brskalnik; 26. 12. 2026): povprečno 164 in največ 225 klicev risanja, povprečno 602 in največ 800 tisoč oglišč (meja te proge 235 in 871 tisoč, splošna 300 in 900 tisoč). Na najnižji stopnji grafike so krošnje preprostejše. Daljna rastlina ima tam lažjo obliko; ob menjavi proge se obe obliki sprostita skupaj, zato število oblik na grafični kartici ob ponovnih obiskih ne raste (prej približno 160 na obisk).
 
