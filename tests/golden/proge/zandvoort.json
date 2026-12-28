@@ -158,11 +158,11 @@
    "instances": 11677,
    "props": 60,
    "crowd": 47,
-   "world": "2d36555b",
+   "world": "bf42d24f",
    "propsHash": "61967f6e",
    "floor": "b2537f6c/8512",
    "groups": {
-    "-:MeshLambertMaterial": "84f27588",
+    "-:MeshLambertMaterial": "ff160866",
     "-:MeshBasicMaterial": "41bfff9d",
     "osmFences:MeshLambertMaterial": "2a226dda",
     "roadside-asphalt:MeshLambertMaterial": "517470cd",
@@ -183,7 +183,7 @@
     "brakeBoards:MeshLambertMaterial": "a6e3befe",
     "people:MeshLambertMaterial": "46acdfec",
     "umbrellas:MeshLambertMaterial": "80253bfd",
-    "standSteps:MeshLambertMaterial": "9af87839",
+    "standSteps:MeshLambertMaterial": "9c0f12fa",
     "zaslon-okvir:MeshLambertMaterial": "1b8df575",
     "zaslon-slika:MeshBasicMaterial": "a36ef847"
    }

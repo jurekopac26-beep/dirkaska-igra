@@ -89,7 +89,7 @@
     API.aPuff(b, lean, 0.89, 0, 0.035, 0.9, [0.42, 0.4, 0.14], R, 0.3, 0.7, 1.0);
     for (let k = 0; k < 10; k++) { const a = k / 10 * TAU + R() * 0.35, low = k % 3 === 0;
       frond(b, lean, 0.92, 0, a, 0.33 + R() * 0.07, low ? 0.0 : 0.06 + R() * 0.03, low ? 0.16 : 0.1 + R() * 0.05, 0.05, k % 2 ? [0.15, 0.31, 0.09] : [0.2, 0.36, 0.11], [0.3, 0.41, 0.15]); }
-    return b.geometry();
+    const g = b.geometry(); g.userData.open = true; return g;   // (open: single fronds, their shadow without holes, js/render-senca.js)
   }
   /* ---- the scrub: the shared world's two low plants are the Alps' (dwarf pine, juniper: dark flat mats); here two shapes of the tropical shore instead ---- */
   // one unit tall, one unit wide: a low dark heart and leaves over it in rings that lean out, light at the tips. broad: a rounded shrub of broad
@@ -157,7 +157,7 @@
     const b = new API.AB(), R = rng(seed);
     tube(b, [0, -0.02, 0], [0.01, 0.76, 0], 0.011, 0.009, 4, [0.58, 0.57, 0.5]); tube(b, [0.01, 0.76, 0], [0.01, 0.86, 0], 0.014, 0.009, 4, [0.3, 0.45, 0.17]);
     for (let k = 0; k < 7; k++) frond(b, 0.01, 0.86, 0, k / 7 * TAU + R() * 0.4, 0.2 + R() * 0.04, 0.08 + (k % 2) * 0.05, 0.05 + R() * 0.04, 0.045, k % 2 ? [0.14, 0.31, 0.08] : [0.19, 0.37, 0.1], [0.27, 0.42, 0.14]);
-    return b.geometry();
+    const g = b.geometry(); g.userData.open = true; return g;
   }
   const geo0 = L.treeGeo, tree0 = L.tree; let first = 0;
   L.treeGeo = () => { const a = geo0 ? geo0() : []; first = a.length; return a.concat([palmGeo(7341, 0.14), scrubGeo(7352, true), scrubGeo(7353, false), crownGeo(7361, false), crownGeo(7362, true), oakGeo(7363), betelGeo(7364)]); };
