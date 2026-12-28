@@ -26,7 +26,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const A = World.api, { GB, NRC, box, crH, cyl, clamp, inPoly, lerp, nrDist, nrGH, nrGround, nrNear, polyDist, rng, sstep, valueNoise2, vary, waterMat } = A;
-  let T; A.sync.push(() => { ({ T } = A); });
+  let T, LOD; A.sync.push(() => { ({ T, LOD } = A); });
   const pts = (f) => { const o = []; for (let i = 0; i < f.length; i += 2) o.push([f[i], f[i + 1]]); return o; };
 
   /* ---- the outlines and the points of OSM (metres from the start line, x east, z south; the closed ones without the last point again) ---- */
@@ -116,7 +116,7 @@
     [783.6, -266.1, 785.8, -261.1, 803.7, -219.1, 821.4, -190.1, 835.8, -163.5],   // way 1092293996
     [523, 101.9, 522.2, 97.4, 530.3, 71.8, 515, 64.1, 522.7, 39.6],   // way 1494642100
   ]];
-  const WAY_COL = [[0.76, 0.73, 0.68], [0.79, 0.73, 0.635], [0.765, 0.69, 0.565]], WAY_W = [2.2, 2, 1.4], WAY_ROB = [1, 0.75, 0.4];   // (WAY_ROB: from what part of the half width the ground comes in)
+  const WAY_COL = [[0.76, 0.73, 0.68], [0.7, 0.645, 0.55], [0.7, 0.632, 0.52]], WAY_W = [2.2, 2.7, 2.1], WAY_ROB = [1, 0.34, 0.2];   // (WAY_ROB: from what part of the half width the ground comes in)
   const TLAK = [0.86, 0.845, 0.82];   // (the paving's tint on its texture, as the road's own stretch of it)
   // the scrub at the foot of the city wall (natural=scrub: 1038066655, 1038066656, 1038066657, 1038066659)
   const SCRUB = [
@@ -230,6 +230,15 @@
         const h = 0.8 + crH(xx, zz, 64) * 1.1, v = 0.86 + crH(xx, zz, 65) * 0.24; plant(3, x, z, h, h * 1.25, [v * 1.04, v, v * 0.9]);
       }
     }
+    // tufts of dry and half-green grass on the lawns, the park and the gardens (sp 6), so they are not one flat green
+    for (const [P, gost] of [...GRASS.map(p => [p, 0.42]), [PARK, 0.3], ...GARDENS.map(p => [p, 0.4])]) {
+      let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of P) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); }
+      for (let zz = z0; zz < z1; zz += 2.4) for (let xx = x0; xx < x1; xx += 2.4) {
+        const x = xx + (crH(xx, zz, 66) - 0.5) * 2.2, z = zz + (crH(xx, zz, 67) - 0.5) * 2.2; if (crH(xx, zz, 68) > gost || nrDist(x, z) > 42 || !inPoly(P, x, z) || A.hvTrdo(x, z)) continue;
+        const n = nrNear(x, z); if (n.i >= 0 && n.dd < 1.2 || excluded(x, z)) continue;
+        const h = crH(xx, zz, 69), v = 0.88 + 0.22 * crH(xx, zz, 70); plant(6, x, z, 0.26 + h * 0.26, 0.8 + h * 0.8, [v * 0.98, v * 1.04, v * 0.78]);
+      }
+    }
   };
 
   /* ---- the rest, into the scenery chunks: the ground patches, the water, the walls, the fences, the shelters, the benches ---- */
@@ -265,20 +274,20 @@
        where a plot ends, not a cut edge); small triangles there, the terrain's own inside */
     const gub = valueNoise2(1863, 2.6), deli = (t, rob, w, fn) => {
       const L = [0, 1, 2].map(k => Math.hypot(t[(k + 1) % 3][0] - t[k][0], t[(k + 1) % 3][1] - t[k][1])), k = L[0] >= L[1] && L[0] >= L[2] ? 0 : L[1] >= L[2] ? 1 : 2;
-      if (L[k] < 2.6 || rob((t[0][0] + t[1][0] + t[2][0]) / 3, (t[0][1] + t[1][1] + t[2][1]) / 3) > w * 1.5 + L[k] * 0.6) return fn(t);
+      if (L[k] < 2.8 || LOD.tier === 0 && rob((t[0][0] + t[1][0] + t[2][0]) / 3, (t[0][1] + t[1][1] + t[2][1]) / 3) > w * 1.5 + L[k] * 0.6) return fn(t);
       const a = t[k], b = t[(k + 1) % 3], c = t[(k + 2) % 3], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; deli([a, m, c], rob, w, fn); deli([m, b, c], rob, w, fn); };
     const zelenica = (con, holes, col, amt, w) => {
       if (!gnd) return patch(con, holes, col, amt);
       const M = gnd.mean, bar = tone([col[0] / M[0], col[1] / M[1], col[2] / M[2]], amt);
       const rob = (x, z) => { let d = Math.abs(polyDist(con, x, z)); for (const h of holes || []) d = Math.min(d, Math.abs(polyDist(h, x, z))); return d; };
-      const colf = (x, z) => { const t = sstep(0, 1, (rob(x, z) - 0.1) / (w * (0.5 + gub(x, z)))), c = bar(x, z), g = A.nrGCol(x, z); return [lerp(g[0], c[0], t), lerp(g[1], c[1], t), lerp(g[2], c[2], t)]; };
+      const colf = (x, z) => { const t = sstep(0, 1, (rob(x, z) - 0.1) / (w * (0.7 + 1.6 * gub(x, z)))) * (0.5 + 0.5 * sstep(0.22, 0.62, gub(x + 90, z) * 0.6 + n1(x, z) * 0.4)), c = bar(x, z), g = A.nrGCol(x, z); return [lerp(g[0], c[0], t), lerp(g[1], c[1], t), lerp(g[2], c[2], t)]; };
       for (const t of tris(con, holes)) pieces(G, t, (p) => { for (let k = 1; k + 1 < p.length; k++) deli([p[0], p[k], p[k + 1]], rob, w, (q) => put(cutOff(q), colf, 0, null, gnd.ch)); });
     };
     patch(PARKING, null, [0.4, 0.4, 0.41], 0.06);
     for (const p of GARDENS) zelenica(p, null, [0.4, 0.46, 0.26], 0.2, 2.5);
-    zelenica(PARK, [FOUNTAIN], [0.42, 0.48, 0.28], 0.18, 1.2);
+    zelenica(PARK, [FOUNTAIN], [0.44, 0.47, 0.3], 0.18, 1.2);
     patch(FOUNTAIN, null, [0.76, 0.73, 0.68], 0.05);   // (fountain=dry: flat stone, no water)
-    for (const p of GRASS) zelenica(p, null, [0.45, 0.5, 0.29], 0.18, 1.2);
+    for (const p of GRASS) zelenica(p, null, [0.46, 0.485, 0.31], 0.2, 1.6);
     patch(PAVING, null, gnd ? TLAK : WAY_COL[0], 0.16, gnd && gnd.pav);
 
     if (pond) {   // the water: the game's shared water (waterMat), one mesh
@@ -286,6 +295,15 @@
       for (const [a, b, c] of pond.tr) gw.triO(Q(a), Q(b), Q(c), wc, [a[0], W - 5, a[1]], wc, wc, uv(a), uv(b), uv(c));
       const wm = new THREE.Mesh(gw.geometry(), waterMat(tex, { plain: true, color: 0x41554a, len: 0.7, amp: 0.7, refl: 0.45, land: 0.9, shal: 0, lap: 0.4, surf: 0 }));   // (standing water: a murky green, hardly a wave)
       wm.receiveShadow = true; wm.matrixAutoUpdate = false; wm.updateMatrix(); wm.name = 'hiva pond'; out.root.add(wm); out.dyn.water = tex.water;
+    }
+
+    if (gnd && pond) {   // the bank: a band of wet, dark silt round the water, fading out over ~2.5 m
+      const vl = (x, z) => { const c = A.nrGCol(x, z), k = lerp(0.6, 1, sstep(0.1, 2.2 + gub(x, z), Math.abs(polyDist(POND, x, z)))); return [c[0] * k, c[1] * k * (0.99 + 0.01 * k), c[2] * k * (0.95 + 0.05 * k)]; };
+      for (let i = 0; i < POND.length; i++) { const a = POND[i], b = POND[(i + 1) % POND.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 0.05) continue;
+        const h = POND[(i + POND.length - 1) % POND.length], d = POND[(i + 2) % POND.length], N0 = (p, q) => { const L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [(q[1] - p[1]) / L, (p[0] - q[0]) / L]; }, e = N0(a, b), sg = inPoly(POND, (a[0] + b[0]) / 2 + e[0] * 0.3, (a[1] + b[1]) / 2 + e[1] * 0.3) ? -1 : 1;
+        const kot = (p, u, v) => { const x = u[0] + v[0], z = u[1] + v[1], L = Math.hypot(x, z) || 1; return (o) => [p[0] + x / L * sg * o, p[1] + z / L * sg * o]; }, A1 = kot(a, N0(h, a), e), B1 = kot(b, e, N0(b, d));
+        for (const [o0, o1] of [[-0.4, 1.2], [1.2, 3.4]]) for (const t of [[A1(o0), A1(o1), B1(o1)], [A1(o0), B1(o1), B1(o0)]]) pieces(G, t, (q) => { for (let k = 1; k + 1 < q.length; k++) deli([q[0], q[k], q[k + 1]], () => 0, 1, (w) => { const x = (w[0][0] + w[1][0] + w[2][0]) / 3, z = (w[0][1] + w[1][1] + w[2][1]) / 3; if (!inPoly(HOUSE, x, z)) put(cutOff(w), vl, 0.05, null, gnd.ch); }); });
+      }
     }
 
     // the lines: in pieces, those within 60 m of the road and clear of its barriers
@@ -323,7 +341,9 @@
       const n = nrNear(x, z), i = n.i; if (i < 0 || n.dd < 1.5 || inHouse(x, z)) continue;
       const ang = Math.atan2(T.tz[i], T.tx[i]), c = Math.cos(ang), s = Math.sin(ang), y = nrGround(x, z), g = scen.get(x, z);
       for (const [lx, lz] of [[-1.5, -1], [1.5, -1], [1.5, 1], [-1.5, 1]]) { const px = x + lx * c - lz * s, pz = z + lx * s + lz * c, yp = nrGround(px, pz) - 0.2; box(g, px, yp, pz, 0.1, y + 2.3 - yp, 0.1, ang, [0.56, 0.56, 0.57], null, true); }
-      box(g, x, y + 2.3, z, 3.4, 0.12, 2.4, ang, vary([0.85, 0.83, 0.78], R, 0.04), null);
+      // (the roof: weathered corrugated sheets, dusty, on a rim of beams; five sheets side by side, each a shade of its own)
+      box(g, x, y + 2.2, z, 3.3, 0.12, 2.3, ang, [0.4, 0.39, 0.37], null, true);
+      for (let k = 0; k < 10; k++) { const lx = -1.62 + k * 0.36, v = (k % 2 ? 0.86 : 1) * (0.93 + 0.14 * crH(x + (k >> 1), z, 80)), t = [0.56 * v, 0.54 * v, 0.49 * v]; box(g, x + lx * c, y + 2.32 + (k % 2 ? 0 : 0.05), z + lx * s, 0.36, 0.05, 2.5, ang, [t[0] * 0.8, t[1] * 0.8, t[2] * 0.8], t, true); }
     }
     for (const [x, z] of BENCHES) {   // the benches: a seat and a back, along the road and facing it
       const n = nrNear(x, z), i = n.i; if (i < 0 || n.dd < 1 || inHouse(x, z)) continue;
@@ -348,14 +368,18 @@
       }
       const x = (t[0][0] + t[1][0] + t[2][0]) / 3, z = (t[0][1] + t[1][1] + t[2][1]) / 3; if (!ovira(x, z)) fn(t);
     };
+    const shoja = (p) => {   // (a trodden path: its corners cut round as feet cut them, a point every ~5 m, a little off the line)
+      let q = p; for (let e = 0; e < 2; e++) { const o = [q[0]]; for (let i = 1; i + 1 < q.length; i++) { const [a, b, c] = [q[i - 1], q[i], q[i + 1]], la = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, lc = Math.hypot(c[0] - b[0], c[1] - b[1]) || 1, u = Math.min(0.33, 2.5 / (e + 1) / la), v = Math.min(0.33, 2.5 / (e + 1) / lc); o.push([lerp(b[0], a[0], u), lerp(b[1], a[1], u)], [lerp(b[0], c[0], v), lerp(b[1], c[1], v)]); } o.push(q[q.length - 1]); q = o; }
+      const o = [q[0]]; for (let i = 0; i + 1 < q.length; i++) { const a = q[i], b = q[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 5)), nx = (b[1] - a[1]) / (l || 1), nz = (a[0] - b[0]) / (l || 1); for (let k = 1; k <= n; k++) { const x = lerp(a[0], b[0], k / n), z = lerp(a[1], b[1], k / n), w = k === n ? 0 : (gub(x, z) - 0.5) * 0.9; o.push([x + nx * w, z + nz * w]); } }
+      return o; };
     WAYS.forEach((K, kind) => {
       const C = WAY_COL[kind], M = gnd && kind ? gnd.mean : [1, 1, 1], gc = gnd && (kind ? gnd.ch : gnd.pav), hw = WAY_W[kind] / 2, ro = gnd ? WAY_ROB[kind] : 1, vr = ro < 1 ? [1, ro, -ro, -1] : [1, -1];
       const osn = tone(gnd && !kind ? TLAK : [C[0] / M[0], C[1] / M[1], C[2] / M[2]], gnd ? 0.16 : 0.07);
       for (const f of K) {
-        const p = pts(f), n = p.length, e = p.map((q, i) => {   // (the mitred offsets)
+        const p = kind && LOD.tier > 0 ? shoja(pts(f)) : pts(f), n = p.length, e = p.map((q, i) => {   // (the mitred offsets)
           const a = p[Math.max(0, i - 1)], b = p[Math.min(n - 1, i + 1)], u = [q[0] - a[0], q[1] - a[1]], v = [b[0] - q[0], b[1] - q[1]], lu = Math.hypot(u[0], u[1]), lv = Math.hypot(v[0], v[1]);
           const U = lu ? [u[0] / lu, u[1] / lu] : [v[0] / lv, v[1] / lv], V = lv ? [v[0] / lv, v[1] / lv] : U; let mx = -(U[1] + V[1]), mz = U[0] + V[0]; const l = Math.hypot(mx, mz) || 1; mx /= l; mz /= l;
-          const m = hw / Math.max(0.5, -mx * U[1] + mz * U[0]); return vr.map(k => [q[0] + mx * m * k, q[1] + mz * m * k]);
+          const m = hw / Math.max(0.5, -mx * U[1] + mz * U[0]); return vr.map((k, r) => { const u = kind && Math.abs(k) === 1 ? 0.8 + 0.4 * crH(q[0] + r, q[1], 79) : 1; return [q[0] + mx * m * k * u, q[1] + mz * m * k * u]; });   // (a trodden path is here wider, there narrower)
         });
         for (let i = 0; i + 1 < n; i++) {
           const a = p[i], b = p[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (b[1] - a[1]) / l, nz = (a[0] - b[0]) / l;

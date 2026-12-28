@@ -40,11 +40,14 @@
      and in w 1 for a leaf, 0 for the bark */
   const KR = [[0, 0.5, 0.1, 0.52], [0, 0.6, 0.44, 0.34], [0, 0.6, 0.46, 0.36], [0, 0.2, 0.42, 0.62], [0.02, 0.6, 0.42, 0.32], [0, 0.35, 0.5, 0.55], [0, 0.1, 0.5, 0.85]];   // (the crown's middle x, y; its half width and half height)
   // a clump of leaves on the finer ball (42 corners, as World's aPuff with 12): its outline is round, not a hexagon; the corners only used faces need
-  function hvPuff(b, cx, cy, cz, r, sy, col, R, jit, lo, hi, cut) {
-    const V = ICO1.V, id = new Array(V.length).fill(-1), k = V.map(() => 1 + (R() - 0.5) * jit), inn = [cx, cy, cz];
+  // (M: the ball's shape, ICO1 or hvKr0; its lower half is drawn in and up, so the open rim hides under the clump and hangs out of the crown in no teeth)
+  const hvKr0 = (() => { const V = ICO1.V.slice(0, 12), F = [], bl = (a, b) => Math.hypot(V[a][0] - V[b][0], V[a][1] - V[b][1], V[a][2] - V[b][2]) < 1.2; for (let a = 0; a < 12; a++) for (let b = a + 1; b < 12; b++) for (let c = b + 1; c < 12; c++) if (bl(a, b) && bl(b, c) && bl(a, c)) F.push([a, b, c]); return { V, F }; })();
+  function hvPuff(b, cx, cy, cz, r, sy, col, R, jit, lo, hi, cut, M) {
+    M = M || ICO1; const V = M.V, id = new Array(V.length).fill(-1), k = V.map(() => 1 + (R() - 0.5) * jit), inn = [cx, cy, cz];
     const v = (i) => { if (id[i] >= 0) return id[i]; const q = V[i], t = q[1] * 0.5 + 0.5, s = lo + (hi - lo) * t * t, nx = q[0], ny = q[1] / sy + 0.25, nz = q[2], l = Math.hypot(nx, ny, nz) || 1;
-      return id[i] = b.v(cx + q[0] * r * k[i], cy + q[1] * r * sy * k[i], cz + q[2] * r * k[i], nx / l, ny / l, nz / l, [col[0] * s * (1 + 0.1 * t), col[1] * s, col[2] * s * (1 - 0.18 * t)]); };
-    for (const f of ICO1.F) if (V[f[0]][1] + V[f[1]][1] + V[f[2]][1] >= cut * 3) b.t(v(f[0]), v(f[1]), v(f[2]), inn);
+      const f = q[1] < 0 ? 1 + 0.68 * q[1] : 1, e = q[1] < 0 ? 0.68 : 1;
+      return id[i] = b.v(cx + q[0] * r * k[i] * f, cy + q[1] * r * sy * k[i] * e, cz + q[2] * r * k[i] * f, nx / l, ny / l, nz / l, [col[0] * s * (1 + 0.1 * t), col[1] * s, col[2] * s * (1 - 0.18 * t)]); };
+    for (const f of M.F) if (V[f[0]][1] + V[f[1]][1] + V[f[2]][1] >= cut * 3) b.t(v(f[0]), v(f[1]), v(f[2]), inn);
   }
   // a twig: a slim three-sided spindle from (x, 0, z) out along the angle a: r far out and h high at its tip, w thick in the middle, bent over by up (the
   // share of the height reached at its middle); c0 at its foot, c1 in the middle, c2 at its tip. Five corners: a bush of them has a ragged, airy outline
@@ -58,11 +61,11 @@
   function hvTreeGeo(kind, redko) {
     const b = new AB(), R = rng(1850 + kind), bark = [0.5, 0.44, 0.36], GA = 2.39996;
     const dalec = redko && LOD.tier > 0;   // (VISOKA, off the road: a crown of fewer, larger clumps)
-    let nb = 0;   // (the trunk's vertices come first)
+    let nb = 0, list0 = 1e9;   // (the trunk's vertices come first; list0: from here on bare twigs, no leaves drawn on them)
     const deblo = (x, r, h, n, col) => { aTrunk(b, x, -0.02, 0, r, h, n, col); nb = b.P.length / 3; };
     const jedro = (x, y, z, r, sy, col) => aPuff(b, x, y, z, r, sy, col, R, 0.12, 0.3, 0.62);   // (whole: its floor is what casts the crown's shade)
     // (the trees' clumps are round; the bushes, hundreds of them in view along the wall, keep the ball of 12 corners; on NIZKA all)
-    const sop = (x, y, z, r, sy, col, k) => { const c = [col[0] * k, col[1] * k, col[2] * k]; if (kind === 5) aPuff(b, x, y, z, r, sy, c, R, 0.34, 0.56, 1.22, -0.45); else if (redko) aPuff(b, x, y, z, r * 1.08, sy, c, R, kind ? 0.42 : 0.2, kind ? 0.84 : 0.68, kind ? 1.1 : 1.18, -0.3); else hvPuff(b, x, y, z, r, sy, c, R, 0.2, 0.68, 1.18, -0.3); };
+    const sop = (x, y, z, r, sy, col, k) => { const c = [col[0] * k, col[1] * k, col[2] * k]; if (kind === 5) aPuff(b, x, y, z, r, sy, c, R, 0.34, 0.56, 1.22, -0.45); else if (redko) hvPuff(b, x, y, z, r * 1.08, sy, c, R, kind ? 0.34 : 0.2, kind ? 0.84 : 0.68, kind ? 1.1 : 1.18, -0.45, hvKr0); else hvPuff(b, x, y, z, r, sy, c, R, 0.2, 0.68, 1.18, -0.3); };
     // a crown round (cx, cy): the core, n clumps of radius r over it from its top down to the share dn of its half height
     const krona = (cx, cy, rx, ry, n, r, sy, dn, col) => {
       if (dalec) { n = Math.round(n * 0.88); r *= 1.09; }
@@ -74,7 +77,7 @@
       const col = [0.345, 0.435, 0.265], pr = (y) => y < 0.4 ? 0.052 + y * 0.085 : 0.086 - (y - 0.4) * (y - 0.4) * 0.2;
       deblo(0, 0.022, 0.3, 5, bark);
       for (const y of [0.25, 0.5, 0.74]) jedro(0, y, 0, pr(y) * 0.92, 2.6, col);
-      for (let k = 0, m = dalec ? 8 : 13; k < m; k++) { const y = 0.13 + k / (m - 1) * 0.77, q = pr(y) * (dalec ? 1.12 : 1), a = k * GA; sop(Math.cos(a) * q * 0.34, y, Math.sin(a) * q * 0.34, q * (0.74 + 0.12 * R()), 3, col, 0.95 + 0.09 * R()); }
+      for (let k = 0, m = dalec ? 8 : 13; k < m; k++) { const y = 0.13 + k / (m - 1) * 0.77, q = pr(y) * (dalec ? 1.12 : 1), a = k * GA; sop(Math.cos(a) * q * 0.27, y, Math.sin(a) * q * 0.27, q * (0.76 + 0.1 * R()), 2.7, col, 0.95 + 0.09 * R()); }
     } else if (kind === 1) {
       deblo(0, 0.035, 0.6, 5, bark);
       krona(0, 0.6, 0.33, 0.255, 14, 0.18, 0.86, -0.5, [0.372, 0.462, 0.272]);
@@ -82,15 +85,19 @@
       deblo(0, 0.06, 0.62, 6, [0.46, 0.4, 0.33]);
       krona(0, 0.59, 0.35, 0.28, 16, 0.18, 0.84, -0.5, [0.325, 0.4, 0.248]);
     } else if (kind === 3) {
-      const nk = redko ? 18 : 34, kr = redko ? 1.25 : 1; jedro(0, 0.27, 0, 0.25, 1.05, [0.42, 0.465, 0.375]);
-      for (let k = 0; k < nk; k++) { const q = Math.sqrt((k + 0.3) / nk), s = 0.88 + 0.24 * R(), ros = k % 4 === 1, c = [0.43 * s, 0.505 * s, 0.415 * s];
-        hvVeja(b, 0, 0, k * GA, q * (0.32 + 0.22 * R()), 1.1 - 0.6 * q * q - 0.26 * R(), (0.042 + 0.024 * R()) * kr, 0.62 + 0.12 * q, [0.4, 0.335, 0.27], c, ros ? [0.6, 0.51, 0.47] : [c[0] * 1.14, c[1] * 1.11, c[2] * 1.08]); }
+      // a rounded, uneven mound of feathery clumps, a few thin shoots over it, some with a rosy tip
+      const nk = redko ? 6 : 10, ns = redko ? 3 : 10; jedro(0, 0.3, 0, 0.27, 1.1, [0.3, 0.335, 0.27]);
+      for (let k = 0; k < nk; k++) { const q = Math.sqrt((k + 0.2) / nk), a = k * GA + 0.3, s = 0.9 + 0.2 * R(), w = 0.86 + 0.28 * R(); hvPuff(b, Math.cos(a) * q * 0.33 * w, 0.68 - 0.44 * q * q + 0.1 * R(), Math.sin(a) * q * 0.33 * w, (redko ? 0.225 : 0.185) * (0.85 + 0.35 * R()), 1.1, [0.35 * s, 0.4 * s, 0.335 * s], R, 0.3, 0.66, 1.16, -0.45, hvKr0); }
+      list0 = b.P.length / 3;
+      for (let k = 0; k < ns; k++) { const q = Math.sqrt((k + 0.5) / ns), s = 0.94 + 0.2 * R(), c = [0.36 * s, 0.41 * s, 0.34 * s]; hvVeja(b, 0, 0, k * GA + 1, q * (0.36 + 0.14 * R()), 1.06 - 0.46 * q * q - 0.14 * R(), 0.022, 0.62 + 0.12 * q, [0.4, 0.335, 0.27], c, k % 3 === 1 ? [0.6, 0.51, 0.47] : [c[0] * 1.14, c[1] * 1.11, c[2] * 1.08]); }
     } else if (kind === 4) {
       deblo(0.04, 0.034, 0.56, 5, [0.42, 0.36, 0.3]);
       krona(0.02, 0.6, 0.32, 0.24, 12, 0.16, 0.85, -0.5, [0.5, 0.548, 0.42]);
     } else if (kind === 6) {
-      const nk = redko ? 13 : 28, kr = redko ? 1.3 : 1;   // (redko: half the twigs, thicker: hundreds of herbs are in view at once)
-      for (let k = 0; k < nk; k++) { const q = Math.sqrt((k + 0.3) / nk), s = 0.88 + 0.26 * R(); hvVeja(b, 0, 0, k * GA, q * (0.3 + 0.24 * R()), 1 - 0.55 * q * q - 0.3 * R(), (0.036 + 0.02 * R()) * kr, 0.52 + 0.1 * q, [0.41, 0.38, 0.28], [0.46 * s, 0.495 * s, 0.36 * s], [0.56 * s, 0.56 * s, 0.42 * s]); }
+      const nk = redko ? 4 : 6, ns = redko ? 3 : 9;   // (a low cushion of small clumps, short twigs out of it)
+      for (let k = 0; k < nk; k++) { const q = Math.sqrt((k + 0.15) / nk), a = k * GA + 0.8, s = 0.9 + 0.22 * R(); hvPuff(b, Math.cos(a) * q * 0.3, 0.42 - 0.26 * q * q + 0.08 * R(), Math.sin(a) * q * 0.3, (redko ? 0.24 : 0.2) * (0.8 + 0.4 * R()), 1.5, [0.41 * s, 0.42 * s, 0.335 * s], R, 0.34, 0.64, 1.14, -0.45, hvKr0); }
+      list0 = b.P.length / 3;
+      for (let k = 0; k < ns; k++) { const q = Math.sqrt((k + 0.5) / ns), s = 0.92 + 0.22 * R(); hvVeja(b, 0, 0, k * GA, q * (0.32 + 0.2 * R()), 0.92 - 0.46 * q * q - 0.2 * R(), 0.024, 0.55 + 0.1 * q, [0.41, 0.38, 0.28], [0.43 * s, 0.44 * s, 0.355 * s], [0.55 * s, 0.53 * s, 0.43 * s]); }
     } else {
       const col = [0.345, 0.43, 0.235]; jedro(0, 0.42, 0, 0.4, 1.1, col);
       for (let k = 0; k < 4; k++) { const a = k * GA + 0.7; sop(Math.cos(a) * 0.2, 0.62 + 0.08 * R(), Math.sin(a) * 0.2, 0.26, 1, col, 0.92 + 0.2 * R()); }
@@ -99,7 +106,7 @@
     for (let i = 0; i < n; i++) {
       const j = i * 3; for (let e = 0; e < 3; e++) A[i * 4 + e] = N[j + e];
       if (i < nb) continue;
-      A[i * 4 + 3] = kind === 3 || kind === 6 || redko && kind > 4 ? 0 : 1;   // (no leaves drawn on the bushes, they are small on the screen)
+      A[i * 4 + 3] = i >= list0 || redko && kind === 5 ? 0 : 1;
       const ex = (P[j] - kx) / (kr * kr), ey = (P[j + 1] - ky) / (kh * kh), ez = P[j + 2] / (kr * kr), q = w / (Math.hypot(ex, ey, ez) || 1);
       const x = N[j] * (1 - w) + ex * q, y = N[j + 1] * (1 - w) + ey * q, z = N[j + 2] * (1 - w) + ez * q, l = Math.hypot(x, y, z) || 1; N[j] = x / l; N[j + 1] = y / l; N[j + 2] = z / l;
     }
@@ -148,7 +155,7 @@
 	if ( hvP.w > 0.5 ) {
 		${nizka ? 'vec3 lw = abs( hvN ), lp' : 'vec3 ln = normalize( hvN ), lw = ln * ln, lp'} = hvP.xyz / 3.2;
 ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x > lw.z ? lp.zy : lp.xy ).rg;' : `\t\tvec2 lf = texture2D( hvT, lp.zy ).rg * lw.x + texture2D( hvT, lp.xz ).rg * lw.y + texture2D( hvT, lp.xy ).rg * lw.z;
-		if ( lf.x < 0.98 - 1.75 * abs( dot( ln, normalize( hvV ) ) ) ) discard;`}
+		if ( lf.x < 1.06 - 1.7 * abs( dot( ln, normalize( hvV ) ) ) ) discard;`}
 		diffuseColor.rgb *= ( 0.14 + 1.72 * lf.x ) / ${(0.14 + 1.72 * t.hvMean).toFixed(4)} * mix( vec3( 0.93, 1.0, 1.04 ), vec3( 1.07, 1.0, 0.92 ), lf.y );
 	}`);
     };
@@ -649,6 +656,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
     const WINI = new IChunks(hvWinGeo(), matV, 250), DOORI = new IChunks(hvDoorGeo(), matV, 250);   // (by 250 m: only the part of the town in view is drawn)
     const BO = new Map((LD.bo || []).map(([i, fl]) => [i, fl]));   // (the building by the pond, way 785693077, is here too by its outline)
     let nWin = 0, nDoor = 0; const VRATA = [];   // (the doors: [x, z, along the wall, out of it, the wall's length, the door's place on it, brick])
+    const nStr = valueNoise2(1871, 4.5), polyRob = (P, x, z) => { let m = 1e9; for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length], dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); m = Math.min(m, Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t)); } return m; };
     LD.bld.forEach(([bx, bz, Lb, Wb, ang, Hb, k0], bi) => {
       if (nearLandmark(bx, bz, Math.max(Lb, Wb) / 2 + 4)) return;   // (the walls and the minarets are the landmark's)
       const ca = Math.cos(ang), sa = Math.sin(ang);
@@ -679,10 +687,20 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
       }
       // the roof: along the parapet darker (the rain gathers there and the light does not reach in), the trodden middle paler
       let mEdge = 1e9; for (let k = 0; k < n; k++) { const p = pts[k], q = pts[(k + 1) % n]; mEdge = Math.min(mEdge, Math.hypot(q[0] - p[0], q[1] - p[1])); }
+      const velika = area > 200;
       const obr = mEdge > 3.4 && Math.min(Lb, Wb) > 3.8, IN = 1.15, sr = obr ? pts.map((p, k) => { const a = on[(k + n - 1) % n], b = on[k], d = Math.max(0.35, 1 + a[0] * b[0] + a[1] * b[1]); return [p[0] - (TH + IN) * (a[0] + b[0]) / d, p[1] - (TH + IN) * (a[1] + b[1]) / d]; }) : pts;
       const RD = ROOF.map((v, e) => v * [0.68, 0.66, 0.64][e]), RS = ROOF.map(v => Math.min(1, v * 1.05)), ravno = (a, b, c, ca, cb, cc) => g.triUp([a[0], yr, a[1]], [b[0], yr, b[1]], [c[0], yr, c[1]], [ca, cb, cc], [UR, UR, UR]);
-      for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(sr.map(p => new THREE.Vector2(p[0], p[1])), [])) ravno(sr[a], sr[b], sr[c], obr ? RS : ROOF, obr ? RS : ROOF, obr ? RS : ROOF);
+      // (a broad roof by the road: the clay in patches, darker where the rain stood, paler where it was mended)
+      const lisa = (p) => { const k = 0.7 + 0.38 * sstep(0.28, 0.66, nStr(p[0], p[1])); return [RS[0] * k, RS[1] * k * 0.995, RS[2] * k * 0.985]; };
+      const lise = (a, b, c) => { const t = [a, b, c], l = t.map((p, k) => Math.hypot(p[0] - t[(k + 1) % 3][0], p[1] - t[(k + 1) % 3][1])), k = l.indexOf(Math.max(...l)); if (l[k] < 2.8) return ravno(a, b, c, lisa(a), lisa(b), lisa(c));
+        const p = t[k], q = t[(k + 1) % 3], o = t[(k + 2) % 3], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; lise(p, m, o); lise(m, q, o); };
+      for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(sr.map(p => new THREE.Vector2(p[0], p[1])), [])) if (velika && nrDist(bx, bz) < 70 && LOD.tier > 0) lise(sr[a], sr[b], sr[c]); else ravno(sr[a], sr[b], sr[c], obr ? RS : ROOF, obr ? RS : ROOF, obr ? RS : ROOF);
       if (obr) for (let k = 0; k < n; k++) { const q = (k + 1) % n; ravno(ins[k], ins[q], sr[q], RD, RD, RS); ravno(ins[k], sr[q], sr[k], RD, RS, RS); }
+      if (velika && nrDist(bx, bz) < 70) {   // (what stands on a broad flat roof: the way up, a few short flues; no source, a general shape)
+        const o = Math.atan2(sa, ca), gs = scen.get(bx, bz), na = (u, v) => [bx + ca * u - sa * v, bz + sa * u + ca * v], prost = (x, z, m) => inPoly(sr, x, z) && Math.abs(polyRob(sr, x, z)) > m;
+        const [ex, ez] = [[0.24, 0.14], [-0.24, 0.14], [0.24, -0.2], [-0.24, -0.2], [0, 0.3], [0, -0.3], [0, 0]].map(([u, v]) => na(Lb * u * (hk < 0.5 ? 1 : -1), Wb * v)).find(q => prost(q[0], q[1], 1.8)) || [1e6, 1e6]; if (ex < 1e5) { box(gs, ex, yr - 0.05, ez, 2.3, 2, 1.9, o, wb, null, true); box(gs, ex, yr + 1.95, ez, 2.6, 0.14, 2.2, o, RD, RS); }
+        for (let k = 0; k < 14; k++) { const [fx, fz] = na((crH(bx + k, bz, 71) - 0.5) * Lb * 0.86, (crH(bx, bz + k, 72) - 0.5) * Wb * 0.8); if (prost(fx, fz, 0.6) && Math.hypot(fx - ex, fz - ez) > 2.4) box(gs, fx, yr - 0.05, fz, 0.5, 0.75 + 0.4 * crH(fx, fz, 73), 0.5, o, wb, RD, true); }
+      }
       // the door on the wall that faces the road most (the nearest edge, its outside nearer the road), the windows on the walls within 60 m
       let door = -1, dBest = 1e9, dT = 0;
       for (let k = 0; k < n; k++) { const p = pts[k], q = pts[(k + 1) % n], l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l < 2.6) continue;
@@ -819,15 +837,17 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
        yards and the gardens, the oleasters and the tamarisks on the dry ground; the ground under the crowns turns to leaf litter (G.cov) ---- */
     const WIND = { value: 0 }; out.dyn.wind = WIND; out.dyn.hvMok = hvMokra(gMat, gTex, ownTex(hvGroundTex(true)));
     const lTex = ownTex(hvLeafTex()), tMat = hvTreeMat(lTex, WIND, true), bMat = LOD.tier > 0 ? hvTreeMat(lTex, WIND) : null;
-    const BLIZU = LOD.tier > 0 ? [9, 9, 9, 6, 9, 6, 4] : null;   // (VISOKA: how near the road, in metres, each kind stands in its full shape)
+    const BLIZU = LOD.tier > 0 ? [12, 12, 12, 6, 12, 6, 4] : null;   // (VISOKA: how near the road, in metres, each kind stands in its full shape)
     const TK = [0, 1, 2, 3, 4, 5, 6].map(k => new IChunks(hvTreeGeo(k, true), tMat, LOD.tier > 0 ? (k === 3 || k > 4 ? 90 : 120) : k === 3 || k > 4 ? 128 : 160));   // (small chunks: the thick scrub at the foot of the wall is drawn only where it is in view)
     const TB = BLIZU && BLIZU.map((d, k) => new IChunks(hvTreeGeo(k), bMat, k === 3 || k > 4 ? 128 : 256)), vrst = (sp, x, z) => TB && nrDist(x, z) < BLIZU[sp] ? TB[sp] : TK[sp];
     let nTrees = 0;
     const NEAR = 60;
     const SENCE = [];   // [x, z, r, s]: the soft shade round the foot of each plant (laid on the ground with the silt, below; of the bushes only by the road, on NIZKA of the trees only)
     const plant = (sp, x, z, hgt, wid, c) => {   // sp: hvTreeGeo's: 0 poplar, 1 mulberry, 2 elm, 3 tamarisk (a bush), 4 oleaster, 5 hedge
-      vrst(sp, x, z).add(x, nrGround(x, z) + nasH(x, z) - 0.1, z, crH(x, z, 21) * TAU, wid, hgt, c);
-      nrShade(x, z, wid * (sp === 0 ? 0.16 : sp === 3 ? 0.4 : 0.44), sp === 3 || sp === 5 ? 0.6 : 1); nTrees++;
+      const C = vrst(sp, x, z), kc = Math.floor(x / C.size) + ',' + Math.floor(z / C.size), n0 = (C.map.get(kc) || []).length;
+      C.add(x, nrGround(x, z) + nasH(x, z) - 0.1, z, crH(x, z, 21) * TAU, wid, hgt, c);
+      if ((C.map.get(kc) || []).length === n0) return;   // (thinned out by IChunks: no tree, so no shade round a foot that is not there)
+      if (sp < 3 || sp === 4) nrShade(x, z, wid * (sp === 0 ? 0.16 : 0.44), 1); nTrees++;   // (a bush has only its own soft shade: on the terrain's 8 m grid it was a dark smudge with nothing over it)
       if (sp < 3 || sp === 4 || LOD.tier > 0 && nrDist(x, z) < 12) SENCE.push([x, z, wid * (sp === 0 ? 0.17 : sp === 3 ? 0.5 : sp === 5 ? 0.62 : 0.4), sp === 3 || sp === 5 ? 0.55 : 0.42]); };
     {
       const Lt = NRC * 32, maxT = Math.round(60000 * (opts.density || 1));
@@ -857,6 +877,14 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
       }
     }
     if (API.hvBush) API.hvBush((sp, x, z, hgt, wid, c) => { if (BLIZU && nrDist(x, z) < 15) plant(sp, x, z, hgt, wid, c); else if (crH(x, z, 29) < (BLIZU ? 0.45 : 0.6)) plant(sp, x, z, hgt, wid * (BLIZU ? 1.35 : 1.2), c); }, (x, z) => excluded(x, z));   // (off the road and on NIZKA about half the bushes, wider)   // (realizem 15: the scrub of OSM at the foot of the city wall)
+    {   // the open ground under the south wall (~1450 to ~2350 m): camel thorn and low tamarisk in loose colonies, bare silt between them
+      const nk = valueNoise2(1872, 13);
+      for (let d = 1450; d < 2350; d += 2.2) for (const side of [-1, 1]) for (let q = 0; q < 2; q++) {
+        const i = wrapI(Math.round(sAt(d) / ds)), a = crH(d, side + q * 3, 74), o = side * (T.wAt(i) / 2 + 5 + 26 * crH(d, side + q * 3, 75) ** 1.4), p = Pt(i, o, 0), x = p[0] + (a - 0.5) * 3, z = p[2] + (crH(d, side + q, 76) - 0.5) * 3;
+        const g = nk(x, z), nn = nrNear(x, z); if (g < 0.52 || a > (g - 0.45) * 5 || nn.i >= 0 && nn.dd < 2 || nrDist(x, z) > 45 || excluded(x, z) || nearLandmark(x, z, 3) || naStranski(x, z, 1) || API.hvTrdo && API.hvTrdo(x, z)) continue;
+        const h = crH(x, z, 77), v = 0.9 + 0.2 * crH(x, z, 78); if (h > 0.8) plant(3, x, z, 0.8 + h * 0.7, 1.3 + h * 0.8, [v * 1.04, v, v * 0.9]); else plant(6, x, z, 0.35 + h * 0.4, 0.9 + h * 0.9, [v * 1.05, v, v * 0.88]);
+      }
+    }
     for (const [k, fl] of LD.walls) if (k === 2) {   // the hedges of OSM: clumps in a row
       for (let q = 0; q + 3 < fl.length; q += 2) { const dx = fl[q + 2] - fl[q], dz = fl[q + 3] - fl[q + 1], len = Math.hypot(dx, dz);
         for (let t = 0.3; t < len; t += 0.75) { const x = fl[q] + dx * t / len, z = fl[q + 1] + dz * t / len, nn = nrNear(x, z), h = crH(x, z, 28); if (nn.i >= 0 && nn.dd < 0.9 || naStranski(x, z, -0.6)) continue;
