@@ -153,23 +153,24 @@
  },
  "world": {
   "eljem": {
-   "meshes": 510,
-   "verts": 740533,
+   "meshes": 514,
+   "verts": 743144,
    "instances": 554,
    "props": 0,
    "crowd": 113,
-   "world": "30ce409",
+   "world": "25d0af8d",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "bc157827",
+    "-:MeshLambertMaterial": "bf25ee13",
     "rob:MeshLambertMaterial": "adb42b72",
     "crowd:MeshLambertMaterial": "33d68aba",
     "flags:MeshLambertMaterial": "d7c6c94b",
-    "ao:MeshBasicMaterial": "3e88514c",
+    "ao:MeshBasicMaterial": "4ca5c2ee",
     "tyremarks:MeshBasicMaterial": "273c9a85",
     "roadwear:MeshLambertMaterial": "8d0f16a",
     "zivice2:MeshLambertMaterial": "4723c4e0",
+    "-:MeshBasicMaterial": "e942a26b",
     "life:MeshLambertMaterial": "81e235fc",
     "life:MeshBasicMaterial": "cbce228d"
    }
