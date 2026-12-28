@@ -569,7 +569,7 @@
       const tx = T.nz[k] * 0.09, tz = -T.nx[k] * 0.09, O = [T.w + 0.05, T.w + 1.5, T.w + 3.5, T.w + 6.5];
       for (let q = 0; q < 3; q++) { const a = at(k, -1, O[q], y(O[q])), b = at(k, -1, O[q + 1], y(O[q + 1])), sh = (p, d) => [p[0] + tx * d, p[1], p[2] + tz * d]; scen.get(a[0], a[2]).quadUp(sh(a, -1), sh(b, -1), sh(b, 1), sh(a, 1), [W, W, W, W]); }
     }
-    root.traverse((o) => { const m = o.material; if (m && m.map && m.map.userData && m.map.userData.luCurb) m.userData.wet = m.userData.prehod = true; });   // (prehod: js/world-prehod.js takes the shared kerb picture alone for a kerb and strewed this one with sand from end to end; Render finds what the rain darkens by the shared kerb's picture; this one by its mark)
+    root.traverse((o) => { const m = o.material; if (m && m.map && m.map.userData && m.map.userData.luCurb) m.userData.wet = true; });   // (Render finds what the rain darkens by the shared kerb's picture; this one by its mark)
     luFlat(matV); root.traverse((o) => { const m = o.material; if (m && m.isMeshLambertMaterial && !m.map && m.vertexColors && !m.transparent && !o.isInstancedMesh) luFlat(m); });
   }
   // the small marks on the verge and the run-offs (round 3): the artificial grass in strips along the track, every second a shade paler; on the
