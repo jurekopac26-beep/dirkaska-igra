@@ -270,7 +270,7 @@
     vEjB = vec4(aMix.x, aMix.y * 2.2 - 0.6, mix(0.96 - aMix.z, 1.2, eFar), 1.0 - smoothstep(25.0, 75.0, -mvPosition.z));
     vEjL = 0.16 * sin(eW.x * 0.31 + 1.7 * sin(eW.y * 0.13)) + 0.13 * sin(eW.y * 0.37 + 1.9 * sin(eW.x * 0.11)) + 0.07 * sin((eW.x + eW.y) * 0.73);
 #if NUM_DIR_LIGHTS > 0
-    { vec3 eS = directionalLights[0].color; vColor.rgb *= mix(vec3(1.0), ${polno ? 'vec3(0.925, 0.98, 1.09)' : 'vec3(0.98, 0.99, 1.02)'}, smoothstep(1.02, 1.2, eS.r / max(eS.b, 0.01))); }
+    { vec3 eS = directionalLights[0].color; vColor.rgb *= mix(vec3(1.0), ${polno ? 'vec3(0.885, 0.97, 1.13)' : 'vec3(0.98, 0.99, 1.02)'}, smoothstep(1.02, 1.2, eS.r / max(eS.b, 0.01))); }
 #endif
     vEjQ = vec4(dot(eW, uEjR.xy), dot(eW, vec2(-uEjR.y, uEjR.x)), 0.52 * (1.0 - 0.6 * eFar), 1.0 - aMix.w * 0.5);
   }`);
