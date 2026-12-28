@@ -140,6 +140,18 @@ Kratka proga v dolini reke Paro Chhu v Butanu, po cesti od Chuzoma proti Paru (P
     | VISOKA | 3100 m | 204 → 217 | +6,6 % | 206 → 218 | +6,0 % | 103 → 103 | 355 → 396 |
     | VISOKA | 3420 m | 204 → 218 | +6,9 % | 205 → 215 | +4,8 % | 94 → 94 | 336 → 362 |
     | VISOKA | 3640 m | 206 → 216 | +4,9 % | 206 → 217 | +5,3 % | 118 → 118 | 395 → 472 |
+- **Videz kot v resnici, sedmi oddani krog (28. 12. 2026; stopnja 7 lestvice: deset najšibkejših mest)**, samo okolica: os, širina, višine, rob trka in fizika enaki. Vsa proga je pregledana na slikah vsakih 120 m.
+  1. **Rdečkasta tla** (240–1080 m, najbolj 900 m): sonce v igri je že samo toplo, zato so bila najbolj rdeča pobočja na zaslonu bolj rdeča kot v posnetkih. Presežek rdeče nad 1,05 je prepolovljen (**ocena**; tabela `barve.py` je enaka).
+  2. **Izdanki skal** (240–1200, 2600 m): bili so svetle, progaste zaplate. Zdaj so temnejši, z odtenkom pobočja okoli njih in šibkejšimi plastmi.
+  3. **Pena na reki** (120, 480, 2280 m): trde bele zaplate so razlomljene in prehajajo v vodo; pena za skalami je prosojnejša.
+  4. **Čili na strehah** (3720, 3840 m): temno rdeč namesto živo rdeč.
+  5. **Zelena in rdeča streha** (3800 m): manj nasičeni, kot obledela pločevina.
+  6. **Beljene stene** (3700 m): vodoravne črte so za polovico šibkejše, sledi dežja tudi.
+  7. **Potok pod cesto** (3840 m): dno in voda sta svetlejša, ni več temnega traku.
+  8. **Šopi trave ob cesti** (3120, 3480 m): redkejši in v zaplatah, ne v enakomerni vrsti.
+  9. **Senčilnik skal** bere sliko skale samo tam, kjer je skala, in ne pri vsaki rastlini.
+  10. **Senčilnik tal** zadnje branje slike opusti nad 80 m, kjer ni imelo več učinka. Točki 9 in 10 videza ne spremenita, zmanjšata samo delo pri risanju.
+  - **Ostaja:** grmi so od zgoraj še ploščati (bolj polni bi dodali oglišča tudi na 2600 m).
 - **Videz kot v resnici, šesti oddani krog (28. 12. 2026; stopnja 6 lestvice: druga primerjava z resničnostjo)**, samo okolica: os, širina, višine, rob trka in fizika enaki.
   - **Barva tal po satelitu.** Tla so bila povsod enako zlato rumena. Zdaj imata odtenek in svetlost pobočij krajevno vrednost: mediana treh jasnih novembrskih posnetkov Sentinel-2 (15. 11. 2023, 29. 11. 2024, 19. 11. 2025; 10 m), samo trava, grmišče in golo (ESA WorldCover), mreža 40 m do 400 m od ceste (`tools/isuna/barve.py`). Začetek proge je rdečkasto rjav, sredina bolj siva in zelenkasta, pobočja so temnejša od njiv. Enak odtenek dobijo bankina in delno rastline.
   - **Strnišče, suha trava in listje** so manj rumeni: njive so v posnetkih sivkasto slamnate (R : G : B približno 1 : 0,92 : 0,8). **Ocena:** delež odtenka pri bankini (75 %) in rastlinah (35 %).

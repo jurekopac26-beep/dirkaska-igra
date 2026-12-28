@@ -226,6 +226,8 @@
   // ---- barve tal: konec
   const HF = {}, A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
   for (const [n, lo, hi] of [['r', 0.9, 1.25], ['b', 0.6, 1], ['k', 0.7, 1.2]]) HF[n] = Float32Array.from(HU[n], (c) => lo + (hi - lo) * A64.indexOf(c) / 63);
+  // (the last look: the game's low sun is itself warm, a grey ground shows at R/G 1.06, so the reddest slopes came out redder than measured: the red over 1.05 is taken by half)
+  for (let k = 0; k < HF.r.length; k++) { const d = Math.max(0, HF.r[k] - 1.05) * 0.5; HF.r[k] -= d; HF.b[k] += 0.8 * d; }
   function hue(x, z, o) {   // [r, b, k] at (x, z), bilinear, the edge's own beyond the grid
     const fx = clamp((x - HU.x0) / HU.cell - 0.5, 0, HU.nx - 1.001), fz = clamp((z - HU.z0) / HU.cell - 0.5, 0, HU.nz - 1.001), i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, k = j * HU.nx + i;
     const g = (F) => (F[k] * (1 - u) + F[k + 1] * u) * (1 - v) + (F[k + HU.nx] * (1 - u) + F[k + HU.nx + 1] * u) * v; o[0] = g(HF.r); o[1] = g(HF.b); o[2] = g(HF.k); return o;
@@ -264,7 +266,7 @@ ${rows ? 'vec3 isO = mix( isV, isL * vec3( 1.06, 1.0, 0.89 ), 0.85 );' : `
       diffuseColor.rgb = diffuse * isJ * ( 0.84 + 0.36 * isB.b + 0.2 * ( isC.r - 0.46 ) );
       #if NUM_DIR_LIGHTS > 0
         vec3 isW = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; float isQ = length( isW.xz );
-        isE = ( isA.b - texture2D( isT, isU + isW.xz / max( isQ, 1e-3 ) * 0.008 ).b ) * 1.7 * min( isQ / max( isW.y, 0.25 ), 2.0 ) * ( 1.0 - smoothstep( 30.0, 80.0, vIsD ) )${steep ? ' * ( 1.0 - pkSt )' : ''};
+        if ( vIsD < 80.0 ) isE = ( isA.b - texture2D( isT, isU + isW.xz / max( isQ, 1e-3 ) * 0.008 ).b ) * 1.7 * min( isQ / max( isW.y, 0.25 ), 2.0 ) * ( 1.0 - smoothstep( 30.0, 80.0, vIsD ) )${steep ? ' * ( 1.0 - pkSt )' : ''};
       #endif
     }`;
   const SUN = 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask()';
@@ -391,8 +393,7 @@ ${rows ? 'vec3 isO = mix( isV, isL * vec3( 1.06, 1.0, 0.89 ), 0.85 );' : `
     {
       vec3 isN = abs( cross( dFdx( vIsK ), dFdy( vIsK ) ) );
       vec2 isU = ( isN.y > 1.5 * max( isN.x, isN.z ) ? vIsK.xz : isN.x > isN.z ? vIsK.zy : vIsK.xy ) * 0.5;
-      vec4 isR = texture2D( isK, isU ); float isB = texture2D( isK, isU + vec2( 0.006, 0.01 ) ).g;
-      if ( vUv.x > 0.75 && vUv.y > 0.5 ) { diffuseColor.rgb = diffuse * vColor.rgb * ( 0.16 + 1.12 * isR.r ) * mix( vec3( 1.04, 1.0, 0.93 ), vec3( 0.97, 1.0, 1.02 ), isR.g ); isE = ( isR.g - isB ) * 1.5; }
+      if ( vUv.x > 0.75 && vUv.y > 0.5 ) { vec4 isR = texture2D( isK, isU ); float isB = texture2D( isK, isU + vec2( 0.006, 0.01 ) ).g; diffuseColor.rgb = diffuse * vColor.rgb * ( 0.34 + 0.8 * isR.r ) * mix( vec3( 1.04, 1.0, 0.93 ), vec3( 0.97, 1.0, 1.02 ), isR.g ); isE = ( isR.g - isB ) * 1.5; }
     }`).replace(SUN, SUN + ' * clamp( 1.0 + isE, 0.5, 1.5 )');
     };
     m.customProgramCacheKey = () => 'isunaRastje'; return m;
@@ -426,9 +427,10 @@ ${rows ? 'vec3 isO = mix( isV, isL * vec3( 1.06, 1.0, 0.89 ), 0.85 );' : `
   // model, an estimate; the beds' tilt is assumed too ----
   const BEDS = [[0.7, 0.68, 0.63], [0.58, 0.575, 0.56], [0.62, 0.585, 0.525]];
   function crag(B, x, z, r, surf, h, light) {
-    const col = BEDS[h() * 3 | 0], M = light ? 6 : 8, e = 0.4, gx = (surf(x + e, z) - surf(x - e, z)) / (2 * e), gz = (surf(x, z + e) - surf(x, z - e)) / (2 * e), g = Math.hypot(gx, gz) || 1, ux = gx / g, uz = gz / g;
+    const col = BEDS[h() * 3 | 0].slice(), M = light ? 6 : 8, e = 0.4, gx = (surf(x + e, z) - surf(x - e, z)) / (2 * e), gz = (surf(x, z + e) - surf(x, z - e)) / (2 * e), g = Math.hypot(gx, gz) || 1, ux = gx / g, uz = gz / g;
     const cnt = (light || r < 1.1 ? 2 : 3) + (h() * 2 | 0), L = r * (1.4 + 0.25 * h()), D = r * (1.2 + 0.4 * h()), dip = (h() - 0.5) * 0.5, sk = (h() - 0.5) * 0.7, y0 = surf(x, z), W = [0];
     for (let k = 0; k < cnt; k++) W.push(W[k] + 0.55 + 0.9 * h());   // (thick and thin beds)
+    { const q = hue(x, z, [0, 0, 0]), s = 0.84 * (0.55 + 0.45 * Math.min(1, q[2])), g3 = (1 - 0.3 * q[0] - 0.11 * q[1]) / 0.59; [q[0], g3, q[1]].forEach((v, i) => { col[i] *= s * (0.45 + 0.55 * v); }); }   // (weathered, the slope's own dust on it: not a pale patch on a dark slope)
     const tri = (a, b, c, k) => {   // (its face up and out of the slope)
       let nx = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), ny = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]), nz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); const l = Math.hypot(nx, ny, nz); if (l < 1e-6) return;
       if (ny * 0.6 < nx * ux + nz * uz) { nx = -nx; ny = -ny; nz = -nz; const s = b; b = c; c = s; const q = k[1]; k = [k[0], k[2], q]; }
@@ -442,7 +444,7 @@ ${rows ? 'vec3 isO = mix( isV, isL * vec3( 1.06, 1.0, 0.89 ), 0.85 );' : `
       o.forEach(([d, f], j) => { const up = f <= 0.02 ? -0.12 * r : t * f * (0.95 + 0.1 * h()) + dip * S[j] * t / r * 0.6 * f; F.push(at(S[j], d - 0.05 * r, k && f > 0.02 ? 0.12 * r * f : -0.12 * r)); E.push(at(S[j], d + 0.07 * r, up)); }); rows.push([F, E]); }
     const end = line(cnt).map(([d], j) => at(S[j], d, -0.1 * r));
     rows.forEach(([F, E], k) => { const N = k + 1 < cnt ? rows[k + 1][0] : end, tone = 0.86 + 0.22 * h();
-      for (let j = 0; j < M; j++) { const s = tone * (0.74 + 0.13 * h()), d = tone * (0.93 + 0.1 * h()), lo = s * 0.7, bk = d * 0.86;
+      for (let j = 0; j < M; j++) { const s = tone * (0.78 + 0.1 * h()), d = tone * (0.88 + 0.08 * h()), lo = s * 0.8, bk = d * 0.9;
         tri(F[j], F[j + 1], E[j + 1], [lo, lo, s]); tri(F[j], E[j + 1], E[j], [lo, s, s]); tri(E[j], E[j + 1], N[j + 1], [d, d, bk]); tri(E[j], N[j + 1], N[j], [d, bk, bk]); } });
   }
 
@@ -491,7 +493,7 @@ ${rows ? 'vec3 isO = mix( isV, isL * vec3( 1.06, 1.0, 0.89 ), 0.85 );' : `
       const i = Math.min(T.N - 1, T.idx(s)), bar = side > 0 ? T.br[i] : T.bl[i], h2 = h(), h3 = h(), h4 = h(), h5 = h(), h6 = h(), [x, z] = spot(i, side, bar + a + (b - a) * h2, s - i * T.ds + (h3 - 0.5) * step * 1.6), o = bar + a + (b - a) * h2, low = a < 0;
       const near = vrNear(x, z); if (near.i >= 0 && near.dd < (low ? a : 0.05)) continue;
       const lc = vrLC(x, z), wood = lc === 1, w = wave(x, z), shrub = h1 < ps * dens * (w > 0.5 ? 1.5 : 0.35) * (lc === 2 ? 1.5 : wood ? 0.8 : 1);
-      if (!shrub && h6 > clamp(1.9 * patch(x * 1.7 + 40, z * 1.7) - 0.3, 0.1, 1) * (wood ? 0.6 : 1)) continue;
+      if (!shrub && h6 > clamp(1.9 * patch(x * 1.7 + 40, z * 1.7) - 0.3, 0.05, 1) * (wood ? 0.6 : 1) * (row > 1 && row < 7 ? 0.72 : 1)) continue;   // (in patches, not an even row along the verge)
       if (shut(x, z, shrub ? 1 : 0.2)) continue;
       const B = at(x, z), rot = h5 * TAU, c0 = tone(x, z), v = 0.86 + 0.28 * h();
       if (shrub) {

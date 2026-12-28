@@ -44,10 +44,10 @@
   const DEEP = 18.4;
 
   // ---- colours ----
-  const WHITE = [0.9, 0.88, 0.82], STONE = [0.5, 0.48, 0.44], TIMBER = [0.46, 0.28, 0.16], CORNICE = [0.5, 0.2, 0.12], DARK = [0.12, 0.1, 0.09];
+  const WHITE = [0.93, 0.895, 0.85], STONE = [0.5, 0.48, 0.44], TIMBER = [0.46, 0.28, 0.16], CORNICE = [0.5, 0.2, 0.12], DARK = [0.12, 0.1, 0.09];
   const KEMAR = [0.62, 0.24, 0.12], GOLD = [0.86, 0.66, 0.22], LOFT = [0.18, 0.14, 0.11];
-  const ROOFS = [[0.6, 0.62, 0.64], [0.6, 0.62, 0.64], [0.3, 0.44, 0.32], [0.55, 0.2, 0.16], [0.4, 0.46, 0.54]];
-  const CHILLI = [0.25, 0.062, 0.042], CHILLI2 = [0.3, 0.12, 0.055];
+  const ROOFS = [[0.6, 0.62, 0.64], [0.6, 0.62, 0.64], [0.33, 0.405, 0.335], [0.45, 0.235, 0.2], [0.4, 0.46, 0.54]];
+  const CHILLI = [0.17, 0.082, 0.062], CHILLI2 = [0.21, 0.125, 0.08];
   const LUNGTA = [[0.16, 0.34, 0.78], [0.93, 0.93, 0.9], [0.82, 0.16, 0.12], [0.16, 0.58, 0.26], [0.95, 0.8, 0.16]];
   // (the fields in the dry season, as the grass about them: straw, stubble, turned earth, one in six green with a winter crop)
   const FIELDS = [[0.66, 0.605, 0.525], [0.625, 0.565, 0.485], [0.59, 0.54, 0.475], [0.45, 0.38, 0.32], [0.4, 0.335, 0.28], [0.4, 0.45, 0.255]];
@@ -87,8 +87,8 @@ float hiV( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2
     if ( hiK > 0.5 && hiK < 1.5 ) {                                                           // whitewashed rammed earth: mottled, washed by the rain, earth splashed up its foot
       float a = hiV( vec2( hiA * 0.8, vHiP.y * 0.9 ) + hiS * 31.0 ), b = hiV( vec2( hiA * 4.3, vHiP.y * 3.7 ) ), r = hiV( vec2( hiA * 3.9, vHiP.y * 0.3 ) );
       hiC *= 0.84 + 0.15 * a + 0.08 * b;
-      hiC *= mix( vec3( 1.0 ), vec3( 0.86, 0.81, 0.72 ), smoothstep( 0.45, 0.95, r ) * 0.7 );
-      hiC *= 1.0 - 0.10 * hiF * smoothstep( 0.44, 0.5, abs( fract( vHiP.y / 0.72 ) - 0.5 ) );
+      hiC *= mix( vec3( 1.0 ), vec3( 0.88, 0.81, 0.72 ), smoothstep( 0.45, 0.95, r ) * 0.5 );
+      hiC *= 1.0 - 0.045 * hiF * smoothstep( 0.44, 0.5, abs( fract( vHiP.y / 0.72 ) - 0.5 ) );
       hiC = mix( hiC, vec3( 0.47, 0.38, 0.28 ), ( 1.0 - smoothstep( 0.0, 0.8, hiY + 0.55 * a - 0.25 ) ) * 0.62 * step( 0.5, hiW ) );
     } else if ( hiK > 1.5 && hiK < 2.5 ) {                                                    // field stones in mud, in rough courses
       float y = hiY / 0.25 + 0.18 * hiV( vec2( hiA * 1.3, 2.0 ) ), i = floor( y ), f = fract( y ), w = 0.34 + 0.26 * hiH( vec2( i, 3.0 ) ), x = hiA / w + 9.0 * hiH( vec2( i, 7.0 ) ), k = floor( x ), e = fract( x );
