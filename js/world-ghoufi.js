@@ -694,7 +694,8 @@
   diffuseColor.rgb = mix( diffuseColor.rgb, ghR, ghK );${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leaning face shows its broken top like the slabs around it, only an upright one its layers)' : ''}
   #if NUM_DIR_LIGHTS > 0
     float ghRe = min( pkOl / max( pkL.y, 0.2 ), 2.5 ), ghNo = ( 1.0 - max( pkSt, ghSl ) ) * ( 1.0 - smoothstep( 18.0, 36.0, fogDepth ) ); vec2 ghTo = pkO / max( pkOl, 1e-3 );
-    if ( ghNo > 0.02 && dot( vLightFront, vec3( 1.0 ) ) > 0.0 ) { if ( ghK > 0.5 ) pkE = ( ghA.g - texture2D( ghT, ( ghP + ghTo * 0.09 ) / 12.0, ${LB} ).g ) * 0.8 * min( ghRe, 1.15 ) * ( 2.0 * ghK - 1.0 ) * ghNo;
+    if ( ghNo > 0.02 && dot( vLightFront, vec3( 1.0 ) ) > 0.0 && dot( directionalLights[ 0 ].color, vec3( 1.0 ) ) > 0.3 ) {   // (the relief works on the sun's light only: in the rain, 0.08 of it, nothing to see)
+      if ( ghK > 0.5 ) pkE = ( ghA.g - texture2D( ghT, ( ghP + ghTo * 0.09 ) / 12.0, ${LB} ).g ) * 0.8 * min( ghRe, 1.15 ) * ( 2.0 * ghK - 1.0 ) * ghNo;
       else pkE = ( pkT.g - texture2D( map, vUv + ghTo * 0.008 ).g ) * 1.6 * ghRe * ( 1.0 - 2.0 * ghK ) * ghNo; }
   #endif
   if ( ghSl > 0.06 ) {
@@ -914,7 +915,7 @@
           if (a > 0) { const G = ctx.gColAt(x, z), v = [c.getX(k), c.getY(k), c.getZ(k)].map((b, j) => b + ((G[j] * 0.5 + PAVE[j] * 0.5) * [1.0, 1.01, 1.04][j] - b) * a); c.setXYZ(k, v[0], v[1], v[2]); } } } }
       c.needsUpdate = true; });
   }
-  /* Own plants: one texture drawn here (blades, twigs, leaves, fronds), one mesh per 130 m. Sources name the kinds of the Aures' southern slope (esparto grass, white wormwood, Phoenician juniper) and of its oases (oleander, tamarisk, fruit trees), not their places at Ghoufi: number and places are an assumption (on the canyon's floor their density follows the satellite: GREEN). */
+  /* Own plants: one texture drawn here (blades, twigs, leaves, fronds), one mesh per 65 m (fewer triangles outside the picture). Sources name the kinds of the Aures' southern slope (esparto grass, white wormwood, Phoenician juniper) and of its oases (oleander, tamarisk, fruit trees), not their places at Ghoufi: number and places are an assumption (on the canyon's floor their density follows the satellite: GREEN). */
   let FT = null; const FW = 512;
   const FL = { alfa: [0, 0, 128, 128], alfa2: [128, 0, 128, 128], armoise: [256, 0, 128, 128], sec: [384, 0, 128, 128], laurier: [0, 128, 128, 128], tamaris: [128, 128, 128, 128], fruit: [256, 128, 128, 128], genevrier: [384, 128, 128, 128], palme: [0, 256, 512, 96], seche: [0, 352, 512, 64], tronc: [0, 416, 256, 96] };
   function floraTex() {
@@ -957,7 +958,7 @@
   }
   const FLORA = {   // the plants' own buffers, one per 130 m
     CH: null,
-    chunk(x, z) { const k = Math.floor(x / 130) + ',' + Math.floor(z / 130); let c = this.CH.get(k); if (!c) this.CH.set(k, c = { p: [], n: [], c: [], u: [], z: [] }); return c; },
+    chunk(x, z) { const k = Math.floor(x / 65) + ',' + Math.floor(z / 65); let c = this.CH.get(k); if (!c) this.CH.set(k, c = { p: [], n: [], c: [], u: [], z: [] }); return c; },
     // a, b along the foot, c, d along the top; its picture k (a range f0..f1 of its length), colours below and above, one normal
     quad(C, a, b, c, d, k, lo, hi, N, f0 = 0, f1 = 1) { const [x, y, w, h] = FL[k], u0 = (x + 1.5 + (w - 3) * f0) / FW, u1 = (x + 1.5 + (w - 3) * f1) / FW, v0 = (y + 1.5) / FW, v1 = (y + h - 1.5) / FW;
       for (const [p, u, v, q] of [[a, u0, v1, lo], [b, u1, v1, lo], [c, u1, v0, hi], [a, u0, v1, lo], [c, u1, v0, hi], [d, u0, v0, hi]]) { C.p.push(p[0], p[1], p[2]); C.n.push(N[0], N[1], N[2]); C.c.push(q[0], q[1], q[2]); C.u.push(u, v); C.z.push(SIZE); } }
@@ -1101,7 +1102,7 @@
        0 wall or roof by its direction, 1 loose stones on top (copings, rubble), 2 timber and dark openings, 3 paving. No mesh but one per 130 m ---------------- */
   const VAS = { CH: null, tex: null, list: [] }, WOOD = [0.4, 0.32, 0.23], WALLC = [0.67, 0.585, 0.47], EARTHC = [0.67, 0.6, 0.49];
   const UV = [0, 1, 2, 3].map(k => [[k, 0], [k, 0], [k, 0], [k, 0]]), tone = (c, f) => [c[0] * f, c[1] * f, c[2] * f];
-  const vasAt = (x, z) => { const k = Math.floor(x / 130) + ',' + Math.floor(z / 130); let g = VAS.CH.get(k); if (!g) VAS.CH.set(k, g = new World.api.GB(true)); return g; };
+  const vasAt = (x, z) => { const k = Math.floor(x / 60) + ',' + Math.floor(z / 60); let g = VAS.CH.get(k); if (!g) VAS.CH.set(k, g = new World.api.GB(true)); return g; };
   function vasTex() {
     if (VAS.tex) return VAS.tex;
     const A = World.api, R = A.rng(4187), ss = A.sstep, n = 512, L = 4, d = new Uint8Array(n * n * 4), oct = m => tileNoise(R, m);
