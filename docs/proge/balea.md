@@ -160,6 +160,10 @@ Vse v `js/world-balea.js`; oblika sveta, cesta in barve palete so iste, nobenega
 - **Vrstni red risanja**: stavbe in skale se narišejo pred tlemi, da se trava, ki jo zid zakrije, ne računa zaman.
 - **Čas risanja** (7 mest, suho in dež, mediana izmeničnih zagonov, proti `main`): NIZKA od −6 do +6 %, SREDNJA od −5 do +6 %, VISOKA od −3 do +5 %.
   Najpočasneje je ob postaji pri 3468 m; tam je bil krog 4 na SREDNJA 21 % počasnejši.
+- **Popravek hitrosti** (28. 12. 2026): pregled je na VISOKA pri 620–660 m od starta na `main` nameril +11 do +18 %. Senčilnik terena je najdražji
+  in se je računal tudi pod cesto, bregovi, skalami in travo, ki ga potem zakrijejo. Zdaj se teren nariše zadnji od neprosojnih stvari
+  (`ground()`, `renderOrder` 3); senčilniki, oblika in barve so isti. Pri 844 × 390 je VISOKA proti `main` (7 parov, suho in dež, polne in
+  cenejše sence, Normalno in oboje skupaj) pri 600–660 m in 2600 m od −12 do +9 %, mediana cele proge na 100 m od −12 do −5 %.
 - Meglice in stezice živine so nespremenjene; odločitev je uporabnikova.
 - **Za krog 7**: temni trikotnik desno za ograjo pri 3532 m (na `main` 2100 m) ni luknja. Tam cesta na mostu prečka grapo, dno je 4,7 m pod
   njo (3540–3550 m) in v senci mostu. Svetlost v senci je 29 od 255 (na `main` 51), brez senčenja reliefa (`shade()`) bi bila 38. Popravek
