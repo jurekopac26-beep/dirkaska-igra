@@ -51,6 +51,12 @@ Kratka proga v dolini reke Paro Chhu v Butanu, po cesti od Chuzoma proti Paru (P
   - **Svetloba:** toplejše in močnejše sonce, malo manj svetlobe neba, meglica manj siva. Smer sonca je ostala.
   - **Pomnilnik na nizki kakovosti:** obe obliki vsakega sestoja borov in gradivo sence se sprostijo skupaj s progo (prej je druga oblika ostala).
   - **Meritve** (nizka kakovost, 844 × 390, avto stoji, isti računalnik brez grafične kartice, prej in potem izmenoma po dvakrat, mediana 25 sličic):
+- **Videz kot v resnici, tretji oddani krog (28. 12. 2026; stopnja 4 lestvice: značaj kraja)**, samo okolica: os, širina, višine, rob trka in fizika enaki.
+  - **Skalni izdanki** na strmih pobočjih: police plastnate kamnine, zložene ena nad drugo v smeri plastnic, pod njimi nekaj odpadlih kamnov. Vrsta kamnine (Paro Formation: kvarcit, skrilavec, marmor) je po USGS, Open-File Report 2010-1099. **Domneva:** lege, velikost in nagib plasti; OSM na tem odseku nima zapisanih skal, zato stojijo tam, kjer je pobočje po višinskem modelu najbolj strmo. Vsi so za črto trka, stran od stranskih cest, vode in hiš.
+  - **Dve vrsti grmov** namesto ene: visoka, redka, sivo rjava divja vrtnica (*Rosa sericea*) in nizek, gost, temno zelen češmin (*Berberis asiatica*); obe za suha pobočja med Parom in Thimphujem navaja popis rastlin ob tej cesti (2013). Domneva: razmerje in velikosti.
+  - **Čili, ki se suši na pločevinastih strehah** dela kmečkih hiš: jesenski običaj, ki se ujema z že požetimi polji. Viri: FAO, BBS in potopisi. Domneva: katere hiše in koliko.
+  - **Izpuščeno, ker za ta odsek ni vira:** vrbe, topoli, sadovnjaki, zidki ob njivah, nove molilne zastave. Oblakov in snega na višini tu ni: skupna veja za višinsko vreme je drugje, cesta pa leži na 2135–2174 m.
+  - **Meritve:** še tečejo, tabela sledi.
 
     | mesto | klici | oglišča (tisoč) | čas sličice (ms) |
     |---|---|---|---|

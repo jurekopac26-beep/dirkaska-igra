@@ -360,6 +360,29 @@
       B.i.push(q0, q0 + 1, q0 + 2); });
   }
 
+  // ---- an outcrop (28. 12. 2026): slabs of the bedded rock (Paro Formation: quartzite, schist, marble; USGS OFR 2010-1099), one above the other up the slope, all
+  // tilted the same way as beds are. Where the rock shows no open source tells: the steepest ground by the height model, an estimate; the tilt is assumed too ----
+  const BEDS = [[0.74, 0.71, 0.65], [0.6, 0.59, 0.57], [0.68, 0.62, 0.53]];
+  function crag(B, x, z, r, surf, h, light) {
+    const col = BEDS[h() * 3 | 0], M = light ? 6 : 8, e = 0.4, gx = (surf(x + e, z) - surf(x - e, z)) / (2 * e), gz = (surf(x, z + e) - surf(x, z - e)) / (2 * e), g = Math.hypot(gx, gz) || 1, ux = gx / g, uz = gz / g, cnt = 3 + (h() * 3 | 0), dip = 0.2 + 0.25 * h(), sk = (h() - 0.5) * 0.5;
+    // the bed: its long side along the slope, dipping sideways by dip and leaning out of the slope a little
+    const nl = Math.hypot(1, dip, g * 0.5), n = [(-uz * -dip - gx * 0.5) / nl, 1 / nl, (ux * -dip - gz * 0.5) / nl], du = -(n[0] * -uz + n[2] * ux) / n[1], ul = Math.hypot(1, du), u = [-uz / ul, du / ul, ux / ul], v = [n[1] * u[2] - n[2] * u[1], n[2] * u[0] - n[0] * u[2], n[0] * u[1] - n[1] * u[0]];
+    const tri = (a, b, c, k, w) => {   // (its face away from the point w)
+      let nx = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), ny = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]), nz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); const l = Math.hypot(nx, ny, nz); if (l < 1e-6) return;
+      if (nx * (a[0] - w[0]) + ny * (a[1] - w[1]) + nz * (a[2] - w[2]) < 0) { nx = -nx; ny = -ny; nz = -nz; const s = b; b = c; c = s; const q = k[1]; k = [k[0], k[2], q]; }
+      const q0 = B.p.length / 3, flat = Math.abs(ny) > 0.7 * l, e2 = flat ? 0 : 0.75, m = Math.hypot(nx, ny + e2 * l, nz) || 1; [a, b, c].forEach((p, i) => { B.p.push(p[0], p[1], p[2]); B.n.push(nx / m, (ny + e2 * l) / m, nz / m); B.c.push(col[0] * k[i], col[1] * k[i], col[2] * k[i]);
+        const s = 0.36 / r, U = flat ? p[0] - w[0] : (p[0] - w[0]) * 0.7 + (p[2] - w[2]) * 0.7, V = flat ? p[2] - w[2] : p[1] - w[1]; B.u.push((3 + clamp(0.5 + U * s, 0.02, 0.98)) / 4, (1 + clamp(0.5 + V * s, 0.02, 0.98)) / 2); }); B.i.push(q0, q0 + 1, q0 + 2); };
+    for (let k = 0; k < cnt; k++) {
+      const a = r * (0.85 + 0.6 * h()) * (k === cnt - 1 ? 0.7 : 1), b = r * (0.42 + 0.22 * h()), t = r * (0.16 + 0.26 * h()), up = (k - (cnt - 1) / 2) * r * 0.5, sd = (h() - 0.5) * r * 1.3 + up * sk, cx = x + ux * up - uz * sd, cz = z + uz * up + ux * sd, cy = surf(cx, cz), T = [], J = [], F = [], tone = 0.88 + 0.24 * h();
+      for (let j = 0; j < M; j++) { const f = (j + 0.5 + (h() - 0.5) * 0.7) * TAU / M, m = 0.78 + 0.4 * h(), p = clamp(Math.cos(f) * 1.25, -1, 1) * a * m, q = clamp(Math.sin(f) * 1.3, -1, 1) * b * m, at = (s, o) => [cx + (u[0] * p + v[0] * q) * s + n[0] * o, cy + (u[1] * p + v[1] * q) * s + n[1] * o, cz + (u[2] * p + v[2] * q) * s + n[2] * o];
+        T.push(at(0.94, t * (0.9 + 0.2 * h()))); J.push(at(1.02, t * 0.45)); F.push(at(1.1, -r * 0.85)); }
+      const w = [cx, cy - r * 0.1, cz], mid = [cx + n[0] * t * 1.04, cy + n[1] * t * 1.04, cz + n[2] * t * 1.04];
+      for (let j = 0; j < M; j++) { const i = (j + 1) % M, d = tone * (0.93 + 0.14 * h()), s = tone * (0.8 + 0.14 * h());
+        tri(T[j], T[i], mid, [d * 1.08, d * 1.08, d], w); if (light) { tri(T[j], T[i], F[i], [s, s, s * 0.4], w); tri(T[j], F[i], F[j], [s, s * 0.4, s * 0.4], w); continue; }
+        tri(T[j], T[i], J[i], [s, s, s * 0.8], w); tri(T[j], J[i], J[j], [s, s * 0.8, s * 0.8], w); tri(J[j], J[i], F[i], [s * 0.86, s * 0.86, s * 0.4], w); tri(J[j], F[i], F[j], [s * 0.86, s * 0.4, s * 0.4], w); }
+    }
+  }
+
   // ---- a cut-out: its foot in the middle at P = { x, y, z, gx, gz } (gx, gz: the ground's fall there), w wide along (ax, az), h high, its top out by (lx, lz); only the lower `part` of the cell ----
   function card(B, P, ax, az, w, h, lx, lz, cell, flip, part, c, lo) {
     const q = B.p.length / 3, hx = ax * w / 2, hz = az * w / 2, d = P.gx * hx + P.gz * hz, a = (cell[0] + 0.012) / 4, b = (cell[0] + 0.988) / 4, u0 = flip ? b : a, u1 = flip ? a : b, v0 = (cell[1] + 0.004) / 2, v1 = (cell[1] + 0.984 * part) / 2, n = 1 / Math.hypot(P.gx, 1, P.gz), up = h * (0.25 + 0.75 * n); lx -= P.gx * up * 0.9; lz -= P.gz * up * 0.9; h = up;
@@ -409,8 +432,9 @@
       if (shut(x, z, shrub ? 1 : 0.2)) continue;
       const B = at(x, z), rot = h5 * TAU, c0 = tone(x, z), v = 0.86 + 0.28 * h();
       if (shrub) {
-        const far = Math.min(1, (o - bar) / 12), H = (0.5 + 0.5 * far + (0.5 + 0.6 * far) * h4 * h4), W = H * (1.15 + 0.5 * h5); if (o - bar < W * 0.5 + 0.35) continue;
-        const thin = h() < 0.42, sc = thin ? CELL.s1 : CELL.s0, tc = thin ? CELL.t1 : CELL.t0, P = place(x, z, 0.06), c = [c0[0] * v * 0.86, c0[1] * v * 0.85, c0[2] * v * 0.9];
+        const thin = h() < 0.42, far = Math.min(1, (o - bar) / 12), H = (0.5 + 0.5 * far + (0.5 + 0.6 * far) * h4 * h4) * (thin ? 1 + 0.55 * far : 0.9), W = H * (1.15 + 0.5 * h5); if (o - bar < W * 0.5 + 0.35) continue;
+        // (28. 12. 2026) two shrubs of the dry valleys, apart in colour and size: the wild rose (Rosa sericea: tall, arching, thin, its bare stems grey-brown in the dry season) and the evergreen barberry (Berberis asiatica: low, dense, dark green)
+        const kc = thin ? [1.02, 0.94, 1.02] : [0.74, 0.83, 0.8], sc = thin ? CELL.s1 : CELL.s0, tc = thin ? CELL.t1 : CELL.t0, P = place(x, z, 0.06), c = [c0[0] * v * 0.86 * kc[0], c0[1] * v * 0.85 * kc[1], c0[2] * v * 0.9 * kc[2]];
         for (let k = 0; k < 3; k++) { const t = rot + k * TAU / 6, ax = Math.cos(t), az = Math.sin(t), l = (h() - 0.5) * 0.5 * H; card(B, P, ax, az, W, H, -az * l, ax * l, sc, k & 1, 1, c, 0.55); }
         disc(B, P, W * 0.5, H * 0.62, T.tx[i], T.tz[i], 0.35, tc, rot, [c[0] * 1.06, c[1] * 1.06, c[2] * 1.06]); disc(B, P, W * 0.42, 0.09, T.tx[i], T.tz[i], 0, tc, rot + 1, [0.3, 0.3, 0.28]); st.shrubs++;
       } else if (row < 7 || h5 < 0.5 || steep(x, z)) {   // a tussock: three leaning cut-outs, open to the top
@@ -428,6 +452,17 @@
         if (near.i >= 0 && near.dd < r + 0.1) continue; if (row === 3 && vrLC(x, z) !== 4 && vrSlope(x, z) < 0.35) continue; if (shut(x, z, r)) continue;
         let y = surf(x, z); if (r > 0.25) for (let k = 0; k < 4; k++) y = Math.min(y, surf(x + Math.cos(k * TAU / 4) * r * 0.8, z + Math.sin(k * TAU / 4) * r * 0.8) + r * 0.1);
         stoneAt(at(x, z), x, y, z, r, r > 0.3, h4, h()); st.stones++; }
+    // outcrops on the steep slopes, in groups, with a few stones fallen below them
+    const done = [];
+    for (const [a, b, step, p, r0, r1, row] of [[2.6, 9, 5, 0.8, 0.7, 0.8, 0], [9, 20, 5, 0.85, 1.0, 1.5, 1], [20, 38, 6, 0.85, 1.4, 2.0, 2]])
+      for (const side of [-1, 1]) for (let n = 0, s = s0; s < s1; s += step, n++) {
+        const h = own(n * 2 + (side > 0 ? 1 : 0), row + 500), h1 = h(), i = Math.min(T.N - 1, T.idx(s)), bar = side > 0 ? T.br[i] : T.bl[i], r = r0 + r1 * h() * h(), o = bar + a + r * 1.3 + (b - a) * h(), [x, z] = spot(i, side, o, (h() - 0.5) * step), near = vrNear(x, z), lc = vrLC(x, z), sl = vrSlope(x, z);
+        if (h1 > p * (lc === 4 && sl > 0.3 ? 1.4 : clamp((sl - 0.42) / 0.2, 0, 1)) * clamp(3 * patch(x * 0.6 - 210, z * 0.6 + 70) - 0.95, 0, 1.2)) continue;
+        if (near.i >= 0 && near.dd < r * 1.6 + 1) continue; if (shut(x, z, r * 1.5) || done.some((q) => Math.hypot(q[0] - x, q[1] - z) < q[2] + r)) continue;
+        done.push([x, z, r]); crag(at(x, z), x, z, r, surf, h, tier === 0); st.crags++;
+        const P = place(x, z, 0), g = Math.hypot(P.gx, P.gz) || 1;
+        for (let k = 0; k < (tier === 0 ? 2 : 4); k++) { const d = r * (1.3 + 1.6 * h()), e = (h() - 0.5) * r * 2.4, q = r * (0.08 + 0.14 * h()), X = x - P.gx / g * d - P.gz / g * e, Z = z - P.gz / g * d + P.gx / g * e, m = vrNear(X, Z); if ((m.i >= 0 && m.dd < q + 0.3) || shut(X, Z, q)) { h(); h(); continue; } stoneAt(at(X, Z), X, surf(X, Z), Z, q, false, h(), h()); st.stones++; }
+      }
     if (World.isunaReka && World.isunaReka.boulders) for (const b of World.isunaReka.boulders(ctx)) { if (tier < 2 && b.h > (tier ? 0.75 : 0.45)) continue; stoneAt(at(b.x, b.z), b.x, b.y, b.z, b.r, b.r > 0.55, b.h, b.h2); st.stones++; }   // (the river's own: js/world-isuna-reka.js)
     const grp = new THREE.Group();
     for (const B of M.values()) { if (!B.i.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(B.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(B.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2)); g.setIndex(B.i);
@@ -509,7 +544,7 @@
   // (three.js names what it makes with Math.random, which the tests seed and share with the race: what is made here is named by numbers of its own)
   const uu = { s: 251225 }, own = (fn) => { const r = Math.random; Math.random = () => (uu.s = (uu.s * 48271) % 2147483647) / 2147483647; try { return fn(); } finally { Math.random = r; } };
   function extra(ctx, tier, gravel) {
-    const st = VI.stats = { ground: 0, tufts: 0, shrubs: 0, stones: 0, quads: 0, pines: 0, litter: 0, dust: 0, ms: 0 }; if (!ctx || !ctx.root) return; const t0 = Date.now();
+    const st = VI.stats = { ground: 0, tufts: 0, shrubs: 0, stones: 0, crags: 0, quads: 0, pines: 0, litter: 0, dust: 0, ms: 0 }; if (!ctx || !ctx.root) return; const t0 = Date.now();
     own(() => { if (VI.ground) ground(ctx, st); const mat = plantMat(); ctx.out.ownTex.push(mat.map); if (VI.plants) plants(ctx, st, tier, mat); const L = VI.pines ? pines(ctx, st, tier, mat.map) : null; if (VI.litter && L) litter(ctx, st, L); if (VI.dust) dust(ctx, st, gravel); }); st.ms = Date.now() - t0;
   }
 
