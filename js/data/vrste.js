@@ -4,7 +4,8 @@
    proga je svoje drevje izbrala po virih svojega dokumenta v docs/proge/); tu so samo imena, nič razporeda ali barv. */
 var VRSTE_DATA = {
   staro: { koli: 1, london: 1, pikes: 1, pikesg: 1 },   // proge, ki obdržijo prejšnje rastje: Koli in London nista na seznamu urejanja, Pikes Peak ima svoje
-  lastnaTla: { bathurst: 1 },   // proge, ki zaplate golih tal rišejo same s sliko: js/world-podrast.js jih ne prevzame
+  lastnaTla: { bathurst: 1, lombok: 1 },   // proge, ki zaplate golih tal rišejo same s sliko: js/world-podrast.js jih ne prevzame
+  lastnaPodrast: { balea: 1, caracoles: 1, hiva: 1, portobelo: 1, santoantao: 1, zandvoort: 1 },   // proge, ki imajo ob cesti svoje šope, grmičke in zaplate (novi, potrjeni videz): js/world-podrast.js ne prevzame ničesar
   skupno: {
     f22v26: 'smreka', f28v33: 'smreka', f10v12: 'smreka', f15v19: 'smreka', f7v9: 'smreka', f38v29: 'bukev', f20v12: 'bukev', f62v59: 'bor', f16v48: 'bor', f64v80: 'breza', f16v19: 'breza',
     f66v48: 'listavec', f18v20: 'listavec', f54v36: 'grm', f18v12: 'grm', f64v192: 'smreka', f130v92: 'tropsko', f120v72: 'rusevje', f80v48: 'rusevje', f70v58: 'listavec', f110v82: 'alepski',
@@ -14,47 +15,39 @@ var VRSTE_DATA = {
   proge: {
     aguascalientes: { f844v2532: 'akacija', f660v1500: 'akacija', f144v232: 'akacija', f110v178: 'akacija', f282v328: null, f80v100: null },
     batangas: { f108v324: 'banana', f20v12: 'grm' }, lombok: { f348v1044: 'palma', f68v204: 'palma', f732v559: 'listavec', f68v52: 'listavec' }, quezaltepeque: { f20v12: 'grm' },
-    bathurst: { f160v152: 'evkalipt', f56v56: 'evkalipt', f34v24: 'grm', f20v12: 'grm' },   // (null: lastni evkalipti proge, #2308, komentar 8084521969)
     buriram: { f136v408: 'pahljaca', f66v198: 'pahljaca', f20v12: 'grm' },
     canaries: { f95v95: 'tropsko', f106v113: 'tropsko', f80v72: 'palma', f44v45: 'palma', f46v46: 'banana', f18v20: 'grm' },
-    chamarel: { f272v282: 'listavec', f80v126: 'grm', f70v66: 'palma' }, koror: { f124v86: 'palma', f72v51: 'palma', f1520v2400: null, f1678v2638: null }, savusavu: { f120v72: 'grm', f80v48: 'grm' }, vaoala: { f120v72: 'grm', f80v48: 'grm' },
+    chamarel: { f80v126: null }, koror: { f124v86: 'palma', f72v51: 'palma', f1520v2400: null, f1678v2638: null }, vaoala: { f120v72: 'grm', f80v48: 'grm' },
     chapman: { f136v132: 'pinija' },
         eljem: { f62v130: 'datlja', f28v84: 'oljka', f86v258: 'oljka' },
     ella: { f52v41: 'tropsko', f56v44: 'evkalipt', f40v40: 'palma', f32v32: 'banana', f34v24: 'grm' },
     giza: { f52v108: 'datlja', f28v84: 'listavec' },
     hakone: { f80v240: null, f52v156: 'cedra', f120v360: 'bambus' },
-    hiva: { f44v132: null, f28v28: ['a', 0.2, 'topol', 'listavec'], f30v34: 'listavec' },
-    isalo: { f72v216: 'pahljaca', f44v46: 'listavec', f180v540: null },
-    isuna: { f130v94: 'cedra' },
+    hiva: { f44v132: null },
+    isalo: { f180v540: null },
+    isuna: { f130v94: null, f70v58: null },
     izoard: { f64v192: 'macesen', f114v240: 'cemprin', f16v48: null, f120v360: null, f75v225: null },
-    kanaba: { f105v66: 'evkalipt', f122v82: 'tropsko', f276v180: 'bambus' },
     katu: { f29v35: 'macesen', f168v112: 'cemprin', f52v52: 'breza', f100v60: 'grm' },
     killar: { f44v132: 'smreka', f27v81: 'smreka', f26v26: 'breza', f50v150: null },
     sacalobra: { f80v48: 'makija' },
     krasnahorka: { f70v58: 'bukev' },
     livorno: { f102v70: 'pinija', f42v40: 'hrast', f38v44: 'cipresa', f56v52: 'alepski' },
     llogara: { f64v192: 'jelka', f105v66: 'bor' },
-    luanda: { f180v394: 'palma', f70v58: 'tropsko', f168v504: 'baobab' }, mombasa: { f136v172: 'palma', f120v84: 'tropsko', f204v612: 'baobab', f26v18: null },
+    luanda: { f180v394: 'palma', f70v58: 'tropsko', f168v504: 'baobab' }, mombasa: { f136v172: 'palma', f120v84: 'tropsko', f26v18: null },
     lusail: { f60v180: null, f132v396: 'datlja', f36v108: 'datlja', f114v106: 'akacija', f26v78: 'akacija', f48v144: null, f20v12: 'grm' },
-    medeu: { f65v42: 'listavec' },
     montreal: { f40v120: null, f118v88: 'listavec', f30v90: 'topol', f50v94: 'listavec' },
-    trebevic: { f126v378: 'bukev' },
+    trebevic: { f126v378: 'bukev', f64v192: null },
     pembrey: { f128v277: 'bor', f20v26: 'bor', f60v143: 'bor', f60v141: 'breza', f18v24: 'bor', f18v22: 'breza' },
-    portobelo: { f42v40: 'tropsko', f78v234: 'velikan' },
     portomoniz: { f141v279: 'datlja', f105v66: 'evkalipt', f85v54: 'listavec', f39v28: 'listavec', f36v108: null },
     rastro: { f68v52: ['h', 22, 'tropsko', 'velikan'], f88v176: 'palma', f82v166: 'praprot', f114v342: 'araukarija' },
     riohondo: { f414v280: 'akacija', f48v40: 'akacija', f410v232: 'listavec', f46v38: 'listavec', f20v12: 'grm' },
     sakhir: { f157v471: null, f288v166: null, f49v147: null, f32v96: null, f26v26: null, f14v42: null },
-    santoantao: { f48v40: 'cipresa', f88v64: 'evkalipt', f74v66: 'akacija', f112v224: 'agava' },
     seoul: { f37v35: 'bor', f22v22: 'bor', f40v32: 'hrast', f14v12: 'hrast' },
     sepang: { f145v435: 'datlja', f333v395: 'tropsko', f64v192: 'datlja', f30v90: ['h', 3, null, 'datlja'], f58v58: 'tropsko', f40v38: 'tropsko', f26v26: 'tropsko' },
-    sipka: { f130v82: 'bukev', f110v70: 'hrast' },
     spa: { f70v60: 'breza' },
-    tapini: { f150v144: 'velikan', f70v58: 'tropsko' },
     tatev: { f88v64: 'hrast', f46v38: 'hrast' },
     tianmen: { f50v44: ['a', 0.25, 'bor', 'listavec'], f104v102: 'bambus', f20v12: 'grm' },
-    tuzla: { f56v52: 'pinija', f66v64: 'alepski', f40v38: 'hrast', f26v26: ['h', 8, 'hrast', 'pinija'], f32v96: 'alepski' },
-    ujarras: { f70v58: 'tropsko' },
+    tuzla: { f20v12: null },
     zandvoort: { f38v29: ['h', 4.5, 'grm', 'bukev'] },
     zurich: { f48v99: 'smreka', f42v36: 'listavec' }
   }

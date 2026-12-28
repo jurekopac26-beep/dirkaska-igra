@@ -88,7 +88,7 @@
   }
   function snov(ic, V, hook, ime, map, k, side) {   // (dodatek stare snovi ostane, npr. izrez krošenj pred avtom: ouCutMat)
     const st = S, stara = ic.mat, prev = stara.onBeforeCompile, kljuc = stara.customProgramCacheKey ? stara.customProgramCacheKey() : '', m = new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.4, side });
-    m.color.copy(stara.color).multiplyScalar(k); m.name = ime;
+    m.color.copy(stara.color).multiplyScalar(k); m.name = ime; m.userData.noVz = true;
     m.onBeforeCompile = (sh, r) => { sh.uniforms.uBliz = st.bliz; sh.uniforms.uMere = V.mere; sh.uniforms.uZad = V.zad; sh.uniforms.uDeblo = V.deblo; sh.uniforms.uVrW = st.wind; hook(sh); sh.vrsta = true; if (prev) prev.call(stara, sh, r); };   // (sh.vrsta: list je že na sliki, zato stara snov svojega vzorca listja ne doda)
     m.customProgramCacheKey = () => ime + '|' + kljuc; return m;
   }
@@ -243,7 +243,7 @@
      k podrasti (js/world-podrast.js), višje so rastline kot druge: blizu oblika, daleč slika. Rjavkasto zelene so suhe grmovnice (makija). */
   function krogla(x, y, z, r, sy, c) {
     const d = API.T && API.T.def; if (brez() || !d || r < 0.25 || r > 4.5 || c[1] < c[0] * 1.04 || c[1] < c[2] * 1.15 || !World.rastje || !World.rastje.nova(d)) return false;
-    const h = 1.5 * r * sy; y -= 0.5 * r * sy; if (h < 0.85 && World.podrast && World.podrast.sop(1, x, y, z, r, h, c, API.crH(x, z, 5) * 6.283)) return true;
+    const h = 1.5 * r * sy; y -= 0.5 * r * sy; if (h < 0.85 && VRSTE_DATA.lastnaPodrast[d.id]) return false; if (h < 0.85 && World.podrast && World.podrast.sop(1, x, y, z, r, h, c, API.crH(x, z, 5) * 6.283)) return true;
     Z[c[0] > c[1] * 0.82 ? 'makija' : 'grm'].push(x, y, z, r, h, c[0], c[1], c[2]); return true;
   }
   // posamezna rastlina vrste v, ki jo je graditelj doslej zložil naravnost v mrežo tal (mlada drevesa in drevesne praproti: js/world-gore.js); false = stara oblika

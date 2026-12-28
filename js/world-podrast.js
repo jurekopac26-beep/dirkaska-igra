@@ -17,9 +17,10 @@
   let S = null; API.sync.push(() => { S = null; });
 
   const lastna = () => { const d = API.T && API.T.def; return !!(d && typeof VRSTE_DATA !== 'undefined' && VRSTE_DATA.lastnaTla && VRSTE_DATA.lastnaTla[d.id]); };   // proga gola tla riše sama (js/data/vrste.js)
+  const lastnaVsa = () => { const d = API.T && API.T.def; return !!(d && typeof VRSTE_DATA !== 'undefined' && VRSTE_DATA.lastnaPodrast && VRSTE_DATA.lastnaPodrast[d.id]); };   // proga ima svoje šope, grmičke in zaplate: ostane vse njeno
   const zacni = () => {   // stanje nastane ob prvem šopu ali zaplati; null = ta proga ostane, kot je
     if (IZKLOP()) return null;
-    if (!S) { const d = API.T && API.T.def; S = { ok: !!(d && World.rastje && World.rastje.nova(d)), konec: false, L: IME.map(() => []), T: new Map(), P: [], tier: API.LOD.tier, wind: { value: 0 }, kam: { value: new THREE.Vector4(0, 0, 0, DOMET[API.LOD.tier]) } }; }
+    if (!S) { const d = API.T && API.T.def; S = { ok: !!(d && World.rastje && World.rastje.nova(d)) && !lastnaVsa(), konec: false, L: IME.map(() => []), T: new Map(), P: [], tier: API.LOD.tier, wind: { value: 0 }, kam: { value: new THREE.Vector4(0, 0, 0, DOMET[API.LOD.tier]) } }; }
     return S.ok && !S.konec ? S : null;
   };
   // graditelj postavlja šop (vr 0 trava, 1 grm, 2 mlada smreka pod snegom, 3 snežna kopa): true = prevzet, piramide ni treba
@@ -97,7 +98,7 @@
   }
   // uKam: kamera in domet (na koncu se šop zmanjša do nič); veter premika vrhove; kot: ogel listne ploskve v smeri zaslona, napol pokonci in napol h kameri
   function snov(st, vr) {
-    const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }); if (vr) { m.map = VR.atlas(st.tier); m.alphaTest = 0.4; m.color.setScalar(LK.OJACENJE); } m.name = 'podrast';
+    const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }); if (vr) { m.map = VR.atlas(st.tier); m.alphaTest = 0.4; m.color.setScalar(LK.OJACENJE); } m.name = 'podrast'; m.userData.noVz = true;
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uKam = st.kam; sh.uniforms.uVrW = st.wind;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + (vr ? 'attribute vec3 kot;\n' : '') + 'uniform vec4 uKam;\nuniform float uVrW;').replace('#include <begin_vertex>', ['#include <begin_vertex>',
