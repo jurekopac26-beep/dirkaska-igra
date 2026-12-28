@@ -170,6 +170,13 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     if (o.isInstancedMesh) for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); v.setFromMatrixPosition(M).applyMatrix4(o.matrixWorld); at('plant or stone'); }
     else if (/baleaTla1|balea-/.test(String(o.material.customProgramCacheKey()))) { const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); at(o.name || 'rock or bank'); } } });
   check('look: nothing of it stands on the asphalt', seen > 300000 && !on.length, on.length ? `${on.length}: ${on.slice(0, 5).join(', ')}` : `${seen} places looked at`);
+  // the light (docs/proge/balea.md, »Krog 3«): each spot of the ground knows how much of its sky is covered (bgA, from the height model): the foot of the
+  // slopes darker, the asphalt's own height open, so no verge falls dark; the uncut grass by the barriers
+  { let n = 0, none = 0, dark = 0, vergeN = 0, vergeDark = 0; scene.traverse(o => { if (!o.isMesh || Array.isArray(o.material) || !/baleaTla0/.test(String(o.material.customProgramCacheKey()))) return;
+      const g = o.geometry.attributes, a = g.bgA; if (!a) { none++; return; }
+      for (let i = 0; i < a.count; i++) { const w = a.array[i] / 127; n++; if (w > 0.2) dark++; v.fromBufferAttribute(g.position, i); const q = T.query(v.x, v.z), off = Math.abs(q.d) - T.w; if (off > 0 && off < 1.5 && Math.abs(v.y - T.hy[q.i]) < 0.5) { vergeN++; if (w > 0.3) vergeDark++; } } });
+    check('look: the shade of the relief: on all of the ground, dark in its hollows, the verge by the asphalt open', !none && dark > 2500 && dark < n * 0.2 && vergeDark < vergeN * 0.02, `${n} places, ${dark} in shade, by the asphalt ${vergeDark} of ${vergeN}, ${none} meshes without it`);
+    few('look: the uncut grass along the barriers', { tall: 3000 }); }
   // the ground's picture is read for every pixel of the slopes: on NIZKA at most twice (nine times took a frame there 2-2.5 times as long), on VISOKA with its relief
   const reads = (root) => { const n = []; n.grit = 0;   // (grit: how many of them still read the shared grit, painted over by this picture)
     root.traverse(o => { const m = o.isMesh && !Array.isArray(o.material) && o.material; if (!m || !/baleaTla/.test(String(m.customProgramCacheKey()))) return;

@@ -100,6 +100,18 @@ Mediana ms na sliko, NIZKA, stoječ avto, ista naprava, programsko risanje (šte
 | 2100 m | 68 → 63 (−8 %) | 67 → 60 (−10 %) | 146 / 479 → 116 / 455 |
 | 2900 m | 63 → 59 (−6 %) | 60 → 55 (−8 %) | 125 / 406 → 105 / 384 |
 
+### Krog 3: svetloba, sence, drobni detajli (28. 12. 2026)
+
+Vse je v `js/world-balea.js`; trasa, višine, širine in fizika so iste, novih klicev risanja ni.
+
+- **Senca reliefa** (`shade`): vsako oglišče tal ve, kolikšen del neba mu zakriva teren (`bgA`). Izračun ob gradnji sveta (~0,25 s) iz istega javnega višinskega modela kot tla: obzorje v osmih smereh do 64 m na mreži 4 m, brez lastnega naklona brežine (ta je že v normali). Vznožja vkopov in vdolbine so temnejše, robovi malo svetlejši; bankina na opornem zidu ne potemni od vznožja pod njo. Med vožnjo stane eno množenje, brez novega branja slike.
+- **Svetloba:** sonce na tleh malo toplejše, svetloba neba malo hladnejša.
+- **Skale:** spodnji rob izdankov in plošč je v stiku s travo temnejši (`FOOT`), brez novih oglišč.
+- **Nepokošena trava** ob stebričkih ograje: šopi, visoki 0,5–0,9 m, napol suhi; na NIZKI redkejši. Višina in barva sta predpostavki, ne podatek iz vira.
+- **Brez vira izpuščeno:** odtočni jarki, kilometrski kamni. Senc oblakov ni, ker cesta (skupni material) z njimi ne bi potemnela.
+
+Hitrost: meritev še teče, tabela sledi.
+
 ## Realizem G: rastje po meritvah
 
 Paket G (`docs/realizem.md`, »G«; `docs/realizem/paket-g.md`) samo na Bâlei (Matejeva odločitev 15. 11. 2026 ob 15.45, točka 2b, in ob 19.00). Trava, ruševje in listje dobijo odtenek izmerjene pokrovnosti; nobena rastlina ni dodana ali premaknjena.
