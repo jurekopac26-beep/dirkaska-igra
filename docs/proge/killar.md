@@ -124,7 +124,7 @@ Spremenjen je samo `js/world-killar.js`. Novega vira ni: senčenje in luže sled
 - **Drobir**: majhne plošče skrilavca ob skalah in deblih do 22 m od ceste (samo SREDNJA in VISOKA).
 - **Dež** (`klPuddles`, `dyn.wet`): luže na najnižjih mestih reliefa ceste, najmanj 11 m narazen, nobene na mostu in pozimi; cesta se blešči, tla so temnejša. Luže so samo za oko, oprijem jih ne pozna.
 
-Izmerjeno (isti računalnik, programsko risanje, avto pri miru; mediana dveh meritev, ms pri 500 / 1470 / 2680 / 4095 m):
+Izmerjeno proti osnovi kroga 3, pred popravkom NIZKE (isti računalnik, programsko risanje, avto pri miru; mediana dveh meritev, ms pri 500 / 1470 / 2680 / 4095 m):
 
 | | prej | potem |
 |---|---|---|
@@ -134,3 +134,13 @@ Izmerjeno (isti računalnik, programsko risanje, avto pri miru; mediana dveh mer
 | VISOKA, suho (ena meritev) | 407 / 466 / 578 / 427 | 413 / 455 / 592 / 442 |
 
 Razlike so v mejah raztrosa med meritvami (posamezna do 20 %). Pomnilnik po trikratni menjavi Killar in Jezero je stalen (NIZKA 128 oblik in 47 tekstur, SREDNJA 144 in 47).
+
+**NIZKA proti `main`** (28. 12.; `main` 1b70067c). Pred popravkom je bila proga na NIZKI za 35–70 % počasnejša od `main`; to je prišlo z novim videzom 25. 12. (senčila tal in doline), ne iz kroga 3. Popravek velja samo za NIZKO: teksture brez anizotropije in s preprostejšim prehodom med velikostmi, zrak (`klAir`) izračunan v ogliščih namesto v vsaki piki, dolina z manj branji teksture in narisana za bližnjimi tlemi, skala z enim branjem tam, kjer drugo ne šteje. Na slikah ni vidne razlike. Povprečje dveh izmeničnih meritev, ms pri 500 / 1470 / 2680 / 4095 m:
+
+| | `main` | veja | razlika |
+|---|---|---|---|
+| suho, pred popravkom | 179 / 161 / 96 / 109 | 242 / 238 / 155 / 183 | +35 / +47 / +63 / +67 % |
+| suho, po popravku | 173 / 156 / 97 / 108 | 176 / 163 / 92 / 118 | +2 / +5 / −5 / +9 % |
+| dež, po popravku | 160 / 158 / 101 / 115 | 177 / 181 / 100 / 128 | +11 / +14 / −1 / +11 % |
+
+V dežju ostane na treh mestih 11–14 %. Vzrok ni najden: niso luže, ne dolina, ne večja vidljivost v dežju (`js/world-dez.js` te veje), vsaka posebej izključena ne spremeni časa.
