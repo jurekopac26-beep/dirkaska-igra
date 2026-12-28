@@ -206,3 +206,28 @@ Zgradba proge je bila sprva za polovico daljša od sedanje (13,8 s do prve slike
 V `docs/zasluge/gudauri.md` je treba dodati (nato `node tools/zasluge.mjs`), najpozneje hkrati s to vejo; OSM, Copernicus DEM in ESA WorldCover so že navedeni:
 
 - Barve streh Gudaurija (stavbe nad 120 m² ob cesti; `js/world-gudauri-stavbe.js`): Contains modified Copernicus Sentinel data (2024–2025): Sentinel-2 L2A, posnetki 2. 9. 2024, 31. 7., 3. 8. in 30. 8. 2025 (prek [Sentinel-2 Cloud-Optimized GeoTIFFs na AWS](https://registry.opendata.aws/sentinel-2-l2a-cogs/)).
+
+## Svetloba, sence in drobni detajli (27. 12. 2026, krog 3, #2308)
+
+Veja `proge/gudauri-videz3-2712` (izhodišče `proge/gudauri-videz-2512` + `main` 82df0a97a), slike prej in potem `slike/gudauri-2712`. Spremenjena je samo grafika v `js/world-gudauri.js`; os, širine, višine, trki, fizika in kamera so enaki. Novih podatkov o kraju ni: lega rastlin, skal in kamnov ostaja po virih zgoraj, videz listja, lišaja in jakost senc pa sta moja presoja iz posnetkov.
+
+| Kaj | Prej | Zdaj |
+|---|---|---|
+| Grmi, breze, rododendron | gladke zelene krogle z oglatim robom | listje s temnimi vrzelmi, ob robu krošnje raztrgan obris (na NIZKI samo listje, obris ostane) |
+| Kamni | gladki, sivi, brez sence | zrnat kamen s svetlejšim lišajem; mečejo senco (na NIZKI ne) |
+| Stik s tlemi | kamni, grmi in šopi trave so »lebdeli« na tleh | mehka temna lisa pod vsakim, položena po naklonu tal; do 125 m od kamere, v snegu skrita |
+| Trava | nekateri šopi pretemni | barva bližje tlom |
+| Skale na NIZKI | mreža 1,2 m | mreža 1,7 m, da nove lise ne podaljšajo nalaganja |
+
+Jeseni in pozimi: listje in kamni dobijo skupne barve letnega časa, lis v snegu ni.
+
+| Meritev | Prej | Zdaj |
+|---|---|---|
+| Telefon (`perf.test.mjs`, NIZKA) | 131 klicev (največ 143), 455 tisoč oglišč (563) | 135 (146), 456 tisoč (565), JS 1,26 ms |
+| Gradnja sveta na NIZKI (brez upočasnitve, povprečje treh) | 1060 ms | 1062 ms |
+| Gradnja sveta na SREDNJI (enako) | 1311 ms | 1351 ms (+3 %) |
+| Od »Start« do prve slike na VISOKI (`tools/start-dirke.mjs`, procesor ×4 počasnejši, po dve meritvi) | 7,6 in 8,2 s | 8,4 in 8,5 s (okoli pol sekunde več; meritvi se precej razlikujeta) |
+
+`tests/gudauri.test.js` 18 od 18. V `browser/world` se razlikuje samo prstni odtis sveta (1879 mrež, 996.004 oglišč); ovire (122), gledalci (140) in primerki (79.559) so enaki.
+
+Ostaja: iskanje slike zidu v `ground()` še vedno vzame prvo sliko 256×256 iz `ownTex`; deluje, a je krhko.

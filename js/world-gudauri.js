@@ -145,6 +145,11 @@
     x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.flipY = false; return { t, S, b, mean: m.map(v => v / (S * S)) };
   }
   // r: the meadow from above (2.4 m to the tile: blades 6 to 18 cm long lying every way, dark between them, a few broad leaves), g: gravel and grit, b: noise
+  function listPic(S) {   // leaves on a crown: tufts of them one over another, the upper ones lighter, dark gaps between (r); each with its own tint (g)
+    const R = API.rng(5209), li = platno(S, 0.1), ti = platno(S, 0.5), n = 420;
+    for (let q = 0; q < n; q++) { const x = R() * S, y = R() * S, a = R() * 6.283, w = (0.028 + 0.03 * R()) * S, v = 0.2 + 0.62 * q / n + 0.18 * (R() - 0.5); li.pega(x, y, w * 1.25, w * 0.8, a, v * 0.55); li.pega(x - w * 0.12, y - w * 0.16, w, w * 0.56, a, v); ti.pega(x, y, w * 1.25, w * 0.8, a, R()); }
+    return tex3(S, li.o, ti.o, li.o);
+  }
   function grassPic(S) {
     const R = API.rng(7411), k = S / 512;
     const gr = platno(S, 0.2), st = platno(S, 0.44), n = 15000;
@@ -313,7 +318,7 @@
   }
   /* ---- the low growth of the treeline: Litvinov's birch as crooked, many-stemmed low trees, the mats of the Caucasian rhododendron and
      the bushes of young birch and willow (docs/proge/gudauri.md, "Rastje"); crowns of soft round lumps, darker inside and below ---- */
-  const LEAF = { breza: [0.31, 0.4, 0.17], rodo: [0.17, 0.25, 0.13], grm: [0.25, 0.34, 0.16] };
+  const LEAF = { breza: [0.31, 0.4, 0.17], rodo: [0.21, 0.28, 0.15], grm: [0.25, 0.34, 0.16] };
   function crown(R, lumps, col, amt, y0, y1, stems) {
     const { GB, ico, vary } = API, g = new GB(), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
     for (const [x, y, z, q, sy] of lumps) ico(g, x, y, z, q, sy || 0.86, vary(col, R, amt), R, 0.2);
@@ -327,13 +332,37 @@
     }
     const geo = g.geometry(), q = geo.attributes.color; for (let k = 0; k < n0; k++) q.setXYZ(k, c.getX(k), c.getY(k), c.getZ(k)); geo.computeBoundingSphere(); return geo;
   }
+  /* the crowns were smooth green lumps and the stones smooth grey ones: their own materials (one each to this build) take a small picture (the leaves their own, the stones the ground's rock) over the
+     surface, projected from above and from the side in metres: leaves with dark gaps between them, their outline ragged where the crown turns away; grain and
+     lighter lichen on the stones. No geometry or draw call more */
+  function povrsina(mat, G, list, low, OWN) {
+    const prev = mat.onBeforeCompile, key0 = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '', pic = list ? listPic(128) : G.k, f3 = (v) => v.toFixed(3), mean = f3(pic.mean[0]), k = list ? '0.4' : '0.55', V = 'varying vec3 vGpP;\nvarying vec3 vGpN;\n';
+    if (list) OWN.push(pic.t);
+    mat.onBeforeCompile = (sh, r) => {
+      if (prev) prev.call(mat, sh, r); sh.uniforms.gpT = { value: pic.t };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + V).replace('#include <begin_vertex>', ['#include <begin_vertex>',
+        '#ifdef USE_INSTANCING', '  mat3 gpM = mat3( instanceMatrix ); vGpP = gpM * position + fract( instanceMatrix[ 3 ].xyz * 0.37 ); vGpN = gpM * ( normal / vec3( dot( gpM[ 0 ], gpM[ 0 ] ), dot( gpM[ 1 ], gpM[ 1 ] ), dot( gpM[ 2 ], gpM[ 2 ] ) ) );',
+        '#else', '  vGpP = position; vGpN = normal;', '#endif'].join('\n'));
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D gpT;\n' + V).replace('#include <color_fragment>', ['#include <color_fragment>', '{',
+        '  vec3 gn = normalize( vGpN ); float gt = smoothstep( 0.45, 0.75, abs( gn.y ) ), gx = step( abs( gn.z ), abs( gn.x ) );',
+        '  vec2 gs = mix( vGpP.xy, vGpP.zy, gx );',
+        '  vec3 gk = mix( texture2D( gpT, gs * ' + k + ' ).rgb, texture2D( gpT, vGpP.xz * ' + k + ' ).rgb, gt ); float gl = gk.r / ' + mean + ';',
+        list && !low ? '  vec3 ge = normalize( ( vec4( 0.0, 0.0, 1.0, 0.0 ) * viewMatrix ).xyz ); if ( gl < 1.0 - 1.7 * abs( dot( gn, ge ) ) ) discard;' : '',
+        list ? '  diffuseColor.rgb *= ( 0.27 + 0.73 * gl ) * ( 0.8 + 0.3 * smoothstep( -0.2, 0.8, gn.y ) ) * mix( vec3( 0.84, 0.94, 0.9 ), vec3( 1.24, 1.1, 0.98 ), gk.g );'
+          : '  diffuseColor.rgb *= ( 0.35 + 0.65 * gl ) * mix( vec3( 1.0 ), vec3( 1.2, 1.2, 1.08 ), smoothstep( 0.55, 0.75, gk.b ) * gt );',
+        '}'].join('\n'));
+    };
+    const key = key0 + '|gudauriPov' + (list ? 1 : 0) + (low ? 1 : 0); mat.customProgramCacheKey = () => key; mat.needsUpdate = true;
+  }
+  let KROSNJE = null;   // the extents of this file's own crowns: by them their instanced meshes are known in the finished root (the builder welds the corners into new arrays)
+  const obseg = (a) => { const b = [9, 9, 9, -9, -9, -9], p = a.array; for (let k = 0; k < p.length; k++) { const j = k % 3; if (p[k] < b[j]) b[j] = p[k]; if (p[k] > b[j + 3]) b[j + 3] = p[k]; } return b.map(v => v.toFixed(4)).join(); };
   function trees() {   // unit shapes (width and height 1): the birch, the rhododendron's mat, the bush
     const R = API.rng(7467), low = LOD.tier === 0, ring = (n, r, y, q, j, sy) => Array.from({ length: n }, (_, k) => { const a = (k + 0.7 * R()) / n * 6.283; return [Math.cos(a) * r * (0.8 + 0.4 * R()), y + (R() - 0.5) * j, Math.sin(a) * r * (0.8 + 0.4 * R()), q * (0.85 + 0.3 * R()), sy]; });
-    return [
+    const g = [
       crown(R, [[0.03, 0.8, 0.02, 0.2], ...ring(low ? 3 : 5, 0.25, 0.56, 0.21, 0.22), ...(low ? [] : ring(4, 0.13, 0.72, 0.17, 0.14))], LEAF.breza, 0.16, 0.36, 0.92, [[0.02, 0.01, 0.62, 0.04, 0.02, 0.028], [-0.04, 0.03, 0.55, -0.16, 0.08, 0.024], [0.03, -0.04, 0.56, 0.12, -0.14, 0.022]]),
       crown(R, [[0, 0.36, 0, 0.3, 0.95], ...ring(low ? 3 : 5, 0.29, 0.26, 0.24, 0.14, 1), ...(low ? [] : ring(3, 0.13, 0.5, 0.2, 0.1, 0.9))], LEAF.rodo, 0.2, 0.05, 0.8),
       crown(R, [[0.02, 0.6, 0, 0.27, 1], ...ring(low ? 3 : 4, 0.22, 0.42, 0.25, 0.2, 1)], LEAF.grm, 0.18, 0.1, 0.85)
-    ];
+    ]; KROSNJE = new Set(g.map(q => obseg(q.attributes.position))); return g;
   }
   // which of them stands where (the shared builder's place, class of the ground c and random numbers): birches where the land-cover map has trees, mats and bushes on its shrubs, hardly any on the open meadow
   function tree(x, z, c, sp, hgt, wid, col, r2, r3, r4, own) {
@@ -371,7 +400,7 @@
     }
     return g;
   }
-  function tufts(o, G) {   // standing clumps on the meadow beside the road: short and thin at the asphalt, tall herbs and seeding grass farther out
+  function tufts(o, G, S) {   // standing clumps on the meadow beside the road: short and thin at the asphalt, tall herbs and seeding grass farther out
     const low = LOD.tier === 0, R = API.rng(7451), { root, out, excluded, inLake } = o, cg = tla(), map = bladePic(low), mat = tuftMat(map, out.dyn && out.dyn.wind, low), tn = tint(G), grp = new THREE.Group(), M = [], slab = out.gudauriRoadside && out.gudauriRoadside.off || [];
     if (out.ownTex) out.ownTex.push(map); grp.name = 'gudauriTrava';
     const P = [], U = [], C = [], N = [], I = [];
@@ -384,14 +413,15 @@
       for (let n = Math.round((i1 - i0) * T.ds * 2 * TUFT.reach * TUFT.per * (low ? 0.5 : 1)); n-- > 0;) {
         const f = i0 + R() * (i1 - i0), i = Math.floor(f), s = R() < 0.5 ? -1 : 1, e = 0.55 + TUFT.reach * Math.pow(R(), 1.25), r1 = R(), r2 = R(), r3 = R(), w = T.wAt(i) + e, t = f - i, m = 3 + Math.floor(4 * R());
         const X = lerp(T.px[i], T.px[i + 1], t) + T.nx[i] * s * w, Z = lerp(T.pz[i], T.pz[i + 1], t) + T.nz[i] * s * w, g = API.plGCol(X, Z), gb = g[1] - g[2], thin = sstep(0.05, 0.15, gb); if (thin < 0.12 + 0.6 * r3) { for (let k = 0; k < m * 5; k++) R(); continue; }   // (bare ground, rock)
-        const B = blizu(X, Z, w + 2 * T.ds + 3), k = tn(X, Z), kind = r1 < 0.46 ? 0 : r1 < 0.66 ? 1 : r1 < 0.92 ? 2 : 3;
+        const B = blizu(X, Z, w + 2 * T.ds + 3), n0 = L.length, k = tn(X, Z), kind = r1 < 0.46 ? 0 : r1 < 0.66 ? 1 : r1 < 0.92 ? 2 : 3;
         for (let j = 0; j < m; j++) {
           const a = R() * 6.283, d = 0.25 + 1.25 * R(), q1 = R(), q2 = R(), q3 = R(), x = X + Math.cos(a) * d, z = Z + Math.sin(a) * d, off = odRoba(B, x, z); if (off < 0.6 || excluded(x, z) || inLake && inLake(x, z) || slab.some(p => Math.hypot(x - p[0], z - p[1]) < p[2])) continue;
           const y = vrh(o.vp, cg(x, z), x, z); if (!(y > -1e5)) continue;
           const far = sstep(1.5, 5.5, off), kd = off < 2 || q3 < 0.45 ? 0 : kind, h = kd === 0 ? lerp(0.16 + 0.12 * q1, 0.26 + 0.2 * q1, far) : lerp(0.34, 0.5 + 0.36 * q1, far), wd = h * (kd === 0 ? 2.6 : 1.9) * (0.85 + 0.5 * q2);
-          const v = (kd === 1 || kd === 3 ? 1.42 : kd === 2 ? 1.66 : 1.72) * (0.88 + 0.24 * q2), gr = kd === 1 || kd === 3 ? [0.86, 1, 0.9] : kd === 2 ? [1.03, 1, 1.02] : [0.97, 1, 0.97];
+          const v = (kd === 1 || kd === 3 ? 1.42 : kd === 2 ? 1.66 : 1.72) * (0.88 + 0.24 * q2), gr = kd === 1 || kd === 3 ? [0.93, 1, 0.93] : kd === 2 ? [1.03, 1, 1.02] : [0.97, 1, 0.97];
           L.push([x - x0, y - y0, z - z0, a + q1, wd, h, g[0] * k[0] * v * gr[0], g[1] * k[1] * v * gr[1], g[2] * k[2] * v * gr[2], kd / 4]);
         }
+        const nt = L.length - n0; if (nt > 1) { let cx = x0, cz = z0, d = 0; for (let j = n0; j < L.length; j++) { cx += L[j][0] / nt; cz += L[j][2] / nt; } for (let j = n0; j < L.length; j++) d = Math.max(d, Math.hypot(L[j][0] + x0 - cx, L[j][2] + z0 - cz)); S.add(cx, cz, d + 0.45, d + 0.45, 0, low ? 0.16 : 0.24, B); }
       }
       if (!L.length) continue;
       const geo = new THREE.BufferGeometry(); for (const k in attr) geo.setAttribute(k, attr[k]); geo.setIndex(I); geo.setAttribute('tfU', new THREE.InstancedBufferAttribute(new Float32Array(L.map(a => a[9])), 1)); let rad = 0;
@@ -399,7 +429,7 @@
       L.forEach((a, k) => { q4.setFromAxisAngle(up, a[3]); mx.compose(ps.set(a[0], a[1], a[2]), q4, sc.set(a[4], a[5], a[4])); m.setMatrixAt(k, mx); m.setColorAt(k, col.setRGB(a[6], a[7], a[8])); rad = Math.max(rad, Math.hypot(a[0], a[1], a[2])); });
       geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), rad + 1); m.position.set(x0, y0, z0); m.castShadow = false; m.receiveShadow = !low; m.name = 'gudauriTrava'; m.updateMatrix(); m.matrixAutoUpdate = false; grp.add(m); M.push({ m, r: rad }); sum += L.length;
     }
-    root.add(grp); return { M, sum, upd(cam) { const p = cam.position, sneg = this.zima && this.zima(); for (const c of M) { const q = c.m.position; c.m.visible = !sneg && Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z) < TUFT.far + c.r; } } };
+    root.add(grp); return { M, sum, upd(cam) { const p = cam.position, sneg = this.zima && this.zima(); this.sence.upd(p, sneg); for (const c of M) { const q = c.m.position; c.m.visible = !sneg && Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z) < TUFT.far + c.r; } } };
   }
 
   /* ---- the stones strewn by the road (the shared builder's: places, sizes and shades stay): its flat-faced gems get the shape of a broken lava block, flat sides
@@ -422,10 +452,11 @@
       for (let j = 0; j < 9; j += 3) { const u = [0, 1, 2].map((c) => N[k + j + c] * 0.45 + n[c] / l * 0.55), m = Math.hypot(u[0], u[1], u[2]) || 1; for (let c = 0; c < 3; c++) N[k + j + c] = u[c] / m; } }
     return h;
   }
-  function stones(o) {
-    const G = {}; let n = 0;
+  function stones(o, G0, S) {   // (and each on its own patch of shade; from SREDNJA up they cast a shadow too)
+    const G = {}, low = LOD.tier === 0, seen = new Set(); let n = 0;
     for (const q of o.root.children) { if (!q.isInstancedMesh || !q.instanceColor) continue; const c = q.geometry.attributes.position.count, k = c === 297 || c === 207 ? 0 : c === 99 && !q.geometry.index ? 1 : -1; if (k < 0) continue;   // (btPlantGeo's three stones, its boulder)
-      const g = G[k] || (G[k] = stoneGeo(k)); for (const a of ['position', 'normal', 'color']) q.geometry.setAttribute(a, g.attributes[a]); q.geometry.setIndex(g.index); n += q.count; }
+      const g = G[k] || (G[k] = stoneGeo(k)); for (const a of ['position', 'normal', 'color']) q.geometry.setAttribute(a, g.attributes[a]); q.geometry.setIndex(g.index); n += q.count;
+      q.castShadow = !low; if (!seen.has(q.material)) { seen.add(q.material); povrsina(q.material, G0, false, low); } S.mesh(q, k ? 0.86 : 0.6, k ? 0.55 : 0.4); }
     return n;
   }
 
@@ -514,7 +545,7 @@
       NAJ.i = mi; NAJ.l = ml; return Math.abs(mi - i) > 14 || ml * s < 0; };
   }
   function skale(o) {
-    const low = LOD.tier === 0, D = low ? 1.2 : SKALE.d, nR = Math.round(SKALE.rows * SKALE.d / D), { excluded, inLake } = o, top = API.vergeTop, cg = tla(), i0 = 2, i1 = T.N - 3; let sum = 0;
+    const low = LOD.tier === 0, D = low ? 1.7 : SKALE.d, nR = Math.round(SKALE.rows * SKALE.d / D), { excluded, inLake } = o, top = API.vergeTop, cg = tla(), i0 = 2, i1 = T.N - 3; let sum = 0;
     const flush = (B) => {
       if (!B.p.length) return; const g = new THREE.BufferGeometry(), n = B.p.length / 3; sum += n / 3;
       g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(B.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(B.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2)); g.setAttribute('steep', new THREE.Float32BufferAttribute(new Float32Array(n).fill(1), 1)); g.computeBoundingSphere(); g.attributes.color.noSeason = true;
@@ -563,6 +594,37 @@
     return Math.round(sum);
   }
 
+  /* ---- the shade where a thing stands on the ground: a soft dark patch under every stone, bush, birch and clump of grass, laid on the drawn ground. Without it they
+     floated, most of all on NIZKA and in the rain. One mesh to a CELL-metre square, drawn within SENCA.far of the camera only ---- */
+  const SENCA = { cell: 110, far: 125, reach: 34 };
+  function sence(o) {
+    const C = new Map(), OK = new Map(), cg = tla(), m4 = new THREE.Matrix4();
+    const okoli = (x, z) => { const i = Math.floor(x / 12), j = Math.floor(z / 12), k = i * 65536 + j; let L = OK.get(k); if (!L) OK.set(k, L = blizu(i * 12 + 6, j * 12 + 6, SENCA.reach + 9 + 2 * T.ds)); return L; };   // (the road samples round a square of 12 m, found once for all that stands on it)
+    const add = (x, z, rx, rz, a, k, B0) => {   // half axes rx, rz turned by a, k: how dark in the middle; B0: the road samples round it, where known
+      let B = B0 || okoli(x, z); const rm = Math.max(rx, rz); if (!B.length) return; const off = odRoba(B, x, z), i0 = NAJ.i; if (off > SENCA.reach || off < 0.15) return;
+      const wj = Math.ceil((rm + 2) / T.ds); B = []; for (let j = Math.max(0, i0 - wj); j <= Math.min(T.N - 1, i0 + wj); j++) B.push(j);   // (its corners lie by the same stretch of the road: not every sample again)
+      const q = Math.min(1, (off + 0.1) / rm), key = Math.floor(x / SENCA.cell) + ',' + Math.floor(z / SENCA.cell); let c = C.get(key);
+      const m = rm > 2.3 ? 3 : 2, ca = Math.cos(a) * q, sa = Math.sin(a) * q, V = []; let lo = 1e9, hi = -1e9;   // (a wide one follows the ground at nine points, not four)
+      for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) { const u = i / (m - 1), v = j / (m - 1), X = x + (2 * u - 1) * rx * ca - (2 * v - 1) * rz * sa, Z = z + (2 * u - 1) * rx * sa + (2 * v - 1) * rz * ca; odRoba(B, X, Z); const y = vrh(o.vp, cg(X, Z), X, Z); if (!(y > -1e5)) return; lo = Math.min(lo, y); hi = Math.max(hi, y); V.push(X, y + 0.03, Z, u, v); }
+      if (hi - lo > 2.6 * rm * q) return;   // (over a wall's edge or a step: no shade down its face)
+      if (!c) C.set(key, c = { p: [], u: [], c: [], i: [], x: 0, y: 0, z: 0 }); const v0 = c.p.length / 3;
+      for (let j = 0; j < V.length; j += 5) { c.p.push(V[j], V[j + 1], V[j + 2]); c.u.push(V[j + 3], V[j + 4]); c.c.push(0.03, 0.035, 0.02, k); }
+      for (let j = 0; j < m - 1; j++) for (let i = 0; i < m - 1; i++) { const n = v0 + j * m + i; c.i.push(n, n + m, n + 1, n + 1, n + m, n + m + 1); }
+    };
+    return { add,
+      mesh(q, r, k) { const e = m4.elements; for (let n = 0; n < q.count; n++) { q.getMatrixAt(n, m4); if (!q.matrixAutoUpdate || q.position.lengthSq()) m4.premultiply(q.matrix); add(e[12], e[14], Math.hypot(e[0], e[1], e[2]) * r, Math.hypot(e[8], e[9], e[10]) * r, Math.atan2(e[2], e[0]), k); } },
+      done() {
+        const S = 32, cv = document.createElement('canvas'); cv.width = cv.height = S; const x = cv.getContext('2d'), im = x.createImageData(S, S), M = []; let n = 0;
+        for (let j = 0, p = 0; j < S; j++) for (let i = 0; i < S; i++, p += 4) { im.data[p] = im.data[p + 1] = im.data[p + 2] = 255; im.data[p + 3] = 255 * sstep(1, 0.25, Math.hypot((2 * i + 1) / S - 1, (2 * j + 1) / S - 1)); }
+        x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(cv); if (o.out.ownTex) o.out.ownTex.push(t);
+        const mat = new THREE.MeshBasicMaterial({ map: t, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 }), grp = new THREE.Group(); grp.name = 'gudauriSence';
+        for (const c of C.values()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(c.p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(c.u, 2)); const col = new THREE.Float32BufferAttribute(c.c, 4); col.noSeason = true; g.setAttribute('color', col); g.setIndex(c.i); g.computeBoundingSphere();
+          const m = new THREE.Mesh(g, mat); m.name = 'gudauriSence'; m.matrixAutoUpdate = false; m.castShadow = m.receiveShadow = false; grp.add(m); M.push(m); n += c.p.length / 3; }
+        o.root.add(grp);
+        return { n, upd(p, sneg) { for (const m of M) { const b = m.geometry.boundingSphere; m.visible = !sneg && b.center.distanceTo(p) < SENCA.far + b.radius; } } };
+      } };
+  }
+
   function zima(o, w) {   // the season as seasonWorld() (js/render.js) has it, for groundShader(): 1 under snow, -1 in the autumn, 0 in summer; true under snow
     return () => { const k = o.out.seasonKey; w.value = k === 'winter' ? 1 : k === 'autumn' ? -1 : 0; return w.value > 0; };
   }
@@ -572,7 +634,9 @@
   function rob(o) {   // all that this file draws by the road
     const st = o.out.gudauriRob = {};
     const G = ground(o); st.verge = G.n; st.zidovi = G.walls;
-    st.kamni = stones(o); st.potok = potok(o); st.skale = skale(o); SOP = tufts(o, G); st.sopi = SOP.sum; SOP.zima = zima(o, G.w);
+    const S = sence(o), low = LOD.tier === 0; st.kamni = stones(o, G, S);
+    { let m = null, n = 0; for (const q of o.root.children) if (q.isInstancedMesh && KROSNJE && q.geometry.attributes.position.count < 3000 && KROSNJE.has(obseg(q.geometry.attributes.position))) { m = q.material; S.mesh(q, 0.62, 0.6); n += q.count; } if (m) povrsina(m, G, true, low, o.out.ownTex || []); st.grmi = n; KROSNJE = null; }
+    st.potok = potok(o); st.skale = skale(o); SOP = tufts(o, G, S); SOP.sence = S.done(); st.sence = SOP.sence.n; st.sopi = SOP.sum; SOP.zima = zima(o, G.w);
   }
   World.ext.gudauri = (scene, tex, opts) => {
     // the look of this one build: the shared one with this file's own roadside in place of the shared patches, cones and boulders
