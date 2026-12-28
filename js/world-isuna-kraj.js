@@ -47,7 +47,7 @@
   const WHITE = [0.9, 0.88, 0.82], STONE = [0.5, 0.48, 0.44], TIMBER = [0.46, 0.28, 0.16], CORNICE = [0.5, 0.2, 0.12], DARK = [0.12, 0.1, 0.09];
   const KEMAR = [0.62, 0.24, 0.12], GOLD = [0.86, 0.66, 0.22], LOFT = [0.18, 0.14, 0.11];
   const ROOFS = [[0.6, 0.62, 0.64], [0.6, 0.62, 0.64], [0.3, 0.44, 0.32], [0.55, 0.2, 0.16], [0.4, 0.46, 0.54]];
-  const CHILLI = [0.36, 0.055, 0.035], CHILLI2 = [0.42, 0.13, 0.05];
+  const CHILLI = [0.25, 0.062, 0.042], CHILLI2 = [0.3, 0.12, 0.055];
   const LUNGTA = [[0.16, 0.34, 0.78], [0.93, 0.93, 0.9], [0.82, 0.16, 0.12], [0.16, 0.58, 0.26], [0.95, 0.8, 0.16]];
   // (the fields in the dry season, as the grass about them: straw, stubble, turned earth, one in six green with a winter crop)
   const FIELDS = [[0.7, 0.58, 0.35], [0.64, 0.56, 0.39], [0.58, 0.52, 0.4], [0.5, 0.42, 0.35], [0.44, 0.365, 0.3], [0.44, 0.47, 0.27]];
@@ -224,9 +224,9 @@ float hiV( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2
       kind(g, K.PLAIN);
       for (const sd of [-1, 1]) for (let k = 0; k < nr; k++) { const j = (sd > 0 ? 40 : 20) + k * 3; if (r(j) < 0.3) continue;
         const a0 = (k - nr / 2) * 1.7 + 0.1, a1 = a0 + 1.3 + 0.25 * r(j + 1), q0 = 0.12 + 0.12 * r(j + 2), q1 = 0.55 + 0.3 * r(j + 0.5);
-        const cc = r(j + 1.5) < 0.25 ? CHILLI2 : CHILLI, am = (a0 + a1) / 2, qm = (q0 + q1) / 2, e = [];   // (heaped by hand: an uneven edge, the middle fuller)
-        for (let n = 0; n < 7; n++) { const f = n * Math.PI * 2 / 7 + 0.4, m = 0.84 + 0.36 * r(j + 0.1 * n + 0.33); e.push(at(am + clamp(Math.cos(f) * 1.2, -1, 1) * m * (a1 - a0) / 2, qm + clamp(Math.sin(f) * 1.2, -1, 1) * m * (q1 - q0) / 2, sd)); }
-        for (let n = 0; n < 7; n++) g.triO(at(am, qm, sd), e[n], e[(n + 1) % 7], tint(cc, 0.8 + 0.45 * r(j + 0.13 * n)), [x, top + lf - 20, z]);
+        const cc = r(j + 1.5) < 0.25 ? CHILLI2 : CHILLI, am = (a0 + a1) / 2, qm = (q0 + q1) / 2;   // (strewn by hand: small pieces, the edge thinner, the metal showing through)
+        for (let n = 0; n < 64; n++) { const q = (m) => r(j + 0.017 * n + 0.31 * m + 0.003), f = q(1) * Math.PI * 2, w = Math.pow(q(2), 0.62), u = am + clamp(Math.cos(f) * 1.25, -1, 1) * w * (a1 - a0) / 2, v = qm + clamp(Math.sin(f) * 1.25, -1, 1) * w * (q1 - q0) / 2, t = q(3) * 6.3, z0 = (0.3 - 0.14 * w) * (0.8 + 0.5 * q(4)), sl = z0 / Math.hypot(rD / 2, rh);
+          const c3 = [0, 2.1, 4.2].map((d) => { const o = at(u + Math.cos(t + d) * z0, v + Math.sin(t + d) * sl, sd); o[1] += 0.0006 * n; return o; }); g.triO(c3[0], c3[1], c3[2], tint(cc, 0.65 + 0.7 * q(5)), [x, top + lf - 20, z]); }
         st.chilli++; } }
     if (r(8) < 0.5) { const c = Math.cos(ra), s = Math.sin(ra), o = rL * 0.3 * (r(9) < 0.5 ? 1 : -1), px = x + c * o, pz = z + s * o, py = top + lf + rh; kind(g, K.PLAIN);
       cyl(g, px, py - 0.2, pz, 0.04, 2.6, 4, TIMBER);
