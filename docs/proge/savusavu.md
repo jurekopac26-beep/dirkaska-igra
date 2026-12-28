@@ -175,15 +175,23 @@ Veja `proge/savusavu-videz5-2712`. Potek, višine, širina ceste, fizika in kame
 - **Palme** do 22 m od ceste: brazgotine odpadlih listov v obročih in širše vznožje debla.
 - **Predpostavke** (OpenStreetMap tu nima materiala nobene stene ali strehe, vir jih ne potrdi): delež desk, sledi dežja, rebra, lise trate, obroči debel. Barve ostajajo prejšnje.
 - **Vir višin dreves**: stikalo `CANOPY_MAP`. `true` = karta krošenj Meta/WRI (kot doslej); `false` = brez nje: OpenStreetMap višin dreves tu nima, zato predpostavka 6–9 m, dlje od ceste do 40 % več, ribniki 6 m, mangrove ob obali 5–6,5 m. O viru odloči uporabnik; ob »ne« se popravijo tudi `README.md`, `docs/zasluge/savusavu.md` in ta dokument. Stikalo ne zajema mreže tal `dem` v `js/tracks/savusavu.js`, ki je bila s to karto narejena že 5. 12. in je na `main` (»Teren iz tal«).
-- **Čas sličice** proti `main` 35b6786d (kot zgoraj, mediana 7 izmeničnih krogov):
+- **Popravek hitrosti (28. 12.)**: prejšnja tabela je imela samo pet mest in je spregledala slabša. Neodvisni pregled je pri 740 m na NIZKI nameril do +15 %, naša ponovna meritev pa na NIZKI v suhem +7 % točno pri 740 m in do +15 % drugje (640 m, 2740 m). Vzrok so bila tla: njihov senčilnik je najdražji in je računal tudi točke, ki so jih nato zakrile hiše, debla in cesta. Tla se zdaj rišejo za drugimi neprozornimi stvarmi (`renderOrder` 5 v `js/world-savusavu.js`). Slika je enaka: na vseh treh stopnjah, v suhem in v dežju, se pri 340, 700, 1390 in 2740 m razlikuje največ 8 od 1,3 milijona točk.
+- **Čas sličice** proti `main` 35b6786d po popravku (vsa proga na 100 m in dodatna mesta, skupaj 41; mediana 5 izmeničnih krogov, ena stran naenkrat; programsko risanje, zato je na telefonu prihranek lahko manjši):
 
   | Mesto | VISOKA suho | VISOKA dež | SREDNJA suho | SREDNJA dež | NIZKA suho | NIZKA dež |
   |---|---|---|---|---|---|---|
-  | 240 m | +4 % | +6 % | +7 % | +5 % | +9 % | +10 % |
-  | 740 m | +5 % | +6 % | +5 % | +4 % | +7 % | +8 % |
-  | 1390 m | −7 % | −8 % | −8 % | −10 % | +1 % | +1 % |
-  | 2300 m | +5 % | +3 % | +3 % | +2 % | +5 % | +4 % |
-  | 3110 m | +1 % | +1 % | +4 % | +2 % | +6 % | +6 % |
+  | 240 m | −9 % | −10 % | −8 % | −11 % | −10 % | −13 % |
+  | 700 m | −2 % | −2 % | −2 % | −7 % | −1 % | −2 % |
+  | 720 m | −5 % | −9 % | −7 % | −7 % | −3 % | −4 % |
+  | 740 m | −7 % | −7 % | −9 % | −11 % | −4 % | −6 % |
+  | 760 m | −8 % | −9 % | −12 % | −12 % | −10 % | −12 % |
+  | 1390 m | −23 % | −24 % | −23 % | −23 % | −17 % | −18 % |
+  | 2300 m | −14 % | −15 % | −12 % | −15 % | −14 % | −12 % |
+  | 2540 m | −3 % | −1 % | +2 % | 0 % | 0 % | −1 % |
+  | 2740 m | −7 % | −6 % | −7 % | −8 % | −1 % | −3 % |
+  | 3110 m | −15 % | −13 % | −15 % | −16 % | −11 % | −14 % |
+  | **najslabše od 41 mest** | −2 % | −1 % | +2 % | 0 % | 0 % | −1 % |
+  | **povprečje 41 mest** | −15 % | −14 % | −15 % | −16 % | −12 % | −13 % |
 - **Obremenitev** (`tests/browser/perf.test.mjs`): 145 klicev (največ 161), 513 tisoč oglišč (največ 595).
 - **Slike** (`main` levo, zdaj desno; dan in dež; višine krošenj s karto levo in brez nje desno): veja `slike/savusavu-2712`, mapa `krog5`.
 
