@@ -151,11 +151,11 @@
 
   /* ---- krog 3 (28 Dec 2026, docs/proge/kanaba.md, »Krog 3«): the character of the place ---- */
   function wallGeo(lo, far) {   // a piece of the bamboo belt below the gap (V6: so dense there that the road runs as in a tunnel), unit height: upright culms side by side, narrow leaves from half their height up, the tips nodding over. No cores: the culms stand close enough
-    const b = LB(), R = rng(5471), n = lo ? 6 : 10, culm = [[0.6, 0.64, 0.27], [0.5, 0.6, 0.23], [0.74, 0.66, 0.33]], u = [leafUV(2, 0, 0), leafUV(2, 0.04, 0.96), leafUV(2, 0.96, 0.04), leafUV(2, 1, 1)];
+    const b = LB(), R = rng(5471), n = lo ? 6 : 9, culm = [[0.6, 0.64, 0.27], [0.5, 0.6, 0.23], [0.74, 0.66, 0.33]], u = [leafUV(2, 0, 0), leafUV(2, 0.04, 0.96), leafUV(2, 0.96, 0.04), leafUV(2, 1, 1)];
     for (let k = 0; k < n; k++) {
       const p = k * 2.4 + R() * 0.7, q = Math.sqrt((k + 0.5) / n) * 0.2, x = Math.cos(p) * q, z = Math.sin(p) * q, a = R() * TAU, l = 0.03 + R() * 0.07, h = 0.74 + R() * 0.26, X = x + Math.cos(a) * l, Z = z + Math.sin(a) * l;
       tube(b, [x, -0.03, z], [X, h, Z], lo ? 0.0095 : 0.0075, 0.004, 3, culm[k % 3]);
-      for (let j = 0, m = lo ? 4 : 6; j < m; j++) {
+      for (let j = 0, m = lo ? 4 : 5; j < m; j++) {
         const t = 0.46 + 0.56 * (j + 0.5 + R() * 0.4) / m, e = p + j * 2.4 + R(), c = Math.cos(e), s = Math.sin(e), L = (0.2 + R() * 0.1) * (1.25 - t * 0.45), W = L * 0.3, y = h * t, x0 = x + (X - x) * t, z0 = z + (Z - z) * t, g = (0.62 + 0.62 * t) * (0.85 + R() * 0.3), C = [0.325 * g, 0.44 * g, 0.13 * g];
         const V = (d, f, y1, i, m2) => b.v(x0 + c * d - s * f, y1, z0 + s * d + c * f, c * 0.45, 0.85, s * 0.45, C.map((v) => v * m2), u[i][0], u[i][1]);
         const A = V(0, 0, y, 0, 0.75), B = V(L * 0.5, W, y + L * 0.2, 1, 1), D = V(L * 0.5, -W, y + L * 0.16, 2, 0.9), E = V(L, 0, y - L * 0.35, 3, 1.2), dn = [x0, y - 9, z0]; b.t(A, B, D, dn); b.t(B, E, D, dn);
@@ -496,7 +496,7 @@
       root.traverse((m) => { const p = m.isMesh && m.geometry.attributes.position, t = p && to.get(p); if (t) { m.material = t; n++; } }); st.leaves = n;
       if (!lo) { const make = () => { FAR = 1; const g = [eucGeo(), broadGeo(), bambooGeo(), bushGeo(), grmGeo(false)]; FAR = 0; return g; }, far = make(); FAR2 = true; const far2 = make(); FAR2 = false;
         const M = API.LOD.tier === 1, q = M ? 0.72 : 0.85;   // (the distances: SREDNJA's shorter still, and fewer of the farthest plants)
-        farLeaves({ root, out }, [...KB.slice(0, 4).map((g, k) => [g, [[far[k], (k < 3 ? 44 : 34) * q], [far2[k], (k ? 95 : 150) * q]], cut, k < 3 ? 430 : 330, (M ? [0.75, 0.62, 0.48, 0.4] : [0.85, 0.75, 0.6, 0.5])[k]]), [bg, [[far[4], 38 * q], [far2[4], 90 * q]], cut, 330], [wg, [[wallGeo(true), 30 * q]], null, 330], [rg, [[reedGeo(true), 32 * q]], cut, 330], [pg, null, null, 40 * q, 1, 0.4], [gr, null, null, 48 * q, 1, 0.4]]); }
+        farLeaves({ root, out }, [...KB.slice(0, 4).map((g, k) => [g, [[far[k], (k < 3 ? 44 : 34) * q], [far2[k], (k ? 95 : 150) * q]], cut, k < 3 ? 430 : 330, (M ? [0.75, 0.62, 0.48, 0.4] : [0.85, 0.75, 0.6, 0.5])[k]]), [bg, [[far[4], 38 * q], [far2[4], 90 * q]], cut, 330], [wg, [[wallGeo(true), 16 * q]], null, 330], [rg, [[reedGeo(true), 32 * q]], cut, 330], [pg, null, null, 40 * q, 1, 0.4], [gr, null, null, 48 * q, 1, 0.4]]); }
       else farLeaves({ root, out }, [[pg, null, null, 34], [gr, null, null, 40]]); };   // (NIZKA: only the small plants of the ground, not drawn where they are a few pixels high)
     // the shared tufts take the own shape; the groups of three stones go, with their shadows' copies (the same matrices)
     const drop = new Set(), sh = new Set();
@@ -531,7 +531,7 @@
     // the bamboo belt before the gap: rows on both sides beyond the barrier line where the land cover is forest or shrubs, broken by gaps; on the inside of a bend lower and farther back (the bend stays in sight)
     const bam = new API.IChunks(wg, cut, lo ? 40 : 64), cr = [new API.IChunks(posevekGeo(true, lo), wind, 48), new API.IChunks(posevekGeo(false, lo), wind, 48)]; let nb = 0, nc = 0, nl = 0;
     const clear = (x, z, i, dd) => { const q = vrNear(x, z); return q.i >= 0 && q.dd > dd && Math.abs(q.i - i) < 14 && !crop(x, z) && !excluded(x, z) && !(inLake && inLake(x, z)) && !(LOOK.onFace && LOOK.onFace(x, z)); };
-    for (let m = 1480; m < 2330; m += 1.7) for (const sd of [-1, 1]) {
+    for (let m = 1480; m < 2330; m += 2.1) for (const sd of [-1, 1]) {
       const i = T.idx(T.startS + m), bar = sd > 0 ? T.br[i] : T.bl[i], i2 = T.idx(T.startS + m + 14), i0 = T.idx(T.startS + m - 14), turn = Math.atan2(T.tx[i0] * T.tz[i2] - T.tz[i0] * T.tx[i2], T.tx[i0] * T.tx[i2] + T.tz[i0] * T.tz[i2]), inner = (T.tx[i] * T.nz[i] - T.tz[i] * T.nx[i]) * sd * turn > 0.12;
       const e = R(), f = R(), g = R(), edge = Math.min(1, (m - 1480) / 90, (2330 - m) / 40); if (n2(T.px[i] * 0.9 + sd * 70, T.pz[i] * 0.9 + 15) < 0.4 - 0.1 * edge || f > 0.35 + 0.65 * edge) continue;
       const o = (bar + 2.5 + (inner ? 2 : 0) + e * (g < 0.5 ? 1.2 : 4.5)) * sd, x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, c = (LOOK.lcAt || API.vrLC)(x, z);

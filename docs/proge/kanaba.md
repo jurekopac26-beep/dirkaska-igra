@@ -313,6 +313,7 @@ Ostaja: vulkanov v daljavi kamera za avtom ne pokaže; rjav trikotnik pri 2400 m
 - **Tla**: rdeča zemlja z reliefom in kamenjem; v dežju potemni. Trava ob robu bere dve teksturi namesto štirih.
 - **Oporni zid** stoji, kjer je prej, zdaj pa je videti kot zid iz lomljenca (`kanabaZid`).
 - **Oddaljeno drevje**: krošnje evkaliptov so nepravilnih oblik, ob hišah pa dlje ostanejo podrobne.
+- **Bambus pred prelazom** (1480–2330 m) je zasajen na 2,1 m namesto na 1,7 m, SREDNJA in VISOKA imata manj listnih ploskev v skupini in prej preklopita na lažjo obliko: rezerva za hitrost z najbližjo kamero.
 - **Približki, ne po viru**: barve strehe in ometa po posameznih hišah, razpored rje in krp, videz opornega zidu. Viri prostorskih podatkov so isti kot v krogu 4 (OpenStreetMap, javni višinski model, WorldCover, Sentinel-2).
 
 Meritve: v oddaji na #2308.
