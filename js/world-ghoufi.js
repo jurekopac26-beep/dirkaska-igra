@@ -247,19 +247,17 @@
   /* the canyon's floor: the stream winding in its gravel, bars and side arms, an older bank on either side with the gardens' plots under the
      palms. One painted map (a point every ~0.55 m) on the terrain's own triangles, drawn a second time (the same corners, so it lies on them
      exactly, on the coarse tiles too): r = metres inside the water, g = light and shade (in the water: how broken it is), b = how far inside the
-     painted floor (under 0.5: the terrain itself shows), a = gravel, earth, green. From the sources: the bed's width (OSM), where the floor is
-     green and where bare (GREEN below); the stream's course in its bed, its width, the bars and the plots' shapes are an approximation */
+     painted floor (under 0.5: the terrain itself shows), a = gravel, earth, green. From the sources: the bed's width (OSM), the grove's
+     outline (OSM, green() below); the stream's course in its bed, its width, the bars and the plots' shapes are an approximation */
   const FLOOR = { N: 1024, R: 58, plan: null, trees: [], t: null };
   const hsh = (a, b, c) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); };
-  /* where the floor is green: the share of the ground that plants cover, in tenths, for cells of 10 m (a letter: that many cells in a row with none).
-     Measured, not assumed: NDVI of the median of seven clear Sentinel-2 L2A scenes (summers 2024, 2025, 2026; 0.11 bare ground, 0.55 full cover; contains
-     modified Copernicus Sentinel data 2024, 2025, 2026). The gardens are a belt in the first bend, its widest part at the belt's end; the second bend is bare */
-  const GREEN = 'S1111101111/Q113323224422323/P12333343112223334/P45321221b12465/O4642010111c2553/O441011111321b124/O6301221013311110013/O53012211246522432/N411132212389935852/N30124211259996664321/N1033212226898543232/M3004312223479743223/M4003224432246532223/M2012248732343321/M1011245531222321/M1a122321113222/L121a32321122321/L141a24432122221/M4210027641122212/M3320014552342122/M24310025744522332/N3621014644322322/N5741002543222212/N463200245322221/O4212014532331/O311310554332001/O310110464322101/O411a375322111/P2220016753312201/P22200148852233211/P321a2696434332201/P22b24885444322023/Q21a14787896322334/R1b25899994335434/W14799998666423/W158998986884211/W189999869964231/Y7999976995623/Y4999975899843/Y2999569999732/n11H498389988833/i345631111001C144369977976/g3233221d11C12357755789/f2111m1z1265335889/e11b1k32z143246999/d2a1n11s1e11345899/c410011r11r11b1443687/b310011011011111j101r1c13377/00432022122222122111121g11011v2356/00220121123211111012221j1112a1q136/0221022112112111111212111i1111111n11002/2121021111111111111101111l1111011o1/10101101111011121110011o1110021h11/0110210111a1143100221q11011/020021001c1222101011q1353/0101211f1021b1o1028972d11/1001211g1k1h11499731b121a1/a1101c11z169932111101220011/0021011c11r1f4851122221122111/0011011a1u1f122111232211/a1111a32E11b111/c11L1011011';
-  let greenA = null;
-  function green(x, z) {   // 0 to 1, smooth between the cells
-    if (!greenA) { greenA = GREEN.split('/').map(r => { const o = new Float32Array(67); let i = 0; for (const c of r) { const k = c.charCodeAt(0); if (k < 58) o[i++] = (k - 48) / 10; else i += k > 96 ? k - 94 : k - 36; } return o; }); }
-    const u = (x + 75) / 10, v = (z - 195) / 10, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j; if (i < 0 || i > 65 || j < 0 || j > greenA.length - 2) return 0;
-    const p = greenA[j], q = greenA[j + 1]; return (p[i] * (1 - a) + p[i + 1] * a) * (1 - b) + (q[i] * (1 - a) + q[i + 1] * a) * b;
+  /* where the floor is green, 0 to 1: from OpenStreetMap (inside the date grove's outline, thinning out over 14 m past it; a few plants along the river's
+     bed) and the terrain model (none on a slope). How dense it is, and its patches, is an estimate: no source gives it */
+  function green(x, z) {
+    let e = 1e9; for (let i = 0, j = ORCH.length - 1; i < ORCH.length; j = i++) { const [ax, az] = ORCH[j], dx = ORCH[i][0] - ax, dz = ORCH[i][1] - az, u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); e = Math.min(e, Math.hypot(x - ax - dx * u, z - az - dz * u)); }
+    const d = inPoly(x, z, ORCH) ? e : -e, sl = 1 - Math.max(0, Math.min(1, (World.api.vrSlope(x, z) - 0.3) / 0.25)); if (sl <= 0) return 0;
+    const n = vn(x / 17 + 9, z / 17), bank = 0.2 * n * Math.max(0, Math.min(1, 1 - bedOut(x, z) / 20));
+    return sl * Math.max(bank, Math.max(0, Math.min(1, (d + 14) / 24)) * (0.45 + 0.6 * n));
   }
   function floorPlan() {   // every metre along the stream: its middle c and half width w, the gravel from g0 to g1, the bed from a to b
     const A = World.api, R = A.rng(4191), n = RL.length, S = 5 * (n - 1);
@@ -308,9 +306,9 @@
         if (q > (green(x, z) - 0.08) * 1.6 || !FLOOR.solid(x, z) || Math.abs(o - P.g('c', s)) < P.g('w', s) + 1.2 || A.vrSlope(x, z) > 0.55) continue;
         if (!L.every(t => Math.hypot(t[1] - x, t[2] - z) > Math.min(gap, t[0] === kind ? gap : 2.4))) continue;
         L.push([kind, x, z, h]); n++; } return n; };
-    put(0, 214 - L.length, 16000, (r) => 6.5 + 6.5 * r(), (r) => 0.6 + 42 * r(), 3.6);
-    put(1, 130, 12000, (r) => 2.8 + 1.8 * r(), (r) => 1.5 + 42 * r(), 3.4);
-    put(2, 220, 14000, (r) => 0.9 + 1.5 * r() * r(), (r) => -3 + (r() < 0.6 ? 7 : 45) * r(), 1.5);
+    put(0, 170 - L.length, 16000, (r) => 6.5 + 6.5 * r(), (r) => 0.6 + 42 * r(), 3.6);
+    put(1, 100, 12000, (r) => 2.8 + 1.8 * r(), (r) => 1.5 + 42 * r(), 3.4);
+    put(2, 160, 14000, (r) => 0.9 + 1.5 * r() * r(), (r) => -3 + (r() < 0.6 ? 7 : 45) * r(), 1.5);
   }
   function floorMap() {
     if (FLOOR.t) return FLOOR.t;
@@ -601,7 +599,7 @@
      vertex colours and its steps), else the terrain and the verge. Never cameraPosition here (Lambert in r128 keeps it at 0). */
   /* The ground from few look-ups, at every tier. The wide patches (ghB.b, ghC.b) come with the vertices (ghVz), the shared material's second, steep and
      relief look-ups are left out or taken only where they show: 3 to 6 look-ups a pixel instead of 7 to 14. */
-  const fine = () => World.api.LOD.tier === 2;   // VISOKA: anisotropy 2 and the relief up to 60 m; NIZKA and SREDNJA without
+  const fine = () => World.api.LOD.tier === 2;   // VISOKA: anisotropy 2 and the relief up to 44 m; NIZKA and SREDNJA without
   const aniso = (t) => { const a = fine() ? 2 : 1; if (t.anisotropy !== a) { t.anisotropy = a; t.needsUpdate = true; } return t; };
   const wideVert = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 ghVz;\nvarying vec2 vGh;').replace('#include <begin_vertex>', '#include <begin_vertex>\n  vGh = ghVz;'); };
   // the attribute ghVz: the texture's patches (its b) at the vertex, at the two scales of ghB and ghC, smoothed over 5 and 3 m: the ground's vertices are 5 m
@@ -627,14 +625,14 @@
     for (const [k, a] of N) { const w = a.itemSize, o = new a.array.constructor(m * w); for (let j = 0; j < m; j++) for (let q = 0; q < w; q++) o[j * w + q] = a.array[F[j] * w + q]; g.setAttribute(k, new THREE.BufferAttribute(o, w, a.normalized)); }
     g.setIndex(new THREE.BufferAttribute(m < 65536 ? new Uint16Array(I) : I, 1));
   }
-  const GSAT = '0.86';   // the ground's colour nearer the satellite's (docs/proge/ghoufi-raziskava.md: 2 to 9 too saturated)
+  // the tones of the ground and the rock are set by hand, an estimate (ochre earth, paler limestone, redder marl), as shares of the terrain's own colour
   function rockMat(m, sk) {
     const f0 = m.onBeforeCompile, X = rockTex(), fi = fine();
     m.onBeforeCompile = (sh, r) => {
       f0(sh, r);
       const mean = ((/pkG = mix\( pkG, mix\( pkR, ([\d.]+)/.exec(sh.fragmentShader) || [])[1]) || '0.9';
       sh.uniforms.ghT = { value: X.t }; sh.uniforms.ghS = { value: X.s }; if (!sk) sh.uniforms.ghZ = { value: X.w };
-      sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\n#define GHSUN vec3( -0.496, 0.744, -0.449 )\n#define GHSAT ' + GSAT + '\nuniform sampler2D ghT; uniform sampler2D ghS;' + (sk ? '' : ' uniform sampler2D ghZ;') + ' varying vec2 vGh; varying vec2 vGo;')
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\n#define GHSUN vec3( -0.496, 0.744, -0.449 )\nuniform sampler2D ghT; uniform sampler2D ghS;' + (sk ? '' : ' uniform sampler2D ghZ;') + ' varying vec2 vGh; varying vec2 vGo;')
         .replace('clamp( 1.0 + pkE, 0.4, 1.7 )', 'clamp( 1.0 + pkE, 0.12, 2.2 )')
         .replace('#include <color_fragment>', `#include <color_fragment>
 #ifdef USE_MAP
@@ -646,13 +644,13 @@
   vec3 ghV = vColor.rgb * ${mean};
   float ghSl = ${sk ? 'max( pkSt, ghM )' : '1.0 - smoothstep( 0.8, 0.95, ghN.y )'};
   float ghW = ghB.b * 0.55 + ghC.b * 0.45;   // the wide patches: earth and bare rock
-  diffuseColor.rgb *= mix( vec3( 1.02, 0.97, 0.91 ), vec3( 1.02, 1.04, 1.05 ), smoothstep( 0.3, 0.7, ghB.b ) ) * ( 0.98 + 0.5 * ( ghC.b - 0.5 ) );
+  diffuseColor.rgb *= mix( vec3( 1.0, 0.96, 0.9 ), vec3( 1.0, 1.0, 1.0 ), smoothstep( 0.3, 0.7, ghB.b ) ) * ( 0.98 + 0.5 * ( ghC.b - 0.5 ) );
   float ghK = smoothstep( 0.52, 0.6, ghW * 0.7 + ghA.g * 0.36 + ${sk ? '0.05 + 2.4 * min( pkSt, 0.1 )' : '0.1 * ghSl'} );   // (the higher slabs come out of the earth first)
-  vec3 ghR = ghV * vec3( 1.05, 1.04, 1.0 ) * ( 0.48 + 1.1 * ghA.r ) * ( 0.94 + 0.3 * ( ghC.b - 0.5 ) );
+  vec3 ghR = ghV * vec3( 1.0, 1.0, 1.0 ) * ( 0.48 + 1.1 * ghA.r ) * ( 0.94 + 0.3 * ( ghC.b - 0.5 ) );
   ghR = mix( ghR, ghV * ( 0.9 + 0.3 * ghA.b ), 0.6 * smoothstep( 0.42, 0.3, ghA.r ) );   // (blown sand lies in the joints)
   diffuseColor.rgb = mix( diffuseColor.rgb, ghR, ghK );${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leaning face shows its broken top like the slabs around it, only an upright one its layers)' : ''}
   #if NUM_DIR_LIGHTS > 0
-    float ghRe = min( pkOl / max( pkL.y, 0.2 ), 2.5 ), ghNo = ( 1.0 - max( pkSt, ghSl ) ) * ( 1.0 - smoothstep( ${fi ? '30.0, 60.0' : '18.0, 36.0'}, vPkV.z ) ); vec2 ghTo = pkO / max( pkOl, 1e-3 );
+    float ghRe = min( pkOl / max( pkL.y, 0.2 ), 2.5 ), ghNo = ( 1.0 - max( pkSt, ghSl ) ) * ( 1.0 - smoothstep( ${fi ? '22.0, 44.0' : '18.0, 36.0'}, vPkV.z ) ); vec2 ghTo = pkO / max( pkOl, 1e-3 );
     if ( ghNo > 0.02 ) { if ( ghK > 0.5 ) pkE = ( ghA.g - texture2D( ghT, ( ghP + ghTo * 0.09 ) / 12.0 ).g ) * 0.8 * min( ghRe, 1.15 ) * ( 2.0 * ghK - 1.0 ) * ghNo;
       else pkE = ( pkT.g - texture2D( map, vUv + ghTo * 0.008 ).g ) * 1.6 * ghRe * ( 1.0 - 2.0 * ghK ) * ghNo; }
   #endif
@@ -661,14 +659,14 @@
     float ghF, ghI;   // (one side's look-up, the way the face looks; the marl takes its rills from the same one)
     if ( ghX < 0.5 ) { ghF = texture2D( ghT, vec2( ghP.x, vPkY ) / 12.0 ).a; ghI = ghF; }
     else { ghF = texture2D( ghT, vec2( ghP.y + 3.7, vPkY ) / 12.0 ).a; ghI = ghF; }
-    vec3 ghJ = mix( vec3( 1.06, 0.98, 0.9 ), vec3( 1.0, 1.02, 1.0 ), 0.5 ) * ( 0.55 + 0.26 * ghI + 0.2 * ghC.b + 0.46 * ghA.r );
-    ${sk ? `diffuseColor.rgb = mix( mix( diffuseColor.rgb, ghV * ghJ, ghM * 0.85 ), ghV * vec3( 1.11, 1.05, 0.96 ) * ( 0.5 + 1.22 * ghF ) * ( 0.8 + 0.4 * ghC.b ), pkSt );
+    vec3 ghJ = vec3( 1.05, 1.0, 0.95 ) * ( 0.55 + 0.26 * ghI + 0.2 * ghC.b + 0.46 * ghA.r );
+    ${sk ? `diffuseColor.rgb = mix( mix( diffuseColor.rgb, ghV * ghJ, ghM * 0.85 ), ghV * vec3( 1.1, 1.05, 1.0 ) * ( 0.5 + 1.22 * ghF ) * ( 0.8 + 0.4 * ghC.b ), pkSt );
     #if NUM_DIR_LIGHTS > 0
       pkE = mix( pkE, ( ghF - 0.5 ) * 0.6, pkSt );
     #endif` : `float ghH = vPkY + ( ghB.b - 0.5 ) * 2.6 + ( ghC.b - 0.5 ) * 0.5 + ( ghA.b - 0.5 ) * 0.16;
     vec4 ghD = texture2D( ghZ, vec2( ghH / ${BEDP.toFixed(1)}, 0.5 ) );
     ghD.g *= ( 0.35 + 0.65 * smoothstep( 0.3, 0.55, ghC.b * 0.6 + ghA.b * 0.4 ) ) * ( 1.0 - ghM ) * ( 1.0 - smoothstep( 0.7, 0.88, ghN.y ) );   // (a bed comes and goes along the slope)
-    vec3 ghU = mix( mix( vec3( 1.1, 0.98, 0.86 ), vec3( 1.07, 1.05, 1.0 ), ghD.b ) * ( 0.76 + 0.54 * ghD.r ), vec3( 1.0 ), ghM );
+    vec3 ghU = mix( mix( vec3( 1.1, 1.0, 0.9 ), vec3( 1.05, 1.05, 1.05 ), ghD.b ) * ( 0.76 + 0.54 * ghD.r ), vec3( 1.0 ), ghM );
     diffuseColor.rgb = mix( mix( diffuseColor.rgb, ghV * ghJ, ghSl * ( 0.7 + 0.15 * ghM ) ) * mix( vec3( 1.0 ), ghU, ghSl ), ghV * ghU * ( 0.42 + 1.1 * ghF ), ghSl * ghD.g ) * mix( 1.0, ghD.a, ghSl * ( 0.35 + 0.6 * ghA.b ) * ( 1.0 - ghM ) );
     #if NUM_DIR_LIGHTS > 0
       vec2 ghG = normalize( ghN.xz + vec2( 1e-4 ) ); float ghQ = max( dot( ghN, pkL ), 0.12 );
@@ -678,7 +676,6 @@
   }
   // the light of the day's sun is in the vertices' colours (lit(): full sun softer, the shade lit from the sunlit ground); without that sun it comes off again
   diffuseColor.rgb *= vGo.y;
-  diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ), diffuseColor.rgb, GHSAT );
 #endif`)
         .replace('#include <lightmap_fragment>', `#include <lightmap_fragment>
 #ifdef USE_MAP
@@ -731,7 +728,7 @@
     const vert = (C, x, y, z, nx, ny, nz, r, g, b, s) => { const q = lit(sunny(nx, ny, nz), s > 0.5 ? 0.46 : 0.34); r *= q; g *= q; b *= q; C.p.push(x, y, z); C.n.push(nx, ny, nz); C.c.push(r, g, b); C.u.push(x / 10, -z / 10); C.s.push(s); };
     const emit = (poly, k, base, part) => {
       const bd = B[k]; if (!bd.s) return; { let e = 0; for (const v of poly) e = Math.max(e, v.a * amp(k, v.x, v.z)); if (e * bd.h < 0.12) return; }   // (no step here: the terrain itself, in the same material, is the slope of marl)
-      const N = poly.length, C = chunk(poly[0].x, poly[0].z), Q = [], hue = [1.11 - 0.06 * bd.u, 0.95 + 0.08 * bd.u, 0.84 + 0.17 * bd.u].map((h) => h + (1 - h) * 0.45 * low[k]);   // (a low outcrop is weathered towards the ground's own tone, a cliff keeps its ochre)
+      const N = poly.length, C = chunk(poly[0].x, poly[0].z), Q = [], hue = [1.1 - 0.05 * bd.u, 1 + 0.05 * bd.u, 0.9 + 0.15 * bd.u].map((h) => h + (1 - h) * 0.45 * low[k]);   // (a low outcrop is weathered towards the ground's own tone, a cliff keeps its ochre)
       for (const v of poly) {
         const f = cl((v.g - base - bd.b) / bd.h, 0, 1), e = v.a * amp(k, v.x, v.z), y = v.y + e * bd.h * (Math.min(1, f / bd.r) - f) + 0.02, far = part ? Math.max(ss(0.5, 2.4, (f - bd.r) * bd.h / Math.max(0.2, Math.hypot(v.gx, v.gz))), ss(0.35, 1, (f - bd.r) / (1 - bd.r))) : 0, m = e * (part ? -0.6 + 0.48 * far : 1 / bd.r - 1), on = cl(e * bd.h / 0.6, 0, 1), gl = part ? 1 : ss(0.55, 1.3, Math.hypot(v.gx + m * v.hx, v.gz + m * v.hz)), t = part ? on * 0.4 * (1 - far) : on * gl;   // (gl: a face too gentle to be bare rock stays ground)
         const sh = part ? A.lerp(1, 0.84, ss(0.62, 1, f) * e * B[(k + 1) % B.length].s) : A.lerp(1, A.lerp(1 - 0.36 * e, 1.08, cl(f / bd.r, 0, 1)), gl), l = (1 + (bd.l - 1) * t) * sh;
@@ -834,12 +831,11 @@
 #ifdef USE_MAP
   vec2 ghP = vUv * 10.0;   // metres: x, -z
   vec4 ghA = texture2D( ghT, ghP / 12.0 ), ghB = vec4( vGh.x ), ghC = vec4( vGh.y ), ghE = texture2D( ghT, ghP / 4.3 + 0.21 );
-  diffuseColor.rgb *= vec3( 1.01, 0.99, 0.94 ) * mix( vec3( 1.02, 0.97, 0.91 ), vec3( 1.02, 1.04, 1.05 ), smoothstep( 0.3, 0.7, ghB.b ) ) * ( 1.0 + 0.55 * ( ghC.b - 0.5 ) + 0.4 * ( ghE.b - 0.5 ) );
+  diffuseColor.rgb *= vec3( 1.0, 1.0, 0.95 ) * mix( vec3( 1.0, 0.96, 0.9 ), vec3( 1.0, 1.0, 1.0 ), smoothstep( 0.3, 0.7, ghB.b ) ) * ( 1.0 + 0.55 * ( ghC.b - 0.5 ) + 0.4 * ( ghE.b - 0.5 ) );
   float ghK = smoothstep( 0.52, 0.6, ( ghB.b * 0.55 + ghC.b * 0.45 ) * 0.7 + ghA.g * 0.36 );
-  diffuseColor.rgb = mix( diffuseColor.rgb, vColor.rgb * vec3( 1.04, 1.02, 0.97 ) * mix( 0.46 + 1.06 * ghA.r, 0.92, 0.6 * smoothstep( 0.42, 0.3, ghA.r ) ), ghK * 0.85 );
+  diffuseColor.rgb = mix( diffuseColor.rgb, vColor.rgb * vec3( 1.0, 1.0, 1.0 ) * mix( 0.46 + 1.06 * ghA.r, 0.92, 0.6 * smoothstep( 0.42, 0.3, ghA.r ) ), ghK * 0.85 );
   float ghG = smoothstep( 0.5, 0.66, ghE.b * 0.6 + ghC.b * 0.4 ) * ( 1.0 - ghK );
   diffuseColor.rgb *= 1.0 + ghG * ( ghE.r - 0.42 ) * 1.1;
-  diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ), diffuseColor.rgb, ${GSAT} );
 #endif`); wideVert(sh); };
         mat.customProgramCacheKey = () => 'ghoufi-rob-lo'; }
       o.material = mat; softDitch(o); n++; });
@@ -867,7 +863,7 @@
         c.setXYZ(k, c.getX(k) * m[0] * e, c.getY(k) * m[1] * e, c.getZ(k) * m[2] * e); }
       c.needsUpdate = true; });
   }
-  /* Own plants: one texture drawn here (blades, twigs, leaves, fronds), one mesh per 130 m. Sources name the kinds of the Aures' southern slope (esparto grass, white wormwood, Phoenician juniper) and of its oases (oleander, tamarisk, fruit trees), not their places at Ghoufi: number and places are an assumption (on the canyon's floor their density follows the satellite: GREEN). */
+  /* Own plants: one texture drawn here (blades, twigs, leaves, fronds), one mesh per 130 m. Sources name the kinds of the Aures' southern slope (esparto grass, white wormwood, Phoenician juniper) and of its oases (oleander, tamarisk, fruit trees), not their places at Ghoufi: number and places are an assumption (on the canyon's floor their density follows the grove of OpenStreetMap: green()). */
   let FT = null; const FW = 512;
   const FL = { alfa: [0, 0, 128, 128], alfa2: [128, 0, 128, 128], armoise: [256, 0, 128, 128], sec: [384, 0, 128, 128], laurier: [0, 128, 128, 128], tamaris: [128, 128, 128, 128], fruit: [256, 128, 128, 128], genevrier: [384, 128, 128, 128], palme: [0, 256, 512, 96], seche: [0, 352, 512, 64], tronc: [0, 416, 256, 96] };
   function floraTex() {
@@ -1023,8 +1019,7 @@
   else {
     vec2 ghP = vUv * 10.0;   // metres: x, -z
     vec4 ghA = texture2D( ghT, ghP / 5.1 + 0.13 ), ghE = texture2D( ghT, ghP / 1.9 + 0.4 ), ghC = vec4( 0.5 );
-    diffuseColor.rgb *= ( 0.63 + 0.62 * ghE.r ) * vColor.rgb * vec3( 1.0, 0.99, 0.96 ) * ( 0.98 + 0.4 * ( ghC.b - 0.5 ) + 0.55 * ( ghE.r - 0.45 ) );
-    diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ), diffuseColor.rgb, ${GSAT} );
+    diffuseColor.rgb *= ( 0.63 + 0.62 * ghE.r ) * vColor.rgb * vec3( 1.0, 1.0, 0.95 ) * ( 0.98 + 0.4 * ( ghC.b - 0.5 ) + 0.55 * ( ghE.r - 0.45 ) );
     float ghQ = ghS - 1.0 + ( ghA.b - 0.5 ) * 0.7 + ( ghE.b - 0.5 ) * 0.4;   // grit, and a thin dust blown further in over the asphalt
     diffuseColor.a = max( smoothstep( 0.46, 0.8, ghQ + ( ghE.r - 0.45 ) * 0.5 ), 0.5 * smoothstep( 0.08, 0.55, ghQ ) ) * smoothstep( 0.0, 0.2, ghS - 1.0 );
   }
