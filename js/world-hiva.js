@@ -51,8 +51,8 @@
     let nb = 0;   // (the trunk's vertices come first)
     const deblo = (x, r, h, n, col) => { aTrunk(b, x, -0.02, 0, r, h, n, col); nb = b.P.length / 3; };
     const jedro = (x, y, z, r, sy, col) => aPuff(b, x, y, z, r, sy, col, R, 0.12, 0.3, 0.62);   // (whole: its floor is what casts the crown's shade)
-    // (the trees' clumps are round; the bushes, hundreds of them in view along the wall, keep the ball of 12 corners)
-    const sop = (x, y, z, r, sy, col, k) => { const c = [col[0] * k, col[1] * k, col[2] * k]; if (kind === 3 || kind === 5) aPuff(b, x, y, z, r, sy, c, R, 0.34, 0.56, 1.22, -0.45); else hvPuff(b, x, y, z, r, sy, c, R, 0.2, 0.68, 1.18, -0.3); };
+    // (the trees' clumps are round; the bushes, hundreds of them in view along the wall, keep the ball of 12 corners; on NIZKA all)
+    const sop = (x, y, z, r, sy, col, k) => { const c = [col[0] * k, col[1] * k, col[2] * k]; if (kind === 3 || kind === 5) aPuff(b, x, y, z, r, sy, c, R, 0.34, 0.56, 1.22, -0.45); else if (LOD.tier === 0) aPuff(b, x, y, z, r * 1.06, sy, c, R, 0.2, 0.68, 1.18, -0.3); else hvPuff(b, x, y, z, r, sy, c, R, 0.2, 0.68, 1.18, -0.3); };
     // a crown round (cx, cy): the core, n clumps of radius r over it from its top down to the share dn of its half height
     const krona = (cx, cy, rx, ry, n, r, sy, dn, col) => {
       jedro(cx, cy, 0, rx * 0.88, ry / rx, col);
@@ -71,14 +71,14 @@
       deblo(0, 0.06, 0.62, 6, [0.46, 0.4, 0.33]);
       krona(0, 0.59, 0.35, 0.28, 16, 0.18, 0.84, -0.5, [0.345, 0.41, 0.235]);
     } else if (kind === 3) {
-      const col = [0.475, 0.525, 0.395]; jedro(0, 0.32, 0, 0.27, 1.05, col);
-      for (let k = 0; k < 8; k++) { const q = k ? 0.17 + 0.14 * R() : 0, a = k * GA; sop(Math.cos(a) * q, 0.52 - q * 0.45 + 0.08 * R(), Math.sin(a) * q, 0.12 + 0.04 * R(), 2.3, col, 0.92 + 0.16 * R()); }
+      const col = [0.475, 0.525, 0.395], nk = LOD.tier === 0 ? 4 : 8, kr = nk < 8 ? 1.3 : 1; jedro(0, 0.32, 0, 0.27, 1.05, col);   // (NIZKA: half the plumes, wider: the scrub under the city wall)
+      for (let k = 0; k < nk; k++) { const q = k ? 0.17 + 0.14 * R() : 0, a = k * GA; sop(Math.cos(a) * q, 0.52 - q * 0.45 + 0.08 * R(), Math.sin(a) * q, (0.12 + 0.04 * R()) * kr, 2.3 / kr, col, 0.92 + 0.16 * R()); }
     } else if (kind === 4) {
       deblo(0.04, 0.034, 0.56, 5, [0.42, 0.36, 0.3]);
       krona(0.02, 0.6, 0.32, 0.24, 12, 0.16, 0.85, -0.5, [0.5, 0.548, 0.42]);
     } else if (kind === 6) {
-      const col = [0.5, 0.53, 0.375];
-      for (let k = 0; k < 6; k++) { const q = k ? 0.24 + 0.08 * R() : 0, a = k * GA; aPuff(b, Math.cos(a) * q, k ? 0.2 : 0.42, Math.sin(a) * q, k ? 0.2 : 0.27, k ? 1.7 : 1.9, [col[0] * (0.9 + 0.2 * R()), col[1] * (0.9 + 0.2 * R()), col[2]], R, 0.3, 0.5, 1.16, -0.35); }
+      const col = [0.5, 0.53, 0.375], nk = LOD.tier === 0 ? 3 : 6;   // (NIZKA: half the cushions, wider: hundreds of herbs are in view at once)
+      for (let k = 0; k < nk; k++) { const q = k ? 0.24 + 0.08 * R() : 0, a = k * GA; aPuff(b, Math.cos(a) * q, k ? 0.2 : 0.42, Math.sin(a) * q, k ? (nk < 6 ? 0.25 : 0.2) : 0.27, k ? (nk < 6 ? 1.4 : 1.7) : 1.9, [col[0] * (0.9 + 0.2 * R()), col[1] * (0.9 + 0.2 * R()), col[2]], R, 0.3, 0.5, 1.16, -0.35); }
     } else {
       const col = [0.345, 0.43, 0.235]; jedro(0, 0.42, 0, 0.4, 1.1, col);
       for (let k = 0; k < 4; k++) { const a = k * GA + 0.7; sop(Math.cos(a) * 0.2, 0.62 + 0.08 * R(), Math.sin(a) * 0.2, 0.26, 1, col, 0.92 + 0.2 * R()); }
@@ -87,7 +87,7 @@
     for (let i = 0; i < n; i++) {
       const j = i * 3; for (let e = 0; e < 3; e++) A[i * 4 + e] = N[j + e];
       if (i < nb) continue;
-      A[i * 4 + 3] = 1;
+      A[i * 4 + 3] = LOD.tier === 0 && (kind === 3 || kind > 4) ? 0 : 1;   // (NIZKA: no leaves drawn on the bushes, they are small on the screen)
       const ex = (P[j] - kx) / (kr * kr), ey = (P[j + 1] - ky) / (kh * kh), ez = P[j + 2] / (kr * kr), q = w / (Math.hypot(ex, ey, ez) || 1);
       const x = N[j] * (1 - w) + ex * q, y = N[j + 1] * (1 - w) + ey * q, z = N[j + 2] * (1 - w) + ez * q, l = Math.hypot(x, y, z) || 1; N[j] = x / l; N[j + 1] = y / l; N[j + 2] = z / l;
     }
@@ -120,7 +120,9 @@
   }
   // the trees' material: they sway with the wind, the leaves lie over the clumps from three sides (by the place in the world), and where a
   // clump turns away from the eye only the leaves that stick out are left, so its edge is a crown's and not a ball's
+  // (NIZKA: the leaves read once, from the side the clump faces most, and no ragged edge: discard costs a phone its early depth test)
   function hvTreeMat(t, W) {
+    const nizka = LOD.tier === 0;
     const m = new THREE.MeshLambertMaterial({ vertexColors: true, shadowSide: THREE.FrontSide });   // (the clumps have no floor: with their far sides, three's own choice, only crescents of them would fall on the ground)
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uWind = W; sh.uniforms.hvT = { value: t };
@@ -133,12 +135,12 @@
         .replace('#include <color_fragment>', `#include <color_fragment>
 	if ( hvP.w > 0.5 ) {
 		vec3 ln = normalize( hvN ), lw = ln * ln, lp = hvP.xyz / 3.2;
-		vec2 lf = texture2D( hvT, lp.zy ).rg * lw.x + texture2D( hvT, lp.xz ).rg * lw.y + texture2D( hvT, lp.xy ).rg * lw.z;
-		if ( lf.x < 0.98 - 1.75 * abs( dot( ln, normalize( hvV ) ) ) ) discard;
+${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x > lw.z ? lp.zy : lp.xy ).rg;' : `\t\tvec2 lf = texture2D( hvT, lp.zy ).rg * lw.x + texture2D( hvT, lp.xz ).rg * lw.y + texture2D( hvT, lp.xy ).rg * lw.z;
+		if ( lf.x < 0.98 - 1.75 * abs( dot( ln, normalize( hvV ) ) ) ) discard;`}
 		diffuseColor.rgb *= ( 0.14 + 1.72 * lf.x ) / ${(0.14 + 1.72 * t.hvMean).toFixed(4)} * mix( vec3( 0.93, 1.0, 1.04 ), vec3( 1.07, 1.0, 0.92 ), lf.y );
 	}`);
     };
-    m.customProgramCacheKey = () => 'hvTree';
+    m.customProgramCacheKey = () => nizka ? 'hvTreeLo' : 'hvTree';
     return m;
   }
   /* the ground under the vertex colours (512 px = 14 m, tileable): silt with hardly a stone in it, the salt's pale crust in patches, crumbs
@@ -183,6 +185,11 @@
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
   function hvMelMat(map, n) {
+    if (LOD.tier === 0) {   // (NIZKA: no texture, the ground's mean colour; the strip and the shades fade out evenly)
+      const m = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); m.color.setRGB(...map.hvMean);
+      m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\nif ( vColor.a > 1.5 ) vColor.a -= 2.0;'); };
+      m.customProgramCacheKey = () => 'hvMelLo'; return m;
+    }
     const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
     m.onBeforeCompile = (sh) => { sh.uniforms.hvN = { value: n };
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D hvN;')
@@ -225,14 +232,20 @@
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
   }
   function hvWallMat(t) {   // the pattern laid from the four sides and from above by the place in the world (no uv; the rows run level round a tower)
-    const m = new THREE.MeshLambertMaterial({ vertexColors: true });
-    m.customProgramCacheKey = () => 'hvWall';
+    const m = new THREE.MeshLambertMaterial({ vertexColors: true }), nizka = LOD.tier === 0;   // (NIZKA: one read, from the side the face looks to; the damp foot even, no salt)
+    m.customProgramCacheKey = () => nizka ? 'hvWallLo' : 'hvWall';
     m.onBeforeCompile = (sh) => {
       sh.uniforms.hvT = { value: t };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 hvA; varying vec3 hvP; varying vec3 hvN; varying vec2 hvK;')
         .replace('#include <project_vertex>', '#include <project_vertex>\n\thvP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz / ' + HV_TILE.toFixed(1) + '; hvN = objectNormal; hvK = hvA;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D hvT; varying vec3 hvP; varying vec3 hvN; varying vec2 hvK;')
-        .replace('#include <map_fragment>', `{
+        .replace('#include <map_fragment>', nizka ? `{
+		vec3 hw = abs( hvN ); bool hu = hw.y > max( hw.x, hw.z );
+		vec3 hs = texture2D( hvT, hu ? hvP.xz : hw.x > hw.z ? hvP.zy : hvP.xy ).rgb;
+		float hp = hu ? hs.b : hvK.y < 0.5 ? hs.r : hvK.y < 1.5 ? hs.g : mix( 1.0, hs.g, 0.35 );
+		diffuseColor.rgb *= hu ? hp : hp * ( 1.0 - 0.2 * smoothstep( 1.3, 0.0, hvK.x ) );
+		if ( ! hu && hvK.x < 1.2 && hvK.y < 1.5 ) diffuseColor.rgb *= mix( vec3( 0.72, 0.7, 0.68 ), vec3( 1.0 ), smoothstep( 0.35, 1.1, hvK.x ) );
+	}` : `{
 		vec3 hw = hvN * hvN; hw *= hw; hw /= max( hw.x + hw.y + hw.z, 1e-4 );
 		vec3 hx = texture2D( hvT, hvP.zy ).rgb, hz = texture2D( hvT, hvP.xy ).rgb; float hy = 0.5 * ( texture2D( hvT, hvP.xz ).b + texture2D( hvT, 0.31 * vec2( 0.83 * hvP.x + 0.56 * hvP.z, 0.83 * hvP.z - 0.56 * hvP.x ) ).b );   // (the roofs: a second time turned and three times as large, so that the tile does not repeat on a wide one)
 		vec2 hs = hx.rg * hw.x + hz.rg * hw.z + vec2( hy ) * hw.y;
@@ -281,7 +294,7 @@
     if (!def.dem) { def.dem = LD.dem; def.lc = LD.lc; }   // (nrPrep reads the corridor's terrain and land cover from the track)
     const root = new THREE.Group(); scene.add(root);
     const out = { root, dyn: {}, groundH: nrGround, camFloor: nrGround, props: [], farClip: true, ownTex: [] };
-    const ownTex = (t) => { out.ownTex.push(t); return t; };
+    const ownTex = (t) => { if (LOD.tier === 0) t.anisotropy = 1; out.ownTex.push(t); return t; };   // (NIZKA: the ground fills half the picture, its texture is read once a pixel)
     const dS = (s) => ((s - sStart) % L + L) % L, sAt = (d) => ((sStart + d) % L + L) % L;   // (a closed lap: the distances wrap)
     const wrapI = (i) => ((i % N) + N) % N;
     nrPrep();
@@ -662,11 +675,11 @@
     const TK = [0, 1, 2, 3, 4, 5, 6].map(k => new IChunks(hvTreeGeo(k), tMat, k === 3 || k > 4 ? 128 : 160));   // (small chunks: the thick scrub at the foot of the wall is drawn only where it is in view)
     let nTrees = 0;
     const NEAR = 60;
-    const SENCE = [];   // [x, z, r, s]: the soft shade round the foot of each plant (laid on the ground with the silt, below)
+    const SENCE = [];   // [x, z, r, s]: the soft shade round the foot of each plant (laid on the ground with the silt, below; NIZKA: of the trees only)
     const plant = (sp, x, z, hgt, wid, c) => {   // sp: hvTreeGeo's: 0 poplar, 1 mulberry, 2 elm, 3 tamarisk (a bush), 4 oleaster, 5 hedge
       TK[sp].add(x, nrGround(x, z) - 0.1, z, crH(x, z, 21) * TAU, wid, hgt, c);
       nrShade(x, z, wid * (sp === 0 ? 0.16 : sp === 3 ? 0.4 : 0.44), sp === 3 || sp === 5 ? 0.6 : 1); nTrees++;
-      SENCE.push([x, z, wid * (sp === 0 ? 0.17 : sp === 3 ? 0.5 : sp === 5 ? 0.62 : 0.4), sp === 3 || sp === 5 ? 0.55 : 0.42]); };
+      if (LOD.tier > 0 || sp < 3 || sp === 4) SENCE.push([x, z, wid * (sp === 0 ? 0.17 : sp === 3 ? 0.5 : sp === 5 ? 0.62 : 0.4), sp === 3 || sp === 5 ? 0.55 : 0.42]); };
     {
       const Lt = NRC * 32, maxT = Math.round(60000 * (opts.density || 1));
       for (let tj = 0; tj < G.ntz && nTrees < maxT; tj++) for (let ti = 0; ti < G.ntx && nTrees < maxT; ti++) {
@@ -694,7 +707,7 @@
         }
       }
     }
-    if (API.hvBush) API.hvBush(plant, (x, z) => excluded(x, z));   // (realizem 15: the scrub of OSM at the foot of the city wall)
+    if (API.hvBush) API.hvBush(LOD.tier > 0 ? plant : (sp, x, z, hgt, wid, c) => { if (crH(x, z, 29) < 0.6) plant(sp, x, z, hgt, wid * 1.2, c); }, (x, z) => excluded(x, z));   // (NIZKA: three bushes in five, wider)   // (realizem 15: the scrub of OSM at the foot of the city wall)
     for (const [k, fl] of LD.walls) if (k === 2) {   // the hedges of OSM: clumps in a row
       for (let q = 0; q + 3 < fl.length; q += 2) { const dx = fl[q + 2] - fl[q], dz = fl[q + 3] - fl[q + 1], len = Math.hypot(dx, dz);
         for (let t = 0.3; t < len; t += 0.75) { const x = fl[q] + dx * t / len, z = fl[q + 1] + dz * t / len, nn = nrNear(x, z), h = crH(x, z, 28); if (nn.i >= 0 && nn.dd < 0.9 || naStranski(x, z, -0.6)) continue;

@@ -93,13 +93,23 @@ Na 48 mestih okoli kroga je klicev povprečno 188 (prej 181), največ 259 (prej 
 
 **Obremenitev** (`tools/obremenitev.mjs`, šest vzorcev, klici / tisoč oglišč): prej 208 / 599, 167 / 505, 187 / 480, 146 / 433, 167 / 511, 164 / 466; zdaj 208 / 616, 167 / 518, 187 / 497, 146 / 447, 167 / 523, 164 / 486 (meja v `perf.test.mjs` 215 / 662).
 
-**Čas sličice na NIZKA** (stoječ avto, 480 × 270, izmenično prej in zdaj, mediana 48 sličic, programsko risanje brez grafične kartice, dva teka, ms):
+**Čas sličice na NIZKI proti `main`** (28. 12. 2026; stoječ avto, 480 × 270, sence, programsko risanje brez grafične kartice, izmenični zagoni, mediana 48 sličic, `main` = 82df0a97a, veja združena z njim; ms). Prejšnja tabela tega kroga (razlika do 1,3 %) je bila napačna: igri v obeh oknih sta med meritvijo v ozadju risali naprej in si delili procesor. Pri merjenju je zato treba zanko igre ustaviti.
 
-| Kraj | Prej | Zdaj |
-|---|---|---|
-| 330 m | 133,0 / 126,2 | 134,7 / 127,6 |
-| 1500 m | 123,7 / 120,4 | 123,7 / 121,9 |
-| 1950 m | 143,5 / 141,3 | 143,4 / 142,6 |
-| 2700 m | 159,0 / 153,2 | 159,4 / 151,7 |
+| Kraj | `main` | Pred popravkom | `main` | S popravkom |
+|---|---|---|---|---|
+| 330 m | 49,4 | 68,4 (+38 %) | 49,1 | 48,6 (−1 %) |
+| 900 m | 51,7 | 70,7 (+37 %) | 48,5 | 50,2 (+4 %) |
+| 1500 m | 50,5 | 62,0 (+23 %) | 50,6 | 47,4 (−6 %) |
+| 1950 m | 51,8 | 70,2 (+36 %) | 51,7 | 46,9 (−9 %) |
+| 2700 m | 49,6 | 76,5 (+54 %) | 48,2 | 52,4 (+9 %; štirje teki 5 do 9 %) |
+
+»Pred popravkom« je mediana 30 sličic. Na telefonu ni merjeno.
+
+**Samo na NIZKI** (`LOD.tier === 0`; SREDNJA in VISOKA kot prej, slike na visoki nastavitvi so na petih krajih do pike enake):
+- zidovi: vzorec se prebere enkrat namesto štirikrat, vlažno vznožje brez nazobčanega roba in brez soli;
+- nanos ob robu ceste in mehke sence: brez teksture, s povprečno barvo tal; pod grmi in živo mejo mehkih senc ni;
+- krošnje: grude z 12 oglišči namesto 42, listje se prebere enkrat, brez izrezanega roba; grmi in zelišča brez vzorca listja;
+- tamariska s 4 metlicami namesto 8, zelišča s 3 blazinicami namesto 6, grmičevje pod obzidjem redkejše (trije grmi od petih, 1,2-krat širši);
+- teksture proge brez anizotropnega filtriranja.
 
 **Testi:** povezani 27/27 in `tests/hiva.test.js` 10/10. Od brskalniških je rdeč samo `world` (golden odtis; enako rdeč, z istimi skupinami mrež, je na osnovi te veje; posodobi ga `golden.yml`), izidi drugih so v oddaji na tabli.
