@@ -397,7 +397,8 @@
           const e = [-1, 1].map(sd => us3(sd * w, 0.9) ? null : gl.row([nasP(r, sd * (w - 0.3) - 0.07, 0.016), nasP(r, sd * (w - 0.3) + 0.07, 0.016)], [WL, WL]));
           const kr = [-1, 1].map(sd => { if (us3(sd * w, 0.9)) return null; if (r.lift > 0.05) return mostRob(gl, r, sd);
             const g0 = nasP(r, sd * (w + 1.3), 0); g0[1] = Math.min(nrGround(g0[0], g0[2]) - 0.05, r.y + 0.1);
-            let p = [nasP(r, sd * w, 0), nasP(r, sd * w, 0.13), nasP(r, sd * (w + 0.22), 0.13), nasP(r, sd * (w + 0.24), 0.06), g0], gc = gCol(g0[0], g0[2]).map((v, j) => lerp(v * TEK[j], VG2[j], 0.6)), gz = gCol(g0[0], g0[2]).map((v, j) => v * TEK[j] * 1.12), c = [kc, kt, kt, gc, gz]; if (sd < 0) { p = p.reverse(); c = c.reverse(); } return gl.row(p, c); });
+            const f0 = nasP(r, sd * (w + 0.3), 0), fy = Math.min(0.06, nrGround(f0[0], f0[2]) - r.y - 0.05), kw = sstep(0.25, 0.6, 0.06 - fy);   // (kw: where the ground lies lower, the kerb stands on a low concrete edge wall down to it, no earth hung on the kerb)
+            let p = [nasP(r, sd * w, 0), nasP(r, sd * w, 0.13), nasP(r, sd * (w + 0.22), 0.13), nasP(r, sd * (w + 0.24), lerp(0.06, fy, kw)), g0], gc = gCol(g0[0], g0[2]).map((v, j) => lerp(v * TEK[j], VG2[j], 0.6)), gz = gCol(g0[0], g0[2]).map((v, j) => v * TEK[j] * 1.12), c = [kc, kt, kt, gc.map((v, j) => lerp(v, ko[j] * 0.72, kw)), gz]; if (sd < 0) { p = p.reverse(); c = c.reverse(); } return gl.row(p, c); });
           const sf = r.lift > MOST.deb + 0.2 ? gl.row([nasP(r, w + 0.3, -MOST.deb), nasP(r, -w - 0.3, -MOST.deb)], [kb, kb]) : null;   // (the deck's underside)
           if (r.steber) mostSteber(gl, r);
           if (pr >= 0 && r.mo && !r.poln !== !q.poln) mostStena(gl, r.poln ? r : q);
