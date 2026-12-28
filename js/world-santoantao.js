@@ -83,7 +83,7 @@
      browser and kept: the jointed basalt (r: the blocks lit from above, mean 0.5; g: where plants hold; b: slow noise), the dry grass on brown soil
      (colour ratios round 0.5) and the shrubs seen from afar (r: tone, g: cover, b: a second cover) ---- */
   let saTx = null;
-  const saAn = () => { for (const k in saTx) saTx[k].anisotropy = k === 'cob' ? 8 : LOD.tier === 0 ? 1 : k === 'edge' ? 8 : 4; return saTx; };   // (the lowest detail reads its pictures plainly; they are sent to the card anew at every visit, so this holds for that visit's tier)
+  const saAn = () => { for (const k in saTx) saTx[k].anisotropy = k === 'cob' ? 8 : LOD.tier === 0 || k === 'rock' || k === 'clump' ? 1 : k === 'edge' ? 8 : 4; return saTx; };   // (the lowest detail reads its pictures plainly, and every one the rock and the shrubs, which are read many times a pixel; they are sent to the card anew at every visit, so this holds for that visit's tier)
   function saGroundTex() {
     if (saTx) return saAn();
     const tex = (S, f, Sy) => { const c = document.createElement('canvas'); c.width = S; c.height = Sy || S; f(c.getContext('2d'), S, Sy); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; };
@@ -106,20 +106,22 @@
       m /= R.length; const im = x.createImageData(S, S), d = im.data;
       for (let k = 0; k < R.length; k++) { d[k * 4] = clamp(R[k] / m * 127, 0, 255); d[k * 4 + 1] = 255 * clamp(low2[k] * 0.55 + mid[k] * 0.45, 0, 1); d[k * 4 + 2] = 255 * clamp(low[k] * 0.7 + low2[k] * 0.3, 0, 1); d[k * 4 + 3] = 255; }
       x.putImageData(im, 0, 0); });
-    const wallT = tex(512, (x, S, Sy) => {   // 8 x 4 m: rubble masonry of basalt, stones of 0.2-0.5 m in rough courses, the joints dark or with what is left of the mortar
-      const nx = 21, ny = 14, r = rng(5231), cx = S / nx, cy = Sy / ny, px = [], py = [], q = [], h = [], hue = [], F = noise(S, 128, 5232), M = noise(S, 26, 5233), W = noise(S, 60, 5234), n = S * Sy, H = new Float32Array(n), C = new Float32Array(n * 3);
+    const wallT = tex(LOD.tier > 0 ? 1024 : 512, (x, S, Sy) => {   // 8 x 4 m: rubble masonry of basalt, stones of 0.2-0.5 m in rough courses, the joints dark or with what is left of the mortar; on some of the stones crusts of lichen, pale grey or ochre (that there are lichens on the island's terrace walls: docs/proge/santoantao.md; how much of them: an estimate)
+      const nx = 21, ny = 14, r = rng(5231), cx = S / nx, cy = Sy / ny, px = [], py = [], q = [], h = [], hue = [], F = noise(S, 128, 5232), M = noise(S, 26, 5233), W = noise(S, 60, 5234), n = S * Sy, z = S / 512, L1 = noise(S, 74, 5235), L2 = noise(S, 21, 5236), lr = rng(5237), li = [], fc = [], H = new Float32Array(n), C = new Float32Array(n * 3);
+      for (let k = 0; k < nx * ny; k++) { const t = lr(); li.push(t < 0.3 ? 0.2 + lr() * 0.2 : t < 0.42 ? -0.2 - lr() * 0.2 : 0); const a = lr() * TAU, m = 0.1 + lr() * 0.3; fc.push(Math.cos(a) * m, Math.sin(a) * m); }   // (li: how much lichen, below nought the ochre kind; fc: the slant of the stone's face)
       for (let j = 0; j < ny; j++) { const o = r(); for (let i = 0; i < nx; i++) { px.push((i + o + (r() - 0.5) * 0.62) * cx); py.push((j + 0.5 + (r() - 0.5) * 0.5) * cy); q.push(0.62 + r() * 0.78); h.push(r()); const t = r(); hue.push(t < 0.07 ? [1.1, 0.97, 0.87] : t < 0.4 ? [1.04, 1, 0.93] : [0.98, 1, 1.02]); } }
-      for (let y = 0; y < Sy; y++) for (let xx = 0; xx < S; xx++) { const k0 = y * S + xx, X = xx + (W[k0] - 0.5) * 9, Y = y + (W[((y + 97) % S) * S + xx] - 0.5) * 7, ci = Math.floor(X / cx), cj = Math.floor(Y / cy); let f1 = 9, f2 = 9, kk = 0;
+      for (let y = 0; y < Sy; y++) for (let xx = 0; xx < S; xx++) { const k0 = y * S + xx, X = xx + (W[k0] - 0.5) * 9 * z, Y = y + (W[((y + 97) % S) * S + xx] - 0.5) * 7 * z, ci = Math.floor(X / cx), cj = Math.floor(Y / cy); let f1 = 9, f2 = 9, kk = 0, gx = 0, gy = 0;
         for (let b = -1; b <= 1; b++) for (let a = -2; a <= 1; a++) { const ia = ci + a, jb = cj + b, k = ((jb + ny) % ny) * nx + (ia + nx * 2) % nx;
           const dx = (X - px[k] - Math.floor(ia / nx) * S) / cx, dy = (Y - py[k] - Math.floor(jb / ny) * Sy) / cy, e = Math.max(Math.abs(dx) + Math.abs(dy) * 0.3, Math.abs(dy) + Math.abs(dx) * 0.3);
-          if (e < f1) { f2 = f1; f1 = e; kk = k; } else if (e < f2) f2 = e; }
-        const t = sstep(0.03, 0.2, f2 - f1), jn = lerp(0.36, 0.95, sstep(0.5, 0.66, M[k0])) * (0.8 + 0.4 * F[k0]), st = q[kk] * (0.82 + 0.36 * F[k0]);
-        H[k0] = t * (0.6 + 0.4 * h[kk]); for (let a = 0; a < 3; a++) C[k0 * 3 + a] = lerp(jn, st * hue[kk][a], t); }
+          if (e < f1) { f2 = f1; f1 = e; kk = k; gx = dx; gy = dy; } else if (e < f2) f2 = e; }
+        const lq = Math.abs(li[kk]), le = lq ? sstep(0, 0.07, L1[k0] * 0.55 + L2[k0] * 0.45 - 0.72 + lq) * 0.72 : 0, lc = li[kk] < 0 ? [1.3, 1.08, 0.66] : [1.32, 1.34, 1.2];
+        const t = sstep(0.03, 0.2, f2 - f1), jn = lerp(0.36, 0.95, sstep(0.5, 0.66, M[k0])) * (0.8 + 0.4 * F[k0]), st = q[kk] * (0.82 + 0.36 * F[k0]) * (1 + gx * fc[kk * 2] + gy * fc[kk * 2 + 1]);
+        H[k0] = t * (0.6 + 0.4 * h[kk]); for (let a = 0; a < 3; a++) C[k0 * 3 + a] = lerp(jn, lerp(st * hue[kk][a], lc[a] * (0.8 + 0.4 * F[k0]), le), t); }
       const im = x.createImageData(S, Sy), d = im.data, m = [0, 0, 0];
-      for (let y = 0; y < Sy; y++) for (let xx = 0; xx < S; xx++) { const k = y * S + xx, up = ((y + Sy - 1) % Sy) * S + xx, dn = ((y + 1) % Sy) * S + xx, lf = y * S + (xx + S - 1) % S, rt = y * S + (xx + 1) % S, l = 1 + clamp((H[dn] - H[up]) * 0.75 + (H[rt] - H[lf]) * 0.3, -0.5, 0.5);
+      for (let y = 0; y < Sy; y++) for (let xx = 0; xx < S; xx++) { const k = y * S + xx, up = ((y + Sy - z) % Sy) * S + xx, dn = ((y + z) % Sy) * S + xx, lf = y * S + (xx + S - z) % S, rt = y * S + (xx + z) % S, l = 1 + clamp((H[dn] - H[up]) * 0.75 + (H[rt] - H[lf]) * 0.3, -0.5, 0.5);
         for (let a = 0; a < 3; a++) { C[k * 3 + a] *= l; m[a] += C[k * 3 + a] / n; } }
       for (let k = 0; k < n; k++) { for (let a = 0; a < 3; a++) d[k * 4 + a] = clamp(C[k * 3 + a] / m[a] * 127, 0, 255); d[k * 4 + 3] = 255; }
-      x.putImageData(im, 0, 0); }, 256);
+      x.putImageData(im, 0, 0); }, LOD.tier > 0 ? 512 : 256);
     const turfT = tex(512, (x, S) => {   // 6 x 6 m
       const r = rng(5211), n1 = noise(S, 16, 5212), n2 = noise(S, 96, 5213), im = x.createImageData(S, S), d = im.data;
       for (let k = 0; k < S * S; k++) { const a = 0.72 + 0.34 * n1[k] + 0.5 * (n2[k] - 0.5); d[k * 4] = 138 * a; d[k * 4 + 1] = 116 * a; d[k * 4 + 2] = 84 * a; d[k * 4 + 3] = 255; }
@@ -193,10 +195,10 @@
       const r = rng(5101), R = new Float32Array(S * S), C = new Float32Array(S * S), n = 60, h = S / n, TW = TAU / S;
       for (let y = 0; y < S; y++) for (let xx = 0; xx < S; xx++) R[y * S + xx] = 0.2 + 0.1 * grit[(y & 255) * 256 + (xx & 255)];
       for (let j = 0; j < n; j++) { const L = []; let sum = 0, x0 = r() * 24; while (sum < S - 9) { const l = (0.112 + r() * 0.108) * S / 9.6; L.push(l); sum += l; }
-        for (const l0 of L) { const l = l0 * S / sum, cx = x0 + l / 2, k = r(), tn = k < 0.05 ? 1.26 + r() * 0.22 : k < 0.11 ? 0.62 + r() * 0.1 : 0.82 + r() * 0.36, sunk = r() < 0.07 ? 0.82 : 1, ti = r() - 0.5;
+        for (const l0 of L) { const l = l0 * S / sum, cx = x0 + l / 2, k = r(), tn = k < 0.05 ? 1.26 + r() * 0.22 : k < 0.11 ? 0.62 + r() * 0.1 : 0.82 + r() * 0.36, sunk = r() < 0.07 ? 0.82 : 1, ky = r(), kd = ky < 0.05 ? 2 : ky < 0.34 ? 1 : 0, ti = kd === 2 ? 1.05 + r() * 0.5 : kd ? 0.35 + r() * 0.5 : -0.6 + r() * 0.6, fa = r() * TAU, fk = 0.05 + r() * 0.17, fx = Math.cos(fa) * fk, fy = Math.sin(fa) * fk, fo = (r() - 0.5) * 0.9;   // (kd: dense blue-grey basalt, weathered brownish, reddish scoria with its pits; f*: the split top is two planes meeting along an edge)
           const cy = (j + 0.5) * h + 2 * Math.sin(cx * TW * 2 + j * TAU / 20) + 1.3 * Math.sin(cx * TW * 5 - j * TAU / 30);
           stone(S, S, cx, cy, l / 2 - 0.15 - r() * 0.8, h / 2 - 0.1 - r() * 0.9, (r() - 0.5) * 0.16, true, (q, e, u, v) => { const g = sstep(-0.3, 1.1, e); if (g <= 0) return; const rim = sstep(5.5, 0.5, e), f = grit[((q >> 10) * 3 & 255) * 256 + (q * 3 & 255)];
-            const k2 = tn * sunk * (0.45 - 0.15 * (u * 0.55 + v * 0.75) * rim) * (0.84 + 0.16 * sstep(0.3, 4, e)) * (0.88 + 0.24 * f); R[q] = lerp(R[q], k2, g); C[q] = lerp(C[q], ti, g); });
+            const k2 = tn * sunk * (0.45 - 0.15 * (u * 0.55 + v * 0.75) * rim) * (0.84 + 0.16 * sstep(0.3, 4, e)) * (0.88 + 0.24 * f) * (1 + clamp((u * fx + v * fy) * 1.5 + (u * fy - v * fx > fo * fk ? 0.05 : -0.05), -0.2, 0.2)) * (kd && f > 0.68 && rim < 0.5 ? (kd === 2 ? 0.66 : 0.82) : 1); R[q] = lerp(R[q], k2, g); C[q] = lerp(C[q], ti, g); });
           x0 += l; } }
       const im = x.createImageData(S, S), d = im.data; for (let k = 0; k < S * S; k++) { const v = R[k] * 255, c = C[k], s = sstep(0.36, 0.24, R[k]); d[k * 4] = clamp(v * (1 + c * 0.09 + 0.06 * s), 0, 255); d[k * 4 + 1] = clamp(v, 0, 255); d[k * 4 + 2] = clamp(v * (1.03 - c * 0.07 - 0.13 * s), 0, 255); d[k * 4 + 3] = 255; } x.putImageData(im, 0, 0); });
     cobT.anisotropy = 8;
@@ -215,17 +217,20 @@
   const SA_GLSL = `
 uniform sampler2D saRockT, saTurfT, saClumpT, saVergeT;
 float saH1( float n ) { return fract( sin( n * 12.9898 ) * 43758.5453 ); }
+vec3 saMx( sampler2D t, vec2 a, vec2 b, float k ) { return k < 0.004 ? texture2D( t, a ).rgb : k > 0.996 ? texture2D( t, b ).rgb : mix( texture2D( t, a ).rgb, texture2D( t, b ).rgb, k ); }   // (two views of a picture: only the one that counts is read)
 vec3 saLook( vec3 base, vec2 p, float y, vec3 n, float st, float dist ) {   // base: the vertex colour; p: world x, z (m); st: 0 gentle .. 1 a rock face
   vec3 nz = texture2D( saRockT, p / 61.0 ).rgb; base = mix( base, vec3( 0.44, 0.437, 0.335 ) * ( 0.78 + 0.44 * nz.b ), ( 0.6 + 0.2 * smoothstep( 14.0, 60.0, dist ) ) * smoothstep( 0.08, 0.45, st ) );   // (a steep slope is baked in the grey of its rock: between the faces grows dry grass)
   float low = nz.b, away = smoothstep( 14.0, 34.0, dist ), nr = 1.0 - smoothstep( 30.0, 64.0, dist ), fc = 1.0 - smoothstep( 0.72, 0.86, n.y );
   vec2 pf = vec2( abs( n.x ) > abs( n.z ) ? p.y : p.x, - y );   // (steep ground seen from the side: its grass is not drawn out down the slope)
-  vec3 t1 = mix( texture2D( saTurfT, p / 6.0 ).rgb, texture2D( saTurfT, pf / 6.0 ).rgb, fc ) * 2.0, t2 = texture2D( saTurfT, vec2( p.y, -p.x ) / 17.3 ).rgb * 2.0;
-  vec3 vg = mix( texture2D( saVergeT, vec2( p.y, -p.x ) / 7.2 + 0.37 ).rgb, texture2D( saVergeT, pf / 7.2 ).rgb, fc );
+  vec3 t1 = vec3( 1.0 ), vg = vec3( 0.45 ), cl = vec3( 0.5, 0.0, 0.0 ), t2 = texture2D( saTurfT, vec2( p.y, -p.x ) / 17.3 ).rgb * 2.0;
+  if ( nr < 0.996 ) t1 = saMx( saTurfT, p / 6.0, pf / 6.0, fc ) * 2.0;   // (each picture only where it has a share)
+  if ( nr > 0.004 ) vg = saMx( saVergeT, vec2( p.y, -p.x ) / 7.2 + 0.37, pf / 7.2, fc );
+  if ( away > 0.004 ) cl = saMx( saClumpT, p / 28.0, pf / 28.0, fc );
   vec3 g = base * mix( mix( vec3( 1.0 ), t1, 0.85 ), vec3( 0.25 + 1.5 * vg.g ), nr ) * mix( vec3( 1.0 ), t2, 0.55 );   // (near the camera the verge's own tussocks and earth)
-  vec3 cl = mix( texture2D( saClumpT, p / 28.0 ).rgb, texture2D( saClumpT, pf / 28.0 ).rgb, fc ); float green = smoothstep( -0.03, 0.03, base.g - base.r );
+  float green = smoothstep( -0.03, 0.03, base.g - base.r );
   float ax = smoothstep( 0.42, 0.58, abs( n.x ) / ( abs( n.x ) + abs( n.z ) + 1e-4 ) ), sl = 1.0 - smoothstep( 0.86, 0.965, n.y );
   vec2 gw = vec2( ( nz.g - 0.5 ) * 17.0, y * 0.42 + ( low - 0.5 ) * 24.0 );
-  float ri = mix( texture2D( saRockT, ( vec2( p.x, 0.0 ) + gw ) / 118.0 ).g, texture2D( saRockT, ( vec2( p.y, 37.0 ) + gw ) / 118.0 ).g, ax );
+  float ri = 0.5; if ( sl > 0.0 ) ri = saMx( saRockT, ( vec2( p.x, 0.0 ) + gw ) / 118.0, ( vec2( p.y, 37.0 ) + gw ) / 118.0, ax ).g;
   float cr = ( 1.0 - smoothstep( 0.015, 0.09, abs( ri - 0.5 ) ) ) * sl * ( 0.35 + 0.65 * away );   // (gullies washed down the slope, ~10 m apart; between them the drier ribs)
   g *= mix( vec3( 1.0 ), mix( vec3( 0.84, 0.9, 0.84 ), vec3( 1.13, 1.07, 1.02 ), smoothstep( 0.36, 0.64, ri ) ), sl * ( 0.45 + 0.55 * away ) ) * ( 1.0 - 0.3 * cr );
   float sh = smoothstep( 0.36, 0.6, cl.g * ( 0.33 + 0.5 * low + 0.34 * green + 0.45 * cr ) + ( vg.b - 0.45 ) * 0.22 * nr ) * away;   // (shrubs painted only from ~20 m on: nearer stand the real ones; most of them in the gullies)
@@ -241,8 +246,8 @@ vec3 saLook( vec3 base, vec2 p, float y, vec3 n, float st, float dist ) {   // b
   if ( rk > 0.003 ) {
     float o = h * 7.0, up = smoothstep( 0.76, 0.84, n.y );
     vec2 u1 = mix( vec2( p.x, y ), p, step( 0.5, up ) ), u2 = mix( vec2( p.y, y ), p.yx, step( 0.5, up ) );   // (upright faces from the side, flat rock from above)
-    vec3 q = mix( texture2D( saRockT, u1 / 8.0 + vec2( o, 0.0 ) ).rgb, texture2D( saRockT, u2 / 8.0 + vec2( o, 0.0 ) ).rgb, ax );
-    float big = mix( texture2D( saRockT, u1 / 29.0 + vec2( 0.0, o ) ).r, texture2D( saRockT, u2 / 29.0 + vec2( 0.0, o ) ).r, ax );
+    vec3 q = saMx( saRockT, u1 / 8.0 + vec2( o, 0.0 ), u2 / 8.0 + vec2( o, 0.0 ), ax );
+    float big = saMx( saRockT, u1 / 29.0 + vec2( 0.0, o ), u2 / 29.0 + vec2( 0.0, o ), ax ).r;
     vec3 c = mix( vec3( 0.385, 0.364, 0.336 ), vec3( 0.525, 0.478, 0.418 ), h ) * ( 0.74 + 0.52 * q.b );
     float cq = mix( p.x, p.y, step( 0.5, ax ) ) / mix( 0.9, 1.9, h ) + ( nz.g - 0.5 ) * 3.0 + ( q.b - 0.5 ) * 0.55 + h * 9.0, cf = fract( cq ), top = smoothstep( 0.7, 0.8, f + ( q.g - 0.5 ) * 0.16 );
     float bs = step( 0.3, saH1( id + 17.0 ) ) * ( 1.0 - up ) * ( 1.0 - top ) * ( 1.0 - smoothstep( 55.0, 120.0, dist ) );
@@ -299,6 +304,10 @@ vec3 saLook( vec3 base, vec2 p, float y, vec3 n, float st, float dist ) {
     reflectedLight.indirectDiffuse *= mix( vec3( 1.0 ), vec3( 0.9, 1.0, 1.14 ), saSt ); reflectedLight.directDiffuse *= mix( vec3( 1.0 ), vec3( 1.09, 1.01, 0.91 ), saSt ); }   // (in the shade the sky's cooler light, in the sun its warm one; under the rain's overcast neither)
 #endif
 #include <aomap_fragment>`;
+  // a wall or a rock stands across from dry ground: in the shade it gets that ground's warm light too, not the blue sky's alone (how much: an estimate; only while the sun shines, as in SA_FILL); c: which faces
+  const saWarm = (c) => `#if NUM_DIR_LIGHTS > 0 && NUM_HEMI_LIGHTS > 0
+  if ( ${c} ) reflectedLight.indirectDiffuse *= mix( vec3( 1.0 ), vec3( 1.36, 1.08, 0.89 ), smoothstep( 0.95, 1.35, dot( directionalLights[ 0 ].color, vec3( 1.0 ) ) / max( dot( hemisphereLights[ 0 ].skyColor, vec3( 1.0 ) ), 1e-3 ) ) );
+#endif\n`;
   function saGround(m) {   // the terrain's shared material (js/world-pikes.js pkGroundMat) with this track's look over its vertex colours
     const tx = saGroundTex(), lo = LOD.tier === 0, base = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
     m.onBeforeCompile = (sh, r) => { base(sh, r); const mean = +(/pkG = mix\( pkG, mix\( pkR, ([\d.]+)/.exec(sh.fragmentShader) || [0, 0.8])[1];
@@ -348,7 +357,7 @@ vec3 saPave( vec3 c, vec2 p, float o ) {
     const tx = saGroundTex(), lo = LOD.tier === 0;
     m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, saDez(), { saTurfT: { value: tx.turf }, saWallT: { value: tx.wall }, saRockT: { value: tx.rock }, saClumpT: { value: tx.clump }, saEdgeT: { value: tx.edge }, saVergeT: { value: tx.verge }, saWet: { value: wet } });
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vSaP;\nvarying vec3 vSaN;\nvarying float vSaD;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 saV = ( modelViewMatrix * vec4( position, 1.0 ) ).xyz; vSaD = length( saV ); vSaN = normal; vSaP = vec4( position, 1.0 - abs( dot( saV / vSaD, normalize( normalMatrix * normal ) ) ) );');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vSaP;\nvarying vec3 vSaN;\nvarying float vSaD;\nuniform sampler2D saWallT, saEdgeT;\nuniform vec3 saWet;' + (lo ? SA_GLSL_LO : SA_GLSL) + saPv(lo)).replace('#include <map_fragment>', '').replace('#include <aomap_fragment>', SA_FILL).replace('#include <fog_fragment>', '  gl_FragColor.rgb = saShine( gl_FragColor.rgb, vSaP.w, saSh );\n#include <fog_fragment>').replace('#include <color_fragment>', `#include <color_fragment>
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vSaP;\nvarying vec3 vSaN;\nvarying float vSaD;\nuniform sampler2D saWallT, saEdgeT;\nuniform vec3 saWet;' + (lo ? SA_GLSL_LO : SA_GLSL) + saPv(lo)).replace('#include <map_fragment>', '').replace('#include <aomap_fragment>', saWarm('vUv.x > 1000.0') + SA_FILL).replace('#include <fog_fragment>', '  gl_FragColor.rgb = saShine( gl_FragColor.rgb, vSaP.w, saSh );\n#include <fog_fragment>').replace('#include <color_fragment>', `#include <color_fragment>
   float saSh = 0.0;
   if ( vUv.x > 1000.0 ) { vec2 q = vec2( vUv.x - 2000.0, vUv.y ) * 10.0; diffuseColor.rgb *= texture2D( saWallT, vec2( q.x / 8.0, q.y / 4.0 ) ).rgb * 2.0 * ( 0.78 + 0.44 * texture2D( saRockT, q / 37.0 ).b ) * mix( vec3( 1.1, 1.06, 0.98 ), vec3( 0.86, 0.85, 0.84 ), smoothstep( 0.0, 3.5, - q.y ) ); }
   else { vec2 p = vSaP.xz; vec3 md = texture2D( saRockT, p.yx / 19.0 ).rgb; vec2 q2 = vec2( p.y, - p.x ) / 7.2 + 0.37; ${lo ? 'float nb = 0.45;' : 'float fc = smoothstep( 0.47, 0.53, texture2D( saRockT, p / 9.1 ).g ), nb = mix( texture2D( saVergeT, p / 7.2, 3.0 ).b, texture2D( saVergeT, q2, 3.0 ).b, fc );'}   // (nb: how much grows round about: the same picture, blurred)
@@ -386,12 +395,18 @@ vec3 saPave( vec3 c, vec2 p, float o ) {
 uniform sampler2D saRockT, saWallT;
 varying vec2 vSaU; varying vec3 vSaN;
 float saH1( float n ) { return fract( sin( n * 12.9898 ) * 43758.5453 ); }
-vec3 saRk( vec2 p, float y, vec3 n ) {
+vec3 saRk( vec2 p, float y, vec3 n, float cd ) {   // (cd: metres from the camera)
   vec3 nz = texture2D( saRockT, p / 61.0 ).rgb; float h = saH1( floor( ( y + ( nz.b - 0.5 ) * 10.0 + ( nz.g - 0.5 ) * 2.2 - 0.9 ) / 4.1 ) + 3.0 );
   float ax = smoothstep( 0.42, 0.58, abs( n.x ) / ( abs( n.x ) + abs( n.z ) + 1e-4 ) ), up = step( 0.75, n.y ), o = h * 7.0;
   vec2 u1 = mix( vec2( p.x, y ), p, up ), u2 = mix( vec2( p.y, y ), p.yx, up );
   vec3 q = mix( texture2D( saRockT, u1 / 5.0 + vec2( o, 0.0 ) ).rgb, texture2D( saRockT, u2 / 5.0 + vec2( o, 0.0 ) ).rgb, ax );
   vec3 c = mix( vec3( 0.36, 0.338, 0.31 ), vec3( 0.48, 0.44, 0.385 ), h ) * ( 0.8 + 0.4 * nz.b ) * q.r * 2.0;
+  float sd = 1.0 - up, sk = texture2D( saRockT, vec2( mix( p.x, p.y, ax ) / 2.6, y / 31.0 ) ).g;
+#ifdef SA_NEAR
+  if ( cd < 45.0 ) c *= mix( 1.0, 0.45 + 1.1 * texture2D( saRockT, mix( u1, u2, step( 0.5, ax ) ) / 1.37 + 0.31 ).r, 0.7 * ( 1.0 - smoothstep( 18.0, 45.0, cd ) ) );   // (its grain and hairline cracks, only from near)
+#endif
+  c *= 1.0 - 0.3 * sd * smoothstep( 0.52, 0.68, sk );   // (dark streaks where the water runs down)
+  c = mix( c, vec3( 0.46, 0.46, 0.4 ) * ( 0.5 + q.r ), sd * smoothstep( 0.6, 0.7, q.g + ( 0.5 - sk ) * 0.25 ) * 0.5 );   // (crusts of pale lichen beside them)
   return mix( c, vec3( 0.42, 0.4, 0.27 ) * ( 0.6 + 0.8 * q.r ), up * smoothstep( 0.52, 0.66, q.g ) * 0.75 );   // (lichen and dry grass on its top)
 }
 `;
@@ -399,10 +414,10 @@ vec3 saRk( vec2 p, float y, vec3 n ) {
     const tx = saGroundTex(), base = m.onBeforeCompile;
     m.onBeforeCompile = (sh, r) => { base(sh, r); sh.uniforms.saRockT = { value: tx.rock }; sh.uniforms.saWallT = { value: tx.wall };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSaU; varying vec3 vSaN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSaU = uv; vSaN = normal;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + SA_SCEN).replace('#include <color_fragment>', `#include <color_fragment>
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + (LOD.tier > 0 ? '#define SA_NEAR\n' : '') + SA_SCEN).replace('#include <aomap_fragment>', saWarm('vSaU.y > 64.0 && vSaN.y < 0.7') + '#include <aomap_fragment>').replace('#include <color_fragment>', `#include <color_fragment>
   float saK = floor( vSaU.y / 64.0 );
   if ( saK > 0.5 ) { vec3 saV = normalize( vSaN );
-    if ( saK < 1.5 ) diffuseColor.rgb *= saRk( vOuW.xz, vOuW.y, saV );
+    if ( saK < 1.5 ) diffuseColor.rgb *= saRk( vOuW.xz, vOuW.y, saV, distance( ouCam, vOuW ) );
     else { bool saM = saK < 3.5 || saK > 4.5; vec2 saQ = saM ? vec2( vSaU.x, vSaU.y - saK * 64.0 - 8.0 ) : abs( saV.y ) > 0.7 ? vOuW.xz : vec2( dot( vOuW.xz, normalize( vec2( -saV.z, saV.x ) ) ), vOuW.y );
       vec3 saW = texture2D( saWallT, vec2( saQ.x / 8.0, saQ.y / 4.0 ) ).rgb * 2.0, saB = texture2D( saRockT, vOuW.xz / 3.1 + saQ.y / 5.0 ).rgb; float saL = texture2D( saRockT, vOuW.xz / 47.0 ).b, cj = 1.0;
       if ( saM && saV.y > 0.7 ) {   // the coping: single flat stones, half a metre to 80 cm each, their joints and outer edges worn
@@ -414,10 +429,11 @@ vec3 saRk( vec2 p, float y, vec3 n ) {
       if ( saK > 2.5 && saK < 3.5 || saK > 4.5 ) { float ch = max( smoothstep( 0.56, 0.7, saB.g + ( saL - 0.5 ) * 0.5 ), ( 1.0 - cj ) * 0.8 );   // (the whitewash worn off in places, the stones showing through it)
         if ( saK > 4.5 ) { ch = max( ch, smoothstep( 0.9, 1.04, abs( fract( saQ.x / 4.0 ) * 4.0 - 2.0 ) + ( saB.g - 0.5 ) * 0.4 ) );   // (2 m blocks painted by hand, down over the edge of the top stones)
           if ( saV.y < 0.7 ) ch = max( ch, 1.0 - smoothstep( 0.6, 0.68, mod( saQ.y, 1.1 ) + ( saB.r - 0.5 ) * 0.25 ) ); }
-        diffuseColor.rgb = mix( diffuseColor.rgb * ( 0.7 + 0.3 * min( saW.g, 1.25 ) ) * ( 0.86 + 0.28 * saB.b ), vec3( 0.56, 0.545, 0.51 ) * saW, ch ); }
+        diffuseColor.rgb = mix( diffuseColor.rgb * ( 0.7 + 0.3 * min( saW.g, 1.25 ) ) * ( 0.86 + 0.28 * saB.b ), vec3( 0.56, 0.545, 0.51 ) * saW, ch );
+        if ( saV.y < 0.7 ) diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.7, 0.66, 0.56 ), 0.75 * smoothstep( 0.5, 0.68, texture2D( saRockT, vec2( saQ.x / 2.3, saQ.y / 19.0 ) ).g ) ); }   // (what the rain washes down over it)
       else diffuseColor.rgb *= saW * ( 0.78 + 0.44 * saL );
       if ( saK > 4.5 && saV.y < 0.7 ) diffuseColor.rgb *= 0.7 + 0.3 * smoothstep( 0.0, 0.34, mod( saQ.y, 1.1 ) ); } }`); };   // (dust and shade where a parapet stands on the ground)
-    m.customProgramCacheKey = () => 'ouCutsaScen'; return saHaze(m);
+    m.customProgramCacheKey = () => 'ouCutsaScen' + (LOD.tier > 0 ? '' : 'L'); return saHaze(m);
   }
   // the plants' material: a crown or a bush (uv 1, metres to the tile) wears the leaves' texture by its place in the world, darker underneath, and its
   // outline is ragged (the gaps between the leaves let through where the crown turns away from the camera); a blade (uv 2) is lit alike on both sides
@@ -633,6 +649,7 @@ float saFog( float d, float n, float f ) {   // the haze d m away: the fog's own
   const SA_FAR = `
 uniform sampler2D saRockT, saClumpT, saDemT, saLcT, saLnT; uniform vec4 saDemB, saLcB; uniform float saFS;
 varying vec4 vSaP; varying vec3 vSaN, vSaL;
+vec3 saMx( sampler2D t, vec2 a, vec2 b, float k ) { return k < 0.004 ? texture2D( t, a ).rgb : k > 0.996 ? texture2D( t, b ).rgb : mix( texture2D( t, a ).rgb, texture2D( t, b ).rgb, k ); }
 float saInside( vec2 w ) { vec2 e = min( w, 1.0 - w ); return smoothstep( 0.0, 0.03, min( e.x, e.y ) ); }
 vec3 saFarLook( vec3 c ) {
   vec3 p = vSaP.xyz / vSaP.w, n = normalize( vSaN ), L = normalize( vSaL ); vec2 wd = ( p.xz - saDemB.xy ) * saDemB.zw;
@@ -640,13 +657,15 @@ vec3 saFarLook( vec3 c ) {
   vec3 big = texture2D( saRockT, p.xz / 330.0 ).rgb, mid = texture2D( saRockT, p.zx / 96.0 + 0.37 ).rgb;   // (g: patches of ~30 and ~10 m; ~9 and ~3 m)
   float ax = smoothstep( 0.35, 0.65, abs( N.x ) / ( abs( N.x ) + abs( N.z ) + 1e-4 ) ), st = 1.0 - smoothstep( 0.8, 0.96, N.y ), k = 1.0 / ( 380.0 * saFS ), e = 4.0 * saFS;
   float v = p.y * 0.45 + ( big.b - 0.5 ) * 60.0, w = ( big.g - 0.5 ) * 44.0 + ( mid.g - 0.5 ) * 14.0;   // (the ribs and gullies down the slopes, bent and broken by the patches)
-  float x0 = texture2D( saRockT, vec2( p.x + w - e, v ) * k ).g, x1 = texture2D( saRockT, vec2( p.x + w + e, v ) * k ).g, z0 = texture2D( saRockT, vec2( p.z + w - e, v + 90.0 ) * k ).g, z1 = texture2D( saRockT, vec2( p.z + w + e, v + 90.0 ) * k ).g;
+  float x0 = 0.5, x1 = 0.5, z0 = 0.5, z1 = 0.5;   // (each read only where it has a share)
+  if ( ax < 0.996 ) { x0 = texture2D( saRockT, vec2( p.x + w - e, v ) * k ).g; x1 = texture2D( saRockT, vec2( p.x + w + e, v ) * k ).g; }
+  if ( ax > 0.004 ) { z0 = texture2D( saRockT, vec2( p.z + w - e, v + 90.0 ) * k ).g; z1 = texture2D( saRockT, vec2( p.z + w + e, v + 90.0 ) * k ).g; }
   float rib = mix( x0 + x1, z0 + z1, ax ) * 0.5; vec3 M = normalize( N - vec3( ( x1 - x0 ) * ( 1.0 - ax ), 0.0, ( z1 - z0 ) * ax ) * 1.5 * st );
   float lit = ( 0.36 + max( 0.0, dot( M, L ) ) ) / ( 0.36 + max( 0.0, dot( n, L ) ) );
   float ao = mix( 1.0, 0.55 + 0.6 * dm.a, dmI );   // (saFarTex: how much of the sky a place sees, less where a ridge stands before the sun)
-  vec3 cl = mix( texture2D( saClumpT, p.xz / ( 74.0 * saFS ) ).rgb, mix( texture2D( saClumpT, p.xy / ( 52.0 * saFS ) ).rgb, texture2D( saClumpT, p.zy / ( 52.0 * saFS ) ).rgb, ax ), 1.0 - smoothstep( 0.68, 0.84, N.y ) );   // (on the steep seen from the side, not stretched down it)
-  vec2 wl = ( p.xz + ( mid.rg - 0.5 ) * 26.0 - saLcB.xy ) * saLcB.zw; vec3 lc = texture2D( saLcT, wl ).rgb * saInside( wl );   // (r woods, g shrubs, b bare or built)
-  float fd = smoothstep( 0.3, 0.62, 1.0 - texture2D( saLcT, wl ).a ) * saInside( wl ) * step( saFS, 1.5 );   // (the terraced fields of the valleys)
+  float cs = 1.0 - smoothstep( 0.68, 0.84, N.y ); vec3 cl = vec3( 0.0 ); if ( cs < 0.996 ) cl = texture2D( saClumpT, p.xz / ( 74.0 * saFS ) ).rgb; if ( cs > 0.004 ) cl = mix( cl, saMx( saClumpT, p.xy / ( 52.0 * saFS ), p.zy / ( 52.0 * saFS ), ax ), cs );   // (on the steep seen from the side, not stretched down it)
+  vec2 wl = ( p.xz + ( mid.rg - 0.5 ) * 26.0 - saLcB.xy ) * saLcB.zw; vec4 l4 = texture2D( saLcT, wl ); vec3 lc = l4.rgb * saInside( wl );   // (r woods, g shrubs, b bare or built)
+  float fd = smoothstep( 0.3, 0.62, 1.0 - l4.a ) * saInside( wl ) * step( saFS, 1.5 );   // (the terraced fields of the valleys)
   float l = dot( c, vec3( 0.3, 0.59, 0.11 ) ); c = mix( c, l * vec3( 1.07, 0.99, 0.79 ), 0.65 ) * 0.9;   // (the near ground's hue)
   vec3 c0 = max( c, 0.01 ); float cr = ( 1.0 - smoothstep( 0.015, 0.085, abs( rib - 0.5 ) ) ) * st;   // (cr: the gullies between the ribs)
   c *= 1.0 + ( big.g - 0.5 ) * 0.55 + ( mid.g - 0.5 ) * 0.45;   // (patches as strong as the satellite's: about +-15 %)
@@ -657,7 +676,7 @@ vec3 saFarLook( vec3 c ) {
   c = mix( c, vec3( 0.5, 0.45, 0.385 ) * ( 0.7 + 0.6 * mid.r ), lc.b * 0.55 * ( 1.0 - sh ) );
   float hy = p.y + ( big.b - 0.5 ) * 46.0 + ( rib - 0.5 ) * 9.0, fl = hy / ( 13.0 * saFS ), id = floor( fl ), h = fract( sin( id * 12.9898 ) * 43758.5453 ), f = fl - id;
   float rk = ( 1.0 - smoothstep( 0.7, 0.92, N.y ) ) * smoothstep( 0.1, 0.22, f ) * ( 1.0 - smoothstep( 0.72, 0.98, f ) ) * smoothstep( 0.42, 0.62, h * 0.55 + mid.g * 0.35 + ( rib - 0.45 ) * 0.9 );
-  vec3 q = mix( texture2D( saRockT, vec2( p.x, p.y * 1.6 ) / ( 58.0 * saFS ) ).rgb, texture2D( saRockT, vec2( p.z, p.y * 1.6 ) / ( 58.0 * saFS ) ).rgb, ax );
+  vec3 q = vec3( 0.5 ); if ( max( rk, fd ) > 0.0 ) q = saMx( saRockT, vec2( p.x, p.y * 1.6 ) / ( 58.0 * saFS ), vec2( p.z, p.y * 1.6 ) / ( 58.0 * saFS ), ax );
   c = mix( c, mix( vec3( 0.36, 0.335, 0.31 ), vec3( 0.49, 0.415, 0.34 ), h ) * ( 0.36 + 1.28 * q.r ) * ( 0.6 + 0.4 * smoothstep( 0.12, 0.36, f ) ), rk * 0.9 * ( 1.0 - 0.6 * sh ) );   // (ledges of basalt, in shade at their foot)
   if ( fd > 0.0 ) {   // the terraces: level strips held by dry stone walls along the contours, a wall every 4 m of height, each strip in plots of its own crop (cane, bananas, stubble, the turned soil)
     float ty = p.y / 4.0 + ( mid.b - 0.5 ) * 0.9, ti = floor( ty ), tf = ty - ti, tu = ( ax > 0.5 ? p.z : p.x ) / 21.0 + fract( ti * 0.618 ) * 7.0 + ( mid.r - 0.5 ) * 0.8, fu = abs( fract( tu ) - 0.5 ), th = fract( sin( ti * 12.9898 + floor( tu ) * 78.233 ) * 43758.5453 );

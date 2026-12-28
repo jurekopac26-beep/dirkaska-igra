@@ -121,6 +121,20 @@ Osnova je krog 3 (`2c443bf77`). Spremenjeni sta `js/world-santoantao.js` in `js/
 - **Še šibko**: velika daljna pobočja (1500–2250 in 4700–4800 m) so še vedno precej enolična.
 - **Orodje**: `poti`, `potoki` in `njive` so izpeljani iz OSM z enkratno skripto; `tools/santoantao/build.py` jih še ne zapisuje, zato jih je treba ob novem zagonu orodja ohraniti.
 
+## Videz, krog 5: materiali od blizu (28. 12. 2026)
+
+Osnova je krog 4 (`c629c2248`). Spremenjen je samo `js/world-santoantao.js`; podatki proge, trki in lege predmetov so enaki, oglišč in klicev risanja ni nič več.
+
+- **Tlakovci**: tri vrste bazalta (gost modrikasto siv, preperel rjavkast, malo rdečkaste žlindre z luknjicami), vrh vsakega kamna je iz dveh ploskev. Prej so bili skoraj enobarvni.
+- **Podporni zidovi in zidci**: kamni imajo nagnjene ploskve, svetlo sive in oker zaplate lišajev; pobeljeni zidci imajo sledi umazanije. Zidovi v senci so podnevi sivo rjavi, prej turkizni (dodana je topla svetloba, odbita od tal; v dežju je ni).
+- **Skale**: temne sledi vode in svetli lišaji na navpičnih ploskvah; na višjih kakovostih še drobno zrno do 45 m od kamere.
+- **Hitrost**: tla in daljna pobočja na višjih kakovostih ne berejo več slik, ki na tistem mestu nimajo deleža, slike skale in grmov pa se berejo brez anizotropije. Razlika na posnetkih je v povprečju okoli 1 od 255.
+- **Ocene, ne meritve**: deleži vrst bazalta, količina in barva lišajev, sledi vode, toplina odbite svetlobe. Fotografij ni bilo. Ni dodano: mah ali trava med tlakovci (ni najdenega vira).
+- **NIZKA**, isti računalnik, stoječ avto, mediana petih izmenjav, `main` → zdaj: 475 m 101 → 99 ms, 1205 m 106 → 112 ms, 3000 m 112 → 106 ms, 3640 m 114 → 112 ms.
+- **VISOKA je počasnejša kot na `main`**, programski izris, mediana treh izmenjav, `main` → krog 4 → zdaj: 475 m 113 → 429 → 257 ms, 1205 m 129 → 513 → 292 ms, 3000 m 130 → 481 → 287 ms, 3640 m 131 → 467 → 272 ms. Zaostanek je že iz kroga 2 (v krogih 3 in 4 ni bil izmerjen); največ ga je v senčilnikih tal in daljnih pobočij. Na pravi grafični kartici ali telefonu ni merjeno.
+- **Pogledano**: podnevi in v dežju 150, 1300, 3640 in 4100 m, na NIZKI podnevi prva tri. Ni pogledano: mrak, noč in celotna proga.
+- **Še šibko**: kamni velikega podpornega zidu pri 1300 m so precej enakomerni; na NIZKI so na vrhu zidcev drobne črne pike (že v krogu 4).
+
 ## Tretja faza (23. 12. 2026)
 
 Vsa proga za avtom, posnetek na 50 m v obe smeri podnevi, pred popravki in po njih (200 parov); ponoči in v dežju devet mest (200, 640, 1300, 1660, 2450, 3640, 3800, 4650, 4900 m) v obe smeri. Os, širina in višina ceste ter črta za trke so enake (primerjava vseh polj proge pred popravkom in po njem).
