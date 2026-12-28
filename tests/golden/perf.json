@@ -46,7 +46,7 @@
   "maxCalls": 226,
   "kverts": 448,
   "maxKverts": 655,
-  "jsMs": 1.33
+  "jsMs": 2.12
  },
  "katu": {
   "calls": 150,
@@ -67,7 +67,7 @@
   "maxCalls": 233,
   "kverts": 436,
   "maxKverts": 575,
-  "jsMs": 3.94
+  "jsMs": 3.29
  },
  "chapman": {
   "calls": 160,
@@ -151,7 +151,7 @@
   "maxCalls": 235,
   "kverts": 460,
   "maxKverts": 525,
-  "jsMs": 3.23
+  "jsMs": 2.47
  },
  "sacalobra": {
   "calls": 221,
@@ -242,7 +242,7 @@
   "maxCalls": 213,
   "kverts": 521,
   "maxKverts": 629,
-  "jsMs": 2.11
+  "jsMs": 2.46
  },
  "sepang": {
   "calls": 165,
@@ -312,7 +312,7 @@
   "maxCalls": 178,
   "kverts": 411,
   "maxKverts": 531,
-  "jsMs": 2.27
+  "jsMs": 1.62
  },
  "ghoufi": {
   "calls": 134,
@@ -529,7 +529,7 @@
   "maxCalls": 149,
   "kverts": 287,
   "maxKverts": 343,
-  "jsMs": 1.69
+  "jsMs": 0.67
  },
  "dades": {
   "calls": 110,
