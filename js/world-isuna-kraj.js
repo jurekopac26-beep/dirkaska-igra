@@ -102,7 +102,7 @@ float hiV( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2
       float x = hiA / 0.82, i = floor( x ), e = fract( x ), l = hiY / max( 0.12, sqrt( 1.0 - hiN.y * hiN.y ) ), y = l / 2.4, k = floor( y );
       float q = hiH( vec2( i, k ) + hiS * 17.0 ), r = hiV( vec2( hiA * 2.1, l * 0.33 ) + hiS * 53.0 ), b = hiV( vec2( hiA * 0.35, l * 0.5 ) + hiS * 11.0 );
       hiC *= 0.8 + 0.2 * q + 0.16 * b;
-      hiC = mix( hiC, vec3( 0.4, 0.27, 0.19 ), smoothstep( 0.55, 0.95, r ) * ( 0.22 + 0.4 * hiS ) );
+      hiC = mix( hiC, vec3( 0.42, 0.33, 0.26 ), smoothstep( 0.55, 0.95, r ) * ( 0.12 + 0.2 * hiS ) );   // (28. 12. 2026: half as strong, browner)
       hiC *= 1.0 - 0.3 * hiF * ( 1.0 - smoothstep( 0.03, 0.09, e ) );
       hiC *= 1.0 - 0.24 * hiF * ( 1.0 - smoothstep( 0.01, 0.05, fract( y ) ) );
       hiC *= 1.0 + 0.17 * sin( hiA * 41.3 ) * ( 1.0 - smoothstep( 12.0, 34.0, vHiD ) );
@@ -230,11 +230,12 @@ float hiV( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2
     const along = L >= W, rL = along ? b.L : b.W, rD = along ? b.W : b.L, rh = 0.2 * rD + 0.25, sh = tint(ROOFS[Math.floor(r(6) * ROOFS.length)], 0.92 + 0.14 * r(7)), ra = along ? ang : ang + Math.PI / 2;
     roof(g, x, top + lf, z, rL, rD, rh, ra, sh, r(13), ev);
     // (28. 12. 2026) chillies drying on the sheet metal, in autumn like the fields and the river: several travel sources tell of it, none which houses, so which ones and how much is an estimate; taken in when it rains (chilliWet)
-    if (fl > 1 && r(14) < 0.6) { const c = Math.cos(ra), s = Math.sin(ra), nr = Math.min(5, Math.floor((rL - 1.6) / 1.7)), at = (a, q, sd) => { const o = sd * rD / 2 * (1 - q); return [x + a * c - o * s, top + lf + rh * q + 0.05, z + a * s + o * c]; };
+    // (on a green roof they read as bright red rust from the chase camera: fewer patches there, their colour half-way to the sheet's)
+    if (fl > 1 && r(14) < 0.6) { const green = sh[1] > sh[0] && sh[1] > sh[2], c = Math.cos(ra), s = Math.sin(ra), nr = Math.min(5, Math.floor((rL - 1.6) / 1.7)), at = (a, q, sd) => { const o = sd * rD / 2 * (1 - q); return [x + a * c - o * s, top + lf + rh * q + 0.05, z + a * s + o * c]; };
       kind(g, K.CHILLI);
-      for (const sd of [-1, 1]) for (let k = 0; k < nr; k++) { const j = (sd > 0 ? 40 : 20) + k * 3; if (r(j) < 0.3) continue;
+      for (const sd of [-1, 1]) for (let k = 0; k < nr; k++) { const j = (sd > 0 ? 40 : 20) + k * 3; if (r(j) < (green ? 0.6 : 0.3)) continue;
         const a0 = (k - nr / 2) * 1.7 + 0.1, a1 = a0 + 1.3 + 0.25 * r(j + 1), q0 = 0.12 + 0.12 * r(j + 2), q1 = 0.55 + 0.3 * r(j + 0.5);
-        const cc = r(j + 1.5) < 0.25 ? CHILLI2 : CHILLI, am = (a0 + a1) / 2, qm = (q0 + q1) / 2;   // (strewn by hand: small pieces, the edge thinner, the metal showing through)
+        const c0 = r(j + 1.5) < 0.25 ? CHILLI2 : CHILLI, cc = green ? c0.map((v, e) => (v + sh[e]) / 2) : c0, am = (a0 + a1) / 2, qm = (q0 + q1) / 2;   // (strewn by hand: small pieces, the edge thinner, the metal showing through)
         for (let n = 0; n < 64; n++) { const q = (m) => r(j + 0.017 * n + 0.31 * m + 0.003), f = q(1) * Math.PI * 2, w = Math.pow(q(2), 0.62), u = am + clamp(Math.cos(f) * 1.25, -1, 1) * w * (a1 - a0) / 2, v = qm + clamp(Math.sin(f) * 1.25, -1, 1) * w * (q1 - q0) / 2, t = q(3) * 6.3, z0 = (0.3 - 0.14 * w) * (0.8 + 0.5 * q(4)), sl = z0 / Math.hypot(rD / 2, rh);
           const c3 = [0, 2.1, 4.2].map((d) => { const o = at(u + Math.cos(t + d) * z0, v + Math.sin(t + d) * sl, sd); o[1] += 0.0006 * n; return o; }); g.triO(c3[0], c3[1], c3[2], tint(cc, 0.65 + 0.7 * q(5)), [x, top + lf - 20, z]); }
         st.chilli++; } }
