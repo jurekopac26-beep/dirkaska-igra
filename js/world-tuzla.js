@@ -32,25 +32,31 @@
   //      clumps in storeys), 2 an oak of the maquis (a short trunk, a round dark olive crown of clumps; squat: a bush); far from the road
   //      (k >= 3) plainer; the soft crowns of Drevesa A (docs/drevesa-a.md: API.aPuff, API.aTrunk), so their faces do not show as facets ----
   function tzTreeGeo(kind, far) {
-    const b = new API.AB(), R = rng(9031 + kind * 7 + (far ? 1 : 0)), { aPuff, aTrunk } = API;
+    const b = new API.AB(); if (!far) { tzOb = { fan: [], ring: [], puff: [], mid: new API.AB() }; tzOb.mid.P = b.P; }   // (mid: the plainer faces on the same vertices, for the trees far from the camera: tzSenceV)
+    const R = rng(9031 + kind * 7 + (far ? 1 : 0)), { aPuff, aTrunk } = API;
     if (kind === 0) {
       const BK = [0.42, 0.32, 0.25], P = [0.23, 0.36, 0.17];
       aTrunk(b, 0, -0.02, 0, 0.028, far ? 0.78 : 0.66, far ? 3 : 4, BK, far ? 0 : 0.02);
       if (!far) for (let k = 0; k < 3; k++) {   // the limbs: from the fork out to the crown's underside
+        if (!k) tzOb.mid.I.push(...b.I);
         const a = 0.5 + k * TAU / 3, c = Math.cos(a), s = Math.sin(a), r = 0.24, y0 = 0.6, y1 = 0.79, w = 0.013, inn = [c * r / 2, (y0 + y1) / 2, s * r / 2];
         const p = [b.v(-s * w, y0, c * w, -s, 0, c, BK), b.v(s * w, y0, -c * w, s, 0, -c, BK), b.v(0, y0 - 0.03, 0, -c, -0.5, -s, BK), b.v(c * r, y1, s * r, c, 0, s, BK)];
         b.t(p[0], p[1], p[3], inn); b.t(p[1], p[2], p[3], inn); b.t(p[2], p[0], p[3], inn);
       }
+      const SO = [[b.I.length, [0, 0.85, 0]]], SM = far ? null : [[tzOb.mid.I.length, [0, 0.85, 0]]];   // (the crown's solids: where each one's faces begin, a point inside it)
       tzDome(b, 0.8, far ? 0.44 : 0.4, 0.17, far ? 7 : 14, P, R);
       if (!far) for (let k = 0; k < 9; k++) {   // rounded lobes: seven over the dome's rim (no straight edge of it left), two on top
         const o = k < 7, a = o ? (k + 0.3 * R()) / 7 * TAU : k * 3.3, r = o ? 0.3 + R() * 0.05 : 0.12;
-        tzClump(b, Math.cos(a) * r, o ? 0.84 + R() * 0.02 : 0.9, Math.sin(a) * r, o ? 0.15 + R() * 0.03 : 0.17, 0.52, P, R, 0.62, 1.32);
+        const x = Math.cos(a) * r, y = o ? 0.84 + R() * 0.02 : 0.9, z = Math.sin(a) * r; SO.push([b.I.length, [x, y, z]]); SM.push([tzOb.mid.I.length, [x, y, z]]);
+        tzOb.ring.push([x, z, o ? 0.15 : 0.17]);
+        tzClump(b, x, y, z, o ? 0.15 + R() * 0.03 : 0.17, 0.52, P, R, 0.62, 1.32);
       }
+      if (!far) { tzSkrite(b, SO); tzSkrite(tzOb.mid, SM); }
     } else if (kind === 1) {
       const P = [0.28, 0.39, 0.18];
       aTrunk(b, 0, -0.02, 0, 0.022, 0.44, 3, [0.36, 0.3, 0.25], 0.018); aTrunk(b, 0, 0.4, 0, 0.018, 0.5, 3, [0.64, 0.42, 0.25]);
       if (far) { aPuff(b, 0.03, 0.84, 0, 0.18, 0.75, P, R, 0.3, 0.55, 1.3); aPuff(b, -0.05, 0.64, 0.02, 0.18, 0.55, P, R, 0.3, 0.5, 1.15); }
-      else {   // sixteen boughs up the trunk's top half, a golden angle apart, shorter towards the tip, a ragged tuft of needles on each, one on the tip
+      else { tzOb.mid.I.push(...b.I);   // sixteen boughs up the trunk's top half, a golden angle apart, shorter towards the tip, a ragged tuft of needles on each, one on the tip
         for (let k = 0; k < 16; k++) {
           const t = k / 15, a = 0.6 + k * 2.4, y = 0.5 + 0.41 * t + (R() - 0.5) * 0.04, d = (0.21 - 0.16 * t * t) * (0.65 + 0.5 * R()), c = Math.cos(a), s = Math.sin(a);
           tzBough(b, y - 0.05, c * d, y, s * d, 0.009, [0.5, 0.35, 0.23]);
@@ -60,11 +66,33 @@
       }
     } else {
       const P = [0.25, 0.31, 0.16];
-      if (!far) aTrunk(b, 0, -0.02, 0, 0.05, 0.36, 3, [0.33, 0.28, 0.23]);
+      if (!far) { aTrunk(b, 0, -0.02, 0, 0.05, 0.36, 3, [0.33, 0.28, 0.23]); tzOb.mid.I.push(...b.I); }
       if (far) aPuff(b, 0, 0.4, 0, 0.42, 1.06, P, R, 0.34, 0.5, 1.28);   // (down to the ground as the near one's low boughs: a crown on a bare stem stood on the hills like a mushroom)
-      else { tzClump(b, -0.05, 0.56, 0, 0.36, 0.8, P, R, 0.5, 1.28); aPuff(b, 0.22, 0.32, 0.14, 0.26, 0.85, P, R, 0.45, 0.5, 1.2, -0.4); aPuff(b, -0.14, 0.28, -0.24, 0.24, 0.85, P, R, 0.45, 0.5, 1.15, -0.4); }   // (the low ones to the ground: the kermes oak's bush branches from its foot)
+      else { tzClump(b, -0.05, 0.56, 0, 0.36, 0.8, P, R, 0.5, 1.28); const i0 = b.I.length; aPuff(b, 0.22, 0.32, 0.14, 0.26, 0.85, P, R, 0.45, 0.5, 1.2, -0.4); aPuff(b, -0.14, 0.28, -0.24, 0.24, 0.85, P, R, 0.45, 0.5, 1.15, -0.4);
+        tzOb.mid.I.push(...b.I.slice(i0)); tzOb.puff.push([-0.05, 0.56, 0, 0.36, 0.8], [0.22, 0.32, 0.14, 0.26, 0.85], [-0.14, 0.28, -0.24, 0.24, 0.85]); }   // (the low ones to the ground: the kermes oak's bush branches from its foot)
     }
-    return b.geometry();
+    const g = b.geometry(); if (!far) { API.ownRnd(() => tzBliz.push([g, tzSencaGeo(kind, tzOb), tzOb.mid.I])); tzOb = null; }
+    return g;
+  }
+  // the faces that no one can see left out (K1026): those of a crown's solids (SO: [its first index, a point it is seen whole from], to the end
+  // of b) that lie wholly inside another one of them, by ten points of each face. The picture stays the same
+  function tzSkrite(b, SO) {
+    const P = b.P, I = b.I, W = [[0.9, 0.05, 0.05], [0.05, 0.9, 0.05], [0.05, 0.05, 0.9], [0.48, 0.48, 0.04], [0.04, 0.48, 0.48], [0.48, 0.04, 0.48], [0.34, 0.33, 0.33], [0.66, 0.17, 0.17], [0.17, 0.66, 0.17], [0.17, 0.17, 0.66]];
+    const S = SO.map(([a, c], k) => ({ a, z: k + 1 < SO.length ? SO[k + 1][0] : I.length, c, r: 0 }));
+    for (const s of S) for (let q = s.a; q < s.z; q++) s.r = Math.max(s.r, Math.hypot(P[I[q] * 3] - s.c[0], P[I[q] * 3 + 1] - s.c[1], P[I[q] * 3 + 2] - s.c[2]));
+    const in1 = (s, p) => { const d = [p[0] - s.c[0], p[1] - s.c[1], p[2] - s.c[2]]; if (Math.hypot(...d) > s.r) return false;   // (from its middle through p: p is inside where the skin is further out)
+      for (let q = s.a; q < s.z; q += 3) { const v = [0, 1, 2].map(k => [P[I[q + k] * 3] - s.c[0], P[I[q + k] * 3 + 1] - s.c[1], P[I[q + k] * 3 + 2] - s.c[2]]);
+        const e = v[1].map((x, k) => x - v[0][k]), f = v[2].map((x, k) => x - v[0][k]), hx = d[1] * f[2] - d[2] * f[1], hy = d[2] * f[0] - d[0] * f[2], hz = d[0] * f[1] - d[1] * f[0], g = e[0] * hx + e[1] * hy + e[2] * hz; if (Math.abs(g) < 1e-12) continue;
+        const u = -(v[0][0] * hx + v[0][1] * hy + v[0][2] * hz) / g; if (u < 0 || u > 1) continue;
+        const kx = v[0][2] * e[1] - v[0][1] * e[2], ky = v[0][0] * e[2] - v[0][2] * e[0], kz = v[0][1] * e[0] - v[0][0] * e[1], w = (d[0] * kx + d[1] * ky + d[2] * kz) / g; if (w < 0 || u + w > 1) continue;
+        const t = (f[0] * kx + f[1] * ky + f[2] * kz) / g; if (t > 0) return t > 1.001; }
+      return false; };
+    const out = I.slice(0, S[0].a);
+    for (const s of S) for (let q = s.a; q < s.z; q += 3) {
+      const skrita = W.every(w => { const p = [0, 1, 2].map(k => P[I[q] * 3 + k] * w[0] + P[I[q + 1] * 3 + k] * w[1] + P[I[q + 2] * 3 + k] * w[2]); return S.some(o => o !== s && in1(o, p)); });
+      if (!skrita) out.push(I[q], I[q + 1], I[q + 2]);
+    }
+    b.I = out;
   }
   // a clump of leaves with a finer, ragged outline (an icosphere, 42 vertices, 80 faces; aPuff's shading, each vertex a little lighter or darker)
   let tzIco = null;
@@ -72,13 +100,15 @@
     if (!tzIco) {
       const G = new THREE.IcosahedronGeometry(1, 1).attributes.position, V = [], F = [], at = new Map();
       for (let k = 0; k < G.count; k++) { const v = [G.getX(k), G.getY(k), G.getZ(k)], q = v.map(x => Math.round(x * 1e3)).join(); if (!at.has(q)) { at.set(q, V.length); V.push(v); } F.push(at.get(q)); }
-      tzIco = { V, F };
+      const C = [], g0 = new THREE.IcosahedronGeometry(1, 0).attributes.position; for (let k = 0; k < g0.count; k++) C.push(at.get([g0.getX(k), g0.getY(k), g0.getZ(k)].map(x => Math.round(x * 1e3)).join()));   // (C: the same clump in 20 faces, on 12 of its vertices)
+      tzIco = { V, F, C };
     }
     const inn = [cx, cy, cz], id = tzIco.V.map(v => {
       const k = 0.84 + 0.32 * R(), t = v[1] * 0.5 + 0.5, m = (lo + (hi - lo) * t * t) * (0.86 + 0.28 * R()), ny = v[1] / sy + 0.25, l = Math.hypot(v[0], ny, v[2]) || 1;
       return b.v(cx + v[0] * r * k, cy + v[1] * r * sy * k, cz + v[2] * r * k, v[0] / l, ny / l, v[2] / l, [col[0] * m * (1 + 0.1 * t), col[1] * m, col[2] * m * (1 - 0.18 * t)]);
     });
     for (let k = 0; k < tzIco.F.length; k += 3) b.t(id[tzIco.F[k]], id[tzIco.F[k + 1]], id[tzIco.F[k + 2]], inn);
+    if (tzOb) for (let k = 0; k < tzIco.C.length; k += 3) tzOb.mid.t(id[tzIco.C[k]], id[tzIco.C[k + 1]], id[tzIco.C[k + 2]], inn);
   }
   // a bough from the trunk (0, y0, 0) out to (x, y, z), w half its thickness at the trunk
   function tzBough(b, y0, x, y, z, w, col) {
@@ -86,26 +116,79 @@
     const p = [b.v(-s * w, y0, c * w, -s, 0.3, c, col), b.v(s * w, y0, -c * w, s, 0.3, -c, col), b.v(0, y0 - w * 1.6, 0, 0, -1, 0, col), b.v(x, y, z, c, 0, s, col)];
     b.t(p[0], p[1], p[3], inn); b.t(p[1], p[2], p[3], inn); b.t(p[2], p[0], p[3], inn);
   }
-  // a tuft of needles: a shallow cushion of radius r and height h with n uneven points round it (4n faces), lit on top, dark in the notches and underneath (the notches shallow: from the chase camera deep ones read as a big maple leaf)
+  // a tuft of needles: a shallow cushion of radius r and height h with n uneven points round it (3n faces), lit on top, dark in the notches and underneath (the notches shallow: from the chase camera deep ones read as a big maple leaf)
   function tzTuft(b, cx, cy, cz, r, h, n, col, R, lit) {
-    const sh = (k, t) => [col[0] * k * lit * (1 + 0.1 * t), col[1] * k * lit, col[2] * k * lit * (1 - 0.18 * t)], up = [], un = [], inn = [cx, cy + h * 0.2, cz], a0 = R() * TAU;
+    const sh = (k, t) => [col[0] * k * lit * (1 + 0.1 * t), col[1] * k * lit, col[2] * k * lit * (1 - 0.18 * t)], up = [], un = [], P6 = [], inn = [cx, cy + h * 0.2, cz], a0 = R() * TAU;
     for (let k = 0; k < 2 * n; k++) {
       const a = a0 + (k + (R() - 0.5) * 0.5) / (2 * n) * TAU, c = Math.cos(a), s = Math.sin(a), out = !(k & 1), q = r * (out ? 0.86 + 0.3 * R() : 0.72 + 0.16 * R()), y = cy + h * (out ? R() * 0.9 - 0.7 : 0.35);
-      up.push(b.v(cx + c * q, y, cz + s * q, c * 0.7, 0.71, s * 0.7, sh(out ? 0.98 : 0.8, 0.5))); un.push(b.v(cx + c * q, y, cz + s * q, c * 0.5, -0.86, s * 0.5, sh(0.5, 0)));
+      if (out) P6.push([cx + c * q, y + h * 0.4, cz + s * q]);
+      up.push(b.v(cx + c * q, y, cz + s * q, c * 0.7, 0.71, s * 0.7, sh(out ? 0.98 : 0.8, 0.5))); if (out) un.push(b.v(cx + c * q, y, cz + s * q, c * 0.5, -0.86, s * 0.5, sh(0.5, 0)));
     }
+    if (tzOb) tzOb.fan.push(P6);
     const top = b.v(cx, cy + h, cz, 0, 1, 0, sh(1.28, 1)), bot = b.v(cx, cy - h * 0.3, cz, 0, -1, 0, sh(0.4, 0));
-    for (let k = 0; k < 2 * n; k++) { const j = (k + 1) % (2 * n); b.t(up[k], up[j], top, inn); b.t(un[k], un[j], bot, inn); }
+    for (let k = 0; k < 2 * n; k++) b.t(up[k], up[(k + 1) % (2 * n)], top, inn);
+    for (let k = 0; k < n; k++) b.t(un[k], un[(k + 1) % n], bot, inn);   // (the dark underside from point to point: its notches, all but the same dark, cost as much again)
+    if (tzOb) { const M = tzOb.mid; for (let k = 0; k < n; k++) M.t(up[2 * k], up[(2 * k + 2) % (2 * n)], top, inn); for (let k = 1; k + 1 < n; k++) M.t(un[0], un[k], un[k + 1], [cx, cy + h, cz]); }
   }
   // the umbrella pine's crown: a flat dome of radius r and height h over its rim at y, n round, its rim wavy; the underside a shallow dark cone
   function tzDome(b, y, r, h, n, col, R) {
-    const sh = (k, t) => [col[0] * k * (1 + 0.1 * t), col[1] * k, col[2] * k * (1 - 0.18 * t)], rim = [], mid = [], und = [], inn = [0, y + h * 0.3, 0];
+    const sh = (k, t) => [col[0] * k * (1 + 0.1 * t), col[1] * k, col[2] * k * (1 - 0.18 * t)], rim = [], mid = [], und = [], RIM = [], inn = [0, y + h * 0.3, 0];
     for (let k = 0; k < n; k++) {
       const a = k / n * TAU, c = Math.cos(a), s = Math.sin(a), q = r * (0.9 + 0.2 * R()), m = r * (0.56 + 0.12 * R()), dy = h * (R() - 0.5) * 0.3;
+      RIM.push([c * q, y + dy, s * q]);
       rim.push(b.v(c * q, y + dy, s * q, c * 0.86, 0.5, s * 0.86, sh(0.74, 0.3))); mid.push(b.v(c * m, y + h * 0.76 + dy, s * m, c * 0.42, 0.9, s * 0.42, sh(1.12, 0.8)));
       und.push(b.v(c * q, y + dy, s * q, c * 0.4, -0.9, s * 0.4, sh(0.46, 0)));
     }
+    if (tzOb) tzOb.rim = RIM;
     const top = b.v(0, y + h, 0, 0, 1, 0, sh(1.24, 1)), bot = b.v(0, y - h * 0.25, 0, 0, -1, 0, sh(0.4, 0));
-    for (let k = 0; k < n; k++) { const j = (k + 1) % n; b.t(rim[k], rim[j], mid[j], inn); b.t(rim[k], mid[j], mid[k], inn); b.t(mid[k], mid[j], top, inn); b.t(und[k], und[j], bot, inn); }
+    for (let k = 0; k < n; k++) { const j = (k + 1) % n; b.t(rim[k], rim[j], mid[j], inn); b.t(rim[k], mid[j], mid[k], inn); b.t(mid[k], mid[j], top, inn); b.t(und[k], und[j], bot, inn); if (tzOb) { const M = tzOb.mid; M.t(rim[k], rim[j], top, inn); M.t(und[k], und[j], bot, inn); } }
+  }
+  /* what the near trees cost (K1026), each up to 550 faces, drawn twice (the picture, the shadow map) and as far as the eye sees:
+     - their shadows are cast by a plain shape in place of the tree itself, with the same outline from the same draws (tzOb, noted down as the
+       tree is made): the umbrella pine's crown one flat lens round its dome and lobes, every tuft of needles a six-pointed leaf, the oak round
+       puffs; the same trunk; one layer of faces to the sun. Drawn into the shadow map alone, beside NIZKA's (out.shadowLo, js/render.js);
+     - the trees that stand over TZ_ROB m from the road (the camera never comes closer), and a whole tile that begins over TZ_MID m from the
+       camera, draw the plainer faces (tzOb.mid) on the same vertices: the same crowns, the lobes of 20 faces in place of 80, a leaf's
+       notches filled in.
+     NIZKA has its own shadow copies, keeps them and the trees as they are. */
+  const TZ_MID = 90, TZ_ROB = 50, _c = new THREE.Vector3();
+  let tzOb = null, tzPot = null; const tzBliz = [];   // (tzPot: the track, for tzSenceV)
+  function tzSencaGeo(kind, O) {
+    const b = new API.AB(), K = [0, 0, 0], v = (p) => b.v(p[0], p[1], p[2], 0, 1, 0, K);
+    if (kind === 0) API.aTrunk(b, 0, -0.02, 0, 0.028, 0.84, 3, K, 0.012); else if (kind === 1) API.aTrunk(b, 0, -0.02, 0, 0.022, 0.92, 3, K, 0.012); else API.aTrunk(b, 0, -0.02, 0, 0.05, 0.36, 3, K);
+    for (const L of O.fan) { const id = L.map(v); for (let k = 1; k + 1 < id.length; k++) b.I.push(id[0], id[k], id[k + 1], id[0], id[k + 1], id[k]); }   // (a flat leaf: both its sides)
+    if (O.rim) { const n = 28, id = [], up = v([0, 0.98, 0]), un = v([0, 0.76, 0]), c0 = [0, 0.84, 0];   // the crown from above: the furthest of the dome's rim and the lobes, n round
+      for (let k = 0; k < n; k++) { const a = k / n * TAU, c = Math.cos(a), s = Math.sin(a), q = O.rim[k >> 1]; let r = Math.hypot(q[0], q[2]);
+        for (const [x, z, l] of O.ring) { const d = x * c + z * s, h = l * l - x * x - z * z + d * d; if (d > 0 && h > 0) r = Math.max(r, d + Math.sqrt(h)); }
+        id.push(v([c * r, 0.84, s * r])); }
+      for (let k = 0; k < n; k++) { b.t(id[k], id[(k + 1) % n], up, c0); b.t(id[k], id[(k + 1) % n], un, c0); } }
+    for (const q of O.puff) API.aPuff(b, ...q, K, () => 0.5, 0, 1, 1);
+    const g = b.geometry(), G = new THREE.BufferGeometry(); G.setAttribute('position', g.attributes.position); G.setIndex(g.index); return G;
+  }
+  function tzSence(out) {   // (World hands the list of the stand-ins out only after this builder, finish() in js/world.js: ours are added the moment it does)
+    Object.defineProperty(out, 'shadowLo', { configurable: true, enumerable: true, get: () => undefined,
+      set(L) { Object.defineProperty(out, 'shadowLo', { configurable: true, enumerable: true, writable: true, value: L }); if (L) tzSenceV(out.root, L); } });
+  }
+  function tzSenceV(root, L) {
+    const has = new Set(L.map(e => e[1])), at = new Map(tzBliz.map((e) => [e[0].attributes.position, e])), all = []; tzBliz.length = 0; const T = tzPot || API.T; tzPot = null;
+    root.traverse(o => { if (o.isInstancedMesh && o.castShadow && !has.has(o) && at.has(o.geometry.attributes.position)) all.push(o); });
+    if (all.length) API.ownRnd(() => { const mat = new THREE.MeshBasicMaterial(), IX = new Map(), P = new THREE.Vector3();
+      for (const o of all) { const e = at.get(o.geometry.attributes.position), s = e[1], g = new THREE.BufferGeometry(); g.setAttribute('position', s.attributes.position); g.setIndex(s.index); g.boundingSphere = o.geometry.boundingSphere;
+        const m = new THREE.InstancedMesh(g, mat, o.count); m.instanceMatrix = o.instanceMatrix; m.position.copy(o.position); m.updateMatrix(); m.matrixAutoUpdate = false; m.frustumCulled = m.castShadow = true; m.receiveShadow = m.visible = false;
+        o.castShadow = false; o.parent.add(m); L.push([m, o]);
+        const n = e[0].index.count, S = o.geometry.boundingSphere; let ix = IX.get(e); if (!ix) IX.set(e, ix = new THREE.BufferAttribute(Uint16Array.from([...e[0].index.array, ...e[2]]), 1));
+        o.geometry.setIndex(ix); const nn = tzLoci(o, T); o.geometry.setDrawRange(nn ? 0 : n, nn ? n : e[2].length);
+        if (nn && nn < o.count) { const h = new THREE.BufferGeometry(), k = o.count - nn; for (const a in o.geometry.attributes) h.setAttribute(a, o.geometry.attributes[a]); h.setIndex(ix); h.setDrawRange(n, e[2].length); h.boundingSphere = S;
+          const d = new THREE.InstancedMesh(h, o.material, k); d.instanceMatrix.array.set(o.instanceMatrix.array.subarray(nn * 16)); if (o.instanceColor) d.instanceColor = new THREE.InstancedBufferAttribute(o.instanceColor.array.slice(nn * 3), 3);
+          d.matrixAutoUpdate = false; d.frustumCulled = d.receiveShadow = true; d.castShadow = false; d.name = 'drevje dlje'; o.add(d); o.count = nn; }   // (the tile's child: seen when the tile is)
+        if (!nn) continue;
+        o.onBeforeRender = (r, sc, cam, G) => { const far = P.setFromMatrixPosition(cam.matrixWorld).distanceTo(_c.copy(S.center).add(o.position)) - S.radius > TZ_MID; G.setDrawRange(far ? n : 0, far ? e[2].length : n); }; } });
+  }
+  function tzLoci(o, T) {   // puts the tile's trees near the road first, returns how many they are
+    const M = o.instanceMatrix.array, C = o.instanceColor && o.instanceColor.array, A = [], B = [], x0 = o.position.x, z0 = o.position.z, R2 = TZ_ROB * TZ_ROB;
+    for (let k = 0; k < o.count; k++) { const x = M[k * 16 + 12] + x0, z = M[k * 16 + 14] + z0; let near = false; for (let i = 0; i < T.N && !near; i += 4) near = (T.px[i] - x) ** 2 + (T.pz[i] - z) ** 2 < R2; (near ? A : B).push(k); }
+    const O = A.concat(B), M0 = M.slice(), C0 = C && C.slice(); O.forEach((k, t) => { M.set(M0.subarray(k * 16, k * 16 + 16), t * 16); if (C) C.set(C0.subarray(k * 3, k * 3 + 3), t * 3); });
+    return A.length;
   }
   // on the land cover (0 the dry grass, 1 the groves, 2 the maquis, 3 the car parks and the town): the groves red pines in blocks of their
   // own (the noise), umbrella pines and oaks among them; the maquis bushes, a pine here and there; lone umbrella pines, pines and oaks on the
@@ -337,6 +420,7 @@
         {
           float dE = min(vTzRd.x, vTzRd.y - vTzRd.x), dX = abs(vTzRd.x - 0.5 * vTzRd.y), dS = vTzRd.z, dW = max(0.0, 1.0 - 0.67 * vTzRd.w);   // (to the nearer edge, from the middle, along, how worn)
           float dAx = fwidth(vTzRd.x), dAs = fwidth(vTzRd.z), dNr = 1.0 - smoothstep(0.1, 0.35, max(dAx, dAs));
+          if (dW > 0.0) {   // (a road not worn at all is left as it is)
           float n1 = tzNoise(vTzRw * 0.09 + 41.0), n2 = tzNoise(vTzRw * 0.6 + 7.0), n3 = tzNoise(vTzRw * 2.7);
           float crumb = (0.05 + 0.25 * n2 * n3 * 1.6) * dNr;
           if (vTzRd.w < 0.5 && dE < crumb) discard;
@@ -352,6 +436,7 @@
           float dust = max((1.0 - smoothstep(0.05, 0.95, dE + (n2 - 0.5) * 0.9)) * (0.55 + 0.45 * n3), 0.42 * (1.0 - path) * smoothstep(0.35, 0.8, n1 * 0.55 + n2 * 0.45));
           diffuseColor.rgb *= mix(vec3(1.0), rC, dW) * (1.0 - 0.07 * path * dW);
           diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)) * vec3(1.62, 1.36, 0.92), clamp(dust, 0.0, 1.0) * 0.55 * dW);   // (dust the hills' own straw brown)
+          }
         }`);
     };
     mat.customProgramCacheKey = () => 'tzRoad';
@@ -659,7 +744,7 @@
     tzVeg(o, st);   // (after the buildings: they and the roads are kept clear already, tzKeep)
     const F = API.T.def.far;
     if (F && API.rsFar) { out.dyn.far = API.rsFar(root, F, 'summer', 6, tzFarCol(F)); st.far = 1; }   // (World.update: no car, back where it was built)
-    tzLate = [o, st];
+    tzLate = [o, st]; tzPot = o.T;
     return st;
   }
   let tzLate = null;   // (what tzSoftRob needs once every other file's `extra` has run: World.ext.tuzla, below)
@@ -687,7 +772,8 @@
           for (let v = 0; v < 6; v++) { const r = role[v], inner = r === 0 || r === 3, e = env(k - a + (r > 1 ? 1 : 0)); A.set([C.getX(q + v), C.getY(q + v), C.getZ(q + v), inner === dust ? 0.8 * e : 0], (q + v) * 4); } }
         a = b;
       }
-      m.geometry.setAttribute('color', new THREE.BufferAttribute(A, 4)); m.material = mat; m.castShadow = false;
+      const I = []; for (let v = 0; v < n; v += 3) if (A[v * 4 + 3] || A[v * 4 + 7] || A[v * 4 + 11]) I.push(v, v + 1, v + 2);   // (a face clear at all three corners: not drawn)
+      m.geometry.setIndex(I); m.geometry.setAttribute('color', new THREE.BufferAttribute(A, 4)); m.material = mat; m.castShadow = false;
     }
     st.softRob = want / 6;
   }
@@ -715,9 +801,12 @@
     // the marks of a car that ran wide: one per 110 m and side at most, a shallow arc out from the track's edge and back (s along, sd the side, di from the inner edge, aw the pixel)
     'float tzMark(float s, float sd, float di, float aw, float fk) {',
     '  float sb = s + fk * 47.0, b = floor(sb / 110.0), u = sb - b * 110.0; vec2 hs = vec2(b * 3.17 + sd * 41.0 + fk * 7.0, b * 1.31 + 5.0 + fk * 3.0);',
+    '  if (tzHash(hs) > 0.62) return 0.0;',   // (no mark on this length: the rest, four hashes and a noise twice in every pixel of the sheet, only where one lies)
     '  float len = 40.0 + 45.0 * tzHash(hs + 19.7), t = (u - (110.0 - len) * tzHash(hs + 43.1)) / len, amp = len * (0.03 + 0.05 * tzHash(hs + 71.3));',
+    '  if (t <= 0.0 || t >= 1.0) return 0.0;',
     '  float dd = abs(abs(di - (amp * 4.0 * t * (1.0 - t) - 0.5)) - 0.8);   // (the two wheels 1.6 m apart)',
-    '  return step(tzHash(hs), 0.62) * step(0.0, t) * step(t, 1.0) * smoothstep(0.0, 0.08, t) * (1.0 - smoothstep(0.7, 1.0, t)) * tzLine(dd, 0.11, aw) * (0.5 + 0.5 * tzNoise(vec2(u * 0.9, b * 13.0 + fk * 5.0)));',
+    '  if (dd >= 0.11 + 0.5 * max(aw, 1e-4)) return 0.0;',   // (tzLine is 0 there)
+    '  return smoothstep(0.0, 0.08, t) * (1.0 - smoothstep(0.7, 1.0, t)) * tzLine(dd, 0.11, aw) * (0.5 + 0.5 * tzNoise(vec2(u * 0.9, b * 13.0 + fk * 5.0)));',
     '}'].join('\n');
   /* the painted strips: Sentinel-2 L2A (5. and 13. 9. 2024, 11. and 14. 8. 2025, 6. 8. 2026; 10 m pixels) shows blue along the outside of
      these run-offs in all five pictures (blue over red 1.1-1.5, on bare asphalt 0.8) and no green on any (1.3 m of green paint would show:
@@ -935,5 +1024,8 @@
       } },
   });
   World.keep('NR', 'tuzla');   // (its grids kept between its builds; World.build frees the others')
-  World.ext.tuzla = (scene, tex, opts) => API.extThen(World.ext.rbring(scene, tex, opts), (o) => { if (tzLate) tzSoftRob(tzLate[0], tzLate[1]); tzLate = null; return o; });   // (the shared builder: js/world-rbring.js; then the soft edges)
+  /* the ground is drawn after the other solid things (K1026): its shader is over half the frame, and drawn before the trees, the roads and the
+     stands it was worked out for every pixel they then cover. The same picture; under every see-through layer still (those come after all solid ones) */
+  function tzTlaZadnja(root) { root.traverse(o => { if (o.isMesh && [].concat(o.material).some(m => m.customProgramCacheKey && String(m.customProgramCacheKey()).includes('tzGroundN'))) o.renderOrder = 0.2; }); }
+  World.ext.tuzla = (scene, tex, opts) => API.extThen(World.ext.rbring(scene, tex, opts), (o) => { if (tzLate) tzSoftRob(tzLate[0], tzLate[1]); tzLate = null; tzSence(o); tzTlaZadnja(o.root); return o; });   // (the shared builder: js/world-rbring.js; then the soft edges, the trees' shadows, the ground's turn)
 })();
