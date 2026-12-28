@@ -455,27 +455,50 @@
   // its edge towards the grass and its ends: not a fade between two rows of corners (a straight smear) but broken up by noise, tufts and stones
   // (the two noises RAKED has already: a noise more in every pixel of the bed cost NIZKA a twentieth of its frame)
   const FRAY = ' float n = 0.62 * nA + 0.38 * nB; diffuseColor.a = smoothstep(n * 0.7, n * 0.7 + 0.3, diffuseColor.a); }';
-  // SNOWED: the same bed under the few cm of snow of a Skåne winter (SMHI): the harrow's furrows and passes still show as a soft relief, the
+  // In winter the same bed under the few cm of snow of a Skåne winter (SMHI): the harrow's furrows and passes still show as a soft relief, the
   // wind has blown it thin in long patches where the stones come through, the cars' ruts lie dark, and by the asphalt it is grey with dirt.
   // It was a large white area with nothing on it
-  const SNOWED = RAKED.slice(0, RAKED.indexOf(' diffuseColor.rgb *=')).replace('k = mix(k, 0.66 + 0.1 * nB, rut)', 'k = mix(k, 0.92, rut)')
-    + ' float thin = smoothstep(0.5, 0.8, 0.7 * kgN(vec2(s * 0.05, d * 0.3) + 50.0) + 0.3 * kgN(vec2(s * 0.3, d * 0.9) + 11.0));'
-    + ' float bare = 0.0; if (thin + rut + ed > 0.004) { float st = 0.55 * kgN(vKg * 3.1) + 0.45 * nB; bare = clamp(thin * smoothstep(0.42 - 0.12 * fur, 0.72, st) * 0.6 + rut * (0.35 + 0.4 * st) + ed * (0.15 + 0.45 * smoothstep(0.35, 0.7, st)), 0.0, 0.8); }'
-    + ' float in1 = smoothstep(0.1, 1.0, diffuseColor.a); diffuseColor.rgb *= mix(1.0, k, in1) * mix(vec3(1.0), vec3(0.56, 0.53, 0.49), bare * in1); }';
-  function raked(mat, winter) {
+  // Drawn once into the bed's own picture, which runs along it (its uv: runoffs), not worked out in every pixel: that cost NIZKA up to 7 % of its
+  // frame, and even two more reads of a ready picture 4 %; so it costs what plain snow does. snow: the snow's own picture (js/world-kagerod.js
+  // kgSnowPic, 8 m), its lumps and grain under it all. 0.8: room for the lighter ridges (put back by the material's colour, kgWinterAfter)
+  const PL = 276, PD = 21.6;   // the picture's metres along the track (six places of 46 m for a pair of ruts) and from the asphalt's edge
+  let snowed = null;
+  LK.snowedBed = (snow) => {
+    if (snowed) return snowed;
+    const W = 2048, H = 256, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), ss = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+    for (let x = 0; x < W; x += 64) for (let y = 0; y < H; y += 96) g.drawImage(snow, x, y, 64, 96);
+    const img = g.getImageData(0, 0, W, H), px = img.data;
+    // value noise, n cells along the picture (seamless), f cells per metre across
+    const noise = (n, f, c) => (s, d) => { const x = s * n / PL, y = d * f, i = Math.floor(x), j = Math.floor(y), u = ss(0, 1, x - i), v = ss(0, 1, y - j), i0 = i % n + 1009 * c, i1 = (i + 1) % n + 1009 * c, a = hash(i0, j), b = hash(i0, j + 1); return (a + (hash(i1, j) - a) * u) * (1 - v) + (b + (hash(i1, j + 1) - b) * u) * v; };
+    const slow = noise(19, 0, 1), fine = noise(248, 0.7, 2), len = noise(83, 1.1, 3), shade = noise(17, 0.22, 4), big = noise(221, 0.8, 5), st1 = noise(856, 3.1, 6), st2 = noise(1380, 5, 7), th1 = noise(14, 0.3, 8), th2 = noise(83, 0.9, 9);
+    for (let x = 0; x < W; x++) {
+      const s = (x + 0.5) / W * PL, sw = 0.35 * (slow(s, 0) - 0.5), c = Math.floor(s / 46), u = s - c * 46 - 3, L = 16 + 20 * hash(c, 5), sl = 0.16 + 0.3 * hash(c, 9), on = c % 3 < 2 ? ss(0, 1.5, u) * (1 - ss(L - 4, L, u)) : 0;
+      for (let y = 0; y < H; y++) {
+        const d = (y + 0.5) / H * PD, dw = d + sw + 0.07 * (fine(s, d) - 0.5), pass = dw / 2.7, pe = Math.abs(pass + 0.5 - Math.floor(pass + 0.5) - 0.5) * 2.7;
+        const fur = Math.sin(dw * 18.48) * (0.15 + 0.85 * len(s, d)), a = Math.abs(Math.abs(d - u * sl + 0.004 * u * u) - 0.78), rut = on * (1 - ss(0.1, 0.23, a)), berm = on * ss(0.14, 0.24, a) * (1 - ss(0.3, 0.49, a));
+        const k = (0.95 + 0.1 * hash(Math.floor(pass), 3)) * (1 + 0.075 * fur) * (1 - 0.07 * (1 - ss(0.08, 0.23, pe))) * (0.9 + 0.2 * shade(s, d));
+        const ed = 1 - ss(0.15, 1.5, d + 0.7 * (big(s, d) - 0.5)), st = 0.55 * st1(s, d) + 0.45 * st2(s, d), thin = ss(0.5, 0.8, 0.7 * th1(s, d) + 0.3 * th2(s, d));
+        const bare = Math.min(0.8, thin * ss(0.42 - 0.12 * fur, 0.72, st) * 0.6 + rut * (0.35 + 0.4 * st) + ed * (0.15 + 0.45 * ss(0.35, 0.7, st))), q = 0.8 * (k + (0.92 - k) * rut) * (1 + 0.12 * berm), i = (y * W + x) * 4;
+        px[i] *= q * (1 - 0.44 * bare); px[i + 1] *= q * (1 - 0.47 * bare); px[i + 2] *= q * (1 - 0.51 * bare);
+      }
+    }
+    g.putImageData(img, 0, 0); snowed = new THREE.CanvasTexture(cv); snowed.wrapS = THREE.RepeatWrapping; snowed.flipY = false; return snowed;
+  };
+  function raked(mat) {
     mat.onBeforeCompile = (sh) => {
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 kgr; varying vec2 vKr; varying vec2 vKg;').replace('#include <project_vertex>', '#include <project_vertex>\nvKr = kgr; vKg = (modelMatrix * vec4(transformed, 1.0)).xz;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vKr; varying vec2 vKg;' + NOISE).replace('#include <color_fragment>', '#include <color_fragment>' + (winter ? SNOWED : RAKED.slice(0, -2) + FRAY));
+      const VAR = '\nvarying vec2 vKr; varying vec2 vKg;';
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 kgr;' + VAR).replace('#include <project_vertex>', '#include <project_vertex>\nvKr = kgr; vKg = (modelMatrix * vec4(transformed, 1.0)).xz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>' + VAR + NOISE).replace('#include <color_fragment>', '#include <color_fragment>' + RAKED.slice(0, -2) + FRAY);
     };
-    mat.customProgramCacheKey = () => (winter ? 'kgsneg3' : 'kgrake4');
+    mat.customProgramCacheKey = () => 'kgrake4';
   }
   function runoffs({ root, tex, out }, patch, ease, st) {
     const T = A.T, N = T.n || T.px.length, old = root.children.filter(m => m.isMesh && m.material && m.material.map === tex.sand);
     if (!old.length) return;
     for (const m of old) { root.remove(m); m.geometry.dispose(); }
     const winter = !!LK.winter, map = winter ? tex.sand : gravelTex(); if (!winter && out && out.ownTex) out.ownTex.push(map);
-    const mat = new THREE.MeshLambertMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); raked(mat, winter);
-    const U = winter ? 8 : 3.2, CH = 128, TINT = winter ? [0.84, 0.84, 0.84] : [1.08, 1.06, 1.01], w = T.def.halfWidth || T.w;
+    const mat = new THREE.MeshLambertMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); if (!winter) raked(mat);
+    const U = 3.2, CH = 128, TINT = winter ? [0.84, 0.84, 0.84] : [1.08, 1.06, 1.01], w = T.def.halfWidth || T.w;
     for (const side of [-1, 1]) {
       const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl, kerb = i => T.curb[i] && (side * T.k[i] > 0 || Math.abs(T.k[i]) > 1 / 70), to = new Float64Array(N).fill(1e9);   // (how far along to the bed's nearer end, m)
       for (let p = 0; p < 2; p++) for (let k = 0; k < N * 2; k++) { const i = p ? N - 1 - k % N : k % N, h = p ? (i + 1) % N : (i + N - 1) % N; to[i] = !flag[i] ? 0 : Math.min(to[i], to[h] + T.ds); }
@@ -487,14 +510,14 @@
         for (const [f, e, al] of [[0, 0, 1], [0.3, 0, 1], [0.6, 0, 1], [1, -1.5, 1], [1, -0.7, 0.8], [1, 0, 0]]) {
           d = Math.max(d, D * f + (f === 1 ? e - 0.9 * patch(i * T.ds * 3.1 + side * 700, 40) : 0)); const q = side * (a0 + d), x = T.px[i] + T.nx[i] * q, z = T.pz[i] + T.nz[i] * q;
           const s = 0.93 + 0.14 * patch(x * 0.7, z * 0.7) + 0.08 * (patch(x * 2.3 + 60, z * 2.3) - 0.5), end = ease(to[i] - 0.35 * d - 2.6 * patch(x * 4, z * 4), 2.2);
-          row.push([x, T.hy[i] + 0.03, z]); cols.push([TINT[0] * s, TINT[1] * s, TINT[2] * s, al * end]); uvs.push([x / U, -z / U]); al2.push([k * T.ds + (side > 0 ? 0 : 4600), a0 - w + d]);   // (from the asphalt's edge, not the kerb's: the furrows run on past a kerb's end)
+          row.push([x, T.hy[i] + 0.03, z]); cols.push([TINT[0] * s, TINT[1] * s, TINT[2] * s, al * end]); uvs.push([x / U, -z / U]); al2.push([k * T.ds + (side > 0 ? 0 : 4600), a0 - w + d]); if (winter) uvs[uvs.length - 1] = [al2[al2.length - 1][0] / PL, al2[al2.length - 1][1] / PD];   // (from the asphalt's edge, not the kerb's: the furrows run on past a kerb's end)
         }
         if (side < 0) { al2.reverse(); row.reverse(); cols.reverse(); uvs.reverse(); }
         const r = rb.row(row, cols, uvs); if (prev) rb.link(pi, r, 0, 5); const kr = al2.flat(); rb.kgr.push(...kr); prev = [row, cols, uvs, kr]; pi = r;
       }
       if (rb) put(rb);
     }
-    function put(rb) { if (rb.empty) return; const g = rb.geometry(); if (winter) g.attributes.color.noSeason = true; g.setAttribute('kgr', new THREE.Float32BufferAttribute(rb.kgr, 2));   // (winter: grey already. Render.js's season whitened only the points under a threshold of lightness: a few left alone glowed as a pale blue spot in the snow)
+    function put(rb) { if (rb.empty) return; const g = rb.geometry(); if (winter) g.attributes.color.noSeason = true; else g.setAttribute('kgr', new THREE.Float32BufferAttribute(rb.kgr, 2));   // (winter: grey already. Render.js's season whitened only the points under a threshold of lightness: a few left alone glowed as a pale blue spot in the snow)
       const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'runoff-gravel'; m.renderOrder = -1; root.add(m); st.runoff = (st.runoff || 0) + 1; }
   }
 })();

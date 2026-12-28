@@ -447,9 +447,9 @@
     const done = new Set();
     out.root.traverse(o => { for (const m of o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []) {
       if (done.has(m) || !m.map || m.map !== tex.sand) continue; done.add(m);
-      const t = snowAs(m.map);
+      const bed = o.name === 'runoff-gravel', t = bed ? API.rbLook.kagerod.snowedBed(kgSnowPic().image).clone() : snowAs(m.map); if (bed) { t.needsUpdate = true; t.anisotropy = m.map.anisotropy; out.ownTex.push(t); }   // (the run-offs' own: furrows, ruts, stones through the snow)
       const ca = o.geometry && o.geometry.attributes.color, r = ca ? ca.getX(0) : 1, g = ca ? ca.getY(0) : 1, b = ca ? ca.getZ(0) : 1;   // (the run-offs' beige vertex colours made white again: the snow over the gravel)
-      m.map = t; if (o.name === 'runoff-gravel') m.color.setRGB(0.88 / 0.84, 0.9 / 0.84, 0.928 / 0.84); else m.color.setRGB(0.96 / Math.max(0.5, r), 0.97 / Math.max(0.5, g), 1.0 / Math.max(0.5, b));   // (the run-offs in the verges' own tone: a lighter one showed their ends as a straight line across the snow)
+      m.map = t; if (bed) m.color.setRGB(0.88 / 0.84 / 0.8, 0.9 / 0.84 / 0.8, 0.928 / 0.84 / 0.8); else m.color.setRGB(0.96 / Math.max(0.5, r), 0.97 / Math.max(0.5, g), 1.0 / Math.max(0.5, b));   // (the run-offs in the verges' own tone: a lighter one showed their ends as a straight line across the snow)
       m.needsUpdate = true; } });
     // the flags keep their dyes: the season's snow turned the Swedish yellow cross pale, and the low sun burnt it white
     out.root.traverse(o => { if (o.name === 'flags' && o.geometry && o.geometry.attributes.color) o.geometry.attributes.color.noSeason = true; });
