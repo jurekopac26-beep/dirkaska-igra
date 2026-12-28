@@ -299,7 +299,7 @@ Samo narisano, v `js/world-tapini.js`; trasa, višine, širine, fizika in trki s
 | 700 m | 197 → 197 (0 %) | 188 → 155 (−18 %) | 243 → 223 (−8 %) | 230 → 219 (−5 %) | 381 → 325 (−15 %) | 359 → 294 (−18 %) |
 | 850 m | 189 → 190 (0 %) | 181 → 157 (−14 %) | 231 → 211 (−9 %) | 220 → 209 (−5 %) | 364 → 308 (−15 %) | 344 → 276 (−20 %) |
 
-NIZKA suho, klici in tisoč oglišč: 60 m 147 → 159, 600 → 677; 150 m 149 → 150, 589 → 571; 430 m 144 → 149, 594 → 565; 700 m 131 → 136, 502 → 539. SREDNJA suho z obrnjenim vrstnim redom strani (`main` → zdaj): 280 m 209 → 226, 290 m 210 → 220, 300 m 212 → 215 ms.
+NIZKA suho, klici in tisoč oglišč: 60 m 147 → 159, 600 → 677; 150 m 149 → 150, 589 → 571; 430 m 144 → 149, 594 → 565; 700 m 131 → 136, 502 → 539. SREDNJA suho z obrnjenim vrstnim redom strani (`main` → zdaj): 280 m 209 → 226, 290 m 210 → 220, 300 m 212 → 215 ms. Dodatno okoli 280 m, kjer je razlika največja: 280 m NIZKA suho 162 → 176 (+8 %), SREDNJA suho 210 → 225 (+7 %; štiri ponovitve v obeh vrstnih redih +8 do +10 %), SREDNJA dež 191 → 209 (+10 %), VISOKA suho 309 → 313 (+1 %); 240, 260 in 270 m NIZKA suho +6, +6, +7 %, SREDNJA suho in dež −4 do −11 %, VISOKA suho −10 do −11 %.
 
 **Slike**: veja `slike/tapini-2712`, `docs/kanali/slike/biketraveler/tapini-2712/krog6-*`. **Golden ni posodobljen** (`world` za `tapini`).
 
