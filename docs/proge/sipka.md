@@ -86,19 +86,23 @@ Veja `proge/sipka-videz-2512` (izhodišče `main` 9b109cb92), slike prej in pote
 - **Dolge stopnice** iznad sedla (OSM w82651302, `highway=steps`): svetel obrabljen kamen; širina 2,4 m je ocena.
 - **Tabla z zemljevidom** in **smerokaz** (OSM `tourism=information`): na tabli ni besedila, na smerokazu samo oznaka poti, brez izmišljenih krajev. Tabla je okrog 1 m bolj od ceste kot v OSM.
 - **Ni dodano:** avtobusna postaja, stranišče, okrepčevalnica in trgovina s spominki (v OSM samo točke, velikost ni znana); oblaki in sneg na višini (vir za poletni sneg na 1063–1307 m ni znan, višinsko vreme je v skupni kodi, veja `grafika/visinsko-vreme-2612`).
-- **Hitrost na VISOKI:** krošnje iz kroga 3 so bile predrage (na 150 m šestkratnik `main`). Listnate sence mečejo samo še bukve do 12 m od ceste, z enim branjem majhne slike; grmi in smreke imajo navadno senco, grmi manj ploskev.
+- **Hitrost na VISOKI** je na ravni `main` (krošnje iz kroga 3 so bile na 150 m šestkrat dražje). Krošnje in trava samo na VISOKI, tla na obeh; gostota dreves je ista:
+  - krošnje: na daljavo preprostejša oblika iz istega seznama oglišč (drevesa od 50 in 130 m, grmi od 25 in 75 m, po kosih); listnate sence mečejo samo bukve do 12 m od ceste, polno obliko sence drevesa do 30 m od ceste, drugi preprosto;
+  - trava: vidna do 78 m (prej 130 m), v kosih po 40 m, tretja ploskev šopa samo blizu;
+  - tla: narisana zadnja med neprozornimi, relief bilk do 28 m, daleč povprečje namesto slike; mehka senca trave, krošenj in tal s 5 branji.
+- **Trava na NIZKI** zdaj sprejema sence; prej so šopi pod drevesi svetili.
 
 | Mesto | NIZKA `main` → krog 4 (ms) | razlika | VISOKA `main` → krog 4 (ms) | razlika |
 |---|---|---|---|---|
-| 150 m | 123,6 → 122,3 | −1 % | 249,4 → 372,0 | +49 % |
-| 1500 m | 126,2 → 119,6 | −5 % | 250,2 → 355,6 | +42 % |
-| 3420 m | 139,0 → 129,5 | −7 % | 276,0 → 378,5 | +37 % |
-| 3500 m | 130,6 → 125,7 | −4 % | – | – |
-| 4042 m | 110,8 → 109,7 | −1 % | 223,2 → 345,3 | +55 % |
-| 4200 m | 139,7 → 128,1 | −8 % | 232,6 → 363,3 | +56 % |
-| 4700 m | 131,3 → 113,6 | −14 % | 217,8 → 337,9 | +55 % |
+| 150 m | 138,0 → 119,0 | −14 % | 247,0 → 255,6 | +3 % |
+| 1500 m | 134,4 → 117,6 | −13 % | 250,0 → 257,8 | +3 % |
+| 3420 m | 150,5 → 122,9 | −18 % | 260,6 → 241,1 | −7 % |
+| 3500 m | 135,8 → 117,1 | −14 % | 233,3 → 225,2 | −3 % |
+| 4042 m | 120,9 → 110,9 | −8 % | 198,4 → 211,9 | +7 % |
+| 4200 m | 146,6 → 130,0 | −11 % | 231,4 → 236,8 | +2 % |
+| 4700 m | 145,6 → 123,6 | −15 % | 211,3 → 229,9 | +9 % |
 
-Mediana izmeničnih zagonov, 844 × 390, stoječ avto, kamera za avtom, risanje s procesorjem (brez grafične kartice: velja samo razmerje). **VISOKA je še vedno počasnejša od `main`**; ostanek je razdeljen med krošnje, travo in tla ob robu ceste.
+Mediana izmeničnih zagonov (riše vedno samo ena stran), 844 × 390, stoječ avto, kamera za avtom, risanje s procesorjem (brez grafične kartice: velja samo razmerje). Pri 4700 m je druga meritev iste kode dala +9,5 %. Oglišč je na VISOKI povsod manj kot na `main` (na 150 m 2330 → 1652 tisoč), klicev največ 12 več (4700 m).
 
 Moč odbite svetlobe je ocena po fotografijah iz razdelka Viri. Čas slike na NIZKI (isti računalnik, avto stoji, mediana ms; `main` / prej / zdaj): 150 m 57,1 / 110,4 / 58,7; 1500 m 26,8 / 51,6 / 26,7; 3420 m 22,5 / 37,5 / 18,9; 4700 m 19,9 / 38,1 / 24,5; vsota 126,3 / 237,6 / 128,8 (+2 % proti `main`). Klicev risanja in oglišč ni več kot prej (na 1500 m 36 → 34 in 252 → 237 tisoč).
 
@@ -123,7 +127,7 @@ Telefon 844×390, NIZKA, `perf.test.mjs` samo za to progo: klicev risanja povpre
 
 ### Za skupne datoteke (tu niso spremenjene)
 
-- `js/data/vrste.js` (veja `grafika/rastje-2512`): ključa te proge sta še za stari obliki dreves. Nove oblike: `f136v118` in `f702v514` bukev, `f178v150` samotno drevo (bukev ali hrast), `f154v163` smreka, `f140v120` grm.
+- `js/data/vrste.js` (veja `grafika/rastje-2512`): ključa te proge sta še za stari obliki dreves. Nove oblike: `f136v118` in `f702v514` bukev, `f178v150` samotno drevo (bukev ali hrast), `f154v163` smreka, `f140v120` grm. Na VISOKI so v istem seznamu še daljne oblike, zato so ključi tam `f244v202`, `f810v598`, `f286v234`, `f238v256` in `f150v120`.
 - `js/render.js`, `seasonCol`: jeseni pordečijo tudi iglavci, na vseh progah; tu je rešeno samo za Šipko.
 - `js/world-prelaz.js`: temna tekstura opornih zidov (`plWallTex`) je skupna, tu zamenjana z lastno; globoka senca pod drevesi je zelo temna.
 - Pogled v daljavo: bela megla na bližnjih drevesih se pri 4750 m ostro stika z ravno zeleno oddaljeno strmino; enako kot prej.
