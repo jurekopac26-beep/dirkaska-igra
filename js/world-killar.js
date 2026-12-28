@@ -203,6 +203,17 @@
   const klRM = []; let klRn = false;   // the materials with a shader of their own for the full rain (KL_RAIN: compiled without what the rain leaves out; a branch alone would still cost it)
   function klRainOn(on) { if (on === klRn) return; klRn = on; for (const m of klRM) { m.defines = Object.assign({}, m.defines); if (on) m.defines.KL_RAIN = 1; else delete m.defines.KL_RAIN; m.needsUpdate = true; } }
   function klRainMat(m) { if (klRM.includes(m)) return; klRM.push(m); if (klRn) { m.defines = Object.assign({}, m.defines, { KL_RAIN: 1 }); m.needsUpdate = true; } }
+  // The other weather's shaders made ready while the track loads (28. 12. 2026): when the rain first came down in full in a race begun in the dry, its three programs were
+  // compiled and first drawn in that one frame, ~0.8 s more. So: a mesh of one point for each such material (js/render.js precompile links it with the rest), its twin (all
+  // the material's own, but KL_RAIN the other way round), drawn once (the driver builds a program only at its first draw) and hidden from then on. The material itself then
+  // finds the program ready in the renderer's cache
+  function klPre(root) { const el = new Set(), L = [];
+    root.traverse(o => { const m = o.isMesh && o.material; if (!klRM.includes(m) || el.has(m)) return; el.add(m);
+      const g = new THREE.BufferGeometry(); for (const n in o.geometry.attributes) { const a = o.geometry.attributes[n]; g.setAttribute(n, new THREE.BufferAttribute(new a.array.constructor(3 * a.itemSize), a.itemSize, a.normalized)); }
+      const t = Object.create(m, { _listeners: { value: undefined, writable: true }, defines: { get: () => { const d = Object.assign({}, m.defines); if (d.KL_RAIN) delete d.KL_RAIN; else d.KL_RAIN = 1; return d; } } });
+      const q = new THREE.Mesh(g, t); q.name = 'klPre'; q.receiveShadow = o.receiveShadow; q.renderOrder = o.renderOrder; q.frustumCulled = q.matrixAutoUpdate = false; q.userData.rob = q.userData.lj = true; q.onAfterRender = () => { q.visible = false; }; L.push(q); });
+    if (L.length) root.add(...L);
+  }
   function unSharp(m) {
     klRainMat(m);
     const f0 = m.onBeforeCompile, hi = LOD.tier > 0, au = UNS !== 'summer';   // (au: painted for autumn, which winter snows over: the vertex colours' darkest part is then over a half, as never in the other seasons)
@@ -448,6 +459,7 @@
     klRainMat(m); mesh.material = m; mesh.renderOrder = 0.4;   // (after the plants and the road, before the terrain tiles, some of which lie under it)
     mesh.userData.rob = mesh.userData.lj = true;   // (its true places reach over the near ground, where it is not drawn: no roof over the animals, World.life)
     mesh.onBeforeRender = (r, sc) => { if (sc && sc.fog) { U.uHz.value.copy(sc.fog.color); const C = dyn && dyn.clouds, w = C && C.k0 > 0 ? clamp(1 - C.K.value / C.k0, 0, 1) : 0; U.uFg.value.set(sc.fog.near, sc.fog.far, w); klRain.value = w; if (w > 0.99) klRainOn(true); else if (w < 0.9) klRainOn(false); air.value.set(3.912 / lerp(vis, 2.2, w), far - lerp(121, 95, w), far - 79); if (air.low) air.low.value.set(air.value.x, lerp(air.value.y, 70, w), lerp(air.value.z, 105, w)); } };   // (w: how much it rains, read from the clouds' shadows, which Render takes away with the rain; the air is then clear to 2.2 km)
+    klPre(mesh.parent);
     V.upd = (v, cam) => { mesh.visible = !!cam; if (cam) { U.uCam.value.copy(cam.position); far = cam.far; U.uKR.value.set(far - 75, far - 11); } };
     return V;
   }
