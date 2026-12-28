@@ -154,16 +154,16 @@
  "world": {
   "luanda": {
    "meshes": 670,
-   "verts": 834309,
+   "verts": 839333,
    "instances": 1193,
    "props": 0,
    "crowd": 136,
-   "world": "110a3c5b",
+   "world": "825edae3",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "b1d3dc7b",
-    "-:MeshPhongMaterial": "cb857048",
+    "-:MeshLambertMaterial": "435d3225",
+    "-:MeshPhongMaterial": "66144971",
     "rob:MeshLambertMaterial": "8057addc",
     "crowd:MeshLambertMaterial": "c3c64228",
     "flags:MeshLambertMaterial": "31277791",
