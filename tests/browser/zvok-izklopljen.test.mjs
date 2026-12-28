@@ -3,7 +3,7 @@
 // screen, real touches only (through CDP, no user gesture lent to the page), what is heard measured at the audio context's exit.
 //   node tests/browser/zvok-izklopljen.test.mjs   (GAME_ROOT=<another checkout>: the same on another version)
 import { createRequire } from 'node:module';
-import { serve, launch, openGame, checker } from './lib.mjs';
+import { serve, launch, openGame, checker, PROGA } from './lib.mjs';
 const { devices } = createRequire(import.meta.url)('playwright');
 
 const T = checker('the race says that its sound is off, a tap turns it on');
@@ -25,7 +25,7 @@ const init = () => {
 const NOTE = /Zvok igre je izklopljen/;
 
 async function race(sound) {
-  const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', track: 'jezero', lastTrack: 'jezero', mode: 'race', sound, intro: 0 }, undefined, { menu: true, context: phone, init, sndNote: true });
+  const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', track: PROGA, lastTrack: PROGA, mode: 'race', sound, intro: 0 }, undefined, { menu: true, context: phone, init, sndNote: true });
   const cdp = await ctx.newCDPSession(page), wait = (ms) => new Promise(r => setTimeout(r, ms));
   const ev = async (x) => { const r = await cdp.send('Runtime.evaluate', { expression: x, userGesture: false, returnByValue: true }); if (r.exceptionDetails) throw new Error(JSON.stringify(r.exceptionDetails).slice(0, 300)); return r.result.value; };
   const until = async (x, ms) => { for (const t = Date.now(); Date.now() - t < ms; await wait(100)) if (await ev(`!!(${x})`)) return true; return false; };

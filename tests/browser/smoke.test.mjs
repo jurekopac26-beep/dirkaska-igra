@@ -461,7 +461,7 @@ try {
   //    choice in Nastavitve brings them back for good
   if (ENA) {
     const { ctx: c2, page: p2, errors: e2 } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase' }, { width: 640, height: 360 }, { adaptive: true });
-    await startTrack(p2, 'gozd');
+    await startTrack(p2, 'pembrey');
     const r = await p2.evaluate(async () => {
       const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)); let t = 0;
       while (t < 300 && !g.adapt.pending) { await wait(1000); t++; }

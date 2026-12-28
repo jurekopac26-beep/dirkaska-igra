@@ -17,13 +17,13 @@
 //   node tests/browser/garaza-skoda-vrstni-red.test.mjs
 // @run 120 s
 // @run with ^js\/garaza-detajl\/|^js\/(game|render)\.js$
-import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
+import { serve, launch, openGame, startTrack, checker, PROGA } from './lib.mjs';
 
 const T = checker('garaza-skoda-vrstni-red'), ID = 'tiger';
 const srv = await serve(), browser = await launch();
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html?realizem=0', { carId: ID, carV: 3, color: 4, rivals: 0, length: 'short' }, { width: 640, height: 360 });
-  await startTrack(page, 'jezero');
+  await startTrack(page, PROGA);
   const r = await page.evaluate(async (ID) => {
     const g = window.__game, raf = () => new Promise(q => requestAnimationFrame(q)), M = Core.MODELS.find(q => q.id === ID), pos = (v) => Float32Array.from(v.body.geometry.attributes.position.array);
     g.pause(); await raf(); const P = g.race.player, v = Render.viewOf(P), a0 = pos(v), hl = M.len / 2 || 2.2, hw = M.wid / 2 || 0.9;

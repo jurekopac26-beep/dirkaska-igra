@@ -4,7 +4,7 @@
 // @run 30 s
 import fs from 'node:fs';
 import path from 'node:path';
-import { serve, launch, openGame, startTrack, checker, ROOT } from './lib.mjs';
+import { serve, launch, openGame, startTrack, checker, ROOT, PROGA } from './lib.mjs';
 
 const T = checker('Kasnejše nalaganje podatkov prog');
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
@@ -22,15 +22,15 @@ const DATA = { eljem: 'EJ_DATA', hiva: 'HV_DATA', livorno: 'LV_DATA', hakone: 'H
 const has = (page) => page.evaluate((D) => Object.fromEntries(Object.entries(D).map(([k, v]) => [k, typeof window[v] !== 'undefined'])), DATA);
 const scripts = (page) => page.evaluate(() => [...document.scripts].map(s => s.getAttribute('src') || '').filter(s => /js\/data\//.test(s)).map(s => s.split('?')[0]));
 try {
-  // 2. zagon na Jezeru: podatkov 14 prog ni; izbira proge Hiva jih naloži (samo njene) in dirka se začne
-  { const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { track: 'jezero', quality: 'normal', detail: 'med', shadows: 1, camera: 'chase' }, phone, opts);
+  // 2. zagon na testni progi: podatkov 14 prog ni; izbira proge Hiva jih naloži (samo njene) in dirka se začne
+  { const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { track: PROGA, quality: 'normal', detail: 'med', shadows: 1, camera: 'chase' }, phone, opts);
     await page.waitForFunction(() => window.__game && window.__game.screen, null, { timeout: 180000 });
     const h0 = await has(page), s0 = await scripts(page), teme = await page.evaluate(() => NaloziPodatke.teme().length);
-    T.check('zagon na Jezeru: podatki prog niso naloženi (Hiva, El Jem, Livorno, Hakone), nobena js/data/<tema>.js med skriptami', !Object.values(h0).some(Boolean) && !s0.some(s => lazy.some(l => l.href === s)) && teme === 14, JSON.stringify({ h0, s0, teme }));
+    T.check('zagon na testni progi: podatki prog niso naloženi (Hiva, El Jem, Livorno, Hakone), nobena js/data/<tema>.js med skriptami', !Object.values(h0).some(Boolean) && !s0.some(s => lazy.some(l => l.href === s)) && teme === 14, JSON.stringify({ h0, s0, teme }));
     await startTrack(page, 'hiva');
     const h1 = await has(page), s1 = await scripts(page), ok = await page.evaluate(() => { const g = window.__game; return !!(g.race && g.race.track.def.id === 'hiva' && Render.world && Render.world.root); });
     T.check('izbira Hive: njeni podatki naloženi, drugi ne, svet zgrajen, dirka teče', ok && h1.hiva && !h1.eljem && !h1.livorno && !h1.hakone && s1.filter(s => s === 'js/data/hiva.js').length === 1, JSON.stringify({ h1, s1, ok }));
-    await startTrack(page, 'jezero'); await startTrack(page, 'hiva');
+    await startTrack(page, PROGA); await startTrack(page, 'hiva');
     T.check('Hiva drugič: datoteka ni naložena znova', (await scripts(page)).filter(s => s === 'js/data/hiva.js').length === 1);
     T.check('brez napak na strani', !errors.length, errors.slice(0, 3).join(' | '));
     await ctx.close(); }

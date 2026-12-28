@@ -5,14 +5,14 @@
 //   node tests/browser/sola-vozila.test.mjs   (SHOTS=<folder>: pictures of the drive; HITRO=0.7: a slower driver meets the traffic elsewhere)
 // @run 150 s
 // @run with ^js/sola(\.js$|/[^/]+\.js$)|^css/sola\.css$|^js/tracks/sola\.js$|^js/world-sola\.js$
-import { serve, launch, openGame, checker } from './lib.mjs';
+import { serve, launch, openGame, checker, PROGA } from './lib.mjs';
 
 const T = checker('sola-vozila (browser)');
 const SHOTS = process.env.SHOTS || '', HITRO = +process.env.HITRO || 1;
 const srv = await serve();
 const browser = await launch();
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'jezero', line: 0, autoGas: 0 }, { width: 412, height: 800 }, SHOTS ? { context: { deviceScaleFactor: 2 } } : {});
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: PROGA, line: 0, autoGas: 0 }, { width: 412, height: 800 }, SHOTS ? { context: { deviceScaleFactor: 2 } } : {});
   await page.evaluate(() => window.__game.onAction('to-school'));
   await page.evaluate(() => window.__game.onAction('sola-go', document.querySelector('[data-act="sola-go"]')));
   await page.waitForFunction(() => { const g = window.__game; return g.race && g.race.track.def.id === 'sola' && ['intro', 'lights', 'racing'].includes(g.phase); }, null, { timeout: 90000 });

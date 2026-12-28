@@ -1,6 +1,6 @@
 // The race's damage and dirt in the garage with the career off (Matej 5. 12. 2026, garaza-dirka-0512): the player's own car comes home from a
 // race as the race left it, the career on or not, and stays so until Popravi / the wash / the service:
-//  1. a race on Jezero with the career off (levs, the player's own): its state at the finish kept (tdgp-career skoda.levs, the cond worn),
+//  1. a race on the test circuit with the career off (levs, the player's own): its state at the finish kept (tdgp-career skoda.levs, the cond worn),
 //     the career still off
 //  2. the garage (its real profile, the career's, off): the car with its damage, Popravi offered, the dirt exactly as the race left it
 //  3. Popravi: the damage gone, kept so
@@ -8,7 +8,7 @@
 //   node tests/browser/garaza-skoda-brez.test.mjs
 // @run 120 s
 // @run with ^js\/garaza-detajl\/|^js\/(garage|garage3d|game)\.js$|^css\/garage\.css$|^garaza\.html$
-import { serve, launch, openGame, startTrack, driveToResults, checker } from './lib.mjs';
+import { serve, launch, openGame, startTrack, driveToResults, checker, PROGA } from './lib.mjs';
 
 const T = checker('garaza-skoda-brez');
 // the car as drawn (a race's view or the garage's): the body's vertices, the lamps, the glass, the wheels, the parts hidden, the dirt and the scratches
@@ -21,7 +21,7 @@ try {
   // bodies are compared vertex by vertex; alone, rivals: 0: a rival running into the car put back on the road wrecked it now and then)
   const { page, errors } = await openGame(browser, srv.base + '/index.html?realizem=0', { carId: 'levs', carV: 3, color: 2, rivals: 0 }, { width: 640, height: 360 });
   // 1. the race
-  await startTrack(page, 'jezero');
+  await startTrack(page, PROGA);
   // (a real crash: the car turned at the barrier until it is damaged, then put back on the road, as Na progo does: left at the barrier it is wrecked by
   // the next knocks, and a torn wheel ends the race with no results; the knocks the core's own, drawn frame by frame as in play; then to the line.
   // At 14 m/s, 50 km/h: one knock at full speed can tear a wheel off too.

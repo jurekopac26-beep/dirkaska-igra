@@ -6,7 +6,7 @@
 // (uShSoft) and a shadow map whose texels stand still on the ground while the car drives; on SREDNJA and VISOKA the light through the crowns
 // (LEAF: holes in the green plants' shadows, in the shadow pass alone).
 //   node tests/browser/senca.test.mjs
-import { serve, launch, openGame, checker } from './lib.mjs';
+import { serve, launch, openGame, checker, SKRITA } from './lib.mjs';
 
 const T = checker('shadow box: its soft edge (H6)');
 const srv = await serve();
@@ -112,7 +112,7 @@ try {
   T.check('Killar on NIZKA: castCut changes nothing (the same picture, triangles and draw calls)', anyPx(n0.px, n1.px) === 0 && n0.tris === n1.tris && n0.calls === n1.calls, JSON.stringify([n0.tris, n1.tris, n0.calls, n1.calls]));
 
   // 3. Jezero (frozen): the uniform 0, the picture the same as with H6 off
-  await race(page, 'jezero', 600);
+  await race(page, SKRITA, 600);
   const j = await frame(page, null), j0 = await frame(page, 0);
   T.check('Jezero (frozen): the uniform 0, the picture as with H6 off', j.u[0] === 0 && j.u[1] === 0 && diff(j.px, j0.px) === 0, JSON.stringify(j.u));
 

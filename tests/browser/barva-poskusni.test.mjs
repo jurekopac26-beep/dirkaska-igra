@@ -1,7 +1,7 @@
 // The colour picked in the garage on a car not bought (a trial car) is the car's in the main menu and in the race too (the user's
 // decision A on meni-poskusni-avto, 25. 12. 2026, B860); its colour alone: no part, coin, purchase or level changes.
 //  1. nothing picked: the menu and the race in the game's own colour, as before
-//  2. picked blue in the garage: the menu's yard, the online name card's colour (colNow) and the race on Jezero blue; after a reload too
+//  2. picked blue in the garage: the menu's yard, the online name card's colour (colNow) and the race on the test circuit blue; after a reload too
 //  3. picked back to the factory colour: that one, not the game's own colour; another car not bought stays as it was
 //  4. bought after it: the garage loaded again and the game keep the colour
 //  5. an old save (a painted car without the mark, a car without a record): as before
@@ -11,7 +11,7 @@
 //   node tests/browser/barva-poskusni.test.mjs
 // @run 300 s
 // @run with ^js\/(garage|game|menu-car)\.js$
-import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
+import { serve, launch, openGame, startTrack, checker, PROGA } from './lib.mjs';
 
 const T = checker('barva-poskusni'), ID = 'jelen', DRUGI = 'ris', ORANZNA = 6, MODRA = 2;
 const HEX = [0xd81f2a, 0xf5f5f0, 0x1c5fd6, 0xf2c230, 0x5c6168, 0x2fa84f, 0xff7a1a, 0x8e3bd6,
@@ -38,7 +38,7 @@ async function dirka(page, slika) {
   await page.evaluate(() => localStorage.setItem('tdgp-menu', 'old'));   // (the race started through the old track screen, as startTrack does)
   await page.goto(srv.base + '/index.html');
   await page.waitForFunction(() => window.__game && window.__game.onAction, null, { timeout: 120000 });
-  await startTrack(page, 'jezero');
+  await startTrack(page, PROGA);
   await page.evaluate(() => localStorage.removeItem('tdgp-menu'));
   if (slika && SLIKE) { await page.waitForTimeout(6000); await page.screenshot({ path: SLIKE + '/' + slika + '.png' }); }
   return page.evaluate(() => { const P = window.__game.race.player; return { id: P.m.id, color: P.color, deli: P.deli || null }; });

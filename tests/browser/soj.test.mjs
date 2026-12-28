@@ -5,7 +5,7 @@
 // Two groups of the tracks with test / pending: those being brought up to date for the menu (THAWED in js/render.js) have the night of every
 // other track (on a slope their beam was a stiff plane, all of it under the road), the rest keep theirs: flat pools, a stiff 9 m beam, no far light.
 //   node tests/browser/soj.test.mjs
-import { serve, launch, openGame, checker } from './lib.mjs';
+import { serve, launch, openGame, checker, SKRITA } from './lib.mjs';
 
 const T = checker('the light on the road at night: on the asphalt, no hard edge');
 const srv = await serve(process.env.GAME_ROOT);
@@ -69,7 +69,7 @@ try {
     T.check(`${id}: the pools, if it has any there, laid on the road, no more than 3 % of their light under the asphalt`, !r.inst && !(r.pool && r.pool.cut > 3), det);
     T.check(`${id}: the far light on an open road, none on a circuit`, r.far === r.open, det);
   }
-  for (const id of ['suzuka', 'dades', 'kudowa', 'sogeri', 'jezero', 'toskana']) {
+  for (const id of ['suzuka', 'dades', 'kudowa', 'sogeri', SKRITA, 'toskana']) {
     await start(page, id); const r = await measure(page, 300), det = JSON.stringify(r); console.log('  ' + id + ' ' + det);
     T.check(`${id} (frozen) keeps its night: flat pools, the stiff 9 m beam, no far light`, (r.inst || !r.pools) && (!r.beam || (r.beam.wide === 9 && r.beam.flat)) && !r.far, det);
   }

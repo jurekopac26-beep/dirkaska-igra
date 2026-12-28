@@ -14,7 +14,7 @@
 // @run with ^js\/((render|world)-cesta|world-prehod)\.js$
 // @run with ^js\/world-(dez|rastro)\.js$
 // @run with ^js\/render\.js$
-import { serve, launch, openGame, checker } from './lib.mjs';
+import { serve, launch, openGame, checker, SKRITA } from './lib.mjs';
 
 const T = checker('the road\'s surface');
 const srv = await serve(), browser = await launch();
@@ -184,7 +184,7 @@ try {
   T.check('the land comes over its border, too', sa.prehod > 0.4 && sa.lastna > 0 && robSa.same === 0 && robSa.changed > 200 && robSa.back === 0, JSON.stringify([sa.prehod, sa.lastna, robSa]));
 
   console.log('-- the frozen tracks');
-  for (const id of ['jezero', 'toskana', 'sogeri', 'london']) {
+  for (const id of [SKRITA, 'toskana', 'sogeri', 'london']) {
     const r = await build(id);
     T.check(id + ': none of the new grain, film, cracks, gravel layer or edge', r.cq === 0 && r.cqLook === 0 && r.raz === null && r.prod === 0 && r.prodAt === 0 && r.prehod === null && r.tla === 0 && r.lastna === 0, JSON.stringify(r).slice(0, 320));
   }

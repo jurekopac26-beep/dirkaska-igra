@@ -1,23 +1,23 @@
 // Šola vožnje T12 (the HUD, the map, the results): the drive's own HUD (js/sola/hud.js, css/sola.css) shows in the school's drive and
-// goes on its exit; a normal race (Jezero) has no school element. A mock part (8 tasks with their points, the state ctx.state.vodenje /
+// goes on its exit; a normal race (the test circuit) has no school element. A mock part (8 tasks with their points, the state ctx.state.vodenje /
 // stebricki / dirka) stands for T6, T8 and T10. The map draws the path and the player (its red arrow); the results (js/sola/izid.js) show
 // the 8 tasks' points, the total and the grade; Nazaj goes to the Šola vožnje screen, Ponovi starts the drive again.
 //   node tests/browser/sola-hud.test.mjs
-import { serve, launch, openGame, startTrack, simulate, checker } from './lib.mjs';
+import { serve, launch, openGame, startTrack, simulate, checker, PROGA } from './lib.mjs';
 
 const T = checker('sola-hud');
 const srv = await serve();
 const browser = await launch();
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'jezero', line: 0, autoGas: 0 }, { width: 1280, height: 720 });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: PROGA, line: 0, autoGas: 0 }, { width: 1280, height: 720 });
   const act = (a) => page.evaluate((a) => window.__game.onAction(a, document.querySelector('[data-act="' + a + '"]')), a);
   const school = () => page.evaluate(() => ({ hud: !!document.getElementById('sola-hud'), body: document.body.classList.contains('sola-voz'), izid: !!document.getElementById('sola-izid') }));
 
   // 1. a normal race: no school element
-  await startTrack(page, 'jezero');
+  await startTrack(page, PROGA);
   await simulate(page, 1);
   const n0 = await school();
-  T.check('a normal race (Jezero): no school HUD, no body class, no results', !n0.hud && !n0.body && !n0.izid, JSON.stringify(n0));
+  T.check('a normal race (the test circuit): no school HUD, no body class, no results', !n0.hud && !n0.body && !n0.izid, JSON.stringify(n0));
   await act('to-title');
 
   // 2. the mock part: 8 tasks, the state the other themes write

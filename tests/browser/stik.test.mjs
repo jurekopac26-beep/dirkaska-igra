@@ -3,7 +3,7 @@
 // and shader programs, and only the ground round the car changes; on a frozen track (Jezero) and after the frame the old picture. And the
 // trees a track builds without a shadow (Chapman) cast one near the road (js/render-senca.js plants), but on NIZKA and on a frozen track not.
 //   node tests/browser/stik.test.mjs
-import { serve, launch, openGame, checker } from './lib.mjs';
+import { serve, launch, openGame, checker, SKRITA } from './lib.mjs';
 
 const T = checker('the contact shade under the cars (js/render-stik.js)');
 const srv = await serve();
@@ -83,7 +83,7 @@ try {
   T.check('a trailer\'s plane grows round its own middle, and goes back', Math.abs(f[1][0] + f[1][1] - f[0][0] - f[0][1]) < 1e-3 && Math.abs(f[1][1] - f[1][0] - 12 * 1.43) < 1e-3 && f[2][0] === f[0][0] && f[2][1] === f[0][1], JSON.stringify(f));
 
   // 3. Jezero (frozen): the old picture and size, the same to the bit
-  await race(page, 'jezero', 600);
+  await race(page, SKRITA, 600);
   const j1 = await frame(page, 'day', 1), j0 = await frame(page, 'day', 0), j = diff(j1, j0);
   T.check('Jezero (frozen): the car\'s soft picture as it always was', !j1.u.tex && Math.abs(j1.u.op - 0.8) < 1e-9 && j1.k && j1.k[0] === 1 && j1.k[2] === 1 && j.n === 0, JSON.stringify([j1.u, j1.k, j]));
   T.check('no page errors', errors.length === 0, errors.slice(0, 5).join(' | '));
