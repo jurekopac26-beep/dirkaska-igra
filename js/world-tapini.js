@@ -163,7 +163,7 @@
     const D = new Uint8Array(N * N * 4), S = [0, 0, 0, 1e-6];
     for (const k in LP) { const q = LP[k].map(v => v * K), m = [0, 0, 0, 1e-6]; for (let j = q[1]; j < q[1] + q[3]; j++) for (let i = q[0]; i < q[0] + q[2]; i++) for (let e = 0, n = (j * N + i) * 4; e < 4; e++) m[e] += F[n + e]; if (k !== 'lub') for (let e = 0; e < 4; e++) S[e] += m[e];
       for (let j = q[1]; j < q[1] + q[3]; j++) for (let i = q[0]; i < q[0] + q[2]; i++) { const n = (j * N + i) * 4, a = F[n + 3]; for (let e = 0; e < 3; e++) D[n + e] = clamp(Math.round((a > 0.02 ? F[n + e] / a : m[e] / m[3]) * 255), 0, 255); D[n + 3] = Math.round(clamp(a, 0, 1) * 255); } }
-    const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = low ? 1 : 4; t.needsUpdate = true;
+    const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = low ? 1 : 2; t.needsUpdate = true;
     t.avgCol = [S[0] / S[3], S[1] / S[3], S[2] / S[3]]; return (listT[+low] = t);   // (the leaves' mean colour, 0..1: a shared code that asks for the land's colour beside the road gets the right green)
   }
   /* The plants' material: the picture above on the faces, cut out where nothing is drawn (in the shader, so that the shared coarse shadow of a tree still works; the edge is kept
@@ -189,16 +189,22 @@
     const t = new THREE.DataTexture(D, PNP, PNP, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return (pegeT = t);
   }
   const GETS = /getShadow\( directionalShadowMap\[ i \],([^?:;]*)vDirectionalShadowCoord\[ i \] \)/;
+  /* In the rain (28. 12. 2026): the sky is closed, the sun behind it weak (js/render.js' theme: 0.38 of its light), so there are no flecks of sun and no fine edge to a shadow: the shadows on the ground let half of it through; one look into the shadow map
+     in place of five or seventeen. tpJ is the shared cloud shadows' own strength (out.dyn.clouds.K: js/render.js applyWeather sets it to 0 under the rain's overcast). */
+  const TPG = '#ifdef USE_SHADOWMAP\nfloat tpG( sampler2D m, vec2 s, float b, float r, vec4 c ) { if ( tpJ > TPJ ) return getShadow( m, s, b, r, c ); vec3 q = c.xyz / c.w; q.z += b; ' +
+    'if ( min( min( q.x, q.y ), min( 1.0 - q.x, 1.0 - q.y ) ) < 0.0 || q.z > 1.0 ) return 1.0; return texture2DCompare( m, q.xy, q.z ); }\n#endif';
+  let oblD = null, obl = null; const oblSence = () => { if (!obl && oblD && oblD.clouds) { obl = oblD.clouds; oblD = null; } return obl; };   // (js/world.js' one uniform for every world; the world itself is not held on to)
   const sonce = (m, U, { dno = 0, list = 0, nebo = 0, kljuc }) => {
-    const prej = m.onBeforeCompile, C = THREE.ShaderChunk, mask = (t) => t.replace(GETS, list ? 'tpS( getShadow( directionalShadowMap[ i ],$1vDirectionalShadowCoord[ i ] ) )' : 'tpS( getShadow( directionalShadowMap[ i ],$1vDirectionalShadowCoord[ i ] + tpO ) )');
-    m.onBeforeCompile = (sh, r) => { prej.call(m, sh, r); let f = sh.fragmentShader, v = sh.vertexShader;
+    const prej = m.onBeforeCompile, C = THREE.ShaderChunk, mask = (t) => t.replace(GETS, 'tpS( tpG( directionalShadowMap[ i ],$1vDirectionalShadowCoord[ i ]' + (list ? '' : ' + tpO') + ' ) )');
+    m.onBeforeCompile = (sh, r) => { prej.call(m, sh, r); let f = sh.fragmentShader, v = sh.vertexShader; const ob = oblSence(); sh.uniforms.tpJ = ob ? ob.K : { value: 1 };
       if (list) { const L = C.lights_lambert_vertex, k = L.lastIndexOf('vLightFront += saturate( dotNL )'); v = v.replace('#include <lights_lambert_vertex>', () => L.slice(0, k) + L.slice(k).replace('saturate( dotNL )', 'saturate( dotNL * ' + (1 - list).toFixed(3) + ' + ' + list.toFixed(3) + ' )')); }
       else { sh.uniforms.tpN = { value: pege() }; sh.uniforms.tpCar = U.uCar; v = 'varying vec2 vTpW;\n' + v.replace('#include <uv_vertex>', '#include <uv_vertex>\nvTpW = ( modelMatrix * vec4( position, 1.0 ) ).xz;');
-        f = 'uniform sampler2D tpN;\nuniform vec3 tpCar;\nvarying vec2 vTpW;\n#if NUM_DIR_LIGHT_SHADOWS > 0\nuniform mat4 directionalShadowMatrix[ NUM_DIR_LIGHT_SHADOWS ];\n#endif\n' + f.replace('void main() {', 'void main() {\n#if NUM_DIR_LIGHT_SHADOWS > 0\n{ vec3 tpT = texture2D( tpN, vTpW / ' + PEGE.toFixed(1) +
+        f = 'uniform sampler2D tpN;\nuniform vec3 tpCar;\nvarying vec2 vTpW;\n#if NUM_DIR_LIGHT_SHADOWS > 0\nuniform mat4 directionalShadowMatrix[ NUM_DIR_LIGHT_SHADOWS ];\n#endif\n' + f.replace('void main() {', 'void main() {\n#if NUM_DIR_LIGHT_SHADOWS > 0\nif ( tpJ > TPJ ) { vec3 tpT = texture2D( tpN, vTpW / ' + PEGE.toFixed(1) +
           ' ).rgb; float tpD = smoothstep( 2.2, 4.2, distance( vTpW, tpCar.xz ) ); vec2 tpX = ( tpT.rg - 0.5 ) * 1.7 * tpD; tpO = directionalShadowMatrix[ 0 ] * vec4( tpX.x, 0.0, tpX.y, 0.0 ); tpP = tpT.b * 0.62 * tpD; }\n#endif'); }
       if (nebo) f = f.replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= ' + nebo.toFixed(2) + ';\n#include <aomap_fragment>');   // (what the sky and the lit leaves all round give to a place in the shade)
       f = f.replace('#include <shadowmask_pars_fragment>', () => mask(C.shadowmask_pars_fragment)).replace('#include <lights_fragment_begin>', () => mask(C.lights_fragment_begin));
-      sh.fragmentShader = 'vec4 tpO = vec4( 0.0 );\nfloat tpP = 0.0;\nfloat tpS( float s ) { return mix( ' + dno.toFixed(3) + ', 1.0, max( s, tpP ) ); }\n' + f; sh.vertexShader = v; };
+      f = f.replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n' + TPG);
+      sh.fragmentShader = '#define TPJ ' + (ob ? ob.k0 * 0.5 : 0.5).toFixed(5) + '\nuniform float tpJ;\nvec4 tpO = vec4( 0.0 );\nfloat tpP = 0.0;\nfloat tpS( float s ) { return mix( tpJ > TPJ ? ' + dno.toFixed(3) + ' : ' + Math.max(dno, list ? 0 : 0.5).toFixed(3) + ', 1.0, max( s, tpP ) ); }\n' + f; sh.vertexShader = v; };
     m.customProgramCacheKey = () => 'tapiniSonce|' + kljuc; return m;
   };
   const listMat = (out, low) => {
@@ -692,7 +698,7 @@
       if (!edge && Math.abs(Math.abs(x / HW * 2 * WR - WR) - RUT) < 0.35 && q() < 0.7) continue; const w = Math.max(l * (0.36 + q() * 0.16), 0.9); pack(x + l * 0.22, y - l * 0.22, a, l * 1.1, w * 1.15, [0.12, 0.095, 0.07], 0.55); pack(x, y, a, Math.max(l, 1.3), w, c, 0.92); }
     for (let k = 0; k < 70; k++) { const x = HW + (0.3 + 0.4 * q()) * HW, y = q() * H, l = (0.12 + 0.3 * q()) * PX, a = q() * TAU, w = Math.max(0.55, 0.012 * PX); pack(x + 1, y - 1, a, l, w * 1.4, [0.11, 0.085, 0.06], 0.5); pack(x, y, a, l, w, [0.36, 0.29, 0.21], 0.85); }
     const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat);
-    t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = low ? 1 : 4; t.needsUpdate = true;
+    t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = low ? 1 : 2; t.needsUpdate = true;
     return (glinaT[+low] = { t, wa, H });
   }
   const HLODI = [[493.5, 9], [638, 8], [746.5, 10]];   // the corduroy: metres after the start and its length, over the track's own dips there (def.bumps); its places are an assumption
@@ -785,7 +791,7 @@
     pads: () => { breg(); return []; },   // (called right after the terrain is laid out and before any of it is read; no level plots of its own)
     fans: 0.3,   // (a remote road with no village on it: only a few onlookers at the finish)
     animals: [{ kind: 'parrot', n: 8, clear: 28 }],   // (clear: at least 28 m over the ground all round their circles, over the canopy: the hill on the left rises faster than they flew)
-    extra: (c) => { avto = c.out.dyn.ouCut; const low = API.LOD.tier === 0, LM = listMat(c.out, low), LC = new API.Chunks(65, true); if (World.ext.tapiniDan) World.ext.tapiniDan(c); rob(c, LC); gozd(c, c.S.trees, opts.density || 1, LM, LC); const n0 = c.root.children.length; API.ownRnd(() => LC.addTo(c.root, LM, false, true)); skrij(c.out, c.root.children.slice(n0), low ? 100 : 250); brezPolic(c.root); cesta(c); dalec(c); vrstniRed(c.root, LM);
+    extra: (c) => { avto = c.out.dyn.ouCut; oblD = obl ? null : c.out.dyn; const low = API.LOD.tier === 0, LM = listMat(c.out, low), LC = new API.Chunks(65, true); if (World.ext.tapiniDan) World.ext.tapiniDan(c); rob(c, LC); gozd(c, c.S.trees, opts.density || 1, LM, LC); const n0 = c.root.children.length; API.ownRnd(() => LC.addTo(c.root, LM, false, true)); skrij(c.out, c.root.children.slice(n0), low ? 100 : 250); brezPolic(c.root); cesta(c); dalec(c); vrstniRed(c.root, LM);
       const q = tlaSliki(low); c.out.ownTex.push(pege(), listje(low), q.F, q.E, glina(low).t); if (!low) c.out.ownTex.push(krosnje().t, oblak()); },   // the race day beside the road: js/world-tapini-dan.js; the undergrowth at the road's edge and the half-overgrown slope: rob() above
   });
 })();
