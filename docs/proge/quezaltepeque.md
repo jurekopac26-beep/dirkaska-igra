@@ -138,7 +138,7 @@ Tretji krog po lestvici na #2308. Spremenjen je samo videz (`js/world-quezaltepe
 - **Vzrok.** Krošnje, grmovje in lava so v velikih mrežah po 160 m, trikotniki v njih pa so bili po naključnem redu gradnje. `js/perf-mesta.js` od velike mreže nariše samo odsek seznama od prvega do zadnjega vidnega trikotnika; pri naključnem redu je bil to skoraj ves seznam. Pri cenejših sencah je bil ta delež največji (300 m: +14 do +17 % proti `main`).
 - **Popravek** (`qzOrder`): isti trikotniki, urejeni po vrsti ob krogu. Nič ni odstranjeno, zato velja za vse kamere. Trasa, višine, ograje in fizika so iste.
 - **Neodvisni pregled (28. 12.):** krošnje in grmovje so v kosih po 80 m (lava še po 160 m): isti trikotniki in barve, na 900 m do 23 tisoč manj narisanih. NIZKA s cenejšimi sencami (Normalno, suho, 900 m) prej +13 do +14 %, zdaj +10 do +11 % nad `main`; SREDNJA na 300 m ostane +10 do +14 %.
-- **Meritev** (programsko risanje, 844 × 390, kamera za avtom 1,4, 15 parov, čas slike proti svežemu `main`; mesta 300, 700, 900, 2700, 2800 m; šum nekaj odstotkov; razpon po mestih):
+- **Meritev** (programsko risanje, 844 × 390, kamera za avtom 1,4, 15 parov, čas slike proti svežemu `main`; mesta 300, 700, 900, 2700, 2800 m; šum nekaj odstotkov; razpon po mestih; pred drugim popravkom):
 
 | | prej | zdaj |
 |---|---|---|
@@ -151,3 +151,17 @@ Tretji krog po lestvici na #2308. Spremenjen je samo videz (`js/world-quezaltepe
 | NIZKA (300, 700, 2700 m; Visoko, suho) | +6 do +16 % | +2 do +11 % |
 
 - **Slika:** razlikujejo se samo posamezne točke, kjer se dve ploskvi sekata na isti globini (do 186 od 329 tisoč, največ 26 od 255). Slike prej | potem (300, 700, 2800 m; suho in dež, dan in večer): veja `slike/quezaltepeque-hitrost-2812`.
+- **Drugi popravek (K1110, 28. 12.):** krošnje, grmovje in les v kosih po 60 m; od vsakega kosa in od lave se nariše samo vidni odsek (`markOne`); sence krošenj so v svoji mreži samo za karto senc; materiali, na katere senca ne pada, so brez kode senc. Trikotniki, barve in koordinate slike so na vseh treh ravneh enaki kot prej (preverjeno za vse). Najslabše zdaj +8,3 % (SREDNJA, cenejše sence, dež, 300 m; 41 parov). 15 parov, nad +7 % 41; 300, 900, 1500, 2700 m, proti `main`, razpon po mestih:
+
+| | suho | dež |
+|---|---|---|
+| VISOKA, Visoko, polne sence | −3,0 do +5,8 % | −2,6 do +5,4 % |
+| VISOKA, Visoko, cenejše sence | +2,4 do +5,6 % | +1,9 do +5,5 % |
+| VISOKA, Normalno, polne sence | −0,1 do +4,2 % | −0,9 do +4,3 % |
+| VISOKA, Normalno, cenejše sence | +2,9 do +6,2 % | +1,6 do +5,7 % |
+| SREDNJA, Visoko, polne sence | +2,0 do +5,5 % | +1,4 do +5,3 % |
+| SREDNJA, Visoko, cenejše sence | +1,1 do +6,0 % | +2,0 do +8,3 % |
+| NIZKA, Visoko, polne sence | −3,3 do +6,7 % | −1,5 do +7,0 % |
+| NIZKA, Visoko, cenejše sence | +0,6 do +5,3 % | +0,4 do +6,5 % |
+
+- **Slike K1110** (`main` | veja prej | veja zdaj; 300, 900, 2700 m, suho in dež; prej in zdaj 0 % razlike): veja `slike/quezaltepeque-hitrost-2812`, mapa `k1110/`.
