@@ -298,9 +298,8 @@
           kind === 'sht' ? 'if ( zc.y > 0.262 && zc.y < 0.788 && ( abs( zc.x - 0.253 ) < 0.079 || abs( zc.x - 0.747 ) < 0.079 ) ) { float zs = fract( zb * 0.37 ); zwall = ztx * ( zs < 0.42 ? vec3( 0.29, 0.43, 0.35 ) : zs < 0.66 ? vec3( 0.5, 0.53, 0.54 ) : zs < 0.8 ? vec3( 0.68, 0.67, 0.62 ) : zs < 0.94 ? vec3( 0.36, 0.45, 0.53 ) : vec3( 0.46, 0.34, 0.27 ) ); }' : '',
           G ? 'if ( ( zrow < 0.5 || zrow > 6.5 ) && zc.x > 0.052 && zc.x < 0.948 && zc.y > 0.1 && zc.y < 0.925 ) { float zs = fract( zb * 0.37 ); zwall = ztx * ( zs < 0.3 ? vec3( 0.34, 0.35, 0.37 ) : zs < 0.5 ? vec3( 0.27, 0.4, 0.34 ) : zs < 0.65 ? vec3( 0.52, 0.27, 0.24 ) : zs < 0.82 ? vec3( 0.66, 0.56, 0.42 ) : vec3( 0.28, 0.36, 0.48 ) ); }\n' +
             'if ( zin < 0.5 ) { float zy = zc.y / max( abs( zS.y ), 1e-4 ); zwall *= ( 1.0 - 0.42 * exp( - max( zy - 0.45, 0.0 ) * 1.5 ) ) * ( 1.0 - 0.3 * smoothstep( 0.93, 1.0, zc.y ) ); }' :
-            'float zbl = log2( max( max( length( zdt ), length( zdy ) ) * 90.0, 1.0 ) );\n' +
             // (a bare wall: its render weathered in fields, the rain's streaks down it, paler and greyer than the street's front)
-            'if ( abs( zS.x ) < 1e-3 && ! zrl ) { float ztw = zt0( vOuW, zT ); vec4 zw1 = texture2DLodEXT( uZn, vec2( ztw * 0.045, vOuW.y * 0.055 ), zbl - 3.0 ), zw2 = texture2DLodEXT( uZn, vec2( ztw * 0.35, vOuW.y * 0.03 ), zbl );\n' +
+            'if ( abs( zS.x ) < 1e-3 && ! zrl ) { float ztw = zt0( vOuW, zT ), zbl = log2( max( max( length( zdt ), length( zdy ) ) * 90.0, 1.0 ) ); vec4 zw1 = texture2DLodEXT( uZn, vec2( ztw * 0.045, vOuW.y * 0.055 ), zbl - 3.0 ), zw2 = ' + (lo ? 'zw1.brgb' : 'texture2DLodEXT( uZn, vec2( ztw * 0.35, vOuW.y * 0.03 ), zbl )') + ';\n' +
             '  zwall = mix( vec3( dot( zwall, vec3( 0.333 ) ) ), zwall, 0.8 ) * ( ( 0.85 + 0.24 * zw1.r ) * ( 1.0 - 0.2 * smoothstep( 0.52, 0.8, zw2.r ) ) * ( 0.95 + 0.1 * zw1.b ) ); }\n' +
             'if ( zF > 0.5 ) { float zd = ( zF - zU.y ) / max( abs( zS.y ), 1e-4 ); zwall *= zd < 0.42 ? ( zd < 0.1 ? 1.12 : zd < 0.16 ? 0.72 : zd < 0.36 ? 1.06 : 0.62 ) : 1.0 - 0.4 * exp( - ( zd - 0.42 ) * 2.2 );' +
             ' zwall *= zhm < 0.3 ? ( zhm > 0.24 ? 1.12 : zhm < 0.07 ? 0.66 : 1.06 ) : 1.0; }',
@@ -430,7 +429,7 @@
         'float zk = mix( 0.5 + 0.44 * zhP.a, 0.12 + 0.76 * zhP.g, smoothstep( 0.8, 0.85, zq ) );',
         'zk = mix( zk, 0.04 + 0.68 * zhP.r, smoothstep( 0.9, 0.93, zq ) ); float zas = smoothstep( 0.965, 0.995, zq ); zk = mix( zk, 0.29 + 0.25 * zhP.a, zas );',
         // (that asphalt: trodden and patched in broad fields, fine cracks along the noise's contours, its grey a little warm)
-        'if ( zas > 0.0 ) zk *= mix( 1.0, ( 0.84 + 0.32 * z1.b ) * ( 1.0 - 0.2 * ( 1.0 - smoothstep( 0.0, 0.016 + 0.6 * fwidth( z1.r ), abs( z1.r - 0.52 ) ) ) * smoothstep( 0.4, 0.6, z2.b ) ), zas );',
+        'if ( zas > 0.0 ) zk *= mix( 1.0, ( 0.84 + 0.32 * z1.b )' + (LOD.tier === 0 ? '' : ' * ( 1.0 - 0.2 * ( 1.0 - smoothstep( 0.0, 0.016 + 0.6 * fwidth( z1.r ), abs( z1.r - 0.52 ) ) ) * smoothstep( 0.4, 0.6, z2.b ) )') + ', zas );',
         'zk *= 1.0 + ( z1.r - 0.5 ) * 0.16 + ( z2.b - 0.5 ) * 0.14 - 0.12 * smoothstep( 0.62, 0.82, z2.r );',
         'vec3 zgc = mix( vec3( 0.7, 0.735, 0.55 ), vec3( 0.79, 0.75, 0.58 ), smoothstep( 0.5, 0.78, z1.b * 0.6 + z2.r * 0.4 ) ) * ( zhP.b * ( 0.8 + 0.4 * z2.b ) ) * mix( vec3( 0.76, 0.75, 0.7 ), vec3( 1.05, 0.96, 0.82 ), smoothstep( 0.25, 0.75, z1.r ) );',
         'zgc = mix( zgc, vec3( 0.85, 0.85, 0.78 ), smoothstep( 0.93, 0.985, zhP.b ) );',   // (the daisies)
