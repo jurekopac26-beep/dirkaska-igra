@@ -432,9 +432,8 @@
       if (shut(x, z, shrub ? 1 : 0.2)) continue;
       const B = at(x, z), rot = h5 * TAU, c0 = tone(x, z), v = 0.86 + 0.28 * h();
       if (shrub) {
-        const thin = h() < 0.42, far = Math.min(1, (o - bar) / 12), H = (0.5 + 0.5 * far + (0.5 + 0.6 * far) * h4 * h4) * (thin ? 1 + 0.55 * far : 0.9), W = H * (1.15 + 0.5 * h5); if (o - bar < W * 0.5 + 0.35) continue;
-        // (28. 12. 2026) two shrubs of the dry valleys, apart in colour and size: the wild rose (Rosa sericea: tall, arching, thin, its bare stems grey-brown in the dry season) and the evergreen barberry (Berberis asiatica: low, dense, dark green)
-        const kc = thin ? [1.02, 0.94, 1.02] : [0.74, 0.83, 0.8], sc = thin ? CELL.s1 : CELL.s0, tc = thin ? CELL.t1 : CELL.t0, P = place(x, z, 0.06), c = [c0[0] * v * 0.86 * kc[0], c0[1] * v * 0.85 * kc[1], c0[2] * v * 0.9 * kc[2]];
+        const far = Math.min(1, (o - bar) / 12), H = (0.5 + 0.5 * far + (0.5 + 0.6 * far) * h4 * h4), W = H * (1.15 + 0.5 * h5); if (o - bar < W * 0.5 + 0.35) continue;
+        const thin = h() < 0.42, sc = thin ? CELL.s1 : CELL.s0, tc = thin ? CELL.t1 : CELL.t0, P = place(x, z, 0.06), c = [c0[0] * v * 0.86, c0[1] * v * 0.85, c0[2] * v * 0.9];
         for (let k = 0; k < 3; k++) { const t = rot + k * TAU / 6, ax = Math.cos(t), az = Math.sin(t), l = (h() - 0.5) * 0.5 * H; card(B, P, ax, az, W, H, -az * l, ax * l, sc, k & 1, 1, c, 0.55); }
         disc(B, P, W * 0.5, H * 0.62, T.tx[i], T.tz[i], 0.35, tc, rot, [c[0] * 1.06, c[1] * 1.06, c[2] * 1.06]); disc(B, P, W * 0.42, 0.09, T.tx[i], T.tz[i], 0, tc, rot + 1, [0.3, 0.3, 0.28]); st.shrubs++;
       } else if (row < 7 || h5 < 0.5 || steep(x, z)) {   // a tussock: three leaning cut-outs, open to the top

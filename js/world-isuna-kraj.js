@@ -67,7 +67,7 @@
   // The buildings stand in meshes of their own (a piece every 250 m) under one material that paints what a wall is made of. A vertex's uv says what:
   // uv.x = kind * 64 + u, uv.y = v. On a panel (a window, a rabsel) u and v are the place on it; on a box u is a seed and v the height its courses are
   // counted from.
-  const K = { PLAIN: 0, PLASTER: 1, STONE: 2, WOOD: 3, METAL: 4, CORNICE: 5, WINDOW: 6, RABSEL: 7, LOFT: 8 }, PIECE = 250;
+  const K = { PLAIN: 0, PLASTER: 1, STONE: 2, WOOD: 3, METAL: 4, CORNICE: 5, WINDOW: 6, RABSEL: 7, LOFT: 8, CHILLI: 9 }, PIECE = 250;
   const kind = (g, k, base, seed) => { g.dUV = [k * 64 + 1 + 60 * (seed || 0), base || 0]; return g; };
   const hiseOf = (ctx, x, z) => { const m = ctx.isunaHise || (ctx.isunaHise = new Map()), k = Math.floor(x / PIECE) + ',' + Math.floor(z / PIECE); let g = m.get(k); if (!g) { g = new API.GB(true); m.set(k, g); } return kind(g, K.PLAIN); };
   const HISE_HEAD = `
@@ -129,21 +129,31 @@ float hiV( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2
     hiL += hiW * vec3( 0.72, 0.64, 0.54 );
   }
 `;
+  // the chillies are taken in before the rain: Render tells the world how wet the road is through out.dyn.wet (js/render.js applyRoad:
+  // ground.color.setScalar(1 - 0.2 w)); lying out only on a dry road. The rest of the hook is stand-ins, nothing else of the world changes
+  const CHILLI_ON = { value: 1 };
+  function chilliWet(ctx) {
+    CHILLI_ON.value = 1; const D = ctx.out && ctx.out.dyn; if (!D) return;
+    const prev = D.wet, nop = { setScalar() {}, setHex() {} }, w = prev || { puddles: {}, road: { color: nop, specular: nop }, ground: { color: nop }, base: { sh: 0, sp: 0 } }, was = w.ground.color;
+    D.wet = Object.assign({}, w, { ground: { color: { setScalar: (v) => { was.setScalar(v); CHILLI_ON.value = v > 0.999 ? 1 : 0; } } } });
+  }
   function buildingMat() {
     const m = new THREE.MeshLambertMaterial({ vertexColors: true });
     m.onBeforeCompile = (sh) => {
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vHiP; varying vec3 vHiN; varying vec2 vHiK; varying float vHiD;')
-        .replace('#include <project_vertex>', '#include <project_vertex>\nvHiP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vHiN = normal; vHiK = uv; vHiD = - mvPosition.z;');
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vHiP; varying vec3 vHiN; varying vec2 vHiK; varying float vHiD; uniform float uChilli;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvHiP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vHiN = normal; vHiK = uv; vHiD = - mvPosition.z;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nif ( uChilli < 0.5 && uv.x > 576.0 ) transformed = vec3( 0.0 );');   // (K.CHILLI: 9 * 64; folded to a point in the rain)
+      sh.uniforms.uChilli = CHILLI_ON;
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + HISE_HEAD)
         .replace('#include <color_fragment>', '#include <color_fragment>\n' + HISE_LOOK)
         .replace('#include <lightmap_fragment>', '#include <lightmap_fragment>\nreflectedLight.indirectDiffuse *= hiL;');
     };
-    m.customProgramCacheKey = () => 'isunaHise';
+    m.customProgramCacheKey = () => 'isunaHise2';
     return m;
   }
   function buildings(ctx) {
     if (!ctx.isunaHise) return;
-    const m = buildingMat();
+    const m = buildingMat(); chilliWet(ctx);
     for (const g of ctx.isunaHise.values()) { if (g.empty) continue;
       const o = new THREE.Mesh(g.geometry(), m); o.name = 'hise'; o.castShadow = true; o.receiveShadow = true; o.matrixAutoUpdate = false; o.updateMatrix(); ctx.root.add(o); }
     gatehouses(ctx, m);
@@ -219,9 +229,9 @@ float hiV( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2
     // the roof: low, wide eaves, the ridge along the longer side
     const along = L >= W, rL = along ? b.L : b.W, rD = along ? b.W : b.L, rh = 0.2 * rD + 0.25, sh = tint(ROOFS[Math.floor(r(6) * ROOFS.length)], 0.92 + 0.14 * r(7)), ra = along ? ang : ang + Math.PI / 2;
     roof(g, x, top + lf, z, rL, rD, rh, ra, sh, r(13), ev);
-    // (28. 12. 2026) chillies drying on the sheet metal, in autumn like the fields and the river: several travel sources tell of it, none which houses, so which ones and how much is an estimate
+    // (28. 12. 2026) chillies drying on the sheet metal, in autumn like the fields and the river: several travel sources tell of it, none which houses, so which ones and how much is an estimate; taken in when it rains (chilliWet)
     if (fl > 1 && r(14) < 0.6) { const c = Math.cos(ra), s = Math.sin(ra), nr = Math.min(5, Math.floor((rL - 1.6) / 1.7)), at = (a, q, sd) => { const o = sd * rD / 2 * (1 - q); return [x + a * c - o * s, top + lf + rh * q + 0.05, z + a * s + o * c]; };
-      kind(g, K.PLAIN);
+      kind(g, K.CHILLI);
       for (const sd of [-1, 1]) for (let k = 0; k < nr; k++) { const j = (sd > 0 ? 40 : 20) + k * 3; if (r(j) < 0.3) continue;
         const a0 = (k - nr / 2) * 1.7 + 0.1, a1 = a0 + 1.3 + 0.25 * r(j + 1), q0 = 0.12 + 0.12 * r(j + 2), q1 = 0.55 + 0.3 * r(j + 0.5);
         const cc = r(j + 1.5) < 0.25 ? CHILLI2 : CHILLI, am = (a0 + a1) / 2, qm = (q0 + q1) / 2;   // (strewn by hand: small pieces, the edge thinner, the metal showing through)

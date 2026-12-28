@@ -64,10 +64,10 @@ Kratka proga v dolini reke Paro Chhu v Butanu, po cesti od Chuzoma proti Paru (P
   - **Vprašanje:** sonce v igri sije s severozahoda, na 27° severne širine pa sije z juga. S pravilnim soncem je levo pobočje na delu proge temno. Ostane ali ga prestavimo?
 - **Videz kot v resnici, tretji oddani krog (28. 12. 2026; stopnja 4 lestvice: značaj kraja)**, samo okolica: os, širina, višine, rob trka in fizika enaki.
   - **Skalni izdanki** na strmih pobočjih: police plastnate kamnine, zložene ena nad drugo v smeri plastnic, pod njimi nekaj odpadlih kamnov. Vrsta kamnine (Paro Formation: kvarcit, skrilavec, marmor) je po USGS, Open-File Report 2010-1099. **Domneva:** lege, velikost in nagib plasti; OSM na tem odseku nima zapisanih skal, zato stojijo tam, kjer je pobočje po višinskem modelu najbolj strmo. Vsi so za črto trka, stran od stranskih cest, vode in hiš.
-  - **Dve vrsti grmov** namesto ene: visoka, redka, sivo rjava divja vrtnica (*Rosa sericea*) in nizek, gost, temno zelen češmin (*Berberis asiatica*); obe za suha pobočja med Parom in Thimphujem navaja popis rastlin ob tej cesti (2013). Domneva: razmerje in velikosti.
+  - **Grmi** ostanejo, kot so na `main`: dve ločeni vrsti sta bili odstranjeni, ker za vrste grmov ob tej cesti ni preverljivega vira.
   - **Čili, ki se suši na pločevinastih strehah** dela kmečkih hiš: jesenski običaj, ki se ujema z že požetimi polji. Viri: FAO, BBS in potopisi. Domneva: katere hiše in koliko.
   - **Izpuščeno, ker za ta odsek ni vira:** vrbe, topoli, sadovnjaki, zidki ob njivah, nove molilne zastave. Oblakov in snega na višini tu ni: skupna veja za višinsko vreme je drugje, cesta pa leži na 2135–2174 m.
-  - **Čili leži na strehi tudi v dežju:** gradnja sveta vremena ne pozna, za to bi bila potrebna skupna datoteka.
+  - **Čili v dežju:** ob mokri cesti ga na strehah ni (pred dežjem ga pospravijo), na suhi spet leži (`out.dyn.wet` v `js/world-isuna-kraj.js`).
   - **Meritve** (844 × 390, avto stoji, računalnik brez grafične kartice, `main` `ace6046` in ta krog izmenoma, mediana; NIZKA 5 krogov, VISOKA 3 do 11):
 
     | kakovost | mesto | čas sličice (ms), main → zdaj | razlika | klici | oglišča (tisoč) |
