@@ -322,6 +322,7 @@
     float izD = izO * ( 1.0 - smoothstep( 0.3, 1.8, vLightFront.g ) );   // (turned away from the sun: pale rock gets its light back from the road and the slope over against it)
     vec3 izL = mix( vec3( 0.62, 0.585, 0.515 ), vec3( 0.8, 0.75, 0.655 ), smoothstep( 0.36, 0.64, izR.r ) ) * ( 0.22 + 0.98 * izU ) * ( 1.0 - 0.42 * ( 1.0 - izO ) * smoothstep( 0.7, 1.6, vIndirectFront.g ) );   // (wet rock is darker)
     izC = mix( izC, izL, izS * mix( 0.92, 0.5, izG ) * ( 1.0 - 0.75 * smoothstep( 0.48, 0.6, izR.g + 0.25 * ( izT.r - 0.47 ) ) ) ) * ( 1.0 + 0.75 * izD * izS );   // (grass on its ledges)
+    izC = mix( izC, vec3( 0.96, 0.99, 1.04 ) * dot( izC, vec3( 0.3, 0.59, 0.11 ) ), 0.8 * izS * uIzZ );   // (winter: frozen earth and rock, no straw)
     }
     diffuseColor.rgb = mix( diffuseColor.rgb, izC, izK );
   }`;

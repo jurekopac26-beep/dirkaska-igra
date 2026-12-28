@@ -170,3 +170,12 @@ Samo risanje; vožnja, os, višine in ograje so enake. Slike pred in potem: veja
 - **Približek**: gostota kamenja, velikost zaplat in odtenki so izbrani po videzu, ne izmerjeni.
 - **Risanje, NIZKA** (`perf.test.mjs`): 181 klicev in 537 tisoč oglišč na sličico, največ 208 in 629 tisoč, enako kot krog 5 (brez novih oglišč in klicev). Čas sličice v programskem izrisovalniku, 8 mest, trije zagoni vsake različice izmenično: povprečje 27, 27, 28 ms prej in 26, 28, 26 ms zdaj, razlike ni.
 - **Zima in noč**: noč je brez napak (2380 in 4100 m). Pozimi so skozi sneg prosevale blede lise trave (1620, 3420, 4100 m); popravljeno, suho in dež sta do piksla enaka.
+
+## Brežine, macesni in drobir, krog 8 (28. 12. 2026)
+Samo risanje; vožnja, os, višine in ograje so enake. Slike pred in potem: veja `slike/izoard-2812`. Posneta je cela proga na vsakih 200 m (suho, dež, noč), popravljenih je deset najšibkejših mest.
+- **Prej**: strme brežine ob cesti so bile skoraj črne ploskve (200, 400, 800, 1000, 1200, 1800, 4800 m), macesni neonsko zeleni (1400, 2000–2600 m), drobir temne iveri (4000, 4600 m), rušje in brin svetle zvezde (4600, 4800 m), zgornji pašnik preveč rumen (4400–4800 m).
+- **Zdaj**: brežine so zemlja in plastnat apnenec z zaplatami trave. Senčna stran je svetlejša samo ob soncu, v dežju je skala temnejša, pozimi siva. Macesen je mehkejše zelen, drobir so nizki ploščati kamni, rušje in brin segata do tal, pašnik je manj rumen.
+- **Kako** (`js/world-izoard.js`): `ground` (strmina, `uIzR` je ista slika skale kot pri blokih, moč sonca iz luči scene), `shard`, `matGeo`, `LK.treeGeo`, `LK.tree`, `DRYG`. Skupne datoteke niso spremenjene.
+- **Približek**: odtenki, debelina plasti in dvig svetlobe v senci so izbrani po videzu. Fotografij z odprto licenco v tej seji ni bilo mogoče odpreti, zato primerjava z njimi še čaka; novih virov ni.
+- **Ostane iz skupne kode**: ostri robovi zidov in klini terena med krakoma serpentin (400, 800, 1800 m), svetli kamni v obliki leče, gladke skale ob vznožju vsekov, vzorec na prečki START in CP2.
+- **Risanje, NIZKA** (`perf.test.mjs`): 184 klicev in 542 tisoč oglišč na sličico, največ 207 in 634 tisoč, enako kot pred krogom. Čas sličice v programskem izrisovalniku, 8 mest, trije zagoni vsake različice izmenično: povprečje 31, 30, 29 ms prej in 30, 30, 29 ms zdaj, razlike ni.
