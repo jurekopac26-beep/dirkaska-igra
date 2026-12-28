@@ -270,3 +270,29 @@ Mediane (gradnja sveta: 7 izmeničnih zagonov na vsako stran; čas sličice: kot
 | Čas sličice, povprečje štirih mest | 105,0 ms | 97,2 ms (−7 %; krog 3 po popravku 97,1 ms) |
 | Klici risanja na sličico (največ) | ni merjeno | 135 (147) |
 | Oglišča na sličico (največ) | ni merjeno | 456 tisoč (563 tisoč) |
+
+### Hitrost na VISOKI (28. 12. 2026, K1063)
+
+Spremenjen je samo `js/world-gudauri.js`; videz, os, trki in fizika so enaki. Pred popravkom je bila veja pri 860–4700 m (VISOKA, polne sence, suho) 14–45 % počasnejša od `main`. Čas gre skoraj ves za slikovne pike (~65 % časa sličice), klici risanja in oglišča so postranski.
+
+| Vzrok | Popravek |
+|---|---|
+| Teren se je risal pred krošnjami, šopi, kamni in cesto (vrstni red ni zajel gnezdenih mrež) | teren, bankina in skala se rišejo zadnji med neprozornimi: zakrite pike se ne računajo (največji prihranek) |
+| Senčilnik tal in bankine je bral slike, ki jih je potem prepisal | odvečna branja so izpuščena, slike s strani se berejo le, kjer imajo delež |
+| Krošnje in kamni so brali sliko z vseh strani; ploskve grmov so tičale v sosednjih | branje po deležu; ploskve, ki so cele znotraj krošnje, so odstranjene (−13 %) |
+| Šopi in krošnje: 17 branj sence in fina (anizotropna) slika | 5 branj sence, navadna slika |
+
+Mediana 15 izmeničnih parov proti `main` d7b2d5e (844×390, kamera 1,4, stoječ avto, programski izris brez grafične kartice, zato šteje razmerje; telefon ni izmerjen):
+
+| Nastavitev | Suho: 4400 / 4500 / 4700 m | Dež: 4400 / 4500 / 4700 m |
+|---|---|---|
+| VISOKA, polna kakovost, polne sence | +6,8 / +6,5 / +3,7 % | +6,8 / +7,5 / +6,4 % |
+| VISOKA, navadna kakovost, polne sence | +18,6 / +7,1 / +7,2 % | +9,5 / +8,9 / +7,7 % |
+| VISOKA, polna kakovost, cenejše sence | +15,0 / +19,5 / +10,8 % | +14,4 / +15,4 / +11,8 % |
+| VISOKA, navadna kakovost, cenejše sence | +22,7 / +20,2 / +20,5 % | +16,0 / +17,8 / +19,9 % |
+| SREDNJA | +11,8 / +12,9 / +13,9 % | +11,5 / +16,5 / +10,8 % |
+| NIZKA | −19,2 / −11,3 / −8,9 % | −20,4 / −6,5 / −12,3 % |
+
+Pri polni kakovosti in polnih sencah še 860 m −6,7 / −9,5 %, 1800 m −6,4 / −5,3 %, 4600 m +3,7 / +2,0 % (suho / dež). **Cilj +10 % torej drži pri polnih sencah (razen 4400 m, navadna kakovost, suho), pri cenejših sencah in na SREDNJI ne.** Pribitek je tam v ms podoben (~20–45 ms), `main` pa je hitrejši. Pri 4500 m ga nosijo predvsem šopi trave (~22 ms) in tla s skalami (~22 ms), torej potrjeni videz.
+
+Preizkušeno in zavrženo (prihranek do ~2 %): razvrščanje krošenj in šopov po razdalji, cenejše branje srednjega vzorca tal, senca samo na osvetljenih pikah. Šopi do 85 m namesto 135 m prihranijo 1–3 % in se vidijo (ni vključeno).
