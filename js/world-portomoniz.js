@@ -390,7 +390,7 @@
   }
   // a crown's shadow: the plant's far shape (LV) with every spray drawn as a full kite of about its leaves' share: ragged like the leaves, and the shadow
   // pass reads no picture (a cut-out there cost more than the whole crown in the picture)
-  function kiteGeo(g, q) {
+  function kiteGeo(g, q, w) {   // (w: a slim kite's width)
     if (g.userData.pmKite) return g.userData.pmKite;
     const P = g.attributes.position, C = g.attributes.color, X = g.index, Q = [], I = [], lo = LOD.tier === 0, big = q.d > 32, at = (k) => X.getX(q.n + k), put = (i) => { Q.push(P.getX(i), P.getY(i), P.getZ(i)); return Q.length / 3 - 1; }; let nth = 0;
     for (let k = 0; k < q.f; k += 3) {
@@ -399,7 +399,7 @@
       k += 3; if (lo && nth++ % 2) continue;   // (NIZKA: every other spray, larger)
       for (const u of big && !lo ? [1, 0] : [1]) {   // (the tall crowns: two slim kites across each other)
         const n = Q.length / 3; for (let j = 0; j < 4; j++) put(a + j);
-        for (let c = 0; c < 3; c++) { const m = (Q[n * 3 + c] + Q[(n + 2) * 3 + c]) / 2; for (const j of [u, u + 2]) Q[(n + j) * 3 + c] = m + (Q[(n + j) * 3 + c] - m) * (lo ? big ? 0.6 : 0.8 : big ? 0.36 : 0.62); }
+        for (let c = 0; c < 3; c++) { const m = (Q[n * 3 + c] + Q[(n + 2) * 3 + c]) / 2; for (const j of [u, u + 2]) Q[(n + j) * 3 + c] = m + (Q[(n + j) * 3 + c] - m) * (lo ? big ? 0.6 : 0.8 : big ? 0.36 : w || 0.62); }
         I.push(n, n + 1, n + 2, n, n + 2, n + 3);
       }
     }
@@ -442,9 +442,14 @@
   }
   // js/world-ouni.js ouCutMat's screen-door, the same pixels, worked out only where something fades
   const QA = '  vec2 ouQ = mod(', QB = 'ouB.y + 0.5 ) / 16.0 ) discard;', gate = (sh) => { const f = sh.fragmentShader; if (!f.includes(QA) || !f.includes(QB)) throw new Error('portomoniz: ouCut shader'); sh.fragmentShader = f.replace(QA, '  if ( ouF > 0.0 ) {\n' + QA).replace(QB, QB + ' }'); };
-  // a shadow on these materials takes the five look-ups a telephone's does (js/render.js shadowLite), not PCF's seventeen; on the cards one (o)
-  const SHI = '#include <shadowmap_pars_fragment>', sh5 = (sh, o) => { const A = '#if defined( SHADOWMAP_TYPE_PCF )', c = THREE.ShaderChunk.shadowmap_pars_fragment; if (!sh.fragmentShader.includes(SHI) || !c.includes(A)) throw new Error('portomoniz: shadow shader');
-    sh.fragmentShader = sh.fragmentShader.replace(SHI, () => { const q = c.replace(A, '#if 0'); return o ? q.replace(/shadow = \( texture2DCompare\( shadowMap, shadowCoord\.xy, shadowCoord\.z \) \* 2\.0[^;]*;/, 'shadow = texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z );') : q; }); };
+  // a shadow on these materials costs less than the shared ones. The soft edge of js/render-senca.js (getShadowSoft: 16 look-ups at every pixel) first asks six
+  // of them, the point's own two texels and the four corners: all lit or all dark is the answer, only an edge takes the other ten (the same soft edge).
+  // three.js's plain filter (no soft edge) takes the five a telephone's does (js/render.js shadowLite), not seventeen. On the cards one look-up in both (o)
+  const SHI = '#include <shadowmap_pars_fragment>', sh5 = (sh, o) => { const A = '#if defined( SHADOWMAP_TYPE_PCF )', B = '  return ( texture2DCompare( shadowMap, uv + vec2( 0.0, 0.0 ) * d, z )', c = THREE.ShaderChunk.shadowmap_pars_fragment;
+    if (!sh.fragmentShader.includes(SHI) || !c.includes(A) || c.split(B).length !== 2) throw new Error('portomoniz: shadow shader');
+    const at = (x, y) => 'texture2DCompare( shadowMap, uv + vec2( ' + x + ', ' + y + ' ) * d, z )', q = c.replace(A, '#if 0');
+    const six = '  float pmQ = ' + [[0, 0], [1, 1], [-1, -1], [2, -1], [-1, 2], [2, 2]].map(([x, y]) => at(x.toFixed(1), y.toFixed(1))).join(' + ') + ';\n  if ( pmQ < 0.5 ) return 0.0; if ( pmQ > 5.5 ) return 1.0;\n';
+    sh.fragmentShader = sh.fragmentShader.replace(SHI, () => o ? q.replace(B, '  return texture2DCompare( shadowMap, c.xy, z );\n' + B).replace(/shadow = \( texture2DCompare\( shadowMap, shadowCoord\.xy, shadowCoord\.z \) \* 2\.0[^;]*;/, 'shadow = texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z );') : q.replace(B, six + B)); };
   function leafy(m, out) {   // (m: a material of js/world-ouni.js ouCutMat: its shader first, then the leaves)
     const first = m.onBeforeCompile, tex = leafTex(); if (!out.ownTex.includes(tex)) out.ownTex.push(tex);
     m.onBeforeCompile = (sh, r) => {
@@ -939,7 +944,7 @@
   /* ---- the landmarks, the houses, the terraces, the plants and the sea, after the rest of the road is built ---- */
   // the shared group files (js/world-chase-bt7.js, -bt44.js, -bt73.js) lay flat many-sided patches on the verge and the banks after this look: the
   // track's own ground (above) and its ledges stand in their place, the patches are taken out before the first picture (their materials are shared)
-  let ROOT = null, OUT = null, MAS = null, COVER = null, CARD = null;
+  let ROOT = null, OUT = null, MAS = null, COVER = null, CARD = null, SHM = null;
   LOOK.farPost = () => {
     const root = ROOT, out = OUT, grit = API.vrGritTex(), done = new Set(), mas = MAS; ROOT = OUT = MAS = null; if (COVER) { COVER[0].set(COVER[1]); COVER = null; } if (!root) return;
     root.traverse((o) => { const m = o.isMesh && !Array.isArray(o.material) ? o.material : null; if (!m || !m.isMeshLambertMaterial || done.has(m)) return;
@@ -963,12 +968,20 @@
         }
         o.instanceMatrix.needsUpdate = true; if (K) o.instanceColor.needsUpdate = true; }); }
     if (CARD) {   // the cards' shadow: full kites (kiteGeo) in place of the shared copy of a tree (a diamond); a bush has its leaves cut out
-      const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaMap: AT, alphaTest: 0.4, side: THREE.DoubleSide }), cards = new Map(), card = CARD, own = new Map(); CARD = null;
+      const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaMap: AT, alphaTest: 0.4, side: THREE.DoubleSide }), dk = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), cards = new Map(), card = CARD, own = new Map(), shaded = new Set(); CARD = null;
       root.traverse((o) => { if (o.isInstancedMesh && o.material === card) { fit(o, own); o.customDepthMaterial = dm; cards.set(o.instanceMatrix, o.geometry); } });
       root.traverse((o) => { if (!o.isInstancedMesh || o.material === card || !cards.has(o.instanceMatrix)) return;
         const g = cards.get(o.instanceMatrix), q = LV.get(g.index), kite = q && q.f, h = kite ? kiteGeo(g, q) : shadeGeo(g), n = new THREE.BufferGeometry();
         n.setAttribute('position', h.attributes.position); if (!kite) n.setAttribute('uv', h.attributes.uv); n.setIndex(h.index); n.boundingSphere = g.boundingSphere;   // (the chunk's own bounds: one crown's would lose the shadows of the trees at its edge)
-        o.geometry = n; if (!kite) o.customDepthMaterial = dm; });
+        o.geometry = n; shaded.add(o.instanceMatrix); if (!kite) o.customDepthMaterial = dm; else if (LOD.tier > 0) o.customDepthMaterial = dk; });   // (dk: whole kites, no more holes from js/render-senca.js: they are ragged as they are)
+      // the bushes, and the low laurel (js/render-senca.js crowns has it cast by the road), throw their shadow by such a copy too: only the shadow pass draws it, only
+      // where a plant stands in the sun's box. World.finish hands out the list of the copies (shadowLo) after this: these go in as it does
+      const low = [], shapes = new Map(); if (LOD.tier > 0) root.traverse((o) => { if (o.isInstancedMesh && o.material === card && o.userData.vb && !shaded.has(o.instanceMatrix) && o.geometry.index.count > 80) low.push(o); });
+      const more = low.map((o) => API.ownRnd(() => {
+        const g = o.geometry, q = LV.get(g.index), c = shapes.get(g.index) || kiteGeo(g, { n: 0, f: q ? q.n : g.index.count, d: 0 }, 0.5), n = new THREE.BufferGeometry(); shapes.set(g.index, c); n.setAttribute('position', c.attributes.position); n.setIndex(c.index); n.boundingSphere = g.boundingSphere;
+        const m = new THREE.InstancedMesh(n, SHM || (SHM = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), o.count); m.instanceMatrix = o.instanceMatrix; m.customDepthMaterial = dk;
+        m.position.copy(o.position); m.updateMatrix(); m.matrixAutoUpdate = false; m.castShadow = true; m.visible = o.castShadow = false; o.parent.add(m); return [m, o]; }));
+      if (more.length) Object.defineProperty(out, 'shadowLo', { configurable: true, enumerable: true, get: () => undefined, set(v) { if (v) v.push(...more); Object.defineProperty(out, 'shadowLo', { value: v, writable: true, configurable: true, enumerable: true }); } });
     }
     levels(root, out);
     for (const g of root.children.slice()) if (g.isGroup && g.children.length && g.children.every(m => m.name === 'rob' && m.userData.rob && m.userData.lj)) { root.remove(g); for (const m of g.children) m.geometry.dispose(); }
