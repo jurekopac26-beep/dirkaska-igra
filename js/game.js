@@ -56,7 +56,7 @@
   /* ---------------- settings ---------------- */
   const phoneSh = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;   // (a phone or a tablet: the cheaper shadows, shadowLite)
   const lowEnd = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (navigator.deviceMemory && navigator.deviceMemory <= 3);
-  const DEF = { phys: 'cs', slide: 0, teza: 0, control: 'buttons', camera: 'chase', zoom: 1.4, assist: 2, difficulty: 1, autoGas: 0, autoBrake: 0, notes: 1, quality: lowEnd ? 'normal' : 'high', detail: 'auto', shadows: 1, sound: 1, vibrate: 2, camShake: 0, camLand: 0, camKerb: 0, camMis: 0, tiltSens: 22, tiltInvert: 0, car: 0, color: 0, track: firstTrackId(), comm: 1, codrv: 1, damage: 1, weather: 'dry', season: 'summer', tod: 'day', mode: 'race', ghost: 1, quali: 0, cmp: 'auto', pitCmp: 'auto', name: 'Igralec', lang: 'sl', saver: 'off', amb: 1, tower: 1, length: 'short', fuel: 0, faults: 1, slip: 1, radio: 1, engV: 1, hlv: 1, line: 0, intro: 0, music: 1, menuCam: 1, rivals: -1, carLow: 0, carDet: typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 'normal' : 'high', lastTrack: '', dmgDet: 1, xBody: 0, xPaint: 0, xRoll: 0, xBump: 0, xAi: 0, xParts: 0, xDrag: 0, xDust: 0, xShake: 0, xHandle: 0, crV: 5, debris: 1, crTf: 0, tAiSpr: 0, tAiFol: 0, tAiPush: 0, tAiSide: 0, tAiKerb: 0, crPm: 0, crE: 0, crMu: 0, crYaw: 0, crGl: 0, crSl: 0, crFx: 0, zbIzz: 1, zbSpomin: 1, zbGold: 0, zbDrag: 0 };   // (carDet: Detajli avtov, the cars' small details (Visoki on a computer, Normalni on a phone) and Razbijanje · nov način's dense bodies: Normalni the player's only, Visoki every car's)
+  const DEF = { phys: 'cs', slide: 0, teza: 0, control: 'buttons', camera: 'chase', zoom: 1.4, assist: 2, difficulty: 1, autoGas: 0, autoBrake: 0, notes: 1, quality: lowEnd ? 'normal' : 'high', detail: 'auto', shadows: 1, sound: 1, vibrate: 2, camShake: 0, camLand: 0, camKerb: 0, camMis: 0, tiltSens: 22, tiltInvert: 0, car: 0, color: 0, track: firstTrackId(), comm: 1, codrv: 1, damage: 1, weather: 'dry', season: 'summer', tod: 'day', mode: 'race', ghost: 1, quali: 0, cmp: 'auto', pitCmp: 'auto', name: 'Igralec', lang: 'sl', saver: 'off', amb: 1, tower: 1, length: 'short', fuel: 0, faults: 1, slip: 1, radio: 1, engV: 1, hlv: 1, line: 0, intro: 0, music: 1, menuCam: 1, rivals: -1, carLow: 0, carDet: typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 'normal' : 'high', lastTrack: '', dmgDet: 1, xBody: 0, xPaint: 0, xRoll: 0, xBump: 0, xAi: 0, xParts: 0, xDrag: 0, xDust: 0, xShake: 0, crV: 5, debris: 1, wheelOver: 1, pullAll: 1, crTf: 0, tAiSpr: 0, tAiFol: 0, tAiPush: 0, tAiSide: 0, tAiKerb: 0, crPm: 0, crE: 0, crMu: 0, crYaw: 0, crGl: 0, crSl: 0, crFx: 0, zbIzz: 1, zbSpomin: 1, zbGold: 0, zbDrag: 0 };   // (carDet: Detajli avtov, the cars' small details (Visoki on a computer, Normalni on a phone) and Razbijanje · nov način's dense bodies: Normalni the player's only, Visoki every car's)
   let S = Object.assign({}, DEF), carIn = false;   // (carIn: the stored settings have a car index of their own; the car's migration below)
   let records = {};
   // Prvič na cesti (the first start): a browser that has never kept the game's settings (read before anything below writes them), nor
@@ -86,6 +86,9 @@
   try { if (!localStorage.getItem('tdgp-defaults-v8')) { S.length = 'short'; localStorage.setItem('tdgp-defaults-v8', '1'); localStorage.setItem('tdgp-settings', JSON.stringify(S)); } } catch (_) { }
   // (Fizika vožnje: Klasična is the default again, by the user's decision of 25. 12. 2026; the one-time move to Nova (tdgp-defaults-v9) is gone,
   // a stored physics stays as it is)
+  // one-time move to Odpadlo kolo Konec dirke (the realistic choice and the default: a wheel off ends the race). The row came after v6 was
+  // used (v6 moved Trki and Odpadli deli only), so it has a token of its own; v7 is Podrobnosti poškodb's, v8 the short race's (v9 was the Nova physics', gone)
+  try { if (!localStorage.getItem('tdgp-defaults-v10')) { S.wheelOver = 1; localStorage.setItem('tdgp-defaults-v10', '1'); localStorage.setItem('tdgp-settings', JSON.stringify(S)); } } catch (_) { }
   if (![0, 1, 2].includes(+S.tower)) S.tower = 1;
   // one camera, behind the car, on a phone held either way (the isometric, kino and cockpit cameras are gone): an old setting moves to it
   S.camera = 'chase';
@@ -100,7 +103,7 @@
   const CR_ROWS = ['crPm', 'crE', 'crMu', 'crYaw', 'crGl', 'crSl', 'crFx'], CR_OLD = 4, CR_REAL = 5;   // (Preizkus: Trki med avti, the rows over the version's numbers; crV 4 is Stara, the old knock, which has none of them; crV 5 Realistična, the game's default (Nastavitve »Trki: Realistično«): the versions' knock, the rows over it as over the others)
   for (const k in TEST_LV) S[k] = Number.isInteger(+S[k]) && +S[k] >= 0 && +S[k] < TEST_LV[k].length ? +S[k] : 0;
   S.crV = Number.isInteger(+S.crV) && +S.crV >= 0 && +S.crV <= CR_REAL ? +S.crV : CR_REAL;   // (Trki, the version of the knocks: 5 Realistična (the default: Nastavitve »Trki: Realistično«), 0 Simulacija (»Kot zdaj«: the default before Realistična, and the core's own, KV_DEF: online and the tests), the older ones in Preizkus: 1 Arkadna, 2 Mehka, 3 Kaskaderska, 4 Stara; the stored numbers keep their meaning; Core TX.cv = crV + 1)
-  S.debris = +S.debris === 0 ? 0 : 1;   // (Odpadli deli: 1 Vklop, 0 Izklop: Core TX.deb)
+  S.debris = +S.debris === 0 ? 0 : 1; S.wheelOver = +S.wheelOver === 0 ? 0 : 1; S.pullAll = +S.pullAll === 0 ? 0 : 1;   // (Vleka krmila po trku: 1 Vsi avti, 0 Samo moj avto: Core TX.pull 0; Odpadli deli: 1 Vklop, 0 Izklop: Core TX.deb; Odpadlo kolo: 1 Konec dirke (the wheel rule, WHEEL_RULE), 0 Dirka teče naprej)
   S.crTf = [1, 2].includes(+S.crTf) ? +S.crTf : 0;   // (Trk s prometom, Realistična only: 0 Po masah (the default: Core TX.tf null), 1 Tovornjak izbit od 120 km/h, 2 Stari dotik: Core TX.tf)
   for (const k of ['crNB', 'tCrStyle', 'tCrMass', 'tCrE', 'tCrMu', 'tCrYaw', 'tCrBox', 'tCrScrub', 'tCrFx']) delete S[k];   // (the knocks' rows before the versions: gone, not kept in the settings)
   if (S.slide !== 1) S.slide = 0;   // (the new physics' style, Nastavitve → Slog nove fizike: 1 Drseč, the player's car only: Car.nvSl)
@@ -332,9 +335,10 @@
   const isRally = (d) => !!(d && d.rally);
   const isDesc = (d) => !!(d && d.descent);
   // medal times of a time trial (def.medals.cs: [gold, silver, bronze] in s, .wet.cs in the rain; .winter.cs and .winter.wet.cs in winter and in the snow,
-  // a track without .winter its summer ones): the medal of a time (0 gold .. 2 bronze, -1 none)
+  // a track without .winter its summer ones; the physics Nova has its own, Core.medalTimes): the medal of a time (0 gold .. 2 bronze, -1 none)
   const MEDAL = ['Zlata medalja', 'Srebrna medalja', 'Bronasta medalja'], MEDAL_EN = ['gold', 'silver', 'bronze'], MEDAL_ICON = ['\u{1F947}', '\u{1F948}', '\u{1F949}'];
-  const medalSet = (d) => { const W = d && d.medals && (winRec(d) && d.medals.winter || d.medals), M = W && (wetRec(d) ? W.wet : W); return (M && (M[physOf()] || M.cs)) || null; };   // (the new physics: the classic one's medal times, its laps are as quick)
+  const medPhys = (d) => race && race.player && race.track.def.id === d.id ? race.player.phys : physOf();   // (the race's own physics while it is on, as its rain and season)
+  const medalSet = (d) => d && d.medals ? Core.medalTimes(d, medPhys(d), wetRec(d), winRec(d)) : null;
   const condTxt = (d) => winRec(d) ? (wetRec(d) ? tr(' v snegu') : tr(' pozimi')) : wetRec(d) ? tr(' v dežju') : '';   // (a time trial's weather and season in a title)
   const medalOf = (d, t) => { const M = medalSet(d); if (!M || !(t > 0)) return -1; for (let k = 0; k < 3; k++) if (t <= M[k]) return k; return -1; };
   const medalLine = (d, t) => { const M = medalSet(d); if (!M) return ''; const k = medalOf(d, t), n = k < 0 ? 2 : k - 1;   // (won, and how far the next one is)
@@ -435,7 +439,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   let acc = 0, last = 0;
   let garF = null, garOn = false, garReady = false, garLoaded = false, garWant = null, garCtx = null, garT = 0, garSoonT = 0;   // (the garage in the page: garPre)
   let demoTarget = null, demoSwitch = 0;
-  let msgT = 0, splitT = 0, lastLapCount = 0, lastBeepLight = 0;
+  let msgT = 0, splitT = 0, lastLapCount = 0, lastLapQ = false, lastBeepLight = 0;
   const hcol = { key: '', fit: '', f: 20, cx: null, ic: '' };   // the column under the minimap (hudCol): what it was laid out for, the big message's size for its text, the text its icon is for
   let reactT = 0, reactOn = 0;   // the start's reaction under the map (reactHUD): its time left, the press shown (Core: c.lch.n)
   let rxT = 0;   // the same reaction in big figures over the player's car (reactHUD, #h-rx): its time left
@@ -690,6 +694,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function showMsg(txt, cls, dur) {
     const el = $('h-msg'); el.textContent = txt; el.className = 'show ' + (cls || ''); msgT = dur || 1.6;
   }
+  // the green flag's message still on. To the leader it comes in the very step that begins the new lap, and that lap's own big messages (BOKSI V
+  // TEM KROGU, ZADNJI KROG!) came in the same frame's HUD, over it before it was ever drawn: they wait until it has had its time
+  const greenMsg = () => msgT > 0 && $('h-msg').textContent === tr('ZELENA ZASTAVA!');
   function vibrate(ms) { if (S.vibrate) Input.vibrate(ms); }
   function hap(k) { if (S.vibrate) Input.buzz(k); }   // (a pattern of Core.HAPTIC by its name: the pits' moments, pitHap)
 
@@ -701,8 +708,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   /* ---------------- screens ---------------- */
   // a row of choices wider than its panel (a narrow phone; the pause panel on a phone on its side): smaller letters, then smaller still; in the
   // settings and the pause, lists that scroll, a row too wide even so (a narrow phone, a wide font: the five versions of the knocks, one row
-  // then, in DejaVu Sans 305 px on a panel 296 px wide, the last one cut off; today the four of Preizkus's Starejše različice) wraps its
-  // choices onto two lines, in the middle size, half of them on each (four: two and two; --wb the share of a line each starts from)
+  // then, in DejaVu Sans 305 px on a panel 296 px wide, the last one cut off; today the four of Preizkus's Starejše različice or the two
+  // long choices of Odpadlo kolo) wraps its choices onto two lines, in the middle size, half of them on each (four: two and two, two: one
+  // under the other; --wb the share of a line each starts from)
   function fitSegs() {
     const sc = document.querySelector('.screen.show'); if (!sc) return;
     for (const g of sc.querySelectorAll('.seg')) {
@@ -828,9 +836,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   try { if (navigator.getBattery) navigator.getBattery().then((b) => { const up = () => { const was = saverOn(); batLow = !b.charging && b.level <= 0.2; if (saverOn() !== was) { renderSettings(); perf.sum = perf.n = 0; if (saverOn()) toast(tr('Baterija je skoraj prazna: varčni način (30 sličic na sekundo, nižja ločljivost).'), 3600); } };
     up(); b.addEventListener('levelchange', up); b.addEventListener('chargingchange', up); }).catch(() => { }); } catch (_) { }
   // Razbijanje · nov način: the switches of its physics (Core), all off online
-  const xPhys = (net) => net ? {} : { roll: +S.xRoll, bump: +S.xBump, ai: +S.xAi, handle: +S.xHandle, glass: 1 };   // (glass: the broken glass on the road, Race._glassStep: always laid in a local race (P5); it takes grip only with damage Vklop)
+  const xPhys = (net) => net ? { net: 1 } : { roll: +S.xRoll, bump: +S.xBump, ai: +S.xAi, glass: 1 };   // (glass: the broken glass on the road, Race._glassStep: always laid in a local race (P5); it takes grip only with damage Vklop; net: a race with a friend, Core XR.net: no steering pull after a knock, a barrier dents the knocked corner alone)
   const testOf = (net) => { if (net) return NET_KV && mp && mp.race && mp.race.cv === 6 ? { cv: 6 } : {}; const L = (k) => TEST_LV[k][+S[k]];   // (Preizkus: the rivals and the knocks; Trki med avti: the version, cv 1-6 as Core's KV_IDS (crV + 1), the rows of Preizkus over its numbers (Core leaves them out with Stara); online nothing of this menu, where all phones must drive the same: the default, or the race's own Realistična, the host's choice sent to all, NET_KV)
-    return { aiSpr: L('tAiSpr'), aiFol: L('tAiFol'), aiPush: L('tAiPush'), aiSide: L('tAiSide'), aiKerb: L('tAiKerb'), cv: +S.crV + 1, cPm: L('crPm'), cE: L('crE'), cMu: L('crMu'), cYaw: L('crYaw'), cGl: L('crGl'), cSl: L('crSl'), cFx: L('crFx'), deb: +S.debris ? null : 0, tf: +S.crTf || null }; };
+    return { aiSpr: L('tAiSpr'), aiFol: L('tAiFol'), aiPush: L('tAiPush'), aiSide: L('tAiSide'), aiKerb: L('tAiKerb'), cv: +S.crV + 1, cPm: L('crPm'), cE: L('crE'), cMu: L('crMu'), cYaw: L('crYaw'), cGl: L('crGl'), cSl: L('crSl'), cFx: L('crFx'), deb: +S.debris ? null : 0, pull: +S.pullAll ? null : 0, tf: +S.crTf || null }; };
   function applySettings() {
     renderSettings();
     Render.cam.userZoom = +S.zoom;
@@ -893,7 +901,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       const d = Core.TRACKS.find(x => x.id === S.track), W = ['malo krila', 'srednje krilo', 'veliko krila'], G = ['kratke prestave', 'srednje prestave', 'dolge prestave'], U = setupOf(S.track);
       if (d) toast(tr('Nastavitev za {0}: {1}, {2}.', Lang.of(d, 'name'), tr(W[U.wing]), tr(G[U.gear])), 2400);
       return; }
-    const num = ['crV', 'debris', 'crTf', 'tAiSpr', 'tAiFol', 'tAiPush', 'tAiSide', 'tAiKerb', 'crPm', 'crE', 'crMu', 'crYaw', 'crGl', 'crSl', 'crFx', 'slide', 'teza', 'zoom', 'assist', 'difficulty', 'autoGas', 'autoBrake', 'notes', 'shadows', 'sound', 'amb', 'vibrate', 'camShake', 'camLand', 'camKerb', 'camMis', 'comm', 'codrv', 'damage', 'ghost', 'quali', 'tower', 'fuel', 'line', 'faults', 'slip', 'radio', 'engV', 'hlv', 'intro', 'music', 'menuCam', 'rivals', 'carLow', 'dmgDet', 'xBody', 'xPaint', 'xRoll', 'xBump', 'xAi', 'xParts', 'xDrag', 'xDust', 'xShake', 'xHandle', 'zbIzz', 'zbSpomin', 'zbGold', 'zbDrag'];
+    const num = ['crV', 'debris', 'wheelOver', 'pullAll', 'crTf', 'tAiSpr', 'tAiFol', 'tAiPush', 'tAiSide', 'tAiKerb', 'crPm', 'crE', 'crMu', 'crYaw', 'crGl', 'crSl', 'crFx', 'slide', 'teza', 'zoom', 'assist', 'difficulty', 'autoGas', 'autoBrake', 'notes', 'shadows', 'sound', 'amb', 'vibrate', 'camShake', 'camLand', 'camKerb', 'camMis', 'comm', 'codrv', 'damage', 'ghost', 'quali', 'tower', 'fuel', 'line', 'faults', 'slip', 'radio', 'engV', 'hlv', 'intro', 'music', 'menuCam', 'rivals', 'carLow', 'dmgDet', 'xBody', 'xPaint', 'xRoll', 'xBump', 'xAi', 'xParts', 'xDrag', 'xDust', 'xShake', 'zbIzz', 'zbSpomin', 'zbGold', 'zbDrag'];
     S[key] = num.includes(key) ? +v : v;
     if (key === 'season') { if (!SEAS.includes(S.season)) S.season = 'summer'; const id = race ? race.track.def.id : S.track; seaKeep(id); if (!race) seaTrk = S.track; }   // (kept for the track at hand: a track of the north its own, Sever v snegu)
     if (key === 'lang') Lang.set(S.lang);   // (before the settings apply: what they write is in the new language)
@@ -902,6 +910,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (key === 'tower') { twCls(); if (tw) { tw.html = ''; tw.at = 0; } }
     if (key === 'line') Render.setLine(!!race && lineWant());
     if (key === 'tAiSpr' && race) toast(tr('Razpon hitrosti tekmecev velja od naslednje dirke.'), 2600);   // (dealt out when the race is made; the other rows of Preizkus act at once)
+    if (key === 'wheelOver' && race) toast(tr('Odpadlo kolo: izbira velja od naslednje dirke.'), 2600);   // (the wheel rule is the race's own, set at its start: Race opts.wheelRule)
     if ((key === 'phys' || key === 'slide') && race) toast(tr('Fizika velja od naslednje dirke.'), 2600);
     if (key === 'teza' && race) toast(tr('Teža vozil velja od naslednje dirke.'), 2600);   // (a race keeps the weight it started with: its cars and its rivals' pace are made for it)   // (a race keeps the physics it started with: its rivals' pace and lines are worked out for it)
     save(); applySettings();
@@ -2268,7 +2277,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     // a step that returns true has more to do and runs again after the next frame
     let gw = null;
     const steps = [
-      () => { if (!gw) { track = getTrack(id); gw = Render.buildWorldSteps(track, S.quality === 'retro' ? 0.8 : 1, detailTier()); return true; }
+      () => { if (!gw) { track = getTrack(id); track.ovire(detailTier() + (S.quality === 'retro' ? 'r' : '')); gw = Render.buildWorldSteps(track, S.quality === 'retro' ? 0.8 : 1, detailTier()); return true; }
         if (!gw.next().done) return true; gw = null; applyDetailDist(); demo = null; mm.img = null; mm.w = 0; },   // (applyDetailDist: the new world's far-vegetation cull distance for this tier)
       () => Render.precompile(),
     ];
@@ -2301,6 +2310,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // the title demo: ten cars racing on the loaded track behind the menus, their first seconds driven at once
   function demoMake(sec) {
     demo = new Core.Race(track, Object.assign({ numAI: 10, noPlayer: true, difficulty: 2, laps: 9999, seed: 11, phys: physOf(), rain: demoRain() }, demoField()));   // (the AI in the field of the demo's category: demoField)
+    for (const c of demo.cars) c.noPull = 1;   // (the cars behind the menus drive 9999 laps without repairs: no steering pull after a knock, as before, whatever the settings)
     demo.start(); for (let i = 0; i < 120 * sec; i++) demo.step(STEP);
     demoTarget = null; demoSwitch = 0;   // the title camera picks a car of the new demo right away (not one left over from the previous track)
   }
@@ -3154,7 +3164,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       fuel: !solo && (!!S.fuel || (cr >= 0 && !!cd.krog && !!track.def.pit)), fuelTank: cr >= 0 && cd.krog ? 0.6 : undefined, fuelDnf: cr >= 0 && !!cd.krog,   // (CIRCUIT: a tank for 60 % of the race, one stop a must, dry = out)
       aiLevel: cr >= 0 && cd.krog && typeof Kariera !== 'undefined' && Kariera.krogAI ? Kariera.krogAI(cd.id, champ.diff) : undefined, damage: +S.damage, phys: physOf(), rain: W.rain, weather: quali || ch ? null : W.wx, tyres: !tt && !!track.def.pit, compounds: true, playerCmp: S.cmp, playerName: S.name, strat: !solo && LEN_K[S.length] > 1, flags: !solo, winter: (ch ? ch.cond.season : S.season) === 'winter', champ: cr >= 0, tt,   // (strat: a long or an endurance race, the rivals' strategies and the wear by the race's length, Core STRAT)
       traffic: duel, police: chase, flying: flyGo && !Q ? FLY_T : 0, chars: !solo, slip: !solo && (+S.slip === 2 ? 2 : !!S.slip), faults: !solo && !!S.faults, radio: !solo && !school && !!S.radio, rival: !solo && inCareer() && career.rival ? career.rival.k : undefined,
-      tyreRule: TYRE_RULE, tyreCold: TYRE_COLD, wheelRule: solo || chase ? undefined : WHEEL_RULE,   // (a race only: not a time trial, qualifying, a challenge or the run from the police, whose records an ended run must not touch)
+      tyreRule: TYRE_RULE, tyreCold: TYRE_COLD, wheelRule: solo || chase || !+S.wheelOver ? undefined : WHEEL_RULE,   // (a race only: not a time trial, qualifying, a challenge or the run from the police, whose records an ended run must not touch; Nastavitve »Odpadlo kolo: Dirka teče naprej«: no race has it)
       voznja: solo || chase || duel ? undefined : voznjaOf(track.def)   // (the rivals on the player's driving: a race with rivals)
     }, misOpts(), prviOpts(), ZB.opts(zctx)));   // (a special mission: its own race, js/missions.js; Prvič na cesti: the first race; Zabava: a novelty's mode, js/zabava.js)
     if (typeof Vnos !== 'undefined') Vnos.made(Core, race, { kind: tt ? 'tt' : quali ? 'quali' : ch ? 'chal' : 'race' });   // (a repeatable race: its input recorded from here, js/vnos.js)
@@ -3191,7 +3201,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       // big field on a circuit), the run from the police, NEW VERSION. Only the lights end the jets' shot (shotOff): the camera stayed on the
       // grid with the HUD hidden while the car drove off)
       pkFlyStart(!on && tt && !quali && !ch);   // (Pikes Peak, Katu-Jaryk, Kotor: the course flyover first, not in a challenge)
-    lastLapCount = 0; prevGear = 1; prevAir = 0; jmp = { air: false, x: 0, z: 0, s: 0, best: 0, rec: 0, n: 0 }; msgT = 0; splitT = 0; pitHint = false; pitFree(null, false); Input.buzzOff(); fly.on = false; fly.n = 0; flyHUD(0); drsN = 0; secN = 0; towOn = false; wxSeen = race.wst ? race.wst.ev : 0; dryHint = false; tyreKey = '-'; fcKey = '-'; flSeen = flPSeen = 0; flKey = '-'; flTold = {}; rap.on = false; rap.st = ''; rap.k = 0;
+    lastLapCount = 0; lastLapQ = false; prevGear = 1; prevAir = 0; jmp = { air: false, x: 0, z: 0, s: 0, best: 0, rec: 0, n: 0 }; msgT = 0; splitT = 0; pitHint = false; pitFree(null, false); Input.buzzOff(); fly.on = false; fly.n = 0; flyHUD(0); drsN = 0; secN = 0; towOn = false; wxSeen = race.wst ? race.wst.ev : 0; dryHint = false; tyreKey = '-'; fcKey = '-'; flSeen = flPSeen = 0; flKey = '-'; flTold = {}; rap.on = false; rap.st = ''; rap.k = 0;
     wreckKey = '-'; retireT = 0; hudWl = 0; hudFix = race.player && race.player.wreck ? race.player.wreck.fix : 0; hudWheelTold = false;
     $('h-msg').className = ''; $('h-split').className = ''; $('h-split').textContent = ''; $('h-note').className = ''; lastNote = ''; noteForce = null; track.hudSigns(); $('h-react').className = ''; reactT = 0; reactOn = 0; $('h-rx').className = ''; rxT = 0;   // (the corner signs: built during the intro)
     $('h-lights').className = ''; setLights(0, false);
@@ -3945,6 +3955,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // In winter (the cold tarmac, 30 % less grip: docs/dez-sneg.md) FORMULA ORKAN 194.03, STRELA EV 206.52, STREGA MR 219.86, LEV S 215.29; in the snow 242.89, 254.24, 274.29, 267.61.
   // Gold ~1.5 % under that run, silver ~2.5 % over it, bronze ~8 % over.
   // The class's best medal is kept with its board (R0.pkMed[class] 0 gold .. 2 bronze; the board's best time counts too).
+  // These are the physics Klasična's; Nova's are changed by as much as the class's fastest run takes longer or shorter in it (Core.medalClass, tools/medalje-nova.mjs).
   const PK_MED = { unl: [161, 168, 177], open: [176, 183, 193], ppo: [183, 191, 201], ta1: [181, 189, 199] }, PK_MED_WET = { unl: [197, 205, 216], open: [209, 218, 229], ppo: [224, 233, 245], ta1: [219, 228, 240] };
   const PK_MED_WIN = { unl: [191, 198, 209], open: [203, 211, 223], ppo: [216, 225, 237], ta1: [212, 220, 232] }, PK_MED_WIN_WET = { unl: [239, 248, 262], open: [250, 260, 274], ppo: [270, 281, 296], ta1: [263, 274, 289] };
   const PK_LEG = { unl: 'formula', open: 'ev', ppo: 'merjasec', ta1: 'levs' };   // the legend's car: the class's fastest on the autopilot
@@ -3956,10 +3967,10 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const PK_MED_G_WIN = { unl: [383, 399, 420], open: [277, 289, 304], ppo: [351, 365, 385], ta1: [330, 343, 362] };
   const PK_LEG_G = { unl: 'formula', open: 'truck', ppo: 'merjasec', ta1: 'levs' };   // (Time Attack 1: the retired model's heir, LEV S, as on the asphalt)
   const PK_MEDS = { '': PK_MED, '-wet': PK_MED_WET, '-winter': PK_MED_WIN, '-winter-wet': PK_MED_WIN_WET }, PK_MEDS_G = { '': PK_MED_G, '-wet': PK_MED_G_WET, '-winter': PK_MED_G_WIN, '-winter-wet': PK_MED_G_WIN };
-  const pkMedW = (d, w) => (pkGrav(d) ? PK_MEDS_G : PK_MEDS)[w];   // (the medal times of a road; w: '', '-wet', '-winter' or '-winter-wet', as the records' keys)
+  const pkMedW = (d, w) => { const k = w.replace('-nova', ''), A = (pkGrav(d) ? PK_MEDS_G : PK_MEDS)[k]; return k === w ? A : Core.medalClass(d.id, A, /wet/.test(k), /winter/.test(k)); };   // (the medal times of a road; w: '', '-wet', '-winter' or '-winter-wet', as the records' keys, in the physics Nova with '-nova' after it)
   const pkLegCar = (d, c) => (pkGrav(d) ? PK_LEG_G : PK_LEG)[c];
   if (!['best', 'legend', 'off'].includes(S.pkGhost)) S.pkGhost = S.ghost ? 'best' : 'off';   // Duh: moj najboljši / legenda / brez (first time: as the ghost setting)
-  const pkW = (d) => (winRec(d) ? '-winter' : '') + (wetRec(d) ? '-wet' : '');   // (a Pikes road's weather and season, as the keys of its medals and legends)
+  const pkW = (d) => (winRec(d) ? '-winter' : '') + (wetRec(d) ? '-wet' : '') + (medPhys(d) === 'nova' ? '-nova' : '');   // (a Pikes road's weather, season and physics, as the keys of its medals and legends)
   const pkMedSet = (d) => pkMedW(d, pkW(d));
   const pkMedOf = (A, t) => t > 0 ? A.findIndex(x => t <= x) : -1;
   const pkMs = (t) => Math.floor(t / 60) + ':' + String(Math.round(t % 60)).padStart(2, '0');
@@ -3992,7 +4003,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // while the menus are up (the rest at the start, if it is not ready), with its own seeded random numbers (the same run every time; the
   // game's untouched), on a race of its own (the race driven is never touched); kept in localStorage (tdgp-pklegend-*). Not a record.
   const PK_LEG_V = 1, pkLeg = { mem: {}, job: null };
-  const pkLegKey = (c, w, d) => 'tdgp-pklegend-' + (d.id !== 'pikes' ? d.id + '-' : '') + c + '-' + pkLegCar(d, c) + w;   // (the car in the key: a new legend car makes a new run; the road: the gravel's runs apart, the asphalt's keep their old keys; w as pkW, the summer's keys as before)
+  const pkLegKey = (c, w, d) => 'tdgp-pklegend-' + (d.id !== 'pikes' ? d.id + '-' : '') + c + '-' + pkLegCar(d, c) + w;   // (the car in the key: a new legend car makes a new run; the road: the gravel's runs apart, the asphalt's keep their old keys; w as pkW, the summer's and Klasična's keys as before)
   const pkLegTrk = (T) => Math.round(T.len * 10) + '/' + T.N;   // (the road it was driven on)
   function pkLegGet(c, w, d) {   // the legend's run on road d, or null when it is not made yet
     const key = pkLegKey(c, w, d), T = getTrack(d.id), gold = pkMedW(d, w)[c][0];
@@ -4034,7 +4045,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   function pkLegJob(c, w, d) {   // a new run of the legend (its own race on the Pikes Peak road d; the one driven is never touched)
     let s = 97; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }, orig = Math.random; let r;
-    Math.random = rnd; try { r = new Core.Race(getTrack(d.id), { numAI: 0, playerGrid: 1, laps: 1, playerModel: modelById(pkLegCar(d, c)), assist: 2, phys: physOf(), seed: 7, difficulty: 1, rain: /wet/.test(w) ? 1 : 0, winter: /winter/.test(w), damage: 0, tt: true }); r.start(); } finally { Math.random = orig; }
+    Math.random = rnd; try { r = new Core.Race(getTrack(d.id), { numAI: 0, playerGrid: 1, laps: 1, playerModel: modelById(pkLegCar(d, c)), assist: 2, phys: /nova/.test(w) ? 'nova' : 'cs', seed: 7, difficulty: 1, rain: /wet/.test(w) ? 1 : 0, winter: /winter/.test(w), damage: 0, tt: true }); r.start(); } finally { Math.random = orig; }
     return (pkLeg.job = { c, w, d, r, f: new Float32Array(GH_MAX * GH_CH), n: 0, rnd });
   }
   const pkLegIs = (J, c, w, d) => !!J && J.c === c && J.w === w && J.d === d;
@@ -4050,7 +4061,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     pkLegRun(J, 1e9); return pkLegGet(c, w, d);
   }
   function pk7Start() {   // pkStart: the ghost chosen for Pikes Peak (the live difference and the profile follow it)
-    const w = (race.opts && race.opts.winter ? '-winter' : '') + (race.rain ? '-wet' : '');   // (the legend of this weather and season)
+    const w = (race.opts && race.opts.winter ? '-winter' : '') + (race.rain ? '-wet' : '') + (race.player.phys === 'nova' ? '-nova' : '');   // (the legend of this weather, season and physics)
     if (S.pkGhost === 'off') ghPlay = null;
     else if (S.pkGhost === 'legend') ghPlay = pkLegNow(pk.cls.id, w, track.def);
     hxStart();   // (again: the difference and the profile against this ghost)
@@ -5023,6 +5034,14 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     else if (e === 'brakes') { showMsg(tr('ZAVORE SE PREGREVAJO'), 'warn', 2.2); toast(tr('Vroče zavore slabše zavirajo: zaviraj prej in nežneje, na ravnini se ohladijo.'), 4200); Comm.say('brakesHot', null, 3); }
     else if (e === 'engine') { showMsg(tr('MOTOR SE PREGREVA'), 'warn', 2.2); toast(tr('Vroč motor ima manj moči: popusti plin, v hitri vožnji se ohladi.'), 4200); Comm.say('engineHot', null, 3); }
   }
+  // P2.3 (Core engStep; damage Vklop, the player's car offline in a race): a radiator holed in a hard knock in front, the engine overheats and dies
+  function engHUD(P) {
+    const E = P.eng; if (!E || !E.ev) return;
+    const e = E.ev; E.ev = '';
+    if (phase !== 'racing' || P.finished) return;
+    if (e === 'hot') { showMsg(tr('MOTOR SE PREGREVA'), 'warn', 2.2); toast(tr(track.def.pit ? 'Preluknjan hladilnik: motor se pregreva in bo ugasnil. Popusti plin ali zapelji v bokse.' : 'Preluknjan hladilnik: motor se pregreva in bo ugasnil. Popusti plin.'), 4800); Comm.say('engineHot', null, 3); }
+    else if (e === 'dead') showMsg(tr('MOTOR JE UGASNIL'), 'slow', 2.4);
+  }
   /* ---------------- the team radio (Nastavitve · Radio ekipe; race.mk: Core's Race.gap, pitLoss, plan) ---------------- */
   // the engineer: each lap the gaps to the cars ahead and behind; when a stop is needed (fuel, worn tyres, the wrong ones for the weather,
   // a cut or burst one, worn out, heavy damage) the window for it, and on the lap it must be made "box this lap" with where the stop puts the player; rain on
@@ -5093,13 +5112,13 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     // an urgent stop (the wrong tyres, a cut or burst one, worn out, heavy damage): at once, not at the line (a tyre's once the message about
     // it, PREDRTA GUMA! / POČILA GUMA! / GUME IZRABLJENE, has had its time)
     if (pl && pl.box && !P.inPit && !red && trd.box !== P.lap) { const now = pl.need.find(k => k !== 'fuel' && k !== 'tyres');   // (each told twice at most: once, and once more a lap on)
-      if (now && (trd.urg[now] || 0) < 2 && !((now === 'tyre' || now === 'worn') && msgT > 0)) { trd.urg[now] = (trd.urg[now] || 0) + 1; trd.box = P.lap; showMsg(tr('BOKSI V TEM KROGU'), 'gold', 2); teamRadioSay(boxText(pl, now), 3, BOX_V[now]); } }
+      if (now && (trd.urg[now] || 0) < 2 && !((now === 'tyre' || now === 'worn') && msgT > 0) && !greenMsg()) { trd.urg[now] = (trd.urg[now] || 0) + 1; trd.box = P.lap; showMsg(tr('BOKSI V TEM KROGU'), 'gold', 2); teamRadioSay(boxText(pl, now), 3, BOX_V[now]); } }
     // out of the pit lane: the place now
     if (P.inPit) { if (!(P.fl && P.fl.rq) || P.pitDone) trd.pit = true; }   // (through the lane in the red flag's queue: no stop)
     else if (trd.pit) { trd.pit = false; const O = race.order, i = O.indexOf(P), A = i > 0 ? O[i - 1] : null, ga = A ? race.gap(A, P) : null;
       teamRadioSay(tr('Dober postanek.') + ' ' + (A ? (ga != null ? tr('Si {0}., {1} je {2} s pred tabo.', P.pos, A.name, fmtS(ga)) : tr('Si {0}.', P.pos)) : tr('Vodiš.')), 2, 'radioGood', { pos: P.pos }); }
-    // at the line: once a lap (from the second)
-    if (P.lap !== trd.lap) { const first = !trd.lap; trd.lap = P.lap; if (!first && P.lap >= 2 && P.lap <= race.laps) teamRadioLap(P, pl); }
+    // at the line: once a lap (from the second; the green flag there: once its message has had its time)
+    if (P.lap !== trd.lap && !greenMsg()) { const first = !trd.lap; trd.lap = P.lap; if (!first && P.lap >= 2 && P.lap <= race.laps) teamRadioLap(P, pl); }
     if (!(SC && SC.state === 'out') && !red && P.lap >= 2) aheadRadio(P, pl);   // (the car ahead in for its stop, 104; as the gaps, from the second lap)
   }
   // the car right ahead in for its stop (104; its plan, Core Race.pitNext: it has asked for the pits, or its strategy has the stop on this
@@ -5965,10 +5984,11 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const TYRE_RULE = WHEEL_RULE;   // (the vehicles with a tyre each of their own: Core KT, every track and way, offline; no mission: js/missions.js)
   const TYRE_COLD = ['kolibri'];   // (the vehicles whose four tyres of their own, Core Car.kt, grip less while cold after a stop, Core ktGrip; every other car's new set: Core TCOLD, 105)
   function gameOver() {
+    if (TS()) Tester.konec('odstop', tsMesto());   // (KONEC IGRE: a wheel off or the engine dead ends the race; the tester records the outcome, as retired() and the finish do)
     phase = 'done'; Sfx.setRunning(false); Comm.stop(); Sfx.beep(196, 0.6, 0.16); Input.buzzOff(); vibrate(260);
     paused = false; Input.reset(); clearTimeout(toast._t); $('toast').classList.remove('show');   // (the wheel's warning is answered)
-    const n = race.player.wreck ? race.player.wreck.nL : 1;
-    $('over-sub').textContent = tr(n >= 4 ? 'Odpadla so vsa štiri kolesa: avto ne more naprej.' : n === 3 ? 'Odpadla so tri kolesa: avto ne more naprej.' : n === 2 ? 'Odpadli sta dve kolesi: avto ne more naprej.' : 'Odpadlo je kolo: avto ne more naprej.');
+    const n = race.player.wreck ? race.player.wreck.nL : 1, eng = !!(race.player.wreck && race.player.wreck.rule && race.player.wreck.rule.why === 'engine');
+    $('over-sub').textContent = eng ? tr('Motor se je pregrel in ugasnil: avto ne more naprej.') : tr(n >= 4 ? 'Odpadla so vsa štiri kolesa: avto ne more naprej.' : n === 3 ? 'Odpadla so tri kolesa: avto ne more naprej.' : n === 2 ? 'Odpadli sta dve kolesi: avto ne more naprej.' : 'Odpadlo je kolo: avto ne more naprej.');
     skodaKonec();
     showScreen('over');
   }
@@ -6258,7 +6278,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       const best = P.lapTimes.length ? Math.min(...P.lapTimes) : NaN;
       setBest(best);
     }
-    wreckHUD(P); tyreHUD(P); fcHUD(P); flagHUD(P); twHUD(dt); fuelHUD(P); boxHUD(P); pitFightHUD(); fltHUD(P); teamRadioHUD(dt, P); enduStep(); reactHUD(dt, P); if (school) schoolHUD();
+    wreckHUD(P); tyreHUD(P); fcHUD(P); flagHUD(P); twHUD(dt); fuelHUD(P); boxHUD(P); pitFightHUD(); fltHUD(P); engHUD(P); teamRadioHUD(dt, P); enduStep(); reactHUD(dt, P); if (school) schoolHUD();
     if (!race.timeTrial) secHUD(P);
     if (race.drsLast) { const st = P.drs ? 'open' : P.drsA ? 'arm' : ''; if ($('h-drs').className !== st) $('h-drs').className = st; }
     // (the slipstream: no word on the screen any more, the user's; it works as ever, Core _tow)
@@ -6272,8 +6292,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       const t = P.lapTimes[lastLapCount - 1];
       const isBest = t <= Math.min(...P.lapTimes) + 1e-6 && lastLapCount > 1;
       const el = $('h-split'); el.textContent = tr('KROG {0}: {1}', lastLapCount, fmt(t, true)) + (isBest ? (matchMedia('(orientation: portrait)').matches ? '  ★' : tr('  NAJHITREJŠI')) : ''); el.className = 'show'; splitT = 3.2; cornerShow = false;   // (upright a star for the word: the line under the second row, clear of the map)
-      if (!P.finished && P.lap === race.laps) { showMsg(tr('ZADNJI KROG!'), 'gold', 2); Sfx.beep(880, 0.12, 0.12); }
+      lastLapQ = !P.finished && P.lap === race.laps;
     }
+    if (lastLapQ && !greenMsg()) { lastLapQ = false; if (!P.finished) { showMsg(tr('ZADNJI KROG!'), 'gold', 2); Sfx.beep(880, 0.12, 0.12); } }
     if (splitT > 0) { splitT -= dt; if (splitT <= 0) { const el = $('h-split'); el.className = ''; setTimeout(() => { if (!el.className) el.textContent = ''; }, 350); } }   // (the text once faded: upright a two-line box shrinks only then)
     updateCorner(P);
     updateCodrv(P);
@@ -8304,6 +8325,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       try { document.fonts.load('800 italic 20px ApexMenu'); } catch (e) { }   // (the HUD's face before the first race: its rows and clock laid out in it from the first frame)
       initAutoTier();   // the device's graphics tier for 'Samodejno' (before the first world is built)
       Render.setAtmos({ season: S.season, tod: S.tod });   // (before the first world: it is built in the season)
+      track.ovire(detailTier() + (S.quality === 'retro' ? 'r' : ''));   // (the trunks a car can hit are those of the forest drawn here: js/data/ovire.js)
       Render.buildWorld(track, S.quality === 'retro' ? 0.8 : 1, detailTier());
       applyDetailDist();   // the new world's far-vegetation cull distance for this tier
       Input.init($('touch'), () => { if (screen === 'pause') resume(); else if (screen === 'none') pause(); });

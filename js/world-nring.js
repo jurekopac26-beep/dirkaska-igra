@@ -401,14 +401,18 @@
 
     /* ---- START / FINISH at T13: gantry with the start lights, concrete walls, flags, the T13 grandstand ---- */
     {
+      const TB = World.table ? World.table.on(out, T, { ring: true, name: ['NÜRBURG', '#f4f3ee', '#1a1c20', '#c8102e'], at: vergeAt, ground: nrGround }) : null;   // (the frames over the road: js/world-table.js; null = the plain ones below)
       const [x, z, h, i] = atS(sStart, 0), gy = T.hy[i], g = scen.get(x, z), span = Math.max(T.bl[i], T.br[i]) + 1.2, spR = vBoksih(0) ? bxRob(0) + 0.6 : span, nx = T.nx[i], nz = T.nz[i], gray = [0.2, 0.22, 0.26];
-      for (const sd of [-1, 1]) { const o = sd > 0 ? spR : -span; box(g, x + nx * o, gy - 0.3, z + nz * o, 0.8, 7.9, 0.8, h, gray); }   // (on the pit side the leg stands past the pit lane)
-      box(g, x + nx * (spR - span) / 2, gy + 6.4, z + nz * (spR - span) / 2, 1.1, 1.3, span + spR + 0.8, h, [0.14, 0.15, 0.18], [0.24, 0.25, 0.3]);
-      box(g, x, gy + 5.2, z, 0.5, 1.4, 5.2, h, [0.08, 0.08, 0.09]);
-      const lights = [], lg = new THREE.BoxGeometry(0.62, 0.62, 0.62);
-      for (let k = 0; k < 5; k++) { const o = (k - 2) * 1.0, m = new THREE.Mesh(lg, new THREE.MeshBasicMaterial({ color: 0x2a0606 })); m.position.set(x + nx * o, gy + 7.95, z + nz * o); m.rotation.y = -h; root.add(m); lights.push(m); }
-      out.dyn.lights = lights;
-      board(x - T.tx[i] * 0.6, gy + 6.45, z - T.tz[i] * 0.6, T.tx[i], T.tz[i], span * 2 - 2, 1.2, BAN);
+      if (TB) TB.frame(0, i, { aL: -span, aR: spR, wall: vBoksih(0) ? 1 : 0, mid: 0 });
+      else {
+        for (const sd of [-1, 1]) { const o = sd > 0 ? spR : -span; box(g, x + nx * o, gy - 0.3, z + nz * o, 0.8, 7.9, 0.8, h, gray); }   // (on the pit side the leg stands past the pit lane)
+        box(g, x + nx * (spR - span) / 2, gy + 6.4, z + nz * (spR - span) / 2, 1.1, 1.3, span + spR + 0.8, h, [0.14, 0.15, 0.18], [0.24, 0.25, 0.3]);
+        box(g, x, gy + 5.2, z, 0.5, 1.4, 5.2, h, [0.08, 0.08, 0.09]);
+        const lights = [], lg = new THREE.BoxGeometry(0.62, 0.62, 0.62);
+        for (let k = 0; k < 5; k++) { const o = (k - 2) * 1.0, m = new THREE.Mesh(lg, new THREE.MeshBasicMaterial({ color: 0x2a0606 })); m.position.set(x + nx * o, gy + 7.95, z + nz * o); m.rotation.y = -h; root.add(m); lights.push(m); }
+        out.dyn.lights = lights;
+        board(x - T.tx[i] * 0.6, gy + 6.45, z - T.tz[i] * 0.6, T.tx[i], T.tz[i], span * 2 - 2, 1.2, BAN);
+      }
       exclPush(x, z, span + 6);
       for (let d = -220; d < 160; d += 14) for (const side of [-1, 1]) {   // flag poles behind the walls (and past the pit lane)
         const [px, pz, ii] = onSide(sAt(d), side, side > 0 && vBoksih(d) ? bxRob(d) + 0.5 - T.br[T.idx(sAt(d))] : 2.2), py = nrGround(px, pz), gg = scen.get(px, pz), fc = fans[Math.floor(R() * fans.length)]; if (side > 0 && vBoksih(d) && d > BX.tribuna[0] && d < BX.tribuna[1]) continue; CR.avoid(px, pz, 0.45);   // (none on the seats of the grandstand by the pit lane)

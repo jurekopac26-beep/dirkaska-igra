@@ -212,10 +212,10 @@ const Tex = (function () {
   // their own, js/world-ljudje.js): crowdHi's layout (8 rows of 32 seats, a row for a tier) with every seat empty, the backs and the seats in
   // the stand's colours (a colour of its own, now and then a block in a second one), lit from above
   const seatsC = new Map();
-  function crowdSeats(seed) {
-    if (seatsC.has(seed)) return seatsC.get(seed);
+  function crowdSeats(seed, col) {   // (col [r, g, b]: a track's own seat colour, all of one colour; rbLook's seats)
+    const key = col ? seed + '|' + col : seed; if (seatsC.has(key)) return seatsC.get(key);
     const W = 1024, H = 512, c = cv(W, H), x = c.getContext('2d'), r = Core.rng(seed + 13), f = (col, X, Y, w, h) => { x.fillStyle = col; x.fillRect(X, Y, w, h); };
-    const SEAT = ['#2f5fb0', '#b8322c', '#d9d5cb', '#2a8a4c', '#e0b020', '#3a3e47'], a = SEAT[Math.floor(r() * 4)], b = SEAT[Math.floor(r() * SEAT.length)];
+    const SEAT = ['#2f5fb0', '#b8322c', '#d9d5cb', '#2a8a4c', '#e0b020', '#3a3e47'], own = col && '#' + col.map(v => Math.round(255 * Math.min(1, v)).toString(16).padStart(2, '0')).join(''), a = own || SEAT[Math.floor(r() * 4)], b = own || SEAT[Math.floor(r() * SEAT.length)];
     f('#3a3e47', 0, 0, W, H);
     for (let row = 0; row < 8; row++) {
       const y0 = row * 64; f('#23262d', 0, y0, W, 6); f('#4a4f59', 0, y0 + 54, W, 10); f('#5a606b', 0, y0 + 54, W, 2);   // the step behind, the seat's front edge
@@ -225,7 +225,7 @@ const Tex = (function () {
         f(sc, X + 4, y0 + 44, 24, 10); f('rgba(0,0,0,0.3)', X + 4, y0 + 52, 24, 2);   // the seat
       }
     }
-    const t = mk(c, true); t.crowdSeats = true; seatsC.set(seed, t); return t;
+    const t = mk(c, true); t.crowdSeats = true; seatsC.set(key, t); return t;
   }
 
   // the grandstands' kit (the user, 2. 11. 2026: »naj bodo dobro narejene v dobri grafiki … čim bolj podobno kot v resnici«; js/world-ljudje.js
