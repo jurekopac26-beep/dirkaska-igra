@@ -84,7 +84,12 @@
     a: { P: [[-0.92, 0], [-1, 0.25], [-1, 0.85], [-0.85, 1], [0.85, 1], [1, 0.85], [1, 0.25], [0.92, 0]], H: 1.3, W: 1.0, j: 0.12, top: 0.16 },
     b: { P: [[-0.8, 0], [-1, 0.3], [-0.95, 0.7], [-0.6, 0.95], [0, 1], [0.6, 0.95], [0.95, 0.7], [1, 0.3], [0.8, 0]], H: 2.2, W: 1.5, j: 0.2 } };
   const HB = [0.13, 0.18, 0.09], HT = [0.235, 0.325, 0.15], ROAD = [0.47, 0.47, 0.48], FILL_T = [0.43, 0.39, 0.3], FILL_B = [0.4, 0.42, 0.28], FADE = 8;
-  const CO = World.cuscoObcestje = { hedge: 'a', keepOut, extra, rockOff, stats: null };
+  const CO = World.cuscoObcestje = { hedge: 'a', keepOut, extra, rockOff, stats: null, skale: [], meje, robovi, vrh: (x, z) => ground(x, z)[0] };   // (skale: the rocks that stay, of the build that is running)
+  // for the soft dark foot and the uneven edges (js/world-cusco.js stiki): the hedges' lengths as drawn, the ways every 3 m
+  function meje(fn) { const K = hk(); for (const L of HEDGES) { const Q = resample(L, 3); for (let q = 0; q + 3 < Q.length; q += 2) { const dx = Q[q + 2] - Q[q], dz = Q[q + 3] - Q[q + 1], l = Math.hypot(dx, dz) || 1;
+    if (hedgeOut(Q[q], Q[q + 1], K) && hedgeOut(Q[q + 2], Q[q + 3], K)) fn([Q[q], Q[q + 1]], [Q[q + 2], Q[q + 3]], -dz / l, dx / l, K.W / 2); } } }
+  function robovi(fn) { for (const W of WAYS) { const [hw, , , asf, maxL] = WK[W[0]], Q = resample(W.slice(1), 3); let s = 0;
+    for (let q = 0; q + 3 < Q.length && s < maxL - 8; q += 2) { const dx = Q[q + 2] - Q[q], dz = Q[q + 3] - Q[q + 1], l = Math.hypot(dx, dz) || 1; fn(Q[q], Q[q + 1], dx / l, dz / l, hw, asf); s += l; } } }
   const hk = () => HP[CO.hedge === 'b' ? 'b' : 'a'];
 
   // ---- helpers (no rng: the world's own random sequence stays as it was) ----
@@ -144,10 +149,20 @@
   function rockOff(x, z, sz) {
     for (const W of WAYS) { const [hw, , , , maxL] = WK[W[0]], r = hw + sz * 1.6; let s = 0;
       for (let q = 1; q + 3 < W.length && s <= maxL; q += 2) { if (segD(x, z, W[q], W[q + 1], W[q + 2], W[q + 3]) < r) { CO.rocksOut = (CO.rocksOut || 0) + 1; return true; } s += Math.hypot(W[q + 2] - W[q], W[q + 3] - W[q + 1]); } }
-    return false;
+    CO.skale.push([x, z, sz]); return false;
   }
 
   // ---- the meshes: gore.build calls this (ctx: its scenery chunks, root, car parks, buildings, crowd) after its own extra ----
+  // the way's height at (x, z): on the ground, or over the verge a straight fill from the road's edge out to the ground past the ditch;
+  // [height, the verge's height under it (NaN off the verge)]
+  const ground = (x, z) => {
+    const T = API.T, nr = vrNear(x, z), gy = vrGround(x, z);
+    if (nr.i < 0) return [gy + 0.07, NaN];
+    const i = nr.i, side = nr.lat > 0 ? 1 : -1, o = Math.abs(nr.lat), o1 = (side > 0 ? T.br[i] : T.bl[i]) + 1.9, hn = nr.hn, dh = hn - T.hy[i];
+    if (o >= o1) return [gy + 0.07, NaN];
+    const o0 = (T.wAt ? T.wAt(i) : T.w) + 0.6, yOut = vergeY(T, i, side, o1) + dh, yEdge = hn - 0.02, vb = vergeY(T, i, side, o) + dh;
+    return [Math.max(yEdge + (yOut - yEdge) * clamp((o - o0) / Math.max(0.5, o1 - o0), 0, 1), vb) + 0.05, vb];
+  };
   function extra(ctx, tex) {
     const st = CO.stats = { hedge: CO.hedge === 'b' ? 'b' : 'a', hedgeRings: 0, hedgeDropped: 0, hedgeM: 0, ways: 0, wayM: 0, fills: 0, meshes: 0, stones: 0 };
     if (!ctx || !ctx.scen || !ctx.root) return;
@@ -178,16 +193,6 @@
     const gbAt = (x, z, asph, fade) => { const key = (asph ? 'a' : 'g') + (fade ? 'f' : 'o') + Math.floor(x / TILE) + ',' + Math.floor(z / TILE);
       let t = tiles.get(key); if (!t) tiles.set(key, t = { g: new GB(true, fade), asph, fade }); return t.g; };
     const joined = (W, x, z) => { for (const V of WAYS) if (V !== W) for (let q = 1; q + 3 < V.length; q += 2) if (segD(x, z, V[q], V[q + 1], V[q + 2], V[q + 3]) < 1.5) return true; return false; };
-    // the way's height at (x, z): on the ground, or over the verge a straight fill from the road's edge out to the ground past the ditch;
-    // [height, the verge's height under it (NaN off the verge)]
-    const ground = (x, z) => {
-      const nr = vrNear(x, z), gy = vrGround(x, z);
-      if (nr.i < 0) return [gy + 0.07, NaN];
-      const i = nr.i, side = nr.lat > 0 ? 1 : -1, o = Math.abs(nr.lat), o1 = (side > 0 ? T.br[i] : T.bl[i]) + 1.9, hn = nr.hn, dh = hn - T.hy[i];
-      if (o >= o1) return [gy + 0.07, NaN];
-      const o0 = (T.wAt ? T.wAt(i) : T.w) + 0.6, yOut = vergeY(T, i, side, o1) + dh, yEdge = hn - 0.02, vb = vergeY(T, i, side, o) + dh;
-      return [Math.max(yEdge + (yOut - yEdge) * clamp((o - o0) / Math.max(0.5, o1 - o0), 0, 1), vb) + 0.05, vb];
-    };
     const nor = (p) => { if (p.n) return p.n; const e = 0.9, y = (dx, dz) => ground(p[0] + dx, p[2] + dz)[0], dx = y(e, 0) - y(-e, 0), dz = y(0, e) - y(0, -e), l = Math.hypot(dx, 2 * e, dz); return p.n = [-dx / l, 2 * e / l, -dz / l]; };   // the way's own slope over 1.8 m, kept with the point
     CO.tla = (x, z) => { const v = ground(x, z)[1]; return isNaN(v) ? vrGround(x, z) : v; };   // the ground as drawn, the verge's own height on the verge (js/world-cusco-realizem.js: the courts' lines)
     // a free end (not on another way) short of the asphalt but within 8 m of the road's middle (OSM's node is off the road's line):
@@ -334,7 +339,7 @@
         for (let j = 0; j + 1 < np; j++) g.quadO(A.ring[j], B.ring[j], B.ring[j + 1], A.ring[j + 1], A.cols[j], inside, null, [A.cols[j], B.cols[j], B.cols[j + 1], A.cols[j + 1]]);
         if (LL) for (const q of [-0.25, 0.25]) {   // two clumps of leaves to a length, one to each side
           const m = 0.5 + q + (RL() - 0.5) * 0.3, x = lerp(A.x, B.x, m) + (RL() - 0.5) * 0.3, z = lerp(A.z, B.z, m) + (RL() - 0.5) * 0.3, v = 0.85 + 0.3 * patch(x * 0.35 + 70, z * 0.35), r = K.W * (0.62 + RL() * 0.22);
-          E.kepa(LL.get(x, z), x, lerp(A.gc, B.gc, m) + K.H * 0.62, z, r, K.H * 0.62 / r, [0.33 * v, 0.41 * v, 0.2 * v], RL, 7); }
+          E.kepa(LL.get(x, z), x, lerp(A.gc, B.gc, m) + K.H * 0.62, z, r, K.H * 0.62 / r, [0.33 * v, 0.41 * v, 0.2 * v], RL, 7, true); }
         st.hedgeM += Math.hypot(B.x - A.x, B.z - A.z);
       }
       for (let k = 0; k < n; k++) {   // the lids
@@ -380,6 +385,7 @@
   const ext = World.ext, baseExt = ext.cusco;
   ext.cusco = function (scene, tex, opts) {
     const gore = World.gore, build = gore.build;
+    CO.skale.length = 0;
     gore.build = function (sc, tx, op, S) {
       gore.build = build; let root = null;
       const S2 = Object.assign({}, S, {
