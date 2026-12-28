@@ -341,7 +341,10 @@
     const out = []; for (const c of [...L.slice(q), ...L.slice(0, q)]) for (const t of c.t) for (let k = 0; k < 3; k++) out.push(I ? I[3 * t + k] : 3 * t + k);
     geo.setIndex(out);
   }
-  const qzMesh = (m, name, root) => { if (name !== 'quezaltepeque drevesa les') qzOrder(m.geometry); m.renderOrder = -0.5; m.receiveShadow = !qzLow && name !== 'quezaltepeque grmovje' && name !== 'quezaltepeque drevesa'; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = name; root.add(m); return m; };
+  /* a material of meshes no shadow falls on, without the map of the shadows in its shader: three.js puts it in whatever the mesh says (receiveShadow
+     only picks the answer), and where a shader runs both ways of a choice each point paid for the look-ups. The picture is the same */
+  const qzNoMap = (s) => { s.vertexShader = '#undef USE_SHADOWMAP\n' + s.vertexShader; s.fragmentShader = '#undef USE_SHADOWMAP\n' + s.fragmentShader; };
+  const qzMesh = (m, name, root) => { if (name !== 'quezaltepeque sence krosenj') { qzOrder(m.geometry); if (World.perfMesta) World.perfMesta.markOne(m, null, 300); } m.renderOrder = -0.5; m.receiveShadow = !qzLow && name !== 'quezaltepeque grmovje' && name !== 'quezaltepeque drevesa'; if (!m.receiveShadow) m.material.onBeforeCompile = qzNoMap; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = name; root.add(m); return m; };
   /* blocks of the flow standing on its rubble, as an aa flow carries them: broken, leaning, up to some 2.5 m over the rock round them, lower by the
      barrier. Where the rock is and that it is aa: sources; each block's place, size and shape: ours; the tops paler and a little greenish (lichens). [five corners at the foot, four of them carried up to a slanted top] */
   function qzBlocks(parts, vergeAt, bad, st) {
@@ -461,11 +464,11 @@
     st.scrub = 0; const tint = new Map();
     for (const key of cells.keys()) {
       const [a, b] = cellOf(key), Q = [[a, b], [a, b + 1], [a + 1, b + 1], [a + 1, b]], N = Q.map((q) => node(q[0], q[1])), F = N.find((q) => q[3]); if (!F) continue;
-      const pk = Math.floor(N[0][0] / 80) + ',' + Math.floor(N[0][2] / 80); let g = parts.get(pk); if (!g) parts.set(pk, g = { p: [], n: [], c: [], u: [], i: [], at: new Map() });
+      const pk = Math.floor(N[0][0] / 60) + ',' + Math.floor(N[0][2] / 60); let g = parts.get(pk); if (!g) parts.set(pk, g = { p: [], n: [], c: [], u: [], i: [], at: new Map() });
       const tk = Math.floor(N[0][0] / 160) + ',' + Math.floor(N[0][2] / 160) + ',';
       const I = N.map((v, k) => {
-        const id = Q[k][0] * KEY + Q[k][1]; let i = g.at.get(id); if (i !== undefined) return i;
-        g.at.set(id, i = g.p.length / 3); let c = tint.get(tk + id); if (!c) tint.set(tk + id, c = (v[3] || F[3])[4]);   // (a corner without a bush: its first neighbour's colour, by squares of 160 m)
+        const id = tk + (Q[k][0] * KEY + Q[k][1]); let i = g.at.get(id); if (i !== undefined) return i;
+        g.at.set(id, i = g.p.length / 3); let c = tint.get(id); if (!c) tint.set(id, c = (v[3] || F[3])[4]);   // (a corner without a bush: its first neighbour's colour, by squares of 160 m)
         g.p.push(v[0], v[1], v[2]); g.n.push(v[4], v[5], v[6]); g.c.push(c[0] * v[7], c[1] * v[7], c[2] * v[7], v[10]); g.u.push(v[8], v[9]); return i;
       });
       if (Math.abs(N[0][1] - N[2][1]) < Math.abs(N[1][1] - N[3][1])) g.i.push(I[0], I[1], I[2], I[0], I[2], I[3]); else g.i.push(I[0], I[1], I[3], I[1], I[2], I[3]);
@@ -560,7 +563,7 @@
     (LK.samo ? LK.samo() : []).forEach(([x, z], k) => { const n = nrNear(x, z); list.push({ x, z, y: nrGround(x, z), h: 6, r: 2.3, sh: k % 2 ? 2 : 0, dd: n.i < 0 ? 64 : n.dd, m: 5, a: 9001 + k, b: 77, e: true }); });
     return { list, cov };
   }
-  /* the trees in two meshes to a square of 80 m (as the scrub: less of what is out of view is drawn than with 160 m). The foliage: a body of leaves (an uneven dome with qzLeafTex's picture, light on top, dark and
+  /* the trees in three meshes to a square of 60 m (as the scrub: less of what is out of view is drawn than with 80 or 160 m; the third: the crowns' shades). The foliage: a body of leaves (an uneven dome with qzLeafTex's picture, light on top, dark and
      ragged at its lower rim) and on it bunches of leaves of uneven size, light in the middle, darker at their ragged rims. The wood, at the thickets'
      edges by the road: the trunk, the branches out into the crown. The trees inside the thickets and away from the road show only their tops: no wood,
      fewer bunches, the crown down into the shrubs.
@@ -595,7 +598,7 @@
       }
     };
     const shade = (g, x, y, z, R, V, o) => {
-      const i0 = g.p.length / 3; for (const [a, b] of [[-1.1, -1.1], [-1.1, 1.1], [1.1, 1.1], [1.1, -1.1]]) { g.p.push(x, y, z); g.n.push(a, b, 0); g.c.push(R, V, o, -1); }
+      const i0 = g.p.length / 3; for (const [a, b] of [[-0.995, -0.995], [-0.995, 0.995], [0.995, 0.995], [0.995, -0.995]]) { g.p.push(x, y, z); g.n.push(a, b, 0); g.c.push(R, V, o, -1); }
       g.i.push(i0, i0 + 1, i0 + 2, i0, i0 + 2, i0 + 3);   // (seen from the sun clockwise: the map of the shadows takes the back sides)
     };
     const body = (g, x, y, z, R, V, m, c, k, out, H, id, low, op) => {   // (the picture: from the top down along the arc, on the sides round them)
@@ -617,7 +620,7 @@
       }
     };
     for (const t of tr.list) {
-      const key = Math.floor(t.x / 80) + ',' + Math.floor(t.z / 80); let g = parts.get(key); if (!g) parts.set(key, g = { W: { p: [], n: [], c: [], i: [] }, L: { p: [], n: [], c: [], u: [], i: [] } });
+      const key = Math.floor(t.x / 60) + ',' + Math.floor(t.z / 60); let g = parts.get(key); if (!g) parts.set(key, g = { W: { p: [], n: [], c: [], i: [] }, S: { p: [], n: [], c: [], i: [] }, L: { p: [], n: [], c: [], u: [], i: [] } });
       const { a, b, x, y, z, h, r } = t, H = (k) => hash3(a, b, k), lod = t.e && t.dd < 22 ? 0 : t.dd < 26 ? 1 : t.dd < 45 ? 2 : 3, rot = H(71) * TAU, cr = Math.cos(rot), sr = Math.sin(rot), gol = qzGol(H(78)), al = gol && lod < 2 ? 0.66 : 1, leaf = qzSuh(LF[Math.floor(H(72) * LF.length)], H(78)), sh = 0.88 + 0.22 * H(73), bark = BK[Math.floor(H(74) * BK.length)];
       const K = QZ_KR[t.sh], two = K.b.length > 1, tw = 0.017 * h + 0.04, F = [x + (H(76) - 0.5) * 0.12 * h, y + lerp(0.26, 0.4, H(75)) * h, z + (H(77) - 0.5) * 0.12 * h]; let id = 80;
       if (!lod) limb(g.W, [x, y - 0.4, z], F, tw * 1.3, tw * 0.85, 4, bark);
@@ -633,16 +636,20 @@
           tuft(g.L, x + X, Y, z + Z, nx, ny, nz, S, leaf, sh * lerp(0.76, 1.08, sstep(-0.2, 0.8, se)) * (0.88 + 0.24 * H(id + 6)), lod ? 5 : 6, H, id + 7, al);
           if (!lod && k >= n - (two ? 2 : 3)) limb(g.W, F, [x + X * 0.8, Y - 0.2 * S, z + Z * 0.8], tw * 0.6, tw * 0.22, 3, bark);
         }
-        if (t.e && t.dd < 14) shade(g.W, bx, by, bz, R * 1.04, V * 0.96, H(id + 7));
+        if (t.e && t.dd < 14) shade(g.S, bx, by, bz, R * 1.04, V * 0.96, H(id + 7));
       }
     }
     const wood = new THREE.MeshLambertMaterial({ vertexColors: true }), sun = qzShade(), leaves = new THREE.MeshLambertMaterial({ map: qzLeafTex(), vertexColors: true, alphaTest: 0.3 });
     wood.addEventListener('dispose', () => sun.dispose());   // (the world's teardown frees the meshes' own materials only)
-    for (const g of parts.values()) for (const [q, mat, name] of [[g.W, wood, 'quezaltepeque drevesa les'], [g.L, leaves, 'quezaltepeque drevesa']]) {
+    for (const g of parts.values()) for (const [q, mat, name] of [[g.W, wood, 'quezaltepeque drevesa les'], [g.S, wood, 'quezaltepeque sence krosenj'], [g.L, leaves, 'quezaltepeque drevesa']]) {
       if (!q.i.length) continue;
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(q.p, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(q.n, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(q.c, 4)); if (q.u) geo.setAttribute('uv', new THREE.Float32BufferAttribute(q.u, 2)); geo.setIndex(q.i);
       const m = qzMesh(new THREE.Mesh(geo, mat), name, root);
-      if (mat === wood) { m.castShadow = true; m.customDepthMaterial = sun; geo.computeBoundingSphere(); geo.boundingSphere.radius += 6; }   // (the squares reach out from the crowns' middles)
+      if (mat === wood) m.castShadow = true;
+      if (q === g.S) {
+        m.customDepthMaterial = sun; geo.computeBoundingSphere(); geo.boundingSphere.radius += 6;   // (the squares reach out from the crowns' middles)
+        m.onBeforeRender = () => { geo.drawRange.count = 0; }; m.onAfterRender = () => { geo.drawRange.count = Infinity; };   // (for the map of the shadows alone, which calls neither)
+      }
     }
     st.drevesa = tr.list.length;
   }
