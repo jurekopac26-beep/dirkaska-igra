@@ -188,7 +188,7 @@
     return HKG.some(q => x > q[0] && z > q[1] && x < q[2] && z < q[3]) ? Math.min(h, hkLimit(x, z, 1)) : h;
   }
   /* ---- the Hayakawa's bed beside the road, from Chitose-bashi down to Yumoto (~440-1084 m after the start): OSM has the river's line; its level and the
-     bed's width are read off the public 1 m terrain model (bare ground: the lowest surface across the bed is the water's), since the game's own 32 m heights
+     bed's width are read off GSI's 1 m terrain model (bare ground: the lowest surface across the bed is the water's), since the game's own 32 m heights
      know nothing of a valley that narrow and the road's levelling had filled it to the barriers. Only ever lower, with a bank up to the road's edge; under a
      bridge's deck it runs on from side to side; the bed under the (opaque) water only as deep as a clean edge needs ---- */
   // the river's line downstream, every ~15 m: [x, z, the water's level above the start line, the bed to its left, to its right]; where OSM maps the river's surface (from x = -445 on) its widths stay
@@ -241,7 +241,7 @@
     return false;
   }
   // the retaining walls between the road and the river (js/world-hakone-dodelava.js draws them): [from, to, side, the terrace's outer edge from the road's centre: the car park
-  // beside the road there (OSM's outline; the public 1 m terrain model has the drop to the river right behind it), null: along the barrier line]
+  // beside the road there (OSM's outline; GSI's 1 m terrain model has the drop to the river right behind it), null: along the barrier line]
   const HK_ZID = [[562, 776, 1, null], [816, 884, -1, [[820, 3.6], [842, 17.6], [862, 16.9], [872, 12.5], [880, 5.2]]]], HKZ = { p: 0, i: 0, t: false };
   function hkRob(w, i) {   // the inner edge of the wall's top at road sample i, metres from the centre (the car park's: a curve through the table, a mean over 14 m)
     if (!w[3]) return hkRob1(w, i);
@@ -267,7 +267,7 @@
     return t <= 1 ? lerp(h, v.y, t) : Math.max(v.y - 4, v.y - (t - 1) * Math.max(4, h - v.y));
   }
   /* ---- the ground under the rock-fall gallery across the river (~790-900 m, left; js/world-hakone-dodelava.js draws it): its river front from the game's barrier
-     line westwards (OSM's outline), the ground in and before it cut down to the river's bank (levels: the public 1 m terrain model) ---- */
+     line westwards (OSM's outline), the ground in and before it cut down to the river's bank (levels: GSI's 1 m terrain model) ---- */
   const HK_GAL = [[-694, 109.2], [-705, 111], [-720, 112], [-732, 112], [-742, 110], [-761, 107], [-784, 102]];
   function hkGal(x, z, h, dd) {
     if (x < -790 || x > -684 || z < 92 || z > 130) return h;
@@ -340,8 +340,14 @@
       let lo = 1, hi = 4; for (let k = 0; k < 7; k++) { const m = (lo + hi) / 2; if (cov(q, m) < c0) lo = m; else hi = m; }
       const o = q.slice(); for (let i = 3; i < o.length; i += 4) o[i] = Math.min(255, o[i] * hi); mips.push({ data: o, width: s, height: s }); p0 = q; }
     const t = new THREE.DataTexture(px, S, S, THREE.RGBAFormat); t.mipmaps = mips; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = false; t.anisotropy = 4; t.needsUpdate = true;
+    if (LOD.tier === 0) { t.anisotropy = 1; t.minFilter = THREE.LinearMipmapNearestFilter; }   // (the low setting: one look-up per leaf)
     return t;
   }
+  /* plants of cut-out leaves on the low setting: planted as if opaque, so World gives each chunk the coarser copy for its shadow (shadowLo), as it does every
+     other plant there; the leaves cut out of the shadow map took a quarter of the frame (28. 12. 2026) */
+  const hkPlant = (t, root) => { const m = t.mat, at = m.alphaTest; if (LOD.tier === 0) m.alphaTest = 0; t.addTo(root, true); m.alphaTest = at; };
+  /* a shared picture's anisotropy by the setting: the low one takes a single look-up */
+  const hkAniso = t => { const q = LOD.tier === 0 ? 1 : 4; if (t.anisotropy !== q) { t.anisotropy = q; t.needsUpdate = true; } };
 
   /* ---- the unit plants (height 1; the instances scale and tint them), each a dark heart under cards of leaves (hkLeafTex): 0 Japanese cedar (sugi: a
      straight trunk, a tall narrow crown of drooping fronds), 1 broadleaf (the beeches, zelkovas and hornbeams of Hakone's woods: a round crown), 2
@@ -632,7 +638,8 @@
 
     /* ---- terrain tiles ---- */
     let nFar = 0, nTiles = 0;
-    const RKT = API.hkSkala(), tMat = pkGroundMat(), tWas = tMat.onBeforeCompile, gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
+    const RKT = API.hkSkala(); hkAniso(RKT.tex);
+    const tMat = pkGroundMat(), tWas = tMat.onBeforeCompile, gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
     // (steep ground takes the picture of a bare bank, 6 x 6 m, laid on the slope's own plane, instead of the grit drawn out sideways; between the two the stones come through first; snow keeps the grit)
     tMat.onBeforeCompile = (sh, rr) => { tWas(sh, rr); sh.uniforms.hkRk = { value: RKT.tex };
       sh.fragmentShader = sh.fragmentShader.replace('varying float vSteep;', 'uniform sampler2D hkRk;\nvarying float vSteep;')
@@ -641,7 +648,8 @@
         .replace(/diffuseColor\.rgb \*= mix\( mix\( pkG,[^;]*;/, m => m + '\n  diffuseColor.rgb = mix( diffuseColor.rgb, hkR * mix( vColor, vec3( dot( vColor, vec3( 0.3333 ) ) ), mix( 0.6, 0.1, smoothstep( 0.0, 0.05, vColor.g - vColor.r ) ) ) * 3.3, hkM );');
       // (NIZKA: one look-up from the steeper axis instead of two blended ones, for the grit and for the bank)
       if (LOD.tier === 0) sh.fragmentShader = sh.fragmentShader.replace('float pkR = mix( texture2D( map, vec2( vUv.x * 0.45, vPkY * 0.16 ) ).r, texture2D( map, vec2( vUv.y * 0.45 + 0.5, vPkY * 0.16 ) ).r, pkWx );', 'float pkR = pkT.r;')
-        .replace(/hkR = mix\( texture2D\( hkRk,[^;]*;/, 'hkR = texture2D( hkRk, vec2( ( pkWx > 0.5 ? vUv.y : vUv.x ) * 1.6667, vPkY * 0.16667 ) ).rgb;'); };
+        .replace(/hkR = mix\( texture2D\( hkRk,[^;]*;/, 'hkR = texture2D( hkRk, vec2( ( pkWx > 0.5 ? vUv.y : vUv.x ) * 1.6667, vPkY * 0.16667 ) ).rgb;')
+        .replace(/pkE = \( pkT\.g - texture2D[^;]*;/, ''); };   // (nor the grit's relief towards the sun, 28. 12. 2026: at 844 x 390 it cost a tenth of the frame)
     { const lo = LOD.tier === 0; tMat.customProgramCacheKey = () => (lo ? 'hkGroundLo' : 'hkGround'); }
     yield;
     {
@@ -885,7 +893,7 @@
        towards the road cut back; dropped when too little of it is left). How they look (walls with windows, doors and shutter boxes, roofs with
        eaves of tiles or sheet metal, hotel floors with balconies, shop fronts) is drawn by API.hkHisa in js/world-hakone-dodelava.js, on one
        sheet of facades of the track's own ---- */
-    const fac = new Chunks(110, true), FT = API.hkFasade();
+    const fac = new Chunks(110, true), FT = API.hkFasade(); hkAniso(FT.tex);
     let nBld = 0;
     const bldAt = new Map();   // (the houses' hash for the utility poles: 20 m cells -> count)
     if (D) {
@@ -1135,7 +1143,7 @@
         out.marks.crossing = [c.x, c.z]; nCross++;
       }
     }
-    hyd.addTo(root, true);
+    hkPlant(hyd, root);
 
     /* ---- the old Tōkaidō's stone paving (HK_DATA.paving: beside the road and across it, within ~60 m): a path of big grey stones 1.8 m wide
        on the ground, mossy in the forest ---- */
@@ -1348,8 +1356,8 @@
         if (!excluded(x, z)) { tk[4].add(x, vrGround(x, z) - 0.08, z, sa, sz * 1.3, sz * 0.75, scol); nSasa++; }   // (none on a side road)
       }
     }
-    for (const t of tk) t.addTo(root, true);
-    root.traverse(o => { if (o.isInstancedMesh && (o.material === leafM || o.material === leafF)) o.customDepthMaterial = leafD; });
+    for (const t of tk) hkPlant(t, root);
+    root.traverse(o => { if (o.isInstancedMesh && (o.material === leafM || o.material === leafF)) { o.customDepthMaterial = leafD; if (LOD.tier === 0) o.receiveShadow = false; } });   // (the low setting: the crowns keep the shade in their vertex colours, without the look-ups into the shadow map)
     yield;
 
     /* ---- the view: the caldera, Lake Ashi, the sea and Mount Fuji beyond the corridor (hkFar; World.update moves it with the camera: dyn.ext) ---- */

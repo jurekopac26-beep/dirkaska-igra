@@ -181,7 +181,7 @@
       }
       /* Kanreidomon, the old road's rock-fall gallery under the cliff across the river (~790-900 m, left): reinforced concrete, 1931, 100.9 m long, 6.3 m wide inside,
          18 openings to the river, curved haunches between columns and beams, stone masonry at both ends (register of cultural property, civil engineers' list); its place is
-         OSM's outline, the old road's and the bank's heights the public 1 m terrain model's. Assumed: openings 4.9 m high, the roof's edge 6.3 m over the road, what covers the
+         OSM's outline, the old road's and the bank's heights GSI's 1 m terrain model's. Assumed: openings 4.9 m high, the roof's edge 6.3 m over the road, what covers the
          roof, the wall under the front. Its first ~8 m lie inside the game's barriers and are left out */
       /* the banks down to the Hayakawa: right ~564-774 m after the start and left behind the car park at ~820-880 m the ground drops 2.1-3.8 m within 2 m and 5.5-8.6 m in all in the public 1 m
          terrain model, steeper than earth stands: battered retaining walls from the road or the terrace to the water (a conclusion from the heights; their plain stone rows are assumed) */
