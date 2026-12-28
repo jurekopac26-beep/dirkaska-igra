@@ -431,8 +431,8 @@
     m.onBeforeCompile = (sh, r) => {
       prev(sh, r); sh.fragmentShader = sh.fragmentShader.split('( gl_FrontFacing ) ? vLightFront : vLightBack').join('vLightFront').split('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack').join('vIndirectFront');
       // (the shadow on a leaf from five readings of the shadow map, as the game's cheaper shadows have it, instead of seventeen: its soft edge is lost among the leaves anyway)
-      sh.fragmentShader = sh.fragmentShader.replace('#include <shadowmap_pars_fragment>', THREE.ShaderChunk.shadowmap_pars_fragment.replace(high ? /#if defined\( SHADOWMAP_TYPE_PCF \)/g : '#if defined( SHADOWMAP_TYPE_PCF )', '#if 0'));
-      // (above the low level: one reading only. On the high one the soft filter of js/render-senca.js goes too, or it would still take its sixteen: hence every PCF branch above)
+      sh.fragmentShader = sh.fragmentShader.replace('#include <shadowmap_pars_fragment>', THREE.ShaderChunk.shadowmap_pars_fragment.replace(low || high ? /#if defined\( SHADOWMAP_TYPE_PCF \)/g : '#if defined( SHADOWMAP_TYPE_PCF )', '#if 0'));
+      // (above the low level: one reading only. On the low and the high one the soft filter of js/render-senca.js goes too, or it would still take its sixteen: hence every PCF branch above)
       if (!low) sh.fragmentShader = sh.fragmentShader.replace(/shadow = \( texture2DCompare\( shadowMap, shadowCoord\.xy, shadowCoord\.z \) \* 2\.0 \+[\s\S]*?\/ 6\.0;/, 'shadow = texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z );');
       if (low || flat) return;   // (the low quality level: the dissolving costs more there than it shows)
       // a card of a crown (its normals are half as long: Buf.nk) that is seen from its edge dissolves: it would be a coloured stick in the air beside the tree
@@ -611,7 +611,7 @@
     if (near) {
       const S = [[[x, y + 1.4, z], wa], [wa, top], [[x, y + 1.4, z], wa]];
       for (let j = 0; j < 4; j++) { const a = j * 1.571 + rn() * 1.1, q = rx * (0.45 + rn() * 0.2); b.tube([[top[0], top[1] - ry * 0.25 * j, top[2]], [cx + Math.cos(a) * q, y + cy + ry * (rn() * 0.5 - 0.1), cz + Math.sin(a) * q]], [r0 * 0.42, r0 * 0.16], 3, tone, 0.75, 0.9); S.push([top, [cx + Math.cos(a) * q, y + cy + ry * 0.3, cz + Math.sin(a) * q]]); }
-      crown(b, rn, cx, y + cy, cz, rx, ry, kind === 1 ? 11 : 10, API.LOD.tier === 0 ? 2 : 3, Math.min(3.3, rx * 0.86), cell, col, 0.5);
+      crown(b, rn, cx, y + cy, cz, rx, ry, (kind === 1 ? 11 : 10) - (API.LOD.tier === 2 ? 2 : 0), API.LOD.tier === 0 ? 2 : 3, Math.min(3.3, rx * 0.86), cell, col, 0.5);
       if (h > 8.5 && rn() < 0.36) { perched(b, rn, S, r0, API.LOD.tier === 0); R.stats.perched = (R.stats.perched || 0) + 1; }
     } else crown(b, rn, cx, y + cy, cz, rx, ry, 5, 2, rx * 1.24, cell, col, 0.54);
   }
