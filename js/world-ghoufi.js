@@ -181,7 +181,7 @@
       sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D ghT; uniform sampler2D ghG0;').replace('#include <color_fragment>', `#include <color_fragment>
 #ifdef USE_MAP
   vec2 ghP = vUv * 10.0;   // metres: x, -z
-  vec4 ghA = texture2D( ghT, ghP / 7.0 + 0.13 ), ghE = texture2D( ghG0, ghP / 6.4 ), ghB = vec4( 0.5 );
+  vec4 ghA = texture2D( ghT, ghP / 7.0 + 0.13, ${LB} ), ghE = texture2D( ghG0, ghP / 6.4, ${LB} ), ghB = vec4( 0.5 );
   float ghS = diffuseColor.a;
   diffuseColor.a = smoothstep( 0.44, 0.6, ghS * 1.5 + ( ghA.b - 0.5 ) * 0.9 + ( ghE.b - 0.5 ) * 0.4 ) * smoothstep( 0.0, 0.16, ghS );
   diffuseColor.rgb *= 1.0 + 0.42 * ( ghB.b - 0.5 ) + 0.3 * ( ghA.b - 0.5 ) + 0.7 * ( ghE.r - 0.45 );
@@ -356,8 +356,8 @@
         .replace('#include <map_fragment>', `vec4 gm = texture2D( ghR, vGm );
 	if ( gm.b < 0.5 ) discard;
 	float gd = ( gm.r - 0.5 ) * 15.94, gw = smoothstep( -0.14, 0.16, gd ), g1 = 0.5, g2 = 0.5, g3 = 0.5;   // (the water's look-ups only in the water, the mud's only on the mud)
-	if ( gw > 0.0 ) { g1 = texture2D( ghT, vGf.xy ).b; g2 = texture2D( ghT, vGf.zw ).b; }
-	if ( gw < 1.0 && gm.b > 0.5 ) g3 = texture2D( ghT, vGw / 7.3 ).b;
+	if ( gw > 0.0 ) { g1 = texture2D( ghT, vGf.xy, ${LB} ).b; g2 = texture2D( ghT, vGf.zw, ${LB} ).b; }
+	if ( gw < 1.0 && gm.b > 0.5 ) g3 = texture2D( ghT, vGw / 7.3, ${LB} ).b;
 	vec3 gl = mix( vec3( 0.62, 0.56, 0.46 ), vec3( 0.52, 0.44, 0.325 ), smoothstep( 0.06, 0.42, gm.a ) );
 	gl = mix( gl, vec3( 0.36, 0.4, 0.215 ), smoothstep( 0.5, 0.95, gm.a ) ) * ( 0.36 + gm.g + 0.3 * ( g3 - 0.5 ) );
 	gl *= mix( 0.6, 1.0, smoothstep( 0.1, 1.5, - gd + 0.8 * ( g3 - 0.5 ) ) );
@@ -573,7 +573,7 @@
     }
   }
   function rockTex() {
-    if (GT) { aniso(GT.t); aniso(GT.g); aniso(GT.s); aniso(GT.w); return GT; }
+    if (GT) return GT;
     const A = World.api, R = A.rng(4181), ss = A.sstep, n = 512, L = 12, d = new Uint8Array(n * n * 4);
     const oct = m => tileNoise(R, m);
     const o4 = oct(4), o8 = oct(8), o16 = oct(16), o32 = oct(32), o64 = oct(64), o128 = oct(128);
@@ -604,7 +604,7 @@
       d[k + 3] = 255 * A.clamp((0.54 + (r.t - 0.5) * 0.2 + (bt - 0.5) * 0.12 + (f0 - 0.5) * 0.16 + (f1 - 0.5) * 0.2 + (f2 - 0.5) * 0.2 + (f3 - 0.5) * 0.16 + (strk(u, v) - 0.5) * 0.14 * ss(0.4, 0.7, f8) + 0.1 * (y / r.h - 0.5)) * seam * jt * (1 - 0.6 * ck) * (1 - 0.5 * ho), 0, 1);
     }
     rubble(d, n, L, R, 520, 0.045, 0.13, 0.5, () => 1, 1);
-    const mk = (dat, w, h) => { const t = new THREE.DataTexture(dat, w, h, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = fine() ? 2 : 1; t.needsUpdate = true; return t; };
+    const mk = (dat, w, h) => { const t = new THREE.DataTexture(dat, w, h, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 1; t.needsUpdate = true; return t; };
     const B = beds(), e = new Uint8Array(512 * 4);
     for (let q = 0; q < 512; q++) { const y = (q + 0.5) / 512 * BEDP, b = B[bedIdx(y)], f = (y - b.b) / b.h, ri = f < b.r + 0.12 ? b.s : 0, sd = f < b.r + 0.12 ? A.lerp(0.4, 1, f / (b.r + 0.12)) : A.lerp(1, 0.7, ss(0.6, 1, f));
       e[q * 4] = 255 * A.clamp((b.l - 0.7) / 0.6, 0, 1); e[q * 4 + 1] = 255 * ri; e[q * 4 + 2] = 255 * b.u; e[q * 4 + 3] = 255 * (1 - (1 - sd) * (0.2 + 0.8 * b.s)); }
@@ -624,8 +624,8 @@
      vertex colours and its steps), else the terrain and the verge. Never cameraPosition here (Lambert in r128 keeps it at 0). */
   /* The ground from few look-ups, at every tier. The wide patches (ghB.b, ghC.b) come with the vertices (ghVz), the shared material's second, steep and
      relief look-ups are left out or taken only where they show: 3 to 6 look-ups a pixel instead of 7 to 14. */
-  const fine = () => World.api.LOD.tier === 2;   // VISOKA: anisotropy 2 and the relief up to 44 m; NIZKA and SREDNJA without
-  const aniso = (t) => { const a = fine() ? 2 : 1; if (t.anisotropy !== a) { t.anisotropy = a; t.needsUpdate = true; } return t; };
+  // The same at every tier: no anisotropy (on VISOKA it cost 10 to 14 % of a frame), the ground's look-ups half a mip level sharper instead (LB): the picture keeps its sharpness
+  const LB = '-0.5';
   const wideVert = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 ghVz;\nvarying vec2 vGh;').replace('#include <begin_vertex>', '#include <begin_vertex>\n  vGh = ghVz;'); };
   // the attribute ghVz: the texture's patches (its b) at the vertex, at the two scales of ghB and ghC, smoothed over 5 and 3 m: the ground's vertices are 5 m
   // apart, the rock's skin's 0.4 m, and where they meet the two must show the same patch
@@ -652,7 +652,7 @@
   }
   const GSAT = '0.86';   // the ground's colour nearer the satellite's (docs/proge/ghoufi-raziskava.md: 2 to 9 too saturated)
   function rockMat(m, sk) {
-    const f0 = m.onBeforeCompile, X = rockTex(), fi = fine();
+    const f0 = m.onBeforeCompile, X = rockTex();
     m.onBeforeCompile = (sh, r) => {
       f0(sh, r);
       const mean = ((/pkG = mix\( pkG, mix\( pkR, ([\d.]+)/.exec(sh.fragmentShader) || [])[1]) || '0.9';
@@ -664,7 +664,7 @@
   vec3 ghN = normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz );
   float ghM = clamp( - vSteep, 0.0, 1.0 ); pkSt = max( pkSt, 0.0 );   // (below zero: ${sk ? 'a slope of marl' : 'the skin cuts the beds here, none are painted'})
   vec2 ghP = vUv * 10.0;   // metres: x, -z
-  vec4 ghA = texture2D( ghT, ghP / 12.0 ), ghB = vec4( vGh.x ), ghC = vec4( vGh.y );
+  vec4 ghA = texture2D( ghT, ghP / 12.0, ${LB} ), ghB = vec4( vGh.x ), ghC = vec4( vGh.y );
   float ghOn = vGo.x;   // how much of the day's sun there is: 1 by day, about a half in the evening, 0 in the rain, at dawn (from the other side) and at night
   vec3 ghV = vColor.rgb * ${mean};
   float ghSl = ${sk ? 'max( pkSt, ghM )' : '1.0 - smoothstep( 0.8, 0.95, ghN.y )'};
@@ -675,15 +675,15 @@
   ghR = mix( ghR, ghV * ( 0.9 + 0.3 * ghA.b ), 0.6 * smoothstep( 0.42, 0.3, ghA.r ) );   // (blown sand lies in the joints)
   diffuseColor.rgb = mix( diffuseColor.rgb, ghR, ghK );${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leaning face shows its broken top like the slabs around it, only an upright one its layers)' : ''}
   #if NUM_DIR_LIGHTS > 0
-    float ghRe = min( pkOl / max( pkL.y, 0.2 ), 2.5 ), ghNo = ( 1.0 - max( pkSt, ghSl ) ) * ( 1.0 - smoothstep( ${fi ? '22.0, 44.0' : '18.0, 36.0'}, vPkV.z ) ); vec2 ghTo = pkO / max( pkOl, 1e-3 );
-    if ( ghNo > 0.02 ) { if ( ghK > 0.5 ) pkE = ( ghA.g - texture2D( ghT, ( ghP + ghTo * 0.09 ) / 12.0 ).g ) * 0.8 * min( ghRe, 1.15 ) * ( 2.0 * ghK - 1.0 ) * ghNo;
+    float ghRe = min( pkOl / max( pkL.y, 0.2 ), 2.5 ), ghNo = ( 1.0 - max( pkSt, ghSl ) ) * ( 1.0 - smoothstep( 18.0, 36.0, vPkV.z ) ); vec2 ghTo = pkO / max( pkOl, 1e-3 );
+    if ( ghNo > 0.02 ) { if ( ghK > 0.5 ) pkE = ( ghA.g - texture2D( ghT, ( ghP + ghTo * 0.09 ) / 12.0, ${LB} ).g ) * 0.8 * min( ghRe, 1.15 ) * ( 2.0 * ghK - 1.0 ) * ghNo;
       else pkE = ( pkT.g - texture2D( map, vUv + ghTo * 0.008 ).g ) * 1.6 * ghRe * ( 1.0 - 2.0 * ghK ) * ghNo; }
   #endif
   if ( ghSl > 0.01 ) {
     float ghX = abs( ghN.x ) / ( abs( ghN.x ) + abs( ghN.z ) + 1e-4 ); ghX = smoothstep( 0.35, 0.65, ghX );
     float ghF, ghI;   // (one side's look-up, the way the face looks; the marl takes its rills from the same one)
-    if ( ghX < 0.5 ) { ghF = texture2D( ghT, vec2( ghP.x, vPkY ) / 12.0 ).a; ghI = ghF; }
-    else { ghF = texture2D( ghT, vec2( ghP.y + 3.7, vPkY ) / 12.0 ).a; ghI = ghF; }
+    if ( ghX < 0.5 ) { ghF = texture2D( ghT, vec2( ghP.x, vPkY ) / 12.0, ${LB} ).a; ghI = ghF; }
+    else { ghF = texture2D( ghT, vec2( ghP.y + 3.7, vPkY ) / 12.0, ${LB} ).a; ghI = ghF; }
     vec3 ghJ = mix( vec3( 1.06, 0.98, 0.9 ), vec3( 1.0, 1.02, 1.0 ), 0.5 ) * ( 0.55 + 0.26 * ghI + 0.2 * ghC.b + 0.46 * ghA.r );
     ${sk ? `diffuseColor.rgb = mix( mix( diffuseColor.rgb, ghV * ghJ, ghM * 0.85 ), ghV * vec3( 1.11, 1.06, 0.98 ) * ( 0.55 + 1.22 * ghF ) * ( 0.8 + 0.4 * ghC.b ), pkSt );
     #if NUM_DIR_LIGHTS > 0
@@ -718,7 +718,7 @@
   float ghLs = dot( normalize( normal ), GHSUN );
   vGo.y = mix( 0.865 / ( ( 1.0 - ${sk ? 'mix( 0.34, 0.46, step( 0.5, steep ) )' : '0.34'} * smoothstep( 0.55, 1.0, ghLs ) ) * ( 1.34 - 0.34 * smoothstep( 0.02, 0.5, ghLs ) ) ), 1.0, vGo.x );`); }
     };
-    m.customProgramCacheKey = () => (sk ? 'pkGround2-ghoufi-s' : 'pkGround2-ghoufi') + (fi ? '-hi' : '-lo');
+    m.customProgramCacheKey = () => (sk ? 'pkGround2-ghoufi-s' : 'pkGround2-ghoufi') + '-lo';
     m.needsUpdate = true; return m;
   }
 
@@ -856,7 +856,7 @@
           sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D ghT; uniform sampler2D ghG0; varying vec2 vGh;').replace('#include <color_fragment>', `#include <color_fragment>
 #ifdef USE_MAP
   vec2 ghP = vUv * 10.0;   // metres: x, -z
-  vec4 ghA = texture2D( ghT, ghP / 12.0 ), ghB = vec4( vGh.x ), ghC = vec4( vGh.y ), ghE = texture2D( ghG0, ghP / ${GRUS.toFixed(1)} + 0.21 );
+  vec4 ghA = texture2D( ghT, ghP / 12.0, ${LB} ), ghB = vec4( vGh.x ), ghC = vec4( vGh.y ), ghE = texture2D( ghG0, ghP / ${GRUS.toFixed(1)} + 0.21, ${LB} );
   diffuseColor.rgb *= vec3( 1.01, 0.99, 0.94 ) * mix( vec3( 1.02, 0.97, 0.91 ), vec3( 1.02, 1.04, 1.05 ), smoothstep( 0.3, 0.7, ghB.b ) ) * ( 1.0 + 0.55 * ( ghC.b - 0.5 ) + 0.4 * ( ghE.b - 0.5 ) );
   float ghK = smoothstep( 0.52, 0.6, ( ghB.b * 0.55 + ghC.b * 0.45 ) * 0.7 + ghA.g * 0.36 );
   diffuseColor.rgb = mix( diffuseColor.rgb, vColor.rgb * vec3( 1.04, 1.02, 0.97 ) * mix( 0.46 + 1.06 * ghA.r, 0.92, 0.6 * smoothstep( 0.42, 0.3, ghA.r ) ), ghK * 0.85 );
@@ -1047,7 +1047,7 @@
   if ( ghS < 0.999 ) diffuseColor = vec4( vColor.rgb, ghS * ( 1.0 - smoothstep( 0.1, 1.0, length( vUv ) ) ) );   // the shade under a plant (vUv: from its foot, -1 to 1)
   else {
     vec2 ghP = vUv * 10.0;   // metres: x, -z
-    vec4 ghA = texture2D( ghT, ghP / 5.1 + 0.13 ), ghE = texture2D( ghG0, ghP / 5.7 + 0.4 ), ghC = vec4( 0.5 );
+    vec4 ghA = texture2D( ghT, ghP / 5.1 + 0.13, ${LB} ), ghE = texture2D( ghG0, ghP / 5.7 + 0.4, ${LB} ), ghC = vec4( 0.5 );
     diffuseColor.rgb *= ( 0.63 + 0.62 * ghE.r ) * vColor.rgb * vec3( 1.0, 0.99, 0.96 ) * ( 0.98 + 0.4 * ( ghC.b - 0.5 ) + 1.0 * ( ghE.r - 0.45 ) + 0.34 * ( ghE.b - 0.5 ) + 0.2 * ( ghA.b - 0.5 ) );
     diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ), diffuseColor.rgb, ${GSAT} );
     float ghQ = ghS - 1.0 + ( ghA.b - 0.5 ) * 0.7 + ( ghE.b - 0.5 ) * 0.4;   // grit, and a thin dust blown further in over the asphalt
@@ -1078,7 +1078,7 @@
   const UV = [0, 1, 2, 3].map(k => [[k, 0], [k, 0], [k, 0], [k, 0]]), tone = (c, f) => [c[0] * f, c[1] * f, c[2] * f];
   const vasAt = (x, z) => { const k = Math.floor(x / 130) + ',' + Math.floor(z / 130); let g = VAS.CH.get(k); if (!g) VAS.CH.set(k, g = new World.api.GB(true)); return g; };
   function vasTex() {
-    if (VAS.tex) return aniso(VAS.tex);
+    if (VAS.tex) return VAS.tex;
     const A = World.api, R = A.rng(4187), ss = A.sstep, n = 512, L = 4, d = new Uint8Array(n * n * 4), oct = m => tileNoise(R, m);
     const o4 = oct(4), o8 = oct(8), o8b = oct(8), o24 = oct(24), o24b = oct(24), o64 = oct(64), o128 = oct(128), big = tileCells(R, 10, 0.4, L), peb = tileCells(R, 30, 0.2, L);
     const rows = []; for (let y = 0; y < L - 0.01;) { let h = 0.16 + R() * 0.19; if (L - y - h < 0.16) h = L - y; const st = [];
@@ -1099,7 +1099,7 @@
       const b = big(u + (f1 - 0.5) * 0.02, v + (o24b(u, v) - 0.5) * 0.02);
       d[k + 3] = 255 * A.clamp((0.56 + (b[2] - 0.5) * 0.5 + (f2 - 0.5) * 0.16 + (f3 - 0.5) * 0.12 + (b[3] * 0.4 + b[4] * 0.6) * 0.5) * (0.3 + 0.7 * ss(0.006, 0.06, b[1])), 0, 1);
     }
-    const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = fine() ? 2 : 1; t.needsUpdate = true;
+    const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 1; t.needsUpdate = true;
     return VAS.tex = t;
   }
   function vasMat() {
@@ -1251,7 +1251,7 @@
     if (G0) krajAll(ctx, G0.material);
     // the dearest pixels last, behind all that already stands in front of them (depth test): the verges, then the ground;
     // the village, the canyon's floor and the plants, mostly hidden behind the near slope, after it
-    if (G0) ctx.root.traverse((o) => { if (!o.isMesh || Array.isArray(o.material) || o.material.transparent) return; const k = String(o.material.customProgramCacheKey()); if (/^(pkGround2-ghoufi(-s)?|ghoufi-rob)-(lo|hi)$/.test(k)) wideAttr(o.geometry); if (/^(skala|vas|struga|rastje|kamni)$/.test(o.name) || k === 'ghoufi-rob-lo') weld(o.geometry); if (o.material === G0.material) o.renderOrder = 3; else if (k === 'ghoufi-rob-lo') o.renderOrder = 2; else if (o.name === 'vas') o.renderOrder = 4; else if (o.name === 'struga') o.renderOrder = 5; else if (o.name === 'rastje') o.renderOrder = 6; });
+    if (G0) ctx.root.traverse((o) => { if (!o.isMesh || Array.isArray(o.material) || o.material.transparent) return; const k = String(o.material.customProgramCacheKey()); if (/^(pkGround2-ghoufi(-s)?|ghoufi-rob)-lo$/.test(k)) wideAttr(o.geometry); if (/^(skala|vas|struga|rastje|kamni)$/.test(o.name) || k === 'ghoufi-rob-lo') weld(o.geometry); if (o.material === G0.material) o.renderOrder = 3; else if (k === 'ghoufi-rob-lo') o.renderOrder = 2; else if (o.name === 'vas') o.renderOrder = 4; else if (o.name === 'struga') o.renderOrder = 5; else if (o.name === 'rastje') o.renderOrder = 6; });
   }
 
   World.ext.ghoufi = (scene, tex, opts) => World.gore.build(scene, tex, opts, {
