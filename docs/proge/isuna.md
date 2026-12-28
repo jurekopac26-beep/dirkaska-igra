@@ -151,7 +151,41 @@ Kratka proga v dolini reke Paro Chhu v Butanu, po cesti od Chuzoma proti Paru (P
   8. **Šopi trave ob cesti** (3120, 3480 m): redkejši in v zaplatah, ne v enakomerni vrsti.
   9. **Senčilnik skal** bere sliko skale samo tam, kjer je skala, in ne pri vsaki rastlini.
   10. **Senčilnik tal** zadnje branje slike opusti nad 80 m, kjer ni imelo več učinka. Točki 9 in 10 videza ne spremenita, zmanjšata samo delo pri risanju.
-  - **Ostaja:** grmi so od zgoraj še ploščati (bolj polni bi dodali oglišča tudi na 2600 m).
+  - **Ostaja:** grmi so od zgoraj še ploščati (bolj polni bi dodali oglišča tudi na 2600 m). Prvih 200 m je po satelitu bolj zelenkastih od ostale proge (krog 6, nespremenjeno).
+  - **Meritve** (844 × 390, kamera za avtom, avto stoji, računalnik brez grafične kartice, `main` `35b6786d4` in ta krog izmenoma, mediana, 5 krogov).
+
+    | kakovost | mesto | suho: ms, main → zdaj | razlika | dež: ms | razlika | klici (suho) | oglišča, tisoč (suho) |
+    |---|---|---|---|---|---|---|---|
+    | NIZKA | 700 m | 150 → 150 | −0,3 % | 148 → 146 | −1,6 % | 93 → 83 | 287 → 246 |
+    | NIZKA | 900 m | 149 → 148 | −0,2 % | 145 → 144 | −1,1 % | 90 → 77 | 302 → 247 |
+    | NIZKA | 1200 m | 160 → 156 | −2,3 % | 158 → 149 | −5,3 % | 97 → 89 | 358 → 325 |
+    | NIZKA | 1560 m | 177 → 160 | −9,7 % | 172 → 154 | −10,1 % | 101 → 91 | 408 → 377 |
+    | NIZKA | 2100 m | 175 → 172 | −1,7 % | 170 → 169 | −0,8 % | 89 → 88 | 297 → 311 |
+    | NIZKA | 2600 m | 150 → 152 | +1,9 % | 146 → 149 | +2,1 % | 85 → 84 | 264 → 279 |
+    | NIZKA | 2750 m | 155 → 155 | −0,3 % | 152 → 154 | +1,7 % | 90 → 89 | 256 → 263 |
+    | NIZKA | 3100 m | 160 → 160 | −0,2 % | 156 → 157 | +0,5 % | 85 → 84 | 231 → 243 |
+    | NIZKA | 3420 m | 163 → 162 | −0,7 % | 158 → 157 | −1,0 % | 77 → 78 | 230 → 238 |
+    | NIZKA | 3640 m | 157 → 160 | +1,9 % | 155 → 155 | +0,1 % | 99 → 99 | 281 → 338 |
+    | SREDNJA | 700 m | 166 → 166 | −0,2 % | 158 → 159 | +0,9 % | 90 → 87 | 301 → 315 |
+    | SREDNJA | 900 m | 167 → 161 | −3,6 % | 160 → 156 | −2,5 % | 92 → 82 | 355 → 325 |
+    | SREDNJA | 1200 m | 173 → 164 | −5,2 % | 169 → 158 | −6,6 % | 97 → 93 | 439 → 428 |
+    | SREDNJA | 1560 m | 186 → 170 | −8,7 % | 179 → 161 | −10,3 % | 103 → 96 | 457 → 439 |
+    | SREDNJA | 2100 m | 192 → 193 | +0,1 % | 184 → 185 | +0,4 % | 87 → 87 | 344 → 379 |
+    | SREDNJA | 2600 m | 162 → 165 | +1,8 % | 156 → 159 | +2,2 % | 86 → 86 | 315 → 340 |
+    | SREDNJA | 2750 m | 164 → 164 | +0,1 % | 160 → 163 | +2,0 % | 90 → 90 | 330 → 359 |
+    | SREDNJA | 3100 m | 170 → 168 | −1,1 % | 167 → 167 | +0,0 % | 87 → 87 | 280 → 309 |
+    | SREDNJA | 3420 m | 168 → 170 | +1,3 % | 168 → 167 | −0,4 % | 81 → 81 | 280 → 300 |
+    | SREDNJA | 3640 m | 172 → 172 | +0,5 % | 165 → 168 | +1,3 % | 105 → 105 | 334 → 403 |
+    | VISOKA | 700 m | 208 → 194 | −6,7 % | 210 → 194 | −7,4 % | 115 → 97 | 521 → 362 |
+    | VISOKA | 900 m | 206 → 189 | −8,1 % | 206 → 189 | −8,3 % | 113 → 89 | 569 → 368 |
+    | VISOKA | 1200 m | 234 → 198 | −15,4 % | 230 → 200 | −12,8 % | 119 → 104 | 620 → 481 |
+    | VISOKA | 1560 m | 252 → 209 | −16,9 % | 251 → 205 | −18,3 % | 129 → 111 | 661 → 546 |
+    | VISOKA | 2100 m | 234 → 233 | −0,6 % | 229 → 226 | −1,4 % | 107 → 107 | 506 → 537 |
+    | VISOKA | 2600 m | 193 → 196 | +1,6 % | 193 → 195 | +1,1 % | 109 → 109 | 457 → 478 |
+    | VISOKA | 2750 m | 207 → 210 | +1,1 % | 208 → 211 | +1,3 % | 109 → 109 | 491 → 516 |
+    | VISOKA | 3100 m | 203 → 204 | +0,1 % | 203 → 201 | −0,9 % | 103 → 103 | 355 → 381 |
+    | VISOKA | 3420 m | 204 → 205 | +0,4 % | 202 → 203 | +0,6 % | 94 → 94 | 336 → 348 |
+    | VISOKA | 3640 m | 203 → 204 | +0,3 % | 202 → 204 | +1,2 % | 118 → 118 | 395 → 460 |
 - **Videz kot v resnici, šesti oddani krog (28. 12. 2026; stopnja 6 lestvice: druga primerjava z resničnostjo)**, samo okolica: os, širina, višine, rob trka in fizika enaki.
   - **Barva tal po satelitu.** Tla so bila povsod enako zlato rumena. Zdaj imata odtenek in svetlost pobočij krajevno vrednost: mediana treh jasnih novembrskih posnetkov Sentinel-2 (15. 11. 2023, 29. 11. 2024, 19. 11. 2025; 10 m), samo trava, grmišče in golo (ESA WorldCover), mreža 40 m do 400 m od ceste (`tools/isuna/barve.py`). Začetek proge je rdečkasto rjav, sredina bolj siva in zelenkasta, pobočja so temnejša od njiv. Enak odtenek dobijo bankina in delno rastline.
   - **Strnišče, suha trava in listje** so manj rumeni: njive so v posnetkih sivkasto slamnate (R : G : B približno 1 : 0,92 : 0,8). **Ocena:** delež odtenka pri bankini (75 %) in rastlinah (35 %).
