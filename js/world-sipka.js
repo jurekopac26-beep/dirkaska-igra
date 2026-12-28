@@ -496,7 +496,7 @@
         U.push(0.002, 0, ku - 0.002, 0, ku - 0.002, 1, 0.002, 1); for (let k = 0; k < 4; k++) { C.push(1, 1, 1); N.push(0, 1, 0); } I.push(v, v + 1, v + 2, v, v + 2, v + 3);
       }
       const attr = { position: new THREE.Float32BufferAttribute(P, 3), uv: new THREE.Float32BufferAttribute(U, 2), color: new THREE.Float32BufferAttribute(C, 3), normal: new THREE.Float32BufferAttribute(N, 3) };
-      const step = Math.round(TRAVA.ch / (low ? 1 : 2) / T.ds), mx = new THREE.Matrix4(), col = new THREE.Color();
+      const step = Math.round(TRAVA.ch / (low ? 1 : mid ? 4 : 2) / T.ds), mx = new THREE.Matrix4(), col = new THREE.Color();
       for (let i0 = 0; i0 < T.N - 1; i0 += step) {
         const i1 = Math.min(T.N - 1, i0 + step), L = [], im = (i0 + i1) >> 1, x0 = T.px[im], z0 = T.pz[im], y0 = T.hy[im];
         for (let n = Math.round((i1 - i0) * T.ds * 2 * TRAVA.reach * TRAVA.per * (low ? 0.4 : mid ? 0.6 : 1)); n-- > 0;) {
