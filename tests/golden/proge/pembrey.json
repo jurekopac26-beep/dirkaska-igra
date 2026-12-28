@@ -158,11 +158,11 @@
    "instances": 5684,
    "props": 67,
    "crowd": 63,
-   "world": "846c4a41",
+   "world": "c4c14a9a",
    "propsHash": "21cda307",
    "floor": "cb4f29c2/4676",
    "groups": {
-    "-:MeshLambertMaterial": "355d8f20",
+    "-:MeshLambertMaterial": "5b85c919",
     "osmFences:MeshLambertMaterial": "9930be04",
     "roadside-asphalt:MeshLambertMaterial": "f72b7001",
     "roadside-sand:MeshLambertMaterial": "25a4b5ba",
