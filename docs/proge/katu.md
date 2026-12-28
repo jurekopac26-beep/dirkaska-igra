@@ -86,7 +86,7 @@ Okolica:
   - **Varčevanje:** drevesa, ki so več kot 28 m od ceste, imajo manj kot pol vej, a širše; drobni robovi krošenj se na SREDNJI in VISOKI umaknejo pri 35–80 m (prej 45–120 m); daljna dolina dreves ne išče tam, kjer jih ni.
   - **Naravni rob:** z `main` (#2400); iz tega kroga ostane samo prehod makadama v bankino (barva).
   - **Hitrost:** senca se bere na 5 mestih namesto na 17 (v dežju na 2, brez neposrednega sonca nič); v dežju se drobne podrobnosti krošenj, skal, trave in ceste končajo na pol razdalje; daljna dolina in nizki oblaki imajo manj šuma.
-  - **Meritev** (960 × 540, stoječ avto, isti stroj, izmenično, programsko risanje, proti `main` 091b87aa; najslabše mesto in povprečje): VISOKA suho 0 %, −5,7 %; VISOKA dež +9 % (2180 m), +4,4 %; NIZKA suho −6 %, −14,1 %; NIZKA dež +1 %, −4,2 %.
+  - **Meritev** (960 × 540, stoječ avto, isti stroj, izmenično, programsko risanje, proti `main` 091b87aa; najslabše mesto in povprečje): VISOKA suho 0 %, −5,7 %; VISOKA dež +9 % (2180 m), +4,4 %; NIZKA suho −6 %, −14,1 %; NIZKA dež +1 %, −4,2 %. V poskusni združitvi z `main` 593f2a6d (#2403, svetloba in sence): VISOKA suho največ +5 % (tri mesta), VISOKA dež +9 %, NIZKA suho +4 %, NIZKA dež −5 %.
   - **Predpostavke brez vira:** videz betona (stiki, opaž, sledi vode) in velikost blokov v skali.
 - **Predpostavke brez vira:** siv betonski parapet (izbira uporabnika), smerniki in znaki (22 %, nevaren ovinek). **Nova cesta v gradnji** (OSM w286037493) med koncema ni narisana: ob cilju teče 61–80 m levo od ceste in se s kamere za avtom ne vidi (preizkušeno 23. 12. 2026 na devetih mestih med 3700 in 4640 m). **Domneva, samo zapisana:** globina kolotekov.
 
