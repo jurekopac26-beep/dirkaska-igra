@@ -73,6 +73,13 @@ try {
   await act('vid-big'); const small = await page.evaluate(() => document.getElementById('res-vid').classList.contains('big'));
   T.check('a tap on the video: big over the whole screen; again: back in its place', big.big && big.pos === 'fixed' && big.cover && big.vh > 500 && !small, JSON.stringify({ big, small }));
 
+  // 3b. the phone on its side: the card one low line, the table's rows over it; the button's area for the finger bigger than it looks
+  await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(400);
+  const low = await page.evaluate(() => { const r = (e) => e.getBoundingClientRect(), c = document.getElementById('res-vid'), b = document.getElementById('res-vid-share'), B = r(b), t = c.querySelector('.rv-txt'), [h, m] = [r(t.children[0]), r(t.children[1])];
+    const up = document.elementFromPoint(B.left + B.width / 2, B.top - 4); return { h: Math.round(r(c).height), row: h.right <= m.left + 1 && Math.abs(h.bottom - m.bottom) < 6, inside: B.right <= r(c).right + 1 && m.right <= B.left + 1, tap: up === b }; });
+  await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(300);
+  T.check('the phone on its side: the video\'s card one low line (at most 38 px), a tap just over Deli still on it', low.h > 20 && low.h <= 38 && low.row && low.inside && low.tap, JSON.stringify(low));
+
   // 4. Deli: the phone's share sheet with the video file
   await page.evaluate(() => document.getElementById('res-vid-share').click());
   await page.waitForFunction(() => window.__game.lastVideo, null, { timeout: 10000 });
