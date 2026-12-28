@@ -242,3 +242,33 @@ Podlaga so slike kroga 1 na sedmih mestih; fotografij tudi tokrat ni bilo mogoč
 Samo na NIZKI: tla in bankina bereta teksturo dvakrat namesto pet- do osemkrat (`groundLow`, `vergeLow`), teksture so brez anizotropije, podrast in grmi ob cesti imajo manj listov, za ograjo so na vsaki točki osi trije poskusi sajenja namesto štirih. VISOKA je enaka (razlika slik 0 pri 200, 1700, 4000 in 4600 m).
 
 Ostaja: sence dreves na NIZKI so oglate, tik ob asfaltu je na nekaterih mestih temen raven rob zemlje (oboje je bilo že v krogu 1; vzrok ni raziskan).
+
+### Krog 3: značaj kraja (28. 12. 2026, veja `proge/kanaba-videz3-2712`)
+
+Podlaga je opis v poglavju »Videz« (V5–V8, V10). Arhivi fotografij so v tem okolju še vedno zaprti, zato **primerjave s fotografijami ni**.
+
+- **Bambusov pas** ob cesti od 1480 do 2330 m (V5, V6): gosti šopi na robu gozda. Da je pas v Echuyi, je vir; na kateri strani in kako gosto stoji, je domneva.
+- **Njive** (V7, V8): posevki v vrstah in vrste slonje trave po plastnicah od 2640 do 4950 m. Lega in razmik vrst sta domneva; oblika tal je ista.
+- **Dvorišča ob hišah**: perilo na vrvi, drva, sodi za vodo z rumenimi ročkami in vrt. Vse je domneva; brez ljudi in napisov, tlorisi hiš so nespremenjeni.
+- **Rob asfalta**: temnega ravnega rjavega traku ob asfaltu ni več (`LK.shoulderAt`).
+- **Krošnje**: svetlejša notranjost.
+
+**Hitrost.** NIZKA ostaja pod mejo 10 % (tabela). Na VISOKI je bil že krog 2 precej počasnejši od `main`, česar takrat nismo opazili, ker je bil primerjan samo s prejšnjo različico. Zdaj na VISOKI: drevesa od 60 m in grmi od 45 m naprej imajo lahko obliko brez teksture listja, podrast in trava se daleč ne rišeta (45 in 65 m; `farLeaves`), rastje se riše pred tlemi in od bližnjega k daljnemu, podrast ima lahko obliko z NIZKE, tla berejo teksturo trikrat (`groundLow`). Še vedno je na šestih od osmih mest počasnejša od `main` (11–36 %).
+
+Izmenično, riše samo ena stran, 844 × 390, programsko risanje, mediana (NIZKA 6 krogov, VISOKA 3):
+
+| Mesto | NIZKA `main` | NIZKA zdaj | | VISOKA `main` | VISOKA zdaj | |
+|---|---|---|---|---|---|---|
+| 100 m | 134 ms | 139 ms | ×1,04 | 244 ms | 280 ms | ×1,15 |
+| 200 m | 132 ms | 131 ms | ×0,99 | | | |
+| 900 m | 128 ms | 119 ms | ×0,93 | 229 ms | 276 ms | ×1,21 |
+| 1700 m | 142 ms | 153 ms | ×1,08 | 254 ms | 345 ms | ×1,36 |
+| 1960 m | 113 ms | 116 ms | ×1,02 | | | |
+| 2280 m | 101 ms | 95 ms | ×0,94 | 178 ms | 207 ms | ×1,16 |
+| 2440 m | 110 ms | 100 ms | ×0,91 | 184 ms | 208 ms | ×1,13 |
+| 2550 m | 109 ms | 97 ms | ×0,89 | | | |
+| 3300 m | 114 ms | 86 ms | ×0,75 | 176 ms | 195 ms | ×1,11 |
+| 4000 m | 95 ms | 81 ms | ×0,85 | 174 ms | 174 ms | ×1,00 |
+| 4600 m | 64 ms | 48 ms | ×0,75 | 119 ms | 114 ms | ×0,96 |
+
+Ostaja: rjav trikotnik z ravnim robom pri priključku stranske poti okoli 2400 m, lom ograje pri 4350 m (je tudi na `main`), gozd pri 1700 m na VISOKI.

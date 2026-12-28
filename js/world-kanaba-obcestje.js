@@ -412,7 +412,7 @@
   // WorldCover's built-up class also covers the bare road itself (inside the hairpin there is no house at all): it counts only near a house.
   let BL = [];
   const lived = (x, z) => { let k = 0; for (const b of BL) { const d = Math.abs(b.x - x) + Math.abs(b.z - z); if (d < 56) k = Math.max(k, sst(34, 20, Math.hypot(b.x - x, b.z - z))); } return k; };
-  LK.shoulderAt = (i, side) => 0.2 + 0.8 * sst(0.3, 0.7, vn(i * T.ds, 19, side > 0 ? 11 : 12));   // (the bare earth beside the asphalt: broken by grass, no even stripe)
+  LK.shoulderAt = () => 0;   // (no strip of the shared builder beside the asphalt: half a metre wide, one plain brown with straight edges and square ends. The verge's own earth, vergeMat, lies there, ragged and broken by grass)
   LK.lcAt = (x, z) => { const c = API.vrLC(x, z); return c === 3 && lived(x, z) < 0.5 ? 0 : c; };
   const baseC = LK.gcol; LK.gcol = (x, z, A, C, dd) => { if (baseC) baseC(x, z, A, C, dd); const k3 = API.vrLCf(x, z, 3), lv = k3 > 0 ? lived(x, z) : 0, q = k3 * (1 - lv), k = k3 * 0.7 * lv; if (q > 0) { C[0] += (0.33 - C[0]) * q; C[1] += (0.42 - C[1]) * q; C[2] += (0.19 - C[2]) * q; } if (k > 0) { C[0] += (0.36 - C[0]) * k; C[1] += (0.35 - C[1]) * k; C[2] += (0.2 - C[2]) * k; } };   // (the settlements' ground: trodden earth and grass, no grey paving)
   const sst = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -465,11 +465,11 @@
           'diffuseColor.rgb *= mix( mix( kClump( kGrass( vColor.rgb, ka, kb ), kb.b, smoothstep( 0.6, 2.4, vKv.x ) ), kd, ke ), vColor.rgb * 0.92, kw );'].join('\n')); };
     m.needsUpdate = true;
   }
-  function groundLow(m, t) {   // (own whole: the shared ground's grit, relief and glints are not worked out only to be painted over; its snow and the merged scenery, steep 2, keep the vertices' colour)
-    m.map = t; m.customProgramCacheKey = () => 'kanabaTlaN';
+  function groundLow(m, t, hi) {   // (hi: VISOKA, with a third read for the clumps; own whole: the shared ground's grit, relief and glints are not worked out only to be painted over; its snow and the merged scenery, steep 2, keep the vertices' colour)
+    m.map = t; m.customProgramCacheKey = () => 'kanabaTlaN' + (hi ? 'v' : '');
     m.onBeforeCompile = (sh) => { sh.vertexShader = TLA_V(sh.vertexShader).replace('attribute vec3 kv;', 'attribute vec3 kv;\nattribute float steep;\nvarying float vSteep;').replace('vKv = kv;', 'vKv = kv; vSteep = steep;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSteep;\n' + TLA_F).replace('#include <map_fragment>', '')
-        .replace('#include <color_fragment>', LOW + 'diffuseColor.rgb *= mix( mix( kClump( kGrass( vColor.rgb, ka, kb ), kb.b, 1.0 ), kSoil( ka, kb ), smoothstep( -0.12, 0.12, vKv.z - 0.5 + kn * 0.9 ) ), vColor.rgb * ' + API.pkGMean.toFixed(3) + ', max( kw, step( 1.5, vSteep ) ) );'); };
+        .replace('#include <color_fragment>', LOW + (hi ? 'float kc = texture2D( map, vUv * 0.77 + vec2( 0.13, 0.59 ) ).b * 0.55 + kb.b * 0.45;\n' : 'float kc = kb.b;\n') + 'diffuseColor.rgb *= mix( mix( kClump( kGrass( vColor.rgb, ka, kb ), kc, 1.0 ), kSoil( ka, kb ), smoothstep( -0.12, 0.12, vKv.z - 0.5 + kn * 0.9 ) ), vColor.rgb * ' + API.pkGMean.toFixed(3) + ', max( kw, step( 1.5, vSteep ) ) );'); };
     m.needsUpdate = true;
   }
   function vergeMat(m, t) {
@@ -485,16 +485,6 @@
           'vec3 kd = kSoil( ka, kb ); float kr = 0.5 * texture2D( map, vec2( vUv.x * 1.3 + 0.2, vUv.y * 0.5 + 0.3 ) ).b + 0.5 * texture2D( map, vec2( vUv.x * 3.1, vUv.y * 0.2 ) ).b; if ( kf > 0.5 ) { kd *= mix( 0.95, 1.42, smoothstep( 0.0, 0.45, kh + kn * 0.4 ) ) * ( 1.0 - 0.36 * smoothstep( 0.84, 1.0, kh + kn * 0.3 ) ) * ( 0.78 + 0.44 * kr ); }',   // (dug earth: the slid foot dull, the subsoil light with rain rills down it, the topsoil under the turf dark)
           'float kw = smoothstep( 0.76, 0.9, min( vColor.r, min( vColor.g, vColor.b ) ) );',                // (snow keeps its colour)
           'diffuseColor.rgb *= mix( mix( kClump( kGrass( vColor.rgb, ka, kb ), kc.b * 0.55 + kb.b * 0.45, smoothstep( 0.6, 2.4, vKv.x ) ), kd, ke ), vColor.rgb * 0.92, kw );'].join('\n')); };
-    m.needsUpdate = true;
-  }
-  function groundMat(m, t) {
-    const was = m.onBeforeCompile; m.customProgramCacheKey = () => 'kanabaTla';
-    m.onBeforeCompile = function (sh, rr) { if (was) was.call(m, sh, rr); sh.uniforms.kTex = { value: t }; sh.vertexShader = TLA_V(sh.vertexShader);
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D kTex;\n' + TLA_F)
-        .replace('#include <color_fragment>', '#include <color_fragment>\n' + [
-          'vec4 ka = texture2D( kTex, vUv * 2.0 ), kb = texture2D( kTex, vUv * 0.262 + vec2( 0.37, 0.11 ) ), kc = texture2D( kTex, vUv * 0.77 + vec2( 0.13, 0.59 ) ); float kn = ( ka.b + kb.b * 1.4 - 1.2 ) * 0.7;',
-          'if ( vSteep < 1.5 ) { float ke = smoothstep( -0.12, 0.12, vKv.z - 0.5 + kn * 0.9 );',
-          'diffuseColor.rgb = mix( diffuse * mix( kClump( kGrass( vColor.rgb, ka, kb ), kc.b * 0.55 + kb.b * 0.45, 1.0 ), kSoil( ka, kb ), ke ), diffuseColor.rgb, pkW ); pkE *= pkW; }'].join('\n')); };
     m.needsUpdate = true;
   }
   const bare = (s, sd) => { const a = vn(s, 34, sd > 0 ? 1 : 2); return 0.1 + 0.42 * a * a; };
@@ -529,7 +519,7 @@
         if (C && C.count === p.count) { const f = 0.17 * sst(0.35, 0.8, API.vrLCf(x, z, 1) + API.vrLCf(x, z, 2)); if (f > 0) C.setXYZ(i, C.getX(i) * (1 - f), C.getY(i) * (1 - f), C.getZ(i) * (1 - f)); } }   // (leaf litter and shade: as dark as the verge in the forest)
       g.setAttribute('kv', new THREE.BufferAttribute(A, 3)); }
     const cuts = gm && CUT ? cutBuild(gm, root) : 0;
-    const lo = API.LOD.tier === 0; if (gm) (lo ? vergeLow : vergeMat)(gm, t); (lo ? groundLow : groundMat)(tMat, t); out.kanabaTla = { verge: ver.length, ground: ter.length, cuts };
+    const lo = API.LOD.tier === 0; if (gm) (lo ? vergeLow : vergeMat)(gm, t); groundLow(tMat, t, !lo); out.kanabaTla = { verge: ver.length, ground: ter.length, cuts };
   }
   const baseV = LK.extra;
   LK.extra = function (o) { const r = baseV ? baseV.call(this, o) : undefined; if (T && o && o.root && o.tMat && o.out) API.ownRnd(() => tla(o)); return r; };

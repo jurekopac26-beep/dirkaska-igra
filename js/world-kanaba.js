@@ -77,14 +77,19 @@
      that starts at the corner itself. The clump is so one connected piece, and the low tier's far copy (world-prelaz.js, treeLite) makes one
      plain body of it. o: n the leaves from the top corner and from each side corner, len their length and w their width (of r), sag their droop */
   const OC_V = [[0, 1, 0], [1, 0, 0], [0, 0, 1], [-1, 0, 0], [0, 0, -1], [0, -1, 0]], OC_F = [[0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 1], [5, 1, 2], [5, 2, 3], [5, 3, 4], [5, 4, 1]];
+  let FAR = 0;   // (> 0: the shapes are made for the distance, VISOKA's far copy (farLeaves): each clump a larger core with a few narrower leaves; the full clump's random draws are made all the same, so the limbs and culms stand where they do near by)
   function clump(b, cx, cy, cz, r, sy, col, R, o) {
+    if (!FAR) return clumpAt(b, cx, cy, cz, r, sy, col, R, o);
+    clumpAt(LB(), cx, cy, cz, r, sy, col, R, o); clumpAt(b, cx, cy, cz, r, sy, col, rng(5500 + FAR++), Object.assign({}, o, { core: (o.core || 0.6) * 1.35, n: [3, 1], w: (o.w || 0.95) * 0.72 }));
+  }
+  function clumpAt(b, cx, cy, cz, r, sy, col, R, o) {
     const core = o.core || 0.6, [n0, n1] = o.n || [4, 2], kd = o.leaf || 0, U = [leafUV(kd, 0, 0), leafUV(kd, 0.04, 0.96), leafUV(kd, 0.96, 0.04), leafUV(kd, 1, 1)], ph = R() * TAU, inn = [cx, cy, cz], low = [cx, cy - r * sy, cz], id = [], A = [];
     const nrm = (x, y, z) => { const a = (x - cx) / r, q = (y - cy) / (r * sy) + 0.45, c = (z - cz) / r, l = Math.hypot(a, q, c) || 1; return [a / l, q / l, c / l]; };
     const tone = (k, dry) => [col[0] * k * (1 + dry * 0.35), col[1] * k * (1 + dry * 0.12), col[2] * k];
     const V = (x, y, z, c, u) => { const n = nrm(x, y, z); return b.v(x, y, z, n[0], n[1], n[2], c, U[u][0], U[u][1]); };
     for (const v of OC_V) {
       const a = Math.atan2(v[2], v[0]) + ph, q = Math.hypot(v[0], v[2]), k = core * (0.88 + R() * 0.24), x = cx + Math.cos(a) * q * r * k, y = cy + v[1] * r * sy * k, z = cz + Math.sin(a) * q * r * k;
-      A.push([x, y, z, a]); id.push(V(x, y, z, tone(v[1] > 0 ? 0.66 : v[1] < 0 ? 0.38 : 0.52, 0), 0));
+      A.push([x, y, z, a]); id.push(V(x, y, z, tone(v[1] > 0 ? 0.78 : v[1] < 0 ? 0.44 : 0.62, 0), 0));
     }
     for (const f of OC_F) b.t(id[f[0]], id[f[1]], id[f[2]], inn);
     const leaf = (k, a, e) => {
@@ -140,6 +145,59 @@
     const b = LB(), R = rng(5443), col = [0.23, 0.345, 0.125];
     for (const [x, y, z, r, sy, k] of [[0, 0.5, 0, 0.4, 1.05, 0], [0.36, 0.33, 0.1, 0.3, 0.95, 0], [-0.27, 0.3, -0.24, 0.3, 0.9, 3]]) clump(b, x, y, z, r, sy, vary(col, R, 0.25), R, { leaf: k, n: lo ? [4, 1] : [5, 3], core: lo ? 0.68 : 0.6, len: 1.15, w: 0.95, sag: 0.25, up: 0.15 });
     return b.geometry();
+  }
+
+  /* ---- krog 3 (28 Dec 2026, docs/proge/kanaba.md, »Krog 3«): the character of the place ---- */
+  function wallGeo(lo, far) {   // a piece of the bamboo belt below the gap (V6: so dense there that the road runs as in a tunnel), unit height: upright culms side by side, narrow leaves from half their height up, the tips nodding over. No cores: the culms stand close enough
+    const b = LB(), R = rng(5471), n = lo ? 6 : 10, culm = [[0.6, 0.64, 0.27], [0.5, 0.6, 0.23], [0.74, 0.66, 0.33]], u = [leafUV(2, 0, 0), leafUV(2, 0.04, 0.96), leafUV(2, 0.96, 0.04), leafUV(2, 1, 1)];
+    for (let k = 0; k < n; k++) {
+      const p = k * 2.4 + R() * 0.7, q = Math.sqrt((k + 0.5) / n) * 0.2, x = Math.cos(p) * q, z = Math.sin(p) * q, a = R() * TAU, l = 0.03 + R() * 0.07, h = 0.74 + R() * 0.26, X = x + Math.cos(a) * l, Z = z + Math.sin(a) * l;
+      tube(b, [x, -0.03, z], [X, h, Z], lo ? 0.0095 : 0.0075, 0.004, 3, culm[k % 3]);
+      for (let j = 0, m = lo ? 4 : 6; j < m; j++) {
+        const t = 0.46 + 0.56 * (j + 0.5 + R() * 0.4) / m, e = p + j * 2.4 + R(), c = Math.cos(e), s = Math.sin(e), L = (0.2 + R() * 0.1) * (1.25 - t * 0.45), W = L * 0.3, y = h * t, x0 = x + (X - x) * t, z0 = z + (Z - z) * t, g = (0.62 + 0.62 * t) * (0.85 + R() * 0.3), C = [0.325 * g, 0.44 * g, 0.13 * g];
+        const V = (d, f, y1, i, m2) => b.v(x0 + c * d - s * f, y1, z0 + s * d + c * f, c * 0.45, 0.85, s * 0.45, C.map((v) => v * m2), u[i][0], u[i][1]);
+        const A = V(0, 0, y, 0, 0.75), B = V(L * 0.5, W, y + L * 0.2, 1, 1), D = V(L * 0.5, -W, y + L * 0.16, 2, 0.9), E = V(L, 0, y - L * 0.35, 3, 1.2), dn = [x0, y - 9, z0]; b.t(A, B, D, dn); b.t(B, E, D, dn);
+      }
+    }
+    return b.geometry();
+  }
+  // what grows on the terraces (V7), a patch of 3.2 m along the strip and 2.7 m across, unit height: tall (maize, sorghum: a stalk with long leaves arching from it, a pale tassel) or low (potatoes, beans: leafy tufts in rows)
+  function posevekGeo(tall, lo) {
+    const b = new API.AB(), R = rng(tall ? 5477 : 5479), nx = lo ? 4 : 5, nz = lo ? 2 : 3;
+    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+      const x = ((i + 0.5) / nx - 0.5) * 3.2 + (R() - 0.5) * 0.22, z = ((j + 0.5) / nz - 0.5) * 2.7 + (R() - 0.5) * 0.2, h = 0.82 + R() * 0.3, p = R() * TAU, n = tall ? (lo ? 4 : 5) : (lo ? 3 : 5), w = lo ? 1.3 : 1;
+      for (let k = 0; k < n; k++) { const g = 0.8 + R() * 0.4;
+        if (tall) { const y0 = h * (0.12 + 0.55 * k / n), a = p + k * 2.6 + R() * 0.5; leafBlade(b, x, y0, z, a, 0.42 + R() * 0.16, h * (0.42 + 0.5 * k / n), h * (0.3 + 0.52 * k / n), 0.05 * w, [0.14 * g, 0.22 * g, 0.07 * g], [0.36 * g, 0.5 * g, 0.17 * g]); }
+        else leafBlade(b, x, 0, z, p + (k + R() * 0.5) / n * TAU, 0.3 + R() * 0.12, h * 0.95, h * (0.5 + R() * 0.3), 0.13 * w, [0.12 * g, 0.18 * g, 0.06 * g], [0.33 * g, 0.47 * g, 0.18 * g]); }
+      if (tall) leafBlade(b, x, h * 0.55, z, p, 0.07, h * 0.95, h * 1.22, 0.028 * w, [0.3, 0.36, 0.14], [0.66, 0.5, 0.28]);
+    }
+    return b.geometry();
+  }
+  function leafBlade(b, x, y0, z, a, L, hm, ht, w, c0, c1) {   // (blade() below, from any height)
+    const c = Math.cos(a), s = Math.sin(a), mx = x + c * L * 0.5, mz = z + s * L * 0.5, dn = [mx, -9, mz], n = [c * 0.35, 0.93, s * 0.35], m = c0.map((v, k) => (v + c1[k]) / 2);
+    const f = b.v(x, y0 - 0.03, z, ...n, c0), l = b.v(mx - s * w, hm, mz + c * w, ...n, m), r = b.v(mx + s * w, hm, mz - c * w, ...n, m), t = b.v(x + c * L, ht, z + s * L, ...n, c1); b.t(f, l, r, dn); b.t(l, t, r, dn);
+  }
+
+  /* VISOKA's trees and bushes farther off: a lighter shape without the leaf texture (pairs: the full shape, the light one, the distance it
+     takes over at, its material, the distance past which the plant is left out), swapped in place each frame as the low tier's treeLod does (js/world-prelaz.js), so no new draw calls. The far
+     shape's vertices stand behind the full one's in the same attributes and only the index differs: the season paints both. The small
+     plants of the ground are left out where they are a few pixels high. The plants are drawn before the ground and the nearest first, so what they hide is not shaded (the picture is the same) */
+  function farLeaves({ root, out }, pairs) {
+    const by = new Map(), L = [];
+    for (const [g, f, d, mat, end] of pairs) {
+      if (!f) { by.set(g.attributes.position, { end }); continue; }
+      const n = g.attributes.position.count, at = {}, own = (q) => q.index ? Array.from(q.index.array) : Array.from({ length: q.attributes.position.count }, (_, k) => k);
+      for (const k in g.attributes) { const a = g.attributes[k], b = f.attributes[k], q = new Float32Array(a.array.length + b.array.length); q.set(a.array); q.set(b.array, a.array.length); at[k] = new THREE.BufferAttribute(q, a.itemSize); }
+      by.set(g.attributes.position, { d, mat, end, at, full: new THREE.BufferAttribute(new Uint16Array(own(g)), 1), far: new THREE.BufferAttribute(new Uint16Array(own(f).map((k) => k + n)), 1) });
+    }
+    root.traverse((m) => { const e = m.isInstancedMesh && by.get(m.geometry.attributes.position); if (!e) return;
+      const s = m.geometry.boundingSphere, o = { m, e, n: m.count, x: m.position.x + s.center.x, z: m.position.z + s.center.z, r: s.radius };
+      if (e.at) { const mk = (ix) => { const g = new THREE.BufferGeometry(); for (const k in e.at) g.setAttribute(k, e.at[k]); g.setIndex(ix); g.boundingSphere = s; return g; }; Object.assign(o, { full: mk(e.full), far: mk(e.far), mat: m.material }); m.geometry = o.full; }
+      L.push(o); });
+    const prev = out.dyn.afterCam; out.farLeaves = L.length;
+    out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); const x = cam.position.x, z = cam.position.z;
+      for (const o of L) { const d = Math.hypot(o.x - x, o.z - z) - o.r; o.m.renderOrder = Math.min(-1, d - 5000); if (o.e.end) o.m.count = d > o.e.end ? 0 : o.n; if (!o.full) continue;
+        const f = d > o.e.d, g = f ? o.far : o.full; if (o.m.geometry !== g) { o.m.geometry = g; o.m.material = f ? o.e.mat || o.mat : o.mat; } } };
   }
 
   let PP = null, st = null;   // (the build's terrain (its noise) and what it planted: the tests)
@@ -199,7 +257,9 @@
   const cropSet = new Set();
   for (const [j, ...r] of CROPS.rows) for (let q = 0; q < r.length; q += 2) for (let i = r[q]; i < r[q] + r[q + 1]; i++) cropSet.add(j * CROPS.nx + i);
   const FIELDS = [[0.5, 0.34, 0.23], [0.46, 0.56, 0.24], [0.3, 0.44, 0.2], [0.6, 0.6, 0.3], [0.58, 0.47, 0.29], [0.38, 0.52, 0.22]];   // (tilled earth, young and full green, ripe, stubble)
+  let njive = [];   // (the strips drawn, each a piece [A, B, kind of FIELDS, 0..1, height]: what is planted on them, posevki())
   function terraceBuild(scen, excluded) {
+    njive = [];
     const S = 10, DV = 2.4, hs = new Map(), ps = new Map(), segs = [], bank = [0.27, 0.34, 0.15];   // (the bank: the grass on the riser, darker than the strips)
     const gh = (a, b) => { const k = a * 4096 + b; let v = hs.get(k); if (v === undefined) hs.set(k, v = caGround(CROPS.x0 + a * S, CROPS.z0 + b * S)); return v; };
     const inRoad = (x, z) => { let best = Infinity, bi = 0; for (let i = 0; i < T.px.length; i += 3) { const d = (x - T.px[i]) ** 2 + (z - T.pz[i]) ** 2; if (d < best) { best = d; bi = i; } } return Math.sqrt(best) < Math.max(T.bl[bi] || 0, T.br[bi] || 0, 8) + 5; };
@@ -245,7 +305,7 @@
             const f = FIELDS[Math.floor(r * FIELDS.length)], w = 0.92 + (r * 7 % 1) * 0.16, l = (f[0] + f[1] + f[2]) / 3 * 0.3, col = [(f[0] * 0.66 + l) * w, (f[1] * 0.66 + l) * w, (f[2] * 0.66 + l) * w];   // (in the full sun the pure colours glared)
             g.quadUp(A.t, B.t, B.u, A.u, [col, col, col, col]);   // the level strip
             g.quadO(A.b, B.b, B.t, A.t, bank, [mx + A.ux * 4, top - 3, mz + A.uz * 4]);   // its bank, to the valley
-            st.terraces++;
+            st.terraces++; njive.push([A, B, Math.floor(r * FIELDS.length), r * 7 % 1, top]);
     }
   }
 
@@ -269,7 +329,8 @@
     for (const b of plots) {
       const c = Math.cos(b.ang), s = Math.sin(b.ang), at = (u, v) => [b.x + c * u - s * v, b.z + s * u + c * v], hl = b.L / 2, hw = b.W / 2; let lo = 1e9, hi = -1e9;
       for (const [u, v] of [[-hl, -hw], [hl, -hw], [hl, hw], [-hl, hw], [0, 0]]) { const p = at(u, v), y = caGround(p[0], p[1]); lo = Math.min(lo, y); hi = Math.max(hi, y); }
-      if (hi - lo < 1.7) continue;
+      b.raven = hi - lo < 1.7 ? null : hi - 1.56;   // (its levelled plot's height, for what stands beside it: vasBuild)
+      if (b.raven === null) continue;
       const taken = plotTaken(b), ring = [], side = (u0, v0, u1, v1, nu, nv) => { const n = Math.max(2, Math.round(Math.hypot(u1 - u0, v1 - v0))); for (let k = 0; k <= n; k++) ring.push([u0 + (u1 - u0) * k / n, v0 + (v1 - v0) * k / n, nu, nv]); };
       side(-hl, -hw, hl, -hw, 0, -1); side(hl, -hw, hl, hw, 1, 0); side(hl, hw, -hl, hw, 0, 1); side(-hl, hw, -hl, -hw, -1, 0);
       const y = hi - 1.56, R = ring.map(([u, v, nu, nv]) => {
@@ -351,7 +412,7 @@
     }
     return [sp, hgt, wid, col];
   };
-  LOOK.extra = ({ scen, out, excluded }) => { if (T) { kioskBuild(scen); viewBuild(scen); plotBuild(out); terraceBuild(scen, excluded); } out.kanaba = st; };   // (what was planted: the tests)
+  LOOK.extra = ({ scen, out, excluded }) => { scenK = scen; if (T) { kioskBuild(scen); viewBuild(scen); plotBuild(out); terraceBuild(scen, excluded); } out.kanaba = st; };   // (what was planted: the tests)
 
   // --- what grows beside the road (25 Dec 2026, docs/proge/kanaba.md, "Videz"): rough grass, undergrowth, bushes and elephant grass of Kanaba's own, in place of the shared roadside passes
   // (bt7, bt40, bt78: cones of grass, soft round patches, loose stones), the shared yellow-green tufts and the groups of three stones. The land cover beside the road (ESA WorldCover, tools/kanaba/lc.png)
@@ -368,22 +429,58 @@
       blade(b, Math.cos(p) * q, Math.sin(p) * q, p + (R() - 0.5) * 3.4, 0.3 + R() * 0.34, h, h * (0.62 + R() * 0.35), (0.042 + R() * 0.03) * (lo ? 1.3 : 1), dry ? [0.26, 0.25, 0.12] : [0.09, 0.15, 0.05], dry ? [0.64, 0.56, 0.34] : [0.33 * g, 0.45 * g, 0.165 * g]); }
     return b.geometry();
   }
-  function podrastGeo(lo) {   // the low undergrowth (unit height): fronds and leafy shoots from a few roots
-    const b = LB(), R = rng(5441), n = lo ? 4 : 6;
-    for (let k = 0; k < (lo ? 2 : 5); k++) { const p = k * 2.4 + R(), q = k ? 0.4 + R() * 0.25 : 0, kd = k % 2 ? 0 : 3, g = 0.85 + R() * 0.45, X = Math.cos(p) * q, Z = Math.sin(p) * q, h = 0.7 + R() * 0.35, U = [leafUV(kd, 0, 0), leafUV(kd, 0.04, 0.96), leafUV(kd, 0.96, 0.04), leafUV(kd, 1, 1)], dn = [X, -9, Z];
+  function podrastGeo() {   // the low undergrowth (unit height): fronds and leafy shoots from a few roots
+    const b = LB(), R = rng(5441), n = 4;
+    for (let k = 0; k < 2; k++) { const p = k * 2.4 + R(), q = k ? 0.4 + R() * 0.25 : 0, kd = k % 2 ? 0 : 3, g = 0.85 + R() * 0.45, X = Math.cos(p) * q, Z = Math.sin(p) * q, h = 0.7 + R() * 0.35, U = [leafUV(kd, 0, 0), leafUV(kd, 0.04, 0.96), leafUV(kd, 0.96, 0.04), leafUV(kd, 1, 1)], dn = [X, -9, Z];
       for (let j = 0; j < n; j++) { const a = p + (j + R() * 0.5) / n * TAU, L = 0.55 + R() * 0.25, W = L * (kd ? 0.36 : 0.44), c = Math.cos(a), s = Math.sin(a), e = h * (0.6 + R() * 0.75), P = (x, y, z, m, u) => b.v(x, y, z, c * 0.35, 1, s * 0.35, [0.22 * g * m, 0.33 * g * m, 0.12 * g * m], U[u][0], U[u][1]);
         const f = P(X, 0, Z, 0.4, 0), l = P(X + c * L * 0.5 - s * W, e, Z + s * L * 0.5 + c * W, 1.15, 1), r = P(X + c * L * 0.5 + s * W, e, Z + s * L * 0.5 - c * W, 1.05, 2), t = P(X + c * L, e * 0.62, Z + s * L, 1.35, 3); b.t(f, l, r, dn); b.t(l, t, r, dn); } }
     return b.geometry();
   }
   const crop = (x, z) => cropSet.has(Math.floor((z - CROPS.z0) / CROPS.cell) * CROPS.nx + Math.floor((x - CROPS.x0) / CROPS.cell));
+  /* life by the houses along the road (no people, no letters): beside a house its firewood, a water drum with yellow jerrycans or the washing on a line,
+     and a kitchen garden behind it or at its side. Their places are an assumption; the houses are untouched */
+  let scenK = null;
+  function vasBuild({ excluded, cr, R }) {
+    const wood = [0.42, 0.3, 0.2], CL = [[0.84, 0.34, 0.26], [0.93, 0.9, 0.82], [0.28, 0.47, 0.72], [0.94, 0.74, 0.24], [0.4, 0.6, 0.42]]; let nv = 0, ng = 0;
+    for (const b of plots) {
+      const q0 = vrNear(b.x, b.z); if (!q0 || q0.i < 0 || q0.dd > 42 || !scenK) continue;
+      const c = Math.cos(b.ang), s = Math.sin(b.ang), at = (u, v) => [b.x + c * u - s * v, b.z + s * u + c * v], tk = plotTaken(b), hl = b.L / 2, hw = b.W / 2;
+      const gy = (u, v) => { const y = caGround(...at(u, v)), o = Math.max(Math.abs(u) - hl, Math.abs(v) - hw); return b.raven === null || b.raven === undefined ? y : Math.max(y, b.raven - 0.66 * Math.max(0, o - 0.7)); };   // (the ground there, or the house's plot and its bank: plotBuild)
+      const ok = (u, v, r, far) => { for (const [i, j] of [[0, 0], [-r, 0], [r, 0], [0, -r], [0, r]]) { const [x, z] = at(u + i, v + j), n = vrNear(x, z); if (n.i < 0 || n.dd < 3.2 || tk(x, z) || (far && excluded(x, z)) || (LOOK.onFace && LOOK.onFace(x, z)) || API.vrStubAt(x, z, 1.2)) return false; } return true; };   // (beside the wall excluded() is no help: it shuts the whole circle round a house)
+      const da = vrNear(...at(0, hw + 2)).dd, db = vrNear(...at(0, -hw - 2)).dd, f = da < db ? 1 : -1, g = scenK.get(b.x, b.z), hd = -b.ang, k = Math.floor(R() * 3);
+      const put = (u, v, y, w, h, d, col, topc) => { const [x, z] = at(u, v); boxA(g, x, y, z, w, h, d, c, s, col, topc); };
+      for (let t = 0, kind = k; t < 2; t++, kind = (kind + 1) % 3) {
+        const e = t ? -1 : 1, u = e * hl * (0.35 + R() * 0.45), v = f * (hw + (kind === 2 ? 2.4 : 0.75));
+        if (!ok(u, v, kind === 2 ? 2 : 0.8)) continue; const y = gy(u, v); if (Math.max(Math.abs(gy(u + 0.7, v) - y), Math.abs(gy(u - 0.7, v) - y)) > 0.4) continue;
+        if (kind === 0) for (let r = 0; r < 3; r++) for (let j = 0; j < 5 - r; j++) put(u + (R() - 0.5) * 0.12, v + (j - (4 - r) / 2) * 0.17, y - 0.03 + r * 0.16, 1.3 + R() * 0.2, 0.15, 0.15, vary(wood, R, 0.12), vary([0.55, 0.42, 0.28], R, 0.1));
+        else if (kind === 1) { put(u, v, y - 0.05, 0.6, 0.92, 0.6, [0.3, 0.46, 0.62], [0.2, 0.3, 0.4]); for (let j = 0; j < 3; j++) { put(u + 0.62 + j * 0.34, v + (R() - 0.5) * 0.3, y - 0.03, 0.24, 0.38, 0.17, [0.9, 0.74, 0.16]); } }
+        else { const L = 1.9; for (const m of [-L, L]) put(u + m, v, gy(u + m, v) - 0.2, 0.08, 2, 0.08, wood); put(u, v, y + 1.72, 2 * L, 0.02, 0.02, [0.85, 0.85, 0.82]); for (let j = 0; j < 4; j++) { const h = 0.55 + R() * 0.45; put(u - 1.35 + j * 0.9, v, y + 1.72 - h, 0.62, h, 0.03, vary(CL[Math.floor(R() * CL.length)], R, 0.06)); } }
+        nv++;
+      }
+      // the garden: patches of maize and low vegetables side by side, on the side away from the road or at an end of the house
+      for (const [u, v] of [[0, -f * (hw + 4)], [hl + 5, 0], [-hl - 5, 0]]) {
+        let n = 0; for (let i = -1; i <= 1; i++) for (const j of [-1.45, 1.45]) { const U = u + i * 3.3, W = v + j; if (!ok(U, W, 1.5, true) || Math.abs(gy(U + 1.4, W) - gy(U - 1.4, W)) > 1.5 || Math.abs(gy(U, W + 1.3) - gy(U, W - 1.3)) > 1.2) continue;
+          const [x, z] = at(U, W), tall = i === (nv % 3) - 1, a = R(); cr[tall ? 0 : 1].add(x, Math.min(gy(U + 1.4, W), gy(U - 1.4, W), gy(U, W)) + 0.02, z, hd, 0.98, tall ? 1.5 + a * 0.4 : 0.4 + a * 0.12, [0.95 + a * 0.2, 1 + a * 0.12, 0.88], true); n++; }
+        if (n > 1) { ng++; break; }
+      }
+    }
+    Object.assign(st, { yards: nv, gardens: ng });
+  }
+  function boxA(g, x, y, z, w, h, d, c, s, col, topc) {   // a box turned with the house: its long side along the house's
+    const P = (i, j, k) => [x + c * i * w / 2 - s * k * d / 2, y + j * h, z + s * i * w / 2 + c * k * d / 2], inn = [x, y + h / 2, z];
+    g.quadO(P(-1, 1, -1), P(1, 1, -1), P(1, 1, 1), P(-1, 1, 1), topc || col, inn);
+    for (const [a, b] of [[[-1, -1], [1, -1]], [[1, -1], [1, 1]], [[1, 1], [-1, 1]], [[-1, 1], [-1, -1]]]) g.quadO(P(a[0], 0, a[1]), P(b[0], 0, b[1]), P(b[0], 1, b[1]), P(a[0], 1, a[1]), col, inn);
+  }
   function robBuild({ root, out, excluded, inLake }) {
     const top = LOOK.topAt || API.vergeTop || caGround, lo = API.LOD.tier === 0, R = rng(5449), wind = API.tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), gr = grassGeo(lo);
     const cut = out.dyn.ouCut ? API.ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), out.dyn.ouCut) : new THREE.MeshLambertMaterial({ vertexColors: true });
-    const pg = podrastGeo(lo), bg = grmGeo(lo), lt = leafTex(); (out.ownTex || (out.ownTex = [])).push(lt);
+    const pg = podrastGeo(), bg = grmGeo(lo), wg = wallGeo(lo), lt = leafTex(); (out.ownTex || (out.ownTex = [])).push(lt);
     leafSwap = () => {   // the leaf texture on the crowns, bushes and undergrowth: put on after IChunks has made its shadow stand-ins (it makes none for a material with alphaTest)
       const plain = () => new THREE.MeshLambertMaterial({ vertexColors: true }), leafCut = leafMat(out.dyn.ouCut ? API.ouCutMat(plain(), out.dyn.ouCut) : plain(), lt), leafWind = wind.clone(); leafWind.onBeforeCompile = wind.onBeforeCompile; leafWind.customProgramCacheKey = wind.customProgramCacheKey; leafMat(leafWind, lt);
-      const to = new Map([...KB.slice(0, 4), bg].map((g) => [g.attributes.position, leafCut])); to.set(pg.attributes.position, leafWind); let n = 0;
-      root.traverse((m) => { const p = m.isMesh && m.geometry.attributes.position, t = p && to.get(p); if (t) { m.material = t; n++; } }); st.leaves = n; };
+      const to = new Map([...KB.slice(0, 4), bg, wg].map((g) => [g.attributes.position, leafCut])); to.set(pg.attributes.position, leafWind); let n = 0;
+      root.traverse((m) => { const p = m.isMesh && m.geometry.attributes.position, t = p && to.get(p); if (t) { m.material = t; n++; } }); st.leaves = n;
+      if (!lo) { FAR = 1; const far = [eucGeo(), broadGeo(), bambooGeo(), bushGeo(), grmGeo(false)]; FAR = 0;
+        farLeaves({ root, out }, [...KB.slice(0, 4).map((g, k) => [g, far[k], 60, cut, 0]), [bg, far[4], 45, cut, 0], [pg, null, 0, null, 45], [gr, null, 0, null, 65]]); } };
     // the shared tufts take the own shape; the groups of three stones go, with their shadows' copies (the same matrices)
     const drop = new Set(), sh = new Set();
     root.traverse((m) => { if (!m.isInstancedMesh || m.geometry.index) return; const g = m.geometry, n = g.attributes.position.count;
@@ -414,7 +511,40 @@
             for (let j = 0; j < m; j++) { const [gx, gz] = at(bar + d + (R() - 0.5) * 0.9, (j - (m - 1) / 2) * 0.8 + (R() - 0.5) * 0.4), h = h0 * (0.72 + R() * 0.45); if (!excluded(gx, gz) && !crop(gx, gz)) put(3, gx, gz, h * (0.85 + R() * 0.3), h); } } else if (d > 2.6 && kind > 0.95) { const h = 0.9 + R() * 1.2; put(2, x, z, h * (1.05 + R() * 0.4), h); }
           else if (kind < 0.8) put(0, x, z, 0.75 + R() * 0.6, 0.28 + R() * 0.36); } }
     }
-    const G = new THREE.Group(); G.name = 'kanabaRob'; K.forEach((k, j) => k.addTo(G, j > 1)); root.add(G);
+    // the bamboo belt before the gap: rows on both sides beyond the barrier line where the land cover is forest or shrubs, broken by gaps; on the inside of a bend lower and farther back (the bend stays in sight)
+    const bam = new API.IChunks(wg, cut, lo ? 40 : 64), cr = [new API.IChunks(posevekGeo(true, lo), wind, 48), new API.IChunks(posevekGeo(false, lo), wind, 48)]; let nb = 0, nc = 0, nl = 0;
+    const clear = (x, z, i, dd) => { const q = vrNear(x, z); return q.i >= 0 && q.dd > dd && Math.abs(q.i - i) < 14 && !crop(x, z) && !excluded(x, z) && !(inLake && inLake(x, z)) && !(LOOK.onFace && LOOK.onFace(x, z)); };
+    for (let m = 1480; m < 2330; m += 1.7) for (const sd of [-1, 1]) {
+      const i = T.idx(T.startS + m), bar = sd > 0 ? T.br[i] : T.bl[i], i2 = T.idx(T.startS + m + 14), i0 = T.idx(T.startS + m - 14), turn = Math.atan2(T.tx[i0] * T.tz[i2] - T.tz[i0] * T.tx[i2], T.tx[i0] * T.tx[i2] + T.tz[i0] * T.tz[i2]), inner = (T.tx[i] * T.nz[i] - T.tz[i] * T.nx[i]) * sd * turn > 0.12;
+      const e = R(), f = R(), g = R(), edge = Math.min(1, (m - 1480) / 90, (2330 - m) / 40); if (n2(T.px[i] * 0.9 + sd * 70, T.pz[i] * 0.9 + 15) < 0.4 - 0.1 * edge || f > 0.35 + 0.65 * edge) continue;
+      const o = (bar + 2.5 + (inner ? 2 : 0) + e * (g < 0.5 ? 1.2 : 4.5)) * sd, x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, c = (LOOK.lcAt || API.vrLC)(x, z);
+      if ((c !== 1 && c !== 2) || !clear(x, z, i, 2.2)) continue;
+      const h = (inner ? 3.4 : 5) + f * 2.6, a = R(); bam.add(x, top(x, z) - 0.05, z, R() * TAU, h * (0.95 + g * 0.3), h, [0.86 + a * 0.3, 0.88 + a * 0.2, 0.8 + R() * 0.25], true); nb++;
+    }
+    // the crops on the terraces within sight of the road, by the kind of the strip (FIELDS: tilled with young potatoes, beans, maize, ripe sorghum, stubble, vegetables), elephant grass along the banks' edge (V8)
+    const TINT = [[1, 0.98, 0.9], [1.12, 1.12, 0.85], [0.95, 1.08, 0.85], [1.75, 1.25, 0.8], [1.9, 1.35, 0.95], [0.9, 1.02, 0.95]], HT = [0.32, 0.45, 1.75, 1.5, 0.28, 0.5];
+    for (const [A, B, k, r] of njive) {
+      const mx = (A.x + B.x) / 2, mz = (A.z + B.z) / 2; let d = 1e9; for (let i = 0; i < T.N; i += 4) d = Math.min(d, (T.px[i] - mx) ** 2 + (T.pz[i] - mz) ** 2); d = Math.sqrt(d); if (d > 85 || (lo && d > 65)) continue;
+      const len = Math.hypot(B.t[0] - A.t[0], B.t[2] - A.t[2]), wid = Math.min(Math.hypot(A.u[0] - A.t[0], A.u[2] - A.t[2]), Math.hypot(B.u[0] - B.t[0], B.u[2] - B.t[2])), an = -Math.atan2(B.t[2] - A.t[2], B.t[0] - A.t[0]), n = Math.max(1, Math.round(len / 3.1));
+      const at = (s, t) => [0, 1, 2].map((q) => (A.t[q] * (1 - s) + B.t[q] * s) * (1 - t) + (A.u[q] * (1 - s) + B.u[q] * s) * t);
+      if (wid > 1.5) for (let q = 0; q < n; q++) for (let w = 0, nw = wid > 4.4 ? 2 : 1; w < nw; w++) { const p = at((q + 0.5) / n, nw > 1 ? 0.28 + w * 0.44 : 0.52), a = R(), sc = Math.min(1.1, wid / nw / 2.9, len / n / 2.9); if (sc < 0.45 || R() < 0.06) continue;
+        cr[k === 2 || k === 3 ? 0 : 1].add(p[0], p[1] + 0.02, p[2], an + (a < 0.5 ? 0 : Math.PI), sc, HT[k] * (0.85 + a * 0.3) * (0.9 + r * 0.2), TINT[k].map((v) => v * (0.9 + R() * 0.2)), true); nc++; }
+      if (r < 0.62) for (let q = 0, m = Math.max(1, Math.round(len / (lo ? 1.6 : 1.05))); q < m; q++) { const p = at((q + 0.3 + R() * 0.4) / m, 0.03); if (R() < 0.8) { const h = 0.8 + R() * 0.8; K[3].add(p[0], p[1] - 0.12, p[2], R() * TAU, h * 1.1, h, [0.9 + R() * 0.25, 0.9 + R() * 0.2, 0.85], true); } }
+    }
+    // rows of elephant grass along the contours of the pasture below the gap (V8, their places an assumption): from a point beside the road along the slope, never up or down it
+    for (let m = 2640; m < 4950; m += 17) for (const sd of [-1, 1]) {
+      const r0 = R(), r1 = R(), r2 = R(), i = T.idx(T.startS + m + r0 * 14), bar = sd > 0 ? T.br[i] : T.bl[i], o = (bar + 5 + r1 * r1 * 26) * sd, h0 = 1.3 + R() * 0.9, dir = r0 < 0.5 ? 1 : -1; let x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, y0 = null, n = 0; if (r2 > 0.62) continue;
+      for (let k = 0, L = 10 + Math.floor(R() * 18); k < L; k++) {
+        const c = (LOOK.lcAt || API.vrLC)(x, z), q = vrNear(x, z); if ((c !== 0 && c !== 7) || q.i < 0 || q.dd < 3.4 || crop(x, z) || excluded(x, z) || (LOOK.onFace && LOOK.onFace(x, z))) break;
+        const e = 1.5, gx = caGround(x + e, z) - caGround(x - e, z), gz = caGround(x, z + e) - caGround(x, z - e), g = Math.hypot(gx, gz) / (2 * e); if (g < 0.12 || g > 1.1) break;
+        const y = caGround(x, z); if (y0 === null) y0 = y; const w = R(), h = h0 * (0.75 + w * 0.45), l = g * 2 * e, back = Math.max(-0.4, Math.min(0.4, (y0 - y) / g));
+        if (w > 0.08) { K[3].add(x + (R() - 0.5) * 0.3, y - 0.06, z + (R() - 0.5) * 0.3, R() * TAU, h * 0.95, h, [0.86 + w * 0.3, 0.88 + w * 0.2, 0.85], true); n++; }
+        x += (-gz / l * dir) * 0.95 + gx / l * back; z += (gx / l * dir) * 0.95 + gz / l * back;
+      }
+      if (n) nl++;
+    }
+    vasBuild({ out, excluded, cr, R });
+    const G = new THREE.Group(); G.name = 'kanabaRob'; bam.addTo(G, true); cr.forEach((k, j) => k.addTo(G, !j && !lo)); Object.assign(st, { bambooWall: nb, crops: nc, rows: nl }); K.forEach((k, j) => k.addTo(G, j > 1)); root.add(G);
     Object.assign(st, { grass: cnt[0], undergrowth: cnt[1], roadBushes: cnt[2], roadReeds: cnt[3], stonesOut: drop.size });
   }
   // the last step of the finished chain (every js/world-*.js is loaded by the first build): what the shared passes added is taken out again, the own plants go in
