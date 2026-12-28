@@ -91,11 +91,11 @@
         for (const k of [1, 2]) { if (A[k] != null) { b.t(A[0], A[k], B[k] != null ? B[k] : B[0], p); if (B[k] != null) b.t(A[0], B[k], B[0], p); } else b.t(A[0], B[k], B[0], p); } } }
   }
   function palmGeo(seed, lean) {   // one unit tall: the slim ringed trunk leaning and curving up, the fronds of every age (the young ones upright, the old ones hanging, two of them dry and brown), the nuts among them
-    const b = new API.AB(), LM = leafMarks(b), R = rng(seed), bark = [0.55, 0.51, 0.44], P = [[0, -0.02, 0], [lean * 0.35, 0.36, 0], [lean * 0.72, 0.68, 0], [lean, 0.92, 0]], N = low() ? 10 : 17;
+    const b = new API.AB(), LM = leafMarks(b), R = rng(seed), bark = [0.55, 0.51, 0.44], P = [[0, -0.02, 0], [lean * 0.35, 0.36, 0], [lean * 0.72, 0.68, 0], [lean, 0.92, 0]], N = low() ? 10 : 22;
     for (let k = 0; k < 3; k++) tube(b, P[k], P[k + 1], 0.022 - k * 0.004, 0.018 - k * 0.004, 4, bark);
     API.aPuff(b, lean, 0.89, 0, 0.035, 0.9, [0.36, 0.35, 0.12], R, 0.3, 0.7, 1.0);
     for (let k = 0; k < N; k++) { const g = (k + 0.5) / N, dry = k >= N - (low() ? 1 : 2), v = (1.08 - 0.34 * g) * (0.9 + 0.2 * R());
-      feather(b, LM, lean, 0.915, 0, k * 2.39996 + (R() - 0.5) * 0.5, dry ? -0.75 - R() * 0.3 : 1.25 - 1.55 * g + (R() - 0.5) * 0.2, dry ? 0.7 : 1.1 + R() * 0.45, dry ? 0.27 : 0.34 + R() * 0.07, dry ? 0.032 : 0.056,
+      feather(b, LM, lean, 0.915, 0, k * 2.39996 + (R() - 0.5) * 0.5, dry ? -0.75 - R() * 0.3 : 1.25 - 1.55 * g + (R() - 0.5) * 0.2, dry ? 0.7 : 1.1 + R() * 0.45, dry ? 0.28 : 0.36 + R() * 0.08, dry ? 0.026 : low() ? 0.05 : 0.042,
         dry ? [0.34, 0.26, 0.15] : [0.16 * v, 0.29 * v, 0.085 * v], dry ? [0.42, 0.33, 0.2] : [0.27 * v, 0.38 * v, 0.13 * v], 100 + k); }
     const g = LM.geo(); g.userData.open = true; return g;   // (open: single fronds, their shadow without holes, js/render-senca.js)
   }
@@ -618,7 +618,7 @@
     wrap(k.tMat, 't', 'k5Q = ( modelMatrix * vec4( transformed, 1.0 ) ).xzy;', 'if ( vSteep < 1.5 ) { ' + TRAVA + ' vec3 c = diffuseColor.rgb; diffuseColor.rgb = k5W( mix( k5Z( c, k5Q.xy, d ), c, vSteep ), k5Q.xy, k5Q.z - ' + Y.toFixed(3) + ' ); }', 'varying vec3 k5Q;', 'varying vec3 k5Q;');
     // the leaves of the trees and of the scrub (their marks: leafMarks), cut into leaflets from close by
     const TM = new Set(); k.root.traverse((o) => { if (o.isInstancedMesh && o.geometry.attributes.k7L) TM.add(o.material); });
-    for (const m of TM) wrap(m, 'l', 'k7V = k7L;', ['if ( k7V.z > 0.5 ) { float n = 1.0 - smoothstep( 50.0, 100.0, length( vOuW - k5C() ) ); vec2 f; if ( k7V.z > 100.5 ) { n = 1.0 - smoothstep( 0.35, 0.8, fwidth( k7V.x ) * 24.0 + fwidth( k7V.y ) * 2.6 ); f = k7P( clamp( k7V.x, 0.0, 1.0 ), k7V.y, floor( k7V.z + 0.5 ), n ); n = 1.0; } else f = k7F( clamp( k7V.x, 0.0, 1.0 ), k7V.y, floor( k7V.z + 0.5 ) );',
+    for (const m of TM) wrap(m, 'l', 'k7V = k7L;', ['if ( k7V.z > 0.5 ) { float n = 1.0 - smoothstep( 50.0, 100.0, length( vOuW - k5C() ) ); vec2 f; if ( k7V.z > 100.5 ) { n = 1.0 - smoothstep( 0.55, 1.2, fwidth( k7V.x ) * 24.0 + fwidth( k7V.y ) * 2.6 ); f = k7P( clamp( k7V.x, 0.0, 1.0 ), k7V.y, floor( k7V.z + 0.5 ), n ); n = 1.0; } else f = k7F( clamp( k7V.x, 0.0, 1.0 ), k7V.y, floor( k7V.z + 0.5 ) );',
       '  if ( f.x < 0.0 && n > 0.3 ) discard; diffuseColor.rgb *= mix( 1.0, f.y, n ); }',
       'else if ( k7V.z < - 0.5 ) { float n = 1.0 - smoothstep( 70.0, 130.0, length( vOuW - k5C() ) ); if ( n > 0.0 ) diffuseColor.rgb = mix( diffuseColor.rgb, k7C( diffuseColor.rgb, vOuW, 1.15 ), n ); }'].join('\n'), 'attribute vec3 k7L;\nvarying vec3 k7V;', 'varying vec3 k7V;');
     n.listi = TM.size;
