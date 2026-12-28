@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 const require = createRequire(import.meta.url);
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
-const HERE = path.dirname(new URL(import.meta.url).pathname), GAME = path.join(HERE, '..', 'game_main'), OUT = path.join(HERE, 'raw', 'tracks');
+const HERE = path.dirname(new URL(import.meta.url).pathname), GAME = process.env.GAME ? path.resolve(process.env.GAME) : path.join(HERE, '..', 'game_main'), OUT = process.env.RAW || path.join(HERE, 'raw', 'tracks');   // (tools/slike-prog.mjs sets both)
 fs.mkdirSync(OUT, { recursive: true });
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const server = http.createServer((req, res) => {

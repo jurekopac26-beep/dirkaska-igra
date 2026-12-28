@@ -268,6 +268,15 @@ node check.mjs                                   # vsi zasloni v vseh stanjih ->
 node flow.mjs                                    # odigra današnjo dirko, vse tri načine, izbiro avta in vremena, uvod pred dirko, vse štiri načine kariere in multiplayer -> shots/
 ```
 
+**Osvežitev slik prog v igri v enem koraku** (brez kopije igre: riše to mapo, kakršna je; v korenu repozitorija; približno pol minute na progo):
+
+```
+node tools/slike-prog.mjs cusco,spa,koli          # izris, preverjanje in listi prej/potem v test-results/slike-prog/ (v assets/ nič)
+node tools/slike-prog.mjs cusco,spa --copy        # po ogledu: naštete slike zadnjega izrisa v assets/tracks/ (--force tudi z drugačnim okvirom)
+```
+
+Nastavitve kamere so v `proge.json` in `proge_igra.json` (proga brez vrstice se preskoči, zamrznjena tudi); datoteka ostane pri velikosti sedanje (do +20 %: nižja kakovost, nato ožja slika). Slika, slabša od sedanje, ostane stara. 28. 12. 2026 so ostale stare: `chapman` (nov teren od zgoraj prekrije cesto), `pikes` in `pikesg` (enaki, že osveženi v #2371).
+
 Maketa sveta, ki ima teren le ob cesti (koridor): kar ostane odprto, pokrije podlaga v barvi `fillCol` (v vrstici `proge_igra.json`); daljni pogled, ki brez kamere stoji na svojem mestu v tančici, skrije `hide` z imeni njegovih mrež (Hakone: `["hkFar", "hkFuji"]`, podlaga v barvi gozda).
 
 Polje `pre` v vrstici `proge_igra.json` je skripta iz kopije igre, ki jo orodje naloži, preden zgradi svet: za to, kar riše samo maketa (Zürich: `tools/zurich/zurich-maketa.js`, obrisi hiš iz OSM dlje od 140 m od proge, znotraj kroga; naredi jo `tools/zurich/maketa.py`, igra je ne naloži).
