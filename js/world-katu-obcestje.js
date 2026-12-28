@@ -58,7 +58,7 @@
     const w = T.w, bar = barAt(i, side), y = T.hy[i], ex = (q) => o.gH(T.px[i] + T.nx[i] * side * q, T.pz[i] + T.nz[i] * side * q) - y;
     const o1 = Math.max(w + 1.2, bar - 0.7), y1 = clamp(ex(o1) + 0.05, -0.12, 0.3), end = clamp(ex(bar + 1.9), -1.6, 1.2);
     const P = [[w, 0.01], [w + 0.6, -0.03], [o1, y1]];
-    if (fill) P.push([bar + 1.9, end]); else P.push([bar + 0.45, clamp(ex(bar + 0.45) - 0.25, -1, -0.42)], [bar + 1.15, clamp(ex(bar + 1.15) + 0.03, -1.3, 0.8)], [bar + 1.9, end]);
+    if (fill) P.push([bar + 1.9, end]); else { P.push([bar + 0.45, clamp(ex(bar + 0.45) - 0.25, -1, -0.42)], [bar + 1.15, clamp(ex(bar + 1.15) + 0.03, -1.3, 0.8)], [bar + 1.9, end]); API.sledProf(T, i, side, P); }
     if (off <= P[0][0]) return P[0][1];
     for (let k = 0; k + 1 < P.length; k++) if (off <= P[k + 1][0]) return lerp(P[k][1], P[k + 1][1], (off - P[k][0]) / Math.max(1e-6, P[k + 1][0] - P[k][0]));
     return end;
