@@ -518,7 +518,7 @@
     const s = cv(), n = 16, u = S / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const v = 136 + (R() - 0.5) * 40 - (R() < 0.1 ? 26 : 0); s.fillStyle = grey(v, 1); s.fillRect(i * u, j * u, u, u); if (R() < 0.09) { s.strokeStyle = grey(74, 0.8); s.lineWidth = 2.5; s.beginPath(); s.moveTo(i * u + R() * u, j * u); s.lineTo(i * u + R() * u, j * u + u); s.stroke(); } }
     s.fillStyle = grey(70, 0.85); for (let i = 0; i < n; i++) { s.fillRect(i * u - 1.5, 0, 3, S); s.fillRect(0, i * u - 1.5, S, 3); } s.fillRect(S - 1.5, 0, 1.5, S); s.fillRect(0, S - 1.5, S, 1.5);
     const da = a.getImageData(0, 0, S, S).data, dg = g.getImageData(0, 0, S, S).data, ds = s.getImageData(0, 0, S, S).data, n1 = noise(5), n2 = noise(11), n3 = noise(27), n4 = noise(128), m = [0, 0, 0, 0], u8 = (v) => Math.max(0, Math.min(255, Math.round(v)));
-    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const k = (j * S + i) * 4, b = n1(i, j) * 0.4 + n2(i, j) * 0.36 + n3(i, j) * 0.24, w = n4(i, j) - 0.5, q = [da[k] + w * 34 + (R() - 0.5) * 26 + (b - 0.5) * 40, dg[k] + (b - 0.5) * 50, 128 + (b - 0.5) * 420, ds[k] + w * 22 + (R() - 0.5) * 12];
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const k = (j * S + i) * 4, b = n1(i, j) * 0.4 + n2(i, j) * 0.36 + n3(i, j) * 0.24, w = n4(i, j) - 0.5, q = [da[k] + w * 34 + (R() - 0.5) * 26 + (b - 0.5) * 16, dg[k] + (b - 0.5) * 50, 128 + (b - 0.5) * 420, ds[k] + w * 22 + (R() - 0.5) * 12];
       for (let c = 0; c < 4; c++) { D[k + c] = u8(q[c]); m[c] += D[k + c]; } }
     for (let c = 0; c < 4; c++) { m[c] = 127.5 - m[c] / (S * S); for (let k = c; k < D.length; k += 4) D[k] = u8(D[k] + m[c]); }
     const t = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
@@ -529,7 +529,7 @@
     'float wN = ( wA.b - 0.5 ) * 0.9 + ( wB.b - 0.5 ) * 0.9;',   // the blotches (wS: 0 under snow)
     'vec3 wC = diffuseColor.rgb, wG = vec3( 0.57, 0.53, 0.44 ) * ( 1.0 + ( wA.g - 0.5 ) * 1.5 );',
     'if ( wK < 0.5 ) {', 'if ( wE < ( 0.1 + wN * 0.55 ) * ( 1.0 - wU ) ) discard;',
-    'wC *= 1.0 + ( wA.r - 0.5 ) * 1.5 + ( wB.b - 0.5 ) * 0.3; wC = mix( wC, wG, 0.8 * ( 1.0 - smoothstep( 0.06, 0.6, wE + wN * 0.7 ) ) );',
+    'wC *= 1.0 + ( wA.r - 0.5 ) * 1.5 + ( wB.b - 0.5 ) * 0.14; wC = mix( wC, wG * 0.86, 0.5 * ( 1.0 - smoothstep( 0.02, 0.75, wE + wN * 0.8 ) ) );',
     '} else if ( wK < 1.5 ) {', 'float wJ = abs( fract( vWy.y ) - 0.5 ), wR = step( wE, 0.15 );',
     'wC *= mix( 1.0 + ( wA.a - 0.5 ) * 1.35 + ( wB.b - 0.5 ) * 0.35, ( 1.14 - 0.4 * step( 0.475, wJ ) ) * ( 1.0 + ( wA.r - 0.5 ) * 0.5 ), wR ); wC *= 1.0 - 0.36 * step( 0.15, wE ) * step( wE, 0.2 );',
     'wC = mix( wC, wG, 0.55 * smoothstep( 0.12, 0.4, wN - wE * 0.25 ) * ( 1.0 - wR ) );',
@@ -542,7 +542,7 @@
     m.onBeforeCompile = (sh) => { sh.uniforms.mdWay = { value: t };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aWy; varying vec4 vWy;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWy = aWy;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdWay; varying vec4 vWy;').replace('#include <color_fragment>', WAY_GLSL); if (LK.medeuWarm) LK.medeuWarm(sh, 'wS'); };
-    m.customProgramCacheKey = () => 'medeuPoti3'; return m;
+    m.customProgramCacheKey = () => 'medeuPoti4'; return m;
   }
 
   function lay({ scen, root, out, P, pulls, padF }) {
@@ -589,8 +589,12 @@
       const M = pa.W >= 3 ? 4 : 2, col = SURF[pa.surf] || SURF[0], NR = rowN(rows), over = (x, z) => overAt(k, x, z), on = (v) => over(v[0], v[2]) != null;
       if (pa.walk) st.walks++; else st.ways++;
       const AL = [k * 3.7], earth = pa.surf === 3 || pa.surf === 4; for (let j = 1; j < rows.length; j++) AL[j] = AL[j - 1] + Math.hypot(rows[j][M >> 1][0] - rows[j - 1][M >> 1][0], rows[j][M >> 1][2] - rows[j - 1][M >> 1][2]);
+      // (27. 12.: an earthen way runs out in a ragged tongue where its drawn part ends, not in a straight edge: FD the part of its width left at each row)
+      const FD = AL.map(() => 1); if (earth) { const gone = rows.map((r) => r.every((v) => v[4] || v[5]) || inPad(r[M >> 1][0], r[M >> 1][2]) || inB(r[M >> 1][0], r[M >> 1][2]));
+        for (let j = 0, i; j < rows.length; j = i + 1) { for (i = j; i < rows.length && !gone[i]; i++); if (i > j && AL[i - 1] - AL[j] < 9) for (let l = j; l < i; l++) { gone[l] = true; for (const v of rows[l]) v[4] = true; } }   // (a scrap of it between two hidden stretches: not drawn)
+        for (let j = 0; j < rows.length; j++) for (let i = 0; i < rows.length; i++) if (gone[i] || i === 0 || i === rows.length - 1) FD[j] = Math.min(FD[j], 0.1 + Math.abs(AL[j] - AL[i]) / 3.5); }
       // (a corner of the surface; an earthen way's edges halfway to the ground's own colour)
-      const put = (b, j) => rows[j].map((v, m) => { let c = col; if (earth && (m === 0 || m === M)) { const q = API.plGCol(v[0], v[2]); c = col.map((e, i) => e * 0.55 + q[i] * 0.45); } return b.w(v, NR[j], c, [pa.W * (m / M - 0.5), AL[j], pa.W / 2, pa.surf + Math.max(0, Math.min(0.49, (v[1] - v[3] - 0.07) * 2))]); });
+      const put = (b, j) => rows[j].map((v, m) => { let c = col; if (earth && (m === 0 || m === M)) { const q = API.plGCol(v[0], v[2]); c = col.map((e, i) => e * 0.55 + q[i] * 0.45); } return b.w(v, NR[j], c, [pa.W * (m / M - 0.5), AL[j], pa.W / 2 * FD[j], pa.surf + (FD[j] < 1 ? 0 : Math.max(0, Math.min(0.49, (v[1] - v[3] - 0.07) * 2)))]); });
       let wb = null, wj = -1, wi = null;
       for (let j = 0; j + 1 < rows.length; j++) { const A = rows[j], B = rows[j + 1];
         st.ribbon += Math.hypot(B[M >> 1][0] - A[M >> 1][0], B[M >> 1][2] - A[M >> 1][2]);
@@ -615,7 +619,7 @@
     // the boardwalks and footbridges: a deck of planks (of metal where the map has it) over the ground (a short one, under 70 m, straight from end
     // to end over its gully; a long one over the highest ground within 3 m along it), its edges' boards down to 0.12 m under it, a post every
     // 2.5 m or so on each side (a stout one where it stands over 3 m) and a handrail along them; none of it within the road's room (bar + 1.6 m)
-    for (const pa of PATHS) { if (pa.kind !== 5) continue; const Q = pa.P, col = pa.surf === 6 ? METAL : WOOD, colP = pa.surf === 6 ? STEEL : WOOD_D, hw = pa.W / 2;
+    for (const pa of PATHS) { if (pa.kind !== 5) continue; const Q = pa.P, col = pa.surf === 6 ? METAL : [0.45, 0.39, 0.305], colP = pa.surf === 6 ? STEEL : [0.36, 0.31, 0.245], hw = pa.W / 2;
       const S = [0]; for (let j = 1; j < Q.length; j++) S.push(S[j - 1] + Math.hypot(Q[j][0] - Q[j - 1][0], Q[j][1] - Q[j - 1][1])); const len = S[S.length - 1]; if (len < 1) continue;
       // a point at the distance d along the way: x, z and the way's left hand
       const ptAt = (d) => { let j = 0; while (j < Q.length - 2 && S[j + 1] < d) j++; const L = S[j + 1] - S[j] || 1, f = Math.max(0, Math.min(1, (d - S[j]) / L));
@@ -629,7 +633,9 @@
       for (let k = 0; k < nP; k++) { const A = D[k], B = D[k + 1]; if (!A.ok || !B.ok || !out((A.d + B.d) / 2)) continue;
         const a = A.p, b = B.p, g = scen.get((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), E = (q, y, sg, h) => [q[0] + q[2] * sg * hw, y + h, q[1] + q[3] * sg * hw];
         const ins = [(a[0] + b[0]) / 2, (A.y + B.y) / 2 - 0.06, (a[1] + b[1]) / 2];
-        quad(E(a, A.y, -1, 0), E(a, A.y, 1, 0), E(b, B.y, 1, 0), E(b, B.y, -1, 0), col);
+        // (27. 12.: planks laid across, about half a metre to a strip, weathered grey, each its own shade)
+        const nb = pa.surf === 6 ? 1 : 5, L4 = [E(a, A.y, -1, 0), E(a, A.y, 1, 0), E(b, B.y, 1, 0), E(b, B.y, -1, 0)], mx = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t);
+        for (let i = 0; i < nb; i++) { const t = i / nb, u = (i + 1) / nb, h = API.rpHash(k * 5 + i, 811), v = nb === 1 ? 1 : 0.94 + 0.11 * h - (h < 0.08 ? 0.08 : 0); quad(mx(L4[0], L4[3], t), mx(L4[1], L4[2], t), mx(L4[1], L4[2], u), mx(L4[0], L4[3], u), [col[0] * v, col[1] * v, col[2] * v * (0.96 + 0.08 * API.rpHash(i, k))]); }
         for (const sg of [-1, 1]) wall(E(a, A.y, sg, -0.12), E(b, B.y, sg, -0.12), E(b, B.y, sg, 0), E(a, A.y, sg, 0), col, ins);
         st.deck += B.d - A.d; drawn++;
         for (const [q, y, last] of [[a, A.y, false], [b, B.y, true]]) { if (last && k + 1 < nP && D[k + 2] && D[k + 2].ok) continue;

@@ -114,19 +114,20 @@
   const POTOK_M = ['float pA = mod( vBr.y, 100.0 ), pF = mod( vBr.y - vPt * 100.0, 100.0 ), pS = vBr.z, pE = vBr.w - abs( vBr.x );',
     'float pB = pN( vec2( vBr.x * 4.0, pA * 4.0 ), 400.0 ), pC = pN( vec2( vBr.x * 0.9 + 7.0, pA * 0.5 ), 50.0 );',
     'float pW = pE - 0.35 - 0.8 * pC - 0.3 * pB;',   // (metres in from the waterline)
-    'if ( pE < 0.4 * pB * ( 0.5 + pC ) ) discard;',
+    'if ( pE < 0.62 * pB * ( 0.35 + pC ) ) discard;',
     'float p1 = pN( vec2( vBr.x * 2.6, pF * 0.5 ), 50.0 ), p2 = pN( vec2( vBr.x * 7.0 + 3.0, pF * 1.7 ), 170.0 ), pR = 0.55 * p1 + 0.45 * p2;',
+    'float pQ = 0.12 + 0.88 * smoothstep( 0.42, 0.74, pN( vec2( vBr.x * 0.35 + 21.0, pA * 0.14 ), 14.0 ) + 0.25 * pS );',   // (27. 12.: riffles and pools: the white water in stretches, not all along)
     'vec3 pG = mix( vec3( 0.36, 0.335, 0.285 ), vec3( 0.64, 0.61, 0.54 ), pB * pB );',   // the bed's stones, and the bank's
     'float pD = smoothstep( 0.0, 2.2, pW ), pU = smoothstep( -0.06, 0.1, pW );',
     'vec3 pV = mix( pG * vec3( 0.7, 0.78, 0.72 ), vec3( 0.17, 0.245, 0.235 ), 0.35 + 0.5 * pD ) * ( 0.8 + 0.45 * pR );',
-    'float pO = smoothstep( 0.56 - 0.24 * pS, 0.92 - 0.12 * pS, pR + 0.1 * pC ) * ( 0.5 + 0.4 * pS ) + 0.3 * smoothstep( 0.5, 0.8, p2 ) * ( 1.0 - smoothstep( 0.0, 0.3, pW ) );',
-    'diffuseColor.rgb = mix( pG * mix( 0.95, 0.68, smoothstep( -0.5, 0.0, pW ) ), mix( pV, vec3( 0.8, 0.83, 0.82 ), clamp( pO, 0.0, 0.9 ) ), pU );'].join('\n');
+    'float pO = smoothstep( 0.56 - 0.24 * pS, 0.92 - 0.12 * pS, pR + 0.1 * pC ) * ( 0.5 + 0.4 * pS ) * pQ + 0.2 * smoothstep( 0.5, 0.8, p2 ) * ( 1.0 - smoothstep( 0.0, 0.3, pW ) );',
+    'diffuseColor.rgb = mix( pG * mix( 0.95, 0.68, smoothstep( -0.5, 0.0, pW ) ), mix( pV, vec3( 0.76, 0.79, 0.78 ), clamp( pO, 0.0, 0.85 ) ), pU );'].join('\n');
   function potokMat() {
     const m = new THREE.MeshPhongMaterial({ map: TEX.water, shininess: 60, specular: 0x1c2428, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
     m.onBeforeCompile = (sh) => {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aBr; varying vec4 vBr; varying float vPt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBr = aBr; vPt = uvTransform[ 2 ].x;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vBr; varying float vPt;\n' + POTOK).replace('#include <map_fragment>', POTOK_M); };
-    m.customProgramCacheKey = () => 'medeuPotok'; return m;
+    m.customProgramCacheKey = () => 'medeuPotok2'; return m;
   }
 
   /* ---- the road's bridge over the Kishi Almaty (LOOK.mostovi, metres after the start line; OpenStreetMap way 227761244, bridge=yes, ODbL 1.0: its
@@ -422,6 +423,12 @@
           g.triO([cx, cy, cz], [cx + Math.cos(a0) * r, cy + Math.sin(a0) * r, cz + Math.cos(a0) * r / 6], [cx + Math.cos(a1) * r, cy + Math.sin(a1) * r, cz + Math.cos(a1) * r / 6], sun, [cx, cy, cz - s]); } }
       out.marks.rink = RINK_C.slice(); out.marks.masts = MASTS.length;
     }
+    const kapa = (x, z, v) => { const k = v * (0.86 + 0.16 * rpHash(Math.round(x), Math.round(z))); return [k * 1.02, k, k * 0.95]; };   // (each cast piece of a wall's top a little its own: old concrete)
+    // one step of a stepped spillway (27. 12.): cast in panels some 4 m wide and 1.5 m high, each a little its own shade, dark and damp towards the ground, a lip with its shadow line round the top
+    const tier = (g, x, y0, z, L, H, W, ang, col) => { const c = Math.cos(ang), s = Math.sin(ang), n = Math.max(1, Math.round(W / 4)), m = Math.max(1, Math.round((H - 0.5) / 1.5)), h = (H - 0.5) / m, w = W / n;
+      for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const v = (i + 0.5) * w - W / 2, k = (0.74 + 0.36 * rpHash(Math.round(x) + i, Math.round(z) + j * 7)) * (0.72 + 0.28 * Math.min(1, (j + 0.5) * h / 3.5));
+        box(g, x - s * v, y0 + j * h, z + c * v, L - ((i + j) % 2 ? 0.08 : 0), h, w, ang, [col[0] * k, col[1] * k, col[2] * k * 0.98], [0.3, 0.3, 0.28], true); }
+      box(g, x, y0 + H - 0.5, z, L - 0.3, 0.14, W - 0.3, ang, [0.25, 0.25, 0.24], null, true); box(g, x, y0 + H - 0.36, z, L + 0.16, 0.36, W + 0.24, ang, col, kapa(x, z, 0.6)); };
     // the open pavilions (building=roof: the viewing shelters by the road below the dam and on its crest, the bus shelter in the gorge): a
     // concrete floor, steel posts, a low gable roof of painted sheet metal
     for (const b of own) {
@@ -444,7 +451,7 @@
         st.spillways++;
       } else if (b.what === 'tiers') {   // the stepped spillways: three concrete steps along their length, the highest uphill
         const n = 3; for (let q = 0; q < n; q++) { const u = (q - (n - 1) / 2) * b.L / n, [x, z] = at(u, 0), y = G(x, z), [x1, z1] = at(-b.L / 2, 0), up = G(x1, z1) > G(...at(b.L / 2, 0)) ? n - 1 - q : q;
-          box(g, x, Math.min(y, lo) - 1, z, b.L / n + 0.05, 2.2 + up * 2.6 + (y - Math.min(y, lo)), b.W, b.ang, vary(con, RL, 0.03), [0.6, 0.59, 0.56]); }
+          tier(g, x, Math.min(y, lo) - 1, z, b.L / n + 0.05, 2.2 + up * 2.6 + (y - Math.min(y, lo)), b.W, b.ang, vary(con, RL, 0.03)); }
         st.spillways++;
       } else if (b.what === 'chute') {   // the sloping spillway: a concrete channel down the slope between two walls
         const [x0, z0] = at(-b.L / 2, 0), [x1, z1] = at(b.L / 2, 0), y0 = G(x0, z0), y1 = G(x1, z1);
@@ -484,6 +491,15 @@
     // ~70 m where they are in sight of the road: a small red cabin with its window band, its hanger up to the grip on the rope
     {
       const red = [0.78, 0.15, 0.13], glass = [0.16, 0.2, 0.25], grey = [0.5, 0.52, 0.54];
+      // near the road (27. 12.): a rounded shell of rings [below the rope, half its length, half its width, the colour up to the next ring], cut corners, window posts, a door's leaves on either side, a bent arm and its grip
+      const RG = [[4.98, 0.72, 0.62, [0.3, 0.31, 0.33]], [4.8, 0.95, 0.84, red], [4.12, 1.03, 0.92, glass], [3.2, 0.97, 0.86, red], [2.92, 0.86, 0.76, [0.82, 0.82, 0.8]], [2.66, 0.5, 0.42, null]], tint = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
+      const kabina = (g, x, y, z, ang) => { const c = Math.cos(ang), s = Math.sin(ang), at = (u, v, h) => [x + c * u - s * v, y - h, z + s * u + c * v], In = at(0, 0, 3.9);
+        const ring = ([h, a, b], o) => { const e = 0.24, A = a + o, B = b + o; return [[A, -B + e], [A, B - e], [A - e, B], [-A + e, B], [-A, B - e], [-A, -B + e], [-A + e, -B], [A - e, -B]].map(([u, v]) => at(u, v, h)); };
+        RG.forEach((r, k) => { const P = ring(r, 0); if (!r[3]) { for (let j = 1; j < 7; j++) g.triO(P[0], P[j], P[j + 1], [0.74, 0.74, 0.72], In); return; } const Q = ring(RG[k + 1], 0);
+          for (let j = 0; j < 8; j++) g.quadO(P[j], P[(j + 1) % 8], Q[(j + 1) % 8], Q[j], j % 2 && r[3] === glass ? red : r[3], In); });   // (the cut corners by the windows: the shell's own posts)
+        for (const f of [-1, 1]) { for (const u of [-0.34, 0, 0.34]) { const w = u ? 0.035 : 0.02, h1 = u ? 4.12 : 4.78, b1 = u ? 0.93 : 0.86; g.quadO(at(u - w, f * b1, h1), at(u + w, f * b1, h1), at(u + w, f * 0.875, 3.2), at(u - w, f * 0.875, 3.2), u ? red : tint(red, 0.45), In); }
+          g.quadO(at(f * 1.035, -0.03, 4.12), at(f * 1.035, 0.03, 4.12), at(f * 0.98, 0.03, 3.2), at(f * 0.98, -0.03, 3.2), red, In); }
+        ouRod(g, at(0, 0, 2.7), at(0, 0.34, 1.9), 0.06, grey, 5); ouRod(g, at(0, 0.34, 1.9), at(0, 0.34, 0.5), 0.06, grey, 5); ouRod(g, at(0, 0.34, 0.5), at(0, 0, 0.06), 0.06, grey, 5); box(g, x, y - 0.14, z, 0.75, 0.24, 0.2, ang, [0.36, 0.37, 0.39]); };
       for (const cb of T.def.cables || []) {
         const p = cb.p, n = p.length / 2, pts = []; for (let k = 0; k < n; k++) pts.push([p[2 * k], p[2 * k + 1]]);
         const dir = (k) => { const a = pts[Math.max(0, k - 1)], b = pts[Math.min(n - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
@@ -496,9 +512,8 @@
             const t = (q + 0.3 + 0.4 * rpHash(k * 7 + q, f > 0 ? 3 : 5)) / m, x = lerp(ax, bx, t), z = lerp(az, bz, t), y = lerp(A[1], B[1], t) - span * 0.035 * 4 * t * (1 - t);
             if (vrDist(x, z) > LOD.cap(700) || y - G(x, z) < 6) continue;
             const g = scen.get(x, z);
-            ouRod(g, [x, y, z], [x, y - 2.6, z], 0.06, grey, 4);
-            box(g, x, y - 4.9, z, 2.0, 2.3, 1.8, ang, red, [0.86, 0.86, 0.84]);
-            box(g, x, y - 4.15, z, 2.04, 0.9, 1.84, ang, glass, null, true);
+            if (vrDist(x, z) < 220) kabina(g, x, y, z, ang);
+            else { ouRod(g, [x, y, z], [x, y - 2.6, z], 0.06, grey, 4); box(g, x, y - 4.9, z, 2.0, 2.3, 1.8, ang, red, [0.86, 0.86, 0.84]); box(g, x, y - 4.15, z, 2.04, 0.9, 1.84, ang, glass, null, true); }
             st.cabins++;
           }
         }
@@ -551,7 +566,7 @@
       for (const w of RWALL) for (const [x0, z0, x1, z1, L, a] of pieces(w, 4)) {
         const x = (x0 + x1) / 2, z = (z0 + z1) / 2, nx = -(z1 - z0) / L, nz = (x1 - x0) / L;
         if (onRoad(x, z, 0.5)) continue;
-        zid(scen.get(x, z), x0, z0, x1, z1, L, 0.5, vary(con, RL, 0.03), [0.64, 0.63, 0.6], (px, pz) => { const lo = G(px + nx * 1.5, pz + nz * 1.5), hi = G(px - nx * 1.5, pz - nz * 1.5); return [Math.min(lo, hi) - 0.3, Math.max(hi + 0.4, lo + 1.4)]; }); st.walls++;
+        zid(scen.get(x, z), x0, z0, x1, z1, L, 0.5, vary(con, RL, 0.03), kapa(x, z, 0.61), (px, pz) => { const lo = G(px + nx * 1.5, pz + nz * 1.5), hi = G(px - nx * 1.5, pz - nz * 1.5); return [Math.min(lo, hi) - 0.3, Math.max(hi + 0.4, lo + 1.4)]; }); st.walls++;
       }
       // the dam's crest: a parapet of concrete along its downstream edge (0.5 m thick, 1.0 m over the crest: the map gives no heights, a guess,
       // docs/proge/medeu.md), round the notches of the balconies; none in the pavilions, at the stair's head or where the road crosses the edge
@@ -562,7 +577,7 @@
       for (const [x0, z0, x1, z1, L, a] of pieces(DAM_N, 4)) {
         const x = (x0 + x1) / 2, z = (z0 + z1) / 2, nx = -(z1 - z0) / L, nz = (x1 - x0) / L;
         if (onRoad(x0, z0, 2.5) || onRoad(x1, z1, 2.5) || inOwn(x, z) || atStair(x, z)) continue;
-        zid(scen.get(x, z), x0, z0, x1, z1, L, 0.5, vary(con, RL, 0.02), [0.7, 0.69, 0.66], (px, pz) => { const lo = G(px + nx * 1.2, pz + nz * 1.2), hi = G(px - nx * 1.2, pz - nz * 1.2), g0 = G(px, pz); return [Math.min(lo, hi, g0) - 0.3, Math.max(hi, g0) + 1.0]; }); st.parapet++;   // (the normal to the left of east to west: downstream)
+        zid(scen.get(x, z), x0, z0, x1, z1, L, 0.5, vary(con, RL, 0.02), kapa(x, z, 0.66), (px, pz) => { const lo = G(px + nx * 1.2, pz + nz * 1.2), hi = G(px - nx * 1.2, pz - nz * 1.2), g0 = G(px, pz); return [Math.min(lo, hi, g0) - 0.3, Math.max(hi, g0) + 1.0]; }); st.parapet++;   // (the normal to the left of east to west: downstream)
       }
       out.marks.dam = st.parapet;
       // the two asphalt footways along the terraces (4 m, as the map has them): a ribbon on the ground
@@ -593,7 +608,10 @@
           const e = pts[Math.min(pts.length - 1, i + 2)], b = pts[Math.max(0, i - 2)], l = Math.hypot(e[0] - b[0], e[1] - b[1]) || 1, nx = -(e[1] - b[1]) / l, nz = (e[0] - b[0]) / l;
           for (let u = -m; u <= m; u++) if (past(x + nx * hw * u / m, z + nz * hw * u / m) < 1.95 && !naMostu(x, z)) return null;
           return [x, z, nx, nz, clamp((Math.abs(G(e[0], e[1]) - G(b[0], b[1])) / l - 0.08) / 0.25, 0, 1), al]; });   // (steepness: whiter where it falls; the metres along)
-        const cut = (i) => { let d = 3; for (let j = 0; j < 3; j++) if ((i - j >= 0 && !rows[i - j]) || (i + j < rows.length && !rows[i + j])) { d = j; break; } return hw > 3 ? 0.4 + 0.6 * sstep(0, 3, d) : 0.7 + 0.3 * sstep(0, 3, d); };
+        // (a line that no other river's line runs on from: it ends in the open; and the ribbon a little higher where the ground rises between its rows)
+        const prost = (c) => !WATER.some(([k2, h2]) => k2 !== k && h2 > 3 && T.def.streams[k2].p.some((v, i, p) => i % 2 === 0 && Math.hypot(v - c[0], p[i + 1] - c[1]) < 12)), open0 = prost(pts[0]), open1 = prost(pts[pts.length - 1]);
+        const vis = (i, ex, ez) => { let up = 0; for (const j of [i - 1, i + 1]) if (rows[j]) { const dx = (rows[j][0] - rows[i][0]), dz = (rows[j][1] - rows[i][1]), a = G(ex, ez), b = G(ex + dx, ez + dz); for (const t of [0.25, 0.5, 0.75]) up = Math.max(up, G(ex + dx * t, ez + dz * t) - a - (b - a) * t); } return Math.min(up, 0.45); };
+        const cut = (i) => { const n = hw > 3 ? 6 : 3; let d = n; for (let j = 0; j < n; j++) if ((i - j >= 0 && !rows[i - j]) || (i + j < rows.length ? !rows[i + j] : hw > 3 && open1) || (i - j < 0 && hw > 3 && open0)) { d = j; break; } return hw > 3 ? Math.max(0.12, Math.sqrt(1 - ((n - d) / (n - 1)) ** 2)) : 0.7 + 0.3 * sstep(0, 3, d); };   // (a river's end round, not a straight edge 17 m wide)
         const head = (r, o, w) => { if (hw > 3 || !r || past(o[0], o[1]) > 6) return; const [x, z, nx, nz] = r, L = 2 * w + 1.6, sx = x - o[0], sz = z - o[1], sl = Math.hypot(sx, sz) || 1, ux = sx / sl, uz = sz / sl;
           for (const e of [-1, 1]) if (past(x + nx * e * L / 2, z + nz * e * L / 2) < 1.6) return;
           const y = Math.min(G(x + nx * w, z + nz * w), G(x - nx * w, z - nz * w), G(x, z)), g = scen.get(x, z), an = Math.atan2(nz, nx), y1 = Math.max(G(x, z), G(x - ux, z - uz)) + 0.75, c = vary([0.55, 0.54, 0.51], RL, 0.03);
@@ -602,7 +620,7 @@
           for (let j = 0; j < 10; j++) { const a0 = j / 10 * Math.PI * 2, a1 = (j + 1) / 10 * Math.PI * 2; g.triO([cx, cy, cz], P0(a0, rr), P0(a1, rr), DK, inn); g.quadO(P0(a0, rr), P0(a1, rr), P0(a1, rr + 0.1), P0(a0, rr + 0.1), RI, inn); } st.heads++; };
         rows.forEach((r, i) => { if (!r) { if (i && rows[i - 1]) head(rows[i - 1], pts[i], hw * cut(i - 1)); prev = -1; return; } if (i && !rows[i - 1]) head(r, pts[i - 1], hw * cut(i));
           const [x, z, nx, nz, f, s] = r, h = tw * cut(i), v0 = pos.length / 3;
-          for (let u = -m; u <= m; u++) { const e = h * u / m, ex = x + nx * e, ez = z + nz * e; pos.push(ex, G(ex, ez) + (Math.abs(u) === m ? 0.04 : 0.12), ez); br.push(e, s, f, h); uv.push(ex / 14, -ez / 14); }
+          for (let u = -m; u <= m; u++) { const e = h * u / m, ex = x + nx * e, ez = z + nz * e; pos.push(ex, G(ex, ez) + (Math.abs(u) === m ? 0.04 : 0.12) + vis(i, ex, ez), ez); br.push(e, s, f, h); uv.push(ex / 14, -ez / 14); }
           if (prev >= 0) { for (let u = 0; u < 2 * m; u++) idx.push(prev + u, v0 + u + 1, prev + u + 1, prev + u, v0 + u, v0 + u + 1); st.water += 3; }
           prev = v0;
           if (vrDist(x, z) < 90 && RL() < 0.5) { const e = (RL() * 2 - 1) * (h - 0.5), ex = x + nx * e, ez = z + nz * e, rr = Math.min(0.2 + 0.4 * RL() * RL() + 0.12 * Math.min(1, hw / 4), hw * 0.45), t = 0.5 + 0.14 * RL(); API.ico(scen.get(ex, ez), ex, G(ex, ez) + 0.1 + rr * 0.12, ez, rr, 0.62, [t, t * 0.97, t * 0.91], RL, 0.4); st.boulders++; } }); }
