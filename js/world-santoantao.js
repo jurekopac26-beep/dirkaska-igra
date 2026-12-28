@@ -961,7 +961,7 @@ lump(0.02, 0.72, 0.01, 0.3, 0.28, [0.24, 0.27, 0.155], 0.5);
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
         const on = caTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; else nFar++;
-        const m = new THREE.Mesh(saTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.userData.noAO = true; m.renderOrder = 0.5; grp.add(m);   // (renderOrder: drawn after the road and all that stands on the ground, before the far slopes: its costly pixels only where it is seen)
+        const m = new THREE.Mesh(saTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.userData.noAO = true; m.renderOrder = 0.5; grp.add(m);   // (renderOrder: after the road, before the leaves (0.6) and the far slopes (3.5))
           // (noAO: a steep piece of the slope is no wall, aoWorld laid 61 dark planks on them)
       }
     }
@@ -1341,7 +1341,7 @@ lump(0.02, 0.72, 0.01, 0.3, 0.28, [0.24, 0.27, 0.155], 0.5);
       vergeTufts();
     }
     tk.forEach((t, k) => { const n0 = root.children.length, R = hi ? [0, 0, 0, 0, 170, 105, 90, 105][k] : 0; t.addTo(root, hi ? k < 5 || k > 7 : k < 3); if (R) for (const m of root.children.slice(n0)) keepSmall(m, R);
-      for (const m of root.children.slice(n0)) m.renderOrder = 0.6; });   // (NIZKA: only the trees cast shadows; renderOrder: before the ground, which the leaves then hide)
+      for (const m of root.children.slice(n0)) m.renderOrder = 0.6; });   // (NIZKA: only the trees cast shadows; renderOrder: after the ground tiles (0.5), before the far slopes)
     saMergeRoad(root, [aMat, gMat, lMat], 3);   // (fewer draw calls: the road's 60-segment chunks joined by threes, the same geometry: docs/optimizacija-santoantao.md)
 
     /* ---- the stones and the rock: basalt stones strewn on the grass by the road, blocks at the foot of the cuts, crags of the dark basalt where the
