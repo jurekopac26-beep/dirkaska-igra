@@ -351,3 +351,24 @@ Prva primerjava (krog 2) je barve brala s treh fotografij. Tokrat je merilo izme
 - Popravek tal velja samo na toplem soncu. V dežju je luč nevtralna in barve tal ostanejo take kot v krogu 5; z istim popravkom bi bila tla v dežju siva brez rjavega odtenka (R/B 1,0).
 - **Cena**: na njivah je drugo branje slike na vsaki točki zaslona zamenjano z računom v ogliščih. VISOKA ima namesto dvojne anizotropije ostrejšo raven slike. Nove geometrije, slik, materialov in klicev risanja ni.
 - Prag pred vrati je nespremenjen (čaka odločitev uporabnika).
+
+### Meritve kroga 6 (28. 12. 2026)
+
+`main` 35b6786d4 proti tej veji, 480 × 270, programsko risanje; mediana 60 do 95 meritev na mesto v izmeničnih krogih, ms `main` → zdaj:
+
+| Mesto | NIZKA suho | NIZKA dež | SREDNJA suho | SREDNJA dež | VISOKA suho | VISOKA dež |
+|---|---|---|---|---|---|---|
+| 410 m | 59,4 → 51,6 (−13 %) | 57,2 → 50,2 (−12 %) | 60,0 → 55,5 (−7 %) | 57,6 → 53,4 (−7 %) | 82,4 → 81,3 (−1 %) | 79,4 → 77,5 (−2 %) |
+| 450 m | 56,3 → 51,9 (−8 %) | 55,0 → 50,1 (−9 %) | 58,0 → 56,4 (−3 %) | 56,8 → 54,8 (−4 %) | 79,6 → 80,9 (+2 %) | 77,0 → 78,0 (+1 %) |
+| 520 m | 54,2 → 49,3 (−9 %) | 50,5 → 46,8 (−7 %) | 54,5 → 52,9 (−3 %) | 50,6 → 49,7 (−2 %) | 74,3 → 77,6 (+4 %) | 70,7 → 74,2 (+5 %) |
+| 778 m | 49,7 → 42,2 (−15 %) | 48,2 → 40,9 (−15 %) | 50,5 → 47,8 (−5 %) | 48,8 → 45,8 (−6 %) | 71,2 → 70,4 (−1 %) | 69,2 → 67,7 (−2 %) |
+| 900 m | 52,2 → 46,2 (−11 %) | 50,2 → 43,8 (−13 %) | 53,8 → 51,8 (−4 %) | 50,4 → 49,2 (−2 %) | 75,9 → 74,9 (−1 %) | 72,2 → 72,1 (0 %) |
+| 1050 m | 47,7 → 45,6 (−4 %) | 47,4 → 44,5 (−6 %) | 49,2 → 50,9 (+3 %) | 47,7 → 49,1 (+3 %) | 69,8 → 73,8 (+6 %) | 67,8 → 71,2 (+5 %) |
+| 1500 m | 49,6 → 45,0 (−9 %) | 48,0 → 43,8 (−9 %) | 49,1 → 48,6 (−1 %) | 47,7 → 47,1 (−1 %) | 73,3 → 75,4 (+3 %) | 72,2 → 72,9 (+1 %) |
+| 2700 m | 44,1 → 34,9 (−21 %) | 43,5 → 34,0 (−22 %) | 44,7 → 37,8 (−15 %) | 42,6 → 36,3 (−15 %) | 61,1 → 56,8 (−7 %) | 58,1 → 55,5 (−4 %) |
+
+**Najslabše mesto: 1050 m, VISOKA, suho, +6 %** (dež +5 %). Na 2700 m je zdaj hitreje kot `main` na vseh ravneh (VISOKA −7 % suho, −4 % dež).
+
+Pri 960 × 540 (VISOKA, 90 do 95 meritev): 1050 m +2 % suho in +1 % dež; 2700 m −4 % suho in −5 % dež. Pregled kroga 5 je na 2700 m v dežju nameril +9 do +11 %; tu se tega ni dalo ponoviti (tudi s kodo kroga 5 ne), stroški pa so tam vseeno zmanjšani.
+
+Šteje razmerje, ne ms. Pari slik (levo `main`, desno veja), suho in dež: veja `slike/eljem-2712`, mapa `eljem/krog6/`.
