@@ -13,7 +13,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   TRACK_DEFS.push({
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xc3ced7, sun: 0xfff1de, sunI: 0.98, sky: 0xd0dde9, gnd: 0x43522f, hemiI: 0.64, tint: [0.99, 1.0, 1.01], sat: 1.1, split: [[0.97, 1.0, 1.04], [1.01, 1.0, 0.99]] },   // the Ardennes: a little greyer, softer daylight (Spa's changeable weather)
-    say: 'Spa', rainP: 0.5, roadWear: 0,   // (resurfaced in 2022: no cracks or squares of mended asphalt)
+    say: 'Spa', rainP: 0.5,
     cloudTh: 0.22, grassNat: 0.85, lawn: [0.95, 1.0, 0.95],
     zivali: { a: ['roe', 'boar', 'fox', 'cowB', 'hare'], t: ['huntStand', 'logPile', 'fallenTree', 'stumps', 'feedRack'], open: true },
     noAnimals: true,   // (a circuit has no animals: the user's choice of 24. 11. 2026, World.noAnimals, js/world-zivali.js)
