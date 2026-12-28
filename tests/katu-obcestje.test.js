@@ -22,8 +22,8 @@ root.add(trees);
 const rob = (ctx, id, o) => { rob.o = o; rob.id = id; }; rob.mark = 1;
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const World = { api: { GB, clamp, lerp, sstep: (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, sync: [] },
-  ext: { goreRob: rob, katu() { World.ext.goreRob({ root, out }, 'katu', { gH: (x, z) => T.hy[near(x, z).i] - 0.5, near, bad: (x, z) => x > 5000 }); return 'katu'; } } };
-new Function('World', 'THREE', fs.readFileSync(path.join(ROOT, 'js/world-katu-obcestje.js'), 'utf8'))(World, THREE);
+  ext: { goreRob: rob, katu() { World.api.sled(T, { ground: (x, z) => T.hy[near(x, z).i] - 0.5, gCol: () => {} }); World.ext.goreRob({ root, out }, 'katu', { gH: (x, z) => T.hy[near(x, z).i] - 0.5, near, bad: (x, z) => x > 5000 }); return 'katu'; } } };
+for (const f of ['js/world-sled.js', 'js/world-katu-obcestje.js']) new Function('World', 'THREE', fs.readFileSync(path.join(ROOT, f), 'utf8'))(World, THREE);   // (the verge's profile where no barrier stands: world-sled.js)
 World.api.T = T; for (const f of World.api.sync) f();
 const ret = World.ext.katu(), st = out.katuWays || {}, [lay = [], ways = []] = quads;
 

@@ -85,7 +85,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // World Resources Institute, High Resolution Canopy Height Maps (CC BY 4.0).
   const LU_H = [%(luh)s];
   TRACK_DEFS.push({
-    look: { fog: 0xd3dde2, sun: 0xfff1d8, sunI: 1.22, sky: 0xa8c9e6, gnd: 0x6b6047, hemiI: 0.62, tint: [1.03, 1.0, 0.96], sat: 1.08, sunOff: [60, 82, -48], split: [[0.97, 1.0, 1.05], [1.04, 1.0, 0.95]] },   // Luanda: a hazy dry-season afternoon, the sun high in the north
+    look: { fog: 0xd3dde2, sun: 0xfff1d8, sunI: 1.22, sky: 0xa8c9e6, gnd: 0x9a8a6c, hemiI: 0.72, tint: [1.03, 1.0, 0.96], sat: 1.02, sunOff: [60, 82, -48], split: [[0.97, 1.0, 1.05], [1.04, 1.0, 0.95]] },   // Luanda: a hazy dry-season afternoon, the sun high in the north
     say: 'Luanda',
     zivali: { a: ['egret'], t: ['palmHut'], city: true },
     id: 'luanda', name: 'Luanda, Angola', theme: 'luanda', open: true, sea: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1,
