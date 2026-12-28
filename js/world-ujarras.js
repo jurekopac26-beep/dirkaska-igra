@@ -547,7 +547,7 @@
       // the garden of a dwelling: a clump or two of bananas beside it or behind it, now and then a bougainvillea by the wall (assumption: both are
       // common in the gardens of these heights, there is no source for a single house); clear of the other houses, of the road and of the ways
       if (!shed && !hall && !rancho && dist < 110) {
-        const own = World.ujarrasRastje.own, free = (q, m) => { const n = vrNear(q[0], q[1]); return (n.i < 0 || n.dd > 2.4) && !(API.vrStubAt && API.vrStubAt(q[0], q[1], 1)) && ctx.blds.every(o => { const dx = q[0] - o.x, dz = q[1] - o.z, co = Math.cos(o.ang), si = Math.sin(o.ang); return Math.abs(dx * co + dz * si) > o.L / 2 + m || Math.abs(dz * co - dx * si) > o.W / 2 + m; }); };
+        const own = (World.ujarrasRastje && World.ujarrasRastje.own) || [], free = (q, m) => { const n = vrNear(q[0], q[1]); return (n.i < 0 || n.dd > 2.4) && !(API.vrStubAt && API.vrStubAt(q[0], q[1], 1)) && ctx.blds.every(o => { const dx = q[0] - o.x, dz = q[1] - o.z, co = Math.cos(o.ang), si = Math.sin(o.ang); return Math.abs(dx * co + dz * si) > o.L / 2 + m || Math.abs(dz * co - dx * si) > o.W / 2 + m; }); };
         const sd = RH() < 0.5 ? 1 : -1, m = RH() < 0.72 ? 1 + (RH() < 0.45 ? 1 : 0) : 0;
         for (let k = 0; k < m; k++) {
           const q = k ? at(-sd * (L / 2 + 2 + RH() * 1.5), -F * D * 0.3) : at(sd * (L / 2 + 1.9 + RH() * 1.6), F * (RH() - 0.2) * D * 0.7), h = 2 + RH() * 1.7, n = 3 + Math.floor(RH() * 3);

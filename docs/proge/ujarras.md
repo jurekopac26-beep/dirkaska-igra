@@ -234,7 +234,7 @@ Barva je povprečje devetih istih izrezov krošenj na 760, 1200, 2100 in 2650 m 
 
 Skladi treh gum ob ograji ostajajo (odločitev uporabnika, 23. 12.).
 
-VISOKA je bila pri »Grafika: Normalno« in s cenejšimi sencami (telefon) na 300, 890, 1100 in 1130 m 10–16 % počasnejša od `main`. Zato se je na njej spremenilo troje (NIZKA in SREDNJA rišeta enako kot prej):
+VISOKA je bila pri »Grafika: Normalno« in s cenejšimi sencami (telefon) na 300, 890, 1100 in 1130 m 10–16 % počasnejša od `main`. Zato se je na njej spremenilo troje (spodaj; NIZKA in SREDNJA sta v tem krogu ostali enaki, pozneje pa sta se spremenili tudi onidve: listje na NIZKI bere senco enkrat in brez mehkega filtra, na SREDNJI enkrat z njim, sence dreves in visoko travo opisuje deveti krog):
 
 - listje bere senco res enkrat; prej je mehki filter iz `js/render-senca.js` ostal in jo bral še 16-krat;
 - tla berejo tri slike namesto štirih, podrast ob cesti pa se od strani ne razkraja več;
@@ -291,7 +291,7 @@ Klici risanja in oglišča (suho):
 | 2300 m | 123 → 127 | 426k → 409k | 138 → 145 | 547k → 454k | 150 → 147 | 701k → 456k |
 | 2850 m | 129 → 130 | 456k → 449k | 133 → 137 | 523k → 484k | 153 → 142 | 754k → 506k |
 
-**Na nobenem mestu in pri nobeni od teh nastavitev ni več kot 9 % počasneje od `main`.** Podrast in nizko rastje pod mladimi drevesi, ki ju ne bi bilo videti, nista narisana.
+**Na mestih in pri nastavitvah iz teh tabel ni bilo več kot 9 % počasneje od `main`.** Mesta 400 m od štarta ta krog ni meril; tam je bila razlika večja, odpravlja in meri jo deveti krog. Podrast in nizko rastje pod mladimi drevesi, ki ju ne bi bilo videti, nista narisana.
 
 ## Deveti krog: hitrost med 200 in 1100 m (28. 12. 2026)
 
