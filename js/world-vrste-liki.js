@@ -139,16 +139,30 @@
       S = M;
     }
   }
-  function atlas(n) {
-    if (ATLASI[n]) return ATLASI[n];
+  // zima: iste celice, le listje je odpadlo. Vejice se cepijo, na nekaterih leži sneg; barve so prave (barva vrste na ogliščih je pozimi svetlo siva), debla in druge celice ostanejo
+  const vejevje = (P, r, x, y, a, L, w, n) => {
+    const q = 0.8 + 0.4 * r(), C = Math.cos(a), S = Math.sin(a); P.l(x, y, a, L, w, q, 0.5, 0.43, 0.38, VEJA); if (Math.abs(C) > 0.35 && r() < 0.6) P.l(x + C * L * 0.08, y + S * L * 0.08 + w * 0.4, a, L * (0.5 + 0.4 * r()), w * 0.62, 1.12, 0.98, 1, 1.03, VEJA);
+    if (n) for (let k = 0, m = 4 + n; k < m; k++) { const t = 0.22 + 0.74 * (k + 0.6 * r()) / m; vejevje(P, r, x + C * L * t, y + S * L * t, a + (k % 2 ? 1 : -1) * (0.4 + 0.45 * r()), L * (0.52 - 0.22 * t) * (0.8 + 0.4 * r()), Math.max(0.0075, w * 0.62), n - 1); }
+  };
+  const GOLE = {
+    list(P, r) { for (let k = 0; k < 7; k++) { const a = r() * 0.5 + k / 7 * TAU; vejevje(P, r, 0.5, 0.5, a, 0.4 + 0.06 * r(), 0.016, 2); } },
+    breza(P, r) { for (let k = 0; k < 17; k++) { const x = 0.5 + (r() - 0.5) * 0.66, y = 0.6 + 0.36 * r(); vejevje(P, r, x, y, -PI / 2 + (x - 0.5) * 1.1 + (r() - 0.5) * 0.5, Math.min(y - 0.05, 0.34 + 0.34 * r()), 0.009, 1); } },
+    grm(P, r) { for (let k = 0; k < 11; k++) { const a = PI / 2 + ((k + 0.5) / 11 - 0.5) * 2.4 + (r() - 0.5) * 0.15; vejevje(P, r, 0.5 + 0.1 * (r() - 0.5), 0.02, a, (0.56 + 0.32 * r()) * (1 - 0.3 * Math.abs(Math.cos(a))), 0.016, 2); } },
+    smreka(P, r) { P.l(0, 0.5, 0, 0.96, 0.02, 1, 0.5, 0.43, 0.38, VEJA); for (let k = 0; k < 26; k++) { const t = 0.04 + 0.9 * k / 26; vejevje(P, r, t, 0.5, (k % 2 ? 1 : -1) * (0.85 + 0.3 * r()), 0.4 * Math.pow(1 - t, 0.6) + 0.04, 0.011, 1); } },
+    plasc(P, r) { for (let k = 0; k < 9; k++) { const x = (k + 0.5 + 0.5 * (r() - 0.5)) / 9; vejevje(P, r, x, 0, PI / 2 + (r() - 0.5) * 0.2, 0.72 + 0.24 * r(), 0.014, 2); } },
+  }; GOLE.bor = GOLE.list;
+  const GOLI = {};
+  function goli(n) { return GOLI[n] || (GOLI[n] = narisi(n, GOLE)); }
+  function atlas(n) { return ATLASI[n] || (ATLASI[n] = narisi(n, {})); }
+  function narisi(n, DR) {
     const N = n * 4, F = new Float32Array(N * N * 4), pok = [], sred = [];   // (F: barva pomnožena s prekrivnostjo)
     IMENA.forEach((ime, c) => {
-      const P = new Platno(n); CELICE[ime](P, rng(101 + c * 17)); const D = P.d, ox = (c % 4) * n, oy = ((c / 4) | 0) * n; let q = 0, R = 0, G = 0, B = 0, A = 0;
+      const P = new Platno(n); (DR[ime] || CELICE[ime])(P, rng(101 + c * 17)); const D = P.d, ox = (c % 4) * n, oy = ((c / 4) | 0) * n; let q = 0, R = 0, G = 0, B = 0, A = 0;
       for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = (j * n + i) * 4, m = ((oy + j) * N + ox + i) * 4, a = D[k + 3]; F[m] = D[k] * a; F[m + 1] = D[k + 1] * a; F[m + 2] = D[k + 2] * a; F[m + 3] = a; if (a > AT) q++; R += F[m]; G += F[m + 1]; B += F[m + 2]; A += a; }
       pok.push(q / (n * n)); sred.push([R / A, G / A, B / A]);
     });
     const mip = stopnje(F, N, 4, 4, pok, sred, SV);
-    return (ATLASI[n] = { n, N, mip, sred });
+    return { n, N, mip, sred };
   }
   const SIVI = {};
   function siv(n) {   // ista slika brez odtenka, za zasnežena drevesa (rjave vejice bi bile na snegu rožnate)
@@ -401,7 +415,7 @@
   // pravi stopnji), zato je slika na vsaki napravi enaka in je v igri samo ena ploskev na drevo. Barva je razmerje do barve lista; list da ploskev sama.
   const EL = [0.05, 0.34, 0.68, 1.15], AZ = [0.35, 0.35 + PI * 0.62], SVD = 110;   // (SVD: barva lista = 110 od 255, da je svetlo deblo lahko do 2,3-krat svetlejše)
   function slike(g, n, at) {
-    const A = (g.siv ? siv : atlas)(at || 128), N = n * 4, F = new Float32Array(N * N * 4), pok = [], sred = [], m = g.m, a0 = m.asp, V = g.p.length / 3, X = new Float32Array(V), Y = new Float32Array(V), Z = new Float32Array(V), S = new Float32Array(V), GR = 1 / (SV * SREDNJA);
+    const A = (g.goli ? goli : g.siv ? siv : atlas)(at || 128), N = n * 4, F = new Float32Array(N * N * 4), pok = [], sred = [], m = g.m, a0 = m.asp, V = g.p.length / 3, X = new Float32Array(V), Y = new Float32Array(V), Z = new Float32Array(V), S = new Float32Array(V), GR = 1 / (SV * SREDNJA);
     const rob = new Float32Array(n * 2), sen = []; let R = 0, H0 = 0, H1 = 0; for (let k = 0; k < V; k++) { const o = Math.hypot(g.o[k * 3], g.o[k * 3 + 1]) * 0.8; R = Math.max(R, Math.hypot(g.p[k * 3], g.p[k * 3 + 2]) * a0 + o); H1 = Math.max(H1, g.p[k * 3 + 1] + o); } R *= 1.01; H1 *= 1.005;
     for (let c = 0; c < 8; c++) {
       const e = EL[c % 4], az = AZ[(c / 4) | 0], ce = Math.cos(e), se = Math.sin(e), hx = Math.sin(az), hz = Math.cos(az), W = n, H = n * 2, v0 = -R * se, v1 = H1 * ce + R * se, D = new Float32Array(W * H).fill(-1e9), C = new Float32Array(W * H * 3), ox = (c % 4) * W, oy = ((c / 4) | 0) * H;
@@ -449,5 +463,5 @@
   }
   const SREDNJA = 0.84;   // (povprečna svetlost listja v sliki; skupaj s SV da ojačenje 255 / 200 / 0,84 v snovi)
 
-  World.vrsteLiki = { atlas, siv, lik, slike, visin, VRSTE, AT, EL, AZ, OJACENJE: 255 / SV / SREDNJA, OJACENJE_DALEC: 255 / SVD };
+  World.vrsteLiki = { atlas, siv, goli, lik, slike, visin, VRSTE, AT, EL, AZ, OJACENJE: 255 / SV / SREDNJA, OJACENJE_DALEC: 255 / SVD };
 })();

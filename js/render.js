@@ -4930,11 +4930,12 @@ const Render = (function () {
       return;
     }
     world.seasonKey = seaW = sea;
+    if (World.vrste && World.vrste.letniCas) World.vrste.letniCas(sea);   // (the plants' own seasons by species: bare or snowy, no general tint)
     const roads = new Set([tex.asphalt, tex.curb, tex.paving].filter(Boolean)), mats = new Set(), cols = new Map(), inst = new Set(), lawns = new Set();   // (colour attributes: some are shared by several meshes, each is changed once)
     world.root.traverse(o => { for (const m of o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []) mats.add(m); const g = o.geometry; if (g && g.attributes && g.attributes.color && !g.attributes.color.noSeason && !cols.has(g.attributes.color)) cols.set(g.attributes.color, [g.attributes.normal || null, o.material]); if (o.isInstancedMesh && o.instanceColor && !o.instanceColor.noSeason) inst.add(o.instanceColor); });   // (noSeason: colours the season leaves as built, e.g. the people by the track and their things: js/world-ljudje.js)
     let n = 0;
     for (const m of mats) {
-      if (!m.color || roads.has(m.map)) continue;
+      if (!m.color || roads.has(m.map) || m.userData.vrste) continue;
       const U = m.userData; if (!U.c0) { U.c0 = m.color.clone(); U.map0 = m.map || null; if (U.dry) U.dry0 = U.dry.clone(); }
       const tone = texTone(U.map0), grassy = tone && tone[1] > tone[0] * 1.08 && tone[1] > tone[2] * 1.2, gravel = U.map0 && (U.map0 === tex.makadam || (world.dyn.wet && m === world.dyn.wet.road));
       if (sea === 'winter' && (grassy || gravel)) {   // (grass under snow; a gravel road packed with snow)
@@ -4950,14 +4951,12 @@ const Render = (function () {
     }
     for (const [a, [nrm, mat]] of cols) {
       if (!colOrig.has(a)) colOrig.set(a, a.array.slice());
-      if (sea === 'autumn' && a.jesen) { a.jesen(colOrig.get(a), a.array); a.needsUpdate = true; continue; }   // (js/world-vrste.js: a species' own autumn; an evergreen stays green)
       const src = colOrig.get(a), dst = a.array, is = a.itemSize, N = nrm ? nrm.array : null, lawn = (Array.isArray(mat) ? mat : [mat]).some(m => lawns.has(m));
       for (let i = 0, v = 0; i < src.length; i += is, v++) { _c1.setRGB(src[i], src[i + 1], src[i + 2]); seasonCol(_c1, v * 0.37, _c2, !!N && N[v * 3 + 1] > 0.8, lawn); dst[i] = _c2.r; dst[i + 1] = _c2.g; dst[i + 2] = _c2.b; }   // (facing up: ground)
       a.needsUpdate = true;
     }
     for (const a of inst) {
       if (!colOrig.has(a)) colOrig.set(a, a.array.slice());
-      if (sea === 'autumn' && a.jesen) { a.jesen(colOrig.get(a), a.array); a.needsUpdate = true; continue; }
       const src = colOrig.get(a), dst = a.array;
       for (let i = 0; i < src.length; i += 3) { _c1.setRGB(src[i], src[i + 1], src[i + 2]); seasonCol(_c1, i * 0.53, _c2, !!a.ground); dst[i] = _c2.r; dst[i + 1] = _c2.g; dst[i + 2] = _c2.b; }   // (a.ground: grass, e.g. the verges' clumps)
       a.needsUpdate = true;
