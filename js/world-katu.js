@@ -304,7 +304,8 @@
         '  gv = mix(gv, vec3(1.07, 1.04, 0.985) * L, smoothstep(0.6, 0.9, d0) * 0.2);',   // (dust)
         '  gv *= 1.0 - max(L - 0.98, 0.0) * 0.8 / L;',   // (the sunny sides of the ruts, which the gravel's relief, js/makadam-relief.js, draws up to 1.5 times as light: dry gravel in the sun, not burnt out to white; without the relief no gravel here is over 1.13)
         '  gv *= vec3(1.0) + max(0.93 - L, 0.0) * vec3(0.98, 0.93, 0.84) / L;',   // (and their shaded sides, which it draws down to half: dust and the light sky keep them grey-brown, not black)
-        '  if (uSe > 1.5) { gv = vec3(0.925, 0.918, 0.915) * mix(L, 0.95, 0.62) * (0.8 + 0.22 * a) * mix(vec3(1.0), vec3(0.93, 0.9, 0.85), smoothstep(0.55, 0.8, d0) * 0.7); ve = mix(vec3(0.95, 0.965, 0.985), vec3(0.93, 0.9, 0.83), smoothstep(0.45, 0.8, b) * 0.6) * mix(L, 1.0, 0.8); e = max(e, smoothstep(0.2, 0.8, sh * 1.25 + (b - 0.5) * 0.9)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * mapTexelToLinear(texture2D(map, vUv, 6.0)).rgb, e * 0.45); }',   // (winter: snow packed by the wheels, grit in it in streaks along the road; the shoulders and the verges, where nobody drives, under smooth snow, white as the ground beside them)
+        '  if (uSe > 1.5) { gv = vec3(0.925, 0.918, 0.915) * mix(L, 0.95, 0.62) * (0.8 + 0.22 * a) * mix(vec3(1.0), vec3(0.93, 0.9, 0.85), smoothstep(0.55, 0.8, d0) * 0.7); ve = mix(vec3(0.95, 0.965, 0.985), vec3(0.93, 0.9, 0.83), smoothstep(0.45, 0.8, b) * 0.6) * mix(L, 1.0, 0.8); e = max(e, smoothstep(0.2, 0.8, sh * 1.25 + (b - 0.5) * 0.9)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * mapTexelToLinear(texture2D(map, vUv, 6.0)).rgb, e * 0.45);',
+        '    if (' + KTSNG + ') { gv = mix(gv * 1.12, vec3(1.4, 1.43, 1.47), 0.14 * smoothstep(0.3, 0.8, d0)); ve = mix(ve, vec3(1.62, 1.66, 1.72), 0.85); } }',   // (winter: snow packed by the wheels, grit in it in streaks along the road; the shoulders and the verges, where nobody drives, under smooth snow, white as the ground beside them)
         '  else if (uSe > 0.5) ve = mix(vec3(dot(ve, vec3(0.3, 0.59, 0.11))), vec3(max(ve.r, ve.g), ve.g, ve.b * 1.05), 0.8);',   // (autumn: the verges' grass dry)
         '  diffuseColor.rgb *= mix(gv, ve, e) / max(vColor.rgb, vec3(0.01)); }', '#include <color_fragment>'].join('\n')); };   // (the shared line stays, and multiplies by the vertex colour itself: the game's own gravel, js/world-cesta.js, hangs on it)
     m.customProgramCacheKey = () => key + 'ktRoad' + (lo ? 'L' : '') + ktKey();
@@ -316,12 +317,21 @@
   }
   // rain: the near detail ends at half the distance, on SREDNJA at a third (behind the rain it is not seen; told by the weak sun). ktKey: SREDNJA's own programs
   const KTDZ = () => '(dot(directionalLights[0].color, vec3(0.333)) < 0.75 ? ' + (LOD.tier === 1 ? '0.33' : '0.5') + ' : 1.0)', ktKey = () => LOD.tier === 1 ? 'S' : '';
+  const KTSNG = '(uSe > 1.5 && dot(directionalLights[0].color, vec3(0.333)) < 0.75)';   // (snowfall: winter under a weak sun)
   // the season for the shaders: 0 summer, 1 autumn, 2 winter (js/render.js, seasonWorld, writes the world's seasonKey; ktSW: the world built last)
   let ktSW = null; const KTSE = { get value() { const k = ktSW && ktSW.seasonKey; return k === 'winter' ? 2 : k === 'autumn' ? 1 : 0; } };
-  function ktSen(sh) {   // the sun's shadow read at five places instead of seventeen (the game's own lighter filter, js/render.js), at two under a weak sun (rain), where it is faint, and not at all where the sun does not shine on the surface (with js/render-senca.js the dry hours keep its soft filter, only the weak sun takes the two)
+  function ktSen(sh, two) {   // the sun's shadow read at five places instead of seventeen (the game's own lighter filter, js/render.js), at two under a weak sun (rain), where it is faint, and not at all where the sun does not shine on the surface (with js/render-senca.js the dry hours keep its soft filter up to 30 m from the camera (gl_FragCoord.w: 1 / distance), farther off the five; the weak sun takes the two). two: always the two, for the crowns, whose leaves break the shadow up anyway
     const a = '#if defined( SHADOWMAP_TYPE_PCF )', b = 'shadow = ( texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z ) * 2.0', c = THREE.ShaderChunk.shadowmap_pars_fragment; if (c.indexOf(a) < 0 || c.indexOf(b) < 0) return;
-    sh.fragmentShader = sh.fragmentShader.replace('#include <shadowmap_pars_fragment>', () => c.replace(a, '#if 0').replace('if ( uShSoft > 0.0 ) s =', 'if (uShSoft > 0.0 && dot(directionalLights[0].color, vec3(0.333)) >= 0.75) s =').replace(b, 'if (dot(directionalLights[0].color, vec3(0.333)) < 0.75) shadow = 0.5 * (texture2DCompare(shadowMap, shadowCoord.xy + vec2(-lt.x, lt.y) * 0.7, shadowCoord.z) + texture2DCompare(shadowMap, shadowCoord.xy + vec2(lt.x, -lt.y) * 0.7, shadowCoord.z)); else ' + b))
+    sh.fragmentShader = sh.fragmentShader.replace('#include <shadowmap_pars_fragment>', () => c.replace(a, '#if 0').replace('if ( uShSoft > 0.0 ) s =', two ? 'if (false) s =' : 'if (uShSoft > 0.0 && dot(directionalLights[0].color, vec3(0.333)) >= 0.75 && gl_FragCoord.w > 0.0333) s =').replace(b, (two ? 'if (true)' : 'if (dot(directionalLights[0].color, vec3(0.333)) < 0.75)') + ' shadow = 0.5 * (texture2DCompare(shadowMap, shadowCoord.xy + vec2(-lt.x, lt.y) * 0.7, shadowCoord.z) + texture2DCompare(shadowMap, shadowCoord.xy + vec2(lt.x, -lt.y) * 0.7, shadowCoord.z)); else ' + b))
       .replace('* getShadowMask();', '* (dot(reflectedLight.directDiffuse, vec3(1.0)) > 0.02 ? getShadowMask() : 1.0);'); }
+  function ktFarSen(m) {   // the shadow of a tree farther from the road: each branch narrows to its tip and has gaps between its shoots, told from aEd alone (cheaper than ktLeafLook's own cuts)
+    const base = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
+    m.onBeforeCompile = (sh, r) => { if (base) base(sh, r);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aEd; varying vec3 vFr;').replace('#include <project_vertex>', '#include <project_vertex>\nvFr = vec3(aEd.yz, aEd.w * 18.0);');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vFr;').replace('#include <alphatest_fragment>', '{ float a = abs(vFr.y), e = 0.66 * (1.0 - vFr.x) + 0.02; if (vFr.x > -0.5 && (a > e || abs(fract((vFr.x - a * 0.85) * vFr.z) - 0.5) * 2.0 > 1.0 - 0.6 * a / e)) discard; }'); };
+    m.customProgramCacheKey = () => key + 'ktFarS';
+    return m;
+  }
   function ktLeafLook(m, sh0, lo, ses) {   // the crowns up close: clumps of needles or leaves with ragged edges, in light and shade, instead of smooth facets (measured in metres, alike on a tree and on a shrub), and the trees' branches: a twig with its shoots of needles, or a spray of leaves, cut out of each triangle.
     // aEd: 0 at a clump's rim, 1 in its middle and on the trunk; on a branch how far along it (else -1), how far across, and its length (below 0: leaves). sh0: only the cuts, for the shadow (a depth material)
     const base = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
@@ -341,12 +351,12 @@
         'float lN(vec3 p) { vec2 q = p.xz + p.y * vec2(0.71, -0.63), i = floor(q), f = q - i; f = f * f * (3.0 - 2.0 * f); vec3 e = vec3(1.0, 0.0, 0.5); return mix(mix(lH(i.xyx), lH((i + e.xy).xyx), f.x), mix(lH((i + e.yx).xyx), lH((i + e.xx).xyx), f.x), f.y); }', cut].join('\n'));
       // (ses: the colour of the crown for a unit of its lightness in autumn and in winter, and how much of it: the larches turn gold, not red, and stand bare in winter; Sentinel-2, October and December to February 2022-2024)
       if (ses) { sh.uniforms.uSe = KTSE; sh.uniforms.uZj = { value: new THREE.Vector4(...ses[0]) }; sh.uniforms.uZz = { value: new THREE.Vector4(...ses[1]) }; }
-      if (!sh0) ktSen(sh); if (sh0) { sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', '{ float tw, fi; if (ktCut(1.0, tw, fi)) discard; }'); return; }
+      if (!sh0) ktSen(sh, true); if (sh0) { sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', '{ float tw, fi; if (ktCut(1.0, tw, fi)) discard; }'); return; }
       sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', ['#include <color_fragment>', '{ float nr = 1.0 - ' + (lo ? 'smoothstep(20.0, 45.0, vLk.z)' : 'smoothstep(35.0, 80.0, vLk.z / ' + KTDZ() + ')') + ', tw, fi; if (ktCut(nr, tw, fi)) discard; else if (tw > 0.5) diffuseColor.rgb = vec3(0.34, 0.27, 0.2);',
         '  else if (vLk.x > 0.0) { float n6 = 0.5; if (nr > 0.0) n6 = mix(0.5, lN(vLp * 6.0 + 7.0), nr); float n1 = lN(vLp * 1.6); diffuseColor.rgb *= mix(1.0, (0.45 + 1.1 * (n1 * 0.5 + n6 * 0.5 + (fi - 0.5) * 0.4 * nr)) * (0.82 + 0.26 * vLk.y), vLk.x);',
-        ses ? '    if (uSe > 0.5) { vec4 z = uSe > 1.5 ? uZz : uZj; vec3 q = mix(diffuseColor.rgb, z.rgb * dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)), z.a); if (uSe > 1.5) q = mix(q, vec3(0.84, 0.87, 0.92), 0.6 * smoothstep(0.42, 0.72, n1 * 0.7 + n6 * 0.3)); diffuseColor.rgb = mix(diffuseColor.rgb, q, vLk.x); }' : '',
+        ses ? '    if (uSe > 0.5) { vec4 z = uSe > 1.5 ? uZz : uZj; vec3 q = mix(diffuseColor.rgb, z.rgb * dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)), z.a); if (uSe > 1.5) q = mix(q, vec3(0.84, 0.87, 0.92), 0.6 * smoothstep(0.42, 0.72, n1 * 0.7 + n6 * 0.3)); if (' + KTSNG + ') q = mix(mix(q, vec3(1.0, 0.98, 0.95) * dot(q, vec3(0.3, 0.59, 0.11)), 0.55), vec3(0.9, 0.93, 0.97), 0.85 * smoothstep(0.22, 0.6, n1 * 0.7 + n6 * 0.3)); diffuseColor.rgb = mix(diffuseColor.rgb, q, vLk.x); }' : '',
         '  } }'].join('\n'))
-        .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(vec3(1.0), vec3(1.6, 1.62, 1.25), vLk.x);'); };   // (the last: light scattered through the crown, warmer than the sky's: its shaded side was nearly black)
+        .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(vec3(1.0), ' + (ses ? KTSNG + ' ? vec3(1.12, 1.15, 1.2) : ' : '') + 'vec3(1.6, 1.62, 1.25), vLk.x);'); };   // (the last: light scattered through the crown, warmer than the sky's: its shaded side was nearly black; none of that warmth while it snows)
     m.customProgramCacheKey = () => key + (ses ? 'Z' : '') + (sh0 ? 'ktLeafS' : lo ? 'ktLeafL' : 'ktLeaf') + ktKey();
     return m;
   }
@@ -398,7 +408,9 @@
         '    bc = mix(bc, vec3(1.04, 0.99, 0.8) * L * 0.94, smoothstep(0.02, 0.2, t) * smoothstep(0.3, 0.75, pa) * 0.7); bc *= 1.0 + t * 0.8 * (1.0 - s.x);',
         '    bc *= 1.0 - 0.34 * s.z; bc = mix(bc, vec3(1.05, 1.03, 1.0) * L * (0.92 + 0.34 * s.w + 0.16 * s.y), s.x * 0.85); diffuseColor.rgb = mix(diffuseColor.rgb, bc, bg); }',
         // (winter: thin snow on the steppe, the dry grass standing out of it in patches, tuft by tuft: darker than the packed snow of the road, as Sentinel-2 has it, January and February 2022-2024)
-        '  if (uSe > 1.5) diffuseColor.rgb = mix(diffuseColor.rgb * 0.9, vec3(0.56, 0.5, 0.39), smoothstep(0.8, 0.95, vGu) * smoothstep(0.42, 0.66, z1.r) * clamp(0.32 + (texture2D(uDt, vGw * 0.25).g - 0.5) * 1.7 * (1.0 - smoothstep(30.0, 80.0, vGd)), 0.0, 0.8)); }', 'diffuseColor.rgb *= uWt;'].join('\n')); };
+        '  if (uSe > 1.5) diffuseColor.rgb = mix(diffuseColor.rgb * 0.9, vec3(0.56, 0.5, 0.39), smoothstep(0.8, 0.95, vGu) * smoothstep(0.42, 0.66, z1.r) * clamp(0.32 + (texture2D(uDt, vGw * 0.25).g - 0.5) * 1.7 * (1.0 - smoothstep(30.0, 80.0, vGd)), 0.0, 0.8) * (' + KTSNG + ' ? 0.6 : 1.0));',
+        // (while it snows: fresh snow over all but the steep faces, and it does not darken as the wet ground does)
+        '  if (' + KTSNG + ') { diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8, 0.82, 0.85) * (0.86 + 0.28 * z1.b), smoothstep(0.45, 0.8, vGu) * (0.85 - 0.45 * smoothstep(0.45, 0.72, z1.r))) * 1.1; } else diffuseColor.rgb *= uWt; }'].join('\n')); };
     m.customProgramCacheKey = () => key + 'ktGrass' + (lo ? 'L' : '') + ktKey();
     return m;
   }
@@ -1488,8 +1500,9 @@
     }
     if (out.marks.ribbons) { const [x, z] = out.marks.ribbons; tk[0].add(x, ktGround(x, z) - 0.15, z, 1, 7.6, 13, [1, 1, 1], true); nTrees++; }   // (the larch with the ribbons at the top; true: kept whatever the thinning near the road)
     const lt = KTR ? World.rastje.listje(def, tk.slice(0, 4)) : null;   // (Realizem G: the trees' foliage in the measured hue; the caragana and the juniper keep theirs: WorldCover has no shrub cells here)
-    const n0 = root.children.length; for (const t of tk) { t.base.attributes.color.noSeason = true; t.addTo(root, true); }   // (their seasons: ktLeafLook)
-    const dmT = ktLeafLook(ktSway(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), WIND), true); for (const m of root.children.slice(n0)) if (tMats.includes(m.material)) { m.customDepthMaterial = dmT; if (m.instanceColor) m.instanceColor.noSeason = true; }   // (their shadows with the same gaps)
+    const n0 = root.children.length; let nF = 0; tk.forEach((t, q) => { if (q === 6) nF = root.children.length; t.base.attributes.color.noSeason = true; t.addTo(root, true); });   // (their seasons: ktLeafLook)
+    const dmS = () => ktSway(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), WIND), dmT = ktLeafLook(dmS(), true), dmF = ktFarSen(dmS());   // (their shadows with the same gaps; those of the trees farther from the road, tk's last four, with plainer ones)
+    root.children.slice(n0).forEach((m, q) => { if (!tMats.includes(m.material)) return; m.customDepthMaterial = n0 + q >= nF ? dmF : dmT; if (m.instanceColor) m.instanceColor.noSeason = true; });
 
     /* ---- the rock: crags along the cliffs (OpenStreetMap) and where the slope is steep beside the road, boulders fallen onto the verges; clumps of the
        steppe's feather grass and its flowers on the shoulders ---- */

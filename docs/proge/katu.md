@@ -103,7 +103,9 @@ Okolica:
   | cesta pozimi | bela, ponekod se ne loči od tal | druge svetlosti kot tla ob njej | siva od koles, s sledmi; bankina pod snegom, ob njej iz tankega snega gleda suha trava |
 
   - Barve so nežnejše od izmerjenih (posnetek iz vesolja meša travo, sence in kamenje), svetlost igre ostane. Letni čas berejo senčilniki te proge sami (`KTSE`); skupno barvanje v `js/render.js` je nespremenjeno.
-  - **Predpostavki brez vira:** koliko trave gleda iz snega in kako so razporejene lise ledu.
+  - **Sneženje:** tla ob cesti in bankine so pod svežim snegom (strme skale ne), grmi in macesni so sivo rjavi s snegom na vejah, brez zlatih odtenkov; po sredi ostane temno, mokro vozišče. Suha zima, poletje in jesen ostanejo enaki.
+  - **Hitrost v prvem ostrem ovinku** (1180–1200 m od začetka osi, 1050–1070 m od štarta): mehki rob sence do 30 m od kamere, dlje lažji filter igre, v krošnjah samo dve točki; sence dreves, ki so dlje od ceste, imajo preprostejše presledke med vejami (`ktFarSen`).
+  - **Predpostavki brez vira:** koliko trave gleda iz snega, koliko snega leži na grmih med sneženjem in kako so razporejene lise ledu.
 - **Predpostavke brez vira:** siv betonski parapet (izbira uporabnika), smerniki in znaki (22 %, nevaren ovinek). **Nova cesta v gradnji** (OSM w286037493) med koncema ni narisana: ob cilju teče 61–80 m levo od ceste in se s kamere za avtom ne vidi (preizkušeno 23. 12. 2026 na devetih mestih med 3700 in 4640 m). **Domneva, samo zapisana:** globina kolotekov.
 
 ## Raziskava kraja (dodelava do ravni Pikes Peaka, 28. 11. 2026)
