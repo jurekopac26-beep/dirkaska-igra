@@ -158,11 +158,11 @@
    "instances": 7692,
    "props": 76,
    "crowd": 18,
-   "world": "52802573",
+   "world": "c1de2bd3",
    "propsHash": "db02a839",
    "floor": "b942a611/9100",
    "groups": {
-    "-:MeshLambertMaterial": "a8aba545",
+    "-:MeshLambertMaterial": "3cf93f98",
     "buriram service roads:MeshLambertMaterial": "87223749",
     "buriram gravel:MeshLambertMaterial": "3ec4a2f8",
     "buriram tyre walls:MeshLambertMaterial": "b3e17f2f",

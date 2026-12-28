@@ -36,7 +36,7 @@
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK || !World.api.PL_LOOK.koror) return;
   const API = World.api, L = API.PL_LOOK.koror;
   const { box, caGround, caH, cyl, gable, lerp, rng, rpHash, sstep, vrNear, vrWater } = API;
-  let T; API.sync.push(() => { ({ T } = API); });
+  let T; API.sync.push(() => { ({ T } = API); L.laidTaken = null; });   // (laidTaken: place sets it in each build; the last one holds that whole world)
 
   // [node, kind, x, z]: 0 picnic table, 1 fitness station, 2 toilets, 3 shower
   const ITEMS = [
