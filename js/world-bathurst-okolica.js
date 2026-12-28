@@ -765,11 +765,11 @@
       const m = new THREE.Mesh(g, mat); m.name = 'btObcestje'; m.renderOrder = -2; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); st.kosi++; st.tock = (st.tock || 0) + o.p.length / 3; }
     return st;
   };
-  // NIZKA only, the same picture for less work: the whole pieces of the sand past the barriers drawn without the alpha test (their edge keeps it), the big ground
-  // drawn after what stands and lies on it (its hidden points are then never shaded), this track's own pictures sampled once instead of four times
+  // the same picture for less work (every setting): the whole pieces of the sand past the barriers drawn without the alpha test (their edge keeps it), the big ground
+  // drawn after what stands and lies on it (its hidden points are then never shaded), and on NIZKA this track's own pictures sampled once instead of four times
   const nizka = (root, out) => {
     const st = { pesek: 0, tla: 0, slik: 0 }, nove = []; let cel = null;
-    for (const t of out.ownTex) if (t.anisotropy > 1) { t.anisotropy = 1; t.needsUpdate = true; st.slik++; }
+    if (API.LOD.tier === 0) for (const t of out.ownTex) if (t.anisotropy > 1) { t.anisotropy = 1; t.needsUpdate = true; st.slik++; }
     root.traverse((o) => { if (!o.isMesh || o.isInstancedMesh) return; const g = o.geometry, c = g.attributes.color, m = o.material;
       if (m.alphaTest === 0.5 && m.polygonOffset && c && c.itemSize === 4 && g.index) { const A = [], B = [], I = g.index.array;
         for (let i = 0; i < I.length; i += 3) (Math.min(c.getW(I[i]), c.getW(I[i + 1]), c.getW(I[i + 2])) >= 4 ? A : B).push(I[i], I[i + 1], I[i + 2]);
@@ -781,5 +781,5 @@
   };
   const base = LK.extra, after = LK.after; let zapis = null;
   LK.extra = function (ctx) { const r = (base ? base.call(this, ctx) : null) || {}; zapis = { out: ctx.out, vergeAt: ctx.vergeAt, bk: ctx.out.barKind, r }; return r; };
-  LK.after = function (o) { if (after) after.call(this, o); const z = zapis; zapis = null; if (z && z.vergeAt && z.bk) try { z.r.btObcestje = obcestje(o.root, z); if (API.LOD && API.LOD.tier === 0) z.r.btNizka = nizka(o.root, z.out); } catch (e) { console.error('bathurst-obcestje:', e); } };
+  LK.after = function (o) { if (after) after.call(this, o); const z = zapis; zapis = null; if (z && z.vergeAt && z.bk) try { z.r.btObcestje = obcestje(o.root, z); if (API.LOD) z.r.btNizka = nizka(o.root, z.out); } catch (e) { console.error('bathurst-obcestje:', e); } };
 })();

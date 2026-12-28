@@ -136,35 +136,38 @@
       for (let i = 0; i < m * m; i++) { const o = i * 4, al = h[o + 3], dv = al > 0.002 ? 1 / al : 0; out[o] = al > 0.002 ? h[o] * dv : r; out[o + 1] = al > 0.002 ? h[o + 1] * dv : g; out[o + 2] = al > 0.002 ? h[o + 2] * dv : b; out[o + 3] = Math.min(255, (i < top ? al * sc : al) * 255); }
       mips.push({ data: out, width: m, height: m }); f = h;
     }
-    const t = new THREE.DataTexture(d0, S, S, THREE.RGBAFormat); t.mipmaps = mips; t.generateMipmaps = false; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true;
+    const t = new THREE.DataTexture(d0, S, S, THREE.RGBAFormat); t.mipmaps = mips; t.generateMipmaps = false; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 1; t.needsUpdate = true;   // (1: sampled once; the leaves lie every way, so nothing is seen of it, and the crowns fill much of the picture)
     return t;
   }
   // the outline of the leaves in the two pictures (the card's middle 0, its edges ±1): a card is cut to it, because the empty corners, a good third of
-  // every card, cost as much as the leaves do
+  // every card, cost as much as the leaves do (NIZKA; above it the whole card, 4 corners in place of 8: there the many vertices cost more than the corners)
   const LIST8 = [[[0.852, 0.309], [0.251, 0.91], [-0.296, 0.91], [-0.852, 0.355], [-0.852, -0.374], [-0.374, -0.852], [0.502, -0.852], [0.852, -0.502]],
     [[0.92, 0.383], [0.387, 0.916], [-0.41, 0.916], [-1, 0.327], [-1, -0.191], [-0.222, -0.969], [0.519, -0.969], [0.92, -0.567]]].map((o) => o.map(([u, v]) => [u, -v]).reverse());   // (j up the card, the picture's rows down)
   function btDrevoGeo(sp, far) {   // one tree, height 1, for that picture: sp 0 a box, 1 a red gum, 2 a wattle; far: fewer cards, no limbs
-    const q = rng(650 + sp * 10 + (far ? 5 : 0)), P = [], N = [], C = [], U = [], I = [], SH = API.LOD.tier ? [] : null;
+    const q = rng(650 + sp * 10 + (far ? 5 : 0)), P = [], N = [], C = [], U = [], I = [], SH = API.LOD.tier ? [] : null;   // (SH: above NIZKA the shadow's own triangles, after the picture's in the same index, btDrevesa)
+    let nc = 0;
     const nm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, X = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
     const pt = (p, n, c, u, v) => { P.push(p[0], p[1], p[2]); N.push(n[0], n[1], n[2]); C.push(c[0], c[1], c[2]); U.push(u, v); return P.length / 3 - 1; };
-    const limb = (R, n, smooth, v0, v1) => {   // a tapered limb through its rings [x, y, z, radius, colour], in the boxes' or in the red gum's bark
+    const limb = (R, n, smooth, v0, v1, sh) => {   // a tapered limb through its rings [x, y, z, radius, colour], in the boxes' or in the red gum's bark
       const a = R[0], b = R[R.length - 1], d = nm([b[0] - a[0], b[1] - a[1], b[2] - a[2]]), s = nm(X(d, Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])), w = X(d, s), u0 = smooth ? 0.51 : 0.01; let pr = null;
       R.forEach(([px, py, pz, r, col], k) => { const row = [];
         for (let j = 0; j <= n; j++) { const an = j / n * TAU, ca = Math.cos(an), sa = Math.sin(an), e = [s[0] * ca + w[0] * sa, s[1] * ca + w[1] * sa, s[2] * ca + w[2] * sa]; row.push(pt([px + e[0] * r, py + e[1] * r, pz + e[2] * r], e, col, u0 + j / n * 0.48, lerp(v0, v1, k / (R.length - 1)))); }
-        if (pr) for (let j = 0; j < n; j++) I.push(pr[j], row[j], pr[j + 1], pr[j + 1], row[j], row[j + 1]);
+        if (pr) for (let j = 0; j < n; j++) { const f = [pr[j], row[j], pr[j + 1], pr[j + 1], row[j], row[j + 1]]; I.push(...f); if (SH && sh) SH.push(...f); }
         pr = row; });
     };
     const mid = sp === 2 ? 0.5 : 0.76, low = sp === 2 ? 0.15 : 0.55, up3 = (a, k, b, l) => [a[0] * k + b[0] * l, a[1] * k + b[1] * l, a[2] * k + b[2] * l];
     const rim = (c) => { const r = Math.max(c[0], c[1] * 0.96); return [r, Math.min(c[1], r * 1.07), Math.min(c[2], c[1] * 0.9)]; };   // the same leaf, a touch drier
     const card = (c, ax, ay, hw, hh, top, col) => {   // a card of leaves: its middle, its axes, half its sizes; lit as a part of the round crown, darker low down and inside
-      const fl = q() < 0.5 ? -1 : 1, br = 0.92 + q() * 0.16, O = LIST8[top ? 1 : 0], id = (fl > 0 ? O : O.map(([i, j]) => [-i, j]).reverse()).map(([i, j]) => {
+      const fl = q() < 0.5 ? -1 : 1, br = 0.92 + q() * 0.16, O = SH ? [[-1, -1], [1, -1], [1, 1], [-1, 1]] : LIST8[top ? 1 : 0], id = (fl > 0 ? O : O.map(([i, j]) => [-i, j]).reverse()).map(([i, j]) => {
         const p = [c[0] + ax[0] * hw * i + ay[0] * hh * j, c[1] + ax[1] * hw * i + ay[1] * hh * j, c[2] + ax[2] * hw * i + ay[2] * hh * j];
         const k = br * lerp(0.72, 1.1, clamp((p[1] - low) / (1 - low), 0, 1)) * lerp(0.88, 1.04, clamp(Math.hypot(p[0], p[2]) / 0.3, 0, 1));
         const cr = Math.hypot(p[0], p[2]) < (sp === 2 ? 0.27 : 0.21) && p[1] > low + 0.05 && p[1] < 0.95 ? col : rim(col);   // (a phone's shadow, world.js treeShadow, is one solid lump over the vertices that are clearly green: only the thick of the crown, not the loose tips)
         return pt(p, nm([p[0], (p[1] - mid) * 0.9 + 0.2, p[2]]), [cr[0] * k, cr[1] * k, cr[2] * k], (top ? 0.75 : 0.25) + i * fl * 0.243, 0.25 - j * 0.243); });
-      for (let k = 1; k < 7; k++) I.push(id[0], id[k], id[k + 1]);
-      if (SH) { const a0 = id[0] * 2.4;   // its shadow: a jagged sprig round the card's middle (btDrevesa)
-        id.forEach((v, k) => { const a = a0 + k * 0.95, w = k ? (k % 2 ? 0.94 : 0.55) : 0, i = Math.cos(a) * w * hw, j = Math.sin(a) * w * hh; SH[v] = [c[0] + ax[0] * i + ay[0] * j, c[1] + ax[1] * i + ay[1] * j, c[2] + ax[2] * i + ay[2] * j]; }); }
+      for (let k = 2; k < id.length; k++) I.push(id[0], id[k - 1], id[k]);
+      if (SH && nc++ % 3 === 0) {   // the shadow of this card and the two after it: a solid jagged sprig round its middle, a fifth wider
+        const a0 = nc * 2.4, h = []; for (let k = 0; k < 8; k++) { const a = a0 + k * 0.95, w = k ? (k % 2 ? 0.94 : 0.55) * 1.2 : 0, i = Math.cos(a) * w * hw, j = Math.sin(a) * w * hh;
+          h.push(pt([c[0] + ax[0] * i + ay[0] * j, c[1] + ax[1] * i + ay[1] * j, c[2] + ax[2] * i + ay[2] * j], [0, 1, 0], [0.5, 0.5, 0.5], 0.5, 0.75)); }
+        for (let k = 2; k < 8; k++) SH.push(h[0], h[k - 1], h[k]); }
     };
     const clump = (c, r, h, nH, nT, col) => {   // nH hanging cards round the middle, nT nearly flat ones on top
       const a0 = q() * TAU;
@@ -176,34 +179,36 @@
     const LF = [[0.62, 0.72, 0.54], [0.55, 0.65, 0.48], [0.68, 0.76, 0.53], [0.57, 0.68, 0.56], [0.64, 0.73, 0.51]];
     if (sp === 2) {   // a wattle: a round bush on a few thin stems
       const st = [0.62, 0.52, 0.44], wl = [0.5, 0.64, 0.33];
-      if (!far) for (let k = 0; k < 3; k++) { const a = k * 2.1 + 0.4; limb([[0, -0.03, 0, 0.022, st], [Math.cos(a) * 0.16, 0.5, Math.sin(a) * 0.16, 0.01, st]], 3, false, 0.98, 0.55); }
+      if (!far) for (let k = 0; k < 3; k++) { const a = k * 2.1 + 0.4; limb([[0, -0.03, 0, 0.022, st], [Math.cos(a) * 0.16, 0.5, Math.sin(a) * 0.16, 0.01, st]], 3, false, 0.98, 0.55, true); }
       else limb([[0, -0.03, 0, 0.03, st], [0, 0.4, 0, 0.02, st]], 3, false, 0.98, 0.6);
       if (far) clump([0, 0.55, 0], 0.36, 0.38, 6, 2, wl);
       else { clump([0.1, 0.5, 0.06], 0.27, 0.32, 5, 1, wl); clump([-0.12, 0.6, -0.07], 0.27, 0.32, 5, 2, [0.54, 0.67, 0.36]); }
     } else {
       const sm = sp === 1, d0 = sm ? [0.86, 0.8, 0.72] : [0.78, 0.71, 0.63], d1 = sm ? [0.98, 0.95, 0.88] : [0.88, 0.81, 0.73], pale = [0.98, 0.95, 0.88], fk = sm ? [0.03, 0.4, -0.02] : [-0.015, 0.45, 0.015], n = far ? 3 : 5;
-      limb(far ? [[0, -0.02, 0, 0.036, d0], [fk[0], fk[1], fk[2], 0.021, d1], [fk[0] * 2, 0.72, fk[2] * 2, 0.008, pale]] : [[0, -0.02, 0, 0.043, d0], [0.002, 0.035, 0, 0.033, d0], [fk[0] * 0.7, 0.24, fk[2] * 0.7, 0.026, d1], [fk[0], fk[1], fk[2], 0.022, d1]], n, sm, 0.985, 0.52);
+      limb(far ? [[0, -0.02, 0, 0.036, d0], [fk[0], fk[1], fk[2], 0.021, d1], [fk[0] * 2, 0.72, fk[2] * 2, 0.008, pale]] : [[0, -0.02, 0, 0.043, d0], [0.002, 0.035, 0, 0.033, d0], [fk[0] * 0.7, 0.24, fk[2] * 0.7, 0.026, d1], [fk[0], fk[1], fk[2], 0.022, d1]], n, sm, 0.985, 0.52, true);
       const T = far ? [[0.14, 0.76, 0.06], [-0.15, 0.82, -0.05], [0.02, 0.9, 0.02]] : sm ? [[0.21, 0.72, 0.03], [-0.18, 0.76, 0.1], [0.05, 0.92, -0.06], [0.02, 0.8, -0.21], [0.06, 0.68, 0.21]] : [[0.19, 0.75, 0.07], [-0.18, 0.79, -0.09], [0.03, 0.92, 0.12], [0.05, 0.85, -0.2], [-0.07, 0.69, 0.2]];
       T.forEach((t, k) => {
         if (!far) limb([[fk[0], fk[1] - 0.02, fk[2], 0.014, d1], [t[0] * 0.85, t[1] - 0.03, t[2] * 0.85, 0.005, pale]], 3, true, 0.985, 0.6);
-        clump(t, far ? 0.19 : 0.14 + (k % 3) * 0.012, far ? 0.135 : 0.105, far ? 4 : 6, far ? 2 : k === 2 ? 3 : 2, LF[(k + sp * 2) % 5]);
+        clump(t, far ? 0.19 : 0.14 + (k % 3) * 0.012, far ? 0.135 : 0.105, far ? 4 : SH ? 5 : 6, far ? 2 : k === 2 ? 3 : 2, LF[(k + sp * 2) % 5]);
       });
     }
-    const geo = new THREE.BufferGeometry(), uv = new THREE.Float32BufferAttribute(U, 2); uv.bt = 1;   // (bt: the mark by which `after` finds the trees)
+    const geo = new THREE.BufferGeometry(), uv = new THREE.Float32BufferAttribute(U, 2); uv.bt = 1;   // (bt: the mark by which `after` finds the trees; above NIZKA where in the index the shadow's triangles begin)
     geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); geo.setAttribute('uv', uv);
-    if (SH) { const h = new Float32Array(P); SH.forEach((p, v) => h.set(p, v * 3)); geo.setAttribute('senca', new THREE.BufferAttribute(h, 3)); }
+    if (SH) { uv.bt = I.length; for (const v of SH) I.push(v); }
     geo.setIndex(I); geo.userData.treeH = 1.05; geo.computeBoundingSphere(); return geo;
   }
   const btGumGeo = (kind) => btDrevoGeo(kind % 2 ? 2 : 0, kind > 1);
-  function btDrevesa(root, tex) {   // the planted trees in their picture (the builder plants them in plain colours), the shadow from solid jagged sprigs in place of
-    // the cards (the attribute `senca`): with the leaves' picture and its alpha test the shadow map alone cost more than the rest of the picture. On NIZKA the leaves
-    // take an even part of the shade instead of asking the shadow map in every point; the trunks and all that stands under the trees are shaded as ever
-    const mat = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, alphaTest: LIST, side: THREE.DoubleSide }), dep = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), nizka = API.LOD.tier === 0;
+  function btDrevesa(root, tex) {   // the planted trees in their picture (the builder plants them in plain colours). Above NIZKA their shadow is of its own few solid
+    // triangles, later in the same index (the leaves' picture with its alpha test in the shadow map cost more than the rest of the picture): the shadow map is drawn
+    // first in every frame and finds that part set, the picture takes its own part just for its own drawing. The leaves take an even part of the shade instead of
+    // asking the shadow map in every point; the trunks and all that stands under the trees are shaded as ever
+    const mat = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, alphaTest: LIST, side: THREE.DoubleSide }), dep = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
     mat.onBeforeCompile = (sh) => {   // a card is lit the same from both sides: by the crown's round shape, not by its own plane, and some of the sun comes through the leaves
       sh.fragmentShader = sh.fragmentShader.replace(/\(\s*gl_FrontFacing\s*\)\s*\?\s*vLightFront\s*:\s*vLightBack/g, '( vUv.y < 0.5 ) ? vLightFront * 0.9 + vLightBack * 0.42 : vLightFront').replace(/\(\s*gl_FrontFacing\s*\)\s*\?\s*vIndirectFront\s*:\s*vIndirectBack/g, '( ( vUv.y < 0.5 ) ? vIndirectFront * 1.4 : vIndirectFront )');
-      if (nizka) sh.fragmentShader = sh.fragmentShader.replace('* getShadowMask();', '* ( vUv.y < 0.5 ? 0.8 : getShadowMask() );'); };
-    dep.onBeforeCompile = (sh) => { sh.vertexShader = 'attribute vec3 senca;\n' + sh.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = senca;'); };
-    let n = 0; root.traverse((o) => { if (!o.isInstancedMesh || !o.geometry.attributes.uv || !o.geometry.attributes.uv.bt) return; o.material = mat; if (o.castShadow) o.customDepthMaterial = dep; n++; });
+      sh.fragmentShader = sh.fragmentShader.replace('* getShadowMask();', '* ( vUv.y < 0.5 ? 0.8 : getShadowMask() );'); };
+    let n = 0; root.traverse((o) => { if (!o.isInstancedMesh || !o.geometry.attributes.uv || !o.geometry.attributes.uv.bt) return; o.material = mat; if (o.castShadow) o.customDepthMaterial = dep; n++;
+      const g = o.geometry, D = g.attributes.uv.bt; if (D === 1) return;
+      const senca = () => g.setDrawRange(D, g.index.count - D); senca(); o.onBeforeRender = () => g.setDrawRange(0, D); o.onAfterRender = senca; });
     return n;
   }
 
