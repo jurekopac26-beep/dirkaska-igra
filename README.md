@@ -1,6 +1,6 @@
 # Killar, `k1088/`: prvi polni dež brez zastoja (28. 12. 2026)
 
-Levo prej (`2a9b3f9b`), desno po popravku (`c442ac5e`): VISOKA na 2900 m in NIZKA na 200 m, suho in dež, 844 × 390. Videz je enak; razlikujejo se samo naključne kaplje.
+Levo prej (`2a9b3f9b`), desno po popravku (`c442ac57`): VISOKA na 2900 m in NIZKA na 200 m, suho in dež, 844 × 390. Videz je enak; razlikujejo se samo naključne kaplje.
 
 ---
 
