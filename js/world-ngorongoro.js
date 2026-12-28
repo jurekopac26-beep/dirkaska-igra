@@ -151,6 +151,23 @@
   // camera (an estimate by eye). Measured from the camera, not from the road, and the land under the corridor drawn too (up to videz6 it was left out
   // within 470 m of the road: from the wall the crater was an empty pale plane, only the fog's colour through the hole)
   const ngEdge = (D) => Math.pow(sstep(1100, 235, D), 1.5);
+  // the colour of the full haze below the horizon (ngHz): there it lies in front of the crater's floor, not of the sky, so it takes the floor's tone (NG_HK:
+  // the hazed floor over the fog's colour, measured in the dry by day); from the horizon up it is the fog's colour as the sky's lower edge. Used by the
+  // land beyond at its near edge and by the corridor's own materials (ngHaze): before, the corridor's end was a white band in front of the floor.
+  // In the rain (uFg) the floor itself goes into the fog's colour, so the tone goes with it
+  const NG_HK = [0.875, 0.85, 0.805], ngHK = { value: new THREE.Vector3(...NG_HK) };
+  const NG_HV = 'vNgD = dot( viewMatrix[ 1 ].xyz, mvPosition.xyz ) / max( 1.0, length( mvPosition.xyz ) );';
+  const ngHz = (c) => c + ' * mix( vec3( 1.0 ), uNgK, smoothstep( 0.0, 0.07, - vNgD ) )';
+  function ngHaze(root) {
+    root.traverse((o) => { for (const m of o.material ? [].concat(o.material) : []) {
+      if (!m.fog || !m.isMeshLambertMaterial || m.userData.ngHaze || o.name === 'crowd') continue;
+      const prev = m.onBeforeCompile, key = 'ngHaze|' + m.customProgramCacheKey(); m.userData.ngHaze = true;
+      m.onBeforeCompile = function (sh, r) { if (prev) prev.call(this, sh, r); sh.uniforms.uNgK = ngHK;
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vNgD;').replace('#include <fog_vertex>', '#include <fog_vertex>\n' + NG_HV);
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uNgK;\nvarying float vNgD;')
+          .replace('#include <fog_fragment>', '#ifdef USE_FOG\nvec3 ngFc = ' + ngHz('fogColor') + ';\n#define fogColor ngFc\n#endif\n#include <fog_fragment>\n#undef fogColor'); };
+      m.customProgramCacheKey = () => key; } });
+  }
   function ngFar(def) {
     const F = def.farDem; if (!F) return null;
     const nx = F.nx, nz = F.nz, n = nx * nz, b = atob(F.b64), base = API.VR.D.base, H = new Float32Array(n), wet = new Uint8Array(n), cls = new Uint8Array(n), dr = new Float32Array(n);
@@ -207,7 +224,7 @@
       nHerd++; }
     const g = new THREE.BufferGeometry(), nv = P0.length / 3;
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P0), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(C), 3));
-    g.setAttribute('aHz', new THREE.BufferAttribute(new Float32Array(nv).fill(0.5), 1)); const pt = new Float32Array(nv * 3); for (let v = 0; v < nv; v++) { pt[3 * v] = P0[3 * v] / 1000; pt[3 * v + 1] = P0[3 * v + 2] / 1000; pt[3 * v + 2] = PT[v] || 0; } g.setAttribute('aPt', new THREE.BufferAttribute(pt, 3)); g.setIndex(I.concat(IN)); g.computeVertexNormals();
+    g.setAttribute('aHz', new THREE.BufferAttribute(new Float32Array(nv).fill(0.5), 1)); g.setAttribute('aEd', new THREE.BufferAttribute(new Float32Array(nv), 1)); const pt = new Float32Array(nv * 3); for (let v = 0; v < nv; v++) { pt[3 * v] = P0[3 * v] / 1000; pt[3 * v + 1] = P0[3 * v + 2] / 1000; pt[3 * v + 2] = PT[v] || 0; } g.setAttribute('aPt', new THREE.BufferAttribute(pt, 3)); g.setIndex(I.concat(IN)); g.computeVertexNormals();
     // drawn by sectors (O-3-14, the phones): the triangles sorted into NG_FS sectors of azimuth round the road's middle, the index twice over so
     // that any run of sectors (round past the west too) is one range; ngFarUpdate boxes each sector's vertices where they are drawn and
     // ngFarCull draws only the run of sectors the camera's frustum touches (the same picture, one call, about half the vertices)
@@ -222,21 +239,21 @@
     const SV = [], SO = new Uint32Array(S + 1), seen = new Int16Array(nv).fill(-1);   // (each sector's vertices, once each)
     for (let s = 0; s < S; s++) { for (let k = 3 * so[s]; k < 3 * so[s + 1]; k++) { const v = I2[k]; if (seen[v] !== s) { seen[v] = s; SV.push(v); } } SO[s + 1] = SV.length; }
     const U = { uHz: { value: new THREE.Color(0xc8d6e2) }, uFg: { value: 0 }, uNgV: { value: ngVzTex() } }, mt = new THREE.MeshLambertMaterial({ vertexColors: true, fog: false });
-    mt.onBeforeCompile = (sh) => { sh.uniforms.uHz = U.uHz; sh.uniforms.uFg = U.uFg; sh.uniforms.uNgV = U.uNgV;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aHz;\nvarying float vHz;\nattribute vec3 aPt;\nvarying vec3 vPt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHz = aHz; vPt = aPt;')
-        .replace('#include <project_vertex>', '#include <project_vertex>\ngl_Position.z = mix( gl_Position.w, gl_Position.z, 0.1 );');   // (behind all of the corridor, which lies in front of it: the depths kept in their order)
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uHz;\nuniform float uFg;\nvarying float vHz;\nuniform sampler2D uNgV;\nvarying vec3 vPt;').replace('#include <color_fragment>', ['#include <color_fragment>',
+    mt.onBeforeCompile = (sh) => { sh.uniforms.uHz = U.uHz; sh.uniforms.uFg = U.uFg; sh.uniforms.uNgV = U.uNgV; sh.uniforms.uNgK = ngHK;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aHz;\nvarying float vHz;\nattribute float aEd;\nvarying float vEd;\nvarying float vNgD;\nattribute vec3 aPt;\nvarying vec3 vPt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHz = aHz; vEd = aEd; vPt = aPt;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\n' + NG_HV + '\ngl_Position.z = mix( gl_Position.w, gl_Position.z, 0.1 );');   // (behind all of the corridor, which lies in front of it: the depths kept in their order)
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uHz;\nuniform float uFg;\nuniform vec3 uNgK;\nvarying float vHz;\nvarying float vEd;\nvarying float vNgD;\nuniform sampler2D uNgV;\nvarying vec3 vPt;').replace('#include <color_fragment>', ['#include <color_fragment>',
         // the grass's patches (short and long, dry and still olive) in kilometres: most of the measured spread is wider than 400 m, a little of it finer
         'float ngF = ( texture2D( uNgV, vPt.xy * 0.36 ).r - 0.5 ) * 0.6 + ( texture2D( uNgV, vec2( vPt.x * 0.8 - vPt.y * 0.6, vPt.x * 0.6 + vPt.y * 0.8 ) * 1.35 ).r - 0.5 ) * 0.85 + ( texture2D( uNgV, vPt.yx * 5.2 ).r - 0.5 ) * 0.75;',
-        'diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 0.9, 0.93, 0.91 ), vec3( 1.08, 1.07, 1.05 ), smoothstep( -0.8, 0.8, ngF ) ), vPt.z );'].join('\n')).replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.rgb = mix( gl_FragColor.rgb, uHz, mix( vHz, 1.0, uFg ) );'); };
+        'diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 0.9, 0.93, 0.91 ), vec3( 1.08, 1.07, 1.05 ), smoothstep( -0.8, 0.8, ngF ) ), vPt.z );'].join('\n')).replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.rgb = mix( mix( gl_FragColor.rgb, uHz, mix( vHz, 1.0, uFg ) ), ' + ngHz('uHz') + ', vEd );'); };
     mt.customProgramCacheKey = () => 'ngFar';
     const mesh = new THREE.Mesh(g, mt); mesh.frustumCulled = false; mesh.renderOrder = 50; mesh.matrixAutoUpdate = false; mesh.name = 'ngFar';   // (drawn after the corridor, always behind it in the depth: only where nothing else is, not under it all)
-    const gn = new THREE.BufferGeometry(); for (const a of ['position', 'color', 'normal', 'aHz', 'aPt']) gn.setAttribute(a, g.getAttribute(a)); gn.setIndex(IN);
+    const gn = new THREE.BufferGeometry(); for (const a of ['position', 'color', 'normal', 'aHz', 'aEd', 'aPt']) gn.setAttribute(a, g.getAttribute(a)); gn.setIndex(IN);
     const near = new THREE.Mesh(gn, mt); near.frustumCulled = false; near.renderOrder = 50; near.matrixAutoUpdate = false; near.name = 'ngFarNear'; if (IN.length) mesh.add(near);
     const out = { mesh, P0: Float32Array.from(P0), cx: 1e9, cy: 0, cz: 0, cf: 0, herds: nHerd, specks: nSpeck,
       S, nt, so, sv: Uint32Array.from(SV), svo: SO, bx: new Float32Array(6 * S), vis: new Uint8Array(S), full: true };
     // (uFg: in the rain the corridor's fog closes in, so the land beyond goes with it; before, dark hills stood behind the white shrubs)
-    mesh.onBeforeRender = (r, sc, cam) => { if (sc && sc.fog) { U.uHz.value.copy(sc.fog.color); U.uFg.value = 0.94 * sstep(222, 170, sc.fog.far); } ngFarCull(out, cam); };
+    mesh.onBeforeRender = (r, sc, cam) => { if (sc && sc.fog) { U.uHz.value.copy(sc.fog.color); U.uFg.value = 0.94 * sstep(222, 170, sc.fog.far); const w = U.uFg.value / 0.94; ngHK.value.set(lerp(NG_HK[0], 1, w), lerp(NG_HK[1], 1, w), lerp(NG_HK[2], 1, w)); } ngFarCull(out, cam); };
     return out;
   }
   const NG_FS = 36, NG_M4 = new THREE.Matrix4(), NG_FR = new THREE.Frustum(), NG_BX = new THREE.Box3();
@@ -256,14 +273,14 @@
   }
   function ngFarUpdate(F, cam) {   // as irFarUpdate: each node drawn just inside the camera's far end, in its direction; the haze lighter (the floor 2-3 km off a
     F.mesh.visible = true;          // fifth in it, the far rim 15-20 km off about half); no camera: back to the nodes' own places (the world test's pose)
-    const g = F.mesh.geometry, pa = g.attributes.position, ha = g.attributes.aHz;
-    if (!cam) { F.full = true; if (F.cx !== 1e9) { pa.array.set(F.P0); ha.array.fill(0.5); pa.needsUpdate = ha.needsUpdate = true; F.cx = 1e9; } return; }
+    const g = F.mesh.geometry, pa = g.attributes.position, ha = g.attributes.aHz, ea = g.attributes.aEd;
+    if (!cam) { F.full = true; if (F.cx !== 1e9) { pa.array.set(F.P0); ha.array.fill(0.5); ea.array.fill(0); pa.needsUpdate = ha.needsUpdate = ea.needsUpdate = true; F.cx = 1e9; } return; }
     F.full = false; const c = cam.position; if (Math.abs(c.x - F.cx) + Math.abs(c.y - F.cy) + Math.abs(c.z - F.cz) < 0.5 && cam.far === F.cf) return;
     F.cx = c.x; F.cy = c.y; F.cz = c.z; F.cf = cam.far;
-    const p = pa.array, hz = ha.array, P0 = F.P0, R0 = cam.far - 70, R1 = cam.far - 6;
+    const p = pa.array, hz = ha.array, ed = ea.array, P0 = F.P0, R0 = cam.far - 70, R1 = cam.far - 6;
     for (let v = 0, k = 0; k < P0.length; v++, k += 3) { const dx = P0[k] - c.x, dy = P0[k + 1] - c.y, dz = P0[k + 2] - c.z, D = Math.max(1, Math.hypot(dx, dy, dz)), r = R0 + (R1 - R0) * (1 - Math.exp(-Math.max(0, D - 400) / 3000)), f = r / D;
-      p[k] = c.x + dx * f; p[k + 1] = c.y + dy * f; p[k + 2] = c.z + dz * f; hz[v] = Math.max(ngEdge(D), 0.5 + 0.2 * (1 - Math.exp(-Math.max(0, D - 500) / 7000))); }
-    pa.needsUpdate = ha.needsUpdate = true;
+      p[k] = c.x + dx * f; p[k + 1] = c.y + dy * f; p[k + 2] = c.z + dz * f; ed[v] = ngEdge(D); hz[v] = 0.5 + 0.2 * (1 - Math.exp(-Math.max(0, D - 500) / 7000)); }
+    pa.needsUpdate = ha.needsUpdate = ea.needsUpdate = true;
     const B = F.bx, sv = F.sv, svo = F.svo;   // (each sector's box where its vertices are drawn now, for ngFarCull)
     for (let s = 0; s < F.S; s++) { let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9;
       for (let q = svo[s]; q < svo[s + 1]; q++) { const k = 3 * sv[q], x = p[k], y = p[k + 1], z = p[k + 2];
@@ -1402,6 +1419,7 @@
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: ngAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: ngAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
+    if (FAR) ngHaze(root);
     out.stats = { trees: nTrees, shrubs: nShrubs, bush: nBush, rimTrees: nRim, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), lay: !!lay, far: !!FAR,
       dan, herds: FAR ? FAR.herds : 0, specks: FAR ? FAR.specks : 0, animals: life.animals, groups: life.groups, species: life.species, crossers: life.crossers };   // (read by the tests)
     out.life = life.L;   // (the animals' state: the tests drive it)
