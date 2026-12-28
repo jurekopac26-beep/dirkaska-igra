@@ -1134,7 +1134,7 @@
               const o = sd * (2.7 + R() * 0.8), x = lerp(a.x, b.x, f) + nx * o, z = lerp(a.z, b.z, f) + nz * o, nq = vrNear(x, z);
               if ((nq.i >= 0 && nq.dd < 0.8) || vrSlope(x, z) > 0.9 || inRect(x, z) || excluded(x, z, 1) || railNear(x, z) < 2.4) continue;   // (not between two tracks, not on a platform)
               const hs = 0.9 + R() * 0.6, ha = R() * TAU, hh = hs * (1.1 + R() * 0.3), hc = HYD[Math.floor(R() * HYD.length)];
-              if (!excluded(x, z) && (vrDist(x, z) < 25 || rpHash(x, z) < 0.5)) { hyd.add(x, vrGround(x, z) - 0.05, z, ha, hh, hs, hc); nHyd++; } exclPush(x, z, 1);   // (none on a side road; farther than 25 m from the road every second one)
+              if (!excluded(x, z) && (vrDist(x, z) < 14 || rpHash(x, z) < 0.45)) { hyd.add(x, vrGround(x, z) - 0.05, z, ha, hh, hs, hc); nHyd++; } exclPush(x, z, 1);   // (none on a side road; farther than 14 m from the road about every second one)
             }
           }
           // the two rails
@@ -1369,7 +1369,7 @@
     if (H) {
       const av = D.avenue || [0, 0], avA = at(av[0]), avB = at(av[1]), inAv = (i) => { const s = i * ds; return avA < avB ? s > avA && s < avB : s > avA || s < avB; };
       const MAPLE = su ? [[1, 1, 1], [0.92, 1.05, 0.9], [1.1, 1.02, 1.05]] : [[1, 1, 1], [0.8, 0.55, 0.9], [1.08, 2.7, 1.3], [1.1, 4.0, 1.6], [1.02, 1.6, 1.0]];
-      const hp0 = at(7535), hp1 = at(7560);
+      const hp0 = at(7515), hp1 = at(7560);
       const thin = (LOD.tier < 2 ? 0.7 : 1) * dens;
       const TH = new Map(), TC = 6, tkey = (x, z) => Math.floor(x / TC) * 65536 + Math.floor(z / TC);
       for (let k = 0; k < H.n; k++) { const kk = tkey(H.tx[k], H.tz[k]); let Lq = TH.get(kk); if (!Lq) TH.set(kk, Lq = []); Lq.push(k); }
