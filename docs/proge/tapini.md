@@ -215,7 +215,7 @@ Samo narisano, v `js/world-tapini.js`; os, širine, višine in trki so enaki.
 | soteska Loloipe | samo gozd | pet krp oblaka na nasprotnem pobočju, samo VISOKA (`oblaki()`) |
 | senca v dežju | kot na soncu: pege, listnat rob | brez sončnih peg, na cesti pol svetlejša, prebrana z enim vzorcem (`tpG`) |
 
-**Viri.** Mesti potokov: odtok po višinskem modelu Copernicus GLO-30 (celice 16 m), cesto prečkata grapi pri ~90–110 m (prispevna površina 1,9 ha) in ~600–620 m (5,6 ha). Hitre reke, globoke doline in od vode poškodovana cesta: NBC PNG, januar 2026 (prebran samo izvleček v iskalniku). Pandani z divjimi bananami in makarango v gozdnih vrzelih: MDPI Forests 13/3/434 (izvleček). Skrilavec: metamorfne kamnine Kagi, že navedene zgoraj. **Domneva**: širina in videz potokov, število pandanov, oblaki v soteski (za Tapini vira nisem našel). Snega tu ni.
+**Viri.** Mesti potokov: odtok po višinskem modelu Copernicus GLO-30 (celice 16 m), cesto prečkata grapi pri ~90–110 m (prispevna površina 1,9 ha) in ~600–620 m (5,6 ha). Hitre reke, globoke doline in od vode poškodovana cesta: NBC PNG, januar 2026 (prebran samo izvleček v iskalniku). Pandani z divjimi bananami in makarango: MDPI Forests 13/3/434 (izvleček); članek opisuje opuščene vrtove pri Manokwariju, ne gozda pri Tapiniju, zato je za Tapini to domneva. Skrilavec: metamorfne kamnine Kagi, že navedene zgoraj. **Domneva**: širina in videz potokov, število pandanov, oblaki v soteski (za Tapini vira nisem našel). Snega tu ni.
 
 **Popravek kroga 3.** Neodvisni pregled je krog 3 zavrnil, ker je bila VISOKA v dežju do 7,5 % počasnejša od `main`. V dežju je nebo zaprto in sonce šibko, zato tam zdaj ni peg, senca pa se bere enkrat namesto pet- ali sedemnajstkrat. Sliki listja in blata na cesti imata na VISOKI anizotropijo 2 namesto 4.
 
@@ -231,6 +231,35 @@ Samo narisano, v `js/world-tapini.js`; os, širine, višine in trki so enaki.
 VISOKA v dežju z obrnjenim vrstnim redom strani: `main` je počasnejši za 6, 8, 1 in 9 %. Ob potokih (NIZKA suho, pred popravkom dežja): 88 m +2 %, 590 m −8 %.
 
 **Slike**: veja `slike/tapini-2712`, `docs/kanali/slike/biketraveler/tapini-2712/krog4-*`. **Golden ni posodobljen** (`world` in `perf` za `tapini`).
+
+## Videz, krog 5: materiali od blizu (28. 12. 2026, veja `proge/tapini-videz5-2712`)
+
+Samo narisano, v `js/world-tapini.js`; os, širine, višine in trki so enaki.
+
+| Kaj | Prej (krog 4) | Zdaj |
+|---|---|---|
+| glina na cesti (`glina()`) | barvne lise, kolesnice samo temnejše | kolesnice in grude imajo relief, na dnu so mokre, na suhih krpah razpokane plošče (samo VISOKA), med kolesnicami bilke trave |
+| skrilavec v vseku (`skr`) | lubje dreves na ploščah | svoja slika: tanke plasti, razpoke, rja in mah |
+| lubje (`lub`) | mehke proge | brazde, prečne razpoke, krpe lišaja, mah ob vznožju |
+| gola zemlja brega (`tlaSliki()`) | gladka ilovica | relief in vlažna zelena prevleka, temnejša pod listjem |
+| hlodi čez blato | enobarvni | lubje in žagani konci |
+| mlake | svetle, koničaste | temne, s svetlejšim plitvim robom in odsevom neba na eni strani |
+
+**Viri.** Novih virov ni: glina, skrilavec in stanje ceste so iz virov zgoraj. **Domneva**: velikost razpok, količina lišaja in mahu, trava med kolesnicami.
+
+**Čas sličice proti `main`** (`main` 091b87a; 844×390, avto stoji, kamera za avtom, ista naprava s programskim risanjem, mediana izmeničnih zagonov, riše vedno ena stran):
+
+| Mesto | NIZKA suho, ms | NIZKA dež, ms | VISOKA suho, ms | VISOKA dež, ms | NIZKA klici; tisoč oglišč |
+|---|---|---|---|---|---|
+| 60 m | 196 → 201 (+3 %) | 206 → 164 (−21 %) | 321 → 318 (−1 %) | 302 → 277 (−8 %) | 147 → 159; 600 → 653 |
+| 150 m | 180 → 176 (−2 %) | 203 → 151 (−25 %) | 296 → 295 (0 %) | 290 → 282 (−3 %) | 149 → 150; 589 → 549 |
+| 300 m | – | – | 282 → 283 (0 %) | 266 → 255 (−4 %) | – |
+| 430 m | 222 → 178 (−20 %) | 196 → 144 (−26 %) | 308 → 288 (−6 %) | 270 → 261 (−3 %) | 140 → 143; 591 → 538 |
+| 700 m | 197 → 197 (0 %) | 204 → 155 (−24 %) | 327 → 326 (0 %) | 295 → 273 (−8 %) | 131 → 135; 502 → 513 |
+
+60 m VISOKA suho je ponovljena meritev: prva je dala 431 → 331, `main` je bil tam osamelec. VISOKA v dežju z obrnjenim vrstnim redom strani: 60 m 302 → 282 (−7 %), 430 m 289 → 292 (+1 %).
+
+**Slike**: veja `slike/tapini-2712`, `docs/kanali/slike/biketraveler/tapini-2712/krog5-*`. **Golden ni posodobljen** (`world` in `perf` za `tapini`).
 
 ## Dan dirke (9. 12. 2026, `js/world-tapini-dan.js`)
 
