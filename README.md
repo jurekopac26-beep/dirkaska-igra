@@ -5,3 +5,5 @@ Medeu, tretji krog videza: levo prej (f10e17c26), desno zdaj (8df8159a8); dan in
 Popravek četrtega kroga (medeu-krog4b-*): levo 7127b295e, desno 6fe983b2d; dan in dež, od zgoraj 1500, 1700, 2600 in 3900 m, NIZKA, kamera za avtom.
 
 Peti krog (medeu-krog5-*): levo main (35b6786d4), desno zdaj (d92a6c3bd); dan in dež, od zgoraj 1200, 1550, 1850 in 2700 m, VISOKA, kamera za avtom.
+
+Šesti krog (medeu-krog6-*): levo main (35b6786d4), desno zdaj (28f107682); dan in dež, od zgoraj 1200, 1550, 1850 in 2700 m, VISOKA, kamera za avtom.
