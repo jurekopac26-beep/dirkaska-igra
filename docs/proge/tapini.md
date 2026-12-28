@@ -217,7 +217,7 @@ Samo narisano, v `js/world-tapini.js`; os, širine, višine in trki so enaki.
 
 **Viri.** Mesti potokov: odtok po višinskem modelu Copernicus GLO-30 (celice 16 m), cesto prečkata grapi pri ~90–110 m (prispevna površina 1,9 ha) in ~600–620 m (5,6 ha). Hitre reke, globoke doline in od vode poškodovana cesta: NBC PNG, januar 2026 (prebran samo izvleček v iskalniku). Pandani z divjimi bananami in makarango v gozdnih vrzelih: MDPI Forests 13/3/434 (izvleček). Skrilavec: metamorfne kamnine Kagi, že navedene zgoraj. **Domneva**: širina in videz potokov, število pandanov, oblaki v soteski (za Tapini vira nisem našel). Snega tu ni.
 
-**Popravek kroga 3.** Neodvisni pregled je krog 3 zavrnil, ker je bila VISOKA v dežju do 7,5 % počasnejša od `main`. V dežju je nebo zaprto in sonce šibko, zato tam zdaj ni peg, senca pa se bere enkrat namesto pet- ali sedemnajstkrat. Slika listja in bregu ima na VISOKI anizotropijo 2 namesto 4.
+**Popravek kroga 3.** Neodvisni pregled je krog 3 zavrnil, ker je bila VISOKA v dežju do 7,5 % počasnejša od `main`. V dežju je nebo zaprto in sonce šibko, zato tam zdaj ni peg, senca pa se bere enkrat namesto pet- ali sedemnajstkrat. Sliki listja in blata na cesti imata na VISOKI anizotropijo 2 namesto 4.
 
 **Čas sličice proti `main`** (`main` ace6046; 844×390, avto stoji, kamera za avtom, ista naprava s programskim risanjem, mediana izmeničnih zagonov, riše vedno ena stran):
 
