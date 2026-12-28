@@ -392,7 +392,7 @@
     box(g, x - tx * 1.6 + ox * 0.68, y + 0.5, z - tz * 1.6 + oz * 0.68, 1.8, 0.38, 0.05, hd, wood);
     st.viewpoint = 1;
   }
-  LOOK.pre = ({ P, exclPush, blds }) => { PP = P; plots = blds || []; st = { eucalyptus: 0, wattle: 0, hagenia: 0, rapanea: 0, bamboo: 0, bushes: 0, reeds: 0, kiosks: 0, terraces: 0, viewpoint: 0 }; if (T && exclPush) { kioskPlan(exclPush); viewPlan(exclPush, blds); } };
+  LOOK.pre = ({ P, exclPush, blds }) => { PP = P; plots = (blds || []).slice(); st = { eucalyptus: 0, wattle: 0, hagenia: 0, rapanea: 0, bamboo: 0, bushes: 0, reeds: 0, kiosks: 0, terraces: 0, viewpoint: 0 }; if (T && exclPush) { kioskPlan(exclPush); viewPlan(exclPush, blds); } };
   LOOK.trop = true;   // (plastered walls down to the ground under iron sheet, as in Kigezi: docs/proge/kanaba.md, »Videz«; no timber and stone houses of the Alps)
   LOOK.flowers = 0; LOOK.noRockLC = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];   // (the shared builder's alpine flower cushions, boulders and crag blocks: not on these deep-soiled hills, docs/proge/kanaba.md, »Videz«)
   LOOK.treeGeo = () => (KB = [eucGeo(), broadGeo(), bambooGeo(), bushGeo(), reedGeo()]);   // (the kinds own to own + 4 of LOOK.tree)
