@@ -26,7 +26,8 @@
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api, { VRC, clamp, lerp, pkMean, pkTex, rpHash, sstep, vrGritTex } = API;
   const PREHOD = 2;   // samples (about 2 m each) from the last one with a barrier to open ground
-  const OD = new WeakMap();   // the last one made for a track (sledOd(T): the roadside's own copies of the profile)
+  let OD = new WeakMap();   // the last one made for a track (sledOd(T): the roadside's own copies of the profile)
+  API.sync.push(() => { OD = new WeakMap(); });   // (for the build under way only: the game keeps its tracks, and the functions in here keep the whole world they are from)
 
   function mat(suh) {
     const m = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true }), mean = pkMean().toFixed(3), niz = !!API.LOD && API.LOD.tier === 0;   // (niz, NIZKA: without the relief of the grains, two readings of a texture less on every pixel of the ribbon; the colour, the slope and the mottle stay the terrain's)

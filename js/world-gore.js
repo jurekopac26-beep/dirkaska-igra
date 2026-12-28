@@ -19,7 +19,7 @@
     vrFar, vrGH, vrGritTex, vrGround, vrGroundRail, vrLC, vrLCf, vrNear, vrPrep, vrSlope, vrStubAt, vrStubs, vrWater
   } = API;
   let T, LOD;   // (World's, for the build under way)
-  API.sync.push(() => { ({ T, LOD } = API); });
+  API.sync.push(() => { ({ T, LOD } = API); S = DEF; });   // (S: the last style's keepOut may hold that whole world, as Cusco's does)
 
   /* ---------------- the style: what a track does not give is this (a snowy ski road; a green one: snow 'none') ---------------- */
   const DEF = {
