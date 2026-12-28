@@ -706,7 +706,7 @@
         if (vrLCf(x, z, 1) < 0.6 || vrLCf(x, z, 3) > 0.2 || vrLCf(x, z, 5) > 0.2 || (hash(i * 53 + j, side * 31 + 5) > (least ? 0.2 : 0.45) && roofed(x, z, -0.3)) || ctx.excluded(x, z)) continue;
         const nr = vrNear(x, z); if (nr.i < 0 || nr.dd < 2 || inLawn(x, z) || World.ujarrasRastje.inBare(x, z, 2.2) || !free(x, z, 1.7) || (look && (x - look[0]) ** 2 + (z - look[1]) ** 2 < 26 * 26)) continue;
         const rn = rng(Math.floor(hash(i * 53 + j, side * 31 + 4) * 2147483000) + 1), r = Math.min(nr.dd - 0.35, 1.45 + rn() * 0.85), h = r * (1.5 + rn() * 0.9), y = vrGround(x, z) - 0.1, c = rn();
-        crown(buf(x, z, 'q'), rn, x, y + h * 0.56, z, r, h * 0.52, least ? 4 : 5, least ? 1 : 2, r * (least ? 1.5 : 1.2), c < 0.45 ? A.LEAF : c < 0.8 ? A.FINE : A.BIG, vary(rn, [0.92, 0.97, 0.9], 0.34), 0.42);
+        crown(buf(x, z, 'q'), rn, x, y + h * 0.56, z, r, h * 0.52, low && !least ? 5 : 4, least ? 1 : 2, r * (least ? 1.5 : 1.2), c < 0.45 ? A.LEAF : c < 0.8 ? A.FINE : A.BIG, vary(rn, [0.92, 0.97, 0.9], 0.34), 0.42);
         roofAdd(x, z, r); stats.young = (stats.young || 0) + 1;
         for (let a = -4; a <= 4; a += 4) for (let d = -4; d <= 4; d += 4) { const k = fallKey(x + a, z + d); let L = feet.get(k); if (!L) feet.set(k, L = []); L.push(x, z, r * r * 0.42); }
       }
@@ -741,7 +741,7 @@
           const wood = vrLCf(x, z, 1), g = patch(x * 0.9, z * 0.9), p = wood > 0.4 ? 0.62 + 0.5 * g : 0.3 + 0.75 * g; if (h3 > p * (least ? 0.4 : low ? 0.5 : OFFS[j] < 4 ? 0.7 : 0.45) || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.5) continue;
           const nr = vrNear(x, z); if (nr.i < 0 || nr.dd < 0.32 || inLawn(x, z) || shaded(x, z) || ctx.excluded(x, z) || World.ujarrasRastje.inBare(x, z, 0.1)) continue;   // (shaded: hidden in a young tree)
           const g2 = patch(x * 0.45 + 40, z * 0.45 - 17);
-          const rn = rng(Math.floor(hash(a + 5, side * 19 + 8) * 2147483000) + 1), r = rn(), y = (nr.dd < 1.6 ? vergeY(T, i, side, Math.min(o, bar + 1.9)) : vrGround(x, z)) - 0.06, nearby = nr.dd < 3 && !low, tall = clamp(0.45 + nr.dd * 0.16, 0.5, 1.15);
+          const rn = rng(Math.floor(hash(a + 5, side * 19 + 8) * 2147483000) + 1), r = rn(), y = (nr.dd < 1.6 ? vergeY(T, i, side, Math.min(o, bar + 1.9)) : vrGround(x, z)) - 0.06, nearby = nr.dd < 1.8 && !low, tall = clamp(0.45 + nr.dd * 0.16, 0.5, 1.15);
           let kind;   // 0 fern, 1 broad leaves, 2 bush, 3 tall grass, 4 weeds
           if (wood > 0.4) kind = g2 < 0.36 ? (r < 0.62 ? 0 : r < 0.8 ? 4 : r < 0.92 ? 1 : 2) : g2 < 0.58 ? (r < 0.42 ? 2 : r < 0.66 ? 1 : r < 0.86 ? 0 : 3) : (r < 0.4 ? 3 : r < 0.66 ? 4 : r < 0.84 ? 2 : 0);
           else kind = g2 < 0.4 ? (r < 0.62 ? 3 : r < 0.9 ? 4 : 2) : g2 < 0.62 ? (r < 0.45 ? 4 : r < 0.84 ? 3 : 2) : (r < 0.42 ? 2 : r < 0.6 ? 0 : r < 0.72 ? 1 : 3);
@@ -800,7 +800,7 @@
         }
       }
     }
-    const L = []; for (const [k, b] of C) { const m = b.mesh(mat, k[0] === 'g' ? 'ujTrava' : 'ujPodrast', 0); ctx.root.add(m); L.push([m, k[0] === 'g' ? 90 : k[0] === 'm' ? 190 : 115]); }
+    const L = []; for (const [k, b] of C) { const m = b.mesh(mat, k[0] === 'g' ? 'ujTrava' : 'ujPodrast', 0); ctx.root.add(m); L.push([m, (k[0] === 'g' ? 90 : k[0] === 'm' ? 190 : 115) * (low ? 1 : 0.78)]); }   // (nearer on the high level: more of them, and each costs more)
     return L;
   }
 
@@ -1123,7 +1123,7 @@
     soil = null; sC = null;   // (only for the build: it would keep the whole of it in memory)
     // far pieces are not drawn: distance from the camera to the piece's edge (the low grass also not from high above, on the flight over the course)
     const prev = out.dyn.afterCam;
-    out.dyn.afterCam = function (cam, car) { if (prev) prev.apply(this, arguments); const p = cam && cam.position; if (!p) return; for (const [m, d] of L) { const s = m.geometry.boundingSphere, c = s.center; const q = Math.hypot(c.x - p.x, c.z - p.z, d < 100 ? Math.max(0, p.y - c.y - 40) : 0) - s.radius; m.visible = q < d;
+    out.dyn.afterCam = function (cam, car) { if (prev) prev.apply(this, arguments); const p = cam && cam.position; if (!p) return; for (const [m, d] of L) { const s = m.geometry.boundingSphere, c = s.center; const q = Math.hypot(c.x - p.x, c.z - p.z, m.name === 'ujTrava' ? Math.max(0, p.y - c.y - 40) : 0) - s.radius; m.visible = q < d;
       m.renderOrder = 0.1 + 0.8 * clamp(q + 100, 0, 1000) / 1000; } };   // (the near plants first, the ground after them, groundMat: what they hide is not coloured in vain)
     return stats;
   };
