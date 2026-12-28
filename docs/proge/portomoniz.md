@@ -180,18 +180,23 @@ Spremeni se samo videz (`js/world-portomoniz.js`, svetloba v `js/tracks/portomon
 - rastline imajo daljni obliki od 32, 40 ali 60 m, šopi trav se rišejo do 75 m od kamere;
 - manj nizkega rastja (0,8 / 1 / 0,58 gostote na nizkih / srednjih / visokih), na visokih sega do 112 m od ceste.
 
-Mediana izmeničnih zagonov, `main` 091b87aa4 / veja, ms na okvir, programski izris, kamera za avtom, tekmeci na cesti (nizke 844 × 390 s `shadowLite`, srednje in visoke 1280 × 720):
+Skupne sence z `main` 35b6786 (`js/render-senca.js`: mehki rob s 16 vzorci, luknje v listih, senca nizkega lovorja) so sliko te proge na srednjih in visokih podražile do +46 %. Proga jih zdaj riše ceneje, videz ostane:
+
+- šest vzorcev pove, ali je točka v celoti na soncu ali v senci; celoten mehki filter teče samo na robu sence, na kartah rastlin en vzorec;
+- karte rastlin mečejo senco prek preprostih kopij: en ozek poln lik na list namesto izreza po sliki; senca lovorja in krošenj zato nima drobnih lukenj, obris pa ostane razčlenjen.
+
+Mediana izmeničnih zagonov, `main` 35b6786 / veja, ms na okvir, programski izris, kamera za avtom, tekmeci na cesti (nizke 844 × 390 s `shadowLite`, srednje in visoke 1280 × 720):
 
 | m po štartu | nizke suho | nizke dež | srednje suho | srednje dež | visoke suho | visoke dež |
 |---|---|---|---|---|---|---|
-| 300 | 114/114 (0 %) | 107/108 (+1) | 360/372 (+3) | 355/362 (+2) | 402/400 (0) | 376/385 (+2) |
-| 900 | 113/122 (+8) | 103/109 (+6) | 343/367 (+7) | 302/312 (+3) | 356/380 (+7) | 333/340 (+2) |
-| 1900 | 131/125 (−5) | 135/123 (−9) | 408/395 (−3) | 396/342 (−14) | 407/414 (+2) | 389/402 (+3) |
-| 2620 | 145/138 (−5) | 129/126 (−2) | 389/361 (−7) | 376/363 (−3) | 412/388 (−6) | 383/343 (−10) |
-| 2900 | 111/109 (−2) | 106/97 (−8) | 363/336 (−7) | 323/326 (+1) | 376/359 (−5) | 362/328 (−9) |
-| 3900 | 104/90 (−13) | 106/94 (−11) | 340/311 (−9) | 330/304 (−8) | 338/329 (−3) | 343/312 (−9) |
+| 300 | 113/112 (−1 %) | 107/109 (+2 %) | 415/414 (0 %) | 379/386 (+2 %) | 449/405 (−10 %) | 421/359 (−15 %) |
+| 900 | 112/118 (+5 %) | 102/111 (+9 %) | 361/395 (+9 %) | 339/362 (+7 %) | 400/413 (+3 %) | 363/370 (+2 %) |
+| 1900 | 128/123 (−4 %) | 131/125 (−5 %) | 404/434 (+7 %) | 396/422 (+7 %) | 388/419 (+8 %) | 426/403 (−5 %) |
+| 2620 | 144/138 (−4 %) | 133/126 (−5 %) | 376/406 (+8 %) | 390/395 (+1 %) | 431/397 (−8 %) | 415/382 (−8 %) |
+| 2900 | 101/105 (+4 %) | 104/106 (+2 %) | 392/333 (−15 %) | 370/347 (−6 %) | 418/383 (−8 %) | 398/363 (−9 %) |
+| 3900 | 103/96 (−7 %) | 101/92 (−9 %) | 366/322 (−12 %) | 359/313 (−13 %) | 379/288 (−24 %) | 346/319 (−8 %) |
 
-Trije krogi na stran; visoke na 900 m šest krogov po zadnjem redčenju rastja (pred njim +13 % suho, +10 % dež; druge vrednosti visokih so izmerjene pred njim, torej z več rastlinami). Šum posameznega zagona je do ±15 %.
+Trije krogi na stran; nizke v dežju na 900 m sedem krogov (po treh +11 %). Šum posameznega zagona je do ±15 %.
 
 **Zmogljivost na telefonu** (`perf.test.mjs`, povprečno / največ): 218 / 255 klicev, 728 / 873 tisoč oglišč (drugi krog 743 / 891; meja 300 in 900).
 
