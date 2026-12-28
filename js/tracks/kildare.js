@@ -27,7 +27,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xc0c7cc, fogK: 0.8, sun: 0xf4eee4, sunI: 0.78, sky: 0xaab6c0, gnd: 0x4a6a34, hemiI: 0.84, tint: [0.98, 1.0, 1.0], sat: 0.96, sunOff: [-62, 60, 76], split: [[0.98, 1.0, 1.03], [1.02, 1.0, 0.97]] },   // the Irish midlands in summer under a low, grey cloud deck (Climate of Ireland: cloudy most days, the most common rain a drizzle): the sun veiled, the light soft and from all round, the shadows faint, a damp haze closing in the view (fogK); docs/realizem-predlogi/skupina-2.md, Kildare 3
     say: 'Kildare', rainP: 0.5,
-    cloudTh: 0.08, grassNat: 0.35, lawn: [0.9, 1.02, 0.86],
+    cloudTh: 0.2, grassNat: 0.35, lawn: [0.9, 1.02, 0.86],
     zivali: { a: ['fox', 'hare'], t: ['logPile', 'fallenTree'], open: true },   // (wild ones only: every spot of js/world-zivali.js, to ~30 m from the lap, lies inside the circuit's fence, OSM way 86127389; no horses, cattle or sheep in there)
     id: 'kildare', name: 'Kildare, Irska', theme: 'kildare', laps: 8, halfWidth: 5.5,
     desc: "Kratka proga za reli kros na dirkališču v grofiji Kildare na vzhodu Irske, zahodno od Dublina: 1,1 km asfalta in makadama v smeri urinega kazalca, skoraj ravno. Ciljna ravnina, dvojni desni na makadamu, hitri levi, južna ravnina, zahodna lasnica, ostri desni, levi na makadam, makadamska ravnina in severna lasnica nazaj na asfalt. Ob progi trava, ograje in gume, tribuna, brv čez progo, garaže boksov, stolp ob ciljni črti, ceste drugih postavitev dirkališča in daljnovod.",

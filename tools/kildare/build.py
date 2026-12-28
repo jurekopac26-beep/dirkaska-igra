@@ -388,9 +388,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
   const KD_H = [%(kh)s];
   TRACK_DEFS.push({
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
-    look: { fog: 0xc4ccd2, sun: 0xfff1df, sunI: 0.94, sky: 0xa8bed2, gnd: 0x4b6c33, hemiI: 0.72, tint: [0.98, 1.0, 0.99], sat: 1.0, sunOff: [-62, 60, 76], split: [[0.97, 1.0, 1.04], [1.03, 1.0, 0.96]] },   // the Irish midlands in summer: a soft, damp light, the sun from the south-west, cloud and haze over the green land
+    look: { fog: 0xc0c7cc, fogK: 0.8, sun: 0xf4eee4, sunI: 0.78, sky: 0xaab6c0, gnd: 0x4a6a34, hemiI: 0.84, tint: [0.98, 1.0, 1.0], sat: 0.96, sunOff: [-62, 60, 76], split: [[0.98, 1.0, 1.03], [1.02, 1.0, 0.97]] },   // the Irish midlands in summer under a low, grey cloud deck (Climate of Ireland: cloudy most days, the most common rain a drizzle): the sun veiled, the light soft and from all round, the shadows faint, a damp haze closing in the view (fogK); docs/realizem-predlogi/skupina-2.md, Kildare 3
     say: 'Kildare', rainP: 0.5,
-    grassNat: 0.35, lawn: [0.95, 1.04, 0.92],
+    cloudTh: 0.2, grassNat: 0.35, lawn: [0.9, 1.02, 0.86],
     zivali: { a: ['fox', 'hare'], t: ['logPile', 'fallenTree'], open: true },   // (wild ones only: every spot of js/world-zivali.js, to ~30 m from the lap, lies inside the circuit's fence, OSM way 86127389; no horses, cattle or sheep in there)
     id: 'kildare', name: 'Kildare, Irska', theme: 'kildare', laps: %(laps)d, halfWidth: 5.5,
     desc: %(desc)s,
@@ -423,7 +423,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // it 5 m past the wall); in out of the north hairpin, out where the wall ends; the apron reaches the garages' front, 18.9 m out. pitWall: the wall line
     // through the way in, or the lane would have to run round the far end of the wall (def.walls eases in from the bend's own barrier there); the way in from
     // -225 m: from -230 m a car sliding wide out of the hairpin on its way in met the barrier now and then
-    pit: [11.7, -225, 34, -120, 35], pitRow: [-185, -65], pitApron: 3.6, pitLanes: [0, 40], pitWall: 6.7,
+    pit: [11.7, -225, 34, -120, 35], pitRow: [-185, -65], pitApron: 3.6, pitLanes: [0, 40], pitWall: 6.7, crewShadow: 6,   // (crewShadow: the crews throw their shadows in the pit lane, among them; from the lap they stand behind the pit wall)
     maxRivals: 25,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the shortest circuit, its flying start's column (4/5 of a lap at most) would stand car on car with more (26 already do, the formula cars)
     sectors: %(sectors)s,   // the three sectors of the timing screens: the gravel right and the south straight, the hairpin and the link, the gravel straight and the finish straight
     alt: [90, 90],   // the start's and the finish's height above the sea (the start line on the lap: Copernicus DEM GLO-30, docs/proge/kildare-raziskava.md)

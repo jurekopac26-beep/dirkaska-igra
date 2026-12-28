@@ -806,6 +806,9 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
   // shaders know that there is snow (read at every draw, so it follows the season chosen in the menu)
   let kdTla = null, kdKoren = null;   // (kdKoren: the world's root, once its trees stand)
   const kdZima = { get value() { const U = kdTla && kdTla.userData; return U && U.snowMap && kdTla.map === U.snowMap ? 1 : 0; } };
+  // (the rain, 0..1: the shared cloud shadows fade as it comes, js/render.js; read from them)
+  const kdDez = { get value() { const c = kdOut && kdOut.dyn && kdOut.dyn.clouds; return c && c.k0 ? 1 - c.K.value / c.k0 : 0; } };
+  let kdOut = null;
   function kdSneg(m) {   // snow on what faces up: the roofs, the sills, the chimneys' tops (summer and autumn: as built)
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uKdZ = kdZima;
@@ -819,7 +822,27 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
   }
   // The ground fills most of the picture, and its six noises a pixel made a frame 40-48 % dearer (measured on LOW) than the shared
   // grass. The same noises, drawn once into one small picture of the land (2 m a texel, mirrored past its edges): r and g the two tones of
-  // kdTone, b the clumps, a the drifts of flowers (above the middle the daisies, below it the buttercups). One look-up instead of the six
+  // kdTone (g above the middle; below it the wet hollows, kdMokro), b the clumps, a the drifts of flowers (above the middle the daisies, below it the buttercups). One look-up instead of the six
+  // The wet hollows (docs/proge/kildare-raziskava.md: heavy till that drains badly, water standing in the hollows of the pasture): the
+  // heights' own grid (def.dem) against its mean within 48 m, wet from half a metre lower on, and the look's own damp patches (colMod,
+  // the rushes of js/world-realizem-bt.js stand in them). Behind the barriers only, from 1.5 m on: the lap's own lawn is drained.
+  // Where the ground is low is measured, how wet it is and the pools' outlines are assumed
+  let kdDolC = null;
+  function kdDol(x, z) {
+    const D = API.T.def.dem; if (!D || !D.b64) return 0;
+    if (!kdDolC || kdDolC.D !== D) {
+      const b = atob(D.b64), n = D.nx, m = D.nz, C = new Float32Array(n * m);
+      for (let j = 3; j < m - 3; j++) for (let i = 3; i < n - 3; i++) { let q = 0; for (let v = -3; v <= 3; v++) for (let u = -3; u <= 3; u++) q += b.charCodeAt((j + v) * n + i + u); C[j * n + i] = (q / 49 - b.charCodeAt(j * n + i)) * D.step; }
+      kdDolC = { D, C };
+    }
+    const u = (x - D.x0) / D.cell, v = (z - D.z0) / D.cell, i = Math.floor(u), j = Math.floor(v); if (i < 0 || j < 0 || i > D.nx - 2 || j > D.nz - 2) return 0;
+    const C = kdDolC.C, k = j * D.nx + i, a = u - i, c = v - j; return lerp(lerp(C[k], C[k + 1], a), lerp(C[k + D.nx], C[k + D.nx + 1], a), c);
+  }
+  function kdMokro(x, z) {
+    const w = Math.max(sstep(0.35, 0.95, kdDol(x, z)), 0.8 * sstep(0.62, 0.84, API.NR.n1(x * 1.1 + 140, z * 1.1 - 260))); if (w < 0.02) return 0;
+    const T = API.T, r = nrNear(x, z); if (!r || r.i < 0 || !T.br || !T.bl) return w;
+    return w * sstep(1.5, 5, Math.abs(r.lat) - (r.lat > 0 ? T.br : T.bl)[r.i]);
+  }
   const KD_NS = 512, KD_NM = 2;
   let kdNPix = null;
   function kdNoisePix() {
@@ -835,7 +858,8 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
     const a = grid(0.025, 0), b = grid(0.07, 13.1), c = grid(0.045, 57.3), e = grid(0.31, 3.7), f = grid(0.16, 21.7), h = grid(0.06, 81.3), d = new Uint8Array(KD_NS * KD_NS * 4);
     for (let k = 0; k < KD_NS * KD_NS; k++) {
       const t = clamp((f[k] - 0.5) / 0.22, 0, 1), dr = t * t * (3 - 2 * t);
-      d[k * 4] = (a[k] * 0.65 + b[k] * 0.35) * 255; d[k * 4 + 1] = c[k] * 255; d[k * 4 + 2] = e[k] * 255; d[k * 4 + 3] = 127.5 + (h[k] < 0.56 ? 127 : -127) * dr;
+      d[k * 4] = (a[k] * 0.65 + b[k] * 0.35) * 255; const wt = kdMokro((k % KD_NS + 0.5 - KD_NS / 2) * KD_NM, (Math.floor(k / KD_NS) + 0.5 - KD_NS / 2) * KD_NM);
+      d[k * 4 + 1] = 127.5 + (wt > 0 ? -127 * wt : 127 * sstep(0.62, 0.95, c[k])); d[k * 4 + 2] = e[k] * 255; d[k * 4 + 3] = 127.5 + (h[k] < 0.56 ? 127 : -127) * dr;
     }
     return kdNPix = d;
   }
@@ -844,7 +868,7 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
     t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true;
     return t;
   }
-  const KD_GLSL0 = `varying vec2 vKdW; varying float vKdD; uniform vec3 uKdAvg; uniform sampler2D uKdT, uKdN; uniform float uKdNat, uPat, uKdZ;`;
+  const KD_GLSL0 = `varying vec2 vKdW; varying float vKdD; uniform vec3 uKdAvg; uniform sampler2D uKdT, uKdN; uniform float uKdNat, uPat, uKdZ, uKdR;`;
   // (the material's own picture is looked up only where the ground is not all grass: the grass below has its own colour)
   const KD_MAPA = `if (gg < 1.0) {
             #ifdef USE_MAP
@@ -858,11 +882,17 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
           ${KD_MAPA}
           if (gg > 0.0) {
             vec4 nz = texture2D(uKdN, vKdW*${(1 / (KD_NS * KD_NM)).toFixed(8)}+0.5), tN = texture2D(uKdT, vKdW*${KD_GM.toFixed(3)});
-            gc *= mix(1.0, 0.84 + 0.3*nz.r, uPat); gc = mix(gc, gc*vec3(1.12,1.04,0.7), smoothstep(0.62,0.95,nz.g)*0.6*uPat);
+            gc *= mix(1.0, 0.84 + 0.3*nz.r, uPat); gc = mix(gc, gc*vec3(1.12,1.04,0.7), max(0.0, nz.g*2.0-1.0)*0.6*uPat);
             gc = mix(gc, mix(vec3(dot(gc, vec3(0.3,0.59,0.11))),gc,0.72)*vec3(1.04,0.96,0.86), uKdNat*gg);
             float bl = tN.r - ${M}, far = smoothstep(60.0, 170.0, vKdD), dr = nz.a*2.0 - 1.0;
             gc *= (1.0 + bl*1.3 + (nz.b-0.5)*0.3) * mix(vec3(0.93,0.99,1.1), vec3(1.07,1.02,0.84), clamp(0.5 + bl*1.8, 0.0, 1.0));
             gc = mix(gc, dr > 0.0 ? vec3(0.86,0.87,0.8) : vec3(0.88,0.74,0.16), tN.a * abs(dr) * (1.0-far) * 0.85);
+            float mo = clamp(1.0 - nz.g*2.0, 0.0, 1.0), wp = nz.b + bl*0.28 - mix(1.02 - 0.32*mo, 0.86 - 0.30*mo + 0.08*nz.r, uKdR);   // (wet ground: dark and olive in the hollows, small pools there; in the rain more of them, a few on the lawn too)
+            gc *= mix(vec3(1.0), vec3(0.60,0.60,0.54), max(mo, uKdR*0.2));
+            float vo = smoothstep(-0.02, 0.07, wp); gc = mix(gc, vec3(0.19,0.165,0.10), smoothstep(-0.14, 0.0, wp)*max(mo, uKdR*0.6)*0.6);
+            #ifdef USE_FOG
+              gc = mix(gc, fogColor*mix(0.55, 0.78, uKdR), vo*0.88);
+            #endif
             diffuseColor.rgb = mix(diffuseColor.rgb, gc, gg);
             #if NUM_DIR_LIGHTS > 0
               vec3 kdL = (vec4(directionalLights[0].direction, 0.0) * viewMatrix).xyz;
@@ -876,7 +906,7 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
     m.userData.grassLook = true;   // (the shared look leaves the material alone: its tones are repeated here)
     m.onBeforeCompile = (sh) => {
       if (kdKoren) kdKoren.traverse(o => { if (o.material === m) o.renderOrder = 1; });   // (the ground after everything else solid: a pixel of it under the road, a house or a crown is never worked out; the picture is the same)
-      sh.uniforms.uKdAvg = { value: new THREE.Vector3(avg[0], avg[1], avg[2]) }; sh.uniforms.uKdT = { value: t }; sh.uniforms.uKdNat = { value: nat }; sh.uniforms.uPat = kdPat; sh.uniforms.uKdZ = kdZima; sh.uniforms.uKdN = { value: tn };
+      sh.uniforms.uKdAvg = { value: new THREE.Vector3(avg[0], avg[1], avg[2]) }; sh.uniforms.uKdT = { value: t }; sh.uniforms.uKdNat = { value: nat }; sh.uniforms.uPat = kdPat; sh.uniforms.uKdZ = kdZima; sh.uniforms.uKdR = kdDez; sh.uniforms.uKdN = { value: tn };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vKdW; varying float vKdD;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvKdW = (modelMatrix * vec4(transformed, 1.0)).xz; vKdD = -mvPosition.z;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + KD_GLSL0).replace('#include <map_fragment>', '').replace('#include <color_fragment>', kdColor0(M))
@@ -1100,8 +1130,10 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
       let y, c;
       if (b < 0) { if (T.surface(T.query(x, z, ri, q), 'look') !== 2) continue; const u = o.vergeAt ? o.vergeAt(ri, sd, a) : -9; if (u < -8) { y = nrGround(x, z); c = nrGCol(x, z); } else { y = T.hy[ri] + u; c = VG; } }
       else { if (kdOnRace(x, z, 0.8) || nrLCf(x, z, 3) > 0.25 || ex(x, z)) continue; y = nrGround(x, z); c = nrGCol(x, z); }
-      const h = (b < 1.5 ? 0.15 + v * 0.1 + foot * 0.42 : 0.24 + v * 0.24) * (0.8 + crH(i, j, 74) * 0.5), t = 0.95 + crH(i, j, 75) * 0.2 + foot * 0.18;
-      L.push([crH(i, j, 78), x, y - 0.03, z, crH(i, j, 76) * 6.283, (0.36 + h * 0.8) * (0.85 + crH(i, j, 77) * 0.4), h, [c[0] * avg[0] * t, c[1] * avg[1] * t, c[2] * avg[2] * t]]);
+      const mo = b > 1.5 ? kdMokro(x, z) : 0, lo = mo > 0.3 && crH(i, j, 79) < 0.75 ? 1 : 0;   // (rushes in the wet hollows: darker, taller, narrower)
+      if (lo) c = [c[0] * 0.78, c[1] * 0.72, c[2] * 0.66];
+      const h = (1 + lo * 0.9) * (b < 1.5 ? 0.15 + v * 0.1 + foot * 0.42 : 0.24 + v * 0.24) * (0.8 + crH(i, j, 74) * 0.5), t = 0.95 + crH(i, j, 75) * 0.2 + foot * 0.18;
+      L.push([crH(i, j, 78), x, y - 0.03, z, crH(i, j, 76) * 6.283, (0.36 + h * (lo ? 0.35 : 0.8)) * (0.85 + crH(i, j, 77) * 0.4), h, [c[0] * avg[0] * t, c[1] * avg[1] * t, c[2] * avg[2] * t]]);
     }
     L.sort((a, b) => a[0] - b[0]); for (const [, x, y, z, r, s, h, c] of L) tu.add(x, y, z, r, s, h, c);
     const grp = new THREE.Group(); grp.name = 'kdTrava'; o.root.add(grp); tu.addTo(grp, false);
@@ -1137,6 +1169,7 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
     }
   }
   function kdExtra(o) {
+    kdOut = o.out;
     const T = API.T, st = { buildings: 0, garages: 0, tower: 0, bridge: 0, race: 0, prod: 0, pylons: 0, spans: 0, far: 0 };
     const gs = [new GB(true), new GB(true), new GB(true)], GS = (x, z) => gs[x < -180 ? 0 : x > 40 && z > -80 ? 2 : 1];   // (the houses in three meshes by place, the paddock, the pits, the car park: only the near one is drawn and throws a shadow)
     kdBuildings(o, st, GS); kdHall(GS(-67, -56), o.scen.get(-67, -56)); kdBridge(o, st); kdRace(o, st); kdShingle(o, st); kdPosts(o);

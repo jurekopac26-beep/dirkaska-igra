@@ -150,3 +150,14 @@ Tretja stopnica lestvice (#2308). Os, širina, višine, podlage, vožnja, ograje
 - **Vzrok:** senčilnik tal (`kdGround`). Tla so na telefonu večji del slike, na vsak piksel pa so se računali šest šumov, dve branji teksture in relief. Z izklopom tal se je pokazala skoraj vsa razlika do `main`; drevesa, žive meje in hiše so v šumu. V meritvi tretjega kroga (zgoraj) se to ni videlo, ker je bila primerjana z drugim krogom, ki je to že imel.
 - **Popravek, samo NIZKA:** isti šumi so enkrat vnaprej narisani v majhno sliko (512 × 512, 2 m na točko, `kdNoisePix`), drugega branja trave in ostrenja pod kotom (`anisotropy`) ni. Srednja in visoka stopnja imata senčilnik kot prej (visoka: vseh 8 primerjanih slik do piksla enakih).
 - **Čas sličice** (NIZKA, 844 × 390, stoječ avto, kamera za avtom, izmenično, mediana, programski izris): `main` → pred popravkom → zdaj v ms: 0 m 115,6 → 159,8 → 123,4 (+7 %); 550 m 146,6 → 215,8 → 157,3 (+7 %); 700 m 115,2 → 167,0 → 123,2 (+7 %); 900 m 121,4 → 170,9 → 127,7 (+5 %). Dež: +7, +6, +5, +7 %. Na pravem telefonu ni merjeno.
+
+### Četrti krog (28. 12. 2026): značaj kraja
+
+Četrta stopnica lestvice (#2308): slabo odcedna tla in spremenljivo oceansko vreme (`docs/proge/kildare-raziskava.md`, »Tla« in »Podnebje«). Os, širina, višine, vožnja, ograje in kamere so enaki; brez nove teksture, mreže in klica risanja.
+
+- **Vlažne kotanje** (`kdDol`, `kdMokro`): kjer je teren po višinah proge (`def.dem`) več kot 0,35 m nižji od povprečja okolice (7 × 7 celic, 48 m na vsako stran), je trava temnejša in bolj olivna, vmes so blato in luže z barvo neba. V suhem so luže majhne, v dežju večje, nekaj malih je takrat tudi na trati ob progi. Drugod sledijo istim vlažnim lisam kot ločje. Kotanje se začnejo 1,5 m za ograjo; v njih so šopi ločja višji in temnejši. Najbolj vidno levo pri 200, 470 in 950 m. **Lega kotanj je iz višinskega modela; kako mokre so in obrisi luž so domneva.** Barja ni.
+- **Sence oblakov** (`cloudTh` 0,08 → 0,2, privzeta vrednost igre): domneva po opisu podnebja.
+- Pozimi luž ni (sneg). Luže so samo videz, na vožnjo ne vplivajo.
+- `tools/kildare/build.py` je spet usklajen s `js/tracks/kildare.js` (`crewShadow`, `look`, `cloudTh`, `lawn`).
+- **Čas sličice** proti `main` 35b6786 (844 × 390, 13 mest, suho in dež, izmenično, mediana, programski izris): NIZKA −23 do −1 %, SREDNJA −15 do +8 %, VISOKA −12 do +10 %. Najpočasnejše je 1025 m: v ponovitvi z 21 krogi +10 % (VISOKA suho in dež, SREDNJA dež). Tretji krog je tam enako počasen (122,0 in 122,1 ms), četrti časa ne doda; velik del razlike so ekipe v boksih. Na pravem telefonu ni merjeno.
+- **Slike:** veja `slike/kildare-2712`, mapa `kildare-2812-znacaj`. Potreben golden: `kildare` (ni osvežen).
