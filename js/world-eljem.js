@@ -755,11 +755,15 @@
     }
 
     /* ---- the start: a banner over the road on two masts at the line (no words), flags along the walls; a banner at the finish too ---- */
+    const TB = World.table ? World.table.on(out, T, { at: vergeAt, ground: nrGround }) : null;   // (the frames over the road: js/world-table.js; null = the plain ones below)
     for (const s0 of [sStart, sFin]) {
       const [x, z, h, i] = atS(s0, 0), gy = T.hy[i], g = scen.get(x, z), span = Math.max(T.bl[i], T.br[i]) + 1.2, nx = T.nx[i], nz = T.nz[i];
-      for (const sd of [-1, 1]) box(g, x + nx * span * sd, gy - 0.3, z + nz * span * sd, 0.5, 7.6, 0.5, h, [0.6, 0.62, 0.66]);
-      box(g, x, gy + 6.2, z, 0.3, 1.3, span * 2 - 0.6, h, [0.78, 0.8, 0.86], [0.66, 0.15, 0.14]);
-      box(g, x, gy + 6.0, z, 0.32, 0.2, span * 2 - 0.4, h, [0.66, 0.15, 0.14]);
+      if (TB) TB.frame(s0 === sFin ? 1 : 0, i);
+      else {
+        for (const sd of [-1, 1]) box(g, x + nx * span * sd, gy - 0.3, z + nz * span * sd, 0.5, 7.6, 0.5, h, [0.6, 0.62, 0.66]);
+        box(g, x, gy + 6.2, z, 0.3, 1.3, span * 2 - 0.6, h, [0.78, 0.8, 0.86], [0.66, 0.15, 0.14]);
+        box(g, x, gy + 6.0, z, 0.32, 0.2, span * 2 - 0.4, h, [0.66, 0.15, 0.14]);
+      }
       exclPush(x, z, span + 4);
     }
     {
