@@ -69,7 +69,18 @@
   const MANG = [[0.17, 0.27, 0.11], [0.2, 0.3, 0.12], [0.15, 0.24, 0.1]], ROOT = [0.33, 0.3, 0.25];
 
   // a low crown: a flattened dome of 7 + 7 points round a top, smooth normals (42 triangles)
+  // within 90 m of the road (not on NIZKA) the dome is only the dark heart, and sprays of leaves lie over it like shingles, their tips hanging
   function crown(g, cx, cy, cz, r, ry, col, h) {
+    const near1 = vrNear(cx, cz), leafy = API.LOD.tier !== 0 && near1.i >= 0 && near1.dd < 90;
+    if (leafy) {
+      const n = near1.dd < 45 ? 34 : 18, big = near1.dd < 45 ? 1 : 1.3, un = [cx, cy - ry * 2, cz];
+      for (let k = 0; k < n; k++) {
+        const q = rpHash(h + 5 * k, 61), p = rpHash(h + 3 * k, 62), y = 1 - (k + 0.5) / n * 1.15, a = k * 2.39996 + rpHash(h, 63) * 6, s = Math.sqrt(1 - y * y), c = Math.cos(a), d = Math.sin(a), t0 = (q - 0.5) * 1.1, nx = c - d * t0, nz = d + c * t0;
+        const l = r * 0.42 * big * (0.75 + 0.5 * p), w = l * 0.3, X = cx + c * s * r * 0.68, Y = cy + y * ry * 0.86, Z = cz + d * s * r * 0.68, up = y > 0.5 ? 0.24 : 0.16, v = (0.82 + 0.45 * q) * (0.95 + 0.2 * y), nn = [c * 0.45, 0.8, d * 0.45], lt = sh(col, v), tp = [lt[0] * 1.3, lt[1] * 1.2, lt[2] * 1.15], dk = sh(lt, 0.65);
+        const at = (t, u, o) => [X + nx * l * t - nz * o, Y + u * l, Z + nz * l * t + nx * o], a0 = at(-0.1, 0, 0);
+        for (const e of [-1, 1]) { const a1 = at(0.5, up, w * (e * 0.55 + 0.45)), a2 = at(0.5, up, w * (e * 0.55 - 0.45)), a3 = at(e > 0 ? 1 : 0.86, up - 0.4, w * e * 0.95); g.triON(a0, a1, a2, nn, nn, nn, un, dk, lt, lt); g.triON(a1, a3, a2, nn, nn, nn, un, lt, tp, lt); } }
+      r *= 0.86; ry *= 0.86; col = sh(col, 0.55);
+    }
     const N = 7, top = [cx, cy + ry, cz], rows = [];
     for (let q = 0; q < 2; q++) {
       const a0 = rpHash(h, q) * 0.9, y = q ? cy - ry * 0.35 : cy + ry * 0.55, rr = r * (q ? 0.92 : 0.72), row = [];
@@ -112,7 +123,7 @@
       const x = x0 + i * S + (rpHash(i, j) - 0.5) * 1.5, z = z0 + j * S + (rpHash(j, i + 50) - 0.5) * 1.5, sd = sdist(x, z), cg = caGround(x, z);
       let y = isleY(x, z, sd); if (sd > 2 && cg > SEA + 0.3) y = lerp(y, Math.min(y, cg - 0.5), sstep(2, 7, sd));
       const nn = vrNear(x, z);
-      V.push([x, y, z]); D.push(sd); O.push(y > cg + 0.05 && !(nn.i >= 0 && nn.dd < 1.5));   // (not over the road's verge: the islet's tip meets the causeway)
+      V.push([x, y, z]); D.push(sd); O.push(y > cg + 0.05 && !(sd < 0 && cg > SEA) && !(nn.i >= 0 && nn.dd < 1.5));   // (not over the road's verge: the islet's tip meets the causeway; its skirt not over the game's own land)
       const t = sstep(0.5, 9, sd), m = rpHash(i + 9, j + 4);
       V[V.length - 1].c = sd < 0 ? MUDW : sd < 2 ? mix(MUDW, MUD, sd / 2) : mix(sh(MUD, 0.9 + 0.2 * m), sh(FLOOR, 0.85 + 0.3 * m), t);
     }
@@ -236,7 +247,7 @@
       const y0 = hi + 0.12, at = (u, v) => [b.x + c * u - s * v, b.z + s * u + c * v], rise = b.W * 0.09;
       box(g, b.x, lo - 0.4, b.z, b.L + 0.3, y0 - lo + 0.4, b.W + 0.3, b.ang, S_BASE, S_BASE, true);
       box(g, b.x, y0, b.z, b.L, S_H, b.W, b.ang, wall, wall, true);
-      gable(g, b.x, y0 + S_H, b.z, b.L + 0.8, b.W + 0.9, rise, b.ang, roof, wall);
+      gable(g, b.x, y0 + S_H, b.z, b.L + 0.8, b.W + 0.9, rise, b.ang, roof, wall); if (L.stavbe5) L.stavbe5.push({ x: b.x, z: b.z, L: b.L, W: b.W, ang: b.ang, y0, y1: y0 + S_H });
       if (vrDist(b.x, b.z) < 170) {   // (what the chase camera can see: the ribs of the sheet, the doors on the side towards the road, a door in the gable)
         const dv = (sd) => { const [x, z] = at(0, sd * (b.W / 2 + 4)); return vrDist(x, z); }, side = dv(1) < dv(-1) ? 1 : -1;
         const nd = Math.max(1, Math.floor(b.L / 9)), dw = 4.2, dh = 3.6;

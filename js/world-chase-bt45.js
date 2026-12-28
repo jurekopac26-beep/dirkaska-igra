@@ -89,6 +89,7 @@
         const r0 = R(), o = e0 + R() * (e1 - e0), [x, z] = at(i, sd, o, (R() - 0.5) * step);
         if (r0 > V.share) continue;
         const u = R(), sandy = R() < V.sandy && o > e1 - 2.2;
+        if (V.turf && !sandy) continue;   // (Lusail's artificial grass: no patches of another green in it, only the blown-in sand)
         const Pp = sandy ? P(R, V.sand, null, 0.5, 0.8)
           : u < 0.36 ? P(R, V.grassD, null, 0.8, 1.2) : u < 0.7 ? P(R, V.grass, null, 0.8, 1.2) : P(R, V.dry, null, 0.7, 1.0);
         if (sandy) st.pesek++;
@@ -104,15 +105,15 @@
   // (P with one pair: a and b the pair's two ends)
   const P2 = (R, ab, r0, r1) => P(R, ab, null, r0, r1);
 
-  /* ---- Lusail: the irrigated verge in the desert, the gravel plain and the sand past the fences ---- */
+  /* ---- Lusail: the artificial grass along the track in the desert, the gravel plain and the sand past the fences ---- */
   const LU = {
     grass: [[0.42, 0.6, 0.25], [0.46, 0.62, 0.27]], grassD: [[0.33, 0.52, 0.2], [0.36, 0.55, 0.21]], dry: [[0.56, 0.56, 0.34], [0.6, 0.58, 0.37]],
     sand: [[0.82, 0.74, 0.58], [0.86, 0.78, 0.62]], coast: [[0.46, 0.54, 0.28], [0.62, 0.6, 0.38]],
-    grav: [[0.6, 0.56, 0.5], [0.64, 0.6, 0.53]], gravD: [[0.5, 0.47, 0.42], [0.54, 0.5, 0.45]], drift: [[0.79, 0.71, 0.53], [0.83, 0.74, 0.56]],
+    grav: [[0.67, 0.62, 0.53], [0.7, 0.65, 0.55]], gravD: [[0.6, 0.55, 0.47], [0.63, 0.58, 0.49]], drift: [[0.77, 0.7, 0.54], [0.8, 0.72, 0.56]],
   };
   const LU_FAR = false;   // (the far band left out on Lusail: its busiest place had only ~10k vertices to spare under CLAUDE.md's 900k)
   const lusail = (ctx) => {
-    const v = verge(ctx, 45101, { step: 8, share: 0.3, sandy: 0.32, foot: 0.03, grass: LU.grass, grassD: LU.grassD, dry: LU.dry, sand: LU.sand, coast: LU.coast });
+    const v = verge(ctx, 45101, { turf: true, step: 8, share: 0.3, sandy: 0.32, foot: 0, grass: LU.grass, grassD: LU.grassD, dry: LU.dry, sand: LU.sand, coast: LU.coast });
     if (!v) return;
     const [st, badP] = v, { nrGround, nrLC, nrNear } = API, skipLC = (c) => c === 3;
     // past the fences to ~12 m (the builder's own verge runs 3.2 m past the fence): the gravel plain's patches and the sand's drifts; on the lawns the lawn's own patches
