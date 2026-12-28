@@ -357,8 +357,8 @@
       float bare = smoothstep(0.62, 0.84, n1) * (0.45 + 0.3 * su - 0.3 * gm.g) * gg, s = max(worn * 1.3, bare) + (nB.g - 0.5) * 0.7 * smoothstep(0.0, 0.3, worn + bare) - b1.g * 0.92 - 0.05 + (za - 0.3) * 0.3 + ${SO_ROB};
       float so = max(smoothstep(-0.08, 0.12, s), ut); s = max(s, ut * 0.35); vec3 cu = mix(vec3(1.0), vec3(1.6, 1.78, 2.2) * gm.b, ut);
       ${niz ? `cg = mix(cg, mix(vec3(0.36, 0.265, 0.175), vec3(0.66, 0.5, 0.345), clamp(b1.a * 0.7 + (nB.b - 0.5) * 0.6 + 0.1, 0.0, 1.0)) * cu * diffuse * (0.72 + 0.28 * smoothstep(0.0, 0.35, s)), so);` : `vec2 dX = dFdx(vSoW) * 0.476, dY = dFdy(vSoW) * 0.476;   // (the soil's own picture, looked up only where it shows)
-      if (so > 0.004) cg = mix(cg, SO_TG(uSoZ, vSoW * 0.476, dX, dY).rgb * vec3(1.42, 1.35, 1.17) * cu * diffuse * (0.84 + 0.32 * nB.b) * (0.72 + 0.28 * smoothstep(0.0, 0.35, s)), so);`}
-      float gz = smoothstep(0.3, 0.52, gm.r + (nB.r - 0.5) * 0.6 - b1.g * 0.16) * gg;
+      if (so > 0.03) cg = mix(cg, SO_TG(uSoZ, vSoW * 0.476, dX, dY).rgb * vec3(1.42, 1.35, 1.17) * cu * diffuse * (0.84 + 0.32 * nB.b) * (0.72 + 0.28 * smoothstep(0.0, 0.35, s)), so);`}
+      float gz = gm.r > 0.004 ? smoothstep(0.3, 0.52, gm.r + (nB.r - 0.5) * 0.6 - b1.g * 0.16) * gg : 0.0;
       diffuseColor.rgb = cg;
       if (gz > 0.004) {
         vec3 st = mix(vec3(0.2, 0.135, 0.08), vec3(0.47, 0.335, 0.195), clamp(b1.g * 0.55 + b1.b * 0.35 + (nB.b - 0.5) * 0.7 + (za - 0.3) * 0.25, 0.0, 1.0));
@@ -381,7 +381,7 @@
       sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '').replace('#include <common>', 'varying vec4 vSoK; varying float vSoU;\n#include <common>'); sh.uniforms.uSoD = { value: m.color };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', 'uniform vec3 uSoD; varying vec4 vSoK; varying float vSoU;\n#include <common>').replace('#include <project_vertex>', '#include <project_vertex>' + SO_TLAV(av)); soWorld(sh, SO_TLA(niz));
     };
-    m.customProgramCacheKey = () => niz ? 'soGround6n' : 'soGround6';
+    m.customProgramCacheKey = () => niz ? 'soGround6an' : 'soGround6a';
   }
   /* how worn the grass beside the road is at each sample, 0 to 1, [on the left, on the right]: inside the corners and where the cars run wide out of them */
   function soWear(T) {

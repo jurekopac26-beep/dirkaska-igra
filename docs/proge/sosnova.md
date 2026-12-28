@@ -233,3 +233,25 @@ Asfalt je na vseh stopnjah ena vnaprej narisana slika; na NIZKI je zato odpadlo 
 Šest izmeničnih zagonov, NIZKA po 9, SREDNJA po 7 in VISOKA po 5 sličic. Največji pribitek: NIZKA +7,0 % (700 m, dež), SREDNJA +6,0 % (700 m, dež), VISOKA +5,5 % (700 m, suho). Razlike nekaj odstotkov so v mejah šuma meritve.
 
 **Za skupne datoteke (peti krog):** nič novega; odprte točke prejšnjih krogov ostajajo.
+
+## Popis razlik, šesti krog: druga primerjava z resničnostjo (28. 12. 2026)
+
+Nov vir za barve: **Sentinel-2 L2A**, mediana 13 jasnih avgustovskih posnetkov iz let 2023–2025 (Contains modified Copernicus Sentinel data 2023–2025; piksel 10 m). Zelenost je NDVI (0,25 suha trava, 0,85 sočna, pod 0,25 brez rastlin). Cesta in asfalt po OSM in ortofotu sta iz mešanih pikslov odšteta.
+
+| Kaj | Prej (peti krog) | Izmerjeno | Zdaj |
+| --- | --- | --- | --- |
+| Trava v notranjosti kroga | slamnato rumena, v pasovih kosilnice | NDVI 0,5–0,8, pasov noben odprt vir ne pokaže | zelena, brez pasov |
+| Zunanja stran pri 800–960 m | enaka kot drugod | NDVI 0,28–0,4 | suha, slamnata |
+| Kmetijski travnik vzhodno od ograje | rumeni pasovi | NDVI okrog 0,79 | zelen, pasovi komaj vidni; bale ostajajo |
+| Dvorišče južno od proge, notranjost pri −130, −40 | trava | NDVI pod 0,2 | utrjena gola tla, brez šopov trave |
+| Notranjost zadnjega ovinka (1.500–1.600 m) | trava | rdeča odbojnost 0,25, NDVI 0,17 | svetla gola tla |
+| Strehe dvoran pri (−42, 85), (−44, 108) in (158, −86) | temne | odbojnost okrog 0,29–0,35 | svetle |
+| Streha pri (−92, 72) | siva | rdeča 0,105, modra 0,058 | temno rjava |
+
+**Domneve in neznano:** iz česa so gola tla, noben odprt vir ne pove; narisana so kot steptan prod v izmerjeni svetlosti (ublaženi na dvorišču, kjer jo dvigajo strehe in vozila). Pas med ciljno ravnino in boksi je ožji od piksla: tam je suha trava domneva. Barve so po razmerjih, ne po absolutni svetlosti, ker igra računa brez gama popravka.
+
+**Lege dreves (Meta in WRI) z enim stikalom.** `SO_KROSNJE` v `js/world-sosnova.js`: `true` riše po modelu višine krošenj; `false` ga ne bere nikjer v tej datoteki in postavi drevesa v celice, kjer ima ESA WorldCover 2021 drevesni pokrov, visoka 14 m (domneva). Brez Meta/WRI ostane pri 60, 700 in 1.400 m slika praktično ista, pri 1.120 m je gozdiček redkejši in drugače razporejen; izgubijo se izmerjene višine. **Stikalo ne odstrani** starejše rabe istega vira v `js/tracks/sosnova.js`, ki je že na `main`: z njim so bile krošnje odštete od višin (`SO_H`, teren) in dopolnjena raba tal. Za to bi bilo treba progo znova sestaviti, kar bi spremenilo višine.
+
+**Opaženo, ni narisano:** stavbe po OSM pri (−4, 168), (−4, 203), (−65, 177), (−64, 157), (−133, 153), (−111, 126), (64, 109), (82, 226), (56, −297) in (−107, −301), od 100 do 230 m od ceste; strnjen gozd dlje kot 130 m od ceste.
+
+<!-- MERITVE6 -->
