@@ -28,6 +28,7 @@
   // the pieces (at most `step` metres) of a polyline [x, z, ...] off the road: nrNear's distance beyond the barrier at least `dd` (the tracks' own rule)
   // and nothing of a segment that would stand on the road's other carriageway (naC: the track's out.naCesti, set by addRZ; Luanda's)
   let naC = null;
+  World.api.sync.push(() => { naC = null; });   // (the last build's holds that whole world)
   function pieces(fl, step, dd, fn) {
     for (let q = 0; q + 3 < fl.length; q += 2) {
       const ax = fl[q], az = fl[q + 1], bx = fl[q + 2], bz = fl[q + 3], L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(L / step));
