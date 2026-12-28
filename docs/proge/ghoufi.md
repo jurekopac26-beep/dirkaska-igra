@@ -155,4 +155,4 @@ Na telefonu ni merjeno.
 | 1560 m | 1,04 / 1,02 | 0,92 / 0,90 | 0,87 / 0,94 |
 | 2600 m | 1,11 / 1,06 | 0,98 / 1,00 | 0,96 / 0,99 |
 
-Šum je 3–5 %. Pri 2600 m na NIZKI je bilo razmerje pred popravkom enako (44 parov: suho prej 1,14, zdaj 1,13; dež prej 1,08, zdaj 1,03). Na telefonu ni merjeno.
+Šum je 3–5 %. Ponovitev pri 460 m na NIZKI, sam, 2 × 200 parov: suho 1,06 in 1,09, dež 1,05 in 1,06; suho je torej tik ob cilju 1,08. Pri 2600 m na NIZKI je bilo razmerje pred popravkom enako (44 parov: suho prej 1,14, zdaj 1,13; dež prej 1,08, zdaj 1,03). Na telefonu ni merjeno.
