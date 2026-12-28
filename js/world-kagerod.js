@@ -666,13 +666,14 @@
       let sm = null;
       out.root.traverse(o => { if (!o.userData.stranska) return; if (!sm) { sm = o.material.clone(); sm.map = tex.makadam; sm.transparent = true; sm.depthWrite = false; const rag = API.rbLook.kagerod.ragged; if (rag) rag(sm, KGS === 'winter', false); }   // (as dig below: from js/world-kagerod-obcestje.js, not there in a world built without it)
         // (five points across a strip, js/world-cesta.js asfalt: its two outer ones see-through and broken up by noise, as the other ways by the track; it was cut off as with a knife. Drawn before the run-offs' gravel, -1, which lies over it)
-        o.material = sm; o.renderOrder = -2; o.userData.rob = 1; const g = o.geometry, c = g.attributes.color, s = c.itemSize, five = c.count % 5 === 0, a = new Float32Array(c.count * 4);
+        o.material = sm; o.renderOrder = -2; const g = o.geometry, c = g.attributes.color, s = c.itemSize, five = c.count % 5 === 0, a = new Float32Array(c.count * 4);
         for (let v = 0; v < c.count; v++) { for (let k = 0; k < 3; k++) a[4 * v + k] = c.array[s * v + k] * [0.5, 0.56, 0.62][k]; a[4 * v + 3] = five && (v % 5 === 0 || v % 5 === 4) ? 0 : 1; }
         g.setAttribute('color', new THREE.BufferAttribute(a, 4)); });
       out.season = KGS; out.paintFor = (s) => (s === 'winter' ? 'winter' : 'summer');   // (built again when the winter comes or goes: render.js worldStale)
       kgApron(out);
       kgBeds(out);
       if (KGS === 'winter') { kgWinterAfter(out, tex); kgDrifts(out, tex); out.noBloom = true; }   // (noBloom: no flowers among world.js's roadside clumps, verge)
+      out.root.traverse(o => { if (o.userData.stranska) o.userData.rob = 1; });   // (rob: the wheels stand on the strips, js/vzmetenje.js; only after kgWinterAfter, which whitens and sinks every layer so marked)
       kgNoMow(out); kgGrass(out);
       kgFoot(out);
       if (API.rbLook.kagerod.dig) API.rbLook.kagerod.dig(out);   // (the underpass's cuttings: js/world-kagerod-obcestje.js)
