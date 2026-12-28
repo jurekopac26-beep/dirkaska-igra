@@ -253,16 +253,23 @@ Veja `proge/savusavu-videz7-2712`. Pregled vse proge na 140 m, v suhem in dežju
   | **najslabše od 41** | +2 % (700 m) | 0 % (2540 m) | +1 % (2540 m) | +3 % (340 m) | +5 % (2740 m) | +3 % (2340 m) |
   | **povprečje 41** | −11 % | −12 % | −14 % | −14 % | −10 % | −11 % |
 
-- **S cenejšimi sencami** (privzeto na telefonu; 41 mest, 3 krogi) je povprečje −8 %, −4 %, −8 %, −7 %, −6 %, −6 % (stolpci kot zgoraj). Sedem mest, ki so bila pri +8 % ali več, je bilo merjenih znova; razlike so bile šum, najvišja ponovljena vrednost je +8 % (640 m, VISOKA suho):
+- **S cenejšimi sencami** (privzeto na telefonu; 41 mest, 3 krogi) je povprečje −8 %, −4 %, −8 %, −7 %, −6 %, −6 % (stolpci kot zgoraj). Vse meritve z +8 % ali več so bile ponovljene; velike razlike so bile šum, najvišja ponovljena vrednost je +8 % (640 m, VISOKA suho):
 
   | Cenejše sence (stopnja, vreme) | Mesto | 3 krogi | ponovitev, 9 krogov |
   |---|---|---|---|
-  | VISOKA dež | 740 m | +19 % | +5 % |
+  | VISOKA dež | 740 m | +19 % | +5 % in +2 % |
+  | VISOKA dež | 1840 m | +14 % | −11 % |
   | VISOKA dež | 240 m | +12 % | −1 % |
+  | VISOKA dež | 2340 m | +11 % | 0 % |
+  | VISOKA dež | 140 m | +8 % | +1 % |
+  | VISOKA dež | 840 m | +8 % | 0 % |
   | VISOKA dež | 2740 m | +8 % | −1 % |
   | VISOKA suho | 700 m | +10 % | +7 % |
+  | VISOKA suho | 760 m | +10 % | −3 % in +2 % |
+  | VISOKA suho | 780 m | +9 % | −1 % |
   | SREDNJA dež | 240 m | +10 % | −3 % |
   | SREDNJA suho | 2640 m | +8 % | −4 % |
   | NIZKA dež | 40 m | +8 % | −7 % |
-- **Obremenitev** (`tests/browser/perf.test.mjs`): 162 klicev (največ 180), 548 tisoč oglišč (največ 632).
+- **Preverjanje** proti novemu `main` 88f00787 (table ob startu, kontrolnih točkah in cilju) na 6 mestih, suho, 5 krogov: VISOKA od −19 do 0 %, NIZKA od −21 do +1 %.
+- **Obremenitev** (`tests/browser/perf.test.mjs`): 161 klicev (največ 176), 545 tisoč oglišč (največ 617).
 - **Slike** (`main` levo, zdaj desno; suho in dež): veja `slike/savusavu-2712`, mapa `krog7`.
