@@ -140,7 +140,7 @@
     for (let i = 0, j = 0; i < src.length; i += 3, j++) {
       const a = src[i] / l[0], b = src[i + 1] / l[1], c = src[i + 2] / l[2], s = (a + b + c) / 3;
       if (Math.floor(u[j * 2] * 4) + 4 * Math.floor(u[j * 2 + 1] * 4) === 10 || Math.max(a, b, c) - Math.min(a, b, c) > 0.06 * s) { const r = src[i] * k[0], g = src[i + 1] * k[1], m = src[i + 2] * k[2], w = sv(r, g, m); dst[i] = (r + w * 1.08) / 2; dst[i + 1] = (g + w) / 2; dst[i + 2] = (m + w * 0.92) / 2; continue; }   // (lubje, brez snega)
-      if (gol) { const w = 0.54 * (0.55 + 0.45 * Math.min(1.1, s)); dst[i] = w; dst[i + 1] = w; dst[i + 2] = w; continue; }
+      if (gol) { const w = 0.42 * (0.55 + 0.45 * Math.min(1.1, s)); dst[i] = w; dst[i + 1] = w; dst[i + 2] = w; continue; }
       const t = Math.min(1, Math.max(0, n[i + 1] * 1.3 + 0.15)) * Math.min(1, Math.max(0, (s - 0.45) * 2)) * kol * (0.35 + 0.65 * API.crH(j >> 2, 11, V.g.p.length));
       for (let f = 0; f < 3; f++) dst[i + f] = (I[f] + (SNEG[f] - I[f]) * t) * (s + (1 - s) * 0.5 * t);
     }
