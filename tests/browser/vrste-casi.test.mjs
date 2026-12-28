@@ -34,6 +34,9 @@ try {
       return { progs: I.programs.filter(p => p.cacheKey.includes('vrSencaPike')).length, px: df(a, b), same: df(a, c) }; });
     T.check(id + ': the light through the new crowns: one shadow program for all, the picture without it the same again', pk.progs === 1 && pk.same === 0, JSON.stringify(pk)); lit = Math.max(lit, pk.px);
     const list = (a, f) => a.filter(f).map(q => `${q.v} ${[...q.near, ...(q.trunk || [])].map(x => x.toFixed(2)).join('/')}`).join(', '), tint = (c, lo, hi) => c[0] / c[1] > hi || c[2] / c[1] > hi || c[0] / c[1] < lo;
+    // (a birch's bark is white and its leaves green, also where the old bark had a green tint: Spa)
+    const br = list(r.summer, q => q.v === 'breza' && (q.near[2] > 0.65 * q.near[1] || !q.trunk || q.trunk[0] + q.trunk[1] + q.trunk[2] < 0.3));
+    T.check(id + ': summer, birches green with a white trunk', !br, br);
     const w = list(r.winter, q => Math.max(...q.near) > 1.1 || tint(q.near, 0.75, 1.1)), red = (c) => Math.max(c[0], c[2]) / c[1],
       // (a trunk may be as red as in summer: the bark of a Scots pine is orange)
       trunks = (a, hi) => list(a.filter((q, i) => q.trunk && red(q.trunk) > Math.max(hi, 1.1 * red(r.summer[i].trunk))), () => true), wt = trunks(r.winter, 1.6), at = trunks(r.autumn, 2.2);

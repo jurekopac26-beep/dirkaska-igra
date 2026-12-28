@@ -154,18 +154,18 @@
  "world": {
   "spa": {
    "meshes": 1319,
-   "verts": 1334903,
+   "verts": 1335059,
    "instances": 43205,
    "props": 104,
    "crowd": 393,
-   "world": "9aa8f63d",
+   "world": "2c66322e",
    "propsHash": "43887e4e",
    "floor": "3440f2a7/14000",
    "groups": {
-    "-:MeshLambertMaterial": "f289384e",
+    "-:MeshLambertMaterial": "e17459b6",
     "-:MeshBasicMaterial": "9b18d068",
     "rob:MeshLambertMaterial": "e55f9768",
-    "-:MeshPhongMaterial": "eceaa6a7",
+    "-:MeshPhongMaterial": "e212a5ca",
     "crowd:MeshLambertMaterial": "ab49c50",
     "flags:MeshLambertMaterial": "e4dbbacd",
     "ao:MeshBasicMaterial": "9a873f3c",

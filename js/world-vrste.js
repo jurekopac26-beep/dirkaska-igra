@@ -110,17 +110,18 @@
 
   /* ---------------- 2. katera vrsta je to ---------------- */
   const sredina = (q) => q.sort((x, y) => x - y)[q.length >> 1];
-  function mere(ic) {   // višina, doseg in začetek krošnje stare oblike, barva lista in lubja (zeleno = list), srednja velikost primerkov
+  // (belo, samo breza: belo lubje je ponekod zelenkasto obarvano, v Spa; modrikasto svetlo oglišče je zato lubje, drugod pa so taki listi)
+  function mere(ic, belo) {   // višina, doseg in začetek krošnje stare oblike, barva lista in lubja (zeleno = list), srednja velikost primerkov
     const P = ic.base.attributes.position, C = ic.base.attributes.color, sx = [], sy = [], l = [0, 0, 0], d = [0, 0, 0]; if (!P || !C) return null;
     for (const L of ic.map.values()) for (let i = 0; i < L.length; i += 9) { sx.push(L[i + 4]); sy.push(L[i + 5]); } if (!sx.length) return null;
     let H = 0, R = 0, nl = 0, nd = 0, foot = 1e9;
     for (let i = 0; i < P.count; i++) {
       const y = P.getY(i), r = C.getX(i), g = C.getY(i), q = C.getZ(i); H = Math.max(H, y); R = Math.max(R, Math.hypot(P.getX(i), P.getZ(i)));
-      if (g > r) { l[0] += r; l[1] += g; l[2] += q; nl++; foot = Math.min(foot, y); } else { d[0] += r; d[1] += g; d[2] += q; nd++; }
+      if (g > r && !(belo && q > r && q > g * 0.8)) { l[0] += r; l[1] += g; l[2] += q; nl++; foot = Math.min(foot, y); } else { d[0] += r; d[1] += g; d[2] += q; nd++; }
     }
     if (H <= 0) return null; if (!nl) foot = 0.2 * H; foot = Math.max(0, foot);
     const my = sredina(sy); return { sig: 'f' + (ic.base.index ? ic.base.index.count : P.count) / 3 + 'v' + P.count, H, R, asp: sredina(sx) / my, h: H * my, foot, delez: nl / P.count,
-      list: nl ? l.map(q => q / nl) : d.map(q => q / nd), lub: nl && nd ? d.map(q => q / nd) : [0.3, 0.24, 0.18] };
+      list: nl ? l.map(q => q / nl) : d.map(q => q / nd), lub: nl && nd ? [belo ? Math.max(d[0], d[1]) : d[0], d[1], d[2]].map(q => q / nd) : [0.3, 0.24, 0.18] };
   }
   // (število oglišč se med brskalniki loči za kako oglišče: združena so po zaokroženih legah, te pa po Math.sin; zato šteje tudi zapis z istimi trikotniki in do 3 % drugačnim številom oglišč)
   function zapis(o, sig) {
@@ -207,7 +208,7 @@
   const PERNATE = { palma: 1, datlja: 1, pahljaca: 1, praprot: 1, banana: 1, agava: 1, aloja: 1 };   // (listi v zvezdi: obris po višinah bi bil packa, zato meče senco stara oblika)
   function za(ic) {
     const T = API.T, def = T && T.def; if (brez() || !def || !World.rastje || !World.rastje.nova(def) || ic.constructor !== API.IChunks || ic.mat.map || ic.mat.transparent || !ic.mat.color) return null;
-    const m = mere(ic), v = m && (ic.vrsta || vrsta(def.id, m)); if (m && !ic.vrsta) popis.push({ znak: m.sig, vrsta: v, h: m.h, a: m.R * m.asp / m.H, H: m.H, R: m.R, foot: m.foot, delez: m.delez, list: m.list }); if (!v) return null;
+    let m = mere(ic); const v = m && (ic.vrsta || vrsta(def.id, m)); if (m && !ic.vrsta) popis.push({ znak: m.sig, vrsta: v, h: m.h, a: m.R * m.asp / m.H, H: m.H, R: m.R, foot: m.foot, delez: m.delez, list: m.list }); if (!v) return null; if (v === 'breza') m = mere(ic, true);
     if (v === 'macesen') { m.R = Math.max(m.R, 0.17 * m.H / m.asp); const e = sivina(m.list); m.list = m.list.map(q => (q + (e - q) * 0.3) * 0.8); }   // (stari macesni so vitki koli: krošnja vsaj tretjina višine; polna krošnja v njihovi barvi bi bila kričeča)
     if (ZASNEZENE[v]) { m.list = [0.5, 0.56, 0.55]; m.lub = [0.31, 0.25, 0.2]; }
     if (!S) S = { ics: [], bliz: { value: new THREE.Vector4(0, 0, 0, 0) }, wind: { value: 0 }, tier: API.LOD.tier, R: 0, px: 1e9, pz: 1e9 };
