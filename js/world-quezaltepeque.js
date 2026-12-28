@@ -461,7 +461,7 @@
     st.scrub = 0;
     for (const key of cells.keys()) {
       const [a, b] = cellOf(key), Q = [[a, b], [a, b + 1], [a + 1, b + 1], [a + 1, b]], N = Q.map((q) => node(q[0], q[1])), F = N.find((q) => q[3]); if (!F) continue;
-      const pk = Math.floor(N[0][0] / 160) + ',' + Math.floor(N[0][2] / 160); let g = parts.get(pk); if (!g) parts.set(pk, g = { p: [], n: [], c: [], u: [], i: [], at: new Map() });
+      const pk = Math.floor(N[0][0] / 80) + ',' + Math.floor(N[0][2] / 80); let g = parts.get(pk); if (!g) parts.set(pk, g = { p: [], n: [], c: [], u: [], i: [], at: new Map() });
       const I = N.map((v, k) => {
         const id = Q[k][0] * KEY + Q[k][1]; let i = g.at.get(id); if (i !== undefined) return i;
         g.at.set(id, i = g.p.length / 3); const c = (v[3] || F[3])[4];
@@ -559,7 +559,7 @@
     (LK.samo ? LK.samo() : []).forEach(([x, z], k) => { const n = nrNear(x, z); list.push({ x, z, y: nrGround(x, z), h: 6, r: 2.3, sh: k % 2 ? 2 : 0, dd: n.i < 0 ? 64 : n.dd, m: 5, a: 9001 + k, b: 77, e: true }); });
     return { list, cov };
   }
-  /* the trees in two meshes to a square of 160 m. The foliage: a body of leaves (an uneven dome with qzLeafTex's picture, light on top, dark and
+  /* the trees in two meshes to a square of 80 m (as the scrub: less of what is out of view is drawn than with 160 m). The foliage: a body of leaves (an uneven dome with qzLeafTex's picture, light on top, dark and
      ragged at its lower rim) and on it bunches of leaves of uneven size, light in the middle, darker at their ragged rims. The wood, at the thickets'
      edges by the road: the trunk, the branches out into the crown. The trees inside the thickets and away from the road show only their tops: no wood,
      fewer bunches, the crown down into the shrubs.
@@ -616,7 +616,7 @@
       }
     };
     for (const t of tr.list) {
-      const key = Math.floor(t.x / 160) + ',' + Math.floor(t.z / 160); let g = parts.get(key); if (!g) parts.set(key, g = { W: { p: [], n: [], c: [], i: [] }, L: { p: [], n: [], c: [], u: [], i: [] } });
+      const key = Math.floor(t.x / 80) + ',' + Math.floor(t.z / 80); let g = parts.get(key); if (!g) parts.set(key, g = { W: { p: [], n: [], c: [], i: [] }, L: { p: [], n: [], c: [], u: [], i: [] } });
       const { a, b, x, y, z, h, r } = t, H = (k) => hash3(a, b, k), lod = t.e && t.dd < 22 ? 0 : t.dd < 26 ? 1 : t.dd < 45 ? 2 : 3, rot = H(71) * TAU, cr = Math.cos(rot), sr = Math.sin(rot), gol = qzGol(H(78)), al = gol && lod < 2 ? 0.66 : 1, leaf = qzSuh(LF[Math.floor(H(72) * LF.length)], H(78)), sh = 0.88 + 0.22 * H(73), bark = BK[Math.floor(H(74) * BK.length)];
       const K = QZ_KR[t.sh], two = K.b.length > 1, tw = 0.017 * h + 0.04, F = [x + (H(76) - 0.5) * 0.12 * h, y + lerp(0.26, 0.4, H(75)) * h, z + (H(77) - 0.5) * 0.12 * h]; let id = 80;
       if (!lod) limb(g.W, [x, y - 0.4, z], F, tw * 1.3, tw * 0.85, 4, bark);
