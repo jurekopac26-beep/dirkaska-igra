@@ -228,44 +228,11 @@
   // The ground's material: the vertex colours are the soil's own tone, the shader adds what is seen from close by: crumbs, stones, dry grass, the furrows and the
   // balks of the parcels (P the parcels' table 32 x 32, uEjR their direction and size). aMix: field, dry grass, stones, the dust beside the asphalt
   // uSen, uSenR: the soft shade at the foot of the houses and under the crowns (ejSenca), its place on the ground [x0, z0, 1 / width, 1 / depth]
-  function ejTlaMat(tex, par, smer, uSen, uSenR) {
+  // What changes slowly (the large blotches, the dust) is worked out once at the vertices when the track is built (dodajMesaj), the grain is read once a pixel, the parcels
+  // and the shade only where there are any; polno (not on the lowest tier): the blotches once more a pixel on the fields, so that the furrows wander (28. 12. 2026)
+  function ejTlaMat(tex, par, smer, uSen, uSenR, polno) {
     const m = new THREE.MeshLambertMaterial({ vertexColors: true });
-    m.customProgramCacheKey = () => 'ejTla';
-    m.onBeforeCompile = (sh) => {
-      sh.uniforms.uEjT = { value: tex }; sh.uniforms.uEjP = { value: par }; sh.uniforms.uEjR = { value: smer }; sh.uniforms.uEjS = uSen; sh.uniforms.uEjSr = uSenR;
-      sh.vertexShader = 'attribute vec4 aMix; varying vec4 vMix; varying vec3 vEj;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vMix = aMix; vEj = vec3(position.xz, -mvPosition.z);');
-      sh.fragmentShader = 'uniform sampler2D uEjT, uEjP, uEjS; uniform vec4 uEjR, uEjSr; varying vec4 vMix; varying vec3 vEj;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-  {
-    vec2 eW = vEj.xy; vec4 eA = texture2D(uEjT, eW * 0.125), eB = texture2D(uEjT, eW.yx * 0.0213 + 0.37);
-    float eFar = smoothstep(30.0, 110.0, vEj.z);
-    vec2 eQ = vec2(dot(eW, uEjR.xy), dot(eW, vec2(-uEjR.y, uEjR.x)));
-    float eRow = floor(eQ.y / uEjR.w); eQ.x += uEjR.z * fract(eRow * 0.382);
-    vec2 eI = floor(eQ / uEjR.zw), eF = eQ - eI * uEjR.zw; vec4 eP = texture2D(uEjP, (mod(eI, 32.0) + 0.5) / 32.0);
-    vec2 eE = min(eF, uEjR.zw - eF); float eBd = 1.0 - smoothstep(0.7, 1.9, min(eE.x, eE.y) + (eA.r - 0.5) * 1.6);
-    float eFl = smoothstep(0.35, 0.65, vMix.x + (eB.r - 0.5) * 0.5), eTi = eFl * eP.r * (1.0 - eBd);
-    vec3 c = diffuseColor.rgb;
-    c = mix(c, c * mix(vec3(1.0), vec3(0.79, 0.765, 0.765), eP.r) * (0.88 + 0.24 * eP.b), eFl * (1.0 - eBd));
-    c *= (1.0 + (eA.r - 0.5) * 0.52 * (1.0 - 0.6 * eFar)) * (1.0 + (eB.r - 0.5) * mix(0.42, 0.14, max(eFl, eFar * 0.5)));
-    float eV = mix(eF.y, eF.x, step(0.5, eP.g)) + (eB.r - 0.5) * 0.45 + (eA.r - 0.5) * 0.14;
-    c *= 1.0 + eTi * ((1.0 - smoothstep(25.0, 75.0, vEj.z)) * (cos(eV * 8.976) * 0.5 - 0.05) * 0.3 + cos(eV * 0.8976) * 0.05);
-    float eG = smoothstep(0.45, 0.75, vMix.y + eFl * eP.a * 0.35 + eBd * eFl * 0.6 + (eB.r - 0.5) * 1.1);
-    c = mix(c, vec3(0.56, 0.51, 0.38) * (0.5 + 0.8 * eA.b), eG * smoothstep(0.12, 0.35, eA.b) * 0.85);
-    float eS = smoothstep(0.96 - vMix.z, 1.04 - vMix.z, eA.a) * step(0.02, eA.a);
-    c = mix(c, vec3(0.64, 0.59, 0.56) * (0.42 + 0.88 * eA.g), eS * (1.0 - eFar));
-    c = mix(c, vec3(0.67, 0.595, 0.52) * (0.8 + 0.4 * eA.r), vMix.w * 0.5);
-    float eO = texture2D(uEjS, (eW - uEjSr.xy) * uEjSr.zw).r;
-    c *= vec3(1.0) - eO * (0.8 + 0.4 * eA.r) * vec3(0.6, 0.63, 0.65);
-    diffuseColor.rgb = c;
-  }`);
-    };
-    return m;
-  }
-
-  // The same ground for the lowest detail tier (28. 12. 2026): what changes slowly (the large blotches, the dust) is worked out once at the vertices when the
-  // track is built (dodajMesaj), the grain is read once a pixel, the parcels and the shade only where there are any
-  function ejTlaMatN(tex, par, smer, uSen, uSenR) {
-    const m = new THREE.MeshLambertMaterial({ vertexColors: true });
-    m.customProgramCacheKey = () => 'ejTlaN';
+    m.customProgramCacheKey = () => 'ejTla' + (polno ? 1 : 0);
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uEjT = { value: tex }; sh.uniforms.uEjP = { value: par }; sh.uniforms.uEjR = { value: smer }; sh.uniforms.uEjS = uSen; sh.uniforms.uEjSr = uSenR;
       sh.vertexShader = 'attribute vec4 aMix; uniform vec4 uEjR, uEjSr; varying vec4 vEjA, vEjB, vEjQ;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
@@ -280,10 +247,10 @@
     vec4 eA = texture2D(uEjT, vEjA.xy); float eH = eA.r - 0.5, eG = vEjB.y; vec3 c = diffuseColor.rgb * (1.0 + eH * vEjQ.z);
     if (vEjB.x > 0.01) {
       vec2 eQ = vEjQ.xy; float eRow = floor(eQ.y / uEjR.w); eQ.x += uEjR.z * fract(eRow * 0.382);
-      vec2 eI = floor(eQ / uEjR.zw), eF = eQ - eI * uEjR.zw; vec4 eP = texture2D(uEjP, (mod(eI, 32.0) + 0.5) / 32.0);
+      vec2 eI = floor(eQ / uEjR.zw), eF = eQ - eI * uEjR.zw; vec4 eP = texture2D(uEjP, (mod(eI, 32.0) + 0.5) / 32.0); float eB = ${polno ? 'texture2D(uEjT, vEjA.yx * 0.1704 + 0.37).r - 0.5' : '0.0'};
       vec2 eE = min(eF, uEjR.zw - eF); float eBd = 1.0 - clamp((min(eE.x, eE.y) + eH * 1.6 - 0.7) * 0.83, 0.0, 1.0), eK = vEjB.x * (1.0 - eBd);
-      c *= mix(vec3(1.0), mix(vec3(1.0), vec3(0.79, 0.765, 0.765), eP.r) * (0.88 + 0.24 * eP.b), eK);
-      c *= 1.0 + eK * eP.r * vEjB.w * (cos((mix(eF.y, eF.x, eP.g) + eH * 0.3) * 8.976) * 0.5 - 0.05) * 0.3;
+      c *= mix(vec3(1.0), mix(vec3(1.0), vec3(0.79, 0.765, 0.765), eP.r) * (0.88 + 0.24 * eP.b), eK) * (1.0 + eB * 0.2);
+      c *= 1.0 + eK * eP.r * vEjB.w * (cos((mix(eF.y, eF.x, eP.g) + eH * 0.3 + eB * 0.45) * 8.976) * 0.5 - 0.05) * 0.3;
       eG += vEjB.x * (eP.a * 0.35 + eBd * 0.6);
     }
     c = mix(c, vec3(0.56, 0.51, 0.38) * (0.5 + 0.8 * eA.b), clamp((eG - 0.45) * 3.33, 0.0, 1.0) * clamp((eA.b - 0.12) * 4.35, 0.0, 1.0) * 0.85 * vEjQ.w);
@@ -365,7 +332,7 @@
     if (!def.dem) { def.dem = LD.dem; def.lc = LD.lc; }   // (nrPrep reads the corridor's terrain and land cover from the track)
     const root = new THREE.Group(); scene.add(root);
     const out = { root, dyn: {}, groundH: nrGround, camFloor: nrGround, props: [], farClip: true, ownTex: [], noSnow: true };   // (noSnow: El Jem's winter is mild and dry, some 10-11 °C in January, snow unheard of: winter brings rain, render.js snowy)
-    const nizka = !!(API.LOD && API.LOD.tier === 0), ownTex = (t) => { if (nizka) { t.anisotropy = 1; if (t.minFilter === THREE.LinearMipmapLinearFilter) t.minFilter = THREE.LinearMipmapNearestFilter; } out.ownTex.push(t); return t; };   // (the lowest tier: plain filtering, 28. 12. 2026)
+    const nizka = !!(API.LOD && API.LOD.tier === 0), visoka = !(API.LOD && API.LOD.tier < 2), ownTex = (t) => { t.anisotropy = 1; if (!visoka) { if (t.minFilter === THREE.LinearMipmapLinearFilter) t.minFilter = THREE.LinearMipmapNearestFilter; } out.ownTex.push(t); return t; };   // (plain filtering, below the highest tier the nearest mipmap: 28. 12. 2026)
     const dS = (s) => s - sStart, sAt = (d) => clamp(sStart + d, 0, L - 0.01), dFin = sFin - sStart;   // (an open road: no wrapping)
     nrPrep();
     const P = API.NR, G = P.G;
@@ -429,16 +396,16 @@
       if (dd < 4) { const t = sstep(4, 0.5, dd); r = lerp(r, 0.79, t); g = lerp(g, 0.685, t); b = lerp(b, 0.55, t); }
       o[0] = r * 0.82; o[1] = g * 0.825; o[2] = b * 0.9; return o; };   // (the day's light here is warm and above one: held back, so that the soil comes out as on the photographs)
     const uSen = { value: null }, uSenR = { value: new THREE.Vector4(0, 0, 1, 1) }, senLiki = [], senKrogi = [];   // (the shade at the foot of what stands on the ground: filled as it is built, drawn before the ground)
-    const tlaT = ownTex(ejTla()), gMat = (nizka ? ejTlaMatN : ejTlaMat)(tlaT, PAR.tex, PAR.smer, uSen, uSenR);
+    const tlaT = ownTex(ejTla()), gMat = ejTlaMat(tlaT, PAR.tex, PAR.smer, uSen, uSenR, !nizka); if (visoka) tlaT.anisotropy = 2;
     // the shader's mix at a place: dd metres beyond the barrier, e metres from the asphalt's edge
     const mesaj = (x, z, dd, e) => { const me = mesto(x, z), fo = nrLCf(x, z, 1), n = P.n2(x, z), pr = 1 - sstep(1, 9, dd); return [(1 - me) * sstep(1.5, 7, dd) * (1 - fo * 0.6), lerp(0.16 + 0.5 * n + pr * 0.16, 0.04 + 0.26 * n, me), clamp(0.2 + 0.22 * P.n4(x, z) + pr * 0.22 + me * 0.1 + sstep(3, 0.4, e) * 0.35, 0, 1), sstep(2.6, 0.1, e)]; };
-    // the lowest tier: the blotches and the dust into the vertex's colour, the field's edge and the grass (as (v + 0.6) / 2.2) into the mix, once
+    // the blotches and the dust into the vertex's colour, the field's edge and the grass (as (v + 0.6) / 2.2) into the mix, once
     const DUST = [0.67, 0.595, 0.52], lise = (col, k, v, x, z) => {
       const I = tlaT.image, N = I.width, c = (q) => ((Math.floor(q * N) % N) + N) % N, b = I.data[(c(x * 0.0213 + 0.37) * N + c(z * 0.0213 + 0.37)) * 4] / 255 - 0.5, t = clamp((clamp(v[0], 0, 1) + b * 0.5 - 0.35) / 0.3, 0, 1), w = clamp(v[3], 0, 1) * 0.5;
       v[0] = t * t * (3 - 2 * t); v[1] = (clamp(v[1], 0, 1) + b * 1.1 + 0.6) / 2.2;
       if (col) { const m = (1 + b * lerp(0.42, 0.14, v[0])) * (1 - w); col.setXYZ(k, col.getX(k) * m + DUST[0] * w, col.getY(k) * m + DUST[1] * w, col.getZ(k) * m + DUST[2] * w); }
     };
-    const dodajMesaj = (geo, f) => { const p = geo.attributes.position, d = new Uint8Array(p.count * 4); for (let k = 0; k < p.count; k++) { const v = f(k, p.getX(k), p.getZ(k)); if (nizka) lise(geo.attributes.color, k, v, p.getX(k), p.getZ(k)); for (let c = 0; c < 4; c++) d[k * 4 + c] = clamp(v[c], 0, 1) * 255; } geo.setAttribute('aMix', new THREE.BufferAttribute(d, 4, true)); return geo; };
+    const dodajMesaj = (geo, f) => { const p = geo.attributes.position, d = new Uint8Array(p.count * 4); for (let k = 0; k < p.count; k++) { const v = f(k, p.getX(k), p.getZ(k)); lise(geo.attributes.color, k, v, p.getX(k), p.getZ(k)); for (let c = 0; c < 4; c++) d[k * 4 + c] = clamp(v[c], 0, 1) * 255; } geo.setAttribute('aMix', new THREE.BufferAttribute(d, 4, true)); return geo; };
     const tiles = [];
     for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) { const on = nrTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; tiles.push(ti, tj, on); }
 
@@ -550,7 +517,7 @@
     }
     out.barKind = () => 1;   // (Render: what stands on the barrier line: a concrete wall all the way along on both sides, kindAt's 0 the low barrier and 1 the white wall)
     if (SR) { const bk0 = out.barKind, rz = SR.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
-    const scen = new Chunks(nizka ? 96 : 256, true), hMat = new THREE.MeshLambertMaterial({ map: ownTex(ejAtlas(API.LOD && API.LOD.tier === 0 ? 128 : 256)), vertexColors: true });   // (everything in it wears the town's atlas; a piece without a picture its white cell)
+    const scen = new Chunks(visoka ? 256 : 96, true), hMat = new THREE.MeshLambertMaterial({ map: ownTex(ejAtlas(API.LOD && API.LOD.tier === 0 ? 128 : 256)), vertexColors: true });   // (everything in it wears the town's atlas; a piece without a picture its white cell)
     { const g0 = scen.get.bind(scen), belo = ejUV(3, 0.5, 0.5); scen.get = (x, z) => { const g = g0(x, z); if (!g.dUV) g.dUV = belo; return g; }; }   // (256 m: half the scenery's draws, in the shadow pass too)
     for (const [i, dir] of [[0, -1], [iE, 1]]) {   // (the barrier across the road at each end: Core's invisible end walls made visible)
       const eX = T.px[i] + T.tx[i] * 1.2 * dir, eZ = T.pz[i] + T.tz[i] * 1.2 * dir;
@@ -941,8 +908,8 @@
       { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [pts, d] of senLiki) for (const p of pts) { x0 = Math.min(x0, p[0] - d); x1 = Math.max(x1, p[0] + d); z0 = Math.min(z0, p[1] - d); z1 = Math.max(z1, p[1] + d); }
         const b = [x0 - 4, x1 + 4, z0 - 4, z1 + 4], k = API.LOD && API.LOD.tier === 0 ? 1 : 0.6; uSen.value = ownTex(ejSenca(senLiki, senKrogi, b, k)); const im = uSen.value.image; uSenR.value.set(b[0], b[2], 1 / (im.width * k), 1 / (im.height * k)); }
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
-      // (the lowest tier draws the ground after the houses, the road and the cars: what they hide of it is not shaded)
-      for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(dodajMesaj(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), (n, x, z) => mesaj(x, z, G.dd[clamp(Math.round((z - G.z0) / NRC), 0, G.nz - 1) * G.nx + clamp(Math.round((x - G.x0) / NRC), 0, G.nx - 1)], 9)), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; if (nizka) m.renderOrder = 1; grp.add(m); nTiles++; }
+      // (the ground is drawn after the houses, the road and the cars: what they hide of it is not shaded)
+      for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(dodajMesaj(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), (n, x, z) => mesaj(x, z, G.dd[clamp(Math.round((z - G.z0) / NRC), 0, G.nz - 1) * G.nx + clamp(Math.round((x - G.x0) / NRC), 0, G.nx - 1)], 9)), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.renderOrder = 1; grp.add(m); nTiles++; }
       const vg = [0.645, 0.56, 0.49], dirt = [0.59, 0.495, 0.41];
       const robZ = [-1, 1].map(side => [2, 3, 4].map(k => zanke(side, (i) => vergeRow(i, side)[k][0])));
       // (drawn over the row of heights: the dust blown over the asphalt's edge up to its line, uneven and none at a side road's mouth, and one line more 1.1 m before the barrier, so that
@@ -964,7 +931,7 @@
           }
         }
         if (SR) SR.robovi(gv, c0, Math.min(c0 + RCR, N), API.nrGCol);
-        const mv = addM(gv, gMat); if (mv && nizka) mv.renderOrder = 1; if (mv) dodajMesaj(mv.geometry, (n, x, z) => { const e = rob[n] || [1.5, 6]; return mesaj(x, z, e[1], e[0]); });
+        const mv = addM(gv, gMat); if (mv) mv.renderOrder = 1; if (mv) dodajMesaj(mv.geometry, (n, x, z) => { const e = rob[n] || [1.5, 6]; return mesaj(x, z, e[1], e[0]); });
       }
       if (SR) {
         const sMat = aMat.clone(); for (const g of SR.asfalt(RB, API.nrGCol)) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; }

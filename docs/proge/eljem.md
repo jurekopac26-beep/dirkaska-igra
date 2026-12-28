@@ -255,3 +255,24 @@ NIZKA, 480 × 270, programsko risanje, kamera za avtom, izmenično z `main` ace6
 Rdeča ostaneta `world.test.mjs` (stara referenca) in `ograje.test.mjs` (istih 43 razlik kot v krogu 3, čaka `barkind --zapisi eljem`).
 
 Pari `main` ace6046 (levo) in veja (desno), dan in dež, visoka in NIZKA: veja `slike/eljem-2712`, mapa `eljem/krog4/`.
+
+### Pocenitev tal na SREDNJI in VISOKI (28. 12. 2026)
+
+Neodvisni pregled je na SREDNJI nameril +22 do +58 %, na VISOKI +16 do +47 % nad `main`; drago je bilo senčilo tal. Zdaj imajo vse ravni eno senčilo (`ejTlaMat`): velike lise in prah se izračunajo enkrat v ogliščih, zrno se bere enkrat na piksel, tla se rišejo po hišah in cesti. SREDNJA in VISOKA dodatno berejo lise na njivah, da brazde niso ravne; VISOKA ima za tla še anizotropno filtriranje 2. Na SREDNJI se hiše delijo na manjše kose (96 m), kot na NIZKI.
+
+Pogoji: 480 × 270, programsko risanje, kamera za avtom, izmenično z `main` 1c313ed, riše ena stran naenkrat; mediana (NIZKA in VISOKA 35 meritev na mesto, SREDNJA 55), ms `main` → zdaj:
+
+| Mesto | NIZKA | SREDNJA | VISOKA |
+|---|---|---|---|
+| 410 m | 67,7 → 57,0 (−16 %) | 60,1 → 56,3 (−6 %) | 80,7 → 82,1 (+2 %) |
+| 450 m | 59,9 → 55,7 (−7 %) | 57,1 → 56,4 (−1 %) | 76,8 → 80,1 (+4 %) |
+| 520 m | 58,3 → 53,8 (−8 %) | 55,3 → 53,0 (−4 %) | 75,8 → 81,7 (+8 %) |
+| 778 m | 58,0 → 47,8 (−18 %) | 50,1 → 47,9 (−4 %) | 70,8 → 71,4 (+1 %) |
+| 900 m | 56,8 → 49,9 (−12 %) | 54,2 → 52,9 (−2 %) | 74,8 → 76,7 (+3 %) |
+| 1050 m | 52,8 → 50,7 (−4 %) | 49,0 → 50,6 (+3 %) | 70,2 → 75,2 (+7 %) |
+| 1500 m | 55,2 → 51,2 (−7 %) | 49,2 → 49,2 (0 %) | 73,2 → 76,5 (+5 %) |
+| 2700 m | 47,6 → 40,2 (−16 %) | 44,5 → 38,8 (−13 %) | 59,8 → 58,5 (−2 %) |
+
+Razlika v videzu na VISOKI proti krogu 4: zemlja od okoli 50 m naprej je malo mehkejša, pri tleh ob avtu, hišah, zidovih in cesti razlike na slikah ni videti.
+
+Pari slik `main` (levo) in veja (desno) za vse tri ravni ter krog 4 proti zdaj: veja `slike/eljem-2712`, mapa `eljem/krog4b/`.
