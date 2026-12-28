@@ -949,7 +949,7 @@ window.MENU.ncorners = {"pikes":36,"nring":48,"spa":13,"rbring":8,"caracoles":32
 // about to be deleted, only behind NEUPORABNO. stanje(def): '' a real track, 'pending' or 'test' a hidden one. A track
 // on the list whose own flag goes away is simply a real one (London and Zürich come that way, with #1753 and #1989). Only what is shown and
 // chosen: the cups, the career and the race go by the track's own flags
-window.MENU.ohranjene = ["monaco","suzuka","rio","dades","hafit","kudowa","sogeri","ouninpohja","vrsic"];
+window.MENU.ohranjene = ["suzuka","rio","dades","hafit","kudowa","sogeri","ouninpohja","vrsic"];
 window.MENU.izbris = ["giza","harju"];
 window.MENU.stanje = (d) => MENU.ohranjene.includes(d.id) ? '' : d.test || MENU.izbris.includes(d.id) ? 'test' : d.pending ? 'pending' : '';
 // the menu's picture of a track (its model; wet: in the rain); a track without one (Vršič, frozen before the models were drawn): its

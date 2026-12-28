@@ -470,7 +470,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // NEUPORABNO button (nu), the others without the hidden tracks (Veliko prvenstvo: the real circuits); Core.CHAMPS stays whole (its tests).
   // champNu: the choice of a series shows the hidden cups (opened from NEUPORABNO: to-champ-nu; after one of them, its next choice too)
   const champHid = (id) => { const d = Core.TRACKS.find(d => d.id === id); return !!d && (!!d.test || !!d.pending); };   // (the flags, not nuTrack: the cups stay as they are)
-  const CHAMPS = Core.CHAMPS.map(c => c.tracks.every(champHid) ? Object.assign({}, c, { nu: true }) : Object.assign({}, c, { tracks: c.tracks.filter(id => !champHid(id)) })).filter(c => c.tracks.length);
+  // (a cup with a single real track left is no series: it stays whole behind NEUPORABNO too. Kratke proge, since Monte Carlo is a real track)
+  const CHAMPS = Core.CHAMPS.map(c => { const tracks = c.tracks.filter(id => !champHid(id)); return Object.assign({}, c, tracks.length < 2 ? { nu: true } : { tracks }); });
   let champNu = false;
   // the career's path of 1.0 (js/kariera.js, docs/kariera-1-0.md): its cups raced on this championship's engine, each a championship of its
   // own (pot: true; its id the cup's, never one of CHAMPS'); its rounds' laps (the long tracks: one), its difficulty (the final's 3 raced as 2,

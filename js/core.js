@@ -139,7 +139,7 @@ const Core = (function () {
   // w2, h2: the smaller plate for a narrow verge (1.9 to 3.15 m of it between the kerb and the barrier); loose: the tracks whose boards all stand
   // inside the barriers beside the road, where a car can knock them over (user, 23 Dec 2026), also those of their own builders (Track.looseBoard)
   const BB = { w: 2.0, h: 1.5, y0: 0.5, y1: 1.9, w2: 1.4, h2: 1.05, loose: new Set(['aguascalientes', 'batangas', 'bathurst', 'bikernieki', 'buriram', 'hiva', 'kagerod', 'kildare', 'lombok',
-    'nring', 'pembrey', 'quezaltepeque', 'rbring', 'riohondo', 'sakhir', 'sepang', 'silkeborg', 'sosnova', 'spa', 'tuzla', 'zandvoort']) };
+    'monaco', 'nring', 'pembrey', 'quezaltepeque', 'rbring', 'riohondo', 'sakhir', 'sepang', 'silkeborg', 'sosnova', 'spa', 'tuzla', 'zandvoort']) };
 
   // the marbles (Race mb, a race with tyres): the bits of rubber the tyres shed, swept off the racing line to the outside of the corners
   // (Track.marbles). The band: gap m beside the line, wd m wide at most, edge m short of the road's edge; in a bend of the line tighter than

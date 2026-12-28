@@ -7,7 +7,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // tunnel → Nouvelle Chicane → Quai des États-Unis → Piscine → the harbour corner → the last corner. The places carry geographic names
   // (OpenStreetMap) or descriptive ones: no venue, hotel or person.
   TRACK_DEFS.push({
-    id: 'monaco', test: true, name: 'Monte Carlo, Monako', theme: 'monaco', laps: 2, halfWidth: 5.8,
+    id: 'monaco', name: 'Monte Carlo, Monako', theme: 'monaco', laps: 2, halfWidth: 5.8,
     desc: 'Prava proga skozi Monako v pravem merilu: Sainte Dévote, vzpon po Avenue d\'Ostende na trg Place du Casino, velika lasnica, predor, šikana ob pristanišču, bazen in ovinek ob pristanišču.',
     en: { name: 'Monte Carlo, Monaco', desc: 'The real circuit through Monaco at full scale: Sainte Dévote, the climb of the Avenue d\'Ostende to the Place du Casino, the Grand Hairpin, the tunnel, the harbour chicane, the swimming pool and the harbour corner.' },   // (the English page: Jezik · Language)
     recId: 'monaco2',   // (the real centre line and heights since 24. 12. 2026: its records and ghost apart from the old, hand-drawn road's)

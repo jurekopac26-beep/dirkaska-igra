@@ -1,8 +1,8 @@
-# Monte Carlo, Monako (dirka; testna proga)
+# Monte Carlo, Monako (dirka)
 
-[← Vse proge](../../README.md#proge) · proga `monaco` (`js/tracks/monaco.js`, `test: true`)
+[← Vse proge](../../README.md#proge) · proga `monaco` (`js/tracks/monaco.js`)
 
-Ulični krog po Monaku: od ovinka Sainte Dévote po Avenue d'Ostende navzgor na trg Place du Casino, po Avenue des Spélugues navzdol do velike lasnice, mimo Portierja v predor pod pobočjem, na obalo, čez Nouvelle Chicane, po Quai des États-Unis ob pristanišču Port Hercule, mimo bazena (Piscine) in čez ovinek ob pristanišču nazaj na ciljno ravnino. Krog meri 3312 m, cesta je široka 11,6 m, dirka ima 2 kroga. Proga je **zamrznjena** (`test: true`); 24. 12. 2026 je bila po izrecnem naročilu posodobljena okolica, nato še os in višine ceste (vprašanje 1, odločeno B).
+Ulični krog po Monaku: od ovinka Sainte Dévote po Avenue d'Ostende navzgor na trg Place du Casino, po Avenue des Spélugues navzdol do velike lasnice, mimo Portierja v predor pod pobočjem, na obalo, čez Nouvelle Chicane, po Quai des États-Unis ob pristanišču Port Hercule, mimo bazena (Piscine) in čez ovinek ob pristanišču nazaj na ciljno ravnino. Krog meri 3312 m, cesta je široka 11,6 m, dirka ima 2 kroga. Od 29. 10. do 28. 12. 2026 je bila proga zamrznjena (`test: true`); 24. 12. 2026 je bila po izrecnem naročilu posodobljena okolica, nato še os in višine ceste (vprašanje 1, odločeno B). Od 28. 12. 2026 je običajna proga (odločitev uporabnika: »Monaco gre v igro«).
 
 - **Os in višine**: os je relacija dirkališča iz OpenStreetMap (148194), višine so iz javnega modela IGN RGE ALTI (mediana treh točk čez cesto na vsakih 5 m, v predoru ravna črta med ustjema, nato glajenje). Vrednosti izračuna `tools/monaco/os_igra.py`. Cesta teče od 1,1 do 43,0 m nad morjem, najstrmejši klanec je +10,2 %, spust −8,8 %. Zaradi nove osi so nove še medalje, `recId`, `monaco2`, lega predora, znakov, tabel pred zaviranjem in imen krajev.
 - **Kaj se ni spremenilo**: širina ceste, število krogov in fizika vožnje.
