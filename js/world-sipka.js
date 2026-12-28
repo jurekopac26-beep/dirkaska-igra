@@ -141,7 +141,7 @@
       const f3 = (v) => v.toFixed(3), m = G.s.mean, V = 'varying vec4 vSkP;\nvarying vec3 vSkN;\nvarying vec3 vSkC;\nvarying vec4 vSkW;\n' + (verge ? 'varying float vSkO;\n' : '');
       mat.onBeforeCompile = (sh) => {
         sh.uniforms.skS = { value: G.s.t };
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + (verge ? 'attribute float gdO;\n' : '') + V).replace('#include <begin_vertex>', ['#include <begin_vertex>', 'vSkP = vec4( position, 0.2 ); vSkN = normal;' + (verge ? ' vSkO = gdO;' : ''), '#ifdef USE_COLOR', '{',
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + (verge ? 'attribute float gdO;\n' : '') + V).replace('#include <project_vertex>', ['#include <project_vertex>', 'vSkP = vec4( position, 0.2 ); vSkN = normal;' + (verge ? ' vSkO = gdO;' : ''), '#ifdef USE_COLOR', '{',
           '  float n1 = 0.5 + 0.25 * ( sin( position.x * 0.31 + 1.7 * sin( position.z * 0.23 ) ) + sin( position.z * 0.37 + 1.9 * sin( position.x * 0.19 + 1.0 ) ) ), n2 = 0.5 + 0.25 * ( sin( position.x * 0.061 + 2.0 * sin( position.z * 0.043 ) ) + sin( position.z * 0.071 + 1.3 ) );',
           '  float gN = n1 * 0.55 + n2 * 0.45, gg = max( color.g, 0.05 ), ge = ( color.g - color.b ) / gg, sn = smoothstep( -0.02, 0.03, color.b - color.r ) * smoothstep( 0.45, 0.6, color.b );',
           '  float gl = smoothstep( 1.14, 1.27, color.r / gg + 0.22 * ( n1 - 0.5 ) ) * smoothstep( 0.2, 0.3, ge ), gk = smoothstep( 0.18, 0.34, ge + 0.12 * ( n1 - 0.5 ) );',
@@ -178,7 +178,7 @@
         prev.call(mat, sh, r); sh.uniforms.skA = { value: G.a.t }; sh.uniforms.skL = { value: G.l.t };
         const V = 'varying vec3 vSkP;\nvarying vec3 vSkN;\nvarying float vSkO;\n';
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + (verge ? 'attribute float gdO;\n' : '') + V)
-          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSkP = position; vSkN = normal; vSkO = ' + (verge ? 'gdO' : '9.0') + ';');
+          .replace('#include <project_vertex>', '#include <project_vertex>\nvSkP = position; vSkN = normal; vSkO = ' + (verge ? 'gdO' : '9.0') + ';');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D skA;\nuniform sampler2D skL;\n' + V).replace('#include <color_fragment>', ['#include <color_fragment>', verge ? 'float gdE = 0.0;' : '',
           '#ifdef USE_COLOR', '{',
           '  float gz = smoothstep( 0.0095, 0.0125, gl_FragCoord.w ); vec3 gM = vec3( ' + f3(mG) + ', ' + f3(mS) + ', 0.5 );',   // (blade by blade to 80 m, by 105 m only their mean: from there they are finer than a pixel)
@@ -606,7 +606,7 @@
     function skale(m, out) {
       if (!m) return; const P = skalPic(LOD.tier === 0 ? 128 : 256), prev = m.onBeforeCompile, key = m.customProgramCacheKey() + '|sipkaSkale'; P.t.anisotropy = 4; if (out.ownTex) out.ownTex.push(P.t); m.extensions = Object.assign({}, m.extensions, { derivatives: true });
       m.onBeforeCompile = (sh, q) => { if (prev) prev.call(m, sh, q); sh.uniforms.skR = { value: P.t };
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vSkR;').replace('#include <begin_vertex>', '#include <begin_vertex>\n{ float l = dot( normal, normal ); vSkR = vec4( position, step( 0.1, l ) * step( l, 0.5 ) ); }');
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vSkR;').replace('#include <project_vertex>', '#include <project_vertex>\n{ float l = dot( normal, normal ); vSkR = vec4( position, step( 0.1, l ) * step( l, 0.5 ) ); }');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D skR; varying vec4 vSkR;').replace('#include <color_fragment>', ['#include <color_fragment>', 'if ( vSkR.w > 0.99 ) {',
           '  vec3 sn = cross( dFdx( vSkR.xyz ), dFdy( vSkR.xyz ) ); sn = abs( sn ) / max( length( sn ), 1e-9 ); vec2 su = sn.y > max( sn.x, sn.z ) ? vSkR.xz : sn.x > sn.z ? vSkR.zy : vSkR.xy;',
           '  vec3 s1 = texture2D( skR, su * 0.38 ).rgb; vec2 s2 = texture2D( skR, su.yx * 0.13 + 0.41 ).gb; float li = smoothstep( 0.54, 0.66, 0.6 * s2.y + 0.4 * s1.b );',
@@ -637,7 +637,7 @@
     const P = asfPic(LOD.tier === 0 ? 256 : 512), f3 = (v) => v.toFixed(3), [mA, mC] = P.mean, mat = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); if (out.ownTex) out.ownTex.push(P.t);
     mat.onBeforeCompile = (sh) => {
       sh.uniforms.skP = { value: P.t }; const V = 'varying vec3 vSkP;\nvarying float vSkE;\n';
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float skE;\n' + V).replace('#include <begin_vertex>', '#include <begin_vertex>\nvSkP = position; vSkE = skE;');
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float skE;\n' + V).replace('#include <project_vertex>', '#include <project_vertex>\nvSkP = position; vSkE = skE;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D skP;\n' + V).replace('#include <color_fragment>', ['#include <color_fragment>', '#ifdef USE_COLOR', '{',
         '  vec2 pp = vSkP.xz; vec3 p1 = texture2D( skP, pp * 0.5 ).rgb, p2 = texture2D( skP, vec2( pp.y, -pp.x ) * 0.113 + 0.31 ).rgb; float pw = texture2D( skP, pp * 0.019 + 0.17 ).b;',
         '  float pe = vSkE + 1.3 * ( p2.b - 0.5 ) + 0.5 * ( p1.b - 0.5 ); if ( pe < 0.06 ) discard;',

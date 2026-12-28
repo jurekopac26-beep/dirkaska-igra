@@ -114,8 +114,20 @@ Moč odbite svetlobe je ocena po fotografijah iz razdelka Viri. Čas slike na NI
 - **Kocka na parkirišču pri sedlu** (OSM `surface=sett`): kocke po ~11 cm, vsaka malo drugačna, pesek in mah v stikih, na VISOKI še obrabljene, vlažne in peščene lise; prej enakomerna mreža.
 - **Debla**: lišaj v lisah, komaj vidni kolobarji, mah ob vznožju.
 - **Ocena, ne vir**: način polaganja kock, vrsta in barva kamna v zidovih, količina mahu in lišaja.
+- **Manj risanja, ista slika**: senčilniki tal, skal in kocke podatke za barvo zdaj izračunajo za postavitvijo točk, zato skupna koda (`js/perf-mesta.js`) spet izpusti dele mreže zunaj pogleda. Telefon (NIZKA, `perf.test.mjs`): 148 → 140 klicev, 563 → 473 tisoč oglišč na sliko (največ 667 → 572; meja 675).
 
-Meritve tega kroga sledijo z naslednjim commitom.
+| Mesto | NIZKA suho | NIZKA dež | VISOKA suho | VISOKA dež |
+|---|---|---|---|---|
+| 150 m | 121,2 → 99,4 (−18 %) | 120,4 → 98,5 (−18 %) | 185,5 → 189,6 (+2 %) | 181,0 → 187,8 (+4 %) |
+| 1450 m | 141,8 → 117,8 (−17 %) | 135,3 → 111,9 (−17 %) | 231,4 → 211,8 (−8 %) | 213,0 → 205,3 (−4 %) |
+| 1500 m | 126,5 → 107,7 (−15 %) | 119,4 → 101,0 (−15 %) | 185,5 → 181,9 (−2 %) | 183,8 → 181,9 (−1 %) |
+| 3420 m | 134,0 → 105,6 (−21 %) | 131,8 → 105,4 (−20 %) | 196,0 → 181,9 (−7 %) | 182,7 → 175,0 (−4 %) |
+| 3500 m | 119,8 → 99,0 (−17 %) | 122,1 → 100,9 (−17 %) | 185,8 → 170,9 (−8 %) | 177,0 → 166,9 (−6 %) |
+| 4042 m | 104,8 → 92,3 (−12 %) | 103,1 → 91,9 (−11 %) | 158,6 → 163,5 (+3 %) | 150,5 → 156,9 (+4 %) |
+| 4200 m | 131,8 → 109,1 (−17 %) | 122,7 → 103,3 (−16 %) | 194,2 → 193,2 (−1 %) | 177,4 → 174,4 (−2 %) |
+| 4700 m | 128,8 → 106,5 (−17 %) | 123,6 → 101,2 (−18 %) | 171,5 → 185,1 (+8 %) | 150,1 → 167,3 (+11 %) * |
+
+Čas slike v ms, `main` → krog 5. Mediana 7 izmeničnih zagonov (riše vedno samo ena stran), 844 × 390, stoječ avto, kamera za avtom, risanje s procesorjem (velja samo razmerje). * Isto mesto z 20 zagoni: +8 % (krog 4 v isti meritvi +9 %); 10 m prej +8 %, 15 m naprej +7 %. V krajših meritvah je dvakrat +12 %, prej s 15 in 20 zagoni +3 in +6 %.
 
 ### Zima in jesen
 
