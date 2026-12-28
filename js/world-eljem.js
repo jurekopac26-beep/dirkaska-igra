@@ -896,7 +896,8 @@
       { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [pts, d] of senLiki) for (const p of pts) { x0 = Math.min(x0, p[0] - d); x1 = Math.max(x1, p[0] + d); z0 = Math.min(z0, p[1] - d); z1 = Math.max(z1, p[1] + d); }
         const b = [x0 - 4, x1 + 4, z0 - 4, z1 + 4], k = API.LOD && API.LOD.tier === 0 ? 1 : 0.6; uSen.value = ownTex(ejSenca(senLiki, senKrogi, b, k)); const im = uSen.value.image; uSenR.value.set(b[0], b[2], 1 / (im.width * k), 1 / (im.height * k)); }
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
-      for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(dodajMesaj(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), (n, x, z) => mesaj(x, z, G.dd[clamp(Math.round((z - G.z0) / NRC), 0, G.nz - 1) * G.nx + clamp(Math.round((x - G.x0) / NRC), 0, G.nx - 1)], 9)), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
+      // (the lowest tier draws the ground after the houses, the road and the cars: what they hide of it is not shaded)
+      for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(dodajMesaj(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), (n, x, z) => mesaj(x, z, G.dd[clamp(Math.round((z - G.z0) / NRC), 0, G.nz - 1) * G.nx + clamp(Math.round((x - G.x0) / NRC), 0, G.nx - 1)], 9)), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; if (nizka) m.renderOrder = 1; grp.add(m); nTiles++; }
       const vg = [0.645, 0.56, 0.49], dirt = [0.59, 0.495, 0.41];
       const robZ = [-1, 1].map(side => [2, 3, 4].map(k => zanke(side, (i) => vergeRow(i, side)[k][0])));
       // (drawn over the row of heights: the dust blown over the asphalt's edge up to its line, uneven and none at a side road's mouth, and one line more 1.1 m before the barrier, so that
@@ -918,7 +919,7 @@
           }
         }
         if (SR) SR.robovi(gv, c0, Math.min(c0 + RCR, N), API.nrGCol);
-        const mv = addM(gv, gMat); if (mv) dodajMesaj(mv.geometry, (n, x, z) => { const e = rob[n] || [1.5, 6]; return mesaj(x, z, e[1], e[0]); });
+        const mv = addM(gv, gMat); if (mv && nizka) mv.renderOrder = 1; if (mv) dodajMesaj(mv.geometry, (n, x, z) => { const e = rob[n] || [1.5, 6]; return mesaj(x, z, e[1], e[0]); });
       }
       if (SR) {
         const sMat = aMat.clone(); for (const g of SR.asfalt(RB, API.nrGCol)) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; }

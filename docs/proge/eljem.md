@@ -207,9 +207,19 @@ Samo najnižja raven podrobnosti; na visoki so mreže, slike in senčilniki nesp
 - **Tla**: svoj senčilnik (`ejTlaMatN`): velike lise in prah se izračunajo enkrat ob gradnji, zrno se bere enkrat na točko, parcele in senca samo tam, kjer so.
 - **Slike proge**: navadno filtriranje (brez anizotropije, ena raven pomanjšave).
 - **Hiše**: kosi po 96 m namesto 256 m, da se nevidne ne rišejo; hiše s središčem nad 24 m od ceste imajo ravno streho v višini zidca in nimajo dvorišča.
+- **Vrstni red**: tla se rišejo za hišami, cesto in avti, zato se skriti deli tal ne računajo. Slika je enaka: od približno 2 milijonov barvnih vrednosti se jih na štirih mestih razlikuje 3 do 23 (robne točke).
+
+Čas ene slike na NIZKI (480 × 270, programsko risanje, kamera za avtom, mediana 200 izmeničnih meritev, riše ena stran naenkrat, veja združena z `main` ace6046):
+
+| Mesto | `main` | pred vrstnim redom | zdaj | zdaj proti `main` |
+|---|---|---|---|---|
+| 450 m | 54,5 ms | 54,4 ms | 49,1 ms | −10 % |
+| 778 m | 48,2 ms | 48,4 ms | 40,4 ms | −16 % |
+| 1050 m | 46,3 ms | 50,9 ms | 43,4 ms | −6 % |
+| 2700 m | 42,2 ms | 36,6 ms | 33,6 ms | −20 % |
 
 `perf.test.mjs` (NIZKA, 844 × 390): klici 106 (133) prej in potem, oglišča 254 tisoč (439) prej in 260 tisoč (447) potem; po pocenitvi 107 klicev (131) in 222 tisoč oglišč (395). Cel svet proge: 407 kosov, 804.693 oglišč (prej 794.589).
 
 `golden.test.js` se ujema v vseh sedmih primerih. `world.test.mjs` (stara referenca) in `ograje.test.mjs` (43 razlik v skupni `js/data/ograje.js`) sta rdeča enako kot pred tem krogom.
 
-Slike prej in potem (dan, dež) so na veji `slike/eljem-2712`, mapa `eljem/`; NIZKA pred pocenitvijo in po njej: `eljem/nizka-*.jpg`.
+Slike prej in potem (dan, dež) so na veji `slike/eljem-2712`, mapa `eljem/`; NIZKA pred pocenitvijo in po njej: `eljem/nizka-*.jpg`. Pari `main` ace6046 (levo) in veja (desno) z istih mest: `eljem/main-veja/`.
