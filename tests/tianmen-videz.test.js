@@ -34,12 +34,14 @@ const past = (x, z) => { let q = 1e9; for (let i = 0; i < T.px.length; i++) { co
   check('the paved area at the road\'s end (def.obcestje.trg): past the barrier', trg.length > 60 && trg.every(p => past(p[0], p[1]) > 0.8), `${trg.length} pieces`);
 }
 {
-  let kr = 0, cone = 0;
+  let kr = 0, cone = 0, tla = 0;
   out.root.traverse(m => { if (!m.isMesh || !m.userData.rob) return; const p = m.geometry.attributes.position.array, c = m.geometry.attributes.color; if (c.itemSize === 4) { kr++; return; }
+    if (!m.userData.noVz && !m.material.transparent) for (let k = 0; k < p.length; k += 9) if (Math.max(p[k + 1], p[k + 4], p[k + 7]) - Math.min(p[k + 1], p[k + 4], p[k + 7]) > 0.15) tla++;
     const V = [0, 3, 6]; for (let k = 0; k + 53 < p.length; k += 9) {   // (six triangles in a row round one tip)
       const same = V.some(v => [1, 2, 3, 4, 5].every(q => V.some(u => [0, 1, 2].every(e => p[k + q * 9 + u + e] === p[k + v + e]))));
       if (same && Math.max(p[k + 1], p[k + 4], p[k + 7]) - Math.min(p[k + 1], p[k + 4], p[k + 7]) > 0.15) cone++; } });
   check('the roadside: soft-edged patches, no six-sided cones for shrubs (the flat stones under 15 cm stay)', kr > 0 && out.robGrm > 1000 && cone === 0, `${kr} meshes of patches, ${out.robGrm} clumps, ${cone} cones left`);
+  check('the roadside\'s leaves and stones are no ground: a wheel off the road does not climb them (noVz, js/vzmetenje.js)', tla < 100, `${tla} steep triangles a wheel would climb (the footway's slabs)`);
 }
 {
   const pec = out.marks.pec, bed = (x, z) => { let d = 1e9; for (const q of T.def.streams) for (let k = 0; k + 3 < q.length; k += 2) { const ux = q[k + 2] - q[k], uz = q[k + 3] - q[k + 1], t = Math.max(0, Math.min(1, ((x - q[k]) * ux + (z - q[k + 1]) * uz) / (ux * ux + uz * uz))); d = Math.min(d, Math.hypot(x - q[k] - ux * t, z - q[k + 1] - uz * t)); } return d; };

@@ -313,6 +313,7 @@
       for (const nm of Object.keys(g.attributes)) { const A = g.attributes[nm], B2 = G2.attributes[nm], z = A.itemSize; if (!B2) { console.error('tmRobGrm:', nm); return; }
         const o = new A.array.constructor(keep.length * 3 * z + B2.array.length); keep.forEach((v, q) => o.set(A.array.subarray(v * 3 * z, (v + 1) * 3 * z), q * 3 * z)); o.set(B2.array, keep.length * 3 * z); g.setAttribute(nm, new THREE.BufferAttribute(o, z, A.normalized)); }
       g.computeBoundingBox(); g.computeBoundingSphere();
+      m.userData.noVz = true;   // (leaves and stones are no ground: a wheel off the road does not climb them, js/vzmetenje.js)
     });
     return n;
   }
