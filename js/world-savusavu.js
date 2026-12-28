@@ -964,6 +964,9 @@
     const { scen, excluded, onSide, P } = k, def = T.def, leaves = leafMaterial(k.out); roofNo = new Map((def.bld || []).map((b, i) => [b[0] + ',' + b[1], i])); cells = leaves ? new Map() : null;
     { const RB = rng(L.seed + 29); shaped.forEach(({ b, r }) => shapedHouse(scen.get(b.x, b.z), b, r, RB)); plain.forEach(({ b, f, far }) => house(scen.get(b.x, b.z), b, f, far, RB)); if (k.out) k.out.shaped = shaped.length; }   // (the houses: in the chunk the shared pass draws a house in)
     // the asphalt (its side roads' strips, clones of its material, too): sun-bleached, a warm pale grey, never bluish: 0.9 : 1 : 0.77 and 1.6 to 2 times as bright as the forest in the same Sentinel-2 pictures
+    // the ground is drawn after the other opaque things (houses, trunks, crowns, road), so that its dear pixels behind them are never shaded: the same
+    // picture, a frame about a tenth shorter on every level of detail
+    k.root.traverse((o) => { const m = o.isMesh && o.material; if (m && m.customProgramCacheKey && /pkGround2/.test(m.customProgramCacheKey())) o.renderOrder = 5; });
     { const am = k.out && k.out.asphaltMat, seen = new Set(); if (am && am.color) { const tint = (m) => { if (m && m.color && !seen.has(m)) { seen.add(m); m.color.setRGB(1.13, 1.06, 0.93); } }; tint(am); k.root.traverse((o) => { if (!o.isMesh || !o.userData.stranska) return; tint(o.material);
       const c = o.geometry.attributes.color, q = c && c.array; if (q) for (let j = 0; j < q.length; j += 3) { const g = Math.max(0, Math.min(1, (q[j] - 0.95) / 0.35)); if (g > 0) { q[j] *= 1 - 0.2 * g; q[j + 1] *= 1 - 0.14 * g; q[j + 2] *= 1 - 0.03 * g; } } }); } }   // (the gravel drives keep their own pale grey-brown)
     // only the scenery chunks the shared world already fills: a new chunk would be a new draw call (and one more in the shadow pass)
