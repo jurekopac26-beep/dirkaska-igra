@@ -251,3 +251,4 @@ Uporabnik je 28. 12. potrdil vrnitev žičnih mrež po zemljevidu. Samo videz; p
 - **Kjer je izletna cona v igri širša od prave**, bi mreža stala pred ograjo. Tam stoji 1,1 m za ograjo, torej na istem mestu ob progi, a do 7 m dlje od osi (21 % dolžine je premaknjene za več kot 1 m).
 - **Vrzeli**: izrisanih je 6,9 od 8,2 km. Kjer na mestu mreže že kaj stoji (stavba, cesta, parkirišče, gledalci), je vrzel; mreža se ne prestavi drugam. Daljše vrzeli so pri 1,50, 6,04–6,11, 7,57–7,78, 12,15–12,19 in 14,22–14,31 km.
 - **Drevesa** se mreži umaknejo za 0,9 m.
+- **Hitrost** proti `main` (kamera 1,4, štiri nastavitve, suho in dež, pregled vsakih 200 m): mediana po progi +0,8 do +1,5 %. Najbolj izstopa 15,1 km, natančneje izmerjeno pri SREDNJI (+8,5 % dež, +11,1 % suho); brez mrež je tam enako (+8,9 in +11,4 %), torej razlika izvira iz prejšnjih krogov.
