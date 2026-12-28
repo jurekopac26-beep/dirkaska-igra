@@ -63,7 +63,7 @@
   const PLASTI = [[6.1, 15, 0.42, 0.070], [17.3, 11, -0.31, 0.075], [53, 6, 0.08, 0.070]];   // the layers: side (m, times len), turns of the clock, direction (rad), slope (times amp)
   // m: a Phong material; q: { L, A, refl, land, shal, surf, lap, band, sm, plain, tone, cap, key }
   function shade(m, tex, q) {
-    const T = { value: new THREE.Color(q.tone[0], q.tone[1], q.tone[2]) }, W = World.waterSky, band = q.band || q.glob;   // (glob: the builder put the depth into uv.x, about three metres of shore to a metre of it)
+    const T = { value: new THREE.Color(q.tone[0], q.tone[1], q.tone[2]) }, W = World.waterSky, low = World.api.LOD.tier === 0, band = q.band || q.glob;   // (glob: the builder put the depth into uv.x, about three metres of shore to a metre of it)
     const lay = PLASTI.map(([t, n, a], i) => 'wLay( vWw.xz, vec2( ' + f4(Math.cos(a)) + ', ' + f4(Math.sin(a)) + ' ), ' + f4(1 / (t * q.L)) + ', vWt * ' + Math.max(1, Math.round(n / Math.sqrt(q.L))) + '.0 )');
     const [a1, a2, a3] = PLASTI.map((p) => p[3] * q.A);
     m.onBeforeCompile = (sh) => {
@@ -80,7 +80,7 @@
         '  return vec4( g.x * e + g.y * vec2( - e.y, e.x ), ( t.z - 0.5 ) * 8.0, max( t.w * ' + f4(OBSEG * OBSEG / 2) + ' - dot( g, g ), 0.0 ) ); }'].join('\n'))
         .replace('#include <map_fragment>', ['diffuseColor.rgb = uWC * uWB;',
           'vec4 wA = ' + lay[0] + ', wB = ' + lay[1] + ', wC = ' + lay[2] + ';',
-          'float wM = ( texture2D( uWN, vWw.xz * 0.0047 + vec2( 0.37 - vWt, 0.11 ), 2.0 ).z - 0.5 ) * 8.0;',   // the wind's patches
+          low ? 'const float wM = 0.0;' : 'float wM = ( texture2D( uWN, vWw.xz * 0.0047 + vec2( 0.37 - vWt, 0.11 ), 2.0 ).z - 0.5 ) * 8.0;',   // the wind's patches (none on NIZKA: too slow over open sea)
           'float wW = clamp( 1.0 + 0.4 * wM, 0.35, 1.7 ), wT = clamp( wC.z * 0.6 + wB.z * 0.45, -1.6, 2.2 );',
           'float wQ = ' + f4(0.0009 + 0.0011 * q.A) + ' + 0.5 * ( ( wA.w * ' + f4(a1 * a1) + ' + wB.w * ' + f4(a2 * a2) + ' ) * wW * wW + wC.w * ' + f4(a3 * a3) + ' );'].join('\n'))   // the spread of the slopes finer than a pixel
         .replace('#include <color_fragment>', ['#include <color_fragment>', 'float wS = ' + (band ? 'vWs' : '40.0') + ';',   // (metres from the waterline)
@@ -113,7 +113,7 @@
           '}'].join('\n'));
     };
     m.userData.voda = q;
-    m.customProgramCacheKey = () => q.key + [q.L, q.A, q.refl, q.land, q.shal, q.lap, q.surf, q.band ? 1 : q.glob ? 2 : 0, q.sm].join('|');
+    m.customProgramCacheKey = () => q.key + [q.L, q.A, q.refl, q.land, q.shal, q.lap, q.surf, q.band ? 1 : q.glob ? 2 : 0, q.sm].join('|') + (low ? '|n' : '');
     return m;
   }
 
