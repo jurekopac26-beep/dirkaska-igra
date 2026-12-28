@@ -585,20 +585,24 @@
   /* ---------------- the ground cover: the shared layers (js/world-realizem-bt.js, js/world-chase-bt33.js, js/world-chase-bt65.js) stand a five-sided
      cone for a tussock and lay a seven-sided fan for a patch of soil or grass, sharp-edged and of one colour. Here every such fan, in its place and
      colour, becomes a square with a picture of blades, leaves or crumbs that fades into the ground: fewer triangles, one layer in 512 m squares ---------------- */
-  const tlaTex = () => {   // 4 x 2 cells of 256 px: three tussocks and a leafy cushion; two patches of soil with litter, two of grass. Grey on the colours of the vertices
-    const W = 1024, H = 512, L = new Float32Array(W * H), A = new Float32Array(W * H), R = rng(40417);
+  const tlaTex = () => {   // 4 x 3 cells of 256 px: three tussocks and a leafy cushion; two patches of soil with litter, two of grass; four stands of flower spikes. Grey on the colours of the vertices
+    const W = 1024, H = 768, L = new Float32Array(W * H), A = new Float32Array(W * H), R = rng(40417);
     const put = (x, y, l, a) => { if (a <= 0 || x < 0 || y < 0 || x >= W || y >= H) return; const k = y * W + x, b = A[k] * (1 - a), s = a + b; L[k] = (l * a + L[k] * b) / s; A[k] = s; };
     const pika = (x, y, r, l, a) => { for (let j = Math.floor(y - r - 1); j <= y + r + 1; j++) for (let i = Math.floor(x - r - 1); i <= x + r + 1; i++) put(i, j, l, a * clamp(r + 0.5 - Math.hypot(i + 0.5 - x, j + 0.5 - y), 0, 1)); };
     const bilka = (x, y, f, d, u, w, l, a) => { const n = Math.max(2, Math.ceil(d)); for (let j = 0; j <= n; j++) { const q = j / n, g = f + u * q; pika(x, y, w * 0.5 * (1 - q * q) + 0.2, l * (0.74 + 0.34 * q), a); x += Math.cos(g) * d / n; y += Math.sin(g) * d / n; } };
     const list = (x, y, f, d, w, l) => { const c = Math.cos(f), s = Math.sin(f); for (let j = Math.floor(y - d); j <= y + d; j++) for (let i = Math.floor(x - d); i <= x + d; i++) { const a = (i + 0.5 - x) * c + (j + 0.5 - y) * s, b = (j + 0.5 - y) * c - (i + 0.5 - x) * s, q = Math.abs(a) / d; if (q < 1) put(i, j, l * (Math.abs(b) < 0.8 ? 1.14 : b > 0 ? 1 : 0.86), clamp(w * (1 - q * q) - Math.abs(b) + 0.5, 0, 1)); } };
     const hs = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }, sum = (x, y) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g); return lerp(lerp(hs(i, j), hs(i + 1, j), u), lerp(hs(i, j + 1), hs(i + 1, j + 1), u), v); };
-    for (let c = 0; c < 8; c++) {
+    for (let c = 0; c < 12; c++) {
       const cx = (c % 4) * 256 + 128, cy = (c >> 2) * 256 + 128, sop = c < 4;
       for (let j = -128; j < 128; j++) for (let i = -128; i < 128; i++) { const r = Math.hypot(i + 0.5, j + 0.5) / 128, x = cx + i, y = cy + j;
-        if (sop) put(x, y, 0.36, (c === 3 ? 0.7 : 0.6) * (1 - sstep(0.1, 0.66, r)));
+        if (c > 7) { const a = sum(x / 26, y / 26), b = sum(x / 9 + 40, y / 9); put(x, y, 0.5 + 0.16 * b, 0.26 * (1 - sstep(0.35, 0.95 - 0.3 * a, r))); }
+        else if (sop) put(x, y, 0.36, (c === 3 ? 0.7 : 0.6) * (1 - sstep(0.1, 0.66, r)));
         else { const a = sum(x / 34, y / 34), b = sum(x / 11 + 40, y / 11), e = 0.98 - 0.42 * a; put(x, y, 0.72 + 0.22 * b, (c < 6 ? 0.74 : 0.5) * (1 - sstep(e - 0.4, e, r)) * (0.66 + 0.5 * b)); } }
       if (c < 3) { const n = [150, 105, 120][c]; for (let k = 0; k < n; k++) { const q = k / n, f = R() * 6.283, r0 = R() * 12 + q * 5; bilka(cx + Math.cos(f) * r0, cy + Math.sin(f) * r0, f + (R() - 0.5) * 0.5, lerp(112, 40, q) * (0.72 + 0.28 * R()), (R() - 0.5) * [0.7, 1.3, 0.9][c], 2.2 + 1.6 * R(), 0.6 + 0.46 * R(), 0.9); } }
       else if (c === 3) for (let k = 0; k < 120; k++) { const q = 1 - k / 120, f = R() * 6.283, r = q * 88 * (0.8 + 0.2 * R()); list(cx + Math.cos(f) * r, cy + Math.sin(f) * r, f + (R() - 0.5) * 1.1, 11 + 7 * R(), 4.5 + 2 * R(), 0.62 + 0.4 * R()); }
+      else if (c > 7) for (let k = 0, n = [330, 260, 210, 300][c - 8]; k < n; k++) {   // spikes seen from above and aslant: a dark stalk, small open flowers along it, paler at the tip
+        const f = R() * 6.283, r = Math.pow(R(), 0.62) * 100, x = cx + Math.cos(f) * r, y = cy + Math.sin(f) * r, g = f + (R() - 0.5) * 1.6, d = 9 + 12 * R(); if (sum(x / 21, y / 21 + 60) < 0.3 + 0.3 * r / 100) continue;
+        bilka(x, y, g, d, 0, 2, 0.4, 0.55); for (let q = 0; q < 5; q++) pika(x + Math.cos(g) * d * q / 5 + (R() - 0.5) * 4, y + Math.sin(g) * d * q / 5 + (R() - 0.5) * 4, 1.5 + R() * 1.5, 0.74 + 0.38 * R(), 0.92); }
       else { const kje = () => { const f = R() * 6.283, r = Math.sqrt(R()) * 104; return [cx + Math.cos(f) * r, cy + Math.sin(f) * r, r / 104]; };
         if (c < 6) { for (let k = 0; k < 330; k++) { const [x, y, q] = kje(); if (R() > q * 0.7) pika(x, y, 0.5 + R() * 1.4, R() < 0.5 ? 0.46 : 1.08, 0.75); }
           for (let k = 0; k < 70; k++) { const [x, y] = kje(); list(x, y, R() * 6.283, 5 + R() * 5, 1.5 + R(), R() < 0.4 ? 0.55 : 0.98); } for (let k = 0; k < 12; k++) { const [x, y] = kje(); bilka(x, y, R() * 6.283, 14 + R() * 26, 0.4, 2, R() < 0.5 ? 0.48 : 0.95, 0.8); } }
@@ -613,6 +617,20 @@
       for (let c = 0; c < 6 && !n; c++) { const A = a + (c % 3) * 3, s = a + ((c + (c < 3 ? 1 : 2)) % 3) * 3, R = [s]; let e = a + ((c + (c < 3 ? 2 : 1)) % 3) * 3, k = 1;
         while (t + k < nT && k < 9) { R.push(e); const b = (t + k) * 9; let i = -1, j = -1; for (let q = 0; q < 3; q++) { if (eq(b + q * 3, A)) i = q; else if (eq(b + q * 3, e)) j = q; } if (i < 0 || j < 0) break; e = b + (3 - i - j) * 3; k++; if (eq(e, s)) { if (k > 3) { n = k; fan(A, R); } break; } } }
       if (n) t += n; else { rest(t); t++; } } };
+  // the hill's two soils: pale, sandy and grey-brown off the granite on the slopes, dark brown off the basalt that caps the top (sources: docs/proge/bathurst.md; where
+  // one ends and how dark they are is assumed): 0 below, 1 on the highest quarter of the lap's height
+  const zemlja = (y) => { if (vis === null) { const T = API.T; let a = 1e9, b = -1e9; for (let i = 0; i < T.N; i++) { a = Math.min(a, T.hy[i]); b = Math.max(b, T.hy[i]); } vis = [a, b - a]; } return sstep(0.62, 0.82, (y - vis[0]) / vis[1]); }; let vis = null;
+  // the spring flowers of the pastures: purple weeds (Echium) colour whole paddocks and roadsides of the district from the spring on (docs/proge/bathurst.md; the places
+  // are assumed: drifts of a noise, on open land past the barriers only). btCvet: how thick they stand at a point, 0 to 1
+  const btCvet = API.btCvet = (x, z) => sstep(0.5, 0.68, API.NR.n4(x * 0.55 + 410, z * 0.55 - 230)) * (0.4 + 0.6 * sstep(0.35, 0.6, API.NR.n4(x * 2.9 - 70, z * 2.9 + 15)));
+  const cvetje = (ctx) => {
+    const T = API.T, gH = API.nrGround, R = rng(28126), L = [], barve = [[0.7, 0.5, 1.02], [0.78, 0.53, 1.02], [0.62, 0.5, 1.06]];
+    for (let i = 0; i < T.N; i++) for (const sd of [-1, 1]) for (let k = 0; k < 9; k++) {
+      const e = Math.pow(R(), 1.4) * 52, o = sd * ((sd > 0 ? T.br : T.bl)[i] + 1 + e), x = T.px[i] + T.nx[i] * o + R() - 0.5, z = T.pz[i] + T.nz[i] * o + R() - 0.5, h = R(), w = R(); if (w > btCvet(x, z) || API.nrLCf(x, z, 0) < 0.6) continue;
+      const q = API.nrNear(x, z), r = lerp(0.6, 1.9, clamp(e / 30, 0, 1)) * (0.75 + 0.5 * h); if (q.i < 0 || (q.dd > 0 ? q.dd : q.d - (q.lat > 0 ? T.br : T.bl)[q.i]) < r * 1.35 + 0.2 || ctx.excluded(x, z)) continue;
+      const c = barve[Math.floor(h * 97 % 3)], t = 0.9 + 0.25 * (w * 7 % 1); L.push([x, gH(x, z), z, r, 0.32 + 0.22 * h, c.map((v) => v * t), h]); }
+    return L;
+  };
   const tla = (root, z) => {
     const { scen, rec, out, st } = z, gH = API.nrGround, C = new Map(), S = 512;
     const kv = (x, zz) => { const k = Math.floor(x / S) + ',' + Math.floor(zz / S); let o = C.get(k); if (!o) C.set(k, o = { p: [], n: [], c: [], t: [], i: [], j: [] }); return o; };
@@ -621,7 +639,7 @@
       const g = gH(x, zz), stoz = hi - lo < 1e-4 && y - hi > 0.1, dn = Math.abs(y - g), t0 = Math.floor(A / 9);
       if (stoz ? r > 1.6 || y - hi > 1.7 || Math.abs(hi - g) > 0.45 : r > 7 || dn > 0.3 || n < 6 || hi - lo > r * 1.6) { for (let k = 0; k < n; k++) rest(t0 + k); return; }
       const h = Math.sin(x * 12.9898 + zz * 78.233) * 43758.5453, f = h - Math.floor(h), o = kv(x, zz), m = o.p.length / 3; let r8 = K[A], g8 = K[A + 1], b8 = K[A + 2];
-      if (!stoz && r8 > g8 * 1.1) { const l = (r8 + g8 + b8) / 3; r8 = lerp(r8, l * 1.24, 0.65); g8 = lerp(g8, l * 1.02, 0.65); b8 = lerp(b8, l * 0.74, 0.65); }   // (bare soil: dry and dusty, not rust-red)
+      if (!stoz && r8 > g8 * 1.1) { const l = (r8 + g8 + b8) / 3; r8 = lerp(r8, l * 1.24, 0.65); g8 = lerp(g8, l * 1.02, 0.65); b8 = lerp(b8, l * 0.74, 0.65); const q = zemlja(y); r8 *= lerp(1.14, 0.8, q); g8 *= lerp(1.12, 0.74, q); b8 *= lerp(1.12, 0.7, q); }   // (bare soil: dry and dusty, not rust-red)
       const cel = stoz ? (n === 6 ? 3 : Math.floor(f * 3)) : (g8 > r8 * 1.04 ? 6 : 4) + (f < 0.5 ? 0 : 1), F = f * 97 % 6.283, D = r * (stoz ? 1.62 : 1.38), v = stoz ? Math.min((y - hi) * 0.72, r * 0.85) : 0, sred = stoz ? v > 0.45 : r > 1.1, k0 = stoz ? 1.02 : 1.1, k1 = stoz ? 1.2 : 1.1;
       const U = (cel % 4) * 0.25 + 0.125, V = (cel >> 2) * 0.5 + 0.25; let sx = 0, sz = 0;
       if (!stoz) { let a = 0, b = 0, c = 0, d = 0, e = 0; for (const q of R) { const u = P[q] - x, w = P[q + 2] - zz, hh = P[q + 1] - y; a += u * u; b += u * w; c += w * w; d += u * hh; e += w * hh; } const q = a * c - b * b; if (Math.abs(q) > 1e-6) { sx = (d * c - e * b) / q; sz = (e * a - d * b) / q; } }   // (the slope under it)
@@ -645,6 +663,11 @@
     for (const [x, y, zz, r, v, c] of z.police) {   // (dry grass on the cutting's ledges)
       const o = kv(x, zz), m = o.p.length / 3, U = Math.floor(r * 97) % 3 * 0.25 + 0.125, F = Math.abs(x * 7) % 6.283; o.p.push(x, y + v, zz); o.n.push(0, 1, 0); o.c.push(...c); o.t.push(U, 0.25);
       for (let q = 0; q < 4; q++) { const a = F + q * Math.PI / 2, u = Math.cos(a), w = Math.sin(a); o.p.push(x + u * r * 1.5, y - 0.04, zz + w * r * 1.5); o.n.push(u * 0.45, 0.89, w * 0.45); o.c.push(c[0] * 1.15, c[1] * 1.15, c[2] * 1.15); o.t.push(U + (q === 0 || q === 3 ? 0.123 : -0.123), 0.25 + (q < 2 ? 0.246 : -0.246)); o.j.push(m, m + 1 + (q + 1) % 4, m + 1 + q); } }
+    for (const [x, y, zz, r, v, c, h] of z.cvet || []) {   // (the spring flowers: a low mound of spikes)
+      const o = kv(x, zz), m = o.p.length / 3, U = Math.floor(h * 4) * 0.25 + 0.125, F = h * 97 % 6.283; o.p.push(x, y + v, zz); o.n.push(0, 1, 0); o.c.push(...c); o.t.push(U, 1.25);
+      for (let q = 0; q < 4; q++) { const a = F + q * Math.PI / 2, X = x + Math.cos(a) * r * 1.35, Z = zz + Math.sin(a) * r * 1.35; o.p.push(X, gH(X, Z) + 0.05, Z); o.n.push(Math.cos(a) * 0.3, 0.95, Math.sin(a) * 0.3); o.c.push(...c); o.t.push(U + (q === 0 || q === 3 ? 0.123 : -0.123), 1.25 + (q < 2 ? 0.246 : -0.246)); o.j.push(m, m + 1 + (q + 1) % 4, m + 1 + q); }
+      st.cvet = (st.cvet || 0) + 1; }
+    for (const o of C.values()) for (let k = 1; k < o.t.length; k += 2) o.t[k] /= 1.5;   // (three rows of pictures; above they are counted in halves)
     const mark = (m) => { m.name = 'rob'; m.userData.rob = m.userData.lj = true; }, gr = new THREE.Group(); ost.addTo(gr, out.matV, false, true); gr.children.forEach(mark);
     const tx = tlaTex(), mat = new THREE.MeshLambertMaterial({ map: tx, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); out.ownTex.push(tx);
     for (const o of C.values()) { const g = new THREE.BufferGeometry(), F = (a, k) => new THREE.BufferAttribute(new Float32Array(a), k), ix = o.i.concat(o.j);
@@ -703,6 +726,7 @@
     try { r.btZidovi = zidovi(ctx); } catch (e) { console.error('bathurst-zidovi:', e); }
     zapis = { scen: ctx.scen, rec: new API.Chunks(ctx.scen.size, ctx.scen.uv), out: ctx.out, st: r.btTla = { sopi: 0, blazine: 0, zaplate: 0, ostalo: 0, kosi: 0 }, police: [], sand: ctx.tex && ctx.tex.sand, r }; ctx.scen = zapis.rec;   // (the shared ground cover, whose turn comes after ours, lands here)
     try { if (LK.cut) r.btUsek = usek(ctx, zapis); } catch (e) { console.error('bathurst-usek:', e); }
+    try { zapis.cvet = cvetje(ctx); } catch (e) { console.error('bathurst-cvetje:', e); }
     return r;
   };
   LK.after = function (o) { if (after) after.call(this, o); zeleno(o.root); const z = zapis; zapis = null; if (z) try { if (z.polica) polica(o, z.polica); z.r.btPesek = pesek(o.root, z.sand, z.out); tla(o.root, z); } catch (e) { console.error('bathurst-tla:', e); } };

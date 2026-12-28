@@ -167,8 +167,8 @@
         const cr = Math.hypot(p[0], p[2]) < (sp === 2 ? 0.27 : 0.21) && p[1] > low + 0.05 && p[1] < 0.95 ? col : rim(col);   // (a phone's shadow, world.js treeShadow, is one solid lump over the vertices that are clearly green: only the thick of the crown, not the loose tips)
         return pt(p, nm([p[0], (p[1] - mid) * 0.9 + 0.2, p[2]]), [cr[0] * k, cr[1] * k, cr[2] * k], (top ? 0.75 : 0.25) + i * fl * 0.243, 0.25 - j * 0.243); });
       for (let k = 2; k < id.length; k++) I.push(id[0], id[k - 1], id[k]);
-      if (SH) for (let m = 0, M = far ? 1 : sp === 2 ? 2 : 3; m < M; m++) {   // the shadow: small solid bunches of leaves strewn over the card, each a pointed three-corner of its own, with the sun between them
-        const a0 = nc++ * 2.39996, d = Math.sqrt((m + 0.5) / M) * 0.78, u = Math.cos(a0) * d, v = Math.sin(a0) * d, z = (far ? 0.62 : sp === 2 ? 0.5 : 0.4) * (0.75 + (nc * 0.618 % 1) * 0.5), h = [];
+      if (SH) for (let m = 0, M = far ? 2 : sp === 2 ? 6 : 10; m < M; m++) {   // the shadow: many small solid bunches of leaves strewn over the card (28. 12. 2026: ten of 17 % of its size, three of 40 % drew spikes on the road), with the sun between them; no holes from the picture, they cost more
+        const a0 = nc++ * 2.39996, d = Math.sqrt((m + 0.5) / M) * 0.78, u = Math.cos(a0) * d, v = Math.sin(a0) * d, z = (far ? 0.26 : sp === 2 ? 0.21 : 0.17) * (0.75 + (nc * 0.618 % 1) * 0.5), h = [];
         for (let k = 0; k < 3; k++) { const a = a0 * 1.7 + k * TAU / 3 + ((nc * 7 + k * 5) % 4) * 0.13, w = z * (k ? 1.05 : 1.4), i = (u + Math.cos(a) * w) * hw, j = (v + Math.sin(a) * w) * hh;
           h.push(pt([c[0] + ax[0] * i + ay[0] * j, c[1] + ax[1] * i + ay[1] * j, c[2] + ax[2] * i + ay[2] * j], [0, 1, 0], [0.5, 0.5, 0.5], 0.5, 0.75)); }
         SH.push(...h); }
@@ -238,6 +238,7 @@
         const dry = sstep(0.5, 0.74, P.n3(x * 0.8 + 90, z * 0.8 - 40)) * 0.7 * fm, lush = sstep(0.6, 0.8, P.n1(x * 1.2 - 210, z * 1.2 + 75)) * 0.5 * fm;
         c[0] = lerp(c[0], c[0] * 1.2 + 0.04, dry); c[1] = lerp(c[1], c[1] * 1.06 + 0.02, dry); c[2] = lerp(c[2], c[2] * 1.1 + 0.04, dry);   // (drying off: paler and yellower, not orange)
         c[0] = lerp(c[0], c[0] * 0.84, lush); c[2] = lerp(c[2], c[2] * 0.92, lush);
+        const cv = API.btCvet ? API.btCvet(x, z) * 0.34 * fm : 0; if (cv) { const L = (c[0] + c[1] + c[2]) / 3; c[0] = lerp(c[0], L * 1.04, cv); c[1] = lerp(c[1], L * 0.8, cv); c[2] = lerp(c[2], L * 1.5, cv); }   // (a purple haze where the spring flowers stand: js/world-bathurst-okolica.js)
       } },
   });
   Object.assign(API, { auTreeGeo, auRooGeo, auRoos, btGrassTex, btDrevoTex, btDrevoGeo, btGumGeo, btDrevesa });   // (what js/world-rbring.js, World and the other worlds use: tools/razdeli-proge.mjs)
