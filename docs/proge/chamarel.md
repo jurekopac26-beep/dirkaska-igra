@@ -23,8 +23,8 @@ Okolica: skupna okolica prelazov `buildPrelaz` (`js/world-prelaz.js`) z videzom 
   - razgledišče na vrhu vzpona: tlakovano postajališče z nizkim zidcem iz bazalta na strani, kjer teren pada proti obali;
   - sladkorni trs v gostih vrstah samo na njivah iz vira (celice ESA WorldCover 2021 ob vasi, ~3850 do 4000 m); vrsta posevka v viru ni zapisana, trs je izbran kot značilen za okoliš;
   - pokošen pas ob asfaltu, proti ograji in za njo višja trava, ob robu gozda nizko grmovje (širina pokošenega pasu v viru ni določena);
-  - vaška cerkev pri križišču proti Plaine Champagne (obris iz OpenStreetMap): bela, z rdečo pločevinasto streho in nizkim zvonikom, brez imena in napisov;
-  - hiše iz obrisov 53 stavb iz OpenStreetMap, pod valovito pločevino (siva, rdeča, modra, zelena) ali ravnimi betonskimi strehami, generične in brez napisov; velika stavba pri ~4286 m (2195 m²) je sestavljena iz devetih kril po svojem obrisu.
+  - vaška cerkev pri križišču proti Plaine Champagne (obris iz OpenStreetMap, tloris križa): bela, z rdečo pločevinasto streho in nizkim zvonikom, brez imena in napisov;
+  - hiše po odprtih obrisih (45 v vasi iz Overture Maps, druge iz OpenStreetMap), pod ravnimi betonskimi strehami ali valovito pločevino (siva, rjasto rdeča, zelenkasta, modrikasta), generične in brez napisov; velika stavba pri ~4286 m (2195 m²) je sestavljena iz devetih kril po svojem obrisu.
 - **Obzorje**: pravi teren ~9 km naokoli (Copernicus DEM) z oceanom in meglico pod pobočjem.
 - **Cesta**: bela prekinjena sredinska črta (privzeta, ker za oznake ni vira), črno-rumene smerne table in jeklene ograje. Nobenih imen podjetij ali znakov služb.
 - **Odcepi in parkirišči** (OpenStreetMap, 21. 12. 2026): 13 stranskih cest na pravih mestih (712 do 4368 m), vsaka z zaporo; od 23. 12. 2026 tudi tlakovana pot desno pri 3066 m in razcep druge regionalne ceste desno pri 3091 m (plitev kot, zato je krak v podatkih začet 12 m prej na skupnem vozišču, `def.ustje`; zapora stoji počez na kraku). Manjše parkirišče (~3030 m) in večje (~4414 m, uvoz z odcepa pri 4368 m) z nekaj avti. Večje ima natančen obris iz OpenStreetMap. Material površine in črte v viru niso določeni (OpenStreetMap, 23. 12. 2026: parkirišči in dovozi nimajo oznake `surface`): narisan je asfalt s teksturo ceste, od 23. 12. 2026 z belimi črtami parkirnih mest (tretja faza), z obrabljenim robom in mehkim prehodom na dovoz.
@@ -78,6 +78,111 @@ Spremenjena je samo datoteka videza `js/world-chamarel.js`; trasa, širina, ogra
 
 Pogled na morje: kamera za avtom gleda navzdol in obzorja ne pokaže, zato morja s ceste ni mogoče videti drugače kot čez rob; tu ni spremembe.
 
-Meritev na telefonu (`perf.test.mjs`): povprečno 155 in največ 174 klicev risanja, povprečno 619 in največ 825 tisoč oglišč (meja 300 in 900 tisoč). Na najnižji stopnji grafike so krošnje preprostejše.
+## Videz: prvi in drugi krog (25. in 26. 12. 2026, veji `proge/chamarel-videz-2512` in `proge/chamarel-videz2-2512`)
+
+Spremenjena je samo datoteka videza `js/world-chamarel.js`; trasa, širina, ograja, fizika, kamere in `js/tracks/chamarel.js` so enake. Predmetov, v katere se avto lahko zaleti, je 122, na istih mestih kot v prvem krogu.
+
+**Prvi krog**: devet usekov, zid iz kamnitih košev v lasnicah, 45 hiš po odprtih obrisih, cerkev s tlorisom križa, zidan zid na razgledišču, koš (2898 m), zabojnik za plastenke (3600 m) in stojnici (3654 in 3662 m).
+
+**Drugi krog** (odgovor na vprašanje 691: »Še bolj podrobno: trava ob cesti, skale in strehe hiš naj bodo bolj podobne resničnim.«):
+
+- **Trava ob cesti**: listi namesto enakomernih pik. Pokošeni pas ima svojo teksturo in šope tankih bilk, visoka trava pahljače listov in snope z latjem. Rob ni več raven: bilke ležejo čez rob asfalta in čez rob gole prsti. Prejšnje odločitve veljajo: gola prst na istih mestih (313), visoka trava samo v zunanji četrtini in kjer je ograja vsaj 5 m od asfalta (`chamarel-pas` C), barva trave (659 A).
+- **Skale**: useki so narisani po fotografiji s te ceste (spodaj): nazobčana stena ozkih navpičnih stebrov bazalta s temnimi režami, na njej polica z zemljo in travo, nad njo preperela rjava skala z grmičjem in neravnim vrhom. Med 938 in 985 m je namesto stene enakomerno pobočje pod zlatorjavo protierozijsko mrežo s svetlimi sidrnimi ploščami. Drevesa ne rastejo iz stene ali mreže. Stena v senci dobi svetlobo, ki se odbije od osončenih tal, zato ni več skoraj črna. Strma tla imajo teksturo skale namesto barvne ploskve, balvani razpoke, zidovi iz bazalta in kamniti koši posamezne kamne. Strmi kosi skupne bankine v usekih (zeleni pokončni trakovi, npr. pri 1680 m) se rišejo kot skala. Usekov je osem, ker sta prva dva iz prvega kroga združena.
+- **Strehe**: betonske plošče z robnim zidcem, stiki, trakovi strešne lepenke, odkapnim robom in sledmi luž; pločevina s preklopi plošč, slemensko kapo, kapmi in žlebovi. Na delu ravnih streh vodni zbiralnik, sončni grelnik vode ali nastavki stebrov. Streha cerkve ima preklope, sleme, žlote in žlebove.
+- **Stene**: okna z globino in steklenimi lamelami, podzidki iz bazalta, na manjših prizidkih neometani zidaki, na nekaj najmanjših hišah pločevina, na stojnicah deske.
+- **Drevesa**: krošnje ob cesti niso več ozke stožčaste, odtenkov zelene je več. Nad cesto ne sega nobena (683).
+
+**Po virih**: obrisi hiš in cerkve (Overture Maps, OpenStreetMap), kamnina (star vulkanski bazalt, rdeča zemlja iz njegovega preperevanja), stebri, preperela plast in mreža v useku med ~850 in 962 m (fotografija), kamniti koši in mreže ob obnovi klanca. Popisni obrazec stanovanj 2011 pozna betonsko ploščo in pločevino kot strehi, zidake, pločevino in les kot stene ter sprašuje po zbiralniku vode na strehi in sončnem grelniku; deležev ne pove.
+
+**Domneve, brez vira za ta kraj**: etaže, vrsta in barva strehe posamezne hiše, robni zidci, lepenka, zbiralniki, grelniki, nastavki stebrov, lamele oken in obloge sten; da so tudi drugi useki takšni kot na fotografiji (ista cesta, ista kamnina); konec mreže pri 985 m; višina usekov (78 % dviga javnega višinskega modela, do 8,5 m; med 838 in 1002 m, kjer je stena na fotografiji precej višja, 6,5 do 11 m); vrsta visoke trave (gvinejska trava, »fataque«); mesta kamnitih košev; videz stojnic, koša in zabojnika.
+
+**Primerjava s fotografijami** (Wikimedia Commons; služile so samo za primerjavo, v igri jih ni):
+
+- [B104.jpg](https://commons.wikimedia.org/wiki/File:B104.jpg), 30. 9. 2022, CC BY-SA 4.0, posneta ob progi pri približno 962 m (na 20 m natančno) s pogledom navzdol. Ujemajo se stebri, reže, topla siva do peščena barva, preperela plast z grmičjem in mreža s ploščami. **Še drugače v resnici**: stena je na najvišjem mestu po oceni s fotografije visoka 12 do 20 m; na drugi strani ceste je nizek zid namesto jeklene ograje; ob steni je betonski jarek; robna in sredinska črta imata drugačen vzorec; grmičje na vrhu je gostejše, drevesa nad steno so višja in redkejših krošenj.
+- [Végétation luxuriante à Chamarel (1)](https://commons.wikimedia.org/wiki/File:V%C3%A9g%C3%A9tation_luxuriante_%C3%A0_Chamarel_(1).jpg) in [(3)](https://commons.wikimedia.org/wiki/File:V%C3%A9g%C3%A9tation_luxuriante_%C3%A0_Chamarel_(3).jpg), 4. 3. 2020, CC0 1.0, posneti 2,4 km od proge. Ujema se vrsta visoke trave: gosta, do kolen, širokih listov, rumenozelena; gozd je v več odtenkih zelene.
+- Fotografije streh v vasi z odprto licenco ni bilo najti, zato strehe s fotografijo niso primerjane.
+
+**Čas slike na NIZKI (28. 12. 2026, veja `proge/chamarel-videz3-2712`).** Pregleda drugega in tretjega kroga je zavrnil samo čas slike na najnižji kakovosti. Srednjo in visoko stopnjo popravlja poznejši razdelek spodaj. Na NIZKI (vse v `js/world-chamarel.js`):
+
+- trata: eno branje slike namesto štirih; široke lise in bledenje vzorca v daljavi se izračunajo v ogliščih; brez drobnega peska;
+- skala v usekih: eno branje slike s strani, v katero ploskev najbolj gleda, namesto več;
+- krošnje: listi samo z zunanje strani (palmovi listi in ravenala ostanejo z obeh); bledenje listja pred avtom se računa v ogliščih;
+- listje in trava ob cesti berejo senco enkrat namesto večkrat (mehkega roba sence na listu ni videti); tla in cesta imajo senco kot prej;
+- tla se rišejo za drevesi in hišami, zato se skrita tla ne barvajo; slike brez poševnega ostrenja in z eno stopnjo pomanjšave naenkrat, tudi po preklopu kakovosti med igro.
+
+Meritev: 844 × 390, isti računalnik (risanje brez grafične kartice), stoječ avto, kamera za avtom, riše vedno samo ena stran naenkrat, mediana šestih izmeničnih krogov; čas slike v ms, `main` → zdaj. Šum je približno 5 %.
+
+| mesto (m) | tretji krog, dan | dan (ms) | dan | dež (ms) | dež |
+|---|---|---|---|---|---|
+| 211 | 1,21× | 171 → 146 | 0,85× | 163 → 138 | 0,85× |
+| 1053 | 1,23× | 151 → 150 | 1,00× | 148 → 142 | 0,96× |
+| 1896 | 1,32× | 163 → 145 | 0,88× | 159 → 155 | 0,98× |
+| 2738 | 1,23× | 187 → 170 | 0,91× | 204 → 190 | 0,93× |
+| 3581 | 1,14× | 152 → 128 | 0,84× | 160 → 135 | 0,85× |
+| 4423 | ni merjeno | 144 → 121 | 0,84× | 165 → 132 | 0,80× |
+
+Na pravem telefonu ni merjeno.
+
+**Čas slike na VISOKI in SREDNJI (28. 12. 2026, ista veja).** Ponovna meritev je pokazala, da je bila VISOKA na treh najslabših mestih od 71 do 164 % počasnejša od `main`. Vzrok: gosti venci listja z obojestranskim risanjem in mehko senco na vsakem listu, trata in skala z več branji slike, šopi trave v dveh prehodih ter polne krošnje v zemljevidu senc. Popravek (samo `js/world-chamarel.js`):
+
+- krošnje: listi z zunanje strani, senca se na listu bere enkrat; polna oblika do 8 m od kamere, naprej redkejša z večjimi listi, nad 80 m daljna; na SREDNJI redkejša že od blizu;
+- sence mečejo poenostavljene kopije krošenj; tla berejo senco šestkrat namesto večkrat;
+- trata: eno branje slike na vseh stopnjah; skala bere sliko z ene strani namesto treh, relief in stebri na VISOKI ostanejo; SREDNJA ima skalo z NIZKE;
+- šopi trave: manj listov, na SREDNJI brez mehkega roba; tla se rišejo za drevesi.
+
+Meritev: 480 × 270, kamera za avtom (1,4), isti računalnik brez grafične kartice, riše vedno samo ena stran, mediana 6 slik iz izmeničnih zagonov, glede na `main` d7b2d5e in de762a6; metri od štartne črte. Mesta nad mejo 10 % so bila ponovno izmerjena s 24 slikami, vpisana je ponovitev (višja od dveh, kjer sta bili dve). Na NIZKI je prva ponovitev s cenejšimi sencami na petih mestih še pokazala od +11 do +15 %, naslednji dve, na mirnejšem računalniku, pa od +1 do +9 %. »Normalno« je nastavitev »Grafika: Normalno«, »cenejše« so cenejše sence, »oboje« oboje hkrati. Na pravem telefonu ni merjeno.
+
+VISOKA:
+
+| mesto (m) | polne | Normalno | cenejše | oboje | polne, dež | Normalno, dež | cenejše, dež | oboje, dež |
+|---|---|---|---|---|---|---|---|---|
+| 211 | −27 % | −27 % | −2 % | −22 % | −27 % | −26 % | −23 % | −23 % |
+| 730 | −19 % | −35 % | −6 % | +2 % | −22 % | −23 % | −9 % | −12 % |
+| 1053 | −33 % | −20 % | −11 % | −14 % | −18 % | −19 % | −8 % | +2 % |
+| 1430 | −20 % | −12 % | +1 % | −1 % | −10 % | −9 % | −1 % | −17 % |
+| 1530 | −3 % | +1 % | −1 % | +4 % | −8 % | −26 % | +1 % | +1 % |
+| 1896 | −20 % | −18 % | −16 % | −27 % | −26 % | −22 % | −9 % | −29 % |
+| 2030 | −36 % | −29 % | −17 % | −13 % | −13 % | −20 % | −10 % | −9 % |
+| 2230 | −14 % | −26 % | −10 % | −18 % | −9 % | −14 % | −4 % | −4 % |
+| 2330 | −16 % | +1 % | −8 % | −15 % | −10 % | −8 % | −4 % | −36 % |
+| 2738 | −25 % | −23 % | −16 % | −8 % | −21 % | −20 % | −11 % | −23 % |
+| 3581 | −25 % | −28 % | −26 % | −27 % | −28 % | −32 % | −20 % | −15 % |
+| 4423 | −25 % | −28 % | −18 % | −26 % | −25 % | −26 % | −21 % | −23 % |
+
+SREDNJA:
+
+| mesto (m) | polne | Normalno | cenejše | oboje | polne, dež | Normalno, dež | cenejše, dež | oboje, dež |
+|---|---|---|---|---|---|---|---|---|
+| 211 | −34 % | −21 % | −19 % | −15 % | −27 % | −32 % | −17 % | −13 % |
+| 730 | −20 % | −9 % | −2 % | −10 % | −23 % | −14 % | +5 % | −2 % |
+| 1053 | −14 % | −15 % | −6 % | −12 % | −20 % | −13 % | −4 % | −1 % |
+| 1430 | −22 % | −27 % | −1 % | −3 % | −23 % | −20 % | −1 % | −1 % |
+| 1530 | −37 % | −27 % | −7 % | −7 % | −32 % | −22 % | −6 % | −14 % |
+| 1896 | −25 % | −26 % | −12 % | −4 % | −28 % | −4 % | −11 % | −13 % |
+| 2030 | −6 % | −42 % | −13 % | −10 % | −29 % | −23 % | 0 % | −11 % |
+| 2230 | −29 % | −11 % | −9 % | −2 % | −37 % | −12 % | −10 % | −3 % |
+| 2330 | −13 % | −22 % | +2 % | −1 % | −13 % | −11 % | +4 % | −10 % |
+| 2738 | −27 % | −25 % | −17 % | −20 % | −25 % | −49 % | −18 % | −28 % |
+| 3581 | −13 % | −10 % | −7 % | +5 % | −18 % | −10 % | −4 % | +2 % |
+| 4423 | −17 % | −23 % | −20 % | −15 % | −23 % | −23 % | −18 % | −15 % |
+
+NIZKA:
+
+| mesto (m) | polne | Normalno | cenejše | oboje | polne, dež | Normalno, dež | cenejše, dež | oboje, dež |
+|---|---|---|---|---|---|---|---|---|
+| 211 | −3 % | −6 % | +5 % | +4 % | −15 % | −6 % | +7 % | +4 % |
+| 730 | −1 % | −5 % | +2 % | +3 % | −6 % | −10 % | +3 % | +5 % |
+| 1053 | +2 % | −5 % | 0 % | +3 % | +3 % | +2 % | +3 % | +1 % |
+| 1430 | +2 % | +2 % | +4 % | +4 % | +5 % | 0 % | −1 % | +7 % |
+| 1530 | −4 % | −5 % | 0 % | −4 % | +8 % | +1 % | +4 % | +4 % |
+| 1896 | +1 % | −1 % | +6 % | +8 % | +4 % | −4 % | +7 % | +8 % |
+| 2030 | +4 % | 0 % | +7 % | +8 % | +4 % | −8 % | +9 % | +9 % |
+| 2230 | −12 % | +2 % | +1 % | −1 % | +3 % | −6 % | +1 % | +2 % |
+| 2330 | 0 % | 0 % | +4 % | +7 % | −1 % | −2 % | +7 % | +7 % |
+| 2738 | −3 % | −4 % | +3 % | +4 % | +7 % | −9 % | +4 % | +2 % |
+| 3581 | −4 % | −10 % | −3 % | −4 % | −12 % | −11 % | +6 % | −20 % |
+| 4423 | −6 % | −8 % | −9 % | −22 % | +6 % | −9 % | +1 % | −1 % |
+
+Meritev za telefon (`perf.test.mjs`, telefon posnema brskalnik; 26. 12. 2026): povprečno 164 in največ 225 klicev risanja, povprečno 602 in največ 800 tisoč oglišč (meja te proge 235 in 871 tisoč, splošna 300 in 900 tisoč). Na najnižji stopnji grafike so krošnje preprostejše. Daljna rastlina ima tam lažjo obliko; ob menjavi proge se obe obliki sprostita skupaj, zato število oblik na grafični kartici ob ponovnih obiskih ne raste (prej približno 160 na obisk).
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py chamarel --zapisi`, nastavitve v `tools/proga/proge.json`). Vire glej v `README.md` pod »Zasluge«.
