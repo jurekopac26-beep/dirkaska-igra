@@ -41,6 +41,7 @@ var DELI = (function () {
   // heights, thicknesses), top: [[x, y] ...] the top it stands on along x, flat across (a truck's roof deflector; default: the roof, K.topY),
   // or [[x, wt, yt, cr] ...] crowned across as a loft's sections (a lid that is a skin of its own, SKAKAČ's),
   // front: as far forward as the prototype's fin (16) may reach (the roof ahead of it the sunroof's, the scoop's, the aerials': MIŠKA's),
+  // max: the wide wings (12, 16) no wider than this |z| (between a single-seater's wheels, a prototype's sides),
   // lok: the bow's legs (3, 4) no further out than this |z| (a top that rounds off to its sides before w: their feet on it, not over it) }
   function krilo(K, n, m, M) {
     const P = K.paint, X0 = m.x, W = m.w, k = m.s || 1, kz = W / 0.565, X = (a) => X0 + a * k, Yo = (b) => Y0 + b * k;   // (k: sizes along and up, kz: across)
@@ -105,7 +106,7 @@ var DELI = (function () {
         break; }
       // ---- KARBONSKA ----
       case 9: case 10: case 12: {   // karbonsko krilo, GT krilo, GT široko (wider than the roof)
-        const gt = n !== 9, wide = n === 12, span = wide ? W + 0.135 * kz : W, c = (gt ? 0.29 : 0.24) * k, h = (gt ? (wide ? 0.21 : 0.19) : 0.14) * k, f = foil(X(0.11), Y0 + h, c, gt ? 9 : 7, 0.03 * k);
+        const gt = n !== 9, wide = n === 12, span = wide ? Math.min(W + 0.135 * kz, m.max || 9) : W, c = (gt ? 0.29 : 0.24) * k, h = (gt ? (wide ? 0.21 : 0.19) : 0.14) * k, f = foil(X(0.11), Y0 + h, c, gt ? 9 : 7, 0.03 * k);
         wing(f, span, CF);
         if (gt) gurney(f, span, wide ? RED : CF);
         const zp = (wide ? 0.3 : 0.28) * kz;   // (the pylons clear of KOLIBRI's aerial, z 0.36)
@@ -128,7 +129,7 @@ var DELI = (function () {
         break; }
       // ---- DIRKALNA: two elements ----
       case 13: case 14: case 15: case 16: {   // dvojno (nastavljivo: its flap steeper, red endplates), dirkalno s ploščama, prototipno (on a fin)
-        const proto = n === 16, span = proto ? W + 0.095 * kz : W, h = (n === 13 ? 0.15 : n === 14 ? 0.17 : n === 15 ? 0.2 : 0.25) * k, col = n === 13 ? P : CF;
+        const proto = n === 16, span = proto ? Math.min(W + 0.095 * kz, m.max || 9) : W, h = (n === 13 ? 0.15 : n === 14 ? 0.17 : n === 15 ? 0.2 : 0.25) * k, col = n === 13 ? P : CF;
         const f = foil(X(0.1), Y0 + h, (n >= 15 ? 0.27 : 0.23) * k, 7, 0.028 * k), te = f[4];
         const g2 = foil(te[0] + 0.035 * k, te[1] + 0.028 * k, (n >= 15 ? 0.14 : 0.12) * k, n === 13 ? 24 : n === 14 ? 34 : 30, 0.02 * k), te2 = g2[4];
         wing(f, span, col); wing(g2, span, col);

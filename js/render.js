@@ -2563,11 +2563,34 @@ const Render = (function () {
     if (B.userData.ex) U.ex = B.userData.ex; U.oldN = n0; U.deli = {};
     for (const q of ['paint', 'strp']) U[q] = { i: L[q].i.concat(G ? G.userData[q].i.map(i => i + n0) : []), k: L[q].k.concat(G ? G.userData[q].k : []) };
     if (G) for (const id in G.userData.deli) U.deli[id] = G.userData.deli[id].map(([a, b]) => [a + n0, b + n0]);
+    for (const id in U.deli) { const Lo = (M.def.mounts[id] || {}).loose; if (Lo) oldLooseCut(geo, U, U.deli[id], Lo); }
     geo.userData = U; if (B.userData.ao) { U.ao = new Float32Array(n).fill(1); U.ao.set(B.userData.ao); }
     if (R) { if (G) G.dispose(); if (R.tail) R.tail.dispose(); }
     geo.computeBoundingSphere(); geo.computeBoundingBox();
     oldBodyCache.set(key, geo); while (oldBodyCache.size > 12) { const k0 = oldBodyCache.keys().next().value; oldBodyCache.get(k0).dispose(); oldBodyCache.delete(k0); }
     return geo;
+  }
+  // (a mount's loose: [the piece of the car that comes off (the formula's, the prototype's wings are meshes of their own), x: only what lies ahead of it]:
+  // the part belongs to that piece, not to the body, and flies off with it: its triangles out of the body, kept in userData.loose, metres)
+  function oldLooseCut(geo, U, ranges, Lo) {
+    const A = ['position', 'normal', 'color'].map(at => geo.attributes[at].array), P = A[0], out = [[], [], []], x0 = Lo[1] != null ? Lo[1] : -1e9;
+    for (const [a, b] of ranges) for (let i = a * 3; i < b * 3; i += 9) { if (Math.min(P[i], P[i + 3], P[i + 6]) < x0) continue;
+      for (let q = 0; q < 3; q++) for (let k = 0; k < 9; k++) out[q].push(A[q][i + k]);
+      for (let k = 3; k < 9; k++) P[i + k] = P[i + k % 3]; }
+    if (out[0].length) (U.loose || (U.loose = {}))[Lo[0]] = { a: out, add: Lo[1] != null };
+  }
+  // the car's own pieces with the garage's parts that belong to them (fp: fPartMeshes, lmPartMeshes): a wing in place of the stock one and its flap, a lip
+  // laid onto it; over: the garage draws the wing itself, so the stock one is only taken off
+  function oldLooseOn(M, fp, D, oB, over) {
+    const L = oB.userData.loose || {}, set = (m, a) => { const g = new THREE.BufferGeometry(); ['position', 'normal', 'color'].forEach((at, i) => g.setAttribute(at, new THREE.Float32BufferAttribute(a[i], 3)));
+      g.parameters = m.geometry.parameters; g.computeBoundingSphere(); m.geometry.dispose(); m.geometry = g; };
+    for (const id in D) { const Lo = (M.def.mounts[id] || {}).loose, m = Lo && fp.parts[Lo[0]], X = Lo && L[Lo[0]]; if (!m || !(+D[id] > 0)) continue;
+      const own = Lo[1] != null, o = m.position, a = [[], [], []];
+      if (!own && fp.flap) fp.flap.visible = false;
+      if (over || !X) { if (!own) set(m, [0, 1, 2].map(() => new Array(9).fill(0))); continue; }
+      if (own) { const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry; ['position', 'normal', 'color'].forEach((at, i) => { for (const v of g.attributes[at].array) a[i].push(v); }); }
+      for (let i = 0; i < X.a[0].length; i++) { a[0].push(X.a[0][i] - (i % 3 === 0 ? o.x : i % 3 === 1 ? o.y : o.z)); a[1].push(X.a[1][i]); a[2].push(X.a[2][i]); }
+      set(m, a); }
   }
   // its tail lamps with the garage's lit part (the brake's red on both), shared
   function oldTail(M, D) {
@@ -3054,6 +3077,7 @@ const Render = (function () {
     if (oS) {   // (the band of the compound on the garage's rims as on the stock wheels; the formula's and the prototype's always one)
       const F = M.body === 'formula', LM = M.body === 'lm', H = oldHub(M), hi = !!car.isPlayer || !!(opts && opts.show), rims = oldHasRims(oD), b0 = F || LM ? tyreCol(car) : band;
       if (F) fp = fPartMeshes(car, bodyG); else if (LM) fp = lmPartMeshes(car, bodyG);
+      if (fp && oD) oldLooseOn(M, fp, oD, oB, !!(opts && opts.noOld));
       const wg = F ? fWheelGeo : lmWheelGeo;
       bandGeo = (col) => { if (F || LM) col = col != null ? col : F_SOFT; if (rims) return oldRims(M, oD, hi, col);
         if (F || LM) return { f: wg(H.fr, H.fw, col), r: wg(H.rr, H.rw, col) };
