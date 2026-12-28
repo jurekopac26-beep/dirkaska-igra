@@ -791,10 +791,12 @@
       const lvVeter = '#ifdef USE_INSTANCING\nfloat wPh = instanceMatrix[3].x * 0.07 + instanceMatrix[3].z * 0.05;\n#else\nfloat wPh = 0.0;\n#endif\n' +
         'float wK = position.y * position.y * 0.018;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );\n';
       sh.uniforms.uWind = WIND;
-      // (the crowns of world-vrste.js carry their own leaves: of this pattern only its mean light, not its two look-ups a pixel and its holes)
+      // (the crowns of world-vrste.js carry their own leaves: of this pattern only its mean light and the leaves thinner towards the rim, without its two look-ups a pixel)
       if (sh.vrsta) {
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' + lvVeter);
-        sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nif ( vColor.g >= vColor.r ) diffuseColor.rgb *= 1.06;'); return;
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;\nvarying float vRim;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' + lvVeter)
+          .replace('#include <project_vertex>', '#include <project_vertex>\nvRim = dot( normalize( transformedNormal ), normalize( - mvPosition.xyz ) );');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vRim;')
+          .replace('#include <color_fragment>', '#include <color_fragment>\nif ( vColor.g >= vColor.r ) { diffuseColor.rgb *= 1.077; diffuseColor.a -= 1.4 * max( 0.0, 0.45 - vRim ); }'); return;
       }
       sh.uniforms.uLeaf = LEAF;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
