@@ -339,7 +339,7 @@
         for (let j = 0; j + 1 < np; j++) g.quadO(A.ring[j], B.ring[j], B.ring[j + 1], A.ring[j + 1], A.cols[j], inside, null, [A.cols[j], B.cols[j], B.cols[j + 1], A.cols[j + 1]]);
         if (LL) for (const q of [-0.25, 0.25]) {   // two clumps of leaves to a length, one to each side
           const m = 0.5 + q + (RL() - 0.5) * 0.3, x = lerp(A.x, B.x, m) + (RL() - 0.5) * 0.3, z = lerp(A.z, B.z, m) + (RL() - 0.5) * 0.3, v = 0.85 + 0.3 * patch(x * 0.35 + 70, z * 0.35), r = K.W * (0.62 + RL() * 0.22);
-          E.kepa(LL.get(x, z), x, lerp(A.gc, B.gc, m) + K.H * 0.62, z, r, K.H * 0.62 / r, [0.33 * v, 0.41 * v, 0.2 * v], RL, 7); }
+          E.kepa(LL.get(x, z), x, lerp(A.gc, B.gc, m) + K.H * 0.62, z, r, K.H * 0.62 / r, [0.33 * v, 0.41 * v, 0.2 * v], RL, 7, true); }
         st.hedgeM += Math.hypot(B.x - A.x, B.z - A.z);
       }
       for (let k = 0; k < n; k++) {   // the lids

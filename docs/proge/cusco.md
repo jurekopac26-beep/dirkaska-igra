@@ -117,6 +117,16 @@ Vse je za črto ograje, brez trkov; trasa, višine in širine so nespremenjene. 
 - **Domneve**: natančne lege, velikosti klad, višine grmov in dreves ter odtenki. Viri opisujejo planoto, ne posameznih mest ob cesti; prebrani so bili samo izvlečki dokumentov.
 - **Namenoma ne**: sneg (na tej višini redek), lame in alpake, rdečkasta tla (za noben del ni vira ob cesti).
 
+## Materiali od blizu (28. 12. 2026, `proge/cusco-videz5-2712`)
+
+Peti krog; lege, trasa, višine in širine so nespremenjene. Koda: `listTex`, `klada`, `kepa` in `karta` v `js/world-cusco.js`. Vse je ena risana slika (1024 × 512 px, en material), zato ni nobenega klica risanja več.
+
+- **Apnenec**: klade imajo sliko kamna v merilu 3,5 × 4 m: vodoravne plasti, razpoke, drobne jamice od raztapljanja in lišaj; zaobljena osvetlitev robov in temnejše vznožje namesto ravnih enobarvnih ploskev. Kamen je svetlejši kot v 4. krogu. Vir: INGEMMET (kot zgoraj): sivi plastoviti apnenci s kraškimi oblikami.
+- **Lubje evkalipta**: gladko in svetlo, z dolgimi luščečimi se trakovi, razbrazdano pri tleh; prej na 12–20 m visokem deblu ni bilo vidno.
+- **Listje**: ozki srpasti listi evkalipta z žilo; grmi, queuñe in žive meje imajo svoje drobne ovalne liste (prej iste kot evkalipt).
+- **Trava in ichu**: bilke so ožje, s konico in temnejšim dnom; ichu ima svoje šope s svetlimi klasi.
+- **Domneve**: odtenek kamna, delež lišaja, razmik plasti in razpok ter velikost listov; viri jih za mesta ob cesti ne navajajo.
+
 ## Raziskava za dodelavo (`dodelava/cusco`, 28. 11. 2026)
 
 Dodelava na raven Pikes Peaka (O-28-6, O-28-7, O-28-17; merila `docs/dodelava-prog.md`). Viri: OpenStreetMap (API `map` za okvir 13,5130–13,5035° J, 71,9875–71,9790° Z, prenos 28. 11. 2026; © OpenStreetMap contributors, ODbL 1.0), Copernicus GLO-30 in ESA WorldCover 2021 (že v uvozu proge). Spletni opisi (Wikipedija, UNESCO) v tej seji niso bili dosegljivi: dejstva od tam so označena »za preverbo« in v igri niso uporabljena kot številke.

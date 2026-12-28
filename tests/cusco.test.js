@@ -69,5 +69,9 @@ const G = goreTrack('cusco', [2900, 3050]);
   // 28. 12. 2026: the limestone outcrops, the scrub and the ichu have their own random row (what stood before stays where it was) and start past the barrier line
   { const c = rd('world-cusco.js'), f = c.slice(c.indexOf('const kope = '), c.indexOf('the roadside, drawn by the track itself')), o = /, ([\d.]+) \+ [\d.]+ \* H\(k, 73\)/.exec(f);
     G.check('outcrops and ichu: an own random row, the outcrops at least 5 m past the barrier line, fewer pieces on LOW', /R = rng\(5507\)/.test(f) && !!o && +o[1] >= 5 && /kart = NIZKA \? 3 : 5/.test(f) && /!prosto\(x, z, 1\.6 \+ L\)/.test(f)); }
+  // the materials seen from close by: one picture for the leaves, the grass, the bark and the limestone (no draw call more); its parts do not overlap
+  { const c = rd('world-cusco.js'), m = /KAMEN = \[([\d.]+), ([\d.]+)\], LUB = \[([\d.]+), ([\d.]+)\]/.exec(c), a = m ? m.slice(1).map(Number) : [];
+    G.check('one picture: the leaves up to 0.5, then the bark, then the limestone', !!m && a[2] > 0.5 && a[2] < a[3] && a[3] < 576 / 1024 && a[0] > 576 / 1024 && a[0] < a[1] && a[1] < 1, a.join(', '));
+    G.check('the limestone blocks: drawn with the picture, a plain core casts the shadow', /klada\(ch\.get\(x, z\), ctx\.scen\.get\(x, z\)/.test(c)); }
 }
 G.done();
