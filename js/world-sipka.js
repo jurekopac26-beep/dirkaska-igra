@@ -364,8 +364,10 @@
             '  if ( lt < 1.12 * smoothstep( 0.14, 0.68, rim ) ) discard;',
             '  diffuseColor.rgb *= ( 0.5 + 0.5 * lt ) * ( 0.7 + 0.3 * lb ) * mix( vec3( 1.0 ), vec3( 1.1, 1.02, 0.85 ), ( l1.g - 0.35 ) * 0.8 );',
             '  float gz = 0.36 * smoothstep( 0.0, 0.06, diffuseColor.g - max( diffuseColor.r, diffuseColor.b ) ) * smoothstep( 0.0, 0.05, diffuseColor.r - diffuseColor.b ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.29, 0.35, 0.2 ) * ( diffuseColor.r + 2.0 * diffuseColor.g ), gz );',   // (green like leaves, not like paint: the photographs' forest is a dull olive green)
-            '} else {',   // (the bark: smooth and pale, light and dark patches lying across the trunk)
-            '  float bk = texture2D( skC, vec2( vLfP.x + vLfP.z, vLfP.y * 2.6 ) * 0.11 ).b, bl = texture2D( skC, vec2( vLfP.z - vLfP.x, vLfP.y * 5.0 ) * 0.31 ).b; diffuseColor.rgb *= 0.72 + 0.44 * bk + 0.24 * bl;', '}'].join('\n'))
+            '} else {',   // (the bark: smooth and pale, blotched with lichen, moss up its foot)
+            '  float bs = vLfP.x + vLfP.z, bk = texture2D( skC, vec2( bs * 0.13, vLfP.y * 0.09 ) ).b, bl = texture2D( skC, vec2( ( vLfP.z - vLfP.x ) * 0.5, vLfP.y * 0.21 ) + 0.4 ).b, lm = 1.0 - smoothstep( 0.3, 2.6, vLfP.y + 2.2 * bk - 0.8 );',
+            '  diffuseColor.rgb *= ( 0.62 + 0.62 * bk + 0.3 * bl ) * ( 0.92 + 0.08 * smoothstep( -0.5, 0.2, sin( vLfP.y * 7.0 + 5.0 * bl + bs ) ) );',   // (grey lichen in patches a hand to a metre wide, the faint rings of the old twigs' scars)
+            '  diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( 0.62, 0.72, 0.36 ), 0.85 * lm );', '}'].join('\n'))
           .replace('#include <aomap_fragment>', [   // (a leaf lets the sun through: the side turned away glows a little, yellow-green, and the lit one is no paint in full sun)
             '#if NUM_DIR_LIGHTS > 0', '{ float ks = skTop * clamp( directionalLights[ 0 ].color.g, 0.0, 1.0 );', '  if ( abs( vLf.w ) > 0.5 ) { reflectedLight.indirectDiffuse *= mix( vec3( 1.75 ), vec3( 2.35, 2.25, 1.75 ), ks ); reflectedLight.directDiffuse *= mix( vec3( 1.0 ), vec3( 0.8, 0.77, 0.86 ), skTop ); }',
             '  else reflectedLight.indirectDiffuse *= mix( vec3( 1.0 ), vec3( 2.3, 1.95, 1.75 ), ks ); }', '#endif', '#include <aomap_fragment>'].join('\n'));
@@ -456,15 +458,16 @@
     function tuftMat(map, W, far, low) {   // far off the plants sink into the ground and their pictures close up (thin blades fade in the smaller pictures); flowers keep their own colour until the autumn
       const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide, alphaTest: 0.3 });
       m.onBeforeCompile = (sh) => {
-        SENCA5(sh); sh.uniforms.uWind = W || { value: 0 }; sh.uniforms.uCvet = TRAVA.uCvet;
+        if (!low) top(sh); SENCA5(sh); sh.uniforms.uWind = W || { value: 0 }; sh.uniforms.uCvet = TRAVA.uCvet;
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;\nattribute float tfU;\nvarying float vTfD;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvUv.x += tfU;').replace('#include <begin_vertex>', ['#include <begin_vertex>',
           'vec4 tfO = modelMatrix * instanceMatrix * vec4( 0.0, 0.0, 0.0, 1.0 ); vTfD = length( ( viewMatrix * tfO ).xyz ); transformed.y *= 1.0 - smoothstep( ' + (far - 45).toFixed(1) + ', ' + (far - 8).toFixed(1) + ', vTfD );',
           low ? '' : 'float tfP = tfO.x * 0.31 + tfO.z * 0.23; transformed.x += position.y * position.y * 0.09 * sin( uWind * 2.1 + tfP ); transformed.z += position.y * position.y * 0.06 * sin( uWind * 1.63 + tfP * 1.3 );'].join('\n'));
         sh.fragmentShader = sh.fragmentShader.replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront').replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront').replace('#include <common>', '#include <common>\nuniform float uCvet;\nvarying float vTfD;')
           .replace('#include <color_fragment>', 'vec3 tfT = diffuseColor.rgb;\n#include <color_fragment>\ndiffuseColor.rgb = mix( diffuseColor.rgb, tfT * 0.86, uCvet * max( smoothstep( 0.93, 1.0, tfT.b / max( tfT.g, 0.01 ) ), smoothstep( 1.1, 1.17, tfT.r / max( tfT.g, 0.01 ) ) ) );')
           .replace('#include <alphatest_fragment>', 'if ( diffuseColor.a < mix( 0.36, 0.16, smoothstep( 10.0, 55.0, vTfD ) ) ) discard;');
+        if (!low) sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', NEBO(1.72, 1.6, 1.32) + '#include <aomap_fragment>');   // (in the shade the light thrown back by the ground they stand on, as groundShader(); a little more, thin blades let light through: without it they stood almost black on it)
       };
-      const key = 'sipkaTrava' + (low ? 1 : 0) + far; m.customProgramCacheKey = () => key; return m;
+      const key = 'sipkaTravaN' + (low ? 1 : 0) + far; m.customProgramCacheKey = () => key; return m;
     }
     function tint(G) {   // the ground shader's slow patches of green and dry grass, read here for the plants that stand on them
       const { b, S } = G.a, at = (u, v) => b[(((Math.floor(v * S) % S) + S) % S) * S + ((Math.floor(u * S) % S) + S) % S];
@@ -564,7 +567,7 @@
        lower side of a slope, a lens above the grass. Here its foot spreads and goes down into the ground on every side, the soil's colour creeping up it. The boulders are found in
        the batches by the order of their 33 faces and the three shades of their one colour (lower faces 0.84, upper 0.98, top 1.1); not a vertex more ---- */
     function bloki(scen) {
-      const cg = tla(), near = (a, b) => Math.abs(a - b) < 1e-5, SOIL = [0.35, 0.34, 0.22]; let n = 0;
+      const KAMEN = 2, cg = tla(), near = (a, b) => Math.abs(a - b) < 1e-5, SOIL = [0.35, 0.34, 0.22]; let n = 0;
       for (const { P, N, C, A } of scen.map.values()) if (!A) for (let i = 0; i + 297 <= P.length; i += 9) {
         let ok = true; for (let q = 0; q < 3 && ok; q++) { const b = C[i + q] / 0.84; ok = near(C[i + 18 + q], b * 0.98) && near(C[i + 36 + q], b * 0.84) && near(C[i + 252 + q], b * 1.1); } if (!ok) continue;
         let x = 0, z = 0; for (let k = 0; k < 7; k++) for (let v = 0; v < 6; v++) { x += P[i + k * 36 + v * 3] / 42; z += P[i + k * 36 + v * 3 + 2] / 42; }
@@ -584,11 +587,32 @@
         const ym = lerp(lo, hi, 0.35), hh = Math.max(0.2, hi - ym);
         for (let j = i; j < i + 297; j += 3) {   // (worn, not cut: each corner's light half the face's, half a round stone's, a little towards the sky, so its shaded side is stone too, not a black hole; the stone's own blotches)
           let a = (P[j] - x) / w, b = (P[j + 1] - ym) / hh, c = (P[j + 2] - z) / w; const r = Math.hypot(a, b, c) || 1; a = N[j] * 0.55 + a / r * 0.45; b = N[j + 1] * 0.55 + b / r * 0.45 + 0.42; c = N[j + 2] * 0.55 + c / r * 0.45;
-          const l = Math.hypot(a, b, c) || 1, m = 0.84 + 0.32 * vn(P[j] * 1.7 + P[j + 1], P[j + 2] * 1.7 - P[j + 1]); N[j] = a / l; N[j + 1] = b / l; N[j + 2] = c / l; for (let q = 0; q < 3; q++) C[j + q] *= m;
+          const l = Math.hypot(a, b, c) || 1, m = 0.84 + 0.32 * vn(P[j] * 1.7 + P[j + 1], P[j + 2] * 1.7 - P[j + 1]); const e = l * KAMEN; N[j] = a / e; N[j + 1] = b / e; N[j + 2] = c / e; for (let q = 0; q < 3; q++) C[j + q] *= m;
         }
         n++; i += 288;
       }
       return n;
+    }
+    /* ---- the blocks from close up (28. 12. 2026): bare facets of one grey read as plaster. The rock's own face, laid on each facet from the side it looks to: grain and bedding, cracks, pale
+       lichen, moss on what lies level. The blocks share one material and one batch with all that stands by the road, so bloki() marks them by normals half as long (the light
+       makes them whole again): no batch and no call more, one comparison for everything else ---- */
+    function skalPic(S) {   // r: grain and bedding (2.6 m to the tile), g: cracks, b: noise
+      const R = rng(LOOK.seed + 233), k = S / 256, a = platno(S, 0.5), c = platno(S, 1);
+      for (let q = 0; q < 70; q++) { const y = R() * S, x = R() * S, l = (30 + 90 * R()) * k; a.bilka(x, y, x + l / 2, y + (R() - 0.5) * 9 * k, x + l, y + (R() - 0.5) * 7 * k, (1 + 5 * R() * R()) * k, 0.3 + 0.42 * R()); }
+      for (let q = 0; q < 1500; q++) { const e = (0.7 + 2.6 * R() * R()) * k; a.pega(R() * S, R() * S, e, e * (0.5 + 0.5 * R()), R() * 3.14, 0.2 + 0.62 * R()); }
+      for (let q = 0; q < 9; q++) { let x = R() * S, y = R() * S, d = R() < 0.6 ? (R() - 0.5) * 0.6 : 1.2 + R() * 0.7; for (let j = 0, n = 4 + R() * 6; j < n; j++) { const l = (9 + 16 * R()) * k, x1 = x + Math.cos(d) * l, y1 = y + Math.sin(d) * l; c.bilka(x, y, (x + x1) / 2, (y + y1) / 2 + (R() - 0.5) * 4 * k, x1, y1, (0.9 + 1.5 * R()) * k, 0.12 + 0.3 * R()); x = x1; y = y1; d += (R() - 0.5) * 1.1; } }
+      return tex3(S, a.o, c.o, noiseTile(S, R, [[4, 1], [9, 0.8], [21, 0.7], [47, 0.4]]));
+    }
+    function skale(m, out) {
+      if (!m) return; const P = skalPic(LOD.tier === 0 ? 128 : 256), prev = m.onBeforeCompile, key = m.customProgramCacheKey() + '|sipkaSkale'; P.t.anisotropy = 4; if (out.ownTex) out.ownTex.push(P.t); m.extensions = Object.assign({}, m.extensions, { derivatives: true });
+      m.onBeforeCompile = (sh, q) => { if (prev) prev.call(m, sh, q); sh.uniforms.skR = { value: P.t };
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vSkR;').replace('#include <begin_vertex>', '#include <begin_vertex>\n{ float l = dot( normal, normal ); vSkR = vec4( position, step( 0.1, l ) * step( l, 0.5 ) ); }');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D skR; varying vec4 vSkR;').replace('#include <color_fragment>', ['#include <color_fragment>', 'if ( vSkR.w > 0.99 ) {',
+          '  vec3 sn = cross( dFdx( vSkR.xyz ), dFdy( vSkR.xyz ) ); sn = abs( sn ) / max( length( sn ), 1e-9 ); vec2 su = sn.y > max( sn.x, sn.z ) ? vSkR.xz : sn.x > sn.z ? vSkR.zy : vSkR.xy;',
+          '  vec3 s1 = texture2D( skR, su * 0.38 ).rgb; vec2 s2 = texture2D( skR, su.yx * 0.13 + 0.41 ).gb; float li = smoothstep( 0.54, 0.66, 0.6 * s2.y + 0.4 * s1.b );',
+          '  diffuseColor.rgb *= ( 0.42 + 1.1 * s1.r ) * ( 0.35 + 0.65 * s1.g ) * ( 0.55 + 0.45 * s2.x ) * ( 0.8 + 0.4 * s1.b );',
+          '  diffuseColor.rgb = mix( diffuseColor.rgb, ( 0.5 + s1.r ) * mix( vec3( 0.52, 0.52, 0.42 ), vec3( 0.29, 0.32, 0.17 ), smoothstep( 0.6, 0.9, sn.y ) ) * dot( vColor, vec3( 0.45 ) ) * 1.45, 0.62 * li ); }'].join('\n')); };
+      m.customProgramCacheKey = () => key; m.needsUpdate = true;
     }
     const trees = () => { const f = LOD.tier === 0 ? 0 : 1; return [beech(0), lone(), beech(f), bush(0), spruce()]; };   // (the kinds own .. own + 4 of LOOK.tree)
     const byRoad = (x, z) => API.vrDist(x, z) < 11;
@@ -637,24 +661,42 @@
   };
   const platnoC = (W, H, col) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.fillStyle = col; x.fillRect(0, 0, W, H); return [c, x]; };
   const tekstura = (c) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; };
-  function zidPic(S) {
-    const R = rng(LOOK.seed + 223), [c, x] = platnoC(S, S, '#8d8779'), k = S / 512, hs = []; let y = 0, tot = 0; for (let q = 0; q < 10; q++) { hs.push(0.7 + 0.7 * R()); tot += hs[q]; }
-    for (const h1 of hs) {
-      const h = h1 / tot * S, m = 5 + Math.floor(R() * 3), ws = []; let tw = 0, px = R() * S; for (let q = 0; q < m; q++) { ws.push(0.55 + R()); tw += ws[q]; }
-      for (const w1 of ws) {
-        const w = w1 / tw * S, g = (2 + 1.6 * R()) * k, w0 = w - 2 * g, h0 = h - 2 * g, L = 156 + 46 * R(), wm = 11 * R() - 2, e = [], d = []; for (let q = 0; q < 8; q++) e.push((1 + 5 * R()) * k);
-        for (let q = 0; q < 16; q++) d.push([R() < 0.5 ? 'rgba(60,54,44,0.10)' : 'rgba(255,252,240,0.13)', R() * w0, R() * h0, (3 + 13 * R()) * k, (2 + 7 * R()) * k, R() * 3.14]); const li = R() < 0.22 ? [R() * w0, R() * h0, (5 + 9 * R()) * k] : null;
-        for (const ox of [0, -S]) { const X = px + ox + g, Y = y + g; if (X > S || X + w0 < 0) continue;
-          x.save(); x.beginPath(); x.moveTo(X + e[0], Y); x.lineTo(X + w0 - e[1], Y + e[1] * 0.3); x.lineTo(X + w0, Y + e[2]); x.lineTo(X + w0 - e[3] * 0.3, Y + h0 - e[3]); x.lineTo(X + w0 - e[4], Y + h0); x.lineTo(X + e[5], Y + h0 - e[5] * 0.3); x.lineTo(X, Y + h0 - e[6]); x.lineTo(X + e[7] * 0.3, Y + e[7]); x.closePath();
-          x.fillStyle = `rgb(${Math.round(L + wm)},${Math.round(L + wm * 0.5)},${Math.round(L - wm * 0.7 - 5)})`; x.fill(); x.clip();
-          for (const [f, a, b, r1, r2, t] of d) { x.fillStyle = f; x.beginPath(); x.ellipse(X + a, Y + b, r1, r2, t, 0, TAU); x.fill(); }
-          if (li) { x.fillStyle = 'rgba(148,150,104,0.35)'; x.beginPath(); x.ellipse(X + li[0], Y + li[1], li[2], li[2] * 0.7, 0.5, 0, TAU); x.fill(); }
-          x.fillStyle = 'rgba(255,253,244,0.28)'; x.fillRect(X, Y, w0, 3 * k); x.fillStyle = 'rgba(48,42,32,0.24)'; x.fillRect(X, Y + h0 - 5 * k, w0, 5 * k); x.fillRect(X + w0 - 3 * k, Y, 3 * k, h0); x.restore(); }
-        px = (px + w) % S;
-      }
-      y += h;
+  function zidPic(S) {   // rubble (28. 12. 2026): blocks of every size in rough courses, a big one here and there through two of them, small stones wedged between; each its own grey, hewn, not a brick's face
+    const R = rng(LOOK.seed + 223), [c, x] = platnoC(S, S, '#625c50'), k = S / 512, N = 9, C = 10, U = S / C, G = [], hs = [0]; let tot = 0;
+    for (let q = 0; q < N; q++) { tot += 0.7 + 0.65 * R(); hs.push(tot); } const yy = (j) => hs[j % N] / tot * S + (j >= N ? S : 0), jx = []; for (let q = 0; q < (N + 1) * C; q++) jx.push((R() - 0.5) * 0.5 * U);
+    for (let j = 0; j < N; j++) for (let i = 0; i < C; i++) { if (G[j * C + i]) continue; let w = 1; const r = R(), free = (n) => i + n <= C && [...Array(n).keys()].every(q => !G[j * C + i + q]), h = r < 0.2 && j + 1 < N && free(2) && !G[(j + 1) * C + i] && !G[(j + 1) * C + i + 1] ? 2 : 1; w = h === 2 ? 2 : r < 0.72 && free(2) ? (r > 0.6 && free(3) ? 3 : 2) : 1;
+      for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) G[(j + b) * C + i + a] = 1;
+      const jo = (a, b) => jx[(b % N) * C + (a % C)], x0 = i * U, x1 = (i + w) * U, y0 = yy(j), y1 = yy(j + h), g = (1.6 + 1.8 * R()) * k, m = (h === 1 ? 1 : 0.8), L = 118 + 82 * R(), wm = 16 * R() - 4, u0 = x0 + jo(i, j) * m, u1 = x1 + jo(i + w, j) * m, f = () => R() * 7 * k;
+      const T1 = [[u0 + g + f(), y0 + g], [(u0 + u1) / 2, y0 + g + f() * 0.5], [u1 - g - f(), y0 + g + f() * 0.3], [u1 - g, y0 + g + f()], [u1 - g - f() * 0.5, (y0 + y1) / 2], [u1 - g, y1 - g - f()], [u1 - g - f(), y1 - g], [(u0 + u1) / 2, y1 - g - f() * 0.5], [u0 + g + f(), y1 - g], [u0 + g, y1 - g - f()], [u0 + g + f() * 0.5, (y0 + y1) / 2], [u0 + g, y0 + g + f()]];
+      const d = []; for (let q = 0; q < 14 * w * h; q++) d.push([R() < 0.52 ? `rgba(52,46,36,${(0.08 + 0.12 * R()).toFixed(3)})` : `rgba(255,251,238,${(0.07 + 0.13 * R()).toFixed(3)})`, u0 + R() * (u1 - u0), y0 + R() * (y1 - y0), (2 + 11 * R()) * k, (1.5 + 5 * R()) * k, (R() - 0.5) * 1.2]); const li = R() < 0.3 ? [u0 + R() * (u1 - u0), y0 + R() * (y1 - y0), (6 + 12 * R()) * k] : null;
+      for (const ox of [-S, 0, S]) { if (u1 + ox < 0 || u0 + ox > S) continue; x.save(); x.translate(ox, 0); x.beginPath(); T1.forEach((p, q) => q ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath();
+        x.fillStyle = `rgb(${Math.round(L + wm)},${Math.round(L + wm * 0.45)},${Math.round(L - wm * 0.8 - 5)})`; x.fill(); x.clip();
+        for (const [cl, a, b, r1, r2, t] of d) { x.fillStyle = cl; x.beginPath(); x.ellipse(a, b, r1, r2, t, 0, TAU); x.fill(); }
+        if (li) { x.fillStyle = 'rgba(150,152,108,0.42)'; x.beginPath(); x.ellipse(li[0], li[1], li[2], li[2] * 0.7, 0.5, 0, TAU); x.fill(); }
+        x.lineWidth = 7 * k; x.strokeStyle = 'rgba(40,35,27,0.34)'; x.beginPath(); for (const q of [3, 4, 5, 6, 7, 8]) q === 3 ? x.moveTo(T1[q][0], T1[q][1]) : x.lineTo(T1[q][0], T1[q][1]); x.stroke();   // (each stone stands out: its lower and one side dark, its upper edge lit)
+        x.strokeStyle = 'rgba(255,252,242,0.36)'; x.lineWidth = 5 * k; x.beginPath(); for (const q of [10, 11, 0, 1, 2]) q === 10 ? x.moveTo(T1[q][0], T1[q][1]) : x.lineTo(T1[q][0], T1[q][1]); x.stroke(); x.restore(); }
+      if (R() < 0.35) { const a = (4 + 5 * R()) * k, v = Math.round(110 + 50 * R()); x.fillStyle = `rgb(${v + 6},${v},${v - 10})`; x.beginPath(); x.ellipse(clamp(u0, a, S - a), clamp(y0, a, S - a), a, a * 0.7, R() * 3, 0, TAU); x.fill(); }   // (a small stone wedged in)
     }
     return tekstura(c);
+  }
+  /* the setts of the car park by the saddle (OpenStreetMap: surface=sett; how they are laid is a GUESS): 4 m to the tile, cubes of about 11 cm in rows, not two the same, sand and a little moss in the joints; farther
+     across (above the lowest tier) worn paler, damp and dusty in patches, so the square is no printed pattern */
+  function sett(out) {
+    const low = LOD.tier === 0, S = low ? 256 : 512, R = rng(LOOK.seed + 229), [c, x] = platnoC(S, S, '#4e4a40'), k = S / 512, N = low ? 24 : 36, W = noiseTile(64, R, [[3, 1], [7, 0.8], [15, 0.5]]), h = S / N;
+    for (let j = 0; j < N; j++) { const n = N - 2 + Math.floor(R() * 4), ws = []; let t = 0, px = R() * h; for (let q = 0; q < n; q++) { ws.push(0.75 + 0.5 * R()); t += ws[q]; }
+      for (const w1 of ws) { const w = w1 / t * S, m = W[Math.min(63, Math.floor((j + 0.5) / N * 64)) * 64 + Math.floor((px % S) / S * 64)], L = (90 + 58 * R()) * (0.95 + 0.1 * m), v = R(), a = v < 0.14 ? 12 : v > 0.9 ? -9 : 2, g = (0.7 + 0.8 * R()) * k, y = j * h + g + (R() - 0.5) * 1.2 * k;
+        for (const ox of [0, -S]) { const X = px + ox + g; if (X > S || X + w < 0) continue; const e = 2.2 * k, w0 = w - 2 * g, h0 = h - 2 * g;
+          x.fillStyle = `rgb(${Math.round(L + a)},${Math.round(L + a * 0.4)},${Math.round(L - a * 0.7)})`; x.beginPath(); x.moveTo(X + e, y); x.lineTo(X + w0 - e, y); x.lineTo(X + w0, y + e); x.lineTo(X + w0, y + h0 - e); x.lineTo(X + w0 - e, y + h0); x.lineTo(X + e, y + h0); x.lineTo(X, y + h0 - e); x.lineTo(X, y + e); x.closePath(); x.fill();
+          x.fillStyle = 'rgba(255,252,240,0.2)'; x.fillRect(X + e, y, w0 - 2 * e, 2 * k); x.fillStyle = 'rgba(30,27,20,0.22)'; x.fillRect(X + e, y + h0 - 2.4 * k, w0 - 2 * e, 2.4 * k); }
+        px = (px + w) % S; }
+    }
+    for (let q = 0; q < 260; q++) { const a = R() * S, b = R() * S, m = W[Math.floor(b / S * 64) * 64 + Math.floor(a / S * 64)]; if (m > 0.6) continue; x.fillStyle = R() < 0.4 ? 'rgba(88,92,52,0.2)' : 'rgba(150,136,104,0.18)'; x.beginPath(); x.ellipse(a, b, (3 + 9 * R()) * k, (2 + 4 * R()) * k, 0, 0, TAU); x.fill(); }
+    const t = tekstura(c); t.repeat.set(0.5, 0.5); if (out.ownTex) out.ownTex.push(t); const mat = new THREE.MeshLambertMaterial({ map: t, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    if (!low) { const Z = tex3(128, noiseTile(128, R, [[4, 1], [9, 0.8], [21, 0.6], [47, 0.4]]), noiseTile(128, R, [[6, 1], [17, 0.6], [40, 0.4]]), new Float32Array(16384)).t; if (out.ownTex) out.ownTex.push(Z);   // (30 m to the tile)
+      mat.onBeforeCompile = (sh) => { sh.uniforms.skZ = { value: Z }; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D skZ;').replace('#include <map_fragment>', ['#include <map_fragment>',
+        '{ vec2 z = texture2D( skZ, vUv * 0.1333 ).rg; diffuseColor.rgb *= mix( vec3( 0.82, 0.83, 0.79 ), vec3( 1.14, 1.12, 1.07 ), smoothstep( 0.2, 0.75, z.r ) );',   // (damp and paler, worn)
+        '  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.5, 0.46, 0.36 ) * ( 0.45 + diffuseColor.g ), 0.6 * smoothstep( 0.6, 0.85, z.g ) ); }'].join('\n')); }; mat.customProgramCacheKey = () => 'sipkaKocka'; }   // (sand blown over it)
+    return mat;
   }
   const zid = (out) => { const t = zidPic(LOD.tier === 0 ? 256 : 512); if (out.ownTex) out.ownTex.push(t); return t; };
   // a batch of boxes takes the masonry by where it stands: a level face from above, an upright one along it and up
@@ -687,7 +729,7 @@
     return n * T.ds;
   }
 
-    return { gcol, ground, crowns, tufts, grmicje, balvani, bloki, nebo, trees, byRoad, asfalt, zid, odboj, vzorec, robnik, vn, tla, blizu, odRoba, vrh };
+    return { gcol, ground, crowns, tufts, grmicje, balvani, bloki, skale, sett, nebo, trees, byRoad, asfalt, zid, odboj, vzorec, robnik, vn, tla, blizu, odRoba, vrh };
   })();
 
   /* ---- the ridge on foot: the paths and the stone stairs that leave the road (OpenStreetMap, ODbL 1.0: highway=path, track with width=1, steps), each cut
@@ -873,7 +915,7 @@
     { way: 228197120, full: 1, s: [4590, 4624], p: [[921.24, 2365.25], [922.11, 2362.29], [925.93, 2363.72], [935.06, 2347.42], [938.06, 2349.42]] },
   ];
   const WALL_H = 1.0, WALL_T = 0.45;   // (a guess: OpenStreetMap gives no height)
-  function parks({ kam, out, T, vp, addM, settTex, sStart }) {
+  function parks({ kam, out, T, vp, addM, sStart }) {
     const VR = API.VR, G = VR.G, C = API.VRC, w = T.w, EDGE = w + 0.45, UP = 0.05, N = T.N;
     const ears = (p) => {   // (a simple polygon's triangles: ear clipping)
       let area = 0; for (let k = 0; k < p.length; k++) { const a = p[k], b = p[(k + 1) % p.length]; area += a[0] * b[1] - b[0] * a[1]; }
@@ -927,7 +969,7 @@
     }
     // (lit as level ground, every normal straight up: the paving does not show the facets of the terrain's cells)
     const level = (m) => { if (!m) return; const n = m.geometry.attributes.normal; for (let k = 0; k < n.count; k++) n.setXYZ(k, 0, 1, 0); n.needsUpdate = true; };
-    if (!gSett.empty) { const mat = new THREE.MeshLambertMaterial({ map: settTex(), vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); out.ownTex.push(mat.map); level(addM(gSett, mat, false)); }
+    if (!gSett.empty) { level(addM(gSett, VIDEZ.sett(out), false)); }
     if (!gAsf.empty) { const m = addM(gAsf, VIDEZ.asfalt(out), false), p = m.geometry.attributes.position, e = new Float32Array(p.count); level(m); for (let k = 0; k < p.count; k++) e[k] = odRoba(p.getX(k), p.getZ(k)); m.geometry.setAttribute('skE', new THREE.BufferAttribute(e, 1)); }
     st.parkTris = nTri;
     // the walls: short lengths of stone on the ground, each from a little under its lower end
@@ -1017,7 +1059,7 @@
     parks(X); st.kerb = VIDEZ.robnik(X);
     POTI.zgradi(X, VIDEZ);
     const zMat = VIDEZ.odboj(new THREE.MeshLambertMaterial({ map: zid, vertexColors: true })); for (const b of KAM.values()) { const m = X.addM(b, zMat, true); if (m) VIDEZ.vzorec(m.geometry); }
-    VIDEZ.nebo(out.asphaltMat, 1.75, 1.5, 1.15); VIDEZ.nebo(X.matV, 1.8, 1.65, 1.45);   // (the road and what stands by it, in the shade)
+    VIDEZ.nebo(out.asphaltMat, 1.75, 1.5, 1.15); VIDEZ.skale(X.matV, out); VIDEZ.nebo(X.matV, 1.8, 1.65, 1.45);   // (the road and what stands by it, in the shade)
     const G = VIDEZ.ground(X); st.grm = VIDEZ.grmicje(X); st.brez = VIDEZ.balvani(X); st.blok = blok; VIDEZ.crowns(X, G.l); trava = VIDEZ.tufts(X, G);
     out.sipka = st;   // (what was planted and built: the tests)
   };

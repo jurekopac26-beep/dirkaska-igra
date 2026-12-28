@@ -106,6 +106,17 @@ Mediana izmeničnih zagonov (riše vedno samo ena stran), 844 × 390, stoječ av
 
 Moč odbite svetlobe je ocena po fotografijah iz razdelka Viri. Čas slike na NIZKI (isti računalnik, avto stoji, mediana ms; `main` / prej / zdaj): 150 m 57,1 / 110,4 / 58,7; 1500 m 26,8 / 51,6 / 26,7; 3420 m 22,5 / 37,5 / 18,9; 4700 m 19,9 / 38,1 / 24,5; vsota 126,3 / 237,6 / 128,8 (+2 % proti `main`). Klicev risanja in oglišč ni več kot prej (na 1500 m 36 → 34 in 252 → 237 tisoč).
 
+**Krog 5: materiali od blizu** (28. 12. 2026; samo slika: trasa, višine, širine, fizika in trki so enaki; slike `krog5-…` na veji `slike/sipka-2712`, »prej« je vedno `main`):
+
+- **Šopi trave v senci** (VISOKA, 1440–1500 m): edini niso dobili svetlobe, ki jo odbijejo tla, zato so bili skoraj črni; zdaj jo dobijo kot tla pod njimi.
+- **Skale**: zrno, plasti, razpoke, lišaj in mah na ravnih ploskvah; prej gole sive ploskve.
+- **Oporni in kamniti zidovi**: neenaki bloki v grobih vrstah, nekateri čez dve vrsti, z zagozdenimi kamni; prej enakomerno kot opeka. Velja za zidove te proge, skupna tekstura ni spremenjena.
+- **Kocka na parkirišču pri sedlu** (OSM `surface=sett`): kocke po ~11 cm, vsaka malo drugačna, pesek in mah v stikih, na VISOKI še obrabljene, vlažne in peščene lise; prej enakomerna mreža.
+- **Debla**: lišaj v lisah, komaj vidni kolobarji, mah ob vznožju.
+- **Ocena, ne vir**: način polaganja kock, vrsta in barva kamna v zidovih, količina mahu in lišaja.
+
+Meritve tega kroga sledijo z naslednjim commitom.
+
 ### Zima in jesen
 
 Pozimi trava in cvetovi izginejo, sneg leži na tleh, drevesih in grmih. Jeseni so bile rdeče tudi smreke (skupno barvanje letnih časov iglavcev ne loči); na tej progi zdaj ostanejo zelene, bukve in grmi se obarvajo kot prej.
