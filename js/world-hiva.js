@@ -110,11 +110,11 @@
   }
   /* the leaves over the clumps (256 px = 3.2 m, tileable): R how light, G how warm each leaf is; the gaps between the twigs dark. hvMean: R's mean */
   function hvLeafTex() {
-    const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(1870), veje = hvLat(1871, 9, 9), M = 1900;
+    const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(1870), veje = hvLat(1871, 9, 9), M = 5200;   // (a leaf 6 to 13 cm long, as the elm's and the mulberry's)
     x.fillStyle = 'rgb(44,128,0)'; x.fillRect(0, 0, S, S);
     for (let k = 0; k < M; k++) {
-      const px = r() * S, py = r() * S, a = r() * TAU, l = 4.6 + r() * 4.6, w = l * (0.42 + r() * 0.22), v = k / M, up = veje(px / S, py / S);
-      const lum = 46 + 196 * v * (0.3 + 0.7 * sstep(0.24, 0.64, up)) * (0.78 + r() * 0.4), g = 70 + r() * 120;
+      const px = r() * S, py = r() * S, a = r() * TAU, l = 2.5 + r() * 2.7, w = l * (0.44 + r() * 0.24), v = k / M, up = veje(px / S, py / S);
+      const lum = 46 + 196 * v * (0.46 + 0.54 * sstep(0.24, 0.64, up)) * (0.68 + r() * 0.54), g = 70 + r() * 120;
       x.fillStyle = 'rgb(' + Math.min(255, lum | 0) + ',' + (g | 0) + ',0)';
       for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { const X = px + ox, Y = py + oy; if (X < -11 || X > S + 11 || Y < -11 || Y > S + 11) continue; x.beginPath(); x.ellipse(X, Y, l, w, a, 0, TAU); x.fill(); }
     }
@@ -146,14 +146,30 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
     m.customProgramCacheKey = () => nizka ? 'hvTreeLo' : 'hvTree';
     return m;
   }
+  // dried mud's polygons, tileable: how far (in cells) a place is from the nearest crack between two of the n x n cells, and that cell's own shade
+  function hvPolig(seed, n) {
+    const r = rng(seed), X = Float32Array.from({ length: n * n }, () => 0.12 + 0.76 * r()), Y = Float32Array.from({ length: n * n }, () => 0.12 + 0.76 * r()), K = Float32Array.from({ length: n * n }, () => r()), o = [0, 0];
+    return (u, v) => { const x = u * n, y = v * n, i = Math.floor(x), j = Math.floor(y); let d1 = 9, d2 = 9, ax = 0, ay = 0, bx = 0, by = 0, c = 0;
+      for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) { const k = ((j + q + n) % n) * n + (i + p + n) % n, dx = i + p + X[k] - x, dy = j + q + Y[k] - y, d = dx * dx + dy * dy;
+        if (d < d1) { d2 = d1; bx = ax; by = ay; d1 = d; ax = dx; ay = dy; c = K[k]; } else if (d < d2) { d2 = d; bx = dx; by = dy; } }
+      const l = Math.hypot(bx - ax, by - ay) || 1; o[0] = ((bx * bx + by * by) - (ax * ax + ay * ay)) / (2 * l); o[1] = c; return o; };
+  }
+  // chopped straw in the clay plaster: short strokes any way round, wrapped at the tile's edges (n of them, l0..l1 px long)
+  function hvSlama(S, seed, n, l0, l1) {
+    const A = new Float32Array(S * S), r = rng(seed);
+    for (let k = 0; k < n; k++) { const a = r() * TAU, l = l0 + r() * (l1 - l0), x = r() * S, y = r() * S, w = (r() < 0.68 ? 1 : -0.8) * (0.5 + 0.5 * r()), cs = Math.cos(a), sn = Math.sin(a);
+      for (let q = 0; q < l; q++) A[((Math.floor(y + sn * q) + S) % S) * S + (Math.floor(x + cs * q) + S) % S] = w; }
+    return A;
+  }
   /* the ground under the vertex colours (512 px = 14 m, tileable): silt with hardly a stone in it, the salt's pale crust in patches, crumbs
-     (the soil of Khorezm: docs/proge/hiva.md). Near to neutral, the colour is the ground's own (P.colFn); hvMean: its mean, for what has to match */
+     (the soil of Khorezm: docs/proge/hiva.md); in the low places, where water stood, the dried crust has cracked into polygons with raised, salt-white rims. Near to neutral, the colour is the ground's own (P.colFn); hvMean: its mean, for what has to match */
   function hvGroundTex() {
     const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(1851), img = x.createImageData(S, S), d = img.data, M = [0, 0, 0];
-    const big = hvLat(1852, 4, 4), mid = hvLat(1853, 19, 19), fine = hvLat(1854, 83, 83), sol = hvLat(1855, 7, 7);
+    const big = hvLat(1852, 4, 4), mid = hvLat(1853, 19, 19), fine = hvLat(1854, 83, 83), sol = hvLat(1855, 7, 7), luza = hvLat(1856, 5, 5), pol = hvPolig(1857, 34);
     for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
       const o = (j * S + i) * 4, u = i / S, v = j / S, m = mid(u, v), f = fine(u, v), s = sstep(0.55, 0.78, sol(u, v) * 0.72 + m * 0.28) * (0.5 + 0.5 * f);
-      const k = 0.8 + (big(u, v) - 0.5) * 0.13 + (m - 0.5) * 0.15 + (f - 0.5) * 0.17 + (r() - 0.5) * 0.1 + s * 0.11;
+      const lz = sstep(0.47, 0.62, luza(u, v) * 0.8 + m * 0.2), p = pol((u + (m - 0.5) * 0.012 + 1) % 1, (v + (f - 0.5) * 0.005 + 1) % 1), raz = lz * ((p[1] - 0.5) * 0.07 + 0.075 * sstep(0.2, 0.09, p[0]) - 0.38 * sstep(0.09, 0.022, p[0]) * (0.55 + 0.45 * m));   // (raz: the polygons' shades, their rims, the cracks)
+      const k = 0.8 + (big(u, v) - 0.5) * 0.13 + (m - 0.5) * 0.15 + (f - 0.5) * 0.17 + (r() - 0.5) * 0.1 + s * 0.11 + 0.012 + raz;
       d[o] = Math.min(255, 228 * k); d[o + 1] = Math.min(255, (218 + 3 * s) * k); d[o + 2] = Math.min(255, (202 + 12 * s) * k); d[o + 3] = 255;
       M[0] += d[o]; M[1] += d[o + 1]; M[2] += d[o + 2]; }
     x.putImageData(img, 0, 0);
@@ -175,6 +191,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
       q *= (1 - 0.62 * jt) * (1 - 0.36 * dirt);
       d[o] = 255 * clamp(q, 0, 1); d[o + 1] = 255 * clamp(q * (1 - 0.05 * dirt), 0, 1); d[o + 2] = 255 * clamp(q * (1 - 0.16 * dirt), 0, 1); d[o + 3] = 255; }
     x.putImageData(img, 0, 0);
+    for (let k = 0; k < 900; k++) { const g = 1 + r() * 1.1; x.fillStyle = `rgba(70,66,60,${0.16 + r() * 0.3})`; x.fillRect(r() * W, H * 0.33 + r() * H * 0.6, g * 0.8, g); }   // (the air bubbles of the cast face)
     for (let k = 0; k < 9; k++) { const px = r() * W, py = H * (1 - (0.35 + r() * 0.3) / 1.2), l = 30 + r() * 90; for (let q = 0; q < 3; q++) { x.fillStyle = `rgba(52,50,50,${0.12 + r() * 0.2})`; x.fillRect(px + r() * 20, py + q * 2.2, l * (0.5 + r() * 0.5), 1 + r()); } }
     const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; return t;
   }
@@ -186,6 +203,12 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
     for (let k = 0; k < S * S; k++) { const u = (k % S) / S, v = Math.floor(k / S) / S; d[k * 4] = d[k * 4 + 1] = d[k * 4 + 2] = 255 * clamp(0.5 + (a(u, v) - 0.5) * 0.7 + (b(u, v) - 0.5) * 0.65 + (e(u, v) - 0.5) * 0.4, 0, 1); d[k * 4 + 3] = 255; }
     x.putImageData(img, 0, 0);
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+  }
+  // the soft shades by themselves (SREDNJA, VISOKA): almost black, so neither the sun nor its shadow is worked out for them
+  function hvSenMat() {
+    const m = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\nvColor = vec4( vColor.rgb * 0.75, vColor.a - 2.0 );'); };
+    m.customProgramCacheKey = () => 'hvSen'; return m;
   }
   function hvMelMat(map, n) {
     if (LOD.tier === 0) {   // (NIZKA: no texture, the ground's mean colour; the strip and the shades fade out evenly)
@@ -213,7 +236,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
   }
   function hvWallTex() {
     const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), img = x.createImageData(S, S), d = img.data, r = rng(1860);
-    const big = hvLat(1861, 5, 5), mid = hvLat(1862, 17, 17), fine = hvLat(1863, 64, 64), bare = hvLat(1864, 6, 5), run = hvLat(1865, 46, 3), wob = hvLat(1866, 12, 12), row = hvLat(1867, 6, 8);
+    const big = hvLat(1861, 5, 5), mid = hvLat(1862, 17, 17), fine = hvLat(1863, 64, 64), bare = hvLat(1864, 6, 5), run = hvLat(1865, 46, 3), wob = hvLat(1866, 12, 12), row = hvLat(1867, 6, 8), krpa = hvLat(1868, 7, 6), poka = hvPolig(1869, 11), slama = hvSlama(S, 1859, 5200, 2, 5.5), ZB = Float32Array.from({ length: 16 * 64 }, () => r());
     const NB = 24, NC = 96, tone = Float32Array.from({ length: NB * NC }, () => r());   // (the fired bricks: 27 cm long, 6.7 cm a course with its joint)
     for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
       const o = (j * S + i) * 4, u = i / S, v = j / S;
@@ -221,14 +244,17 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
       const rv = v * 8 + (wob(u, v) - 0.5) * 0.22, rf = rv - Math.floor(rv), rj = Math.max(0, 1 - Math.min(rf, 1 - rf) / 0.055);
       const th = sstep(0.55, 0.8, bare(u, v)), cf = v * 64 - Math.floor(v * 64);   // (the plaster worn thin: the 10 cm courses show)
       let m = 0.9 + (big(u, v) - 0.5) * 0.2 + (mid(u, v) - 0.5) * 0.13 + (fine(u, v) - 0.5) * 0.08 + (row(u, v) - 0.5) * 0.09 + (r() - 0.5) * 0.05;
-      m -= rj * 0.1 + th * (0.05 + (cf < 0.17 ? 0.15 : 0)) + sstep(0.62, 0.95, run(u, v)) * 0.13;
+      // (where it is thin the bricks themselves, 40 x 10 cm; the patches laid on since, their edge a step; the shrinkage cracks; the straw)
+      const zj = Math.floor(v * 64), zx = u * 16 + (zj % 2) * 0.5, zf = zx - Math.floor(zx), kp = sstep(0.6, 0.625, krpa(u, v) + (fine(u, v) - 0.5) * 0.06), pk = poka((u + (mid(u, v) - 0.5) * 0.03 + 1) % 1, (v + (mid(v, u) - 0.5) * 0.03 + 1) % 1)[0], sl = slama[j * S + i];
+      m -= rj * 0.1 * (1 - kp) + th * (1 - kp) * (0.05 + (cf < 0.17 || zf < 0.045 ? 0.17 : (ZB[zj * 16 + Math.floor(zx) % 16] - 0.5) * 0.12)) + sstep(0.62, 0.95, run(u, v)) * 0.13;
+      m += kp * 0.055 - 0.12 * sstep(0.028, 0.008, pk) * (1 - th) * sstep(0.35, 0.6, big(v, u)) + sl * 0.085 * (1 - th);
       // the fired brick, half a brick over in every other course
       const cy = v * NC, cj = Math.floor(cy), bx = u * NB + (cj % 2) * 0.5, bi = Math.floor(bx) % NB, fy = cy - cj, fx = bx - Math.floor(bx);
       const jt = Math.min(1, Math.max(0, (0.2 - fy) / 0.12, (0.07 - fx) / 0.04));
-      const b = 0.93 + (tone[cj * NB + bi] - 0.5) * 0.12 + (big(u, v) - 0.5) * 0.1 + (mid(u, v) - 0.5) * 0.07 + (r() - 0.5) * 0.04 - jt * 0.13;
+      const b = 0.93 + (tone[cj * NB + bi] - 0.5) * 0.17 - (tone[cj * NB + bi] > 0.94 ? 0.12 : 0) + (big(u, v) - 0.5) * 0.1 + (mid(u, v) - 0.5) * 0.07 + (r() - 0.5) * 0.04 - jt * 0.13;
       // the trodden clay of the flat roofs: nearly even, its few pale and dark places bent out of the lattice they are drawn on
       const wu = u + 1 + (wob(u, v) - 0.5) * 0.16, wv = v + 1 + (wob(v, u) - 0.5) * 0.16;
-      const t = 0.93 + (big(wu, wv) - 0.5) * 0.15 + (mid(wu, wv) - 0.5) * 0.06 + (fine(u, v) - 0.5) * 0.06 + (r() - 0.5) * 0.05;
+      const t = 0.93 + (big(wu, wv) - 0.5) * 0.15 + (mid(wu, wv) - 0.5) * 0.06 + (fine(u, v) - 0.5) * 0.06 + (r() - 0.5) * 0.05 + sl * 0.035 + 0.045 * sstep(0.6, 0.625, krpa(v, u) + (fine(u, v) - 0.5) * 0.06) - 0.09 * sstep(0.028, 0.008, pk);
       d[o] = 255 * clamp(m, 0, 1); d[o + 1] = 255 * clamp(b, 0, 1); d[o + 2] = 255 * clamp(t, 0, 1); d[o + 3] = 255;
     }
     x.putImageData(img, 0, 0);
@@ -245,13 +271,14 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
         .replace('#include <map_fragment>', nizka ? `{
 		vec3 hw = abs( hvN ); bool hu = hw.y > max( hw.x, hw.z );
 		vec3 hs = texture2D( hvT, hu ? hvP.xz : hw.x > hw.z ? hvP.zy : hvP.xy ).rgb;
-		float hp = hu ? hs.b : hvK.y < 0.5 ? hs.r : hvK.y < 1.5 ? hs.g : mix( 1.0, hs.g, 0.35 );
+		float hp = hu ? 0.88 + 1.7 * ( hs.b - 0.93 ) : hvK.y < 0.5 ? hs.r : hvK.y < 1.5 ? hs.g : mix( 1.0, hs.g, 0.35 );
 		diffuseColor.rgb *= hu ? hp : hp * ( 1.0 - 0.2 * smoothstep( 1.3, 0.0, hvK.x ) );
 		if ( ! hu && hvK.x < 1.2 && hvK.y < 1.5 ) diffuseColor.rgb *= mix( vec3( 0.72, 0.7, 0.68 ), vec3( 1.0 ), smoothstep( 0.35, 1.1, hvK.x ) );
 	}` : `{
 		vec3 hw = hvN * hvN; hw *= hw; hw /= max( hw.x + hw.y + hw.z, 1e-4 );
 		bool hu = hw.y > 0.5; vec2 hq = hw.x > hw.z ? hvP.zy : hvP.xy;
 		vec3 hx = texture2D( hvT, hu ? hvP.xz : hq ).rgb; float hy = hu ? 0.5 * ( hx.b + texture2D( hvT, 0.31 * vec2( 0.83 * hvP.x + 0.56 * hvP.z, 0.83 * hvP.z - 0.56 * hvP.x ) ).b ) : 0.93;   // (the roofs: a second time turned and three times as large, so that the tile does not repeat on a wide one)
+		if ( hu ) hy = 0.88 + 2.4 * ( hy - 0.93 );   // (its cracks and mended places, seen from the chase camera)
 		vec2 hs = hu ? vec2( hy ) : mix( hx.rg, vec2( hy ), hw.y );
 		float hp = hvK.y < 0.5 ? hs.x : hvK.y < 1.5 ? hs.y : mix( 1.0, hs.y, 0.35 );
 		diffuseColor.rgb *= hp * ( 1.0 - 0.2 * smoothstep( 1.3, 0.0, hvK.x ) * ( 1.0 - hw.y ) );
@@ -857,7 +884,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
       }
       /* the silt over the road's edges: no kerb is mapped (docs/proge/hiva.md), so the surface runs out into the ground instead of ending at a
          ruled line. Outside the edge lines, wider where there are none (the paving, the earth); left open at the side roads' mouths */
-      const melMat = hvMelMat(gTex, ownTex(hvMelTex()));
+      const melMat = hvMelMat(gTex, ownTex(hvMelTex())), senMat = LOD.tier > 0 ? hvSenMat() : null;
       // the soft shades on the ground, in the silt's own mesh (no draw call more): at the foot of the barriers on both sides, under the plants
       const SK = [0.2, 0.165, 0.13], senca = (a) => [SK[0], SK[1], SK[2], 2 + a], uvT = (p) => [p[0] / 14, -p[2] / 14], poC = new Map();
       for (const e of SENCE) { const n = nrNear(e[0], e[1]); if (n.i < 0) continue; const k = Math.floor(n.i / RC); if (!poC.has(k)) poC.set(k, []); poC.get(k).push(e); }
@@ -873,8 +900,9 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
           if ((d1 > d0) !== (side > 0)) { pt.reverse(); co.reverse(); }
           const l = gm.row(pt, co, pt.map(uvT)); if (p >= 0) gm.link(p, l, 0, 1); p = l; } } };
       for (let c0 = 0; c0 < N; c0 += RC) {
-        const gm = new RB(true, true), c1 = Math.min(c0 + RC, N);
-        sencaO(gm, c0, c1); for (const e of poC.get(c0 / RC) || []) sencaR(gm, e);
+        const gm = new RB(true, true), gs = senMat ? new RB(true, true) : gm, c1 = Math.min(c0 + RC, N);
+        sencaO(gs, c0, c1); for (const e of poC.get(c0 / RC) || []) sencaR(gs, e);
+        if (senMat) { const m = addM(gs, senMat); if (m) m.receiveShadow = false; }
         for (const si of [0, 1]) for (const run of tek(si, 2, c0, c1)) {
           let p = -1;
           run.forEach((f, k) => {
