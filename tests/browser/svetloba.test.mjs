@@ -51,7 +51,7 @@ try {
 
   // 2. Chapman's Peak (a real track) by day: on by itself, the uniforms set for the scene only; the built shaders' texts read as they are
   // handed to WebGL: the shoulder after the drifting clouds' shade (js/world.js clouds()) and before the haze (else snow in the sun turns grey)
-  await page.addInitScript(() => { const Q = ['gl_FragColor.rgb *= vCloud;', 'if ( uSvT.x > 0.0 )', 'fogColor, fogFactor )']; window.__svOrd = []; window.__svLow = [0, 0];
+  await page.addInitScript(() => { const Q = ['gl_FragColor.rgb *= vCloud;', 'if ( uSvT.x > 0.0 )', 'fogColor, ( fogFactor * ( 1.0 + hzR * ']; window.__svOrd = []; window.__svLow = [0, 0];
     for (const C of [window.WebGL2RenderingContext, window.WebGLRenderingContext]) if (C) { const f = C.prototype.shaderSource; C.prototype.shaderSource = function (s, t) { if (t.includes('#define SV_LAM')) window.__svLow[t.includes('#define SV_LOW') ? 1 : 0]++; if (t.includes('#define SV_LAM') && t.includes(Q[0])) window.__svOrd.push(Q.map((q) => t.indexOf(q))); return f.call(this, s, t); }; } });
   await race(page, 'chapman', 1200);
   const ord = await page.evaluate(() => window.__svOrd);
