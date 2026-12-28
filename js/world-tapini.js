@@ -245,7 +245,7 @@
         .replace('* getShadowMask();', '* ( vLightFront.g > 0.0 ? getShadowMask() : 1.0 );')   // (a leaf turned away from the sun gets no light to take)
         .replace('void main() {', '#define vVz vec3( 0.0 )\nvoid main() {');
       const ena = '#if NUM_SPOT_LIGHTS == 0\n#undef DOUBLE_SIDED\n#endif\n'; sh.fragmentShader = ena + sh.fragmentShader; sh.vertexShader = ena + sh.vertexShader; };   // (vVz: the drawn relief of the ground, js/vzmetenje.js, is not for leaves; ena: by day the light on a leaf's back, which nothing reads, is not worked out)
-    m.extensions = { derivatives: true }; m.userData.prehod = true; return sonce(m, out.dyn.ouCut, { dno: 0.33, list: 0.38, nebo: 1.3, kljuc: 'list' + (low ? 1 : 0) });   // (userData.prehod: the soft edge of the road, js/world-prehod.js, paints the ground, not the leaves that stand on it)
+    m.extensions = { derivatives: true }; m.userData.prehod = true; m.userData.noVz = true; return sonce(m, out.dyn.ouCut, { dno: 0.33, list: 0.38, nebo: 1.3, kljuc: 'list' + (low ? 1 : 0) });   // (userData.prehod: the soft edge of the road, js/world-prehod.js, paints the ground, not the leaves that stand on it; noVz: nor do the wheels climb on them, js/vzmetenje.js)
   };
   const nrm = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
   // a tuft of leaves: a cap of six faces, its middle at C and turned along A, the rim 'sag' of its radius r lower; the part k of the picture on it, turned at random; c its colour (light in the middle)
