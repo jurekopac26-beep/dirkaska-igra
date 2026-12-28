@@ -660,7 +660,7 @@
      coming out through the turf. Relief: the picture's height against its height a hand towards the sun, on the sun's light only. Snow (near
      white, the winter's too) stays smooth. No draw call and no vertex of its own ---- */
   const TLA = 512;
-  let tlaTex = null; const tlaLow = () => API.LOD.tier === 0, tlaAni = () => tlaLow() ? 1 : 4;   // (NIZKA: two reads of the picture a pixel instead of nine, no anisotropy: tlaFrag)
+  let tlaTex = null; const tlaLow = () => API.LOD.tier === 0, tlaAni = () => 1;   // (NIZKA: two reads of the picture a pixel instead of six: tlaFrag; no anisotropy on any: 28. 12. 2026, a third of the frame on VISOKA for no difference seen)
   function tlaMap() {
     if (tlaTex) { if (tlaTex.anisotropy !== tlaAni()) { tlaTex.anisotropy = tlaAni(); tlaTex.needsUpdate = true; } return tlaTex; }
     const S = TLA, D = new Uint8Array(S * S * 4), R = rng(9161), W = S - 1, F = new Float32Array(S * S);
@@ -728,13 +728,13 @@
 		vec4 lo = ${few ? 'vec4( 0.24 + 0.52 * ( abs( fract( P.x * 0.0113 + P.z * 0.0041 ) - 0.5 ) + abs( fract( P.z * 0.0154 - P.x * 0.0059 + 0.3 ) - 0.5 ) ) )' : 'texture2D( bgT, P.xz * 0.0137 + 0.31 )'}, md = texture2D( bgT, vec2( P.z, - P.x ) * 0.071 );
 		vec2 q = P.xz * 0.25 + ( lo.a - 0.5 ) * 0.8;${few ? '' : `
 		vec2 sl = bL.xz / max( bL.y, 0.3 ) * 0.02;
-		vec4 a = texture2D( bgT, q ), b = texture2D( bgT, q + sl );`}
+		vec4 a = texture2D( bgT, q );`}
 		float kx = step( 0.5, N.x * N.x / max( N.x * N.x + N.z * N.z, 0.0001 ) + ( md.a - 0.5 ) * 0.6 ), tp = ${own ? 'smoothstep( 0.62, 0.7, N.y ) * ( 1.0 - step( 0.5, bgD ) ) * ( 1.0 - g )' : '0.0'};
 		vec2 rk = mix( vec2( mix( P.x, P.z + 1.9, kx ), P.y ), P.xz, step( 0.5, tp ) ); rk.y += rk.x * 0.21 + ( lo.a - 0.5 ) * 2.0 + ( md.a - 0.5 ) * 0.3;
 ${few ? `		float up = step( 0.5, max( 1.0 - smoothstep( 0.42, 0.66, N.y + ( ( md.a - 0.5 ) * 0.3 + ( lo.a - 0.5 ) * 0.4 ) * g ), tp ) );
 		vec4 a = texture2D( bgT, mix( q, rk * 0.2, up ) ), s = a, S = vec4( 0.35, 0.29, 0.54, 0.5 );
 ` : `		vec2 rb = rk * vec2( 0.047, 0.056 ) + vec2( 0.4, 0.0 );
-		vec4 s = texture2D( bgT, rk * 0.2 ), S = texture2D( bgT, rb ), S2 = texture2D( bgT, rb + vec2( mix( bL.x, bL.z, kx ), bL.y ) * 0.013 );
+		vec4 s = texture2D( bgT, rk * 0.2 ), S = texture2D( bgT, rb );
 `}		float wi = 0.0; ${few ? 'if ( bgW > 0.5 ) ' : ''}{ wi = bgW * smoothstep( 0.52, 0.74, N.y + ( md.a - 0.5 ) * 0.3 + ( a.a - 0.5 ) * 0.2 ); c = mix( c, vec3( 0.42, 0.385, 0.29 ), 0.8 * bgW * g ); }
 		float dry = clamp( ( md.a - 0.5 ) * 1.1 + ( lo.a - 0.5 ) * 1.3 + 0.45, 0.0, 1.0 ), st = ${few ? 'up' : 'max( 1.0 - smoothstep( 0.42, 0.66, N.y + ( ( md.a - 0.5 ) * 0.3 + ( lo.a - 0.5 ) * 0.4 ) * g ), tp )'};
 		float fc = max( 1.0 - smoothstep( 0.32, 0.5, N.y ), tp ), kb = mix( 0.1, 0.5, fc ), kg = mix( 1.54, 0.8, fc ), hf = s.b * kb + s.g * kg, hb = S.b * kb + S.g * kg, led = ${few ? '0.0' : `smoothstep( 0.53, 0.63, S.a * 0.5 + md.a * 0.5 ) * st * ( 1.0 - g ) * ( 1.0 - tp ) * ( 1.0 - smoothstep( 0.0, 0.012, c.b - c.g ) )${own ? ' * step( 0.5, bgD )' : ''}`};
@@ -743,13 +743,13 @@ ${own ? `		float dE = bgD - 1.0, by = step( 0.5, bgD ), con = ${few ? 'bgS.z < 0
 ` : ''}		float wG = max( smoothstep( 0.4, 0.6, g + ( a.r - a.g ) * 0.45 + ( md.a - 0.5 ) * 0.55 ), led );
 		vec3 cm = mix( c, mix( vec3( 0.41, 0.45, 0.28 ), vec3( 0.86, 0.89, 0.91 ), bgW ), led ); cm = mix( vec3( dot( cm, vec3( 0.3, 0.59, 0.11 ) ) ), cm, 0.56 );
 		vec3 cG = cm * mix( vec3( 0.7, 0.82, 0.7 ), vec3( 1.04, 0.96, 0.8 ), dry ) * ( 0.26 + 1.8 * a.r ) * ( 0.74 + 0.74 * md.r ) * mix( vec3( 0.98, 1.0, 0.98 ), vec3( 1.08, 1.0, 0.88 ), smoothstep( 0.25, 0.6, a.r ) );
-${own ? '' : `		float hp = smoothstep( 0.55, 0.63, ${few ? '1.0 - lo.a' : 'texture2D( bgT, P.zx * 0.029 + 0.7 ).a'} + ( md.r - 0.35 ) * 0.25 ) * g; cG = mix( cG, vec3( 0.2, 0.26, 0.16 ) * ( 0.45 + 1.5 * md.r ) * ( 0.7 + 0.8 * a.r ), hp * 0.85 );
+${own ? '' : `		float hp = smoothstep( 0.55, 0.63, 1.0 - lo.a + ( md.r - 0.35 ) * 0.25 ) * g; cG = mix( cG, vec3( 0.2, 0.26, 0.16 ) * ( 0.45 + 1.5 * md.r ) * ( 0.7 + 0.8 * a.r ), hp * 0.85 );
 `}		vec3 cS = mix( c, vec3( 0.47, 0.46, 0.43 ), g ) * mix( vec3( 0.93, 0.95, 1.0 ), vec3( 1.05, 1.0, 0.93 ), md.a ) * ( 0.42 + 1.4 * a.g );
-		float wet = ${few ? '0.0' : 'smoothstep( 0.56, 0.7, texture2D( bgT, rk * vec2( 0.11, 0.012 ) + vec2( 0.0, 0.2 ) ).a ) * ( 1.0 - tp )'};
-		vec3 cR = mix( mix( c, vec3( 0.4, 0.4, 0.385 ), 0.4 + 0.6 * g ), mix( vec3( 0.27, 0.28, 0.25 ), vec3( 0.43, 0.38, 0.3 ), step( 0.5, lo.a ) ), smoothstep( 0.5, 0.72, md.a ) * 0.5 ) * ( 0.34 + 1.3 * hf ) * ( 0.34 + 1.3 * hb ) * ( 1.0 - 0.35 * wet );
+		vec3 cR = mix( mix( c, vec3( 0.4, 0.4, 0.385 ), 0.4 + 0.6 * g ), mix( vec3( 0.27, 0.28, 0.25 ), vec3( 0.43, 0.38, 0.3 ), step( 0.5, lo.a ) ), smoothstep( 0.5, 0.72, md.a ) * 0.5 ) * ( 0.34 + 1.3 * hf ) * ( 0.34 + 1.3 * hb );
 		bgR = st * mix( 1.0 - 0.92 * led, smoothstep( 0.5, 0.6, s.a * 0.3 + S.a * 0.35 + S.b * 0.35 + ( 1.0 - smoothstep( 0.2, 0.5, N.y ) ) * 0.16 - 0.03 ), g );
 		vec3 col = mix( mix( cS, cG, wG ), cR, bgR ); c = mix( c, vec3( 0.775, 0.812, 0.85 ) * ( 0.9 + 0.12 * md.a + 0.1 * lo.a ), wi ); sn = max( sn, wi );
-		${few ? '' : `bgE = mix( ( a.g - b.g ) * 1.1, ( a.r - b.r ) * 1.7, wG ) * min( length( bL.xz ) / max( bL.y, 0.3 ), 1.6 ) * ( 1.0 - st ); bgE = mix( bgE, ( hb - S2.b * kb - S2.g * kg ) * 2.1, bgR ) * ( 1.0 - sn ); `}bgR *= 1.0 - sn;
+		${few ? '' : `float up = step( 0.5, bgR ); vec4 b = texture2D( bgT, mix( q + sl, rb + vec2( mix( bL.x, bL.z, kx ), bL.y ) * 0.013, up ) );   // (the relief towards the sun: the turf's or the face's, whichever stands there)
+		bgE = mix( ( a.g - b.g ) * 1.1, ( a.r - b.r ) * 1.7, wG ) * min( length( bL.xz ) / max( bL.y, 0.3 ), 1.6 ) * ( 1.0 - st ); bgE = mix( bgE * ( 1.0 - up ), ( hb - b.b * kb - b.g * kg ) * 2.1 * up, bgR ) * ( 1.0 - sn ); `}bgR *= 1.0 - sn;
 		${own ? (few ? 'if ( con > 0.0 ) ' : '') + '{ float jF = bgS.x / 5.0, jN = floor( jF ), jD = abs( fract( jF ) - 0.5 ); col = mix( col, vec3( 0.405, 0.41, 0.395 ) * ( 0.9 + 0.2 * fract( sin( jN * 12.9898 ) * 43758.5453 ) ) * ( 0.72 + 0.56 * md.a ) * ( 0.8 + 0.4 * a.a ) * ( 0.86 + 0.28 * a.r ) * ( 1.0 - 0.5 * smoothstep( 0.482, 0.492, jD ) ), con ); bgE *= 1.0 - con; bgR *= 1.0 - con; } diffuseColor.rgb = diffuse * mix( col, c, sn );' : 'diffuseColor.rgb = mix( diffuse * mix( col, c, sn ), diffuseColor.rgb, pkSc ); bgR *= 1.0 - pkSc; pkE = mix( bgE, pkE, max( pkSc, sn ) );'}
 	}`;
   function tlaMat(m, own) {
@@ -761,15 +761,15 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, ${few ? '1.0 - lo.a' : 'textu
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D bgT;\nuniform float bgW;' + (own ? '\nvarying float bgD;\nvarying vec3 bgS;\nvarying vec3 bgP;\nvarying vec3 bgN;' : ''))
         .replace('#include <color_fragment>', '#include <color_fragment>' + tlaFrag(own, few))
         .replace('#include <lightmap_fragment>', '#include <lightmap_fragment>\n\treflectedLight.indirectDiffuse *= 1.0 + 0.4 * bgR;');
-      // NIZKA: the shared grit's reads (js/world-pikes.js pkGroundMat, the verges' map) would only be painted over by the picture above: the plain mean, that the merged scenery keeps, is enough
-      if (few) { const mean = /\* mix\( 1\.0, (0\.\d+), pkSc \)/.exec(sh.fragmentShader);
+      // the shared grit's reads (js/world-pikes.js pkGroundMat, the verges' map) would only be painted over by the picture above: the plain mean, that the merged scenery keeps, is enough
+      { const mean = /\* mix\( 1\.0, (0\.\d+), pkSc \)/.exec(sh.fragmentShader);
         if (own) { if (!m.transparent && !m.alphaTest) sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', ''); }
         else if (mean) sh.fragmentShader = sh.fragmentShader.replace(/#ifdef USE_MAP\n  vec4 pkT = /, '\tdiffuseColor.rgb *= ' + mean[1] + ';\n#if 0\n  vec4 pkT = '); }
       if (own) sh.fragmentShader = sh.fragmentShader.replace(sun, sun + ' * clamp( 1.0 + bgE, 0.4, 1.7 )');
-      // the light: the sun a little warm, the sky's a little blue and only as much of it as the place sees (shade() below; bgA missing: open)
+      // the light: the sun a little warm (not on the winter's snow), the sky's a little blue and only as much of it as the place sees (shade() below; bgA missing: open)
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float bgA;\nvarying float vBgA;').replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvBgA = bgA;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vBgA;')
-        .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n\treflectedLight.indirectDiffuse *= vec3( 0.97, 1.01, 1.08 ) * ( 1.0 - vBgA ); reflectedLight.directDiffuse *= vec3( 1.13, 1.07, 0.96 ) * ( 1.0 - 0.4 * vBgA );');
+        .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n\treflectedLight.indirectDiffuse *= vec3( 0.97, 1.01, 1.08 ) * ( 1.0 - vBgA ); reflectedLight.directDiffuse *= mix( vec3( 1.13, 1.07, 0.96 ), vec3( 1.0 ), bgW ) * ( 1.0 - 0.4 * vBgA );');
     };
     m.customProgramCacheKey = () => key + 'baleaTla' + (own ? 1 : 0) + (few ? 'n' : ''); m.needsUpdate = true; return m;
   }
