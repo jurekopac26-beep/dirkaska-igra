@@ -153,12 +153,12 @@
  },
  "world": {
   "mombasa": {
-   "meshes": 476,
-   "verts": 899247,
+   "meshes": 480,
+   "verts": 901858,
    "instances": 1133,
    "props": 0,
    "crowd": 75,
-   "world": "1956d30d",
+   "world": "f5eb4b3a",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
@@ -166,16 +166,17 @@
     "roadside-asphalt:MeshLambertMaterial": "3e003c2b",
     "roadside-lawn:MeshLambertMaterial": "5af2efb8",
     "roadside-pond:MeshPhongMaterial": "a2952868",
-    "-:MeshLambertMaterial": "faaa1752",
+    "-:MeshLambertMaterial": "a3cad6fd",
     "plocnik:MeshLambertMaterial": "2e6d1ee9",
     "-:MeshPhongMaterial": "68646727",
     "rob:MeshLambertMaterial": "2533620e",
     "crowd:MeshLambertMaterial": "43bc8318",
     "flags:MeshLambertMaterial": "c85a37a6",
-    "ao:MeshBasicMaterial": "d97dc1a5",
+    "ao:MeshBasicMaterial": "72a68511",
     "tyremarks:MeshBasicMaterial": "a78ee0d2",
     "roadwear:MeshLambertMaterial": "f72ed880",
-    "zivice2:MeshLambertMaterial": "8a66739b"
+    "zivice2:MeshLambertMaterial": "8a66739b",
+    "-:MeshBasicMaterial": "6e007577"
    }
   }
  }

@@ -873,13 +873,17 @@
     /* ---- the start in Yumoto: a gantry over the road on the line (steel posts, a truss beam, a chequered band), pennants on poles along the road
        either side of it ---- */
     {
+      const TB = World.table ? World.table.on(out, T, { at: vergeAt, ground: vrGround }) : null;   // (the frames over the road: js/world-table.js; null = the plain ones below)
       const i = T.idx(sStart), g = scen.get(T.px[i], T.pz[i]), steel = [0.78, 0.79, 0.8], dark = [0.12, 0.12, 0.13], hd = T.hd[i];
       const P2 = (o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o], bl = T.bl[i] + 0.6, br = T.br[i] + 0.6;
-      for (const o of [-bl, br]) { const p = P2(o, 0); const y0 = vrGround(p[0], p[2]); box(g, p[0], Math.min(y0, T.hy[i]) - 0.5, p[2], 0.45, 7.4 + T.hy[i] - Math.min(y0, T.hy[i]), 0.45, hd, steel); exclPush(p[0], p[2], 1.5); }
-      const a = P2(-bl, 6.2), b = P2(br, 6.2), span = bl + br, c = Math.cos(hd + Math.PI / 2), s = Math.sin(hd + Math.PI / 2);
-      box(g, (a[0] + b[0]) / 2, 6.2 + T.hy[i], (a[2] + b[2]) / 2, span, 0.9, 0.5, hd + Math.PI / 2, steel);
-      for (let k = 0; k < 16; k++) { const f = (k + 0.5) / 16 - 0.5; box(g, (a[0] + b[0]) / 2 + c * f * span, 5.0 + T.hy[i] + (k % 2 ? 0 : 0.6), (a[2] + b[2]) / 2 + s * f * span, span / 16, 0.6, 0.12, hd + Math.PI / 2, k % 2 ? dark : [0.96, 0.96, 0.95]);
-        box(g, (a[0] + b[0]) / 2 + c * f * span, 5.0 + T.hy[i] + (k % 2 ? 0.6 : 0), (a[2] + b[2]) / 2 + s * f * span, span / 16, 0.6, 0.12, hd + Math.PI / 2, k % 2 ? [0.96, 0.96, 0.95] : dark); }
+      for (const o of [-bl, br]) { const p = P2(o, 0); const y0 = vrGround(p[0], p[2]); if (!TB) box(g, p[0], Math.min(y0, T.hy[i]) - 0.5, p[2], 0.45, 7.4 + T.hy[i] - Math.min(y0, T.hy[i]), 0.45, hd, steel); exclPush(p[0], p[2], 1.5); }
+      if (TB) TB.frame(0, i);
+      else {
+        const a = P2(-bl, 6.2), b = P2(br, 6.2), span = bl + br, c = Math.cos(hd + Math.PI / 2), s = Math.sin(hd + Math.PI / 2);
+        box(g, (a[0] + b[0]) / 2, 6.2 + T.hy[i], (a[2] + b[2]) / 2, span, 0.9, 0.5, hd + Math.PI / 2, steel);
+        for (let k = 0; k < 16; k++) { const f = (k + 0.5) / 16 - 0.5; box(g, (a[0] + b[0]) / 2 + c * f * span, 5.0 + T.hy[i] + (k % 2 ? 0 : 0.6), (a[2] + b[2]) / 2 + s * f * span, span / 16, 0.6, 0.12, hd + Math.PI / 2, k % 2 ? dark : [0.96, 0.96, 0.95]);
+          box(g, (a[0] + b[0]) / 2 + c * f * span, 5.0 + T.hy[i] + (k % 2 ? 0.6 : 0), (a[2] + b[2]) / 2 + s * f * span, span / 16, 0.6, 0.12, hd + Math.PI / 2, k % 2 ? [0.96, 0.96, 0.95] : dark); }
+      }
     }
     for (let s = sStart - 60; s < sStart + 50; s += 10) for (const side of [-1, 1]) { const [px, pz, ii] = onSide(s, side, 1.3);
       const gp = scen.get(px, pz), py = vrGround(px, pz), col = fans[Math.floor(rpHash(Math.round(s), side + 3) * fans.length)]; cyl(gp, px, py - 0.2, pz, 0.05, 5.2, 4, [0.9, 0.9, 0.92]);
