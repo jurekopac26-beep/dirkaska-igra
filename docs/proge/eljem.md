@@ -276,3 +276,22 @@ Pogoji: 480 × 270, programsko risanje, kamera za avtom, izmenično z `main` 1c3
 Razlika v videzu na VISOKI proti krogu 4: zemlja od okoli 50 m naprej je malo mehkejša, pri tleh ob avtu, hišah, zidovih in cesti razlike na slikah ni videti.
 
 Pari slik `main` (levo) in veja (desno) za vse tri ravni ter krog 4 proti zdaj: veja `slike/eljem-2712`, mapa `eljem/krog4b/`.
+
+### VISOKA z rezervo (28. 12. 2026)
+
+Drugi pregled je na VISOKI pri 520 in 1050 m nameril do +13 % nad `main`. Hiše se zdaj na vseh ravneh delijo na kose po 96 m (prej na VISOKI 256 m), slike na hišah se berejo iz najbližje pomanjšave; tla na VISOKI ostanejo ostrejša. Na primerjanih slikah razlike ni videti.
+
+Pogoji kot zgoraj, `main` 593f2a6, suho in dež; mediana 65 do 100 meritev na mesto (13 do 20 izmeničnih krogov), ms `main` → zdaj:
+
+| Mesto | NIZKA suho | NIZKA dež | SREDNJA suho | SREDNJA dež | VISOKA suho | VISOKA dež |
+|---|---|---|---|---|---|---|
+| 410 m | 56,5 → 49,3 (−13 %) | 56,3 → 48,9 (−13 %) | 58,1 → 54,4 (−6 %) | 57,1 → 52,0 (−9 %) | 78,1 → 77,9 (0 %) | 75,5 → 73,6 (−3 %) |
+| 450 m | 53,9 → 49,6 (−8 %) | 54,2 → 49,4 (−9 %) | 56,8 → 55,1 (−3 %) | 55,1 → 53,0 (−4 %) | 76,0 → 78,4 (+3 %) | 74,0 → 75,5 (+2 %) |
+| 520 m | 51,6 → 47,4 (−8 %) | 49,1 → 46,0 (−6 %) | 53,0 → 51,6 (−3 %) | 49,8 → 48,7 (−2 %) | 71,7 → 75,0 (+5 %) | 68,3 → 70,9 (+4 %) |
+| 778 m | 47,5 → 40,2 (−15 %) | 47,4 → 40,3 (−15 %) | 49,2 → 46,2 (−6 %) | 48,1 → 44,5 (−7 %) | 68,3 → 66,8 (−2 %) | 66,4 → 65,0 (−2 %) |
+| 900 m | 49,8 → 43,6 (−12 %) | 48,7 → 42,7 (−12 %) | 52,3 → 50,1 (−4 %) | 49,9 → 47,7 (−4 %) | 71,6 → 72,8 (+2 %) | 68,6 → 69,0 (+1 %) |
+| 1050 m | 45,5 → 43,3 (−5 %) | 45,8 → 42,8 (−7 %) | 47,8 → 49,1 (+3 %) | 46,4 → 47,0 (+1 %) | 67,0 → 70,5 (+5 %) | 65,9 → 68,6 (+4 %) |
+| 1500 m | 46,4 → 42,2 (−9 %) | 46,7 → 42,6 (−9 %) | 48,0 → 46,5 (−3 %) | 46,5 → 45,2 (−3 %) | 69,4 → 71,8 (+3 %) | 68,2 → 69,1 (+1 %) |
+| 2700 m | 41,5 → 33,8 (−19 %) | 41,9 → 33,3 (−21 %) | 43,3 → 37,7 (−13 %) | 42,5 → 36,3 (−15 %) | 57,4 → 56,6 (−1 %) | 55,6 → 54,3 (−2 %) |
+
+Pari slik pred to spremembo (levo) in po njej (desno), VISOKA: veja `slike/eljem-2712`, mapa `eljem/krog4c/`.
