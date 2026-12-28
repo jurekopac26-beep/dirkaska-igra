@@ -147,7 +147,7 @@
   let AT = null;
   // the picture, 4 x 4 cells: r = tone, g = how solid (the leaves' cut and their shadow's), b = hue (0 brown twig, 0.5 the plant's own green, 1 a
   // yellow young leaf or a dry blade); what is empty has the mean tone, so nothing dark bleeds into the edges
-  const aniso = (t, n) => { const k = LOD.tier === 0 ? 1 : n; if (t.anisotropy !== k) { t.anisotropy = k; t.needsUpdate = true; } };   // (NIZKA: one tap a look-up)
+  const aniso = (t, n) => { const k = 1; if (t.anisotropy !== k) { t.anisotropy = k; t.needsUpdate = true; } };   // (NIZKA: one tap a look-up)
   function atlasTex() {
     if (AT) return AT;
     const c = document.createElement('canvas'), R = rng(6121), PI = Math.PI; c.width = c.height = AN;
@@ -285,8 +285,8 @@
       const a = a0 + j * 1.2566 + (R() - 0.5) * 0.5, tl = 0.25 + R() * 0.45, r = j ? 0.75 * k : 0.1, d = [Math.cos(a) * Math.cos(tl), Math.sin(tl), Math.sin(a) * Math.cos(tl)], s = (0.6 + 0.42 * f) * (0.9 + R() * 0.2);
       b.card([x + Math.cos(a) * r, y - 0.55 + (R() - 0.5) * 0.9, z + Math.sin(a) * r], d, 1.18 * k, 1.42 * k, (R() - 0.5) * 0.5, CE.euc[j % 2], vary(col, R, 0.08), s * 0.8, s * 1.12, [0, 13, 0], 0.3, R() < 0.5);
     } }
-    if (LOD.tier > 0) {   // (from afar: the trunk and two sprays a bunch, ~45 faces)
-      b.far(130); b.tube([[0, -0.6, 0, 0.42, 0.62], [0.1, 10, 0, 0.27, 0.96], [0.12, 19.6, 0.05, 0.06, 0.9]], 3, bark);
+    {   // (from afar: the trunk and two sprays a bunch, ~45 faces)
+      b.far(40); b.tube([[0, -0.6, 0, 0.42, 0.62], [0.1, 10, 0, 0.27, 0.96], [0.12, 19.6, 0.05, 0.06, 0.9]], 3, bark);
       for (const [x, y, z, k] of ends) { const a0 = R() * TAU, f = clamp((y - 9) / 12, 0, 1); for (let j = 0; j < 2; j++) {
         const a = a0 + j * Math.PI, tl = 0.35 + R() * 0.4, d = [Math.cos(a) * Math.cos(tl), Math.sin(tl), Math.sin(a) * Math.cos(tl)], s = 0.6 + 0.42 * f;
         b.card([x + Math.cos(a) * 0.35 * k, y - 0.5, z + Math.sin(a) * 0.35 * k], d, 1.62 * k, 1.75 * k, (R() - 0.5) * 0.5, CE.euc[j], vary(col, R, 0.08), s * 0.8, s * 1.12, [0, 13, 0], 0.3, R() < 0.5);
@@ -299,8 +299,8 @@
     b.tube([[0, -0.4, 0, 0.32, 0.7], [0.12, 2.6, 0.08, 0.22, 0.9], [0.5, 5, 0.3, 0.1, 0.7]], 5, bark); b.tube([[0.1, 2.2, 0.06, 0.15, 0.85], [-1.3, 4.6, -0.7, 0.07, 0.7]], 3, bark);
     const lobes = [[0, 6.5, 0, 2.75, 2.5], [2.25, 5.1, 0.9, 1.95, 1.75], [-2.1, 5.3, -1.1, 2.05, 1.8], [0.4, 4.8, -2.4, 1.85, 1.6], [-1.5, 5.6, 2.1, 1.8, 1.65], [2.3, 6.6, -1.5, 1.35, 1.25], [0.2, 5.0, 0.6, 2.1, 1.9]];
     b.core(0, 5.4, 0, 2.35, 2.3, 6, col, 1.75);
-    crown(b, lobes, LOD.tier > 0 ? 122 : 66, LOD.tier > 0 ? 0.72 : 0.94, CE.laur, col, R, 2.7, 9);   // (NIZKA: fewer and larger)
-    if (LOD.tier > 0) { b.far(130); b.tube([[0, -0.4, 0, 0.32, 0.7], [0.4, 4.6, 0.25, 0.14, 0.75]], 3, bark); b.core(0, 5.4, 0, 2.35, 2.3, 4, col, 1.75); crown(b, lobes, 26, 1.42, CE.laur, col, R, 2.7, 9); }   // (from afar: ~70 faces)
+    crown(b, lobes, LOD.tier > 0 ? 76 : 60, LOD.tier > 0 ? 0.9 : 0.98, CE.laur, col, R, 2.7, 9);   // (NIZKA: fewer and larger)
+    { b.far(40); b.tube([[0, -0.4, 0, 0.32, 0.7], [0.4, 4.6, 0.25, 0.14, 0.75]], 3, bark); b.core(0, 5.4, 0, 2.35, 2.3, 4, col, 1.75); crown(b, lobes, 26, 1.42, CE.laur, col, R, 2.7, 9); }   // (from afar: ~70 faces)
     return b.geometry();
   }
   // the scrub of the banks between the legs, for the shared builder's places and sizes (one unit wide): three or four bushes of their own height grown together, not
@@ -330,14 +330,14 @@
   function lowGeo(kind) {   // the low forest's trees, leafy to the ground: 0 the faya and the laurel, 1 the tree heath on its thin twisted stems (~75 faces); 2 either far from the road (~35)
     const b = new Cards(4, 4), R = rng(5327 + kind), heath = kind === 1, col = heath ? [0.235, 0.275, 0.145] : [0.178, 0.25, 0.128], bark = [0.33, 0.29, 0.25];
     const L2 = [[0.1, 2.2, 0, 1.45, 1.6], [-0.7, 1.5, 0.6, 1.15, 1.2]];
-    if (kind === 2) { b.core(0, 1.7, 0, 1.25, 1.75, 5, col, 1.4); crown(b, L2, 9, 1.18, CE.faya, col, R, 0.5, 3.9); if (LOD.tier > 0) { b.far(200); b.core(0, 1.7, 0, 1.25, 1.75, 3, col, 1.4); crown(b, L2, 5, 1.6, CE.faya, col, R, 0.5, 3.9); } return b.geometry(); }
-    if (!heath) { b.core(0, 1.65, 0, 1.15, 1.6, 5, col, 1.4); crown(b, [[0.15, 2.45, -0.1, 1.3, 1.35], [-0.85, 1.7, 0.55, 1.1, 1.15], [0.8, 1.45, 0.7, 1, 1.1], [0.2, 1.4, -1, 1, 1.1]], 27, 0.74, CE.faya, col, R, 0.35, 3.8);
-      if (LOD.tier > 0) { b.far(110); b.core(0, 1.65, 0, 1.15, 1.6, 4, col, 1.4); crown(b, L2, 9, 1.18, CE.faya, col, R, 0.5, 3.8); } return b.geometry(); }
+    if (kind === 2) { b.core(0, 1.7, 0, 1.25, 1.75, 5, col, 1.4); crown(b, L2, 9, 1.18, CE.faya, col, R, 0.5, 3.9); { b.far(60); b.core(0, 1.7, 0, 1.25, 1.75, 3, col, 1.4); crown(b, L2, 5, 1.6, CE.faya, col, R, 0.5, 3.9); } return b.geometry(); }
+    if (!heath) { b.core(0, 1.65, 0, 1.15, 1.6, 5, col, 1.4); crown(b, [[0.15, 2.45, -0.1, 1.3, 1.35], [-0.85, 1.7, 0.55, 1.1, 1.15], [0.8, 1.45, 0.7, 1, 1.1], [0.2, 1.4, -1, 1, 1.1]], 20, 0.86, CE.faya, col, R, 0.35, 3.8);
+      { b.far(32); b.core(0, 1.65, 0, 1.15, 1.6, 4, col, 1.4); crown(b, L2, 9, 1.18, CE.faya, col, R, 0.5, 3.8); } return b.geometry(); }
     for (let i = 0; i < 3; i++) { const a = i * 2.1 + 0.4; b.tube([[Math.cos(a) * 0.14, -0.3, Math.sin(a) * 0.14, 0.075, 0.7], [Math.cos(a) * 0.75, 2.1, Math.sin(a) * 0.75, 0.04, 0.8]], 3, bark); }
     b.core(0, 2.05, 0, 0.8, 1.2, 5, col, 1.15);
     for (let i = 0; i < 21; i++) { const f = i / 20, a = i * 2.39996, r = 0.3 + (1 - f) * 1.15, y = 1.05 + f * 1.95 + (R() - 0.5) * 0.3, tl = 0.2 + R() * 0.5, d = [Math.cos(a) * Math.cos(tl), Math.sin(tl), Math.sin(a) * Math.cos(tl)], s = 0.56 + 0.52 * f;
       b.card([Math.cos(a) * r, y, Math.sin(a) * r], d, 0.78, 0.95, (R() - 0.5) * 0.7, CE.heath[i % 2], vary(col, R, 0.1), s * 0.7, s * 1.16, [0, 1.2, 0], 0.35, R() < 0.5); }
-    if (LOD.tier > 0) { b.far(110); b.core(0, 2.05, 0, 0.8, 1.2, 4, col, 1.15);
+    { b.far(32); b.core(0, 2.05, 0, 0.8, 1.2, 4, col, 1.15);
       for (let i = 0; i < 9; i++) { const f = i / 8, a = i * 2.39996, r = 0.25 + (1 - f) * 0.95, y = 1.15 + f * 1.8, tl = 0.3 + R() * 0.4, s = 0.56 + 0.52 * f;
         b.card([Math.cos(a) * r, y, Math.sin(a) * r], [Math.cos(a) * Math.cos(tl), Math.sin(tl), Math.sin(a) * Math.cos(tl)], 1.2, 1.18, (R() - 0.5) * 0.7, CE.heath[i % 2], vary(col, R, 0.1), s * 0.7, s * 1.16, [0, 1.2, 0], 0.35, R() < 0.5); } }
     return b.geometry();
@@ -388,6 +388,23 @@
     for (let k = 0; k < 3; k++) { const x = Math.cos(k * 1.0472) * r, z = Math.sin(k * 1.0472) * r; quad([[-x, y0, -z], [x, y0, z], [x, y1, z], [-x, y1, -z]]); } quad([[-r, ym, -r], [r, ym, -r], [r, ym, r], [-r, ym, r]]);
     const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(Q, 3)); o.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); o.setIndex(I); return g.userData.pmShade = o;
   }
+  // a crown's shadow above NIZKA: the plant's far shape (LV) with every spray drawn as a full kite of about its leaves' share: ragged like the leaves, and the shadow
+  // pass reads no picture (a cut-out there cost more than the whole crown in the picture)
+  function kiteGeo(g, q) {
+    if (g.userData.pmKite) return g.userData.pmKite;
+    const P = g.attributes.position, C = g.attributes.color, X = g.index, Q = [], I = [], at = (k) => X.getX(q.n + k), put = (i) => { Q.push(P.getX(i), P.getY(i), P.getZ(i)); return Q.length / 3 - 1; };
+    for (let k = 0; k < q.f; k += 3) {
+      const a = at(k), leaf = C.getY(a) > C.getX(a) * 1.08 && k + 5 < q.f && at(k + 3) === a && at(k + 4) === at(k + 2) && at(k + 1) === a + 1 && at(k + 5) === a + 3;
+      if (!leaf) { I.push(put(a), put(at(k + 1)), put(at(k + 2))); continue; }
+      for (const u of q.d > 32 ? [1, 0] : [1]) {   // (the tall crowns: two slim kites across each other)
+        const n = Q.length / 3; for (let j = 0; j < 4; j++) put(a + j);
+        for (let c = 0; c < 3; c++) { const m = (Q[n * 3 + c] + Q[(n + 2) * 3 + c]) / 2; for (const j of [u, u + 2]) Q[(n + j) * 3 + c] = m + (Q[(n + j) * 3 + c] - m) * (q.d > 32 ? 0.36 : 0.62); }
+        I.push(n, n + 1, n + 2, n, n + 2, n + 3);
+      }
+      k += 3;
+    }
+    const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(Q, 3)); o.setIndex(I); return g.userData.pmKite = o;
+  }
   /* the material of the cards: js/world-ouni.js ouCutMat first (what stands before the car fades), then the picture. The cut keeps the leaves' share
      as the picture gets smaller with the distance; both sides of a card are lit as its front, and a little of the light comes through from behind */
   function cardMat(out) {
@@ -397,7 +414,7 @@
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vPmU;\nvarying vec3 vPmP;').replace('#include <project_vertex>', '#include <project_vertex>\nvPmU = uv; vPmP = mvPosition.xyz;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D pmAt;\nvarying vec2 vPmU;\nvarying vec3 vPmP;')
         .replace('#include <color_fragment>', ['#include <color_fragment>',
-          ...(LOD.tier === 0 ? [   // (NIZKA: the gaps are thrown away at once, a plain edge, no fading)
+          ...(true ? [   // (NIZKA: the gaps are thrown away at once, a plain edge, no fading)
             'vec4 pmT = texture2D( pmAt, vPmU ); vec2 pmX = fwidth( vPmU ) * ' + AN.toFixed(1) + '; float pmL = max( 0.0, 0.5 * log2( max( dot( pmX, pmX ), 1e-6 ) ) ); if ( pmT.g * ( 1.0 + 0.28 * pmL ) < 0.5 ) discard;'] : [
           'vec4 pmT = texture2D( pmAt, vPmU ); vec2 pmX = dFdx( vPmU ) * ' + AN.toFixed(1) + ', pmY = dFdy( vPmU ) * ' + AN.toFixed(1) + ';',
           'float pmL = max( 0.0, 0.5 * log2( max( dot( pmX, pmX ), dot( pmY, pmY ) ) ) ), pmA = pmT.g * ( 1.0 + 0.28 * pmL );',
@@ -407,7 +424,7 @@
         .replace('reflectedLight.indirectDiffuse += ( gl_FrontFacing ) ? vIndirectFront : vIndirectBack;', 'reflectedLight.indirectDiffuse += max( vIndirectFront, vIndirectBack ) * 1.25;\n#if NUM_DIR_LIGHTS > 0\n  reflectedLight.indirectDiffuse += directionalLights[ 0 ].color * vec3( 0.86, 0.84, 0.52 );\n#endif')
         .replace('reflectedLight.directDiffuse = ( gl_FrontFacing ) ? vLightFront : vLightBack;', 'reflectedLight.directDiffuse = vLightFront + vLightBack * 0.28;');
     };
-    m.extensions = { derivatives: true }; m.alphaToCoverage = LOD.tier > 0; m.customProgramCacheKey = () => 'ouCut-pmT5-' + (LOD.tier > 0 ? 1 : 0); m.name = 'pmTree'; return m;
+    m.extensions = { derivatives: true }; m.alphaToCoverage = false; m.customProgramCacheKey = () => 'ouCut-pmT5-0'; m.name = 'pmTree'; return m;
   }
   /* the leaves on the crowns' soft clumps: sprays of leaves with dark gaps between them, 2.8 m a tile, laid on each clump from its own side; the
      clump's rim is ragged (what is gap in the picture is left out there). r = tone, b = how solid (this build's own materials only; a trunk or
@@ -428,9 +445,9 @@
     LT = new THREE.CanvasTexture(c); LT.name = 'pmLeaf'; LT.wrapS = LT.wrapT = THREE.RepeatWrapping; return LT;
   }
   // NIZKA: js/world-ouni.js ouCutMat's screen-door, the same pixels, worked out only where something fades
-  const QA = '  vec2 ouQ = mod(', QB = 'ouB.y + 0.5 ) / 16.0 ) discard;', gate = (sh) => { if (LOD.tier > 0) return; const f = sh.fragmentShader; if (!f.includes(QA) || !f.includes(QB)) throw new Error('portomoniz: ouCut shader'); sh.fragmentShader = f.replace(QA, '  if ( ouF > 0.0 ) {\n' + QA).replace(QB, QB + ' }'); };
+  const QA = '  vec2 ouQ = mod(', QB = 'ouB.y + 0.5 ) / 16.0 ) discard;', gate = (sh) => { const f = sh.fragmentShader; if (!f.includes(QA) || !f.includes(QB)) throw new Error('portomoniz: ouCut shader'); sh.fragmentShader = f.replace(QA, '  if ( ouF > 0.0 ) {\n' + QA).replace(QB, QB + ' }'); };
   // NIZKA: a shadow on these materials takes the five look-ups a telephone's does (js/render.js shadowLite), not PCF's seventeen; on the cards one (o)
-  const SHI = '#include <shadowmap_pars_fragment>', sh5 = (sh, o) => { if (LOD.tier > 0) return; const A = '#if defined( SHADOWMAP_TYPE_PCF )', c = THREE.ShaderChunk.shadowmap_pars_fragment; if (!sh.fragmentShader.includes(SHI) || !c.includes(A)) throw new Error('portomoniz: shadow shader');
+  const SHI = '#include <shadowmap_pars_fragment>', sh5 = (sh, o) => { const A = '#if defined( SHADOWMAP_TYPE_PCF )', c = THREE.ShaderChunk.shadowmap_pars_fragment; if (!sh.fragmentShader.includes(SHI) || !c.includes(A)) throw new Error('portomoniz: shadow shader');
     sh.fragmentShader = sh.fragmentShader.replace(SHI, () => { const q = c.replace(A, '#if 0'); return o ? q.replace(/shadow = \( texture2DCompare\( shadowMap, shadowCoord\.xy, shadowCoord\.z \) \* 2\.0[^;]*;/, 'shadow = texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z );') : q; }); };
   function leafy(m, out) {   // (m: a material of js/world-ouni.js ouCutMat: its shader first, then the leaves)
     const first = m.onBeforeCompile, tex = leafTex(); if (!out.ownTex.includes(tex)) out.ownTex.push(tex);
@@ -446,7 +463,7 @@
           'if ( pmG * ( 1.0 - smoothstep( 0.1, 0.55, pmR ) ) * 0.95 > pmL.b ) discard;',
           'diffuseColor.rgb *= mix( vec3( 1.0 ), pmL.r / ' + LMEAN.toFixed(3) + ' * ( 0.62 + 0.38 * pmC / ' + LMEAN.toFixed(3) + ' ) * mix( vec3( 0.93, 0.98, 1.05 ), vec3( 1.05, 1.02, 0.92 ), pmL.r ), pmG );'].join('\n'));
     };
-    m.customProgramCacheKey = () => 'ouCut-pm' + (LOD.tier > 0 ? '' : '-0'); m.needsUpdate = true; return m;
+    m.customProgramCacheKey = () => 'ouCut-pm-0'; m.needsUpdate = true; return m;
   }
   function palmGeo() {   // a Canary palm: a stout ringed trunk, a crown of long fronds arching out and down (both faces), a few dead ones hanging below
     const g = new GB(), tr = [0.48, 0.42, 0.34], fr = [0.2, 0.36, 0.14], dead = [0.55, 0.47, 0.3];
@@ -697,7 +714,7 @@
   // sun; it comes and goes with the sun's own colour, so in the rain there is none
   // LOD.tier 0 (NIZKA) reads far fewer pictures here: the clumps, the patches and the edge of the rock all come from one look-up (pmM), the rock from the side
   // the face looks to most, no relief (the ground is half of the screen: with every look-up a frame there took twice as long)
-  const SIDE = 'abs( pmNw.x ) / ( abs( pmNw.x ) + abs( pmNw.z ) + 1e-4 )', LOW = () => LOD.tier === 0;
+  const SIDE = 'abs( pmNw.x ) / ( abs( pmNw.x ) + abs( pmNw.z ) + 1e-4 )', LOW = () => true;
   // NIZKA: what changes slowly over the ground or not at all (the slope, the light thrown back, the sun's side) is worked out at the corners, not at every pixel
   // vPmW: the slope, the sun on it, the rock's side, the relief's strength; vPmA, vPmB: pmAm, pmBo below
   const VPAR = 'varying vec4 vPmW;\nvarying vec3 vPmA;\nvarying vec3 vPmB;', VLOW = (on) => ['#include <begin_vertex>', 'vPmW = vec4( 0.0 ); vPmA = vec3( 1.0 ); vPmB = vec3( 0.0 );', 'if ( ' + on + ' ) {',
@@ -728,7 +745,7 @@
   // of it, 0 on bare rock). LOD.tier 0 leaves out the light side (a look-up less)
   const TURN = 'mat2( 0.8, 0.6, -0.6, 0.8 )', CLUMP = (w) => [
     LOW() ? '  { float pmH = pmM.r, pmP = pmM.b, pmR = 0.0;' : '  { vec2 pmU = ' + TURN + ' * vUv * 0.34 + vec2( 0.37, 0.11 ); float pmH = texture2D( map, pmU, 1.6 ).r, pmP = texture2D( map, vUv * 0.083 + vec2( 0.77, 0.35 ), 3.0 ).b, pmR = 0.0;',
-    ...(LOD.tier > 0 ? ['    #if NUM_DIR_LIGHTS > 0', '    vec3 pmD = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz;', '    pmR = pmH - texture2D( map, pmU + ' + TURN + ' * normalize( vec2( pmD.x, -pmD.z ) + 1e-4 ) * 0.0065, 1.6 ).r;', '    #endif'] : []),
+    ...(!LOW() ? ['    #if NUM_DIR_LIGHTS > 0', '    vec3 pmD = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz;', '    pmR = pmH - texture2D( map, pmU + ' + TURN + ' * normalize( vec2( pmD.x, -pmD.z ) + 1e-4 ) * 0.0065, 1.6 ).r;', '    #endif'] : []),
     '    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 1.03, 1.0, 0.97 ), vec3( 0.78, 0.86, 0.72 ), smoothstep( 0.02, 0.34, pmP ) ) * clamp( 1.0 + ( pmH - ' + GMEAN.toFixed(3) + ' ) * 0.9 + pmR * 1.1, 0.5, 1.5 ), ' + w + ' ); }'].join('\n');
   const PMM = () => (LOW() ? ' vec4 pmM = texture2D( map, vUv * 0.113 + vec2( 0.31, 0.57 ), 3.2 );' : ''), PMQ = () => (LOW() ? 'pmQ = pmM.b' : 'pmQ = texture2D( map, vUv * 0.047 + vec2( 0.13, 0.71 ), 5.5 ).b');
   function vlow(sh, on) { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VPAR).replace('#include <begin_vertex>', VLOW(on)); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + VPAR); }
@@ -752,7 +769,7 @@
         '  }'].join('\n') + '\n' + at).replace(...BLIT).replace(/\* getShadowMask\(\)/g, '* pmSh');
       if (!/pmAm \+ pmBo/.test(F) || !/\* pmSh/.test(F)) throw new Error('portomoniz: ground shader');
     };
-    m.customProgramCacheKey = () => 'pkGround3-pm13-' + (LOD.tier > 0 ? 1 : 0); m.needsUpdate = true;
+    m.customProgramCacheKey = () => 'pkGround3-pm13-0'; m.needsUpdate = true;
   }
   // the strip between the asphalt and the barrier and the banks beside it (this build's own material, js/world-prelaz.js gMat): the same picture at the
   // same scale and place, so the grass runs on from the slope to the road; the relief towards the sun as on the slopes, a little less bare earth
@@ -779,7 +796,7 @@
           '  diffuseColor.rgb *= mix( vec3( 1.0 ), ' + vec(LOOK.grass) + ' * 1.1 / max( vColor.rgb, vec3( 0.05 ) ), pmS * pmC ); }'].join('\n')).replace(...BLIT).replace(/\* getShadowMask\(\)/g, '* pmSh');
       if (!/pmAm \+ pmBo/.test(F) || !/\* pmSh/.test(F)) throw new Error('portomoniz: verge shader');
     };
-    m.customProgramCacheKey = () => 'vrGrit-pm13-' + (LOD.tier > 0 ? 1 : 0); m.needsUpdate = true;
+    m.customProgramCacheKey = () => 'vrGrit-pm13-0'; m.needsUpdate = true;
   }
 
   // the grass is not one green: lush patches and dry ones, 13 to 34 m across, on the slopes and along the road alike (rock and earth keep their
@@ -899,7 +916,7 @@
         const gx = (G(p.x + 2, p.z) - G(p.x - 2, p.z)) / 4, gz = (G(p.x, p.z + 2) - G(p.x, p.z - 2)) / 4, s = Math.hypot(gx, gz), c = lcAt(p.x, p.z), bare = c === 4 || c === 7;
         if (s < (bare ? 0.6 : 0.95)) return null;
         const n = vrNear(p.x, p.z); if (n.i < 0 || n.dd < 1.6 || excluded(p.x, p.z)) return null;
-        if (patchAt(p.x, p.z, 19, 29) * 0.7 + patchAt(p.x, p.z, 7, 57) * 0.3 < (bare ? 0.2 : n.dd < 7 ? 0.42 : inWood(p.x, p.z) || c === 1 ? (LOW() ? 0.65 : 0.6) : 0.5)) return null;
+        if (patchAt(p.x, p.z, 19, 29) * 0.7 + patchAt(p.x, p.z, 7, 57) * 0.3 < (bare ? 0.2 : n.dd < 7 ? 0.42 : inWood(p.x, p.z) || c === 1 ? (LOD.tier === 0 ? 0.65 : 0.6) : 0.5)) return null;
         return { x: p.x, z: p.z, ux: gx / s, uz: gz / s, s, dd: n.dd, yT: seaY + 1.3 + p.k * lvl };
       });
       for (let a = 0; a < Q.length; a++) {
@@ -943,7 +960,7 @@
     root.traverse((o) => { const m = o.isMesh && !Array.isArray(o.material) ? o.material : null; if (!m || !m.isMeshLambertMaterial || done.has(m)) return;
       if (m.map === grit) { done.add(m); verge(m); } else if (mas && m.map === mas) { done.add(m); walls(m, out); } else if (o.isInstancedMesh && m !== out.matV && m.customProgramCacheKey() === 'ouCut') { done.add(m); leafy(m, out); }  });
     // (NIZKA: the ground after the road, the walls and the plants, so its pixels behind them are not worked out)
-    if (LOD.tier === 0) root.traverse((o) => { const m = o.isMesh && !Array.isArray(o.material) ? o.material : null, k = m && m.customProgramCacheKey ? m.customProgramCacheKey() : ''; if (o.renderOrder === 0 && (k.startsWith('pkGround3-pm') || k.startsWith('vrGrit-pm'))) o.renderOrder = 0.5; });
+    root.traverse((o) => { const m = o.isMesh && !Array.isArray(o.material) ? o.material : null, k = m && m.customProgramCacheKey ? m.customProgramCacheKey() : ''; if (o.renderOrder === 0 && (k.startsWith('pkGround3-pm') || k.startsWith('vrGrit-pm'))) o.renderOrder = 0.5; });
     if (EM && out.dyn && out.dyn.wet && out.dyn.wet.ground) EM.color = out.dyn.wet.ground.color;   // (one colour for both: in the rain the strip darkens with the ground)
     if (CARD) {   // (NIZKA's levels of detail set their own shapes every frame: there the shared bushes keep their shape, only size and hue change)
       const B = {}, seen = new Set(), HUE = [[0.86, 0.9, 0.96], [1.12, 1, 0.92], [1.12, 1.04, 0.93], [0.92, 1.06, 0.98], [1, 0.95, 0.9]]; let nm = 0;
@@ -964,10 +981,11 @@
       const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaMap: AT, alphaTest: 0.4, side: THREE.DoubleSide }), cards = new Map(), card = CARD, own = new Map(); CARD = null;
       root.traverse((o) => { if (o.isInstancedMesh && o.material === card) { fit(o, own); o.customDepthMaterial = dm; cards.set(o.instanceMatrix, o.geometry); } });
       root.traverse((o) => { if (!o.isInstancedMesh || o.material === card || !cards.has(o.instanceMatrix)) return;
-        const g = cards.get(o.instanceMatrix), q = LV.get(g.index), h = q && q.f ? g : shadeGeo(g), n = new THREE.BufferGeometry(); for (const k of ['position', 'uv']) n.setAttribute(k, h.attributes[k]); n.setIndex(h.index); n.boundingSphere = g.boundingSphere;   // (the chunk's own bounds: one crown's would lose the shadows of the trees at its edge)
-        if (h === g) n.setDrawRange(q.n, q.f); o.geometry = n; o.customDepthMaterial = dm; });
+        const g = cards.get(o.instanceMatrix), q = LV.get(g.index), kite = LOD.tier > 0 && q && q.f, h = kite ? kiteGeo(g, q) : shadeGeo(g), n = new THREE.BufferGeometry();
+        n.setAttribute('position', h.attributes.position); if (!kite) n.setAttribute('uv', h.attributes.uv); n.setIndex(h.index); n.boundingSphere = g.boundingSphere;   // (the chunk's own bounds: one crown's would lose the shadows of the trees at its edge)
+        o.geometry = n; if (!kite) o.customDepthMaterial = dm; });
     }
-    if (LOD.tier > 0) levels(root, out);
+    levels(root, out);
     for (const g of root.children.slice()) if (g.isGroup && g.children.length && g.children.every(m => m.name === 'rob' && m.userData.rob && m.userData.lj)) { root.remove(g); for (const m of g.children) m.geometry.dispose(); }
   };
   /* ---- the asphalt's edge. The passes end the road on a ruled line; an old mountain road has none: the edge crumbles, sand and small stones gather by it, the
@@ -1042,7 +1060,7 @@
   }
 
   LOOK.extra = function ({ scen, root, out, P, excluded, matV, tMat }) {
-    out.fogAt = () => (LOD.tier > 0 ? 1.3 : 1);   // (a clear summer afternoon: the haze starts further out; not on NIZKA, whose budget has no room for the longer view)
+    out.fogAt = () => 1;   // (a clear summer afternoon: the haze starts further out; not on NIZKA, whose budget has no room for the longer view)
     ROOT = root; OUT = out; MAS = out.ownTex[0]; ground(tMat, out);   // (the first own picture of the shared builder: its retaining walls')
     const matT = CARD = cardMat(out);
     const RL = rng(LOOK.seed + 71), G = (x, z) => caGround(x, z), seaY = -P.D.base, dens = Math.min(1, LOD.dens != null ? LOD.dens : 1), sFin = T.finishS;
@@ -1253,7 +1271,7 @@
         }
       }
       for (const [x, y, z, rot, h, r] of EDGE) { if (excluded(x, z)) continue; const k = clamp(h * 0.75, 0.55, 1.25) * (0.85 + r * 0.3); K[2].add(x, y, z, rot, 0.85 + r * 0.4, k, tone(r), true); st.tufts = (st.tufts || 0) + 1; }
-      for (const t of K) { if (LOD.tier > 0) LV.set(t.base.index, { n: t.base.index.count, f: 0, d: 190 }); t.addTo(root, false); }   // (none beyond 190 m: a pixel or two there)
+      for (const t of K) { LV.set(t.base.index, { n: t.base.index.count, f: 0, d: 75 }); t.addTo(root, false); }   // (none beyond 190 m: a pixel or two there)
     }
 
     // the agapanthus along the verges (Madeira's roadside flower): clumps on both sides beyond the barrier, now and then a run of them
