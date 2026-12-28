@@ -662,7 +662,7 @@
     if (!(z[z.length - 1] < 1e9)) return; const B = m.geometry.boundingSphere, n = z.length;
     m.onBeforeRender = (r, sc, cam) => { const lim = Math.max(0, cam.position.distanceTo(B.center) - B.radius) * FAR; let a = 0, b = n / 3; while (a < b) { const k = (a + b) >> 1; if (z[k * 3] >= lim) a = k + 1; else b = k; } m.geometry.setDrawRange(0, a * 3); };
   }
-  const GSAT = '0.86';   // the ground's colour nearer the satellite's (docs/proge/ghoufi-raziskava.md: 2 to 9 too saturated)
+  const GSAT = '0.76';   // the ground's colour nearer the satellite's (docs/proge/ghoufi-raziskava.md: 2 to 9 too saturated)
   function rockMat(m, sk) {
     const f0 = m.onBeforeCompile, X = rockTex();
     m.onBeforeCompile = (sh, r) => {
@@ -873,11 +873,11 @@
 #ifdef USE_MAP
   vec2 ghP = vUv * 10.0;   // metres: x, -z
   vec4 ghA = texture2D( ghT, ghP / 12.0, ${LB} ), ghB = vec4( vGh.x ), ghC = vec4( vGh.y ), ghE = texture2D( ghG0, ghP / ${GRUS.toFixed(1)} + 0.21, ${LB} );
-  diffuseColor.rgb *= vec3( 1.01, 0.99, 0.94 ) * mix( vec3( 1.02, 0.97, 0.91 ), vec3( 1.02, 1.04, 1.05 ), smoothstep( 0.3, 0.7, ghB.b ) ) * ( 1.0 + 0.55 * ( ghC.b - 0.5 ) + 0.4 * ( ghE.b - 0.5 ) );
+  diffuseColor.rgb *= vec3( 1.02, 0.98, 0.93 ) * mix( vec3( 1.02, 0.97, 0.91 ), vec3( 1.02, 1.04, 1.05 ), smoothstep( 0.3, 0.7, ghB.b ) ) * ( 1.0 + 0.26 * ( ghC.b - 0.5 ) + 0.12 * ( ghE.b - 0.5 ) );
   float ghK = smoothstep( 0.52, 0.6, ( ghB.b * 0.55 + ghC.b * 0.45 ) * 0.7 + ghA.g * 0.36 );
-  diffuseColor.rgb = mix( diffuseColor.rgb, vColor.rgb * vec3( 1.04, 1.02, 0.97 ) * mix( 0.46 + 1.06 * ghA.r, 0.92, 0.6 * smoothstep( 0.42, 0.3, ghA.r ) ), ghK * 0.85 );
+  diffuseColor.rgb = mix( diffuseColor.rgb, vColor.rgb * vec3( 1.04, 1.02, 0.97 ) * mix( 0.46 + 1.06 * ghA.r, 0.92, 0.6 * smoothstep( 0.42, 0.3, ghA.r ) ), ghK * 0.45 );
   float ghG = smoothstep( 0.5, 0.66, ghE.b * 0.6 + ghC.b * 0.4 ) * ( 1.0 - ghK );
-  diffuseColor.rgb *= 1.0 + ( 0.55 + 0.75 * ghG ) * ( ghE.r - 0.45 ) * 1.5;   // (loose stones all over, thick in the drifts)
+  diffuseColor.rgb *= 1.0 + ( 0.6 + 0.2 * ghG ) * ( ghE.r - 0.45 ) * 1.2;   // (loose stones all over, thick in the drifts)
   diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ), diffuseColor.rgb, ${GSAT} );
 #endif`); wideVert(sh); };
         mat.customProgramCacheKey = () => 'ghoufi-rob-lo'; }
@@ -1042,7 +1042,7 @@
     const UP = [0, 1, 0], ds = T.len / T.N, open = (i) => SR.some((u) => i * ds > u[0] - 3 && i * ds < u[1] + 3);
     for (const side of [-1, 1]) { let L = null, LC = null;
       const row = (C, i) => { const s = i * ds, w = T.wAt ? T.wAt(i) : T.w, bar = side > 0 ? T.br[i] : T.bl[i], f = vn(s / 9 + side * 31, 2.7), g = vn(s / 2.3 + side * 17, 6.1);
-        const inn = 0.16 + 0.5 * ss(0.35, 0.9, f) + 0.22 * g, out = Math.min(bar - w - 0.9, 1.15 + 1.1 * vn(s / 13 + side * 5, 8.8)), V = [];
+        const inn = 0.26 + 0.2 * f + 0.06 * g, out = Math.min(bar - w - 0.9, 1.15 + 1.1 * vn(s / 13 + side * 5, 8.8)), V = [];
         for (const [o, a] of [[w - 0.35 - inn * 1.3, 1], [w - inn * 0.45, 1.42], [w + 0.6, 1.9], [w + out, 1]]) {
           const q = side * o, x = T.px[i] + T.nx[i] * q, z = T.pz[i] + T.nz[i] * q, y = o > w + 0.6 ? ctx.vergeY(i, side, o) + 0.02 : T.hy[i] + (o > w ? 0.002 : 0.032), c = ctx.gColAt(x, z); V.push(put(C, x, y, z, UP, c, a)); }
         return V; };
@@ -1067,10 +1067,10 @@
   else {
     vec2 ghP = vUv * 10.0;   // metres: x, -z
     vec4 ghE = texture2D( ghG0, ghP / 5.7 + 0.4, ${LB} );
-    diffuseColor.rgb *= ( 0.63 + 0.62 * ghE.r ) * vColor.rgb * vec3( 1.0, 0.99, 0.96 ) * ( 0.98 + 1.0 * ( ghE.r - 0.45 ) + 0.54 * ( ghE.b - 0.5 ) );
+    diffuseColor.rgb *= ( 0.63 + 0.62 * ghE.r ) * vColor.rgb * vec3( 1.0, 0.99, 0.96 ) * ( 0.98 + 1.0 * ( ghE.r - 0.45 ) + 0.16 * ( ghE.b - 0.5 ) );
     diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ), diffuseColor.rgb, ${GSAT} );
-    float ghQ = ghS - 0.93 + ( ghE.b - 0.5 ) * 1.1;   // grit, and a thin dust blown further in over the asphalt
-    diffuseColor.a = max( smoothstep( 0.5, 0.68, ghQ + ( ghE.r - 0.45 ) * 1.3 ), 0.34 * smoothstep( 0.1, 0.6, ghQ ) ) * smoothstep( 0.0, 0.2, ghS - 1.0 );
+    float ghQ = ghS - 0.93 + ( ghE.b - 0.5 ) * 0.3;   // grit, and a thin dust blown further in over the asphalt
+    diffuseColor.a = max( smoothstep( 0.5, 0.68, ghQ + ( ghE.r - 0.45 ) * 0.8 ), 0.34 * smoothstep( 0.1, 0.6, ghQ ) ) * smoothstep( 0.0, 0.2, ghS - 1.0 );
   }
   if ( diffuseColor.a < 0.02 ) discard;
 #endif`); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', ''); };
