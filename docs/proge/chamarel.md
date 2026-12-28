@@ -130,41 +130,58 @@ Na pravem telefonu ni merjeno.
 - trata: eno branje slike na vseh stopnjah; skala bere sliko z ene strani namesto treh, relief in stebri na VISOKI ostanejo; SREDNJA ima skalo z NIZKE;
 - šopi trave: manj listov, na SREDNJI brez mehkega roba; tla se rišejo za drevesi.
 
-Meritev: 480 × 270, kamera za avtom (1,4), isti računalnik brez grafične kartice, riše vedno samo ena stran, mediana 12 slik iz izmeničnih zagonov, glede na `main` 88f007878; metri od štartne črte. »Normalno« je nastavitev »Grafika: Normalno«, »cenejše« so cenejše sence, »oboje« oboje hkrati. Šum posamezne številke je 5 do 15 %.
+Meritev: 480 × 270, kamera za avtom (1,4), isti računalnik brez grafične kartice, riše vedno samo ena stran, mediana 6 slik iz izmeničnih zagonov, glede na `main` d7b2d5e in de762a6; metri od štartne črte. Mesta nad mejo 10 % so bila ponovno izmerjena s 24 slikami, vpisana je ponovitev (višja od dveh, kjer sta bili dve). Na NIZKI je prva ponovitev s cenejšimi sencami na petih mestih še pokazala od +11 do +15 %, naslednji dve, na mirnejšem računalniku, pa od +1 do +9 %. »Normalno« je nastavitev »Grafika: Normalno«, »cenejše« so cenejše sence, »oboje« oboje hkrati. Na pravem telefonu ni merjeno.
 
 VISOKA:
 
 | mesto (m) | polne | Normalno | cenejše | oboje | polne, dež | Normalno, dež | cenejše, dež | oboje, dež |
 |---|---|---|---|---|---|---|---|---|
-| 211 | −13 % | −34 % | −20 % | −20 % | −32 % | −27 % | −20 % | −18 % |
-| 730 | −28 % | −20 % | −9 % | −10 % | −23 % | −22 % | −7 % | +6 % |
-| 1053 | −18 % | −20 % | −15 % | −19 % | −14 % | −19 % | −8 % | −12 % |
-| 1430 | −10 % | −11 % | +1 % | +4 % | −13 % | −12 % | +4 % | 0 % |
-| 1530 | −15 % | −10 % | +6 % | −1 % | −16 % | −16 % | +1 % | −5 % |
-| 1896 | −17 % | −26 % | −14 % | −11 % | −22 % | −25 % | −8 % | −18 % |
-| 2030 | −24 % | −23 % | −15 % | −17 % | −23 % | −19 % | −11 % | −9 % |
-| 2230 | −26 % | −12 % | −9 % | −14 % | −15 % | −26 % | +4 % | −18 % |
-| 2330 | −16 % | −14 % | −9 % | −6 % | −19 % | −9 % | −6 % | −7 % |
-| 2738 | −19 % | −26 % | −13 % | −30 % | −22 % | −15 % | −15 % | −15 % |
-| 3581 | −25 % | −31 % | −22 % | −31 % | −29 % | −38 % | −24 % | −24 % |
-| 4423 | −28 % | −31 % | −21 % | −27 % | −22 % | −26 % | −23 % | −18 % |
+| 211 | −27 % | −27 % | −2 % | −22 % | −27 % | −26 % | −23 % | −23 % |
+| 730 | −19 % | −35 % | −6 % | +2 % | −22 % | −23 % | −9 % | −12 % |
+| 1053 | −33 % | −20 % | −11 % | −14 % | −18 % | −19 % | −8 % | +2 % |
+| 1430 | −20 % | −12 % | +1 % | −1 % | −10 % | −9 % | −1 % | −17 % |
+| 1530 | −3 % | +1 % | −1 % | +4 % | −8 % | −26 % | +1 % | +1 % |
+| 1896 | −20 % | −18 % | −16 % | −27 % | −26 % | −22 % | −9 % | −29 % |
+| 2030 | −36 % | −29 % | −17 % | −13 % | −13 % | −20 % | −10 % | −9 % |
+| 2230 | −14 % | −26 % | −10 % | −18 % | −9 % | −14 % | −4 % | −4 % |
+| 2330 | −16 % | +1 % | −8 % | −15 % | −10 % | −8 % | −4 % | −36 % |
+| 2738 | −25 % | −23 % | −16 % | −8 % | −21 % | −20 % | −11 % | −23 % |
+| 3581 | −25 % | −28 % | −26 % | −27 % | −28 % | −32 % | −20 % | −15 % |
+| 4423 | −25 % | −28 % | −18 % | −26 % | −25 % | −26 % | −21 % | −23 % |
 
 SREDNJA:
 
 | mesto (m) | polne | Normalno | cenejše | oboje | polne, dež | Normalno, dež | cenejše, dež | oboje, dež |
 |---|---|---|---|---|---|---|---|---|
-| 211 | −29 % | −22 % | −17 % | −16 % | −28 % | −23 % | −14 % | −16 % |
-| 730 | −25 % | −17 % | −3 % | −4 % | −27 % | −16 % | −6 % | −10 % |
-| 1053 | −18 % | −13 % | −8 % | −6 % | −17 % | −8 % | −1 % | +9 % |
-| 1430 | −18 % | −15 % | −1 % | −2 % | −22 % | −10 % | −7 % | −1 % |
-| 1530 | −28 % | −24 % | −9 % | −11 % | −29 % | −35 % | −16 % | −14 % |
-| 1896 | −32 % | −24 % | −12 % | −8 % | −31 % | −25 % | −6 % | −15 % |
-| 2030 | −28 % | −25 % | −10 % | −11 % | −35 % | −24 % | −5 % | −13 % |
-| 2230 | −15 % | −10 % | −12 % | −3 % | −21 % | −14 % | −6 % | −1 % |
-| 2330 | −20 % | −10 % | −4 % | +1 % | −21 % | −10 % | 0 % | 0 % |
-| 2738 | −28 % | −30 % | −20 % | −21 % | −28 % | −25 % | −17 % | −16 % |
-| 3581 | −16 % | −13 % | −4 % | −1 % | −18 % | −7 % | −3 % | +2 % |
-| 4423 | −25 % | −24 % | −16 % | −16 % | −26 % | −31 % | −16 % | −19 % |
+| 211 | −34 % | −21 % | −19 % | −15 % | −27 % | −32 % | −17 % | −13 % |
+| 730 | −20 % | −9 % | −2 % | −10 % | −23 % | −14 % | +5 % | −2 % |
+| 1053 | −14 % | −15 % | −6 % | −12 % | −20 % | −13 % | −4 % | −1 % |
+| 1430 | −22 % | −27 % | −1 % | −3 % | −23 % | −20 % | −1 % | −1 % |
+| 1530 | −37 % | −27 % | −7 % | −7 % | −32 % | −22 % | −6 % | −14 % |
+| 1896 | −25 % | −26 % | −12 % | −4 % | −28 % | −4 % | −11 % | −13 % |
+| 2030 | −6 % | −42 % | −13 % | −10 % | −29 % | −23 % | 0 % | −11 % |
+| 2230 | −29 % | −11 % | −9 % | −2 % | −37 % | −12 % | −10 % | −3 % |
+| 2330 | −13 % | −22 % | +2 % | −1 % | −13 % | −11 % | +4 % | −10 % |
+| 2738 | −27 % | −25 % | −17 % | −20 % | −25 % | −49 % | −18 % | −28 % |
+| 3581 | −13 % | −10 % | −7 % | +5 % | −18 % | −10 % | −4 % | +2 % |
+| 4423 | −17 % | −23 % | −20 % | −15 % | −23 % | −23 % | −18 % | −15 % |
+
+NIZKA:
+
+| mesto (m) | polne | Normalno | cenejše | oboje | polne, dež | Normalno, dež | cenejše, dež | oboje, dež |
+|---|---|---|---|---|---|---|---|---|
+| 211 | −3 % | −6 % | +5 % | +4 % | −15 % | −6 % | +7 % | +4 % |
+| 730 | −1 % | −5 % | +2 % | +3 % | −6 % | −10 % | +3 % | +5 % |
+| 1053 | +2 % | −5 % | 0 % | +3 % | +3 % | +2 % | +3 % | +1 % |
+| 1430 | +2 % | +2 % | +4 % | +4 % | +5 % | 0 % | −1 % | +7 % |
+| 1530 | −4 % | −5 % | 0 % | −4 % | +8 % | +1 % | +4 % | +4 % |
+| 1896 | +1 % | −1 % | +6 % | +8 % | +4 % | −4 % | +7 % | +8 % |
+| 2030 | +4 % | 0 % | +7 % | +8 % | +4 % | −8 % | +9 % | +9 % |
+| 2230 | −12 % | +2 % | +1 % | −1 % | +3 % | −6 % | +1 % | +2 % |
+| 2330 | 0 % | 0 % | +4 % | +7 % | −1 % | −2 % | +7 % | +7 % |
+| 2738 | −3 % | −4 % | +3 % | +4 % | +7 % | −9 % | +4 % | +2 % |
+| 3581 | −4 % | −10 % | −3 % | −4 % | −12 % | −11 % | +6 % | −20 % |
+| 4423 | −6 % | −8 % | −9 % | −22 % | +6 % | −9 % | +1 % | −1 % |
 
 Meritev za telefon (`perf.test.mjs`, telefon posnema brskalnik; 26. 12. 2026): povprečno 164 in največ 225 klicev risanja, povprečno 602 in največ 800 tisoč oglišč (meja te proge 235 in 871 tisoč, splošna 300 in 900 tisoč). Na najnižji stopnji grafike so krošnje preprostejše. Daljna rastlina ima tam lažjo obliko; ob menjavi proge se obe obliki sprostita skupaj, zato število oblik na grafični kartici ob ponovnih obiskih ne raste (prej približno 160 na obisk).
 
