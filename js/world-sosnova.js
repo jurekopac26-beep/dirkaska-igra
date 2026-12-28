@@ -231,7 +231,7 @@
   // pylons in the scenery's chunks (their shadows), the far ones and the wires in chunks of their own, 1 km, without shadows (in the
   // scenery's they made a draw call of each far one)
   function soPower({ root, scen, matV, exclPush, CR }, st, pc, farSeg) {   // (pc: the poles' colour, if not concrete; farSeg: opt-in, Kildare: fewer segments a span where both its pylons are far)
-    const farW = new Chunks(1024), SEG = 8;
+    const farW = new Chunks(1024), SEG = 8, zica = farSeg ? WIRE : [0.62, 0.64, 0.66], tan = farSeg ? 1 : 0.6;   // (Sosnova: aluminium against the light, thinner)
     for (const [kv, p] of (API.T.def.sk || {}).power || []) {
       const Q = SO_PY[kv] || SO_PY[35], pts = []; for (let k = 0; k + 2 < p.length; k += 3) pts.push([p[k], p[k + 1], p[k + 2]]);
       const far = [], tops = pts.map(([x, z, kind], k) => {
@@ -245,12 +245,12 @@
       });
       for (let k = 0, j = -1; k < pts.length; k++) { if (tops[k] === 0) continue;   // (the span from the last pole drawn, across those left out)
         const A = j >= 0 && tops[j], B = tops[k], n = farSeg && far[j] && far[k] ? farSeg : SEG; j = k; if (!A || !B) continue;
-        for (let m = 0; m < Math.min(A.length, B.length); m++) { const a = A[m], b = B[m], L = Math.hypot(b[0] - a[0], b[2] - a[2]), sag = L * L / 8 / (m < Q.ph.length ? 1500 : 1900), wr = m < Q.ph.length ? Q.wr : 0.025;
+        for (let m = 0; m < Math.min(A.length, B.length); m++) { const a = A[m], b = B[m], L = Math.hypot(b[0] - a[0], b[2] - a[2]), sag = L * L / 8 / (m < Q.ph.length ? 1500 : 1900), wr = (m < Q.ph.length ? Q.wr : 0.025) * tan;
           for (let q = 0, nq = Math.min(n, Math.max(4, Math.min(8, Math.round(L / 40)))); q < nq; q++) { const t0 = q / nq, t1 = (q + 1) / nq, p0 = [lerp(a[0], b[0], t0), lerp(a[1], b[1], t0) - 4 * sag * t0 * (1 - t0), lerp(a[2], b[2], t0)], p1 = [lerp(a[0], b[0], t1), lerp(a[1], b[1], t1) - 4 * sag * t1 * (1 - t1), lerp(a[2], b[2], t1)];
             const g = farW.get(p0[0], p0[2]), dx = p1[0] - p0[0], dz = p1[2] - p0[2], dl = Math.hypot(dx, dz) || 1, ox = -dz / dl * wr, oz = dx / dl * wr;
-            g.quadO(p0, p1, [p1[0], p1[1] + wr * 2, p1[2]], [p0[0], p0[1] + wr * 2, p0[2]], WIRE, [(p0[0] + p1[0]) / 2 + ox * 10, p0[1], (p0[2] + p1[2]) / 2 + oz * 10]);
-            g.quadO(p0, p1, [p1[0], p1[1] + wr * 2, p1[2]], [p0[0], p0[1] + wr * 2, p0[2]], WIRE, [(p0[0] + p1[0]) / 2 - ox * 10, p0[1], (p0[2] + p1[2]) / 2 - oz * 10]);
-            g.quadO([p0[0] - ox, p0[1] + wr, p0[2] - oz], [p1[0] - ox, p1[1] + wr, p1[2] - oz], [p1[0] + ox, p1[1] + wr, p1[2] + oz], [p0[0] + ox, p0[1] + wr, p0[2] + oz], WIRE, [(p0[0] + p1[0]) / 2, p0[1] + 10, (p0[2] + p1[2]) / 2]); }
+            g.quadO(p0, p1, [p1[0], p1[1] + wr * 2, p1[2]], [p0[0], p0[1] + wr * 2, p0[2]], zica, [(p0[0] + p1[0]) / 2 + ox * 10, p0[1], (p0[2] + p1[2]) / 2 + oz * 10]);
+            g.quadO(p0, p1, [p1[0], p1[1] + wr * 2, p1[2]], [p0[0], p0[1] + wr * 2, p0[2]], zica, [(p0[0] + p1[0]) / 2 - ox * 10, p0[1], (p0[2] + p1[2]) / 2 - oz * 10]);
+            g.quadO([p0[0] - ox, p0[1] + wr, p0[2] - oz], [p1[0] - ox, p1[1] + wr, p1[2] - oz], [p1[0] + ox, p1[1] + wr, p1[2] + oz], [p0[0] + ox, p0[1] + wr, p0[2] + oz], zica, [(p0[0] + p1[0]) / 2, p0[1] + 10, (p0[2] + p1[2]) / 2]); }
           st.spans++; } }
     }
     farW.addTo(root, matV, false, true);
@@ -319,6 +319,7 @@
   }
   let soNoise = null, soBilke = null, soZemlja = null;   // (this build's: made with the ground, used by the soil and the edges too)
   /* the rain: 0 dry .. 1 wet, from Render's applyRoad through world.dyn.wet (its ground's colour: 1 - 0.2 w); soLuza: the sky's light off a wet face (soNe the sky, soFr how much of it, by the look's angle) */
+  const SO_ZEM = 'vec3(1.27, 1.24, 1.14)', soMir = (t, k) => `mix(vec3(0.43, 0.385, 0.315), ${t}, ${k} / (1.0 + vSoD * 0.028))`;   // (the soil's colour; its picture k strong, from afar near its own mean: else the same stones show as a grid every 2 m)
   const SO_MOK = { value: 0 }, soLuza = `vec3 soNe = vec3(0.6, 0.65, 0.7);
       #ifdef USE_FOG
       soNe = fogColor;
@@ -355,9 +356,9 @@
       ${SO_KOS}
       cg *= mix(1.0, 0.16 + b1.r * 1.68 - 0.55 * max(b1.r * 1.68 - 1.0, 0.0), 0.35 + 0.65 * gg);
       float bare = smoothstep(0.62, 0.84, n1) * (0.45 + 0.3 * su - 0.3 * gm.g) * gg, s = max(worn * 1.3, bare) + (nB.g - 0.5) * 0.7 * smoothstep(0.0, 0.3, worn + bare) - b1.g * 0.92 - 0.05 + (za - 0.3) * 0.3 + ${SO_ROB};
-      float so = max(smoothstep(-0.08, 0.12, s), ut); s = max(s, ut * 0.35); vec3 cu = mix(vec3(1.0), vec3(1.6, 1.78, 2.2) * gm.b, ut);
-      ${niz ? `cg = mix(cg, mix(vec3(0.36, 0.265, 0.175), vec3(0.66, 0.5, 0.345), clamp(b1.a * 0.7 + (nB.b - 0.5) * 0.6 + 0.1, 0.0, 1.0)) * cu * diffuse * (0.72 + 0.28 * smoothstep(0.0, 0.35, s)), so);` : `vec2 dX = dFdx(vSoW) * 0.476, dY = dFdy(vSoW) * 0.476;   // (the soil's own picture, looked up only where it shows)
-      if (so > 0.03) cg = mix(cg, SO_TG(uSoZ, vSoW * 0.476, dX, dY).rgb * vec3(1.42, 1.35, 1.17) * cu * diffuse * (0.84 + 0.32 * nB.b) * (0.72 + 0.28 * smoothstep(0.0, 0.35, s)), so);`}
+      float so = max(smoothstep(-0.08, 0.12, s), ut); s = max(s, ut * 0.35); vec3 cu = mix(vec3(1.0), vec3(1.5, 1.62, 1.88) * (0.16 + 0.66 * gm.b) * (0.8 + 0.4 * nB.g), ut);
+      ${niz ? `cg = mix(cg, mix(vec3(0.43, 0.37, 0.28), vec3(0.67, 0.585, 0.445), clamp(b1.a * 0.7 + (nB.b - 0.5) * 0.6 + 0.1, 0.0, 1.0)) * cu * diffuse * (0.72 + 0.28 * smoothstep(0.0, 0.35, s)), so);` : `vec2 dX = dFdx(vSoW) * 0.476, dY = dFdy(vSoW) * 0.476;   // (the soil's own picture, looked up only where it shows)
+      if (so > 0.03) cg = mix(cg, ${soMir('SO_TG(uSoZ, vSoW * 0.476, dX, dY).rgb', '1.0')} * ${SO_ZEM} * cu * diffuse * (0.84 + 0.32 * nB.b) * (0.72 + 0.28 * smoothstep(0.0, 0.35, s)), so);`}
       float gz = gm.r > 0.004 ? smoothstep(0.3, 0.52, gm.r + (nB.r - 0.5) * 0.6 - b1.g * 0.16) * gg : 0.0;
       diffuseColor.rgb = cg;
       if (gz > 0.004) {
@@ -381,7 +382,7 @@
       sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '').replace('#include <common>', 'varying vec4 vSoK; varying float vSoU;\n#include <common>'); sh.uniforms.uSoD = { value: m.color };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', 'uniform vec3 uSoD; varying vec4 vSoK; varying float vSoU;\n#include <common>').replace('#include <project_vertex>', '#include <project_vertex>' + SO_TLAV(av)); soWorld(sh, SO_TLA(niz));
     };
-    m.customProgramCacheKey = () => niz ? 'soGround6an' : 'soGround6a';
+    m.customProgramCacheKey = () => niz ? 'soGround7an' : 'soGround7a';
   }
   /* how worn the grass beside the road is at each sample, 0 to 1, [on the left, on the right]: inside the corners and where the cars run wide out of them */
   function soWear(T) {
@@ -409,11 +410,10 @@
           if (k > 1.5) diffuseColor = vec4(vec3(0.055, 0.062, 0.05) * diffuse, a * (0.86 + 0.3 * nB.b));
           else if (k < 0.5) {
             float s = a * 1.16 + zz.a - 0.62 + no * 1.3 - q * 0.22;
-            diffuseColor = vec4(zz.rgb * vec3(1.42, 1.35, 1.17) * diffuse * vColor.r * (0.9 + 0.32 * nB.b) * (0.74 + 0.26 * smoothstep(0.0, 0.3, s)), smoothstep(-0.05, 0.12, s) * smoothstep(0.0, 0.05, a));
+            diffuseColor = vec4(${soMir('zz.rgb', '1.0')} * ${SO_ZEM} * diffuse * vColor.r * (0.9 + 0.32 * nB.b) * (0.74 + 0.26 * smoothstep(0.0, 0.3, s)), smoothstep(-0.05, 0.12, s) * smoothstep(0.0, 0.05, a));
           } else {
             float h = 0.3 + (zz.a - 0.3) * 0.8, st = smoothstep(0.24, 0.62, h), s = a * 1.5 + h - 0.72 + no * 0.9;
-            vec3 g = mix(mix(vec3(0.5, 0.41, 0.28), vec3(0.95, 0.87, 0.72), 0.22 + 0.78 * st), zz.rgb * vec3(1.62, 1.48, 1.22), smoothstep(0.54, 0.78, nB.g) * 0.65);${niz ? '' : `
-            g *= 0.95 + 0.1 * sin(q * 11.0 + (nB.r - 0.5) * 5.0) * smoothstep(0.62, 0.36, nB.b);   // (raked along the road; q: metres from the asphalt)`}
+            vec3 g = mix(mix(vec3(0.5, 0.41, 0.28), vec3(0.95, 0.87, 0.72), 0.22 + 0.78 * st), zz.rgb * vec3(1.62, 1.48, 1.22), smoothstep(0.54, 0.78, nB.g) * 0.65);
             diffuseColor = vec4(g * diffuse * vColor.r * (0.82 + 0.36 * nB.b), smoothstep(-0.06, 0.1, s) * smoothstep(0.0, 0.05, a));
           }
           if (uSoM > 0.002) {
@@ -430,9 +430,11 @@
       get, uv, n: 0, left: 0,
       patch(ctr, P, col) {   // (a green one is left out: the grass has its own lush clumps, soGround)
         if (col[1] > col[0] * 1.02) { this.left++; return; }
-        const h = Math.sin(ctr[0] * 12.9898 + ctr[2] * 78.233) * 43758.5453, f = h - Math.floor(h); if (f < 0.3) { this.left++; return; }
+        const h = Math.sin(ctr[0] * 12.9898 + ctr[2] * 78.233) * 43758.5453, f = h - Math.floor(h); const e = f * 7.31 - Math.floor(f * 7.31);
+        if (f < 0.45 || soZel(ctr[0], ctr[2]) < 0.3) { this.left++; return; }   // (none on the trodden gravel; those left differ in size and length)
+        const sx = 0.45 + 0.6 * e, sz = 0.45 + 0.6 * (f * 23.7 - Math.floor(f * 23.7));
         const v = 0.9 + f * 0.16, C = soTla(v, 0.95, 1), M = soTla(v, 0.66, 1), E = soTla(v, 0, 1), g = get(ctr[0], ctr[2], ''), n = P.length;
-        const at = (p, k) => { const x = ctr[0] + (p[0] - ctr[0]) * k, z = ctr[2] + (p[2] - ctr[2]) * k; return [x, nrGround(x, z) + 0.05, z]; };
+        const at = (p, k) => { const x = ctr[0] + (p[0] - ctr[0]) * k * sx, z = ctr[2] + (p[2] - ctr[2]) * k * sz; return [x, nrGround(x, z) + 0.05, z]; };
         const A = P.map(p => at(p, 0.62)), B = P.map(p => at(p, 1.3)); this.n++;
         for (let q = 0; q < n; q++) { const r = (q + 1) % n; g.triUp(ctr, A[q], A[r], [C, M, M], [uv(ctr), uv(A[q]), uv(A[r])]); g.quadUp(A[q], B[q], B[r], A[r], [M, E, E, M], [uv(A[q]), uv(B[q]), uv(B[r]), uv(A[r])]); }
       },
@@ -463,7 +465,7 @@
         const mat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }); mat.color.copy(gMat.color);
         const niz = soNiz();
         mat.onBeforeCompile = (sh) => soWorld(sh, SO_MEH(niz));
-        mat.customProgramCacheKey = () => niz ? 'soSoft0' : 'soSoft4';
+        mat.customProgramCacheKey = () => niz ? 'soSoft7a' : 'soSoft7';
         for (const g of map.values()) { if (g instanceof RB && g.empty) continue; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.renderOrder = 1; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'rob'; m.userData.rob = m.userData.lj = true; root.add(m); }
       },
     };
@@ -1104,7 +1106,7 @@
       flags: { stand: [{ cz: 0.7, tm: 0.2, rb: 0.1 }, { cz: 0.6, tm: 0.25, rb: 0.15 }], ga: { cz: 0.65, tm: 0.25, rb: 0.1 }, camp: { cz: 0.8, tm: 0.2 }, pole: 'cz', podium: 'cz' },
       vid: [], poles: [-100, 60, -1], runoff: ['SOSNOVÁ', 'ČESKÁ LÍPA', 'ČESKO'], straight: [-90, 50, 1],
       farm: { wall: [0.91, 0.87, 0.77], roof: [0.57, 0.26, 0.17], end: [0.91, 0.87, 0.77], barn: [0.6, 0.58, 0.54], barnRoof: [0.36, 0.35, 0.34], barnEnd: [0.6, 0.58, 0.54] },   // a cream farmhouse under red tiles, a grey barn under a dark roof
-      tvSkip: [0, 2, 3, 4, 7, 8, 9, 11, 12], recov: [1, 6], photo: [0, 2, 10, 13], jets: [[0.84, 0.08, 0.1], [0.95, 0.95, 0.95], [0.07, 0.27, 0.49]],   // (TV towers at the lower hairpin, the long left, the west and the east hairpins and the last one)
+      tvSkip: [0, 2, 3, 4, 7, 8, 9, 11, 12], recov: [], photo: [0, 2, 10, 13], jets: [[0.84, 0.08, 0.1], [0.95, 0.95, 0.95], [0.07, 0.27, 0.49]],   // (TV towers at the lower hairpin, the long left, the west and the east hairpins and the last one)
       colMod: (P) => (x, z, c) => {   // the meadows in late summer: green, in lighter and darker patches, dry and straw-coloured here and there, yarrow and knapweed; the farmland's stubble and maize
         const n = P.n5(x * 0.55 + 520, z * 0.55 - 90), m = P.n3(x * 1.6 - 140, z * 1.6), k = 0.93 + (n - 0.5) * 0.2 + (m - 0.5) * 0.1;
         c[0] *= k * 1.0; c[1] *= k * 1.0; c[2] *= k * 0.94;
@@ -1136,7 +1138,7 @@
             soT = vec3(0.79, 0.77, 0.72) * (0.86 + 0.22 * h) * (0.8 + 0.4 * nB.g) * (0.9 + 0.2 * nC.b);   // its own shade, its stains
             soT *= mix(vec3(1.0), vec3(0.72, 0.68, 0.6), smoothstep(0.52, 0.72, nA.g * 0.45 + nB.b * 0.55));
             float mo = smoothstep(0.1, 0.0, fu - 0.05 * nC.r) * (0.5 + 0.5 * smoothstep(0.35, 0.6, nB.r)), so = smoothstep(0.2, 0.05, ed + (nB.b - 0.5) * 0.34 + (nC.r - 0.5) * 0.16);
-            soT = mix(soT, vec3(0.34, 0.37, 0.2) * (0.7 + 0.6 * nC.g), mo * 0.85); soT = mix(soT, zz.rgb * vec3(1.42, 1.35, 1.17), so * 0.85);
+            soT = mix(soT, vec3(0.34, 0.37, 0.2) * (0.7 + 0.6 * nC.g), mo * 0.85); soT = mix(soT, zz.rgb * ${SO_ZEM}, so * 0.85);
             soT *= 1.0 - 0.34 * uSoM;
           }`).replace('stK.b ) * stK.r;', 'stK.b ) * stK.r * soT;');
       };

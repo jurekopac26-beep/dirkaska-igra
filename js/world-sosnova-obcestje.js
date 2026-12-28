@@ -182,16 +182,16 @@
     float age = clamp(0.4 + 1.6 * (nB.r - 0.48), 0.0, 1.0) * (1.0 - 0.7 * soF), px = 0.004 + vSoD * 0.0022;
     vec4 cr = SO_T(uSoA, vec2((floor(h1 * 3.999) + fx) * 0.25, lb), vSoQ / 15.0);
     float y15 = fract(lb) * 15.0, p0 = 0.8 + h4 * 7.0, pt = step(h3, 0.17 * (1.0 - 0.5 * soF)) * smoothstep(-px, px, min(y15 - p0, p0 + 4.0 - y15));
-    vec3 c0 = diffuseColor.rgb, c = c0 * (0.9 + 0.26 * h1) * (1.0 + 1.05 * (cr.r - 0.5));
+    vec3 c0 = diffuseColor.rgb, c = c0 * (0.96 + 0.13 * h1) * (1.0 + 1.05 * (cr.r - 0.5));
     float du = smoothstep(0.40, 0.68, nB.r * 0.55 + nB.b * 0.45);
     c *= mix(vec3(0.94, 0.94, 0.95), vec3(1.2, 1.16, 1.07), du);
     c = mix(c * (1.0 - 0.66 * min(1.0, cr.g * (0.16 + 0.94 * age))), c0 * vec3(0.77, 0.78, 0.81) * (1.0 + 0.8 * (cr.r - 0.5)), pt);
     c = mix(c, c0 * vec3(0.27, 0.27, 0.30), 0.9 * cr.b * (1.0 - pt) * smoothstep(0.3, 0.5, age));
-    float sd = clamp(1.0 - soE / (0.35 + 2.6 * nB.b * nB.g), 0.0, 1.0);
-    diffuseColor.rgb = mix(c * mix(vec3(1.0), vec3(1.16, 1.08, 0.94), sd), vec3(0.62, 0.48, 0.3) * (0.7 + 0.6 * nB.r), smoothstep(0.42, 0.70, sd));
+    float sd = clamp(1.0 - soE / (0.12 + 1.5 * nB.b * nB.g), 0.0, 1.0) * smoothstep(0.4, 0.56, nB.r * 0.35 + nB.g * 0.65);   // (blown in here and there, not a band all along)
+    diffuseColor.rgb = mix(c * mix(vec3(1.0), vec3(1.16, 1.08, 0.94), sd), vec3(0.5, 0.43, 0.33) * (0.7 + 0.6 * nB.r), 0.85 * smoothstep(0.3, 0.9, sd));
   `;
   function soAsf(m, tA, tR) {
-    m.customProgramCacheKey = () => 'soAsf' + (tR ? 1 : 0);
+    m.customProgramCacheKey = () => 'soAsf7' + (tR ? 1 : 0);
     m.onBeforeCompile = (sh) => {
       const t = A.soTeks(); sh.uniforms.uSoN = { value: t.noise }; sh.uniforms.uSoZ = { value: t.zemlja }; sh.uniforms.uSoA = { value: tA }; sh.uniforms.uSoR = { value: tR };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSoQ, vSoW; varying float vSoD;').replace('#include <project_vertex>', '#include <project_vertex>\nvSoQ = uv * 3.0; vSoW = position.xz; vSoD = -mvPosition.z;');
