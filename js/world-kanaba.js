@@ -492,7 +492,9 @@
       const to = new Map([...KB.slice(0, 4), bg, wg].map((g) => [g.attributes.position, leafCut])); to.set(pg.attributes.position, leafWind); let n = 0;
       root.traverse((m) => { const p = m.isMesh && m.geometry.attributes.position, t = p && to.get(p); if (t) { m.material = t; n++; } }); st.leaves = n;
       if (!lo) { const make = () => { FAR = 1; const g = [eucGeo(), broadGeo(), bambooGeo(), bushGeo(), grmGeo(false)]; FAR = 0; return g; }, far = make(); FAR2 = true; const far2 = make(); FAR2 = false;
-        farLeaves({ root, out }, [...KB.slice(0, 4).map((g, k) => [g, [[far[k], k < 3 ? 44 : 34], [far2[k], 95]], cut, 0, [0.85, 0.75, 0.6, 0.5][k]]), [bg, [[far[4], 38], [far2[4], 90]], cut, 0], [wg, [[wallGeo(true), 30]], null, 0], [rg, [[reedGeo(true), 32]], cut, 0], [pg, null, null, 40], [gr, null, null, 48]]); } };
+        const M = API.LOD.tier === 1, q = M ? 0.72 : 0.85;   // (the distances: SREDNJA's shorter still, and fewer of the farthest plants)
+        farLeaves({ root, out }, [...KB.slice(0, 4).map((g, k) => [g, [[far[k], (k < 3 ? 44 : 34) * q], [far2[k], 95 * q]], cut, 0, (M ? [0.75, 0.62, 0.48, 0.4] : [0.85, 0.75, 0.6, 0.5])[k]]), [bg, [[far[4], 38 * q], [far2[4], 90 * q]], cut, 0], [wg, [[wallGeo(true), 30 * q]], null, 0], [rg, [[reedGeo(true), 32 * q]], cut, 0], [pg, null, null, 40 * q], [gr, null, null, 48 * q]]); }
+      else farLeaves({ root, out }, [[pg, null, null, 34], [gr, null, null, 40]]); };   // (NIZKA: only the small plants of the ground, not drawn where they are a few pixels high)
     // the shared tufts take the own shape; the groups of three stones go, with their shadows' copies (the same matrices)
     const drop = new Set(), sh = new Set();
     root.traverse((m) => { if (!m.isInstancedMesh || m.geometry.index) return; const g = m.geometry, n = g.attributes.position.count;

@@ -253,24 +253,28 @@ Podlaga je opis v poglavju »Videz« (V5–V8, V10). Arhivi fotografij so v tem 
 - **Rob asfalta**: temnega ravnega rjavega traku ob asfaltu ni več (`LK.shoulderAt`).
 - **Krošnje**: svetlejša notranjost.
 
-**Hitrost.** VISOKA in NIZKA sta na vseh osmih mestih, suho in v dežju, največ 10 % nad `main` (tabela). Na VISOKI (`farLeaves` in `robBuild` v `js/world-kanaba.js`):
+**Hitrost.** Vse tri ravni so na vseh osmih mestih, suho in v dežju, največ 10 % nad `main` (izmerjeno največ ×1,06; tabela). Kako (`farLeaves` in `robBuild` v `js/world-kanaba.js`, `tla` v `js/world-kanaba-obcestje.js`):
 
-- drevesa in grmi imajo tri oblike: ob cesti polno, od 34–48 m lahko brez teksture listja, od 90–95 m samo jedra krošenj; tam je tudi manj dreves (ostane 50–85 %, enakomerno razredčeno);
-- slonja trava ima od 32 m in bambusov pas od 30 m lažjo obliko; podrast se riše do 40 m, trava do 48 m;
-- rastje se riše pred tlemi in od bližnjega k daljnemu; tla berejo teksturo trikrat (`groundLow`), bankina štirikrat (`vergeMat`).
+- drevesa in grmi imajo na VISOKI in SREDNJI tri oblike: ob cesti polno, na VISOKI od 29–37 m (SREDNJA od 24–32 m) lahko brez teksture listja, od okoli 80 m (SREDNJA 68 m) samo jedra krošenj; tam je tudi manj dreves (ostane 50–85 %, na SREDNJI 40–75 %, enakomerno razredčeno);
+- slonja trava in bambusov pas imata od okoli 26 m (SREDNJA 22 m) lažjo obliko; podrast se riše do 34 m, trava do 41 m (SREDNJA 29 in 35 m, NIZKA 34 in 40 m);
+- rastje se riše pred tlemi (na NIZKI samo trava in podrast) in od bližnjega k daljnemu; tla berejo teksturo dvakrat na vseh ravneh (`groundLow`), bankina dvakrat na NIZKI in SREDNJI (`vergeLow`), štirikrat na VISOKI (`vergeMat`).
 
-Merjeno proti `main` 1c313ed, izmenično, riše samo ena stran, kamera za avtom, 844 × 390, programsko risanje, mediana 4 krogov, v ms (`main` → zdaj):
+Merjeno proti `main` 593f2a6, izmenično, riše samo ena stran, kamera za avtom, 844 × 390, programsko risanje, kakovost slike »normal« (strožja primerjava), mediana 3 krogov (NIZKA 5), v ms (`main` → zdaj):
 
-| Mesto | VISOKA suho | | VISOKA dež | | NIZKA suho | | NIZKA dež | |
-|---|---|---|---|---|---|---|---|---|
-| 100 m | 213 → 219 | ×1,03 | 206 → 217 | ×1,05 | 132 → 142 | ×1,07 | 132 → 144 | ×1,09 |
-| 900 m | 183 → 193 | ×1,06 | 180 → 194 | ×1,08 | 114 → 111 | ×0,98 | 113 → 111 | ×0,98 |
-| 1700 m | 242 → 249 | ×1,03 | 233 → 248 | ×1,06 | 143 → 154 | ×1,08 | 143 → 155 | ×1,09 |
-| 2280 m | 209 → 222 | ×1,06 | 203 → 219 | ×1,08 | 130 → 138 | ×1,06 | 126 → 134 | ×1,07 |
-| 2440 m | 196 → 170 | ×0,87 | 183 → 164 | ×0,90 | 118 → 104 | ×0,88 | 110 → 99 | ×0,90 |
-| 3300 m | 193 → 187 | ×0,97 | 156 → 165 | ×1,05 | 134 → 113 | ×0,85 | 112 → 99 | ×0,89 |
-| 4000 m | 190 → 189 | ×1,00 | 177 → 187 | ×1,06 | 123 → 119 | ×0,97 | 125 → 117 | ×0,94 |
-| 4600 m | 191 → 183 | ×0,96 | 183 → 176 | ×0,96 | 127 → 105 | ×0,83 | 128 → 105 | ×0,82 |
+| Mesto | NIZKA suho | NIZKA dež | SREDNJA suho | SREDNJA dež | VISOKA suho | VISOKA dež |
+|---|---|---|---|---|---|---|
+| 100 m | 135 → 134 ×0,99 | 139 → 138 ×0,99 | 173 → 158 ×0,91 | 176 → 162 ×0,92 | 201 → 200 ×1,00 | 191 → 189 ×0,99 |
+| 900 m | 117 → 109 ×0,93 | 118 → 113 ×0,96 | 148 → 141 ×0,95 | 147 → 140 ×0,95 | 181 → 173 ×0,96 | 174 → 165 ×0,95 |
+| 1700 m | 145 → 153 ×1,06 | 148 → 155 ×1,05 | 190 → 186 ×0,98 | 186 → 184 ×0,99 | 237 → 231 ×0,97 | 223 → 220 ×0,99 |
+| 2280 m | 132 → 133 ×1,01 | 136 → 137 ×1,01 | 168 → 166 ×0,99 | 165 → 166 ×1,01 | 201 → 202 ×1,00 | 189 → 194 ×1,03 |
+| 2440 m | 121 → 98 ×0,81 | 118 → 100 ×0,85 | 157 → 118 ×0,75 | 151 → 120 ×0,79 | 187 → 144 ×0,77 | 176 → 138 ×0,78 |
+| 3300 m | 136 → 104 ×0,76 | 119 → 97 ×0,82 | 165 → 123 ×0,75 | 132 → 109 ×0,83 | 185 → 162 ×0,88 | 144 → 141 ×0,98 |
+| 4000 m | 128 → 110 ×0,86 | 130 → 112 ×0,86 | 164 → 137 ×0,84 | 154 → 138 ×0,90 | 180 → 168 ×0,93 | 170 → 164 ×0,96 |
+| 4600 m | 130 → 104 ×0,80 | 130 → 103 ×0,79 | 153 → 130 ×0,85 | 150 → 128 ×0,85 | 174 → 159 ×0,91 | 169 → 154 ×0,91 |
+
+Pri kakovosti slike »high« je razmerje nižje: SREDNJA največ ×0,95, VISOKA največ ×0,97.
+
+**Zid pri 4410–4595 m levo**: vkop je tam segal čez kamniti zid. Teren ostane, kakršen je bil (`noCut`), zid je prost na vseh treh ravneh.
 
 Prva tabela tega kroga (commit cb4dae5) ni veljala: v merilni skripti je višina ceste pod avtom (`P.roadY`) ostala pri štartu, zato je bila kamera 9–70 m previsoko. Meritve v krogih 1 in 2 s popravljeno skripto niso ponovljene.
 

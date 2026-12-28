@@ -224,7 +224,7 @@
   /* ---- the cuts of the mountain road: where the hill rises beside it, the slope begins at a face of bare red-brown earth behind the drain, with grass hanging over its edge.
      (A sidelong road in deep earth has them; where and how tall is taken from this ground, an assumption: docs/proge/kanaba.md, »Videz«) ---- */
   let CUT = null;   // the top of the face over the road per side and sample, m (0: none)
-  const noCut = (d, sd) => d < 40 || d > T.finishS - T.startS - 45 || (d > 2355 && d < 2505) || (sd > 0 && d > 4490 && d < 4660) || (d > 4675 && d < 4960) || (sd < 0 && d > 4300 && d < 4410);   // (the last: between the two legs of the hairpin the ground stays as it was, the barrier there is measured on it)
+  const noCut = (d, sd) => d < 40 || d > T.finishS - T.startS - 45 || (d > 2355 && d < 2505) || (sd > 0 && d > 4490 && d < 4660) || (d > 4675 && d < 4960) || (sd < 0 && d > 4300 && d < 4595);   // (4300-4410: between the two legs of the hairpin the ground stays as it was, the barrier there is measured on it; 4410-4595: the stone wall there stands on the ground as it was, a cut would lie over it)
   const cutEdge = (i, H) => Math.min(4.7, 1.95 + 0.72 * H + 0.75 * (vn(i * T.ds, 6, 7) - 0.5) + 0.45 * (vn(i * T.ds, 13, 8) - 0.5));   // (a bank of about 50 degrees, not a wall)
   const cutBare = (s, sd, H) => sst(0.36, 0.6, vn(s, 23, sd > 0 ? 17 : 18)) * sst(0.45, 0.85, H);   // (0-1: fresh earth; else the bank is overgrown again)
   function cutPlan(P) {
@@ -442,7 +442,7 @@
         E[p] = d > 1 ? E[p] * 0.72 : b + 0.17 * (-i - j) / (r * 1.42); } }
     const cv = document.createElement('canvas'); cv.width = cv.height = S; const c2 = cv.getContext('2d'), im = c2.createImageData(S, S), d = im.data;
     for (let i = 0; i < S * S; i++) { d[i * 4] = 255 * Math.min(1, Math.max(0, G[i])); d[i * 4 + 1] = 235 * Math.min(1, Math.max(0, E[i])); d[i * 4 + 2] = 255 * Math.min(1, Math.max(0, B[i])); d[i * 4 + 3] = 255; }
-    c2.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = API.LOD.tier === 0 ? 1 : 2; return t;
+    c2.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = API.LOD.tier < 2 ? 1 : 2; return t;
   }
 
   const TLA_F = 'varying vec3 vKv;\n' +
@@ -450,7 +450,7 @@
     'vec3 kGrass( vec3 c, vec4 a, vec4 b ) { vec3 g = c * ( 0.42 + 1.2 * a.r ) * ( 0.8 + 0.4 * b.b ); return mix( g, g.g * vec3( 1.15, 1.0, 0.56 ), 0.12 + smoothstep( 0.5, 0.75, b.b ) * 0.42 ); }\n' +
     'vec3 kClump( vec3 g, float c, float far ) { float t = smoothstep( 0.3, 0.8, c ); return g * mix( vec3( 1.06, 1.03, 0.98 ), vec3( 0.78, 0.85, 0.79 ), t * far ); }\n';   // (short trodden grass, paler; taller dark clumps in it)
   const TLA_V = (v) => v.replace('#include <common>', '#include <common>\nattribute vec3 kv;\nvarying vec3 vKv;').replace('void main() {', 'void main() {\n\tvKv = kv;');
-  /* the low tier (NIZKA; docs/proge/kanaba.md, »NIZKA«): the same colours from two reads of the texture instead of five (the verge) and up to eight (the ground), no rills */
+  /* the lower tiers (NIZKA and SREDNJA; docs/proge/kanaba.md, »NIZKA«): the same colours from two reads of the texture instead of five (the verge) and up to eight (the ground), no rills */
   const LOW = 'vec4 ka = texture2D( map, vUv * 2.0 ), kb = texture2D( map, vUv * 0.262 + vec2( 0.37, 0.11 ) ); float kn = ( ka.b + kb.b * 1.4 - 1.2 ) * 0.7, kw = smoothstep( 0.76, 0.9, min( vColor.r, min( vColor.g, vColor.b ) ) );\n';
   function vergeLow(m, t) {
     m.map = t; m.customProgramCacheKey = () => 'kanabaVergeN';
@@ -465,11 +465,11 @@
           'diffuseColor.rgb *= mix( mix( kClump( kGrass( vColor.rgb, ka, kb ), kb.b, smoothstep( 0.6, 2.4, vKv.x ) ), kd, ke ), vColor.rgb * 0.92, kw );'].join('\n')); };
     m.needsUpdate = true;
   }
-  function groundLow(m, t, hi) {   // (hi: VISOKA, with a third read for the clumps; own whole: the shared ground's grit, relief and glints are not worked out only to be painted over; its snow and the merged scenery, steep 2, keep the vertices' colour)
-    m.map = t; m.customProgramCacheKey = () => 'kanabaTlaN' + (hi ? 'v' : '');
+  function groundLow(m, t) {   // (every tier: the ground beyond the verge from two reads; own whole: the shared ground's grit, relief and glints are not worked out only to be painted over; its snow and the merged scenery, steep 2, keep the vertices' colour)
+    m.map = t; m.customProgramCacheKey = () => 'kanabaTlaN';
     m.onBeforeCompile = (sh) => { sh.vertexShader = TLA_V(sh.vertexShader).replace('attribute vec3 kv;', 'attribute vec3 kv;\nattribute float steep;\nvarying float vSteep;').replace('vKv = kv;', 'vKv = kv; vSteep = steep;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSteep;\n' + TLA_F).replace('#include <map_fragment>', '')
-        .replace('#include <color_fragment>', LOW + (hi ? 'float kc = texture2D( map, vUv * 0.77 + vec2( 0.13, 0.59 ) ).b * 0.55 + kb.b * 0.45;\n' : 'float kc = kb.b;\n') + 'diffuseColor.rgb *= mix( mix( kClump( kGrass( vColor.rgb, ka, kb ), kc, 1.0 ), kSoil( ka, kb ), smoothstep( -0.12, 0.12, vKv.z - 0.5 + kn * 0.9 ) ), vColor.rgb * ' + API.pkGMean.toFixed(3) + ', max( kw, step( 1.5, vSteep ) ) );'); };
+        .replace('#include <color_fragment>', LOW + 'diffuseColor.rgb *= mix( mix( kClump( kGrass( vColor.rgb, ka, kb ), kb.b, 1.0 ), kSoil( ka, kb ), smoothstep( -0.12, 0.12, vKv.z - 0.5 + kn * 0.9 ) ), vColor.rgb * ' + API.pkGMean.toFixed(3) + ', max( kw, step( 1.5, vSteep ) ) );'); };
     m.needsUpdate = true;
   }
   function vergeMat(m, t) {
@@ -519,7 +519,7 @@
         if (C && C.count === p.count) { const f = 0.17 * sst(0.35, 0.8, API.vrLCf(x, z, 1) + API.vrLCf(x, z, 2)); if (f > 0) C.setXYZ(i, C.getX(i) * (1 - f), C.getY(i) * (1 - f), C.getZ(i) * (1 - f)); } }   // (leaf litter and shade: as dark as the verge in the forest)
       g.setAttribute('kv', new THREE.BufferAttribute(A, 3)); }
     const cuts = gm && CUT ? cutBuild(gm, root) : 0;
-    const lo = API.LOD.tier === 0; if (gm) (lo ? vergeLow : vergeMat)(gm, t); groundLow(tMat, t, !lo); out.kanabaTla = { verge: ver.length, ground: ter.length, cuts };
+    const lo = API.LOD.tier < 2; if (gm) (lo ? vergeLow : vergeMat)(gm, t); groundLow(tMat, t); out.kanabaTla = { verge: ver.length, ground: ter.length, cuts };
   }
   const baseV = LK.extra;
   LK.extra = function (o) { const r = baseV ? baseV.call(this, o) : undefined; if (T && o && o.root && o.tMat && o.out) API.ownRnd(() => tla(o)); return r; };
