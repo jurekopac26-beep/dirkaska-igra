@@ -66,14 +66,15 @@ check('every corner a number', [...gravel, ...ways, ...stones].every(p => p.ever
   check('trees: the two on a line taken out, the third left', scale.join() === '0,0,1' && st.cleared === 2, scale.join());
 }
 { // the road's own shader (js/world-katu.js ktRoadLook) keeps the lines of three.js that the shared layers hang on: the gravel's wheel tracks and holes (js/world-cesta.js), the rain (js/world-dez.js)
-  const src = fs.readFileSync(path.join(ROOT, 'js/world-katu.js'), 'utf8'), a = src.indexOf('function ktRoadLook(m'), look = new Function('THREE', 'GRASS_GLSL', 'ktDetTex', src.slice(a, src.indexOf('\n  }\n', a) + 4) + '\nreturn ktRoadLook;')(THREE, '', () => null);
+  const src = fs.readFileSync(path.join(ROOT, 'js/world-katu.js'), 'utf8'), a = src.indexOf('function ktRoadLook(m'), z = src.indexOf('const KTDZ ='), sk = src.slice(z, src.indexOf('\n  }\n', src.indexOf('function ktSen(sh', z)) + 4) + '\n';   // (sk: what the looks share: the near detail's range in the rain and the lighter shadow)
+  const look = new Function('THREE', 'GRASS_GLSL', 'ktDetTex', sk + src.slice(a, src.indexOf('\n  }\n', a) + 4) + '\nreturn ktRoadLook;')(THREE, '', () => null);
   const m = look(new THREE.MeshPhongMaterial({ vertexColors: true })), P = THREE.ShaderLib.phong, sh = { uniforms: {}, vertexShader: P.vertexShader, fragmentShader: P.fragmentShader }, kos = (t) => (t.match(/#include <\w+>/g) || []).join(' ');
   m.onBeforeCompile(sh);
   check('the road\'s shader: every shared line kept, in its order', kos(sh.fragmentShader) === kos(P.fragmentShader) && kos(sh.vertexShader) === kos(P.vertexShader) && /ktRoad/.test(m.customProgramCacheKey()) && sh.fragmentShader.length > P.fragmentShader.length + 500);
   const c = (src.match(/class (\w+) extends IChunks \{\}/) || [])[1];   // (the shared vegetation, js/world-vrste.js, swaps the shape of every plain IChunks; these crowns are cut by an attribute that its shapes lack)
   check('the trees: planted through a class of their own, so that they keep their crowns', !!c && src.includes(`new ${c}(ktTreeGeo(`) && !src.includes('new IChunks(ktTreeGeo('));
   // the rain: Render darkens the verges through their colour (dyn.wet.ground.color.setScalar); the open ground beyond them takes the same value in its shader, or a straight line shows where the two meet
-  const g = src.indexOf('function ktGrassLook(m'), grass = (tier) => new Function('THREE', 'GRASS_GLSL', 'KTKAM', 'LOD', 'ktDetTex', 'ktNzTex', src.slice(g, src.indexOf('\n  }\n', g) + 4) + '\nreturn ktGrassLook;')(THREE, '', '', { tier }, () => null, () => null);
+  const g = src.indexOf('function ktGrassLook(m'), grass = (tier) => new Function('THREE', 'GRASS_GLSL', 'KTKAM', 'LOD', 'ktDetTex', 'ktNzTex', sk + src.slice(g, src.indexOf('\n  }\n', g) + 4) + '\nreturn ktGrassLook;')(THREE, '', '', { tier }, () => null, () => null);
   const wt = { value: 1 }, Q = THREE.ShaderLib.lambert, tla = src.match(/ktGrassLook\(pkGroundMat\(\)(, wt)?\)/g) || [], keys = [];
   for (const tier of [0, 2]) {   // (NIZKA and VISOKA have ranges of their own)
     const sw = { uniforms: {}, vertexShader: Q.vertexShader, fragmentShader: Q.fragmentShader }, gm = grass(tier)(new THREE.MeshLambertMaterial({ vertexColors: true }), wt); gm.onBeforeCompile(sw); keys.push(gm.customProgramCacheKey());
