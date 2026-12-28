@@ -128,7 +128,7 @@ Osnova je krog 4 (`c629c2248`). Spremenjen je samo `js/world-santoantao.js`; pod
 - **Tlakovci**: tri vrste bazalta (gost modrikasto siv, preperel rjavkast, malo rdečkaste žlindre z luknjicami), vrh vsakega kamna je iz dveh ploskev. Prej so bili skoraj enobarvni.
 - **Podporni zidovi in zidci**: kamni imajo nagnjene ploskve, svetlo sive in oker zaplate lišajev; pobeljeni zidci imajo sledi umazanije. Zidovi v senci so podnevi sivo rjavi, prej turkizni (dodana je topla svetloba, odbita od tal; v dežju je ni).
 - **Skale**: temne sledi vode in svetli lišaji na navpičnih ploskvah; na višjih kakovostih še drobno zrno do 45 m od kamere.
-- **Naravni rob ob cesti**: kjer ograje ni, jarka ob cesti ni več (`API.sled` z `main`); bankina se tam z neravno mejo prelije v pobočje.
+- **Naravni rob ob cesti**: kjer ograje ni, jarka ob cesti ni več (`API.sled` z `main`); bankina se tam z neravno mejo prelije v pobočje. Prelivni del ima isto barvo, svetlost in delež skale kot pobočje. Prva različica (`dca81d39c`) je imela tam temen raven pas z ostrim robom (54 m pred startom, 1076 in 2196 m; pregled K979): faktor svetlosti 0,8 namesto 0,911, temna barva dna jarka in delež skale samo po naklonu, brez skale z zemljevida.
 - **Hitrost, SREDNJA in VISOKA**: podnevi sega polni izris tal do 25 m od kamere, do 36 m preide v preprostejšega. V dežju preide že pri 12 m, od 70 do 85 m ostanejo samo še toni; tudi bankina (od 18 m) in listje sta tam preprostejša, ker jih zakrivajo dežne črte in meglica. Tla se narišejo za cesto, rastje in robovi za tlemi, daljna pobočja zadnja. Cena: pobočja nad ~30 m od kamere imajo manj oranžnih zaplat gole zemlje (najbolj pri 3640 m).
 - **Ocene, ne meritve**: deleži vrst bazalta, količina in barva lišajev, sledi vode, toplina odbite svetlobe. Fotografij ni bilo. Ni dodano: mah ali trava med tlakovci (ni najdenega vira).
 - **Čas sličice proti `main`** (`35b6786d4`; programski izris, isti računalnik, stoječ avto, izmenični teki, mediana treh; pred startom v dežju SREDNJA šestih, VISOKA petih). Raztros med teki je nekaj odstotkov. Na pravi grafični kartici ali telefonu ni merjeno.
@@ -145,7 +145,7 @@ Osnova je krog 4 (`c629c2248`). Spremenjen je samo `js/world-santoantao.js`; pod
 | 4100 | −30 % | −20 % | −9 % | −10 % | −10 % | −15 % |
 | 4800 | −39 % | −19 % | +1 % | −14 % | +1 % | −15 % |
 
-- **Pogledano**: podnevi 100, 1300, 3000 in 3640 m, v dežju 54 m pred startom ter 100, 1300, 3640 in 4100 m, na NIZKI podnevi 100 in 4100 m. Ni pogledano: mrak, noč in celotna proga.
+- **Pogledano**: podnevi 100, 1300, 3000 in 3640 m, v dežju 54 m pred startom ter 100, 1300, 3640 in 4100 m, na NIZKI podnevi 100 in 4100 m. Po popravku pasu: 54 m pred startom, 1076 in 2196 m na vseh treh ravneh, suho in dež, ter cela proga na 200 m (100–4900 m, SREDNJA, podnevi): pasu ni. Ni pogledano: mrak in noč.
 - **Še šibko**: kamni velikega podpornega zidu pri 1300 m so precej enakomerni; na NIZKI so na vrhu zidcev drobne črne pike (že v krogu 4).
 
 ## Tretja faza (23. 12. 2026)

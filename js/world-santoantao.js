@@ -379,8 +379,8 @@ vec3 saPave( vec3 c, vec2 p, float o ) {
   function saVerge(m, wet) {
     const tx = saGroundTex(), lo = LOD.tier === 0;
     m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, saDez(), { saTurfT: { value: tx.turf }, saWallT: { value: tx.wall }, saRockT: { value: tx.rock }, saClumpT: { value: tx.clump }, saEdgeT: { value: tx.edge }, saVergeT: { value: tx.verge }, saWet: { value: wet } });
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float sled;\nvarying float vSled;\nvarying vec4 vSaP;\nvarying vec3 vSaN;\nvarying float vSaD;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 saV = ( modelViewMatrix * vec4( position, 1.0 ) ).xyz; vSaD = length( saV ); vSaN = normal; vSled = sled; vSaP = vec4( position, 1.0 - abs( dot( saV / vSaD, normalize( normalMatrix * normal ) ) ) );');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vSaP;\nvarying vec3 vSaN;\nvarying float vSaD;\nvarying float vSled;\nuniform sampler2D saWallT, saEdgeT;\nuniform vec3 saWet;' + (lo ? SA_GLSL_LO : SA_GLSL_HI) + saPv(lo)).replace('#include <map_fragment>', '').replace('#include <aomap_fragment>', saWarm('vUv.x > 1000.0') + SA_FILL).replace('#include <fog_fragment>', '  gl_FragColor.rgb = saShine( gl_FragColor.rgb, vSaP.w, saSh );\n#include <fog_fragment>').replace('#include <color_fragment>', `#include <color_fragment>
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float sled, steep;\nvarying float vSled, vSaSt;\nvarying vec4 vSaP;\nvarying vec3 vSaN;\nvarying float vSaD;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 saV = ( modelViewMatrix * vec4( position, 1.0 ) ).xyz; vSaD = length( saV ); vSaN = normal; vSled = sled; vSaSt = steep; vSaP = vec4( position, 1.0 - abs( dot( saV / vSaD, normalize( normalMatrix * normal ) ) ) );');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vSaP;\nvarying vec3 vSaN;\nvarying float vSaD;\nvarying float vSled, vSaSt;\nuniform sampler2D saWallT, saEdgeT;\nuniform vec3 saWet;' + (lo ? SA_GLSL_LO : SA_GLSL_HI) + saPv(lo)).replace('#include <map_fragment>', '').replace('#include <aomap_fragment>', saWarm('vUv.x > 1000.0') + SA_FILL).replace('#include <fog_fragment>', '  gl_FragColor.rgb = saShine( gl_FragColor.rgb, vSaP.w, saSh );\n#include <fog_fragment>').replace('#include <color_fragment>', `#include <color_fragment>
   float saSh = 0.0;
   if ( vUv.x > 1000.0 ) { vec2 q = vec2( vUv.x - 2000.0, vUv.y ) * 10.0; diffuseColor.rgb *= texture2D( saWallT, vec2( q.x / 8.0, q.y / 4.0 ) ).rgb * 2.0 * ( 0.78 + 0.44 * texture2D( saRockT, q / 37.0 ).b ) * mix( vec3( 1.1, 1.06, 0.98 ), vec3( 0.86, 0.85, 0.84 ), smoothstep( 0.0, 3.5, - q.y ) ); }
   else { vec2 p = vSaP.xz; vec3 md = texture2D( saRockT, p.yx / 19.0 ).rgb; vec2 q2 = vec2( p.y, - p.x ) / 7.2 + 0.37; ${lo ? 'float nb = 0.45;' : 'bool fr = vSaD > 18.0 && saDw > 0.2; float fc = fr ? 1.0 - step( 0.5, md.b ) : smoothstep( 0.47, 0.53, texture2D( saRockT, p / 9.1 ).g ), nb = 0.45, na = 1.0 - smoothstep( mix( 14.0, 7.0, saRn() ), mix( 22.0, 11.0, saRn() ), vSaD ); if ( na > 0.0 ) nb = mix( nb, fc < 0.004 ? texture2D( saVergeT, p / 7.2, 3.0 ).b : fc > 0.996 ? texture2D( saVergeT, q2, 3.0 ).b : mix( texture2D( saVergeT, p / 7.2, 3.0 ).b, texture2D( saVergeT, q2, 3.0 ).b, fc ), na );'}   // (nb: how much grows round about: the same picture, blurred; fr: far in the rain, its haze hides the finer spots: fewer reads, as on the low tier)
@@ -396,7 +396,7 @@ vec3 saPave( vec3 c, vec2 p, float o ) {
       vec3 bc = mix( vec3( 0.4, 0.335, 0.265 ), vec3( 0.47, 0.41, 0.34 ), wt ) * ( 0.36 + 1.2 * bk.r ) * mix( 1.0, 0.7, smoothstep( 2.5, 2.85, t ) );   // (the cut bank: earth and stones, darker under the sod)
       g = mix( g, bc, smoothstep( 2.0, 2.3, t + rg * 0.5 ) * ( 1.0 - smoothstep( 2.7, 2.95, t + rg * 0.7 ) ) * 0.9 * op ); }
     float so = max( smoothstep( 3.0, 3.7, t + rg ) * step( 1.5, t ), smoothstep( 0.3, 0.75, vSled + ( rg * 0.9 + ( wt - 0.5 ) * 1.6 ) * 4.0 * vSled * ( 1.0 - vSled ) ) * ( 1.0 - op ) );
-    if ( so > 0.0 ) { vec3 n = normalize( vSaN ); g = mix( g, saLook( diffuseColor.rgb * 0.8, p, vSaP.y, n, 1.0 - smoothstep( 0.5, 0.78, n.y ), vSaD ), so ); }   // (the last metre is the slope's own ground, with a ragged limit)
+    if ( so > 0.0 ) { vec3 n = normalize( vSaN ); g = mix( g, saLook( diffuseColor.rgb * ${API.pkMean().toFixed(4)}, p, vSaP.y, n, vSaSt, vSaD ), so ); }   // (the last metre is the slope's own ground, with a ragged limit; the factor is the terrain's own (mean in saGround): a lower one drew a dark band along the road)
     if ( vUv.x < - 1000.0 && t == 0.0 ) { float s = - 2000.0 - vUv.x, sd = step( 0.0, vUv.y ), o = abs( vUv.y );
       ${lo ? 'vec3 rs = texture2D( saRockT, vec2( s / 29.0 + sd * 0.37, 0.31 ) ).rgb; float run = rs.b, spot = rs.g' : 'vec3 rs = texture2D( saRockT, vec2( s / 67.0 + sd * 0.37, 0.31 ) ).rgb; float run = rs.b, spot = fr ? rs.g : texture2D( saRockT, vec2( s / 13.0, 0.77 - sd * 0.4 ) ).g'}, lost = smoothstep( 0.49, 0.62, run * 0.6 + spot * 0.4 );   // (stretches where the edge has gone)
       vec3 e = texture2D( saEdgeT, vec2( ( s + sd * 4.8 ) / 12.8, ( o - 4.2 ) / 1.6 ) ).rgb;
@@ -512,6 +512,13 @@ mat3 lfM = mat3( instanceMatrix ); vLfN = lfM * ( vLfN / vec3( dot( lfM[ 0 ], lf
       const nx = -(caGH(ii + 1, jj) - caGH(ii - 1, jj)) / (2 * VRC), nz = -(caGH(ii, jj + 1) - caGH(ii, jj - 1)) / (2 * VRC), l = Math.hypot(nx, 1, nz), c = saCol(G.x0 + ii * VRC, G.z0 + jj * VRC, h, 1 / l, G.dd[jj * G.nx + ii], nx / l, nz / l), k = w * saSky(ii, jj);
       o[0] += c[0] * k; o[1] += c[1] * k; o[2] += c[2] * k; }
     return o;
+  }
+  function saSteep(g) {   // the verge's geometry g (saVerge) with the terrain's own share of rock (`steep`, saTileGeo) where it shows the slope's ground: guessed from its normal it missed the map's bare rock and broke the colour along the joint
+    const G = API.VR.G, P = g.attributes.position.array, U = g.attributes.uv.array, A = new Float32Array(U.length / 2), M = new Map();
+    const at = (i, j) => { const k = j * G.nx + i; let v = M.get(k); if (v === undefined) { const a = (caGH(i + 1, j) - caGH(i - 1, j)) / (2 * VRC), b = (caGH(i, j + 1) - caGH(i, j - 1)) / (2 * VRC); v = Math.max(sstep(0.78, 0.5, 1 / Math.hypot(a, 1, b)), rockF(G.x0 + i * VRC, G.z0 + j * VRC) * 0.5); M.set(k, v); } return v; };
+    for (let q = 0; q < A.length; q++) if (U[q * 2] < -7500) { const gx = clamp((P[q * 3] - G.x0) / VRC, 1, G.nx - 2.001), gz = clamp((P[q * 3 + 2] - G.z0) / VRC, 1, G.nz - 2.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j;
+      A[q] = lerp(lerp(at(i, j), at(i + 1, j), u), lerp(at(i, j + 1), at(i + 1, j + 1), u), v); }
+    g.setAttribute('steep', new THREE.BufferAttribute(A, 1)); return g;
   }
   function saTileGeo(ti, tj, st) {   // one 100 m terrain tile (every st-th grid vertex), as caTileGeo, coloured by saCol
     const G = API.VR.G, m = VRT / st, n = m + 1, pos = new Float32Array(n * n * 3), nor = new Float32Array(n * n * 3), col = new Float32Array(n * n * 3), uv = new Float32Array(n * n * 2), stp = new Float32Array(n * n), i0 = ti * VRT, j0 = tj * VRT;
@@ -1015,6 +1022,7 @@ lump(0.02, 0.72, 0.01, 0.3, 0.28, [0.24, 0.27, 0.155], 0.5);
           if (k < 2) return straw(x, z, k);
           const sl = k === 2 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl), c = saCol(x, z, T.hy[i] + y, 1 / l, Math.max(0, o - bar)).slice();
           if (k === 2) { const t = clamp((y + 1.2) / 0.5, 0, 1), q = clamp(1.05 + y * 0.9, 0.5, 0.95) * (0.8 + 0.4 * P.n6(x, z)); [0.4, 0.355, 0.28].forEach((e, m) => { c[m] = lerp(c[m], e * q, t); }); }   // (washed-in earth on the ditch's bottom)
+          const op = SL ? SL.w(i, side) : 0; if (op) { const g = saGCol(x, z); for (let m = 0; m < 3; m++) c[m] = lerp(c[m], g[m], op); }   // (no barrier, no ditch: the slope's colour, not the bottom's dark earth)
           return c; }); };
       const vc = [-1, 1].map((side, si) => vp[si].map((prof, i) => vCol(i, side, prof, !!bk[si][i])));
       /* where such a wall ends: its face goes on up to 5 sections further, into the slope beside it, till the ground there reaches the verge (the terrain's
@@ -1058,6 +1066,7 @@ lump(0.02, 0.72, 0.01, 0.3, 0.28, [0.24, 0.27, 0.155], 0.5);
           }
         }
         if (SL) { SL.tla(gv, vp, c0, Math.min(c0 + 60, N - 1)); SL.nic(gw); }   // (nic: saMergeRoad joins the two)
+        for (const g of [gv, gw]) { const f = g.geometry; g.geometry = function () { return saSteep(f.call(this)); }; }
         addM(gr, aMat); addM(gv, gMat); addM(gw, gMat);
       }
       const gq = new GB(true), gw2 = new GB(), uM = Math.round(w * 2 / 0.8) / 16, W1 = [1, 1, 1], wht = [0.94, 0.93, 0.88];   // chequered start and finish lines, a white line at each checkpoint
