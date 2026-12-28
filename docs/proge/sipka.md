@@ -115,19 +115,20 @@ Moč odbite svetlobe je ocena po fotografijah iz razdelka Viri. Čas slike na NI
 - **Debla**: lišaj v lisah, komaj vidni kolobarji, mah ob vznožju.
 - **Ocena, ne vir**: način polaganja kock, vrsta in barva kamna v zidovih, količina mahu in lišaja.
 - **Manj risanja, ista slika**: senčilniki tal, skal in kocke podatke za barvo zdaj izračunajo za postavitvijo točk, zato skupna koda (`js/perf-mesta.js`) spet izpusti dele mreže zunaj pogleda. Telefon (NIZKA, `perf.test.mjs`): 148 → 140 klicev, 563 → 473 tisoč oglišč na sliko (največ 667 → 572; meja 675).
+- **SREDNJA** (popravek po pregledu): šopi trave so bili tako gosti kot na VISOKI. Zdaj jih je 0,6 toliko, zunaj kosa ob avtu imajo dve ploskvi namesto treh, kosi so dolgi 20 m namesto 40, da se jih manj riše zunaj pogleda. NIZKA in VISOKA sta ostali enaki.
 
-| Mesto | NIZKA suho | NIZKA dež | VISOKA suho | VISOKA dež |
-|---|---|---|---|---|
-| 150 m | 121,2 → 99,4 (−18 %) | 120,4 → 98,5 (−18 %) | 185,5 → 189,6 (+2 %) | 181,0 → 187,8 (+4 %) |
-| 1450 m | 141,8 → 117,8 (−17 %) | 135,3 → 111,9 (−17 %) | 231,4 → 211,8 (−8 %) | 213,0 → 205,3 (−4 %) |
-| 1500 m | 126,5 → 107,7 (−15 %) | 119,4 → 101,0 (−15 %) | 185,5 → 181,9 (−2 %) | 183,8 → 181,9 (−1 %) |
-| 3420 m | 134,0 → 105,6 (−21 %) | 131,8 → 105,4 (−20 %) | 196,0 → 181,9 (−7 %) | 182,7 → 175,0 (−4 %) |
-| 3500 m | 119,8 → 99,0 (−17 %) | 122,1 → 100,9 (−17 %) | 185,8 → 170,9 (−8 %) | 177,0 → 166,9 (−6 %) |
-| 4042 m | 104,8 → 92,3 (−12 %) | 103,1 → 91,9 (−11 %) | 158,6 → 163,5 (+3 %) | 150,5 → 156,9 (+4 %) |
-| 4200 m | 131,8 → 109,1 (−17 %) | 122,7 → 103,3 (−16 %) | 194,2 → 193,2 (−1 %) | 177,4 → 174,4 (−2 %) |
-| 4700 m | 128,8 → 106,5 (−17 %) | 123,6 → 101,2 (−18 %) | 171,5 → 185,1 (+8 %) | 150,1 → 167,3 (+11 %) * |
+| Mesto | NIZKA suho | NIZKA dež | SREDNJA suho | SREDNJA dež | VISOKA suho | VISOKA dež |
+|---|---|---|---|---|---|---|
+| 150 m | 122,4 → 100,7 (−18 %) | 117,5 → 96,8 (−18 %) | 149,3 → 154,6 (+4 %) | 143,8 → 151,4 (+5 %) | 184,0 → 184,2 (0 %) | 186,5 → 191,7 (+3 %) |
+| 1450 m | 142,7 → 112,3 (−21 %) | 126,7 → 98,8 (−22 %) | 188,8 → 167,7 (−11 %) | 179,2 → 158,9 (−11 %) | 233,4 → 212,4 (−9 %) | 216,7 → 207,6 (−4 %) |
+| 1500 m | 122,9 → 100,5 (−18 %) | 105,5 → 86,6 (−18 %) | 149,4 → 142,4 (−5 %) | 147,7 → 141,4 (−4 %) | 189,6 → 174,6 (−8 %) | 190,5 → 182,3 (−4 %) |
+| 3420 m | 132,1 → 105,0 (−21 %) | 123,1 → 99,6 (−19 %) | 149,4 → 144,1 (−4 %) | 155,0 → 145,2 (−6 %) | 181,2 → 181,2 (0 %) | 191,6 → 178,5 (−7 %) |
+| 3500 m | 122,7 → 100,2 (−18 %) | 112,6 → 81,1 (−28 %) | 147,0 → 138,8 (−6 %) | 147,1 → 137,1 (−7 %) | 183,9 → 166,9 (−9 %) | 187,7 → 159,7 (−15 %) |
+| 4042 m | 103,9 → 92,3 (−11 %) | 101,2 → 87,5 (−14 %) | 119,5 → 113,7 (−5 %) | 110,2 → 119,6 (+9 %) * | 160,4 → 158,6 (−1 %) | 149,1 → 148,2 (−1 %) |
+| 4200 m | 127,8 → 107,2 (−16 %) | 120,3 → 96,6 (−20 %) | 142,4 → 139,2 (−2 %) | 133,4 → 134,9 (+1 %) | 197,8 → 185,7 (−6 %) | 180,9 → 179,4 (−1 %) |
+| 4700 m | 127,0 → 102,7 (−19 %) | 111,4 → 96,6 (−13 %) | 153,4 → 149,6 (−2 %) | 138,2 → 140,6 (+2 %) | 170,4 → 180,8 (+6 %) | 164,4 → 168,8 (+3 %) |
 
-Čas slike v ms, `main` → krog 5. Mediana 7 izmeničnih zagonov (riše vedno samo ena stran), 844 × 390, stoječ avto, kamera za avtom, risanje s procesorjem (velja samo razmerje). * Isto mesto z 20 zagoni: +8 % (krog 4 v isti meritvi +9 %); 10 m prej +8 %, 15 m naprej +7 %. V krajših meritvah je dvakrat +12 %, prej s 15 in 20 zagoni +3 in +6 %.
+Čas slike v ms, `main` (091b87aa4) → krog 5. Mediana izmeničnih zagonov (SREDNJA in VISOKA 20, NIZKA 9; riše vedno samo ena stran), 844 × 390, stoječ avto, kamera za avtom, risanje s procesorjem (velja samo razmerje). * Najtežje mesto SREDNJE; ista koda v dveh ločenih meritvah z 20 zagoni, v obeh vrstnih redih strani: +6 in +5 %, 4040 m +5 in +5 %, 4050 m +2 in +7 %. Pred popravkom je bilo tu +14 do +16 %.
 
 ### Zima in jesen
 
