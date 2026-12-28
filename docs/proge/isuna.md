@@ -245,6 +245,27 @@ Kratka proga v dolini reke Paro Chhu v Butanu, po cesti od Chuzoma proti Paru (P
 
     Cenejše sence, suho, sta bili na 2200 in 2300 m nad 10 %; ponovitev z 12 pari je dala +3,2 % in +5,0 %.
 
+- **Hitrost pri 2400–2600 m in zima (28. 12. 2026)** (`js/world-isuna-faza3.js`):
+  - **Hitrost:** senca vsake borove veje je sliko rastja brala z anizotropijo (štiri poševna branja), to je bila približno desetina sličice. Senca jo zdaj bere z eno, enako sliko (`shTex`); oblika senc in bori so enaki.
+  - **Sneg:** satelitska barva tal je barva golih novembrskih tal in je sneg obarvala rumeno. Pozimi se zdaj ne uporabi (`isSn`, `isT4`), sneg je bel; poleti ostane, kot je bila.
+  - **Bankina:** modri odtenek, ki poleti posivi rjavo sliko proda, je na zimski beli sliki dal turkizno. Pozimi je barva proda siva, enako svetla (`dust`).
+  - **Hitrost** proti `main` 7e7b1196 (programsko risanje, kamera 1,4, mediana 15 parov, riše ena stran naenkrat); meja je približno +10 %:
+
+    | Nastavitev | Vreme | 2200 m | 2300 m | 2400 m | 2500 m | 2600 m | 3000 m | 3200 m |
+    |---|---|---|---|---|---|---|---|---|
+    | VISOKA, polne sence | suho | −4,7 % | −0,1 % | −2,3 % | −0,5 % | +2,6 % | −5,7 % | +2,9 % |
+    | VISOKA, polne sence | dež | −5,0 % | +1,3 % | −2,8 % | +0,4 % | +3,8 % | −6,1 % | +2,7 % |
+    | VISOKA Normalno | suho | −4,1 % | −2,1 % | +0,1 % | −2,1 % | −4,7 % | −4,0 % | −1,0 % |
+    | VISOKA Normalno | dež | −3,8 % | −1,9 % | −1,1 % | −1,4 % | −4,7 % | −3,6 % | +0,5 % |
+    | VISOKA, cenejše sence | suho | −1,9 % | +0,6 % | +1,2 % | +2,0 % | −1,5 % | −0,5 % | +2,7 % |
+    | VISOKA, cenejše sence | dež | −2,3 % | +1,4 % | −0,4 % | +0,6 % | +1,4 % | −1,2 % | +1,6 % |
+    | VISOKA Normalno, cenejše sence | suho | −4,1 % | −3,0 % | +0,0 % | −1,8 % | −5,0 % | −4,5 % | −2,9 % |
+    | VISOKA Normalno, cenejše sence | dež | −4,2 % | −2,7 % | −0,0 % | −2,0 % | −4,6 % | −3,5 % | −1,4 % |
+    | SREDNJA | suho | −0,3 % | −1,7 % | +7,7 % | +1,6 % | +5,7 % | +2,4 % | +1,1 % |
+    | SREDNJA | dež | −1,7 % | −2,9 % | +6,5 % | −0,1 % | +4,5 % | +1,2 % | +1,0 % |
+    | NIZKA | suho | +0,2 % | +1,7 % | +2,5 % | +4,8 % | +4,7 % | +1,0 % | +3,3 % |
+    | NIZKA | dež | +0,2 % | +1,3 % | +2,2 % | +3,4 % | +2,7 % | +1,7 % | +1,2 % |
+
 - **Potok in mostiček pred zadnjimi hišami (21. 12. 2026)** (`js/world-isuna-potok.js`, po OpenStreetMap): potok OSM w560265854 priteče s pobočja na levi, gre pri ~3873 m dirke pod cesto in se ob njej na desni spusti v Paro Chhu (186 m narisanih; širina ni označena: 1,5 m vode v 3 m prodnate struge je privzeto). Most w615398503 (cesta sama, ~24 m, brez širine in ograje v OSM) ima nizek kamnit zidec ob asfaltu od ~3867 do ~3903 m, prekinjen pri ustju stranske ceste. Možnosti `?isunaMost=`: a) rob 14 cm, b) kamnit zidec 50 cm (narisan, odločitev 21. 12.), c) brez roba; zidec še nima trka, avto pelje skozenj; po odločitvi 21. 12. se bo od njega odbil (ločena naloga za trke, `docs/vrsta.md`). Samo okolica: brez novih `def.riverBeds` in `def.bridges`, zato vožnja, fizika in pregrade ostanejo iste. Pot za ciljnimi hišami (w1117014045, prvih 115 m, od ~3640 m dirke levo, 41–108 m od ceste in 5–17 m višje) riše `js/world-isuna-obcestje.js`; s ceste je skoraj ni videti. Komentator pri ~3890 m zdaj pove »levo« (cesta je na levi). Slike: `docs/slike/isuna/potok-*.webp`, možnosti `most-3870m-a|b|c.webp`.
 - **Približki:** drevesa, grmovje, skale in živali so razporejeni po rabi tal in naklonu, ne po resničnih legah; stavbe so poenostavljene, table generične, brez imen podjetij; most poenostavljen (brez notranjosti stolpov in molilnih koles); oblika brvi je privzeta (OSM ima samo črto: portala, vrvi, širina in zastavice po navadi butanskih visečih brvi); daljnovod 66 kV (OSM w371631982) ni narisan, njegovi stebri so 88–297 m od ceste, žice najbližje ~39 m (levo pri ~2976 m), ceste ne prečka; število nadstropij hiš je ocenjeno po tlorisu, obris Tamchoga je privzet (OSM ima samo točko), lege zastavic (tudi manidar ob cesti) in polja teras so približne (nizi med svetišči in drogovi, polja po rastrskih pasovih WorldCover, ne po resničnih mejah); glasnost reke in vetra je ocena.
 - **Obcestje, skupina B** (odločitev 3. 12. 2026, P122; pregled 4. 12. 2026): **ni podatkov v OSM**. API OSM (`/api/0.6/map`, 8 kosov okoli proge) na cesti PNH 6 in ob njej nima prehodov, znakov stop ali »daj prednost«, semaforjev, robnikov (`kerb`, `barrier=kerb`, `sidewalk`) ne prometnih znakov; vira za smernike in puščice ni. Obcestje ostane, kot je.
