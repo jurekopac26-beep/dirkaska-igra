@@ -50,7 +50,7 @@
   const CHILLI = [0.25, 0.062, 0.042], CHILLI2 = [0.3, 0.12, 0.055];
   const LUNGTA = [[0.16, 0.34, 0.78], [0.93, 0.93, 0.9], [0.82, 0.16, 0.12], [0.16, 0.58, 0.26], [0.95, 0.8, 0.16]];
   // (the fields in the dry season, as the grass about them: straw, stubble, turned earth, one in six green with a winter crop)
-  const FIELDS = [[0.7, 0.58, 0.35], [0.64, 0.56, 0.39], [0.58, 0.52, 0.4], [0.5, 0.42, 0.35], [0.44, 0.365, 0.3], [0.44, 0.47, 0.27]];
+  const FIELDS = [[0.72, 0.6, 0.37], [0.67, 0.565, 0.375], [0.61, 0.525, 0.37], [0.46, 0.38, 0.305], [0.41, 0.335, 0.27], [0.4, 0.45, 0.255]];
 
   const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
   const tint = (c, f) => [c[0] * f, c[1] * f, c[2] * f];
@@ -385,8 +385,8 @@ float hiV( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2
       if (kind[n] === 1) {
         const id = plot(c, c[3]), f = colOf(hash(id, 3.7), hash(id, 9.1)), th = hash(id, 5.3) * Math.PI, ca = Math.cos(th), sa = Math.sin(th), flat = part(c[3], c[4]).f;
         const P = q.map(p => [p.x, p.y + 0.05, p.z]), C = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, b], m) => {
-          for (const [da, db] of [[0, 0], [-1, 0], [-1, -1], [0, -1]]) if (on.get((b + db) * G.nx + a + da) !== id) return [f[0], f[1], f[2], 0];
-          return [f[0], f[1], f[2], 1]; }), U = P.map(p => [hash(id, 1.9), p[0] * ca + p[2] * sa]);   // (uv: a shift of its own, the metres across its rows)
+          let e = 1; for (const [da, db] of [[0, 0], [-1, 0], [-1, -1], [0, -1]]) { const o = on.get((b + db) * G.nx + a + da); if (o === undefined) e = Math.min(e, 0.12); else if (o !== id) e = Math.min(e, 0.34); }   // (a grass balk between two plots)
+          return [f[0], f[1], f[2], e]; }), U = P.map(p => [hash(id, 1.9), p[0] * ca + p[2] * sa]);   // (uv: a shift of its own, the metres across its rows)
         flat.triUp(P[0], P[1], P[3], [C[0], C[1], C[3]], [U[0], U[1], U[3]]); flat.triUp(P[1], P[2], P[3], [C[1], C[2], C[3]], [U[1], U[2], U[3]]);   // (the terrain's own two triangles)
         st.fields++; return;
       }
@@ -406,7 +406,7 @@ float hiV( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2
     // a strip: its crop runs out into the grass along the bank's edge, at the uphill side and where the strip ends
     for (const [A, B, k, top] of segs) {
       if (A.n < 2 && B.n < 2) continue;   // (a lone square's bit)
-      const mx = (A.x + B.x) / 2, mz = (A.z + B.z) / 2, p = part(mx, mz), pl = Math.floor(mx / 24) + Math.floor(mz / 24) * 57, col = colOf(hash(k, pl), hash(pl, k)), bk = ctx.gColAt(mx, mz), sh = hash(k, 4.1), up = (P) => P.n < 2 ? [P.t[0], vrGround(P.t[0], P.t[2]) + 0.02, P.t[2]] : P.t;   // (up: the bank comes down to the ground at its end)
+      const mx = (A.x + B.x) / 2, mz = (A.z + B.z) / 2, p = part(mx, mz), pl = Math.floor(mx / 24) + Math.floor(mz / 24) * 57, col = colOf(hash(k, pl), hash(pl, k)), g0 = ctx.gColAt(mx, mz), bk = [g0[0] * 0.84, g0[1] * 0.93, g0[2] * 0.76], sh = hash(k, 4.1), up = (P) => P.n < 2 ? [P.t[0], vrGround(P.t[0], P.t[2]) + 0.02, P.t[2]] : P.t;   // (up: the bank comes down to the ground at its end)
       const row = (P) => { const l = Math.hypot(P.u[0] - P.t[0], P.u[2] - P.t[2]) || 1, a = P.n < 2 ? 0 : 1;
         return [[0, 0], [Math.min(0.3, 0.6 / l), a], [1 - Math.min(0.35, 1.2 / l), a], [1, 0]].map(([f, q]) => [[P.t[0] + (P.u[0] - P.t[0]) * f, P.t[1] + (P.u[1] - P.t[1]) * f, P.t[2] + (P.u[2] - P.t[2]) * f], [col[0], col[1], col[2], q], [sh, l * f]]); };
       const a = row(A), b = row(B);

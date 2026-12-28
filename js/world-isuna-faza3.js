@@ -237,8 +237,9 @@
       vec3 isF = mix( isL * vec3( 1.06, 1.03, 0.93 ), isV, ${rows ? 0.8 : 0.42} ); isF = mix( isF, isL * vec3( 1.17, 1.06, 0.84 ), smoothstep( 0.2, 0.6, isB.b ) * 0.7 ) * ( 0.3 + 1.02 * isA.g ) * ( 0.86 + 0.3 * isA.a );
       vec3 isJ = mix( isO, isF, isG );${steep ? `
       isJ = mix( isJ, vec3( 0.56, 0.55, 0.51 ) * ( 0.3 + 1.0 * isA.r ), smoothstep( 0.32, 0.62, vIsR + ( isB.b - 0.42 ) * 0.7 + ( isC.r - 0.46 ) * 0.5 ) * step( 0.01, vIsR ) );` : ''}${rows ? `
-      isJ *= 0.5 + 1.08 * texture2D( isT, vec2( ( vIsP.x + vIsP.z ) * 0.011 + vUv.x, vUv.y * 0.125 ) ).r;   // (the stubble's rows)
-      diffuseColor.a = smoothstep( 0.2, 0.75, diffuseColor.a + ( isA.a - 0.35 ) * 0.5 + ( isB.r - 0.46 ) * 0.7 ) * step( 0.004, diffuseColor.a );` : ''}
+      isJ = mix( isJ, isV * ( 0.4 + 0.95 * isA.g ), 0.5 ) * ( 0.62 + 0.82 * texture2D( isT, vec2( ( vIsP.x + vIsP.z ) * 0.011 + vUv.x, vUv.y * 0.125 ) ).r );
+      isJ *= 1.0 + 0.1 * sin( vUv.y * 5.0 + ( isB.r - 0.46 ) * 5.0 ) * ( 1.0 - smoothstep( 60.0, 150.0, vIsD ) );   // (the rows, 1.26 m apart)
+      diffuseColor.a = smoothstep( 0.36, 0.52, diffuseColor.a + ( isA.a - 0.35 ) * 0.16 + ( isB.r - 0.46 ) * 0.3 ) * step( 0.004, diffuseColor.a );` : ''}
       diffuseColor.rgb = diffuse * isJ * ( 0.84 + 0.36 * isB.b + 0.2 * ( isC.r - 0.46 ) );
       #if NUM_DIR_LIGHTS > 0
         vec3 isW = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; float isQ = length( isW.xz );
@@ -360,27 +361,29 @@
       B.i.push(q0, q0 + 1, q0 + 2); });
   }
 
-  // ---- an outcrop (28. 12. 2026): slabs of the bedded rock (Paro Formation: quartzite, schist, marble; USGS OFR 2010-1099), one above the other up the slope, all
-  // tilted the same way as beds are. Where the rock shows no open source tells: the steepest ground by the height model, an estimate; the tilt is assumed too ----
-  const BEDS = [[0.74, 0.71, 0.65], [0.6, 0.59, 0.57], [0.68, 0.62, 0.53]];
+  // ---- an outcrop (28. 12. 2026): one bank of the bedded rock (Paro Formation: quartzite, schist, marble; USGS OFR 2010-1099): two to four beds as steps up the slope,
+  // each a broken face with a ledge on it, running out into the ground at both ends. Where the rock shows no open source tells: the steepest ground by the height
+  // model, an estimate; the beds' tilt is assumed too ----
+  const BEDS = [[0.7, 0.68, 0.63], [0.58, 0.575, 0.56], [0.62, 0.585, 0.525]];
   function crag(B, x, z, r, surf, h, light) {
-    const col = BEDS[h() * 3 | 0], M = light ? 6 : 8, e = 0.4, gx = (surf(x + e, z) - surf(x - e, z)) / (2 * e), gz = (surf(x, z + e) - surf(x, z - e)) / (2 * e), g = Math.hypot(gx, gz) || 1, ux = gx / g, uz = gz / g, cnt = 3 + (h() * 3 | 0), dip = 0.2 + 0.25 * h(), sk = (h() - 0.5) * 0.5;
-    // the bed: its long side along the slope, dipping sideways by dip and leaning out of the slope a little
-    const nl = Math.hypot(1, dip, g * 0.5), n = [(-uz * -dip - gx * 0.5) / nl, 1 / nl, (ux * -dip - gz * 0.5) / nl], du = -(n[0] * -uz + n[2] * ux) / n[1], ul = Math.hypot(1, du), u = [-uz / ul, du / ul, ux / ul], v = [n[1] * u[2] - n[2] * u[1], n[2] * u[0] - n[0] * u[2], n[0] * u[1] - n[1] * u[0]];
-    const tri = (a, b, c, k, w) => {   // (its face away from the point w)
+    const col = BEDS[h() * 3 | 0], M = light ? 6 : 8, e = 0.4, gx = (surf(x + e, z) - surf(x - e, z)) / (2 * e), gz = (surf(x, z + e) - surf(x, z - e)) / (2 * e), g = Math.hypot(gx, gz) || 1, ux = gx / g, uz = gz / g;
+    const cnt = (light || r < 1.1 ? 2 : 3) + (h() * 2 | 0), L = r * (1.4 + 0.25 * h()), D = r * (1.2 + 0.4 * h()), dip = (h() - 0.5) * 0.5, sk = (h() - 0.5) * 0.7, y0 = surf(x, z), W = [0];
+    for (let k = 0; k < cnt; k++) W.push(W[k] + 0.55 + 0.9 * h());   // (thick and thin beds)
+    const tri = (a, b, c, k) => {   // (its face up and out of the slope)
       let nx = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), ny = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]), nz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); const l = Math.hypot(nx, ny, nz); if (l < 1e-6) return;
-      if (nx * (a[0] - w[0]) + ny * (a[1] - w[1]) + nz * (a[2] - w[2]) < 0) { nx = -nx; ny = -ny; nz = -nz; const s = b; b = c; c = s; const q = k[1]; k = [k[0], k[2], q]; }
-      const q0 = B.p.length / 3, flat = Math.abs(ny) > 0.7 * l, e2 = flat ? 0 : 0.75, m = Math.hypot(nx, ny + e2 * l, nz) || 1; [a, b, c].forEach((p, i) => { B.p.push(p[0], p[1], p[2]); B.n.push(nx / m, (ny + e2 * l) / m, nz / m); B.c.push(col[0] * k[i], col[1] * k[i], col[2] * k[i]);
-        const s = 0.36 / r, U = flat ? p[0] - w[0] : (p[0] - w[0]) * 0.7 + (p[2] - w[2]) * 0.7, V = flat ? p[2] - w[2] : p[1] - w[1]; B.u.push((3 + clamp(0.5 + U * s, 0.02, 0.98)) / 4, (1 + clamp(0.5 + V * s, 0.02, 0.98)) / 2); }); B.i.push(q0, q0 + 1, q0 + 2); };
-    for (let k = 0; k < cnt; k++) {
-      const a = r * (0.85 + 0.6 * h()) * (k === cnt - 1 ? 0.7 : 1), b = r * (0.42 + 0.22 * h()), t = r * (0.16 + 0.26 * h()), up = (k - (cnt - 1) / 2) * r * 0.5, sd = (h() - 0.5) * r * 1.3 + up * sk, cx = x + ux * up - uz * sd, cz = z + uz * up + ux * sd, cy = surf(cx, cz), T = [], J = [], F = [], tone = 0.88 + 0.24 * h();
-      for (let j = 0; j < M; j++) { const f = (j + 0.5 + (h() - 0.5) * 0.7) * TAU / M, m = 0.78 + 0.4 * h(), p = clamp(Math.cos(f) * 1.25, -1, 1) * a * m, q = clamp(Math.sin(f) * 1.3, -1, 1) * b * m, at = (s, o) => [cx + (u[0] * p + v[0] * q) * s + n[0] * o, cy + (u[1] * p + v[1] * q) * s + n[1] * o, cz + (u[2] * p + v[2] * q) * s + n[2] * o];
-        T.push(at(0.94, t * (0.9 + 0.2 * h()))); J.push(at(1.02, t * 0.45)); F.push(at(1.1, -r * 0.85)); }
-      const w = [cx, cy - r * 0.1, cz], mid = [cx + n[0] * t * 1.04, cy + n[1] * t * 1.04, cz + n[2] * t * 1.04];
-      for (let j = 0; j < M; j++) { const i = (j + 1) % M, d = tone * (0.93 + 0.14 * h()), s = tone * (0.8 + 0.14 * h());
-        tri(T[j], T[i], mid, [d * 1.08, d * 1.08, d], w); if (light) { tri(T[j], T[i], F[i], [s, s, s * 0.4], w); tri(T[j], F[i], F[j], [s, s * 0.4, s * 0.4], w); continue; }
-        tri(T[j], T[i], J[i], [s, s, s * 0.8], w); tri(T[j], J[i], J[j], [s, s * 0.8, s * 0.8], w); tri(J[j], J[i], F[i], [s * 0.86, s * 0.86, s * 0.4], w); tri(J[j], F[i], F[j], [s * 0.86, s * 0.4, s * 0.4], w); }
-    }
+      if (ny * 0.6 < nx * ux + nz * uz) { nx = -nx; ny = -ny; nz = -nz; const s = b; b = c; c = s; const q = k[1]; k = [k[0], k[2], q]; }
+      const q0 = B.p.length / 3, flat = Math.abs(ny) > 0.7 * l, e2 = 0.5, m = Math.hypot(nx, ny + e2 * l, nz) || 1; [a, b, c].forEach((p, i) => { B.p.push(p[0], p[1], p[2]); B.n.push(nx / m, (ny + e2 * l) / m, nz / m); B.c.push(col[0] * k[i], col[1] * k[i], col[2] * k[i]);
+        const s = 0.24 / r, U = (p[0] - x) * -uz + (p[2] - z) * ux, V = flat ? (p[0] - x) * ux + (p[2] - z) * uz : p[1] - y0; B.u.push((3 + clamp(0.5 + U * s, 0.02, 0.98)) / 4, (1 + clamp(0.5 + V * s, 0.02, 0.98)) / 2); }); B.i.push(q0, q0 + 1, q0 + 2); };
+    // the lines along the slope: for every bed its foot and its edge, then the line where the last ledge meets the ground
+    const at = (s, d, up) => { const X = x - uz * s + ux * d, Z = z + ux * s + uz * d; return [X, surf(X, Z) + up, Z]; }, rows = [], S = [];
+    for (let j = 0; j <= M; j++) S.push(((j / M) * 2 - 1 + (j && j < M ? (h() - 0.5) * 0.7 / M : 0)) * L);
+    const line = (k) => { const c = (h() - 0.5) * 0.5 * L, a = 0.6 + 0.45 * h(), o = []; let v = 0; for (let j = 0; j <= M; j++) { if (h() < 0.4) v = (h() - 0.5) * 0.3; o.push([(W[k] / W[cnt] - 0.5) * D + v * D / cnt + (S[j] / L) * sk * r * 0.5, clamp(1.15 - Math.pow(Math.abs((S[j] - c) / (L * a)), 3), 0, 1)]); } return o; };
+    for (let k = 0; k < cnt; k++) { const o = line(k), t = Math.max(0.16 * r, Math.min(g, 0.95) * D * (W[k + 1] - W[k]) / W[cnt] * (0.75 + 0.25 * h())), F = [], E = [];
+      o.forEach(([d, f], j) => { const up = f <= 0.02 ? -0.12 * r : t * f * (0.95 + 0.1 * h()) + dip * S[j] * t / r * 0.6 * f; F.push(at(S[j], d - 0.05 * r, k && f > 0.02 ? 0.12 * r * f : -0.12 * r)); E.push(at(S[j], d + 0.07 * r, up)); }); rows.push([F, E]); }
+    const end = line(cnt).map(([d], j) => at(S[j], d, -0.1 * r));
+    rows.forEach(([F, E], k) => { const N = k + 1 < cnt ? rows[k + 1][0] : end, tone = 0.86 + 0.22 * h();
+      for (let j = 0; j < M; j++) { const s = tone * (0.74 + 0.13 * h()), d = tone * (0.93 + 0.1 * h()), lo = s * 0.7, bk = d * 0.86;
+        tri(F[j], F[j + 1], E[j + 1], [lo, lo, s]); tri(F[j], E[j + 1], E[j], [lo, s, s]); tri(E[j], E[j + 1], N[j + 1], [d, d, bk]); tri(E[j], N[j + 1], N[j], [d, bk, bk]); } });
   }
 
   // ---- a cut-out: its foot in the middle at P = { x, y, z, gx, gz } (gx, gz: the ground's fall there), w wide along (ax, az), h high, its top out by (lx, lz); only the lower `part` of the cell ----
