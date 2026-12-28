@@ -158,11 +158,11 @@
    "instances": 6476,
    "props": 76,
    "crowd": 186,
-   "world": "bd33168f",
+   "world": "c7a9b36c",
    "propsHash": "4a19f9d2",
    "floor": "32c58a94/9632",
    "groups": {
-    "-:MeshLambertMaterial": "87a64b0e",
+    "-:MeshLambertMaterial": "b48c6475",
     "roadside-streets:MeshLambertMaterial": "bd59b6e",
     "riohondo service roads:MeshLambertMaterial": "4244fd28",
     "riohondo lake:MeshPhongMaterial": "630a19ec",
