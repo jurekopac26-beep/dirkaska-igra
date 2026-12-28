@@ -862,8 +862,7 @@ vBtW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz; vBtN = mat3(
     btAsphalt(o.asphaltMat, true); if (plain) btAsphalt(plain, false);
     btWall(o.matV);
     o.root.traverse((q) => { const m = q.material; if (q.isMesh && !q.isInstancedMesh && m && !Array.isArray(m) && m.isMeshLambertMaterial && m.vertexColors && !m.map && !m.transparent && m.side === THREE.DoubleSide) btWall(m); });
-    // the kerbs: js/world-prehod.js takes a kerb with a track's own picture (LK.curbTex) for land and paints it with earth; marked as the road's wear it leaves it alone
-    o.root.traverse((q) => { const m = q.material, im = q.isMesh && m && m.map && m.map.image; if (im && im.width === 128 && im.height === 1024) m.userData.wear = true; if (q.isInstancedMesh && q.userData.th && m && m.isMeshLambertMaterial) btLeaf(m); });
+    o.root.traverse((q) => { const m = q.material; if (q.isInstancedMesh && q.userData.th && m && m.isMeshLambertMaterial) btLeaf(m); });
   }
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)

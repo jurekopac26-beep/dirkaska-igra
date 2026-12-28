@@ -138,7 +138,7 @@ Dirkališče na planoti province Batangas južno od Manile pri Rosariu, v pravi 
   - Zadnje vrstice betona za boksi so dvignjene za 0,5 m, da spuščen teren ob njih ne odpre špranje.
 - **Posodobitev 28. 12. 2026 (krog 8: robovi, robniki, krošnje):** samo izris v `js/world-batangas.js`; os, višine, ograje, trki in oprijem so enaki.
   - *Prihranek oglišč:* skrite notranje ploskve krošenj (mango, grmi) niso več v mreži, trije kokosi na palmi so ena gruča (`btUnseen`, `btTreeGeo`).
-  - *Robniki:* spet rdeče-beli. Skupna `js/world-prehod.js` je lastno sliko robnikov štela za tla in jo pobarvala rjavo; slika ima zdaj oznako `userData.wear`. Konci robnikov se spustijo v tla (`robKonec`).
+  - *Robniki:* konci se spustijo v tla (`robKonec`). Rdeče-bele barve vrača skupni popravek (#2413); na slikah »prej« so še rjavi.
   - *Povezave, izletne cone, servisna dvorišča:* namesto ostrih ravnih robov se prah, zemlja in pesek neenakomerno redčijo v travo (`btLink`, `btRunoff`, `btYard`); zemlja sega pod robnik.
   - *Boksi:* ob ravno odrezanih koncih betona (3.400 m in za ciljem) je zdrobljen rob s peskom (`btApronEnds`); samo narisan, vozna površina je enaka.
   - *Asfalt, trava, listje:* prah ob robu ožji in neenakomeren, gola mesta večja in mirnejša, krošnje s svetlejšimi vrhovi in temnejšo notranjostjo (`btLeaf`). Tlakovane poti ob tribunah so sivejše (`paveC`), tribune same enake.
