@@ -710,7 +710,7 @@
       m.material = mat; }
     const PR = kosi(512), K = kosi(256), W = [-0.12, 0.22, 0.6, 1.05], A = [3.2, 1.5, 0.8, 0.46];   // the edge: every 4 m, four points across it (m out from it, how much of the sand is left there)
     // how wide the edge is spread: in tongues some 10 m long with smaller ones on them; past it the dust the cars and the wind carry onto the asphalt, thinning out
-    const siroko = (x, z) => 0.4 + 3 * sstep(0.3, 0.75, n4(x * 2.4 + 40, z * 2.4)) + 1.3 * n4(x * 6.1 + 40, z * 6.1), Wp = [-0.3, 1, 2.2, 3.6], Ap = [1.8, 1.3, 0.6, 0];
+    const siroko = (x, z) => 0.4 + 3 * sstep(0.3, 0.75, n4(x * 2.4 + 40, z * 2.4)) + 1.3 * n4(x * 6.1 + 40, z * 6.1), Wp = [-0.1, 1, 2.2, 3.6], Ap = [1.8, 1.3, 0.6, 0];
     const prah = (x0, z0, ux, uz, y, w, meja, f, nag = 0) => { const o = PR.at(x0, z0), r = []; for (let k = 0; k < 4; k++) { const d = Math.min(k ? (0.5 * w + Wp[k]) * f : Wp[0], meja), x = x0 + ux * d, z = z0 + uz * d, t = 0.93 * ton(x, z); r.push(o.p.length / 3); o.p.push(x, y + nag * d + 0.046, z); o.n.push(0, 1, 0); o.c.push(t, t, t, d >= meja && k < 3 ? 0 : Ap[k] * (0.6 + 0.8 * n4(x * 1.7, z * 1.7))); o.t.push(x / 5, -z / 5); } return [o, r]; };
     const doKonca = (side, i) => { let e = 9; for (let k = 1; k < 9; k++) if (dalj(side, (i + k) % N) - T.sand[side > 0 ? 1 : 0][2 * ((i + k) % N)] < 0.3 || dalj(side, (i + N - k) % N) - T.sand[side > 0 ? 1 : 0][2 * ((i + N - k) % N)] < 0.3) { e = k; break; } return Math.sqrt((e - 1) / 8); };   // (the edge draws in towards the corners: no steps there)
     const spoj = (A, B, obrat) => { if (!A || A[0] !== B[0]) return; const o = B[0]; for (let k = 0; k < 3; k++) { const a0 = A[1][k], a1 = A[1][k + 1], b0 = B[1][k], b1 = B[1][k + 1]; if (obrat) o.i.push(a0, a1, b1, a0, b1, b0); else o.i.push(a0, b1, a1, a0, b0, b1); st.prah += 2; } };
@@ -731,7 +731,10 @@
       for (const { sg, r } of Z.rob) for (let i = 0; i + 1 < r.length; i++) { const P = K.at(r[i][0][0], r[i][0][2]), a = r[i].map((q, k) => put(P, q, A[k])), b = r[i + 1].map((q, k) => put(P, q, A[k])); for (let k = 0; k < 3; k++) { if (sg > 0) P.i.push(a[k], b[k + 1], a[k + 1], a[k], b[k], b[k + 1]); else P.i.push(a[k], a[k + 1], b[k + 1], a[k], b[k + 1], b[k]); st.rob += 2; } }
     }
     const rm = new THREE.MeshLambertMaterial({ map: tx, vertexColors: true, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); st.kosov = vMreze(K, root, rm, true);
-    const n0 = root.children.length; vMreze(PR, root, new THREE.MeshLambertMaterial({ map: tx, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), true); for (let k = n0; k < root.children.length; k++) { root.children[k].name = 'btPrah'; root.children[k].renderOrder = -2; } return st;
+    // the dust: gone on a wet road (the rain washes it off; pale and see-through on the dark asphalt it read as a blurred edge), back as it dries: how wet it is shows in
+    // the material's own colour, which the game darkens with the road's (userData.wet: 1 dry, 0.64 wet)
+    const n0 = root.children.length, pm = new THREE.MeshLambertMaterial({ map: tx, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); pm.userData.wet = true;
+    vMreze(PR, root, pm, true); for (let k = n0; k < root.children.length; k++) { const m = root.children[k]; m.name = 'btPrah'; m.renderOrder = -2; m.onBeforeRender = () => { pm.opacity = clamp(1 - (1 - pm.color.r) / 0.12, 0, 1); m.geometry.setDrawRange(0, pm.opacity > 0 ? Infinity : 0); }; } return st;
   };
 
   const base = LK.extra, after = LK.after; let zapis = null;
