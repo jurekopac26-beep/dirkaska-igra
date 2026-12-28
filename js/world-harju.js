@@ -726,19 +726,25 @@
       for (const f of [-1, 1]) { const ox = tx * 0.04 * f, oz = tz * 0.04 * f, hw = Wd / 2 * f;
         const A = [cx + ox - ux * hw, cy, cz + oz - uz * hw], B = [cx + ox + ux * hw, cy, cz + oz + uz * hw], C = [B[0], cy + H, B[2]], D = [A[0], cy + H, A[2]];
         (gb || ban).quadO(A, B, C, D, W1, [cx - tx * f, cy + H / 2, cz - tz * f], [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]); } };
+    const TB = World.table ? World.table.on(out, T, { alts: T.cpS.map(s => { const a = T.altAt ? T.altAt(T.hy[T.idx(s)]) : null; return a === null ? '' : Math.round(a) + ' m'; }), ground: hjGround }) : null;   // (the frames over the road: js/world-table.js; null = the plain ones below)
     const arch = (s, rowK, postCol, beamCol) => {   // a gantry over the road: two posts beyond the verge, a beam, a board both ways
       const i = T.idx(s), x = T.px[i], z = T.pz[i], y = T.hy[i], nx = T.nx[i], nz = T.nz[i], L1 = WA[i] + 1.6, g = scen.get(x, z), hd = T.hd[i];
-      for (const o of [-L1, L1]) box(g, x + nx * o, y - 0.5, z + nz * o, 0.5, 7.0, 0.5, hd, postCol);
-      box(g, x, y + 5.9, z, 0.5, 0.6, 2 * L1 + 0.5, hd, beamCol);
-      const [v0, v1] = row(rowK); bannerQ(x, y + 4.2, z, T.tx[i], T.tz[i], Math.min(12.5, 2 * L1 - 0.6), 1.56 * Math.min(1, (2 * L1 - 0.6) / 12.5), v0, v1);
+      if (TB) TB.frame(rowK, i);
+      else {
+        for (const o of [-L1, L1]) box(g, x + nx * o, y - 0.5, z + nz * o, 0.5, 7.0, 0.5, hd, postCol);
+        box(g, x, y + 5.9, z, 0.5, 0.6, 2 * L1 + 0.5, hd, beamCol);
+        const [v0, v1] = row(rowK); bannerQ(x, y + 4.2, z, T.tx[i], T.tz[i], Math.min(12.5, 2 * L1 - 0.6), 1.56 * Math.min(1, (2 * L1 - 0.6) / 12.5), v0, v1);
+      }
       exclPush(x, z, WA[i] + 6); return [x, y, z, i]; };
     const flagAt = (x, z, rot, h) => { ouFlag(scen.get(x, z), x, hjGround(x, z), z, rot, h || 7); exclPush(x, z, 1); };
     {
       const [x, y, z, i] = arch(sStart, 0, [0.2, 0.22, 0.26], [0.1, 0.2, 0.46]), nx = T.nx[i], nz = T.nz[i], g = scen.get(x, z);
-      box(g, x, y + 6.5, z, 0.5, 1.1, 5.4, T.hd[i], [0.08, 0.08, 0.09]);   // the start lights' panel
-      const lights = [], lg = new THREE.BoxGeometry(0.62, 0.62, 0.62);
-      for (let k = 0; k < 5; k++) { const o = (k - 2) * 1.0, m = new THREE.Mesh(lg, new THREE.MeshBasicMaterial({ color: 0x2a0606 })); m.position.set(x + nx * o, y + 7.05, z + nz * o); m.rotation.y = -T.hd[i]; root.add(m); lights.push(m); }
-      out.dyn.lights = lights;
+      if (!TB) {
+        box(g, x, y + 6.5, z, 0.5, 1.1, 5.4, T.hd[i], [0.08, 0.08, 0.09]);   // the start lights' panel
+        const lights = [], lg = new THREE.BoxGeometry(0.62, 0.62, 0.62);
+        for (let k = 0; k < 5; k++) { const o = (k - 2) * 1.0, m = new THREE.Mesh(lg, new THREE.MeshBasicMaterial({ color: 0x2a0606 })); m.position.set(x + nx * o, y + 7.05, z + nz * o); m.rotation.y = -T.hd[i]; root.add(m); lights.push(m); }
+        out.dyn.lights = lights;
+      }
       const [hx, hz] = onSide(sStart - 6, 1, 0.6), hy = hjGround(hx, hz), gh = scen.get(hx, hz);   // the timing hut on the sidewalk
       box(gh, hx, hy, hz, 3.4, 2.6, 2.4, T.hd[i], [0.93, 0.92, 0.88], [0.3, 0.3, 0.32], true); box(gh, hx, hy + 1.2, hz, 3.45, 0.8, 2.45, T.hd[i], [0.16, 0.24, 0.36], null, true); exclPush(hx, hz, 3);
       { const [bx, bz, bi] = onSide(sStart + 16, -1, 0.5), by = hjGround(bx, bz), gb = scen.get(bx, bz);   // the stage's banner beside the road after the line
