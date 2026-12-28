@@ -358,15 +358,19 @@
 
     /* ---- the start: a gantry over the road with its five lights; the finish: a gantry with a chequered band (no words); few people by
        both, behind the fences ---- */
+    const TB = World.table ? World.table.on(out, T, { at: vergeAt, ground: nrGround }) : null;   // (the frames over the road: js/world-table.js; null = the plain ones below)
     const gantry = (s, chq) => {
       const i = T.idx(s), x = T.px[i], z = T.pz[i], h = T.hd[i], gy = T.hy[i], g = scen.get(x, z), span = Math.max(T.bl[i], T.br[i]) + 1.0, nx = T.nx[i], nz = T.nz[i];
-      for (const sd of [-1, 1]) box(g, x + nx * span * sd, gy - 0.3, z + nz * span * sd, 0.5, 7.4, 0.5, h, [0.3, 0.3, 0.32]);
-      box(g, x, gy + 6.0, z, 0.6, 1.2, span * 2, h, [0.22, 0.22, 0.24]);
-      if (!chq) for (let k = -2; k <= 2; k++) box(g, x + nx * k * 1.1 - T.tx[i] * 0.32, gy + 6.25, z + nz * k * 1.1 - T.tz[i] * 0.32, 0.1, 0.7, 0.7, h, [0.7, 0.08, 0.06]);
-      else {   // the chequered band on the gantry's face toward the cars
-        const gq = new GB(true), n = Math.round(span * 2 / 0.6), y0 = gy + 6.05, y1 = gy + 7.15, fx = -T.tx[i] * 0.31, fz = -T.tz[i] * 0.31;
-        gq.quadO([x - nx * span + fx, y0, z - nz * span + fz], [x + nx * span + fx, y0, z + nz * span + fz], [x + nx * span + fx, y1, z + nz * span + fz], [x - nx * span + fx, y1, z - nz * span + fz], W1, [x - T.tx[i] * -2, gy + 6.6, z - T.tz[i] * -2], [[0, 0], [n / 16, 0], [n / 16, 2 / 16], [0, 2 / 16]]);
-        addM(gq, new THREE.MeshLambertMaterial({ map: tex.checker }));
+      if (TB) TB.frame(chq ? 1 : 0, i);
+      else {
+        for (const sd of [-1, 1]) box(g, x + nx * span * sd, gy - 0.3, z + nz * span * sd, 0.5, 7.4, 0.5, h, [0.3, 0.3, 0.32]);
+        box(g, x, gy + 6.0, z, 0.6, 1.2, span * 2, h, [0.22, 0.22, 0.24]);
+        if (!chq) for (let k = -2; k <= 2; k++) box(g, x + nx * k * 1.1 - T.tx[i] * 0.32, gy + 6.25, z + nz * k * 1.1 - T.tz[i] * 0.32, 0.1, 0.7, 0.7, h, [0.7, 0.08, 0.06]);
+        else {   // the chequered band on the gantry's face toward the cars
+          const gq = new GB(true), n = Math.round(span * 2 / 0.6), y0 = gy + 6.05, y1 = gy + 7.15, fx = -T.tx[i] * 0.31, fz = -T.tz[i] * 0.31;
+          gq.quadO([x - nx * span + fx, y0, z - nz * span + fz], [x + nx * span + fx, y0, z + nz * span + fz], [x + nx * span + fx, y1, z + nz * span + fz], [x - nx * span + fx, y1, z - nz * span + fz], W1, [x - T.tx[i] * -2, gy + 6.6, z - T.tz[i] * -2], [[0, 0], [n / 16, 0], [n / 16, 2 / 16], [0, 2 / 16]]);
+          addM(gq, new THREE.MeshLambertMaterial({ map: tex.checker }));
+        }
       }
       exclPush(x, z, span + 4);
     };
