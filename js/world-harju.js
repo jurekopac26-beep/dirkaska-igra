@@ -726,7 +726,7 @@
       for (const f of [-1, 1]) { const ox = tx * 0.04 * f, oz = tz * 0.04 * f, hw = Wd / 2 * f;
         const A = [cx + ox - ux * hw, cy, cz + oz - uz * hw], B = [cx + ox + ux * hw, cy, cz + oz + uz * hw], C = [B[0], cy + H, B[2]], D = [A[0], cy + H, A[2]];
         (gb || ban).quadO(A, B, C, D, W1, [cx - tx * f, cy + H / 2, cz - tz * f], [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]); } };
-    const TB = World.table ? World.table.on(out, T, { alts: T.cpS.map(s => T.altAt ? String(Math.round(T.altAt(T.hy[T.idx(s)]))) + ' m' : ''), ground: hjGround }) : null;   // (the frames over the road: js/world-table.js; null = the plain ones below)
+    const TB = World.table ? World.table.on(out, T, { alts: T.cpS.map(s => { const a = T.altAt ? T.altAt(T.hy[T.idx(s)]) : null; return a === null ? '' : Math.round(a) + ' m'; }), ground: hjGround }) : null;   // (the frames over the road: js/world-table.js; null = the plain ones below)
     const arch = (s, rowK, postCol, beamCol) => {   // a gantry over the road: two posts beyond the verge, a beam, a board both ways
       const i = T.idx(s), x = T.px[i], z = T.pz[i], y = T.hy[i], nx = T.nx[i], nz = T.nz[i], L1 = WA[i] + 1.6, g = scen.get(x, z), hd = T.hd[i];
       if (TB) TB.frame(rowK, i);
