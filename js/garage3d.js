@@ -4750,13 +4750,19 @@ const Garage3D = (function () {
     for (let i = 0; i < 8; i++) { if (q) _pk.copy(q[i]).project(camera); else _pk.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(camera); if (_pk.z > 1) return null; const x = (_pk.x + 1) / 2 * W, y = (1 - _pk.y) / 2 * H; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     return { x: x0, y: y0, w: x1 - x0, h: y1 - y0, d: b.getCenter(_pk).distanceTo(camera.position) }; }
   const _rc = new THREE.Raycaster(), _rv2 = new THREE.Vector2();
+  // (a ray at a car with a panel open: the body's box and sphere are those of the body shut (the kit's places are measured on them), so
+  // three.js would pass by a door swung out of them; without them for this one ray)
+  function openRay(cv, f) {
+    const G = OPN.cv === cv && cv.v.body && cv.v.body.geometry; if (!G) return f(); const bb = G.boundingBox, bs = G.boundingSphere;
+    G.boundingBox = null; G.boundingSphere = _opS; try { return f(); } finally { G.boundingBox = bb; G.boundingSphere = bs; } }
+  const _opS = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 60);
   function pick(x, y) {
     // (a box the tap is in: the smallest (a small thing before a big one's box); none: the nearest middle of those grown to 44 x 44 px)
     let best = null, ba = 1e12, bd = 1e9, near = null, nd = 1e9; for (const it of tapAll()) { if (it.bay != null && rglAway()) continue; const r = screenBox(it); if (!r) continue; const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
       if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) { const a = r.w * r.h; if (a < ba) { ba = a; best = it; bd = r.d; } }
       else if (Math.abs(x - cx) <= Math.max(44, r.w) / 2 && Math.abs(y - cy) <= Math.max(44, r.h) / 2) { const e = Math.hypot(x - cx, y - cy); if (e < nd) { nd = e; near = it; } } }
     if (!best && near) { best = near; bd = screenBox(near).d; }
-    const cv = cur; if (cv) { _rv2.set(x / W * 2 - 1, 1 - y / H * 2); _rc.setFromCamera(_rv2, camera); const hit = _rc.intersectObject(cv.v.grp, true).find(h => h.object.visible);
+    const cv = cur; if (cv) { _rv2.set(x / W * 2 - 1, 1 - y / H * 2); _rc.setFromCamera(_rv2, camera); const hit = openRay(cv, () => _rc.intersectObject(cv.v.grp, true)).find(h => h.object.visible);
       const ch = hit && hit.distance < bd - 0.3;
       if (ch) { const r0 = carHit(cv, hit, x, y); return r0.key === 'car:body' ? spotAt(cv, x, y) || hoodNear(cv, x, y) || r0 : r0; }
       if (!ch) { const wd = winBox(cv, _rc.ray, Math.min(hit ? hit.distance : 1e3, bd - 0.3)); if (wd) return { key: 'car:win', kind: 'car', part: wd }; }   // (#1766 point 10: a lowered window seen through its empty frame (nothing of the car behind it): still that window's, to close it)
