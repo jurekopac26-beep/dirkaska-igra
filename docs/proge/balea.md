@@ -110,16 +110,18 @@ Vse je v `js/world-balea.js`; trasa, višine, širine in fizika so iste, novih k
 - **Nepokošena trava** ob stebričkih ograje: šopi, visoki 0,5–0,9 m, napol suhi; na NIZKI redkejši. Višina in barva sta predpostavki, ne podatek iz vira.
 - **Brez vira izpuščeno:** odtočni jarki, kilometrski kamni. Senc oblakov ni, ker cesta (skupni material) z njimi ne bi potemnela.
 
-- **Hitrost na VISOKI:** krog 2 je bil tam 65–83 % počasnejši od `main` (doslej ni bilo izmerjeno). Tla zdaj berejo sliko 6-krat namesto 9-krat, brez anizotropije in brez skupnega peska pod njo. Relief se bere enkrat (trava ali skala), velike temne lise so iz že prebranega vzorca, mokrih prog na skali ni več. Isto velja za SREDNJO (ni izmerjena).
+- **Hitrost na VISOKI:** krog 2 je bil tam 65–83 % počasnejši od `main` (prej ni bilo izmerjeno). Tla zdaj berejo sliko 4-krat namesto 9-krat, brez anizotropije in brez skupnega peska pod njo: velike plasti skale in relief trave si delijo eno branje (kar tam stoji), velike lise so iz prelomljenih črt brez branja, mokrih prog na skali ni več. Isto velja za SREDNJO (ni izmerjena).
 
-Mediana ms na sliko, suho, ista naprava, programsko risanje (šteje razmerje), izmenični zagoni `main` in veje (NIZKA 5, VISOKA 3), iste koordinate, stoječ avto, kamera za avtom:
+Mediana ms na sliko, ista naprava, programsko risanje (šteje razmerje), 5 izmeničnih krogov `main` (1c313ed) in veje na vsakem mestu, riše ena stran, iste koordinate, stoječ avto, kamera za avtom:
 
-| mesto na `main` | NIZKA `main` → krog 3 | VISOKA `main` → krog 3 | klici / tisoč oglišč NIZKA | VISOKA |
+| mesto na `main` | NIZKA suho | NIZKA dež | VISOKA suho | VISOKA dež |
 |---|---|---|---|---|
-| 500 m | 191 → 175 (−8 %) | 252 → 276 (+9 %) | 136 / 465 → 126 / 501 | 181 / 784 → 166 / 699 |
-| 1300 m | 260 → 245 (−6 %) | 337 → 365 (+8 %) | 180 / 613 → 146 / 635 | 255 / 1251 → 211 / 934 |
-| 2100 m | 204 → 200 (−2 %) | 277 → 297 (+7 %) | 144 / 449 → 113 / 485 | 202 / 935 → 162 / 699 |
-| 2900 m | 196 → 193 (−2 %) | 253 → 274 (+9 %) | 130 / 429 → 104 / 382 | 174 / 720 → 121 / 477 |
+| 500 m | 190 → 175 (−8 %) | 191 → 175 (−8 %) | 251 → 259 (+3 %) | 252 → 254 (+1 %) |
+| 1300 m | 251 → 247 (−2 %) | 244 → 232 (−5 %) | 351 → 355 (+1 %) | 317 → 327 (+3 %) |
+| 2100 m | 204 → 201 (−2 %) | 205 → 202 (−1 %) | 281 → 283 (+1 %) | 270 → 273 (+1 %) |
+| 2900 m | 199 → 194 (−3 %) | 198 → 192 (−3 %) | 259 → 278 (+7 %) | 255 → 257 (+1 %) |
+
+Klici / tisoč oglišč v suhem, `main` → veja: NIZKA 136/465 → 126/501, 180/613 → 146/635, 144/449 → 113/485, 130/429 → 104/382; VISOKA 181/784 → 166/699, 254/1250 → 211/934, 202/935 → 162/699, 176/721 → 121/477.
 
 ## Realizem G: rastje po meritvah
 
