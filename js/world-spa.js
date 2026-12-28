@@ -356,7 +356,7 @@
             gp.quadUp(Pt(i, side * aI, 0.038 + U[i]), Pt(i, side * eI, 0.038 + U[i]), Pt(j, side * eJ, 0.038 + U[j]), Pt(j, side * aJ, 0.038 + U[j]), new Array(4).fill(pcA(i, side2(side))));   // (the concrete edge: cast in pieces of ~6 m, each its own tone)
           }
         }
-        const gsM = new THREE.MeshLambertMaterial({ map: ownTex(API.rbGravelTex()), vertexColors: true }); gsM.userData.noVz = gsM.userData.prehod = true;   // (crushed stone raked level: no wind-blown dunes, js/vzmetenje.js, and not the land's soil, js/world-prehod.js)
+        const gsM = new THREE.MeshLambertMaterial({ map: ownTex(API.rbGravelTex()), vertexColors: true }); gsM.userData.vzm = gsM.userData.prehod = true;   // (crushed stone raked level: vzm: its relief is not drawn on it, but the wheels stand on it, js/vzmetenje.js (noVz would take it out of the ground and the wheels would sink ~10 cm); prehod: not the land's soil, js/world-prehod.js)
         gs.addTo(root, gsM, false, true); addM(gp, lMat);
       }
     }
