@@ -193,6 +193,29 @@ Hitrost pri nizki, različica 7 → krog 9, ista naprava, programsko risanje: po
 
 Slike (dan in dež; `main` proti novemu in različica 7 proti novemu): veja `slike/monaco-2712`.
 
+## Običajna proga (28. 12. 2026)
+
+Uporabnik je 28. 12. 2026 odločil: »Monaco gre v igro«. Oznaka `test: true` je odstranjena. Oblika proge, `recId` in enačbe vožnje so enaki; golden prevoženih dirk na drugih progah je nespremenjen.
+
+Kar je s tem drugače:
+
+- **Table za zaviranje**: 12 tabel (150, 100 in 50 m) pred štirimi zavojnimi conami, znotraj ograje (`BB.loose` v `js/core.js`).
+- **Asfalt**: svetlejši in bolj obrabljen, z gumo na liniji; v dežju svetlejši in bolj meglen v daljavi.
+- **Morje**: živa voda z valovi, svetlejša in bolj turkizna; ponoči temnejša, z manj odsevi luči.
+- **Parkirana vozila**: nekatera so svetlejših barv.
+- **Igra**: Monaco šteje v Veliko prvenstvo, kariero, lestvico in najboljše vožnje; ima čase medalj Nova. Boksnega pasu ni.
+- **Meni**: nov kratek posnetek ovinka (Velika lasnica, 1408 m), `assets/maps/corner-monaco.webm`.
+
+Izris (visoka kakovost, suho, 22 avtov): 166 klicev (največ 193) in 569 tisoč oglišč (največ 725 tisoč); prej 165 (192) in 569 (724) tisoč.
+
+Prej, potem in razlika, suho (1935, 2795 in 2035 m):
+
+![Običajna proga, suho](../slike/monaco/prava-suho.webp)
+
+Noč in dež (1985 m):
+
+![Običajna proga, noč in dež](../slike/monaco/prava-noc-dez.webp)
+
 ## Vprašanja
 
 1. **Os proge.** Odločeno 24. 12. 2026: **B**, os in višine po OpenStreetMap in višinskem modelu (narejeno).
@@ -223,7 +246,7 @@ Zgornje tri slike so še s stare osi. Po pravi osi: zemljevid (suho, dež), slik
 
 Pristanišče na zemljevidu je zdaj morje: obala okolice je vzeta iz igre (OSM), ne iz 10-metrske pokrovnosti tal (ESA WorldCover), ki je čolne in pomole štela za pozidano (`SEA_GAME` v `maketa-menija/orodja/wide_map.py`).
 
-Ko se odstrani `test: true`: `node tools/menu-lens.js` (oblika in ovinki proge za hitri seznam; dokler je zamrznjena, ju tabela ne sme imeti).
+Hitri seznam (`node tools/menu-lens.js`): preverjeno 28. 12. 2026, ko je bila oznaka `test: true` odstranjena; tabela ni potrebovala sprememb.
 
 Obe smeri na šestih mestih (levo v smeri vožnje, desno obratno):
 
@@ -236,7 +259,7 @@ Obe smeri na šestih mestih (levo v smeri vožnje, desno obratno):
 ![Helikopter po pravi osi](../slike/monaco/meni-helikopter.webp)
 
 8. **Prelet pred startom** (tema 2.0) za Monako ni narejen. **A**: počaka na 2.0. **B**: naredi se zdaj.
-9. **Stara vrstica o Monaku v zamrznjenem delu `README.md`** opisuje stari svet. **A**: ostane do odmrznitve. **B**: prepiše se zdaj.
+9. **Stara vrstica o Monaku v zamrznjenem delu `README.md`** opisuje stari svet. **A**: ostane do odmrznitve. **B**: prepiše se zdaj. Rešeno 28. 12. 2026: Monaco je običajna proga, vrstica je prepisana.
 
 10. **Stavba boksov.** V resnici stoji samo nekaj tednov na leto. Odločeno 24. 12. 2026: ostane; njena višina je približna.
 
