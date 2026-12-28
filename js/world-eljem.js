@@ -1044,6 +1044,7 @@ ${senca ? `    if (vEjA.z > 0.0 && vEjA.z < 1.0 && vEjA.w > 0.0 && vEjA.w < 1.0)
       return st;
     })();
     scen.addTo(sceneryGroup, hMat, true, true);
+    hMat.userData.noVz = true;   // (tufts, walls and houses are not ground: the wheels do not climb them, js/vzmetenje.js; on the material, not on the meshes: those stay joined, js/telefon-spoj.js)
     root.traverse(o => { const g = o.isMesh && !o.isInstancedMesh && o.geometry; if (g && !g.index && !g.groups.length && g.attributes.position.count > 300) ejZvari(g); });
     crowdFinish(CR, root, out);
     out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, stone: nStone, fans: nFans, rocks: 0, rob, ploskve: nPlo, terase: nTer };   // (read by the tests)
