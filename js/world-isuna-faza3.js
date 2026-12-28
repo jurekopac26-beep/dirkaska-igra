@@ -236,6 +236,11 @@
   const HEAD = 'varying vec3 vIsP; varying float vIsD; uniform sampler2D isT;';
   const HUE = ' varying vec4 vIsR;';   // (x: the river's gravel, yzw: hue(), the slopes' and the verge's)
   // (vColor: the land's own colour. What of it is grass: its saturation; the rock and the trodden strip by the road are grey, so mostly soil and stones)
+  // (isT4: the ground's four tints. In winter the ground is painted with snow (js/render.js, seasonWorld): the satellite's hue and brightness are the bare
+  // November ground's, not the snow's, and all four tints are the snow's. Uniforms, not another program: the program's key is fixed where the clouds' shadows wrap it, js/world.js)
+  const TINT = [[0.985, 1, 1.04], [1.03, 1.02, 0.99], [0.98, 1.02, 0.94], [1.05, 1.02, 0.95]], SNOW = [0.995, 1, 1.01];
+  // fn(winter) at the first frame and at each change of the season
+  function onSeason(out, fn) { const d = out.dyn, prev = d.afterCam; let was = null; d.afterCam = (cam, car) => { if (prev) prev(cam, car); if (out.seasonKey !== was) fn((was = out.seasonKey) === 'winter'); }; }
   const LOOK = (steep, rows) => `
     float isE = 0.0;
     {
@@ -250,9 +255,9 @@
       float isH = mix( 1.0, 0.2, smoothstep( 0.14, 0.46, isS ) ) + ( 0.42 - isC.b ) * 1.3;
       float isG = smoothstep( isH - 0.1, isH + 0.14, isA.a * 0.72 + isB.a * 0.42 );
 ${rows ? 'vec3 isO = mix( isV, isL * vec3( 1.06, 1.0, 0.89 ), 0.85 );' : `
-      isL *= vIsR.w; vec3 isK3 = vec3( vIsR.y, ( 1.0 - 0.3 * vIsR.y - 0.11 * vIsR.z ) / 0.59, vIsR.z ), isO = isL * isK3 * vec3( 0.985, 1.0, 1.04 );`}
-      isO = mix( isO, isL * vec3( 1.03, 1.02, 0.99 ), smoothstep( 0.54, 0.74, isA.r ) * 0.85 ) * ( 0.36 + 0.92 * isA.r );
-      vec3 isF = ${rows ? 'mix( isL * vec3( 1.06, 1.03, 0.93 ), isV, 0.8 )' : 'isL * isK3 * vec3( 0.98, 1.02, 0.94 )'}; isF = mix( isF, isL * ${rows ? 'vec3( 1.13, 1.05, 0.87 )' : 'isK3 * vec3( 1.05, 1.02, 0.95 )'}, smoothstep( 0.2, 0.6, isB.b ) * 0.7 ) * ( 0.3 + 1.02 * isA.g ) * ( 0.86 + 0.3 * isA.a );
+      isL *= vIsR.w; vec3 isK3 = vec3( vIsR.y, ( 1.0 - 0.3 * vIsR.y - 0.11 * vIsR.z ) / 0.59, vIsR.z ), isO = isL * isK3 * isT4[ 0 ];`}
+      isO = mix( isO, isL * ${rows ? 'vec3( 1.03, 1.02, 0.99 )' : 'isT4[ 1 ]'}, smoothstep( 0.54, 0.74, isA.r ) * 0.85 ) * ( 0.36 + 0.92 * isA.r );
+      vec3 isF = ${rows ? 'mix( isL * vec3( 1.06, 1.03, 0.93 ), isV, 0.8 )' : 'isL * isK3 * isT4[ 2 ]'}; isF = mix( isF, isL * ${rows ? 'vec3( 1.13, 1.05, 0.87 )' : 'isK3 * isT4[ 3 ]'}, smoothstep( 0.2, 0.6, isB.b ) * 0.7 ) * ( 0.3 + 1.02 * isA.g ) * ( 0.86 + 0.3 * isA.a );
       vec3 isJ = mix( isO, isF, isG );${steep ? `
       isJ = mix( isJ, vec3( 0.56, 0.55, 0.51 ) * ( 0.3 + 1.0 * isA.r ), smoothstep( 0.32, 0.62, vIsR.x + ( isB.b - 0.42 ) * 0.7 + ( isC.r - 0.46 ) * 0.5 ) * step( 0.01, vIsR.x ) );` : ''}${rows ? `
       isJ = mix( isJ, isV * ( 0.4 + 0.95 * isA.g ), 0.5 ) * ( 0.62 + 0.82 * texture2D( isT, vec2( ( vIsP.x + vIsP.z ) * 0.011 + vUv.x, vUv.y * 0.125 ) ).r );
@@ -271,7 +276,7 @@ ${rows ? 'vec3 isO = mix( isV, isL * vec3( 1.06, 1.0, 0.89 ), 0.85 );' : `
     }`;
   const SUN = 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask()';
   function ground(ctx, st) {
-    const grit = API.vrGritTex ? API.vrGritTex() : null, seen = new Set(), T = { value: null };
+    const isT4 = { value: TINT.map((c) => new THREE.Vector3(...c)) }, isSn = { value: 0 }, grit = API.vrGritTex ? API.vrGritTex() : null, seen = new Set(), T = { value: null };
     // the river's gravel: how much of it each corner of the land (a 5 m grid) has, all of it at the water, none 8 m past the bank line
     const bank = (o, steep) => { const g = o.geometry, X0 = steep ? 0 : o.position.x, Z0 = steep ? 0 : o.position.z, p = g.attributes.position; if (!p || g.attributes.isR) return; const a = new Float32Array(p.count * 4), q = [0, 0, 0];
       for (let k = 0; k < p.count; k++) { const x = p.getX(k) + X0, z = p.getZ(k) + Z0, e = steep ? API.vrWater(x, z).e : -9; hue(x, z, q); if (e > -8) a[k * 4] = clamp((e + 8) / 7, 0, 1); a[k * 4 + 1] = q[0]; a[k * 4 + 2] = q[1]; a[k * 4 + 3] = q[2]; } g.setAttribute('isR', new THREE.BufferAttribute(a, 4)); };
@@ -283,15 +288,16 @@ ${rows ? 'vec3 isO = mix( isV, isL * vec3( 1.06, 1.0, 0.89 ), 0.85 );' : `
       const prev = Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') ? m.onBeforeCompile : null;
       m.onBeforeCompile = function (sh, r) {
         if (prev) prev.call(this, sh, r); if (!sh.fragmentShader.includes(SUN)) return;   // (the shader changed: the ground stays as it was)
-        sh.uniforms.isT = T;
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vIsP; varying float vIsD;' + (rows ? '' : '\nattribute vec4 isR;' + HUE))
+        sh.uniforms.isT = T; if (!rows) { sh.uniforms.isT4 = isT4; sh.uniforms.isSn = isSn; }
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vIsP; varying float vIsD;' + (rows ? '' : '\nattribute vec4 isR; uniform float isSn;' + HUE))
           .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>' + (steep ? '' : '\nobjectNormal = normalize( mix( objectNormal, vec3( 0.0, 1.0, 0.0 ), 0.6 ) );'))   // (the verge: its ditch is a shallow, worn one, no dark line)
-          .replace('#include <project_vertex>', '#include <project_vertex>\nvIsP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vIsD = - mvPosition.z;' + (rows ? '' : ' vIsR = isR;'));
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD + (rows ? '' : HUE)).replace('#include <color_fragment>', '#include <color_fragment>' + LOOK(steep, rows))
+          .replace('#include <project_vertex>', '#include <project_vertex>\nvIsP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vIsD = - mvPosition.z;' + (rows ? '' : ' vIsR = vec4( isR.x, mix( isR.yzw, vec3( 1.0 ), isSn ) );'));
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD + (rows ? '' : HUE + ' uniform vec3 isT4[ 4 ];')).replace('#include <color_fragment>', '#include <color_fragment>' + LOOK(steep, rows))
           .replace(SUN, SUN + ' * clamp( 1.0 + isE, 0.45, 1.6 )');
       };
       m.customProgramCacheKey = () => 'isunaTla' + (steep ? 'S' : rows ? 'N' : ''); m.needsUpdate = true; st.ground++;
     });
+    onSeason(ctx.out, (w) => { isSn.value = w ? 1 : 0; isT4.value.forEach((v, k) => v.set(...(w ? SNOW : TINT[k]))); });
   }
 
   // ---- the plants' picture, 4 x 2 cells of 256 texels: two thorny shrubs from the side and from above; a tussock, a row of small tufts, a tussock from above, stone ----
@@ -556,11 +562,14 @@ ${rows ? 'vec3 isO = mix( isV, isL * vec3( 1.06, 1.0, 0.89 ), 0.85 );' : `
     for (let k = 0; k < 3; k++) bough(tall * 0.93, turn + k * TAU / 3, tall * 0.07, 1.15, tall * 0.024, 0, 0.7, 1.1);
     const G = new THREE.BufferGeometry(); for (const [n, a, s] of [['position', B.p, 3], ['normal', B.n, 3], ['color', B.c, 3], ['uv', B.u, 2]]) G.setAttribute(n, new THREE.Float32BufferAttribute(a, s)); G.setIndex(B.i); return G;   // ~500 indices (the balls: ~570)
   }
+  // the plants' picture for the pines' shadow (28. 12. 2026): the same texels read without anisotropy and between no two levels. The shadow's texel is ~0.12 m, so
+  // the shadow is the same; the four slanted look-ups for every bough were a tenth of the whole frame at 2400-2600 m, where the most pines stand toward the sun
+  function shTex(tex) { const t = new THREE.DataTexture(tex.image.data, tex.image.width, tex.image.height, THREE.RGBAFormat); t.mipmaps = tex.mipmaps; t.generateMipmaps = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapNearestFilter; t.anisotropy = 1; t.needsUpdate = true; return t; }
   function pines(ctx, st, tier, tex) {
     const key = (g) => size(g).map((v) => v.toFixed(3)).join(), ref = new Map(), got = new Map(), L = [], all = [], { vrNear } = API, M = new THREE.Vector3();
     for (const k of ['fir', 'pine']) { const g = World.gore.treeGeo(k, false); ref.set(key(g), [k, size(g)]); }
     ctx.root.traverse((o) => { if (!o.isInstancedMesh) return; all.push(o); if (o.geometry.attributes.color && ref.has(key(o.geometry))) L.push(o); }); if (!L.length) return;
-    const was = L[0].material, k0 = was.customProgramCacheKey(), mat = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, alphaTest: 0.4, side: THREE.DoubleSide }), dep = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.4 });
+    const was = L[0].material, k0 = was.customProgramCacheKey(), mat = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, alphaTest: 0.4, side: THREE.DoubleSide }), dep = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: shTex(tex), alphaTest: 0.4 }); ctx.out.ownTex.push(dep.map);
     // (28. 12. 2026, the sun in the south: more of the pines stand between it and the road; their shadow is drawn from every other bough, 4 corners each after the trunk's 12: pineGeo; NIZKA has its own light shape)
     if (tier !== 0) { dep.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#if __VERSION__ >= 300\nif ( gl_VertexID >= 12 && ( gl_VertexID / 4 ) % 2 == 1 ) transformed = vec3( 0.0 );\n#endif'); }; dep.customProgramCacheKey = () => 'isunaBorS'; }
     mat.onBeforeCompile = (sh, r) => { was.onBeforeCompile(sh, r); sh.fragmentShader = sh.fragmentShader.replace(/\(\s*gl_FrontFacing\s*\)/g, '( true )'); }; mat.customProgramCacheKey = () => 'isunaBor' + k0;
@@ -595,9 +604,9 @@ ${rows ? 'vec3 isO = mix( isV, isL * vec3( 1.06, 1.0, 0.89 ), 0.85 );' : `
       if (any) c.needsUpdate = true; });
   }
   function dust(ctx, st, gravel) {
-    const T = API.T, { vrNear } = API, H3 = [0, 0, 0]; if (!T || !ctx.out.asphaltMat) return; const road = ctx.out.asphaltMat;
+    const T = API.T, { vrNear } = API, H3 = [0, 0, 0], snow = []; if (!T || !ctx.out.asphaltMat) return; const road = ctx.out.asphaltMat;
     const how = (x, z) => clamp(patch(x * 0.9 + 70, z * 0.9 - 30) * 1.5 - 0.35, 0, 1) * 0.75 + 0.25 * patch(x * 4 + 9, z * 4 + 5);   // (0: worn clean, 1: dusty)
-    ctx.root.traverse((o) => { const m = o.material, g = o.geometry; if (!o.isMesh || !m || !g || !g.attributes.color) return; const tar = m === road, gr = !tar && gravel && m.map === gravel && m.vertexColors; if (!tar && !gr) return;
+    ctx.root.traverse((o) => { const m = o.material, g = o.geometry; if (!o.isMesh || !m || !g || !g.attributes.color) return; const tar = m === road, gr = !tar && gravel && m.map === gravel && m.vertexColors; if (!tar && !gr) return; if (gr && !snow.includes(g.attributes.color)) snow.push(g.attributes.color);
       const p = g.attributes.position, c = g.attributes.color; let any = false;
       for (let k = 0; k < p.count; k++) { const x = p.getX(k) + o.position.x, z = p.getZ(k) + o.position.z, n = vrNear(x, z); if (n.i < 0) continue; const d = how(x, z);
         if (tar) { const e = Math.abs(n.lat) - (T.wAt ? T.wAt(n.i) : T.def.halfWidth); if (Math.abs(e) > 0.12) continue; const w = 0.5 * d, l = c.getY(k) * 1.18; c.setXYZ(k, c.getX(k) + (l * DUST[0] - c.getX(k)) * w, c.getY(k) + (l * DUST[1] - c.getY(k)) * w, c.getZ(k) + (l * DUST[2] - c.getZ(k)) * w); }
@@ -606,6 +615,10 @@ ${rows ? 'vec3 isO = mix( isV, isL * vec3( 1.06, 1.0, 0.89 ), 0.85 );' : `
             c.setXYZ(k, 0.7 * l * a, 0.78 * l * (1.03 - 0.03 * d) * (1.51 - 0.51 * a), 0.88 * l * (0.93 + 0.07 * d) * b); }
         any = true; st.dust++; }
       if (any) c.needsUpdate = true; });
+    // in winter the gravel's brown picture gives way to a white one of packed snow (js/render.js, seasonWorld), and the blue that greys the brown one would
+    // turn the snow turquoise: the colours are then a grey as bright as before (once at each change; seasonWorld itself puts back the ones as built)
+    if (snow.length) onSeason(ctx.out, (w) => { if (!w) return;
+      for (const c of snow) { for (let k = 0; k < c.count; k++) { const l = c.getX(k) * 0.3 + c.getY(k) * 0.59 + c.getZ(k) * 0.11; c.setXYZ(k, l * 0.99, l, l * 1.03); } c.needsUpdate = true; } });
   }
 
   // (three.js names what it makes with Math.random, which the tests seed and share with the race: what is made here is named by numbers of its own)
