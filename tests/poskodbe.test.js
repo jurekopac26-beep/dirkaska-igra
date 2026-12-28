@@ -19,7 +19,7 @@ const ALL = C.MODELS.map(m => m.id), MOD = (id) => C.MODELS.find(m => m.id === i
 {
   // the player at the back of ten on Spa, full throttle into the field; the draws of Math.random counted (the race's own numbers:
   // Race.rnd, not counted). On 92e4932ed (the core of the traffic, #1932, moved the scene of 205f89b2: one car hurt of three): SOKOL, seed 11, 20 s
-  // 1582 / 1582 with three cars hurt (seed 7, as many draws, until 28. 12. 2026: a rival that lifts off when thrown toward the edge, AIE, left it
+  // 1582 / 1582 with three cars hurt (seed 7, as many draws, until 28. 12. 2026, the user, question 774: a rival that lifts off when thrown toward the edge, AIE, left it
   // two cars hurt); KAZE, seed 2, 12 s 942 / 947 (Izklop / Samo videz)
   const draws = (mid, mode, seed, T) => { const orig = Math.random; let cnt = 0; try { Math.random = seeded(7);
     const r = new C.Race(SPA, { numAI: 9, playerGrid: 10, laps: 2, playerModel: MOD(mid), assist: 2, seed, difficulty: 1, damage: mode }); r.start(); const P = r.player;
