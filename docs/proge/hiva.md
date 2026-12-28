@@ -233,3 +233,22 @@ Na 48 mestih okoli kroga je klicev povprečno 188 (prej 181), največ 259 (prej 
 | 2700 m | 54,7 → 56,7 (+3,7 %) | 58,4 → 59,8 (+2,4 %) | 82,1 → 83,2 (+1,3 %) | 121 → 144 |
 
 **Testi:** povezani 27/27, `tests/hiva.test.js` 10/10, `perf` pri Hivi zelen (največ 205 klicev, 495 tisoč oglišč). `world` je rdeč samo zaradi odtisa sveta (posodobi ga `golden.yml`).
+
+### Krog 7: deset najšibkejših mest (28. 12. 2026)
+
+Mesta so izbrana s slikami kamere za avtom na vsakih 100 m (suho) in 150 m (dež). Novih virov v tem krogu ni: vse oblike in barve popravkov so **približek**, lega poti, zelenic, parkov, streh in ribnika je iz OSM kot prej.
+
+| Mesto (razdalja od starta) | Kaj je motilo | Popravek |
+|---|---|---|
+| 1. Grmi (0, 900, 2500, 2800 m) | od blizu videti kot bodičaste rozete | okrogla, neenakomerna kepa pernatih šopov, iz nje nekaj tankih poganjkov |
+| 2. Krošnje (900, 1300 m) | temen, žagast spodnji rob | spodnji del vsakega šopa je stisnjen pod krošnjo, listje na robu bolj raztrgano, polna oblika do 12 m od ceste (prej 9 m) |
+| 3. Velike strehe (600, 800, 1650 do 1800 m) | prazna enobarvna ploskev | lise v ilovici, izhod na streho, nekaj kratkih dimnikov (splošna oblika, lega ni iz vira) |
+| 4. Nadstreški v parkih (2500, 2800 m) | svetleče bela plošča | prašna valovita pločevina na okviru |
+| 5. Temni madeži na odprtih tleh (700, 1350 m) | senca ob vznožju dreves, ki jih skupno redčenje ne posadi | sence brez drevesa ni več |
+| 6. Pešpoti (900, 1300, 1700 m) | oster, lomljen in presvetel trak | zaobljeni zavoji, neenakomerna širina, mehak rob, bolj zemeljska barva |
+| 7. Zelenice (200, 550, 700 m) | gladka svetlozelena lisa | lisasta, bolj suha trava s šopi |
+| 8. Gola tla (1450 do 2350 m) | prazna ravnina | redke skupine kameljega trna in nizke tamariske, vmes gola ilovica |
+| 9. Topoli (900, 2200, 2500 m) | razmaknjeni šopi, nagnjen obris | ožji, sklenjen steber |
+| 10. Ribnik (600 m) | oster rob med vodo in suhimi tlemi | temen, moker pas brega, ki po približno 2,5 m zbledi |
+
+**Izvedba:** `js/world-hiva.js` in `js/world-realizem15-hiva.js`. Potek, širine, višine, fizika in skupne datoteke so nespremenjeni.
