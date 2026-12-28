@@ -78,6 +78,14 @@ Okolica:
   - **Potok Karasu, slap in pečine** nasprotne strani po OpenStreetMap (potok w919649354, slap n5162574721, 40 m, pečine w1214576019 in w1214576020). Potok se vidi pri 3900 m; **slapa kamera za avtom na pregledanih mestih ne pokaže**.
   - **NIZKA je hitrejša:** brez reliefne slike ceste, krajši doseg podrobnosti trave, cenejša risba daljne doline. Meritev (mediana 4 izmeničnih zagonov, stoječ avto; ms `main` / krog 3 / krog 4): 400 m 156 / 155 / 138, 1300 m 171 / 182 / 160, 2180 m 152 / 167 / 147, 2900 m 161 / 162 / 141, 3750 m 132 / 154 / 139; povprečje proti `main` +6,7 % / −5,8 %. Klicev 123–164, oglišč 583–847 tisoč, kot v krogu 3.
   - **Predpostavke brez vira:** širina potoka (5 m, ob slapu 9 m), oblika in velikost senc oblakov, porazdelitev snega znotraj pasu.
+- **Krog 5: materiali od blizu** (28. 12. 2026; samo slika v `js/world-katu.js`: potek, višine, širina in vožnja nespremenjeni; slike prej = `main` in potem: veja `slike/katu-2712`, mapa `krog5`)
+  - **Skala:** lomljeni bloki 1,5–2 m z ostrimi robovi, razpokami in zrnom, osvetljeni s strani sonca (ena skupna slika podrobnosti `ktDetTex` namesto računanja v vsaki točki).
+  - **Suha trava:** od blizu se vidijo šopi, zaplate suhe trave in gole zemlje imajo mehkejše robove (slika šuma `ktNzTex`).
+  - **Makadam:** na SREDNJI in VISOKI drobnejše in gostejše kamenje, svetle lise omejene, trava sega na rob ceste.
+  - **Betonski parapet:** stiki med kosi, sledi opaža, sledi vode, obrabljeni robovi.
+  - **Varčevanje:** drevesa, ki so več kot 28 m od ceste, imajo manj kot pol vej, a širše; drobni robovi krošenj se na SREDNJI in VISOKI umaknejo pri 35–80 m (prej 45–120 m); daljna dolina dreves ne išče tam, kjer jih ni.
+  - **Meritev** (960 × 540, stoječ avto, isti stroj, izmenično, programsko risanje; 400, 1300, 2180, 2900, 3750 m, proti `main` ace60463): NIZKA −9, −1, −1, −7, +5 % (povprečje −2,5 %); VISOKA +5, +10, +16, +5, +13 % (povprečje +9,7 %; krog 4, ki takrat na VISOKI ni bil izmerjen, +15,0 %).
+  - **Predpostavke brez vira:** videz betona (stiki, opaž, sledi vode) in velikost blokov v skali.
 - **Predpostavke brez vira:** siv betonski parapet (izbira uporabnika), smerniki in znaki (22 %, nevaren ovinek). **Nova cesta v gradnji** (OSM w286037493) med koncema ni narisana: ob cilju teče 61–80 m levo od ceste in se s kamere za avtom ne vidi (preizkušeno 23. 12. 2026 na devetih mestih med 3700 in 4640 m). **Domneva, samo zapisana:** globina kolotekov.
 
 ## Raziskava kraja (dodelava do ravni Pikes Peaka, 28. 11. 2026)
