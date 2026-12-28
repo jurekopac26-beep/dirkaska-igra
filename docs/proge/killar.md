@@ -36,7 +36,7 @@ Cesta iz vasi Killar v dolini Pangi (Himačal Pradeš, Indija) ob reki Chenab pr
 Okolica (svoj graditelj `js/world-killar.js`, kopija graditelja Uncompahgra s svojo podobo, `UNK`):
 
 - **Himalaja**: jasno visokogorsko popoldne, sonce z jugozahoda nad Chenabom. Teren je iz pravega višinskega modela (12 m celice), raba tal iz ESA WorldCover: suha olivna in slamnata pobočja, sivo rjav skrilavec in gnajs (brez rdečkastih žil Uncompahgra), melišča. Ob prepadu je polica vrezana globlje v pobočje, pečina pod njo je višja.
-- **Gozd**: cedre deodar in borovci (temni, stožčasti), v vlažnejših kotih orehi in topoli (temnejše zeleni od trepetlik); grmičevje, šopi trave, kamenje ob cesti.
+- **Gozd** (odločitev `killar-drevesa` B, 24. 12. 2026): široke sivozelene cedre deodar, bori z golim deblom, orehi s široko okroglo krošnjo in ozki visoki topoli; oblike so po skici, delež vrst (četrtina iglavcev borov, dve petini listavcev topolov) je ocena. Drevesa stojijo na istih mestih in jih je enako veliko. Slika (levo prej, desno zdaj; 3000, 1200 m): `docs/slike/killar/drevesa-pred-po.webp`; grmičevje, šopi trave, kamenje ob cesti.
 - **Vas Killar in kmetije**: hiše po tlorisih iz OpenStreetMap, kamnite ali pobeljene, s temnim lesenim pasom med nadstropji in nizko streho iz barvane pločevine (rdeče, zelene, modre ali sive).
 - **Reka in potoki**: Chenab spodaj v dolini, Hangrung Nala pod mostom in Sansari Nala (OpenStreetMap), s tekočo vodo.
 - **Živali**: trope modrih ovac (bharal) po skalnih pobočjih in vaške koze; na jasah ob cesti kozorogi, ovce in himalajski črni medved (`js/world-zivali.js`).
@@ -57,7 +57,7 @@ Popis na #1627; samo videz (`js/world-killar.js`), os, višine in širina ceste,
 - **Podorna mreža**: spodnji rob poravnan po pobočju (prej cikcak); drevesa in skale v pas mreže ne sežejo več.
 - **Kamni ob robu** (1798, 1800, 2284 m): samo na desni, gorski strani (levo je prepad; stran po višinskem modelu, os ceste po OSM), ob vznožju vseka, 0,7–1,6 m za črto ograje (`T.br`), torej ~3–5,5 m od roba vozišča, ne več na njem.
 - **Slike** (levo prej, desno zdaj; 200, 2280, 4000, 4200 m): `docs/slike/killar/popis-pred-po.webp`.
-- **Čaka odločitev ali vir**: svoje silhuete cedre, bora, oreha in topola (možnosti s slikami), kolesnici na makadamu (vira ni), ostre rumene zaplate in razpotegnjena tekstura na strminah.
+- **Čaka odločitev ali vir**: kolesnici na makadamu (vira ni), ostre rumene zaplate in razpotegnjena tekstura na strminah.
 
 ### Druga faza: bolj podobno resnici (23. 12. 2026)
 
@@ -91,4 +91,55 @@ Vprašanja za uporabnika (slika: `docs/slike/killar/realizem-vprasanja.webp`; zg
 - **Golden**: vseh 7 scenarijev proge se namerno spremeni; reference še niso osvežene.
 - **Gneča (`gneca-killar`, 61 avtov)**: test je rdeč (201 klicev, meja 193; dim 53 zaslonov, meja 5,4), a meri štiri trenutke naključne dirke. Z drugimi semeni je prav tako rdeč na stari cesti (do 204 klicev). Dim na petih semenih, 14–30 s: prej povprečno 6,5 zaslona in največ 53, zdaj 6,4 in največ 78; čez mejo 38 % in 34 % časa. Proračun 300 klicev in 900 tisoč oglišč drži.
 
-Opaženo, ni popravljeno: posamezni kamni tik čez rob visijo 0,4–2,3 m nad tlemi (~506, 1276, 4097 m; skupna koda `js/world-chase-bt50.js`, `js/world-chase-bt81.js`); nazobčan temen rob za ograjo pri 1470 m (vzrok ni dokazan); snop žarometa ponoči odreže dvignjeni rob vozišča (203 m; enako pred popravkom).
+Opaženo, ni popravljeno: kamni tik čez rob, ki so viseli nad tlemi (popravljeno v tretji fazi, spodaj); nazobčan temen rob za ograjo pri 1470 m (vzrok ni dokazan); snop žarometa ponoči odreže dvignjeni rob vozišča (203 m; enako pred popravkom).
+
+### Tretja faza (24. 12. 2026)
+
+**Še ni v tej veji** (skupne datoteke, čakajo svoj PR): redkejša megla v dežju (`js/world-dez.js`, odgovor uporabnika B), ožje stopnice na robu doline (`js/world-dolina-bt.js`) in šopi po bankini (`js/world-chase-bt50.js`, `js/world-chase-bt81.js`). Opisi spodaj veljajo, ko bodo na `main`.
+
+Prevožena vsa proga v obe smeri s kamero za avtom (posnetek vsakih 50 m), dež in noč na izbranih mestih. Popravljene so samo napake v risanju; os, višine in širina ceste, trki, `def.floor`, `def.rock` in vožnja so nespremenjeni. Novega vira ni.
+
+- **Lebdeče obcestje**: šopi, kamni in zaplate tik čez rob so stali na splošnem, ravnem profilu bankine, ki se na tej progi do 3,3 m čez ograjo že spusti po steni. Zdaj stojijo na bankini, kot je res narisana (`rob` v `js/world-killar.js`, `gP` v `js/world-chase-bt50.js` in `js/world-chase-bt81.js`; druge proge brez te možnosti ostanejo enake). Meritev do 3,3 m za ograjo (3736 predmetov, enako prej in potem): več kot 1 m nad tlemi prej 21, zdaj 0; več kot 0,3 m prej 32, zdaj 9. Na pogled je razlika majhna. Slika (levo prej, desno zdaj; 506 in 1276 m): `docs/slike/killar/faza3-obcestje-pred-po.webp`.
+- **Stopnice v dolini** (2100–2600 m, levo zgoraj): grebeni na robu okvira višinskega modela so se na zadnjih 260 m v celoti prelili v nebo in bili videti kot zamegljene stopnice. Na 260–90 m od roba se zdaj prelijejo največ do polovice, na zadnjih 90 m pa do konca (`rob` v `LAND.killar`, `js/world-dolina-bt.js`). Stopnice so ožje, niso pa povsem odpravljene: za to bi bil potreben večji okvir višin. Slika (2100 in 2250 m): `docs/slike/killar/faza3-dolina-pred-po.webp`.
+- **Preverjeno, brez napake**: stebrički stojijo na narisanem robu, predmetov na vozišču ni, zadnji del (3500 m do cilja) je brez vidnih napak. Od 1334 skal ena lebdi 0,31 m (2519 m, 27 m od ograje; ni popravljeno).
+
+Vprašanja za uporabnika (slika: `docs/slike/killar/faza3-dez-noc.webp`; zgoraj dež 2450 m nazaj in 3000 m, spodaj noč 2150 in 200 m):
+
+1. **Dež: bel rob bližnjega pobočja in dreves pred temnejšo dolino.** Megla je v dežju polna pri ~164 m (suho 231 m), dolina za njo pa dobi največ 40 % meglice. Poskus z 90 % meglice na dolini je skoraj enak, zato to ni rešitev. A pusti (priporočeno); B v dežju za Killar redkejša bližnja megla (polna dlje od ceste; spremeni vidljivost, ne vožnje; še ni preizkušeno). **Odgovor uporabnika 24. 12.: B.** Megla v polnem dežju sega od 80 do 328 m (prej 40–164 m): `near` 1,64 in `far` 1,6 v `LOOK.killar`, `js/world-dez.js`; samo Killar in samo dež, suho in vožnja nespremenjena. Daljni rez kamere je sledil suhi megli (~245 m) in bi v redkejši megli odrezal pobočja pri približno dveh tretjinah meglice; v dežju zdaj sega do konca dežne megle (+40 m, isti `js/world-dez.js`, samo proge z redkejšo dežno meglo, torej Killar). Meritev v dežju (nizka raven, avto stoji, vsakih 100 m, 45 mest): klici risanja povprečno 125, največ 177 (0 m; prej 118 in 165); oglišča povprečno 325 tisoč, največ 483 tisoč (4300 m; prej 305 in 448 tisoč); pod mejama 300 in 900 tisoč. Slike prej/potem pogledane na 11 mestih (200–4200 m, vsakih 400 m, kamera za avtom): drevesa in pobočje pod cesto so zdaj temni in razločni namesto belih, praznin na robu sveta ali doline ni; na 3400 m je levo ob cesti viden svetlejši del bližnjega pobočja z ostrim robom (bil je že prej, zdaj je bolj razločen). Dež ponoči in vožnja med mesti nista pogledana.
+2. **Noč: snop žarometov ponekod skoraj ves izgine v cesto** (2150, 2350 m) ali ga odreže rob vozišča (200 m). Vzrok ni dokazan (morda nagib avta na posnetku, ki je postavljen, ne odpeljan). A pusti; B posebna naloga za žaromete, ker je koda skupna vsem progam.
+
+### Nov videz (25. in 26. 12. 2026, veja `proge/killar-videz-2512`)
+
+Os, višine, širina, trki in vožnja so nespremenjeni.
+
+- **Pogled čez rob**: dolina ima svoj material (`klValley`): gozd iz krošenj, skalne plasti, suhi travniki, melišča in reka po ESA WorldCover in Copernicus DEM. Bližnji svet ima isti zrak kot dolina (`klAir`), v dežju je dolina temnejša.
+- **Tla ob cesti**: prah, skrilaste plošče, suha trava; delež ruše po razredih WorldCover (`klTurf`). Stene in skale v plasteh skrilavca, potok med balvani, melišče in listavci v izmerjenih barvah.
+- **Zima in jesen**: pozimi sneg tudi na strmejši travi in v dolini, jeseni brez zelenega tona.
+- **Popravki**: živali spet na svojih mestih, beton mostu z ostrim robom in prahom, teksture in oblike se ob menjavi proge sprostijo, dolina dela tudi brez WebGL2.
+
+### Krog 3: svetloba, sence, drobni detajli (27. 12. 2026, veja `proge/killar-videz3-2712`)
+
+Oddano na veji `proge/killar-videz3b-2712`. Spremenjen je samo `js/world-killar.js`. Novega vira ni: senčenje in luže sledijo legi dreves, skal in reliefu ceste, ki so že v progi. Slike (levo prej, desno potem): veja `slike/killar-2712`.
+
+- **Iglavci** (`klTier`): konice vej so svetlejše, zareze med njimi temnejše, notranjost pod naslednjim nadstropjem temna, spodnja nadstropja bolj v senci; krošnja je obla, prej iz ravnih ploskev. Barvni ton je isti, oglišč je enako.
+- **Senca ob vznožju** (`klS`): tla pod drevesi in ob velikih skalah so temnejša (barva tal, brez dodatnega risanja). Na SREDNJI in VISOKI je do 34 m od osi ceste še mehka temna lisa pod vsakim drevesom, grmom in skalo; na NIZKI je ni, ker je vzela 7–10 % časa sličice. Temnejši je tudi pregib, kjer se pobočje dvigne od ceste. Pozimi teh senc ni: barva tal določa, kje leži sneg, lise pa so bile na snegu videti umazane.
+- **Drobir**: majhne plošče skrilavca ob skalah in deblih do 22 m od ceste (samo SREDNJA in VISOKA).
+- **Dež** (`klPuddles`, `dyn.wet`): luže na najnižjih mestih reliefa ceste, najmanj 11 m narazen, nobene na mostu in pozimi; cesta se blešči, tla so temnejša. Luže so samo za oko, oprijem jih ne pozna.
+
+Izmerjeno proti osnovi kroga 3 na stari veji, pred popravkom NIZKE (isti računalnik, programsko risanje, avto pri miru; mediana dveh meritev, ms pri 500 / 1470 / 2680 / 4095 m):
+
+| | prej | potem |
+|---|---|---|
+| NIZKA, suho | 262 / 264 / 165 / 207 | 277 / 256 / 162 / 189 |
+| NIZKA, klici risanja | 125–129 / 100 / 105 / 81–83 | 127–129 / 100 / 105 / 81 |
+| NIZKA, dež, oglišča (tisoč) | 314 / 329 / 211 / 226 | 322 / 337 / 218 / 233 |
+| VISOKA, suho (ena meritev) | 407 / 466 / 578 / 427 | 413 / 455 / 592 / 442 |
+
+Razlike so v mejah raztrosa med meritvami (posamezna do 20 %). Pomnilnik po trikratni menjavi Killar in Jezero je stalen (NIZKA 128 oblik in 47 tekstur, SREDNJA 144 in 47).
+
+**NIZKA proti `main`** (28. 12., veja `proge/killar-videz3b-2712`; `main` ace60463). Prva oddaja kroga 3 je bila na NIZKI v dežju do 45 % počasnejša od `main`. Vzrok so bila tla: senčnik je na vsaki piki najprej izračunal skupni vzorec zrn (do pet branj teksture) in ga nato izničil s svojim. Na NIZKI se skupni vzorec zdaj sploh ne bere; slika je ista. Del prihranka gre za gozd v dolini (krošnje imajo globino in senčno stran, prej ploski listi z nazobčanimi robovi) in za luže z enako obliko kot na VISOKI (na vseh ravneh so tudi temnejše). SREDNJA in VISOKA sta razen barve luž enaki. Mediana dveh izmeničnih meritev, 844 × 390, ena stran naenkrat, avto pri miru, ms pri 500 / 1000 / 1470 / 2680 / 3300 / 4095 m:
+
+| | `main` | veja | razlika |
+|---|---|---|---|
+| suho | 182 / 153 / 166 / 101 / 155 / 114 | 135 / 136 / 132 / 96 / 121 / 99 | −26 / −11 / −20 / −5 / −22 / −13 % |
+| dež | 172 / 149 / 188 / 110 / 148 / 117 | 134 / 145 / 145 / 99 / 130 / 112 | −22 / −2 / −23 / −10 / −12 / −4 % |
