@@ -152,8 +152,11 @@
       const a = R[0], b = R[R.length - 1], d = nm([b[0] - a[0], b[1] - a[1], b[2] - a[2]]), s = nm(X(d, Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])), w = X(d, s), u0 = smooth ? 0.51 : 0.01; let pr = null;
       R.forEach(([px, py, pz, r, col], k) => { const row = [];
         for (let j = 0; j <= n; j++) { const an = j / n * TAU, ca = Math.cos(an), sa = Math.sin(an), e = [s[0] * ca + w[0] * sa, s[1] * ca + w[1] * sa, s[2] * ca + w[2] * sa]; row.push(pt([px + e[0] * r, py + e[1] * r, pz + e[2] * r], e, col, u0 + j / n * 0.48, lerp(v0, v1, k / (R.length - 1)))); }
-        if (pr) for (let j = 0; j < n; j++) { const f = [pr[j], row[j], pr[j + 1], pr[j + 1], row[j], row[j + 1]]; I.push(...f); if (SH && sh) SH.push(...f); }
+        if (pr) for (let j = 0; j < n; j++) { const f = [pr[j], row[j], pr[j + 1], pr[j + 1], row[j], row[j + 1]]; I.push(...f); }
         pr = row; });
+      if (SH && sh) {   // (its shadow: three sides from end to end)
+        const h = [a, b].map((g) => [0, 1, 2].map((j) => { const e = up3(s, Math.cos(j * TAU / 3), w, Math.sin(j * TAU / 3)); return pt([g[0] + e[0] * g[3], g[1] + e[1] * g[3], g[2] + e[2] * g[3]], e, [0.5, 0.5, 0.5], 0.75, 0.75); }));
+        for (let j = 0; j < 3; j++) { const i = (j + 1) % 3; SH.push(h[0][j], h[1][j], h[0][i], h[0][i], h[1][j], h[1][i]); } }
     };
     const mid = sp === 2 ? 0.5 : 0.76, low = sp === 2 ? 0.15 : 0.55, up3 = (a, k, b, l) => [a[0] * k + b[0] * l, a[1] * k + b[1] * l, a[2] * k + b[2] * l];
     const rim = (c) => { const r = Math.max(c[0], c[1] * 0.96); return [r, Math.min(c[1], r * 1.07), Math.min(c[2], c[1] * 0.9)]; };   // the same leaf, a touch drier
@@ -164,10 +167,11 @@
         const cr = Math.hypot(p[0], p[2]) < (sp === 2 ? 0.27 : 0.21) && p[1] > low + 0.05 && p[1] < 0.95 ? col : rim(col);   // (a phone's shadow, world.js treeShadow, is one solid lump over the vertices that are clearly green: only the thick of the crown, not the loose tips)
         return pt(p, nm([p[0], (p[1] - mid) * 0.9 + 0.2, p[2]]), [cr[0] * k, cr[1] * k, cr[2] * k], (top ? 0.75 : 0.25) + i * fl * 0.243, 0.25 - j * 0.243); });
       for (let k = 2; k < id.length; k++) I.push(id[0], id[k - 1], id[k]);
-      if (SH && nc++ % 3 === 0) {   // the shadow of this card and the two after it: a solid jagged sprig round its middle, a fifth wider
-        const a0 = nc * 2.4, h = []; for (let k = 0; k < 8; k++) { const a = a0 + k * 0.95, w = k ? (k % 2 ? 0.94 : 0.55) * 1.2 : 0, i = Math.cos(a) * w * hw, j = Math.sin(a) * w * hh;
+      if (SH) for (let m = 0, M = far ? 1 : sp === 2 ? 2 : 3; m < M; m++) {   // the shadow: small solid bunches of leaves strewn over the card, each a pointed three-corner of its own, with the sun between them
+        const a0 = nc++ * 2.39996, d = Math.sqrt((m + 0.5) / M) * 0.78, u = Math.cos(a0) * d, v = Math.sin(a0) * d, z = (far ? 0.62 : sp === 2 ? 0.5 : 0.4) * (0.75 + (nc * 0.618 % 1) * 0.5), h = [];
+        for (let k = 0; k < 3; k++) { const a = a0 * 1.7 + k * TAU / 3 + ((nc * 7 + k * 5) % 4) * 0.13, w = z * (k ? 1.05 : 1.4), i = (u + Math.cos(a) * w) * hw, j = (v + Math.sin(a) * w) * hh;
           h.push(pt([c[0] + ax[0] * i + ay[0] * j, c[1] + ax[1] * i + ay[1] * j, c[2] + ax[2] * i + ay[2] * j], [0, 1, 0], [0.5, 0.5, 0.5], 0.5, 0.75)); }
-        for (let k = 2; k < 8; k++) SH.push(h[0], h[k - 1], h[k]); }
+        SH.push(...h); }
     };
     const clump = (c, r, h, nH, nT, col) => {   // nH hanging cards round the middle, nT nearly flat ones on top
       const a0 = q() * TAU;
@@ -200,12 +204,12 @@
   const btGumGeo = (kind) => btDrevoGeo(kind % 2 ? 2 : 0, kind > 1);
   function btDrevesa(root, tex) {   // the planted trees in their picture (the builder plants them in plain colours). Above NIZKA their shadow is of its own few solid
     // triangles, later in the same index (the leaves' picture with its alpha test in the shadow map cost more than the rest of the picture): the shadow map is drawn
-    // first in every frame and finds that part set, the picture takes its own part just for its own drawing. The leaves take an even part of the shade instead of
-    // asking the shadow map in every point; the trunks and all that stands under the trees are shaded as ever
+    // first in every frame and finds that part set, the picture takes its own part just for its own drawing. The leaves take their shade from their
+    // place in the crown (the lit top, the dim inside and underside: their vertex colour) instead of asking the shadow map in every point; the trunks and all that stands under the trees are shaded as ever
     const mat = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, alphaTest: LIST, side: THREE.DoubleSide }), dep = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
     mat.onBeforeCompile = (sh) => {   // a card is lit the same from both sides: by the crown's round shape, not by its own plane, and some of the sun comes through the leaves
       sh.fragmentShader = sh.fragmentShader.replace(/\(\s*gl_FrontFacing\s*\)\s*\?\s*vLightFront\s*:\s*vLightBack/g, '( vUv.y < 0.5 ) ? vLightFront * 0.9 + vLightBack * 0.42 : vLightFront').replace(/\(\s*gl_FrontFacing\s*\)\s*\?\s*vIndirectFront\s*:\s*vIndirectBack/g, '( ( vUv.y < 0.5 ) ? vIndirectFront * 1.4 : vIndirectFront )');
-      sh.fragmentShader = sh.fragmentShader.replace('* getShadowMask();', '* ( vUv.y < 0.5 ? 0.8 : getShadowMask() );'); };
+      sh.fragmentShader = sh.fragmentShader.replace('* getShadowMask();', '* ( vUv.y < 0.5 ? mix( 0.5, 1.12, smoothstep( 0.42, 0.78, vColor.g ) ) : getShadowMask() );'); };
     let n = 0; root.traverse((o) => { if (!o.isInstancedMesh || !o.geometry.attributes.uv || !o.geometry.attributes.uv.bt) return; o.material = mat; if (o.castShadow) o.customDepthMaterial = dep; n++;
       const g = o.geometry, D = g.attributes.uv.bt; if (D === 1) return;
       const senca = () => g.setDrawRange(D, g.index.count - D); senca(); o.onBeforeRender = () => g.setDrawRange(0, D); o.onAfterRender = senca; });

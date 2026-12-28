@@ -414,7 +414,7 @@
     const noise = (nx, ny) => { const g = Float32Array.from({ length: nx * (ny + 1) }, () => R() * 2 - 1);
       return (x, y) => { const a = x / W * nx, b = y / H * ny, i = Math.floor(a), j = Math.min(ny - 1, Math.floor(b)), p = a - i, q = b - j, s = p * p * (3 - 2 * p), t = q * q * (3 - 2 * q), k = (i + 1) % nx;
         return lerp(lerp(g[i + j * nx], g[k + j * nx], s), lerp(g[i + (j + 1) * nx], g[k + (j + 1) * nx], s), t); }; };
-    const n1 = noise(11, 8), n2 = noise(52, 20), n3 = noise(210, 64), tint = [0, 1, 2].map(() => (R() - 0.5) * 0.07);
+    const n1 = noise(11, 8), n2 = noise(52, 20), n3 = noise(210, 64), tint = [0, 1, 2].map(() => (R() - 0.5) * 0.11);
     for (const [r0, h, face, marks] of ROWS) {
       const sk = new Float32Array(W), sl = new Float32Array(W).fill(1);   // water streaks from the top: how dark, how long (m)
       if (face) for (let k = 0; k < 44; k++) { const x0 = R() * W, w = 2 + R() * 9, d = 0.04 + R() * R() * 0.17, l = 0.25 + R() * 0.8; for (let x = Math.floor(-w); x <= w; x++) { const i = (Math.floor(x0 + x) + W) % W, e = d * (1 - Math.abs(x) / (w + 1)); if (e > sk[i]) { sk[i] = e; sl[i] = l; } } }
@@ -422,7 +422,10 @@
         const i = x + (r0 + r) * W, pan = Math.floor(x / W * 3), jo = Math.abs(((x / W * 3 + 0.5) % 1) - 0.5) * W / 3, a = n2(x, r0 + r);
         let b = (face ? 0.605 : 0.64) + 0.045 * n1(x, r0 + r) + 0.035 * a + 0.03 * n3(x, r0 + r) + 0.03 * (R() - 0.5) + tint[pan];
         if (face) { b -= sk[x] * clamp(1 - (TOP - y) / sl[x], 0, 1); if (y > TOP - 0.03) b += 0.04; Z[i] = sstep(0.24, -0.04, y + 0.07 * a) * 0.75; }   // (Z: earth washed up at the foot)
-        else if (a > 0.35) b -= 0.09 * sstep(0.35, 0.8, a);   // (lichen on the top)
+        else { const e = r / (h - 1), m = n1(x, r0 + r * 3);   // the top, the most of a wall a driver sees: its front edge worn pale, dirt and algae towards the back where the rain stands, lichen in dark spots and pale rings
+          b += 0.075 * sstep(0.2, 0, e + 0.12 * a) - 0.13 * sstep(0.45, 1, e + 0.35 * m) - 0.07 * sstep(0, 0.7, m);
+          if (a > 0.3) b -= 0.15 * sstep(0.3, 0.65, a); else if (a < -0.45) b += 0.06 * sstep(-0.45, -0.7, a);
+          Z[i] = 0.4 * sstep(0.6, 1.1, e + 0.4 * m); }
         L[i] = b * (jo < 1.1 ? 0.5 : jo < 2.4 ? 0.84 : 1);
       } }
       for (let k = 0; k < marks; k++) {   // a tyre's mark: long, nearly level, streaked, fading at both ends
