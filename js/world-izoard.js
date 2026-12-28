@@ -360,6 +360,7 @@
       out.root.traverse((m) => { const g = m.isMesh && m.material; if (g && !done.has(g) && g.isMeshLambertMaterial && g.vertexColors && !g.transparent && g.map && g.map === grit) { ground(g, U, 'izVerge', false, LO); done.add(g); } });
       if (out.stats) out.stats.izTla = done.size;
     }
+    ROCK = null;   // (the build is over: its materials and out.ownTex hold the picture, so it goes with this world)
     if (FAR && CASSE && API.T && API.T.def.farDem) { const s = casse(FAR, API.T, API.VR.D.base, opts && opts.tier === 0); if (out.stats) Object.assign(out.stats, { casseVerts: s.verts, casseNeedles: s.needles }); }
     return out;
   };
