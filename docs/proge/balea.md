@@ -157,8 +157,9 @@ Vse v `js/world-balea.js`; oblika sveta, cesta in barve palete so iste, nobenega
   materialom, ki snov prebere iz barve palete in naklona: pločevina s stoječimi zgibi in nekaj rje, lesene deske, omet z vremenskimi lisami,
   beton s sledmi opaža, zid iz skrilavca v neravnih vrstah, steklo z nebom. Podrobnost ugasne, ko bi bila drobnejša od slikovne pike
   (na NIZKA in SREDNJA prej, tam se slika bere enkrat). Snov si zapomni vsako oglišče ob gradnji, ker zima barve prebarva; pozimi je na strehah sneg. Snovi stavb so splošne (kot v krogu 1), ne po posamezni stavbi.
-- **Vrstni red risanja**: stavbe in skale se narišejo pred tlemi, da se trava, ki jo zid zakrije, ne računa zaman. Ob
-  postaji pri 3468 m (SREDNJA) je bil krog 4 21 % počasnejši od `main`, zdaj 11–12 %; drugod je razlika od −7 do +11 %.
+- **Vrstni red risanja**: stavbe in skale se narišejo pred tlemi, da se trava, ki jo zid zakrije, ne računa zaman.
+- **Čas risanja** (7 mest, suho in dež, mediana izmeničnih zagonov, proti `main`): NIZKA od −6 do +6 %, SREDNJA od −5 do +6 %, VISOKA od −3 do +5 %.
+  Najpočasneje je ob postaji pri 3468 m; tam je bil krog 4 na SREDNJA 21 % počasnejši.
 - Meglice in stezice živine so nespremenjene; odločitev je uporabnikova.
 - **Za krog 7**: temni trikotnik desno za ograjo pri 3532 m (na `main` 2100 m) ni luknja. Tam cesta na mostu prečka grapo, dno je 4,7 m pod
   njo (3540–3550 m) in v senci mostu. Svetlost v senci je 29 od 255 (na `main` 51), brez senčenja reliefa (`shade()`) bi bila 38. Popravek
