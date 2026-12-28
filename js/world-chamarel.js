@@ -331,15 +331,25 @@
     const tex = leafTex(), had = (m) => m.isInstancedMesh && m.instanceColor && m.geometry.attributes.uv && m.material.isMeshLambertMaterial && !m.material.map && m.material.vertexColors; out.ownTex.push(tex); st.leaves = 0;
     API.ownRnd(() => {
       const mat = API.ouCutMat(new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, alphaTest: CUT, side: THREE.DoubleSide }), out.dyn.ouCut), cut = mat.onBeforeCompile;
-      mat.onBeforeCompile = (sh, r) => { cut.call(mat, sh, r); sh.fragmentShader = bothLit(sh.fragmentShader).replace('#include <map_fragment>', crisp); }; mat.customProgramCacheKey = () => 'ouCutLeaf';
+      mat.onBeforeCompile = (sh, r) => { cut.call(mat, sh, r); sh.fragmentShader = bothLit(sh.fragmentShader).replace('#include <map_fragment>', crisp); if (!LOD.tier) { oneTap(sh); cutByVertex(sh); } }; mat.customProgramCacheKey = () => LOD.tier ? 'ouCutLeaf' : 'ouCutLeafLo';
       const dep = LOD.tier ? new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: CUT }) : null;
       // NIZKA: a crown's leaves only from their outer side (the inner ones lie behind them); a palm's fronds and the traveller's tree's blades stay seen from both
-      const out1 = LOD.tier ? mat : Object.assign(API.ouCutMat(new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, alphaTest: CUT, side: THREE.FrontSide, shadowSide: THREE.DoubleSide }), out.dyn.ouCut), { onBeforeCompile: mat.onBeforeCompile, customProgramCacheKey: () => 'ouCutLeafOut' });
+      const out1 = LOD.tier ? mat : Object.assign(API.ouCutMat(new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, alphaTest: CUT, side: THREE.FrontSide, shadowSide: THREE.DoubleSide }), out.dyn.ouCut), { onBeforeCompile: mat.onBeforeCompile, customProgramCacheKey: () => 'ouCutLeafOutLo' });
       const blade = (g) => { const u = g.attributes.uv; for (let k = 0; k < u.count; k++) if (u.getY(k) < CELL.F[3] && u.getX(k) > CELL.F[0] && u.getX(k) < CELL.V[2]) return true; return false; };
       root.traverse((m) => { if (had(m)) { m.material = out1 === mat || blade(m.geometry) ? mat : out1; if (dep) m.customDepthMaterial = dep; st.leaves += m.count; } });
     });
   }
   const crisp = 'vec4 texelColor = texture2D( map, vUv, -0.7 );\ndiffuseColor *= texelColor;';   // (the leaves read from a finer copy of the picture than the distance asks for: single leaves instead of a blur)
+  // NIZKA, on leaves and tufts (many small pieces drawn over each other): the shadow read once instead of over its soft edge, which a leaf is too small to show …
+  const oneTap = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <shadowmask_pars_fragment>', '#ifdef USE_SHADOWMAP\nfloat caTap( sampler2D m, vec2 s, float b, float r, vec4 c ) { c.xyz /= c.w; return c.z + b > 1.0 || any( greaterThan( abs( c.xy - 0.5 ), vec2( 0.5 ) ) ) ? 1.0 : step( c.z + b, unpackRGBAToDepth( texture2D( m, c.xy ) ) ); }\n#define getShadow caTap\n#endif\n#include <shadowmask_pars_fragment>'); };
+  // … and how far a leaf before the car fades (ouCutMat's cone) worked out at its corners, not in every pixel
+  const cutByVertex = (sh) => {
+    const a = sh.fragmentShader.indexOf('  vec3 ouD = '), b = sh.fragmentShader.indexOf('  vec2 ouQ = '), v = '#include <common>\nvarying vec3 vOuW;', end = 'vOuW = ( modelMatrix * ouW ).xyz;';
+    if (a < 0 || b < a || !sh.vertexShader.includes(v) || !sh.vertexShader.includes(end)) return;   // (the shared material changed: as it is there)
+    const fade = sh.fragmentShader.slice(a, b);
+    sh.fragmentShader = (sh.fragmentShader.slice(0, a) + sh.fragmentShader.slice(b)).replace('varying vec3 vOuW;', 'varying float vCaF;').replace('if ( ouF * 0.9 >', 'if ( vCaF * 0.9 >');
+    sh.vertexShader = sh.vertexShader.replace(v, '#include <common>\nuniform vec3 ouCam;\nuniform vec3 ouCar;\nvarying float vCaF;').replace(end, 'vec3 vOuW = ( modelMatrix * ouW ).xyz;\n' + fade + '  vCaF = ouF;');
+  };
   const bothLit = (s) => s.replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront').replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront');
   let PP = null;   // (the build under way: the shared builder's P, its noise)
   LOOK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
@@ -385,19 +395,18 @@
     }
     for (let j = 0, k = 0; j < S; j++) for (let i = 0; i < S; i++, k += 4) { D[k + 3] = 255 * (0.6 * wide(i / S, j / S) + 0.4 * fine(i / S, j / S)); for (let c = 0; c < 3; c++) sum[c] += D[k + c]; }
     turfM = sum.map(v => v / (S * S * 255));
-    return API.ownRnd(() => { const t = turfT = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = LOD.tier ? 4 : 1; t.needsUpdate = true; return t; });
+    return API.ownRnd(() => { const t = turfT = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = LOD.tier ? THREE.LinearMipmapLinearFilter : THREE.LinearMipmapNearestFilter; t.generateMipmaps = true; t.anisotropy = LOD.tier ? 4 : 1; t.needsUpdate = true; return t; });
   }
   /* the turf laid on the verge and on the ground, by the place on the map (vUv: x / 10, -z / 10; the same on both, no seam between them). Grass is what the ground's own
      colours make green; bare earth, gravel and rock keep the grit's picture. Two sizes of it, turned to each other, change over in patches a few metres wide */
+  const LITE = ['#include <project_vertex>', '{ vec2 caP = uv * 10.0; float caA = caP.x * 0.31 + 1.7 * sin( caP.y * 0.17 ), caB = caP.y * 0.37 + 1.3 * sin( caP.x * 0.21 ); vCaT = vec2( 0.5 + 0.21 * ( sin( caA ) + sin( caB ) ), 0.6 * smoothstep( 70.0, 210.0, - mvPosition.z ) ); }'].join('\n');
   function turf(root, out, tMat, st) {
     const tex = turfTex(), grit = API.vrGritTex(), U = { value: tex }, d = grit.image.getContext('2d').getImageData(0, 0, grit.image.width, grit.image.height).data, k = 10 / TURF, f = (v) => v.toFixed(4); let g = 0; for (let i = 0; i < d.length; i += 4) g += d[i]; g /= d.length / 4 * 255; out.ownTex.push(tex);
-    const lite = LOD.tier === 0, part = (lite ? ['vec2 caQ = vec2( 0.83 * vUv.x - 0.56 * vUv.y, 0.56 * vUv.x + 0.83 * vUv.y );',   // (NIZKA: two reads for four, one size of the turf, its own alpha for the small patches; caD: far off its repeat fades)
-      'vec4 caG4 = texture2D( caTurf, vUv * ' + f(k) + ', -0.6 ); float caM = texture2D( caTurf, caQ * 0.41 ).a, caF = 0.45 * caG4.a + 0.55 * caM, caW = smoothstep( -0.03, 0.05, vColor.g - vColor.r );',
-      'vec3 caG = caG4.rgb * vec3( ' + turfM.map(v => f(g / v)).join(', ') + ' );',
-      '#if __VERSION__ >= 300\nfloat caD = 0.6 * smoothstep( 0.02, 0.1, fwidth( vUv.x ) + fwidth( vUv.y ) ); caG = mix( caG, vec3( ' + f(g) + ' ), caD ); caF = mix( caF, 0.5, caD );\n#endif'] : ['vec2 caQ = vec2( 0.83 * vUv.x - 0.56 * vUv.y, 0.56 * vUv.x + 0.83 * vUv.y );',
+    const lite = LOD.tier === 0, part = (lite ? ['vec4 caG4 = texture2D( caTurf, vUv * ' + f(k) + ', -0.3 ); float caM = vCaT.x, caF = 0.45 * caG4.a + 0.55 * caM, caW = smoothstep( -0.03, 0.05, vColor.g - vColor.r );',   // (NIZKA: one read for four; the wide patches and how far off it is, where its repeat fades, by the vertices: LITE)
+      'vec3 caG = mix( caG4.rgb * vec3( ' + turfM.map(v => f(g / v)).join(', ') + ' ), vec3( ' + f(g) + ' ), vCaT.y );'] : ['vec2 caQ = vec2( 0.83 * vUv.x - 0.56 * vUv.y, 0.56 * vUv.x + 0.83 * vUv.y );',
       'float caM = texture2D( caTurf, caQ * 0.41 ).a, caF = texture2D( caTurf, caQ * 1.3 + 0.2 ).a, caW = smoothstep( -0.03, 0.05, vColor.g - vColor.r );',
       'vec3 caG = mix( texture2D( caTurf, vUv * ' + f(k) + ', -0.6 ).rgb, texture2D( caTurf, caQ * ' + f(k * 0.72) + ' + 0.37, -0.6 ).rgb, smoothstep( 0.42, 0.58, caM ) ) * vec3( ' + turfM.map(v => f(g / v)).join(', ') + ' );']).concat('caG *= ( 0.8 + 0.4 * caF ) * mix( vec3( 1.04, 1.0, 0.86 ), vec3( 0.93, 1.0, 0.99 ), caM );').join('\n');
-    const lay = (m, name, fn) => { const was = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (sh, r) => { was.call(m, sh, r); sh.uniforms.caTurf = U; sh.fragmentShader = fn(sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D caTurf;')); }; m.customProgramCacheKey = () => name + key; m.needsUpdate = true; };
+    const lay = (m, name, fn) => { const was = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (sh, r) => { was.call(m, sh, r); sh.uniforms.caTurf = U; sh.fragmentShader = fn(sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D caTurf;' + (lite ? '\nvarying vec2 vCaT;' : ''))); if (lite) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vCaT;').replace('#include <project_vertex>', LITE); }; m.customProgramCacheKey = () => name + key; m.needsUpdate = true; };
     const seen = new Set(); root.traverse((o) => { const m = o.material; if (o.isMesh && m && m.isMeshLambertMaterial && m.map === grit) seen.add(m); }); st.turf = seen.size;
     const cliff = new Map();   // where the verge breaks off steeply it is the cut's own rock, not grass: those triangles are drawn with the ground's material, a mesh for every 150 m
     root.traverse((o) => {
@@ -415,7 +424,7 @@
       const o = new THREE.Mesh(b, tMat); o.receiveShadow = true; o.matrixAutoUpdate = false; root.add(o); st.cliff = (st.cliff || 0) + L.length;
     });
     seen.forEach((m) => lay(m, lite ? 'caTurfLo|' : 'caTurf|', (s) => s.replace('#include <map_fragment>', part + '\ndiffuseColor.rgb *= ' + (lite ? 'caW > 0.99 ? caG : ' : '') + 'mix( texture2D( map, vUv ).rgb, caG, caW );')));
-    lay(tMat, lite ? 'caTurfGroundLo|' : 'caTurfGround|', (s) => s.replace('#include <color_fragment>', '#include <color_fragment>\n' + part + '\ncaW *= ( 1.0 - pkSc ) * ( 1.0 - smoothstep( 0.08, 0.45, pkSt ) );\ndiffuseColor.rgb *= mix( vec3( 1.0 ), caG / max( pkG, 0.25 ), caW ); pkE *= 1.0 - caW;'));
+    lay(tMat, lite ? 'caTurfGroundLo|' : 'caTurfGround|', (s) => lite ? s.replace('#include <color_fragment>', '#include <color_fragment>\n' + part + '\ncaW *= ( 1.0 - pkSc ) * ( 1.0 - smoothstep( 0.08, 0.45, pkSt ) );\ndiffuseColor.rgb *= mix( vec3( ' + f(g) + ' ), caG, 0.45 + 0.55 * caW );') : s.replace('#include <color_fragment>', '#include <color_fragment>\n' + part + '\ncaW *= ( 1.0 - pkSc ) * ( 1.0 - smoothstep( 0.08, 0.45, pkSt ) );\ndiffuseColor.rgb *= mix( vec3( 1.0 ), caG / max( pkG, 0.25 ), caW ); pkE *= 1.0 - caW;'));
     if (lite) root.traverse((o) => { if (o.isMesh && (o.material === tMat || seen.has(o.material)) && !o.renderOrder) o.renderOrder = 1; });   // (NIZKA: the ground after the trees, the houses and the cars on it: what they hide is not coloured first)
   }
 
@@ -459,7 +468,7 @@
   function verges(root, out, matV, excluded, vergeAt, st) {
     const dens = Math.min(1, LOD.dens != null ? LOD.dens : 1), lo = LOD.tier === 0, R = rng(LOOK.seed + 1301), G = caGround, w = T.w;
     const mat = API.tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), wind = mat.onBeforeCompile; mat.map = fringeTex(); mat.alphaTest = CUT; out.ownTex.push(mat.map);   // (the tufts cut out of the leaves' picture)
-    mat.onBeforeCompile = (sh) => { wind(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', crisp); }; mat.customProgramCacheKey = () => 'tuftWindLeaf';
+    mat.onBeforeCompile = (sh) => { wind(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', crisp); if (lo) oneTap(sh); }; mat.customProgramCacheKey = () => lo ? 'tuftWindLeafLo' : 'tuftWindLeaf';
     const tg = new IChunks(grassGeo(lo), mat, 160), tb = new IChunks(bushGeo(), matV, 160), mouths = out.cestaRob || [], step = 0.72 / Math.sqrt(dens);
     const tint = () => { const a = R(), b = R(), k = 0.86 + b * 0.18, d = a * a * a; return [k * (1 + 0.17 * d), k * 1.02, k * (0.97 - 0.2 * d)]; };   // (from green to straw)
     for (let s = 14; s < T.len - 14; s += step) {
@@ -689,7 +698,7 @@
   };
   const picture = (W, H, f) => {
     const D = new Uint8Array(W * H * 4), c = [0, 0, 0, 1]; for (let j = 0, k = 0; j < H; j++) for (let i = 0; i < W; i++, k += 4) { f((i + 0.5) / W, (j + 0.5) / H, c); D[k] = clamp(c[0], 0, 1) * 255; D[k + 1] = clamp(Math.min(c[0], c[1]), 0, 1) * 255; D[k + 2] = clamp(c[2], 0, 1) * 255; D[k + 3] = clamp(c[3], 0, 1) * 255; }
-    return API.ownRnd(() => { const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = LOD.tier ? 4 : 1; t.needsUpdate = true; return t; });
+    return API.ownRnd(() => { const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.magFilter = THREE.LinearFilter; t.minFilter = LOD.tier ? THREE.LinearMipmapLinearFilter : THREE.LinearMipmapNearestFilter; t.anisotropy = LOD.tier ? 4 : 1; t.needsUpdate = true; return t; });
   };
   const ramp = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, share = (seed, n) => { const r = rng(seed), L = []; for (let k = 0; k < n; k++) L.push(r()); return L; };
   // a height over a seamless picture of S x S points lit once and for all from above and a little from the left: L = the light on each point (1 = a plane face), O = how deep it
@@ -782,7 +791,8 @@
   const ROCK = 7;   // m
   // NIZKA's grit under them: the shared ground reads its small picture four to six times (a second size of it, from two sides on the steep, the sun on the pebbles); the turf and
   // the rock lie over nearly all of that here, so one read. Where the shared shader is no longer as it was, it stays whole
-  const gritLite = (s) => s.replace(/float pkG = pkT\.r \*[^;]*;\s*if \( pkSt > 0\.01 \) \{[\s\S]*?\n  \}\n/, 'float pkG = pkT.r;\n').replace(/\n\s*pkE = \( pkT\.g[^;]*;/, '');
+  const gritLite = (s) => s.replace(/float pkG = pkT\.r \*[^;]*;\s*if \( pkSt > 0\.01 \) \{[\s\S]*?\n  \}\n/, '').replace(/\n\s*pkE = \( pkT\.g[^;]*;/, '')
+    .replace(/vec4 pkT = texture2D\( map, vUv \);/, '').replace(/pkW = smoothstep\([^;]*;/, 'pkW = 0.0;').replace(/\n\s*diffuseColor\.rgb \*= mix\( mix\( pkG[^;]*;/, '').replace(/\n\s*if \( pkW > 0\.0 \) \{[\s\S]*?\n  \}/, '');   // (no snow here; the grain of bare earth from the turf's picture: turf())
   // NIZKA's rock: the same pictures laid on in the same places, but a single read, from the side (or from above) the face looks to most, and no second read for
   // the sun on its relief (the picture has its own light); a cut's columns, the mat and the ledges' earth as in the full one
   const rockLite = (k, y) => ['#include <color_fragment>',
@@ -846,7 +856,7 @@
         '  caC = mix( caC, caO, 0.9 * step( 1.0, vSteep ) * smoothstep( 0.5, 0.74, caN.y + ( caV - 0.5 ) * 0.7 ) );',
         '  if ( vCaL.y > 0.75 ) caC = texture2D( caMat, vec2( vCaL.x, vPkY * 1.15 ) / ' + MESH.toFixed(1) + ', -0.6 ).rgb * 1.7;',
         '  diffuseColor.rgb = mix( diffuseColor.rgb, caC * 0.82, caK );',
-        '}']).join('\n')).replace('#include <aomap_fragment>', '#include <aomap_fragment>\nfloat caS = smoothstep( 0.0, 1.0, reflectedLight.directDiffuse.g / max( reflectedLight.indirectDiffuse.g, 0.001 ) ); reflectedLight.indirectDiffuse += directionalLights[ 0 ].color * max( 0.0, ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).y ) * vec3( 0.47, 0.43, 0.41 ) * ( 1.0 - 0.5 * caS ) * caK * diffuseColor.rgb;');   // (a face in the shade still has the sunlit ground before it, which throws light back; less of it under rain clouds, hardly any from the low evening sun)
+        '}']).join('\n')).replace('#include <aomap_fragment>', '#include <aomap_fragment>\n' + (lite ? 'if ( caK > 0.0 ) {\n' : '') + 'float caS = smoothstep( 0.0, 1.0, reflectedLight.directDiffuse.g / max( reflectedLight.indirectDiffuse.g, 0.001 ) ); reflectedLight.indirectDiffuse += directionalLights[ 0 ].color * max( 0.0, ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).y ) * vec3( 0.47, 0.43, 0.41 ) * ( 1.0 - 0.5 * caS ) * caK * diffuseColor.rgb;' + (lite ? '\n}' : ''));   // (a face in the shade still has the sunlit ground before it, which throws light back; less of it under rain clouds, hardly any from the low evening sun)
     };
     tMat.customProgramCacheKey = () => lite ? 'pkGroundRockLo' : 'pkGroundRock'; return n;
   }
@@ -1256,7 +1266,7 @@
     footway(root, out, vergeAt, st);
     st.dan = danLevel(); if (st.dan) raceDay(scen, out, CR, excluded, st.dan, st);
     foliage(root, out, st); st.walls = rocks(root, out, tMat); turf(root, out, tMat, st); farLod(root, out, st);
-    for (const t of [turfT, paveT, rockT, gabionT, colT, matT]) if (t && t.anisotropy !== (LOD.tier ? 4 : 1)) { t.anisotropy = LOD.tier ? 4 : 1; t.needsUpdate = true; }   // (the pictures are kept from track to track: as the graphics are now, not as when drawn)
+    for (const t of [turfT, paveT, rockT, gabionT, colT, matT]) if (t && t.anisotropy !== (LOD.tier ? 4 : 1)) { t.anisotropy = LOD.tier ? 4 : 1; t.minFilter = LOD.tier ? THREE.LinearMipmapLinearFilter : THREE.LinearMipmapNearestFilter; t.needsUpdate = true; }   // (the pictures are kept from track to track: as the graphics are now, not as when drawn)
     out.chamarel = st;   // (what was built: the tests)
   };
 
