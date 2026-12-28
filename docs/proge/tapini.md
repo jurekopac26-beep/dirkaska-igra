@@ -95,7 +95,7 @@ Povzetek dela z veje `zbirna/788-majhni-10-2512` (commiti `433dcc190`, `8271ccb3
 - **Breg B** (odločitev uporabnika 24. 12. 2026): breg se začne ob robu ceste in se enakomerno dviga do pravega terena; prej je bila ob cesti ravna polica, za njo skoraj navpičen breg. Višinski model GLO-30 (celica 30 m) vkop zgladi, zato resnične oblike ne pove.
 - **Senčni pasovi**: stične sence so strm teren jemale za zid in ob njem risale temen pas z ostrim robom; pasov na naklonu nad 0,9 ni več (`brezPolic()`, tu 155).
 - **Noge dreves**: drevesa z oporniki so na nižji strani pobočja visela (1621 od 4006 za več kot 0,3 m, največ 5,0 m); noga gre zdaj do najnižjih tal pod robom korenin (`foot()`).
-- **Startno zavetje** stoji desno, 66 m za startom, ker levo ni več ravnih tal; drugo je levo pred ciljem. **Redar** s 434 m je na 426 m, da je s ceste viden.
+- **Startno zavetje** stoji desno, 66 m za startom, ker levo ni več ravnih tal; drugo je levo pred ciljem. **Redar** s 434 m je na 426 m (viden šele od 28. 12., glej krog 7).
 - **Gledalcev je manj**, tu 54 namesto 67 (na tisti veji levo na startu 6 namesto 108): graditelj na naklon nad 0,55 ne postavlja ljudi.
 - **Rastje na strminah** (levo 0–460 m, desno 80–460 m, tla strmejša od 1,2) je zdaj del `podrast()`.
 - **Ni preneseno**: `trees.foot` in `vergeCut` v `js/world-gore.js` (na `main` ju ni in ta veja ju ne rabi), spremembe `js/world-vrsic.js` in `js/data/ograje.js`, golden in slike.
@@ -302,6 +302,64 @@ Samo narisano, v `js/world-tapini.js`; trasa, višine, širine, fizika in trki s
 NIZKA suho, klici in tisoč oglišč: 60 m 147 → 159, 600 → 677; 150 m 149 → 150, 589 → 571; 430 m 144 → 149, 594 → 565; 700 m 131 → 136, 502 → 539. SREDNJA suho z obrnjenim vrstnim redom strani (`main` → zdaj): 280 m 209 → 226, 290 m 210 → 220, 300 m 212 → 215 ms. Dodatno okoli 280 m, kjer je razlika največja: 280 m NIZKA suho 162 → 176 (+8 %), SREDNJA suho 210 → 225 (+7 %; štiri ponovitve v obeh vrstnih redih +8 do +10 %), SREDNJA dež 191 → 209 (+10 %), VISOKA suho 309 → 313 (+1 %); 240, 260 in 270 m NIZKA suho +6, +6, +7 %, SREDNJA suho in dež −4 do −11 %, VISOKA suho −10 do −11 %.
 
 **Slike**: veja `slike/tapini-2712`, `docs/kanali/slike/biketraveler/tapini-2712/krog6-*`. **Golden ni posodobljen** (`world` za `tapini`).
+
+## Videz, krog 7: zadnji pregled desetih najšibkejših mest (28. 12. 2026, veja `proge/tapini-videz7-2712`)
+
+Samo narisano, v `js/world-tapini.js` in `js/world-tapini-dan.js`; trasa, višine ceste, širine, fizika in trki so isti. Virov ni novih; oblike in barve spodaj so **domneva**.
+
+| Mesto | Kaj je bilo šibko | Zdaj |
+|---|---|---|
+| 485 m, levo | iz brega je štrlel tanek zelen »drog« (rob terena skozi izrisani breg) | teren pod bregom je vzorčen osemkrat gosteje in ostane pod njim (`breg()`) |
+| 645–933 m, reka | topi, odrezani konci in gola robova | breg na daljni strani je porasel s krošnjami, trak se na koncih zoži (`reka()`) |
+| 197 in 229 m, stena | na SREDNJI razmazane krošnje na strmini | slika krošenj se bere s strani, v katero gleda ploskev; še vedno eno branje |
+| 389 m, greben | razmazane krošnje na strmini | kot pri steni |
+| 485–645 m, tla na strmini | proge v podrasti | podrast upošteva višino; pri 613 m desno spodaj so rahle proge ostale |
+| useki, skrilavec | enakomerne črne police | različno debele plasti, vrzeli, zemeljski odtenek, mah |
+| 69 m, zavetje | zeleni snopi na strehi, pisana slama | miren ton, zamaknjene vrste |
+| 517 in 549 m, glina | enaki svetli kamni povsod | manj kamnov, v pasovih, temnejši, umazani z glino |
+| 485, 645, 741 m, debla čez blato | enaka debla v ravni vrsti | različna dolžina, debelina, zamik in vrzeli |
+| 389–453 in 837–901 m | enolična tla, skoraj črne luže | več razlike v tonih, luže rjave |
+
+**Ljudje ob cesti (pripomba koordinacije: modri lik pri 430 m).** Na `main` stoji redar v modri majici levo pri 434 m; to je namerno. Od 25. 12. ga ni bilo videti **po pomoti**: ljudje, trakovi in količki so stali na terenu pod izrisanim bregom, zato je bil redar v ovinku skrit za njim, enako tisti pri 360 m, drugim pa so se noge pogrezale v tla. Zdaj stojijo na izrisanih tleh (`World.ext.tapini.tla`), redar v ovinku pa ne sme stati več kot 1 m nad cesto. Stoji pri 426 m ob jarku in je viden od 395 m naprej; redarja pri 170 in 360 m sta spet vidna.
+
+**Ostaja, ker je v skupnih datotekah**: oglati robovi senc na cesti (581, 645, 677 m), odrezani robovi megle, na NIZKI prazna daljna stran doline. Plazovi, potoki, oblaki, banane in pandani čakajo na odločitev uporabnika.
+
+**Čas sličice proti `main`** (`main` 35b6786; ms, 844×390, mediana izmeničnih zagonov, riše vedno samo ena stran naenkrat, kamera za avtom)
+
+| Mesto | NIZKA suho | NIZKA dež | SREDNJA suho | SREDNJA dež | VISOKA suho | VISOKA dež |
+|---|---|---|---|---|---|---|
+| 60 m | 191 → 195 (+2 %) | 185 → 158 (−15 %) | 275 → 270 (−2 %) | 268 → 260 (−3 %) | 377 → 329 (−13 %) | 412 → 345 (−16 %) |
+| 88 m | 182 → 184 (+1 %) | 179 → 152 (−15 %) | 272 → 257 (−6 %) | 268 → 259 (−3 %) | 364 → 325 (−11 %) | 395 → 338 (−14 %) |
+| 150 m | 172 → 171 (−1 %) | 166 → 143 (−14 %) | 230 → 213 (−7 %) | 252 → 230 (−9 %) | 336 → 301 (−10 %) | 354 → 298 (−16 %) |
+| 240 m | 168 → 177 (+5 %) | 168 → 151 (−10 %) | 226 → 211 (−7 %) | 253 → 228 (−10 %) | 311 → 282 (−9 %) | 322 → 271 (−16 %) |
+| 260 m | 163 → 169 (+4 %) | 159 → 143 (−10 %) | 215 → 200 (−7 %) | 242 → 222 (−8 %) | 308 → 273 (−11 %) | 324 → 264 (−19 %) |
+| 270 m | 162 → 166 (+2 %) | 154 → 135 (−12 %) | 217 → 209 (−4 %) | 260 → 261 (0 %) | 313 → 282 (−10 %) | 325 → 272 (−16 %) |
+| 280 m | 160 → 171 (+7 %) | 155 → 145 (−6 %) | 215 → 228 (+6 %) | 233 → 252 (+8 %) | 312 → 316 (+1 %) | 305 → 289 (−5 %) |
+| 290 m | 160 → 168 (+5 %) | 154 → 137 (−11 %) | 214 → 221 (+3 %) | 235 → 249 (+6 %) | 318 → 306 (−4 %) | 306 → 280 (−8 %) |
+| 300 m | 169 → 163 (−4 %) | 162 → 136 (−16 %) | 235 → 266 (+13 %) | 261 → 264 (+1 %) | 333 → 303 (−9 %) | 316 → 271 (−14 %) |
+| 310 m | 169 → 161 (−5 %) | 163 → 133 (−18 %) | 222 → 222 (0 %) | 246 → 240 (−2 %) | 339 → 299 (−12 %) | 313 → 263 (−16 %) |
+| 430 m | 200 → 172 (−14 %) | 189 → 141 (−25 %) | 250 → 229 (−8 %) | 259 → 243 (−6 %) | 364 → 330 (−9 %) | 326 → 282 (−13 %) |
+| 485 m | 198 → 182 (−8 %) | 190 → 150 (−21 %) | 252 → 231 (−8 %) | 272 → 260 (−4 %) | 364 → 321 (−12 %) | 329 → 276 (−16 %) |
+| 596 m | 206 → 189 (−8 %) | 198 → 155 (−22 %) | 253 → 237 (−6 %) | 284 → 271 (−5 %) | 447 → 363 (−19 %) | 359 → 296 (−18 %) |
+| 700 m | 193 → 186 (−4 %) | 186 → 152 (−18 %) | 242 → 225 (−7 %) | 261 → 246 (−6 %) | 427 → 372 (−13 %) | 369 → 297 (−20 %) |
+| 850 m | 181 → 184 (+2 %) | 176 → 152 (−14 %) | 237 → 218 (−8 %) | 247 → 243 (−2 %) | 457 → 367 (−20 %) | 362 → 286 (−21 %) |
+
+300 m SREDNJA suho je v prvem krogu pokazal +13 %; dve ponovitvi (12 krogov) sta dali 221 → 226 (+2 %) in 221 → 222 (0 %), torej šum meritve.
+
+Tabela je z različice pred popravkom ljudi ob cesti (9dfcd66). Po popravku (končna koda) ponovljena najtesnejša mesta:
+
+| Mesto | NIZKA suho | SREDNJA suho | SREDNJA dež |
+|---|---|---|---|
+| 60 m | 205 → 207 (+1 %) | 249 → 236 (−5 %) | 266 → 261 (−2 %) |
+| 280 m | 172 → 189 (+10 %) | 207 → 220 (+6 %) | 212 → 238 (+12 %) |
+| 290 m | 164 → 168 (+2 %) | 205 → 213 (+4 %) | 204 → 215 (+5 %) |
+| 300 m | 170 → 170 (0 %) | 216 → 216 (0 %) | 206 → 204 (−1 %) |
+| 430 m | 212 → 182 (−14 %) | 247 → 225 (−9 %) | 229 → 221 (−3 %) |
+| 850 m | 203 → 207 (+2 %) | 233 → 217 (−7 %) | 216 → 202 (−6 %) |
+
+Najslabše mesto ostaja 280 m. SREDNJA dež je v ponovitvi pokazala +12 %; daljša meritev (20 krogov, končna koda) je dala 196 → 214 (+9 %), z obrnjenim vrstnim redom strani 194 → 213 (+10 %), torej tik ob meji. NIZKA suho (16 krogov) 161 → 172 (+7 %), obrnjeno 162 → 174 (+7 %).
+
+**Slike**: veja `slike/tapini-2712`, `docs/kanali/slike/biketraveler/tapini-2712/krog7-*`. **Golden ni posodobljen** (`world` za `tapini`).
 
 ## Dan dirke (9. 12. 2026, `js/world-tapini-dan.js`)
 
