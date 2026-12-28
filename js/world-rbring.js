@@ -17,6 +17,22 @@
   let LOD, T, THEME;   // (World's, for the build under way)
   API.sync.push(() => { ({ LOD, T, THEME } = API); });
 
+  // what stands on the flat roof of the garages (generic plant: no sources show which): low upstands at the joints, skylights, air units on
+  // their feet with a dark grille, vent cowls. Per track and in a fixed rota (k), so nothing here draws from the track's own random row.
+  // `low`: the roof runs on under a grandstand (Buriram): nothing over 0.7 m, and only by the front edge
+  const ROOF_KIT = { sepang: {}, buriram: { low: true } };
+  const roofKit = (RK, B, sAt, q, k, f0, tower) => {
+    const y = 8.25, UN = [0.62, 0.64, 0.66], UT = [0.74, 0.75, 0.76], DG = [0.24, 0.26, 0.28], SK = [0.5, 0.6, 0.66];
+    B(sAt(q), f0 + 4.4, y, 0.22, 0.14, 10.3, UN, UT);                                            // the joint between two bays
+    B(sAt(q + 5), f0 - 0.62, y, 9.8, 0.22, 0.2, UN, UT);                                         // the edge towards the pit lane
+    if (tower < 13) return;
+    if (k % 2 === 0) B(sAt(q + 3), f0 + 1.9, y, 3.2, 0.3, 1.3, UN, SK);                          // a skylight on its upstand
+    if (RK.low) { if (k % 3 === 1) B(sAt(q + 6), f0 + 2.2, y, 1.5, 0.65, 1.1, UN, DG); return; }
+    if (k % 3 !== 1) { const o = f0 + 5.4 + (k % 2) * 0.9; B(sAt(q + 6.4), o, y + 0.2, 2.5, 1.05, 1.7, UN, UT); B(sAt(q + 6.4), o, y + 1.25, 1.5, 0.12, 1.1, DG); }   // an air unit
+    if (k % 4 === 1) B(sAt(q + 2.2), f0 + 6.6, y, 4.2, 0.55, 0.7, UN, UT);                       // a run of duct
+    if (k % 3 === 1) for (let j = 0; j < 2; j++) { B(sAt(q + 6 + j * 1.7), f0 + 4.6, y, 0.3, 0.7, 0.3, UN); B(sAt(q + 6 + j * 1.7), f0 + 4.6, y + 0.7, 0.55, 0.16, 0.55, DG, UT); }   // cowls
+  };
+
   // a ribbon (RB) whose rows run along the track, thinned when it is built: a row that lies on the straight line between the rows kept round
   // it (each point within 3 cm across and 1 cm in height, under a pixel from the chase camera on a phone; each colour within 3/255, each uv
   // within 1/250) and is linked once in and once out the same way is left out,
@@ -1198,7 +1214,9 @@
         }
         else B(s, f0 + 0.1, 0, 9.4, 3.6, 0.1, LK.garVrata || SH);                                     // a shutter
         B(s, f0 + 5.2, 4.4, 10.02, 3.4, 7.8, GLS, WH); glass(s, f0 + 1.28, 5, 4.4, 7.8);           // the glazed floor, set back
-        B(s, f0 + 4.4, 7.8, 10.02, 0.45, 10.4, WH, [0.84, 0.85, 0.87]);                             // the roof, overhanging the apron
+        const RK = ROOF_KIT[def.id], rt = RK ? 0.8 + 0.018 * (k * 7 % 4) : 0;   // (RK: the roof's sheets each a tone of their own)
+        B(s, f0 + 4.4, 7.8, 10.02, 0.45, 10.4, WH, RK ? [rt, rt + 0.01, rt + 0.02] : [0.84, 0.85, 0.87]);   // the roof, overhanging the apron
+        if (RK) roofKit(RK, B, sAt, q, k, f0, LK.noTower ? 1e9 : Math.abs(q + 5 - (LK.pitTower != null ? LK.pitTower : (q0 + q1) / 2 + 20)));
         const [ex, ez] = atSf(s, sd * (f0 + 4.5)); exclPush(ex, ez, 12); CR.exclAdd(ex, ez, 10); garZ.push(ex, ez);
       }
       { const qm = LK.pitTower != null ? LK.pitTower : (q0 + q1) / 2 + 20, s = sAt(qm), f0 = bw(s) + F, i = T.idx(s);   // race control: a glazed tower over the middle, its name to the straight
