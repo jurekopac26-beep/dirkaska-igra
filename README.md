@@ -198,18 +198,14 @@ V vsaki sliki: levo prej, v sredini potem, desno označena razlika.
 ## Vzmetenje in tla ob cesti (`grafika/amortizerji-2612`)
 
 Trava, pesek, zemlja in sneg ob cesti so rahlo razgibani; kolesa sledijo tem tlom, karoserija niha na vzmeteh, v tleh ostanejo sledi koles. Samo izris, fizika vožnje se ne spremeni.
-Slike kažejo tla. Gibanja koles in sledi mirujoča slika ne pokaže. V dežju in ponoči je razlika neznatna. Na NIZKI se tla ne spremenijo (zaradi hitrosti), kolesa in karoserija se gibljejo povsod. Koli, London in zamrznjene proge ostanejo enaki. V vsaki sliki: levo prej, v sredini potem, desno označena razlika.
+Slike kažejo tla (stanje po pregledu C); gibanja koles in sledi mirujoča slika ne pokaže. Pokošena trava dirkališč ostane ravna. V dežju in ponoči je razlika neznatna. Na NIZKI se tla ne spremenijo, kolesa in karoserija se gibljejo povsod. Koli, London in zamrznjene proge ostanejo enaki. V vsaki sliki: levo prej, na sredi potem, desno razlika.
 
 | Proga | Kdaj | Slika |
 |---|---|---|
 | Katu-Jaryk, Rusija (900 m) | dan | [prej / potem](vzmetenje/katu-900m-dan.webp) |
-| Izoard, Francija (2600 m) | dan | [prej / potem](vzmetenje/izoard-2600m-dan.webp) |
-| Krásna Hôrka, Slovaška (900 m) | dan | [prej / potem](vzmetenje/krasnahorka-900m-dan.webp) |
-| Harju, Finska (900 m) | dan | [prej / potem](vzmetenje/harju-900m-dan.webp) |
 | Izoard, Francija (900 m) | zima | [prej / potem](vzmetenje/izoard-900m-zima.webp) |
 | Gudauri, Gruzija (900 m) | jesen | [prej / potem](vzmetenje/gudauri-900m-jesen.webp) |
-| Katu-Jaryk, Rusija (900 m) | dež, skoraj brez razlike | [prej / potem](vzmetenje/katu-900m-dez.webp) |
-| Katu-Jaryk, Rusija (900 m) | noč, skoraj brez razlike | [prej / potem](vzmetenje/katu-900m-noc.webp) |
+| Zandvoort, Nizozemska (500 m) | dan, brez razlike | [prej / potem](vzmetenje/zandvoort-500m-brez-razlike.webp) |
 | Koli, Finska (600 m) | brez razlike | [prej / potem](vzmetenje/koli-600m-brez-razlike.webp) |
 | London, Anglija (600 m) | brez razlike | [prej / potem](vzmetenje/london-600m-brez-razlike.webp) |
 
