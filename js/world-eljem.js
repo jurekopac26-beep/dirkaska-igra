@@ -271,9 +271,9 @@
   // and the shade only where there are any; polno (not on the lowest tier): the furrows wander and the fields have their own slow blotches, from the vertices too (28. 12. 2026)
   // (eS: under the warm sun the soil's hue is held to what Sentinel-2 measured, July to October: greyer in the town, a redder brown on the fields; under the rain's
   // neutral light the colours stay as they are; docs/proge/eljem.md, round 6)
-  function ejTlaMat(tex, par, smer, uSen, uSenR, polno, ostro) {   // (the lowest tier's picture has no such yellow cast: a weaker hold there, round 7)
+  function ejTlaMat(tex, par, smer, uSen, uSenR, polno, ostro, njive = true, senca = true) {   // (the lowest tier's picture has no such yellow cast: a weaker hold there, round 7)
     const m = new THREE.MeshLambertMaterial({ vertexColors: true });
-    m.customProgramCacheKey = () => 'ejTla' + (polno ? 1 : 0) + (ostro ? 1 : 0);
+    m.customProgramCacheKey = () => 'ejTla' + [polno, ostro, njive, senca].map(Number).join('');
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uEjT = { value: tex }; sh.uniforms.uEjP = { value: par }; sh.uniforms.uEjR = { value: smer }; sh.uniforms.uEjS = uSen; sh.uniforms.uEjSr = uSenR;
       sh.vertexShader = 'attribute vec4 aMix; attribute float aLisa; uniform vec4 uEjR, uEjSr; varying vec4 vEjA, vEjB, vEjQ; varying float vEjL;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
@@ -290,17 +290,17 @@
       sh.fragmentShader = 'uniform sampler2D uEjT, uEjP, uEjS; uniform vec4 uEjR; varying vec4 vEjA, vEjB, vEjQ; varying float vEjL;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
   {
     vec4 eA = texture2D(uEjT, vEjA.xy${ostro ? ', -0.6' : ''}); float eH = eA.r - 0.5, eG = vEjB.y; vec3 c = diffuseColor.rgb * (1.0 + eH * vEjQ.z);
-    if (vEjB.x > 0.01) {
+${njive ? `    if (vEjB.x > 0.01) {
       vec2 eQ = vEjQ.xy; float eRow = floor(eQ.y / uEjR.w); eQ.x += uEjR.z * fract(eRow * 0.382);
       vec2 eI = floor(eQ / uEjR.zw), eF = eQ - eI * uEjR.zw; vec4 eP = texture2D(uEjP, (mod(eI, 32.0) + 0.5) / 32.0); float eB = ${polno ? 'vEjL' : '0.0'};
       vec2 eE = min(eF, uEjR.zw - eF); float eBd = 1.0 - clamp((min(eE.x, eE.y) + eH * 1.6 - 0.7) * 0.83, 0.0, 1.0), eK = vEjB.x * (1.0 - eBd);
       c *= mix(vec3(1.0), mix(vec3(1.0), vec3(0.79, 0.765, 0.765), eP.r) * (0.88 + 0.24 * eP.b), eK) * (1.0 + eB * 0.2);
       c *= 1.0 + eK * eP.r * vEjB.w * (cos((mix(eF.y, eF.x, eP.g) + eH * 0.55 + eB * 0.45) * 8.976) * 0.5 - 0.05) * 0.3;
       eG += vEjB.x * (eP.a * 0.35 + eBd * 0.6);
-    }
+    }` : ''}
     c = mix(c, vec3(0.55, 0.5, 0.43) * (0.5 + 0.8 * eA.b), clamp((eG - 0.45) * 3.33, 0.0, 1.0) * clamp((eA.b - 0.12) * 4.35, 0.0, 1.0) * 0.85 * vEjQ.w);
     c = mix(c, vec3(0.64, 0.59, 0.56) * (0.42 + 0.88 * eA.g), clamp((eA.a - vEjB.z) * 12.5, 0.0, 1.0) * vEjQ.w);
-    if (vEjA.z > 0.0 && vEjA.z < 1.0 && vEjA.w > 0.0 && vEjA.w < 1.0) c *= vec3(1.0) - texture2D(uEjS, vEjA.zw).r * (0.8 + 0.4 * eA.r) * vec3(0.6, 0.63, 0.65);
+${senca ? `    if (vEjA.z > 0.0 && vEjA.z < 1.0 && vEjA.w > 0.0 && vEjA.w < 1.0) c *= vec3(1.0) - texture2D(uEjS, vEjA.zw).r * (0.8 + 0.4 * eA.r) * vec3(0.6, 0.63, 0.65);` : ''}
     diffuseColor.rgb = c;
   }`);
     };
@@ -442,7 +442,15 @@
       if (dd < 4) { const t = sstep(4, 0.5, dd); r = lerp(r, 0.79, t); g = lerp(g, 0.685, t); b = lerp(b, 0.55, t); }
       o[0] = r * 0.82; o[1] = g * 0.825; o[2] = b * 0.9; return o; };   // (the day's light here is warm and above one: held back, so that the soil comes out as on the photographs)
     const uSen = { value: null }, uSenR = { value: new THREE.Vector4(0, 0, 1, 1) }, senLiki = [], senKrogi = [];   // (the shade at the foot of what stands on the ground: filled as it is built, drawn before the ground)
-    const tlaT = ownTex(ejTla()), gMat = ejTlaMat(tlaT, PAR.tex, PAR.smer, uSen, uSenR, !nizka, visoka);   // (the nearest mipmap, read a little sharper instead of along the slope: a quarter cheaper on the open fields)
+    const tlaT = ownTex(ejTla()), tlaMat = {};   // (the nearest mipmap, read a little sharper instead of along the slope: a quarter cheaper on the open fields)
+    // the ground's material for one piece: without the parcels where it has no field, without the shade where none falls on it (the same picture, less work a pixel; 28. 12. 2026)
+    const gMatZa = (g) => {
+      const a = g.attributes.aMix.array, p = g.attributes.position, I = uSen.value.image, r = uSenR.value, W = I.width, H = I.height; let nj = false, x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, se = false;
+      for (let k = 0; k < p.count; k++) { if (a[k * 4] > 2) nj = true; const x = p.getX(k), z = p.getZ(k); x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+      const m = (v, n) => clamp(v, 0, n), i0 = m(Math.floor((x0 - r.x) * r.z * W) - 2, W), i1 = m(Math.ceil((x1 - r.x) * r.z * W) + 2, W), j1 = m(Math.ceil((z1 - r.y) * r.w * H) + 2, H);
+      for (let j = m(Math.floor((z0 - r.y) * r.w * H) - 2, H); j < j1 && !se; j++) for (let i = i0; i < i1; i++) if (I.data[j * W + i]) { se = true; break; }
+      return tlaMat[+nj + 2 * se] ||= ejTlaMat(tlaT, PAR.tex, PAR.smer, uSen, uSenR, !nizka, visoka, nj, se);
+    };
     // the shader's mix at a place: dd metres beyond the barrier, e metres from the asphalt's edge
     const mesaj = (x, z, dd, e) => { const me = mesto(x, z), fo = nrLCf(x, z, 1), n = P.n2(x, z), pr = 1 - sstep(1, 9, dd); return [(1 - me) * sstep(1.5, 7, dd) * (1 - fo * 0.6), lerp(0.16 + 0.5 * n + pr * 0.16, 0.04 + 0.26 * n, me), clamp(0.2 + 0.22 * P.n4(x, z) + pr * 0.22 + me * 0.1 + sstep(3, 0.4, e) * 0.35, 0, 1), sstep(2.6, 0.1, e)]; };
     // the blotches and the dust into the vertex's colour, the field's edge and the grass (as (v + 0.6) / 2.2) into the mix, once
@@ -960,9 +968,20 @@
       if (fort) senLiki.push([fort.pts, 5, 0.9]);
       { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [pts, d] of senLiki) for (const p of pts) { x0 = Math.min(x0, p[0] - d); x1 = Math.max(x1, p[0] + d); z0 = Math.min(z0, p[1] - d); z1 = Math.max(z1, p[1] + d); }
         const b = [x0 - 4, x1 + 4, z0 - 4, z1 + 4], k = API.LOD && API.LOD.tier === 0 ? 1 : 0.6; uSen.value = ownTex(ejSenca(senLiki, senKrogi, b, k)); const im = uSen.value.image; uSenR.value.set(b[0], b[2], 1 / (im.width * k), 1 / (im.height * k)); }
-      const grp = new THREE.Group(); root.add(grp); out.ground = grp;
+      const grp = new THREE.Group(); root.add(grp); out.ground = grp; out.aoCell = 128;
       // (the ground is drawn after the houses, the road and the cars: what they hide of it is not shaded)
-      for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(dodajMesaj(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), (n, x, z) => mesaj(x, z, G.dd[clamp(Math.round((z - G.z0) / NRC), 0, G.nz - 1) * G.nx + clamp(Math.round((x - G.x0) / NRC), 0, G.nx - 1)], 9)), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.renderOrder = 1; grp.add(m); nTiles++; }
+      // (a fine tile in four pieces of 128 m, the same points and normals: what is out of the picture is not worked out; 28. 12. 2026)
+      const cetrt = (g) => {
+        const p = g.attributes.position, ix = g.index.array, S = [[], [], [], []]; g.computeBoundingBox(); const c = g.boundingBox, cx = (c.min.x + c.max.x) / 2, cz = (c.min.z + c.max.z) / 2;
+        for (let k = 0; k < ix.length; k += 3) { const a = ix[k], b = ix[k + 1], d = ix[k + 2]; S[(p.getX(a) + p.getX(b) + p.getX(d) > 3 * cx ? 1 : 0) + (p.getZ(a) + p.getZ(b) + p.getZ(d) > 3 * cz ? 2 : 0)].push(a, b, d); }
+        return S.filter(s => s.length).map(s => {
+          const nov = new Map(), idx = s.map(v => { if (!nov.has(v)) nov.set(v, nov.size); return nov.get(v); }), q = new THREE.BufferGeometry(), od = [...nov.keys()];
+          for (const n in g.attributes) { const a = g.attributes[n], w = a.itemSize, d = new a.array.constructor(od.length * w); od.forEach((v, k) => { for (let e = 0; e < w; e++) d[k * w + e] = a.array[v * w + e]; }); q.setAttribute(n, new THREE.BufferAttribute(d, w, a.normalized)); }
+          q.setIndex(idx); q.computeBoundingSphere(); return q;
+        });
+      };
+      for (let k = 0; k < tiles.length; k += 3) { const tg = dodajMesaj(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), (n, x, z) => mesaj(x, z, G.dd[clamp(Math.round((z - G.z0) / NRC), 0, G.nz - 1) * G.nx + clamp(Math.round((x - G.x0) / NRC), 0, G.nx - 1)], 9)), fini = !nizka && tiles[k + 2] === 1;
+        for (const g of fini ? cetrt(tg) : [tg]) { const m = new THREE.Mesh(g, gMatZa(g)); m.receiveShadow = true; m.matrixAutoUpdate = false; m.renderOrder = 1; grp.add(m); } nTiles++; }
       const vg = [0.645, 0.56, 0.49], dirt = [0.59, 0.495, 0.41];
       const robZ = [-1, 1].map(side => [2, 3, 4].map(k => zanke(side, (i) => vergeRow(i, side)[k][0])));
       // (drawn over the row of heights: the dust blown over the asphalt's edge up to its line, uneven and none at a side road's mouth, and one line more 1.1 m before the barrier, so that
@@ -984,7 +1003,7 @@
           }
         }
         if (SR) SR.robovi(gv, c0, Math.min(c0 + RCR, N), API.nrGCol);
-        const mv = addM(gv, gMat); if (mv) mv.renderOrder = 1; if (mv) dodajMesaj(mv.geometry, (n, x, z) => { const e = rob[n] || [1.5, 6]; return mesaj(x, z, e[1], e[0]); });
+        const mv = addM(gv, null); if (mv) { mv.renderOrder = 1; dodajMesaj(mv.geometry, (n, x, z) => { const e = rob[n] || [1.5, 6]; return mesaj(x, z, e[1], e[0]); }); mv.material = gMatZa(mv.geometry); }
       }
       if (SR) {
         const sMat = aMat.clone(); for (const g of SR.asfalt(RB, API.nrGCol)) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; }
