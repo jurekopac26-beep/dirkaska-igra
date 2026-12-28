@@ -186,7 +186,7 @@
   // before the barrier, somewhere sooner and somewhere (where cars stop) later; behind the barrier the slope goes on in the same colour. Rock, scree and snow stay.
   const GC = { grass: [0.44, 0.465, 0.245], straw: [0.59, 0.515, 0.34], lush: [0.335, 0.425, 0.205], floor: [0.37, 0.36, 0.22], litter: [0.45, 0.355, 0.25], soil: [0.51, 0.435, 0.345], grit: [0.57, 0.535, 0.435], rock: [0.6, 0.555, 0.505] };
   const ss = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, to = (C, q, k) => { C[0] += (q[0] - C[0]) * k; C[1] += (q[1] - C[1]) * k; C[2] += (q[2] - C[2]) * k; }, GQ = [0, 0, 0];
-  LK.verge = [0.56, 0.55, 0.5, 0]; LK.rockCols = [[0.56, 0.53, 0.5], [0.62, 0.58, 0.54], [0.49, 0.47, 0.46], [0.6, 0.53, 0.48], [0.53, 0.51, 0.49], [0.45, 0.44, 0.44]];   // (the small stones: the granite's greys)
+  LK.verge = [0.56, 0.55, 0.5, 0]; LK.rockCols = [[0.72, 0.65, 0.59], [0.78, 0.69, 0.62], [0.67, 0.62, 0.57], [0.77, 0.66, 0.58], [0.7, 0.65, 0.6], [0.63, 0.59, 0.54]];   // (the stones and the boulders: the granite's light greys with its pink cast, as the crags beside them)
   LK.gcol = (x, z, A, C, dd) => {
     const P = API.VR, lc = API.vrLC(x, z); if (Math.min(C[0], C[1], C[2]) > 0.7) return;
     const n2 = P.n2(x, z), n4 = P.n4(x, z), n6 = P.n6(x, z), own = lc === 7 && dd < 120 ? (LK.vegLC(x, z, 0) ? 0.3 + 0.55 * ss(0.36, 0.6, n4 * 0.6 + n6 * 0.4) : 0.2 + 0.45 * ss(0.55, 0.78, n4 * 0.6 + n6 * 0.4)) : lc === 4 || lc === 5 || lc === 7 ? 0.25 : lc === 3 ? 0.45 : 0.78 - 0.4 * ss(20, 160, dd);

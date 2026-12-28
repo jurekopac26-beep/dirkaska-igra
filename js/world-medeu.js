@@ -613,5 +613,7 @@
     out.medeu = st;   // (what was built: the tests)
   };
 
-  World.ext.medeu = (scene, tex, opts) => { TEX = tex; return API.buildPrelaz(scene, tex, opts, LOOK); };
+  World.ext.medeu = (scene, tex, opts) => { TEX = tex; const out = API.buildPrelaz(scene, tex, opts, LOOK);
+    if (out) out.fogAt = () => 2.4;   // (the dry, clear air of the late summer: the valley floor, the river and the other side seen from the road, where a grey haze was; in the rain the haze stays closer: world-dez.js)
+    return out; };
 })();
