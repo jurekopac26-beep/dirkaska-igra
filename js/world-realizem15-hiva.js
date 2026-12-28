@@ -231,10 +231,10 @@
       }
     }
     // tufts of dry and half-green grass on the lawns, the park and the gardens (sp 6), so they are not one flat green
-    for (const [P, gost] of [...GRASS.map(p => [p, 0.42]), [PARK, 0.3], ...GARDENS.map(p => [p, 0.4])]) {
+    for (const [P, gost] of [...GRASS.map(p => [p, 0.3]), [PARK, 0.2], ...GARDENS.map(p => [p, 0.26])]) {
       let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of P) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); }
       for (let zz = z0; zz < z1; zz += 2.4) for (let xx = x0; xx < x1; xx += 2.4) {
-        const x = xx + (crH(xx, zz, 66) - 0.5) * 2.2, z = zz + (crH(xx, zz, 67) - 0.5) * 2.2; if (crH(xx, zz, 68) > gost || nrDist(x, z) > 42 || !inPoly(P, x, z) || A.hvTrdo(x, z)) continue;
+        const x = xx + (crH(xx, zz, 66) - 0.5) * 2.2, z = zz + (crH(xx, zz, 67) - 0.5) * 2.2; if (crH(xx, zz, 68) > gost || nrDist(x, z) > 34 || !inPoly(P, x, z) || A.hvTrdo(x, z)) continue;
         const n = nrNear(x, z); if (n.i >= 0 && n.dd < 1.2 || excluded(x, z)) continue;
         const h = crH(xx, zz, 69), v = 0.88 + 0.22 * crH(xx, zz, 70); plant(6, x, z, 0.26 + h * 0.26, 0.8 + h * 0.8, [v * 0.98, v * 1.04, v * 0.78]);
       }

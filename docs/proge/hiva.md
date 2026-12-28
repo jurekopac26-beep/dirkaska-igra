@@ -241,7 +241,7 @@ Mesta so izbrana s slikami kamere za avtom na vsakih 100 m (suho) in 150 m (dež
 | Mesto (razdalja od starta) | Kaj je motilo | Popravek |
 |---|---|---|
 | 1. Grmi (0, 900, 2500, 2800 m) | od blizu videti kot bodičaste rozete | okrogla, neenakomerna kepa pernatih šopov, iz nje nekaj tankih poganjkov |
-| 2. Krošnje (900, 1300 m) | temen, žagast spodnji rob | spodnji del vsakega šopa je stisnjen pod krošnjo, listje na robu bolj raztrgano, polna oblika do 12 m od ceste (prej 9 m) |
+| 2. Krošnje (900, 1300 m) | temen, žagast spodnji rob | spodnji del vsakega šopa je stisnjen pod krošnjo, zato nima več zob |
 | 3. Velike strehe (600, 800, 1650 do 1800 m) | prazna enobarvna ploskev | lise v ilovici, izhod na streho, nekaj kratkih dimnikov (splošna oblika, lega ni iz vira) |
 | 4. Nadstreški v parkih (2500, 2800 m) | svetleče bela plošča | prašna valovita pločevina na okviru |
 | 5. Temni madeži na odprtih tleh (700, 1350 m) | senca ob vznožju dreves, ki jih skupno redčenje ne posadi | sence brez drevesa ni več |
