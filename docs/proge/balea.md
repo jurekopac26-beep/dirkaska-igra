@@ -110,18 +110,19 @@ Vse je v `js/world-balea.js`; trasa, višine, širine in fizika so iste, novih k
 - **Nepokošena trava** ob stebričkih ograje: šopi, visoki 0,5–0,9 m, napol suhi; na NIZKI redkejši. Višina in barva sta predpostavki, ne podatek iz vira.
 - **Brez vira izpuščeno:** odtočni jarki, kilometrski kamni. Senc oblakov ni, ker cesta (skupni material) z njimi ne bi potemnela.
 
-- **Hitrost na VISOKI:** krog 2 je bil tam 65–83 % počasnejši od `main` (prej ni bilo izmerjeno). Tla zdaj berejo sliko 4-krat namesto 9-krat, brez anizotropije in brez skupnega peska pod njo: velike plasti skale in relief trave si delijo eno branje (kar tam stoji), velike lise so iz prelomljenih črt brez branja, mokrih prog na skali ni več. Isto velja za SREDNJO (ni izmerjena).
+- **Hitrost na VISOKI:** krog 2 je bil tam 65–83 % počasnejši od `main` (prej ni bilo izmerjeno). Tla zdaj berejo sliko 4-krat namesto 9-krat, brez anizotropije in brez skupnega peska pod njo: velike plasti skale in relief trave si delijo eno branje (kar tam stoji), velike lise so iz prelomljenih črt brez branja, mokrih prog na skali ni več. Isto velja za SREDNJO.
+- **Naravni rob ceste** (`js/world-sled.js`, z `main`): kjer ni ograje, bankina obdrži njegovo obliko, naklon in barve, pod sliko tal pa se njegov pesek ne bere. Na Bâlei zajame malo (1,1 % oglišč bankine, enako kot na `main`), ker je ob cesti večinoma zid ali nasip. **Vklopljen bo šele, ko bo vrstica `balea` v `js/data/ograje.js` ustvarjena za 2906 vzorcev** (`node tools/trki/barkind.mjs balea --zapisi`); do takrat je tam vnos stare, krajše proge (2193), ki ga jedro zavrne, in `tests/ograje.test.js` je rdeč.
 
-Mediana ms na sliko, ista naprava, programsko risanje (šteje razmerje), 5 izmeničnih krogov `main` (1c313ed) in veje na vsakem mestu, riše ena stran, iste koordinate, stoječ avto, kamera za avtom:
+Mediana ms na sliko, ista naprava, programsko risanje (šteje razmerje), 5 izmeničnih krogov `main` (091b87a) in veje na vsakem mestu, riše ena stran, iste koordinate, stoječ avto, kamera za avtom:
 
-| mesto na `main` | NIZKA suho | NIZKA dež | VISOKA suho | VISOKA dež |
-|---|---|---|---|---|
-| 500 m | 190 → 175 (−8 %) | 191 → 175 (−8 %) | 251 → 259 (+3 %) | 252 → 254 (+1 %) |
-| 1300 m | 251 → 247 (−2 %) | 244 → 232 (−5 %) | 351 → 355 (+1 %) | 317 → 327 (+3 %) |
-| 2100 m | 204 → 201 (−2 %) | 205 → 202 (−1 %) | 281 → 283 (+1 %) | 270 → 273 (+1 %) |
-| 2900 m | 199 → 194 (−3 %) | 198 → 192 (−3 %) | 259 → 278 (+7 %) | 255 → 257 (+1 %) |
+| mesto na `main` | NIZKA suho | NIZKA dež | SREDNJA suho | SREDNJA dež | VISOKA suho | VISOKA dež |
+|---|---|---|---|---|---|---|
+| 500 m | 193 → 175 (−9 %) | 188 → 174 (−8 %) | 202 → 214 (+6 %) | 202 → 213 (+5 %) | 260 → 259 (−1 %) | 260 → 257 (−1 %) |
+| 1300 m | 253 → 246 (−3 %) | 243 → 232 (−5 %) | 294 → 296 (+1 %) | 276 → 277 (+1 %) | 362 → 348 (−4 %) | 343 → 328 (−4 %) |
+| 2100 m | 207 → 197 (−5 %) | 204 → 195 (−5 %) | 228 → 228 (0 %) | 224 → 224 (0 %) | 291 → 280 (−4 %) | 287 → 277 (−3 %) |
+| 2900 m | 200 → 190 (−5 %) | 196 → 188 (−4 %) | 209 → 215 (+3 %) | 208 → 213 (+3 %) | 270 → 262 (−3 %) | 270 → 258 (−4 %) |
 
-Klici / tisoč oglišč v suhem, `main` → veja: NIZKA 136/465 → 126/501, 180/613 → 146/635, 144/449 → 113/485, 130/429 → 104/382; VISOKA 181/784 → 166/699, 254/1250 → 211/934, 202/935 → 162/699, 176/721 → 121/477.
+Klici / tisoč oglišč v suhem, `main` → veja: NIZKA 136/461 → 126/501, 180/609 → 146/635, 144/446 → 113/485, 130/427 → 104/382; SREDNJA 153/509 → 134/582, 206/789 → 172/789, 161/570 → 123/553, 133/406 → 104/365; VISOKA 181/780 → 166/699, 254/1246 → 211/934, 202/933 → 162/699, 174/718 → 121/477.
 
 ## Realizem G: rastje po meritvah
 

@@ -181,7 +181,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const reads = (root) => { const n = []; n.grit = 0;   // (grit: how many of them still read the shared grit, painted over by this picture)
     root.traverse(o => { const m = o.isMesh && !Array.isArray(o.material) && o.material; if (!m || !/baleaTla/.test(String(m.customProgramCacheKey()))) return;
     const L = THREE.ShaderLib.lambert, sh = { uniforms: {}, vertexShader: L.vertexShader, fragmentShader: L.fragmentShader }; m.onBeforeCompile(sh); const F = sh.fragmentShader; n.push((F.match(/texture2D\( bgT/g) || []).length);
-    if (m.map && (/baleaTla0/.test(String(m.customProgramCacheKey())) ? !/#if 0\n  vec4 pkT/.test(F) : F.includes('#include <map_fragment>'))) n.grit++; }); return n; };
+    if (m.map && (/baleaTla0/.test(String(m.customProgramCacheKey())) ? !/#if 0\n  vec4 pkT/.test(F) : /#include <map_fragment>|texture2D\( map,|slE/.test(F))) n.grit++; }); return n; };
   Math.random = seeded(1); const low = reads(require('./lib/svet.js').buildWorld(C, 'balea', { tier: 0 }).scene), high = reads(scene); Math.random = orig;
   check('look: the ground reads its picture at most twice a pixel on NIZKA, four times on VISOKA', low.length > 50 && Math.max(...low) <= 2 && Math.min(...high) >= 3 && Math.max(...high) <= 4, `${low.length} meshes: NIZKA ${Math.max(...low)}, VISOKA ${Math.min(...high)}-${Math.max(...high)}`);
   check('look: the ground does not read the shared grit under its picture', low.grit === 0 && high.grit === 0, `meshes that read it: NIZKA ${low.grit}, VISOKA ${high.grit}`);
