@@ -172,7 +172,7 @@ Klici risanja in oglišča na sliko, povprečje šestih mest kroga (v oklepaju n
 
 Slike prej in potem (dan, večer, dež, pokonci) so na veji `slike/eljem-videz-2512`, mapa `eljem/`.
 
-Vpis treh fotografij ([Z], [S], [N]) v `docs/zasluge/eljem.md` in `README.md` gre v ločen PR (pravilo O-19-4). Licence posameznih slik še niso preverjene, ker strani Wikimedia Commons 26. 12. 2026 iz seje niso bile dosegljive; slike so bile samo predloga in niso v igri.
+Vpis treh fotografij ([Z], [S], [N]) v `docs/zasluge/eljem.md` in `README.md` gre v ločen PR (pravilo O-19-4). Licence posameznih slik še niso preverjene, ker strani Wikimedia Commons 26. 12. 2026 iz seje niso bile dosegljive; slike so bile samo predloga in niso v igri. (Dopolnjeno 28. 12. 2026: glej krog 5.)
 
 ## Videz, krog 3 (27. 12. 2026): svetloba, sence, drobni detajli
 
@@ -295,3 +295,23 @@ Pogoji kot zgoraj, `main` 593f2a6, suho in dež; mediana 65 do 100 meritev na me
 | 2700 m | 41,5 → 33,8 (−19 %) | 41,9 → 33,3 (−21 %) | 43,3 → 37,7 (−13 %) | 42,5 → 36,3 (−15 %) | 57,4 → 56,6 (−1 %) | 55,6 → 54,3 (−2 %) |
 
 Pari slik pred to spremembo (levo) in po njej (desno), VISOKA: veja `slike/eljem-2712`, mapa `eljem/krog4c/`.
+
+## Videz, krog 5 (28. 12. 2026): materiali od blizu
+
+Popravljene so površine, ki so bile od blizu gladke ali zabrisane. Relief je narisan v slike, ki jih je proga že imela: novih slik, materialov in klicev risanja ni. Nova geometrija je samo omet na parapetih.
+
+| Kaj | Zdaj | Vir |
+|---|---|---|
+| Tla | drobne grudice s svetlo in senčno stranjo, več kamenčkov, različno svetli, z izrazitejšo senco | barve [Z], zrnatost **domneva** |
+| Omet hiš | neravna, na roko zaglajena površina pod lisami in razpokami | lisast in zakrpan omet [Z], relief **domneva** |
+| Parapeti ob cesti | omet s sledovi vode namesto gladke barve; samo pri hišah ob cesti | **domneva** |
+| Ravne strehe | hrapav estrih pod zaplatami in razpokami | **domneva** |
+| Kamen amfiteatra | razjedena površina klesancev; vrste kamna ostanejo vidne | spran in lisast kamen [S], [N] |
+| Betonska ograja | pore, stik opaža, luknje za dviganje s sledjo rje; lega in višina enaki | **domneva** |
+| Tlak trga | senca ob robovih plošč, okrušeni vogali, pesek v fugah | svetel tlak [S], podrobnosti **domneva** |
+
+Prag pred vrati je nespremenjen (čaka odločitev uporabnika).
+
+**Licence treh fotografij.** [Z]: avtor Hp.Baumeler (izrez Moumou82), CC BY-SA 4.0; [S]: avtor Mrabet.amir, CC BY-SA 4.0; [N]: avtor Trsqr, CC BY-SA 1.0. Vpisane so v `README.md`, »Zasluge«. Strani Wikimedia Commons iz seje niso dosegljive, zato so podatki iz povzetkov spletnega iskanja; pred `main` naj jih nekdo potrdi na straneh datotek.
+
+Meritve hitrosti proti `main` 35b6786d4 še tečejo; tabela sledi v naslednjem commitu.
