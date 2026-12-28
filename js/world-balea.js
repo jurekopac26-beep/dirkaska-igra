@@ -258,6 +258,24 @@
   // the ground by the road: the satellite's 10 m pixels there are half asphalt and the land cover calls them built, so the meadow between the
   // legs came out as grey gravel; where it is that grey (not the rock, the scree, the water or the snow) it is the meadow again, to 26 m past
   // the barrier, with a worn patch here and there
+  // the pasture's own hue place by place (def.col, Sentinel-2: only its grass cells more than 24 m from the road, averaged over ~160 m): how far its
+  // green and blue against its red lie from the whole valley's mean, HUE times as far (the measured spread is small: ~1.02 low at the start, ~1.13 at 1800-1850 m, ~1.10 by the lake)
+  const HUE = 2.4; let hueF = null;
+  function hueAt(x, z) {
+    const D = T.def.dem;
+    if (!hueF || hueF.def !== T.def) {
+      const b = atob(T.def.col.b64), n = D.nx * D.nz, A = new Float32Array(n * 3), F = new Float32Array(n * 2), m = [0, 0, 0]; let q = 0;
+      for (let j = 0; j < D.nz; j++) { const [s, c] = D.rows[j]; for (let i = s; i < s + c; i++, q += 2) { const v = b.charCodeAt(q) * 256 + b.charCodeAt(q + 1), X = D.x0 + i * D.cell, Z = D.z0 + j * D.cell; if (API.vrLC(X, Z) !== 0 || vrDist(X, Z) < 24) continue;
+        const k = (j * D.nx + i) * 3; A[k] = (v >> 11) / 31; A[k + 1] = (v >> 5 & 63) / 63; A[k + 2] = (v & 31) / 31; for (let e = 0; e < 3; e++) m[e] += A[k + e]; } }
+      for (let j = 0; j < D.nz; j++) for (let i = 0; i < D.nx; i++) { let R = m[0] * 1e-4, G = m[1] * 1e-4, B = m[2] * 1e-4;   // (a cell with no grass near it: the mean)
+        for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) { const a = i + u, c = j + v; if (a < 0 || c < 0 || a >= D.nx || c >= D.nz) continue; const k = (c * D.nx + a) * 3; R += A[k]; G += A[k + 1]; B += A[k + 2]; }
+        const k = (j * D.nx + i) * 2; F[k] = (G / R) / (m[1] / m[0]) - 1; F[k + 1] = (B / R) / (m[2] / m[0]) - 1; }
+      hueF = { def: T.def, F };
+    }
+    const u = Math.max(0, Math.min(D.nx - 1.001, (x - D.x0) / D.cell)), v = Math.max(0, Math.min(D.nz - 1.001, (z - D.z0) / D.cell)), i = Math.floor(u), j = Math.floor(v), a = u - i, c = v - j, F = hueF.F, k = (j * D.nx + i) * 2, l = k + D.nx * 2;
+    const f = (e) => Math.max(-0.16, Math.min(0.16, HUE * ((F[k + e] * (1 - a) + F[k + 2 + e] * a) * (1 - c) + (F[l + e] * (1 - a) + F[l + 2 + e] * a) * c)));
+    return [f(0), f(1)];
+  }
   const meadow = (x, z, C, dd) => {
     if (!(dd < 26)) return; const lc = API.vrLC(x, z); if (lc === 4 || lc === 5) return;
     let f = Math.min(1, (26 - dd) / 10);   // (the land cover's bare ground (7) this near is the road's own asphalt in its 10 m pixels, unless OpenStreetMap maps scree there)
@@ -265,7 +283,8 @@
     const mx = Math.max(C[0], C[1], C[2]), mn = Math.min(C[0], C[1], C[2]); if (mn > 0.72 || mx < 0.05) return;
     const gr = Math.max(1 - Math.max(0, (mx - mn) / mx - 0.2) / 0.16, Math.min(1, (C[0] - C[1]) / mx * 12)); if (gr <= 0) return;
     const w = hash2(Math.round(x / 9) + 811, Math.round(z / 9)) < 0.1 ? 0.35 : 1, k = Math.min(1, gr) * f * w, l = Math.max(0.82, Math.min(1.08, mx / 0.47));
-    C[0] += (0.4 * l - C[0]) * k; C[1] += (0.465 * l - C[1]) * k; C[2] += (0.295 * l - C[2]) * k;
+    const h = hueAt(x, z);
+    C[0] += (0.4 * l * (1 - 0.6 * h[0]) - C[0]) * k; C[1] += (0.465 * l * (1 + 0.4 * h[0]) - C[1]) * k; C[2] += (0.295 * l * (1 + h[1] - 0.6 * h[0]) - C[2]) * k;
   };
   const hash2 = (i, j) => { let h = (i * 374761393 + j * 668265263) ^ 0x5bd1e995; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   function demSlope(x, z) { const D = API.vrDem; return Math.hypot(D(x + 16, z) - D(x - 16, z), D(x, z + 16) - D(x, z - 16)) / 32; }
@@ -627,7 +646,7 @@
         carry = (carry - len) % 11; if (carry < 0) carry += 11; } }
     decksOf(T); decks(scen); ropes(root);
     brook(root, out, scen, rks);
-    ground(root, out, tMat);   // (before the paths: their gravel keeps its own picture)
+    ground(root, out, tMat); cloudlets(root);   // (before the paths: their gravel keeps its own picture)
     paths(root, P, inLake, topOf(T, vergeAt), vergeAt);
     const rockMat = tlaMat(new THREE.MeshLambertMaterial({ vertexColors: true }), 1); outcrops(rks, T, excluded, inLake, onSide);
     plants(root, T, excluded, inLake, onSide, topOf(T, vergeAt));
@@ -745,6 +764,10 @@ ${own ? `		float dE = bgD - 1.0, by = step( 0.5, bgD ), con = ${few ? 'bgS.z < 0
 ` : ''}		float wG = max( smoothstep( 0.4, 0.6, g + ( a.r - a.g ) * 0.45 + ( md.a - 0.5 ) * 0.55 ), led );
 		vec3 cm = mix( c, mix( vec3( 0.41, 0.45, 0.28 ), vec3( 0.86, 0.89, 0.91 ), bgW ), led ); cm = mix( vec3( dot( cm, vec3( 0.3, 0.59, 0.11 ) ) ), cm, 0.56 );
 		vec3 cG = cm * mix( vec3( 0.7, 0.82, 0.7 ), vec3( 1.04, 0.96, 0.8 ), dry ) * ( 0.26 + 1.8 * a.r ) * ( 0.74 + 0.74 * md.r ) * mix( vec3( 0.98, 1.0, 0.98 ), vec3( 1.08, 1.0, 0.88 ), smoothstep( 0.25, 0.6, a.r ) );
+		// the grazed slopes' terracettes: narrow treads trodden along the contour every ~0.9 m of height, bare at the lip, the turf hanging dark over the step below; in patches, on 25-48 degrees, fading out where they get finer than the picture
+		float tw = smoothstep( 0.93, 0.87, N.y ) * smoothstep( 0.6, 0.7, N.y ) * smoothstep( 0.4, 0.56, 1.0 - lo.a + ( md.a - 0.5 ) * 0.5 ) * smoothstep( 0.008, 0.02, gl_FragCoord.w ) * ( 1.0 - bgW ), tf = fract( P.y * 1.1 + ( md.a - 0.5 ) * 0.7 + ( lo.a - 0.5 ) * 2.4 + ( a.r - 0.35 ) * 0.25 );
+		float tt = smoothstep( 0.0, 0.1, tf ) * ( 1.0 - smoothstep( 0.22, 0.36, tf ) ), tk = smoothstep( 0.62, 0.86, tf ) * ( 1.0 - smoothstep( 0.95, 1.0, tf ) );
+		cG = mix( cG, vec3( 0.42, 0.38, 0.29 ) * ( 0.55 + 1.1 * a.g ), tt * tw * 0.5 ) * ( 1.0 - 0.32 * tk * tw );
 ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, 1.0 - lo.a + ( md.r - 0.35 ) * 0.25 ) * g; cG = mix( cG, vec3( 0.2, 0.26, 0.16 ) * ( 0.45 + 1.5 * md.r ) * ( 0.7 + 0.8 * a.r ), hp * 0.85 );
 `}		vec3 cS = mix( c, vec3( 0.47, 0.46, 0.43 ), g ) * mix( vec3( 0.93, 0.95, 1.0 ), vec3( 1.05, 1.0, 0.93 ), md.a ) * ( 0.42 + 1.4 * a.g );
 		vec3 cR = mix( mix( c, vec3( 0.4, 0.4, 0.385 ), 0.4 + 0.6 * g ), mix( vec3( 0.27, 0.28, 0.25 ), vec3( 0.43, 0.38, 0.3 ), step( 0.5, lo.a ) ), smoothstep( 0.5, 0.72, md.a ) * 0.5 ) * ( 0.34 + 1.3 * hf ) * ( 0.34 + 1.3 * hb );
@@ -789,6 +812,35 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, 1.0 - lo.a + ( md.r - 0.35 ) 
     root.traverse(o => { if (!gM || !o.isMesh || Array.isArray(o.material)) return; if (o.material.map && o.material.map === TEX.makadam && o.material.vertexColors) { o.material = gM; n++; } if (done.has(o.material) && o.material !== tMat) dist(o.geometry); });
     st.ground = [done.size, n];
     shade(root, done);
+  }
+
+  /* ---- the low cloud in the valley (Bâlea's afternoons: the damp air comes up it from the north): thin sheets hanging over the slope below the
+     hairpins, only over ground well off the road (none of it over or in front of the road the car is on) and only where the ground falls away
+     under them; soft where they meet the slope. One mesh: one draw call, one read of the ground's picture a pixel; its colour the haze's own ---- */
+  function cloudlets(root) {
+    const R = rng(LOOK.seed + 907), N = 7, pos = [], al = [], idx = [], few = API.LOD.tier === 0, sst = (a, b, v) => { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
+    for (let s = T.startS + 40; s < T.startS + T.raceLen; s += few ? 74 : 52) for (const side of [-1, 1]) {
+      const i = T.idx(s + R() * 30), a = R(), b = R(), c = R(), far = 62 + 70 * a, cx = T.px[i] + T.nx[i] * side * far, cz = T.pz[i] + T.nz[i] * side * far, g0 = caGround(cx, cz), y0 = Math.min(T.hy[i] - 5 - 7 * b, g0 + 20);
+      if (y0 - g0 < 5 || vrDist(cx, cz) < 40) continue;
+      const L = 48 + 34 * c, W = 24 + 16 * b, tx = T.tx[i], tz = T.tz[i], A = [], Q = [], O = [], id = {}; let mx = 0;
+      for (let q = 0; q <= N; q++) for (let p = 0; p <= N; p++) { const u = p / N * 2 - 1, v = q / N * 2 - 1, x = cx + tx * u * L + T.nx[i] * v * W, z = cz + tz * u * L + T.nz[i] * v * W, y = y0 + 2.5 * Math.sin(u * 2.4 + a * 6) - 1.5 * v * v;
+        const w = sst(1, 0.15, Math.hypot(u, v)) * sst(0.5, 7, y - caGround(x, z)) * sst(30, 48, vrDist(x, z)); mx = Math.max(mx, w); Q.push(x, y, z); A.push(w); O.push(vrDist(x, z) < 14); }
+      if (mx < 0.35) continue;
+      const at = (k) => { if (id[k] === undefined) { id[k] = pos.length / 3; pos.push(Q[3 * k], Q[3 * k + 1], Q[3 * k + 2]); al.push(A[k]); } return id[k]; };   // (only the corners in use; a quad that reaches the road, all but clear there anyway, is left out)
+      st.cloudlets = (st.cloudlets || 0) + 1;
+      for (let q = 0; q < N; q++) for (let p = 0; p < N; p++) { const k = q * (N + 1) + p; const c = [k, k + 1, k + N + 2, k + N + 1]; if (c.every(e => A[e] <= 0) || c.some(e => O[e])) continue; const [e0, e1, e2, e3] = c.map(at); idx.push(e0, e1, e2, e0, e2, e3); }
+    }
+    if (!idx.length) return;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('ca', new THREE.Float32BufferAttribute(al, 1)); g.setIndex(idx);
+    const uT = { value: 0 }, m = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false, side: THREE.DoubleSide }), t = tlaMap();
+    m.onBeforeCompile = (sh) => { sh.uniforms.bgT = { value: t }; sh.uniforms.uT = uT;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float ca;\nvarying vec3 cV;').replace('#include <begin_vertex>', '#include <begin_vertex>\n\tcV = vec3( position.xz, ca );');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D bgT;\nuniform float uT;\nvarying vec3 cV;')
+        .replace('#include <color_fragment>', '#include <color_fragment>\n\tfloat cn = texture2D( bgT, cV.xy * 0.0085 + vec2( uT, uT * 0.4 ) ).a;\n\tdiffuseColor.a = smoothstep( 0.3, 0.95, cV.z * 0.75 + ( cn - 0.5 ) * 1.5 + 0.12 ) * smoothstep( 0.0, 0.35, cV.z ) * 0.62;\n\tdiffuseColor.rgb *= 0.95 + 0.12 * cn;'); };
+    m.customProgramCacheKey = () => 'balea-cloudlets';
+    const o = new THREE.Mesh(g, m); o.name = 'cloudlets'; o.renderOrder = 4; o.matrixAutoUpdate = false; o.userData.noShadow = true;
+    o.onBeforeRender = (r, sc) => { uT.value = performance.now() * 1.6e-6 % 1; if (sc && sc.fog) m.color.copy(sc.fog.color).multiplyScalar(0.99); };   // (~0.2 m/s: it creeps)
+    root.add(o);
   }
 
   /* ---- the light of the place: how much of the sky each spot of the ground sees, from the terrain itself (the height model with the road's cuts):
