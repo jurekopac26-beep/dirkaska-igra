@@ -184,20 +184,20 @@
      takes over at, its material, the distance past which the plant is left out), swapped in place each frame as the low tier's treeLod does (js/world-prelaz.js), so no new draw calls. The far
      shape's vertices stand behind the full one's in the same attributes and only the index differs: the season paints both. The small
      plants of the ground are left out where they are a few pixels high. The plants are drawn before the ground and the nearest first, so what they hide is not shaded (the picture is the same) */
-  function farLeaves({ root, out }, list) {   // list: [the full shape, [[a farther shape, from this distance (m) on], ...], their material, the distance past which the plant is left out (0: never), the share of the plants kept in the farthest shape]
+  function farLeaves({ root, out }, list) {   // list: [the full shape, [[a farther shape, from this distance (m) on], ...], their material, the distance past which the plant is left out (0: never), the share of the plants kept in the farthest shape, the share a chunk of ground plants loses by and by from 6 to 32 m]
     const by = new Map(), L = [], mixed = new Set(), R = rng(5501);
-    for (const [g, fs, mat, end, keep] of list) {
-      if (!fs) { by.set(g.attributes.position, { end }); continue; }
+    for (const [g, fs, mat, end, keep, thin] of list) {
+      if (!fs) { by.set(g.attributes.position, { end, thin }); continue; }
       const G = [g, ...fs.map((f) => f[0])], own = (q) => q.index ? Array.from(q.index.array) : Array.from({ length: q.attributes.position.count }, (_, k) => k), at = {}; let n = 0;
       for (const k in g.attributes) { const q = new Float32Array(G.reduce((a, h) => a + h.attributes[k].array.length, 0)); let p = 0; for (const h of G) { q.set(h.attributes[k].array, p); p += h.attributes[k].array.length; } at[k] = new THREE.BufferAttribute(q, g.attributes[k].itemSize); }
       const ix = G.map((h) => { const a = new THREE.BufferAttribute(new Uint16Array(own(h).map((k) => k + n)), 1); n += h.attributes.position.count; return a; });
       by.set(g.attributes.position, { d: fs.map((f) => f[1]), mat, end, keep: keep || 1, at, ix });
     }
     root.traverse((m) => { const e = m.isInstancedMesh && by.get(m.geometry.attributes.position); if (!e) return;
-      if (e.keep < 1 && !mixed.has(m.instanceMatrix)) { mixed.add(m.instanceMatrix);   // (its plants in a mixed order: the first part of them is then an even thinning)
+      if ((e.keep < 1 || e.thin) && !mixed.has(m.instanceMatrix)) { mixed.add(m.instanceMatrix);   // (its plants in a mixed order: the first part of them is then an even thinning)
         const w = (q, n, i, j) => { for (let k = 0; k < n; k++) { const t = q[i * n + k]; q[i * n + k] = q[j * n + k]; q[j * n + k] = t; } };
         for (let i = m.count - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); w(m.instanceMatrix.array, 16, i, j); if (m.instanceColor) w(m.instanceColor.array, 3, i, j); } }
-      const s = m.geometry.boundingSphere, a = m.instanceMatrix.array, o = { m, e, n: m.count, x: m.position.x + s.center.x, z: m.position.z + s.center.z, r: s.radius, xz: new Float32Array(m.count * 2) };
+      const s = m.geometry.boundingSphere, a = m.instanceMatrix.array, o = { m, e, n: m.count, x: m.position.x + s.center.x, z: m.position.z + s.center.z, r: s.radius, off: false, xz: new Float32Array(m.count * 2) };
       for (let k = 0; k < m.count; k++) { o.xz[k * 2] = m.position.x + a[k * 16 + 12]; o.xz[k * 2 + 1] = m.position.z + a[k * 16 + 14]; }
       if (e.at) { o.mat = m.material; o.g = e.ix.map((ix) => { const g = new THREE.BufferGeometry(); for (const k in e.at) g.setAttribute(k, e.at[k]); g.setIndex(ix); g.boundingSphere = s; return g; }); m.geometry = o.g[0];
         let gone = false; const free = () => { if (gone) return; gone = true; for (const g of o.g) if (g !== m.geometry) g.dispose(); for (const q of [o.mat, e.mat]) if (q) q.dispose(); gone = false; };   // (Render frees what hangs in the scenery: the other shapes go with it)
@@ -208,8 +208,11 @@
       let b = Infinity; for (let k = 0; k < o.xz.length; k += 2) { const p = o.xz[k] - x, q = o.xz[k + 1] - z, d = p * p + q * q; if (d < b) b = d; } return Math.sqrt(b); };
     const prev = out.dyn.afterCam; out.farLeaves = L.length;
     out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); const x = cam.position.x, z = cam.position.z;
-      for (const o of L) { const d = near(o, x, z), e = o.e; o.m.renderOrder = Math.min(-1, d - 5000); if (e.end) o.m.count = d > e.end ? 0 : o.n; if (!o.g) continue;
-        let f = 0; while (f < e.d.length && d > e.d[f]) f++; if (o.m.geometry !== o.g[f]) { o.m.geometry = o.g[f]; o.m.material = f ? e.mat || o.mat : o.mat; o.m.count = f > 1 ? Math.ceil(o.n * e.keep) : o.n; } } };
+      for (const o of L) { const d = near(o, x, z), e = o.e; o.m.renderOrder = Math.min(-1, d - 5000); let f = 0; if (o.g) { while (f < e.d.length && d > e.d[f]) f++; if (o.m.geometry !== o.g[f]) { o.m.geometry = o.g[f]; o.m.material = f ? e.mat || o.mat : o.mat; } }
+        const off = e.end > 0 && d > e.end; o.m.count = off ? 0 : f > 1 ? Math.ceil(o.n * e.keep) : e.thin ? Math.ceil(o.n * (1 - e.thin * Math.min(1, Math.max(0, (d - 6) / 26)))) : o.n; if (off !== o.off) { o.off = off; if (off) { o.ly = o.m.layers.mask; o.m.layers.mask = 0; } else o.m.layers.mask = o.ly; } } };   // (a chunk left out: off every layer, else the renderer still sets it up for a draw of nothing)
+    // no camera (World.update(W, 0, null), the world test's pose): as built, every chunk whole and in its full shape, whichever way the camera went before; the next picture's afterCam sets them all again
+    const pose = out.dyn.ext;
+    out.dyn.ext = (t, car, cam, race) => { if (pose) pose(t, car, cam, race); if (cam) return; for (const o of L) { o.m.count = o.n; if (o.off) { o.off = false; o.m.layers.mask = o.ly; } if (o.g) { o.m.geometry = o.g[0]; o.m.material = o.mat; } } };
   }
 
   let PP = null, st = null;   // (the build's terrain (its noise) and what it planted: the tests)
@@ -493,7 +496,7 @@
       root.traverse((m) => { const p = m.isMesh && m.geometry.attributes.position, t = p && to.get(p); if (t) { m.material = t; n++; } }); st.leaves = n;
       if (!lo) { const make = () => { FAR = 1; const g = [eucGeo(), broadGeo(), bambooGeo(), bushGeo(), grmGeo(false)]; FAR = 0; return g; }, far = make(); FAR2 = true; const far2 = make(); FAR2 = false;
         const M = API.LOD.tier === 1, q = M ? 0.72 : 0.85;   // (the distances: SREDNJA's shorter still, and fewer of the farthest plants)
-        farLeaves({ root, out }, [...KB.slice(0, 4).map((g, k) => [g, [[far[k], (k < 3 ? 44 : 34) * q], [far2[k], 95 * q]], cut, 0, (M ? [0.75, 0.62, 0.48, 0.4] : [0.85, 0.75, 0.6, 0.5])[k]]), [bg, [[far[4], 38 * q], [far2[4], 90 * q]], cut, 0], [wg, [[wallGeo(true), 30 * q]], null, 0], [rg, [[reedGeo(true), 32 * q]], cut, 0], [pg, null, null, 40 * q], [gr, null, null, 48 * q]]); }
+        farLeaves({ root, out }, [...KB.slice(0, 4).map((g, k) => [g, [[far[k], (k < 3 ? 44 : 34) * q], [far2[k], 95 * q]], cut, k < 3 ? 430 : 330, (M ? [0.75, 0.62, 0.48, 0.4] : [0.85, 0.75, 0.6, 0.5])[k]]), [bg, [[far[4], 38 * q], [far2[4], 90 * q]], cut, 330], [wg, [[wallGeo(true), 30 * q]], null, 330], [rg, [[reedGeo(true), 32 * q]], cut, 330], [pg, null, null, 40 * q, 1, 0.4], [gr, null, null, 48 * q, 1, 0.4]]); }
       else farLeaves({ root, out }, [[pg, null, null, 34], [gr, null, null, 40]]); };   // (NIZKA: only the small plants of the ground, not drawn where they are a few pixels high)
     // the shared tufts take the own shape; the groups of three stones go, with their shadows' copies (the same matrices)
     const drop = new Set(), sh = new Set();

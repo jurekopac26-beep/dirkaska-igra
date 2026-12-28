@@ -531,7 +531,7 @@
       g.setAttribute('kv', new THREE.BufferAttribute(A, 3)); }
     const cuts = gm && CUT ? cutBuild(gm, root) : 0;
     const lo = API.LOD.tier < 2;
-    const VP = []; for (let i = 0; i < T.N; i += 4) VP.push(T.px[i], T.pz[i], sst(2330, 2560, i * T.ds));   // (above the village the road opens to the valley: the haze stands farther off, by the place on the road)
+    const VP = []; for (let i = 0; i < T.N; i += 4) VP.push(T.px[i], T.pz[i], sst(2330, 2560, i * T.ds - T.startS));   // (above the village the road opens to the valley: the haze stands farther off, by the place on the road)
     out.fogAt = (x, z) => { let d = 1e12, k = 0; for (let i = 0; i < VP.length; i += 3) { const a = VP[i] - x, b = VP[i + 1] - z, e = a * a + b * b; if (e < d) { d = e; k = VP[i + 2]; } }
       const c = out.dyn && out.dyn.clouds, dry = c && c.k0 ? c.K.value / c.k0 : 1; return 1 + k * (0.3 + 0.7 * dry); };   // (in the rain, when the clouds' shadows are off, a closer haze)
     if (gm) (lo ? vergeLow : vergeMat)(gm, t); groundLow(tMat, t); out.kanabaTla = { verge: ver.length, ground: ter.length, cuts };
