@@ -735,7 +735,7 @@
       if (w && h3 < (o < e - 0.7 ? 0.35 : 0.85) * (0.5 + patch(x * 0.8, z * 0.8)) && o + 0.6 < bar) { const m = 0.34 + 0.3 * hash(a, side * 37 + 4); lay(o, al, m, m * 1.25, w === 2 ? 1 : 0, w === 2 ? [1.35, 0.5, 0.1] : [1, 1, 1], 1.15 + 0.35 * h1); stats.listje = (stats.listje || 0) + 1; }
       // flowers in the verge: patches of one colour each
       const r = e + 0.7 + (bar - e - 1.2) * hash(a, side * 37 + 5), x1 = T.px[i] + X * r + tx * al, z1 = T.pz[i] + Z * r + tz * al, g = patch(x1 * 0.7 + 210, z1 * 0.7 - 90);
-      if (r + 0.6 < bar && g > 0.54 && hash(a, side * 37 + 6) < (g - 0.48) * 4 && !inLawn(x1, z1)) { const t = patch(x1 * 0.23 - 33, z1 * 0.23 + 71); lay(r, al, 0.55, 0.62, 1, t < 0.42 ? [0.86, 0.86, 0.78] : t < 0.6 ? [0.95, 0.78, 0.2] : [0.85, 0.48, 0.66], 0.95); stats.cvetje = (stats.cvetje || 0) + 1; }
+      if (r + 0.6 < bar && g > 0.54 && hash(a, side * 37 + 6) < (g - 0.48) * 4 && !inLawn(x1, z1)) { const t = patch(x1 * 0.23 - 33, z1 * 0.23 + 71); lay(r, al, 0.55, 0.62, 1, t < 0.52 ? [0.95, 0.78, 0.2] : [0.85, 0.48, 0.66], 0.95); stats.cvetje = (stats.cvetje || 0) + 1; }
     }
   }
   function edge(ctx, T, mat, stats) {

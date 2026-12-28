@@ -105,7 +105,7 @@ Spremenjeni sta samo `js/world-ujarras-obcestje.js` in vrstica `look` v `js/trac
 - **Svetloba**: sonce malo toplejše in močnejše (1,28 → 1,5) ter nižje, nebo v sencah bolj modro, tla svetlejša, meglica manj siva. Sence dreves segajo dlje na cesto, senčni gozd ni več skoraj črn. Vrednosti so izbrane po videzu, ne izmerjene na kraju.
 - **Gozdna tla**: lise sonca skozi krošnje (v dežju in ponoči jih ni).
 - **Odpadlo listje** ob robu asfalta, samo pod drevesi, ki segajo do ceste; pod cvetočimi drevesi oranžni cvetni listi. Največ ga je ob robu, na voznem pasu skoraj nič.
-- **Rože v bankini** v zaplatah po eno barvo: rumena (*Sphagneticola trilobata*, vir 15), roza (*Impatiens walleriana*, vir 16), bela (**domneva**, vir ni najden). Da te vrste rastejo prav ob cesti 224, noben vir ne potrdi.
+- **Rože v bankini** v zaplatah po eno barvo: rumena (*Sphagneticola trilobata*, vir 15) in roza (*Impatiens walleriana*, vir 16). Da te vrste rastejo prav ob cesti 224, noben vir ne potrdi.
 - **NIZKA je hitrejša**: tla berejo dve sličici namesto petih, listi se ne razkrajajo na robu, bližnje krošnje imajo dve ploskvi na šop namesto treh, na drevesa se senca ne bere; oddaljena dolina je ne bere na nobeni stopnji.
 
 Čas sličice na NIZKA (844 × 390, programsko risanje, avto stoji, mediana, izmenično merjeno na istem računalniku; odstotek je razlika do `main`):
@@ -126,3 +126,5 @@ Dodatna vira (prebrana v povzetkih iskalnika, ne v celoti):
 
 15. *Sphagneticola trilobata*, v Kostariki precej pogosta, rumeni cvetovi: <https://www.mobot.org/MOBOT/research/Edge/jul13/jul13lea.shtml>, <https://tramil.net/en/plant/sphagneticola-trilobata>.
 16. *Impatiens walleriana* (»china«), v Kostariki pogosto podivjana: <https://floracostaricensis.myspecies.info/magnoliopsida/impatiens-walleriana>; barva v igri je domneva.
+
+**Popravek 28. 12. 2026**: bele rože so odstranjene, ker zanje ni vira.
