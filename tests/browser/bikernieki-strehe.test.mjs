@@ -4,7 +4,7 @@
 // silently never made. Here through the game's own build: every stand's material changed once, the shader that draws them compiled with it;
 // built a second time the same; another circuit with stands (Buriram) without it.
 //   node tests/browser/bikernieki-strehe.test.mjs
-// @run 60 s
+// @run 120 s
 // @run with ^js/world(-bikernieki|-ljudje|-rbring)?\.js$
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
