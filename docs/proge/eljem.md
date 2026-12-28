@@ -316,7 +316,7 @@ Prag pred vrati je nespremenjen (čaka odločitev uporabnika).
 
 ### Meritve (28. 12. 2026)
 
-`main` 35b6786d4 proti tej veji, 960 × 540, programsko risanje; mediana 60 do 100 meritev na mesto (12 do 20 izmeničnih krogov), ms `main` → zdaj:
+`main` 35b6786d4 proti tej veji, 480 × 270, programsko risanje; mediana 60 do 100 meritev na mesto (12 do 20 izmeničnih krogov), ms `main` → zdaj:
 
 | Mesto | NIZKA suho | NIZKA dež | SREDNJA suho | SREDNJA dež | VISOKA suho | VISOKA dež |
 |---|---|---|---|---|---|---|
