@@ -173,6 +173,19 @@ Spremeni se samo videz (`js/world-portomoniz.js`, svetloba v `js/tracks/portomon
 
 **Čas slike na nizkih podrobnostih** (stoječ avto, programski izris, mediana dveh ponovitev, `main` → zdaj, šum ±10–15 %): 300 m 366 → 440 ms, 1900 m 427 → 503, 2620 m 459 → 503, 2900 m 368 → 386; povprečno +13 %. Drugi krog, v ločeni meritvi proti `main`: 2,2–3-krat.
 
+**Popravek hitrosti na nizkih podrobnostih** (28. 12. 2026, po neodvisnem pregledu, ki je nameril povprečno +20 %): sence na tleh in brežinah berejo senčno karto petkrat namesto sedemnajstkrat (kot na telefonu), na krošnjah in grmih enkrat; naklon in sonce se računata v ogliščih; tla se narišejo za cesto, zidovi in rastlinami. Visoke podrobnosti so do piksla enake. Mediana izmeničnih zagonov, poln okvir 844 × 390, programski izris, tekmeci na cesti:
+
+| m po štartu | suho `main` | suho zdaj | | dež `main` | dež zdaj | |
+|---|---|---|---|---|---|---|
+| 300 | 137 ms | 138 | 0 % | 126 | 127 | +1 % |
+| 900 | 136 | 145 | +7 % | 117 | 122 | +5 % |
+| 1900 | 160 | 146 | −9 % | 154 | 134 | −13 % |
+| 2620 | 173 | 167 | −3 % | 146 | 144 | −1 % |
+| 2900 | 135 | 129 | −5 % | 128 | 122 | −5 % |
+| 3900 | 126 | 109 | −13 % | 124 | 97 | −22 % |
+
+Suho štirje zagoni na stran; dež pet na 300 in 900 m, drugje dva. Šum posameznega zagona je do ±15 %.
+
 **Zmogljivost na telefonu** (`perf.test.mjs`, povprečno / največ): 218 / 255 klicev, 728 / 873 tisoč oglišč (drugi krog 743 / 891; meja 300 in 900).
 
 **Viri**: novih ni. Fotografij z odprto licenco iz tega okolja ni bilo mogoče odpreti, zato so odtenki trave, bazalta in moč svetlobe domneva; primerjava s fotografijami ostane za naslednji krog.
