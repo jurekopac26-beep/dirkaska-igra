@@ -88,10 +88,13 @@ const branja = (out, two) => {   // (two: the kinds read twice)
     return !(k[2] === String(want) && (f.match(/texture2D\( uLica/g) || []).length === want && q.uniforms.uLica.value === out.licaTex && /TM_ZIMA > 0\.5|TM_ZIMA \)/.test(f) && m.defines && m.defines.TM_ZIMA && (!bare || (m.map && /^#undef USE_MAP/.test(f)))); }).map(([, k]) => k[0]);
   return { ok: kinds.size === 5 && slabi.length === 0 && out.licaTex.anisotropy === 1, d: `${lm.size} materials of ${kinds.size} kinds${slabi.length ? ', wrong: ' + slabi : ''}` };
 };
+texP.wear = new THREE.CanvasTexture({ width: 512, height: 512 });   // (as the game's: a canvas of the same size as the slopes' picture, which tmLica knows its faces by)
 for (const tier of [1, 2]) {
   const out = ctx.World.build(new THREE.Scene(), T, texP, { density: 1, tier }), b = branja(out, ['lica']); let cast = 0, own = 0, most = 0, sen = 0, smost = 0;
   out.root.traverse(o => { if (!o.isInstancedMesh || !o.geometry.attributes.position) return; const v = o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count; if (o.userData.tmSenca) { sen++; smost = Math.max(smost, v); } if (o.userData.tmFar) { most = Math.max(most, v); if (o.castShadow) own++; else cast++; } });
   check(`${tier === 1 ? 'medium' : 'high'} quality: the ground, the rock and the mountains from one reading, the wall two`, b.ok, b.d);
+  let wear = 0, wrong = 0; out.root.traverse(o => { if (o.name !== 'roadwear') return; wear++; if (o.userData.lica || o.geometry.attributes.kamen || o.geometry.attributes.color.itemSize !== 4 || !o.material.transparent) wrong++; });
+  check(`${tier === 1 ? 'medium' : 'high'} quality: the road's wear (cracks, patches) in its own material, not the wall's`, wear > 0 && wrong === 0, `${wear} meshes, ${wrong} wrong`);
   check(`${tier === 1 ? 'medium' : 'high'} quality: the plants' own budget, no shadow from the full shape`, cast > 0 && own === 0 && most < 400 && sen > 0 && smost < 200, `${cast} chunks, ${own} cast the full shape, at most ${most} vertices a plant, ${smost} its shadow`);
 }
 // low quality: the plants' full and simple shapes both freed when the world is let go (Render's buildWorld frees only the shape a mesh wears then)

@@ -267,7 +267,8 @@
       root.add(grp);
     };
   }
-  // (28. 12. 2026) above NIZKA the trees' shadows from the phones' shape, trunk and lumps: every spray drawn a second time cost a tenth of the frame, and
+  // (28. 12. 2026) above NIZKA the trees' shadows from a shape of their own (tmPlantGeo(kind, 2)): the trunk, a small core and few large
+  // sprays, a ragged crown on the road (the phones' lumps gave cut-off squares). Every spray drawn a second time cost a tenth of the frame, and
   // World's coarse copy, one diamond a crown, lay on the road as a square without a trunk
   function tmSence(root, from, pk) {
     const G = new Map();
@@ -349,9 +350,9 @@
   // (25. 12. 2026) a crown of leaf sprays: a dark octahedron inside (so no sky shows through its middle) and n leaning triangles over an
   // ellipsoid's surface, their corners uneven, so the outline is ragged as leaves are, not a ball's; the light of the whole crown (the ellipsoid's
   // normals), each spray its own shade, dark underneath. An icosahedron lump had 60 vertices; here 24 + 3 n. lim: no corner farther from the trunk
-  function tmSprays(g, cx, cy, cz, r, sy, col, R, n, size, lim) {
+  function tmSprays(g, cx, cy, cz, r, sy, col, R, n, size, lim, jd) {   // (jd: the dark core's share of the crown)
     const inn = [cx, cy, cz], GA = Math.PI * (3 - Math.sqrt(5)), a0 = R() * TAU;
-    tmOct(g, cx, cy, cz, r * 0.88, sy, col.map(v => v * 0.62), R, 0.15);
+    tmOct(g, cx, cy, cz, r * (jd || 0.88), sy, col.map(v => v * 0.62), R, 0.15);
     for (let k = 0; k < n; k++) {
       const y = 1 - (k + 0.5) / n * 1.8, h = Math.sqrt(1 - y * y), a = a0 + k * GA + (R() - 0.5) * 0.5, d = [Math.cos(a) * h, y, Math.sin(a) * h], e = 0.84 + R() * 0.16;
       const c = [cx + d[0] * r * e, cy + d[1] * r * sy * e, cz + d[2] * r * e], t1 = [-Math.sin(a), 0, Math.cos(a)], t2 = [-d[1] * Math.cos(a), h, -d[1] * Math.sin(a)];
@@ -409,18 +410,18 @@
   }
   function tmPlantGeo(kind, lo) {   // (lo: the lighter far shape, on the phones each lump an octahedron, else fewer and larger sprays: tmFarLod)   // unit plants (height 1; the instances scale and tint them): 0 an evergreen broadleaf tree (a trunk, a crown of soft lumps), 1 a
     // pine (a bare trunk, flat tiers of needles up top), 2 a clump of bamboo (thin canes, feathery tops), 3 a shrub of the ledges, 4 a limestone boulder
-    const g = new GB(), R = rng(880 + kind), rs = API.ROCK_SMOOTH, ico = lo ? tmOct : API.ico, tel = API.LOD.tier === 0 || lo === 2, fine = tel ? 1 : lo ? 0.7 : 1.6;   // (fine: more, smaller sprays past the phones)
+    const g = new GB(), R = rng(880 + kind), rs = API.ROCK_SMOOTH, ico = lo ? tmOct : API.ico, tel = API.LOD.tier === 0, sen = lo === 2, fine = tel ? 1 : sen ? 0.55 : lo ? 0.7 : 1.6, jd = sen ? 0.66 : 0.88;   // (fine: more, smaller sprays past the phones; lo 2: only for the shadow, tmSence: few large sprays round a small core)
     if (kind === 0) {
       cyl(g, 0, 0, 0, 0.035, 0.45, 5, [0.3, 0.24, 0.18]);
       API.ROCK_SMOOTH = true; const C = [[0.2, 0.33, 0.14], [0.17, 0.3, 0.13], [0.24, 0.37, 0.16]];
       if (lo && tel) { ico(g, 0.04, 0.68, 0.02, 0.34, 0.8, C[0], R, 0.2); ico(g, -0.14, 0.52, -0.08, 0.26, 0.75, C[2], R, 0.22); }
-      else { const z = 0.5 / Math.sqrt(fine); tmSprays(g, 0.05, 0.7, 0.03, 0.31, 0.88, C[0], R, Math.round(18 * fine), z, 0.43); tmSprays(g, -0.15, 0.53, -0.09, 0.24, 0.8, C[2], R, Math.round(11 * fine), z * 1.1, 0.43);
+      else { const z = 0.5 / Math.sqrt(fine); tmSprays(g, 0.05, 0.7, 0.03, 0.31, 0.88, C[0], R, Math.round(18 * fine), z, 0.43, jd); tmSprays(g, -0.15, 0.53, -0.09, 0.24, 0.8, C[2], R, Math.round(11 * fine), z * 1.1, 0.43, jd);
         if (fine > 1) tmSprays(g, 0.13, 0.5, -0.12, 0.2, 0.8, C[1], R, Math.round(6 * fine), z * 1.1, 0.43); }
     } else if (kind === 1) {
       cyl(g, 0, 0, 0, 0.025, 0.7, 5, [0.36, 0.26, 0.2]);
       API.ROCK_SMOOTH = true; const C = [0.16, 0.27, 0.15];
       if (lo && tel) { ico(g, 0, 0.78, 0, 0.27, 0.36, C, R, 0.2); ico(g, 0.06, 0.9, -0.03, 0.18, 0.3, [0.18, 0.3, 0.16], R, 0.2); }
-      else { const z = 0.52 / Math.sqrt(fine); tmSprays(g, 0.03, 0.72, 0, 0.26, 0.24, C, R, Math.round(13 * fine), z, 0.3); tmSprays(g, -0.04, 0.84, 0.04, 0.2, 0.26, C, R, Math.round(9 * fine), z * 1.1, 0.3);
+      else { const z = 0.52 / Math.sqrt(fine); tmSprays(g, 0.03, 0.72, 0, 0.26, 0.24, C, R, Math.round(13 * fine), z, 0.3, jd); tmSprays(g, -0.04, 0.84, 0.04, 0.2, 0.26, C, R, Math.round(9 * fine), z * 1.1, 0.3, jd);
         if (fine > 1) tmSprays(g, 0.03, 0.94, -0.02, 0.13, 0.36, [0.18, 0.3, 0.16], R, Math.round(5 * fine), z * 1.2, 0.3); }
     } else if (kind === 2) {
       const cane = [0.42, 0.52, 0.24], leaf = [0.33, 0.47, 0.18];
@@ -1295,8 +1296,8 @@
       o.material = mat || (mat = tmSlika(new THREE.MeshLambertMaterial({ vertexColors: true }), tx(), 'lica', out, two)); o.userData.lica = true; L.faces++; };
     root.add = function (...a) {
       for (const o of a) { const m = o && o.isMesh && o.material;
-        // (tmWalls' slopes: the picture of the crowns, 512 px; its concrete's has 256)
-        if (m && m.isMeshLambertMaterial && m.map && m.map.isCanvasTexture && m.map.image && m.map.image.width === 512 && m.vertexColors && o.geometry.attributes.uv) face(o);
+        // (tmWalls' slopes: the picture of the crowns, 512 px; its concrete's has 256; World's road wear (cracks, patches) has 512 too and keeps its own material)
+        if (m && o.name !== 'roadwear' && m.isMeshLambertMaterial && m.map && m.map.isCanvasTexture && m.map.image && m.map.image.width === 512 && m.vertexColors && o.geometry.attributes.uv) face(o);
         else if (m && o.name === 'dolina') { o.geometry.setAttribute('lega', new THREE.BufferAttribute(Float32Array.from(o.geometry.attributes.position.array), 3)); tmDaljave(m, tx(), true, out); L.valley++; }
         add0.call(this, o); }
       return this; };
