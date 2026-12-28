@@ -1285,6 +1285,9 @@
         for (let o = foot[k] + 0.3 * h + 1.5; e && o < e; o += 1.5) if (!free(k, o)) e = 0;
         H[k] = e ? h : 0; }
       even();
+      // (28. 12. 2026) a bank lower than 2.6 m all along 8 m either way is none: seen from the chase camera its low face was only a thin dark jagged line across the open grass (2000 m after the start, left)
+      { const L = H.slice(); for (let k = 0; k < M2; k++) { let m = 0; for (let q = Math.max(0, k - 8); q <= Math.min(M2 - 1, k + 8); q++) m = Math.max(m, L[q]); if (m < 2.6) H[k] = 0; } }
+      even();
       for (let k = 0; k < M2;) { if (!(H[k] > 0)) { k++; continue; } let j = k, m = 0; while (j < M2 && H[j] > 0) m = Math.max(m, H[j++]); if (m < 0.9) H.fill(0, k, j); k = j; }   // (no short low humps)
       for (let k = 0; k < M2; k++) if (H[k] > 0) E[k] = end(k, H[k]) || foot[k] + 6;
       for (let k = 0; k < M2; k++) { if (!(H[k] > 0) && !(H[k - 1] > 0) && !(H[k + 1] > 0)) continue;
