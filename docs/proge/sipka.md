@@ -133,6 +133,21 @@ Moč odbite svetlobe je ocena po fotografijah iz razdelka Viri. Čas slike na NI
 
 Čas slike v ms, `main` (35b6786d4) → krog 5. Mediana izmeničnih zagonov (SREDNJA 24, VISOKA 16, oba vrstna reda strani po pol; NIZKA 10 v enem vrstnem redu, 165 in 180 m nista merjena), 844 × 390, stoječ avto, drugi avti na startu, kamera za avtom, risanje s procesorjem (velja samo razmerje). Najtesneje: VISOKA v dežju na 150 m (posamezna vrstna reda +9 in +8 %) in SREDNJA v dežju na 180 m (+6 in +4 %). Pozimi (150, 1500 in 4200 m, po 12 zagonov): VISOKA sneženje +1, −5, −14 %, VISOKA jasno −2, −5, −15 %, SREDNJA sneženje −7, −16, −14 %, NIZKA jasno −27, −35, −34 %.
 
+**Krog 5, popravek hitrosti** (28. 12. 2026; samo `js/world-sipka.js`; slike `krog5-hitrost-…`): prejšnja tabela je bila merjena samo pri polnih sencah in na desetih mestih. Zdaj je izmerjena cela proga na 100 m (48 mest) pri štirih nastavitvah.
+
+- **Cenejše sence**: tla berejo senco trikrat namesto petkrat, krošnje in šopi enkrat; tla nimajo reliefa in mešajo eno stransko sliko manj; drobno listje se riše na krajši razdalji.
+- **SREDNJA**: krošnje imajo vedno cenejši izračun počasnih sprememb svetlobe (na ogliščih). Vzorec listja je zato malo bolj raven in enakomeren kot prej.
+- **SREDNJA in VISOKA**: slika tal in šopov ima cenejše filtriranje. Barve so enake; na snegu je pri cenejših sencah rob sence listja malo bolj nazobčan.
+
+| Nastavitev | SREDNJA suho | SREDNJA dež | VISOKA suho | VISOKA dež |
+|---|---|---|---|---|
+| Polne sence | −5 % / +6 % (1850 m) | −5 % / +10 % (1150 m) | −4 % / +9 % (3750 m) | −2 % / +5 % (1800 m) |
+| »Normalno« | −10 % / +3 % (3950 m) | −9 % / +3 % (4450 m) | −6 % / +8 % (4250 m) | −3 % / +8 % (250 m) |
+| Cenejše sence | 0 % / +10 % (3850 m) | 0 % / +10 % (1050 m) | −2 % / +4 % (2950 m) | 0 % / **+14 %** (3000 m) |
+| »Normalno« + cenejše sence | −1 % / **+11 %** (3150 m) | 0 % / +10 % (2350 m) | −3 % / +8 % (150 m) | 0 % / +9 % (1650 m) |
+
+V celici: sredina vseh 48 mest / najdražje mesto, čas slike proti `main` (88f007878). En zagon na mesto; mesta nad 10 % in znana draga mesta so zamenjana z mediano šestih izmeničnih zagonov. Posamezen zagon niha za ±10 % in več (SREDNJA dež, 4150 m: +24 % v enem zagonu, −6 % v mediani). Nad 10 % ostaneta dve mesti: VISOKA dež s cenejšimi sencami na 3000 m (tri mediane +14, +7 in +9 %, zadnja na skoraj končni kodi) in SREDNJA suho, »Normalno« s cenejšimi sencami na 3150 m. NIZKA ni na novo merjena; proračun telefona drži (141 klicev, 475 tisoč oglišč na sliko).
+
 ### Zima in jesen
 
 Pozimi trava in cvetovi izginejo, sneg leži na tleh, drevesih in grmih. Krošnje, debla in grmi imajo pozimi svoje barve (zamolkla sivozelena, sivo lubje, malo snega od zgoraj). Skupno barvanje (`seasonCol`) listje in lubje na ogliščih skoraj pobeli, odtenka posamezne rastline pa skoraj ne, zato je barvo določal samo ta: krošnje so bile turkizne, debla zelena, grmi pisani. Jeseni so bile rdeče tudi smreke (skupno barvanje letnih časov iglavcev ne loči); na tej progi zdaj ostanejo zelene, bukve in grmi se obarvajo kot prej.
