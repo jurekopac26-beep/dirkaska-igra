@@ -30,6 +30,7 @@
   const NEW0 = 4490, NEW1 = 2084;   // the newer surface: from between the last two corners past the start and Turns 1-4 to the end of the long straight (m after the start line)
   const isNew = (T, i) => { let d = i * T.ds - T.startS; d = ((d % T.len) + T.len) % T.len; return d >= NEW0 || d < NEW1; };
 
+  LK.robBt3 = true;    // (js/world-realizem-bt3.js: four-sided cones for the plain's grass and flat earth polygons; this file's own instead, travnik)
   LK.noTower = true;   // (the builder's tower over the middle of the garages: the real one stands at their end)
   LK.road = (i, o, k) => { const T = API.T; if (isNew(T, i)) return k * 0.9; const w = T.w, e = Math.abs(o) / w; return Math.min(1.04, k * 1.1 + 0.03 * e); };
 
@@ -88,6 +89,7 @@
     const I = (d) => (T.startS + d) / ds, wrap = (i) => ((i % N) + N) % N, st = { sledi: 0, fuge: 0, brazde: 0 };
     const line = (x0, u0, x1, u1, hw, y, c, a0, a1) => {   // a thin line from (x0, u0) to (x1, u1), hw its half width across the track
       Z.quad(P(x0, u0 - hw, y), P(x0, u0 + hw, y), P(x1, u1 + hw, y), P(x1, u1 - hw, y), [...c, a0], [...c, a0], [...c, a1], [...c, a1]); };
+    const sled = (x0, u0, x1, u1, hw, y, c, a0, a1) => { for (const h of [-hw, hw]) Z.quad(P(x0, u0, y), P(x0, u0 + h, y), P(x1, u1 + h, y), P(x1, u1, y), [...c, a0], [...c, 0], [...c, 0], [...c, a1]); };   // the same, densest in its middle and gone at both sides: a wheel's mark
     const TAR = [0.13, 0.13, 0.14], RUB = [0.1, 0.1, 0.105], DUST = [0.72, 0.63, 0.48], RAKE = [0.42, 0.34, 0.22], RUT = [0.36, 0.29, 0.19];
     // the transverse joints of the newer surface: a bitumen line and, on the older side, a rougher paler edge
     for (const [d, e] of [[NEW0, -1], [NEW1, 1]]) { const x = I(d);
@@ -111,8 +113,9 @@
       for (const [a, b] of runs) { const D = 10, nK = Math.ceil((b - a) / D);
         for (let k = 0; k < nK; k++) { const x0 = a + k * D, x1 = Math.min(b, x0 + D), o0 = Out(x0), o1 = Out(x1), en = (x) => ss(0, 6, Math.min(x - a, b - x)), e0 = en(x0), e1 = en(x1);
           for (let l = 0; l < 7; l++) { const u = In(0) + 1.2 + l * 3.4, v = u + 3.4; if (Math.min(o0, o1) < v) break;
-            const A = (x, e) => e * (0.1 + 0.42 * ss(0.3, 0.7, API.NR.n1(x * 0.05 + l * 7, sd * 60 + l))), s0 = A(x0, e0), s1 = A(x1, e1); if (s0 + s1 < 0.24) continue;
-            Z.quad(P(x0, sd * u, 0.044), P(x0, sd * v, 0.044), P(x1, sd * v, 0.044), P(x1, sd * u, 0.044), [...RAKE, s0], [...RAKE, 0], [...RAKE, 0], [...RAKE, s1]); st.brazde++; }
+            const A = (x, e) => e * (0.06 + 0.24 * ss(0.3, 0.7, API.NR.n1(x * 0.05 + l * 7, sd * 60 + l))), s0 = A(x0, e0), s1 = A(x1, e1); if (s0 + s1 < 0.15) continue;
+            const wv = (x) => 0.7 * (API.NR.n1(x * 0.03 + l * 3, sd * 40 - l) - 0.5), m0 = u + 1.7 + wv(x0), m1 = u + 1.7 + wv(x1), h = 1.5;   // (soft to both sides, its line wandering a little)
+            for (const g of [-h, h]) Z.quad(P(x0, sd * m0, 0.044), P(x0, sd * (m0 + g), 0.044), P(x1, sd * (m1 + g), 0.044), P(x1, sd * m1, 0.044), [...RAKE, s0], [...RAKE, 0], [...RAKE, 0], [...RAKE, s1]); st.brazde++; }
           Z.quad(P(x0, sd * (o0 - 0.05), 0.056), P(x0, sd * (o0 + 0.7), 0.056), P(x1, sd * (o1 + 0.7), 0.056), P(x1, sd * (o1 - 0.05), 0.056), [...DUST, 0.75 * e0], [...DUST, 0], [...DUST, 0], [...DUST, 0.75 * e1]); }
         const rn = Math.max(1, Math.round((LK.roEnd || 14) / ds)), U = (x, q) => { const s = w + 0.15; return s + (Math.max(s, Out(x) + 0.05) - s) * (1 - q / rn); };
         for (const [e, g] of [[a - 8, -1], [b + 8, 1]]) for (let q = 0; q < rn; q += 2) { const r = Math.min(rn, q + 2), x0 = e + g * q, x1 = e + g * r, u0 = U(x0, q), u1 = U(x1, r);
@@ -121,9 +124,9 @@
       // tyre marks: out of each corner's braking zone and its exit, a pair of lines leaving the road at a shallow angle and fading: rubber on the asphalt, past the kerb ruts in the sand
       for (const c of T.corners || []) { if (!(c.sev >= 2)) continue; const len = wrap(c.i1 - c.i0);
         for (let m = 0; m < 5; m++) { const r = R(), x0 = c.i0 - 12 + r * (len + 20), L = 14 + R() * 26, reach = 4 + R() * 15, u0 = w - 1.5 - R() * 2.5, al = 0.16 + R() * 0.24, two = R() < 0.75, i1 = wrap(Math.round(x0 + L));
-          if (!fl[wrap(Math.round(x0))] || !fl[i1]) continue; const lim = Math.min(Out(i1), Out(Math.round(x0 + L / 2))) - 2.2, n = 5;
-          for (const g of two ? [0, 1.55] : [0]) for (let k = 0; k < n; k++) { const f = (t) => Math.min(lim, u0 + reach * Math.pow(t, 1.35)) + g, A = (t) => al * ss(0, 0.12, t) * (1 - ss(0.55, 1, t));
-            const t0 = k / n, t1 = (k + 1) / n; const pes = f((t0 + t1) / 2) > w + 0.3; line(x0 + L * t0, sd * f(t0), x0 + L * t1, sd * f(t1), pes ? 0.14 : 0.1, 0.06, pes ? RUT : RUB, A(t0) * (pes ? 1.5 : 1), A(t1) * (pes ? 1.5 : 1)); }
+          if (!fl[wrap(Math.round(x0))] || !fl[i1]) continue; let lim = Infinity; for (let q = 0; q <= 6; q++) lim = Math.min(lim, Out(Math.round(x0 + L * q / 6)) - 2.2); const n = 12, rc = Math.min(reach, lim - u0); if (rc < 2) continue;   // (it bends all the way: the barrier only shortens its reach, no corner in it)
+          for (const g of two ? [0, 1.55] : [0]) for (let k = 0; k < n; k++) { const f = (t) => u0 + rc * Math.pow(t, 1.35) + g, A = (t) => al * ss(0, 0.12, t) * (1 - ss(0.55, 1, t));
+            const t0 = k / n, t1 = (k + 1) / n; const pes = f((t0 + t1) / 2) > w + 0.3; sled(x0 + L * t0, sd * f(t0), x0 + L * t1, sd * f(t1), pes ? 0.24 : 0.13, 0.06, pes ? RUT : RUB, A(t0) * (pes ? 1.25 : 1), A(t1) * (pes ? 1.25 : 1)); }
           st.sledi++; } }
     }
     st.bankine = bankine(Z, T); st.podOgrajo = podOgrajo(Z, T); st.robniki = robniki(Z, T, P); st.sence = sence(Z, o, T); for (const [x, z, r, h] of grm) senca(Z, x, z, r, h, 0.8, 6); Z.done(); return st;
@@ -259,6 +262,27 @@
     API.ROCK_SMOOTH = smooth; return n;
   }
 
+  /* ---- the plain's dry grass and its bare earth past the lawns: loose tufts of single blades leaning outwards, straw at their tips and greener at the
+     foot, and low patches of the pale grey-brown soil that thin out into the grass (where they lie: the look's own noise, as before) ---- */
+  const UP = [0, 1, 0];   // (the light falls on a blade as on the grass round it, else half of each tuft is black)
+  function bilke(g, x, y, z, r, h, n, foot, tip, R) {   // one tuft: n blades from a foot of a third of r out to r
+    const a0 = R() * 6.28;
+    for (let q = 0; q < n; q++) { const a = a0 + q / n * 6.283 + (R() - 0.5) * 0.7, c = Math.cos(a), s = Math.sin(a), f = r * (0.1 + 0.22 * R()), e = r * (0.45 + 0.65 * R()), hh = h * (0.6 + 0.5 * R()), w = 0.06 + 0.06 * R(), k = 0.9 + 0.2 * R();
+g.triON([x + c * f - s * w, y, z + s * f + c * w], [x + c * f + s * w, y, z + s * f - c * w], [x + c * e, y + hh, z + s * e], UP, UP, UP, [x, y - 9, z], foot, foot, tip.map((v) => v * k)); }
+  }
+  function travnik(o, T, soft) {
+    const st = { sopi: 0, zemlja: 0 }, R = rng(2812), P = API.NR, { free, pits, onWay } = prosto(o, T), Z = API.chaseBt.fadeSoil(o.root), N = T.px.length, STR = [0.64, 0.6, 0.36], PAL = [0.76, 0.68, 0.47], EA = [0.6, 0.52, 0.39], mx = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t), step = Math.max(1, Math.round(4 / T.ds));
+    for (let i = 0; i < N; i += step) for (const sd of [-1, 1]) {
+      const r0 = R(), r1 = R(), r2 = R(), u = 9.5 + Math.pow(r1, 1.3) * 27, a = (sd > 0 ? T.br : T.bl)[i] + u, gx = T.px[i] + T.nx[i] * sd * a, gz = T.pz[i] + T.nz[i] * sd * a, lc = nrLC(gx, gz); if (!(lc === 0 || lc === 1) || pits(i, sd)) continue;
+      const dry = ss(0.35, 0.7, P.n3(gx * 0.7 + 90, gz * 0.7 - 40)), q0 = ss(0.3, 0.75, P.n1(gx * 0.9 - 210, gz * 0.9 + 75)), far = ss(8, 26, u);
+      if (P.n1(gx * 1.2 + 40, gz * 1.2 - 510) > 0.66 && r2 < 0.5 && u > 14 && free(gx, gz, 3.5) && !onWay(gx, gz)) {   // bare earth: two or three uneven soft discs one over the other
+        for (let q = 0, n = 2 + Math.floor(R() * 2); q < n; q++) senca(Z, gx + (R() - 0.5) * 3.4, gz + (R() - 0.5) * 3.4, 1.5 + R() * 2.3, 0, 0.42 + R() * 0.25, 10, EA.map((v) => v * (0.94 + R() * 0.12))); st.zemlja++; }
+      if (r0 > (0.5 + 0.4 * dry) * (0.4 + 0.6 * far) * (lc === 1 ? 0.5 : 1)) continue;
+      for (let q = 0, n = 4 + Math.floor(R() * 5); q < n; q++) { const x = gx + (R() + R() - 1) * 4.6, z = gz + (R() + R() - 1) * 4.6, k = R(), t = R(), l2 = nrLC(x, z); if (!(l2 === 0 || l2 === 1) || !free(x, z, 0.6) || onWay(x, z)) continue;
+        const tip = mx(STR, PAL, Math.min(1, q0 * (0.5 + t * 0.7))), h = 0.38 + k * k * 0.6; bilke(soft.get(x, z), x, nrGround(x, z) - 0.03, z, 0.2 + h * 0.55, h, 6 + Math.floor(k * 5), [tip[0] * 0.46, tip[1] * 0.58, tip[2] * 0.5], tip.map((v) => v * 1.12), R); st.sopi++; } }
+    Z.done(); return st;
+  }
+
   /* ---- the stock fence outside the circuit: posts every 10 m, droppers every 2 m, seven wires; in stretches of 80 m and more ---- */
   const OG = { a: 14, post: 10, min: 8, h: 1.2 };   // (metres behind the barrier, between the posts, posts in the shortest stretch, height)
   function ograjaLinija(T, ok) {   // the posts [x, z, i] of every stretch, along the barrier's outer side, its steps smoothed out
@@ -388,6 +412,40 @@
     return n;
   }
 
+  /* ---- the run-offs' sand (the shared builder's mesh, its colours kept): a surface of its own instead of the shared even yellow one: river sand and fine gravel, paler
+     and greyer, with uneven tones some metres wide; dark when wet, as the asphalt (userData.wet: js/render.js, applyRoad) ---- */
+  let PES = null;
+  function pesekTex() {
+    if (PES) return PES; const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), im = g.createImageData(S, S), R = rng(2814);
+    const grid = (n) => { const G = Array.from({ length: n * n }, R), f = (t) => t * t * (3 - 2 * t); return (x, y) => { x = x / S * n; y = y / S * n; const i = Math.floor(x), j = Math.floor(y), u = f(x - i), v = f(y - j), V = (a, b) => G[(b % n) * n + a % n]; return (V(i, j) * (1 - u) + V(i + 1, j) * u) * (1 - v) + (V(i, j + 1) * (1 - u) + V(i + 1, j + 1) * u) * v - 0.5; }; };
+    const A = grid(4), B = grid(11), D = grid(40);
+    for (let y = 0, k = 0; y < S; y++) for (let x = 0; x < S; x++, k += 4) { const t = A(x, y), r = R(), v = 1 + 0.13 * t + 0.1 * B(x, y) + 0.1 * D(x, y) + (R() - 0.5) * 0.11 + (r < 0.02 ? -0.2 : r > 0.985 ? 0.12 : 0);   // (r: the single darker and paler stones)
+      im.data[k] = cl(203 * v, 0, 255); im.data[k + 1] = cl(191 * v, 0, 255); im.data[k + 2] = cl((164 - 14 * t) * v, 0, 255); im.data[k + 3] = 255; }
+    g.putImageData(im, 0, 0); PES = new THREE.CanvasTexture(c); PES.wrapS = PES.wrapT = THREE.RepeatWrapping; PES.repeat.set(0.62, 0.62); PES.anisotropy = 4; return PES;   // (a tile of some 13 m)
+  }
+  /* ---- the tyre walls: stacks of four tyres with a gap between the stacks, their paint worn (the shared picture is a black band with red and white dashes, a road's marking from above) ---- */
+  let GUM = null;
+  function gumeTex() {
+    if (GUM) return GUM; const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'), R = rng(2815);
+    x.fillStyle = '#17181a'; x.fillRect(0, 0, 256, 128);
+    for (let s = 0; s < 4; s++) for (let t = 0; t < 4; t++) { const x0 = s * 64 + 3 + R() * 3, y0 = 5 + t * 31, W = 56, H = 28, pb = [null, [206, 202, 192], null, [168, 74, 62]][s], p = pb && t < 3 ? pb.map((v) => v * (0.8 + R() * 0.2)) : null, b = 58 + R() * 16;
+      for (let y = 0; y < H; y++) { const q = Math.sin((y + 0.5) / H * Math.PI), k = 0.5 + 0.62 * Math.pow(q, 0.6) * (1.15 - 0.45 * y / H), e = 6 * (1 - Math.sqrt(q)); x.fillStyle = 'rgb(' + (p || [b, b, b * 1.03]).map((v) => Math.round(cl(v * k, 0, 255))) + ')'; x.fillRect(x0 + e, y0 + y, W - 2 * e, 1); }
+      x.fillStyle = 'rgba(0,0,0,0.22)'; for (let q = 0; q < 9; q++) x.fillRect(x0 + 5 + q * 5.8, y0 + 7, 1.6, 14); }
+    for (let s = 0; s < 4; s++) for (let q = 0; q < 64; q++) { const d = Math.abs(q - 31.5) / 31.5, v = d > 0.9 ? 40 : d > 0.45 ? 225 : 90; x.fillStyle = 'rgb(' + [v, v, v] + ')'; x.fillRect(s * 64 + q, 0, 1, 4); }   // (its top edge: what the wall's top shows, a ring's rim, its hole and the gap)
+    GUM = new THREE.CanvasTexture(c); GUM.wrapS = THREE.RepeatWrapping; GUM.anisotropy = 4; return GUM;
+  }
+  function pesek(root, tex, T) {
+    let n = 0; if (typeof document === 'undefined') return n; const seen = new Set();
+    root.traverse((m) => { const M = m.isMesh && m.material; if (M && tex && tex.tires && M.map === tex.tires) M.map = gumeTex(); if (!M || !tex || !tex.sand || M.map !== tex.sand || seen.has(M)) return; seen.add(M); });
+    for (const M of seen) { M.map = pesekTex(); M.userData.wet = true; n++; }
+    const M = [...seen][0]; if (!M) return n;   // and under the kerbs' ends, which run in to the road's edge (robKonec): sand there too, else a wedge of the lawn shows between the two
+    const N = T.px.length, w = T.w, K = Math.ceil(3 / T.ds) + 1, g = new API.GB(true), C = [0.84, 0.8, 0.7], P = (i, u) => [T.px[i] + T.nx[i] * u, T.hy[i] + 0.0285, T.pz[i] + T.nz[i] * u], uv = (p) => [p[0] / 8, -p[2] / 8];
+    for (const sd of [-1, 1]) { const fl = sd > 0 ? T.gravR : T.gravL, on = (i) => T.curb[i] && (sd * T.k[i] > 0 || Math.abs(T.k[i]) > 1 / 75); if (!fl) continue;
+      for (let i = 0; i < N; i++) { const j = (i + 1) % N; if (!fl[i] || !fl[j] || !on(i) || !on(j)) continue; let end = false; for (let q = 1; q <= K; q++) if (!on((i + q) % N) || !on((i - q + N) % N)) end = true; if (!end) continue;
+        const a = P(i, sd * (w - 0.02)), b = P(i, sd * (w + T.curbW + 0.03)), c = P(j, sd * (w + T.curbW + 0.03)), d = P(j, sd * (w - 0.02)); g.quadO(a, b, c, d, C, [a[0], a[1] - 9, a[2]], [uv(a), uv(b), uv(c), uv(d)]); } }
+    if (!g.empty) { const m = new THREE.Mesh(g.geometry(), M); m.receiveShadow = true; m.name = 'pesekKonci'; root.add(m); } return n;
+  }
+
   /* ---- the soil patches of the files enclosed (js/world-chase-bt55.js): the flat hard-edged polygons on the verges with soft rims ---- */
   function mehko(root) {
     const BT = API.chaseBt, was = BT.mehka, ch = new Map();
@@ -406,8 +464,8 @@
   LK.extra = (o) => {
     const T = API.T, done = API.chaseBt && API.chaseBt.fadeSoil ? mehko(o.root) : null; let st;
     try { st = prev(o) || {}; } finally { if (done) done(); }
-    boksi(o, T); const oz = oznake(o.root);
-    if (done) { const g = [], soft = okolica(o, true), zice = okolica(o, false); st.grmi = grmi(o, T, g, soft); st.kraj = kraj(o, T, g, soft, zice); st.blizu = blizu(o, T, zice); soft.done(); zice.done(); st.asfalt = asfalt(o, T, g); st.oznake = oz; st.ceste = ceste(o); }
+    boksi(o, T); pesek(o.root, o.tex, T); const oz = oznake(o.root);
+    if (done) { const g = [], soft = okolica(o, true), zice = okolica(o, false); st.travnik = travnik(o, T, soft); st.grmi = grmi(o, T, g, soft); st.kraj = kraj(o, T, g, soft, zice); st.blizu = blizu(o, T, zice); soft.done(); zice.done(); st.asfalt = asfalt(o, T, g); st.oznake = oz; st.ceste = ceste(o); }
     return st;
   };
 })();
