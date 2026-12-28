@@ -13138,6 +13138,7 @@ const Render = (function () {
     if (EXT.svet) EXT.svet.frame(curTrack && curTrack.def, hemi, sun, sunOff, todK);
     if (EXT.stik) EXT.stik.frame(curTrack && curTrack.def, hemi, sun, sunOff, todK, matBlob);   // (the contact shade: js/render-stik.js)
     if (EXT.red) EXT.red.frame(renderer, curTrack && curTrack.def, tierNow);   // (NIZKA: the ground drawn last: js/render-red.js)
+    if (EXT.ostrina) EXT.ostrina.frame(renderer, scene, curTrack && curTrack.def, tierNow);   // (NIZKA: the ground's picture read once a read: js/render-ostrina.js)
     if (postOn()) {
       if (target) {   // keep the sharp band of the tilt-shift on the followed car
         _pv.set(lerp(target.px, target.x, alpha), (target.y || 0) + 0.6, lerp(target.pz, target.z, alpha)).project(camera);

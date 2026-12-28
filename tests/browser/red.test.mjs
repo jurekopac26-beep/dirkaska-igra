@@ -1,6 +1,7 @@
 // The order the opaque things are drawn in on NIZKA (js/render-red.js, docs/hitrost-nizka.md): the road after what stands on it, the ground
 // last, each from near to far, so that covered ground is not worked out. The picture, the draw calls and the triangles are the same as in
 // three.js's order; three.js's own order is back after the frame, and on SREDNJA and VISOKA and on a frozen track it is never changed.
+// And the ground's picture read once a read there (js/render-ostrina.js): set on the GPU's texture alone, whole again on a better quality.
 //   node tests/browser/red.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
@@ -33,6 +34,19 @@ try {
   const on = await page.evaluate(() => { const Q = Render.ext.red, def = window.__game.race.track.def, r = [], R = { setOpaqueSort: (f) => r.push(f ? 1 : 0) }, t = (d, k) => { r.length = 0; Q.frame(R, d, k); Q.off(R); return r.join(); };
     return [t(def, 0), t(def, 1), t(def, 2), t({ ...def, test: true }, 0), t(null, 0)]; });
   T.check('only on NIZKA: not on SREDNJA and VISOKA, not on a frozen track, not without one', on.join('|') === '1,0||||', on.join('|'));
+  // the reads of the textures (anisotropy) as the GPU has them: on NIZKA the ground's once, the asphalt's at most twice, the cut-out and see-through things' as made
+  const reads = (on) => page.evaluate((on) => {
+    const O = Render.ext.ostrina, S = Render.scene, P = window.__game.race.player, f0 = O.frame; let R = null, n = 0;
+    O.debug.on = on; O.frame = (r, ...a) => { R = r; f0(r, ...a); }; for (let i = 0; i < 95; i++) if (i < 2 || i > 92) Render.frame(0, 1, P, 'chase', {}); else f0(R, S, window.__game.race.track.def, 0); O.frame = f0;
+    const gl = R.getContext(), L = { solid: new Set(), road: new Set(), cut: new Set() };
+    S.traverse((o) => { for (const m of [].concat(o.material || [])) { const t = m.map; if (!t || !(t.anisotropy > 1) || !R.properties.get(t).__webglTexture) continue; L[m.transparent || m.alphaTest > 0 ? 'cut' : m.userData.asLook ? 'road' : 'solid'].add(t); } });
+    const get = (t) => { R.state.bindTexture(gl.TEXTURE_2D, R.properties.get(t).__webglTexture); return gl.getTexParameter(gl.TEXTURE_2D, 0x84FE); }, out = {};
+    for (const k in L) { out[k] = { n: 0, max: 0, whole: true }; for (const t of L[k]) { if (k !== 'cut' && L.cut.has(t) || k === 'solid' && L.road.has(t)) continue; const v = get(t); out[k].n++; out[k].max = Math.max(out[k].max, v); if (v !== Math.min(t.anisotropy, R.capabilities.getMaxAnisotropy())) out[k].whole = false; } }
+    R.state.unbindTexture(); O.debug.on = null; return out;
+  }, on);
+  const r1 = await reads(1), r0 = await reads(0), rn = JSON.stringify([r1, r0]);
+  T.check("on NIZKA the ground's picture is read once, the asphalt's at most twice, the cut-out things' as made", r1.solid.n > 0 && r1.solid.max === 1 && r1.road.n > 0 && r1.road.max <= 2 && r1.cut.n > 0 && r1.cut.whole, rn);
+  T.check('off again: every texture read as it was made', r0.solid.whole && r0.road.whole && r0.cut.whole && r0.solid.max > 1, rn);
   T.check('no page errors', errors.length === 0, errors.slice(0, 5).join(' | '));
 } catch (e) {
   T.check('test ran through', false, e.stack || String(e));
