@@ -1,0 +1,20 @@
+main 3ff5538 -> veja, cenejše sence, Normalno, kamera 1,4, 960x540, programsko risanje
+high | dez | cenejse | 1800 m | 40 parov | 190->187 ms | -1.7 %
+napake 0 0
+high | dez | cenejse | 1000 m | 16 parov | 200->203 ms | 1.4 %
+high | dez | cenejse | 1000 m | 16 parov | 205->210 ms | 1.5 %
+high | dez | cenejse | 2700 m | 16 parov | 217->160 ms | -26.1 %
+high | dez | cenejse | 2700 m | 16 parov | 226->167 ms | -26.0 %
+high | suho | cenejse | 1000 m | 16 parov | 271->275 ms | 3.4 %
+high | suho | cenejse | 1000 m | 16 parov | 239->246 ms | 3.8 %
+high | suho | cenejse | 1800 m | 16 parov | 232->199 ms | -14.8 %
+high | suho | cenejse | 1800 m | 16 parov | 221->200 ms | -10.0 %
+high | suho | cenejse | 2700 m | 16 parov | 230->164 ms | -29.5 %
+high | suho | cenejse | 2700 m | 16 parov | 227->163 ms | -28.6 %
+NIZKA, po popravku senčilnika:
+low | suho | cenejse | 1000 m | 16 parov | 175->161 ms | -8.8 %
+low | suho | cenejse | 1800 m | 16 parov | 166->129 ms | -22.2 %
+low | suho | cenejse | 2700 m | 16 parov | 181->107 ms | -41.1 %
+low | dez | cenejse | 1000 m | 16 parov | 161->153 ms | -5.0 %
+low | dez | cenejse | 1800 m | 16 parov | 146->131 ms | -9.8 %
+low | dez | cenejse | 2700 m | 16 parov | 172->114 ms | -34.1 %
