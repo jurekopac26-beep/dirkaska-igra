@@ -112,6 +112,7 @@ const Vzmetenje = (function () {
     const code = T.surface(q, 'look'), p = kind(T, q, code); out.code = code; out.p = p; out.k = 0; out.r = 0; out.e = 0; if (p < 0) return out;
     const e = Math.abs(q.d) - half(T, q), o = e - kerb(T, q, q.d > 0 ? 1 : 0), r = road(T, q), full = (m) => clamp((m - 0.1) / 1.1, 0, 1); let k = e <= 0 ? 0 : full(o);
     if (k > 0 && q.k >= 0) { if (!drawn || code !== 5) k = Math.min(k, full(mouth(T, q))); if (code === 5) k *= LOOSE; }
+    if (p === 0 && rolled(T)) k = drawn ? 0 : k * LAWN;   // (mown)
     const s = k > 0 && !drawn ? k * inner(T, q, p) : k;
     out.e = o; if (p === 2) out.k = r + (1 - r) * s; else { out.k = s; out.r = r * (1 - s); }
     return out;
@@ -148,8 +149,9 @@ const Vzmetenje = (function () {
   }
   const VH = 'attribute vec3 aVz; varying vec3 vVz; varying vec2 vVzP;\n', VB = 'vVz = aVz; vVzP = position.xz * ' + (1 / TILE).toFixed(8) + ' + ' + (0.5 / N).toFixed(8) + ';\n}';
   const FH = 'uniform sampler2D uVzT; uniform float uVzK; varying vec3 vVz; varying vec2 vVzP;\n';
-  // (in a shadow the sky alone lights the ground from all sides: there the relief is softer, under half of what the sun makes of it)
-  const FB = 'if (vVz.x + vVz.y + vVz.z > 0.004) { float vzD = dot(reflectedLight.directDiffuse, vec3(1.0)); gl_FragColor.rgb *= 1.0 + uVzK * ' + RANGE.toFixed(2) + ' * mix(0.42, 1.0, clamp(1.7 * vzD / (vzD + dot(reflectedLight.indirectDiffuse, vec3(1.0)) + 1e-4), 0.0, 1.0)) * dot(vVz, texture2D(uVzT, vVzP).rgb * 2.0 - 1.0); }\n#include <fog_fragment>';
+  // (in a shadow the sky alone lights the ground from all sides: there the relief is softer, a quarter of what the sun makes of it; it fades out from 45 to 80 m off, where
+  // it would hardly be seen and only cost time)
+  const FB = 'if (gl_FragCoord.w > 0.0125 && vVz.x + vVz.y + vVz.z > 0.004) gl_FragColor.rgb *= 1.0 + uVzK * ' + RANGE.toFixed(2) + ' * min(1.0, 100.0 * gl_FragCoord.w - 1.25) * min(1.0, 0.25 + 0.55 * reflectedLight.directDiffuse.g / (reflectedLight.indirectDiffuse.g + 1e-4)) * dot(vVz, texture2D(uVzT, vVzP).rgb * 2.0 - 1.0);\n#include <fog_fragment>';
   function wrap(m) {
     if (m.userData.vzm) return; m.userData.vzm = true;
     const prev = m.onBeforeCompile, key = 'vzm|' + m.customProgramCacheKey();
@@ -172,6 +174,8 @@ const Vzmetenje = (function () {
   // a world with ground of its own (the driving school, the new map: Track.free, set once it is built): track.surf2 and ground2 say there what lies where, so nothing here touches it
   // (and the frozen tracks, London and Koli: all of it as it was)
   const apart = (T) => !!T.free || T.def.theme === 'sola' || !real(T.def);
+  // a permanent circuit (it has a pit lane, or it is one of the two without): its grass is mown and rolled, so none of the relief is drawn there and the wheels feel a quarter of it
+  const LAWN = 0.25, rolled = (T) => !!T.def.pit || T.def.id === 'nring' || T.def.id === 'sosnova';
   const groundMat = (m, sheet) => !!m && !Array.isArray(m) && (m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.isMeshStandardMaterial) && (!m.transparent || sheet) && !(m.alphaTest > 0) && !(m.userData && m.userData.noVz);
   // what stands beside the road is not ground (people, steps, boards, buildings); a surface of asphalt outside the track is, but flat and hard
   const PROP = new Set(['people', 'standSteps', 'sceneThings', 'life', 'brakeBoards', 'zaslon-okvir']);
