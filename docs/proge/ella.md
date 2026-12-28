@@ -181,3 +181,5 @@ Hitrost proti `main` (7e7b1196a), VISOKA, 844×390, stoječ avto, programsko ris
 | Normalno | −17,6 % | −13,1 % | +0,2 % | +1,9 % |
 | Visoko, cenejše sence | −18,7 % | −19,3 % | −4,0 % | −1,1 % |
 | Normalno, cenejše sence | −19,4 % | −21,7 % | +4,0 % | +1,8 % |
+
+Vzmetenje (28. 12. 2026): šopi trave in praproti (`eBlades`) imajo oznako `noVz`, da jih vzmetenje ne šteje za tla; prej so kolesa plezala nanje. `PROGE=ella:grass node tests/vzmetenje.test.js`: kolo glede na tla −2,7 … 1,3 cm (prej −10,8 … 10,5 cm).

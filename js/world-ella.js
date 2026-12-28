@@ -407,7 +407,7 @@
     for (const o of old) o.parent.remove(o);
     for (const { o, cast, l } of sq.values()) { const g = new THREE.BufferGeometry();
       ['position', 'normal', 'color', 'uv'].forEach((k, j) => { const c = j < 3 ? 9 : 6, B = new Float32Array(l.length / 2 * c); for (let i = 0; i < l.length; i += 2) { const a = l[i + 1] / 3 * c; B.set(l[i][j].subarray(a, a + c), i / 2 * c); } g.setAttribute(k, new THREE.BufferAttribute(B, c / 3)); });
-      g.computeBoundingSphere(); const e = new THREE.Mesh(g, m); e.name = o.name; Object.assign(e.userData, o.userData, { noAO: true }); e.castShadow = cast; e.receiveShadow = true; e.matrixAutoUpdate = false; root.add(e); }
+      g.computeBoundingSphere(); const e = new THREE.Mesh(g, m); e.name = o.name; Object.assign(e.userData, o.userData, { noAO: true, noVz: true }); e.castShadow = cast; e.receiveShadow = true; e.matrixAutoUpdate = false; root.add(e); }
     return n;
   }
   // Boughs of painted leaves (round 2): every bough of a tree or shrub is a small umbrella of five vertices and four faces, its middle lifted and its
