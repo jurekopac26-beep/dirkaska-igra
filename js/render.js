@@ -3185,9 +3185,8 @@ const Render = (function () {
 
   /* ---------------- skid marks ---------------- */
   class Skids {
-    constructor(max, fade = 0) {   // (fade: seconds over which a mark fades away, 0: kept until overwritten)
-      this.max = max; this.cur = 0; this.fade = fade;
-      if (fade) { this.born = new Float32Array(max); this.al = new Float32Array(max * 2); this.now = performance.now() / 1000; this.lastFade = this.now; }
+    constructor(max) {
+      this.max = max; this.cur = 0;
       this.pos = new Float32Array(max * 12); this.col = new Float32Array(max * 16);
       const idx = [];
       for (let i = 0; i < max; i++) { const b = i * 4; idx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); }
@@ -3216,14 +3215,11 @@ const Render = (function () {
       p[o + 6] = x1 - nx; p[o + 7] = yc; p[o + 8] = z1 - nz; p[o + 9] = x1 + nx; p[o + 10] = yc; p[o + 11] = z1 + nz;
       const c = this.col, q = i * 16;
       for (let k = 0; k < 4; k++) { c[q + k * 4] = r; c[q + k * 4 + 1] = g; c[q + k * 4 + 2] = b; c[q + k * 4 + 3] = k < 2 ? a0 : a1; }
-      if (this.fade) { this.born[i] = this.now; this.al[i * 2] = a0; this.al[i * 2 + 1] = a1; }
       this.dirty = true;
-      const L = this.log; if (L && !this.noLog && L.length < MK_LOG * 13) L.push(x0, z0, x1, z1, wd, r, g, b, a0, a1, y0 || 0, y1 == null ? (y0 || 0) : y1, this.off ? 1 : 0);   // (a time trial's run: every mark it lays and whether it is off the road, marksRec)
+      this.note(x0, z0, x1, z1, wd, r, g, b, a0, a1, y0, y1);
     }
-    tick(now) {   // (a fading set: every 2 s its marks a little fainter, gone after this.fade seconds)
-      this.now = now; if (!this.fade || now - this.lastFade < 2) return; this.lastFade = now; const B = this.born, A = this.al, c = this.col; let any = false;
-      for (let i = 0; i < this.n; i++) { if (!B[i]) continue; const f = 1 - (now - B[i]) / this.fade, q = i * 16; if (f <= 0) B[i] = 0; const a0 = f > 0 ? A[i * 2] * f : 0, a1 = f > 0 ? A[i * 2 + 1] * f : 0; c[q + 3] = c[q + 7] = a0; c[q + 11] = c[q + 15] = a1; any = true; }
-      if (any) { this.lo = 0; this.hi = this.n - 1; this.dirty = true; }
+    note(x0, z0, x1, z1, wd, r, g, b, a0, a1, y0, y1) {   // (a time trial's run: every mark it lays and whether it is off the road, marksRec)
+      const L = this.log; if (L && !this.noLog && L.length < MK_LOG * 13) L.push(x0, z0, x1, z1, wd, r, g, b, a0, a1, y0 || 0, y1 == null ? (y0 || 0) : y1, this.off ? 1 : 0);
     }
     flush() {
       if (!this.dirty) return;
@@ -3233,8 +3229,107 @@ const Render = (function () {
       }
       this.aPos.needsUpdate = true; this.aCol.needsUpdate = true; this.dirty = false; this.lo = 1e9; this.hi = -1;
     }
-    clear() { this.pos.fill(0); this.col.fill(0); this.dirty = true; this.lo = 1e9; this.hi = -1; this.n = this.cur = 0; this.mesh.geometry.setDrawRange(0, 0); this.aPos.updateRange.count = -1; this.aCol.updateRange.count = -1; this.aPos.needsUpdate = true; this.aCol.needsUpdate = true; this.dirty = false;
-      if (this.fade) this.born.fill(0); }
+    clear() { this.pos.fill(0); this.col.fill(0); this.dirty = true; this.lo = 1e9; this.hi = -1; this.n = this.cur = 0; this.mesh.geometry.setDrawRange(0, 0); this.aPos.updateRange.count = -1; this.aCol.updateRange.count = -1; this.aPos.needsUpdate = true; this.aCol.needsUpdate = true; this.dirty = false; }
+  }
+
+  /* ---------------- the wheels' ruts in loose sand (Track.sandAt: the gravel traps, the desert, the new map's run-offs) ----------------
+     A rut is a line of sections, one flat quad each, with the relief worked out per pixel: a trough as deep as the wheel sank (Nova: Car.nv.sz),
+     the sand pushed up along both sides, the sun on one wall and the other's shadow, the trough's own shade. The shader only darkens or lightens
+     the ground under it (2 x its own x the ground's colour), so it suits every sand, the night and the rain. One draw call; a ring of max
+     sections, the oldest give way; where a wheel passes again along the same line its new rut takes the old one's place (else the layers of a
+     car rocking to and fro would add up to black). lite (the low graphics): fewer, no cast shadow, no grain. fade: seconds after which a rut is
+     blown over (0: kept). It draws no random number. */
+  const RUT_VS = `
+    attribute vec4 aU; attribute vec4 aN; uniform float uNow; uniform float uFade;
+    varying vec4 vU; varying vec4 vN; varying vec3 vP;
+    void main() {
+      vU = aU; vN = aN; vP = position;
+      float k = uFade > 0.0 ? clamp(1.0 - (uNow - aN.w) / uFade, 0.0, 1.0) : 1.0;
+      vU.z = max(aU.z, 0.0) * k;
+      gl_Position = aU.z < 0.0 || k <= 0.0 ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * viewMatrix * vec4(position, 1.0);
+    }`;
+  const RUT_FS = `
+    uniform vec3 uSun; uniform vec2 uL; varying vec4 vU; varying vec4 vN; varying vec3 vP;
+    float st(float a, float b, float x) { x = clamp((x - a) / (b - a), 0.0, 1.0); return x * x * (3.0 - 2.0 * x); }
+    float hs(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+    float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hs(i), hs(i + vec2(1.0, 0.0)), f.x), mix(hs(i + vec2(0.0, 1.0)), hs(i + vec2(1.0, 1.0)), f.x), f.y); }
+    vec4 P;   // the floor's edge, the crest, the bank's outer edge, the bank's height
+    float D;
+    float H(float x) { x = abs(x); return P.w * (1.0 - st(P.y, P.z, x)) - (D + P.w) * (1.0 - st(P.x, P.y, x)); }
+    void main() {
+      float cd = distance(cameraPosition, vP), q = vU.z * (1.0 - st(45.0, 90.0, cd)), x = vU.x, T = vN.z, W = T + 0.14 + 3.0 * vU.y; if (q < 0.01) discard;
+      D = vU.y; vec2 w = vP.xz;
+      #ifdef LITE
+      float B = 0.35 * D, near = 0.0;
+      #else
+      float near = 1.0 - st(9.0, 26.0, cd), n1 = ns(w * 2.7), B = 0.35 * D * (0.55 + 0.9 * n1);
+      x += (ns(w * 6.1 + 17.0) - 0.5) * 0.05 * near;
+      #endif
+      P.x = T; P.w = B; P.y = T + max(0.035, 1.54 * (D + B)); P.z = min(P.y + max(0.05, 2.5 * B), W);
+      float h = H(x), dh = (H(x + 0.012) - H(x - 0.012)) / 0.024, in0 = 1.0 - st(P.x, P.y, abs(x)), in1 = 1.0 - st(P.y, P.z, abs(x)), sh = 1.0, rs = 0.0;
+      #ifndef LITE
+      float la = dot(uSun.xz, vN.xy), rise = max(uSun.y, 0.05) / max(abs(la), 0.02), sg = la < 0.0 ? -1.0 : 1.0, dd = min((D + B) / rise, W) / 3.5;
+      for (int i = 1; i <= 4; i++) { float d = dd * float(i); sh = min(sh, 1.0 - st(0.0, 0.016, H(x + sg * d) - h - d * rise)); }
+      rs = near * in0 * 0.16 * cos(vU.w * 62.83185);   // the tread's print across the floor
+      #endif
+      vec3 N = normalize(vec3(-dh * vN.x + rs * vN.y, 1.0, -dh * vN.y - rs * vN.x));
+      float ao = 1.0 - 0.75 * max(-h, 0.0) / (max(-h, 0.0) + T), f = (uL.x * ao + uL.y * max(0.0, dot(N, uSun)) * sh) / (uL.x + uL.y * max(uSun.y, 0.05));
+      f *= 1.0 - (0.2 + 0.18 * min(1.0, D * 11.0)) * in0 + 0.12 * (in1 - in0);   // (dug up: darker, damp, the deeper the more; the bank dry and loose)
+      #ifndef LITE
+      f *= 1.0 + near * in1 * ((hs(floor(w * 48.0)) - 0.5) * 0.2 + (ns(w * 15.0) - 0.5) * 0.24);
+      #endif
+      gl_FragColor = vec4(vec3(0.5 * mix(1.0, clamp(f, 0.0, 2.0), q * (1.0 - st(W - 0.05, W, abs(vU.x))))), 1.0);
+    }`;
+  class Ruts {
+    constructor(max, lite, fade = 0) {
+      this.max = max; this.lite = lite; this.fade = fade; this.n = this.cur = 0; this.t0 = performance.now() / 1000 - 1; this.now = 1;
+      const idx = []; for (let i = 0; i < max; i++) { const b = i * 4; idx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); }
+      const g = new THREE.BufferGeometry(), at = (n, k) => { const a = new THREE.BufferAttribute(new Float32Array(max * 4 * k), k); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, a); return a; };
+      this.aP = at('position', 3); this.aU = at('aU', 4); this.aN = at('aN', 4); g.setIndex(idx); g.setDrawRange(0, 0); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
+      this.uni = { uSun: { value: new THREE.Vector3(0, 1, 0) }, uL: { value: new THREE.Vector2(0.6, 0.9) }, uNow: { value: 0 }, uFade: { value: fade } };
+      const m = new THREE.ShaderMaterial({ uniforms: this.uni, vertexShader: RUT_VS, fragmentShader: RUT_FS, defines: lite ? { LITE: 1 } : {}, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2,
+        blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.DstColorFactor, blendDst: THREE.SrcColorFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
+      this.mesh = new THREE.Mesh(g, m); this.mesh.name = 'ruts'; this.mesh.frustumCulled = false; this.mesh.renderOrder = 2; this.mesh.visible = false;
+      this.born = new Float32Array(max); this.sec = new Float32Array(max * 5);   // (when it was laid, 0: gone; its middle, the unit across, half its length)
+      this.head = new Int32Array(1024).fill(-1); this.next = new Int32Array(max); this.lo = this.kLo = 1e9; this.hi = this.kHi = -1; this.lift = 0;   // (the sections by square metres, to find the ones under a new one; what to send to the card)
+    }
+    onWorld(w) { const o = (w && w.markOffset) || [-1, -2], m = this.mesh.material; this.lift = (w && w.markLift) || 0; m.polygonOffsetFactor = o[0]; m.polygonOffsetUnits = o[1]; }   // (as Skids)
+    cell(x, z) { return ((Math.floor(x) * 73856093) ^ (Math.floor(z) * 19349663)) & 1023; }
+    drop(i) {   // (section i out of its square's list)
+      const s = i * 5, c = this.cell(this.sec[s], this.sec[s + 1]); this.born[i] = 0;
+      if (this.head[c] === i) { this.head[c] = this.next[i]; return; }
+      for (let j = this.head[c]; j >= 0; j = this.next[j]) if (this.next[j] === i) { this.next[j] = this.next[i]; return; }
+    }
+    // a wheel's line L goes on to x, y, z (null: a new line starts there): d the rut's depth, w half the wheel's width, gx, gz the ground's rise
+    // along x and z, step the sections' length. Returns the line; a section is laid once the wheel is a step on, or sooner when it digs deeper
+    lay(L, x, y, z, d, w, gx, gz, step) {
+      const dx = L ? x - L.x : 0, dz = L ? z - L.z : 0, l = Math.hypot(dx, dz);
+      if (!L || l >= 4) return { x, y, z, d, w, nx: 0, nz: 0, gx, gz, s: 0, a: 0 };
+      if (l < step && !(l > 0.08 && Math.abs(d - L.d) > 0.012)) return L;
+      const nx = -dz / l, nz = dx / l, turn = L.nx * nx + L.nz * nz < 0.8, mx = turn ? nx : L.nx, mz = turn ? nz : L.nz, X = (x + L.x) / 2, Z = (z + L.z) / 2;
+      for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let j = this.head[this.cell(X + a, Z + b)], nj; j >= 0; j = nj) { nj = this.next[j];
+        const S = this.sec, q = j * 5, ex = S[q] - X, ez = S[q + 1] - Z;
+        if (Math.abs(ex * nx + ez * nz) > 0.08 + w + d || Math.abs(ex * nz - ez * nx) > l / 2 || Math.abs(S[q + 2] * nx + S[q + 3] * nz) < 0.9) continue;
+        this.drop(j); const u = this.aU.array, o = j * 16; u[o + 2] = u[o + 6] = u[o + 10] = u[o + 14] = -1; if (j < this.kLo) this.kLo = j; if (j > this.kHi) this.kHi = j; }
+      const i = this.cur; this.cur = (i + 1) % this.max; if (this.born[i]) this.drop(i);
+      if (i >= this.n) { this.n = i + 1; this.mesh.geometry.setDrawRange(0, this.n * 6); this.mesh.visible = true; }
+      if (i < this.lo) this.lo = i; if (i > this.hi) this.hi = i;
+      const p = this.aP.array, u = this.aU.array, n = this.aN.array, A = Math.min(1, L.a + l / 0.45); let o = i * 12, q = i * 16;   // (A: a rut comes in over its first half metre)
+      for (let k = 0; k < 4; k++, o += 3, q += 4) { const e = k > 1, sg = k & 1 ? 1 : -1, ax = e ? nx : mx, az = e ? nz : mz, hw = e ? w : L.w, W = sg * (hw + 0.14 + 3 * (e ? d : L.d));
+        p[o] = (e ? x : L.x) + ax * W; p[o + 1] = (e ? y + (gx * nx + gz * nz) * W : L.y + (L.gx * mx + L.gz * mz) * W) + 0.03 + this.lift; p[o + 2] = (e ? z : L.z) + az * W;
+        u[q] = W; u[q + 1] = e ? d : L.d; u[q + 2] = e ? A : L.a; u[q + 3] = e ? L.s + l : L.s; n[q] = ax; n[q + 1] = az; n[q + 2] = hw; n[q + 3] = this.now; }
+      const S = this.sec, s = i * 5, c = this.cell(X, Z); S[s] = X; S[s + 1] = Z; S[s + 2] = nx; S[s + 3] = nz; S[s + 4] = l / 2; this.born[i] = this.now; this.next[i] = this.head[c]; this.head[c] = i;
+      L.x = x; L.y = y; L.z = z; L.d = d; L.w = w; L.nx = nx; L.nz = nz; L.gx = gx; L.gz = gz; L.s = (L.s + l) % 60; L.a = A; return L;
+    }
+    // each frame: the light, the clock, the new sections to the card
+    frame(sunN, amb, sunI) {
+      const U = this.uni; this.now = performance.now() / 1000 - this.t0; U.uSun.value.copy(sunN); U.uL.value.set(Math.max(amb, 0.05), Math.max(sunI, 0)); U.uNow.value = this.now;
+      const put = (a, lo, hi) => { if (hi < lo) return; const k = a.itemSize * 4; a.updateRange.offset = lo * k; a.updateRange.count = (hi - lo + 1) * k; a.needsUpdate = true; };
+      put(this.aP, this.lo, this.hi); put(this.aN, this.lo, this.hi); put(this.aU, Math.min(this.lo, this.kLo), Math.max(this.hi, this.kHi)); this.lo = this.kLo = 1e9; this.hi = this.kHi = -1;
+    }
+    alive(adv = 0) { const t = performance.now() / 1000 - this.t0 + adv; let k = 0; for (let i = 0; i < this.n; i++) if (this.born[i] && !(this.fade && t - this.born[i] >= this.fade)) k++; return k; }
+    clear() { this.n = this.cur = 0; this.born.fill(0); this.head.fill(-1); this.lo = this.kLo = 1e9; this.hi = this.kHi = -1; this.mesh.geometry.setDrawRange(0, 0); this.mesh.visible = false; }
+    dispose() { scene.remove(this.mesh); this.mesh.geometry.dispose(); this.mesh.material.dispose(); }
   }
 
   /* ---------------- the marks of the last time trial runs on this track (marksRec, marksTake, setOldMarks) ----------------
@@ -3578,7 +3673,7 @@ const Render = (function () {
   const uuRng = { s: 4021 };
   function ownRnd(fn) { const r = Math.random; Math.random = () => { uuRng.s = (uuRng.s * 48271) % 2147483647; return uuRng.s / 2147483647; }; try { return fn(); } finally { Math.random = r; } }
   let mud = null;   // (the earth the cars carry back onto the road: mudTrail)
-  let particles, skids, sandRuts = null, views = [];   // (sandRuts: the player's tracks in the new map's run-offs, fading over 10 minutes; made when first needed)
+  let particles, skids, sandRuts = null, views = [];   // (sandRuts: the wheels' ruts in loose sand, class Ruts; made when first needed, rutSet)
   let rain = null, wet = -1, wetW = -1, dryLn = null, themeId = 'lake', birds = null, streaks = null, splash = null, pud = null;   // rain streaks; the weather drawn now (race.rain, the rain, and race.water, the water on the road; -1: not applied yet), the dry racing line, the world's theme
   let basePR = 1, dynScale = 1, saverK = 1, tierNow = 2;   // (saverK: the battery saver's lower resolution, setSaver; tierNow: the graphics detail tier the world was built at, buildWorld)
   let settings = { quality: 'high', shadows: true, shadowLite: false, camera: 'chase', carDetail: 'normal' }, carHi = false;   // (carHi: Nastavitve · Detajli avtov: Visoki)
@@ -3687,7 +3782,7 @@ const Render = (function () {
     // hitch then, and what stays on the GPU from track to track is what the tracks driven use, not what happened to be seen (as numTex)
     if (world.root) { const sh = sharedTex(), pics = new Set(); world.root.traverse(o => { if (o.material) for (const m of Array.isArray(o.material) ? o.material : [o.material]) picsOf(m, pics); });
       for (const t of pics) if (sh.has(t)) renderer.initTexture(t); }
-    skids.onWorld(world); mud.onWorld(world);
+    skids.onWorld(world); mud.onWorld(world); if (sandRuts) sandRuts.onWorld(world);
     if (EXT.senca) EXT.senca.plants(world, track.def, tierNow);   // (the light through the crowns: js/render-senca.js, before the season paints the plants)
     if (!world.farClip && camera.far !== 700) { camera.far = 700; camera.updateProjectionMatrix(); }
     { const d = track.def; if (d && d.look && d.theme && !THEMES[d.theme]) { THEMES[d.theme] = d.look; if (d.look.split) SPLIT[d.theme] = d.look.split; } }   // (a track with its own look in its file: the short roads of docs/gorske-proge.md)
@@ -8359,7 +8454,7 @@ const Render = (function () {
     }
     streaks.end(); if (streaks.n) { const U = streaks.mat.uniforms; U.uT.value = time % 1000; U.uFog.value.set(scene.fog.near, scene.fog.far); U.uRip.value = wk > 0 ? 1 : 0; }   // (dry: only the pits' sheen, no ripples)
     skids.flush(); mud.flush(); mud.mesh.visible = mud.n > 0; if (mud.n) mud.mesh.material.color.setScalar(1 - 0.72 * todK);   // (unlit, as the marks: at dusk and at night as dark as the road round it)
-    if (sandRuts) { sandRuts.tick(performance.now() / 1000); sandRuts.flush(); }
+    if (sandRuts) sandRuts.frame(_sunN, lumC(hemi.color) * hemi.intensity, lumC(sun.color) * sun.intensity);
   }
 
   /* ---------------- detachable parts, broken lamps, debris ---------------- */
@@ -11309,6 +11404,45 @@ const Render = (function () {
           particles.emit(px, 0.3 + yb, pz, c.vx * 0.25 + (rRnd() - 0.5) * 2, 0.4 + rRnd() * 0.6, c.vz * 0.25 + (rRnd() - 0.5) * 2, 0.9 + rRnd() * 0.6, 0.7, 2.8 + rRnd() * 1.4, 0.4 + r * 0.6, 0.38 + g * 0.55, 0.34 + b * 0.55, 0.38, -0.03, 1.4, yb); particles.cap = Infinity; } }
     }
   }
+  // ---- loose sand under the wheels (Track.sandAt): the ruts and the sand thrown up. Only looks, in both physics; its draws are the renderer's own (rRnd) ----
+  const _rutQ = { i: -1 }, lumC = c => 0.3 * c.r + 0.59 * c.g + 0.11 * c.b, seenAt = (x, z, d) => Math.hypot(x - (cam.vcx || 0), z - (cam.vcz || 0)) < d;
+  const sandHere = (x, z, c) => { const T = curTrack; if (!T || !T.sandAt) return false; T.query(x, z, c.q ? c.q.i : -1, _rutQ); return T.sandAt(_rutQ); };   // (asked anew: a replay keeps the wheels' surfaces only, Car.ws)
+  function rutSet() {   // (low graphics: fewer and simpler ones; the new map's fade over 10 minutes)
+    const lite = tierNow === 0, fade = curTrack.free ? 600 : 0;
+    if (sandRuts && (sandRuts.lite !== lite || sandRuts.fade !== fade)) { sandRuts.dispose(); sandRuts = null; }
+    if (!sandRuts) { sandRuts = ownRnd(() => new Ruts(lite ? 1200 : fade ? 6000 : 4000, lite, fade)); sandRuts.onWorld(world); scene.add(sandRuts.mesh); }
+    return sandRuts;
+  }
+  // wheel k's rut goes on (L: its line so far). The front wheels' only where the rear ones do not roll over it: in a bend, a slide, backwards; a rut as deep as the
+  // wheel sank (Nova), in the other physics as deep as the car is heavy
+  function sandRut(L, c, k, wi, lx, h, px, pz) {
+    const M = c.m, ch = Math.cos(h), sh = Math.sin(h), spd = c.speed, T = curTrack;
+    if ((k === 2 || k === 3) && c.vx * ch + c.vz * sh > 0 && Math.abs(lx + M.b) * (Math.abs(c.vz * ch - c.vx * sh) / Math.max(spd, 0.5) + Math.abs(Math.tan(c.delta || 0)) / 2) < 0.12) return null;
+    const free = T.free, w = clamp(0.35 * M.rw + 0.015, 0.09, 0.26), d = c.phys === 'nova' ? Math.max(c.nv.sz[wi], 0.015) : clamp(0.03 * Math.pow(M.mass / 1240, 0.6), 0.02, 0.07) * (1 + 0.6 * Math.min(1, c.spin || 0));
+    // the ground under the wheel and its rise across the car and along it (the world's own surface where it lies over the track's)
+    let y, gx = 0, gz = 0;
+    if (free) y = (c.y || 0) + 0.045;
+    else { y = T.yAt(_rutQ); if (world && world.groundH) { const g = world.groundH(px, pz); if (g > y && g < y + 0.5) y = g; }
+      T.query(px + 0.4, pz, _rutQ.i, _rutQ); gx = clamp((T.yAt(_rutQ) - y) / 0.4, -0.5, 0.5); T.query(px, pz + 0.4, _rutQ.i, _rutQ); gz = clamp((T.yAt(_rutQ) - y) / 0.4, -0.5, 0.5); }
+    return rutSet().lay(L, px, y, pz, d, w, gx, gz, clamp(0.08 + 0.05 * spd, 0.12, 0.45) * (tierNow === 0 ? 1.6 : 1));
+  }
+  // the sand a wheel throws up: the driven ones backwards in an arc when they spin or pull hard at a low speed, at speed a low splash aside from every wheel (the dust: emitFx).
+  // Each grain lives as long as it flies; dark clods from below and a light dry veil, to stand out against the sand they fall on
+  const SJ_K = [1, 0.6, 0.35];
+  function sandJet(v, c, k, dt, px, pz, h) {
+    const M = c.m, spd = c.speed, fr = k > 1, drv = M.drive === 'AWD' || (M.drive === 'FF') === fr, ch = Math.cos(h), sh = Math.sin(h), rev = c.gear === -1, sg = k & 1 ? 1 : -1, A = v.ja || (v.ja = [0, 0, 0, 0]);
+    const thr = rev ? c.inBrk : c.inThr, jet = drv && (thr || 0) > 0.1 ? Math.max(Math.min(1, c.spin || 0), sstep(0.4, 0.95, thr)) * (1 - sstep(5, 16, spd)) : 0, splash = sstep(5, 20, spd) * (fr ? 1 : 0.5);
+    const nj = jet * (fr ? 55 : 130), ns = splash * 45;
+    A[k] += (nj + ns) * SJ_K[fxLvl] * (tierNow === 0 ? 0.6 : 1) * (c.isPlayer ? 1 : 0.5) * dt; if (A[k] < 1) return;
+    const dc = dust ? dust.col : world && world.dust, y0 = (c.y || 0) + 0.05, dir = rev ? 1 : -1;
+    for (; A[k] >= 1; A[k]--) {
+      const back = rRnd() * (nj + ns) < nj, veil = rRnd() < 0.45, f = veil ? 1 + 0.2 * rRnd() : 0.5 + 0.28 * rRnd(), cr = Math.min(1, (dc ? dc[0] : 0.84) * f), cg = Math.min(1, (dc ? dc[1] : 0.69) * f), cb = Math.min(1, (dc ? dc[2] : 0.48) * f);
+      const s0 = veil ? 0.3 + 0.2 * rRnd() : 0.13 + 0.14 * rRnd(), s1 = veil ? 1.2 + 0.9 * rRnd() : 0.3 + 0.25 * rRnd(), a = veil ? 0.62 : 0.95, q = 0.35 + 0.65 * rRnd();
+      const up = back ? (1.8 + 3.4 * jet) * (0.4 + 0.6 * rRnd()) : 0.9 + 1.9 * rRnd(), T = up / 4.9 * 1.25 + 0.15;
+      if (back) { const u = dir * (3.5 + 6.5 * jet) * q, sd = (rRnd() - 0.5) * 2; particles.emit(px + ch * dir * M.rw * 0.5, y0, pz + sh * dir * M.rw * 0.5, ch * u - sh * sd + c.vx * 0.6, up, sh * u + ch * sd + c.vz * 0.6, T, s0, s1, cr, cg, cb, a, 9.8, 0.3, c.y || 0); }
+      else { const u = (1.2 + 3 * q) * sg, w = 0.35 + 0.4 * rRnd(); particles.emit(px - sh * sg * 0.12, y0, pz + ch * sg * 0.12, c.vx * w - sh * u, up, c.vz * w + ch * u, T, s0, s1, cr, cg, cb, a * 0.85, 9.8, 0.4, c.y || 0); }
+    }
+  }
   function emitFx(v, c, dt, x, z, h) {
     const M = c.m, spd = c.speed;
     const tw = M.wid * 0.43, yb = c.y || 0;
@@ -11343,18 +11477,11 @@ const Render = (function () {
       const p = wheelWorld(c, lx, lz, x, z, h); const px = p.x, pz = p.z;
       let intens = front ? (c.lock ? 0.5 : 0) + Math.max(0, c.slipF - 0.3) * 1.4 : slide;
       if (spd < lv) intens = 0;
-      // the new map's run-offs: the sand gives way, the player's car leaves its tracks there whenever it rolls (darker in a slide); they fade over 10 minutes
-      // (sandRuts); no other marks in it, none from the other cars
-      if (surf === 3 && curTrack && curTrack.free) { v.sk[k] = null; const rk = v.rk || (v.rk = [null, null, null, null]);
-        if (c.isPlayer && spd > 0.8) { const y1 = yb + 0.075, last = rk[k];
-          if (!sandRuts) { sandRuts = new Skids(12000, 600); scene.add(sandRuts.mesh); }
-          if (last) { const d = Math.hypot(px - last[0], pz - last[1]); if (d > 0.5 && d < 4) { const a = clamp(0.62 + Math.min(1, intens) * 0.3, 0.62, 0.9); sandRuts.add(last[0], last[1], px, pz, 0.26, 0.26, 0.19, 0.12, a * 0.92, a, last[2], y1); rk[k] = [px, pz, y1]; } else if (d >= 4) rk[k] = [px, pz, y1]; }
-          else rk[k] = [px, pz, y1]; }
-        else rk[k] = null; }
-      else if (v.rk) v.rk[k] = null;
+      // loose sand: the wheel leaves its rut there and throws the sand up (sandRut, sandJet), no other marks
+      const sand = surf === 3 && sandHere(px, pz, c), runOff = sand && curTrack.free;   // (runOff: the new map's run-offs: the ruts of the player's car alone, for 10 minutes)
+      if (v.rk || sand) { const R = v.rk || (v.rk = [null, null, null, null, null, null]); R[k] = sand && (c.isPlayer || !runOff && seenAt(x, z, 120)) ? sandRut(R[k], c, k, wi, lx, h, px, pz) : null; }
       // skid marks
       const onHard = surf <= 1 || (rainy && surf === 4) || surf >= 7 || c.inPit;   // (rain: the paving sprays like the asphalt; the cobbles are a road; the pit road is paved: no dust off it)
-      const runOff = surf === 3 && curTrack && curTrack.free;   // (the new map's run-offs: sandRuts above, no other marks)
       const skidOn = intens > 0.14 && spd > lv && !(rainy && onHard) && !runOff;   // (no rubber laid on a wet road)
       const off = offRoad(c, wi, surf), rut = !skidOn && ruts && spd > 2 && off && !runOff;   // (a time trial: off the road every wheel leaves its rut, fainter than a slide's)
       if (skidOn || rut) {
@@ -11367,12 +11494,13 @@ const Render = (function () {
             if (onHard && curTrack && curTrack.def && curTrack.def.ice && !c.inPit) skids.add(last[0], last[1], px, pz, 0.2, 0.97, 0.98, 1.0, a * 0.5, a * 0.55, last[2], yb);   // (ice, def.ice: no rubber on it, the tyres scratch it white)
             else if (onHard) skids.add(last[0], last[1], px, pz, 0.2, 0.035, 0.035, 0.04, a * 0.92, a, last[2], yb);
             else if (surf === 6 || (rainy && surf === 5)) skids.add(last[0], last[1], px, pz, 0.22, 0.17, 0.14, 0.1, a * 0.9, a, last[2], yb);   // (wet gravel, a puddle: dark, muddy)
-            else if (surf === 3 || surf === 5) skids.add(last[0], last[1], px, pz, 0.22, 0.42, 0.27, 0.14, a * 0.85, a * 0.95, last[2], yb);
+            else if (surf === 3 || surf === 5) skids[sand ? 'note' : 'add'](last[0], last[1], px, pz, 0.22, 0.42, 0.27, 0.14, a * 0.85, a * 0.95, last[2], yb);
             else skids.add(last[0], last[1], px, pz, 0.22, 0.14, 0.2, 0.07, a * 0.75, a * 0.85, last[2], yb);
             v.sk[k] = [px, pz, yb];
           } else if (d >= 4) v.sk[k] = [px, pz, yb];
         } else v.sk[k] = [px, pz, yb];
       } else v.sk[k] = null;
+      if (sand && k < 4 && (c.isPlayer || seenAt(x, z, 60))) sandJet(v, c, k, dt, px, pz, h);
       // smoke / dust (rain: spray, mud)
       if (front || k > 3) continue;
       if (rainy && onHard) {   // a wet road: a mist of spray off the rear tyres at speed, thicker in a slide (no tyre smoke)
@@ -12876,6 +13004,6 @@ const Render = (function () {
   function flagInfo() { return { sc: !!scView && !!scView.car, scCar: scView ? scView.car : null, lampOn: !!scView && scView.lamps.some(l => l.material === matScOn), flags: flagInst ? flagInst.men.count : 0 }; }   // (tests)
   // the dirt on a race car's body now (0..1; null: none drawn), for the career's garage (game.js careerAfter)
   const dirtOf = (c) => { const v = views && views.find(w => w.car === c); return v && v.dirtU ? v.dirtU.value : null; };
-  return { ext: EXT, birdsInfo: () => ({ kind: birds.kind ? birds.kind.form : null, old: !!birds.old, off: !!birds.off, shown: birds.mesh.visible, flocks: birds.flocks.map(f => ({ on: f.on, x: f.x, z: f.z, h: f.h, dur: f.dur, m: f.m.map(m => Object.assign({}, m)) })), drawn: birds.mesh.geometry.drawRange.count, step: (dt, x, z) => birds.update(dt, x, z, () => 0), col: (i) => Array.from(birds.col.subarray(i, i + 3)) }), dirtOf, poseFit, mudInfo: () => ({ n: mud ? mud.n : 0, col: mudCol }), prometBodies, stanjeOf, garageState, garageQuiet, garageCar, oldDeli, oldHood, fEngineGeo, garagePrep, garageWreck, garageTrailer: tlShow, garageLight, garageFree: disposeCarMesh, garageShared: sharedCarRes, setCrash, crashInfo, HM, xShOn, setDebug, fxStats, setFxLevel, getFxLevel, wetFx, pitWet, lookInfo, look2Info, flagInfo, casInfo, roadInfo, setAtmos, snapshot, clearSparks, get skyOn() { return !!sky && sky.mesh.visible; }, get atmos() { return atmos; }, get worldStale() { return !!(world && world.paintFor && world.paintFor(atmos.season) !== world.season); }, setGhost, pkFly, setGhostF, get ghostF() { return GV[1] ? { visible: GV[1].grp.visible, tag: GV[1].tagTxt, x: GV[1].grp.position.x, z: GV[1].grp.position.z } : null; }, init, buildWorld, buildWorldSteps, applySettings, resize, attachRace, frame, burning, setStartLights, shake, resetCam, crewSnap, setShot, startCamGo, startCamStop, startCam: sc, startCamK: () => sc.v && sc.t < sc.T ? scK(sc.t) : 0, goalShot, setShowCar, renderShowroom, setShowView, showBox, showRect, viewOf, scrFrame, debugShot, carShot, kitStatus, deliMesh, kitInfo, kitTry, kitGlassNear, setDynScale, getDynScale, setDetailDist, getDetailDist, setSaver, precompile, setTodK, rainbow, setStorm, setLine, setMarks, set onThunder(f) { storm.onThunder = f; }, get show() { return { todK, dawn, stars: !!sky && sky.mesh.visible && sky.u.uStar.value > 0, moon: !!nsky.moon && nsky.moon.visible, sky: !!sky && sky.mesh.visible, warm: sky ? sky.u.uWarmK.value : 0, win: winU.value, winMats: winCount(), bow: bow.a, storm: storm.on, strikes: storm.n, flash: storm.f, flashMax: storm.fMax || 0, flood: !!flood, pits: pitL ? { boxes: pitL.n, quads: pitL.q, lamps: pitL.lamps.length, k: +pitL.mesh.material.opacity.toFixed(3), kind: pitL.kind } : null, lamps: flood ? Array.from({ length: flood.pools.count }, (_, k) => [flood.fp[k * 3], flood.fp[k * 3 + 1], flood.fp[k * 3 + 2]]) : [], bolt: !!storm.bolt && storm.bolt.visible, streaks: streaks ? streaks.n : 0, mist: vfog ? vfog.meshes.length : 0, mistTop: vfog ? vfog.top : null, cloudMist: vfog && vfog.cloud ? { verts: vfog.meshes[0].geometry.attributes.position.count, tris: vfog.meshes[0].geometry.index.count / 3, k: +vfog.U.uK.value.toFixed(2) } : null, tags: views.filter(v => v.tag).map(v => v.car.name), line: rline.mesh && rline.mesh.visible ? { red: rline.red, green: rline.green, yellow: rline.yellow, brakes: rline.brakes } : null, marks: marks ? marks.children.length : 0 }; }, get pixelRatio() { return renderer.getPixelRatio(); }, info, cam, get scene() { return scene; }, get camera() { return camera; }, get world() { return world; }, get skidCount() { return skids ? skids.cur : 0; }, rutsInfo(adv) { if (!sandRuts) return null; if (adv) { sandRuts.lastFade = -1e9; sandRuts.tick(performance.now() / 1000 + adv); } let alive = 0; for (let i = 0; i < sandRuts.n; i++) if (sandRuts.born[i]) alive++; return { used: sandRuts.n, alive, fade: sandRuts.fade }; }, setOldMarks, marksRec, marksTake, marksPack, get oldMarks() { return oldMk ? oldMk.geometry.index.count / 6 : 0; }, get crew() { return crew; }, get pitCam() { return pcam.w; }, get pitCamInfo() { return pcam.dbg && Object.assign({}, pcam.dbg); }, get raining() { return !!rain && rain.mesh.visible; }, get birds() { return birds; } };
+  return { ext: EXT, birdsInfo: () => ({ kind: birds.kind ? birds.kind.form : null, old: !!birds.old, off: !!birds.off, shown: birds.mesh.visible, flocks: birds.flocks.map(f => ({ on: f.on, x: f.x, z: f.z, h: f.h, dur: f.dur, m: f.m.map(m => Object.assign({}, m)) })), drawn: birds.mesh.geometry.drawRange.count, step: (dt, x, z) => birds.update(dt, x, z, () => 0), col: (i) => Array.from(birds.col.subarray(i, i + 3)) }), dirtOf, poseFit, mudInfo: () => ({ n: mud ? mud.n : 0, col: mudCol }), prometBodies, stanjeOf, garageState, garageQuiet, garageCar, oldDeli, oldHood, fEngineGeo, garagePrep, garageWreck, garageTrailer: tlShow, garageLight, garageFree: disposeCarMesh, garageShared: sharedCarRes, setCrash, crashInfo, HM, xShOn, setDebug, fxStats, setFxLevel, getFxLevel, wetFx, pitWet, lookInfo, look2Info, flagInfo, casInfo, roadInfo, setAtmos, snapshot, clearSparks, get skyOn() { return !!sky && sky.mesh.visible; }, get atmos() { return atmos; }, get worldStale() { return !!(world && world.paintFor && world.paintFor(atmos.season) !== world.season); }, setGhost, pkFly, setGhostF, get ghostF() { return GV[1] ? { visible: GV[1].grp.visible, tag: GV[1].tagTxt, x: GV[1].grp.position.x, z: GV[1].grp.position.z } : null; }, init, buildWorld, buildWorldSteps, applySettings, resize, attachRace, frame, burning, setStartLights, shake, resetCam, crewSnap, setShot, startCamGo, startCamStop, startCam: sc, startCamK: () => sc.v && sc.t < sc.T ? scK(sc.t) : 0, goalShot, setShowCar, renderShowroom, setShowView, showBox, showRect, viewOf, scrFrame, debugShot, carShot, kitStatus, deliMesh, kitInfo, kitTry, kitGlassNear, setDynScale, getDynScale, setDetailDist, getDetailDist, setSaver, precompile, setTodK, rainbow, setStorm, setLine, setMarks, set onThunder(f) { storm.onThunder = f; }, get show() { return { todK, dawn, stars: !!sky && sky.mesh.visible && sky.u.uStar.value > 0, moon: !!nsky.moon && nsky.moon.visible, sky: !!sky && sky.mesh.visible, warm: sky ? sky.u.uWarmK.value : 0, win: winU.value, winMats: winCount(), bow: bow.a, storm: storm.on, strikes: storm.n, flash: storm.f, flashMax: storm.fMax || 0, flood: !!flood, pits: pitL ? { boxes: pitL.n, quads: pitL.q, lamps: pitL.lamps.length, k: +pitL.mesh.material.opacity.toFixed(3), kind: pitL.kind } : null, lamps: flood ? Array.from({ length: flood.pools.count }, (_, k) => [flood.fp[k * 3], flood.fp[k * 3 + 1], flood.fp[k * 3 + 2]]) : [], bolt: !!storm.bolt && storm.bolt.visible, streaks: streaks ? streaks.n : 0, mist: vfog ? vfog.meshes.length : 0, mistTop: vfog ? vfog.top : null, cloudMist: vfog && vfog.cloud ? { verts: vfog.meshes[0].geometry.attributes.position.count, tris: vfog.meshes[0].geometry.index.count / 3, k: +vfog.U.uK.value.toFixed(2) } : null, tags: views.filter(v => v.tag).map(v => v.car.name), line: rline.mesh && rline.mesh.visible ? { red: rline.red, green: rline.green, yellow: rline.yellow, brakes: rline.brakes } : null, marks: marks ? marks.children.length : 0 }; }, get pixelRatio() { return renderer.getPixelRatio(); }, info, cam, get scene() { return scene; }, get camera() { return camera; }, get world() { return world; }, get skidCount() { return skids ? skids.cur : 0; }, rutsInfo: adv => sandRuts && { used: sandRuts.n, alive: sandRuts.alive(adv), fade: sandRuts.fade }, setOldMarks, marksRec, marksTake, marksPack, get oldMarks() { return oldMk ? oldMk.geometry.index.count / 6 : 0; }, get crew() { return crew; }, get pitCam() { return pcam.w; }, get pitCamInfo() { return pcam.dbg && Object.assign({}, pcam.dbg); }, get raining() { return !!rain && rain.mesh.visible; }, get birds() { return birds; } };
 })();
 
