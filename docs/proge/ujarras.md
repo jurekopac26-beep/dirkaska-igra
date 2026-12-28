@@ -295,7 +295,7 @@ Klici risanja in oglišča (suho):
 
 ## Deveti krog: hitrost med 200 in 1100 m (28. 12. 2026)
 
-Pregled petega kroga je pokazal, da je veja na 210 m od štarta 19–22 % in med 310 in 1010 m 9–15 % počasnejša od `main`. Prvo sta odpravila že šesti in osmi krog. Ostali so 410 m (NIZKA +21 %, VISOKA +11 %) in na NIZKI 1110 m (+13 %). Vzroka sta bila dva:
+Pregled petega kroga je pokazal, da je veja na 210 m od štarta 19–22 % in med 310 in 1010 m 9–15 % počasnejša od `main`. Prvo je bilo po osmem krogu že odpravljeno. Ostali so 410 m (NIZKA +21 %, VISOKA +11 %) in na NIZKI 1110 m (+13 %). Vzroka sta bila dva:
 
 - **sence dreves ob cesti na NIZKI** (10–13 ms na sličico): senco je metala vsaka druga kartica krošnje, tudi globoko v gozdu, in listje je senco bralo z mehkim filtrom. Zdaj velja isto kot na višjih ravneh: senco mečejo drevesa do 10 m od ceste in listje jo prebere enkrat. Senco meče vsaka šesta kartica (na SREDNJI in VISOKI vsaka osma, prej šesta), zato so sence krošenj na cesti nekoliko redkejše;
 - **visoka trava na robu prepada** (178–244 m od štarta, 260 šopov): bila je polovica vseh trikotnikov rastja v kadru. Šop ima zdaj sedem listov iz dveh delov (NIZKA šest) namesto enajstih iz treh, listi so nekoliko širši.
