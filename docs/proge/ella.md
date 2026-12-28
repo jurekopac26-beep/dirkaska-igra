@@ -127,20 +127,34 @@ Snega na tej višini (progo obdajajo grebeni do približno 1300 m, 6,85° severn
 | Potoka pri mostovih (1328, 2692 m) | gladek temen trak | bela, razpenjena voda neenakomerne širine | bela pena slapa Kital Ella (F1, F2); širina in količina pene sta **ocena** |
 | Struga | brez skal | zaobljene gnajsove skale ob vodi (2449) | velikost in število sta **ocena** |
 
-**Hitrost po stopnjah proti `main` (091b87a)**, kroga 3 in 4 skupaj, popravek 28. 12. 2026. Prej sta bila merjena samo na NIZKI, na VISOKI sta bila zato neopaženo približno dvakrat počasnejša. Milisekunde na sliko (844×390, stoječ avto, kamera za avtom, programsko risanje, vsakič odprta samo ena igra, izmenično, mediana 3 zagonov), `main` → zdaj:
+**Hitrost po stopnjah proti `main` (35b6786d)**, vsi krogi skupaj, 28. 12. 2026. Milisekunde na sliko (844×390, stoječ avto, kamera za avtom, programsko risanje, izmenično, mediana 3 zagonov), `main` → zdaj:
 
 | Mesto | VISOKA suho | VISOKA dež | SREDNJA suho | SREDNJA dež | NIZKA suho | NIZKA dež |
 |---|---|---|---|---|---|---|
-| 60 m | 173,8 → 180,7 (+4 %) | 163,6 → 172,0 (+5 %) | 176,8 → 180,7 (+2 %) | 163,2 → 171,1 (+5 %) | 160,2 → 164,4 (+3 %) | 152,4 → 162,2 (+6 %) |
-| 750 m | 79,0 → 71,4 (−10 %) | 81,8 → 73,5 (−10 %) | 77,1 → 68,4 (−11 %) | 80,4 → 68,7 (−15 %) | 73,6 → 62,0 (−16 %) | 74,9 → 65,9 (−12 %) |
-| 1310 m | 45,8 → 44,3 (−3 %) | 47,9 → 46,5 (−3 %) | 43,3 → 40,2 (−7 %) | 45,1 → 41,1 (−9 %) | 42,6 → 39,6 (−7 %) | 43,3 → 41,3 (−5 %) |
-| 2350 m | 32,9 → 33,4 (+2 %) | 33,7 → 35,1 (+4 %) | 29,5 → 28,3 (−4 %) | 30,7 → 29,2 (−5 %) | 29,9 → 27,8 (−7 %) | 31,3 → 29,1 (−7 %) |
-| 2690 m | 33,8 → 35,4 (+5 %) | 34,9 → 36,4 (+4 %) | 31,8 → 30,0 (−6 %) | 32,6 → 30,4 (−7 %) | 30,5 → 29,8 (−2 %) | 32,2 → 31,5 (−2 %) |
-| 3205 m | 42,1 → 36,2 (−14 %) | 43,7 → 37,9 (−13 %) | 38,1 → 31,5 (−17 %) | 37,6 → 32,3 (−14 %) | 38,1 → 31,3 (−18 %) | 38,5 → 32,1 (−17 %) |
-| 3606 m | 47,1 → 42,5 (−10 %) | 46,9 → 43,2 (−8 %) | 44,5 → 37,5 (−16 %) | 45,4 → 38,7 (−15 %) | 39,7 → 38,5 (−3 %) | 42,3 → 39,1 (−8 %) |
+| 60 m | 178,3 → 181,6 (+2 %) | 159,0 → 170,3 (+7 %) | 173,6 → 180,0 (+4 %) | 159,1 → 168,9 (+6 %) | 135,7 → 134,3 (−1 %) | 138,2 → 137,0 (−1 %) |
+| 750 m | 173,3 → 178,8 (+3 %) | 140,6 → 155,8 (+11 %) | 172,5 → 170,0 (−1 %) | 140,3 → 146,7 (+5 %) | 133,6 → 131,7 (−1 %) | 120,6 → 127,9 (+6 %) |
+| 1310 m | 170,6 → 159,8 (−6 %) | 153,2 → 153,1 (0 %) | 167,3 → 158,1 (−5 %) | 151,4 → 150,8 (0 %) | 151,2 → 124,1 (−18 %) | 135,4 → 125,9 (−7 %) |
+| 2350 m | 210,4 → 199,3 (−5 %) | 183,9 → 194,4 (+6 %) | 199,1 → 191,4 (−4 %) | 177,0 → 185,7 (+5 %) | 172,1 → 145,2 (−16 %) | 152,7 → 145,5 (−5 %) |
+| 2690 m | 175,1 → 162,2 (−7 %) | 168,5 → 157,7 (−6 %) | 178,3 → 172,5 (−3 %) | 172,5 → 168,9 (−2 %) | 143,9 → 133,6 (−7 %) | 142,9 → 135,1 (−5 %) |
+| 3205 m | 215,3 → 202,2 (−6 %) | 183,7 → 184,5 (0 %) | 208,6 → 191,4 (−8 %) | 175,6 → 179,9 (+2 %) | 163,7 → 142,9 (−13 %) | 146,6 → 138,7 (−5 %) |
+| 3606 m | 176,2 → 158,2 (−10 %) | 171,8 → 155,2 (−10 %) | 173,9 → 156,5 (−10 %) | 166,0 → 150,4 (−9 %) | 139,3 → 131,6 (−6 %) | 139,0 → 130,3 (−6 %) |
 
-Kaj je poceni na VISOKI in SREDNJI: daljna pobočja in tla berejo vzorce enkrat ali dvakrat na točko (prej večkrat, po plasteh in kamnih), brez ostrenja po naklonu; podrast je redkejša in ima manj listov; svojo senco mečejo samo palme, druga drevesa mečejo senco grobe krošnje, rastje pod 3 m nobene. Tla so zato od blizu mehkejša.
+Ponovna meritev VISOKE v dežju z več zagoni: 750 m 146,5 → 157,4 (+7 %, 8 zagonov), 60 m 164,5 → 169,7 (+3 %, 5), 2350 m 183,9 → 196,3 (+7 %, 5). Prejšnja tabela (proti 091b87a) je bila razen pri 60 m napačna: kamera je bila pod tlemi.
 
-VISOKA, klici risanja in tisoč oglišč (vsi prehodi, `main` → zdaj): 60 m 259 in 753 → 273 in 593; 750 m 163 in 575 → 149 in 369; 1310 m 120 in 412 → 103 in 301; 2350 m 72 in 355 → 79 in 297; 2690 m 63 in 338 → 77 in 345; 3205 m 92 in 508 → 100 in 388; 3606 m 71 in 404 → 85 in 344.
+Vsako drevo je na VISOKI in SREDNJI metalo dve senci: grobo krošnjo in še listnato iz `js/render-senca.js`. Zdaj meče samo grobo (`userData.th = 0`), palme pa svojo brez branja vzorca (`userData.open`). Na NIZKI krošnje dreves ne sprejemajo senc.
+
+Kaj je poceni na VISOKI in SREDNJI: daljna pobočja in tla berejo vzorce enkrat ali dvakrat na točko (prej večkrat, po plasteh in kamnih), brez ostrenja po naklonu; podrast je redkejša in ima manj listov; svojo senco mečeta samo dve vrsti palm (`tk` 8 in 9), druga drevesa mečejo senco grobe krošnje, rastje pod 3 m nobene. Tla so zato od blizu mehkejša.
+
+Klici risanja / tisoč oglišč (vsi prehodi), `main` → zdaj:
+
+| Mesto | VISOKA suho | VISOKA dež | SREDNJA suho | SREDNJA dež | NIZKA suho | NIZKA dež |
+|---|---|---|---|---|---|---|
+| 60 m | 275/771 → 271/593 | 263/735 → 262/566 | 223/616 → 237/503 | 216/584 → 231/478 | 171/479 → 179/484 | 176/468 → 184/474 |
+| 750 m | 241/759 → 239/588 | 219/695 → 218/539 | 190/615 → 195/460 | 173/553 → 177/407 | 130/410 → 141/415 | 126/380 → 135/386 |
+| 1310 m | 215/597 → 223/514 | 202/573 → 209/483 | 173/493 → 186/425 | 162/475 → 174/410 | 124/441 → 138/420 | 121/408 → 136/404 |
+| 2350 m | 263/992 → 277/850 | 262/980 → 276/838 | 215/812 → 217/645 | 214/800 → 216/633 | 181/634 → 176/592 | 180/622 → 175/580 |
+| 2690 m | 175/644 → 163/459 | 177/646 → 165/461 | 139/543 → 133/382 | 141/546 → 135/384 | 130/407 → 114/380 | 132/409 → 116/382 |
+| 3205 m | 266/1048 → 275/719 | 241/949 → 247/638 | 204/819 → 237/599 | 176/739 → 206/529 | 169/669 → 165/534 | 162/593 → 154/470 |
+| 3606 m | 187/739 → 189/514 | 187/732 → 189/507 | 141/571 → 149/409 | 141/564 → 149/402 | 142/552 → 129/448 | 142/545 → 129/441 |
 
 Potek, širina, višine in ograje so nespremenjeni.
