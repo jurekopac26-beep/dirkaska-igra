@@ -59,25 +59,26 @@
     }
     D.mesh.count = n; D.mesh.instanceMatrix.needsUpdate = true;
   }
-  function btGrassTex(aniso) {   // Bathurst's pasture under the vertex colours (256 px = 14 m, tileable): short spring grass mottled in patches of a metre or two,
-    // tussocks dark at the heart and dry at the tips, straw blades, specks of the red-brown soil (made for the high camera: half a metre and more)
-    const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), img = x.createImageData(S, S), d = img.data, r = rng(4801);
-    const n1 = nrPN(4, 4802), n2 = nrPN(12, 4803), n3 = nrPN(40, 4804), n4 = nrPN(8, 4805);
+  function btGrassTex(aniso) {   // Bathurst's pasture under the vertex colours (512 px = 14 m, tileable): short spring grass mottled in patches of a metre or two,
+    // tussocks dark at the heart and dry at the tips, straw blades, specks of the red-brown soil (made for the high camera: half a metre and more; the blades in tufts, light over dark, so
+    // that the grass stays grass beside the car)
+    const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), img = x.createImageData(S, S), d = img.data, r = rng(4801);
+    const n1 = nrPN(4, 4802), n2 = nrPN(12, 4803), n3 = nrPN(40, 4804), n4 = nrPN(8, 4805), n5 = nrPN(120, 4806);
     for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
-      const u = i / S, v = j / S, n = n1(u, v) * 0.35 + n2(u, v) * 0.4 + n3(u, v) * 0.25, k = 0.8 + n * 0.38 + (r() - 0.5) * 0.12, dry = sstep(0.55, 0.82, n4(u, v)) * 0.6, o = (j * S + i) * 4;
+      const u = i / S, v = j / S, n = n1(u, v) * 0.35 + n2(u, v) * 0.4 + n3(u, v) * 0.25, k = 0.64 + n * 0.38 + n5(u, v) * 0.32 + (r() - 0.5) * 0.1, dry = sstep(0.55, 0.82, n4(u, v)) * 0.6, o = (j * S + i) * 4;
       d[o] = clamp(lerp(91, 134, dry) * k, 0, 255); d[o + 1] = clamp(lerp(114, 118, dry) * k, 0, 255); d[o + 2] = clamp(lerp(57, 73, dry) * k, 0, 255); d[o + 3] = 255;
     }
     x.putImageData(img, 0, 0); const avg = pixAvg(d);
     const wrap = (px, py, rad, fn) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const qx = px + a * S, qy = py + b * S; if (qx > -rad && qx < S + rad && qy > -rad && qy < S + rad) fn(qx, qy); } };   // (across the edges too: tileable)
-    for (let k = 0; k < 150; k++) { const px = r() * S, py = r() * S, rad = 3 + r() * 8, dr = r() < 0.35;   // tussocks (a third with dry tops)
+    for (let k = 0; k < 150; k++) { const px = r() * S, py = r() * S, rad = 6 + r() * 16, dr = r() < 0.35;   // tussocks (a third with dry tops)
       wrap(px, py, rad, (qx, qy) => { const g = x.createRadialGradient(qx, qy, 0, qx, qy, rad); g.addColorStop(0, dr ? 'rgba(150,132,80,0.5)' : 'rgba(40,58,24,0.5)'); g.addColorStop(0.65, dr ? 'rgba(170,150,92,0.3)' : 'rgba(64,80,34,0.3)'); g.addColorStop(1, 'rgba(150,140,90,0)');
         x.fillStyle = g; x.beginPath(); x.arc(qx, qy, rad, 0, TAU); x.fill(); }); }
-    x.lineWidth = 1;
-    for (const [st, n] of [['rgba(42,62,26,0.5)', 700], ['rgba(170,156,98,0.45)', 520], ['rgba(196,178,120,0.4)', 220]]) {   // blades: dark green, straw
-      x.strokeStyle = st; x.beginPath();
-      for (let k = 0; k < n; k++) { const px = r() * S, py = r() * S, dx = (r() - 0.5) * 2.4, dy = -(1.5 + r() * 3); wrap(px, py, 6, (qx, qy) => { x.moveTo(qx, qy); x.lineTo(qx + dx, qy + dy); }); }
+    for (const [st, n, w] of [['rgba(38,56,24,0.62)', 640, 2.2], ['rgba(118,146,70,0.5)', 520, 1.8], ['rgba(176,162,104,0.5)', 380, 1.8], ['rgba(204,188,132,0.5)', 150, 1.6]]) {   // tufts of blades fanning out from one foot: dark green, fresh, straw
+      x.strokeStyle = st; x.lineWidth = w; x.beginPath();
+      for (let k = 0; k < n; k++) { const px = r() * S, py = r() * S, q = 3 + Math.floor(r() * 4), B = []; for (let i = 0; i < q; i++) { const f = (i / (q - 1) - 0.5) * 2 + (r() - 0.5) * 0.4, l = 7 + r() * 9; B.push([Math.sin(f) * l, -Math.cos(f) * l]); }
+        wrap(px, py, 17, (qx, qy) => { for (const [dx, dy] of B) { x.moveTo(qx + dx * 0.15, qy); x.lineTo(qx + dx, qy + dy); } }); }
       x.stroke(); }
-    for (const [st, n, sz] of [['rgba(112,90,66,0.6)', 40, 3], ['rgba(126,104,78,0.5)', 60, 2], ['#e9d64e', 40, 1], ['#efeee2', 50, 1]]) { x.fillStyle = st; for (let k = 0; k < n; k++) x.fillRect(Math.floor(r() * (S - 3)), Math.floor(r() * (S - 3)), sz, sz); }   // the soil, a few capeweed and clover flowers
+    for (const [st, n, sz] of [['rgba(112,90,66,0.6)', 50, 5], ['rgba(126,104,78,0.5)', 90, 3], ['#e9d64e', 40, 2], ['#efeee2', 50, 2]]) { x.fillStyle = st; for (let k = 0; k < n; k++) x.fillRect(Math.floor(r() * (S - 5)), Math.floor(r() * (S - 5)), sz, sz); }   // the soil, a few capeweed and clover flowers
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso || 4; t.grassPic = true; t.avgCol = avg; return t;
   }
   /* ---- the trees (25. 12. 2026) ----

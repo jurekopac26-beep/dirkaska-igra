@@ -680,7 +680,11 @@
   /* ---------------- the sand traps (T.sand: OpenStreetMap's outlines, def.sand): the builder shades them in long waves that read as dunes. Here level sand of fine
      grain, a little paler and darker in patches without a pattern, its edge run out over the asphalt in loose grains instead of a cut line. No furrows: no open source
      tells how it is raked ---------------- */
-  const pesekTex = () => {   // 512 x 512 px, 5 x 5 m, seamless: shallow hollows, grains and small stones; alpha: how far out past the edge a grain still lies
+  // stones on a picture kept in floats: put(x, y, how much lighter); each lit from the upper left, its shadow at the lower right
+  const kamni = (n, R, S, r0, r1, put) => { for (let k = 0; k < n; k++) { const x = R() * S, y = R() * S, r = r0 + R() * R() * (r1 - r0), e = 0.65 + R() * 0.35, f = R() * 3.14, c = Math.cos(f), s = Math.sin(f), l = 0.82 + R() * 0.42, m = Math.ceil(r + 2);
+    for (let j = -m; j <= m; j++) for (let i = -m; i <= m; i++) { const d = Math.hypot(i * c + j * s, (j * c - i * s) / e) / r, X = (Math.floor(x) + i + S) % S, Y = (Math.floor(y) + j + S) % S;
+      if (d <= 1) put(X, Y, l * (1 - 0.2 * (i + j) / (r * 1.4))); else if (i + j > 0 && d < 1 + 1.6 / r) put(X, Y, -0.72); } } };
+  const pesekTex = () => {   // 512 x 512 px, 5 x 5 m, seamless: shallow hollows, grains and stones; alpha: how far out past the edge a grain still lies
     const S = 512, D = new Uint8Array(S * S * 4), R = rng(51730), V = new Float32Array(S * S);
     const sum = (n) => { const G = Float32Array.from({ length: n * n }, R), c = n / S; return (x, y) => { x = (x + S) % S * c; y = (y + S) % S * c; const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), i1 = (i + 1) % n, j1 = (j + 1) % n;
       return lerp(lerp(G[j * n + i], G[j * n + i1], u), lerp(G[j1 * n + i], G[j1 * n + i1], u), v); }; };
@@ -688,6 +692,7 @@
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) H[y * S + x] = a(x, y) * 0.5 + b(x, y) * 0.32 + c(x, y) * 0.18;
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const k = y * S + x, q = H[((y + 3) % S) * S + (x + 3) % S] - H[k]; V[k] = 1 + clamp(q * 1.5, -0.1, 0.1) + (d(x, y) - 0.5) * 0.09 + (R() - 0.5) * 0.13; }
     for (let k = 0; k < 520; k++) { const x = Math.floor(R() * S), y = Math.floor(R() * S), r = R() < 0.85 ? 0.8 : 1.6, l = R() < 0.6 ? 0.7 : 1.16; for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (Math.hypot(i, j) <= r) V[((y + j + S) % S) * S + (x + i + S) % S] *= l; }
+    kamni(1500, R, S, 2.4, 7.5, (x, y, l) => { const k = y * S + x; V[k] = l < 0 ? V[k] * -l : 0.15 * V[k] + 0.85 * l; });   // (the coarser grain: 5-15 cm across, what the camera behind the car can still tell apart)
     for (let k = 0; k < S * S; k++) { const v = V[k]; D[k * 4] = clamp(v * 157, 0, 255); D[k * 4 + 1] = clamp(v * 137, 0, 255); D[k * 4 + 2] = clamp(v * 110, 0, 255); D[k * 4 + 3] = clamp(46 + 150 * R() + 90 * (d(k % S, Math.floor(k / S)) - 0.35), 40, 255); }
     const t = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
   };
@@ -748,16 +753,53 @@
       return lerp(lerp(G[j * n + i], G[j * n + i1], u), lerp(G[j1 * n + i], G[j1 * n + i1], u), v) - 0.5; }; };
     const A = sum(64), B = sum(16), C = sum(4), put = (x, y, c, a) => { x |= 0; y = ((y | 0) % H + H) % H; const k = (y * W + x) * 4, b = D[k + 3] / 255 * (1 - a), s = a + b; for (let e = 0; e < 3; e++) D[k + e] = clamp((c[e] * 255 * a + D[k + e] * b) / s, 0, 255); D[k + 3] = s * 255; };
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = A(x, y), b = B(x, y), c = C(x, y), k = (y * W + x) * 4; let K, al;
-      if (x < 128) { const u = x / 128, e = 0.42 + a * 0.5 + b * 0.55, g = sstep(0.34, 0.02, u + b * 0.2), f = 1 + b * 0.22 + c * 0.24; al = sstep(e + 0.2, e - 0.12, u) * sstep(0.98, 0.86, u) * (0.93 + c * 0.2); K = [[0.56, 0.45], [0.485, 0.43], [0.36, 0.385]].map(([p, q]) => lerp(p, q, g) * f); }
+      if (x < 128) { const u = x / 128, e = 0.42 + a * 0.5 + b * 0.55, g = sstep(0.34, 0.02, u + b * 0.2), f = 1 + b * 0.22 + c * 0.24; al = sstep(e + 0.1, e - 0.07, u) * sstep(0.98, 0.86, u) * (0.93 + c * 0.2); K = [[0.56, 0.45], [0.485, 0.43], [0.36, 0.385]].map(([p, q]) => lerp(p, q, g) * f); }
       else if (x < 384) { const f = 1 + b * 0.3 + c * 0.3; al = clamp(0.55 + a * 0.5 + b * 0.7 + c * 0.3, 0, 0.82); K = [0.37 * f, 0.295 * f, 0.205 * f]; }
       else { const u = (x - 384) / 128, f = 1 + b * 0.3 + c * 0.25; al = sstep(0.55 + b * 0.5 + a * 0.3, 0.95, u) * 0.6; K = [0.36 * f, 0.32 * f, 0.19 * f]; }
       for (let e = 0; e < 3; e++) D[k + e] = clamp(K[e], 0, 1) * 255; D[k + 3] = clamp(al, 0, 1) * 255; }
     for (let k = 0; k < 2600; k++) { const x = R() * R() * 100, y = R() * H, v = R() < 0.5 ? 0.33 + R() * 0.1 : 0.62 + R() * 0.16, c = [v * 1.03, v * 0.98, v * 0.9], r = R() < 0.85 ? 1 : 2; for (let j = 0; j < r; j++) for (let i = 0; i < r; i++) put(x + i, y + j, c, 0.85); }   // (grit)
+    for (let k = 0; k < 620; k++) { const x = 3 + R() * R() * 84, y = R() * H, r = 1.6 + R() * R() * 3, v = 0.5 + R() * 0.24, m = Math.ceil(r + 1); for (let j = -m; j <= m; j++) for (let i = -m; i <= m; i++) { const d = Math.hypot(i, j * 1.25), q = v * (1 - 0.13 * (i + j) / r); if (x + i < 0) continue; if (d <= r) put(x + i, y + j, [q * 1.04, q * 0.97, q * 0.86], 0.92); else if (d < r + 1.3 && i + j > 0) put(x + i, y + j, [0.2, 0.17, 0.13], 0.5); } }   // (stones of 4-10 cm, thrown out by the wheels)
     const crta = (x, y, f, l, c, a, x0, x1) => { for (let j = 0; j < l; j++) { if (x < x0 || x >= x1) return; put(x, y, c, a * (1 - 0.4 * j / l)); x += Math.cos(f); y += Math.sin(f); } };
     for (let k = 0; k < 260; k++) { const v = 0.8 + R() * 0.5; crta(126 - R() * R() * 80, R() * H, Math.PI + (R() - 0.5) * 1.8, 4 + R() * 9, R() < 0.6 ? [0.32 * v, 0.4 * v, 0.17 * v] : [0.6 * v, 0.55 * v, 0.33 * v], 0.8, 2, 127); }   // (the grass creeping back over the dust)
     for (let k = 0; k < 1500; k++) { const v = 0.75 + R() * 0.55, b = R(); crta(132 + R() * 248, R() * H, R() * 6.283, b < 0.08 ? 16 + R() * 26 : 3 + R() * 6, b < 0.08 ? [0.66 * v, 0.58 * v, 0.47 * v] : b < 0.5 ? [0.5 * v, 0.37 * v, 0.23 * v] : [0.3 * v, 0.24 * v, 0.17 * v], 0.85, 130, 382); }   // (strips of bark, leaves)
     for (let k = 0; k < 2300; k++) { const v = 0.72 + R() * 0.5, c = R() < 0.62 ? [0.67 * v, 0.6 * v, 0.36 * v] : [0.4 * v, 0.47 * v, 0.2 * v]; crta(511 - R() * R() * 60, R() * H, Math.PI + (R() - 0.5) * 1.1, 14 + R() * R() * 72, c, 0.9, 386, 512); }   // (the long grass, from the wall outwards)
     const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 2; t.needsUpdate = true; return t;
+  };
+  /* the kerbs: painted concrete instead of two flat colours: the red bleached, the white greyed, the tyres' rubber along the kerb, paint knocked off to the concrete, dust gathered on
+     its outer edge, a joint between the cast pieces. The colours, their order and lengths (a metre each) stay; how worn they are is an estimate */
+  const robnikTex = () => {   // 128 px across the kerb (left: the road), 512 px = 8 m along it, seamless along
+    const W = 128, H = 512, D = new Uint8Array(W * H * 4), R = rng(4412), sm = (n, m) => { const G = Float32Array.from({ length: n * m }, R); return (x, y) => { const a = x / W * (n - 1), b = y / H * m, i = Math.min(n - 2, a | 0), j = b | 0, f = a - i, g = b - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), j1 = (j + 1) % m;
+      return lerp(lerp(G[j * n + i], G[j * n + i + 1], u), lerp(G[j1 * n + i], G[j1 * n + i + 1], u), v) - 0.5; }; };
+    const A = sm(4, 11), B = sm(9, 40), C = sm(33, 150), G = sm(24, 9), I = sm(40, 26), kos = Array.from({ length: 8 }, () => 0.93 + R() * 0.12);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const k = (y * W + x) * 4, u = x / W, a = A(x, y), b = B(x, y), c = C(x, y), rob = y % 64, p = (y / 64) | 0, f = kos[p] * (1 + 0.1 * a + 0.1 * c);
+      let K = p % 2 ? [0.87, 0.855, 0.81] : [0.67, 0.19, 0.155]; const bled = clamp(0.12 + 0.3 * a + 0.2 * b, 0, 0.35); if (p % 2 === 0) K = [lerp(K[0], 0.72, bled), lerp(K[1], 0.4, bled), lerp(K[2], 0.34, bled)];
+      const lus = sstep(0.31, 0.37, b * 0.75 + c * 0.55 + a * 0.2 + (rob < 3 || rob > 60 ? 0.1 : 0)), bet = 0.56 + c * 0.16; K = [lerp(K[0], bet, lus), lerp(K[1], bet * 0.98, lus), lerp(K[2], bet * 0.93, lus)];
+      const gum = clamp(sstep(0.0, 0.42, G(x, y) + I(x, y) * 0.5) * sstep(0.9, 0.4, u) * 0.62 + sstep(0.2, 0.02, u) * 0.2, 0, 0.66), prah = sstep(0.72, 1, u + b * 0.24) * 0.6; K = K.map((v, e) => lerp(lerp(v * f, 0.15, gum), [0.43, 0.38, 0.28][e], prah));
+      const stik = rob === 0 || rob === 63 ? 0.72 : 1; for (let e = 0; e < 3; e++) D[k + e] = clamp(K[e] * stik, 0, 1) * 255; D[k + 3] = 255; }
+    const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 0.25); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+  };
+  LK.curbTex = robnikTex;
+  /* the run-off areas: older, coarser asphalt than the road's: paler, its stones showing, long seams between the strips it was laid in, cracks filled with tar, darker stains and the tyres'
+     arcs. 16 m a picture (the road's: 8 m), so that its marks do not come round so soon. No source shows its surface: an estimate */
+  const izletTex = (an) => {
+    const S = 512, D = new Uint8Array(S * S * 4), V = new Float32Array(S * S), R = rng(9137), sum = (n) => { const G = Float32Array.from({ length: n * n }, R), c = n / S; return (x, y) => { x *= c; y *= c; const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), i1 = (i + 1) % n, j1 = (j + 1) % n;
+      return lerp(lerp(G[j * n + i], G[j * n + i1], u), lerp(G[j1 * n + i], G[j1 * n + i1], u), v) - 0.5; }; };
+    const a = sum(5), b = sum(17), c = sum(64), d = sum(200), PAS = [1.02, 0.975, 1.03, 0.985];
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const q = x % 128; V[y * S + x] = PAS[x >> 7] * (1.06 + a(x, y) * 0.2 + b(x, y) * 0.13 + c(x, y) * 0.12 + d(x, y) * 0.16 + (R() - 0.5) * 0.14) * (q < 2 ? 0.84 : 1); }   // (strips of 4 m)
+    for (let k = 0; k < 5200; k++) V[Math.floor(R() * S) * S + Math.floor(R() * S)] *= R() < 0.62 ? 1.2 + R() * 0.3 : 0.7;
+    const pik = (x, y, r, m) => { for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const w = clamp(r + 0.5 - Math.hypot(i, j), 0, 1); if (w > 0) { const k = ((Math.floor(y) + j + S) % S) * S + (Math.floor(x) + i + S) % S; V[k] = Math.min(V[k], lerp(V[k], m, w * 0.75)); } } };
+    for (let k = 0; k < 5; k++) { let x = R() * S, y = R() * S, f = R() * 6.283; const f0 = f, n = 90 + R() * 190; for (let i = 0; i < n; i++) { f += (R() - 0.5) * 0.7 + (f0 - f) * 0.16; x += Math.cos(f); y += Math.sin(f); pik(x, y, 0.8, 0.6); } }   // (the filled cracks)
+    for (let k = 0; k < 5; k++) { const x = R() * S, y = R() * S, r = 130 + R() * 260, f = R() * 6.283, l = 0.5 + R() * 0.7; for (const o of [0, 27]) for (let q = 0; q < l; q += 0.7 / r) { const e = Math.sin(q / l * 3.14), X = x + Math.cos(f + q) * (r + o), Y = y + Math.sin(f + q) * (r + o); for (let i = -2; i <= 2; i++) { const j = ((Math.floor(Y + Math.sin(f + q) * i) % S + S) % S) * S + (Math.floor(X + Math.cos(f + q) * i) % S + S) % S; V[j] = Math.min(V[j], V[j] * (1 - 0.07 * e)); } } }   // (a pair of tyres, 0.85 m apart)
+    for (let k = 0; k < S * S; k++) { const v = V[k]; D[k * 4] = clamp(v * 97, 0, 255); D[k * 4 + 1] = clamp(v * 98, 0, 255); D[k * 4 + 2] = clamp(v * 100, 0, 255); D[k * 4 + 3] = 255; }
+    const t = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(0.5, 0.5); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = an || 4; t.needsUpdate = true; return t;
+  };
+  const podlage = (root, z) => {   // the run-offs lie in the ground's own metres (uv = place / 8 m): the road, the lanes and the paths run along themselves and keep theirs
+    const st = { izleti: 0 }, as = z.asf; let t = null; root.traverse((o) => { if (!o.isMesh || !o.material) return; const m = o.material, g = o.geometry.attributes;
+      if (z.out.ownTex.includes(m.map) && m.map.repeat.y === 0.25) m.userData.wear = true;   // (the kerbs' own picture: wet with the road)
+      if (!as || m === z.out.asphaltMat || m.transparent || !g.uv) return; if (m.map === t && t) { st.izleti++; return; } if (m.map !== as) return;
+      const n = g.position.count - 1, e = o.matrix.elements; for (const i of [0, n >> 1, n]) if (Math.abs(Math.abs(g.uv.getX(i)) - Math.abs(g.position.getX(i) + e[12]) / 8) > 0.02 || Math.abs(Math.abs(g.uv.getY(i)) - Math.abs(g.position.getZ(i) + e[14]) / 8) > 0.02) return;
+      if (!t) z.out.ownTex.push(t = izletTex(as.anisotropy)); m.map = t; m.userData.wear = true; st.izleti++; });
+    return st;
   };
   const obcestje = (root, z) => {
     const T = API.T, N = T.N, { n4 } = API.NR, gH = API.nrGround, M = new Map(), st = { rob: 0, trava: 0, listje: 0, kosi: 0 }, _q = {};
@@ -808,6 +850,6 @@
     return st;
   };
   const base = LK.extra, after = LK.after; let zapis = null;
-  LK.extra = function (ctx) { const r = (base ? base.call(this, ctx) : null) || {}; zapis = { out: ctx.out, vergeAt: ctx.vergeAt, bk: ctx.out.barKind, r }; return r; };
-  LK.after = function (o) { if (after) after.call(this, o); const z = zapis; zapis = null; if (z && z.vergeAt && z.bk) try { z.r.btObcestje = obcestje(o.root, z); if (API.LOD) z.r.btNizka = nizka(o.root, z.out); } catch (e) { console.error('bathurst-obcestje:', e); } };
+  LK.extra = function (ctx) { const r = (base ? base.call(this, ctx) : null) || {}; zapis = { out: ctx.out, asf: ctx.tex && ctx.tex.asphalt, vergeAt: ctx.vergeAt, bk: ctx.out.barKind, r }; return r; };
+  LK.after = function (o) { if (after) after.call(this, o); const z = zapis; zapis = null; if (z && z.vergeAt && z.bk) try { z.r.btPodlage = podlage(o.root, z); z.r.btObcestje = obcestje(o.root, z); if (API.LOD) z.r.btNizka = nizka(o.root, z.out); } catch (e) { console.error('bathurst-obcestje:', e); } };
 })();
