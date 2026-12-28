@@ -685,13 +685,13 @@
     if ( ghX < 0.5 ) { ghF = texture2D( ghT, vec2( ghP.x, vPkY ) / 12.0 ).a; ghI = ghF; }
     else { ghF = texture2D( ghT, vec2( ghP.y + 3.7, vPkY ) / 12.0 ).a; ghI = ghF; }
     vec3 ghJ = mix( vec3( 1.06, 0.98, 0.9 ), vec3( 1.0, 1.02, 1.0 ), 0.5 ) * ( 0.55 + 0.26 * ghI + 0.2 * ghC.b + 0.46 * ghA.r );
-    ${sk ? `diffuseColor.rgb = mix( mix( diffuseColor.rgb, ghV * ghJ, ghM * 0.85 ), ghV * vec3( 1.11, 1.05, 0.96 ) * ( 0.5 + 1.22 * ghF ) * ( 0.8 + 0.4 * ghC.b ), pkSt );
+    ${sk ? `diffuseColor.rgb = mix( mix( diffuseColor.rgb, ghV * ghJ, ghM * 0.85 ), ghV * vec3( 1.11, 1.06, 0.98 ) * ( 0.55 + 1.22 * ghF ) * ( 0.8 + 0.4 * ghC.b ), pkSt );
     #if NUM_DIR_LIGHTS > 0
       pkE = mix( pkE, ( ghF - 0.5 ) * 0.6, pkSt );
     #endif` : `float ghH = vPkY + ( ghB.b - 0.5 ) * 2.6 + ( ghC.b - 0.5 ) * 0.5 + ( ghA.b - 0.5 ) * 0.16;
     vec4 ghD = texture2D( ghZ, vec2( ghH / ${BEDP.toFixed(1)}, 0.5 ) );
     ghD.g *= ( 0.35 + 0.65 * smoothstep( 0.3, 0.55, ghC.b * 0.6 + ghA.b * 0.4 ) ) * ( 1.0 - ghM ) * ( 1.0 - smoothstep( 0.7, 0.88, ghN.y ) );   // (a bed comes and goes along the slope)
-    vec3 ghU = mix( mix( vec3( 1.1, 0.98, 0.86 ), vec3( 1.07, 1.05, 1.0 ), ghD.b ) * ( 0.76 + 0.54 * ghD.r ), vec3( 1.0 ), ghM );
+    vec3 ghU = mix( mix( vec3( 1.1, 1.0, 0.89 ), vec3( 1.09, 1.07, 1.02 ), ghD.b ) * ( 0.81 + 0.54 * ghD.r ), vec3( 1.0 ), ghM );
     diffuseColor.rgb = mix( mix( diffuseColor.rgb, ghV * ghJ, ghSl * ( 0.7 + 0.15 * ghM ) ) * mix( vec3( 1.0 ), ghU, ghSl ), ghV * ghU * ( 0.42 + 1.1 * ghF ), ghSl * ghD.g ) * mix( 1.0, ghD.a, ghSl * ( 0.35 + 0.6 * ghA.b ) * ( 1.0 - ghM ) );
     #if NUM_DIR_LIGHTS > 0
       vec2 ghG = normalize( ghN.xz + vec2( 1e-4 ) ); float ghQ = max( dot( ghN, pkL ), 0.12 );
@@ -796,7 +796,7 @@
   function stones(ctx, SK) {
     const A = World.api, T = A.T, R = A.rng(4183), { chunk, vert } = SK, SH = SK.SH = new Map(); let n = 0;
     const own = (x, z) => { const k = Math.floor(x / 130) + ',' + Math.floor(z / 130); let c = SH.get(k); if (!c) SH.set(k, c = { p: [], n: [], c: [], u: [], s: [] }); return c; };
-    const TINT = [[1.02, 0.98, 0.92], [0.9, 0.87, 0.83], [1.08, 1.05, 1.0], [0.88, 0.8, 0.71]];
+    const TINT = [[1.01, 0.98, 0.94], [0.9, 0.87, 0.84], [1.07, 1.05, 1.01], [0.87, 0.81, 0.75]];
     const put = (x, z, s, hgt) => {
       const y = SKIN.h(x, z), C = s > 0.6 ? own(x, z) : chunk(x, z), big = s > 0.85, m = s > 0.6 ? 6 : s > 0.42 ? 5 : 4, rot = R() * 6.28, sq = 0.56 + R() * 0.44, c0 = ctx.gColAt(x, z), k = TINT[Math.floor(R() * 4)], l = 0.98 + R() * 0.2, c = Math.cos(rot), sn = Math.sin(rot), tx = (R() - 0.5) * 0.5, tz = (R() - 0.5) * 0.5;
       const e = 0.3 + s * 0.4, gx = (SKIN.h(x + e, z) - SKIN.h(x - e, z)) / e / 2, gz = (SKIN.h(x, z + e) - SKIN.h(x, z - e)) / e / 2;   // it leans with the slope, its foot follows the ground
@@ -880,7 +880,7 @@
   const KC = [1, 1, 1];
   function kraj(x, z) {   // the ground's colour at (x, z) times this
     const A = World.api, y = A.vrGround(x, z), sl = A.vrSlope(x, z), a = ss(0.05, 0.16, sl) * (1 - 0.75 * ss(0.5, 0.8, sl)) * ss(0.2, 0.5, vn(x / 47 + 4.4, z / 47 + 9.2) + 0.12);
-    const t = bandAt(y + (vn(x / 31, z / 31) - 0.5) * 1.8 + (vn(x / 11 + 17, z / 11 + 5) - 0.5) * 0.9) * a, c = t > 0 ? [0.16, 0.18, 0.23] : [0.06, 0.17, 0.27]; for (let q = 0; q < 3; q++) KC[q] = 1 + c[q] * t; return KC;
+    const t = bandAt(y + (vn(x / 31, z / 31) - 0.5) * 1.8 + (vn(x / 11 + 17, z / 11 + 5) - 0.5) * 0.9) * a, c = t > 0 ? [0.16, 0.18, 0.23] : [0.05, 0.115, 0.18], w = 0.09 * ss(0.5, 0.85, sl); for (let q = 0; q < 3; q++) KC[q] = (1 + c[q] * t) * (1 + w * (1 + 0.12 * q)); return KC;   // (Sentinel-2: the canyon's walls are paler and calmer than the ground above them, none is rust-red)
   }
   function krajAll(ctx, gm) {
     const A = World.api; ctx.root.traverse((o) => { if (!o.isMesh || Array.isArray(o.material)) return; const rob = String(o.material.customProgramCacheKey()) === 'ghoufi-rob-lo';
@@ -1074,7 +1074,7 @@
      - vasTex: 4 m a tile (r: the wall's courses of rubble, g: a stone's hue, b: the beaten earth of the roofs, a: loose stones seen from above);
      - vasMat: picks by the face's direction: a wall gets the courses along its own length, a face that looks up the earth. A face's kind is in uv.x:
        0 wall or roof by its direction, 1 loose stones on top (copings, rubble), 2 timber and dark openings, 3 paving. No mesh but one per 130 m ---------------- */
-  const VAS = { CH: null, tex: null, list: [] }, WOOD = [0.4, 0.32, 0.23], WALLC = [0.67, 0.575, 0.46], EARTHC = [0.67, 0.6, 0.49];
+  const VAS = { CH: null, tex: null, list: [] }, WOOD = [0.4, 0.32, 0.23], WALLC = [0.67, 0.585, 0.47], EARTHC = [0.67, 0.6, 0.49];
   const UV = [0, 1, 2, 3].map(k => [[k, 0], [k, 0], [k, 0], [k, 0]]), tone = (c, f) => [c[0] * f, c[1] * f, c[2] * f];
   const vasAt = (x, z) => { const k = Math.floor(x / 130) + ',' + Math.floor(z / 130); let g = VAS.CH.get(k); if (!g) VAS.CH.set(k, g = new World.api.GB(true)); return g; };
   function vasTex() {
@@ -1118,9 +1118,10 @@
     else if ( n.y < 0.72 ) { vec4 w = texture2D( vsT, q ); k = mix( vec3( 1.12, 0.99, 0.86 ), vec3( 0.98, 1.02, 1.05 ), w.g ) * ( 0.38 + 1.16 * w.r ) * 1.02; }
     else { vec4 t = texture2D( vsT, vVp.xz / 4.0 ); vec3 earth = vec3( 1.02, 1.0, 0.97 ) * ( 0.52 + 0.96 * t.b ), loose = mix( vec3( 1.12, 0.96, 0.83 ), vec3( 1.0, 1.02, 1.04 ), t.g ) * ( 0.36 + 1.2 * t.a ); k = vVk < 0.5 ? earth : vVk < 1.5 ? loose : mix( earth, loose, 0.34 ); }
     diffuseColor.rgb *= k;
+  if ( vVk < 1.5 || vVk > 2.5 ) diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ), diffuseColor.rgb, 0.8 );   // (the valley's own stone: the rock's calm colour, js: GSAT)
   }`);
     };
-    m.customProgramCacheKey = () => 'ghoufi-vas-lo';
+    m.customProgramCacheKey = () => 'ghoufi-vas2-lo';
     return m;
   }
 
@@ -1128,7 +1129,7 @@
      yf: the walls' foot (under the ground), yr: the roof's level, top(k, t): the wall's height over it on side k (0 up the slope, 1 at +u, 2 down the
      slope, 3 at -u) at the share t of its length; seg: the longest piece of a wall */
   function room(g, P, b, yf, yr, top, seg, wc, rc, ruin, Q) {
-    const [u0, u1, v0, v1] = b, uc = (u0 + u1) / 2, vc = (v0 + v1) / 2, th = 0.36, BAT = 0.05, j = () => (Q() - 0.5) * 0.26;
+    const [u0, u1, v0, v1] = b, uc = (u0 + u1) / 2, vc = (v0 + v1) / 2, th = 0.5, BAT = 0.05, j = () => (Q() - 0.5) * 0.26;
     const C = [[u0 + j(), v0 + j()], [u1 + j(), v0 + j()], [u1 + j(), v1 + j()], [u0 + j(), v1 + j()]], I = C.map(([u, v]) => [u + (u < uc ? th : -th), v + (v < vc ? th : -th)]), N = [];
     const mix = (a, c, t) => [a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t], at = (p, y) => { const [x, z] = P(p[0], p[1]); return [x, y, z]; };
     for (let k = 0; k < 4; k++) { const a = C[k], c = C[(k + 1) % 4], n = Math.max(1, Math.round(Math.hypot(a[0] - c[0], a[1] - c[1]) / (k === 2 && !ruin ? 9 : seg)));
