@@ -155,9 +155,9 @@ Vse v `js/world-balea.js`; oblika sveta, cesta in barve palete so iste, nobenega
 - **Stavbe** (`bldMat()`): koče, postaja, stojnice in njihovi podzidki so bili v eni barvi na ploskev. Zdaj so v svojem svežnju z enim
   materialom, ki snov prebere iz barve palete in naklona: pločevina s stoječimi zgibi in nekaj rje, lesene deske, omet z vremenskimi lisami,
   beton s sledmi opaža, zid iz skrilavca v neravnih vrstah, steklo z nebom. Podrobnost ugasne, ko bi bila drobnejša od slikovne pike
-  (na NIZKA prej). Snov si zapomni vsako oglišče ob gradnji, ker zima barve prebarva; pozimi je na strehah sneg. Snovi stavb so splošne (kot v krogu 1), ne po posamezni stavbi.
-- **Vrstni red risanja**: stavbe in skale se narišejo pred tlemi, da se trava, ki jo zid zakrije, ne računa zaman (ob postaji pri 3468 m je
-  bilo prej do 27 % počasneje od `main`).
+  (na NIZKA in SREDNJA prej, tam se slika bere enkrat). Snov si zapomni vsako oglišče ob gradnji, ker zima barve prebarva; pozimi je na strehah sneg. Snovi stavb so splošne (kot v krogu 1), ne po posamezni stavbi.
+- **Vrstni red risanja**: stavbe in skale se narišejo pred tlemi, da se trava, ki jo zid zakrije, ne računa zaman. Ob
+  postaji pri 3468 m (SREDNJA) je bil krog 4 21 % počasnejši od `main`, zdaj 11–12 %; drugod je razlika od −7 do +11 %.
 - Meglice in stezice živine so nespremenjene; odločitev je uporabnikova.
 
 ## Realizem G: rastje po meritvah

@@ -817,7 +817,7 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, 1.0 - lo.a + ( md.r - 0.35 ) 
     o.geometry.setAttribute('bgK', new THREE.BufferAttribute(K, 1));
   }
   function bldMat() {
-    const m = new THREE.MeshLambertMaterial({ vertexColors: true }), t = tlaMap(), w = WI, few = tlaLow();   // (few, NIZKA: one read of the picture, and its coarser pixels lose the seams sooner)
+    const m = new THREE.MeshLambertMaterial({ vertexColors: true }), t = tlaMap(), w = WI, few = API.LOD.tier < 2;   // (few, NIZKA and SREDNJA: one read of the picture, and its coarser pixels lose the seams sooner)
     m.onBeforeCompile = (sh) => {
       sh.uniforms.bgT = { value: t }; sh.uniforms.bgW = w;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float bgK;\nvarying float bgM;\nvarying vec3 bgP;\nvarying vec3 bgN;')
@@ -845,7 +845,7 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
 			c *= ( 0.93 + 0.14 * bH( floor( q ) ) ) * ( 0.82 + 0.36 * pt.a ) * ( 1.0 - 0.26 * f * max( smoothstep( 0.484, 0.492, k.x ), smoothstep( 0.468, 0.484, k.y ) ) ) * mix( 1.0, 0.76, smoothstep( 0.5, 0.75, sk.a ) );
 		} else {   // schist masonry: flat stones in uneven courses, the joints in shadow
 			vec4 wv = ${few ? 'pt' : 'texture2D( bgT, vec2( u, y ) * 0.23 )'};
-			float a = ( y + 0.09 * sin( y * 2.3 ) + ( pt.a - 0.5 ) * 0.16 + ( wv.a - 0.5 ) * 0.14 ) / 0.27, id = floor( a ), k = fract( a ), b = ( u + ( wv.a - 0.5 ) * 0.5 ) / ( 0.32 + 0.6 * bH( vec2( id, 1.0 ) ) ) + 7.0 * bH( vec2( id, 2.0 ) ), j = fract( b ), h = bH( vec2( id, floor( b ) ) );
+			float a = ( y + 0.09 * sin( y * 2.3 ) + ( pt.a - 0.5 ) * 0.16 + ( wv.a - 0.5 ) * 0.14 ) / 0.27, id = floor( a ), k = fract( a ), r = bH( vec2( id, 1.0 ) ), b = ( u + ( wv.a - 0.5 ) * 0.5 ) / ( 0.32 + 0.6 * r ) + 7.0 * fract( r * 57.0 ), j = fract( b ), h = bH( vec2( id, floor( b ) ) );
 			c = c * ( 0.8 + 0.36 * h ) * mix( vec3( 0.97, 0.99, 1.03 ), vec3( 1.05, 1.0, 0.92 ), fract( h * 7.0 ) ) * ( 0.62 + 0.55 * wv.g + 0.4 * pt.a );
 			c *= 1.0 - 0.42 * f * max( smoothstep( 0.78, 0.95, k ), 0.8 * smoothstep( 0.41, 0.48, abs( j - 0.5 ) ) );
 		}
