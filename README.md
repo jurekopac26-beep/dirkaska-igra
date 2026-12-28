@@ -78,6 +78,20 @@ Zamrznjene proge se ne spremenijo. V vsaki sliki: levo prej, v sredini potem, de
 | Monte Carlo, Monako (798 m) | zamrznjena: brez razlike | [prej / potem](rastje/monaco-798m-zamrznjena.webp) |
 | Beartooth, ZDA (1500 m) | zamrznjena: brez razlike | [prej / potem](rastje/beartooth-1500m-zamrznjena.webp) |
 
+Pari neodvisnega pregleda (@ `673472bb`): levo osnova, desno novo.
+
+| Proga | Kdaj | Slika |
+|---|---|---|
+| Livorno, Italija (799 m) | dan | [osnova / novo](rastje/livorno-799m-osnova-novo.webp) |
+| Biķernieki, Latvija (700 m) | jesen | [osnova / novo](rastje/bikernieki-700m-jesen-osnova-novo.webp) |
+| Izoard, Francija (1900 m) | jesen | [osnova / novo](rastje/izoard-1900m-jesen-osnova-novo.webp) |
+| Spa, Belgija (1900 m) | zima: napaka, rožnate smreke | [osnova / novo](rastje/spa-1900m-zima-osnova-novo.webp) |
+| Llogara, Albanija (700 m) | zima: napaka, lila krošnje | [osnova / novo](rastje/llogara-700m-zima-osnova-novo.webp) |
+| Hakone, Japonska (700 m) | zima: napaka, slamnate cedre | [osnova / novo](rastje/hakone-700m-zima-osnova-novo.webp) |
+| Gudauri, Gruzija (600 m) | zima: napaka, rjavo rušje | [osnova / novo](rastje/gudauri-600m-zima-osnova-novo.webp) |
+| Biķernieki, Latvija (1900 m) | zima: napaka, rjavkasti bori | [osnova / novo](rastje/bikernieki-1900m-zima-osnova-novo.webp) |
+| Šipka, Bolgarija (600 m) | jesen: napaka, oranžna oddaljena debla | [osnova / novo](rastje/sipka-600m-jesen-osnova-novo.webp) |
+
 ## Svetloba (`grafika/svetloba-2512`)
 
 Odboj svetlobe od tal (senčna stran ni več skoraj črna), enakomernejša osvetlitev čez dan, svetlejši večer, v dežju svetloba iz oblakov, svetli toni se mehko umirijo.
