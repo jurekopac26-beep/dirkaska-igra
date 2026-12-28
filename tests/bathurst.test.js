@@ -138,5 +138,14 @@ check('pit lane: on the left (sd -1), behind the left wall along the straight, o
     `dry ${suho.map(v => v.toFixed(2)).join(' ')}, green ${zeleno.map(v => v.toFixed(2)).join(' ')}`);
 }
 
+// the houses' picture (js/world-bathurst-steza.js) finds the builder's faces by their colours and places: a colour or a building with levels changed there and not here would stay plain
+{
+  const rd = (f) => require('fs').readFileSync(require('path').join(__dirname, '../js/' + f), 'utf8'), A = rd('world-realizem14.js'), B = rd('world-bathurst-steza.js'), lit = (s, i) => { const a = s.indexOf('[', i); let k = a, n = 0; do { if (s[k] === '[') n++; if (s[k] === ']') n--; k++; } while (n); return new Function('return ' + s.slice(a, k))(); };
+  const vz = (s, ime) => { const m = new RegExp('\\b' + ime + ' = \\[').exec(s); return m ? lit(s, m.index) : null; }, plosk = (l) => l.flatMap(c => (Array.isArray(c[0]) ? c : [c])).map(c => c.join());
+  const iz = plosk(['HW', 'HR', 'WALL', 'GLASS', 'ROOF', 'PLAIN'].map(k => vz(A, k))), zn = new Set(plosk(['LES', 'ZID', 'LOPA', 'BELA', 'STEKLO', 'RAVNA', 'STREHE'].map(k => vz(B, k)))), manjka = iz.filter(c => !zn.has(c));
+  const stavbe = lit(A, A.indexOf('block:', A.indexOf('const BT14 ='))).filter(b => b[0]), NAD = vz(B, 'NADSTROPJA'), brez = stavbe.filter(([f, h, P]) => { for (const [x, z, r, nf, nh] of NAD) if (nf === f && nh === h && P.every((v, i) => i % 2 || Math.hypot(v - x, P[i + 1] - z) < r)) return false; return true; });
+  check('the houses: every wall and roof colour of the builder has its picture, and so has every building with levels, whole and with the same levels and height', iz.length >= 14 && !manjka.length && stavbe.length === NAD.length && !brez.length, `${iz.length} colours, ${stavbe.length} buildings with levels; missing: ${manjka.join(' ') || 'none'}, ${brez.length}`);
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
