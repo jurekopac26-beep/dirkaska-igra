@@ -326,6 +326,8 @@
       const p = divide([m], ZID); swap([m], p); st.zid[0]++; st.zid[1] += p.length; }
     // the tufts (js/world-chase-bt*.js: 'rob'): those of one material and one shadow together, then in pieces
     const robs = [], sets = []; root.traverse(m => { if (m.name === 'rob' && m.userData.rob && plain(m)) robs.push(m); });
+    // (tufts, cushions and stones are no ground: a wheel beside the road does not climb them, js/vzmetenje.js; the see-through patches of bare soil lie on the ground and stay part of it)
+    root.traverse(m => { if (m.isMesh && m.name === 'rob' && m.userData.rob && !m.material.transparent) { m.userData.noVz = true; st.noVz = (st.noVz || 0) + 1; } });
     // (the dry grass and its tufts of the shared mixes are straw yellow; on the satellite picture of 22 July 2025 the dry grass by the road is grey-green, about 0.47 0.485 0.40)
     const seen = new Set(); for (const m of robs) { const c = m.geometry.attributes.color; if (!c || seen.has(c.array)) continue; seen.add(c.array);
       for (let k = 0; k < c.array.length; k += c.itemSize) { suho(c.array, k); kamen2(c.array, k); } }

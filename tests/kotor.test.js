@@ -199,6 +199,9 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
       const E = a[0] ** 2 + a[1] ** 2, G = b[0] ** 2 + b[1] ** 2, q = Math.sqrt((E - G) ** 2 + 4 * (a[0] * b[0] + a[1] * b[1]) ** 2), k = Math.sqrt((E + G + q) / Math.max(1e-12, E + G - q)); zidov += l * by / 2; if (k > 1.15) razteg += l * by / 2; } });
   check('the walls: the stone picture at one scale along the walls (stretched on two fifths of them before, up to 4 x)', sk.ploskve.merilo > 1000 && zidov > 30000 && razteg < zidov * 0.01, `${Math.round(zidov)} m2, ${Math.round(razteg)} m2 stretched over 1.15 x`);
   check('the crags and the karst\'s ribs on the steep slopes: none a spike', sk.osti.skal + sk.osti.reber > 100 && sk.osti.potem < 1.9, `${sk.osti.skal} crags, ${sk.osti.reber} ribs, highest ${sk.osti.prej.toFixed(1)} -> ${sk.osti.potem.toFixed(1)} m`);
+  // the tufts, cushions and stones by the road are no ground for a wheel (js/vzmetenje.js); the see-through patches of bare soil lie on it and stay
+  let sopi = 0, sopTla = 0, zaplat = 0; out.root.traverse(m => { if (!m.isMesh || m.name !== 'rob' || !m.userData.rob) return; if (m.material.transparent) { if (!m.userData.noVz) zaplat++; } else if (m.userData.noVz) sopi++; else sopTla++; });
+  check('the roadside\'s tufts and stones are no ground: a wheel off the road does not climb them (noVz)', sopi > 10 && sopTla === 0 && zaplat > 0, `${sopi} meshes left out, ${sopTla} still ground, ${zaplat} of soil kept`);
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
