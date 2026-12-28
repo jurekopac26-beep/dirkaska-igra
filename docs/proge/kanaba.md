@@ -285,21 +285,23 @@ Ostaja: rjav trikotnik z ravnim robom pri priključku stranske poti okoli 2400 m
 - **Njive na terasah** (V4, V7, V8): kjer ima ESA WorldCover 2021 do 450 m od ceste njive (razred 40, 729 celic po 20 m, `FLD` v `js/world-kanaba-obcestje.js`), senčilnik tal (`groundLow`) riše terase po plastnicah: na vsaka 2,4 m višine travnata brežina, med brežinami krpe v barvah poljščin. Brez novih mrež in branj teksture, na vseh treh ravneh. Lega njiv je po viru; razporeditev poljščin po krpah in višina stopnje sta približek (V9: brežina do ~2 m).
 - **Pogled v dolino**: od okoli 2400 m do cilja stoji meglica dvakrat dlje (`out.fogAt`, prehod 2330–2560 m), zato se levo vidijo nasprotno pobočje, spodnji del ceste in hiše. V dežju samo ×1,3. Pred 2330 m je meglica, kakršna je bila.
 
+- **Popravka po pregledu K960**: test sveta je zdaj ponovljiv (brez kamere so kosi rastlin spet celi, `out.dyn.ext` v `farLeaves`, `js/world-kanaba.js`; prej je število primerkov viselo od lege kamere). Kosi rastlin, ki so izpuščeni, gredo z vseh plasti, ker jih je risalnik prej pripravljal tudi z 0 primerki (pri 3300 m 40 klicev manj). SREDNJA in VISOKA: grmovje se izpusti nad 330 m, drevje nad 430 m, trava se od 6 do 32 m redči do 40 %. Meglica se odpre 2330 m od starta (prej je štela od začetka podatkov, torej prezgodaj).
+
 Merjeno proti `main` 35b6786, izmenično, riše samo ena stran, kamera za avtom, 844 × 390, programsko risanje, kakovost slike »normal«, mediana 5 krogov, v ms (`main` → zdaj):
 
 | Mesto | NIZKA suho | NIZKA dež | SREDNJA suho | SREDNJA dež | VISOKA suho | VISOKA dež |
 |---|---|---|---|---|---|---|
-| 100 m | 129 → 130 ×1,01 | 127 → 128 ×1,01 | 174 → 160 ×0,92 | 173 → 158 ×0,91 | 204 → 201 ×0,98 | 201 → 203 ×1,01 |
-| 900 m | 113 → 106 ×0,94 | 111 → 105 ×0,95 | 151 → 141 ×0,93 | 145 → 135 ×0,93 | 184 → 176 ×0,96 | 185 → 178 ×0,96 |
-| 1700 m | 141 → 147 ×1,04 | 140 → 148 ×1,05 | 192 → 188 ×0,98 | 181 → 179 ×0,99 | 243 → 233 ×0,96 | 236 → 232 ×0,99 |
-| 2280 m | 127 → 131 ×1,03 | 129 → 131 ×1,02 | 170 → 170 ×1,00 | 161 → 163 ×1,01 | 207 → 211 ×1,02 | 200 → 210 ×1,05 |
-| 2440 m | 118 → 101 ×0,85 | 114 → 97 ×0,85 | 158 → 125 ×0,79 | 146 → 118 ×0,81 | 196 → 162 ×0,82 | 179 → 148 ×0,83 |
-| 2800 m | 116 → 91 ×0,79 | 106 → 87 ×0,82 | 151 → 117 ×0,78 | 136 → 109 ×0,81 | 178 → 153 ×0,86 | 160 → 142 ×0,89 |
-| 3300 m | 134 → 109 ×0,82 | 112 → 97 ×0,87 | 166 → 132 ×0,79 | 129 → 117 ×0,91 | 190 → 184 ×0,97 | 145 → 155 ×1,07 |
-| 3700 m | 129 → 100 ×0,78 | 125 → 93 ×0,75 | 158 → 130 ×0,82 | 146 → 120 ×0,82 | 184 → 176 ×0,95 | 170 → 149 ×0,88 |
-| 4000 m | 125 → 110 ×0,88 | 123 → 105 ×0,86 | 165 → 144 ×0,87 | 152 → 137 ×0,90 | 184 → 183 ×0,99 | 173 → 168 ×0,97 |
-| 4300 m | 113 → 102 ×0,90 | 110 → 98 ×0,89 | 139 → 115 ×0,82 | 137 → 111 ×0,81 | 154 → 158 ×1,02 | 154 → 154 ×1,00 |
-| 4600 m | 125 → 101 ×0,81 | 121 → 98 ×0,81 | 155 → 133 ×0,86 | 146 → 128 ×0,87 | 178 → 170 ×0,95 | 168 → 159 ×0,94 |
-| 4900 m | 104 → 81 ×0,78 | 103 → 79 ×0,77 | 123 → 103 ×0,84 | 122 → 100 ×0,82 | 139 → 128 ×0,92 | 136 → 124 ×0,91 |
+| 100 m | 131 → 133 ×1,02 | 132 → 132 ×1,00 | 178 → 164 ×0,92 | 174 → 158 ×0,90 | 198 → 194 ×0,98 | 192 → 191 ×0,99 |
+| 900 m | 114 → 107 ×0,94 | 113 → 109 ×0,96 | 151 → 143 ×0,94 | 146 → 137 ×0,94 | 181 → 169 ×0,93 | 178 → 170 ×0,96 |
+| 1700 m | 144 → 150 ×1,04 | 143 → 152 ×1,06 | 197 → 186 ×0,94 | 186 → 177 ×0,96 | 237 → 221 ×0,93 | 230 → 219 ×0,95 |
+| 2280 m | 130 → 132 ×1,01 | 131 → 135 ×1,03 | 171 → 175 ×1,02 | 164 → 164 ×1,00 | 202 → 201 ×0,99 | 194 → 198 ×1,02 |
+| 2440 m | 118 → 98 ×0,83 | 118 → 99 ×0,84 | 162 → 122 ×0,75 | 148 → 116 ×0,78 | 190 → 148 ×0,78 | 180 → 140 ×0,78 |
+| 2800 m | 115 → 91 ×0,79 | 112 → 92 ×0,82 | 152 → 115 ×0,76 | 137 → 111 ×0,81 | 171 → 144 ×0,84 | 159 → 135 ×0,85 |
+| 3300 m | 137 → 108 ×0,79 | 117 → 101 ×0,87 | 170 → 129 ×0,76 | 130 → 116 ×0,89 | 185 → 168 ×0,91 | 143 → 149 ×1,04 |
+| 3700 m | 131 → 102 ×0,78 | 130 → 97 ×0,75 | 158 → 129 ×0,81 | 149 → 118 ×0,80 | 181 → 163 ×0,90 | 166 → 144 ×0,87 |
+| 4000 m | 126 → 111 ×0,88 | 130 → 109 ×0,84 | 167 → 138 ×0,83 | 152 → 131 ×0,86 | 181 → 167 ×0,92 | 168 → 155 ×0,92 |
+| 4300 m | 111 → 99 ×0,89 | 115 → 103 ×0,90 | 140 → 114 ×0,82 | 137 → 113 ×0,83 | 152 → 151 ×0,99 | 149 → 145 ×0,97 |
+| 4600 m | 125 → 102 ×0,81 | 128 → 100 ×0,79 | 154 → 127 ×0,82 | 149 → 124 ×0,83 | 174 → 158 ×0,91 | 165 → 147 ×0,89 |
+| 4900 m | 103 → 82 ×0,79 | 105 → 81 ×0,77 | 125 → 100 ×0,80 | 123 → 97 ×0,79 | 137 → 120 ×0,88 | 133 → 115 ×0,86 |
 
 Ostaja: vulkanov v daljavi kamera za avtom ne pokaže; rjav trikotnik pri 2400 m in lom ograje pri 4350 m sta tudi na `main`.
