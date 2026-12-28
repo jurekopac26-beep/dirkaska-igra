@@ -310,7 +310,7 @@
      js/world-dolina-bt.js hands its valley mesh to out.dyn.irFar: one colour a 42 m node, a third of the light lost in haze, every node moved each frame. Here
      (klValley) the same nodes stay at their true places and only their DEPTH goes behind the near world (the vertex shader: nothing computed or uploaded per
      frame), and every pixel looks up what is there: the slope from the elevation model (Copernicus GLO-30, 12 m), the land cover (ESA WorldCover, 16 m:
-     deodar forest, rock and scree, dry meadow, the Chenab) and a pattern in metres (klPattern: crowns, strata and joints, tufts, gullies), lit by the
+     deodar forest, rock and scree, dry meadow, the Chenab), the wood from crowns baked beforehand (klCrowns) and a pattern in metres (klPattern: strata and joints, tufts, gullies), lit by the
      scene's own sun; the haze is the air's own (def.megla: the visibility of 23 km), the rain's thicker. No more triangles than before. */
   function klPattern(n) {   // n x n texels, 128 m a side, repeating: r the scree, g the rock, b the dry meadow (brightness / 2), a the gullies (their slope along the contour)
     const R = rng(5701), D = new Uint8Array(n * n * 4), N = n * n, m = n / 128, wr = (k) => ((k % n) + n) % n;

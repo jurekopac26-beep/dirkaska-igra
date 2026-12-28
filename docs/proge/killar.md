@@ -137,9 +137,15 @@ Izmerjeno proti osnovi kroga 3 na stari veji, pred popravkom NIZKE (isti računa
 
 Razlike so v mejah raztrosa med meritvami (posamezna do 20 %). Pomnilnik po trikratni menjavi Killar in Jezero je stalen (NIZKA 128 oblik in 47 tekstur, SREDNJA 144 in 47).
 
-**NIZKA proti `main`** (28. 12., veja `proge/killar-videz3b-2712`; `main` ace60463). Prva oddaja kroga 3 je bila na NIZKI v dežju do 45 % počasnejša od `main`. Vzrok so bila tla: senčnik je na vsaki piki najprej izračunal skupni vzorec zrn (do pet branj teksture) in ga nato izničil s svojim. Na NIZKI se skupni vzorec zdaj sploh ne bere; slika je ista. Del prihranka gre za gozd v dolini (krošnje imajo globino in senčno stran, prej ploski listi z nazobčanimi robovi) in za luže z enako obliko kot na VISOKI (na vseh ravneh so tudi temnejše). SREDNJA in VISOKA sta razen barve luž enaki. Mediana dveh izmeničnih meritev, 844 × 390, ena stran naenkrat, avto pri miru, ms pri 500 / 1000 / 1470 / 2680 / 3300 / 4095 m:
+**Hitrost proti `main`** (28. 12., veja `proge/killar-videz3b-2712`; `main` 091b87aa). Prejšnja razpredelnica na tem mestu ne velja: merilna kamera je bila obrnjena narobe. Zdaj 844 × 390, kamera za avtom (preverjeno s sliko), ena stran naenkrat, `main` in veja izmenično, povprečje dveh krogov, programsko risanje; ms na sličico, `main` → veja, po metrih proge:
 
-| | `main` | veja | razlika |
-|---|---|---|---|
-| suho | 182 / 153 / 166 / 101 / 155 / 114 | 135 / 136 / 132 / 96 / 121 / 99 | −26 / −11 / −20 / −5 / −22 / −13 % |
-| dež | 172 / 149 / 188 / 110 / 148 / 117 | 134 / 145 / 145 / 99 / 130 / 112 | −22 / −2 / −23 / −10 / −12 / −4 % |
+| | 500 | 1000 | 1470 | 2400 | 2680 | 3000 | 3300 | 4095 |
+|---|---|---|---|---|---|---|---|---|
+| NIZKA, suho | 208 → 141 (−32 %) | 167 → 124 (−25 %) | 161 → 129 (−20 %) | 123 → 98 (−21 %) | 155 → 117 (−24 %) | 166 → 133 (−20 %) | 196 → 136 (−31 %) | 139 → 115 (−17 %) |
+| NIZKA, dež | 171 → 141 (−17 %) | 152 → 137 (−9 %) | 148 → 134 (−10 %) | 99 → 96 (−4 %) | 138 → 131 (−5 %) | 142 → 134 (−5 %) | 159 → 153 (−4 %) | 136 → 123 (−10 %) |
+| SREDNJA, suho | 208 → 162 (−22 %) | 177 → 145 (−18 %) | 177 → 149 (−16 %) | 123 → 101 (−18 %) | 162 → 138 (−15 %) | 176 → 137 (−22 %) | 201 → 163 (−19 %) | 138 → 121 (−12 %) |
+| SREDNJA, dež | 179 → 147 (−18 %) | 162 → 153 (−6 %) | 159 → 152 (−4 %) | 95 → 102 (+7 %) | 142 → 152 (+7 %) | 153 → 149 (−2 %) | 164 → 174 (+6 %) | 131 → 126 (−4 %) |
+| VISOKA, suho | 255 → 205 (−20 %) | 224 → 201 (−10 %) | 220 → 198 (−10 %) | 162 → 153 (−6 %) | 202 → 182 (−10 %) | 224 → 179 (−20 %) | 269 → 228 (−15 %) | 194 → 174 (−10 %) |
+| VISOKA, dež | 216 → 182 (−16 %) | 204 → 191 (−6 %) | 197 → 185 (−6 %) | 132 → 141 (+7 %) | 185 → 185 (0 %) | 185 → 180 (−3 %) | 216 → 230 (+7 %) | 178 → 176 (−1 %) |
+
+Kaj je cenejše: tla ne računajo več skupnega vzorca zrn, ki ga je proga potem izničila (vse ravni); gozd v dolini je vnaprej narisan (`klCrowns`) in se samo še poišče v do šestih plasteh; teksture doline, tal in skal se berejo iz ene velikosti naenkrat in brez dodatnega ostrenja; rastline in cesta se narišejo pred dolino, tla za njo; oddaljene rastline imajo lažjo obliko na vseh ravneh. V dežju je dolina pri `main` skrita v megli, tu je vidna do 2,2 km, zato je tam prihranek manjši.
