@@ -304,7 +304,7 @@
         '  gv = mix(gv, vec3(1.07, 1.04, 0.985) * L, smoothstep(0.6, 0.9, d0) * 0.2);',   // (dust)
         '  gv *= 1.0 - max(L - 0.98, 0.0) * 0.8 / L;',   // (the sunny sides of the ruts, which the gravel's relief, js/makadam-relief.js, draws up to 1.5 times as light: dry gravel in the sun, not burnt out to white; without the relief no gravel here is over 1.13)
         '  gv *= vec3(1.0) + max(0.93 - L, 0.0) * vec3(0.98, 0.93, 0.84) / L;',   // (and their shaded sides, which it draws down to half: dust and the light sky keep them grey-brown, not black)
-        '  if (uSe > 1.5) { gv = vec3(0.925, 0.918, 0.915) * mix(L, 0.95, 0.62) * (0.8 + 0.22 * a) * mix(vec3(1.0), vec3(0.93, 0.9, 0.85), smoothstep(0.55, 0.8, d0) * 0.7); ve = vec3(0.98, 1.01, 1.05) * mix(L, 1.0, 0.6); }',   // (winter: snow packed by the wheels, grit in it in streaks along the road; the verges white as the ground beside them)
+        '  if (uSe > 1.5) { gv = vec3(0.925, 0.918, 0.915) * mix(L, 0.95, 0.62) * (0.8 + 0.22 * a) * mix(vec3(1.0), vec3(0.93, 0.9, 0.85), smoothstep(0.55, 0.8, d0) * 0.7); ve = mix(vec3(0.95, 0.965, 0.985), vec3(0.93, 0.9, 0.83), smoothstep(0.45, 0.8, b) * 0.6) * mix(L, 1.0, 0.8); e = max(e, smoothstep(0.2, 0.8, sh * 1.25 + (b - 0.5) * 0.9)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * mapTexelToLinear(texture2D(map, vUv, 6.0)).rgb, e * 0.45); }',   // (winter: snow packed by the wheels, grit in it in streaks along the road; the shoulders and the verges, where nobody drives, under smooth snow, white as the ground beside them)
         '  else if (uSe > 0.5) ve = mix(vec3(dot(ve, vec3(0.3, 0.59, 0.11))), vec3(max(ve.r, ve.g), ve.g, ve.b * 1.05), 0.8);',   // (autumn: the verges' grass dry)
         '  diffuseColor.rgb *= mix(gv, ve, e) / max(vColor.rgb, vec3(0.01)); }', '#include <color_fragment>'].join('\n')); };   // (the shared line stays, and multiplies by the vertex colour itself: the game's own gravel, js/world-cesta.js, hangs on it)
     m.customProgramCacheKey = () => key + 'ktRoad' + (lo ? 'L' : '') + ktKey();
@@ -1023,7 +1023,8 @@
             const b = shoreBand(G.x0 + i0 * KTC, G.z0 + j0 * KTC, G.x0 + i1 * KTC, G.z0 + j1 * KTC, 0, waterline(rel, G.x0, G.z0, KTC, i0, i1, j0, j1, 0), 14, { col: (x, z) => wc(x, z) });
             if (b) { const pp = b.attributes.position; for (let k = 0; k < pp.count; k++) pp.setY(k, ktLevel(pp.getX(k), pp.getZ(k)) + 0.015); b.computeBoundingSphere(); bands.push(b); }
           }
-          addShore(root, mergeBands(bands), wMat, WO); }
+          const nS = root.children.length; addShore(root, mergeBands(bands), wMat, WO);
+          for (const c of root.children.slice(nS)) Object.defineProperty(c, 'visible', { get: () => KTSE.value !== 2, set() {} }); }   // (nor any foam along the frozen banks)
       }
     }
 
@@ -1145,8 +1146,10 @@
         const n0 = gu.P.length / 3; SB.emit(c0, c0 + 60, gu, gu, new GB()); zlij(gu, n0);   // (the side roads whose junctions are in this chunk: gravel, as the road)
         if (SL) SL.tla(gv, vp, c0, Math.min(c0 + 60, N - 1));
         addM(gr, rMat); addM(gu, rMat); addM(gv, gMat);
-        for (const m of root.children) if (m.material === rMat && m.geometry.attributes.color) m.geometry.attributes.color.noSeason = true;   // (ktRoadLook paints the road's seasons)
       }
+      // ktRoadLook paints the road's seasons itself: its colours stay as built. Marked when the season is set, not here: the gravel's relief (js/makadam-relief.js) gives the meshes it cuts finer new colours, with no mark
+      let sk = out.seasonKey; Object.defineProperty(out, 'seasonKey', { configurable: true, enumerable: true, get: () => sk,
+        set(v) { sk = v; for (const m of root.children) if (m.material === rMat && m.geometry.attributes.color) m.geometry.attributes.color.noSeason = true; } });
       // a white line of lime across the road at the start and at the flying finish, a thinner one at each checkpoint
       const gl = new GB(), wht = [0.96, 0.96, 0.94];
       for (const [s0, hw] of [[sStart, 0.4], [sFin, 0.4]].concat(T.cpS.map(s => [s, 0.2]))) { const a = atSf(s0 - hw, -w + 0.1), b = atSf(s0 - hw, w - 0.1), c = atSf(s0 + hw, w - 0.1), d = atSf(s0 + hw, -w + 0.1), y = (p) => T.hy[p[3]] + 0.04;

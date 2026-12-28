@@ -100,7 +100,7 @@ Okolica:
   | macesni jeseni | oranžno rdeči, daljni gozd zelen | oktober 1,4 : 1 : 0,54, zlato rjav | zlati blizu in daleč; cemprin in brin ostaneta zelena |
   | tla jeseni | olivna, tu in tam rdeče lise | 1,4 : 1 : 0,5, rjava | rjavkasta, brez rdečih lis |
   | macesni pozimi | svetlo rumeno zeleni | siv gozd | sivo rjavi, z nekaj snega |
-  | cesta pozimi | bela, ponekod se ne loči od tal | druge svetlosti kot tla ob njej | siva od koles, s sledmi; ob njej iz tankega snega gleda suha trava |
+  | cesta pozimi | bela, ponekod se ne loči od tal | druge svetlosti kot tla ob njej | siva od koles, s sledmi; bankina pod snegom, ob njej iz tankega snega gleda suha trava |
 
   - Barve so nežnejše od izmerjenih (posnetek iz vesolja meša travo, sence in kamenje), svetlost igre ostane. Letni čas berejo senčilniki te proge sami (`KTSE`); skupno barvanje v `js/render.js` je nespremenjeno.
   - **Predpostavki brez vira:** koliko trave gleda iz snega in kako so razporejene lise ledu.
