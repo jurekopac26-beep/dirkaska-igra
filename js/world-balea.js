@@ -259,7 +259,7 @@
   // legs came out as grey gravel; where it is that grey (not the rock, the scree, the water or the snow) it is the meadow again, to 26 m past
   // the barrier, with a worn patch here and there
   // the pasture's own hue place by place (def.col, Sentinel-2: only its grass cells more than 24 m from the road, averaged over ~160 m): how far its
-  // green and blue against its red lie from the whole valley's mean, HUE times as far (the measured spread is small: ~1.02 low at the start, ~1.13 at 1800-1850 m, ~1.10 by the lake)
+  // green and blue against its red lie from the whole valley's mean, HUE times as far (the measured spread is small: green over red ~1.07 at the start, ~1.14 at 1800-1850 m, ~1.09 at the end)
   const HUE = 2.4; let hueF = null;
   function hueAt(x, z) {
     const D = T.def.dem;
@@ -815,7 +815,7 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, 1.0 - lo.a + ( md.r - 0.35 ) 
   }
 
   /* ---- the low cloud in the valley (Bâlea's afternoons: the damp air comes up it from the north): thin sheets hanging over the slope below the
-     hairpins, only over ground well off the road (none of it over or in front of the road the car is on) and only where the ground falls away
+     hairpins, only over ground well off the road (none of it over a road; from above it may veil a lower bend far off) and only where the ground falls away
      under them; soft where they meet the slope. One mesh: one draw call, one read of the ground's picture a pixel; its colour the haze's own ---- */
   function cloudlets(root) {
     const R = rng(LOOK.seed + 907), N = 7, pos = [], al = [], idx = [], few = API.LOD.tier === 0, sst = (a, b, v) => { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
@@ -839,7 +839,7 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, 1.0 - lo.a + ( md.r - 0.35 ) 
         .replace('#include <color_fragment>', '#include <color_fragment>\n\tfloat cn = texture2D( bgT, cV.xy * 0.0085 + vec2( uT, uT * 0.4 ) ).a;\n\tdiffuseColor.a = smoothstep( 0.3, 0.95, cV.z * 0.75 + ( cn - 0.5 ) * 1.5 + 0.12 ) * smoothstep( 0.0, 0.35, cV.z ) * 0.62;\n\tdiffuseColor.rgb *= 0.95 + 0.12 * cn;'); };
     m.customProgramCacheKey = () => 'balea-cloudlets';
     const o = new THREE.Mesh(g, m); o.name = 'cloudlets'; o.renderOrder = 4; o.matrixAutoUpdate = false; o.userData.noShadow = true;
-    o.onBeforeRender = (r, sc) => { uT.value = performance.now() * 1.6e-6 % 1; if (sc && sc.fog) m.color.copy(sc.fog.color).multiplyScalar(0.99); };   // (~0.2 m/s: it creeps)
+    o.onBeforeRender = (r, sc) => { uT.value = performance.now() * 1.6e-6 % 5; if (sc && sc.fog) m.color.copy(sc.fog.color).multiplyScalar(0.99); };   // (~0.2 m/s: it creeps)
     root.add(o);
   }
 

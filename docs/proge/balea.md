@@ -124,6 +124,27 @@ Mediana ms na sliko, ista naprava, programsko risanje (šteje razmerje), 5 izmen
 
 Klici / tisoč oglišč v suhem, `main` → veja: NIZKA 136/461 → 126/501, 180/609 → 146/635, 144/446 → 113/485, 130/427 → 104/382; SREDNJA 153/509 → 134/582, 206/789 → 172/789, 161/570 → 123/553, 133/406 → 104/365; VISOKA 181/780 → 166/699, 254/1246 → 211/934, 202/933 → 162/699, 174/718 → 121/477.
 
+### Krog 4: značaj kraja (28. 12. 2026)
+
+Vse je v `js/world-balea.js`; trasa, višine, širine in fizika so iste. Nov je en klic risanja.
+
+- **Barva trave po satelitu** (`hueAt`): trava ima na vsakem mestu odtenek iz `def.col` (Sentinel-2, 26. 7. 2025; samo celice trave več kot 24 m od ceste, povprečje ~160 m). Meritev: razmerje zelene in rdeče je ob začetku proge (~1700 m) ~1,07, na 1800–1850 m ~1,14, pri koncu (~2030 m) ~1,09. Izmerjeni razpon je majhen, zato je v igri **2,4-krat povečan** (`HUE`), da se vidi iz kamere; smer je izmerjena, moč je izbrana.
+- **Stezice živine** na strmih pašnikih (naklon ~25–48°): ozke police po plastnicah na ~0,9 m višine, po zaplatah. Paša je na Bâlei (črede ob cesti), lega in razmik stezic pa sta **predpostavki**, ne podatek iz vira. Brez novega branja slike.
+- **Tanke meglice v dolini** pod serpentinami (`cloudlets`, 42 zaplat, ena mreža): samo nad pobočjem, ki pade pod cesto, vsaj 30 m od osi vsake ceste in vsaj 5 m pod sosednjo, zato nad cesto ne stojijo; z vrha lahko le tanko zastrejo oddaljen nižji ovinek. Premikajo se ~0,2 m/s, barva je barva meglice obzorja. Na NIZKI jih je manj. V dežju se zlijejo z dežno meglo in se skoraj ne vidijo. Lega in gostota sta predpostavki; ali ostanejo, odloči uporabnik.
+- **Izpuščeno:** zaplate starega snega ob cesti (odločitev »Sneg 2«: na Bâlei jih posnetek nima; sneg ostane v visokih žlebovih na obzorju), sence oblakov (kot v krogu 3).
+
+Hitrost, merjeno enako kot v krogu 3, proti `main` 35b6786:
+
+| mesto na `main` | NIZKA suho | NIZKA dež | SREDNJA suho | SREDNJA dež | VISOKA suho | VISOKA dež |
+|---|---|---|---|---|---|---|
+| 500 m | 207 → 193 (−7 %) | 196 → 183 (−6 %) | 223 → 240 (+8 %) | 211 → 222 (+5 %) | 289 → 288 (−1 %) | 297 → 292 (−2 %) |
+| 1300 m | 257 → 254 (−1 %) | 251 → 244 (−2 %) | 320 → 331 (+2 %) | 285 → 292 (+2 %) | 388 → 371 (−5 %) | 391 → 371 (−4 %) |
+| 1800 m | 208 → 196 (−5 %) | 209 → 207 (−3 %) | 229 → 242 (+5 %) | 223 → 238 (+7 %) | 307 → 292 (−5 %) | 326 → 312 (−4 %) |
+| 2100 m | 208 → 214 (+2 %) | 206 → 210 (+2 %) | 238 → 246 (+4 %) | 236 → 245 (+5 %) | 307 → 298 (−3 %) | 328 → 320 (−3 %) |
+| 2900 m | 200 → 195 (−3 %) | 200 → 196 (−2 %) | 226 → 235 (+7 %) | 227 → 234 (+7 %) | 285 → 273 (−4 %) | 293 → 288 (−4 %) |
+
+Klici / tisoč oglišč v suhem, `main` → veja, po istih mestih: NIZKA 137/462 → 130/509, 180/609 → 150/657, 175/612 → 143/630, 148/448 → 119/497, 131/427 → 107/392; SREDNJA 153/509 → 135/592, 206/789 → 173/799, 199/760 → 150/705, 163/571 → 124/563, 133/406 → 103/374; VISOKA 181/780 → 170/717, 254/1246 → 215/948, 252/1225 → 203/932, 209/963 → 172/739, 174/718 → 126/493.
+
 ## Realizem G: rastje po meritvah
 
 Paket G (`docs/realizem.md`, »G«; `docs/realizem/paket-g.md`) samo na Bâlei (Matejeva odločitev 15. 11. 2026 ob 15.45, točka 2b, in ob 19.00). Trava, ruševje in listje dobijo odtenek izmerjene pokrovnosti; nobena rastlina ni dodana ali premaknjena.
