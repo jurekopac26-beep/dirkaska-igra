@@ -191,11 +191,32 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
   // the ground in the rain (w 0..1): wet clay is darker (the material's colour, over the season's), it swells and its cracks close (the picture without them)
   function hvMokra(m, suha, mokra) {
     const osn = m.color.clone(), zad = m.color.clone(), U = m.userData; U.c0 = m.color.clone(); U.map0 = suha;   // (c0, map0: what the seasons start from)
+    HV_ZID.value = 0;
     return (w) => {
-      if (!m.color.equals(zad)) osn.copy(m.color);   // (a season has coloured it anew)
+      HV_ZID.value = w; if (!m.color.equals(zad)) osn.copy(m.color);   // (a season has coloured it anew)
       zad.copy(m.color.copy(osn).multiplyScalar(1 - 0.17 * w));
       const t = w > 0.5 ? mokra : suha; if (m.map !== t && (m.map === suha || m.map === mokra)) m.map = t;   // (under snow its own picture stays)
     };
+  }
+
+  // the broad crowns' coarse shadow (IChunks' loAll: eight faces, on the ground a square) made round: two uneven rings of seven, 24 faces
+  function hvSenca(root, od) {
+    const nove = new Map();
+    for (let k = od; k < root.children.length; k++) {
+      const o = root.children[k], P = o.isInstancedMesh && o.castShadow && !o.visible && o.geometry.attributes.position; if (!P) continue;
+      let n = nove.get(P);
+      if (!n) {
+        let cx = P.getX(0), cz = P.getZ(0), y1 = P.getY(0), y0 = P.getY(1), r = (P.getX(2) - cx) / 1.2;
+        if (P.count !== 6) {   // (the oleaster's, too grey for World's octahedron: the reach of its merged copy, without the trunk)
+          const b = new THREE.Box3().setFromBufferAttribute(P); cx = (b.min.x + b.max.x) / 2; cz = (b.min.z + b.max.z) / 2; r = (b.max.x - b.min.x + b.max.z - b.min.z) / 4; y1 = b.max.y; y0 = b.min.y + 0.3 * (y1 - b.min.y);
+        }
+        const h = y1 - y0, p = [cx, y1, cz, cx, y0, cz], ix = [];
+        for (let q = 0; q < 2; q++) for (let i = 0; i < 7; i++) { const a = (i + q * 0.5) / 7 * TAU, w = r * (q ? 0.8 : 1) * (0.92 + 0.2 * crH(i, q, 31)); p.push(cx + Math.cos(a) * w, y0 + h * (q ? 0.74 : 0.3), cz + Math.sin(a) * w); }
+        for (let i = 0; i < 7; i++) { const a = 2 + i, b = 2 + (i + 1) % 7, c = a + 7, d = b + 7; ix.push(1, a, b, a, c, b, b, c, d, 0, d, c); }
+        nove.set(P, n = [new THREE.Float32BufferAttribute(p, 3), new THREE.Uint16BufferAttribute(ix, 1)]);
+      }
+      o.geometry.setAttribute('position', n[0]); o.geometry.setIndex(n[1]);
+    }
   }
 
   /* the barriers' concrete (16 m of four pieces x 1.2 m; near to white, the colour is the barrier's own): the joints between the pieces, the
@@ -279,14 +300,15 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
     x.putImageData(img, 0, 0);
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
   }
+  const HV_ZID = { value: 0 };   // (the rain on the walls, 0..1: hvMokra)
   function hvWallMat(t) {   // the pattern laid from the four sides and from above by the place in the world (no uv; the rows run level round a tower)
     const m = new THREE.MeshLambertMaterial({ vertexColors: true }), nizka = LOD.tier === 0;   // (NIZKA: one read, from the side the face looks to; the damp foot even, no salt)
     m.customProgramCacheKey = () => nizka ? 'hvWallLo' : 'hvWall';
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.hvT = { value: t };
+      sh.uniforms.hvT = { value: t }; sh.uniforms.hvR = HV_ZID;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 hvA; varying vec3 hvP; varying vec3 hvN; varying vec2 hvK;')
         .replace('#include <project_vertex>', '#include <project_vertex>\n\thvP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz / ' + HV_TILE.toFixed(1) + '; hvN = objectNormal; hvK = hvA;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D hvT; varying vec3 hvP; varying vec3 hvN; varying vec2 hvK;')
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D hvT; uniform float hvR; varying vec3 hvP; varying vec3 hvN; varying vec2 hvK;')
         .replace('#include <map_fragment>', nizka ? `{
 		vec3 hw = abs( hvN ); bool hu = hw.y > max( hw.x, hw.z );
 		vec3 hs = texture2D( hvT, hu ? hvP.xz : hw.x > hw.z ? hvP.zy : hvP.xy ).rgb;
@@ -305,8 +327,8 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
 			float hd = hvK.x - 0.62 - 5.0 * ( hx.b - 0.93 );
 			diffuseColor.rgb *= mix( vec3( 0.7, 0.68, 0.66 ), vec3( 1.0 ), smoothstep( -0.16, 0.12, hd ) ) + 0.13 * smoothstep( 0.02, 0.12, hd ) * smoothstep( 0.36, 0.12, hd );
 		}
-	}`)   // the upright faces out of the sun: the light the pale, bare ground throws back at them
-        .replace('reflectedLight.indirectDiffuse += vIndirectFront;', 'reflectedLight.indirectDiffuse += vIndirectFront * ( 1.0 + 0.8 * ( 1.0 - abs( normalize( hvN ).y ) ) );');
+	}`)   // the upright faces out of the sun: the light the pale, bare ground throws back at them (in the rain there is no sun on it: none, and the wet clay is darker)
+        .replace('reflectedLight.indirectDiffuse += vIndirectFront;', 'reflectedLight.indirectDiffuse += vIndirectFront * ( 1.0 - 0.14 * hvR ) * ( 1.0 + 0.8 * ( 1.0 - hvR ) * ( 1.0 - abs( normalize( hvN ).y ) ) );');
     };
     return m;
   }
@@ -840,7 +862,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
         for (let t = 0.3; t < len; t += 0.75) { const x = fl[q] + dx * t / len, z = fl[q + 1] + dz * t / len, nn = nrNear(x, z), h = crH(x, z, 28); if (nn.i >= 0 && nn.dd < 0.9 || naStranski(x, z, -0.6)) continue;
           plant(5, x, z, 1.25 + h * 0.3, 1.25 + h * 0.2, [0.94 + h * 0.12, 0.96 + h * 0.08, 0.92 + h * 0.1]); } } }
     for (const k of [0, 1, 2, 4]) { hvGrid(TK[k], 100, 120); if (TB) hvGrid(TB[k], 100, 120); }   // (the start lies by the corner of four chunks, (0, 0): each kind of tree would be drawn four times there)
-    for (let k = 0; k < 6; k++) { TK[k].addTo(root, true, true); if (TB) TB[k].addTo(root, true, k === 3 || k === 5); }   // (VISOKA: the broad crowns by the road cast the shadow of their own shape, the rest that of a coarse copy: a tenth of the picture's time; the herbs, 6, with the roadside's plants below)
+    for (let k = 0; k < 6; k++) { const od = root.children.length; TK[k].addTo(root, true, true); if (k === 1 || k === 2 || k === 4) hvSenca(root, od); if (TB) TB[k].addTo(root, true, k === 3 || k === 5); }   // (VISOKA: the broad crowns by the road cast the shadow of their own shape, the rest that of a coarse copy: a tenth of the picture's time; the herbs, 6, with the roadside's plants below)
 
     /* ---- the walls of OSM by the road (within 30 m; the fences are left out): a mud-brick wall along each line, thicker at its foot, its top
        rounded against the rain; it follows the ground ---- */
