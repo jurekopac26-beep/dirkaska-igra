@@ -88,6 +88,22 @@ Okolica:
   - **Hitrost:** senca se bere na 5 mestih namesto na 17 (v dežju na 2, brez neposrednega sonca nič); v dežju se drobne podrobnosti krošenj, skal, trave in ceste končajo na pol razdalje; daljna dolina in nizki oblaki imajo manj šuma.
   - **Meritev** (960 × 540, stoječ avto, isti stroj, izmenično, programsko risanje, proti `main` 091b87aa; najslabše mesto in povprečje): VISOKA suho 0 %, −5,7 %; VISOKA dež +9 % (2180 m), +4,4 %; NIZKA suho −6 %, −14,1 %; NIZKA dež +1 %, −4,2 %. Po združitvi z `main` 593f2a6d (osem mest, največ / povprečno): NIZKA suho +7 / −5 %, dež +3 / −5 %; SREDNJA suho +6 / −2 %, dež +6 / −4 %; VISOKA suho +6 / −1 %, dež +10 / +2 %. Na SREDNJI se bližnja podrobnost v dežju konča že pri tretjini razdalje.
   - **Predpostavke brez vira:** videz betona (stiki, opaž, sledi vode) in velikost blokov v skali.
+- **Krog 6: barve po letnih časih** (28. 12. 2026; samo slika v `js/world-katu.js`: potek, višine, širina in vožnja nespremenjeni; slike prej = `main` in potem: veja `slike/katu-2712`, mapa `krog6`). Druga primerjava z resničnostjo: Sentinel-2 L2A (Copernicus, 2022–2024), po osem najjasnejših posnetkov na mesec, tla 20–80 m od ceste po višini, gozd in reka (samo točke znotraj obrisa iz OSM). Razmerja so R : G : B odbojnosti.
+
+  | Kaj | Prej v igri | Vir | Zdaj |
+  | --- | --- | --- | --- |
+  | tla poleti, planota nad 1200 m | rumena | 0,52 : 1 : 0,5, temno zelena | zelena |
+  | tla poleti, spust | rumena | 0,88 : 1 : 0,64, sivo zelena | sivo zelena |
+  | tla poleti, dno pod 720 m | zelenkasta | 1,09 : 1 : 0,72, peščena | peščena |
+  | Čulišman poleti | svetlo turkizen | 0,8 : 1 : 0,73, temno sivo zelen | sivo zelen, temnejši |
+  | Čulišman pozimi | odprta turkizna voda | december do marec led in sneg | led s snegom |
+  | macesni jeseni | oranžno rdeči, daljni gozd zelen | oktober 1,4 : 1 : 0,54, zlato rjav | zlati blizu in daleč; cemprin in brin ostaneta zelena |
+  | tla jeseni | olivna, tu in tam rdeče lise | 1,4 : 1 : 0,5, rjava | rjavkasta, brez rdečih lis |
+  | macesni pozimi | svetlo rumeno zeleni | siv gozd | sivo rjavi, z nekaj snega |
+  | cesta pozimi | bela, ponekod se ne loči od tal | druge svetlosti kot tla ob njej | siva od koles, s sledmi; ob njej iz tankega snega gleda suha trava |
+
+  - Barve so nežnejše od izmerjenih (posnetek iz vesolja meša travo, sence in kamenje), svetlost igre ostane. Letni čas berejo senčilniki te proge sami (`KTSE`); skupno barvanje v `js/render.js` je nespremenjeno.
+  - **Predpostavki brez vira:** koliko trave gleda iz snega in kako so razporejene lise ledu.
 - **Predpostavke brez vira:** siv betonski parapet (izbira uporabnika), smerniki in znaki (22 %, nevaren ovinek). **Nova cesta v gradnji** (OSM w286037493) med koncema ni narisana: ob cilju teče 61–80 m levo od ceste in se s kamere za avtom ne vidi (preizkušeno 23. 12. 2026 na devetih mestih med 3700 in 4640 m). **Domneva, samo zapisana:** globina kolotekov.
 
 ## Raziskava kraja (dodelava do ravni Pikes Peaka, 28. 11. 2026)

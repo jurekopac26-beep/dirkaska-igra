@@ -294,7 +294,7 @@
     const base = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
     m.onBeforeCompile = (sh, r) => { if (base) base(sh, r); ktSen(sh); sh.uniforms.uStr = { value: 0 }; sh.uniforms.uSd = { value: new THREE.Vector2(1, 0) }; sh.uniforms.uDt = { value: ktDetTex() };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGw; varying float vGd;').replace('#include <project_vertex>', '#include <project_vertex>\nvGw = (modelMatrix * vec4(transformed, 1.0)).xz; vGd = -mvPosition.z;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uDt;\n' + GRASS_GLSL).replace('#include <color_fragment>', [
+      sh.uniforms.uSe = KTSE; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uDt; uniform float uSe;\n' + GRASS_GLSL).replace('#include <color_fragment>', [
         '{ float nr = 1.0 - ' + (lo ? 'smoothstep(22.0, 50.0, vGd)' : 'smoothstep(35.0, 80.0, vGd / ' + KTDZ() + ')') + ', a = 0.5, a2 = 0.5, d0 = 0.5, b = 0.5, L = max(vColor.g, 0.01);',
         '  float q = (vColor.g - vColor.b) / L * 8.0 - 0.2, e = clamp(q, 0.0, 1.0), sh = smoothstep(0.05, 0.5, e), us = clamp(-q / 1.4, 0.0, 1.0), vk = smoothstep(0.3, 1.0, e) * 0.6; if (e > 0.0 || us > 0.0) b = gNoise(vGw * 1.1 + 7.3);',
         '  if (e > 0.0) { float c = 0.5; if (nr > 0.0) c = mix(0.5, gNoise(vGw * 4.7 + 41.7), nr); e = smoothstep(0.38, 0.72, e + (gNoise(vGw * 0.42 + 17.0) * 0.4 + b * 0.4 + c * 0.2 - 0.5) * 1.9 * smoothstep(0.0, 0.3, e) * (1.0 - 0.85 * smoothstep(1.0, 1.9, q))); }',   // (how much of it is verge: tongues of grass and of gravel, a metre or two long)
@@ -304,6 +304,8 @@
         '  gv = mix(gv, vec3(1.07, 1.04, 0.985) * L, smoothstep(0.6, 0.9, d0) * 0.2);',   // (dust)
         '  gv *= 1.0 - max(L - 0.98, 0.0) * 0.8 / L;',   // (the sunny sides of the ruts, which the gravel's relief, js/makadam-relief.js, draws up to 1.5 times as light: dry gravel in the sun, not burnt out to white; without the relief no gravel here is over 1.13)
         '  gv *= vec3(1.0) + max(0.93 - L, 0.0) * vec3(0.98, 0.93, 0.84) / L;',   // (and their shaded sides, which it draws down to half: dust and the light sky keep them grey-brown, not black)
+        '  if (uSe > 1.5) { gv = vec3(0.925, 0.918, 0.915) * mix(L, 0.95, 0.62) * (0.8 + 0.22 * a) * mix(vec3(1.0), vec3(0.93, 0.9, 0.85), smoothstep(0.55, 0.8, d0) * 0.7); ve = vec3(0.98, 1.01, 1.05) * mix(L, 1.0, 0.6); }',   // (winter: snow packed by the wheels, grit in it in streaks along the road; the verges white as the ground beside them)
+        '  else if (uSe > 0.5) ve = mix(vec3(dot(ve, vec3(0.3, 0.59, 0.11))), vec3(max(ve.r, ve.g), ve.g, ve.b * 1.05), 0.8);',   // (autumn: the verges' grass dry)
         '  diffuseColor.rgb *= mix(gv, ve, e) / max(vColor.rgb, vec3(0.01)); }', '#include <color_fragment>'].join('\n')); };   // (the shared line stays, and multiplies by the vertex colour itself: the game's own gravel, js/world-cesta.js, hangs on it)
     m.customProgramCacheKey = () => key + 'ktRoad' + (lo ? 'L' : '') + ktKey();
     return m;
@@ -314,11 +316,13 @@
   }
   // rain: the near detail ends at half the distance, on SREDNJA at a third (behind the rain it is not seen; told by the weak sun). ktKey: SREDNJA's own programs
   const KTDZ = () => '(dot(directionalLights[0].color, vec3(0.333)) < 0.75 ? ' + (LOD.tier === 1 ? '0.33' : '0.5') + ' : 1.0)', ktKey = () => LOD.tier === 1 ? 'S' : '';
+  // the season for the shaders: 0 summer, 1 autumn, 2 winter (js/render.js, seasonWorld, writes the world's seasonKey; ktSW: the world built last)
+  let ktSW = null; const KTSE = { get value() { const k = ktSW && ktSW.seasonKey; return k === 'winter' ? 2 : k === 'autumn' ? 1 : 0; } };
   function ktSen(sh) {   // the sun's shadow read at five places instead of seventeen (the game's own lighter filter, js/render.js), at two under a weak sun (rain), where it is faint, and not at all where the sun does not shine on the surface (with js/render-senca.js the dry hours keep its soft filter, only the weak sun takes the two)
     const a = '#if defined( SHADOWMAP_TYPE_PCF )', b = 'shadow = ( texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z ) * 2.0', c = THREE.ShaderChunk.shadowmap_pars_fragment; if (c.indexOf(a) < 0 || c.indexOf(b) < 0) return;
     sh.fragmentShader = sh.fragmentShader.replace('#include <shadowmap_pars_fragment>', () => c.replace(a, '#if 0').replace('if ( uShSoft > 0.0 ) s =', 'if (uShSoft > 0.0 && dot(directionalLights[0].color, vec3(0.333)) >= 0.75) s =').replace(b, 'if (dot(directionalLights[0].color, vec3(0.333)) < 0.75) shadow = 0.5 * (texture2DCompare(shadowMap, shadowCoord.xy + vec2(-lt.x, lt.y) * 0.7, shadowCoord.z) + texture2DCompare(shadowMap, shadowCoord.xy + vec2(lt.x, -lt.y) * 0.7, shadowCoord.z)); else ' + b))
       .replace('* getShadowMask();', '* (dot(reflectedLight.directDiffuse, vec3(1.0)) > 0.02 ? getShadowMask() : 1.0);'); }
-  function ktLeafLook(m, sh0, lo) {   // the crowns up close: clumps of needles or leaves with ragged edges, in light and shade, instead of smooth facets (measured in metres, alike on a tree and on a shrub), and the trees' branches: a twig with its shoots of needles, or a spray of leaves, cut out of each triangle.
+  function ktLeafLook(m, sh0, lo, ses) {   // the crowns up close: clumps of needles or leaves with ragged edges, in light and shade, instead of smooth facets (measured in metres, alike on a tree and on a shrub), and the trees' branches: a twig with its shoots of needles, or a spray of leaves, cut out of each triangle.
     // aEd: 0 at a clump's rim, 1 in its middle and on the trunk; on a branch how far along it (else -1), how far across, and its length (below 0: leaves). sh0: only the cuts, for the shadow (a depth material)
     const base = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
     m.onBeforeCompile = (sh, r) => { if (base) base(sh, r);
@@ -331,15 +335,19 @@
         '  if (vLk.y < 0.6) { float lo = 0.27; if (nr > 0.0) lo = mix(0.27, 0.3 * lN(vLp * vec3(6.0, 4.5, 6.0) + 3.0) + 0.3 * fi, nr); if (vLk.y < lo) return true; }',
         '  if (!br || tw > 0.5) return false; if (lf) return mix(0.5, fi, nr) < 0.36 + 0.3 * a / e;',
         '  return mix(0.5, abs(fract((vFr.x - a * 0.85) * l / 0.24 + wv * 1.5) - 0.5) * 2.0, nr) > 0.95 - 0.55 * a / e + (fi - 0.5) * 0.9; }'].join('\n');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', ['#include <common>', 'varying vec3 vLp; varying vec3 vLk; varying vec3 vFr;',
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', ['#include <common>', 'varying vec3 vLp; varying vec3 vLk; varying vec3 vFr;' + (ses ? ' uniform float uSe; uniform vec4 uZj; uniform vec4 uZz;' : ''),
         'float lH(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }',
         sh0 ? 'float lN(vec3 p) { return dot(abs(fract(p * 0.37 + p.yzx * 0.21) - 0.5), vec3(0.667)); }' :   // (in the shadow a plain folded pattern is enough: as ragged, at a tenth of the work)
         'float lN(vec3 p) { vec2 q = p.xz + p.y * vec2(0.71, -0.63), i = floor(q), f = q - i; f = f * f * (3.0 - 2.0 * f); vec3 e = vec3(1.0, 0.0, 0.5); return mix(mix(lH(i.xyx), lH((i + e.xy).xyx), f.x), mix(lH((i + e.yx).xyx), lH((i + e.xx).xyx), f.x), f.y); }', cut].join('\n'));
+      // (ses: the colour of the crown for a unit of its lightness in autumn and in winter, and how much of it: the larches turn gold, not red, and stand bare in winter; Sentinel-2, October and December to February 2022-2024)
+      if (ses) { sh.uniforms.uSe = KTSE; sh.uniforms.uZj = { value: new THREE.Vector4(...ses[0]) }; sh.uniforms.uZz = { value: new THREE.Vector4(...ses[1]) }; }
       if (!sh0) ktSen(sh); if (sh0) { sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', '{ float tw, fi; if (ktCut(1.0, tw, fi)) discard; }'); return; }
       sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', ['#include <color_fragment>', '{ float nr = 1.0 - ' + (lo ? 'smoothstep(20.0, 45.0, vLk.z)' : 'smoothstep(35.0, 80.0, vLk.z / ' + KTDZ() + ')') + ', tw, fi; if (ktCut(nr, tw, fi)) discard; else if (tw > 0.5) diffuseColor.rgb = vec3(0.34, 0.27, 0.2);',
-        '  else if (vLk.x > 0.0) { float n6 = 0.5; if (nr > 0.0) n6 = mix(0.5, lN(vLp * 6.0 + 7.0), nr); diffuseColor.rgb *= mix(1.0, (0.45 + 1.1 * (lN(vLp * 1.6) * 0.5 + n6 * 0.5 + (fi - 0.5) * 0.4 * nr)) * (0.82 + 0.26 * vLk.y), vLk.x); } }'].join('\n'))
+        '  else if (vLk.x > 0.0) { float n6 = 0.5; if (nr > 0.0) n6 = mix(0.5, lN(vLp * 6.0 + 7.0), nr); float n1 = lN(vLp * 1.6); diffuseColor.rgb *= mix(1.0, (0.45 + 1.1 * (n1 * 0.5 + n6 * 0.5 + (fi - 0.5) * 0.4 * nr)) * (0.82 + 0.26 * vLk.y), vLk.x);',
+        ses ? '    if (uSe > 0.5) { vec4 z = uSe > 1.5 ? uZz : uZj; vec3 q = mix(diffuseColor.rgb, z.rgb * dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)), z.a); if (uSe > 1.5) q = mix(q, vec3(0.84, 0.87, 0.92), 0.6 * smoothstep(0.42, 0.72, n1 * 0.7 + n6 * 0.3)); diffuseColor.rgb = mix(diffuseColor.rgb, q, vLk.x); }' : '',
+        '  } }'].join('\n'))
         .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(vec3(1.0), vec3(1.6, 1.62, 1.25), vLk.x);'); };   // (the last: light scattered through the crown, warmer than the sky's: its shaded side was nearly black)
-    m.customProgramCacheKey = () => key + (sh0 ? 'ktLeafS' : lo ? 'ktLeafL' : 'ktLeaf') + ktKey();
+    m.customProgramCacheKey = () => key + (ses ? 'Z' : '') + (sh0 ? 'ktLeafS' : lo ? 'ktLeafL' : 'ktLeaf') + ktKey();
     return m;
   }
   const ktRockGl = (fine, c) => [   // (ktRockLook's and ktFaceLook's pattern, laid on the colour c)
@@ -364,12 +372,21 @@
     '  vec2 a = abs(R * f), b = abs(R * (f + vec2(0.09, 0.02))); a.y *= 1.45; b.y *= 1.45;',
     '  float d = max(max(a.x, a.y), (a.x + a.y) * 0.74) / r, e = max(max(b.x, b.y), (b.x + b.y) * 0.74) / r, s = (1.0 - smoothstep(0.72, 1.08, d)) * on;',
     '  return vec4(s, clamp(f.x / r, -1.0, 1.0), (1.0 - smoothstep(0.7, 1.2, e)) * on * (1.0 - s), k); }'].join('\n');
+  function ktIce(m) {   // the frozen river: snow with patches of bare bluish ice
+    m.onBeforeCompile = (sh) => { ktSen(sh); sh.uniforms.uNz = { value: ktNzTex() };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGw;').replace('#include <project_vertex>', '#include <project_vertex>\nvGw = (modelMatrix * vec4(transformed, 1.0)).xz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vGw; uniform sampler2D uNz;').replace('#include <color_fragment>', '#include <color_fragment>\n{ float a = texture2D(uNz, vGw * 0.0041).r * 0.65 + texture2D(uNz, vGw * 0.023).b * 0.35; diffuseColor.rgb = mix(vec3(0.6, 0.7, 0.78), vec3(0.9, 0.93, 0.97), smoothstep(0.36, 0.56, a)); }'); };
+    m.customProgramCacheKey = () => 'ktIce' + ktKey();
+    return m;
+  }
   function ktGrassLook(m, wt) {   // (wt: how much the rain darkens it, shared by all the open ground, see dyn.wet below; the verge's own colour does it itself)
     const lo = LOD.tier === 0, base = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
-    m.onBeforeCompile = (sh, r) => { if (base) base(sh, r); ktSen(sh); sh.uniforms.uStr = { value: 0 }; sh.uniforms.uSd = { value: new THREE.Vector2(1, 0) }; sh.uniforms.uWt = wt || { value: 1 }; sh.uniforms.uDt = { value: ktDetTex() }; sh.uniforms.uNz = { value: ktNzTex() };
+    m.onBeforeCompile = (sh, r) => { if (base) base(sh, r); ktSen(sh); sh.uniforms.uStr = { value: 0 }; sh.uniforms.uSd = { value: new THREE.Vector2(1, 0) }; sh.uniforms.uWt = wt || { value: 1 }; sh.uniforms.uDt = { value: ktDetTex() }; sh.uniforms.uNz = { value: ktNzTex() }; sh.uniforms.uSe = KTSE;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGw; varying float vGd; varying float vGu;').replace('#include <project_vertex>', '#include <project_vertex>\nvGw = (modelMatrix * vec4(transformed, 1.0)).xz; vGd = -mvPosition.z; vGu = normal.y;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGu; uniform float uWt; uniform sampler2D uDt; uniform sampler2D uNz;\n' + GRASS_GLSL + '\n' + KTKAM).replace('#include <color_fragment>', '#include <color_fragment>\n' + [
-        '{ vec3 z1 = texture2D(uNz, vGw * 0.00266).rgb; float gg = clamp((min(vColor.r, vColor.g) - vColor.b - 0.05) * 8.0, 0.0, 1.0);',   // (grass: yellow to green)
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGu; uniform float uWt; uniform float uSe; uniform sampler2D uDt; uniform sampler2D uNz;\n' + GRASS_GLSL + '\n' + KTKAM).replace('#include <color_fragment>', '#include <color_fragment>\n' + [
+        // (autumn: the slopes' bushes and grass, which js/render.js, seasonWorld, paints red here and there, golden brown)
+        'if (uSe > 0.5 && uSe < 1.5) { vec3 c = diffuseColor.rgb; float L = dot(c, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(c * vec3(1.02, 0.99, 0.98), vec3(1.0, 1.0, 0.86) * L, smoothstep(1.07, 1.19, vColor.r / max(vColor.g, 0.01))); }',
+        '{ vec3 z1 = texture2D(uNz, vGw * 0.00266).rgb; float gg = clamp((min(vColor.r + 0.1, vColor.g) - vColor.b - 0.05) * 8.0, 0.0, 1.0);',   // (grass: yellow to green)
         '  if (gg > 0.0) { vec3 gc = diffuseColor.rgb; vec2 z0 = texture2D(uNz, vGw * 0.0006 + 0.31).gb; float n1 = z0.x * 0.7 + z1.b * 0.3, n2 = z0.y, nr = 1.0 - ' + (lo ? 'smoothstep(25.0, 60.0, vGd)' : 'smoothstep(40.0, 90.0, vGd / ' + KTDZ() + ')') + ';',
         '    gc *= mix(1.0, 0.85 + 0.2 * n1, gg); gc = mix(gc, gc * vec3(1.08, 1.03, 0.82), gg * smoothstep(0.62, 0.95, n2) * 0.5);',
         '    float ba = smoothstep(0.56, 0.74, z1.r);',   // (bare gritty places between the grass, without an outline)
@@ -379,7 +396,9 @@
         '  float bg = (1.0 - gg) * smoothstep(0.8, 0.95, vGu) * (1.0 - ' + (lo ? 'smoothstep(22.0, 50.0, vGd)' : 'smoothstep(32.0, 65.0, vGd / ' + KTDZ() + ')') + ');',   // (flat bare ground up close: small dry tufts and broken stones between the grit, both lit from the same side as the tussocks)
         '  if (bg > 0.0) { vec3 bc = diffuseColor.rgb; float L = dot(bc, vec3(0.3, 0.59, 0.11)), pa = z1.g; float t = texture2D(uDt, vGw * 0.25).g - 0.5; vec4 s = ktKam(vGw * 1.5, 0.95 - 0.65 * pa);',
         '    bc = mix(bc, vec3(1.04, 0.99, 0.8) * L * 0.94, smoothstep(0.02, 0.2, t) * smoothstep(0.3, 0.75, pa) * 0.7); bc *= 1.0 + t * 0.8 * (1.0 - s.x);',
-        '    bc *= 1.0 - 0.34 * s.z; bc = mix(bc, vec3(1.05, 1.03, 1.0) * L * (0.92 + 0.34 * s.w + 0.16 * s.y), s.x * 0.85); diffuseColor.rgb = mix(diffuseColor.rgb, bc, bg); } }', 'diffuseColor.rgb *= uWt;'].join('\n')); };
+        '    bc *= 1.0 - 0.34 * s.z; bc = mix(bc, vec3(1.05, 1.03, 1.0) * L * (0.92 + 0.34 * s.w + 0.16 * s.y), s.x * 0.85); diffuseColor.rgb = mix(diffuseColor.rgb, bc, bg); }',
+        // (winter: thin snow on the steppe, the dry grass standing out of it in patches, tuft by tuft: darker than the packed snow of the road, as Sentinel-2 has it, January and February 2022-2024)
+        '  if (uSe > 1.5) diffuseColor.rgb = mix(diffuseColor.rgb * 0.9, vec3(0.56, 0.5, 0.39), smoothstep(0.8, 0.95, vGu) * smoothstep(0.42, 0.66, z1.r) * clamp(0.32 + (texture2D(uDt, vGw * 0.25).g - 0.5) * 1.7 * (1.0 - smoothstep(30.0, 80.0, vGd)), 0.0, 0.8)); }', 'diffuseColor.rgb *= uWt;'].join('\n')); };
     m.customProgramCacheKey = () => key + 'ktGrass' + (lo ? 'L' : '') + ktKey();
     return m;
   }
@@ -463,14 +482,15 @@
     return d + (1 - u) * (c - d) + (1 - v) * (b - d);
   }
   function ktSlope(x, z) { const a = ktGround(x - 2.5, z), b = ktGround(x + 2.5, z), c = ktGround(x, z - 2.5), d = ktGround(x, z + 2.5); return Math.hypot(b - a, d - c) / 5; }
-  function ktCol(x, z, h, ny, dd) {   // ground colour (times the grey grit map): the dry steppe grass of the sunny slopes, golden olive with greener patches (most of them
-    // down on the valley floor), the darker olive of the shrub slopes, needles and moss under the larches, trampled grass in the camps, brown-grey
+  function ktCol(x, z, h, ny, dd) {   // ground colour (times the grey grit map): the dry steppe grass of the sunny slopes, greener with the altitude, with greener patches, the darker olive of the shrub slopes, needles and moss under the larches, trampled grass in the camps, brown-grey
     // rock on the cliffs and every steep face, the river's pale gravel bars, a trodden verge
     const P = KT, m = P.n3(x, z), q = P.n4(x, z), A = h + P.D.base, low = sstep(820, 700, A);
     let fo = ktLCf(x, z, 1), sh = ktLCf(x, z, 2); const cp = ktLCf(x, z, 3), rk = ktLCf(x, z, 4), wa = ktLCf(x, z, 5), Q = KTR;
     if (Q && fo > 0) { const k = ktKf(x, z); sh += fo * (1 - k); fo *= k; }   // (Realizem G: def.lc's forest that the measurement does not have by the road: the ground of the shrub steppe)
     let r = 0.665 + (m - 0.5) * 0.12 + (q - 0.5) * 0.08, g = 0.61 + (m - 0.5) * 0.1 + (q - 0.5) * 0.06, b = 0.465 + (m - 0.5) * 0.07;
-    const gr = Math.max(sstep(0.48, 0.78, P.n2(x, z)) * 0.45, low * 0.75); r = lerp(r, 0.5, gr); g = lerp(g, 0.545, gr); b = lerp(b, 0.36, gr);
+    // by altitude, as Sentinel-2 has the ground 20-80 m from the road (June to August 2022-2024): the plateau dark green, the slopes of the descent dull grey-green, the valley floor sandy
+    const pl = sstep(1040, 1190, A), po = 1 - low; r += -0.155 * pl - 0.05 * (1 - pl) * po - 0.01 * low; g += -0.045 * pl; b += -0.075 * pl - 0.01 * (1 - pl) * po + 0.02 * low;
+    const gr = sstep(0.48, 0.78, P.n2(x, z)) * (0.45 - 0.2 * low); r = lerp(r, 0.5 - 0.04 * pl, gr); g = lerp(g, 0.545, gr); b = lerp(b, 0.36, gr);
     r = lerp(r, 0.52 + m * 0.06, sh * 0.4); g = lerp(g, 0.51 + m * 0.05, sh * 0.4); b = lerp(b, 0.38, sh * 0.4);
     const ms = sstep(0.5, 0.78, P.n7(x * 1.7 + 90, z * 1.7)) * 0.6; r = lerp(r, lerp(0.42, 0.26, ms) + m * 0.06, fo); g = lerp(g, lerp(0.38, 0.34, ms) + m * 0.05, fo); b = lerp(b, lerp(0.22, 0.18, ms), fo);
     r = lerp(r, 0.62, cp * 0.45); g = lerp(g, 0.58, cp * 0.45); b = lerp(b, 0.47, cp * 0.45);
@@ -718,7 +738,7 @@
     '  float f1 = 1.0 - smoothstep(420.0, 950.0, dz), f2 = 1.0 - smoothstep(260.0, 560.0, dz), g1 = 0.0, g2 = 0.0; if (f1 > 0.0) g1 = (gNoise(p * 0.47 + 21.0) - 0.5) * f1; if (f2 > 0.0) g2 = (gNoise(p * 1.35 + 9.0) - 0.5) * f2;',
     // the open slopes: lighter and darker ground, small humps lit from the sun's side, shrubs; upright cracks in the rock; the scree in streaks down the slope, stones and a few shrubs in it
     '  c *= vec3(1.05, 0.985, 0.985) * (0.84 + 0.2 * big + 0.16 * mid) * (1.0 + (uVd > 0.5 ? 0.0 : (gNoise(p * 0.11 + 5.0) - gNoise((p + lh * 3.0) * 0.11 + 5.0)) * mix(0.55, 0.32, fa)) + g1 * 0.42 + g2 * 0.4);',
-    '  if (fa < 1.0) c = mix(c, vec3(0.33, 0.35, 0.21) * (0.8 + 0.4 * mid), 0.62 * smoothstep(0.62, 0.74, gNoise(p * 0.27 + 11.0) + g1 * 0.2) * (1.0 - fa) * (1.0 - 0.75 * sc));',
+    '  if (fa < 1.0) c = mix(c, vec3(0.33, 0.35, 0.21) * vec3(1.0 + 0.28 * uVa, 1.0, 1.0) * (0.8 + 0.4 * mid), 0.62 * smoothstep(0.62, 0.74, gNoise(p * 0.27 + 11.0) + g1 * 0.2) * (1.0 - fa) * (1.0 - 0.75 * sc));',
     '  float kl = vVs * smoothstep(0.3, 0.5, vVs + w2.y * 0.5 + w1.x * 0.3), ro = max(smoothstep(0.25, 0.65, vVz.y + w1.y * 0.6), kl); c = mix(c, vec3(0.5, 0.49, 0.47) * (0.86 + 0.28 * mid), kl * 0.8); if (ro > 0.0) { float r2 = 0.0; if (f1 > 0.0) r2 = 0.3 * f1 * smoothstep(0.5, 0.7, gNoise(vec2(u * 0.62 + w2.x, vVp.y * 0.13))); c *= 1.0 - ro * (0.34 * smoothstep(0.5, 0.72, gNoise(vec2(u * 0.2 + w2.y * 0.9, vVp.y * 0.05 + p.x * 0.01))) + r2); }',
     // (where the bare ground is flat (the valley floor): no streaks, soft patches of dry plants between the stones, as ktCol colours the near ground)
     '  float fl = smoothstep(0.92, 0.98, n.y), sg = 1.0 - 0.6 * fl;',
@@ -734,11 +754,14 @@
     '      float t = clamp(-dot(f, rh), 0.0, st), r; f += rh * t; hh -= 2.1 * t / st; float y = lo * fract(hh * 0.66 + b); r = (1.7 + 1.9 * e) * (1.0 - hh / H) * (1.0 + lo * 0.15 - 0.55 * y); float al = clamp((r - length(f)) / pw, 0.0, 1.0) * (1.0 - ac); if (al <= 0.0) continue;',
     '      tc += al * tl * mix(vec3(0.12, 0.15, 0.085), vec3(0.42, 0.46, 0.225), clamp(0.18 + 0.42 * dot(f / r, lh) + 0.5 * hh / H, 0.0, 1.0)) * (0.78 + 0.44 * b) * (1.0 + lo * 0.15 - 0.5 * y); ac += al; if (ac > 0.96) break; } tb *= 1.0 - ac; }',
     '  tc += tb; if (uVs > 0.0) { tc = mix(tc, vec3(0.62, 0.66, 0.7), 0.3 * wd * smoothstep(0.35, 0.75, mid)); mc = mix(mc, vec3(0.62, 0.66, 0.7), 0.42); }',
+    // (autumn: the larches gold; winter: they are bare, grey-brown)
+    '  if (uVa + uVs > 0.0) { vec3 zt = uVs > 0.0 ? vec3(1.1, 0.96, 0.95) : vec3(1.42, 1.02, 1.0); tc *= mix(vec3(1.0), zt, wd); mc *= zt; }',
     '  c = mix(tc, mix(c, mc, wd), fa);',
     // the road (level: lit as flat ground, not as the slope it is cut into) and the river's pale margin (with a little green in the picture); the water: darker in the deep, paler where it runs over the shallows, the sky in it at a low look
     '  c = mix(c, mix(vec3(0.577, 0.547, 0.495) * (sI * max(l.y, 0.0) + hI) / (sI * max(gd, 0.0) + hI), vec3(0.68, 0.66, 0.61), smoothstep(0.04, 0.12, m0.g)) * (1.0 + g1 * 0.3 + g2 * 0.4), smoothstep(0.16, 0.4, m0.b));',
     '  float wa = smoothstep(0.35, 0.62, m0.g); if (wa > 0.0) { float ru = gNoise(vec2(u * 0.05, dot(p, vec2(-0.571, 0.821)) * 0.22) + w1 * 2.0);',
-    '  vec3 wc = mix(mix(vec3(0.19, 0.38, 0.365), vec3(0.4, 0.55, 0.5), smoothstep(0.35, 0.95, ru + g1 * 0.5) + 0.35 * (1.0 - smoothstep(0.62, 0.95, m0.g))), vec3(0.74, 0.79, 0.76), (0.2 + 0.4 * smoothstep(0.45, 0.7, big)) * smoothstep(0.7, 0.86, ru + g1 * 0.35 + g2 * 0.3)); float po = smoothstep(-556.0, -549.0, vVp.y); wc = mix(wc, vec3(0.86, 0.89, 0.9) * (0.7 + 0.45 * mid), po * smoothstep(0.999, 0.93, n.y) * (0.55 + 0.45 * smoothstep(0.35, 0.6, ru)));',   // (Karasu, above the river: white where it runs steeply)
+    '  vec3 wc = mix(mix(vec3(0.235, 0.285, 0.235), vec3(0.36, 0.415, 0.35), smoothstep(0.35, 0.95, ru + g1 * 0.5) + 0.35 * (1.0 - smoothstep(0.62, 0.95, m0.g))), vec3(0.72, 0.76, 0.72), (0.14 + 0.34 * smoothstep(0.45, 0.7, big)) * smoothstep(0.7, 0.86, ru + g1 * 0.35 + g2 * 0.3)); float po = smoothstep(-556.0, -549.0, vVp.y); wc = mix(wc, vec3(0.86, 0.89, 0.9) * (0.7 + 0.45 * mid), po * smoothstep(0.999, 0.93, n.y) * (0.55 + 0.45 * smoothstep(0.35, 0.6, ru)));',   // (Karasu, above the river: white where it runs steeply)
+    '  if (uVs > 0.0) wc = mix(vec3(0.6, 0.7, 0.78), vec3(0.84, 0.87, 0.92), smoothstep(0.3, 0.55, big * 0.6 + ru * 0.2 + g1 * 0.2));',   // (winter: the river under ice and snow, Sentinel-2, December to February 2022-2024)
     '  c = mix(c, mix(wc, uVh, pow(1.0 - max(-rd.y, 0.0), 5.0)) * (1.0 - smoothstep(-546.0, -535.0, vVp.y)), wa); }',
     // the shadows of the clouds, a few hundred metres across, drifting with the near ones (js/world.js, which darkens only the near materials)
   '  if (uCo.z > 0.0) { vec2 cq = p / 440.0 - uCo.xy * 0.25; float cn = kN(cq, 16.0) * 0.7 + kN(cq * 2.0 + 5.0, 32.0) * 0.3; c *= 1.0 - uCo.z * smoothstep(0.5, 0.62, cn); } diffuseColor.rgb = c; }'].join('\n');
@@ -775,14 +798,14 @@
     g.strokeStyle = '#0f0'; g.lineJoin = g.lineCap = 'round'; for (const [a, b] of [[KTPO, 5], [KTSL, 9]]) { g.lineWidth = b; g.beginPath(); for (let k = 0; k < a.length; k += 2) g.lineTo(a[k], a[k + 1]); g.stroke(); } g.lineWidth = 9;   // (Karasu, wider where it falls)
     g.strokeStyle = '#00f'; g.beginPath(); for (let i = 0; i < T.N; i += 2) g.lineTo(T.px[i], T.pz[i]); g.stroke();
     const tx = new THREE.CanvasTexture(c2); tx.flipY = false; tx.anisotropy = 4; out.ownTex.push(tx);
-    const U = { uVm: { value: tx }, uVb: { value: new THREE.Vector4(KTV.x0, KTV.z0, 1 / KTV.w, 1 / KTV.h) }, uVr: { value: new THREE.Vector2(230, 260) }, uVh: { value: new THREE.Color() }, uVk: { value: new THREE.Vector2(0.2, 0.2) }, uVc: { value: new THREE.Vector3() }, uCo: { value: new THREE.Vector3() }, uVs: { value: 0 }, uVd: { value: 0 } };
+    const U = { uVm: { value: tx }, uVb: { value: new THREE.Vector4(KTV.x0, KTV.z0, 1 / KTV.w, 1 / KTV.h) }, uVr: { value: new THREE.Vector2(230, 260) }, uVh: { value: new THREE.Color() }, uVk: { value: new THREE.Vector2(0.2, 0.2) }, uVc: { value: new THREE.Vector3() }, uCo: { value: new THREE.Vector3() }, uVs: { value: 0 }, uVa: { value: 0 }, uVd: { value: 0 } };
     const m = new THREE.MeshLambertMaterial({ vertexColors: true, fog: false });
     m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U, { uStr: { value: 0 }, uSd: { value: new THREE.Vector2(1, 0) } });
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aSt; attribute float aKl; varying float vVs; varying vec3 vVp; varying vec3 vVn; varying vec2 vVz; uniform vec2 uVr;').replace('#include <project_vertex>', [
         'vVp = transformed; vVn = normal; vVs = aKl; transformed.y -= 15.0 * (1.0 - smoothstep(110.0, 225.0, length((modelViewMatrix * vec4(transformed, 1.0)).xyz)));',   // (under the near ground, so that its coarse edges never look over it)
         '#include <project_vertex>', 'vVz = vec2(-mvPosition.z, aSt);',   // (and its depth past the near world, inside the camera's far plane)
         '{ float zv = uVr.x + (uVr.y - uVr.x) * (1.0 - exp(-max(length(mvPosition.xyz) - 150.0, 0.0) / 2500.0)); gl_Position.z = (mvPosition.z < -1.0 ? projectionMatrix[3][2] / zv - projectionMatrix[2][2] : 0.999) * gl_Position.w; }'].join('\n'));
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vVp; varying vec3 vVn; varying vec2 vVz; varying float vVs; uniform vec3 uCo; uniform float uVs; uniform float uVd; uniform vec2 uVr; uniform vec2 uVk; uniform vec3 uVh; uniform vec3 uVc; uniform vec4 uVb; uniform sampler2D uVm;\n' + GRASS_GLSL + '\n' + KTV_OBL)
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vVp; varying vec3 vVn; varying vec2 vVz; varying float vVs; uniform vec3 uCo; uniform float uVs; uniform float uVa; uniform float uVd; uniform vec2 uVr; uniform vec2 uVk; uniform vec3 uVh; uniform vec3 uVc; uniform vec4 uVb; uniform sampler2D uVm;\n' + GRASS_GLSL + '\n' + KTV_OBL)
         .replace('#include <color_fragment>', '#include <color_fragment>\n' + (lo ? ktvNizka(KTV_GLSL) : KTV_GLSL)).replace('#include <fog_fragment>', ['gl_FragColor.rgb = mix(gl_FragColor.rgb, uVh, uVk.x + (1.0 - uVk.x) * uVk.y * (1.0 - exp(-max(vVz.x - uVr.x, 0.0) / 1500.0)));',
           // rain: the low cloud reaches down the walls (Yailyu, the nearest weather station, in rain, May to September 2021-2024: overcast, its base at 1280 m, in a quarter of the reports at 930 m or lower)
           '  if (uVd > 0.0) { vec2 mq = vVp.xz / 550.0 - uCo.xy * 0.2 + vec2(vVp.y * 0.0012, 0.0); float mn = kN(mq, 64.0) * 0.68 + kN(mq * 3.0 + 9.0, 64.0) * 0.32, mb = mix(-420.0, 60.0, smoothstep(0.28, 0.66, mn)); gl_FragColor.rgb = mix(gl_FragColor.rgb, uVh * 1.04, uVd * 0.88 * smoothstep(mb - 70.0, mb + 90.0, vVp.y)); }'].join('\n')); };
@@ -794,7 +817,7 @@
       const W = out.dyn.wet && out.dyn.wet.ground, zt = cam.far - 28, n0 = f.near, f0 = f.far, F = f0 * (1 + 2 * clamp((f0 / (cam.far - 40) - 0.55) / 0.45, 0, 1)), t = clamp((zt - n0) / (F - n0), 0, 1);
       U.uVr.value.set(zt, cam.far - 6); U.uVh.value.copy(f.color); U.uVk.value.set(t * t * (3 - 2 * t), W ? 0.22 + 1.5 * (1 - W.color.r) : 0.22); U.uVc.value.setFromMatrixPosition(cam.matrixWorld); if (W) m.color.copy(W.color);
       const C = out.dyn.clouds, R = out.asphaltMat, dz = W ? clamp((1 - W.color.r) * 4, 0, 1) : 0; if (C) U.uCo.value.set(C.O.value.x, C.O.value.y, C.K.value * 2);
-      U.uVs.value = R && R.userData.snowMap && R.map === R.userData.snowMap ? 1 : 0; U.uVd.value = U.uVs.value ? 0 : dz;   // (winter: the road's picture is the snow's, js/render.js, seasonWorld)
+      U.uVa.value = KTSE.value === 1 ? 1 : 0; U.uVs.value = R && R.userData.snowMap && R.map === R.userData.snowMap ? 1 : 0; U.uVd.value = U.uVs.value ? 0 : dz;   // (winter: the road's picture is the snow's, js/render.js, seasonWorld)
       const post = sc.onAfterRender; if (post.ktV) return; f.far = F;
       const back = sc.onAfterRender = function () { f.near = n0; f.far = f0; sc.onAfterRender = post; return post.apply(this, arguments); }; back.ktV = true; };
     v.upd = (V2, cam) => { M.visible = !!cam; };
@@ -971,11 +994,11 @@
         }
         out.skala = nSk;   // (the rock's facets: docs/proge/katu.md)
       }
-      // the Chulyshman: a 5 m grid at its sloping level wherever the ground lies below it, its milky green-blue glacier water: pale over the gravel
-      // of the shallows, deeper turquoise in the stream, the sky mirrored in patches; the shore band with its foam along the banks
+      // the Chulyshman: a 5 m grid at its sloping level wherever the ground lies below it, its dull grey-green water (Sentinel-2, clear summer days 2022-2024): pale over the gravel
+      // of the shallows, darker in the stream, the sky mirrored in patches; the shore band with its foam along the banks
       if (P.riv.length) {
         const WO = { len: 1.3, amp: 1.1, refl: 0.4, land: 0.5, shal: 0.45, lap: 0.6, surf: 0 }, wMat = waterMat(tex, Object.assign({ vc: true }, WO));
-        const deep = [0.2, 0.46, 0.46], shal = [0.46, 0.6, 0.55], sky = [0.5, 0.64, 0.7], cs = 5, near = (x, z) => ktDist(x, z) < 470;
+        const deep = [0.24, 0.33, 0.27], shal = [0.44, 0.5, 0.42], sky = [0.42, 0.5, 0.49], cs = 5, near = (x, z) => ktDist(x, z) < 470;
         const g = new GB(true), uv = (q) => [q[0] / 14, -q[2] / 14], cc = new Map();
         const wc = (x, z) => { const k = Math.round(x) * 100003 + Math.round(z); let c = cc.get(k); if (c) return c; const e = ktRiv(x, z), ks = 0.4 * sstep(0.55, 0.8, P.n2(x * 2.2, z * 2.2)); c = [0, 1, 2].map(q => lerp(lerp(shal[q], deep[q], sstep(3, 14, e)), sky[q], ks)); cc.set(k, c); return c; };
         for (const r of P.riv) {
@@ -989,6 +1012,9 @@
           }
         }
         if (!g.empty) { const m = new THREE.Mesh(g.geometry(), wMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); out.dyn.water = tex.water;
+          // winter: ice under snow in place of the water (Sentinel-2: from December to March), drawn only then
+          const ice = new THREE.Mesh(m.geometry, ktIce(new THREE.MeshLambertMaterial({ color: 0xffffff }))); ice.position.y = 0.09; ice.receiveShadow = true; ice.matrixAutoUpdate = false; ice.updateMatrix(); root.add(ice);
+          Object.defineProperty(ice, 'visible', { get: () => KTSE.value === 2, set() {} }); Object.defineProperty(m, 'visible', { get: () => KTSE.value !== 2, set() {} });
           // the shore band along the banks (the foam lapping, the paler shallows): the waterline of the ground against the sloping water (the ground's
           // height above the water's there; dry far from the banks and outside the corridor), the band then laid at the water's own level
           const G = P.G, rel = (i, j) => { const x = G.x0 + i * KTC, z = G.z0 + j * KTC; return !near(x, z) || ktRiv(x, z) < -12 ? 10 : ktGH(i, j) - ktLevel(x, z); }, bands = [];
@@ -1119,6 +1145,7 @@
         const n0 = gu.P.length / 3; SB.emit(c0, c0 + 60, gu, gu, new GB()); zlij(gu, n0);   // (the side roads whose junctions are in this chunk: gravel, as the road)
         if (SL) SL.tla(gv, vp, c0, Math.min(c0 + 60, N - 1));
         addM(gr, rMat); addM(gu, rMat); addM(gv, gMat);
+        for (const m of root.children) if (m.material === rMat && m.geometry.attributes.color) m.geometry.attributes.color.noSeason = true;   // (ktRoadLook paints the road's seasons)
       }
       // a white line of lime across the road at the start and at the flying finish, a thinner one at each checkpoint
       const gl = new GB(), wht = [0.96, 0.96, 0.94];
@@ -1406,9 +1433,11 @@
 
     /* ---- the woods (instanced per 96 m chunk): larch and stone pine on the plateau and the shady slopes, birches at the edges, poplars and willows down by
        the river; shrubs dotted over the steppe slopes, junipers on the rocks; lone larches out on the steppe, lone stone pines on the steppe and the rock at the plateau edge. Right up to the ditch, thinner farther out ---- */
-    const tMatT = ktLeafLook(ktSway(ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), cut), WIND), false, LOD.tier === 0);   // (the crowns sway in the wind)
+    ktSW = out;
+    const tM = (ses) => ktLeafLook(ktSway(ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), cut), WIND), false, LOD.tier === 0, ses),   // (the crowns sway in the wind)
+      tMats = [tM([[1.5, 1.13, 0.52, 0.92], [1.12, 1.0, 0.9, 0.85]]), tM([[1, 1, 1, 0], [1, 1, 1, 0]]), tM([[0.98, 0.86, 0.58, 0.85], [1.2, 1.0, 0.8, 0.85]])], tMk = [0, 1, 0, 0, 2, 1];   // (larch, birch, poplar; stone pine and juniper, green all year; the shrubs)
     class KtChunks extends IChunks {}   // own class: the shared vegetation swaps only plain IChunks for its species shapes, which lack the drawn branches' edges (`aEd`) that the leaf cut and the shadows need
-    const tk = [0, 1, 2, 3, 4, 5, 0, 1, 2, 3].map((k, q) => new KtChunks(ktTreeGeo(k, q > 5), tMatT, q > 5 ? 128 : 96));   // (the last four: the trees farther from the road, never seen up close: half the branches, each broader)
+    const tk = [0, 1, 2, 3, 4, 5, 0, 1, 2, 3].map((k, q) => new KtChunks(ktTreeGeo(k, q > 5), tMats[tMk[k]], q > 5 ? 128 : 96));   // (the last four: the trees farther from the road, never seen up close: half the branches, each broader)
     let nTrees = 0; const grmi = [];   // (grmi: the shrubs near the road, [x, z, radius]: dry grass and stones at their feet below)
     {
       const G = P.G, Lt = KTC * KTT, maxT = Math.round(90000 * dens), RT = rng(7841), SP = 5.2 / Math.sqrt(dens);   // (the cap is only a safety net)
@@ -1456,8 +1485,8 @@
     }
     if (out.marks.ribbons) { const [x, z] = out.marks.ribbons; tk[0].add(x, ktGround(x, z) - 0.15, z, 1, 7.6, 13, [1, 1, 1], true); nTrees++; }   // (the larch with the ribbons at the top; true: kept whatever the thinning near the road)
     const lt = KTR ? World.rastje.listje(def, tk.slice(0, 4)) : null;   // (Realizem G: the trees' foliage in the measured hue; the caragana and the juniper keep theirs: WorldCover has no shrub cells here)
-    const n0 = root.children.length; for (const t of tk) t.addTo(root, true);
-    const dmT = ktLeafLook(ktSway(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), WIND), true); for (const m of root.children.slice(n0)) if (m.material === tMatT) m.customDepthMaterial = dmT;   // (their shadows with the same gaps)
+    const n0 = root.children.length; for (const t of tk) { t.base.attributes.color.noSeason = true; t.addTo(root, true); }   // (their seasons: ktLeafLook)
+    const dmT = ktLeafLook(ktSway(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), WIND), true); for (const m of root.children.slice(n0)) if (tMats.includes(m.material)) { m.customDepthMaterial = dmT; if (m.instanceColor) m.instanceColor.noSeason = true; }   // (their shadows with the same gaps)
 
     /* ---- the rock: crags along the cliffs (OpenStreetMap) and where the slope is steep beside the road, boulders fallen onto the verges; clumps of the
        steppe's feather grass and its flowers on the shoulders ---- */
