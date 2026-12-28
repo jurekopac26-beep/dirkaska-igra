@@ -315,8 +315,12 @@
     float izA = abs( vIzN.x ) > abs( vIzN.z ) ? vIzP.z : vIzP.x;
     vec3 izR = texture2D( uIzQ, vec2( izA * 0.021, vIzP.y * 0.09 ) ).rgb, izU = texture2D( uIzR, vec2( izA * 0.16 + izR.b * 0.4, vIzP.y * 0.2 + izA * 0.031 + ( izR.r - 0.5 ) * 0.35 ) ).rgb;   // (the rock's own beds, joints and cracks: rockTex, the picture of the blocks; bent, and bare only in places: between them earth and small rubble)
     izU = mix( vec3( 0.6, 0.575, 0.53 ) * ( 0.72 + 0.6 * izT.r ), izU, 0.2 + 0.8 * smoothstep( 0.44, 0.6, izR.b ) );
-    float izD = 1.0 - smoothstep( 0.3, 1.8, vLightFront.g );   // (turned away from the sun: pale rock gets its light back from the road and the slope over against it)
-    vec3 izL = mix( vec3( 0.62, 0.585, 0.515 ), vec3( 0.8, 0.75, 0.655 ), smoothstep( 0.36, 0.64, izR.r ) ) * ( 0.22 + 0.98 * izU );
+    float izO = 0.0;   // (how sunny: 1 on a dry day, 0 in rain and at night)
+    #if NUM_DIR_LIGHTS > 0
+    izO = smoothstep( 0.3, 1.0, directionalLights[ 0 ].color.g );
+    #endif
+    float izD = izO * ( 1.0 - smoothstep( 0.3, 1.8, vLightFront.g ) );   // (turned away from the sun: pale rock gets its light back from the road and the slope over against it)
+    vec3 izL = mix( vec3( 0.62, 0.585, 0.515 ), vec3( 0.8, 0.75, 0.655 ), smoothstep( 0.36, 0.64, izR.r ) ) * ( 0.22 + 0.98 * izU ) * ( 1.0 - 0.42 * ( 1.0 - izO ) * smoothstep( 0.7, 1.6, vIndirectFront.g ) );   // (wet rock is darker)
     izC = mix( izC, izL, izS * mix( 0.92, 0.5, izG ) * ( 1.0 - 0.75 * smoothstep( 0.48, 0.6, izR.g + 0.25 * ( izT.r - 0.47 ) ) ) ) * ( 1.0 + 0.75 * izD * izS );   // (grass on its ledges)
     }
     diffuseColor.rgb = mix( diffuseColor.rgb, izC, izK );
