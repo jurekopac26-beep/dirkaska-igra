@@ -14,6 +14,7 @@ try {
   T.check('the data has the height of the wall\'s outer face (OSM: 11 m)', r.tall.length === 1 && r.tall[0] === 11, JSON.stringify(r.tall));
   T.check('the wall stands, the low side longer than the high one', r.st.wall > 800 && r.st.wallHigh < r.st.wall / 2, `${r.st.wall} m, high ${r.st.wallHigh} m`);
   T.check('the high side: the 128 m face and 1430-1576 m, less the steps at the ends (200-290 m)', r.st.wallHigh >= 200 && r.st.wallHigh <= 290, `${r.st.wallHigh} m`);
+  T.check('the round speed signs and OSM\'s guideposts stand', r.st.znaki === 3 && r.st.kazipoti >= 4 && r.st.kazipoti <= 9, `${r.st.znaki} signs, ${r.st.kazipoti} guideposts`);
   T.check('the park\'s shelters stand, no more than the data has', r.st.shelters >= 3 && r.st.shelters <= r.k11, `${r.st.shelters} of ${r.k11}`);
   T.check('the pavements by the city street lie on the ground (OSM sidewalks, 2650-2708 m right)', r.walks === 2 && r.st.walks >= 20 && r.st.walks <= 80, `${r.walks} ways, ${r.st.walks} quads`);
   T.check('the four level platforms by the tower stand (OSM outlines, 1569-1650 m right)', !!r.r15 && r.r15.n === 4 && r.r15.wall > 2 && r.r15.wall < 20, JSON.stringify(r.r15));

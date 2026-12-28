@@ -753,10 +753,14 @@
 
     /* ---- the start: a banner over the road on two masts at the line (no words), flags along the walls; the crowd behind the fences ---- */
     {
+      const TB = World.table ? World.table.on(out, T, { at: vergeAt, ground: nrGround }) : null;   // (the frames over the road: js/world-table.js; null = the plain ones below)
       const [x, z, h, i] = atS(sStart, 0), gy = T.hy[i], g = scen.get(x, z), span = Math.max(T.bl[i], T.br[i]) + 1.2, nx = T.nx[i], nz = T.nz[i];
-      for (const sd of [-1, 1]) box(g, x + nx * span * sd, gy - 0.3, z + nz * span * sd, 0.5, 7.6, 0.5, h, [0.86, 0.86, 0.84]);
-      box(g, x, gy + 6.2, z, 0.3, 1.3, span * 2 - 0.6, h, [0.92, 0.9, 0.86], [0.75, 0.2, 0.18]);
-      box(g, x, gy + 6.0, z, 0.32, 0.2, span * 2 - 0.4, h, [0.75, 0.2, 0.18]);
+      if (TB) TB.frame(0, i);
+      else {
+        for (const sd of [-1, 1]) box(g, x + nx * span * sd, gy - 0.3, z + nz * span * sd, 0.5, 7.6, 0.5, h, [0.86, 0.86, 0.84]);
+        box(g, x, gy + 6.2, z, 0.3, 1.3, span * 2 - 0.6, h, [0.92, 0.9, 0.86], [0.75, 0.2, 0.18]);
+        box(g, x, gy + 6.0, z, 0.32, 0.2, span * 2 - 0.4, h, [0.75, 0.2, 0.18]);
+      }
       exclPush(x, z, span + 4);
       const FL = [[0.85, 0.15, 0.13], [0.95, 0.95, 0.93], [0.18, 0.5, 0.25], [0.95, 0.78, 0.15], [0.2, 0.35, 0.75]];
       for (let d = -300; d < 130; d += 18) for (const side of [-1, 1]) {
