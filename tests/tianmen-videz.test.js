@@ -66,7 +66,7 @@ let texP = null;
   const vb = sh(out.bankinaMat), vp = sh(out.matV), pic = (q) => q.uniforms.uLica && q.uniforms.uLica.value === out.licaTex; let verge = 0, kam = 0, ost = 0, dolge = 0;
   out.root.traverse(o => { if (!o.isMesh) return; if (o.material === out.bankinaMat) verge++; const N = o.geometry.attributes.normal; if (o.material !== out.matV || !N) return; const k = o.geometry.attributes.kamen;
     for (let i = 0; i < N.count; i++) { if (Math.hypot(N.getX(i), N.getY(i), N.getZ(i)) > 1.01) dolge++; if (k && k.getX(i) === 1) kam++; else ost++; } });
-  check('the verge: the forest floor drawn on it, in its own material', verge > 0 && L.bankina === 1 && pic(vb) && /vec3 tmTla\(/.test(vb.fragmentShader) && /gF \)/.test(vb.fragmentShader) && /vUp = /.test(vb.vertexShader), `${verge} meshes`);
+  check('the verge: the forest floor drawn on it, in its own material', verge > 0 && L.bankina === 1 && pic(vb) && /vec3 tmTla0\(/.test(vb.fragmentShader) && /gF \)/.test(vb.fragmentShader) && /vLn = /.test(vb.vertexShader) && /, vSled \)/.test(vb.fragmentShader) && /vSled = sled/.test(vb.vertexShader), `${verge} meshes`);
   check('the limestone outcrops: marked vertices, the rest of the scenery as it was', kam > 1000 && kam === L.pec && ost > 0 && dolge === 0 && pic(vp) && /vKam > 0\.5/.test(vp.fragmentShader) && /vKam = kamen/.test(vp.vertexShader), `${kam} vertices of rock, ${ost} others, ${dolge} normals too long`);
   // (27. 12. 2026) winter: Render's seasonWorld whitens the vertices only, so each of these shaders lays the snow itself, by the world's season of the moment
   const mats = new Set([out.bankinaMat, out.matV]); out.root.traverse(o => { if (!o.isMesh || !o.material.customProgramCacheKey) return; if (/tm-(lica|strme|dalj)/.test(o.material.customProgramCacheKey())) mats.add(o.material); });
@@ -78,17 +78,30 @@ let texP = null;
   const uv = brook.length === 1 && brook[0].geometry.attributes.uv; let wide = 0; if (uv) for (let i = 0; i < uv.count; i++) if (Math.abs(Math.abs(uv.getX(i)) - 0.8) > 1e-3) wide++;
   check('the streams: their picture runs along the bed', !!uv && wide === 0, uv ? `${uv.count} vertices` : 'no brook mesh');
 }
+// (28. 12. 2026) every quality: how often a pixel reads the picture (once on low, twice at most above; from 5 to 11 readings alone were half of the frame's
+// time), without the filter along the slant, the grit picture left out where it does not show; the full plants not over their budget, their shadows from
+// the coarser copies (Render's shadow pass drew every spray again)
+const branja = (out, two) => {   // (two: the kinds read twice)
+  const lm = new Map(), sh = (m) => { const q = { uniforms: {}, vertexShader: THREE.ShaderLib.lambert.vertexShader, fragmentShader: THREE.ShaderLib.lambert.fragmentShader }; m.onBeforeCompile(q, {}); return q; };
+  out.root.traverse(o => { const m = o.material, k = o.isMesh && m.customProgramCacheKey && /tm-(lica|strme|dalj|gozdtla|pec)([12]?)/.exec(m.customProgramCacheKey()); if (k) lm.set(m, k); });
+  const kinds = new Set([...lm.values()].map(k => k[1])), slabi = [...lm].filter(([m, k]) => { const q = sh(m), f = q.fragmentShader, bare = k[1] === 'strme' || k[1] === 'gozdtla', want = two.includes(k[1]) ? 2 : 1;
+    return !(k[2] === String(want) && (f.match(/texture2D\( uLica/g) || []).length === want && q.uniforms.uLica.value === out.licaTex && /TM_ZIMA > 0\.5|TM_ZIMA \)/.test(f) && m.defines && m.defines.TM_ZIMA && (!bare || (m.map && /^#undef USE_MAP/.test(f)))); }).map(([, k]) => k[0]);
+  return { ok: kinds.size === 5 && slabi.length === 0 && out.licaTex.anisotropy === 1, d: `${lm.size} materials of ${kinds.size} kinds${slabi.length ? ', wrong: ' + slabi : ''}` };
+};
+for (const tier of [1, 2]) {
+  const out = ctx.World.build(new THREE.Scene(), T, texP, { density: 1, tier }), b = branja(out, tier > 1 ? ['lica', 'strme', 'dalj'] : ['lica']); let cast = 0, own = 0, most = 0, sen = 0, smost = 0;
+  out.root.traverse(o => { if (!o.isInstancedMesh || !o.geometry.attributes.position) return; const v = o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count; if (o.userData.tmSenca) { sen++; smost = Math.max(smost, v); } if (o.userData.tmFar) { most = Math.max(most, v); if (o.castShadow) own++; else cast++; } });
+  check(`${tier === 1 ? 'medium' : 'high'} quality: the ground, the rock and the mountains from ${tier === 1 ? 'one reading, the wall two' : 'two readings at most'}`, b.ok, b.d);
+  check(`${tier === 1 ? 'medium' : 'high'} quality: the plants' own budget, no shadow from the full shape`, cast > 0 && own === 0 && most < 400 && sen > 0 && smost < 200, `${cast} chunks, ${own} cast the full shape, at most ${most} vertices a plant, ${smost} its shadow`);
+}
 // low quality: the plants' full and simple shapes both freed when the world is let go (Render's buildWorld frees only the shape a mesh wears then)
 {
   const P0 = THREE.BufferGeometry.prototype, d0 = P0.dispose, gone = new Set(), pairs = [];
   const out = ctx.World.build(new THREE.Scene(), T, texP, { density: 1, tier: 0 }), im = []; out.root.traverse(o => { if (o.isInstancedMesh) im.push([o, o.geometry]); });
   // (28. 12. 2026) its lighter shaders: the picture read once for each pixel (the full ones read it 5 to 11 times, that alone doubled the frame's time), the
   // snow in winter as there; the verge and the ground keep their grit picture on the material (tmWalls knows the old wall faces by it), without reading it
-  const lm = new Map(), sh = (m) => { const q = { uniforms: {}, vertexShader: THREE.ShaderLib.lambert.vertexShader, fragmentShader: THREE.ShaderLib.lambert.fragmentShader }; m.onBeforeCompile(q, {}); return q; };
-  out.root.traverse(o => { const m = o.material, k = o.isMesh && m.customProgramCacheKey && /tm-(lica|strme|dalj|gozdtla|pec)(0?)/.exec(m.customProgramCacheKey()); if (k) lm.set(m, k); });
-  const kinds = new Set([...lm.values()].map(k => k[1])), slabi = [...lm].filter(([m, k]) => { const q = sh(m), f = q.fragmentShader, bare = k[1] === 'strme' || k[1] === 'gozdtla';
-    return !(k[2] === '0' && (f.match(/texture2D\( uLica/g) || []).length === 1 && q.uniforms.uLica.value === out.licaTex && /TM_ZIMA > 0\.5|TM_ZIMA \)/.test(f) && m.defines && m.defines.TM_ZIMA && (!bare || (m.map && /^#undef USE_MAP/.test(f)))); }).map(([, k]) => k[0]);
-  check('low quality: the ground, the rock and the mountains from one reading of their picture', kinds.size === 5 && slabi.length === 0, `${lm.size} materials of ${kinds.size} kinds${slabi.length ? ', wrong: ' + slabi : ''}`);
+  const b = branja(out, []);
+  check('low quality: the ground, the rock and the mountains from one reading of their picture', b.ok, b.d);
   const cam = { position: new THREE.Vector3() }, seen = new Map(im.map(([o, g]) => [o, new Set([g])]));
   if (out.dyn.afterCam) for (let i = 0; i < T.px.length; i += 40) { cam.position.set(T.px[i], T.hy[i] + 5, T.pz[i]); try { out.dyn.afterCam(cam, { x: T.px[i], z: T.pz[i], y: T.hy[i] }); } catch (e) {} for (const [o] of im) seen.get(o).add(o.geometry); }
   for (const [, q] of seen) if (q.size > 1) pairs.push(...q);

@@ -267,6 +267,16 @@
       root.add(grp);
     };
   }
+  // (28. 12. 2026) above NIZKA the trees' shadows from the phones' shape, trunk and lumps: every spray drawn a second time cost a tenth of the frame, and
+  // World's coarse copy, one diamond a crown, lay on the road as a square without a trunk
+  function tmSence(root, from, pk) {
+    const G = new Map();
+    for (let i = from + 1; i < root.children.length; i++) { const s = root.children[i], m = root.children[i - 1];   // (IChunks.addTo: the shadow's mesh follows its plants')
+      if (!s.isInstancedMesh || s.visible || !m.isInstancedMesh || s.instanceMatrix !== m.instanceMatrix) continue;
+      const kind = pk.findIndex(t => t.base.attributes.position === m.geometry.attributes.position); if (kind < 0) continue;
+      if (!G.has(kind)) G.set(kind, API.ownRnd(() => tmPlantGeo(kind, 2)));
+      s.geometry.setAttribute('position', G.get(kind).attributes.position); s.geometry.setIndex(G.get(kind).index); s.userData.tmSenca = 1; }
+  }
   // (25. 12. 2026) the low shrubs and tufts of those files are smooth cones of six and five sides (cushion, tuft), read from the chase camera as little tents. Each one of them,
   // the triangles in a row round one tip over a level foot, becomes a clump of leaves at the same place, of the same width, height and colour
   // (26. 12. 2026) the undergrowth's green: ferns and roadside clumps came out a loud yellow-green among trees of the measured hue. Drawn towards the
@@ -277,7 +287,7 @@
     return c.map((v, k) => lerp(v, m[k] / q * l, 0.5) * 0.68);
   }
   function tmRobGrm(root) {
-    const hi = API.LOD.tier > 0, nLeaf = [hi ? 5 : 2, hi ? 9 : 4]; let n = 0;
+    const hi = API.LOD.tier > 1, nLeaf = [hi ? 3 : 2, hi ? 5 : 4]; let n = 0;
     root.traverse(m => {
       const g = m.isMesh && m.userData.rob ? m.geometry : null, P = g && !g.index ? g.attributes.position : null; if (!P || !g.attributes.normal || !g.attributes.color || g.attributes.color.itemSize !== 3) return;
       const a = P.array, C = g.attributes.color.array, at = [], tipOf = (k) => { let t = k; for (const v of [k + 3, k + 6]) if (a[v + 1] > a[t + 1]) t = v; return t; };
@@ -306,7 +316,6 @@
     return n;
   }
   function tmFarLod(root, pk, out) {
-    if (API.LOD.tier !== 0) return 0;
     const L = [], lt = out.rastje && out.rastje.drevesa;   // (lt: the measured hue's multiplier; the lighter shape's leaves take it too, World.rastje.listje: the green vertices)
     pk.slice(0, 4).forEach((t, kind) => {
       const pos = t.base.attributes.position; let lg = null;
@@ -320,7 +329,7 @@
         lo.boundingSphere = g.boundingSphere.clone(); if (g.boundingBox) lo.boundingBox = g.boundingBox.clone();
         const e = m.matrix.elements, a = m.instanceMatrix.array, xz = new Float32Array(m.count * 2);
         for (let k = 0; k < m.count; k++) { const x = a[k * 16 + 12], y = a[k * 16 + 13], z = a[k * 16 + 14]; xz[k * 2] = e[0] * x + e[4] * y + e[8] * z + e[12]; xz[k * 2 + 1] = e[2] * x + e[6] * y + e[10] * z + e[14]; }
-        L.push({ m, full: g, lo, xz, d2: TM_FAR[kind] * TM_FAR[kind] });
+        m.userData.tmFar = 1; L.push({ m, full: g, lo, xz, d2: TM_FAR[kind] * TM_FAR[kind] });
       }
     });
     if (!L.length) return 0;
@@ -398,32 +407,32 @@
       if (k) m.geometry.setAttribute('kamen', new THREE.BufferAttribute(k, 1)); });
     return n;
   }
-  function tmPlantGeo(kind, lo) {   // (lo: the lighter far shape, each lump an octahedron: tmFarLod)   // unit plants (height 1; the instances scale and tint them): 0 an evergreen broadleaf tree (a trunk, a crown of soft lumps), 1 a
+  function tmPlantGeo(kind, lo) {   // (lo: the lighter far shape, on the phones each lump an octahedron, else fewer and larger sprays: tmFarLod)   // unit plants (height 1; the instances scale and tint them): 0 an evergreen broadleaf tree (a trunk, a crown of soft lumps), 1 a
     // pine (a bare trunk, flat tiers of needles up top), 2 a clump of bamboo (thin canes, feathery tops), 3 a shrub of the ledges, 4 a limestone boulder
-    const g = new GB(), R = rng(880 + kind), rs = API.ROCK_SMOOTH, ico = lo ? tmOct : API.ico, fine = API.LOD.tier > 0 ? 2.4 : 1;   // (fine: more, smaller sprays past the phones)
+    const g = new GB(), R = rng(880 + kind), rs = API.ROCK_SMOOTH, ico = lo ? tmOct : API.ico, tel = API.LOD.tier === 0 || lo === 2, fine = tel ? 1 : lo ? 0.7 : 1.6;   // (fine: more, smaller sprays past the phones)
     if (kind === 0) {
       cyl(g, 0, 0, 0, 0.035, 0.45, 5, [0.3, 0.24, 0.18]);
       API.ROCK_SMOOTH = true; const C = [[0.2, 0.33, 0.14], [0.17, 0.3, 0.13], [0.24, 0.37, 0.16]];
-      if (lo) { ico(g, 0.04, 0.68, 0.02, 0.34, 0.8, C[0], R, 0.2); ico(g, -0.14, 0.52, -0.08, 0.26, 0.75, C[2], R, 0.22); }
+      if (lo && tel) { ico(g, 0.04, 0.68, 0.02, 0.34, 0.8, C[0], R, 0.2); ico(g, -0.14, 0.52, -0.08, 0.26, 0.75, C[2], R, 0.22); }
       else { const z = 0.5 / Math.sqrt(fine); tmSprays(g, 0.05, 0.7, 0.03, 0.31, 0.88, C[0], R, Math.round(18 * fine), z, 0.43); tmSprays(g, -0.15, 0.53, -0.09, 0.24, 0.8, C[2], R, Math.round(11 * fine), z * 1.1, 0.43);
-        if (fine > 1) tmSprays(g, 0.13, 0.5, -0.12, 0.2, 0.8, C[1], R, 14, z * 1.1, 0.43); }
+        if (fine > 1) tmSprays(g, 0.13, 0.5, -0.12, 0.2, 0.8, C[1], R, Math.round(6 * fine), z * 1.1, 0.43); }
     } else if (kind === 1) {
       cyl(g, 0, 0, 0, 0.025, 0.7, 5, [0.36, 0.26, 0.2]);
       API.ROCK_SMOOTH = true; const C = [0.16, 0.27, 0.15];
-      if (lo) { ico(g, 0, 0.78, 0, 0.27, 0.36, C, R, 0.2); ico(g, 0.06, 0.9, -0.03, 0.18, 0.3, [0.18, 0.3, 0.16], R, 0.2); }
+      if (lo && tel) { ico(g, 0, 0.78, 0, 0.27, 0.36, C, R, 0.2); ico(g, 0.06, 0.9, -0.03, 0.18, 0.3, [0.18, 0.3, 0.16], R, 0.2); }
       else { const z = 0.52 / Math.sqrt(fine); tmSprays(g, 0.03, 0.72, 0, 0.26, 0.24, C, R, Math.round(13 * fine), z, 0.3); tmSprays(g, -0.04, 0.84, 0.04, 0.2, 0.26, C, R, Math.round(9 * fine), z * 1.1, 0.3);
-        if (fine > 1) tmSprays(g, 0.03, 0.94, -0.02, 0.13, 0.36, [0.18, 0.3, 0.16], R, 12, z * 1.2, 0.3); }
+        if (fine > 1) tmSprays(g, 0.03, 0.94, -0.02, 0.13, 0.36, [0.18, 0.3, 0.16], R, Math.round(5 * fine), z * 1.2, 0.3); }
     } else if (kind === 2) {
       const cane = [0.42, 0.52, 0.24], leaf = [0.33, 0.47, 0.18];
       for (let k = 0; k < 4; k++) { const a = k / 4 * TAU + R() * 0.5, r0 = 0.04 + R() * 0.06, lean = 0.08 + R() * 0.14, hh = 0.75 + R() * 0.25, bx = Math.cos(a) * r0, bz = Math.sin(a) * r0, tx = Math.cos(a) * (r0 + lean), tz = Math.sin(a) * (r0 + lean);
         ouRod(g, [bx, 0, bz], [tx, hh, tz], 0.012, cane, 3);
-        API.ROCK_SMOOTH = true; if (lo) ico(g, tx * 1.2, hh * 0.86, tz * 1.2, 0.13, 0.9, vary(leaf, R, 0.15), R, 0.3);
-        else { const lc = vary(leaf, R, 0.15), nl = fine > 1 ? 13 : 6; tmBambus(g, bx, bz, tx, hh, tz, lc, R, nl); } }
+        API.ROCK_SMOOTH = true; if (lo && tel) ico(g, tx * 1.2, hh * 0.86, tz * 1.2, 0.13, 0.9, vary(leaf, R, 0.15), R, 0.3);
+        else { const lc = vary(leaf, R, 0.15), nl = Math.round(6 * fine); tmBambus(g, bx, bz, tx, hh, tz, lc, R, nl); } }
     } else if (kind === 3) {
       API.ROCK_SMOOTH = true; const col = [0.25, 0.36, 0.16];
-      if (!lo) { const z = 0.55 / Math.sqrt(fine); tmSprays(g, 0, 0.42, 0, 0.4, 0.85, col, R, Math.round(18 * fine), z); tmSprays(g, 0.28, 0.3, 0.12, 0.28, 0.8, [0.22, 0.33, 0.15], R, Math.round(9 * fine), z * 1.1); tmSprays(g, -0.25, 0.28, -0.15, 0.28, 0.8, [0.28, 0.39, 0.17], R, Math.round(9 * fine), z * 1.1); }
+      if (!lo || !tel) { const z = 0.55 / Math.sqrt(fine); tmSprays(g, 0, 0.42, 0, 0.4, 0.85, col, R, Math.round(18 * fine), z); tmSprays(g, 0.28, 0.3, 0.12, 0.28, 0.8, [0.22, 0.33, 0.15], R, Math.round(9 * fine), z * 1.1); tmSprays(g, -0.25, 0.28, -0.15, 0.28, 0.8, [0.28, 0.39, 0.17], R, Math.round(9 * fine), z * 1.1); }
       else { ico(g, 0, 0.42, 0, 0.42, 0.85, col, R, 0.28); ico(g, 0.3, 0.3, 0.14, 0.3, 0.8, [0.22, 0.33, 0.15], R, 0.3); ico(g, -0.26, 0.28, -0.16, 0.3, 0.8, [0.28, 0.39, 0.17], R, 0.3); }
-    } else if (kind === 5) { API.ROCK_SMOOTH = true; tmFern(g, [0.24, 0.35, 0.16], R, fine > 1 ? 15 : 10);   // 5 the forest's undergrowth: a clump of ferns (60 vertices on the phones, as the lump before)
+    } else if (kind === 5) { API.ROCK_SMOOTH = true; tmFern(g, [0.24, 0.35, 0.16], R, 10);   // 5 the forest's undergrowth: a clump of ferns (60 vertices, as the lump before)
     } else { API.ROCK_SMOOTH = false; rock(g, 0, 0.3, 0, 0.6, 0.62, 0.5, 0, [0.66, 0.65, 0.61], R, 0.3); }
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
@@ -476,7 +485,7 @@
 
     /* ---- terrain tiles ---- */
     let nFar = 0;
-    const tMat = pkGroundMat(), SL = API.sled(T, { ground: tmGround, gCol: tmGCol }), grit = () => new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true }), gMat = grit(), bMat = out.bankinaMat = SL ? SL.mat() : grit();   // (bMat: the verge, its forest floor drawn by tmGozdTla)
+    const tMat = pkGroundMat(), SL = API.sled(T, { ground: tmGround, gCol: tmGCol }), grit = () => new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true }), gMat = grit(), bMat = out.bankinaMat = SL ? SL.mat() : grit();   // (bMat: the verge, its forest floor drawn by tmSlika)
     {
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
@@ -1075,7 +1084,8 @@
         }
       }
     }
-    pk.forEach((t, k) => t.addTo(root, k < 3));   // (the trees cast shadows, the shrubs and the boulders do not)
+    const kids = root.children.length; pk.forEach((t, k) => t.addTo(root, k < 3, true));   // (the trees cast shadows, the shrubs and the boulders do not)
+    if (API.LOD.tier > 0) tmSence(root, kids, pk);
     {   // crags: limestone boulders where the slope beside the road is steep
       const no = new GB(), RV = rng(3991), RC = rng(3997), crags = out.marks.pec = [], rockC = [[0.68, 0.67, 0.63], [0.6, 0.6, 0.57], [0.64, 0.6, 0.54], [0.52, 0.53, 0.5]];
       const wet = (x, z, m) => (def.streams || []).some(q => { for (let k = 0; k + 3 < q.length; k += 2) { const ux = q[k + 2] - q[k], uz = q[k + 3] - q[k + 1], t = clamp(((x - q[k]) * ux + (z - q[k + 1]) * uz) / (ux * ux + uz * uz || 1), 0, 1);
@@ -1128,7 +1138,7 @@
     tmRobLevel(root);   // (no patch of the verge hung from an upper leg over the wall)
     if (def.bankina) out.robBankina = tmRobClean(root);
     out.robGrm = tmRobGrm(root);
-    const nLod = tmFarLod(root, pk, out);   // (NIZKA: the far plants lighter)
+    const nLod = tmFarLod(root, pk, out);   // (the far plants lighter)
     out.stats = { plants: nPlants, farLod: nLod, farChunks: out.farChunks, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), steps: nSteps, cabins: nCab, brook: nBrook, stena: Math.round(nStena), side: nSide, town: nTown, mist: out.mist };   // (read by the tests)
     return out;
   }
@@ -1170,32 +1180,10 @@
       }
       g.putImageData(id, 0, 0); licaCan = c;
     }
-    const t = new THREE.CanvasTexture(licaCan); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = API.LOD.tier === 0 ? 1 : 4; return t;
+    const t = new THREE.CanvasTexture(licaCan); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 1; return t;   // (28. 12. 2026: before 4 above NIZKA; it lies on half the frame, and that alone was 13 to 21 % of its time)
   }
-  // the faces: limestone where the attribute 'kamen' has it (the forest's clumps cut its edge), the vertex colours the green's; both pictures laid upright
-  // on the wall in metres of the world, so neither is squeezed or runs down the fall line
-  function tmLicaMat(t, out) {
-    const m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true });
-    m.onBeforeCompile = (sh) => {
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float kamen;\nvarying float vKam;\nvarying vec3 vLp;\nvarying vec2 vLn;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvKam = kamen; vLp = position / ' + LICA_M.toFixed(1) + '; vLn = abs( normal.xz );');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vKam;\nvarying vec3 vLp;\nvarying vec2 vLn;\n' + TM_TLA).replace('#include <map_fragment>', [
-        'float lW = smoothstep( 0.35, 0.65, vLn.x / ( vLn.x + vLn.y + 1e-4 ) );',
-        'vec4 lT = mix( texture2D( map, vLp.xy ), texture2D( map, vLp.zy + vec2( 0.37, 0.0 ) ), lW );',
-        'float lB = texture2D( map, ( vLp.xz + vLp.y * 0.7 ) * 0.21 ).b;',   // (large patches, so the 16 m do not repeat in the eye)
-        'float lK = smoothstep( 0.42, 0.58, vKam + ( lB - 0.5 ) * 1.1 - ( lT.g - 0.5 ) * 0.9 );',
-        'vec3 lR = mix( vec3( 0.60, 0.595, 0.56 ), vec3( 0.56, 0.49, 0.40 ), smoothstep( 0.52, 0.7, lT.b ) * 0.45 ) * ( 0.25 + 1.15 * lT.r );',
-        'vec3 lG = diffuseColor.rgb * vColor * ( 0.1 + 1.8 * lT.g ) * ( 0.7 + 0.6 * lB );',
-        'lG = mix( lG, tmTla( map, vLp.xz, vColor * 0.85, 0.2 ), 1.0 - smoothstep( 0.74, 0.9, length( vLn ) ) );',   // (26. 12. 2026: where the slope lies flatter than 48 to 64 degrees, the forest floor from above)
-        'diffuseColor.rgb = mix( lG, tmSneg( lR, 1.0 - length( vLn ), lT.r, lT.g ), lK );'].join('\n')).replace('#include <color_fragment>', '');
-    };
-    m.customProgramCacheKey = () => 'tm-lica'; tmZima(m, out);
-    return m;
-  }
-  // (26. 12. 2026) the forest floor from above, p in the picture's units (16 m), c the vertices' green, s how much litter: low plants in clumps of two
-  // sizes (g, turned against each other so no grid shows), between them the brown leaf litter and dark earth, in patches of 2-10 m (b)
   // (27. 12. 2026) under snow (the season winter, TM_ZIMA 1): the pictures' own browns, greens and limestone do not go through Render's seasonWorld, which
-  // whitens only the vertices, so the snow is laid here: the floor under it whole but for a few dark tufts (tmTla), the rock where it lies flat and on its
+  // whitens only the vertices, so the snow is laid here: the floor under it whole but for a few dark tufts (tmTla0), the rock where it lies flat and on its
   // ledges (tmSneg: f how flat, r the rock's picture); in the other seasons everything as it was
   const TM_SNEG = [
     'vec3 tmBel( float g ) { return vec3( 0.78, 0.82, 0.88 ) * ( 0.7 + 0.5 * g ); }',
@@ -1210,173 +1198,95 @@
     if (!out.tmZima) { let key = out.seasonKey; const list = out.tmZima = [], z = () => key === 'winter' ? '1.0' : '0.0';
       list.of = z; Object.defineProperty(out, 'seasonKey', { configurable: true, enumerable: true, get: () => key, set: (k) => { const was = z(); key = k; if (z() !== was) for (const q of list) { q.defines.TM_ZIMA = z(); q.needsUpdate = true; } } }); }
     m.defines = Object.assign({}, m.defines, { TM_ZIMA: out.tmZima.of() }); out.tmZima.push(m); };
-  const TM_TLA = TM_SNEG + [
-    'vec3 tmTla( sampler2D t, vec2 p, vec3 c, float s ) {',
-    '  vec2 q = vec2( p.x * 0.8 - p.y * 0.6, p.x * 0.6 + p.y * 0.8 );',
-    '  float a = texture2D( t, p * 2.3 ).g, d = texture2D( t, q * 1.13 + vec2( 0.23, 0.61 ) ).g, b = texture2D( t, q * 0.67 ).b, e = texture2D( t, p * 4.7 + vec2( 0.4, 0.1 ) ).b;',
-    '  float g = 0.55 * a + 0.45 * d, k = smoothstep( 0.44, 0.6, b * 0.75 + ( 0.5 - g ) * 0.8 + ( e - 0.5 ) * 0.5 + s * 0.4 );',
-    '  vec3 l = mix( vec3( 0.215, 0.175, 0.12 ), vec3( 0.13, 0.115, 0.085 ), smoothstep( 0.42, 0.62, e ) ) * ( 0.55 + 0.9 * d );',
-    '  if ( TM_ZIMA > 0.5 ) return mix( tmBel( g ), vec3( 0.2, 0.205, 0.175 ), 0.6 * smoothstep( 0.6, 0.72, d * 0.6 + e * 0.4 ) );',
-    '  return mix( c * ( 0.12 + 1.6 * g ), l, k * 0.7 );',
-    '}\n'].join('\n');
-  // the verge between the paved shoulder and the barrier: that forest floor where the vertices are green, its edge on the grey ragged (weeds and litter
-  // come in over the paving), not a straight blurred band; the walls' faces, the copings and the decks as they were
-  function tmGozdTla(m, t, out) {
-    m.onBeforeCompile = (sh) => { sh.uniforms.uLica = { value: t };
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLp;\nvarying float vUp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLp = position / ' + LICA_M.toFixed(1) + '; vUp = abs( normal.y );');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uLica;\nvarying vec3 vLp;\nvarying float vUp;\n' + TM_TLA).replace('#include <color_fragment>', [
-        'float gR = ( vColor.g - vColor.b ) / max( vColor.g, 0.01 ), gN = texture2D( uLica, vLp.xz * 2.3 ).g * 0.6 + texture2D( uLica, vLp.zx * 0.9 ).b * 0.4;',
-        'float gF = smoothstep( -0.03, 0.03, gR - 0.11 + ( gN - 0.5 ) * 0.45 ) * smoothstep( 0.0, 0.05, gR ) * smoothstep( 0.35, 0.6, vUp );',
-        'float gP = smoothstep( -0.075, -0.04, gR ) * smoothstep( 0.8, 0.9, vUp ) * ( 1.0 - smoothstep( 0.52, 0.58, vColor.r ) );',   // (the paving's own grey up to that edge)
-        'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.909 ), 0.55 * gP ) * mix( vColor, vec3( 0.485, 0.48, 0.465 ) * ( 0.8 + 0.4 * gN ), gP );',   // (0.909: the picture's mean, its pebbles calmed)
-        'if ( gF > 0.004 ) diffuseColor.rgb = mix( diffuseColor.rgb, tmTla( uLica, vLp.xz, vColor * 0.85, 0.25 ), gF );'].join('\n')); };
-    m.customProgramCacheKey = () => 'tm-gozdtla'; tmZima(m, out); m.needsUpdate = true;
-  }
-  // the outcrops in the merged scenery ('kamen' 1, tmPecKamen): the same limestone as the faces, beds and joints in the world's metres, moss where the
-  // stone lies flat (before, flat facets of one green-grey each)
-  function tmPecina(m, t, out) {
-    const ob = m.onBeforeCompile, key = m.customProgramCacheKey();
-    m.onBeforeCompile = (sh, r) => { ob.call(m, sh, r); sh.uniforms.uLica = { value: t };
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float kamen;\nvarying float vKam;\nvarying vec3 vLp;\nvarying vec3 vLn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvKam = kamen; vLp = position / ' + LICA_M.toFixed(1) + '; vLn = normal;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uLica;\nvarying float vKam;\nvarying vec3 vLp;\nvarying vec3 vLn;\n' + TM_SNEG).replace('#include <color_fragment>', [
-        '#include <color_fragment>',
-        'if ( vKam > 0.5 ) {',
-        '  vec4 lT = mix( texture2D( uLica, vLp.xy * 1.7 ), texture2D( uLica, vLp.zy * 1.7 + vec2( 0.37, 0.0 ) ), smoothstep( 0.35, 0.65, abs( vLn.x ) / ( abs( vLn.x ) + abs( vLn.z ) + 1e-4 ) ) );',
-        '  vec4 lU = texture2D( uLica, vLp.xz * 1.9 ); float lM = smoothstep( 0.45, 0.6, vLn.y * 0.75 + ( lU.b - 0.5 ) * 0.9 + ( lU.g - 0.5 ) * 0.5 );',
-        '  vec3 lR = mix( vec3( 0.56, 0.555, 0.52 ), vec3( 0.50, 0.45, 0.38 ), smoothstep( 0.5, 0.7, lT.b ) * 0.4 ) * ( 0.2 + 1.15 * lT.r );',
-        '  diffuseColor.rgb = mix( lR, vec3( 0.150, 0.190, 0.105 ) * ( 0.25 + 1.5 * lU.g ), lM * 0.85 * ( 1.0 - TM_ZIMA ) );',
-        '  diffuseColor.rgb = tmSneg( diffuseColor.rgb, vLn.y * 0.8, lT.r, lU.g );',
-        '}'].join('\n')); };
-    m.customProgramCacheKey = () => key + '|tm-pec'; tmZima(m, out); m.needsUpdate = true;
-  }
-  // the steep ground of the terrain's own tiles, the same way (before, the vertices' streaks 2 m apart ran together into grey folds, as cloth): the rock
-  // where the vertices are grey, the forest's clumps where they are green; the gentle ground as it was
-  function tmStrme(m, t, out) {
-    const ob = m.onBeforeCompile, key = m.customProgramCacheKey();
-    m.onBeforeCompile = (sh, r) => { ob.call(m, sh, r); sh.uniforms.uLica = { value: t };
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLp;\nvarying vec2 vLn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLp = position / ' + LICA_M.toFixed(1) + '; vLn = abs( normal.xz );');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uLica;\nvarying vec3 vLp;\nvarying vec2 vLn;\n' + TM_TLA).replace('#include <color_fragment>', [
-        '#include <color_fragment>',
-        'if ( vSteep > 0.02 && vSteep < 1.5 ) {',
-        '  vec4 lT = mix( texture2D( uLica, vLp.xy ), texture2D( uLica, vLp.zy + vec2( 0.37, 0.0 ) ), smoothstep( 0.35, 0.65, vLn.x / ( vLn.x + vLn.y + 1e-4 ) ) );',
-        '  float lB = texture2D( uLica, mix( vLp.xz, vec2( vLp.x + vLp.z, vLp.y ), step( 0.8, length( vLn ) ) ) * 0.21 ).b, lS = max( vColor.r, max( vColor.g, vColor.b ) );',
-        '  float lK = smoothstep( 0.42, 0.58, smoothstep( 0.2, 0.62, lS ) * 0.75 + ( lB - 0.5 ) * 0.9 - ( lT.g - 0.5 ) * 0.9 );',
-        '  vec3 lG = mix( vColor, vec3( 0.15, 0.2, 0.105 ), smoothstep( 0.24, 0.4, lS ) ) * ( 0.1 + 1.8 * lT.g ) * ( 0.7 + 0.6 * lB );',
-        // (27. 12. 2026: flatter than 48 to 64 degrees the forest floor from above here too, as on the faces: the upright picture ran down such a slope in smooth folds)
-        '  float lF = 1.0 - smoothstep( 0.74, 0.9, length( vLn ) );',
-        '  if ( lF > 0.01 ) lG = mix( lG, tmTla( uLica, vLp.xz, min( vColor, vec3( 0.21, 0.27, 0.15 ) ), 0.3 ), lF );',
-        '  vec3 lR = mix( vec3( 0.60, 0.595, 0.56 ), vec3( 0.56, 0.49, 0.40 ), smoothstep( 0.52, 0.7, lT.b ) * 0.45 ) * ( 0.25 + 1.15 * lT.r );',
-        '  diffuseColor.rgb = mix( diffuseColor.rgb, mix( lG, tmSneg( lR, 1.0 - length( vLn ), lT.r, lT.g ), lK ), smoothstep( 0.05, 0.6, vSteep ) );',
-        '}',
-        // (26. 12. 2026: the forest's gentler ground too, before one smooth green: the undergrowth's clumps and the litter between them, laid flat)
-        'if ( vSteep < 0.6 ) {',
-        '  float fW = smoothstep( 0.12, 0.26, ( vColor.g - vColor.b ) / max( vColor.g, 0.01 ) ) * ( 1.0 - smoothstep( 0.05, 0.6, vSteep ) );',
-        '  diffuseColor.rgb = mix( diffuseColor.rgb, tmTla( uLica, vLp.xz, vColor, 0.3 ), fW );',
-        '}'].join('\n')); };
-    m.customProgramCacheKey = () => key + '|tm-strme'; tmZima(m, out);
-  }
   // the valley's haze lets the forest through in places (g), as mist lying in it; uJas: 1 in clear weather, 0 where the fog ends under 175 m (tmDaljave)
   const tmJas = (sh, out, g) => { sh.uniforms.uJas = { get value() { const p = out.root.parent, f = p && p.fog; return f ? Math.max(0, Math.min(1, (f.far - 175) / 45)) : 1; } };
     sh.fragmentShader = 'uniform float uJas;\n' + sh.fragmentShader.replace('mix( gl_FragColor.rgb, uHz, vHz )', 'mix( gl_FragColor.rgb, uHz, vHz * mix( 1.0, 1.0 - uJas + uJas * ( 0.48 + 0.42 * smoothstep( 0.35, 0.65, ' + g + ' ) ), smoothstep( 0.6, 0.95, vHz ) ) )'); };
-  // far away: the forest's light and dark in patches of ~40-250 m, the steep faces' limestone broken by it. 'lega': the point on the ground (the valley's
-  // own positions are moved every frame)
-  function tmDaljave(m, t, attr, out) {
-    const ob = m.onBeforeCompile, key = m.customProgramCacheKey();
-    m.onBeforeCompile = (sh, r) => { ob.call(m, sh, r); sh.uniforms.uLica = { value: t };
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + (attr ? 'attribute vec3 lega;\n' : '') + 'varying vec3 vLg;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLg = ' + (attr ? 'lega' : 'position') + ';');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uLica;\nvarying vec3 vLg;').replace('#include <color_fragment>', [
-        '#include <color_fragment>',
-        'float dA = texture2D( uLica, ( vLg.xz + vLg.y * vec2( 0.8, -0.6 ) ) / 760.0 ).b, dB = texture2D( uLica, ( vLg.zx + vLg.y * vec2( 0.8, 0.6 ) ) / 170.0 ).b;',
-        'float dS = texture2D( uLica, vec2( ( vLg.x + vLg.z ) / 420.0, vLg.y / 480.0 ) ).b;',
-        // (26. 12. 2026: the crowns themselves, 4-12 m, and their stands; only smooth patches read as cloth. dR: the slope upright, for the rock's beds)
-        'float dC = texture2D( uLica, ( vLg.xz + vLg.y * vec2( 0.8, 0.6 ) ) / 83.0 ).g, dD = texture2D( uLica, ( vLg.zx + vLg.y * vec2( -0.6, 0.8 ) ) / 290.0 ).g;',
-        'float dR = texture2D( uLica, vec2( ( vLg.x - vLg.z ) / 130.0, vLg.y / 110.0 ) ).r;',
-        'float dK = smoothstep( 0.03, 0.12, diffuseColor.r - diffuseColor.g * 0.86 + ( dS - 0.5 ) * 0.5 + ( dB - 0.5 ) * 0.25 - ( dD - 0.5 ) * 0.35 );',   // (the grey of the vertices: the steep faces)
-        'diffuseColor.rgb = mix( vec3( 0.150, 0.205, 0.118 ), vec3( 0.50, 0.50, 0.47 ) * ( 0.3 + 1.05 * dR ), dK * 0.85 ) * ( 0.25 + 0.9 * dA + 0.6 * dB ) * mix( ( 0.3 + 0.85 * dC + 0.55 * dD ), 1.0, dK );',
-        // (winter: the evergreen forest under snow, its crowns dark between the white, and the steep rock with the snow on its beds; the vertices are whitened then, so where the rock is comes from the picture)
-        'if ( TM_ZIMA > 0.5 ) { float dZ = min( dK, smoothstep( 0.5, 0.62, dS + ( dB - 0.5 ) * 0.5 ) );',
-        '  diffuseColor.rgb = mix( mix( vec3( 0.30, 0.335, 0.32 ), vec3( 0.80, 0.84, 0.89 ), smoothstep( 0.36, 0.6, dC * 0.6 + dD * 0.4 + ( dA - 0.5 ) * 0.4 ) ), mix( vec3( 0.46, 0.465, 0.46 ) * ( 0.7 + 0.5 * dR ), vec3( 0.80, 0.84, 0.89 ), smoothstep( 0.5, 0.72, dR * 0.5 + dA * 0.5 ) ), dZ ); }'].join('\n'));
-      // (27. 12. 2026) the valley where the near world ends lay wholly in the fog's colour, one blank pale patch beside the road's edge: the haze there now lets
-      // the forest through, more in some places than in others, as mist lying in it
-      // (in the rain and the mist the near world ends sooner, its last trees in the fog's colour: before a darker valley they would stand white, so there it
-      // stays in the haze; uJas 1 in clear weather, 0 where the fog ends under 175 m)
-      if (attr) tmJas(sh, out, 'dA * 0.6 + dS * 0.4'); };
-    m.customProgramCacheKey = () => key + '|tm-dalj' + (attr ? 'L' : ''); tmZima(m, out);
-    m.needsUpdate = true;
-  }
-  /* ---- NIZKA (28. 12. 2026): the same looks from ONE reading of the picture for each pixel. The full materials above read it 5 to 11 times, and that alone
-     made this track's frame twice as long as before them; the large patches are waves worked out at the corners here (tmVal), and the ground's and the
-     verge's own grit picture (the ground reads it up to 5 times) is left out under them. The picture is laid from the side the face looks to, with no blend between two sides ---- */
+  /* ---- the picture on the ground, the verge, the rock and the far mountains (28. 12. 2026) ---- the steep faces: limestone where the attribute 'kamen' has it, the
+     forest's clumps cut its edge, the vertex colours the green's; the picture laid upright on the wall in metres of the world, so it is neither squeezed nor
+     runs down the fall line. Flatter than ~50 degrees, on the terrain's gentle ground and on the verge between the paved shoulder and the barrier the
+     forest floor from above: low plants (g), brown litter and dark earth between them in patches. The terrain's rock lies where its vertices are grey; the
+     verge's edge on the grey paving is ragged. The outcrops in the merged scenery ('kamen' 1, tmPecKamen): the same stone, moss where it lies flat.
+     (Before, from 5 to 11 readings of the picture for each pixel, and the ground's own grit picture up to 5 times below them: alone half of this track's
+     time.) Now one on NIZKA, the large patches waves worked out at the corners (tmVal); above it a second one (`two`) for the large patches of the faces, the
+     ground and the mountains. The grit picture is left out under them. The picture is laid from the side the face looks to, with no blend between two sides ---- */
   const TM_VAL = 'float tmVal( vec2 p ) { return 0.5 + 0.15 * ( sin( p.x + 1.7 * sin( p.y * 0.6 ) ) + sin( p.y * 1.3 + 1.3 * sin( p.x * 0.8 ) ) ); }\n',
     TM_LO_V = TM_VAL + 'varying vec3 vLp;\nvarying vec2 vLn;\nvarying float vLb;\n',
     TM_LO_VB = '\nvLp = position / ' + LICA_M.toFixed(1) + '; vLn = abs( normal.xz ); vLb = tmVal( ( vLp.xz + vLp.y * 0.7 ) * 4.0 );',
     TM_LO_F = 'uniform sampler2D uLica;\nvarying vec3 vLp;\nvarying vec2 vLn;\nvarying float vLb;\n' + TM_SNEG + [
-      'vec2 tmUv( vec3 p, vec2 n ) { return dot( n, n ) < 0.67 ? p.xz * 1.6 : n.x > n.y ? p.zy : p.xy; }',
-      'vec3 tmTla0( vec3 t, vec3 c, float s ) {',
+      'vec2 tmUv( vec3 p, vec2 n, float j ) { return dot( n, n ) < 0.67 ? p.xz * 1.6 : n.x > n.y * ( 0.7 + 0.6 * j ) ? p.zy : p.xy; }',
+      'vec3 tmTla0( vec3 t, vec3 c, float s, float b ) {',   // (c: the vertices' green, s: how much litter, b: the large patches)
       '  if ( TM_ZIMA > 0.5 ) return mix( tmBel( t.g ), vec3( 0.2, 0.205, 0.175 ), 0.6 * smoothstep( 0.6, 0.72, t.g * 0.6 + t.b * 0.4 ) );',
-      '  float k = clamp( ( t.b * 0.5 + vLb * 0.25 + ( 0.5 - t.g ) * 0.8 + s * 0.4 - 0.44 ) * 6.0, 0.0, 1.0 );',
+      '  float k = clamp( ( t.b * 0.5 + b * 0.25 + ( 0.5 - t.g ) * 0.8 + s * 0.4 - 0.44 ) * 6.0, 0.0, 1.0 );',
       '  return mix( c * ( 0.12 + 1.6 * t.g ), vec3( 0.175, 0.147, 0.104 ) * ( 0.55 + 0.9 * t.g ), k * 0.7 );',
       '}',
-      'vec3 tmStena0( vec3 t, vec3 c, float k ) {',   // (k: how much rock)
+      'vec3 tmStena0( vec3 t, vec3 c, float k, float b ) {',   // (k: how much rock)
       '  vec3 r = vec3( 0.588, 0.565, 0.512 ) * ( 0.25 + 1.15 * t.r );',
-      '  return mix( mix( c * ( 0.1 + 1.8 * t.g ), vec3( 0.36, 0.385, 0.37 ) * ( 0.4 + 1.2 * t.g ), TM_ZIMA * 0.75 ) * ( 0.7 + 0.6 * vLb ), tmSneg( r, 1.0 - length( vLn ), t.r, t.g ), clamp( ( k - ( t.g - 0.5 ) * 0.9 - 0.42 ) * 6.0, 0.0, 1.0 ) );',
+      '  return mix( mix( c * ( 0.1 + 1.8 * t.g ), vec3( 0.36, 0.385, 0.37 ) * ( 0.4 + 1.2 * t.g ), TM_ZIMA * 0.75 ) * ( 0.7 + 0.6 * b ), tmSneg( r, 1.0 - length( vLn ), t.r, t.g ), clamp( ( k - ( t.g - 0.5 ) * 0.9 - 0.42 ) * 6.0, 0.0, 1.0 ) );',
       '}\n'].join('\n');
+  const TM_LB = (two, k) => 'float lB = ' + (two ? 'texture2D( uLica, ( vLp.xz + vLp.y * 0.7 ) * ' + k + ' ).b;' : 'vLb;'),
+    // (the terrain's gentle ground; the verge where no barrier stands takes it too, so the two meet unseen: js/world-sled.js)
+    TM_RAVNO = 'mix( vColor * ( 0.62 + 0.55 * lT.g ), tmTla0( lT, min( vColor, vec3( 0.21, 0.27, 0.15 ) ), 0.3, lB ), clamp( ( ( vColor.g - vColor.b ) / max( vColor.g, 0.01 ) - 0.12 ) * 7.0, 0.0, 1.0 ) )';
   const TM_LO = {
-    lica: { v: 'attribute float kamen;\nvarying float vKam;\n', vb: ' vKam = kamen + ( vLb - 0.5 ) * 1.1 + 0.1;', f: 'varying float vKam;\n', c: [
-      'vec3 lT = texture2D( uLica, tmUv( vLp, vLn ) ).rgb;',
-      'diffuseColor.rgb = dot( vLn, vLn ) < 0.67 ? mix( tmTla0( lT, vColor * 0.85, 0.2 ), tmStena0( lT, vColor, vKam ), step( 0.75, vKam ) ) : tmStena0( lT, vColor, vKam );'] },
-    strme: { c: ['#include <color_fragment>',
+    lica: { v: 'attribute float kamen;\nvarying float vKam;\n', vb: ' vKam = kamen;', f: 'varying float vKam;\n', c: (two) => [
+      TM_LB(two, '0.21'), 'vec3 lT = texture2D( uLica, tmUv( vLp, vLn, lB ) ).rgb; float lK = vKam + ( lB - 0.5 ) * 1.1' + (two ? '' : ' + 0.1') + ';',
+      'diffuseColor.rgb = dot( vLn, vLn ) < 0.67 ? mix( tmTla0( lT, vColor * 0.85, 0.2, lB ), tmStena0( lT, vColor, lK, lB ), step( 0.75, lK ) ) : tmStena0( lT, vColor, lK, lB );'] },
+    strme: { c: (two) => ['#include <color_fragment>',
       'if ( vSteep < 1.5 ) {',
-      '  vec3 lT = texture2D( uLica, vSteep > 0.3 ? tmUv( vLp, vLn ) : vLp.xz * 1.6 ).rgb;',
+      '  ' + TM_LB(two, '0.3'), '  vec3 lT = texture2D( uLica, vSteep > 0.3 ? tmUv( vLp, vLn, lB ) : vLp.xz * 1.6 ).rgb;',
       '  float lS = max( vColor.r, max( vColor.g, vColor.b ) ), lW = clamp( vSteep * 1.8 - 0.09, 0.0, 1.0 ), fW = clamp( ( ( vColor.g - vColor.b ) / max( vColor.g, 0.01 ) - 0.12 ) * 7.0, 0.0, 1.0 );',
-      '  vec3 lG = mix( tmTla0( lT, min( vColor, vec3( 0.21, 0.27, 0.15 ) ), 0.3 ), tmStena0( lT, mix( vColor, vec3( 0.15, 0.2, 0.105 ), clamp( ( lS - 0.24 ) * 6.0, 0.0, 1.0 ) ), clamp( ( lS - 0.2 ) * 2.4, 0.0, 1.0 ) * 0.75 + ( vLb - 0.5 ) * 0.9 ), clamp( ( dot( vLn, vLn ) + ( lT.g - 0.5 ) * 0.5 - 0.42 ) * 3.0, 0.0, 1.0 ) );',
+      '  vec3 lG = mix( tmTla0( lT, min( vColor, vec3( 0.21, 0.27, 0.15 ) ), 0.3, lB ), tmStena0( lT, mix( vColor, vec3( 0.15, 0.2, 0.105 ), clamp( ( lS - 0.24 ) * 6.0, 0.0, 1.0 ) ), clamp( ( lS - 0.2 ) * 2.4, 0.0, 1.0 ) * 0.75 + ( lB - 0.5 ) * 0.9, lB ), clamp( ( dot( vLn, vLn ) + ( lT.g - 0.5 ) * 0.5 - 0.42 ) * 3.0, 0.0, 1.0 ) );',
       '  diffuseColor.rgb = mix( diffuseColor.rgb * ( 0.62 + 0.55 * lT.g ), lG, max( lW, fW ) );',
       '}'] },
-    gozdtla: { c: [
-      'float gR = ( vColor.g - vColor.b ) / max( vColor.g, 0.01 ), gU = 1.0 - dot( vLn, vLn ); vec3 lT = texture2D( uLica, vLp.xz * 1.8 ).rgb; float gN = lT.g * 0.6 + lT.b * 0.4;',
+    gozdtla: { v: 'attribute float sled;\nvarying float vSled;\n', vb: ' vSled = sled;', f: 'varying float vSled;\n', c: () => [
+      'float lB = vLb, gR = ( vColor.g - vColor.b ) / max( vColor.g, 0.01 ), gU = 1.0 - dot( vLn, vLn ); vec3 lT = texture2D( uLica, vLp.xz * 1.6 ).rgb; float gN = lT.g * 0.6 + lT.b * 0.4;',
       'float gF = clamp( ( gR - 0.11 + ( gN - 0.5 ) * 0.45 ) * 16.0 + 0.5, 0.0, 1.0 ) * clamp( gR * 20.0, 0.0, 1.0 ) * step( 0.25, gU );',
-      'float gP = clamp( ( gR + 0.075 ) * 28.0, 0.0, 1.0 ) * step( 0.7, gU ) * ( 1.0 - clamp( ( vColor.r - 0.52 ) * 16.0, 0.0, 1.0 ) );',
-      'diffuseColor.rgb = mix( mix( vColor, vec3( 0.485, 0.48, 0.465 ), gP ) * ( 0.62 + 0.58 * gN ), tmTla0( lT, vColor * 0.85, 0.25 ), gF );'] },
-    pec: { v: 'attribute float kamen;\nvarying float vKam;\nvarying float vNy;\n', vb: ' vKam = kamen; vNy = normal.y;', f: 'varying float vKam;\nvarying float vNy;\n', c: ['#include <color_fragment>',
+      'float gP = clamp( ( gR + 0.075 ) * 28.0, 0.0, 1.0 ) * step( 0.7, gU ) * ( 1.0 - clamp( ( vColor.r - 0.52 ) * 16.0, 0.0, 1.0 ) );',   // (the paving's own grey up to that edge)
+      'diffuseColor.rgb = mix( mix( mix( vColor, vec3( 0.485, 0.48, 0.465 ), gP ) * ( 0.62 + 0.58 * gN ), tmTla0( lT, vColor * 0.85, 0.25, lB ), gF ), ' + TM_RAVNO + ', vSled );'] },
+    pec: { v: 'attribute float kamen;\nvarying float vKam;\nvarying float vNy;\n', vb: ' vKam = kamen; vNy = normal.y;', f: 'varying float vKam;\nvarying float vNy;\n', c: () => ['#include <color_fragment>',
       'if ( vKam > 0.5 ) {',
-      '  vec3 lT = texture2D( uLica, tmUv( vLp, vLn ) * 1.7 ).rgb; float lM = clamp( ( vNy * 0.75 + ( lT.b - 0.5 ) * 0.9 + ( lT.g - 0.5 ) * 0.5 - 0.45 ) * 6.0, 0.0, 1.0 );',
+      '  vec3 lT = texture2D( uLica, tmUv( vLp, vLn, 0.5 ) * 1.7 ).rgb; float lM = clamp( ( vNy * 0.75 + ( lT.b - 0.5 ) * 0.9 + ( lT.g - 0.5 ) * 0.5 - 0.45 ) * 6.0, 0.0, 1.0 );',
       '  diffuseColor.rgb = mix( vec3( 0.55, 0.53, 0.48 ) * ( 0.2 + 1.15 * lT.r ), vec3( 0.150, 0.190, 0.105 ) * ( 0.25 + 1.5 * lT.g ), lM * 0.85 * ( 1.0 - TM_ZIMA ) );',
       '  diffuseColor.rgb = tmSneg( diffuseColor.rgb, vNy * 0.8, lT.r, lT.g );',
       '}'] },
   };
-  function tmNizka(m, t, kind, out) {
-    const ob = m.onBeforeCompile, key = m.customProgramCacheKey(), K = TM_LO[kind], own = kind === 'lica' || kind === 'gozdtla'; const bare = kind === 'strme' || kind === 'gozdtla';   // (the grit picture stays on the material, tmWalls knows the verge by it; only its readings go)
+  function tmSlika(m, t, kind, out, two) {
+    const ob = m.onBeforeCompile, key = m.customProgramCacheKey(), K = TM_LO[kind], own = kind === 'lica' || kind === 'gozdtla', bare = kind === 'strme' || kind === 'gozdtla';   // (the grit picture stays on the material, tmWalls knows the verge by it; only its readings go)
     m.onBeforeCompile = (sh, r) => { if (!own) ob.call(m, sh, r); sh.uniforms.uLica = { value: t };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + (K.v || '') + TM_LO_V).replace('#include <begin_vertex>', '#include <begin_vertex>' + TM_LO_VB + (K.vb || ''));
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + (K.f || '') + TM_LO_F).replace('#include <color_fragment>', K.c.join('\n')); if (bare) sh.fragmentShader = '#undef USE_MAP\n' + sh.fragmentShader; };
-    m.customProgramCacheKey = () => (own ? '' : key + '|') + 'tm-' + kind + '0'; tmZima(m, out); m.needsUpdate = true; return m;
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + (K.f || '') + TM_LO_F).replace('#include <color_fragment>', K.c(two).join('\n')); if (bare) sh.fragmentShader = '#undef USE_MAP\n' + sh.fragmentShader; };
+    m.customProgramCacheKey = () => (own ? '' : key + '|') + 'tm-' + kind + (two ? '2' : '1'); tmZima(m, out); m.needsUpdate = true; return m;
   }
-  // (far away: the patches at the corners, on each pixel only the crowns and the rock's beds, one reading)
-  function tmDaljave0(m, t, attr, out) {
+  // far away: the forest's light and dark in patches of ~40-250 m at the corners, on each pixel the crowns (4-12 m) and the rock's beds, above NIZKA their
+  // stands too. 'lega': the point on the ground (the valley's own positions are moved every frame)
+  function tmDaljave(m, t, attr, out, two) {
     const ob = m.onBeforeCompile, key = m.customProgramCacheKey();
     m.onBeforeCompile = (sh, r) => { ob.call(m, sh, r); sh.uniforms.uLica = { value: t };
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + (attr ? 'attribute vec3 lega;\n' : '') + TM_VAL + 'varying vec2 vLu;\nvarying vec3 vLd;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 vLg = ' + (attr ? 'lega' : 'position') + '; vLu = ( vLg.xz + vLg.y * vec2( 0.8, 0.6 ) ) / 97.0;\n' + [
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + (attr ? 'attribute vec3 lega;\n' : '') + TM_VAL + 'varying vec4 vLu;\nvarying vec3 vLd;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 vLg = ' + (attr ? 'lega' : 'position') + '; vLu = vec4( ( vLg.xz + vLg.y * vec2( 0.8, 0.6 ) ) / ' + (two ? '83.0' : '97.0') + ', ( vLg.zx + vLg.y * vec2( -0.6, 0.8 ) ) / 190.0 );\n' + [
           'float dA = tmVal( vLg.xz * 0.03 ), dB = tmVal( vLg.zx * 0.13 + 2.0 ), dS = tmVal( vec2( ( vLg.x + vLg.z ) * 0.045, vLg.y * 0.05 ) );',
-          'vLd = vec3( ( dS - 0.5 ) * 0.5 + ( dB - 0.5 ) * 0.25, 0.25 + 0.9 * dA + 0.6 * dB, dA * 0.6 + dS * 0.4 );'].join('\n'));
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uLica;\nvarying vec2 vLu;\nvarying vec3 vLd;').replace('#include <color_fragment>', [
+          'vLd = vec3( ( dS - 0.5 ) * 0.5' + (two ? '' : ' + ( dB - 0.5 ) * 0.25') + ', 0.25 + 0.9 * dA' + (two ? '' : ' + 0.6 * dB') + ', dA * 0.6 + dS * 0.4 );'].join('\n'));
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uLica;\nvarying vec4 vLu;\nvarying vec3 vLd;').replace('#include <color_fragment>', [
         '#include <color_fragment>',
-        'vec3 lT = texture2D( uLica, vLu ).rgb;',
-        'float dK = clamp( ( diffuseColor.r - diffuseColor.g * 0.86 + vLd.x - ( lT.g - 0.5 ) * 0.35 - 0.07 ) * 11.0, 0.0, 1.0 );',
-        'if ( TM_ZIMA > 0.5 ) diffuseColor.rgb = mix( mix( vec3( 0.30, 0.335, 0.32 ), vec3( 0.80, 0.84, 0.89 ), smoothstep( 0.36, 0.6, lT.g + ( vLd.z - 0.5 ) * 0.4 ) ), mix( vec3( 0.46, 0.465, 0.46 ) * ( 0.7 + 0.5 * lT.r ), vec3( 0.80, 0.84, 0.89 ), smoothstep( 0.5, 0.72, lT.r * 0.5 + vLd.z * 0.5 ) ), min( dK, smoothstep( 0.5, 0.62, vLd.x + 0.5 ) ) );',
-        'else diffuseColor.rgb = mix( vec3( 0.150, 0.205, 0.118 ) * ( 0.3 + 1.4 * lT.g ), vec3( 0.45, 0.455, 0.42 ) * ( 0.3 + 1.05 * lT.r ), dK ) * vLd.y;'].join('\n'));
+        'vec3 lT = texture2D( uLica, vLu.xy ).rgb;',
+        two ? 'vec3 lU = texture2D( uLica, vLu.zw ).rgb; float dB = lU.b, dG = lU.g, dL = vLd.y + 0.6 * dB, dK = smoothstep( 0.03, 0.12, diffuseColor.r - diffuseColor.g * 0.86 + vLd.x + ( dB - 0.5 ) * 0.45 - ( dG - 0.5 ) * 0.35 ) * 0.85;'   // (the grey of the vertices: the steep faces)
+          : 'float dG = lT.g, dL = vLd.y, dK = clamp( ( diffuseColor.r - diffuseColor.g * 0.86 + vLd.x - ( lT.g - 0.5 ) * 0.35 - 0.07 ) * 11.0, 0.0, 1.0 );',
+        // (winter: the evergreen forest under snow, its crowns dark between the white, and the steep rock with the snow on its beds; the vertices are whitened then, so where the rock is comes from the picture)
+        'if ( TM_ZIMA > 0.5 ) diffuseColor.rgb = mix( mix( vec3( 0.30, 0.335, 0.32 ), vec3( 0.80, 0.84, 0.89 ), smoothstep( 0.36, 0.6, lT.g * 0.6 + dG * 0.4 + ( vLd.z - 0.5 ) * 0.4 ) ), mix( vec3( 0.46, 0.465, 0.46 ) * ( 0.7 + 0.5 * lT.r ), vec3( 0.80, 0.84, 0.89 ), smoothstep( 0.5, 0.72, lT.r * 0.5 + vLd.z * 0.5 ) ), min( dK, smoothstep( 0.5, 0.62, vLd.x + 0.5 ) ) );',
+        'else diffuseColor.rgb = mix( vec3( 0.150, 0.205, 0.118 ) * ( 0.3 + 0.85 * lT.g + 0.55 * dG ), ' + (two ? 'vec3( 0.50, 0.50, 0.47 )' : 'vec3( 0.45, 0.455, 0.42 )') + ' * ( 0.3 + 1.05 * lT.r ), dK ) * dL;'].join('\n'));
+      // (27. 12. 2026: the valley where the near world ends lay wholly in the fog's colour, one pale patch beside the road's edge. In the rain and the mist the
+      // near world ends sooner, its last trees in the fog's colour; before a darker valley they would stand white, so there it stays in the haze: tmJas)
       if (attr) tmJas(sh, out, 'vLd.z'); };
-    m.customProgramCacheKey = () => key + '|tm-dalj0' + (attr ? 'L' : ''); tmZima(m, out);
+    m.customProgramCacheKey = () => key + '|tm-dalj' + (two ? '2' : '1') + (attr ? 'L' : ''); tmZima(m, out);
     m.needsUpdate = true;
   }
   function tmLica(out) {
-    const lo = API.LOD.tier === 0, dalj = lo ? tmDaljave0 : tmDaljave;   // (NIZKA: one reading for each pixel)
+    const two = API.LOD.tier > 1;   // (two readings of the picture for each pixel only on VISOKA, the wall's also on SREDNJA)
     const root = out.root, own = Object.prototype.hasOwnProperty.call(root, 'add'), add0 = root.add; let mat = null; const L = out.marks.lica = { faces: 0, far: 0, valley: 0 };
     const tx = () => out.licaTex || (out.ownTex.push(out.licaTex = tmLicaTex()), out.licaTex);
-    root.children.forEach(o => { if (o.userData.daljave && !o.material.userData.lica) { o.material.userData.lica = 1; dalj(o.material, tx(), false, out); L.far++; } });
-    out.ground.traverse(o => { if (o.isMesh && o.geometry.attributes.steep && !o.material.userData.lica) { o.material.userData.lica = 1; if (lo) tmNizka(o.material, tx(), 'strme', out); else tmStrme(o.material, tx(), out); L.ground = (L.ground || 0) + 1; } });
-    if (out.bankinaMat) { if (lo) tmNizka(out.bankinaMat, tx(), 'gozdtla', out); else tmGozdTla(out.bankinaMat, tx(), out); L.bankina = 1; }
-    if (out.matV && out.marks.pecKamen) { if (lo) tmNizka(out.matV, tx(), 'pec', out); else tmPecina(out.matV, tx(), out); L.pec = out.marks.pecKamen; }
+    root.children.forEach(o => { if (o.userData.daljave && !o.material.userData.lica) { o.material.userData.lica = 1; tmDaljave(o.material, tx(), false, out, two); L.far++; } });
+    out.ground.traverse(o => { if (o.isMesh && o.geometry.attributes.steep && !o.material.userData.lica) { o.material.userData.lica = 1; tmSlika(o.material, tx(), 'strme', out, two); L.ground = (L.ground || 0) + 1; } });
+    if (out.bankinaMat) { tmSlika(out.bankinaMat, tx(), 'gozdtla', out); L.bankina = 1; }
+    if (out.matV && out.marks.pecKamen) { tmSlika(out.matV, tx(), 'pec', out); L.pec = out.marks.pecKamen; }
     const face = (o) => { const g = o.geometry, p = g.attributes.position, n = g.attributes.normal, c = g.attributes.color, kam = new Float32Array(p.count), P = API.VR, H = TMT || [1, 1, 1];
       for (let k = 0; k < p.count; k++) { const x = p.getX(k), y = p.getY(k), z = p.getZ(k), ny = Math.abs(n.getY(k)), fo = vrLCf(x, z, 0), bare = vrLCf(x, z, 2);
         // (the steepest, ~65 degrees and more, bares its rock in patches, less under WorldCover's forest)
@@ -1384,12 +1294,12 @@
         const q = 0.86 + 0.28 * P.n2(x * 0.09 + y * 0.05, z * 0.09), s = 1 - fo;
         c.setXYZ(k, lerp(0.175, 0.27, s) * q * H[0], lerp(0.225, 0.3, s) * q * H[1], lerp(0.115, 0.15, s) * q * H[2]); }
       g.setAttribute('kamen', new THREE.BufferAttribute(kam, 1)); c.needsUpdate = true;
-      o.material = mat || (mat = lo ? tmNizka(new THREE.MeshLambertMaterial({ vertexColors: true }), tx(), 'lica', out) : tmLicaMat(tx(), out)); o.userData.lica = true; L.faces++; };
+      o.material = mat || (mat = tmSlika(new THREE.MeshLambertMaterial({ vertexColors: true }), tx(), 'lica', out, API.LOD.tier > 0)); o.userData.lica = true; L.faces++; };
     root.add = function (...a) {
       for (const o of a) { const m = o && o.isMesh && o.material;
         // (tmWalls' slopes: the picture of the crowns, 512 px; its concrete's has 256)
         if (m && m.isMeshLambertMaterial && m.map && m.map.isCanvasTexture && m.map.image && m.map.image.width === 512 && m.vertexColors && o.geometry.attributes.uv) face(o);
-        else if (m && o.name === 'dolina') { o.geometry.setAttribute('lega', new THREE.BufferAttribute(Float32Array.from(o.geometry.attributes.position.array), 3)); dalj(m, tx(), true, out); L.valley++; }
+        else if (m && o.name === 'dolina') { o.geometry.setAttribute('lega', new THREE.BufferAttribute(Float32Array.from(o.geometry.attributes.position.array), 3)); tmDaljave(m, tx(), true, out, two); L.valley++; }
         add0.call(this, o); }
       return this; };
     Promise.resolve().then(() => { if (own) root.add = add0; else delete root.add; });   // (the world's other files add theirs in the same call)
