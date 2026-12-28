@@ -175,7 +175,7 @@
   // The shared ground's own look-ups: where its pkSc is 0 the drawing above replaces all they give, where it is 1 only the mean is left of them; so they are not made (the same picture, faster).
   const PK_MAP = /#ifdef USE_MAP\n  vec4 pkT[\s\S]*?\n  #endif\n\n#endif/;
   function tla({ root, tMat, out }) {
-    const t = tlaTex(), dez = out.medeuDez, gr = out.medeuGranit, mean = meanR(tMat.map).toFixed(3), u = (sh) => { sh.uniforms.mdTla = { value: t }; sh.uniforms.mdDez = dez; }, had = tMat.onBeforeCompile, G = TLA_GLSL(mean); (out.ownTex = out.ownTex || []).push(t);
+    const t = tlaTex(), dez = out.medeuDez, gr = out.medeuGranit, mean = meanR(tMat.map).toFixed(3), u = (sh) => { sh.uniforms.mdTla = { value: t }; sh.uniforms.mdDez = dez; }, had = tMat.onBeforeCompile, G = TLA_GLSL(mean); (out.ownTex = out.ownTex || []).push(t); out.medeuTla = t;
     tMat.onBeforeCompile = function (sh, r) { had.call(this, sh, r); u(sh); sh.fragmentShader = sh.fragmentShader.replace(PK_MAP, 'diffuseColor.rgb *= ' + mean + ';'); sh.uniforms.mdGra = { value: gr }; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdTla, mdGra; uniform float mdDez; float mdRok = 0.0, mdSno = 0.0;').replace('#include <color_fragment>', TLA_GLSL(mean, true)).replace(AMB, AMB.replace('diffuseColor.rgb', 'diffuseColor.rgb * mix( mix( vec3( 1.2, 1.07, 0.9 ), vec3( 0.94, 1.0, 1.08 ), mdSno ), mix( vec3( 1.45, 1.26, 1.03 ), vec3( 1.25, 1.2, 1.14 ), mdDez ), mdRok )')); };   // (the granite is painted for the sun, so its shade gets as much more)
     tMat.customProgramCacheKey = () => 'medeuTla7'; tMat.needsUpdate = true; root.traverse((m) => { if (m.isMesh && m.material === tMat) m.renderOrder = 5; });   // (drawn last of the opaque: not worked out under trees, ways and houses)
     const grit = API.vrGritTex(), done = new Set(); root.traverse((m) => { const q = m.isMesh && m.material; if (!q || Array.isArray(q) || q.map !== grit || q.transparent || !q.vertexColors || !q.isMeshLambertMaterial || done.has(q)) return; done.add(q);
@@ -203,17 +203,23 @@
 
   /* ---- granite (25. 12.): broken faces along the mapped cliffs, ribs on the mapped bare rock, boulders at their foot ---- */
   const STONE = [[0.8, 0.735, 0.67], [0.73, 0.68, 0.63], [0.87, 0.775, 0.695], [0.665, 0.625, 0.585]], TURF = [0.5, 0.53, 0.29], SUN = [-0.687, 0.64, 0.344];
-  // granite from a few metres (512 px = 10 m, seamless): the relief of broken blocks, each face tilted its own way and lit from above, dark in the clefts; runs of water, rust, lichen and grain over it
+  // granite from a few metres (512 px = 10 m, seamless): three sets of joints, unevenly spaced, that come and go, the rock between them leaning out and broken back at the next one, lit from above, dark in the clefts; runs of water, rust, lichen and grain over it
   function graTex() {
     const S = 512, Q = API.rng(6127), lat = (n, m) => { const L = new Float32Array(n * m); for (let i = 0; i < n * m; i++) L[i] = Q(); return (u, v) => { const x = u * n, y = v * m, i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f *= f * (3 - 2 * f); g *= g * (3 - 2 * g); const q = (p, r) => L[((r % m + m) % m) * n + (p % n + n) % n]; return (q(i, j) * (1 - f) + q(i + 1, j) * f) * (1 - g) + (q(i, j + 1) * (1 - f) + q(i + 1, j + 1) * f) * g; }; };
-    let tone = 0; // broken faces: the height of the nearest block's own tilted plane, and how light it is for its tilt
-    const faces = (n, m, tilt, step) => { const R = new Float32Array(n * m * 5); for (let k = 0; k < R.length; k++) R[k] = Q(); return (u, v) => { const x = u * n, y = v * m, i = Math.floor(x), j = Math.floor(y); let a = 9, h = 0, id = 0; for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) { const k = ((((j + q) % m + m) % m) * n + ((i + p) % n + n) % n) * 5, dx = x - i - p - R[k], dy = y - j - q - R[k + 1], d = Math.abs(dx) * 0.55 + Math.abs(dy) * 0.55 + Math.hypot(dx, dy) * 0.45; if (d < a) { a = d; h = (R[k + 2] - 0.5) * tilt * dx + (R[k + 3] - 0.62) * tilt * dy + R[k + 4] * step; id = k; } } tone += tilt * (0.75 * (R[id + 3] - 0.5) + 0.35 * (R[id + 2] - 0.5)); return h; }; };
-    const n4 = lat(4, 4), n9 = lat(9, 9), n26 = lat(26, 26), n27 = lat(26, 26), n70 = lat(70, 70), n150 = lat(150, 150), run = lat(40, 3), A = faces(6, 7, 1.5, 0.9), B = faces(17, 21, 0.62, 0.34), H = new Float32Array(S * S), W = new Float32Array(S * S);
-    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const u = i / S, v = j / S, U = u + (n26(u, v) - 0.5) * 0.016 + (n9(u, v) - 0.5) * 0.045, V = v + (n27(u, v) - 0.5) * 0.014 + (n9(v, u) - 0.5) * 0.03; tone = 0; H[j * S + i] = A(U, V) + B(U, V) + 0.5 * n9(u, v) + 0.2 * n26(v, u) + 0.09 * n70(u, v) + 0.05 * n150(u, v); W[j * S + i] = tone; }
+    const n4=lat(4,4),n9=lat(9,9),n26=lat(26,26),n27=lat(26,26),n70=lat(70,70),n150=lat(150,150),run=lat(40,3);
+    // the joints: a set of parallel breaks a*u+b*v, unevenly spaced; between two breaks the face leans out and is broken back at the next one
+    const joints=(a,b,n,tilt)=>{const E=[0],R=[];for(let k=0;k<n;k++){E.push(E[k]+0.35+Q()*Q()*2.2);R.push([Q()-0.5,Q()])}const L=E[n];for(let k=0;k<=n;k++)E[k]/=L;
+    return(u,v,o)=>{let p=a*u+b*v;p-=Math.floor(p);let k=0;while(p>E[k+1])k++;const w=E[k+1]-E[k],f=(p-E[k])/w;const z=(q)=>R[q%n][0]*0.5,g=ss(0.72,1,f);o[0]=((f<0.8?f/0.8:(1-f)/0.2)-0.5)*w*tilt*(0.35+R[k][1])+z(k)+(z(k+1)-z(k))*g;o[1]=R[k][0];o[2]=Math.min(f,1-f)*w;}};
+    const J=[joints(1,3,7,4),joints(3,-1,7,4),joints(-2,3,5,3)],o=[0,0,0];
+    const H=new Float32Array(S*S),W=new Float32Array(S*S);
+    for(let j=0;j<S;j++)for(let i=0;i<S;i++){const u=i/S,v=j/S,U=u+(n9(u,v)-0.5)*0.045+(n27(v,u)-0.5)*0.02+(n70(u,v)-0.5)*0.009,V=v+(n9(v,u)-0.5)*0.04+(n27(u,v)-0.5)*0.02+(n70(v,u)-0.5)*0.009;
+    let h=0,t=0;for(let k=0;k<3;k++){J[k](U,V,o);const m=ss(0.34,0.6,[n4(u,v),n4(v,u+0.4),n9(u+0.3,v)][k]);h+=o[0]*m;t+=o[1]*m}
+    const r=1-Math.abs(2*n26(u,v)-1),r2=1-Math.abs(2*n70(v,u)-1);
+    H[j*S+i]=h+0.9*n9(u,v)+0.22*r*n70(u,v)+0.16*r2*n9(v,u)+0.12*n150(u,v);W[j*S+i]=t}
     const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), im = x.createImageData(S, S), D = im.data, M = S - 1, h = (i, j) => H[(j & M) * S + (i & M)];
     for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const u = i / S, v = j / S, h0 = h(i, j), up = h(i, j - 1) - h(i, j + 1), si = h(i - 1, j) - h(i + 1, j), low = (h(i - 5, j) + h(i + 5, j) + h(i, j - 5) + h(i, j + 5)) / 4 - h0, far = (h(i - 14, j) + h(i + 14, j) + h(i, j - 14) + h(i, j + 14)) / 4 - h0, gr = Q() - 0.5, big = n4(u, v);
-      let L = 0.78 + 0.23 * W[j * S + i] + Math.max(-0.3, Math.min(0.13, -1.2 * up - 0.55 * si)) - 0.5 * Math.max(0, Math.min(0.5, low)) - 0.22 * Math.max(-0.4, Math.min(0.6, far)) + 0.18 * (big - 0.5) + 0.09 * gr; L *= 1 - 0.2 * ss(0.6, 0.88, run(u, v)) * ss(0.35, 0.65, big);
-      const t = ss(0.45, 0.78, n9(u + 0.37, v + 0.11)), l = 0.45 * ss(0.55, 0.74, n26(v + 0.2, u) * 0.55 + n4(v, u + 0.3) * 0.45) * (gr > -0.2 ? 1 : 0.3), k = (j * S + i) * 4; D[k] = 255 * Math.min(1, L * (1 + 0.06 * t) * (1 - 0.1 * l)); D[k + 1] = 255 * Math.min(1, L * (1 - 0.02 * t) * (1 - 0.02 * l)); D[k + 2] = 255 * Math.min(1, L * (1 - 0.1 * t) * (1 - 0.36 * l)); D[k + 3] = 255; }
+      let L=0.80+0.2*W[j*S+i]+Math.max(-0.3,Math.min(0.13,-1.0*up-0.5*si))-0.4*Math.max(0,Math.min(0.5,low))-0.3*Math.max(-0.4,Math.min(0.6,far))+0.2*(big-0.5)+0.1*gr+0.1*(n150(v,u)-0.5);L*=1-0.24*ss(0.55,0.85,run(u,v))*ss(0.35,0.65,big);
+      const t = ss(0.45, 0.78, n9(u + 0.37, v + 0.11)), l = 0.45 * ss(0.55, 0.74, n26(v + 0.2, u) * 0.55 + n4(v, u + 0.3) * 0.45) * (gr > -0.2 ? 1 : 0.3), k = (j * S + i) * 4; D[k] = 255 * Math.min(1, L * (1 + 0.05 * t) * (1 - 0.1 * l)); D[k + 1] = 255 * Math.min(1, L * (1 - 0.02 * t) * (1 - 0.02 * l)); D[k + 2] = 255 * Math.min(1, L * (1 - 0.09 * t) * (1 - 0.26 * l)); D[k + 3] = 255; }
     x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
   }
   // a net of points V[row][column] as rock: flat faces split this way and that, one tint to a block, each point's shade K (cracks dark, edges light), turf where a face lies flat; what is turned from the sun is painted lighter and warmer, for the light the road and the slope opposite throw back at it
@@ -222,7 +228,7 @@
       const g = G(P[0][0], P[0][2]), k = [K[r][c], K[r][d], K[r + 1][d], K[r + 1][c]], In = ins(c), s0 = STONE[(rpHash(sd + (c >> 1), (r >> 1) + 5) * 4) | 0], w = rpHash(sd + c, r + 90);
       for (const [i, j, m] of w < 0.5 ? [[0, 1, 2], [0, 2, 3]] : [[0, 1, 3], [1, 2, 3]]) { const a = P[i], b = P[j], q = P[m], ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = q[0] - a[0], vy = q[1] - a[1], vz = q[2] - a[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, nl = Math.hypot(nx, ny, nz); if (nl < 1e-4) continue;
         if ((a[0] - In[0]) * nx + (a[1] - In[1]) * ny + (a[2] - In[2]) * nz < 0) nl = -nl; nx /= nl; ny /= nl; nz /= nl;
-        const f = 0.85 * ss(0.66, 0.92, ny) * (0.35 + 0.65 * w), e = 1 + 0.6 * (1 - ss(-0.1, 0.55, nx * SUN[0] + ny * SUN[1] + nz * SUN[2])), C = [(s0[0] + (TURF[0] - s0[0]) * f) * e, (s0[1] + (TURF[1] - s0[1]) * f) * (0.05 + 0.95 * e), (s0[2] + (TURF[2] - s0[2]) * f) * (0.12 + 0.88 * e)], sh = (v) => [C[0] * v, C[1] * v, C[2] * v], top = Math.abs(ny) > 0.8, X = Math.abs(nx) > Math.abs(nz), uv = (p) => top ? [p[0] / 10, p[2] / 10] : [(X ? p[2] : p[0]) / 10, p[1] / 10];
+        const f = 0.5 * ss(0.72, 0.95, ny) * (0.35 + 0.65 * w), e = 1 + 0.6 * (1 - ss(-0.1, 0.55, nx * SUN[0] + ny * SUN[1] + nz * SUN[2])), C = [(s0[0] + (TURF[0] - s0[0]) * f) * e, (s0[1] + (TURF[1] - s0[1]) * f) * (0.05 + 0.95 * e), (s0[2] + (TURF[2] - s0[2]) * f) * (0.12 + 0.88 * e)], sh = (v) => [C[0] * v, C[1] * v, C[2] * v], top = Math.abs(ny) > 0.8, X = Math.abs(nx) > Math.abs(nz), uv = (p) => top ? [p[0] / 10, p[2] / 10] : [(X ? p[2] : p[0]) / 10, p[1] / 10];
         g.triO(a, b, q, sh(k[i]), In, sh(k[j]), sh(k[m]), uv(a), uv(b), uv(q)); } } }
   }
   // one rock out of the ground: n points round in rings [reach, height]; each point stands on its own ground, lvl of it level with the rock's middle (the slope's lower side is the taller one)
@@ -360,11 +366,39 @@
     herb.addTo(o.root, false); bush.addTo(o.root, false); return n;
   }
 
+  // The two small ponds in the valley (def.lakes): not a deep mountain lake's one blue. Shallow, with the stream's silt: grey-green, its bed shows at the shore, darker patches and the sky
+  // lie on it in drifts (a guess at the tones: the map gives only the shores). The shared builder's points get the colours, the water picture
+  // (a strong blue) gives only its ripples.
+  function ribnik(o) {
+    const L = o.P.lakes, V = API.VR; let n = 0; if (!L.length) return n;
+    for (const m of o.root.children) { const g = m.geometry, c = m.material && m.material.isMeshPhongMaterial && m.material.map === o.out.dyn.water && g && g.attributes.color; if (!c || c.normalized) continue;
+      const p = g.attributes.position, b = L.find((k) => Math.abs(p.getY(0) - k.h) < 0.01 && p.getX(0) > k.x0 - 20 && p.getX(0) < k.x1 + 20 && p.getZ(0) > k.z0 - 20 && p.getZ(0) < k.z1 + 20); if (!b) continue;
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), e = API.vrWater(x, z).e, d = ss(0, 9, e + (V.n6(x, z) - 0.5) * 6), w = ss(0.42, 0.72, V.n4(x * 0.7 + z * 0.5, z * 1.6)) * 0.4;
+        c.setXYZ(i, ...[[0.2, 0.075, 0.24], [0.19, 0.135, 0.3], [0.13, 0.125, 0.31]].map(([q, r, t]) => { const u = q + (r - q) * d; return u + (t - u) * w; })); n++; }
+      c.needsUpdate = true; if (m.material.userData.medeu) continue; m.material.userData.medeu = 1;
+      m.material.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'float mdV = mapTexelToLinear( texture2D( map, vUv ) ).g; diffuseColor.rgb *= 0.72 + mdV * 1.15;'); }; m.material.customProgramCacheKey = () => 'medeuRibnik'; m.material.needsUpdate = true; }
+    return n;
+  }
+
+  // The stones, the concrete and the plaster from close by (27. 12.): the scenery's one material (vertex colours only) has a grain within about 100 m of the camera (it hangs some 60 m behind the car). What it is on is told by
+  // its colour: the pink cast of the stones gets the granite's picture, the plain greys (walls, dam, houses' plaster) runs of water, blotches and grit; everything more colourful stays.
+  const SCEN_GLSL = ['#include <color_fragment>', '#ifdef USE_COLOR', '{ float mdX = max( vColor.r, max( vColor.g, vColor.b ) ), mdS = ( mdX - min( vColor.r, min( vColor.g, vColor.b ) ) ) / max( mdX, 1e-3 );',
+    'float mdF = 1.0 - smoothstep( 80.0, 125.0, distance( vOuW, ouCam ) ); mdF *= ( 1.0 - smoothstep( 0.24, 0.3, mdS ) ) * step( vColor.b, vColor.r + 0.03 ) * smoothstep( 0.2, 0.34, mdX );', 'if ( mdF > 0.01 ) {',
+    'vec3 mdM = abs( cross( dFdx( vOuW ), dFdy( vOuW ) ) ); bool mdUp = mdM.y > max( mdM.x, mdM.z ) * 1.2; vec2 mdU = mdUp ? vOuW.xz : vec2( mdM.x > mdM.z ? vOuW.z : vOuW.x, vOuW.y );',
+    'if ( mdS > 0.115 ) { vec3 mdT = texture2D( mdGra, mdU * 0.17, -0.5 ).rgb; diffuseColor.rgb *= mix( vec3( 1.0 ), mdT * mdT * 1.62, mdF * 0.72 ); }',
+    'else { vec4 mdT = texture2D( mdTla, mdU * 0.23, -0.5 ); float mdR = texture2D( mdTla, mdUp ? mdU * 0.09 : mdU * vec2( 0.31, 0.02 ) ).b - 0.5; diffuseColor.rgb *= 1.0 + mdF * ( ( mdT.g - 0.5 ) * 0.3 + ( mdT.b - 0.5 ) * 0.22 + min( mdR, 0.1 ) * vec3( 0.55, 0.6, 0.68 ) ); }',
+    '} }', '#endif'].join('\n');
+  function scenMat(m, out) {
+    const had = m.onBeforeCompile, key = m.customProgramCacheKey; m.onBeforeCompile = function (sh, r) { had.call(this, sh, r); sh.uniforms.mdGra = { value: out.medeuGranit }; sh.uniforms.mdTla = { value: out.medeuTla };
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mdTla, mdGra;').replace('#include <color_fragment>', SCEN_GLSL); };
+    m.customProgramCacheKey = function () { return key.call(this) + '|medeuBliz'; }; m.needsUpdate = true;
+  }
+
   const baseX = LK.extra;
   const onLane = (x, z, m) => ESCAPE.some((q) => dLine(q[1], x, z) < q[0] / 2 + m) || !!(LK.medeuOnWay && LK.medeuOnWay(x, z, m));
   LK.medeuOnLane = () => true;   // (out here, not in the hook below: asked by js/world-chase-bt35.js, whose loose roadside patches stay off this road; kept free of the built world)
   LK.extra = function (o) { const r = baseX ? baseX.call(this, o) : undefined; if (!T) return r; o.out.medeuDez = { value: 0 }; const gr = o.out.medeuGranit = graTex(); (o.out.ownTex = o.out.ownTex || []).push(gr); o.tMatT = listje(o); o.out.medeuResnica = lay(o); o.out.medeuResnica.pokrov = pokrov(o, o.excluded);
-    o.out.medeuResnica.tla = tla(o); o.excluded = () => true; return r; };   // (the shared roadside patches and tufts, js/world-chase-bt20.js, -bt35.js, -bt80.js, stay off this road: its verges are drawn below, »Medeu, resnični kraj« 25. 12.)
+    o.out.medeuResnica.tla = tla(o); if (o.matV) scenMat(o.matV, o.out); o.out.medeuResnica.ribnik = ribnik(o); o.excluded = () => true; return r; };   // (the shared roadside patches and tufts, js/world-chase-bt20.js, -bt35.js, -bt80.js, stay off this road: its verges are drawn below, »Medeu, resnični kraj« 25. 12.)
 
   function lay({ scen, root, out, P, excl, CR, tMatT }) {
     const st = { lamps: 0, low: 0, walls: 0, byroad: 0, rails: 0, fence: 0, fountain: 0, square: 0, escape: 0, trees: 0, faces: 0, ribs: 0, stones: 0, granite: 0, verts: 0 }, count = () => { let v = 0; for (const g of scen.map.values()) v += g.P.length / 3; return v; }, v0 = count();
@@ -374,11 +408,11 @@
     // a wall on the ground along points [x, z]: its two faces and its top; a piece whose end is within the road's room or in something else's place left out
     const wall = (Q, h, th, col, top) => { let n = 0; for (let j = 0; j + 1 < Q.length; j++) { const [ax, az] = Q[j], [bx, bz] = Q[j + 1], L = Math.hypot(bx - ax, bz - az); if (L < 0.2 || L > 7) continue;
       if (past(ax, az) < OUT - 0.1 || past(bx, bz) < OUT - 0.1 || taken((ax + bx) / 2, (az + bz) / 2, 0.2)) continue;
-      const nx = -(bz - az) / L * th / 2, nz = (bx - ax) / L * th / 2, ga = caGround(ax, az), gb = caGround(bx, bz), g = G((ax + bx) / 2, (az + bz) / 2), mid = [(ax + bx) / 2, (ga + gb) / 2, (az + bz) / 2];
+      const nx = -(bz - az) / L * th / 2, nz = (bx - ax) / L * th / 2, ga = caGround(ax, az), gb = caGround(bx, bz), g = G((ax + bx) / 2, (az + bz) / 2), mid = [(ax + bx) / 2, (ga + gb) / 2, (az + bz) / 2], tone = 0.9 + 0.16 * rpHash(j, 611), c1 = col.map((v) => v * tone), c2 = top.map((v) => v * tone);   // (cast in lengths, each its own shade)
       const V = (x, y, z, s) => [x + nx * s, y, z + nz * s], a0 = ga - 0.8, b0 = gb - 0.8, a1 = ga + h, b1 = gb + h;
-      for (const s of [-1, 1]) g.quadO(V(ax, a0, az, s), V(bx, b0, bz, s), V(bx, b1, bz, s), V(ax, a1, az, s), col, mid);
-      g.quadO(V(ax, a1, az, -1), V(bx, b1, bz, -1), V(bx, b1, bz, 1), V(ax, a1, az, 1), top, mid);
-      for (const [x, z, y0, y1] of [[ax, az, a0, a1], [bx, bz, b0, b1]]) g.quadO(V(x, y0, z, -1), V(x, y0, z, 1), V(x, y1, z, 1), V(x, y1, z, -1), col, mid);
+      for (const s of [-1, 1]) g.quadO(V(ax, a0, az, s), V(bx, b0, bz, s), V(bx, b1, bz, s), V(ax, a1, az, s), c1, mid);
+      g.quadO(V(ax, a1, az, -1), V(bx, b1, bz, -1), V(bx, b1, bz, 1), V(ax, a1, az, 1), c2, mid);
+      for (const [x, z, y0, y1] of [[ax, az, a0, a1], [bx, bz, b0, b1]]) g.quadO(V(x, y0, z, -1), V(x, y0, z, 1), V(x, y1, z, 1), V(x, y1, z, -1), c1, mid);
       n += L; } return n; };
 
     for (const q of LAMP) { const y = caGround(q.x, q.z), i = clamp(Math.round(q.s / T.ds), 0, T.N - 1), d = T.hy[i] - y; if (Math.abs(d) > 4 || taken(q.x, q.z, 0.3)) { st.low++; continue; }   // (none on a bank far below or above the road)
