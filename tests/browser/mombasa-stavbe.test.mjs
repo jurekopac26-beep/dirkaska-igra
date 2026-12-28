@@ -51,7 +51,7 @@ try {
     Render.world.root.traverse((m) => {
       const g = m.geometry; if (!g || !g.attributes || !g.attributes.color) return; const P = g.attributes.position, C = g.attributes.color;
       for (let k = 0; k < P.count; k++) {
-        const y = je(C, k, [0.86, 0.66, 0.16]); if (!y && !je(C, k, [0.9, 0.9, 0.86])) continue;
+        const y = je(C, k, [0.81, 0.66, 0.29]); if (!y && !je(C, k, [0.9, 0.9, 0.86])) continue;
         let b = 0.12, i = -1; for (let j = 0; j < Tr.N; j++) { const d = Math.hypot(Tr.px[j] - P.getX(k), Tr.pz[j] - P.getZ(k)); if (d < b) { b = d; i = j; } }
         if (i >= 0) rows.push([i * Tr.ds - Tr.startS, y ? 'Y' : 'W']);
       }
