@@ -114,7 +114,7 @@ Odpravljene so točke »Še odprto« iz drugega kroga. Novih virov ni (Commons j
 
 »Pred popravkom« je iz ločenega niza meritev istega dne na istem stroju (`main` je bil takrat pri 60 m 160,9 ms).
 
-Kaj je drugače, samo na NIZKI: daljna pobočja in tla berejo vzorce enkrat ali dvakrat na točko namesto večkrat, vzorci so brez ostrenja po naklonu, rastje pod 3 m ne meče sence, mirne mreže so združene v kvadratih 450 m namesto 200 m. Tla so zato od blizu mehkejša. Na vseh stopnjah se daljna pobočja rišejo za bližnjim svetom, zakrita se ne računajo; na slikah višje stopnje (60, 2690, 3420 m) ni opazne razlike. Potek, širina, višine in ograje (`br`, `bl`) so nespremenjeni.
+Kaj je bilo v tem popravku drugače na NIZKI (višji stopnji sta bili pocenjeni v četrtem krogu): daljna pobočja in tla berejo vzorce enkrat ali dvakrat na točko namesto večkrat, vzorci so brez ostrenja po naklonu, rastje pod 3 m ne meče sence, mirne mreže so združene v kvadratih 450 m namesto 200 m. Tla so zato od blizu mehkejša. Na vseh stopnjah se daljna pobočja rišejo za bližnjim svetom, zakrita se ne računajo; na slikah višje stopnje (60, 2690, 3420 m) ni opazne razlike. Potek, širina, višine in ograje (`br`, `bl`) so nespremenjeni.
 
 ### Četrti krog (28. 12. 2026): značaj kraja (oblaki, potoka)
 
@@ -127,20 +127,20 @@ Snega na tej višini (progo obdajajo grebeni do približno 1300 m, 6,85° severn
 | Potoka pri mostovih (1328, 2692 m) | gladek temen trak | bela, razpenjena voda neenakomerne širine | bela pena slapa Kital Ella (F1, F2); širina in količina pene sta **ocena** |
 | Struga | brez skal | zaobljene gnajsove skale ob vodi (2449) | velikost in število sta **ocena** |
 
-**Hitrost na NIZKI proti `main` (ace6046)** (844×390, stoječ avto, programsko risanje, vsakič odprta samo ena igra, izmenično, mediana):
+**Hitrost po stopnjah proti `main` (091b87a)**, kroga 3 in 4 skupaj, popravek 28. 12. 2026. Prej sta bila merjena samo na NIZKI, na VISOKI sta bila zato neopaženo približno dvakrat počasnejša. Milisekunde na sliko (844×390, stoječ avto, kamera za avtom, programsko risanje, vsakič odprta samo ena igra, izmenično, mediana 3 zagonov), `main` → zdaj:
 
-| Mesto | zagonov | `main` | Zdaj | Razlika |
-|---|---|---|---|---|
-| 60 m | 6 | 150,6 ms | 163,7 ms | +9 % |
-| 750 m | 3 | 71,0 ms | 64,0 ms | −10 % |
-| 1310 m | 3 | 40,6 ms | 38,9 ms | −4 % |
-| 2350 m | 3 | 28,8 ms | 28,3 ms | −2 % |
-| 2690 m | 3 | 30,4 ms | 29,8 ms | −2 % |
-| 3205 m | 3 | 37,0 ms | 32,1 ms | −13 % |
-| 3606 m | 3 | 36,5 ms | 38,4 ms | +5 % |
+| Mesto | VISOKA suho | VISOKA dež | SREDNJA suho | SREDNJA dež | NIZKA suho | NIZKA dež |
+|---|---|---|---|---|---|---|
+| 60 m | 173,8 → 180,7 (+4 %) | 163,6 → 172,0 (+5 %) | 176,8 → 180,7 (+2 %) | 163,2 → 171,1 (+5 %) | 160,2 → 164,4 (+3 %) | 152,4 → 162,2 (+6 %) |
+| 750 m | 79,0 → 71,4 (−10 %) | 81,8 → 73,5 (−10 %) | 77,1 → 68,4 (−11 %) | 80,4 → 68,7 (−15 %) | 73,6 → 62,0 (−16 %) | 74,9 → 65,9 (−12 %) |
+| 1310 m | 45,8 → 44,3 (−3 %) | 47,9 → 46,5 (−3 %) | 43,3 → 40,2 (−7 %) | 45,1 → 41,1 (−9 %) | 42,6 → 39,6 (−7 %) | 43,3 → 41,3 (−5 %) |
+| 2350 m | 32,9 → 33,4 (+2 %) | 33,7 → 35,1 (+4 %) | 29,5 → 28,3 (−4 %) | 30,7 → 29,2 (−5 %) | 29,9 → 27,8 (−7 %) | 31,3 → 29,1 (−7 %) |
+| 2690 m | 33,8 → 35,4 (+5 %) | 34,9 → 36,4 (+4 %) | 31,8 → 30,0 (−6 %) | 32,6 → 30,4 (−7 %) | 30,5 → 29,8 (−2 %) | 32,2 → 31,5 (−2 %) |
+| 3205 m | 42,1 → 36,2 (−14 %) | 43,7 → 37,9 (−13 %) | 38,1 → 31,5 (−17 %) | 37,6 → 32,3 (−14 %) | 38,1 → 31,3 (−18 %) | 38,5 → 32,1 (−17 %) |
+| 3606 m | 47,1 → 42,5 (−10 %) | 46,9 → 43,2 (−8 %) | 44,5 → 37,5 (−16 %) | 45,4 → 38,7 (−15 %) | 39,7 → 38,5 (−3 %) | 42,3 → 39,1 (−8 %) |
 
-V krajšem nizu (3 zagoni) je bilo pri 60 m +13 % (posamezno 162–172 ms); zato je tam 6 zagonov, krog 3 je imel v istem nizu +10 %. Na NIZKI ima oblak preprostejši vzorec (dva namesto sedmih branj na točko).
+Kaj je poceni na VISOKI in SREDNJI: daljna pobočja in tla berejo vzorce enkrat ali dvakrat na točko (prej večkrat, po plasteh in kamnih), brez ostrenja po naklonu; podrast je redkejša in ima manj listov; svojo senco mečejo samo palme, druga drevesa mečejo senco grobe krošnje, rastje pod 3 m nobene. Tla so zato od blizu mehkejša.
 
-Višja stopnja (klici in oglišča vseh prehodov): 60 m 317 klicev in 793 tisoč oglišč (`main` 259 in 753, krog 3 315 in 784); 1250 m 148 in 504 (`main` 132 in 453); 3606 m 85 in 374 (`main` 70 in 404).
+VISOKA, klici risanja in tisoč oglišč (vsi prehodi, `main` → zdaj): 60 m 259 in 753 → 273 in 593; 750 m 163 in 575 → 149 in 369; 1310 m 120 in 412 → 103 in 301; 2350 m 72 in 355 → 79 in 297; 2690 m 63 in 338 → 77 in 345; 3205 m 92 in 508 → 100 in 388; 3606 m 71 in 404 → 85 in 344.
 
 Potek, širina, višine in ograje so nespremenjeni.
