@@ -62,17 +62,23 @@
       const c = [0.3, 0.42, 0.18];
       for (const [x, y, z, r, k] of [[0, 0.72, 0, 0.33, 1.05], [0.22, 0.6, 0.06, 0.25, 1], [-0.16, 0.61, 0.19, 0.25, 0.92], [-0.1, 0.63, -0.21, 0.24, 1.06]]) moGruda(g, x, y, z, r, 0.78, c.map(v => v * k), R, 0.2, 0.6, 1.12, !x);   // (the top one rounder: it is the one seen from the chase camera)
     } else if (kind === 2) {
-      const bark = [0.58, 0.54, 0.5];
-      moTube(g, [[0, -0.02, 0], [0.01, 0.16, 0.01], [0, 0.36, 0], [0, 0.5, 0]], [0.15, 0.135, 0.115, 0.06], 6, bark);
+      const bark = [0.8, 0.77, 0.73];   // (the smooth grey bark of a baobab; darker, it read as charcoal in its own crown's shade)
+      moTube(g, [[0, -0.02, 0], [0.012, 0.13, 0.01], [-0.006, 0.36, 0], [0, 0.5, 0]], [0.168, 0.132, 0.106, 0.06], 6, bark);
+      for (let k = 0; k < g.P.length; k += 3) { const h = g.P[k + 1], a = Math.round(Math.atan2(g.P[k + 2], g.P[k]) / TAU * 6 + 6) % 6, t = (a % 2 ? 0.84 : 1.04) * (0.8 + 0.2 * Math.min(1, Math.max(0, h) / 0.13)); for (let q = 0; q < 3; q++) g.C[k + q] *= t * [1, 0.98, 0.95][q]; }   // (the folds of the bark, darker at the foot)
       const c = [0.34, 0.45, 0.2];
       for (let k = 0; k < 5; k++) {
         const a = k / 5 * TAU + R() * 0.5, L = 0.24 + R() * 0.1, y = 0.68 + (k % 3) * 0.06 + R() * 0.04, x1 = Math.cos(a) * L, z1 = Math.sin(a) * L;
         moTube(g, [[Math.cos(a) * 0.05, 0.38, Math.sin(a) * 0.05], [x1 * 0.62, y - 0.14, z1 * 0.62], [x1, y, z1]], [0.05, 0.03, 0.012], 3, bark);
-        moGruda(g, x1 * 1.08, y + 0.05, z1 * 1.08, 0.19 + R() * 0.05, 0.62, c.map(v => v * (0.92 + R() * 0.16)), R, 0.2, 0.62, 1.12);
+        moGruda(g, x1 * 1.08, y + 0.05, z1 * 1.08, 0.19 + R() * 0.05, 0.52, c.map(v => v * (0.92 + R() * 0.16)), R, 0.32, 0.62, 1.12);
       }
-      moGruda(g, 0.02, 0.88, -0.02, 0.22, 0.55, c, R, 0.2, 0.62, 1.12);
+      moGruda(g, 0.02, 0.87, -0.02, 0.21, 0.48, c, R, 0.32, 0.62, 1.12);
     } else { moTube(g, [[0, -0.02, 0], [0, 0.4, 0]], [0.02, 0.02], 3, [0.42, 0.36, 0.29]); ico(g, 0, 0.64, 0, 0.42, 0.72, [0.3, 0.4, 0.2], R, 0.22); }   // (the stem is under the ground: IChunks thins by the height)
     API.ROCK_SMOOTH = rs;
+    if (kind === 1 || kind === 2) for (let k = 0; k < g.C.length; k += 3) {   // (the crown in tones: sunlit yellowish leaves above, deep shade between and under the clumps, a corner darker or lighter here and there; an estimate)
+      if (g.C[k + 1] < g.C[k] * 1.15) continue;   // (the bark)
+      const [x, y, z] = [g.P[k], g.P[k + 1], g.P[k + 2]], n = crH(Math.round(x * 40), Math.round(z * 40), 120 + kind), v = clamp((y - 0.5) / 0.42, 0, 1), t = 0.72 + 0.32 * v + (n - 0.5) * 0.3;
+      g.C[k] *= t * (1 + 0.16 * v * n); g.C[k + 1] *= t; g.C[k + 2] *= t * (1 - 0.12 * v);
+    }
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
   function moGroundTex() {   // the ground under the vertex colours (256 px = 14 m, tileable): a warm dusty tone with flecks
@@ -254,7 +260,7 @@
     const conc = [0.84, 0.82, 0.78], concD = [0.64, 0.62, 0.58], concT = [0.9, 0.88, 0.84], wh = [0.92, 0.92, 0.9], whD = [0.74, 0.74, 0.72];
     const wallRow = (gr, f, side, k) => {
       const b = barF(f, side), o = side * (b + 0.1), o2 = side * (b + 0.5), h = k === 1 ? 1.15 : 0.85, tone = 0.94 + crH(f >> 3, side, 71) * 0.1;
-      const c0 = k === 1 ? whD : concD.map(v => v * tone), c1 = k === 1 ? wh : conc.map(v => v * tone), c2 = k === 0 ? concT : wh;
+      const [ts, tt] = World.ext.mombasaOgrajaTon(f, side), c0 = k === 1 ? whD : concD.map((v, n) => v * tone * ts[n]), c1 = k === 1 ? wh : conc.map((v, n) => v * tone * ts[n]), c2 = k === 0 ? concT.map((v, n) => v * tt[n]) : wh;
       let p = [PtF(f, o, -0.5), PtF(f, o, h - 0.08), PtF(f, o, h), PtF(f, o2, h)], c = [c0, c1, c2, c2];
       if (side < 0) { p = p.reverse(); c = c.slice().reverse(); }
       return gr.row(p, c);
@@ -333,7 +339,9 @@
       const dv = dAt(bx, bz), modra = MB.modra(bx, bz, dv, wc);
       if (g !== off) TLO.push([bx, bz, Lb, Wb, ang]);
       box(g, bx, y0 - 0.5, bz, Lb, hh + 0.5, Wb, ang, wc, MB.streha(bx, bz, vary([0.72, 0.68, 0.62], Rh || R, 0.05)), true);
-      World.ext.mombasaOkna(g, bx, bz, Lb, Wb, ang, y0, hh, WIN[Math.floor(crH(bx, bz, 13) * WIN.length)]);   // (js/world-mombasa-mesto.js)
+      if (flat) World.ext.mombasaStreha(g, bx, bz, Lb, Wb, ang, y0 + hh);
+      World.ext.mombasaOkna(g, bx, bz, Lb, Wb, ang, y0, hh, WIN[Math.floor(crH(bx, bz, 13) * WIN.length)], vidi, dv > 410 && dv < 1110 ? LES[Math.floor(crH(bx, bz, 66) * LES.length)] : null);   // (js/world-mombasa-mesto.js)
+      nMadez += World.ext.mombasaMadezi(g, bx, bz, Lb, Wb, ang, y0, hh, wc, vidi);
       // (the user's choice, card mombasa-2312, »hiše 3«: the flat roof's walled edge, balconies and a door on the face to the road)
       if (flat) World.ext.mombasaStresniRob(g, box, bx, bz, Lb, Wb, ang, y0 + hh, wc, modra);
       if (flat) World.ext.mombasaPlocevina(g, bx, bz, Lb, Wb, ang, y0 + hh, dv);
@@ -342,6 +350,10 @@
       if (flat) return;
       gable(g, bx, y0 + hh, bz, Lb + 0.6, Wb + 0.6, Math.min(2.4, Wb * 0.22), ang, ROOF[Math.floor(crH(bx, bz, 14) * ROOF.length)], wc);
     };
+    // is a wall at (x, z) with the outward normal (nx, nz) ever turned to the road (the camera stands behind the car, within 14 m of the axis)?
+    // near: a wall seen from less than 70 m, not from its edge (the shutters and the stains only there: farther off they are a pixel or two)
+    const vidi = (x, z, nx, nz, near) => { const m = near ? 2 : -14, r2 = near ? 4900 : 62500; for (let i = 0; i < N; i += 4) { const dx = T.px[i] - x, dz = T.pz[i] - z; if (dx * nx + dz * nz > m && dx * dx + dz * dz < r2) return true; } return false; };
+    const LES = [[0.42, 0.3, 0.2], [0.5, 0.36, 0.24], [0.36, 0.26, 0.18]]; let nMadez = 0; Object.assign(World.ext.mombasaOkna.st, { skrita: 0, polkna: 0 });
     const off = new GB();   // (what stands on a side road: drawn here and never shown, so that R runs on as before)
     const CUT = [], DELI = World.ext.mombasaDeli;   // (the buildings that reach into the road's corridor: cut back below)
     // the buildings that stand clear of the race road but reach onto the asphalt of the other carriageway (five of OSM's footprints on the left,
@@ -355,6 +367,7 @@
       for (let k = 0; k < P.length; k++) { const [ax, az] = P[k], [cx, cz] = P[(k + 1) % P.length], n = Math.max(1, Math.ceil(Math.hypot(cx - ax, cz - az) / 0.5)); for (let q = 0; q < n; q++) if (OB.naAsfaltu(ax + (cx - ax) * q / n, az + (cz - az) * q / n)) return true; }
       return false;
     };
+    const NAD = LD.bld[102];   // (OSM w1482048866 is building=roof: an open canopy, drawn below in place of a house)
     for (const [bx, bz, Lb, Wb, ang, Hb, k0] of LD.bld) {
       if (inFort(bx, bz, 4) || inView(bx, bz, Math.max(Lb, Wb) / 2)) continue;   // (the fortress's own buildings are its model's; the view of it stays open)
       const ca = Math.cos(ang), sa = Math.sin(ang), corners = [[Lb / 2, Wb / 2], [Lb / 2, -Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2]].map(([a, b]) => [bx + ca * a - sa * b, bz + sa * a + ca * b]);
@@ -363,9 +376,10 @@
       if (clash || sea || Lb < 2.2 || Wb < 2.2) continue;
       let srHit = false; { const u2 = Math.ceil(Lb / 4), v2 = Math.ceil(Wb / 4); for (let u = 0; u <= u2 && !srHit; u++) for (let v = 0; v <= v2; v++) { const a = (u / u2 - 0.5) * Lb, b = (v / v2 - 0.5) * Wb; if (inSR(bx + ca * a - sa * b, bz + sa * a + ca * b, -1.8)) { srHit = true; break; } } }
       const voz = !srHit && naVozu(bx, bz, Lb, Wb, ang);   // (drawn hidden as a whole, so that R runs on as before; its cut-back blocks below, in its own colour)
-      const g = srHit || voz ? off : scen.get(bx, bz), hk = crH(bx, bz, 11), area = Lb * Wb, big = k0 === 5 || k0 === 6 || k0 === 9 || area > 240;
+      const nad = bx === NAD[0] && bz === NAD[1], g = srHit || voz || nad ? off : scen.get(bx, bz), hk = crH(bx, bz, 11), area = Lb * Wb, big = k0 === 5 || k0 === 6 || k0 === 9 || area > 240;
       const hh = Hb || (big ? (3 + Math.floor(hk * 2)) * 3.1 : area < 45 || k0 === 4 ? 3 + hk : 6.2 + hk * 1.4), wc = vary(MB.stena(bx, bz, crH(bx, bz, 12)), R, 0.05);
       house(g, bx, bz, Lb, Wb, ang, y0, hh, big || crH(bx, bz, 15) < 0.7, wc);
+      if (nad && !srHit && !voz) World.ext.mombasaNadstresek((...a) => box(scen.get(bx, bz), ...a), bx, bz, Lb, Wb, ang, y0);
       if (voz) VOZ.push([bx, bz, Lb, Wb, ang, hh, big || crH(bx, bz, 15) < 0.7, wc]);
       if (!srHit && !voz) nBld++; CR.block(bx, bz, Lb, Wb, ang); exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 2);   // (the whole footprint stays closed to the crowd, the trees and the fill, as before)
     }
@@ -491,11 +505,15 @@
     }
 
     /* ---- the start: a banner over the road on two masts at the line (no words), flags along the walls; a banner at the finish too ---- */
+    const TB = World.table ? World.table.on(out, T, { at: vergeAt, ground: nrGround }) : null;   // (the frames over the road: js/world-table.js; null = the plain ones below)
     for (const s0 of [sStart, sFin]) {
       const [x, z, h, i] = atS(s0, 0), gy = T.hy[i], g = scen.get(x, z), span = Math.max(T.bl[i], T.br[i]) + 1.2, nx = T.nx[i], nz = T.nz[i];
-      for (const sd of [-1, 1]) box(g, x + nx * span * sd, gy - 0.3, z + nz * span * sd, 0.5, 7.6, 0.5, h, [0.86, 0.86, 0.84]);
-      box(g, x, gy + 6.2, z, 0.3, 1.3, span * 2 - 0.6, h, [0.92, 0.9, 0.86], [0.78, 0.16, 0.14]);
-      box(g, x, gy + 6.0, z, 0.32, 0.2, span * 2 - 0.4, h, [0.78, 0.16, 0.14]);
+      if (TB) TB.frame(s0 === sFin ? 1 : 0, i);
+      else {
+        for (const sd of [-1, 1]) box(g, x + nx * span * sd, gy - 0.3, z + nz * span * sd, 0.5, 7.6, 0.5, h, [0.86, 0.86, 0.84]);
+        box(g, x, gy + 6.2, z, 0.3, 1.3, span * 2 - 0.6, h, [0.92, 0.9, 0.86], [0.78, 0.16, 0.14]);
+        box(g, x, gy + 6.0, z, 0.32, 0.2, span * 2 - 0.4, h, [0.78, 0.16, 0.14]);
+      }
       exclPush(x, z, span + 4);
     }
     {
@@ -665,17 +683,15 @@
 
     /* ---- the terrain tiles and the verges (256 m chunks), coloured now: the leaf litter under the trees ---- */
     let nTiles = 0;
+    const barve = (i, side, pts) => World.ext.mombasaBankina({ d: dS(i * ds), side: OBALA(i) === side, x: T.px[i], z: T.pz[i], P, lc: nrLCf, gc: pts.map((p, k) => (k ? API.nrGCol(p[0], p[2]) : null)), p: pts });
     {
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
-      const vg = [0.92, 0.82, 0.68], dirt = [0.96, 0.78, 0.6];
       for (let c0 = 0; c0 < N - 1; c0 += RC) {
         const gv = new RB(true), pv = [-1, -1];
         for (let i = c0; i <= Math.min(c0 + RC, N - 1); i++) {
-          const wr = 0.2 + 0.6 * sstep(0.4, 0.85, P.n7(T.px[i], T.pz[i])), vw = [lerp(vg[0], dirt[0], wr), lerp(vg[1], dirt[1], wr), lerp(vg[2], dirt[2], wr)];
-          const tr = sstep(1345, 1375, dS(i * ds)) * (0.35 + 0.6 * sstep(0.3, 0.6, P.n2(T.px[i], T.pz[i]))), tk = 0.94 + (P.n3(T.px[i], T.pz[i]) - 0.5) * 0.2, tv = [0.56 * tk, 0.7 * tk, 0.37 * tk];   // (beyond the town grass grows over the sand of the shoulder up to the barrier, in patches)
           for (const side of [-1, 1]) {
-            const si = side > 0 ? 1 : 0, vr = vergeRis(i, side), pts = vr.map(([o, h]) => Pt(i, side * o, h)), cols = vr.map(([o], k) => { const p = pts[k]; if (k === 0) return vw; const gc = API.nrGCol(p[0], p[2]); if (k < 3) return tr && k ? vg.map((v, n) => lerp(v, tv[n], tr * (k === 1 ? 0.4 : 1))) : vg; if (tr && k === 3) return gc.map((v, n) => lerp(v, tv[n], tr * 0.8)); return k === 3 ? [lerp(vg[0], gc[0], 0.5), lerp(vg[1], gc[1], 0.5), lerp(vg[2], gc[2], 0.5)] : gc; });
+            const si = side > 0 ? 1 : 0, vr = vergeRis(i, side), pts = vr.map(([o, h]) => Pt(i, side * o, h)), cols = barve(i, side, pts);
             const ordered = side > 0 ? { p: pts, c: cols } : { p: pts.slice().reverse(), c: cols.slice().reverse() };
             const rv = gv.row(ordered.p, ordered.c, ordered.p.map(p => [p[0] / 14, -p[2] / 14]));
             if (pv[si] >= 0) gv.link(pv[si], rv, 0, 4); pv[si] = rv;
@@ -689,16 +705,37 @@
         for (const g of SC.asfalt(RB, API.nrGCol)) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; }
         nPost = SC.predmeti(World.cesta.CRTE['Kenija'] ? (x, z) => scen.get(x, z) : (x, z) => { const g = scen.get(x, z); return { quadO: (...a) => g.quadO(...a), triO: (...a) => g.triO(...a), quadUp() {}, triUp() {} }; }); out.stebricki = SC.stebricki;
       }
-      G.col = G.cov = P.edge = null;   // (build only)
     }
 
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
-    const rob = World.ext.mombasaRob ? World.ext.mombasaRob({ scen, excluded, seaD, inFort, root, out }) : null;   // (the roadside ground from the camera behind the car: js/world-realizem-bt4.js)
+    // (none within 1.9 m behind it either: a patch is up to ~1.8 m wide and reached back over the paving at 1200 m, review of the sixth round)
+    // (no loose earth and tufts between the asphalt and the barrier where the street is paved: the town and the promenade)
+    const naTlaku = (x, z) => { const q = nrNear(x, z); if (q.i < 0) return false; const side = q.lat < 0 ? -1 : 1, d = dS(q.i * ds); return Math.abs(q.lat) < (side > 0 ? T.br[q.i] : T.bl[q.i]) + 1.9 && (d < 1350 || (d > 2805 && d < 3395 && OBALA(q.i) === side)); };
+    // The patches of soil of those groups (fans round a middle, the rim's colour made from the middle's: soil of js/world-chase-bt6.js) melt into
+    // the ground here: the rim takes the colour of the ground it lies on (its texture's mean included), the middle only half of its own, so no
+    // angular yellow, ochre or pink shapes stand on the grass (as in js/world-hiva.js; the same places, draws and vertices).
+    const TX = [0.77, 0.7, 0.605], tlaBarva = (x, z) => {   // (up to the barrier and just behind it the shoulder's own row, farther out the ground's)
+      const q = nrNear(x, z), side = q.lat < 0 ? -1 : 1, o = Math.abs(q.lat); let c = null;
+      if (q.i >= 0) { const vr = vergeRis(q.i, side); if (o < vr[4][0]) {
+        const pts = vr.map(([a, h]) => Pt(q.i, side * a, h)), C = barve(q.i, side, pts); let k = 0; while (k < 3 && o > vr[k + 1][0]) k++;
+        const t = clamp((o - vr[k][0]) / Math.max(0.01, vr[k + 1][0] - vr[k][0]), 0, 1), a = C[k] || C[k + 1]; c = a.map((v, n) => lerp(v, C[k + 1][n], t)); } }
+      return (c || API.nrGCol(x, z)).map((v, k) => v * TX[k]); }, mehki = new Set(), mehka = (g) => {
+      if (mehki.has(g)) return g; mehki.add(g); const triO = g.triO;
+      g.triO = function (a, b, c, col, inn, cb, cc, ...uv) {
+        if (!cb || cb !== cc || Math.abs(cb[0] - col[0] * 0.9 - 0.05) + Math.abs(cb[1] - col[1] * 0.9 - 0.07) + Math.abs(cb[2] - col[2] * 0.9 - 0.03) > 1e-6) return triO.call(this, a, b, c, col, inn, cb, cc, ...uv);
+        const t = tlaBarva(a[0], a[2]); nKrp++; return triO.call(this, a, b, c, t.map((v, k) => lerp(v, col[k], 0.5)), inn, tlaBarva(b[0], b[2]), tlaBarva(c[0], c[2]), ...uv); };
+      return g; };
+    let rob = null, nKrp = 0;
+    if (World.ext.mombasaRob) {   // (the roadside ground from the camera behind the car: js/world-realizem-bt4.js)
+      const Ch = API.Chunks; API.Chunks = class extends Ch { get(x, z) { return mehka(super.get(x, z)); } };
+      try { rob = World.ext.mombasaRob({ scen: { get: (x, z) => mehka(scen.get(x, z)) }, excluded: (x, z) => excluded(x, z) || naTlaku(x, z), seaD, inFort, root, out }); } finally { API.Chunks = Ch; for (const g of mehki) delete g.triO; }
+    }
+    G.col = G.cov = P.edge = null;   // (build only)
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.tlorisi = TLO;
+    out.tlorisi = TLO; out.hise = { ...World.ext.mombasaOkna.st, madezi: nMadez };
     out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, clash: CUT.length, cut: nCut, cutOpp: nVoz, cutParts: nPart, cutNo, fill: nFill, fillOpp: nFillVoz, front: nFront, palmeObala: nPalm, stone: nStone, fans: nFans, rocks: out.rocks, rocksLedge: out.rocksLedge, rob };   // (read by the tests)
-    out.stats.plocnik = PL;
+    out.stats.plocnik = PL; out.stats.mehkeKrpe = nKrp;
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nPost });
     if (dan) out.stats.dan = dan;
     return out;

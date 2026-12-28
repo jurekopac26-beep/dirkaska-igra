@@ -8,7 +8,7 @@
    wider, out to ~60 m. Biķernieki: the lawn's lighter and darker mown greens, the bare pale sand of the dunes, under and at the edge of
    the woods the pines' rusty needles and the moss, by the lakes and the reedbeds the dark wet grass. Buriram: the watered lawn's greens,
    a few drier yellower patches, the red-brown laterite earth where it shows, and out on the paddies (land cover 2, never in the pond or
-   the wetlands) the green, golden and stubble fields' tones. Never on the pits' side along the pits, the built ground, the car parks
+   the wetlands) the green and the wet fields' tones. Never on the pits' side along the pits, the built ground, the car parks
    (land cover 3), the excluded places, steep ground or where another leg of the track is nearer. All of it in the builder's own scenery
    chunks (no draw is added); the terrain, the road, the barriers and the driving stay as they are.
    ========================================================================= */
@@ -107,15 +107,14 @@
 
   /* ---- Buriram: docs/proge/buriram.md: »zalite zelene trate s pokošenimi pasovi, nato pravokotna riževa polja (zelena in zlata),
      strnišča in mokra polja«, the red earth of the Isan plateau. By the barriers the watered lawn's greens with a few drier, yellower
-     patches and, rarer, the red-brown laterite where the lawn wears thin; on the paddies out to ~60 m the green, golden and stubble
-     tones and the wet fields' grey-green, never in the pond or on the wetlands ---- */
+     patches and, rarer, the red-brown laterite where the lawn wears thin; on the paddies out to ~60 m the green
+     rice and the wet fields' grey-green, near the lawn's own tones (a golden or a lime patch lay as a hard slab on the green ground by
+     the pond), never in the pond or on the wetlands ---- */
   const BR = {
     lawn: pick([0.33, 0.52, 0.19], [0.3, 0.48, 0.17]),
     dry: pick([0.44, 0.52, 0.23], [0.47, 0.54, 0.25]),
     lat: pick([0.5, 0.42, 0.27], [0.46, 0.39, 0.25]),
-    rice: pick([0.46, 0.62, 0.26], [0.52, 0.66, 0.3]),
-    gold: pick([0.78, 0.68, 0.36], [0.72, 0.62, 0.32]),
-    stub: pick([0.66, 0.58, 0.4], [0.6, 0.52, 0.36]),
+    rice: pick([0.37, 0.54, 0.21], [0.4, 0.56, 0.23]),
     field: pick([0.44, 0.5, 0.4], [0.48, 0.54, 0.42]),
   };
   chain('buriram', 'robBt41', (ctx) => {
@@ -128,7 +127,7 @@
     return walk(ctx, 41201, ok, (x, z, o, R, far) => {
       const c = nrLC(x, z), r = R();
       if (c === 2) { if (o < 8) return null;   // (the paddies' tones only out where the look's colMod paints the paddies)
-        return dry(r < 0.38 ? BR.rice(R) : r < 0.66 ? BR.gold(R) : r < 0.86 ? BR.stub(R) : BR.field(R), true); }
+        return dry(r < 0.66 ? BR.rice(R) : BR.field(R), true); }
       const l = latK(x, z); if (r < 0.02 + 0.12 * l) return BR.lat(R);
       return dry(r < 0.22 + 0.2 * l ? BR.dry(R) : BR.lawn(R));
     }, null, 0.4, 0.4);   // (sparser than Biķernieki's: the busiest place's vertices within the budget)

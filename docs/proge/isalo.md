@@ -38,3 +38,130 @@ Odprta cesta RN7 na jugu Madagaskarja ob narodnem parku Isalo: s travnate planot
   - **Rob trka je isti:** prstni odtisi osi, širine, roba, peska, črte in fizike so pred spremembo in po njej enaki (rob `47221f3b`, vse `bc7b8709`); najbližja krošnja je 0,46 m za ograjo. Skupne datoteke niso spremenjene.
   - **Meritev** (`PERF_ONLY=isalo node tests/browser/perf.test.mjs`): 126 klicev risanja in 410 tisoč oglišč na sličico, kot prej (meja telefona 142 in 485 tisoč).
   - **Golden:** potreben je `tests/golden/proge/isalo.json` (drevesa), ni pognan ne osvežen.
+- **Lise ob cesti** (24. 12. 2026; vožnja v pogledu za avtom na 50 m v obe smeri podnevi, izbrana mesta v dežju in ponoči; slike pred/po na veji `slike/isalo-faza-3-2412`), samo videz:
+  - **Rdeče, peščene in rumene lise** ob cesti in na travi niso več žive ploskve z ostrim mnogokotnim robom: vsaka vzame barvo in svetlost tal pod sabo, z delom (0,5) prejšnjega odtenka, rob pa se izgublja v tla. Enako šopi trave (0,6). Vse je v `js/world-isalo.js`: skupinam ob cesti med gradnjo te proge poda svoje oblike lis in šopov, skupnih datotek ne spreminja; druge proge so iste. S tem je rešen ostanek »živo rdeče lise« iz faz 23. 12.
+  - **Kraljica Isala (1894 m)** od blizu kaže podrobni model: prej se ni prikazal nikoli, ker se je razdalja merila od višine 0 namesto od tal na 829 m. Višino modelu nastavi `js/world-isalo.js`, ko se naloži.
+  - **Enako kot prej (izmerjeno):** izpis `tools/isalo/meri.mjs` je pred spremembo in po njej isti (os `84784f23`, rob `47221f3b`, fizika `0a4c012a`, vse `bc7b8709`; 504 dreves). Odtis fizike se od zgornjega (`7f286ec4`) razlikuje že na izhodiščni veji.
+  - **Meritev** (`PERF_ONLY=isalo node tests/browser/perf.test.mjs`): 117 klicev risanja in 434 tisoč oglišč na sličico (meja telefona 144 in 494 tisoč; prej zapisano 126 in 410 tisoč).
+  - **Golden:** potreben je `tests/golden/proge/isalo.json`, ni pognan ne osvežen.
+- **Videz bližje resničnemu kraju** (25. 12. 2026; vožnja v pogledu za avtom, slike prej in potem na veji `slike/isalo-videz-2512`), samo `js/world-isalo.js` in samo videz:
+  - **Trava namesto stožcev:** za nasipom ni več rumenih in zelenih stožčastih šopov ter okroglih lis iz skupne kode; travišče je zdaj svoje, od nasipa do 40 m od ograje, v barvi tal na istem mestu, izmenoma gostejše in redkejše. Vir: ESA WorldCover (v 500 m 89 % trave, 9 % grmičevja), barva Sentinel-2. Nizki grmi so gostejši, kjer karta kaže grmičevje. Velikost šopov in delež zelenih bilk sta **ocena**.
+  - **Tla** imajo teksturo suhe trave od zgoraj (šopi s temnejšo sredino, vmes gola zemlja); njena srednja barva je ista, zato satelitska barva tal ostane.
+  - **Nasip** ima isto teksturo in porašča ga trava, ni več gladek peščen val. Oblika in meja vožnje sta isti. Nasip sam je **element igre** (v OSM ga ni).
+  - **Krošnje** imajo listni vzorec in razčlenjen rob, narejena v senčilniku (brez dodatnih oglišč); krošnja je iz petih grudic. Mesta dreves so ista (504, karta višin krošenj), velikosti pa ne: krošnje so do 0,26 m širše (povprečni polmer 3,06 → 3,20 m), drevesa oziroma palme do 1 m višja; najbližja krošnja je 0,43 m za ograjo (prej 0,50).
+  - **Pahljačasta palma:** več ožjih listov z nazobčanim robom, spodnji suhi in rjavi. Oblika je **ocena** po splošnem videzu vrste, brez fotografije.
+  - **Enako kot prej (izmerjeno):** izpis `tools/isalo/meri.mjs` ima pred spremembo in po njej iste odtise (os `84784f23`, širina `f8bfe589`, rob `47221f3b`, fizika `0a4c012a`, vse `a1ed546d`; 504 dreves).
+  - **Meritev** (`PERF_ONLY=isalo node tests/browser/perf.test.mjs`): 89 klicev risanja in 418 tisoč oglišč na sličico (največ 116 in 470 tisoč); prej 115 in 441 tisoč.
+  - **Ostane:** ploščati kamni ob vznožju Kraljice so del modela `assets/landmarks/isalo.glb`; črede zebujev in trava ob samem asfaltu so skupna koda.
+  - **Golden:** potreben je `tests/golden/proge/isalo.json`, ni pognan ne osvežen.
+  - **Pred `main`:** spor z vejo `zbirna/majhni-10-2512` v `js/world-isalo.js` (tam je podaljšana Isalo); kdor gre na `main` drugi, ga razreši in ponovi meritev.
+- **Videz bližje resničnemu kraju, drugi krog** (25. 12. 2026; slike prej in potem na veji `slike/isalo-videz2-2512`), samo skale in samo videz (`js/world-isalo.js`, `tools/znamenitost/isalo.py`, oba modela):
+  - **Kraljica Isala (1894 m):** namesto ostro omejenih barvnih ploskev in zelene police ima tanke plasti (0,26–0,6 m), ki izstopajo in se umikajo, blede in rjaste proge ter sivo skorjo. Podstavek se ne zvija več okoli osi in plasti ne visijo čez njega. Vir: Isalski peščenjak, plastnat, oker, rožnat in rdeč s sivo skorjo (`docs/proge/isalo-raziskava.md`); mesto OSM `natural=rock` (vozlišče 726552822), višina Copernicus DEM. Podrobna oblika je **ocena**.
+  - **Kamni ob vznožju** so zaobljeni, delno pogreznjeni bloki namesto ploščatih desk. Razpored je **ocena**.
+  - **Skale in stolpi ob štartu** so iz vodoravnih plasti z navpičnimi razpokami in ravnim vrhom, prej gladka jajca in naložene krogle. Mesta, polmeri in število so isti. Vir: isti opis peščenjaka.
+  - **Enako kot prej (izmerjeno):** izpis `tools/isalo/meri.mjs` je pred spremembo in po njej isti (vse `a1ed546d`; 504 dreves, 30 skal, 5 stolpov).
+  - **Meritev:** perf test 89 klicev in 418 tisoč oglišč (največ 116 in 470 tisoč), isto kot prej. Neposredno ob skalah: ob štartu 359 → 377 tisoč, ob Kraljici (1880 m) 566 → 581 tisoč, klicev največ 90. Podrobni model ima 336 KB (prej 501 KB).
+  - **Brez primerjave s fotografijami:** strani z odprtimi fotografijami so bile iz okolja nedosegljive.
+  - **Ostane:** oddaljeni masiv je oglat, a ga kamera za avtom ne pokaže.
+  - **Golden:** potreben je `tests/golden/proge/isalo.json`, ni pognan ne osvežen.
+- **Videz bližje resničnemu kraju, tretji krog** (25. 12. 2026; slike prej in potem na veji `slike/isalo-videz3-2512`), samo pogorišča in samo videz (`js/world-isalo.js`, `tools/isalo/pozgano.py`):
+  - **Pogorišča so tam, kjer je v resnici gorelo.** Prej so bila razmetana s šumom, zdaj stojijo po satelitu Copernicus Sentinel-2 L2A (ploščica 38KNV, 10 m, prosta uporaba z navedbo; javni COG na AWS): 20. 8. 2025 pred ognjem, 4. 9. in 19. 9. 2025 po njem. Celica 10 × 10 m je požgana, če je bližnja infrardeča padla pod 0,8 prejšnje in razmerje NBR za več kot 0,06. V igri: desno 240–580 m in 1530–1880 m, levo od 1960 m do cilja, manjše lise ob štartu in pri 710–980 m; med 1000 in 1500 m skoraj nič. Požganega je 13 % pasu do 70 m od osi (prej povprečna ocena 15 %).
+  - **Ožganih šopov je 44 % manj** (10 362, prej 18 458): tabela sega samo 70 m od osi, dlje ožganih šopov ni.
+  - **Ocena:** pragova (0,8 in 0,06), do 5 m neraven rob lise ter barva in gostota ožganih šopov (nespremenjeni). Prikazana je ena suha doba, 2025; lise so vsako leto drugje.
+  - **Krošnje:** odstopanje od karte višin krošenj 1,3 odstotne točke (prej 1,2).
+  - **Tla pod pogoriščem** tu še niso bila temnejša; izbira uporabnika je izvedena v četrtem krogu.
+  - **Golden:** potreben je `tests/golden/proge/isalo.json`, ni pognan ne osvežen.
+- **Videz bližje resničnemu kraju, četrti krog** (26. 12. 2026; izbira uporabnika isalo-tla-2512 = A; slike prej in potem na veji `slike/isalo-videz4-2512`), samo barva tal pod pogorišči (`js/world-isalo.js`):
+  - **Tla pod požganimi lisami so temnejša**: rdeča na 0,71, zelena na 0,73, modra na 0,77 prejšnje, po istih posnetkih Sentinel-2 in isti tabeli kot v tretjem krogu. Pogorišče je zato tudi bolj sivo.
+  - **Rob** je mehak (10 m med sredinama celic, tla imajo barvo na 8 m). Bankina in jarek ostaneta svetla, od 56 do 64 m od osi temnitev izgine.
+  - **Ponovna meritev** (4. 9. 2025, vsote po celicah, požganih po istih pragovih): rdeča 0,77, zelena 0,77, modra 0,81 prejšnje; 19. 9. 0,84, 0,91 in 0,99. Uporabljeni razpon 0,71–0,77 je torej temnejši del, tla kmalu po ognju. Razdelitev po barvah je **ocena**.
+  - **Enako kot prej (izmerjeno):** izpis `tools/isalo/meri.mjs` je isti (vse `a1ed546d`): potek, širine, fizika, drevesa, šopi in skale.
+  - **Kraljica in skale** (isalo-kraljica = B, isalo-skale = B) ter splošni videz (isalo-videz = A) ostajajo iz drugega kroga.
+  - **Golden:** potreben je `tests/golden/proge/isalo.json`, ni pognan ne osvežen.
+- **Združena različica za `main`** (26. 12. 2026), izbrani videz iz vseh štirih krogov samo v datotekah te proge (`js/world-isalo.js`), brez sprememb skupnih datotek:
+  - **Slike za avtom** pri 300, 1100, 1880 in 2500 m se od četrtega kroga razlikujejo za 0–0,03 % slikovnih točk.
+  - **Potek, širine, rob in fizika** so isti kot na `main` (`tools/isalo/meri.mjs`, vse `a1ed546d`). Dreves je 513 (na `main` 504).
+  - **Meritev** (`PERF_ONLY=isalo node tests/browser/perf.test.mjs`): 89 klicev in 419 tisoč oglišč na sličico (največ 116 in 471 tisoč).
+  - **Golden:** potreben je `tests/golden/proge/isalo.json`, ni pognan ne osvežen.
+- **Videz bližje resničnemu kraju, peti krog** (26. 12. 2026; slike prej in potem na veji `slike/isalo-videz5-2612`), samo videz (`js/world-isalo.js`), izhodišče `deabe2c21`:
+  - **Trava:** za nasipom (več kot 2,6 m od njega) so šopi višji in širši, slamnate barve, zelenih je manj; šopov je enako (80.977). Viri: ESA WorldCover (81–86 % površine je trava). Rodovi visokih šopastih trav (*Loudetia*, *Heteropogon*, *Aristida*) so za Isalo **ocena** (izvlečki iskalnika tega niso potrdili). Velikost in barva šopov sta **ocena**.
+  - **Termitnjaki (novo):** 951 nizkih topih kupov gole rdečkaste zemlje (*Coarctotermes clepsydra*), do 0,86 m visokih in do 1,45 m širokih, nobeden bliže kot 3 m od ograje. Viri (izvlečki iskalnika): 100–300 kupov/ha (Peveling 2022, tam povzeto po starejšem delu) oziroma ~30–107 zasedenih/ha (popis 2007). V igri jih je redkeje: največ eden na 10 × 10 m, najmanjši v visoki travi so izpuščeni. Velikosti (povprečno 33,5 cm visoki in 58,7 cm široki, 10–80 in 15–145 cm), pojavljanje prav ob tem odseku, lega, oblika in barva so **ocena** (pregled K665 velikosti ni mogel potrditi). Najvišji kupi (0,86 m) presegajo navedenih 0,80 m.
+  - **Krošnje in grmi:** zamolklo temno zeleni namesto svetlo zelenih (tapia, *Uapaca bojeri*, z usnjatimi listi). Točni barvni odtenki so **ocena**.
+  - **Enako kot prej (izmerjeno):** `tools/isalo/meri.mjs` ima na izhodišču in na veji iste odtise (vse `a1ed546d`, fizika `0a4c012a`), drevesa tudi; potek, širina in rob so isti.
+  - **Meritev** (največ na sliko, prej → potem): telefon 116 → 121 klicev in 471 → 489 tisoč oglišč; srednja 147 → 152 in 573 → 587 tisoč; visoka 151 → 158 in 849 → 882 tisoč (meja 900 tisoč, rezerve ~18 tisoč). Meje niso dvignjene.
+  - **Nepreverjeno:** dež in noč na slikah pregleda; uporabnikovega »ok« za ta krog še ni.
+  - **Golden:** potreben je `tests/golden/proge/isalo.json` (`world` je rdeč že na izhodišču), ni pognan ne osvežen.
+  - **Viri in licence** (iz virov so prevzeta samo dejstva, brez besedil in slik; strani člankov iz seje niso bile dosegljive):
+    - cesta, objekti, voda: © OpenStreetMap contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) (pot 121726804, vozlišče 726552822);
+    - višine: Copernicus DEM GLO-30 (prosta uporaba z navedbo, besedilo v `docs/zasluge/isalo.md`); raba tal: ESA WorldCover 2021, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/);
+    - termiti: R. Peveling, *Agronomy* 2022, 12(2), 310, [doi:10.3390/agronomy12020310](https://doi.org/10.3390/agronomy12020310) (založnik MDPI objavlja pod CC BY 4.0; na strani članka nepreverjeno); Peveling in sod., *J. Appl. Ecol.* 2003, 40, 729–741, [doi:10.1046/j.1365-2664.2003.00833.x](https://doi.org/10.1046/j.1365-2664.2003.00833.x) (licenca nepreverjena);
+    - trave: Solofondranohatra in sod., *Front. Ecol. Evol.* 2018, 6, 184, [doi:10.3389/fevo.2018.00184](https://doi.org/10.3389/fevo.2018.00184) (založnik Frontiers objavlja pod CC BY 4.0; na strani članka nepreverjeno); »Grasses of the Isalo National Park«, *Madagascar Conservation & Development* 16(1), [doi:10.4314/mcd.v16i1.1](https://doi.org/10.4314/mcd.v16i1.1) (licenca nepreverjena);
+    - tapia: poglavje »Tapia woodlands«, [serval.unil.ch](https://serval.unil.ch/resource/serval:BIB_A9F16803D315.P001/REF) (licenca nepreverjena); Wikipedia, [Uapaca bojeri](https://en.wikipedia.org/wiki/Uapaca_bojeri), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- **Videz bližje resničnemu kraju, šesti krog** (26. 12. 2026; slike prej in potem na veji `slike/isalo-videz6-2612`), samo videz (`js/world-isalo.js`), izhodišče `918d98f83`. Popis razlik od najbolj vidne:
+  - **Tla (novo):** ob vsej progi so bila enako svetla, v resnici pa so lise: svetla gola zemlja in temnejša mesta z več rastja. Svetlost je zdaj po satelitu, 10 × 10 m, do 70 m levo in desno od osi (tabela `TON`). Izmerjena v treh posnetkih Sentinel-2 (12. 1., 28. 3., 20. 8. 2025): ujemanje med posnetki r = 0,94–0,98; 80 % površine je med 0,88 in 1,25 mediane. Svetlejše je bolj golo (povezava z NDVI −0,88 januarja in marca, −0,66 avgusta). V igri je razlika namenoma **zmanjšana** (svetla mesta na 45 %, temna na 75 % izmerjene), ker bi svetla sicer prežgalo; moč zmanjšanja je **ocena**.
+  - **Pogorišča:** skoraj vsi šopi so črna strnišča (94 %, prej 62 %), zelenih poganjkov je 6 % in so zamolkli (prej 38 %, živo zeleni). NDVI pogorišč je padel z 0,230 na 0,209 (4. 9.) in 0,142 (19. 9. 2025), trava ob njih ima 0,186–0,228, torej pogorišča niso bolj zelena od trave. Delež 6 % in barva sta **ocena**.
+  - **Trava:** na svetlih, golih tleh je do 65 % šopov popasenih na 0,4 velikosti (**ocena**), da se vidi zemlja. Šopi niso izpuščeni: ob izpuščanju se premaknejo središča kosov, zato se nariše kos več (+25 tisoč oglišč).
+  - **Krošnje:** vzorec listov je drobnejši (~0,15 in 0,06 m, prej 0,3 in 0,1) in manj kontrasten, brez maskirnih lis (**ocena**).
+  - **Grmi:** na svetlih, golih tleh jih je manj (546, prej 752); razmerje je **ocena**.
+  - **Enako kot prej (izmerjeno):** `tools/isalo/meri.mjs` ima iste odtise (vse `a1ed546d`, fizika `0a4c012a`), drevesa tudi; potek, širina in rob so isti.
+  - **Meritev** (največ na sliko, prej → potem): telefon 121 → 121 klicev in 489 → 486 tisoč oglišč; srednja 152 → 152 in 587 → 579 tisoč; visoka 158 → 158 in 882 → 870 tisoč (meja 900 tisoč). Meje niso dvignjene.
+  - **Ni popravljeno (skupne datoteke):** trava tik ob asfaltu, oblika goveda, oglat oddaljeni masiv.
+  - **Nepreverjeno:** dež in noč; uporabnikovega »ok« za ta krog še ni.
+  - **Golden:** potreben je `tests/golden/proge/isalo.json`, ni pognan ne osvežen.
+  - **Viri:** vsebuje spremenjene podatke Copernicus Sentinel 2025 (Sentinel-2 L2A, ploščica 38KNV, prosta uporaba z navedbo; posnetki `S2A_38KNV_20250112`, `S2B_38KNV_20250328`, `S2C_38KNV_20250820` in septembrska iz 4. in 19. 9. 2025); raba tal ESA WorldCover 2021, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); cesta © OpenStreetMap contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+- **Videz bližje resničnemu kraju, sedmi krog** (27. 12. 2026; slike prej in potem, suho in dež, na veji `slike/isalo-2712`), samo videz (`js/world-isalo.js`), izhodišče `6a124e8` (šesti krog in svež `main`). Deset najšibkejših mest iz kamere za avtom:
+  - **Tla:** okrogle temne pege (»leopardji vzorec«) so omehčane, dodane so kratke suhe slamnate bilke. Barva in gostota bilk sta **ocena**.
+  - **Svetla gola lisa pri 1100 m** (opomba pregleda šestega kroga): svetla mesta so na 30 % izmerjene razlike (prej 45 %), meje popasene trave in grmov so prilagojene; moč je **ocena**.
+  - **Bankina:** med asfaltom in nasipom rastejo posamezni nizki šopi (3576), gostejši proti nasipu, nobeden na asfaltu, ob ustjih stranske ceste ali ob zidu štarta in cilja (**ocena**).
+  - **Nasip:** šopi sledijo njegovemu vrhu in se po svetlosti ločijo od zemlje (**ocena**).
+  - **Pahljačaste palme:** suhi listi so sivorjavi in visijo ob deblu, prej oranžen ovratnik (**ocena**).
+  - **Termitnjaki:** neenakomerni stožci, manj rdeči; mesta in število (951) so ista. Oblika in barva sta **ocena**.
+  - **Krošnje:** vsaka ima svoj odtenek, strani so temnejše od vrha, vzorec listov je drobnejši (**ocena**).
+  - **Pogorišča:** strnišča so rjava in pepelnata namesto povsem črnih, nižja in širša (**ocena**).
+  - **Skale:** ob vznožju je nasut pesek, brez ostrega roba s travo (**ocena**).
+  - **Grmi:** temnejši in manj zeleni (**ocena**); zaradi nove meje jih je 515 (prej 546).
+  - **Enako kot prej (izmerjeno):** `tools/isalo/meri.mjs` ima iste odtise (vse `a1ed546d`, fizika `0a4c012a`), dreves je 513; potek, širina in rob so isti.
+  - **Meritev po vsej progi** (vsakih 40 m, 63 mest, največ, prej → potem): NIZKA 109 → 110 klicev in 833 → 805 tisoč oglišč; visoka 139 → 139 in 1117 → 1080 tisoč. Visoka je nad 900 tisoč na 12 mestih (prej 14). Ceneje je zato, ker ima šop trave 9 bilk namesto 10. Telefonski `perf`: največ 121 klicev in 473 tisoč oglišč (prej 121 in 486).
+  - **Čas sličice na NIZKI** (stoječ avto, isti računalnik, programsko risanje, povprečje median dveh krogov, prej → potem): 300 m 308 → 292 ms, 1100 m 277 → 263, 1870 m 330 → 263, 2330 m 249 → 230. Kroga se razlikujeta do ~60 ms, zato je zanesljivo samo, da ni opazno počasneje.
+  - **Ni popravljeno (skupne datoteke):** oblika in enobarvnost goveda, krpe na asfaltu, sence oblakov, oglat oddaljeni masiv.
+  - **Nepreverjeno:** noč in pokončni telefon; odprte fotografije kraja v tej seji niso bile dosegljive, primerjava je z zapisanimi viri. Uporabnikovega »ok« za ta krog še ni.
+  - **Golden:** potreben je `tests/golden/proge/isalo.json` (`world` je rdeč že na izhodišču, iste tri skupine), ni pognan ne osvežen.
+  - **Viri:** isti kot v petem in šestem krogu (Copernicus Sentinel-2 2025, ESA WorldCover 2021, © OpenStreetMap contributors), novih ni.
+- **Hitrost, osmi krog** (28. 12. 2026; slike `main`, krog 7 in krog 8 na veji `slike/isalo-2712`, mapa `krog8`), samo `js/world-isalo.js`. Povod: pregled kroga 7 (NIZKA ~44 % počasnejša od `main`, VISOKA čez 900 tisoč oglišč). Videz kroga 7 ostane, trava je malo redkejša:
+  - **Vzrok:** visoka trava (81.214 šopov po 9 bilk), ki se je risala vsa in v polni podrobnosti tudi daleč stran.
+  - **Trava po razdalji:** kosi so 64 m namesto 256 m; od bližnjega k oddaljenemu se izriše manj šopov (NIZKA 85 → 25 %, višje 80 → 25 %) in manj bilk v šopu (5–4–3, višje 6–4–3). Šopi so posajeni v naključnem vrstnem redu, zato prvi pokrijejo ves kos. Mesta, barve in velikosti šopov so ista.
+  - **Vrstni red risanja:** asfalt, skala in tla se rišejo za travo, krošnjami in avti, da se zakrito ne senči. V isti strani −10 do −21 % časa na meritvenih mestih. Slika je na NIZKI ista (največ 4 drugačne točke od 329 tisoč), na VISOKI se manj kot 1 % točk razlikuje za malenkost v glajenju robov.
+  - **Čas sličice proti `main`** (`ace6046`; stoječ avto, kamera za avtom, preverjena s sliko, izmenični zagoni, vedno ena stran naenkrat, mediana, programsko risanje; nihanje med zagoni ±5 %, na 1100 m do ±9 %):
+
+    | mesto | NIZKA 844×390, krog 7 | NIZKA, krog 8 (4 zagoni) | VISOKA 1600×900, krog 8 (3 zagoni) |
+    |---|---|---|---|
+    | 300 m | +40 % | 0 in +7 % | −5, −1, −5 % |
+    | 1100 m | ni ponovljeno | −1 in −15 % | −8, +7, −4 % |
+    | 1870 m | +32 % | −7 in −5 % | −3, +2, −3 % |
+    | 2330 m | ni ponovljeno | +1 in −5 % | +1, 0, +1 % |
+
+  - **Klici in oglišča** (10 mest med 240 in 2100 m, največ, `main` → krog 8): NIZKA 118 → 104 klicev in 610 → 417 tisoč; VISOKA 137 → 128 in 693 → 604 tisoč (krog 7 na 300 m 1076 tisoč).
+  - **Enako kot prej (izmerjeno):** odtisa `tools/isalo/meri.mjs` sta ista (vse `a1ed546d`, fizika `0a4c012a`), drevesa in število šopov tudi.
+  - **Stabilen odtis sveta** (popravek po pregledu): število šopov in bilk se po risanju vsakega kosa obnovi, zato `world.test` vsakič prešteje isti svet (3 zagoni: 88.328 primerkov, `15912293`). Proti `main` `091b87a` (2 × 2 izmenična zagona NIZKA, 1 × 2 VISOKA; 300, 1100, 1870, 2330 m): NIZKA −3, −11, −10, −1 % in −1, −9, −5, −1 %; VISOKA −2, −2, −4, +1 %.
+  - **Noč** (300 in 1870 m, samo pogled, brez merjenja časa): brez novih napak.
+  - **Nepreverjeno:** pravi telefon in srednja stopnja (uporablja nastavitve višje).
+  - **Golden:** potreben je `tests/golden/proge/isalo.json`, ni pognan ne osvežen.
+  - **Viri:** novih ni.
+- **Hitrost, dopolnitev osmega kroga** (28. 12. 2026; slike pred/po na veji `slike/isalo-2712`, mapa `hitrost2812`), samo `js/world-isalo.js`. Povod: na 3300–3500 m je bila proga pri »Normalno« in cenejših sencah nad `main` za več kot 10 %:
+  - **Vzrok:** kosi trave po 64 m; na zaslonu je bila manj kot polovica narisanih šopov (na 3500 m 1607 od 4016).
+  - **Popravek:** kosi trave so 30 m, pragova redčenja (merita se od roba kosa) sta 20 m dlje, da je gostota na zaslonu ista (1580 vidnih od 2850). Mesta, barve in število šopov so isti.
+  - **Čas proti `main`** (`88f0078`; VISOKA podrobnost, 480×270, kamera za avtom 1,4, stoječ avto brez tekmecev, programsko risanje, ena stran naenkrat; mediana ure):
+
+    | nastavitev | suho 3300–3600 m, prej | suho, potem | dež 3200–3600 m, potem | cela proga na 100 m, suho / dež (mediana 38 mest) |
+    |---|---|---|---|---|
+    | polne sence | +4 do +16 % | +6 do +8 % | −3 do +10 % | −4 / −4 % |
+    | Normalno | +10 do +30 % | +6 do +11 % | +6 do +9 % | −3 / −5,5 % |
+    | cenejše sence | −10 do +16 % | +5 do +8 % | +3 do +10 % | +1 / −5 % |
+    | Normalno + cenejše | +14 do +31 % | +9 do +12 % | +5 do +10 % | −2,5 / −4 % |
+
+    Posamezne meritve nihajo za ±5 % in več; ponovitev na 3000–3700 m (suho, 6 krogov): Normalno +2 do +13 %, s cenejšimi sencami +7 do +14 %. Mesta z največjim presežkom so za ciljem (2620 m).
+  - **Klici in oglišča** (cela proga, suho, največ, `main` → zdaj): 125 → 139 klicev, 704 → 578 tisoč oglišč.
+  - **Slika:** pred/po se v suhem razlikuje do 1,1 % točk; v dežju okoli 5 %, na pogled samo dežne kaplje.
+  - **Enako kot prej (izmerjeno):** odtisa `a1ed546d` in fizika `0a4c012a`, 513 dreves, 81.214 šopov.
+  - **NIZKA** (samo slika, 600 in 3400 m, suho): razlika do 1 % točk; telefonski `perf` 110 klicev in 259 tisoč oglišč.
+  - **Nepreverjeno:** pravi telefon in čas na NIZKI proti `main`. **Golden:** potreben je `tests/golden/proge/isalo.json`, ni pognan ne osvežen. **Viri:** novih ni.
