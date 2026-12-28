@@ -184,7 +184,7 @@
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vNgD;').replace('#include <fog_vertex>', '#include <fog_vertex>\n' + NG_HV);
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uNgK;\nvarying float vNgD;')
           .replace('#include <fog_fragment>', '#ifdef USE_FOG\nvec3 ngFc = ' + ngHz('fogColor') + ';\n#define fogColor ngFc\n#endif\n#include <fog_fragment>\n#undef fogColor'); };
-      const sk = m.userData.ngKey; m.customProgramCacheKey = sk ? () => key + sk() : () => key; } });   // (ngKey: a material with a program of its own by the season, ngVergeSnow)
+      m.customProgramCacheKey = () => key; } });
   }
   /* the verge under winter's snow: its dry grass, yellow-green against the snow, stood as a band along the road with a straight outer edge. There the grain
      is the land's own (the grit map on the ground's coordinates, smoothed by the snow as in js/world-sled.js, so no edge towards it) and the grass only a faint grey relief in it, fading out both
@@ -192,8 +192,8 @@
   const NG_VSN = 0.3;
   function ngVergeSnow(m, out) {
     const on = () => out.seasonKey === 'winter', uG = { value: vrGritTex() }, mean = API.pkMean().toFixed(3);
-    m.userData.ngKey = () => (on() ? '|sneg' : '');
-    m.onBeforeCompile = (sh) => { if (!on()) return; sh.uniforms.uNgG = uG;
+    m.defines = { get NG_SNEG() { return on() ? 1 : 0; } };   // (part of three's program key, read at every compile: a key of its own was frozen by the wrappers that come later (js/world.js clouds), and after a change of season in the menu the other season's program stayed)
+    m.onBeforeCompile = (sh) => { sh.uniforms.uNgG = uG; if (!on()) return;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float sled;\nvarying vec3 vNgW;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvNgW = vec3( position.x * 0.1, - position.z * 0.1, sled );');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uNgG;\nvarying vec3 vNgW;').replace('#include <map_fragment>', [
