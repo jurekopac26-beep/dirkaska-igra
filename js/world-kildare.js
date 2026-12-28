@@ -770,7 +770,7 @@
   }
   function kdGrassTex() {   // (the pixels are drawn once and kept; the texture is fresh in every build and freed with it)
     const t = new THREE.DataTexture(kdGrassPix(), KD_GS, KD_GS, THREE.RGBAFormat);
-    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = API.LOD.tier < 1 ? 1 : 4; t.needsUpdate = true;
     return t;
   }
   // the noise and the lawn's tone from place to place, the same for the ground (kdGround) and for the tufts that stand on it (kdTuftMat)
@@ -797,15 +797,61 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
     m.customProgramCacheKey = () => 'kdSneg';
     return m;
   }
+  // LOW (the phone's tier): the ground fills most of the picture there, and its six noises a pixel made a frame 40-48 % dearer than the shared
+  // grass. The same noises, drawn once into one small picture of the land (2 m a texel, mirrored past its edges): r and g the two tones of
+  // kdTone, b the clumps, a the drifts of flowers (above the middle the daisies, below it the buttercups). One look-up instead of the six
+  const KD_NS = 512, KD_NM = 2;
+  let kdNPix = null;
+  function kdNoisePix() {
+    if (kdNPix) return kdNPix;
+    const fr = (v) => v - Math.floor(v), H = (x, y) => { let a = fr(x * 0.1031), b = fr(y * 0.103); const t = a * (b + 33.33) + b * (a + 33.33); a += t; b += t; return fr((a + b) * a); };
+    const grid = (f, o) => {   // one noise over the whole picture: its lattice first, then the pixels between
+      const w0 = -KD_NS * KD_NM / 2, i0 = Math.floor(w0 * f + o), n = Math.ceil(KD_NS * KD_NM * f) + 3, G = new Float32Array(n * n), I = new Int32Array(KD_NS), F = new Float32Array(KD_NS), out = new Float32Array(KD_NS * KD_NS);
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) G[j * n + i] = H(i0 + i, i0 + j);
+      for (let i = 0; i < KD_NS; i++) { const v = (w0 + (i + 0.5) * KD_NM) * f + o, e = Math.floor(v), q = v - e; I[i] = e - i0; F[i] = q * q * (3 - 2 * q); }
+      for (let j = 0; j < KD_NS; j++) for (let i = 0; i < KD_NS; i++) { const k = I[j] * n + I[i], u = F[i], a = G[k] + (G[k + 1] - G[k]) * u, b = G[k + n] + (G[k + n + 1] - G[k + n]) * u; out[j * KD_NS + i] = a + (b - a) * F[j]; }
+      return out;
+    };
+    const a = grid(0.025, 0), b = grid(0.07, 13.1), c = grid(0.045, 57.3), e = grid(0.31, 3.7), f = grid(0.16, 21.7), h = grid(0.06, 81.3), d = new Uint8Array(KD_NS * KD_NS * 4);
+    for (let k = 0; k < KD_NS * KD_NS; k++) {
+      const t = clamp((f[k] - 0.5) / 0.22, 0, 1), dr = t * t * (3 - 2 * t);
+      d[k * 4] = (a[k] * 0.65 + b[k] * 0.35) * 255; d[k * 4 + 1] = c[k] * 255; d[k * 4 + 2] = e[k] * 255; d[k * 4 + 3] = 127.5 + (h[k] < 0.56 ? 127 : -127) * dr;
+    }
+    return kdNPix = d;
+  }
+  function kdNoiseTex() {
+    const t = new THREE.DataTexture(kdNoisePix(), KD_NS, KD_NS, THREE.RGBAFormat);
+    t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true;
+    return t;
+  }
+  const KD_GLSL0 = `varying vec2 vKdW; varying float vKdD; uniform vec3 uKdAvg; uniform sampler2D uKdT, uKdN; uniform float uKdNat, uPat, uKdZ;`;
+  const kdColor0 = (M) => `#include <color_fragment>
+        float kdE = 0.0;
+        { vec3 gc = diffuse * vColor * uKdAvg;
+          float gg = clamp((gc.g - max(gc.r, gc.b)) * 8.0, 0.0, 1.0) * (1.0 - uKdZ);
+          if (gg > 0.0) {
+            vec4 nz = texture2D(uKdN, vKdW*${(1 / (KD_NS * KD_NM)).toFixed(8)}+0.5), tN = texture2D(uKdT, vKdW*${KD_GM.toFixed(3)});
+            gc *= mix(1.0, 0.84 + 0.3*nz.r, uPat); gc = mix(gc, gc*vec3(1.12,1.04,0.7), smoothstep(0.62,0.95,nz.g)*0.6*uPat);
+            gc = mix(gc, mix(vec3(dot(gc, vec3(0.3,0.59,0.11))),gc,0.72)*vec3(1.04,0.96,0.86), uKdNat*gg);
+            float bl = tN.r - ${M}, far = smoothstep(60.0, 170.0, vKdD), dr = nz.a*2.0 - 1.0;
+            gc *= (1.0 + bl*1.3 + (nz.b-0.5)*0.3) * mix(vec3(0.93,0.99,1.1), vec3(1.07,1.02,0.84), clamp(0.5 + bl*1.8, 0.0, 1.0));
+            gc = mix(gc, dr > 0.0 ? vec3(0.86,0.87,0.8) : vec3(0.88,0.74,0.16), tN.a * abs(dr) * (1.0-far) * 0.85);
+            diffuseColor.rgb = mix(diffuseColor.rgb, gc, gg);
+            #if NUM_DIR_LIGHTS > 0
+              vec3 kdL = (vec4(directionalLights[0].direction, 0.0) * viewMatrix).xyz;
+              kdE = -dot(tN.gb - 0.502, kdL.xz) * 1.8 / max(kdL.y, 0.45) * gg;
+            #endif
+          }
+        }`;
   function kdGround(m, ownTex) {   // (LK.ground: the shared builder's one ground material, the terrain, the verges and the mown bands; no draw call and no vertex more)
     m.userData.uPat = kdPat; kdPat.value = 1; kdTla = m;
-    const avg = (m.map && m.map.avgCol) || [0.35, 0.49, 0.22], t = ownTex(kdGrassTex()), M = kdGMean.toFixed(4), nat = (API.T && API.T.def && API.T.def.grassNat) || 0;
+    const avg = (m.map && m.map.avgCol) || [0.35, 0.49, 0.22], t = ownTex(kdGrassTex()), M = kdGMean.toFixed(4), nat = (API.T && API.T.def && API.T.def.grassNat) || 0, low = API.LOD.tier < 1, tn = low ? ownTex(kdNoiseTex()) : null;
     m.userData.grassLook = true;   // (the shared look leaves the material alone: its tones are repeated here)
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.uKdAvg = { value: new THREE.Vector3(avg[0], avg[1], avg[2]) }; sh.uniforms.uKdT = { value: t }; sh.uniforms.uKdNat = { value: nat }; sh.uniforms.uPat = kdPat; sh.uniforms.uKdZ = kdZima;
+      sh.uniforms.uKdAvg = { value: new THREE.Vector3(avg[0], avg[1], avg[2]) }; sh.uniforms.uKdT = { value: t }; sh.uniforms.uKdNat = { value: nat }; sh.uniforms.uPat = kdPat; sh.uniforms.uKdZ = kdZima; if (low) sh.uniforms.uKdN = { value: tn };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vKdW; varying float vKdD;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvKdW = (modelMatrix * vec4(transformed, 1.0)).xz; vKdD = -mvPosition.z;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + KD_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + (low ? KD_GLSL0 : KD_GLSL)).replace('#include <color_fragment>', low ? kdColor0(M) : `#include <color_fragment>
         float kdE = 0.0;
         { vec3 gc = diffuse * vColor * uKdAvg;   // the colour the vertex colours mean
           float gg = clamp((gc.g - max(gc.r, gc.b)) * 8.0, 0.0, 1.0) * (1.0 - uKdZ);   // only where it is grass, not under the winter's snow
@@ -827,7 +873,7 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
         }`)
         .replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + kdE, 0.5, 1.5 );');
     };
-    m.customProgramCacheKey = () => 'kdGround';
+    m.customProgramCacheKey = () => low ? 'kdGround0' : 'kdGround';
     m.needsUpdate = true;
   }
 
