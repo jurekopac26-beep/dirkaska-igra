@@ -101,6 +101,12 @@ export async function vozila(del) {
       await page.waitForFunction(() => window.__game.screen === 'results' || window.__game.screen === 'over', null, { timeout: 60000 }).catch(() => {});
       if (await page.evaluate(() => window.__game.screen) === 'over') { kn.over = 1; await page.evaluate(() => window.__game.onAction('over-res')); await page.waitForFunction(() => window.__game.screen === 'results', null, { timeout: 30000 }).catch(() => {}); }
       const c = await page.evaluate(async ([VI, POS, id]) => { const raf = () => new Promise(r => requestAnimationFrame(r)); await raf(); await raf();
+        // (a part knocked loose on the move starts nearly shut and springs open to its pose (js/render.js, hangRec), at rest within 2 s: in play it does so behind
+        // the results, where the race is drawn on. Here the game is paused, its frames take no time, and the part stood where it had started, 0.6 of its turn
+        // short of the pose the garage and the turntable show: a mirror 3 cm off, though the car was the same. So the car stands and its frames take their
+        // time until no hanging part has moved for half a second; one that never came to rest there would still be off below)
+        const g = window.__game, q = g.race.player, w = Render.viewOf(q), visi = () => ((w.kit && w.kit.hang) || []).map(H => H.n + H.s).join(' ');
+        if (visi()) { q.speed = q.vx = q.vz = 0; for (let k = 0, n = 0, s = visi(); k < 900 && n < 30; k++) { Render.frame(1 / 60, 1, q, g.S.camera, { noFx: true }); const z = visi(); n = z === s ? n + 1 : 0; s = z; } }
         const P = window.__game.race.player, v = Render.viewOf(P), k = JSON.parse(localStorage.getItem('tdgp-career') || 'null'), s = k && k.skoda && k.skoda[id];
         return Object.assign(eval(VI)(v), { a: eval(POS)(v), rn: v.body.geometry.userData.ranges || {}, screen: window.__game.screen, sk: s ? { dmg: s.dmg, n: s.dirka && Array.isArray(s.dirka.udarci) ? s.dirka.udarci.length : -1 } : null }); }, [VI, POS, id]);
       ura(id + ' results'); const d = premik(kn.a0, c.a); delete c.a;
