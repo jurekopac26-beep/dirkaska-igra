@@ -892,7 +892,7 @@
       return wallOn[side2(side)][i] || wallSOn[side2(side)][i] ? 1 : 0;
     };
     out.barKind = barM ? (i, side) => { const k = kindAt(i, side); return k === 5 ? 4 : k; } : kindAt;   // (Render: what a car that knocks the barrier at sample i on that side breaks grit off, a concrete wall only; the plastic barriers as the timber fence, neither grit nor steel)
-    if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => ((rz[side > 0 ? 1 : 0][i] & 5) === 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1; a closed gate, LK.garVrata, stands as its barrier)
+    if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => ((rz[side > 0 ? 1 : 0][i] & 5) === 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1; a closed gate, LK.vrata, stands as its barrier)
     if (PH) { const bk0 = out.barKind; out.barKind = (i, side) => (PHO[side > 0 ? 1 : 0][i] ? -1 : bk0(i, side)); }
     const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     const fMat = new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });
