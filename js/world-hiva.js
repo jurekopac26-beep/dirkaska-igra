@@ -86,8 +86,8 @@
       krona(0, 0.59, 0.35, 0.28, 16, 0.18, 0.84, -0.5, [0.325, 0.4, 0.248]);
     } else if (kind === 3) {
       // a rounded, uneven mound of feathery clumps, a few thin shoots over it, some with a rosy tip
-      const nk = redko ? 5 : 9, ns = redko ? 2 : 9; jedro(0, 0.3, 0, 0.27, 1.1, [0.3, 0.335, 0.27]);
-      for (let k = 0; k < nk; k++) { const q = Math.sqrt((k + 0.2) / nk), a = k * GA + 0.3, s = 0.9 + 0.2 * R(), w = 0.86 + 0.28 * R(); hvPuff(b, Math.cos(a) * q * 0.33 * w, 0.68 - 0.44 * q * q + 0.1 * R(), Math.sin(a) * q * 0.33 * w, (redko ? 0.24 : 0.19) * (0.85 + 0.35 * R()), 1.1, [0.35 * s, 0.4 * s, 0.335 * s], R, 0.3, 0.66, 1.16, -0.45, hvKr0); }
+      const nk = redko ? 4 : 9, ns = redko ? 0 : 9; jedro(0, 0.3, 0, 0.27, 1.1, [0.3, 0.335, 0.27]);
+      for (let k = 0; k < nk; k++) { const q = Math.sqrt((k + 0.2) / nk), a = k * GA + 0.3, s = 0.9 + 0.2 * R(), w = 0.86 + 0.28 * R(); hvPuff(b, Math.cos(a) * q * 0.33 * w, 0.68 - 0.44 * q * q + 0.1 * R(), Math.sin(a) * q * 0.33 * w, (redko ? 0.27 : 0.19) * (0.85 + 0.35 * R()), 1.1, [0.35 * s, 0.4 * s, 0.335 * s], R, 0.3, 0.66, 1.16, -0.45, hvKr0); }
       list0 = b.P.length / 3;
       for (let k = 0; k < ns; k++) { const q = Math.sqrt((k + 0.5) / ns), s = 0.94 + 0.2 * R(), c = [0.36 * s, 0.41 * s, 0.34 * s]; hvVeja(b, 0, 0, k * GA + 1, q * (0.36 + 0.14 * R()), 1.06 - 0.46 * q * q - 0.14 * R(), 0.022, 0.62 + 0.12 * q, [0.4, 0.335, 0.27], c, k % 3 === 1 ? [0.6, 0.51, 0.47] : [c[0] * 1.14, c[1] * 1.11, c[2] * 1.08]); }
     } else if (kind === 4) {
@@ -876,7 +876,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
         }
       }
     }
-    if (API.hvBush) API.hvBush((sp, x, z, hgt, wid, c) => { if (BLIZU && nrDist(x, z) < 15) plant(sp, x, z, hgt, wid, c); else if (crH(x, z, 29) < (BLIZU ? 0.45 : 0.6)) plant(sp, x, z, hgt, wid * (BLIZU ? 1.35 : 1.2), c); }, (x, z) => excluded(x, z));   // (off the road and on NIZKA about half the bushes, wider)   // (realizem 15: the scrub of OSM at the foot of the city wall)
+    if (API.hvBush) API.hvBush((sp, x, z, hgt, wid, c) => { if (BLIZU && nrDist(x, z) < 15) plant(sp, x, z, hgt, wid, c); else if (crH(x, z, 29) < (BLIZU ? 0.4 : 0.5)) plant(sp, x, z, hgt, wid * (BLIZU ? 1.42 : 1.3), c); }, (x, z) => excluded(x, z));   // (off the road and on NIZKA about half the bushes, wider)   // (realizem 15: the scrub of OSM at the foot of the city wall)
     {   // the open ground under the south wall (~1450 to ~2350 m): camel thorn and low tamarisk in loose colonies, bare silt between them
       const nk = valueNoise2(1872, 13);
       for (let d = 1450; d < 2350; d += 3.4) for (const side of [-1, 1]) for (let q = 0; q < 2; q++) {
@@ -890,7 +890,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
         for (let t = 0.3; t < len; t += 0.75) { const x = fl[q] + dx * t / len, z = fl[q + 1] + dz * t / len, nn = nrNear(x, z), h = crH(x, z, 28); if (nn.i >= 0 && nn.dd < 0.9 || naStranski(x, z, -0.6)) continue;
           plant(5, x, z, 1.25 + h * 0.3, 1.25 + h * 0.2, [0.94 + h * 0.12, 0.96 + h * 0.08, 0.92 + h * 0.1]); } } }
     for (const k of [0, 1, 2, 4]) { hvGrid(TK[k], 100, 120); if (TB) hvGrid(TB[k], 100, 120); }   // (the start lies by the corner of four chunks, (0, 0): each kind of tree would be drawn four times there)
-    for (let k = 0; k < 6; k++) { const od = root.children.length; TK[k].addTo(root, true, true); if (k === 1 || k === 2 || k === 4) hvSenca(root, od); if (TB) TB[k].addTo(root, true, k === 3 || k === 5); }   // (VISOKA: the broad crowns by the road cast the shadow of their own shape, the rest that of a coarse copy: a tenth of the picture's time; the herbs, 6, with the roadside's plants below)
+    for (let k = 0; k < 6; k++) { const od = root.children.length; if (k === 3) TK[3].base.userData.treeH = 1; TK[k].addTo(root, true, true); if (k === 1 || k === 2 || k === 4) hvSenca(root, od); if (TB) TB[k].addTo(root, true, k === 3 || k === 5); }   // (VISOKA: the broad crowns by the road cast the shadow of their own shape, the rest that of a coarse copy (the tamarisks off the road, too small for World's own, of its eight faces: treeH): a tenth of the picture's time; the herbs, 6, with the roadside's plants below)
 
     /* ---- the walls of OSM by the road (within 30 m; the fences are left out): a mud-brick wall along each line, thicker at its foot, its top
        rounded against the rain; it follows the ground ---- */
@@ -1024,10 +1024,11 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
       const hG = new THREE.Group(); hise.addTo(hG, hvM, true, true); sceneryGroup.add(hG);
       for (const o of hG.children) { const q = o.geometry; q.setAttribute('hvA', q.attributes.uv); q.deleteAttribute('uv'); }
     }
-    scen.addTo(sceneryGroup, matV, true, true); tlaCh.addTo(sceneryGroup, gMat, false, true); pavCh.addTo(sceneryGroup, pMat, false, true);   // (tlaCh: the gardens, lawns, scrub and trodden paths, over the ground and with its texture; pavCh: what OSM has as paving stones, with the road's)
+    scen.addTo(sceneryGroup, matV, true, true); const tla0 = sceneryGroup.children.length; tlaCh.addTo(sceneryGroup, gMat, false, true); const tlaMr = sceneryGroup.children.slice(tla0); pavCh.addTo(sceneryGroup, pMat, false, true);   // (tlaCh: the gardens, lawns, scrub and trodden paths, over the ground and with its texture; pavCh: what OSM has as paving stones, with the road's)
     crowdFinish(CR, root, out);
     // the ground last among the opaque things: what stands in front of it is in the depth buffer already, so the hidden ground is not shaded
-    root.traverse(m => { if (m.isMesh && m.material === gMat) m.renderOrder = 0.1; });
+    for (const m of tlaMr) m.renderOrder = 0.05;   // (the areas laid on the terrain first: under them it is not shaded a second time)
+    root.traverse(m => { if (m.isMesh && m.material === gMat && m.renderOrder === 0) m.renderOrder = 0.1; });
     out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, windows: nWin, doors: nDoor, tandirs: TANDIR.length, bank: NAS.length, stone: nStone, fans: nFans, wall: WS.length, stranske: SC ? SC.n : 0, stebricki: nPost, rob, luknje: nLuknje };   // (read by the tests)
     return out;
   }

@@ -274,7 +274,7 @@
        where a plot ends, not a cut edge); small triangles there, the terrain's own inside */
     const gub = valueNoise2(1863, 2.6), deli = (t, rob, w, fn) => {
       const L = [0, 1, 2].map(k => Math.hypot(t[(k + 1) % 3][0] - t[k][0], t[(k + 1) % 3][1] - t[k][1])), k = L[0] >= L[1] && L[0] >= L[2] ? 0 : L[1] >= L[2] ? 1 : 2;
-      if (L[k] < 2.8 || LOD.tier === 0 && rob((t[0][0] + t[1][0] + t[2][0]) / 3, (t[0][1] + t[1][1] + t[2][1]) / 3) > w * 1.5 + L[k] * 0.6) return fn(t);
+      if (L[k] < 2.8 || L[k] < 5.7 && nrDist(t[0][0], t[0][1]) > 30 || LOD.tier === 0 && rob((t[0][0] + t[1][0] + t[2][0]) / 3, (t[0][1] + t[1][1] + t[2][1]) / 3) > w * 1.5 + L[k] * 0.6) return fn(t);
       const a = t[k], b = t[(k + 1) % 3], c = t[(k + 2) % 3], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; deli([a, m, c], rob, w, fn); deli([m, b, c], rob, w, fn); };
     const zelenica = (con, holes, col, amt, w) => {
       if (!gnd) return patch(con, holes, col, amt);
