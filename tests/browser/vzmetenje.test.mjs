@@ -30,6 +30,7 @@ const run = (page, on, sec) => page.evaluate(([on, sec]) => {
     while (R.state !== 'racing' && k++ < 6000) g.sim(STEP, true);
     const t0 = R.track, half = (q) => t0.wa ? t0.wa[q.a] : t0.w, V = Render.viewOf(P), wheels = [...V.wf, ...V.wr, ...V.wm], base = wheels.map(w => w.position.y);
     const verge = () => { const q = P.q, i = q.i; return Math.max(-0.25, Math.min(0.25, 0.08 * (half(q) + 3 - q.d) - 0.06 * (P.vx * t0.nx[i] + P.vz * t0.nz[i]))); };   // (the steering to 3 m beside the road)
+    const at0 = new THREE.Vector3(), q0 = {}, onRoad = () => wheels.every(w => { w.getWorldPosition(at0); t0.query(at0.x, at0.z, P.q.i, q0); return Math.abs(q0.d) < half(q0) - 0.15; });   // (every drawn wheel on the asphalt with its whole width: in the frame in which one goes over the edge it is already up on the grass)
     for (k = 0; k < sec * 120; k++) {
       const t = k * STEP, out0 = t > 9 ? t - 9 : t - 3;   // twice off to the right: braking, a gentle turn, then along the verge
       if (out0 > 0 && out0 < 2.2) g.sim(STEP, false, verge(), 0, out0 < 0.8 ? 0.6 : 0); else g.sim(STEP, true);
@@ -37,7 +38,7 @@ const run = (page, on, sec) => page.evaluate(([on, sec]) => {
         Render.frame(1 / 60, 1, P, 'chase', {}); let h = 1; for (const e of Render.camera.matrixWorld.elements) h = mix(h, e); cams.push(h >>> 0);
         const ws = Array.from(P.ws), out = ws.filter(c => c === 2 || c === 3).length, flat = ws.every(c => c === 0) && Math.abs(P.q.d) + P.m.wid / 2 < half(P.q) - 0.3; for (const c of ws) codes.add(c); n = flat ? n + 1 : 0;
         const row = { w: wheels.map((w, i) => w.position.y - base[i]), y: V.bodyG.position.y, along: V.bodyG.rotation.z, across: V.bodyG.rotation.x, g: V.vz ? [...V.vz.g] : [0, 0, 0, 0] }, on = X.sledi ? [0, 1, 2, 3].filter(i => X.sledi.on(V, i)).length : 0;
-        if (out === 4) { off.push(row); track4 += on; } else if (t < 3 && flat) { road.push(row); track0 += on; } else if (n > 90) { back.push(row); track0 += on; }
+        if (out === 4) { off.push(row); track4 += on; } else if (t < 3 && flat) { road.push(row); track0 += on; } else if (n > 90 && off.length && onRoad()) { back.push(row); track0 += on; }
       }
       if (k % 40 === 0) { let h = 1; for (const c of R.cars) { h = digest(c, h); if (c.q) h = digest(c.q, h); } states.push(h >>> 0); }
     }
@@ -50,8 +51,8 @@ try {
   for (const phys of ['cs', 'nova']) {
     const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', detail: 'med', shadows: 0, camera: 'chase', track: 'krasnahorka', weather: 'dry', tod: 'day', season: 'summer', rivals: 3, carV: 3, carId: 'gozdar', phys }, { width: 480, height: 270 }, { seed: 7 });
     await startTrack(page, 'krasnahorka');
-    await run(page, false, 14);   // (the first race of an opened page goes its own way with or without all this, from the second on they repeat)
-    const A = await run(page, true, 14), B = await run(page, false, 14), name = phys === 'cs' ? 'Klasična' : 'Nova', W = [0, 1, 2, 3], at = same(A.states, B.states);
+    await run(page, false, 22);   // (the first race of an opened page goes its own way with or without all this, from the second on they repeat)
+    const A = await run(page, true, 22), B = await run(page, false, 22), name = phys === 'cs' ? 'Klasična' : 'Nova', W = [0, 1, 2, 3], at = same(A.states, B.states);
     const w = (rows, i) => rows.map(r => r.w[i]), all = (rows) => most(rows.flatMap(r => r.w)), split = A.off.map(r => r.g[2] - r.g[3]), arch = A.off.flatMap(r => W.map(i => r.w[i] - r.y));
     T.check(`${name}: the race is the same to the last bit with the wheels and tracks drawn and without them`, A.states.length > 30 && at < 0 && A.cars === 4, `${A.states.length} times all numbers of ${A.cars} cars` + (at < 0 ? '' : `, different from ${at} on`));
     T.check(`${name}: no chance taken from the race (Math.random)`, A.calls === B.calls && A.calls > 1000, `${A.calls} / ${B.calls} calls`);
