@@ -66,6 +66,17 @@ Ghoufi (Alžirija). Proga 17 sklopa kratkih prog (`docs/gorske-proge.md`): kratk
 
 **Videz, krog 3: svetloba, sence, drobni detajli (27. 12. 2026, čaka uporabnikov »ok«)**: enakomeren rjav trak ob asfaltu je prekrit z nanosom peska in prahu z razgibanim robom, ki sega tudi na asfalt (`edges` v `js/world-ghoufi.js`, ena prosojna mreža na 130 m); pod vsakim grmom do 38 m od osi je mehka temna zaplata; jarek ob ograji ima omehčano osvetlitev (samo normale, višine so iste); v razpokah plošč je pesek, njihov relief je blažji; barva tal ima 14 odstotkov manj nasičenosti (po satelitu je bila za 2–9 previsoka). Trasa, širine, višine in rob trka so nespremenjeni. NIZKA 844×390, 4 mesta: +2 do +6 klicev, +6 do +18 tisoč oglišč proti prejšnjemu krogu. Prvotna navedba časa slike (0 do +4 odstotke) je bila napačna, merilnik je hkrati risal obe strani; pravi čas je v naslednjem odstavku. Širina nanosa peska je domneva, vira ni.
 
+**Videz, krog 5: materiali od blizu (28. 12. 2026, čaka neodvisni pregled in uporabnikov »ok«)**: bankina in nanos ob asfaltu imata zrno drobirja z oglatimi kamni (3–17 cm), osvetljenimi s smeri dnevnega sonca; rob asfalta je kamnit in oster namesto zamegljen. Kamni so narisani v eni novi teksturi 512×512 (`rubble`, `GT.g` v `js/world-ghoufi.js`), ki v senčilniku nadomesti dosedanje branje, zato je branj na piksel enako in ni novih mrež ali klicev. Bankina ob počivališču prehaja v njegov bledi gramoz (barve oglišč), listi grmov na senčni strani niso več črni, sence najmanjših grmičev so svetlejše. Velikost in gostota kamenja sta domneva; novih virov ni. Splošna barva tal (308/309) je nespremenjena in ostaja odprta.
+
+Hitrost kroga 5 proti `main` 35b6786d4 (28. 12., povprečje dveh median izmeničnih zagonov, 844×390, sence, kamera za avtom, programski izris; suho / dež):
+
+| Mesto | NIZKA | SREDNJA | VISOKA |
+|---|---|---|---|
+| 460 m | 1,02 / 1,02 | 0,98 / 0,96 | 1,07 / 1,06 |
+| 1100 m | 0,97 / 0,97 | 0,94 / 0,96 | 1,03 / 1,02 |
+| 1330 m | 1,00 / 1,00 | 0,95 / 0,94 | 1,04 / 1,04 |
+| 1950 m | 0,93 / 0,93 | 0,88 / 0,89 | 1,00 / 1,00 |
+
 **Videz, krog 4: značaj kraja (28. 12. 2026, čaka uporabnikov »ok«)**: na pobočjih ob cesti se poznajo plasti kamnine, bledejši apnenec in bolj rdečkast lapor. Izpeljane so iz višinskega modela: višina določi plast (isti stolpec plasti kot v skali kanjona, zglajen na 2 m višine), naklon pa, kje se vidi (od 5 do 16 % postopno, na ravnem nič, na strmi skali šibko, ker so tam plasti že narisane). Svetli pas ob asfaltu je proti pobočju do 7,5 % temnejši, zato je rob mehkejši. Vse je samo v barvah oglišč (`kraj`, `krajAll` v `js/world-ghoufi.js`), brez novih mrež. Odsev sonca na potoku je omejen na četrtino, zato se zjutraj pri 460–500 m ne prežge več. Barva in debelina plasti sta domneva; satelitskih barv ta krog ne uporablja. Splošna barva tal (308/309) ostaja odprta.
 
 Hitrost po skrajšanem reliefu na VISOKI (22–44 m) proti `main` 35b6786d4 (28. 12., povprečje dveh median izmeničnih zagonov, 844×390, sence, kamera za avtom, programski izris):
