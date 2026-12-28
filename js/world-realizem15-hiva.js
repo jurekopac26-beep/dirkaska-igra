@@ -342,7 +342,7 @@
       const ang = Math.atan2(T.tz[i], T.tx[i]), c = Math.cos(ang), s = Math.sin(ang), y = nrGround(x, z), g = scen.get(x, z);
       for (const [lx, lz] of [[-1.5, -1], [1.5, -1], [1.5, 1], [-1.5, 1]]) { const px = x + lx * c - lz * s, pz = z + lx * s + lz * c, yp = nrGround(px, pz) - 0.2; box(g, px, yp, pz, 0.1, y + 2.3 - yp, 0.1, ang, [0.56, 0.56, 0.57], null, true); }
       // (the roof: weathered corrugated sheets, dusty, on a rim of beams; five sheets side by side, each a shade of its own)
-      box(g, x, y + 2.2, z, 3.3, 0.12, 2.3, ang, [0.4, 0.39, 0.37], null, true);
+      box(g, x, y + 2.2, z, 3.3, 0.12, 2.3, ang, [0.4, 0.39, 0.37], null);   // (it alone casts the shade of the roof)
       for (let k = 0; k < 10; k++) { const lx = -1.62 + k * 0.36, v = (k % 2 ? 0.86 : 1) * (0.93 + 0.14 * crH(x + (k >> 1), z, 80)), t = [0.56 * v, 0.54 * v, 0.49 * v]; box(g, x + lx * c, y + 2.32 + (k % 2 ? 0 : 0.05), z + lx * s, 0.36, 0.05, 2.5, ang, [t[0] * 0.8, t[1] * 0.8, t[2] * 0.8], t, true); }
     }
     for (const [x, z] of BENCHES) {   // the benches: a seat and a back, along the road and facing it
