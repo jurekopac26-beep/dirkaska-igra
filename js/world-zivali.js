@@ -649,7 +649,7 @@
     // own forest: Ouninpohja's spruces, Nikko's broadleaves), not the crowds' figures nor the car parks' cars
     const reg = new Set((o.cull || []).map(e => e.m)), list = [];
     o.root.updateMatrixWorld(true);
-    o.root.traverse(m => { if (!m.isInstancedMesh || m.name === 'crowd' || m.name === 'life' || !m.geometry.attributes.position) return;
+    o.root.traverse(m => { if (!m.isInstancedMesh || m.name === 'crowd' || m.name === 'life' || m.name.startsWith('vrsta-') || !m.geometry.attributes.position) return;   // (vrsta-: the near copies of plants counted already, js/world-vrste.js)
       if (reg.has(m)) { list.push(m); return; }
       const ca = m.geometry.attributes.color; if (!ca) return; let r = 0, g = 0, b = 0; for (let k = 0; k < ca.count; k++) { r += ca.getX(k); g += ca.getY(k); b += ca.getZ(k); }
       if (g > r * 1.08 && g > b * 1.08) list.push(m); });

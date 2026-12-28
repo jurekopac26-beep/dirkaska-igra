@@ -107,7 +107,8 @@
     const RG = new Map(), rg = (x, z) => { const k = Math.floor(x / RD_SQ) + ',' + Math.floor(z / RD_SQ); let g = RG.get(k); if (!g) RG.set(k, g = new GB()); return g; };
     const clump = (x, z, y, wide) => {
       const g = rg(x, z), col = C[Math.floor(R() * 3)], k = wide ? 1.6 : 1;
-      for (let q = 0, n = 3 + Math.floor(R() * 3); q < n; q++) { const a = R() * TAU, d = R() * 1.2 * k; cone(g, x + Math.cos(a) * d, y - 0.25, z + Math.sin(a) * d, (0.2 + R() * 0.14) * k, 1.4 + R() * 1.0, 3, vary(col, R, 0.12), tip, R() * TAU); }   // (tufts, not single stems: seen from the chase camera)
+      for (let q = 0, n = 3 + Math.floor(R() * 3); q < n; q++) { const a = R() * TAU, d = R() * 1.2 * k, rx = x + Math.cos(a) * d, rz = z + Math.sin(a) * d, rr = (0.2 + R() * 0.14) * k, rh = 1.4 + R() * 1.0, rc = vary(col, R, 0.12), ra = R() * TAU;
+        if (!(World.podrast && World.podrast.sop(0, rx, y - 0.2, rz, rr * 1.4, rh, rc, ra))) cone(g, rx, y - 0.25, rz, rr, rh, 3, rc, tip, ra); }   // (tufts, not single stems: seen from the chase camera)
       exclPush(x, z, 1.6); st.reeds++;
     };
     const lvlAt = (x, z) => { let L = null, bd = 1e9; for (const Lk of BKL) { const d = polyDist(Lk.poly, x, z); if (d < bd) { bd = d; L = Lk; } } return L ? L.lvl : -1e9; };

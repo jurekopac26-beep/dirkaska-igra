@@ -181,7 +181,7 @@
     // the swamp in the woods: tufts of sedge on wet ground, within 80 m of the road (farther the woods hide it)
     { const P = xy(SWAMP), R = rng(5749);
       each(P, 5, (x0, z0) => { const x = x0 + (R() - 0.5) * 4, z = z0 + (R() - 0.5) * 4, r = R(), h = 0.6 + R() * 0.6; if (r < 0.3 || nrDist(x, z) > 80 || !inPoly(P, x, z)) return;
-        const y = nrGround(x, z), g = scen.get(x, z), a = R() * 6.28; for (let k = 0; k < 3; k++) cone(g, x + Math.cos(a + k * 2.1) * 0.5, y - 0.1, z + Math.sin(a + k * 2.1) * 0.5, 0.45, h * (0.8 + k * 0.15), 4, WET, [0.5, 0.52, 0.28], a + k); st.tufts++; }); }
+        const y = nrGround(x, z), g = scen.get(x, z), a = R() * 6.28; for (let k = 0; k < 3; k++) { const sx = x + Math.cos(a + k * 2.1) * 0.5, sz = z + Math.sin(a + k * 2.1) * 0.5, sh = h * (0.8 + k * 0.15); if (!(World.podrast && World.podrast.sop(0, sx, y, sz, 0.45, sh, [0.36, 0.39, 0.2], a + k))) cone(g, sx, y - 0.1, sz, 0.45, sh, 4, WET, [0.5, 0.52, 0.28], a + k); } st.tufts++; }); }
 
     power();
     return st;

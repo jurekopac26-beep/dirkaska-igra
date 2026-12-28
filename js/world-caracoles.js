@@ -371,6 +371,7 @@
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere();
     if (NAS && kind === 2) { geo.computeBoundingBox(); geo.userData.treeH = geo.boundingBox.max.y - geo.boundingBox.min.y; }   // (still a bush to js/world.js treeGeo, which goes by green alone: its shared corners and its simple shadow)
+    if (kind === 1 || kind === 2) { geo.sop = 0.6; geo.sopV = 1; geo.sopB = kind === 1 ? [0.46, 0.47, 0.32] : [0.31, 0.37, 0.16]; if (NAS) caIzmera(geo.sopB, 0, 0x60584d, [0.6, 0.8, 0.7][kind]); }   // (js/world-podrast.js; here in the same measured hue as the shape)
     return geo;
   }
   // a truck (a tractor and its semi-trailer, 16.5 m; x along it, the cab at +x): for the queues at the closed road (scenery)

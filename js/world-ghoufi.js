@@ -50,6 +50,7 @@
 
   // a date palm: a leaning trunk (5 sides, darker at its foot), a crown of 8 arching fronds (each a creased blade, lit from above), a few dead ones hanging
   function palm(g, x, y, z, h, R) {
+    if (World.vrste && World.vrste.posadi && World.vrste.posadi('datlja', x, y - 0.1, z, Math.min(4.6, 1.6 + 0.3 * h), h + 1.2, FROND)) g = new World.api.GB();   // (the palm itself: js/world-vrste.js; the old shape goes into a mesh nobody keeps, the draws from R stay in their order)
     const lean = R() * 0.12, la = R() * Math.PI * 2, tx = x + Math.cos(la) * lean * h, tz = z + Math.sin(la) * lean * h, ty = y + h, n = 5, r0 = 0.32, r1 = 0.22;
     for (let k = 0; k < n; k++) {
       const a0 = k / n * Math.PI * 2, a1 = (k + 1) / n * Math.PI * 2;
