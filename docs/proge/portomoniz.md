@@ -196,7 +196,7 @@ Mediana izmeničnih zagonov proti `main` 88f0078 (28. 12. 2026), razlika časa s
 | 2900 | −13 | −10 | −2 | −7 | −11 | −3 |
 | 3900 | −17 | −14 | −7 | −5 | −11 | −4 |
 
-V dežju na srednjih podrobnostih: Normalno −15 do −4, Normalno cenejše −6 do +8, Visoko cenejše −8 do +8. Visoko polne in nizke v dežju s tem popravkom niso merjene.
+V dežju: srednje Visoko polne −17 do −6, Normalno −15 do −4, Normalno cenejše −6 do +8, Visoko cenejše −8 do +8; nizke Normalno (2620, 2900 in 3900 m) −16 do −10, Normalno cenejše −13 do +7. Redkejši nizki gozd se najbolj vidi na 3100 m.
 
 Visoke podrobnosti (1280 × 720, suho, Normalno): cenejše sence −4 do +5, na 900 m +11; polne sence na 300, 900 in 1900 m −13 / 0 / −7 (tik pred zadnjim redčenjem nizkega gozda). Srednje s cenejšimi sencami pri 1280 × 720 na 900 m: +12.
 
