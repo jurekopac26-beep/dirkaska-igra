@@ -458,13 +458,14 @@
       const l = Math.hypot(nx, 1, nz), dk = lerp(0.36, 1.06, sstep(0.1, 0.85, B ? h / B[3] : 0)) * (B ? B[5] : 1) * (0.92 + 0.16 * hash3(a, b, 23)) * (1 - 0.35 * tr.cov(x, z));   // (in the trees' shade darker)
       nodes.set(key, v = [x, y, z, B, nx / l, 1 / l, nz / l, dk, (x + (y - gr) * ax) / 2.6, (z + (y - gr) * az) / 2.6, B ? lerp(0.15, 1, sstep(0, 1.6, h)) : 0]); return v;   // (the height in the picture's place too, so that it is not drawn out down those sides)
     };
-    st.scrub = 0;
+    st.scrub = 0; const tint = new Map();
     for (const key of cells.keys()) {
       const [a, b] = cellOf(key), Q = [[a, b], [a, b + 1], [a + 1, b + 1], [a + 1, b]], N = Q.map((q) => node(q[0], q[1])), F = N.find((q) => q[3]); if (!F) continue;
       const pk = Math.floor(N[0][0] / 80) + ',' + Math.floor(N[0][2] / 80); let g = parts.get(pk); if (!g) parts.set(pk, g = { p: [], n: [], c: [], u: [], i: [], at: new Map() });
+      const tk = Math.floor(N[0][0] / 160) + ',' + Math.floor(N[0][2] / 160) + ',';
       const I = N.map((v, k) => {
         const id = Q[k][0] * KEY + Q[k][1]; let i = g.at.get(id); if (i !== undefined) return i;
-        g.at.set(id, i = g.p.length / 3); const c = (v[3] || F[3])[4];
+        g.at.set(id, i = g.p.length / 3); let c = tint.get(tk + id); if (!c) tint.set(tk + id, c = (v[3] || F[3])[4]);   // (a corner without a bush: its first neighbour's colour, by squares of 160 m)
         g.p.push(v[0], v[1], v[2]); g.n.push(v[4], v[5], v[6]); g.c.push(c[0] * v[7], c[1] * v[7], c[2] * v[7], v[10]); g.u.push(v[8], v[9]); return i;
       });
       if (Math.abs(N[0][1] - N[2][1]) < Math.abs(N[1][1] - N[3][1])) g.i.push(I[0], I[1], I[2], I[0], I[2], I[3]); else g.i.push(I[0], I[1], I[3], I[1], I[2], I[3]);

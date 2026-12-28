@@ -137,6 +137,7 @@ Tretji krog po lestvici na #2308. Spremenjen je samo videz (`js/world-quezaltepe
 
 - **Vzrok.** Krošnje, grmovje in lava so v velikih mrežah po 160 m, trikotniki v njih pa so bili po naključnem redu gradnje. `js/perf-mesta.js` od velike mreže nariše samo odsek seznama od prvega do zadnjega vidnega trikotnika; pri naključnem redu je bil to skoraj ves seznam. Pri cenejših sencah je bil ta delež največji (300 m: +14 do +17 % proti `main`).
 - **Popravek** (`qzOrder`): isti trikotniki, urejeni po vrsti ob krogu. Nič ni odstranjeno, zato velja za vse kamere. Trasa, višine, ograje in fizika so iste.
+- **Neodvisni pregled (28. 12.):** krošnje in grmovje so v kosih po 80 m (lava še po 160 m): isti trikotniki in barve, na 900 m do 23 tisoč manj narisanih. NIZKA s cenejšimi sencami (Normalno, suho, 900 m) prej +13 do +14 %, zdaj +10 do +11 % nad `main`; SREDNJA na 300 m ostane +10 do +14 %.
 - **Meritev** (programsko risanje, 844 × 390, kamera za avtom 1,4, 15 parov, čas slike proti svežemu `main`; mesta 300, 700, 900, 2700, 2800 m; šum nekaj odstotkov; razpon po mestih):
 
 | | prej | zdaj |
