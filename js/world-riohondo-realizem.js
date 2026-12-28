@@ -226,7 +226,7 @@
         m.onBeforeRender = (R, S, cam) => {
           const e = cam.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1, on = cells.filter((c) => { const x = c.x - e[12], z = c.z - e[14], d = Math.hypot(x, z) - c.r; return d >= a && d < b && (x * e[8] + z * e[10]) / l < OKNO.back + c.r; }), key = on.map((c) => c.a).join(); if (key === was) return; was = key;
           let q = 0; for (const c of on) { ix.array.set(all.subarray(c.a, c.a + c.n), q); q += c.n; } ix.updateRange.count = q; ix.needsUpdate = true; part.setDrawRange(0, q); };
-        m.name = 'rob'; m.userData.rob = m.userData.lj = true; m.castShadow = cast; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); };
+        m.name = 'rob'; m.userData.rob = m.userData.lj = m.userData.noVz = true; m.castShadow = cast; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); };
       if (shade) { add(true, -1e9, OKNO.sun); add(false, OKNO.sun, OKNO.far); } else add(false, -1e9, OKNO.thin); o.root.add(grp); } };
   }
 
@@ -268,7 +268,7 @@
   function bilke(g, x, y, z, r, h, n, foot, tip, R) {   // one tuft: n blades from a foot of a third of r out to r
     const a0 = R() * 6.28;
     for (let q = 0; q < n; q++) { const a = a0 + q / n * 6.283 + (R() - 0.5) * 0.7, c = Math.cos(a), s = Math.sin(a), f = r * (0.1 + 0.22 * R()), e = r * (0.45 + 0.65 * R()), hh = h * (0.6 + 0.5 * R()), w = 0.06 + 0.06 * R(), k = 0.9 + 0.2 * R();
-g.triON([x + c * f - s * w, y, z + s * f + c * w], [x + c * f + s * w, y, z + s * f - c * w], [x + c * e, y + hh, z + s * e], UP, UP, UP, [x, y - 9, z], foot, foot, tip.map((v) => v * k)); }
+      g.triON([x + c * f - s * w, y, z + s * f + c * w], [x + c * f + s * w, y, z + s * f - c * w], [x + c * e, y + hh, z + s * e], UP, UP, UP, [x, y - 9, z], foot, foot, tip.map((v) => v * k)); }
   }
   function travnik(o, T, soft) {
     const st = { sopi: 0, zemlja: 0 }, R = rng(2812), P = API.NR, { free, pits, onWay } = prosto(o, T), Z = API.chaseBt.fadeSoil(o.root), N = T.px.length, STR = [0.64, 0.6, 0.36], PAL = [0.76, 0.68, 0.47], EA = [0.6, 0.52, 0.39], mx = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t), step = Math.max(1, Math.round(4 / T.ds));
