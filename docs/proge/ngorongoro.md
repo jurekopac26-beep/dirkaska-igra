@@ -147,3 +147,8 @@ Podatke proge pripravi `tools/proga-podatki.py` (nastavitve v `tools/ngorongoro/
   - *Barve* (RGB dna → pasu; prej | zdaj): 1.500 m 238, 252, 255 → 219, 229, 237 | 243, 255, 255 → 239, 247, 250; 2.000 m 237, 253, 255 → 220, 230, 238 | 237, 253, 255 → 240, 248, 251. Na `main` je tam enakomerna siva 216, 218, 214.
   - *Čas sličice* (`main` d7b2d5e6b → zdaj, programski WebGL, 480 × 270, stoječ avto, kamera za avtom 1,4, 44 izmeničnih parov, mediana razmerij, riše samo ena stran, cenejše sence, dež): NIZKA 300 m +3,9 %; VISOKA »Normalno« 1.000 m +1,1 %; VISOKA 300 m +1,7 %.
   - Slike `main`, prej in zdaj: ista veja slik, mapa `k1078`.
+- **Rumen pas na bankini pozimi** (28. 12. 2026, ista veja; samo `js/world-ngorongoro.js`; potek, višine, širine in fizika nespremenjeni; novih virov ni):
+  - *Vzrok*: tekstura bankine `ngVergeTex` ima suho travo tudi na snegu. Najbolj se je videla na 300 m: na SREDNJI in VISOKI rumenkast pas z ravnim zunanjim robom, na NIZKI ob sneženju zelenkast.
+  - *Popravek*: pozimi (`ngVergeSnow`) ima bankina zrno tal, zato proti tlom ni roba. Trava je samo še rahel siv relief (delež `NG_VSN` 0,3, **ocena**), ki se od jarka razpusti na obe strani. V drugih letnih časih je senčilnik nespremenjen.
+  - *Barve* (300 m, zima suho, desno ob cesti, RGB `main` | prej | zdaj): VISOKA 229, 230, 217 | 239, 240, 214 | 229, 229, 217; SREDNJA 211, 231, 250 | 224, 245, 244 | 211, 230, 250.
+  - *Poletje*: 30 slik (tri stopnje, suho in dež, 5 mest) je do točke enakih kot pred popravkom.
