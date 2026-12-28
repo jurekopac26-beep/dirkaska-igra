@@ -1334,7 +1334,7 @@ const World = (function () {
       if ((B[2] - A[2]) * (D[0] - A[0]) - (B[0] - A[0]) * (D[2] - A[2]) < 0) [A, B, C, D] = [B, A, D, C];
       const r0 = g.row([A, B], [col, col], uv ? [U(A), U(B)] : undefined), r1 = g.row([D, C], [col, col], uv ? [U(D), U(C)] : undefined); g.link(r0, r1, 0, 1); };
     const strip = (g, d0, d1, a0, b0, a1, b1, y, col, uv) => quad(g, pt(d0, a0, y), pt(d0, b0, y), pt(d1, b1, y), pt(d1, a1, y), col, uv);
-    const uA = (d, inn) => (inn ? sstep(J.a, J.a + J.ta, d) : sstep(J.b, J.b - J.tb, d)), lo = w - 0.35, yA = 0.05, yL = 0.062;   // (lo: over the circuit's own edge line, here the broken one or the gore's solid one)
+    const uA = (d, inn) => (T.def.pitEdge ? Math.max(0, (T.pitEdge(d) - w - 0.1) / 7) : inn ? sstep(J.a, J.a + J.ta, d) : sstep(J.b, J.b - J.tb, d)), lo = w - 0.35, yA = 0.05, yL = 0.062;   // (lo: over the circuit's own edge line, here the broken one or the gore's solid one)
     for (const [d0, d1, P0, inn] of [[J.a, J.ga, P[1], true], [J.gb, J.b, P[2], false]]) {
       const cut = []; for (let d = d0; ; ) { cut.push(d); if (d >= d1) break; let n = Math.min(d1, d + (d < J.a + J.ta || d >= J.b - J.tb ? 1 : 2)); if (d < P0 && n > P0) n = P0; d = n; }   // (1 m steps in the tapers, 2 m along the rest; one ends where the pit lane starts / ends)
       for (let k = 0; k + 1 < cut.length; k++) {
@@ -3913,6 +3913,7 @@ const World = (function () {
     if (!open) {
       const v = T.speedProfile(16.5, 13, 85), st = Math.max(1, Math.round(3 / ds)), a8 = Math.max(1, Math.round(8 / ds)), m15 = Math.max(1, Math.round(15 / ds));
       let vmax = 0; for (let i = 0; i < N; i++) vmax = Math.max(vmax, v[i]);
+      const GUM = o.wearGum || 1;   // (o.wearGum: a world whose braking zones and corners are rubbered in more strongly, js/world-lusail.js)
       const raw = new Float32Array(N), use = new Float32Array(N);
       for (let i = 0; i < N; i++) raw[i] = clamp((v[i] - v[at(i + a8)]) * 0.035 + (1 - v[i] / vmax) * 0.6, 0, 1);
       { let acc = 0; for (let k = -m15; k <= m15; k++) acc += raw[at(k)]; for (let i = 0; i < N; i++) { use[i] = acc / (2 * m15 + 1); acc += raw[at(i + m15 + 1)] - raw[at(i - m15)]; } }   // (smoothed over 30 m)
@@ -3921,7 +3922,7 @@ const World = (function () {
         for (let k = 0; k <= N; k += st) {
           const i = at(k), cc = (T.gl || T.rl)[i] + sd * 0.78;
           if (deck(i) || Math.abs(cc) > w - 0.5) { prev = null; continue; }
-          const a = (0.1 + 0.46 * use[i]) * (0.8 + 0.4 * R()), row = [cc - 0.36, cc - 0.13, cc + 0.13, cc + 0.36].map(lo => pt(i * ds, lo)), c = chunk(row[1]);
+          const a = (0.1 + 0.46 * use[i] * GUM) * (0.8 + 0.4 * R()), row = [cc - 0.36, cc - 0.13, cc + 0.13, cc + 0.36].map(lo => pt(i * ds, lo)), c = chunk(row[1]);
           if (T._tall && row.some(onTall)) { prev = null; continue; }
           const put = (R4, al) => R4.map((p, q) => vtx(c, p, [0.07, 0.07, 0.08, q === 1 || q === 2 ? al : 0], [[0.53, 0.66, 0.84, 0.97][q], 0.25])), ids = put(row, a);
           if (prev && prev.c !== c) prev = { ids: put(prev.row, prev.a) };   // (into the next chunk: the last row again, so the strip goes on)

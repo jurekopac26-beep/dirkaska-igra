@@ -26,8 +26,8 @@ const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math
 const EDGE = [0.5, 0.44, 0.38], SHOULDER = [0.4, 0.38, 0.25], vp = [-1, 1].map(side => Array.from({ length: T.N }, (_, i) => { const bar = side > 0 ? T.br[i] : T.bl[i];
   return [[T.w + 0.6, -0.03], [Math.max(T.w + 1.2, bar - 0.7), -0.1], [bar + 0.45, -0.2], [bar + 1.15, -0.4], [bar + 1.9, -0.5]]; })), edge = vp.map(a => a.map(() => [EDGE, SHOULDER, SHOULDER]));
 const World = { api: { GB, clamp, lerp, sstep: (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, sync: [], rng: (a) => () => (a = a * 16807 % 2147483647) / 2147483647 },
-  ext: { goreRob: rob, katu() { World.ext.goreRob({ root, out }, 'katu', { gH: (x, z) => T.hy[near(x, z).i] - 0.5, near, vp, edge, bad: (x, z) => x > 700 }); return 'katu'; } } };
-new Function('World', 'THREE', fs.readFileSync(path.join(ROOT, 'js/world-katu-obcestje.js'), 'utf8'))(World, THREE);
+  ext: { goreRob: rob, katu() { World.api.sled(T, { ground: (x, z) => T.hy[near(x, z).i] - 0.5, gCol: () => {} }); World.ext.goreRob({ root, out }, 'katu', { gH: (x, z) => T.hy[near(x, z).i] - 0.5, near, vp, edge, bad: (x, z) => x > 700 }); return 'katu'; } } };
+for (const f of ['js/world-sled.js', 'js/world-katu-obcestje.js']) new Function('World', 'THREE', fs.readFileSync(path.join(ROOT, f), 'utf8'))(World, THREE);   // (the verge's profile where no barrier stands: world-sled.js)
 World.api.T = T; for (const f of World.api.sync) f();
 const ret = World.ext.katu(), st = out.katuWays || {}, [gravel = [], ways = [], ...cells] = quads, stones = cells.flat();
 const nova = World.ext.katuNova, lay = gravel.filter(p => !nova(p[0], p[2])), ends = gravel.filter(p => nova(p[0], p[2]) > 0);   // (one piece, in the road's gravel: the passing places and the new road's ends)

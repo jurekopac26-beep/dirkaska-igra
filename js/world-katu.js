@@ -884,7 +884,8 @@
     const WIND = out.dyn.wind = { value: 0 };   // (World.update: the crowns and the clumps sway)
     // The big sheets of ground are drawn after everything that stands on them or lies nearer (renderOrder 28 the rock faces, 29 the banks above the road,
     // 30 the verges, 31 the banks below it, 32 the terrain, 40 the valley): what is covered is then not shaded first. The picture stays the same but for single pixels along the edges.
-    const wt = { value: 1 }, tMat = ktGrassLook(pkGroundMat(), wt), gMat = ktGrassLook(new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true }));   // terrain tiles (the grit fades on steep faces) / verge ribbons
+    const wt = { value: 1 }, tMat = ktGrassLook(pkGroundMat(), wt), SL = API.sled(T, { ground: ktHx, gCol: ktGCol, rob: (i, side) => { const X = sX[side > 0 ? 1 : 0][i]; return X ? X[0].slice(4, 10) : null; } });   // (js/world-sled.js: no ditch and no edge on the barrier's line where no barrier stands; the strip along the road joins on)
+    const gMat = ktGrassLook(SL ? SL.mat() : new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true }));   // terrain tiles (the grit fades on steep faces) / verge ribbons (the rain darkens both alike: wt)
     {
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
@@ -1006,9 +1007,8 @@
     const vProf = (i, side) => { const bar = side > 0 ? T.br[i] : T.bl[i], y = T.hy[i], ex = (o) => { const q = side * o; return ktHx(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; };
       const ms = stubVerge(SB, i, side, w + 0.6, bar); if (ms) return ms;   // (a side road's mouth: no ditch, the verge at its surface)
       const oM = T.k[i] * side > 0 ? Math.max(w + 0.6, 1 / Math.abs(T.k[i]) - 0.15) : 1e9;   // (inside a hairpin no farther than the bend's centre: past it the cross-sections lie over the other leg's verge)
-      const o1 = Math.max(w + 1.2, bar - 0.7), h1 = clamp(ex(o1) + 0.05, -0.12, 0.16), nb = P.n6(T.px[i] + T.nx[i] * side * bar, T.pz[i] + T.nz[i] * side * bar);
-      return [[w + 0.6, -0.03], [o1, h1], [bar + 0.45, clamp(Math.min(h1 + 0.05, ex(bar + 0.45) + 0.04) - 0.22 * nb, -1, 0.2)],   // (a shallow, uneven hollow: a deep one lay along the road as one dark band)
-        [bar + 1.15, clamp(ex(bar + 1.15) + 0.03, -1.3, 0.8)], [bar + 1.9, ktVergeEnd(i, side)]].map(([o, h]) => [Math.min(o, oM), h]); };   // (where the ground falls or rises steeply the strip takes it from the verge's edge)
+      const p = [[w + 0.6, -0.03], [Math.max(w + 1.2, bar - 0.7), clamp(ex(Math.max(w + 1.2, bar - 0.7)) + 0.05, -0.12, 0.3)], [bar + 0.45, clamp(ex(bar + 0.45) - 0.25, -1, -0.42)],
+        [bar + 1.15, clamp(ex(bar + 1.15) + 0.03, -1.3, 0.8)], [bar + 1.9, ktVergeEnd(i, side)]].map(([o, h]) => [Math.min(o, oM), h]); return SL ? SL.prof(i, side, p) : p; };   // (where the ground falls or rises steeply the strip takes it from the verge's edge)
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; }); ktVp = vp;   // (kept until the stones stand on it: the end of the build)
     // the verge round the side roads' mouths (OpenStreetMap's tracks and camp roads): one flat quad across it stood up to 40 cm over the side road, or let it through in shreds. Under the
     // side road each point 3 cm below the surface the cars drive on (it is drawn 5.5 cm over it), elsewhere eased between it, the road's shoulder and the verge 16 m on (the side road
@@ -1077,7 +1077,7 @@
           const [ca, cb, cc] = [a, b, c].map(p => ktCol(p[0], p[2], p[1], 0.75, 1).slice(0, 3));
           g.triN(a, b, c, n, n, n, ca, cb, cc, uv(a), uv(b), uv(c)); g.triN(a, c, b, n, n, n, ca, cc, cb, uv(a), uv(c), uv(b)); };
         for (let e = 0, b = 0; e < E.length - 1 || b < B.length - 1;) { if (b === B.length - 1 || (e < E.length - 1 && eR[e + 1] <= bR[b + 1])) { put(E[e], E[e + 1], B[b]); e++; } else { put(E[e], B[b + 1], B[b]); b++; } }
-        addM(g, gMat); };
+        if (SL) SL.nic(g); addM(g, gMat); };
       // the verge across a side road's mouth, from the shoulder to its second point (up to 10 m, the barrier line is far out there; mG below): 13 quads across, each point its own height
       const mouthV = (g, i, j, side, qi, qj, ci, cj) => { const si = side > 0 ? 1 : 0;
         const at = (i, q, c, n) => { const f = n / MM, h = mG[si][i]; return { p: Pt(i, side * lerp(q[0][0], q[1][0], f), h ? h[n] : lerp(q[0][1], q[1][1], f)), c: mix3(c[1], c[2], f) }; };
@@ -1111,6 +1111,7 @@
           }
         }
         const n0 = gu.P.length / 3; SB.emit(c0, c0 + 60, gu, gu, new GB()); zlij(gu, n0);   // (the side roads whose junctions are in this chunk: gravel, as the road)
+        if (SL) SL.tla(gv, vp, c0, Math.min(c0 + 60, N - 1));
         addM(gr, rMat); addM(gu, rMat); addM(gv, gMat);
       }
       // a white line of lime across the road at the start and at the flying finish, a thinner one at each checkpoint
