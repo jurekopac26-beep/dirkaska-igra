@@ -127,19 +127,31 @@ Snega na tej višini (progo obdajajo grebeni do približno 1300 m, 6,85° severn
 | Potoka pri mostovih (1328, 2692 m) | gladek temen trak | bela, razpenjena voda neenakomerne širine | bela pena slapa Kital Ella (F1, F2); širina in količina pene sta **ocena** |
 | Struga | brez skal | zaobljene gnajsove skale ob vodi (2449) | velikost in število sta **ocena** |
 
-**Hitrost po stopnjah proti `main` (35b6786d)**, vsi krogi skupaj, 28. 12. 2026. Milisekunde na sliko (844×390, stoječ avto, kamera za avtom, programsko risanje, izmenično, mediana 3 zagonov), `main` → zdaj:
+**Hitrost po stopnjah proti `main` (35b6786d)**, vsi krogi skupaj, 28. 12. 2026. Milisekunde na sliko (844×390, stoječ avto, kamera za avtom, programsko risanje, obe različici odprti hkrati in merjeni izmenično). Prikazani sta mediani, odstotek je mediana razmerij po parih; 8 parov, na VISOKI pri 750 m 15. Ničelna napaka merila (ista različica štirikrat) je do 1 %. Grafika: Normalno, `main` → zdaj:
 
 | Mesto | VISOKA suho | VISOKA dež | SREDNJA suho | SREDNJA dež | NIZKA suho | NIZKA dež |
 |---|---|---|---|---|---|---|
-| 60 m | 178,3 → 181,6 (+2 %) | 159,0 → 170,3 (+7 %) | 173,6 → 180,0 (+4 %) | 159,1 → 168,9 (+6 %) | 135,7 → 134,3 (−1 %) | 138,2 → 137,0 (−1 %) |
-| 750 m | 173,3 → 178,8 (+3 %) | 140,6 → 155,8 (+11 %) | 172,5 → 170,0 (−1 %) | 140,3 → 146,7 (+5 %) | 133,6 → 131,7 (−1 %) | 120,6 → 127,9 (+6 %) |
-| 1310 m | 170,6 → 159,8 (−6 %) | 153,2 → 153,1 (0 %) | 167,3 → 158,1 (−5 %) | 151,4 → 150,8 (0 %) | 151,2 → 124,1 (−18 %) | 135,4 → 125,9 (−7 %) |
-| 2350 m | 210,4 → 199,3 (−5 %) | 183,9 → 194,4 (+6 %) | 199,1 → 191,4 (−4 %) | 177,0 → 185,7 (+5 %) | 172,1 → 145,2 (−16 %) | 152,7 → 145,5 (−5 %) |
-| 2690 m | 175,1 → 162,2 (−7 %) | 168,5 → 157,7 (−6 %) | 178,3 → 172,5 (−3 %) | 172,5 → 168,9 (−2 %) | 143,9 → 133,6 (−7 %) | 142,9 → 135,1 (−5 %) |
-| 3205 m | 215,3 → 202,2 (−6 %) | 183,7 → 184,5 (0 %) | 208,6 → 191,4 (−8 %) | 175,6 → 179,9 (+2 %) | 163,7 → 142,9 (−13 %) | 146,6 → 138,7 (−5 %) |
-| 3606 m | 176,2 → 158,2 (−10 %) | 171,8 → 155,2 (−10 %) | 173,9 → 156,5 (−10 %) | 166,0 → 150,4 (−9 %) | 139,3 → 131,6 (−6 %) | 139,0 → 130,3 (−6 %) |
+| 60 m | 178,0 → 159,6 (−10 %) | 180,4 → 164,3 (−9 %) | 177,0 → 159,5 (−12 %) | 166,2 → 155,2 (−6 %) | 137,6 → 123,4 (−9 %) | 135,8 → 119,5 (−12 %) |
+| 750 m | 191,8 → 154,2 (−20 %) | 150,0 → 135,5 (−10 %) | 176,0 → 150,4 (−16 %) | 141,4 → 122,4 (−12 %) | 139,8 → 117,5 (−16 %) | 115,2 → 100,7 (−13 %) |
+| 1310 m | 165,8 → 149,3 (−10 %) | 172,9 → 160,1 (−4 %) | 165,4 → 147,6 (−11 %) | 157,0 → 152,5 (−1 %) | 147,1 → 119,5 (−19 %) | 137,4 → 115,0 (−15 %) |
+| 2350 m | 202,5 → 180,3 (−11 %) | 206,4 → 259,6 (+3 %) | 245,5 → 170,2 (−20 %) | 182,2 → 178,4 (+1 %) | 177,7 → 139,3 (−19 %) | 149,4 → 132,9 (−10 %) |
+| 2690 m | 173,1 → 143,4 (−17 %) | 174,5 → 146,9 (−16 %) | 180,9 → 151,7 (−14 %) | 207,4 → 155,2 (−14 %) | 138,7 → 118,1 (−15 %) | 138,2 → 114,6 (−16 %) |
+| 3205 m | 207,4 → 179,6 (−13 %) | 190,5 → 167,7 (−12 %) | 198,0 → 174,6 (−12 %) | 230,8 → 171,6 (−9 %) | 162,8 → 126,4 (−22 %) | 145,6 → 120,2 (−17 %) |
+| 3606 m | 170,7 → 132,8 (−23 %) | 193,6 → 135,3 (−24 %) | 168,8 → 126,5 (−24 %) | 177,9 → 126,7 (−25 %) | 137,5 → 106,8 (−22 %) | 139,1 → 102,5 (−25 %) |
 
-Ponovna meritev VISOKE v dežju z več zagoni: 750 m 146,5 → 157,4 (+7 %, 8 zagonov), 60 m 164,5 → 169,7 (+3 %, 5), 2350 m 183,9 → 196,3 (+7 %, 5). Prejšnja tabela (proti 091b87a) je bila razen pri 60 m napačna: kamera je bila pod tlemi.
+Stopnja VISOKA z drugima nastavitvama:
+
+| Mesto | Grafika: Visoko, suho | Grafika: Visoko, dež | Grafika: Normalno, dež, cenejše sence |
+|---|---|---|---|
+| 60 m | 259,7 → 226,4 (−11 %) | 234,3 → 207,3 (−11 %) | 142,5 → 125,5 (−12 %) |
+| 750 m | 252,7 → 237,6 (−10 %) | 209,1 → 197,6 (−5 %) | 123,3 → 108,1 (−13 %) |
+| 1310 m | 214,7 → 208,7 (−8 %) | 202,6 → 186,1 (−6 %) | 134,6 → 121,2 (−8 %) |
+| 2350 m | 284,6 → 257,9 (−10 %) | 262,0 → 260,9 (0 %) | 167,3 → 148,0 (−11 %) |
+| 2690 m | 248,7 → 211,0 (−16 %) | 247,6 → 206,3 (−18 %) | 137,1 → 134,7 (−9 %) |
+| 3205 m | 304,0 → 266,6 (−13 %) | 276,3 → 259,9 (−5 %) | 150,3 → 149,6 (−10 %) |
+| 3606 m | 257,4 → 204,4 (−21 %) | 273,5 → 203,8 (−22 %) | 148,2 → 139,5 (−6 %) |
+
+Vrstni red risanja (`renderOrder`): najprej cesta, nato zidovi, brežine in rob ceste, potem vse drugo. Bližnje ploskve zakrijejo velik del tal, rastja in hiš, zakrito pa ne stane ne svetlobe ne senc. Pred tem je bila Ella pri 750 m na VISOKI v dežju z Grafiko: Visoko 9 % počasnejša od `main` (pregled je nameril 11 %). Slika je enaka: na 42 primerjanih slikah odstopajo (za več kot 2 od 255) največ 4 pike na sliko.
 
 Vsako drevo je na VISOKI in SREDNJI metalo dve senci: grobo krošnjo in še listnato iz `js/render-senca.js`. Zdaj meče samo grobo (`userData.th = 0`), palme pa svojo brez branja vzorca (`userData.open`). Na NIZKI krošnje dreves ne sprejemajo senc.
 
