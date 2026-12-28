@@ -17,6 +17,8 @@
   let LOD, T, THEME;   // (World's, for the build under way)
   API.sync.push(() => { ({ LOD, T, THEME } = API); });
 
+  // ground whose own colours already hold hay and bents: in autumn these go to straw, not once more through the brown of the grass picture (orange); the share, 0..1
+  const SLAMA = { pembrey: 1 };
   // what stands on the flat roof of the garages (generic plant: no sources show which): low upstands at the joints, skylights, air units on
   // their feet with a dark grille, vent cowls. Per track and in a fixed rota (k), so nothing here draws from the track's own random row.
   // `low`: the roof runs on under a grandstand (Buriram): nothing over 0.7 m, and only by the front edge
@@ -556,6 +558,7 @@
     yield;
     /* ---- terrain tiles: which ones (they are built at the end, when the trees have darkened the ground under them) ---- */
     const gMat = new THREE.MeshLambertMaterial({ map: ownTex((LK.grass === 'bt' ? btGrassTex : nrGrassTex)(tex.grass.anisotropy)), vertexColors: true }), tiles = [];   // (the Nordschleife's meadow grass: no mowing stripes; the vertex colours make it Styrian; Bathurst: its own pasture)
+    if (SLAMA[def.id]) gMat.userData.slama = SLAMA[def.id];   // (Render seasonCol: dry ground in autumn)
     if (LK.ground) LK.ground(gMat, ownTex);   // (Rio: its own patches in the ground's shader)
     for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) { const on = nrTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; tiles.push(ti, tj, on); }
 
