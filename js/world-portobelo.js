@@ -28,7 +28,7 @@
   //      storeys, 4 the undergrowth (no trunk, fewer clumps), 5 the forest trees and 6 the tall ones away from the road (FAR_T: fewer, larger clumps). (25. 12. 2026) Crowns of one or two big clumps had an angular outline from the camera above the car ----
   // FAR_T (the phone's vertices, 26. 12. 2026): beyond [0] metres from the barrier a forest tree is the plainer one (kinds 5 and 6); beyond [1] metres
   // [2] of them stand, each [3] times as broad, so the canopy stays closed
-  const FAR_T = [14, 28, 0.5, 1.38], NOTR = -0.35, NOTR5 = 0;
+  const FAR_T = [18, 34, 0.55, 1.32], NOTR = -0.35, NOTR5 = -0.2;
   function pbTreeGeo(kind) {
     const { AB, aPuff, aTrunk } = API, b = new AB(), R = rng(1675 + kind), bark = [0.5, 0.43, 0.34];
     // n clumps in a ring round the trunk: their distance d, height y, radius r, flattening sy
@@ -650,7 +650,9 @@
         'float wK = position.y * position.y * 0.018;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );');
     };
     tMat.customProgramCacheKey = () => 'pbTreeWind';
-    const TK = [0, 1, 2, 3, 4, 5, 6].map((k) => new IChunks(pbTreeGeo(k), tMat, 256));
+    // (28. 12. 2026, K1030, the speed: in chunks of 128 m and not 256 above NIZKA: a quarter fewer of the trees' faces are drawn outside the picture and
+    // the shadow map, every tree as it was, up to some 30 more draw calls. NIZKA, bound by its calls and with coarser shadows, keeps 256)
+    const TK = [0, 1, 2, 3, 4, 5, 6].map((k) => new IChunks(pbTreeGeo(k), tMat, API.LOD.tier > 0 ? 128 : 256));
     let nTrees = 0;
     const NEAR = 60;
     const plant = (sp, x, z, hgt, wid, c, dd) => {   // sp: 0 palm, 1 forest tree, 2 tall forest tree, 3 undergrowth (sunk); dd: metres from the barrier
@@ -702,9 +704,7 @@
       const hq = crH(x, z, 85), hs = crH(x, z, 86), cv = 0.92 + hs * 0.3, hgt = 0.95 + hq * 0.55;
       plant(3, x, z, hgt, hgt * (1.2 + hs * 0.5), [cv * (0.98 + hq * 0.14), cv * 1.04, cv * 0.9]); nTrees--; nBush++;
     }
-    // (28. 12. 2026, K1030, the speed: the trees' finer crowns were the whole of what the track had got slower. The trees away from the road (kinds 5
-    // and 6, more than FAR_T[0] from the barrier) cast no shadow; the ground under them is shaded as before (nrShade))
-    TK.forEach((t, k) => t.addTo(root, k < 5));
+    for (const t of TK) t.addTo(root, true);
 
     /* ---- the walls of OSM by the road (within 30 m; the fences are left out): a painted wall along each line; the fort's outer walls
        (cityWalls) in coral stone as the fort, not paint: one ribbon each, 0.6 m thick, about 1.1 m over the ground, its corners mitred (kamen) ---- */
