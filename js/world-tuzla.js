@@ -147,7 +147,7 @@
      - their shadows are cast by a plain shape in place of the tree itself, with the same outline from the same draws (tzOb, noted down as the
        tree is made): the umbrella pine's crown one flat lens round its dome and lobes, every tuft of needles a six-pointed leaf, the oak round
        puffs; the same trunk; one layer of faces to the sun. Drawn into the shadow map alone, beside NIZKA's (out.shadowLo, js/render.js);
-     - the trees that stand over TZ_ROB m from the road (the camera never comes closer), and a whole tile that begins over TZ_MID m from the
+     - the trees that stand over TZ_ROB m from the road (the chase camera is hardly ever nearer than ~40 m to them), and a whole tile that begins over TZ_MID m from the
        camera, draw the plainer faces (tzOb.mid) on the same vertices: the same crowns, the lobes of 20 faces in place of 80, a leaf's
        notches filled in.
      NIZKA has its own shadow copies, keeps them and the trees as they are. */
