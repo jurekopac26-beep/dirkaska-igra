@@ -285,9 +285,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xd8d8d0, sun: 0xfff0d8, sunI: 1.14, sky: 0x8db5df, gnd: 0x6c7343, hemiI: 0.66, tint: [1.0, 1.0, 0.97], sat: 1.03, sunOff: [-60, 82, -52], split: [[0.97, 1.0, 1.04], [1.05, 1.01, 0.94]] },   // the Gran Chaco in the autumn: a warm afternoon sun in the north-west, a dusty haze, the grass going straw-green, the monte dark olive
     say: 'Termas de Rio Hondo', rainP: 0.2,
-    grassNat: 0.8, lawn: [1.0, 1.02, 0.84], prehod: 0,   // (prehod: the shared bare verge took this track's own kerbs for ground, dust over their outer half and brown strips where there is none; the worn edge is the track's own: js/world-riohondo-realizem.js, bankine)
+    grassNat: 0.8, lawn: [1.0, 1.02, 0.84],
     zivali: { a: ['cowK', 'horse', 'egret', 'hare'], t: ['windpump', 'waterTank', 'fallenTree'], open: true },
-    id: 'riohondo', name: 'Termas de Río Hondo, Argentina', theme: 'riohondo', laps: 2, halfWidth: 7,
+    id: 'riohondo', name: 'Termas de Río Hondo, Argentina', theme: 'riohondo', laps: 2, halfWidth: 7, prehod: 0,   // (prehod: the shared bare verge took this track's own kerbs for ground, dust over their outer half and brown strips where there is none; the worn edge is the track's own: js/world-riohondo-realizem.js, bankine)
     desc: %(desc)s,
     en: { name: 'Termas de Río Hondo, Argentina', desc: %(desc_en)s },
     start: [0, 0], runoff: 1.1, inner: 4.2, side: 6, gradeForce: true, elevSmooth: 10, realKm: %(real)s, runoffTarmac: true,
