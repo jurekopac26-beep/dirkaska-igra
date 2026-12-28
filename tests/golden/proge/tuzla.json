@@ -158,11 +158,11 @@
    "instances": 6195,
    "props": 110,
    "crowd": 52,
-   "world": "a01afb24",
+   "world": "6d0c4cce",
    "propsHash": "9854d0bc",
    "floor": "c42aa074/10696",
    "groups": {
-    "-:MeshLambertMaterial": "ffadb7ce",
+    "-:MeshLambertMaterial": "eb1bc657",
     "-:MeshBasicMaterial": "46ac5514",
     "tuzla tracks:MeshLambertMaterial": "f3d6b7f6",
     "tuzla link lines:MeshLambertMaterial": "8dae2758",
@@ -179,9 +179,9 @@
     "roadwear:MeshLambertMaterial": "e6f6f454",
     "worn:MeshLambertMaterial": "77538913",
     "brakeBoards:MeshLambertMaterial": "4074193a",
-    "people:MeshLambertMaterial": "1595a2c8",
+    "people:MeshLambertMaterial": "404869cc",
     "umbrellas:MeshLambertMaterial": "80253bfd",
-    "standSteps:MeshLambertMaterial": "5ce9f8ea",
+    "standSteps:MeshLambertMaterial": "e4a147d7",
     "zaslon-okvir:MeshLambertMaterial": "4503c7e7",
     "zaslon-slika:MeshBasicMaterial": "8f78e66f"
    }
