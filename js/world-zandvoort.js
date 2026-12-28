@@ -417,7 +417,7 @@
   }
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
-    zandvoort: { ban: ZV_BAN, at: ZV_AT, nums: 0, shirts: ZV_SHIRTS, smoke: false, camps: 0, seC: [1.1, 1.04, 0.9], gravel: true, tyresMap: true, noVid: true,
+    zandvoort: { tablaZad: true, ban: ZV_BAN, at: ZV_AT, nums: 0, shirts: ZV_SHIRTS, smoke: false, camps: 0, seC: [1.1, 1.04, 0.9], gravel: true, tyresMap: true, noVid: true,
       gantryPit: true, postMv: { 2720: [0, 4], 3080: [-12, 4], 3440: [-56, 4] },   // (the finish gantry's leg on the pit wall; three marshals' huts clear behind the barrier, off its bend at 3080 m, out of the pond and off the service road at 3440 m)
       pitBox: [0, 186, 1], mow: 0.7,   // (the pit building on the right of the straight; fainter mowing stripes)
       woods: ZV_WOODS, extra: zvExtra, pad: zvPad, lane: true, ck: 2, tableEnkrat: true,   // (tableEnkrat: one set of braking boards a corner, none across another; ck: chunks twice as big: from the dunes much of the circuit is in view)
