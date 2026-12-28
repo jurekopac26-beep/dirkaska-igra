@@ -307,7 +307,7 @@
         '  if (uSe > 1.5) { gv = vec3(0.925, 0.918, 0.915) * mix(L, 0.95, 0.62) * (0.8 + 0.22 * a) * mix(vec3(1.0), vec3(0.93, 0.9, 0.85), smoothstep(0.55, 0.8, d0) * 0.7); ve = mix(vec3(0.95, 0.965, 0.985), vec3(0.93, 0.9, 0.83), smoothstep(0.45, 0.8, b) * 0.6) * mix(L, 1.0, 0.8); e = max(e, smoothstep(0.2, 0.8, sh * 1.25 + (b - 0.5) * 0.9)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * mapTexelToLinear(texture2D(map, vUv, 6.0)).rgb, e * 0.45);',
         '    if (' + KTSNG + ') { gv = mix(gv * 1.12, vec3(1.4, 1.43, 1.47), 0.14 * smoothstep(0.3, 0.8, d0)); ve = mix(ve, vec3(1.62, 1.66, 1.72), 0.85); } }',   // (winter: snow packed by the wheels, grit in it in streaks along the road; the shoulders and the verges, where nobody drives, under smooth snow, white as the ground beside them)
         '  else if (uSe > 0.5) ve = mix(vec3(dot(ve, vec3(0.3, 0.59, 0.11))), vec3(max(ve.r, ve.g), ve.g, ve.b * 1.05), 0.8);',   // (autumn: the verges' grass dry)
-        '  diffuseColor.rgb *= mix(gv, ve, e) / max(vColor.rgb, vec3(0.01)); }', '#include <color_fragment>'].join('\n')); };   // (the shared line stays, and multiplies by the vertex colour itself: the game's own gravel, js/world-cesta.js, hangs on it)
+        '  diffuseColor.rgb *= mix(gv, ve, e) / max(vColor.rgb, vec3(0.01)); }', '#include <color_fragment>'].join('\n')).replace('#include <map_fragment>', KTLT('{ vec2 s = vec2(textureSize(map, 0)), a = dFdx(vUv) * s, b = dFdy(vUv) * s; diffuseColor *= mapTexelToLinear(textureLod(map, vUv, floor(0.5 + 0.25 * log2(max(max(dot(a, a), dot(b, b)) * abs(a.x * b.y - a.y * b.x), 1e-9))))); }', '#include <map_fragment>').replace('SHADOWMAP_TYPE_BASIC', 'KTL3')).replace('void main()', '#if defined( SHADOWMAP_TYPE_BASIC ) && __VERSION__ >= 300\n#define KTL3\n#endif\nvoid main()'); };   // (the cheaper shadows: the road's picture read once, as the ground's in ktGrit) (the shared line stays, and multiplies by the vertex colour itself: the game's own gravel, js/world-cesta.js, hangs on it)
     m.customProgramCacheKey = () => key + 'ktRoad' + (lo ? 'L' : '') + ktKey();
     return m;
   }
@@ -315,8 +315,10 @@
   function ktSoft(g, n0, k) {   // turns the normals added to g since n0 towards the sky by k: a small thing gets light also from the sky and the bright ground, its shaded side does not go black
     const a = g.N; for (let q = n0; q < a.length; q += 3) { const y = a[q + 1] + k, l = Math.hypot(a[q], y, a[q + 2]) || 1; a[q] /= l; a[q + 1] = y / l; a[q + 2] /= l; }
   }
-  // rain: the near detail ends at half the distance, on SREDNJA at a third (behind the rain it is not seen; told by the weak sun). ktKey: SREDNJA's own programs
-  const KTDZ = () => '(dot(directionalLights[0].color, vec3(0.333)) < 0.75 ? ' + (LOD.tier === 1 ? '0.33' : '0.5') + ' : 1.0)', ktKey = () => LOD.tier === 1 ? 'S' : '';
+  // the cheaper shadows (settings.shadowLite: a phone; js/render.js draws them with THREE.BasicShadowMap): a bit of shader for them alone. The game's shadows are then as light as Katu's own (ktSen), so there is nothing left there to pay for the ground's detail
+  const KTLT = (a, b) => '\n#ifdef SHADOWMAP_TYPE_BASIC\n' + a + (b ? '\n#else\n' + b : '') + '\n#endif\n';
+  // rain: the near detail ends at half the distance, on SREDNJA at a third, with the cheaper shadows at a third and a quarter (behind the rain it is not seen; told by the weak sun). ktKey: SREDNJA's own programs
+  const KTDZ = () => '(dot(directionalLights[0].color, vec3(0.333)) < 0.75 ? ' + (LOD.tier === 1 ? KTLT('0.25', '0.33') : KTLT('0.3', '0.5')) + ' : 1.0)', ktKey = () => LOD.tier === 1 ? 'S' : '';
   const KTSNG = '(uSe > 1.5 && dot(directionalLights[0].color, vec3(0.333)) < 0.75)';   // (snowfall: winter under a weak sun)
   // the season for the shaders: 0 summer, 1 autumn, 2 winter (js/render.js, seasonWorld, writes the world's seasonKey; ktSW: the world built last)
   let ktSW = null; const KTSE = { get value() { const k = ktSW && ktSW.seasonKey; return k === 'winter' ? 2 : k === 'autumn' ? 1 : 0; } };
@@ -327,8 +329,8 @@
   function ktFarSen(m) {   // the shadow of a tree farther from the road: each branch narrows to its tip and has gaps between its shoots, told from aEd alone (cheaper than ktLeafLook's own cuts)
     const base = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
     m.onBeforeCompile = (sh, r) => { if (base) base(sh, r);
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aEd; varying vec3 vFr;').replace('#include <project_vertex>', '#include <project_vertex>\nvFr = vec3(aEd.yz, aEd.w * 18.0);');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vFr;').replace('#include <alphatest_fragment>', '{ float a = abs(vFr.y), e = 0.66 * (1.0 - vFr.x) + 0.02; if (vFr.x > -0.5 && (a > e || abs(fract((vFr.x - a * 0.85) * vFr.z) - 0.5) * 2.0 > 1.0 - 0.6 * a / e)) discard; }'); };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aEd; varying vec3 vFr;').replace('#include <project_vertex>', '#include <project_vertex>\nvFr = vec3(aEd.yz, aEd.w * 18.0);'); sh.uniforms.uLs = KTLS;
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vFr; uniform float uLs;').replace('#include <alphatest_fragment>', '{ float a = abs(vFr.y), e = (0.66 + 0.24 * uLs) * (1.0 - vFr.x) + 0.02; if (vFr.x > -0.5 && (a > e || abs(fract((vFr.x - a * 0.85) * vFr.z) - 0.5) * 2.0 > 1.0 - (0.6 - 0.45 * uLs) * a / e)) discard; }'); };
     m.customProgramCacheKey = () => key + 'ktFarS';
     return m;
   }
@@ -340,18 +342,18 @@
         'vLp = position * vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)) + vec3(instanceMatrix[3].x * 0.37, 0.0, instanceMatrix[3].z * 0.53); vFr.z *= length(instanceMatrix[0].xyz);', '#endif',
         'vLk = vec3(max(smoothstep(0.035, 0.06, length(position.xz)), smoothstep(0.5, 0.6, position.y)), aEd.x, -mvPosition.z);'].join('\n'));   // (crown or trunk, how far from the clump's rim, the distance)
       const cut = ['bool ktCut(float nr, out float tw, out float fi) { tw = 0.0; fi = 0.5; bool br = vFr.x > -0.5, lf = vFr.z < 0.0; float a = abs(vFr.y), l = abs(vFr.z), wv = 0.0, e = 1.0;',   // (is this point between the needles or the leaves; the cheap questions first)
-        '  if (br) { wv = lN(vLp * 1.9); e = (0.8 * (1.0 - vFr.x) + 0.02) * (0.6 + 0.6 * wv); if (!lf) tw = step(a * l, 0.03 * (1.0 - vFr.x) + 0.005); if (tw < 0.5 && a > e * (lf ? 1.15 : 1.0)) return true; }',
+        '  if (br) { wv = lN(vLp * 1.9); e = (0.8 * (1.0 - vFr.x) + 0.02) * (0.6 + 0.6 * wv)' + (sh0 ? ' * (1.0 + 0.4 * uLs)' : KTLT('* (1.0 + 0.4 * smoothstep(' + KTRD + '.0, ' + (KTRD + 50) + '.0, vLk.z))')) + '; if (!lf) tw = step(a * l, 0.03 * (1.0 - vFr.x) + 0.005); if (tw < 0.5 && a > e * (lf ? 1.15 : 1.0)) return true; }',
         '  if (nr > 0.0 || (br && !lf)) fi = lN(vLp * vec3(15.0, 11.0, 15.0));',
         '  if (vLk.y < 0.6) { float lo = 0.27; if (nr > 0.0) lo = mix(0.27, 0.3 * lN(vLp * vec3(6.0, 4.5, 6.0) + 3.0) + 0.3 * fi, nr); if (vLk.y < lo) return true; }',
         '  if (!br || tw > 0.5) return false; if (lf) return mix(0.5, fi, nr) < 0.36 + 0.3 * a / e;',
         '  return mix(0.5, abs(fract((vFr.x - a * 0.85) * l / 0.24 + wv * 1.5) - 0.5) * 2.0, nr) > 0.95 - 0.55 * a / e + (fi - 0.5) * 0.9; }'].join('\n');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', ['#include <common>', 'varying vec3 vLp; varying vec3 vLk; varying vec3 vFr;' + (ses ? ' uniform float uSe; uniform vec4 uZj; uniform vec4 uZz;' : ''),
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', ['#include <common>', 'varying vec3 vLp; varying vec3 vLk; varying vec3 vFr;' + (sh0 ? ' uniform float uLs;' : '') + (ses ? ' uniform float uSe; uniform vec4 uZj; uniform vec4 uZz;' : ''),
         'float lH(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }',
         sh0 ? 'float lN(vec3 p) { return dot(abs(fract(p * 0.37 + p.yzx * 0.21) - 0.5), vec3(0.667)); }' :   // (in the shadow a plain folded pattern is enough: as ragged, at a tenth of the work)
         'float lN(vec3 p) { vec2 q = p.xz + p.y * vec2(0.71, -0.63), i = floor(q), f = q - i; f = f * f * (3.0 - 2.0 * f); vec3 e = vec3(1.0, 0.0, 0.5); return mix(mix(lH(i.xyx), lH((i + e.xy).xyx), f.x), mix(lH((i + e.yx).xyx), lH((i + e.xx).xyx), f.x), f.y); }', cut].join('\n'));
       // (ses: the colour of the crown for a unit of its lightness in autumn and in winter, and how much of it: the larches turn gold, not red, and stand bare in winter; Sentinel-2, October and December to February 2022-2024)
       if (ses) { sh.uniforms.uSe = KTSE; sh.uniforms.uZj = { value: new THREE.Vector4(...ses[0]) }; sh.uniforms.uZz = { value: new THREE.Vector4(...ses[1]) }; }
-      if (!sh0) ktSen(sh, true); if (sh0) { sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', '{ float tw, fi; if (ktCut(1.0, tw, fi)) discard; }'); return; }
+      if (!sh0) ktSen(sh, true); if (sh0) { sh.uniforms.uLs = KTLS; sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', '{ float tw, fi; if (ktCut(1.0, tw, fi)) discard; }'); return; }
       sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', ['#include <color_fragment>', '{ float nr = 1.0 - ' + (lo ? 'smoothstep(20.0, 45.0, vLk.z)' : 'smoothstep(35.0, 80.0, vLk.z / ' + KTDZ() + ')') + ', tw, fi; if (ktCut(nr, tw, fi)) discard; else if (tw > 0.5) diffuseColor.rgb = vec3(0.34, 0.27, 0.2);',
         '  else if (vLk.x > 0.0) { float n6 = 0.5; if (nr > 0.0) n6 = mix(0.5, lN(vLp * 6.0 + 7.0), nr); float n1 = lN(vLp * 1.6); diffuseColor.rgb *= mix(1.0, (0.45 + 1.1 * (n1 * 0.5 + n6 * 0.5 + (fi - 0.5) * 0.4 * nr)) * (0.82 + 0.26 * vLk.y), vLk.x);',
         ses ? '    if (uSe > 0.5) { vec4 z = uSe > 1.5 ? uZz : uZj; vec3 q = mix(diffuseColor.rgb, z.rgb * dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)), z.a); if (uSe > 1.5) q = mix(q, vec3(0.84, 0.87, 0.92), 0.6 * smoothstep(0.42, 0.72, n1 * 0.7 + n6 * 0.3)); if (' + KTSNG + ') q = mix(mix(q, vec3(1.0, 0.98, 0.95) * dot(q, vec3(0.3, 0.59, 0.11)), 0.55), vec3(0.9, 0.93, 0.97), 0.85 * smoothstep(0.22, 0.6, n1 * 0.7 + n6 * 0.3)); diffuseColor.rgb = mix(diffuseColor.rgb, q, vLk.x); }' : '',
@@ -361,7 +363,7 @@
     return m;
   }
   const ktRockGl = (fine, c) => [   // (ktRockLook's and ktFaceLook's pattern, laid on the colour c)
-    '{ float nr = 1.0 - smoothstep(35.0, 100.0, vGd / ' + KTDZ() + '), nm = 1.0 - smoothstep(70.0, 160.0, vGd / ' + KTDZ() + '), nb = 1.0 - smoothstep(130.0, 260.0, vGd), rl = 0.0; vec3 an = abs(vKn); bool tp = an.y > 1.6 * max(an.x, an.z), sx = an.x > an.z; vec2 lq = vec2(0.0), q = tp ? vKp.xz : sx ? vec2(vKp.z - vKp.x * 0.3, vKp.y + vKp.x * 0.15) : vec2(vKp.x + vKp.z * 0.35, vKp.y + vKp.z * 0.2);' + (fine ? ' q *= ' + fine.toFixed(2) + ';' : ''),
+    '{ float nr = 1.0 - smoothstep(35.0, 100.0, vGd / ' + KTDZ() + '), nm = 1.0 - smoothstep(70.0, 160.0, vGd / ' + KTDZ() + '), nb = 1.0 - smoothstep(130.0, 260.0, vGd / ' + KTDZ() + '), rl = 0.0; vec3 an = abs(vKn); bool tp = an.y > 1.6 * max(an.x, an.z), sx = an.x > an.z; vec2 lq = vec2(0.0), q = tp ? vKp.xz : sx ? vec2(vKp.z - vKp.x * 0.3, vKp.y + vKp.x * 0.15) : vec2(vKp.x + vKp.z * 0.35, vKp.y + vKp.z * 0.2);' + (fine ? ' q *= ' + fine.toFixed(2) + ';' : ''),
     '  #if NUM_DIR_LIGHTS > 0', '  { vec3 l = (vec4(directionalLights[0].direction, 0.0) * viewMatrix).xyz; lq = tp ? l.xz : sx ? vec2(l.z - l.x * 0.3, l.y + l.x * 0.15) : vec2(l.x + l.z * 0.35, l.y + l.z * 0.2); }', '  #endif',
     '  float big = gNoise(q * 0.16), gr = 0.5, bl = 1.0;',
     '  if (nb > 0.0) { vec2 p = vec2(q.x * 0.8 + q.y * 0.6, q.y * 0.8 - q.x * 0.6) * vec2(0.09, 0.06); float h = texture2D(uDt, p).r; bl = 1.0 + (h - 0.5) * 0.75 * nb; if (nm > 0.0) rl = (h - texture2D(uDt, p + vec2(lq.x * 0.8 + lq.y * 0.6, lq.y * 0.8 - lq.x * 0.6) * 0.013).r) * 1.2 * nm; }',   // (the blocks, 1.5 to 2 m, each of its own tone and tilt, lit from the sun's side)
@@ -389,6 +391,13 @@
     m.customProgramCacheKey = () => 'ktIce' + ktKey();
     return m;
   }
+  // the cheaper shadows, and rain with any: the ground's grit (pkGroundMat, js/world-pikes.js: three to five readings a pixel, each up to four times over with its anisotropy, a third of the ground's whole price) read once at each place, from the
+  // size of it between the two that the slant asks for, worked out once for the pixel; farther off, where a grain is under the pixel and it is one grey anyway, the sun's side of the grains not at all
+  const ktGrit = (f) => f.indexOf('texture2D( map, vUv * 0.173') < 0 ? f : f.replace('void main()', ['#if defined( USE_MAP ) && __VERSION__ >= 300 && NUM_DIR_LIGHTS > 0', '#define KTGR', 'float ktGl;', '#ifdef SHADOWMAP_TYPE_BASIC', '#define KTGB true', '#else', '#define KTGB ( dot( directionalLights[ 0 ].color, vec3( 0.333 ) ) < 0.75 )', '#endif',
+      'vec4 ktMT( vec2 u, float l ) { if ( KTGB ) return textureLod( map, u, floor( ktGl + l ) ); return texture2D( map, u ); }', '#else', '#define ktMT( u, l ) texture2D( map, u )', '#endif', 'void main()'].join('\n'))
+    .replace('vec4 pkT = texture2D( map, vUv );', '#ifdef KTGR\n{ vec2 a = dFdx( vUv ) * 128.0, b = dFdy( vUv ) * 128.0; ktGl = 0.5 + 0.25 * log2( max( max( dot( a, a ), dot( b, b ) ) * abs( a.x * b.y - a.y * b.x ), 1e-9 ) ); }\n#endif\nvec4 pkT = ktMT( vUv, 0.0 );')
+    .replace('texture2D( map, vUv * 0.173 + vec2( 0.31, 0.57 ) )', 'ktMT( vUv * 0.173 + vec2( 0.31, 0.57 ), -2.5 )').replace('texture2D( map, vec2( vUv.x * 0.45, vPkY * 0.16 ) )', 'ktMT( vec2( vUv.x * 0.45, vPkY * 0.16 ), 0.0 )').replace('texture2D( map, vec2( vUv.y * 0.45 + 0.5, vPkY * 0.16 ) )', 'ktMT( vec2( vUv.y * 0.45 + 0.5, vPkY * 0.16 ), 0.0 )')
+    .replace('pkE = ( pkT.g - texture2D( map, vUv + pkO / max( pkOl, 1e-3 ) * 0.008 ).g )', '#ifdef KTGR\nif ( ktGl < 4.5 || !KTGB )\n#endif\npkE = ( pkT.g - ktMT( vUv + pkO / max( pkOl, 1e-3 ) * 0.008, 0.0 ).g )');
   function ktGrassLook(m, wt) {   // (wt: how much the rain darkens it, shared by all the open ground, see dyn.wet below; the verge's own colour does it itself)
     const lo = LOD.tier === 0, base = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
     m.onBeforeCompile = (sh, r) => { if (base) base(sh, r); ktSen(sh); sh.uniforms.uStr = { value: 0 }; sh.uniforms.uSd = { value: new THREE.Vector2(1, 0) }; sh.uniforms.uWt = wt || { value: 1 }; sh.uniforms.uDt = { value: ktDetTex() }; sh.uniforms.uNz = { value: ktNzTex() }; sh.uniforms.uSe = KTSE;
@@ -410,7 +419,7 @@
         // (winter: thin snow on the steppe, the dry grass standing out of it in patches, tuft by tuft: darker than the packed snow of the road, as Sentinel-2 has it, January and February 2022-2024)
         '  if (uSe > 1.5) diffuseColor.rgb = mix(diffuseColor.rgb * 0.9, vec3(0.56, 0.5, 0.39), smoothstep(0.8, 0.95, vGu) * smoothstep(0.42, 0.66, z1.r) * clamp(0.32 + (texture2D(uDt, vGw * 0.25).g - 0.5) * 1.7 * (1.0 - smoothstep(30.0, 80.0, vGd)), 0.0, 0.8) * (' + KTSNG + ' ? 0.6 : 1.0));',
         // (while it snows: fresh snow over all but the steep faces, and it does not darken as the wet ground does)
-        '  if (' + KTSNG + ') { diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8, 0.82, 0.85) * (0.86 + 0.28 * z1.b), smoothstep(0.45, 0.8, vGu) * (0.85 - 0.45 * smoothstep(0.45, 0.72, z1.r))) * 1.1; } else diffuseColor.rgb *= uWt; }'].join('\n')); };
+        '  if (' + KTSNG + ') { diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8, 0.82, 0.85) * (0.86 + 0.28 * z1.b), smoothstep(0.45, 0.8, vGu) * (0.85 - 0.45 * smoothstep(0.45, 0.72, z1.r))) * 1.1; } else diffuseColor.rgb *= uWt; }'].join('\n')); sh.fragmentShader = ktGrit(sh.fragmentShader); };
     m.customProgramCacheKey = () => key + 'ktGrass' + (lo ? 'L' : '') + ktKey();
     return m;
   }
@@ -643,6 +652,32 @@
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
     g.computeBoundingSphere(); return (ktTuG = g);
   }
+  function ktSpoji(g) {   // the vertices equal in every attribute merged into one, in place (no new geometry: its name would be drawn from the race's numbers): the same picture to the last pixel, the vertex shader worked out once for them
+    const at = Object.values(g.attributes), n = at.length && at[0].count; if (g.index || !n || !at.every((a) => a.array instanceof Float32Array && !a.isInterleavedBufferAttribute)) return g;
+    const M = new Map(), I = new Uint32Array(n), keep = [], F = at.map((a) => new Uint32Array(a.array.buffer, a.array.byteOffset, a.array.length));
+    for (let i = 0; i < n; i++) { let h = 7; at.forEach((a, q) => { for (let c = 0; c < a.itemSize; c++) { h = Math.imul(h ^ F[q][i * a.itemSize + c], 16777619) ^ (h >>> 13); } });
+      let L = M.get(h), k = -1; if (!L) M.set(h, L = []); for (const c of L) { let same = true; for (let q = 0; q < at.length && same; q++) { const z = at[q].itemSize; for (let e = 0; e < z; e++) if (F[q][keep[c] * z + e] !== F[q][i * z + e]) { same = false; break; } } if (same) { k = c; break; } }
+      if (k < 0) { L.push(k = keep.length); keep.push(i); } I[i] = k; }
+    if (keep.length > n * 0.9) return g;
+    for (const a of at) { const z = a.itemSize, A = new Float32Array(keep.length * z); keep.forEach((i, k) => { for (let c = 0; c < z; c++) A[k * z + c] = a.array[i * z + c]; }); a.array = A; a.count = keep.length; }
+    g.setIndex(new THREE.BufferAttribute(keep.length > 65535 ? I : new Uint16Array(I), 1)); return g;
+  }
+  function ktPol(g) {   // the triangles of a plant put in order: its trunk and crown and every other branch or clump first (userData.pol: how many corners that is), the rest behind them; for ktRedke
+    if (!g.index) g.setIndex(new THREE.BufferAttribute(Uint16Array.from({ length: g.attributes.position.count }, (_, i) => i), 1));
+    const x = g.index, e = g.attributes.aEd.array, A = [], B = [];
+    for (let i = 0, f = 0, t = 0; i < x.count; i += 3) { const v = [x.array[i], x.array[i + 1], x.array[i + 2]], fr = v.some((c) => e[c * 4 + 1] >= 0), tu = !fr && v.some((c) => e[c * 4] === 0); ((fr ? f++ & 1 : tu ? (t++ >> 2) & 1 : 0) ? B : A).push(...v); }
+    x.array.set(A.concat(B)); g.userData.pol = A.length; return g;
+  }
+  // the cheaper shadows alone (THREE.BasicShadowMap): the crowns more than KTRD m from the camera drawn with every other branch, each of them fuller (ktLeafLook), and so the shadows, whose branches then have no gaps between the shoots. The corners drawn are set as each chunk is drawn; between the pictures they stand as the shadows need them
+  const KTRD = 150, KTLS = { value: 0 };
+  function ktRedke(M) {
+    const v = new THREE.Vector3(), sen = () => { for (const [m, , pol] of M) m.geometry.setDrawRange(0, KTLS.value ? pol : Infinity); };
+    for (const q of M) { const [m, r, pol] = q;
+      m.onBeforeRender = (ren, sc, cam) => { const l = ren.shadowMap.type === THREE.BasicShadowMap ? 1 : 0; if (l !== KTLS.value) { KTLS.value = l; sen(); }
+        if (l) { v.setFromMatrixPosition(cam.matrixWorld); m.geometry.setDrawRange(0, Math.hypot(v.x - m.position.x, v.z - m.position.z) - r > KTRD ? pol : Infinity); } };
+      m.onAfterRender = () => { if (KTLS.value) m.geometry.setDrawRange(0, pol); }; }
+    KTLS.value = 0;
+  }
   function ktTreeGeo(kind, thin) {   // unit trees (height 1; the instances scale and tint them): 0 Siberian larch (a slim, light cone the trunk shows through), 1 Siberian stone pine (the
     // 'cedar': dark, dense, a broad rounded crown), 2 birch, 3 poplar or willow of the valley floor, 4 a shrub (caragana, spiraea, dwarf birch: a low mound),
     // 5 a juniper mat on the rocks
@@ -690,7 +725,7 @@
       tufts(22, 4, 0.2, 0.11, [0.2, 0.245, 0.19], [0.36, 0.4, 0.31], [0, -0.4, 0], (f, c, s, q) => { const cy = 1 - f, sy = Math.sqrt(1 - cy * cy); return [c * 0.4 * sy * q, 0.16 + 0.5 * cy * q, s * 0.4 * sy * q, c * sy, cy + 0.6, s * sy]; });
     }
     API.ROCK_SMOOTH = rs;
-    const geo = g.geometry(), E = new Float32Array(g.P.length / 3 * 4); for (let i = 0; i < E.length; i += 4) E.set(ed.get(i / 4) || [1, -1, 0, 0], i); geo.setAttribute('aEd', new THREE.BufferAttribute(E, 4)); geo.computeBoundingSphere(); return geo;
+    const geo = g.geometry(), E = new Float32Array(g.P.length / 3 * 4); for (let i = 0; i < E.length; i += 4) E.set(ed.get(i / 4) || [1, -1, 0, 0], i); geo.setAttribute('aEd', new THREE.BufferAttribute(E, 4)); geo.computeBoundingSphere(); return ktPol(ktSpoji(geo));
   }
   // a yurt of the camps (white felt over a lattice: walls, a low cone of a roof, the smoke ring at its top; a painted wooden door, a band of ornament)
   function ktYurt(g, x, y, z, rot, r) {
@@ -779,6 +814,9 @@
   '  if (uCo.z > 0.0) { vec2 cq = p / 440.0 - uCo.xy * 0.25; float cn = kN(cq, 16.0) * 0.7 + kN(cq * 2.0 + 5.0, 32.0) * 0.3; c *= 1.0 - uCo.z * smoothstep(0.5, 0.62, cn); } diffuseColor.rgb = c; }'].join('\n');
   const ktvNizka = (g) => { for (const [a, b] of [['float f1 = 1.0 - smoothstep(420.0, 950.0, dz), f2 = 1.0 - smoothstep(260.0, 560.0, dz)', 'const float f1 = 0.0, f2 = 0.0; float f0 = 0.0'],   // (the low setting: no finest grain, single trees only near, their steps longer)
     ['fa = smoothstep(420.0, 1150.0, dz)', 'fa = smoothstep(260.0, 620.0, dz)'], ['k < 7;', 'k < 4;'], ['14.2 - 2.1 * float(k)', '12.8 - 3.6 * float(k)'], ['st = 2.1 * s1', 'st = 3.6 * s1'], ['hh -= 2.1 * t / st', 'hh -= 3.6 * t / st']]) { if (g.indexOf(a) < 0) throw new Error('ktvNizka: ' + a); g = g.replace(a, b); } return g; };
+  // rain: the single trees of the walls beyond the river, behind the rain and the low cloud, looked for at four heights instead of seven, and less far
+  const ktvDez = (g) => { for (const [a, b] of [['fa = smoothstep(420.0, 1150.0, dz)', 'vk = uVd > 0.5 ? 3.6 : 2.1, fa = uVd > 0.5 ? smoothstep(320.0, 760.0, dz) : smoothstep(420.0, 1150.0, dz)'], ['{ float hh = 14.2 - 2.1 * float(k);', '{ if (k > 3 && uVd > 0.5) break; float hh = (uVd > 0.5 ? 12.8 : 14.2) - vk * float(k);'],
+    ['st = 2.1 * s1', 'st = vk * s1'], ['hh -= 2.1 * t / st', 'hh -= vk * t / st']]) { if (g.indexOf(a) < 0) throw new Error('ktvDez: ' + a); g = g.replace(a, b); } return g; };
   function ktDolina(out, Q) {
     let V = null;
     Object.defineProperty(out.dyn, 'irFar', { configurable: true, enumerable: true, get: () => V, set: (v) => { V = v; if (!v || !v.hz) return; v.bel = [0.4, -90, 40];
@@ -818,7 +856,7 @@
         '#include <project_vertex>', 'vVz = vec2(-mvPosition.z, aSt);',   // (and its depth past the near world, inside the camera's far plane)
         '{ float zv = uVr.x + (uVr.y - uVr.x) * (1.0 - exp(-max(length(mvPosition.xyz) - 150.0, 0.0) / 2500.0)); gl_Position.z = (mvPosition.z < -1.0 ? projectionMatrix[3][2] / zv - projectionMatrix[2][2] : 0.999) * gl_Position.w; }'].join('\n'));
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vVp; varying vec3 vVn; varying vec2 vVz; varying float vVs; uniform vec3 uCo; uniform float uVs; uniform float uVa; uniform float uVd; uniform vec2 uVr; uniform vec2 uVk; uniform vec3 uVh; uniform vec3 uVc; uniform vec4 uVb; uniform sampler2D uVm;\n' + GRASS_GLSL + '\n' + KTV_OBL)
-        .replace('#include <color_fragment>', '#include <color_fragment>\n' + (lo ? ktvNizka(KTV_GLSL) : KTV_GLSL)).replace('#include <fog_fragment>', ['gl_FragColor.rgb = mix(gl_FragColor.rgb, uVh, uVk.x + (1.0 - uVk.x) * uVk.y * (1.0 - exp(-max(vVz.x - uVr.x, 0.0) / 1500.0)));',
+        .replace('#include <color_fragment>', '#include <color_fragment>\n' + (lo ? ktvNizka(KTV_GLSL) : ktvDez(KTV_GLSL))).replace('#include <fog_fragment>', ['gl_FragColor.rgb = mix(gl_FragColor.rgb, uVh, uVk.x + (1.0 - uVk.x) * uVk.y * (1.0 - exp(-max(vVz.x - uVr.x, 0.0) / 1500.0)));',
           // rain: the low cloud reaches down the walls (Yailyu, the nearest weather station, in rain, May to September 2021-2024: overcast, its base at 1280 m, in a quarter of the reports at 930 m or lower)
           '  if (uVd > 0.0) { vec2 mq = vVp.xz / 550.0 - uCo.xy * 0.2 + vec2(vVp.y * 0.0012, 0.0); float mn = kN(mq, 64.0) * 0.68 + kN(mq * 3.0 + 9.0, 64.0) * 0.32, mb = mix(-420.0, 60.0, smoothstep(0.28, 0.66, mn)); gl_FragColor.rgb = mix(gl_FragColor.rgb, uVh * 1.04, uVd * 0.88 * smoothstep(mb - 70.0, mb + 90.0, vVp.y)); }'].join('\n')); };
     m.customProgramCacheKey = () => 'ktDalj' + (lo ? 'L' : ''); m.userData.noCloud = true;
@@ -1506,9 +1544,10 @@
     }
     if (out.marks.ribbons) { const [x, z] = out.marks.ribbons; tk[0].add(x, ktGround(x, z) - 0.15, z, 1, 7.6, 13, [1, 1, 1], true); nTrees++; }   // (the larch with the ribbons at the top; true: kept whatever the thinning near the road)
     const lt = KTR ? World.rastje.listje(def, tk.slice(0, 4)) : null;   // (Realizem G: the trees' foliage in the measured hue; the caragana and the juniper keep theirs: WorldCover has no shrub cells here)
-    const n0 = root.children.length; let nF = 0; tk.forEach((t, q) => { if (q === 6) nF = root.children.length; t.base.attributes.color.noSeason = true; t.addTo(root, true); });   // (their seasons: ktLeafLook)
+    const n0 = root.children.length; let nF = 0; tk.forEach((t, q) => { const a = root.children.length; if (q === 6) nF = a; t.base.attributes.color.noSeason = true; t.addTo(root, true); for (const m of root.children.slice(a)) if (tMats.includes(m.material)) m.userData.tbPol = t.base.userData.pol; });   // (their seasons: ktLeafLook)
     const dmS = () => ktSway(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), WIND), dmT = ktLeafLook(dmS(), true), dmF = ktFarSen(dmS());   // (their shadows with the same gaps; those of the trees farther from the road, tk's last four, with plainer ones)
     root.children.slice(n0).forEach((m, q) => { if (!tMats.includes(m.material)) return; m.customDepthMaterial = n0 + q >= nF ? dmF : dmT; if (m.instanceColor) m.instanceColor.noSeason = true; });
+    ktRedke(root.children.slice(n0).filter((m) => tMats.includes(m.material) && m.userData.tbPol).map((m) => [m, m.geometry.boundingSphere.radius, m.userData.tbPol]));
 
     /* ---- the rock: crags along the cliffs (OpenStreetMap) and where the slope is steep beside the road, boulders fallen onto the verges; clumps of the
        steppe's feather grass and its flowers on the shoulders ---- */
@@ -1594,6 +1633,7 @@
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: ktAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'katu', { gH: ktGround, slope: ktSlope, lc: ktLC, near: ktNear, vp: ktVp, edge: ktEdge, gr: (x, z) => ktToR(ktGCol(x, z)), bad: (x, z) => ktRiv(x, z) > -4 });   // (js/world-katu-obcestje.js takes this call: the lines beside the road and the stones on its edges, none of the shared roadside layers; slope and lc are for those layers, where this file is loaded last and its hook is gone: tests/lib/svet.js)
+    root.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && !Array.isArray(o.material) && !(o.geometry.groups || []).length) ktSpoji(o.geometry); });
     ktVp = ktEdge = null;
     out.stats = { trees: nTrees, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), foam: nFoam, sideRoads: out.stubStats.n };   // (read by the tests)
     if (KTR) out.rastje = { moc: World.rastje.MOC, tla: KTR.tla, golo: KTR.golo, drevesa: lt };   // (Realizem G: the hue multipliers of this build)
