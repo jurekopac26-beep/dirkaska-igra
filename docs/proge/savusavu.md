@@ -186,3 +186,28 @@ Veja `proge/savusavu-videz5-2712`. Potek, višine, širina ceste, fizika in kame
   | 3110 m | +1 % | +1 % | +4 % | +2 % | +6 % | +6 % |
 - **Obremenitev** (`tests/browser/perf.test.mjs`): 145 klicev (največ 161), 513 tisoč oglišč (največ 595).
 - **Slike** (`main` levo, zdaj desno; dan in dež; višine krošenj s karto levo in brez nje desno): veja `slike/savusavu-2712`, mapa `krog5`.
+
+### Videz 28. 12. 2026 (krog 6: druga primerjava z resničnostjo)
+
+Veja `proge/savusavu-videz6-2712`. Primerjava igre od zgoraj s kompozitom Sentinel-2 iz leta 2021 (ESA WorldCover) in z mediano osmih jasnih posnetkov Sentinel-2 L2A iz let 2025 in 2026. Potek, višine, širina ceste, fizika in kamere so enaki; spremenjen je samo `js/world-savusavu.js`, samo barve, brez novih oglišč, slik ali klicev risanja.
+
+| Kaj | Satelit 2021 / 2025–26 | Igra v krogu 5 | Igra zdaj |
+|---|---|---|---|
+| Strehe (276 večjih hiš do 130 m) | 45 % cinkovih, 17 % belih, 14 % postaranih, 10 % zelenih, 9 % rdečih, 4 % modrih | po četrtina golih, rdečih, modrih in zelenih | vsaka izmerjena hiša ima svojo barvo, druge v enakih deležih |
+| Tla do 115 m od ceste | na približno 35 % celic vsaj nekaj golih tal; gola tla 1,03 : 1 : 0,8 | trava skoraj povsod | gola tla po mreži 10 m (`BARE`): dvorišča, mesto, planota |
+| Asfalt (R : G : B) | 0,90 : 1 : 0,77 / 0,95 : 1 : 0,77 | 0,85 : 1 : 1,00 (modrikast) | 0,94 : 1 : 0,82 |
+| Trava (R : G : B) | 0,72 : 1 : 0,58 / 0,75 : 1 : 0,59 | 0,55 : 1 : 0,37 | 0,62 : 1 : 0,45 |
+
+- **Zanesljivost**: slikovna točka je 10 m. Vrsta strehe se med letoma 2021 in 2025–26 natančno ujema samo pri 47 % hiš (zamenjave so večinoma med svetlo, cinkovo in postarano; rdeče in zelene so večinoma iste). Barva posamezne hiše je zato ocena, zanesljivejši je skupni delež nepobarvanih in belih streh (približno tri četrtine).
+- **Ostaja drugače**: morje je v igri precej svetlejše in bolj modro kot na posnetkih; trava je še vedno nekoliko bolj zelena.
+- **Čas sličice** proti `main` 35b6786d (kot zgoraj, mediana 7 izmeničnih krogov, pri NIZKI 11):
+
+  | Mesto | VISOKA suho | VISOKA dež | SREDNJA suho | SREDNJA dež | NIZKA suho | NIZKA dež |
+  |---|---|---|---|---|---|---|
+  | 240 m | +4 % | +5 % | +7 % | +5 % | +7 % | +8 % |
+  | 740 m | +5 % | +6 % | +5 % | +4 % | +7 % | +6 % |
+  | 1390 m | −8 % | −7 % | −8 % | −8 % | +2 % | +2 % |
+  | 2300 m | +3 % | +3 % | +2 % | +2 % | +5 % | +4 % |
+  | 3110 m | +2 % | 0 % | +4 % | +6 % | +7 % | +7 % |
+- **Obremenitev** (`tests/browser/perf.test.mjs`): 145 klicev (največ 161), 513 tisoč oglišč (največ 595), enako kot v krogu 5.
+- **Slike** (`main` levo, zdaj desno; dan in dež; primerjava od zgoraj): veja `slike/savusavu-2712`, mapa `krog6`.
