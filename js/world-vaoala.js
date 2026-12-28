@@ -271,9 +271,10 @@
     for (const p of SHADE) st.shade += shadeHouse(chunk, p, clearOf);
     SHOPS.forEach(([bx, bz], q) => {   // the stall on the shop's road side, its long side along the road
       const n = vrNear(bx, bz), i = n.i, side = n.lat > 0 ? 1 : -1; if (i < 0) return;   // (vrNear's answer is one shared object: read it at once)
-      const [x, z] = onSide(i * T.ds, side, 1.4); if (vrNear(x, z).dd < 0.9) return;   // (0.9 m clear of the barrier on its own side: clearOf takes the mean of the two sides, and the left one is 14 m out here)
+      let s = i * T.ds; for (const c of T.cpS) if (Math.abs(s - c) < 5.4) s = c + (s < c ? -5.4 : 5.4);   // (beside a checkpoint's frame, not in it: its post, ropes and boards)
+      const [x, z] = onSide(s, side, 1.4); if (vrNear(x, z).dd < 0.9) return;   // (0.9 m clear of the barrier on its own side: clearOf takes the mean of the two sides, and the left one is 14 m out here)
       const g = chunk(x, z); if (!g) return;
-      stall(g, x, caGround(x, z), z, Math.atan2(T.nz[i], T.nx[i]) + 1.571, q); st.stall++; });
+      stall(g, x, caGround(x, z), z, Math.atan2(T.nz[T.idx(s)], T.nx[T.idx(s)]) + 1.571, q); st.stall++; });
     st.court = court(chunk, COURT);
     for (const r of ROWS) for (let j = 0; j + 3 < r.length; j += 2) {
       const ax = r[j], az = r[j + 1], bx = r[j + 2], bz = r[j + 3], n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 7));

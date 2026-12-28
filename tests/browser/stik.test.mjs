@@ -37,17 +37,18 @@ const frame = (page, tod, on) => page.evaluate(([tod, on]) => {
 }, [tod, on]);
 // the pixels that differ: how many, how many of them became darker, how far from the car (in the picture's heights) the farthest is
 const diff = (a, b) => {
-  let n = 0, dark = 0, far = 0;
+  let n = 0, dark = 0, far = 0; const away = [];   // (away: where the first few far ones are, so that a failure says what else moved)
   for (let i = 0; i < a.px.length; i += 4) {
     const d = a.px[i] + a.px[i + 1] + a.px[i + 2] - b.px[i] - b.px[i + 1] - b.px[i + 2]; if (Math.abs(d) <= 6) continue;
-    n++; if (d < 0) dark++; const p = i / 4; far = Math.max(far, Math.hypot(p % a.w - a.at[0], Math.floor(p / a.w) - a.at[1]) / a.h);
+    n++; if (d < 0) dark++; const p = i / 4, f = Math.hypot(p % a.w - a.at[0], Math.floor(p / a.w) - a.at[1]) / a.h; far = Math.max(far, f); if (f > 0.3 && away.length < 6) away.push([p % a.w, Math.floor(p / a.w), d]);
   }
-  return { n, dark, far: +far.toFixed(3) };
+  return { n, dark, far: +far.toFixed(3), ...(away.length ? { away } : {}) };
 };
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', SET, { width: 640, height: 300 }, { seed: 11 });
   // 1. a real track by day and by night: the new picture while the scene is drawn, the old one after it, the ground round the car darker
   await race(page, 'chapman', 1200);
+  await frame(page, 'day', 0);   // (once for nothing: both pictures below then have the same past, day after night)
   const d1 = await frame(page, 'day', 1), d0 = await frame(page, 'day', 0), n1 = await frame(page, 'night', 1), e1 = await frame(page, 'dusk', 1), q = diff(d1, d0);
   const n = JSON.stringify([d1.u, d1.after, d0.u, d1.k, d0.k, d1.calls, d0.calls, d1.tris, d0.tris, d1.progs, d0.progs, q]);
   T.check('Chapman: the car\'s contact shade while the scene is drawn, the old picture after it', d1.u.tex && !d1.after.tex && !d0.u.tex && Math.abs(d1.after.op - 0.8) < 1e-9, n);
