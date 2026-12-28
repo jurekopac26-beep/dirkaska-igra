@@ -330,3 +330,24 @@ Prag pred vrati je nespremenjen (čaka odločitev uporabnika).
 | 2700 m | 42,3 → 33,9 (−20 %) | 41,8 → 33,5 (−20 %) | 43,6 → 37,8 (−13 %) | 42,3 → 36,5 (−14 %) | 60,2 → 59,5 (−1 %) | 57,5 → 56,6 (−2 %) |
 
 Šteje razmerje, ne ms: na pravi grafični kartici so časi drugačni. Pari slik (levo `main`, desno veja), suho in dež: veja `slike/eljem-2712`, mapa `eljem/krog5/`.
+
+## Videz, krog 6 (28. 12. 2026): druga primerjava z resničnostjo
+
+Prva primerjava (krog 2) je barve brala s treh fotografij. Tokrat je merilo izmerjena barva s satelita, da ni odvisna od luči in obdelave posamezne fotografije.
+
+**Vir**: Sentinel-2 L2A, ploščica 32SPE, 10 m na točko, 14 jasnih posnetkov (januar, april, julij, avgust, oktober 2025 in 2026); mediana poletja in jeseni. Tla so vzeta 25 do 90 m od ceste. Razmerja so v linearni svetlobi: R/B pove, kako rumena ali rdeča je barva. Meritev v igri: ista razmerja na slikah kamere za avtom, VISOKA, suho.
+
+| Kaj | V resnici (R/B) | Igra prej, krog 5 | Zdaj | Kaj še ostaja |
+|---|---|---|---|---|
+| Tla v mestu | sivkasto bež, 1,50–1,61 | peščeno rumena, 2,1–2,8 | 1,7–1,9 | malo pretopla, ker je topla luč dneva |
+| Tla ob amfiteatru | 1,56–1,67 | 2,5–2,6 | 2,0 | enako |
+| Njive | temnejša, bolj rdeče rjava, 1,85–2,28 | 3,5–3,8 | 2,4–2,6 | svetlost proti mestu 0,66: v igri 0,65 |
+| Kamen amfiteatra | 1,72 | 2,5 | 2,2 | malo pretopel |
+| Hiše z okolico (141 stavb, nad 9 m) | 1,57 (1,39–1,71) | oker stene nad 2,5 | oker svetlejši in manj nasičen, strehe svetlejše | 10-metrska točka zajame streho in dvorišče, zato je mera groba |
+| Parcele | različno velike in obrnjene | mreža 144 × 96 m | nespremenjeno | mreža je **domneva** |
+| Drevesne vrste na poljih | pozimi vidne pike v vrstah (verjetno oljke) | jih ni | nespremenjeno | brez vira za posamezna drevesa jih ne dodajamo |
+| Višine hiš, oprema ulic | javni viri jih nimajo | približek | nespremenjeno | **domneva** |
+
+- Popravek tal velja samo na toplem soncu. V dežju je luč nevtralna in barve tal ostanejo take kot v krogu 5; z istim popravkom bi bila tla v dežju siva brez rjavega odtenka (R/B 1,0).
+- **Cena**: na njivah je drugo branje slike na vsaki točki zaslona zamenjano z računom v ogliščih. VISOKA ima namesto dvojne anizotropije ostrejšo raven slike. Nove geometrije, slik, materialov in klicev risanja ni.
+- Prag pred vrati je nespremenjen (čaka odločitev uporabnika).
