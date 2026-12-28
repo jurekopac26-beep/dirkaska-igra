@@ -1077,11 +1077,32 @@
 
   World.ext.sipka = (scene, tex, opts) => {
     const out = API.buildPrelaz(scene, tex, opts, LOOK), F = out.dyn.irFar, G = trava; trava = null;
-    // spruces stay green in autumn: render.js's season turns every green leaf yellow and red, here the colours as built come back (its snow stays on them in winter)
-    const green = new Map(); let sea = 'summer';
-    out.root.traverse(o => { if (o.isInstancedMesh && o.geometry.attributes.aLf && SMREKE.has(size(o.geometry))) for (const a of [o.geometry.attributes.color, o.instanceColor]) if (a && !green.has(a)) green.set(a, a.array.slice()); });
-    const evergreen = () => { if (out.seasonKey === sea) return; sea = out.seasonKey; if (sea === 'autumn') for (const [a, v] of green) { a.array.set(v); a.needsUpdate = true; } };
-    if (F && G) { const upd = F.upd || API.irFarUpdate; F.upd = (f, cam) => { upd(f, cam); G.upd(cam); evergreen(); POTI.zima(out); }; }   // (the only call a frame makes into a road's own part: the far view's)
+    // the seasons of this road's own trees and bushes. Spruces stay green in autumn: render.js's season turns every green leaf yellow and red, here the colours as built come back.
+    // Winter paints them all itself: render.js draws the leaves and the bark nearly to white but leaves each plant's own tint, which then alone gives the hue (turquoise crowns,
+    // green trunks, pink bushes). Here a dull grey green and a grey bark under a little snow from above, and the tints nearly grey: a plant is lighter or darker, not another colour
+    const LG = [], IC = new Map(); let sea = 'summer';
+    out.root.traverse(o => {
+      const g = o.geometry, f = o.isInstancedMesh && g.attributes.aLf; if (!f) return; const sm = SMREKE.has(size(g)), c = g.attributes.color, t = o.instanceColor;
+      if (!LG.some(q => q.c === c)) LG.push({ c, v: c.array.slice(), f, n: g.attributes.normal, sm }); if (t && !IC.has(t)) IC.set(t, { v: t.array.slice(), sm });
+    });
+    const lerp = (a, b, t) => a + (b - a) * t, sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const lum = (v, i) => 0.3 * v[i] + 0.59 * v[i + 1] + 0.11 * v[i + 2], NI = API.LOD.tier === 0, JK = NI ? 1.7 : 1, SNEG = NI ? [0.8, 0.84, 0.86] : [0.6, 0.63, 0.66];   // (the low tier has no light through the leaves: lighter paint)
+    const zimaR = () => {
+      for (const { c, v, f, n, sm } of LG) {
+        const a = c.array, S = c.itemSize;
+        for (let k = 0; k < c.count; k++) {
+          const i = k * S, list = f.getW(k) !== 0, l = lum(v, i) * (list ? JK : 1), w = list ? (sm ? 0.75 : 0.6) * sstep(0.35, 0.95, n.getY(k)) : 0, T = !list ? [0.9, 0.87, 0.82] : sm ? [0.86, 1, 0.9] : [0.95, 1.02, 0.93];
+          for (let m = 0; m < 3; m++) a[i + m] = lerp(l * T[m], SNEG[m], w);
+        }
+        c.needsUpdate = true;
+      }
+      for (const [t, { v }] of IC) { const a = t.array; for (let i = 0; i < v.length; i += 3) { const l = lum(v, i); for (let m = 0; m < 3; m++) a[i + m] = lerp(l, v[i + m], 0.2); } t.needsUpdate = true; }
+    };
+    const letni = () => {
+      if (out.seasonKey === sea) return; sea = out.seasonKey; if (sea === 'winter') zimaR(); if (sea !== 'autumn') return;
+      for (const { c, v, sm } of LG) if (sm) { c.array.set(v); c.needsUpdate = true; } for (const [t, { v, sm }] of IC) if (sm) { t.array.set(v); t.needsUpdate = true; }
+    };
+    if (F && G) { const upd = F.upd || API.irFarUpdate; F.upd = (f, cam) => { upd(f, cam); G.upd(cam); letni(); POTI.zima(out); }; }   // (the only call a frame makes into a road's own part: the far view's)
     return out;
   };
 })();

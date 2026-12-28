@@ -131,11 +131,11 @@ Moč odbite svetlobe je ocena po fotografijah iz razdelka Viri. Čas slike na NI
 | 4200 m | 97,1 → 91,4 (−6 %) | 100,7 → 89,0 (−12 %) | 130,7 → 130,3 (0 %) | 125,9 → 129,6 (+3 %) | 206,0 → 209,7 (+2 %) | 197,7 → 204,2 (+3 %) |
 | 4700 m | 123,1 → 118,6 (−4 %) | 132,0 → 111,9 (−15 %) | 181,6 → 185,9 (+2 %) | 177,6 → 184,5 (+4 %) | 308,8 → 302,9 (−2 %) | 296,7 → 292,9 (−1 %) |
 
-Čas slike v ms, `main` (35b6786d4) → krog 5. Mediana izmeničnih zagonov (SREDNJA 24, VISOKA 16, oba vrstna reda strani po pol; NIZKA 10 v enem vrstnem redu, 165 in 180 m nista merjena), 844 × 390, stoječ avto, drugi avti na startu, kamera za avtom, risanje s procesorjem (velja samo razmerje). Najtesneje: VISOKA v dežju na 150 m (posamezna vrstna reda +9 in +8 %) in SREDNJA v dežju na 180 m (+6 in +4 %).
+Čas slike v ms, `main` (35b6786d4) → krog 5. Mediana izmeničnih zagonov (SREDNJA 24, VISOKA 16, oba vrstna reda strani po pol; NIZKA 10 v enem vrstnem redu, 165 in 180 m nista merjena), 844 × 390, stoječ avto, drugi avti na startu, kamera za avtom, risanje s procesorjem (velja samo razmerje). Najtesneje: VISOKA v dežju na 150 m (posamezna vrstna reda +9 in +8 %) in SREDNJA v dežju na 180 m (+6 in +4 %). Pozimi (150, 1500 in 4200 m, po 12 zagonov): VISOKA sneženje +1, −5, −14 %, VISOKA jasno −2, −5, −15 %, SREDNJA sneženje −7, −16, −14 %, NIZKA jasno −27, −35, −34 %.
 
 ### Zima in jesen
 
-Pozimi trava in cvetovi izginejo, sneg leži na tleh, drevesih in grmih. Jeseni so bile rdeče tudi smreke (skupno barvanje letnih časov iglavcev ne loči); na tej progi zdaj ostanejo zelene, bukve in grmi se obarvajo kot prej.
+Pozimi trava in cvetovi izginejo, sneg leži na tleh, drevesih in grmih. Krošnje, debla in grmi imajo pozimi svoje barve (zamolkla sivozelena, sivo lubje, malo snega od zgoraj). Skupno barvanje (`seasonCol`) listje in lubje na ogliščih skoraj pobeli, odtenka posamezne rastline pa skoraj ne, zato je barvo določal samo ta: krošnje so bile turkizne, debla zelena, grmi pisani. Jeseni so bile rdeče tudi smreke (skupno barvanje letnih časov iglavcev ne loči); na tej progi zdaj ostanejo zelene, bukve in grmi se obarvajo kot prej.
 
 ### Česar viri ne potrdijo
 
@@ -155,6 +155,7 @@ Telefon 844×390, NIZKA, `perf.test.mjs` samo za to progo: klicev risanja povpre
 ### Za skupne datoteke (tu niso spremenjene)
 
 - `js/data/vrste.js` (veja `grafika/rastje-2512`): ključa te proge sta še za stari obliki dreves. Nove oblike: `f136v118` in `f702v514` bukev, `f178v150` samotno drevo (bukev ali hrast), `f154v163` smreka, `f140v120` grm. Na VISOKI so v istem seznamu še daljne oblike, zato so ključi tam `f244v202`, `f810v598`, `f286v234`, `f238v256` in `f150v120`.
+- `js/render.js`, `seasonCol` in `seasonWorld`: pozimi vsako barvo pobelita posebej (oglišča in odtenek primerka), čeprav se v sliki množita; rastline s pisanim odtenkom zato postanejo pisane. Skupna rešitev bi odtenek primerka pozimi približala sivi. Tu je obvod samo za Šipko (`World.ext.sipka`).
 - `js/render.js`, `seasonCol`: jeseni pordečijo tudi iglavci, na vseh progah; tu je rešeno samo za Šipko.
 - `js/world-prelaz.js`: temna tekstura opornih zidov (`plWallTex`) je skupna, tu zamenjana z lastno; globoka senca pod drevesi je zelo temna.
 - Pogled v daljavo: bela megla na bližnjih drevesih se pri 4750 m ostro stika z ravno zeleno oddaljeno strmino; enako kot prej.
