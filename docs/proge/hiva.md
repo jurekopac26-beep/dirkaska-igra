@@ -157,7 +157,7 @@ Na 48 mestih okoli kroga je klicev povprečno 188 (prej 181), največ 259 (prej 
 - Ravne ilovnate strehe: razpoke, krpe in neenakomerni odtenki namesto enobarvne ploskve.
 - Žgana opeka: večje razlike med opekami. Betonske ograje: drobne pore. Krošnje: manjši listi (6 do 13 cm), manj lis.
 
-**Viri** (brani samo povzetki v iskalniku, strani niso bile odprte): takirji v delti Amu Darje so trdi in mnogokotno razpokani, slana skorja je debela 1 do 2 cm (Singer in drugi, Mitt. IAG BOKU 13, 99–116); omet iz blata in sesekljane slame na srednjeazijskih zemljenih stavbah (UCL, projekt Merv; **velja za Merv, ne posebej za Hivo**). **Približek:** da so prav ta tla ob progi razpokana, lega in velikost razpok (okoli 40 cm), lega krp in razpok na zidovih in strehah, pore v betonu.
+**Viri** (brani samo povzetki v iskalniku, strani niso bile odprte): takirji v delti Amu Darje so trdi in mnogokotno razpokani, slana skorja je debela 1 do 2 cm (Mitt. IAG BOKU 13, 99–116); omet iz blata in sesekljane slame na srednjeazijskih zemljenih stavbah (UCL, projekt Merv; **velja za Merv, ne posebej za Hivo**). **Približek:** da so prav ta tla ob progi razpokana, lega in velikost razpok (okoli 40 cm), lega krp in razpok na zidovih in strehah, pore v betonu.
 
 **Izvedba:** vse je narisano v obstoječe teksture proge, brez novih branj teksture. Na SREDNJI in VISOKI imajo mehke senčice pod rastlinami in ob ograji svojo preprosto snov, za katero se sonce in senca ne računata; to prihrani okoli 2 ms in doda do 5 klicev. Potek, širine, višine, fizika in skupne datoteke so nespremenjeni.
 
@@ -200,7 +200,7 @@ Na 48 mestih okoli kroga je klicev povprečno 188 (prej 181), največ 259 (prej 
 
 **Še drugače iz kamere za avtom:** okrogle krošnje so osvetljene kot eno telo, murve in bresti manj rumeni. Senca murve, bresta in oljčice zunaj ceste pride iz preprostega okroglega telesa s 24 ploskvami; na NIZKI je bila prej kvadratna, tudi na `main`.
 
-**Viri** (brani samo povzetki v iskalniku, strani niso bile odprte): tamariska: plants.ces.ncsu.edu, en.wikipedia.org (Tamarix ramosissima), gardenia.net; rastline horezmskih polj: magistrska naloga A. Hamidova (sapientia.ualg.pt) in opis ramsarskega mokrišča UZ1108. **Fotografij ni bilo mogoče primerjati**, ker omrežje seje zavrne Wikimedia Commons in Openverse.
+**Viri** (brani samo povzetki v iskalniku, strani niso bile odprte): tamariska: plants.ces.ncsu.edu, en.wikipedia.org (Tamarix ramosissima), gardenia.net; rastline horezmskih polj: magistrska naloga (Univerza v Algarveju, sapientia.ualg.pt) in opis ramsarskega mokrišča UZ1108. **Fotografij ni bilo mogoče primerjati**, ker omrežje seje zavrne Wikimedia Commons in Openverse.
 
 **Ni potrjeno, zato ni narisano:** plinske cevi nad ulicami, pobeljena debla, obglavljene murve, jarki ob cesti (lega ni znana), ajvani na posameznih hišah, grobovi na pobočju. Minaret v zunanjem mestu (27 m levo od ceste pri 1951 m) je v OSM brez višine.
 
