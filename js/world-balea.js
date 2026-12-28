@@ -517,9 +517,10 @@
     let lc = [STN.c[0], STN.c[1] + 150];   // (the lake's middle: the balconies' side)
     if (lake) { let sx = 0, sz = 0, n = 0; for (let k = 1; k + 1 < lake.length; k += 2) { sx += lake[k]; sz += lake[k + 1]; n++; } lc = [sx / n, sz / n]; }
     const rks = new API.Chunks(160);   // (what is of schist: the plinths, the blocks in the brook's bed, the outcrops: one batch with the rock's picture)
+    const bld = new API.Chunks(160);   // (the buildings: one batch with their materials worked out up close, bldMat(); drawn first, so that the ground a wall hides is not worked out for nothing)
     blocksTo(scen, rks);   // (first: only the shared builder's own parts are in its batches yet)
     for (const b of own) {
-      const g = scen.get(b.x, b.z), gS = rks.get(b.x, b.z), c = Math.cos(b.ang), s = Math.sin(b.ang), at = (u, v) => [b.x + c * u - s * v, b.z + s * u + c * v];
+      const g = bld.get(b.x, b.z), gS = g, c = Math.cos(b.ang), s = Math.sin(b.ang), at = (u, v) => [b.x + c * u - s * v, b.z + s * u + c * v];
       let lo = 1e9, hi = -1e9; for (const [u, v] of [[-b.L / 2, -b.W / 2], [b.L / 2, -b.W / 2], [b.L / 2, b.W / 2], [-b.L / 2, b.W / 2], [0, 0]]) { const [x, z] = at(u, v), y = G(x, z); lo = Math.min(lo, y); hi = Math.max(hi, y); }
       const det = vrDist(b.x, b.z) < 260, sp = SPEC.find(q => Math.hypot(q[0] - b.x, q[1] - b.z) < 6), what = sp ? sp[2] : b.kind === 1 ? 'stall' : b.kind === 2 && b.L * b.W > 120 ? 'annex' : 'hut';
       const y0 = hi + 0.2, tin = vary(TIN[Math.floor(RL() * TIN.length)], RL, 0.05), L = b.L, W = b.W, wl = Math.min(L, W);
@@ -654,7 +655,8 @@
     // its batch once) stand this file's low outcrops, its flat patches and faceted tufts are not shown: the ground's picture and the
     // tussocks above draw both. It has random numbers of its own, so nothing else moves
     const add0 = scen.addTo, reb = ribs(rks), sink = { triO() {}, quadO() {} }; ctx.scen = { get: (x, z) => { reb(x, z); return sink; } }; ctx.root = new THREE.Group();
-    scen.addTo = function (...a) { scen.addTo = add0; rks.addTo(root, rockMat, true, true); return add0.apply(this, a); };
+    scen.addTo = function (...a) { scen.addTo = add0; const n0 = root.children.length; rks.addTo(root, rockMat, true, true); const n1 = root.children.length; bld.addTo(root, bldMat(), true, true);
+      root.children.slice(n0).forEach((o, k) => { o.renderOrder = k < n1 - n0 ? -1 : -2; if (k >= n1 - n0) bldKind(o); }); return add0.apply(this, a); };
     out.balea = st;   // (what was planted and built: the tests)
   };
 
@@ -748,9 +750,14 @@
 		${few ? '' : 'vec2 lw = P.xz + ( md.ar - vec2( 0.5, 0.35 ) ) * vec2( 26.0, 30.0 ); '}vec4 lo = ${few ? 'vec4( 0.24 + 0.52 * ( abs( fract( P.x * 0.0113 + P.z * 0.0041 ) - 0.5 ) + abs( fract( P.z * 0.0154 - P.x * 0.0059 + 0.3 ) - 0.5 ) ) )' : 'vec4( 0.14 + 0.72 * ( abs( fract( lw.x * 0.0113 + lw.y * 0.0041 ) - 0.5 ) + abs( fract( lw.y * 0.0154 - lw.x * 0.0059 + 0.3 ) - 0.5 ) ) )'};
 		vec2 q = P.xz * 0.25 + ( lo.a - 0.5 ) * ${few ? '0.8' : '0.2'};${few ? '' : `
 		vec2 sl = bL.xz / max( bL.y, 0.3 ) * 0.02;
-		vec4 a = texture2D( bgT, q );`}
-		float kx = step( 0.5, N.x * N.x / max( N.x * N.x + N.z * N.z, 0.0001 ) + ( md.a - 0.5 ) * 0.6 ), tp = ${own ? 'smoothstep( 0.62, 0.7, N.y ) * ( 1.0 - step( 0.5, bgD ) ) * ( 1.0 - g )' : '0.0'};
-		vec2 rk = mix( vec2( mix( P.x, P.z + 1.9, kx ), P.y ), P.xz, step( 0.5, tp ) ); rk.y += rk.x * 0.21 + ( lo.a - 0.5 ) * 2.0 + ( md.a - 0.5 ) * 0.3;
+`}		float kx = step( 0.5, N.x * N.x / max( N.x * N.x + N.z * N.z, 0.0001 ) + ( md.a - 0.5 ) * 0.6 ), tp = ${own ? 'smoothstep( 0.62, 0.7, N.y ) * ( 1.0 - step( 0.5, bgD ) ) * ( 1.0 - g )' : '0.0'};
+		vec3 G = N;   // (the triangle's own slope: the smoothed normal of a gully's edge is steeper than its ground)
+	#if __VERSION__ >= 300
+		G = normalize( cross( dFdx( P ), dFdy( P ) ) );
+	#endif
+		q = mix( q, vec2( abs( G.x ) > abs( G.z ) ? P.z : P.x, P.y * 1.15 ) * 0.25 + ( lo.a - 0.5 ) * 0.2, step( abs( G.y ) + ( md.a - 0.5 ) * 0.22, 0.77 ) );   // (a steep bank's turf laid on its face, not drawn out down it from above)
+${few ? '' : `		vec4 a = texture2D( bgT, q );
+`}		vec2 rk = mix( vec2( mix( P.x, P.z + 1.9, kx ), P.y ), P.xz, step( 0.5, tp ) ); rk.y += rk.x * 0.21 + ( lo.a - 0.5 ) * 2.0 + ( md.a - 0.5 ) * 0.3;
 ${few ? `		float up = step( 0.5, max( 1.0 - smoothstep( 0.42, 0.66, N.y + ( ( md.a - 0.5 ) * 0.3 + ( lo.a - 0.5 ) * 0.4 ) * g ), tp ) );
 		vec4 a = texture2D( bgT, mix( q, rk * 0.2, up ) ), s = a, S = vec4( 0.35, 0.29, 0.54, 0.5 );
 ` : `		vec2 rb = rk * vec2( 0.047, 0.056 ) + vec2( 0.4, 0.0 );
@@ -798,6 +805,53 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, 1.0 - lo.a + ( md.r - 0.35 ) 
         .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n\treflectedLight.indirectDiffuse *= vec3( 0.97, 1.01, 1.08 ) * ( 1.0 - vBgA ); reflectedLight.directDiffuse *= mix( vec3( 1.13, 1.07, 0.96 ), vec3( 1.0 ), bgW ) * ( 1.0 - 0.4 * vBgA );');
     };
     m.customProgramCacheKey = () => key + 'baleaTla' + (own ? 1 : 0) + (few ? 'n' : ''); m.needsUpdate = true; return m;
+  }
+  /* ---- the buildings' materials up close: what a face is follows from its colour (the palettes above) and its slope: a sloped one tin in sheets with
+     standing seams down the fall, a few streaks of rust; an upright one timber boards, plaster with the weather's streaks under the eaves,
+     concrete with the formwork's panels, schist masonry in courses, glass with the sky in it. No vertex of its own; fades out where it gets finer than
+     the pixels ---- */
+  // (what each vertex is of, kept beside its colour, which the winter paints over: 0 schist, 1 timber, 2 plaster, 3 glass, 4 concrete)
+  function bldKind(o) {
+    const C = o.geometry.attributes.color, K = new Float32Array(C.count);
+    for (let i = 0; i < K.length; i++) { const x = C.getX(i), y = C.getY(i), z = C.getZ(i), mn = Math.min(x, y, z); K[i] = x - z > 0.13 && mn < 0.62 ? 1 : mn > 0.665 ? 2 : z > x + 0.045 && x < 0.42 ? 3 : mn > 0.56 ? 4 : 0; }
+    o.geometry.setAttribute('bgK', new THREE.BufferAttribute(K, 1));
+  }
+  function bldMat() {
+    const m = new THREE.MeshLambertMaterial({ vertexColors: true }), t = tlaMap(), w = WI, few = tlaLow();   // (few, NIZKA: one read of the picture, and its coarser pixels lose the seams sooner)
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.bgT = { value: t }; sh.uniforms.bgW = w;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float bgK;\nvarying float bgM;\nvarying vec3 bgP;\nvarying vec3 bgN;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n\tbgM = bgK; bgP = ( modelMatrix * vec4( position, 1.0 ) ).xyz; bgN = mat3( modelMatrix ) * normal;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D bgT;\nuniform float bgW;\nvarying float bgM;\nvarying vec3 bgP;\nvarying vec3 bgN;\nfloat bH( vec2 p ) { return fract( sin( dot( p, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }')
+        .replace('#include <color_fragment>', `
+	{	vec3 N = normalize( bgN ), c = vColor; float l = length( N.xz ), u = l > 0.05 ? dot( bgP.xz, vec2( - N.z, N.x ) / l ) : bgP.x, y = l > 0.05 ? bgP.y : bgP.z;
+		vec4 pt = texture2D( bgT, vec2( u, y ) * 0.11 + 0.3 ), sk = ${few ? 'pt' : 'texture2D( bgT, vec2( u * 0.19, y * 0.03 ) )'}; float f = smoothstep( ${few ? '0.014, 0.034' : '0.007, 0.022'}, gl_FragCoord.w );
+		if ( N.y > 0.12 && N.y < 0.985 ) {   // tin (l: the seams run down the fall)
+			float a = u / 0.6, k = fract( a ), id = floor( a ), v = floor( y / l / 1.7 + bH( vec2( id, 3.0 ) ) );
+			c *= ( 0.9 + 0.2 * bH( vec2( id, v ) ) ) * ( 0.86 + 0.28 * pt.a ) * ( 1.0 + f * ( 0.22 * smoothstep( 0.86, 0.9, k ) * step( k, 0.94 ) - 0.42 * smoothstep( 0.93, 0.96, k ) ) );
+${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.76, sk.a * 0.7 + pt.a * 0.3 ) );
+`}			c = mix( c, vec3( 0.86, 0.89, 0.93 ), bgW * 0.92 );
+		} else if ( l < 0.05 ) { c = mix( c * ( 0.84 + 0.32 * pt.a ), vec3( 0.86, 0.89, 0.93 ), bgW * 0.92 * step( 0.0, N.y ) );
+		} else if ( abs( bgM - 1.0 ) < 0.5 ) {   // timber: boards along the wall
+			float a = y / 0.21, k = fract( a ), id = floor( a ), v = floor( u / 3.4 + bH( vec2( id, 7.0 ) ) );
+			c *= ( 0.8 + 0.4 * bH( vec2( id, v ) ) ) * ( 0.8 + 0.4 * ${few ? 'pt.a' : 'texture2D( bgT, vec2( u * 0.05, y * 0.7 ) ).a'} ) * ( 1.0 - 0.5 * f * smoothstep( 0.84, 0.92, k ) );
+			c = mix( c, vec3( dot( c, vec3( 0.34 ) ) ) * vec3( 1.08, 1.03, 0.96 ), 0.45 * smoothstep( 0.45, 0.65, sk.a ) );
+		} else if ( abs( bgM - 2.0 ) < 0.5 ) {   // plaster
+			c *= ( 0.84 + 0.32 * pt.a ) * ( 0.9 + 0.28 * pt.r ) * mix( vec3( 1.03, 1.02, 1.0 ), vec3( 0.86, 0.85, 0.83 ), smoothstep( 0.25, 0.85, sk.a * 0.6 + pt.a * 0.4 ) );
+		} else if ( abs( bgM - 3.0 ) < 0.5 ) {   // glass: the sky in it, a pane at a time
+			c = mix( c, vec3( 0.56, 0.66, 0.76 ), 0.22 + 0.5 * bH( floor( vec2( u / 1.3, y / 2.7 ) ) ) * ( 0.5 + pt.a ) );
+		} else if ( bgM > 3.5 ) {   // concrete
+			vec2 q = vec2( u / 2.4, y / 1.2 ), k = abs( fract( q ) - 0.5 );
+			c *= ( 0.93 + 0.14 * bH( floor( q ) ) ) * ( 0.82 + 0.36 * pt.a ) * ( 1.0 - 0.26 * f * max( smoothstep( 0.484, 0.492, k.x ), smoothstep( 0.468, 0.484, k.y ) ) ) * mix( 1.0, 0.76, smoothstep( 0.5, 0.75, sk.a ) );
+		} else {   // schist masonry: flat stones in uneven courses, the joints in shadow
+			vec4 wv = ${few ? 'pt' : 'texture2D( bgT, vec2( u, y ) * 0.23 )'};
+			float a = ( y + 0.09 * sin( y * 2.3 ) + ( pt.a - 0.5 ) * 0.16 + ( wv.a - 0.5 ) * 0.14 ) / 0.27, id = floor( a ), k = fract( a ), b = ( u + ( wv.a - 0.5 ) * 0.5 ) / ( 0.32 + 0.6 * bH( vec2( id, 1.0 ) ) ) + 7.0 * bH( vec2( id, 2.0 ) ), j = fract( b ), h = bH( vec2( id, floor( b ) ) );
+			c = c * ( 0.8 + 0.36 * h ) * mix( vec3( 0.97, 0.99, 1.03 ), vec3( 1.05, 1.0, 0.92 ), fract( h * 7.0 ) ) * ( 0.62 + 0.55 * wv.g + 0.4 * pt.a );
+			c *= 1.0 - 0.42 * f * max( smoothstep( 0.78, 0.95, k ), 0.8 * smoothstep( 0.41, 0.48, abs( j - 0.5 ) ) );
+		}
+		diffuseColor.rgb = diffuse * c; }`);
+    };
+    m.customProgramCacheKey = () => 'balea-bld' + (few ? 1 : 0); return m;
   }
   // the terrain, the verges and the banks (and the bridges' copies of them), the gravel strip along the asphalt (the verge's ground now, no band of its own)
   function ground(root, out, tMat) {

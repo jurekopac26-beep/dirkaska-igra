@@ -145,6 +145,21 @@ Hitrost, merjeno enako kot v krogu 3, proti `main` 35b6786:
 
 Klici / tisoč oglišč v suhem, `main` → veja, po istih mestih: NIZKA 137/462 → 130/509, 180/609 → 150/657, 175/612 → 143/630, 148/448 → 119/497, 131/427 → 107/392; SREDNJA 153/509 → 135/592, 206/789 → 173/799, 199/760 → 150/705, 163/571 → 124/563, 133/406 → 103/374; VISOKA 181/780 → 170/717, 254/1246 → 215/948, 252/1225 → 203/932, 209/963 → 172/739, 174/718 → 126/493.
 
+### Krog 5: materiali od blizu
+
+Vse v `js/world-balea.js`; oblika sveta, cesta in barve palete so iste, nobenega novega oglišča in nobene nove slike.
+
+- **Ruša na strmini** (`tlaFrag()`): slika ruše je bila na vsa pobočja položena od zgoraj, zato se je po strmem bregu raztegnila v črte. Zdaj
+  na bregu, strmejšem od približno 40°, leži na njem samem. Naklon da trikotnik (ne zglajena normala, ki je ob robu grape bolj strma od tal).
+  Število branj slike je isto (NIZKA 2, VISOKA 4).
+- **Stavbe** (`bldMat()`): koče, postaja, stojnice in njihovi podzidki so bili v eni barvi na ploskev. Zdaj so v svojem svežnju z enim
+  materialom, ki snov prebere iz barve palete in naklona: pločevina s stoječimi zgibi in nekaj rje, lesene deske, omet z vremenskimi lisami,
+  beton s sledmi opaža, zid iz skrilavca v neravnih vrstah, steklo z nebom. Podrobnost ugasne, ko bi bila drobnejša od slikovne pike
+  (na NIZKA prej). Snov si zapomni vsako oglišče ob gradnji, ker zima barve prebarva; pozimi je na strehah sneg. Snovi stavb so splošne (kot v krogu 1), ne po posamezni stavbi.
+- **Vrstni red risanja**: stavbe in skale se narišejo pred tlemi, da se trava, ki jo zid zakrije, ne računa zaman (ob postaji pri 3468 m je
+  bilo prej do 27 % počasneje od `main`).
+- Meglice in stezice živine so nespremenjene; odločitev je uporabnikova.
+
 ## Realizem G: rastje po meritvah
 
 Paket G (`docs/realizem.md`, »G«; `docs/realizem/paket-g.md`) samo na Bâlei (Matejeva odločitev 15. 11. 2026 ob 15.45, točka 2b, in ob 19.00). Trava, ruševje in listje dobijo odtenek izmerjene pokrovnosti; nobena rastlina ni dodana ali premaknjena.
