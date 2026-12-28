@@ -175,9 +175,9 @@
   const scrub = (t, x, z, r2, r3, r4, own) => {   // (the mats' places; the sizes of a shrub, not of a mat: higher and not as wide)
     if (t[0] !== 1 && t[0] !== 2) return t; const b = t[0] === 1, dd = vrDist(x, z), h = b ? 1.2 + r4 * 1.6 : 0.8 + r4 * 0.8, w = b ? 2.2 + r2 * 2.4 : 1.6 + r2 * 1.4;
     // in thickets with open grass between them: high and joined in their middle, low and loose at the edge; each thicket of its own green
-    const P = API.VR, g = P.n3(x * 1.5 + 60, z * 1.5 - 20) * 0.65 + P.n2(x * 1.2 - 15, z * 1.2 + 33) * 0.35, q = sstep(0.4, 0.66, g); if (dd > 9 && r3 * 0.9 > q + 0.12) return null;
-    const f = lerp(0.6, 1.35, q) * (r4 > 0.86 ? 1.35 : 1), v = P.n3(x * 0.6 - 8, z * 0.6 + 12);
-    return [own + first + (b && r2 + q * 0.6 > 0.35 ? 1 : 2), h * f, w * lerp(0.75, 1.3, q), [(0.74 + r3 * 0.3) * lerp(0.86, 1.2, v), 0.8 + r4 * 0.2, 0.8 + r2 * 0.24]]; };
+    const P = API.VR, g = P.n3(x * 1.1 + 60, z * 1.1 - 20) * 0.7 + P.n2(x * 1.2 - 15, z * 1.2 + 33) * 0.3, q = sstep(0.45, 0.6, g); if (dd > 9 && r3 * 0.95 > q + 0.05) return null;
+    const f = lerp(0.45, 1.5, q) * (r4 > 0.86 ? 1.4 : r2 < 0.25 ? 0.7 : 1), v = P.n3(x * 0.6 - 8, z * 0.6 + 12);
+    return [own + first + (b && r2 + q * 0.6 > 0.35 ? 1 : 2), h * f, w * lerp(0.6, 1.5, q) * (r4 > 0.86 ? 1.25 : 1), [(0.74 + r3 * 0.3) * lerp(0.86, 1.2, v), 0.8 + r4 * 0.2, 0.8 + r2 * 0.24]]; };
   const tree1 = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
     if (tree0) { const t = tree0(x, z, c, sp, hgt, wid, col, r2, r3, r4, own); if (!t) return null; [sp, hgt, wid, col] = t; }
     const y = caGround(x, z), sea = API.VR.sea, up = sea === null ? 99 : y - sea, dd = vrDist(x, z);
@@ -512,6 +512,11 @@
     '  if ( s > 0.002 ) g = k5G( mix( l * vec3( 0.92, 1.15, 0.52 ), c, smoothstep( 1.03, 1.14, q ) ), p, d );',
     '  if ( s < 0.998 ) b = c.r > c.b * 1.12 ? k5S( mix( c, l * vec3( 1.08, 1.0, 0.82 ), smoothstep( 0.97, 1.05, q ) ), p, d ) : c * ( 0.84 + 0.32 * k5N( p * 6.0 ) );',
     '  return mix( b, g, s ); }',
+    // the slopes under the forest (q: how steep, 0–1): the grass thinner, brown litter and bare red-brown clay between the ferns, darker hollows and little ledges washed out across the fall
+    'vec3 k5L( vec3 c, vec2 p, float h, float q, float d ) { vec2 u = p + h * vec2( 0.62, 0.48 ); float a = k5N( u * 6.0 ), b = k5N( u * 1.5 + 17.0 ), e = k5N( u * 0.4 + 29.0 ), w = k5N( u * 0.13 + 7.0 ), n = 1.0 - smoothstep( 40.0, 130.0, d ), f = k5N( u * vec2( 15.0, 11.0 ) + 9.0 );',
+    '  vec3 g = c * ( 0.74 + 0.34 * b + 0.3 * n * ( a - 0.5 ) + 0.24 * w ); g = mix( g, g * vec3( 0.5, 0.68, 0.46 ), 0.6 * smoothstep( 0.42, 0.72, 0.6 * e + 0.4 * b ) );',
+    '  vec3 l = mix( vec3( 0.21, 0.19, 0.105 ), vec3( 0.29, 0.225, 0.135 ), w ) * ( 0.62 + 0.5 * a + 0.4 * n * ( f - 0.5 ) );',
+    '  return mix( c, mix( g, l, 0.82 * smoothstep( 0.5, 0.62, 0.42 * e + 0.3 * b + 0.18 * w + 0.16 * a - 0.05 + 0.1 * abs( fract( h * 0.55 + 1.6 * e ) - 0.5 ) ) ), q ); }',
     // the water's edge (h: above the sea): broken coral and pale sand where the waves reach, dark where it is wet; the grass begins above it, ragged
     'vec3 k5W( vec3 c, vec2 p, float h ) { if ( h > 1.0 ) return c; float a = k5N( p * 5.0 + 3.0 ), b = k5N( p * 0.9 + 8.0 ), u = h + 0.5 * ( b - 0.5 ) + 0.16 * ( a - 0.5 );',
     '  c = mix( c, vec3( 0.57, 0.52, 0.41 ) * ( 0.66 + 0.4 * a + 0.24 * k5N( p * 13.0 ) ), 0.94 * ( 1.0 - smoothstep( 0.34, 0.5, u ) ) );',
@@ -615,7 +620,7 @@
       '  diffuseColor.rgb = c; }'].join('\n'), 'varying vec3 k5V;', 'varying vec3 k5V;');
     n.bankina = bankine(k, true);
     // the ground beyond them: the same grass in the same places of the world (no edge of the verge left to see), on the flat and the gentle slopes
-    wrap(k.tMat, 't', 'k5Q = ( modelMatrix * vec4( transformed, 1.0 ) ).xzy;', 'if ( vSteep < 1.5 ) { ' + TRAVA + ' vec3 c = diffuseColor.rgb; diffuseColor.rgb = k5W( mix( k5Z( c, k5Q.xy, d ), c, vSteep ), k5Q.xy, k5Q.z - ' + Y.toFixed(3) + ' ); }', 'varying vec3 k5Q;', 'varying vec3 k5Q;');
+    wrap(k.tMat, 't', 'k5Q = ( modelMatrix * vec4( transformed, 1.0 ) ).xzy;', 'if ( vSteep < 1.5 ) { ' + TRAVA + ' vec3 c = diffuseColor.rgb; float s = smoothstep( 0.12, 0.6, vSteep ); c = s < 0.99 ? mix( k5Z( c, k5Q.xy, d ), c, s ) : c; diffuseColor.rgb = k5W( s > 0.01 ? k5L( c, k5Q.xy, k5Q.z, s, d ) : c, k5Q.xy, k5Q.z - ' + Y.toFixed(3) + ' ); }', 'varying vec3 k5Q;', 'varying vec3 k5Q;');
     // the leaves of the trees and of the scrub (their marks: leafMarks), cut into leaflets from close by
     const TM = new Set(); k.root.traverse((o) => { if (o.isInstancedMesh && o.geometry.attributes.k7L) TM.add(o.material); });
     for (const m of TM) wrap(m, 'l', 'k7V = k7L;', ['if ( k7V.z > 0.5 ) { float n = 1.0 - smoothstep( 50.0, 100.0, length( vOuW - k5C() ) ); vec2 f; if ( k7V.z > 100.5 ) { n = 1.0 - smoothstep( 0.55, 1.2, fwidth( k7V.x ) * 24.0 + fwidth( k7V.y ) * 2.6 ); f = k7P( clamp( k7V.x, 0.0, 1.0 ), k7V.y, floor( k7V.z + 0.5 ), n ); n = 1.0; } else f = k7F( clamp( k7V.x, 0.0, 1.0 ), k7V.y, floor( k7V.z + 0.5 ) );',
