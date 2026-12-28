@@ -279,9 +279,9 @@
      sown grass in tufts 15 to 20 cm apart): r a blade's light, its mean 0.5, g its height, b how dry it is, a leaves of clover, 0 between them */
   function soBilkeTex() {
     const S = 1024, M = S - 1, r = rng(5861), L = new Uint8Array(S * S), H = new Uint8Array(S * S), V = new Uint8Array(S * S), C = new Uint8Array(S * S), n1 = soPn(24, 5862), n2 = soPn(90, 5863);
-    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const o = j * S + i, n = n1(i / S, j / S) * 0.6 + n2(i / S, j / S) * 0.4; L[o] = 34 + n * 46; H[o] = 6 + n * 30; V[o] = 90 + n * 130; }   // (the thatch between the tufts)
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const o = j * S + i, n = n1(i / S, j / S) * 0.6 + n2(i / S, j / S) * 0.4; L[o] = 58 + n * 54; H[o] = 6 + n * 30; V[o] = 90 + n * 130; }   // (the thatch between the tufts)
     const put = (x, y, an, l, w, h, lt, v, bend) => { let a = an; const nx = Math.ceil(l); lt *= 0.86 + 0.2 * Math.cos(an - 0.9);
-      for (let k = 0; k < nx; k++) { const t = k / nx, hh = h * Math.min(1, t * (2.3 - 1.25 * t)), c = lt * (0.4 + 0.6 * Math.min(1, t * 1.7)), e = w * (1 - t * t * 0.8) / 2, sn = Math.sin(a), cs = Math.cos(a);
+      for (let k = 0; k < nx; k++) { const t = k / nx, hh = h * Math.min(1, t * (2.3 - 1.25 * t)), c = lt * (0.54 + 0.46 * Math.min(1, t * 1.7)), e = w * (1 - t * t * 0.8) / 2, sn = Math.sin(a), cs = Math.cos(a);
         for (let q = -e; q <= e; q += 0.8) { const o = ((Math.round(y + cs * q) & M) * S) + (Math.round(x - sn * q) & M); if (hh > H[o]) { H[o] = hh; L[o] = clamp(c * (q < 0 ? 1.1 : 0.86), 0, 255); V[o] = v; } }
         x += cs; y += sn; a += bend; } };
     const sop = (x, y, n, l0, h0, dry) => { for (let k = 0; k < n; k++) { const an = r() * TAU, d = Math.sqrt(r()) * 15, l = l0 * (0.55 + r() * 0.75);
@@ -293,7 +293,7 @@
       for (let e = 0; e < 3; e++) { const cx = x + Math.cos(a0 + e * TAU / 3) * R0 * 0.95, cy = y + Math.sin(a0 + e * TAU / 3) * R0 * 0.95; for (let v = -R0; v <= R0; v++) for (let u = -R0; u <= R0; u++) { const d = Math.hypot(u, v) / R0; if (d < 1) C[((Math.round(cy + v) & M) * S) + (Math.round(cx + u) & M)] = clamp(lt * (d > 0.42 && d < 0.6 ? 1.12 : 1 - d * 0.32), 1, 255); } } }
     const N = S / 2, d = new Uint8Array(N * N * 4); let m = 0;
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * 2 * S + i * 2, b = a + 1, c = a + S, e = c + 1, o = (j * N + i) * 4, h = (H[a] + H[b] + H[c] + H[e]) / 4;
-      d[o + 1] = h; d[o + 2] = (V[a] + V[b] + V[c] + V[e]) / 4; d[o + 3] = (C[a] + C[b] + C[c] + C[e]) / 4; const l = (L[a] + L[b] + L[c] + L[e]) / 4 * (0.5 + 0.5 * Math.min(1, h / 130)); d[o] = l; m += l; }
+      d[o + 1] = h; d[o + 2] = (V[a] + V[b] + V[c] + V[e]) / 4; d[o + 3] = (C[a] + C[b] + C[c] + C[e]) / 4; const l = (L[a] + L[b] + L[c] + L[e]) / 4 * (0.68 + 0.32 * Math.min(1, h / 130)); d[o] = l; m += l; }
     m /= N * N; for (let o = 0; o < d.length; o += 4) d[o] = clamp(128 * d[o] / m, 0, 255);
     if (soNiz()) return soPod(d, N);
     // (SREDNJA, VISOKA: 5.2 m on 1024 px, the sward at its size and at twice that, turned, laid into one picture beforehand: one look in the shader does for two)
@@ -313,6 +313,7 @@
         else if (D < 1 + 1.6 / R && u + v > 0) for (let k = 0; k < 3; k++) d[o + k] *= 0.62; } };   // (its shade)
     for (let k = 0; k < 5200; k++) { const g = 120 + r() * 84, t = r(); kamen(r() * S, r() * S, 0.9 + r() * r() * 1.7, t < 0.24 ? [62 + r() * 30, 62 + r() * 28, 64 + r() * 28] : [g, g * 0.93, g * 0.81], 0.45 + r() * 0.3); }
     for (let k = 0; k < 520; k++) { const g = 128 + r() * 76, t = r(); kamen(r() * S, r() * S, 2.4 + r() * r() * 5, t < 0.2 ? [78, 77, 78] : [g, g * 0.95, g * 0.86], 0.7 + r() * 0.3); }
+    for (let k = 0; k < 70; k++) { const g = 146 + r() * 72, t = r(); kamen(r() * S, r() * S, 6 + r() * r() * 8, t < 0.22 ? [84, 82, 82] : [g, g * 0.94, g * 0.84], 0.9); }   // (a few as big as a fist)
     for (let k = 0; k < 420; k++) { let x = r() * S, y = r() * S; const an = r() * TAU, l = 5 + r() * 15, c = 0.75 + r() * 0.4; for (let t = 0; t < l; t++) { const o = ((Math.round(y) & M) * S + (Math.round(x) & M)) * 4; d[o] = clamp(196 * c, 0, 255); d[o + 1] = clamp(174 * c, 0, 255); d[o + 2] = clamp(122 * c, 0, 255); d[o + 3] = 170; x += Math.cos(an); y += Math.sin(an); } }   // bits of straw
     return soPod(d, S);
   }
@@ -952,6 +953,39 @@
     for (let k = 0; k < 15; k++) { let x = r() < 0.5 ? 0 : W * r() * 0.6, y = H * r(); c.strokeStyle = `rgba(38,34,30,${0.5 + r() * 0.4})`; c.lineWidth = (0.7 + r() * 0.9) * S / 2 + 0.3; c.beginPath(); c.moveTo(x, y); for (let j = 0, n = 5 + r() * 9; j < n; j++) { x += W * (0.05 + r() * 0.08); y += (r() - 0.5) * 9 * S; c.lineTo(x, y); } c.stroke(); }
     const t = soTexOf(cv); t.repeat.set(1, 0.25); return t;   // (the builder's v: metres / 2)
   }
+  /* the circuit's own asphalt from above, 11 m across (the whole road) and about 64 m along, the way it was laid and has aged: two passes of the paver with the joint between them,
+     a day's work ending at a seam across, stones of the aggregate, more of them where the binder has worn off, cracks open and poured, a few repairs with their tarred edges, parts crazed at
+     the edges, dust and sand along both sides. How worn it is, and where, is assumed (docs/proge/sosnova.md): one picture, so all of it costs one look, as the shared one did */
+  function soCestaTex() {
+    const S = soNiz() ? 1 : 2, W = 256 * S, H = 1024 * S, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const c = cv.getContext('2d'), im = c.createImageData(W, H), D = im.data, r = rng(5390), q = 11 / 64, n0 = soPn(5, 91), n1 = soPn(17, 92), n2 = soPn(61, 93), n3 = soPn(230, 94), px = W / 11, py = H / 64, G = 0.17, C = 377;
+    const SEK = [[[0, 1], [0.37, 0.93], [0.79, 1.05]], [[0, 0.96], [0.16, 1.06], [0.61, 0.985]]], gx = new Float32Array(80 * C * 2); for (let k = 0; k < gx.length; k++) gx[k] = r() * 0.9;   // (each pass: from where along, how light)
+    const NET = [[0.9, 9, 0.8, 2.6], [10, 27.5, 0.9, 3.4], [6.2, 44, 0.7, 2], [1.1, 55, 0.7, 1.8]], KRP = [[1.1, 17.6, 2.3, 3.4], [7.3, 36.4, 1.7, 5.2], [4.6, 58.2, 2.6, 1.9]];   // (crazed: middle and half sizes; repairs: corner and sizes; m)
+    const seam = (y) => 5.5 + (n1(0.31, y / 64) - 0.5) * 0.16;
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const x = (i + 0.5) / px, v = (j + 0.5) / H, y = v * 64, u = x / 11 * q, A = n0(u, v), B = n1(u, v), E = n2(u, v), F = n3(u, v), L = SEK[x < seam(y) ? 0 : 1], o = (j * W + i) * 4;
+      let t = 1; for (const [a, k] of L) if (v >= a) t = k;
+      const go = sstep(0.5, 0.72, A * 0.45 + B * 0.4 + E * 0.15), rb = Math.min(x, 11 - x), pr = sstep(0.42, 0.7, B * 0.55 + E * 0.45), z = r();   // (go: the binder worn off, the stones bare)
+      let k = t * (0.86 + 0.2 * A + 0.1 * B + 0.09 * (E - 0.5) + (0.1 + 0.12 * go) * (F - 0.5) + 0.07 * go) + (r() - 0.5) * (0.1 + 0.12 * go), w = 0.35 + 0.5 * go;
+      if (z < 0.02 + 0.045 * go) k += 0.16 + r() * 0.2; else if (z > 0.965) k -= 0.13;
+      for (const [cx, cy, rx, ry] of NET) { const e = Math.hypot((x - cx) / rx, (y - cy) / ry) + (E - 0.5) * 0.5; if (e > 1) continue; let a = 9, b = 9; const ix = Math.floor(x / G), iy = Math.floor(y / G);
+        for (let g = -1; g < 2; g++) for (let h = -1; h < 2; h++) { const m = (((iy + g + C) % C) * 80 + ix + h + 1) * 2, d = Math.hypot((ix + h + gx[m]) * G - x, (iy + g + gx[m + 1]) * G - y); if (d < a) { b = a; a = d; } else if (d < b) b = d; }
+        k *= 1 - 0.5 * Math.min(1, (1 - e) * 2.4) * Math.max(0, 1 - (b - a) / 0.045); }
+      for (const [x0, y0, a, b] of KRP) if (x > x0 && x < x0 + a && y > y0 && y < y0 + b) { k = 0.8 + 0.08 * B + 0.12 * (F - 0.5) + (r() - 0.5) * 0.1; w = 0.1; }
+      const ds = Math.max(0, 1 - rb / (0.25 + 1.5 * pr)) * (0.45 + 0.55 * F) + 0.22 * pr * go;   // dust and sand
+      const R = 104 + 7 * w, Gr = 105 + 4 * w, Bl = 107 - 2 * w; D[o] = clamp(lerp(R * k, 152 * (0.8 + 0.3 * F), ds * 0.62), 0, 255); D[o + 1] = clamp(lerp(Gr * k, 135 * (0.8 + 0.3 * F), ds * 0.62), 0, 255); D[o + 2] = clamp(lerp(Bl * k, 105 * (0.8 + 0.3 * F), ds * 0.62), 0, 255); D[o + 3] = 255;
+    }
+    c.putImageData(im, 0, 0); c.setTransform(px, 0, 0, py, 0, 0); c.lineCap = c.lineJoin = 'round';
+    const crta = (P, w, col) => { c.strokeStyle = col; c.lineWidth = w; for (const d of [-64, 0, 64]) { c.beginPath(); P.forEach(([x, y], i) => (i ? c.lineTo(x, y + d) : c.moveTo(x, y + d))); c.stroke(); } };
+    const hod = (x, y, an, n, st, j) => { const P = [[x, y]]; let e = 0; for (let i = 0; i < n; i++) { e = e * 0.6 + (r() - 0.5) * j; x += Math.cos(an + e) * st; y += Math.sin(an + e) * st; P.push([x, y]); } return P; };
+    const poka = (P, w) => { crta(P, w * 4, 'rgba(40,40,42,0.13)'); crta(P, w, 'rgba(28,28,30,0.68)'); }, smola = (P, w) => { crta(P, w + 0.03, 'rgba(34,34,37,0.35)'); crta(P, w, 'rgba(35,35,38,0.74)'); };
+    const JO = []; for (let y = 0; y <= 64; y += 0.4) JO.push([seam(y), y]); crta(JO, 0.12, 'rgba(48,48,50,0.24)'); poka(JO.slice(0, 48), 0.03); smola(JO.slice(47, 80), 0.07); poka(JO.slice(79, 161), 0.022); crta([[0, 0], [11, 0.03]], 0.12, 'rgba(46,46,48,0.45)'); smola([[0, 0], [11, 0.03]], 0.06);
+    SEK.forEach((L, k) => { for (const [a, t] of L) if (a) { const y = a * 64, P = k ? [[seam(y), y], [11, y + 0.05]] : [[0, y], [seam(y), y + 0.04]]; crta(P, 0.1, 'rgba(48,48,50,0.4)'); if (t > 1) smola(P, 0.07); else poka(P, 0.03); } });
+    for (const [x, y, a, b] of KRP) smola([[x, y], [x + a, y], [x + a, y + b], [x, y + b], [x, y]], 0.075);
+    for (const [x, y, an, n, s] of [[0, 5.5, 0.12, 22, 0], [11, 13.2, 3.05, 19, 1], [0, 24.6, -0.1, 12, 1], [11, 32.4, 3.3, 15, 0], [5.4, 40.6, 0.2, 14, 0], [0, 49.7, 0.05, 17, 0], [11, 52.6, 3.1, 30, 1], [0, 62.1, 0.1, 12, 0], [3.1, 26.5, 1.5, 30, 0], [8.2, 3.4, 1.62, 38, 0], [2.4, 35.2, 1.6, 26, 1], [9.2, 45.4, 1.5, 16, 0]]) {
+      const P = hod(x, y, an, n, 0.24, 1.1); if (s) smola(P, 0.07); else { poka(P, 0.026); for (const [a, b] of P) if (r() < 0.12) poka(hod(a, b, an + (r() < 0.5 ? 1 : -1) * (0.7 + r() * 0.7), 3 + r() * 5 | 0, 0.17, 1.3), 0.02); } }
+    const t = soTexOf(cv); t.flipY = false; return t;
+  }
   // a kerb does not end square: its last row laid down to the road and the soil
   const soKonec = (T) => T._soKonec || (T._soKonec = soKerb(T).map(K => K.map((v, i) => v && (!K[(i + 1) % T.N] || !K[(i + T.N - 1) % T.N]) ? 1 : 0)));
   function soRobniki(root, S) {
@@ -979,14 +1013,21 @@
     // the white lines: worn through to the asphalt, soiled
     if (crte) lok(crte, 'soCrte', `{
       vec4 nB = texture2D(uSoN, vSoW * 0.31);
-      diffuseColor.rgb = mix(diffuseColor.rgb * vec3(0.92, 0.9, 0.85) * (0.78 + 0.3 * nB.b), vec3(0.4, 0.39, 0.375) * (0.74 + 0.5 * nB.r), smoothstep(0.47, 0.62, nB.g + 0.02) * 0.8);
+      diffuseColor.rgb = mix(diffuseColor.rgb * vec3(0.92, 0.9, 0.85) * (0.78 + 0.3 * nB.b), vec3(0.4, 0.39, 0.375) * (0.74 + 0.5 * nB.r), smoothstep(0.55, 0.74, nB.g + 0.02) * 0.72);
     }`);
-    // the asphalt: no longer one blue-grey. Aged and bleached in broad patches, darker where the binder shows, dust and sand carried on in spots, a grain
-    // up close (an assumption, as the kerbs' wear); the rubber and the cracks are drawn over it by the shared layers
-    if (S.out.asphaltMat) lok(S.out.asphaltMat, 'soCesta', `{
-      vec4 nB = texture2D(uSoN, vSoW * 0.023);
-      diffuseColor.rgb *= mix(vec3(0.95, 0.95, 0.96), vec3(1.14, 1.115, 1.06), smoothstep(0.28, 0.72, nB.r)) * mix(vec3(1.0), vec3(1.22, 1.14, 0.99), smoothstep(0.52, 0.74, nB.b) * 0.4 * (1.0 - 0.8 * uSoM));
-    }`);
+    // the asphalt: its own picture in place of the shared one (the material keeps that one, so the rain and the sun's glint still know the road), across the whole
+    // road and a whole number of times round the lap, turned over left to right and end to end by turns (the change on the seam across), so the same stretch comes back only every 256 m; from SREDNJA up it is bleached and dusty in broad patches too, so it does not show twice alike
+    const cm = S.out.asphaltMat; if (!cm || cm.userData.so) return;
+    const tC = soCestaTex(), len = T.N * T.ds, vk = Math.round(len / 64) / (len / 8), niz = soNiz(); S.out.ownTex.push(tC); cm.userData.so = 1;
+    cm.onBeforeCompile = (sh) => {
+      sh.uniforms.uSoC = { value: tC }; sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `vec2 soq = vec2(vUv.x * ${(8 / (2 * T.w)).toFixed(5)}, vUv.y * ${vk.toFixed(7)}); float sok = mod(floor(soq.y), 4.0);
+        if (mod(sok, 2.0) > 0.5) soq.x = 1.0 - soq.x; if (sok > 1.5) soq.y = 1.0 - fract(soq.y); diffuseColor.rgb *= texture2D(uSoC, soq).rgb;`).replace('#include <common>', 'uniform sampler2D uSoC;\n#include <common>');
+      if (!niz) soWorld(sh, `{
+        vec4 nB = texture2D(uSoN, vSoW * 0.023);
+        diffuseColor.rgb *= mix(vec3(0.95, 0.95, 0.96), vec3(1.12, 1.1, 1.06), smoothstep(0.28, 0.72, nB.r)) * mix(vec3(1.0), vec3(1.16, 1.1, 0.99), smoothstep(0.52, 0.74, nB.b) * 0.4 * (1.0 - 0.8 * uSoM));
+      }`);
+    };
+    cm.customProgramCacheKey = () => 'soCesta1' + (niz ? 'n' : '') + vk.toFixed(7); cm.needsUpdate = true;
   }
   API.soObris = (P) => { if (soSoil && API.T === soSoil.T) soSoil.soft.obris(P); };   // (asked by js/world-sosnova-stavbe.js while the scenery is built)
   function soAfter({ root, gMat }) {   // (after the terrain, the verges and every roadside layer)
