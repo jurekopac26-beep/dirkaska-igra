@@ -36,7 +36,7 @@ try {
     // life in the woods' glades, World.life: scaled to nothing, counted apart)
     let plants = 0, far = 0, onRoad = 0, cut = 0, onRail = 0; const badF = [], badR = [], badB = [];
     W.root.traverse(o => {
-      if (!o.isInstancedMesh || o.material !== W.treeMat) return;
+      if (!o.isInstancedMesh || (o.material !== W.treeMat && o.material !== W.treeMat2)) return;
       for (let k = 0; k < o.count; k++) { o.getMatrixAt(k, m4); const e = m4.elements; if (e[0] === 0 && e[5] === 0 && e[10] === 0) { cut++; continue; }
         v.setFromMatrixPosition(m4); const x = v.x + o.position.x, z = v.z + o.position.z, n = A.vrNear(x, z); plants++;
         if (n.i < 0 || n.d > 64) { far++; if (badF.length < 4) badF.push([+x.toFixed(0), +z.toFixed(0)]); }

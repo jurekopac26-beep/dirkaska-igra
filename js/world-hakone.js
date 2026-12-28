@@ -1041,7 +1041,8 @@
     yield;
     // the plants: one material of leaves (hkLeafTex), their shadows cut out like them
     const leafT = hkLeafTex(); out.ownTex.push(leafT, RKT.tex);
-    const leafMk = () => ouCutMat(new THREE.MeshLambertMaterial({ map: leafT, vertexColors: true, alphaTest: HKAT, side: THREE.DoubleSide }), cut), leafM = leafMk(), leafD = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafT, alphaTest: HKAT });
+    const leafMk = () => ouCutMat(new THREE.MeshLambertMaterial({ map: leafT, vertexColors: true, alphaTest: HKAT, side: THREE.DoubleSide }), cut), leafB = leafMk(), leafM = leafMk(), leafD = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafT, alphaTest: HKAT });
+    leafM.side = THREE.FrontSide;   // (the crowns' cards lie on their lobes and face outwards: the far side's backs are hidden, so they are not drawn; leafB: bamboo and sasa, seen from both sides)
     const leafF = leafMk(), hyd = new IChunks(hkPlantGeo(4), leafF, 96);   // (a material of their own: out.treeMat is the trees')
     if (rail.length) {
       const bal = [0.42, 0.4, 0.38], balD = [0.34, 0.32, 0.3], top = [0.6, 0.6, 0.62], rust = [0.4, 0.3, 0.24], steel = [0.44, 0.47, 0.47], steelD = [0.3, 0.32, 0.32], conc = [0.68, 0.67, 0.64], mast = [0.5, 0.55, 0.52];
@@ -1358,7 +1359,7 @@
        2. 11. 2026: fewer trees and cedars): of the model's trees ~70 % within 12 m of the road, ~55 % to 25 m, ~45 % beyond it (fewer still on
        the lower tiers), the fill sparser, the cedars' stands smaller; none on the railway's bed or under its bridges. Sasa (dwarf bamboo, green
        the year round) in clumps on the verges ---- */
-    const tk = [0, 1, 2, 3, 5].map(k => new IChunks(hkPlantGeo(k), leafM, 96)); out.treeMat = leafM;
+    const tk = [0, 1, 2, 3, 5].map(k => new IChunks(hkPlantGeo(k), k < 3 ? leafM : leafB, 96)); out.treeMat = leafM; out.treeMat2 = leafB;
     let nTrees = 0, nFill = 0, nSasa = 0, nCedar = 0;
     if (H) {
       const av = D.avenue || [0, 0], avA = at(av[0]), avB = at(av[1]), inAv = (i) => { const s = i * ds; return avA < avB ? s > avA && s < avB : s > avA || s < avB; };
@@ -1417,7 +1418,7 @@
       }
     }
     for (const t of tk) hkPlant(t, root);
-    root.traverse(o => { if (o.isInstancedMesh && (o.material === leafM || o.material === leafF)) { o.customDepthMaterial = leafD; if (hkFast()) o.receiveShadow = false; } });   // (the crowns keep the shade in their vertex colours, without the look-ups into the shadow map)
+    root.traverse(o => { if (o.isInstancedMesh && (o.material === leafM || o.material === leafB || o.material === leafF)) { o.customDepthMaterial = leafD; if (hkFast()) o.receiveShadow = false; } });   // (the crowns keep the shade in their vertex colours, without the look-ups into the shadow map)
     yield;
 
     /* ---- the view: the caldera, Lake Ashi, the sea and Mount Fuji beyond the corridor (hkFar; World.update moves it with the camera: dyn.ext) ---- */
