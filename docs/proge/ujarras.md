@@ -69,7 +69,7 @@ Naročilo uporabnika, 25. 12. 2026: veliko boljša grafika in realizem. Potek, �
 | Vhodna stavba razgledišča | bela stavba z grobim ometom, ravna streha s temno modrim pasom in imenom kraja, stopnice, tanek drog, vrtni zid s sivim robom, korito z rdečim ingverjem in hortenzijami; zadaj druga bela stavba z enako streho | ni je bilo: skupna koda izpusti stavbe tik za ograjo | obe stavbi na izmerjenih tlorisih (prva 10,1 × 6,6 m), prva ~10 m dlje od ceste kot v resnici | oblika: vir 12; tlorisa: Overture Maps (glej »Hiše«); višine, vrata in okna druge stavbe, potek tlakovane poti: domneva |
 | Bela ograja nad dolino | kvadratni stebrički s kapo, tri deske, rahlo cikcakasta; za njo rdeče cvetje in papaje | bela balustrada samo na terasi | enaka ograja ob robu parka in na terasi | oblika: viri 11 in 13; dolžina: domneva |
 | Rob nad dolino, levo 370–432 m od starta | dolga bujna trava, temni stari štori z bromelijami, palma pod robom | raven siv travnat pas z redkimi stožčastimi grmički | pas šopov dolge trave, 5 štorov in 3 palme tik za mejo ceste | vir 14; lege in število: domneva |
-| Dolina | pobočje se začne spuščati 45–90 m od ceste; v dolini rastejo gozd, pašniki in čajota (do 500 ha) | tla so se končala ~290–340 m od ceste, za njimi prazno | tla, gozd, pašniki, hiše, reka Páez, dve makadamski cesti in latniki čajote; meglica se začne dlje (`fogAt` 3) | višine, raba tal, reka in cesti: viri 1, 3 in 8; katere parcele nosijo čajoto, širina reke in brzice, hiše v dolini: domneva |
+| Dolina | pobočje se začne spuščati 45–90 m od ceste; v dolini rastejo gozd, pašniki in čajota (do 500 ha) | tla so se končala ~290–340 m od ceste, za njimi prazno | tla, gozd, pašniki, hiše, reka Páez, dve makadamski cesti in latniki čajote; meglica se začne dlje (`fogAt` 3; na ovinku pri 840–1130 m 1,1) | višine, raba tal, reka in cesti: viri 1, 3 in 8; katere parcele nosijo čajoto, širina reke in brzice, hiše v dolini: domneva |
 | Makadam pri 42 m desno | stanovanjska ulica brez asfalta (`surface=unpaved`) | enobarvna rjava ploskev | zemlja s kolesnicama in travo na sredini | podlaga: vir 1; kolesnici in barva: domneva |
 | Pokopališče | obris; oblike grobov vir nima | svetle gladke škatle | star omet, podstavki, plošče brez napisov; oblike, število in lege so enaki (izbira uporabnika `ujarras-grobnice` A) | obris: vir 1; videz: domneva |
 
@@ -162,29 +162,49 @@ Spremenjeni so `js/world-ujarras.js`, `js/world-ujarras-zeleznica.js` in (samo z
 - **Razgledišče, vhod in kiosk**: glinena streha, ploščice na tleh, kamnit podporni zid, omet. **Domneva**: videz in mere.
 - **Pokopališče**: grobovi, zidovi in visoka lopa imajo obledel, od vode progast omet. **Domneva**.
 - Vse je ena sama v igri narisana slika (512 × 1024), brez tujih slik.
-- **Hitrost**: rastje se riše od bližnjega k daljnemu in tla za njim; na NIZKA se senca na listih in tleh bere petkrat namesto sedemnajstkrat; listje in tla manj ostrijo sliko pod kotom.
+- **Hitrost**: rastje se riše od bližnjega k daljnemu in tla za njim; na NIZKI se senca na tleh bere petkrat namesto sedemnajstkrat; listje in tla manj ostrijo sliko pod kotom.
 
-Čas sličice (844 × 390, programsko risanje brez grafične kartice, avto stoji, kamera za avtom, mediana, izmenično merjeno, `main` 28. 12.):
+Čas sličice (844 × 390, programsko risanje brez grafične kartice, avto stoji, brez tekmecev, kamera za avtom, mediana 9 izmeničnih zagonov, `main` 35b6786, 28. 12.; mesta so metri od štarta, ta je 190 m za začetkom osi, torej je 890 m tu 1080 m po osi):
 
-| Mesto | NIZKA suho | NIZKA dež | VISOKA suho | VISOKA dež |
-|---|---|---|---|---|
-| 300 m | 133 → 105 ms (−21 %) | 127 → 107 ms (−16 %) | 180 → 175 ms (−3 %) | 178 → 163 ms (−8 %) |
-| 1100 m | 123 → 107 ms (−13 %) | 123 → 103 ms (−16 %) | 164 → 169 ms (+3 %) | 160 → 166 ms (+4 %) |
-| 1850 m | 144 → 119 ms (−18 %) | 152 → 126 ms (−17 %) | 191 → 178 ms (−7 %) | 178 → 162 ms (−9 %) |
-| 2300 m | 121 → 101 ms (−17 %) | 118 → 98 ms (−17 %) | 158 → 148 ms (−7 %) | 162 → 145 ms (−10 %) |
-| 2850 m | 130 → 119 ms (−8 %) | 117 → 110 ms (−6 %) | 160 → 169 ms (+5 %) | 165 → 170 ms (+3 %) |
+| Mesto (od štarta) | NIZKA suho | NIZKA dež | SREDNJA suho | SREDNJA dež | VISOKA suho | VISOKA dež |
+|---|---|---|---|---|---|---|
+| 300 m | 140 → 140 ms (0 %) | 136 → 137 ms (+1 %) | 165 → 151 ms (−9 %) | 170 → 158 ms (−7 %) | 224 → 216 ms (−3 %) | 230 → 218 ms (−5 %) |
+| 870 m | 141 → 142 ms (+1 %) | 137 → 139 ms (+1 %) | 164 → 162 ms (−2 %) | 164 → 158 ms (−4 %) | 226 → 222 ms (−2 %) | 218 → 211 ms (−4 %) |
+| 890 m | 142 → 145 ms (+2 %) | 138 → 132 ms (−4 %) | 166 → 165 ms (−1 %) | 166 → 174 ms (+4 %) | 226 → 225 ms (0 %) | 218 → 207 ms (−5 %) |
+| 910 m | 140 → 149 ms (+7 %) | 136 → 136 ms (0 %) | 168 → 166 ms (−1 %) | 162 → 153 ms (−6 %) | 228 → 221 ms (−3 %) | 221 → 212 ms (−4 %) |
+| 940 m | 148 → 145 ms (−2 %) | 138 → 136 ms (−2 %) | 172 → 161 ms (−7 %) | 163 → 154 ms (−6 %) | 232 → 211 ms (−9 %) | 224 → 205 ms (−8 %) |
+| 1060 m | 134 → 124 ms (−7 %) | 134 → 120 ms (−10 %) | 152 → 132 ms (−13 %) | 157 → 139 ms (−11 %) | 211 → 178 ms (−16 %) | 211 → 179 ms (−15 %) |
+| 1100 m | 129 → 128 ms (−1 %) | 126 → 126 ms (0 %) | 143 → 140 ms (−2 %) | 147 → 146 ms (−1 %) | 198 → 197 ms (−1 %) | 198 → 198 ms (0 %) |
+| 1130 m | 121 → 127 ms (+5 %) | 118 → 126 ms (+7 %) | 137 → 138 ms (+1 %) | 139 → 142 ms (+2 %) | 189 → 190 ms (+1 %) | 189 → 193 ms (+2 %) |
+| 1500 m | 120 → 113 ms (−6 %) | 114 → 109 ms (−4 %) | 135 → 121 ms (−11 %) | 142 → 127 ms (−10 %) | 178 → 163 ms (−9 %) | 178 → 165 ms (−7 %) |
+| 1850 m | 156 → 144 ms (−8 %) | 152 → 143 ms (−6 %) | 178 → 156 ms (−12 %) | 176 → 155 ms (−12 %) | 234 → 206 ms (−12 %) | 226 → 205 ms (−10 %) |
+| 2300 m | 124 → 117 ms (−6 %) | 124 → 118 ms (−5 %) | 127 → 124 ms (−3 %) | 136 → 126 ms (−7 %) | 190 → 175 ms (−8 %) | 192 → 173 ms (−10 %) |
+| 2850 m | 134 → 140 ms (+5 %) | 132 → 136 ms (+3 %) | 145 → 147 ms (+2 %) | 157 → 153 ms (−3 %) | 199 → 202 ms (+1 %) | 198 → 202 ms (+2 %) |
 
 Klici risanja in oglišča (suho):
 
-| Mesto | NIZKA klici | NIZKA oglišča | VISOKA klici | VISOKA oglišča |
-|---|---|---|---|---|
-| 300 m | 107 → 130 | 459k → 447k | 140 → 148 | 826k → 627k |
-| 1100 m | 124 → 134 | 415k → 427k | 151 → 149 | 734k → 554k |
-| 1850 m | 129 → 148 | 489k → 545k | 171 → 173 | 770k → 618k |
-| 2300 m | 122 → 126 | 422k → 405k | 150 → 147 | 701k → 468k |
-| 2850 m | 129 → 128 | 456k → 450k | 152 → 144 | 752k → 550k |
+| Mesto (od štarta) | NIZKA klici | NIZKA oglišča | SREDNJA klici | SREDNJA oglišča | VISOKA klici | VISOKA oglišča |
+|---|---|---|---|---|---|---|
+| 300 m | 107 → 130 | 459k → 440k | 126 → 146 | 694k → 509k | 140 → 148 | 826k → 596k |
+| 870 m | 141 → 156 | 584k → 565k | 174 → 178 | 879k → 638k | 188 → 184 | 1145k → 710k |
+| 890 m | 135 → 148 | 568k → 550k | 166 → 173 | 858k → 623k | 180 → 179 | 1105k → 695k |
+| 910 m | 130 → 151 | 550k → 545k | 161 → 173 | 830k → 628k | 176 → 178 | 1102k → 697k |
+| 940 m | 134 → 146 | 562k → 520k | 153 → 169 | 808k → 605k | 165 → 167 | 1015k → 658k |
+| 1060 m | 122 → 120 | 460k → 392k | 132 → 130 | 604k → 409k | 143 → 135 | 773k → 459k |
+| 1100 m | 127 → 130 | 430k → 397k | 140 → 144 | 535k → 431k | 156 → 145 | 766k → 502k |
+| 1130 m | 128 → 125 | 431k → 376k | 143 → 140 | 542k → 409k | 152 → 139 | 693k → 471k |
+| 1500 m | 120 → 127 | 485k → 382k | 127 → 140 | 590k → 388k | 146 → 142 | 716k → 411k |
+| 1850 m | 129 → 148 | 489k → 542k | 145 → 171 | 573k → 583k | 172 → 173 | 775k → 612k |
+| 2300 m | 123 → 127 | 426k → 409k | 138 → 145 | 547k → 453k | 150 → 147 | 701k → 459k |
+| 2850 m | 129 → 130 | 456k → 449k | 133 → 137 | 523k → 479k | 153 → 144 | 754k → 524k |
 
-**VISOKA je zdaj največ 5 % počasnejša od `main`** (prej v tem krogu od +38 do +73 %), oglišč pri 300 m je 627 tisoč namesto 1030 tisoč. Prihranek: podrast je polne gostote samo prve metre ob cesti, dlje redkejša; gozdna tla in trava ob robu imajo manj bilk; podrast ne meče senc, drevesa samo do 10 m od roba ceste in z vsako šesto ploskvijo; tla berejo dve sliki manj in senco petkrat namesto sedemnajstkrat, listi senco enkrat. Drevesa stojijo na istih mestih; krošnje so podrobne do 16 m namesto do 30 m od ceste.
+**Na nobenem mestu ni več kot 7 % počasneje od `main`.** Prihranek:
+
+- **Megla**: vidna razdalja je na tej progi trikratna (pogled v dolino), na ovinku proti dolini (okoli 840–1130 m) pa 1,1-kratna, s prehodom na 130 m. Kamera tam gleda navzdol na cesto, zato se daljna cesta, gozd in strehe v sliki skoraj niso videli, risali pa so se.
+- **Krošnje** ne sprejemajo senc (mečejo jih še vedno): na sliki skoraj brez razlike, prej okoli 15 % časa sličice na 1100–1130 m.
+- **Podrast** je gostejša samo prve metre ob cesti, dlje redkejša; na SREDNJI je kot na NIZKI, na NIZKI je rob ceste še malo redkejši. Podrast ne meče senc.
+- **Tla** berejo na SREDNJI in NIZKI dve sliki namesto petih; na VISOKI senco petkrat namesto sedemnajstkrat.
+- **Drevesa** stojijo na istih mestih; krošnje so podrobne do 16 m od ceste, senco na VISOKI mečejo do 10 m od roba.
 
 Dodatna vira (prebrana v izvlečkih iskalnika, ne v celoti; besedila in slike niso prevzeti):
 

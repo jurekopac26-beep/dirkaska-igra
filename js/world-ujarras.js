@@ -668,7 +668,9 @@
       const { scen, out } = ctx;
       const far = farView(ctx);
       // the view into the valley: the haze starts at ~170 m and closes at ~690 m here instead of 57 and 231 m, so the slopes below the road are seen (the ground there: js/world-ujarras-obcestje.js, valley)
-      out.fogAt = () => 3;
+      // On the bend towards the valley (840-1130 m from the start) it stays near the usual distance: the camera looks down at the road, the far road, wood and
+      // roofs hardly show there, but drawing them cost a tenth of the frame; the change runs over 130 m
+      out.fogAt = (x, z) => { const t = Math.min(1, Math.max(0, (Math.hypot(x + 365, z - 150) - 140) / 130)); return 1.1 + 1.9 * t * t * (3 - 2 * t); };
       SNOV.begin(); out.ujarras = { lookout: lookout(scen), far, ruins: ruins(scen, far && far.gh) };
       // never snow (render.js snowy(), js/world-sneg.js, js/world-dez.js; as js/world-chapman.js): at 9.8 deg N and 1026-1314 m frost and snow
       // come only to Costa Rica's highest peaks (Chirripo, over ~3000 m); the game's winter (December to February) is here the dry season,
