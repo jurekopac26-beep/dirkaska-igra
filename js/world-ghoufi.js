@@ -367,6 +367,8 @@
         .replace('#include <color_fragment>', '')
         .replace('#include <specularmap_fragment>', 'float specularStrength = gw;')
         .replace('#include <normal_fragment_maps>', 'normal = normalize( mix( normal, normalize( ( viewMatrix * vec4( 0.5 * ( g1 - 0.5 ), 1.0, 0.5 * ( g2 - 0.5 ), 0.0 ) ).xyz ), gw ) );')
+        .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+	reflectedLight.directSpecular /= 1.0 + 4.0 * max( reflectedLight.directSpecular.r, reflectedLight.directSpecular.g );   // (muddy water: under the low sun of the dawn the glint stays a sheen, at most a quarter, and does not burn out)`)
         .replace('#include <envmap_fragment>', `#ifdef USE_FOG
 	outgoingLight = mix( outgoingLight, mix( fogColor, vec3( 0.6, 0.67, 0.74 ), 0.4 ), gw * ( 0.12 + 0.88 * pow( 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 ), 4.0 ) ) );
 	#endif`); };
@@ -843,6 +845,28 @@
       o.material = mat; softDitch(o); n++; });
     return n;
   }
+  /* The country rock in the ground's colour (28. 12.): the hillsides over the canyon show its beds too, paler limestone and redder marl along the height (the
+     column of beds(), evened out over 2 m of height, as wide as the terrain's grid can show), wavering and coming and going; none on level ground and none on
+     the steep faces, where the rock's own beds are drawn. Only the vertices' colours: nothing more to draw. */
+  let BANDS = null;
+  function bandAt(g) {
+    if (!BANDS) { const B = beds(), n = 512, H = BEDP / n, u = [], W = 5; for (let k = 0; k < n; k++) { const b = B[bedIdx((k + 0.5) * H)]; u.push(b.s ? 0.35 + 0.65 * b.u : 0.12 + 0.3 * b.u); }
+      let m = 0; BANDS = new Float32Array(n); for (let k = 0; k < n; k++) { let q = 0; for (let j = -W; j <= W; j++) q += u[(k + j + n) % n]; BANDS[k] = q / (2 * W + 1); m += BANDS[k] / n; } for (let k = 0; k < n; k++) BANDS[k] = World.api.clamp((BANDS[k] - m) * 3.4, -1, 1); }
+    const q = (g / BEDP - Math.floor(g / BEDP)) * 512, i = Math.floor(q), f = q - i; return BANDS[i & 511] * (1 - f) + BANDS[(i + 1) & 511] * f;
+  }
+  const KC = [1, 1, 1];
+  function kraj(x, z) {   // the ground's colour at (x, z) times this
+    const A = World.api, y = A.vrGround(x, z), sl = A.vrSlope(x, z), a = ss(0.05, 0.16, sl) * (1 - 0.75 * ss(0.5, 0.8, sl)) * ss(0.2, 0.5, vn(x / 47 + 4.4, z / 47 + 9.2) + 0.12);
+    const t = bandAt(y + (vn(x / 31, z / 31) - 0.5) * 1.8 + (vn(x / 11 + 17, z / 11 + 5) - 0.5) * 0.9) * a, c = t > 0 ? [0.16, 0.18, 0.23] : [0.06, 0.17, 0.27]; for (let q = 0; q < 3; q++) KC[q] = 1 + c[q] * t; return KC;
+  }
+  function krajAll(ctx, gm) {
+    const A = World.api; ctx.root.traverse((o) => { if (!o.isMesh || Array.isArray(o.material)) return; const rob = String(o.material.customProgramCacheKey()) === 'ghoufi-rob-lo';
+      if (o.material !== gm && !rob && !/^(skala|kamni|rob-ceste)$/.test(o.name)) return; const p = o.geometry.attributes.position, c = o.geometry.attributes.color; if (!c) return;
+      for (let k = 0; k < p.count; k++) { if (c.itemSize === 4 && c.getW(k) < 0.999) continue; const x = p.getX(k), z = p.getZ(k), m = kraj(x, z); let e = 1;
+        if (rob) { const n = A.vrNear(x, z); if (n.i >= 0) e = 1 - 0.075 * ss(0.4, 2.6, Math.abs(n.lat) - A.T.w); }   // (the verge meets the ground, whose light is in its colours, without a step)
+        c.setXYZ(k, c.getX(k) * m[0] * e, c.getY(k) * m[1] * e, c.getZ(k) * m[2] * e); }
+      c.needsUpdate = true; });
+  }
   /* Own plants: one texture drawn here (blades, twigs, leaves, fronds), one mesh per 130 m. Sources name the kinds of the Aures' southern slope (esparto grass, white wormwood, Phoenician juniper) and of its oases (oleander, tamarisk, fruit trees), not their places at Ghoufi: number and places are an assumption (on the canyon's floor their density follows the satellite: GREEN). */
   let FT = null; const FW = 512;
   const FL = { alfa: [0, 0, 128, 128], alfa2: [128, 0, 128, 128], armoise: [256, 0, 128, 128], sec: [384, 0, 128, 128], laurier: [0, 128, 128, 128], tamaris: [128, 128, 128, 128], fruit: [256, 128, 128, 128], genevrier: [384, 128, 128, 128], palme: [0, 256, 512, 96], seche: [0, 352, 512, 64], tronc: [0, 416, 256, 96] };
@@ -1198,6 +1222,7 @@
     const G0 = ctx.out.ground.children[0], SK = skin(ctx, placed), nSt = stones(ctx, SK); rims(SK); vergeMat(ctx); FLORA.CH = new Map(); FOOT = []; const nPl = plants(ctx), nTr = oasis(), nEd = edges(ctx);
     if (G0) rockMat(G0.material, false);
     Object.assign(ctx.out.ghoufi, { stones: nSt, plants: nPl, palms: nTr[0], fruit: nTr[1], thickets: nTr[2], rock: rockMeshes(ctx, SK, rockMat(World.api.pkGroundMat(), true)), flora: floraMeshes(ctx), edge: nEd, village: Object.assign(nVas, vasMeshes(ctx)) });
+    if (G0) krajAll(ctx, G0.material);
     // the dearest pixels last, behind all that already stands in front of them (depth test): the verges, then the ground;
     // the village, the canyon's floor and the plants, mostly hidden behind the near slope, after it
     if (G0) ctx.root.traverse((o) => { if (!o.isMesh || Array.isArray(o.material) || o.material.transparent) return; const k = String(o.material.customProgramCacheKey()); if (/^(pkGround2-ghoufi(-s)?|ghoufi-rob)-(lo|hi)$/.test(k)) wideAttr(o.geometry); if (/^(skala|vas|struga|rastje|kamni)$/.test(o.name) || k === 'ghoufi-rob-lo') weld(o.geometry); if (o.material === G0.material) o.renderOrder = 3; else if (k === 'ghoufi-rob-lo') o.renderOrder = 2; else if (o.name === 'vas') o.renderOrder = 4; else if (o.name === 'struga') o.renderOrder = 5; else if (o.name === 'rastje') o.renderOrder = 6; });
