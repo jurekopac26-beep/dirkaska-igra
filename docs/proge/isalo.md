@@ -142,6 +142,7 @@ Odprta cesta RN7 na jugu Madagaskarja ob narodnem parku Isalo: s travnate planot
 
   - **Klici in oglišča** (10 mest med 240 in 2100 m, največ, `main` → krog 8): NIZKA 118 → 104 klicev in 610 → 417 tisoč; VISOKA 137 → 128 in 693 → 604 tisoč (krog 7 na 300 m 1076 tisoč).
   - **Enako kot prej (izmerjeno):** odtisa `tools/isalo/meri.mjs` sta ista (vse `a1ed546d`, fizika `0a4c012a`), drevesa in število šopov tudi.
+  - **Stabilen odtis sveta** (popravek po pregledu): število šopov in bilk se po risanju vsakega kosa obnovi, zato `world.test` vsakič prešteje isti svet (3 zagoni: 88.328 primerkov, `15912293`). Proti `main` `091b87a` (2 × 2 izmenična zagona NIZKA, 1 × 2 VISOKA; 300, 1100, 1870, 2330 m): NIZKA −3, −11, −10, −1 % in −1, −9, −5, −1 %; VISOKA −2, −2, −4, +1 %.
   - **Noč** (300 in 1870 m, samo pogled, brez merjenja časa): brez novih napak.
   - **Nepreverjeno:** pravi telefon in srednja stopnja (uporablja nastavitve višje).
   - **Golden:** potreben je `tests/golden/proge/isalo.json`, ni pognan ne osvežen.

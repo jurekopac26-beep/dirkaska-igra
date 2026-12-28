@@ -468,7 +468,8 @@
     const GLOD = LOD.tier === 0 ? { near: 0.85, far: 0.25, bl: [5, 4, 3], d0: 5, d1: 100 } : { near: 0.8, far: 0.25, bl: [6, 4, 3], d0: 5, d1: 110 }, grass = [];
     const grassLod = (im) => { const all = im.count, R = im.geometry.boundingSphere.radius, C = im.position;
       im.onBeforeRender = (rr, sc, cam) => { const e = cam.matrixWorld.elements, d = Math.max(0, Math.hypot(e[12] - C.x, e[14] - C.z) - R), f = clamp((d - GLOD.d0) / (GLOD.d1 - GLOD.d0), 0, 1);
-        im.count = Math.max(1, Math.ceil(all * lerp(GLOD.near, GLOD.far, f))); im.geometry.setDrawRange(0, 3 * GLOD.bl[f <= 0 ? 0 : f < 0.35 ? 1 : 2]); }; };
+        im.count = Math.max(1, Math.ceil(all * lerp(GLOD.near, GLOD.far, f))); im.geometry.setDrawRange(0, 3 * GLOD.bl[f <= 0 ? 0 : f < 0.35 ? 1 : 2]); };
+      im.onAfterRender = () => { im.count = all; im.geometry.setDrawRange(0, Infinity); }; };   // (whole again after it is drawn: who counts the world, counts the same one every time)
     const TK = [0, 1, 2, 3, 4, 5].map(k => new IChunks(isTreeGeo(k), k === 2 ? gsMat : tMat, k === 2 ? 64 : 256));
     const ggC = (x, z, k) => tlaC(x, z, 0).map((v, q) => v * TEXM[q] * k);   // (the ground's own colour as drawn at (x, z): the grass is what gives the ground its colour)
     let nTrees = 0;
