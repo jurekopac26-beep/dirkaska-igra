@@ -202,6 +202,12 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   // the tufts, cushions and stones by the road are no ground for a wheel (js/vzmetenje.js); the see-through patches of bare soil lie on it and stay
   let sopi = 0, sopTla = 0, zaplat = 0; out.root.traverse(m => { if (!m.isMesh || m.name !== 'rob' || !m.userData.rob) return; if (m.material.transparent) { if (!m.userData.noVz) zaplat++; } else if (m.userData.noVz) sopi++; else sopTla++; });
   check('the roadside\'s tufts and stones are no ground: a wheel off the road does not climb them (noVz)', sopi > 10 && sopTla === 0 && zaplat > 0, `${sopi} meshes left out, ${sopTla} still ground, ${zaplat} of soil kept`);
+  // the scrub of the slopes (the eighth round): no ground for a wheel, and no crown over the asphalt or the shoulder of any leg
+  let grm = 0, jeTla = 0, blizu = 1e9; const M4 = new ctx.THREE.Matrix4(), hw = T.w; out.root.traverse(m => { if (m.name !== 'grmovje') return; if (!m.userData.noVz) jeTla++;
+    for (let k = 0; k < m.count; k++) { m.getMatrixAt(k, M4); const e = M4.elements, x = e[12] + (m.position ? m.position.x : 0), z = e[14] + (m.position ? m.position.z : 0); grm++; let d = 1e9; for (let i = 0; i < T.px.length; i++) d = Math.min(d, Math.hypot(T.px[i] - x, T.pz[i] - z)); blizu = Math.min(blizu, d - hw - 0.55 * Math.hypot(e[0], e[2])); } });
+  check('the scrub of the slopes: hundreds of bushes, none of them ground for a wheel (noVz), none with its crown over the road or its first half metre', grm > 500 && jeTla === 0 && blizu > 0.5, `${grm} bushes, ${jeTla} still ground, the nearest crown ${blizu.toFixed(1)} m off the asphalt`);
+  // the verge by the retaining walls: no strip in the coping's stone colour
+  check('the verge by a retaining wall is dry grass right up to the parapet (a bone-white strip before)', out.stats.trata > 500, `${out.stats.trata} corners`);
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
