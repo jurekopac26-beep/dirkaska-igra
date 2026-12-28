@@ -170,3 +170,14 @@ Klici risanja / tisoč oglišč (vsi prehodi), `main` → zdaj:
 | 3606 m | 187/739 → 189/514 | 187/732 → 189/507 | 141/571 → 149/409 | 141/564 → 149/402 | 142/552 → 129/448 | 142/545 → 129/441 |
 
 Potek, širina, višine in ograje so nespremenjeni.
+
+**Brez nizkih brežin** (28. 12. 2026). Pri 2000 m levo je bila čez odprto travo vidna temna nazobčana črta: čelo le 0,3 do 2 m visoke zaraščene brežine. Brežina, ki v okolici 8 m nikjer ni visoka vsaj 2,6 m, se zdaj ne postavi (meja je **ocena** po slikah). Brežin je 2,7 km namesto 3,1 km. Rastje, skale in svetišča ob odstranjenih delih so ponekod drugače postavljeni, živali je 18 namesto 20 (dve čaplji manj). Potek, širina, višine in ograje so nespremenjeni.
+
+Hitrost proti `main` (7e7b1196a), VISOKA, 844×390, stoječ avto, programsko risanje, naenkrat riše ena igra, mediana 17 izmeničnih parov:
+
+| Grafika | 2000 m suho | 2000 m dež | 3000 m suho | 3000 m dež |
+|---|---|---|---|---|
+| Visoko | −15,9 % | −15,2 % | −4,5 % | −1,8 % |
+| Normalno | −17,6 % | −13,1 % | +0,2 % | +1,9 % |
+| Visoko, cenejše sence | −18,7 % | −19,3 % | −4,0 % | −1,1 % |
+| Normalno, cenejše sence | −19,4 % | −21,7 % | +4,0 % | +1,8 % |
