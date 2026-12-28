@@ -755,7 +755,8 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, 1.0 - lo.a + ( md.r - 0.35 ) 
 		${own ? (few ? 'if ( con > 0.0 ) ' : '') + '{ float jF = bgS.x / 5.0, jN = floor( jF ), jD = abs( fract( jF ) - 0.5 ); col = mix( col, vec3( 0.405, 0.41, 0.395 ) * ( 0.9 + 0.2 * fract( sin( jN * 12.9898 ) * 43758.5453 ) ) * ( 0.72 + 0.56 * md.a ) * ( 0.8 + 0.4 * a.a ) * ( 0.86 + 0.28 * a.r ) * ( 1.0 - 0.5 * smoothstep( 0.482, 0.492, jD ) ), con ); bgE *= 1.0 - con; bgR *= 1.0 - con; } diffuseColor.rgb = diffuse * mix( col, c, sn );' : 'diffuseColor.rgb = mix( diffuse * mix( col, c, sn ), diffuseColor.rgb, pkSc ); bgR *= 1.0 - pkSc; pkE = mix( bgE, pkE, max( pkSc, sn ) );'}
 	}`;
   function tlaMat(m, own) {
-    const key = m.customProgramCacheKey(), prev = m.onBeforeCompile, t = tlaMap(), few = tlaLow(), w = WI, sun = 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask()';
+    const key = m.customProgramCacheKey(), prev = /^sled/.test(key) ? null : m.onBeforeCompile, t = tlaMap(), few = tlaLow(), w = WI, sun = 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask()';
+    // (js/world-sled.js, the verge where no barrier stands: its filled shape, slope and colours come with the vertices and stay; its own grit would only be painted over by the picture below)
     m.onBeforeCompile = (sh, r) => {
       if (prev) prev.call(m, sh, r); sh.uniforms.bgT = { value: t }; sh.uniforms.bgW = w;
       if (own) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float bgD0;\nattribute vec3 bgS0;\nvarying float bgD;\nvarying vec3 bgS;\nvarying vec3 bgP;\nvarying vec3 bgN;')
