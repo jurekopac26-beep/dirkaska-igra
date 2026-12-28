@@ -722,7 +722,7 @@
         for (let o = Math.max(bar + 1, f - 14) - 3; o <= f + 3; o++) tzTlakG.add(Math.floor((T.px[i] + T.nx[i] * o * side) / 2) + ',' + Math.floor((T.pz[i] + T.nz[i] * o * side) / 2)); } }
     return tzTlakG.has(Math.floor(x / 2) + ',' + Math.floor(z / 2)); };
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
-    tuzla: { ban: TZ_BAN, at: TZ_AT, nums: 14, numC: ['#c8102e', '#fff', '#fff'], shirts: TZ_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.1, 1.02, 0.84], gravel: false, noVid: true,
+    tuzla: { tablaZad: true, ban: TZ_BAN, at: TZ_AT, nums: 14, numC: ['#c8102e', '#fff', '#fff'], shirts: TZ_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.1, 1.02, 0.84], gravel: false, noVid: true,
       pitBox: [-260, 90, -1], mow: 0.7, zaplate: 1, tlak: tzTlak,   // (zaplate: 1: the user's choice on #1627, the patches on the grass smaller and soft-edged, no tufts or cushions: js/world-chase-bt6.js, -bt45.js, -bt85.js)   // (the pit building on the left of the main straight, its garages from the pit entry's end to Turn 1's brakes; fainter mowing stripes; no farms on the circuit's hills)
       // (lotOk: none of the builder's own car lots on the right at 3,460-3,940 m, where OSM has no car park; the three real ones: tzPark)
       woods: TZ_WOODS, extra: tzExtra, build: tzKeep, ground: tzGround, lotOk: (x, z) => !(x > 16 && x < 176 && z > -880 && z < -480), lane: true, fl: { tr: TR }, ck: 2, tableEnkrat: true,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
