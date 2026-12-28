@@ -164,12 +164,12 @@
   const L = API.rbLook || {};
   if (L.lusail) chain(L.lusail, (ctx) => { try {   // (its patches with a soft edge, no pentagons on the plain; the same corners and random draws)
     const F = BT.fadeSoil && ctx.root ? BT.fadeSoil(ctx.root, 512) : null; soil = F ? (scen, gH, gx, gz, rr, col, R, lift) => F.add(gH, gx, gz, rr, col, R, lift, 5) : soilK(5);
-    lusail(ctx); if (F) F.done(); } catch (e) { console.error('chase-bt45 (lusail):', e); } });
+    lusail(ctx); if (F) F.done(); } catch (e) { console.error('chase-bt45 (lusail):', e); } finally { soil = soil7; } });   // (soil back as it was: this one holds the whole world it was made in)
   /* Tuzla's look says zaplate: 1 (the user's choice on #1627: »zaplate 1 (manjše, brez kupčkov)«): its patches seven tenths the size and
      with the sixth group's soft edge (fadeSoil: the same random draws as soil), its tufts not drawn (their one draw still taken), so
      every place stays where it was. Lusail and a Tuzla without the flag: as before */
   if (L.tuzla) chain(L.tuzla, (ctx) => { const tla = L.tuzla.zaplate === 1 && BT.fadeSoil && ctx.root ? BT.fadeSoil(ctx.root) : null;
     try { soil = tla ? (scen, gH, gx, gz, rr, col, R, lift) => { if (L.tuzla.tlak && L.tuzla.tlak(gx, gz)) for (let q = 0; q < 8; q++) R(); else tla.add(gH, gx, gz, rr * 0.7, col, R, lift); } : soilK(5);   // (none on the paving before a stand: its eight draws still taken)
       if (tla) tuft = (g, x, y, z, w, h, col, R) => { R(); };
-      tuzla(ctx); if (tla) tla.done(); } catch (e) { console.error('chase-bt45 (tuzla):', e); } finally { tuft = tuft0; } });
+      tuzla(ctx); if (tla) tla.done(); } catch (e) { console.error('chase-bt45 (tuzla):', e); } finally { tuft = tuft0; soil = soil7; } });
 })();
