@@ -158,11 +158,11 @@
    "instances": 5549,
    "props": 51,
    "crowd": 38,
-   "world": "1d2d6f0d",
+   "world": "829e597d",
    "propsHash": "f08c4af7",
    "floor": "1c399604/6440",
    "groups": {
-    "-:MeshLambertMaterial": "c40bb504",
+    "-:MeshLambertMaterial": "2906b0f5",
     "osmFences:MeshLambertMaterial": "4a81e2f5",
     "quezaltepeque service roads:MeshLambertMaterial": "13cb90e3",
     "quezaltepeque dirt tracks:MeshLambertMaterial": "b07c2444",
