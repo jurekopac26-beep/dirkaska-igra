@@ -189,17 +189,27 @@ Hiše, drevesa in ograja so stali na enako svetlih tleh brez stika, rob asfalta 
 
 ### Meritve (27. 12. 2026)
 
-Programsko risanje v brskalniku, ne telefon. NIZKA, 480 × 270, avto stoji, različici izmenično v istem brskalniku, mediana 32 slik na mesto:
+Programsko risanje v brskalniku, ne telefon. NIZKA, 480 × 270, avto stoji, štiri različice izmenično v istem brskalniku, mediana 88 slik na mesto (28. 12. 2026):
 
-| Mesto (m od starta) | Prej | Potem | Klici prej/potem | Oglišča prej/potem |
-|---|---|---|---|---|
-| 450 | 137,5 ms | 137,6 ms | 77 / 78 | 404 / 413 tisoč |
-| 778 | 131,0 ms | 131,9 ms | 68 / 67 | 342 / 349 tisoč |
-| 1050 | 133,4 ms | 133,1 ms | 74 / 74 | 305 / 315 tisoč |
-| 2700 | 113,1 ms | 111,9 ms | 62 / 62 | 177 / 176 tisoč |
+| Mesto (m od starta) | `main` | Pred krogom 3 | Krog 3 | Po pocenitvi | Proti `main` |
+|---|---|---|---|---|---|
+| 450 | 54,8 ms | 72,5 ms | 74,8 ms | 54,2 ms | −1 % |
+| 778 | 48,0 ms | 62,5 ms | 64,4 ms | 48,3 ms | +1 % |
+| 1050 | 46,2 ms | 67,9 ms | 69,7 ms | 50,3 ms | +9 % |
+| 2700 | 42,4 ms | 49,1 ms | 50,5 ms | 36,6 ms | −14 % |
 
-`perf.test.mjs` (NIZKA, 844 × 390): klici 106 (133) prej in potem, oglišča 254 tisoč (439) prej in 260 tisoč (447) potem. Cel svet proge: 407 kosov, 804.693 oglišč (prej 794.589).
+Prvotna tabela kroga 3 (27. 12., okoli 131 do 137 ms, »brez razlike«) je bila napačna: strani v ozadju sta ves čas risali in razliko zabrisali. V resnici je bil krog 3 za 3 % počasnejši od stanja pred njim, vse skupaj pa do 51 % počasnejše od `main`.
+
+### Pocenitev na NIZKI (28. 12. 2026)
+
+Samo najnižja raven podrobnosti; na visoki so mreže, slike in senčilniki nespremenjeni.
+
+- **Tla**: svoj senčilnik (`ejTlaMatN`): velike lise in prah se izračunajo enkrat ob gradnji, zrno se bere enkrat na točko, parcele in senca samo tam, kjer so.
+- **Slike proge**: navadno filtriranje (brez anizotropije, ena raven pomanjšave).
+- **Hiše**: kosi po 96 m namesto 256 m, da se nevidne ne rišejo; hiše s središčem nad 24 m od ceste imajo ravno streho v višini zidca in nimajo dvorišča.
+
+`perf.test.mjs` (NIZKA, 844 × 390): klici 106 (133) prej in potem, oglišča 254 tisoč (439) prej in 260 tisoč (447) potem; po pocenitvi 107 klicev (131) in 222 tisoč oglišč (395). Cel svet proge: 407 kosov, 804.693 oglišč (prej 794.589).
 
 `golden.test.js` se ujema v vseh sedmih primerih. `world.test.mjs` (stara referenca) in `ograje.test.mjs` (43 razlik v skupni `js/data/ograje.js`) sta rdeča enako kot pred tem krogom.
 
-Slike prej in potem (dan, dež) so na veji `slike/eljem-2712`, mapa `eljem/`.
+Slike prej in potem (dan, dež) so na veji `slike/eljem-2712`, mapa `eljem/`; NIZKA pred pocenitvijo in po njej: `eljem/nizka-*.jpg`.
