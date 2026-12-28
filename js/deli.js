@@ -42,7 +42,8 @@ var DELI = (function () {
   // or [[x, wt, yt, cr] ...] crowned across as a loft's sections (a lid that is a skin of its own, SKAKAČ's),
   // front: as far forward as the prototype's fin (16) may reach (the roof ahead of it the sunroof's, the scoop's, the aerials': MIŠKA's),
   // max: the wide wings (12, 16) no wider than this |z| (between a single-seater's wheels, a prototype's sides),
-  // lok: the bow's legs (3, 4) no further out than this |z| (a top that rounds off to its sides before w: their feet on it, not over it) }
+  // lok: the bow's legs (3, 4) no further out than this |z| (a top that rounds off to its sides before w: their feet on it, not over it),
+  // legs: a wing's legs no further in than this |z| (a top in two halves, a prototype's pontoon tails: 16 on two legs then, no fin in the middle) }
   function krilo(K, n, m, M) {
     const P = K.paint, X0 = m.x, W = m.w, k = m.s || 1, kz = W / 0.565, X = (a) => X0 + a * k, Yo = (b) => Y0 + b * k;   // (k: sizes along and up, kz: across)
     const TOP = m.top, at = (q, z) => q.length > 2 ? q[2] + q[3] * Math.min(1, Math.max(0, (q[1] - Math.abs(z || 0)) / (q[1] * 0.62))) : q[1];   // ([x, wt, yt, cr]: crowned across as a loft's section)
@@ -60,6 +61,7 @@ var DELI = (function () {
     const scaleAbout = (f, k) => { const c = f.reduce((a, q) => [a[0] + q[0] / f.length, a[1] + q[1] / f.length], [0, 0]); return f.map(q => [c[0] + (q[0] - c[0]) * k, c[1] + (q[1] - c[1]) * k]); };
     const weave = (col) => col === CF ? (k, e) => (e % 2 ? CF : CF2) : col;   // (carbon: its facets in two shades, the weave catching the light)
     // the wing across: rings at its span's ends (tips tapered: tip, tipK); arch: its middle raised in a bow (nR rings)
+    const ZL = (z) => Math.max(m.legs || 0, z);   // (the legs' |z|)
     const wing = (f, span, col, o) => { o = o || {}; const tip = o.tip || 0, zs = o.arch ? Array.from({ length: 7 }, (_, i) => -span + span * i / 3) : tip ? [-span - tip, -span, span, span + tip] : [-span, span];
       const rings = zs.map(z => (Math.abs(z) > span + 1e-6 ? scaleAbout(f, o.tipK || 0.8) : f).map(q => [q[0], q[1] + (o.arch ? o.arch * (1 - (z / span) ** 2) : 0), z]));
       K.skin(rings, weave(col), col, col); };
@@ -93,7 +95,7 @@ var DELI = (function () {
       case 5: case 6: {   // kratko krilo (nastavljivo: black, with endplates, the angle's holes and a gurney)
         const adj = n === 6, col = adj ? DK : P, span = (adj ? 0.43 : 0.4) * kz, f = foil(X(0.07), Yo(0.1), 0.2 * k, adj ? 9 : 6, 0.026 * k);
         wing(f, span, col, adj ? {} : { tip: 0.03 * kz, tipK: 0.7 });
-        for (const sd of [-1, 1]) pylon(sd * 0.25 * kz, XF(0.22), X(0.07), X(0.05), X(-0.07), f, adj ? AL2 : DK);
+        for (const sd of [-1, 1]) pylon(sd * ZL(0.25 * kz), XF(0.22), X(0.07), X(0.05), X(-0.07), f, adj ? AL2 : DK);
         if (adj) { gurney(f, span, RED);
           for (const sd of [-1, 1]) { plate([[X(0.09), Yo(0.055)], [X(-0.16), Yo(0.075)], [X(-0.16), Yo(0.17)], [X(0.07), Yo(0.14)]], sd * (span + 0.006 * k), DK, 0.008 * k);
             for (let i = 0; i < 4; i++) K.rect(X(-0.02 - i * 0.03), Yo(0.155 - i * 0.004), sd * (span + 0.0105 * k), 0.012 * k, 0.012 * k, AL, { dir: side(sd) }); } }
@@ -109,7 +111,7 @@ var DELI = (function () {
         const gt = n !== 9, wide = n === 12, span = wide ? Math.min(W + 0.135 * kz, m.max || 9) : W, c = (gt ? 0.29 : 0.24) * k, h = (gt ? (wide ? 0.21 : 0.19) : 0.14) * k, f = foil(X(0.11), Y0 + h, c, gt ? 9 : 7, 0.03 * k);
         wing(f, span, CF);
         if (gt) gurney(f, span, wide ? RED : CF);
-        const zp = (wide ? 0.3 : 0.28) * kz;   // (the pylons clear of KOLIBRI's aerial, z 0.36)
+        const zp = ZL((wide ? 0.3 : 0.28) * kz);   // (the pylons clear of KOLIBRI's aerial, z 0.36)
         for (const sd of [-1, 1]) { pylon(sd * zp, XF(0.28), X(0.1), X(0.1), X(gt ? -0.1 : -0.07), f, gt ? AL : CF2, 0.016 * k);
           const e0 = f[0][0] + 0.03 * k, e1 = f[4][0] - 0.035 * k, lo = (gt ? 0.1 : 0.06) * k;
           plate(gt ? [[e0, f[0][1] - lo], [e1 + 0.02 * k, f[4][1] - lo - 0.03 * k], [e1, f[4][1] + 0.06 * k], [e0 - 0.02 * k, f[0][1] + 0.05 * k]]
@@ -119,7 +121,7 @@ var DELI = (function () {
       case 11: {   // GT, labodji vrat: the wing hung from swan necks over it
         const span = W, f = foil(X(0.11), Yo(0.16), 0.29 * k, 9, 0.03 * k), top = f[2][1];
         wing(f, span, CF); gurney(f, span, CF);
-        for (const sd of [-1, 1]) { const z = sd * 0.27 * kz, dn = X(0.32) - XF(0.32), ya = RY(X(0.32) - dn, z), yb = RY(X(0.2) - dn, z), th = 0.014 * k;   // (dn: the necks' feet back behind a lid's lip)
+        for (const sd of [-1, 1]) { const z = sd * ZL(0.27 * kz), dn = X(0.32) - XF(0.32), ya = RY(X(0.32) - dn, z), yb = RY(X(0.2) - dn, z), th = 0.014 * k;   // (dn: the necks' feet back behind a lid's lip)
           K.endplate(chamf([[X(0.32) - dn, ya - 0.006 * k], [X(0.2) - dn, yb - 0.006 * k], [X(0.115), top + 0.085 * k], [X(0.17), top + 0.11 * k]], 0.01 * k), z, th, AL);   // (the neck rising in front of the wing)
           const p1 = [X(0.145), top + 0.095 * k], p2 = [f[2][0] - 0.02 * k, top - 0.004 * k], dx = p2[0] - p1[0], dy = p2[1] - p1[1], l = Math.hypot(dx, dy), nx = -dy / l * 0.019 * k, ny = dx / l * 0.019 * k;
           K.endplate([[p1[0] + nx, p1[1] + ny], [p2[0] + nx, p2[1] + ny], [p2[0] - nx, p2[1] - ny], [p1[0] - nx, p1[1] - ny]], z, th, AL);   // (its hook down onto the wing's top)
@@ -133,10 +135,10 @@ var DELI = (function () {
         const f = foil(X(0.1), Y0 + h, (n >= 15 ? 0.27 : 0.23) * k, 7, 0.028 * k), te = f[4];
         const g2 = foil(te[0] + 0.035 * k, te[1] + 0.028 * k, (n >= 15 ? 0.14 : 0.12) * k, n === 13 ? 24 : n === 14 ? 34 : 30, 0.02 * k), te2 = g2[4];
         wing(f, span, col); wing(g2, span, col);
-        if (proto) { const xf = m.front != null ? Math.min(XF(0.635), m.front) : XF(0.635);   // (a fin along the roof's middle carries it; front: as far forward as it may reach)
+        if (proto && !m.legs) { const xf = m.front != null ? Math.min(XF(0.635), m.front) : XF(0.635);   // (a fin along the roof's middle carries it; front: as far forward as it may reach)
           K.endplate([[xf, RY(xf, 0) - 0.004], [X(0.04), RY(X(0.04), 0) - 0.004], [X(-0.06), lowerAt(f, X(-0.06)) + 0.006 * k], [X(0.095), lowerAt(f, X(0.095)) + 0.006 * k]], 0, 0.014 * k, P);
           K.box(XF(0.24) - 0.06 * k, RY(XF(0.24) - 0.06 * k, 0) - 0.004 * k, 0, 0.12 * k, 0.014 * k, 0.05 * k, 0, DK); }
-        else for (const sd of [-1, 1]) pylon(sd * 0.28 * kz, XF(0.28), X(0.1), X(0.09), X(-0.08), f, n === 13 ? DK : AL, 0.016 * k);
+        else for (const sd of [-1, 1]) pylon(sd * ZL(0.28 * kz), XF(0.28), X(0.1), X(0.09), X(-0.08), f, n === 13 ? DK : AL, 0.016 * k);
         const epCol = n === 13 ? P : n === 14 ? RED : CF;
         for (const sd of [-1, 1]) { const z = sd * (span + 0.007 * k), e0 = f[0][0] + 0.03 * k, e1 = te2[0] - 0.025 * k, lo = (n >= 15 ? 0.17 : 0.09) * k, hi = (n >= 15 ? 0.08 : 0.04) * k;
           plate(n >= 15 ? [[e0 + 0.06 * k, f[0][1] - lo], [e1, te2[1] - lo - 0.12 * k], [e1, te2[1] + hi], [e0 - 0.04 * k, f[0][1] + 0.05 * k]]
