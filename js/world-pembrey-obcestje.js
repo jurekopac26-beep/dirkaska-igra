@@ -588,4 +588,5 @@
     st.wayM = Math.round(st.wayM);
     return st;
   }
+  A.sync.push(() => { GROUND = null; LSEGS = []; ENDS = []; WROWS = []; });   // (GROUND holds the whole world it was made in: not through the other tracks)
 })();

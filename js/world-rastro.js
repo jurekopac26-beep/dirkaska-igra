@@ -405,7 +405,7 @@
     const cTex = (() => { const S = 64, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), im = x.createImageData(S, S), R = rng(2898);
       for (let o = 0; o < im.data.length; o += 4) { const v = 236 + Math.floor(R() * 19); im.data[o] = im.data[o + 1] = im.data[o + 2] = v; im.data[o + 3] = 255; }
       x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; out.ownTex.push(t); return t; })();
-    const cMat = new THREE.MeshLambertMaterial({ map: cTex, vertexColors: true }), iConc = T.idx(sStart + 2898), concC = [0.5, 0.5, 0.485]; out.betonDo = 2898;
+    const cMat = new THREE.MeshLambertMaterial({ map: cTex, vertexColors: true }), iConc = T.idx(sStart + 2898), concC = [0.5, 0.5, 0.485]; out.betonDo = 2898; cMat.userData.wear = cMat.userData.beton = true;   // (wear: the rain darkens it and lies on it as on the asphalt; beton: js/render-cesta.js)
     // at night the road past the headlights' beam a little lighter (the user's decision rastro-noc, 27. 12. 2026): a glow of the road's own colour, so its wear, lines and
     // joints stay; on with the time of day (out.nightK, Render's litWindows: 0 by day). The beam is Render's and stays as it is; the wet road is darker, so it gains less
     const uNoc = { value: 0 }; out.nightK = (k) => { uNoc.value = RR_NOC * k; };
