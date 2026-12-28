@@ -290,3 +290,64 @@ Nov vir za barve: **Sentinel-2 L2A**, mediana 13 jasnih avgustovskih posnetkov i
 | 1.660 m | 183 → 176 | −4,0 % | 186 → 181 | −2,9 % | 186 → 202 | 619 → 551 |
 
 **Za skupne datoteke:** nič novega.
+
+## Popis razlik, sedmi krog: deset najšibkejših mest (28. 12. 2026)
+
+Pregledan je cel krog na 70 m s kamere za avtom. Novih virov ni; popravljeno je, kar je kazalo na računalniško sliko. Pri 700 m ni nič dodano.
+
+| Mesto | Prej (šesti krog) | Zdaj |
+| --- | --- | --- |
+| 1. Dvorišče (0, 140, 210, 420, 1.610 m) | ista slika tal v mreži na 2 m | slika od daleč preide v svojo povprečno barvo, mreže ni |
+| 2. Rob starega asfalta (280, 630, 1.050, 1.470 m) | enakomeren oranžen trak | siv rob, zemlja je nanesena le tu in tam |
+| 3. Asfalt ob ciljni ravnini (1.400 m) | oranžni madeži | bleda sled prahu |
+| 4. Tla v zadnjem ovinku (1.470–1.610 m) | skoraj bela, lisasta | siv prod, temnejši od betona |
+| 5. Obris ploščadi (1.470, 1.610 m) | oster oranžen obris | obris brez barvne črte; potek je isti (OSM) |
+| 6. Gole krpe v travi (420–910 m) | enako velike, enakomerno raztresene | manj jih je, različno velike in dolge, na golem dvorišču jih ni |
+| 7. Izletne cone (490, 540, 910 m) | enakomerni valovi od grabelj | raven prod |
+| 8. Pasovi na starem asfaltu (280, 1.660 m) | svetli pravokotniki | manjša razlika med pasovi |
+| 9. Daljnovodi (700–1.050 m) | debele črne črte | tanjše, sive |
+| 10. Servis ob ograji (630 m) | enobarvno vlečno vozilo in bel avto | odstranjena, vira zanju ni |
+
+Tla so povsod tudi manj oranžna, tudi na NIZKI.
+
+**Domneve:** barva proda in delež zemlje na robu asfalta nista izmerjena, izbrana sta po videzu; žice so narisane tanjše, da se od blizu ne vidijo kot trakovi, njihov pravi premer ni znan.
+
+**Čas slike.** Največ NIZKA +8,3 % (700 m, dež), SREDNJA +5,4 % (700 m, dež), VISOKA +7,4 % (700 m, dež). Programsko risanje, 844 × 390, stoječ avto brez tekmecev, kamera za avtom, proti `main` `35b6786d4`: šest izmeničnih zagonov (NIZKA po 9, SREDNJA po 7, VISOKA po 5 sličic), mediana, vse na končni kodi. Na pravi grafični kartici ni izmerjeno.
+
+| Mesto | NIZKA suho: `main` → zdaj (ms) | Razlika | NIZKA dež: `main` → zdaj (ms) | Razlika | Klici (suho) | Oglišča (tisoč, suho) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 60 m | 165 → 146 | −11,8 % | 169 → 152 | −10,5 % | 130 → 143 | 451 → 470 |
+| 300 m | 150 → 141 | −6,3 % | 151 → 143 | −5,3 % | 116 → 120 | 446 → 392 |
+| 550 m | 120 → 123 | +2,1 % | 122 → 127 | +3,5 % | 119 → 118 | 340 → 304 |
+| 700 m | 117 → 126 | +7,8 % | 120 → 130 | +8,3 % | 97 → 102 | 324 → 326 |
+| 1.000 m | 121 → 122 | +0,4 % | 123 → 125 | +1,2 % | 139 → 138 | 429 → 414 |
+| 1.120 m | 141 → 141 | 0,0 % | 144 → 144 | −0,2 % | 109 → 135 | 323 → 384 |
+| 1.400 m | 160 → 148 | −7,9 % | 162 → 152 | −6,1 % | 134 → 160 | 425 → 466 |
+| 1.660 m | 146 → 140 | −3,8 % | 148 → 141 | −4,7 % | 155 → 164 | 546 → 542 |
+
+| Mesto | SREDNJA suho: `main` → zdaj (ms) | Razlika | SREDNJA dež: `main` → zdaj (ms) | Razlika | Klici (suho) | Oglišča (tisoč, suho) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 60 m | 168 → 160 | −4,7 % | 171 → 160 | −6,6 % | 135 → 182 | 484 → 483 |
+| 300 m | 155 → 144 | −7,4 % | 154 → 146 | −5,6 % | 124 → 151 | 475 → 402 |
+| 550 m | 125 → 126 | +0,4 % | 127 → 129 | +2,0 % | 122 → 136 | 363 → 328 |
+| 700 m | 124 → 129 | +4,2 % | 126 → 133 | +5,4 % | 116 → 132 | 351 → 341 |
+| 1.000 m | 124 → 124 | +0,2 % | 127 → 128 | +0,9 % | 144 → 161 | 451 → 412 |
+| 1.120 m | 145 → 145 | −0,4 % | 148 → 147 | −0,7 % | 118 → 151 | 362 → 377 |
+| 1.400 m | 166 → 157 | −5,5 % | 165 → 159 | −3,5 % | 139 → 201 | 428 → 489 |
+| 1.660 m | 148 → 147 | −0,8 % | 148 → 148 | −0,1 % | 156 → 202 | 545 → 546 |
+
+| Mesto | VISOKA suho: `main` → zdaj (ms) | Razlika | VISOKA dež: `main` → zdaj (ms) | Razlika | Klici (suho) | Oglišča (tisoč, suho) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 60 m | 211 → 187 | −11,3 % | 209 → 192 | −8,1 % | 174 → 174 | 543 → 470 |
+| 300 m | 185 → 178 | −3,8 % | 189 → 185 | −2,3 % | 145 → 148 | 492 → 396 |
+| 550 m | 157 → 158 | +0,5 % | 159 → 162 | +2,0 % | 142 → 134 | 367 → 295 |
+| 700 m | 155 → 159 | +2,8 % | 156 → 168 | +7,4 % | 126 → 132 | 368 → 330 |
+| 1.000 m | 157 → 159 | +1,3 % | 161 → 164 | +1,9 % | 170 → 167 | 496 → 419 |
+| 1.120 m | 175 → 178 | +1,4 % | 179 → 182 | +2,0 % | 138 → 161 | 373 → 380 |
+| 1.400 m | 198 → 188 | −4,9 % | 201 → 196 | −2,5 % | 165 → 200 | 504 → 484 |
+| 1.660 m | 183 → 177 | −3,6 % | 187 → 180 | −4,1 % | 186 → 202 | 619 → 548 |
+
+**Za skupne datoteke** (na tej veji niso spremenjene):
+- svetle zaobljene plošče na cesti (420, 1.470 m) riše `roadWear` v `js/world.js`; svetla krpa je premočna in ima preveč gladek rob;
+- gladek siv zid pri 630 m je `SO13.wall` v `js/world-realizem13.js`;
+- hišica sodnikov z oranžno streho (910 m) je v `js/world-rbring.js`, proga jo lahko samo premakne.
