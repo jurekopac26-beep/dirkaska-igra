@@ -211,8 +211,11 @@
   /* A chunk of the forest whose nearest tree stands more than RR_DALEC() metres from the camera draws its crowns with fewer faces. The light
      crown is the full one with edges closed up (a clump's corner moved onto its neighbour, those hidden inside the other clumps first): the same
      vertices and colours, a closed surface still, only another index, so a chunk stays one draw call and no tree moves, goes or comes. The index is
-     there only while the chunk is being drawn; between the draws the mesh is as World's IChunks made it (js/perf-rastro.js, the tests). */
-  const RR_DALEC = () => LOD.tier === 0 ? 110 : 180;   // (farther where the picture is sharper)
+     there only while the camera draws the chunk; between the draws the mesh is as World's IChunks made it (the tests) on NIZKA, whose shadows are
+     copies of their own, and from SREDNJA up it holds the index its shadow is drawn from (three.js calls onBeforeRender for the camera alone):
+     the light crowns, and while the sun stands above 32 degrees without the faces that look up at it, which the shadow pass, drawing the far
+     side of a body, skips anyway (at dusk and at dawn the sun is lower, and they are in: rrSonce) */
+  const RR_DALEC = () => LOD.tier === 0 ? 110 : 140;   // (farther where the picture is sharper)
   function rrLahka(geo, keep) {   // the index of the light crowns, `keep` of the clumps' faces left (a clump: a closed part of 20 faces; the trunk stays whole)
     const I = geo.index.array, A = geo.attributes.position.array, n = A.length / 3, par = Array.from({ length: n }, (_, i) => i), root = (i) => { while (par[i] !== i) i = par[i]; return i; };
     for (let t = 0; t < I.length; t += 3) { par[root(I[t])] = root(I[t + 1]); par[root(I[t + 1])] = root(I[t + 2]); }
@@ -238,6 +241,7 @@
   }
   // the araucaria indexed (the corners its faces share are transformed once; the same faces, the same look), and its far index without the
   // thin limbs (NIZKA alone), which at that distance are narrower than a phone's pixel: the trunk and the tufts of needles stay
+  // (from SREDNJA up the limbs stay too, and only the tufts' undersides go: seen from so far they are hidden)
   function rrArauc(geo) {
     const A = ['position', 'normal', 'color'].map(k => geo.attributes[k]), n = A[0].count, by = new Map(), I = [], keep = [];
     for (let i = 0; i < n; i++) { const key = A.map(a => a.array.slice(i * a.itemSize, (i + 1) * a.itemSize).join()).join('|'); if (!by.has(key)) { const j = by.size; by.set(key, j); keep.push(i); } I.push(by.get(key)); }
@@ -246,13 +250,25 @@
     for (let t = 0; t < I.length; t += 3) { const v = I.slice(t, t + 3), limb = C[v[0] * 3] > C[v[0] * 3 + 1] && v.some(q => Math.hypot(P[q * 3], P[q * 3 + 2]) > 0.04); if (!limb) L.push(...v); }   // (bark away from the trunk)
     out.setIndex(I); out.computeBoundingSphere(); geo.dispose(); return { geo: out, lite: new THREE.BufferAttribute(new Uint16Array(L), 1) };
   }
-  function rrDalec(chunks, root, from, keep, liteI) { const dalec = RR_DALEC();   // the chunks just added to root (its children from `from` on); liteI: the far index, made already
-    const full = chunks.base.index; if (!full) return; const lite = liteI || rrLahka(chunks.base, keep);
+  function rrBrez(geo, I, up) {   // the index I without the faces that look up (up 1) or down (-1), within 30 degrees
+    const P = geo.attributes.position.array, A = I.array, L = [];
+    for (let t = 0; t < A.length; t += 3) { const [a, b, c] = [A[t] * 3, A[t + 1] * 3, A[t + 2] * 3], u = [0, 1, 2].map(k => P[b + k] - P[a + k]), v = [0, 1, 2].map(k => P[c + k] - P[a + k]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      if (n[1] * up < Math.cos(Math.PI / 6) * Math.hypot(...n)) L.push(A[t], A[t + 1], A[t + 2]); }
+    return new THREE.BufferAttribute(new Uint16Array(L), 1);
+  }
+  function rrSonce() {   // the sun of the scene, high or low; ask(scene): looked at when a chunk is drawn, and every chunk's shadow index follows a change
+    const S = { hi: false, all: [], sun: null, ask(sc) { const s = S.sun || (S.sun = sc.children.find(o => o.isDirectionalLight)); if (!s) return;
+      const a = s.position, b = s.target.position, hi = a.y - b.y > 0.625 * Math.hypot(a.x - b.x, a.z - b.z); if (hi === S.hi) return; S.hi = hi; for (const f of S.all) f(hi); } };
+    return S;
+  }
+  // the chunks just added to root (its children from `from` on); far: the far index; low, high: the shadow's under a low and a high sun (none: the full one, NIZKA)
+  function rrDalec(chunks, root, from, far, S, low, high) {
+    const dalec = RR_DALEC(), full = chunks.base.index;
     for (let i = from; i < root.children.length; i++) { const m = root.children[i], g = m.geometry; if (!m.isInstancedMesh || g.index !== full) continue;
       const M = m.instanceMatrix.array; let r = 0; for (let k = 0; k < M.length; k += 16) r = Math.max(r, Math.hypot(M[k + 12], M[k + 14]));
-      m.onBeforeRender = (rd, sc, cam) => { const e = cam.matrixWorld.elements; if (Math.hypot(e[12] - m.position.x, e[14] - m.position.z) - r > dalec) g.index = lite; };
-      m.onAfterRender = () => { g.index = full; }; }
-    return lite.count / full.count;
+      let rest = full; if (low) { g.index = rest = S.hi ? high : low; S.all.push((hi) => { g.index = rest = hi ? high : low; }); }
+      m.onBeforeRender = (rd, sc, cam) => { const e = cam.matrixWorld.elements; g.index = Math.hypot(e[12] - m.position.x, e[14] - m.position.z) - r > dalec ? far : full; };
+      m.onAfterRender = (rd, sc) => { g.index = rest; if (low) S.ask(sc); }; }
   }
   // the knockable roadside posts: white with a black top
   function rrProps(out, spots, prof) {
@@ -900,7 +916,10 @@
         }
       }
     }
-    tk.forEach((t, k) => { const n0 = root.children.length; t.addTo(root, LOD.tier > 0 || (k !== 3 && k !== 5)); if (k < 2) rrDalec(t, root, n0, 0.6); if (LOD.tier === 0 && k === 4) rrDalec(t, root, n0, 0, arL.lite); });   // (NIZKA: the tree ferns and the bamboo, low under the canopy, cast no shadow)
+    const sonce = rrSonce();
+    tk.forEach((t, k) => { const n0 = root.children.length; t.addTo(root, LOD.tier > 0 || (k !== 3 && k !== 5)); const hi = LOD.tier > 0;
+      if (k < 2) { const L = rrLahka(t.base, 0.6); rrDalec(t, root, n0, L, sonce, hi && L, hi && rrBrez(t.base, L, 1)); }
+      if (k === 4) rrDalec(t, root, n0, hi ? rrBrez(t.base, t.base.index, -1) : arL.lite, sonce, hi && t.base.index, hi && rrBrez(t.base, t.base.index, 1)); });   // (NIZKA: the tree ferns and the bamboo, low under the canopy, cast no shadow)
 
     /* ---- the verges and the cliffs: ferns and shrubs right behind the barrier, the red earth and rocks at the foot of the cuts, crags of dark basalt
        (pink sandstone lower down) where the slope rises steep beside the road and out on the escarpment. All three share one random sequence, and one
