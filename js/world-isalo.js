@@ -18,8 +18,8 @@
     Chunks, GB, IChunks, NRC, RB, TAU, atS, atSf, box, clamp, crH, crowdCtx, crowdFinish, crowdRun, cyl, ico, lerp, nrDem, nrDist, nrFarCut,
     nrGround, nrLC, nrLCf, nrLump, nrNear, nrPrep, nrShade, nrTileGeo, nrTileOn, rng, sstep, valueNoise2, vary
   } = API;
-  let T;   // (World's, for the build under way)
-  API.sync.push(() => { ({ T } = API); });
+  let LOD, T;   // (World's, for the build under way)
+  API.sync.push(() => { ({ LOD, T } = API); });
   const QUEEN = [-1700.6, 851.4];   // the Queen of Isalo (the rock's OSM node, natural=rock), 30 m left of the road at 2.0 km
 
   // ---- the trees (unit height 1, instanced): 0 a fan palm (a stout grey trunk, a round head of stiff fan leaves), 1 a small round-crowned
@@ -47,7 +47,7 @@
     } else if (kind === 2) {   // (a clump of the savanna's dry grass: thin blades fanning out from the root, darker at the foot, the tips paler; unit colours, the
       // instance brings the ground's colour at its place; lit from above as the ground, so the clumps run into one cover)
       const ft = [0.66, 0.64, 0.6], up = (x, z) => { const l = Math.hypot(x, 1, z); return [x / l, 1 / l, z / l]; };
-      for (let k = 0; k < 9; k++) {
+      for (const k of [0, 5, 2, 7, 4, 1, 6, 3, 8]) {   // (upright and leaning by turns: the first blades alone are a tuft too, grassLod)
         const a = k * 2.4 + R() * 0.4, lean = k < 4 ? 0.1 + R() * 0.12 : 0.26 + R() * 0.3, hh = (k < 4 ? 0.85 : 0.6) + R() * 0.25, w = 0.056 + R() * 0.02, ca = Math.cos(a), sa = Math.sin(a), rb = 0.03 + R() * 0.09;
         const b0 = [-sa * w + ca * rb, 0, ca * w + sa * rb], b1 = [sa * w + ca * rb, 0, -ca * w + sa * rb], t = [ca * lean, hh, sa * lean], u = 1.12 + R() * 0.3, c = [u * 1.06, u, u * 0.86], n = up(ca * 0.25, sa * 0.25);
         g.triON(b0, b1, t, n, n, n, [0, -9, 0], ft, ft, c);
@@ -460,10 +460,16 @@
     };
     tMat.customProgramCacheKey = () => 'isTreeWind';
     const gsMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });   // (the grass: a blade is one triangle, both its faces lit as the front)
-    gsMat.onBeforeCompile = (sh) => { windSh(sh);
-      sh.fragmentShader = sh.fragmentShader.replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront').replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront'); };
+    gsMat.onBeforeCompile = (sh) => { windSh(sh);   // (the light of the back faces is never used, so it is not worked out either: '#undef' drops it)
+      sh.vertexShader = '#undef DOUBLE_SIDED\n' + sh.vertexShader; sh.fragmentShader = '#undef DOUBLE_SIDED\n' + sh.fragmentShader; };
     gsMat.customProgramCacheKey = () => 'isGrassWind';
-    const TK = [0, 1, 2, 3, 4, 5].map(k => new IChunks(isTreeGeo(k), k === 2 ? gsMat : tMat, 256));
+    // the grass by its distance: its pieces are small, and one farther from the camera draws fewer of its tufts (they are planted in a random order, so
+    // the first ones cover the whole piece) and fewer blades of each; the far ones are less than a pixel wide. Measured: docs/proge/isalo.md, krog 8
+    const GLOD = LOD.tier === 0 ? { near: 0.85, far: 0.25, bl: [5, 4, 3], d0: 5, d1: 100 } : { near: 0.8, far: 0.25, bl: [6, 4, 3], d0: 5, d1: 110 }, grass = [];
+    const grassLod = (im) => { const all = im.count, R = im.geometry.boundingSphere.radius, C = im.position;
+      im.onBeforeRender = (rr, sc, cam) => { const e = cam.matrixWorld.elements, d = Math.max(0, Math.hypot(e[12] - C.x, e[14] - C.z) - R), f = clamp((d - GLOD.d0) / (GLOD.d1 - GLOD.d0), 0, 1);
+        im.count = Math.max(1, Math.ceil(all * lerp(GLOD.near, GLOD.far, f))); im.geometry.setDrawRange(0, 3 * GLOD.bl[f <= 0 ? 0 : f < 0.35 ? 1 : 2]); }; };
+    const TK = [0, 1, 2, 3, 4, 5].map(k => new IChunks(isTreeGeo(k), k === 2 ? gsMat : tMat, k === 2 ? 64 : 256));
     const ggC = (x, z, k) => tlaC(x, z, 0).map((v, q) => v * TEXM[q] * k);   // (the ground's own colour as drawn at (x, z): the grass is what gives the ground its colour)
     let nTrees = 0;
     const NEAR = 60;
@@ -561,7 +567,7 @@
         if (bu && nd > 3) { if (hs < 0.94) { const a = 0.95 + hs * 0.5, u = hq < 0.4 ? 0.09 : 0; col = [(0.24 + u) * a, (0.21 + u * 0.85) * a, (0.18 + u * 0.6) * a]; hgt = 0.2 + hq * 0.2; } else { col = [0.42, 0.45, 0.25]; hgt = 0.26 + hq * 0.2; } wid = hgt * 2.9; nBurn++; }
         if (h1 > pg * bare) { hgt *= 0.4; wid *= 0.4; }   // (grazed to a stub, not left out: left out, the grass' pieces move their middles and one more of them is drawn, +25k vertices)
         const y = nd < 2.6 ? Math.max(T.hy[ni] + lerp(0.62, -0.25, clamp((nd - 1.4) / 1.2, 0, 1)), nrGround(x, z)) : nrGround(x, z);   // (on the bank its crest and outer face: wallRow)
-        TK[2].add(x, y - 0.08 - 0.05 * hgt, z, h1 * 40, wid, hgt, col); nClump++;
+        grass.push([x, y - 0.08 - 0.05 * hgt, z, h1 * 40, wid, hgt, col]); nClump++;
       }
       // the verge between the asphalt and the bank: low, driven-over tufts, single by the asphalt and closing towards the bank (look only, an estimate)
       for (let i = 0; i < N; i += stp) for (const side of [-1, 1]) { const w = T.wAt(i) + 0.9, bar = (side > 0 ? T.br[i] : T.bl[i]) - 0.3, room = bar - w; if (room < 0.5 || kindAt(i)) continue;
@@ -569,7 +575,7 @@
           const hr = crH(i, side, 161 + rep * 3), u = 1 - hr * hr, o = w + room * u, al = (crH(i, side, 162 + rep * 3) - 0.5) * stp * ds, x = T.px[i] + T.nx[i] * side * o + T.tx[i] * al, z = T.pz[i] + T.nz[i] * side * o + T.tz[i] * al;
           if (crH(x, z, 163) > (0.25 + 0.75 * sstep(0.3, 0.75, P.n4(x, z))) * (0.32 + 0.38 * u) * dns || excluded(x, z) || naSR(x, z)) continue;
           const nn = nrNear(x, z); if (nn.i < 0 || Math.abs(nn.lat) > (nn.lat > 0 ? T.br[nn.i] : T.bl[nn.i]) - 0.2 || Math.abs(nn.lat) < T.wAt(nn.i) + 0.7) continue;
-          const hq = crH(x, z, 164), hgt = 0.26 + 0.24 * u + hq * 0.2, c = ggC(x, z, 0.8 + crH(x, z, 165) * 0.5); c[2] *= 0.88; TK[2].add(x, Math.max(T.hy[nn.i] - 0.05, nrGround(x, z) + 0.04) - 0.02, z, hq * 40, hgt * (1.7 + hr), hgt, c); nVerge++;
+          const hq = crH(x, z, 164), hgt = 0.26 + 0.24 * u + hq * 0.2, c = ggC(x, z, 0.8 + crH(x, z, 165) * 0.5); c[2] *= 0.88; grass.push([x, Math.max(T.hy[nn.i] - 0.05, nrGround(x, z) + 0.04) - 0.02, z, hq * 40, hgt * (1.7 + hr), hgt, c]); nVerge++;
         } }
       for (const [x, z] of pachy) { if (nrDist(x, z) < 6) continue; const hq = crH(x, z, 87), hgt = 0.7 + hq * 0.8; plant(3, x, z, hgt, hgt * 0.9, [1, 1, 1]); nPachy++; }
     }
@@ -587,7 +593,8 @@
       if (hgt < 0.26 && !burnt(x, z)) continue;   // (hidden in the tall grass)
       TK[5].add(x, nrGround(x, z) - 0.02, z, crH(x, z, 147) * TAU, wid, hgt, [gc[0] * 0.88, gc[1] * 0.78, gc[2] * 0.74]); nMound++;
     }
-    TK.forEach((t, k) => t.addTo(root, k !== 2));   // (the grass casts no shadow of its own: its foot is dark)
+    for (const g of grass.map(g => [crH(g[0], g[2], 171), g]).sort((a, b) => a[0] - b[0])) TK[2].add(...g[1]);
+    TK.forEach((t, k) => { const n0 = root.children.length; t.addTo(root, k !== 2); if (k === 2) root.children.slice(n0).forEach(grassLod); });   // (the grass casts no shadow of its own: its foot is dark)
 
     /* ---- the far land beyond the corridor (200 m cells): the golden plain and the massif's sandstone, a little lower so its edge hides under
        the near tiles ---- */
@@ -726,6 +733,10 @@
     }
     out.stats = { tiles: nTiles, trees: nTrees, stone: nStone, fans: nFans, rocks: out.rocks, towers: out.towers, clumps: nClump, verge: nVerge, burnt: nBurn, pachy: nPachy, bush: nBush, mounds: nMound, ridges: out.ridges };   // (read by the tests)
     if (SR) Object.assign(out.stats, { stranske: SR.n, stebricki: nStb });
+    // the great surfaces after everything that stands on them (asphalt, rock, ground): what the grass, the crowns and the cars hide is not lit and
+    // shaded first. Same picture, 10 to 20 % less time per frame (docs/proge/isalo.md, krog 8); the see-through decals are drawn after all of them anyway
+    const ZAD = new Map([[aMat, 0.1], [matV, 0.2], [gMat, 0.3]]);
+    root.traverse(m => { if (m.isMesh && ZAD.has(m.material) && !m.renderOrder) m.renderOrder = ZAD.get(m.material); });
     return out;
   }
 

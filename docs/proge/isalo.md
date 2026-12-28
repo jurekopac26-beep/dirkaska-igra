@@ -127,3 +127,22 @@ Odprta cesta RN7 na jugu Madagaskarja ob narodnem parku Isalo: s travnate planot
   - **Nepreverjeno:** noč in pokončni telefon; odprte fotografije kraja v tej seji niso bile dosegljive, primerjava je z zapisanimi viri. Uporabnikovega »ok« za ta krog še ni.
   - **Golden:** potreben je `tests/golden/proge/isalo.json` (`world` je rdeč že na izhodišču, iste tri skupine), ni pognan ne osvežen.
   - **Viri:** isti kot v petem in šestem krogu (Copernicus Sentinel-2 2025, ESA WorldCover 2021, © OpenStreetMap contributors), novih ni.
+- **Hitrost, osmi krog** (28. 12. 2026; slike `main`, krog 7 in krog 8 na veji `slike/isalo-2712`, mapa `krog8`), samo `js/world-isalo.js`. Povod: pregled kroga 7 (NIZKA ~44 % počasnejša od `main`, VISOKA čez 900 tisoč oglišč). Videz kroga 7 ostane, trava je malo redkejša:
+  - **Vzrok:** visoka trava (81.214 šopov po 9 bilk), ki se je risala vsa in v polni podrobnosti tudi daleč stran.
+  - **Trava po razdalji:** kosi so 64 m namesto 256 m; od bližnjega k oddaljenemu se izriše manj šopov (NIZKA 85 → 25 %, višje 80 → 25 %) in manj bilk v šopu (5–4–3, višje 6–4–3). Šopi so posajeni v naključnem vrstnem redu, zato prvi pokrijejo ves kos. Mesta, barve in velikosti šopov so ista.
+  - **Vrstni red risanja:** asfalt, skala in tla se rišejo za travo, krošnjami in avti, da se zakrito ne senči. V isti strani −10 do −21 % časa na meritvenih mestih. Slika je na NIZKI ista (največ 4 drugačne točke od 329 tisoč), na VISOKI se manj kot 1 % točk razlikuje za malenkost v glajenju robov.
+  - **Čas sličice proti `main`** (`ace6046`; stoječ avto, kamera za avtom, preverjena s sliko, izmenični zagoni, vedno ena stran naenkrat, mediana, programsko risanje; nihanje med zagoni ±5 %, na 1100 m do ±9 %):
+
+    | mesto | NIZKA 844×390, krog 7 | NIZKA, krog 8 (4 zagoni) | VISOKA 1600×900, krog 8 (3 zagoni) |
+    |---|---|---|---|
+    | 300 m | +40 % | 0 in +7 % | −5, −1, −5 % |
+    | 1100 m | ni ponovljeno | −1 in −15 % | −8, +7, −4 % |
+    | 1870 m | +32 % | −7 in −5 % | −3, +2, −3 % |
+    | 2330 m | ni ponovljeno | +1 in −5 % | +1, 0, +1 % |
+
+  - **Klici in oglišča** (10 mest med 240 in 2100 m, največ, `main` → krog 8): NIZKA 118 → 104 klicev in 610 → 417 tisoč; VISOKA 137 → 128 in 693 → 604 tisoč (krog 7 na 300 m 1076 tisoč).
+  - **Enako kot prej (izmerjeno):** odtisa `tools/isalo/meri.mjs` sta ista (vse `a1ed546d`, fizika `0a4c012a`), drevesa in število šopov tudi.
+  - **Noč** (300 in 1870 m, samo pogled, brez merjenja časa): brez novih napak.
+  - **Nepreverjeno:** pravi telefon in srednja stopnja (uporablja nastavitve višje).
+  - **Golden:** potreben je `tests/golden/proge/isalo.json`, ni pognan ne osvežen.
+  - **Viri:** novih ni.
