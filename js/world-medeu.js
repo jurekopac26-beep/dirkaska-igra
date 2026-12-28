@@ -121,13 +121,13 @@
     'float pD = smoothstep( 0.0, 2.2, pW ), pU = smoothstep( -0.06, 0.1, pW );',
     'vec3 pV = mix( pG * vec3( 0.7, 0.78, 0.72 ), vec3( 0.17, 0.245, 0.235 ), 0.35 + 0.5 * pD ) * ( 0.8 + 0.45 * pR );',
     'float pO = smoothstep( 0.56 - 0.24 * pS, 0.92 - 0.12 * pS, pR + 0.1 * pC ) * ( 0.5 + 0.4 * pS ) * pQ + 0.2 * smoothstep( 0.5, 0.8, p2 ) * ( 1.0 - smoothstep( 0.0, 0.3, pW ) );',
-    'diffuseColor.rgb = mix( pG * mix( 0.95, 0.68, smoothstep( -0.5, 0.0, pW ) ), mix( pV, vec3( 0.76, 0.79, 0.78 ), clamp( pO, 0.0, 0.85 ) ), pU );'].join('\n');
+    'diffuseColor.rgb = mix( pG * mix( 0.95, 0.68, smoothstep( -0.5, 0.0, pW ) ), mix( pV, vec3( 0.76, 0.79, 0.78 ), clamp( pO, 0.0, 0.85 - 0.25 * pS ) ), pU );'].join('\n');
   function potokMat() {
     const m = new THREE.MeshPhongMaterial({ map: TEX.water, shininess: 60, specular: 0x1c2428, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
     m.onBeforeCompile = (sh) => {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aBr; varying vec4 vBr; varying float vPt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBr = aBr; vPt = uvTransform[ 2 ].x;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vBr; varying float vPt;\n' + POTOK).replace('#include <map_fragment>', POTOK_M); };
-    m.customProgramCacheKey = () => 'medeuPotok2'; return m;
+    m.customProgramCacheKey = () => 'medeuPotok3'; return m;
   }
 
   /* ---- the road's bridge over the Kishi Almaty (LOOK.mostovi, metres after the start line; OpenStreetMap way 227761244, bridge=yes, ODbL 1.0: its
@@ -604,6 +604,8 @@
       for (const [k, hw] of WATER) { const q = T.def.streams[k].p, m = Math.max(2, Math.ceil(hw / 1.5)), tw = hw + BANK; let pts = [], prev = -1, al = 0;
         for (let j = 0; j + 3 < q.length; j += 2) { const n = Math.max(1, Math.ceil(Math.hypot(q[j + 2] - q[j], q[j + 3] - q[j + 1]) / 3)); for (let i = j ? 1 : 0; i <= n; i++) pts.push([q[j] + (q[j + 2] - q[j]) * i / n, q[j + 1] + (q[j + 3] - q[j + 1]) * i / n]); }
         for (let t = 0; t < 2; t++) pts = pts.map((c, i) => { const r = Math.min(2, i, pts.length - 1 - i); let x = 0, z = 0; for (let j = -r; j <= r; j++) { x += pts[i + j][0]; z += pts[i + j][1]; } return [x / (2 * r + 1), z / (2 * r + 1)]; });
+        // (where the ground falls over an edge, five rows for one: a 3 m long piece would cut through the edge and the water would be lost in the ground)
+        pts = pts.flatMap((c, i) => { const e = pts[i + 1]; if (!e || Math.abs(G(e[0], e[1]) - G(c[0], c[1])) < 2 || vrDist(c[0], c[1]) > 260) return [c]; return [0, 1, 2, 3, 4].map((j) => { const o = [c[0] + (e[0] - c[0]) * j / 5, c[1] + (e[1] - c[1]) * j / 5]; o.vmes = j > 0; return o; }); });
         const rows = pts.map(([x, z], i) => { if (i) al += Math.hypot(x - pts[i - 1][0], z - pts[i - 1][1]); if (vrDist(x, z) > 260 || API.vrWater(x, z).e > -2) return null;
           const e = pts[Math.min(pts.length - 1, i + 2)], b = pts[Math.max(0, i - 2)], l = Math.hypot(e[0] - b[0], e[1] - b[1]) || 1, nx = -(e[1] - b[1]) / l, nz = (e[0] - b[0]) / l;
           for (let u = -m; u <= m; u++) if (past(x + nx * hw * u / m, z + nz * hw * u / m) < 1.95 && !naMostu(x, z)) return null;
@@ -623,7 +625,7 @@
           for (let u = -m; u <= m; u++) { const e = h * u / m, ex = x + nx * e, ez = z + nz * e; pos.push(ex, G(ex, ez) + (Math.abs(u) === m ? 0.04 : 0.12) + vis(i, ex, ez), ez); br.push(e, s, f, h); uv.push(ex / 14, -ez / 14); }
           if (prev >= 0) { for (let u = 0; u < 2 * m; u++) idx.push(prev + u, v0 + u + 1, prev + u + 1, prev + u, v0 + u, v0 + u + 1); st.water += 3; }
           prev = v0;
-          if (vrDist(x, z) < 90 && RL() < 0.5) { const e = (RL() * 2 - 1) * (h - 0.5), ex = x + nx * e, ez = z + nz * e, rr = Math.min(0.2 + 0.4 * RL() * RL() + 0.12 * Math.min(1, hw / 4), hw * 0.45), t = 0.5 + 0.14 * RL(); API.ico(scen.get(ex, ez), ex, G(ex, ez) + 0.1 + rr * 0.12, ez, rr, 0.62, [t, t * 0.97, t * 0.91], RL, 0.4); st.boulders++; } }); }
+          if (!pts[i].vmes && vrDist(x, z) < 90 && RL() < 0.5) { const e = (RL() * 2 - 1) * (h - 0.5), ex = x + nx * e, ez = z + nz * e, rr = Math.min(0.2 + 0.4 * RL() * RL() + 0.12 * Math.min(1, hw / 4), hw * 0.45), t = 0.5 + 0.14 * RL(); API.ico(scen.get(ex, ez), ex, G(ex, ez) + 0.1 + rr * 0.12, ez, rr, 0.62, [t, t * 0.97, t * 0.91], RL, 0.4); st.boulders++; } }); }
       if (idx.length) { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('aBr', new THREE.Float32BufferAttribute(br, 4)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
         const w = new THREE.Mesh(geo, potokMat()); w.name = 'brook'; w.receiveShadow = true; w.matrixAutoUpdate = false; w.updateMatrix(); root.add(w); out.dyn.water = TEX.water; } }
     st.trees = nT;
