@@ -84,6 +84,34 @@ Kratka proga v dolini reke Paro Chhu v Butanu, po cesti od Chuzoma proti Paru (P
     | VISOKA | 2100 m | 230 → 239 | +3,9 % | 104 → 104 | 478 → 539 |
     | VISOKA | 3640 m | 211 → 214 | +1,4 % | 117 → 117 | 394 → 481 |
     | VISOKA | 3735 m | 213 → 219 | +2,8 % | 114 → 114 | 360 → 438 |
+- **Videz kot v resnici, četrti oddani krog (28. 12. 2026; stopnja 4 lestvice: značaj kraja)**, samo okolica: os, širina, višine, rob trka in fizika enaki.
+  - **Njive in terase** desno od ceste (vidne pri 2750–3420 m) so berljive iz avta: strnišče, preorana zemlja in zeleni posevek se ločijo po barvi in vrstah, med krpami so travnate meje, brežine teras so bolj zelene. Lege njiv in število klicev so enaki. **Domneva:** kateri posevek je na kateri njivi in kako močne so vrste.
+  - **Skalni izdanki** (iste lege kot v tretjem krogu) so ena povezana gruda z dvema do štirimi plastmi v stopnicah, prej so bile police ločene. **Domneva:** debelina in nagib plasti.
+  - **Meritve** (844 × 390, kamera za avtom, avto stoji, računalnik brez grafične kartice, `main` `593f2a6d` in ta krog izmenoma, mediana, 5 krogov):
+
+    | kakovost | mesto | suho: ms, main → zdaj | razlika | dež: ms | razlika | klici (suho) | oglišča, tisoč (suho) |
+    |---|---|---|---|---|---|---|---|
+    | NIZKA | 700 m | 152 → 150 | −1,4 % | 154 → 151 | −2,0 % | 95 → 84 | 288 → 259 |
+    | NIZKA | 1560 m | 175 → 159 | −9,2 % | 176 → 159 | −9,7 % | 99 → 91 | 402 → 388 |
+    | NIZKA | 2100 m | 174 → 175 | +0,8 % | 171 → 177 | +3,4 % | 86 → 86 | 284 → 309 |
+    | NIZKA | 2750 m | 153 → 154 | +0,8 % | 154 → 158 | +2,1 % | 90 → 90 | 256 → 277 |
+    | NIZKA | 3100 m | 161 → 162 | +1,0 % | 161 → 162 | +0,9 % | 85 → 85 | 231 → 257 |
+    | NIZKA | 3420 m | 161 → 162 | +0,9 % | 163 → 164 | +0,9 % | 77 → 77 | 230 → 246 |
+    | NIZKA | 3640 m | 159 → 159 | +0,1 % | 158 → 161 | +1,5 % | 99 → 99 | 281 → 345 |
+    | SREDNJA | 700 m | 166 → 165 | −0,1 % | 165 → 168 | +1,6 % | 90 → 87 | 301 → 323 |
+    | SREDNJA | 1560 m | 189 → 170 | −9,9 % | 189 → 168 | −10,9 % | 103 → 96 | 457 → 448 |
+    | SREDNJA | 2100 m | 195 → 203 | +3,8 % | 196 → 198 | +1,0 % | 87 → 87 | 344 → 389 |
+    | SREDNJA | 2750 m | 167 → 171 | +2,5 % | 167 → 170 | +2,1 % | 90 → 90 | 330 → 369 |
+    | SREDNJA | 3100 m | 175 → 177 | +1,1 % | 174 → 176 | +1,4 % | 87 → 87 | 280 → 321 |
+    | SREDNJA | 3420 m | 174 → 177 | +1,7 % | 173 → 182 | +5,1 % | 81 → 81 | 280 → 310 |
+    | SREDNJA | 3640 m | 173 → 174 | +0,8 % | 172 → 173 | +0,6 % | 105 → 105 | 334 → 411 |
+    | VISOKA | 700 m | 211 → 198 | −6,3 % | 208 → 195 | −6,3 % | 115 → 99 | 521 → 373 |
+    | VISOKA | 1560 m | 257 → 210 | −18,1 % | 250 → 210 | −16,3 % | 129 → 111 | 661 → 558 |
+    | VISOKA | 2100 m | 234 → 237 | +1,3 % | 227 → 229 | +1,1 % | 104 → 104 | 478 → 524 |
+    | VISOKA | 2750 m | 209 → 214 | +2,4 % | 207 → 210 | +1,3 % | 109 → 109 | 491 → 529 |
+    | VISOKA | 3100 m | 209 → 210 | +0,4 % | 199 → 201 | +0,8 % | 103 → 103 | 355 → 396 |
+    | VISOKA | 3420 m | 206 → 206 | +0,3 % | 205 → 204 | −0,2 % | 94 → 94 | 336 → 362 |
+    | VISOKA | 3640 m | 208 → 207 | −0,3 % | 201 → 203 | +0,8 % | 118 → 118 | 395 → 472 |
 
 - **Potok in mostiček pred zadnjimi hišami (21. 12. 2026)** (`js/world-isuna-potok.js`, po OpenStreetMap): potok OSM w560265854 priteče s pobočja na levi, gre pri ~3873 m dirke pod cesto in se ob njej na desni spusti v Paro Chhu (186 m narisanih; širina ni označena: 1,5 m vode v 3 m prodnate struge je privzeto). Most w615398503 (cesta sama, ~24 m, brez širine in ograje v OSM) ima nizek kamnit zidec ob asfaltu od ~3867 do ~3903 m, prekinjen pri ustju stranske ceste. Možnosti `?isunaMost=`: a) rob 14 cm, b) kamnit zidec 50 cm (narisan, odločitev 21. 12.), c) brez roba; zidec še nima trka, avto pelje skozenj; po odločitvi 21. 12. se bo od njega odbil (ločena naloga za trke, `docs/vrsta.md`). Samo okolica: brez novih `def.riverBeds` in `def.bridges`, zato vožnja, fizika in pregrade ostanejo iste. Pot za ciljnimi hišami (w1117014045, prvih 115 m, od ~3640 m dirke levo, 41–108 m od ceste in 5–17 m višje) riše `js/world-isuna-obcestje.js`; s ceste je skoraj ni videti. Komentator pri ~3890 m zdaj pove »levo« (cesta je na levi). Slike: `docs/slike/isuna/potok-*.webp`, možnosti `most-3870m-a|b|c.webp`.
 - **Približki:** drevesa, grmovje, skale in živali so razporejeni po rabi tal in naklonu, ne po resničnih legah; stavbe so poenostavljene, table generične, brez imen podjetij; most poenostavljen (brez notranjosti stolpov in molilnih koles); oblika brvi je privzeta (OSM ima samo črto: portala, vrvi, širina in zastavice po navadi butanskih visečih brvi); daljnovod 66 kV (OSM w371631982) ni narisan, njegovi stebri so 88–297 m od ceste, žice najbližje ~39 m (levo pri ~2976 m), ceste ne prečka; število nadstropij hiš je ocenjeno po tlorisu, obris Tamchoga je privzet (OSM ima samo točko), lege zastavic (tudi manidar ob cesti) in polja teras so približne (nizi med svetišči in drogovi, polja po rastrskih pasovih WorldCover, ne po resničnih mejah); glasnost reke in vetra je ocena.
