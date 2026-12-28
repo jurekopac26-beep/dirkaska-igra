@@ -162,19 +162,29 @@ Spremenjeni so `js/world-ujarras.js`, `js/world-ujarras-zeleznica.js` in (samo z
 - **Razgledišče, vhod in kiosk**: glinena streha, ploščice na tleh, kamnit podporni zid, omet. **Domneva**: videz in mere.
 - **Pokopališče**: grobovi, zidovi in visoka lopa imajo obledel, od vode progast omet. **Domneva**.
 - Vse je ena sama v igri narisana slika (512 × 1024), brez tujih slik.
-- **Hitrost**: rastje se riše od bližnjega k daljnemu in tla za njim; senca na listih se bere petkrat namesto sedemnajstkrat; tla na VISOKA berejo eno sliko manj; listje in tla manj ostrijo sliko pod kotom.
+- **Hitrost**: rastje se riše od bližnjega k daljnemu in tla za njim; na NIZKA se senca na listih in tleh bere petkrat namesto sedemnajstkrat; listje in tla manj ostrijo sliko pod kotom.
 
 Čas sličice (844 × 390, programsko risanje brez grafične kartice, avto stoji, kamera za avtom, mediana, izmenično merjeno, `main` 28. 12.):
 
 | Mesto | NIZKA suho | NIZKA dež | VISOKA suho | VISOKA dež |
 |---|---|---|---|---|
-| 300 m | 137 → 128 ms (−7 %) | 139 → 133 ms (−4 %) | 221 → 316 ms (+43 %) | 199 → 295 ms (+48 %) |
-| 1100 m | 129 → 122 ms (−6 %) | 123 → 126 ms (+3 %) | 178 → 279 ms (+57 %) | 176 → 304 ms (+73 %) |
-| 1850 m | 147 → 136 ms (−8 %) | – | 202 → 278 ms (+38 %) | – |
-| 2300 m | 118 → 107 ms (−9 %) | – | – | – |
-| 2850 m | 129 → 129 ms (0 %) | 130 → 134 ms (+3 %) | 180 → 284 ms (+58 %) | 192 → 316 ms (+65 %) |
+| 300 m | 133 → 105 ms (−21 %) | 127 → 107 ms (−16 %) | 180 → 175 ms (−3 %) | 178 → 163 ms (−8 %) |
+| 1100 m | 123 → 107 ms (−13 %) | 123 → 103 ms (−16 %) | 164 → 169 ms (+3 %) | 160 → 166 ms (+4 %) |
+| 1850 m | 144 → 119 ms (−18 %) | 152 → 126 ms (−17 %) | 191 → 178 ms (−7 %) | 178 → 162 ms (−9 %) |
+| 2300 m | 121 → 101 ms (−17 %) | 118 → 98 ms (−17 %) | 158 → 148 ms (−7 %) | 162 → 145 ms (−10 %) |
+| 2850 m | 130 → 119 ms (−8 %) | 117 → 110 ms (−6 %) | 160 → 169 ms (+5 %) | 165 → 170 ms (+3 %) |
 
-**VISOKA je še vedno počasnejša od `main`.** Pred tem krogom je bila od +79 do +138 %. Preostanek je iz gozda, podrasti in tal iz prejšnjih krogov, razporejen po vseh plasteh rastja; do `main` bi prišli samo z redkejšim gozdom.
+Klici risanja in oglišča (suho):
+
+| Mesto | NIZKA klici | NIZKA oglišča | VISOKA klici | VISOKA oglišča |
+|---|---|---|---|---|
+| 300 m | 107 → 130 | 459k → 447k | 140 → 148 | 826k → 627k |
+| 1100 m | 124 → 134 | 415k → 427k | 151 → 149 | 734k → 554k |
+| 1850 m | 129 → 148 | 489k → 545k | 171 → 173 | 770k → 618k |
+| 2300 m | 122 → 126 | 422k → 405k | 150 → 147 | 701k → 468k |
+| 2850 m | 129 → 128 | 456k → 450k | 152 → 144 | 752k → 550k |
+
+**VISOKA je zdaj največ 5 % počasnejša od `main`** (prej v tem krogu od +38 do +73 %), oglišč pri 300 m je 627 tisoč namesto 1030 tisoč. Prihranek: podrast je polne gostote samo prve metre ob cesti, dlje redkejša; gozdna tla in trava ob robu imajo manj bilk; podrast ne meče senc, drevesa samo do 10 m od roba ceste in z vsako šesto ploskvijo; tla berejo dve sliki manj in senco petkrat namesto sedemnajstkrat, listi senco enkrat. Drevesa stojijo na istih mestih; krošnje so podrobne do 16 m namesto do 30 m od ceste.
 
 Dodatna vira (prebrana v izvlečkih iskalnika, ne v celoti; besedila in slike niso prevzeti):
 

@@ -420,6 +420,8 @@
       prev(sh, r); sh.fragmentShader = sh.fragmentShader.split('( gl_FrontFacing ) ? vLightFront : vLightBack').join('vLightFront').split('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack').join('vIndirectFront');
       // (the shadow on a leaf from five readings of the shadow map, as the game's cheaper shadows have it, instead of seventeen: its soft edge is lost among the leaves anyway)
       sh.fragmentShader = sh.fragmentShader.replace('#include <shadowmap_pars_fragment>', THREE.ShaderChunk.shadowmap_pars_fragment.replace('#if defined( SHADOWMAP_TYPE_PCF )', '#if 0'));
+      // (high level: one reading only)
+      if (!low) sh.fragmentShader = sh.fragmentShader.replace(/shadow = \( texture2DCompare\( shadowMap, shadowCoord\.xy, shadowCoord\.z \) \* 2\.0 \+[\s\S]*?\/ 6\.0;/, 'shadow = texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z );');
       if (low) return;   // (the low quality level: the dissolving costs more there than it shows)
       // a card of a crown (its normals are half as long: Buf.nk) that is seen from its edge dissolves: it would be a coloured stick in the air beside the tree
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 ujE;').replace('#include <project_vertex>', '#include <project_vertex>\nujE = vec4( mvPosition.xyz, 1.0 - step( 0.6, dot( normal, normal ) ) );');
@@ -432,11 +434,13 @@
   }
 
   // ---- merged cards: 4 vertices each, one mesh per piece of land (typed arrays that double when full: as lists of numbers the plants took a second more to build) ----
-  function Buf() { this.n = 0; this.m = 0; this.nk = 127; this.P = new Float32Array(1536); this.N = new Int8Array(1536); this.C = new Uint8ClampedArray(1536); this.U = new Uint16Array(1024); this.X = new Uint32Array(1536); }
+  function Buf() { this.n = 0; this.m = 0; this.nk = 127; this.dark = null; this.P = new Float32Array(1536); this.N = new Int8Array(1536); this.C = new Uint8ClampedArray(1536); this.U = new Uint16Array(1024); this.X = new Uint32Array(1536); }
   const twice = (a) => { const b = new a.constructor(a.length * 2); b.set(a); return b; };
   // in the shadow map only the first `half` indices, in the picture all of them (a function of its own: closures made inside mesh() would keep the lists of the whole build, some 100 MB, for as long as the track stands)
   function shadowPart(m, g, half) { g.setDrawRange(0, half); m.onBeforeRender = () => { g.drawRange.count = Infinity; }; m.onAfterRender = () => { g.drawRange.count = half; }; }
   Buf.prototype = {
+    // what was added since the index m0 casts no shadow
+    noShadow(m0) { const D = this.dark || (this.dark = []); for (let j = m0 / 6; j < this.m / 6; j++) D[j] = true; },
     v(px, py, pz, nx, ny, nz, c, k, u, v) {
       const i = this.n++, a = i * 3, l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; if (a + 3 > this.P.length) { this.P = twice(this.P); this.N = twice(this.N); this.C = twice(this.C); this.U = twice(this.U); }
       const P = this.P, N = this.N, C = this.C, U = this.U; P[a] = px; P[a + 1] = py; P[a + 2] = pz; const nk = this.nk / l; N[a] = nx * nk; N[a + 1] = ny * nk; N[a + 2] = nz * nk;
@@ -473,7 +477,7 @@
         g.setAttribute('normal', new THREE.BufferAttribute(this.N.slice(0, n * 3), 3, true)); g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(this.C.buffer.slice(0, n * 3)), 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(this.U.slice(0, n * 2), 2, true));
         // into the shadow map go the stems and every second card only (every `cast`-th; first in the index): the shadow hardly changes, its pass costs half
         let half = 0; const x = new (n > 65535 ? Uint32Array : Uint16Array)(M);
-        if (cast) { const U = this.U, on = (j) => j / 6 % cast === 0 || (U[S[j] * 2] < 16384 && U[S[j] * 2 + 1] > 49151); let o = 0; for (let w = 0; w < 2; w++) { for (let j = 0; j < M; j += 6) if (on(j) === !w) for (let q = 0; q < 6; q++) x[o++] = S[j + q]; if (!w) half = o; } } else x.set(S.subarray(0, M));
+        if (cast) { const U = this.U, D = this.dark, on = (j) => !(D && D[j / 6]) && (j / 6 % cast === 0 || (U[S[j] * 2] < 16384 && U[S[j] * 2 + 1] > 49151)); let o = 0; for (let w = 0; w < 2; w++) { for (let j = 0; j < M; j += 6) if (on(j) === !w) for (let q = 0; q < 6; q++) x[o++] = S[j + q]; if (!w) half = o; } } else x.set(S.subarray(0, M));
         g.setIndex(new THREE.BufferAttribute(x, 1)); g.computeBoundingSphere();
         const m = new THREE.Mesh(g, mat); m.name = name; m.castShadow = !!cast; m.receiveShadow = true; if (cast) { m.customDepthMaterial = mat.userData.depth; shadowPart(m, g, half); } m.matrixAutoUpdate = false; m.updateMatrix(); return m;
       });
@@ -641,7 +645,7 @@
     rosette(b, rn, A.FROND, q[0], q[1] - 0.15, q[2], 2.2, 0.9, 4, -0.7, -1.4, [1.25, 1, 0.7], 0.6, 0.85, 2);
   }
   function trees(ctx, T, mat, stats) {
-    const { vrNear, vrGround, vrLCf } = API, low = API.LOD.tier === 0, C = new Map(), cut = low ? 16 : 30, mine = (World.ext.ujarrasDan && World.ext.ujarrasDan.mine) || [], eye = World.ujarrasOgled; fall.clear();
+    const { vrNear, vrGround, vrLCf } = API, low = API.LOD.tier === 0, C = new Map(), cut = 16, CAST = 10, mine = (World.ext.ujarrasDan && World.ext.ujarrasDan.mine) || [], eye = World.ujarrasOgled; fall.clear();
     for (let q = 0; q < places.length; q += 2) {
       const x = places[q], z = places[q + 1], nr = vrNear(x, z), dd = nr.i < 0 ? 200 : nr.dd, axis = nr.i < 0 ? 200 : Math.abs(nr.lat), rn = rng(Math.floor(World.ujarrasObcestje.hash(Math.round(x * 8), Math.round(z * 8)) * 2147483000) + 1), near = dd < cut, r = rn(), wood = vrLCf(x, z, 1);
       if (World.ujarrasRastje.inBare(x, z, 2.2, true)) continue;   // (the lookout's buildings)
@@ -650,10 +654,11 @@
       const kind = wood > 0.5 ? (r < 0.44 ? 0 : r < 0.68 ? 1 : r < 0.79 ? 2 : r < 0.95 && dd < 45 ? 3 : 0) : (r < 0.68 ? 0 : r < 0.8 ? 4 : r < 0.9 ? 2 : 1);
       const h = kind === 3 ? 2.2 + rn() * 3.2 : kind === 1 ? 14 + rn() * 7 : kind === 2 ? 8 + rn() * 5 : kind === 4 ? 7 + rn() * 4 : 8 + rn() * 7.5, key = (near ? 'n' : 'f') + Math.floor(x / 96) + ',' + Math.floor(z / 96);
       if (dd < 12 && kind !== 3) drop(x, z, kind === 4 ? 6 : 7, kind === 4 ? 2 : 1);
-      let b = C.get(key); if (!b) C.set(key, b = new Buf()); tree(b, rn, kind, x, vrGround(x, z) - 0.1, z, h, Math.max(1.8, axis - 4.6), near); stats.trees++; if (near) stats.near++;
+      let b = C.get(key); if (!b) C.set(key, b = new Buf()); const m0 = b.m; tree(b, rn, kind, x, vrGround(x, z) - 0.1, z, h, Math.max(1.8, axis - 4.6), near); if (!low && near && dd > CAST) b.noShadow(m0);   // (high level: deeper in the wood a tree's shadow falls on other trees; drawing it cost much of the frame)
+      stats.trees++; if (near) stats.near++;
     }
     { const rn = rng(77); for (const o of own) { if ((o.kind === 'banana' || o.wild) && mine.some((m) => (o.x - m[0]) ** 2 + (o.z - m[1]) ** 2 < (m[2] + 1.2) ** 2)) continue; const key = 'n' + Math.floor(o.x / 96) + ',' + Math.floor(o.z / 96); let b = C.get(key); if (!b) C.set(key, b = new Buf()); planted(b, rn, o); } }
-    const L = []; for (const [k, b] of C) { const m = b.mesh(mat, k[0] === 'n' ? 'ujDrevje' : 'ujGozd', k[0] === 'n' ? 2 : 0); if (low) m.receiveShadow = false; ctx.root.add(m); L.push([m, 430]); }
+    const L = []; for (const [k, b] of C) { const m = b.mesh(mat, k[0] === 'n' ? 'ujDrevje' : 'ujGozd', k[0] === 'n' ? (low ? 2 : 6) : 0); if (low) m.receiveShadow = false; ctx.root.add(m); L.push([m, 430]); }
     places = []; return L;
   }
   // the cells (4 m) under the crowns that reach the road's edge: 1 leaves, 2 the petals of a tree in flower
@@ -676,7 +681,7 @@
       if (!(bar > e)) continue;
       near = mine.filter((m) => Math.hypot(T.px[i] - m[0], T.pz[i] - m[1]) < bar + 64 + m[2]);
       // the verge: tufts of grass between the asphalt and the barrier, taller towards the barrier
-      const wide = bar - e - 0.4, nv = clamp(Math.round(wide * (low ? 1.2 : 4.6)), 2, low ? 8 : 34), dl = Math.hypot(T.px[i + 1] - T.px[i], T.pz[i + 1] - T.pz[i]) || 1, dx = (T.px[i + 1] - T.px[i]) / dl, dz = (T.pz[i + 1] - T.pz[i]) / dl;
+      const wide = bar - e - 0.4, nv = clamp(Math.round(wide * (low ? 1.2 : 3)), 2, low ? 8 : 24), dl = Math.hypot(T.px[i + 1] - T.px[i], T.pz[i + 1] - T.pz[i]) || 1, dx = (T.px[i + 1] - T.px[i]) / dl, dz = (T.pz[i + 1] - T.pz[i]) / dl;
       for (let j = 0; j < nv; j++) {
         const u = (j + hash(i * 37 + j, side * 71 + 5)) / nv, o = e + 0.34 + wide * u, al = (hash(i * 37 + j, side * 71 + 6) - 0.5) * 2.1, x = T.px[i] + T.nx[i] * side * o + tx * al, z = T.pz[i] + T.nz[i] * side * o + tz * al, f = patch(x * 2.2, z * 2.2);
         const mown = inLawn(x, z); if (hash(i * 37 + j, side * 71 + 7) > (f * 1.9 - 0.25) * (mown ? 0.35 : 1) || ctx.excluded(x, z) || people(x, z)) continue;
@@ -685,7 +690,7 @@
         band(buf(x, z, 'g'), rn, weed ? A.WEED : A.SOD, x, vergeY(T, i, side, o) - 0.03, z, dx, dz, 0.3 + h * (1.2 + 1.3 * rn()), h, 0.2 + 0.45 * rn(), like(weed ? A.WEED : A.SOD, rn, x, z, weed ? 1.2 : 1.06, 0.3), 0.92, 1.18, 3); stats.tufts++;
       }
       // the ditch at the barrier line: taller, uneven grass that closes it
-      for (let j = 0; j < (low ? 2 : 9); j++) {
+      for (let j = 0; j < (low ? 2 : 6); j++) {
         const o = bar - 0.45 + 1.75 * hash(i * 31 + j, side * 7 + 21), al = (hash(i * 31 + j, side * 7 + 22) - 0.5) * T.ds, x = T.px[i] + T.nx[i] * side * o + tx * al, z = T.pz[i] + T.nz[i] * side * o + tz * al, f = patch(x * 1.4 - 80, z * 1.4 + 33);
         if (hash(i * 31 + j, side * 7 + 23) > 0.42 + f || ctx.excluded(x, z) || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.5 || !free(x, z, 0.3) || inLawn(x, z)) continue;
         const nr = vrNear(x, z); if (nr.i < 0 || nr.dd < -0.6 || nr.dd > 1.5) continue;
@@ -698,17 +703,17 @@
           const a = i * 41 + j * 7 + k, h1 = hash(a, side * 19 + 2), h2 = hash(a, side * 19 + 3), h3 = hash(a, side * 19 + 4);
           const o = bar + OFFS[j] + (h1 - 0.5) * st, al = (h2 - 0.5) * T.ds, x = T.px[i] + T.nx[i] * side * o + tx * al, z = T.pz[i] + T.nz[i] * side * o + tz * al;
           // (the cheap tests first, the nearest point of the road last)
-          const wood = vrLCf(x, z, 1), g = patch(x * 0.9, z * 0.9), p = wood > 0.4 ? 0.62 + 0.5 * g : 0.3 + 0.75 * g; if (h3 > p * (low ? 0.5 : 1) || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.5) continue;
+          const wood = vrLCf(x, z, 1), g = patch(x * 0.9, z * 0.9), p = wood > 0.4 ? 0.62 + 0.5 * g : 0.3 + 0.75 * g; if (h3 > p * (low ? 0.5 : OFFS[j] < 4 ? 0.9 : 0.55) || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.5) continue;
           const nr = vrNear(x, z); if (nr.i < 0 || nr.dd < 0.32 || inLawn(x, z) || ctx.excluded(x, z) || World.ujarrasRastje.inBare(x, z, 0.1)) continue;
           const g2 = patch(x * 0.45 + 40, z * 0.45 - 17);
-          const rn = rng(Math.floor(hash(a + 5, side * 19 + 8) * 2147483000) + 1), r = rn(), y = (nr.dd < 1.6 ? vergeY(T, i, side, Math.min(o, bar + 1.9)) : vrGround(x, z)) - 0.06, nearby = nr.dd < 4.5 && !low, tall = clamp(0.45 + nr.dd * 0.16, 0.5, 1.15);
+          const rn = rng(Math.floor(hash(a + 5, side * 19 + 8) * 2147483000) + 1), r = rn(), y = (nr.dd < 1.6 ? vergeY(T, i, side, Math.min(o, bar + 1.9)) : vrGround(x, z)) - 0.06, nearby = nr.dd < 3 && !low, tall = clamp(0.45 + nr.dd * 0.16, 0.5, 1.15);
           let kind;   // 0 fern, 1 broad leaves, 2 bush, 3 tall grass, 4 weeds
           if (wood > 0.4) kind = g2 < 0.36 ? (r < 0.62 ? 0 : r < 0.8 ? 4 : r < 0.92 ? 1 : 2) : g2 < 0.58 ? (r < 0.42 ? 2 : r < 0.66 ? 1 : r < 0.86 ? 0 : 3) : (r < 0.4 ? 3 : r < 0.66 ? 4 : r < 0.84 ? 2 : 0);
           else kind = g2 < 0.4 ? (r < 0.62 ? 3 : r < 0.9 ? 4 : 2) : g2 < 0.62 ? (r < 0.45 ? 4 : r < 0.84 ? 3 : 2) : (r < 0.42 ? 2 : r < 0.6 ? 0 : r < 0.72 ? 1 : 3);
           // (the front of the shrubs wanders in and out: planted along the barrier line they stood in a row)
           if ((kind === 1 || kind === 2) && nr.dd < 0.4 + (wood > 0.4 ? 2.6 : 5) * patch(x * 0.55 + 11, z * 0.55 - 29)) kind = r * 7 % 1 < 0.55 ? 3 : 4;
           const big = kind === 2 || kind === 1; if (!free(x, z, big ? 0.9 : 0.5)) continue;
-          const b = buf(x, z, nr.dd < 5 && kind < 3 ? 'p' : 'q');   // (only the ferns and shrubs beside the road cast shadows: the weeds' are not seen, but would be drawn twice)
+          const b = buf(x, z, 'q');   // (the undergrowth casts no shadows: hardly seen under the crowns, but drawn twice)
           if (look && big && (x - look[0]) ** 2 + (z - look[1]) ** 2 < 22 * 22) continue;
           if (kind === 0) { const L = (0.75 + rn() * 0.7) * tall, c = vary(rn, [0.98, 1.04, 0.92], 0.3); if (nearby) rosette(b, rn, A.FROND, x, y, z, L * 1.15, L * 0.62, 7, 1.12, 0.05, c, 0.5, 1.14, 2); else tuft(b, rn, A.FERN, x, y, z, L * 1.9, L * 1.5, 3, 0.62, c, 0.55, 1.1); }
           else if (kind === 1) { const H = (1 + rn() * 1.1) * tall; tuft(b, rn, A.BIG, x, y, z, H * 1.05, H, nearby ? 4 : 3, 0.36, vary(rn, [1, 1.04, 0.95], 0.26), 0.55, 1.12); if (g2 > 0.7 && rn() < 0.4) tuft(b, rn, A.BLOOM, x, y + H * 0.45, z, H * 0.7, H * 0.55, 2, 0.4, [1, 1, 1], 0.8, 1.1); }
@@ -724,13 +729,13 @@
         const h3 = hash(i * 47 + j, side * 29 + 3), o = bar + 2.4 + j * 3.4 + hash(i * 47 + j, side * 29 + 1) * 2.6, al = (hash(i * 47 + j, side * 29 + 2) - 0.5) * T.ds, x = T.px[i] + T.nx[i] * side * o + tx * al, z = T.pz[i] + T.nz[i] * side * o + tz * al;
         if (patch(x * 0.3 + 90, z * 0.3 - 41) < 0.56 || h3 > 0.34 || vrLCf(x, z, 1) < 0.5 || vrLCf(x, z, 3) > 0.2) continue;
         const nr = vrNear(x, z); if (nr.i < 0 || nr.dd < 2 || ctx.excluded(x, z) || inLawn(x, z) || World.ujarrasRastje.inBare(x, z, 1.5) || !free(x, z, 1.8) || (look && (x - look[0]) ** 2 + (z - look[1]) ** 2 < 22 * 22)) continue;
-        const rn = rng(Math.floor(hash(i * 47 + j, side * 29 + 4) * 2147483000) + 1); gunnera(buf(x, z, 'p'), rn, x, vrGround(x, z) - 0.05, z, 0.78 + rn() * 0.42, low); stats.gunnera = (stats.gunnera || 0) + 1;
+        const rn = rng(Math.floor(hash(i * 47 + j, side * 29 + 4) * 2147483000) + 1); gunnera(buf(x, z, 'q'), rn, x, vrGround(x, z) - 0.05, z, 0.78 + rn() * 0.42, low); stats.gunnera = (stats.gunnera || 0) + 1;
       }
       // the open slopes farther out: thickets with tall grass round them, single tufts in the pasture between
       for (let j = 0; j < WILD.length; j++) {
         const h3 = hash(i * 19 + j, side * 23 + 7), o = bar + WILD[j] + (hash(i * 19 + j, side * 23 + 5) - 0.5) * 4.6, al = (hash(i * 19 + j, side * 23 + 6) - 0.5) * T.ds * 1.5, x = T.px[i] + T.nx[i] * side * o + tx * al, z = T.pz[i] + T.nz[i] * side * o + tz * al;
         if (vrLCf(x, z, 1) > 0.45 || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.3) continue;
-        const t = patch(x * 0.42 - 71, z * 0.42 + 23) + 0.2 * vrLCf(x, z, 2), core = t > 0.6; if (h3 > (core ? 0.72 : t > 0.48 ? 0.42 : 0.07) * (low ? 0.45 : 1)) continue;
+        const t = patch(x * 0.42 - 71, z * 0.42 + 23) + 0.2 * vrLCf(x, z, 2), core = t > 0.6; if (h3 > (core ? 0.72 : t > 0.48 ? 0.42 : 0.07) * (low ? 0.45 : 0.7)) continue;
         const nr = vrNear(x, z); if (nr.i < 0 || nr.dd < WILD[j] - 5 || ctx.excluded(x, z) || inLawn(x, z) || !free(x, z, 1.4)) continue;
         const rn = rng(Math.floor(hash(i * 19 + j, side * 23 + 8) * 2147483000) + 1), r = rn(), y = vrGround(x, z) - 0.08, b = buf(x, z, low ? 'q' : 'm');
         if (r < (core ? 0.66 : 0.1)) { const R0 = (core ? 0.95 : 0.7) + rn() * 1.05; crown(b, rn, x, y + R0 * 0.7, z, R0 * 1.1, R0 * 0.85, 5, 1, R0 * 1.4, rn() < 0.6 ? A.LEAF : A.FINE, vary(rn, [0.94, 1, 0.9], 0.4), 0.46); }
@@ -740,7 +745,7 @@
       }
       // the floor under the trees and the overgrown banks: leaves, ferns and creepers that lie on the slope
       const nl = (T.hy[i + 1] - T.hy[i]) / dl, ox = T.nx[i] * side, oz = T.nz[i] * side;
-      for (let j = 0; j < (low ? 7 : 25); j++) {
+      for (let j = 0; j < (low ? 7 : 10); j++) {
         const far = j > 14, o = bar + (far ? 18.2 + (j - 15) * 2.3 : 0.8 + j * 1.15) + (hash(i * 23 + j, side * 13 + 5) - 0.5) * (far ? 2 : 0.9), al = (hash(i * 23 + j, side * 13 + 6) - 0.5) * T.ds, x = T.px[i] + ox * o + tx * al, z = T.pz[i] + oz * o + tz * al;
         const wood = vrLCf(x, z, 1), g = patch(x * 1.3 + 17, z * 1.3 - 60), p0 = (wood > 0.4 ? 0.5 : -0.15) + 0.55 * g, h9 = hash(i * 23 + j, side * 13 + 7), kp = far ? 0.75 : 1; if (h9 > (p0 + 0.5) * kp || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.5) continue;   // (p0 + 0.5: as if on the steepest bank)
         const nr = vrNear(x, z), dd = nr.dd; if (nr.i < 0 || dd < 0.5 || ctx.excluded(x, z) || inLawn(x, z)) continue;
@@ -749,7 +754,7 @@
         const y0 = dd < 1.6 ? vergeY(T, i, side, Math.min(o, bar + 1.9)) : vrGround(x, z);
         const rn = rng(Math.floor(hash(i * 29 + j, side * 13 + 8) * 2147483000) + 1), nx0 = -so * ox - nl * dx, nz0 = -so * oz - nl * dz, ln = Math.hypot(nx0, 1, nz0), nx = nx0 / ln, ny = 1 / ln, nz = nz0 / ln, b = buf(x, z, 'g'), steep = Math.abs(so) > 0.7, kd = g < 0.4 ? 0 : g < 0.62 ? 1 : 2;
         // (a wooded bank that rises from the road is seen face on: as many plants as its face is long, not as it is wide on the map)
-        const up = !low && wood > 0.4 && so > 0.4, n = low ? 1 : up ? Math.round((far ? 3 : 2.6) * Math.hypot(1, so)) : far ? 1 : 3;
+        const up = !low && wood > 0.4 && so > 0.4, n = low ? 1 : up ? Math.round((far ? 1.5 : 2.2) * Math.hypot(1, so)) : far ? 1 : 2;
         for (let q = 0; q < n; q++) {
           const R0 = up && far && q ? 3.6 : 1.7, X = x + (rn() - 0.5) * R0, Z = z + (rn() - 0.5) * R0, Y = (up && q ? vrGround(X, Z) : y0 - ((X - x) * nx + (Z - z) * nz) / ny) - 0.05, r = rn(), w = (1 + rn() * 0.9) * (far ? 1.9 : up && q > 2 ? 1.3 : 1);
           if (steep && r < 0.45) shingle(b, rn, A.VINE, X, Y, Z, nx, ny, nz, dx, dz, w * 1.15, w * 1.2, 0.16 + 0.14 * rn(), true, vary(rn, [1.04, 1.08, 0.96], 0.34), 1.12, 0.72);
@@ -760,7 +765,7 @@
         }
       }
     }
-    const L = []; for (const [k, b] of C) { const m = b.mesh(mat, k[0] === 'g' ? 'ujTrava' : 'ujPodrast', k[0] === 'p' && !low ? 4 : 0); ctx.root.add(m); L.push([m, k[0] === 'g' ? 90 : k[0] === 'm' ? 190 : 115]); }
+    const L = []; for (const [k, b] of C) { const m = b.mesh(mat, k[0] === 'g' ? 'ujTrava' : 'ujPodrast', 0); ctx.root.add(m); L.push([m, k[0] === 'g' ? 90 : k[0] === 'm' ? 190 : 115]); }
     return L;
   }
 
@@ -857,8 +862,10 @@
     const t = new THREE.DataTexture(o, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return GT = t;
   }
   function groundMat() {
-    const t = grassTex(); if (!t) return null; const low = API.LOD.tier === 0; if (t.anisotropy !== (low ? 1 : 2)) { t.anisotropy = low ? 1 : 2; t.needsUpdate = true; } const m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true });
+    const t = grassTex(); if (!t) return null; const low = API.LOD.tier === 0; if (t.anisotropy !== 1) { t.anisotropy = 1; t.needsUpdate = true; } const m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true });
     m.onBeforeCompile = (sh) => {
+      // (the shadow from five readings of the shadow map, as on the leaves)
+      sh.fragmentShader = sh.fragmentShader.replace('#include <shadowmap_pars_fragment>', THREE.ShaderChunk.shadowmap_pars_fragment.replace('#if defined( SHADOWMAP_TYPE_PCF )', '#if 0'));
       if (!low) sh.uniforms.ujLeaf = { value: litterTex() };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 ujWood;\nvarying vec4 vUjL;\nvarying vec3 vUjW;\nvarying vec3 vUjN;\nvarying float vUjI;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvUjW = ( modelMatrix * vec4( position, 1.0 ) ).xyz; vUjN = normal; vUjL = ujWood;\n#if NUM_DIR_LIGHTS > 0 && NUM_HEMI_LIGHTS > 0\n  vUjI = smoothstep( 1.1, 2.0, directionalLights[ 0 ].color.g / max( hemisphereLights[ 0 ].skyColor.g, 0.001 ) );\n#else\n  vUjI = 0.0;\n#endif');
       // (the low quality level: two readings of one picture instead of five of two. The same grass, floor of the wood, park and side road from less)
@@ -878,13 +885,13 @@
         'vec3 ujN = normalize( vUjN ); float ujS = smoothstep( 0.24, 0.46, 1.0 - ujN.y ); vec2 ujP = vUjW.xz;',
           'if ( ujS > 0.5 ) ujP = vec2( abs( ujN.x ) > abs( ujN.z ) ? vUjW.z : vUjW.x, vUjW.y * 1.15 );',   // (steep faces take the picture from the side)
           'vec3 ujA = texture2D( map, ujP * 0.172 ).rgb; vec4 ujE = texture2D( map, vec2( 0.8 * ujP.x - 0.6 * ujP.y, 0.6 * ujP.x + 0.8 * ujP.y ) * 0.061 + 0.37 ); vec3 ujB = ujE.rgb;',
-          'float ujG = texture2D( map, ujP * 0.0137 + 0.21 ).g;',   // (17 times as large: soft lighter and darker drifts)
+          'vec4 ujZ = texture2D( map, ujP * 0.041 + 0.57 ); float ujG = ujZ.g;',   // (4 times as large: soft lighter and darker drifts)
           'vec3 ujC = vColor * 2.0 * ujA * ( 0.7 + 0.6 * ujB ) * ( 0.62 + 0.76 * ujG ) * ( 1.0 + 0.4 * ujS );',
           'float ujD = ujE.a, ujK = smoothstep( 0.68, 0.8, ujD + 0.24 * ( 0.5 - ujA.g ) + 0.2 * ujS ) * ( 1.0 - 0.85 * vUjL.w * step( vUjL.y, 0.004 ) );',   // (bare earth: small blotches with grass over their edges, more of them on the banks)
         // (under the crowns: fallen leaves, with seedlings and moss through them)
-        'float ujH = texture2D( map, ujP * 0.041 + 0.57 ).a, ujF = vUjL.x * ( 1.0 - vUjL.y ) * smoothstep( 0.3, 0.52, ujH + 0.3 * ( 0.5 - ujA.g ) );',
+        'float ujH = ujZ.a, ujF = vUjL.x * ( 1.0 - vUjL.y ) * smoothstep( 0.3, 0.52, ujH + 0.3 * ( 0.5 - ujA.g ) );',
         // (and low green plants over about two thirds of them: a moist wood's floor is not bare)
-        'vec4 ujV = texture2D( map, ujP * 0.09 + 0.31 ); float ujQ = smoothstep( 0.36, 0.54, ujV.a + 0.45 * ( ujA.g - 0.5 ) );',
+        'vec4 ujV = ujE; float ujQ = smoothstep( 0.36, 0.54, ujV.a + 0.45 * ( ujA.g - 0.5 ) );',
         'vec3 ujO = mix( texture2D( ujLeaf, ujP * 0.3 ).rgb * vec3( 1.12, 1.12, 1.08 ) * ( 0.78 + 0.5 * ujG ), vec3( 0.29, 0.38, 0.15 ) * ( 0.3 + 0.9 * ujA.g + 0.6 * ujV.g ) * ( 0.6 + 0.7 * ujG ), 0.88 * ujQ ) * ( 1.0 + 0.3 * ujS );',   // (steep banks face away from the sky: lighter, or they are black holes in the shade)
         'ujC = mix( ujC, ujO, ujF * 0.92 ); float ujY = vUjL.w * step( vUjL.y, 0.004 ); ujC = mix( ujC, dot( ujC, vec3( 0.299, 0.587, 0.114 ) ) * vec3( 0.92, 1.19, 0.26 ), 0.9 * ujY );',
         'ujC = mix( ujC, vec3( 0.37, 0.29, 0.2 ) * ( 0.5 + ujA.g ) * ( 1.0 + 0.45 * ujS ), ujK * ( 0.75 - 0.6 * ujF ) );',
