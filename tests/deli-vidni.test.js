@@ -26,19 +26,21 @@ check('vehicles to look at' + (arg === '1' ? ': all the seven' : ''), arg === '1
 const car = (M, deli, over) => R.garageCar(M, 0xc0392b, '7', true, deli, over);
 
 // ---- 1, 2: what is fitted changes the car
-const nic = [], kolesa = [], garaza = [];
+const nic = [], enake = [], kolesa = [], garaza = [];
 for (const M of cars) {
   const mo = (M.def && M.def.mounts) || {}, own = SEDEM.includes(M.id), s0 = A.sign(car(M, {}, false)), g0 = own && A.sign(car(M, {}, true));
   for (const el of KOLESA) if (!mo[el] && !(POKROV[M.id] || []).includes(el)) kolesa.push(M.id + ' ' + el);
   for (const el of Object.keys(mo).filter(k => D.has(k) && !HIDDEN.includes(k) && SHADER[k] !== 1)) {
-    const miss = [];
-    for (let k = 1; k <= 16; k++) if ((own || k === 6 || k === 16) && !(SHADER[el] || []).includes(k) && A.sign(car(M, { [el]: k }, false)) === s0) miss.push(k);
+    const miss = [], looks = new Set();
+    for (let k = 1; k <= 16; k++) if ((own || k === 6 || k === 16) && !(SHADER[el] || []).includes(k)) { const s = A.sign(car(M, { [el]: k }, false)); looks.add(s); if (s === s0) miss.push(k); }
+    if (looks.size === 1) enake.push(`${M.id} ${el}`);   // (the car changed, but the same whatever is fitted: the part itself not drawn, only what comes with it, as the wheels' other rims)
     // (a stock look among the options: one of the seven's 16 may be what the car has)
     if (miss.length > (own ? 1 : 0)) nic.push(`${M.id} ${el} ${miss.join()}`);
     if (own && KOLESA.includes(el) && A.sign(car(M, { [el]: 16 }, true)) === g0) garaza.push(M.id + ' ' + el);
   }
 }
 check(`${cars.length} vehicles: every part fitted on a mount changes the car`, !nic.length, nic.slice(0, 20).join(' | '));
+check(`${cars.length} vehicles: a part's options differ on the car`, !enake.length, enake.slice(0, 20).join(' | '));
 check('the wheels\' parts are mounted on every vehicle', !kolesa.length, kolesa.slice(0, 20).join(' | '));
 if (arg !== '2' && arg !== '3') check('the seven without a kit: the wheels change in the garage\'s car too', !garaza.length, garaza.join(' | '));
 
@@ -56,6 +58,7 @@ const key = (P, o) => { let s = ''; for (let k = 0; k < 9; k++) s += Math.round(
 const tris = (P, skip) => { const T = []; for (let o = 0; o < P.length; o += 9) if (area(P, o) > 1e-9 && !(skip && skip.has(key(P, o)))) T.push(o / 9); return T; };
 const mm = (v) => (v * 1000).toFixed(0) + ' mm', at = (p) => '@' + p.map(v => v.toFixed(2)).join();
 for (const M of cars.filter(m => SEDEM.includes(m.id))) {
+  if (!M.def || !M.def.mounts) { check(`${M.id}: it has mounts for parts`, false); continue; }
   const S = flat(A.meshes(car(M, {}, false))), TS = tris(S), sN = new Set(TS.map(t => key(S, t * 9))), G0 = L.Grid(S, TS), B0 = L.boxOf(L.corners(S, TS)), out = [];
   const h = SOBA[M.id] || [M.wid / 2 - 0.13, M.wid / 2 - 0.13, M.rw, M.rw, 0.18, 0.18];
   const W = [[M.a, 1, 0], [M.a, -1, 0], [-M.b, 1, 1], [-M.b, -1, 1]].map(([x, s, r]) => ({ x, z: s * h[r], r: h[2 + r], w: h[4 + r] }));
