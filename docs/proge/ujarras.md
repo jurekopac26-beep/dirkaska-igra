@@ -97,3 +97,32 @@ Iz člankov in statistik so vzeta samo dejstva, brez slik in besedil. Viri 4–1
 12. »224, Provincia de Cartago, Costa Rica - panoramio (2).jpg«, CC BY 3.0, naloženo 26. 11. 2013 (vhodna stavba): <https://commons.wikimedia.org/wiki/File:224,_Provincia_de_Cartago,_Costa_Rica_-_panoramio_(2).jpg>.
 13. »224, Provincia de Cartago, Costa Rica - panoramio.jpg«, CC BY 3.0, naloženo 26. 11. 2013 (pokošena trata in bela ograja): <https://commons.wikimedia.org/wiki/File:224,_Provincia_de_Cartago,_Costa_Rica_-_panoramio.jpg>.
 14. »Lago de la Represa de Cachí, Cartago, Costa Rica - panoramio.jpg«, CC BY-SA 3.0, 29. 12. 2010 (rob nad dolino, po koordinatah ~400 m od starta, levo): <https://commons.wikimedia.org/wiki/File:Lago_de_la_Represa_de_Cach%C3%AD,_Cartago,_Costa_Rica_-_panoramio.jpg>.
+
+## Peti krog: svetloba, sence, drobne podrobnosti in hitrejša NIZKA (27. 12. 2026)
+
+Spremenjeni sta samo `js/world-ujarras-obcestje.js` in vrstica `look` v `js/tracks/ujarras.js`; pot, višine, širine, fizika in golden so enaki.
+
+- **Svetloba**: sonce malo toplejše in močnejše (1,28 → 1,5) ter nižje, nebo v sencah bolj modro, tla svetlejša, meglica manj siva. Sence dreves segajo dlje na cesto, senčni gozd ni več skoraj črn. Vrednosti so izbrane po videzu, ne izmerjene na kraju.
+- **Gozdna tla**: lise sonca skozi krošnje (v dežju in ponoči jih ni).
+- **Odpadlo listje** ob robu asfalta, samo pod drevesi, ki segajo do ceste; pod cvetočimi drevesi oranžni cvetni listi. Največ ga je ob robu, na voznem pasu skoraj nič.
+- **Rože v bankini** v zaplatah po eno barvo: rumena (*Sphagneticola trilobata*, vir 15), roza (*Impatiens walleriana*, vir 16), bela (**domneva**, vir ni najden). Da te vrste rastejo prav ob cesti 224, noben vir ne potrdi.
+- **NIZKA je hitrejša**: tla berejo dve sličici namesto petih, listi se ne razkrajajo na robu, bližnje krošnje imajo dve ploskvi na šop namesto treh, na drevesa se senca ne bere; oddaljena dolina je ne bere na nobeni stopnji.
+
+Čas sličice na NIZKA (844 × 390, programsko risanje, avto stoji, mediana, izmenično merjeno na istem računalniku; odstotek je razlika do `main`):
+
+| Mesto | `main` | prejšnji krog | ta krog | klici / tisoč oglišč (`main` → ta krog) |
+|---|---|---|---|---|
+| 300 m | 229 ms | +31 % | 231 ms (+1 %) | 106/448 → 129/423 |
+| 1500 m | 203 ms | +23 % | 200 ms (−1 %) | 113/437 → 123/366 |
+| 1850 m | 263 ms | +25 % | 248 ms (−6 %) | 123/471 → 137/497 |
+| 2300 m | 214 ms | +20 % | 210 ms (−2 %) | 119/407 → 126/375 |
+| 2850 m | 229 ms | +28 % | 249 ms (+9 %) | 127/441 → 125/438 |
+
+Prejšnji krog je bil merjen v ločenem nizu, z enakim postopkom in svojo primerjavo z `main`.
+
+**Ostane v skupni kodi**: ravna črta v meglici (`cloudMist` v `js/render.js`), najbolj vidna na 1850 m.
+
+Dodatna vira (prebrana v povzetkih iskalnika, ne v celoti):
+
+15. *Sphagneticola trilobata*, v Kostariki precej pogosta, rumeni cvetovi: <https://www.mobot.org/MOBOT/research/Edge/jul13/jul13lea.shtml>, <https://tramil.net/en/plant/sphagneticola-trilobata>.
+16. *Impatiens walleriana* (»china«), v Kostariki pogosto podivjana: <https://floracostaricensis.myspecies.info/magnoliopsida/impatiens-walleriana>; barva v igri je domneva.

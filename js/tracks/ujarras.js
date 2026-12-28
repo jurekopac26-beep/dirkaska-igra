@@ -22,7 +22,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     traffic: { mix: [0.62, 0.18, 0.06, 0.1, 0.04] },
     police: { label: 'POLICE', band: '#16181c', text: '#f4f6f0' }, escTo: 'Do cilja',
     // the look of the light and the haze (render's theme for this road: js/render.js reads def.look when it has none of its own)
-    look: { fog: 0xccd6e0, sun: 0xfff2dc, sunI: 1.28, sky: 0xb4cff0, gnd: 0x5a5e40, hemiI: 0.62, tint: [1.0, 1.0, 1.0], sat: 1.04, sunOff: [-64, 96, -58], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },
+    look: { fog: 0xbecddb, sun: 0xffecc8, sunI: 1.5, sky: 0xa9caf6, gnd: 0x6a7044, hemiI: 0.66, tint: [1.0, 1.0, 1.0], sat: 1.08, sunOff: [-76, 90, -66], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },
     // the places on the road (the commentator's lines; js/render.js's sweep over the road slows at def.fly's): the places within 60 m of it in
     // OpenStreetMap (7. 12. 2026): the lookout (its viewpoint), the level crossing of the disused railway to the Atlantic (railway=level_crossing on
     // a disused rail line) and the cemetery of Birrisito just above it (landuse=cemetery, 10 m off the road); the valley, the reservoir (Embalse de Cachí in OSM) and the ruins below it are the lookout's view, not places by the road; checked again 8. 12. 2026: nothing else within 60 m but the street names and a café (a business: not used)
