@@ -964,23 +964,29 @@
       const by = caGround(bx, bz); box(scen.get(bx, bz), bx, by - 0.2, bz, 0.09, 2.3, 0.09, T.hd[bi], [0.6, 0.61, 0.63]); bannerQ(bx, by + 1.35, bz, -T.tx[bi], -T.tz[bi], 0.95, 0.95, 1 - 4 / 8, 1 - 3 / 8, 2 / 8, 3 / 8, ban2); exclPush(bx, bz, 1.6); };
     const arch = (s, rowK, postCol, beamCol) => {   // gantry over the road: two posts at the barriers, a beam, a board both ways; returns [x, y, z, i]
       const i = T.idx(s), x = T.px[i], z = T.pz[i], y = T.hy[i], nx = T.nx[i], nz = T.nz[i], L1 = T.bl[i] + 0.9, L2 = T.br[i] + 0.9, g = scen.get(x, z), hd = T.hd[i];
-      box(g, x - nx * L1, y - 0.6, z - nz * L1, 0.6, 7.4, 0.6, hd, postCol); box(g, x + nx * L2, y - 0.6, z + nz * L2, 0.6, 7.4, 0.6, hd, postCol);
-      const cx = x + nx * (L2 - L1) / 2, cz = z + nz * (L2 - L1) / 2; box(g, cx, y + 6.1, cz, 0.55, 0.65, L1 + L2 + 0.6, hd, beamCol);
-      const [v0, v1] = row(rowK); bannerQ(x, y + 4.3, z, T.tx[i], T.tz[i], 12.8, 1.6, v0, v1);
+      if (TB) TB.frame(rowK, i);
+      else {
+        box(g, x - nx * L1, y - 0.6, z - nz * L1, 0.6, 7.4, 0.6, hd, postCol); box(g, x + nx * L2, y - 0.6, z + nz * L2, 0.6, 7.4, 0.6, hd, postCol);
+        const cx = x + nx * (L2 - L1) / 2, cz = z + nz * (L2 - L1) / 2; box(g, cx, y + 6.1, cz, 0.55, 0.65, L1 + L2 + 0.6, hd, beamCol);
+        const [v0, v1] = row(rowK); bannerQ(x, y + 4.3, z, T.tx[i], T.tz[i], 12.8, 1.6, v0, v1);
+      }
       const e = exclPush(x, z, Math.max(L1, L2) + 6); crSoft.add(e); return [x, y, z, i];
     };
     const person = (x, z, ro, o) => crowdPut(CR, x, caGround(x, z), z, -Math.sin(ro), Math.cos(ro), Object.assign({ col: fans[Math.floor(R() * fans.length)] }, o), 1);
     const safCols = [[0.78, 0.72, 0.56], [0.42, 0.44, 0.3], [0.9, 0.89, 0.85], [0.62, 0.58, 0.44], [0.3, 0.36, 0.26]];
     const clearOf = (x, z, r) => { const n = vrNear(x, z); if (n.i < 0) return [x, z]; const i = n.i, sg = Math.sign(n.lat) || 1, need = (sg > 0 ? T.br[i] : T.bl[i]) + r + 1; if (n.d >= need) return [x, z]; return [x + T.nx[i] * sg * (need - n.d), z + T.nz[i] * sg * (need - n.d)]; };   // (a building the map puts on the game's wider road: moved out beside it)
     const cpAlt = T.cpS.map(s => fmtAlt(T.altAt(T.hy[T.idx(s)])));
+    const TB = World.table ? World.table.on(out, T, { alts: cpAlt, vp, ground: caGround }) : null;   // (the frames over the road: js/world-table.js; null = the plain ones below)
 
     /* ---- MWANZO (the start, where the descent road leaves the rim road): gantry with the start lights, the timing hut, the road closed behind ---- */
     {
       const [x, y, z, i] = arch(sStart, 0, [0.2, 0.22, 0.26], [0.14, 0.15, 0.18]), nx = T.nx[i], nz = T.nz[i];
-      box(scen.get(x, z), x, y + 6.75, z, 0.5, 1.1, 5.4, T.hd[i], [0.08, 0.08, 0.09]);
-      const lights = [], lg = new THREE.BoxGeometry(0.62, 0.62, 0.62);
-      for (let k = 0; k < 5; k++) { const o = (k - 2) * 1.0, m = new THREE.Mesh(lg, new THREE.MeshBasicMaterial({ color: 0x2a0606 })); m.position.set(x + nx * o, y + 7.3, z + nz * o); m.rotation.y = -T.hd[i]; root.add(m); lights.push(m); }
-      out.dyn.lights = lights;
+      if (!TB) {
+        box(scen.get(x, z), x, y + 6.75, z, 0.5, 1.1, 5.4, T.hd[i], [0.08, 0.08, 0.09]);
+        const lights = [], lg = new THREE.BoxGeometry(0.62, 0.62, 0.62);
+        for (let k = 0; k < 5; k++) { const o = (k - 2) * 1.0, m = new THREE.Mesh(lg, new THREE.MeshBasicMaterial({ color: 0x2a0606 })); m.position.set(x + nx * o, y + 7.3, z + nz * o); m.rotation.y = -T.hd[i]; root.add(m); lights.push(m); }
+        out.dyn.lights = lights;
+      }
       const [hx, hz] = onSide(sStart - 6, -1, 3.2), hy = caGround(hx, hz), gh = scen.get(hx, hz);   // the timing hut: whitewashed, a green iron roof
       box(gh, hx, hy - 0.4, hz, 4.0, 3.1, 2.8, T.hd[i], [0.9, 0.88, 0.82], [0.3, 0.42, 0.32]); box(gh, hx, hy + 1.3, hz, 4.05, 0.9, 2.85, T.hd[i], [0.2, 0.26, 0.3], null, true);
       exclPush(hx, hz, 5); CR.block(hx, hz, 4.2, 3, T.hd[i]);

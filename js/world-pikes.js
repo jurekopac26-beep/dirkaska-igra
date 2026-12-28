@@ -4886,21 +4886,27 @@
     };
     const arch = (s, slot, postCol, beamCol) => {   // gantry over the road: two posts at the barriers, a beam, a text board both ways; returns [x, y, z, i]
       const i = T.idx(s), x = T.px[i], z = T.pz[i], y = T.hy[i], nx = T.nx[i], nz = T.nz[i], L1 = T.bl[i] + 0.9, L2 = T.br[i] + 0.9, g = scen.get(x, z), hd = T.hd[i];
-      box(g, x - nx * L1, y - 0.5, z - nz * L1, 0.7, 7.3, 0.7, hd, postCol); box(g, x + nx * L2, y - 0.5, z + nz * L2, 0.7, 7.3, 0.7, hd, postCol);
-      const cx = x + nx * (L2 - L1) / 2, cz = z + nz * (L2 - L1) / 2; box(g, cx, y + 6.1, cz, 0.6, 0.7, L1 + L2 + 0.7, hd, beamCol);
-      bannerQ(x, y + 4.3, z, T.tx[i], T.tz[i], 13.6, 1.7, slot);
+      if (TB) TB.frame(slot, i);
+      else {
+        box(g, x - nx * L1, y - 0.5, z - nz * L1, 0.7, 7.3, 0.7, hd, postCol); box(g, x + nx * L2, y - 0.5, z + nz * L2, 0.7, 7.3, 0.7, hd, postCol);
+        const cx = x + nx * (L2 - L1) / 2, cz = z + nz * (L2 - L1) / 2; box(g, cx, y + 6.1, cz, 0.6, 0.7, L1 + L2 + 0.7, hd, beamCol);
+        bannerQ(x, y + 4.3, z, T.tx[i], T.tz[i], 13.6, 1.7, slot);
+      }
       const e = { x, z, r: Math.max(L1, L2) + 6 }; excl.push(e); crSoft.add(e); return [x, y, z, i];
     };
     const fmtAlt = (m) => String(Math.round(m)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' m';
     const cpAlt = T.cpS.map(s => fmtAlt(T.altAt ? T.altAt(T.hy[T.idx(s)]) : 0));
+    const TB = World.table ? World.table.on(out, T, { alts: cpAlt, vp: P.vp, ground: pkGround }) : null;   // (the frames over the road: js/world-table.js; null = the plain ones below)
 
     /* ---- START: gantry with the start lights, timing hut, paddock with team tents, trailers, cars and spectators ---- */
     {
       const [x, y, z, i] = arch(sStart, 0, [0.2, 0.22, 0.26], [0.14, 0.15, 0.18]), nx = T.nx[i], nz = T.nz[i], g = scen.get(x, z);
-      box(g, x, y + 6.8, z, 0.5, 1.1, 5.4, T.hd[i], [0.08, 0.08, 0.09]);   // light panel on top of the beam
-      const lights = [], lg = new THREE.BoxGeometry(0.62, 0.62, 0.62);
-      for (let k = 0; k < 5; k++) { const o = (k - 2) * 1.0, m = new THREE.Mesh(lg, new THREE.MeshBasicMaterial({ color: 0x2a0606 })); m.position.set(x + nx * o, y + 7.35, z + nz * o); m.rotation.y = -T.hd[i]; root.add(m); lights.push(m); }
-      out.dyn.lights = lights;
+      if (!TB) {
+        box(g, x, y + 6.8, z, 0.5, 1.1, 5.4, T.hd[i], [0.08, 0.08, 0.09]);   // light panel on top of the beam
+        const lights = [], lg = new THREE.BoxGeometry(0.62, 0.62, 0.62);
+        for (let k = 0; k < 5; k++) { const o = (k - 2) * 1.0, m = new THREE.Mesh(lg, new THREE.MeshBasicMaterial({ color: 0x2a0606 })); m.position.set(x + nx * o, y + 7.35, z + nz * o); m.rotation.y = -T.hd[i]; root.add(m); lights.push(m); }
+        out.dyn.lights = lights;
+      }
       // timing hut beside the line, flags along the start straight
       const [hx, hz] = onSide(sStart - 4, -1, 4.5), hy = pkGround(hx, hz), gh = scen.get(hx, hz);
       box(gh, hx, hy, hz, 4.2, 2.7, 3, T.hd[i], [0.92, 0.9, 0.84], [0.5, 0.3, 0.2], true); box(gh, hx, hy + 1.3, hz, 4.25, 0.9, 3.05, T.hd[i], [0.2, 0.3, 0.42], null, true); gable(gh, hx, hy + 2.7, hz, 4.6, 3.4, 1.1, T.hd[i], [0.62, 0.2, 0.14], [0.92, 0.9, 0.84]);
@@ -4926,8 +4932,8 @@
 
     /* ---- checkpoints: gantry with a red board "CPn  altitude" and a big red map pin on top ---- */
     T.cpS.forEach((s, k) => {
-      const [x, y, z, i] = arch(s, 2 + k, [0.86, 0.86, 0.88], [0.8, 0.14, 0.12]), g = scen.get(x, z), red = [0.86, 0.12, 0.1];
-      cone(g, x, y + 10.2, z, 1.5, -3.4, 10, red, red, 0);   // the pin: a cone point down, a ball on top, a white dot
+      const [x, y, z, i] = arch(s, 2 + k, [0.86, 0.86, 0.88], [0.8, 0.14, 0.12]), g = TB ? new GB() : scen.get(x, z), red = [0.86, 0.12, 0.1];
+      cone(g, x, y + 10.2, z, 1.5, -3.4, 10, red, red, 0);   // the pin: a cone point down, a ball on top, a white dot Not over the cloth (js/world-table.js): built aside, the dice stay in their places
       ico0(g, x, y + 10.35, z, 1.75, 1, red, R, 0.02); ico0(g, x, y + 11.75, z, 0.75, 0.55, [0.98, 0.98, 0.98], R, 0.02);
       const side = T.br[i] > T.bl[i] ? 1 : -1; crowd(s - 14, s + 10, side, 2, 0.55); crowd(s - 10, s + 6, -side, 1, 0.4);
     });
