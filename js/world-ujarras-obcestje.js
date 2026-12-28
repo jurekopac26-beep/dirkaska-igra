@@ -860,7 +860,9 @@
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 ujWood;\nvarying vec4 vUjL;\nvarying vec3 vUjW;\nvarying vec3 vUjN;\nvarying float vUjI;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvUjW = ( modelMatrix * vec4( position, 1.0 ) ).xyz; vUjN = normal; vUjL = ujWood;\n#if NUM_DIR_LIGHTS > 0 && NUM_HEMI_LIGHTS > 0\n  vUjI = smoothstep( 1.1, 2.0, directionalLights[ 0 ].color.g / max( hemisphereLights[ 0 ].skyColor.g, 0.001 ) );\n#else\n  vUjI = 0.0;\n#endif');
       // (the low quality level: two readings of one picture instead of five of two. The same grass, floor of the wood, park and side road from less)
       if (low) { sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vUjL;\nvarying vec3 vUjW;\nvarying vec3 vUjN;\nvarying float vUjI;').replace('#include <map_fragment>', '').replace('#include <color_fragment>', [
-        'vec4 ujA = texture2D( map, vUjW.xz * 0.172 ), ujB = texture2D( map, vUjW.xz * 0.041 + 0.57 ); float ujS = smoothstep( 0.24, 0.46, 1.0 - vUjN.y ), ujH = ujB.a + 0.4 * ( ujA.g - 0.5 );',
+        'float ujS = smoothstep( 0.24, 0.46, 1.0 - vUjN.y ); vec2 ujP = vUjW.xz;',
+        'if ( ujS > 0.5 ) ujP = vec2( abs( vUjN.x ) > abs( vUjN.z ) ? vUjW.z : vUjW.x, vUjW.y * 1.15 );',   // (steep faces take the picture from the side, as on the other levels: no long streaks)
+        'vec4 ujA = texture2D( map, ujP * 0.172 ), ujB = texture2D( map, ujP * 0.041 + 0.57 ); float ujH = ujB.a + 0.4 * ( ujA.g - 0.5 );',
         'vec3 ujC = vColor * 2.0 * ujA.rgb * ( 0.8 + 0.4 * ujB.g + 0.4 * ujS );',
         'float ujF = vUjL.x * ( 1.0 - vUjL.y ), ujY = vUjL.w * step( vUjL.y, 0.004 );',
         'vec3 ujO = mix( mix( vec3( 0.22, 0.17, 0.11 ), vec3( 0.62, 0.44, 0.25 ), smoothstep( -0.03, 0.05, ujA.r - ujA.g ) ), vec3( 0.27, 0.35, 0.14 ), smoothstep( 0.42, 0.56, ujH ) );',   // (fallen leaves: the grass picture's dry blades)

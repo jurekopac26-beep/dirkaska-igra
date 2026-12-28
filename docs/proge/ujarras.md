@@ -137,16 +137,17 @@ Spremenjen je samo `js/world-ujarras-obcestje.js`; pot, višine, širine, fizika
 - **Bromelije na drevesih** (vir 18): na 553 večjih drevesih po več skupaj, na deblu in vejah; približno tretjina rdečkastih. Raziskava, po kateri so razporejene, je iz okolice Monteverdeja na podobni višini, ne iz Ujarrása. **Domneva**: delež dreves, število, velikost in barva.
 - Oblakov ali megle na določeni višini ni dodanih, ker vira za Ujarrás ni.
 - Na NIZKA ima gunera štiri ravne liste brez pecljev, bromelije pa so tri na drevo.
+- **Gozdna tla na strmini, NIZKA**: strme ploskve berejo sliko tal s strani (kot na višjih stopnjah), zato pri 300 m ni več dolgih rjavih prog.
 
 Čas sličice na NIZKA (844 × 390, programsko risanje, avto stoji, mediana, izmenično merjeno na istem računalniku, `main` 28. 12.):
 
 | Mesto | `main` | ta krog | klici / tisoč oglišč (`main` → ta krog) |
 |---|---|---|---|
-| 300 m | 213 ms | 220 ms (+3 %) | 106/448 → 130/433 |
-| 1100 m | 198 ms | 211 ms (+7 %) | 122/417 → 129/403 |
-| 2850 m | 214 ms | 231 ms (+8 %) | 127/441 → 125/442 |
+| 300 m | 212 ms | 218 ms (+3 %) | 106/448 → 130/433 |
+| 1100 m | 197 ms | 213 ms (+8 %) | 122/417 → 129/403 |
+| 2850 m | 213 ms | 231 ms (+8 %) | 127/441 → 125/442 |
 
-Po meritvi se je spremenil samo še odtenek listov gunere.
+**Manjka v skupni kodi**: položnejši breg desno 150 do 550 m (`breg` v `js/tracks/ujarras.js`) še ne deluje, ker funkcije `vrBreg` (`js/world-vrsic.js`) ni na `main`.
 
 Dodatna vira (prebrana v izvlečkih iskalnika, ne v celoti; besedila in slike niso prevzeti):
 
