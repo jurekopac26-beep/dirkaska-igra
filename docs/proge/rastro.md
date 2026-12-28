@@ -75,7 +75,7 @@ Prepusti potokov pod cesto (OSM `tunnel=culvert`, deset) so narisani od videza 6
 
 - **obcestni betonski zid** ni več enakomerno bel: temen in zelenkast pri vlažnem dnu, na vrhu neenakomerne temne lise in zeleni madeži, zunanja stran bolj zelena (samo barve v ogliščih, brez novih oglišč). Vir za zid: OSM `way 993360229` (`barrier=wall`, `material=concrete`, `height=1`);
 - **betonska kanaleta** za rdečim robom na strani pobočja, samo ob betonski cesti (do 2898 m), 18 odsekov, skupaj 2,4 km (od tega del pred štartom); ni je na mostu, ob izogibališčih in v ustjih stranskih cest. Je narisan pas na bankini, fizika zanjo ne ve. Vir: ob cesti redno čistijo odprte kanalete in prepuste ([OCP](https://ocp.news/geral/serra-do-rio-do-rastro-comeca-a-receber-servicos-de-manutencao), [Engeplus](https://www.engeplus.com.br/noticia/transito/2017/serra-do-rio-do-rastro-recebe-servicos-de-manutencao-e-conservacao));
-- **cvetoča drevesa**: 705 od 25.535 dreves (2,8 %), pogosteje ob cesti, ima bele, rožnate in vijolične cvetove na isti krošnji kot manacá-da-serra ([*Pleroma mutabile*](https://en.wikipedia.org/wiki/Pleroma_mutabile)), pionirsko drevo vlažnih pobočij do Santa Catarine. Mesta, število in velikost dreves so ostali.
+- **cvetoča drevesa**: 705 od 25.535 dreves (2,8 %), pogosteje ob cesti, ima bele, rožnate in vijolične cvetove kot manacá-da-serra ([*Pleroma mutabile*](https://en.wikipedia.org/wiki/Pleroma_mutabile)), pionirsko drevo vlažnih pobočij do Santa Catarine. Mesta, število in velikost dreves so ostali.
 
 **Sklepi, ki jih vir ne pove**: mah in lise na zidu (iz vlage, megle in gozda), širina kanalete in odseki, na katerih je, ter to, da manacá raste prav ob tej cesti in koliko ga je. Članki so bili brani samo prek povzetkov iskanja.
 
@@ -162,3 +162,22 @@ Povprečje vseh 120 meritev je +7,2 %; 21 jih je nad 10,5 %. Posamezna meritev m
 | nizka, dež | +3,4 % (8,0) | +1,8 % (5,7) | +3,0 % (6,0) | +2,1 % (3,9) |
 
 Povprečje vseh 120 meritev je +0,6 %. S 40 pari: nizka pri 950 m +4,5 do +8,2 %, pri 250 m −0,7 do +1,9 %; visoka v dežju pri 3350 m s cenejšimi sencami −0,3 in −0,6 %. Na pravem telefonu ni merjeno. Slike: veja `slike/rastro-2712`, mapa `k1091`.
+
+**Krošnje in potok, 28. 12. 2026** (K1131, po izbiri 769 A s popravki; samo `js/world-rastro.js`; potek, širine, trki in fizika so isti):
+
+- **cvetoče krošnje** imajo vsaka eno mirno barvo, od rožnate do bledo vijolične, od drevesa do drevesa malo drugačno; listje je v njej samo drobno zrno, spodaj ostane nekaj zelene. Lis ni več;
+- **potoki** imajo strugo: temno mokro dno s prodom, neraven rob, bregova, ki se iztečeta v barvo tal, odsev neba, blesk sonca samo na vodi in peno samo tam, kjer teče strmo. Mesta, dolžina (756 m) in prepusti so isti, oglišč je 1505 namesto 3504.
+
+**Sklepi, ki jih vir ne pove**: ena barva na krošnjo (v naravi ima manacá na istem drevesu cvetove več barv; tu je izbrana enakomerna krošnja), barva vode in dna, širina bregov.
+
+Čas slike v primerjavi z `main` (`f378959`), 15 izmeničnih parov pri 3350, 1350 (potok), 950 in 250 m. Povprečje štirih mest, v oklepaju najslabše:
+
+| stopnja | suho | dež |
+|---|---|---|
+| visoka, visoka kakovost, polne sence | −2,1 % (−0,6) | −1,8 % (−0,3) |
+| visoka, visoka kakovost, cenejše sence | −0,5 % (+1,9) | −1,5 % (−0,2) |
+| visoka, »Normalno«, cenejše sence | −1,0 % (+0,1) | +2,5 % (+3,5) |
+| srednja, »Normalno«, cenejše sence | −0,8 % (+0,7) | +0,4 % (+5,3) |
+| nizka, »Normalno«, cenejše sence | +2,0 % (+5,9) | +3,4 % (+5,2) |
+
+Edina točka nad mejo je bila srednja stopnja suho pri 250 m (+10,4 %); s 40 pari je +0,1 % in ta vrednost je v tabeli. Na pravem telefonu ni merjeno. Slike: veja `slike/rastro-2712`, mapa `k1131`.
