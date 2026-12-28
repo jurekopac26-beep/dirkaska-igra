@@ -299,7 +299,7 @@
   if (typeof World === 'undefined' || !World.api || !World.ujarrasObcestje) return;
   const API = World.api, { TAU, rng, clamp } = API;
   const AT = 1024, CE = 256, CUT = 0.4;   // the atlas, its cells, the alpha a leaf is cut at
-  const A = { LEAF: 0, FINE: 1, BIG: 2, PALM: 3, FROND: 4, FERN: 5, TALL: 6, SOD: 7, BLOOM: 8, BOUG: 9, WEED: 10, EDGE: 11, BARK: 12, VINE: 13, BANANA: 14, SOLID: 15 };
+  const A = { LEAF: 0, FINE: 1, BIG: 2, PALM: 3, FROND: 4, FERN: 5, TALL: 6, SOD: 7, BLOOM: 8, BOUG: 9, WEED: 10, EDGE: 11, BARK: 12, VINE: 13, BANANA: 14, GUN: 15 };
   const R = World.ujarrasRastje = { A, atlas: null, leafMat, take: null, extra: null, stats: null };
 
   // ---- the atlas ----
@@ -370,7 +370,13 @@
       for (let k = 0; k < 46; k++) { const an = rb(0, TAU), q = Math.sqrt(rk()), x = 192 + Math.cos(an) * q * 50, y = 56 + Math.sin(an) * q * 42, R0 = rb(2.1, 3.5), a = rb(0, TAU), h = rb(0.86, 1); for (let j = 0; j < 5; j++) { c.fillStyle = css([1, 1, 1], h * (0.9 + 0.1 * (j % 2))); c.beginPath(); c.ellipse(x + Math.cos(a + j * 1.257) * R0 * 0.6, y + Math.sin(a + j * 1.257) * R0 * 0.6, R0 * 0.62, R0 * 0.44, a + j * 1.257, 0, TAU); c.fill(); } } });
     cell(A.BARK, () => { c.fillStyle = css([0.52, 0.48, 0.41], 1); c.fillRect(0, 0, 256, 256); for (let k = 0; k < 900; k++) { const x = rn() * 256, y = rn() * 256; c.fillStyle = css([[0.42, 0.38, 0.31], [0.6, 0.57, 0.5], [0.36, 0.33, 0.27], [0.5, 0.52, 0.38]][Math.floor(rn() * 4)], 1, ra(0.25, 0.7)); c.fillRect(x, y, ra(2, 9), ra(5, 30)); }
       for (let k = 0; k < 34; k++) { c.fillStyle = css(k % 2 ? [0.72, 0.73, 0.66] : [0.4, 0.47, 0.25], 1, 0.6); c.beginPath(); c.ellipse(rn() * 256, rn() * 256, ra(5, 16), ra(6, 22), rn(), 0, TAU); c.fill(); } });
-    cell(A.SOLID, () => { c.fillStyle = '#fff'; c.fillRect(0, 0, 256, 256); });
+    // the gunnera's leaf from above: round, lobed and toothed, a notch at the stalk, thick pale ribs that fork, the blade puckered between them
+    cell(A.GUN, () => { const rk = rng(615), X0 = 128, Y0 = 150, L = 9, rad = (t) => { const f = Math.abs(((t * L) % 1) - 0.5) * 2; return (112 - 34 * Math.pow(f, 2.2) + 5 * Math.sin(t * 190)) * (0.86 + 0.2 * Math.sin(Math.PI * t)); }, an = (t) => -Math.PI * 0.93 + t * Math.PI * 1.86;
+      const P = (t, q) => [X0 + Math.sin(an(t)) * rad(t) * q, Y0 - Math.cos(an(t)) * rad(t) * q], G0 = [0.33, 0.5, 0.18];
+      c.fillStyle = css(G0, 0.86); c.beginPath(); c.moveTo(X0, Y0); for (let i = 0; i <= 260; i++) c.lineTo(...P(i / 260, 1)); c.closePath(); c.fill(); c.save(); c.clip();
+      for (let k = 0; k < 900; k++) { const p = P(rk(), Math.sqrt(rk())), w = 2 + rk() * 5; c.fillStyle = css(k % 3 ? G0 : [0.46, 0.6, 0.24], 0.62 + rk() * 0.5, 0.5); c.beginPath(); c.ellipse(p[0], p[1], w, w * 0.6, rk() * TAU, 0, TAU); c.fill(); }
+      const rib = (a, b, w) => { c.strokeStyle = css([0.2, 0.32, 0.12], 0.8, 0.7); c.lineWidth = w + 2.5; c.beginPath(); c.moveTo(a[0] + 1.5, a[1] + 1.5); c.lineTo(b[0] + 1.5, b[1] + 1.5); c.stroke(); c.strokeStyle = css([0.64, 0.68, 0.38], 1, 0.8); c.lineWidth = w; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); };
+      for (let k = 0; k < L; k++) { const t = (k + 0.5) / L; rib([X0, Y0], P(t, 0.93), 3.4); for (const d of [-1, 1]) { rib(P(t, 0.42), P(t + d * 0.034, 0.84), 1.9); rib(P(t, 0.64), P(t + d * 0.022, 0.92), 1.3); } } c.restore(); });
     return c.getImageData(0, 0, AT, AT);
   }
 
@@ -545,6 +551,29 @@
       b.strip(cell, Q, -s, c, W * (0.85 + rn() * 0.3), col, k0, k1);
     }
   }
+  // gunnera ("sombrilla de pobre"): a few huge round leaves on thick reddish stalks, each a shallow bowl that leans outwards (docs/proge/ujarras.md, source 17)
+  function gunnera(b, rn, x, y, z, R0, low) {
+    const n = low ? 4 : 5 + Math.floor(rn() * 3), a0 = rn() * TAU, u0 = 3 / 4 + 0.003, v0 = 3 / 4 + 0.003, S = 0.244;
+    for (let j = 0; j < n; j++) {
+      const a = a0 + j * GOLD, mid = j === 0, r = R0 * (mid ? 0.8 : 0.72 + rn() * 0.4), q = mid ? 0.15 : R0 * (0.75 + rn() * 0.45), h = R0 * (mid ? 1.25 : 0.62 + rn() * 0.5), ca = Math.cos(a), sa = Math.sin(a), tl = mid ? 0.12 : 0.3 + rn() * 0.35, ct = Math.cos(tl), st = Math.sin(tl);
+      const cx = x + ca * q, cy = y + h, cz = z + sa * q, col = vary(rn, [0.84, 0.88, 0.82], 0.3);
+      if (!low) b.tube([[x, y - 0.2, z], [x + ca * q * 0.45, y + h * 0.7, z + sa * q * 0.45], [cx, cy - 0.02, cz]], [0.07, 0.055, 0.04], 3, [0.9, 0.62, 0.44], 0.6, 0.95);
+      const m = low ? 1 : 2, at = b.n;
+      for (let i = 0; i <= m; i++) for (let k = 0; k <= m; k++) {   // (e: outwards, w: across; the notch of the picture towards the plant's middle)
+        const e = i / m * 2 - 1, w = k / m * 2 - 1, up = low ? 0.05 : (e || w) ? 0.16 * r : 0, E = e * r, W = w * r;
+        b.v(cx + ca * (E * ct + up * st) - sa * W, cy - E * st + up * ct, cz + sa * (E * ct + up * st) + ca * W, ca * (st - e * 0.35) + sa * w * 0.35, 1, sa * (st - e * 0.35) - ca * w * 0.35, col, 0.86 + 0.16 * (mid ? 1 : 0.6 + 0.4 * Math.abs(e)), u0 + (k / m) * S, v0 + (1 - i / m) * S);
+      }
+      for (let i = 0; i < m; i++) for (let k = 0; k < m; k++) { const t = at + i * (m + 1) + k; b.q(t, t + 1, t + m + 2, t + m + 1); }
+    }
+  }
+  // bromeliads on a tree: on a few of the larger trees, many together, on the stem and the boughs (docs/proge/ujarras.md, source 18)
+  function perched(b, rn, S, r0, low) {
+    const n = low ? 3 : 11 + Math.floor(rn() * 7);
+    for (let k = 0; k < n; k++) {
+      const s = S[k % S.length], t = 0.25 + 0.7 * rn(), a = rn() * TAU, L = 0.5 + rn() * 0.45, x = s[0][0] + (s[1][0] - s[0][0]) * t + Math.cos(a) * r0, y = s[0][1] + (s[1][1] - s[0][1]) * t, z = s[0][2] + (s[1][2] - s[0][2]) * t + Math.sin(a) * r0, c = rn() < 0.3 ? vary(rn, [1.7, 0.78, 0.6], 0.2) : vary(rn, [1.3, 1.3, 0.8], 0.24);
+      rosette(b, rn, A.BANANA, x, y, z, L, L * 0.62, low ? 5 : 8, 1.05, low ? 0.4 : 0.05, c, 0.62, 1.1, low ? 1 : 2);
+    }
+  }
   const PALE = [1.35, 1.34, 1.24], BROWN = [0.82, 0.74, 0.64], FERNY = [0.55, 0.45, 0.36];
   // kind: 0 round broadleaf, 1 tall forest tree with a flat crown, 2 guarumo, 3 tree fern, 4 orange-flowered shade tree
   function tree(b, rn, kind, x, y, z, h, wide, near) {
@@ -561,8 +590,10 @@
     if (near) b.tube([[x - lx * 0.1, y - 0.5, z - lz * 0.1], [x, y + 0.9, z], wa, top], [r0 * 1.75, r0, r0 * 0.8, r0 * 0.55], 5, tone, 0.62, 0.95); else b.tube([[x, y - 0.5, z], top], [r0, r0 * 0.55], 3, tone, 0.6, 0.85);
     const col = vary(rn, kind === 1 ? [0.84, 0.92, 0.9] : kind === 4 ? [1.24, 1.2, 1.1] : [0.96, 0.98, 0.94], kind === 4 ? 0.16 : 0.36), cell = kind === 4 ? A.BLOOM : kind === 1 || rn() < 0.42 ? A.FINE : A.LEAF, cx = x + lx * 1.2, cz = z + lz * 1.2;
     if (near) {
-      for (let j = 0; j < 4; j++) { const a = j * 1.571 + rn() * 1.1, q = rx * (0.45 + rn() * 0.2); b.tube([[top[0], top[1] - ry * 0.25 * j, top[2]], [cx + Math.cos(a) * q, y + cy + ry * (rn() * 0.5 - 0.1), cz + Math.sin(a) * q]], [r0 * 0.42, r0 * 0.16], 3, tone, 0.75, 0.9); }
+      const S = [[[x, y + 1.4, z], wa], [wa, top], [[x, y + 1.4, z], wa]];
+      for (let j = 0; j < 4; j++) { const a = j * 1.571 + rn() * 1.1, q = rx * (0.45 + rn() * 0.2); b.tube([[top[0], top[1] - ry * 0.25 * j, top[2]], [cx + Math.cos(a) * q, y + cy + ry * (rn() * 0.5 - 0.1), cz + Math.sin(a) * q]], [r0 * 0.42, r0 * 0.16], 3, tone, 0.75, 0.9); S.push([top, [cx + Math.cos(a) * q, y + cy + ry * 0.3, cz + Math.sin(a) * q]]); }
       crown(b, rn, cx, y + cy, cz, rx, ry, kind === 1 ? 11 : 10, API.LOD.tier === 0 ? 2 : 3, Math.min(3.3, rx * 0.86), cell, col, 0.5);
+      if (h > 8.5 && rn() < 0.36) { perched(b, rn, S, r0, API.LOD.tier === 0); R.stats.perched = (R.stats.perched || 0) + 1; }
     } else crown(b, rn, cx, y + cy, cz, rx, ry, 5, 2, rx * 1.24, cell, col, 0.54);
   }
 
@@ -684,6 +715,13 @@
           else { const H = (0.36 + rn() * 0.36) * tall, c = vary(rn, [1, 1.05, 0.94], 0.26); for (let q = 0; q < (nearby ? 3 : 2); q++) band(b, rn, A.WEED, x + (rn() - 0.5) * H * 1.6, y, z + (rn() - 0.5) * H * 1.6, dx, dz, H * 1.7, H, 0.35 + 0.5 * rn(), c, 0.62, 1.1); }
           stats.bushes++;
         }
+      }
+      // gunnera on the wooded banks, in groups; where exactly is not from a source
+      for (let j = 0; j < 4; j++) {
+        const h3 = hash(i * 47 + j, side * 29 + 3), o = bar + 2.4 + j * 3.4 + hash(i * 47 + j, side * 29 + 1) * 2.6, al = (hash(i * 47 + j, side * 29 + 2) - 0.5) * T.ds, x = T.px[i] + T.nx[i] * side * o + tx * al, z = T.pz[i] + T.nz[i] * side * o + tz * al;
+        if (patch(x * 0.3 + 90, z * 0.3 - 41) < 0.56 || h3 > 0.24 || vrLCf(x, z, 1) < 0.5 || vrLCf(x, z, 3) > 0.2) continue;
+        const nr = vrNear(x, z); if (nr.i < 0 || nr.dd < 2 || ctx.excluded(x, z) || inLawn(x, z) || World.ujarrasRastje.inBare(x, z, 1.5) || !free(x, z, 1.8) || (look && (x - look[0]) ** 2 + (z - look[1]) ** 2 < 22 * 22)) continue;
+        const rn = rng(Math.floor(hash(i * 47 + j, side * 29 + 4) * 2147483000) + 1); gunnera(buf(x, z, 'p'), rn, x, vrGround(x, z) - 0.05, z, 0.62 + rn() * 0.42, low); stats.gunnera = (stats.gunnera || 0) + 1;
       }
       // the open slopes farther out: thickets with tall grass round them, single tufts in the pasture between
       for (let j = 0; j < WILD.length; j++) {
