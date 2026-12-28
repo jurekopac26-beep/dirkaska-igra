@@ -113,3 +113,34 @@ Na 48 mestih okoli kroga je klicev povprečno 188 (prej 181), največ 259 (prej 
 - teksture proge brez anizotropnega filtriranja.
 
 **Testi:** povezani 27/27 in `tests/hiva.test.js` 10/10. Od brskalniških je rdeč samo `world` (golden odtis; enako rdeč, z istimi skupinami mrež, je na osnovi te veje; posodobi ga `golden.yml`), izidi drugih so v oddaji na tabli.
+
+### Krog 4: značaj kraja (28. 12. 2026)
+
+**Kaj je drugače iz kamere za avtom:**
+- Zemljen nasip ob zunanjem vznožju mestnega obzidja, po obrisu zidu iz OSM: visok okoli 1,5 do 3,2 m, širok do okoli 6,5 m, neenakomeren, s temnejšimi in svetlejšimi progami, kot jih spere dež. Pri cesti, vratih, poteh in hišah se izteče. Najbolj se vidi na 330 in 2400 m; na 2100 m ga ni, ker je zid tik ob cesti.
+- Glinene peči za kruh (tandir) pri vratih 10 ilovnatih hiš.
+- Shojena, svetlejša tla pred vrati hiš, ob pečeh temnejša od pepela. Ta sprememba je majhna.
+
+**Viri** (brani samo povzetki v iskalniku, strani niso bile odprte): da obzidje stoji na visokem strmem zemljenem nasipu, turkestantravel.com (stran o obzidju Ičan Kale); da družine v Hivi pečejo v glinenih pečeh na prostem, euronews.com (23. 12. 2014, 9. 6. 2026) in aramcoworld.com (2015). **Približek:** višina in širina nasipa, katera hiša ima peč, velikost peči, oblika shojenih tal.
+
+**Ni narisano:** ajvani pri navadnih hišah, namakalni jarki in grobovi na pobočju zidu (vir jih potrjuje samo drugje ali brez lege).
+
+**Izvedba:** nasip in tla so v obstoječi mreži tal, peči v mreži hiš. Drevesa, grmi in zeli na nasipu stojijo na njem, vlažno vznožje zidu se začne nad njim. Potek, širine, višine ceste, fizika in skupne datoteke so nespremenjeni.
+
+**Čas sličice, klici in oglišča** (stoječ avto brez drugih avtov, 480 × 270, sence, programsko risanje, zanka igre ustavljena, izmenični zagoni, mediana; `main` = ace604630; na telefonu ni merjeno):
+
+| Kraj | NIZKA `main` → zdaj, ms | Razlika | Klici | Tisoč oglišč | VISOKA `main` → zdaj, ms | VISOKA krog 3 → zdaj, ms |
+|---|---|---|---|---|---|---|
+| 0 m | 61,3 → 65,1 | +6,2 % | 127 → 139 | 522 → 431 | 76,5 → 125,6 | 123,4 → 123,3 (−0,1 %) |
+| 330 m | 53,9 → 55,3 | +2,6 % | 94 → 111 | 467 → 397 | 79,9 → 110,7 | 106,4 → 106,4 (0,0 %) |
+| 900 m | 59,3 → 56,5 | −4,7 % | 95 → 114 | 473 → 369 | 77,1 → 108,8 | 109,8 → 110,4 (+0,5 %) |
+| 1240 m | 48,8 → 51,7 | +5,9 % | 99 → 102 | 398 → 318 | 79,6 → 112,1 | 109,5 → 107,3 (−2,0 %) |
+| 1500 m | 54,2 → 52,2 | −3,7 % | 107 → 112 | 453 → 306 | 85,1 → 107,5 | 117,7 → 103,8 (−11,8 %) |
+| 1950 m | 59,8 → 53,9 | −9,9 % | 109 → 121 | 434 → 357 | 83,1 → 115,1 | 113,3 → 112,8 (−0,4 %) |
+| 2100 m | 52,3 → 52,9 | +1,1 % | 87 → 96 | 381 → 292 | 72,7 → 120,5 | 134,7 → 134,4 (−0,2 %) |
+| 2400 m | 57,9 → 60,6 | +4,7 % | 117 → 131 | 504 → 480 | 79,1 → 134,2 | 124,4 → 130,7 (+5,1 %) |
+| 2700 m | 55,1 → 60,1 | +9,1 % | 99 → 111 | 423 → 385 | 78,2 → 137,6 | 125,3 → 124,6 (−0,6 %) |
+
+NIZKA: 27 sličic na stran, na 330 in 2700 m 75 (prva, krajša meritev je tam dala +10,4 in +8,0 %). VISOKA: 15 sličic. **VISOKA je proti `main` počasnejša za 26 do 76 %**; to izvira iz prejšnjih krogov (stolpec »krog 3 → zdaj«) in v krogu 3 ni bilo zapisano.
+
+**Testi:** povezani 27/27, `tests/hiva.test.js` 10/10, `perf` pri Hivi zelen (največ 205 klicev, 470 tisoč oglišč). `world` je rdeč samo zaradi odtisa sveta (posodobi ga `golden.yml`). Drugi brskalniški izidi so v oddaji na tabli.

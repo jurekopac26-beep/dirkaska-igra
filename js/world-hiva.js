@@ -262,13 +262,13 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
   }
   // the model once it is in: its near level drawn in cells of ~200 m (only the stretch of the wall in view, not all 2.2 km of it) with the look
   // above; the whole mesh stays the level (its positions are what tests/browser/znamenitost-asfalt.test.mjs reads), only itself undrawn
-  function hvWallLook(lod, mat, n1) {
+  function hvWallLook(lod, mat, n1, nasH) {
     const near = lod && lod.levels && lod.levels[0] && lod.levels[0].object, g = near && near.geometry; if (!g || !g.index || !g.attributes.color) return 0;
     const P = g.attributes.position, C = g.attributes.color, n = P.count, A = new Float32Array(n * 2), ox = lod.position.x, oz = lod.position.z;
     for (let i = 0; i < n; i++) {
       const x = P.getX(i) + ox, z = P.getZ(i) + oz, r = C.getX(i), gr = C.getY(i), b = C.getZ(i);
       const clay = r > gr && gr > b && r > 0.75, brick = !clay && r > gr && gr > b && r > 0.5;   // (tools/znamenitost/hiva.py: mud, mud_top; brick; the rest glazed tile, dark openings)
-      A[i * 2] = P.getY(i) - nrGround(x, z); A[i * 2 + 1] = clay ? 0 : brick ? 1 : 2;
+      A[i * 2] = P.getY(i) - nrGround(x, z) - nasH(x, z); A[i * 2 + 1] = clay ? 0 : brick ? 1 : 2;
       if (clay || brick) { const k = 0.93 + n1(x, z) * 0.14; C.setXYZ(i, r * k, gr * k, b * k * (0.97 + n1(z, x) * 0.06)); }   // (stretches repaired at other times: a shade apart)
     }
     C.needsUpdate = true;
@@ -537,7 +537,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
       }
       const fm = new THREE.Mesh(gF.geometry(), matV); fm.castShadow = fm.receiveShadow = true; fm.matrixAutoUpdate = false; root.add(fm);
       out.landmarkFallback = fm; out.marks = { Obzidje: WC.slice() };
-      if (HAS_GLB && World.znamenitost) World.znamenitost.add('hiva', root, { x: WC[0], z: WC[1], fallback: fm, out, far: 700 }).then((ok) => { if (ok) hvWallLook(out.landmark, hvM, valueNoise2(1868, 26)); });   // (the walls ~600 x 800 m, the road 200–630 m from their middle: the near level all the way round)
+      if (HAS_GLB && World.znamenitost) World.znamenitost.add('hiva', root, { x: WC[0], z: WC[1], fallback: fm, out, far: 700 }).then((ok) => { if (ok) hvWallLook(out.landmark, hvM, valueNoise2(1868, 26), nasH); });   // (the walls ~600 x 800 m, the road 200–630 m from their middle: the near level all the way round)
     }
 
     /* ---- the buildings (OSM footprints within 60 m; realizem 7): each raised in OSM's own outline (LD.bo: the non-rectangular ones; else
@@ -576,7 +576,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
     };
     const WINI = new IChunks(hvWinGeo(), matV, 250), DOORI = new IChunks(hvDoorGeo(), matV, 250);   // (by 250 m: only the part of the town in view is drawn)
     const BO = new Map((LD.bo || []).map(([i, fl]) => [i, fl]));   // (the building by the pond, way 785693077, is here too by its outline)
-    let nWin = 0, nDoor = 0;
+    let nWin = 0, nDoor = 0; const VRATA = [];   // (the doors: [x, z, along the wall, out of it, the wall's length, the door's place on it, brick])
     LD.bld.forEach(([bx, bz, Lb, Wb, ang, Hb, k0], bi) => {
       if (nearLandmark(bx, bz, Math.max(Lb, Wb) / 2 + 4)) return;   // (the walls and the minarets are the landmark's)
       const ca = Math.cos(ang), sa = Math.sin(ang);
@@ -623,7 +623,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
         if (nrDist((p[0] + q[0]) / 2, (p[1] + q[1]) / 2) > 60) continue;
         let tDoor = -99;
         if (k === door) { tDoor = l < 5 ? l / 2 : 1.6 + crH(bx, bz, 15) * (l - 3.2); const x = p[0] + ux * tDoor, z = p[1] + uz * tDoor;
-          DOORI.add(x, Math.max(y0, nrGround(x, z)), z, rot, 1, 1, [0.94 + crH(x, z, 17) * 0.12, 0.94 + crH(x, z, 17) * 0.1, 0.94 + crH(x, z, 17) * 0.08]); nDoor++; }
+          DOORI.add(x, Math.max(y0, nrGround(x, z)), z, rot, 1, 1, [0.94 + crH(x, z, 17) * 0.12, 0.94 + crH(x, z, 17) * 0.1, 0.94 + crH(x, z, 17) * 0.08]); nDoor++; VRATA.push([x, z, ux, uz, on[k][0], on[k][1], l, tDoor, brick]); }
         const nw = Math.floor((l - 0.8) / 2.8); if (nw < 1) continue;
         for (let f = 0; f < floors; f++) {
           const ys = y0 + f * 3 + (f === 0 ? 1.1 : 0.9); if (ys + 1.3 > yr - 0.2) break;
@@ -639,6 +639,81 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
       nBld++; CR.block(bx, bz, Lb, Wb, ang); exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 2);
     });
     WINI.addTo(root, false); DOORI.addTo(root, false);
+
+    /* ---- the character of the place (krog 4, docs/proge/hiva.md). The clay ovens for the flat bread: a truncated cone of clay open at its top,
+       black with soot inside, by the door of about every second clay house (which house has one is not mapped: an approximation) ---- */
+    const TANDIR = [];
+    for (const [x, z, ux, uz, nx, nz, l, t0, brick] of VRATA) {
+      if (brick || crH(x, z, 41) > 0.55) continue;
+      for (const sd of crH(x, z, 42) < 0.5 ? [1, -1] : [-1, 1]) {
+        const a = 2.1 + crH(x, z, 43) * 0.7, t = t0 + sd * a; if (t < 0.7 || t > l - 0.7) continue;
+        const px = x + ux * sd * a + nx * 1.05, pz = z + uz * sd * a + nz * 1.05, nn = nrNear(px, pz); if (nn.i >= 0 && nn.dd < 2.2 || naStranski(px, pz, 0.4) || nearLandmark(px, pz, 3)) continue;
+        const g = hise.get(px, pz), y = nrGround(px, pz), m = LOD.tier > 0 ? 10 : 6, k = 0.92 + crH(px, pz, 44) * 0.14, C = [0.83 * k, 0.69 * k, 0.51 * k], CT = [0.6 * k, 0.48 * k, 0.36 * k], SA = [0.07, 0.06, 0.055];
+        const S = [[0.66, -0.2, C], [0.56, 0.42, C], [0.4, 0.86, CT], [0.29, 0.88, CT], [0.27, 0.6, SA]], P0 = ([o, h], q) => [px + Math.cos(q / m * TAU) * o, y + h, pz + Math.sin(q / m * TAU) * o], U = ([, h], j) => [Math.max(1.4, h + 1.4), j > 2 ? 2 : 0];   // (the section: radius, height, colour; the last ring is the dark mouth)
+        for (let j = 0; j + 1 < S.length; j++) for (let q = 0; q < m; q++) {
+          const A = P0(S[j], q), B = P0(S[j], q + 1), D = P0(S[j + 1], q), E = P0(S[j + 1], q + 1), inn = j < 3 ? [px, y + (j === 2 ? -5 : 0.3), pz] : null;
+          if (inn) { g.triO(A, B, E, S[j][2], inn, S[j][2], S[j + 1][2], U(S[j], j), U(S[j], j), U(S[j + 1], j)); g.triO(A, E, D, S[j][2], inn, S[j + 1][2], S[j + 1][2], U(S[j], j), U(S[j + 1], j), U(S[j + 1], j)); }
+        }
+        for (let q = 0; q < m; q++) g.triUp([px, y + 0.875, pz], P0([0.3, 0.875], q), P0([0.3, 0.875], q + 1), [SA, SA, SA], [[9, 2], [9, 2], [9, 2]]);
+        TANDIR.push([px, pz]); exclPush(px, pz, 1.2); break;
+      }
+    }
+    /* the earthen bank at the foot of the city wall, on its outer side: in stretches of ~4 m along OSM's outline of the wall, its height and
+       width uneven; it runs out by the road, the gates, the paths and the houses. NAS: [x, z, out x, out z, width, height] ---- */
+    const NAS = [], nasC = new Map(), nk = (x, z) => Math.floor(x / 8) + ',' + Math.floor(z / 8), n9 = valueNoise2(1871, 13);
+    for (const [, fl] of LD.cwall || []) {
+      const run = [], nq = fl.length / 2; if (nq < 4 || Math.hypot(fl[0] - fl[nq * 2 - 2], fl[1] - fl[nq * 2 - 1]) > 0.5) continue;
+      let ar = 0; for (let k = 0; k + 3 < fl.length; k += 2) ar += fl[k] * fl[k + 3] - fl[k + 2] * fl[k + 1];
+      const sd = ar > 0 ? -1 : 1;
+      const E = []; for (let k = 0; k + 3 < fl.length; k += 2) { const dx = fl[k + 2] - fl[k], dz = fl[k + 3] - fl[k + 1], l = Math.hypot(dx, dz); if (l > 0.05) E.push([fl[k], fl[k + 1], dx / l, dz / l, l]); }
+      E.forEach(([ax, az, ux, uz, l], e) => {
+        const nx = -uz * sd, nz = ux * sd, pe = E[(e + E.length - 1) % E.length], m = Math.max(1, Math.round(l / 4));
+        for (let k = 0; k < m; k++) {
+          let mx = nx, mz = nz; if (!k) { mx += -pe[3] * sd; mz += pe[2] * sd; const q = Math.hypot(mx, mz); if (q < 0.3) { mx = nx; mz = nz; } else { mx /= q; mz /= q; } }
+          const x = ax + ux * l * k / m, z = az + uz * l * k / m, vx = x - WC[0], vz = z - WC[1];
+          let w = (mx * vx + mz * vz) / Math.hypot(vx, vz) > 0.25 && nrDist(x, z) < 80 ? 1 : 0;
+          if (w) for (const o of [1.5, 3.5, 5.5]) { const qx = x + mx * o, qz = z + mz * o, nn = nrNear(qx, qz);
+            if (nn.i >= 0) w = Math.min(w, (nn.dd - 1.5) / 3); if (naStranski(qx, qz, 0.8) || excluded(qx, qz)) w = 0; }
+          if (w > 0) for (const [, gf] of GATES) for (let q = 0; q < gf.length; q += 2) w = Math.min(w, (Math.hypot(x - gf[q], z - gf[q + 1]) - 5) / 7);
+          run.push([x, z, mx, mz, clamp(w, 0, 1)]);
+        }
+      });
+      const M = run.length, W = run.map((p, k) => { let a = p[4]; for (const d of [1, 2]) a = Math.min(a, run[(k + d) % M][4] + d * 0.35, run[(k + M - d) % M][4] + d * 0.35); return a; });
+      const L = run.map(([x, z, mx, mz], k) => { const h = W[k] * (1.5 + n9(x, z) * 1.7); return [x, z, mx, mz, h > 0.05 ? 1.4 + h * 1.6 : 0, h]; });
+      L.forEach((p, k) => { const q = L[(k + 1) % M]; if (p[5] <= 0.05 && q[5] <= 0.05) return; NAS.push([p, q]); });
+    }
+    for (const e of NAS) { const [p, q] = e, x0 = Math.min(p[0], q[0]) - 7, x1 = Math.max(p[0], q[0]) + 7, z0 = Math.min(p[1], q[1]) - 7, z1 = Math.max(p[1], q[1]) + 7;
+      for (let a = Math.floor(x0 / 8); a <= Math.floor(x1 / 8); a++) for (let b = Math.floor(z0 / 8); b <= Math.floor(z1 / 8); b++) { const k = a + ',' + b; let Lc = nasC.get(k); if (!Lc) nasC.set(k, Lc = []); Lc.push(e); } }
+    const NP = [[-0.12, 1.04], [0.1, 0.95], [0.38, 0.55], [0.68, 0.18], [1, -0.03]];   // (its section: how far out of its width, how high of its height)
+    const nasH = (x, z) => {   // how high the bank stands over the terrain here
+      let h = 0; for (const [p, q] of nasC.get(nk(x, z)) || []) {
+        const dx = q[0] - p[0], dz = q[1] - p[1], l2 = dx * dx + dz * dz || 1, t = clamp(((x - p[0]) * dx + (z - p[1]) * dz) / l2, 0, 1), mx = lerp(p[2], q[2], t), mz = lerp(p[3], q[3], t), W = lerp(p[4], q[4], t), H = lerp(p[5], q[5], t);
+        const vx = x - p[0] - dx * t, vz = z - p[1] - dz * t, o = vx * mx + vz * mz; if (W < 0.2 || o < -1.5 || o > W || Math.abs(vx * mz - vz * mx) > 1.5) continue;
+        const f = o / W; let v = 1; for (let k = 0; k + 1 < NP.length; k++) if (f >= NP[k][0] && f <= NP[k + 1][0]) v = lerp(NP[k][1], NP[k + 1][1], (f - NP[k][0]) / (NP[k + 1][0] - NP[k][0])); h = Math.max(h, v * H); }
+      return h; };
+    /* both on the ground, in its own texture (tlaCh): the bank, and the trodden earth before the doors with the ash by the ovens ---- */
+    const znacajTla = (ch) => {
+      const uv = (p) => [p[0] / 14, -p[2] / 14], tri = (g, a, b, c, na, nb, nc, ca, cb, cc) => g.triON(a, b, c, na, nb, nc, [a[0], a[1] - 9, a[2]], ca, cb, cc, uv(a), uv(b), uv(c));
+      for (const [p, q] of NAS) {
+        const g = ch.get(p[0], p[1]), R0 = [p, q].map(([x, z, mx, mz, W, H]) => NP.map(([o, h]) => { const X = x + mx * o * W, Z = z + mz * o * W; return [X, nrGround(X, Z) + h * H, Z]; }));
+        const Nn = [p, q].map(([, , mx, mz, W, H]) => [0.25, 0.8, 1.35, 0.9, 0.25].map(s => { const k = s * H / Math.max(W, 0.5), l = Math.hypot(k, 1); return [mx * k / l, 1 / l, mz * k / l]; }));
+        const Cc = R0.map((r) => r.map((v, k) => { const c = API.nrGCol(v[0], v[2]), e = crH(v[0], v[2], 47), f = k === 0 ? 0.7 : k === 1 ? 0.84 + e * 0.1 : k === 2 ? 0.78 + e * 0.32 : k === 3 ? 0.9 + e * 0.22 : 1;   // (the rain's gullies: darker and paler stripes down the slope)
+          return [c[0] * f, c[1] * f, c[2] * f]; }));
+        for (let k = 0; k + 1 < NP.length; k++) {
+          tri(g, R0[0][k], R0[1][k], R0[1][k + 1], Nn[0][k], Nn[1][k], Nn[1][k + 1], Cc[0][k], Cc[1][k], Cc[1][k + 1]); tri(g, R0[0][k], R0[1][k + 1], R0[0][k + 1], Nn[0][k], Nn[1][k + 1], Nn[0][k + 1], Cc[0][k], Cc[1][k + 1], Cc[0][k + 1]); }
+      }
+      const UP = [0, 1, 0], nu = LOD.tier > 0 ? 6 : 4, nv = LOD.tier > 0 ? 4 : 3;
+      for (const [x, z, ux, uz, nx, nz, l, t0] of VRATA) {   // (a half oval along the wall, paler where the feet go, thinning into the ground)
+        const a0 = -Math.min(5, t0 + 0.6), a1 = Math.min(5, l - t0 + 0.6), dep = 4.2 + crH(x, z, 45) * 1.6, V = [];
+        for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
+          const a = lerp(a0, a1, i / nu), o = -0.05 + j / nv * dep * Math.sqrt(Math.max(0.12, 1 - 0.8 * (a / 5.4) ** 2)), X = x + ux * a + nx * o, Z = z + uz * a + nz * o, nn = nrNear(X, Z), c = API.nrGCol(X, Z);
+          let t = j === nv || i === 0 || i === nu ? 0 : (1 - j / nv * 0.55) * (0.7 + 0.5 * crH(X, Z, 46)), pe = 0; for (const [tx, tz] of TANDIR) pe = Math.max(pe, 1 - Math.hypot(X - tx, Z - tz) / 1.9);
+          t = clamp(t, 0, 1); V.push([[X, nrGround(X, Z) + 0.045, Z], [1.24, 1.22, 1.18].map((f, e) => c[e] * lerp(1, f, t) * (1 - 0.35 * pe)), nn.i >= 0 && nn.dd < 1.2 || naStranski(X, Z, 0) || !!API.hvTrdo && API.hvTrdo(X, Z)]);
+        }
+        const g = ch.get(x, z), f = (a, b, c) => { if (!a[2] && !b[2] && !c[2]) tri(g, a[0], b[0], c[0], UP, UP, UP, a[1], b[1], c[1]); };
+        for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const k = j * (nu + 1) + i; f(V[k], V[k + 1], V[k + nu + 2]); f(V[k], V[k + nu + 2], V[k + nu + 1]); }
+      }
+    };
     // (no houses beyond OpenStreetMap's footprints: where it has none, the town is left to the land cover's colour and the trees)
 
     /* ---- the start: a banner over the road on two masts at the line (no words), flags along the walls ---- */
@@ -677,7 +752,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
     const NEAR = 60;
     const SENCE = [];   // [x, z, r, s]: the soft shade round the foot of each plant (laid on the ground with the silt, below; NIZKA: of the trees only)
     const plant = (sp, x, z, hgt, wid, c) => {   // sp: hvTreeGeo's: 0 poplar, 1 mulberry, 2 elm, 3 tamarisk (a bush), 4 oleaster, 5 hedge
-      TK[sp].add(x, nrGround(x, z) - 0.1, z, crH(x, z, 21) * TAU, wid, hgt, c);
+      TK[sp].add(x, nrGround(x, z) + nasH(x, z) - 0.1, z, crH(x, z, 21) * TAU, wid, hgt, c);
       nrShade(x, z, wid * (sp === 0 ? 0.16 : sp === 3 ? 0.4 : 0.44), sp === 3 || sp === 5 ? 0.6 : 1); nTrees++;
       if (LOD.tier > 0 || sp < 3 || sp === 4) SENCE.push([x, z, wid * (sp === 0 ? 0.17 : sp === 3 ? 0.5 : sp === 5 ? 0.62 : 0.4), sp === 3 || sp === 5 ? 0.55 : 0.42]); };
     {
@@ -736,7 +811,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
         zid(ax, az, bx, bz, 1.4, 0.45, vary([0.82, 0.7, 0.54], R, 0.04));
       }
     }
-    const tlaCh = new Chunks(256, true), pavCh = new Chunks(256, true); if (API.hvDraw) API.hvDraw(scen, out, tex, { ch: tlaCh, pav: pavCh, mean: gTex.hvMean });   // (realizem 15: what OSM maps by the road and this world does not draw, js/world-realizem15-hiva.js)
+    const tlaCh = new Chunks(256, true), pavCh = new Chunks(256, true); znacajTla(tlaCh); if (API.hvDraw) API.hvDraw(scen, out, tex, { ch: tlaCh, pav: pavCh, mean: gTex.hvMean });   // (realizem 15: what OSM maps by the road and this world does not draw, js/world-realizem15-hiva.js)
 
     /* ---- the far land beyond the corridor (200 m cells): the oasis's fields and gardens and the town, a little lower so its edge hides under
        the near tiles ---- */
@@ -781,7 +856,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
       const SK = [0.2, 0.165, 0.13], senca = (a) => [SK[0], SK[1], SK[2], 2 + a], uvT = (p) => [p[0] / 14, -p[2] / 14], poC = new Map();
       for (const e of SENCE) { const n = nrNear(e[0], e[1]); if (n.i < 0) continue; const k = Math.floor(n.i / RC); if (!poC.has(k)) poC.set(k, []); poC.get(k).push(e); }
       const sencaR = (gm, [x, z, r, s]) => {   // (a round one: dark in the middle, gone at its rim, on the ground as it lies)
-        const m = r > 1.6 ? 8 : 5, a = [], A0 = crH(x, z, 21) * TAU, P0 = (o, a) => { const X = x + Math.cos(a) * o, Z = z + Math.sin(a) * o; return [X, nrGround(X, Z) + 0.035, Z]; }, b = gm.row([P0(0, 0)], [senca(s)], [uvT([x, 0, z])]);
+        const m = r > 1.6 ? 8 : 5, a = [], A0 = crH(x, z, 21) * TAU, P0 = (o, a) => { const X = x + Math.cos(a) * o, Z = z + Math.sin(a) * o; return [X, nrGround(X, Z) + nasH(X, Z) + 0.035, Z]; }, b = gm.row([P0(0, 0)], [senca(s)], [uvT([x, 0, z])]);
         for (let k = 0; k < m; k++) a.push(P0(r * 1.05, A0 + k / m * TAU));
         const A = gm.row(a, a.map(() => senca(0)), a.map(uvT)); for (let k = 0; k < m; k++) gm.I.push(b, A + (k + 1) % m, A + k);
       };
@@ -818,7 +893,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
     /* the dry plants by the road: the shared files set out five-sided cones; here each stands in the same place and size as a tuft of dry
        grass, blades fanned out of one root, or as a low grey-green herb of the salty ground (camel thorn and its like: docs/proge/hiva.md) */
     const sop = (g, x, y, z, w, h, col) => {
-      const a0 = crH(x, z, 11) * TAU, dol = [x, y - 5, z];
+      y += nasH(x, z); const a0 = crH(x, z, 11) * TAU, dol = [x, y - 5, z];
       if (crH(z, x, 12) < 0.38) { const k = 0.88 + 0.24 * crH(x, z, 13); TK[6].add(x, y - 0.03, z, a0, w * (2.1 + 0.8 * crH(x, z, 14)), h * (0.85 + 0.4 * crH(z, x, 16)), [k, k, k]); return; }   // (the herb)
       const n = 13, c1 = [col[0], col[1], lerp(col[2], col[1], 0.3)], c0 = [c1[0] * 0.58, c1[1] * 0.57, c1[2] * 0.52];
       for (let q = 0; q < n; q++) {
@@ -848,7 +923,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
     }
     scen.addTo(sceneryGroup, matV, true, true); tlaCh.addTo(sceneryGroup, gMat, false, true); pavCh.addTo(sceneryGroup, pMat, false, true);   // (tlaCh: the gardens, lawns, scrub and trodden paths, over the ground and with its texture; pavCh: what OSM has as paving stones, with the road's)
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, windows: nWin, doors: nDoor, stone: nStone, fans: nFans, wall: WS.length, stranske: SC ? SC.n : 0, stebricki: nPost, rob, luknje: nLuknje };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, windows: nWin, doors: nDoor, tandirs: TANDIR.length, bank: NAS.length, stone: nStone, fans: nFans, wall: WS.length, stranske: SC ? SC.n : 0, stebricki: nPost, rob, luknje: nLuknje };   // (read by the tests)
     return out;
   }
 
