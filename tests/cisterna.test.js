@@ -102,7 +102,8 @@ for (const phys of ['cs', 'nova']) {
     const a = crash(CI, 6, phys, 90, 60), b = crash(CI, 6, phys, 90, 120), t = crash(TI, 6, phys, 90, 120), f = crash(CI, 6, phys, 60, 200), old = crash(CI, 1, phys, 90, 120);
     check(`${phys}: square into a barrier the rig is pushed into it many times, but it is one crash: all its knocks together 1.4 to 2.2 of the first one`, [a, b].every(o => o.n >= 8 && o.all > 1.4 * o.one && o.all < 2.2 * o.one),
       `60 km/h ${a.n} knocks ${pc(a.one)} -> ${pc(a.all)}, 120 km/h ${b.n} knocks ${pc(b.one)} -> ${pc(b.all)}`);
-    check(`${phys}: at 120 km/h it stands it, and it is hurt 2 to 4 times as much as its tractor alone (6.7 times the energy); at 60 deg and 200 km/h, folding, it is not a wreck yet`, b.dmg < 0.45 && b.dmg > 2 * t.dmg && b.dmg < 4 * t.dmg && f.dmg < 0.75,
+    const lim = phys === 'nova' ? 0.55 : 0.45;   // (Nova by its own table, HITS.rawN: the same blow costs the rig 1.48 times what it does in the classic physics, 47 % for 32 %)
+    check(`${phys}: at 120 km/h it stands it, and it is hurt 2 to 4 times as much as its tractor alone (6.7 times the energy); at 60 deg and 200 km/h, folding, it is not a wreck yet`, b.dmg < lim && b.dmg > 2 * t.dmg && b.dmg < 4 * t.dmg && f.dmg < 0.75,
       `${pc(b.dmg)}, the tractor alone ${pc(t.dmg)}; 60 deg ${pc(f.dmg)}`);
     check(`${phys}: in Simulacija every push counts whole, as before`, old.n >= 5 && old.all > 3 * old.one, `${old.n} knocks ${pc(old.one)} -> ${pc(old.all)}`);
   }

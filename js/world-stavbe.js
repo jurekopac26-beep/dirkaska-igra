@@ -602,11 +602,11 @@
      two lie on each other; drawn on a grid of cells (2 m, the ways and the yards 1 m: the edge where the field crosses 0, as straight as the
      map's) a few cm over the ground: the asphalt with the road's texture, the unpaved ground (gravel, trodden) with the makadam road's texture and
      relief (its bump map) and a darker berm at the edge. Two Chunks, one material each.
-     cfg: Chunks, T, near, gH, yard (def.yard: the ways drawn already), fold (gH is the terrain's own surface: the cells split where it folds). Returns { on(x, z, r): on one of them (or on a way of def.yard) within
+     cfg: Chunks, T, near, gH, yard (def.yard: the ways drawn already), fold (gH is the terrain's own surface: the cells split where it folds), o ([x0, z0] of the terrain's grid: the cells start there, so that no fold of the terrain runs through a 2 m cell). Returns { on(x, z, r): on one of them (or on a way of def.yard) within
      r m, addTo(group, tex), stats } or null where the track has none. ---- */
   function okolica(cfg) {
     const T = cfg.T, O = T && T.def && T.def.okolica; if (!O) return null;
-    const near = cfg.near, gH = cfg.gH, SURF = [[0.9, 0.9, 0.92], [1.0, 0.99, 0.97], [0.86, 0.77, 0.64]];   // asphalt (its texture); gravel, trodden ground (the makadam's)
+    const near = cfg.near, gH = cfg.gH, [ox, oz] = cfg.o || [0, 0], SURF = [[0.9, 0.9, 0.92], [1.0, 0.99, 0.97], [0.86, 0.77, 0.64]];   // asphalt (its texture); gravel, trodden ground (the makadam's)
     const segD = (x, z, P) => { let b = 1e9; for (let k = 0; k + 1 < P.length; k++) { const a = P[k], c = P[k + 1], ux = c[0] - a[0], uz = c[1] - a[1], l = ux * ux + uz * uz || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * ux + (z - a[1]) * uz) / l)), dx = x - a[0] - ux * t, dz = z - a[1] - uz * t, d = dx * dx + dz * dz; if (d < b) b = d; } return Math.sqrt(b); };
     const inP = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
     const pts = (r, k0) => { const P = []; for (let k = k0; k + 1 < r.length; k += 2) P.push([r[k], r[k + 1]]); return P; };
@@ -634,23 +634,23 @@
     const clip = (x, z) => { const n = near(x, z); return n.i < 0 ? -1 : n.dd - 1.2; }, WORN = [0.62, 0.7, 0.42];   // (WORN: the tint of the trodden grass at a footpath's edge)
     const CA = new cfg.Chunks(128, true), CM = new cfg.Chunks(128, true), st = { shapes: shapes.length - n0, vertices: 0, area: 0 };
     for (const sh of shapes) { if (!sh.draw) continue;
-      const cs = sh.cell, i0 = Math.floor(sh.bb[0] / cs), j0 = Math.floor(sh.bb[1] / cs), ni = Math.ceil(sh.bb[2] / cs) - i0, nj = Math.ceil(sh.bb[3] / cs) - j0, V = new Map();
-      const val = (i, j) => { const k = i * 100003 + j; let v = V.get(k); if (v !== undefined) return v; const x = (i0 + i) * cs, z = (j0 + j) * cs; v = sh.f(x, z);
+      const cs = sh.cell, i0 = Math.floor((sh.bb[0] - ox) / cs), j0 = Math.floor((sh.bb[1] - oz) / cs), ni = Math.ceil((sh.bb[2] - ox) / cs) - i0, nj = Math.ceil((sh.bb[3] - oz) / cs) - j0, V = new Map();
+      const val = (i, j) => { const k = i * 100003 + j; let v = V.get(k); if (v !== undefined) return v; const x = ox + (i0 + i) * cs, z = oz + (j0 + j) * cs; v = sh.f(x, z);
         if (v > -cs * 1.5) { for (const t of sh.over) { const u = t.f(x, z); if (-u < v) v = -u; } v = Math.min(v, clip(x, z)); }
         V.set(k, v); return v; };
       for (let i = 0; i < ni; i++) for (let j = 0; j < nj; j++) {
         const cn = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], vs = cn.map(([a, b]) => val(a, b)); if (vs.every(v => v <= 0)) continue;
         const poly2 = [], pv = [];
         for (let k = 0; k < 4; k++) { const a = cn[k], b = cn[(k + 1) % 4], va = vs[k], vb = vs[(k + 1) % 4];
-          if (va > 0) { poly2.push([(i0 + a[0]) * cs, (j0 + a[1]) * cs]); pv.push(va); }
-          if ((va > 0) !== (vb > 0)) { const t = va / (va - vb); poly2.push([(i0 + a[0] + (b[0] - a[0]) * t) * cs, (j0 + a[1] + (b[1] - a[1]) * t) * cs]); pv.push(0); } }
+          if (va > 0) { poly2.push([ox + (i0 + a[0]) * cs, oz + (j0 + a[1]) * cs]); pv.push(va); }
+          if ((va > 0) !== (vb > 0)) { const t = va / (va - vb); poly2.push([ox + (i0 + a[0] + (b[0] - a[0]) * t) * cs, oz + (j0 + a[1] + (b[1] - a[1]) * t) * cs]); pv.push(0); } }
         if (poly2.length < 3) continue;
         const loose = sh.col !== SURF[0], tl = loose ? 6 : 8, col = sh.col;   // (unpaved: the makadam road's texture and relief, its tile, its loose berm at the edge)
         const g = (loose ? CM : CA).get(poly2[0][0], poly2[0][1]), P3 = poly2.map(([x, z]) => [x, gH(x, z) + 0.09, z]), U = poly2.map(([x, z]) => [x / tl, -z / tl]);
         const C3 = pv.map(v => { if (!loose) return col; if (sh.soft) { const e = 1 - Math.min(1, v / 0.9); return [col[0] + (WORN[0] - col[0]) * e, col[1] + (WORN[1] - col[1]) * e, col[2] + (WORN[2] - col[2]) * e]; }
           const e = 1 - Math.min(1, v / 0.6); return [col[0] * (1 - 0.1 * e), col[1] * (1 - 0.03 * e), col[2] * (1 - 0.22 * e)]; });
         if (cfg.fold) {   // cut along the cell's diagonal from (i + 1, j) to (i, j + 1), where the terrain's own triangles meet: every piece lies flat on one of them
-          const e = poly2.map(([x, z]) => x / cs - i0 - i + z / cs - j0 - j - 1), mix = (p, q, t) => p.map((v, m) => v + (q[m] - v) * t);
+          const e = poly2.map(([x, z]) => (x - ox) / cs - i0 - i + (z - oz) / cs - j0 - j - 1), mix = (p, q, t) => p.map((v, m) => v + (q[m] - v) * t);
           for (const s of [-1, 1]) { const A = [], B = [], D = [];
             for (let k = 0; k < e.length; k++) { const n = (k + 1) % e.length, a = e[k] * s, b = e[n] * s;
               if (a > -1e-6) { A.push(P3[k]); B.push(C3[k]); D.push(U[k]); }
