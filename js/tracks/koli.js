@@ -20,7 +20,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     traffic: { mix: [0.62, 0.18, 0.06, 0.1, 0.04] },
     police: { label: 'POLICE', band: '#16181c', text: '#f4f6f0' }, escTo: 'Do cilja',
     // the look of the light and the haze (render's theme for this road: js/render.js reads def.look when it has none of its own)
-    look: { fog: 0xccdce0, sun: 0xfff2dc, sunI: 1.28, sky: 0xb4cff0, gnd: 0xd8dee6, hemiI: 0.7, tint: [1.0, 1.0, 1.0], sat: 1.04, sunOff: [-64, 96, -58], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },
+    // (the sun of a clear day in March at 63 N: ~25 degrees up in the south-south-west, x east, z south; the snow lit by the blue sky in the shade)
+    look: { fog: 0xc6d6e2, sun: 0xffeed6, sunI: 1.3, sky: 0xa9c8f0, gnd: 0xc4d0e0, hemiI: 0.6, tint: [1.0, 1.0, 1.0], sat: 1.04, sunOff: [-36, 40, 78], sunDist: 130, split: [[0.96, 0.99, 1.06], [1.03, 1.0, 0.96]] },
+    roadWear: 0,   // (packed snow on the asphalt, js/world-koli.js: no tar patches and cracks over it)
     // the flyover before the race (Render.pkFly: metres after the start line, the caption; only the places' own names, OSM)
     fly: [[0, 'START'], [490, 'Ylä-Kolintie'], [1590, 'Suopelto'], [2321, 'Jerontie'], [3430, 'Ukko-Koli'], [3716, 'Serpentina 1'], [3870, 'Ylä-Koli'], [-1, 'CILJ']],
     names: [
