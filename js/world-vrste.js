@@ -42,9 +42,10 @@
   }
   function blizu(sh) {
     // kot: ogel šopa v smeri zaslona (desno, gor, proti kameri); 0 pri deblu in vejah
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', GLAVA + '\nattribute vec3 kot;').replace('#include <beginnormal_vertex>', ['#include <beginnormal_vertex>', VRF,
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', GLAVA + '\nattribute vec3 kot; uniform float uZad;').replace('#include <beginnormal_vertex>', ['#include <beginnormal_vertex>', VRF,
       'float vrX = length( instanceMatrix[ 0 ].xyz ), vrY = length( instanceMatrix[ 1 ].xyz );',
-      'vec3 vrN = normalize( vrKam() - vrF - vec3( 0.0, 0.6 * uMere.y * vrY, 0.0 ) ), vrR = normalize( vec3( vrN.z + 1e-4, 0.0, - vrN.x ) ), vrK = ( vrR * kot.x + cross( vrN, vrR ) * kot.y + vrN * kot.z ) * vrY;'].join('\n'))
+      'vec3 vrN = normalize( vrKam() - vrF - vec3( 0.0, 0.6 * uMere.y * vrY, 0.0 ) ), vrR = normalize( vec3( vrN.z + 1e-4, 0.0, - vrN.x ) ), vrK = ( vrR * kot.x + cross( vrN, vrR ) * kot.y + vrN * kot.z ) * vrY;',
+      'vrK *= max( 1.0 - uZad, smoothstep( -0.15, 0.05, dot( normalize( mat3( instanceMatrix ) * normal ), vrN ) ) );'   /* šopi na hrbtni strani polne krošnje se skrčijo: spredaj se ne vidijo, senčijo pa se vseeno */].join('\n'))
       .replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\ntransformedNormal = normalize( transformedNormal ) + ( viewMatrix * vec4( vrK * 0.45 / max( length( vrK ), 1e-5 ), 0.0 ) ).xyz;')
       .replace('#include <begin_vertex>', ['#include <begin_vertex>', 'transformed += vec3( dot( vrK, instanceMatrix[ 0 ].xyz ) / ( vrX * vrX ), vrK.y / vrY, dot( vrK, instanceMatrix[ 2 ].xyz ) / ( vrX * vrX ) );',
       'float vrS = position.y * position.y / uMere.y * 0.011, vrP = vrF.x * 0.31 + vrF.z * 0.23, vrO = position.y / uMere.y * 2.5;',
@@ -80,7 +81,7 @@
   function snov(ic, V, hook, ime, map, k, side) {   // (dodatek stare snovi ostane, npr. izrez krošenj pred avtom: ouCutMat)
     const st = S, stara = ic.mat, prev = stara.onBeforeCompile, kljuc = stara.customProgramCacheKey ? stara.customProgramCacheKey() : '', m = new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.4, side });
     m.color.copy(stara.color).multiplyScalar(k); m.name = ime;
-    m.onBeforeCompile = (sh, r) => { sh.uniforms.uBliz = st.bliz; sh.uniforms.uMere = V.mere; sh.uniforms.uVrW = st.wind; hook(sh); if (prev) prev.call(stara, sh, r); };
+    m.onBeforeCompile = (sh, r) => { sh.uniforms.uBliz = st.bliz; sh.uniforms.uMere = V.mere; sh.uniforms.uZad = V.zad; sh.uniforms.uVrW = st.wind; hook(sh); if (prev) prev.call(stara, sh, r); };
     m.customProgramCacheKey = () => ime + '|' + kljuc; return m;
   }
   const OBR = [0, 1 / 3, 2 / 3, 1];   // pasovi ploskve za daljavo: ko je slika znana, dobijo višine in širine obrisa krošnje (samo uv), da praznih vogalov ne riše
@@ -89,6 +90,17 @@
   const atlas = (tier, s, g) => { const n = tier === 0 ? 128 : 256, k = g ? 'g' + n : s ? 's' + n : n; return TEX[k] || (TEX[k] = nastavi(prazna(), (g ? LK.goli : s ? LK.siv : LK.atlas)(n))); };   // (ena slika listja za vse vrste in podrast; s: brez odtenka, za zasnežena drevesa; g: vejice brez listja)
   function geo(p, n, c, u, i, o) {
     const g = new THREE.BufferGeometry(), A = (a, k) => new THREE.BufferAttribute(a, k); g.setAttribute('position', A(p, 3)); g.setAttribute('normal', A(n, 3)); g.setAttribute('color', A(c, 3)); g.setAttribute('uv', A(u, 2)); if (o) g.setAttribute('kot', A(o, 3)); g.setIndex(A(i, 1)); return g;
+  }
+
+  // Vrstni red risanja v krošnji: najprej deblo in veje, nato šopi od zunanjih k notranjim. Slika je ista, šopi v notranjosti pa padejo že na globini, zato se jih ne senči.
+  function zunajNaprej(p, i, o) {
+    if (!o) return i; const trd = [], sop = []; let cy = 0, R = 1e-6, H = 1e-6;
+    for (let k = 0; k < i.length; k += 3) { const a = i[k] * 3, b = i[k + 1] * 3; if (o[a] || o[a + 1] || o[b] || o[b + 1]) { sop.push(k); cy += p[a + 1]; } else trd.push(k); }
+    if (!sop.length) return i; cy /= sop.length;
+    for (const k of sop) { const a = i[k] * 3; R = Math.max(R, Math.hypot(p[a], p[a + 2])); H = Math.max(H, Math.abs(p[a + 1] - cy)); }
+    const q = new Map(sop.map(k => { const a = i[k] * 3; return [k, Math.hypot(p[a] / R, p[a + 2] / R, (p[a + 1] - cy) / H)]; }));
+    const out = new i.constructor(i.length); let n = 0; for (const k of [...trd, ...sop.sort((a, b) => q.get(b) - q.get(a) || a - b)]) { out[n++] = i[k]; out[n++] = i[k + 1]; out[n++] = i[k + 2]; }
+    return out;
   }
 
   /* ---------------- 2. katera vrsta je to ---------------- */
@@ -166,7 +178,7 @@
       if (!V.poletje) { V.poletje = { c: N.array.slice(), i: V.near.index, q: V.slika }; for (const k of V.kosi) k.poletje = k.im.instanceColor ? k.im.instanceColor.array.slice() : null; V.srednja = srednja(V); V.casi = { summer: { list: V.g.m.list, q: V.slika } }; }
       const P = V.poletje, gol = c === 'winter' && GOLE[vrsta], siva = c === 'winter' && !gol, m = V.srednja, e = sv(...m);
       if (c === 'autumn') jesen(vrsta, 0)(P.c, N.array); else if (c === 'winter') zima(V, P.c, N.array); else N.array.set(P.c); N.needsUpdate = true;
-      const i = gol ? V.goliI || (V.goliI = zimskaPlosca(V)) : V.g.i; V.near.setIndex(gol ? i : P.i);
+      const i = gol ? V.goliI || (V.goliI = zimskaPlosca(V)) : V.g.i; V.zad.value = gol ? 0 : 1; V.near.setIndex(gol ? V.goliR || (V.goliR = zunajNaprej(V.g.p, i, V.g.o)) : P.i);
       const K = V.near.attributes.kot, o = gol ? V.goliO || (V.goliO = V.g.o.map(q => q * 1.4)) : V.g.o; if (K && K.array !== o) V.near.setAttribute('kot', new THREE.BufferAttribute(o, 3));   // (gole vejice so redkejše in segajo druga v drugo: sicer so v daljavi okrogle lise)
       const t = atlas(S.tier, siva, gol); V.matN.map = t;
       for (const k of V.kosi) { if (!k.poletje) continue; const a = k.im.instanceColor, s = k.poletje, d = a.array; if (c === 'autumn') jesen(vrsta, 2)(s, d); else if (c === 'winter') for (let j = 0; j < s.length; j += 3) d[j] = d[j + 1] = d[j + 2] = Math.min(1.3, Math.max(0.75, sv(s[j], s[j + 1], s[j + 2]) / e)); else d.set(s); a.needsUpdate = true; }
@@ -196,9 +208,9 @@
     if (!S) S = { ics: [], bliz: { value: new THREE.Vector4(0, 0, 0, 0) }, wind: { value: 0 }, tier: API.LOD.tier, R: 0, px: 1e9, pz: 1e9 };
     return ownRnd(() => {
       const l = m.list, F = Float32Array, no = [0, 0.5, 0.86], R = m.R * m.asp, g = LK.lik(v, { H: m.H, R, foot: m.foot, list: l, lub: m.lub, seme: 1 + S.ics.length, asp: m.asp, redko: S.tier === 0 }); g.siv = ZASNEZENE[v];
-      const V = { v, g, H: m.H, R: m.R, kosi: [], n: 0, im: null, mere: { value: new THREE.Vector4(R, m.H, m.asp, 2 * m.R) } };
+      const V = { v, g, H: m.H, R: m.R, kosi: [], n: 0, im: null, zad: { value: 1 }, mere: { value: new THREE.Vector4(R, m.H, m.asp, 2 * m.R) } };
       // (ploskev slike ima pravo višino in širino: po meri mreže štejejo drevesa zvok gozda in živali, World.woods, ter sončni žarki, sunWood; riše jo senčilnik po uv; bližnja kopija se ne šteje še enkrat)
-      V.near = geo(g.p, g.n, g.c, g.u, g.i, g.o); V.near.boundingBox = new THREE.Box3(); V.geo = geo(new F(OBR.flatMap(y => [-m.R, m.H * y, 0, m.R, m.H * y, 0])), new F(OBR.flatMap(() => [...no, ...no])), new F(OBR.flatMap(() => [...l, ...l])), new F(OBR.flatMap(y => [0, y, 1, y])), new Uint16Array([0, 1, 3, 0, 3, 2, 2, 3, 5, 2, 5, 4, 4, 5, 7, 4, 7, 6]));
+      V.near = geo(g.p, g.n, g.c, g.u, zunajNaprej(g.p, g.i, g.o), g.o); V.near.boundingBox = new THREE.Box3(); V.geo = geo(new F(OBR.flatMap(y => [-m.R, m.H * y, 0, m.R, m.H * y, 0])), new F(OBR.flatMap(() => [...no, ...no])), new F(OBR.flatMap(() => [...l, ...l])), new F(OBR.flatMap(y => [0, y, 1, y])), new Uint16Array([0, 1, 3, 0, 3, 2, 2, 3, 5, 2, 5, 4, 4, 5, 7, 4, 7, 6]));
       V.near.attributes.color.noSeason = V.geo.attributes.color.noSeason = true; V.tex = prazna();   // (letni časi: letniCas zgoraj)
       V.mat = snov(ic, V, dalec, 'vrDalec', V.tex, LK.OJACENJE_DALEC * LUC, THREE.FrontSide); V.matN = snov(ic, V, blizu, 'vrBlizu', atlas(S.tier, ZASNEZENE[v]), LK.OJACENJE * LUC, g.dvo ? THREE.DoubleSide : THREE.FrontSide); V.mat.userData.vrste = V.matN.userData.vrste = true;
       V.dodaj = (im, cx, cz) => { let r = 0; const A = im.instanceMatrix.array; for (let j = 12; j < A.length; j += 16) r = Math.max(r, Math.hypot(A[j], A[j + 2])); if (im.instanceColor) { const C = im.instanceColor.array; osvetli(C, l); if (!ZASNEZENE[v]) umiri(C, l); if (ZASNEZENE[v]) for (let i = 0; i < C.length; i += 3) { const e = (C[i] + C[i + 1] + C[i + 2]) / 3; for (let f = 0; f < 3; f++) C[i + f] = e + (C[i + f] - e) * 0.15; } im.instanceColor.noSeason = true; } V.kosi.push({ im, cx, cz, r }); };
@@ -237,7 +249,7 @@
     const st = S; if (!st) return; const K = NAJVEC[st.tier], grp = ownRnd(() => new THREE.Group()); grp.name = 'vrste'; grp.matrixAutoUpdate = false;
     for (const V of st.ics) {
       if (!V.kosi.length) continue; const q = V.slika = LK.slike(V.g, 128, 128); (o.ownTex = o.ownTex || []).push(V.tex); naPlosco(V, V.g.m.list, q); q.sen.forEach((z, k) => { for (let i = 0; i < z.x.length; i++) { V.sA.vrx.array[i * 4 + k] = z.x[i]; V.sA.vry.array[i * 4 + k] = z.y[i >> 1]; } }); V.sA.vrx.needsUpdate = V.sA.vry.needsUpdate = true;   // (ownTex: js/render.js jo sprosti ob menjavi proge)
-      const im = V.im = ownRnd(() => new THREE.InstancedMesh(V.near, V.matN, K)); im.name = 'vrsta-' + V.v; im.count = 0; im.visible = false; im.frustumCulled = false; im.matrixAutoUpdate = false; im.receiveShadow = true; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      const im = V.im = ownRnd(() => new THREE.InstancedMesh(V.near, V.matN, K)); im.name = 'vrsta-' + V.v; im.renderOrder = -0.5;   /* pred terenom in cesto: zakritega za krošnjo ni treba senčiti */ im.count = 0; im.visible = false; im.frustumCulled = false; im.matrixAutoUpdate = false; im.receiveShadow = true; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(K * 3).fill(1), 3); im.instanceColor.setUsage(THREE.DynamicDrawUsage); im.instanceColor.noSeason = true; grp.add(im); yield;
     }
     o.root.add(grp); const prev = o.dyn.afterCam; o.dyn.afterCam = (cam, target) => { if (prev) prev(cam, target); posodobi(st, o, cam); };
