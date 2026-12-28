@@ -196,7 +196,7 @@ Veja `proge/savusavu-videz6-2712`. Primerjava igre od zgoraj s kompozitom Sentin
 | Strehe (276 večjih hiš do 130 m) | 45 % cinkovih, 17 % belih, 14 % postaranih, 10 % zelenih, 9 % rdečih, 4 % modrih | po četrtina golih, rdečih, modrih in zelenih | vsaka izmerjena hiša ima svojo barvo, druge v enakih deležih |
 | Tla do 115 m od ceste | na približno 35 % celic vsaj nekaj golih tal; gola tla 1,03 : 1 : 0,8 | trava skoraj povsod | gola tla po mreži 10 m (`BARE`): dvorišča, mesto, planota |
 | Asfalt (R : G : B) | 0,90 : 1 : 0,77 / 0,95 : 1 : 0,77 | 0,85 : 1 : 1,00 (modrikast) | 0,94 : 1 : 0,82 |
-| Trava (R : G : B) | 0,72 : 1 : 0,58 / 0,75 : 1 : 0,59 | 0,55 : 1 : 0,37 | 0,62 : 1 : 0,45 |
+| Trava (R : G : B) | 0,72 : 1 : 0,58 / 0,75 : 1 : 0,59 | 0,55 : 1 : 0,37 | 0,61 : 1 : 0,44 |
 
 - **Zanesljivost**: slikovna točka je 10 m. Vrsta strehe se med letoma 2021 in 2025–26 natančno ujema samo pri 47 % hiš (zamenjave so večinoma med svetlo, cinkovo in postarano; rdeče in zelene so večinoma iste). Barva posamezne hiše je zato ocena, zanesljivejši je skupni delež nepobarvanih in belih streh (približno tri četrtine).
 - **Ostaja drugače**: morje je v igri precej svetlejše in bolj modro kot na posnetkih; trava je še vedno nekoliko bolj zelena.
