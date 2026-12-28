@@ -127,20 +127,24 @@ Na 48 mestih okoli kroga je klicev povprečno 188 (prej 181), največ 259 (prej 
 
 **Izvedba:** nasip in tla so v obstoječi mreži tal, peči v mreži hiš. Drevesa, grmi in zeli na nasipu stojijo na njem, vlažno vznožje zidu se začne nad njim. Potek, širine, višine ceste, fizika in skupne datoteke so nespremenjeni.
 
-**Čas sličice, klici in oglišča** (stoječ avto brez drugih avtov, 480 × 270, sence, programsko risanje, zanka igre ustavljena, izmenični zagoni, mediana; `main` = ace604630; na telefonu ni merjeno):
+**Pohitritev VISOKE** (prej je bila proti `main` počasnejša za 26 do 76 %, večinoma že iz krogov 1 do 3):
+- Tla se rišejo zadnja med neprosojnimi, zato se skriti del tal ne barva (slika je enaka); teksture proge so brez anizotropnega filtra, zid bere teksturo največ dvakrat namesto štirikrat.
+- Rastline, ki stojijo dlje od ceste (drevesa 9 m, grmi 6 m, zeli 4 m), imajo preprostejšo obliko; grmov dlje kot 15 m od ceste je manj, so pa širši. Mehke senčice pod grmi so samo do 12 m od ceste.
+- Skupine rastlin in kosi zidu so manjši, zato se riše manj tega, česar kamera ne vidi (samo VISOKA; na NIZKI bi bilo klicev preveč).
+- **Cena v sliki:** oddaljene krošnje so nekoliko bolj oglate, tla v daljavi malo mehkejša.
 
-| Kraj | NIZKA `main` → zdaj, ms | Razlika | Klici | Tisoč oglišč | VISOKA `main` → zdaj, ms | VISOKA krog 3 → zdaj, ms |
+**Čas sličice, klici in oglišča** (stoječ avto brez drugih avtov, kamera za avtom, 480 × 270, sence, programsko risanje, zanka igre ustavljena, vedno riše samo ena stran, izmenični zagoni: VISOKA 13, NIZKA 11, mediana; `main` = 1c313ed; na telefonu ni merjeno):
+
+| Kraj | NIZKA `main` → zdaj, ms | Razlika | VISOKA `main` → zdaj, ms | Razlika | Klici NIZKA; VISOKA | Tisoč oglišč NIZKA; VISOKA |
 |---|---|---|---|---|---|---|
-| 0 m | 61,3 → 65,1 | +6,2 % | 127 → 139 | 522 → 431 | 76,5 → 125,6 | 123,4 → 123,3 (−0,1 %) |
-| 330 m | 53,9 → 55,3 | +2,6 % | 94 → 111 | 467 → 397 | 79,9 → 110,7 | 106,4 → 106,4 (0,0 %) |
-| 900 m | 59,3 → 56,5 | −4,7 % | 95 → 114 | 473 → 369 | 77,1 → 108,8 | 109,8 → 110,4 (+0,5 %) |
-| 1240 m | 48,8 → 51,7 | +5,9 % | 99 → 102 | 398 → 318 | 79,6 → 112,1 | 109,5 → 107,3 (−2,0 %) |
-| 1500 m | 54,2 → 52,2 | −3,7 % | 107 → 112 | 453 → 306 | 85,1 → 107,5 | 117,7 → 103,8 (−11,8 %) |
-| 1950 m | 59,8 → 53,9 | −9,9 % | 109 → 121 | 434 → 357 | 83,1 → 115,1 | 113,3 → 112,8 (−0,4 %) |
-| 2100 m | 52,3 → 52,9 | +1,1 % | 87 → 96 | 381 → 292 | 72,7 → 120,5 | 134,7 → 134,4 (−0,2 %) |
-| 2400 m | 57,9 → 60,6 | +4,7 % | 117 → 131 | 504 → 480 | 79,1 → 134,2 | 124,4 → 130,7 (+5,1 %) |
-| 2700 m | 55,1 → 60,1 | +9,1 % | 99 → 111 | 423 → 385 | 78,2 → 137,6 | 125,3 → 124,6 (−0,6 %) |
+| 0 m | 58,1 → 60,1 | +3,4 % | 75,9 → 79,2 | +4,3 % | 127 → 139; 143 → 173 | 522 → 431; 598 → 456 |
+| 330 m | 53,5 → 52,4 | −2,1 % | 71,4 → 75,6 | +5,9 % | 94 → 111; 120 → 159 | 467 → 397; 535 → 464 |
+| 900 m | 53,1 → 50,8 | −4,3 % | 75,5 → 76,4 | +1,2 % | 95 → 114; 120 → 150 | 473 → 369; 574 → 467 |
+| 1240 m | 49,3 → 49,5 | +0,4 % | 68,6 → 72,6 | +5,8 % | 99 → 102; 117 → 133 | 398 → 318; 457 → 410 |
+| 1500 m | 53,9 → 49,7 | −7,8 % | 74,3 → 73,7 | −0,8 % | 107 → 112; 134 → 140 | 453 → 306; 533 → 402 |
+| 1950 m | 61,7 → 51,8 | −16,0 % | 79,7 → 71,5 | −10,3 % | 109 → 121; 138 → 153 | 434 → 357; 569 → 431 |
+| 2100 m | 58,2 → 50,6 | −13,1 % | 69,6 → 69,7 | +0,1 % | 87 → 96; 114 → 133 | 381 → 292; 458 → 358 |
+| 2400 m | 56,5 → 56,6 | +0,2 % | 74,8 → 78,4 | +4,8 % | 117 → 131; 137 → 178 | 504 → 480; 591 → 527 |
+| 2700 m | 55,7 → 57,1 | +2,5 % | 75,3 → 78,4 | +4,1 % | 99 → 111; 117 → 137 | 423 → 385; 505 → 393 |
 
-NIZKA: 27 sličic na stran, na 330 in 2700 m 75 (prva, krajša meritev je tam dala +10,4 in +8,0 %). VISOKA: 15 sličic. **VISOKA je proti `main` počasnejša za 26 do 76 %**; to izvira iz prejšnjih krogov (stolpec »krog 3 → zdaj«) in v krogu 3 ni bilo zapisano.
-
-**Testi:** povezani 27/27, `tests/hiva.test.js` 10/10, `perf` pri Hivi zelen (največ 205 klicev, 470 tisoč oglišč). `world` je rdeč samo zaradi odtisa sveta (posodobi ga `golden.yml`). Drugi brskalniški izidi so v oddaji na tabli.
+**Testi:** povezani 27/27, `tests/hiva.test.js` 10/10, `perf` pri Hivi zelen (največ 205 klicev, 474 tisoč oglišč). `world` je rdeč samo zaradi odtisa sveta (posodobi ga `golden.yml`). Drugi brskalniški izidi so v oddaji na tabli.

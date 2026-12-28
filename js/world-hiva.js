@@ -46,15 +46,18 @@
       return id[i] = b.v(cx + q[0] * r * k[i], cy + q[1] * r * sy * k[i], cz + q[2] * r * k[i], nx / l, ny / l, nz / l, [col[0] * s * (1 + 0.1 * t), col[1] * s, col[2] * s * (1 - 0.18 * t)]); };
     for (const f of ICO1.F) if (V[f[0]][1] + V[f[1]][1] + V[f[2]][1] >= cut * 3) b.t(v(f[0]), v(f[1]), v(f[2]), inn);
   }
-  function hvTreeGeo(kind) {
+  // (redko: the coarser shape: on NIZKA all, on VISOKA the plants that stand off the road: the camera is always by it)
+  function hvTreeGeo(kind, redko) {
     const b = new AB(), R = rng(1850 + kind), bark = [0.5, 0.44, 0.36], GA = 2.39996;
+    const dalec = redko && LOD.tier > 0;   // (VISOKA, off the road: a crown of fewer, larger clumps)
     let nb = 0;   // (the trunk's vertices come first)
     const deblo = (x, r, h, n, col) => { aTrunk(b, x, -0.02, 0, r, h, n, col); nb = b.P.length / 3; };
     const jedro = (x, y, z, r, sy, col) => aPuff(b, x, y, z, r, sy, col, R, 0.12, 0.3, 0.62);   // (whole: its floor is what casts the crown's shade)
     // (the trees' clumps are round; the bushes, hundreds of them in view along the wall, keep the ball of 12 corners; on NIZKA all)
-    const sop = (x, y, z, r, sy, col, k) => { const c = [col[0] * k, col[1] * k, col[2] * k]; if (kind === 3 || kind === 5) aPuff(b, x, y, z, r, sy, c, R, 0.34, 0.56, 1.22, -0.45); else if (LOD.tier === 0) aPuff(b, x, y, z, r * 1.06, sy, c, R, 0.2, 0.68, 1.18, -0.3); else hvPuff(b, x, y, z, r, sy, c, R, 0.2, 0.68, 1.18, -0.3); };
+    const sop = (x, y, z, r, sy, col, k) => { const c = [col[0] * k, col[1] * k, col[2] * k]; if (kind === 3 || kind === 5) aPuff(b, x, y, z, r, sy, c, R, 0.34, 0.56, 1.22, -0.45); else if (redko) aPuff(b, x, y, z, r * 1.06, sy, c, R, 0.2, 0.68, 1.18, -0.3); else hvPuff(b, x, y, z, r, sy, c, R, 0.2, 0.68, 1.18, -0.3); };
     // a crown round (cx, cy): the core, n clumps of radius r over it from its top down to the share dn of its half height
     const krona = (cx, cy, rx, ry, n, r, sy, dn, col) => {
+      if (dalec) { n = Math.round(n * 0.6); r *= 1.24; }
       jedro(cx, cy, 0, rx * 0.88, ry / rx, col);
       for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, y = 1 - t * (1 - dn), q = Math.sqrt(Math.max(0, 1 - y * y)), a = k * GA + 0.4, w = 0.84 + 0.22 * R();
         sop(cx + Math.cos(a) * q * rx * w, cy + y * ry * w, Math.sin(a) * q * rx * w, r * (0.8 + 0.4 * R()), sy, col, (0.94 + 0.12 * R()) * (1 - 0.14 * t)); }
@@ -63,7 +66,7 @@
       const col = [0.365, 0.44, 0.255], pr = (y) => y < 0.4 ? 0.052 + y * 0.085 : 0.086 - (y - 0.4) * (y - 0.4) * 0.2;
       deblo(0, 0.022, 0.3, 5, bark);
       for (const y of [0.25, 0.5, 0.74]) jedro(0, y, 0, pr(y) * 0.92, 2.6, col);
-      for (let k = 0; k < 13; k++) { const y = 0.13 + k / 12 * 0.77, q = pr(y), a = k * GA; sop(Math.cos(a) * q * 0.45, y, Math.sin(a) * q * 0.45, q * (0.66 + 0.16 * R()), 2.3, col, 0.92 + 0.14 * R()); }
+      for (let k = 0, m = dalec ? 8 : 13; k < m; k++) { const y = 0.13 + k / (m - 1) * 0.77, q = pr(y) * (dalec ? 1.12 : 1), a = k * GA; sop(Math.cos(a) * q * 0.45, y, Math.sin(a) * q * 0.45, q * (0.66 + 0.16 * R()), 2.3, col, 0.92 + 0.14 * R()); }
     } else if (kind === 1) {
       deblo(0, 0.035, 0.6, 5, bark);
       krona(0, 0.6, 0.33, 0.255, 14, 0.18, 0.86, -0.5, [0.4, 0.475, 0.255]);
@@ -71,13 +74,13 @@
       deblo(0, 0.06, 0.62, 6, [0.46, 0.4, 0.33]);
       krona(0, 0.59, 0.35, 0.28, 16, 0.18, 0.84, -0.5, [0.345, 0.41, 0.235]);
     } else if (kind === 3) {
-      const col = [0.475, 0.525, 0.395], nk = LOD.tier === 0 ? 4 : 8, kr = nk < 8 ? 1.3 : 1; jedro(0, 0.32, 0, 0.27, 1.05, col);   // (NIZKA: half the plumes, wider: the scrub under the city wall)
+      const col = [0.475, 0.525, 0.395], nk = redko ? 4 : 8, kr = nk < 8 ? 1.3 : 1; jedro(0, 0.32, 0, 0.27, 1.05, col);   // (redko: half the plumes, wider: the scrub under the city wall)
       for (let k = 0; k < nk; k++) { const q = k ? 0.17 + 0.14 * R() : 0, a = k * GA; sop(Math.cos(a) * q, 0.52 - q * 0.45 + 0.08 * R(), Math.sin(a) * q, (0.12 + 0.04 * R()) * kr, 2.3 / kr, col, 0.92 + 0.16 * R()); }
     } else if (kind === 4) {
       deblo(0.04, 0.034, 0.56, 5, [0.42, 0.36, 0.3]);
       krona(0.02, 0.6, 0.32, 0.24, 12, 0.16, 0.85, -0.5, [0.5, 0.548, 0.42]);
     } else if (kind === 6) {
-      const col = [0.5, 0.53, 0.375], nk = LOD.tier === 0 ? 3 : 6;   // (NIZKA: half the cushions, wider: hundreds of herbs are in view at once)
+      const col = [0.5, 0.53, 0.375], nk = redko ? 3 : 6;   // (redko: half the cushions, wider: hundreds of herbs are in view at once)
       for (let k = 0; k < nk; k++) { const q = k ? 0.24 + 0.08 * R() : 0, a = k * GA; aPuff(b, Math.cos(a) * q, k ? 0.2 : 0.42, Math.sin(a) * q, k ? (nk < 6 ? 0.25 : 0.2) : 0.27, k ? (nk < 6 ? 1.4 : 1.7) : 1.9, [col[0] * (0.9 + 0.2 * R()), col[1] * (0.9 + 0.2 * R()), col[2]], R, 0.3, 0.5, 1.16, -0.35); }
     } else {
       const col = [0.345, 0.43, 0.235]; jedro(0, 0.42, 0, 0.4, 1.1, col);
@@ -87,7 +90,7 @@
     for (let i = 0; i < n; i++) {
       const j = i * 3; for (let e = 0; e < 3; e++) A[i * 4 + e] = N[j + e];
       if (i < nb) continue;
-      A[i * 4 + 3] = LOD.tier === 0 && (kind === 3 || kind > 4) ? 0 : 1;   // (NIZKA: no leaves drawn on the bushes, they are small on the screen)
+      A[i * 4 + 3] = redko && (kind === 3 || kind > 4) ? 0 : 1;   // (no leaves drawn on the bushes, they are small on the screen)
       const ex = (P[j] - kx) / (kr * kr), ey = (P[j + 1] - ky) / (kh * kh), ez = P[j + 2] / (kr * kr), q = w / (Math.hypot(ex, ey, ez) || 1);
       const x = N[j] * (1 - w) + ex * q, y = N[j + 1] * (1 - w) + ey * q, z = N[j + 2] * (1 - w) + ez * q, l = Math.hypot(x, y, z) || 1; N[j] = x / l; N[j + 1] = y / l; N[j + 2] = z / l;
     }
@@ -116,13 +119,13 @@
       for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { const X = px + ox, Y = py + oy; if (X < -11 || X > S + 11 || Y < -11 || Y > S + 11) continue; x.beginPath(); x.ellipse(X, Y, l, w, a, 0, TAU); x.fill(); }
     }
     const d = x.getImageData(0, 0, S, S).data; let m = 0; for (let k = 0; k < d.length; k += 4) m += d[k];
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.hvMean = m / (S * S * 255); return t;
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.hvMean = m / (S * S * 255); return t;
   }
   // the trees' material: they sway with the wind, the leaves lie over the clumps from three sides (by the place in the world), and where a
   // clump turns away from the eye only the leaves that stick out are left, so its edge is a crown's and not a ball's
-  // (NIZKA: the leaves read once, from the side the clump faces most, and no ragged edge: discard costs a phone its early depth test)
-  function hvTreeMat(t, W) {
-    const nizka = LOD.tier === 0;
+  // (redko, the plants of the coarser shape: the leaves read once, from the side the clump faces most, and no ragged edge: discard costs a phone its early depth test)
+  function hvTreeMat(t, W, redko) {
+    const nizka = redko;
     const m = new THREE.MeshLambertMaterial({ vertexColors: true, shadowSide: THREE.FrontSide });   // (the clumps have no floor: with their far sides, three's own choice, only crescents of them would fall on the ground)
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uWind = W; sh.uniforms.hvT = { value: t };
@@ -157,7 +160,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
     for (let k = 0; k < 1500; k++) {   // (crumbs and small clods, a lit side and a dark one)
       const px = r() * S, py = r() * S, w = 1 + r() * 1.6, g = 96 + r() * 50;
       x.fillStyle = `rgba(${g + 10},${g + 2},${g - 12},0.34)`; x.fillRect(px, py, w, w); x.fillStyle = 'rgba(238,228,210,0.3)'; x.fillRect(px - 1, py - 1, w, 1); }
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.hvMean = M.map(v => v / (S * S * 255)); return t;
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.hvMean = M.map(v => v / (S * S * 255)); return t;
   }
 
   /* the barriers' concrete (16 m of four pieces x 1.2 m; near to white, the colour is the barrier's own): the joints between the pieces, the
@@ -173,7 +176,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
       d[o] = 255 * clamp(q, 0, 1); d[o + 1] = 255 * clamp(q * (1 - 0.05 * dirt), 0, 1); d[o + 2] = 255 * clamp(q * (1 - 0.16 * dirt), 0, 1); d[o + 3] = 255; }
     x.putImageData(img, 0, 0);
     for (let k = 0; k < 9; k++) { const px = r() * W, py = H * (1 - (0.35 + r() * 0.3) / 1.2), l = 30 + r() * 90; for (let q = 0; q < 3; q++) { x.fillStyle = `rgba(52,50,50,${0.12 + r() * 0.2})`; x.fillRect(px + r() * 20, py + q * 2.2, l * (0.5 + r() * 0.5), 1 + r()); } }
-    const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+    const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; return t;
   }
 
   // the silt's frayed edge (128 px = 2.8 m, tileable): a noise that hvMelMat lays against the strip's own opacity
@@ -182,7 +185,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
     const a = hvLat(1881, 5, 5), b = hvLat(1882, 14, 14), e = hvLat(1883, 37, 37);
     for (let k = 0; k < S * S; k++) { const u = (k % S) / S, v = Math.floor(k / S) / S; d[k * 4] = d[k * 4 + 1] = d[k * 4 + 2] = 255 * clamp(0.5 + (a(u, v) - 0.5) * 0.7 + (b(u, v) - 0.5) * 0.65 + (e(u, v) - 0.5) * 0.4, 0, 1); d[k * 4 + 3] = 255; }
     x.putImageData(img, 0, 0);
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
   }
   function hvMelMat(map, n) {
     if (LOD.tier === 0) {   // (NIZKA: no texture, the ground's mean colour; the strip and the shades fade out evenly)
@@ -229,7 +232,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
       d[o] = 255 * clamp(m, 0, 1); d[o + 1] = 255 * clamp(b, 0, 1); d[o + 2] = 255 * clamp(t, 0, 1); d[o + 3] = 255;
     }
     x.putImageData(img, 0, 0);
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
   }
   function hvWallMat(t) {   // the pattern laid from the four sides and from above by the place in the world (no uv; the rows run level round a tower)
     const m = new THREE.MeshLambertMaterial({ vertexColors: true }), nizka = LOD.tier === 0;   // (NIZKA: one read, from the side the face looks to; the damp foot even, no salt)
@@ -247,12 +250,13 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
 		if ( ! hu && hvK.x < 1.2 && hvK.y < 1.5 ) diffuseColor.rgb *= mix( vec3( 0.72, 0.7, 0.68 ), vec3( 1.0 ), smoothstep( 0.35, 1.1, hvK.x ) );
 	}` : `{
 		vec3 hw = hvN * hvN; hw *= hw; hw /= max( hw.x + hw.y + hw.z, 1e-4 );
-		vec3 hx = texture2D( hvT, hvP.zy ).rgb, hz = texture2D( hvT, hvP.xy ).rgb; float hy = 0.5 * ( texture2D( hvT, hvP.xz ).b + texture2D( hvT, 0.31 * vec2( 0.83 * hvP.x + 0.56 * hvP.z, 0.83 * hvP.z - 0.56 * hvP.x ) ).b );   // (the roofs: a second time turned and three times as large, so that the tile does not repeat on a wide one)
-		vec2 hs = hx.rg * hw.x + hz.rg * hw.z + vec2( hy ) * hw.y;
+		bool hu = hw.y > 0.5; vec2 hq = hw.x > hw.z ? hvP.zy : hvP.xy;
+		vec3 hx = texture2D( hvT, hu ? hvP.xz : hq ).rgb; float hy = hu ? 0.5 * ( hx.b + texture2D( hvT, 0.31 * vec2( 0.83 * hvP.x + 0.56 * hvP.z, 0.83 * hvP.z - 0.56 * hvP.x ) ).b ) : 0.93;   // (the roofs: a second time turned and three times as large, so that the tile does not repeat on a wide one)
+		vec2 hs = hu ? vec2( hy ) : mix( hx.rg, vec2( hy ), hw.y );
 		float hp = hvK.y < 0.5 ? hs.x : hvK.y < 1.5 ? hs.y : mix( 1.0, hs.y, 0.35 );
 		diffuseColor.rgb *= hp * ( 1.0 - 0.2 * smoothstep( 1.3, 0.0, hvK.x ) * ( 1.0 - hw.y ) );
 		if ( hvK.x < 2.0 && hvK.y < 1.5 && hw.y < 0.5 ) {   // (the damp the salty ground draws up a wall: a dark foot with a ragged edge, along it a pale line of salt)
-			float hd = hvK.x - 0.62 - 5.0 * ( hx.b * hw.x + hz.b * hw.z - 0.93 );
+			float hd = hvK.x - 0.62 - 5.0 * ( hx.b - 0.93 );
 			diffuseColor.rgb *= mix( vec3( 0.7, 0.68, 0.66 ), vec3( 1.0 ), smoothstep( -0.16, 0.12, hd ) ) + 0.13 * smoothstep( 0.02, 0.12, hd ) * smoothstep( 0.36, 0.12, hd );
 		}
 	}`)   // the upright faces out of the sun: the light the pale, bare ground throws back at them
@@ -260,7 +264,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
     };
     return m;
   }
-  // the model once it is in: its near level drawn in cells of ~200 m (only the stretch of the wall in view, not all 2.2 km of it) with the look
+  // the model once it is in: its near level drawn in cells of ~110 m, on NIZKA 200 m (fewer draw calls) (only the stretch of the wall in view, not all 2.2 km of it) with the look
   // above; the whole mesh stays the level (its positions are what tests/browser/znamenitost-asfalt.test.mjs reads), only itself undrawn
   function hvWallLook(lod, mat, n1, nasH) {
     const near = lod && lod.levels && lod.levels[0] && lod.levels[0].object, g = near && near.geometry; if (!g || !g.index || !g.attributes.color) return 0;
@@ -272,9 +276,9 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
       if (clay || brick) { const k = 0.93 + n1(x, z) * 0.14; C.setXYZ(i, r * k, gr * k, b * k * (0.97 + n1(z, x) * 0.06)); }   // (stretches repaired at other times: a shade apart)
     }
     C.needsUpdate = true;
-    const hA = new THREE.BufferAttribute(A, 2), cells = new Map(), ix = g.index.array;
+    const hA = new THREE.BufferAttribute(A, 2), cells = new Map(), ix = g.index.array, CE = LOD.tier > 0 ? 330 : 600;   // (CE: three times the cell's side)
     for (let k = 0; k < ix.length; k += 3) {
-      const a = ix[k], b = ix[k + 1], c = ix[k + 2], key = Math.floor((P.getX(a) + P.getX(b) + P.getX(c)) / 600) + ',' + Math.floor((P.getZ(a) + P.getZ(b) + P.getZ(c)) / 600);
+      const a = ix[k], b = ix[k + 1], c = ix[k + 2], key = Math.floor((P.getX(a) + P.getX(b) + P.getX(c)) / CE) + ',' + Math.floor((P.getZ(a) + P.getZ(b) + P.getZ(c)) / CE);
       let L = cells.get(key); if (!L) cells.set(key, L = []); L.push(a, b, c);
     }
     for (const L of cells.values()) {
@@ -294,7 +298,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
     if (!def.dem) { def.dem = LD.dem; def.lc = LD.lc; }   // (nrPrep reads the corridor's terrain and land cover from the track)
     const root = new THREE.Group(); scene.add(root);
     const out = { root, dyn: {}, groundH: nrGround, camFloor: nrGround, props: [], farClip: true, ownTex: [] };
-    const ownTex = (t) => { if (LOD.tier === 0) t.anisotropy = 1; out.ownTex.push(t); return t; };   // (NIZKA: the ground fills half the picture, its texture is read once a pixel)
+    const ownTex = (t) => { t.anisotropy = 1; out.ownTex.push(t); return t; };   // (the ground fills half the picture: its texture is read once a pixel, no anisotropic filter)
     const dS = (s) => ((s - sStart) % L + L) % L, sAt = (d) => ((sStart + d) % L + L) % L;   // (a closed lap: the distances wrap)
     const wrapI = (i) => ((i % N) + N) % N;
     nrPrep();
@@ -746,15 +750,17 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
     /* ---- the trees, within 60 m of the road only: the poplars, the mulberries and the elms of the streets, the
        yards and the gardens, the oleasters and the tamarisks on the dry ground; the ground under the crowns turns to leaf litter (G.cov) ---- */
     const WIND = { value: 0 }; out.dyn.wind = WIND;
-    const tMat = hvTreeMat(ownTex(hvLeafTex()), WIND);
-    const TK = [0, 1, 2, 3, 4, 5, 6].map(k => new IChunks(hvTreeGeo(k), tMat, k === 3 || k > 4 ? 128 : 160));   // (small chunks: the thick scrub at the foot of the wall is drawn only where it is in view)
+    const lTex = ownTex(hvLeafTex()), tMat = hvTreeMat(lTex, WIND, true), bMat = LOD.tier > 0 ? hvTreeMat(lTex, WIND) : null;
+    const BLIZU = LOD.tier > 0 ? [9, 9, 9, 6, 9, 6, 4] : null;   // (VISOKA: how near the road, in metres, each kind stands in its full shape)
+    const TK = [0, 1, 2, 3, 4, 5, 6].map(k => new IChunks(hvTreeGeo(k, true), tMat, LOD.tier > 0 ? (k === 3 || k > 4 ? 90 : 120) : k === 3 || k > 4 ? 128 : 160));   // (small chunks: the thick scrub at the foot of the wall is drawn only where it is in view)
+    const TB = BLIZU && BLIZU.map((d, k) => new IChunks(hvTreeGeo(k), bMat, k === 3 || k > 4 ? 128 : 256)), vrst = (sp, x, z) => TB && nrDist(x, z) < BLIZU[sp] ? TB[sp] : TK[sp];
     let nTrees = 0;
     const NEAR = 60;
-    const SENCE = [];   // [x, z, r, s]: the soft shade round the foot of each plant (laid on the ground with the silt, below; NIZKA: of the trees only)
+    const SENCE = [];   // [x, z, r, s]: the soft shade round the foot of each plant (laid on the ground with the silt, below; of the bushes only by the road, on NIZKA of the trees only)
     const plant = (sp, x, z, hgt, wid, c) => {   // sp: hvTreeGeo's: 0 poplar, 1 mulberry, 2 elm, 3 tamarisk (a bush), 4 oleaster, 5 hedge
-      TK[sp].add(x, nrGround(x, z) + nasH(x, z) - 0.1, z, crH(x, z, 21) * TAU, wid, hgt, c);
+      vrst(sp, x, z).add(x, nrGround(x, z) + nasH(x, z) - 0.1, z, crH(x, z, 21) * TAU, wid, hgt, c);
       nrShade(x, z, wid * (sp === 0 ? 0.16 : sp === 3 ? 0.4 : 0.44), sp === 3 || sp === 5 ? 0.6 : 1); nTrees++;
-      if (LOD.tier > 0 || sp < 3 || sp === 4) SENCE.push([x, z, wid * (sp === 0 ? 0.17 : sp === 3 ? 0.5 : sp === 5 ? 0.62 : 0.4), sp === 3 || sp === 5 ? 0.55 : 0.42]); };
+      if (sp < 3 || sp === 4 || LOD.tier > 0 && nrDist(x, z) < 12) SENCE.push([x, z, wid * (sp === 0 ? 0.17 : sp === 3 ? 0.5 : sp === 5 ? 0.62 : 0.4), sp === 3 || sp === 5 ? 0.55 : 0.42]); };
     {
       const Lt = NRC * 32, maxT = Math.round(60000 * (opts.density || 1));
       for (let tj = 0; tj < G.ntz && nTrees < maxT; tj++) for (let ti = 0; ti < G.ntx && nTrees < maxT; ti++) {
@@ -782,13 +788,13 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
         }
       }
     }
-    if (API.hvBush) API.hvBush(LOD.tier > 0 ? plant : (sp, x, z, hgt, wid, c) => { if (crH(x, z, 29) < 0.6) plant(sp, x, z, hgt, wid * 1.2, c); }, (x, z) => excluded(x, z));   // (NIZKA: three bushes in five, wider)   // (realizem 15: the scrub of OSM at the foot of the city wall)
+    if (API.hvBush) API.hvBush((sp, x, z, hgt, wid, c) => { if (BLIZU && nrDist(x, z) < 15) plant(sp, x, z, hgt, wid, c); else if (crH(x, z, 29) < (BLIZU ? 0.45 : 0.6)) plant(sp, x, z, hgt, wid * (BLIZU ? 1.35 : 1.2), c); }, (x, z) => excluded(x, z));   // (off the road and on NIZKA about half the bushes, wider)   // (realizem 15: the scrub of OSM at the foot of the city wall)
     for (const [k, fl] of LD.walls) if (k === 2) {   // the hedges of OSM: clumps in a row
       for (let q = 0; q + 3 < fl.length; q += 2) { const dx = fl[q + 2] - fl[q], dz = fl[q + 3] - fl[q + 1], len = Math.hypot(dx, dz);
         for (let t = 0.3; t < len; t += 0.75) { const x = fl[q] + dx * t / len, z = fl[q + 1] + dz * t / len, nn = nrNear(x, z), h = crH(x, z, 28); if (nn.i >= 0 && nn.dd < 0.9 || naStranski(x, z, -0.6)) continue;
           plant(5, x, z, 1.25 + h * 0.3, 1.25 + h * 0.2, [0.94 + h * 0.12, 0.96 + h * 0.08, 0.92 + h * 0.1]); } } }
-    for (const k of [0, 1, 2, 4]) hvGrid(TK[k], 100, 120);   // (the start lies by the corner of four chunks, (0, 0): each kind of tree would be drawn four times there)
-    for (let k = 0; k < 6; k++) TK[k].addTo(root, true);   // (the herbs, 6, with the roadside's plants below)
+    for (const k of [0, 1, 2, 4]) { hvGrid(TK[k], 100, 120); if (TB) hvGrid(TB[k], 100, 120); }   // (the start lies by the corner of four chunks, (0, 0): each kind of tree would be drawn four times there)
+    for (let k = 0; k < 6; k++) { TK[k].addTo(root, true, !TB || k === 0 || k === 3 || k === 5); if (TB) TB[k].addTo(root, true, k === 3 || k === 5); }   // (VISOKA: the broad crowns cast the shadow of their own shape, the rest that of a coarse copy; the herbs, 6, with the roadside's plants below)
 
     /* ---- the walls of OSM by the road (within 30 m; the fences are left out): a mud-brick wall along each line, thicker at its foot, its top
        rounded against the rain; it follows the ground ---- */
@@ -894,7 +900,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
        grass, blades fanned out of one root, or as a low grey-green herb of the salty ground (camel thorn and its like: docs/proge/hiva.md) */
     const sop = (g, x, y, z, w, h, col) => {
       y += nasH(x, z); const a0 = crH(x, z, 11) * TAU, dol = [x, y - 5, z];
-      if (crH(z, x, 12) < 0.38) { const k = 0.88 + 0.24 * crH(x, z, 13); TK[6].add(x, y - 0.03, z, a0, w * (2.1 + 0.8 * crH(x, z, 14)), h * (0.85 + 0.4 * crH(z, x, 16)), [k, k, k]); return; }   // (the herb)
+      if (crH(z, x, 12) < 0.38) { const k = 0.88 + 0.24 * crH(x, z, 13); vrst(6, x, z).add(x, y - 0.03, z, a0, w * (2.1 + 0.8 * crH(x, z, 14)), h * (0.85 + 0.4 * crH(z, x, 16)), [k, k, k]); return; }   // (the herb)
       const n = 13, c1 = [col[0], col[1], lerp(col[2], col[1], 0.3)], c0 = [c1[0] * 0.58, c1[1] * 0.57, c1[2] * 0.52];
       for (let q = 0; q < n; q++) {
         const a = a0 + (q + 0.7 * crH(x + q, z, 15)) / n * TAU, cs = Math.cos(a), sn = Math.sin(a), r = w * (0.5 + 0.85 * crH(z + q, x, 16)), bw = 0.022 + w * 0.05, N = [cs * 0.35, 0.94, sn * 0.35];
@@ -915,7 +921,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
       API.Chunks = class extends Ch { get(x, z) { return trdo(x, z) ? nikjer.get(x, z) : mehka(super.get(x, z)); } };
       try { rob = World.ext.hivaRob({ scen: { get: (x, z) => trdo(x, z) ? nikjer.get(x, z) : mehka(scen.get(x, z)) }, excluded, root, matV }); } finally { API.Chunks = Ch; for (const g of mehki) delete g.triO; }
     }
-    TK[6].addTo(sceneryGroup, LOD.tier > 0);   // (NIZKA: the herbs cast no shadow)
+    TK[6].addTo(sceneryGroup, false); if (TB) TB[6].addTo(sceneryGroup, true, true);   // (only the herbs close by the road cast a shadow, on NIZKA none)
     G.col = G.cov = P.edge = null;   // (build only)
     {   // the houses and the low walls in clay and brick (hvWallMat reads the chunks' uv as hvA)
       const hG = new THREE.Group(); hise.addTo(hG, hvM, true, true); sceneryGroup.add(hG);
@@ -923,6 +929,8 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
     }
     scen.addTo(sceneryGroup, matV, true, true); tlaCh.addTo(sceneryGroup, gMat, false, true); pavCh.addTo(sceneryGroup, pMat, false, true);   // (tlaCh: the gardens, lawns, scrub and trodden paths, over the ground and with its texture; pavCh: what OSM has as paving stones, with the road's)
     crowdFinish(CR, root, out);
+    // the ground last among the opaque things: what stands in front of it is in the depth buffer already, so the hidden ground is not shaded
+    root.traverse(m => { if (m.isMesh && m.material === gMat) m.renderOrder = 0.1; });
     out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, windows: nWin, doors: nDoor, tandirs: TANDIR.length, bank: NAS.length, stone: nStone, fans: nFans, wall: WS.length, stranske: SC ? SC.n : 0, stebricki: nPost, rob, luknje: nLuknje };   // (read by the tests)
     return out;
   }
