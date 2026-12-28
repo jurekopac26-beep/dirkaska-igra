@@ -177,26 +177,30 @@ Spremeni se samo videz (`js/world-portomoniz.js`, svetloba v `js/tracks/portomon
 
 - sence krošenj so polne ploskve namesto izreza po sliki listov (prej 10–16 ms na nizkih, okoli 100 ms na visokih podrobnostih); obris ostane razčlenjen;
 - tla, brežine, zidovi in karte rastlin berejo na vseh stopnjah enako malo slik kot prej samo na nizkih; naklon in sonce se računata v ogliščih, senčna karta se bere petkrat (na krošnjah enkrat), prazni deli kart se zavržejo takoj;
-- rastline imajo daljni obliki od 32, 40 ali 60 m, šopi trav se rišejo do 75 m od kamere;
-- manj nizkega rastja (0,8 / 1 / 0,58 gostote na nizkih / srednjih / visokih), na visokih sega do 112 m od ceste.
+- rastline imajo daljne oblike: grmi od 16 m, agapanti od 20, nizki gozd od 22 ali 32, drevesa od 38 m; šopi trav se rišejo do 50 m od kamere, rastje je razdeljeno na kose po 80 m;
+- manj nizkega rastja (0,8 / 0,7 / 0,58 gostote na nizkih / srednjih / visokih), nizki gozd ima na srednjih in visokih še 0,74-krat toliko dreves in sega do 112 m od ceste.
 
 Skupne sence z `main` 35b6786 (`js/render-senca.js`: mehki rob s 16 vzorci, luknje v listih, senca nizkega lovorja) so sliko te proge na srednjih in visokih podražile do +46 %. Proga jih zdaj riše ceneje, videz ostane:
 
 - šest vzorcev pove, ali je točka v celoti na soncu ali v senci; celoten mehki filter teče samo na robu sence, na kartah rastlin en vzorec;
 - karte rastlin mečejo senco prek preprostih kopij: en ozek poln lik na list namesto izreza po sliki; senca lovorja in krošenj zato nima drobnih lukenj, obris pa ostane razčlenjen.
 
-Mediana izmeničnih zagonov, `main` 35b6786 / veja, ms na okvir, programski izris, kamera za avtom, tekmeci na cesti (nizke 844 × 390 s `shadowLite`, srednje in visoke 1280 × 720):
+Mediana izmeničnih zagonov proti `main` 88f0078 (28. 12. 2026), razlika časa slike v odstotkih; programski izris, 844 × 390, kamera za avtom 1,4, brez tekmecev, 4–5 izmenjav (900 m »Visoko« s cenejšimi sencami v dežju 13). »Cenejše« so cenejše sence (`shadowLite`), ki jih ima telefon vedno.
 
-| m po štartu | nizke suho | nizke dež | srednje suho | srednje dež | visoke suho | visoke dež |
+| m po štartu | srednje, Visoko polne | srednje, Normalno | srednje, Visoko cenejše | srednje, Normalno cenejše | nizke, Normalno | nizke, Normalno cenejše |
 |---|---|---|---|---|---|---|
-| 300 | 113/112 (−1 %) | 107/109 (+2 %) | 415/414 (0 %) | 379/386 (+2 %) | 449/405 (−10 %) | 421/359 (−15 %) |
-| 900 | 112/118 (+5 %) | 102/111 (+9 %) | 361/395 (+9 %) | 339/362 (+7 %) | 400/413 (+3 %) | 363/370 (+2 %) |
-| 1900 | 128/123 (−4 %) | 131/125 (−5 %) | 404/434 (+7 %) | 396/422 (+7 %) | 388/419 (+8 %) | 426/403 (−5 %) |
-| 2620 | 144/138 (−4 %) | 133/126 (−5 %) | 376/406 (+8 %) | 390/395 (+1 %) | 431/397 (−8 %) | 415/382 (−8 %) |
-| 2900 | 101/105 (+4 %) | 104/106 (+2 %) | 392/333 (−15 %) | 370/347 (−6 %) | 418/383 (−8 %) | 398/363 (−9 %) |
-| 3900 | 103/96 (−7 %) | 101/92 (−9 %) | 366/322 (−12 %) | 359/313 (−13 %) | 379/288 (−24 %) | 346/319 (−8 %) |
+| 300 | −17 | −14 | −2 | +1 | −20 | −6 |
+| 900 | −4 | −2 | +6 | +6 | −7 | +4 |
+| 1900 | −7 | −6 | −2 | −1 | −19 | −11 |
+| 2620 | −10 | −8 | 0 | +3 | −17 | −7 |
+| 2900 | −13 | −10 | −2 | −7 | −11 | −3 |
+| 3900 | −17 | −14 | −7 | −5 | −11 | −4 |
 
-Trije krogi na stran; nizke v dežju na 900 m sedem krogov (po treh +11 %). Šum posameznega zagona je do ±15 %.
+V dežju na srednjih podrobnostih: Normalno −15 do −4, Normalno cenejše −6 do +8, Visoko cenejše −8 do +8. Visoko polne in nizke v dežju s tem popravkom niso merjene.
+
+Visoke podrobnosti (1280 × 720, suho, Normalno): cenejše sence −4 do +5, na 900 m +11; polne sence na 300, 900 in 1900 m −13 / 0 / −7 (tik pred zadnjim redčenjem nizkega gozda). Srednje s cenejšimi sencami pri 1280 × 720 na 900 m: +12.
+
+Pregled cele proge na 100 m (srednje, Normalno, cenejše sence): −16 do +9, razen 900 m (+11 v tem kratkem pregledu) in 3100 m (+15, potrjeno s sedmimi izmenjavami; okvir je tam med najcenejšimi na progi). Šum posameznega zagona je do ±15 %.
 
 **Zmogljivost na telefonu** (`perf.test.mjs`, povprečno / največ): 218 / 255 klicev, 728 / 873 tisoč oglišč (drugi krog 743 / 891; meja 300 in 900).
 
