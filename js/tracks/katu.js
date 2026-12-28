@@ -27,6 +27,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xc2d4e6, sun: 0xffecc6, sunI: 1.33, sky: 0xbfd8fa, gnd: 0x7a6c4c, hemiI: 0.64, tint: [1.015, 1.0, 0.98], sat: 1.07, sunOff: [96, 76, 18] },   // Katu-Jaryk: a clear Altai summer morning, the sun in the east over the canyon (the hairpins' shadows falling down the slope), a light blue haze
     say: 'the Katu-Yaryk pass',
+    prehod: 0,   // (the shared edge of js/world-prehod.js off: on this road's own gravel it drew a thin green line along both edges in the rain, a dark one in the snow)
     cloudTh: 0.18,
     zivali: { a: ['yak', 'horse', 'ibex', 'elk'], t: ['cabin', 'logPile'], open: true },
     id: 'katu', name: 'Katu-Jaryk, Rusija', theme: 'katu', open: true, timeTrial: true, descent: true, laps: 1, halfWidth: 5.5,

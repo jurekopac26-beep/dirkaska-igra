@@ -1651,7 +1651,7 @@
     /* ---- finish the meshes ---- */
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true); scenR.addTo(sceneryGroup, out.matKt = ktRockLook(ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut), 2.2), true, true); out.matKt.userData.noVz = true;
-    ktBL = 3 * T.ds; scenB.addTo(sceneryGroup, ktBetonLook(ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut)), true, true);
+    ktBL = 3 * T.ds; const bMat = ktBetonLook(ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut)); bMat.userData.noVz = true; scenB.addTo(sceneryGroup, bMat, true, true);   // (noVz, as the rest of the things: a wheel does not climb a parapet, js/vzmetenje.js)
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: ktAtlas(cpAlt), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: ktAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
