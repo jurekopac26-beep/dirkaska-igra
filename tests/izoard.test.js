@@ -176,6 +176,33 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const r12 = rd('js/world-realizem12.js'), iz = r12.slice(r12.indexOf('\n    izoard: {'), r12.indexOf('\n  };', r12.indexOf('\n    izoard: {')));
   check('markings: no centre line before the col, the cycle lane\'s line as OpenStreetMap has it (right, left between the two bridges, right on the second one); the roadside furniture not drawn twice',
     nc && +nc[1] === 4879 && cyc === '-160 2365 1, 2365 3527 -1, 3527 3545 1' && +nc[1] < T.finishS - T.startS && /walls: \[/.test(iz) && !/\bpts:/.test(iz), `centre line from ${nc && nc[1]} m, cycle lane ${cyc}`);
+  // the roadside (docs/proge/izoard.md, »Rob ceste«): only drawn, after all the extras, and the shared edge files' hooks put back for the next world
+  const rob = rd('js/world-izoard-obcestje.js');
+  check('roadside: gravel, grass and channel lie on the drawn verge (its own see-through meshes, no depth written), the shared hooks set only while the extras run, no even strip',
+    /depthWrite: false, polygonOffset: true/.test(rob) && /finally \{ back\(\); if \(B && dec\) \{ B\.mehka = old\[0\]; B\.snop = old\[1\]; \}/.test(rob) && /LK\.shoulderAt = \(\) => 0;/.test(rob) && !/T\.(hy|px|pz|w)(\[[^\]]*\])? [-+*]?= /.test(rob));
+  check('roadside, round 3: the banks run out into the ground, the verge lit as the ground it lies on, wet gravel in the rain',
+    /LK\.bkEnd = 1;/.test(rob) && /LK\.vergeN = 1;/.test(rob) && /mat\.userData\.wet = true;/.test(rob));
+  // the place itself (docs/proge/izoard.md, »Kamnita pokrajina«): the ground's colour run as the world runs it, on the data of js/world-izoard.js
+  const LK = { far: { hi: [0.6, 0.58, 0.54] } }, ctx = { World: { ext: { izoard: () => 0 }, api: new Proxy({ PL_LOOK: { izoard: LK }, VR: { n2: () => 0.5, n3: () => 0.5, c3: () => 0.5 } }, { get: (o, k) => (k in o ? o[k] : () => 0) }) }, THREE: {}, document: {}, Math, Float32Array };
+  let gErr = ''; try { require('vm').runInNewContext(w, ctx); } catch (e) { gErr = String(e).slice(0, 120); }
+  const tint = (x, z, A) => { const C = [0.37, 0.49, 0.22]; LK.gcol(x, z, A, C, 20); return C; }, gr = (c) => (c[1] - Math.max(c[0], c[2])) / c[1];
+  if (!gErr && LK.gcol) {
+    const low = tint(0, 0, 2000), high = tint(0, 0, 2330), full = SC.filter((c) => c[2] === 3).map(([x, z]) => tint(x, z, 2330));
+    check('stony ground: the forest\'s green left as it is below 2160 m, the dry grass above the tree line, the scree without any green',
+      low.join() === '0.37,0.49,0.22' && gr(high) < 0.06 && full.length > 20 && full.every((c) => gr(c) < 0.03), `low ${low.map((v) => v.toFixed(2))}, high ${high.map((v) => v.toFixed(2))}, ${full.length} bare cells, greenest ${Math.max(...full.map(gr)).toFixed(3)}`);
+  } else check('stony ground: js/world-izoard.js runs and sets the ground\'s colour', false, gErr || 'no LK.gcol');
+  check('stony ground: see-through sheets of scree, without depth, darker in the rain',
+    /name = 'melisce'/.test(w) && /depthWrite: false/.test(w) && /userData\.wet = /.test(w) && !/T\.(hy|px|pz|w)(\[[^\]]*\])? [-+*]?= /.test(w));
+  // round 5 (docs/proge/izoard.md, »Materiali od blizu«): bedded limestone in place of the shared smooth ribs and blocks, the shared drawing put back afterwards
+  check('materials close up: the rock\'s picture drawn in code, wet in the rain, one mesh of bedded blocks and ledges, own dwarf pine, juniper and stone pine; the ribs taken over only while the extras run',
+    /function rockTex/.test(w) && /createElement\('canvas'\)/.test(w) && /name = 'skale'/.test(w) && /LK\.noCrag = /.test(w) && /LK\.treeGeo = /.test(w) && /const back = ribs\(o\)/.test(rob) && /LK\.izSkale = null/.test(rob) && !/TextureLoader/.test(w));
+  // round 7 (docs/proge/izoard.md, »Tla od blizu«): the picture goes over this build's own two ground materials only; the phones' tier swaps look-ups instead of adding them
+  check('ground close up: its own turf and gravel picture on the verge and the terrain (own shader keys, freed with the world, the shared shader otherwise kept), cheaper on the phones\' tier, no geometry',
+    /customProgramCacheKey\(\) === 'pkGround2'\) \{ ground\(tm, U, 'pkGround2-izoard', true, LO\)/.test(w) && /ground\(g, U, 'izVerge', false, LO\)/.test(w) && /if \(prev\) prev\.call\(m, sh, r\);/.test(w)
+      && /out\.ownTex\.push\(U\.uIzT\.value, U\.uIzQ\.value\)/.test(w) && /lo \? key \+ '-lo' : key/.test(w));
+  check('ground close up: under the snow in winter (the season the world is painted in now), summer and rain as they were',
+    /uIzZ: \{ get value\(\) \{ return out\.seasonKey === 'winter' \? 1 : 0; \} \}/.test(w) && /izC = mix\( izC, diffuseColor\.rgb \* \([^;]*\), uIzZ \);/.test(w));
+  check('roadside, round 4: a channel shorter than 16 m is not drawn', /l < 16 \? 0 : /.test(rob) && /A: D\.map\(\(\) => run\[q\]\)/.test(rob));
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

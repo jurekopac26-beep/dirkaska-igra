@@ -23,8 +23,8 @@
 // Not drawn again: the ponds 548387865 (2.44 km, right, 57 m) and 548645035 (js/world-prelaz.js draws both, def.lakes).
 // Left out by the check in place(): the toilets 6139901317 and the showers 9530541686, 9530541684 (4-7 m from the centre line: on the game's wider
 //   road or at its wall). Not drawn: the shelters' points 6139893756 and 6139893750 (the pavilions' footprints are the same shelters); the house
-//   1034571513 (on the game's road); the playground 1164303722 (no equipment, no surface mapped); the slide 9530541664 (its form and direction not
-//   mapped); the piers 1034571508, 1034571514, 1034571515; the steps 655298668; the viewpoint 6139874057; the trees (none mapped); the names.
+//   1034571513 (on the game's road); the slide 9530541664 (its form and direction not mapped); the steps 655298668; the viewpoint 6139874057; the names.
+//   In js/world-koror-obala.js: the playground 1164303722, the piers 1034571508, 1034571514, 1034571515, the palms on the lawn (none mapped).
 // Assumed (OSM maps outlines and points only): the shore 0.35 m above the sea and the lawn 1.4 m; the tables of wood, 1.8 m, along the road; the
 //   pavilions open: a slab, posts about 3 m apart, a gable roof of corrugated iron in the island's colours (L.roofs); the houses one storey under the
 //   same iron; the fitness station a frame of galvanised bars; the toilets a painted block hut (3.2 x 2.6 m); the shower a steel pole on a pad;
@@ -74,12 +74,13 @@
   ];
   const SHORE = 0.35, LAWN = 1.4, DEEP = -1.8, RISE = 5, SKIRT = 6, WAY = 2.2;
   const GRASS = [0.31, 0.43, 0.2], DRY = [0.38, 0.46, 0.23], SAND = [0.58, 0.53, 0.4], WET = [0.36, 0.34, 0.27], ASPH = [0.36, 0.36, 0.35];
+  const DEEPG = [0.2, 0.34, 0.13], WORN = [0.55, 0.49, 0.36];
   const WOOD = [0.5, 0.36, 0.22], WOOD_TOP = [0.6, 0.45, 0.3], CONC = [0.66, 0.64, 0.6], CONC_TOP = [0.74, 0.72, 0.68], POST = [0.8, 0.78, 0.74],
     WALL = [0.86, 0.84, 0.78], STEEL = [0.66, 0.68, 0.7], DOOR = [0.34, 0.52, 0.6], GLASS = [0.14, 0.17, 0.2];
   const WATER = [0.2, 0.31, 0.32], GLINT = [0.36, 0.48, 0.48], EARTH = [0.45, 0.35, 0.27], MUD = [0.27, 0.22, 0.17];   // (the stream's water, its paler ripples, its banks, the wet earth at its edge)
   const BED = [-1.75, -1.1, -0.75, 0, 0.75, 1.1, 1.75], STEP = 0.5, BAND = 60, MIN = 6, BROOM = 2.2;   // (across the stream: the banks' feet, their crests, the water's edges, its middle; a sample every half metre; only a stream that comes this near the road; no stretch under 6 m; its room)
   const LAMP = [822, 40, 79], LAMP_O = 1;   // the street lamps: the first one (m after the start line), the step, how many; metres behind the barrier's line
-  const EDGE = [[822, 1218], [1366, 1540]], ROCK = [0.5, 0.49, 0.46], ROCK_TOP = [0.62, 0.61, 0.57];   // the causeways with the stone edge; its stones
+  const EDGE = [[822, 1232, 1218], [1366, 1540, 1540]], ROCK = [0.36, 0.35, 0.32], ROCK_TOP = [0.44, 0.43, 0.385];   // the causeways with the stone edge [from, to on the left, to on the right]; its stones
   let SEA = 0;
   const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 
@@ -107,36 +108,64 @@
     return y;
   }
 
+  // metres to the nearest service road's middle line (js/world-koror-obala.js: no palm on one)
+  L.laidWay = (x, z) => { let m = 1e9; for (const p of PATHS) for (let k = 0; k + 3 < p.length; k += 2) { const dx = p[k + 2] - p[k], dz = p[k + 3] - p[k + 1], t = Math.max(0, Math.min(1, ((x - p[k]) * dx + (z - p[k + 1]) * dz) / (dx * dx + dz * dz))); m = Math.min(m, Math.hypot(x - p[k] - dx * t, z - p[k + 1] - dz * t)); } return m; };
   L.laidGround = ground;   // (js/world-koror.js: the small islet's scrub stands on it)
 
-  // the laid ground on a 6 m grid over each ring and the skirt beyond it, where it stands above the game's
+  // the laid ground as drawn: its triangles by 6 m cells, and the height of the drawn ground (the laid one or the game's, the higher)
+  const TRI = new Map(), cell = (x, z) => Math.floor(x / 6) + ',' + Math.floor(z / 6);
+  function keep(a, b, c) {
+    for (let i = Math.floor(Math.min(a[0], b[0], c[0]) / 6); i <= Math.floor(Math.max(a[0], b[0], c[0]) / 6); i++) for (let j = Math.floor(Math.min(a[2], b[2], c[2]) / 6); j <= Math.floor(Math.max(a[2], b[2], c[2]) / 6); j++) {
+      const k = i + ',' + j; if (!TRI.has(k)) TRI.set(k, []); TRI.get(k).push([a, b, c]);
+    }
+  }
+  function drawn(x, z) {
+    let y = caGround(x, z);
+    for (const [a, b, c] of TRI.get(cell(x, z)) || []) {
+      const D = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]), u = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / D, v = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / D;
+      if (u >= 0 && v >= 0 && u + v <= 1) y = Math.max(y, u * a[1] + v * b[1] + (1 - u - v) * c[1]);
+    }
+    return y;
+  }
+  L.laidDrawn = drawn;   // (js/world-koror-obala.js: the waterline)
+
+  // the laid ground on a 5 m grid over each ring and the skirt beyond it, where it stands above the game's
   function land(scen) {
-    const S = 6;
+    const S = 5, snov = (a, n, l) => { if (L.snov && API.LOD.tier > 0) L.snov(scen.get(a[0], a[2]), n, l); }; TRI.clear(); let EDGE0 = 0; while (EDGE0 > -SKIRT && lerp(SHORE, DEEP, sstep(0, SKIRT, -EDGE0)) > 0) EDGE0 -= 0.05;   // (where the skirt goes under the water)
     for (const R of LAND) {
       const X = R.p.filter((_, i) => !(i & 1)), Z = R.p.filter((_, i) => i & 1), x0 = Math.min(...X) - SKIRT - S, z0 = Math.min(...Z) - SKIRT - S;
       const nx = Math.ceil((Math.max(...X) + SKIRT + S - x0) / S) + 1, nz = Math.ceil((Math.max(...Z) + SKIRT + S - z0) / S) + 1, V = [];
       for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
-        const x = x0 + i * S + (rpHash(i, j) - 0.5) * 1.5, z = z0 + j * S + (rpHash(j, i + 50) - 0.5) * 1.5, sd = shore(R, x, z), v = [x, 0, z]; V.push(v); v.sd = sd;
+        let x = x0 + i * S + (rpHash(i, j) - 0.5) * 1.5, z = z0 + j * S + (rpHash(j, i + 50) - 0.5) * 1.5, sd = shore(R, x, z);
+        // a corner of the grid near the waterline is moved onto it: the water's edge then runs along the grid's sides, not in 5 m teeth across them
+        if (Math.abs(sd - EDGE0) < S * 0.62) { const gx = shore(R, x + 0.5, z) - shore(R, x - 0.5, z), gz = shore(R, x, z + 0.5) - shore(R, x, z - 0.5), g = Math.hypot(gx, gz); if (g > 0.5) { x -= gx / g * (sd - EDGE0); z -= gz / g * (sd - EDGE0); sd = shore(R, x, z); } }
+        const v = [x, 0, z]; V.push(v); v.sd = sd;
         if (sd < -SKIRT - 9) continue;   // (out in the water)
         const n = vrNear(x, z); v[1] = landY(R, x, z, sd); v.over = v[1] > caGround(x, z) + 0.05 && !(n.i >= 0 && n.dd < 1);
         const k = 0.9 + 0.2 * rpHash(i + 9, j + 4), c = sd < 0 ? mix(SAND, WET, sstep(0, 4, -sd)) : mix(SAND, GRASS, sstep(1, 5, sd)), q = sd > 4 ? 0.7 * rpHash(Math.floor(x / 17) + 3, Math.floor(z / 17) + 7) * rpHash(i + 31, j + 17) : 0; v.c = mix(c, DRY, q).map(a => a * k);
+        // the lawn is worn: greener and drier parts of 15-40 m, bare sandy earth in small spots and along the service roads (where exactly is in no source)
+        if (sd > 3) { const a = Math.sin(x * 0.11 + 1.3) + Math.sin(z * 0.13 + x * 0.05) + 0.8 * Math.sin((x - z) * 0.19), w = Math.max(sstep(0.62, 0.95, rpHash(i + 71, j + 29)) * sstep(0.4, 1.4, a), 0.6 * sstep(6, 2.5, L.laidWay(x, z)) * rpHash(i + 5, j + 61)); v.c = mix(mix(v.c, a > 0 ? DRY : DEEPG, 0.6 * sstep(0.2, 1.8, Math.abs(a))), WORN, 0.75 * w * sstep(3, 6, sd)); }
       }
       for (let j = 0; j + 1 < nz; j++) for (let i = 0; i + 1 < nx; i++) {
         const a = V[j * nx + i], b = V[j * nx + i + 1], c = V[(j + 1) * nx + i], d = V[(j + 1) * nx + i + 1];
         if (!(a.c && b.c && c.c && d.c) || Math.max(a.sd, b.sd, c.sd, d.sd) < -SKIRT || !(a.over || b.over || c.over || d.over)) continue;
-        scen.get(a[0], a[2]).quadUp(a, b, d, c, [a.c, b.c, d.c, c.c]);
+        // (split along the waterline, not across it)
+        const off = (v) => Math.min(S, Math.abs(v.sd - EDGE0));
+        if (off(b) + off(c) < off(a) + off(d) - 0.5) { scen.get(a[0], a[2]).quadUp(b, d, c, a, [b.c, d.c, c.c, a.c]); snov(a, 2, 5); keep(b, d, c); keep(b, c, a); }
+        else { scen.get(a[0], a[2]).quadUp(a, b, d, c, [a.c, b.c, d.c, c.c]); snov(a, 2, 5); keep(a, b, d); keep(a, d, c); }
       }
     }
   }
-  // the service roads: a strip on the laid ground in pieces of up to 5 m, none under the game's road or where the ground is the game's
+  // the service roads: a strip lying on the ground as drawn, in pieces of a metre and a half with a crown in the middle (longer ones let the lawn's corners through), none under the game's road or where the ground is the game's
   function paths(scen) {
+    const fine = API.LOD.tier > 0;
     for (const p of PATHS) for (let k = 0; k + 3 < p.length; k += 2) {
-      const dx = p[k + 2] - p[k], dz = p[k + 3] - p[k + 1], len = Math.hypot(dx, dz), n = Math.ceil(len / 5), ux = dx / len, uz = dz / len;
-      const row = (q) => { const x = p[k] + dx * q / n, z = p[k + 1] + dz * q / n; return [-WAY, WAY].map(w => { const a = x - uz * w, b = z + ux * w; return [a, ground(a, b) + 0.09, b]; }); };
+      const dx = p[k + 2] - p[k], dz = p[k + 3] - p[k + 1], len = Math.hypot(dx, dz), n = Math.ceil(len / (fine ? 1.5 : 5)), ux = dx / len, uz = dz / len;
+      const row = (q) => { const x = p[k] + dx * q / n, z = p[k + 1] + dz * q / n; return (fine ? [-WAY, 0, WAY] : [-WAY, WAY]).map(w => { const f = fine ? w * (1 + 0.1 * (rpHash(Math.round(x * 3), Math.round(z * 3) + w) - 0.5)) : w, a = x - uz * f, b = z + ux * f; return [a, fine ? drawn(a, b) + (w ? 0.07 : 0.11) : ground(a, b) + 0.09, b]; }); };
       for (let q = 0; q < n; q++) {
         const mx = p[k] + dx * (q + 0.5) / n, mz = p[k + 1] + dz * (q + 0.5) / n, v = vrNear(mx, mz);
         if ((v.i >= 0 && v.dd < WAY + 1.5) || caGround(mx, mz) > SEA + LAWN - 0.1 || !LAND.some(R => shore(R, mx, mz) > 2)) continue;
-        const a = row(q), b = row(q + 1); scen.get(mx, mz).quadUp(a[0], a[1], b[1], b[0], [ASPH, ASPH, ASPH, ASPH]);
+        const a = row(q), b = row(q + 1), g = scen.get(mx, mz); for (let e = 0; e + 1 < a.length; e++) { g.quadUp(a[e], a[e + 1], b[e + 1], b[e], [ASPH, ASPH, ASPH, ASPH]); if (fine && L.snov) L.snov(g, 2, 4.6); }
       }
     }
   }
@@ -145,6 +174,7 @@
   function place({ P, exclPush, blds }) {
     SEA = P.sea !== null ? P.sea : 0;
     const items = [], room = [], houses = [], own = [];
+    L.laidTaken = (x, z) => own.some(e => Math.hypot(e.x - x, e.z - z) < e.r + 2);   // (a table, a pavilion, a house or a stream there; js/world-koror-obala.js)
     for (const [, kind, x, z] of ITEMS) {
       if (ground(x, z, caH) < SEA + 0.3) continue;   // (before the terrain, so on caH, which keeps nothing: caGround would fill the terrain's grid before the walls' banks are known)
       if (vrWater(x, z).e > -ROOM[kind] - 1) continue;   // (in a pond: def.lakes; vrWater knows no stream)
@@ -234,23 +264,33 @@
     }
     return out;
   }
+  // one stone of the edge: broader at its foot, its corners and its top uneven (no box: a row of equal boxes read as a kerb); as many faces as a box without its floor
+  function rock(g, x, z, su, y0, y1, sv, r, col, top, k) {
+    const c = Math.cos(r), s = Math.sin(r), h = (n) => rpHash(k * 13 + n, Math.round(x)) - 0.5, off = h(20) * 0.3, F = [], T4 = [];
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b], q) => { const p = (f, y, e) => { const u = a * su / 2 * (f + h(q + e) * 0.3), v = b * sv / 2 * (f + h(q + e + 4) * 0.34) + off; return [x + c * u - s * v, y, z + s * u + c * v]; }; F.push(p(1.16, y0, 0)); T4.push(p(0.88, y1 + h(q + 12) * 0.16, 8)); });
+    const m = [x, (y0 + y1) / 2, z]; for (let q = 0; q < 4; q++) { const j = (q + 1) % 4; g.quadO(F[q], F[j], T4[j], T4[q], col.map(v => v * (0.94 + h(q + 16) * 0.2)), m); } g.quadO(T4[0], T4[1], T4[2], T4[3], top, m); if (L.snov && API.LOD.tier > 0) L.snov(g, 10, 4.2);
+  }
   // the stone edge: a stone about every 1.3 m where the bank's ground goes under the water, its top 0.3-0.45 m above it; none where the land goes on
   function edge(scen, R) {
     let n = 0;
-    for (const [a, b] of EDGE) for (const sg of [-1, 1]) {
-      const row = [];
+    for (const [a, bl, br] of EDGE) for (const sg of [-1, 1]) {
+      const row = [], b = sg < 0 ? bl : br;
       for (let d = a; d <= b; d += 1.3) {
         const f = (T.startS + d) / T.ds, i = Math.floor(f), t = f - i, at = (o) => [lerp(T.px[i] + sg * T.nx[i] * o, T.px[i + 1] + sg * T.nx[i + 1] * o, t), lerp(T.pz[i] + sg * T.nz[i] * o, T.pz[i + 1] + sg * T.nz[i + 1] * o, t)];
         const bar = lerp(sg > 0 ? T.br[i] : T.bl[i], sg > 0 ? T.br[i + 1] : T.bl[i + 1], t); let o = bar + 0.6;
-        while (o < bar + 9 && ground(...at(o)) > SEA + 0.05) o += 0.2;
-        row.push(o < bar + 9 && ground(...at(o + 3)) < SEA ? { o, at } : null);
+        while (o < bar + 9 && drawn(...at(o)) > SEA + 0.05) o += 0.2;
+        row.push(o < bar + 9 && drawn(...at(o + 3)) < SEA ? { o, at } : null);
       }
       const p = row.map((q, k) => { if (!q) return null; let s = 0, m = 0; for (let j = k - 2; j <= k + 2; j++) if (row[j]) { s += row[j].o; m++; } return q.at(s / m); });   // (the terrain's facets smoothed out of its line)
       for (let k = 0; k + 1 < p.length; k++) {
         const u = p[k], v = p[k + 1]; if (!u || !v) continue;
         const l = Math.hypot(v[0] - u[0], v[1] - u[1]); if (l > 3) continue;
-        const x = (u[0] + v[0]) / 2, z = (u[1] + v[1]) / 2, c = 0.86 + R() * 0.28, top = 0.3 + R() * 0.15;
-        box(scen.get(x, z), x, SEA - 0.7, z, l * 1.04, top + 0.7, 0.75 + R() * 0.25, Math.atan2(v[1] - u[1], v[0] - u[0]) + (R() - 0.5) * 0.12, ROCK.map(q => q * c), ROCK_TOP.map(q => q * c), true); n++;
+        const x = (u[0] + v[0]) / 2, z = (u[1] + v[1]) / 2, c = 0.86 + R() * 0.28, top = (0.3 + R() * 0.15) * (0.65 + 0.75 * rpHash(k, 75 + sg));
+        rock(scen.get(x, z), x, z, l * (1.02 + 0.36 * rpHash(k, 71 + sg)), SEA - 0.7, SEA + top, 0.75 + R() * 0.25, Math.atan2(v[1] - u[1], v[0] - u[0]) + (R() - 0.5) * 0.12 + (rpHash(k, 73 + sg) - 0.5) * 0.3, ROCK.map(q => q * c), ROCK_TOP.map(q => q * c), k * 2 + (sg > 0 ? 1 : 0)); n++;
+        // (above NIZKA: smaller stones strewn before and behind that row, no two alike, so that it is a dumped bank of rock and not a kerb)
+        if (API.LOD.tier > 0) { const e = (v[0] - u[0]) / l, f = (v[1] - u[1]) / l, h = (q) => rpHash(k * 7 + q, 91 + sg), tx = -f * sg, tz = e * sg;
+          for (let q = 0; q < 2; q++) { if (h(q) < 0.2) continue; const o = q ? -0.55 - 0.35 * h(6) : 0.6 + 0.5 * h(5), a = (h(q + 2) - 0.5) * 1.2, s = 0.5 + 0.55 * h(q + 3), c2 = 0.78 + 0.4 * h(q + 4);
+            const X = x + e * a + tx * o, Z = z + f * a + tz * o; rock(scen.get(X, Z), X, Z, s * 1.25, SEA - 0.7, SEA + (q ? 0.34 + 0.22 * h(8) : 0.02 + 0.2 * h(9)), s, h(q + 10) * 3.1, ROCK.map(w => w * c2), ROCK_TOP.map(w => w * c2), k * 5 + q + 400); } }
       }
     }
     return n;
@@ -266,13 +306,14 @@
     }
   }
 
+  const fp = (x, z, l, w, ang, y0, y1) => { if (L.stavbe5) L.stavbe5.push({ x, z, L: l, W: w, ang, y0, y1 }); };   // (its roof and walls for js/world-koror-obala.js, »the materials«)
   // a pavilion on its footprint: the slab, the posts along its long sides, the eaves, the roof
   function pavilion(g, b, R) {
     const { at, lo, hi } = site({ x: b.x, z: b.z, rot: b.ang }, b.L / 2, b.W / 2), top = hi + 0.12, r = b.ang, hu = b.L / 2 - 0.22, hv = b.W / 2 - 0.22, n = Math.max(1, Math.round(2 * hu / 3));
     box(g, b.x, lo - 0.25, b.z, b.L, top - lo + 0.25, b.W, r, CONC, CONC_TOP, true);
     for (let k = 0; k <= n; k++) for (const v of [-hv, hv]) { const [px, pz] = at(-hu + 2 * hu * k / n, v); box(g, px, top, pz, 0.16, 2.5, 0.16, r, POST, null, true); }
     box(g, b.x, top + 2.5, b.z, b.L, 0.14, b.W, r, POST);
-    gable(g, b.x, top + 2.64, b.z, b.L + 0.6, b.W + 0.6, b.W * 0.27, r, L.roofs[Math.floor(R() * L.roofs.length)], POST);
+    gable(g, b.x, top + 2.64, b.z, b.L + 0.6, b.W + 0.6, b.W * 0.27, r, L.roofs[Math.floor(R() * L.roofs.length)], POST); fp(b.x, b.z, b.L, b.W, r, top, top + 2.64);
   }
   // a house of one storey: the plinth, the walls, the windows on the long sides, the roof
   function house(g, b, R) {
@@ -280,7 +321,7 @@
     box(g, b.x, lo - 0.25, b.z, b.L + 0.2, base - lo + 0.25, b.W + 0.2, r, CONC, null, true);
     box(g, b.x, base, b.z, b.L, 3, b.W, r, WALL, null, true);
     for (const f of [-1, 1]) for (let k = 0; k < n; k++) { const [x, z] = at(b.L * ((k + 0.5) / n - 0.5), f * (b.W / 2 + 0.03)); box(g, x, base + 1, z, 1.2, 1.1, 0.06, r, GLASS, null, true); }
-    gable(g, b.x, base + 3, b.z, b.L + 0.8, b.W + 0.8, b.W * 0.25, r, L.roofs[Math.floor(R() * L.roofs.length)], WALL);
+    gable(g, b.x, base + 3, b.z, b.L + 0.8, b.W + 0.8, b.W * 0.25, r, L.roofs[Math.floor(R() * L.roofs.length)], WALL); fp(b.x, b.z, b.L, b.W, r, base, base + 3);
   }
 
   function fitness(g, o) {
@@ -295,7 +336,7 @@
     box(g, x, lo - 0.25, z, 3.4, base - lo + 0.25, 2.8, r, CONC, CONC_TOP, true);   // (the plinth)
     box(g, x, base, z, 3.2, 2.5, 2.6, r, WALL, WALL, true);   // (the walls)
     { const [dx, dz] = at(0, -o.side * 1.31); box(g, dx, base, dz, 0.9, 2.05, 0.05, r, DOOR, null, true); }   // (the door, to the road)
-    gable(g, x, base + 2.5, z, 3.7, 3.1, 0.8, r, L.roofs[Math.floor(R() * L.roofs.length)], WALL);
+    gable(g, x, base + 2.5, z, 3.7, 3.1, 0.8, r, L.roofs[Math.floor(R() * L.roofs.length)], WALL); fp(x, z, 3.2, 2.6, r, base, base + 2.5);
   }
 
   function shower(g, o) {
@@ -327,7 +368,7 @@
     for (const o of ok) DRAW[o.kind](k.scen.get(o.x, o.z), o, R);
     brooks(k.scen, wet, rng(L.seed + 1504));
     const stones = edge(k.scen, rng(L.seed + 1505)), lit = World.cesta && World.cesta.svetilka ? lamp : [];
-    for (const p of lit) { World.cesta.svetilka(k.scen.get(p.x, p.z), p.x, ground(p.x, p.z), p.z, p.a); if (k.CR) k.CR.avoid(p.x, p.z, 0.7); }
+    for (const p of lit) { World.cesta.svetilka(k.scen.get(p.x, p.z), p.x, ground(p.x, p.z), p.z, p.a); if (k.CR) k.CR.avoid(p.x, p.z, 0.7); if (L.luci) L.luci.push([p.d, 1.6 - T.bl[T.idx(T.startS + p.d)] - LAMP_O, [p.x + Math.cos(p.a) * 1.6, ground(p.x, p.z) + 8.02, p.z + Math.sin(p.a) * 1.6]]); }   // (their light in the evening: js/world-koror-obala.js, night)
     if (k.out && k.out.marks) k.out.marks.road = { lamps: lit.map(p => p.d), stones };   // (for the tests)
     if (k.out && k.out.marks) k.out.marks.park = { items: ok.length, houses: okB.length, brooks: wet.map(Q => Math.round(Q.length * STEP)) };   // (for the tests)
   };
