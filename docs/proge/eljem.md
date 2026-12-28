@@ -339,9 +339,9 @@ Prva primerjava (krog 2) je barve brala s treh fotografij. Tokrat je merilo izme
 
 | Kaj | V resnici (R/B) | Igra prej, krog 5 | Zdaj | Kaj še ostaja |
 |---|---|---|---|---|
-| Tla v mestu | sivkasto bež, 1,50–1,61 | peščeno rumena, 2,1–2,8 | 1,7–1,9 | malo pretopla, ker je topla luč dneva |
-| Tla ob amfiteatru | 1,56–1,67 | 2,5–2,6 | 2,0 | enako |
-| Njive | temnejša, bolj rdeče rjava, 1,85–2,28 | 3,5–3,8 | 2,4–2,6 | svetlost proti mestu 0,66: v igri 0,65 |
+| Tla v mestu | sivkasto bež, 1,50–1,61 | peščeno rumena, 2,1–2,8 | 1,5–1,7 | po dodatku kroga 7 |
+| Tla ob amfiteatru | 1,56–1,67 | 2,5–2,6 | 1,7–1,8 | po dodatku kroga 7 malo pretopla |
+| Njive | temnejša, bolj rdeče rjava, 1,85–2,28 | 3,5–3,8 | 1,9–2,2 | svetlost proti mestu 0,66: v igri 0,65 |
 | Kamen amfiteatra | 1,72 | 2,5 | 2,2 | malo pretopel |
 | Hiše z okolico (141 stavb, nad 9 m) | 1,57 (1,39–1,71) | oker stene nad 2,5 | oker svetlejši in manj nasičen, strehe svetlejše | 10-metrska točka zajame streho in dvorišče, zato je mera groba |
 | Parcele | različno velike in obrnjene | mreža 144 × 96 m | nespremenjeno | mreža je **domneva** |
@@ -390,7 +390,7 @@ Cela proga je bila pregledana s kamero za avtom na 24 mestih (vsakih 230 m), VIS
 | 9 | 3220 m, njive | enakomerna ploskev | močnejše počasne lise svetlosti | različna svetlost njiv: Sentinel-2; oblika lis **domneva** |
 | 10 | bankina med asfaltom in ograjo | svetel, enakomeren pas | temnejši, uhojeni odseki, dolgi nekaj deset metrov | **domneva** |
 
-- Na VISOKI ostajajo tla malo pretopla (mesto 1,7–1,9, ob amfiteatru 2,0–2,1, njive 2,4–2,6), enako kot v krogu 6.
+- Dodatek po pregledu kroga 7: tla na SREDNJI in VISOKI so manj topla (samo barvni množitelj v `ejTlaMat`): mesto 1,54–1,65, ob amfiteatru 1,72–1,81, njive 1,94–2,15; dež in čas risanja se nista opazno spremenila (najslabše 1050 m, VISOKA, +6 % proti `main`).
 - Vrste kock pri 700 m levo so klesanci iz modela amfiteatra (`tools/znamenitost/eljem.py`) in ostanejo.
 - Barva neasfaltirane ceste je podana v `js/world-eljem.js`, ker se `js/tracks/eljem.js` ne ureja ročno.
 - Prag pred vrati je nespremenjen (čaka odločitev uporabnika).
