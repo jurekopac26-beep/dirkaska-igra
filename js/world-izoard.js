@@ -148,8 +148,9 @@
     for (let k = 0; k < 230; k++) { const X = R() * S, Y = R() * S, r = (0.8 + R() * R() * 6) * S / 512, c = R() < 0.55 ? '70,68,62' : R() < 0.6 ? '196,190,150' : '188,140,84', l = 0.2 + R() * 0.35; wr((a, b) => { x.fillStyle = 'rgba(' + c + ',' + l + ')'; x.beginPath(); x.ellipse(X + a, Y + b, r, r * 0.7, 0, 0, 6.3); x.fill(); }); }   // (pits and lichen)
     const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = lo ? 2 : 8; return t;
   }
+  let ROCK = null;   // (this build's picture of the rock, for the banks' shader too: ground below)
   function rockMat(lo) {
-    const mat = new THREE.MeshLambertMaterial({ map: rockTex(lo), vertexColors: true }); mat.userData.wet = true;
+    const mat = new THREE.MeshLambertMaterial({ map: ROCK || (ROCK = rockTex(lo)), vertexColors: true }); mat.userData.wet = true;
     mat.color.multiplyScalar = function (k) { return THREE.Color.prototype.multiplyScalar.call(this, 1 - (1 - k) * 0.4); };   // (wet limestone goes darker, less than the asphalt)
     return mat;
   }
@@ -166,10 +167,14 @@
     const top = ring[ring.length - 1], uv = (p) => [u0 + p[0] / 3, v0 + p[2] / 3], ct = c(rib ? 0.98 : 1.06), inn = [x, y - 9, z];
     for (let s = 1; s + 1 < n; s++) g.triO(top[0], top[s], top[s + 1], ct, inn, ct, ct, uv(top[0]), uv(top[s]), uv(top[s + 1]));
   }
-  function shard(g, x, z, r, h, col, seed) {   // a small stone: a three-sided splinter, its foot in the ground
-    const { caGround } = API, y = caGround(x, z), a0 = seed * 6.283, F = [0, 1, 2].map((s) => { const a = a0 + s * 2.094, m = r * (0.7 + 0.6 * hash(s + 3, Math.floor(seed * 9973) + s)), X = x + Math.cos(a) * m, Z = z + Math.sin(a) * m; return [X, Math.min(y + 0.2 * h, caGround(X, Z) - 0.05 * r), Z]; });
-    const top = [x + Math.cos(a0 + 2) * r * 0.3, y + h, z + Math.sin(a0 + 2) * r * 0.3], inn = [x, y - h, z], d = col.map((v) => v * 0.8), uv = (p, e) => [(p[0] + p[2] * 0.5) / 2.5 + e, p[1] / 2.5 + seed];
-    for (let s = 0; s < 3; s++) { const A = F[s], B = F[(s + 1) % 3]; g.triO(A, B, top, d, inn, d, col, uv(A, s), uv(B, s), uv(top, s)); }
+  function shard(g, x, z, r, h, col, seed) {   // a small broken stone, its foot in the ground: a flat slanting top on low sides, on the phones' tier three sides; the sides' light partly the ground's (it throws the light back on them), so none is black
+    const { caGround } = API, k = LO ? 3 : 4, y = caGround(x, z), a0 = seed * 6.283, F = [], Q = [], rnd = (e) => hash(e + 3, Math.floor(seed * 9973) + e), uv = (p, e) => [(p[0] + p[2] * 0.5) / 2.5 + e, p[1] / 2.5 + seed]; h *= 0.72;
+    for (let s = 0; s < k; s++) { const a = a0 + (s + 0.5 * (rnd(s + 9) - 0.5)) / k * 6.283, m = r * (0.75 + 0.55 * rnd(s)), c = Math.cos(a), e = Math.sin(a), X = x + c * m, Z = z + e * m; F.push([X, Math.min(y + 0.2 * h, caGround(X, Z) - 0.05 * r), Z, c, e]); Q.push([x + c * m * 0.62, y + h * (0.7 + 0.3 * rnd(s + 20)), z + e * m * 0.62]); }
+    const d = col.map((v) => v * 0.86), top = [x + Math.cos(a0 + 2) * r * 0.3, y + h, z + Math.sin(a0 + 2) * r * 0.3];
+    for (let s = 0; s < k; s++) { const t = (s + 1) % k, A = F[s], B = F[t], c = A[3] + B[3], e = A[4] + B[4], l = Math.hypot(c, 1.7, e), n = [c / l, 1.7 / l, e / l];   // (the angles grow s to t: seen from outside t, s, then up)
+      if (LO) { g.triN(B, A, top, n, n, n, d, d, col, uv(B, s), uv(A, s), uv(top, s)); continue; }
+      g.triN(B, A, Q[s], n, n, n, d, d, col, uv(B, s), uv(A, s), uv(Q[s], s)); g.triN(B, Q[s], Q[t], n, n, n, d, col, col, uv(B, s), uv(Q[s], s), uv(Q[t], s)); }
+    if (!LO) { const u = col.map((v) => v * 1.05), w = (p) => [p[0] / 2.5, p[2] / 2.5], inn = [x, y - 9, z]; g.triO(Q[0], Q[1], Q[2], u, inn, u, u, w(Q[0]), w(Q[1]), w(Q[2])); g.triO(Q[0], Q[2], Q[3], u, inn, u, u, w(Q[0]), w(Q[2]), w(Q[3])); }
   }
   /* the shared builder's crags (js/world-prelaz.js) keep their places and sizes: L.noCrag notes each and leaves it out, and the extras stand a
      bedded block there. LK.izFoot: the rocks whose foot gets rubble, grass and its dark edge (js/world-izoard-obcestje.js) */
@@ -187,14 +192,14 @@
   /* ---- the plants of the slopes in shapes of their own (L.treeGeo, L.tree): the creeping juniper and the dwarf pine a low mat of twigs with
      lighter tips, the arolla pine in tiers of upturned boughs round a dark core; their places, sizes and hues stay the shared builder's ---- */
   function matGeo(col, tip, seed, n, up) {
-    const g = new API.GB(), R = API.rng(seed), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true; API.ico(g, 0, 0.16, 0, 0.42, 0.62, col.map((v) => v * 0.8), R, 0.3); API.ROCK_SMOOTH = rs;
-    for (let k = 0; k < n; k++) { const t = Math.sqrt((k + 0.5) / n), a = k * 2.4 + R() * 0.7, lob = 0.82 + 0.18 * Math.sin(a * 3 + seed) + 0.12 * R(), d = 0.44 * t * lob, y = 0.16 + 0.3 * Math.sqrt(1 - t * t * 0.96), l = 0.11 + R() * 0.07, w = 0.06 + R() * 0.04, b = a + (R() - 0.5) * 0.9, c = Math.cos(b), s = Math.sin(b), x = Math.cos(a) * d, z = Math.sin(a) * d, v = 0.8 + R() * 0.4;
-      const A = [x - s * w, y - 0.02, z + c * w], B = [x + s * w, y - 0.02, z - c * w], C = [x + c * l * (0.45 + t), y + up * (1.15 - t) + 0.03, z + s * l * (0.45 + t)], N = [c * t * 0.6, 0.8, s * t * 0.6], f = col.map((q) => q * v);
+    const g = new API.GB(), R = API.rng(seed), rs = API.ROCK_SMOOTH, q0 = Math.sqrt(44 / n); API.ROCK_SMOOTH = true; API.ico(g, 0, 0.08, 0, 0.43, 0.7, col.map((v) => v * 0.8), R, 0.3); API.ROCK_SMOOTH = rs;
+    for (let k = 0; k < n; k++) { const t = Math.sqrt((k + 0.5) / n), a = k * 2.4 + R() * 0.7, lob = 0.82 + 0.18 * Math.sin(a * 3 + seed) + 0.12 * R(), d = 0.44 * t * lob, y = 0.04 + 0.36 * Math.sqrt(1 - t * t * 0.96) + 0.05 * R(), l = (0.11 + R() * 0.07) * q0, w = (0.06 + R() * 0.04) * q0, b = a + (R() - 0.5) * 0.9, c = Math.cos(b), s = Math.sin(b), x = Math.cos(a) * d, z = Math.sin(a) * d, v = 0.8 + R() * 0.4;
+      const A = [x - s * w, y - 0.05, z + c * w], B = [x + s * w, y - 0.05, z - c * w], C = [x + c * l * (0.45 + t), y + up * (1.15 - t) + 0.03, z + s * l * (0.45 + t)], N = [c * t * 0.6, 0.8, s * t * 0.6], f = col.map((q) => q * v);
       g.triN(A, C, B, N, N, N, f, tip.map((q) => q * v), f); }
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
   function pineGeo() {
-    const g = new API.GB(), R = API.rng(77151), col = [0.08, 0.16, 0.1], tip = [0.17, 0.28, 0.18];
+    const g = new API.GB(), R = API.rng(77151), col = [0.085, 0.14, 0.085], tip = [0.18, 0.255, 0.15];
     API.cyl(g, 0, 0, 0, 0.045, 0.24, 5, [0.36, 0.3, 0.25], null, 0.036); API.cyl(g, 0, 0.14, 0, 0.17, 0.78, 6, [0.05, 0.1, 0.06], null, 0.02);
     [[0.17, 0.3], [0.32, 0.335], [0.47, 0.3], [0.61, 0.24], [0.74, 0.17], [0.86, 0.1]].forEach(([y, r], j) => { const n = j > 3 ? 5 : 8;
       for (let k = 0; k < n; k++) { const a = (k + 0.5 * (j & 1) + 0.3 * R()) / n * 6.283, c = Math.cos(a), s = Math.sin(a), l = r * (0.82 + 0.34 * R()), w = r * (0.33 + 0.12 * R()), v = 0.8 + 0.4 * R(), q = 0.25 * l;
@@ -203,8 +208,8 @@
     API.starCone(g, 0, 0.84, 0, 0.07, 0.16, 4, col, tip, 0.4, 0);
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
-  LK.treeGeo = () => [matGeo([0.09, 0.17, 0.09], [0.17, 0.28, 0.14], 77152, 44, 0.3), matGeo([0.16, 0.23, 0.16], [0.3, 0.38, 0.27], 77153, 38, 0.16), pineGeo()];
-  LK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => [sp >= 1 && sp <= 3 ? own + sp - 1 : sp, hgt, wid, col];
+  LK.treeGeo = () => [matGeo([0.12, 0.15, 0.09], [0.24, 0.28, 0.17], 77152, LO ? 44 : 84, 0.2), matGeo([0.18, 0.21, 0.155], [0.33, 0.36, 0.265], 77153, LO ? 38 : 72, 0.12), pineGeo()];
+  LK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => [sp >= 1 && sp <= 3 ? own + sp - 1 : sp, hgt, wid, sp ? col : [col[0] * 0.8, col[1] * 0.74, col[2] * 0.96]];   // (sp 0, the larch: its soft July green, not lime)
   // the ground above the tree line (LK.gcol: over the shared world's colour of each vertex of the terrain): the green goes out of the pasture from
   // ~2180 m up (dry grass and juniper, the place's July), and where the satellite sees bare ground (SCREE) it is pale limestone scree with the
   // yellowish cargneule in patches; darker rock shows through on the steep faces. The verge inside the barriers fades into it.
@@ -215,7 +220,7 @@
     const u = (x - SX) / 8, w = (z - SZ) / 8, i = Math.floor(u), j = Math.floor(w); if (i < 0 || j < 0 || i > SN - 2 || j > SM - 2) return 0;
     const a = u - i, c = w - j, k = j * SN + i; return (BARE[k] * (1 - a) + BARE[k + 1] * a) * (1 - c) + (BARE[k + SN] * (1 - a) + BARE[k + SN + 1] * a) * c;
   }
-  const DRYG = [0.57, 0.55, 0.42], PALE = [0.77, 0.77, 0.75], OCHRE = [0.76, 0.68, 0.54], GREY = [0.55, 0.55, 0.54];
+  const DRYG = [0.55, 0.54, 0.435], PALE = [0.77, 0.77, 0.75], OCHRE = [0.76, 0.68, 0.54], GREY = [0.55, 0.55, 0.54];
   LK.gcol = function (x, z, A, C, dd) {
     const V = API.VR, al = sstep(2160, 2290, A), b = bareAt(x, z); if (al <= 0 && b <= 0) return;
     const n = V.n2(x * 0.5, z * 0.5), m = V.n3(x, z), q = V.c3(x, z), mx = (c, t) => { C[0] += (c[0] - C[0]) * t; C[1] += (c[1] - C[1]) * t; C[2] += (c[2] - C[2]) * t; };
@@ -293,22 +298,26 @@
   }
   const TLA = (steep, lo) => `#include <color_fragment>
   {
-    float izS = smoothstep( 0.82, 0.58, vIzN.y ), izW = smoothstep( 0.76, 0.9, min( vColor.r, min( vColor.g, vColor.b ) ) );   // (izS: too steep for turf; izW: snow)
+    float izW = smoothstep( 0.76, 0.9, min( vColor.r, min( vColor.g, vColor.b ) ) );   // (izW: snow)
     float izK = ( 1.0 - izW )${steep ? ' * ( 1.0 - step( 1.5, vSteep ) )' : ''};
     vec3 izT = texture2D( uIzT, vIzP.xz * 0.1 ).rgb, izQ = texture2D( uIzQ, vIzP.xz * 0.0317 ).rgb, izM = ${lo ? 'izQ.gbr - 0.5' : 'texture2D( uIzQ, vIzP.zx * 0.117 ).rgb - 0.5'};   // (izM: the clumps, 1 to 2 m)
     izQ += ${lo ? '' : 'izM * 0.34 + '}( izT.r - 0.47 ) * 0.22;
+    float izS = smoothstep( 0.82, 0.58, vIzN.y + 0.3 * ( izT.r - 0.47 ) + 0.5 * izM.g );   // (too steep for turf: in tongues and tufts, not along a line)
     float izG = smoothstep( 0.02, 0.1, vColor.g - 0.5 * ( vColor.r + vColor.b ) );   // (how green the place is: the wood's floor and the lower pasture keep more of their turf)
     float izB = smoothstep( mix( 0.44, 0.56, izG ), mix( 0.53, 0.66, izG ), izQ.r );   // worn to gravel
     vec3 izC = diffuseColor.rgb * mix( vec3( 1.0 ), vec3( 0.7, 0.8, 0.68 ), smoothstep( 0.5, 0.66, izQ.g ) ) * mix( vec3( 1.0 ), vec3( 1.12, 1.08, 1.0 ), smoothstep( 0.48, 0.64, izQ.b ) );
+    izC = mix( izC, vec3( dot( izC, vec3( 0.3, 0.59, 0.11 ) ) ), 0.3 - 0.3 * izG );   // (the dry pasture over the trees: straw and grey, not yellow)
     izC = mix( izC, vec3( 0.62, 0.59, 0.52 ) * ( 0.72 + 0.5 * izT.r ), izB * 0.74 );
     izC *= ( 1.0 + 0.7 * izM.g ) * mix( 0.36 + 1.36 * izT.r, 0.8 + 0.42 * izT.r, izB );
     izC = mix( izC, vec3( 0.9, 0.885, 0.84 ) * izT.b, izT.g * mix( 0.3, 0.92, izB ) );
     izC = mix( izC, diffuseColor.rgb * ( 0.86 + 0.28 * izT.r ), uIzZ );   // (winter: the turf, the moist places and the gravel lie under the snow, only its faint grain is left)
     if ( izS > 0.0 ) {
     float izA = abs( vIzN.x ) > abs( vIzN.z ) ? vIzP.z : vIzP.x;
-    vec3 izR = texture2D( uIzQ, vec2( izA * 0.021, vIzP.y * 0.19 ) ).rgb, izU = texture2D( uIzT, vec2( izA * 0.13, vIzP.y * 0.3 ) ).rgb;
-    vec3 izL = mix( vec3( 0.5, 0.48, 0.43 ), vec3( 0.74, 0.7, 0.6 ), smoothstep( 0.36, 0.64, izR.r ) ) * ( 0.62 + 0.62 * izU.r ) * mix( 1.0, 0.68, smoothstep( 0.6, 0.7, izR.g ) );
-    izC = mix( izC, izL, izS * mix( 0.8, 0.45, izG ) );
+    vec3 izR = texture2D( uIzQ, vec2( izA * 0.021, vIzP.y * 0.09 ) ).rgb, izU = texture2D( uIzR, vec2( izA * 0.16 + izR.b * 0.4, vIzP.y * 0.2 + izA * 0.031 + ( izR.r - 0.5 ) * 0.35 ) ).rgb;   // (the rock's own beds, joints and cracks: rockTex, the picture of the blocks; bent, and bare only in places: between them earth and small rubble)
+    izU = mix( vec3( 0.6, 0.575, 0.53 ) * ( 0.72 + 0.6 * izT.r ), izU, 0.2 + 0.8 * smoothstep( 0.44, 0.6, izR.b ) );
+    float izD = 1.0 - smoothstep( 0.3, 1.8, vLightFront.g );   // (turned away from the sun: pale rock gets its light back from the road and the slope over against it)
+    vec3 izL = mix( vec3( 0.62, 0.585, 0.515 ), vec3( 0.8, 0.75, 0.655 ), smoothstep( 0.36, 0.64, izR.r ) ) * ( 0.22 + 0.98 * izU );
+    izC = mix( izC, izL, izS * mix( 0.92, 0.5, izG ) * ( 1.0 - 0.75 * smoothstep( 0.48, 0.6, izR.g + 0.25 * ( izT.r - 0.47 ) ) ) ) * ( 1.0 + 0.75 * izD * izS );   // (grass on its ledges)
     }
     diffuseColor.rgb = mix( diffuseColor.rgb, izC, izK );
   }`;
@@ -316,7 +325,7 @@
     const prev = m.onBeforeCompile;
     m.onBeforeCompile = (sh, r) => { if (prev) prev.call(m, sh, r); Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vIzP;\nvarying vec3 vIzN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvIzP = position; vIzN = normal;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uIzT;\nuniform sampler2D uIzQ;\nuniform float uIzZ;\nvarying vec3 vIzP;\nvarying vec3 vIzN;').replace('#include <color_fragment>', TLA(steep, lo));
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uIzT;\nuniform sampler2D uIzQ;\nuniform sampler2D uIzR;\nuniform float uIzZ;\nvarying vec3 vIzP;\nvarying vec3 vIzN;').replace('#include <color_fragment>', TLA(steep, lo));
       sh.fragmentShader = sh.fragmentShader.replace(/\* mix\( 1\.0, texture2D\( map, vUv \* 0\.173[^;]*0\.55 \);/, ';');
       if (lo) sh.fragmentShader = steep ? sh.fragmentShader.replace(/^\s*pkE = \( pkT\.g .*$/m, '') : sh.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.rgb *= 0.91;'); };
     m.customProgramCacheKey = () => lo ? key + '-lo' : key; m.needsUpdate = true;
@@ -338,10 +347,10 @@
   };
 
   World.ext.izoard = (scene, tex, opts) => {
-    LO = !!(opts && opts.tier === 0);
+    LO = !!(opts && opts.tier === 0); ROCK = null;
     const out = PREV(scene, tex, opts), FAR = out && out.dyn && out.dyn.irFar;
     if (out && out.ground && out.root) {   // (each build has its own two materials: no other world is touched)
-      const U = { uIzT: { value: turfTex(LO) }, uIzQ: { value: patchTex(LO) }, uIzZ: { get value() { return out.seasonKey === 'winter' ? 1 : 0; } } }, grit = API.vrGritTex && API.vrGritTex(), tm = out.ground.children[0] && out.ground.children[0].material, done = new Set(); out.ownTex.push(U.uIzT.value, U.uIzQ.value);
+      const U = { uIzT: { value: turfTex(LO) }, uIzQ: { value: patchTex(LO) }, uIzR: { value: ROCK || (ROCK = rockTex(LO)) }, uIzZ: { get value() { return out.seasonKey === 'winter' ? 1 : 0; } } }, grit = API.vrGritTex && API.vrGritTex(), tm = out.ground.children[0] && out.ground.children[0].material, done = new Set(); out.ownTex.push(U.uIzT.value, U.uIzQ.value); out.ownTex.push(U.uIzR.value);
       if (tm && tm.customProgramCacheKey() === 'pkGround2') { ground(tm, U, 'pkGround2-izoard', true, LO); done.add(tm); }
       out.root.traverse((m) => { const g = m.isMesh && m.material; if (g && !done.has(g) && g.isMeshLambertMaterial && g.vertexColors && !g.transparent && g.map && g.map === grit) { ground(g, U, 'izVerge', false, LO); done.add(g); } });
       if (out.stats) out.stats.izTla = done.size;
