@@ -158,11 +158,11 @@
    "instances": 88328,
    "props": 0,
    "crowd": 85,
-   "world": "5fb86e90",
+   "world": "25c25bbf",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "38e774a3",
+    "-:MeshLambertMaterial": "5c8532d",
     "crowd:MeshLambertMaterial": "6e03b00d",
     "flags:MeshLambertMaterial": "c3d43254",
     "ao:MeshBasicMaterial": "6920effc",

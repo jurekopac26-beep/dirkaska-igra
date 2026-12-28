@@ -158,7 +158,7 @@
    "instances": 18496,
    "props": 57,
    "crowd": 228,
-   "world": "6cd4ea74",
+   "world": "94c3768c",
    "propsHash": "b7ecd521",
    "floor": "c7e0ee6c/8596",
    "groups": {
@@ -168,7 +168,7 @@
     "lombok dirt tracks:MeshLambertMaterial": "232dc1b6",
     "lombok sea:MeshPhongMaterial": "fb141a6c",
     "-:MeshPhongMaterial": "f24f04ec",
-    "lombok tussocks:MeshLambertMaterial": "a7756416",
+    "lombok tussocks:MeshLambertMaterial": "8848c52d",
     "rsFar:MeshBasicMaterial": "dc6c7bd3",
     "rob:MeshLambertMaterial": "62817ba9",
     "crowd:MeshLambertMaterial": "a27a59f2",
