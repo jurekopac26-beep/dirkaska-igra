@@ -237,5 +237,32 @@ Veja `proge/savusavu-videz7-2712`. Pregled vse proge na 140 m, v suhem in dežju
 
 - **Barva morja** (R : G : B, linearno): Sentinel-2 iz leta 2021 na sredini zaliva 0,40 : 1 : 0,94 in ob obali 0,60 : 1 : 0,86; mediana 2025–26 0,38 : 1 : 0,97. Igra na sliki pri 3300 m: `main` 0,10 : 1 : 1,81, zdaj 0,34 : 1 : 0,80.
 - **Ostaja**: kratka odbojna ograja pri 1460–1480 m stoji na pobočju stran od ceste (skupno pravilo `railDrop`); kvadratne asfaltne zaplate, nazobčan rob asfalta in skupine gledalcev so skupni gradniki.
-- **Čas sličice** proti `main` 35b6786d: meritev še teče, tabela sledi.
+- **Čas sličice** proti `main` 35b6786d, »Grafika: Normalno« (41 mest, mediana 5 izmeničnih krogov, programsko risanje):
+
+  | Mesto | VISOKA suho | VISOKA dež | SREDNJA suho | SREDNJA dež | NIZKA suho | NIZKA dež |
+  |---|---|---|---|---|---|---|
+  | 240 m | −7 % | −6 % | −10 % | −9 % | −8 % | −9 % |
+  | 740 m | −4 % | −5 % | −9 % | −11 % | −5 % | −7 % |
+  | 1390 m | −20 % | −21 % | −22 % | −24 % | −15 % | −17 % |
+  | 1640 m | −17 % | −19 % | −21 % | −20 % | −12 % | −14 % |
+  | 2300 m | −11 % | −11 % | −10 % | −14 % | −10 % | −13 % |
+  | 2540 m | +2 % | 0 % | +1 % | 0 % | −1 % | −3 % |
+  | 2740 m | −5 % | −2 % | −8 % | −4 % | +5 % | +1 % |
+  | 3110 m | −10 % | −13 % | −12 % | −14 % | −8 % | −10 % |
+  | 3240 m | −18 % | −20 % | −18 % | −24 % | −20 % | −21 % |
+  | **najslabše od 41** | +2 % (700 m) | 0 % (2540 m) | +1 % (2540 m) | +3 % (340 m) | +5 % (2740 m) | +3 % (2340 m) |
+  | **povprečje 41** | −11 % | −12 % | −14 % | −14 % | −10 % | −11 % |
+
+- **S cenejšimi sencami** (privzeto na telefonu; 41 mest, 3 krogi) je povprečje −8 %, −4 %, −8 %, −7 %, −6 %, −6 % (stolpci kot zgoraj). Sedem mest, ki so bila pri +8 % ali več, je bilo merjenih znova; razlike so bile šum, najvišja ponovljena vrednost je +8 % (640 m, VISOKA suho):
+
+  | Cenejše sence (stopnja, vreme) | Mesto | 3 krogi | ponovitev, 9 krogov |
+  |---|---|---|---|
+  | VISOKA dež | 740 m | +19 % | +5 % |
+  | VISOKA dež | 240 m | +12 % | −1 % |
+  | VISOKA dež | 2740 m | +8 % | −1 % |
+  | VISOKA suho | 700 m | +10 % | +7 % |
+  | SREDNJA dež | 240 m | +10 % | −3 % |
+  | SREDNJA suho | 2640 m | +8 % | −4 % |
+  | NIZKA dež | 40 m | +8 % | −7 % |
+- **Obremenitev** (`tests/browser/perf.test.mjs`): 162 klicev (največ 180), 548 tisoč oglišč (največ 632).
 - **Slike** (`main` levo, zdaj desno; suho in dež): veja `slike/savusavu-2712`, mapa `krog7`.
