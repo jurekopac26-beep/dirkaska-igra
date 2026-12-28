@@ -154,17 +154,17 @@
  "world": {
   "montreal": {
    "meshes": 2000,
-   "verts": 1726953,
+   "verts": 1727092,
    "instances": 15657,
    "props": 86,
    "crowd": 234,
-   "world": "d4320148",
+   "world": "c3338040",
    "propsHash": "ce3182cd",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "fdcb901",
-    "mtWater:MeshPhongMaterial": "be26a81f",
-    "mtRoad:MeshLambertMaterial": "9993057e",
+    "-:MeshLambertMaterial": "97feeb62",
+    "mtWater:MeshPhongMaterial": "4a720804",
+    "mtRoad:MeshLambertMaterial": "597ad0b2",
     "mtWalls:MeshLambertMaterial": "4b8282b4",
     "mtPits:MeshLambertMaterial": "6e6654a1",
     "mtBuildings:MeshLambertMaterial": "dbaedfe8",
