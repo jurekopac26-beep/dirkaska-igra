@@ -1458,11 +1458,12 @@
           if (r3 > 0.8 * sstep(0.34, 0.66, P.n3(x * 1.7 + 40, z * 1.7 - 12)) || excluded(x, z) || inSR(x, z) || stNear(x, z).d < 1.6 || caSlope(x, z) > 1.7) continue; const nn = vrNear(x, z), b = bankAt(x, z); if (nn.i < 0 || nn.dd < 2.4 || b.face) continue;
           const h = 0.45 + r4 * r4 * 1.1, k = 0.62 + r2 * 0.24; tk[4].add(x, caGround(x, z) + b.up - 0.1, z, r1 * 90, h * (1.25 + r3 * 0.5), h, [k * 1.04, k, k * 0.94]); nPod[3]++; } } }
     { const n0 = root.children.length; pod.addTo(root, false); zel.addTo(root, false); for (let k = n0; k < root.children.length; k++) { const m = root.children[k]; m.name = 'ella-podrast'; m.userData.rob = true; } }   // (rob: the animals go through it)
-    const PALMS = LOD.tier > 0 ? [2, 3, 8, 9] : [];   // (above NIZKA the palms cast the shade of their own fronds)
+    const PALMS = LOD.tier > 0 ? [8, 9] : [];   // (above NIZKA the palms cast the shade of their own fronds)
     {   // every other tree casts the shadow of one coarse crown (IChunks' shadow copy, 8 faces), all kinds together in one mesh per square instead of one per kind (some 30 calls fewer in the hairpins); the shrubs and the tufts cast none
       const box = (g) => { const p = g.attributes.position, c = g.attributes.color, b = [0, 9, -9]; for (let i = 0; i < p.count; i++) if (c.getY(i) > c.getX(i) * 1.08 && c.getY(i) > c.getZ(i) * 1.08) { b[0] = Math.max(b[0], Math.abs(p.getX(i)), Math.abs(p.getZ(i))); b[1] = Math.min(b[1], p.getY(i)); b[2] = Math.max(b[2], p.getY(i)); } return b; };   // (a kind's green crown: its half width, foot and top)
       const sh = new IChunks(shB, new THREE.MeshBasicMaterial({ visible: false }), 96), a = box(shB);   // (its own meshes are never drawn, only their copies in the shadow pass)
-      tk.forEach((t, k) => { const own = PALMS.includes(k); t.addTo(root, own); if (own || k === 4 || k === 5) return; const b = box(t.base), u = b[0] / a[0], v = (b[2] - b[1]) / (a[2] - a[1]);
+      tk.forEach((t, k) => { const own = PALMS.includes(k), n0 = root.children.length; if (own) t.base.userData.open = true; t.addTo(root, own); for (const m of root.children.slice(n0)) { if (!own) m.userData.th = 0; if (LOD.tier < 1 && (k < 2 || k > 5)) m.receiveShadow = false; } if (own || k === 4 || k === 5) return;   // (open, th 0: js/render-senca.js neither cuts its holes into the fronds' shade nor has the crowns cast a second one beside the coarse)
+        const b = box(t.base), u = b[0] / a[0], v = (b[2] - b[1]) / (a[2] - a[1]);
         for (const L of t.map.values()) for (let i = 0; i < L.length; i += 9) { if (L[i + 5] < 3) continue; const q = Math.floor(L[i] / sh.size) + ',' + Math.floor(L[i + 2] / sh.size); let l = sh.map.get(q); if (!l) sh.map.set(q, l = []);
           l.push(L[i], L[i + 1] + L[i + 5] * (b[1] - v * a[1]), L[i + 2], L[i + 3], L[i + 4] * u, L[i + 5] * v, 1, 1, 1); } });
       sh.addTo(root, true, true);   // (what stands under 3 m casts none)
