@@ -2212,7 +2212,8 @@
         const nB = len < 9 ? 1 : Math.max(1, Math.round(len / BLOCK)), hw = AISLE / 2 * (uB - uA) / len, aisles = [];
         for (let k = 1; k < nB; k++) { const c = uA + (uB - uA) * k / nB; aisles.push([c - hw, c + hw, c]); }
         const hs = (hsh * 7 + mid * 131 + si * 17) % 9973, c1 = SEAT_COLS[hs % 6], c2 = SEAT_COLS[(hs % 6 + 1 + (hs >> 3) % 7) % SEAT_COLS.length], scheme = (hs >> 5) % 5;
-        const frontC = c1.map(v => v * 0.62), colOf = (ri, blk) => bench ? BENCH_COL[bench] : scheme === 1 && blk % 2 ? c2 : scheme === 2 && ri >= rows.length * 0.6 ? c2 : scheme === 3 && ri % 6 === 5 ? c2 : c1;   // (one colour; by blocks; the upper rows; a stripe; a bench its timber or aluminium)
+        const LS = ((A.rbLook || {})[def.id] || {}).seats;   // (rbLook's seats: a track's own seat colour, all of one colour)
+        const frontC = (LS || c1).map(v => v * 0.62), colOf = (ri, blk) => bench ? BENCH_COL[bench] : LS ? LS : scheme === 1 && blk % 2 ? c2 : scheme === 2 && ri >= rows.length * 0.6 ? c2 : scheme === 3 && ri % 6 === 5 ? c2 : c1;   // (one colour; by blocks; the upper rows; a stripe; a bench its timber or aluminium)
         const nAisle = (u) => aisles.findIndex(a => u > a[0] && u < a[1]);
         // the fans' flags (FLAGS: the track's country's stripes, now and then a team's colours; no writing), seen from the road over its barrier:
         // a stand whose first row is 1.4 m over the ground in front has them over its front handrail (standAround); another over the seats of
@@ -2413,7 +2414,7 @@
     for (const mm of meshes) { o.root.add(mm); const bs = mm.geometry.boundingSphere; if (o.cull) o.cull.push({ m: mm, x: bs.center.x, z: bs.center.z, r: bs.radius }); }
     // the steep ones' pictures: their seats empty (nobody on them)
     let ms = 0; for (const [M, cv] of flat) {
-      A.ownRnd(() => { M.map = Tex.crowdSeats(hsh % 997 + ms++ * 31); });
+      A.ownRnd(() => { M.map = Tex.crowdSeats(hsh % 997 + ms++ * 31, ((A.rbLook || {})[T.def.id] || {}).seats); });
       const uCV = { value: new THREE.Vector3(cv[0], cv[1], cv[2]) };
       M.onBeforeCompile = (sh) => { sh.uniforms.uCV = uCV; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uCV;').replace('#include <map_fragment>', STAND_EMPTY_FS); };
       M.customProgramCacheKey = () => 'standSeats'; M.needsUpdate = true; M.userData.seats = true; yield;
@@ -2422,10 +2423,17 @@
     // who sits: along each tier now and then a group of friends (2-6), empty seats between; the most for the tier
     seed(4441 + hsh); const R = rnd, rows = new Map();
     for (const st of seats) { const key = st.m + '|' + st.row; let L = rows.get(key); if (!L) rows.set(key, L = []); L.push(st); }
-    const most = STANDS.most[Math.min(2, LOD.tier)], share = Math.min(STANDS.share, most / seats.length), gap = 2.2 / share, groups = [];
-    for (const L of rows.values()) { L.sort((a, b) => a.k - b.k);
+    // (rbLook's standKot, Sepang: a stand moved back has fewer seats than where it stood; its groups are drawn as from its old rows [k, seats, k, seats ...]
+    // and seated on the nearest free run of its new ones, so everybody on the other stands stays where they were)
+    const SK = ((A.rbLook || {})[T.def.id] || {}).standKot, was = new Map(); let nAll = seats.length;
+    if (SK) { const q = {}, nr = {}; for (const L of rows.values()) { const c = L[0].c, p = c.Q(c.uAt(L[0].d), c.vf); if (!p) continue; T.query(p[0], p[2], -1, q);
+      const sd = (T.def.stands || []).find(e => SK[e[7]] && q.s >= e[0] && q.s <= e[1] && q.d * e[2] > 0); if (!sd) continue;
+      const r = SK[sd[7]][nr[sd[7]] = (nr[sd[7]] ?? -1) + 1]; if (!r) continue; const V = []; for (let i = 0; i < r.length; i += 2) for (let k = 0; k < r[i + 1]; k++) V.push({ k: r[i] + k }); was.set(L, V); nAll += V.length - L.length; } }
+    const seatWas = (L, n, i, g) => { const m = L.length - g, i0 = Math.min(m, Math.floor(i * L.length / n)); for (let e = 0; e <= L.length; e++) for (const j of [i0 - e, i0 + e]) if (j >= 0 && j <= m && L[j + g - 1].k - L[j].k === g - 1) return L.slice(j, j + g); return []; };
+    const most = STANDS.most[Math.min(2, LOD.tier)], share = Math.min(STANDS.share, most / nAll), gap = 2.2 / share, groups = [];
+    for (const L0 of rows.values()) { L0.sort((a, b) => a.k - b.k); const W = was.get(L0), L = W || L0;
       for (let i = Math.floor(R() * gap); i < L.length; i += Math.max(2, Math.round(gap * (0.4 + R() * 1.2)))) {
-        const g = 2 + Math.floor(Math.pow(R(), 1.5) * 5), G = []; for (let q = 0; q < g && i < L.length; q++, i++) { if (q && L[i].k !== L[i - 1].k + 1) break; G.push(L[i]); } if (G.length) groups.push(G); } }
+        const g = 2 + Math.floor(Math.pow(R(), 1.5) * 5), G = []; for (let q = 0; q < g && i < L.length; q++, i++) { if (q && L[i].k !== L[i - 1].k + 1) break; G.push(L[i]); } if (G.length) groups.push(W ? seatWas(L0, W.length, i - G.length, G.length) : G); } }
     let nt = 0; for (const G of groups) nt += G.length;
     while (nt > most && groups.length) { const G = groups.splice(Math.floor(R() * groups.length), 1)[0]; nt -= G.length; }   // (no more than the most: whole groups left out)
     const taken = [].concat(...groups).filter(seatAt);
