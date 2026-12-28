@@ -54,7 +54,7 @@ Vreme: dež na približno vsaki peti dirki (`rainP` 0,2), pozimi sneg ali mrzel 
   - *Ostane za skupne datoteke*: hribi v ozadju, zobat teren ob zidovih (1800, 9200 m; #2102), izvozni pasovi in odcep (#2062). Prstni odtis sveta potrebuje nov golden (`golden.yml`).
 
 - **Ob zidovih in cesti (27. 12., sedmi krog videza)**: samo `js/world-caracoles.js`; potek, višine za vožnjo, širine in fizika enaki. Viri kot v šestem krogu; oblike in mere so **ocena**.
-  - *Vznožje opornih zidov (1800, 2900, 8100, 9200 m; #2102)*: mreža terena po 5 m je skozi zid gledala v zobeh. Narisana tla so ob vznožju zdaj znižana na raven pod zidom (`caZidTla`), ob koncih zidu se v 8 m vrnejo na pobočje; rob ceste in senčenje jim sledita. Višine igre (`G.h`), bankina do ograje in tla za podrte predmete so nespremenjeni.
+  - *Vznožje opornih zidov (1800, 2900, 8100, 9200 m; #2102)*: mreža terena po 5 m je skozi zid gledala v zobeh. Narisana tla so ob vznožju zdaj znižana na raven pod zidom (`caZidTla`), ob koncih zidu se v 8 m vrnejo na pobočje; rob ceste in senčenje jim sledita. Višine igre (`G.h`) in bankina do ograje so nespremenjene. Tla za podrte predmete se od prejšnjih razlikujejo samo ob vznožju zidov: v 29 od 22.736 točk, do 0,52 m nižje (največ pri 2470 m); na vožnjo to ne vpliva.
   - *Zidovi*: beton svetlejši, da se stiki in sledi vode vidijo tudi v senci; vzorec betona nima več tal ob zidu (prej 89 trikotnikov). Krona zidu ima barvo bankine s prodom namesto svetlih stopnic.
   - *Skale*: razpoke tanjše in neenakomerne; relief imajo tudi napol zakopani balvani.
   - *Reka*: rob vode brez zobcev, prehod v moker prod.
@@ -67,7 +67,8 @@ Vreme: dež na približno vsaki peti dirki (`rainP` 0,2), pozimi sneg ali mrzel 
   - *Odtenek* je izmerjen na Sentinel-2 L2A (ploščica 19HCD, 8 poletnih prizorov 2023 in 2024, celice 10 m ob črti reke iz OpenStreetMap): 2024 je ob reki odbojnost R 0,18, G 0,18–0,19, B 0,16–0,17, na bregovih 0,13 / 0,115 / 0,097. Reka je ožja od celice; pri **predpostavljenem** polovičnem deležu vode je voda okoli R 0,23, G 0,26, B 0,24, torej mlečno sivozelena in svetlejša od tal. Leta 2023 je znak vode šibkejši.
   - *Ocena, brez vira*: proge toka, bela voda za kamni, mokri kamni v strugi in temnejša sredina. Ribnika ob reki imata isti odtenek. V dežju voda potemni z oblačnim nebom kot okolica.
   - Prej je tu pisalo »ledeniška reka«; vira, ki bi to potrdil, ni.
-  - *Hitrost*: relief skal porabi manj računanja (10 namesto 18 vzorcev šuma na piksel, nad 130 m nič), ker je bil odsek 7800–8200 m do 14 % počasnejši od `main`; zdaj je +5 do +11 %, slika je na pogled enaka.
+  - *Hitrost*: relief skal porabi manj računanja (10 namesto 18 vzorcev šuma na piksel, nad 130 m nič), ker je bil odsek 7800–8200 m do 14 % počasnejši od `main`; po tem je bil +5 do +11 %, slika je na pogled enaka.
+  - *Skale* (`blok`): preostali čas pri 7800 m je bila gosta mreža skal (z mrežo skal z `main` se razlika +5,5 do +6,8 % zmanjša na +1 %). Polno mrežo imajo zdaj samo skale do 16 m od roba ceste, oddaljene redkejšo; ploskve, ki so v celoti več kot 0,3 m pod narisanimi tlemi, se ne rišejo. Oglišča pri 7800 m na suhem 649 → 578 tisoč (`main` 563 tisoč). Slike na suhem se pri 2470, 7600, 7800 in 8200 m razlikujejo v največ 0,11 % slikovnih točk. Čas proti `main` (7800 in 8200 m, suho in dež, po 15 parov): VISOKA (štiri nastavitve) −4 do +3 %, SREDNJA +5 do +8 %, NIZKA −5 do +6 %.
 
 Viri: sredinska črta, galeriji, most, jezera, stavbe, železnica, žičnice in stranske ceste iz OpenStreetMap (ODbL), višine in teren Copernicus DEM GLO-30, raba tal ESA WorldCover 2021 (`README.md`, »Zasluge«).
 

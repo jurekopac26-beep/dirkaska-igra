@@ -280,9 +280,11 @@
       for (let a = 0; a < n; a++) for (let b = 0; b < n - a; b++) { f.push([P(a, b), P(a + 1, b), P(a, b + 1)]); if (a + b < n - 1) f.push([P(a + 1, b), P(a + 1, b + 1), P(a, b + 1)]); } }
     return BLOK[n] = { v, f };
   }
-  function blok(g, cx, cy, cz, rx, ry, rz, rot, col, r_, jit) {
+  /* a finer rock (docs/proge/caracoles.md): its full mesh only within 16 m of the road, a coarser one farther out, where no difference is seen; no face that lies wholly
+     under the drawn ground tla(x, z), which was a third of them (drawn again for the shadows). Without tla (the knocked-over one) whole */
+  function blok(g, cx, cy, cz, rx, ry, rz, rot, col, r_, jit, tla) {
     API.rock(new API.GB(), cx, cy, cz, rx, ry, rz, rot, col, r_, jit);   // (the draws)
-    const R = API.rng(1 + Math.floor(API.rpHash(Math.round(cx * 7) + 3, Math.round(cz * 7) + 11) * 1e6)), M = blokMesh(rx > 2 ? 5 : rx > 0.6 ? 3 : 2), c = Math.cos(rot), s = Math.sin(rot), pl = [];
+    const R = API.rng(1 + Math.floor(API.rpHash(Math.round(cx * 7) + 3, Math.round(cz * 7) + 11) * 1e6)), blizu = !tla || (n => n.i >= 0 && n.dd < 16)(API.vrNear(cx, cz)), M = blokMesh(blizu ? (rx > 2 ? 5 : rx > 0.6 ? 3 : 2) : rx > 2 ? 3 : 2), c = Math.cos(rot), s = Math.sin(rot), pl = [];
     for (let k = 0; k < 11; k++) { const y = k === 0 ? 0.95 : 1 - 2 * (k + 0.5) / 11, a = k * 2.4 + R() * 0.9, h = Math.sqrt(1 - y * y); pl.push([Math.cos(a) * h, y, Math.sin(a) * h, 0.5 + 0.42 * R(), 0.8 + R() * 0.32]); }
     const vs = M.v.map(d => {
       let r = 1; const q = pl.map(p => { const e = d[0] * p[0] + d[1] * p[1] + d[2] * p[2], t = e > 0.05 ? p[3] / e : 9; r = Math.min(r, t); return t; });
@@ -290,7 +292,8 @@
       if (w < 0.05) { nx += d[0]; ny += d[1]; nz += d[2]; k += 1; w += 1; }
       nx /= rx; ny /= ry; nz /= rz; const l = Math.hypot(nx, ny, nz) || 1, y = d[1] * r, m = (k / w) * (0.94 + 0.12 * R()) * (0.8 + 0.3 * API.sstep(-0.5, 0.35, y));
       return { y, p: [cx + (d[0] * r * rx) * c - (d[2] * r * rz) * s, cy + y * ry, cz + (d[0] * r * rx) * s + (d[2] * r * rz) * c], n: [(nx * c - nz * s) / l, ny / l, (nx * s + nz * c) / l].map(e => e * 0.5), c: [col[0] * m, col[1] * m, col[2] * m] }; });
-    for (const [a, b, e] of M.f) { const A = vs[a], B = vs[b], C = vs[e]; if (A.y < -0.45 && B.y < -0.45 && C.y < -0.45) continue; g.triON(A.p, B.p, C.p, A.n, B.n, C.n, [cx, cy, cz], A.c, B.c, C.c); }   // (none of the faces in the ground)
+    for (const v of vs) v.pod = v.y < -0.45 || !!tla && v.p[1] < tla(v.p[0], v.p[2]) - 0.3;
+    for (const [a, b, e] of M.f) { const A = vs[a], B = vs[b], C = vs[e]; if (A.pod && B.pod && C.pod) continue; g.triON(A.p, B.p, C.p, A.n, B.n, C.n, [cx, cy, cz], A.c, B.c, C.c); }   // (none of the faces in the ground)
   }
   function caIzmera(C, k, hue, m) {   // the colour at C[k..k+2] pulled by m to a measured hue (0xrrggbb or a colour [r, g, b]), its own brightness kept
     const H = hue.length ? hue : [hue >> 16 & 255, hue >> 8 & 255, hue & 255], L = (r, g, b) => 0.3 * r + 0.59 * g + 0.11 * b, f = L(C[k], C[k + 1], C[k + 2]) / (L(H[0], H[1], H[2]) || 1);
@@ -1156,7 +1159,7 @@
         const o = 1.6 + Math.pow(RV(), 1.5) * 40, [x, z] = onSide(s, side, o), sz = 0.4 + RV() * 1.3; if (API.vrNear(x, z).dd < sz + 0.6 || excluded(x, z, true) || API.vrWater(x, z).e > -3) continue;
         const y = lowAt(x, z, sz), sl = caSlope(x, z); if (sl < 0.3 && API.vrLC(x, z) !== 0) continue;
         const g = scen.get(x, z), col = naTla(vary(rockC[Math.floor(RV() * rockC.length)], RV, 0.12), x, z);
-        blok(inWall(x, z, sz * 1.3 + 0.3) || excluded(x, z) ? new GB() : g, x, y + sz * 0.38, z, sz * 1.2, sz, sz, RV() * TAU, col, RV, 0.32);
+        blok(inWall(x, z, sz * 1.3 + 0.3) || excluded(x, z) ? new GB() : g, x, y + sz * 0.38, z, sz * 1.2, sz, sz, RV() * TAU, col, RV, 0.32, gr0);
       }
       for (let s = 16; s < T.len - 16; s += 16) for (const side of [-1, 1]) {   // crags where the slope is steep
         if (RV() < 0.4) continue;
@@ -1166,7 +1169,7 @@
         for (let q = 0; q < n; q++) { const r0 = 2 + RV() * 3.8, qx = x + (RV() - 0.5) * 8, qz = z + (RV() - 0.5) * 8, qy = caGround(qx, qz); if (API.vrNear(qx, qz).dd < r0 + 1) continue;
           // (its foot on the lowest ground under it: on a steep slope it stood out in the air below; as high as the slope needs, so that it comes out of it; on a cliff none)
           const lo = lowAt(qx, qz, r0), dh = qy - lo, ry = Math.max(r0 * (0.8 + RV() * 0.8), dh + r0 * 0.45), rz = r0 * (0.7 + RV() * 0.4);
-          blok(dh > r0 * 1.5 || excluded(x, z) || excluded(qx, qz) ? new GB() : g, qx, lo + ry * 0.4 - r0 * 0.12, qz, r0, ry, rz, RV() * TAU, naTla(vary(b0, RV, 0.08), qx, qz), RV, 0.35); }
+          blok(dh > r0 * 1.5 || excluded(x, z) || excluded(qx, qz) ? new GB() : g, qx, lo + ry * 0.4 - r0 * 0.12, qz, r0, ry, rz, RV() * TAU, naTla(vary(b0, RV, 0.08), qx, qz), RV, 0.35, gr0); }
       }
     }
 
