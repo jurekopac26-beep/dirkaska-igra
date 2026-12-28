@@ -103,5 +103,5 @@ Okolica:
     - krošnje imajo manj in večje šope listja (enaka pokritost), dlje od 60 do 90 m še manj (`tmFarLod` zdaj na vseh podrobnostih), šopi ob robu imajo manj listov;
     - senca drevesa je iz poenostavljene oblike z deblom (`tmSence`).
     - Cena: pesek na sivem pasu je bolj gladek, stena je pod ostrim kotom malo manj ostra, krpe skale na daljnih gorah so nekoliko večje.
-    - Meritev proti `main` na vseh podrobnostih še teče; številke sledijo v naslednjem commitu.
+    - Meritev (480 x 270, stoječ avto, programski izrisovalnik, izmenično `main`/zdaj, 15 parov, mediana razmerij; 1850, 1950, 2450, 3450, 3650 in 4550 m, suho in dež): visoke podrobnosti z vsemi štirimi nastavitvami −13 do +8 % glede na `main`, srednje −8 do +10 %, nizke −10 do +7 %. Povsod je najpočasnejši ovinek pri 3450 m. Prej je bilo tam na visokih podrobnostih v dežju +115 do +123 %.
   - **Ostane**: podolgovate lise na bližnji gori pri 3000 m; navpične proge in oster rob snega pri 2700 m; zelene krpe na stenah pozimi (srednje in visoke podrobnosti); svetlo moder rob asfalta pozimi (skupna cesta); vznožja zidov in luknja v serpentini pri 1910 in 2400 m, kratki mostički (`js/world-realizem1.js`); oglate krošnje dreves; razgledišče pri ~1140 m (brez mer).
