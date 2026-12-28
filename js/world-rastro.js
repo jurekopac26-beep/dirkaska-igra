@@ -132,23 +132,39 @@
       for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { const X = px + ox, Y = py + oy; if (X < -9 || Y < -9 || X > S + 9 || Y > S + 9) continue; x.beginPath(); x.ellipse(X, Y, l, l * 0.45, a, 0, TAU); x.fill(); } }
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
   }
+  /* A stream: clear water over a dark bed, by the distance u from its middle (1: the water's edge, 1.8: the bank's), the edge uneven by the pebbles.
+     The sky of the moment lies on it (the haze's colour, stronger where the look is flatter, broken by the ripples), the sun glints on the ripples
+     (Phong, only on the water), white water only where it falls (pena: the bed's own slope); the bank dark and wet by the water, the ground's colour farther out */
+  function rrVodaMat(map) {
+    const m = new THREE.MeshPhongMaterial({ map, vertexColors: true, specular: 0x34342f, shininess: 90 });
+    m.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float pena;\nvarying vec3 vRrV;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRrV = vec3( uv, pena );');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRrV;').replace('#include <map_fragment>', '')
+        .replace('#include <color_fragment>', 'float rvR = texture2D( map, vec2( vRrV.x * 0.42, vRrV.y * 0.16 ) ).r, rvK = texture2D( map, vec2( vRrV.x * 0.3, vRrV.y * 0.23 ) ).g;\n' +
+          'float rvU = abs( vRrV.x ) + ( rvK - 0.5 ) * 0.7, rvW = 1.0 - smoothstep( 0.92, 1.02, rvU ), rvP = rvW * smoothstep( 0.6 - 0.2 * vRrV.z, 0.95 - 0.2 * vRrV.z, 0.6 * rvR + 0.4 * texture2D( map, vRrV.xy * vec2( 0.9, 0.37 ) ).r ) * vRrV.z;\n' +
+          'vec3 rvB = mix( vec3( 0.13, 0.12, 0.09 ) * ( 0.5 + rvK ), vColor.rgb, smoothstep( 1.1, 1.7, rvU ) ), rvG = mix( vec3( 0.17, 0.2, 0.13 ) * ( 0.5 + rvK ), vec3( 0.045, 0.1, 0.09 ), smoothstep( 1.0, 0.45, rvU ) );\n' +
+          'diffuseColor.rgb = mix( mix( rvB, rvG, rvW ), vec3( 0.68, 0.74, 0.73 ), rvP * 0.8 );')
+        .replace('#include <specularmap_fragment>', 'float specularStrength = rvW * ( 1.0 - rvP );')
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize( normal + rvW * vec3( rvR - 0.5, 0.0, rvK - 0.5 ) * 0.5 );')
+        .replace('#include <fog_fragment>', '#ifdef USE_FOG\nfloat rvF = 1.0 - max( dot( normalize( vViewPosition ), normal ), 0.0 );\ngl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, rvW * ( 1.0 - rvP ) * ( 0.1 + 0.55 * rvF * rvF ) * smoothstep( 0.2, 0.75, rvR + 0.15 ) );\n#endif\n#include <fog_fragment>'); };
+    m.customProgramCacheKey = () => 'rrVoda';
+    return m;
+  }
   const RRCVET = [1, 1, 1.3];   // (the tint that marks a tree in flower: bluer than any other's)
-  // one read of the leaf map by the way the face looks (a tree in flower: three), not two blended ones, and the map without anisotropy: the canopy
+  // one read of the leaf map by the way the face looks, not two blended ones, and the map without anisotropy: the canopy
   // fills much of the picture, and with the cheaper shadows the reads were what the crowns cost most
   function rrLeafMat(m, map) {
     const prev = m.onBeforeCompile, key = m.customProgramCacheKey();
     m.onBeforeCompile = (sh, rd) => { prev.call(m, sh, rd); sh.uniforms.rrLeaf = { value: map };
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRrN;\nvarying float vRrF;').replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvRrN = objectNormal;\n#ifdef USE_INSTANCING\nvRrN = mat3( instanceMatrix ) * vRrN;\n#endif\nvRrF = 0.0;\n#ifdef USE_INSTANCING_COLOR\nvRrF = step( 1.2, instanceColor.b / max( instanceColor.g, 0.01 ) );\n#endif')
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRrN;\nvarying float vRrF;\nvarying vec3 vRrB;').replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvRrN = objectNormal;\n#ifdef USE_INSTANCING\nvRrN = mat3( instanceMatrix ) * vRrN;\n#endif\nvRrF = 0.0;\n#ifdef USE_INSTANCING_COLOR\nvRrF = step( 1.2, instanceColor.b / max( instanceColor.g, 0.01 ) );\n#endif\nvRrB = vec3( 0.0 );\n#ifdef USE_INSTANCING\nvRrB = mix( vec3( 0.46, 0.27, 0.41 ), vec3( 0.62, 0.45, 0.53 ), fract( sin( dot( instanceMatrix[3].xz, vec2( 12.99, 78.23 ) ) ) * 437.58 ) );\n#endif')
         .replace('#include <color_vertex>', '#include <color_vertex>\n#if defined( USE_INSTANCING_COLOR ) && defined( USE_COLOR )\nif ( vRrF > 0.5 && color.g - max( color.r, color.b ) < 0.02 ) vColor.rgb = color.rgb;\n#endif');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D rrLeaf;\nvarying vec3 vRrN;\nvarying float vRrF;').replace('#include <color_fragment>', '#include <color_fragment>\n' +
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D rrLeaf;\nvarying vec3 vRrN;\nvarying float vRrF;\nvarying vec3 vRrB;').replace('#include <color_fragment>', '#include <color_fragment>\n' +
         '  float rrG = smoothstep( 0.02, 0.09, diffuseColor.g - max( diffuseColor.r, diffuseColor.b ) );\n' +
-        '  vec3 rrA = abs( normalize( vRrN ) ); vec2 rrS = rrA.y > 0.6 ? vOuW.xz * 0.2 : ( rrA.x > rrA.z ? vOuW.zy : vOuW.xy ) * 0.2 + 0.37;\n  float rrT = texture2D( rrLeaf, rrS ).r;\n' +   // (from above or from the side: no streaks)
+        '  vec3 rrA = abs( normalize( vRrN ) ); vec2 rrS = rrA.y > 0.6 ? vOuW.xz * 0.2 : ( rrA.x > rrA.z ? vOuW.zy : vOuW.xy ) * 0.2 + 0.37;\n  if ( vRrF > 0.5 ) rrS *= 2.3;\n  float rrT = texture2D( rrLeaf, rrS ).r;\n' +   // (from above or from the side: no streaks; in flower a finer grain)
         '  diffuseColor.rgb *= mix( 1.0, 0.42 + 1.12 * rrT, rrG );\n' +
-        // (a tree in flower, marked by its tint, RRCVET: the leaf map's lit patches are blossom, the same crown white, pink and purple as the manaca-da-serra's flowers age)
-        '  if ( vRrF > 0.5 ) { float rrH = texture2D( rrLeaf, vOuW.zx * 0.043 + vOuW.y * 0.05 ).r;\n' +
-        '    float rrB = texture2D( rrLeaf, rrS * 2.7 ).r;\n' +   // (finer: bunches of flowers among the leaves)
-        '    vec3 rrP = mix( mix( vec3( 0.5, 0.23, 0.46 ), vec3( 0.68, 0.36, 0.55 ), smoothstep( 0.25, 0.5, rrH ) ), vec3( 0.76, 0.55, 0.66 ), smoothstep( 0.5, 0.85, rrH ) );\n' +
-        '    diffuseColor.rgb = mix( diffuseColor.rgb, rrP * ( 0.6 + 0.55 * rrT ), rrG * smoothstep( 0.34, 0.76, 0.5 * rrT + 0.5 * rrB ) * smoothstep( -0.35, 0.3, vRrN.y ) * 0.82 ); }'); };
+        // (a tree in flower, marked by its tint, RRCVET: the whole crown in one colour, a little different from tree to tree as the manaca-da-serra's flowers age
+        // from white to purple, the leaves only a finer, softer grain in it and a shade of green low down where the sun does not reach: no patches)
+        '  if ( vRrF > 0.5 ) diffuseColor.rgb = mix( diffuseColor.rgb, vRrB * ( 0.62 + 0.62 * rrT ), rrG * ( 0.6 + 0.24 * smoothstep( -0.5, 0.5, vRrN.y ) ) );'); };
     m.customProgramCacheKey = () => key + '|rrLeaf';
     return m;
   }
@@ -833,9 +849,11 @@
     const mokro = [];   // ([x, z, r]: kept clear of trees and rocks, pushed after the spectators so that nobody moves)
     {
       const st = out.voda = { potoki: 0, prepusti: 0, spomenik: 0 }, beton = [0.6, 0.595, 0.56], temen = [0.42, 0.43, 0.36], jama = [0.05, 0.055, 0.05], hh = (a, b) => rpHash(Math.round(a * 8), Math.round(b * 8));
-      const g = new GB(true), VODA = [[0.3, 0.35, 0.28], [0.46, 0.53, 0.47], [1.25, 1.3, 1.28]], barva = (P, e) => { const h = hh(P.p[0] + e * 3, P.p[1]), f = e ? 0.16 * h * P.pad : 0.12 + 0.88 * P.pad * (0.25 + 0.75 * h); return VODA[e ? 0 : 1].map((v, q) => lerp(v, VODA[2][q], f)); };   // (clear water over dark basalt; white only where it falls, .pad: by the bed's own slope)
-      const pTex = (() => { const S = 64, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), R = rng(2712); x.fillStyle = '#8a8d8a'; x.fillRect(0, 0, S, S);   // (the water broken over the stones: torn streaks along the flow)
-        for (let k = 0; k < 150; k++) { const v = R() < 0.55 ? 40 + R() * 60 : 190 + R() * 65, X = R() * S, Y = R() * S, l = 3 + R() * 9, b = 0.8 + R() * 1.6; x.fillStyle = `rgba(${v | 0},${v | 0},${v | 0},0.8)`; for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { x.beginPath(); x.ellipse(X + ox, Y + oy, b, l, (R() - 0.5) * 0.5, 0, TAU); x.fill(); } }
+      // the ribbon: five points across (the bank, the water's edge, the middle and back), the bank's outer edge in the ground's own colour and on the ground, so nothing shows where it ends
+      const g = { p: [], c: [], u: [], a: [], i: [] };
+      const pTex = (() => { const S = 128, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), R = rng(2712), d = new Uint8ClampedArray(S * S * 4);   // (red: ripples drawn out along the flow; green: the pebbles of the bed and the bank)
+        const sloj = (n, a, b, f) => { x.fillStyle = '#808080'; x.fillRect(0, 0, S, S); for (let k = 0; k < n; k++) { const v = f(R()), X = R() * S, Y = R() * S, rx = a + R() * a, ry = b + R() * b, h = (R() - 0.5) * 0.3; x.fillStyle = `rgba(${v | 0},${v | 0},${v | 0},0.6)`; for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { x.beginPath(); x.ellipse(X + ox, Y + oy, rx, ry, h, 0, TAU); x.fill(); } } return x.getImageData(0, 0, S, S).data; };
+        const r = sloj(420, 2, 7, q => 40 + 190 * q), p = sloj(700, 2.2, 2.2, q => 50 + 170 * q); for (let o = 0; o < d.length; o += 4) { d[o] = r[o]; d[o + 1] = p[o]; d[o + 2] = 128; d[o + 3] = 255; } x.putImageData(new ImageData(d, S, S), 0, 0);
         const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; out.ownTex.push(t); return t; })();
       // (a stream on the map ends in a culvert under the road's centre: here it is led on to the inlet's side of the wall and from the headwall's mouth)
       const usta = (def.prepusti || []).map(([d, sd]) => { const i = T.idx(sStart + d), at = (o) => [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o]; return { not: at(sd * ((sd > 0 ? T.br[i] : T.bl[i]) + 1.6)), ven: at(-sd * ((sd > 0 ? T.bl[i] : T.br[i]) + 2.2)) }; });
@@ -845,15 +863,17 @@
         const L = []; for (let k = 0; k + 3 < q.length; k += 2) { const l = Math.hypot(q[k + 2] - q[k], q[k + 3] - q[k + 1]), n = Math.max(1, Math.round(l / 2.5)); for (let m = 0; m < n; m++) L.push([lerp(q[k], q[k + 2], m / n), lerp(q[k + 1], q[k + 3], m / n)]); } L.push(q.slice(-2));
         for (let k = 1; k < L.length - 1; k++) { const a = L[k - 1], b = L[k + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, e = 0.7 * Math.sin(k * 0.9) + 0.4 * Math.sin(k * 2.3); L[k] = [L[k][0] - (b[1] - a[1]) / l * e, L[k][1] + (b[0] - a[0]) / l * e]; }   // (it winds a little between the map's points)
         const P = L.map((p, k) => { const a = L[Math.max(0, k - 1)], b = L[Math.min(L.length - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, wd = 0.55 + 0.75 * hh(p[0], p[1]), ux = (b[1] - a[1]) / l * wd, uz = -(b[0] - a[0]) / l * wd, n = vrNear(p[0], p[1]);
-          const y = caGround(p[0], p[1]) + 0.12, rob = (e) => Math.min(y - 0.02, caGround(p[0] + ux * e, p[1] + uz * e) + 0.05), pad = sstep(0.12, 0.6, Math.abs(caGround(b[0], b[1]) - caGround(a[0], a[1])) / l);   // (it lies in the ground: level where the bank rises over it, down on the ground where it falls away)
-          return { p, ux, uz, y, yl: rob(-1), yr: rob(1), pad, ok: vrDist(p[0], p[1]) < LOD.cap(130) && (n.i < 0 || n.dd > 1.3) }; });
-        for (let k = 0; k + 1 < P.length; k++) { const a = P[k], b = P[k + 1]; if (!a.ok || !b.ok) continue; const v0 = k * 0.8, v1 = v0 + 0.8;
-          for (const e of [-1, 1]) g.quadUp([a.p[0], a.y, a.p[1]], [a.p[0] + a.ux * e, e < 0 ? a.yl : a.yr, a.p[1] + a.uz * e], [b.p[0] + b.ux * e, e < 0 ? b.yl : b.yr, b.p[1] + b.uz * e], [b.p[0], b.y, b.p[1]], [barva(a, 0), barva(a, e), barva(b, e), barva(b, 0)], [[0, v0], [e * 0.5, v0], [e * 0.5, v1], [0, v1]]);
+          const y = caGround(p[0], p[1]) + 0.12, B = n.i < 0 ? 1.8 : clamp((n.dd - 0.1) / wd, 1.02, 1.8), at = (e) => caGround(p[0] + ux * e, p[1] + uz * e), pad = sstep(0.12, 0.6, Math.abs(caGround(b[0], b[1]) - caGround(a[0], a[1])) / l);   // (the water level across, its banks up or down to the ground)
+          return { p, ux, uz, y, B, at, pad, ok: vrDist(p[0], p[1]) < LOD.cap(130) && (n.i < 0 || n.dd > 1.3) }; });
+        const vrsta = (a, k) => { if (a.n0 != null) return a.n0; a.n0 = g.p.length / 3; for (const e of [-a.B, -1, 0, 1, a.B]) { const x = a.p[0] + a.ux * e, z = a.p[1] + a.uz * e, r = Math.abs(e) > 1; g.p.push(x, r ? a.at(e) + 0.04 : Math.max(a.y, e ? Math.min(a.at(e) + 0.04, a.y + 0.25) : a.y), z); g.c.push(...rrGCol(x, z)); g.u.push(r ? Math.sign(e) * 1.8 : e, k * 2.5); g.a.push(a.pad); } return a.n0; };
+        for (let k = 0; k + 1 < P.length; k++) { const a = P[k], b = P[k + 1]; if (!a.ok || !b.ok) continue; const i0 = vrsta(a, k), i1 = vrsta(b, k + 1);
+          for (let m = 0; m < 4; m++) g.i.push(i0 + m, i1 + m, i0 + m + 1, i0 + m + 1, i1 + m, i1 + m + 1);
           st.potoki += Math.hypot(b.p[0] - a.p[0], b.p[1] - a.p[1]); mokro.push([a.p[0], a.p[1], 2.6]);
           const sd = k % 2 ? 1 : -1, h = hh(a.p[1], a.p[0]), r0 = 0.45 + 0.6 * h, bx = a.p[0] + a.ux * sd * 1.35, bz = a.p[1] + a.uz * sd * 1.35; if (vrNear(bx, bz).dd < r0 + 0.5) continue;
           let u = k * 7 + 1; const own = () => rpHash(Math.round(a.p[0] * 4) + (u++), Math.round(a.p[1] * 4)); rock(scen.get(bx, bz), bx, caGround(bx, bz) + r0 * 0.15, bz, r0 * 1.2, r0 * 0.8, r0, h * TAU, [0.25 + 0.06 * h, 0.27 + 0.05 * h, 0.23 + 0.04 * h], own, 0.3, null, 5); }
       }
-      if (!g.empty) { const m = new THREE.Mesh(g.geometry(), new THREE.MeshLambertMaterial({ map: pTex, vertexColors: true })); m.matrixAutoUpdate = false; m.receiveShadow = true; m.name = 'potoki'; root.add(m); }
+      if (g.i.length) { const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(g.p, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(g.c, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(g.u, 2)); G.setAttribute('pena', new THREE.Float32BufferAttribute(g.a, 1)); G.setIndex(g.i); G.computeVertexNormals(); G.computeBoundingSphere();
+        const m = new THREE.Mesh(G, rrVodaMat(pTex)); m.matrixAutoUpdate = false; m.receiveShadow = true; m.name = 'potoki'; root.add(m); }
       for (const [d, sd] of def.prepusti || []) {
         const i = T.idx(sStart + d), hd = T.hd[i], y = T.hy[i], P = (al, o, h) => [T.px[i] + T.tx[i] * al + T.nx[i] * o, y + h, T.pz[i] + T.tz[i] * al + T.nz[i] * o], b0 = sd > 0 ? T.br[i] : T.bl[i], b1 = sd > 0 ? T.bl[i] : T.br[i], bx = (al, o, h, sa, sh, so, c) => { const p = P(al, o, h); box(scen.get(p[0], p[2]), p[0], p[1], p[2], sa, sh, so, hd, c); };
         // the inlet: a low concrete kerb round a dark grate on the verge, against the wall
