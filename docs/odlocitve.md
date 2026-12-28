@@ -720,3 +720,9 @@ Zapisano iz komentarjev, ki jih izrecno navajajo kot odločitev ali odgovor upor
 - Isuna: gozd se razredči po virih. Yahuarcocha: trava slamnato olivna (8021757654).
 - Rastro: nočne cestne luči (`rastro-luci-2312` 1, `rastro-razmik-luci-2312` 1; 8020775333), videz potrjen (8021674909).
 - Killar v dežju: redkejša megla (`killar-megla-dez` B). Spa: raven zid iz gum (`spa-zid-gume` B; 8017592207).
+
+## Odločitve 27. 12. 2026, videz (po odločitvi uporabnika; stran Odločitve)
+
+- **716 A:** nova svetloba, sence in stik s tlemi veljajo na vseh nezamrznjenih progah, tudi v Monte Carlu, Londonu in na Koliju.
+- **717 B:** table na štartu, vmesnih točkah in cilju so platno na vrveh; na dirkališčih jih nosi nosilec z ene strani.
+- **715 A:** novi videz Sakhirja gre na `main`.
