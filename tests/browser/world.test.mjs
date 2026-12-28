@@ -65,6 +65,7 @@ try {
       for (let k = 0; k < 2; k++) await new Promise(r => requestAnimationFrame(r));   // (a frame of the new world drawn first: what follows the camera is set, e.g. Pikes Peak's shadow casters and haze, however long its first frame took)
       const W = Render.world, race = window.__game.race, Tr = race.track;
       World.update(W, 0, null);   // animated scenery (boats on the lake, water) to its pose at time 0, so the fingerprint does not depend on timing
+      W.root.traverse(o => { if (o.isLOD) o.levels.forEach((l, q) => { l.object.visible = q === 0; }); });   // (each LOD on its near level: which one is shown depends on how far the car has driven, e.g. Savusavu's bushes)
       Render.setStartLights(0, false);   // (the start lights change colour a moment after the race starts)
       const fnv = (h, u32) => { for (let i = 0; i < u32.length; i++) { h ^= u32[i]; h = Math.imul(h, 16777619) >>> 0; } return h; };
       const u32 = (a) => {   // any array as 32-bit words
