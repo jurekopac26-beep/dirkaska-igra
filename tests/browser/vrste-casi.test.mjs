@@ -6,6 +6,7 @@
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
 const T = checker('The plants\' species in the seasons');
+let lit = 0;   // (pixels that the light through the crowns changes, on the track with the most of them at the start)
 const srv = await serve(), browser = await launch(), ids = process.argv.slice(2).filter(a => !a.startsWith('-'));
 try {
   for (const id of ids.length ? ids : ['sipka', 'spa']) {
@@ -25,6 +26,13 @@ try {
     if (process.argv.includes('--izpis')) for (const s of ['summer', 'autumn', 'winter']) console.log(s, r[s].map(q => `${q.v} ${q.near.map(x => x.toFixed(2)).join('/')} ${q.trunk ? q.trunk.map(x => x.toFixed(2)).join('/') : '-'}`).join(' | '));
     T.check(id + ': no errors', !errors.length, errors.slice(0, 3).join(' '));
     T.check(id + ': summer again as built', r.same);
+    // (the crowns' own shadow, a silhouette, lets the sun through as the other plants' do: js/render-senca.js, leaves)
+    const pk = await page.evaluate(() => { const I = Render.info(), d = Render.ext.senca.debug, P = window.__game.race.player, cv = document.createElement('canvas').getContext('2d'), only = [], key = (o) => o.customDepthMaterial && o.customDepthMaterial.customProgramCacheKey ? o.customDepthMaterial.customProgramCacheKey() : '';
+      window.__game.pause(); const shot = (v) => { d.leaf = v; Render.frame(0, 1, P, 'chase', {}); const g = document.querySelector('canvas'); cv.canvas.width = g.width; cv.canvas.height = g.height; cv.drawImage(g, 0, 0); return cv.getImageData(0, 0, g.width, g.height).data; };
+      const L = (Render.world.shadowLo || []).map(q => q[0]).concat((() => { const a = []; Render.world.root.traverse(o => { if (o.isInstancedMesh) a.push(o); }); return a; })()); for (const o of new Set(L)) if (key(o) === 'senca-leaf') { only.push([o, o.customDepthMaterial]); o.customDepthMaterial = undefined; }
+      shot(0); const a = shot(0), b = shot(1), c = shot(0); d.leaf = null; for (const [o, m] of only) o.customDepthMaterial = m; const df = (x, y) => { let n = 0; for (let i = 0; i < x.length; i += 4) if (x[i] !== y[i] || x[i + 1] !== y[i + 1] || x[i + 2] !== y[i + 2]) n++; return n; };
+      return { progs: I.programs.filter(p => p.cacheKey.includes('vrSencaPike')).length, px: df(a, b), same: df(a, c) }; });
+    T.check(id + ': the light through the new crowns: one shadow program for all, the picture without it the same again', pk.progs === 1 && pk.same === 0, JSON.stringify(pk)); lit = Math.max(lit, pk.px);
     const list = (a, f) => a.filter(f).map(q => `${q.v} ${[...q.near, ...(q.trunk || [])].map(x => x.toFixed(2)).join('/')}`).join(', '), tint = (c, lo, hi) => c[0] / c[1] > hi || c[2] / c[1] > hi || c[0] / c[1] < lo;
     const w = list(r.winter, q => Math.max(...q.near) > 1.1 || tint(q.near, 0.75, 1.1)), red = (c) => Math.max(c[0], c[2]) / c[1],
       // (a trunk may be as red as in summer: the bark of a Scots pine is orange)
@@ -35,4 +43,5 @@ try {
     await page.close();
   }
 } finally { await browser.close(); await srv.close(); }
+T.check('the light through the new crowns changes a part of the picture (their shadows)', lit > 50, lit);
 T.done();
