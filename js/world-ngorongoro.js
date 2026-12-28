@@ -156,15 +156,22 @@
   // land beyond at its near edge and by the corridor's own materials (ngHaze): before, the corridor's end was a white band in front of the floor.
   // In the rain (uFg) the floor itself goes into the fog's colour, so the tone goes with it. In the other seasons and hours (ngTone) the tone follows the
   // floor: its own colours (under winter's snow as light as the fog) in the light of the scene, over the fog's colour; NG_X0: that ratio in the dry by day
-  const NG_HK = [0.875, 0.85, 0.805], NG_X0 = [0.669, 0.647, 0.596], ngHK = { value: new THREE.Vector3(...NG_HK) };
+  const NG_HK = [0.875, 0.85, 0.805], NG_X0 = [0.669, 0.647, 0.596], NG_HS = 0.24, ngHK = { value: new THREE.Vector3(...NG_HK) };
   function ngTone(F, sc, w) {   // (w: the rain's share, 0..1)
     const a = F.mesh.geometry.attributes.color, A = F.alb, K = [1, 1, 1], L = [0, 0, 0];
+    if (F.lo && F.lv !== a.version) { F.lv = a.version; const B = F.lo.A; B[0] = B[1] = B[2] = 0; for (const v of F.lo.V) for (let k = 0; k < 3; k++) B[k] += a.array[3 * v + k] / F.lo.V.length; }
     if (F.av !== a.version) { F.av = a.version; A[0] = A[1] = A[2] = 0; let n = 0; for (let v = 0; v < a.array.length; v += 3) if (F.P0[v + 1] < F.yT) { n++; for (let k = 0; k < 3; k++) A[k] += a.array[v + k]; } for (let k = 0; k < 3; k++) A[k] /= Math.max(1, n); }   // (the land below the road's top, seen from it; again when a season paints it)
     for (const o of sc.children) { if (!o.visible) continue;   // (the light on flat ground: the sky's half and the sun by its height; a very low sun hardly reaches the floor)
       if (o.isHemisphereLight) { L[0] += o.color.r * o.intensity; L[1] += o.color.g * o.intensity; L[2] += o.color.b * o.intensity; }
       else if (o.isDirectionalLight) { const p = o.position, t = o.target.position, q = Math.max(0, (p.y - t.y) / Math.max(1e-6, p.distanceTo(t))), i = o.intensity * q * sstep(0.12, 0.32, q); L[0] += o.color.r * i; L[1] += o.color.g * i; L[2] += o.color.b * i; } }
     const f = sc.fog.color, fg = [f.r, f.g, f.b];
-    for (let k = 0; k < 3; k++) K[k] = lerp(clamp(1 - (1 - NG_HK[k]) * (1 - A[k] * L[k] / Math.max(0.01, fg[k])) / (1 - NG_X0[k]), 0.6, 1.6), 1, w);
+    // (quality low has no roll-off of the light tones (js/render-svetloba.js SV_LOW): the snow on the open floor is all but white there, much lighter than
+    // the mean of the land with its forests, and stood behind a grey band. By day on snow the tone follows the open floor (F.lo), seen through the haze by the share NG_HS)
+    const B = F.lo && F.lo.A, sn = B ? sstep(0.75, 0.86, B[1]) * sstep(0.55, 0.8, fg[1]) * sstep(1, 1.25, B[0] * L[0] / Math.max(0.01, fg[0])) : 0;
+    for (let k = 0; k < 3; k++) {
+      K[k] = clamp(1 - (1 - NG_HK[k]) * (1 - A[k] * L[k] / Math.max(0.01, fg[k])) / (1 - NG_X0[k]), 0.6, 1.6);
+      if (sn > 0) K[k] = lerp(K[k], 1 + NG_HS * (B[k] * L[k] / Math.max(0.01, fg[k]) - 1), sn);
+      K[k] = lerp(K[k], 1, w); }
     ngHK.value.set(K[0], K[1], K[2]);
   }
   const NG_HV = 'vNgD = dot( viewMatrix[ 1 ].xyz, mvPosition.xyz ) / max( 1.0, length( mvPosition.xyz ) );';
@@ -192,7 +199,7 @@
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = F.x0 + i * F.cell, z = F.z0 + j * F.cell; let m = 1e18;
       for (let q = 0; q < T.N; q += 5) { const dx = x - T.px[q], dz = z - T.pz[q], d = dx * dx + dz * dz; if (d < m) m = d; } dr[j * nx + i] = Math.sqrt(m); }
     const W = (i, j) => wet[clamp(j, 0, nz - 1) * nx + clamp(i, 0, nx - 1)];
-    const P0 = [], C = [], I = [], IN = [], PT = [];   // (IN: the cells under the corridor, a mesh of their own: in the sectors they made every sector reach the camera, all of them drawn)
+    const P0 = [], C = [], I = [], IN = [], PT = [], OP = [];   // (OP: the open floor's vertices, ngTone on quality low; IN: the cells under the corridor, a mesh of their own: in the sectors they made every sector reach the camera, all of them drawn)
       // (PT: the share of the grass's patches, none on the lake and the herds)
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
       const k = j * nx + i, h = H[k], A = h + base, sl = Math.hypot(H[j * nx + Math.min(nx - 1, i + 1)] - H[j * nx + Math.max(0, i - 1)], H[Math.min(nz - 1, j + 1) * nx + i] - H[Math.max(0, j - 1) * nx + i]) / (2 * F.cell), q = rpHash(i, j) - 0.5;
@@ -213,6 +220,7 @@
       }
       P0.push(F.x0 + i * F.cell, h - 170 * sstep(620, 200, dr[k]), F.z0 + j * F.cell);   // (under the corridor sunk: the 300 m grid stands tens of metres over the road in places)
       PT.push(wet[k] || wn > 0 ? 0 : cls[k] === 1 ? 0.7 : 1); C.push(c[0], c[1], c[2]);
+      if (!wet[k] && wn === 0 && cls[k] === 0 && A < 1790) OP.push(k);
     }
     for (let j = 0; j + 1 < nz; j++) for (let i = 0; i + 1 < nx; i++) { const a = j * nx + i, b2 = a + 1, c = a + nx; (Math.min(dr[a], dr[b2], dr[c], dr[c + 1]) < 470 ? IN : I).push(a, c, b2, b2, c, c + 1); }
     const fh = (x, z) => { const gx = clamp((x - F.x0) / F.cell, 0, nx - 1.001), gz = clamp((z - F.z0) / F.cell, 0, nz - 1.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, k = j * nx + i;
@@ -262,7 +270,7 @@
     const gn = new THREE.BufferGeometry(); for (const a of ['position', 'color', 'normal', 'aHz', 'aEd', 'aPt']) gn.setAttribute(a, g.getAttribute(a)); gn.setIndex(IN);
     const near = new THREE.Mesh(gn, mt); near.frustumCulled = false; near.renderOrder = 50; near.matrixAutoUpdate = false; near.name = 'ngFarNear'; if (IN.length) mesh.add(near);
     const out = { mesh, P0: Float32Array.from(P0), cx: 1e9, cy: 0, cz: 0, cf: 0, herds: nHerd, specks: nSpeck,
-      S, nt, so, sv: Uint32Array.from(SV), svo: SO, bx: new Float32Array(6 * S), vis: new Uint8Array(S), full: true, alb: [0, 0, 0], av: -1, yT: 1e9, K: ngHK };
+      S, nt, so, sv: Uint32Array.from(SV), svo: SO, bx: new Float32Array(6 * S), vis: new Uint8Array(S), full: true, alb: [0, 0, 0], av: -1, yT: 1e9, K: ngHK, lv: -1, lo: API.LOD && API.LOD.tier === 0 ? { V: OP, A: [0, 0, 0] } : null };
     // (uFg: in the rain the corridor's fog closes in, so the land beyond goes with it; before, dark hills stood behind the white shrubs)
     mesh.onBeforeRender = (r, sc, cam) => { if (sc && sc.fog) { U.uHz.value.copy(sc.fog.color); U.uFg.value = 0.94 * sstep(222, 170, sc.fog.far); ngTone(out, sc, U.uFg.value / 0.94); } ngFarCull(out, cam); };
     return out;
