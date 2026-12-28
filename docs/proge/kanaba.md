@@ -338,3 +338,16 @@ Meritve proti `main` 88f0078 (`main` → krog 5 v ms, izmenično, riše samo ena
 Najbližja kamera, VISOKA (9 krogov): 2280 m suho ×1,01, dež ×1,04; 3300 m suho ×0,99, dež ×0,98. V 2000 × 960 (5 krogov): 2280 m ×1,09 in ×1,10, 3300 m ×1,07 in ×1,03. Oddaja: #2406.
 
 **Po združitvi z `main` d7b2d5e (28. 12.):** skupni prehod ceste v tla (`js/world-prehod.js`) je na tej progi izklopljen (`prehod: 0`): na VISOKI je ob belih črtah risal temno zelen pas čez rdečo zemljo roba, ki jo proga riše sama. Na NIZKI prehoda ni bilo že prej. Hitrost proti `main` d7b2d5e (640 × 360, kamera 1,4, suho, polne sence, 44 parov; mediana parov): NIZKA 1700 m ×1,02, 2100 m ×1,04, 2300 m ×1,02; VISOKA 3300 m ×0,82. Slike: veja `slike/kanaba-2712`, `k1079/`.
+
+**Belo rastlinje v Ogledu vozila, Fotu in ponovitvi (28. 12.):** rastlinje se riše od bližnjega k daljnemu z `renderOrder`, ki je bil pred nebom (−100). Nebo ne preverja globine, zato ga je v teh kamerah prekrilo. Zdaj je `renderOrder` med −97 in −1: vrstni red po razdalji je enak, vedno za nebom. Slika med vožnjo je do pike enaka kot prej (VISOKA suho in dež, SREDNJA in NIZKA suho; 1100, 1700, 3600, 4600 m). Hitrost proti `main` d7b2d5e (640 × 360, kamera 1,4, mediana parov, 16 parov; 1700, 2300 in 3300 m):
+
+| Nastavitev | suho | dež |
+|---|---|---|
+| VISOKA, »Grafika: Normalno«, cenejše sence | ×0,85 ×0,84 ×0,81 | ×0,87 ×0,91 ×0,91 |
+| VISOKA, »Grafika: Normalno«, polne sence | ×0,87 ×0,89 ×0,87 | ×0,86 ×0,96 ×0,96 |
+| VISOKA, »Grafika: Visoko«, cenejše sence | ×0,85 ×0,90 ×0,81 | ×0,88 ×0,95 ×0,90 |
+| VISOKA, »Grafika: Visoko«, polne sence | ×0,88 ×0,86 ×0,83 | ×0,89 ×0,85 ×0,93 |
+| SREDNJA, polne sence | ×0,90 ×0,89 ×0,79 | ×0,96 ×0,92 ×0,88 |
+| NIZKA, polne sence | ×1,03 ×1,02 (44 parov) ×0,78 | ×0,96 ×1,02 ×0,86 |
+
+NIZKA suho je s 16 pari dala ×1,10 pri 1700 m in ×1,07 pri 2300 m, zato ponovitev s 44. Slike: veja `slike/kanaba-2712`, `k1093/`.
