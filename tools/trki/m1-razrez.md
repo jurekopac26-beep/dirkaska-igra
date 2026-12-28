@@ -18,7 +18,7 @@ Izhodišče: zbirna veja `trki/realizem` (`2cb68294`), osnova `655544e1` (`main`
 | Vleka in tresenje krmila po trku | zunaj (M3) | `TX.pull`, `dmgSteer`, `_aiS`, `XR.net`, `c.xd`, `noPull` |
 | P2 motor (pregrevanje) | zunaj (M3) | `ENG`, `engStep`, `engK`, `c.eng` |
 | K · Odpadlo kolo, goreča guma | zunaj (M3) | `partOf`, `wheelEntry`, `OLD_WH`; pogoji `dmgMode` v `ktGrip`, `aeroK`, `wheelRule` |
-| Razbitina, avto počez na cesti (F3) | zunaj (M3) | `aiHazard`, `HZ`, `_hzGo`, `c.aiHz`, `retireBlocked`, trda zavora razbitine |
+| Razbitina, avto počez na cesti (F3) | zunaj (M3) | `retireBlocked`, trda zavora razbitine; `aiHazard` je odstranjen (23. 12. 2026), velja `AIF` iz #1932 |
 | P3 simetrična udrtina ob ograji | zunaj (M3) | `tch`, `u0x`, `u0z`, `u0w` |
 | Vrata, pokrov, prtljažnik | zunaj (M4) | v jedru nič svojega |
 | Cilj odprte ceste | zunaj (brez mejnika) | `c.parkS` (`708ebe4a`); `finishOrder` po `finishTime` (`1958b215`) |
@@ -26,7 +26,7 @@ Izhodišče: zbirna veja `trki/realizem` (`2cb68294`), osnova `655544e1` (`main`
 
 ## Testi (node)
 
-- `tests/trki.test.js`: različica veje, 63 preverjanj (42 za Realistično). Izrezano: spletna dirka prek `testOf` (`js/game.js`), »Nastavitve« (`js/game.js`, `index.html`), `fxK` / `fxSrc` (M2), `aiHazard` (M3).
+- `tests/trki.test.js`: različica veje, 63 preverjanj (42 za Realistično). Izrezano: spletna dirka prek `testOf` (`js/game.js`), »Nastavitve« (`js/game.js`, `index.html`), `fxK` / `fxSrc` (M2), `aiHazard` (M3, odstranjen 23. 12. 2026).
 - `tests/golden/trki.json`: nova referenca (150 vnosov), zapisana z `node tests/trki.test.js --update` na jedru M1 (vejina se z M1 ne ujema).
 - `tests/odpadli-deli.test.js`: cel z veje (49 preverjanj). `tests/aipits.test.js`: cel z veje. `tests/redflag.test.js`: z veje samo premik nesreče s 60 na 75 s; števec prehitevanj pod rdečo zastavo ostane kot na `main` (5. 12. 2026, spodaj).
 - `tests/debris.test.js`: z veje samo blok F4; preverjanja stekla (P5) ostanejo kot na `main`.
@@ -45,7 +45,7 @@ Izhodišče: zbirna veja `trki/realizem` (`2cb68294`), osnova `655544e1` (`main`
 - Jedro izvaža na novo samo `Core.DEB`; `Core.TX`, `Core.KV`, `Core.KV_IDS`, `Core.setTest` so že na `main`.
 - `js/game.js`, `index.html`, `js/lang.js`: šesta možnost »Realistična« pri `crV`, vrstici `debris` in `crTf` (zatemnjena, če ni Realistična), enkratni preklop `tdgp-defaults-v6` brez `wheelOver` in `pullAll`.
 - `js/render.js`: za M1 nič novega. Odpadle dele riše iz polj, ki jih že bere (`d.x`, `d.y`, `d.z`, `d.rx`, `d.yaw`, `d.rz`, `d.dead`, `d.rest`, `d.ground`, `d.part`, `d.car`); novih `d.by`, `d.byT`, `d.roll`, `d.wh` ne potrebuje.
-- V jedru M1 ni: `Core.fxKOf`, `Core.fxSrc`, `Core.partOf`, `Core.aiHazard`, `XR.net`, `TX.pull`, `c.eng`, `c.xd`. Vejin `js/render.js` kliče `Core.fxKOf` (M2).
+- V jedru M1 ni: `Core.fxKOf`, `Core.fxSrc`, `Core.partOf`, `XR.net`, `TX.pull`, `c.eng`, `c.xd`. Vejin `js/render.js` kliče `Core.fxKOf` (M2).
 - Z naslednjo stopnjo se vrnejo izrezani bloki `trki.test.js`, ki berejo `js/game.js` in `index.html`, ter povezava `js/game.js` → `trki.test.js` v `tests/run.js`.
 
 ## Stanje 4. 12. 2026 (po spoju `main` `ae956a9f`)
