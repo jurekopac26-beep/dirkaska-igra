@@ -107,5 +107,20 @@ Sence ob vznožju so v isti mreži in istem materialu kot mehka zemlja, zato sam
 
 Med vožnjo (`tests/browser/perf.test.mjs`): povprečno 194 klicev (največ 230) in 506 tisoč oglišč (največ 618 tisoč), v meji. Klicev je ponekod nekaj več, ker daljše sence zajamejo več predmetov.
 
+**Popravek po neodvisnem pregledu (28. 12.):** gornja preglednica primerja tretji krog samo z drugim. Proti `main` je bila NIZKA zaradi prvih dveh krogov 2,2–2,6-krat počasnejša. NIZKA ima zato zdaj svoja, lažja tla, mehko zemljo, robnike, črte, asfalt in bregove (namesto do 7 branj slik na piko 1–3), slike brez dragega filtriranja (`soLah`), tla pa se rišejo za predmeti, ki jih zakrivajo. Gozd ima na NIZKI v daljavi eno večjo krpo listja na del krošnje, manj podrasti v notranjosti in sence samo do 45 m od ceste; trava sega do 26 m (prej 33 m). SREDNJA in VISOKA ostaneta enaki.
+
+Meritev proti `main` (`82df0a97a`; isti stroj, NIZKA, stoječ avto, programsko risanje, mediana 21 sličic v treh izmeničnih zagonih; dve ločeni meritvi):
+
+| Mesto | `main` (ms) | Zdaj (ms) | Razlika | Klici | Oglišča (tisoč) |
+| --- | --- | --- | --- | --- | --- |
+| 550 m | 99,3 / 100,2 | 105,3 / 105,6 | +6 % / +5 % | 117 → 118 | 332 → 306 |
+| 1.000 m | 98,6 / 96,2 | 101,6 / 101,8 | +3 % / +6 % | 133 → 132 | 408 → 405 |
+| 1.120 m | 106,5 / 104,7 | 109,4 / 108,5 | +3 % / +4 % | 107 → 127 | 310 → 367 |
+| 1.660 m | 115,5 / 114,7 | 115,0 / 113,4 | 0 % / −1 % | 184 → 194 | 534 → 534 |
+
+Meritev je drugačna kot v gornji preglednici (med drugim je ustavljeno risanje v ozadju), zato so primerljiva samo razmerja znotraj iste preglednice.
+
+Luč: moč sonca `sunI` je 1,18 (prej 1,0). Zapisana ura 16 ne obvelja, ker jo `js/render-nebo.js` premakne na 17.50; višina sonca za sence je 28°, kar je spodnja meja igre. Ali nova luč ostane, odloči uporabnik.
+
 **Za skupne datoteke (tretji krog):** prosti skladi gum ob robu nimajo sence ob tleh, ker jih `js/world-rbring.js` postavi šele po kavlju proge; odprte točke drugega kroga ostajajo.
 

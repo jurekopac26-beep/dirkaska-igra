@@ -153,13 +153,13 @@
     band('blok', '#e9e7e2', (h) => { obrus(h, 0.17); for (let k = 0; k < 7; k++) { const x = k * 166; F('rgba(30,26,20,0.5)', x - 2, -4, 5, h + 8); F('rgba(255,255,255,0.35)', x + 4, 0, 3, h); F('rgba(25,20,12,0.42)', x + 5, h * 0.47, 154, 3); F('rgba(255,255,255,0.4)', x + 5, h * 0.47 + 3, 154, 2); for (const q of [34, 104]) { F('rgba(20,16,10,0.75)', x + q, h * 0.8, 26, 11); F('rgba(20,16,10,0.3)', x + q - 1, h * 0.12, 28, 12); F('rgba(255,255,255,0.35)', x + q - 1, h * 0.12 + 12, 28, 2); } for (let q = 0; q < 9; q++) { c.fillStyle = `rgba(92,88,80,${0.4 + r() * 0.4})`; c.beginPath(); c.ellipse(x + 6 + r() * 150, r() < 0.6 ? r() * 5 : r() * h, 2 + r() * 6, 1 + r() * 3, r() * 3, 0, 7); c.fill(); } } });
     band('pla', '#eeedea', (h) => { obrus(h, 0.13); for (let k = 0; k < 5; k++) { const x = k * 256; F('rgba(24,22,18,0.6)', x - 3, -4, 6, h + 8); F('rgba(255,255,255,0.4)', x + 4, 0, 3, h); for (let q = 0; q < 4; q++) { const a = x + 20 + q * 58; F('rgba(20,20,20,0.16)', a, h * 0.16, 42, h * 0.44); F('rgba(0,0,0,0.3)', a, h * 0.16, 42, 3); F('rgba(0,0,0,0.22)', a, h * 0.16, 3, h * 0.44); F('rgba(255,255,255,0.5)', a, h * 0.6 - 2, 42, 2); } for (const q of [56, 160]) F('rgba(16,14,10,0.78)', x + q, h * 0.84, 36, 13); } });
     band('bela', '#e6e4df', (h) => { zrno(1200, h, 0.12); pege(60, h, 6, ['#a89c86', '#c7c1b4'], 0.3); });
-    const t = new THREE.CanvasTexture(cv); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+    const t = new THREE.CanvasTexture(cv); t.wrapS = THREE.RepeatWrapping; A.soLah(t, 8); return t;
   }
   // chain link, 5 cm diamonds of 3 mm wire: a 10 cm tile with an even colour, so that its mipmaps fade into a thin veil (blended, not cut)
   function soMrezaTex() {
     const n = 128, D = new Uint8Array(n * n * 4);
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const u = x / 64, v = y / 64, a = Math.abs(((u + v) % 1) - 0.5), b = Math.abs(((u - v + 4) % 1) - 0.5), up = a > b, d = Math.min(0.5 - a, 0.5 - b) * 64 * 0.707, k = (y * n + x) * 4, L = up ? 190 : 150; D[k] = L; D[k + 1] = L + 3; D[k + 2] = L + 5; D[k + 3] = clamp(1.9 - d, 0, 1) * 255; }
-    const t = new THREE.DataTexture(D, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 8; t.needsUpdate = true; return t;
+    const t = new THREE.DataTexture(D, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; A.soLah(t, 8); t.needsUpdate = true; return t;
   }
 
   class Og {   // (indexed, small attributes; q: a quad turned to its first corner's normal)
@@ -247,7 +247,7 @@
         F('rgba(20,20,20,0.7)', x - 1.5, -4, 3, h + 8); if (q < 2 || q === 3) F('#4a4a48', x + 120, h * 0.7, 16, 4);
         for (let k = 0; k < 9; k++) curek(x + r() * 250, h * r() * 0.6, 2 + r() * 6, h * (0.12 + r() * 0.3), r() < 0.35 ? '122,72,40' : '74,68,58', 0.16 + r() * 0.24);
       } sled(16, h * 0.55, h * 0.95, 14, 70, 0.4); F('rgba(24,22,20,0.75)', 0, h - 3, 1024, 7); dno(h, 40, 0.5, '94,80,58'); });
-    const t = new THREE.CanvasTexture(cv); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+    const t = new THREE.CanvasTexture(cv); t.wrapS = THREE.RepeatWrapping; A.soLah(t, 8); return t;
   }
 
   // a roof's worn surface: lighter and darker by patches, dirt by its edge `e` m away (assumed; its colour itself as in the list above)

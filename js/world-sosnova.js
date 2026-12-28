@@ -92,7 +92,14 @@
   const soBreg = (e, hw) => { const o = e < 1.22 * hw ? e / hw : e - 1.22 * hw + 1.22; for (let k = 1; k < SO_BREG.length; k++) if (o < SO_BREG[k][0]) { const a = SO_BREG[k - 1], b = SO_BREG[k]; return lerp(a[1], b[1], clamp((o - a[0]) / (b[0] - a[0]), 0, 1)); } return 0; };
   function soBregMat() {
     const m = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
-    m.onBeforeCompile = (sh) => soWorld(sh, `{
+    const niz = soNiz();
+    m.onBeforeCompile = (sh) => soWorld(sh, niz ? `{   // (NIZKA: of one noise and one sward)
+      if (vColor.a < 0.02) discard; vec4 nC = texture2D(uSoN, vSoW * 0.12), b1 = texture2D(uSoB, vSoW * 0.3);
+      float e = vColor.r, tr = smoothstep(0.31, 0.43, e + (nC.r - 0.5) * 0.55 + (b1.g - 0.5) * 0.14), mo = smoothstep(0.42, 0.08, e + (nC.g - 0.5) * 0.24);
+      vec3 zem = mix(vec3(0.34, 0.29, 0.22), vec3(0.2, 0.175, 0.13), mo) * (0.7 + 0.6 * b1.a);
+      vec3 tra = mix(vec3(0.27, 0.36, 0.12), vec3(0.41, 0.4, 0.18), clamp(b1.b * 0.55 + nC.r * 0.5 - 0.1, 0.0, 1.0)) * (0.16 + b1.r * 1.68 - 0.55 * max(b1.r * 1.68 - 1.0, 0.0));
+      diffuseColor.rgb = mix(zem, tra, tr) * (1.0 - 0.42 * smoothstep(0.12, 0.27, e) * smoothstep(0.5, 0.33, e)) * vColor.g;
+      diffuseColor.a = smoothstep(0.18, 0.62, vColor.a + (b1.g - 0.5) * 0.5 + (nC.b - 0.5) * 0.5); }` : `{
       vec4 nA = texture2D(uSoN, vSoW * 0.0079), nB = texture2D(uSoN, vSoW * 0.034 + nA.gb * 0.3), nC = texture2D(uSoN, vSoW * 0.15 + nB.rg * 0.12), nD = texture2D(uSoN, vSoW * 0.61 + nC.gb * 0.1);
       vec4 b1 = texture2D(uSoB, vSoW * 0.385), b2 = texture2D(uSoB, mat2(0.79, 0.61, -0.61, 0.79) * vSoW * 0.121 + nC.rg * 0.05), zz = texture2D(uSoZ, vSoW * 0.476);
       float e = vColor.r, li = b1.r * 0.56 + b2.r * 0.44, tr = smoothstep(0.31, 0.43, e + (nC.r - 0.5) * 0.4 + (nD.g - 0.5) * 0.24 + (b1.g - 0.5) * 0.14), mo = smoothstep(0.42, 0.08, e + (nC.g - 0.5) * 0.24);
@@ -100,7 +107,7 @@
       vec3 tra = mix(vec3(0.27, 0.36, 0.12), vec3(0.41, 0.4, 0.18), clamp(b1.b * 0.55 + nB.r * 0.5 - 0.1, 0.0, 1.0)) * (0.16 + li * 1.68 - 0.55 * max(li * 1.68 - 1.0, 0.0));
       diffuseColor.rgb = mix(zem, tra, tr) * (1.0 - 0.42 * smoothstep(0.12, 0.27, e) * smoothstep(0.5, 0.33, e)) * vColor.g;
       diffuseColor.a = smoothstep(0.18, 0.62, vColor.a + (b1.g - 0.5) * 0.5 + (nC.b - 0.5) * 0.5) * step(0.004, vColor.a); }`);
-    m.customProgramCacheKey = () => 'soBreg1';
+    m.customProgramCacheKey = () => niz ? 'soBreg0' : 'soBreg1';
     return m;
   }
 
@@ -268,12 +275,13 @@
   const soTile = (S, px) => { const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), img = x.createImageData(S, S), d = img.data;
     for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const q = px(i / S, j / S), o = (j * S + i) * 4; for (let k = 0; k < 3; k++) d[o + k] = clamp(Math.round(q[k] * 255), 0, 255); d[o + 3] = 255; }
     x.putImageData(img, 0, 0); return [c, x]; };
-  const soTexOf = (c) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; };
+  const soNiz = () => !!API.LOD && API.LOD.tier === 0, soLah = (t, a) => { if (soNiz()) { t.anisotropy = 1; t.minFilter = THREE.LinearMipmapNearestFilter; } else t.anisotropy = a; return t; }; API.soLah = soLah;   // NIZKA: the same surfaces out of far fewer looks into the pictures (soGround, soSoft, soRobniki, soAsf)
+  const soTexOf = (c) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; soLah(t, 4); return t; };
   function soNoiseTex() {   // three independent noises in r, g and b, each of four octaves, stretched round the middle
     const N = [0, 1, 2].map(k => [soPn(5, 5801 + k), soPn(11, 5811 + k), soPn(27, 5821 + k), soPn(64, 5831 + k)]);
     return soTexOf(soTile(256, (u, v) => N.map(n => 0.5 + (n[0](u, v) * 0.42 + n[1](u, v) * 0.28 + n[2](u, v) * 0.18 + n[3](u, v) * 0.12 - 0.5) * 1.9))[0]);
   }
-  const soPod = (d, S) => { const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t; };
+  const soPod = (d, S) => { const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; soLah(t, 4); t.needsUpdate = true; return t; };
   /* the sward from above, drawn blade by blade at twice its size, the higher blade over the lower one (512 px = 2.6 m, tileable; the blades' sizes assumed: ordinary
      sown grass in tufts 15 to 20 cm apart): r a blade's light, its mean 0.5, g its height, b how dry it is, a leaves of clover, 0 between them */
   function soBilkeTex() {
@@ -327,11 +335,36 @@
       .replace('#include <project_vertex>', '#include <project_vertex>\nvSoW = (modelMatrix * vec4(transformed, 1.0)).xz; vSoD = -mvPosition.z; vSoV = -mvPosition.xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uSoN, uSoB, uSoZ, uSoG; uniform float uSoM;\nvarying vec2 vSoW; varying float vSoD; varying vec3 vSoV;').replace('#include <color_fragment>', '#include <color_fragment>\n' + frag);
   };
+  /* the ground on NIZKA: the patches, the straw, the worn soil and the woods' floor as in soGround below, of one noise, one sward and the woods' map
+     (soGround: eight looks, each of them four times over), the same colours on the average */
+  const SO_TLA0 = (av) => `{
+      vec4 nB = texture2D(uSoN, vSoW * 0.021), b1 = texture2D(uSoB, vSoW * 0.3);
+      float za = b1.a * 0.6;   // (the soil's stones: of the sward's own grain)
+      float gr = vColor.r / max(vColor.g, 0.05), n1 = nB.r * 0.6 + nB.b * 0.4;
+      vec3 cg = diffuse * vColor.rgb * vec3(${av.map(v => (+v).toFixed(3)).join(', ')}); float gg = clamp((cg.g - max(cg.r, cg.b)) * 8.0, 0.0, 1.0);
+      float L = dot(cg, vec3(0.3, 0.59, 0.11)); cg = mix(cg, mix(vec3(L), cg, 0.7) * vec3(1.06, 1.0, 0.82), gg * 0.85) * mix(1.0, 0.78 + 0.44 * n1, gg);
+      float lum = dot(cg, vec3(0.299, 0.587, 0.114)), dry = (nB.g - 0.5) * 1.5 + (b1.b - 0.5) * 0.95;
+      cg = mix(cg, vec3(lum) * vec3(1.44, 1.24, 0.76), smoothstep(-0.1, 0.55, dry) * 0.64 * gg);
+      cg *= mix(1.0, 0.16 + b1.r * 1.68 - 0.55 * max(b1.r * 1.68 - 1.0, 0.0), 0.35 + 0.65 * gg);
+      float worn = smoothstep(1.24, 1.72, gr), bare = smoothstep(0.62, 0.84, n1) * 0.7 * gg, s = max(worn * 1.3, bare) + (nB.g - 0.5) * 0.7 * smoothstep(0.0, 0.3, worn + bare) - b1.g * 0.92 - 0.05 + (za - 0.3) * 0.3;
+      float so = smoothstep(-0.08, 0.12, s);
+      cg = mix(cg, mix(vec3(0.36, 0.265, 0.175), vec3(0.66, 0.5, 0.345), clamp(b1.a * 0.7 + (nB.b - 0.5) * 0.6 + 0.1, 0.0, 1.0)) * diffuse * (0.72 + 0.28 * smoothstep(0.0, 0.35, s)), so);
+      float gz = smoothstep(0.3, 0.52, texture2D(uSoG, vSoW * vec2(0.00128205, 0.00161290) + vec2(0.576923, 0.661290)).r + (nB.r - 0.5) * 0.6 - b1.g * 0.16) * gg;
+      vec3 st = mix(vec3(0.2, 0.135, 0.08), vec3(0.47, 0.335, 0.195), clamp(b1.g * 0.55 + b1.b * 0.35 + (nB.b - 0.5) * 0.7 + (za - 0.3) * 0.25, 0.0, 1.0));
+      st = mix(st, mix(vec3(0.1, 0.14, 0.045), vec3(0.33, 0.4, 0.13), b1.r), smoothstep(0.5, 0.66, nB.r * 0.62 + nB.g * 0.38) * 0.85);
+      diffuseColor.rgb = mix(cg, st * diffuse, gz * 0.94);
+      if (uSoM > 0.002) {   // (in the rain: as soGround)
+        ${soLuza}
+        float sg = so * (1.0 - gz), lu = smoothstep(0.61, 0.66, nB.b * 0.92 + 0.1 * sg + (0.3 - za) * 0.22) * smoothstep(0.55, 0.95, sg) * uSoM;
+        diffuseColor.rgb = mix(diffuseColor.rgb * mix(vec3(1.0), mix(vec3(0.8, 0.86, 0.84), vec3(0.54, 0.51, 0.48), max(sg, gz * 0.8)), uSoM), vec3(0.1, 0.09, 0.07), lu * 0.75);
+        totalEmissiveRadiance += soNe * soFr * (lu * 2.6 + uSoM * (0.16 * sg + 0.3 * b1.g * b1.g * (1.0 - sg)));
+      }
+    }`;
   function soGround(m, ownTex) {
     ownRnd(() => { soNoise = ownTex(soNoiseTex()); soBilke = ownTex(soBilkeTex()); soZemlja = ownTex(soZemljaTex()); soGozdM = ownTex(soGozdTla()); });
     m.userData.grassLook = true;   // (in place of World's grassLook, with what it does)
-    const av = (m.map && m.map.avgCol) || [0.35, 0.49, 0.22];
-    m.onBeforeCompile = (sh) => soWorld(sh, `{
+    const av = (m.map && m.map.avgCol) || [0.35, 0.49, 0.22], niz = soNiz();
+    m.onBeforeCompile = (sh) => soWorld(niz ? Object.assign(sh, { fragmentShader: sh.fragmentShader.replace('#include <map_fragment>', '') }) : sh, niz ? SO_TLA0(av) : `{
       vec4 nA = texture2D(uSoN, vSoW * 0.0079), nB = texture2D(uSoN, vSoW * 0.034 + nA.gb * 0.3), nC = texture2D(uSoN, vSoW * 0.15 + nB.rg * 0.12);
       vec4 b1 = texture2D(uSoB, vSoW * 0.385), b2 = texture2D(uSoB, mat2(0.79, 0.61, -0.61, 0.79) * vSoW * 0.121 + nC.rg * 0.05), zz = texture2D(uSoZ, vSoW * 0.476);   // (the blades at their size and three times that, turned)
       float gr = vColor.r / max(vColor.g, 0.05);
@@ -362,7 +395,7 @@
         totalEmissiveRadiance += soNe * soFr * (lu * 2.6 + uSoM * (0.16 * sg + 0.3 * hi * hi * (1.0 - sg)));
       }
     }`);
-    m.customProgramCacheKey = () => 'soGround4';
+    m.customProgramCacheKey = () => niz ? 'soGround0' : 'soGround4';
   }
   /* how worn the grass beside the road is at each sample, 0 to 1, [on the left, on the right]: inside the corners and where the cars run wide out of them */
   function soWear(T) {
@@ -384,6 +417,25 @@
      all of them grains of sand thinning out raggedly into the grass, not polygons with a straight edge. One material, a mesh per 256 m */
   const SO_TILE = 256;
   const soTla = (v, a, q, k) => [v, k || 0, q || 0, a];   // (a corner of the soft layer: its light, 0 soil or 1 gravel, how grassy or how far out, how much of it)
+  const SO_MEH0 = `{   // (NIZKA: the soil, the gravel and the shade of soSoft's own shader below, of one noise and one picture of soil)
+          float a = vColor.a, k = vColor.g, q = vColor.b; if (a < 0.02) discard;
+          vec4 nB = texture2D(uSoN, vSoW * 0.09), zz = texture2D(uSoZ, vSoW * (k > 0.5 ? 0.6 : 0.476)); float no = (nB.r - 0.5) * 1.1 * smoothstep(0.04, 0.3, a);
+          if (k > 1.5) diffuseColor = vec4(vec3(0.055, 0.062, 0.05) * diffuse, a * (0.86 + 0.3 * nB.b));
+          else if (k < 0.5) {
+            float s = a * 1.16 + zz.a - 0.62 + no * 1.3 - q * 0.22;
+            diffuseColor = vec4(zz.rgb * vec3(1.42, 1.35, 1.17) * diffuse * vColor.r * (0.9 + 0.32 * nB.b) * (0.74 + 0.26 * smoothstep(0.0, 0.3, s)), smoothstep(-0.05, 0.12, s) * smoothstep(0.0, 0.05, a));
+          } else {
+            float h = 0.3 + (zz.a - 0.3) * 0.8, st = smoothstep(0.24, 0.62, h), s = a * 1.5 + h - 0.72 + no * 0.9;
+            vec3 g = mix(mix(vec3(0.5, 0.41, 0.28), vec3(0.95, 0.87, 0.72), 0.22 + 0.78 * st), zz.rgb * vec3(1.62, 1.48, 1.22), smoothstep(0.54, 0.78, nB.g) * 0.65);
+            diffuseColor = vec4(g * diffuse * vColor.r * (0.82 + 0.36 * nB.b), smoothstep(-0.06, 0.1, s) * smoothstep(0.0, 0.05, a));
+          }
+          if (uSoM > 0.002) {
+            ${soLuza}
+            float lu = k < 0.5 ? smoothstep(0.62, 0.67, nB.b * 0.8 + a * 0.2 + (0.3 - zz.a) * 0.25) * smoothstep(0.45, 0.8, a) * uSoM : 0.0;
+            diffuseColor.rgb = mix(diffuseColor.rgb * mix(vec3(1.0), k < 0.5 ? vec3(0.56, 0.53, 0.5) : vec3(0.68, 0.66, 0.63), uSoM), vec3(0.1, 0.09, 0.07), lu * 0.75);
+            totalEmissiveRadiance += soNe * soFr * (lu * 2.6 + uSoM * (k < 0.5 ? 0.18 : 0.5 * zz.a));
+          }
+        }`;
   function soSoft() {
     const map = new Map(), get = (x, z, K) => { const key = K + Math.floor(x / SO_TILE) + ',' + Math.floor(z / SO_TILE); let g = map.get(key); if (!g) map.set(key, g = K ? new RB(true, true) : new API.GB(true, true)); return g; };
     const uv = (p) => [p[0] / 2.6, -p[2] / 2.6];
@@ -422,7 +474,8 @@
       },
       done(root, gMat) {
         const mat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }); mat.color.copy(gMat.color);
-        mat.onBeforeCompile = (sh) => soWorld(sh, `{
+        const niz = soNiz();
+        mat.onBeforeCompile = (sh) => soWorld(sh, niz ? SO_MEH0 : `{
           float a = vColor.a, k = vColor.g, q = vColor.b;
           vec4 nA = texture2D(uSoN, vSoW * 0.0079), nB = texture2D(uSoN, vSoW * 0.034 + nA.gb * 0.3), nC = texture2D(uSoN, vSoW * 0.15 + nB.rg * 0.12), zz = texture2D(uSoZ, vSoW * 0.476);
           float no = ((nC.r - 0.5) * 0.8 + (nB.b - 0.5) * 0.4) * smoothstep(0.04, 0.3, a);
@@ -447,7 +500,7 @@
             totalEmissiveRadiance += soNe * soFr * (lu * 2.6 + uSoM * (k < 0.5 ? 0.18 : 0.5 * zz.a));
           }
         }`);
-        mat.customProgramCacheKey = () => 'soSoft4';
+        mat.customProgramCacheKey = () => niz ? 'soSoft0' : 'soSoft4';
         for (const g of map.values()) { if (g instanceof RB && g.empty) continue; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.renderOrder = 1; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'rob'; m.userData.rob = m.userData.lj = true; root.add(m); }
       },
     };
@@ -527,7 +580,7 @@
       sop(15, 28, 70, 13, 21, 96, mix([50, 80, 36], [112, 142, 66]));
     });
     cell(7, () => { sop(18, 28, 64, 4, 8, 72, mix([60, 82, 42], [120, 134, 80])); for (let k = 0; k < 11; k++) { const bx = 64 + (r() - 0.5) * 50, [a, b] = blade(bx, (bx - 64) * 0.8 + (r() - 0.5) * 34, 70 + r() * 44, 4, 'rgb(98,110,68)'); el(a, b + 2, 6.5, 5.5, 0, 'rgb(148,74,146)'); el(a, b - 1, 4.5, 2.8, 0, 'rgb(190,116,186)'); } });
-    const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+    const t = new THREE.CanvasTexture(c); soLah(t, 4); return t;
   }
   function soKarte() {   // one merged mesh per 128 m; a plant: two crossed cards leaning outwards (8 vertices), lit as the ground is
     const ch = new Map();
@@ -641,7 +694,7 @@
      to its own distance and sinks into the ground beyond it, so a mesh draws only as many as its distance from the camera asks for */
   function soSopi(root, S, gMat, tex) {
     const T = API.T, N = T.N, o = S.o, r = rng(5881), KB = soKerb(T), W = soWear(T), E = [-1, 1].map(sd => soPesekRob(T, sd)), av = (gMat.map && gMat.map.avgCol) || [0.35, 0.49, 0.22], vg = API.rbLook.sosnova.vg;
-    const LD = API.LOD || { tier: 2, dens: 1 }, dens = LD.dens, r0 = [13, 24, 30][LD.tier], r1 = [33, 56, 68][LD.tier], CE = LD.tier ? 32 : 64, ch = new Map(), B = (v) => clamp(Math.round(v * 255), 0, 255);
+    const LD = API.LOD || { tier: 2, dens: 1 }, dens = LD.dens, r0 = [13, 24, 30][LD.tier], r1 = [26, 56, 68][LD.tier], CE = LD.tier ? 32 : 64, ch = new Map(), B = (v) => clamp(Math.round(v * 255), 0, 255);
     const free = (x, z, m) => !(API.soAsfalt && API.soAsfalt(x, z, m)) && !o.naCesti(x, z, m);
     const put = (x, y, z, w, h, vc, tall) => {
       const t = soTon(x, z, vc, av), gz = soGozdV(x, z); if (r() < t[5] * 0.8 || r() < gz * 0.8) return;
@@ -737,10 +790,10 @@
     cell(12, () => plo('rgb(48,39,33)', 170, 11, 25, [94, 78, 66], [150, 130, 112])); cell(13, () => plo('rgb(126,76,48)', 150, 12, 18, [140, 86, 54], [204, 144, 96]));
     cell(14, () => { plo('rgb(206,202,192)', 60, 20, 16, [196, 191, 180], [232, 229, 220]); for (let k = 0; k < 46; k++) { const a = r() * C, b = r() * C, w = 8 + r() * r() * 58; x.fillStyle = col([44, 40, 38], [120, 112, 104], r()); x.beginPath(); x.ellipse(a, b, w, 1.6 + r() * 4, (r() - 0.5) * 0.1, 0, TAU); x.fill(); } });
     cell(15, () => { x.fillStyle = 'rgb(52,45,38)'; x.fillRect(0, 0, C, C); for (let k = 0; k < 74; k++) { const a = r() * C; let b = -20; x.strokeStyle = col([86, 76, 64], [140, 128, 110], r()); x.lineWidth = 5 + r() * 6; x.beginPath(); x.moveTo(a, b); for (let e = 0; e < 7; e++) { b += 24 + r() * 26; x.lineTo(a + (r() - 0.5) * 16, b); } x.stroke(); } });
-    const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+    const t = new THREE.CanvasTexture(c); soLah(t, 4); return t;
   }
-  class SoKr {   // (indexed; aK: a leaf card's corner from its middle, in the view's plane; L: [near | both | far])
-    constructor() { this.P = []; this.N = []; this.C = []; this.U = []; this.K = []; this.L = [[], [], []]; }
+  class SoKr {   // (indexed; aK: a leaf card's corner from its middle, in the view's plane; L: [near | both | far | far, and without a shadow on NIZKA])
+    constructor() { this.P = []; this.N = []; this.C = []; this.U = []; this.K = []; this.L = [[], [], [], []]; }
     v(x, y, z, a, b, c, col, f, u, v, k, l) { this.P.push(x, y, z); this.N.push(a * 127, b * 127, c * 127); this.C.push(col[0] * f * 180, col[1] * f * 180, col[2] * f * 180); this.U.push(u, v); this.K.push(k, l); }
     list(l, x, y, z, n, col, f, cell, s, rot, m) {
       const c = Math.cos(rot) * s, e = Math.sin(rot) * s, u0 = (cell & 3) / 4 + 0.003, v0 = 0.753 - (cell >> 2) / 4, i = this.P.length / 3;
@@ -757,12 +810,12 @@
     }
     lezi(l, Q, col, f, cell) { const i = this.P.length / 3, u0 = (cell & 3) / 4 + 0.003, v0 = 0.753 - (cell >> 2) / 4; Q.forEach((p, k) => this.v(p[0], p[1], p[2], 0, 1, 0, col, f, u0 + (k === 1 || k === 2 ? 0.244 : 0), v0 + (k > 1 ? 0.244 : 0), 0, 0)); this.L[l].push(i, i + 1, i + 2, i, i + 2, i + 3); }
     mesh(mat, dep, R) {
-      const g = new THREE.BufferGeometry(), [J, B, F] = this.L, n = this.P.length / 3, I = J.concat(B, F), U = Uint8Array.from(this.C, (v) => clamp(v, 0, 255));
+      const g = new THREE.BufferGeometry(), [J, B, F, F2] = this.L, n = this.P.length / 3, I = J.concat(B, F, F2), se = B.length + F.length + (soNiz() ? 0 : F2.length), U = Uint8Array.from(this.C, (v) => clamp(v, 0, 255));
       g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.P), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(this.N), 3, true)); g.setAttribute('color', new THREE.BufferAttribute(U, 3, true));
       g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(this.U), 2)); g.setAttribute('aK', new THREE.BufferAttribute(new Float32Array(this.K), 2)); g.setIndex(new THREE.BufferAttribute(n > 65535 ? new Uint32Array(I) : new Uint16Array(I), 1));
-      g.computeBoundingSphere(); g.boundingSphere.radius += 2; const m = new THREE.Mesh(g, mat), C = g.boundingSphere, set = (near) => g.setDrawRange(near ? 0 : J.length, near ? J.length + B.length : B.length + F.length);
-      set(false); m.onBeforeRender = (_r, _s, cam) => { const e = cam.matrixWorld.elements; set(Math.hypot(e[12] - C.center.x, e[14] - C.center.z) < C.radius + R); };
-      m.onAfterRender = () => set(false);   // (the shadow pass before the next frame draws the simple trees)
+      g.computeBoundingSphere(); g.boundingSphere.radius += 2; const m = new THREE.Mesh(g, mat), C = g.boundingSphere, set = (near) => g.setDrawRange(near ? 0 : J.length, near ? J.length + B.length : B.length + F.length + F2.length), sen = () => g.setDrawRange(J.length, se);
+      sen(); m.onBeforeRender = (_r, _s, cam) => { const e = cam.matrixWorld.elements; set(Math.hypot(e[12] - C.center.x, e[14] - C.center.z) < C.radius + R); };
+      m.onAfterRender = sen;   // (the shadow pass before the next frame draws the simple trees)
       m.name = 'so-gozd'; m.castShadow = m.receiveShadow = true; m.customDepthMaterial = dep; m.matrixAutoUpdate = false; return m;
     }
   }
@@ -772,16 +825,17 @@
     const nrm = (x, y, z) => { const d = Math.hypot(x, y, z) || 1; return [x / d, y / d, z / d]; };
     const free = (x, z, m, b) => { const nn = nrNear(x, z); return !(nn.i >= 0 && nn.dd < b) && !o.excluded(x, z) && !(API.soAsfalt && API.soAsfalt(x, z, m)) && !o.naCesti(x, z, m) && soRivDist(x, z) > 1.3; };
     // a lobe of a crown: cards about its shell, more of them above; O: the crown's middle
+    let nk = 0, dal = false;   // (NIZKA: every second lobe casts the shadow, and only within 45 m of the road)
     const kep = (g, c, a, b, n, s, cell, col, O, f0, rot) => {
       const put = (l, k, m, sz) => { const t = k * 2.4 + r() * 0.9, y = 1 - 1.62 * (k + 0.5) / m, h = Math.sqrt(Math.max(0, 1 - y * y)), e = rr(0.62, 0.98), dx = Math.cos(t) * h, dz = Math.sin(t) * h, X = c[0] + dx * a * e, Y = c[1] + y * b * e, Z = c[2] + dz * a * e;
         const v = nrm(X - O[0], (Y - O[1]) * 0.9, Z - O[2]); g.list(l, X, Y, Z, nrm(dx * 0.55 + v[0] * 0.6, y * 0.55 + v[1] * 0.6 + 0.4, dz * 0.55 + v[2] * 0.6), col, f0 * (0.6 + 0.24 * (y + 0.62) + 0.14 * h) * rr(0.9, 1.1), cell + (r() < 0.5 ? 1 : 0), sz * rr(0.85, 1.15), (r() - 0.5) * rot, r() < 0.5 ? 1 : -1); };
-      const m = Math.max(3, Math.round(n * q)); for (let k = 0; k < m; k++) put(0, k, m, s * ss); const e = Math.max(2, Math.round(n * 0.28)); for (let k = 0; k < e; k++) put(2, k, e, s * 1.65);
+      const m = Math.max(3, Math.round(n * q)); for (let k = 0; k < m; k++) put(0, k, m, s * ss); const e = tier ? Math.max(2, Math.round(n * 0.28)) : 1; for (let k = 0; k < e; k++) put(k || (!tier && (dal || (nk++ & 1))) ? 3 : 2, k, e, s * (tier ? 1.65 : 1.95));
     };
     // a stem: h high from its foot, bent a little; returns the point at a share of its height
     const deb = (g, x, y, z, h, ra, top, bark, col, near) => {
       const bx = rr(-0.05, 0.05) * h, bz = rr(-0.05, 0.05) * h, p = (t) => [x + bx * t * t, y - 0.12 + (h + 0.12) * t, z + bz * t * t], rad = (t) => ra * (1 - 0.74 * t) * (t < 0.03 ? 1.4 : 1), n = Math.max(2, Math.min(9, Math.round(h * top / 2.4))), c = (t) => (typeof bark === 'function' ? bark(t) : bark);
       for (let k = 0; k < n; k++) { const a = k * top / n, b = (k + 1) * top / n; g.les(0, p(a), p(b), rad(k ? a : 0), rad(b), near, c((a + b) / 2), col, k ? 0.95 : 0.6, 0.95, k % 2, 1 - k % 2); }
-      const m = top * 0.5; g.les(2, p(0), p(m), rad(0.02), rad(m), 3, c(m / 2), col, 0.75, 0.95, 0, 1); g.les(2, p(m), p(top), rad(m), rad(top), 3, c(m + top / 4), col, 0.95, 0.95, 1, 0); return [p, rad];
+      const m = top * 0.5, l2 = !tier && dal ? 3 : 2; g.les(l2, p(0), p(m), rad(0.02), rad(m), 3, c(m / 2), col, 0.75, 0.95, 0, 1); g.les(l2, p(m), p(top), rad(m), rad(top), 3, c(m + top / 4), col, 0.95, 0.95, 1, 0); return [p, rad];
     };
     const veja = (g, A, B, ra, bark, col) => g.les(0, A, B, ra, ra * 0.4, 3, bark, col, 0.85, 0.75, 0, 0.8);
     const bor = (g, x, y, z, h, R) => {
@@ -811,14 +865,14 @@
       const c = rr(0.85, 1.08), col = [c * rr(0.92, 1.12), c, c * rr(0.82, 1)], n = h > 1.6 ? 11 : 7, w = h * rr(0.5, 0.7), O = [x, y + h * 0.3, z];
       kep(g, [x, y + h * 0.5, z], w, h * 0.44, n, h * 0.33, 6, col, O, 1, 1.4); g.list(1, x, y + h * 0.3, z, UP, col, 0.42, 6, h * 0.36, 0, 1);
     };
-    const tree = (x, z, sp, h, wid) => { const y = nrGround(x, z), g = at(x, z); if (h < 3.2) grm(g, x, y, z, Math.max(1.5, h)); else (sp === 0 ? bor : sp === 1 ? breza : hrast)(g, x, y, z, h, wid * SO_WOODS.cr[sp]); };
+    const tree = (x, z, sp, h, wid) => { dal = nrDist(x, z) > 45; const y = nrGround(x, z), g = at(x, z); if (h < 3.2) grm(g, x, y, z, Math.max(1.5, h)); else (sp === 0 ? bor : sp === 1 ? breza : hrast)(g, x, y, z, h, wid * SO_WOODS.cr[sp]); };
     for (const [x, z, sp, h, wid] of D) tree(x, z, sp, h, wid);
     const tla = (g, x, z, s, cell, col, f) => { const y = nrGround(x, z); g.list(0, x, y + s * 0.82, z, UP, col, f, cell, s, (r() - 0.5) * 0.24, r() < 0.5 ? 1 : -1); };
-    for (let j = 0; j < 62; j++) for (let i = 0; i < 78; i++) {   // what stands and lies between: thinner trees, bushes at the edge, ferns, bilberries, dead wood
+    for (let j = 0; j < 62; j++) for (let i = 0; i < 78; i++) {   // what stands and lies between (NIZKA: only where the edge does not hide it): thinner trees, bushes at the edge, ferns, bilberries, dead wood
       const cx = i * 10 - 445, cz = j * 10 - 405, v = soCanopy(cx, cz); if (v < 2) continue; const dr = nrDist(cx, cz); if (dr > 130) continue;
       const rob = [[-10, 0], [10, 0], [0, -10], [0, 10]].some(([a, b]) => soCanopy(cx + a, cz + b) < 2), P = () => [cx + rr(-5.5, 5.5), cz + rr(-5.5, 5.5)];
-      if (v >= 8) for (let k = 0; k < 2; k++) { const [x, z] = P(); if (free(x, z, 1, 1.6)) { const h = v * rr(0.5, 0.84), b = r() < 0.45 ? 1 : 0; tree(x, z, b, h, h * (b ? 0.5 : 0.52)); } }
-      for (let k = 0, n = rob ? (v < 8 ? 3 : 4) : v < 8 ? 2 : 1; k < n; k++) { const [x, z] = P(); if (free(x, z, 1, 1.4)) grm(at(x, z), x, nrGround(x, z), z, rr(0.8, v < 4 ? 1.7 : 2.6)); }
+      if (v >= 8 && (tier || (dr < 60 && rob))) for (let k = tier ? 0 : 1; k < 2; k++) { const [x, z] = P(); if (free(x, z, 1, 1.6)) { const h = v * rr(0.5, 0.84), b = r() < 0.45 ? 1 : 0; tree(x, z, b, h, h * (b ? 0.5 : 0.52)); } }
+      for (let k = 0, n = rob ? (v < 8 ? 3 : 4) : tier || dr < 25 ? (v < 8 ? 2 : 1) : 0; k < n; k++) { const [x, z] = P(); if (free(x, z, 1, 1.4)) grm(at(x, z), x, nrGround(x, z), z, rr(0.8, v < 4 ? 1.7 : 2.6)); }
       if (dr < 75) for (let k = 0, n = Math.round((v < 6 ? 5 : 11) * q); k < n; k++) { const [x, z] = P(), b = soGruce(x, z, 7, 95); if (free(x, z, 0.5, 0.8)) tla(at(x, z), x, z, b > 0.55 ? rr(0.3, 0.5) : rr(0.2, 0.34), b > 0.55 ? 9 : 10, [rr(0.8, 1.02), rr(0.86, 1), rr(0.72, 0.95)], 0.86); }
       if (v >= 8 && dr < 90) {
         if (r() < 0.55) { const [x, z] = P(), a = r() * TAU, l = rr(1.6, 5), X = x + Math.cos(a) * l, Z = z + Math.sin(a) * l, b = r() < 0.4 ? 14 : 12, w = rr(0.06, 0.16); if (free(x, z, 0.6, 1) && free(X, Z, 0.6, 1)) at(x, z).les(0, [x, nrGround(x, z) + w * 0.7, z], [X, nrGround(X, Z) + w * 0.6, Z], w, w * 0.6, 5, b, [0.86, 0.84, 0.8], 0.9, 0.9, 0, 1); }   // (a fallen stem)
@@ -916,7 +970,7 @@
   // a kerb does not end square: its last row laid down to the road and the soil
   const soKonec = (T) => T._soKonec || (T._soKonec = soKerb(T).map(K => K.map((v, i) => v && (!K[(i + 1) % T.N] || !K[(i + T.N - 1) % T.N]) ? 1 : 0)));
   function soRobniki(root, S) {
-    const T = API.T, E = soKonec(T), lok = (m, key, frag) => { if (m.userData.so) return; m.userData.so = 1; m.onBeforeCompile = (sh) => soWorld(sh, frag); m.customProgramCacheKey = () => key; m.needsUpdate = true; };
+    const T = API.T, E = soKonec(T), niz = soNiz(), lok = (m, key, frag, f0) => { if (m.userData.so) return; m.userData.so = 1; m.onBeforeCompile = (sh) => soWorld(sh, niz ? f0 : frag); m.customProgramCacheKey = () => niz ? key + '0' : key; m.needsUpdate = true; };
     const kd = [], K = root.children, OFF = [-0.02, 0.14, T.curbW - 0.12, T.curbW + 0.02], Y = [0.032, 0.036, 0.034, -0.03];
     for (const h of [0, 1]) for (let i = 0; i < T.N; i++) if (E[h][i]) kd.push([i, h ? 1 : -1]);
     let crte = null;
@@ -936,6 +990,13 @@
         c = mix(c, zz.rgb * vec3(0.98, 0.86, 0.66), ze * 0.86);
         c = mix(c, vec3(0.2, 0.24, 0.1) * (0.7 + 0.6 * nC.b), smoothstep(0.62, 0.8, nB.g + (soU - 0.8) * 0.5) * smoothstep(0.35, 0.8, soU) * 0.62);
         diffuseColor.rgb = c;
+      }`, `{   // (NIZKA: one noise)
+        float soU = vUv.x, h1 = fract(sin(floor(vUv.y * 8.0) * 12.9898) * 4375.85); vec4 nB = texture2D(uSoN, vSoW * 0.16);
+        vec3 c = diffuseColor.rgb * (0.92 + 0.2 * h1); c = mix(c, vec3(dot(c, vec3(0.3, 0.55, 0.15))) * vec3(1.1, 1.0, 0.92), 0.04 + 0.13 * h1);
+        c *= mix(vec3(1.0), vec3(0.72, 0.68, 0.6), smoothstep(0.48, 0.82, nB.b) * 0.5);
+        c = mix(c, vec3(0.105, 0.1, 0.098), 0.62 * smoothstep(0.85, 0.1, soU) * smoothstep(0.47, 0.74, nB.r * 0.82 + 0.17));
+        c = mix(c, vec3(0.16, 0.145, 0.125), 0.7 * smoothstep(0.075, 0.0, soU));
+        diffuseColor.rgb = mix(c, vec3(0.42, 0.33, 0.2), smoothstep(0.74, 1.04, soU + (nB.g - 0.5) * 0.8) * 0.86);
       }`);
       const p = o.geometry.attributes.position, A = p.array; let ch = false;
       for (const [i, sd] of kd) { const x0 = T.px[i], z0 = T.pz[i]; for (let v = 0; v < p.count; v++) { const dx = A[v * 3] - x0, dz = A[v * 3 + 2] - z0; if (Math.abs(dx) > 10 || Math.abs(dz) > 10) continue;
@@ -948,6 +1009,9 @@
       vec4 nA = texture2D(uSoN, vSoW * 0.027), nB = texture2D(uSoN, vSoW * 0.31 + nA.rg * 0.2), nC = texture2D(uSoN, vSoW * 1.9);
       float w = smoothstep(0.47, 0.62, nA.r * 0.3 + nB.g * 0.36 + nC.b * 0.34 + 0.02) * 0.8;
       diffuseColor.rgb = mix(diffuseColor.rgb * vec3(0.92, 0.9, 0.85) * (0.78 + 0.3 * nB.b), vec3(0.4, 0.39, 0.375) * (0.74 + 0.5 * nC.r), w);
+    }`, `{
+      vec4 nB = texture2D(uSoN, vSoW * 0.31);
+      diffuseColor.rgb = mix(diffuseColor.rgb * vec3(0.92, 0.9, 0.85) * (0.78 + 0.3 * nB.b), vec3(0.4, 0.39, 0.375) * (0.74 + 0.5 * nB.r), smoothstep(0.47, 0.62, nB.g + 0.02) * 0.8);
     }`);
     // the asphalt: no longer one blue-grey. Aged and bleached in broad patches, darker where the binder shows, dust and sand carried on in spots, a grain
     // up close (an assumption, as the kerbs' wear); the rubber and the cracks are drawn over it by the shared layers
@@ -957,10 +1021,14 @@
       diffuseColor.rgb *= mix(vec3(0.95, 0.95, 0.96), vec3(1.14, 1.115, 1.06), smoothstep(0.28, 0.72, st));
       diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.22, 1.14, 0.99), pr * 0.4 * (1.0 - 0.8 * uSoM));
       diffuseColor.rgb *= 1.0 + (nC.g - 0.5) * 0.34 * bl;
+    }`, `{
+      vec4 nB = texture2D(uSoN, vSoW * 0.023);
+      diffuseColor.rgb *= mix(vec3(0.95, 0.95, 0.96), vec3(1.14, 1.115, 1.06), smoothstep(0.28, 0.72, nB.r)) * mix(vec3(1.0), vec3(1.22, 1.14, 0.99), smoothstep(0.52, 0.74, nB.b) * 0.4 * (1.0 - 0.8 * uSoM));
     }`);
   }
   API.soObris = (P) => { if (soSoil && API.T === soSoil.T) soSoil.soft.obris(P); };   // (asked by js/world-sosnova-stavbe.js while the scenery is built)
   function soAfter({ root, gMat }) {   // (after the terrain, the verges and every roadside layer)
+    if (soNiz()) root.traverse(m => { if (m.isMesh && m.material === gMat) m.renderOrder = 1; });   // (NIZKA: the ground after all that hides it)
     const B = API.chaseBt; if (B) for (const k of ['mehka', 'snop', 'bush']) if (B[k] && B[k].so) B[k] = null; const S = soSoil, Gz = soGozd; soSoil = soGozd = null; if (!S) return;
     ownRnd(() => { soGozdFill(); if (Gz && Gz.T === API.T) soDrevesa(root, S, Gz.D); for (const n of API.soJambori || []) soNoga(n, (P) => S.soft.obris(P)); soSenceOgraj(S.soft, S.o.vergeAt, S.out.barKind); S.soft.done(root, gMat); const g = soTravaTex(); S.out.ownTex.push(g); soRob(S.tr, S.o); S.tr.done(root, g); soSopi(root, S, gMat, g); soRobniki(root, S); if (API.soOgraje) API.soOgraje({ root, out: S.out, vergeAt: S.o.vergeAt }); });
   }
