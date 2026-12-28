@@ -167,10 +167,11 @@
     /* leaves and blades take five readings of the sun's shadow map, not seventeen (three.js r128's plain way, softened in js/render.js): on their small, broken
        faces the finer edge is not seen, and they lie many deep (28. 12. 2026) */
     // (with the cheaper shadows, shadowLite, every material takes those five already: here one, on the same grounds)
-    const SENCA5 = (sh, ena1) => {
+    const SENCA5 = (sh, ena1, tri3) => {
       const c = THREE.ShaderChunk.shadowmap_pars_fragment, a = c.indexOf('vec2 lt = shadowRadius * 0.75 / shadowMapSize;'), b = a < 0 ? -1 : c.indexOf('/ 6.0;', a), inc = '#include <shadowmap_pars_fragment>';
       const ena = b < 0 ? inc : c.slice(0, a) + 'shadow = texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z );' + c.slice(b + 6);
-      sh.fragmentShader = sh.fragmentShader.replace(inc, () => '#ifdef SHADOWMAP_TYPE_BASIC\n' + (ena1 ? ena : inc) + '\n#else\n#undef SHADOWMAP_TYPE_PCF\n' + inc + '\n#endif');
+      const tri = b < 0 ? inc : c.slice(0, a) + 'vec2 lt = shadowRadius * 0.75 / shadowMapSize; shadow = ( texture2DCompare( shadowMap, shadowCoord.xy + vec2( 0.0, lt.y ), shadowCoord.z ) + texture2DCompare( shadowMap, shadowCoord.xy + vec2( -lt.x, -0.6 * lt.y ), shadowCoord.z ) + texture2DCompare( shadowMap, shadowCoord.xy + vec2( lt.x, -0.6 * lt.y ), shadowCoord.z ) ) / 3.0;' + c.slice(b + 6);
+      sh.fragmentShader = sh.fragmentShader.replace(inc, () => '#ifdef SHADOWMAP_TYPE_BASIC\n' + (ena1 ? ena : tri) + '\n#else\n#undef SHADOWMAP_TYPE_PCF\n' + (tri3 ? tri : inc) + '\n#endif');
     };
     const NEBO = (r, g, b) => '#if NUM_DIR_LIGHTS > 0\n{ float nbS = skTop * clamp( directionalLights[ 0 ].color.g, 0.0, 1.0 ); reflectedLight.indirectDiffuse *= mix( vec3( 1.0 ), vec3( ' + [r, g, b].map(v => v.toFixed(3)).join(', ') + ' ), nbS ); reflectedLight.directDiffuse *= 1.0 - 0.1 * nbS; }\n#endif\n';
     function nebo(m, r, g, b) {   // onto a shared material of this track
@@ -354,18 +355,19 @@
       '  lfS = vec3( length( instanceMatrix[ 0 ].xyz ), length( instanceMatrix[ 1 ].xyz ), length( instanceMatrix[ 2 ].xyz ) ); lfT.xz = mod( instanceMatrix[ 3 ].xz * vec2( 0.37, 0.61 ), 19.0 );',
       '  lfD = mat3( instanceMatrix ) * ( lfD / ( lfS * lfS ) );', '#endif', 'vLf = aLf; vLfN = normal; vLfP = position * lfS + lfT;',
       'if ( aLf.w > 0.0 ) { vLf = vec4( normalMatrix * lfD, mod( aLf.w, 8.0 ) ); vLfN = aLf.xyz * lfS; vLfP = lfT + floor( lfK / 32.0 ) * vec3( 3.7, 0.0, 6.1 ); }'].join('\n');
-    const lfF = ['  vec2 lu; if ( vLf.w > 0.0 ) {', '    float lr = length( vLfN ); vec3 ld = vLfN / lr, lw = abs( ld );', '#ifndef SHADOWMAP_TYPE_BASIC', '    if ( lz < 45.0 ) lw += ( 1.0 - smoothstep( 30.0, 45.0, lz ) ) * 0.1 * sin( vLfN.yzx * 9.0 + vLfN.zxy * 5.0 );', '#endif',
+    const lfF = ['  vec2 lu; if ( vLf.w > 0.0 ) {', '    float lr = length( vLfN ); vec3 ld = vLfN / lr, lw = abs( ld );', '#ifndef SK_CENEJE', '    if ( lz < 45.0 ) lw += ( 1.0 - smoothstep( 30.0, 45.0, lz ) ) * 0.1 * sin( vLfN.yzx * 9.0 + vLfN.zxy * 5.0 );', '#endif',
       '    vec3 lq = lw.y > max( lw.x, lw.z ) ? ld.xzy : lw.x > lw.z ? ld.zyx : ld; lu = lq.xy * ( lr * sqrt( 2.0 / ( 1.0 + abs( lq.z ) ) ) ) + vLfP.xz;',
       '  } else { vec3 lw = abs( vLfN ); lu = lw.y > max( lw.x, lw.z ) ? vLfP.xz : lw.x > lw.z ? vLfP.zy : vLfP.xy; }', '  lu *= abs( vLf.w );'].join('\n');
     function crownShader(mat, P) {
       const prev = mat.onBeforeCompile, mean = P.mean[0].toFixed(3), mid = LOD.tier === 1, [z0, z1, z2, z3] = ['LZ0', 'LZ1', 'LZ2', 'LZ3'], LZ = (...a) => a.map((v, i) => '#define LZ' + i + ' ' + v.toFixed(1) + '\n').join('');   // (the finer sprays only where they are seen: to 90 m, the finest to 26 m; the middle tier nearer)
+      const CENEJE = mid ? '#define SK_CENEJE\n' : '#ifdef SHADOWMAP_TYPE_BASIC\n#define SK_CENEJE\n#endif\n';   // (the middle tier and the cheaper shadows: a crown's slow light and shade from its vertices, no wavering of the pictures' seams)
       mat.onBeforeCompile = (sh, r) => {
-        if (prev) prev.call(mat, sh, r); top(sh); SENCA5(sh, true); sh.uniforms.skC = { value: P.t };
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aLf; varying vec4 vLf; varying vec3 vLfP, vLfN, vLfE;\n#ifdef SHADOWMAP_TYPE_BASIC\nvarying float vLfB;\n#endif')
-          .replace('#include <project_vertex>', lfV + '\nvLfE = - mvPosition.xyz;\n#ifdef SHADOWMAP_TYPE_BASIC\n{ vec3 b = ( vLfP + vLfN ) * abs( vLf.w ); vLfB = 1.0 + 0.16 * ( sin( b.x * 0.9 + 1.7 * sin( b.z * 0.7 ) ) + sin( b.y * 1.1 + b.z * 0.8 ) ); }\n#endif');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#ifdef SHADOWMAP_TYPE_BASIC\n' + (mid ? LZ(4, 9, 16, 26) : LZ(5, 12, 28, 42)) + '#else\n' + (mid ? LZ(6, 14, 35, 55) : LZ(8, 26, 60, 90)) + '#endif\n' + '#include <common>\nuniform sampler2D skC; varying vec4 vLf; varying vec3 vLfP, vLfN, vLfE;\n#ifdef SHADOWMAP_TYPE_BASIC\nvarying float vLfB;\n#endif')
+        if (prev) prev.call(mat, sh, r); top(sh); SENCA5(sh, true, mid); sh.uniforms.skC = { value: P.t };
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aLf; varying vec4 vLf; varying vec3 vLfP, vLfN, vLfE;\n' + CENEJE + '#ifdef SK_CENEJE\nvarying float vLfB;\n#endif')
+          .replace('#include <project_vertex>', lfV + '\nvLfE = - mvPosition.xyz;\n#ifdef SK_CENEJE\n{ vec3 b = ( vLfP + vLfN ) * abs( vLf.w ); vLfB = 1.0 + 0.16 * ( sin( b.x * 0.9 + 1.7 * sin( b.z * 0.7 ) ) + sin( b.y * 1.1 + b.z * 0.8 ) ); }\n#endif');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#ifdef SHADOWMAP_TYPE_BASIC\n' + (mid ? LZ(4, 9, 16, 26) : LZ(5, 12, 28, 42)) + '#else\n' + (mid ? LZ(6, 14, 35, 55) : LZ(8, 26, 60, 90)) + '#endif\n' + '#include <common>\nuniform sampler2D skC; varying vec4 vLf; varying vec3 vLfP, vLfN, vLfE;\n' + CENEJE + '#ifdef SK_CENEJE\nvarying float vLfB;\n#endif')
           .replace('#include <color_fragment>', ['#include <color_fragment>', 'if ( abs( vLf.w ) > 0.5 ) {', '  float lz = length( vLfE );', lfF,
-            '  vec2 l1 = texture2D( skC, lu * 0.105 ).rg; float lt = l1.r;', '#ifdef SHADOWMAP_TYPE_BASIC', '  float lb = vLfB;', '#else', '  float lb = texture2D( skC, lu * 0.021 + 0.13, 1.0 ).r / ' + mean + ';', '#endif',
+            '  vec2 l1 = texture2D( skC, lu * 0.105 ).rg; float lt = l1.r;', '#ifdef SK_CENEJE', '  float lb = vLfB;', '#else', '  float lb = texture2D( skC, lu * 0.021 + 0.13, 1.0 ).r / ' + mean + ';', '#endif',
             '  if ( lz < ' + z3 + ' ) { float l2 = texture2D( skC, lu.yx * 0.27 + 0.37 ).r; lt = mix( l1.r, l2, 0.4 * ( 1.0 - smoothstep( ' + z2 + ', ' + z3 + ', lz ) ) );',
             '    if ( lz < ' + z1 + ' ) lt = mix( lt, 0.2 * l1.r + 0.34 * l2 + 0.46 * texture2D( skC, lu * 0.74 + 0.19 ).r, 1.0 - smoothstep( ' + z0 + ', ' + z1 + ', lz ) ); }', '  lt /= ' + mean + ';',
             '  float rim = vLf.w > 0.0 ? 1.0 - abs( dot( normalize( vLf.xyz ), normalize( vLfE ) ) ) : vLf.y * vLf.y;',
