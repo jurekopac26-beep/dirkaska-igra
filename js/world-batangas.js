@@ -385,7 +385,7 @@
       return h;
     };
     // the verge of the upper of two such legs ends before the lower road's barrier (2 m away): it ran on over it, half burying its rail
-    const UP = [[690, 732], [2144, 2276]].map((q) => q.map((m) => T.idx(T.startS + m))); T.robRe = (i, side) => side > 0 && UP.some((q) => i >= q[0] && i <= q[1]) ? 1.6 : 3.2;
+    const UP = [[690, 732], [2144, 2276]].map((q) => q.map((m) => T.idx(T.startS + m))); T.robRe = robOf(UP);
     return (x, z, h0) => flat(x, z, shape(x, z, h0));
     function shape(x, z, h0) {
       const h = low(x, z, h0), p = pad0(x, z, h); if (p === h) return h;
@@ -502,6 +502,9 @@
   // the asphalt, 2022-2026: red and green nearly alike, the blue not far below; never a pure green or yellow)
   const BT_VG = [0.92, 0.77, 0.9], BT_DRY = [1.5, 0.95, 1.3];
   let BT_P = null;   // (the builder's noise: API.NR, kept by LK.colMod at the start of each build)
+  API.sync.push(() => { BT_P = null; lateExcl = null; });   // (both hold the whole world they are from: not through the other tracks)
+  // T.robRe, made here and not in the build: the game keeps its tracks (js/game.js, trackCache), and one made in the build keeps that whole world with it
+  const robOf = (UP) => (i, side) => side > 0 && UP.some((q) => i >= q[0] && i <= q[1]) ? 1.6 : 3.2;
   function btDryF(x, z) { const P = BT_P; return Math.max(sstep(0.42, 0.66, P.n3(x * 1.4 + 260, z * 1.4 - 410)), 0.8 * sstep(0.5, 0.7, P.n4(x * 0.7 - 75, z * 0.7 + 190))); }
   function btDry(x, z, c, f) {
     const d = btDryF(x, z) * f; if (d <= 0) return c;

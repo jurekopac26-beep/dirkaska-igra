@@ -188,9 +188,9 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
 // straight (it laid the grass up to 1.7 m over the road at 1.39-1.62 km), kept beside the straight; and the look takes it
 {
   const fs = require('fs'), path = require('path'), src = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-batangas.js'), 'utf8');
-  const fn = /\n  function btPad\(pad0\) \{[\s\S]*?\n  \}\n/.exec(src), lerp = (a, b, t) => a + (b - a) * t, sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const fn = /\n  function btPad\(pad0\) \{[\s\S]*?\n  \}\n/.exec(src), rob = /\n  const robOf = .*/.exec(src), lerp = (a, b, t) => a + (b - a) * t, sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const nrNear = (x, z) => { const q = near(x, z); return { i: q.i, dd: Math.abs(q.lat) - (T.w + 3) }; };   // (the barrier 3 m from the road's edge)
-  const pad = fn && new Function('API', 'nrNear', 'lerp', 'sstep', `${fn[0]}; return btPad;`)({ T }, nrNear, lerp, sstep)((x, z, h) => h + 1.7);
+  const pad = fn && rob && new Function('API', 'nrNear', 'lerp', 'sstep', `${rob[0]}${fn[0]}; return btPad;`)({ T }, nrNear, lerp, sstep)((x, z, h) => h + 1.7);
   const at = (s, o) => { const i = T.idx(T.startS + s); return pad(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, 0); };
   let leg = 0, str = 9; if (pad) { for (let s = 1390; s <= 1620; s += 5) for (const o of [-6, 0, 6]) leg = Math.max(leg, at(s, o)); for (let s = -170; s <= 30; s += 10) str = Math.min(str, at(s, 20)); }
   check('the pit complex\'s level ground: not over the road at 1.39-1.62 km, whole beside the straight', !!pad && /\bpad: btPad\b/.test(src) && leg === 0 && Math.abs(str - 1.7) < 1e-9, `${leg} m over the road, ${str} m beside the straight`);
@@ -199,8 +199,8 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
 // barrier, a height of 0 stays 0 (0 is the builder's sign for no pad: where trees may stand), and the upper leg's verge ends before the lower barrier
 {
   const fs = require('fs'), path = require('path'), rd = (f) => fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8'), src = rd('world-batangas.js');
-  const fn = /\n  function btPad\(pad0\) \{[\s\S]*?\n  \}\n/.exec(src);
-  const pad = fn && new Function('API', 'nrNear', 'lerp', 'sstep', `${fn[0]}; return btPad;`)({ T }, () => ({ i: -1, dd: 999 }), null, null)((x, z, h) => h);
+  const fn = /\n  function btPad\(pad0\) \{[\s\S]*?\n  \}\n/.exec(src), rob = /\n  const robOf = .*/.exec(src);
+  const pad = fn && rob && new Function('API', 'nrNear', 'lerp', 'sstep', `${rob[0]}${fn[0]}; return btPad;`)({ T }, () => ({ i: -1, dd: 999 }), null, null)((x, z, h) => h);
   let over = -9, zero = 0, left = 0, n = 0;
   if (pad) for (let s = 2641; s <= 2669; s += 2) { const i = T.idx(T.startS + s); for (let o = 0.5; o <= T.br[i] + 0.3; o += 0.5) {
     const x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; n++;

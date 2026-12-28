@@ -243,3 +243,133 @@ VISOKA, kamera za avtom, isti prizor brez poti → s potmi (izmerjeno pred K452,
 | 4100 | 199 → 203 | 1589 → 1596 |
 
 Nad 900 tisoč oglišč je VISOKA že od prej: na startu ima veja, pripravljena za `main`, ~1,1 milijona oglišč, `main` 1,5 milijona (K519, 26. 12.). Golden za `trebevic` je po združitvi treba osvežiti (`golden.yml`).
+
+## Videz, peti krog (26. 12., K650)
+
+`js/world-trebevic.js`, `js/world-trebevic-obcestje.js`; potek, širine, višine, meja vožnje in živali (88, ista mesta) so enaki. Stikali za primerjavo: `LOOK.rob`, `LOOK.poti2`.
+
+| Razlika od resničnega kraja | Popravek | Vir (OpenStreetMap, prebrano 26. 12. 2026) | Približek |
+|---|---|---|---|
+| Pas med asfaltom in ograjo je bil v gozdu povsod enaka svetlo zelena trata, s svetlo črto ob ograji | Gozdna tla segajo izpod dreves do ograje in se v neenakih jezikih redčijo v travo ob asfaltu; na travnikih in ob hišah ostane trava | Raba tal, ki jo proga že ima (gozd ali travnik) | Barva in širina prehoda |
+| Manjkali sta ulica in dovoz na začetku ter šest poti | 311 m za ograjo, do 60 m od ceste | w1038805943 (`highway=residential`), w1088012661 (`service`), w394429969 (`surface=gravel`), w419641998, w460911301, w1443462195, w611057065 (`path`), w1558887760 (`footway`, `surface=asphalt`) | Širine; star asfalt na ulici in makadam na dovozu, kjer `surface` manjka |
+| Dve klopi sta imeli naslon | Lesena klop brez naslona | n14181437143, n7555583285 (`backrest=no`) | Mere |
+
+Na novih poteh ni dreves: 17 debel, ki bi stala na njih, je izpuščenih.
+
+**Ostane**: rešetkasti stolp n13349325615 (74 m desno pri 220 m) je bil poskusno narejen in odstranjen, ker ga kamera za avtom na nobenem mestu proge ne zajame (preverjeno vsakih 15 m, ležeče in pokončno); hiše so brez vrat in podzidka (skupni `js/world-stavbe.js`); poti w1443462188, w1497786864, w482303684, nadstrešnici n12903311362 in n5459312019 ter stebri žičnice so predaleč ali za gozdom; posekani pas w1047816466 in sredinska črta čakata na uporabnika. Odprto licenciranih fotografij v tem okolju ni bilo mogoče odpreti.
+
+Oglišča: poznejši predmeti ob cesti 19.404 (meja testa 20.000, prej 18.835).
+
+VISOKA, kamera za avtom, 1280×720, prej → potem:
+
+| m | klici | tisoč oglišč |
+|---|---|---|
+| 20 | 208 → 208 | 1009 → 1007 |
+| 80 | 209 → 208 | 1192 → 1190 |
+| 200 | 189 → 189 | 1102 → 1101 |
+| 600 | 153 → 153 | 738 → 738 |
+| 1000 | 168 → 168 | 960 → 960 |
+| 1230 | 181 → 181 | 1074 → 1075 |
+| 1350 | 247 → 247 | 1532 → 1534 |
+| 1650 | 200 → 200 | 1560 → 1559 |
+| 1850 | 223 → 223 | 1846 → 1846 |
+| 2130 | 161 → 161 | 1192 → 1192 |
+| 2540 | 189 → 189 | 1361 → 1361 |
+| 2620 | 196 → 196 | 1347 → 1347 |
+| 2800 | 208 → 207 | 1438 → 1430 |
+| 3160 | 220 → 220 | 1584 → 1584 |
+| 3300 | 210 → 210 | 1602 → 1601 |
+| 3600 | 221 → 221 | 1679 → 1679 |
+| 4000 | 217 → 217 | 1685 → 1685 |
+
+Golden za `trebevic` je po združitvi treba osvežiti (`golden.yml`).
+
+## Videz, šesti krog (26. 12., K707)
+
+`js/tracks/trebevic.js` (samo barva petih stranskih cest), `js/world-trebevic-obcestje.js`; potek, širine, višine, meja vožnje in živali (88) so enaki.
+
+| Razlika od resničnega kraja | Popravek | Vir (OpenStreetMap, prebrano 26. 12. 2026) | Približek |
+|---|---|---|---|
+| Vseh pet stranskih cest je bilo enako svetel makadam | 525 m kolovoz z zemljo in travnato sredino; 1492 m asfalt; 2846 m zemlja; 3062 m siv droben makadam; 2612 m umirjen makadam | w460911303 (`highway=track`), w419650396 (`surface=asphalt`), w33883733 (`surface=ground`), w305847666 (`surface=fine_gravel`, `smoothness=bad`), w1090833567 (`service`, brez `surface`) | Odtenki; podlaga pri 525 in 2612 m |
+| Zidovi ruševin so bili tanki, gladki in enobarvni | Zid debel 0,5 m, neenak zlomljen vrh, podrti kosi, vlažno vznožje, mah in odpadel omet | Šest obrisov z `building=ruins` in dve startni hiši | Debelina, višine in barve; gradiva v zemljevidu ni |
+| Parkirišči sta bili zabrisana bež ploskev z ostrim robom | Zrnat makadam v gradivu tal, z zbitimi in vlažnimi mesti ter travo, ki sega z roba | Obrisa parkirišč, ki ju proga že ima (drugo je w419650395) | Lise in barve |
+| Poti so se na prostem končale z ravnim robom | Zadnji metri se zožijo in preidejo v barvo trave; ne ob cesti, drugi poti ali stopnicah | Konci poti v zemljevidu | Dolžina prehoda |
+
+**Ostane**: gozdna tla brez podrtih debel (odprtega vira zanje ni); hiše brez vrat in podzidka (skupni `js/world-stavbe.js`); posekani pas w1047816466 in sredinska črta čakata na uporabnika; oddaljeni predmeti s seznama petega kroga.
+
+Oglišča: poznejši predmeti ob cesti 19.885 (meja testa 20.000, prej 19.404); starejši predmeti s parkiriščema 27.875 (meja 45.000, prej 30.209). Telefon: 140 klicev (največ 159) in 376 tisoč oglišč (največ 440), v mejah `tests/golden/perf.json`; peti krog 139 (158) in 367 (436).
+
+VISOKA, kamera za avtom, 1280×720, prej → potem (obe različici izmerjeni z isto skripto; parkirišči sta v mreži melišča, zato se ta riše z več mest):
+
+| m | klici | tisoč oglišč |
+|---|---|---|
+| 20 | 207 → 207 | 1005 → 1005 |
+| 80 | 207 → 208 | 1193 → 1204 |
+| 200 | 189 → 190 | 1116 → 1127 |
+| 520 | 155 → 156 | 789 → 800 |
+| 600 | 151 → 152 | 741 → 752 |
+| 1000 | 166 → 167 | 950 → 963 |
+| 1230 | 180 → 181 | 1073 → 1084 |
+| 1350 | 246 → 247 | 1533 → 1544 |
+| 1480 | 184 → 185 | 1401 → 1410 |
+| 1650 | 202 → 203 | 1566 → 1577 |
+| 1850 | 225 → 226 | 1858 → 1870 |
+| 2130 | 160 → 161 | 1190 → 1201 |
+| 2300 | 207 → 208 | 1679 → 1691 |
+| 2540 | 192 → 192 | 1430 → 1439 |
+| 2620 | 197 → 197 | 1381 → 1388 |
+| 2800 | 207 → 208 | 1428 → 1436 |
+| 3060 | 222 → 222 | 1680 → 1680 |
+| 3160 | 220 → 220 | 1593 → 1593 |
+| 3300 | 213 → 213 | 1610 → 1610 |
+| 3600 | 225 → 225 | 1690 → 1690 |
+| 4000 | 219 → 219 | 1690 → 1690 |
+| 4140 | 207 → 207 | 1668 → 1668 |
+
+Golden za `trebevic` je po združitvi treba osvežiti (`golden.yml`).
+
+## Videz, sedmi krog (27. 12., K784)
+
+`js/tracks/trebevic.js` (samo barve in konci stranskih cest), `js/world-trebevic-obcestje.js`; potek, širine, višine, meja vožnje, bela ograja in živali (88) so enaki.
+
+| Mesto | Razlika od resničnega kraja | Popravek | Vir | Približek |
+|---|---|---|---|---|
+| 1000 m in druge ruševine | Nazobčan pas brez odprtin | Stene s stebri, odprtinami za okna in vrata, stopničasto zlomljen vrh, opeka pod odpadlim ometom, temnejše ruševje | Obrisi `building=ruins` (OpenStreetMap) | Odprtine, višine, opeka in barve; gradiva v zemljevidu ni |
+| 2300 m, startni hiši | Temni pravokotniki namesto oken | Iste stene s pravimi odprtinami | Obrisa stavb | Kot zgoraj |
+| 1500 in 2000 m, konca bob steze | Gladko odrezan žleb | Stena se zadnjih ~7 m neenakomerno zniža v tla, dno se pogrezne, ob koncu pet odlomljenih kosov; ob stiku z drugim delom ali hišo ostane raven | Konci odsekov v zemljevidu | Dolžina in oblika konca |
+| 2500 m, bob steza | Šahovnica zelenih in sivih plošč | En beton z vlažnim, mahovnatim vznožjem, spranim vrhom in dolgimi lisami mahu | – | Lise in barve |
+| 525, 2846 in 3062 m, stranske ceste | Odrezan konec ceste, pri 3062 m s temno ploščo | Cesta se izteče v tla, ker se v zemljevidu nadaljuje; pri 1492 m (parkirišče) in 2612 m (konec poti) ostane konec | w460911303, w33883733, w305847666, w419650396, w1090833567, prebrano 27. 12. 2026 | Dolžina prehoda |
+| 2612 m | Cesta se je komaj ločila od trave | Svetlejši makadam z bolj zeleno sredino | `highway=service`, brez `surface` | Podlaga in odtenek |
+| 100 m, začetek ulice | Siva lisa z ostrim začetkom | Temnejša in daljši prehod v travo | w1038805943 | Dolžina prehoda |
+
+Primerjave z odprtimi fotografijami ni bilo (Wikimedia Commons iz okolja seje ni dosegljiv).
+
+**Ostane**: 1100 m gladka rjava brežina desno, 2800 m lisa parkirišča, 525 m trd stik asfalta in zemlje. V skupnih datotekah: tanke črte v travi ob robu bankine (200, 1000, 2000, 2400, 2500, 2800, 3120, 3500, 3900 m; `js/world-prelaz.js`), oster rob na priključkih (`js/world-cesta.js`), hiše brez vrat in podzidka (`js/world-stavbe.js`). Posekani pas w1047816466 in sredinska črta čakata na uporabnika.
+
+Oglišča: poznejši predmeti ob cesti 19.320 (meja 20.000, prej 19.885), starejši 24.406 (meja 45.000, prej 27.875); novega klica risanja ni.
+
+NIZKA, 844×390, stoječ avto brez tekmecev, mediana 25 slik, različici izmenično na istem računalniku (programski WebGL), prej → potem:
+
+| m | ms | klici | tisoč oglišč |
+|---|---|---|---|
+| 1000 | 39,3 → 39,8 | 30 → 31 | 126,3 → 131,4 |
+| 2000 | 35,9 → 36,2 | 35 → 35 | 134,5 → 134,9 |
+| 2300 | 48,0 → 44,8 | 34 → 33 | 152,3 → 147,1 |
+| 3062 | 42,8 → 43,4 | 30 → 32 | 140,6 → 141,1 |
+
+VISOKA, 1280×720, po ena slika na mestu, tekmeci ostanejo na štartu (zato teh števil ne primerjaj s tabelo šestega kroga); razlika ±1–2 klica je tudi v zaporednih slikah iste različice:
+
+| m | klici | tisoč oglišč |
+|---|---|---|
+| 20 | 199 → 200 | 1001 → 1003 |
+| 200 | 106 → 108 | 730 → 746 |
+| 520 | 90 → 91 | 518 → 520 |
+| 1000 | 62 → 63 | 341 → 342 |
+| 1480 | 72 → 73 | 451 → 453 |
+| 2000 | 49 → 50 | 301 → 308 |
+| 2300 | 47 → 47 | 283 → 283 |
+| 2540 | 45 → 44 | 297 → 293 |
+| 2800 | 46 → 46 | 295 → 295 |
+| 3062 | 53 → 54 | 340 → 345 |
+
+Golden za `trebevic` je po združitvi treba osvežiti (`golden.yml`); `browser/world.test.mjs` do takrat pri tej progi pade tudi brez tega kroga.
