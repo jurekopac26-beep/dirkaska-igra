@@ -144,3 +144,15 @@ Pred tem, proti `main` 593f2a6db (28. 12., mediana izmeničnih zagonov, 844×390
 | 1950 m | 0,93 / 0,93 | 0,88 / 0,88 | 1,01 / 1,01 | 117,3 → 118,8 |
 
 Na telefonu ni merjeno.
+
+**Hitrost pri 460 m na NIZKI (28. 12. 2026)**: glavni vzrok niso bili klici risanja, ampak oglišča tal, skale in vasi, ki jih teren zakriva. `hideBehind` v `js/world-ghoufi.js` ne riše tega, kar je v celoti za tlemi (celice 2,5 m, previdna ocena), in ne meče senc, ki v celoti padejo za tla; kosi ob cesti so krajši (skala 32 m, vas 30 m, kamni in rob 65 m). Klicev je zato več (460 m: `main` 66, prej 98, zdaj 120), oglišč manj (395, 389 in 302 tisoč). Videz ostane isti. Razmerje proti `main` a6d1e46, mediana izmeničnih parov (460 m 44, drugje 16), Normalno + cenejše sence:
+
+| mesto | NIZKA suho / dež | SREDNJA suho / dež | VISOKA suho / dež |
+|---|---|---|---|
+| 460 m, sam | 1,07 / 1,05 | 1,00 / 1,00 | 0,99 / 0,98 |
+| 460 m, gneča | 1,05 / 1,06 | 1,00 / 0,96 | 0,97 / 0,98 |
+| 660 m | 1,00 / 0,98 | 0,91 / 0,94 | 0,98 / 0,95 |
+| 1560 m | 1,04 / 1,02 | 0,92 / 0,90 | 0,87 / 0,94 |
+| 2600 m | 1,11 / 1,06 | 0,98 / 1,00 | 0,96 / 0,99 |
+
+Šum je 3–5 %. Pri 2600 m na NIZKI je bilo razmerje pred popravkom enako (44 parov: suho prej 1,14, zdaj 1,13; dež prej 1,08, zdaj 1,03). Na telefonu ni merjeno.
