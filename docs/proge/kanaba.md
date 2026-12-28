@@ -336,3 +336,5 @@ Meritve proti `main` 88f0078 (`main` → krog 5 v ms, izmenično, riše samo ena
 | 4900 m | 108 → 86 ×0,79 | 102 → 81 ×0,79 | 124 → 101 ×0,82 | 122 → 95 ×0,78 | 137 → 117 ×0,85 | 130 → 109 ×0,83 | 164 → 132 ×0,81 | 167 → 137 ×0,82 |
 
 Najbližja kamera, VISOKA (9 krogov): 2280 m suho ×1,01, dež ×1,04; 3300 m suho ×0,99, dež ×0,98. V 2000 × 960 (5 krogov): 2280 m ×1,09 in ×1,10, 3300 m ×1,07 in ×1,03. Oddaja: #2406.
+
+**Po združitvi z `main` d7b2d5e (28. 12.):** skupni prehod ceste v tla (`js/world-prehod.js`) je na tej progi izklopljen (`prehod: 0`): na VISOKI je ob belih črtah risal temno zelen pas čez rdečo zemljo roba, ki jo proga riše sama. Na NIZKI prehoda ni bilo že prej. Hitrost proti `main` d7b2d5e (640 × 360, kamera 1,4, suho, polne sence, 44 parov; mediana parov): NIZKA 1700 m ×1,02, 2100 m ×1,04, 2300 m ×1,02; VISOKA 3300 m ×0,82. Slike: veja `slike/kanaba-2712`, `k1079/`.
