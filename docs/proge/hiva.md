@@ -188,3 +188,48 @@ Na 48 mestih okoli kroga je klicev povprečno 188 (prej 181), največ 259 (prej 
 | 2700 m | 54,9 → 56,8 (+3,5 %) | 57,8 → 58,8 (+1,7 %) | 76,5 → 76,9 (+0,5 %) | 121 → 146 |
 
 **Testi:** povezani 27/27, `tests/hiva.test.js` 10/10, `perf` pri Hivi zelen (največ 205 klicev, 477 tisoč oglišč). `world` je rdeč samo zaradi odtisa sveta (posodobi ga `golden.yml`).
+
+### Krog 6: druga primerjava z resničnostjo (28. 12. 2026)
+
+| V resnici | V igri do zdaj | Popravek |
+|---|---|---|
+| Tamariska: rdečkasta stebla, pernato modrozeleno listje, drobni rožnati cvetovi, ohlapna rast | okrogel zelen grm z listi | tanke vejice z rdečkastim dnom, modrozelene, vsaka četrta z rožnato konico |
+| Na poljih Horezma rasteta tudi kamelji trn in tamariska | enaka zelena kepa | kamelji trn iz drobnih vejic (oblika in barva **približek**) |
+| Topol je ozek steber | razcefran obris | gladek steber (**približek**) |
+| Mokra ilovica je temnejša, razpoke se v njej zaprejo | razpoke v dežju vidnejše kot na soncu, zidovi in hiše svetlejši od tal | tla do 17 % temnejša in brez razpok, zidovi in hiše 14 % temnejši in brez odboja sonca od tal (**približek**) |
+
+**Še drugače iz kamere za avtom:** okrogle krošnje so osvetljene kot eno telo, murve in bresti manj rumeni. Senca murve, bresta in oljčice zunaj ceste pride iz preprostega okroglega telesa s 24 ploskvami; na NIZKI je bila prej kvadratna, tudi na `main`.
+
+**Viri** (brani samo povzetki v iskalniku, strani niso bile odprte): tamariska: plants.ces.ncsu.edu, en.wikipedia.org (Tamarix ramosissima), gardenia.net; rastline horezmskih polj: magistrska naloga A. Hamidova (sapientia.ualg.pt) in opis ramsarskega mokrišča UZ1108. **Fotografij ni bilo mogoče primerjati**, ker omrežje seje zavrne Wikimedia Commons in Openverse.
+
+**Ni potrjeno, zato ni narisano:** plinske cevi nad ulicami, pobeljena debla, obglavljene murve, jarki ob cesti (lega ni znana), ajvani na posameznih hišah, grobovi na pobočju. Minaret v zunanjem mestu (27 m levo od ceste pri 1951 m) je v OSM brez višine.
+
+**Izvedba:** samo `js/world-hiva.js`; druga tekstura tal za dež, zamenjana pri polovični moči dežja. Potek, širine, višine, fizika in skupne datoteke so nespremenjeni.
+
+**Čas sličice, `main` (35b6786d4) → zdaj** (stoječ avto brez drugih avtov, kamera za avtom, 480 × 270, sence, programsko risanje, izmenični zagoni, vedno riše samo ena stran, mediana 13 krogov, kjer je bilo zdaj več kot 5 % počasneje, pa 39; na telefonu ni merjeno):
+
+| Suho | NIZKA, ms | SREDNJA, ms | VISOKA, ms | Klici na VISOKI |
+|---|---|---|---|---|
+| 0 m | 57,2 → 57,9 (+1,2 %) | 61,2 → 61,0 (−0,3 %) | 79,1 → 82,0 (+3,7 %) | 143 → 176 |
+| 330 m | 54,5 → 54,3 (−0,4 %) | 54,6 → 55,3 (+1,3 %) | 76,1 → 79,9 (+5,0 %) | 119 → 162 |
+| 900 m | 53,4 → 52,2 (−2,2 %) | 56,9 → 54,9 (−3,5 %) | 76,6 → 78,1 (+2,0 %) | 123 → 156 |
+| 1240 m | 50,9 → 49,6 (−2,6 %) | 55,4 → 53,3 (−3,8 %) | 74,2 → 76,8 (+3,5 %) | 123 → 138 |
+| 1500 m | 52,1 → 48,7 (−6,5 %) | 55,9 → 51,8 (−7,3 %) | 75,2 → 75,2 (+0,0 %) | 134 → 143 |
+| 1950 m | 55,4 → 49,8 (−10,1 %) | 61,8 → 54,5 (−11,8 %) | 80,6 → 75,5 (−6,3 %) | 138 → 157 |
+| 2100 m | 50,0 → 47,9 (−4,2 %) | 53,9 → 50,6 (−6,1 %) | 71,8 → 72,5 (+1,0 %) | 115 → 137 |
+| 2400 m | 53,2 → 54,3 (+2,1 %) | 58,6 → 58,1 (−0,9 %) | 77,9 → 80,0 (+2,7 %) | 136 → 181 |
+| 2700 m | 53,4 → 55,3 (+3,6 %) | 57,1 → 59,1 (+3,5 %) | 77,0 → 76,8 (−0,3 %) | 118 → 141 |
+
+| Dež | NIZKA, ms | SREDNJA, ms | VISOKA, ms | Klici na VISOKI |
+|---|---|---|---|---|
+| 0 m | 57,3 → 59,5 (+3,8 %) | 59,3 → 59,1 (−0,3 %) | 82,4 → 84,0 (+1,9 %) | 138 → 172 |
+| 330 m | 55,8 → 55,5 (−0,5 %) | 56,0 → 57,5 (+2,7 %) | 77,5 → 79,8 (+3,0 %) | 118 → 161 |
+| 900 m | 53,3 → 51,5 (−3,4 %) | 52,7 → 52,4 (−0,6 %) | 78,8 → 77,5 (−1,6 %) | 112 → 141 |
+| 1240 m | 53,8 → 52,2 (−3,0 %) | 54,4 → 52,5 (−3,5 %) | 76,2 → 78,7 (+3,3 %) | 125 → 141 |
+| 1500 m | 54,9 → 51,6 (−6,0 %) | 55,5 → 53,3 (−4,0 %) | 74,8 → 74,7 (−0,1 %) | 124 → 135 |
+| 1950 m | 58,0 → 51,4 (−11,4 %) | 62,0 → 54,5 (−12,1 %) | 84,8 → 76,8 (−9,4 %) | 133 → 149 |
+| 2100 m | 51,4 → 49,6 (−3,5 %) | 54,5 → 52,0 (−4,6 %) | 74,0 → 74,7 (+0,9 %) | 118 → 140 |
+| 2400 m | 52,0 → 52,9 (+1,7 %) | 60,2 → 58,2 (−3,3 %) | 80,5 → 80,9 (+0,5 %) | 126 → 166 |
+| 2700 m | 54,7 → 56,7 (+3,7 %) | 58,4 → 59,8 (+2,4 %) | 82,1 → 83,2 (+1,3 %) | 121 → 144 |
+
+**Testi:** povezani 27/27, `tests/hiva.test.js` 10/10, `perf` pri Hivi zelen (največ 205 klicev, 495 tisoč oglišč). `world` je rdeč samo zaradi odtisa sveta (posodobi ga `golden.yml`).
