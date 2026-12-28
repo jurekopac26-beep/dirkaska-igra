@@ -110,3 +110,30 @@ Odpravljene so točke »Še odprto« iz drugega kroga. Novih virov ni (Commons j
 | 3606 m | 111,7 ms, 53 klicev, 260 tisoč | 113,2 ms, 53 klicev, 260 tisoč |
 
 Razlika pri 2350 m je šum meritve, ne pohitritev. Potek, širina, višine in ograje (`br`, `bl`) so nespremenjeni.
+
+### Četrti krog (28. 12. 2026): značaj kraja (oblaki, potoka)
+
+Snega na tej višini (progo obdajajo grebeni do približno 1300 m, 6,85° severno) ni, zato je značaj kraja oblak v soteski in voda. Commons je bil zaprt, novih fotografij ni.
+
+| Kaj | V tretjem krogu | Zdaj | Podlaga |
+|---|---|---|---|
+| Oblak v soteski pod cesto | tanka enakomerna meglica | mehke plasti oblaka, vmes se vidijo pobočja | vodniki: dopoldne se v sotesko Ella Gap nabere oblak ([Ella Gap](https://lakpura.com/pages/ella-gap)); severovzhodni monsun oktober–januar ([Ella](https://en.wikipedia.org/wiki/Ella,_Sri_Lanka)); količina in višina (krpe 590–900 m, grebeni 1020–1330 m) sta **ocena** |
+| Daljna pobočja | drobne pike | skupine grmov in krošenj | **ocena** po F1, F2 |
+| Potoka pri mostovih (1328, 2692 m) | gladek temen trak | bela, razpenjena voda neenakomerne širine | bela pena slapa Kital Ella (F1, F2); širina in količina pene sta **ocena** |
+| Struga | brez skal | zaobljene gnajsove skale ob vodi (2449) | velikost in število sta **ocena** |
+
+**Hitrost na NIZKI proti `main` (ace6046)** (640×360, stoječ avto, programsko risanje, izmenično `main` in ta veja, mediana; klici in oglišča vseh prehodov):
+
+| Mesto | krogov | `main` | Zdaj | Razlika |
+|---|---|---|---|---|
+| 60 m | 8 | 360,2 ms, 161 klicev, 472 tisoč | 357,3 ms, 164 klicev, 447 tisoč | −1 % |
+| 1230 m | 14 | 144,2 ms | 142,9 ms | −1 % |
+| 1250 m | 14 | 133,0 ms, 72 klicev, 303 tisoč | 131,9 ms, 62 klicev, 241 tisoč | −1 % |
+| 1270 m | 14 | 111,9 ms | 109,9 ms | −2 % |
+| 1310 m | 14 | 109,5 ms, 64 klicev, 272 tisoč | 110,7 ms, 54 klicev, 205 tisoč | +1 % |
+| 2675 m | 8 | 105,1 ms, 44 klicev, 258 tisoč | 105,7 ms, 49 klicev, 217 tisoč | +1 % |
+| 3420 m | 8 | 126,2 ms, 55 klicev, 349 tisoč | 129,2 ms, 57 klicev, 307 tisoč | +2 % |
+
+V dveh krajših meritvah (8 krogov) je posamezna točka odstopala: 1310 m +20 % (163,7 → 197,1 ms), 1250 m +36 % (148,7 → 202,8 ms). Pri ponovitvi se odstopanje ni ponovilo na isti točki, v daljši meritvi (14 krogov) ga ni; velja za motnjo stroja.
+
+Potek, širina, višine in ograje so nespremenjeni.

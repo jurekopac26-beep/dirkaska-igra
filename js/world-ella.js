@@ -255,19 +255,29 @@
   // (the far hills, irFar: a node there is hundreds of metres from the next, so the woods' crowns with the dark between them, the woods' hard edges and the
   // grass with its single bushes come from the same patterns, by the place on the map: aFx, for the nodes themselves move with the camera)
   function eFarMat(mesh) {
-    const p = mesh.geometry.attributes.position, a = new Float32Array(p.count * 2), m = mesh.material, pre = m.onBeforeCompile, tk = { value: eKrpTex() };
-    for (let k = 0; k < p.count; k++) { a[2 * k] = p.getX(k); a[2 * k + 1] = p.getZ(k); }
-    mesh.geometry.setAttribute('aFx', new THREE.BufferAttribute(a, 2));
+    const p = mesh.geometry.attributes.position, a = new Float32Array(p.count * 3), H0 = API.T.def.dem.base, m = mesh.material, pre = m.onBeforeCompile, tk = { value: eKrpTex() };
+    for (let k = 0; k < p.count; k++) { a[3 * k] = p.getX(k); a[3 * k + 1] = p.getZ(k); a[3 * k + 2] = p.getY(k) + H0; }   // (the place on the map and the height above the sea)
+    mesh.geometry.setAttribute('aFx', new THREE.BufferAttribute(a, 3));
     m.onBeforeCompile = (sh, r) => {
       pre.call(m, sh, r); sh.uniforms.eKrp = tk;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aFx;\nvarying vec2 vFx;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFx = aFx;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D eKrp;\nvarying vec2 vFx;').replace('#include <color_fragment>', [
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aFx;\nvarying vec2 vFx;\nvarying float vFh;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFx = aFx.xy;\nvFh = aFx.z;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D eKrp;\nvarying vec2 vFx;\nvarying float vFh;').replace('#include <color_fragment>', [
         '#include <color_fragment>',
-        '  vec4 efA = texture2D( eKrp, vFx / 420.0 ), efB = texture2D( eKrp, vFx.yx / 1700.0 + 0.3 ), efC = texture2D( eKrp, vFx / 150.0 + 0.6 ), efD = texture2D( eKrp, vFx.yx / 61.0 + 0.2 );',
+        '  vec4 efA = texture2D( eKrp, vFx / 420.0 ), efB = texture2D( eKrp, vFx.yx / 1700.0 + 0.3 ), efC = texture2D( eKrp, vFx / 210.0 + 0.6 ), efD = texture2D( eKrp, vFx.yx / 170.0 + 0.2 );',
         '  float efW = smoothstep( 0.4, 0.6, ( 0.365 - vColor.g ) / 0.115 + ( efB.a - 0.5 ) * 1.3 + ( efA.r - 0.5 ) * 0.7 ) * smoothstep( 0.42, 0.36, vColor.g );',   // (woods, with an edge)
-        '  float efH = smoothstep( 0.57, 0.68, efC.a * 0.42 + efD.a * 0.58 + ( efB.r - 0.5 ) * 0.34 + ( efA.a - 0.5 ) * 0.3 );',   // (the bushes: single ones, clumps and thickets by the lie of the land, none alike)
+        '  float efH = smoothstep( 0.42, 0.8, efC.a * 0.5 + efD.a * 0.5 + ( efB.r - 0.5 ) * 0.34 + ( efA.a - 0.5 ) * 0.3 );',   // (the bushes: single ones, clumps and thickets by the lie of the land, none alike)
         '  float efG = mix( ( 0.74 + efC.a * 0.26 + efD.a * 0.28 ) * ( 1.0 - 0.42 * efH ), 1.0, smoothstep( 0.5, 0.65, vColor.g ) );',   // (grass and its bushes; the cloud lying in the valley stays white)
-        '  diffuseColor.rgb = diffuse * mix( vColor.rgb * efG, vec3( 0.19, 0.245, 0.125 ) * ( 0.3 + efA.a * 1.4 ) * ( 0.55 + efC.a * 0.45 + efD.a * 0.45 ), efW );'].join('\n'));
+        '  diffuseColor.rgb = diffuse * mix( vColor.rgb * efG, vec3( 0.19, 0.245, 0.125 ) * ( 0.22 + efA.a * 1.1 + efC.a * 0.4 ) * ( 0.3 + efC.a * 0.6 + efD.a * 0.85 ), efW );',
+        // the cloud in the valley (js/world-dolina-bt.js, MIST: an even sheet, told by its blue): banks of it with lit tops and grey hollows, a ragged edge up the
+        // slopes and gaps down to the dark woods below, instead of one blank face
+        '  float ecC = smoothstep( 0.42, 0.8, vColor.b );',
+        '  vec2 ecP = vFx + ( efB.r - 0.5 ) * vec2( 90.0, -70.0 );',   // (bent, so that the pattern does not repeat in rows)
+        '  float ecA = texture2D( eKrp, ecP / 1500.0 + 0.15 ).r, ecB = texture2D( eKrp, ecP.yx / 610.0 + 0.4 ).r, ecS = texture2D( eKrp, ( ecP.yx + vec2( 22.0, 34.0 ) ) / 610.0 + 0.4 ).r;',
+        '  float ecN = ecA * 0.45 + ecB * 0.35 + efA.r * 0.2, ecE = max( ecC * 0.6 - 0.02, max( mix( 0.12, -0.75, smoothstep( 590.0, 900.0, vFh ) ), mix( -0.75, 0.02, smoothstep( 1020.0, 1330.0, vFh ) ) ) );',   // (shreds of it cling to the slopes above the sheet, ever fewer up to 900 m, and to the highest ridges)
+        '  float ecD = 0.9 * smoothstep( -0.12, 0.62, ecE + ( ecN - 0.5 ) * 1.5 );',
+        '  float ecL = clamp( 0.5 + ( ecB - ecS ) * 0.9 + ( ecN - 0.5 ) * 0.9, 0.0, 1.0 );',
+        '  vec3 ecG = vec3( 0.2, 0.26, 0.15 ) * ( 0.45 + efA.a * 0.7 + efC.a * 0.45 );',
+        '  diffuseColor.rgb = mix( mix( diffuseColor.rgb, ecG, smoothstep( 0.0, 0.45, ecC ) ), mix( vec3( 0.56, 0.635, 0.65 ), vec3( 0.93, 0.945, 0.935 ), ecL ), ecD );'].join('\n')).replace('uHz, vHz )', 'uHz, pow( vHz, 1.9 ) )');   // (a little less of the haze, so that the banks and the ridges behind stand out; still all of it where the near world ends)
     };
     m.customProgramCacheKey = () => 'ellaDalj';
   }
@@ -732,13 +742,19 @@
       }
       for (const b of P.gul) {   // under each bridge: the water across the gully's floor (only where the floor is level across: not up its banks)
         const hw = Math.max(1.2, b.bw * 0.32); let prev = null;
-        for (let u = -34; u <= 34; u += 4) { const x = b.x + b.nx * u, z = b.z + b.nz * u, y = caGround(x, z) + 0.1;
+        for (let u = -34, q = 0; u <= 34; u += 2, q++) { const x = b.x + b.nx * u, z = b.z + b.nz * u, y = caGround(x, z) + 0.1;
           const flat = Math.abs(caGround(x + b.tx * hw, z + b.tz * hw) - caGround(x - b.tx * hw, z - b.tz * hw)) < 0.6;
-          if (prev && prev[3] && flat && Math.abs(y - prev[2]) < 2.4) rib(wg.get(x, z), prev[0], prev[1], x, z, prev[2], y, hw, (u + 30) / 2, (u + 34) / 2, Math.min(0.45, Math.abs(y - prev[2]) / 4 / 0.25));
+          if (prev && prev[3] && flat && Math.abs(y - prev[2]) < 1.2) {   // (over the gneiss in one white, broken fall, its width uneven: an estimate)
+            const W = (q) => hw * (0.52 + 0.13 * Math.sin(q * 1.9) + 0.08 * Math.sin(q * 3.7 + 1)), V = (c, y, w) => [c[0] + b.tx * w, y, c[1] + b.tz * w], g = wg.get(x, z), c0 = [prev[0], prev[1]], c1 = [x, z], w0 = W(q - 1), w1 = W(q), d0 = (u - 2) * 0.35, d1 = u * 0.35;
+            g.quadUp(V(c0, prev[2], -w0), V(c0, prev[2], 0), V(c1, y, 0), V(c1, y, -w1), [cShal, cDeep, cDeep, cShal], [[12, d0], [12.5, d0], [12.5, d1], [12, d1]]);
+            g.quadUp(V(c0, prev[2], 0), V(c0, prev[2], w0), V(c1, y, w1), V(c1, y, 0), [cDeep, cShal, cShal, cDeep], [[12.5, d0], [13, d0], [13, d1], [12.5, d1]]); nWater++; }
           prev = [x, z, y, flat]; }
         exclPush(b.x, b.z, b.half + 4);
       }
-      out.dyn.brook = { uT: { value: 0 } }; wg.addTo(root, brookMat(out.dyn.brook), false, true);
+      out.dyn.brook = { uT: { value: 0 } }; const bM = brookMat(out.dyn.brook), pB = bM.onBeforeCompile;   // (the shared brook's water, but its foam in long soft strands and the water between them dark over the rock)
+      bM.onBeforeCompile = (sh, r) => { pB.call(bM, sh, r); sh.fragmentShader = sh.fragmentShader.replace('smoothstep(0.3, 0.8, st) * smoothstep(0.42, 0.7, n2)', 'smoothstep(0.2, 0.7, st) * smoothstep(0.22, 0.86, n2 * 0.6 + n1 * 0.4 + (bn(vec2(u * 11.0, fl * 0.9)) - 0.5) * 0.45)').replace('+ vec3(0.9, 0.85, 0.75) * rip * 0.12', '+ vec3(0.9, 0.85, 0.75) * rip * 0.04'); };
+      bM.customProgramCacheKey = () => 'ellaPotok';
+      wg.addTo(root, bM, false, true);
       if (P.gul.length) out.marks.bridge = [P.gul[0].x, P.gul[0].z];
     }
 
@@ -1492,7 +1508,7 @@
     /* ---- the stones: weathered grey-brown gneiss (docs/proge/ella-dodelava.md): rounded blocks at the foot of the cuts and in the forest, outcrops in
        ledges where the slope is steep; in the ground's own mesh (bGrd), their feet stained by the red soil. The seed is one that leaves the
        animals' glades free (js/world-zivali.js: none where a rock stands), as many animals as before the rocks ---- */
-    let nRock = 0, rockAir = -9;   // (rockAir: the most air under a rock's foot, m; tests/ella.test.js)
+    let nRock = 0, nBalv = 0, rockAir = -9;   // (rockAir: the most air under a rock's foot, m; tests/ella.test.js)
     {
       const RW = rng(5854), gns = [[0.55, 0.51, 0.41], [0.6, 0.55, 0.43], [0.46, 0.42, 0.34], [0.53, 0.47, 0.38]], soil = [0.38, 0.28, 0.2];
       const col0 = () => vary(gns[Math.floor(RW() * gns.length)], RW, 0.08);
@@ -1531,6 +1547,23 @@
           eRock(bGrd.get(x1, z1), x1, bkGround(x1, z1) - r0 * 0.15, z1, r0 * (1 + 0.5 * RW()), r0 * (0.95 + 0.4 * RW()), r0 * (0.75 + 0.3 * RW()), rot + (RW() - 0.5) * 0.5, vary(c, RW, 0.05), GREBEN, 10, 0.16); } }
     }
 
+    /* ---- the streams' boulders: water-worn gneiss, rounded, darker and wet at the foot, along both edges of the water and in it (sizes and number: an estimate) ---- */
+    {
+      const RV = rng(6127), g0 = [0.47, 0.45, 0.4], n = 7, PR = [[-0.35, 1.02], [0.2, 1], [0.62, 0.66]];
+      const kamen = (x, z, r) => { const q = vrNear(x, z); if (q.i >= 0 && q.dd < r + 1.6) return; if (q.i >= 0 && q.dd < r * 1.4 + 6.4 && inGul(x, z, 14)) return; if (bankAt(x, z).face) return;
+        const y = bkGround(x, z), rot = RV() * TAU, rx = r * (0.85 + 0.4 * RV()), rz = r * (0.75 + 0.35 * RV()), h = r * (0.65 + 0.3 * RV()), c = mul(g0, 0.85 + 0.35 * RV()), cr = Math.cos(rot), sr = Math.sin(rot), inn = [x, y - r, z], g = bGrd.get(x, z);
+        const R3 = PR.map(([v, w], j) => Array.from({ length: n }, (_, i) => { const a = i / n * TAU, k = w * (0.88 + 0.22 * RV()), u = Math.cos(a) * rx * k, t = Math.sin(a) * rz * k, px = x + u * cr - t * sr, pz = z + u * sr + t * cr; return [px, j ? y + h * v : Math.min(y + h * v, bkGround(px, pz) - 0.15), pz]; }));
+        const N3 = R3.map((o, j) => o.map((p) => { const l = Math.hypot(p[0] - x, p[2] - z) || 1, e = [0.25, 0.45, 1.3][j], m = Math.hypot(1, e); return [(p[0] - x) / l / m, e / m, (p[2] - z) / l / m]; })), C = [mul(c, 0.42), mul(c, 0.72), c], top = [x, y + h, z];
+        for (let i = 0; i < n; i++) { const e = (i + 1) % n, t = (i, v) => [i / 3 + rot, v * r / 2];
+          for (let j = 0; j < 2; j++) g.quadON(R3[j][i], R3[j][e], R3[j + 1][e], R3[j + 1][i], N3[j][i], N3[j][e], N3[j + 1][e], N3[j + 1][i], inn, C[j], C[j], C[j + 1], C[j + 1], [t(i, j), t(i + 1, j), t(i + 1, j + 1), t(i, j + 1)]);
+          g.triON(R3[2][i], R3[2][e], top, N3[2][i], N3[2][e], [0, 1, 0], inn, C[2], C[2], mul(c, 1.08), t(i, 2), t(i + 1, 2), t(i + 0.5, 3)); }
+        nBalv++; };
+      for (const b of P.gul) { const hw = Math.max(1.2, b.bw * 0.32); for (let u = -33; u <= 33; u += 1.1) for (const sd of [-1, 1, 0]) { if (RV() > (sd ? 0.8 : 0.22)) continue; const v = sd ? sd * hw * (0.5 + 0.55 * RV()) : (RV() - 0.5) * hw; kamen(b.x + b.nx * u + b.tx * v, b.z + b.nz * u + b.tz * v, 0.32 + 0.95 * RV() * RV()); } }
+      if (ST) for (let k = 0; k < ST.n - 1; k++) { if (ST.e[k] || vrDist(ST.x[k], ST.z[k]) > LOD.cap(90)) continue; const dx = ST.x[k + 1] - ST.x[k], dz = ST.z[k + 1] - ST.z[k], l = Math.hypot(dx, dz) || 1; if (caGround(ST.x[k], ST.z[k]) > ST.lv[k] + 1.2) continue;
+        let near = false; for (const b of P.gul) if (Math.hypot(ST.x[k] - b.x, ST.z[k] - b.z) < 36) near = true; if (near) continue;
+        for (let u = 0; u < l; u += 2.2) for (const sd of [-1, 1]) if (RV() < 0.55) { const v = sd * (0.55 + 0.7 * RV()); kamen(ST.x[k] + dx / l * u - dz / l * v, ST.z[k] + dz / l * u + dx / l * v, 0.22 + 0.55 * RV() * RV()); } }
+    }
+
     /* ---- the view beyond the corridor (def.farDem: the hills round the valley, the plains far below to the south-east; irFar, World.update moves it with the camera); finish the meshes ---- */
     const FAR = API.irFar ? API.irFar(eFarCol) : null; if (FAR) { eFarMat(FAR.mesh); FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR;
       let don = false; FAR.upd = (F, cam) => { API.irFarUpdate(F, cam); if (don || !cam) return; const v = root.children.find((o) => o.name === 'dolina'); if (v) { don = true; eFarMat(v); } }; }   // (hidden until the first World.update)
@@ -1550,7 +1583,7 @@
     if (!(LOD.tier > 0)) { const SQ = 200, c = new THREE.Vector3(); scene.traverse((m) => { if (!m.isMesh || m.isInstancedMesh || (m.name && m.name !== 'ella-breg') || Object.keys(m.userData).length) return; if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
       c.copy(m.geometry.boundingSphere.center).applyMatrix4(m.matrix); m.name += ' ' + Math.floor(c.x / SQ) + ',' + Math.floor(c.z / SQ); }); }
     out.stats = { trees: nTrees - nOver, shrubs: nShrubs, tea: nTea, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), walls: nWall, water: nWater,
-      culverts: culv.length, bridges: P.gul.length, stops: nStops, stalls: nStalls, crops: nCrop, views: views.length, parks: parks.length, lanes: nLane, steps: nStep, footbridges: nFoot, zebras: nCross, banks: Math.round(nBank[0] + nBank[1]), tufts: nBil[0], ferns: nBil[1], rocks: nRock, rockAir, growth: nPod, far: !!FAR };   // (read by the tests)
+      culverts: culv.length, bridges: P.gul.length, stops: nStops, stalls: nStalls, crops: nCrop, views: views.length, parks: parks.length, lanes: nLane, steps: nStep, footbridges: nFoot, zebras: nCross, banks: Math.round(nBank[0] + nBank[1]), tufts: nBil[0], ferns: nBil[1], rocks: nRock, boulders: nBalv, rockAir, growth: nPod, far: !!FAR };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nStb });
     return out;
   }
