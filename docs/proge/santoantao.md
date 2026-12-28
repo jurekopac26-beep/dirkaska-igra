@@ -128,22 +128,24 @@ Osnova je krog 4 (`c629c2248`). Spremenjen je samo `js/world-santoantao.js`; pod
 - **Tlakovci**: tri vrste bazalta (gost modrikasto siv, preperel rjavkast, malo rdečkaste žlindre z luknjicami), vrh vsakega kamna je iz dveh ploskev. Prej so bili skoraj enobarvni.
 - **Podporni zidovi in zidci**: kamni imajo nagnjene ploskve, svetlo sive in oker zaplate lišajev; pobeljeni zidci imajo sledi umazanije. Zidovi v senci so podnevi sivo rjavi, prej turkizni (dodana je topla svetloba, odbita od tal; v dežju je ni).
 - **Skale**: temne sledi vode in svetli lišaji na navpičnih ploskvah; na višjih kakovostih še drobno zrno do 45 m od kamere.
-- **Hitrost, VISOKA**: polni izris tal sega do 25 m od kamere, do 36 m preide v preprostejšega; slike se berejo samo tam, kjer imajo delež. Tla se narišejo za cesto, rastje in robovi za tlemi, daljna pobočja zadnja, zato zakriti deli skoraj nič ne stanejo. V dežju in megli so daljna pobočja (vsaj 80 % jih je v meglici) izrisana preprosteje. Cena: pobočja nad ~30 m od kamere imajo manj oranžnih zaplat gole zemlje (najbolj pri 3640 m).
+- **Naravni rob ob cesti**: kjer ograje ni, jarka ob cesti ni več (`API.sled` z `main`); bankina se tam z neravno mejo prelije v pobočje.
+- **Hitrost, SREDNJA in VISOKA**: podnevi sega polni izris tal do 25 m od kamere, do 36 m preide v preprostejšega. V dežju preide že pri 12 m, od 70 do 85 m ostanejo samo še toni; tudi bankina (od 18 m) in listje sta tam preprostejša, ker jih zakrivajo dežne črte in meglica. Tla se narišejo za cesto, rastje in robovi za tlemi, daljna pobočja zadnja. Cena: pobočja nad ~30 m od kamere imajo manj oranžnih zaplat gole zemlje (najbolj pri 3640 m).
 - **Ocene, ne meritve**: deleži vrst bazalta, količina in barva lišajev, sledi vode, toplina odbite svetlobe. Fotografij ni bilo. Ni dodano: mah ali trava med tlakovci (ni najdenega vira).
-- **Čas sličice proti `main`** (`1c313ed`; programski izris, isti računalnik, stoječ avto, izmenični teki, mediana petih na VISOKI in treh na NIZKI). Na pravi grafični kartici ali telefonu ni merjeno. V krogih od 2 do 4 je bila VISOKA dva- do štirikrat počasnejša od `main`.
+- **Čas sličice proti `main`** (`35b6786d4`; programski izris, isti računalnik, stoječ avto, izmenični teki, mediana treh; pred startom v dežju SREDNJA šestih, VISOKA petih). Raztros med teki je nekaj odstotkov. Na pravi grafični kartici ali telefonu ni merjeno.
 
-| Mesto (m) | VISOKA suho | VISOKA dež | NIZKA suho | NIZKA dež |
-|---|---|---|---|---|
-| 150 | +9 % | +1 % | −17 % | −17 % |
-| 250 | 0 % | +4 % | −17 % | −16 % |
-| 475 | −10 % | −13 % | −21 % | −21 % |
-| 1205 | −12 % | −6 % | −26 % | −23 % |
-| 3000 | −3 % | −2 % | −21 % | −24 % |
-| 3640 | −12 % | −3 % | −22 % | −25 % |
-| 4100 | −7 % | −3 % | −22 % | −25 % |
-| 4800 | +1 % | −1 % | −26 % | −24 % |
+| Mesto (m) | NIZKA suho | NIZKA dež | SREDNJA suho | SREDNJA dež | VISOKA suho | VISOKA dež |
+|---|---|---|---|---|---|---|
+| 54 pred startom | −13 % | −11 % | +7 % | +8 % | +7 % | +9 % |
+| 150 | −13 % | −15 % | −3 % | −9 % | +1 % | −6 % |
+| 250 | −9 % | −17 % | −5 % | −9 % | −4 % | −8 % |
+| 475 | −19 % | −17 % | −18 % | −21 % | −17 % | −15 % |
+| 1205 | −32 % | −22 % | −18 % | −17 % | −17 % | −15 % |
+| 3000 | −23 % | −19 % | −7 % | −12 % | −7 % | −12 % |
+| 3640 | −25 % | −14 % | −15 % | −12 % | −13 % | −13 % |
+| 4100 | −30 % | −20 % | −9 % | −10 % | −10 % | −15 % |
+| 4800 | −39 % | −19 % | +1 % | −14 % | +1 % | −15 % |
 
-- **Pogledano**: podnevi in v dežju 150, 1300, 3640 in 4100 m, na NIZKI podnevi prva tri. Ni pogledano: mrak, noč in celotna proga.
+- **Pogledano**: podnevi 100, 1300, 3000 in 3640 m, v dežju 54 m pred startom ter 100, 1300, 3640 in 4100 m, na NIZKI podnevi 100 in 4100 m. Ni pogledano: mrak, noč in celotna proga.
 - **Še šibko**: kamni velikega podpornega zidu pri 1300 m so precej enakomerni; na NIZKI so na vrhu zidcev drobne črne pike (že v krogu 4).
 
 ## Tretja faza (23. 12. 2026)
