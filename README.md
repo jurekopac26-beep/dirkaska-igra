@@ -185,15 +185,17 @@ Razlika je vidna tam, kjer je voda ob cesti; neba kamera za avtom skoraj ne kaž
 
 ## Table na startu, vmesnih točkah in cilju (`grafika/table-start-2612`)
 
-Tri različice za izbiro; **brez izbire se v igri nič ne spremeni** (vklop samo z `?table=a`, `b` ali `c`, na progah Izoard, Tatev in Sepang).
-**A**: aluminijast paličnik s platnom, na dirkališču jekleno predalčje čez vso cesto. **B**: dva sidrana droga s platnom na vrveh, na dirkališču roka z ene strani. **C**: stolp s kovinsko tablo na vmesni točki in napihljiv lok na cilju, na dirkališču cev na dveh stolpih.
+Različica B na vseh 70 nezamrznjenih progah (brez Koli in Londona): na cestah dva sidrana droga in platno na vrveh med njima, na dirkališčih nosilec z ene strani. Osnova `f8193aec1`, novo `ca646e609`.
 V vsaki sliki: levo prej, v sredini potem, desno označena razlika.
 
-| Mesto | A | B | C |
-|---|---|---|---|
-| Izoard, Francija: vmesna točka (985 m) | [A](table/izoard-985m-a.webp) | [B](table/izoard-985m-b.webp) | [C](table/izoard-985m-c.webp) |
-| Izoard, Francija: cilj (4895 m) | [A](table/izoard-4895m-a.webp) | [B](table/izoard-4895m-b.webp) | [C](table/izoard-4895m-c.webp) |
-| Sepang, Malezija: start in cilj (5500 m) | [A](table/sepang-5500m-a.webp) | [B](table/sepang-5500m-b.webp) | [C](table/sepang-5500m-c.webp) |
+| Mesto | Dan, suho | Druge razmere |
+|---|---|---|
+| Harju, Finska: cilj | [suho](table/harju-2512m-cilj.webp) | [jesen](table/harju-2512m-cilj-jesen.webp), [NIZKA](table/harju-2512m-cilj-nizka.webp) |
+| Trebević, Bosna in Hercegovina: cilj | [suho](table/trebevic-4430m-cilj.webp) | [zima](table/trebevic-4430m-cilj-zima.webp) |
+| Tianmen, Kitajska: cilj | [suho](table/tianmen-4932m-cilj.webp) | [noč](table/tianmen-4932m-cilj-noc.webp) |
+| Montréal, Kanada: start | [suho](table/montreal-5m-start.webp) | [dež](table/montreal-5m-start-dez.webp), [noč](table/montreal-5m-start-noc.webp) |
+
+Prejšnja izbira med različicami A, B in C: Izoard 985 m ([A](table/izoard-985m-a.webp), [B](table/izoard-985m-b.webp), [C](table/izoard-985m-c.webp)), Izoard 4895 m ([A](table/izoard-4895m-a.webp), [B](table/izoard-4895m-b.webp), [C](table/izoard-4895m-c.webp)), Sepang ([A](table/sepang-5500m-a.webp), [B](table/sepang-5500m-b.webp), [C](table/sepang-5500m-c.webp)).
 
 ## Vzmetenje in tla ob cesti (`grafika/amortizerji-2612`)
 
