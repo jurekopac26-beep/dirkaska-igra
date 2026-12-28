@@ -146,11 +146,11 @@ Naročilo uporabnika 25. 12.: proga naj bo čim bolj podobna resničnemu kraju. 
 
 Tretji krog videza: svetloba, sence in drobni detajli na veji `proge/savusavu-videz-2512`. Drugi krog (primerjava s fotografijami) čaka, ker zbirke fotografij z odprto licenco iz okolja seje niso dosegljive. Potek, višine, širina ceste, fizika in kamere so enaki; vse je v `js/world-savusavu.js`.
 
-- **Stik s tlemi**: pod grmi, tarom, drevesi, praprotmi, bananami in palmami so mehke temne lise, pri palmah in drevesih z odmrlim listjem. Sence grmov izginejo, preden se v daljavi neha risati grm (na NIZKI 38–63 m, sicer 65–106 m).
+- **Stik s tlemi**: pod grmi, tarom, drevesi, praprotmi, bananami in palmami so mehke temne lise, pri palmah in drevesih z odmrlim listjem. Sence grmov izginejo, preden se v daljavi neha risati grm (65–106 m; na NIZKI lis ni).
 - **Hiše**: ob zidovih bližnjih hiš je pod napuščem do 1,9 m širok obrabljen pas zemlje, vznožek zidu je umazan, pod napuščem je zid temnejši. Okna imajo okvir in odsev neba, približno vsako tretje zaveso.
-- **Palme**: na tleh pod krošnjo ležijo do trije suhi listi, tik ob cesti nobeden.
+- **Palme**: na tleh pod krošnjo ležijo do trije suhi listi, tik ob cesti nobeden (na NIZKI jih ni).
 - **Predpostavke** (vir jih ne potrdi): širina in barva pasu ob hišah, umazanija zidov, delež zaves, število suhih listov.
-- **NIZKA, popravek 28. 12.**: listne kartice krošenj iz prvega kroga so se risale še enkrat v senčno karto. Na NIZKI zdaj senco meče polna krošnja brez kartic (skupne grobe kopije `shadowLo`); srednja in visoka nastavitev sta enaki kot prej.
-- **Čas sličice na NIZKI** (mirujoč avto, programsko risanje, 844 × 390, mediana treh izmeničnih zagonov po 12 sličic; `main` 82df0a97a → pred popravkom → zdaj): 240 m 127 → 137 → 119 ms, 740 m 124 → 141 → 118 ms, 1390 m 127 → 145 → 117 ms, 2300 m 124 → 140 → 119 ms, 3110 m 122 → 137 → 121 ms.
+- **NIZKA, popravek 28. 12.** (srednja in visoka nastavitev sta enaki kot prej): senco meče polna krošnja brez listnih kartic; tri kartice na kroglo krošnje namesto devetih; rastline sence ne lovijo in nimajo mehke lise na tleh; šopi trave so redkejši in samo do 46 m (ob potokih ostanejo vsi, do 60 m); palma ima 14 listov, drevesna praprot 8, suhih listov na tleh ni; slike listov se berejo ceneje.
+- **Čas sličice na NIZKI** proti `main` ace6046 (mirujoč avto na mestu, kamera za avtom, programsko risanje, 844 × 390; strani rišeta izmenično, nikoli hkrati, mediana enajstih krogov): 240 m 116 → 127 ms (+9 %), 740 m 125 → 132 ms (+6 %), 1390 m 128 → 130 ms (+1 %), 2300 m 132 → 141 ms (+5 %), 3110 m 121 → 130 ms (+8 %). Pred popravkom (bf5058118, mediana devetih krogov) je bilo +51, +35, +23, +34 in +36 %. Strošek je bil v risanju rastlin, ne v sencah. Prejšnja tabela na tem mestu je bila napačna: avto je bil med meritvijo vedno na štartu.
 - **Obremenitev** (`tests/browser/perf.test.mjs`): 148 klicev (največ 164), 573 tisoč oglišč (največ 666; referenca proge 738).
 - **Slike prej/potem** (dan in dež): veja `slike/savusavu-2712`.
