@@ -68,7 +68,7 @@
     spray(0, tw, 0.075, 0.85, 0.21, 0.125); spray(1, tw, 0.075, 0.4, 0.34, 0.046); spray(2, tw, 0.08, 0.55, 0.27, 0.05);
     spray(3, [[0.04, 1.05, 0.5], [0.04, -1.05, 0.5], [0.15, 0.78, 0.62], [0.19, -0.78, 0.62], [0.38, 0.6, 0.5], [0.42, -0.6, 0.5], [0, 0.26, 0.95], [0, -0.26, 0.95], [0, 0, 1.15]], 0.028, 1.1, 0.1, 0.036);
     for (let k = 0; k < 4; k++) for (let j = 0; j < 14; j++) for (let i = 0; i < 14; i++) { const m = (((k >> 1) * LN + j) * W + (k & 1) * LN + i) * 4; D[m] = D[m + 1] = D[m + 2] = D[m + 3] = 255; }
-    const t = new THREE.DataTexture(D, W, W, THREE.RGBAFormat); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 2; t.needsUpdate = true; return t;
+    const t = new THREE.DataTexture(D, W, W, THREE.RGBAFormat); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = API.LOD.tier === 0 ? 1 : 2; t.needsUpdate = true; return t;
   }
   const leafMat = (m, lt) => { const f = m.onBeforeCompile, key = m.customProgramCacheKey; m.map = lt; m.alphaTest = 0.4;
     m.onBeforeCompile = function (s, r) { f.call(this, s, r); s.fragmentShader = s.fragmentShader.replace('#include <alphatest_fragment>', 'diffuseColor.a *= 1.0 + 0.014 / gl_FragCoord.w;\n#include <alphatest_fragment>'); };   // (the texture's smaller copies thin out with the distance)
@@ -138,7 +138,7 @@
   }
   function grmGeo(lo) {   // a roadside bush (unit height): three clumps of leafy sprays
     const b = LB(), R = rng(5443), col = [0.23, 0.345, 0.125];
-    for (const [x, y, z, r, sy, k] of [[0, 0.5, 0, 0.4, 1.05, 0], [0.36, 0.33, 0.1, 0.3, 0.95, 0], [-0.27, 0.3, -0.24, 0.3, 0.9, 3]]) clump(b, x, y, z, r, sy, vary(col, R, 0.25), R, { leaf: k, n: lo ? [4, 2] : [5, 3], len: 1.15, w: 0.95, sag: 0.25, up: 0.15 });
+    for (const [x, y, z, r, sy, k] of [[0, 0.5, 0, 0.4, 1.05, 0], [0.36, 0.33, 0.1, 0.3, 0.95, 0], [-0.27, 0.3, -0.24, 0.3, 0.9, 3]]) clump(b, x, y, z, r, sy, vary(col, R, 0.25), R, { leaf: k, n: lo ? [4, 1] : [5, 3], core: lo ? 0.68 : 0.6, len: 1.15, w: 0.95, sag: 0.25, up: 0.15 });
     return b.geometry();
   }
 
@@ -370,7 +370,7 @@
   }
   function podrastGeo(lo) {   // the low undergrowth (unit height): fronds and leafy shoots from a few roots
     const b = LB(), R = rng(5441), n = lo ? 4 : 6;
-    for (let k = 0; k < (lo ? 3 : 5); k++) { const p = k * 2.4 + R(), q = k ? 0.4 + R() * 0.25 : 0, kd = k % 2 ? 0 : 3, g = 0.85 + R() * 0.45, X = Math.cos(p) * q, Z = Math.sin(p) * q, h = 0.7 + R() * 0.35, U = [leafUV(kd, 0, 0), leafUV(kd, 0.04, 0.96), leafUV(kd, 0.96, 0.04), leafUV(kd, 1, 1)], dn = [X, -9, Z];
+    for (let k = 0; k < (lo ? 2 : 5); k++) { const p = k * 2.4 + R(), q = k ? 0.4 + R() * 0.25 : 0, kd = k % 2 ? 0 : 3, g = 0.85 + R() * 0.45, X = Math.cos(p) * q, Z = Math.sin(p) * q, h = 0.7 + R() * 0.35, U = [leafUV(kd, 0, 0), leafUV(kd, 0.04, 0.96), leafUV(kd, 0.96, 0.04), leafUV(kd, 1, 1)], dn = [X, -9, Z];
       for (let j = 0; j < n; j++) { const a = p + (j + R() * 0.5) / n * TAU, L = 0.55 + R() * 0.25, W = L * (kd ? 0.36 : 0.44), c = Math.cos(a), s = Math.sin(a), e = h * (0.6 + R() * 0.75), P = (x, y, z, m, u) => b.v(x, y, z, c * 0.35, 1, s * 0.35, [0.22 * g * m, 0.33 * g * m, 0.12 * g * m], U[u][0], U[u][1]);
         const f = P(X, 0, Z, 0.4, 0), l = P(X + c * L * 0.5 - s * W, e, Z + s * L * 0.5 + c * W, 1.15, 1), r = P(X + c * L * 0.5 + s * W, e, Z + s * L * 0.5 - c * W, 1.05, 2), t = P(X + c * L, e * 0.62, Z + s * L, 1.35, 3); b.t(f, l, r, dn); b.t(l, t, r, dn); } }
     return b.geometry();
@@ -403,7 +403,7 @@
         if ((c === 1 || c === 2) && kind < 0.12 + 0.45 * u) put(1, x, z, 0.65 + R() * 0.5, (0.2 + 0.2 * u) * m, y); else put(0, x, z, 0.75 + R() * 0.6, (0.13 + 0.24 * u) * m, y); }
       const fe = LOOK.faceEdge && LOOK.faceEdge(i, sd);   // (the edge of a cut: tufts hang over it)
       if (fe && fe[1] > 0.35) for (let k = 0; k < (lo ? 3 : 6); k++) { const [x, z] = at(bar + fe[0] - 0.2 + R() * R() * 1.4, (R() - 0.5) * 2), h = 0.26 + R() * 0.4; if (R() < 0.72 && !excluded(x, z)) put(R() < 0.3 ? 1 : 0, x, z, 0.7 + R() * 0.6, h); }
-      for (let k = 0; k < (lo ? 4 : 8); k++) {   // past the barrier line: by the land cover
+      for (let k = 0; k < (lo ? 3 : 8); k++) {   // past the barrier line: by the land cover
         const d = 1.8 + Math.pow(R(), 1.4) * 18, [x, z] = at(bar + d, (R() - 0.5) * 2), kind = R(), q = vrNear(x, z);
         if (q.i < 0 || q.dd < 1.7 || Math.abs(q.i - i) > 12 || crop(x, z) || excluded(x, z) || (inLake && inLake(x, z)) || (LOOK.onFace && LOOK.onFace(x, z))) continue;
         const c = (LOOK.lcAt || API.vrLC)(x, z);

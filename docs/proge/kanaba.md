@@ -229,6 +229,16 @@ Podlaga so slike kroga 1 na sedmih mestih; fotografij tudi tokrat ni bilo mogoč
 - **Bankina ob ograji** prehaja v barvo tal za njo, brez vidne črte med mrežama.
 - **Razgledišče na prelazu**: tla v barvi murrama namesto svetle plošče (vir: isti kot za poti, domneva).
 
-Hitrost na NIZKI (isti stroj, programsko risanje, stoječ avto, mediana; `main` → krog 2): 200 m 510 → 512 ms, 1700 m 537 → 541 ms, 4000 m 495 → 501 ms; skupaj 1 % več. Klici in oglišča so enaki kot v krogu 1 (oglišča pri 1700 m 661 → 573 tisoč proti `main`).
+**NIZKA** (popravek 28. 12.). Prvotna meritev kroga 2 (»1 % več«) je bila napačna: obe primerjani strani sta risali hkrati v istem brskalniku, zato je vsaka čakala še drugo. Pravilna meritev (riše samo merjena stran, izmenično, 844 × 390, programsko risanje, stoječ avto, mediana, dva kroga): krog 2 je bil za 40–75 % počasnejši od `main`. Zdaj:
+
+| Mesto | `main` | krog 2 prej | zdaj | proti `main` |
+|---|---|---|---|---|
+| 100 m | 133 ms | 233 ms | 144 ms | +8 % |
+| 200 m | 130 ms | 216 ms | 134 ms | +3 % |
+| 1700 m | 147 ms | 224 ms | 143 ms | −3 % |
+| 4000 m | 129 ms | 205 ms | 120 ms | −7 % |
+| 4600 m | 128 ms | 179 ms | 103 ms | −20 % |
+
+Samo na NIZKI: tla in bankina bereta teksturo dvakrat namesto pet- do osemkrat (`groundLow`, `vergeLow`), teksture so brez anizotropije, podrast in grmi ob cesti imajo manj listov, za ograjo so na vsaki točki osi trije poskusi sajenja namesto štirih. VISOKA je enaka (razlika slik 0 pri 200, 1700, 4000 in 4600 m).
 
 Ostaja: sence dreves na NIZKI so oglate, tik ob asfaltu je na nekaterih mestih temen raven rob zemlje (oboje je bilo že v krogu 1; vzrok ni raziskan).
