@@ -106,12 +106,13 @@ Monte Carlo je zamrznjena proga, ki jo veja izrecno vključi: ali dobi novo svet
 ## Cesta (`grafika/cesta-b-2512`)
 
 Razpoke, zaplate, zglajeni kolesnici, okrušen rob in neraven prehod asfalta v tla; v dežju luže v kolesnicah in ob robu. Koliko je obrabe, je odvisno od vrste ceste (stare gorske največ, stalna dirkališča najmanj).
-Ponoči je razlika majhna. Koli, London in zamrznjene proge ostanejo enaki. V vsaki sliki: levo prej, v sredini potem, desno označena razlika.
+Slike so posnete na novo po popravkih napak iz pregleda. Ponoči in na NIZKI je razlika majhna. Koli, London in zamrznjene proge ostanejo enaki. V vsaki sliki: levo prej, v sredini potem, desno označena razlika.
 
 | Proga | Kdaj | Slika |
 |---|---|---|
 | Izoard, Francija (900 m) | dan | [prej / potem](cesta/izoard-900m-dan.webp) |
 | Llogara, Albanija (1500 m) | dan | [prej / potem](cesta/llogara-1500m-dan.webp) |
+| Kotor, Črna gora (700 m) | dan | [prej / potem](cesta/kotor-700m-dan.webp) |
 | Chamarel, Mavricij (900 m) | dan | [prej / potem](cesta/chamarel-900m-dan.webp) |
 | Koror, Palau (1400 m) | dež | [prej / potem](cesta/koror-1400m-dez.webp) |
 | Vaoala, Samoa (700 m) | dež | [prej / potem](cesta/vaoala-700m-dez.webp) |
@@ -121,6 +122,14 @@ Ponoči je razlika majhna. Koli, London in zamrznjene proge ostanejo enaki. V vs
 | Izoard, Francija (900 m) | NIZKA, dan | [prej / potem](cesta/izoard-900m-nizka.webp) |
 | Koli, Finska (600 m) | brez razlike | [prej / potem](cesta/koli-600m-brez-razlike.webp) |
 | London, Anglija (600 m) | brez razlike | [prej / potem](cesta/london-600m-brez-razlike.webp) |
+
+Popravljene napake iz pregleda (ista mesta):
+
+| Proga | Kaj je bilo | Slika zdaj |
+|---|---|---|
+| Luanda, Angola (698 m) | rumen pas čez sosednje vozišče | [prej / potem](cesta/luanda-698m-dan.webp) |
+| Bâlea, Romunija (605 m) | raven rez roba pred mostom | [prej / potem](cesta/balea-605m-dan.webp) |
+| Los Caracoles, Čile (2098 m) | luže bele kot sneg | [prej / potem](cesta/caracoles-2098m-dez.webp) |
 
 ## Cesta: pari neodvisnega pregleda (`grafika/cesta-b-2512` @ `020f7213e`)
 
