@@ -340,16 +340,17 @@
       let lo = 1, hi = 4; for (let k = 0; k < 7; k++) { const m = (lo + hi) / 2; if (cov(q, m) < c0) lo = m; else hi = m; }
       const o = q.slice(); for (let i = 3; i < o.length; i += 4) o[i] = Math.min(255, o[i] * hi); mips.push({ data: o, width: s, height: s }); p0 = q; }
     const t = new THREE.DataTexture(px, S, S, THREE.RGBAFormat); t.mipmaps = mips; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = false; t.anisotropy = 4; t.needsUpdate = true;
-    if (LOD.tier === 0) { t.anisotropy = 1; t.minFilter = THREE.LinearMipmapNearestFilter; }   // (the low setting: one look-up per leaf)
+    if (hkFast()) { t.anisotropy = 1; t.minFilter = THREE.LinearMipmapNearestFilter; }   // (one look-up per leaf)
     return t;
   }
-  /* plants of cut-out leaves: planted as if opaque, so World gives each chunk the coarser copy for its shadow (shadowLo) on every setting; the leaves cut out of
-     the shadow map took a quarter of the frame on the low setting and half of it on the high one (28. 12. 2026). HK_LISTI: the leaves' own shadows on the middle
-     and the high setting instead (the user's choice, pictures A/B) */
-  const HK_LISTI = false;
-  const hkPlant = (t, root) => { const m = t.mat, at = m.alphaTest, lo = LOD.tier === 0 || !HK_LISTI; if (lo) m.alphaTest = 0; t.addTo(root, true, lo); m.alphaTest = at; };
-  /* a shared picture's anisotropy by the setting: the low one takes a single look-up */
-  const hkAniso = t => { const q = LOD.tier === 0 ? 1 : 4; if (t.anisotropy !== q) { t.anisotropy = q; t.needsUpdate = true; } };
+  /* HK_LEPO: the choice between a fast frame and the finer light on the middle and the high setting (the user's, pictures A/B of 28. 12. 2026). false: every
+     setting draws as the low one does (coarse shadows of the trees, crowns that take no shadows, single look-ups for the leaves, the bank and the facades);
+     true: the shadows of the leaves themselves, at about twice the time of the frame */
+  const HK_LEPO = false, hkFast = () => LOD.tier === 0 || !HK_LEPO;
+  /* plants of cut-out leaves: planted as if opaque, so World gives each chunk the coarser copy for its shadow (shadowLo) */
+  const hkPlant = (t, root) => { const m = t.mat, at = m.alphaTest, lo = hkFast(); if (lo) m.alphaTest = 0; t.addTo(root, true, lo); m.alphaTest = at; };
+  /* a shared picture's anisotropy a single look-up, unless HK_LEPO */
+  const hkAniso = t => { const q = hkFast() ? 1 : 4; if (t.anisotropy !== q) { t.anisotropy = q; t.needsUpdate = true; } };
 
   /* ---- the unit plants (height 1; the instances scale and tint them), each a dark heart under cards of leaves (hkLeafTex): 0 Japanese cedar (sugi: a
      straight trunk, a tall narrow crown of drooping fronds), 1 broadleaf (the beeches, zelkovas and hornbeams of Hakone's woods: a round crown), 2
@@ -648,11 +649,11 @@
         .replace('if ( pkSt > 0.01 ) {', 'vec3 hkR = vec3( 0.0 ); float hkM = 0.0;\n  if ( pkSt > 0.01 ) {')
         .replace(/pkG = mix\( pkG, mix\( pkR,[^;]*;/, m => m + '\n    hkR = mix( texture2D( hkRk, vec2( vUv.x * 1.6667, vPkY * 0.16667 ) ).rgb, texture2D( hkRk, vec2( vUv.y * 1.6667 + 0.5, vPkY * 0.16667 ) ).rgb, smoothstep( 0.3, 0.7, pkWx ) ); hkM = smoothstep( 0.25, 0.75, pkSt + ( hkR.g - 0.33 ) * 0.9 ) * ( 1.0 - pkW ) * ( 1.0 - pkSc );')
         .replace(/diffuseColor\.rgb \*= mix\( mix\( pkG,[^;]*;/, m => m + '\n  diffuseColor.rgb = mix( diffuseColor.rgb, hkR * mix( vColor, vec3( dot( vColor, vec3( 0.3333 ) ) ), mix( 0.6, 0.1, smoothstep( 0.0, 0.05, vColor.g - vColor.r ) ) ) * 3.3, hkM );');
-      // (NIZKA: one look-up from the steeper axis instead of two blended ones, for the grit and for the bank)
-      if (LOD.tier === 0) sh.fragmentShader = sh.fragmentShader.replace('float pkR = mix( texture2D( map, vec2( vUv.x * 0.45, vPkY * 0.16 ) ).r, texture2D( map, vec2( vUv.y * 0.45 + 0.5, vPkY * 0.16 ) ).r, pkWx );', 'float pkR = pkT.r;')
+      // (one look-up from the steeper axis instead of two blended ones, for the grit and for the bank)
+      if (hkFast()) sh.fragmentShader = sh.fragmentShader.replace('float pkR = mix( texture2D( map, vec2( vUv.x * 0.45, vPkY * 0.16 ) ).r, texture2D( map, vec2( vUv.y * 0.45 + 0.5, vPkY * 0.16 ) ).r, pkWx );', 'float pkR = pkT.r;')
         .replace(/hkR = mix\( texture2D\( hkRk,[^;]*;/, 'hkR = texture2D( hkRk, vec2( ( pkWx > 0.5 ? vUv.y : vUv.x ) * 1.6667, vPkY * 0.16667 ) ).rgb;')
         .replace(/pkE = \( pkT\.g - texture2D[^;]*;/, ''); };   // (nor the grit's relief towards the sun, 28. 12. 2026: at 844 x 390 it cost a tenth of the frame)
-    { const lo = LOD.tier === 0; tMat.customProgramCacheKey = () => (lo ? 'hkGroundLo' : 'hkGround'); }
+    { const lo = hkFast(); tMat.customProgramCacheKey = () => (lo ? 'hkGroundLo' : 'hkGround'); }
     yield;
     {
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
@@ -759,7 +760,7 @@
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
       // the verge between the edge strip and the barrier: grit and needles blown against the strip, a ragged edge of the turf 0.25-1.1 m from it, then turf and bare earth
       // in patches of a metre or two (its colour at two more points across; NIZKA: one)
-      const VE = LOD.tier === 0 ? 1 : 2, GRIT = [0.4, 0.375, 0.31], vPt = (p, q, i, si) => { const l = Math.hypot(q[0] - p[0], q[2] - p[2]) || 1, P = API.VR, u = 0.25 + 0.85 * P.n6(p[0] * 2.3 + 7, p[2] * 2.3), o = [[p, mixC(strip(i, si, p[0], p[2]), GRIT, 0.75)]];
+      const VE = LOD.tier < 2 ? 1 : 2, GRIT = [0.4, 0.375, 0.31], vPt = (p, q, i, si) => { const l = Math.hypot(q[0] - p[0], q[2] - p[2]) || 1, P = API.VR, u = 0.25 + 0.85 * P.n6(p[0] * 2.3 + 7, p[2] * 2.3), o = [[p, mixC(strip(i, si, p[0], p[2]), GRIT, 0.75)]];
         for (let k = 1; k <= VE; k++) { const m = L3(p, q, Math.min(0.9, k === 1 ? u / l : 0.6)), g = P.n5(m[0] * 2.6, m[2] * 2.6), c = strip(i, si, m[0], m[2]); o.push([m, mulC(mixC(c, [0.33, 0.29, 0.2], sstep(0.55, 0.75, g) * 0.55), 0.82 + 0.34 * P.n3(m[0] * 3.1, m[2] * 3.1))]); } return o; };
       const verge = (g, a, b, c, d, i, j, si, cb, cc) => { const A = vPt(a, b, i, si), D = vPt(d, c, j, si); A.push([b, cb]); D.push([c, cc]);
         for (let k = 0; k + 1 < A.length; k++) g.quadUp(A[k][0], A[k + 1][0], D[k + 1][0], D[k][0], [A[k][1], A[k + 1][1], D[k + 1][1], D[k][1]], [wuv(A[k][0]), wuv(A[k + 1][0]), wuv(D[k + 1][0]), wuv(D[k][0])]); };
@@ -1082,7 +1083,7 @@
             }
             // hydrangeas along it, both sides (not by the road, not on the steep banks)
             if (vrDist(a.x, a.z) < 60) for (const sd of [-1, 1]) for (let f = 0; f < 1; f += 0.55) {
-              if (R() > 0.5 * (LOD.tier === 0 ? 0.6 : 1)) continue;
+              if (R() > 0.5 * (LOD.tier < 2 ? 0.6 : 1)) continue;
               const o = sd * (2.7 + R() * 0.8), x = lerp(a.x, b.x, f) + nx * o, z = lerp(a.z, b.z, f) + nz * o, nq = vrNear(x, z);
               if ((nq.i >= 0 && nq.dd < 0.8) || vrSlope(x, z) > 0.9 || inRect(x, z) || excluded(x, z, 1) || railNear(x, z) < 2.4) continue;   // (not between two tracks, not on a platform)
               const hs = 0.9 + R() * 0.6, ha = R() * TAU, hh = hs * (1.1 + R() * 0.3), hc = HYD[Math.floor(R() * HYD.length)];
@@ -1305,7 +1306,7 @@
     if (H) {
       const av = D.avenue || [0, 0], avA = at(av[0]), avB = at(av[1]), inAv = (i) => { const s = i * ds; return avA < avB ? s > avA && s < avB : s > avA || s < avB; };
       const MAPLE = su ? [[1, 1, 1], [0.92, 1.05, 0.9], [1.1, 1.02, 1.05]] : [[1, 1, 1], [0.8, 0.55, 0.9], [1.08, 2.7, 1.3], [1.1, 4.0, 1.6], [1.02, 1.6, 1.0]];
-      const thin = (LOD.tier === 0 ? 0.7 : LOD.tier === 1 ? 0.85 : 1) * dens;
+      const thin = (LOD.tier < 2 ? 0.7 : 1) * dens;
       const TH = new Map(), TC = 6, tkey = (x, z) => Math.floor(x / TC) * 65536 + Math.floor(z / TC);
       for (let k = 0; k < H.n; k++) { const kk = tkey(H.tx[k], H.tz[k]); let Lq = TH.get(kk); if (!Lq) TH.set(kk, Lq = []); Lq.push(k); }
       const treeNear = (x, z, r) => { const i0 = Math.floor(x / TC), j0 = Math.floor(z / TC);
@@ -1348,7 +1349,7 @@
         }
       }
       // sasa on the verges: clumps 1-7 m past the barrier line in the woods and on the open ground (not in the villages)
-      const RS = rng(4451), sasaP = LOD.tier === 0 ? 0.2 : 0.3;
+      const RS = rng(4451), sasaP = LOD.tier < 2 ? 0.2 : 0.3;
       for (let s = 2; s < L - 2; s += 2.6) for (const side of [-1, 1]) {
         if (RS() > sasaP) continue;
         const [x, z] = onSide(s, side, 1.0 + RS() * 6), c = API.vrLC(x, z); if (c === 3 || c === 5) continue;
@@ -1359,7 +1360,7 @@
       }
     }
     for (const t of tk) hkPlant(t, root);
-    root.traverse(o => { if (o.isInstancedMesh && (o.material === leafM || o.material === leafF)) { o.customDepthMaterial = leafD; if (LOD.tier === 0) o.receiveShadow = false; } });   // (the low setting: the crowns keep the shade in their vertex colours, without the look-ups into the shadow map)
+    root.traverse(o => { if (o.isInstancedMesh && (o.material === leafM || o.material === leafF)) { o.customDepthMaterial = leafD; if (hkFast()) o.receiveShadow = false; } });   // (the crowns keep the shade in their vertex colours, without the look-ups into the shadow map)
     yield;
 
     /* ---- the view: the caldera, Lake Ashi, the sea and Mount Fuji beyond the corridor (hkFar; World.update moves it with the camera: dyn.ext) ---- */
