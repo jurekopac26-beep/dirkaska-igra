@@ -254,4 +254,39 @@ Nov vir za barve: **Sentinel-2 L2A**, mediana 13 jasnih avgustovskih posnetkov i
 
 **Opaženo, ni narisano:** stavbe po OSM pri (−4, 168), (−4, 203), (−65, 177), (−64, 157), (−133, 153), (−111, 126), (64, 109), (82, 226), (56, −297) in (−107, −301), od 100 do 230 m od ceste; strnjen gozd dlje kot 130 m od ceste.
 
-<!-- MERITVE6 -->
+**Čas slike.** Največ NIZKA +8,9 % (700 m, suho), SREDNJA +8,0 % (700 m, dež), VISOKA +8,0 % (700 m, dež). Programsko risanje, 844 × 390, stoječ avto brez tekmecev, kamera za avtom, proti `main` `35b6786d4`: šest izmeničnih zagonov (NIZKA po 9, SREDNJA po 7, VISOKA po 5 sličic), mediana. VISOKA ter 700 in 1.120 m na NIZKI in SREDNJI so izmerjeni na končni kodi; ostala mesta NIZKE in SREDNJE tik pred zadnjo olajšavo senčilnika tal. Na pravi grafični kartici ni izmerjeno.
+
+| Mesto | NIZKA suho: `main` → zdaj (ms) | Razlika | NIZKA dež: `main` → zdaj (ms) | Razlika | Klici (suho) | Oglišča (tisoč, suho) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 60 m | 163 → 141 | −13,1 % | 166 → 142 | −14,5 % | 130 → 144 | 451 → 473 |
+| 300 m | 145 → 135 | −7,0 % | 143 → 139 | −2,6 % | 116 → 120 | 446 → 398 |
+| 550 m | 117 → 119 | +2,0 % | 121 → 123 | +2,0 % | 119 → 118 | 340 → 307 |
+| 700 m | 119 → 129 | +8,9 % | 131 → 140 | +6,8 % | 97 → 102 | 324 → 334 |
+| 1.000 m | 117 → 114 | −2,4 % | 115 → 120 | +4,0 % | 139 → 138 | 429 → 426 |
+| 1.120 m | 140 → 142 | +1,3 % | 153 → 154 | +0,5 % | 109 → 135 | 323 → 385 |
+| 1.400 m | 152 → 142 | −6,3 % | 160 → 144 | −9,5 % | 134 → 160 | 425 → 468 |
+| 1.660 m | 141 → 132 | −6,7 % | 142 → 137 | −3,1 % | 155 → 164 | 546 → 546 |
+
+| Mesto | SREDNJA suho: `main` → zdaj (ms) | Razlika | SREDNJA dež: `main` → zdaj (ms) | Razlika | Klici (suho) | Oglišča (tisoč, suho) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 60 m | 168 → 157 | −6,1 % | 165 → 160 | −3,0 % | 135 → 183 | 484 → 487 |
+| 300 m | 152 → 142 | −6,3 % | 155 → 143 | −8,0 % | 124 → 151 | 475 → 408 |
+| 550 m | 124 → 127 | +2,5 % | 126 → 126 | +0,2 % | 122 → 136 | 363 → 332 |
+| 700 m | 122 → 129 | +5,2 % | 124 → 134 | +8,0 % | 116 → 132 | 351 → 348 |
+| 1.000 m | 124 → 125 | +0,7 % | 126 → 126 | −0,5 % | 144 → 161 | 451 → 425 |
+| 1.120 m | 144 → 141 | −1,5 % | 145 → 146 | +0,7 % | 118 → 151 | 362 → 379 |
+| 1.400 m | 163 → 154 | −5,7 % | 163 → 158 | −3,2 % | 139 → 201 | 428 → 491 |
+| 1.660 m | 144 → 143 | −0,9 % | 147 → 144 | −1,9 % | 156 → 202 | 545 → 550 |
+
+| Mesto | VISOKA suho: `main` → zdaj (ms) | Razlika | VISOKA dež: `main` → zdaj (ms) | Razlika | Klici (suho) | Oglišča (tisoč, suho) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 60 m | 206 → 189 | −8,1 % | 211 → 189 | −10,6 % | 174 → 175 | 543 → 474 |
+| 300 m | 182 → 176 | −3,3 % | 185 → 183 | −1,3 % | 145 → 148 | 492 → 403 |
+| 550 m | 156 → 157 | +1,1 % | 159 → 164 | +3,2 % | 142 → 134 | 367 → 299 |
+| 700 m | 154 → 163 | +5,6 % | 156 → 169 | +8,0 % | 126 → 132 | 368 → 337 |
+| 1.000 m | 156 → 160 | +2,0 % | 159 → 164 | +3,0 % | 170 → 167 | 496 → 431 |
+| 1.120 m | 173 → 181 | +4,9 % | 176 → 187 | +5,8 % | 138 → 161 | 373 → 382 |
+| 1.400 m | 197 → 189 | −4,0 % | 205 → 192 | −6,1 % | 165 → 200 | 504 → 486 |
+| 1.660 m | 183 → 176 | −4,0 % | 186 → 181 | −2,9 % | 186 → 202 | 619 → 551 |
+
+**Za skupne datoteke:** nič novega.
