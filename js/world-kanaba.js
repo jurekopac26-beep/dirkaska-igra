@@ -81,7 +81,7 @@
   // (> 0: the shapes are made for the distance, VISOKA's far copy (farLeaves): each clump a larger core with a few narrower leaves; the full clump's random draws are made all the same, so the limbs and culms stand where they do near by)
   function clump(b, cx, cy, cz, r, sy, col, R, o) {
     if (!FAR) return clumpAt(b, cx, cy, cz, r, sy, col, R, o);
-    clumpAt(LB(), cx, cy, cz, r, sy, col, R, o); clumpAt(b, cx, cy, cz, r, sy, col.map((v, k) => v * (FAR2 ? [1.5, 1.45, 1.35][k] : 0.86)), rng(5500 + FAR++), Object.assign({}, o, FAR2 ? { core: (o.core || 0.6) * 1.6, n: [0, 0] } : { core: (o.core || 0.6) * 1.35, n: [4, 1], len: (o.len || 1.15) * 0.8, w: (o.w || 0.95) * 0.72 }));
+    clumpAt(LB(), cx, cy, cz, r, sy, col, R, o); clumpAt(b, cx, cy, cz, r, sy, col.map((v, k) => v * (FAR2 ? [1.5, 1.45, 1.35][k] : 0.86)), rng(5500 + FAR++), Object.assign({}, o, FAR2 ? { core: (o.core || 0.6) * (o.far2 || 1.6), n: [0, 0], skew: 0.25 } : { core: (o.core || 0.6) * 1.35, n: [4, 1], len: (o.len || 1.15) * 0.8, w: (o.w || 0.95) * 0.72 }));
   }
   function clumpAt(b, cx, cy, cz, r, sy, col, R, o) {
     const core = o.core || 0.6, [n0, n1] = o.n || [4, 2], kd = o.leaf || 0, U = [leafUV(kd, 0, 0), leafUV(kd, 0.04, 0.96), leafUV(kd, 0.96, 0.04), leafUV(kd, 1, 1)], ph = R() * TAU, inn = [cx, cy, cz], low = [cx, cy - r * sy, cz], id = [], A = [];
@@ -89,8 +89,8 @@
     const tone = (k, dry) => [col[0] * k * (1 + dry * 0.35), col[1] * k * (1 + dry * 0.12), col[2] * k];
     const V = (x, y, z, c, u) => { const n = nrm(x, y, z); return b.v(x, y, z, n[0], n[1], n[2], c, U[u][0], U[u][1]); };
     for (const v of OC_V) {
-      const a = Math.atan2(v[2], v[0]) + ph, q = Math.hypot(v[0], v[2]), k = core * (0.88 + R() * 0.24), x = cx + Math.cos(a) * q * r * k, y = cy + v[1] * r * sy * k, z = cz + Math.sin(a) * q * r * k;
-      A.push([x, y, z, a]); id.push(V(x, y, z, tone(v[1] > 0 ? 0.78 : v[1] < 0 ? 0.44 : 0.62, 0), 0));
+      const a = Math.atan2(v[2], v[0]) + ph, q = Math.hypot(v[0], v[2]), k = core * (0.88 + R() * 0.24), w = o.skew ? o.skew * r * k : 0, x = cx + Math.cos(a) * q * r * k + (w && (R() - 0.5) * 2 * w), y = cy + v[1] * r * sy * k + (w && (R() - 0.5) * 2 * w), z = cz + Math.sin(a) * q * r * k + (w && (R() - 0.5) * 2 * w), lt = w ? 0.82 + R() * 0.36 : 1;   // (skew, the far cores': no even lozenges against the sky)
+      A.push([x, y, z, a]); id.push(V(x, y, z, tone((v[1] > 0 ? 0.78 : v[1] < 0 ? 0.44 : 0.62) * lt, 0), 0));
     }
     for (const f of OC_F) b.t(id[f[0]], id[f[1]], id[f[2]], inn);
     const leaf = (k, a, e) => {
@@ -106,7 +106,7 @@
     const b = LB(), R = rng(5407), col = [0.31, 0.41, 0.23];
     API.aTrunk(b, 0, -0.02, 0, 0.021, 0.86, 5, [0.74, 0.69, 0.6]);
     for (const [x, y, z, r, sy] of [[0.01, 0.9, 0, 0.14, 0.85], [0.1, 0.77, 0.05, 0.13, 0.85], [-0.09, 0.71, -0.06, 0.13, 0.85], [0.02, 0.61, 0.09, 0.11, 0.85]])
-      clump(b, x, y, z, r, sy, vary(col, R, 0.1), R, { leaf: 1, len: 1.4, w: 0.8, sag: 0.62 });
+      clump(b, x, y, z, r, sy, vary(col, R, 0.1), R, { leaf: 1, len: 1.4, w: 0.8, sag: 0.62, far2: 2 });
     return b.geometry();
   }
   function broadGeo() {   // the broad-crowned hardwood (Macaranga, Hagenia; the black wattle): a short stout trunk forking into two limbs under a wide crown of leaf rosettes at the branch ends
@@ -496,7 +496,7 @@
       root.traverse((m) => { const p = m.isMesh && m.geometry.attributes.position, t = p && to.get(p); if (t) { m.material = t; n++; } }); st.leaves = n;
       if (!lo) { const make = () => { FAR = 1; const g = [eucGeo(), broadGeo(), bambooGeo(), bushGeo(), grmGeo(false)]; FAR = 0; return g; }, far = make(); FAR2 = true; const far2 = make(); FAR2 = false;
         const M = API.LOD.tier === 1, q = M ? 0.72 : 0.85;   // (the distances: SREDNJA's shorter still, and fewer of the farthest plants)
-        farLeaves({ root, out }, [...KB.slice(0, 4).map((g, k) => [g, [[far[k], (k < 3 ? 44 : 34) * q], [far2[k], 95 * q]], cut, k < 3 ? 430 : 330, (M ? [0.75, 0.62, 0.48, 0.4] : [0.85, 0.75, 0.6, 0.5])[k]]), [bg, [[far[4], 38 * q], [far2[4], 90 * q]], cut, 330], [wg, [[wallGeo(true), 30 * q]], null, 330], [rg, [[reedGeo(true), 32 * q]], cut, 330], [pg, null, null, 40 * q, 1, 0.4], [gr, null, null, 48 * q, 1, 0.4]]); }
+        farLeaves({ root, out }, [...KB.slice(0, 4).map((g, k) => [g, [[far[k], (k < 3 ? 44 : 34) * q], [far2[k], (k ? 95 : 150) * q]], cut, k < 3 ? 430 : 330, (M ? [0.75, 0.62, 0.48, 0.4] : [0.85, 0.75, 0.6, 0.5])[k]]), [bg, [[far[4], 38 * q], [far2[4], 90 * q]], cut, 330], [wg, [[wallGeo(true), 30 * q]], null, 330], [rg, [[reedGeo(true), 32 * q]], cut, 330], [pg, null, null, 40 * q, 1, 0.4], [gr, null, null, 48 * q, 1, 0.4]]); }
       else farLeaves({ root, out }, [[pg, null, null, 34], [gr, null, null, 40]]); };   // (NIZKA: only the small plants of the ground, not drawn where they are a few pixels high)
     // the shared tufts take the own shape; the groups of three stones go, with their shadows' copies (the same matrices)
     const drop = new Set(), sh = new Set();

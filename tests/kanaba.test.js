@@ -167,5 +167,11 @@ check('track: no drop to fall into (falling over the edge is Killar\'s alone: th
   check('fields on the slopes: run lengths in order, inside the grid, within 460 m of the road', cells === 729 && !wrong && far < 460, `${cells} cells, ${wrong} wrong, farthest ${far.toFixed(0)} m`);
 }
 
+// 11. the houses by the road drawn once: taken out of the shared builder's list before it builds (LK.pre), not after (LK.hise comes last)
+{
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'world-kanaba-obcestje.js'), 'utf8'), pre = src.slice(src.indexOf('BL = B.slice()')).split('return r; };')[0], hise = src.slice(src.indexOf('LK.hise = '), src.indexOf('BL = B.slice()'));
+  check('houses by the road: out of the shared list before the shared builder draws them', /for \(const b of OWN\) B\.splice\(B\.indexOf\(b\), 1\)/.test(pre) && /own = OWN/.test(hise) && !/splice/.test(hise));
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;

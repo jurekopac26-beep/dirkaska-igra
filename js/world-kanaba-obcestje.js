@@ -458,7 +458,6 @@
   let WC = null; const WET = { get value() { return WC && WC.k0 ? Math.min(1, Math.max(0, 1 - WC.K.value / WC.k0)) : 0; } };
   const TLA_F = 'varying vec3 vKv;\nuniform float kWet;\n' +
     'vec3 kSoil( vec4 a, vec4 b ) { vec3 c = mix( vec3( 0.32, 0.2, 0.135 ), vec3( 0.48, 0.33, 0.235 ), clamp( b.b * 1.6 - 0.3, 0.0, 1.0 ) ); c = mix( c, vec3( 0.43, 0.375, 0.32 ), smoothstep( 0.6, 0.74, a.g ) * 0.6 ); return c * ( 0.42 + 1.16 * a.g ) * ( 0.76 + 0.48 * b.g ) * mix( vec3( 1.0 ), vec3( 0.72, 0.6, 0.53 ), kWet ); }\n' +   // (stones greyer than the earth; larger clods and darker, damper places from the wide read)
-    'vec3 kPool( vec3 c, vec4 a, vec4 b, float ke ) { return mix( c, vec3( 0.4, 0.4, 0.4 ), 0.8 * kWet * smoothstep( 0.0, 0.05, 0.43 - b.b + ( a.b - 0.5 ) * 0.22 ) * smoothstep( 0.6, 0.9, ke ) ); }\n' +
     'vec3 kGrass( vec3 c, vec4 a, vec4 b ) { vec3 g = c * ( 0.42 + 1.2 * a.r ) * ( 0.8 + 0.4 * b.b ); return mix( g, g.g * vec3( 1.15, 1.0, 0.56 ), 0.12 + smoothstep( 0.5, 0.75, b.b ) * 0.42 ); }\n' +
     'vec3 kClump( vec3 g, float c, float far ) { float t = smoothstep( 0.3, 0.8, c ); return g * mix( vec3( 1.06, 1.03, 0.98 ), vec3( 0.78, 0.85, 0.79 ), t * far ); }\n';   // (short trodden grass, paler; taller dark clumps in it)
   const TLA_V = (v) => v.replace('#include <common>', '#include <common>\nattribute vec3 kv;\nvarying vec3 vKv;').replace('void main() {', 'void main() {\n\tvKv = kv;');
@@ -474,7 +473,7 @@
           'ke = max( ke, ( 1.0 - smoothstep( -0.25, 0.25, abs( vKv.y - 0.5 ) - 0.45 - kn * 0.9 ) ) * smoothstep( 0.0, 0.25, kb.b - 0.5 + vKv.z * 0.35 ) );',
           'ke = max( ke, smoothstep( -0.2, 0.2, vKv.z - 1.3 + kn * 1.7 ) );',
           'vec3 kd = kSoil( ka, kb ) * mix( 1.0, mix( 0.95, 1.42, smoothstep( 0.0, 0.45, kh + kn * 0.4 ) ) * ( 1.0 - 0.36 * smoothstep( 0.84, 1.0, kh + kn * 0.3 ) ), kf );',
-          'diffuseColor.rgb *= mix( mix( kClump( kGrass( vColor.rgb, ka, kb ), kb.b, smoothstep( 0.6, 2.4, vKv.x ) ), kPool( kd, ka, kb, ke * ( 1.0 - kf ) ), ke ), vColor.rgb * 0.92, kw );'].join('\n')); };
+          'diffuseColor.rgb *= mix( mix( kClump( kGrass( vColor.rgb, ka, kb ), kb.b, smoothstep( 0.6, 2.4, vKv.x ) ), kd, ke ), vColor.rgb * 0.92, kw );'].join('\n')); };
     m.needsUpdate = true;
   }
   /* ---- fields on the slopes and the view into the valley (docs/proge/kanaba.md, »Krog 4«) ----
@@ -507,7 +506,7 @@
           'ke = max( ke, smoothstep( -0.2, 0.2, vKv.z - 1.3 + kn * 1.7 ) );',                             // the face of a cut
           'vec3 kd = kSoil( ka, kb ); if ( kf > 0.5 ) { float kr = 0.5 + 0.32 * sin( vUv.x * 41.0 + kb.b * 9.0 ) + 0.18 * sin( vUv.x * 97.0 + ka.b * 7.0 ); kd *= mix( 0.95, 1.42, smoothstep( 0.0, 0.45, kh + kn * 0.4 ) ) * ( 1.0 - 0.36 * smoothstep( 0.84, 1.0, kh + kn * 0.3 ) ) * ( 0.78 + 0.44 * kr ); }',   // (dug earth: the slid foot dull, the subsoil light with rain rills down it, the topsoil under the turf dark)
           'float kw = smoothstep( 0.76, 0.9, min( vColor.r, min( vColor.g, vColor.b ) ) );',                // (snow keeps its colour)
-          'diffuseColor.rgb *= mix( mix( kClump( kGrass( vColor.rgb, ka, kb ), clamp( ka.b * 0.4 + kb.b * 0.6, 0.0, 1.0 ), smoothstep( 0.6, 2.4, vKv.x ) ), kPool( kd, ka, kb, ke * ( 1.0 - kf ) ), ke ), vColor.rgb * 0.92, kw );'].join('\n')); };
+          'diffuseColor.rgb *= mix( mix( kClump( kGrass( vColor.rgb, ka, kb ), clamp( ka.b * 0.4 + kb.b * 0.6, 0.0, 1.0 ), smoothstep( 0.6, 2.4, vKv.x ) ), kd, ke ), vColor.rgb * 0.92, kw );'].join('\n')); };
     m.needsUpdate = true;
   }
   /* the stone wall under the hairpin (the shared builder's: courses of equal blocks with black joints): rubble of every size in pale mortar, stained where water runs.
