@@ -183,7 +183,8 @@
   /* VISOKA's trees and bushes farther off: a lighter shape without the leaf texture (pairs: the full shape, the light one, the distance it
      takes over at, its material, the distance past which the plant is left out), swapped in place each frame as the low tier's treeLod does (js/world-prelaz.js), so no new draw calls. The far
      shape's vertices stand behind the full one's in the same attributes and only the index differs: the season paints both. The small
-     plants of the ground are left out where they are a few pixels high. The plants are drawn before the ground and the nearest first, so what they hide is not shaded (the picture is the same) */
+     plants of the ground are left out where they are a few pixels high. The plants are drawn before the ground and the nearest first, so what they hide is not shaded (the picture is the same),
+     but after the sky's dome (renderOrder -100, js/render.js): it tests no depth and would cover them, white plants in the car view, the photo and the replay */
   function farLeaves({ root, out }, list) {   // list: [the full shape, [[a farther shape, from this distance (m) on], ...], their material, the distance past which the plant is left out (0: never), the share of the plants kept in the farthest shape, the share a chunk of ground plants loses by and by from 6 to 32 m]
     const by = new Map(), L = [], mixed = new Set(), R = rng(5501);
     for (const [g, fs, mat, end, keep, thin] of list) {
@@ -208,7 +209,7 @@
       let b = Infinity; for (let k = 0; k < o.xz.length; k += 2) { const p = o.xz[k] - x, q = o.xz[k + 1] - z, d = p * p + q * q; if (d < b) b = d; } return Math.sqrt(b); };
     const prev = out.dyn.afterCam; out.farLeaves = L.length;
     out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); const x = cam.position.x, z = cam.position.z;
-      for (const o of L) { const d = near(o, x, z), e = o.e; o.m.renderOrder = Math.min(-1, d - 5000); let f = 0; if (o.g) { while (f < e.d.length && d > e.d[f]) f++; if (o.m.geometry !== o.g[f]) { o.m.geometry = o.g[f]; o.m.material = f ? e.mat || o.mat : o.mat; } }
+      for (const o of L) { const d = near(o, x, z), e = o.e; o.m.renderOrder = Math.min(-1, d / 60 - 97); let f = 0; if (o.g) { while (f < e.d.length && d > e.d[f]) f++; if (o.m.geometry !== o.g[f]) { o.m.geometry = o.g[f]; o.m.material = f ? e.mat || o.mat : o.mat; } }
         const off = e.end > 0 && d > e.end; o.m.count = off ? 0 : f > 1 ? Math.ceil(o.n * e.keep) : e.thin ? Math.ceil(o.n * (1 - e.thin * Math.min(1, Math.max(0, (d - 6) / 26)))) : o.n; if (off !== o.off) { o.off = off; if (off) { o.ly = o.m.layers.mask; o.m.layers.mask = 0; } else o.m.layers.mask = o.ly; } } };   // (a chunk left out: off every layer, else the renderer still sets it up for a draw of nothing)
     // no camera (World.update(W, 0, null), the world test's pose): as built, every chunk whole and in its full shape, whichever way the camera went before; the next picture's afterCam sets them all again
     const pose = out.dyn.ext;
