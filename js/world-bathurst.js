@@ -167,8 +167,8 @@
         const cr = Math.hypot(p[0], p[2]) < (sp === 2 ? 0.27 : 0.21) && p[1] > low + 0.05 && p[1] < 0.95 ? col : rim(col);   // (a phone's shadow, world.js treeShadow, is one solid lump over the vertices that are clearly green: only the thick of the crown, not the loose tips)
         return pt(p, nm([p[0], (p[1] - mid) * 0.9 + 0.2, p[2]]), [cr[0] * k, cr[1] * k, cr[2] * k], (top ? 0.75 : 0.25) + i * fl * 0.243, 0.25 - j * 0.243); });
       for (let k = 2; k < id.length; k++) I.push(id[0], id[k - 1], id[k]);
-      if (SH) for (let m = 0, M = far ? 2 : sp === 2 ? 6 : 10; m < M; m++) {   // the shadow: many small solid bunches of leaves strewn over the card (28. 12. 2026: ten of 17 % of its size, three of 40 % drew spikes on the road), with the sun between them; no holes from the picture, they cost more
-        const a0 = nc++ * 2.39996, d = Math.sqrt((m + 0.5) / M) * 0.78, u = Math.cos(a0) * d, v = Math.sin(a0) * d, z = (far ? 0.26 : sp === 2 ? 0.21 : 0.17) * (0.75 + (nc * 0.618 % 1) * 0.5), h = [];
+      if (SH) for (let m = 0, M = far ? 2 : sp === 2 ? 5 : 8; m < M; m++) {   // the shadow: many small solid bunches of leaves strewn over the card (28. 12. 2026: eight of 19 % of its size, three of 40 % drew spikes on the road), with the sun between them; no holes from the picture, they cost more
+        const a0 = nc++ * 2.39996, d = Math.sqrt((m + 0.5) / M) * 0.78, u = Math.cos(a0) * d, v = Math.sin(a0) * d, z = (far ? 0.26 : sp === 2 ? 0.23 : 0.19) * (0.75 + (nc * 0.618 % 1) * 0.5), h = [];
         for (let k = 0; k < 3; k++) { const a = a0 * 1.7 + k * TAU / 3 + ((nc * 7 + k * 5) % 4) * 0.13, w = z * (k ? 1.05 : 1.4), i = (u + Math.cos(a) * w) * hw, j = (v + Math.sin(a) * w) * hh;
           h.push(pt([c[0] + ax[0] * i + ay[0] * j, c[1] + ax[1] * i + ay[1] * j, c[2] + ax[2] * i + ay[2] * j], [0, 1, 0], [0.5, 0.5, 0.5], 0.5, 0.75)); }
         SH.push(...h); }

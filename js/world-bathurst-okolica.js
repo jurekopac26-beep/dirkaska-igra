@@ -625,7 +625,7 @@
   const btCvet = API.btCvet = (x, z) => sstep(0.5, 0.68, API.NR.n4(x * 0.55 + 410, z * 0.55 - 230)) * (0.4 + 0.6 * sstep(0.35, 0.6, API.NR.n4(x * 2.9 - 70, z * 2.9 + 15)));
   const cvetje = (ctx) => {
     const T = API.T, gH = API.nrGround, R = rng(28126), L = [], barve = [[0.7, 0.5, 1.02], [0.78, 0.53, 1.02], [0.62, 0.5, 1.06]];
-    for (let i = 0; i < T.N; i++) for (const sd of [-1, 1]) for (let k = 0; k < 9; k++) {
+    for (let i = 0; i < T.N; i++) for (const sd of [-1, 1]) for (let k = 0; k < (API.LOD.tier ? 9 : 6); k++) {
       const e = Math.pow(R(), 1.4) * 52, o = sd * ((sd > 0 ? T.br : T.bl)[i] + 1 + e), x = T.px[i] + T.nx[i] * o + R() - 0.5, z = T.pz[i] + T.nz[i] * o + R() - 0.5, h = R(), w = R(); if (w > btCvet(x, z) || API.nrLCf(x, z, 0) < 0.6) continue;
       const q = API.nrNear(x, z), r = lerp(0.6, 1.9, clamp(e / 30, 0, 1)) * (0.75 + 0.5 * h); if (q.i < 0 || (q.dd > 0 ? q.dd : q.d - (q.lat > 0 ? T.br : T.bl)[q.i]) < r * 1.35 + 0.2 || ctx.excluded(x, z)) continue;
       const c = barve[Math.floor(h * 97 % 3)], t = 0.9 + 0.25 * (w * 7 % 1); L.push([x, gH(x, z), z, r, 0.32 + 0.22 * h, c.map((v) => v * t), h]); }
@@ -643,9 +643,9 @@
       const cel = stoz ? (n === 6 ? 3 : Math.floor(f * 3)) : (g8 > r8 * 1.04 ? 6 : 4) + (f < 0.5 ? 0 : 1), F = f * 97 % 6.283, D = r * (stoz ? 1.62 : 1.38), v = stoz ? Math.min((y - hi) * 0.72, r * 0.85) : 0, sred = stoz ? v > 0.45 : r > 1.1, k0 = stoz ? 1.02 : 1.1, k1 = stoz ? 1.2 : 1.1;
       const U = (cel % 4) * 0.25 + 0.125, V = (cel >> 2) * 0.5 + 0.25; let sx = 0, sz = 0;
       if (!stoz) { let a = 0, b = 0, c = 0, d = 0, e = 0; for (const q of R) { const u = P[q] - x, w = P[q + 2] - zz, hh = P[q + 1] - y; a += u * u; b += u * w; c += w * w; d += u * hh; e += w * hh; } const q = a * c - b * b; if (Math.abs(q) > 1e-6) { sx = (d * c - e * b) / q; sz = (e * a - d * b) / q; } }   // (the slope under it)
-      if (!stoz && r > 2.4) {   // (a wide patch lies on the ground's own shape: 6 x 6 points)
-        const c = Math.cos(F), w = Math.sin(F); for (let j = 0; j < 6; j++) for (let i = 0; i < 6; i++) { const u = (i / 2.5 - 1) * D * 0.72, q = (j / 2.5 - 1) * D * 0.72, X = x + u * c - q * w, Z = zz + u * w + q * c, gx = gH(X + 0.8, Z) - gH(X - 0.8, Z), gz = gH(X, Z + 0.8) - gH(X, Z - 0.8), l = Math.hypot(gx, 1.6, gz);
-          o.p.push(X, gH(X, Z) + 0.05, Z); o.n.push(-gx / l, 1.6 / l, -gz / l); o.c.push(r8 * 1.1, g8 * 1.1, b8 * 1.1); o.t.push(U + (i / 2.5 - 1) * 0.123, V + (j / 2.5 - 1) * 0.246); if (i < 5 && j < 5) { const e = m + j * 6 + i; o.i.push(e, e + 6, e + 1, e + 1, e + 6, e + 7); } }
+      if (!stoz && r > 2.4) {   // (a wide patch lies on the ground's own shape: 6 x 6 points, on NIZKA 4 x 4)
+        const n = API.LOD.tier ? 5 : 3, h = n / 2, c = Math.cos(F), w = Math.sin(F); for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const u = (i / h - 1) * D * 0.72, q = (j / h - 1) * D * 0.72, X = x + u * c - q * w, Z = zz + u * w + q * c, gx = gH(X + 0.8, Z) - gH(X - 0.8, Z), gz = gH(X, Z + 0.8) - gH(X, Z - 0.8), l = Math.hypot(gx, 1.6, gz);
+          o.p.push(X, gH(X, Z) + 0.05, Z); o.n.push(-gx / l, 1.6 / l, -gz / l); o.c.push(r8 * 1.1, g8 * 1.1, b8 * 1.1); o.t.push(U + (i / h - 1) * 0.123, V + (j / h - 1) * 0.246); if (i < n && j < n) { const e = m + j * (n + 1) + i; o.i.push(e, e + n + 1, e + 1, e + 1, e + n + 1, e + n + 2); } }
         st.zaplate++; st.siroke = (st.siroke || 0) + 1; return; }
       const nl = Math.hypot(sx, 1, sz), y0 = stoz ? hi : y;
       if (sred) { o.p.push(x, y0 + v, zz); o.n.push(-sx / nl, 1 / nl, -sz / nl); o.c.push(r8 * k0, g8 * k0, b8 * k0); o.t.push(U, V); }
@@ -663,9 +663,10 @@
     for (const [x, y, zz, r, v, c] of z.police) {   // (dry grass on the cutting's ledges)
       const o = kv(x, zz), m = o.p.length / 3, U = Math.floor(r * 97) % 3 * 0.25 + 0.125, F = Math.abs(x * 7) % 6.283; o.p.push(x, y + v, zz); o.n.push(0, 1, 0); o.c.push(...c); o.t.push(U, 0.25);
       for (let q = 0; q < 4; q++) { const a = F + q * Math.PI / 2, u = Math.cos(a), w = Math.sin(a); o.p.push(x + u * r * 1.5, y - 0.04, zz + w * r * 1.5); o.n.push(u * 0.45, 0.89, w * 0.45); o.c.push(c[0] * 1.15, c[1] * 1.15, c[2] * 1.15); o.t.push(U + (q === 0 || q === 3 ? 0.123 : -0.123), 0.25 + (q < 2 ? 0.246 : -0.246)); o.j.push(m, m + 1 + (q + 1) % 4, m + 1 + q); } }
-    for (const [x, y, zz, r, v, c, h] of z.cvet || []) {   // (the spring flowers: a low mound of spikes)
-      const o = kv(x, zz), m = o.p.length / 3, U = Math.floor(h * 4) * 0.25 + 0.125, F = h * 97 % 6.283; o.p.push(x, y + v, zz); o.n.push(0, 1, 0); o.c.push(...c); o.t.push(U, 1.25);
-      for (let q = 0; q < 4; q++) { const a = F + q * Math.PI / 2, X = x + Math.cos(a) * r * 1.35, Z = zz + Math.sin(a) * r * 1.35; o.p.push(X, gH(X, Z) + 0.05, Z); o.n.push(Math.cos(a) * 0.3, 0.95, Math.sin(a) * 0.3); o.c.push(...c); o.t.push(U + (q === 0 || q === 3 ? 0.123 : -0.123), 1.25 + (q < 2 ? 0.246 : -0.246)); o.j.push(m, m + 1 + (q + 1) % 4, m + 1 + q); }
+    for (const [x, y, zz, r, v, c, h] of z.cvet || []) {   // (the spring flowers: a low mound of spikes, the wide ones further off flat)
+      const o = kv(x, zz), m = o.p.length / 3, U = Math.floor(h * 4) * 0.25 + 0.125, F = h * 97 % 6.283; const sr = r < 1.3 && API.LOD.tier > 0; if (sr) { o.p.push(x, y + v, zz); o.n.push(0, 1, 0); o.c.push(...c); o.t.push(U, 1.25); }
+      for (let q = 0; q < 4; q++) { const a = F + q * Math.PI / 2, X = x + Math.cos(a) * r * 1.35, Z = zz + Math.sin(a) * r * 1.35; o.p.push(X, gH(X, Z) + 0.05, Z); o.n.push(Math.cos(a) * 0.3, 0.95, Math.sin(a) * 0.3); o.c.push(...c); o.t.push(U + (q === 0 || q === 3 ? 0.123 : -0.123), 1.25 + (q < 2 ? 0.246 : -0.246)); if (sr) o.j.push(m, m + 1 + (q + 1) % 4, m + 1 + q); }
+      if (!sr) o.i.push(m, m + 2, m + 1, m, m + 3, m + 2);
       st.cvet = (st.cvet || 0) + 1; }
     for (const o of C.values()) for (let k = 1; k < o.t.length; k += 2) o.t[k] /= 1.5;   // (three rows of pictures; above they are counted in halves)
     const mark = (m) => { m.name = 'rob'; m.userData.rob = m.userData.lj = true; }, gr = new THREE.Group(); ost.addTo(gr, out.matV, false, true); gr.children.forEach(mark);
