@@ -292,3 +292,49 @@ Klici risanja in oglišča (suho):
 | 2850 m | 129 → 130 | 456k → 449k | 133 → 137 | 523k → 484k | 153 → 142 | 754k → 506k |
 
 **Na nobenem mestu in pri nobeni od teh nastavitev ni več kot 9 % počasneje od `main`.** Podrast in nizko rastje pod mladimi drevesi, ki ju ne bi bilo videti, nista narisana.
+
+## Deveti krog: hitrost med 200 in 1100 m (28. 12. 2026)
+
+Pregled petega kroga je pokazal, da je veja na 210 m od štarta 19–22 % in med 310 in 1010 m 9–15 % počasnejša od `main`. Prvo sta odpravila že šesti in osmi krog. Ostali so 410 m (NIZKA +21 %, VISOKA +11 %) in na NIZKI 1110 m (+13 %). Vzroka sta bila dva:
+
+- **sence dreves ob cesti na NIZKI** (10–13 ms na sličico): senco je metala vsaka druga kartica krošnje, tudi globoko v gozdu, in listje je senco bralo z mehkim filtrom. Zdaj velja isto kot na višjih ravneh: senco mečejo drevesa do 10 m od ceste in listje jo prebere enkrat. Senco meče vsaka šesta kartica (na SREDNJI in VISOKI vsaka osma, prej šesta), zato so sence krošenj na cesti nekoliko redkejše;
+- **visoka trava na robu prepada** (178–244 m od štarta, 260 šopov): bila je polovica vseh trikotnikov rastja v kadru. Šop ima zdaj sedem listov iz dveh delov (NIZKA šest) namesto enajstih iz treh, listi so nekoliko širši.
+
+Preizkušeno in opuščeno, ker ni prineslo nič: risanje rastja za avtom brez izreza, vrstni red dreves od ceste navzven, manj kartic v krošnjah druge vrste.
+
+Čas sličice v ms, `main` 88f0078 → veja, kamera za avtom 1,4, 640 × 360, programsko risanje, mediana 15 parov. V oklepaju je mediana razlik v parih. Meja je +10 %.
+
+410 m od štarta (najslabše mesto):
+
+| Raven in nastavitev | Suho | Dež |
+|---|---|---|
+| VISOKA »Visoko« | 171,8 → 138,6 (−19 %) | 170,0 → 139,0 (−20 %) |
+| VISOKA »Normalno« | 123,8 → 110,3 (−10 %) | 125,4 → 113,1 (−11 %) |
+| VISOKA »Visoko« in cenejše sence | 114,9 → 121,4 (+7 %) | 115,4 → 124,8 (+8 %) |
+| VISOKA »Normalno« in cenejše sence | 100,8 → 106,1 (+6 %) | 104,8 → 111,7 (+8 %) |
+| SREDNJA »Normalno« | 123,5 → 123,7 (+2 %) | 121,8 → 119,9 (−1 %) |
+| SREDNJA »Normalno« in cenejše sence | 97,5 → 98,2 (+3 %) | 95,3 → 98,0 (+3 %) |
+| NIZKA »Normalno« | 96,8 → 90,3 (−7 %) | 97,8 → 92,6 (−7 %) |
+| NIZKA »Normalno« in cenejše sence | 80,8 → 80,6 (−1 %) | 80,2 → 81,0 (+1 %) |
+
+Pregled proge s 4 pari (razlika v parih; cenejše sence, kjer je razlika do `main` največja). Zvezdica: ponovljeno s 15 pari, ker je bila točka v pregledu blizu meje ali nad njo.
+
+| Od štarta | VISOKA »Normalno« suho / dež | VISOKA »Visoko« suho / dež | SREDNJA suho / dež | NIZKA suho / dež |
+|---|---|---|---|---|
+| 210 m | −8 / −6 % | −6 / −2 % | −24 / −10 % | −6 / −17 % |
+| 310 m | −3 / −1 % | −7 / −3 % | −11 / −4 % | −11 / −19 % |
+| 510 m | −1 / −5 % | −2 / 0 % | +5 / +5 % | −1 / −3 % |
+| 610 m | 0 / −4 % | −9 / −8 % | +3 / −1 % | −3 / −3 % |
+| 710 m | −4 / −20 % | −4 / −7* % | −5 / −7 % | −10 / −7 % |
+| 810 m | −10 / −7 % | ni merjeno | −12 / −9 % | −12 / −10 % |
+| 910 m | +1 / +6 % | −3 / 0* % | −3 / −7 % | 0 / −12 % |
+| 1010 m | −8 / −12 % | −14 / +6 % | −6 / −17 % | −8 / −8 % |
+| 1110 m | −4 / +2 % | +7 / +6* % | −1* / +7 % | 0 / +6 % |
+| 2010 m | −3 / −12 % | −7* / −19 % | −18 / −19 % | −10 / −10 % |
+| 2110 m | −4 / +4 % | +2 / −1 % | −1 / +5 % | 0 / −6 % |
+| 3010 m | +5* / +1 % | +1* / −1* % | +2 / −5 % | −7 / 0 % |
+| 3210 m | −8 / −5 % | ni merjeno | −4 / −6 % | −10 / −12 % |
+
+Pred ponovitvijo so kazale največ: 1110 m VISOKA »Visoko« dež +16 %, 710 m isto +17 %, 3010 m VISOKA »Normalno« suho +16 %. Točka s 4 pari ima torej raztros okoli ±10 % ali več.
+
+Na 410 m je klicev risanja 129 (`main` 119) in 400 tisoč oglišč (`main` 654 tisoč); največ klicev po progi je 267 na 3010 m, kot pred tem krogom.

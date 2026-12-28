@@ -432,8 +432,8 @@
       prev(sh, r); sh.fragmentShader = sh.fragmentShader.split('( gl_FrontFacing ) ? vLightFront : vLightBack').join('vLightFront').split('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack').join('vIndirectFront');
       // (the shadow on a leaf from five readings of the shadow map, as the game's cheaper shadows have it, instead of seventeen: its soft edge is lost among the leaves anyway)
       sh.fragmentShader = sh.fragmentShader.replace('#include <shadowmap_pars_fragment>', THREE.ShaderChunk.shadowmap_pars_fragment.replace(low || high ? /#if defined\( SHADOWMAP_TYPE_PCF \)/g : '#if defined( SHADOWMAP_TYPE_PCF )', '#if 0'));
-      // (above the low level: one reading only. On the low and the high one the soft filter of js/render-senca.js goes too, or it would still take its sixteen: hence every PCF branch above)
-      if (!low) sh.fragmentShader = sh.fragmentShader.replace(/shadow = \( texture2DCompare\( shadowMap, shadowCoord\.xy, shadowCoord\.z \) \* 2\.0 \+[\s\S]*?\/ 6\.0;/, 'shadow = texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z );');
+      // (then one reading only, on every level. On the low and the high one the soft filter of js/render-senca.js goes too, or it would still take its sixteen: hence every PCF branch above)
+      sh.fragmentShader = sh.fragmentShader.replace(/shadow = \( texture2DCompare\( shadowMap, shadowCoord\.xy, shadowCoord\.z \) \* 2\.0 \+[\s\S]*?\/ 6\.0;/, 'shadow = texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z );');
       if (low || flat) return;   // (the low quality level: the dissolving costs more there than it shows)
       // a card of a crown (its normals are half as long: Buf.nk) that is seen from its edge dissolves: it would be a coloured stick in the air beside the tree
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 ujE;').replace('#include <project_vertex>', '#include <project_vertex>\nujE = vec4( mvPosition.xyz, 1.0 - step( 0.6, dot( normal, normal ) ) );');
@@ -638,7 +638,9 @@
       return; }
     if (o.kind === 'cane') {   // long arching grass at the brink (js/world-ujarras.js, brink): a fountain of blades
       const c = like(A.TALL, rn, o.x, o.z, 1.3, 0.3), g = [c[0] * 0.94, c[1] * 1.08, c[2] * 0.8];
-      rosette(b, rn, A.TALL, o.x, y, o.z, o.h * 1.15, o.h * 0.5, 5, 1.45, 0.35, g, 0.62, 1.2, 3); rosette(b, rn, A.TALL, o.x, y, o.z, o.h * 1.1, o.h * 0.46, 6, 1.12, -0.75, g, 0.55, 1.12, 3); return; }
+      // (260 of them on 66 m of the road: seven blades (six on the low level) of two pieces each, a little wider; with eleven of three they were half of all the plants' triangles there and a sixth of the frame)
+      const w = API.LOD.tier === 0 ? 0.52 : 0.56, n = API.LOD.tier === 0 ? 2 : 3;
+      rosette(b, rn, A.TALL, o.x, y, o.z, o.h * 1.15, o.h * w, n, 1.4, 0.45, g, 0.62, 1.2, 2); rosette(b, rn, A.TALL, o.x, y, o.z, o.h * 1.1, o.h * w, 4, 1.05, -0.5, g, 0.55, 1.12, 2); return; }
     if (o.kind === 'stump') {   // an old dark stump, broken off, with bromeliads on it
       const h = o.h, r = o.r, lx = (rn() - 0.5) * 0.35, lz = (rn() - 0.5) * 0.35, D = [0.52, 0.45, 0.37];
       b.tube([[o.x, y - 0.35, o.z], [o.x + lx * 0.4, y + h * 0.5, o.z + lz * 0.4], [o.x + lx, y + h, o.z + lz]], [r * 1.35, r, r * 0.86], 7, D, 0.5, 0.95);
@@ -671,11 +673,11 @@
       const h = kind === 3 ? 2.2 + rn() * 3.2 : kind === 1 ? 14 + rn() * 7 : kind === 2 ? 8 + rn() * 5 : kind === 4 ? 7 + rn() * 4 : 8 + rn() * 7.5, key = (near ? 'n' : 'f') + Math.floor(x / 96) + ',' + Math.floor(z / 96);
       if (dd < 40) roofAdd(x, z, kind === 3 ? 1.8 : kind === 2 ? 1.6 : Math.min(Math.max(1.8, axis - 4.6), h * (kind === 1 ? 0.27 : 0.32)));
       if (dd < 12 && kind !== 3) drop(x, z, kind === 4 ? 6 : 7, kind === 4 ? 2 : 1);
-      let b = C.get(key); if (!b) C.set(key, b = new Buf()); const m0 = b.m; tree(b, rn, kind, x, vrGround(x, z) - 0.1, z, h, Math.max(1.8, axis - 4.6), near); if (!low && near && dd > CAST) b.noShadow(m0);   // (high level: deeper in the wood a tree's shadow falls on other trees; drawing it cost much of the frame)
+      let b = C.get(key); if (!b) C.set(key, b = new Buf()); const m0 = b.m; tree(b, rn, kind, x, vrGround(x, z) - 0.1, z, h, Math.max(1.8, axis - 4.6), near); if (near && dd > CAST) b.noShadow(m0);   // (deeper in the wood a tree's shadow falls on other trees; drawing it cost much of the frame)
       stats.trees++; if (near) stats.near++;
     }
     { const rn = rng(77); for (const o of own) { if ((o.kind === 'banana' || o.wild) && mine.some((m) => (o.x - m[0]) ** 2 + (o.z - m[1]) ** 2 < (m[2] + 1.2) ** 2)) continue; const key = 'n' + Math.floor(o.x / 96) + ',' + Math.floor(o.z / 96); let b = C.get(key); if (!b) C.set(key, b = new Buf()); planted(b, rn, o); } }
-    const L = []; for (const [k, b] of C) { const m = b.mesh(mat, k[0] === 'n' ? 'ujDrevje' : 'ujGozd', k[0] === 'n' ? (low ? 2 : 6) : 0); m.receiveShadow = false; ctx.root.add(m); L.push([m, 430]); }
+    const L = []; for (const [k, b] of C) { const m = b.mesh(mat, k[0] === 'n' ? 'ujDrevje' : 'ujGozd', k[0] === 'n' ? (low ? 6 : 8) : 0); m.receiveShadow = false; ctx.root.add(m); L.push([m, 430]); }
     places = []; return L;
   }
   // the cells (4 m) under the crowns that reach the road's edge: 1 leaves, 2 the petals of a tree in flower
