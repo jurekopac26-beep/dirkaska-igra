@@ -141,8 +141,8 @@ const Vzmetenje = (function () {
     if (tex && sunK && sunK[3] === winter && sunK[0] * x + sunK[1] * y + sunK[2] * z > 0.998) return;
     sunK = [x, y, z, winter]; bake(x, y, z);
     if (!tex) {
-      tex = own(() => new THREE.DataTexture(data, N, N, THREE.RGBAFormat)); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter;
-      tex.generateMipmaps = true; tex.anisotropy = 2; uni.uVzT.value = tex;
+      tex = own(() => new THREE.DataTexture(data, N, N, THREE.RGBAFormat)); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapNearestFilter;
+      tex.generateMipmaps = true; tex.anisotropy = 1; uni.uVzT.value = tex;
     }
     tex.needsUpdate = true;
   }
@@ -181,8 +181,9 @@ const Vzmetenje = (function () {
   const paved = (m, T) => !!m.userData.asLook || (m.isMeshPhongMaterial && T.def.roadSurface !== 'makadam');
   function* ground(world, T, winterOn) {
     winter = !!winterOn; G = null; if (apart(T)) return;
+    // (shade: low detail draws no relief on the ground, it would cost a tenth of the picture; the wheels and the springs move there too)
     const g = { T, head: new Map(), next: new Int32Array(4096), tri: new Uint32Array(4096), geo: new Uint16Array(4096), n: 0, geos: [] };
-    const cells = new Map(), look = real(T.def), st = g.st = { meshes: 0, verts: 0, tris: 0, ms: 0 };
+    const cells = new Map(), look = real(T.def), shade = !(World.api && World.api.LOD && World.api.LOD.tier === 0), st = g.st = { meshes: 0, verts: 0, tris: 0, ms: 0 };
     for (let i = 0; i < T.N; i++) { const k = ck(Math.floor(T.px[i] / GC), Math.floor(T.pz[i] / GC)), L = cells.get(k); if (L) L.push(i); else cells.set(k, [i]); }
     const close = (x, z) => {   // the road's nearest sample, -1 past 45 m
       const a = Math.floor(x / GC), b = Math.floor(z / GC); let bi = -1, bd = NEAR * NEAR;
@@ -206,6 +207,7 @@ const Vzmetenje = (function () {
         if (look && !hard) {
           const pl = place(T, q, _o, true); if (pl.p < 0) continue;
           const f = clamp((NEAR - Math.abs(q.d)) / 20, 0, 1) * (whole ? clamp((3 - Math.abs(r)) / 2, 0, 1) : clamp((0.35 - r) / 0.2, 0, 1) * clamp((1.5 + r) / 0.8, 0, 1)); if (f <= 0 || !(pl.k > 0 || pl.r > 0)) continue;   // (a mesh of paths and things in one: only what lies on the ground)
+          if (!shade) continue;
           w = w || new Uint8Array(n * 4); w[v * 4 + pl.p] = Math.round(pl.k * f * 255); if (pl.r > 0) w[v * 4 + 2] = Math.round(pl.r * f * 255);
         }
         if ((v & 255) === 255 && now() - t0 > 8) { yield; t0 = now(); }
