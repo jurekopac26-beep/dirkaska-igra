@@ -1071,7 +1071,11 @@
     parks(X); st.kerb = VIDEZ.robnik(X);
     POTI.zgradi(X, VIDEZ);
     const zMat = VIDEZ.odboj(new THREE.MeshLambertMaterial({ map: zid, vertexColors: true })); for (const b of KAM.values()) { const m = X.addM(b, zMat, true); if (m) VIDEZ.vzorec(m.geometry); }
-    VIDEZ.nebo(out.asphaltMat, 1.75, 1.5, 1.15); VIDEZ.skale(X.matV, out); VIDEZ.nebo(X.matV, 1.8, 1.65, 1.45);   // (the road and what stands by it, in the shade)
+    // the road takes the sky only over its shared wear (js/world-cesta.js): World.cesta.finish leaves a road with a shader of its own as it is (no cracks, no broken
+    // edge, no worn lines), so not here but as finish hands over the worn material (o.cestaMat), before render.js lays its wet road on it; the asphalt it left (side roads) with it
+    let cm = null; const cesta = (m) => VIDEZ.nebo(m, 1.75, 1.5, 1.15);
+    Object.defineProperty(out, 'cestaMat', { configurable: true, enumerable: true, get: () => cm, set: (m) => { cm = m; cesta(m); cesta(out.asphaltMat); } });
+    VIDEZ.skale(X.matV, out); VIDEZ.nebo(X.matV, 1.8, 1.65, 1.45);   // (the road and what stands by it, in the shade)
     const G = VIDEZ.ground(X); st.grm = VIDEZ.grmicje(X); st.brez = VIDEZ.balvani(X); st.blok = blok; VIDEZ.crowns(X, G.l); trava = VIDEZ.tufts(X, G);
     out.sipka = st;   // (what was planted and built: the tests)
   };

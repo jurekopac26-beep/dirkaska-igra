@@ -148,6 +148,18 @@ Moč odbite svetlobe je ocena po fotografijah iz razdelka Viri. Čas slike na NI
 
 V celici: sredina vseh 48 mest / najdražje mesto, čas slike proti `main` (88f007878). En zagon na mesto; mesta nad 10 % in znana draga mesta so zamenjana z mediano šestih izmeničnih zagonov. Posamezen zagon niha za ±10 % in več (SREDNJA dež, 4150 m: +24 % v enem zagonu, −6 % v mediani). Nad 10 % ostaneta dve mesti: VISOKA dež s cenejšimi sencami na 3000 m (tri mediane +14, +7 in +9 %, zadnja na skoraj končni kodi) in SREDNJA suho, »Normalno« s cenejšimi sencami na 3150 m. NIZKA ni na novo merjena; proračun telefona drži (141 klicev, 475 tisoč oglišč na sliko).
 
+### Obraba ceste (28. 12. 2026)
+
+Skupna obraba ceste (`js/world-cesta.js`, #2409: razpoke, kolesnice, krpe, zdrobljen rob, obrabljene črte) je na SREDNJI in VISOKI manjkala, ker je `VIDEZ.nebo` asfaltu prej dal svoj senčilnik in `World.cesta.finish` tako cesto preskoči. Zdaj dobi cesta `nebo` šele, ko `finish` odda obrabljeni material (`out.cestaMat`). Kosov z obrabo je toliko kot na `main`: asfalt 43, barva 45, rob 100.
+
+Čas slike proti `main` (d7b2d5e), 22 avtov, 44 izmeničnih parov, mediana parov:
+
+| Mesto | VISOKA, cenejše sence | SREDNJA |
+|---|---|---|
+| 1500 m suho | +3,1 % | −12,8 % |
+| 1500 m dež | +2,2 % | −13,6 % |
+| 3000 m dež | −1,8 % | −8,3 % |
+
 ### Zima in jesen
 
 Pozimi trava in cvetovi izginejo, sneg leži na tleh, drevesih in grmih. Krošnje, debla in grmi imajo pozimi svoje barve (zamolkla sivozelena, sivo lubje, malo snega od zgoraj). Skupno barvanje (`seasonCol`) listje in lubje na ogliščih skoraj pobeli, odtenka posamezne rastline pa skoraj ne, zato je barvo določal samo ta: krošnje so bile turkizne, debla zelena, grmi pisani. Jeseni so bile rdeče tudi smreke (skupno barvanje letnih časov iglavcev ne loči); na tej progi zdaj ostanejo zelene, bukve in grmi se obarvajo kot prej.
@@ -174,5 +186,5 @@ Telefon 844×390, NIZKA, `perf.test.mjs` samo za to progo: klicev risanja povpre
 - `js/render.js`, `seasonCol`: jeseni pordečijo tudi iglavci, na vseh progah; tu je rešeno samo za Šipko.
 - `js/world-prelaz.js`: temna tekstura opornih zidov (`plWallTex`) je skupna, tu zamenjana z lastno; globoka senca pod drevesi je zelo temna.
 - Pogled v daljavo: bela megla na bližnjih drevesih se pri 4750 m ostro stika z ravno zeleno oddaljeno strmino; enako kot prej.
-- Cestna površina: stara cesta na vrh (3600 m–cilj) je v OSM `smoothness=bad`, na fotografijah siva in obrabljena; skupni videz ceste je po vsej progi enako gladek.
+- Cestna površina: stara cesta na vrh (3600 m–cilj) je v OSM `smoothness=bad`, na fotografijah siva in obrabljena; skupna obraba (0,95) je po vsej progi enaka, tudi na novejšem delu.
 - Robnik se lahko prekrije s skupno nalogo »rob ceste«; če ta doda svojega, je treba odstraniti samo klic `VIDEZ.robnik` v `parks()`.
