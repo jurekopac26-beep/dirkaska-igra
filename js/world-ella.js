@@ -203,7 +203,8 @@
   // the ground's own patterns, one texture (read only by eGndMat): r grass from above (tussocks: each one's blades out from its middle, dark between
   // them), g bare earth (clods, small stones), b a wall's stones in rough courses with their joints, a low growth of
   // broad leaves (herbs, the woods' floor): leaf over leaf, dark gaps between them
-  const eDatTex = (d, n) => { const t = new THREE.DataTexture(new Uint8Array(d.buffer), n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t; };
+  const eAni = (t, an) => { const hi = LOD.tier > 0, f = hi ? THREE.LinearMipmapLinearFilter : THREE.LinearMipmapNearestFilter; if (t.minFilter !== f) { t.anisotropy = hi ? an || 4 : 1; t.minFilter = f; t.needsUpdate = true; } return t; };   // (NIZKA: the patterns read once a pixel, from one size of the picture and not along the slant)
+  const eDatTex = (d, n) => { const t = new THREE.DataTexture(new Uint8Array(d.buffer), n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; };
   let eGndT = null, eKrpT = null;
   function eGndTex() {
     if (eGndT) return eGndT;
@@ -255,24 +256,45 @@
   // (the far hills, irFar: a node there is hundreds of metres from the next, so the woods' crowns with the dark between them, the woods' hard edges and the
   // grass with its single bushes come from the same patterns, by the place on the map: aFx, for the nodes themselves move with the camera)
   function eFarMat(mesh) {
-    const p = mesh.geometry.attributes.position, a = new Float32Array(p.count * 2), m = mesh.material, pre = m.onBeforeCompile, tk = { value: eKrpTex() };
+    const p = mesh.geometry.attributes.position, a = new Float32Array(p.count * 2), m = mesh.material, pre = m.onBeforeCompile, tk = { value: eAni(eKrpTex()) }, low = !(LOD.tier > 0);
     for (let k = 0; k < p.count; k++) { a[2 * k] = p.getX(k); a[2 * k + 1] = p.getZ(k); }
     mesh.geometry.setAttribute('aFx', new THREE.BufferAttribute(a, 2));
     m.onBeforeCompile = (sh, r) => {
       pre.call(m, sh, r); sh.uniforms.eKrp = tk;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aFx;\nvarying vec2 vFx;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFx = aFx;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D eKrp;\nvarying vec2 vFx;').replace('#include <color_fragment>', [
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D eKrp;\nvarying vec2 vFx;').replace('#include <color_fragment>', (low ? [   // (NIZKA: one look at the pattern: the woods with their edge and their crowns, the grass in light and dark)
+        '#include <color_fragment>',
+        '  vec4 efA = texture2D( eKrp, vFx / 420.0 );',
+        '  float efW = clamp( ( 0.365 - vColor.g ) * 26.0 + ( efA.r - 0.5 ) * 6.0 - 1.5, 0.0, 1.0 ) * step( vColor.g, 0.4 );',
+        '  diffuseColor.rgb = diffuse * mix( vColor.rgb * ( vColor.g < 0.55 ? 0.72 + efA.a * 0.4 : 1.0 ), vec3( 0.19, 0.245, 0.125 ) * ( 0.3 + efA.a * 1.35 ), efW );'] : [
         '#include <color_fragment>',
         '  vec4 efA = texture2D( eKrp, vFx / 420.0 ), efB = texture2D( eKrp, vFx.yx / 1700.0 + 0.3 ), efC = texture2D( eKrp, vFx / 150.0 + 0.6 ), efD = texture2D( eKrp, vFx.yx / 61.0 + 0.2 );',
         '  float efW = smoothstep( 0.4, 0.6, ( 0.365 - vColor.g ) / 0.115 + ( efB.a - 0.5 ) * 1.3 + ( efA.r - 0.5 ) * 0.7 ) * smoothstep( 0.42, 0.36, vColor.g );',   // (woods, with an edge)
         '  float efH = smoothstep( 0.57, 0.68, efC.a * 0.42 + efD.a * 0.58 + ( efB.r - 0.5 ) * 0.34 + ( efA.a - 0.5 ) * 0.3 );',   // (the bushes: single ones, clumps and thickets by the lie of the land, none alike)
         '  float efG = mix( ( 0.74 + efC.a * 0.26 + efD.a * 0.28 ) * ( 1.0 - 0.42 * efH ), 1.0, smoothstep( 0.5, 0.65, vColor.g ) );',   // (grass and its bushes; the cloud lying in the valley stays white)
-        '  diffuseColor.rgb = diffuse * mix( vColor.rgb * efG, vec3( 0.19, 0.245, 0.125 ) * ( 0.3 + efA.a * 1.4 ) * ( 0.55 + efC.a * 0.45 + efD.a * 0.45 ), efW );'].join('\n'));
+        '  diffuseColor.rgb = diffuse * mix( vColor.rgb * efG, vec3( 0.19, 0.245, 0.125 ) * ( 0.3 + efA.a * 1.4 ) * ( 0.55 + efC.a * 0.45 + efD.a * 0.45 ), efW );']).join('\n'));
     };
-    m.customProgramCacheKey = () => 'ellaDalj';
+    m.customProgramCacheKey = () => low ? 'ellaDaljN' : 'ellaDalj';
+    mesh.renderOrder = mesh.name === 'dolina' ? 48 : 49;   // (after the near world, the nearer sheet first: the pattern worked out only where it is seen, not under the whole picture)
   }
+  const eGMean = () => { const c = API.pkTex().image, x = c.getContext('2d') || c, d = x.getImageData(0, 0, c.width, c.height).data; let q = 0; for (let o = 0; o < d.length; o += 4) q += d[o]; return q / (d.length / 4) / 255; };   // (the shared grit's own mean brightness)
   function eGndMat(m, key) {
-    const pre = m.onBeforeCompile, tx = { value: eGndTex() }, tk = { value: eKrpTex() };
+    const pre = m.onBeforeCompile, tx = { value: eAni(eGndTex()) }, tk = { value: eAni(eKrpTex()) };
+    if (!(LOD.tier > 0)) {   // (NIZKA: the patterns stand in for the shared grit, not on top of it: two looks at them a pixel, in all; no slopes, layers or streaks worked out)
+      const l = new THREE.MeshLambertMaterial({ map: m.map, vertexColors: true }); m.dispose();
+      l.onBeforeCompile = (sh) => { sh.uniforms.eGnd = tx; sh.uniforms.eKrp = tk;
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vEgU;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvEgU = abs( normal.y );');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D eGnd, eKrp;\nvarying float vEgU;').replace('#include <map_fragment>', '').replace('#include <color_fragment>', [
+          '{',
+          '  vec4 egT = texture2D( eGnd, vUv * 3.1 ), egK = texture2D( eKrp, vUv * 0.41 ); vec3 egC = vColor;',
+          '  float egA = clamp( ( vColor.g - vColor.b * 1.6 ) * 14.0, 0.0, 1.0 ), egB = clamp( ( egA * ( 1.0 - 0.9 * egK.b ) + ( egT.r - 0.4 ) * 0.5 + ( egK.a - 0.5 ) * 0.5 ) * 2.5 - 0.75, 0.0, 1.0 ) * step( 0.01, egA );',   // (grass, in tufts where it thins out)
+          '  egC = mix( egA > 0.0 ? mix( egC, vec3( 0.47, 0.35, 0.24 ), min( egA * 3.0, 1.0 ) ) : egC, max( egC, vec3( 0.26, 0.33, 0.15 ) * egA ), egB );',
+          '  egC *= mix( ( vEgU < 0.5 && vColor.r < vColor.b * 1.22 ? 0.35 + egT.b * 1.2 : 0.2 + egT.g * 1.65 ) * ( 0.8 + egK.a * 0.4 ), ( 0.34 + mix( egT.r, egT.a, egK.g ) * 1.3 ) * ( 0.65 + egK.a * 0.7 ), egB );',
+          '  egC *= mix( vec3( 1.0 ), mix( vec3( 0.92, 0.95, 0.95 ), vec3( 1.42, 1.12, 1.3 ), egK.r * egK.r ), egB );',
+          '  diffuseColor.rgb *= egC * MEAN;'.replace('MEAN', eGMean().toFixed(3)),
+          '}'].join('\n')); };
+      l.customProgramCacheKey = () => 'ellaTlaN'; return l;
+    }
     m.extensions = { derivatives: true };
     m.onBeforeCompile = (sh, r) => {
       pre.call(m, sh, r); sh.uniforms.eGnd = tx; sh.uniforms.eKrp = tk;
@@ -454,18 +476,18 @@
   function eSprayMat(cut, far) {   // the boughs: uv.x over 0.5 are leaves (their undersides darker), the rest trunks and limbs; both faces are lit as the upper one (far: only the upper faces, half the work on a phone)
     const m = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, map: eSprayTex(), side: far ? THREE.FrontSide : THREE.DoubleSide }), cut), pre = m.onBeforeCompile; m.shadowSide = THREE.DoubleSide;
     m.onBeforeCompile = (sh, r) => {
-      pre(sh, r); sh.uniforms.eSpr = { value: eSprayTex() }; sh.vertexShader = '#undef DOUBLE_SIDED\n' + sh.vertexShader;   // (its own sampler: winter's snow may change m.map, render.js)
+      pre(sh, r); sh.uniforms.eSpr = { value: eAni(eSprayTex(), 1) }; sh.vertexShader = '#undef DOUBLE_SIDED\n' + sh.vertexShader;   // (its own sampler: winter's snow may change m.map, render.js)
       sh.fragmentShader = '#undef DOUBLE_SIDED\nuniform sampler2D eSpr;\n' + sh.fragmentShader.replace('#include <map_fragment>', '').replace('#include <color_fragment>', [   // (the atlas is no colour: what its three channels mean is read here)
         '#include <color_fragment>',
         'vec3 esT = texture2D( eSpr, vUv ).rgb;',
         'if ( vUv.x > 0.5 ) {',
-        '  float esD = smoothstep( 25.0, 90.0, length( vOuW - ouCam ) );',   // (the small gaps close with distance: the texture's smaller copies would thin the crowns)
+        LOD.tier > 0 ? '  float esD = smoothstep( 25.0, 90.0, length( vOuW - ouCam ) );' : '  float esD = 0.4;',   // (the small gaps close with distance: the texture's smaller copies would thin the crowns)
         '  if ( esT.g < mix( 0.5, 0.3, esD ) ) discard;',
         '  diffuseColor.rgb *= ( 0.25 + esT.r * 1.35 ) * ( gl_FrontFacing ? 1.0 : 0.5 ) * mix( vec3( 1.14, 1.02, 0.75 ), vec3( 0.86, 0.98, 1.15 ), esT.b );',
         '  diffuseColor.rgb += vec3( 0.07, 0.075, 0.045 ) * smoothstep( 0.72, 0.95, esT.r );',
         '}'].join('\n'));
     };
-    m.customProgramCacheKey = () => 'ellaVeje'; return m;
+    { const k = LOD.tier > 0 ? 'ellaVeje' : 'ellaVejeN'; m.customProgramCacheKey = () => k; } return m;
   }
   function eSprayDepth(m) {   // the shadow of the leaves themselves (the higher tiers)
     const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), tx = { value: eSprayTex() };
@@ -1484,9 +1506,9 @@
       const box = (g) => { const p = g.attributes.position, c = g.attributes.color, b = [0, 9, -9]; for (let i = 0; i < p.count; i++) if (c.getY(i) > c.getX(i) * 1.08 && c.getY(i) > c.getZ(i) * 1.08) { b[0] = Math.max(b[0], Math.abs(p.getX(i)), Math.abs(p.getZ(i))); b[1] = Math.min(b[1], p.getY(i)); b[2] = Math.max(b[2], p.getY(i)); } return b; };   // (a kind's green crown: its half width, foot and top)
       const sh = new IChunks(shB, new THREE.MeshBasicMaterial({ visible: false }), 96), a = box(shB);   // (its own meshes are never drawn, only their copies in the shadow pass)
       tk.forEach((t, k) => { t.addTo(root, false); if (k === 4 || k === 5) return; const b = box(t.base), u = b[0] / a[0], v = (b[2] - b[1]) / (a[2] - a[1]);
-        for (const L of t.map.values()) for (let i = 0; i < L.length; i += 9) { const q = Math.floor(L[i] / sh.size) + ',' + Math.floor(L[i + 2] / sh.size); let l = sh.map.get(q); if (!l) sh.map.set(q, l = []);
+        for (const L of t.map.values()) for (let i = 0; i < L.length; i += 9) { if (L[i + 5] < 3 && !(LOD.tier > 0)) continue; const q = Math.floor(L[i] / sh.size) + ',' + Math.floor(L[i + 2] / sh.size); let l = sh.map.get(q); if (!l) sh.map.set(q, l = []);
           l.push(L[i], L[i + 1] + L[i + 5] * (b[1] - v * a[1]), L[i + 2], L[i + 3], L[i + 4] * u, L[i + 5] * v, 1, 1, 1); } });
-      sh.addTo(root, true);
+      sh.addTo(root, true);   // (NIZKA: what stands under 3 m casts none)
     }
 
     /* ---- the stones: weathered grey-brown gneiss (docs/proge/ella-dodelava.md): rounded blocks at the foot of the cuts and in the forest, outcrops in
@@ -1547,7 +1569,7 @@
     const nBil = eBlades(root, matV, plM);
     // NIZKA: js/telefon-spoj.js joins the still meshes of one name within 600 m, and where the road winds back beside itself such a piece also draws what the
     // camera does not see (80 of 190 thousand vertices in the hairpins): with a name of their own per square of SQ m the pieces stay short
-    if (!(LOD.tier > 0)) { const SQ = 200, c = new THREE.Vector3(); scene.traverse((m) => { if (!m.isMesh || m.isInstancedMesh || (m.name && m.name !== 'ella-breg') || Object.keys(m.userData).length) return; if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+    if (!(LOD.tier > 0)) { const SQ = 450, c = new THREE.Vector3(); scene.traverse((m) => { if (!m.isMesh || m.isInstancedMesh || (m.name && m.name !== 'ella-breg') || Object.keys(m.userData).length) return; if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
       c.copy(m.geometry.boundingSphere.center).applyMatrix4(m.matrix); m.name += ' ' + Math.floor(c.x / SQ) + ',' + Math.floor(c.z / SQ); }); }
     out.stats = { trees: nTrees - nOver, shrubs: nShrubs, tea: nTea, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), walls: nWall, water: nWater,
       culverts: culv.length, bridges: P.gul.length, stops: nStops, stalls: nStalls, crops: nCrop, views: views.length, parks: parks.length, lanes: nLane, steps: nStep, footbridges: nFoot, zebras: nCross, banks: Math.round(nBank[0] + nBank[1]), tufts: nBil[0], ferns: nBil[1], rocks: nRock, rockAir, growth: nPod, far: !!FAR };   // (read by the tests)

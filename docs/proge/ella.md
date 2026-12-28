@@ -100,13 +100,18 @@ Odpravljene so točke »Še odprto« iz drugega kroga. Novih virov ni (Commons j
 | Daljna pobočja (403, 1500 m) | enakomerne temne pike | neenakomerne skupine grmov dveh velikosti |
 | Skalne plošče (2350 m) | vzporedne, kot zložene deske | širše, različno zasukane in nagnjene |
 
-**Hitrost na NIZKI** (640×360, stoječ avto, programsko risanje, 30 sličic na mesto, izmenično stara in nova različica, mediana; klici in oglišča vseh prehodov):
+**Hitrost na NIZKI** (popravek 28. 12. 2026). Tabela, ki je bila tu prej, je bila napačna: obe različici sta bili med meritvijo odprti hkrati in sta si jemali čas, zato upočasnitev ni bila vidna. Zdaj teče vsakič samo ena igra, izmenično (844×390, stoječ avto, programsko risanje, mediana 3 zagonov):
 
-| Mesto | Prej | Zdaj |
-|---|---|---|
-| 750 m | 163,6 ms, 80 klicev, 257 tisoč | 162,5 ms, 80 klicev, 257 tisoč |
-| 2350 m | 129,9 ms, 39 klicev, 182 tisoč | 98,0 ms, 41 klicev, 184 tisoč |
-| 3205 m | 101,5 ms, 52 klicev, 255 tisoč | 104,6 ms, 52 klicev, 256 tisoč |
-| 3606 m | 111,7 ms, 53 klicev, 260 tisoč | 113,2 ms, 53 klicev, 260 tisoč |
+| Mesto | `main` | Krog 3 pred popravkom | Krog 3 zdaj | Zdaj glede na `main` |
+|---|---|---|---|---|
+| 60 m | 157,3 ms | 303,4 ms | 171,2 ms | +9 % |
+| 750 m | 74,7 ms | 129,7 ms | 63,5 ms | −15 % |
+| 1310 m | 41,4 ms | 89,2 ms | 37,4 ms | −10 % |
+| 2350 m | 30,7 ms | 74,2 ms | 25,9 ms | −16 % |
+| 2690 m | 31,4 ms | 81,5 ms | 27,3 ms | −13 % |
+| 3205 m | 38,4 ms | 88,4 ms | 30,0 ms | −22 % |
+| 3606 m | 38,8 ms | 88,8 ms | 35,4 ms | −9 % |
 
-Razlika pri 2350 m je šum meritve, ne pohitritev. Potek, širina, višine in ograje (`br`, `bl`) so nespremenjeni.
+»Pred popravkom« je iz ločenega niza meritev istega dne na istem stroju (`main` je bil takrat pri 60 m 160,9 ms).
+
+Kaj je drugače, samo na NIZKI: daljna pobočja in tla berejo vzorce enkrat ali dvakrat na točko namesto večkrat, vzorci so brez ostrenja po naklonu, rastje pod 3 m ne meče sence, mirne mreže so združene v kvadratih 450 m namesto 200 m. Tla so zato od blizu mehkejša. Na vseh stopnjah se daljna pobočja rišejo za bližnjim svetom, zakrita se ne računajo; na slikah višje stopnje (60, 2690, 3420 m) ni opazne razlike. Potek, širina, višine in ograje (`br`, `bl`) so nespremenjeni.
