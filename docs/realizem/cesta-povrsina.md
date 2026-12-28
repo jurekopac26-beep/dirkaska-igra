@@ -166,4 +166,4 @@ Moči zrna, razpok, luž in odseva ter stanje posamezne proge so nastavljeni po 
 - na zamrznjenih progah ni ničesar od tega;
 - vsi senčilniki se prevedejo, napak na strani ni.
 
-Prstni odtisi svetov vseh 72 živih prog se ujemajo z goldnom, ki je na `main` od #2365, zato ta plast novega goldna ne potrebuje.
+Golden sveta je treba po združitvi osvežiti za 67 prog (seznam: neodvisni pregled na #2308, komentar 8135241179). Pri progah Aguascalientes, Envalira in Zürich se prstni odtis ne spremeni. Aguascalientes plast vseeno dobi (`STANJE` 0,3; na 300 m se spremeni 3,65 % slike), le odtis je ne zazna; Envalira ima cesto na ledu, Zürich pa svoj senčilnik.
