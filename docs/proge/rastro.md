@@ -107,3 +107,19 @@ Poraba (`tools/obremenitev.mjs rastro`, 6 mest): povprečno 205 klicev in 619 ti
 **Sklepi, ki jih vir ne pove**: moč nočne osvetlitve (izbrana po slikah), odtenki vode in skal, ometan spodnji del hiš.
 
 Poraba (`tools/obremenitev.mjs rastro`, 6 mest): povprečno 206 klicev in 619 tisoč oglišč, največ 256 klicev in 781 tisoč oglišč (prej 205, 619, 255 in 784).
+
+**Hitrost na nizki stopnji, 28. 12. 2026** (po krogu 7; samo `js/world-rastro.js`, samo nizka stopnja; na visoki so posnetki pri 3170 in 3300 m enaki do bajta; potek, širine, trki in fizika so isti):
+
+- **listje na krošnjah**: vzorec listja se bere enkrat, po prevladujoči smeri ploskve (prej dve mešani branji; pri cvetočem drevesu tri branja namesto petih), in brez anizotropije;
+- **araukarije**: skupni vogali ploskev se računajo enkrat (920 namesto 1050 oglišč na drevo), dlje kot 110 m od kamere se tanke veje ne rišejo, deblo in šopi iglic ostanejo.
+
+Čas slike v primerjavi z `main` (`ace6046`): programsko risanje v Chromiumu, 844 × 390, kamera za avtom, izmenični zagoni (vedno riše samo ena stran), mediana krogov, v oklepaju razpon:
+
+| mesto | `main` ms | veja ms | razlika | krogov |
+|---|---|---|---|---|
+| 180 m | 151,3 (143–176) | 163,8 (160–176) | +8,3 % | 5 |
+| 1740 m | 111,6 (111–113) | 117,4 (116–121) | +5,1 % | 5 |
+| 3170 m | 104,2 (101–110) | 108,5 (108–114) | +4,2 % | 8 |
+| 3300 m | 147,5 (135–162) | 149,6 (146–171) | +1,5 % | 10 |
+
+Pred popravkom je bilo pri 3300 m +13,4 % (136,6 in 154,8 ms, 8 krogov). Meritve med ponovitvami nihajo za nekaj odstotnih točk (180 m: +0,2 % in +8,3 %; 3300 m med popravljanjem: +4,9 % in +8,0 %), na pravem telefonu ni merjeno. Slike: veja `slike/rastro-2712`, mapa `hitrost`.
