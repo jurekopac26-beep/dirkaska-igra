@@ -7,3 +7,5 @@ Popravek četrtega kroga (medeu-krog4b-*): levo 7127b295e, desno 6fe983b2d; dan 
 Peti krog (medeu-krog5-*): levo main (35b6786d4), desno zdaj (d92a6c3bd); dan in dež, od zgoraj 1200, 1550, 1850 in 2700 m, VISOKA, kamera za avtom.
 
 Šesti krog (medeu-krog6-*): levo main (35b6786d4), desno zdaj (28f107682); dan in dež, od zgoraj 1200, 1550, 1850 in 2700 m, VISOKA, kamera za avtom.
+
+Sedmi krog (medeu-krog7-*): levo main (88f007878), desno zdaj (7bee44102); dan in dež, od zgoraj 100, 500, 2500 in 4300 m, VISOKA, kamera za avtom.
