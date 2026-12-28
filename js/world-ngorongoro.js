@@ -184,7 +184,24 @@
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vNgD;').replace('#include <fog_vertex>', '#include <fog_vertex>\n' + NG_HV);
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uNgK;\nvarying float vNgD;')
           .replace('#include <fog_fragment>', '#ifdef USE_FOG\nvec3 ngFc = ' + ngHz('fogColor') + ';\n#define fogColor ngFc\n#endif\n#include <fog_fragment>\n#undef fogColor'); };
-      m.customProgramCacheKey = () => key; } });
+      const sk = m.userData.ngKey; m.customProgramCacheKey = sk ? () => key + sk() : () => key; } });   // (ngKey: a material with a program of its own by the season, ngVergeSnow)
+  }
+  /* the verge under winter's snow: its dry grass, yellow-green against the snow, stood as a band along the road with a straight outer edge. There the grain
+     is the land's own (the grit map on the ground's coordinates, smoothed by the snow as in js/world-sled.js, so no edge towards it) and the grass only a faint grey relief in it, fading out both
+     ways from the ditch (NG_VSN its share, an estimate). Compiled in winter only: in the other seasons the program is the plain one. */
+  const NG_VSN = 0.3;
+  function ngVergeSnow(m, out) {
+    const on = () => out.seasonKey === 'winter', uG = { value: vrGritTex() }, mean = API.pkMean().toFixed(3);
+    m.userData.ngKey = () => (on() ? '|sneg' : '');
+    m.onBeforeCompile = (sh) => { if (!on()) return; sh.uniforms.uNgG = uG;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float sled;\nvarying vec3 vNgW;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvNgW = vec3( position.x * 0.1, - position.z * 0.1, sled );');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uNgG;\nvarying vec3 vNgW;').replace('#include <map_fragment>', [
+        'float ngW = smoothstep( 0.76, 0.9, min( vColor.r, min( vColor.g, vColor.b ) ) ), ngR = texture2D( uNgG, vNgW.xy ).r;',
+        'float ngG = ngR * mix( 1.0, texture2D( uNgG, vNgW.xy * 0.173 + vec2( 0.31, 0.57 ) ).r / ' + mean + ', 0.55 );',
+        'float ngT = clamp( dot( texture2D( map, vUv ).rgb, vec3( 0.3, 0.59, 0.11 ) ) / ' + ngVerM.toFixed(4) + ', 0.6, 1.3 );',
+        'diffuseColor.rgb *= mix( ngR, mix( ngG, ' + mean + ' * 1.04, ngW * 0.75 ), vNgW.z ) * mix( 1.0, ngT, ' + NG_VSN.toFixed(2) + ' * smoothstep( 0.72, 0.9, vUv.y ) );'].join('\n')); };
+    return m;
   }
   function ngFar(def) {
     const F = def.farDem; if (!F) return null;
@@ -331,7 +348,7 @@
   }
   /* the dry-stone walls' face (ngWallTex, 3.2 x 1.6 m): rough blocks of the crater wall's lava, 15-45 cm, in uneven courses, fitted without mortar (the
      dark gaps between them); light grey, the colour is the wall's own. The stones' sizes are an estimate. */
-  let ngWalT = null, ngVerT = null;
+  let ngWalT = null, ngVerT = null, ngVerM = 0.5;   // (ngVerM: the verge's mean tone, 0..1)
   function ngWallTex() {
     if (ngWalT) return ngWalT;
     const W = 512, H = 256, Rr = rng(6417), PX = 160, hs = [34, 46, 28, 42, 30, 44, 32], cells = [];   // (hs: the courses, px: 256 in all)
@@ -352,7 +369,7 @@
      season's grass in an uneven edge, thicker outwards, soil open between the tufts. Its mean is the grit map's (no seam to the ground past it). */
   function ngVergeTex() {
     if (ngVerT) return ngVerT;
-    const g0 = vrGritTex().image, S0 = g0.width, gd = g0.getContext('2d').getImageData(0, 0, S0, S0).data; let M = 0, cn = 0; for (let o = 0; o < gd.length; o += 64) { M += gd[o]; cn++; } M /= cn;
+    const g0 = vrGritTex().image, S0 = g0.width, gd = g0.getContext('2d').getImageData(0, 0, S0, S0).data; let M = 0, cn = 0; for (let o = 0; o < gd.length; o += 64) { M += gd[o]; cn++; } M /= cn; ngVerM = M / 255;
     const W = 1024, H = 512, Rr = rng(7193), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
     const col = (r, g, b) => `rgb(${Math.round(clamp(M * r, 0, 255))},${Math.round(clamp(M * g, 0, 255))},${Math.round(clamp(M * b, 0, 255))})`;
     const wave = [0, 1, 2, 3].map(k => [[1, 2, 5, 9][k], Rr() * TAU, [0.1, 0.09, 0.06, 0.04][k]]), edge = (px) => { let e = 0.44; for (const [f, a, m] of wave) e += m * Math.sin(px / W * TAU * f + a); return e; };
@@ -995,7 +1012,7 @@
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
     const setT = ngSettTex(), aMat = new THREE.MeshLambertMaterial({ map: setT, vertexColors: true }); aMat.userData.wear = true; out.asphaltMat = aMat;   // (wear: the rain darkens it as a road)
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), SL = API.sled(T, { ground: caGround, gCol: ngGCol }), gMat = SL ? SL.mat() : new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true }), mMat = gMat.clone(); mMat.userData.wet = true;   // (the murram its own material, darker in the rain, js/render.js applyRoad; the verges' grass stays as the land beside it)
-    const veMat = new THREE.MeshLambertMaterial({ map: ngVergeTex(), vertexColors: true }), waMat = new THREE.MeshLambertMaterial({ map: ngWallTex(), vertexColors: true }), WL = 180, waG = [], waOf = (i) => { const k = Math.floor(i / WL); return waG[k] || (waG[k] = new GB(true)); };   // (the walls' stone faces: one mesh every 360 m)
+    const veMat = ngVergeSnow(new THREE.MeshLambertMaterial({ map: ngVergeTex(), vertexColors: true }), out), waMat = new THREE.MeshLambertMaterial({ map: ngWallTex(), vertexColors: true }), WL = 180, waG = [], waOf = (i) => { const k = Math.floor(i / WL); return waG[k] || (waG[k] = new GB(true)); };   // (the walls' stone faces: one mesh every 360 m)
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const sw = 0.45, iSet = T.idx(sStart - 2);
     const vProf = (i, side) => { const bar = side > 0 ? T.br[i] : T.bl[i], e = w;
@@ -1043,7 +1060,7 @@
               else gv.quadON(a, b, c, d, vn[si][i], vn[si][i], vn[si][j], vn[si][j], [(a[0] + c[0]) / 2, Math.min(a[1], b[1], c[1], d[1]) - 5, (a[2] + c[2]) / 2], ci[k], ci[k + 1], cj[k + 1], cj[k], [vuv(i, VV[k], side), vuv(i, VV[k + 1], side), vuv(j, VV[k + 1], side), vuv(j, VV[k], side)]); }
           }
         }
-        if (SL) SL.tla(gv, vd, c0, Math.min(c0 + 60, N - 1));   // (the open ground's colour and slope; its grain is the verge's own, ngVergeTex: tuned to the grit map's mean)
+        if (SL) SL.tla(gv, vd, c0, Math.min(c0 + 60, N - 1));   // (the open ground's colour and slope; its grain is the verge's own, ngVergeTex: tuned to the grit map's mean; under snow the land's, ngVergeSnow)
         addM(gr, aMat); addM(gm, mMat); addM(gv, veMat);
       }
       const gq = new GB(true), gw2 = new GB(), uM = Math.round(w * 2 / 0.8) / 16, W1 = [1, 1, 1], wht = [0.94, 0.93, 0.88];   // chequered start and finish lines, a white line at each checkpoint
