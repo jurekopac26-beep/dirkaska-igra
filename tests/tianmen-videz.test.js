@@ -89,9 +89,9 @@ const branja = (out, two) => {   // (two: the kinds read twice)
   return { ok: kinds.size === 5 && slabi.length === 0 && out.licaTex.anisotropy === 1, d: `${lm.size} materials of ${kinds.size} kinds${slabi.length ? ', wrong: ' + slabi : ''}` };
 };
 for (const tier of [1, 2]) {
-  const out = ctx.World.build(new THREE.Scene(), T, texP, { density: 1, tier }), b = branja(out, tier > 1 ? ['lica', 'strme', 'dalj'] : ['lica']); let cast = 0, own = 0, most = 0, sen = 0, smost = 0;
+  const out = ctx.World.build(new THREE.Scene(), T, texP, { density: 1, tier }), b = branja(out, ['lica']); let cast = 0, own = 0, most = 0, sen = 0, smost = 0;
   out.root.traverse(o => { if (!o.isInstancedMesh || !o.geometry.attributes.position) return; const v = o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count; if (o.userData.tmSenca) { sen++; smost = Math.max(smost, v); } if (o.userData.tmFar) { most = Math.max(most, v); if (o.castShadow) own++; else cast++; } });
-  check(`${tier === 1 ? 'medium' : 'high'} quality: the ground, the rock and the mountains from ${tier === 1 ? 'one reading, the wall two' : 'two readings at most'}`, b.ok, b.d);
+  check(`${tier === 1 ? 'medium' : 'high'} quality: the ground, the rock and the mountains from one reading, the wall two`, b.ok, b.d);
   check(`${tier === 1 ? 'medium' : 'high'} quality: the plants' own budget, no shadow from the full shape`, cast > 0 && own === 0 && most < 400 && sen > 0 && smost < 200, `${cast} chunks, ${own} cast the full shape, at most ${most} vertices a plant, ${smost} its shadow`);
 }
 // low quality: the plants' full and simple shapes both freed when the world is let go (Render's buildWorld frees only the shape a mesh wears then)

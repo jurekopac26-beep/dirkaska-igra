@@ -287,7 +287,7 @@
     return c.map((v, k) => lerp(v, m[k] / q * l, 0.5) * 0.68);
   }
   function tmRobGrm(root) {
-    const hi = API.LOD.tier > 1, nLeaf = [hi ? 3 : 2, hi ? 5 : 4]; let n = 0;
+    const nLeaf = [2, 4]; let n = 0;
     root.traverse(m => {
       const g = m.isMesh && m.userData.rob ? m.geometry : null, P = g && !g.index ? g.attributes.position : null; if (!P || !g.attributes.normal || !g.attributes.color || g.attributes.color.itemSize !== 3) return;
       const a = P.array, C = g.attributes.color.array, at = [], tipOf = (k) => { let t = k; for (const v of [k + 3, k + 6]) if (a[v + 1] > a[t + 1]) t = v; return t; };
@@ -1207,8 +1207,7 @@
      forest floor from above: low plants (g), brown litter and dark earth between them in patches. The terrain's rock lies where its vertices are grey; the
      verge's edge on the grey paving is ragged. The outcrops in the merged scenery ('kamen' 1, tmPecKamen): the same stone, moss where it lies flat.
      (Before, from 5 to 11 readings of the picture for each pixel, and the ground's own grit picture up to 5 times below them: alone half of this track's
-     time.) Now one on NIZKA, the large patches waves worked out at the corners (tmVal); above it a second one (`two`) for the large patches of the faces, the
-     ground and the mountains. The grit picture is left out under them. The picture is laid from the side the face looks to, with no blend between two sides ---- */
+     time.) Now one, the large patches waves worked out at the corners (tmVal); above NIZKA a second one (`two`) for the large patches of the wall. The grit picture is left out under them. The picture is laid from the side the face looks to, with no blend between two sides ---- */
   const TM_VAL = 'float tmVal( vec2 p ) { return 0.5 + 0.15 * ( sin( p.x + 1.7 * sin( p.y * 0.6 ) ) + sin( p.y * 1.3 + 1.3 * sin( p.x * 0.8 ) ) ); }\n',
     TM_LO_V = TM_VAL + 'varying vec3 vLp;\nvarying vec2 vLn;\nvarying float vLb;\n',
     TM_LO_VB = '\nvLp = position / ' + LICA_M.toFixed(1) + '; vLn = abs( normal.xz ); vLb = tmVal( ( vLp.xz + vLp.y * 0.7 ) * 4.0 );',
@@ -1223,16 +1222,16 @@
       '  vec3 r = vec3( 0.588, 0.565, 0.512 ) * ( 0.25 + 1.15 * t.r );',
       '  return mix( mix( c * ( 0.1 + 1.8 * t.g ), vec3( 0.36, 0.385, 0.37 ) * ( 0.4 + 1.2 * t.g ), TM_ZIMA * 0.75 ) * ( 0.7 + 0.6 * b ), tmSneg( r, 1.0 - length( vLn ), t.r, t.g ), clamp( ( k - ( t.g - 0.5 ) * 0.9 - 0.42 ) * 6.0, 0.0, 1.0 ) );',
       '}\n'].join('\n');
-  const TM_LB = (two, k) => 'float lB = ' + (two ? 'texture2D( uLica, ( vLp.xz + vLp.y * 0.7 ) * ' + k + ' ).b;' : 'vLb;'),
+  const TM_LB = (two) => 'float lB = ' + (two ? 'texture2D( uLica, ( vLp.xz + vLp.y * 0.7 ) * 0.21 ).b;' : 'vLb;'),
     // (the terrain's gentle ground; the verge where no barrier stands takes it too, so the two meet unseen: js/world-sled.js)
     TM_RAVNO = 'mix( vColor * ( 0.62 + 0.55 * lT.g ), tmTla0( lT, min( vColor, vec3( 0.21, 0.27, 0.15 ) ), 0.3, lB ), clamp( ( ( vColor.g - vColor.b ) / max( vColor.g, 0.01 ) - 0.12 ) * 7.0, 0.0, 1.0 ) )';
   const TM_LO = {
     lica: { v: 'attribute float kamen;\nvarying float vKam;\n', vb: ' vKam = kamen;', f: 'varying float vKam;\n', c: (two) => [
-      TM_LB(two, '0.21'), 'vec3 lT = texture2D( uLica, tmUv( vLp, vLn, lB ) ).rgb; float lK = vKam + ( lB - 0.5 ) * 1.1' + (two ? '' : ' + 0.1') + ';',
+      TM_LB(two), 'vec3 lT = texture2D( uLica, tmUv( vLp, vLn, lB ) ).rgb; float lK = vKam + ( lB - 0.5 ) * 1.1' + (two ? '' : ' + 0.1') + ';',
       'diffuseColor.rgb = dot( vLn, vLn ) < 0.67 ? mix( tmTla0( lT, vColor * 0.85, 0.2, lB ), tmStena0( lT, vColor, lK, lB ), step( 0.75, lK ) ) : tmStena0( lT, vColor, lK, lB );'] },
-    strme: { c: (two) => ['#include <color_fragment>',
+    strme: { c: () => ['#include <color_fragment>',
       'if ( vSteep < 1.5 ) {',
-      '  ' + TM_LB(two, '0.3'), '  vec3 lT = texture2D( uLica, vSteep > 0.3 ? tmUv( vLp, vLn, lB ) : vLp.xz * 1.6 ).rgb;',
+      '  float lB = vLb; vec3 lT = texture2D( uLica, vSteep > 0.3 ? tmUv( vLp, vLn, lB ) : vLp.xz * 1.6 ).rgb;',
       '  float lS = max( vColor.r, max( vColor.g, vColor.b ) ), lW = clamp( vSteep * 1.8 - 0.09, 0.0, 1.0 ), fW = clamp( ( ( vColor.g - vColor.b ) / max( vColor.g, 0.01 ) - 0.12 ) * 7.0, 0.0, 1.0 );',
       '  vec3 lG = mix( tmTla0( lT, min( vColor, vec3( 0.21, 0.27, 0.15 ) ), 0.3, lB ), tmStena0( lT, mix( vColor, vec3( 0.15, 0.2, 0.105 ), clamp( ( lS - 0.24 ) * 6.0, 0.0, 1.0 ) ), clamp( ( lS - 0.2 ) * 2.4, 0.0, 1.0 ) * 0.75 + ( lB - 0.5 ) * 0.9, lB ), clamp( ( dot( vLn, vLn ) + ( lT.g - 0.5 ) * 0.5 - 0.42 ) * 3.0, 0.0, 1.0 ) );',
       '  diffuseColor.rgb = mix( diffuseColor.rgb * ( 0.62 + 0.55 * lT.g ), lG, max( lW, fW ) );',
@@ -1258,33 +1257,32 @@
   }
   // far away: the forest's light and dark in patches of ~40-250 m at the corners, on each pixel the crowns (4-12 m) and the rock's beds, above NIZKA their
   // stands too. 'lega': the point on the ground (the valley's own positions are moved every frame)
-  function tmDaljave(m, t, attr, out, two) {
+  function tmDaljave(m, t, attr, out) {
     const ob = m.onBeforeCompile, key = m.customProgramCacheKey();
     m.onBeforeCompile = (sh, r) => { ob.call(m, sh, r); sh.uniforms.uLica = { value: t };
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + (attr ? 'attribute vec3 lega;\n' : '') + TM_VAL + 'varying vec4 vLu;\nvarying vec3 vLd;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 vLg = ' + (attr ? 'lega' : 'position') + '; vLu = vec4( ( vLg.xz + vLg.y * vec2( 0.8, 0.6 ) ) / ' + (two ? '83.0' : '97.0') + ', ( vLg.zx + vLg.y * vec2( -0.6, 0.8 ) ) / 190.0 );\n' + [
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + (attr ? 'attribute vec3 lega;\n' : '') + TM_VAL + 'varying vec2 vLu;\nvarying vec3 vLd;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 vLg = ' + (attr ? 'lega' : 'position') + '; vLu = ( vLg.xz + vLg.y * vec2( 0.8, 0.6 ) ) / 83.0;\n' + [
           'float dA = tmVal( vLg.xz * 0.03 ), dB = tmVal( vLg.zx * 0.13 + 2.0 ), dS = tmVal( vec2( ( vLg.x + vLg.z ) * 0.045, vLg.y * 0.05 ) );',
-          'vLd = vec3( ( dS - 0.5 ) * 0.5' + (two ? '' : ' + ( dB - 0.5 ) * 0.25') + ', 0.25 + 0.9 * dA' + (two ? '' : ' + 0.6 * dB') + ', dA * 0.6 + dS * 0.4 );'].join('\n'));
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uLica;\nvarying vec4 vLu;\nvarying vec3 vLd;').replace('#include <color_fragment>', [
+          'vLd = vec3( ( dS - 0.5 ) * 0.5, 0.25 + 0.9 * dA + 0.6 * dB, dA * 0.6 + dS * 0.4 );'].join('\n'));
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uLica;\nvarying vec2 vLu;\nvarying vec3 vLd;').replace('#include <color_fragment>', [
         '#include <color_fragment>',
-        'vec3 lT = texture2D( uLica, vLu.xy ).rgb;',
-        two ? 'vec3 lU = texture2D( uLica, vLu.zw ).rgb; float dB = lU.b, dG = lU.g, dL = vLd.y + 0.6 * dB, dK = smoothstep( 0.03, 0.12, diffuseColor.r - diffuseColor.g * 0.86 + vLd.x + ( dB - 0.5 ) * 0.45 - ( dG - 0.5 ) * 0.35 ) * 0.85;'   // (the grey of the vertices: the steep faces)
-          : 'float dG = lT.g, dL = vLd.y, dK = clamp( ( diffuseColor.r - diffuseColor.g * 0.86 + vLd.x - ( lT.g - 0.5 ) * 0.35 - 0.07 ) * 11.0, 0.0, 1.0 );',
+        'vec3 lT = texture2D( uLica, vLu ).rgb;',
+        'float dG = lT.g, dL = vLd.y, dK = smoothstep( 0.07, 0.16, diffuseColor.r - diffuseColor.g * 0.86 + vLd.x + ( lT.b - 0.5 ) * 0.45 - ( lT.g - 0.5 ) * 0.35 ) * 0.85;',   // (the grey of the vertices: the steep faces; b, the soft noise of the same reading, breaks them into patches)
         // (winter: the evergreen forest under snow, its crowns dark between the white, and the steep rock with the snow on its beds; the vertices are whitened then, so where the rock is comes from the picture)
         'if ( TM_ZIMA > 0.5 ) diffuseColor.rgb = mix( mix( vec3( 0.30, 0.335, 0.32 ), vec3( 0.80, 0.84, 0.89 ), smoothstep( 0.36, 0.6, lT.g * 0.6 + dG * 0.4 + ( vLd.z - 0.5 ) * 0.4 ) ), mix( vec3( 0.46, 0.465, 0.46 ) * ( 0.7 + 0.5 * lT.r ), vec3( 0.80, 0.84, 0.89 ), smoothstep( 0.5, 0.72, lT.r * 0.5 + vLd.z * 0.5 ) ), min( dK, smoothstep( 0.5, 0.62, vLd.x + 0.5 ) ) );',
-        'else diffuseColor.rgb = mix( vec3( 0.150, 0.205, 0.118 ) * ( 0.3 + 0.85 * lT.g + 0.55 * dG ), ' + (two ? 'vec3( 0.50, 0.50, 0.47 )' : 'vec3( 0.45, 0.455, 0.42 )') + ' * ( 0.3 + 1.05 * lT.r ), dK ) * dL;'].join('\n'));
+        'else diffuseColor.rgb = mix( vec3( 0.150, 0.205, 0.118 ) * ( 0.3 + 0.85 * lT.g + 0.55 * dG ), vec3( 0.50, 0.50, 0.47 ) * ( 0.3 + 1.05 * lT.r ), dK ) * dL;'].join('\n'));
       // (27. 12. 2026: the valley where the near world ends lay wholly in the fog's colour, one pale patch beside the road's edge. In the rain and the mist the
       // near world ends sooner, its last trees in the fog's colour; before a darker valley they would stand white, so there it stays in the haze: tmJas)
       if (attr) tmJas(sh, out, 'vLd.z'); };
-    m.customProgramCacheKey = () => key + '|tm-dalj' + (two ? '2' : '1') + (attr ? 'L' : ''); tmZima(m, out);
+    m.customProgramCacheKey = () => key + '|tm-dalj1' + (attr ? 'L' : ''); tmZima(m, out);
     m.needsUpdate = true;
   }
   function tmLica(out) {
-    const two = API.LOD.tier > 1;   // (two readings of the picture for each pixel only on VISOKA, the wall's also on SREDNJA)
+    const two = API.LOD.tier > 0;   // (one reading of the picture for each pixel, above NIZKA the wall's a second one, for its patches of moss)
     const root = out.root, own = Object.prototype.hasOwnProperty.call(root, 'add'), add0 = root.add; let mat = null; const L = out.marks.lica = { faces: 0, far: 0, valley: 0 };
     const tx = () => out.licaTex || (out.ownTex.push(out.licaTex = tmLicaTex()), out.licaTex);
-    root.children.forEach(o => { if (o.userData.daljave && !o.material.userData.lica) { o.material.userData.lica = 1; tmDaljave(o.material, tx(), false, out, two); L.far++; } });
-    out.ground.traverse(o => { if (o.isMesh && o.geometry.attributes.steep && !o.material.userData.lica) { o.material.userData.lica = 1; tmSlika(o.material, tx(), 'strme', out, two); L.ground = (L.ground || 0) + 1; } });
+    root.children.forEach(o => { if (o.userData.daljave && !o.material.userData.lica) { o.material.userData.lica = 1; tmDaljave(o.material, tx(), false, out); L.far++; } });
+    out.ground.traverse(o => { if (o.isMesh && o.geometry.attributes.steep && !o.material.userData.lica) { o.material.userData.lica = 1; tmSlika(o.material, tx(), 'strme', out); L.ground = (L.ground || 0) + 1; } });
     if (out.bankinaMat) { tmSlika(out.bankinaMat, tx(), 'gozdtla', out); L.bankina = 1; }
     if (out.matV && out.marks.pecKamen) { tmSlika(out.matV, tx(), 'pec', out); L.pec = out.marks.pecKamen; }
     const face = (o) => { const g = o.geometry, p = g.attributes.position, n = g.attributes.normal, c = g.attributes.color, kam = new Float32Array(p.count), P = API.VR, H = TMT || [1, 1, 1];
@@ -1294,12 +1292,12 @@
         const q = 0.86 + 0.28 * P.n2(x * 0.09 + y * 0.05, z * 0.09), s = 1 - fo;
         c.setXYZ(k, lerp(0.175, 0.27, s) * q * H[0], lerp(0.225, 0.3, s) * q * H[1], lerp(0.115, 0.15, s) * q * H[2]); }
       g.setAttribute('kamen', new THREE.BufferAttribute(kam, 1)); c.needsUpdate = true;
-      o.material = mat || (mat = tmSlika(new THREE.MeshLambertMaterial({ vertexColors: true }), tx(), 'lica', out, API.LOD.tier > 0)); o.userData.lica = true; L.faces++; };
+      o.material = mat || (mat = tmSlika(new THREE.MeshLambertMaterial({ vertexColors: true }), tx(), 'lica', out, two)); o.userData.lica = true; L.faces++; };
     root.add = function (...a) {
       for (const o of a) { const m = o && o.isMesh && o.material;
         // (tmWalls' slopes: the picture of the crowns, 512 px; its concrete's has 256)
         if (m && m.isMeshLambertMaterial && m.map && m.map.isCanvasTexture && m.map.image && m.map.image.width === 512 && m.vertexColors && o.geometry.attributes.uv) face(o);
-        else if (m && o.name === 'dolina') { o.geometry.setAttribute('lega', new THREE.BufferAttribute(Float32Array.from(o.geometry.attributes.position.array), 3)); tmDaljave(m, tx(), true, out, two); L.valley++; }
+        else if (m && o.name === 'dolina') { o.geometry.setAttribute('lega', new THREE.BufferAttribute(Float32Array.from(o.geometry.attributes.position.array), 3)); tmDaljave(m, tx(), true, out); L.valley++; }
         add0.call(this, o); }
       return this; };
     Promise.resolve().then(() => { if (own) root.add = add0; else delete root.add; });   // (the world's other files add theirs in the same call)
