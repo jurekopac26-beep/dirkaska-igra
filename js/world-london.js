@@ -1043,7 +1043,7 @@
     let nTiles = 0;
     {
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
-      for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
+      for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.renderOrder = 0.1; grp.add(m); nTiles++; }   // (0.1: the ground last of the solid things, so what the buildings and the road hide of it is never shaded: the same picture in less time)
       const vg = [0.75, 0.745, 0.725], kerb = [0.95, 0.94, 0.92];
       for (let c0 = 0; c0 < N; c0 += RC) {
         const gv = new RB(true), pv = [-1, -1];
