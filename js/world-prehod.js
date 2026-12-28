@@ -79,7 +79,7 @@ vec3 prBarva(vec3 c0, vec3 C, vec3 go, vec3 D) {   // (D: prPrah(C), worked out 
     m.customProgramCacheKey = function () { return oznaka + '|' + (lastna ? kf.call(this) : k0); };
     m.userData.prehod = true; m.needsUpdate = true;
   }
-  const mokro = () => (Render.ext && Render.ext.cesta && Render.ext.cesta.U ? Render.ext.cesta.U.P : { value: new THREE.Vector4() });
+  const mokro = () => (typeof Render !== 'undefined' && Render.ext && Render.ext.cesta && Render.ext.cesta.U ? Render.ext.cesta.U.P : { value: new THREE.Vector4() });
 
   // a picture's mean colour (vertex colours are multiplied by it); a ground that packs its layers into the picture (pkGround ...) has none
   const SRED = new WeakMap();
