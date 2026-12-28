@@ -185,3 +185,12 @@ Hitrost proti `main` (7e7b1196a), VISOKA, 844×390, stoječ avto, programsko ris
 Vzmetenje (28. 12. 2026): šopi trave in praproti (`eBlades`) imajo oznako `noVz`, da jih vzmetenje ne šteje za tla; prej so kolesa plezala nanje. `PROGE=ella:grass node tests/vzmetenje.test.js`: kolo glede na tla −2,7 … 1,3 cm (prej −10,8 … 10,5 cm).
 
 Tla in megla (28. 12. 2026, K1130, po uporabnikovi izbiri 768 A): vzorec tal v `eGndMat` ima manjši razpon svetlosti (**ocena**), zato tla od blizu niso več zrnata; barve so ostale. Megla v dolini (`eFarMat`) ima večji vzorec (2600 m namesto 900 m) in mehek rob, zato ni več progasta; krošnje na daljnih hribih imajo manj kontrasta (vse **ocena**). Število branj tekstur je enako.
+
+Hitrost po popravku K1130 proti `main` (28. 12. 2026; 17 parov na polje, mesta 100, 2000, 2350 in 3000 m, najboljše do najslabše; `main` proti `main` pokaže do +1,6 %):
+
+| Nastavitev | suho | dež |
+|---|---|---|
+| VISOKA, Visoko | −11,1 … −6,0 % | −7,0 … +0,5 % |
+| VISOKA, Normalno, cenejše sence | −15,5 … −4,8 % | −9,7 … −0,3 % |
+| SREDNJA, Normalno | −14,6 … −4,6 % | −6,4 … +2,1 % |
+| NIZKA, Normalno | −18,1 … −11,1 % | −15,3 … −4,2 % |
