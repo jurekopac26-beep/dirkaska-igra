@@ -130,29 +130,26 @@
     x.fillStyle = '#8c8c8c'; x.fillRect(0, 0, S, S);
     for (let k = 0; k < 900; k++) { const a = R() * TAU, l = 3 + R() * 4, q = k / 900, v = Math.floor(R() < 0.42 ? 40 + R() * 50 : 120 + 60 * q + R() * 70), px = R() * S, py = R() * S; x.fillStyle = `rgb(${v},${v},${v})`;
       for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { const X = px + ox, Y = py + oy; if (X < -9 || Y < -9 || X > S + 9 || Y > S + 9) continue; x.beginPath(); x.ellipse(X, Y, l, l * 0.45, a, 0, TAU); x.fill(); } }
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
   }
   const RRCVET = [1, 1, 1.3];   // (the tint that marks a tree in flower: bluer than any other's)
-  // lite (NIZKA): one read of the leaf map by the way the face looks, instead of two blended ones (a tree in flower: two instead of five), and the map
-  // without anisotropy: on a phone the canopy fills much of the picture, and the reads cost there more than the crowns' vertices
-  function rrLeafMat(m, map, lite) {
-    if (lite) map.anisotropy = 1;
+  // one read of the leaf map by the way the face looks (a tree in flower: three), not two blended ones, and the map without anisotropy: the canopy
+  // fills much of the picture, and with the cheaper shadows the reads were what the crowns cost most
+  function rrLeafMat(m, map) {
     const prev = m.onBeforeCompile, key = m.customProgramCacheKey();
     m.onBeforeCompile = (sh, rd) => { prev.call(m, sh, rd); sh.uniforms.rrLeaf = { value: map };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRrN;\nvarying float vRrF;').replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvRrN = objectNormal;\n#ifdef USE_INSTANCING\nvRrN = mat3( instanceMatrix ) * vRrN;\n#endif\nvRrF = 0.0;\n#ifdef USE_INSTANCING_COLOR\nvRrF = step( 1.2, instanceColor.b / max( instanceColor.g, 0.01 ) );\n#endif')
         .replace('#include <color_vertex>', '#include <color_vertex>\n#if defined( USE_INSTANCING_COLOR ) && defined( USE_COLOR )\nif ( vRrF > 0.5 && color.g - max( color.r, color.b ) < 0.02 ) vColor.rgb = color.rgb;\n#endif');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D rrLeaf;\nvarying vec3 vRrN;\nvarying float vRrF;').replace('#include <color_fragment>', '#include <color_fragment>\n' +
         '  float rrG = smoothstep( 0.02, 0.09, diffuseColor.g - max( diffuseColor.r, diffuseColor.b ) );\n' +
-        (lite ? '  vec3 rrA = abs( normalize( vRrN ) ); vec2 rrS = rrA.y > 0.6 ? vOuW.xz * 0.2 : ( rrA.x > rrA.z ? vOuW.zy : vOuW.xy ) * 0.2 + 0.37;\n  float rrT = texture2D( rrLeaf, rrS ).r;\n' :
-        '  vec3 rrA = abs( normalize( vRrN ) ); vec2 rrS = ( rrA.x > rrA.z ? vOuW.zy : vOuW.xy ) * 0.2 + 0.37;\n' +
-        '  float rrT = mix( texture2D( rrLeaf, rrS ).r, texture2D( rrLeaf, vOuW.xz * 0.2 ).r, smoothstep( 0.45, 0.75, rrA.y ) );\n') +   // (from above or from the side, by the way the face looks: no streaks)
+        '  vec3 rrA = abs( normalize( vRrN ) ); vec2 rrS = rrA.y > 0.6 ? vOuW.xz * 0.2 : ( rrA.x > rrA.z ? vOuW.zy : vOuW.xy ) * 0.2 + 0.37;\n  float rrT = texture2D( rrLeaf, rrS ).r;\n' +   // (from above or from the side: no streaks)
         '  diffuseColor.rgb *= mix( 1.0, 0.42 + 1.12 * rrT, rrG );\n' +
         // (a tree in flower, marked by its tint, RRCVET: the leaf map's lit patches are blossom, the same crown white, pink and purple as the manaca-da-serra's flowers age)
         '  if ( vRrF > 0.5 ) { float rrH = texture2D( rrLeaf, vOuW.zx * 0.043 + vOuW.y * 0.05 ).r;\n' +
-        (lite ? '    float rrB = texture2D( rrLeaf, rrS * 2.7 ).r;\n' : '    float rrB = mix( texture2D( rrLeaf, rrS * 2.7 ).r, texture2D( rrLeaf, vOuW.xz * 0.54 ).r, smoothstep( 0.45, 0.75, rrA.y ) );\n') +   // (finer: bunches of flowers among the leaves)
+        '    float rrB = texture2D( rrLeaf, rrS * 2.7 ).r;\n' +   // (finer: bunches of flowers among the leaves)
         '    vec3 rrP = mix( mix( vec3( 0.5, 0.23, 0.46 ), vec3( 0.68, 0.36, 0.55 ), smoothstep( 0.25, 0.5, rrH ) ), vec3( 0.76, 0.55, 0.66 ), smoothstep( 0.5, 0.85, rrH ) );\n' +
         '    diffuseColor.rgb = mix( diffuseColor.rgb, rrP * ( 0.6 + 0.55 * rrT ), rrG * smoothstep( 0.34, 0.76, 0.5 * rrT + 0.5 * rrB ) * smoothstep( -0.35, 0.3, vRrN.y ) * 0.82 ); }'); };
-    m.customProgramCacheKey = () => key + '|rrLeaf' + (lite ? 'L' : '');
+    m.customProgramCacheKey = () => key + '|rrLeaf';
     return m;
   }
   // a crag or a boulder of the mountain's layered rock (lava flows, sandstone beds): three beds (a stone at the foot of a cut, rx < 1.5: two) stepping in towards the top
@@ -211,11 +208,11 @@
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
-  /* NIZKA: a chunk of the forest whose nearest tree stands more than RR_DALEC metres from the camera draws its crowns with fewer faces. The light
+  /* A chunk of the forest whose nearest tree stands more than RR_DALEC() metres from the camera draws its crowns with fewer faces. The light
      crown is the full one with edges closed up (a clump's corner moved onto its neighbour, those hidden inside the other clumps first): the same
      vertices and colours, a closed surface still, only another index, so a chunk stays one draw call and no tree moves, goes or comes. The index is
      there only while the chunk is being drawn; between the draws the mesh is as World's IChunks made it (js/perf-rastro.js, the tests). */
-  const RR_DALEC = 110;
+  const RR_DALEC = () => LOD.tier === 0 ? 110 : 180;   // (farther where the picture is sharper)
   function rrLahka(geo, keep) {   // the index of the light crowns, `keep` of the clumps' faces left (a clump: a closed part of 20 faces; the trunk stays whole)
     const I = geo.index.array, A = geo.attributes.position.array, n = A.length / 3, par = Array.from({ length: n }, (_, i) => i), root = (i) => { while (par[i] !== i) i = par[i]; return i; };
     for (let t = 0; t < I.length; t += 3) { par[root(I[t])] = root(I[t + 1]); par[root(I[t + 1])] = root(I[t + 2]); }
@@ -239,8 +236,8 @@
     }
     return new THREE.BufferAttribute(new Uint16Array(rest.concat(...cl.map(p => p.F)).flat()), 1);
   }
-  // NIZKA: the araucaria indexed (the corners its faces share are transformed once; the same faces, the same look), and its far index without the
-  // thin limbs, which at that distance are narrower than a pixel: the trunk and the tufts of needles stay
+  // the araucaria indexed (the corners its faces share are transformed once; the same faces, the same look), and its far index without the
+  // thin limbs (NIZKA alone), which at that distance are narrower than a phone's pixel: the trunk and the tufts of needles stay
   function rrArauc(geo) {
     const A = ['position', 'normal', 'color'].map(k => geo.attributes[k]), n = A[0].count, by = new Map(), I = [], keep = [];
     for (let i = 0; i < n; i++) { const key = A.map(a => a.array.slice(i * a.itemSize, (i + 1) * a.itemSize).join()).join('|'); if (!by.has(key)) { const j = by.size; by.set(key, j); keep.push(i); } I.push(by.get(key)); }
@@ -249,11 +246,11 @@
     for (let t = 0; t < I.length; t += 3) { const v = I.slice(t, t + 3), limb = C[v[0] * 3] > C[v[0] * 3 + 1] && v.some(q => Math.hypot(P[q * 3], P[q * 3 + 2]) > 0.04); if (!limb) L.push(...v); }   // (bark away from the trunk)
     out.setIndex(I); out.computeBoundingSphere(); geo.dispose(); return { geo: out, lite: new THREE.BufferAttribute(new Uint16Array(L), 1) };
   }
-  function rrDalec(chunks, root, from, keep, liteI) {   // the chunks just added to root (its children from `from` on); liteI: the far index, made already
+  function rrDalec(chunks, root, from, keep, liteI) { const dalec = RR_DALEC();   // the chunks just added to root (its children from `from` on); liteI: the far index, made already
     const full = chunks.base.index; if (!full) return; const lite = liteI || rrLahka(chunks.base, keep);
     for (let i = from; i < root.children.length; i++) { const m = root.children[i], g = m.geometry; if (!m.isInstancedMesh || g.index !== full) continue;
       const M = m.instanceMatrix.array; let r = 0; for (let k = 0; k < M.length; k += 16) r = Math.max(r, Math.hypot(M[k + 12], M[k + 14]));
-      m.onBeforeRender = (rd, sc, cam) => { const e = cam.matrixWorld.elements; if (Math.hypot(e[12] - m.position.x, e[14] - m.position.z) - r > RR_DALEC) g.index = lite; };
+      m.onBeforeRender = (rd, sc, cam) => { const e = cam.matrixWorld.elements; if (Math.hypot(e[12] - m.position.x, e[14] - m.position.z) - r > dalec) g.index = lite; };
       m.onAfterRender = () => { g.index = full; }; }
     return lite.count / full.count;
   }
@@ -859,8 +856,8 @@
     /* ---- the forest (instanced per 96 m chunk): the closed canopy of the Atlantic rainforest on the slopes (broadleaf crowns in many greens, emergent
        trees over them, palms, tree ferns in the gullies, bamboo at the edges); on the plateau's grassland the araucarias, alone and in groves, and
        shrubs. Right up to the ditch, thinner and bigger farther out, none on the cliffs ---- */
-    const leafT = rrLeafTex(); out.ownTex.push(leafT); const tMatT = rrLeafMat(ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut), leafT, LOD.tier === 0);
-    const arL = LOD.tier === 0 ? rrArauc(rrTreeGeo(4)) : null, tk = [0, 1, 2, 3, 4, 5].map(k => new IChunks(arL && k === 4 ? arL.geo : rrTreeGeo(k), tMatT, 96));
+    const leafT = rrLeafTex(); out.ownTex.push(leafT); const tMatT = rrLeafMat(ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut), leafT);
+    const arL = rrArauc(rrTreeGeo(4)), tk = [0, 1, 2, 3, 4, 5].map(k => new IChunks(k === 4 ? arL.geo : rrTreeGeo(k), tMatT, 96));
     let nTrees = 0, nArauc = 0, nCvet = 0;
     {
       const G = P.G, Lt = VRC * VRT, maxT = Math.round(100000 * dens), RT = rng(3341), SP = 4.5 / Math.sqrt(dens);
@@ -903,7 +900,7 @@
         }
       }
     }
-    tk.forEach((t, k) => { const n0 = root.children.length; t.addTo(root, LOD.tier > 0 || (k !== 3 && k !== 5)); if (LOD.tier === 0 && k < 2) rrDalec(t, root, n0, 0.6); if (arL && k === 4) rrDalec(t, root, n0, 0, arL.lite); });   // (NIZKA: the tree ferns and the bamboo, low under the canopy, cast no shadow)
+    tk.forEach((t, k) => { const n0 = root.children.length; t.addTo(root, LOD.tier > 0 || (k !== 3 && k !== 5)); if (k < 2) rrDalec(t, root, n0, 0.6); if (LOD.tier === 0 && k === 4) rrDalec(t, root, n0, 0, arL.lite); });   // (NIZKA: the tree ferns and the bamboo, low under the canopy, cast no shadow)
 
     /* ---- the verges and the cliffs: ferns and shrubs right behind the barrier, the red earth and rocks at the foot of the cuts, crags of dark basalt
        (pink sandstone lower down) where the slope rises steep beside the road and out on the escarpment. All three share one random sequence, and one
