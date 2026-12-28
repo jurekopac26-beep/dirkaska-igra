@@ -760,7 +760,7 @@
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
       // the verge between the edge strip and the barrier: grit and needles blown against the strip, a ragged edge of the turf 0.25-1.1 m from it, then turf and bare earth
       // in patches of a metre or two (its colour at two more points across; NIZKA: one)
-      const VE = LOD.tier < 2 ? 1 : 2, GRIT = [0.4, 0.375, 0.31], vPt = (p, q, i, si) => { const l = Math.hypot(q[0] - p[0], q[2] - p[2]) || 1, P = API.VR, u = 0.25 + 0.85 * P.n6(p[0] * 2.3 + 7, p[2] * 2.3), o = [[p, mixC(strip(i, si, p[0], p[2]), GRIT, 0.75)]];
+      const VE = hkFast() ? 1 : 2, GRIT = [0.4, 0.375, 0.31], vPt = (p, q, i, si) => { const l = Math.hypot(q[0] - p[0], q[2] - p[2]) || 1, P = API.VR, u = 0.25 + 0.85 * P.n6(p[0] * 2.3 + 7, p[2] * 2.3), o = [[p, mixC(strip(i, si, p[0], p[2]), GRIT, 0.75)]];
         for (let k = 1; k <= VE; k++) { const m = L3(p, q, Math.min(0.9, k === 1 ? u / l : 0.6)), g = P.n5(m[0] * 2.6, m[2] * 2.6), c = strip(i, si, m[0], m[2]); o.push([m, mulC(mixC(c, [0.33, 0.29, 0.2], sstep(0.55, 0.75, g) * 0.55), 0.82 + 0.34 * P.n3(m[0] * 3.1, m[2] * 3.1))]); } return o; };
       const verge = (g, a, b, c, d, i, j, si, cb, cc) => { const A = vPt(a, b, i, si), D = vPt(d, c, j, si); A.push([b, cb]); D.push([c, cc]);
         for (let k = 0; k + 1 < A.length; k++) g.quadUp(A[k][0], A[k + 1][0], D[k + 1][0], D[k][0], [A[k][1], A[k + 1][1], D[k + 1][1], D[k][1]], [wuv(A[k][0]), wuv(A[k + 1][0]), wuv(D[k + 1][0]), wuv(D[k][0])]); };
