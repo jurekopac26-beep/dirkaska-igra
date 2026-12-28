@@ -95,6 +95,7 @@ const SlediTal = (function () {
     const i = r.n % MAX, k = s * r.w; edge(i, 1, r, x, z, y, nx, nz, gy, k, r.L + d, hw); touch(i);
     if (d >= STEP || (d > 0.3 && cs < 0.966)) { r.x = x; r.z = z; r.y = y; r.nx = nx; r.nz = nz; r.gy = gy; r.hw = hw; r.s = k; r.L = (r.L + d) % LAP; r.open = false; }
   }
+  const Q = { i: -1 };
   function cut(r) {   // off the ground, back on the road: the track fades out over its last quad
     if (!r || !r.on) return; r.on = false;
     if (r.n < 0 || r.era !== era || laid - r.n > MAX) return;
@@ -112,7 +113,9 @@ const SlediTal = (function () {
       const w = c.ws[k]; let r = R[k];
       if (up || w < 2 || w === 4 || w === 7 || w === 8 || (v.wheelOff && v.wheelOff[k])) { if (r && r.on) cut(r); continue; }
       if (!tw) { ch = Math.cos(h); sh = Math.sin(h); tw = M.wid * 0.43; hw = HALF * clamp((M.rw || 0.34) / 0.34, 0.9, 1.8); sl = clamp(((c.latR || 0) - 1) / 3.5, 0, 1); }   // (sl: how much it slides)
-      const lx = k < 2 ? M.a : -M.b, lz = k & 1 ? tw : -tw, px = x + lx * ch - lz * sh, pz = z + lx * sh + lz * ch, u = V.spot(T, c, k, px, pz);
+      const lx = k < 2 ? M.a : -M.b, lz = k & 1 ? tw : -tw, px = x + lx * ch - lz * sh, pz = z + lx * sh + lz * ch;
+      if (w === 3 && T.sandAt && (T.query(px, pz, c.q ? c.q.i : -1, Q), T.sandAt(Q))) { if (r && r.on) cut(r); continue; }   // (real sand: render.js sandRut draws the rut there)
+      const u = V.spot(T, c, k, px, pz);
       const s = u.p < 0 || u.hard ? 0 : clamp((u.e - 0.08) / 0.4, 0, 1); if (s <= 0) { if (r && r.on) cut(r); continue; }   // (the gravel road itself is a road)
       if (!r) r = R[k] = { era: 0, on: false, open: false, n: -1, row: 0, next: 0, hw, sun: NOON, x: 0, z: 0, y: 0, nx: 0, nz: 0, gy: 0, s: 0, w: 1, L: 0 };
       if (r.era !== era) { r.era = era; r.on = false; }

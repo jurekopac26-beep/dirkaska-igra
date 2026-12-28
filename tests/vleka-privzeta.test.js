@@ -193,6 +193,8 @@ function unmarked(tx, cd) {
 // Vleka je odmik volana: pri vzvratni vožnji se zato zasuk avta obrne tako kot pri volanu (rep gre na isto stran, kamor avto
 // vleče naprej), ne podvoji se in ne niha. Dokaz: zvit avto (vogal 0,3: brez tresenja) vozi do bita kot cel avto z volanom,
 // zasukanim za enak odmik (0,06 × 0,3 = 0,018 × min(1, v / 10)).
+// (Zrcalno do 1e-5 rad: cesta tam zavija s polmerom okoli 2 km, zato gre avto levo in desno čez malenkost drugačen kos doline, ki v
+// Novi pritisne na gume, 668 C: razlika 1,5e-6 rad pri zasuku 0,158 rad; brez tega člena 4e-7.)
 function straight(phys, mode, cd, eq, secs) {
   C.setTest(null); Math.random = seeded(7);
   const T = spaT || (spaT = new C.Track(C.TRACKS.find(x => x.id === 'spa')));
@@ -221,7 +223,7 @@ for (const phys of ['cs', 'nova']) {
   check(`vzvratno (${phys}): cel avto gre naravnost naprej in vzvratno, stanja končna`, all.every(o => o.nan === 0) && fW.dh === 0 && W.dh === 0 && Math.abs(W.lat) < 1e-6 && W.gear === -1 && W.vlMin < -5,
     `vzvratno do ${(-W.vlMin).toFixed(1)} m/s, zasuk ${W.dh}`);
   check(`vzvratno (${phys}): zvit vogal vleče naprej in vzvratno na isto stran ceste, zasuk avta se vzvratno obrne (kot pri volanu), levi in desni zrcalno`,
-    fL.lat < -0.3 && fR.lat > 0.3 && fL.dh < 0 && fR.dh > 0 && L.lat < -1 && R.lat > 1 && L.dh > 0.05 && R.dh < -0.05 && Math.abs(L.dh + R.dh) < 1e-6 && Math.abs(L.lat + R.lat) < 1e-3,
+    fL.lat < -0.3 && fR.lat > 0.3 && fL.dh < 0 && fR.dh > 0 && L.lat < -1 && R.lat > 1 && L.dh > 0.05 && R.dh < -0.05 && Math.abs(L.dh + R.dh) < 1e-5 && Math.abs(L.lat + R.lat) < 1e-3,
     `naprej 3 s: levi ${fL.lat.toFixed(2)} m / ${fL.dh.toFixed(3)} rad, desni ${fR.lat.toFixed(2)} m / ${fR.dh.toFixed(3)} rad; vzvratno 8 s: levi ${L.lat.toFixed(2)} m / ${L.dh.toFixed(3)} rad, desni ${R.lat.toFixed(2)} m / ${R.dh.toFixed(3)} rad`);
   check(`vzvratno (${phys}): vleka je natanko odmik volana (zvit avto do bita kot cel z volanom za 0,018), naprej in vzvratno: ni podvojena in ni obrnjena`, fE.s === fL.s && E.s === L.s && fL.s !== fW.s && L.s !== W.s);
   const k9 = L9.dh / L.dh;
