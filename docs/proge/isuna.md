@@ -67,7 +67,26 @@ Kratka proga v dolini reke Paro Chhu v Butanu, po cesti od Chuzoma proti Paru (P
   - **Dve vrsti grmov** namesto ene: visoka, redka, sivo rjava divja vrtnica (*Rosa sericea*) in nizek, gost, temno zelen češmin (*Berberis asiatica*); obe za suha pobočja med Parom in Thimphujem navaja popis rastlin ob tej cesti (2013). Domneva: razmerje in velikosti.
   - **Čili, ki se suši na pločevinastih strehah** dela kmečkih hiš: jesenski običaj, ki se ujema z že požetimi polji. Viri: FAO, BBS in potopisi. Domneva: katere hiše in koliko.
   - **Izpuščeno, ker za ta odsek ni vira:** vrbe, topoli, sadovnjaki, zidki ob njivah, nove molilne zastave. Oblakov in snega na višini tu ni: skupna veja za višinsko vreme je drugje, cesta pa leži na 2135–2174 m.
-  - **Meritve:** še tečejo, tabela sledi.
+  - **Čili leži na strehi tudi v dežju:** gradnja sveta vremena ne pozna, za to bi bila potrebna skupna datoteka.
+  - **Meritve** (844 × 390, avto stoji, računalnik brez grafične kartice, `main` `ace6046` in ta krog izmenoma, mediana; NIZKA 5 krogov, VISOKA 3 do 11):
+
+    | kakovost | mesto | čas sličice (ms), main → zdaj | razlika | klici | oglišča (tisoč) |
+    |---|---|---|---|---|---|
+    | NIZKA | 700 m | 410 → 396 | −3,5 % | 101 → 92 | 295 → 272 |
+    | NIZKA | 1560 m * | 453 → 410 | −9,5 % | 99 → 91 | 396 → 385 |
+    | NIZKA | 2100 m * | 455 → 489 | +7,5 % | 86 → 86 | 284 → 313 |
+    | NIZKA | 2900 m * | 413 → 432 | +4,7 % | 89 → 89 | 268 → 290 |
+    | NIZKA | 3200 m | 398 → 408 | +2,4 % | 89 → 89 | 240 → 260 |
+    | NIZKA | 3640 m | 393 → 423 | +7,6 % | 99 → 99 | 282 → 348 |
+    | NIZKA | 3735 m | 430 → 448 | +4,4 % | 98 → 98 | 260 → 322 |
+    | VISOKA | 700 m * | 536 → 496 | −7,4 % | 123 → 105 | 529 → 403 |
+    | VISOKA | 1560 m * | 636 → 544 | −14,4 % | 128 → 109 | 659 → 511 |
+    | VISOKA | 2100 m * | 598 → 597 | −0,2 % | 104 → 104 | 478 → 539 |
+    | VISOKA | 3640 m | 514 → 489 | −4,9 % | 117 → 117 | 394 → 481 |
+    | VISOKA | 3735 m | 523 → 518 | −0,9 % | 114 → 114 | 360 → 438 |
+
+    \* Izmerjeno tik pred zadnjo spremembo čilija na strehah.
+
 - **Potok in mostiček pred zadnjimi hišami (21. 12. 2026)** (`js/world-isuna-potok.js`, po OpenStreetMap): potok OSM w560265854 priteče s pobočja na levi, gre pri ~3873 m dirke pod cesto in se ob njej na desni spusti v Paro Chhu (186 m narisanih; širina ni označena: 1,5 m vode v 3 m prodnate struge je privzeto). Most w615398503 (cesta sama, ~24 m, brez širine in ograje v OSM) ima nizek kamnit zidec ob asfaltu od ~3867 do ~3903 m, prekinjen pri ustju stranske ceste. Možnosti `?isunaMost=`: a) rob 14 cm, b) kamnit zidec 50 cm (narisan, odločitev 21. 12.), c) brez roba; zidec še nima trka, avto pelje skozenj; po odločitvi 21. 12. se bo od njega odbil (ločena naloga za trke, `docs/vrsta.md`). Samo okolica: brez novih `def.riverBeds` in `def.bridges`, zato vožnja, fizika in pregrade ostanejo iste. Pot za ciljnimi hišami (w1117014045, prvih 115 m, od ~3640 m dirke levo, 41–108 m od ceste in 5–17 m višje) riše `js/world-isuna-obcestje.js`; s ceste je skoraj ni videti. Komentator pri ~3890 m zdaj pove »levo« (cesta je na levi). Slike: `docs/slike/isuna/potok-*.webp`, možnosti `most-3870m-a|b|c.webp`.
 - **Približki:** drevesa, grmovje, skale in živali so razporejeni po rabi tal in naklonu, ne po resničnih legah; stavbe so poenostavljene, table generične, brez imen podjetij; most poenostavljen (brez notranjosti stolpov in molilnih koles); oblika brvi je privzeta (OSM ima samo črto: portala, vrvi, širina in zastavice po navadi butanskih visečih brvi); daljnovod 66 kV (OSM w371631982) ni narisan, njegovi stebri so 88–297 m od ceste, žice najbližje ~39 m (levo pri ~2976 m), ceste ne prečka; število nadstropij hiš je ocenjeno po tlorisu, obris Tamchoga je privzet (OSM ima samo točko), lege zastavic (tudi manidar ob cesti) in polja teras so približne (nizi med svetišči in drogovi, polja po rastrskih pasovih WorldCover, ne po resničnih mejah); glasnost reke in vetra je ocena.
 - **Obcestje, skupina B** (odločitev 3. 12. 2026, P122; pregled 4. 12. 2026): **ni podatkov v OSM**. API OSM (`/api/0.6/map`, 8 kosov okoli proge) na cesti PNH 6 in ob njej nima prehodov, znakov stop ali »daj prednost«, semaforjev, robnikov (`kerb`, `barrier=kerb`, `sidewalk`) ne prometnih znakov; vira za smernike in puščice ni. Obcestje ostane, kot je.
