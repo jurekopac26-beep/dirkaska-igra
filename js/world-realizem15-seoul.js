@@ -34,7 +34,7 @@
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.ext || !World.ext.seoul) return;
-  const API = World.api, { box, gable, inPoly, nrDist, nrGround, nrNear, rng, vary } = API;
+  const API = World.api, { TAU, box, gable, inPoly, nrDist, nrGround, nrNear, rng, vary } = API;
 
   // Metres from the tool's first point (the world's own frame), x east, z south: as that point lay when these were read off OSM (the start
   // of the 2.5 km track, lat 37.5451544, lon 126.9977111). The tool's first point is the track's first point, so when the track is made longer
@@ -83,8 +83,26 @@
   }
   function cut(a, b, max, to) { if (len(a, b) <= max) { to.push(a); return; } const p = mid(a, b); cut(a, p, max, to); cut(p, b, max, to); }
 
+  // the paths' surface, a multiplier over their colours: the left half small concrete blocks in running bond between two edge stones, the
+  // right half trodden earth with pebbles; u across the path, v along it (POT_M metres). (The blocks' pattern is assumed: OSM maps no more
+  // than "paved" here.)
+  const POT_M = 4;
+  function potTex() {
+    const S = 512, h = S / 2, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(15883), g = (v, w = 0) => 'rgb(' + [v + w, v, v - w * 1.5].map(n => Math.max(0, Math.min(255, Math.round(n)))).join(',') + ')';
+    x.fillStyle = g(118, 3); x.fillRect(0, 0, h, S);
+    const E = 14, n = 9, bw = (h - 2 * E) / n, bh = S / 40, blok = (x0, y, w, v) => { x.fillStyle = v; x.fillRect(x0 + 0.7, y + 0.7, w - 1.4, bh - 1.4); };
+    for (let j = 0; j < 40; j++) for (let k = j & 1 ? -0.5 : 0; k < n; k++) { const a = Math.max(0, k), b = Math.min(n, k + 1), band = j % 20 < 2, t = r(); blok(E + a * bw, j * bh, (b - a) * bw, g((band ? 172 : 214) + (t - 0.5) * 34 + (r() < 0.04 ? 26 : 0), 2 + r() * 5)); }
+    for (let j = 0; j < 8; j++) for (const x0 of [0, h - E]) { x.fillStyle = g(222 + r() * 22, 1); x.fillRect(x0 + 0.5, j * 64 + 1, E - 1, 62); }
+    x.fillStyle = g(208, 4); x.fillRect(h, 0, h, S);
+    for (let k = 0; k < 5200; k++) { const t = r(); x.fillStyle = 'rgba(' + (t < 0.55 ? '96,84,68' : '250,246,236') + ',' + (0.12 + r() * 0.22) + ')'; x.fillRect(h + r() * (h - 3), r() * S, 1 + r() * 3, 1 + r() * 3); }
+    for (let k = 0; k < 260; k++) { const px = h + 6 + r() * (h - 12), py = 4 + r() * (S - 8), q = 1 + r() * 2.4; x.fillStyle = g(120, 4); x.fillRect(px + 0.8, py + 1, q * 1.6, q * 1.2); x.fillStyle = g(214 + r() * 34, 3); x.fillRect(px, py, q * 1.6, q * 1.2); }
+    for (const [x0, w, a] of [[E, 26, 0.34], [h, 44, 0.42]]) for (const m of [0, 1]) { const e0 = m ? (x0 < h ? h - E : S) : x0, e1 = m ? e0 - w : e0 + w, f = x.createLinearGradient(e0, 0, e1, 0); f.addColorStop(0, 'rgba(70,74,44,' + a + ')'); f.addColorStop(1, 'rgba(70,74,44,0)'); x.fillStyle = f; x.fillRect(Math.min(e0, e1), 0, w, S); }   // damp and moss along the edges
+    for (let k = 0; k < 230; k++) { const m = r() < 0.5, o = r() * r() * h * 0.45, px = (r() < 0.6 ? 0 : h) + (m ? 6 + o : h - 6 - o), py = 6 + r() * (S - 12); x.save(); x.translate(px, py); x.rotate(r() * TAU); x.fillStyle = r() < 0.6 ? 'rgba(122,92,54,0.8)' : 'rgba(206,164,92,0.85)'; x.beginPath(); x.ellipse(0, 0, 3 + r() * 2, 1.8 + r(), 0, 0, TAU); x.fill(); x.restore(); }   // fallen leaves, thicker at the edges
+    const t = new THREE.CanvasTexture(c); t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+  }
+
   API.seRealizem15 = function (W) {
-    const { T, scen, out, exclPush, inBld, bar, vergeRow } = W, R = rng(15882), st = { beds: 0, tris: 0, benches: 0, docks: 0, shelters: 0, boxes: 0, skipped: [] };   // (skipped: the OSM ids left out, since they fall inside a building the world draws)
+    const { T, scen, out, exclPush, inBld, bar, vergeRow, addM, ownTex, mokro } = W, R = rng(15882), st = { beds: 0, tris: 0, benches: 0, docks: 0, shelters: 0, boxes: 0, skipped: [] };   // (skipped: the OSM ids left out, since they fall inside a building the world draws)
     const inRace = (x, z) => { const n = nrNear(x, z); return n.i >= 0 && n.dd < 0.8; };
     // the ground one sees: the terrain, or the road's verge where the point lies on it (the world lays it from the asphalt to 3 m behind the
     // barrier, over the terrain)
@@ -138,7 +156,7 @@
       for (const [hw, , wd, br, fl] of SE_DATA.roads) if (!isPath(hw) && br !== 2 && br !== '2' && !/pedestrian|cycleway|track|corridor/.test(hw)) {   // (the other streets: as wide as the world draws them)
         const w = (parseFloat(wd) || (hw === 'service' ? 4 : hw === 'residential' ? 5.5 : hw === 'unclassified' ? 6 : 9)) / 2 + 0.4, q = p2(fl); for (let k = 0; k + 1 < q.length; k++) streets.push([q[k], q[k + 1], w]); }
       const onStreet = (x, z) => streets.some(([a, b, w]) => { const vx = b[0] - a[0], vz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * vx + (z - a[1]) * vz) / (vx * vx + vz * vz || 1))); return (x - a[0] - vx * t) ** 2 + (z - a[1] - vz * t) ** 2 < w * w; });
-      const taken = new Map(); let way = 0; st.paths = 0; st.decks = 0; st.steps = 0; st.moved = 0;   // (taken: the places right behind the barrier that have a path already, and whose)
+      const taken = new Map(); let way = 0; st.paths = 0; st.decks = 0; st.steps = 0; st.moved = 0; const pot = new API.Chunks(640, true);   // (taken: the places right behind the barrier that have a path already, and whose)
       for (const [hw, , wd, br, fl] of SE_DATA.roads) {
         way++; if (!isPath(hw) || br === 2 || br === '2') continue;
         const deck = (br === 1 || br === '1') && hw !== 'steps', wood = br === 1 || br === '1', W2 = (parseFloat(wd) || (hw === 'footway' || deck ? 2 : hw === 'steps' ? 1.8 : 1.6)) / 2, src = p2(fl), P = [];
@@ -155,9 +173,9 @@
         for (let k = 0; k < Q.length; k++) { const q = Q[k]; if (!q) continue; const u = Q[k - 1] && len([Q[k - 1].x, Q[k - 1].z], [q.x, q.z]) < 6 ? Q[k - 1] : q, v = Q[k + 1] && len([Q[k + 1].x, Q[k + 1].z], [q.x, q.z]) < 6 ? Q[k + 1] : q, l = Math.hypot(v.x - u.x, v.z - u.z) || 1;
           q.nx = -(v.z - u.z) / l * W2; q.nz = (v.x - u.x) / l * W2; q.ga = floor(q.x + q.nx, q.z + q.nz); q.gb = floor(q.x - q.nx, q.z - q.nz); q.g = floor(q.x, q.z);
           q.y = Math.max(q.ga, q.gb, q.g) + (deck ? 0.3 : 0.05); }
-        for (let k = 0; k + 1 < Q.length; k++) {
+        for (let k = 0, dol = 0; k + 1 < Q.length; k++) {   // (dol: metres along the path, for its texture)
           const a = Q[k], b = Q[k + 1]; if (!a || !b) continue;
-          const l = Math.hypot(b.x - a.x, b.z - a.z), mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2; if (l < 0.2 || l > 5) continue;   // (over 5 m: it jumps from one side of the road to the other)
+          const l = Math.hypot(b.x - a.x, b.z - a.z), v0 = dol / POT_M, v1 = (dol += l) / POT_M, mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2; if (l < 0.2 || l > 5) continue;   // (over 5 m: it jumps from one side of the road to the other)
           if (inBld(mx, mz) || inBld(a.x, a.z) || inBld(b.x, b.z) || onStreet(mx, mz) || inRace(mx, mz) || Math.abs(a.y - b.y) > l * 1.2 && !wood && hw !== 'steps') continue;
           if (a.m && b.m) { const key = a.sd + ':' + Math.round(((a.i + b.i) / 2) * T.ds / DS); if ((taken.get(key) || way) !== way) continue; taken.set(key, way); st.moved += l; }
           const g = scen.get(mx, mz), A = [a.x + a.nx, a.y, a.z + a.nz], B = [a.x - a.nx, a.y, a.z - a.nz], C = [b.x - b.nx, b.y, b.z - b.nz], D = [b.x + b.nx, b.y, b.z + b.nz], mid3 = [mx, Math.min(a.y, b.y) - 1, mz];
@@ -170,7 +188,7 @@
           } else if (deck) {
             const n = Math.max(1, Math.round(l / 1.25)); for (let q = 0; q < n; q++) { const cc = vary(PLANK, R, 0.16); g.quadUp(at(A, D, q / n), at(B, C, q / n), at(B, C, (q + 1) / n), at(A, D, (q + 1) / n), [cc, cc, cc, cc]); }
             st.decks += l;
-          } else { const base = hw === 'footway' || a.m ? PAVE : EARTH, cc = vary(base, R, 0.07); g.quadUp(A, B, C, D, [cc, cc, cc, cc]); st.paths += l; }
+          } else { const tl = hw === 'footway' || a.m, cc = vary(tl ? PAVE : EARTH, R, 0.07).map(v => v * 1.2), u0 = tl ? 0.002 : 0.504, u1 = u0 + 0.494; pot.get(mx, mz).quadUp(A, B, C, D, [cc, cc, cc, cc], [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]); st.paths += l; }
           // the sides: down to the ground on the side that hangs over it; the boardwalk's beam, its posts and its railing on the valley's side
           const edge = deck || wood ? BEAM : KERB, va = a.ga + b.ga <= a.gb + b.gb;
           for (const [p, q, gp, gq, valley] of [[A, D, a.ga, b.ga, va], [B, C, a.gb, b.gb, !va]]) {
@@ -183,6 +201,7 @@
           exclPush(mx, mz, W2 + 0.35);
         }
       }
+      const pMat = new THREE.MeshLambertMaterial({ map: ownTex(potTex()), vertexColors: true }); mokro.push(pMat); for (const g of pot.map.values()) addM(g, pMat);
       for (const k of ['paths', 'decks', 'steps', 'moved']) st[k] = Math.round(st[k]);
     }
 
@@ -228,7 +247,7 @@
     /* ---- the platforms by the tower: level, at the mean height of the ground under each: they stand out of the slope below and run into it above ---- */
     st.platforms = 0; st.platformWall = 0;   // (platformWall: the highest wall, m)
     for (const [id, kind, pts0] of fr ? PLATFORMS : []) {
-      const pts = pts0.map(([x, z]) => [x + fr[0], z + fr[1]]), xs = pts.map(p => p[0]), zs = pts.map(p => p[1]), top = [[0.6, 0.45, 0.3], [0.66, 0.65, 0.62], [0.42, 0.42, 0.43]][kind], wall = [0.52, 0.52, 0.51];
+      const pts = pts0.map(([x, z]) => [x + fr[0], z + fr[1]]), xs = pts.map(p => p[0]), zs = pts.map(p => p[1]), top = [[0.47, 0.41, 0.34], [0.58, 0.57, 0.54], [0.42, 0.42, 0.43]][kind], wall = [0.52, 0.52, 0.51];
       if (pts.some(([x, z]) => { const n = nrNear(x, z); return n.i >= 0 && n.dd < 4; })) { st.skipped.push(id); continue; }
       let sum = 0, cnt = 0;
       for (let x = Math.min(...xs); x <= Math.max(...xs); x++) for (let z = Math.min(...zs); z <= Math.max(...zs); z++) if (inPoly(pts, x, z)) { sum += nrGround(x, z); cnt++; exclPush(x, z, 0.9); }

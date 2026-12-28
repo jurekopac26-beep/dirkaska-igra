@@ -153,23 +153,24 @@
  },
  "world": {
   "seoul": {
-   "meshes": 535,
-   "verts": 705169,
+   "meshes": 548,
+   "verts": 821716,
    "instances": 28086,
    "props": 0,
    "crowd": 19,
-   "world": "5b5c0ed9",
+   "world": "41cd5f2c",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "6b5bac4f",
+    "-:MeshLambertMaterial": "7149236",
     "rsFar:MeshBasicMaterial": "dc88c913",
+    "rob:MeshLambertMaterial": "d0fa98cb",
     "crowd:MeshLambertMaterial": "f8b67309",
-    "ao:MeshBasicMaterial": "f6ec8e86",
+    "ao:MeshBasicMaterial": "ff1f0f2",
     "tyremarks:MeshBasicMaterial": "aa849e66",
-    "roadwear:MeshLambertMaterial": "68c874ce",
-    "life:MeshLambertMaterial": "d1bef433",
-    "life:MeshBasicMaterial": "17d4937f"
+    "roadwear:MeshLambertMaterial": "78ae2e40",
+    "life:MeshLambertMaterial": "e201065e",
+    "life:MeshBasicMaterial": "3d6db52a"
    }
   }
  }
