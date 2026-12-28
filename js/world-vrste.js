@@ -86,7 +86,7 @@
   function snov(ic, V, hook, ime, map, k, side) {   // (dodatek stare snovi ostane, npr. izrez krošenj pred avtom: ouCutMat)
     const st = S, stara = ic.mat, prev = stara.onBeforeCompile, kljuc = stara.customProgramCacheKey ? stara.customProgramCacheKey() : '', m = new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.4, side });
     m.color.copy(stara.color).multiplyScalar(k); m.name = ime;
-    m.onBeforeCompile = (sh, r) => { sh.uniforms.uBliz = st.bliz; sh.uniforms.uMere = V.mere; sh.uniforms.uZad = V.zad; sh.uniforms.uVrW = st.wind; hook(sh); if (prev) prev.call(stara, sh, r); };
+    m.onBeforeCompile = (sh, r) => { sh.uniforms.uBliz = st.bliz; sh.uniforms.uMere = V.mere; sh.uniforms.uZad = V.zad; sh.uniforms.uVrW = st.wind; hook(sh); sh.vrsta = true; if (prev) prev.call(stara, sh, r); };   // (sh.vrsta: list je že na sliki, zato stara snov svojega vzorca listja ne doda)
     m.customProgramCacheKey = () => ime + '|' + kljuc; return m;
   }
   const OBR = [0, 1 / 3, 2 / 3, 1];   // pasovi ploskve za daljavo: ko je slika znana, dobijo višine in širine obrisa krošnje (samo uv), da praznih vogalov ne riše

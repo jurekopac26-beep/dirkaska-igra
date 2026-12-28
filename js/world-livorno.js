@@ -788,10 +788,17 @@
     const WIND = { value: 0 }; out.dyn.wind = WIND;
     const LEAF = { value: ownTex(lvLeafTex()) };
     tMat.onBeforeCompile = (sh) => {
-      sh.uniforms.uWind = WIND; sh.uniforms.uLeaf = LEAF;
+      const lvVeter = '#ifdef USE_INSTANCING\nfloat wPh = instanceMatrix[3].x * 0.07 + instanceMatrix[3].z * 0.05;\n#else\nfloat wPh = 0.0;\n#endif\n' +
+        'float wK = position.y * position.y * 0.018;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );\n';
+      sh.uniforms.uWind = WIND;
+      // (the crowns of world-vrste.js carry their own leaves: of this pattern only its mean light, not its two look-ups a pixel and its holes)
+      if (sh.vrsta) {
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' + lvVeter);
+        sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nif ( vColor.g >= vColor.r ) diffuseColor.rgb *= 1.06;'); return;
+      }
+      sh.uniforms.uLeaf = LEAF;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
-        '#ifdef USE_INSTANCING\nfloat wPh = instanceMatrix[3].x * 0.07 + instanceMatrix[3].z * 0.05;\n#else\nfloat wPh = 0.0;\n#endif\n' +
-        'float wK = position.y * position.y * 0.018;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );\n' +
+        lvVeter +
         '{ vec4 lvW = vec4( transformed, 1.0 );\n#ifdef USE_INSTANCING\nlvW = instanceMatrix * lvW;\n#endif\nlvW = modelMatrix * lvW; vLeaf = lvW.xyz * 0.2; vLeafN = abs( normalize( normal ).y ); }')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvRim = dot( normalize( transformedNormal ), normalize( - mvPosition.xyz ) );')
         .replace('#include <common>', '#include <common>\nvarying vec3 vLeaf;\nvarying float vLeafN;\nvarying float vRim;');
