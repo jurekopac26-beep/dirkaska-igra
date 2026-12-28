@@ -7,6 +7,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // tunnel → Nouvelle Chicane → Quai des États-Unis → Piscine → the harbour corner → the last corner. The places carry geographic names
   // (OpenStreetMap) or descriptive ones: no venue, hotel or person.
   TRACK_DEFS.push({
+    // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
+    look: { fog: 0xcfe2f1, sun: 0xfff0d6, sunI: 1.08, sky: 0xd8ebff, gnd: 0x8a7c62, hemiI: 0.6, tint: [1.03, 1.0, 0.95], sat: 1.14, split: [[0.95, 1.0, 1.05], [1.05, 1.0, 0.93]] },
+    say: 'Monte Carlo',
+    roadWear: 0.75, bbClassic: 1,
     id: 'monaco', name: 'Monte Carlo, Monako', theme: 'monaco', laps: 2, halfWidth: 5.8,
     desc: 'Prava proga skozi Monako v pravem merilu: Sainte Dévote, vzpon po Avenue d\'Ostende na trg Place du Casino, velika lasnica, predor, šikana ob pristanišču, bazen in ovinek ob pristanišču.',
     en: { name: 'Monte Carlo, Monaco', desc: 'The real circuit through Monaco at full scale: Sainte Dévote, the climb of the Avenue d\'Ostende to the Place du Casino, the Grand Hairpin, the tunnel, the harbour chicane, the swimming pool and the harbour corner.' },   // (the English page: Jezik · Language)

@@ -48,6 +48,7 @@ const Core = (function () {
   // empty one, has Klasična's times in Nova; a track file's own def.medals.nova goes before the table.
   // MED_NOVA:ZACETEK (writes node tools/medalje-nova.mjs)
   const MED_NOVA = {
+    monaco: [0.9, 0.9],
     pikes: { unl: [1.5, 1.1, 1.1, 0.5], open: [1.5, 0.4, 0.7, 0], ppo: [1.7, 1.1, 1.3, 0.5], ta1: [1.6, 0.8, 1, 0.1] },
     pikesg: { unl: [-4.5, -5.3, -3.9, -3.9], open: [0.4, -0.7, -0.7, -0.7], ppo: [-0.6, 0.8, 0.9, 0.9], ta1: [0, -0.3, 0.2, 0.2] },
     caracoles: [2, 1.7, 1.7, 1.2],
