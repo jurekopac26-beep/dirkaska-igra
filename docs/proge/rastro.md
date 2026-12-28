@@ -144,3 +144,21 @@ Pred popravkom je bilo pri 3300 m +13,4 % (136,6 in 154,8 ms, 8 krogov). Meritve
 | nizka, dež | +7,8 % (10,0) | +6,2 % (12,2) | +8,4 % (11,6) | +9,3 % (11,7) |
 
 Povprečje vseh 120 meritev je +7,2 %; 21 jih je nad 10,5 %. Posamezna meritev med ponovitvami niha za okrog ±5 odstotnih točk. Najslabše mesto, 3350 m s cenejšimi sencami, je v ponovitvi s 13 krogi pokazalo +6,7 % suho in +12,0 % v dežju. Cela proga na 100 m (visoka, cenejše sence, »Normalno«, 4 krogi): srednja vrednost +3,8 % suho in +3,5 % v dežju. Na pravem telefonu ni merjeno. Slike pred in po (dan, dež, mrak): veja `slike/rastro-2712`, mapa `hitrost-2`.
+
+**Hitrost, neodvisen pregled, 28. 12. 2026** (samo `js/world-rastro.js`; potek, širine, trki in fizika so isti). Na nizki stopnji je bil pribitek pri 250 in 950 m resnično nad mejo (do +15,6 %), vzrok sta vzorec listja in nova oblika krošenj. Popravka, ki slike ne spremenita (razlika so posamezne pike na robovih krošenj):
+
+- **gozd se riše pred tlemi**: tla, ki jih krošnje zakrijejo, se ne senčijo več;
+- **drevesa v kosu gozda so razvrščena od ceste navzven** (`rrOdCeste`): bližnja krošnja se nariše pred tistimi, ki jih zakrije.
+
+Čas slike v primerjavi z `main` (`d7b2d5e`), ista mesta in nastavitve kot zgoraj, 15 izmeničnih parov. Povprečje petih mest, v oklepaju najslabše:
+
+| stopnja, vreme | polne sence, visoka kakovost | polne, »Normalno« | cenejše sence, visoka kakovost | cenejše, »Normalno« |
+|---|---|---|---|---|
+| visoka, suho | −0,4 % (3,6) | −0,5 % (3,4) | −0,4 % (3,4) | −0,1 % (3,1) |
+| visoka, dež | −0,7 % (3,0) | −0,5 % (2,6) | −0,6 % (2,6) | −0,1 % (3,6) |
+| srednja, suho | −0,7 % (3,7) | −0,4 % (2,6) | −0,5 % (4,0) | −0,5 % (3,4) |
+| srednja, dež | −0,3 % (3,2) | 0,0 % (2,7) | −1,1 % (1,8) | −0,1 % (2,4) |
+| nizka, suho | +2,7 % (8,5) | +2,0 % (7,1) | +2,5 % (5,8) | +2,9 % (5,3) |
+| nizka, dež | +3,4 % (8,0) | +1,8 % (5,7) | +3,0 % (6,0) | +2,1 % (3,9) |
+
+Povprečje vseh 120 meritev je +0,6 %. S 40 pari: nizka pri 950 m +4,5 do +8,2 %, pri 250 m −0,7 do +1,9 %; visoka v dežju pri 3350 m s cenejšimi sencami −0,3 in −0,6 %. Na pravem telefonu ni merjeno. Slike: veja `slike/rastro-2712`, mapa `k1091`.
