@@ -50,7 +50,7 @@
   const CHILLI = [0.25, 0.062, 0.042], CHILLI2 = [0.3, 0.12, 0.055];
   const LUNGTA = [[0.16, 0.34, 0.78], [0.93, 0.93, 0.9], [0.82, 0.16, 0.12], [0.16, 0.58, 0.26], [0.95, 0.8, 0.16]];
   // (the fields in the dry season, as the grass about them: straw, stubble, turned earth, one in six green with a winter crop)
-  const FIELDS = [[0.66, 0.615, 0.5], [0.62, 0.57, 0.455], [0.585, 0.55, 0.455], [0.45, 0.38, 0.315], [0.4, 0.335, 0.28], [0.4, 0.45, 0.255]];
+  const FIELDS = [[0.66, 0.605, 0.525], [0.625, 0.565, 0.485], [0.59, 0.54, 0.475], [0.45, 0.38, 0.32], [0.4, 0.335, 0.28], [0.4, 0.45, 0.255]];
 
   const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
   const tint = (c, f) => [c[0] * f, c[1] * f, c[2] * f];
@@ -406,7 +406,7 @@ float hiV( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2
     // a strip: its crop runs out into the grass along the bank's edge, at the uphill side and where the strip ends
     for (const [A, B, k, top] of segs) {
       if (A.n < 2 && B.n < 2) continue;   // (a lone square's bit)
-      const mx = (A.x + B.x) / 2, mz = (A.z + B.z) / 2, p = part(mx, mz), pl = Math.floor(mx / 24) + Math.floor(mz / 24) * 57, col = colOf(hash(k, pl), hash(pl, k)), g0 = ctx.gColAt(mx, mz), bk = [g0[0] * 0.84, g0[1] * 0.93, g0[2] * 0.76], sh = hash(k, 4.1), up = (P) => P.n < 2 ? [P.t[0], vrGround(P.t[0], P.t[2]) + 0.02, P.t[2]] : P.t;   // (up: the bank comes down to the ground at its end)
+      const mx = (A.x + B.x) / 2, mz = (A.z + B.z) / 2, p = part(mx, mz), pl = Math.floor(mx / 24) + Math.floor(mz / 24) * 57, col = colOf(hash(k, pl), hash(pl, k)), g0 = ctx.gColAt(mx, mz), bk = [g0[0] * 0.86, g0[1] * 0.91, g0[2] * 0.9], sh = hash(k, 4.1), up = (P) => P.n < 2 ? [P.t[0], vrGround(P.t[0], P.t[2]) + 0.02, P.t[2]] : P.t;   // (up: the bank comes down to the ground at its end)
       const row = (P) => { const l = Math.hypot(P.u[0] - P.t[0], P.u[2] - P.t[2]) || 1, a = P.n < 2 ? 0 : 1;
         return [[0, 0], [Math.min(0.3, 0.6 / l), a], [1 - Math.min(0.35, 1.2 / l), a], [1, 0]].map(([f, q]) => [[P.t[0] + (P.u[0] - P.t[0]) * f, P.t[1] + (P.u[1] - P.t[1]) * f, P.t[2] + (P.u[2] - P.t[2]) * f], [col[0], col[1], col[2], q], [sh, l * f]]); };
       const a = row(A), b = row(B);
