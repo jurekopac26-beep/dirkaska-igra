@@ -362,7 +362,8 @@
     for (let q = 0; q < K * 2; q++) { const k = q % K, a = k / K * TAU, up = q >= K, m = Math.max(A[q], 0.55 * (A[(q - k) + (k + 1) % K] + A[(q - k) + (k + K - 1) % K]) / 2), v = up ? 0.66 : 0.26; out.push(Math.cos(a) * m, y0 + h * (v + (k % 2 ? 0.05 : -0.05)), Math.sin(a) * m); }
     for (let k = 0; k < K; k++) { const a = 2 + k, b = 2 + (k + 1) % K, c = a + K, d = b + K; idx.push(1, a, b, a, c, b, b, c, d, c, 0, d); }
     const pos = new THREE.Float32BufferAttribute(out, 3), ix = new THREE.BufferAttribute(new Uint16Array(idx), 1);
-    for (const o of ms) { o.geometry.setAttribute('position', pos); o.geometry.setIndex(ix); }
+    const m = API.ownRnd(() => new THREE.MeshBasicMaterial({ shadowSide: THREE.FrontSide }));   // (a closed shape: its sunny side alone casts the same shadow, at half the work of World's two-sided copies)
+    for (const o of ms) { o.geometry.setAttribute('position', pos); o.geometry.setIndex(ix); o.material = m; }
   }
   /* the forest's floor from close by: needles, fallen leaves, moss and damp gaps between them, 5.5 x 5.5 m, repeats both ways; twice its colour times the ground's.
      Laid only where the ground's own colour is the dark one of the woods, so not on the meadows, the yards and the lakes' shores */
@@ -435,8 +436,12 @@
       for (let k = 0; k < 7; k++) { const a = k * 2.39996 + R() * 0.5, d = 0.1 + R() * 0.16, o = 0.24 + R() * 0.18, e = 0.33 + R() * 0.08, hh = 0.62 + R() * 0.3, ca = Math.cos(a), sa = Math.sin(a), nn = nrm([ca * 0.7, 0.8, sa * 0.7]), t = 0.85 + R() * 0.3;
         g.quadON([ca * d - sa * e, 0, sa * d + ca * e], [ca * d + sa * e, 0, sa * d - ca * e], [ca * (d + o) + sa * e, hh, sa * (d + o) - ca * e], [ca * (d + o) - sa * e, hh, sa * (d + o) + ca * e], nn, nn, nn, nn, [ca * (d + 4), -3, sa * (d + 4)], mul(c, 0.62 * t), mul(c, 0.62 * t), mul(c, 1.25 * t), mul(c, 1.25 * t), Q); }
     } else {
+      // a flower head: a dome of 13 faces, open below, where it sits in the leaves
+      const head = (x, y, z, r, c) => { const a0 = R() * TAU, p = (k, q, h) => { const a = a0 + (k + (h < 0 ? 0.5 : 0)) / 5 * TAU; return [x + Math.cos(a) * q * r, y + h * r, z + Math.sin(a) * q * r]; }, n = (v) => nrm([v[0] - x, (v[1] - y) * 1.3, v[2] - z]), I = [x, y - r, z];
+        const f = (A, B, C) => g.triON(A, B, C, n(A), n(B), n(C), I, ...[A, B, C].map(v => mul(c, v[1] > y ? 1 : 0.72))), up = [0, 1, 2, 3, 4].map(k => p(k, 0.66, 0.6)), lo = [0, 1, 2, 3, 4].map(k => p(k, 1.02, -0.2));
+        for (let k = 0; k < 5; k++) { const j = (k + 1) % 5; f(up[k], up[j], lo[k]); f(lo[k], lo[j], up[j]); if (k && k < 4) f(up[0], up[k], up[k + 1]); } };
       const c = [0.25, 0.4, 0.165]; ico(g, 0, 0.3, 0, 0.48, 0.6, mul(c, 0.55), R, 0.3); crown([0, 0.3, 0], 0.42, 0.28, 4, 0, 0.2, c);
-      for (let k = 0; k < 5; k++) { const a = k / 4 * TAU + R() * 0.6, d = k < 4 ? 0.29 + R() * 0.1 : 0.04; ico(g, Math.cos(a) * d, (k < 4 ? 0.6 : 0.74) + R() * 0.06, Math.sin(a) * d, 0.14 + R() * 0.035, 0.8, su ? [0.9, 0.92, 0.98] : [0.42, 0.4, 0.26], R, 0.3); }
+      for (let k = 0; k < 5; k++) { const a = k / 4 * TAU + R() * 0.6, d = k < 4 ? 0.29 + R() * 0.1 : 0.04; head(Math.cos(a) * d, (k < 4 ? 0.6 : 0.74) + R() * 0.06, Math.sin(a) * d, 0.14 + R() * 0.035, su ? [0.9, 0.92, 0.98] : [0.42, 0.4, 0.26]); }
     }
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
@@ -1042,8 +1047,8 @@
     // the plants: one material of leaves (hkLeafTex), their shadows cut out like them
     const leafT = hkLeafTex(); out.ownTex.push(leafT, RKT.tex);
     const leafMk = () => ouCutMat(new THREE.MeshLambertMaterial({ map: leafT, vertexColors: true, alphaTest: HKAT, side: THREE.DoubleSide }), cut), leafB = leafMk(), leafM = leafMk(), leafD = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafT, alphaTest: HKAT });
-    leafM.side = THREE.FrontSide;   // (the crowns' cards lie on their lobes and face outwards: the far side's backs are hidden, so they are not drawn; leafB: bamboo and sasa, seen from both sides)
-    const leafF = leafMk(), hyd = new IChunks(hkPlantGeo(4), leafF, 96);   // (a material of their own: out.treeMat is the trees')
+    leafM.side = THREE.FrontSide;   // (the crowns' cards lie on their lobes and face outwards: the far side's backs are hidden, so they are not drawn, nor the hydrangeas'; leafB: bamboo and sasa, seen from both sides)
+    const leafF = leafMk(); leafF.side = THREE.FrontSide; const hyd = new IChunks(hkPlantGeo(4), leafF, 96);   // (a material of their own: out.treeMat is the trees')
     if (rail.length) {
       const bal = [0.42, 0.4, 0.38], balD = [0.34, 0.32, 0.3], top = [0.6, 0.6, 0.62], rust = [0.4, 0.3, 0.24], steel = [0.44, 0.47, 0.47], steelD = [0.3, 0.32, 0.32], conc = [0.68, 0.67, 0.64], mast = [0.5, 0.55, 0.52];
       // (a wall that holds the bed: concrete cast in lifts of ~1.2 m, its joints, form ties and stains from the facade sheet, darker to the foot, damp in runs down from its top and mossy where it stands in the earth; ha, hb: how far the ground lies below A, B)
@@ -1129,7 +1134,7 @@
               const o = sd * (2.7 + R() * 0.8), x = lerp(a.x, b.x, f) + nx * o, z = lerp(a.z, b.z, f) + nz * o, nq = vrNear(x, z);
               if ((nq.i >= 0 && nq.dd < 0.8) || vrSlope(x, z) > 0.9 || inRect(x, z) || excluded(x, z, 1) || railNear(x, z) < 2.4) continue;   // (not between two tracks, not on a platform)
               const hs = 0.9 + R() * 0.6, ha = R() * TAU, hh = hs * (1.1 + R() * 0.3), hc = HYD[Math.floor(R() * HYD.length)];
-              if (!excluded(x, z)) { hyd.add(x, vrGround(x, z) - 0.05, z, ha, hh, hs, hc); nHyd++; } exclPush(x, z, 1);   // (none on a side road)
+              if (!excluded(x, z) && (vrDist(x, z) < 25 || rpHash(x, z) < 0.5)) { hyd.add(x, vrGround(x, z) - 0.05, z, ha, hh, hs, hc); nHyd++; } exclPush(x, z, 1);   // (none on a side road; farther than 25 m from the road every second one)
             }
           }
           // the two rails
@@ -1364,6 +1369,7 @@
     if (H) {
       const av = D.avenue || [0, 0], avA = at(av[0]), avB = at(av[1]), inAv = (i) => { const s = i * ds; return avA < avB ? s > avA && s < avB : s > avA || s < avB; };
       const MAPLE = su ? [[1, 1, 1], [0.92, 1.05, 0.9], [1.1, 1.02, 1.05]] : [[1, 1, 1], [0.8, 0.55, 0.9], [1.08, 2.7, 1.3], [1.1, 4.0, 1.6], [1.02, 1.6, 1.0]];
+      const hp0 = at(7535), hp1 = at(7560);
       const thin = (LOD.tier < 2 ? 0.7 : 1) * dens;
       const TH = new Map(), TC = 6, tkey = (x, z) => Math.floor(x / TC) * 65536 + Math.floor(z / TC);
       for (let k = 0; k < H.n; k++) { const kk = tkey(H.tx[k], H.tz[k]); let Lq = TH.get(kk); if (!Lq) TH.set(kk, Lq = []); Lq.push(k); }
@@ -1391,6 +1397,7 @@
         else if (sp === 1) { hg = clamp(hm * 1.3, 7, 24); wd = hg * (0.82 + r2 * 0.3); col = su ? (r1 < 0.3 ? [0.86, 1.02, 0.9] : r1 < 0.7 ? [1, 1, 1] : [1.1, 1.08, 1.0]) : (r1 < 0.35 ? [1.2, 1.25, 1.1] : r1 < 0.7 ? [1, 1, 1] : [0.8, 0.7, 0.8]); }
         else if (sp === 2) { hg = clamp(hm * 0.9, 5, 11); wd = hg * (1.0 + r2 * 0.25); col = MAPLE[Math.floor(r3 * 997) % MAPLE.length]; }
         else { hg = 8 + r2 * 7; wd = hg * (0.42 + r1 * 0.12); col = [0.95 + r1 * 0.1, 1, 0.95]; }
+        if ((sp === 1 || sp === 2) && hg > 9 && dd < 20 && nn.i * ds > hp0 && nn.i * ds < hp1) return false;   // (the hairpin at 7560 m: its largest crowns stood right before the camera and filled a fifth of the picture; the wood goes on behind them)
         tk[sp === 3 ? 3 : sp].add(x, y - 0.15, z, r1 * 70, wd, hg, col); if (sp === 0) nCedar++; if (dd < 7) hold(x, z, sp === 0 ? 0.6 : 0.4); return true;
       };
       for (let k = 0; k < H.n; k++) if (plant(H.tx[k], H.tz[k], H.th[k])) nTrees++;
