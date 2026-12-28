@@ -105,7 +105,21 @@ Okolica:
   - Barve so nežnejše od izmerjenih (posnetek iz vesolja meša travo, sence in kamenje), svetlost igre ostane. Letni čas berejo senčilniki te proge sami (`KTSE`); skupno barvanje v `js/render.js` je nespremenjeno.
   - **Sneženje:** tla ob cesti in bankine so pod svežim snegom (strme skale ne), grmi in macesni so sivo rjavi s snegom na vejah, brez zlatih odtenkov; po sredi ostane temno, mokro vozišče. Suha zima, poletje in jesen ostanejo enaki.
   - **Hitrost v prvem ostrem ovinku** (1180–1200 m od začetka osi, 1050–1070 m od štarta): mehki rob sence do 30 m od kamere, dlje lažji filter igre, v krošnjah samo dve točki; sence dreves, ki so dlje od ceste, imajo preprostejše presledke med vejami (`ktFarSen`).
-  - **Hitrost s cenejšimi sencami in v dežju** (28. 12. 2026): krošnje, dlje od 150 m, izrišejo steblo in vsako drugo vejo (malo širšo); zrna v tleh in slika ceste se berejo enkrat na eni ravni; v dežju se drevesa čez reko iščejo na štirih višinah namesto sedmih; lesk snega se računa samo tam, kjer se lahko pokaže. Videz je ostal enak. Čas risanja glede na `main`, najslabše mesto po ponovnih meritvah (pregled proge na 100 do 200 m, nato 4 do 6 najdražjih mest; kamera za avtom, 960 × 540, programsko risanje): poleti cenejše sence suho +6 %, dež +8 do +11 % (1800 m), polne sence suho +8 %, dež +1 %; pozimi cenejše sence suho +9 %, sneg +10 % (1800 m), polne sence suho 0 %, sneg 0 %. Večina proge je hitrejša, do 40 %.
+  - **Hitrost s cenejšimi sencami in v dežju** (28. 12. 2026): krošnje, dlje od 150 m, izrišejo steblo in vsako drugo vejo (malo širšo); zrna v tleh in slika ceste se berejo enkrat na eni ravni; v dežju se drevesa čez reko iščejo na štirih višinah namesto sedmih; lesk snega se računa samo tam, kjer se lahko pokaže. Pregled je pokazal, da so v dežju in snegu s cenejšimi sencami skale in bližnje smreke izgubile podrobnost; popravljeno v naslednji točki, ki ima tudi veljavne meritve.
+  - **Relief skal in iglice v dežju in snegu s cenejšimi sencami** (28. 12. 2026, po pregledu): podrobnost krošenj, skal in skalnih blokov seže spet tako daleč kot pred pohitritvijo. Čas je prihranjen drugje v `js/world-katu.js`: slika tal se ne bere na čisti skali; plasti makadama se ne računajo tam, kjer jih ni videti; v dežju ima dolina za gostimi nizkimi oblaki samo povprečne barve gozda, melišča in tal; s cenejšimi sencami se lise vodnega filma berejo iz že prebranega šuma ceste. Majhni spremembi videza: svež sneg na bankinah je bolj gladek, dolina za oblaki v dežju ima manj podrobnosti. Slike: veja `slike/katu-2712`, mapa `k1069`.
+  - **Meritev po popravku** (proti `main` 7e7b1196a; 960 × 540, kamera 1,4, programsko risanje, izmenično, po 15 parov, mesta nad 10 % ponovljena dvakrat s 40 pari; najmanj do največ na 1100, 1800 in 1840 m, na VISOKI pri Normalno tudi 1000 in 2700 m):
+
+    | Nastavitev | Suho | Dež | Sneg |
+    | --- | --- | --- | --- |
+    | VISOKA, Normalno, cenejše sence | −8 do +7 % | +4 do +9 % | −9 do +2 % |
+    | VISOKA, Normalno, polne sence | −10 do 0 % | −12 do +3 % | −20 do −9 % |
+    | VISOKA, Visoko, cenejše sence | −5 do +3 % | +6 do +9 % | −6 do +1 % |
+    | VISOKA, Visoko, polne sence | −8 do +1 % | −7 do +3 % | −15 do −2 % |
+    | SREDNJA, Normalno, cenejše sence | −3 do 0 % | −3 do +1 % | −11 do +8 % |
+    | SREDNJA, Normalno, polne sence | −5 do −3 % | −13 do −3 % | −31 do −14 % |
+    | NIZKA, Normalno | −13 do −11 % | −11 do +2 % | −16 do −4 % |
+
+    Najdražje mesto je dež s cenejšimi sencami: 1800 m +7,4 in +8,8 %, 1840 m +8,3 in +8,1 % (po 40 parov).
   - **Predpostavki brez vira:** koliko trave gleda iz snega, koliko snega leži na grmih med sneženjem in kako so razporejene lise ledu.
 - **Predpostavke brez vira:** siv betonski parapet (izbira uporabnika), smerniki in znaki (22 %, nevaren ovinek). **Nova cesta v gradnji** (OSM w286037493) med koncema ni narisana: ob cilju teče 61–80 m levo od ceste in se s kamere za avtom ne vidi (preizkušeno 23. 12. 2026 na devetih mestih med 3700 in 4640 m). **Domneva, samo zapisana:** globina kolotekov.
 
