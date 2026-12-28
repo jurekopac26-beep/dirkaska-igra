@@ -196,6 +196,14 @@ ALT = [
      28.5, 75, 25.5, 67.5, 22.5, 60.5, 18.5, 48, 12.5, 31, 10, 24.5, 7, 18, 0, 3.5],   # w1487133866 flat oval layout
 ]
 DRAG = (3, 4, 9, 10, 11, 12, 13)   # (ALT's drag strip: wider)
+# the same ways on past where the track data cut them off (tools/sakhir/ceste.py: OSM): each joined to the piece whose end it starts at
+CESTE = json.load(open(os.path.join(HERE, 'ceste.json')))
+def joined(q, ext):
+    q = list(q)
+    for e in ext:
+        if math.hypot(q[-2] - e[0], q[-1] - e[1]) < 0.2: q += e[2:]
+        elif math.hypot(q[0] - e[0], q[1] - e[1]) < 0.2: q = [v for k in range(len(e) - 2, 0, -2) for v in e[k:k + 2]] + q
+    return q
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
 
@@ -225,7 +233,8 @@ def rle_lc(c):   # World's land-cover classes (0-3), run-length coded as World.n
 
 def b64bytes(a): return base64.b64encode(np.asarray(a, np.uint8).tobytes()).decode()
 
-def prod():   # the gravel beds in the run-offs (OSM natural=shingle by the route): [x, z, ...] in our frame, 0.5 m; for the look only (js/world-sakhir.js: skProd)
+PROD_M, PROD_CUT = (1384, 1434), 0.7   # the gravel bed of Turn 4 as it is drawn (skProd): metres after the start along its left side, and how far before the barrier it ends; driven as gravel there (def.sand, the user's choice of 24. 12. 2026)
+def prod():   # the gravel beds in the run-offs (OSM natural=shingle by the route): [x, z, ...] in our frame, 0.5 m; drawn by js/world-sakhir.js skProd, driven as gravel (def.sand)
     out = []
     for way, kind, closed, pts in J.get('prod', []):
         q = np.array(mv(pts)).reshape(-1, 2)
@@ -321,9 +330,9 @@ def scenery():
     svc = []
     for r in J['roads']:
         if r[3] == 2 or r[0] != 'service': continue
-        q = mv(r[-1]); svc += [len(q) // 2] + q
+        q = mv(joined(r[-1], CESTE['svc'])); svc += [len(q) // 2] + q
     alt = []
-    for k, r in enumerate(ALT): q = mv(r); alt += [len(q) // 2 * (-1 if k in DRAG else 1)] + q   # (negative: the drag strip, wider)
+    for k, r in enumerate(ALT): q = mv(joined(r, CESTE['alt'])); alt += [len(q) // 2 * (-1 if k in DRAG else 1)] + q   # (negative: the drag strip, wider)
     mast = [round(v * 2) / 2 for v in mv(MASTS)]; lamp = [round(v * 2) / 2 for v in mv(LAMPS)]
     tower = [round(TOWER[0] - OX, 1), round(TOWER[1] - OZ, 1), TOWER[2], TOWER[3]]
     # the trees by the circuit (OSM natural=tree, all within 80 m of the road, and the rows of natural=tree_row every 8 m): the date palms
@@ -400,7 +409,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // road (alt: [points (negative: the drag strip), x, z, ...]: OSM raceways), the floodlight masts (mast: [x, z, ...]: OSM), the street
   // lamps along the service roads (lamp: the same: OSM), the ponds in
   // the infield (lakes: [name, x, z, ...]: OSM), the gravel bed in the run-off on the outside of Turn 4 (prod: [[x, z, ...]]: OSM natural=shingle,
-  // way 881756724; drawn only, the run-off drives as asphalt as before: js/world-sakhir.js skProd); the horizon (far: the highest ground in rings round the circuit, Copernicus DEM, for
+  // way 881756724; drawn by js/world-sakhir.js skProd and driven as gravel: sand below); the horizon (far: the highest ground in rings round the circuit, Copernicus DEM, for
   // Riverside's rsFar).
   // The names: plain descriptions only (no names of people, firms, races or the circuit).
   // Data: the OSM-derived data in this file under the ODbL 1.0; the heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and
@@ -417,6 +426,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     desc: %(desc)s,
     en: { name: 'Sakhir, Bahrain', desc: %(desc_en)s },
     start: [0, 0], runoff: 1.2, inner: 4.6, side: 6.5, gradeForce: true, elevSmooth: 10, realKm: %(real)s, runoffTarmac: true, offSurface: 'gravel',
+    // the gravel bed of Turn 4 is driven as gravel too (the user's choice of 24. 12. 2026, »Vozi se kot po produ«: the one exception here to the rule that the driving stays as it
+    // is; Core: Track._buildSand, the game's own gravel as in any trap): [from, to (m), side, outline, metres before the barrier where it ends]. The outline is sk.prod's (OSM
+    // way 881756724), the range and the 0.7 m those of the drawn bed (js/world-sakhir.js skProd); sandOwn: drawn by skProd only, not again by js/world-rbring.js
+    sand: %(sand)s, sandOwn: true,
     elev: SK_H.map((h, i) => [i / SK_H.length, h / 10]),
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
     names: [
@@ -431,7 +444,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     pitRow: %(row)s,   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.sakhir.pitBox)
     walls: %(walls)s,   // the pit wall 2.5 m past the road's edge along the lane
     wide: %(wide)s,   // the barrier back behind the lawn before the main grandstand
-    zaslon: { d: -170, side: -1, off: 19.6 },   // the big screen (js/world-zaslon.js) on the left by the start (across from the pits), turned towards the cars coming (node tools/zaslon-mesto.mjs sakhir)
+    zaslon: { d: -173, side: -1, off: 24.6 },   // the big screen (js/world-zaslon.js) on the left by the start (across from the pits), turned towards the cars coming (node tools/zaslon-mesto.mjs sakhir; then 5 m back, clear of the service road there)
     drs: %(drs)s,   // the DRS zones: [turn, detection, activation (metres from that turn), the next turn]: the main straight from Turn 15 to Turn 1, the climb from Turn 3 to Turn 4, the back straight from Turn 10 to Turn 11
     sectors: %(sectors)s,   // the three sectors of the timing screens: up to the top and through the esses, the valley and the back straight, the climb, the long straight and the main straight
     dem: %(dem)s,
@@ -444,7 +457,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
 ''' % dict(km='%.2f' % (LEN / 1000), skh=skh, h0='%.1f' % H0, hmin='%.0f' % H.min(), hmax='%.0f' % H.max(), desc=json.dumps(DESC, ensure_ascii=False),
            desc_en=json.dumps(DESC_EN, ensure_ascii=False), real=REAL_KM, names='\n'.join(names), turns=turns,
            pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), wide=json.dumps(WIDE), drs=json.dumps(DRS),
-           sectors=json.dumps(SECTORS), dem=js(D), lc=js(LC), sk=js(SK), far=js(FAR), pts=pts)
+           sectors=json.dumps(SECTORS), sand='[' + ', '.join('[%d, %d, -1, %s, %s]' % (PROD_M[0], PROD_M[1], js(p), PROD_CUT) for p in SK['prod']) + ']', dem=js(D), lc=js(LC), sk=js(SK), far=js(FAR), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'sakhir.js')
     if os.path.exists(path):   # the side roads tools/cesta/izvoz.py wrote into the file (stranske and its comment, before the points): kept
         m = re.search(r'\n    // roads for the look only [^\n]*\n(?:    //[^\n]*\n)*    stranske: [^\n]*(?=\n    points: \[)', open(path).read())
